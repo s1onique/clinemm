@@ -114,6 +114,36 @@ export interface EvidenceInventoryEntry {
 	/** Whether the collector reported known loss or eviction. */
 	readonly loss: boolean
 	/**
+	 * ACT-CLINEMM-TEL-PROVIDER-REQUEST-EXPORT-01-CORRECTION-01 (PRX-01-C1):
+	 * the number of capture CANDIDATES the provider-request acquisition did
+	 * NOT observe.
+	 *
+	 * PRX-01-C1 (terminal micro-amendment): the acquisition's INCOMPLETE
+	 * OBSERVATION must SURVIVE into the canonical evidence inventory.
+	 *
+	 * The acquisition reports several DISTINCT incompleteness facts — a
+	 * candidate the scan bound never reached, a record that could not be
+	 * parsed, a candidate that could not be read, a matched record the
+	 * ARCHIVE bound chose not to carry. The incumbent inventory entry
+	 * carried NONE of them: the entry dropped every counter and kept only
+	 * `availability` and a free-text `reason`. A consumer reading the
+	 * canonical inventory therefore could not tell an INCOMPLETE
+	 * observation from a COMPLETE one by any structured field, and the
+	 * `reason` string is prose, not a machine-readable fact.
+	 *
+	 * This count is the total number of provider-request CANDIDATES the
+	 * acquisition did not observe. It is ZERO for a complete observation and
+	 * POSITIVE whenever the observation was partial — a bounded scan that
+	 * did not reach every candidate, a candidate that could not be read, or
+	 * a record that could not be described.
+	 *
+	 * It is the SAME dimension as `evictedRecordCount` below, expressed for
+	 * the provider-request family: both answer "could this collector's
+	 * observation be complete?", and both are omitted when the answer is
+	 * "yes, it was complete".
+	 */
+	readonly unobservedCandidateCount?: number
+	/**
 	 * ACT-CLINEMM-TEL-05-CAPTURE-DISCLOSURE-AND-COVERAGE-01 (W3.3):
 	 * the number of records this source's BOUNDED RING has evicted.
 	 *
@@ -645,6 +675,7 @@ function entry(input: {
 	readonly acquiredAt: string
 	readonly loss?: boolean
 	readonly evictedRecordCount?: number
+	readonly unobservedCandidateCount?: number
 	readonly reason?: string
 	readonly exclusionReason?: string
 	readonly memberPath?: string
@@ -681,6 +712,7 @@ function entry(input: {
 		excludedRecordCount: input.excludedCount,
 		loss: input.loss ?? false,
 		...(input.evictedRecordCount !== undefined ? { evictedRecordCount: input.evictedRecordCount } : {}),
+		...(input.unobservedCandidateCount !== undefined ? { unobservedCandidateCount: input.unobservedCandidateCount } : {}),
 		...(reason ? { reason } : {}),
 		...(input.memberPath ? { memberPath: input.memberPath } : {}),
 		...(input.selected.length > 0 ? { records: input.selected } : {}),
@@ -1303,6 +1335,7 @@ export function toSealedEvidenceInventory(inventory: EvidenceInventory): SealedE
 			excludedRecordCount: entry.excludedRecordCount,
 			loss: entry.loss,
 			...(entry.evictedRecordCount !== undefined ? { evictedRecordCount: entry.evictedRecordCount } : {}),
+			...(entry.unobservedCandidateCount !== undefined ? { unobservedCandidateCount: entry.unobservedCandidateCount } : {}),
 			...(entry.reason ? { reason: entry.reason } : {}),
 			...(entry.memberPath ? { memberPath: entry.memberPath } : {}),
 			...(entry.records ? { records: entry.records } : {}),
@@ -1354,6 +1387,7 @@ export function inventoryFromSealedEvidence(sealed: SealedEvidenceInventory): Ev
 			excludedRecordCount: entry.excludedRecordCount,
 			loss: entry.loss,
 			...(entry.evictedRecordCount !== undefined ? { evictedRecordCount: entry.evictedRecordCount } : {}),
+			...(entry.unobservedCandidateCount !== undefined ? { unobservedCandidateCount: entry.unobservedCandidateCount } : {}),
 			...(entry.reason ? { reason: entry.reason } : {}),
 			...(entry.memberPath ? { memberPath: entry.memberPath } : {}),
 			...(entry.records ? { records: entry.records } : {}),
@@ -1524,6 +1558,13 @@ function inventoryFromLegacyPartialSeal(sealed: AutomaticIncidentSealedEvidence,
 		selectedRecordCount: providerRequestAcquisition.includedRecordCount,
 		excludedRecordCount: providerRequestAcquisition.excludedByScopeCount,
 		loss: false,
+		// PRX-01-C1: the acquisition's INCOMPLETE OBSERVATION survives
+		// into the canonical inventory as a structured fact, not only as
+		// prose in the reason. It is present only when the observation
+		// was actually partial.
+		...(providerRequestAcquisition.unobservedCandidateCount > 0
+			? { unobservedCandidateCount: providerRequestAcquisition.unobservedCandidateCount }
+			: {}),
 		reason: providerRequestAcquisition.reason,
 		memberPath: PROVIDER_REQUEST_CAPTURE_MEMBER,
 		records: providerRequestAcquisition.records,
@@ -2427,6 +2468,13 @@ function collectLiveEvidenceInventory(
 		selectedRecordCount: providerRequestAcquisition.includedRecordCount,
 		excludedRecordCount: providerRequestAcquisition.excludedByScopeCount,
 		loss: false,
+		// PRX-01-C1: the acquisition's INCOMPLETE OBSERVATION survives
+		// into the canonical inventory as a structured fact, not only as
+		// prose in the reason. It is present only when the observation
+		// was actually partial.
+		...(providerRequestAcquisition.unobservedCandidateCount > 0
+			? { unobservedCandidateCount: providerRequestAcquisition.unobservedCandidateCount }
+			: {}),
 		reason: providerRequestAcquisition.reason,
 		memberPath: PROVIDER_REQUEST_CAPTURE_MEMBER,
 		records: providerRequestAcquisition.records,

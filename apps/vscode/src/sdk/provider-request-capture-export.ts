@@ -56,7 +56,7 @@
  * the provider activity itself is not live.
  */
 
-import { closeSync, constants, existsSync, fstatSync, openSync, readSync, readdirSync, statSync } from "node:fs"
+import { closeSync, constants, existsSync, fstatSync, lstatSync, openSync, readdirSync, readSync } from "node:fs"
 import { join, resolve, sep } from "node:path"
 // ACT-CLINEMM-TEL-PROVIDER-REQUEST-EXPORT-01-CORRECTION-01 (PRX-01-C1):
 // the CANONICAL AG-04 validation primitive. The reader REUSES it instead
@@ -402,6 +402,26 @@ export interface ProviderRequestCaptureAcquisition {
 	 * proof that no events occurred.
 	 */
 	readonly unscannedCandidateCount: number
+	/**
+	 * PRX-01-C1 (terminal micro-amendment): the TOTAL number of capture
+	 * CANDIDATES the acquisition did NOT observe.
+	 *
+	 * This is the single aggregate a downstream inventory needs in order to
+	 * know whether the observation was COMPLETE. It sums every distinct way
+	 * a candidate can go unobserved:
+	 *
+	 *   - `unscannedCandidateCount` — the scan bound never reached it;
+	 *   - `invalidRecordCount`       — it was read but could not be
+	 *     described truthfully; and
+	 *   - `inaccessibleRecordCount`   — it could not be read at all.
+	 *
+	 * It is ZERO exactly when the acquisition observed the WHOLE
+	 * population. It does NOT include `omittedByBoundCount` (a matched
+	 * record the ARCHIVE bound chose not to carry): that record WAS
+	 * observed, and the omission is a selection fact, not an observation
+	 * gap.
+	 */
+	readonly unobservedCandidateCount: number
 	/** The projected, privacy-safe records. */
 	readonly records: readonly unknown[]
 }
@@ -515,10 +535,25 @@ function descriptorIdentity(descriptor: number): FileIdentity | undefined {
 
 /**
  * The identity of a path, WITHOUT following a final symlink.
+ *
+ * PRX-01-C1 (terminal micro-amendment): this used `statSync`, which FOLLOWS
+ * a final symbolic link. That made the descriptor-identity fallback
+ * ineffective: `pathIdentity` returned the SYMLINK TARGET's identity, so
+ * the comparison `isSameFile(opened, pathIdentity(path))` was true for a
+ * followed symlink and the very escape the fallback exists to reject was
+ * admitted. The fallback silently degraded into a no-op.
+ *
+ * `lstatSync` reports the link ITSELF, so the comparison now detects a
+ * followed symlink: the descriptor's identity (the target) can never equal
+ * the path's own identity (the link).
+ *
+ * When the path cannot be stat'ed at all, the identity is UNKNOWN, and an
+ * unknown identity can never prove sameness. The candidate is therefore
+ * rejected rather than admitted on an unverifiable comparison.
  */
 function pathIdentity(path: string): FileIdentity | undefined {
 	try {
-		const stat = statSync(path, { throwIfNoEntry: false })
+		const stat = lstatSync(path, { throwIfNoEntry: false })
 		if (stat === undefined) {
 			return undefined
 		}
@@ -666,10 +701,7 @@ function projectInstructionProvenance(candidate: unknown): Record<string, unknow
 	// violation, so the carrier is REJECTED rather than exported with a
 	// stage the writer could never have emitted.
 	const observationStage = record.observationStage
-	if (
-		observationStage !== undefined &&
-		(typeof observationStage !== "string" || !CAPTURE_STAGE_VALUES.has(observationStage))
-	) {
+	if (observationStage !== undefined && (typeof observationStage !== "string" || !CAPTURE_STAGE_VALUES.has(observationStage))) {
 		return undefined
 	}
 	// The CANONICAL AG-04 validation. This is the single implementation
@@ -683,6 +715,29 @@ function projectInstructionProvenance(candidate: unknown): Record<string, unknow
 	// validator does not itself police. A carrier carrying an absolute
 	// path is rejected, so the operator's directory layout never reaches
 	// the archive.
+	//
+	// PRX-01-C1 (terminal micro-amendment): PROVENANCE IS CONSERVED AFTER
+	// PROJECTION.
+	//
+	// The AG-04 composition digest COVERS each document's rendered NAME
+	// (`computeCompositionSha256` includes `document.name ?? ""`). A
+	// document property is therefore DIGEST-BEARING: dropping or
+	// rewriting it changes the composition identity. The incumbent
+	// projection OMITTED a name it could not carry safely (an over-long
+	// name, an absolute operator path) while RETAINING the original
+	// `compositionSha256`. The exported carrier then described an
+	// inventory it no longer matched: re-validating it under the
+	// canonical validator REJECTED it, because the recomputed digest
+	// over the reduced inventory did not equal the retained identity.
+	//
+	// The repair is CONSERVATIVE and proportional: the projection never
+	// alters a digest-bearing property, and a carrier whose inventory
+	// cannot be carried WITHOUT altering one is REJECTED outright
+	// (degrading to `unavailable` with no identity and no documents),
+	// rather than exported with an identity that misdescribes it.
+	//
+	// A projected COMPLETE carrier therefore always re-validates as valid
+	// under the canonical validator.
 	const documents: Record<string, unknown>[] = []
 	for (const document of validation.documents) {
 		const sourceId = safeDocumentSourceId(document.sourceId)
@@ -697,15 +752,21 @@ function projectInstructionProvenance(candidate: unknown): Record<string, unknow
 		const name = safeName(document.name)
 		if (name !== undefined) {
 			projected.name = name
+		} else if (document.name !== undefined) {
+			// PRX-01-C1: the document CARRIED a name that the
+			// projection cannot carry. The name is digest-bearing, so
+			// omitting it would make the retained composition identity
+			// describe a DIFFERENT inventory. The carrier is rejected
+			// instead: no identity is invented and no property is
+			// silently dropped.
+			return undefined
 		}
 		documents.push(projected)
 	}
 	return {
 		availability: validation.availability,
 		...(observationStage !== undefined ? { observationStage } : {}),
-		...(validation.compositionSha256 !== undefined
-			? { compositionSha256: validation.compositionSha256 }
-			: {}),
+		...(validation.compositionSha256 !== undefined ? { compositionSha256: validation.compositionSha256 } : {}),
 		documents,
 	}
 }
@@ -822,10 +883,33 @@ function projectCaptureRecord(
  * MEMBERSHIP — a record that could not even name the subject's task was
  * exported as the subject's own evidence.
  *
- * The rule is now: when the subject carries a task identity, the record
- * must carry a task identity of the SAME TYPE and it must EQUAL the
- * subject's. A record whose task identity is absent or is of another
- * type cannot establish subject membership.
+ * PRX-01-C1 (terminal micro-amendment): the ABSENT case is now DISTINCT
+ * from the MALFORMED case, which restores HISTORICAL CAPTURE COMPATIBILITY.
+ *
+ * The incumbent writer's `captureCorrelation` SPREADS the request
+ * metadata, so a historical record carries a task identity ONLY when the
+ * request metadata carried one. A record written by that writer can
+ * therefore LEGITIMATELY carry a session identity and NO task identity at
+ * all. The amended rule rejected such a record whenever the subject
+ * carried a task identity, which destroyed the reader's ability to
+ * export the operator's own HISTORICAL captures at all.
+ *
+ * The rule is now:
+ *
+ *   - the SESSION identity is MANDATORY and EXACT in every case: a
+ *     record without a session identity, or with a different one, is
+ *     never admitted; and
+ *   - the TASK identity is compared only when BOTH sides carry one. When
+ *     the subject carries a task identity and the record carries one,
+ *     they must EQUAL — a CONFLICTING task identity is a scope
+ *     exclusion; and
+ *   - when the record carries NO task identity, it is a SESSION-BOUND
+ *     historical record: it is admitted on its EXACT session identity
+ *     alone, and it is NEVER given a task attribution it did not carry.
+ *
+ * A MALFORMED task identity (a number, a boolean, an object, an array,
+ * `null`) is NOT an absent one: it is a contract violation and it can
+ * never establish subject membership.
  */
 function belongsToSubject(correlation: Record<string, unknown>, subject: ProviderRequestCaptureSubject): boolean {
 	const subjectSession = subject.sessionId
@@ -837,19 +921,37 @@ function belongsToSubject(correlation: Record<string, unknown>, subject: Provide
 		return false
 	}
 	const subjectTask = subject.taskId
-	if (typeof subjectTask === "string" && subjectTask.length > 0) {
-		const recordTask = correlation.taskId
-		// PRX-01-C1: an invalid or absent task identity can NEVER
-		// establish subject membership. It is a SCOPE exclusion, not a
-		// match.
-		if (typeof recordTask !== "string" || recordTask.length === 0) {
-			return false
-		}
-		if (recordTask !== subjectTask) {
-			return false
-		}
+	const subjectHasTask = typeof subjectTask === "string" && subjectTask.length > 0
+	// PRX-01-C1: the record's task identity is read as a THREE-WAY
+	// distinction — ABSENT, MALFORMED or PRESENT.
+	//
+	//   - ABSENT    — the key is not present at all (or is `undefined`).
+	//                 This is the HISTORICAL writer record shape: a
+	//                 session-bound record with no task attribution.
+	//   - MALFORMED — the key is present with a value that is not a
+	//                 non-empty string. This is a contract violation and
+	//                 never establishes subject membership.
+	//   - PRESENT   — a non-empty string task identity.
+	const rawRecordTask = correlation.taskId
+	const recordTaskAbsent = rawRecordTask === undefined
+	const recordTaskPresent = typeof rawRecordTask === "string" && rawRecordTask.length > 0
+	if (!recordTaskAbsent && !recordTaskPresent) {
+		// A MALFORMED task identity can never establish subject membership.
+		return false
 	}
-	return true
+	if (!subjectHasTask) {
+		// The subject carries no task attribution of its own, so a
+		// session-bound record — historical or not — is admitted on its
+		// exact session identity alone.
+		return true
+	}
+	if (recordTaskAbsent) {
+		// PRX-01-C1: a SESSION-BOUND historical record. It is admitted on
+		// its exact session identity and it KEEPS its absent task
+		// attribution: the projection never fabricates one.
+		return true
+	}
+	return rawRecordTask === subjectTask
 }
 
 /**
@@ -866,9 +968,7 @@ function buildAvailableReason(counts: {
 	readonly invalidRecordCount: number
 	readonly inaccessibleRecordCount: number
 }): string {
-	const parts: string[] = [
-		`the provider-request capture produced ${counts.eligibleRecordCount} subject records`,
-	]
+	const parts: string[] = [`the provider-request capture produced ${counts.eligibleRecordCount} subject records`]
 	if (counts.omittedByBoundCount > 0) {
 		parts.push(`${counts.omittedByBoundCount} were omitted by the export bound`)
 	}
@@ -909,8 +1009,59 @@ function emptyAcquisition(
 		inaccessibleRecordCount: 0,
 		excludedByScopeCount: 0,
 		unscannedCandidateCount: 0,
+		unobservedCandidateCount: 0,
 		records: [],
 	}
+}
+
+/**
+ * PRX-01-C1: SELECT the scan window from the candidate population.
+ *
+ * The window is RECENT-PRIORITIZED: the newest candidates (by mtime) are
+ * scanned first, so a bounded scan spends its budget on the records most
+ * likely to belong to the subject — the incident being exported is, by
+ * construction, the most RECENT activity of that session.
+ *
+ * This matters because the incumbent writer's filename carries NO
+ * chronological component: `captureId` is a HASH of the correlation, so
+ * the name-sorted population has no time ordering at all and a name-sorted
+ * prefix is an ARBITRARY subset of the population.
+ *
+ * The selection is DETERMINISTIC: candidates with an equal mtime are
+ * ordered by name, so the same population always yields the same window.
+ *
+ * A candidate whose mtime cannot be read is ranked LAST (it is not known
+ * to be recent) but is never silently dropped from the population: it
+ * remains a candidate and is still counted in `discoveredFileCount`.
+ */
+function selectScanCandidates(captureRoot: string, candidates: readonly string[], maxScannedCandidates: number): string[] {
+	if (candidates.length <= maxScannedCandidates) {
+		return [...candidates]
+	}
+	const ranked = candidates.map((name) => {
+		let mtimeMs = Number.NEGATIVE_INFINITY
+		try {
+			// `lstatSync` does NOT follow a final symlink, so a symlink
+			// candidate is never treated as a recent regular record.
+			const stat = lstatSync(join(captureRoot, name), { throwIfNoEntry: false })
+			if (stat !== undefined) {
+				mtimeMs = stat.mtimeMs
+			}
+		} catch {
+			// An unreadable candidate is ranked last; it is still a
+			// candidate and is still accounted for.
+			mtimeMs = Number.NEGATIVE_INFINITY
+		}
+		return { name, mtimeMs }
+	})
+	// Newest first; ties broken by name so the window is deterministic.
+	ranked.sort((a, b) => {
+		if (a.mtimeMs !== b.mtimeMs) {
+			return b.mtimeMs - a.mtimeMs
+		}
+		return a.name < b.name ? -1 : a.name > b.name ? 1 : 0
+	})
+	return ranked.slice(0, maxScannedCandidates).map((entry) => entry.name)
 }
 
 /**
@@ -992,16 +1143,47 @@ export function acquireProviderRequestCaptureEvidence(input: {
 	// The scan bound is applied to the CANDIDATE COUNT, which is the
 	// smallest necessary bounded acquisition mechanism: it needs no index,
 	// no database, no background service, no new capture format and no
-	// retention redesign. Candidates are scanned in the capture root's own
-	// (deterministic, sorted) name order, so a truncated scan is a
-	// PREDICTABLE prefix of the population rather than an arbitrary one.
+	// retention redesign.
+	//
+	// PRX-01-C1 (terminal micro-amendment): the scan window is now
+	// RECENT-PRIORITIZED, not an arbitrary historical prefix.
+	//
+	// The incumbent selection took the FIRST `maxScannedCandidates` of the
+	// NAME-sorted candidate list and called the result "a PREDICTABLE
+	// prefix of the population". That predicate was WRONG about the real
+	// capture naming contract: the writer names a record
+	// `<captureId>.<stage>.<attempt>.provider-request.json`, and the
+	// `captureId` is a HASH of the correlation (`captureIdForCorrelation`),
+	// NOT a chronological component. The real capture population therefore
+	// has NO name ordering at all: the name-sorted window is an ARBITRARY
+	// subset of the population.
+	//
+	// MEASURED on the operator's RETAINED capture population
+	// (~/.vscodium-clinemm/cline-data/provider-request-captures, 20329
+	// candidates): the name-sorted 5000-candidate window overlaps the
+	// genuinely RECENT 5000-candidate window (by mtime) in only 985
+	// entries — 19.7% — and its OLDEST entry is from 2026-12-05 while the
+	// population extends to 2026-12-10. The bounded scan was spending its
+	// budget on an arbitrary historical prefix and could miss the subject's
+	// own recent records entirely.
+	//
+	// The scan window is now selected by RECENCY (the candidate's mtime,
+	// newest first), so the bounded scan spends its budget on the records
+	// most likely to belong to the subject — the incident being exported
+	// is, by construction, the most RECENT activity of that session. A
+	// candidate whose mtime cannot be read is ranked LAST (it is not
+	// known to be recent), never silently dropped.
+	//
+	// The mtime is read with `lstatSync` WITHOUT following a final symlink,
+	// consistent with the containment rule above: a symlink candidate is
+	// never a recent record.
 	//
 	// When the scan is truncated, the acquisition reports
 	// `unscannedCandidateCount` and the family is NOT reported as a
 	// complete zero-event result: the reason states that the scan was
 	// incomplete.
 	const maxScannedCandidates = input.maxScannedCandidates ?? PROVIDER_REQUEST_CAPTURE_MAX_SCANNED_CANDIDATES
-	const scanCandidates = candidates.length <= maxScannedCandidates ? candidates : [...candidates].sort().slice(0, maxScannedCandidates)
+	const scanCandidates = selectScanCandidates(captureRoot, candidates, maxScannedCandidates)
 	unscannedCandidateCount = candidates.length - scanCandidates.length
 
 	for (const name of scanCandidates) {
@@ -1095,8 +1277,7 @@ export function acquireProviderRequestCaptureEvidence(input: {
 	// describable. Otherwise the reason names the omission explicitly and
 	// the family is reported as LIVE_UNOBSERVABLE rather than as a
 	// confirmed zero.
-	const evidenceWasIncomplete =
-		unscannedCandidateCount > 0 || invalidRecordCount > 0 || inaccessibleRecordCount > 0
+	const evidenceWasIncomplete = unscannedCandidateCount > 0 || invalidRecordCount > 0 || inaccessibleRecordCount > 0
 
 	if (included.length === 0) {
 		return {
@@ -1116,6 +1297,7 @@ export function acquireProviderRequestCaptureEvidence(input: {
 			inaccessibleRecordCount,
 			excludedByScopeCount,
 			unscannedCandidateCount,
+			unobservedCandidateCount: unscannedCandidateCount + invalidRecordCount + inaccessibleRecordCount,
 			records: [],
 		}
 	}
@@ -1141,6 +1323,7 @@ export function acquireProviderRequestCaptureEvidence(input: {
 		inaccessibleRecordCount,
 		excludedByScopeCount,
 		unscannedCandidateCount,
+		unobservedCandidateCount: unscannedCandidateCount + invalidRecordCount + inaccessibleRecordCount,
 		records: included.map((entry) => entry.record),
 	}
 }

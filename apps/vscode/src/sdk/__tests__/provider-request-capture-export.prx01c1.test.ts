@@ -38,26 +38,27 @@ import {
 	lstatSync,
 	mkdirSync,
 	mkdtempSync,
-	readFileSync,
 	readdirSync,
+	readFileSync,
 	rmSync,
 	symlinkSync,
+	utimesSync,
 	writeFileSync,
 } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { computeCompositionSha256 } from "@cline/shared"
+import { computeCompositionSha256, validateInstructionProvenanceCarrier } from "@cline/shared"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import {
-	buildAutomaticIncidentExportBundle,
-	EXPORT_ARCHIVE_PATHS,
-	writeAutomaticIncidentZip,
-} from "@/sdk/automatic-incident-export"
 import {
 	captureAutomaticIncident,
 	clearAutomaticIncidents,
 	setAutomaticIncidentCaptureEnabled,
 } from "@/sdk/automatic-incident-capture"
+import {
+	buildAutomaticIncidentExportBundle,
+	EXPORT_ARCHIVE_PATHS,
+	writeAutomaticIncidentZip,
+} from "@/sdk/automatic-incident-export"
 import { collectEvidenceInventory } from "@/sdk/incident-evidence-inventory"
 // The REPAIRED production acquisition module.
 import {
@@ -219,9 +220,7 @@ async function exportMembers(): Promise<{
 		.split("\n")
 		.filter((line) => line.trim().length > 0)
 		.map((line) => JSON.parse(line) as Record<string, unknown>)
-	const indexEntries = (
-		JSON.parse(members["evidence-index.json"]) as { entries: Array<Record<string, unknown>> }
-	).entries
+	const indexEntries = (JSON.parse(members["evidence-index.json"]) as { entries: Array<Record<string, unknown>> }).entries
 	return { members, providerRecords, indexEntries }
 }
 
@@ -311,9 +310,7 @@ describe("PRX-01-C1 GREEN-B: unsafe allowlisted values never reach the projectio
 				instructionProvenance: {
 					availability: "complete",
 					compositionSha256: "b".repeat(64),
-					documents: [
-						{ sourceId: SENTINELS.absoluteOperatorPath, scope: "workspace", contentSha256: "c".repeat(64) },
-					],
+					documents: [{ sourceId: SENTINELS.absoluteOperatorPath, scope: "workspace", contentSha256: "c".repeat(64) }],
 				},
 			}),
 		)
@@ -359,6 +356,63 @@ describe("PRX-01-C1 GREEN-B: unsafe allowlisted values never reach the projectio
 		expect(acquisition.matchedRecordCount).toBe(0)
 		expect(acquisition.includedRecordCount).toBe(0)
 		expect(acquisition.excludedByScopeCount).toBe(5)
+	})
+
+	it("G2f — a HISTORICAL writer record that carries NO taskId is admitted on its session identity alone, with NO fabricated task attribution", () => {
+		// PRX-01-C1 (terminal micro-amendment): the ACTUAL historical
+		// writer record shape.
+		//
+		// The incumbent writer's `captureCorrelation` SPREADS the request
+		// metadata, so a record carries a task identity ONLY when the
+		// request metadata carried one. A historical record therefore
+		// legitimately carries a session identity and NO task identity.
+		//
+		// The subject here carries a task identity (the normal case), and
+		// the record does NOT. Before the amendment the record was
+		// rejected outright — the reader could not export the operator's
+		// own historical captures at all.
+		writeInRoot(
+			"cap_historical.ai_sdk_prompt.1.provider-request.json",
+			subjectRecord({ correlation: { sessionId: SESSION, iteration: 1 } }),
+		)
+		const acquisition = acquire()
+		expect(acquisition.includedRecordCount).toBe(1)
+		expect(acquisition.matchedRecordCount).toBe(1)
+		expect(acquisition.excludedByScopeCount).toBe(0)
+		const correlation = (acquisition.records[0] as Record<string, unknown>).correlation as Record<string, unknown>
+		// The SESSION identity is carried exactly.
+		expect(correlation.sessionId).toBe(SESSION)
+		// The task attribution the record did NOT carry is NOT
+		// fabricated: the key is absent, not filled with the subject's.
+		expect("taskId" in correlation).toBe(false)
+		expect(correlation.taskId).toBeUndefined()
+		expect(JSON.stringify(acquisition.records)).not.toContain(TASK)
+	})
+
+	it("G2g — a CONFLICTING task identity is still a scope exclusion", () => {
+		writeInRoot(
+			"cap_conflict.ai_sdk_prompt.1.provider-request.json",
+			subjectRecord({ correlation: { sessionId: SESSION, taskId: "other-task", iteration: 1 } }),
+		)
+		const acquisition = acquire()
+		expect(acquisition.includedRecordCount).toBe(0)
+		expect(acquisition.excludedByScopeCount).toBe(1)
+	})
+
+	it("G2h — a subject with NO task identity admits a session-bound historical record", () => {
+		writeInRoot(
+			"cap_historical2.ai_sdk_prompt.1.provider-request.json",
+			subjectRecord({ correlation: { sessionId: SESSION, iteration: 1 } }),
+		)
+		const acquisition = acquireProviderRequestCaptureEvidence({
+			subject: { sessionId: SESSION },
+			captureRoot,
+			env: armedEnv(),
+		})
+		expect(acquisition.includedRecordCount).toBe(1)
+		const correlation = (acquisition.records[0] as Record<string, unknown>).correlation as Record<string, unknown>
+		expect(correlation.sessionId).toBe(SESSION)
+		expect("taskId" in correlation).toBe(false)
 	})
 
 	it("G2e — exact TASK and SESSION isolation is preserved", () => {
@@ -427,9 +481,7 @@ describe("PRX-01-C1 GREEN-C: the canonical AG-04 validation governs the projecti
 	})
 
 	it("G3c — a VALID complete carrier is preserved EXACTLY, including its composition identity", () => {
-		const documents = [
-			{ sourceId: "AGENTS.md", scope: "workspace", contentSha256: "a".repeat(64), name: "AGENTS.md" },
-		]
+		const documents = [{ sourceId: "AGENTS.md", scope: "workspace", contentSha256: "a".repeat(64), name: "AGENTS.md" }]
 		const digest = computeCompositionSha256(documents as never)
 		writeInRoot(
 			"cap_validcomplete.ai_sdk_prompt.1.provider-request.json",
@@ -453,6 +505,71 @@ describe("PRX-01-C1 GREEN-C: the canonical AG-04 validation governs the projecti
 		expect(projectedDocuments[0].scope).toBe("workspace")
 		expect(projectedDocuments[0].contentSha256).toBe("a".repeat(64))
 		expect(projectedDocuments[0].name).toBe("AGENTS.md")
+	})
+
+	it("G3f — a DIGEST-BEARING document property is never dropped while the composition identity is retained", () => {
+		// PRX-01-C1 (terminal micro-amendment): the DISCRIMINATING witness.
+		//
+		// The AG-04 composition digest COVERS each document's rendered
+		// NAME (`computeCompositionSha256` includes `document.name ?? ""`),
+		// so the name is a DIGEST-BEARING property.
+		//
+		// The incumbent projection OMITTED a name it could not carry
+		// safely (here: an over-long name) while RETAINING the original
+		// `compositionSha256`. The exported carrier then described an
+		// inventory it no longer matched — re-validating it under the
+		// canonical validator REJECTED it.
+		const documents = [{ sourceId: "AGENTS.md", scope: "workspace", contentSha256: "a".repeat(64), name: "N".repeat(300) }]
+		const digest = computeCompositionSha256(documents as never)
+		writeInRoot(
+			"cap_longname.ai_sdk_prompt.1.provider-request.json",
+			subjectRecord({
+				instructionProvenance: {
+					availability: "complete",
+					compositionSha256: digest,
+					observationStage: "ai_sdk_prompt",
+					documents,
+				},
+			}),
+		)
+		const acquisition = acquire()
+		expect(acquisition.includedRecordCount).toBe(1)
+		const provenance = (acquisition.records[0] as Record<string, unknown>).instructionProvenance as Record<string, unknown>
+		// The carrier is DEGRADED: no identity survives a rejection.
+		expect(provenance.availability).toBe("unavailable")
+		expect(provenance.compositionSha256).toBeUndefined()
+		expect((provenance.documents as unknown[]).length).toBe(0)
+	})
+
+	it("G3g — a PROJECTED complete carrier RE-VALIDATES as valid under the canonical validator", () => {
+		const documents = [
+			{ sourceId: "AGENTS.md", scope: "workspace", contentSha256: "a".repeat(64), name: "AGENTS.md" },
+			{ sourceId: "CLAUDE.md", scope: "global", contentSha256: "b".repeat(64), name: "CLAUDE.md" },
+		]
+		const digest = computeCompositionSha256(documents as never)
+		writeInRoot(
+			"cap_revalidate.ai_sdk_prompt.1.provider-request.json",
+			subjectRecord({
+				instructionProvenance: {
+					availability: "complete",
+					compositionSha256: digest,
+					observationStage: "ai_sdk_prompt",
+					documents,
+				},
+			}),
+		)
+		const acquisition = acquire()
+		const provenance = (acquisition.records[0] as Record<string, unknown>).instructionProvenance as Record<string, unknown>
+		expect(provenance.availability).toBe("complete")
+		// The PROJECTED carrier — exactly as exported — passes the
+		// canonical validator.
+		const revalidation = validateInstructionProvenanceCarrier(provenance)
+		expect(revalidation.valid).toBe(true)
+		expect(revalidation.availability).toBe("complete")
+		expect(revalidation.documents.length).toBe(2)
+		if (revalidation.valid) {
+			expect(revalidation.compositionSha256).toBe(digest)
+		}
 	})
 
 	it("G3d — a VALID partial carrier is preserved with NO identity", () => {
@@ -572,6 +689,81 @@ describe("PRX-01-C1 accounting and acquisition bounds", () => {
 		expect(scanBound.parsedFileCount).toBe(2)
 		expect(scanBound.unscannedCandidateCount).toBe(2)
 		expect(scanBound.reason).toContain("not scanned")
+	})
+
+	it("G4e — the bounded scan window is RECENT-PRIORITIZED, not an arbitrary historical prefix", () => {
+		// PRX-01-C1 (terminal micro-amendment): the incumbent selected the
+		// FIRST `maxScannedCandidates` of the NAME-sorted candidate list.
+		//
+		// The writer names a record
+		// `<captureId>.<stage>.<attempt>.provider-request.json` and the
+		// `captureId` is a HASH of the correlation — so the name carries
+		// NO chronological component and a name-sorted prefix is an
+		// ARBITRARY subset of the population.
+		//
+		// Here the NEWEST record is named so that it sorts LAST, and an
+		// OLDER record is named so that it sorts FIRST. A name-ordered
+		// window would therefore miss the subject's newest record
+		// entirely.
+		const older = writeInRoot(
+			"cap_aaa_old.ai_sdk_prompt.1.provider-request.json",
+			subjectRecord({ correlation: { sessionId: SESSION, taskId: TASK, iteration: 1 } }),
+		)
+		const newer = writeInRoot(
+			"cap_zzz_new.ai_sdk_prompt.1.provider-request.json",
+			subjectRecord({ correlation: { sessionId: SESSION, taskId: TASK, iteration: 2 } }),
+		)
+		// Make the mtimes unambiguous and distinct.
+		const old = new Date(Date.now() - 3 * 60 * 60 * 1000)
+		utimesSync(older, old, old)
+		const fresh = new Date()
+		utimesSync(newer, fresh, fresh)
+
+		// A scan window of ONE candidate: a name-ordered selection picks
+		// `cap_aaa_old...`; a recency-prioritized selection picks the
+		// newest record.
+		const acquisition = acquire({ maxScannedCandidates: 1 })
+		expect(acquisition.discoveredFileCount).toBe(2)
+		expect(acquisition.unscannedCandidateCount).toBe(1)
+		expect(acquisition.parsedFileCount).toBe(1)
+		expect(acquisition.includedRecordCount).toBe(1)
+		const correlation = (acquisition.records[0] as Record<string, unknown>).correlation as Record<string, unknown>
+		expect(correlation.iteration).toBe(2)
+	})
+
+	it("G4f — the acquisition INCOMPLETENESS survives into the canonical evidence inventory", () => {
+		// PRX-01-C1 (terminal micro-amendment): the acquisition's
+		// incomplete observation must reach the canonical inventory as a
+		// STRUCTURED fact, not only as prose in the reason.
+		writeInRoot(
+			"cap_a.ai_sdk_prompt.1.provider-request.json",
+			subjectRecord({ correlation: { sessionId: SESSION, taskId: TASK, iteration: 1 } }),
+		)
+		// A candidate that DISAPPEARS between the directory read and the
+		// open is INACCESSIBLE: the acquisition did NOT observe it. The
+		// inventory must therefore report a non-zero count.
+		const externalPath = join(outsideDir, "external.provider-request.json")
+		writeFileSync(externalPath, JSON.stringify(subjectRecord()), "utf8")
+		symlinkSync(externalPath, join(captureRoot, "cap_linked.ai_sdk_prompt.2.provider-request.json"))
+
+		const inventory = collectEvidenceInventory({ taskId: TASK, sessionId: SESSION })
+		const entry = inventory.entries.find((candidate) => candidate.sourceId === "provider_request_capture")
+		expect(entry).toBeDefined()
+		// The observation was INCOMPLETE (a candidate could not be
+		// observed), so the inventory carries the structured count.
+		expect(entry?.unobservedCandidateCount).toBeGreaterThan(0)
+	})
+
+	it("G4g — a COMPLETE observation carries NO incompleteness count in the inventory", () => {
+		writeInRoot(
+			"cap_only.ai_sdk_prompt.1.provider-request.json",
+			subjectRecord({ correlation: { sessionId: SESSION, taskId: TASK, iteration: 1 } }),
+		)
+		const inventory = collectEvidenceInventory({ taskId: TASK, sessionId: SESSION })
+		const entry = inventory.entries.find((candidate) => candidate.sourceId === "provider_request_capture")
+		expect(entry).toBeDefined()
+		// A complete observation is complete: no incompleteness count.
+		expect(entry?.unobservedCandidateCount).toBeUndefined()
 	})
 
 	it("G4d — the incumbent ARCHIVE bound and the new ACQUISITION scan bound are both exported", () => {

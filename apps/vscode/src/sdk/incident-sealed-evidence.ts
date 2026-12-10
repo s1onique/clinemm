@@ -126,6 +126,23 @@ export interface SealedEvidenceSourceEntry {
 	 * HAS evicted records, so earlier loss cannot be established").
 	 */
 	readonly evictedRecordCount?: number
+	/**
+	 * ACT-CLINEMM-TEL-PROVIDER-REQUEST-EXPORT-01-CORRECTION-01 (PRX-01-C1):
+	 * the number of capture CANDIDATES the provider-request acquisition did
+	 * NOT observe.
+	 *
+	 * PRX-01-C1 (terminal micro-amendment): the acquisition's INCOMPLETE
+	 * OBSERVATION must SURVIVE into the canonical evidence inventory — and
+	 * therefore into the SEALED inventory that the archive carries, because
+	 * the sealed inventory is the one that is actually exported.
+	 *
+	 * It is ZERO for a complete observation and POSITIVE whenever the
+	 * observation was partial — a bounded scan that did not reach every
+	 * candidate, a candidate that could not be read, or a record that could
+	 * not be described. It is the SAME dimension as `evictedRecordCount`:
+	 * both answer "could this collector's observation be complete?".
+	 */
+	readonly unobservedCandidateCount?: number
 	/** The reason for the availability. */
 	readonly reason?: string
 	/** The archive member this source's records are written to. */
