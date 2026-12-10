@@ -193,9 +193,6 @@ function novelIrrelevantTrajectory(rounds: number): {
 		accounting = foldExecutionRound(
 			accounting,
 			inspectedRound([`novel-irrelevant-${index}`]),
-			// THE REAL PRODUCTION POLICY. The predecessor omitted it, which
-			// DISABLED the novelty mechanism under test.
-			PRODUCTION_POLICY,
 		);
 		if (accounting.noveltyAdvances > before.noveltyAdvances) {
 			gracesGranted += 1;
@@ -386,11 +383,7 @@ describe("SEP-01-C01 P0-01 — bounded novelty authority", () => {
 		//
 		// The bound is the allowance, not the streak value: the advance may
 		// pay no debt only a FINITE number of times.
-		accounting = foldExecutionRound(
-			accounting,
-			inspectedRound(["b"]),
-			PRODUCTION_POLICY,
-		);
+		accounting = foldExecutionRound(accounting, inspectedRound(["b"]));
 		expect(accounting.unproductiveRounds).toBe(1);
 		expect(accounting.noveltyAdvances).toBe(1);
 		expect(
@@ -410,7 +403,6 @@ describe("SEP-01-C01 P0-01 — bounded novelty authority", () => {
 		let accounting = foldExecutionRound(
 			createExecutionStagnationAccounting(),
 			inspectedRound(["seed"]),
-			PRODUCTION_POLICY,
 		);
 		const allowance = resolveObservationNoveltyAllowance(PRODUCTION_POLICY);
 		let rounds = 0;
@@ -418,7 +410,6 @@ describe("SEP-01-C01 P0-01 — bounded novelty authority", () => {
 			accounting = foldExecutionRound(
 				accounting,
 				inspectedRound([`novel-${rounds}`]),
-				PRODUCTION_POLICY,
 			);
 			rounds += 1;
 		}
@@ -448,7 +439,6 @@ describe("SEP-01-C01 P0-01 — bounded novelty authority", () => {
 		accounting = foldExecutionRound(
 			accounting,
 			inspectedRound(["novel-after"]),
-			PRODUCTION_POLICY,
 		);
 		expect(accounting.unproductiveRounds).toBe(before);
 		expect(accounting.noveltyAdvances).toBe(allowance + 1);

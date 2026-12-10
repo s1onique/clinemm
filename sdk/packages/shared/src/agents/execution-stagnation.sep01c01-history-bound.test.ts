@@ -77,7 +77,6 @@ function driveNovelSequence(rounds: number): {
 		accounting = foldExecutionRound(
 			accounting,
 			inspectedRound([`novel-${index}`]),
-			PRODUCTION_POLICY,
 		);
 	}
 	return {
@@ -138,11 +137,7 @@ describe("SEP-01-C01 P0-02 — observation history bounds", () => {
 		// ONE fold could produce an arbitrarily large collection.
 		let accounting = createExecutionStagnationAccounting();
 		const batch = Array.from({ length: 500 }, (_, index) => `batch-${index}`);
-		accounting = foldExecutionRound(
-			accounting,
-			inspectedRound(batch),
-			PRODUCTION_POLICY,
-		);
+		accounting = foldExecutionRound(accounting, inspectedRound(batch));
 
 		// BOTH retained collections are bounded.
 		expect(accounting.seenObservationIds.length).toBeLessThanOrEqual(
@@ -170,7 +165,6 @@ describe("SEP-01-C01 P0-02 — observation history bounds", () => {
 		let accounting = foldExecutionRound(
 			createExecutionStagnationAccounting(),
 			inspectedRound(["established"]),
-			PRODUCTION_POLICY,
 		);
 		expect(accounting.unproductiveRounds).toBe(1);
 
@@ -179,11 +173,7 @@ describe("SEP-01-C01 P0-02 — observation history bounds", () => {
 		// comparison, so the repeated identity is still detected.
 		const batch = Array.from({ length: 100 }, (_, index) => `batch-${index}`);
 		batch.push("established");
-		accounting = foldExecutionRound(
-			accounting,
-			inspectedRound(batch),
-			PRODUCTION_POLICY,
-		);
+		accounting = foldExecutionRound(accounting, inspectedRound(batch));
 
 		// Charged to the streak: the mixed batch established nothing new.
 		expect(accounting.unproductiveRounds).toBe(2);
@@ -213,7 +203,6 @@ describe("SEP-01-C01 P0-02 — observation history bounds", () => {
 			accounting = foldExecutionRound(
 				accounting,
 				inspectedRound([`novel-${index}`]),
-				PRODUCTION_POLICY,
 			);
 			if (accounting.noveltyAdvances > before.noveltyAdvances) {
 				graces += 1;
@@ -246,7 +235,6 @@ describe("SEP-01-C01 P0-02 — observation history bounds", () => {
 			accounting = foldExecutionRound(
 				accounting,
 				inspectedRound(["identical-observation"]),
-				PRODUCTION_POLICY,
 			);
 		}
 		expect(accounting.seenObservationIds.length).toBe(1);
@@ -257,7 +245,6 @@ describe("SEP-01-C01 P0-02 — observation history bounds", () => {
 		let accounting = foldExecutionRound(
 			createExecutionStagnationAccounting(),
 			inspectedRound(["first"]),
-			PRODUCTION_POLICY,
 		);
 		expect(accounting.unproductiveRounds).toBe(1);
 
@@ -268,22 +255,14 @@ describe("SEP-01-C01 P0-02 — observation history bounds", () => {
 		// the separation: an advancing round is not a stalling round, so
 		// it is not charged, and it does not DISCHARGE a debt the run had
 		// already incurred either.
-		accounting = foldExecutionRound(
-			accounting,
-			inspectedRound(["second"]),
-			PRODUCTION_POLICY,
-		);
+		accounting = foldExecutionRound(accounting, inspectedRound(["second"]));
 		expect(accounting.unproductiveRounds).toBe(1);
 		expect(accounting.noveltyAdvances).toBe(1);
 
 		// The SAME observation as an earlier round is NOT an advance: the
 		// streak is charged. This is the required repeat-detection
 		// behaviour and the bound must not destroy it.
-		accounting = foldExecutionRound(
-			accounting,
-			inspectedRound(["first"]),
-			PRODUCTION_POLICY,
-		);
+		accounting = foldExecutionRound(accounting, inspectedRound(["first"]));
 		expect(accounting.unproductiveRounds).toBe(2);
 	});
 
@@ -301,7 +280,6 @@ describe("SEP-01-C01 P0-02 — observation history bounds", () => {
 			accounting = foldExecutionRound(
 				accounting,
 				inspectedRound([`novel-${index}`]),
-				PRODUCTION_POLICY,
 			);
 			peakNovelty = Math.max(peakNovelty, accounting.noveltyAdvances);
 		}
@@ -318,13 +296,8 @@ describe("SEP-01-C01 P0-02 — observation history bounds", () => {
 		let accounting = foldExecutionRound(
 			createExecutionStagnationAccounting(),
 			inspectedRound(["a"]),
-			PRODUCTION_POLICY,
 		);
-		accounting = foldExecutionRound(
-			accounting,
-			inspectedRound(["b"]),
-			PRODUCTION_POLICY,
-		);
+		accounting = foldExecutionRound(accounting, inspectedRound(["b"]));
 		expect(accounting.seenObservationIds.length).toBeGreaterThan(0);
 
 		// A PRODUCTIVE round RESOLVES the episode: the streak resets and
@@ -336,16 +309,12 @@ describe("SEP-01-C01 P0-02 — observation history bounds", () => {
 		// later round that repeats one of those observations is still
 		// recognised as a repetition. What the bound guarantees is that
 		// the preserved evidence stays INSIDE the retention window.
-		accounting = foldExecutionRound(
-			accounting,
-			{
-				productivity: "executed",
-				toolNames: ["run_commands"],
-				editAttempts: 0,
-				successfulEdits: 0,
-			},
-			PRODUCTION_POLICY,
-		);
+		accounting = foldExecutionRound(accounting, {
+			productivity: "executed",
+			toolNames: ["run_commands"],
+			editAttempts: 0,
+			successfulEdits: 0,
+		});
 		expect(accounting.unproductiveRounds).toBe(0);
 		expect(accounting.observationIds.length).toBe(0);
 		expect(accounting.seenObservationIds.length).toBeLessThanOrEqual(
@@ -366,7 +335,6 @@ describe("SEP-01-C01 P0-02 — observation history bounds", () => {
 			accounting = foldExecutionRound(
 				accounting,
 				inspectedRound([`novel-${index}`]),
-				PRODUCTION_POLICY,
 			);
 		}
 		expect(accounting.instructionsInjected).toBe(0);

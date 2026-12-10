@@ -644,12 +644,10 @@ describe("ESRC-01-C1 — the incident build's semantic inclusion of SEP-01", () 
 		included = foldExecutionRound(
 			included,
 			round("inspected", ["sep01-observation-1"]),
-			INCIDENT_POLICY,
 		);
 		included = foldExecutionRound(
 			included,
 			round("inspected", ["sep01-observation-2"]),
-			INCIDENT_POLICY,
 		);
 
 		// ---- THE EXCLUDED ARM.
@@ -658,16 +656,8 @@ describe("ESRC-01-C1 — the incident build's semantic inclusion of SEP-01", () 
 		// reconnaissance carries NO observation identity, exactly as it
 		// would on a build without the channel.
 		let excluded = createExecutionStagnationAccounting();
-		excluded = foldExecutionRound(
-			excluded,
-			round("inspected"),
-			INCIDENT_POLICY,
-		);
-		excluded = foldExecutionRound(
-			excluded,
-			round("inspected"),
-			INCIDENT_POLICY,
-		);
+		excluded = foldExecutionRound(excluded, round("inspected"));
+		excluded = foldExecutionRound(excluded, round("inspected"));
 
 		// THE INCLUSION CRITERION.
 		//

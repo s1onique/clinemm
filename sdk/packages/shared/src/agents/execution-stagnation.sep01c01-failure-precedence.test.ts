@@ -82,7 +82,7 @@ function foldAll(
 ): ReturnType<typeof createExecutionStagnationAccounting> {
 	let accounting = createExecutionStagnationAccounting();
 	for (const observation of rounds) {
-		accounting = foldExecutionRound(accounting, observation, PRODUCTION_POLICY);
+		accounting = foldExecutionRound(accounting, observation);
 	}
 	return accounting;
 }
@@ -375,7 +375,6 @@ describe("SEP-01-C01 P0-04 — productivity and failure precedence", () => {
 			accounting = foldExecutionRound(
 				accounting,
 				round("inspected", ["repeated-observation"]),
-				PRODUCTION_POLICY,
 			);
 		}
 		expect(accounting.unproductiveRounds).toBe(

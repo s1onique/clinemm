@@ -126,7 +126,7 @@ function drive(
 	for (let index = 0; index < horizon; index += 1) {
 		const observation = makeObservation(index);
 		const before = accounting;
-		const folded = foldExecutionRound(accounting, observation, INCIDENT_POLICY);
+		const folded = foldExecutionRound(accounting, observation);
 		if (folded.noveltyAdvances > before.noveltyAdvances) {
 			graces += 1;
 		}
@@ -363,11 +363,7 @@ describe("ESPC-01 — G: independent productive episodes do not inherit false st
 		// threshold, so the runtime injects its corrective instruction.
 		let accounting = createExecutionStagnationAccounting();
 		for (let index = 0; index < 5; index += 1) {
-			accounting = foldExecutionRound(
-				accounting,
-				round("inspected"),
-				INCIDENT_POLICY,
-			);
+			accounting = foldExecutionRound(accounting, round("inspected"));
 		}
 		const first = decideExecutionStagnation(accounting, INCIDENT_POLICY);
 		expect(first.kind).toBe("inject");
@@ -376,22 +372,14 @@ describe("ESPC-01 — G: independent productive episodes do not inherit false st
 
 		// QUALIFIED PROGRESS resolves the episode: the episode's debt is
 		// discharged and a fresh streak starts.
-		accounting = foldExecutionRound(
-			accounting,
-			round("executed"),
-			INCIDENT_POLICY,
-		);
+		accounting = foldExecutionRound(accounting, round("executed"));
 		expect(accounting.instructionsInjected).toBe(0);
 		expect(accounting.unproductiveRounds).toBe(0);
 
 		// Episode 2 gets its OWN allowance, and the RUN-wide ceiling is
 		// never replenished by the progress that separated the episodes.
 		for (let index = 0; index < 5; index += 1) {
-			accounting = foldExecutionRound(
-				accounting,
-				round("inspected"),
-				INCIDENT_POLICY,
-			);
+			accounting = foldExecutionRound(accounting, round("inspected"));
 		}
 		const second = decideExecutionStagnation(accounting, INCIDENT_POLICY);
 		expect(second.kind).toBe("inject");
