@@ -215,6 +215,26 @@ export const DOGFOOD_FEATURE_CONFIGURATION_MEMBER = "evidence-dogfood-feature-co
 export const DOGFOOD_FEATURE_CONFIGURATION_SOURCE_ID = "dogfood_feature_configuration"
 
 /**
+ * ACT-CLINEMM-TEL-PROVIDER-REQUEST-EXPORT-01 (PRX-01): the canonical
+ * source id of the PROVIDER-REQUEST evidence family.
+ *
+ * It is the SAME id the pre-PRX-01 static exclusion used, so a reader
+ * of the index sees one family with one disposition rather than two
+ * competing ids.
+ */
+export const PROVIDER_REQUEST_CAPTURE_SOURCE_ID = "provider_request_capture"
+
+/**
+ * ACT-CLINEMM-TEL-PROVIDER-REQUEST-EXPORT-01 (PRX-01): the archive member
+ * that carries the provider-request METADATA projection.
+ *
+ * Before PRX-01 the family had NO member: it was excluded outright, so
+ * the consolidated ZIP could never carry provider-request evidence even
+ * when the writer had produced a correct, task-scoped record.
+ */
+export const PROVIDER_REQUEST_CAPTURE_MEMBER = "evidence-provider-request-captures.jsonl"
+
+/**
  * The archive member that carries the HEP availability classification.
  */
 export const HEP_SHADOW_AVAILABILITY_MEMBER = "evidence-hep-shadow-availability.jsonl"
@@ -352,6 +372,12 @@ import {
 	OBSERVATION_CAPACITY_UNAVAILABLE_REASON,
 	type ObservationCapacityCaptureResult,
 } from "./observation-capacity-capture"
+// ACT-CLINEMM-TEL-PROVIDER-REQUEST-EXPORT-01 (PRX-01): the
+// PROVIDER-REQUEST METADATA acquisition.
+//
+// It is a bounded READER/PROJECTION over the records the incumbent
+// writer already persisted. It creates no recorder and no new store.
+import { acquireProviderRequestCaptureEvidence } from "./provider-request-capture-export"
 import { getRoundcLatencyTraceSnapshot, isRoundcLatencyTraceEnabled } from "./roundc-latency-trace-runtime"
 import { getTaskHeaderSelectorInputRecords, isTaskHeaderSelectorInputCaptureEnabled } from "./task-header-selector-input-capture"
 import type { TwlAllocationCaptureResult } from "./task-work-ledger/allocation-evidence"
@@ -1469,22 +1495,38 @@ function inventoryFromLegacyPartialSeal(sealed: AutomaticIncidentSealedEvidence,
 			...(records !== undefined ? { records } : {}),
 		}
 	})
-	// The privacy-excluded source is reported the way the live
-	// inventory reports it: it is NEVER merged into the ZIP.
+	// ACT-CLINEMM-TEL-PROVIDER-REQUEST-EXPORT-01 (PRX-01): the
+	// PROVIDER-REQUEST METADATA acquisition, for the LEGACY PARTIAL SEAL
+	// path as well.
+	//
+	// The legacy seal never acquired this family, so its HISTORICAL
+	// evidence is not reconstructed from the seal. The capture root is
+	// however a DURABLE, READ-ONLY store the operator's own runtime
+	// wrote — the same store the live path reads. Reading it here is a
+	// read of retained evidence, not a reconstruction of the sealed
+	// rings, and it is reported with the acquisition's own truthful
+	// availability so a reader can never mistake an absent capture for
+	// a complete one.
+	const providerRequestAcquisition = acquireProviderRequestCaptureEvidence({
+		subject: {
+			sessionId: subject.sessionId,
+			taskId: subject.taskId,
+		},
+	})
 	entries.push({
-		sourceId: "provider_request_capture",
-		armed: true,
-		membership: "excluded",
-		exclusionReason:
-			"the raw provider request payloads (prompts, model responses, provider metadata) are excluded from the canonical incident ZIP by the privacy contract",
-		availability: "NOT_APPLICABLE",
-		identityScope: "IDENTITY_UNBOUND",
+		sourceId: PROVIDER_REQUEST_CAPTURE_SOURCE_ID,
+		armed: providerRequestAcquisition.armed,
+		membership: "canonical",
+		availability: providerRequestAcquisition.availability,
+		identityScope: providerRequestAcquisition.identityScope,
 		acquiredAt,
-		recordCount: 0,
-		selectedRecordCount: 0,
-		excludedRecordCount: 0,
+		recordCount: providerRequestAcquisition.matchedRecordCount,
+		selectedRecordCount: providerRequestAcquisition.includedRecordCount,
+		excludedRecordCount: providerRequestAcquisition.excludedByScopeCount,
 		loss: false,
-		reason: "excluded by the privacy contract",
+		reason: providerRequestAcquisition.reason,
+		memberPath: PROVIDER_REQUEST_CAPTURE_MEMBER,
+		records: providerRequestAcquisition.records,
 	})
 	return {
 		schemaVersion: EVIDENCE_INVENTORY_SCHEMA_VERSION,
@@ -2348,24 +2390,46 @@ function collectLiveEvidenceInventory(
 		})
 	}
 
-	// --- EXPLICITLY EXCLUDED SOURCE ----------------------------------
-	// The raw Provider Request Capture carries the provider payloads.
-	// They are NEVER merged into the canonical incident ZIP, even though
-	// an existing collector retains them.
+	// ACT-CLINEMM-TEL-PROVIDER-REQUEST-EXPORT-01 (PRX-01): the
+	// PROVIDER-REQUEST METADATA acquisition.
+	//
+	// Before PRX-01 this family was a STATIC EXCLUSION: it had no
+	// member, so the consolidated ZIP could never carry a provider-request
+	// record even when the writer had produced a correct, task-scoped
+	// one. The exclusion cited RAW PAYLOADS, which is still true of the
+	// RAW record — but it was applied to the whole FAMILY, discarding
+	// the metadata a downstream offline evaluator needs.
+	//
+	// The acquisition now reads the REAL capture root and exports a
+	// VALIDATED, ALLOWLISTED METADATA PROJECTION of the subject's
+	// records. The raw provider payload is still NEVER copied into the
+	// ordinary consolidated ZIP: the projection reads allowlisted fields
+	// by NAME and never spreads the source object.
+	//
+	// The availability is TRUTHFUL: a disabled capture, a missing
+	// capture root, an empty subject and a bound-truncated set are four
+	// distinguishable states, and none of them is presented as a
+	// complete capture.
+	const providerRequestAcquisition = acquireProviderRequestCaptureEvidence({
+		subject: {
+			sessionId: subject.sessionId,
+			taskId: subject.taskId,
+		},
+	})
 	entries.push({
-		sourceId: "provider_request_capture",
-		armed: true,
-		membership: "excluded",
-		exclusionReason:
-			"the raw provider request payloads (prompts, model responses, provider metadata) are excluded from the canonical incident ZIP by the privacy contract",
-		availability: "NOT_APPLICABLE",
-		identityScope: "IDENTITY_UNBOUND",
+		sourceId: PROVIDER_REQUEST_CAPTURE_SOURCE_ID,
+		armed: providerRequestAcquisition.armed,
+		membership: "canonical",
+		availability: providerRequestAcquisition.availability,
+		identityScope: providerRequestAcquisition.identityScope,
 		acquiredAt,
-		recordCount: 0,
-		selectedRecordCount: 0,
-		excludedRecordCount: 0,
+		recordCount: providerRequestAcquisition.matchedRecordCount,
+		selectedRecordCount: providerRequestAcquisition.includedRecordCount,
+		excludedRecordCount: providerRequestAcquisition.excludedByScopeCount,
 		loss: false,
-		reason: "excluded by the privacy contract",
+		reason: providerRequestAcquisition.reason,
+		memberPath: PROVIDER_REQUEST_CAPTURE_MEMBER,
+		records: providerRequestAcquisition.records,
 	})
 
 	return {

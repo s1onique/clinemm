@@ -148,6 +148,26 @@ export const EXPORT_ARCHIVE_PATHS = [
 	// effective state and its configuration source, and keeps ENABLED,
 	// INSTALLED and EXERCISED distinct.
 	"evidence-dogfood-feature-configuration.jsonl",
+	// ACT-CLINEMM-TEL-PROVIDER-REQUEST-EXPORT-01 (PRX-01): the
+	// PROVIDER-REQUEST METADATA projection.
+	//
+	// Before PRX-01 this family had NO member at all: it was excluded
+	// outright from the canonical ZIP, so the consolidated bundle could
+	// never carry provider-request evidence even when the writer had
+	// produced a correct, task-scoped record.
+	//
+	// The member carries a VALIDATED, ALLOWLISTED METADATA projection
+	// of the SUBJECT's records: capture identity, task/session/run
+	// correlation, request/attempt identity, capture stage, mode,
+	// provider/model identity, timestamp, the safe payload summary and
+	// the AG-04 instruction-provenance carrier. The RAW provider
+	// payload is NEVER copied here.
+	//
+	// The member is always present, even when the family produced no
+	// record, so an archive can distinguish a DISABLED capture from an
+	// UNAVAILABLE one, from an UNEXERCISED one, and from a
+	// BOUND-TRUNCATED one.
+	"evidence-provider-request-captures.jsonl",
 	// ACT-CLINEMM-TEL-03: the TWL allocation telemetry evidence.
 	//
 	// It is the canonical carrier of the ledger's committed allocation

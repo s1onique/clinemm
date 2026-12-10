@@ -477,6 +477,15 @@
 		// AgentRuntime source for the same reason as the runtime-control
 		// witness above.
 		"src/sdk/__tests__/observation-capacity-correction01.discriminators.test.ts",
+		// ACT-CLINEMM-TEL-PROVIDER-REQUEST-EXPORT-01 (PRX-01): the
+		// provider-request export VERTICAL witness. It imports the REAL
+		// provider-request capture WRITER source
+		// (`sdk/packages/llms/src/providers/provider-request-capture`) so
+		// the writer that actually persists a record is the one under
+		// test — not a stub and not the built bundle. That import path is
+		// outside the extension's rootDir, so it is excluded here (the
+		// established pattern for source-importing witnesses, as above).
+		"src/sdk/__tests__/provider-request-capture-export.prx01.test.ts",
 		// ACT-CLINEMM-APPLICATION-VERIFICATION-04 / AVHC01: the POSITIVE
 		// production-host background-wait + autonomous continuation witness.
 		// It imports the REAL `LocalRuntimeHost` via the
