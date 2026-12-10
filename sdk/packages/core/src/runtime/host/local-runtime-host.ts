@@ -1692,12 +1692,29 @@ export class LocalRuntimeHost implements RuntimeHost {
 		// envelope and silently initialized a FRESH, unbounded entitlement —
 		// governed inference escaping the task-global ceiling.
 		//
-		// The field is optional and is only populated for a session whose
-		// envelope the host actually resolved: an unbudgeted session keeps the
-		// incumbent DEFAULT OFF behaviour.
-		if (resourceBudget) {
-			configWithProvider.resourceBudget = resourceBudget;
-		}
+		// ACT-CLINEMM-INFERENCE-ADMISSION-COVERAGE-01-CORRECTION-01 (IAC-01-C1)
+		// — W1 OWNERSHIP REPAIR.
+		//
+		// The host is the TASK OWNER, so it is AUTHORITATIVE for this field, and
+		// the assignment below is therefore UNCONDITIONAL.
+		//
+		// The predecessor form only OVERWROTE when the host had resolved an
+		// envelope (`if (resourceBudget) { ... }`). For a session where the host
+		// resolved NONE, the caller's own `resourceBudget` was left in place:
+		// `local-runtime-bootstrap.ts` spreads `input.config` into the session
+		// configuration, so caller-supplied state survived the host's
+		// resolution. That published value is then handed to
+		// `createSessionSpawnTool` (this file), whose FALLBACK delegated-child
+		// configuration reads `resourceBudget` — so a delegated child could
+		// inherit an entitlement the host never authorized (observed: a foreign
+		// envelope whose counters were already consumed).
+		//
+		// Assigning unconditionally makes the AUTHORITATIVE resolution — the
+		// host-owned envelope, or "no task envelope", which is the incumbent
+		// DEFAULT OFF behaviour — the ONLY value ever published. No new
+		// accounting hierarchy is introduced: the host already owns the
+		// envelope; this makes the published field reflect that ownership.
+		configWithProvider.resourceBudget = resourceBudget;
 		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02): install the
 		// OPERATOR's DELEGATED ADDITIVE GRANT authority on the trusted task
 		// owner.
