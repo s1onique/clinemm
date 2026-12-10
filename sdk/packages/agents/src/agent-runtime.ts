@@ -4529,9 +4529,34 @@ export class AgentRuntime {
 		// appended to the canonical transcript exactly like the runtime's
 		// existing completion reminder, so the next model request carries
 		// it and the run continues automatically.
+		//
+		// ACT-CLINEMM-STAGNATION-RECOVERY-ACCOUNTING-01-CORRECTION-01
+		// (SRA-01-C1, W3) — THE ATTEMPT IDENTITY ON THE MESSAGE.
+		//
+		// The message carries the RUN-UNIQUE attempt reference in its own
+		// metadata, so the request-inclusion observation can match the
+		// message it finds in an assembled request to the EXACT attempt
+		// that produced it.
+		//
+		// WHY THIS IS NECESSARY: the runtime's canonical transcript RETAINS
+		// every corrective instruction it injects. So when attempt N+1 is
+		// charged and its OWN message is dropped at the request-shaping
+		// seam, the request still carries attempt N's RETAINED message.
+		// A BOOLEAN PRESENCE CHECK over the assembled request therefore
+		// attributed the EARLIER message to the PENDING attempt and
+		// recorded a FALSE `injected` outcome — with the request identity
+		// attached — for an attempt that was never delivered.
+		//
+		// The attempt reference is the runtime's OWN existing identity
+		// surface: it is already minted once per charge and already
+		// carried by the charge record and the inclusion record. No new
+		// permanent public wire field is introduced; the reference travels
+		// in the runtime-owned message metadata, which is the same
+		// metadata surface that already carries `runtimeAuthority`.
 		await this.addUserReminderMessage(decision.message, {
 			displayRole: "system",
 			runtimeAuthority: "execution_stagnation_recovery",
+			executionStagnationRecoveryAttemptRef: recoveryAttemptRef,
 		});
 		// ACT-CLINEMM-OUTPUT-EXHAUSTION-RECOVERY-LIFECYCLE-01.
 		//
@@ -10427,9 +10452,38 @@ export class AgentRuntime {
 		// instruction. The ownership marker is the runtime's own
 		// `runtimeAuthority`, so a user-authored message can never be
 		// mistaken for the runtime's instruction.
+		//
+		// ACT-CLINEMM-STAGNATION-RECOVERY-ACCOUNTING-01-CORRECTION-01
+		// (SRA-01-C1, W3) — THE ATTEMPT IDENTITY MATCH.
+		//
+		// The predecessor decided this with a BOOLEAN PRESENCE CHECK: if
+		// the request carried ANY runtime-owned recovery message, the
+		// PENDING attempt was reported as delivered.
+		//
+		// That was WRONG, and the defect was reproduced at the production
+		// seam: the runtime's canonical transcript RETAINS every corrective
+		// instruction it injects, so when attempt N+1 is charged and its
+		// OWN message is dropped at the request-shaping seam, the request
+		// still carries attempt N's RETAINED message. The presence check
+		// therefore attributed the EARLIER message to the PENDING attempt
+		// and recorded a FALSE `injected` outcome — with the request
+		// identity attached — for an attempt that was never delivered.
+		//
+		// THE REPAIR: the recovery message carries the RUN-UNIQUE attempt
+		// reference in its own metadata, so the observer matches the
+		// message it finds in the assembled request to the EXACT attempt
+		// that produced it. A RETAINED EARLIER message no longer
+		// satisfies the PENDING attempt's observation.
+		//
+		// A message that carries the runtime authority but NOT the
+		// pending attempt's reference is a RETAINED EARLIER attempt's
+		// message, so it is not the pending attempt's inclusion.
 		const carried = request.messages.some(
 			(message) =>
-				message.metadata?.runtimeAuthority === "execution_stagnation_recovery",
+				message.metadata?.runtimeAuthority ===
+					"execution_stagnation_recovery" &&
+				message.metadata?.executionStagnationRecoveryAttemptRef ===
+					pending.recoveryAttemptRef,
 		);
 		if (!carried) {
 			// The instruction was charged but did NOT reach this request.

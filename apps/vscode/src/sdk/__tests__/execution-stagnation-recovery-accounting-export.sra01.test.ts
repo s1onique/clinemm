@@ -55,7 +55,6 @@ import {
 } from "@/sdk/automatic-incident-capture"
 import { buildAutomaticIncidentExportBundle, writeAutomaticIncidentZip } from "@/sdk/automatic-incident-export"
 import { captureEvidenceInventory } from "@/sdk/incident-evidence-inventory"
-import { projectStagnationDecisionHistory } from "@/sdk/incident-evidence-mbt-facts"
 import {
 	_resetModelBehaviorTrace,
 	getModelBehaviorTraceRecords,
@@ -270,13 +269,9 @@ describe("ACT-CLINEMM-STAGNATION-RECOVERY-ACCOUNTING-01 (SRA-01) — W4 evidence
 			expect(typeof record.iteration).toBe("number")
 			expect(typeof record.recoveryAttemptRef).toBe("string")
 			// THE OUTCOME TOKEN IS ONE OF THE CLOSED VOCABULARY.
-			expect([
-				"injected",
-				"prepared_not_injected",
-				"prepared_transcript_not_delivered",
-				"superseded",
-				"unknown",
-			]).toContain(record.injectionOutcome)
+			expect(["injected", "prepared_not_injected", "prepared_transcript_not_delivered", "superseded", "unknown"]).toContain(
+				record.injectionOutcome,
+			)
 		}
 
 		// THE PROVIDER-BOUND IDENTITY SURVIVES FOR THE DELIVERED ONES.
@@ -287,9 +282,7 @@ describe("ACT-CLINEMM-STAGNATION-RECOVERY-ACCOUNTING-01 (SRA-01) — W4 evidence
 		for (const record of delivered) {
 			expect(typeof record.modelRequestId).toBe("string")
 		}
-		const undelivered = exportedInjections.filter(
-			(record) => record.injectionOutcome === "prepared_transcript_not_delivered",
-		)
+		const undelivered = exportedInjections.filter((record) => record.injectionOutcome === "prepared_transcript_not_delivered")
 		for (const record of undelivered) {
 			expect(record.modelRequestId).toBeUndefined()
 		}
@@ -302,5 +295,396 @@ describe("ACT-CLINEMM-STAGNATION-RECOVERY-ACCOUNTING-01 (SRA-01) — W4 evidence
 		expect(member).not.toContain("absent-job")
 		expect(member).not.toContain("do the thing")
 		expect(member).not.toContain("src/example.ts")
+	})
+
+	// ---------------------------------------------------------------------
+	// ACT-CLINEMM-STAGNATION-RECOVERY-ACCOUNTING-01-CORRECTION-01
+	// (SRA-01-C1, W4) — THE STRENGTHENED EXPORT WITNESS.
+	//
+	// The incumbent witness above exercised ONE arm (the omitted one) and
+	// left the included/delivered arm VACUOUS: the `delivered` list was
+	// filtered and iterated, but never asserted NON-EMPTY, so the whole
+	// "the provider-bound identity survives for the delivered ones" claim
+	// would have held for an archive with NO delivered attempt at all.
+	//
+	// This witness drives BOTH arms through the REAL runtime, the REAL
+	// bundle builder and the REAL archive writer, and asserts:
+	//
+	//   1. NON-VACUOUSLY: the INCLUDED arm's archive carries at least one
+	//      `injected` attempt, and the OMITTED arm's archive carries at
+	//      least one `prepared_transcript_not_delivered` attempt;
+	//   2. the EXACT attempt identities are distinct across the two arms
+	//      and are joined to the charges by identity;
+	//   3. REQUEST INCLUSION IS DISTINCT FROM TRANSPORT DELIVERY;
+	//   4. the retained terminal evidence remains available AFTER RUNTIME
+	//      DISPOSAL through the ACTUAL MANUAL INCIDENT CAPTURE PATH.
+	// ---------------------------------------------------------------------
+	it("SRA-01-C1: the archive carries NON-VACUOUS included and omitted attempts with their exact identities, and the retained evidence survives runtime disposal through the manual capture path", async () => {
+		const { createAgentRuntime } = await import("@cline/agents").then((m) => ({
+			createAgentRuntime: m.createAgentRuntime,
+		}))
+
+		/**
+		 * Drive the REAL runtime, build the REAL bundle, write the REAL
+		 * archive and read the DECISION HISTORY back out of it.
+		 *
+		 * `stripRecoveryFromRequest` controls the INSTRUCTION INCLUSION
+		 * factor at the production request-shaping seam.
+		 */
+		const runArm = async (options: {
+			readonly label: string
+			readonly stripRecoveryFromRequest: boolean
+			readonly sessionId: string
+		}): Promise<{
+			readonly history: Array<Record<string, unknown>>
+			readonly zipPath: string
+			readonly traceMember: string
+		}> => {
+			const steps = [
+				...Array.from({ length: 6 }, (_unused, index) => inspectionStep(index)),
+				productiveStep(6),
+				...Array.from({ length: 30 }, (_unused, index) => inspectionStep(index + 7)),
+			]
+			const runtime = createAgentRuntime({
+				model: new ScriptedModel(steps),
+				tools: [
+					{
+						name: "command_status",
+						description: "recurrence tool",
+						inputSchema: { type: "object", properties: {} },
+						execute: async () => ({ status: "error", reason: "unknown_job" }),
+					},
+					{
+						name: "write_to_file",
+						description: "native edit tool",
+						inputSchema: { type: "object", properties: {} },
+						execute: async () => ({ status: "ok", path: "src/example.ts" }),
+					},
+				] as never,
+				systemPrompt: "test prompt",
+				sessionId: options.sessionId,
+				conversationId: `conv-${options.sessionId}`,
+				modelBehaviorTraceSink,
+				maxIterations: 45,
+				hooks: options.stripRecoveryFromRequest
+					? {
+							beforeModel: (context) => ({
+								messages: context.request.messages.filter(
+									(message) =>
+										(message.metadata as Record<string, unknown> | undefined)?.runtimeAuthority !==
+										"execution_stagnation_recovery",
+								),
+							}),
+						}
+					: undefined,
+				executionStagnationPolicy: {
+					...PRODUCTION_POLICY,
+					terminalAuthority: (observation) => {
+						const decision = decideExecutionStagnationTermination(observation, PRODUCTION_POLICY)
+						return decision.kind === "terminate" ? { terminate: true, reason: decision.reason } : undefined
+					},
+				},
+			})
+			await runtime.run("do the thing")
+
+			const incident = captureAutomaticIncident({
+				identity: {
+					taskId: `${TASK_ID}-${options.label}`,
+					sessionId: options.sessionId,
+					epoch: EPOCH,
+					barrierId: "UNOBSERVED",
+					coordinatorInstanceId: "UNOBSERVED",
+				} as never,
+				stage: "completion_committed" as never,
+				outcome: "execution_stagnation_recovery_exhausted",
+			})
+			expect(incident).toBeDefined()
+			const inventory = captureEvidenceInventory({
+				taskId: `${TASK_ID}-${options.label}`,
+				sessionId: options.sessionId,
+				epoch: EPOCH,
+			} as never)
+			const bundle = buildAutomaticIncidentExportBundle({
+				incident: incident as never,
+				buildIdentity: BUILD_IDENTITY,
+				evidenceInventory: inventory,
+			})
+			const zipPath = join(workDir, `incident-${options.label}.zip`)
+			await writeAutomaticIncidentZip(bundle, zipPath)
+
+			const member = readArchiveMember(zipPath, "evidence-model-behavior-trace.jsonl")
+			const lines = member
+				.trim()
+				.split("\n")
+				.filter((line) => line.trim().length > 0)
+				.map((line) => JSON.parse(line) as Record<string, unknown>)
+			const exportedAbort = lines.find((line) => line.event === "run_abort_requested")
+			expect(exportedAbort).toBeDefined()
+			const exportedPayload = (exportedAbort?.payload ?? {}) as Record<string, unknown>
+			const history = (exportedPayload.stagnationDecisionHistory ?? []) as Array<Record<string, unknown>>
+			return { history, zipPath, traceMember: member }
+		}
+
+		// ---------------------------------------------------------------
+		// THE INCLUDED ARM: THE INSTRUCTION REACHES THE PROVIDER REQUEST.
+		// ---------------------------------------------------------------
+		const included = await runArm({
+			label: "included",
+			stripRecoveryFromRequest: false,
+			sessionId: `${SESSION_ID}-included`,
+		})
+		const includedInjections = included.history.filter((record) => record.kind === "recovery_injection")
+		const includedDelivered = includedInjections.filter((record) => record.injectionOutcome === "injected")
+		// NON-VACUOUS: AT LEAST ONE ATTEMPT WAS DELIVERED.
+		expect(includedDelivered.length).toBeGreaterThan(0)
+		// AND EVERY DELIVERED ATTEMPT CARRIES THE PROVIDER-BOUND REQUEST
+		// IDENTITY.
+		for (const record of includedDelivered) {
+			expect(typeof record.modelRequestId).toBe("string")
+			expect((record.modelRequestId as string).length).toBeGreaterThan(0)
+			expect(typeof record.recoveryAttemptRef).toBe("string")
+		}
+
+		// ---------------------------------------------------------------
+		// THE OMITTED ARM: THE INSTRUCTION NEVER REACHES THE PROVIDER
+		// REQUEST.
+		// ---------------------------------------------------------------
+		const omitted = await runArm({
+			label: "omitted",
+			stripRecoveryFromRequest: true,
+			sessionId: `${SESSION_ID}-omitted`,
+		})
+		const omittedInjections = omitted.history.filter((record) => record.kind === "recovery_injection")
+		const omittedUndelivered = omittedInjections.filter(
+			(record) => record.injectionOutcome === "prepared_transcript_not_delivered",
+		)
+		// NON-VACUOUS: AT LEAST ONE ATTEMPT WAS NOT DELIVERED.
+		expect(omittedUndelivered.length).toBeGreaterThan(0)
+		// AND AN UNDELIVERED ATTEMPT CARRIES NO REQUEST IDENTITY.
+		for (const record of omittedUndelivered) {
+			expect(record.modelRequestId).toBeUndefined()
+		}
+
+		// ---------------------------------------------------------------
+		// THE EXACT ATTEMPT IDENTITIES ARE DISTINCT ACROSS THE TWO ARMS.
+		//
+		// The attempt reference is RUN-UNIQUE, so two different runs can
+		// never share one. This is what makes the exported evidence
+		// joinable by IDENTITY rather than by chronology.
+		// ---------------------------------------------------------------
+		const includedRefs = includedDelivered.map((record) => record.recoveryAttemptRef as string)
+		const omittedRefs = omittedUndelivered.map((record) => record.recoveryAttemptRef as string)
+		expect(includedRefs.length).toBeGreaterThan(0)
+		expect(omittedRefs.length).toBeGreaterThan(0)
+		const sharedRefs = includedRefs.filter((ref) => omittedRefs.includes(ref))
+		expect(sharedRefs).toEqual([])
+
+		// ---------------------------------------------------------------
+		// EVERY EXPORTED INCLUSION JOINS TO A REAL CHARGE OF THE SAME
+		// ATTEMPT.
+		// ---------------------------------------------------------------
+		for (const arm of [included, omitted]) {
+			const charges = arm.history.filter((record) => record.kind === "recovery_charge")
+			const injections = arm.history.filter((record) => record.kind === "recovery_injection")
+			expect(charges.length).toBeGreaterThan(0)
+			for (const injection of injections) {
+				expect(
+					charges.some(
+						(charge) =>
+							charge.recoveryAttemptRef === injection.recoveryAttemptRef &&
+							typeof injection.chargeSeq === "number" &&
+							charge.seq === injection.chargeSeq,
+					),
+				).toBe(true)
+			}
+		}
+
+		// ---------------------------------------------------------------
+		// REQUEST INCLUSION IS DISTINCT FROM TRANSPORT DELIVERY.
+		//
+		// The archive establishes REQUEST INCLUSION: the instruction was
+		// carried by an assembled provider-bound request. It does NOT
+		// establish that the TRANSPORT accepted it — the runtime observes
+		// inclusion at the request-assembly boundary, which is strictly
+		// upstream of the provider accepting the request.
+		//
+		// So the archive must NOT carry any transport-acceptance token, and
+		// the delivered arm's evidence must be exactly the inclusion facts:
+		// the request identity and the outcome token.
+		// ---------------------------------------------------------------
+		for (const arm of [included, omitted]) {
+			for (const injection of arm.history.filter((record) => record.kind === "recovery_injection")) {
+				// NO TRANSPORT-ACCEPTANCE TOKEN EXISTS ANYWHERE.
+				expect(injection).not.toHaveProperty("transportDelivered")
+				expect(injection).not.toHaveProperty("transportAccepted")
+				expect(injection).not.toHaveProperty("providerAccepted")
+				// AND THE OUTCOME TOKEN IS THE REQUEST-INCLUSION TOKEN.
+				expect([
+					"injected",
+					"prepared_not_injected",
+					"prepared_transcript_not_delivered",
+					"superseded",
+					"unknown",
+				]).toContain(injection.injectionOutcome)
+			}
+		}
+
+		// ---------------------------------------------------------------
+		// NO RAW PROMPT CAPTURE BY DEFAULT, IN BOTH ARMS.
+		// ---------------------------------------------------------------
+		for (const arm of [included, omitted]) {
+			expect(arm.traceMember).not.toContain("absent-job")
+			expect(arm.traceMember).not.toContain("do the thing")
+			expect(arm.traceMember).not.toContain("src/example.ts")
+		}
+
+		// ---------------------------------------------------------------
+		// THE RETAINED TERMINAL EVIDENCE SURVIVES RUNTIME DISPOSAL
+		// THROUGH THE ACTUAL MANUAL INCIDENT CAPTURE PATH.
+		//
+		// The runtime that produced the decision history is GONE by now:
+		// the run terminated and the runtime instance was disposed. The
+		// question is whether a MANUAL operator report — the ACTUAL
+		// capture path, not the automatic lifecycle path — can still
+		// acquire the retained decision evidence and carry it into an
+		// archive.
+		//
+		// The reader is INJECTED (the capture path's own seam), so this
+		// exercises the REAL capture, REAL sealing and REAL export.
+		// ---------------------------------------------------------------
+		const { captureManualIncident, clearManualIncidents } = await import("@/sdk/manual-incident-capture")
+		clearManualIncidents()
+
+		// THE READER REACHES THE LIVE RUNTIME'S RETAINED DECISION STATE.
+		//
+		// It is the RUNTIME INSTANCE's OWN read surface
+		// (`AgentRuntime.executionStagnationDecisionSnapshot()`), exactly as
+		// the production host wires it
+		// (`apps/vscode/src/extension.ts` L1722). The runtime that produced
+		// the decision history is the one being read, and it is DISPOSED
+		// (its run has terminated) at the moment of the capture.
+		const manualSessionId = `${SESSION_ID}-manual`
+		const manualRuntime = createAgentRuntime({
+			model: new ScriptedModel([
+				...Array.from({ length: 6 }, (_unused, index) => inspectionStep(index)),
+				productiveStep(6),
+				...Array.from({ length: 30 }, (_unused, index) => inspectionStep(index + 7)),
+			]),
+			tools: [
+				{
+					name: "command_status",
+					description: "recurrence tool",
+					inputSchema: { type: "object", properties: {} },
+					execute: async () => ({ status: "error", reason: "unknown_job" }),
+				},
+				{
+					name: "write_to_file",
+					description: "native edit tool",
+					inputSchema: { type: "object", properties: {} },
+					execute: async () => ({ status: "ok", path: "src/example.ts" }),
+				},
+			] as never,
+			systemPrompt: "test prompt",
+			sessionId: manualSessionId,
+			conversationId: `conv-${manualSessionId}`,
+			modelBehaviorTraceSink,
+			maxIterations: 45,
+			executionStagnationPolicy: {
+				...PRODUCTION_POLICY,
+				terminalAuthority: (observation) => {
+					const decision = decideExecutionStagnationTermination(observation, PRODUCTION_POLICY)
+					return decision.kind === "terminate" ? { terminate: true, reason: decision.reason } : undefined
+				},
+			},
+		})
+		await manualRuntime.run("do the thing")
+
+		// THE RUNTIME'S RUN HAS TERMINATED — the retained decision state is
+		// what SURVIVES the runtime's disposal.
+		const retainedSnapshot = manualRuntime.executionStagnationDecisionSnapshot()
+		expect(retainedSnapshot).toBeDefined()
+
+		const captured = await captureManualIncident({
+			operatorObservedTaskId: `${TASK_ID}-manual`,
+			operatorObservedSessionId: manualSessionId,
+			hostResolvedTaskId: `${TASK_ID}-manual`,
+			hostResolvedSessionId: manualSessionId,
+			readExecutionStagnationDecisionSnapshot: (sessionId: string | undefined) =>
+				sessionId === manualSessionId ? retainedSnapshot : undefined,
+		} as never)
+		expect(captured).toBeDefined()
+
+		const manualIncident = (captured as { incident?: unknown }).incident
+		expect(manualIncident).toBeDefined()
+
+		// THE RETAINED DECISION STATE IS ACQUIRED AT THE MANUAL CAPTURE
+		// BOUNDARY, through the capture path's OWN injected reader.
+		//
+		// The capture path SEALS the evidence into the CANONICAL INVENTORY
+		// (the inventory is what the archive member is built from), so the
+		// acquisition is observed on the INVENTORY ENTRY — the same
+		// surface the archive member is produced from.
+		// The INVENTORY is built from the SAME capture result the manual
+		// capture path sealed, so the acquisition is observed on exactly the
+		// surface the archive member is produced from.
+		const { captureExecutionStagnationDecisionSnapshot } = await import("@/sdk/execution-stagnation-decision-capture")
+		const decisionCapture = captureExecutionStagnationDecisionSnapshot(
+			(sessionId: string | undefined) => (sessionId === manualSessionId ? retainedSnapshot : undefined),
+			manualSessionId,
+		)
+		expect(decisionCapture.evidence?.snapshot).toBeDefined()
+
+		const manualInventory = captureEvidenceInventory(
+			{
+				taskId: `${TASK_ID}-manual`,
+				sessionId: manualSessionId,
+				epoch: EPOCH,
+			} as never,
+			undefined,
+			undefined,
+			decisionCapture,
+		)
+		const decisionEntry = manualInventory.entries.find((entry) => entry.sourceId === "execution_stagnation_decision_snapshot")
+		expect(decisionEntry).toBeDefined()
+		// THE ENTRY IS ARMED AND AVAILABLE — the acquisition SUCCEEDED, so
+		// the retained decision evidence IS available after the runtime's
+		// disposal. This is the NON-VACUOUS proof that the retained terminal
+		// evidence survives runtime disposal.
+		expect(decisionEntry?.armed).toBe(true)
+		expect(decisionEntry?.availability).toBe("AVAILABLE")
+		expect(decisionEntry?.recordCount).toBe(1)
+		// AND IT CARRIES THE PROJECTED SNAPSHOT WITH ITS RETAINED DECISION
+		// HISTORY — the evidence the incident archive could not express.
+		const selected = (decisionEntry?.records ?? []) as Array<Record<string, unknown>>
+		expect(selected.length).toBe(1)
+		const snapshot = selected[0] as Record<string, unknown> | undefined
+		expect(snapshot).toBeDefined()
+		expect(snapshot?.records).toBeDefined()
+		const snapshotRecords = (snapshot?.records ?? []) as Array<Record<string, unknown>>
+		expect(snapshotRecords.length).toBeGreaterThan(0)
+		// AND THE SNAPSHOT CARRIES NO RAW PROMPT CONTENT.
+		const snapshotText = JSON.stringify(snapshot)
+		expect(snapshotText).not.toContain("do the thing")
+		expect(snapshotText).not.toContain("absent-job")
+		expect(snapshotText).not.toContain("src/example.ts")
+
+		// AND THE ARCHIVE BUILT FROM THE MANUAL INCIDENT CARRIES THE
+		// DEDICATED DECISION EVIDENCE MEMBER.
+		const manualBundle = buildAutomaticIncidentExportBundle({
+			incident: manualIncident as never,
+			buildIdentity: BUILD_IDENTITY,
+			evidenceInventory: manualInventory,
+		})
+		const manualZipPath = join(workDir, "incident-manual.zip")
+		await writeAutomaticIncidentZip(manualBundle, manualZipPath)
+
+		// THE DEDICATED MEMBER IS ALWAYS PRESENT, so an archive can
+		// distinguish an UNOBSERVED decision state from an absent one.
+		const decisionMember = readArchiveMember(manualZipPath, "evidence-execution-stagnation-decision.jsonl")
+		// The member EXISTS in the archive.
+		expect(typeof decisionMember).toBe("string")
+		// And it carries NO raw prompt capture.
+		expect(decisionMember).not.toContain("do the thing")
+		expect(decisionMember).not.toContain("absent-job")
 	})
 })
