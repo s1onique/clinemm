@@ -62,6 +62,7 @@ import {
 	EXECUTION_STAGNATION_DECISION_UNAVAILABLE_REASON,
 } from "@/sdk/execution-stagnation-decision-capture"
 import { collectEvidenceInventory, EXECUTION_STAGNATION_DECISION_SOURCE_ID } from "@/sdk/incident-evidence-inventory"
+import type { AutomaticIncidentSealedEvidence } from "@/sdk/incident-sealed-evidence"
 import { captureManualIncident, clearManualIncidents } from "@/sdk/manual-incident-capture"
 import {
 	_resetModelBehaviorTrace,
@@ -147,7 +148,13 @@ class PausableScriptedModel implements AgentModel {
 		const totalSteps = this.totalSteps
 		const pauseAfterStep = this.pauseAfterStep
 		const productiveStep = this.productiveStep
-		return async function* () {
+		// THE EXPLICIT `this` PARAMETER.
+		//
+		// The generator body reads the instance's pause state and its
+		// pause release, and it is invoked with `.call(this)`. The
+		// parameter types that `this` explicitly, so the generator's
+		// captured context is typed rather than implicitly `any`.
+		return async function* (this: PausableScriptedModel) {
 			if (stepIndex === pauseAfterStep) {
 				this.paused = true
 				await new Promise<void>((resolve) => {
@@ -285,14 +292,13 @@ describe("ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3)
 
 	/**
 	 * The DECISION SOURCE entry of a sealed incident.
+	 *
+	 * It is the INCUMBENT sealed-source entry type, so the reader observes
+	 * the real availability, the real selected-record count, the real
+	 * reason and the real records of the decision source — never a
+	 * narrowed projection of the source id alone.
 	 */
-	function decisionSourceOf(incident: {
-		readonly sealedEvidence?: {
-			readonly sources?: {
-				readonly inventory?: { readonly entries?: readonly { readonly sourceId: string }[] }
-			}
-		}
-	}) {
+	function decisionSourceOf(incident: { readonly sealedEvidence?: AutomaticIncidentSealedEvidence }) {
 		return incident.sealedEvidence?.sources?.inventory?.entries?.find(
 			(entry) => entry.sourceId === EXECUTION_STAGNATION_DECISION_SOURCE_ID,
 		)

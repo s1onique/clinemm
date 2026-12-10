@@ -69,7 +69,7 @@ import { execFileSync } from "node:child_process"
 import { mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import type { AgentModel, AgentModelEvent, AgentModelRequest } from "@cline/shared"
+import type { AgentModel, AgentModelEvent, AgentModelRequest, ExecutionStagnationDecisionRecord } from "@cline/shared"
 import { decideExecutionStagnationTermination } from "@cline/shared"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -145,7 +145,13 @@ class PausableScriptedModel implements AgentModel {
 		const totalSteps = this.totalSteps
 		const pauseAfterStep = this.pauseAfterStep
 		const productiveStep = this.productiveStep
-		return async function* () {
+		// THE EXPLICIT `this` PARAMETER.
+		//
+		// The generator body reads the instance's pause state and its
+		// pause release, and it is invoked with `.call(this)`. The
+		// parameter types that `this` explicitly, so the generator's
+		// captured context is typed rather than implicitly `any`.
+		return async function* (this: PausableScriptedModel) {
 			// PAUSE AT THE DETERMINISTIC NONTERMINAL BOUNDARY.
 			if (stepIndex === pauseAfterStep) {
 				this.paused = true
@@ -200,18 +206,14 @@ function readArchiveMember(zipPath: string, memberPath: string): string {
 
 /**
  * ONE exported decision-history record, in its EXPORTED shape.
+ *
+ * It is the INCUMBENT production record type, so the witness reads the
+ * REAL exported accounting and evaluation fields — the round-observation
+ * streak transition (`unproductiveRoundsBefore`/`unproductiveRoundsAfter`)
+ * and the recovery evaluation reason (`evaluationReason`) — instead of a
+ * hand-maintained projection that silently omits them.
  */
-interface ExportedRecord {
-	readonly kind: string
-	readonly seq: number
-	readonly iteration: number
-	readonly productivity?: string
-	readonly progressAccepted?: boolean
-	readonly attempt?: number
-	readonly recoveryAttemptRef?: string
-	readonly injectionOutcome?: string
-	readonly modelRequestId?: string
-}
+type ExportedRecord = ExecutionStagnationDecisionRecord
 
 /**
  * THE EXPORTED DECISION SNAPSHOT, in its exported shape.
