@@ -82,6 +82,34 @@ export interface ModelBehaviorTraceContext {
 const WORKSPACE_STATE_KEY = "modelBehaviorTraceEnabled"
 
 /**
+ * ACT-CLINEMM-RESOURCE-ADMISSION-OBSERVATION-01 (RAO-01).
+ *
+ * The operator's EXPLICIT opt-in for the logical-admission receipt.
+ */
+export const LOGICAL_ADMISSION_RECEIPT_ENV_VAR = "CLINEMM_LOGICAL_ADMISSION_RECEIPT"
+
+/**
+ * ACT-CLINEMM-RESOURCE-ADMISSION-OBSERVATION-01 (RAO-01).
+ *
+ * True when the operator explicitly armed the logical-admission receipt.
+ *
+ * DEFAULT OFF — permanently, by design. An absent, empty or unrecognised
+ * value is OFF, and no profile default enables it: the ACT that introduced
+ * the receipt requires an EXPLICIT operator opt-in and a REMOVABLE capture.
+ * The receipt is retained only when this returns true AND the incumbent
+ * recorder is armed, so the disabled path costs one environment read per
+ * admission and writes nothing.
+ */
+export function isLogicalAdmissionReceiptEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+	const raw = env[LOGICAL_ADMISSION_RECEIPT_ENV_VAR]
+	if (raw === undefined) {
+		return false
+	}
+	const token = raw.trim().toLowerCase()
+	return token === "1" || token === "true" || token === "yes"
+}
+
+/**
  * The ONE recorder instance.
  *
  * Module-level so the SDK observer and the operator commands share the same
@@ -339,6 +367,24 @@ export const modelBehaviorTraceSink: ModelBehaviorTraceSink = {
 	},
 	onModelRequestStart: (observation) => {
 		recordModelBehaviorTrace("model_request_start", observation)
+	},
+	/**
+	 * ACT-CLINEMM-RESOURCE-ADMISSION-OBSERVATION-01 (RAO-01).
+	 *
+	 * ONE task-global logical admission decision, reported at the decision
+	 * boundary by `AgentRuntime.enforceLogicalAdmission()`.
+	 *
+	 * DEFAULT OFF and EXPLICITLY OPT-IN. The receipt is retained only when the
+	 * operator armed it with `CLINEMM_LOGICAL_ADMISSION_RECEIPT` AND the
+	 * incumbent recorder is armed. Otherwise this channel writes nothing at
+	 * all, so the disabled path has no evidence volume and no
+	 * admission-semantic delta of any kind.
+	 */
+	onLogicalAdmission: (observation) => {
+		if (!isLogicalAdmissionReceiptEnabled()) {
+			return
+		}
+		recordModelBehaviorTrace("logical_admission", observation)
 	},
 	onModelRequestFinish: (observation) => {
 		recordModelBehaviorTrace("model_request_finish", observation)

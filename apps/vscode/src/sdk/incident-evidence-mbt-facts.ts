@@ -267,6 +267,25 @@ export const MBT_NUMERIC_FACT_KEYS: ReadonlySet<string> = new Set<string>([
 	"stagnationEffectiveUnproductiveRoundThreshold",
 	"stagnationEffectiveMaxRecoveryInstructions",
 	"stagnationEffectiveMaxTotalRecoveryInstructions",
+	//
+	// ACT-CLINEMM-RESOURCE-ADMISSION-OBSERVATION-01 (RAO-01).
+	//
+	// THE AUTHORITATIVE LOGICAL-ACCOUNTING COUNTERS.
+	//
+	// These are the ENVELOPE'S OWN numbers, read at the decision boundary:
+	// `consumedBefore` / `consumedAfter` bracket ONE admission, `allocationBefore`
+	// / `allocationAfter` are the effective ceiling in force around it (a grant
+	// raised during the decision is visible as a delta), `logicalAuthorization`
+	// is the ABSOLUTE operator authorization, `logicalTrancheSize` the delegated
+	// per-grant tranche when one exists, and `grantAllocationDelta` the headroom
+	// the grant added. An absent fact stays ABSENT — nothing is defaulted.
+	"consumedBefore",
+	"consumedAfter",
+	"allocationBefore",
+	"allocationAfter",
+	"logicalAuthorization",
+	"logicalTrancheSize",
+	"grantAllocationDelta",
 ])
 
 /**
@@ -632,6 +651,45 @@ export const MBT_STRING_FACT_VOCABULARIES: Readonly<Record<string, ReadonlySet<s
 	// The productivity verdict of a recorded round. The set mirrors
 	// `ExecutionRoundProductivity` in the SDK.
 	stagnationDecisionHistoryProductivity: new Set<string>(["edited", "executed", "failed", "inspected", "idle", "awaiting"]),
+	//
+	// ACT-CLINEMM-RESOURCE-ADMISSION-OBSERVATION-01 (RAO-01).
+	//
+	// THE LOGICAL-ADMISSION RECEIPT VOCABULARIES.
+	//
+	// Every string the receipt carries is a CLOSED token drawn from the
+	// admission authority's own vocabulary, so the receipt can never become a
+	// covert channel for free-form text. A value outside the set is DROPPED.
+	//
+	//   admissionSite      — WHICH production seam took the decision: the
+	//                        ordinary per-iteration logical operation or the
+	//                        R2 auxiliary bounded-objective selection
+	//                        inference (IAC-01). They are distinct logical
+	//                        operations against ONE task-global authority.
+	//   admissionOutcome   — the envelope's own decision.
+	//   admissionRefusalReason — the envelope's own `AgentResourceDenialReason`.
+	//   grantOutcome       — whether a delegated additive grant was decided
+	//                        during this admission.
+	//   grantRefusalReason — the grant authority's own refusal vocabulary.
+	admissionSite: new Set<string>(["iteration", "auxiliary_selection"]),
+	admissionOutcome: new Set<string>(["admitted", "denied"]),
+	admissionRefusalReason: new Set<string>([
+		"LOGICAL_REQUEST_LIMIT_EXHAUSTED",
+		"PHYSICAL_ATTEMPT_LIMIT_EXHAUSTED",
+		"PROVIDER_QUOTA_EXHAUSTED",
+		"TASK_DEADLINE_EXHAUSTED",
+		"RESOURCE_ACCOUNTING_UNAVAILABLE",
+	]),
+	grantOutcome: new Set<string>(["granted", "refused"]),
+	grantRefusalReason: new Set<string>([
+		"RESOURCE_ACCOUNTING_UNAVAILABLE",
+		"PROVIDER_QUOTA_EXHAUSTED",
+		"NO_DELEGATED_AUTHORITY",
+		"NO_ABSOLUTE_AUTHORIZATION",
+		"NO_EVIDENCE_IDENTITY",
+		"EVIDENCE_ALREADY_CONSUMED",
+		"NO_ALLOCATION",
+		"ABSOLUTE_AUTHORIZATION_REACHED",
+	]),
 }
 
 /**
@@ -678,6 +736,18 @@ export const MBT_OPAQUE_IDENTITY_SHAPES: Readonly<Record<string, RegExp>> = {
 	actualContentFingerprint: /^[0-9a-f]{16,64}$/,
 	intendedContentFingerprint: /^[0-9a-f]{16,64}$/,
 	executorCwdIdentity: /^[0-9a-f]{16,64}$/,
+	//
+	// ACT-CLINEMM-RESOURCE-ADMISSION-OBSERVATION-01 (RAO-01).
+	//
+	// THE AGENT IDENTITIES OF THE ADMITTING RUNTIME.
+	//
+	// `agentId` is the id the runtime minted for itself (`createUID("agent")`)
+	// and `parentAgentId` is the delegated parent's id when the runtime is a
+	// child. They are SYSTEM-MINTED opaque identities, so a parent admission
+	// and a child admission that charge the SAME task-global envelope are
+	// distinguishable without inventing a diagnostic-only identifier.
+	agentId: /^[A-Za-z0-9_-]{1,64}$/,
+	parentAgentId: /^[A-Za-z0-9_-]{1,64}$/,
 }
 
 /**
@@ -880,6 +950,12 @@ export const MBT_EVENT_KINDS: ReadonlySet<string> = new Set<string>([
 	"compaction_completed",
 	"run_abort_requested",
 	"run_terminated",
+	// ACT-CLINEMM-RESOURCE-ADMISSION-OBSERVATION-01 (RAO-01): the task-global
+	// logical admission receipt. Registering the kind here is what makes the
+	// record EXPORTABLE: the projection validates `event` against this closed
+	// set, so an unregistered kind would be dropped from the incident archive
+	// instead of carried into it.
+	"logical_admission",
 	"filesystem_permission_observation",
 ])
 

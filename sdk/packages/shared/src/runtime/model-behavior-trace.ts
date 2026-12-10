@@ -275,6 +275,38 @@ export type ModelBehaviorTraceEvent =
 	| "run_abort_requested"
 	| "run_terminated"
 	/**
+	 * ACT-CLINEMM-RESOURCE-ADMISSION-OBSERVATION-01 (RAO-01).
+	 *
+	 * ONE task-global LOGICAL ADMISSION DECISION, observed AT THE DECISION
+	 * BOUNDARY — not reconstructed afterwards.
+	 *
+	 * The producer is `AgentRuntime.enforceLogicalAdmission()`, the single
+	 * production call site of `ResourceAdmissionEnvelope.admitLogicalRequest()`.
+	 * The recorded consumed counters are the ENVELOPE'S OWN authoritative
+	 * counters, read synchronously immediately before and immediately after
+	 * the atomic synchronous admission call. They are therefore never
+	 * derived from a provider-request count, a TWL charged round, a runtime
+	 * iteration, request-time configuration or a later envelope snapshot.
+	 *
+	 * ACCOUNTING AUTHORITY CORRELATION. The task-global accounting authority
+	 * is the host-owned session id that owns the ONE envelope
+	 * (`TaskResourceBudgetAuthority`), and it is carried by the RECORD-LEVEL
+	 * `sessionId` identity — no diagnostic-only identifier is minted. Parent,
+	 * child and auxiliary admissions are distinguishable because each
+	 * emitting runtime stamps its own `admissionSite`, `agentId` and
+	 * `parentAgentId`, while the shared envelope's monotonic consumed counter
+	 * shows that they charge ONE authority (`consumedBefore` of one decision
+	 * is `consumedAfter` of the previous one on the same session).
+	 *
+	 * The payload carries ONLY structural scalars and closed-vocabulary
+	 * tokens: the outcome, the refusal reason, the counters, the effective
+	 * allocation, the absolute operator authorization, the tranche size and
+	 * the grant transition the admission itself produced. It never carries
+	 * prompt content, tool arguments, provider credentials, environment
+	 * values or any request body.
+	 */
+	| "logical_admission"
+	/**
 	 * ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01.
 	 *
 	 * A FILESYSTEM PERMISSION FAILURE was observed at the command
@@ -2630,6 +2662,25 @@ export interface ModelBehaviorTraceSink {
 	onEffectiveModelConfig?: (observation: ModelBehaviorTraceObservation) => void;
 	/** A model request is about to be issued. */
 	onModelRequestStart?: (observation: ModelBehaviorTraceObservation) => void;
+	/**
+	 * ACT-CLINEMM-RESOURCE-ADMISSION-OBSERVATION-01 (RAO-01).
+	 *
+	 * ONE task-global logical admission decision, reported AT the decision
+	 * boundary by the runtime that took it.
+	 *
+	 * This is the OBSERVATION channel of the incumbent model-behavior
+	 * recorder, not a second evidence subsystem: whatever implements it
+	 * decides whether the observation is retained, exactly like every other
+	 * channel here. A sink that does not implement it observes nothing and
+	 * the runtime pays only a null check.
+	 *
+	 * The runtime calls it SYNCHRONOUSLY, immediately after the authoritative
+	 * `admitLogicalRequest()` call returned, and a throw from it is caught at
+	 * the runtime — a diagnostic may never change an admission outcome, the
+	 * entitlement, the grant evaluation, the recovery behaviour, the terminal
+	 * authority or the provider dispatch cardinality.
+	 */
+	onLogicalAdmission?: (observation: ModelBehaviorTraceObservation) => void;
 	/**
 	 * ACT-CLINEMM-ROUND-C-HARNESS-02 CORRECTION01 — the request has
 	 * finished preparation and is provider-ready.

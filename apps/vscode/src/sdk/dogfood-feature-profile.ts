@@ -581,6 +581,31 @@ export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 			dogfood: "summary",
 		},
 	},
+	{
+		// ACT-CLINEMM-RESOURCE-ADMISSION-OBSERVATION-01 (RAO-01).
+		id: "logical-admission-receipt",
+		label: "Logical admission receipt (diagnostic, explicit operator opt-in)",
+		// The receipt OBSERVES a decision the envelope already took: it cannot
+		// change an admission outcome, an entitlement, a grant evaluation, a
+		// recovery policy, a terminal authority or a provider dispatch.
+		classification: "EXPLICIT_OPT_IN",
+		behaviour: "OBSERVES",
+		authorityImpact: "NONE",
+		overrideEnvVar: "CLINEMM_LOGICAL_ADMISSION_RECEIPT",
+		stableDefault: false,
+		// EXCLUDED FROM THE PROFILE DEFAULTS, DELIBERATELY. The ACT that
+		// introduced this diagnostic requires it to be DEFAULT_OFF,
+		// explicitly opt-in and removable: it exists to close ONE live
+		// observation gap (LCAQ-01's authoritative envelope state), and it is
+		// removed as soon as that evidence is obtained, the capture is shown
+		// insufficient, or a successor observation supersedes it. Enabling it
+		// by profile default would contradict the operator's own activation
+		// contract for this capture.
+		dogfoodDefault: false,
+		dogfoodOnly: false,
+		justification:
+			"ACT-CLINEMM-RESOURCE-ADMISSION-OBSERVATION-01 requires this diagnostic to be DEFAULT_OFF and explicitly opt-in (CLINEMM_LOGICAL_ADMISSION_RECEIPT) so that it is removable once LCAQ-01 has its decisive evidence; the operator arms it per qualification launch, never by profile default.",
+	},
 ] as const
 
 /**

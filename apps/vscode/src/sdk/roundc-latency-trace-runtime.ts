@@ -790,6 +790,14 @@ export const COMPOSABLE_SINK_CHANNELS = [
 	"onCompactionCompleted",
 	"onRunTerminated",
 	"onRunAbortRequested",
+	// ACT-CLINEMM-RESOURCE-ADMISSION-OBSERVATION-01 (RAO-01) — the
+	// LOGICAL-ADMISSION channel.
+	//
+	// The receipt rides this composition like every other event channel: a
+	// composite that dropped it would silently discard the admission
+	// observation whenever the Round C trace was armed, which is exactly the
+	// drift this exhaustiveness gate exists to catch.
+	"onLogicalAdmission",
 ] as const satisfies readonly (keyof ModelBehaviorTraceSink)[]
 
 /**

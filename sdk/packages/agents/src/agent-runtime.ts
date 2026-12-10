@@ -84,6 +84,7 @@ import type {
 	AgentModelFinishReason,
 	AgentModelRequest,
 	AgentModelToolActivity,
+	AgentResourceAdmissionDecision,
 	AgentResourceBudget,
 	AgentRunResult,
 	// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01 (W3):
@@ -1679,6 +1680,116 @@ function isRuntimeSyntheticMessage(message: AgentMessage): boolean {
 	);
 }
 
+/**
+ * ACT-CLINEMM-RESOURCE-ADMISSION-OBSERVATION-01 (RAO-01).
+ *
+ * The PRODUCTION SITE a task-global logical admission was taken at.
+ *
+ * They are the TWO logical operations the runtime performs against the ONE
+ * task-global envelope: the ordinary per-iteration inference and the R2
+ * auxiliary bounded-objective selection inference (IAC-01). Naming the site
+ * is what keeps a governed iteration and an auxiliary inference
+ * distinguishable in the incident archive while the SHARED counter still
+ * shows they charge one authority.
+ */
+type AgentLogicalAdmissionSite = "iteration" | "auxiliary_selection";
+
+/**
+ * ACT-CLINEMM-RESOURCE-ADMISSION-OBSERVATION-01 (RAO-01).
+ *
+ * The AUTHORITATIVE logical-accounting state of ONE task-global envelope, as
+ * the envelope itself reports it.
+ *
+ * Every field is what the envelope OWNS: `consumed` is its cumulative
+ * counter, `allocated` the ceiling currently in force, `authorized` the
+ * ABSOLUTE operator authorization, `trancheSize` the delegated per-grant
+ * tranche, and `grantDecision` the last delegated-grant decision the
+ * envelope recorded.
+ */
+interface LogicalAdmissionAuthorityState {
+	readonly consumed: number;
+	readonly allocated?: number;
+	readonly authorized?: number;
+	readonly trancheSize?: number;
+	readonly grantDecision?: {
+		readonly granted: boolean;
+		readonly reason?: string;
+		readonly allocationDelta?: number;
+	};
+}
+
+function asAdmissionCount(value: unknown): number | undefined {
+	return typeof value === "number" && Number.isFinite(value) && value >= 0
+		? value
+		: undefined;
+}
+
+function asRecord(value: unknown): Record<string, unknown> | undefined {
+	return value !== null && typeof value === "object"
+		? (value as Record<string, unknown>)
+		: undefined;
+}
+
+/**
+ * ACT-CLINEMM-RESOURCE-ADMISSION-OBSERVATION-01 (RAO-01).
+ *
+ * Read the envelope's OWN authoritative accounting state.
+ *
+ * The facts are read structurally from the two evidence surfaces the
+ * envelope already publishes — `grantState()` for the separated
+ * consumed/allocated/authorized facts, `snapshot()` for the consumed counter
+ * — so NO interface is widened and no fact is invented. A budget
+ * implementation that publishes neither yields `undefined`, which makes the
+ * observation ABSENT rather than fabricated.
+ *
+ * The read is synchronous and side-effect free, so it can bracket the
+ * synchronous admission call exactly.
+ */
+function readLogicalAdmissionAuthority(
+	budget: AgentResourceBudget,
+): LogicalAdmissionAuthorityState | undefined {
+	const probe = budget as {
+		grantState?: () => unknown;
+		snapshot?: () => unknown;
+	};
+	const granted =
+		typeof probe.grantState === "function" ? asRecord(probe.grantState()) : undefined;
+	const state =
+		granted ??
+		(typeof probe.snapshot === "function" ? asRecord(probe.snapshot()) : undefined);
+	if (state === undefined) {
+		return undefined;
+	}
+	const consumed = asAdmissionCount(state.consumed) ?? asAdmissionCount(state.logicalRequests);
+	if (consumed === undefined) {
+		return undefined;
+	}
+	const allocated = asAdmissionCount(state.allocated);
+	const authorized = asAdmissionCount(state.authorized);
+	const trancheSize = asAdmissionCount(state.trancheSize);
+	const rawDecision = asRecord(state.lastGrantDecision);
+	const grantedFlag = rawDecision?.granted;
+	const rawReason = rawDecision?.reason;
+	const rawDelta = rawDecision?.allocationDelta;
+	const reason = typeof rawReason === "string" ? rawReason : undefined;
+	const allocationDelta = asAdmissionCount(rawDelta);
+	const grantDecision =
+		typeof grantedFlag === "boolean"
+			? {
+					granted: grantedFlag,
+					...(reason !== undefined ? { reason } : {}),
+					...(allocationDelta !== undefined ? { allocationDelta } : {}),
+				}
+			: undefined;
+	return {
+		consumed,
+		...(allocated !== undefined ? { allocated } : {}),
+		...(authorized !== undefined ? { authorized } : {}),
+		...(trancheSize !== undefined ? { trancheSize } : {}),
+		...(grantDecision !== undefined ? { grantDecision } : {}),
+	};
+}
+
 export class AgentRuntime {
 	/**
 	 * ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-02 (HCE-02).
@@ -2524,9 +2635,108 @@ export class AgentRuntime {
 	 * logical inference operation, or deny it. Denial throws before any provider
 	 * dispatch so a denied operation never invokes the provider.
 	 */
-	private enforceLogicalAdmission(): void {
+	private enforceLogicalAdmission(
+		site: AgentLogicalAdmissionSite = "iteration",
+	): void {
+		// ACT-CLINEMM-RESOURCE-ADMISSION-OBSERVATION-01 (RAO-01).
+		//
+		// The receipt is taken at THIS boundary — the single production call
+		// site of the authoritative admission seam — and only when an
+		// observer actually listens. With no observer this costs one null
+		// check and one boolean, and the admission path is unchanged.
+		const observing = this.isLogicalAdmissionObserved();
+		const before = observing
+			? readLogicalAdmissionAuthority(this.resourceAdmission)
+			: undefined;
 		const decision = this.resourceAdmission.admitLogicalRequest();
+		if (observing && before !== undefined) {
+			this.observeLogicalAdmission(site, before, decision);
+		}
 		if (!decision.ok) throw new ResourceAdmissionError(decision.reason);
+	}
+
+	/**
+	 * ACT-CLINEMM-RESOURCE-ADMISSION-OBSERVATION-01 (RAO-01).
+	 *
+	 * True when the configured sink implements the logical-admission
+	 * observation channel and does not report itself as disarmed.
+	 */
+	private isLogicalAdmissionObserved(): boolean {
+		const sink = this.config.modelBehaviorTraceSink;
+		if (typeof sink?.onLogicalAdmission !== "function") {
+			return false;
+		}
+		// The incumbent live-enable signal. Absent means "cannot prove off",
+		// which observes conservatively; the recorder still gates retention.
+		return sink.isTraceEnabled?.() ?? true;
+	}
+
+	/**
+	 * ACT-CLINEMM-RESOURCE-ADMISSION-OBSERVATION-01 (RAO-01).
+	 *
+	 * Report ONE admission decision, with the authoritative counters that
+	 * bracket it, through the incumbent observation sink.
+	 *
+	 * The `after` read is taken SYNCHRONOUSLY at the decision boundary, so the
+	 * recorded counters are the envelope's own. A grant that changed the
+	 * entitlement during the decision is reported as the transition it was —
+	 * the applicable before-state and the resulting authoritative state, not
+	 * a reconstruction.
+	 */
+	private observeLogicalAdmission(
+		site: AgentLogicalAdmissionSite,
+		before: LogicalAdmissionAuthorityState,
+		decision: AgentResourceAdmissionDecision,
+	): void {
+		const sink = this.config.modelBehaviorTraceSink;
+		if (typeof sink?.onLogicalAdmission !== "function") {
+			return;
+		}
+		const after = readLogicalAdmissionAuthority(this.resourceAdmission);
+		const previousGrant = before.grantDecision;
+		const currentGrant = after?.grantDecision ?? previousGrant;
+		const grantChanged =
+			currentGrant !== undefined &&
+			(previousGrant === undefined ||
+				previousGrant.granted !== currentGrant.granted ||
+				previousGrant.reason !== currentGrant.reason ||
+				previousGrant.allocationDelta !== currentGrant.allocationDelta);
+		const authorization = after?.authorized ?? before.authorized;
+		const trancheSize = after?.trancheSize ?? before.trancheSize;
+		const payload: Record<string, unknown> = {
+			admissionSite: site,
+			admissionOutcome: decision.ok ? "admitted" : "denied",
+			consumedBefore: before.consumed,
+			...(decision.ok ? {} : { admissionRefusalReason: decision.reason }),
+			...(after !== undefined ? { consumedAfter: after.consumed } : {}),
+			...(before.allocated !== undefined ? { allocationBefore: before.allocated } : {}),
+			...(after?.allocated !== undefined ? { allocationAfter: after.allocated } : {}),
+			...(authorization !== undefined ? { logicalAuthorization: authorization } : {}),
+			...(trancheSize !== undefined ? { logicalTrancheSize: trancheSize } : {}),
+			...(this.state.agentId ? { agentId: this.state.agentId } : {}),
+			...(this.state.parentAgentId ? { parentAgentId: this.state.parentAgentId } : {}),
+			...(grantChanged && currentGrant !== undefined
+				? {
+						grantOutcome: currentGrant.granted ? "granted" : "refused",
+						...(currentGrant.reason !== undefined
+							? { grantRefusalReason: currentGrant.reason }
+							: {}),
+						...(currentGrant.allocationDelta !== undefined
+							? { grantAllocationDelta: currentGrant.allocationDelta }
+							: {}),
+					}
+				: {}),
+		};
+		try {
+			sink.onLogicalAdmission({
+				...this.modelBehaviorTraceIdentity(),
+				payload,
+			});
+		} catch {
+			// RAO-01: a diagnostic observation may NEVER change an admission
+			// outcome (or anything else the runtime decides), so a failing
+			// observer is swallowed here rather than propagated.
+		}
 	}
 
 	/** HCE-02: charge a provider dispatch attempt, or deny it. */
@@ -5254,7 +5464,10 @@ export class AgentRuntime {
 			// selection does not activate, its activation allowance stays spent
 			// (the caller already charged it), and the authoritative refusal is
 			// surfaced by the existing logical-admission seam on the next round.
-			this.enforceLogicalAdmission();
+			// ACT-CLINEMM-RESOURCE-ADMISSION-OBSERVATION-01 (RAO-01): the
+			// auxiliary selection is its OWN logical operation, so the receipt
+			// names this seam rather than the ordinary iteration path.
+			this.enforceLogicalAdmission("auxiliary_selection");
 			// HCE-02: an auxiliary selection inference is a real provider
 			// dispatch; it is charged against the physical-attempt budget.
 			this.enforcePhysicalAdmission();
@@ -6184,7 +6397,9 @@ export class AgentRuntime {
 				this.throwIfAborted();
 				// HCE-02: charge this logical inference operation BEFORE any
 				// request preparation; a denial throws here, before dispatch.
-				this.enforceLogicalAdmission();
+				// ACT-CLINEMM-RESOURCE-ADMISSION-OBSERVATION-01 (RAO-01): the
+				// receipt names this seam explicitly.
+				this.enforceLogicalAdmission("iteration");
 
 				this.state.iteration += 1;
 				// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-01 (R1): the
