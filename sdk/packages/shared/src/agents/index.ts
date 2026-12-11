@@ -63,6 +63,9 @@ export type {
 	ExecutionRoundObservation,
 	ExecutionRoundProductivity,
 	ExecutionStagnationAccounting,
+	// ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01 (SPM-01): the effective
+	// authority COMPOSITION a stagnation decision is taken under.
+	ExecutionStagnationContainment,
 	ExecutionStagnationDecision,
 	ExecutionStagnationPolicy,
 	// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
@@ -126,6 +129,11 @@ export {
 	// the terminal decision all resolve the whole-run envelope through it,
 	// so the three authorities cannot disagree about the ceiling.
 	resolveAbsoluteRecoveryCeiling,
+	// ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01 (SPM-01): the SINGLE
+	// composition resolver. Admission, R1 reachability and the terminal
+	// evaluator all consume it, so none of them can independently retire — or
+	// independently retain — the run-wide recovery ceiling.
+	resolveRunWideRecoveryAuthorityRetired,
 	TRUSTED_OBSERVATION_PRODUCERS,
 } from "./execution-stagnation";
 // ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-01: the FROZEN FAILURE

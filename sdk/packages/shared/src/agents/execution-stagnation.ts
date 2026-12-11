@@ -470,6 +470,22 @@ export interface ExecutionStagnationTerminalObservation {
 	 * fail-closed property is preserved exactly.
 	 */
 	readonly runId?: string;
+	/**
+	 * ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01 (SPM-01) — THE EFFECTIVE
+	 * AUTHORITY COMPOSITION.
+	 *
+	 * The runtime publishes, at the SAME decision boundary, whether independent
+	 * run-wide recovery authority applies or has been retired under a finite
+	 * task-global containment composition. See
+	 * {@link resolveRunWideRecoveryAuthorityRetired}.
+	 *
+	 * It is RUNTIME-OWNED and derived from effective production facts, so it
+	 * introduces no new authority of its own: it reports which containment
+	 * composition is already in force. When it is ABSENT the terminal evaluator
+	 * falls back to the incumbent run-and-episode containment, so a host that
+	 * supplies its own observation keeps the previous behaviour exactly.
+	 */
+	readonly containment?: ExecutionStagnationContainment;
 }
 
 /**
@@ -794,9 +810,25 @@ export function isCorrectiveInstructionAvailable(
 	runInstructionsInjected: number,
 	maxEpisodeInstructions: number,
 	maxAbsoluteInstructions: number = maxEpisodeInstructions,
+	containment?: ExecutionStagnationContainment,
 ): boolean {
 	const maxEpisode = Math.max(0, maxEpisodeInstructions);
 	const maxAbsolute = Math.max(0, maxAbsoluteInstructions);
+	// ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01 (SPM-01) — THE AUTHORITY
+	// COMPOSITION.
+	//
+	// See {@link resolveRunWideRecoveryAuthorityRetired}. When the effective
+	// authority composition is the MIGRATED one, the run-wide recovery counter
+	// is OBSERVATIONAL ONLY: it neither admits nor refuses recovery guidance,
+	// because the finite task-global inference entitlement already bounds the
+	// whole run. The EPISODE allowance continues to bound each episode.
+	//
+	// When the composition is ABSENT or the incumbent one, the run-wide ceiling
+	// binds exactly as before. This is the fail-closed direction: an unknown
+	// composition is always the LEGACY one.
+	if (resolveRunWideRecoveryAuthorityRetired(containment)) {
+		return episodeInstructionsInjected < maxEpisode;
+	}
 	return (
 		episodeInstructionsInjected < maxEpisode &&
 		runInstructionsInjected < maxAbsolute
@@ -828,6 +860,85 @@ export function resolveAbsoluteRecoveryCeiling(
 		return Math.max(0, Math.floor(declared));
 	}
 	return Math.max(0, Math.floor(policy.maxRecoveryInstructions));
+}
+
+/**
+ * ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01 (SPM-01) — THE EFFECTIVE
+ * AUTHORITY COMPOSITION.
+ *
+ * WHAT THIS IS
+ * ------------
+ * The stagnation recovery machinery was built for a run bounded ONLY by its
+ * own retention counters. Under that composition the run-wide recovery ceiling
+ * (`maxTotalRecoveryInstructions`) is a genuine containment authority: the run
+ * may obtain a finite, never-replenished number of corrective instructions and
+ * is then stopped.
+ *
+ * The runtime now ALSO operates under an OPTIONAL finite, host-owned,
+ * task-global inference entitlement: the task-scoped resource-admission
+ * envelope, which charges one logical request per governed provider dispatch
+ * and denies admission once the entitlement is spent. When that entitlement is
+ * in force, the recovery ceiling is no longer the authority that bounds the
+ * run — it is a SECOND, redundant retention counter whose exhaustion stops a
+ * trajectory that still has both local recovery allowance and unconsumed
+ * global entitlement. Three live incidents ended exactly there.
+ *
+ * WHY IT IS EXPLICIT RATHER THAN INFERRED
+ * ---------------------------------------
+ * Retirement is authorized ONLY when BOTH facts hold, and each is derived from
+ * effective production state by the caller:
+ *
+ *   - `finiteTaskGlobalLogicalAuthority` — a FINITE task-global logical
+ *     ceiling is actually in force. The mere existence of a
+ *     `ResourceAdmissionEnvelope` object does NOT establish this: an envelope
+ *     constructed without limits reports NO ceiling and enforces nothing.
+ *   - `singleAgentExecution` — the effective execution is single-agent, so no
+ *     delegated child runtime can open its OWN recovery episodes and multiply
+ *     the guidance the composition permits.
+ *
+ * THE FAIL-CLOSED DIRECTION
+ * -------------------------
+ * An absent or partial composition is the LEGACY one. Retirement requires an
+ * explicit, complete, positive statement of both facts, so any doubt preserves
+ * the incumbent policy rather than widening it.
+ */
+export interface ExecutionStagnationContainment {
+	/**
+	 * True ONLY when a FINITE task-global logical inference entitlement is
+	 * actually in force for this run.
+	 */
+	readonly finiteTaskGlobalLogicalAuthority: boolean;
+	/**
+	 * True ONLY when child execution is unreachable, so this run is the ONLY
+	 * place recovery episodes may be opened.
+	 */
+	readonly singleAgentExecution: boolean;
+}
+
+/**
+ * ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01 (SPM-01) — IS INDEPENDENT
+ * RUN-WIDE RECOVERY AUTHORITY RETIRED?
+ *
+ * TRUE only under the migrated composition: a finite task-global inference
+ * entitlement governs execution AND execution is single-agent.
+ *
+ * Retirement is EXACTLY that. It does NOT:
+ *   - raise the run-wide ceiling to `Infinity` or to an arbitrary large number;
+ *   - reset or falsify the run-wide counter, which stays ACCURATE and
+ *     OBSERVABLE;
+ *   - replenish the per-episode allowance, which remains capped as before;
+ *   - touch the physical admission, retry, TWL, operator-stop or
+ *     accounting-loss authorities.
+ *
+ * The function is PURE and MUST NOT throw.
+ */
+export function resolveRunWideRecoveryAuthorityRetired(
+	containment: ExecutionStagnationContainment | undefined,
+): boolean {
+	return (
+		containment?.finiteTaskGlobalLogicalAuthority === true &&
+		containment.singleAgentExecution === true
+	);
 }
 
 /**
@@ -1261,12 +1372,18 @@ export function decideExecutionStagnationTermination(
 	// admission decision uses, so the two authorities still cannot disagree.
 	const maxEpisodeInstructions = Math.max(0, policy.maxRecoveryInstructions);
 	const maxAbsoluteInstructions = resolveAbsoluteRecoveryCeiling(policy);
+	// ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01 (SPM-01): the authority
+	// composition the runtime published for THIS decision boundary. It is the
+	// SAME composition the admission evaluator and the R1 reachability
+	// consultation consume, so the terminal authority cannot independently
+	// terminate a run the runtime would still admit recovery into.
 	if (
 		isCorrectiveInstructionAvailable(
 			observation.recoveryInstructionsInjected,
 			observation.runRecoveryInstructionsInjected,
 			maxEpisodeInstructions,
 			maxAbsoluteInstructions,
+			observation.containment,
 		)
 	) {
 		return { kind: "continue" };
@@ -2773,6 +2890,7 @@ export function foldExecutionRound(
 export function decideExecutionStagnation(
 	accounting: ExecutionStagnationAccounting,
 	policy: ExecutionStagnationPolicy | undefined,
+	containment?: ExecutionStagnationContainment,
 ): ExecutionStagnationDecision {
 	if (!policy || policy.enabled === false) {
 		return { kind: "none" };
@@ -2825,6 +2943,7 @@ export function decideExecutionStagnation(
 			accounting.runInstructionsInjected,
 			maxEpisodeInstructions,
 			maxAbsoluteInstructions,
+			containment,
 		)
 	) {
 		return {

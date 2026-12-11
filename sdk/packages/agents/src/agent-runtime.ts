@@ -168,6 +168,10 @@ import {
 	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3):
 	// the snapshot TYPE, for the runtime's public read surface.
 	type ExecutionStagnationDecisionSnapshot,
+	// ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01 (SPM-01): the effective
+	// authority COMPOSITION the runtime resolves from production facts and
+	// publishes at every stagnation decision boundary.
+	type ExecutionStagnationContainment,
 	// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
 	// (TCL-PC-01, W1): the extended terminal-authority observation TYPE.
 	// The pure DECISION itself lives in `@cline/shared` and is consumed by
@@ -308,6 +312,27 @@ const MAX_TOKENS_INCOMPLETE_TURN_MESSAGE =
  * generation override.
  */
 const MAX_TOKENS_RECOVERY_LIMIT = 3;
+
+/**
+ * ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01 (SPM-01) — THE DELEGATED-EXECUTION
+ * TOOL IDENTITIES.
+ *
+ * The CLOSED set of tool identities through which a run may create ANOTHER
+ * governed execution context (a spawned sub-agent, or a team of them). It is a
+ * TOOL IDENTITY catalogue — the framework's own names for its delegation
+ * surface — and deliberately NOT a provider identity, a model name, a
+ * diagnostic state or a configuration flag: the scope question the migration
+ * asks is "can THIS execution reach child execution?", and the effective tool
+ * set is the production fact that answers it.
+ *
+ * A run whose effective tool set contains none of these names is
+ * SINGLE-AGENT: it cannot open a second recovery episode elsewhere, so its own
+ * episode-local recovery is the only recovery the composition can exercise.
+ */
+const DELEGATED_EXECUTION_TOOL_NAMES: ReadonlySet<string> = new Set([
+	"spawn_agent",
+	"teams",
+]);
 /**
  * ACT-CLINEMM-OUTPUT-EXHAUSTION-RECOVERY-LIFECYCLE-01 CORRECTION-01.
  *
@@ -3820,7 +3845,91 @@ export class AgentRuntime {
 			// host-side settlement can be scoped to the run that produced it and
 			// a later run of the same session can never inherit it.
 			runId: this.state.runId,
+			// ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01 (SPM-01): the
+			// EFFECTIVE AUTHORITY COMPOSITION, resolved from production facts
+			// at this decision boundary. The terminal evaluator consumes the
+			// SAME composition the admission evaluator and the reachability
+			// consultation consume, so the three can never disagree about
+			// whether the run-wide recovery counter still holds authority.
+			containment: this.resolveExecutionStagnationContainment(),
 		};
+	}
+
+	/**
+	 * ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01 (SPM-01) — THE EFFECTIVE
+	 * AUTHORITY COMPOSITION.
+	 *
+	 * THE SINGLE PRODUCTION RESOLUTION of "which containment composition
+	 * governs this run?". Both stagnations authorities — the recovery ADMISSION
+	 * evaluator and the stagnation TERMINAL evaluator (through the published
+	 * observation) — and the R1 reachedness consultation consume the value this
+	 * method returns, so retirement is decided in exactly ONE place.
+	 *
+	 * (A) FINITE TASK-GLOBAL LOGICAL AUTHORITY — {@link resourceAdmission}
+	 * carries the task-global inference entitlement: the host-supplied
+	 * `resourceBudget` envelope or the envelope minted over the operator's
+	 * `resourceLimits`. It is a qualified authority ONLY when
+	 *
+	 *   - containment was actually CONFIGURED (`resourceAdmissionEnforcing`),
+	 *   - the envelope reports a FINITE logical ceiling, and
+	 *   - the envelope is not waiting on an explicit operator re-authorization.
+	 *
+	 * The mere EXISTENCE of an envelope is deliberately insufficient: an
+	 * envelope constructed without limits reports NO ceiling and enforces
+	 * nothing, so it cannot substitute for a real global bound. Deriving
+	 * `resourceAdmissionEnforcing` as "a `resourceBudget` object was supplied"
+	 * is equally insufficient, because an unbounded envelope is a
+	 * `resourceBudget` too.
+	 *
+	 * (B) SINGLE-AGENT EXECUTION — the EFFECTIVE tool set carries no delegation
+	 * tool. This is the runtime's own normalized execution capability, read
+	 * from the tools it will actually dispatch, and NOT from a host flag, a
+	 * diagnostic, a model identity or a provider identity.
+	 *
+	 * FAIL-CLOSED: any read failure reports the LEGACY composition, so the
+	 * incumbent policy is preserved rather than widened.
+	 */
+	private resolveExecutionStagnationContainment(): ExecutionStagnationContainment {
+		let finiteTaskGlobalLogicalAuthority = false;
+		try {
+			if (this.resourceAdmissionEnforcing) {
+				// `AgentResourceBudget` deliberately declares only the ADMISSION
+				// surface, so the qualified envelope's own accounting facts are
+				// read structurally. A budget that does not expose them cannot
+				// establish a finite ceiling, and is therefore NOT qualified.
+				const envelope = this.resourceAdmission as unknown as {
+					readonly requiresOperatorAuthorization?: boolean;
+					grantState?: () => {
+						readonly allocated?: number;
+						readonly authorized?: number;
+					};
+				};
+				if (envelope.requiresOperatorAuthorization !== true) {
+					const grantState =
+						typeof envelope.grantState === "function"
+							? envelope.grantState()
+							: undefined;
+					const finiteCeiling =
+						grantState === undefined
+							? undefined
+							: (grantState.allocated ?? grantState.authorized);
+					finiteTaskGlobalLogicalAuthority =
+						typeof finiteCeiling === "number" &&
+						Number.isFinite(finiteCeiling);
+				}
+			}
+		} catch {
+			// A composition that cannot be read is NOT a qualified one.
+			finiteTaskGlobalLogicalAuthority = false;
+		}
+		let singleAgentExecution = true;
+		for (const tool of this.config.tools ?? []) {
+			if (DELEGATED_EXECUTION_TOOL_NAMES.has(tool.name)) {
+				singleAgentExecution = false;
+				break;
+			}
+		}
+		return { finiteTaskGlobalLogicalAuthority, singleAgentExecution };
 	}
 
 	private async getCompletionReminderMessages(): Promise<string[]> {
@@ -4665,6 +4774,12 @@ export class AgentRuntime {
 		const decision = decideExecutionStagnation(
 			this.executionStagnation,
 			policy,
+			// ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01 (SPM-01): under a
+			// finite task-global containment composition in single-agent
+			// scope, run-wide recovery exhaustion no longer refuses recovery
+			// admission. The run-wide counter is still charged by
+			// `applyExecutionStagnationDecision` and stays OBSERVABLE.
+			this.resolveExecutionStagnationContainment(),
 		);
 		// THE RECOVERY EVALUATION.
 		//
@@ -7734,12 +7849,21 @@ export class AgentRuntime {
 				this.executionStagnation.runInstructionsInjected,
 				maxEpisodeInstructions,
 				maxAbsoluteInstructions,
+				// ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01 (SPM-01): the
+				// reachability consultation consumes the SAME composition as
+				// the admission evaluator and the terminal evaluator, so R1 is
+				// never advertised as unreachable while it is still admissible.
+				this.resolveExecutionStagnationContainment(),
 			);
 			if (allowanceRemains) {
 				// (1) PENDING: the decision function would inject NOW.
 				const decision = decideExecutionStagnation(
 					this.executionStagnation,
 					policy,
+					// ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01 (SPM-01): the
+					// pending-injection probe reads the SAME composition, so
+					// reachability and admission cannot disagree.
+					this.resolveExecutionStagnationContainment(),
 				);
 				if (decision.kind === "inject") {
 					return true;
