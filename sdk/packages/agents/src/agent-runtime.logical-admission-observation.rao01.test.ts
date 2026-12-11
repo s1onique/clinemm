@@ -31,6 +31,7 @@ import type {
 	AgentModel,
 	AgentModelEvent,
 	AgentModelRequest,
+	AgentResourceBudget,
 	AgentTool,
 	ModelBehaviorTraceSink,
 } from "@cline/shared";
@@ -95,7 +96,7 @@ function recordingSink(receipts: Receipt[]): ModelBehaviorTraceSink {
 
 interface RuntimeOptions {
 	readonly model: AgentModel;
-	readonly envelope: ResourceAdmissionEnvelope;
+	readonly envelope: AgentResourceBudget;
 	readonly maxIterations?: number;
 	readonly sessionId?: string;
 	readonly agentId?: string;
@@ -430,6 +431,206 @@ describe("RAO-01 — a delegated grant decided during admission is carried", () 
 	});
 });
 
+// RAO-01-SECTION-8-END
 
+// ---------------------------------------------------------------------------
+// 9. EXCEPTION ISOLATION (RAO-01-C1): an observation failure is an OMITTED
+//    receipt, never a changed admission.
+// ---------------------------------------------------------------------------
 
+/**
+ * A budget DOUBLE over the REAL envelope.
+ *
+ * WHY A DOUBLE AT ALL: the adversarial failures under test belong to the
+ * DIAGNOSTIC, not to the accounting authority. The double therefore keeps the
+ * authoritative operation REAL (it delegates, unchanged, to the envelope) and
+ * makes only the two EVIDENCE surfaces fail — exactly the seam
+ * `readLogicalAdmissionAuthority()` reads. It also COUNTS the authoritative
+ * admission invocations, which is the cardinality the witnesses conserve.
+ *
+ * `failsOnRead` receives the 1-based ordinal of a `grantState()` read. For one
+ * admission the runtime reads twice: ordinal `2N-1` is the PRE-admission read
+ * and ordinal `2N` is the POST-admission read.
+ */
+class ProbedEnvelope implements AgentResourceBudget {
+	readonly envelope: ResourceAdmissionEnvelope;
+	admissionInvocations = 0;
+	evidenceReads = 0;
+	private readonly failsOnRead: (readOrdinal: number) => boolean;
+
+	constructor(
+		envelope: ResourceAdmissionEnvelope,
+		failsOnRead: (readOrdinal: number) => boolean = () => false,
+	) {
+		this.envelope = envelope;
+		this.failsOnRead = failsOnRead;
+	}
+
+	admitLogicalRequest() {
+		this.admissionInvocations += 1;
+		return this.envelope.admitLogicalRequest();
+	}
+
+	admitPhysicalAttempt() {
+		return this.envelope.admitPhysicalAttempt();
+	}
+
+	markProviderQuotaExhausted(reason?: string) {
+		this.envelope.markProviderQuotaExhausted(reason);
+	}
+
+	get exhausted(): boolean {
+		return this.envelope.exhausted;
+	}
+
+	snapshot() {
+		return this.envelope.snapshot();
+	}
+
+	/** The DIAGNOSTIC evidence surface: the only thing that may fail here. */
+	grantState() {
+		this.evidenceReads += 1;
+		if (this.failsOnRead(this.evidenceReads)) {
+			throw new Error("diagnostic authority read failure");
+		}
+		return this.envelope.grantState();
+	}
+}
+
+interface IsolationScenario {
+	readonly sink?: ModelBehaviorTraceSink;
+	readonly failsOnRead?: (readOrdinal: number) => boolean;
+}
+
+const LOGICAL_LIMIT = 2;
+
+/**
+ * Drive the REAL runtime to its authoritative refusal under ONE adversarial
+ * diagnostic condition, and report every fact the witnesses conserve.
+ */
+async function runIsolationScenario(input: IsolationScenario = {}) {
+	const receipts: Receipt[] = [];
+	const model = new InspectingModel();
+	const envelope = new ResourceAdmissionEnvelope({ maxLogicalRequests: LOGICAL_LIMIT });
+	const probe = new ProbedEnvelope(envelope, input.failsOnRead);
+	const result = await buildRuntime({
+		model,
+		envelope: probe,
+		sessionId: "task-rao01-c1",
+		sink: input.sink ?? recordingSink(receipts),
+	}).run("go");
+	const error = result.error as { name?: string; reason?: string } | undefined;
+	return {
+		receipts,
+		dispatches: model.requests.length,
+		consumed: envelope.snapshot().logicalRequests,
+		denials: envelope.snapshot().denialCount,
+		admissionInvocations: probe.admissionInvocations,
+		evidenceReads: probe.evidenceReads,
+		status: result.status,
+		errorName: error?.name,
+		refusalReason: error?.reason,
+	};
+}
+
+type IsolationFacts = Awaited<ReturnType<typeof runIsolationScenario>>;
+
+/**
+ * The EXACT conservation every adversarial witness must show.
+ *
+ * Two admissions are granted, the third is refused, and the refusal ends the
+ * run: the same facts the positive control reports, whatever the diagnostic
+ * did. `admissionInvocations` proves the authoritative operation ran EXACTLY
+ * once per attempt (three attempts) — never zero times, never twice.
+ */
+function expectConservedAdmission(facts: IsolationFacts): void {
+	expect(facts.dispatches).toBe(2);
+	expect(facts.consumed).toBe(2);
+	expect(facts.denials).toBe(1);
+	expect(facts.admissionInvocations).toBe(3);
+	expect(facts.status).toBe("failed");
+	expect(facts.errorName).toBe("ResourceAdmissionError");
+	expect(facts.refusalReason).toBe("LOGICAL_REQUEST_LIMIT_EXHAUSTED");
+}
+
+describe("RAO-01-C1 — a failing observation is an OMITTED receipt", () => {
+	it("POSITIVE CONTROL: the armed diagnostic observes and conserves", async () => {
+		const facts = await runIsolationScenario();
+		expectConservedAdmission(facts);
+		// The control really did observe (three receipts, including the
+		// refusal), so a zero-receipt witness below is an ISOLATION result and
+		// not a diagnostic that was never wired.
+		expect(facts.receipts).toHaveLength(3);
+		expect(facts.evidenceReads).toBe(6);
+		expect(payloadOf(facts.receipts[2]).admissionRefusalReason).toBe(
+			"LOGICAL_REQUEST_LIMIT_EXHAUSTED",
+		);
+	});
+
+	it("a THROWING enable predicate omits the receipt and changes nothing", async () => {
+		const receipts: Receipt[] = [];
+		const facts = await runIsolationScenario({
+			sink: {
+				isTraceEnabled: () => {
+					throw new Error("enable predicate failure");
+				},
+				onLogicalAdmission: (observation) => {
+					receipts.push(observation as Receipt);
+				},
+			},
+		});
+		expectConservedAdmission(facts);
+		// The predicate failed, so NOTHING was collected and no evidence
+		// surface was read.
+		expect(receipts).toHaveLength(0);
+		expect(facts.evidenceReads).toBe(0);
+	});
+
+	it("a THROWING pre-admission authority read omits THAT receipt", async () => {
+		// The FIRST read is the first admission's PRE-admission read: it fails
+		// before the authoritative call is reached.
+		const facts = await runIsolationScenario({
+			failsOnRead: (readOrdinal) => readOrdinal === 1,
+		});
+		expectConservedAdmission(facts);
+		// Exactly the affected observation is OMITTED: the first admission
+		// (0 -> 1) has no receipt, and the later ones are intact.
+		expect(facts.receipts).toHaveLength(2);
+		expect(payloadOf(facts.receipts[0]).consumedBefore).toBe(1);
+		expect(payloadOf(facts.receipts[0]).consumedAfter).toBe(2);
+		// The unreadable pre-state stopped that observation, so its
+		// post-admission read never happened: five reads, not six.
+		expect(facts.evidenceReads).toBe(5);
+	});
+
+	it("a THROWING post-admission authority read omits THAT receipt", async () => {
+		// The SECOND read is the first admission's POST-admission read: the
+		// admission itself has already been charged and decided by then.
+		const facts = await runIsolationScenario({
+			failsOnRead: (readOrdinal) => readOrdinal === 2,
+		});
+		expectConservedAdmission(facts);
+		// OMITTED, not fabricated: no receipt is emitted without the
+		// authoritative after-state, and the later observations are intact.
+		expect(facts.receipts).toHaveLength(2);
+		expect(payloadOf(facts.receipts[0]).consumedBefore).toBe(1);
+		expect(payloadOf(facts.receipts[0]).consumedAfter).toBe(2);
+		// Both bracketing reads were attempted on every admission.
+		expect(facts.evidenceReads).toBe(6);
+	});
+
+	it("the EXISTING throwing sink callback omits the receipt", async () => {
+		const facts = await runIsolationScenario({
+			sink: {
+				onLogicalAdmission: () => {
+					throw new Error("observer failure");
+				},
+			},
+		});
+		expectConservedAdmission(facts);
+		expect(facts.receipts).toHaveLength(0);
+	});
+});
+
+// RAO-01-C1-SECTION-9-END
 

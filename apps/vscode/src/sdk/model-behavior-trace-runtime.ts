@@ -314,6 +314,25 @@ export function recordModelBehaviorTrace(
 }
 
 /**
+ * ACT-CLINEMM-RESOURCE-ADMISSION-OBSERVATION-01-CORRECTION-01 (RAO-01-C1).
+ *
+ * The receipt channel body, materialized ONCE so the composed sink handler is
+ * a stable reference.
+ *
+ * It re-checks the opt-in as DEFENCE IN DEPTH. The channel is normally absent
+ * while the receipt is disarmed (see the composed getter below), so this body
+ * is not reached at all; but a consumer that MATERIALIZED the handler while it
+ * was armed — a spread or an earlier `composeModelBehaviorTraceSinks` call —
+ * must still retain nothing once the operator's opt-in is gone.
+ */
+function recordLogicalAdmissionReceipt(observation: ModelBehaviorTraceObservation): void {
+	if (!isLogicalAdmissionReceiptEnabled()) {
+		return
+	}
+	recordModelBehaviorTrace("logical_admission", observation)
+}
+
+/**
  * The SDK observation sink backed by the centralized recorder.
  *
  * Every channel maps to exactly one trace event kind. The sink is created
@@ -370,21 +389,30 @@ export const modelBehaviorTraceSink: ModelBehaviorTraceSink = {
 	},
 	/**
 	 * ACT-CLINEMM-RESOURCE-ADMISSION-OBSERVATION-01 (RAO-01).
+	 * ACT-CLINEMM-RESOURCE-ADMISSION-OBSERVATION-01-CORRECTION-01 (RAO-01-C1).
 	 *
 	 * ONE task-global logical admission decision, reported at the decision
 	 * boundary by `AgentRuntime.enforceLogicalAdmission()`.
 	 *
-	 * DEFAULT OFF and EXPLICITLY OPT-IN. The receipt is retained only when the
-	 * operator armed it with `CLINEMM_LOGICAL_ADMISSION_RECEIPT` AND the
-	 * incumbent recorder is armed. Otherwise this channel writes nothing at
-	 * all, so the disabled path has no evidence volume and no
-	 * admission-semantic delta of any kind.
+	 * DEFAULT OFF AND EXPLICITLY OPT-IN — COMPOSED AT THE CHANNEL, not
+	 * filtered after the fact.
+	 *
+	 * While the operator has not armed the receipt with
+	 * `CLINEMM_LOGICAL_ADMISSION_RECEIPT`, this channel is ABSENT from the
+	 * sink. The runtime's `isLogicalAdmissionObserved()` therefore answers
+	 * false, so NO receipt is COLLECTED at all: the authority counters are
+	 * never read, the payload is never constructed and the runtime never
+	 * calls in. Filtering inside the handler would have built every receipt
+	 * and thrown it away, which is exactly what RAO-01-C1 forbids.
+	 *
+	 * The channel is read through a getter, so arming is decided by the LIVE
+	 * environment at the moment the runtime probes the sink — the same
+	 * live-read discipline as the incumbent enable bit above. Retention still
+	 * additionally requires the recorder to be armed (`isTraceEnabled`), which
+	 * the runtime checks separately.
 	 */
-	onLogicalAdmission: (observation) => {
-		if (!isLogicalAdmissionReceiptEnabled()) {
-			return
-		}
-		recordModelBehaviorTrace("logical_admission", observation)
+	get onLogicalAdmission() {
+		return isLogicalAdmissionReceiptEnabled() ? recordLogicalAdmissionReceipt : undefined
 	},
 	onModelRequestFinish: (observation) => {
 		recordModelBehaviorTrace("model_request_finish", observation)

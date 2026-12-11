@@ -2644,13 +2644,31 @@ export class AgentRuntime {
 		// site of the authoritative admission seam — and only when an
 		// observer actually listens. With no observer this costs one null
 		// check and one boolean, and the admission path is unchanged.
-		const observing = this.isLogicalAdmissionObserved();
+		//
+		// ACT-CLINEMM-RESOURCE-ADMISSION-OBSERVATION-01-CORRECTION-01
+		// (RAO-01-C1): EXCEPTION ISOLATION OF THE WHOLE OBSERVATION PATH.
+		//
+		// EVERY step of the OPTIONAL diagnostic is protected, and every
+		// failure mode is answered the same way — the receipt is OMITTED. A
+		// throwing enable predicate, a throwing authority read BEFORE the
+		// admission, a throwing authority read AFTER it, a throwing payload
+		// construction and a throwing sink callback all leave the decision
+		// below untouched.
+		//
+		// The AUTHORITATIVE admission is deliberately OUTSIDE that
+		// suppression: `admitLogicalRequest()` executes EXACTLY ONCE, and its
+		// refusal is raised with the envelope's own reason even when every
+		// diagnostic step failed. An observation failure therefore cannot
+		// consume, restore or double-charge entitlement, cannot replace the
+		// authoritative refusal reason, cannot change the provider dispatch
+		// cardinality and cannot change the terminal runtime outcome.
+		const observing = this.tryIsLogicalAdmissionObserved();
 		const before = observing
-			? readLogicalAdmissionAuthority(this.resourceAdmission)
+			? this.tryReadLogicalAdmissionAuthority()
 			: undefined;
 		const decision = this.resourceAdmission.admitLogicalRequest();
 		if (observing && before !== undefined) {
-			this.observeLogicalAdmission(site, before, decision);
+			this.tryObserveLogicalAdmission(site, before, decision);
 		}
 		if (!decision.ok) throw new ResourceAdmissionError(decision.reason);
 	}
@@ -2736,6 +2754,70 @@ export class AgentRuntime {
 			// RAO-01: a diagnostic observation may NEVER change an admission
 			// outcome (or anything else the runtime decides), so a failing
 			// observer is swallowed here rather than propagated.
+		}
+	}
+
+	/**
+	 * ACT-CLINEMM-RESOURCE-ADMISSION-OBSERVATION-01-CORRECTION-01 (RAO-01-C1).
+	 *
+	 * The OPTIONAL diagnostic enable probe, exception-isolated.
+	 *
+	 * A predicate that throws is read as "not observed": the receipt is
+	 * omitted, so the diagnostic is ABSENT rather than partially applied. The
+	 * probe runs BEFORE the authoritative admission, so letting it propagate
+	 * would replace the authoritative decision (and its refusal reason) with a
+	 * diagnostic failure — the exact inversion this correction removes.
+	 */
+	private tryIsLogicalAdmissionObserved(): boolean {
+		try {
+			return this.isLogicalAdmissionObserved();
+		} catch {
+			return false;
+		}
+	}
+
+	/**
+	 * ACT-CLINEMM-RESOURCE-ADMISSION-OBSERVATION-01-CORRECTION-01 (RAO-01-C1).
+	 *
+	 * The OPTIONAL authority read, exception-isolated.
+	 *
+	 * A read that throws yields `undefined`, which makes the observation
+	 * ABSENT (the caller then omits the receipt) — never a zeroed, guessed or
+	 * carried-over counter. The pre-admission read brackets the authoritative
+	 * call, so it must not be able to prevent that call from happening.
+	 */
+	private tryReadLogicalAdmissionAuthority():
+		| LogicalAdmissionAuthorityState
+		| undefined {
+		try {
+			return readLogicalAdmissionAuthority(this.resourceAdmission);
+		} catch {
+			return undefined;
+		}
+	}
+
+	/**
+	 * ACT-CLINEMM-RESOURCE-ADMISSION-OBSERVATION-01-CORRECTION-01 (RAO-01-C1).
+	 *
+	 * The WHOLE observation, exception-isolated: the post-admission authority
+	 * read, the grant-transition reasoning, the payload construction and the
+	 * sink callback.
+	 *
+	 * A throw anywhere in that path OMITS the receipt. It never changes the
+	 * admission outcome, the consumed entitlement, the authoritative refusal
+	 * reason, the provider dispatch cardinality or the terminal outcome — the
+	 * authoritative decision has already been taken and is raised by the
+	 * caller from the decision itself, not from this diagnostic.
+	 */
+	private tryObserveLogicalAdmission(
+		site: AgentLogicalAdmissionSite,
+		before: LogicalAdmissionAuthorityState,
+		decision: AgentResourceAdmissionDecision,
+	): void {
+		try {
+			this.observeLogicalAdmission(site, before, decision);
+		} catch {
+			// RAO-01-C1: an observation failure is an OMITTED receipt.
 		}
 	}
 
