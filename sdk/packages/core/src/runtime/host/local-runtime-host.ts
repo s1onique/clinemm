@@ -13,9 +13,14 @@ import {
 	type BasicLogger,
 	captureSdkError,
 	createSessionId,
+	type ExecutionStagnationDecisionSnapshot,
+	// ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01-CORRECTION-01 (SPM-01-C1):
+	// the SINGLE place migration eligibility is established. This host is the
+	// task owner that OWNS the envelope, so it is the trusted construction
+	// boundary.
+	establishTaskGlobalInferenceAuthority,
 	type ITelemetryService,
 	isLikelyAuthError,
-	type ExecutionStagnationDecisionSnapshot,
 	type LiveAgentRuntimeStateSnapshot,
 	normalizeUserInput,
 	type ToolDefinition,
@@ -1715,6 +1720,39 @@ export class LocalRuntimeHost implements RuntimeHost {
 		// accounting hierarchy is introduced: the host already owns the
 		// envelope; this makes the published field reflect that ownership.
 		configWithProvider.resourceBudget = resourceBudget;
+		// ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01-CORRECTION-01 (SPM-01-C1):
+		// THE QUALIFIED CONSTRUCTION PROVENANCE.
+		//
+		// This is the ONLY place migration eligibility is established, and it
+		// is established POSITIVELY from facts THIS host owns:
+		//
+		//   1. the envelope is the one THIS host resolved and owns for the
+		//      task (`resolveTaskResourceBudget` → `TaskResourceBudgetAuthority`).
+		//      A caller-supplied envelope was just overwritten above, so caller
+		//      state cannot masquerade as host-owned. `undefined` (DEFAULT OFF,
+		//      no operator limits) establishes nothing;
+		//   2. child execution is UNREACHABLE in the host's normalized execution
+		//      configuration — derived from the host's own `enableSpawnAgent` /
+		//      `enableAgentTeams`, never from a tool-name list, a model, a
+		//      provider, a recorder or a diagnostic.
+		//
+		// It is ASSIGNED (not conditionally spread) so the host's resolution is
+		// the only value ever published: a caller that pre-supplied the field
+		// cannot leave its own value in place when the host declines to
+		// qualify.
+		//
+		// The capability grants nothing by itself. The runtime additionally
+		// requires the envelope it actually enforces to be THIS instance, to
+		// still be enforcing, to report a finite logical ceiling, and not to be
+		// an accounting-loss reconstruction — so a resumed task whose
+		// accounting is unavailable stays LEGACY.
+		configWithProvider.taskGlobalInferenceAuthority =
+			establishTaskGlobalInferenceAuthority({
+				envelope: resourceBudget,
+				singleAgentExecution:
+					configWithProvider.enableSpawnAgent !== true &&
+					configWithProvider.enableAgentTeams !== true,
+			});
 		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02): install the
 		// OPERATOR's DELEGATED ADDITIVE GRANT authority on the trusted task
 		// owner.
@@ -1784,6 +1822,16 @@ export class LocalRuntimeHost implements RuntimeHost {
 			// with no operator limits it returns `undefined` and the runtime
 			// config is byte-identical to before this ACT.
 			resourceBudget,
+			// ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01-CORRECTION-01 (SPM-01-C1):
+			// THE QUALIFIED CONSTRUCTION PROVENANCE, handed to the runtime
+			// alongside the very envelope it names. Publishing it on the
+			// session config is not enough — the runtime consumes its own
+			// `AgentConfig`, so this is the assignment that actually reaches it.
+			//
+			// It carries the SAME `resourceBudget` instance resolved above, so
+			// the runtime's identity comparison binds.
+			taskGlobalInferenceAuthority:
+				configWithProvider.taskGlobalInferenceAuthority,
 			resourceLimits: configWithProvider.resourceLimits,
 			// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02): the
 			// OPERATOR's DELEGATED ADDITIVE GRANT authority for this task.

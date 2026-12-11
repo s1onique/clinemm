@@ -185,6 +185,12 @@ export function createAgentRuntimeConfig(
 		// owns for this session. Passing it here is what makes runtime
 		// recreation conserve the same authorization instead of minting one.
 		resourceBudget: agentConfig.resourceBudget,
+		// ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01-CORRECTION-01 (SPM-01-C1):
+		// forward the QUALIFIED CONSTRUCTION PROVENANCE the task owner (the
+		// runtime host) published. It is ABSENT unless the host established it
+		// at its own construction boundary, so an SDK consumer building this
+		// config directly stays LEGACY by default.
+		taskGlobalInferenceAuthority: agentConfig.taskGlobalInferenceAuthority,
 		toolExecution,
 		toolPolicies: agentConfig.toolPolicies,
 		toolContextMetadata: input.toolContextMetadata,

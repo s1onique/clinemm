@@ -942,6 +942,95 @@ export function resolveRunWideRecoveryAuthorityRetired(
 }
 
 /**
+ * ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01-CORRECTION-01 (SPM-01-C1) — THE
+ * QUALIFIED CONSTRUCTION PROVENANCE.
+ *
+ * WHAT WAS WRONG
+ * --------------
+ * The delivered SPM-01 resolved eligibility STRUCTURALLY, inside the runtime:
+ * a finite budget was "recognised" by probing `grantState()` on whatever
+ * object had been supplied as `resourceBudget`, and single-agent scope was
+ * "recognised" by the absence of two tool names. Neither fact establishes what
+ * the migration actually requires:
+ *
+ *   - a STRUCTURALLY COMPATIBLE custom budget satisfies `grantState()` just as
+ *     well as the host's own envelope, so a generic SDK consumer that minted
+ *     its own finite envelope silently obtained the migrated composition; and
+ *   - "no delegation tool in this list" says nothing about whether the runtime
+ *     belongs to the qualified production configuration at all.
+ *
+ * THE RULE
+ * --------
+ * Retirement is authorized only when the QUALIFIED CONSTRUCTION BOUNDARY
+ * positively established it. That boundary is the task owner that actually
+ * owns the task's ONE envelope — `LocalRuntimeHost` resolving it through
+ * `TaskResourceBudgetAuthority` — and it publishes this capability on the
+ * configuration it hands to the runtime.
+ *
+ * This is an EXPLICIT INTERNAL COMPOSITION CAPABILITY:
+ *   - it is ABSENT by default, and absent means LEGACY;
+ *   - nothing infers it from a model, a provider, a recorder, a diagnostic or
+ *     the shape of a budget;
+ *   - `envelope` binds it to the EXACT instance the qualified host owns, so
+ *     caller-provided or stale envelope state can never satisfy it.
+ *
+ * It grants nothing on its own: the runtime still requires the envelope to be
+ * the one it actually enforces, to still be enforcing, to report a FINITE
+ * logical ceiling and not to be an accounting-loss reconstruction, and it
+ * still requires single-agent execution. See
+ * `AgentRuntime.resolveExecutionStagnationContainment()`.
+ */
+export interface TaskGlobalInferenceAuthority {
+	/**
+	 * The provenance of this capability. It is a closed literal so a value of
+	 * any other shape is not an authority at all.
+	 */
+	readonly provenance: "host-owned-task-envelope";
+	/**
+	 * The EXACT envelope instance the qualified host owns for this task.
+	 *
+	 * The runtime compares this by IDENTITY with the envelope it actually
+	 * enforces. A copy, a re-minted budget, an envelope left over from a
+	 * previous construction, or one a caller supplied never matches.
+	 */
+	readonly envelope: import("../agent").AgentResourceBudget;
+	/**
+	 * True ONLY when the qualified host's NORMALIZED execution configuration
+	 * cannot reach child execution.
+	 *
+	 * This is the host's own normalized capability (`enableSpawnAgent` /
+	 * `enableAgentTeams`), not the absence of a tool name in a list.
+	 */
+	readonly singleAgentExecution: boolean;
+}
+
+/**
+ * ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01-CORRECTION-01 (SPM-01-C1).
+ *
+ * ESTABLISH the qualified construction capability, or decline.
+ *
+ * This is the ONE place the capability is minted, so the host that owns the
+ * envelope and the witnesses that exercise the qualified seam cannot disagree
+ * about what "qualified" means.
+ *
+ * FAIL-CLOSED: with no host-owned envelope there is nothing to qualify, and
+ * the answer is `undefined` (LEGACY).
+ */
+export function establishTaskGlobalInferenceAuthority(input: {
+	readonly envelope: import("../agent").AgentResourceBudget | undefined;
+	readonly singleAgentExecution: boolean;
+}): TaskGlobalInferenceAuthority | undefined {
+	if (input.envelope === undefined || input.envelope === null) {
+		return undefined;
+	}
+	return {
+		provenance: "host-owned-task-envelope",
+		envelope: input.envelope,
+		singleAgentExecution: input.singleAgentExecution === true,
+	};
+}
+
+/**
  * ACT-CLINEMM-OUTPUT-EXHAUSTION-RECOVERY-LIFECYCLE-01.
  *
  * The RECOVERY-ONLY GENERATION OVERRIDE policy.

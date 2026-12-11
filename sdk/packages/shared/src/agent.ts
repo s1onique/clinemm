@@ -1490,6 +1490,22 @@ export interface AgentRuntimeConfig {
 	 * resource authorization is conserved across runtime recreation (W3.2).
 	 */
 	resourceBudget?: AgentResourceBudget;
+	/**
+	 * ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01-CORRECTION-01 (SPM-01-C1) —
+	 * THE QUALIFIED CONSTRUCTION PROVENANCE.
+	 *
+	 * Set ONLY by the task owner that actually owns this task's ONE envelope
+	 * (`LocalRuntimeHost`, resolving it through `TaskResourceBudgetAuthority`).
+	 * It is ABSENT by default, and absent means LEGACY.
+	 *
+	 * The runtime refuses to retire its independent run-wide stagnation
+	 * recovery authority unless this capability BINDS, BY IDENTITY, to the
+	 * envelope the runtime actually enforces. Merely supplying a finite
+	 * envelope — or a structurally compatible custom budget — is therefore
+	 * insufficient, and a caller-provided or stale envelope can never
+	 * establish eligibility.
+	 */
+	taskGlobalInferenceAuthority?: import("./agents/execution-stagnation").TaskGlobalInferenceAuthority;
 	completionPolicy?: {
 		requireCompletionTool?: boolean;
 		completionGuard?: () => string | undefined;
@@ -1499,7 +1515,11 @@ export interface AgentRuntimeConfig {
 		 */
 		completionGate?: (
 			sessionId?: string,
-		) => Promise<string | AgentCompletionGateDecision | undefined> | string | AgentCompletionGateDecision | undefined;
+		) =>
+			| Promise<string | AgentCompletionGateDecision | undefined>
+			| string
+			| AgentCompletionGateDecision
+			| undefined;
 	};
 	/**
 	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-01 (R1).

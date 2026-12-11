@@ -96,6 +96,11 @@ export {
 	// stable stop-reason identifier.
 	decideExecutionStagnationTermination,
 	EXECUTION_STAGNATION_TERMINATION_REASON,
+	// ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01-CORRECTION-01 (SPM-01-C1):
+	// the QUALIFIED CONSTRUCTION PROVENANCE. Migration eligibility is a
+	// positive capability established by the task owner that actually owns
+	// the envelope; it is ABSENT by default and absent means LEGACY.
+	establishTaskGlobalInferenceAuthority,
 	foldExecutionRound,
 	// ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 — CORRECTION-01
 	// (SEP-01-C01, P1-04): the CANONICAL SHA-256 DIGEST CONTRACT the trusted
@@ -134,6 +139,7 @@ export {
 	// evaluator all consume it, so none of them can independently retire — or
 	// independently retain — the run-wide recovery ceiling.
 	resolveRunWideRecoveryAuthorityRetired,
+	type TaskGlobalInferenceAuthority,
 	TRUSTED_OBSERVATION_PRODUCERS,
 } from "./execution-stagnation";
 // ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-01: the FROZEN FAILURE

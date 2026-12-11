@@ -550,6 +550,18 @@ export interface CoreSessionConfig
 	 */
 	resourceBudget?: AgentConfig["resourceBudget"];
 	/**
+	 * ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01-CORRECTION-01 (SPM-01-C1).
+	 *
+	 * The QUALIFIED CONSTRUCTION PROVENANCE published by THIS host (the task
+	 * owner) onto the session configuration. See
+	 * `AgentRuntimeConfig["taskGlobalInferenceAuthority"]`.
+	 *
+	 * It is established at exactly one place — the host's own envelope
+	 * resolution (`resolveTaskResourceBudget`) — and is ABSENT by default, so
+	 * a caller that supplies its own `resourceBudget` never obtains it.
+	 */
+	taskGlobalInferenceAuthority?: AgentConfig["taskGlobalInferenceAuthority"];
+	/**
 	 * ACT-CLINEMM-R2-SELECTION-CONTRACT-CORRECTION-01 (AMENDMENT-01):
 	 * optional read-only observation sink for the R2 bounded-objective
 	 * SELECTION boundary.

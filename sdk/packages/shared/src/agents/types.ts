@@ -36,10 +36,10 @@ import {
 	type ReasoningEffort,
 	ReasoningEffortSchema,
 } from "../llms/reasoning-options";
-import type { BoundedObjectivePolicy } from "./bounded-objective";
 // ACT-CLINEMM-LOOP-DETECTOR-DECISION-CAPTURE-01 (LDC-01): the optional
 // decision reason the host predicate may report alongside the boolean.
 import type { LoopObservationDecision } from "../runtime/loop-observation-decision";
+import type { BoundedObjectivePolicy } from "./bounded-objective";
 import type {
 	ExecutionStagnationPolicy,
 	RecoveryOutputOverridePolicy,
@@ -948,6 +948,15 @@ export interface AgentConfig {
 	 * the SAME instance to every runtime it recreates for that task.
 	 */
 	resourceBudget?: import("../agent").AgentResourceBudget;
+	/**
+	 * ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01-CORRECTION-01 (SPM-01-C1) —
+	 * THE QUALIFIED CONSTRUCTION PROVENANCE.
+	 *
+	 * See `AgentRuntimeConfig["taskGlobalInferenceAuthority"]`. Established
+	 * ONLY at the qualified host construction boundary; absent (the DEFAULT)
+	 * means the incumbent, LEGACY stagnation containment composition.
+	 */
+	taskGlobalInferenceAuthority?: import("./execution-stagnation").TaskGlobalInferenceAuthority;
 	// -------------------------------------------------------------------------
 	// Provider Settings
 	// -------------------------------------------------------------------------

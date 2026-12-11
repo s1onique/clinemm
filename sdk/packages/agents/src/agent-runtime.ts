@@ -162,16 +162,16 @@ import {
 	EDIT_OBSERVATION_APPROVAL_METADATA_KEY,
 	EDIT_OBSERVATION_IDENTITY_METADATA_KEY,
 	EDIT_OBSERVATION_SINK_METADATA_KEY,
+	// ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01 (SPM-01): the effective
+	// authority COMPOSITION the runtime resolves from production facts and
+	// publishes at every stagnation decision boundary.
+	type ExecutionStagnationContainment,
 	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE (DEC-01): the bounded
 	// decision-history ring buffer the runtime records into.
 	ExecutionStagnationDecisionHistory,
 	// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-03 (DEC-01-C3):
 	// the snapshot TYPE, for the runtime's public read surface.
 	type ExecutionStagnationDecisionSnapshot,
-	// ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01 (SPM-01): the effective
-	// authority COMPOSITION the runtime resolves from production facts and
-	// publishes at every stagnation decision boundary.
-	type ExecutionStagnationContainment,
 	// ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-01-PRODUCTION-CLOSURE
 	// (TCL-PC-01, W1): the extended terminal-authority observation TYPE.
 	// The pure DECISION itself lives in `@cline/shared` and is consumed by
@@ -221,6 +221,11 @@ import {
 	// SINGLE resolver for the ABSOLUTE recovery-consumption ceiling.
 	resolveAbsoluteRecoveryCeiling,
 	resolveBoundedObjectiveVerification,
+	// ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01-CORRECTION-01 (SPM-01-C1): the
+	// SINGLE composition resolver. The recovery evaluation attribution reads it
+	// so it cannot report the OBSERVATIONAL run-wide counter as binding
+	// exhaustion under the migrated composition.
+	resolveRunWideRecoveryAuthorityRetired,
 	sanitizeTraceErrorMessage,
 	TASK_CANCELLED_EVENT,
 	TASK_FIRST_CHUNK_RECEIVED_EVENT,
@@ -1778,14 +1783,19 @@ function readLogicalAdmissionAuthority(
 		snapshot?: () => unknown;
 	};
 	const granted =
-		typeof probe.grantState === "function" ? asRecord(probe.grantState()) : undefined;
+		typeof probe.grantState === "function"
+			? asRecord(probe.grantState())
+			: undefined;
 	const state =
 		granted ??
-		(typeof probe.snapshot === "function" ? asRecord(probe.snapshot()) : undefined);
+		(typeof probe.snapshot === "function"
+			? asRecord(probe.snapshot())
+			: undefined);
 	if (state === undefined) {
 		return undefined;
 	}
-	const consumed = asAdmissionCount(state.consumed) ?? asAdmissionCount(state.logicalRequests);
+	const consumed =
+		asAdmissionCount(state.consumed) ?? asAdmissionCount(state.logicalRequests);
 	if (consumed === undefined) {
 		return undefined;
 	}
@@ -2752,12 +2762,20 @@ export class AgentRuntime {
 			consumedBefore: before.consumed,
 			...(decision.ok ? {} : { admissionRefusalReason: decision.reason }),
 			...(after !== undefined ? { consumedAfter: after.consumed } : {}),
-			...(before.allocated !== undefined ? { allocationBefore: before.allocated } : {}),
-			...(after?.allocated !== undefined ? { allocationAfter: after.allocated } : {}),
-			...(authorization !== undefined ? { logicalAuthorization: authorization } : {}),
+			...(before.allocated !== undefined
+				? { allocationBefore: before.allocated }
+				: {}),
+			...(after?.allocated !== undefined
+				? { allocationAfter: after.allocated }
+				: {}),
+			...(authorization !== undefined
+				? { logicalAuthorization: authorization }
+				: {}),
 			...(trancheSize !== undefined ? { logicalTrancheSize: trancheSize } : {}),
 			...(this.state.agentId ? { agentId: this.state.agentId } : {}),
-			...(this.state.parentAgentId ? { parentAgentId: this.state.parentAgentId } : {}),
+			...(this.state.parentAgentId
+				? { parentAgentId: this.state.parentAgentId }
+				: {}),
 			...(grantChanged && currentGrant !== undefined
 				? {
 						grantOutcome: currentGrant.granted ? "granted" : "refused",
@@ -3859,74 +3877,107 @@ export class AgentRuntime {
 	 * ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01 (SPM-01) — THE EFFECTIVE
 	 * AUTHORITY COMPOSITION.
 	 *
-	 * THE SINGLE PRODUCTION RESOLUTION of "which containment composition
-	 * governs this run?". Both stagnations authorities — the recovery ADMISSION
-	 * evaluator and the stagnation TERMINAL evaluator (through the published
-	 * observation) — and the R1 reachedness consultation consume the value this
-	 * method returns, so retirement is decided in exactly ONE place.
+	 * ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01-CORRECTION-01 (SPM-01-C1) —
+	 * THE COMPOSITION IS NOW ESTABLISHED POSITIVELY.
 	 *
-	 * (A) FINITE TASK-GLOBAL LOGICAL AUTHORITY — {@link resourceAdmission}
-	 * carries the task-global inference entitlement: the host-supplied
-	 * `resourceBudget` envelope or the envelope minted over the operator's
-	 * `resourceLimits`. It is a qualified authority ONLY when
+	 * THE SINGLE PRODUCTION RESOLUTION of "which containment composition
+	 * governs this run?". Both stagnation authorities — the recovery ADMISSION
+	 * evaluator and the stagnation TERMINAL evaluator (through the published
+	 * observation) — and the R1 reachability consultation consume the value
+	 * this method returns, so retirement is decided in exactly ONE place.
+	 *
+	 * (A) FINITE TASK-GLOBAL LOGICAL AUTHORITY — the qualified construction
+	 * capability must be PRESENT and must BIND, BY IDENTITY, to the envelope
+	 * this runtime actually enforces. Retirement additionally requires:
 	 *
 	 *   - containment was actually CONFIGURED (`resourceAdmissionEnforcing`),
 	 *   - the envelope reports a FINITE logical ceiling, and
-	 *   - the envelope is not waiting on an explicit operator re-authorization.
+	 *   - the envelope is not waiting on an explicit operator re-authorization
+	 *     (an accounting-loss RECONSTRUCTION is not a qualified authority).
 	 *
-	 * The mere EXISTENCE of an envelope is deliberately insufficient: an
-	 * envelope constructed without limits reports NO ceiling and enforces
-	 * nothing, so it cannot substitute for a real global bound. Deriving
-	 * `resourceAdmissionEnforcing` as "a `resourceBudget` object was supplied"
-	 * is equally insufficient, because an unbounded envelope is a
-	 * `resourceBudget` too.
+	 * WHY IDENTITY AND NOT STRUCTURE
+	 * ------------------------------
+	 * The delivered SPM-01 recognised a finite budget STRUCTURALLY, by probing
+	 * `grantState()` on whatever object had been supplied. A caller-minted
+	 * budget that merely EXPOSES `grantState()` therefore obtained the migrated
+	 * composition even though no host ever authorized it — and a generic SDK
+	 * consumer, which supplies its own `resourceBudget` and never passes
+	 * through the qualified construction boundary, silently became eligible.
 	 *
-	 * (B) SINGLE-AGENT EXECUTION — the EFFECTIVE tool set carries no delegation
-	 * tool. This is the runtime's own normalized execution capability, read
-	 * from the tools it will actually dispatch, and NOT from a host flag, a
-	 * diagnostic, a model identity or a provider identity.
+	 * The capability is now an EXPLICIT, ABSENT-BY-DEFAULT internal
+	 * composition fact established only by the task owner that OWNS the
+	 * envelope (`LocalRuntimeHost` → `TaskResourceBudgetAuthority`). Comparing
+	 * its `envelope` reference with `this.resourceAdmission` by IDENTITY is
+	 * what makes a caller-provided, copied, re-minted or stale envelope
+	 * incapable of establishing eligibility at all.
+	 *
+	 * (B) SINGLE-AGENT EXECUTION — the QUALIFIED host's own normalized
+	 * execution capability says child execution is unreachable, AND the tool
+	 * set this runtime will actually dispatch carries no delegation tool.
+	 *
+	 * The tool-set check is deliberately retained as a NECESSARY but NOT
+	 * SUFFICIENT condition: it is a real production fact about what this
+	 * runtime can dispatch, but tool-name absence alone never established
+	 * qualification and still does not. Absence of the capability keeps the
+	 * composition LEGACY however few tools are present.
 	 *
 	 * FAIL-CLOSED: any read failure reports the LEGACY composition, so the
 	 * incumbent policy is preserved rather than widened.
 	 */
 	private resolveExecutionStagnationContainment(): ExecutionStagnationContainment {
 		let finiteTaskGlobalLogicalAuthority = false;
+		let hostQualifiedSingleAgent = false;
 		try {
-			if (this.resourceAdmissionEnforcing) {
-				// `AgentResourceBudget` deliberately declares only the ADMISSION
-				// surface, so the qualified envelope's own accounting facts are
-				// read structurally. A budget that does not expose them cannot
-				// establish a finite ceiling, and is therefore NOT qualified.
-				const envelope = this.resourceAdmission as unknown as {
-					readonly requiresOperatorAuthorization?: boolean;
-					grantState?: () => {
-						readonly allocated?: number;
-						readonly authorized?: number;
+			const authority = this.config.taskGlobalInferenceAuthority;
+			if (
+				authority?.provenance === "host-owned-task-envelope" &&
+				// THE BINDING: the capability must name the EXACT envelope this
+				// runtime enforces. A caller-supplied budget, a copy, or an
+				// envelope left over from an earlier construction never matches.
+				authority.envelope === this.resourceAdmission
+			) {
+				hostQualifiedSingleAgent = authority.singleAgentExecution === true;
+				if (this.resourceAdmissionEnforcing) {
+					// `AgentResourceBudget` deliberately declares only the
+					// ADMISSION surface, so the qualified envelope's own
+					// accounting facts are read structurally. The CEILING is a
+					// fact of the envelope the host already qualified — it is
+					// not, on its own, a qualification.
+					const envelope = this.resourceAdmission as unknown as {
+						readonly requiresOperatorAuthorization?: boolean;
+						grantState?: () => {
+							readonly allocated?: number;
+							readonly authorized?: number;
+						};
 					};
-				};
-				if (envelope.requiresOperatorAuthorization !== true) {
-					const grantState =
-						typeof envelope.grantState === "function"
-							? envelope.grantState()
-							: undefined;
-					const finiteCeiling =
-						grantState === undefined
-							? undefined
-							: (grantState.allocated ?? grantState.authorized);
-					finiteTaskGlobalLogicalAuthority =
-						typeof finiteCeiling === "number" &&
-						Number.isFinite(finiteCeiling);
+					if (envelope.requiresOperatorAuthorization !== true) {
+						const grantState =
+							typeof envelope.grantState === "function"
+								? envelope.grantState()
+								: undefined;
+						const finiteCeiling =
+							grantState === undefined
+								? undefined
+								: (grantState.allocated ?? grantState.authorized);
+						finiteTaskGlobalLogicalAuthority =
+							typeof finiteCeiling === "number" &&
+							Number.isFinite(finiteCeiling);
+					}
 				}
 			}
 		} catch {
 			// A composition that cannot be read is NOT a qualified one.
 			finiteTaskGlobalLogicalAuthority = false;
+			hostQualifiedSingleAgent = false;
 		}
-		let singleAgentExecution = true;
-		for (const tool of this.config.tools ?? []) {
-			if (DELEGATED_EXECUTION_TOOL_NAMES.has(tool.name)) {
-				singleAgentExecution = false;
-				break;
+		let singleAgentExecution = false;
+		if (hostQualifiedSingleAgent) {
+			singleAgentExecution = true;
+			for (const tool of this.config.tools ?? []) {
+				if (DELEGATED_EXECUTION_TOOL_NAMES.has(tool.name)) {
+					singleAgentExecution = false;
+					break;
+				}
 			}
 		}
 		return { finiteTaskGlobalLogicalAuthority, singleAgentExecution };
@@ -4771,6 +4822,14 @@ export class AgentRuntime {
 				effectiveMaxTotalRecoveryInstructions: effectiveRunLimit,
 			});
 		}
+		// ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01-CORRECTION-01 (SPM-01-C1):
+		// THE EFFECTIVE COMPOSITION, RESOLVED ONCE.
+		//
+		// The recovery ADMISSION decision (below) and the recovery EVALUATION
+		// attribution both consume THIS value, so the two can never read
+		// different compositions at the same decision boundary.
+		const containment = this.resolveExecutionStagnationContainment();
+
 		const decision = decideExecutionStagnation(
 			this.executionStagnation,
 			policy,
@@ -4779,7 +4838,10 @@ export class AgentRuntime {
 			// scope, run-wide recovery exhaustion no longer refuses recovery
 			// admission. The run-wide counter is still charged by
 			// `applyExecutionStagnationDecision` and stays OBSERVABLE.
-			this.resolveExecutionStagnationContainment(),
+			//
+			// SPM-01-C1: resolved ONCE, so the admission decision and the
+			// evaluation attribution below cannot read different compositions.
+			containment,
 		);
 		// THE RECOVERY EVALUATION.
 		//
@@ -4787,14 +4849,53 @@ export class AgentRuntime {
 		// boundary. It never claims a historical ordering between two
 		// limits that changed together: the ordering is established only by
 		// the captured transition history.
+		//
+		// ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01-CORRECTION-01 (SPM-01-C1)
+		// — THE EVIDENCE ATTRIBUTION REPAIR.
+		//
+		// THE DEFECT
+		// ----------
+		// This attribution read the TWO counters directly:
+		//
+		//     episode >= episodeLimit && run >= runLimit -> "both_exhausted"
+		//     episode >= episodeLimit                     -> "episode_..."
+		//     otherwise                                   -> "run_ceiling_..."
+		//
+		// Under the MIGRATED composition the run-wide counter is OBSERVATIONAL
+		// ONLY — it neither admits nor refuses anything — yet a trajectory past
+		// the historical ceiling of four kept reporting `both_exhausted` (or
+		// `run_ceiling_exhausted`) as soon as that counter happened to pass
+		// `maxTotalRecoveryInstructions`. That asserts the historical ceiling
+		// was a BINDING exhaustion when it is not an authority at all: exactly
+		// the stale attribution the migration must retire.
+		//
+		// THE REPAIR
+		// ----------
+		// When — and only when — the effective composition retires run-wide
+		// authority, the attribution reports the EPISODE limit, which is the
+		// only limit still binding. The run-wide counter keeps its own
+		// meaning and remains fully observable on the record
+		// (`runInstructionsAfter`); it is simply not reported as an
+		// exhaustion that bound anything.
+		//
+		// The LEGACY composition is untouched: every one of its three reasons
+		// is computed exactly as before.
+		const runWideAuthorityRetired =
+			resolveRunWideRecoveryAuthorityRetired(containment);
+		const episodeExhausted =
+			after.instructionsInjected >= effectiveEpisodeLimit;
 		const evaluationReason: ExecutionStagnationRecoveryEvaluationReason =
 			decision.kind === "allowance_exhausted"
-				? after.instructionsInjected >= effectiveEpisodeLimit &&
-					after.runInstructionsInjected >= effectiveRunLimit
-					? "both_exhausted"
-					: after.instructionsInjected >= effectiveEpisodeLimit
-						? "episode_allowance_exhausted"
-						: "run_ceiling_exhausted"
+				? runWideAuthorityRetired
+					? // The historical run ceiling is OBSERVATIONAL ONLY here, so
+						// it must never be reported as binding exhaustion.
+						"episode_allowance_exhausted"
+					: episodeExhausted &&
+							after.runInstructionsInjected >= effectiveRunLimit
+						? "both_exhausted"
+						: episodeExhausted
+							? "episode_allowance_exhausted"
+							: "run_ceiling_exhausted"
 				: decision.kind === "inject"
 					? "available"
 					: "below_threshold";

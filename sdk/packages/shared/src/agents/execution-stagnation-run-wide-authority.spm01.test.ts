@@ -627,4 +627,3 @@ describe("SPM-01 W1 — RED: the migrated policy is not yet in force", () => {
 		expect(decision).toEqual({ kind: "continue" });
 	});
 });
-
