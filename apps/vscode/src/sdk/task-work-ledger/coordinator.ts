@@ -1189,6 +1189,33 @@ export class TaskWorkLedgerCoordinator {
 		return this.run({ tag: "request_verification", itemId })
 	}
 
+	/**
+	 * ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03,
+	 * W3): RECORD A CONDITION-BOUND QUALIFICATION OBSERVATION.
+	 *
+	 * This is the HOST-to-KERNEL transition. It is deliberately NOT reachable
+	 * through the model-facing tool surface: `ledger-tool.ts` exposes no
+	 * operation that maps to it, so a model turn can neither create nor alter
+	 * qualification evidence.
+	 *
+	 * The HOST owns executable observation and applicability validation; the
+	 * KERNEL owns the corresponding qualification transition.
+	 */
+	recordQualificationEvidence(evidence: {
+		readonly predicateId: string
+		readonly predicateDefinitionDigest: string
+		readonly subjectDigest: string
+		readonly oracleDigest: string
+		readonly invocationId: string
+		readonly producerIdentity: string
+		readonly outcome: string
+	}): Promise<TWLOpOutcome> {
+		return this.run({
+			tag: "record_qualification_evidence",
+			evidence: { ...evidence },
+		})
+	}
+
 	consumeVerification(
 		itemId: string,
 		receiptId: string,

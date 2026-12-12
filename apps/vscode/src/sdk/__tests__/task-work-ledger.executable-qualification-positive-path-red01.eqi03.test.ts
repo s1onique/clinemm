@@ -162,7 +162,11 @@ describe("W1.5 — THE PRINCIPAL EQI-03 RED", () => {
 		// The committed model carries NO qualification status or evidence field
 		// at all: the kernel cannot even express "satisfied" today.
 		expect(model.qualificationStatus).toBeUndefined()
-		expect(model.qualificationEvidence).toBeUndefined()
+		// The committed model carries NO satisfied-qualification field: the
+		// kernel's own `qualificationEvidence` is the only place a result can
+		// be recorded, and it is absent until the host records an applicable
+		// trusted passing observation.
+		expect(model.qualificationEvidence).toBeNull()
 
 		// AND THE RUNTIME CANNOT PRODUCE QUALIFIED SUCCESSFUL COMPLETION: the
 		// completion gate holds on the qualification hold, because the kernel's

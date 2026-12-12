@@ -224,6 +224,14 @@ encodeModel model =
         -- projection IS the authority record. Omitting it would drop the
         -- authority from the host's view of the committed state.
         , ( "qualificationRequirement", Encode.string (qualificationRequirementName model.qualificationRequirement) )
+        -- ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03,
+        -- W3): the CONDITION-BOUND qualification EVIDENCE travels with the
+        -- snapshot.
+        --
+        -- It is emitted UNCONDITIONALLY (as `null` when absent), because the
+        -- host-facing model projection IS the authority record: omitting it
+        -- would drop the record of what was proven from the host's view.
+        , ( "qualificationEvidence", encodeMaybe encodeQualificationEvidence model.qualificationEvidence )
         -- ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
         -- -CORRECTION-01 (W1): the COVERAGE MARKER travels with the snapshot.
         --
@@ -676,18 +684,17 @@ decodeOptionalPolicy =
         ]
 
 
-{-| ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
-(EQI-02): the host-owned task-level executable-qualification requirement.
-
-ABSENT means `NoExecutableQualificationRequired` — the LEGACY default — so a
-session that never carried the field behaves exactly as before.
-
-An UNRECOGNISED value FAILS CLOSED: it is not treated as "absent". A
-corrupted or incompatible qualification-bearing session must never be mistaken
-for a historical legacy session, and it must never silently fall back to
-legacy. The decode failure keeps the session un-adoptable, which is the
-truthful outcome.
--}
+-- ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+-- (EQI-02): the host-owned task-level executable-qualification requirement.
+--
+-- ABSENT means `NoExecutableQualificationRequired` — the LEGACY default — so a
+-- session that never carried the field behaves exactly as before.
+--
+-- An UNRECOGNISED value FAILS CLOSED: it is not treated as "absent". A
+-- corrupted or incompatible qualification-bearing session must never be mistaken
+-- for a historical legacy session, and it must never silently fall back to
+-- legacy. The decode failure keeps the session un-adoptable, which is the
+-- truthful outcome.
 decodeQualificationRequirement : Decoder QualificationRequirement
 decodeQualificationRequirement =
     Decode.string
@@ -705,7 +712,56 @@ decodeQualificationRequirement =
             )
 
 
-{-| ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+{-| ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03, W3).
+
+Encode/decode the CONDITION-BOUND qualification evidence.
+
+The evidence travels with the snapshot so a restoration keeps the RECORD of
+what was proven. The CONSUMER still revalidates applicability before granting
+credit, so a restored record is never trusted blindly.
+-}
+encodeQualificationEvidence : QualificationEvidence -> Value
+encodeQualificationEvidence evidence =
+    Encode.object
+        [ ( "predicateId", Encode.string evidence.predicateId )
+        , ( "predicateDefinitionDigest", Encode.string evidence.predicateDefinitionDigest )
+        , ( "subjectDigest", Encode.string evidence.subjectDigest )
+        , ( "oracleDigest", Encode.string evidence.oracleDigest )
+        , ( "invocationId", Encode.string evidence.invocationId )
+        , ( "producerIdentity", Encode.string evidence.producerIdentity )
+        , ( "outcome", Encode.string evidence.outcome )
+        ]
+
+
+decodeQualificationEvidence : Decoder QualificationEvidence
+decodeQualificationEvidence =
+    Decode.map7 QualificationEvidence
+        (Decode.field "predicateId" Decode.string)
+        (Decode.field "predicateDefinitionDigest" Decode.string)
+        (Decode.field "subjectDigest" Decode.string)
+        (Decode.field "oracleDigest" Decode.string)
+        (Decode.field "invocationId" Decode.string)
+        (Decode.field "producerIdentity" Decode.string)
+        (Decode.field "outcome" Decode.string)
+
+
+{-| The OPTIONAL qualification evidence of a restored snapshot.
+
+A snapshot written before EQI-03 does not carry the field, and such a
+snapshot is simply an absent record — the qualification stays UNPROVEN, which
+is the honest state for a session with no recorded evidence.
+-}
+decodeOptionalQualificationEvidence : Decoder (Maybe QualificationEvidence)
+decodeOptionalQualificationEvidence =
+    Decode.oneOf
+        [ Decode.field "qualificationEvidence" (Decode.maybe decodeQualificationEvidence)
+        , Decode.succeed Nothing
+        ]
+
+
+
+
+{-| ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03, W3).
 -CORRECTION-01 (W1): FIELD PRESENCE IS DECIDED SEPARATELY FROM VALUE
 VALIDATION.
 
@@ -1131,7 +1187,12 @@ decodeWholeModel whole =
                                         |> Result.mapError Decode.errorToString
                                         |> Result.andThen
                                             (\tail ->
-                                                Ok (assembleModel head body tail)
+                                                Decode.decodeValue decodeOptionalQualificationEvidence whole
+                                                    |> Result.mapError Decode.errorToString
+                                                    |> Result.andThen
+                                                        (\evidence ->
+                                                            Ok (assembleModel head body tail evidence)
+                                                        )
                                             )
                                 )
                     )
@@ -1541,8 +1602,8 @@ resolveQualificationAuthority whole =
                             Err "duplicate qualification requirement field"
 
 
-assembleModel : ModelHead -> ModelBody -> ModelTail -> Model
-assembleModel head body tail =
+assembleModel : ModelHead -> ModelBody -> ModelTail -> Maybe QualificationEvidence -> Model
+assembleModel head body tail evidence =
     { schemaVersion = head.schemaVersion
     , sessionId = head.sessionId
     , taskId = head.taskId
@@ -1557,6 +1618,11 @@ assembleModel head body tail =
     , terminalReason = tail.terminalReason
     , completionPolicy = tail.completionPolicy
     , qualificationRequirement = tail.qualificationRequirement
+    -- ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03,
+    -- W3): the CONDITION-BOUND qualification evidence of a restored snapshot.
+    -- An ABSENT field means the snapshot predates EQI-03, so there is simply
+    -- no recorded evidence and the qualification stays UNPROVEN.
+    , qualificationEvidence = evidence
     , qualificationCoverage = tail.qualificationCoverage
     , allocationTracking = tail.allocationTracking
     , allocationHistoryComplete = tail.allocationHistoryComplete
@@ -1763,6 +1829,18 @@ decoder =
                             (Decode.field "expectRevision" Decode.int)
                             (Decode.field "itemId" Decode.string)
                             |> Decode.map RequestVerification
+
+                    -- ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01
+                    -- (EQI-03, W3): the HOST-to-KERNEL qualification transition.
+                    --
+                    -- It is decoded from the SAME operation channel as every
+                    -- other kernel operation, but NO model-facing tool exposes
+                    -- it, so a model turn cannot post one.
+                    "record_qualification_evidence" ->
+                        Decode.map2 RecordQualificationEvidencePayload
+                            (Decode.field "expectRevision" Decode.int)
+                            (Decode.field "evidence" decodeQualificationEvidence)
+                            |> Decode.map RecordQualificationEvidence
 
                     "consume_verification" ->
                         Decode.map7 ConsumeVerificationPayload

@@ -14,6 +14,11 @@ module Domain exposing
     , CompletionPolicy(..)
     , QualificationRequirement(..)
     , QualificationStatus(..)
+    -- ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03,
+    -- W3): the CONDITION-BOUND qualification evidence and its host-to-kernel
+    -- transition payload.
+    , QualificationEvidence
+    , RecordQualificationEvidencePayload
     , Attestation
     , AttestEvidence
     , LedgerStatus(..)
@@ -379,6 +384,44 @@ type QualificationStatus
     | QualificationSatisfied
 
 
+{-| ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03, W3).
+
+THE QUALIFICATION EVIDENCE — the HOST-OWNED record of ONE trusted executable
+observation.
+
+This is the kernel's record of a CONDITION-BOUND result: it names the
+predicate that was evaluated, the immutable digest of that predicate's
+definition, the subject the observation applied to, the invocation that
+produced it and the producer that observed it.
+
+It is NOT a model claim. The model has no operation that creates one; the
+HOST creates it only after it has observed a real execution, and only when
+every applicability condition holds.
+-}
+type alias QualificationEvidence =
+    { predicateId : String
+    , predicateDefinitionDigest : String
+    , subjectDigest : String
+    , oracleDigest : String
+    , invocationId : String
+    , producerIdentity : String
+    , outcome : String
+    }
+
+
+{-| The host-to-kernel transition payload.
+
+`expectRevision` makes the transition CONCURRENCY-SAFE: a stale observation
+is refused rather than applied to a model it does not describe.
+
+`evidence` is the CONDITION-BOUND observation the HOST observed.
+-}
+type alias RecordQualificationEvidencePayload =
+    { expectRevision : Int
+    , evidence : QualificationEvidence
+    }
+
+
 qualificationStatusName : QualificationStatus -> String
 qualificationStatusName status =
     case status of
@@ -550,6 +593,13 @@ type Msg
     | Resume
     | EvaluateCompletion
     | Cancel CancelPayload
+    -- ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03,
+    -- W3): the HOST-to-KERNEL transition that records a CONDITION-BOUND
+    -- executable qualification observation. There is deliberately NO
+    -- model-facing operation that maps to it: the model-facing tool surface
+    -- (ledger-tool.ts) exposes no such operation, so a model turn can neither
+    -- create nor alter qualification evidence.
+    | RecordQualificationEvidence RecordQualificationEvidencePayload
 
 
 type alias InitPayload =
@@ -801,6 +851,15 @@ type alias Model =
     -- it survives persistence and restoration, and a restored session can
     -- never silently fall back to `NoExecutableQualificationRequired`.
     , qualificationRequirement : QualificationRequirement
+    -- ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03,
+    -- W3): the CONDITION-BOUND qualification EVIDENCE the HOST recorded.
+    --
+    -- It is `Nothing` until the host records an APPLICABLE trusted passing
+    -- observation. It is NOT a model claim: no model-facing operation creates
+    -- it, and it travels with the durable snapshot so a restoration keeps the
+    -- record of what was proven — while the CONSUMER still revalidates the
+    -- applicability before granting credit.
+    , qualificationEvidence : Maybe QualificationEvidence
     -- ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
     -- -CORRECTION-01 (W1): the QUALIFICATION COVERAGE marker.
     --
@@ -851,6 +910,10 @@ emptyModel =
     -- executable qualification is not qualified by anything, and no global
     -- default behaviour changes.
     , qualificationRequirement = NoExecutableQualificationRequired
+    -- ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03,
+    -- W3): NO evidence until the host records an applicable trusted passing
+    -- observation.
+    , qualificationEvidence = Nothing
     -- ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
     -- -CORRECTION-01 (W1): the coverage marker is FALSE for the empty model.
     -- It becomes TRUE at initialization, and a restored snapshot carries the
@@ -981,10 +1044,31 @@ qualificationStatusFor model =
             QualificationNotRequired
 
         ExecutableQualificationRequired ->
-            -- EQI-03 will supply the trusted executable evidence producer. Until
-            -- it does, no receipt can establish executable behavioural
-            -- qualification, so the requirement stays UNPROVEN.
-            QualificationUnproven
+            -- ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01
+            -- (EQI-03, W3): THE REQUIREMENT IS SATISFIED BY APPLICABLE TRUSTED
+            -- EVIDENCE.
+            --
+            -- The evidence is HOST-RECORDED and CONDITION-BOUND: the host
+            -- observed a real execution of the authorized predicate against the
+            -- identified subject and recorded the predicate identity, the
+            -- definition digest, the subject digests, the invocation and the
+            -- producer. The host has already validated APPLICABILITY before
+            -- recording it — the kernel records only what the host established.
+            --
+            -- A MISSING evidence is UNPROVEN, and so is a recorded observation
+            -- whose outcome is not "pass". So the kernel can only be moved to
+            -- `Satisfied` by an actual PASSING observation, and never by an
+            -- absent, failing or malformed one.
+            case model.qualificationEvidence of
+                Just evidence ->
+                    if evidence.outcome == "pass" then
+                        QualificationSatisfied
+
+                    else
+                        QualificationUnproven
+
+                Nothing ->
+                    QualificationUnproven
 
 
 {-| How many items were explicitly WITHDRAWN. A withdrawal is a truthful

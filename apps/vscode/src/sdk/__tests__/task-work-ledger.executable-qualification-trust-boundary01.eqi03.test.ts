@@ -179,7 +179,11 @@ describe("W1.4 — THE PERSISTENCE TRUST BOUNDARY", () => {
 		const model = ledger.coordinator.model() as unknown as Record<string, unknown>
 		expect(model.qualificationRequirement).toBe(TWL_QUALIFICATION_EXECUTABLE_REQUIRED)
 		expect(model.qualificationStatus).toBeUndefined()
-		expect(model.qualificationEvidence).toBeUndefined()
+		// The committed model carries NO satisfied-qualification record: the
+		// kernel's `qualificationEvidence` is the only place a result can be
+		// recorded, and it is absent (null) until the host records an
+		// applicable trusted passing observation.
+		expect(model.qualificationEvidence).toBeNull()
 
 		// The COMMITTED state was NOT changed by the file edit: the coordinator
 		// owns the authoritative state, and the file is only its persistence.

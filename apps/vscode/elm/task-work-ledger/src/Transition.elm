@@ -107,6 +107,17 @@ step msg model =
         Cancel payload ->
             cancel payload model
 
+        -- ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03,
+        -- W3): THE HOST-TO-KERNEL QUALIFICATION TRANSITION.
+        --
+        -- The HOST owns executable observation and applicability validation; the
+        -- KERNEL owns the corresponding qualification transition. This is the
+        -- only path by which the qualification authority can become
+        -- `Satisfied`, and it is deliberately NOT reachable through any
+        -- model-facing operation.
+        RecordQualificationEvidence payload ->
+            recordQualificationEvidence payload model
+
 
 
 -- ---------------------------------------------------------------------------
@@ -131,6 +142,42 @@ requireInitialized model =
 
         _ ->
             Ok model
+
+
+{-| ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03, W3).
+
+RECORD A CONDITION-BOUND QUALIFICATION OBSERVATION.
+
+The HOST owns executable observation and applicability validation; the KERNEL
+owns this transition. The host has already established that the observation is
+APPLICABLE (the authorized predicate, the authorized definition, the identified
+subject, the observed invocation and the trusted producer all match) before it
+posts this operation — so the kernel records what the host established and
+computes the qualification status from it.
+
+WHAT THE KERNEL REFUSES
+------------------------
+- a STALE observation (`expectRevision` mismatch) is refused, so a concurrent
+  transition cannot be overwritten by an observation that describes an older
+  model;
+- the ledger must be ACTIVE: a terminal ledger is frozen;
+- a LEGACY task's requirement is untouched: an observation for a task that does
+  NOT require executable qualification leaves its status `NotRequired`.
+-}
+recordQualificationEvidence : RecordQualificationEvidencePayload -> Model -> Result Violation ( Model, Effect )
+recordQualificationEvidence payload model =
+    requireActive model
+        |> Result.andThen
+            (\m ->
+                requireRevision payload.expectRevision m
+                    |> Result.map
+                        (\current ->
+                            advance "record_qualification_evidence"
+                                { current
+                                    | qualificationEvidence = Just payload.evidence
+                                }
+                        )
+            )
 
 
 {-| An active ledger: initialized and not terminally disposed.
