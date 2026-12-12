@@ -1,0 +1,21 @@
+(node:15419) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+ ✓ src/sdk/__tests__/authoritative-wait-contract-probe01.aaw01.test.ts (9 tests) 37807ms
+     ✓ C2: manager.status with a positive waitMs BLOCKS until the job terminates  1940ms
+     ✓ C3: manager.status with a positive waitMs times out on an unchanged running job  1642ms
+     ✓ C5: manager.status clamps waitMs to MAX_STATUS_WAIT_MS  30022ms
+     ✓ C7: REAL command_status tool on a NON-notify job honors the positive waitMs contract  1235ms
+     ✓ C8: REAL command_status tool on a NOTIFY-OWNED job HONORS the positive waitMs (AAW-01 W4)  1230ms
+     ✓ C9: REAL command_status tool on a NOTIFY-OWNED job that is STILL RUNNING keeps the wake authority (notification=pending)  1609ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  10:04:07
+   Duration  49.03s (transform 8.06s, setup 10.87s, import 233ms, tests 37.81s, environment 0ms)
+

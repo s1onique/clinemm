@@ -1,0 +1,61 @@
+(node:41438) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:41522) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/background-completion-barrier01.bcb01.test.ts > BCB01 — background-completion barrier over task-owned jobs > RED — notify=true jobs block completion > BCB-02: 1 notify=true running job → submit_and_exit blocked → drain → 1 commit
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/background-completion-barrier01.bcb01.test.ts (14 tests | 2 failed) 30ms
+       ✓ BCB-01: submit_and_exit with no owned jobs → exactly one completion commit 4ms
+       ✓ BCB-02: 1 notify=true running job → submit_and_exit blocked → drain → 1 commit 10ms
+       ✓ BCB-03: 4 notify=true running jobs, sequential drain → 0 premature commits → 1 final commit, all 4 wakes observed 2ms
+       ✓ BCB-11: 4 notify=false jobs running → barrier HOLDS → drains → 1 commit (live incident shape) 1ms
+       ✓ BCB-12: notify=false + no submit_and_exit yet → completion NOT prematurely committed 0ms
+       ✓ BCB-06: new notify=false job starts DURING completion_pending → barrier EXTENDS 0ms
+       ✓ BCB-04: 4 notify=true near-simultaneous terminals → 1 outstanding commit, all 4 results visible 1ms
+       ✓ BCB-05: terminal before submit_and_exit → wake delivered, completion NOT premature 0ms
+       ✓ BCB-07: cancelled notify=true job clears the barrier 0ms
+       ✓ BCB-08: failed job → terminal result preserved (non-zero exitCode is consumable) 0ms
+       ✓ BCB-09: duplicate consumeTerminal → ownership decremented exactly once 1ms
+       ✓ BCB-10: late terminal event after COMPLETED → no new conversational authority, no duplicate commit 0ms
+       × BCB-INT-01: real run_commands + CommandJobManager → barrier holds on running aggregate 8ms
+       × BCB-INT-02: real run_commands notify=true + command_status (Path B) → barrier holds then releases 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/background-completion-barrier01.bcb01.test.ts > BCB01 — background-completion barrier over task-owned jobs > Integration — production tool path > BCB-INT-01: real run_commands + CommandJobManager → barrier holds on running aggregate
+SyntaxError: JSON Parse error: Unexpected identifier "Command"
+ ❯ src/sdk/__tests__/background-completion-barrier01.bcb01.test.ts:867:23
+    865|     { sessionId: h.activeSessionId, agentId: "test-agent", iteration: …
+    866|    )) as Array<{ result?: string }>
+    867|    const jobId = JSON.parse(runResult[0]?.result ?? "{}").jobId as str…
+       |                       ^
+    868|    expect(jobId).toBeTruthy()
+    869|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/sdk/__tests__/background-completion-barrier01.bcb01.test.ts > BCB01 — background-completion barrier over task-owned jobs > Integration — production tool path > BCB-INT-02: real run_commands notify=true + command_status (Path B) → barrier holds then releases
+SyntaxError: JSON Parse error: Unexpected identifier "Command"
+ ❯ src/sdk/__tests__/background-completion-barrier01.bcb01.test.ts:942:23
+    940|     { sessionId: h.activeSessionId, agentId: "test-agent", iteration: …
+    941|    )) as Array<{ result?: string }>
+    942|    const jobId = JSON.parse(runResult[0]?.result ?? "{}").jobId as str…
+       |                       ^
+    943|    expect(jobId).toBeTruthy()
+    944|    // Mirror ownedJobs for the harness predicate.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 12 passed (14)
+   Start at  10:08:53
+   Duration  2.05s (transform 1.35s, setup 1.47s, import 501ms, tests 30ms, environment 0ms)
+

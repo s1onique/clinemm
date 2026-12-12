@@ -1,0 +1,61 @@
+(node:6305) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:6386) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/run-commands-nonterminal-original-tool-result-discriminator01.rcnc02.test.ts (7 tests) 394ms
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 2 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+TypeError: this.didProjectionChange is not a function. (In 'this.didProjectionChange(terminalState)', 'this.didProjectionChange' is undefined)
+ ❯ updateBackgroundCommandState src/sdk/SdkController.ts:7932:10
+    7930|    this.backgroundCommandRunning === anyRunning &&
+    7931|    this.backgroundCommandTaskId === newActiveTaskId &&
+    7932|    !this.didProjectionChange(terminalState)
+       |          ^
+    7933|   ) {
+    7934|    return
+ ❯ onBackgroundStateChange src/sdk/__tests__/run-commands-nonterminal-original-tool-result-discriminator01.rcnc02.test.ts:246:56
+ ❯ notifyBackgroundStateChange src/sdk/vscode-run-commands-tool.ts:1229:14
+ ❯ src/sdk/vscode-run-commands-tool.ts:2256:7
+
+This error originated in "src/sdk/__tests__/run-commands-nonterminal-original-tool-result-discriminator01.rcnc02.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "RCNC02-03 GREEN: production-wired command_status reconciles a stale containment_failed projection back to running; the bounded fix is load-bearing for the original P0". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+TypeError: this.didProjectionChange is not a function. (In 'this.didProjectionChange(terminalState)', 'this.didProjectionChange' is undefined)
+ ❯ updateBackgroundCommandState src/sdk/SdkController.ts:7932:10
+    7930|    this.backgroundCommandRunning === anyRunning &&
+    7931|    this.backgroundCommandTaskId === newActiveTaskId &&
+    7932|    !this.didProjectionChange(terminalState)
+       |          ^
+    7933|   ) {
+    7934|    return
+ ❯ onBackgroundStateChange src/sdk/__tests__/run-commands-nonterminal-original-tool-result-discriminator01.rcnc02.test.ts:246:56
+ ❯ notifyBackgroundStateChange src/sdk/vscode-run-commands-tool.ts:1229:14
+ ❯ src/sdk/vscode-run-commands-tool.ts:2256:7
+
+This error originated in "src/sdk/__tests__/run-commands-nonterminal-original-tool-result-discriminator01.rcnc02.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "RCNC02-07 adversarial: a stale deferred running snapshot delivered through the real command_status tool seam must NOT revert a genuine terminal projection". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+     Errors  2 errors
+   Start at  10:00:48
+   Duration  7.80s (transform 4.51s, setup 2.58s, import 4.75s, tests 394ms, environment 0ms)
+
+RCNC02_EXIT=1

@@ -1,0 +1,49 @@
+(node:23970) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:24049) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/background-completion-barrier01.bcb01.test.ts > BCB01 — background-completion barrier over task-owned jobs > RED — notify=true jobs block completion > BCB-02: 1 notify=true running job → submit_and_exit blocked → drain → 1 commit
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/background-completion-barrier01.bcb01.test.ts (14 tests | 1 failed) 209ms
+       ✓ BCB-01: submit_and_exit with no owned jobs → exactly one completion commit 23ms
+       ✓ BCB-02: 1 notify=true running job → submit_and_exit blocked → drain → 1 commit 26ms
+       ✓ BCB-03: 4 notify=true running jobs, sequential drain → 0 premature commits → 1 final commit, all 4 wakes observed 57ms
+       ✓ BCB-11: 4 notify=false jobs running → barrier HOLDS → drains → 1 commit (live incident shape) 19ms
+       ✓ BCB-12: notify=false + no submit_and_exit yet → completion NOT prematurely committed 6ms
+       ✓ BCB-06: new notify=false job starts DURING completion_pending → barrier EXTENDS 4ms
+       ✓ BCB-04: 4 notify=true near-simultaneous terminals → 1 outstanding commit, all 4 results visible 4ms
+       ✓ BCB-05: terminal before submit_and_exit → wake delivered, completion NOT premature 1ms
+       ✓ BCB-07: cancelled notify=true job clears the barrier 2ms
+       ✓ BCB-08: failed job → terminal result preserved (non-zero exitCode is consumable) 10ms
+       ✓ BCB-09: duplicate consumeTerminal → ownership decremented exactly once 12ms
+       ✓ BCB-10: late terminal event after COMPLETED → no new conversational authority, no duplicate commit 3ms
+       ✓ BCB-INT-01: real run_commands + CommandJobManager → barrier holds on running aggregate 28ms
+       × BCB-INT-02: real run_commands notify=true + command_status (Path B) → barrier holds then releases 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/background-completion-barrier01.bcb01.test.ts > BCB01 — background-completion barrier over task-owned jobs > Integration — production tool path > BCB-INT-02: real run_commands notify=true + command_status (Path B) → barrier holds then releases
+SyntaxError: JSON Parse error: Unexpected identifier "Command"
+ ❯ src/sdk/__tests__/background-completion-barrier01.bcb01.test.ts:942:23
+    940|     { sessionId: h.activeSessionId, agentId: "test-agent", iteration: …
+    941|    )) as Array<{ result?: string }>
+    942|    const jobId = JSON.parse(runResult[0]?.result ?? "{}").jobId as str…
+       |                       ^
+    943|    expect(jobId).toBeTruthy()
+    944|    // Mirror ownedJobs for the harness predicate.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 13 passed (14)
+   Start at  10:05:31
+   Duration  4.38s (transform 2.68s, setup 2.81s, import 1.22s, tests 209ms, environment 0ms)
+

@@ -1,0 +1,55 @@
+[0m[2m[35m$[0m [2m[1mbun run package[0m
+[0m[2m[35m$[0m [2m[1mbun run sync-parser-helper && bun run lint && bun run check-types && bun run build:webview && bun esbuild.mjs --production[0m
+[0m[2m[35m$[0m [2m[1mnode scripts/sync-parser-helper.mjs[0m
+  /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode: copied 5 platform binaries
+copied 5 binaries to 1 consumer app(s).
+[0m[2m[35m$[0m [2m[1mbiome lint --config-path ./biome.jsonc --no-errors-on-unmatched --files-ignore-unknown=true --diagnostic-level=error && bun run lint:proto[0m
+Checked 2604 files in 2s. No fixes applied.
+[0m[2m[35m$[0m [2m[1mbash ./scripts/proto-lint.sh[0m
+[0m[2m[35m$[0m [2m[1mbun run protos && bunx tsc --noEmit && bun run check-types:compat && cd webview-ui && bunx tsc --noEmit[0m
+[0m[2m[35m$[0m [2m[1mnode scripts/build-proto.mjs[0m
+[1m[34mCompiling Protocol Buffers...[39m[22m
+[36mProcessing 25 proto files from[39m /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/proto
+Generated ProtoBus files at:
+- /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/services/grpc-client.ts
+- /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/vscode/protobus-service-types.ts
+- /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/vscode/protobus-services.ts
+- /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/standalone/protobus-server-setup.ts
+Generated Host Bridge client files at:
+- /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/host-bridge-client-types.ts
+- /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/standalone/host-bridge-clients.ts
+- /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/vscode/hostbridge-grpc-service-config.ts
+[0m[2m[35m$[0m [2m[1mbiome format --config-path ./biome.jsonc src/shared/proto src/core/controller src/hosts/ webview-ui/src/services src/generated --write --no-errors-on-unmatched[0m
+Formatted 344 files in 34ms. Fixed 1 file.
+src/extension.ts(293,28): error TS2694: Namespace '"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/shared/dist/index"' has no exported member 'ExecutionStagnationDecisionSnapshot'.
+src/sdk/__tests__/execution-stagnation-decision-snapshot.dec01c3-identity.test.ts(322,43): error TS2339: Property 'executionStagnationDecisionSnapshot' does not exist on type 'AgentRuntime'.
+src/sdk/__tests__/execution-stagnation-decision-snapshot.dec01c3-identity.test.ts(323,43): error TS2339: Property 'executionStagnationDecisionSnapshot' does not exist on type 'AgentRuntime'.
+src/sdk/__tests__/execution-stagnation-decision-snapshot.dec01c3-identity.test.ts(483,93): error TS7006: Parameter 'record' implicitly has an 'any' type.
+src/sdk/__tests__/execution-stagnation-decision-snapshot.dec01c3.test.ts(416,35): error TS2339: Property 'executionStagnationDecisionSnapshot' does not exist on type 'AgentRuntime'.
+src/sdk/__tests__/execution-stagnation-decision-snapshot.dec01c3.test.ts(429,59): error TS2339: Property 'executionStagnationDecisionSnapshot' does not exist on type 'AgentRuntime'.
+src/sdk/__tests__/execution-stagnation-decision-snapshot.dec01c3.test.ts(499,55): error TS7006: Parameter 'record' implicitly has an 'any' type.
+src/sdk/__tests__/execution-stagnation-decision-snapshot.dec01c3.test.ts(559,46): error TS2367: This comparison appears to be unintentional because the types 'ExecutionStagnationDecisionRecordKind' and '"recovery_charge"' have no overlap.
+src/sdk/__tests__/execution-stagnation-decision-snapshot.dec01c3.test.ts(562,25): error TS2339: Property 'recoveryAttemptRef' does not exist on type 'ExecutionStagnationDecisionRecord'.
+src/sdk/__tests__/execution-stagnation-decision-snapshot.dec01c3.test.ts(638,59): error TS2339: Property 'executionStagnationDecisionSnapshot' does not exist on type 'AgentRuntime'.
+src/sdk/__tests__/execution-stagnation-decision-snapshot.dec01c3.test.ts(748,42): error TS2339: Property 'executionStagnationDecisionSnapshot' does not exist on type 'AgentRuntime'.
+src/sdk/__tests__/execution-stagnation-decision-snapshot.dec01c3.test.ts(754,37): error TS2339: Property 'executionStagnationDecisionSnapshot' does not exist on type 'AgentRuntime'.
+src/sdk/__tests__/execution-stagnation-decision-snapshot.dec01c3.test.ts(773,11): error TS2339: Property 'buildExecutionStagnationDecisionSnapshot' does not exist on type '{ default: typeof import("/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/shared/dist/index"); ConnectorAuthorizationDecisionSchema: ZodObject<{ action: ZodDefault<ZodEnum<...>>; message: ZodOptional<...>; reason: ZodOptional<...>; metadata: ZodOptional<...>; }, $strip>; ... 490 more ....'.
+src/sdk/__tests__/execution-stagnation-recovery-accounting-export.sra01.test.ts(604,42): error TS2339: Property 'executionStagnationDecisionSnapshot' does not exist on type 'AgentRuntime'.
+src/sdk/__tests__/logical-admission-receipt-export.rao01.test.ts(53,25): error TS2339: Property 'onLogicalAdmission' does not exist on type 'ModelBehaviorTraceSink'.
+src/sdk/__tests__/logical-admission-receipt-export.rao01.test.ts(62,59): error TS2367: This comparison appears to be unintentional because the types 'ModelBehaviorTraceEvent' and '"logical_admission"' have no overlap.
+src/sdk/__tests__/provider-request-capture-export.prx01c1.test.ts(50,36): error TS2305: Module '"@cline/shared"' has no exported member 'validateInstructionProvenanceCarrier'.
+src/sdk/execution-stagnation-decision-capture.ts(56,15): error TS2724: '"@cline/shared"' has no exported member named 'ExecutionStagnationDecisionSnapshot'. Did you mean 'ExecutionStagnationDecision'?
+src/sdk/manual-incident-capture.ts(263,31): error TS2694: Namespace '"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/shared/dist/index"' has no exported member 'ExecutionStagnationDecisionSnapshot'.
+src/sdk/model-behavior-trace-runtime.ts(332,27): error TS2345: Argument of type '"logical_admission"' is not assignable to parameter of type 'ModelBehaviorTraceEvent'.
+src/sdk/model-behavior-trace-runtime.ts(414,6): error TS2353: Object literal may only specify known properties, and 'onLogicalAdmission' does not exist in type 'ModelBehaviorTraceSink'.
+src/sdk/provider-request-capture-export.ts(66,10): error TS2305: Module '"@cline/shared"' has no exported member 'validateInstructionProvenanceCarrier'.
+src/sdk/roundc-latency-trace-runtime.ts(800,2): error TS2322: Type '"onLogicalAdmission"' is not assignable to type 'keyof ModelBehaviorTraceSink'.
+src/sdk/roundc-latency-trace-runtime.ts(937,26): error TS7053: Element implicitly has an 'any' type because expression of type '"onLogicalAdmission" | "onEffectiveModelConfig" | "onModelRequestStart" | "onModelRequestFinish" | "onModelRequestError" | "onModelRequestAbort" | "onToolStart" | "onToolFinish" | ... 20 more ... | "onProviderReady"' can't be used to index type 'ModelBehaviorTraceSink'.
+  Property 'onLogicalAdmission' does not exist on type 'ModelBehaviorTraceSink'.
+src/sdk/roundc-latency-trace-runtime.ts(938,28): error TS7053: Element implicitly has an 'any' type because expression of type '"onLogicalAdmission" | "onEffectiveModelConfig" | "onModelRequestStart" | "onModelRequestFinish" | "onModelRequestError" | "onModelRequestAbort" | "onToolStart" | "onToolFinish" | ... 20 more ... | "onProviderReady"' can't be used to index type 'ModelBehaviorTraceSink'.
+  Property 'onLogicalAdmission' does not exist on type 'ModelBehaviorTraceSink'.
+src/sdk/SdkController.ts(36,7): error TS2724: '"@cline/shared"' has no exported member named 'ExecutionStagnationDecisionSnapshot'. Did you mean 'ExecutionStagnationDecision'?
+src/sdk/session-host.ts(29,2): error TS2724: '"@cline/shared"' has no exported member named 'ExecutionStagnationDecisionSnapshot'. Did you mean 'ExecutionStagnationDecision'?
+src/sdk/vscode-session-host.ts(42,7): error TS2724: '"@cline/shared"' has no exported member named 'ExecutionStagnationDecisionSnapshot'. Did you mean 'ExecutionStagnationDecision'?
+src/sdk/vscode-session-host.ts(1298,21): error TS2551: Property 'getActiveRuntimeDecisionSnapshot' does not exist on type 'ClineCore'. Did you mean 'getActiveRuntimeSnapshot'?
+GATE_EXIT=2

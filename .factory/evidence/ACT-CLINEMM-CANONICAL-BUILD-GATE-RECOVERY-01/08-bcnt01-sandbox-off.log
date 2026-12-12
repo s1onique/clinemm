@@ -1,0 +1,204 @@
+(node:22111) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+stderr | src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts > ACT-CLINEMM-BACKGROUND-COMMAND-NOTIFY-ON-TERMINAL01 / BCNT01 > run_commands integration > BCNT-01 notify=true natural terminal -> exactly one queued wake
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts (24 tests | 10 failed) 20880ms
+       ✓ BCNT-U01 ownerKey joins sessionId + taskId with no epoch field 2ms
+       ✓ BCNT-U02 truncateToByteCap is code-point safe under multibyte UTF-8 stress 8ms
+       ✓ BCNT-U02b truncateToByteCap never splits a surrogate pair 1ms
+       ✓ BCNT-U03 formatTerminalWakePrompt binds to <= 8 KiB AND preserves both safety delimiters under truncation 1ms
+       × BCNT-RED-01 (SYNTHETIC_REAL_UNWIRED): notify=true + terminal event produces zero wakes when coordinator is intentionally disconnected 6ms
+       × BCNT-01 notify=true natural terminal -> exactly one queued wake 5125ms
+       ✓ BCNT-02 omitted/default false -> zero wake, zero marker  5110ms
+       ✓ BCNT-03 explicit false -> zero wake, zero marker  5104ms
+       × BCNT-04 newer turn same task -> notification survives queue delivery 5105ms
+       × BCNT-05 different task -> discarded (owner_mismatch) 8ms
+       ✓ BCNT-06 two notify jobs -> hold then FIFO drain 17ms
+       ✓ BCNT-07 mixed notify/non-notify mix -> notification-active set independent of total 12ms
+       ✓ BCNT-08 duplicate terminal -> exactly once (marker consumed) 62ms
+       × BCNT-09 explicit cancel -> wake (terminality is the trigger) 9ms
+       ✓ BCNT-11 containment_failed -> no wake (N9) 8ms
+       ✓ BCNT-12 ephemeral marker loss -> no restored wake 6ms
+       ✓ BCNT-13 prompt hard-bound <= 8 KiB under multibyte stress 62ms
+       × BCNT-NATURAL-01 natural subprocess exit fires exactly one wake 10ms
+       × BCNT-DEADLINE-01 coordinator consumes deadline_exceeded terminal reason -> wake (cancel + deadline paths equivalent) 105ms
+       × BCNT-DEADLINE-02 coordinator deadline_exceeded wake-eligibility (same path as tool consumer) 1ms
+       × BCNT-FAST-01 fast-completion (state=exited within wait budget) produces zero wake (correction01 P1-1) 5ms
+       ✓ BCNT-WIRE-02 SdkController closure routes the wake through activeSession.sdkHost.send({ delivery: 'queue' }) 54ms
+       ✓ BCNT-WIRE-02 owner mismatch (active.sessionId !== marker.sessionId) silently drops the wake 53ms
+       × BCNT-DEADLINE-03 real CommandJobManager deadline fires deadline_exceeded -> wake (production tool path) 6ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts > ACT-CLINEMM-BACKGROUND-COMMAND-NOTIFY-ON-TERMINAL01 / BCNT01 > run_commands integration > BCNT-RED-01 (SYNTHETIC_REAL_UNWIRED): notify=true + terminal event produces zero wakes when coordinator is intentionally disconnected
+SyntaxError: JSON Parse error: Unexpected EOF
+ ❯ src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts:386:23
+    384|    const arr = Array.isArray(result) ? result : []
+    385|    const first = arr[0] as { result?: string } | undefined
+    386|    const jobId = JSON.parse(first?.result ?? "{}").jobId as string | u…
+       |                       ^
+    387|    // Force terminal by cancelling.
+    388|    if (jobId) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts > ACT-CLINEMM-BACKGROUND-COMMAND-NOTIFY-ON-TERMINAL01 / BCNT01 > run_commands integration > BCNT-01 notify=true natural terminal -> exactly one queued wake
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts:412:32
+    410|    // wake invariant.
+    411|    await startAndAwait(harness, { command: "true", notifyOnCompletion:…
+    412|    expect(harness.sink.size()).toBe(1)
+       |                                ^
+    413|    const queued = harness.sink.queued[0]
+    414|    expect(queued?.sessionId).toBe(harness.activeSessionId)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts > ACT-CLINEMM-BACKGROUND-COMMAND-NOTIFY-ON-TERMINAL01 / BCNT01 > run_commands integration > BCNT-04 newer turn same task -> notification survives queue delivery
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts:452:32
+    450|    })
+    451|    // Same owner key (sessionId, taskId) -> wake is drained.
+    452|    expect(harness.sink.size()).toBe(1)
+       |                                ^
+    453|   })
+    454|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts > ACT-CLINEMM-BACKGROUND-COMMAND-NOTIFY-ON-TERMINAL01 / BCNT01 > run_commands integration > BCNT-05 different task -> discarded (owner_mismatch)
+AssertionError: expected undefined to be defined
+ ❯ src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts:484:26
+    482|    expect(harness.sink.size()).toBe(0)
+    483|    const ownerMismatch = harness.decisions.find((d) => d.decision === …
+    484|    expect(ownerMismatch).toBeDefined()
+       |                          ^
+    485|   })
+    486|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts > ACT-CLINEMM-BACKGROUND-COMMAND-NOTIFY-ON-TERMINAL01 / BCNT01 > run_commands integration > BCNT-09 explicit cancel -> wake (terminality is the trigger)
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts:659:32
+    657|     outputTail: snapshot?.stdout?.slice(-1024),
+    658|    })
+    659|    expect(harness.sink.size()).toBe(1)
+       |                                ^
+    660|    const prompt = harness.sink.queued[0]?.prompt ?? ""
+    661|    expect(prompt).toContain("State: cancelled")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts > ACT-CLINEMM-BACKGROUND-COMMAND-NOTIFY-ON-TERMINAL01 / BCNT01 > correction01: real terminal reasons + fast-path control > BCNT-NATURAL-01 natural subprocess exit fires exactly one wake
+SyntaxError: JSON Parse error: Unexpected identifier "Command"
+ ❯ src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts:785:24
+    783|     const arr = Array.isArray(result) ? result : []
+    784|     const first = arr[0] as { result?: string } | undefined
+    785|     const jobId = JSON.parse(first?.result ?? "{}").jobId as string | …
+       |                        ^
+    786|     expect(jobId).toBeDefined()
+    787|     // Wait for natural completion + wake consumer fire.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts > ACT-CLINEMM-BACKGROUND-COMMAND-NOTIFY-ON-TERMINAL01 / BCNT01 > correction01: real terminal reasons + fast-path control > BCNT-DEADLINE-01 coordinator consumes deadline_exceeded terminal reason -> wake (cancel + deadline paths equivalent)
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts:872:25
+    870|     })
+    871|     await sleep(50)
+    872|     expect(sink.size()).toBe(1)
+       |                         ^
+    873|     const queued = sink.queued[0]
+    874|     expect(queued?.sessionId).toBe("session-bcnt01-deadline01")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts > ACT-CLINEMM-BACKGROUND-COMMAND-NOTIFY-ON-TERMINAL01 / BCNT01 > correction01: real terminal reasons + fast-path control > BCNT-DEADLINE-02 coordinator deadline_exceeded wake-eligibility (same path as tool consumer)
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts:921:24
+    919|     outputTail: undefined,
+    920|    })
+    921|    expect(sink.size()).toBe(1)
+       |                        ^
+    922|    const queued = sink.queued[0]
+    923|    expect(queued?.prompt).toContain("State: deadline_exceeded")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts > ACT-CLINEMM-BACKGROUND-COMMAND-NOTIFY-ON-TERMINAL01 / BCNT01 > correction01: real terminal reasons + fast-path control > BCNT-FAST-01 fast-completion (state=exited within wait budget) produces zero wake (correction01 P1-1)
+AssertionError: expected '[Command exited with code 1]' to contain 'fast'
+
+Expected: "fast"
+Received: "[Command exited with code 1]"
+
+ ❯ src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts:997:27
+    995|     // running envelope. The model sees the result
+    996|     // directly in the tool result.
+    997|     expect(first?.result).toContain("fast")
+       |                           ^
+    998|     // Wait for any rogue terminalPromise listener to fire.
+    999|     await sleep(500)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts > ACT-CLINEMM-BACKGROUND-COMMAND-NOTIFY-ON-TERMINAL01 / BCNT01 > correction02: SdkController closure transport + real deadline terminalization > BCNT-DEADLINE-03 real CommandJobManager deadline fires deadline_exceeded -> wake (production tool path)
+SyntaxError: JSON Parse error: Unexpected identifier "Command"
+ ❯ src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts:1230:28
+    1228|     // Running payload is { status: "running", jobId, ... }
+    1229|     // (see vscode-run-commands-tool.ts:798-805).
+    1230|     const startInfo = JSON.parse(first?.result ?? "{}") as {
+       |                            ^
+    1231|      jobId?: string
+    1232|      status?: string
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  10 failed | 14 passed (24)
+   Start at  10:05:16
+   Duration  23.80s (transform 1.85s, setup 2.62s, import 204ms, tests 20.88s, environment 0ms)
+

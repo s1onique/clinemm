@@ -173,6 +173,24 @@ type ControllerSubject = {
 		reevaluateDeferredContinuation: () => void
 		reevaluateDeferredCompletionBarrier: () => Promise<void> | void
 	}
+	// ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01
+	// (correction01) added the SECONDARY no-op short-circuit to
+	// `SdkController.updateBackgroundCommandState`: the production
+	// method calls `this.didProjectionChange(terminalState)` at
+	// SdkController.ts:7932 before deciding the transition is a
+	// no-op. The REAL controller owns that method
+	// (SdkController.ts:7973), but this harness drives the REAL
+	// production method on a STUB subject, so the stub must carry
+	// the method or the call throws.
+	//
+	// Before this member was added, the two unhandled rejections
+	// ("this.didProjectionChange is not a function") surfaced in the
+	// test log and made the process exit non-zero even though all
+	// seven assertions passed. The stub mirrors the PRODUCTION
+	// semantics exactly (SdkController.ts:7973-7979: any explicit
+	// terminalState invalidates the no-op), which is the same shape
+	// the sibling BCTCP01/TCRR01 harness subjects already provide.
+	didProjectionChange: (terminalState?: string) => boolean
 }
 
 function makeControllerSubject(): ControllerSubject {
@@ -196,6 +214,11 @@ function makeControllerSubject(): ControllerSubject {
 			reevaluateDeferredContinuation: vi.fn(),
 			reevaluateDeferredCompletionBarrier: vi.fn(async () => undefined),
 		},
+		// Mirrors the PRODUCTION `didProjectionChange` semantics
+		// (SdkController.ts:7973-7979): any explicit terminalState
+		// invalidates the no-op short-circuit. Same shape the sibling
+		// BCTCP01 / TCRR01 harness subjects already provide.
+		didProjectionChange: (terminalState?: string) => terminalState !== undefined,
 	}
 }
 

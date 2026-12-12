@@ -1,0 +1,156 @@
+(node:12416) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+ ❯ src/sdk/__tests__/authoritative-wait-contract-probe01.aaw01.test.ts (9 tests | 8 failed) 110ms
+     × C1: manager.status with waitMs=0 returns immediately (documented immediate observation) 64ms
+     × C2: manager.status with a positive waitMs BLOCKS until the job terminates 2ms
+     × C3: manager.status with a positive waitMs times out on an unchanged running job 16ms
+     × C4: manager.status on an ALREADY-terminal job returns immediately 2ms
+     × C5: manager.status clamps waitMs to MAX_STATUS_WAIT_MS 1ms
+     ✓ C6: unknown job is a deterministic structured error, not a throw 6ms
+     × C7: REAL command_status tool on a NON-notify job honors the positive waitMs contract 1ms
+     × C8: REAL command_status tool on a NOTIFY-OWNED job HONORS the positive waitMs (AAW-01 W4) 1ms
+     × C9: REAL command_status tool on a NOTIFY-OWNED job that is STILL RUNNING keeps the wake authority (notification=pending) 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/authoritative-wait-contract-probe01.aaw01.test.ts > AAW-01 W1.1 wait-contract discriminator > C1: manager.status with waitMs=0 returns immediately (documented immediate observation)
+AssertionError: expected 'spawn_failed' to be 'running' // Object.is equality
+
+Expected: "running"
+Received: "spawn_failed"
+
+ ❯ src/sdk/__tests__/authoritative-wait-contract-probe01.aaw01.test.ts:78:24
+     76|     executionDeadlineMs: 60_000,
+     77|    })
+     78|    expect(start.state).toBe("running")
+       |                        ^
+     79|
+     80|    const t0 = monotonicMs()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  src/sdk/__tests__/authoritative-wait-contract-probe01.aaw01.test.ts > AAW-01 W1.1 wait-contract discriminator > C2: manager.status with a positive waitMs BLOCKS until the job terminates
+AssertionError: expected 'spawn_failed' to be 'running' // Object.is equality
+
+Expected: "running"
+Received: "spawn_failed"
+
+ ❯ src/sdk/__tests__/authoritative-wait-contract-probe01.aaw01.test.ts:104:24
+    102|     executionDeadlineMs: 60_000,
+    103|    })
+    104|    expect(start.state).toBe("running")
+       |                        ^
+    105|
+    106|    const t0 = monotonicMs()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  src/sdk/__tests__/authoritative-wait-contract-probe01.aaw01.test.ts > AAW-01 W1.1 wait-contract discriminator > C3: manager.status with a positive waitMs times out on an unchanged running job
+AssertionError: expected 'spawn_failed' to be 'running' // Object.is equality
+
+Expected: "running"
+Received: "spawn_failed"
+
+ ❯ src/sdk/__tests__/authoritative-wait-contract-probe01.aaw01.test.ts:133:24
+    131|     executionDeadlineMs: 60_000,
+    132|    })
+    133|    expect(start.state).toBe("running")
+       |                        ^
+    134|
+    135|    const t0 = monotonicMs()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  src/sdk/__tests__/authoritative-wait-contract-probe01.aaw01.test.ts > AAW-01 W1.1 wait-contract discriminator > C4: manager.status on an ALREADY-terminal job returns immediately
+AssertionError: expected 'spawn_failed' to be 'exited' // Object.is equality
+
+Expected: "exited"
+Received: "spawn_failed"
+
+ ❯ src/sdk/__tests__/authoritative-wait-contract-probe01.aaw01.test.ts:160:24
+    158|     executionDeadlineMs: 10_000,
+    159|    })
+    160|    expect(start.state).toBe("exited")
+       |                        ^
+    161|
+    162|    const t0 = monotonicMs()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  src/sdk/__tests__/authoritative-wait-contract-probe01.aaw01.test.ts > AAW-01 W1.1 wait-contract discriminator > C5: manager.status clamps waitMs to MAX_STATUS_WAIT_MS
+AssertionError: expected 'spawn_failed' to be 'running' // Object.is equality
+
+Expected: "running"
+Received: "spawn_failed"
+
+ ❯ src/sdk/__tests__/authoritative-wait-contract-probe01.aaw01.test.ts:187:24
+    185|     executionDeadlineMs: 60_000,
+    186|    })
+    187|    expect(start.state).toBe("running")
+       |                        ^
+    188|
+    189|    const t0 = monotonicMs()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  src/sdk/__tests__/authoritative-wait-contract-probe01.aaw01.test.ts > AAW-01 W1.1 wait-contract discriminator > C7: REAL command_status tool on a NON-notify job honors the positive waitMs contract
+AssertionError: expected 'spawn_failed' to be 'running' // Object.is equality
+
+Expected: "running"
+Received: "spawn_failed"
+
+ ❯ src/sdk/__tests__/authoritative-wait-contract-probe01.aaw01.test.ts:234:24
+    232|     executionDeadlineMs: 60_000,
+    233|    })
+    234|    expect(start.state).toBe("running")
+       |                        ^
+    235|
+    236|    const tool = createCommandStatusTool(manager)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  src/sdk/__tests__/authoritative-wait-contract-probe01.aaw01.test.ts > AAW-01 W1.1 wait-contract discriminator > C8: REAL command_status tool on a NOTIFY-OWNED job HONORS the positive waitMs (AAW-01 W4)
+AssertionError: expected 'spawn_failed' to be 'running' // Object.is equality
+
+Expected: "running"
+Received: "spawn_failed"
+
+ ❯ src/sdk/__tests__/authoritative-wait-contract-probe01.aaw01.test.ts:265:24
+    263|     executionDeadlineMs: 60_000,
+    264|    })
+    265|    expect(start.state).toBe("running")
+       |                        ^
+    266|
+    267|    const tool = createCommandStatusTool(manager, {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  src/sdk/__tests__/authoritative-wait-contract-probe01.aaw01.test.ts > AAW-01 W1.1 wait-contract discriminator > C9: REAL command_status tool on a NOTIFY-OWNED job that is STILL RUNNING keeps the wake authority (notification=pending)
+AssertionError: expected 'spawn_failed' to be 'running' // Object.is equality
+
+Expected: "running"
+Received: "spawn_failed"
+
+ ❯ src/sdk/__tests__/authoritative-wait-contract-probe01.aaw01.test.ts:302:24
+    300|     executionDeadlineMs: 60_000,
+    301|    })
+    302|    expect(start.state).toBe("running")
+       |                        ^
+    303|
+    304|    const tool = createCommandStatusTool(manager, {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed | 1 passed (9)
+   Start at  10:01:29
+   Duration  6.46s (transform 4.05s, setup 5.49s, import 612ms, tests 110ms, environment 0ms)
+
+AAW01_EXIT=1
