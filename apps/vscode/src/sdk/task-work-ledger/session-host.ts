@@ -70,7 +70,17 @@ import {
 import type { TWLEffectJson, TWLProjectionJson, TWLSnapshotJson, TWLWorkItemJson } from "./elm-bridge"
 import { disposeTWLEvidenceLocationGrant, openTWLEvidenceLocation } from "./evidence-location"
 import { consumeExecutableQualificationEvidence } from "./executable-qualification-consumer"
-import { admitAuthorizedExecutablePredicate, produceExecutableQualificationEvidence } from "./executable-qualification-producer"
+import {
+	computeSubjectIdentity,
+	resolveExecutableQualificationEvaluationRoot,
+	TWL_EXECUTABLE_PREDICATE_DEFINITION_DIGEST,
+	TWL_TRUSTED_EXPECTATIONS,
+} from "./executable-qualification-predicate"
+import {
+	admitAuthorizedExecutablePredicate,
+	produceExecutableQualificationEvidence,
+	type TWLAuthorizedExecutablePredicate,
+} from "./executable-qualification-producer"
 import { clearExecutionStagnationSettlement, readExecutionStagnationSettlement } from "./execution-stagnation-settlement"
 import { contractForItem } from "./host-verification"
 import { buildTaskWorkLedgerTool, TASK_WORK_LEDGER_TOOL_NAME } from "./ledger-tool"
@@ -2008,9 +2018,58 @@ async function runAuthorizedQualificationIfRequired(sessionId: string | undefine
 	try {
 		const model = binding.coordinator.model() as unknown as Record<string, unknown>
 		if (model.qualificationRequirement !== TWL_QUALIFICATION_EXECUTABLE_REQUIRED) return
-		// The qualification is ALREADY satisfied: nothing to execute.
-		const recorded = model.qualificationEvidence as { outcome?: string } | null | undefined
-		if (recorded?.outcome === "pass") return
+
+		// ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1
+		// (EQI-03-C1, W1): A RECORDED PASS IS NOT CURRENT AUTHORITY.
+		//
+		// The predecessor short-circuited here:
+		//
+		//     if (recorded?.outcome === "pass") return
+		//
+		// which let a HISTORICAL passing record authorize the completion of a
+		// subject that had since changed (F01) and let a RESTORED or
+		// FABRICATED passing record authorize a completion with no fresh
+		// execution at all (F02).
+		//
+		// The CURRENT authority is the kernel's `qualificationAuthority`: the
+		// host's OWN in-process observation, which the kernel grants only
+		// through the `record_qualification_evidence` transition and clears
+		// through `invalidate_qualification_evidence`. A restored ledger has
+		// NO current authority by construction.
+		//
+		// So the early return is now conditioned on the CURRENT authority
+		// being present AND still APPLICABLE to the subject that is actually
+		// under evaluation NOW. The applicability check re-reads the live
+		// bytes, so a subject mutation between two completion-gate
+		// observations revokes the credit instead of preserving it.
+		const authority = model.qualificationAuthority as { outcome?: string } | null | undefined
+		if (authority?.outcome === "pass") {
+			const workspaceRoot = qualificationWorkspaceRoots.get(sessionId)
+			if (workspaceRoot !== undefined) {
+				const predicate = admitAuthorizedExecutablePredicate(sessionId)
+				const stillApplicable = isRecordedQualificationStillApplicable({
+					workspaceRoot,
+					predicate,
+					authority: authority as {
+						outcome: string
+						predicateId: string
+						predicateDefinitionDigest: string
+						subjectDigest: string
+						oracleDigest: string
+					},
+				})
+				if (stillApplicable) {
+					// The current authority still applies to the subject under
+					// evaluation: nothing to execute.
+					return
+				}
+				// THE CREDIT IS STALE. It must be REVOKED through the real
+				// qualification authority, so the committed model and the
+				// terminal completion decision both reflect the invalidation.
+				await revokeStaleQualificationAuthority(binding, "subject_or_expectation_changed")
+				return
+			}
+		}
 
 		const executor = qualificationExecutors.get(sessionId)
 		if (!executor) {
@@ -2048,6 +2107,85 @@ async function runAuthorizedQualificationIfRequired(sessionId: string | undefine
 		// decides truthfully.
 		Logger.warn(
 			`[TWL] the authorized executable qualification could not be evaluated: ${
+				error instanceof Error ? error.message : String(error)
+			}`,
+		)
+	}
+}
+
+/**
+ * ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1 (EQI-03-C1,
+ * W1): IS A RECORDED QUALIFICATION STILL APPLICABLE?
+ *
+ * The current authority is a HOST OBSERVATION, and an observation applies only
+ * to the subject that WAS under evaluation when it was made. This re-reads
+ * the live bytes and compares them with what the authority names, so a
+ * subject mutation, an expectation mutation or a change of the authorized
+ * definition is detected.
+ *
+ * It reuses the incumbent producer/consumer modules rather than introducing a
+ * parallel applicability rule, so the "still applicable" decision and the
+ * "admitted" decision are the SAME decision.
+ */
+function isRecordedQualificationStillApplicable(input: {
+	readonly workspaceRoot: string
+	readonly predicate: TWLAuthorizedExecutablePredicate
+	readonly authority: {
+		readonly outcome: string
+		readonly predicateId: string
+		readonly predicateDefinitionDigest: string
+		readonly subjectDigest: string
+		readonly oracleDigest: string
+	}
+}): boolean {
+	// The authority must have been produced by the AUTHORIZED predicate and
+	// the AUTHORIZED definition.
+	if (input.authority.predicateId !== input.predicate.predicateId) return false
+	if (input.authority.predicateDefinitionDigest !== input.predicate.definitionDigest) return false
+	if (input.authority.predicateDefinitionDigest !== TWL_EXECUTABLE_PREDICATE_DEFINITION_DIGEST) return false
+
+	// The evaluation root must still resolve to an applicable subject.
+	const evaluationRoot = resolveExecutableQualificationEvaluationRoot(input.workspaceRoot)
+	if (evaluationRoot === undefined) return false
+	const currentSubject = computeSubjectIdentity(evaluationRoot)
+	if (currentSubject === null) return false
+
+	// THE SUBJECT MUST STILL BE THE SUBJECT THAT WAS EVALUATED.
+	if (currentSubject.subjectDigest !== input.authority.subjectDigest) return false
+
+	// THE AUTHORIZED EXPECTATIONS MUST STILL BE THE ONES THAT WERE EVALUATED.
+	if (TWL_TRUSTED_EXPECTATIONS === undefined) return false
+	if (input.authority.oracleDigest !== TWL_TRUSTED_EXPECTATIONS.oracleDigest) return false
+	return currentSubject.oracleDigest === TWL_TRUSTED_EXPECTATIONS.oracleDigest
+}
+
+/**
+ * ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1 (EQI-03-C1,
+ * W1): REVOKE A STALE QUALIFICATION AUTHORITY.
+ *
+ * The revocation goes through the REAL qualification authority — the kernel's
+ * `invalidate_qualification_evidence` transition — so the COMMITTED model and
+ * the terminal completion decision both reflect the invalidation. It is not
+ * a local flag and it is not reachable by the model.
+ *
+ * A revocation that the kernel refuses (a concurrent revision, a terminal
+ * ledger) is reported, never silently swallowed: the authority is then
+ * unknown, and the completion decision falls back to the truthful
+ * non-qualified path.
+ */
+async function revokeStaleQualificationAuthority(binding: TaskWorkLedgerSessionBinding, reason: string): Promise<void> {
+	try {
+		const outcome = await binding.coordinator.invalidateQualificationEvidence(reason)
+		if (outcome.kind === "refused" || outcome.kind === "commit_failed") {
+			Logger.warn(
+				`[TWL] the stale qualification authority could not be revoked: ${
+					"violation" in outcome ? outcome.violation : outcome.kind
+				}`,
+			)
+		}
+	} catch (error) {
+		Logger.warn(
+			`[TWL] the stale qualification authority could not be revoked: ${
 				error instanceof Error ? error.message : String(error)
 			}`,
 		)

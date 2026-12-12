@@ -60,6 +60,7 @@
 
 import { createHash } from "node:crypto"
 import { existsSync, readFileSync } from "node:fs"
+import { createRequire } from "node:module"
 import { dirname, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -73,27 +74,7 @@ import { Logger } from "@/shared/services/Logger"
 export const TWL_EXECUTABLE_PREDICATE_ID = "eqi03.fixed-regression-suite.v1"
 
 /**
- * The authorized executable and its EXACT argument vector.
- *
- * The arguments are passed as an argv array — never as a shell string — so
- * there is no shell expansion, no word splitting and no way for a model to
- * smuggle an extra argument into the authorized invocation.
- *
- * The runner is the package's own test runner with an EXPLICIT file argument,
- * so the invocation evaluates exactly the authorized oracle and nothing else.
- * (A bare `bun test <file>` was measured to ignore the file argument and scan
- * the working directory instead, which would have evaluated a DIFFERENT set
- * of files than the predicate names — so the runner is the one that honours
- * the explicit file.)
- */
-export const TWL_EXECUTABLE_PREDICATE_ARGV: readonly string[] = Object.freeze([
-	"vitest",
-	"run",
-	"src/sdk/__tests__/fixtures/eqi03.subject.v1.test.ts",
-])
-
-/**
- * The ORACLE: the independently controlled expectation.
+ * THE ORACLE: the independently controlled expectation.
  *
  * The oracle is a separate host-owned file. Its bytes are hashed into the
  * definition identity AND into the subject identity, so neither the model nor
@@ -110,6 +91,138 @@ export const TWL_EXECUTABLE_PREDICATE_ORACLE_PATH = "src/sdk/__tests__/fixtures/
  * same subject with a deliberately wrong implementation.
  */
 export const TWL_EXECUTABLE_PREDICATE_SUBJECT_PATH = "src/sdk/__tests__/fixtures/eqi03.subject.v1.ts"
+
+/**
+ * THE HARNESS: the authorized test file the runner actually executes.
+ *
+ * It is the file the frozen argv names, and it wires the subject to the
+ * oracle. It is part of the TRUSTED EXPECTATIONS, not merely of the layout:
+ * a harness that asserts nothing (or asserts the wrong thing) changes what
+ * "pass" means without changing the predicate's identity.
+ *
+ * So its BYTES are bound into the definition digest, exactly like the
+ * oracle's.
+ */
+export const TWL_EXECUTABLE_PREDICATE_HARNESS_PATH = "src/sdk/__tests__/fixtures/eqi03.subject.v1.test.ts"
+
+/**
+ * THE AUTHORIZED RUNNER, RESOLVED BY THE HOST.
+ *
+ * ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1 (EQI-03-C1,
+ * W2): THE RUNNER IS PART OF THE TRUSTED EXECUTION CONTRACT.
+ *
+ * The predecessor named the runner by the BARE string "vitest" and let the
+ * operating system's PATH decide which binary actually ran. That is an
+ * AMBIENT dependency, and it is not a trusted definition:
+ *
+ *   - the invocation's working directory is the staged evaluation root, which
+ *     is not a node package root, so `node_modules/.bin` is NOT on the PATH
+ *     and the spawn fails with ENOENT (measured);
+ *   - any directory earlier on the PATH could supply a DIFFERENT `vitest`,
+ *     which would silently change what "pass" means without changing the
+ *     predicate's definition identity;
+ *   - a PATH-dependent runner therefore could not be bound by the definition
+ *     digest at all.
+ *
+ * So the host RESOLVES the runner itself, from the installed package it
+ * depends on, and the RESOLVED path plus the runner package's version are
+ * part of the definition identity. Changing the runner changes the definition
+ * digest, so evidence produced by a different runner is evidence for a
+ * different predicate.
+ *
+ * The resolution is host-owned and happens at module load: the model cannot
+ * influence it, and it is independent of whatever files the workspace
+ * currently carries.
+ */
+const TWL_EXECUTABLE_PREDICATE_RUNNER = resolveTrustedRunner()
+
+/**
+ * The identity of the runner the trusted definition authorizes.
+ *
+ * It is the resolved runner's own bytes' digest plus its package version, so
+ * the definition binds WHICH runner executed, not merely WHICH argv was
+ * requested.
+ */
+export interface TWLExecutableRunnerIdentity {
+	/** The resolved absolute path of the runner's entry point. */
+	readonly runnerPath: string
+	/** The runner package's version. */
+	readonly runnerVersion: string
+	/** The digest of the runner entry point's bytes. */
+	readonly runnerDigest: string
+}
+
+/**
+ * Resolve the runner entry point from the installed `vitest` package.
+ *
+ * It resolves the PACKAGE (not a PATH lookup), then reads the package's own
+ * `bin` map, so the authorized executable is the package's declared entry
+ * point. When the package cannot be resolved the runner is `undefined`, and
+ * the predicate is permanently `unavailable` — never a pass.
+ */
+function resolveTrustedRunner(): { path: string; version: string } | undefined {
+	try {
+		const requireFromHere = createRequire(import.meta.url)
+		const packageJsonPath = requireFromHere.resolve("vitest/package.json")
+		const packageJson = JSON.parse(readFileSync(packageJsonPath, "utf8")) as {
+			bin?: Record<string, string>
+			version?: string
+		}
+		const binRelative = packageJson.bin?.vitest
+		if (typeof binRelative !== "string" || binRelative.length === 0) return undefined
+		const runnerPath = resolve(dirname(packageJsonPath), binRelative)
+		if (!existsSync(runnerPath)) return undefined
+		return { path: runnerPath, version: String(packageJson.version ?? "unknown") }
+	} catch (error) {
+		Logger.warn(
+			`[TWL] the trusted executable qualification runner could not be resolved: ${
+				error instanceof Error ? error.message : String(error)
+			}`,
+		)
+		return undefined
+	}
+}
+
+/**
+ * The runner identity bound into the trusted definition.
+ *
+ * It is `undefined` when the runner cannot be resolved, which makes the
+ * predicate permanently `unavailable` — the honest state for a predicate whose
+ * authorized execution environment does not exist.
+ */
+export function getTrustedRunnerIdentity(): TWLExecutableRunnerIdentity | undefined {
+	if (TWL_EXECUTABLE_PREDICATE_RUNNER === undefined) return undefined
+	const runnerDigest = digestFileBytes(TWL_EXECUTABLE_PREDICATE_RUNNER.path)
+	if (runnerDigest === null) return undefined
+	return {
+		runnerPath: TWL_EXECUTABLE_PREDICATE_RUNNER.path,
+		runnerVersion: TWL_EXECUTABLE_PREDICATE_RUNNER.version,
+		runnerDigest,
+	}
+}
+
+/**
+ * The authorized executable and its EXACT argument vector.
+ *
+ * The arguments are passed as an argv array — never as a shell string — so
+ * there is no shell expansion, no word splitting and no way for a model to
+ * smuggle an extra argument into the authorized invocation.
+ *
+ * The FIRST element is the HOST-RESOLVED runner path, not a bare name: the
+ * invocation must not depend on an ambient PATH (see
+ * `TWL_EXECUTABLE_PREDICATE_RUNNER` above).
+ */
+export function computeTrustedPredicateArgv(): readonly string[] {
+	return Object.freeze([TWL_EXECUTABLE_PREDICATE_RUNNER?.path ?? "vitest", "run", TWL_EXECUTABLE_PREDICATE_HARNESS_PATH])
+}
+
+/**
+ * The authorized executable and its EXACT argument vector.
+ *
+ * It is resolved from the host-owned runner path, so it is stable for the
+ * lifetime of the process and independent of the workspace's contents.
+ */
+export const TWL_EXECUTABLE_PREDICATE_ARGV: readonly string[] = computeTrustedPredicateArgv()
 
 /**
  * THE AUTHORITATIVE EVALUATION ROOT OF THIS PREDICATE.
@@ -162,20 +275,109 @@ export function getExecutableQualificationEvaluationRoot(): string {
  * subject, while a staged workspace that genuinely lost its subject still
  * fails closed.
  */
-export function resolveExecutableQualificationEvaluationRoot(workspaceRoot: string | undefined): string {
-	if (workspaceRoot !== undefined) {
-		const subjectDirectory = dirname(joinPath(workspaceRoot, TWL_EXECUTABLE_PREDICATE_SUBJECT_PATH))
-		if (existsSync(subjectDirectory)) {
-			// The workspace carries the predicate's layout: evaluate THERE, so
-			// the observed bytes are the workspace's own bytes.
-			return workspaceRoot
-		}
+export function resolveExecutableQualificationEvaluationRoot(workspaceRoot: string | undefined): string | undefined {
+	if (workspaceRoot === undefined) return undefined
+	const subjectDirectory = dirname(joinPath(workspaceRoot, TWL_EXECUTABLE_PREDICATE_SUBJECT_PATH))
+	if (!existsSync(subjectDirectory)) {
+		// ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1
+		// (EQI-03-C1, W2): QUALIFICATION IS TASK-APPLICABLE — THERE IS NO
+		// FIXTURE FALLBACK.
+		//
+		// The predecessor fell back to the ClineMM package root whenever the
+		// workspace did not carry the predicate's layout. That is an AUTHORITY
+		// SUBSTITUTION: an unrelated task was evaluated against the package's
+		// OWN fixture and could therefore be qualified by it.
+		//
+		// The trusted task-subject contract is: a workspace that carries the
+		// layout IS the evaluation root; a workspace that does NOT is not this
+		// predicate's subject, so there is no authorized evaluation root and
+		// the predicate is `unavailable` for it.
+		return undefined
 	}
-	return TWL_EXECUTABLE_PREDICATE_EVALUATION_ROOT
+	// The workspace carries the predicate's layout: evaluate THERE, so the
+	// observed bytes are the workspace's own bytes.
+	return workspaceRoot
 }
 
-/** The outcome of one authorized predicate evaluation. */
-export type TWLExecutablePredicateOutcome = "pass" | "fail" | "unavailable"
+/**
+ * ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1 (EQI-03-C1,
+ * W3): THE OBSERVED EXECUTION CLASSES.
+ *
+ * The predecessor had only three outcomes and derived them from the job's
+ * terminal state alone, so every non-`exited` state collapsed into `fail`.
+ * That conflated semantically DIFFERENT situations:
+ *
+ *   - a genuine predicate failure (the subject does not satisfy the oracle),
+ *     which is a REAL, REPAIRABLE result;
+ *   - an invocation that never started or was refused (no execution route),
+ *     which is `unavailable` — not a failure of the subject;
+ *   - a NONTERMINAL observation (the job is still running), which is
+ *     `pending` — the result is not yet available at all, and must never be
+ *     read as a terminal failure.
+ */
+export type TWLExecutablePredicateOutcome =
+	/** The authorized assertions ran and the subject satisfied the oracle. */
+	| "pass"
+	/** The authorized assertions ran and the subject did NOT satisfy the oracle. */
+	| "fail"
+	/** The invocation is still running: no terminal result exists yet. */
+	| "pending"
+	/** The authorized invocation could not be executed or observed at all. */
+	| "unavailable"
+
+/**
+ * ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1 (EQI-03-C1,
+ * W2): THE AUTHORIZED EXPECTATIONS: the oracle and harness bytes the host
+ * trusts.
+ *
+ * The predecessor hashed the oracle's bytes from whatever the WORKSPACE
+ * carried, and compared the observation against that same workspace-supplied
+ * digest. So a model that rewrote the oracle produced an observation that was
+ * "fresh" and "applicable" with respect to its OWN substituted expectation —
+ * the digest identified the bytes, but never established that those bytes
+ * were the AUTHORIZED expectation.
+ *
+ * These digests are computed from the host's OWN trusted copies of the
+ * oracle and harness at the predicate's authoritative root, and they are
+ * fixed at module load. The model cannot substitute them by rewriting the
+ * workspace: a rewritten workspace oracle produces an observation whose
+ * oracle digest does not match the trusted one, and the producer refuses the
+ * evaluation entirely.
+ *
+ * Changing the trusted oracle legitimately changes these digests (and the
+ * definition digest with them), which is the required behaviour.
+ */
+export interface TWLTrustedExpectations {
+	/** The digest of the AUTHORIZED oracle's bytes. */
+	readonly oracleDigest: string
+	/** The digest of the AUTHORIZED harness's bytes. */
+	readonly harnessDigest: string
+}
+
+/**
+ * Compute the authorized expectations from the host's trusted copies.
+ *
+ * It returns `undefined` when the trusted oracle or harness is unreadable, in
+ * which case the predicate is permanently `unavailable` — never a pass.
+ */
+function computeTrustedExpectations(): TWLTrustedExpectations | undefined {
+	const oracleDigest = digestFileBytes(joinPath(TWL_EXECUTABLE_PREDICATE_EVALUATION_ROOT, TWL_EXECUTABLE_PREDICATE_ORACLE_PATH))
+	if (oracleDigest === null) return undefined
+	const harnessDigest = digestFileBytes(
+		joinPath(TWL_EXECUTABLE_PREDICATE_EVALUATION_ROOT, TWL_EXECUTABLE_PREDICATE_HARNESS_PATH),
+	)
+	if (harnessDigest === null) return undefined
+	return { oracleDigest, harnessDigest }
+}
+
+/**
+ * The AUTHORIZED expectations of this predicate.
+ *
+ * `undefined` means the host's own trusted oracle or harness is unreadable:
+ * the predicate cannot be evaluated against an authorized expectation, so it
+ * is permanently `unavailable`.
+ */
+export const TWL_TRUSTED_EXPECTATIONS: TWLTrustedExpectations | undefined = computeTrustedExpectations()
 
 /**
  * The subject identity of one evaluation: the digests of the exact bytes the
@@ -236,13 +438,24 @@ export function computeSubjectIdentity(workspaceRoot: string): TWLExecutableSubj
  * predicate changes.
  */
 export function computePredicateDefinitionDigest(): string {
+	const runner = getTrustedRunnerIdentity()
 	return createHash("sha256")
 		.update(
 			JSON.stringify({
 				predicateId: TWL_EXECUTABLE_PREDICATE_ID,
 				argv: TWL_EXECUTABLE_PREDICATE_ARGV,
 				oraclePath: TWL_EXECUTABLE_PREDICATE_ORACLE_PATH,
+				oracleDigest: digestFileBytes(
+					joinPath(TWL_EXECUTABLE_PREDICATE_EVALUATION_ROOT, TWL_EXECUTABLE_PREDICATE_ORACLE_PATH),
+				),
+				harnessPath: TWL_EXECUTABLE_PREDICATE_HARNESS_PATH,
+				harnessDigest: digestFileBytes(
+					joinPath(TWL_EXECUTABLE_PREDICATE_EVALUATION_ROOT, TWL_EXECUTABLE_PREDICATE_HARNESS_PATH),
+				),
 				subjectPath: TWL_EXECUTABLE_PREDICATE_SUBJECT_PATH,
+				runnerPath: runner?.runnerPath ?? null,
+				runnerVersion: runner?.runnerVersion ?? null,
+				runnerDigest: runner?.runnerDigest ?? null,
 			}),
 		)
 		.digest("hex")

@@ -45,13 +45,28 @@ import { Logger } from "@/shared/services/Logger"
 import type { CommandJobManager } from "../command-job-manager"
 import {
 	computeSubjectIdentity,
+	digestFileBytes,
 	resolveExecutableQualificationEvaluationRoot,
 	TWL_EXECUTABLE_PREDICATE_ARGV,
 	TWL_EXECUTABLE_PREDICATE_DEFINITION_DIGEST,
+	TWL_EXECUTABLE_PREDICATE_HARNESS_PATH,
 	TWL_EXECUTABLE_PREDICATE_ID,
+	TWL_TRUSTED_EXPECTATIONS,
 	type TWLExecutablePredicateOutcome,
 	type TWLExecutableSubjectIdentity,
 } from "./executable-qualification-predicate"
+
+/**
+ * Join a workspace root with a repository-relative path.
+ *
+ * The predicate's relative paths are named in `executable-qualification-predicate.ts`;
+ * this mirrors that module's own joining rule so the producer reads exactly
+ * the file the argv names.
+ */
+function joinPath(root: string, relative: string): string {
+	const normalizedRoot = root.replace(/\/+$/, "")
+	return `${normalizedRoot}/${relative}`
+}
 
 /**
  * The identity of the producer that observed the result.
@@ -60,6 +75,48 @@ import {
  * production subsystem the observation actually came from.
  */
 export const TWL_EXECUTABLE_EVIDENCE_PRODUCER_IDENTITY = "clinemm.task-work-ledger.command-job-manager.v1"
+
+/**
+ * ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1 (EQI-03-C1,
+ * W3): THE PRODUCER'S IN-PROCESS CAPABILITY.
+ *
+ * The producer identity is a STRING, and a string is not authority: any
+ * receipt-shaped object can carry `clinemm.task-work-ledger.command-job-manager.v1`
+ * and claim to have observed a real execution.
+ *
+ * So the producer mints an OPAQUE, HOST-OWNED capability object for each
+ * observation it creates, and the consumer verifies the observation against
+ * that capability's INTERNAL identity — an object identity the model cannot
+ * construct, forge or copy, because the model has no surface that produces
+ * one and the capability is only ever created inside this module.
+ *
+ * The capability is deliberately NOT serialized: it is a live, in-process
+ * fact about "this observation object was created by the trusted producer",
+ * not a claim an object can make about itself. A restored or fabricated
+ * observation therefore cannot carry one.
+ */
+const TWL_PRODUCER_CAPABILITIES = new WeakSet<object>()
+
+/**
+ * Mint the producer capability for an observation the trusted producer
+ * actually produced.
+ *
+ * It is module-private on purpose: only the producer can mint one.
+ */
+function mintProducerCapability(evidence: TWLExecutableQualificationEvidence): void {
+	TWL_PRODUCER_CAPABILITIES.add(evidence)
+}
+
+/**
+ * Is this observation one the trusted producer actually minted?
+ *
+ * This is the AUTHENTICITY predicate (invariant I05). It answers "did the
+ * trusted producer create THIS object?", which is a fact about object
+ * identity rather than about the object's contents.
+ */
+export function hasTrustedProducerCapability(evidence: object): boolean {
+	return TWL_PRODUCER_CAPABILITIES.has(evidence)
+}
 
 /**
  * ONE condition-bound executable qualification observation.
@@ -82,6 +139,16 @@ export interface TWLExecutableQualificationEvidence {
 
 	/** The subject the observation applies to. */
 	readonly subjectIdentity: TWLExecutableSubjectIdentity
+	/**
+	 * ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1 (EQI-03-C1,
+	 * W2): the digest of the HARNESS bytes the invocation actually executed.
+	 *
+	 * The harness is part of the authorized expectations, so the observation
+	 * must name the harness it ran against — otherwise the consumer could not
+	 * distinguish an observation produced by the authorized harness from one
+	 * produced by a substituted one.
+	 */
+	readonly harnessDigest: string
 	/** The invocation identity the host observed. */
 	readonly invocationId: string
 
@@ -176,12 +243,55 @@ export async function produceExecutableQualificationEvidence(
 	// So the root is resolved against the predicate's own inputs: a workspace
 	// root that ACTUALLY contains them is honoured, and otherwise the
 	// predicate's authoritative root is used.
+	// ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1 (EQI-03-C1,
+	// W2): there is NO FIXTURE FALLBACK. The root is resolved against the
+	// predicate's own inputs: a workspace root that ACTUALLY contains them is
+	// honoured, and a workspace root that does NOT is not this predicate's
+	// subject — the predicate is then `unavailable` for it, never qualified
+	// by the package's own fixture.
 	const evaluationRoot = resolveExecutableQualificationEvaluationRoot(input.workspaceRoot)
+	if (evaluationRoot === undefined) {
+		// No applicable subject: the authorized invocation has nothing to
+		// evaluate. That is `unavailable`, never a pass.
+		return unavailableEvidence(input, "no_applicable_subject")
+	}
 	const subjectIdentity = computeSubjectIdentity(evaluationRoot)
 	if (subjectIdentity === null) {
 		// The subject or the oracle is unreadable: the predicate CANNOT be
 		// evaluated. That is `unavailable`, never a pass.
 		return unavailableEvidence(input, "subject_or_oracle_unreadable")
+	}
+	// ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1 (EQI-03-C1,
+	// W2): the HARNESS the invocation actually executed is part of the
+	// observation, so the consumer can distinguish an observation produced by
+	// the authorized harness from one produced by a substituted harness.
+	const harnessDigest = digestFileBytes(joinPath(evaluationRoot, TWL_EXECUTABLE_PREDICATE_HARNESS_PATH))
+	if (harnessDigest === null) {
+		// The harness is unreadable: the authorized assertions could not have
+		// run, so the predicate is `unavailable` — never a pass.
+		return unavailableEvidence(input, "harness_unreadable")
+	}
+
+	// THE AUTHORIZED EXPECTATIONS MUST BE THE ONES THE INVOCATION READ.
+	//
+	// The predicate's definition binds the AUTHORIZED oracle and harness
+	// bytes. The invocation, however, reads the evaluation root's copies. If
+	// those differ, the invocation would evaluate the subject against an
+	// expectation the host never authorized — and a substituted oracle that
+	// always passes would yield a PASSING observation.
+	//
+	// So the substitution is refused HERE, at the producer: the predicate is
+	// `unavailable` for a root whose expectations are not the authorized
+	// ones. A substituted oracle can therefore never produce a passing
+	// observation at all, rather than merely being rejected downstream.
+	if (TWL_TRUSTED_EXPECTATIONS === undefined) {
+		return unavailableEvidence(input, "expectation_not_authorized")
+	}
+	if (subjectIdentity.oracleDigest !== TWL_TRUSTED_EXPECTATIONS.oracleDigest) {
+		return unavailableEvidence(input, "expectation_not_authorized")
+	}
+	if (harnessDigest !== TWL_TRUSTED_EXPECTATIONS.harnessDigest) {
+		return unavailableEvidence(input, "expectation_not_authorized")
 	}
 	const [executable, ...args] = input.predicate.argv
 	if (typeof executable !== "string" || executable.length === 0) {
@@ -233,9 +343,23 @@ export async function produceExecutableQualificationEvidence(
 		return { ...unavailableEvidence(input, "terminal_observation_unavailable"), invocationId: jobId }
 	}
 
-	// The outcome is derived from the HOST-OBSERVED terminal state and exit
-	// status. The model cannot influence either.
-	const outcome: TWLExecutablePredicateOutcome = terminal.state === "exited" && terminal.exitCode === 0 ? "pass" : "fail"
+	// ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1 (EQI-03-C1,
+	// W3): THE OBSERVED EXECUTION CLASS, NOT A COLLAPSED VERDICT.
+	//
+	// The predecessor derived the outcome from the terminal state alone, so
+	// EVERY other state became a `fail`. That conflated three semantically
+	// different situations:
+	//
+	//   - `running`: the invocation is STILL RUNNING. There is no terminal
+	//     result at all, so reading it as a failure would report a predicate
+	//     failure that never happened.
+	//   - `spawn_failed` / `deadline_exceeded` / `cancelled` /
+	//     `containment_failed`: the authorized execution did not produce a
+	//     trustworthy verdict about the SUBJECT. That is `unavailable`.
+	//   - `exited` with a non-zero status: the assertions RAN and the subject
+	//     did not satisfy the oracle. That is a genuine `fail`, and it is the
+	//     class that legitimately permits a productive repair.
+	const outcome: TWLExecutablePredicateOutcome = classifyObservedExecution(terminal.state, terminal.exitCode)
 
 	if (outcome === "fail") {
 		// The observed output is logged (not returned to the model) so a
@@ -246,18 +370,71 @@ export async function produceExecutableQualificationEvidence(
 		)
 	}
 
-	return {
+	const observation: TWLExecutableQualificationEvidence = {
 		evidenceId: `${input.predicate.predicateId}:${input.taskId}:${jobId}`,
 		taskId: input.taskId,
 		sessionId: input.sessionId,
 		predicateId: input.predicate.predicateId,
 		predicateDefinitionDigest: input.predicate.definitionDigest,
 		subjectIdentity,
+		harnessDigest,
 		invocationId: jobId,
 		producerIdentity: TWL_EXECUTABLE_EVIDENCE_PRODUCER_IDENTITY,
 		outcome,
 		exitCode: terminal.exitCode,
 		terminalState: terminal.state,
+	}
+	// ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1 (EQI-03-C1,
+	// W3): mint the producer's in-process capability for THIS observation. Only
+	// the trusted producer can do so, so the consumer can establish
+	// authenticity from object identity rather than from a string the
+	// observation carries.
+	mintProducerCapability(observation)
+	return observation
+}
+
+/**
+ * ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1 (EQI-03-C1,
+ * W3): CLASSIFY THE OBSERVED EXECUTION.
+ *
+ * It maps the HOST-OBSERVED job state and exit status onto the observed
+ * execution class. The model cannot influence either input.
+ *
+ * The mapping is deliberately faithful to the incumbent `CommandJobManager`
+ * state vocabulary:
+ *
+ *   - `exited` + exit 0   -> `pass`: the assertions ran and the subject
+ *     satisfied the oracle.
+ *   - `exited` + non-zero -> `fail`: the assertions ran and the subject did
+ *     NOT satisfy the oracle. This is the class that legitimately permits a
+ *     productive repair.
+ *   - `running`            -> `pending`: there is no terminal result yet.
+ *   - `spawn_failed`       -> `unavailable`: the authorized execution could
+ *     not be started at all.
+ *   - `deadline_exceeded`  -> `unavailable`: the host terminated the
+ *     invocation before it produced a verdict.
+ *   - `cancelled`          -> `unavailable`: the invocation was cancelled, so
+ *     it produced no verdict about the subject.
+ *   - `containment_failed` -> `unavailable`: the manager could not prove the
+ *     owned process group was reaped, so the observed exit status is not a
+ *     trustworthy verdict about the subject.
+ *
+ * The last four are the states the predecessor silently reported as
+ * "predicate failure". Reporting them as `unavailable` keeps the recovery
+ * decision honest: an unavailable execution is NOT an invitation to repair
+ * the subject.
+ */
+export function classifyObservedExecution(state: string, exitCode: number | undefined): TWLExecutablePredicateOutcome {
+	switch (state) {
+		case "exited":
+			return exitCode === 0 ? "pass" : "fail"
+		case "running":
+			return "pending"
+		default:
+			// `spawn_failed`, `deadline_exceeded`, `cancelled`,
+			// `containment_failed`, and any state this host does not know:
+			// no trustworthy verdict about the subject was produced.
+			return "unavailable"
 	}
 }
 
@@ -276,6 +453,7 @@ function unavailableEvidence(input: TWLExecutableProducerInput, cause: string): 
 		predicateId: input.predicate.predicateId,
 		predicateDefinitionDigest: input.predicate.definitionDigest,
 		subjectIdentity: { subjectDigest: "", oracleDigest: "" },
+		harnessDigest: "",
 		invocationId: "",
 		producerIdentity: TWL_EXECUTABLE_EVIDENCE_PRODUCER_IDENTITY,
 		outcome: "unavailable",

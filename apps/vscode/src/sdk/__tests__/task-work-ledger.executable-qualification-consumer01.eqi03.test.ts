@@ -43,6 +43,7 @@ import { consumeExecutableQualificationEvidence } from "../task-work-ledger/exec
 import {
 	computeSubjectIdentity,
 	TWL_EXECUTABLE_PREDICATE_DEFINITION_DIGEST,
+	TWL_TRUSTED_EXPECTATIONS,
 } from "../task-work-ledger/executable-qualification-predicate"
 import {
 	admitAuthorizedExecutablePredicate,
@@ -216,6 +217,13 @@ describe("W3 — THE CONDITION-BOUND EVIDENCE CONSUMER", () => {
 				predicateId: "eqi03.fixed-regression-suite.v1",
 				predicateDefinitionDigest: TWL_EXECUTABLE_PREDICATE_DEFINITION_DIGEST,
 				subjectIdentity: identity ?? { subjectDigest: "", oracleDigest: "" },
+				// ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1
+				// (EQI-03-C1, W2): the observation also names the HARNESS bytes
+				// it claims to have executed. The forged receipt names the
+				// authorized harness digest too, so the refusal is NOT an
+				// artefact of a missing field: the observation is refused
+				// because it was not produced by the trusted producer.
+				harnessDigest: TWL_TRUSTED_EXPECTATIONS?.harnessDigest ?? "",
 				invocationId: "forged-invocation",
 				producerIdentity: "model-supplied",
 				outcome: "pass",

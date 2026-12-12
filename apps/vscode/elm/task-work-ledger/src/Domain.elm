@@ -19,6 +19,7 @@ module Domain exposing
     -- transition payload.
     , QualificationEvidence
     , RecordQualificationEvidencePayload
+    , InvalidateQualificationEvidencePayload
     , Attestation
     , AttestEvidence
     , LedgerStatus(..)
@@ -422,6 +423,27 @@ type alias RecordQualificationEvidencePayload =
     }
 
 
+{-| ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1 (EQI-03-C1,
+W1): THE HOST-TO-KERNEL INVALIDATION PAYLOAD.
+
+Revoking a qualification credit is a HOST decision, not a model claim: the
+host observes that the recorded evidence no longer applies to the subject
+that is actually under evaluation, and it tells the kernel that the credit is
+gone.
+
+It is deliberately NOT reachable through any model-facing operation, exactly
+like `RecordQualificationEvidence`: a model turn can neither grant nor
+revoke qualification.
+
+`expectRevision` makes it CONCURRENCY-SAFE: a stale invalidation is refused
+rather than applied to a model it does not describe.
+-}
+type alias InvalidateQualificationEvidencePayload =
+    { expectRevision : Int
+    , reason : String
+    }
+
+
 qualificationStatusName : QualificationStatus -> String
 qualificationStatusName status =
     case status of
@@ -600,6 +622,11 @@ type Msg
     -- (ledger-tool.ts) exposes no such operation, so a model turn can neither
     -- create nor alter qualification evidence.
     | RecordQualificationEvidence RecordQualificationEvidencePayload
+    -- ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1 (EQI-03-C1,
+    -- W1): the HOST-to-KERNEL transition that REVOKES a qualification credit
+    -- whose applicability has been lost. Like `RecordQualificationEvidence`,
+    -- there is deliberately NO model-facing operation that maps to it.
+    | InvalidateQualificationEvidence InvalidateQualificationEvidencePayload
 
 
 type alias InitPayload =
@@ -860,6 +887,28 @@ type alias Model =
     -- record of what was proven — while the CONSUMER still revalidates the
     -- applicability before granting credit.
     , qualificationEvidence : Maybe QualificationEvidence
+    -- ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1 (EQI-03-C1,
+    -- W1): THE CURRENT QUALIFICATION AUTHORITY.
+    --
+    -- `qualificationEvidence` is the HISTORICAL RECORD: what the host observed
+    -- at some point. It is NOT authority. The predecessor derived
+    -- `QualificationSatisfied` directly from the restored record's outcome,
+    -- so a persisted (or fabricated) passing record became current authority
+    -- after a restoration, with no fresh execution.
+    --
+    -- `qualificationAuthority` is the CURRENT authority: it is `Just` only
+    -- while the host's OWN in-process observation is still applicable to the
+    -- subject under evaluation. It is:
+    --
+    --   - `Nothing` for a restored ledger (a restoration carries history, not
+    --     authority — a fresh authorized verification is required);
+    --   - `Nothing` for a ledger that never observed anything;
+    --   - `Just` only after the host recorded an APPLICABLE trusted passing
+    --     observation in THIS process;
+    --   - `Nothing` again as soon as the host revokes it.
+    --
+    -- The two are deliberately separate: history survives, authority does not.
+    , qualificationAuthority : Maybe QualificationEvidence
     -- ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
     -- -CORRECTION-01 (W1): the QUALIFICATION COVERAGE marker.
     --
@@ -914,6 +963,10 @@ emptyModel =
     -- W3): NO evidence until the host records an applicable trusted passing
     -- observation.
     , qualificationEvidence = Nothing
+    -- ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1 (EQI-03-C1,
+    -- W1): NO current authority until the host records an applicable trusted
+    -- passing observation IN THIS PROCESS.
+    , qualificationAuthority = Nothing
     -- ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
     -- -CORRECTION-01 (W1): the coverage marker is FALSE for the empty model.
     -- It becomes TRUE at initialization, and a restored snapshot carries the
@@ -1044,24 +1097,33 @@ qualificationStatusFor model =
             QualificationNotRequired
 
         ExecutableQualificationRequired ->
-            -- ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01
-            -- (EQI-03, W3): THE REQUIREMENT IS SATISFIED BY APPLICABLE TRUSTED
-            -- EVIDENCE.
+            -- ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1
+            -- (EQI-03-C1, W1): THE REQUIREMENT IS SATISFIED BY CURRENT
+            -- AUTHORITY, NOT BY HISTORY.
             --
-            -- The evidence is HOST-RECORDED and CONDITION-BOUND: the host
-            -- observed a real execution of the authorized predicate against the
-            -- identified subject and recorded the predicate identity, the
-            -- definition digest, the subject digests, the invocation and the
-            -- producer. The host has already validated APPLICABILITY before
-            -- recording it — the kernel records only what the host established.
+            -- The predecessor derived `QualificationSatisfied` from
+            -- `model.qualificationEvidence`, which is the HISTORICAL RECORD.
+            -- Because that record is persisted and restored verbatim, a
+            -- restored — or fabricated — passing record became current
+            -- authority with no fresh execution (F02).
             --
-            -- A MISSING evidence is UNPROVEN, and so is a recorded observation
-            -- whose outcome is not "pass". So the kernel can only be moved to
-            -- `Satisfied` by an actual PASSING observation, and never by an
-            -- absent, failing or malformed one.
-            case model.qualificationEvidence of
-                Just evidence ->
-                    if evidence.outcome == "pass" then
+            -- The corrected decision reads `model.qualificationAuthority`:
+            -- the host's OWN in-process observation, which is present only
+            -- while it remains applicable and is `Nothing` for a restored
+            -- ledger.
+            --
+            -- So:
+            --   - a MISSING authority is UNPROVEN;
+            --   - a recorded authority whose outcome is not "pass" is
+            --     UNPROVEN;
+            --   - only a CURRENT, applicable trusted passing observation can
+            --     satisfy the requirement.
+            --
+            -- The historical record is still CONSERVED — it simply no longer
+            -- grants authority.
+            case model.qualificationAuthority of
+                Just authority ->
+                    if authority.outcome == "pass" then
                         QualificationSatisfied
 
                     else

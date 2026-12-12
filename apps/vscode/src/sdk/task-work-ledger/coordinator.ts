@@ -1216,6 +1216,26 @@ export class TaskWorkLedgerCoordinator {
 		})
 	}
 
+	/**
+	 * ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1
+	 * (EQI-03-C1, W1): REVOKE A QUALIFICATION CREDIT WHOSE APPLICABILITY WAS
+	 * LOST.
+	 *
+	 * This is the HOST-to-KERNEL revocation. Like `recordQualificationEvidence`
+	 * it is deliberately NOT reachable through the model-facing tool surface:
+	 * `ledger-tool.ts` exposes no operation that maps to it, so a model turn
+	 * can neither grant nor revoke qualification.
+	 *
+	 * The HISTORICAL evidence record is conserved by the kernel; only the
+	 * CURRENT authority is cleared.
+	 */
+	invalidateQualificationEvidence(reason: string): Promise<TWLOpOutcome> {
+		return this.run({
+			tag: "invalidate_qualification_evidence",
+			reason,
+		})
+	}
+
 	consumeVerification(
 		itemId: string,
 		receiptId: string,

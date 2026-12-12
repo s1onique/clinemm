@@ -33,15 +33,30 @@ import { TWL_QUALIFICATION_EXECUTABLE_REQUIRED } from "./contracts"
 import type { TaskWorkLedgerCoordinator } from "./coordinator"
 import {
 	computeSubjectIdentity,
+	digestFileBytes,
 	resolveExecutableQualificationEvaluationRoot,
 	TWL_EXECUTABLE_PREDICATE_DEFINITION_DIGEST,
+	TWL_EXECUTABLE_PREDICATE_HARNESS_PATH,
 	TWL_EXECUTABLE_PREDICATE_ID,
+	TWL_TRUSTED_EXPECTATIONS,
 } from "./executable-qualification-predicate"
 import {
+	hasTrustedProducerCapability,
 	TWL_EXECUTABLE_EVIDENCE_PRODUCER_IDENTITY,
 	type TWLAuthorizedExecutablePredicate,
 	type TWLExecutableQualificationEvidence,
 } from "./executable-qualification-producer"
+
+/**
+ * Join a workspace root with a repository-relative path.
+ *
+ * It mirrors the predicate module's own joining rule, so the consumer reads
+ * exactly the file the invocation read.
+ */
+function joinPath(root: string, relative: string): string {
+	const normalizedRoot = root.replace(/\/+$/, "")
+	return `${normalizedRoot}/${relative}`
+}
 
 /** Why an observation was refused. */
 export type TWLQualificationRefusalReason =
@@ -50,9 +65,12 @@ export type TWLQualificationRefusalReason =
 	| "predicate_mismatch"
 	| "definition_mismatch"
 	| "producer_mismatch"
+	| "producer_unverified"
 	| "invocation_missing"
 	| "subject_mismatch"
 	| "subject_unreadable"
+	| "oracle_not_authorized"
+	| "harness_not_authorized"
 	| "outcome_not_pass"
 	| "not_required"
 	| "kernel_refused"
@@ -134,6 +152,31 @@ export async function consumeExecutableQualificationEvidence(
 		return { accepted: false, reason: "invocation_missing" }
 	}
 
+	// THE AUTHORIZED EXPECTATIONS: the observation must have been produced
+	// against the oracle and the harness the HOST trusts.
+	//
+	// ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1 (EQI-03-C1,
+	// W2): OBSERVATION IDENTITY IS NOT AUTHORIZATION.
+	//
+	// The predecessor compared the observation's oracle digest against the
+	// digest of whatever the WORKSPACE currently carried. A model that
+	// rewrote the oracle therefore produced an observation that was fresh and
+	// applicable with respect to its OWN substituted expectation.
+	//
+	// The authority is the PREDICATE DEFINITION, which binds the authorized
+	// oracle and harness bytes together with the resolved runner, so evidence
+	// produced against a DIFFERENT oracle is evidence for a DIFFERENT
+	// predicate and is refused by the `definition_mismatch` check above.
+	//
+	// What remains here is the live-bytes freshness check below, which catches
+	// an expectation mutated AFTER the invocation.
+	if (TWL_TRUSTED_EXPECTATIONS === undefined) {
+		return { accepted: false, reason: "oracle_not_authorized" }
+	}
+	if (input.evidence.harnessDigest.length === 0) {
+		return { accepted: false, reason: "harness_not_authorized" }
+	}
+
 	// FRESHNESS / SUBJECT APPLICABILITY: the subject the observation applies to
 	// must be the subject that IS under evaluation NOW. The host recomputes the
 	// subject identity from the actual bytes, so a mutation after the pass
@@ -142,15 +185,59 @@ export async function consumeExecutableQualificationEvidence(
 	// The root is resolved through the SAME resolution the producer used, so
 	// the freshness check observes exactly the bytes the invocation read.
 	const evaluationRoot = resolveExecutableQualificationEvaluationRoot(input.workspaceRoot)
+	if (evaluationRoot === undefined) {
+		// No applicable subject: there is nothing the observation could apply
+		// to, so it cannot establish qualification.
+		return { accepted: false, reason: "subject_unreadable" }
+	}
 	const currentSubject = computeSubjectIdentity(evaluationRoot)
 	if (currentSubject === null) {
 		return { accepted: false, reason: "subject_unreadable" }
 	}
-	if (
-		currentSubject.subjectDigest !== input.evidence.subjectIdentity.subjectDigest ||
-		currentSubject.oracleDigest !== input.evidence.subjectIdentity.oracleDigest
-	) {
+	if (currentSubject.subjectDigest !== input.evidence.subjectIdentity.subjectDigest) {
 		return { accepted: false, reason: "subject_mismatch" }
+	}
+
+	// THE LIVE EXPECTATIONS MUST STILL BE THE AUTHORIZED ONES.
+	//
+	// Comparing the observation's RECORDED digest against the trusted digest
+	// is necessary but NOT sufficient: the observation's digest is a snapshot
+	// of what the invocation read, so an oracle mutated AFTER the invocation
+	// still leaves the observation's recorded digest equal to the authorized
+	// one. The LIVE bytes must be checked too.
+	if (currentSubject.oracleDigest !== input.evidence.subjectIdentity.oracleDigest) {
+		return { accepted: false, reason: "subject_mismatch" }
+	}
+	const liveHarnessDigest = digestFileBytes(joinPath(evaluationRoot, TWL_EXECUTABLE_PREDICATE_HARNESS_PATH))
+	if (liveHarnessDigest === null) {
+		return { accepted: false, reason: "harness_not_authorized" }
+	}
+	if (liveHarnessDigest !== input.evidence.harnessDigest) {
+		return { accepted: false, reason: "harness_not_authorized" }
+	}
+
+	// THE PRODUCER'S AUTHENTICITY, EVALUATED LAST.
+	//
+	// ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1 (EQI-03-C1,
+	// W3): PRODUCER IDENTITY IS NOT PRODUCER AUTHENTICITY.
+	//
+	// The producer-identity check above is a CORRELATION predicate: the
+	// observation names the right producer. It is not an AUTHENTICITY
+	// predicate, because a receipt-shaped object can carry that string and
+	// claim to have observed a real execution.
+	//
+	// The AUTHENTICITY predicate is the producer's IN-PROCESS CAPABILITY: the
+	// trusted producer mints an opaque capability for each observation it
+	// creates, and the consumer verifies that THIS observation object carries
+	// one. It is a fact about object identity, not about the object's
+	// contents, so it cannot be forged by constructing a look-alike object,
+	// and it is not serialized, so a restored or fabricated observation cannot
+	// carry one either.
+	//
+	// It is evaluated LAST, after every more specific applicability check, so
+	// a refusal always names the MOST SPECIFIC reason.
+	if (!hasTrustedProducerCapability(input.evidence)) {
+		return { accepted: false, reason: "producer_unverified" }
 	}
 
 	// OUTCOME: only an actual PASSING observation can establish the

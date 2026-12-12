@@ -1,0 +1,97 @@
+ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1 (EQI-03-C1)
+EXECUTABLE WITNESS RESULTS
+
+ENVIRONMENT
+  PATH="/Volumes/UserData/Users/chistyakov/.bun/bin:/opt/homebrew/bin:$PATH"
+  runner: node_modules/.bin/vitest (vitest 4.1.10), node v26.0.0, bun 1.4.4
+  cwd: apps/vscode
+
+COMMAND PREFIX
+  cd apps/vscode && ../../node_modules/.bin/vitest run <files>
+
+-------------------------------------------------------------------------------
+GATE 1 — CANONICAL ELM KERNEL BUILD
+  command: cd apps/vscode/elm/task-work-ledger && bash scripts/build-elm.sh
+  exit: 0
+  artifact: apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js
+  sha256: 7b3d1027bd1f8d02924eec43e78aa72ade4aabd56f69c72ecf95c78d184c87c2
+  entry artifact sha256 (for comparison):
+           e8744329fd6eda689e0b6dc3aece595cace9b9b65dfbf19c5131a270d2cb8fae
+
+-------------------------------------------------------------------------------
+GATE 2 — NATIVE ELM TEST SUITE
+  command: cd apps/vscode/elm/task-work-ledger && bash scripts/test-elm.sh
+  result: TEST RUN PASSED
+  passed: 27   failed: 0
+  at entry: DID NOT COMPILE (stale EQI-02 InitPayload fixture:
+             "the qualificationRequirement field is missing")
+
+-------------------------------------------------------------------------------
+GATE 3 — AFFECTED INCUMBENT CONSERVATION SWEEP  (17 files)
+  files:
+    task-work-ledger.executable-qualification-authority01.eqi02.test.ts
+    task-work-ledger.executable-qualification-operator-activation01.eqi02c1.test.ts
+    task-work-ledger.truthful-qualification-termination01.eqi02c1.test.ts
+    task-work-ledger.truthful-qualification-termination02.runtime-consumer.eqi02c1.test.ts
+    task-work-ledger.executable-qualification-producer01.eqi03.test.ts
+    task-work-ledledger.executable-qualification-consumer01.eqi03.test.ts
+    task-work-ledger.executable-qualification-adversarial02.eqi03.test.ts
+    task-work-ledger.executable-qualification-trust-boundary01.eqi03.test.ts
+    task-work-ledger.verification-receipt-availability01.eqi01.test.ts
+    task-work-ledger.executable-qualification-authority-repair01.eqi03c1.red.test.ts
+    task-work-ledger.executable-qualification-recovery-liveness01.eqi03c1.test.ts
+    task-work-ledger.completion-hold-dead-end01.test.ts
+    task-work-ledger.completion-hold-dead-end02.effective-obligation.test.ts
+    task-work-ledger.completion-hold-dead-end04.blockers.test.ts
+    task-work-ledger.outcome-preserving-completion01.opc01.test.ts
+    task-work-ledger.outcome-preserving-completion01.opc01.correction01.test.ts
+    task-work-ledger.outcome-preserving-completion01.opc01.witnesses.test.ts
+  result: Test Files 17 passed (17) | Tests 79 passed (79)
+  ACT_OWNED_TEST_FAILURES=0
+
+-------------------------------------------------------------------------------
+GATE 4 — TYPESCRIPT TYPECHECK
+  command: cd apps/vscode && ../../node_modules/.bin/tsc --noEmit
+  filtered to the changed files: 0 diagnostics
+  ACT_OWNED_TYPE_DIAGNOSTICS=0
+
+-------------------------------------------------------------------------------
+GATE 5 — CHANGED-FILE LINT
+  command: biome lint --config-path ./biome.jsonc --no-errors-on-unmatched \
+             --files-ignore-unknown=true --diagnostic-level=error <7 changed .ts files>
+  result: Checked 7 files in 149ms. No fixes applied.  (0 findings)
+
+-------------------------------------------------------------------------------
+THIS ACT'S OWN DURABLE WITNESSES
+  file: apps/vscode/src/sdk/__tests__/task-work-ledger.executable-qualification-authority-repair01.eqi03c1.red.test.ts
+  file: apps/vscode/src/sdk/__tests__/task-work-ledger.executable-qualification-recovery-liveness01.eqi03c1.test.ts
+  result: 9 passed (9)
+
+    F01  ✓ a previously granted qualification does NOT survive a subject mutation
+    F02  ✓ a restored persisted pass grants NO current qualification credit
+    F02b ✓ a FABRICATED structurally valid persisted pass grants NO current credit
+    F03  ✓ the predicate definition does NOT bind the oracle bytes
+    F03b ✓ an unauthorized oracle rewrite yields FRESH, APPLICABLE evidence
+    F04  ✓ an UNRELATED workspace does NOT qualify through the package-root fallback
+    W3.4 ✓ an ACTUAL predicate failure can be repaired and freshly qualified
+    W3.5 ✓ a PENDING observation is not read as a terminal failure
+    W3.6 ✓ a session with NO authorized execution route has NO recovery route
+
+-------------------------------------------------------------------------------
+PRE-EXISTING BASELINE DEVIATIONS  (established by a baseline-kernel experiment:
+every change of this ACT stashed, kernel rebuilt to the ENTRY artifact
+e8744329fd6eda689e0b6dc3aece595cace9b9b65dfbf19c5131a270d2cb8fae, same suite re-run)
+
+  1) task-work-ledger.executable-qualification-runtime-composition01.eqi03.test.ts
+     test A fails at the BASELINE too:
+       "expected 'root=in_progress' to contain 'q1=attested'"
+     cases C, D, E PASS at both the baseline and the corrected kernel.
+     (D = genuine dead end -> aborted/resumable; E = legacy -> completed/awaiting_followup)
+
+  2) task-work-ledger.completion-hold-dead-end03.consumption.test.ts
+     case "W3.5 — an ALL-BLOCKED ledger does not discard required result consumption"
+     PASSES ALONE; FAILS alongside completion-hold-dead-end05.host-lifecycle.test.ts
+     (that file leaks process.env across concurrently executing files).
+     The IDENTICAL failure occurs at the entry baseline.
+WITNESSEOF
+echo "WITNESS_WRITTEN=$(wc -l < docs/acts/ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1/witness-results.txt)"

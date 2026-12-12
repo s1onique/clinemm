@@ -232,6 +232,23 @@ encodeModel model =
         -- host-facing model projection IS the authority record: omitting it
         -- would drop the record of what was proven from the host's view.
         , ( "qualificationEvidence", encodeMaybe encodeQualificationEvidence model.qualificationEvidence )
+        -- ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1
+        -- (EQI-03-C1, W1): the CURRENT qualification AUTHORITY travels with
+        -- the snapshot too.
+        --
+        -- It is emitted UNCONDITIONALLY (as `null` when absent), because the
+        -- HOST reads it to decide whether the current proof still applies.
+        -- Without it the host could only see the HISTORICAL record, and the
+        -- very distinction the correction introduces — history versus
+        -- authority — would be invisible across the kernel boundary.
+        --
+        -- It is deliberately NOT decoded back into a restored model: the
+        -- restoration path always establishes `qualificationAuthority =
+        -- Nothing`, so a persisted authority can never be revived by a
+        -- restore. The field is emitted so the host can OBSERVE the current
+        -- authority of a live ledger; the durable sidecar simply carries it
+        -- as an observation, and `assembleModel` never trusts it.
+        , ( "qualificationAuthority", encodeMaybe encodeQualificationEvidence model.qualificationAuthority )
         -- ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
         -- -CORRECTION-01 (W1): the COVERAGE MARKER travels with the snapshot.
         --
@@ -1623,6 +1640,22 @@ assembleModel head body tail evidence =
     -- An ABSENT field means the snapshot predates EQI-03, so there is simply
     -- no recorded evidence and the qualification stays UNPROVEN.
     , qualificationEvidence = evidence
+    -- ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1
+    -- (EQI-03-C1, W1): A RESTORATION CARRIES HISTORY, NOT AUTHORITY.
+    --
+    -- The predecessor derived the qualification status from the restored
+    -- `qualificationEvidence`, so a persisted — or fabricated — passing record
+    -- became CURRENT authority after a restore, with no fresh authorized
+    -- verification (F02).
+    --
+    -- The corrected restore keeps the historical record (nothing is
+    -- rewritten) but establishes NO current authority: the qualification is
+    -- UNPROVEN until the host runs the authorized predicate again in THIS
+    -- process and records an applicable passing observation.
+    --
+    -- The REQUIREMENT is conserved (it is `tail.qualificationRequirement`), so
+    -- a restored qualification-required task still requires qualification.
+    , qualificationAuthority = Nothing
     , qualificationCoverage = tail.qualificationCoverage
     , allocationTracking = tail.allocationTracking
     , allocationHistoryComplete = tail.allocationHistoryComplete
@@ -1841,6 +1874,20 @@ decoder =
                             (Decode.field "expectRevision" Decode.int)
                             (Decode.field "evidence" decodeQualificationEvidence)
                             |> Decode.map RecordQualificationEvidence
+
+                    -- ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1
+                    -- (EQI-03-C1, W1): the HOST-to-KERNEL qualification
+                    -- REVOCATION.
+                    --
+                    -- It is decoded from the SAME operation channel as every
+                    -- other kernel operation, but NO model-facing tool exposes
+                    -- it, so a model turn can neither grant nor revoke
+                    -- qualification.
+                    "invalidate_qualification_evidence" ->
+                        Decode.map2 InvalidateQualificationEvidencePayload
+                            (Decode.field "expectRevision" Decode.int)
+                            (Decode.field "reason" Decode.string)
+                            |> Decode.map InvalidateQualificationEvidence
 
                     "consume_verification" ->
                         Decode.map7 ConsumeVerificationPayload

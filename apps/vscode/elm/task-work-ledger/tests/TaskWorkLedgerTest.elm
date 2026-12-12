@@ -57,6 +57,23 @@ initMsg items =
         -- native suite never silently widens a witness into attestation.
         , completionPolicy = HostVerificationOnly
         , rootAssurance = RequireHostVerification
+        -- ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+        -- (EQI-02): the HOST-OWNED task-level executable-qualification
+        -- REQUIREMENT is part of the initialization payload. It is established
+        -- at task admission, before any model turn, and no operation accepts
+        -- it — so the model can neither grant nor revoke it.
+        --
+        -- The native fixture reproduces EXACTLY what the codec yields when the
+        -- field is absent (see Codec.decodeOptionalQualificationRequirement):
+        -- the LEGACY default, so the native suite keeps exercising the
+        -- legacy behaviour and never silently widens a witness into an
+        -- executable-qualification requirement.
+        --
+        -- ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1
+        -- (EQI-03-C1, W4.3): this fixture was STALE — it predated the EQI-02
+        -- field and no longer compiled ("the qualificationRequirement field is
+        -- missing"). It is repaired here, on the same authority surface.
+        , qualificationRequirement = NoExecutableQualificationRequired
         }
 
 

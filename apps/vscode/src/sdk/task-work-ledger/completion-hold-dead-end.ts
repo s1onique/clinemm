@@ -243,22 +243,67 @@ export function observeQualificationRecovery(sessionId: string | undefined): TWL
 			return { producerAvailable: false, verificationPending: false, repairAvailable: false }
 		}
 
-		// A PASSING observation that has not been consumed yet is a PENDING
-		// verification: the result is available to consume.
-		const evidence = model.qualificationEvidence as { outcome?: string } | null | undefined
-		if (evidence?.outcome === "pass") {
-			return { producerAvailable: true, verificationPending: true, repairAvailable: false }
+		// ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1
+		// (EQI-03-C1, W3): THE RECOVERY DECISION READS THE CURRENT AUTHORITY
+		// AND THE OBSERVED EXECUTION CLASS.
+		//
+		// The predecessor read `model.qualificationEvidence`, the HISTORICAL
+		// record, and collapsed the outcome into two branches. That was wrong
+		// in three ways:
+		//
+		//   - a HISTORICAL passing record (a restored or fabricated one) was
+		//     reported as a PENDING verification, so a dead end could never be
+		//     reached for a session whose history contained a pass;
+		//   - a `pending` observation (the invocation is still running) was
+		//     reported as a repair opportunity, which offers the model a
+		//     "repair" of a subject that has not been judged at all;
+		//   - an `unavailable` observation (the execution route produced no
+		//     verdict) was ALSO reported as a repair opportunity, so an
+		//     unavailable execution looked like a repairable failure.
+		//
+		// The corrected decision uses the CURRENT AUTHORITY
+		// (`qualificationAuthority`), which the kernel grants only for an
+		// applicable, in-process observation and clears on revocation, and it
+		// distinguishes the OBSERVED EXECUTION CLASSES.
+		const authority = model.qualificationAuthority as { outcome?: string } | null | undefined
+
+		// The CURRENT authority IS the applied qualification: there is
+		// nothing left to consume or to repair.
+		if (authority?.outcome === "pass") {
+			return { producerAvailable: false, verificationPending: false, repairAvailable: false }
 		}
 
-		// A FAILED observation means the predicate ran and did not hold. The
-		// subject is still writable, so a productive repair and re-execution
-		// remain legitimate — provided the authorized invocation can still run.
-		if (evidence?.outcome === "fail") {
+		// A CURRENT failing authority means the assertions RAN and the
+		// subject did not satisfy the oracle. The subject is still writable,
+		// so a productive repair and re-execution remain legitimate — provided
+		// the authorized invocation can still run.
+		if (authority?.outcome === "fail") {
 			return { producerAvailable: true, verificationPending: false, repairAvailable: true }
 		}
 
+		// A PENDING observation means the authorized invocation is still
+		// running: its result is not available yet, and the completion
+		// decision must WAIT for it rather than declare a repair or a dead
+		// end. The consumption path is preserved.
+		const observed = model.qualificationEvidence as { outcome?: string } | null | undefined
+		if (observed?.outcome === "pending") {
+			return { producerAvailable: true, verificationPending: true, repairAvailable: false }
+		}
+
+		// An UNAVAILABLE observation means the authorized execution route
+		// produced no verdict about the subject. It is NOT a repair
+		// opportunity — there is nothing in the subject to repair — and it
+		// is NOT a pending result either. The only remaining route is a
+		// fresh authorized invocation, which the real executor registry
+		// already established above. So the producer route remains, and no
+		// repair is advertised.
+		if (observed?.outcome === "unavailable") {
+			return { producerAvailable: true, verificationPending: false, repairAvailable: false }
+		}
+
 		// NO observation yet: the authorized producer is the route, and the
-		// route really exists (the check above established it).
+		// route really exists (the check above established it), so a fresh
+		// authorized invocation remains legitimate.
 		return { producerAvailable: true, verificationPending: false, repairAvailable: true }
 	} catch {
 		// An unreadable ledger is an UNKNOWN state, which admits.

@@ -118,6 +118,15 @@ step msg model =
         RecordQualificationEvidence payload ->
             recordQualificationEvidence payload model
 
+        -- ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1
+        -- (EQI-03-C1, W1): THE HOST-TO-KERNEL QUALIFICATION REVOCATION.
+        --
+        -- The host observes that a previously granted qualification credit no
+        -- longer applies to the subject under evaluation, and revokes it.
+        -- This is the only path by which a granted credit can be taken back.
+        InvalidateQualificationEvidence payload ->
+            invalidateQualificationEvidence payload model
+
 
 
 -- ---------------------------------------------------------------------------
@@ -175,6 +184,52 @@ recordQualificationEvidence payload model =
                             advance "record_qualification_evidence"
                                 { current
                                     | qualificationEvidence = Just payload.evidence
+                                    -- ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-
+                                    -- AUTHORITY-01-C1 (EQI-03-C1, W1): the host
+                                    -- recorded an APPLICABLE observation in THIS
+                                    -- process, so it is also CURRENT AUTHORITY.
+                                    -- The historical record alone would never
+                                    -- have established qualification.
+                                    , qualificationAuthority = Just payload.evidence
+                                }
+                        )
+            )
+
+
+{-| ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1 (EQI-03-C1,
+W1).
+
+REVOKE A QUALIFICATION CREDIT WHOSE APPLICABILITY HAS BEEN LOST.
+
+The HOST observes that a previously granted qualification no longer applies to
+the subject under evaluation — because the subject changed, because the
+authorized expectation changed, or because the observation's authority is no
+longer available — and revokes it.
+
+WHAT IT DOES
+
+The HISTORICAL record is CONSERVED (nothing is rewritten and no evidence is
+destroyed), but the CURRENT authority is cleared, so the qualification status
+falls back to `Unproven` and the terminal completion decision can no longer
+authorize a qualified success on the stale credit.
+
+WHAT THE KERNEL REFUSES
+
+- a STALE invalidation (`expectRevision` mismatch) is refused;
+- the ledger must be ACTIVE: a terminal ledger is frozen;
+- a LEGACY task's requirement is untouched.
+-}
+invalidateQualificationEvidence : InvalidateQualificationEvidencePayload -> Model -> Result Violation ( Model, Effect )
+invalidateQualificationEvidence payload model =
+    requireActive model
+        |> Result.andThen
+            (\m ->
+                requireRevision payload.expectRevision m
+                    |> Result.map
+                        (\current ->
+                            advance "invalidate_qualification_evidence"
+                                { current
+                                    | qualificationAuthority = Nothing
                                 }
                         )
             )
