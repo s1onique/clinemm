@@ -30,6 +30,7 @@ import { recordCompletionIncident } from "@shared/completion-incident-flight-rec
 import type { ClineTerminalTelemetryReport, ClineTerminalTelemetryRuntimeOutcome } from "@shared/ExtensionMessage"
 import type { TwlProgress } from "@shared/twl-progress"
 import { Logger } from "@/shared/services/Logger"
+import type { CommandJobManager } from "../command-job-manager"
 // ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W2): the centralized
 // feature-default registry's resolved activation decision.
 import { resolveHepTwlAllocationShadowArmedFromProfile } from "../dogfood-feature-activation"
@@ -68,6 +69,8 @@ import {
 } from "./contracts"
 import type { TWLEffectJson, TWLProjectionJson, TWLSnapshotJson, TWLWorkItemJson } from "./elm-bridge"
 import { disposeTWLEvidenceLocationGrant, openTWLEvidenceLocation } from "./evidence-location"
+import { consumeExecutableQualificationEvidence } from "./executable-qualification-consumer"
+import { admitAuthorizedExecutablePredicate, produceExecutableQualificationEvidence } from "./executable-qualification-producer"
 import { clearExecutionStagnationSettlement, readExecutionStagnationSettlement } from "./execution-stagnation-settlement"
 import { contractForItem } from "./host-verification"
 import { buildTaskWorkLedgerTool, TASK_WORK_LEDGER_TOOL_NAME } from "./ledger-tool"
@@ -93,6 +96,34 @@ import {
 export { TASK_WORK_LEDGER_TOOL_NAME }
 
 const registry = new Map<string, TaskWorkLedgerSessionBinding>()
+
+/**
+ * ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03, W4):
+ * THE AUTHORIZED QUALIFICATION EXECUTION AUTHORITIES.
+ *
+ * `qualificationExecutors` holds the incumbent `CommandJobManager` that can run
+ * the authorized predicate for a session, and `qualificationWorkspaceRoots`
+ * holds the workspace root the subject is evaluated in.
+ *
+ * They are recorded at the authoritative identity boundary — where the host
+ * already knows the manager and the workspace — so the runtime's completion
+ * gate can execute the authorized verification without inventing a second
+ * execution authority.
+ *
+ * A session with NO executor genuinely has no authorized execution route, and
+ * the qualification is then unproducible for it — which the dead-end decision
+ * observes truthfully.
+ */
+const qualificationExecutors = new Map<string, CommandJobManager>()
+const qualificationWorkspaceRoots = new Map<string, string>()
+
+/**
+ * The bounded deadline of the authorized qualification invocation.
+ *
+ * It is the incumbent manager's own ceiling in practice (the manager clamps
+ * DOWN), so this is a request, never an extension.
+ */
+const TWL_QUALIFICATION_EXECUTION_DEADLINE_MS = 120_000
 
 /**
  * In-flight acquisitions, keyed by session id.
@@ -1019,6 +1050,34 @@ export function getTaskWorkLedgerBinding(sessionId: string): TaskWorkLedgerSessi
 }
 
 /**
+ * ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03, W4) —
+ * IS THERE AN AUTHORIZED EXECUTION ROUTE FOR THE QUALIFICATION?
+ *
+ * The dead-end decision must distinguish "the qualification is unproven" from
+ * "the qualification is IMPOSSIBLE". That distinction depends on whether the
+ * authorized predicate can ACTUALLY be run for this session — so this reports
+ * the REAL registry state, not a theoretical capability.
+ *
+ * A session with no registered executor genuinely has no authorized
+ * execution route, so its qualification is unproducible and the runtime must
+ * terminate truthfully rather than pretend a recovery path exists.
+ */
+export function hasAuthorizedQualificationExecutor(sessionId: string): boolean {
+	return qualificationExecutors.has(sessionId)
+}
+
+/**
+ * The authorized evaluation root for a session's qualification, when one is
+ * registered.
+ *
+ * It is the root the host admitted for the authorized verification, and it is
+ * `undefined` when the session has no authorized execution route at all.
+ */
+export function getAuthorizedQualificationWorkspaceRoot(sessionId: string): string | undefined {
+	return qualificationWorkspaceRoots.get(sessionId)
+}
+
+/**
  * ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01-CORRECTION-02
  * (ESTS-01-CORRECTION-02, C1/C3) — ATTACH THE BOUNDED SETTLEMENT TO THE
  * OPERATOR-FACING PROJECTION.
@@ -1904,6 +1963,21 @@ function actionableHoldAdvice(hold: string | null): string {
 export async function taskWorkLedgerCompletionGate(
 	sessionId?: string,
 ): Promise<string | { readonly terminate: true; readonly reason: string } | undefined> {
+	// ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03, W4):
+	// THE AUTHORIZED QUALIFICATION IS EXECUTED HERE.
+	//
+	// This is the runtime's own completion-rejection point — the exact moment
+	// the run decides whether it may complete — so it is where the authorized
+	// executable verification must actually run: BEFORE the completion decision,
+	// and while the ordinary execution authority is still in force.
+	//
+	// The execution is performed by the HOST (through the incumbent
+	// `CommandJobManager`), and the result is consumed through the
+	// applicability consumer, so only an applicable trusted passing observation
+	// can satisfy the qualification. A task that does not require executable
+	// qualification is entirely unaffected.
+	await runAuthorizedQualificationIfRequired(sessionId)
+
 	// ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 (W1): the
 	// TERMINATION is decided HERE, at the runtime's own completion-rejection
 	// point, so the model's final partial report is already retained in the
@@ -1911,6 +1985,73 @@ export async function taskWorkLedgerCompletionGate(
 	const termination = await decideCompletionHoldDeadEndTermination(sessionId)
 	if (termination) return termination
 	return taskWorkLedgerCompletionHold(sessionId)
+}
+
+/**
+ * ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03, W4) —
+ * EXECUTE THE AUTHORIZED QUALIFICATION AND CONSUME ITS RESULT.
+ *
+ * This runs at the runtime's own completion-rejection point, so the authorized
+ * executable verification actually happens — through the incumbent
+ * `CommandJobManager`, while the ordinary execution authority is still in
+ * force. It is NOT a new lifecycle and NOT a new scheduler: it is one bounded
+ * invocation of the ONE authorized predicate, followed by the applicability
+ * consumer.
+ *
+ * It is a NO-OP for every task that does not require executable qualification,
+ * so the LEGACY default is exactly preserved.
+ */
+async function runAuthorizedQualificationIfRequired(sessionId: string | undefined): Promise<void> {
+	if (!sessionId) return
+	const binding = registry.get(sessionId)
+	if (!binding) return
+	try {
+		const model = binding.coordinator.model() as unknown as Record<string, unknown>
+		if (model.qualificationRequirement !== TWL_QUALIFICATION_EXECUTABLE_REQUIRED) return
+		// The qualification is ALREADY satisfied: nothing to execute.
+		const recorded = model.qualificationEvidence as { outcome?: string } | null | undefined
+		if (recorded?.outcome === "pass") return
+
+		const executor = qualificationExecutors.get(sessionId)
+		if (!executor) {
+			// NO authorized execution route: the qualification is genuinely
+			// unproducible for this session. The dead-end decision observes
+			// this and terminates truthfully.
+			return
+		}
+		const workspaceRoot = qualificationWorkspaceRoots.get(sessionId)
+		if (workspaceRoot === undefined) return
+
+		const predicate = admitAuthorizedExecutablePredicate(sessionId)
+		const evidence = await produceExecutableQualificationEvidence({
+			taskId: sessionId,
+			sessionId,
+			workspaceRoot,
+			manager: executor,
+			predicate,
+			executionDeadlineMs: TWL_QUALIFICATION_EXECUTION_DEADLINE_MS,
+			waitBudgetMs: TWL_QUALIFICATION_EXECUTION_DEADLINE_MS,
+		})
+		// Consume it through the APPLICABILITY consumer: only an applicable
+		// trusted passing observation can satisfy the qualification.
+		await consumeExecutableQualificationEvidence({
+			coordinator: binding.coordinator,
+			evidence,
+			predicate,
+			taskId: sessionId,
+			sessionId,
+			workspaceRoot,
+		})
+	} catch (error) {
+		// A failing qualification execution never breaks the runtime: the
+		// qualification simply stays unproven, and the dead-end decision
+		// decides truthfully.
+		Logger.warn(
+			`[TWL] the authorized executable qualification could not be evaluated: ${
+				error instanceof Error ? error.message : String(error)
+			}`,
+		)
+	}
 }
 
 /**
@@ -2558,6 +2699,20 @@ export interface TWLStartedSessionAttachInput {
 	 * evidence behaviour is preserved exactly.
 	 */
 	readonly runtimeObservations?: TWLRuntimeObservationAuthority | undefined
+	/**
+	 * ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03,
+	 * W4): the EXECUTION AUTHORITY that can run the authorized executable
+	 * predicate.
+	 *
+	 * It is the incumbent `CommandJobManager` — the same authority the
+	 * `run_commands` tool uses — so the authorized qualification runs through
+	 * the EXISTING execution permissions, sandbox boundary and deadline
+	 * clamping rather than a new privileged executor.
+	 *
+	 * Omitted means no authorized execution route exists, and the qualification
+	 * is then genuinely unproducible for this session.
+	 */
+	readonly qualificationExecutor?: CommandJobManager | undefined
 }
 
 /**
@@ -2781,6 +2936,25 @@ export async function attachTaskWorkLedgerForStartedSession(
 					? "operator_opt_in"
 					: "execution_policy_default",
 		})
+		// ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03,
+		// W4): RECORD THE AUTHORIZED EXECUTION AUTHORITY for the qualification.
+		//
+		// It is the incumbent `CommandJobManager` — the same authority the
+		// `run_commands` tool uses — so the authorized predicate runs through
+		// the existing execution permissions and sandbox boundary. The
+		// workspace root is the one the host already admitted as the
+		// authorized verification root.
+		//
+		// A session with NO executor genuinely has no authorized execution
+		// route, and the qualification is then unproducible for it — which the
+		// dead-end decision observes truthfully.
+		if (input.qualificationExecutor !== undefined) {
+			qualificationExecutors.set(sessionId, input.qualificationExecutor)
+			const workspaceRoot = input.workspaceRoots?.[0]
+			if (workspaceRoot !== undefined) {
+				qualificationWorkspaceRoots.set(sessionId, workspaceRoot)
+			}
+		}
 		return binding
 	} catch (error) {
 		// No silent fallback: an opted-in task and an already-initialized task

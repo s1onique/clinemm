@@ -33,6 +33,7 @@ import { TWL_QUALIFICATION_EXECUTABLE_REQUIRED } from "./contracts"
 import type { TaskWorkLedgerCoordinator } from "./coordinator"
 import {
 	computeSubjectIdentity,
+	resolveExecutableQualificationEvaluationRoot,
 	TWL_EXECUTABLE_PREDICATE_DEFINITION_DIGEST,
 	TWL_EXECUTABLE_PREDICATE_ID,
 } from "./executable-qualification-predicate"
@@ -137,7 +138,11 @@ export async function consumeExecutableQualificationEvidence(
 	// must be the subject that IS under evaluation NOW. The host recomputes the
 	// subject identity from the actual bytes, so a mutation after the pass
 	// invalidates the evidence.
-	const currentSubject = computeSubjectIdentity(input.workspaceRoot)
+	//
+	// The root is resolved through the SAME resolution the producer used, so
+	// the freshness check observes exactly the bytes the invocation read.
+	const evaluationRoot = resolveExecutableQualificationEvaluationRoot(input.workspaceRoot)
+	const currentSubject = computeSubjectIdentity(evaluationRoot)
 	if (currentSubject === null) {
 		return { accepted: false, reason: "subject_unreadable" }
 	}

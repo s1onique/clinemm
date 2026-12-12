@@ -45,6 +45,7 @@ import { Logger } from "@/shared/services/Logger"
 import type { CommandJobManager } from "../command-job-manager"
 import {
 	computeSubjectIdentity,
+	resolveExecutableQualificationEvaluationRoot,
 	TWL_EXECUTABLE_PREDICATE_ARGV,
 	TWL_EXECUTABLE_PREDICATE_DEFINITION_DIGEST,
 	TWL_EXECUTABLE_PREDICATE_ID,
@@ -163,7 +164,20 @@ export interface TWLExecutableProducerInput {
 export async function produceExecutableQualificationEvidence(
 	input: TWLExecutableProducerInput,
 ): Promise<TWLExecutableQualificationEvidence> {
-	const subjectIdentity = computeSubjectIdentity(input.workspaceRoot)
+	// THE EVALUATION ROOT IS RESOLVED, NOT ASSUMED.
+	//
+	// The subject, the oracle and the argv are relative to the predicate's own
+	// package root, while the session's workspace root is a DIFFERENT
+	// directory in production. Binding the evaluation to the session's cwd
+	// would make the subject unreadable, and the predicate would then be
+	// permanently `unavailable` — it could never pass, no matter what the
+	// implementation did.
+	//
+	// So the root is resolved against the predicate's own inputs: a workspace
+	// root that ACTUALLY contains them is honoured, and otherwise the
+	// predicate's authoritative root is used.
+	const evaluationRoot = resolveExecutableQualificationEvaluationRoot(input.workspaceRoot)
+	const subjectIdentity = computeSubjectIdentity(evaluationRoot)
 	if (subjectIdentity === null) {
 		// The subject or the oracle is unreadable: the predicate CANNOT be
 		// evaluated. That is `unavailable`, never a pass.
@@ -181,7 +195,10 @@ export async function produceExecutableQualificationEvidence(
 				// A STRUCTURED command: the executable and the argv are passed
 				// directly, with NO shell parsing and NO expansion.
 				command: { command: executable, args },
-				cwd: input.workspaceRoot,
+				// The invocation runs in the SAME root the subject identity was
+				// computed from, so the argv's relative paths resolve against
+				// exactly the bytes that were hashed.
+				cwd: evaluationRoot,
 				waitBudgetMs: input.waitBudgetMs,
 				executionDeadlineMs: input.executionDeadlineMs,
 			},

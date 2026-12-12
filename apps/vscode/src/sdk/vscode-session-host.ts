@@ -535,6 +535,15 @@ export class VscodeSessionHost implements SdkSessionHost {
 					// `commandJobManager` the run_commands tool already uses, so
 					// it adds no storage and no lifecycle.
 					runtimeObservations: createRuntimeObservationAuthority(commandJobManager),
+					// ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01
+					// (EQI-03, W4): the AUTHORIZED EXECUTION AUTHORITY for the
+					// qualification.
+					//
+					// It is the incumbent `commandJobManager` — the SAME authority
+					// the `run_commands` tool uses — so the authorized predicate
+					// runs through the existing execution permissions and sandbox
+					// boundary rather than a new privileged executor.
+					qualificationExecutor: commandJobManager,
 				})
 			}
 			const extraTools = await createVscodeExtraTools(options.mcpHub, {

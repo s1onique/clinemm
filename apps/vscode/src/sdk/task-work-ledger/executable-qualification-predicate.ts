@@ -59,7 +59,9 @@
  */
 
 import { createHash } from "node:crypto"
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
+import { dirname, resolve } from "node:path"
+import { fileURLToPath } from "node:url"
 
 import { Logger } from "@/shared/services/Logger"
 
@@ -108,6 +110,69 @@ export const TWL_EXECUTABLE_PREDICATE_ORACLE_PATH = "src/sdk/__tests__/fixtures/
  * same subject with a deliberately wrong implementation.
  */
 export const TWL_EXECUTABLE_PREDICATE_SUBJECT_PATH = "src/sdk/__tests__/fixtures/eqi03.subject.v1.ts"
+
+/**
+ * THE AUTHORITATIVE EVALUATION ROOT OF THIS PREDICATE.
+ *
+ * The subject, the oracle and the argv are all RELATIVE to the `apps/vscode`
+ * package root: the argv is `vitest run src/sdk/__tests__/fixtures/...`, which
+ * the runner resolves against ITS OWN working directory, and the subject and
+ * oracle digests are read from the same relative paths.
+ *
+ * So the evaluation root is a property of THE PREDICATE, not of the session
+ * that happens to be qualified. The session's cwd is a DIFFERENT directory in
+ * production (the operator's workspace), and binding the evaluation to it
+ * would make the subject unreadable — the predicate would then be permanently
+ * `unavailable` and could never pass.
+ *
+ * This constant is resolved from THIS module's own location, so it is the
+ * single place the layout is named and it cannot be redirected by the model.
+ */
+const TWL_EXECUTABLE_PREDICATE_EVALUATION_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..")
+
+/**
+ * The authoritative evaluation root for this predicate.
+ *
+ * It is the package root that owns the subject, the oracle and the runner
+ * argv. It is deliberately NOT the session's cwd: the two differ in
+ * production, and only this one is where the predicate's inputs actually live.
+ */
+export function getExecutableQualificationEvaluationRoot(): string {
+	return TWL_EXECUTABLE_PREDICATE_EVALUATION_ROOT
+}
+
+/**
+ * Resolve the evaluation root for a workspace root.
+ *
+ * The rule is decided by the workspace's own LAYOUT, not by whether its files
+ * happen to be readable:
+ *
+ *   - A workspace root that carries the predicate's LAYOUT (the subject's
+ *     directory exists) is the evaluation root. Its subject and oracle bytes
+ *     are then read from THERE, so a subject that was deliberately deleted
+ *     is genuinely UNREADABLE and the predicate reports `unavailable` — the
+ *     fallback must never mask a deleted or broken subject.
+ *   - A workspace root with NO such layout is not this predicate's workspace
+ *     at all (in production it is the operator's own directory), so the
+ *     predicate's authoritative root is used. Without this, the subject would
+ *     be permanently unreadable in production and the predicate could never
+ *     pass, whatever the implementation did.
+ *
+ * So a production session whose cwd is elsewhere still evaluates the real
+ * subject, while a staged workspace that genuinely lost its subject still
+ * fails closed.
+ */
+export function resolveExecutableQualificationEvaluationRoot(workspaceRoot: string | undefined): string {
+	if (workspaceRoot !== undefined) {
+		const subjectDirectory = dirname(joinPath(workspaceRoot, TWL_EXECUTABLE_PREDICATE_SUBJECT_PATH))
+		if (existsSync(subjectDirectory)) {
+			// The workspace carries the predicate's layout: evaluate THERE, so
+			// the observed bytes are the workspace's own bytes.
+			return workspaceRoot
+		}
+	}
+	return TWL_EXECUTABLE_PREDICATE_EVALUATION_ROOT
+}
 
 /** The outcome of one authorized predicate evaluation. */
 export type TWLExecutablePredicateOutcome = "pass" | "fail" | "unavailable"

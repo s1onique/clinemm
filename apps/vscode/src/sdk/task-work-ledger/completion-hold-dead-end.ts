@@ -176,10 +176,95 @@
 
 import { resolveTwlCapabilityEnabledFromProfile, TWL_COMPLETION_HOLD_DEAD_END_FEATURE_ID } from "@/sdk/dogfood-feature-activation"
 import {
+	getTaskWorkLedgerBinding,
+	hasAuthorizedQualificationExecutor,
 	observeTaskWorkLedgerCompletionHoldDeadEnd,
 	observeTaskWorkLedgerCompletionHoldReason,
 	taskWorkLedgerCompletionHold,
 } from "./session-host"
+
+/**
+ * ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03, W4) —
+ * THE OBSERVED QUALIFICATION RECOVERY STATE.
+ *
+ * This is the OBSERVED availability of a legitimate recovery route, not an
+ * assumption about one. It answers: "is there still an authorized way to
+ * establish the qualification?"
+ *
+ * The answer is `undefined` when the state cannot be established — and an
+ * unknown state ADMITS the invocation, because the dead end is what authorizes
+ * a truthful termination and an unknown state must never authorize one.
+ */
+export type TWLQualificationRecovery = {
+	readonly producerAvailable: boolean
+	readonly verificationPending: boolean
+	readonly repairAvailable: boolean
+}
+
+/**
+ * Observe whether a legitimate recovery route remains for a session's
+ * qualification.
+ *
+ * The three routes are:
+ *
+ *   - PRODUCER AVAILABLE: an authorized executable producer exists for this
+ *     task AND its subject and oracle are actually readable, so the authorized
+ *     invocation can really run. A theoretical capability the runtime cannot
+ *     invoke is NOT a recovery path — so this is an OBSERVED availability.
+ *   - VERIFICATION PENDING: a passing observation exists but has not been
+ *     consumed by the qualification authority yet, so the result can still be
+ *     consumed.
+ *   - REPAIR AVAILABLE: the predicate failed against a subject the model can
+ *     still change, so a productive repair and re-execution remain legitimate.
+ */
+export function observeQualificationRecovery(sessionId: string | undefined): TWLQualificationRecovery | undefined {
+	if (!sessionId) return undefined
+	const binding = getTaskWorkLedgerBinding(sessionId)
+	if (!binding) return undefined
+	try {
+		const model = binding.coordinator.model() as unknown as Record<string, unknown>
+		// A task that does not require executable qualification has no
+		// qualification recovery to speak of.
+		if (model.qualificationRequirement !== "executable_qualification_required") return undefined
+
+		// THE AUTHORIZED EXECUTION ROUTE MUST REALLY EXIST.
+		//
+		// W4.2 requires that producer availability reflect an ACTUAL admissible
+		// execution route: "A theoretical capability that the runtime cannot
+		// invoke is not a recovery path." So this consults the real executor
+		// registry rather than assuming the host can always run the predicate.
+		//
+		// Without this, a session with NO executor would report an available
+		// producer forever, so the qualification could never become a genuine
+		// dead end and the runtime would never terminate truthfully.
+		if (!hasAuthorizedQualificationExecutor(sessionId)) {
+			// No authorized route: the qualification is genuinely unproducible
+			// for this session, so no recovery route remains.
+			return { producerAvailable: false, verificationPending: false, repairAvailable: false }
+		}
+
+		// A PASSING observation that has not been consumed yet is a PENDING
+		// verification: the result is available to consume.
+		const evidence = model.qualificationEvidence as { outcome?: string } | null | undefined
+		if (evidence?.outcome === "pass") {
+			return { producerAvailable: true, verificationPending: true, repairAvailable: false }
+		}
+
+		// A FAILED observation means the predicate ran and did not hold. The
+		// subject is still writable, so a productive repair and re-execution
+		// remain legitimate — provided the authorized invocation can still run.
+		if (evidence?.outcome === "fail") {
+			return { producerAvailable: true, verificationPending: false, repairAvailable: true }
+		}
+
+		// NO observation yet: the authorized producer is the route, and the
+		// route really exists (the check above established it).
+		return { producerAvailable: true, verificationPending: false, repairAvailable: true }
+	} catch {
+		// An unreadable ledger is an UNKNOWN state, which admits.
+		return undefined
+	}
+}
 
 /**
  * The stable prefix of the stop reason this module produces.
@@ -306,6 +391,44 @@ export interface TWLCompletionHoldDeadEndInput {
 		readonly blockedItemIds: readonly string[]
 		readonly blockedPrerequisites: readonly string[]
 	} | null
+	/**
+	 * ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03,
+	 * W4): whether a LEGIMATE RECOVERY ROUTE remains for the qualification.
+	 *
+	 * The qualification hold establishes that the qualification is CURRENTLY
+	 * UNPROVEN. It does NOT establish that qualification is IMPOSSIBLE. So the
+	 * qualification dead end is only a dead end when there is genuinely no
+	 * authorized route left to obtain the evidence.
+	 *
+	 * `undefined` means the recovery state is UNKNOWN, and an unknown state
+	 * ADMITS the invocation: the dead end is what authorizes a truthful
+	 * termination, and an unknown state must never authorize one.
+	 */
+	readonly qualificationRecovery?:
+		| {
+				/**
+				 * True when an AUTHORIZED executable producer exists for this task AND
+				 * it is actually reachable through an admissible execution route.
+				 *
+				 * A theoretical capability the runtime cannot invoke is NOT a recovery
+				 * path — so this is an observed availability, not a mere presence of a
+				 * tool name.
+				 */
+				readonly producerAvailable: boolean
+				/**
+				 * True when the authorized verification is still PENDING (started, or
+				 * scheduled but not yet consumed). A pending verification must NOT be
+				 * terminated as a dead end.
+				 */
+				readonly verificationPending: boolean
+				/**
+				 * True when the failure is REPAIRABLE — the predicate failed against a
+				 * subject the model can still change, so a productive repair and
+				 * re-execution remain legitimate.
+				 */
+				readonly repairAvailable: boolean
+		  }
+		| undefined
 }
 
 /** The dead-end decision for one model invocation. */
@@ -357,7 +480,44 @@ export function decideCompletionHoldDeadEnd(input: TWLCompletionHoldDeadEndInput
 	// fire for a real qualification hold, while unrelated hold text that
 	// merely CONTAINED the marker could fire it. An EXACT identity match on
 	// the kernel's own reason is both necessary and sufficient.
+	//
+	// ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03, W4):
+	// THE QUALIFICATION HOLD IS NOT, BY ITSELF, A DEAD END.
+	//
+	// The hold establishes that the qualification is CURRENTLY UNPROVEN. It does
+	// not establish that qualification is IMPOSSIBLE — and EQI-03 now provides
+	// a legitimate way to satisfy it. So the qualification dead end is decided
+	// only when NO authorized recovery route remains:
+	//
+	//   - an authorized producer is AVAILABLE (and actually reachable through an
+	//     admissible execution route) => the run CONTINUES, so the evidence can
+	//     be obtained;
+	//   - the authorized verification is PENDING => the run CONTINUES, so the
+	//     pending result can be consumed;
+	//   - the failure is REPAIRABLE => the run CONTINUES, so the model can
+	//     repair the subject and re-execute.
+	//
+	// Only when none of those holds — and the recovery state is KNOWN — is the
+	// qualification a genuine dead end, and the truthful non-qualified
+	// termination is produced. An UNKNOWN recovery state ADMITS the
+	// invocation, because the dead end is what authorizes a termination and an
+	// unknown state must never authorize one.
 	if (input.holdReason === TWL_QUALIFICATION_HOLD_MARKER) {
+		const recovery = input.qualificationRecovery
+		if (recovery === undefined) {
+			// The recovery state is UNKNOWN, so it admits: a termination is
+			// never authorized by an unknown state.
+			return { terminate: false, reason: "qualification_recovery_unknown" }
+		}
+		if (recovery.producerAvailable) {
+			return { terminate: false, reason: "qualification_producer_available" }
+		}
+		if (recovery.verificationPending) {
+			return { terminate: false, reason: "qualification_verification_pending" }
+		}
+		if (recovery.repairAvailable) {
+			return { terminate: false, reason: "qualification_repair_available" }
+		}
 		return { terminate: true, reason: `${TWL_QUALIFICATION_DEAD_END_PREFIX}executable_qualification_unproven` }
 	}
 	if (!resolveCompletionHoldDeadEndPolicy().enabled) return { terminate: false, reason: "policy_disabled" }
@@ -419,6 +579,12 @@ export async function decideCompletionHoldDeadEndTermination(
 				hold: holdReason,
 				holdReason,
 				deadEnd: null,
+				// ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01
+				// (EQI-03, W4): the RECOVERY STATE is observed, not assumed. An
+				// available authorized producer, a pending verification or a
+				// repairable failure each mean the qualification is NOT a dead
+				// end yet.
+				qualificationRecovery: observeQualificationRecovery(sessionId),
 			})
 			if (qualificationDecision.terminate) {
 				return { terminate: true, reason: qualificationDecision.reason }
