@@ -76,11 +76,18 @@ export const TWL_EXECUTABLE_PREDICATE_ID = "eqi03.fixed-regression-suite.v1"
  * The arguments are passed as an argv array — never as a shell string — so
  * there is no shell expansion, no word splitting and no way for a model to
  * smuggle an extra argument into the authorized invocation.
+ *
+ * The runner is the package's own test runner with an EXPLICIT file argument,
+ * so the invocation evaluates exactly the authorized oracle and nothing else.
+ * (A bare `bun test <file>` was measured to ignore the file argument and scan
+ * the working directory instead, which would have evaluated a DIFFERENT set
+ * of files than the predicate names — so the runner is the one that honours
+ * the explicit file.)
  */
 export const TWL_EXECUTABLE_PREDICATE_ARGV: readonly string[] = Object.freeze([
-	"bun",
-	"test",
-	"apps/vscode/src/sdk/__tests__/fixtures/eqi03.subject.v1.test.ts",
+	"vitest",
+	"run",
+	"src/sdk/__tests__/fixtures/eqi03.subject.v1.test.ts",
 ])
 
 /**
@@ -91,7 +98,7 @@ export const TWL_EXECUTABLE_PREDICATE_ARGV: readonly string[] = Object.freeze([
  * a later mutation can silently change what "pass" means without invalidating
  * the evidence.
  */
-export const TWL_EXECUTABLE_PREDICATE_ORACLE_PATH = "apps/vscode/src/sdk/__tests__/fixtures/eqi03.oracle.v1.ts"
+export const TWL_EXECUTABLE_PREDICATE_ORACLE_PATH = "src/sdk/__tests__/fixtures/eqi03.oracle.v1.ts"
 
 /**
  * The SUBJECT: the implementation under evaluation.
@@ -100,7 +107,7 @@ export const TWL_EXECUTABLE_PREDICATE_ORACLE_PATH = "apps/vscode/src/sdk/__tests
  * subject; the subject implements the behaviour. The negative control is the
  * same subject with a deliberately wrong implementation.
  */
-export const TWL_EXECUTABLE_PREDICATE_SUBJECT_PATH = "apps/vscode/src/sdk/__tests__/fixtures/eqi03.subject.v1.ts"
+export const TWL_EXECUTABLE_PREDICATE_SUBJECT_PATH = "src/sdk/__tests__/fixtures/eqi03.subject.v1.ts"
 
 /** The outcome of one authorized predicate evaluation. */
 export type TWLExecutablePredicateOutcome = "pass" | "fail" | "unavailable"

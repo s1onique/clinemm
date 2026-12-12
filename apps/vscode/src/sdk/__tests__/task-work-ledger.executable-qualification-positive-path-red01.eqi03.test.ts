@@ -67,7 +67,7 @@ const LEDGER_SWITCH = "CLINEMM_TASK_WORK_LEDGER"
  * from this file's own location rather than hardcoded, so the witness cannot
  * silently point at a different tree.
  */
-const REPOSITORY_ROOT = path.resolve(fileURLToPath(new URL("../../../../..", import.meta.url)))
+const WORKSPACE_ROOT = path.resolve(fileURLToPath(new URL("../../..", import.meta.url)))
 
 const tempRoots: string[] = []
 const savedSwitches: Record<string, string | undefined> = {}
@@ -105,7 +105,7 @@ describe("W1.5 — THE PRINCIPAL EQI-03 RED", () => {
 		// would make the host-computed subject identity legitimately
 		// unavailable — which is the truthful "unavailable" answer, not a
 		// pass, and would make the RED vacuous.
-		const workspace = REPOSITORY_ROOT
+		const workspace = WORKSPACE_ROOT
 		const sessionsDir = tempRoot("positive-sessions")
 		const sessionId = "session-eqi03-positive-red"
 
@@ -122,7 +122,7 @@ describe("W1.5 — THE PRINCIPAL EQI-03 RED", () => {
 			// The root obligation carries a REAL machine-checkable condition, so
 			// it is settled by the incumbent HOST VERIFICATION route — not by a
 			// model attestation. This is the ordinary production shape.
-			completionCondition: `exists:${path.join(workspace, "apps/vscode/src/sdk/__tests__/fixtures/eqi03.oracle.v1.ts")}`,
+			completionCondition: `exists:${path.join(workspace, "src/sdk/__tests__/fixtures/eqi03.oracle.v1.ts")}`,
 		})
 		expect(binding).not.toBeNull()
 		const ledger = binding as NonNullable<typeof binding>
