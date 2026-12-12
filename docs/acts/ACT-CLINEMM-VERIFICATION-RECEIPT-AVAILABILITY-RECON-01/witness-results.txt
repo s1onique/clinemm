@@ -1,0 +1,104 @@
+# ACT-CLINEMM-VERIFICATION-RECEIPT-AVAILABILITY-RECON-01 (EQI-01) — W3 witness results
+#
+# EVIDENCE CLASS: REPRODUCED_REAL_PRODUCTION_SEAM
+#   The composed `attest_completion` adapter, the REAL coordinator and the REAL
+#   compiled Elm kernel are exercised. No test-local verifier, no copied
+#   approximation of the completion decision.
+#
+# REPOSITORY=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm
+# BRANCH=main
+# ENTRY_HEAD=497eb56204f58101177d9955a90255273ad3f1ef
+# TOOLCHAIN=bun 1.4.4 / vitest 4.1.10
+
+================================================================================
+COMMAND 1 — the new focused characterization witnesses
+================================================================================
+cd apps/vscode && bunx vitest run --config vitest.config.ts \
+  src/sdk/__tests__/task-work-ledger.verification-receipt-availability01.eqi01.test.ts
+
+EXIT CODE = 0
+Test Files  1 passed (1)
+     Tests  11 passed (11)
+  Duration  4.46s (transform 2.50s, setup 3.37s, import 242ms, tests 696ms)
+
+  ✓ A1: `semantic` is a semantic claim -> the host answers `unavailable`
+  ✓ A2: `exists:<path>` is machine-checkable -> the host answers `verified`
+  ✓ A3: THE DISCRIMINATOR - one factor varied, all else conserved
+  ✓ A4: `unavailable` is NEVER produced by a verifier outage - the real branches
+  ✓ B1: a semantic obligation with an `unavailable` receipt settles as ATTESTED
+  ✓ B2: a machine-checkable obligation settles as VERIFIED and attestation is NOT attempted
+  ✓ B3: a machine-checkable obligation can NEVER be discharged by attestation
+  ✓ B4: the policy is the host's - under host_verification_only an attestation is refused
+  ✓ C1: with one obligation still outstanding, completion is REFUSED
+  ✓ C2: once every obligation is settled, completion is AUTHORIZED
+  ✓ C3: THE INCIDENT'S AGGREGATE - 0 verified / 9 attested / 0 outstanding is REPRODUCIBLE
+
+================================================================================
+COMMAND 2 — incumbent conservation (APPVERIF + OPC01 + semantic-completion)
+================================================================================
+cd apps/vscode && bunx vitest run --config vitest.config.ts \
+  src/sdk/__tests__/task-work-ledger.verification-authority01.test.ts \
+  src/sdk/__tests__/task-work-ledger.verification-authority01.necessity.test.ts \
+  src/sdk/__tests__/task-work-ledger.semantic-completion.test.ts \
+  src/sdk/__tests__/task-work-ledger.verification-admissibility01.conservation.test.ts \
+  src/sdk/__tests__/task-work-ledger.outcome-preserving-completion01.opc01.test.ts \
+  src/sdk/__tests__/task-work-ledger.outcome-preserving-completion01.opc01.correction01.test.ts \
+  src/sdk/__tests__/task-work-ledger.outcome-preserving-completion01.opc01.witnesses.test.ts
+
+EXIT CODE = 0
+Test Files  7 passed (7)
+     Tests  36 passed (36)
+
+================================================================================
+WITNESS TABLE
+================================================================================
+Witness | Actual seam | Expected | Observed | Classification
+--------+--------------+----------+----------+----------------
+A1 | host-verification.ts classifyVerificationCondition -> contractForItem -> verifyItemContract (real coordinator + real Elm kernel) | `semantic` yields an `unavailable` receipt, dispatch IS attempted, obligation stays awaiting_verification | verdict=unavailable, cause="no host authority establishes semantic correctness of \"semantic\"", receiptId=host:w3:semantic_claim:*, state=awaiting_verification, verified=0 attested=0 | REPRODUCED_REAL_PRODUCTION_SEAM
+A2 | same | `exists:<path>` yields a `verified` receipt and settles the obligation as verified | verdict=verified, receiptId=host:w3:artifact_exists:*, state=verified, verifiedCount=1 attestedCount=0 | REPRODUCED_REAL_PRODUCTION_SEAM
+A3 | same | ONE factor varied (condition shape only), all else conserved, flips unavailable -> verified | semantic -> unavailable ; exists -> verified | REPRODUCED_REAL_PRODUCTION_SEAM
+A4 | same + admission scan (findInadmissibleConditions) | `unavailable` is produced ONLY by semantic_claim / malformed reserved syntax / unsupported contract / unobservable artifact; a missing artifact is `unverified`; an out-of-authority artifact is refused at ADMISSION | sem=unavailable; missing artifact=unverified; outside artifact refused (inadmissible_verification_condition:outside, cause=artifact_outside_observation_authority) and never committed; malformed=refused at admission | REPRODUCED_REAL_PRODUCTION_SEAM
+B1 | ledger-tool.ts composed attest_completion adapter -> coordinator -> Elm attestCompletion | an `unavailable` receipt on a semantic obligation is followed by an ADMITTED attestation; the obligation settles as ATTESTED | steps=[request_verification, attest_completion], disposition=committed, state=attested, verifiedCount=0, attestedCount=1 | REPRODUCED_REAL_PRODUCTION_SEAM
+B2 | same | a machine-checkable obligation is settled by the HOST; no attestation is composed | disposition=already_verified, steps=[request_verification] only, state=verified, verifiedCount=1, attestedCount=0 | REPRODUCED_REAL_PRODUCTION_SEAM
+B3 | same | a machine-checkable obligation can NEVER be disposed of by attestation | ok=false, disposition=refused, reason=attestation_not_admissible:w3, attestedCount=0 | INCUMBENT_EXPECTED_BEHAVIOR (the guard HOLDS)
+B4 | Elm attestCompletion guard 1 (completionPolicy) | under host_verification_only an attestation is refused | ok=false, disposition=refused, attestedCount=0 | INCUMBENT_EXPECTED_BEHAVIOR
+C1 | ledger-tool.ts parent-completion prerequisite + kernel | with one mandatory child outstanding, root completion is refused | ok=false, reason=unresolved_children:root, blockedBy=[w4] | REPRODUCED_REAL_PRODUCTION_SEAM
+C2 | coordinator.evaluateCompletion -> Elm evaluate_completion | while the root is outstanding the evaluator holds; once it is settled the terminal transition is authorized | held: kind=not_persisted, mandatoryOutstanding=[root]; after root attestation: mandatoryOutstanding=[], outstandingCount=0, evaluateCompletion kind=committed | REPRODUCED_REAL_PRODUCTION_SEAM
+C3 | full production path | THE INCIDENT'S EXACT AGGREGATE is reproducible | verifiedCount=0, attestedCount=9, outstandingCount=0, mandatoryOutstanding=[], 9 receipts produced and EVERY receipt verdict == "unavailable" | REPRODUCED_REAL_PRODUCTION_SEAM
+
+================================================================================
+FIXTURE MATRIX (ACT W3.2) — coverage and honest classification
+================================================================================
+ID    | Scenario                                            | Desired contract       | Incumbent behavior           | Classification
+------+-----------------------------------------------------+------------------------+-----------------------------+-------------------------
+C01   | Applicable verifier returns successful result       | settlement permitted   | OBSERVED (A2, B2)           | REPRODUCED_REAL_PRODUCTION_SEAM
+C02   | Applicable verifier returns explicit failure        | not successfully met   | OBSERVED (A4 missing->unverified) | REPRODUCED_REAL_PRODUCTION_SEAM
+C03   | Required executable verification unavailable        | condition unproven     | NOT HONOURED for a semantic condition (B1) ; HONOURED for a machine-checkable condition (B3) | MIXED — see note
+C04   | Attestation explicitly permitted                     | attestation may settle | OBSERVED (B1)               | REPRODUCED_REAL_PRODUCTION_SEAM
+C05   | Executable requirement + attestation-only evidence   | requirement unproven   | HONOURED (B3: attestation refused for a machine-checkable condition) | INCUMBENT_EXPECTED_BEHAVIOR
+C06   | Mixed mandatory obligations, one unproven           | qualified success not authorized | OBSERVED (C1)   | REPRODUCED_REAL_PRODUCTION_SEAM
+C07   | Unavailable verification + truthful partial closure  | non-successful termination permitted | OBSERVED (C1: root completion refused while a child is outstanding) | REPRODUCED_REAL_PRODUCTION_SEAM
+C08   | Verifier successfully evaluates unrelated evidence   | applicable-condition satisfaction not established | NOT REBUILT HERE — covered by the incumbent FLA-02 / verification-authority01 characterization (the condition is derived from the COMMITTED item, never from a caller-supplied contract: coordinator.ts verifyItem -> contractForItem(current)). | INCUMBENT_EXPECTED_BEHAVIOR (by reference)
+
+NOTE on C03 — this is the crux of the incident and it is NOT uniformly honoured:
+  - For an obligation whose committed condition is MACHINE-CHECKABLE, an
+    unavailable/absent verifier leaves the condition unproven and attestation is
+    REFUSED (B3). The invariant HOLDS.
+  - For an obligation whose committed condition is PROSE (the CORRECTION01
+    `semantic` shape), the host answers `unavailable` and the obligation is
+    nevertheless settled — by attestation (B1). The invariant DOES NOT HOLD,
+    because the incumbent has no representation of a task-level executable
+    requirement: the model alone chooses the condition string.
+
+================================================================================
+WHAT IS NOT PROVEN HERE (honest limits)
+================================================================================
+- These witnesses are SYNTHETIC inputs (a controlled condition string, a
+  disposable workspace) driving the REAL production implementation. They are
+  REPRODUCED_REAL_PRODUCTION_SEAM, not LIVE inference and not a live model run.
+- They do NOT claim that the historical CORRECTION01 execution is reproduced.
+  The historical facts come from the original session transcripts (see
+  obligation-reconstruction.json). C3 reproduces the incident's AGGREGATE
+  through the production path, which is necessary but not sufficient evidence
+  for historical reproduction.
+- No production code was changed to obtain any result above.

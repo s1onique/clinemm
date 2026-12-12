@@ -1,0 +1,36 @@
+dimension	predecessor_1796982787126_io5tu	incident_1796991549172_ivj8q	evidence_class
+polyc_task	ACT-POLYC-LEGACY-C-LEXER-EOF-SAFETY01	ACT-POLYC-LEGACY-C-LEXER-EOF-SAFETY01-CORRECTION01	REAL
+session_id	1796982787126_io5tu	1796991549172_ivj8q	REAL
+session_started_at	2026-12-11 (from file mtime 13:32 local)	2026-12-11T12:19:09.365Z	REAL
+session_status	completed	exit_code=0 status=completed	REAL
+clinemm_version	4.1.26-497eb5620	4.1.26-497eb5620	REAL
+provider_model	minimax / MiniMax-M3	minimax / MiniMax-M3	REAL
+cwd_workspace	/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/polyc	/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/polyc	REAL
+task_resource_budget	UNAVAILABLE_FROM_TRACE	enabled	REAL
+polyc_entry_head	1dc55c3b44257792038edc50927c7d25068bb0b0 (declared in the ACT text)	ee7211cda5d3becf50b474c972788e2f16799e47 (declared + session checkpoint)	REAL
+polyc_terminal_head	UNAVAILABLE_FROM_TRACE	1178b3120bbfe4ddd99bc43d04c6527d1e2577c8 (reported)	REPORTED
+installed_extension_identity	4.1.26-497eb5620 (identical build)	4.1.26-497eb5620 (identical build)	REAL
+clinemm_source_identity	497eb56204f58101177d9955a90255273ad3f1ef	497eb56204f58101177d9955a90255273ad3f1ef	REAL
+sdk_runtime_identity	4.1.26-497eb5620	4.1.26-497eb5620	REAL
+effective_feature_profile	UNAVAILABLE_FROM_TRACE	UNAVAILABLE_FROM_TRACE	UNAVAILABLE_FROM_TRACE
+effective_completion_policy	semantic_attestation_authorized	semantic_attestation_authorized	REAL
+registered_verifiers	none (the incumbent has NO verifier registry)	none (the incumbent has NO verifier registry)	STRUCTURAL
+available_verification_capabilities	artifact_exists / artifact_structure / evidence_refs_resolve	artifact_exists / artifact_structure / evidence_refs_resolve	STRUCTURAL
+semantic_fallback_authority	deriveEffectiveAssurance -> semantic_attestation (attestation-eligible)	deriveEffectiveAssurance -> semantic_attestation (attestation-eligible)	STRUCTURAL
+obligation_declaration_mechanism	propose_breakdown (model-chosen verificationCondition)	propose_breakdown (model-chosen verificationCondition)	REAL
+executable_requirement_representation	reserved syntax exists: / structure: in the verificationCondition	field reserved syntax exists: / structure: in the verificationCondition	STRUCTURAL
+DECLARED_CONDITION_SHAPE	exists:<workspace-relative path> for w0..w7	literal token `semantic` for w0..w7	REAL
+evidence_submission_route	attest_completion (composed adapter)	attest_completion (composed adapter)	REAL
+verification_receipts	9	9	REAL
+unavailable_receipts	1 (root only; the 8 work-package receipts were `verified`)	9	REAL
+verified_obligations	8	0	REAL
+attested_obligations	1 (root)	9	REAL
+outstanding_obligations	0	0	REAL
+work_package_settlement_disposition	already_verified (x8)	committed (x8 + root)	REAL
+root_receipt_id	host:root:semantic_claim:6e301f4292c5863f73192165:1	host:root:semantic_claim:6e301f4292c5863f73192165:1	REAL
+root_receipt_verdict	unavailable	unavailable	REAL
+charged_rounds	366	364	REPORTED
+root_rounds	4	5	REPORTED
+terminal_disposition	completed / parent_completion_authorized	completed / parent_completion_authorized	STRUCTURAL
+host_computed_engineering_qualification_verdict	NONE	NONE	STRUCTURAL
+agent_claimed_verdict	UNAVAILABLE_FROM_TRACE	VERDICT=PASS; DISPOSITION=LEGACY_C_LEXER_EOF_QUALIFICATION_CORRECTED	REAL
