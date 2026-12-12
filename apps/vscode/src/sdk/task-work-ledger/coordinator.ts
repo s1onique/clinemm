@@ -32,6 +32,7 @@ import {
 	specToWire,
 	TWL_ASSURANCE_HOST_VERIFICATION,
 	TWL_POLICY_HOST_VERIFICATION_ONLY,
+	TWL_QUALIFICATION_NONE,
 	type TWLAmbiguousOutcome,
 	TWLIdentityError,
 	type TWLInterruptedOperation,
@@ -604,6 +605,11 @@ export class TaskWorkLedgerCoordinator {
 				// turn. A model proposal can never supply either.
 				completionPolicy: options.completionPolicy ?? TWL_POLICY_HOST_VERIFICATION_ONLY,
 				rootAssurance: options.rootAssurance ?? TWL_ASSURANCE_HOST_VERIFICATION,
+				// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+				// (EQI-02): the TRUSTED host input. The host-owned task-level
+				// executable-qualification requirement is established here, at
+				// task admission, and is never supplied by a model proposal.
+				qualificationRequirement: options.qualificationRequirement ?? TWL_QUALIFICATION_NONE,
 			},
 			null,
 		)

@@ -21,6 +21,57 @@ export const TWL_ASSURANCE_SEMANTIC_ATTESTATION = "semantic_attestation"
 export const TWL_POLICY_HOST_VERIFICATION_ONLY = "host_verification_only"
 export const TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED = "semantic_attestation_authorized"
 
+/**
+ * ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+ * (EQI-02): the HOST-OWNED task-level executable-qualification REQUIREMENT.
+ *
+ * This is a SEPARATE proposition from the completion policy and from every
+ * item's assurance requirement:
+ *
+ *   - the completion policy says WHICH assurance classes may settle an
+ *     obligation;
+ *   - an item's assurance requirement says how ONE obligation may be disposed
+ *     of;
+ *   - this says whether the TASK as a whole must be qualified by EXECUTED
+ *     BEHAVIOUR, independently of how any individual obligation was settled.
+ *
+ * The defect it represents is UPSTREAM of verification. A task whose
+ * instructions demand executable qualification had NO runtime representation of
+ * that demand, so the model could discharge it by choosing a weaker
+ * verification condition for its obligations, settle them by attestation, and
+ * drive the ledger to its `completed` terminal disposition with no executable
+ * qualification ever established.
+ *
+ * DEFAULT = `none` (LEGACY). ACTIVATION = EXPLICIT. AUTHORITY = HOST-OWNED.
+ * TASK-BOUND = YES. MODEL-MUTABLE = NO: no tool operation accepts it, so it
+ * can be neither granted nor revoked by a model turn.
+ */
+export const TWL_QUALIFICATION_NONE = "none"
+export const TWL_QUALIFICATION_EXECUTABLE_REQUIRED = "executable_qualification_required"
+
+export type TWLQualificationRequirement = typeof TWL_QUALIFICATION_NONE | typeof TWL_QUALIFICATION_EXECUTABLE_REQUIRED
+
+/**
+ * The AUTHORITATIVE qualification status of a task, as projected for the
+ * operator.
+ *
+ *   - `not_required` — the task does not require executable qualification;
+ *   - `unproven`     — it does require it, and no applicable trusted
+ *                       executable evidence has established it;
+ *   - `satisfied`    — applicable trusted executable evidence established it.
+ *
+ * There is deliberately NO `failed` state: today no trusted executable
+ * evidence producer exists, so "failed" could only ever be a fabricated claim.
+ */
+export const TWL_QUALIFICATION_STATUS_NOT_REQUIRED = "not_required"
+export const TWL_QUALIFICATION_STATUS_UNPROVEN = "unproven"
+export const TWL_QUALIFICATION_STATUS_SATISFIED = "satisfied"
+
+export type TWLQualificationStatus =
+	| typeof TWL_QUALIFICATION_STATUS_NOT_REQUIRED
+	| typeof TWL_QUALIFICATION_STATUS_UNPROVEN
+	| typeof TWL_QUALIFICATION_STATUS_SATISFIED
+
 /** Schema versions this host can safely adopt (v2 is upgraded deterministically). */
 export const TWL_SUPPORTED_SCHEMA_VERSIONS: readonly number[] = [2, 3]
 
@@ -53,6 +104,17 @@ export interface TWLOpenOptions {
 	readonly completionPolicy?: typeof TWL_POLICY_HOST_VERIFICATION_ONLY | typeof TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED
 	/** Assurance class of the ROOT obligation (the user's task condition). */
 	readonly rootAssurance?: typeof TWL_ASSURANCE_HOST_VERIFICATION | typeof TWL_ASSURANCE_SEMANTIC_ATTESTATION
+	/**
+	 * ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+	 * (EQI-02): the HOST-OWNED task-level executable-qualification
+	 * REQUIREMENT.
+	 *
+	 * Omitted means `none` (LEGACY): the task does not require executable
+	 * qualification and every incumbent behaviour is unchanged. It is
+	 * established by the HOST before model execution and is never supplied by
+	 * a model proposal, an obligation proposal or an attestation account.
+	 */
+	readonly qualificationRequirement?: TWLQualificationRequirement
 	/** Defaults to `resolveTaskWorkLedgerKernelPath()` when omitted. */
 	readonly kernelPath?: string
 	readonly store: TWLSnapshotStore
@@ -556,6 +618,23 @@ export function snapshotValid(snapshot: TWLSnapshotJson): boolean {
 		for (const child of item.childItemIds) {
 			const resolved = snapshot.items.find((candidate) => candidate.itemId === child)
 			if (!resolved || resolved.parentItemId !== item.itemId) return false
+		}
+	}
+	// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+	// (EQI-02): THE DURABLE QUALIFICATION-AUTHORITY INVARIANT.
+	//
+	// ABSENT means LEGACY: a snapshot written before this ACT carries no
+	// qualification authority and keeps its original behaviour.
+	//
+	// PRESENT means the authority is HOST-OWNED and task-bound, so it must be
+	// a RECOGNISED value. An unrecognised value is corrupt and is refused:
+	// a corrupted or incompatible qualification-bearing session must never be
+	// mistaken for a historical legacy session, and it must never silently
+	// fall back to legacy.
+	const qualification = snapshot.qualificationRequirement
+	if (qualification !== undefined) {
+		if (qualification !== TWL_QUALIFICATION_NONE && qualification !== TWL_QUALIFICATION_EXECUTABLE_REQUIRED) {
+			return false
 		}
 	}
 	if (snapshot.activeItemId !== null) {

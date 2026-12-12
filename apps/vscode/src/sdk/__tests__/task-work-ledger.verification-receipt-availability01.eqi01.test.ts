@@ -111,7 +111,39 @@ interface ToolResult {
 async function invokeTool(binding: TaskWorkLedgerSessionBinding, input: Record<string, unknown>): Promise<ToolResult> {
 	const tool = buildTaskWorkLedgerTool(binding, () => true)
 	const raw = await tool.execute(input, {} as never)
-	return Array.isArray(raw) ? raw[0] : raw
+	const record = Array.isArray(raw) ? raw[0] : raw
+	// The tool contract is an OPEN record, so the raw value is narrowed to the
+	// observed structural shape explicitly. An absent or non-record result is a
+	// defect in the witness itself and must fail loudly rather than be read as
+	// an empty result.
+	if (record === undefined || record === null || typeof record !== "object") {
+		throw new Error("Expected the task work ledger tool to return a result record")
+	}
+	return record as ToolResult
+}
+
+/**
+ * The verification receipt a witness observes.
+ *
+ * The receipt is OPTIONAL on the tool result, so every witness narrows it
+ * explicitly: a missing receipt is a failure of the witness's premise, never a
+ * silently-skipped assertion.
+ */
+function receiptOf(result: ToolResult): { readonly verdict: string; readonly cause: string; readonly receiptId: string } {
+	const verification = result.verification
+	if (verification === undefined) {
+		throw new Error("Expected an actual verification receipt")
+	}
+	return verification
+}
+
+/** The inadmissible conditions a witness observes. */
+function inadmissibleOf(result: ToolResult): readonly { readonly itemId: string; readonly cause: string }[] {
+	const conditions = result.inadmissibleConditions
+	if (conditions === undefined) {
+		throw new Error("Expected inadmissible verification conditions")
+	}
+	return conditions
 }
 
 function item(binding: TaskWorkLedgerSessionBinding, itemId: string) {
@@ -170,11 +202,12 @@ describe("A — the real verifier's verdict per declared condition shape", () =>
 		})
 
 		// The receipt EXISTS (dispatch WAS attempted) and it says `unavailable`.
+		const receipt = receiptOf(result)
 		expect(result.ok).toBe(true)
 		expect(result.disposition).toBe("committed")
-		expect(result.verification.verdict).toBe("unavailable")
-		expect(result.verification.cause).toContain("no host authority establishes semantic correctness")
-		expect(result.verification.receiptId).toContain("host:w3:semantic_claim:")
+		expect(receipt.verdict).toBe("unavailable")
+		expect(receipt.cause).toContain("no host authority establishes semantic correctness")
+		expect(receipt.receiptId).toContain("host:w3:semantic_claim:")
 
 		// The obligation is NOT settled — it stays awaiting verification.
 		expect(item(binding, "w3")?.state).toBe("awaiting_verification")
@@ -201,9 +234,10 @@ describe("A — the real verifier's verdict per declared condition shape", () =>
 			itemId: "w3",
 		})
 
+		const receipt = receiptOf(result)
 		expect(result.ok).toBe(true)
-		expect(result.verification.verdict).toBe("verified")
-		expect(result.verification.receiptId).toContain("host:w3:artifact_exists:")
+		expect(receipt.verdict).toBe("verified")
+		expect(receipt.receiptId).toContain("host:w3:artifact_exists:")
 
 		// The obligation is settled as VERIFIED — and the counters prove it.
 		expect(item(binding, "w3")?.state).toBe("verified")
@@ -237,8 +271,8 @@ describe("A — the real verifier's verdict per declared condition shape", () =>
 			itemId: "w",
 		})
 
-		expect(semanticResult.verification.verdict).toBe("unavailable")
-		expect(machineResult.verification.verdict).toBe("verified")
+		expect(receiptOf(semanticResult).verdict).toBe("unavailable")
+		expect(receiptOf(machineResult).verdict).toBe("verified")
 	})
 
 	test("A4: `unavailable` is NEVER produced by a verifier outage — the real branches", async () => {
@@ -252,8 +286,9 @@ describe("A — the real verifier's verdict per declared condition shape", () =>
 			expectedRevision: token(binding),
 			itemId: "sem",
 		})
-		expect(sem.verification.verdict).toBe("unavailable")
-		expect(sem.verification.cause).toContain("no host authority establishes semantic correctness")
+		const semReceipt = receiptOf(sem)
+		expect(semReceipt.verdict).toBe("unavailable")
+		expect(semReceipt.cause).toContain("no host authority establishes semantic correctness")
 
 		// (b) a machine-checkable condition whose artifact is MISSING is `unverified`,
 		//     NOT `unavailable` — absence of the artifact is a decidable fact.
@@ -265,7 +300,7 @@ describe("A — the real verifier's verdict per declared condition shape", () =>
 			expectedRevision: token(binding),
 			itemId: "missing",
 		})
-		expect(missing.verification.verdict).toBe("unverified")
+		expect(receiptOf(missing).verdict).toBe("unverified")
 
 		// (c) a machine-checkable condition whose artifact is OUTSIDE the
 		//     observation authority is refused at the ADMISSION boundary, so it
@@ -278,7 +313,7 @@ describe("A — the real verifier's verdict per declared condition shape", () =>
 		])
 		expect(outsideProposal.ok).toBe(false)
 		expect(outsideProposal.reason).toBe("inadmissible_verification_condition:outside")
-		expect(outsideProposal.inadmissibleConditions[0].cause).toBe("artifact_outside_observation_authority")
+		expect(inadmissibleOf(outsideProposal)[0].cause).toBe("artifact_outside_observation_authority")
 		expect(item(binding, "outside")).toBeUndefined()
 
 		// (d) a malformed RESERVED condition is refused at admission and never

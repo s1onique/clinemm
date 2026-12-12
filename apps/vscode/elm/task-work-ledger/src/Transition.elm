@@ -523,6 +523,12 @@ initialize payload model =
                     , items = root :: List.map (buildItem 1) payload.items
                     , activeItemId = Nothing
                     , completionPolicy = payload.completionPolicy
+                    -- ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-
+                    -- CONSERVATION-01 (EQI-02): the HOST-OWNED task-level
+                    -- executable-qualification requirement is established here,
+                    -- at task admission, and ONLY here. No operation accepts it,
+                    -- so no model turn can grant it, revoke it or weaken it.
+                    , qualificationRequirement = payload.qualificationRequirement
                     , quantum =
                         { roundsUsed = 0
                         , roundLimit =
@@ -1709,6 +1715,23 @@ evaluateCompletion model =
                     -- completion.
                     Ok ( m, HoldParentCompletion "parent_condition_unverified" ParentCompletionConditionUnverified )
 
+                else if qualificationStatusFor m == QualificationUnproven then
+                    -- ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-
+                    -- CONSERVATION-01 (EQI-02): THE LOAD-BEARING HOLD.
+                    --
+                    -- Every obligation is settled, but the task's EXECUTABLE
+                    -- qualification requirement — established by the HOST at task
+                    -- admission, not by the model — has NOT been established. The
+                    -- `completed` disposition may therefore not be authorized: a
+                    -- settled ledger is not a QUALIFIED ledger.
+                    --
+                    -- This hold is about QUALIFICATION, not about LIFECYCLE. It does
+                    -- not make the task un-terminable: the runtime's own truthful
+                    -- non-qualified termination route (the completion-hold dead end)
+                    -- remains available, and the terminal projection reports the
+                    -- requirement as unproven rather than as satisfied.
+                    Ok ( m, HoldParentCompletion "executable_qualification_unproven" ExecutableQualificationUnproven )
+
                 else
                     let
                         ( advanced, _ ) =
@@ -1854,6 +1877,11 @@ holdReasonName reason =
 
         NoAuthorizedHostVerifier ->
             "no_authorized_host_verifier"
+
+        -- ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+        -- (EQI-02)
+        ExecutableQualificationUnproven ->
+            "executable_qualification_unproven"
 
 
 effectName : Effect -> String

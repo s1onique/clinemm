@@ -186,6 +186,26 @@ import { observeTaskWorkLedgerCompletionHoldDeadEnd, taskWorkLedgerCompletionHol
 export const TWL_COMPLETION_HOLD_DEAD_END_PREFIX = "twl_completion_hold_dead_end:"
 
 /**
+ * ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+ * (EQI-02): the marker that identifies the EXECUTABLE-QUALIFICATION hold in a
+ * runtime hold text.
+ *
+ * The hold text is the runtime's own rendering of the kernel's hold reason,
+ * and the kernel's reason string is the single source of truth for it.
+ */
+export const TWL_QUALIFICATION_HOLD_MARKER = "executable_qualification_unproven"
+
+/**
+ * ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+ * (EQI-02): the prefix of the TRUTHFUL NON-QUALIFIED termination reason.
+ *
+ * It is deliberately distinct from the blocked-obligation dead end prefix: a
+ * qualification dead end means "the work ended, but the qualification was
+ * never established", not "the work is blocked".
+ */
+export const TWL_QUALIFICATION_DEAD_END_PREFIX = "twl_qualification_unproven:"
+
+/**
  * The EXPLICIT environment override.
  *
  * ACT-CLINEMM-TWL-BLOCKED-TERMINATION-LIVENESS-01 (BTL01): the override is
@@ -293,6 +313,24 @@ export type TWLCompletionHoldDeadEndDecision =
 export function decideCompletionHoldDeadEnd(input: TWLCompletionHoldDeadEndInput): TWLCompletionHoldDeadEndDecision {
 	if (!resolveCompletionHoldDeadEndPolicy().enabled) return { terminate: false, reason: "policy_disabled" }
 	if (input.hold === undefined) return { terminate: false, reason: "completion_not_held" }
+	// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+	// (EQI-02): THE QUALIFICATION DEAD END.
+	//
+	// The task REQUIRES executable qualification that no trusted authority has
+	// established. Every obligation is settled, so there is nothing the model
+	// could still discharge — and nothing it ever could, because only trusted
+	// executable evidence can establish the requirement, not a model tool call.
+	//
+	// Without this branch the run would HOLD forever: a hold that asks for
+	// something no authorized operation can produce is a LOOP, not progress.
+	// The truthful outcome is to END the run with the requirement UNPROVEN, so
+	// the task terminates while the qualification remains honestly unproven.
+	//
+	// This is NOT a qualified success: the terminal result reports the
+	// qualification as unproven and `qualifiedSuccessAuthorized` as false.
+	if (input.hold.includes(TWL_QUALIFICATION_HOLD_MARKER)) {
+		return { terminate: true, reason: `${TWL_QUALIFICATION_DEAD_END_PREFIX}executable_qualification_unproven` }
+	}
 	const deadEnd = input.deadEnd
 	if (deadEnd === null) return { terminate: false, reason: "state_unknown" }
 	if (!deadEnd.outstanding) return { terminate: false, reason: "nothing_outstanding" }

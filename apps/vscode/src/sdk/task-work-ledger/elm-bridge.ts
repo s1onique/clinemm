@@ -36,6 +36,15 @@ export interface TWLSnapshotJson {
 	/** The EFFECTIVE completion policy the HOST established for this ledger. */
 	completionPolicy: string
 	/**
+	 * ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+	 * (EQI-02): the HOST-OWNED task-level executable-qualification
+	 * REQUIREMENT.
+	 *
+	 * Optional: a durable snapshot written before this ACT does not carry it,
+	 * and such a session is LEGACY (`none`) — its behaviour is unchanged.
+	 */
+	qualificationRequirement?: string
+	/**
 	 * ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01 — whether this ledger maintains
 	 * the allocation-boundary counters at all.
 	 *

@@ -213,6 +213,11 @@ encodeModel model =
         , ( "lastTransitionId", encodeMaybe Encode.string model.lastTransitionId )
         , ( "terminalReason", encodeMaybe Encode.string model.terminalReason )
         , ( "completionPolicy", encodePolicy model.completionPolicy )
+        -- ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+        -- (EQI-02): the host-owned task-level executable-qualification
+        -- requirement. It is durable, so the authority survives persistence and
+        -- restoration and can never be lost across a resume.
+        , ( "qualificationRequirement", Encode.string (qualificationRequirementName model.qualificationRequirement) )
         -- ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01: the allocation-boundary
         -- accounting coverage. A snapshot written before this ACT does not
         -- carry these fields and decodes them as `False`: its allocation
@@ -243,6 +248,11 @@ holdName hold =
         NoAuthorizedHostVerifier ->
             "no_authorized_host_verifier"
 
+        -- ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+        -- (EQI-02)
+        ExecutableQualificationUnproven ->
+            "executable_qualification_unproven"
+
 
 holdCount : HoldReason -> Int
 holdCount hold =
@@ -263,6 +273,11 @@ holdCount hold =
             0
 
         NoAuthorizedHostVerifier ->
+            0
+
+        -- ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+        -- (EQI-02): the hold is not about a COUNT of items, so it counts zero.
+        ExecutableQualificationUnproven ->
             0
 
 
@@ -638,6 +653,43 @@ decodeOptionalPolicy =
     Decode.oneOf
         [ Decode.field "completionPolicy" decodePolicy
         , Decode.succeed HostVerificationOnly
+        ]
+
+
+{-| ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+(EQI-02): the host-owned task-level executable-qualification requirement.
+
+ABSENT means `NoExecutableQualificationRequired` — the LEGACY default — so a
+session that never carried the field behaves exactly as before.
+
+An UNRECOGNISED value FAILS CLOSED: it is not treated as "absent". A
+corrupted or incompatible qualification-bearing session must never be mistaken
+for a historical legacy session, and it must never silently fall back to
+legacy. The decode failure keeps the session un-adoptable, which is the
+truthful outcome.
+-}
+decodeQualificationRequirement : Decoder QualificationRequirement
+decodeQualificationRequirement =
+    Decode.string
+        |> Decode.andThen
+            (\raw ->
+                case raw of
+                    "none" ->
+                        Decode.succeed NoExecutableQualificationRequired
+
+                    "executable_qualification_required" ->
+                        Decode.succeed ExecutableQualificationRequired
+
+                    other ->
+                        Decode.fail ("unknown qualification requirement: " ++ other)
+            )
+
+
+decodeOptionalQualificationRequirement : Decoder QualificationRequirement
+decodeOptionalQualificationRequirement =
+    Decode.oneOf
+        [ Decode.field "qualificationRequirement" decodeQualificationRequirement
+        , Decode.succeed NoExecutableQualificationRequired
         ]
 
 
@@ -1134,6 +1186,7 @@ type alias ModelTail =
     , lastTransitionId : Maybe String
     , terminalReason : Maybe String
     , completionPolicy : CompletionPolicy
+    , qualificationRequirement : QualificationRequirement
     , allocationTracking : Bool
     , allocationHistoryComplete : Bool
     }
@@ -1160,11 +1213,18 @@ decodeModelBody tracking =
 
 decodeModelTail : Decoder ModelTail
 decodeModelTail =
-    Decode.map6 ModelTail
+    Decode.map7 ModelTail
         (Decode.field "suspended" Decode.bool)
         (Decode.maybe (Decode.field "lastTransitionId" Decode.string))
         (Decode.maybe (Decode.field "terminalReason" Decode.string))
         decodeOptionalPolicy
+        -- ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+        -- (EQI-02): the host-owned qualification requirement is durable. A
+        -- snapshot written before this ACT decodes it as the LEGACY default
+        -- (`NoExecutableQualificationRequired`), and an UNRECOGNISED value
+        -- fails the decode rather than silently downgrading a
+        -- qualification-bearing session to legacy.
+        decodeOptionalQualificationRequirement
         -- ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01: additive fields. A snapshot
         -- written before the counters existed decodes them as `False`, so its
         -- allocation history is reported as UNKNOWN and never as a zero.
@@ -1195,6 +1255,7 @@ assembleModel head body tail =
     , lastTransitionId = tail.lastTransitionId
     , terminalReason = tail.terminalReason
     , completionPolicy = tail.completionPolicy
+    , qualificationRequirement = tail.qualificationRequirement
     , allocationTracking = tail.allocationTracking
     , allocationHistoryComplete = tail.allocationHistoryComplete
     }
@@ -1266,19 +1327,38 @@ decoder =
             (\tag ->
                 case tag of
                     "initialize" ->
-                        Decode.map8 InitPayload
-                            (Decode.field "sessionId" Decode.string)
-                            (Decode.field "taskId" Decode.string)
-                            (Decode.field "objective" Decode.string)
-                            (Decode.maybe (Decode.field "completionCondition" Decode.string))
-                            (Decode.oneOf
-                                [ Decode.field "roundLimit" Decode.int
-                                , Decode.succeed initialQuantumLimit
-                                ]
+                        -- ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-
+                        -- CONSERVATION-01 (EQI-02): the ninth field is the
+                        -- host-owned qualification requirement.
+                        --
+                        -- Elm 0.19.2 has no `Decode.map9`, so the payload is
+                        -- assembled from a `map8` and the ninth field through a
+                        -- nested `map2`. The decoding is still VALIDATED: the
+                        -- requirement is decoded by
+                        -- `decodeOptionalQualificationRequirement`, which fails
+                        -- closed on an unrecognised value.
+                        Decode.map2
+                            (\base qualificationRequirement ->
+                                { base | qualificationRequirement = qualificationRequirement }
                             )
-                            decodeItemSpecs
-                            decodeOptionalPolicy
-                            decodeRootAssurance
+                            (Decode.map8
+                                (\sessionId taskId objective completionCondition roundLimit items completionPolicy rootAssurance ->
+                                    InitPayload sessionId taskId objective completionCondition roundLimit items completionPolicy rootAssurance NoExecutableQualificationRequired
+                                )
+                                (Decode.field "sessionId" Decode.string)
+                                (Decode.field "taskId" Decode.string)
+                                (Decode.field "objective" Decode.string)
+                                (Decode.maybe (Decode.field "completionCondition" Decode.string))
+                                (Decode.oneOf
+                                    [ Decode.field "roundLimit" Decode.int
+                                    , Decode.succeed initialQuantumLimit
+                                    ]
+                                )
+                                decodeItemSpecs
+                                decodeOptionalPolicy
+                                decodeRootAssurance
+                            )
+                            decodeOptionalQualificationRequirement
                             |> Decode.map Initialize
 
                     "restore_snapshot" ->

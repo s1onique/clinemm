@@ -26,8 +26,10 @@ import {
 	TWL_ASSURANCE_SEMANTIC_ATTESTATION,
 	TWL_POLICY_HOST_VERIFICATION_ONLY,
 	TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED,
+	TWL_QUALIFICATION_NONE,
 	type TWLItemSpecInput,
 	type TWLOpenOptions,
+	type TWLQualificationRequirement,
 } from "./contracts"
 import { TaskWorkLedgerCoordinator } from "./coordinator"
 import type { TWLProjectionJson } from "./elm-bridge"
@@ -101,6 +103,17 @@ export interface TWLSessionBindingOptions {
 	readonly completionPolicy?: typeof TWL_POLICY_HOST_VERIFICATION_ONLY | typeof TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED
 	/** Assurance class of the root obligation. Defaults to `host_verification`. */
 	readonly rootAssurance?: typeof TWL_ASSURANCE_HOST_VERIFICATION | typeof TWL_ASSURANCE_SEMANTIC_ATTESTATION
+	/**
+	 * ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+	 * (EQI-02): the HOST-OWNED task-level executable-qualification
+	 * REQUIREMENT.
+	 *
+	 * Omitted means `none` (LEGACY) and every incumbent behaviour is
+	 * unchanged. This is the trusted activation path: the operator (or the
+	 * host's own admission authority) establishes it here, at task admission,
+	 * and no model turn can grant it, revoke it or weaken it.
+	 */
+	readonly qualificationRequirement?: TWLQualificationRequirement
 }
 
 export interface TWLRecoveryAttachment {
@@ -243,6 +256,11 @@ export async function openTaskWorkLedgerForSession(
 			),
 		completionPolicy: options.completionPolicy ?? TWL_POLICY_HOST_VERIFICATION_ONLY,
 		rootAssurance: options.rootAssurance ?? TWL_ASSURANCE_HOST_VERIFICATION,
+		// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+		// (EQI-02): the HOST-OWNED task-level executable-qualification
+		// requirement. Omitted means LEGACY (`none`), so the incumbent default
+		// behaviour is preserved exactly.
+		qualificationRequirement: options.qualificationRequirement ?? TWL_QUALIFICATION_NONE,
 	}
 	const coordinator = await TaskWorkLedgerCoordinator.open(openOptions)
 	return new TaskWorkLedgerSessionBinding(coordinator, options.taskId)

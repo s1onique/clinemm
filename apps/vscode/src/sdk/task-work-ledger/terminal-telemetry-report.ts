@@ -203,6 +203,17 @@ export function renderTerminalTelemetryFooter(
 		`- ledger revision ${projection.ledgerRevision} (schema v${projection.schemaVersion}), status \`${projection.terminal.statusKind}\`${disposition}`,
 	)
 	lines.push(`- completion policy \`${projection.completionPolicy}\``)
+	// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+	// (EQI-02): the QUALIFICATION dimension is stated separately from the
+	// disposition, so "the work ended" can never be read as "the work was
+	// QUALIFIED". It is host-computed from the durable authority and is
+	// independent of the model's self-reported verdict.
+	if (projection.qualification.executableQualificationRequired) {
+		lines.push(
+			`- executable qualification: REQUIRED (\`${projection.qualification.required}\`) — status \`${projection.qualification.status}\`` +
+				` — qualified success ${projection.qualification.qualifiedSuccessAuthorized ? "authorized" : "NOT authorized"}`,
+		)
+	}
 	if (projection.terminal.reason !== null) {
 		// Bounded terminal reason, only when the ledger actually carries one.
 		lines.push(`- ledger terminal reason: \`${projection.terminal.reason}\``)

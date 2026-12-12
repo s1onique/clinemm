@@ -1810,6 +1810,18 @@ function actionableHoldAdvice(hold: string | null): string {
 			return `Use \`${TASK_WORK_LEDGER_TOOL_NAME}\` with operation "request_verification" for the item awaiting host verification.`
 		case "blocked_items":
 			return "Resolve the recorded blockers, or state truthfully that the work cannot be completed under the effective policy."
+		// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+		// (EQI-02): the task's EXECUTABLE qualification requirement is not
+		// established. No model operation can discharge it — only trusted
+		// executable evidence can — so the advice must NOT ask the model to try
+		// harder with the incumbent tool surface. It states the truth and names
+		// the bounded route to ending the run with the requirement unproven.
+		case "executable_qualification_unproven":
+			return (
+				"This task REQUIRES executable qualification that has not been established. The obligations are settled, " +
+				"but a settled ledger is not a QUALIFIED ledger. Do not claim a qualified result from prose; state truthfully " +
+				"that the qualification could not be established."
+			)
 		default:
 			return ""
 	}

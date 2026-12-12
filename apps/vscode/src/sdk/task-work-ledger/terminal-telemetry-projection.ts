@@ -45,6 +45,14 @@
  * this module produces the data only.
  */
 
+import {
+	TWL_QUALIFICATION_EXECUTABLE_REQUIRED,
+	TWL_QUALIFICATION_NONE,
+	TWL_QUALIFICATION_STATUS_NOT_REQUIRED,
+	TWL_QUALIFICATION_STATUS_SATISFIED,
+	TWL_QUALIFICATION_STATUS_UNPROVEN,
+	type TWLQualificationStatus,
+} from "./contracts"
 import type { TWLSnapshotJson } from "./elm-bridge"
 
 /** Hard bound on the rendered per-item round distribution. */
@@ -200,6 +208,43 @@ export interface TWLTerminalTelemetryTerminal {
 	readonly successfulCompletion: boolean
 }
 
+/**
+ * ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+ * (EQI-02): the AUTHORITATIVE QUALIFICATION dimension of the terminal result.
+ *
+ * It is DELIBERATELY SEPARATE from `terminal.disposition` and from
+ * `terminal.successfulCompletion`:
+ *
+ *   - `disposition` is the lifecycle/disposition outcome ("the work ended");
+ *   - `successfulCompletion` says the kernel applied its `completed`
+ *     disposition;
+ *   - `qualification` says whether the task's EXECUTABLE qualification
+ *     requirement — an independently authorized proposition — was ESTABLISHED.
+ *
+ * So an operator can distinguish:
+ *
+ *   TASK_COMPLETED=YES
+ *   EXECUTABLE_QUALIFICATION_REQUIRED=YES
+ *   EXECUTABLE_QUALIFICATION_SATISFIED=NO
+ *
+ * This is computed from the HOST-OWNED durable authority, never from the
+ * model's prose: a final response that claims `PASS` cannot change it.
+ */
+export interface TWLTerminalTelemetryQualification {
+	/** The host-owned task-level requirement carried by the durable snapshot. */
+	readonly required: string
+	/** Whether executable qualification is required for this task at all. */
+	readonly executableQualificationRequired: boolean
+	/** The authoritative qualification status: not_required | unproven | satisfied. */
+	readonly status: TWLQualificationStatus
+	/**
+	 * Whether a QUALIFIED success may be reported. It is false whenever the
+	 * requirement is required and unproven, so a settled-but-unqualified task
+	 * can never be read as a qualified success.
+	 */
+	readonly qualifiedSuccessAuthorized: boolean
+}
+
 /** The compact, deterministic summary of one committed snapshot. */
 export interface TWLTerminalTelemetry {
 	readonly sessionId: string
@@ -207,6 +252,11 @@ export interface TWLTerminalTelemetry {
 	readonly ledgerRevision: number
 	readonly schemaVersion: number
 	readonly terminal: TWLTerminalTelemetryTerminal
+	/**
+	 * ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+	 * (EQI-02): the authoritative qualification dimension of the result.
+	 */
+	readonly qualification: TWLTerminalTelemetryQualification
 	readonly completionPolicy: string
 	readonly obligations: TWLTerminalTelemetryObligations
 	readonly chargedRounds: TWLTerminalTelemetryRounds
@@ -575,6 +625,35 @@ export function projectTerminalTelemetry(
 	// RAW disposition. Only the rendered value is escaped/bounded.
 	const successfulCompletion = snapshot.status?.kind === TWL_STATUS_TERMINAL && rawDisposition === TWL_DISPOSITION_COMPLETED
 
+	// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+	// (EQI-02): the AUTHORITATIVE qualification dimension.
+	//
+	// It is read from the HOST-OWNED durable authority, never from the model's
+	// prose. An ABSENT field means a historical LEGACY session, which is not
+	// required and therefore not required to be satisfied.
+	const qualificationRequirement =
+		typeof snapshot.qualificationRequirement === "string" ? snapshot.qualificationRequirement : TWL_QUALIFICATION_NONE
+	const executableQualificationRequired = qualificationRequirement === TWL_QUALIFICATION_EXECUTABLE_REQUIRED
+	// No trusted executable evidence producer exists yet (EQI-03), so a task
+	// that requires executable qualification is UNPROVEN — never reported as
+	// satisfied, and never reported as failed.
+	const qualificationStatus: TWLQualificationStatus = executableQualificationRequired
+		? TWL_QUALIFICATION_STATUS_UNPROVEN
+		: TWL_QUALIFICATION_STATUS_NOT_REQUIRED
+	// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+	// (EQI-02): a QUALIFIED success requires the `satisfied` status. No trusted
+	// executable evidence producer exists yet (EQI-03), so today this is false
+	// for every task that requires executable qualification, and true only for
+	// a task that does not require it at all.
+	const qualifiedSuccessAuthorized: boolean =
+		executableQualificationRequired && qualificationStatus === (TWL_QUALIFICATION_STATUS_SATISFIED as TWLQualificationStatus)
+	const qualification: TWLTerminalTelemetryQualification = {
+		required: boundTelemetryText(qualificationRequirement),
+		executableQualificationRequired,
+		status: qualificationStatus,
+		qualifiedSuccessAuthorized,
+	}
+
 	// BOUNDED anomaly collection: the distinct defects are deduplicated by their
 	// RAW structured identity and sorted first (so the bound is deterministic),
 	// then cut and ONLY THEN escaped/bounded for presentation.
@@ -619,6 +698,11 @@ export function projectTerminalTelemetry(
 			reason: boundOptionalTelemetryText(statusReason ?? terminalReason),
 			successfulCompletion,
 		},
+		// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+		// (EQI-02): the qualification dimension travels with the terminal
+		// result, so the operator can distinguish "the work ended" from "the
+		// work was QUALIFIED".
+		qualification,
 		completionPolicy: boundTelemetryText(snapshot.completionPolicy),
 		obligations: {
 			total: items.length,

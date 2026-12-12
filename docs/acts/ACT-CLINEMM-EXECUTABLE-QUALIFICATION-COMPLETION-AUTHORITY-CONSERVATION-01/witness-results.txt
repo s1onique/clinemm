@@ -1,0 +1,96 @@
+ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01 (EQI-02)
+EXECUTABLE EVIDENCE — every command below was actually executed in this session.
+Toolchain: bun 1.4.4 at $HOME/.bun/bin; `bunx` is not executable here, so the
+working invocation is `export PATH="$HOME/.bun/bin:$PATH" && bun x <tool>`.
+
+=== ENTRY ===
+git rev-parse HEAD                              -> a348cf904f80472d236221570b0ac0580942909d
+git status --porcelain=v1                      -> (empty; clean entry)
+git stash list                                 -> stash@{0}: daf01-wip
+                                                 stash@{1}: ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02
+
+=== W0 BASELINE ===
+bun x vitest run --config vitest.config.ts \
+  src/sdk/__tests__/task-work-ledger.verification-receipt-availability01.eqi01.test.ts
+  -> Test Files 1 passed (1); Tests 11 passed (11)
+bun x vitest run --config vitest.config.ts <the seven W5.3 incumbent files>
+  -> Test Files 7 passed (7); Tests 36 passed (36)
+bun x tsc --noEmit -p tsconfig.json
+  -> 12 diagnostics, ALL EQI-01-owned (TS18048 optional-property dereferences
+     + one TS2322 in the EQI-01 witness file)
+
+=== W0.2 TYPE DIAGNOSTIC REPAIR ===
+Explicit narrowing only (invokeTool record guard, receiptOf(), inadmissibleOf()).
+No @ts-ignore, no @ts-nocheck, no `any`, no strictNullChecks change, no assertion removed.
+bun x tsc --noEmit -p tsconfig.json   -> ZERO diagnostics
+bun x vitest run ... eqi01.test.ts    -> Tests 11 passed (11)   (unchanged)
+
+=== W1 CORRECTED RED (REAL PRODUCTION SEAM) ===
+bun x vitest run --config vitest.config.ts \
+  src/sdk/__tests__/task-work-ledger.executable-qualification-authority01.eqi02.test.ts
+  -> Test Files 1 passed (1); Tests 9 passed (9)
+OBSERVED: RECEIPT_VERDICT=unavailable; OBLIGATION_STATE=attested; ROOT_STATE=attested;
+MANDATORY_OUTSTANDING=[]; COMPLETION_GATE_DECISION=committed; APPLIED_TERMINAL_STATUS=terminal;
+APPLIED_TERMINAL_DISPOSITION=completed; successfulCompletion=true; verified=0; attested=2;
+INCUMBENT_EXECUTABLE_QUALIFICATION_ESTABLISHED=NO
+
+=== ELM KERNEL BUILD (CANONICAL) ===
+bash apps/vscode/elm/task-work-ledger/scripts/build-elm.sh
+  -> Success! Compiled 2 modules.
+  -> task-work-ledger.js -> 47480c7d681a26fb29c5c93be26144cea9c506f799a8838b04dfb4837e9d1105
+  -> elm 0.19.2 via apps/vscode/elm/completion-authority/vendor/elm
+TWO REAL ELM BUILD ERRORS FIXED:
+  1. Decode.map9 does not exist in Elm 0.19.2 -> nested Decode.map2 over Decode.map8
+  2. holdReasonName lacked a branch for ExecutableQualificationUnproven -> branch added
+
+=== W5.1 / W5.2 FOCUSED REGRESSION CORPUS + NECESSITY DISCRIMINATOR ===
+bun x vitest run --config vitest.config.ts \
+  src/sdk/__tests__/task-work-ledger.executable-qualification-authority01.eqi02.test.ts
+  -> Test Files 1 passed (1); Tests 9 passed (9)
+  W1.1   corrected RED reproduces
+  R01/R02/R17  legacy tasks wholly unaffected
+  R03/R04/R12/R13/R15  settled ledger is NOT a qualified ledger
+  R05/R06/R07/R08/R14  graph changes cannot weaken the requirement
+  R09/R11/R20  persistence, restoration, task-boundedness
+  R10  corrupted authority REFUSED (no silent downgrade)
+  R16/R19  authoritative result independent of model prose
+  R18  no model-facing mutation of the authority
+  W5.2  necessity discriminator A/B/C/D
+NEEDLE A (requirement ABSENT)    -> terminal committed; disposition completed; status not_required
+NEEDLE B (requirement PRESENT)   -> completion refused; status unproven
+NEEDLE C (PRESENT + weaker cond) -> still unproven
+NEEDLE D (PRESENT + artifact-presence verification) -> presence verified; behaviour unproven
+
+=== W5.3 INCUMBENT CONSERVATION ===
+bun x vitest run --config vitest.config.ts <EQI-01 suite + the seven incumbent suites>
+  -> Test Files 8 passed (8); Tests 47 passed (47)
+bun x vitest run --config vitest.config.ts <terminal telemetry: projection, report, 3 integrations>
+  -> Test Files 5 passed (5); Tests 55 passed (55)
+bun x vitest run --config vitest.config.ts <persistence/admission/elm/mutation-authority suites>
+  -> 2 failed files; 3 failed / 99 passed (102)
+
+=== PRE-EXISTING FAILURE BASELINE (ACT delta stashed at entry a348cf904) ===
+blocked-termination-liveness01.production-seam + completion-hold-dead-end05.host-lifecycle
+  WITH delta   -> 2 failed files; 8 failed / 8 passed (16)
+  ENTRY state -> 2 failed files; 8 failed / 8 passed (16)   IDENTICAL failing identities
+persistence-recovery01.red-only.twlpr01 + elm01
+  WITH delta   -> 2 failed files; 3 failed / 26 passed (29)
+  ENTRY state -> 2 failed files; 3 failed / 26 passed (29)   IDENTICAL failing identities
+=> ACT_OWNED_TEST_FAILURES=0. The temporary verification stashes were dropped;
+   BOTH PROTECTED STASHES REMAIN INTACT.
+
+=== W5.4 CANONICAL GATES ===
+bun x tsc --noEmit -p tsconfig.json
+  -> ZERO diagnostics
+bun x biome lint --config-path ./biome.jsonc --no-errors-on-unmatched \
+  --files-ignore-unknown=true --diagnostic-level=error src/sdk/task-work-ledger/ ...
+  -> Checked 35 files in 706ms. No fixes applied. No diagnostics.
+bash apps/vscode/elm/task-work-ledger/scripts/build-elm.sh
+  -> Success! Compiled 2 modules.
+
+ACT_OWNED_TYPE_DIAGNOSTICS=0
+ACT_OWNED_TEST_FAILURES=0
+ACT_OWNED_BUILD_FAILURES=0
+VSIX_PACKAGED=NO
+EXTENSION_INSTALLED=NO
+PUSH_PERFORMED=NO

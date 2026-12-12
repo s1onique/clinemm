@@ -12,6 +12,8 @@ module Domain exposing
     , VerificationSource(..)
     , AssuranceRequirement(..)
     , CompletionPolicy(..)
+    , QualificationRequirement(..)
+    , QualificationStatus(..)
     , Attestation
     , AttestEvidence
     , LedgerStatus(..)
@@ -44,6 +46,9 @@ module Domain exposing
     , verificationSourceName
     , assuranceRequirementName
     , completionPolicyName
+    , qualificationRequirementName
+    , qualificationStatusName
+    , qualificationStatusFor
     , terminalDispositionName
     , quantumDispositionName
     , transitionIdFor
@@ -306,6 +311,87 @@ completionPolicyName policy =
             "semantic_attestation_authorized"
 
 
+{-| ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+(EQI-02): the TASK-LEVEL EXECUTABLE-QUALIFICATION REQUIREMENT.
+
+This is a SEPARATE proposition from `CompletionPolicy` and from every item's
+`AssuranceRequirement`:
+
+  - `CompletionPolicy` says WHICH assurance classes may settle an obligation;
+  - `AssuranceRequirement` says how ONE obligation may be disposed of;
+  - `QualificationRequirement` says whether the TASK as a whole must be
+    qualified by EXECUTED BEHAVIOUR, independently of how any individual
+    obligation was settled.
+
+The defect this represents is UPSTREAM of verification. A task whose
+instructions demand executable qualification had no runtime representation of
+that demand, so the MODEL could discharge it by choosing a weaker
+`verificationCondition` for its obligations (e.g. the prose token `semantic`),
+settle them by attestation, and drive the ledger to its `completed` terminal
+disposition with no executable qualification ever established.
+
+The authority is HOST-OWNED:
+
+  - it is established at task admission, before any model turn;
+  - NO operation accepts it, so the model can neither grant nor revoke it;
+  - it is TASK-BOUND and travels with the durable snapshot, so it survives
+    persistence and restoration.
+
+`Legacy` is the DEFAULT: a task that does not explicitly require executable
+qualification behaves exactly as before, and no global default changes.
+-}
+type QualificationRequirement
+    = NoExecutableQualificationRequired
+    | ExecutableQualificationRequired
+
+
+qualificationRequirementName : QualificationRequirement -> String
+qualificationRequirementName requirement =
+    case requirement of
+        NoExecutableQualificationRequired ->
+            "none"
+
+        ExecutableQualificationRequired ->
+            "executable_qualification_required"
+
+
+{-| Whether the task's EXECUTABLE qualification requirement has been ESTABLISHED.
+
+This is the CONSUMER of applicable evidence, not a replacement for the
+existing receipt model: a `verified` / `unverified` / `unavailable` receipt
+keeps its own meaning, and artifact-presence verification is never executable
+behavioural qualification.
+
+The states are:
+
+  - `NotRequired`      — the task does not require executable qualification;
+  - `Unproven`         — it does require it, and no applicable executable
+                         evidence has established it;
+  - `Satisfied`        — applicable trusted executable evidence established it.
+
+A `Failed` state is deliberately NOT provided: today there is no executable
+evidence producer at all, so "failed" could only ever be a fabricated claim.
+Its absence keeps the terminal authority honest until such a producer exists.
+-}
+type QualificationStatus
+    = QualificationNotRequired
+    | QualificationUnproven
+    | QualificationSatisfied
+
+
+qualificationStatusName : QualificationStatus -> String
+qualificationStatusName status =
+    case status of
+        QualificationNotRequired ->
+            "not_required"
+
+        QualificationUnproven ->
+            "unproven"
+
+        QualificationSatisfied ->
+            "satisfied"
+
+
 {-| One durable model attestation: the bounded completion account for an item, in
 the engineering revision it was made against.
 
@@ -475,6 +561,11 @@ type alias InitPayload =
     , items : List ItemSpec
     , completionPolicy : CompletionPolicy
     , rootAssurance : AssuranceRequirement
+    -- ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+    -- (EQI-02): the HOST-OWNED task-level executable-qualification requirement.
+    -- Established at task admission, before any model turn; no operation
+    -- accepts it, so the model can neither grant nor revoke it.
+    , qualificationRequirement : QualificationRequirement
     }
 
 
@@ -635,6 +726,15 @@ type HoldReason
     | ItemsAwaitingSemanticAttestation Int
     | ParentCompletionConditionUnverified
     | NoAuthorizedHostVerifier
+    -- ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+    -- (EQI-02): the task's EXECUTABLE qualification requirement has not been
+    -- established, so a QUALIFIED success may not be authorized.
+    --
+    -- This hold is about QUALIFICATION, not about lifecycle: it does NOT prevent
+    -- the task from TERMINATING. It prevents the `completed` disposition from
+    -- being read as a qualified success, and the runtime's own truthful
+    -- non-qualified termination route remains available.
+    | ExecutableQualificationUnproven
 
 
 type Violation
@@ -695,6 +795,12 @@ type alias Model =
     , lastTransitionId : Maybe String
     , terminalReason : Maybe String
     , completionPolicy : CompletionPolicy
+    -- ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+    -- (EQI-02): the host-owned task-level executable-qualification
+    -- requirement. It is TASK-BOUND: it travels with the durable snapshot, so
+    -- it survives persistence and restoration, and a restored session can
+    -- never silently fall back to `NoExecutableQualificationRequired`.
+    , qualificationRequirement : QualificationRequirement
     -- ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01: the allocation-boundary
     -- accounting. `allocationTracking` says the ledger maintains the
     -- allocation-boundary counters at all; `allocationHistoryComplete` says
@@ -721,6 +827,11 @@ emptyModel =
     , lastTransitionId = Nothing
     , terminalReason = Nothing
     , completionPolicy = HostVerificationOnly
+    -- ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+    -- (EQI-02): the DEFAULT is LEGACY. A task that does not explicitly require
+    -- executable qualification is not qualified by anything, and no global
+    -- default behaviour changes.
+    , qualificationRequirement = NoExecutableQualificationRequired
     , allocationTracking = False
     , allocationHistoryComplete = False
     }
@@ -815,6 +926,41 @@ canBeAttested model item =
         && item.assuranceRequirement
         == AllowSemanticAttestation
         && not (isDispositioned item)
+
+
+{-| ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+(EQI-02): the AUTHORITATIVE qualification status of the task.
+
+This is the CONSUMER of applicable evidence, and it is deliberately SEPARATE
+from the settlement counters:
+
+  - `verifiedCount` counts obligations settled by a host observation;
+  - `attestedCount` counts obligations settled by a model attestation;
+  - this answers a DIFFERENT question — whether the TASK's executable
+    qualification requirement has been established.
+
+A semantic attestation settles an OBLIGATION. It never establishes an
+executable qualification requirement, and an artifact-presence verification
+(`artifact_exists` / `artifact_structure`) is never executable behavioural
+qualification either.
+
+Today no trusted executable evidence producer exists, so a task that requires
+executable qualification is ALWAYS `QualificationUnproven` until such a
+producer is implemented (EQI-03). That is the HONEST state: the absence of a
+producer must not be reported as a satisfied requirement, and it must not be
+reported as a failed one either.
+-}
+qualificationStatusFor : Model -> QualificationStatus
+qualificationStatusFor model =
+    case model.qualificationRequirement of
+        NoExecutableQualificationRequired ->
+            QualificationNotRequired
+
+        ExecutableQualificationRequired ->
+            -- EQI-03 will supply the trusted executable evidence producer. Until
+            -- it does, no receipt can establish executable behavioural
+            -- qualification, so the requirement stays UNPROVEN.
+            QualificationUnproven
 
 
 {-| How many items were explicitly WITHDRAWN. A withdrawal is a truthful
