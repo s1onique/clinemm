@@ -504,3 +504,70 @@ Both re-runs passed. The corrections are recorded here rather than hidden.
 | 5 | W6 narrowed to **same-manager terminal snapshot resolution and re-resolution**; Factory verification receipt availability across unexecuted lifecycle transitions is **not claimed**. | w5/w6 witness file, doc 01 EAW-W05, doc 02 §4 |
 | 6 | Incident causality corrected: repeated fingerprints and durations are **REAL**; their correspondence to running-result semantics is **STRONGLY INFERRED**; exact live tool selection, outstanding-job concurrency and the causal effect of missing affordance guidance are **NOT ESTABLISHED**. | doc 02 §3.1a, §1, §4 |
 | 7 | Witness aggregate counts reconciled with actual execution; the test count corrected from **4** to **5** (3 files, 5 tests). | doc 01 `testFileSummary`, doc 02 §5, §8 |
+
+---
+
+## 9. Successor disposition — ACA-01 (ACT-CLINEMM-ASYNC-COMMAND-AFFORDANCE-01)
+
+Recorded by the successor ACT. This section is the **incumbent epic-board
+update** for this workstream: the legacy Markdown board and the retired
+`.factory/epics/*.md` documents are the cold historical archive in Git
+history, so the successor disposition is recorded here, in the predecessor's
+own successor-contract document, and in the successor ACT's evidence.
+
+```text
+EAW-01=ENGINEERING_CLOSED
+EAW-01-C1=ACCEPTED
+
+ACA-01=ASYNC_COMMAND_AFFORDANCE_SOURCE_QUALIFIED
+ACA-01-LIVE=OPERATOR_DOGFOOD_PENDING
+
+ESR-01=OPEN                     (independent finding; NOT closed by ACA-01)
+EQI=INDEPENDENT_WORKSTREAM      (receipt availability; NOT touched by ACA-01)
+AOF-01=OPEN_OR_CANDIDATE        (assurance-obligation feasibility; NOT touched by ACA-01)
+```
+
+### 9.1 What ACA-01 closed
+
+`RUNNING_RESULT_DISCOVERABILITY_GAP=IDENTIFIED` (EAW-01) is now
+**repaired at the source level**. The model-facing running envelope produced
+by `run_commands` carries the incumbent await affordance: the incumbent
+`command_status` tool, the EXACT authoritative `jobId`, a positive bounded
+`waitMs` (`MAX_STATUS_WAIT_MS` — the incumbent ceiling, no second timeout
+authority), the "still running / outcome not established" statement, the
+"do not relaunch merely to obtain its result" instruction, the "a bounded
+wait may return running again" statement, and permission to continue other
+independent authorized work meanwhile.
+
+The mechanism itself was **not** rebuilt. EAW-01's
+`INCUMBENT_BOUNDED_WAIT_CAPABILITY=QUALIFIED` finding is untouched and
+re-verified by the incumbent EAW-01 witnesses.
+
+### 9.2 What ACA-01 explicitly did NOT close
+
+- `LIVE_MODEL_COMPLIANCE=NOT_EXECUTED` — the source change is qualified; the
+  behavioural effect requires the operator's paired live dogfood run.
+- `INTEGRATED_RUNTIME_INFERENCE_CARDINALITY=NOT_MEASURED` — still not
+  measured; the ACA-01 witnesses never route through a model.
+- `HISTORICAL_PAUSE_CAUSALITY` — the missing affordance guidance is a
+  repaired structural gap; its causal contribution to the historical
+  incident's repeated invocations and pauses is **not** established.
+- `RESUME_RETERMINATION` — ESR-01 remains open; ACA-01 does not touch stop
+  authority or Resume behaviour.
+- `CROSS_LIFECYCLE_RECEIPT_AVAILABILITY` — EQI remains an independent
+  workstream; ACA-01 does not modify receipt ownership or retention.
+- `GLOBAL_PACKAGING_READINESS` — the pre-existing TypeScript diagnostics
+  remain a separate build-gate recovery obligation. ACA-01 introduced
+  **zero** new and **zero** ACT-owned diagnostics.
+
+### 9.3 Evidence location
+
+```text
+docs/acts/ACT-CLINEMM-ASYNC-COMMAND-AFFORDANCE-01/evidence/
+  00-source-bound-result-contract.md
+  01-red-green-and-conservation.md
+  02-operator-dogfood.md
+```
+
+Subject head: `3925b39419f30195fb1e8296ccd1730eb0d4461b`
+(entry head: `309086b52a4b0c7f78598ccb918625875a096a8a`).
