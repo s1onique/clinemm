@@ -776,6 +776,30 @@ decodeOptionalQualificationEvidence =
         ]
 
 
+{-| ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1 (EQI-03-C1,
+W0/W1): the CURRENT authority of a LIVE snapshot.
+
+The encoder emits this field unconditionally so the host can observe the current
+authority of a live ledger, and the DECODER must be its exact inverse: a live
+snapshot handed back to the kernel for another transition has to carry the
+authority it was given, otherwise the kernel can never observe its own current
+authority and `qualificationStatusFor` degrades to `Unproven` on every
+evaluation.
+
+RESTORATION IS A DIFFERENT QUESTION, and it is answered where restoration
+actually happens: `Transition.restoreSnapshot` (the load-time transition) clears
+the authority, so a persisted — or fabricated — passing record still cannot
+revive authority from durable storage. Decoding fidelity is not restoration
+authority.
+-}
+decodeOptionalQualificationAuthority : Decoder (Maybe QualificationEvidence)
+decodeOptionalQualificationAuthority =
+    Decode.oneOf
+        [ Decode.field "qualificationAuthority" (Decode.maybe decodeQualificationEvidence)
+        , Decode.succeed Nothing
+        ]
+
+
 
 
 {-| ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03, W3).
@@ -1208,7 +1232,12 @@ decodeWholeModel whole =
                                                     |> Result.mapError Decode.errorToString
                                                     |> Result.andThen
                                                         (\evidence ->
-                                                            Ok (assembleModel head body tail evidence)
+                                                            Decode.decodeValue decodeOptionalQualificationAuthority whole
+                                                                |> Result.mapError Decode.errorToString
+                                                                |> Result.map
+                                                                    (\currentAuthority ->
+                                                                        assembleModel head body tail evidence currentAuthority
+                                                                    )
                                                         )
                                             )
                                 )
@@ -1619,8 +1648,8 @@ resolveQualificationAuthority whole =
                             Err "duplicate qualification requirement field"
 
 
-assembleModel : ModelHead -> ModelBody -> ModelTail -> Maybe QualificationEvidence -> Model
-assembleModel head body tail evidence =
+assembleModel : ModelHead -> ModelBody -> ModelTail -> Maybe QualificationEvidence -> Maybe QualificationEvidence -> Model
+assembleModel head body tail evidence authority =
     { schemaVersion = head.schemaVersion
     , sessionId = head.sessionId
     , taskId = head.taskId
@@ -1655,7 +1684,16 @@ assembleModel head body tail evidence =
     --
     -- The REQUIREMENT is conserved (it is `tail.qualificationRequirement`), so
     -- a restored qualification-required task still requires qualification.
-    , qualificationAuthority = Nothing
+    --
+    -- ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1 (EQI-03-C1,
+    -- W0/W1, conservation): the authority DECODES faithfully from a live
+    -- snapshot, so the kernel can observe its own current authority during a
+    -- transition. The "history, not authority" policy is therefore enforced
+    -- HERE, at the load-time transition, and not in the decoder. Enforcing it
+    -- in the decoder made the authority unobservable to the kernel's own
+    -- `evaluate_completion`, so a genuinely satisfied qualification was
+    -- evaluated as unproven and the run terminated as a qualification dead end.
+    , qualificationAuthority = authority
     , qualificationCoverage = tail.qualificationCoverage
     , allocationTracking = tail.allocationTracking
     , allocationHistoryComplete = tail.allocationHistoryComplete

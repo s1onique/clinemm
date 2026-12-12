@@ -351,6 +351,12 @@ interface DriveOptions {
 	readonly withExecutor: boolean
 	/** The subject the authorized predicate evaluates. */
 	readonly subjectSource: string
+	/**
+	 * When set, the model performs an ACTUAL repair: it writes this source over
+	 * the subject before its final report, so the authorized predicate
+	 * re-executes against the repaired bytes.
+	 */
+	readonly repairSubjectSource?: string
 }
 
 /**
@@ -390,7 +396,10 @@ async function driveRealRuntime(sessionId: string, options: DriveOptions): Promi
 		decomposed: false,
 		selected: false,
 		attested: false,
-		rootAttested: false,
+		rootAttempted: false,
+		rootCommitted: false,
+		rootAttempts: 0,
+		repaired: false,
 		mirrorRevision: 1,
 	}
 	const ledgerTool = createTaskWorkLedgerTool(binding)
@@ -399,8 +408,26 @@ async function driveRealRuntime(sessionId: string, options: DriveOptions): Promi
 	// biome-ignore lint/suspicious/noExplicitAny: see above
 	;(ledgerTool as any).execute = async (input: unknown) => {
 		const output = await originalExecute(input)
-		const reported = /"engineeringRevision":(\d+)/.exec(JSON.stringify(output))
+		const serialized = JSON.stringify(output)
+		// EQI-03-C1 W0 FIXTURE REPAIR: the model mirrors the mutation token the
+		// HOST reported, exactly as a real model does. The completion gate runs
+		// BEFORE each model turn and legitimately commits the authorized
+		// qualification (`record_qualification_evidence`), which ADVANCES the
+		// token between turns. A real model therefore refreshes its mirror from
+		// the settlement it receives — including a `stale_proposal` refusal,
+		// which reports the CURRENT token and the documented next step: inspect,
+		// then resubmit. The predecessor fixture never refreshed, so a single
+		// intervening host commit left its mirror one revision behind and the
+		// parent attestation was refused. This is a FIXTURE precondition, not an
+		// authority defect: the refusal is the correct, actionable protocol.
+		const reported = /"engineeringRevision":(\d+)/.exec(serialized)
 		if (reported) phase.mirrorRevision = Number(reported[1])
+		const settlement = Array.isArray(output) ? output[0] : output
+		const record = settlement as { operation?: string; itemId?: string; disposition?: string } | undefined
+		if (record?.operation === "attest_completion" && (input as { itemId?: string })?.itemId === "root") {
+			phase.rootAttempted = true
+			if (record.disposition === "committed") phase.rootCommitted = true
+		}
 		return output
 	}
 
@@ -435,8 +462,15 @@ async function driveRealRuntime(sessionId: string, options: DriveOptions): Promi
 				expectedRevision: phase.mirrorRevision,
 			}))
 		}
-		if (!phase.rootAttested) {
-			phase.rootAttested = true
+		if (!phase.rootCommitted) {
+			// The PARENT attestation. The gate may have advanced the token
+			// between turns; the mirror was refreshed from the settlement the
+			// host actually returned, so a resubmission carries the CURRENT
+			// token. Bounded: a repeated stale refusal must not loop forever.
+			phase.rootAttempts += 1
+			if (phase.rootAttempts > 4) {
+				throw new Error("the fixture exhausted its bounded parent-attestation retries")
+			}
 			return toolCall(`attest-root-${index}`, "task_work_ledger", () => ({
 				operation: "attest_completion",
 				itemId: "root",
@@ -444,6 +478,14 @@ async function driveRealRuntime(sessionId: string, options: DriveOptions): Promi
 				evidenceRefs: [SETTLED_REPORT_FILE],
 				expectedRevision: phase.mirrorRevision,
 			}))
+		}
+		// THE ACTUAL REPAIR: the model writes a CORRECT subject over the failing
+		// bytes, so the next authorized invocation evaluates the repaired
+		// subject. This is a real workspace mutation, not a fabricated verdict.
+		if (options.repairSubjectSource !== undefined && !phase.repaired) {
+			phase.repaired = true
+			fs.writeFileSync(path.join(workspace, SUBJECT_PATH), options.repairSubjectSource, "utf8")
+			return partialCompletion("THE-REPAIR-REPORT: the subject was repaired; the authorized suite will be re-executed.")
 		}
 		// The model produces its FINAL REPORT (a text-only turn). The runtime's
 		// own completion-rejection point then consults the REAL completion
@@ -515,7 +557,11 @@ async function driveRealRuntime(sessionId: string, options: DriveOptions): Promi
 		.flatMap((message) => (message.content ?? []).filter((part) => part.type === "text").map((part) => part.text ?? ""))
 
 	const committedModel = binding.coordinator.model() as unknown as Record<string, unknown>
-	const recordedEvidence = committedModel.qualificationEvidence as { outcome?: string } | null | undefined
+	// EQI-03-C1 W0: the POSITIVE witness reads the CURRENT AUTHORITY — the
+	// host's own in-process observation that carries applicability — not a
+	// historical record. A restored or stale record can never read as
+	// satisfied here.
+	const currentAuthority = committedModel.qualificationAuthority as { outcome?: string } | null | undefined
 
 	return {
 		status: typeof result?.status === "string" ? result.status : (snapshot.status ?? null),
@@ -527,7 +573,7 @@ async function driveRealRuntime(sessionId: string, options: DriveOptions): Promi
 			.items.map((entry) => `${entry.itemId}=${entry.state}`)
 			.join(","),
 		qualificationRequirement: committedModel.qualificationRequirement as string | undefined,
-		qualificationStatus: recordedEvidence?.outcome === "pass" ? "satisfied" : "unproven",
+		qualificationStatus: currentAuthority?.outcome === "pass" ? "satisfied" : "unproven",
 		modelInvocations: model.requests.length,
 	}
 }
@@ -567,6 +613,42 @@ describe("W4 — THE COMPOSED RUNTIME QUALIFICATION LIFECYCLE", () => {
 		// "Your turn" handoff a successfully completed run produces.
 		expect(h.tracker.currentPhase).toBe("awaiting_followup")
 		expect(h.phaseWrites().map((w) => w.phase)).toEqual(["awaiting_followup"])
+	}, 240_000)
+
+	it("B — an ACTUAL predicate failure is repaired and then reaches QUALIFIED runtime completion", async () => {
+		const outcome = await driveRealRuntime("1797042272226_eqi03w4_repaired", {
+			qualificationEnabled: true,
+			withExecutor: true,
+			// It STARTS failing: the negative control is the real subject.
+			subjectSource: WRONG_SUBJECT,
+			// The model then performs a REAL repair of the workspace subject.
+			repairSubjectSource: CORRECT_SUBJECT,
+		})
+
+		// The operator-facing activation reached the committed model.
+		expect(outcome.qualificationRequirement).toBe("executable_qualification_required")
+
+		// EVERY obligation was discharged.
+		expect(outcome.ledgerState).toContain(`${ITEM}=attested`)
+		expect(outcome.ledgerState).toContain("root=attested")
+
+		// The repair changed the subject, a FRESH authorized invocation ran
+		// against the repaired bytes, and the qualification became satisfied
+		// through the CURRENT authority.
+		expect(outcome.qualificationStatus).toBe("satisfied")
+
+		// THE ACTUAL RUNTIME REACHED ITS SUCCESSFUL TERMINAL STATUS — it did not
+		// terminate as a dead end.
+		expect(outcome.status).toBe("completed")
+		expect(outcome.reason ?? "").not.toContain(TWL_QUALIFICATION_DEAD_END_PREFIX)
+
+		// The model's repair report survived, and the PRODUCTION terminal
+		// translation committed the incumbent handoff phase.
+		expect(outcome.assistantTexts.join("\n")).toContain("THE-REPAIR-REPORT")
+		const h = makeHarness("1797042272226_eqi03w4_repaired")
+		const delivered = await deliverRuntimeEvents(h, outcome.runtimeEvents, h.activeSessionId)
+		expect(delivered.terminalReason).toBe("completed")
+		expect(h.tracker.currentPhase).toBe("awaiting_followup")
 	}, 240_000)
 
 	it("C — a REPAIRABLE qualification failure permits productive continuation, not premature termination", async () => {

@@ -696,6 +696,28 @@ restoreSnapshot snapshot model =
                     ( { upgraded
                         | activeItemId = Nothing
                         , suspended = True
+                        -- ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1
+                        -- (EQI-03-C1, W0/W1): A RESTORATION CARRIES HISTORY, NOT
+                        -- AUTHORITY — and THIS load-time transition is where that
+                        -- policy is enforced.
+                        --
+                        -- The historical record (`qualificationEvidence`) is
+                        -- conserved exactly as the snapshot carried it, so
+                        -- nothing is rewritten. The CURRENT authority is cleared,
+                        -- so a persisted — or fabricated — passing record can
+                        -- never revive authority from durable storage: the
+                        -- qualification stays UNPROVEN until the host runs the
+                        -- authorized predicate again in THIS process and records
+                        -- an applicable passing observation.
+                        --
+                        -- It is enforced HERE rather than in the snapshot
+                        -- decoder because the decoder must stay the exact
+                        -- inverse of the encoder: a LIVE snapshot handed back to
+                        -- the kernel for another transition has to carry its
+                        -- authority, otherwise the kernel can never observe its
+                        -- own current authority and `qualificationStatusFor`
+                        -- degrades to Unproven on every evaluation.
+                        , qualificationAuthority = Nothing
                         -- ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01: from this
                         -- restore onward the allocation-boundary counters ARE
                         -- maintained. `allocationHistoryComplete` is left as

@@ -395,6 +395,89 @@ export async function produceExecutableQualificationEvidence(
 
 /**
  * ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1 (EQI-03-C1,
+ * W2): CONSUME THE RESULT OF THE SAME INVOCATION.
+ *
+ * A pending observation is NOT a lost result. When the producer's bounded wait
+ * expires, it returns `pending` — the authorized invocation is still running —
+ * and this function observes the TERMINAL record of THAT SAME job through the
+ * incumbent manager.
+ *
+ * WHAT IT PRESERVES (and why it is not a second invocation)
+ * ---------------------------------------------------------
+ *   - the INVOCATION IDENTITY is the pending observation's own `invocationId`,
+ *     so the result consumed is the result of the invocation that was already
+ *     in flight — never a fresh one;
+ *   - the SUBJECT IDENTITY is carried VERBATIM from the pending observation,
+ *     so it names the bytes that WERE evaluated. It is deliberately NOT
+ *     recomputed from the live workspace: a subject mutated during the
+ *     invocation must keep producing an observation bound to the evaluated
+ *     bytes, so the applicability consumer can still see the mismatch and
+ *     refuse the credit (EQI-03-C1 W1 C2).
+ *
+ * An unavailable or failing terminal record is classified exactly as the
+ * producer classifies it, and only the trusted producer mints the capability,
+ * so a resumed observation is as authenticated as a freshly produced one.
+ */
+export async function observeExecutableQualificationInvocation(input: {
+	/** The PENDING observation whose invocation is to be resumed. */
+	readonly evidence: TWLExecutableQualificationEvidence
+	/** The incumbent execution authority that owns the invocation. */
+	readonly manager: CommandJobManager
+	/** How long to wait for the same invocation's terminal record. */
+	readonly waitBudgetMs: number
+}): Promise<TWLExecutableQualificationEvidence> {
+	const base = input.evidence
+	const invocationId = base.invocationId
+	// An observation with no invocation is not the result of anything and
+	// cannot be resumed.
+	if (typeof invocationId !== "string" || invocationId.length === 0) return base
+
+	let terminal: { state: string; exitCode: number | undefined; stdout: string } | null = null
+	try {
+		const status = await input.manager.status({ jobId: invocationId, waitMs: input.waitBudgetMs })
+		if (status.ok) {
+			terminal = {
+				state: status.snapshot.state,
+				exitCode: status.snapshot.exitCode,
+				stdout: String(status.snapshot.stdout ?? ""),
+			}
+		}
+	} catch {
+		terminal = null
+	}
+
+	if (terminal === null) {
+		// The invocation's terminal record could not be observed. That is
+		// `unavailable`, never a pass, and it keeps the SAME invocation
+		// identity so the route stays identifiable.
+		return {
+			...base,
+			outcome: "unavailable",
+			terminalState: "terminal_observation_unavailable",
+			exitCode: undefined,
+		}
+	}
+
+	const outcome: TWLExecutablePredicateOutcome = classifyObservedExecution(terminal.state, terminal.exitCode)
+	if (outcome === "fail") {
+		Logger.warn(
+			`[TWL] the resumed authorized executable qualification predicate did not pass (state=${terminal.state}, exitCode=${terminal.exitCode}): ${terminal.stdout.slice(0, 2000)}`,
+		)
+	}
+
+	const observation: TWLExecutableQualificationEvidence = {
+		...base,
+		evidenceId: `${base.predicateId}:${base.taskId}:${invocationId}`,
+		outcome,
+		exitCode: terminal.exitCode,
+		terminalState: terminal.state,
+	}
+	mintProducerCapability(observation)
+	return observation
+}
+
+/**
+ * ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1 (EQI-03-C1,
  * W3): CLASSIFY THE OBSERVED EXECUTION.
  *
  * It maps the HOST-OBSERVED job state and exit status onto the observed
