@@ -2499,6 +2499,52 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 					// so no prose is appended outside the JSON and no
 					// incumbent key is renamed, removed or re-typed
 					// (ACA §I11).
+					// ACT-CLINEMM-ASYNC-COMMAND-AFFORDANCE-01-CORRECTION-01
+					// (ACA-01-C1, W2 — NOTIFICATION CONSERVATION):
+					// This running branch is REACHABLE for NOTIFY-OWNED operations
+					// as well as ordinary ones — the notify marker is registered
+					// earlier in the same `start.state === "running"` branch
+					// (vscode-run-commands-tool.ts:1949) and there is NO
+					// notify-specific early return before this envelope. The
+					// incumbent notification contract (command-status-tool.ts:284-288)
+					// states that for a notify-owned job `command_status` reports
+					// `notification=pending` and the model should "continue with other
+					// work rather than re-waiting in a loop", because the background
+					// completion notification is the terminal-completion authority.
+					//
+					// The UNCONDITIONAL "keep waiting on the same job id" wording would
+					// therefore instruct a notify-owned job's model to repeatedly await
+					// a job for which a notification is pending — contradicting that
+					// incumbent contract. The continuation advice is consequently
+					// CONDITIONAL on whether THIS job is notification-owned, and it
+					// refers to the EXISTING `notification=pending` contract instead of
+					// introducing a new notification-state derivation.
+					//
+					// `notifyRequested` is the incumbent launch-time
+					// notification-ownership decision already computed above (line 1262)
+					// — this correction derives NO new notification state, and it
+					// changes no command manager, coordinator, ownership, deadline,
+					// cancellation, notification arbitration, AOL eligibility, TWL or
+					// stagnation authority.
+					const notificationOwned = notifyRequested
+					const awaitInstruction =
+						"The command is still running; its terminal outcome is not established yet. " +
+						"If you need its result, await this existing job with command_status using " +
+						`{"jobId":"${start.jobId}","waitMs":${MAX_STATUS_WAIT_MS}} — ` +
+						"do not relaunch the command merely to obtain its result. " +
+						"The bounded wait may return running again; if so, keep waiting on the same job id. " +
+						"Continue other independent authorized work while the command runs."
+					// The notify-owned variant must NOT instruct the model to repeatedly
+					// await a job whose completion notification is pending — under the
+					// incumbent `notification=pending` contract the notification (not
+					// the model) is the terminal-completion authority.
+					const notificationAwareInstruction = notificationOwned
+						? "The command is still running; its terminal outcome is not established yet. " +
+							"This job is notification-owned: command_status reports notification=pending for it, " +
+							"so a background completion WILL notify you — do not repeatedly await this job; " +
+							"continue with other independent authorized work and let the notification deliver the result. " +
+							"do not relaunch the command merely to obtain its result."
+						: awaitInstruction
 					const runningPayload = {
 						status: "running" as const,
 						jobId: start.jobId,
@@ -2511,13 +2557,7 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 							tool: "command_status",
 							jobId: start.jobId,
 							waitMs: MAX_STATUS_WAIT_MS,
-							instruction:
-								"The command is still running; its terminal outcome is not established yet. " +
-								"If you need its result, await this existing job with command_status using " +
-								`{"jobId":"${start.jobId}","waitMs":${MAX_STATUS_WAIT_MS}} — ` +
-								"do not relaunch the command merely to obtain its result. " +
-								"The bounded wait may return running again; if so, keep waiting on the same job id. " +
-								"Continue other independent authorized work while the command runs.",
+							instruction: notificationAwareInstruction,
 						},
 					}
 					return JSON.stringify(runningPayload)
