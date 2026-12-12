@@ -851,7 +851,29 @@ export function buildRunCommandsDescription(
 		environmentNote +
 		"Commands should be properly shell-escaped and targeted to avoid error or timeout. Include multiple commands in the same call when they are independent complete shell commands and safe to run concurrently; multiline scripts and heredocs must be a single command string. When independent reads, searches, or edits are also needed, call those tools in the same response. " +
 		`Output beyond ~${Math.round(MAX_COMMAND_OUTPUT_CHARS / 1000)}k characters is middle-truncated (start and end preserved); pipe through grep/head/tail when you need specific sections of large output. ` +
-		"For long-running commands, run them in background and redirect output to a tmp file that you can read from later."
+		"For long-running commands, run them in background and redirect output to a tmp file that you can read from later. " +
+		// ACT-CLINEMM-ASYNC-COMMAND-AFFORDANCE-01 (ACA-01) / W2.4:
+		// The external-condition instruction.
+		//
+		// A shell command and an EXTERNAL operation are different
+		// lifecycle objects: `kubectl get pod` exits successfully while
+		// the image pull it started is still outstanding. Repeated short
+		// queries can therefore all succeed while producing no new
+		// external-state evidence — the polling cost lands on the model
+		// rather than on the command.
+		//
+		// This instruction recommends a native bounded wait or a
+		// supervised, rate-limited condition check over repeated
+		// immediate shell queries. It deliberately prescribes no
+		// universal polling interval and no Kubernetes-specific runtime
+		// behavior: the predicate must match the actual engineering
+		// obligation, and the wait must stay within the actual host
+		// execution ceiling.
+		//
+		// It does NOT replace the per-job await affordance carried by
+		// the running result itself, and it does NOT authorize work
+		// outside the task's own admission authority.
+		"When waiting for an external condition (a deployment, a service, a build artifact, a resource), prefer a native bounded wait or a supervised, rate-limited condition check over repeated immediate shell queries — repeated short queries can each succeed while producing no new evidence. Keep the wait within the operation's actual host deadline, and await an already-running command through its own job id instead of re-running it."
 	);
 }
 

@@ -52,6 +52,7 @@ import {
 	DEFAULT_EXECUTION_DEADLINE_MS,
 	DEFAULT_WAIT_BUDGET_MS,
 	MAX_RESPONSE_OUTPUT_CHARS,
+	MAX_STATUS_WAIT_MS,
 } from "./command-job-manager"
 import { triggerExtensionHostAllocationProfilerOnFirstQualifyingJob } from "./extension-host-allocation-profiler"
 import { triggerExtensionHostCpuProfilerOnFirstQualifyingJob } from "./extension-host-cpu-profiler"
@@ -2465,6 +2466,39 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 							// affects command execution.
 						}
 					})
+					// ACT-CLINEMM-ASYNC-COMMAND-AFFORDANCE-01 (ACA-01):
+					// the CONTEXTUAL await affordance.
+					//
+					// The incumbent running envelope carries the
+					// authoritative job identity, but nothing told the
+					// model that the identity can be AWAITED. The model
+					// therefore had no local, cheap pointer to the
+					// incumbent bounded-wait mechanism and could
+					// re-launch the same operation merely to obtain its
+					// result. This attaches that pointer HERE — at the
+					// seam that already produces the running result —
+					// rather than adding another instruction layer or a
+					// new tool.
+					//
+					// The guidance is HOST-GENERATED and derived ONLY
+					// from trusted host state:
+					//   - the AUTHORITATIVE `start.jobId` (the identity the
+					//     manager produced — never derived from model
+					//     text, stdout, or a guess), and
+					//   - the INCUMBENT observation ceiling
+					//     `MAX_STATUS_WAIT_MS` (the same constant
+					//     `command_status` clamps to — so this introduces
+					//     no second timeout authority).
+					//
+					// The subprocess's stdout/stderr are UNTRUSTED result
+					// data and are NEVER interpolated into this guidance
+					// (ACA §I13).
+					//
+					// The payload stays ONE complete JSON object: the
+					// incumbent consumers parse the whole result string,
+					// so no prose is appended outside the JSON and no
+					// incumbent key is renamed, removed or re-typed
+					// (ACA §I11).
 					const runningPayload = {
 						status: "running" as const,
 						jobId: start.jobId,
@@ -2472,6 +2506,19 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 						deadlineRemainingMs: start.deadlineRemainingMs,
 						outputTruncated: start.outputTruncated,
 						stdout: start.stdout,
+						// The actionable continuation affordance.
+						await: {
+							tool: "command_status",
+							jobId: start.jobId,
+							waitMs: MAX_STATUS_WAIT_MS,
+							instruction:
+								"The command is still running; its terminal outcome is not established yet. " +
+								"If you need its result, await this existing job with command_status using " +
+								`{"jobId":"${start.jobId}","waitMs":${MAX_STATUS_WAIT_MS}} — ` +
+								"do not relaunch the command merely to obtain its result. " +
+								"The bounded wait may return running again; if so, keep waiting on the same job id. " +
+								"Continue other independent authorized work while the command runs.",
+						},
 					}
 					return JSON.stringify(runningPayload)
 				}
