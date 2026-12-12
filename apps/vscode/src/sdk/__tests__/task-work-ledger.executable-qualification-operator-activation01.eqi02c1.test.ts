@@ -36,10 +36,16 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest"
 import {
 	bindSessionExecutionPolicy,
 	clearSessionExecutionPolicy,
+	isQualificationAdmissionIncompatible,
 	resolveEffectiveExecutionPolicy,
+	TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER,
 } from "../task-work-ledger/activation-policy"
 import { TWL_QUALIFICATION_EXECUTABLE_REQUIRED, TWL_QUALIFICATION_NONE } from "../task-work-ledger/contracts"
-import { attachTaskWorkLedgerForStartedSession } from "../task-work-ledger/session-host"
+import {
+	attachTaskWorkLedgerForStartedSession,
+	disposeTaskWorkLedgerBinding,
+	taskWorkLedgerCompletionHold,
+} from "../task-work-ledger/session-host"
 
 const tempRoots: string[] = []
 
@@ -138,6 +144,142 @@ describe("W2 — THE OPERATOR-FACING ACTIVATION PATH (F03)", () => {
 		expect(durable.qualificationRequirement).toBe(TWL_QUALIFICATION_EXECUTABLE_REQUIRED)
 
 		ledger.dispose()
+		clearSessionExecutionPolicy(sessionId)
+	})
+
+	test("an EXPLICIT qualification activation is REFUSED when the ledger is DISABLED", async () => {
+		// ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03, W0).
+		//
+		// THE RED (the predecessor defect): the qualification requirement is
+		// carried by the ledger's committed model, so a qualification request
+		// without an enabled ledger has NO carrier and NO enforcement mechanism.
+		// The predecessor silently DROPPED the operator's requirement: the
+		// admission seam returned `null` — indistinguishable from "TWL disabled" —
+		// and nothing anywhere reported the loss.
+		//
+		// THE GREEN (the bounded correction): the composition is explicitly
+		// REFUSED through the actual production admission seam, and the refusal
+		// is OBSERVABLE — it is recorded through the incumbent
+		// attachment-requirement mechanism, so the completion gate HOLDS instead
+		// of failing open, and the reason names the missing prerequisite.
+		const workspace = tempRoot("incompatible")
+		const sessionsDir = tempRoot("incompatible-sessions")
+		const sessionId = "session-incompatible-admission"
+
+		// THE OPERATOR ACT: qualification is requested, the ledger is not enabled.
+		process.env[SWITCH] = "1"
+		delete process.env[ENABLE_SWITCH]
+
+		// The resolved policy is INDEPENDENT: the request is preserved, and the
+		// ledger's own enablement is a separate authority the operator did not
+		// grant. The host does NOT silently enable the ledger.
+		const policy = resolveEffectiveExecutionPolicy({})
+		expect(policy.executableQualification.enabled).toBe(true)
+		expect(policy.taskWorkLedger.enabled).toBe(false)
+		expect(isQualificationAdmissionIncompatible(policy)).toBe(true)
+
+		// THE ACTUAL PRODUCTION ADMISSION SEAM.
+		bindSessionExecutionPolicy(sessionId, policy)
+		const binding = await attachTaskWorkLedgerForStartedSession({
+			sessionId,
+			objective: "Execute the qualification suite and report the observed result.",
+			mode: "act",
+			sessionsDir,
+			workspaceRoots: [workspace],
+		})
+
+		// NO ledger was attached — the ledger was never enabled, and the host did
+		// not enable it on the operator's behalf.
+		expect(binding).toBeNull()
+
+		// NO durable ledger was created: the incompatible composition never
+		// reached the kernel.
+		expect(fs.existsSync(path.join(sessionsDir, `${sessionId}.work-ledger.json`))).toBe(false)
+
+		// THE REFUSAL IS OBSERVABLE, NOT SILENT. The completion gate consults
+		// this exact mechanism, so the session HOLDS completion instead of
+		// failing open — and the recorded reason names the missing
+		// prerequisite.
+		const hold = await taskWorkLedgerCompletionHold(sessionId)
+		expect(hold).toBeDefined()
+		expect(hold ?? "").toContain(TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER)
+
+		clearSessionExecutionPolicy(sessionId)
+	})
+
+	test("a RESTORED qualification-required session does NOT resume through a ledger-disabled route", async () => {
+		// ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03, W0).
+		//
+		// A session whose DURABLE ledger already carries the qualification
+		// requirement must not resume through a ledger-disabled route merely
+		// because the environment changed. The persisted requirement is the
+		// session's OWN engineering authority, so the ledger must stay enabled
+		// for it — and if the operator turned the ledger off while the
+		// qualification requirement is still in force, the INCOMPATIBLE
+		// composition is refused.
+		const workspace = tempRoot("restored")
+		const sessionsDir = tempRoot("restored-sessions")
+		const sessionId = "session-restored-qualification"
+
+		// ESTABLISH the qualification requirement durably: the ledger is enabled
+		// and the operator requires qualification.
+		process.env[ENABLE_SWITCH] = "1"
+		process.env[SWITCH] = "1"
+		bindSessionExecutionPolicy(sessionId, resolveEffectiveExecutionPolicy({}))
+		const established = await attachTaskWorkLedgerForStartedSession({
+			sessionId,
+			objective: "Execute the qualification suite and report the observed result.",
+			mode: "act",
+			sessionsDir,
+			workspaceRoots: [workspace],
+		})
+		expect(established).not.toBeNull()
+		expect((established as NonNullable<typeof established>).coordinator.model().qualificationRequirement).toBe(
+			TWL_QUALIFICATION_EXECUTABLE_REQUIRED,
+		)
+		;(established as NonNullable<typeof established>).dispose()
+		// The PRODUCTION disposal seam releases the registry entry, so the
+		// restored admission below really is a fresh admission of a session
+		// that only exists DURABLY.
+		disposeTaskWorkLedgerBinding(sessionId)
+		clearSessionExecutionPolicy(sessionId)
+
+		// The DURABLE sidecar really carries the requirement.
+		const durable = JSON.parse(fs.readFileSync(path.join(sessionsDir, `${sessionId}.work-ledger.json`), "utf8")) as Record<
+			string,
+			unknown
+		>
+		expect(durable.qualificationRequirement).toBe(TWL_QUALIFICATION_EXECUTABLE_REQUIRED)
+
+		// THE ENVIRONMENT CHANGED: the operator turned the ledger off. The
+		// qualification requirement is still in force — it is the session's own
+		// persisted authority, not a fresh request.
+		//
+		// A genuine RESTART has no in-process session decision, so the policy is
+		// resolved from the ENVIRONMENT at the identity boundary. The host must
+		// not admit the session on a ledger-disabled route.
+		clearSessionExecutionPolicy(sessionId)
+		delete process.env[ENABLE_SWITCH]
+		process.env[SWITCH] = "1"
+		bindSessionExecutionPolicy(sessionId, resolveEffectiveExecutionPolicy({}))
+
+		// THE ACTUAL PRODUCTION ADMISSION SEAM, on the restored session.
+		const restored = await attachTaskWorkLedgerForStartedSession({
+			sessionId,
+			objective: "Continue the qualification suite.",
+			mode: "act",
+			sessionsDir,
+			workspaceRoots: [workspace],
+		})
+
+		// REFUSED: the session does not resume on a ledger-disabled route.
+		expect(restored).toBeNull()
+
+		// AND THE REFUSAL IS OBSERVABLE.
+		const hold = await taskWorkLedgerCompletionHold(sessionId)
+		expect(hold).toBeDefined()
+		expect(hold ?? "").toContain(TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER)
+
 		clearSessionExecutionPolicy(sessionId)
 	})
 

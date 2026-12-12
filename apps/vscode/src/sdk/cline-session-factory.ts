@@ -88,6 +88,7 @@ import type { SdkSessionHost } from "./session-host"
 import {
 	bindSessionExecutionPolicy,
 	type EffectiveExecutionPolicy,
+	isQualificationAdmissionIncompatible,
 	resolveEffectiveExecutionPolicy,
 } from "./task-work-ledger/activation-policy"
 import { composeTaskWorkLedgerBeforeModel } from "./task-work-ledger/before-model-composition"
@@ -1291,9 +1292,34 @@ async function resolveTaskWorkLedgerAttachment(input: {
 	policy?: EffectiveExecutionPolicy
 }): Promise<TWLRecoveryAttachment | null> {
 	const sessionId = input.sessionId?.trim()
-	const requested = input.policy
-		? input.policy.taskWorkLedger.enabled
-		: resolveEffectiveExecutionPolicy({}).taskWorkLedger.enabled
+	const policy = input.policy ?? resolveEffectiveExecutionPolicy({})
+	const requested = policy.taskWorkLedger.enabled
+
+	// ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03, W0):
+	// THE INCOMPATIBLE-ADMISSION REFUSAL AT THE SESSION-CONFIG SEAM.
+	//
+	// This seam decides whether the ledger OWNS this activation, and it is the
+	// first production caller of the qualification authority. The qualification
+	// REQUIREMENT is carried by the ledger's committed model, so a
+	// qualification request without an enabled ledger has no carrier and no
+	// enforcement mechanism at all.
+	//
+	// The two operator switches stay INDEPENDENT — the host does not silently
+	// enable the ledger on the operator's behalf — but the INCOMPATIBLE
+	// composition is REFUSED explicitly instead of silently losing the
+	// operator's requirement.
+	//
+	// The refusal is expressed through the incumbent attachment vocabulary:
+	// `{ attached: false, expected: true }` means "this session HAS ledger
+	// authority, and it could not be established". That is exactly the state:
+	// the qualification authority exists and could not be carried.
+	if (isQualificationAdmissionIncompatible(policy)) {
+		Logger.error(
+			`[TWL] refusing to admit session ${sessionId ?? "(unallocated)"}: the executable-qualification requirement ` +
+				`was requested, but the task work ledger is not enabled, so the qualification authority has no carrier`,
+		)
+		return { attached: false, expected: true }
+	}
 
 	// A3: inspect EXISTING DURABLE TWL AUTHORITY first, INDEPENDENT of the
 	// operator flag. A task whose ledger was initialized is a TWL task; turning

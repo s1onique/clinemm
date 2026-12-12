@@ -39,7 +39,13 @@ import {
 	installHepTwlAllocationShadow,
 	publishHepTwlAllocationShadowReceiptToFlightRecorder,
 } from "../hep-twl-allocation-shadow"
-import { peekSessionExecutionPolicy, resolveEffectiveExecutionPolicy, settleSessionExecutionPolicy } from "./activation-policy"
+import {
+	isQualificationAdmissionIncompatible,
+	peekSessionExecutionPolicy,
+	resolveEffectiveExecutionPolicy,
+	settleSessionExecutionPolicy,
+	TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER,
+} from "./activation-policy"
 import { TWL_ALLOCATION_ELIGIBILITY_PROXY_LIMITATIONS } from "./allocation-advisory"
 import {
 	buildTwlAllocationEvidence,
@@ -178,6 +184,44 @@ type TWLAttachmentRequirement = {
 }
 
 const requirement = new Map<string, TWLAttachmentRequirement>()
+
+/**
+ * ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03, W0):
+ * whether a DURABLE ledger carries the executable-qualification REQUIREMENT.
+ *
+ * This reads the PERSISTED authority of a restored session, so a session that
+ * was admitted with a qualification requirement cannot later resume through a
+ * ledger-disabled route merely because the environment changed.
+ *
+ * It is deliberately CONSERVATIVE in both directions:
+ *
+ *   - an EXPLICIT `none` is an explicit LEGACY session: it does not require
+ *     qualification, and the admission seam must leave it exactly as it was;
+ *   - an ABSENT `qualificationRequirement` field means a pre-EQI-02 ledger, and
+ *     such a session is also LEGACY (`none`) — it is not qualification-required;
+ *   - an UNREADABLE ledger is NOT a qualification-required session, because the
+ *     admission seam's own `expected` computation already treats an unreadable
+ *     ledger as an already-initialized task and fails closed there.
+ *
+ * IMPORTANT: the `qualificationCoverage` marker is a plain `Bool` that the
+ * kernel ENCODES ON EVERY SNAPSHOT, so it carries no information about whether
+ * THIS session requires qualification. An earlier revision of this function
+ * treated `qualificationCoverage === true` as "corrupted, therefore
+ * qualification-required", which wrongly classified every LEGACY session as
+ * qualification-required and broke the incumbent "restoring an existing ledger
+ * after a model change conserves authority" conservation witness
+ * (task-work-ledger.model-defaults01.test.ts, witness F). Only the EXPLICIT
+ * requirement value is authority; the coverage marker is not.
+ */
+function restoredLedgerRequiresQualification(inspector: SidecarTWLSnapshotStore, sessionId: string): boolean {
+	try {
+		const snapshot = inspector.read(sessionId)
+		if (!snapshot) return false
+		return snapshot.qualificationRequirement === TWL_QUALIFICATION_EXECUTABLE_REQUIRED
+	} catch {
+		return false
+	}
+}
 
 /**
  * ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01 (W1/W2) — the LAST
@@ -2583,6 +2627,57 @@ export async function attachTaskWorkLedgerForStartedSession(
 		expected = inspector.read(sessionId) !== null || inspector.hasInitializationMarker?.(sessionId) === true
 	} catch {
 		expected = true
+	}
+	// ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03, W0):
+	// THE RESTORED-SESSION AUTHORITY ENFORCEMENT.
+	//
+	// A session whose DURABLE ledger already carries the qualification
+	// requirement must not resume through a ledger-disabled route merely
+	// because the environment changed. The persisted requirement is the
+	// session's own engineering authority, so the ledger must stay enabled for
+	// it — and if the operator has turned the ledger off while the
+	// qualification requirement is still in force, the INCOMPATIBLE
+	// composition is refused (the same explicit refusal as above).
+	//
+	// A restored ledger that carries NO qualification requirement is unaffected:
+	// this only governs a session whose persisted authority requires it.
+	const restoredQualificationRequired = expected && restoredLedgerRequiresQualification(inspector, sessionId)
+	if (restoredQualificationRequired && !policy.taskWorkLedger.enabled) {
+		requirement.set(sessionId, {
+			required: true,
+			reason: TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER,
+		})
+		Logger.error(
+			`[TWL] refusing to admit session ${sessionId}: its durable ledger requires executable qualification, ` +
+				`but the task work ledger is not enabled, so the qualification authority has no carrier`,
+		)
+		return null
+	}
+	// ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03, W0):
+	// THE INCOMPATIBLE-ADMISSION REFUSAL.
+	//
+	// The qualification REQUIREMENT is carried by the ledger's committed model,
+	// so a qualification request without an enabled ledger has no carrier and no
+	// enforcement mechanism at all. The two operator switches stay INDEPENDENT —
+	// the host does not silently enable the ledger on the operator's behalf —
+	// but the INCOMPATIBLE composition must be REFUSED explicitly instead of
+	// silently losing the operator's requirement.
+	//
+	// The refusal is an EXPLICIT, non-silent outcome recorded through the
+	// incumbent attachment-requirement mechanism: the session is NOT admitted as
+	// a qualified task, and the recorded reason names the missing prerequisite.
+	// A caller can therefore observe the refusal instead of mistaking it for
+	// "TWL disabled".
+	if (isQualificationAdmissionIncompatible(policy)) {
+		requirement.set(sessionId, {
+			required: true,
+			reason: TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER,
+		})
+		Logger.error(
+			`[TWL] refusing to admit session ${sessionId}: the executable-qualification requirement was requested, ` +
+				`but the task work ledger is not enabled, so the qualification authority has no carrier`,
+		)
+		return null
 	}
 	if (!requested && !expected) {
 		requirement.set(sessionId, { required: false, reason: "twl_not_requested_and_no_durable_ledger" })

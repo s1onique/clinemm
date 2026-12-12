@@ -249,6 +249,43 @@ function resolveSetting(
  * Total apart from reading the (read-only) environment. A malformed or unknown
  * identity resolves to the disabled fallback.
  */
+/**
+ * ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03, W0):
+ * THE INCOMPATIBLE-ADMISSION COMPOSITION.
+ *
+ * The executable-qualification REQUIREMENT is carried by the task work ledger:
+ * the ledger's committed model owns `qualificationRequirement`, and the
+ * completion gate reads the qualification status from that committed model.
+ * So a qualification requirement WITHOUT an enabled ledger has NO carrier and
+ * NO enforcement mechanism at all.
+ *
+ * The two operator switches stay INDEPENDENT (the operator may legitimately
+ * require qualification for a session whose ledger is off — the ledger is what
+ * OWNS the engineering state, while qualification is a separate authority), so
+ * the composition must NOT silently enable the ledger on the operator's behalf
+ * and must NOT silently drop the qualification request.
+ *
+ * Instead the composition is EXPLICITLY REFUSED through the incumbent host
+ * mechanism: the session is not admitted as a qualified task, and the reason
+ * names the missing prerequisite.
+ *
+ * The reason vocabulary follows the incumbent `TWLAttachmentRequirement.reason`
+ * convention (a lower_snake_case identifier recorded at the attachment seam).
+ */
+export const TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER = "executable_qualification_requires_twl"
+
+/**
+ * Whether the resolved policy asks for a qualification requirement that has NO
+ * carrier.
+ *
+ * True exactly when the qualification requirement is requested AND the ledger
+ * that would carry it is not enabled. It is a pure function of the EFFECTIVE
+ * policy, so the admission seam and any observer reach the same conclusion.
+ */
+export function isQualificationAdmissionIncompatible(policy: EffectiveExecutionPolicy): boolean {
+	return policy.executableQualification.enabled && !policy.taskWorkLedger.enabled
+}
+
 export function resolveEffectiveExecutionPolicy(identity: ExecutionPolicyIdentity = {}): EffectiveExecutionPolicy {
 	const providerId = normalizeIdentityPart(identity.providerId)
 	const modelId = normalizeIdentityPart(identity.modelId)

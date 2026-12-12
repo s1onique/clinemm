@@ -530,8 +530,41 @@ describe("W2 — THE COMPOSED PRODUCTION-PATH QUALIFICATION TERMINATION", () => 
 
 		// The legacy session reached its own completion outcome and was NOT
 		// terminated by the qualification dead end.
-		expect(outcome.status).not.toBe("aborted")
+		//
+		// ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03, W0):
+		// the assertion is now EXACT rather than merely negative.
+		//
+		// `expect(outcome.status).not.toBe("aborted")` also passed for
+		// "failed", for "idle" and for "running" — it could not distinguish a
+		// genuine legacy COMPLETION from a runtime that never finished at all.
+		// The incumbent successful terminal status is `completed`
+		// (`AgentRunStatus`, sdk/packages/shared/src/agent.ts), so the legacy
+		// conservation claim is now asserted positively: the run genuinely
+		// COMPLETED.
+		expect(outcome.status).toBe("completed")
 		expect(outcome.reason ?? "").not.toContain(TWL_QUALIFICATION_DEAD_END_PREFIX)
+
+		// The exact incumbent COMMITTED TRANSITION is conserved: the terminal
+		// event reason is `completed` and the COMMITTED host phase is
+		// `awaiting_followup` — the incumbent "Your turn" handoff that a
+		// successfully completed run produces.
+		//
+		// This is the "applicable transition conservation" discriminator: the
+		// new hold-reason observation must not introduce an ADDITIONAL or
+		// DIFFERENT committed transition in a legacy session. The predecessor's
+		// negative-only assertion could not see a spurious extra phase write at
+		// all; the exact phase sequence does.
+		//
+		// (The phase is `awaiting_followup`, NOT `completed`: a completed run
+		// hands the turn back to the operator. The aborted qualification run
+		// above commits `resumable` instead — a genuinely different phase, and
+		// the two are not interchangeable.)
+		const h = makeHarness("1797042272226_eqi02c1_legacy")
+		const delivered = await deliverRuntimeEvents(h, outcome.runtimeEvents, h.activeSessionId)
+		expect(delivered.delivered).toBeGreaterThan(0)
+		expect(delivered.terminalReason).toBe("completed")
+		expect(h.tracker.currentPhase).toBe("awaiting_followup")
+		expect(h.phaseWrites().map((w) => w.phase)).toEqual(["awaiting_followup"])
 	})
 
 	it("an EXPLICIT qualification activation is NOT silently dropped when TWL is DISABLED", async () => {
