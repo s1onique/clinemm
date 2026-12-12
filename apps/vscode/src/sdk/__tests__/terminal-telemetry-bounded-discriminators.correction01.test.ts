@@ -529,6 +529,7 @@ describe("W2.6 — activation-policy fixtures are isolatable", () => {
 		bindSessionExecutionPolicy(SUBJECT_SESSION, {
 			taskWorkLedger: { enabled: true, source: "environment" },
 			semanticAttestation: { enabled: false, source: "disabled_default" },
+			executableQualification: { enabled: false, source: "disabled_default" },
 			providerId: null,
 			modelId: null,
 		})

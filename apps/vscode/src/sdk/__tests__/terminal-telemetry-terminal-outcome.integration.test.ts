@@ -255,6 +255,7 @@ describe("C/D/E — activation authority and snapshot availability", () => {
 		bindSessionExecutionPolicy(SESSION_ID, {
 			taskWorkLedger: { enabled: false, source: "disabled_default" },
 			semanticAttestation: { enabled: false, source: "disabled_default" },
+			executableQualification: { enabled: false, source: "disabled_default" },
 			providerId: null,
 			modelId: null,
 		})
@@ -265,6 +266,7 @@ describe("C/D/E — activation authority and snapshot availability", () => {
 		bindSessionExecutionPolicy(SESSION_ID, {
 			taskWorkLedger: { enabled: true, source: "environment" },
 			semanticAttestation: { enabled: false, source: "disabled_default" },
+			executableQualification: { enabled: false, source: "disabled_default" },
 			providerId: null,
 			modelId: null,
 		})
@@ -294,6 +296,7 @@ describe("C/D/E — activation authority and snapshot availability", () => {
 		bindSessionExecutionPolicy(SESSION_ID, {
 			taskWorkLedger: { enabled: true, source: "environment" },
 			semanticAttestation: { enabled: false, source: "disabled_default" },
+			executableQualification: { enabled: false, source: "disabled_default" },
 			providerId: null,
 			modelId: null,
 		})
@@ -431,6 +434,7 @@ describe("I — session identity is bound to the actual subject", () => {
 		bindSessionExecutionPolicy(OTHER_SESSION_ID, {
 			taskWorkLedger: { enabled: true, source: "environment" },
 			semanticAttestation: { enabled: false, source: "disabled_default" },
+			executableQualification: { enabled: false, source: "disabled_default" },
 			providerId: null,
 			modelId: null,
 		})

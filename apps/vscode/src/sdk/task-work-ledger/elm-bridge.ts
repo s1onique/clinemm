@@ -45,6 +45,19 @@ export interface TWLSnapshotJson {
 	 */
 	qualificationRequirement?: string
 	/**
+	 * ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+	 * -CORRECTION-01 (W1): the QUALIFICATION COVERAGE MARKER.
+	 *
+	 * Optional: a durable snapshot written before this ACT does not carry it,
+	 * and such a session is LEGACY (`none`) — its behaviour is unchanged.
+	 *
+	 * A snapshot that DOES carry it belongs to the qualification-aware schema,
+	 * so its `qualificationRequirement` MUST be present: a missing authority
+	 * field is a corrupted qualification-bearing session and is refused rather
+	 * than silently downgraded to legacy.
+	 */
+	qualificationCoverage?: boolean
+	/**
 	 * ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01 — whether this ledger maintains
 	 * the allocation-boundary counters at all.
 	 *

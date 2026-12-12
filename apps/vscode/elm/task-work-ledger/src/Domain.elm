@@ -801,6 +801,25 @@ type alias Model =
     -- it survives persistence and restoration, and a restored session can
     -- never silently fall back to `NoExecutableQualificationRequired`.
     , qualificationRequirement : QualificationRequirement
+    -- ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+    -- -CORRECTION-01 (W1): the QUALIFICATION COVERAGE marker.
+    --
+    -- `qualificationRequirement` alone cannot distinguish a GENUINE HISTORICAL
+    -- snapshot (written before this ACT, so it never carried the field) from a
+    -- NEW snapshot whose authority field was REMOVED. `schemaVersion` cannot
+    -- help either: it was already 3 before this ACT, so both cases are v3.
+    --
+    -- This marker is the trusted discriminator, on the incumbent
+    -- allocation-telemetry COVERAGE-FLAG pattern: a snapshot that CARRIES the
+    -- marker declares that it belongs to the qualification-aware schema, so its
+    -- authority field MUST be present and recognised; a snapshot that LACKS the
+    -- marker is a genuine historical legacy snapshot and keeps its original
+    -- behaviour.
+    --
+    -- A missing authority field on a marker-carrying snapshot is therefore a
+    -- CORRUPTED qualification-bearing session, and it is refused — never
+    -- silently downgraded to legacy.
+    , qualificationCoverage : Bool
     -- ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01: the allocation-boundary
     -- accounting. `allocationTracking` says the ledger maintains the
     -- allocation-boundary counters at all; `allocationHistoryComplete` says
@@ -832,6 +851,11 @@ emptyModel =
     -- executable qualification is not qualified by anything, and no global
     -- default behaviour changes.
     , qualificationRequirement = NoExecutableQualificationRequired
+    -- ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+    -- -CORRECTION-01 (W1): the coverage marker is FALSE for the empty model.
+    -- It becomes TRUE at initialization, and a restored snapshot carries the
+    -- value it was written with.
+    , qualificationCoverage = False
     , allocationTracking = False
     , allocationHistoryComplete = False
     }

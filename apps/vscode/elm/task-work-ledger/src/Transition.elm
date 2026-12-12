@@ -529,6 +529,14 @@ initialize payload model =
                     -- at task admission, and ONLY here. No operation accepts it,
                     -- so no model turn can grant it, revoke it or weaken it.
                     , qualificationRequirement = payload.qualificationRequirement
+                    -- ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-
+                    -- CONSERVATION-01-CORRECTION-01 (W1): the COVERAGE MARKER
+                    -- becomes TRUE at initialization. A ledger initialized here
+                    -- belongs to the qualification-aware schema, so every
+                    -- snapshot it writes carries the marker, and the authority
+                    -- field is then REQUIRED on restoration. A snapshot that
+                    -- predates this ACT carries no marker and stays legacy.
+                    , qualificationCoverage = True
                     , quantum =
                         { roundsUsed = 0
                         , roundLimit =
@@ -595,6 +603,19 @@ restoreSnapshot snapshot model =
                         -- (unknown before the restore) and never as a
                         -- fabricated zero.
                         , allocationTracking = True
+                        -- ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-
+                        -- CONSERVATION-01-CORRECTION-01 (W1): the QUALIFICATION
+                        -- COVERAGE marker is CONSERVED exactly as the snapshot
+                        -- carried it.
+                        --
+                        -- It is deliberately NOT forced to True here, the way
+                        -- `allocationTracking` is. A snapshot written before
+                        -- this ACT has no marker and must stay LEGACY: forcing
+                        -- it on would retroactively require an authority field
+                        -- that a historical snapshot never had, and would fail
+                        -- closed on a genuine historical ledger. A snapshot that
+                        -- DOES carry the marker keeps it, so its authority field
+                        -- remains required from here on.
                         , lastTransitionId =
                             Just (transitionIdFor upgraded.sessionId upgraded.revision "restore_snapshot")
                       }

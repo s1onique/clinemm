@@ -525,6 +525,19 @@ export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 			"REQUIRES SEPARATE OPERATOR AUTHORITY. This switch authorizes the MODEL to dispose of semantic obligations (attest them). It is deliberately INDEPENDENT of the ledger's enablement — enabling the ledger must never silently authorize the model to discharge obligations — so it is excluded from every profile default and stays an explicit operator act.",
 	},
 	{
+		id: "twl-executable-qualification",
+		label: "TWL executable-qualification requirement (task-level authority)",
+		classification: "EXPLICIT_OPT_IN",
+		behaviour: "CHANGES",
+		authorityImpact: "SECURITY_OR_AUTHORITY",
+		overrideEnvVar: "CLINEMM_TWL_EXECUTABLE_QUALIFICATION",
+		stableDefault: false,
+		dogfoodDefault: false,
+		dogfoodOnly: false,
+		justification:
+			"REQUIRES SEPARATE OPERATOR AUTHORITY. This switch establishes the HOST-OWNED task-level requirement that a task be qualified by EXECUTABLE evidence, independently of how its obligations settle. It is deliberately INDEPENDENT of ledger enablement (which says the ledger owns the task's engineering state) and of semantic-attestation authorization (which says the MODEL may dispose of semantic obligations): collapsing them would let one operator switch silently grant another authority. It is excluded from every profile default and stays an explicit operator act.",
+	},
+	{
 		id: "experimental-sandbox",
 		label: "Experimental sandbox backend (behaviour-changing)",
 		classification: "EXPLICIT_OPT_IN",

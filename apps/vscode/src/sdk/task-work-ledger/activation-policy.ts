@@ -63,6 +63,19 @@ export interface ExecutionPolicySetting {
 export interface EffectiveExecutionPolicy {
 	readonly taskWorkLedger: ExecutionPolicySetting
 	readonly semanticAttestation: ExecutionPolicySetting
+	/**
+	 * ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+	 * -CORRECTION-01 (W2): the HOST-OWNED task-level executable-qualification
+	 * REQUIREMENT.
+	 *
+	 * It is INDEPENDENT of the two settings above: it says the TASK must be
+	 * qualified by EXECUTABLE evidence, independently of whether the ledger is
+	 * enabled and independently of how the task's obligations may settle.
+	 *
+	 * `enabled` is false for the LEGACY default, which preserves every
+	 * incumbent behaviour exactly.
+	 */
+	readonly executableQualification: ExecutionPolicySetting
 	/** The normalized provider identity the policy was resolved against. */
 	readonly providerId: string | null
 	/** The normalized model identity the policy was resolved against. */
@@ -171,6 +184,33 @@ export function readSemanticAttestationEnvironmentOverride(): boolean | undefine
 	return readBooleanOverride(process.env.CLINEMM_TWL_SEMANTIC_ATTESTATION)
 }
 
+/**
+ * ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+ * -CORRECTION-01 (W2): the explicit environment override for the HOST-OWNED
+ * task-level executable-qualification REQUIREMENT.
+ *
+ * `CLINEMM_TWL_EXECUTABLE_QUALIFICATION` — the operator-facing activation
+ * channel for the qualification requirement.
+ *
+ * This switch is deliberately SEPARATE from ledger enablement and from
+ * semantic-attestation authorization:
+ *
+ *   - enabling the ledger says the ledger owns the task's engineering state;
+ *   - semantic attestation says the MODEL may dispose of semantic obligations;
+ *   - the qualification requirement says the TASK must be qualified by
+ *     EXECUTABLE evidence, independently of how its obligations settle.
+ *
+ * Collapsing them would let one operator switch silently grant another
+ * authority, so they stay independent switches.
+ *
+ * ABSENT is not FALSE: an unset (or blank) switch falls through to the next
+ * precedence level, which is the LEGACY default (no requirement). An
+ * explicitly FALSE one is an explicit "no qualification requirement".
+ */
+export function readExecutableQualificationEnvironmentOverride(): boolean | undefined {
+	return readBooleanOverride(process.env.CLINEMM_TWL_EXECUTABLE_QUALIFICATION)
+}
+
 function normalizeIdentityPart(value: string | null | undefined): string | null {
 	if (typeof value !== "string") return null
 	const trimmed = value.trim()
@@ -225,6 +265,14 @@ export function resolveEffectiveExecutionPolicy(identity: ExecutionPolicyIdentit
 			profile?.semanticAttestation,
 			modelDefault?.semanticAttestation,
 		),
+		// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+		// -CORRECTION-01 (W2): the qualification requirement is resolved on its
+		// OWN channel. There is deliberately NO model-scoped default table
+		// entry for it: the requirement is a TASK-LEVEL authority the operator
+		// establishes, not a property of a provider/model routing. Its absent
+		// case is the LEGACY default (`none`), which preserves every incumbent
+		// behaviour exactly.
+		executableQualification: resolveSetting(readExecutableQualificationEnvironmentOverride(), undefined, undefined),
 		providerId,
 		modelId,
 	}

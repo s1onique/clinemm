@@ -631,11 +631,75 @@ export function snapshotValid(snapshot: TWLSnapshotJson): boolean {
 	// a corrupted or incompatible qualification-bearing session must never be
 	// mistaken for a historical legacy session, and it must never silently
 	// fall back to legacy.
+	//
+	// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+	// -CORRECTION-01 (W1): THE QUALIFICATION COVERAGE MARKER.
+	//
+	// The authority field alone cannot distinguish a GENUINE HISTORICAL snapshot
+	// (written before this ACT, so it never carried the field) from a NEW
+	// snapshot whose authority field was REMOVED. `schemaVersion` cannot help
+	// either: it was already 3 before this ACT, so both cases are v3.
+	//
+	// The marker is the trusted discriminator, on the incumbent allocation
+	// COVERAGE-FLAG pattern:
+	//
+	//   - marker ABSENT  -> a snapshot that predates this ACT. The authority
+	//     field is absent too, and the session stays LEGACY. If such a
+	//     snapshot DOES carry an authority field, that value is still
+	//     validated, so a corrupted value never slips through on the
+	//     historical path either.
+	//
+	//   - marker PRESENT -> the snapshot belongs to the qualification-aware
+	//     schema, so its authority field MUST be present and recognised. A
+	//     missing authority field is a CORRUPTED qualification-bearing session
+	//     and is refused, never downgraded to legacy.
+	//
+	//   - marker MALFORMED (present but not a boolean) -> corrupt state, and
+	//     corrupt state fails closed.
+	//
+	// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+	// -CORRECTION-01 (W1): THE MARKER MEANS "THIS SNAPSHOT CARRIES
+	// QUALIFICATION AUTHORITY".
+	//
+	// A snapshot with the marker ABSENT that nevertheless carries an authority
+	// field is a TRANSITIONAL snapshot: it was written by EQI-02 BEFORE the
+	// coverage marker existed, so it carries a REAL, recognised authority that
+	// simply predates the marker. It is NOT legacy, and the marker-less
+	// authority field is VALIDATED exactly as the marked case is — an
+	// unrecognised value still fails closed.
+	//
+	// This is what keeps the transitional EQI-02 snapshot adoptable across
+	// consecutive restorations with its authority intact: the encoder re-emits
+	// the authority field for a snapshot that carries coverage, so the next
+	// restoration resolves it again.
 	const qualification = snapshot.qualificationRequirement
-	if (qualification !== undefined) {
-		if (qualification !== TWL_QUALIFICATION_NONE && qualification !== TWL_QUALIFICATION_EXECUTABLE_REQUIRED) {
-			return false
-		}
+	const qualificationCoverage = snapshot.qualificationCoverage
+	if (qualificationCoverage !== undefined && typeof qualificationCoverage !== "boolean") return false
+	if (qualificationCoverage === true) {
+		// The snapshot claims qualification coverage, so the authority field
+		// MUST be present and recognised.
+		if (qualification === undefined) return false
+		if (qualification !== TWL_QUALIFICATION_NONE && qualification !== TWL_QUALIFICATION_EXECUTABLE_REQUIRED) return false
+	} else if (qualificationCoverage === false) {
+		// The snapshot declares NO qualification coverage AT ALL.
+		//
+		// The authority field may still be PRESENT, because the authority is a
+		// definite value of the model and the encoder emits it
+		// unconditionally: the host-facing model projection IS the authority
+		// record. What the marker declares is that the snapshot carries NO
+		// qualification coverage, so the authority MUST then be the LEGACY
+		// DEFAULT (`none`) — a REQUIREMENT alongside the marker is a genuine
+		// contradiction, and a contradiction fails closed.
+		//
+		// This is what keeps the ROUND TRIP stable: an accepted historical
+		// snapshot is persisted back with `qualificationRequirement = "none"`
+		// alongside `qualificationCoverage = false`, and that persisted
+		// snapshot is then adopted again, instead of being refused.
+		if (qualification !== undefined && qualification !== TWL_QUALIFICATION_NONE) return false
+	} else if (qualification !== undefined) {
+		// A TRANSITIONAL snapshot (no marker) that nevertheless carries an
+		// authority field: the value is validated.
+		if (qualification !== TWL_QUALIFICATION_NONE && qualification !== TWL_QUALIFICATION_EXECUTABLE_REQUIRED) return false
 	}
 	if (snapshot.activeItemId !== null) {
 		const active = snapshot.items.find((item) => item.itemId === snapshot.activeItemId)

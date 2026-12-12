@@ -175,7 +175,11 @@
  */
 
 import { resolveTwlCapabilityEnabledFromProfile, TWL_COMPLETION_HOLD_DEAD_END_FEATURE_ID } from "@/sdk/dogfood-feature-activation"
-import { observeTaskWorkLedgerCompletionHoldDeadEnd, taskWorkLedgerCompletionHold } from "./session-host"
+import {
+	observeTaskWorkLedgerCompletionHoldDeadEnd,
+	observeTaskWorkLedgerCompletionHoldReason,
+	taskWorkLedgerCompletionHold,
+} from "./session-host"
 
 /**
  * The stable prefix of the stop reason this module produces.
@@ -276,6 +280,20 @@ export interface TWLCompletionHoldDeadEndInput {
 	 */
 	readonly hold: string | undefined
 	/**
+	 * ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+	 * -CORRECTION-01 (W3): the AUTHORITATIVE hold IDENTITY.
+	 *
+	 * This is the kernel's own hold reason — the `hold_parent_completion`
+	 * effect's `hold` field — read from the COMMITTED kernel state. It is
+	 * NOT the rendered hold text: the rendered text is prose for the model and
+	 * carries the effect's KIND and ADVICE, never the kernel's hold identity.
+	 *
+	 * The qualification dead end is decided on THIS field, so it is decided on
+	 * the kernel's own authority rather than on a rendering. `undefined` means
+	 * the ledger does not hold completion.
+	 */
+	readonly holdReason?: string | undefined
+	/**
 	 * The dead-end observation, or `null` when the state is UNKNOWN.
 	 *
 	 * An unknown observation ADMITS the invocation: the dead end is what
@@ -311,26 +329,39 @@ export type TWLCompletionHoldDeadEndDecision =
  * Everything else admits, so an ordinary working session is never terminated.
  */
 export function decideCompletionHoldDeadEnd(input: TWLCompletionHoldDeadEndInput): TWLCompletionHoldDeadEndDecision {
-	if (!resolveCompletionHoldDeadEndPolicy().enabled) return { terminate: false, reason: "policy_disabled" }
-	if (input.hold === undefined) return { terminate: false, reason: "completion_not_held" }
 	// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
-	// (EQI-02): THE QUALIFICATION DEAD END.
+	// -CORRECTION-01 (W3): THE QUALIFICATION DEAD END IS DECIDED FIRST, AND ON
+	// THE AUTHORITATIVE HOLD IDENTITY.
 	//
-	// The task REQUIRES executable qualification that no trusted authority has
-	// established. Every obligation is settled, so there is nothing the model
-	// could still discharge — and nothing it ever could, because only trusted
-	// executable evidence can establish the requirement, not a model tool call.
+	// It is decided FIRST because it is INDEPENDENT of the incumbent
+	// blocked-obligation dead end:
 	//
-	// Without this branch the run would HOLD forever: a hold that asks for
-	// something no authorized operation can produce is a LOOP, not progress.
-	// The truthful outcome is to END the run with the requirement UNPROVEN, so
-	// the task terminates while the qualification remains honestly unproven.
+	//   - the incumbent dead end requires EVERY outstanding obligation to be
+	//     BLOCKED, and it is governed by its own policy switch;
+	//   - the qualification dead end means "every obligation is SETTLED, but
+	//     the qualification was never established", so no obligation is
+	//     blocked at all and the incumbent policy's premise does not even
+	//     apply.
 	//
-	// This is NOT a qualified success: the terminal result reports the
-	// qualification as unproven and `qualifiedSuccessAuthorized` as false.
-	if (input.hold.includes(TWL_QUALIFICATION_HOLD_MARKER)) {
+	// Deciding it after the incumbent policy gate meant that DISABLING the
+	// incumbent dead-end policy removed the ONLY termination route a
+	// qualification-required task had — and EQI-02 deliberately provides no
+	// positive qualification evidence producer, so such a task would then hold
+	// forever. The qualification route is therefore decided on its own
+	// authority, before the incumbent policy is consulted.
+	//
+	// It is decided on the AUTHORITATIVE hold IDENTITY — the kernel's own hold
+	// reason — and NOT on a substring of the rendered hold text. The rendered
+	// text is prose for the model: it carries the effect's KIND and its ADVICE,
+	// never the kernel's hold identity, so a substring match on it could never
+	// fire for a real qualification hold, while unrelated hold text that
+	// merely CONTAINED the marker could fire it. An EXACT identity match on
+	// the kernel's own reason is both necessary and sufficient.
+	if (input.holdReason === TWL_QUALIFICATION_HOLD_MARKER) {
 		return { terminate: true, reason: `${TWL_QUALIFICATION_DEAD_END_PREFIX}executable_qualification_unproven` }
 	}
+	if (!resolveCompletionHoldDeadEndPolicy().enabled) return { terminate: false, reason: "policy_disabled" }
+	if (input.hold === undefined) return { terminate: false, reason: "completion_not_held" }
 	const deadEnd = input.deadEnd
 	if (deadEnd === null) return { terminate: false, reason: "state_unknown" }
 	if (!deadEnd.outstanding) return { terminate: false, reason: "nothing_outstanding" }
@@ -372,8 +403,28 @@ export function observeCompletionHoldDeadEnd(sessionId: string | undefined) {
 export async function decideCompletionHoldDeadEndTermination(
 	sessionId: string | undefined,
 ): Promise<{ readonly terminate: true; readonly reason: string } | undefined> {
-	if (!resolveCompletionHoldDeadEndPolicy().enabled) return undefined
 	try {
+		// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+		// -CORRECTION-01 (W3): the AUTHORITATIVE hold identity is read from the
+		// COMMITTED kernel state, and the qualification dead end is decided on
+		// it.
+		//
+		// The incumbent policy gate is deliberately NOT consulted before this
+		// decision: the qualification dead end is an INDEPENDENT authority, and
+		// gating it on the incumbent blocked-obligation policy left a
+		// qualification-required task with no termination route at all.
+		const holdReason = await observeTaskWorkLedgerCompletionHoldReason(sessionId)
+		if (holdReason !== undefined) {
+			const qualificationDecision = decideCompletionHoldDeadEnd({
+				hold: holdReason,
+				holdReason,
+				deadEnd: null,
+			})
+			if (qualificationDecision.terminate) {
+				return { terminate: true, reason: qualificationDecision.reason }
+			}
+		}
+		if (!resolveCompletionHoldDeadEndPolicy().enabled) return undefined
 		// The DEAD END is only established when the ledger really holds
 		// completion — an ACTUAL completion rejection is in question. A ledger
 		// that does NOT hold completion is not in a dead end: it is simply
@@ -381,6 +432,7 @@ export async function decideCompletionHoldDeadEndTermination(
 		const hold = await taskWorkLedgerCompletionHold(sessionId)
 		const decision = decideCompletionHoldDeadEnd({
 			hold,
+			holdReason,
 			deadEnd: observeCompletionHoldDeadEnd(sessionId),
 		})
 		if (!decision.terminate) return undefined

@@ -57,6 +57,8 @@ import {
 	TWL_ASSURANCE_SEMANTIC_ATTESTATION,
 	TWL_POLICY_HOST_VERIFICATION_ONLY,
 	TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED,
+	TWL_QUALIFICATION_EXECUTABLE_REQUIRED,
+	TWL_QUALIFICATION_NONE,
 } from "./contracts"
 import type { TWLEffectJson, TWLProjectionJson, TWLSnapshotJson, TWLWorkItemJson } from "./elm-bridge"
 import { disposeTWLEvidenceLocationGrant, openTWLEvidenceLocation } from "./evidence-location"
@@ -1906,6 +1908,39 @@ export interface TWLCompletionHoldDeadEndObservation {
 }
 
 /**
+ * ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+ * -CORRECTION-01 (W3): the AUTHORITATIVE hold reason of a session.
+ *
+ * The rendered hold TEXT is prose for the model, and it is not a reliable
+ * discriminator: the runtime renders the effect's KIND ("hold_parent_completion")
+ * and its ADVICE, not the kernel's hold IDENTITY. So the authoritative
+ * identity — "executable_qualification_unproven" — never appeared in the
+ * rendered text, and a decision keyed on the rendered text could never fire.
+ *
+ * This observation reads the identity from the COMMITTED kernel state
+ * instead: the `hold_parent_completion` effect's `hold` field, which is the
+ * kernel's own single source of truth for why completion is held.
+ *
+ * Returns `undefined` when the ledger does NOT hold completion, and the hold
+ * identity otherwise.
+ */
+export async function observeTaskWorkLedgerCompletionHoldReason(sessionId: string | undefined): Promise<string | undefined> {
+	if (!sessionId) return undefined
+	const binding = registry.get(sessionId)
+	if (!binding) return undefined
+	try {
+		const outcome = await binding.coordinator.evaluateCompletion()
+		if (outcome.kind !== "not_persisted") return undefined
+		const effect = outcome.effect
+		if (effect.kind !== "hold_parent_completion") return undefined
+		return effect.hold
+	} catch {
+		// An unreadable ledger is NOT an established hold.
+		return undefined
+	}
+}
+
+/**
  * Observe whether the ledger is at a completion-hold DEAD END.
  *
  * Returns `null` when the state is UNKNOWN — an unknown state is never
@@ -2627,6 +2662,21 @@ export async function attachTaskWorkLedgerForStartedSession(
 			enabled: true,
 			completionPolicy,
 			rootAssurance,
+			// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+			// -CORRECTION-01 (W2): THE OPERATOR-FACING ACTIVATION PATH.
+			//
+			// The qualification requirement is HOST-OWNED and TASK-LEVEL, so it
+			// is established HERE, at the authoritative identity boundary, from
+			// the EFFECTIVE execution policy this activation resolved — never
+			// from the model, and never from a test-only constructor parameter.
+			//
+			// Omitted means LEGACY (`none`), so an ordinary production admission
+			// is UNCHANGED. A restored ledger keeps its persisted requirement
+			// (the kernel's committed model wins), so this only governs a NEWLY
+			// initialized ledger.
+			qualificationRequirement: policy.executableQualification.enabled
+				? TWL_QUALIFICATION_EXECUTABLE_REQUIRED
+				: TWL_QUALIFICATION_NONE,
 		})
 		requirement.set(sessionId, {
 			required: true,

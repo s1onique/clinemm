@@ -149,6 +149,7 @@ function establishPolicy(sessionId: string, taskWorkLedgerEnabled: boolean): voi
 	const policy: EffectiveExecutionPolicy = {
 		taskWorkLedger: { enabled: taskWorkLedgerEnabled, source: "environment" },
 		semanticAttestation: { enabled: false, source: "environment" },
+		executableQualification: { enabled: false, source: "environment" },
 		providerId: null,
 		modelId: null,
 	}

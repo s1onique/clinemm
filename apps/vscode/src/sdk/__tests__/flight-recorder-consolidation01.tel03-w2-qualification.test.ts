@@ -402,6 +402,7 @@ describe("TEL-03 W2 S5 — TWL is disabled for the task", () => {
 		const disabledPolicy: EffectiveExecutionPolicy = {
 			taskWorkLedger: { enabled: false, source: "environment" },
 			semanticAttestation: { enabled: false, source: "environment" },
+			executableQualification: { enabled: false, source: "environment" },
 			providerId: null,
 			modelId: null,
 		}

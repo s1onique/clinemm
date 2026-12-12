@@ -88,6 +88,7 @@ function incumbentOffPolicy(): EffectiveExecutionPolicy {
 	return {
 		taskWorkLedger: { enabled: false, source: "environment" },
 		semanticAttestation: { enabled: false, source: "environment" },
+		executableQualification: { enabled: false, source: "environment" },
 		providerId: INCUMBENT_PROVIDER,
 		modelId: INCUMBENT_MODEL,
 	}

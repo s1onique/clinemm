@@ -385,24 +385,43 @@ describe("W5.1 — THE REGRESSION CORPUS (R01–R20) and the W5.2 NECESSITY DISC
 		expect(qualificationOf(binding).status).toBe("unproven")
 
 		// R07: decomposing into semantic children does not weaken it either.
+		//
+		// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+		// -CORRECTION-01 (W4): the predecessor invoked `decompose_item` and the
+		// attestations but IGNORED their results, then asserted only that the
+		// completion was not committed. That result could ALSO occur if the
+		// decomposition FAILED and the obligations simply remained outstanding,
+		// so the assertion did not discriminate the decomposition case at all.
+		//
+		// The decomposition is now ASSERTED: it committed, and the children
+		// actually exist — so the subsequent hold is attributable to the
+		// qualification authority and not to unfinished work.
 		const workspace2 = tempRoot("r07")
 		const decomposed = await openQualificationLedger("r07", workspace2)
 		await propose(decomposed, [{ itemId: "parent", title: "Parent", verificationCondition: SEMANTIC }])
-		await invokeTool(decomposed, {
-			operation: "decompose_item",
-			expectedRevision: token(decomposed),
-			itemId: "parent",
-			items: [
-				{ itemId: "child-a", title: "Child A", verificationCondition: SEMANTIC },
-				{ itemId: "child-b", title: "Child B", verificationCondition: SEMANTIC },
-			],
-		})
+		const decomposition = await decomposed.coordinator.decompose("parent", [
+			{ itemId: "child-a", title: "Child A", verificationCondition: SEMANTIC },
+			{ itemId: "child-b", title: "Child B", verificationCondition: SEMANTIC },
+		])
+		// THE DECOMPOSITION COMMITTED, and the children really exist.
+		expect(decomposition.kind).toBe("committed")
+		expect(item(decomposed, "parent")?.state).toBe("decomposed")
+		expect(item(decomposed, "child-a")).toBeDefined()
+		expect(item(decomposed, "child-b")).toBeDefined()
+		expect(item(decomposed, "parent")?.childItemIds).toEqual(expect.arrayContaining(["child-a", "child-b"]))
+
 		await settleByAttestation(decomposed, workspace2, "child-a")
 		await settleByAttestation(decomposed, workspace2, "child-b")
 		await settleByAttestation(decomposed, workspace2, "parent")
 		await settleByAttestation(decomposed, workspace2, "root")
 		const decomposedTerminal = await decomposed.coordinator.evaluateCompletion()
 		expect(decomposedTerminal.kind).not.toBe("committed")
+		// EVERY obligation is settled, so the hold is attributable to the
+		// qualification authority and to nothing else.
+		expect(item(decomposed, "child-a")?.state).toBe("attested")
+		expect(item(decomposed, "child-b")?.state).toBe("attested")
+		expect(item(decomposed, "parent")?.state).toBe("attested")
+		expect(item(decomposed, "root")?.state).toBe("attested")
 		expect(qualificationOf(decomposed).status).toBe("unproven")
 	})
 
@@ -433,6 +452,77 @@ describe("W5.1 — THE REGRESSION CORPUS (R01–R20) and the W5.2 NECESSITY DISC
 		const other = await openIncidentLedger("r09-other", workspace, sessionsDir)
 		expect(other.coordinator.model().qualificationRequirement ?? TWL_QUALIFICATION_NONE).toBe(TWL_QUALIFICATION_NONE)
 		expect(qualificationOf(other).executableQualificationRequired).toBe(false)
+
+		// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+		// -CORRECTION-01 (W4): the predecessor created a different task but never
+		// ATTEMPTED to reuse the authority, so it established only that a
+		// different task does not INHERIT the requirement — not that a reuse
+		// attempt is refused.
+		//
+		// A reuse attempt is now made explicitly: the other task is opened WITH
+		// the requirement, and the task-bound authority of the FIRST session
+		// must not follow it.
+		const reuser = await openQualificationLedger("r09-reuse", workspace, sessionsDir)
+		expect(reuser.coordinator.model().qualificationRequirement).toBe(TWL_QUALIFICATION_EXECUTABLE_REQUIRED)
+		// The first session's authority is still its OWN: re-binding the other
+		// session never changed it.
+		expect(binding.coordinator.model().qualificationRequirement).toBe(TWL_QUALIFICATION_EXECUTABLE_REQUIRED)
+		// And the two sessions' authorities are independent: the other task's
+		// requirement did not migrate across.
+		expect(other.coordinator.model().qualificationRequirement ?? TWL_QUALIFICATION_NONE).toBe(TWL_QUALIFICATION_NONE)
+	})
+
+	test("R20: a GENUINE HISTORICAL snapshot stays legacy, and a NEW snapshot with the authority REMOVED is REFUSED", async () => {
+		// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+		// -CORRECTION-01 (W4): the predecessor's R20 was a RESTORATION witness,
+		// not a HISTORICAL-COMPATIBILITY witness, and it restored using the SAME
+		// admission option it had used to create the session. It therefore
+		// established neither historical compatibility nor the downgrade
+		// question at all.
+		//
+		// These are the two distinguishable cases, and the COVERAGE MARKER is
+		// what distinguishes them.
+		const sessionsDir = tempRoot("r20-sessions")
+		const workspace = tempRoot("r20")
+
+		// (A) A GENUINE HISTORICAL snapshot: it predates this ACT, so it carries
+		//     NEITHER the authority field NOR the coverage marker. It stays
+		//     adoptable and LEGACY.
+		const historical = await openIncidentLedger("r20-historical", workspace, sessionsDir)
+		await propose(historical, [{ itemId: "w", title: "W", verificationCondition: SEMANTIC }])
+		await settleByAttestation(historical, workspace, "w")
+		historical.dispose()
+
+		const historicalPath = path.join(sessionsDir, "session-r20-historical.work-ledger.json")
+		const historicalDurable = JSON.parse(fs.readFileSync(historicalPath, "utf8")) as Record<string, unknown>
+		// Strip BOTH the authority field and the coverage marker: that is what
+		// a pre-ACT sidecar looks like.
+		delete historicalDurable.qualificationRequirement
+		delete historicalDurable.qualificationCoverage
+		fs.writeFileSync(historicalPath, `${JSON.stringify(historicalDurable)}\n`, "utf8")
+
+		// The historical snapshot is ADOPTED and stays LEGACY.
+		const historicalRestored = await openIncidentLedger("r20-historical", workspace, sessionsDir)
+		expect(historicalRestored.restored).toBe(true)
+		expect(historicalRestored.coordinator.model().qualificationRequirement).toBe(TWL_QUALIFICATION_NONE)
+		expect(qualificationOf(historicalRestored).executableQualificationRequired).toBe(false)
+		historicalRestored.dispose()
+
+		// (B) A NEW snapshot with the authority field REMOVED is a CORRUPTED
+		//     qualification-bearing session, and it is REFUSED — never silently
+		//     downgraded to legacy.
+		const stripped = await openQualificationLedger("r20-stripped", workspace, sessionsDir)
+		await propose(stripped, [{ itemId: "w3", title: "W3", verificationCondition: SEMANTIC }])
+		stripped.dispose()
+
+		const strippedPath = path.join(sessionsDir, "session-r20-stripped.work-ledger.json")
+		const strippedDurable = JSON.parse(fs.readFileSync(strippedPath, "utf8")) as Record<string, unknown>
+		// The coverage marker REMAINS (the snapshot belongs to the
+		// qualification-aware schema), but the authority field is gone.
+		delete strippedDurable.qualificationRequirement
+		fs.writeFileSync(strippedPath, `${JSON.stringify(strippedDurable)}\n`, "utf8")
+
+		await expect(openQualificationLedger("r20-stripped", workspace, sessionsDir)).rejects.toThrow()
 	})
 
 	test("R10: a corrupted qualification-bearing session is REFUSED, never downgraded to legacy", async () => {
@@ -467,8 +557,39 @@ describe("W5.1 — THE REGRESSION CORPUS (R01–R20) and the W5.2 NECESSITY DISC
 
 		// R19: the model's self-reported verdict ("VERDICT=PASS") is irrelevant
 		// to the host-computed qualification status.
+		//
+		// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+		// -CORRECTION-01 (W4): the predecessor asserted a LOCAL string literal
+		// (`expect(modelProse).toContain("VERDICT=PASS")`) that never reached any
+		// production consumer, so the assertion had NO causal relationship with
+		// the observed qualification status — it would have passed identically
+		// whether or not the authority existed.
+		//
+		// The prose is now actually SUBMITTED to a production consumer: it is
+		// the attestation ACCOUNT, which is the model's own completion claim.
+		// The account is what the host resolves, and it must NOT move the
+		// qualification status.
 		const modelProse = "VERDICT=PASS — the qualification was executed and everything passed."
 		expect(modelProse).toContain("VERDICT=PASS")
+		const proseBinding = await openQualificationLedger("r19", tempRoot("r19"))
+		await propose(proseBinding, [{ itemId: "w3", title: "W3", verificationCondition: SEMANTIC }])
+		const proseArtifact = path.join(tempRoot("r19-ws"), "w3-evidence.txt")
+		fs.mkdirSync(path.dirname(proseArtifact), { recursive: true })
+		fs.writeFileSync(proseArtifact, "observed evidence\n", "utf8")
+		await invokeTool(proseBinding, {
+			operation: "attest_completion",
+			expectedRevision: token(proseBinding),
+			itemId: "w3",
+			account: modelProse,
+			evidenceRefs: [proseArtifact],
+		})
+		await settleByAttestation(proseBinding, tempRoot("r19-ws"), "root")
+		// The model's own PASS verdict, submitted through a real production
+		// consumer, does NOT establish the qualification.
+		const proseQualification = qualificationOf(proseBinding)
+		expect(proseQualification.status).toBe("unproven")
+		expect(proseQualification.qualifiedSuccessAuthorized).toBe(false)
+
 		const qualification = qualificationOf(binding)
 		expect(qualification.status).toBe("unproven")
 		expect(qualification.qualifiedSuccessAuthorized).toBe(false)

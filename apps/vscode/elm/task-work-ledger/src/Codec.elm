@@ -217,7 +217,27 @@ encodeModel model =
         -- (EQI-02): the host-owned task-level executable-qualification
         -- requirement. It is durable, so the authority survives persistence and
         -- restoration and can never be lost across a resume.
+        --
+        -- ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+        -- -CORRECTION-01 (W1): it is emitted UNCONDITIONALLY, because the
+        -- authority is a definite value of the model and the host-facing model
+        -- projection IS the authority record. Omitting it would drop the
+        -- authority from the host's view of the committed state.
         , ( "qualificationRequirement", Encode.string (qualificationRequirementName model.qualificationRequirement) )
+        -- ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+        -- -CORRECTION-01 (W1): the COVERAGE MARKER travels with the snapshot.
+        --
+        -- It is what makes a REMOVED authority field distinguishable from a
+        -- GENUINE HISTORICAL snapshot that never carried one: a snapshot
+        -- carrying this marker belongs to the qualification-aware schema, so
+        -- its authority field must be present, and its absence is refused
+        -- rather than downgraded to legacy.
+        --
+        -- It ALSO states whether the snapshot carries qualification authority
+        -- AT ALL. A snapshot with the marker FALSE carries NO qualification
+        -- coverage, and its authority field is therefore the LEGACY default
+        -- (`none`) — never a requirement.
+        , ( "qualificationCoverage", Encode.bool model.qualificationCoverage )
         -- ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01: the allocation-boundary
         -- accounting coverage. A snapshot written before this ACT does not
         -- carry these fields and decodes them as `False`: its allocation
@@ -685,12 +705,97 @@ decodeQualificationRequirement =
             )
 
 
-decodeOptionalQualificationRequirement : Decoder QualificationRequirement
-decodeOptionalQualificationRequirement =
+{-| ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+-CORRECTION-01 (W1): FIELD PRESENCE IS DECIDED SEPARATELY FROM VALUE
+VALIDATION.
+
+The predecessor decoder was:
+
     Decode.oneOf
         [ Decode.field "qualificationRequirement" decodeQualificationRequirement
         , Decode.succeed NoExecutableQualificationRequired
         ]
+
+`Decode.oneOf` tries its alternatives IN ORDER and returns the FIRST that
+SUCCEEDS. Because the second alternative is an unconditional `Decode.succeed`,
+it succeeds for EVERY input — so an ABSENT field was accepted (correct), but so
+was an INVALID-PRESENT field: an unknown string, `null`, a number, a boolean or
+an object all fell through to the legacy default. That is FAIL-OPEN: a
+corrupted or incompatible qualification-bearing session was silently
+reinterpreted as a historical legacy session, exactly what the authority
+invariant forbids.
+
+The corrected decoder therefore decides PRESENCE first, and validates the VALUE
+only when the field is actually present. An absent field is legacy; a present
+field must carry a recognised value or the whole decode fails closed.
+-}
+decodeOptionalQualificationRequirement : Decoder QualificationRequirement
+decodeOptionalQualificationRequirement =
+    Decode.keyValuePairs Decode.value
+        |> Decode.andThen
+            (\fields ->
+                case
+                    List.filter
+                        (\( key, _ ) ->
+                            key == "qualificationRequirement"
+                        )
+                        fields
+                of
+                    [] ->
+                        -- ABSENT: a snapshot written before this ACT. Legacy.
+                        Decode.succeed NoExecutableQualificationRequired
+
+                    [ _ ] ->
+                        -- PRESENT: the value must be recognised, or the whole
+                        -- decode fails closed.
+                        Decode.field "qualificationRequirement" decodeQualificationRequirement
+
+                    _ ->
+                        Decode.fail "duplicate qualification requirement field"
+            )
+
+
+{-| ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+-CORRECTION-01 (W1): the ADMISSION-side authority decoder.
+
+Admission may legitimately OMIT the requirement — that is the LEGACY default
+and it keeps every incumbent behaviour unchanged. But when the field IS present,
+its value must be recognised: an unrecognised authority is corrupt host input
+and it fails closed.
+
+PRESENCE IS DECIDED SEPARATELY FROM VALUE VALIDATION. The predecessor used
+`Decode.oneOf [Decode.field ..., Decode.succeed ...]`, whose unconditional
+`succeed` alternative succeeds for EVERY input — so an invalid-present value
+was silently accepted as the legacy default. That is the fail-open defect.
+-}
+decodeOptionalAdmissionRequirement : Decoder QualificationRequirement
+decodeOptionalAdmissionRequirement =
+    Decode.keyValuePairs Decode.value
+        |> Decode.andThen
+            (\fields ->
+                case
+                    List.filter
+                        (\( key, _ ) ->
+                            key == "qualificationRequirement"
+                        )
+                        fields
+                of
+                    [] ->
+                        -- ABSENT: the legacy default.
+                        Decode.succeed NoExecutableQualificationRequired
+
+                    [ ( _, raw ) ] ->
+                        -- PRESENT: the value must be recognised.
+                        case Decode.decodeValue decodeQualificationRequirement raw of
+                            Ok requirement ->
+                                Decode.succeed requirement
+
+                            Err decodeError ->
+                                Decode.fail (Decode.errorToString decodeError)
+
+                    _ ->
+                        Decode.fail "duplicate qualification requirement field"
+            )
 
 
 decodeAttestation : Decoder Attestation
@@ -1002,11 +1107,18 @@ modelDecoder =
 
 decodeWholeModel : Value -> Decoder Model
 decodeWholeModel whole =
-    case resolveAllocationCoverage whole of
-        Err message ->
+    case
+        ( resolveAllocationCoverage whole
+        , resolveQualificationAuthority whole
+        )
+    of
+        ( Err message, _ ) ->
             Decode.fail message
 
-        Ok coverage ->
+        ( _, Err message ) ->
+            Decode.fail message
+
+        ( Ok coverage, Ok authority ) ->
             Decode.decodeValue decodeModelHead whole
                 |> Result.mapError Decode.errorToString
                 |> Result.andThen
@@ -1015,7 +1127,7 @@ decodeWholeModel whole =
                             |> Result.mapError Decode.errorToString
                             |> Result.andThen
                                 (\body ->
-                                    Decode.decodeValue decodeModelTail whole
+                                    Decode.decodeValue (decodeModelTail authority) whole
                                         |> Result.mapError Decode.errorToString
                                         |> Result.andThen
                                             (\tail ->
@@ -1187,6 +1299,7 @@ type alias ModelTail =
     , terminalReason : Maybe String
     , completionPolicy : CompletionPolicy
     , qualificationRequirement : QualificationRequirement
+    , qualificationCoverage : Bool
     , allocationTracking : Bool
     , allocationHistoryComplete : Bool
     }
@@ -1211,20 +1324,19 @@ decodeModelBody tracking =
         (Decode.field "quantum" decodeQuantum)
 
 
-decodeModelTail : Decoder ModelTail
-decodeModelTail =
-    Decode.map7 ModelTail
+decodeModelTail : QualificationAuthority -> Decoder ModelTail
+decodeModelTail authority =
+    Decode.map8 ModelTail
         (Decode.field "suspended" Decode.bool)
         (Decode.maybe (Decode.field "lastTransitionId" Decode.string))
         (Decode.maybe (Decode.field "terminalReason" Decode.string))
         decodeOptionalPolicy
         -- ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
-        -- (EQI-02): the host-owned qualification requirement is durable. A
-        -- snapshot written before this ACT decodes it as the LEGACY default
-        -- (`NoExecutableQualificationRequired`), and an UNRECOGNISED value
-        -- fails the decode rather than silently downgrading a
-        -- qualification-bearing session to legacy.
-        decodeOptionalQualificationRequirement
+        -- -CORRECTION-01 (W1): the qualification authority and its coverage
+        -- marker are resolved TOGETHER, because the invariant couples them, and
+        -- they are supplied to the tail already RESOLVED.
+        (Decode.succeed authority.requirement)
+        (Decode.succeed authority.coverage)
         -- ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01: additive fields. A snapshot
         -- written before the counters existed decodes them as `False`, so its
         -- allocation history is reported as UNKNOWN and never as a zero.
@@ -1238,6 +1350,195 @@ decodeModelTail =
             , Decode.succeed False
             ]
         )
+
+
+{-| ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
+-CORRECTION-01 (W1): THE QUALIFICATION AUTHORITY AND ITS COVERAGE MARKER,
+resolved together.
+
+The authority field and the coverage marker are COUPLED, so they cannot be
+decoded independently:
+
+  - MARKER ABSENT: the snapshot predates this ACT. The authority field is
+    absent too, and the session is LEGACY — it keeps its original behaviour.
+
+    MARKER ABSENT BUT THE AUTHORITY FIELD PRESENT: this is a TRANSITIONAL
+    snapshot — written by EQI-02 BEFORE the coverage marker existed, so it
+    carries a REAL, recognised authority but no marker. It is NOT legacy: it
+    carries qualification authority, so the resolved coverage is TRUE and the
+    authority is preserved verbatim. The transitional snapshot therefore stays
+    adoptable AND keeps its authority across any number of restorations.
+
+  - MARKER PRESENT: the snapshot belongs to the qualification-aware schema, so
+    the authority field MUST be present. An absent authority field is a
+    CORRUPTED qualification-bearing session and the decode FAILS CLOSED, so it
+    can never be silently downgraded to legacy.
+
+  - MARKER PRESENT with an unrecognised authority value: also FAILS CLOSED.
+
+The marker is read as a tri-state (absent / present / malformed), exactly like
+the incumbent allocation coverage flags, so a malformed marker is corrupt state
+rather than an absent one.
+
+THE COVERAGE MARKER MEANS "THIS SNAPSHOT CARRIES QUALIFICATION AUTHORITY".
+
+That is the only reading that makes the encoder and the decoder inverses of each
+other, and it is what keeps the transitional EQI-02 snapshot adoptable. The
+predecessor reported `coverage = False` for a transitional snapshot, which
+conflated two genuinely different states — a LEGACY snapshot (no authority at
+all) and a TRANSITIONAL one (a real, recognised authority that simply predates
+the marker). Conflating them made the authority disappear on the next persist,
+because the encoder omits the authority field whenever the coverage is not
+declared.
+-}
+type alias QualificationAuthority =
+    { requirement : QualificationRequirement
+    , coverage : Bool
+    }
+
+
+resolveQualificationAuthority : Value -> Result String QualificationAuthority
+resolveQualificationAuthority whole =
+    case Decode.decodeValue (Decode.keyValuePairs Decode.value) whole of
+        Err _ ->
+            Err "the ledger snapshot is not a JSON object"
+
+        Ok fields ->
+            let
+                marker =
+                    case
+                        List.filter
+                            (\( key, _ ) ->
+                                key == "qualificationCoverage"
+                            )
+                            fields
+                    of
+                        [] ->
+                            CoverageAbsent
+
+                        [ ( _, raw ) ] ->
+                            case Decode.decodeValue Decode.bool raw of
+                                Ok flag ->
+                                    CoveragePresent flag
+
+                                Err _ ->
+                                    CoverageMalformed "qualification coverage marker is present but is not a boolean"
+
+                        _ ->
+                            CoverageMalformed "duplicate qualification coverage marker"
+
+                authorityFields =
+                    List.filter
+                        (\( key, _ ) ->
+                            key == "qualificationRequirement"
+                        )
+                        fields
+            in
+            case marker of
+                CoverageMalformed message ->
+                    Err message
+
+                CoverageAbsent ->
+                    -- A snapshot written before this ACT. It may carry no
+                    -- authority field at all (legacy) — and if it DOES carry
+                    -- one, it is still VALIDATED, so a corrupted value never
+                    -- slips through on the historical path either.
+                    case authorityFields of
+                        [] ->
+                            -- LEGACY: no authority at all. The snapshot does not
+                            -- carry qualification coverage, so its authority is
+                            -- the legacy default and the round trip is stable.
+                            Ok
+                                { requirement = NoExecutableQualificationRequired
+                                , coverage = False
+                                }
+
+                        [ ( _, raw ) ] ->
+                            case Decode.decodeValue decodeQualificationRequirement raw of
+                                Ok requirement ->
+                                    -- TRANSITIONAL: the snapshot carries a REAL,
+                                    -- recognised authority but predates the
+                                    -- coverage marker. It DOES carry
+                                    -- qualification coverage, so the coverage is
+                                    -- TRUE and the authority is preserved
+                                    -- verbatim: the encoder then re-emits the
+                                    -- authority field, and the next restoration
+                                    -- resolves it again. The transitional
+                                    -- snapshot therefore survives ANY number of
+                                    -- consecutive restorations with its
+                                    -- authority intact.
+                                    Ok
+                                        { requirement = requirement
+                                        , coverage = True
+                                        }
+
+                                Err decodeError ->
+                                    Err (Decode.errorToString decodeError)
+
+                        _ ->
+                            Err "duplicate qualification requirement field"
+
+                CoveragePresent False ->
+                    -- The marker is present and says the snapshot does NOT carry
+                    -- qualification authority AT ALL.
+                    --
+                    -- The authority field may still be PRESENT, because the
+                    -- authority is a definite value of the model and the
+                    -- encoder emits it unconditionally: the host-facing model
+                    -- projection IS the authority record. What the marker
+                    -- declares is that the snapshot carries NO qualification
+                    -- coverage, so the authority MUST then be the LEGACY
+                    -- DEFAULT (`none`) — a REQUIREMENT alongside the marker
+                    -- would be a genuine contradiction, and a contradiction
+                    -- fails closed.
+                    case authorityFields of
+                        [] ->
+                            Ok
+                                { requirement = NoExecutableQualificationRequired
+                                , coverage = False
+                                }
+
+                        [ ( _, raw ) ] ->
+                            case Decode.decodeValue decodeQualificationRequirement raw of
+                                Ok requirement ->
+                                    case requirement of
+                                        NoExecutableQualificationRequired ->
+                                            Ok
+                                                { requirement = requirement
+                                                , coverage = False
+                                                }
+
+                                        ExecutableQualificationRequired ->
+                                            Err
+                                                "qualification authority is present while the coverage marker declares no coverage"
+
+                                Err decodeError ->
+                                    Err (Decode.errorToString decodeError)
+
+                        _ ->
+                            Err "duplicate qualification requirement field"
+
+                CoveragePresent True ->
+                    -- The snapshot claims qualification coverage, so the
+                    -- authority field MUST be present and recognised.
+                    case authorityFields of
+                        [] ->
+                            Err
+                                "qualification coverage is declared but the qualification authority field is absent"
+
+                        [ ( _, raw ) ] ->
+                            case Decode.decodeValue decodeQualificationRequirement raw of
+                                Ok requirement ->
+                                    Ok
+                                        { requirement = requirement
+                                        , coverage = True
+                                        }
+
+                                Err decodeError ->
+                                    Err (Decode.errorToString decodeError)
+
+                        _ ->
+                            Err "duplicate qualification requirement field"
 
 
 assembleModel : ModelHead -> ModelBody -> ModelTail -> Model
@@ -1256,6 +1557,7 @@ assembleModel head body tail =
     , terminalReason = tail.terminalReason
     , completionPolicy = tail.completionPolicy
     , qualificationRequirement = tail.qualificationRequirement
+    , qualificationCoverage = tail.qualificationCoverage
     , allocationTracking = tail.allocationTracking
     , allocationHistoryComplete = tail.allocationHistoryComplete
     }
@@ -1333,10 +1635,22 @@ decoder =
                         --
                         -- Elm 0.19.2 has no `Decode.map9`, so the payload is
                         -- assembled from a `map8` and the ninth field through a
-                        -- nested `map2`. The decoding is still VALIDATED: the
-                        -- requirement is decoded by
-                        -- `decodeOptionalQualificationRequirement`, which fails
-                        -- closed on an unrecognised value.
+                        -- nested `map2`.
+                        --
+                        -- ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-
+                        -- CONSERVATION-01-CORRECTION-01 (W1): the requirement is
+                        -- decoded by `decodeQualificationRequirement`, which
+                        -- validates the VALUE and fails closed on an
+                        -- unrecognised one. An ABSENT requirement is the legacy
+                        -- default, because admission may legitimately omit it.
+                        --
+                        -- PRESENCE IS DECIDED SEPARATELY FROM VALUE VALIDATION:
+                        -- `Decode.oneOf [Decode.field ..., Decode.succeed ...]`
+                        -- would accept an INVALID-PRESENT value, because the
+                        -- unconditional `succeed` alternative succeeds for
+                        -- every input — the very fail-open defect this ACT
+                        -- corrects. `decodeOptionalAdmissionRequirement`
+                        -- therefore accepts ONLY an absent field.
                         Decode.map2
                             (\base qualificationRequirement ->
                                 { base | qualificationRequirement = qualificationRequirement }
@@ -1358,7 +1672,7 @@ decoder =
                                 decodeOptionalPolicy
                                 decodeRootAssurance
                             )
-                            decodeOptionalQualificationRequirement
+                            decodeOptionalAdmissionRequirement
                             |> Decode.map Initialize
 
                     "restore_snapshot" ->

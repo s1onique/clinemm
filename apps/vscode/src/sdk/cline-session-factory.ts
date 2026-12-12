@@ -92,7 +92,12 @@ import {
 } from "./task-work-ledger/activation-policy"
 import { composeTaskWorkLedgerBeforeModel } from "./task-work-ledger/before-model-composition"
 import { composeTaskWorkLedgerBeforeTool } from "./task-work-ledger/before-tool-admission"
-import { TWL_POLICY_HOST_VERIFICATION_ONLY, TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED } from "./task-work-ledger/contracts"
+import {
+	TWL_POLICY_HOST_VERIFICATION_ONLY,
+	TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED,
+	TWL_QUALIFICATION_EXECUTABLE_REQUIRED,
+	TWL_QUALIFICATION_NONE,
+} from "./task-work-ledger/contracts"
 import {
 	observeExecutionStagnationSettlement,
 	recordExecutionStagnationSettlement,
@@ -1366,6 +1371,18 @@ async function resolveTaskWorkLedgerAttachment(input: {
 						completionPolicy: input.policy.semanticAttestation.enabled
 							? TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED
 							: TWL_POLICY_HOST_VERIFICATION_ONLY,
+						// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-
+						// CONSERVATION-01-CORRECTION-01 (W2): the operator-facing
+						// activation of the HOST-OWNED qualification requirement.
+						//
+						// It is established from the EFFECTIVE execution policy this
+						// activation resolved, so it reaches the kernel through the
+						// ordinary product workflow and never through a test-only
+						// constructor parameter. Omitted/disabled means LEGACY
+						// (`none`), so an ordinary production admission is UNCHANGED.
+						qualificationRequirement: input.policy.executableQualification.enabled
+							? TWL_QUALIFICATION_EXECUTABLE_REQUIRED
+							: TWL_QUALIFICATION_NONE,
 					}
 				: {}),
 		})
