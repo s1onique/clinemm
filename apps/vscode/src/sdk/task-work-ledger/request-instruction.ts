@@ -55,6 +55,7 @@
  * scheduler, no extra model invocation.
  */
 
+import { probeTwlEligibleWork, resolveWorkPlaneAdmissionPolicy } from "./before-tool-admission"
 import type { TWLSnapshotJson, TWLWorkItemJson } from "./elm-bridge"
 
 /**
@@ -232,7 +233,6 @@ const DECOMPOSED_PARENT_SEMANTIC_SETTLEMENT =
 	"still governs it, and its children do not satisfy it. Its condition is SEMANTIC: once its children are settled, " +
 	"request_verification on THIS item AND then attest_completion are both required; request_verification alone does " +
 	"NOT settle it. A replacement obligation does NOT discharge it."
-
 
 /** How many sibling item identities are named as out of scope. */
 const SIBLING_LIMIT = 4
@@ -468,12 +468,129 @@ const INTENTS_LINE =
  * Never throws: this runs inside `beforeModel`, where a thrown hook would break
  * an ordinary model request.
  */
+/**
+ * ACT-CLINEMM-INITIAL-WORK-ALLOCATION-AFFORDANCE-01 (IWA-01) — THE INITIAL
+ * ALLOCATION AFFORDANCE.
+ *
+ * WHY THIS EXISTS (a reproduced causal finding, not a preference)
+ * -----------------------------------------------------------
+ * Four live ACA-01 qualification workloads (L1/L2/L3/L3-N) reproduced the
+ * SAME trajectory: the model attempted an ordinary work-plane operation
+ * before any task work item owned the execution quantum, the host refused it
+ * (`twl_work_plane_admission_denied: no item owns the execution quantum`),
+ * and the model then inspected the ledger, selected the root and retried the
+ * original operation successfully. The avoidable cost is the refusal and the
+ * recovery work it forces.
+ *
+ * The SOURCE-BOUND cause is established at the REAL first-request seam:
+ *
+ *   - the ledger's ONLY model-facing instruction carrier
+ *     (`renderActiveObjectiveInstruction`) returns `null` while no item owns
+ *     the execution quantum, so in the very state that precedes the first
+ *     work-plane attempt the ledger emits ZERO bytes;
+ *   - in the ALLOCATED state the carrier does speak, but it advertises
+ *     `select` ONLY as a way to hand ownership to a DIFFERENT item
+ *     (`itemId:<other>`), and it never states that ordinary work-plane tools
+ *     are refused without an allocation, nor that a selection request is not
+ *     a committed allocation;
+ *   - the ONLY place the prerequisite is stated today is the REFUSAL that
+ *     follows the inadmissible attempt — i.e. AFTER the failure.
+ *
+ * So the prerequisite was ABSENT, not merely ambiguous or late.
+ *
+ * WHAT THIS IS
+ * ------------
+ * ONE bounded, MODEL-FACING statement of the allocation prerequisite, carried
+ * by the INCUMBENT instruction renderer through the INCUMBENT `beforeModel`
+ * append seam. It is GUIDANCE, never authority:
+ *
+ *   - it grants no allocation, commits no selection, opens no gate;
+ *   - it changes no admission decision, no ownership boundary and no quantum
+ *     accounting;
+ *   - it names the EXISTING `task_work_ledger` selection operation and the
+ *     EXISTING argument names (`operation`, `itemId`, `expectedRevision`);
+ *   - it is conditioned on the EFFECTIVE admission policy, so it never
+ *     advertises a mandatory behaviour for a configuration in which the
+ *     requirement is disabled (IWA-01 I6);
+ *   - it states only facts about COMMITTED state, so it never claims that an
+ *     allocation is absent, available or committed falsely (IWA-01 I7);
+ *   - it NEVER names a specific item as the one to select, so it cannot
+ *     manufacture an implicit root preference (IWA-01 I2). The eligible item
+ *     is the model's to discover through the incumbent `inspect` operation.
+ */
+const ALLOCATION_PREREQUISITE =
+	"Allocation prerequisite: no item owns the execution quantum yet, so ordinary work-plane tools " +
+	"(reading, searching, editing, running commands) are refused until an allocation is established. " +
+	"Use the existing task_work_ledger selection operation to select an eligible item: " +
+	"select {operation, itemId} plus expectedRevision. A selection request is not a committed allocation — " +
+	"the allocation exists only once the selection is accepted. Inspect first to identify the eligible items, " +
+	"then select one and continue the requested work."
+
+/**
+ * The schema-valid selection intent, stated with the tool's REAL argument
+ * names.
+ *
+ * `itemId` and `expectedRevision` are checked against the tool's own
+ * per-operation requirement set (`TWL_OPERATION_ARGUMENTS` in `ledger-tool.ts`:
+ * `select` requires `itemId`, plus `expectedRevision` like every other
+ * mutation). No argument name is invented here.
+ */
+const ALLOCATION_SELECTION_INTENT =
+	"Selection intent: inspect {operation} to list the eligible items, then select {operation, itemId} " +
+	"(expectedRevision = the token below)."
+
+/**
+ * The BOUNDED token line the ownerless affordance carries.
+ *
+ * The mutation token is the ONE revision identity a proposal may send, and it
+ * is the incumbent's own `engineeringRevision`. The ownerless affordance
+ * carries it so the model can form a valid selection proposal immediately —
+ * WITHOUT an extra inspection round-trip.
+ */
+function allocationTokenLine(engineeringRevision: number): string {
+	return `Mutation token: expectedRevision = ${engineeringRevision} (the only revision to send).`
+}
+
 export function renderActiveObjectiveInstruction(input: TWLActiveObjectiveInput): string | null {
 	try {
 		const { snapshot, engineeringRevision } = input
 		if (snapshot.status.kind === "terminal") return null
 		if (snapshot.suspended) return null
-		if (snapshot.activeItemId === null) return null
+		if (snapshot.activeItemId === null) {
+			// ACT-CLINEMM-INITIAL-WORK-ALLOCATION-AFFORDANCE-01 (IWA-01): the
+			// OWNERLESS affordance. This is the state in which the model
+			// chooses whether to attempt an allocation-gated work-plane
+			// operation, and it is the state in which the incumbent emitted
+			// NOTHING. The prerequisite must be discoverable HERE, before the
+			// refusal.
+			//
+			// It is conditioned on the EFFECTIVE admission policy: with the
+			// enforcement disabled there is no prerequisite to state, and
+			// claiming one would be a false requirement (IWA-01 I6).
+			if (!resolveWorkPlaneAdmissionPolicy().enabled) return null
+			//
+			// It is ALSO conditioned on ELIGIBLE WORK EXISTING. The affordance
+			// names a legitimate route — "select an eligible item" — so it must
+			// not be emitted when no item may lawfully take the quantum: in
+			// that state the truthful guidance belongs to the incumbent
+			// scheduling notice and the completion/blocker paths, and an
+			// instruction to select would name a transition that cannot be
+			// made (IWA-01 I7, and the HOTS-01 failure class this probe
+			// already exists to prevent).
+			//
+			// The probe is the INCUMBENT one (`probeTwlEligibleWork`), read from
+			// the same COMMITTED state the admission authority reads. It is a
+			// read, never a decision: the kernel still decides every
+			// transition.
+			const eligibleWork = probeTwlEligibleWork(snapshot)
+			if (eligibleWork !== "eligible_work_exists" && eligibleWork !== "unknown") return null
+			return [
+				"[TWL ALLOCATION PREREQUISITE]",
+				ALLOCATION_PREREQUISITE,
+				ALLOCATION_SELECTION_INTENT,
+				allocationTokenLine(engineeringRevision),
+			].join(SEP)
+		}
 		const item = snapshot.items.find((candidate) => candidate.itemId === snapshot.activeItemId)
 		if (!item) return null
 		if (DISPOSITIONED_STATES.has(item.state)) return null
