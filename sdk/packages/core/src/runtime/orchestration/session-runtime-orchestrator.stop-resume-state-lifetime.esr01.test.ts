@@ -68,7 +68,7 @@
  * (introduced), A′ (omitted again). The earlier `run()` vs `continue()`
  * comparison (W4.1/W4.2) established ENTRY-POINT dependence only.
  */
-import { createAgentRuntime } from "@cline/agents";
+import { createAgentRuntime, ResourceAdmissionEnvelope } from "@cline/agents";
 import type {
 	AgentConfig,
 	AgentModel,
@@ -140,6 +140,7 @@ function makeCollectingSink(): CollectedObservations {
 function makeTurnScriptedModel(
 	script: readonly (Record<string, unknown> | null)[],
 	onRequest?: () => void,
+	failure?: { readonly turn: number; readonly message: string },
 ): AgentModel {
 	let turn = 0;
 	return {
@@ -149,6 +150,13 @@ function makeTurnScriptedModel(
 			onRequest?.();
 			turn += 1;
 			const thisTurn = turn;
+			// ESR-R01 INTERNAL-CONTINUATION CONTROL: fail ONE model attempt so
+			// the production auth-retry path (`executeRunWithAuthRetry` ->
+			// `executeRunInternal({ isContinue: true })`) re-enters the SAME
+			// execution epoch. Nothing about the loop detector is scripted.
+			if (failure !== undefined && thisTurn === failure.turn) {
+				throw new Error(failure.message);
+			}
 			return (async function* () {
 				const input = script[thisTurn - 1];
 				if (input !== undefined && input !== null) {
@@ -213,6 +221,8 @@ interface Harness {
 	readonly executions: string[];
 	/** Total model requests the RUNTIME actually issued. */
 	modelRequests(): number;
+	/** How many times the production auth-retry consulted `onAuthError`. */
+	onAuthErrorCalls(): number;
 }
 
 /**
@@ -228,17 +238,32 @@ interface Harness {
  */
 function makeHarness(config: {
 	readonly script: readonly (Record<string, unknown> | null)[];
+	/**
+	 * ESR-R01 TASK-GLOBAL AUTHORITY CONTROL: the SAME production envelope
+	 * instance the task authority would own, passed through `AgentConfig` ->
+	 * `createAgentRuntimeConfig` -> `AgentRuntime`.
+	 */
+	readonly resourceBudget?: ResourceAdmissionEnvelope;
+	/** Production auth-retry hook (`AgentConfig.onAuthError`). */
+	readonly onAuthError?: () => Promise<boolean>;
+	/** Fail exactly ONE model attempt (turn) with this error message. */
+	readonly failure?: { readonly turn: number; readonly message: string };
 }): Harness {
 	const { sink, aborts } = makeCollectingSink();
 	const executions: string[] = [];
 	let requestCount = 0;
+	let authErrorCalls = 0;
 
 	// ONE model instance for the whole harness: its turn index advances
 	// across the execution-epoch boundary, exactly as a real provider
 	// conversation does.
-	const model = makeTurnScriptedModel(config.script, () => {
-		requestCount += 1;
-	});
+	const model = makeTurnScriptedModel(
+		config.script,
+		() => {
+			requestCount += 1;
+		},
+		config.failure,
+	);
 
 	const agentConfig: AgentConfig = {
 		providerId: "test-provider",
@@ -254,6 +279,20 @@ function makeHarness(config: {
 				hardThreshold: HARD_THRESHOLD,
 			},
 		},
+		// ESR-R01: the production envelope and auth-retry hook are supplied
+		// ONLY by the controls that need them, so every other witness keeps
+		// the default (containment OFF) configuration.
+		...(config.resourceBudget !== undefined
+			? { resourceBudget: config.resourceBudget }
+			: {}),
+		...(config.onAuthError !== undefined
+			? {
+					onAuthError: async () => {
+						authErrorCalls += 1;
+						return config.onAuthError?.() ?? false;
+					},
+				}
+			: {}),
 	} as unknown as AgentConfig;
 
 	const deps: SessionRuntimeOrchestratorDeps = {
@@ -267,6 +306,7 @@ function makeHarness(config: {
 		aborts,
 		executions,
 		modelRequests: () => requestCount,
+		onAuthErrorCalls: () => authErrorCalls,
 	};
 }
 
@@ -296,30 +336,26 @@ const escalationReasons = (aborts: ModelBehaviorTraceObservation[]) =>
 	);
 
 /**
- * W2 ABLATION SEAM — the SESSION-OWNED production `LoopDetectionTracker`,
- * reached only to call its OWN incumbent `reset()`.
+ * HISTORICAL EVIDENCE — the ESR-01-C1 W2 ABLATION SEAM, now RETIRED.
+ * ------------------------------------------------------------------
+ * ESR-01-C1 established reset-specific necessity with a THREE-CELL ablation
+ * (A omitted / B the tracker's own `reset()` introduced / A′ omitted again),
+ * holding the Resume entry point CONSTANT at `continue()` and changing ONLY
+ * the implicated tracker reset. With no production seam that performed
+ * "reset the loop tracker and nothing else", it reached the session-owned
+ * tracker through a type-erasing cast and called the tracker's OWN incumbent
+ * `reset()`. It was NEVER a counter seed: nothing was written into
+ * `lastToolName`, `lastToolSignature` or `consecutiveIdenticalCount`; it only
+ * removed the retained episode-local repetition state. Result: the erroneous
+ * first-round escalation appeared (A), disappeared (B) and returned (A′).
  *
- * WHY A CAST IS LEGITIMATE HERE AND NOWHERE ELSE
- * ----------------------------------------------
- * W2 must hold the ACTUAL Resume entry point (`continue()`) and every
- * unrelated authority input CONSTANT, and change ONLY the implicated
- * tracker reset. There is no incumbent seam that performs "reset the loop
- * tracker and nothing else", and this ACT is forbidden from introducing a
- * PERMANENT testing API. So the ablation uses the production tracker's own
- * existing `reset()` — the exact narrower repair surface under
- * consideration — through the existing type-erasing test cast pattern the
- * incumbent suites already use for private reach-in probes.
- *
- * It is NOT a counter seed: nothing is written into `lastToolName`,
- * `lastToolSignature` or `consecutiveIdenticalCount`. It only REMOVES the
- * retained episode-local repetition state, which is precisely the
- * ablated variable.
+ * ESR-R01 moved that reset INTO PRODUCTION (`SessionRuntime.continue()`), so
+ * the A/B/A′ instrument and its helper are retired: a test-only reset left on
+ * the permanent path would let the suite compensate for an omitted production
+ * reset. The necessity ablation is now performed on the PRODUCTION SOURCE
+ * (the one production call line temporarily removed, no test change) — a
+ * stronger instrument, because it ablates what actually ships.
  */
-function resetSessionLoopTracker(session: SessionRuntime): void {
-	(
-		session as unknown as { readonly loopTracker: { reset(): void } }
-	).loopTracker.reset();
-}
 
 describe("ESR-01: stop / Resume state-lifetime at the production seam", () => {
 	it("W3.1 (ESR-W01/W02): an intra-epoch repetition stops at the INCUMBENT threshold of five", async () => {
@@ -351,22 +387,21 @@ describe("ESR-01: stop / Resume state-lifetime at the production seam", () => {
 		expect(harness.modelRequests()).toBe(HARD_THRESHOLD);
 	});
 
-	it("W3.2 (ESR-W03/W04 RETAINED CHARACTERIZATION): NORMAL-completion continuation — Resume reterminates on the FIRST post-Resume call", async () => {
-		// RETAINED CROSS-BOUNDARY REPETITION-RETENTION CHARACTERIZATION.
+	it("W3.2 (ESR-W03/W04, RETARGETED BY ESR-R01): NORMAL-completion continuation — Resume starts a FRESH repetition episode", async () => {
+		// HISTORICAL CHARACTERIZATION, RETARGETED.
 		//
-		// This is NOT the historical interrupted-Resume reproduction: the
-		// preceding epoch here finishes NORMALLY (`null` = clean finish), so
-		// no execution ever terminated abnormally. It is retained because it
-		// isolates counter SURVIVAL across the production Resume boundary
-		// with no stop in the picture at all — a necessary but NOT
-		// sufficient condition of the historical shape. The ACTUAL
-		// abnormal-termination trajectory is W1.1 below.
+		// Before ESR-R01 this witness FAILED the state-lifetime contract: the
+		// preceding epoch finished NORMALLY with FOUR identical observations
+		// (counter left at 4, no stop occurred), and the resumed epoch's
+		// single identical call was adjudicated against that RETAINED count
+		// and escalated immediately. That observed pre-repair behaviour is
+		// preserved as history in this comment, not as an assertion: the
+		// normal test suite must not carry intentionally failing assertions
+		// of obsolete behaviour.
 		//
-		// Epoch 1 issues FOUR identical observations and then ends
-		// NORMALLY, so the repetition counter is left at 4 and no stop
-		// occurs.
-		//
-		// The resumed epoch then asks the SAME question ONE more time.
+		// The corrected contract: a legitimately admitted new execution epoch
+		// counts its first identical observation from ONE. This is NOT the
+		// historical abnormal-termination trajectory — R1 is.
 		const harness = makeHarness({
 			script: [...repeated(HARD_THRESHOLD - 1), null, REPEATED_INPUT],
 		});
@@ -380,54 +415,58 @@ describe("ESR-01: stop / Resume state-lifetime at the production seam", () => {
 		// host invokes when the operator resumes a started session
 		// (`local-runtime-host.ts`: `shouldContinue`
 		// -> `session.agent.continue(...)`).
-		await harness.session.continue();
+		const resumed = await harness.session.continue();
 
-		const escalations = loopEscalations(harness.aborts);
-		// IMMEDIATE RETERMINATION. A SINGLE call in the resumed epoch cannot
-		// reach a threshold of five from a zero counter. It escalated, so the
-		// repetition counter survived the Resume boundary.
-		expect(escalations).toHaveLength(1);
-		// The resumed epoch dispatched EXACTLY ONE call before being stopped —
-		// the historical epoch-20 shape (1 tool start, 0 tool finishes).
+		// NO stale-counter escalation: the first epoch contributed none, and
+		// the fresh episode contributes none either.
+		expect(loopEscalations(harness.aborts)).toEqual([]);
+		// The identical post-Resume observation genuinely executed, and the
+		// resumed epoch reached its legitimate terminal outcome.
 		expect(harness.executions.length - executionsBeforeResume).toBe(1);
+		expect(resumed.finishReason).toBe("completed");
 	});
 
-	it("W4.1 (ESR-W05/W06 NECESSITY): the SAME repetition across the SAME boundary does NOT reterminate through run()", async () => {
-		// ABLATION. Every input is identical to W3.2 — same repeated
-		// observation, same incumbent thresholds, same loop tracker, same
-		// real runtime, same turn script. The ONLY changed variable is the
-		// boundary entry point: `run()` instead of `continue()`.
+	it("W4.1 (ESR-W05/W06, RETARGETED BY ESR-R01): entry-point EQUIVALENCE — neither entry reterminates on a stale count", async () => {
+		// HISTORICAL CHARACTERIZATION, RETARGETED.
 		//
-		// `run()` calls `resetConversationBoundaryTrackers()` ->
-		// `loopTracker.reset()`. `continue()` does not.
-		const harness = makeHarness({
+		// ESR-01 used this pair as an ENTRY-POINT ablation: `run()` reset the
+		// tracker (`resetConversationBoundaryTrackers()` -> `loopTracker
+		// .reset()`) while `continue()` did not, so the SAME repetition
+		// reterminated through `continue()` (former W4.2) and continued
+		// through `run()` (former W4.1). That asymmetry WAS the defect, and
+		// it is exactly why the repair belongs at the Resume boundary rather
+		// than at `run()`.
+		//
+		// After ESR-R01 both entries start a FRESH repetition episode, so the
+		// pair now asserts EQUIVALENCE: same script, same incumbent
+		// thresholds, same tracker, same real runtime — only the entry
+		// differs, and neither reterminates.
+		const throughRun = makeHarness({
 			script: [...repeated(HARD_THRESHOLD - 1), null, REPEATED_INPUT],
 		});
 
-		await harness.session.run("first epoch");
-		expect(loopEscalations(harness.aborts)).toEqual([]);
+		await throughRun.session.run("first epoch");
+		expect(loopEscalations(throughRun.aborts)).toEqual([]);
 
-		await harness.session.run("second epoch");
+		await throughRun.session.run("second epoch");
 
-		// The counter restarted, so the resumed epoch's single identical call
-		// is counted from ONE and does not escalate. The behaviour DISAPPEARS
-		// when only the boundary entry changes.
-		expect(loopEscalations(harness.aborts)).toEqual([]);
-		expect(harness.executions).toHaveLength(HARD_THRESHOLD);
-	});
+		// The counter restarted, so the second epoch's single identical call
+		// is counted from ONE and does not escalate.
+		expect(loopEscalations(throughRun.aborts)).toEqual([]);
+		expect(throughRun.executions).toHaveLength(HARD_THRESHOLD);
 
-	it("W4.2 (ESR-W06 RESTORE): restoring the continue() entry point RETURNS the retermination", async () => {
-		// The other half of necessity: with the causal condition restored,
-		// the behaviour returns.
-		const harness = makeHarness({
+		// ---- the Resume half that used to reterminate --------------------
+		const throughContinue = makeHarness({
 			script: [...repeated(HARD_THRESHOLD - 1), null, REPEATED_INPUT],
 		});
 
-		await harness.session.run("first epoch");
-		expect(loopEscalations(harness.aborts)).toEqual([]);
+		await throughContinue.session.run("first epoch");
+		expect(loopEscalations(throughContinue.aborts)).toEqual([]);
 
-		await harness.session.continue();
-		expect(loopEscalations(harness.aborts)).toHaveLength(1);
+		const resumed = await throughContinue.session.continue();
+		expect(loopEscalations(throughContinue.aborts)).toEqual([]);
+		expect(throughContinue.executions).toHaveLength(HARD_THRESHOLD);
+		expect(resumed.finishReason).toBe("completed");
 	});
 
 	it("C02 (ESR-W10): a genuinely PRODUCTIVE post-Resume action continues normally", async () => {
@@ -499,27 +538,22 @@ describe("ESR-01-C1: actual interrupted Resume and reset-specific necessity", ()
 		// ---- OPERATOR RESUME through the PRODUCTION entry point --------
 		const resumed = await harness.session.continue();
 
-		// EXACTLY ONE post-Resume model request and EXACTLY ONE post-Resume
-		// tool call: the historical epoch-20 shape — one model request, one
-		// tool start, no tool finish.
-		expect(harness.modelRequests() - requestsBeforeResume).toBe(1);
-		expect(harness.executions.length - HARD_THRESHOLD).toBe(1);
+		// ---- THE POST-RESUME AUTHORITY DECISION -------------------------
+		// The resumed epoch's FIRST adjudication is counted from ONE, so the
+		// interrupted epoch's RETAINED five can no longer decide its fate.
+		// (Pre-repair this same step observed a SECOND escalation carrying
+		// "Detected 6 consecutive identical calls" at iterations = 1.)
+		expect(loopEscalations(harness.aborts)).toHaveLength(1);
+		expect(escalationReasons(harness.aborts)).toHaveLength(1);
 
-		// ---- THE ACTUAL POST-RESUME AUTHORITY DECISION ------------------
-		// The resumed epoch's FIRST adjudication escalated, so the resumed
-		// run terminated again. A counter that starts from zero cannot
-		// reach five on ONE call.
-		expect(loopEscalations(harness.aborts)).toHaveLength(2);
-		expect(resumed.finishReason).toBe("aborted");
-		expect(resumed.iterations).toBe(1);
-
-		// THE EXACT COUNTER VALUE AT THE DECISION, from production: the
-		// resumed adjudication saw the RETAINED five plus its own call. This
-		// is the archive's deduced value made observable — not seeded here,
-		// accumulated by the tracker in the interrupted epoch.
-		expect(escalationReasons(harness.aborts)[1]).toContain(
-			`Detected ${HARD_THRESHOLD + 1} consecutive identical calls`,
+		// The identical post-Resume observation genuinely EXECUTED, and the
+		// resumed epoch ran its remaining scripted observations to a
+		// legitimate terminal outcome.
+		expect(harness.executions.length - HARD_THRESHOLD).toBe(
+			interruptedScript().length - HARD_THRESHOLD,
 		);
+		expect(harness.modelRequests()).toBeGreaterThan(requestsBeforeResume);
+		expect(resumed.finishReason).toBe("completed");
 	});
 
 	it("C02b (C1-W08 CONTROL): after a GENUINE interruption, a DIFFERENT post-Resume observation does NOT trigger the retained heuristic", async () => {
@@ -563,82 +597,29 @@ describe("ESR-01-C1: actual interrupted Resume and reset-specific necessity", ()
 		);
 	});
 
-	it("W2 (C1-W05/W06): RESET-SPECIFIC NECESSITY — the erroneous first-round escalation appears, disappears and returns with ONLY the implicated tracker reset changed", async () => {
-		// THE ABLATION. The Resume entry point is `continue()` in ALL THREE
-		// cells, and every other authority input is identical: same
-		// observation, same incumbent thresholds, same production tracker,
-		// same real runtime, same turn script, same interrupted epoch.
+	// ESR-R01: the former "W2 RESET-SPECIFIC NECESSITY" three-cell ablation
+	// has been RETIRED from this suite. Its historical result and the reason
+	// the instrument moved are recorded where the test-only
+	// `resetSessionLoopTracker` helper used to live (above). Necessity is now
+	// demonstrated on the PRODUCTION SOURCE: the single `this.loopTracker
+	// .reset()` line in `continue()` is removed in place and R1 is re-run
+	// (RED), then restored (GREEN). Keeping a test-only reset on the permanent
+	// path would let the suite compensate for an omitted production reset.
+
+	it("C03b (C1-W09 CONTROL, RETARGETED BY ESR-R01): REPEATED Resume — every epoch counts from a FRESH episode and grants NO allowance", async () => {
+		// A Resume is not an allowance, and a fresh episode is not a weaker
+		// detector. Three consecutive Resumes of the same interrupted session
+		// each provide FIVE new consecutive identical calls, so every epoch
+		// re-escalates — but each from a count of FIVE, never from the
+		// ever-increasing retained count (6, 7, 8) the pre-repair
+		// characterization recorded.
 		//
-		// A  — incumbent Resume, the implicated reset OMITTED.
-		// B  — the SAME Resume with ONLY the implicated tracker reset.
-		// A′ — the incumbent omission RESTORED.
-		//
-		// The earlier run()-vs-continue() comparison (W4.1/W4.2) changed the
-		// BOUNDARY ENTRY POINT, so it established entry-point dependence
-		// only. This one holds the entry point constant and changes nothing
-		// but the reset.
-
-		// ---- A: incumbent Resume (reset omitted) -----------------------
-		const a = makeHarness({ script: interruptedScript() });
-		const aInterrupted = await a.session.run("poll the job");
-		expect(aInterrupted.finishReason).toBe("aborted");
-		const aBefore = loopEscalations(a.aborts).length;
-		expect(aBefore).toBe(1);
-		const aResumed = await a.session.continue();
-		const aPostResumeEscalations =
-			loopEscalations(a.aborts).length - aBefore;
-
-		// ---- B: same Resume, ONLY the tracker reset introduced ---------
-		const b = makeHarness({ script: interruptedScript() });
-		const bInterrupted = await b.session.run("poll the job");
-		expect(bInterrupted.finishReason).toBe("aborted");
-		const bBefore = loopEscalations(b.aborts).length;
-		expect(bBefore).toBe(1);
-		resetSessionLoopTracker(b.session);
-		const bResumed = await b.session.continue();
-		const bPostResumeEscalations =
-			loopEscalations(b.aborts).length - bBefore;
-
-		// ---- A′: incumbent omission restored ---------------------------
-		const aPrime = makeHarness({ script: interruptedScript() });
-		const aPrimeInterrupted = await aPrime.session.run("poll the job");
-		expect(aPrimeInterrupted.finishReason).toBe("aborted");
-		const aPrimeBefore = loopEscalations(aPrime.aborts).length;
-		expect(aPrimeBefore).toBe(1);
-		const aPrimeResumed = await aPrime.session.continue();
-		const aPrimePostResumeEscalations =
-			loopEscalations(aPrime.aborts).length - aPrimeBefore;
-
-		// ---- THE DISCRIMINATOR -----------------------------------------
-		// APPEARS: the incumbent Resume reterminates on its first call.
-		expect(aPostResumeEscalations).toBe(1);
-		expect(aResumed.finishReason).toBe("aborted");
-		expect(aResumed.iterations).toBe(1);
-
-		// DISAPPEARS: with ONLY the tracker reset introduced, the identical
-		// Resume continues instead of escalating.
-		expect(bPostResumeEscalations).toBe(0);
-		expect(bResumed.finishReason).toBe("completed");
-		// The reset removed ONLY the episode-local repetition state: the
-		// resumed epoch really ran its remaining scripted observations.
-		expect(b.executions.length - HARD_THRESHOLD).toBe(
-			interruptedScript().length - HARD_THRESHOLD,
-		);
-
-		// RETURNS: restoring the omission restores the escalation.
-		expect(aPrimePostResumeEscalations).toBe(1);
-		expect(aPrimeResumed.finishReason).toBe("aborted");
-		expect(aPrimeResumed.iterations).toBe(1);
-	});
-
-	it("C03b (C1-W09 CONTROL): REPEATED Resume reterminates every time and replenishes NO allowance", async () => {
-		// A Resume is not an allowance. Three consecutive Resumes of the
-		// same interrupted session each reterminate on their FIRST call, and
-		// the retained count STRICTLY INCREASES (6, 7, 8) — so the boundary
-		// neither grants an execution allowance nor silently re-arms the
-		// heuristic. The count is the one the production tracker accumulated;
-		// nothing is seeded here.
-		const harness = makeHarness({ script: repeated(HARD_THRESHOLD + 6) });
+		// This is simultaneously the RESUMED GENUINE LOOP control: a real
+		// repetition inside a resumed epoch still trips the incumbent
+		// threshold, so the repair resets an EPISODE, not the enforcement.
+		const harness = makeHarness({
+			script: repeated(HARD_THRESHOLD * (1 + 3)),
+		});
 
 		const interrupted = await harness.session.run("poll the job");
 		expect(interrupted.finishReason).toBe("aborted");
@@ -651,18 +632,203 @@ describe("ESR-01-C1: actual interrupted Resume and reset-specific necessity", ()
 		}
 
 		expect(outcomes).toEqual(["aborted", "aborted", "aborted"]);
-		// FOUR escalations total: the interrupted epoch plus one per Resume.
-		expect(loopEscalations(harness.aborts)).toHaveLength(1 + 3);
+		// FOUR escalations: the interrupted epoch plus one per Resume.
 		const reasons = escalationReasons(harness.aborts);
-		expect(reasons[1]).toContain(
-			`Detected ${HARD_THRESHOLD + 1} consecutive identical calls`,
+		expect(reasons).toHaveLength(1 + 3);
+		// EVERY epoch escalated at the INCUMBENT threshold, counted from its
+		// own first observation: no inherited count and no allowance.
+		for (const reason of reasons) {
+			expect(reason).toContain(
+				`Detected ${HARD_THRESHOLD} consecutive identical calls`,
+			);
+		}
+		// Each epoch dispatched exactly the threshold's worth of calls.
+		expect(harness.executions).toHaveLength(HARD_THRESHOLD * (1 + 3));
+	});
+});
+
+// ---------------------------------------------------------------------------
+// ESR-R01 — EPOCH-LOCAL LOOP-TRACKER LIFECYCLE (permanent regression).
+//
+// THE CONTRACT THIS ASSERTS
+// -------------------------
+// Consecutive-repetition state is EXECUTION-EPOCH scoped. State that is
+// genuinely TASK-GLOBAL (resource entitlement, recovery accounting, operator
+// Stop) must survive a Resume; a repetition EPISODE must not. A new execution
+// epoch that the runtime legitimately admits through the production Resume
+// entry point starts a FRESH repetition episode, so its FIRST identical
+// observation is counted from one — not from the completed epoch's count.
+//
+// WHY THIS IS THE HISTORICAL INCIDENT'S SHAPE
+// -------------------------------------------
+// Incident `manual-incident-mxjqp61u-1-adbhcf`: epoch 19 escalated at the
+// incumbent threshold of five and ABORTED; epoch 20, entered through Resume,
+// escalated at ITERATION 1 on a single tool start. A counter that starts at
+// zero cannot reach five on one call, so the resumed escalation was possible
+// only because the repetition counter survived the Resume boundary.
+//
+// This witness is NOT a seeding of the counter and does not reach into the
+// tracker: the count that decided the interrupted epoch's fate is the one the
+// PRODUCTION tracker accumulated, and the resumed epoch is driven through the
+// production `continue()` entry point the host uses. The production
+// implementation must supply the reset — nothing here compensates for it.
+// ---------------------------------------------------------------------------
+
+describe("ESR-R01: epoch-local repetition state across a legitimately admitted Resume", () => {
+	it("R1: an interrupted epoch's repetition episode does not decide the resumed epoch", async () => {
+		// Epoch 1 issues five genuinely consecutive identical observations
+		// (the incumbent hard threshold) and is therefore interrupted; the
+		// resumed epoch asks the SAME question exactly once more and then
+		// finishes normally.
+		const harness = makeHarness({
+			script: [...repeated(HARD_THRESHOLD), REPEATED_INPUT, null],
+		});
+
+		// ---- 1. GENUINE FIRST-EPOCH HARD ESCALATION ---------------------
+		const interrupted = await harness.session.run(
+			"poll the job until it is ready",
 		);
-		expect(reasons[2]).toContain(
-			`Detected ${HARD_THRESHOLD + 2} consecutive identical calls`,
+		expect(loopEscalations(harness.aborts)).toHaveLength(1);
+		expect(escalationReasons(harness.aborts)[0]).toContain(
+			`Detected ${HARD_THRESHOLD} consecutive identical calls`,
 		);
-		expect(reasons[3]).toContain(
-			`Detected ${HARD_THRESHOLD + 3} consecutive identical calls`,
+		expect(harness.executions).toHaveLength(HARD_THRESHOLD);
+		const requestsBeforeResume = harness.modelRequests();
+		expect(requestsBeforeResume).toBe(HARD_THRESHOLD);
+
+		// ---- 2. ACTUAL ABNORMAL TERMINAL OUTCOME ------------------------
+		// The epoch did not finish normally; it was stopped by the runtime.
+		expect(interrupted.finishReason).toBe("aborted");
+
+		// ---- 3. LEGITIMATE CONTINUATION OF THE SAME SESSION -------------
+		// The exact production Resume entry point (`local-runtime-host.ts`
+		// calls `session.agent.continue(...)` for a started session).
+		const resumed = await harness.session.continue();
+
+		// ---- 4. NO STALE-COUNTER ESCALATION ON THE FIRST IDENTICAL CALL -
+		// The interrupted epoch's single escalation remains the ONLY one. A
+		// retained episode would have produced a second escalation here at a
+		// count of `HARD_THRESHOLD + 1`.
+		expect(loopEscalations(harness.aborts)).toHaveLength(1);
+		expect(escalationReasons(harness.aborts)).toHaveLength(1);
+
+		// ---- 5. THE OBSERVATION GENUINELY ENTERS EXECUTION --------------
+		// The post-Resume observation is not suppressed: it is dispatched and
+		// its result is produced, so the resumed epoch is a real execution.
+		expect(harness.executions.length - HARD_THRESHOLD).toBe(1);
+		// Two post-Resume model requests: the one that issued the identical
+		// observation and the one that finished the epoch.
+		expect(harness.modelRequests() - requestsBeforeResume).toBe(2);
+
+		// ---- 6. LEGITIMATE TERMINAL OUTCOME -----------------------------
+		expect(resumed.finishReason).toBe("completed");
+	});
+});
+
+// ---------------------------------------------------------------------------
+// ESR-R01 — TASK-GLOBAL AUTHORITY and INTERNAL-CONTINUATION conservation.
+//
+// The repair resets a REPETITION EPISODE. It must not touch anything
+// TASK-GLOBAL, and it must not hand an INTERNAL continuation a detector-reset
+// exemption. Both are measured here in the applicable production
+// configuration (real SessionRuntime -> real createAgentRuntimeConfig -> real
+// AgentRuntime), not from loop counts alone.
+// ---------------------------------------------------------------------------
+
+describe("ESR-R01: task-global authority and internal continuation conservation", () => {
+	it("C04 (TASK-GLOBAL AUTHORITY): an exhausted task-global inference entitlement stays exhausted across Resume and is NOT replenished", async () => {
+		// The REAL task-global envelope (`ResourceAdmissionEnvelope`), exactly
+		// as the task authority owns it, passed through
+		// `AgentConfig.resourceBudget` -> `createAgentRuntimeConfig` ->
+		// `AgentRuntime`. Its entitlement is the incumbent hard threshold, so
+		// the interrupted epoch consumes ALL of it.
+		const budget = new ResourceAdmissionEnvelope({
+			maxLogicalRequests: HARD_THRESHOLD,
+		});
+		const harness = makeHarness({
+			script: repeated(HARD_THRESHOLD + 6),
+			resourceBudget: budget,
+		});
+
+		const interrupted = await harness.session.run("poll the job");
+		expect(interrupted.finishReason).toBe("aborted");
+		expect(loopEscalations(harness.aborts)).toHaveLength(1);
+
+		// MEASURED task-global consumption, read from the production envelope.
+		expect(budget.snapshot().logicalRequests).toBe(HARD_THRESHOLD);
+		expect(budget.exhausted).toBe(true);
+
+		const requestsBeforeResume = harness.modelRequests();
+		const executionsBeforeResume = harness.executions.length;
+
+		// THREE Resumes of the exhausted task. Each must be REFUSED by the
+		// authoritative admission seam, whichever truthful non-success shape
+		// the run path surfaces (a denied admission result, or the typed
+		// rejection).
+		const outcomes: Array<"denied" | "admitted"> = [];
+		for (let resume = 1; resume <= 3; resume++) {
+			try {
+				const result = await harness.session.continue();
+				outcomes.push(
+					result.finishReason === "error" &&
+						result.text.includes("Inference admission denied")
+						? "denied"
+						: "admitted",
+				);
+			} catch (error) {
+				outcomes.push(
+					error instanceof Error &&
+						error.message.includes("Inference admission denied")
+						? "denied"
+						: "admitted",
+				);
+			}
+		}
+		expect(outcomes).toEqual(["denied", "denied", "denied"]);
+
+		// NO provider dispatch and NO tool execution in any resumed epoch.
+		expect(harness.modelRequests()).toBe(requestsBeforeResume);
+		expect(harness.executions.length).toBe(executionsBeforeResume);
+		// A Resume grants NO new entitlement: consumption is unchanged.
+		expect(budget.snapshot().logicalRequests).toBe(HARD_THRESHOLD);
+		expect(budget.exhausted).toBe(true);
+	});
+
+	it("C05 (INTERNAL CONTINUATION CONSERVATION): an auth-retried attempt keeps its repetition episode", async () => {
+		// Three identical calls are issued in the first attempt; the FOURTH
+		// model attempt fails with an auth-like error. The PRODUCTION
+		// auth-retry (`executeRunWithAuthRetry` -> `executeRunInternal({
+		// isContinue: true })`) then re-enters the SAME execution epoch with
+		// refreshed credentials and never passes through `continue()`.
+		//
+		// If an internal continuation obtained a detector reset, the retried
+		// attempt would restart at ONE and this epoch could no longer reach
+		// the incumbent threshold. The load-bearing observation is that the
+		// epoch still escalates AT FIVE, counted ACROSS the retried attempt.
+		const harness = makeHarness({
+			script: repeated(HARD_THRESHOLD + 3),
+			failure: {
+				turn: HARD_THRESHOLD - 1,
+				message:
+					"Unauthorized: Please make sure you're using the latest version of Cline and re-authenticate your Cline account.",
+			},
+			onAuthError: async () => true,
+		});
+
+		const result = await harness.session.run("poll the job");
+
+		// The production internal continuation actually happened.
+		expect(harness.onAuthErrorCalls()).toBe(1);
+		// The repetition episode SURVIVED it.
+		const reasons = escalationReasons(harness.aborts);
+		expect(reasons).toHaveLength(1);
+		expect(reasons[0]).toContain(
+			`Detected ${HARD_THRESHOLD} consecutive identical calls`,
 		);
+		expect(result.finishReason).toBe("aborted");
+		// Three calls before the failed attempt, two in the retried attempt
+		// (the fifth escalates after it was dispatched).
+		expect(harness.executions).toHaveLength(HARD_THRESHOLD);
 	});
 });
 

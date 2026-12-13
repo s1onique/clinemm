@@ -1271,6 +1271,41 @@ export class SessionRuntime {
 		this.runtimeTrustedContinuationInstruction = undefined;
 		const rejection = this.getRunAdmissionError();
 		if (rejection) return Promise.reject(rejection);
+		// ACT-CLINEMM-EXECUTION-STOP-AND-RESUME-REPAIR-01 (ESR-R01):
+		// EPOCH-LOCAL REPETITION STATE. A newly admitted execution epoch
+		// starts a FRESH repetition episode, so the loop tracker's
+		// consecutive-identical-call state must not carry over from the
+		// epoch that ended before this one.
+		//
+		// Concrete defect this repairs: an execution that escalated at the
+		// incumbent threshold and ABORTED left the counter at the
+		// threshold, and the resumed execution — whose very first identical
+		// call was adjudicated against the retained count — escalated again
+		// at iteration 1 (incident `manual-incident-mxjqp61u-1-adbhcf`,
+		// epoch 20: one model request, one tool start, no tool finish).
+		//
+		// WHY THIS EXACT OPERATION AND THIS EXACT PLACE
+		// ---------------------------------------------
+		//   - `run()` already resets through
+		//     `resetConversationBoundaryTrackers()`; that broader helper is
+		//     deliberately NOT used here, because it also clears the
+		//     tool-result cache, the conversation projection state and the
+		//     mistake tracker, none of which a Resume is allowed to discard.
+		//     `loopTracker.reset()` removes EXACTLY the episode-local
+		//     repetition state and nothing else.
+		//   - It runs AFTER the admission guard, so a rejected continuation
+		//     (already running, or shutdown) never touches detector state.
+		//   - It runs BEFORE `executeRun`, so the reset is in force before
+		//     the first tool adjudication of the new epoch.
+		//   - It does not exempt an INTERNAL continuation: the auth-retry
+		//     inside `executeRunWithAuthRetry` re-enters `executeRunInternal`
+		//     directly and never passes through here, so a repetition that
+		//     spans a retried attempt is still counted as one episode.
+		//
+		// Reset a repetition episode — NOT execution authority. Task-global
+		// state (resource entitlement, recovery accounting, operator Stop,
+		// logical-request admissions) is untouched.
+		this.loopTracker.reset();
 		return this.executeRun({
 			userMessage,
 			userImages,
