@@ -90,15 +90,11 @@ import {
 	type EffectiveExecutionPolicy,
 	isQualificationAdmissionIncompatible,
 	resolveEffectiveExecutionPolicy,
+	resolveQualificationAuthority,
 } from "./task-work-ledger/activation-policy"
 import { composeTaskWorkLedgerBeforeModel } from "./task-work-ledger/before-model-composition"
 import { composeTaskWorkLedgerBeforeTool } from "./task-work-ledger/before-tool-admission"
-import {
-	TWL_POLICY_HOST_VERIFICATION_ONLY,
-	TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED,
-	TWL_QUALIFICATION_EXECUTABLE_REQUIRED,
-	TWL_QUALIFICATION_NONE,
-} from "./task-work-ledger/contracts"
+import { TWL_POLICY_HOST_VERIFICATION_ONLY, TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED } from "./task-work-ledger/contracts"
 import {
 	observeExecutionStagnationSettlement,
 	recordExecutionStagnationSettlement,
@@ -1401,14 +1397,19 @@ async function resolveTaskWorkLedgerAttachment(input: {
 						// CONSERVATION-01-CORRECTION-01 (W2): the operator-facing
 						// activation of the HOST-OWNED qualification requirement.
 						//
-						// It is established from the EFFECTIVE execution policy this
-						// activation resolved, so it reaches the kernel through the
-						// ordinary product workflow and never through a test-only
-						// constructor parameter. Omitted/disabled means LEGACY
-						// (`none`), so an ordinary production admission is UNCHANGED.
-						qualificationRequirement: input.policy.executableQualification.enabled
-							? TWL_QUALIFICATION_EXECUTABLE_REQUIRED
-							: TWL_QUALIFICATION_NONE,
+						// ACT-CLINEMM-QUALIFICATION-AUTHORITY-SEPARATION-01 (QAS-01,
+						// W2.3): the derivation is the ONE shared decision
+						// (`resolveQualificationAuthority`), consumed here and at the
+						// authoritative identity boundary. It is derived from the
+						// EFFECTIVE execution policy this activation resolved, so it
+						// reaches the kernel through the ordinary product workflow and
+						// never through a test-only constructor parameter. This seam is
+						// pre-identity and carries no host task applicability input, so
+						// the requirement here is the operator's own mandate or `none`;
+						// the identity boundary re-derives it WITH the trusted host
+						// input, and the kernel's committed model wins for a restored
+						// ledger either way.
+						qualificationRequirement: resolveQualificationAuthority(input.policy).requirement.requirement,
 					}
 				: {}),
 		})

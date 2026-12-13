@@ -538,6 +538,19 @@ export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 			"REQUIRES SEPARATE OPERATOR AUTHORITY. This switch establishes the HOST-OWNED task-level requirement that a task be qualified by EXECUTABLE evidence, independently of how its obligations settle. It is deliberately INDEPENDENT of ledger enablement (which says the ledger owns the task's engineering state) and of semantic-attestation authorization (which says the MODEL may dispose of semantic obligations): collapsing them would let one operator switch silently grant another authority. It is excluded from every profile default and stays an explicit operator act.",
 	},
 	{
+		id: "twl-executable-qualification-profile",
+		label: "TWL executable-qualification experimental profile selector",
+		classification: "EXPLICIT_OPT_IN",
+		behaviour: "CHANGES",
+		authorityImpact: "SECURITY_OR_AUTHORITY",
+		overrideEnvVar: "CLINEMM_TWL_QUALIFICATION_DEMONSTRATION",
+		stableDefault: false,
+		dogfoodDefault: false,
+		dogfoodOnly: false,
+		justification:
+			"REQUIRES SEPARATE OPERATOR AUTHORITY. This switch is NOT a capability switch: it is the IDENTITY selector for the ONE dedicated EXPERIMENTAL qualification profile (`experimental-demonstration`), resolved by `resolveExecutableQualificationProfile` in task-work-ledger/activation-policy.ts. Selecting it authorizes the experimental demonstration predicate for one exact task and one exact subject root, so it is an authority-bearing operator act and never a profile default. A generic truthy token resolves to `none`, and the selection grants nothing without a committed task qualification requirement (see ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 F12). QAS-01 classifies it here WITHOUT activating it: no default changes, no implicit profile selection and no new demonstration-credit authority.",
+	},
+	{
 		id: "experimental-sandbox",
 		label: "Experimental sandbox backend (behaviour-changing)",
 		classification: "EXPLICIT_OPT_IN",

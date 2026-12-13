@@ -41,9 +41,10 @@ import {
 	publishHepTwlAllocationShadowReceiptToFlightRecorder,
 } from "../hep-twl-allocation-shadow"
 import {
-	isQualificationAdmissionIncompatible,
+	isTaskQualificationAdmissionIncompatible,
 	peekSessionExecutionPolicy,
 	resolveEffectiveExecutionPolicy,
+	resolveQualificationAuthority,
 	settleSessionExecutionPolicy,
 	TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE,
 	TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER,
@@ -60,14 +61,13 @@ import {
 	type TwlAllocationEvidence,
 } from "./allocation-evidence"
 import { decideCompletionHoldDeadEndTermination } from "./completion-hold-dead-end"
-import type { TWLOpOutcome } from "./contracts"
+import type { TWLOpOutcome, TWLQualificationRequirement } from "./contracts"
 import {
 	TWL_ASSURANCE_HOST_VERIFICATION,
 	TWL_ASSURANCE_SEMANTIC_ATTESTATION,
 	TWL_POLICY_HOST_VERIFICATION_ONLY,
 	TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED,
 	TWL_QUALIFICATION_EXECUTABLE_REQUIRED,
-	TWL_QUALIFICATION_NONE,
 } from "./contracts"
 import type { TWLEffectJson, TWLProjectionJson, TWLSnapshotJson, TWLWorkItemJson } from "./elm-bridge"
 import { disposeTWLEvidenceLocationGrant, openTWLEvidenceLocation } from "./evidence-location"
@@ -2994,6 +2994,25 @@ export interface TWLStartedSessionAttachInput {
 	 * is then genuinely unproducible for this session.
 	 */
 	readonly qualificationExecutor?: CommandJobManager | undefined
+	/**
+	 * ACT-CLINEMM-QUALIFICATION-AUTHORITY-SEPARATION-01 (QAS-01, W2.3/W5.2) —
+	 * THE TRUSTED TASK APPLICABILITY INPUT.
+	 *
+	 * This is the host's own TASK-LEVEL decision that THIS task must be
+	 * qualified by executed evidence — the `executable_qualification_required`
+	 * value of the incumbent contract. It is established by host-owned task
+	 * composition at the authoritative identity boundary, BEFORE model
+	 * execution, and it is never accepted from a model argument, a model
+	 * proposal, an attestation account or a repository layout.
+	 *
+	 * Omitted means the LEGACY composition: the task requirement is then the
+	 * operator's own mandate (if any) or `none`. Its default is therefore
+	 * unchanged for every existing caller.
+	 *
+	 * It is an input, not a new public channel: no transport, no protocol
+	 * field and no operator surface is added by it.
+	 */
+	readonly taskQualificationRequirement?: TWLQualificationRequirement | undefined
 }
 
 /**
@@ -3055,6 +3074,27 @@ export async function attachTaskWorkLedgerForStartedSession(
 	const policy =
 		settleSessionExecutionPolicy(sessionId) ??
 		resolveEffectiveExecutionPolicy({ providerId: input.providerId, modelId: input.modelId })
+	// ACT-CLINEMM-QUALIFICATION-AUTHORITY-SEPARATION-01 (QAS-01, W2.3) — THE ONE
+	// SHARED HOST COMPOSITION DECISION.
+	//
+	// It is established HERE, at the authoritative identity boundary and BEFORE
+	// model execution, from the EFFECTIVE policy plus the TRUSTED host
+	// composition inputs of THIS activation:
+	//
+	//   - `producerComposed` — the host composed the authorized qualification
+	//     producer facility (the incumbent `CommandJobManager` route) for this
+	//     session. This is a CAPABILITY fact only: it never makes a task
+	//     mandatory.
+	//   - `taskRequirement` — the host's own task-level decision that THIS task
+	//     must be qualified. Absent for every existing caller, so the incumbent
+	//     default (`none` unless the operator mandated it) is unchanged.
+	//
+	// Both production initialization paths consume this same derivation
+	// (`resolveQualificationAuthority`); neither re-implements it.
+	const qualificationAuthority = resolveQualificationAuthority(policy, {
+		producerComposed: input.qualificationExecutor !== undefined,
+		...(input.taskQualificationRequirement === undefined ? {} : { taskRequirement: input.taskQualificationRequirement }),
+	})
 	const requested = policy.taskWorkLedger.enabled
 	const sessionsDir = input.sessionsDir ?? resolveSessionDataDir()
 	const inspector = new SidecarTWLSnapshotStore(sessionsDir)
@@ -3104,7 +3144,7 @@ export async function attachTaskWorkLedgerForStartedSession(
 	// a qualified task, and the recorded reason names the missing prerequisite.
 	// A caller can therefore observe the refusal instead of mistaking it for
 	// "TWL disabled".
-	if (isQualificationAdmissionIncompatible(policy)) {
+	if (isTaskQualificationAdmissionIncompatible(policy, { taskRequirement: input.taskQualificationRequirement })) {
 		requirement.set(sessionId, {
 			required: true,
 			reason: TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER,
@@ -3205,9 +3245,18 @@ export async function attachTaskWorkLedgerForStartedSession(
 			// is UNCHANGED. A restored ledger keeps its persisted requirement
 			// (the kernel's committed model wins), so this only governs a NEWLY
 			// initialized ledger.
-			qualificationRequirement: policy.executableQualification.enabled
-				? TWL_QUALIFICATION_EXECUTABLE_REQUIRED
-				: TWL_QUALIFICATION_NONE,
+			// ACT-CLINEMM-QUALIFICATION-AUTHORITY-SEPARATION-01 (QAS-01, W2.3): the
+			// committed TASK requirement comes from the ONE shared composition
+			// decision, never from capability availability. An authorized producer
+			// composition therefore leaves an ordinary task ordinary, while the
+			// operator's own mandate and a host task authorization both commit
+			// `executable_qualification_required`.
+			//
+			// A restored ledger keeps its persisted requirement (the kernel's
+			// committed model wins), so this only governs a NEWLY initialized
+			// ledger — which is exactly the durable conservation QAS-01 must not
+			// weaken.
+			qualificationRequirement: qualificationAuthority.requirement.requirement,
 		})
 		requirement.set(sessionId, {
 			required: true,
@@ -3263,7 +3312,8 @@ export async function attachTaskWorkLedgerForStartedSession(
 				// requirement stays in force while the qualification stays
 				// unproven.
 				if (
-					policy.executableQualification.enabled &&
+					qualificationAuthority.requirement.requirement === TWL_QUALIFICATION_EXECUTABLE_REQUIRED &&
+					qualificationAuthority.capability.kind === "available" &&
 					policy.executableQualificationProfile.profile === TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE
 				) {
 					qualificationDemonstrations.set(sessionId, {

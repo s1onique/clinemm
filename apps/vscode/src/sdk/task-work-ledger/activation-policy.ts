@@ -44,8 +44,15 @@
  * environment.
  */
 
+import { TWL_QUALIFICATION_EXECUTABLE_REQUIRED, TWL_QUALIFICATION_NONE, type TWLQualificationRequirement } from "./contracts"
+
 /** Where an effective setting came from. */
-export type ExecutionPolicySource = "environment" | "model_profile" | "model_configuration_default" | "disabled_default"
+export type ExecutionPolicySource =
+	| "environment"
+	| "model_profile"
+	| "model_configuration_default"
+	| "host_composition"
+	| "disabled_default"
 
 /** One resolved setting. `enabled` and its provenance travel together. */
 export interface ExecutionPolicySetting {
@@ -104,6 +111,26 @@ export interface EffectiveExecutionPolicy {
 	 * profile selection with no requirement grants nothing.
 	 */
 	readonly executableQualificationProfile: TWLExecutableQualificationProfileSetting
+	/**
+	 * ACT-CLINEMM-QUALIFICATION-AUTHORITY-SEPARATION-01 (QAS-01, W2): the
+	 * HOST-OWNED TASK-LEVEL QUALIFICATION REQUIREMENT, SEPARATE from the
+	 * capability decision above.
+	 *
+	 * This field answers exactly one question: does THIS activation's task have
+	 * to be qualified by EXECUTED evidence? Its LEGACY case is `none`, which
+	 * preserves every incumbent behaviour exactly. It is never derived from
+	 * availability: an available capability does not create a requirement here,
+	 * and a missing one does not erase it.
+	 *
+	 * It is established at task admission from the operator's own mandate or
+	 * from a trusted host task authorization — never from a model turn.
+	 *
+	 * OPTIONAL on purpose: `resolveEffectiveExecutionPolicy` ALWAYS sets it, so
+	 * every production policy carries the decision; a hand-built policy literal
+	 * (a test fixture, a legacy caller) may omit it, and an ABSENT value resolves
+	 * to the LEGACY default (`none`) rather than to an implicit requirement.
+	 */
+	readonly taskQualificationRequirement?: TaskQualificationRequirementSetting
 	/** The normalized provider identity the policy was resolved against. */
 	readonly providerId: string | null
 	/** The normalized model identity the policy was resolved against. */
@@ -122,6 +149,93 @@ export interface EffectiveExecutionPolicy {
 export interface ExecutionPolicyProfilePreference {
 	readonly taskWorkLedger?: boolean
 	readonly semanticAttestation?: boolean
+}
+
+/**
+ * ACT-CLINEMM-QUALIFICATION-AUTHORITY-SEPARATION-01 (QAS-01, W2) — THE
+ * SEPARATED AUTHORITY DIMENSIONS.
+ *
+ * DQDA-01 established that ONE bit carried TWO independent propositions:
+ *
+ *     "qualification capability is available for this runtime"
+ *     "THIS task must be qualified by executed evidence"
+ *
+ * Because both were derived from `CLINEMM_TWL_EXECUTABLE_QUALIFICATION`, making
+ * the machinery reachable also made executable qualification MANDATORY for every
+ * affected task. The two propositions are now separate decisions:
+ *
+ *   - CAPABILITY AVAILABILITY is a host-owned CONFIGURATION and
+ *     RUNTIME-COMPOSITION decision (`resolveQualificationCapability`): the
+ *     incumbent machinery CAN be used when an authorized task requires it. It
+ *     NEVER creates a requirement.
+ *   - TASK QUALIFICATION REQUIREMENT is a host-owned TASK-LEVEL decision
+ *     (`resolveTaskQualificationRequirement`): THIS task is subject to mandatory
+ *     executable qualification, committed into its own ledger at admission.
+ *
+ * Independently:
+ *
+ *     capability available   != qualification required
+ *     capability unavailable != existing requirement removed
+ *
+ * The LEGACY operator contract is preserved EXACTLY: an explicit
+ * `CLINEMM_TWL_EXECUTABLE_QUALIFICATION=1` still means "available AND every
+ * affected task mandatory" (it is the operator's own mandate), `0` still means
+ * "no capability and no requirement", and an unset switch still means the
+ * legacy default: neither.
+ */
+
+/**
+ * Where a task qualification requirement came from.
+ *
+ * An `operator_requirement` is a session-wide mandate no task-specific decision
+ * may weaken; a `host_task_authorization` is the host's decision for ONE task.
+ */
+export type TWLQualificationRequirementSource = "operator_requirement" | "host_task_authorization" | "legacy_default"
+
+/** The resolved TASK QUALIFICATION REQUIREMENT decision, with its provenance. */
+export interface TaskQualificationRequirementSetting {
+	readonly requirement: TWLQualificationRequirement
+	readonly source: TWLQualificationRequirementSource
+}
+
+/**
+ * The TRUSTED host composition inputs for the two separated decisions.
+ *
+ * They originate in host-owned task composition — the authoritative identity
+ * boundary of an ACT activation — and NEVER from model-authored arguments, a
+ * model proposal, an attestation account or a repository layout. Both are
+ * optional: omitted means the LEGACY composition, so every production default is
+ * unchanged.
+ */
+export interface HostQualificationComposition {
+	/**
+	 * The host composed the AUTHORIZED QUALIFICATION PRODUCER FACILITY for this
+	 * activation (the incumbent `CommandJobManager` route). Besides the
+	 * operator's own mandate this is the only source of capability availability.
+	 */
+	readonly producerComposed?: boolean
+	/**
+	 * The host established that THIS task requires executable qualification.
+	 * Task-scoped, host-owned, established before model execution.
+	 */
+	readonly taskRequirement?: TWLQualificationRequirement
+}
+
+/**
+ * RUNTIME CAPABILITY AVAILABILITY of the qualification machinery.
+ *
+ * A closed union rather than a bare boolean: "unavailable because the operator
+ * disabled it" and "unavailable because no authorized producer is composed" are
+ * DIFFERENT truths, and neither may be reported as the other.
+ */
+export type QualificationCapabilityAvailability =
+	| { readonly kind: "unavailable"; readonly cause: "operator_disabled" | "no_authorized_producer" }
+	| { readonly kind: "available"; readonly source: "operator_requirement" | "authorized_producer" }
+
+/** The two separated decisions for one activation. */
+export interface QualificationAuthorityDecision {
+	readonly capability: QualificationCapabilityAvailability
+	readonly requirement: TaskQualificationRequirementSetting
 }
 
 /** The identity an activation is resolved against. */
@@ -378,7 +492,116 @@ export const TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER = "executa
  * policy, so the admission seam and any observer reach the same conclusion.
  */
 export function isQualificationAdmissionIncompatible(policy: EffectiveExecutionPolicy): boolean {
-	return policy.executableQualification.enabled && !policy.taskWorkLedger.enabled
+	return isTaskQualificationAdmissionIncompatible(policy)
+}
+
+/**
+ * ACT-CLINEMM-QUALIFICATION-AUTHORITY-SEPARATION-01 (QAS-01, W2.5) — THE
+ * CORRECTED ADMISSION COMPATIBILITY PREDICATE.
+ *
+ * DQDA-01 showed the predicate conflated CAPABILITY AVAILABILITY with a
+ * MANDATORY REQUIREMENT: it was `executableQualification.enabled &&
+ * !taskWorkLedger.enabled`, so merely making the machinery available (which is
+ * the precondition of any activation-by-default) refused admission for every
+ * task whenever the ledger was off — including ordinary tasks that were never
+ * meant to be qualified.
+ *
+ * The capability is IRRELEVANT to admission: an unused, available capability
+ * imposes nothing. What needs a carrier is the REQUIREMENT, because the ledger's
+ * committed model is the only place a task qualification requirement can live.
+ * So:
+ *
+ *     no mandatory requirement      → ordinary admission preserved;
+ *     mandatory requirement, no ledger → truthful refusal (the incumbent
+ *                                        `executable_qualification_requires_twl`).
+ *
+ * A resolved-policy observation and a late-bound host task authorization reach
+ * the SAME conclusion through the same function.
+ */
+export function isTaskQualificationAdmissionIncompatible(
+	policy: EffectiveExecutionPolicy,
+	host: HostQualificationComposition = {},
+): boolean {
+	if (!policy.taskWorkLedger.enabled) {
+		return resolveTaskQualificationRequirement(policy, host).requirement === TWL_QUALIFICATION_EXECUTABLE_REQUIRED
+	}
+	return false
+}
+
+/**
+ * CAPABILITY AVAILABILITY — can the qualification machinery be USED?
+ *
+ * Precedence, frozen:
+ *
+ *   1. an EXPLICIT operator disablement wins: `CLINEMM_TWL_EXECUTABLE_QUALIFICATION=0`
+ *      means the machinery is NOT available whatever else is composed, so an
+ *      independently required task then meets the incumbent truthful blocked
+ *      behaviour instead of an impossible admission;
+ *   2. the operator's explicit mandate (`=1`) makes it available;
+ *   3. an AUTHORIZED PRODUCER COMPOSITION makes it available — this is the
+ *      decisive separation: the machinery is reachable for a runtime that
+ *      composed the incumbent producer facility, WITHOUT any task becoming
+ *      mandatory;
+ *   4. otherwise it is unavailable (the LEGACY default).
+ */
+export function resolveQualificationCapability(
+	policy: EffectiveExecutionPolicy,
+	host: HostQualificationComposition = {},
+): QualificationCapabilityAvailability {
+	if (policy.executableQualification.source === "environment" && !policy.executableQualification.enabled) {
+		return { kind: "unavailable", cause: "operator_disabled" }
+	}
+	if (policy.executableQualification.enabled) return { kind: "available", source: "operator_requirement" }
+	if (host.producerComposed === true) return { kind: "available", source: "authorized_producer" }
+	return { kind: "unavailable", cause: "no_authorized_producer" }
+}
+
+/**
+ * TASK QUALIFICATION REQUIREMENT — must THIS task be qualified executably?
+ *
+ * Precedence, frozen:
+ *
+ *   1. the operator's EXPLICIT mandate (`=1`) — a session-wide requirement no
+ *      task-specific classification may weaken (I3);
+ *   2. the host's TASK authorization for this task;
+ *   3. otherwise NOT REQUIRED (the LEGACY default, I5).
+ *
+ * Capability availability is deliberately ABSENT from this derivation: an
+ * available capability never imposes a requirement (I1), and a missing capability
+ * never erases one (I4).
+ */
+export function resolveTaskQualificationRequirement(
+	policy: EffectiveExecutionPolicy,
+	host: HostQualificationComposition = {},
+): TaskQualificationRequirementSetting {
+	if (policy.executableQualification.enabled && policy.executableQualification.source === "environment") {
+		return { requirement: TWL_QUALIFICATION_EXECUTABLE_REQUIRED, source: "operator_requirement" }
+	}
+	if (host.taskRequirement === TWL_QUALIFICATION_EXECUTABLE_REQUIRED) {
+		return { requirement: TWL_QUALIFICATION_EXECUTABLE_REQUIRED, source: "host_task_authorization" }
+	}
+	// A durable/committed requirement is CARRIED by the resolved policy when the
+	// identity already established one; it is never downgraded here.
+	if (policy.taskQualificationRequirement?.requirement === TWL_QUALIFICATION_EXECUTABLE_REQUIRED) {
+		return policy.taskQualificationRequirement
+	}
+	return { requirement: TWL_QUALIFICATION_NONE, source: "legacy_default" }
+}
+
+/**
+ * The ONE shared host composition decision.
+ *
+ * Both production task-initialization paths consume THIS function, so the
+ * requirement derivation exists exactly once.
+ */
+export function resolveQualificationAuthority(
+	policy: EffectiveExecutionPolicy,
+	host: HostQualificationComposition = {},
+): QualificationAuthorityDecision {
+	return {
+		capability: resolveQualificationCapability(policy, host),
+		requirement: resolveTaskQualificationRequirement(policy, host),
+	}
 }
 
 export function resolveEffectiveExecutionPolicy(identity: ExecutionPolicyIdentity = {}): EffectiveExecutionPolicy {
@@ -386,6 +609,28 @@ export function resolveEffectiveExecutionPolicy(identity: ExecutionPolicyIdentit
 	const modelId = normalizeIdentityPart(identity.modelId)
 	const modelDefault = findModelExecutionDefault(providerId, modelId)
 	const profile = identity.profilePreference ?? null
+	// ACT-CLINEMM-QUALIFICATION-AUTHORITY-SEPARATION-01 (QAS-01, W2). The
+	// operator's own qualification channel is read ONCE, and it feeds TWO
+	// independent decisions:
+	//
+	//   - the LEGACY coupling is preserved EXACTLY for the operator's mandate:
+	//     `=1` still means "available AND every affected task mandatory";
+	//   - an UNSET switch no longer has to choose between "capability off" and
+	//     "everything mandatory" — capability availability is now also
+	//     established by an AUTHORIZED PRODUCER COMPOSITION
+	//     (`resolveQualificationCapability`), so an ordinary task can run with
+	//     the machinery reachable and NO requirement (`none`), which the
+	//     overloaded field could not express at all.
+	const operatorQualification = readExecutableQualificationEnvironmentOverride()
+	const executableQualification = resolveSetting(operatorQualification, undefined, undefined)
+	// The requirement at RESOLUTION time is the operator's own mandate, or the
+	// LEGACY default. A host task authorization is a TASK-LEVEL decision applied
+	// at the authoritative identity boundary, where the task identity exists; it
+	// is never inferred from a repository layout, a model turn or availability.
+	const taskQualificationRequirement: TaskQualificationRequirementSetting =
+		operatorQualification === true
+			? { requirement: TWL_QUALIFICATION_EXECUTABLE_REQUIRED, source: "operator_requirement" }
+			: { requirement: TWL_QUALIFICATION_NONE, source: "legacy_default" }
 	return {
 		taskWorkLedger: resolveSetting(
 			readTaskWorkLedgerEnvironmentOverride(),
@@ -398,13 +643,14 @@ export function resolveEffectiveExecutionPolicy(identity: ExecutionPolicyIdentit
 			modelDefault?.semanticAttestation,
 		),
 		// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
-		// -CORRECTION-01 (W2): the qualification requirement is resolved on its
+		// -CORRECTION-01 (W2): the qualification REQUIREMENT is resolved on its
 		// OWN channel. There is deliberately NO model-scoped default table
 		// entry for it: the requirement is a TASK-LEVEL authority the operator
 		// establishes, not a property of a provider/model routing. Its absent
 		// case is the LEGACY default (`none`), which preserves every incumbent
 		// behaviour exactly.
-		executableQualification: resolveSetting(readExecutableQualificationEnvironmentOverride(), undefined, undefined),
+		executableQualification,
+		taskQualificationRequirement,
 		// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01,
 		// TERMINAL CONTAINMENT AMENDMENT): the demonstration authorization is
 		// the IDENTITY of one dedicated experimental profile, on its OWN
