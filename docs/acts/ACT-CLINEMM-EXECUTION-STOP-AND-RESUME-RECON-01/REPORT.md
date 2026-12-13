@@ -3,7 +3,8 @@
 Runtime stop authority, resumable-state commitment and immediate Resume retermination.
 
 **Mode:** BOUNDED_RECON_AND_CAUSAL_REPRODUCTION
-**Disposition:** `RESUME_STATE_LIFECYCLE_DEFECT_ISOLATED`
+**Correction:** `ESR-01-C1` — BOUNDED_CAUSAL_WITNESS_CORRECTION (see §6.2)
+**Disposition:** `RESUME_STATE_LIFECYCLE_DEFECT_CAUSALLY_QUALIFIED`
 **Production repair:** NOT AUTHORIZED by this ACT (successor contract frozen in §8).
 
 ---
@@ -13,23 +14,33 @@ Runtime stop authority, resumable-state commitment and immediate Resume retermin
 ```text
 ACT=ACT-CLINEMM-EXECUTION-STOP-AND-RESUME-RECON-01
 
-VERDICT=RESUME_STATE_LIFECYCLE_DEFECT_ISOLATED
+VERDICT=RESUME_STATE_LIFECYCLE_DEFECT_CAUSALLY_QUALIFIED
 
-DISPOSITION=RESUME_STATE_LIFECYCLE_DEFECT_ISOLATED
+DISPOSITION=RESUME_STATE_LIFECYCLE_DEFECT_CAUSALLY_QUALIFIED
 
 HISTORICAL_STOP_AUTHORITY=loop detector (real LoopDetectionTracker hard escalation) — RECORDED IN THE ARCHIVE
 
 HISTORICAL_STOP_REASON="Detected N consecutive identical calls to <tool>; stopping to
                        avoid a loop." at the INCUMBENT hardThreshold=5
 
-CURRENT_STOP_RESUME_WITNESS=EXECUTED (5/5 pass, exit 0)
+CURRENT_STOP_RESUME_WITNESS=EXECUTED (10/10 pass, exit 0 — ESR-01-C1 corrected file)
 
 IMMEDIATE_RETERMINATION_REPRODUCED=YES  (one post-Resume call, at iteration 1)
 
-CAUSAL_DISCRIMINATOR=boundary entry point: SessionRuntime.continue() does NOT reset the
-                     session-scoped loop-repetition counter; SessionRuntime.run() does
+ACTUAL_INTERRUPTED_RESUME_RED=REPRODUCED
+  (epoch 1 = a GENUINE hard escalation -> AgentResult.finishReason="aborted";
+   Resume via the production continue() -> 1 model request, 1 tool start,
+   terminal outcome "aborted" at iterations=1)
 
-NECESSITY_ESTABLISHED=YES (ablation + restore, §6)
+CAUSAL_DISCRIMINATOR=RESET-SPECIFIC: with the ACTUAL Resume entry point held CONSTANT,
+                     the only changed variable is the implicated loop-tracker reset
+                     (A appears / B disappears / A' returns, §6.2)
+
+ENTRY_POINT_DEPENDENCE=ESTABLISHED SEPARATELY (run() vs continue(), W4.1/W4.2) —
+                       entry-point dependence is NOT reset-specific necessity
+
+NECESSITY_ESTABLISHED=YES (entry-point ablation + restore, §6; reset-specific
+                            ablation + restore, §6.2)
 
 PRODUCTION_REPAIR_AUTHORIZED=NO
 LIVE_QUALIFICATION=NOT_EXECUTED
@@ -270,18 +281,21 @@ cd sdk/packages/core && \
 
 ```text
 Test Files  1 passed (1)
-     Tests  5 passed (5)
+     Tests  10 passed (10)
 ```
 
 | Witness | Actual seam | Executed result | Evidence class |
 |---|---|---|---|
 | ESR-W01 / ESR-W02 / C01 | real `SessionRuntime` + real `LoopDetectionTracker` + real `abort(…, "loop_detector_escalation")` + real `AgentRuntime`, incumbent thresholds | 5 consecutive identical calls ⇒ exactly **1** `loop_detector_escalation` with `stopAuthority=unclassified`, `stopReason=unclassified`; run cut at the 5th | `REAL_PRODUCTION_SEAM` / `SYNTHETIC_REAL` |
-| ESR-W03 / ESR-W04 | real `SessionRuntime.continue()` — the production Resume method | epoch 1 = 4 identical calls then a clean finish, **0** escalations; Resume ⇒ **1** escalation after exactly **1** post-Resume call | `REAL_PRODUCTION_SEAM` |
-| ESR-W05 / ESR-W06 ablation | identical script, boundary changed to `run()` | **0** escalations, **5** executions — the behaviour DISAPPEARS | `REAL_PRODUCTION_SEAM` |
+| ESR-W03 / ESR-W04 — **NORMAL-COMPLETION CONTINUATION CHARACTERIZATION** (§6.2) | real `SessionRuntime.continue()` — the production Resume method | epoch 1 = 4 identical calls then a **clean finish**, **0** escalations; Resume ⇒ **1** escalation after exactly **1** post-Resume call. **Not** the historical trajectory: no execution terminated abnormally | `REAL_PRODUCTION_SEAM` |
+| ESR-W05 / ESR-W06 — **ENTRY-POINT DISCRIMINATOR** | identical script, boundary changed to `run()` | **0** escalations, **5** executions — the behaviour DISAPPEARS | `REAL_PRODUCTION_SEAM` |
 | ESR-W06 restore | boundary returned to `continue()` | **1** escalation RETURNS | `REAL_PRODUCTION_SEAM` |
 | ESR-W10 / C02 | Resume with a genuinely different observation | **0** escalations, productive call executed — Resume continues when authorized | `REAL_PRODUCTION_SEAM` |
-| ESR-W08 (Operator Stop) | `agent-runtime.runtime-controlled-stop-probe.probe01.test.ts` (incumbent) | not re-executed here | `STRUCTURAL` |
+| ESR-W08 (Operator Stop) | `agent-runtime.runtime-controlled-stop-probe.probe01.test.ts` (incumbent) | **re-executed for ESR-01-C1: 13/13 pass** | `REAL_PRODUCTION_SEAM` (incumbent witness) |
 | C06 / C07 (ACA-01 / TWL) | no change made to either authority | structural conservation | `STRUCTURAL` / `NOT_EXECUTED` |
+| **ESR-C1-W01…W04** (`W1.1`) | real runtime + real tracker + real `continue()` after a GENUINE interruption | **1** pre-Resume escalation (`aborted`), then **1** post-Resume request / **1** tool start and `aborted` at **iteration 1** | `REAL_PRODUCTION_SEAM` |
+| **ESR-C1-W05 / W06** (`W2`) | `continue()` held constant; only `loopTracker.reset()` toggled | A=1 / B=0 / A′=1 escalations | `REAL_PRODUCTION_SEAM` |
+| **C01b / C02b / C03b** | incumbent authority producers | fresh execution still escalates; different post-Resume observation does not; repeated Resume replenishes nothing | `REAL_PRODUCTION_SEAM` |
 
 Honesty boundary: the MODEL is scripted; the `AgentRuntime`, the session
 orchestrator, the loop tracker, the abort writer and the Resume entry point are
@@ -296,6 +310,100 @@ CURRENT_IMMEDIATE_RETERMINATION_REPRODUCED
 
 The epoch-20 shape reproduced exactly: **1** post-Resume model request, **1** tool
 start, escalation at **iteration 1**.
+
+### 6.2 ESR-01-C1 — actual interrupted Resume and reset-specific necessity
+
+**What the pre-correction W3.2 was.** It issued four identical calls, let the epoch
+finish **normally** (`null` in the turn script) and only then resumed. It is
+retained as a **normal-completion continuation characterization** — counter
+survival across the Resume boundary with *no stop in the picture* (necessary, not
+sufficient). It is no longer described as the incident's reproduction.
+
+**What the actual trajectory is (`W1.1`).** One session, one real
+`LoopDetectionTracker`, the incumbent thresholds, the real runtime, the real
+production Resume entry point:
+
+| Step | Observable (production) |
+|---|---|
+| epoch 1 adjudication | 5 consecutive identical `command_status` calls ⇒ **1** `loop_detector_escalation`, `abortReason` = "Detected 5 consecutive identical calls" |
+| epoch 1 terminal outcome | `AgentResult.finishReason = "aborted"` — **not** a normal finish |
+| epoch 1 cardinality | 5 model requests, 5 tool starts |
+| Resume | `SessionRuntime.continue()` — the production entry point |
+| post-Resume cardinality | **1** model request, **1** tool start, 0 tool finishes |
+| post-Resume authority decision | `loop_detector_escalation` (hard) at **iteration 1**, `abortReason` = "Detected 6 consecutive identical calls" |
+| post-Resume terminal outcome | `AgentResult.finishReason = "aborted"`, `iterations = 1` |
+
+The counter value at the post-Resume adjudication (**6** = retained 5 + its own
+call) is **read out of production**, not seeded: nothing in the witness writes
+`lastToolName`, `lastToolSignature` or `consecutiveIdenticalCount`.
+
+**Committed resumable state and authorized Resume — composition only.** The runtime
+half is `W1.1` (interrupted terminal outcome with
+`abortOrigin = loop_detector_escalation`). The controller half is the incumbent
+connected fixture
+`apps/vscode/src/sdk/__tests__/abort-origin-boundary-classification.aboc01.test.ts`
+(**executed for this correction: 2/2 pass**): an interrupted run (`done` reason
+`aborted`) commits `turnPhase = "resumable"` through the writer
+`session-event-turn-complete-interrupted-resumable`, and the retained-origin
+classification (loop-detector ⇒ runtime-initiated) authorizes **no** successor —
+Resume stays an explicit operator act. No new infrastructure.
+
+**Reset-specific necessity (A/B/A′).** The Resume entry point (`continue()`) and
+every unrelated authority input are held constant; **only** the implicated tracker
+reset changes.
+
+| Cell | Changed variable | Post-Resume escalations | Terminal outcome |
+|---|---|---:|---|
+| A | incumbent (reset omitted) | 1 | `aborted`, iterations 1 |
+| B | `loopTracker.reset()` only | 0 | `completed`, all 3 remaining observations executed |
+| A′ | omission restored | 1 | `aborted`, iterations 1 |
+
+Appears ⇒ disappears ⇒ returns. `run()` vs `continue()` (W4.1/W4.2) established
+**entry-point dependence only**, and is now reported as such.
+
+**`resetConversationBoundaryTrackers()` effect inventory (every effect).**
+
+| Effect | State it touches | Lifetime class | Relation to the implicated state |
+|---|---|---|---|
+| `toolResultCache.clear()` | cached tool-result content, `referencesByToolCall`, `bytes` (the `uriFor` projection) | **conversation projection** — deliberately preserved by `continue()` | unrelated to repetition |
+| `messageBuilder.resetConversationState()` | build indexes + `committedOutdatedRewrites` (sticky stale-read rewrite decisions) | **conversation projection** | unrelated to repetition |
+| `mistakeTracker.reset()` | `consecutiveMistakes` | separate repeated-**failure** heuristic (own inline reset at `:2339`) | not implicated by this witness |
+| `loopTracker.reset()` | `lastToolName`, `lastToolSignature`, `consecutiveIdenticalCount` | **execution epoch** | **THE implicated state** |
+| `runtimeTrustedContinuationInstruction = undefined` | per-run transient privileged instruction | per-run transient (already cleared explicitly by `continue()` at `:1271`) | unrelated |
+
+**Correct repair surface: the NARROWER `loopTracker.reset()`.** Applying the WHOLE
+helper at a Resume would also drop conversation-projection state that `continue()`
+intentionally preserves — the cached tool-result references and the committed
+stale-read rewrite decisions — i.e. it would change the resumed prompt rather than
+only the decision state. No unrelated task-global or episode-local authority is
+reset.
+
+**Conservation controls (all executed).**
+
+| Control | Result |
+|---|---|
+| C01b — five genuinely consecutive identical calls in a FRESH execution | escalates once at 5, `aborted` |
+| C02b — a DIFFERENT post-Resume observation after a GENUINE interruption | no escalation, `completed` — the retained heuristic is signature-scoped, not a blanket next-call stop |
+| C03b — THREE consecutive Resumes | `aborted` every time; retained counts strictly increase 6 → 7 → 8 — Resume replenishes no allowance |
+| Operator Stop — incumbent `agent-runtime.runtime-controlled-stop-probe.probe01.test.ts` | **13/13 pass** (operator cancellation keeps its own origin, fabricates no runtime authority) |
+| ACA-01 / IWA-01 / TWL | no production change; structural conservation |
+
+**Terminal values (ESR-01-C1).**
+
+```text
+ACTUAL_INTERRUPTED_RESUME_RED=REPRODUCED
+FIRST_POST_RESUME_AUTHORITY_DECISION=loop_detector_escalation (hard) at iteration 1; abortReason "Detected 6 consecutive identical calls"
+POST_RESUME_TERMINAL_OUTCOME=aborted (iterations=1)
+RESET_SPECIFIC_ABLATION=ESCALATION_DISAPPEARS (0 post-Resume escalations, completed)
+RESET_SPECIFIC_RESTORE=ESCALATION_RETURNS (1 post-Resume escalation, aborted at iteration 1)
+RESET_HELPER_EFFECTS=5 effects: 1 implicated (loopTracker), 2 conversation-projection, 1 separate failure heuristic, 1 per-run transient
+TASK_GLOBAL_AUTHORITY_CONSERVATION=CONSERVED (no task-global allowance created, reset or replenished; allowances at this seam are RUN-SCOPED by contract, execution-stagnation.ts:406-407)
+OPERATOR_STOP_CONSERVATION=CONSERVED_EXECUTED (13/13 incumbent probe)
+PRODUCTION_SOURCE_DELTA=NONE
+RECOMMENDED_MINIMAL_REPAIR=call the NARROWER loopTracker.reset() at the operator-Resume boundary; NOT the whole resetConversationBoundaryTrackers()
+PRODUCTION_REPAIR_AUTHORIZED=NO
+DISPOSITION=RESUME_STATE_LIFECYCLE_DEFECT_CAUSALLY_QUALIFIED
+```
 
 ---
 
@@ -319,10 +427,15 @@ start, escalation at **iteration 1**.
 PRIMARY_MECHANISM=a session-scoped loop-repetition counter deciding a NEW execution epoch's
                   fate because the operator-Resume boundary does not reset it
 
-CHANGED_CAUSAL_VARIABLE=boundary entry point (continue() vs run()); every other input held fixed
+CHANGED_CAUSAL_VARIABLE=RESET-SPECIFIC (ESR-01-C1, §6.2): the ACTUAL Resume entry point
+                       `continue()` is held CONSTANT and only the implicated tracker reset
+                       is toggled — A (omitted) 1 escalation / B (introduced) 0 / A′
+                       (restored) 1. The earlier continue()-vs-run() comparison is the
+                       SEPARATE ENTRY-POINT DISCRIMINATOR, not reset-specific necessity.
 
-NECESSITY_ESTABLISHED=YES — removing the variable removes the behaviour (W4.1), restoring it
-                       restores the behaviour (W4.2)
+NECESSITY_ESTABLISHED=YES — reset-specific: removing the omitted reset removes the
+                       behaviour (W2-B), restoring the omission restores it (W2-A/A′);
+                       entry-point: W4.1/W4.2
 
 ALTERNATIVE_EXPLANATIONS_EXCLUDED=H2, H5, H6, H7, H8, H10 (see table);
                                   H1 refuted for epoch 20 only; H4/H9 left UNTESTED, not refuted
@@ -426,16 +539,33 @@ MERGE_PERFORMED=NO
 
 Limitations:
 
-1. The incident archive records identities and the three interruption pairs, but
-   **not** the loop tracker's internal counter value at the Resume boundary. The
-   pre-Resume counter value (4) is **deduced** from the incumbent threshold
-   contract plus the epoch-19/20 fingerprint sequence, and independently
-   **reproduced by execution** against the current source.
-2. The witness's model is **scripted**; no live provider was exercised. The
+1. **Historical counter value — NOT established.** The archive records identities
+   and the three interruption pairs, but **not** the loop tracker's internal
+   counter value at the Resume boundary. What IS established is (a) the
+   *classification* — epoch 20 stopped on its first call through a
+   consecutive-repetition detector whose threshold is five, which is arithmetically
+   impossible from a zero counter (a **counter-retention inference**, not a
+   measurement), and (b) the **current source's** observable values: the interrupted
+   epoch's counter reaches 5, and the post-Resume adjudication reads 6 (§6.2). The
+   historical pre-Resume value remains an inference; the earlier "(4)" belonged to
+   the normal-completion characterization, not to the historical trajectory.
+2. **Evidence-class separation (ESR-01-C1).** These are distinct and are not
+   conflated: *historical stop-origin classification* (`REAL_PRODUCTION_SEAM` from
+   the archive's typed pair, `loop_detector_escalation` → `runtime_controlled_stop`);
+   *historical counter-retention inference* (archival arithmetic — deduced);
+   *exact historical counter value* (**not** established); *normal-completion
+   continuation witness* (`W3.2`, executed — counter survival with no stop);
+   *actual interrupted-Resume witness* (`W1.1`, executed — abnormal termination);
+   *entry-point discriminator* (`W4.1`/`W4.2`, executed); *reset-specific necessity*
+   (`W2`, executed, A/B/A′).
+3. The witness's model is **scripted**; no live provider was exercised. The
    result is production-seam behaviour, not a live reproduction.
-3. `BUN_VERSION_OBSERVED=1.3.14` vs the repository's declared Bun 1.4.2.
-4. The full SDK suite has a known non-green baseline; ESR-01 ran **only** the
-   focused witness file and did **not** absorb suite-health recovery.
+4. `BUN_VERSION_OBSERVED=1.3.14` vs the repository's declared Bun 1.4.2.
+5. The full SDK suite has a known non-green baseline; ESR-01 ran **only** the
+   focused witness file and did **not** absorb suite-health recovery. The corrected
+   file itself typechecks clean (0 errors attributable to it); the package
+   `typecheck` still reports **57** pre-existing errors in OTHER test files, which
+   this correction does not absorb.
 
 Closure classes:
 
