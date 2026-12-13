@@ -2,7 +2,8 @@
 
 **Alias:** RIBR-01-C1
 **Mode:** evidence acquisition only (no production change, no VSIX)
-**Reference subject:** `69124b101b17a08b837fda6dae4fdf4f2cbe23d7` (verified `git rev-parse HEAD`; worktree clean)
+**Reconnaissance checkout:** `69124b101b17a08b837fda6dae4fdf4f2cbe23d7` (the `git rev-parse HEAD` of the checkout this record was originally written in — **NOT** the incident runtime identity; corrected by RORI-01, §8)
+**Incident runtime source identity:** `3290aeabb971e0eda5d93641854a910f0cddabd8` (verified from the incident archive's own `build-identity.json` `build.sourceHead`, and `extensionVersion: 4.1.26-3290aeabb`; corrected by RORI-01, §8)
 **Incident archive:** `manual-incident-mxlx7d31-2-t49kk2`
 **Task / run / epoch:** `1797169693700_j5aq0` / `run_inf83iN0` / epoch 3 (work-ledger revision 176)
 **Recovery attempts:** iteration 5 (`recovery_attempt_run_inf83iN0_1`) and iteration 10 (`recovery_attempt_run_inf83iN0_2`)
@@ -219,3 +220,47 @@ materialization and upstream of the provider request** — inside the
 request-shaping/observation seam, on the observer's side of the boundary.
 
 | 7 | Insufficient retained evidence | **TRUE for two specific bits only** (`REQUEST_AUTHORITY_METADATA_PRESENT`, raw/exported observed digest) |
+
+---
+
+## 8. Runtime identity correction (RORI-01 / W0)
+
+This record was originally written in a checkout whose `git rev-parse HEAD` was
+`69124b101b17a08b837fda6dae4fdf4f2cbe23d7`. That value was recorded as the
+**reference subject**. That was an identity conflation: the reconnaissance
+checkout is **not** the incident runtime identity.
+
+Corrected, from the incident archive's own build provenance
+(`build-identity.json`, `provenanceVerification: "VERIFIED"`):
+
+```
+build.sourceHead        = 3290aeabb971e0eda5d93641854a910f0cddabd8
+build.extensionVersion  = 4.1.26-3290aeabb
+runtime.extensionVersion = 4.1.26-3290aeabb
+model_config.extensionVersion = 4.1.26-3290aeabb   (evidence-model-behavior-trace.jsonl seq 2)
+```
+
+Conservation of this correction (verified, not assumed):
+
+| Fact | Result | Command |
+| --- | --- | --- |
+| `3290aeab` is an ancestor of `69124b10` | TRUE | `git merge-base --is-ancestor 3290aeab 69124b101` |
+| `69124b10` is an ancestor of `422e372` (the RORI-01 reference subject) | TRUE | `git merge-base --is-ancestor 69124b101 422e372` |
+| `agent-runtime.ts` differs between the two | **NO — byte-identical** | `git diff --quiet 3290aeab 422e372 -- sdk/packages/agents/src/agent-runtime.ts` |
+| `execution-stagnation.ts` differs | **NO — byte-identical** | same form |
+| `execution-stagnation-decision-history.ts` differs | **NO — byte-identical** | same form |
+| `runtime/model-behavior-trace.ts` differs | **NO — byte-identical** | same form |
+
+**Consequence:** every source-level conclusion in §4 holds unchanged. The three
+commits (`3290aeab` historical runtime, `69124b10` reconnaissance, `422e372`
+reference subject) are byte-identical over the whole recovery seam, so none of
+this record's discriminator findings is retracted. Only the identity label is
+corrected.
+
+**Preserved unchanged:** the transcript evidence (§1 `messages.json` indices
+288 / 299) and the provider-capture evidence (§2, §7 E3, iterations 6 and 11).
+Those remain valid observations of the same incident runtime.
+
+**Residual correction to §5:** the sub-mechanism list was incomplete. RORI-01
+adds a third live candidate — see
+`.factory/evidence/RORI-01-recovery-observer-request-identity.md` §4 (P-c).
