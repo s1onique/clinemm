@@ -34,6 +34,7 @@ import { createTaskProxy, type TaskProxy } from "./task-proxy"
 // environment switch), and the SAME policy is bound to the allocated session id
 // so the identity boundary consumes exactly this decision.
 import { bindSessionExecutionPolicy, resolveEffectiveExecutionPolicy } from "./task-work-ledger/activation-policy"
+import { resolveDogfoodEngineeringScope } from "./task-work-ledger/local-qualification-selection"
 import { registerTaskWorkLedgerObjective } from "./task-work-ledger/session-host"
 import type { VscodeSessionHost } from "./vscode-session-host"
 
@@ -341,9 +342,20 @@ export class SdkTaskStartCoordinator {
 				// gets THIS activation's decision, while an incumbent activation
 				// returns its established one. Either way the handoff below must
 				// follow the decision in force, never a second resolution.
+				// ACT-CLINEMM-DOGFOOD-ENGINEERING-CARRIER-ACTIVATION-01 (DECA-01,
+				// W2): compose the model-independent qualified dogfood scope from
+				// the ACTUAL workspace. Without it this binding carries a
+				// carrier-less decision that the identity boundary must conserve,
+				// and an ordinary dogfood engineering launch on any identity other
+				// than the one hard-coded model default would still need a manual
+				// environment switch.
+				const dogfoodEngineeringScope = resolveDogfoodEngineeringScope({
+					workspaceRoots: cwd ? [cwd] : undefined,
+				})
 				const resolvedExecutionPolicy = resolveEffectiveExecutionPolicy({
 					providerId: config.providerId,
 					modelId: config.modelId,
+					dogfoodEngineeringScope: dogfoodEngineeringScope.eligible,
 				})
 				const executionPolicy = bindSessionExecutionPolicy(taskSessionId, resolvedExecutionPolicy)
 				if (executionPolicy !== resolvedExecutionPolicy) {

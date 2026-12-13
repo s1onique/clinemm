@@ -245,6 +245,31 @@ export interface ExecutionPolicyIdentity {
 	/** The EFFECTIVE selected model id (not a display name). */
 	readonly modelId?: string | null
 	readonly profilePreference?: ExecutionPolicyProfilePreference | null
+	/**
+	 * ACT-CLINEMM-DOGFOOD-ENGINEERING-CARRIER-ACTIVATION-01 (DECA-01, W2) — THE
+	 * HOST-COMPOSED, MODEL-INDEPENDENT DOGFOOD ENGINEERING SCOPE.
+	 *
+	 * It answers exactly one question: is THIS activation inside the QUALIFIED
+	 * DOGFOOD ENGINEERING SCOPE that the operator authorized for default
+	 * carrier activation?
+	 *
+	 * It is decided from HOST data only — the launcher-owned runtime profile
+	 * (`CLINEMM_RUNTIME_PROFILE`) and the ACTUAL workspace's host-owned
+	 * engineering artifacts (`resolveDogfoodEngineeringScope` over the closed
+	 * check catalog). It carries NO provider identity and NO model identity,
+	 * which is the entire point: before DECA-01 the ledger carrier could only be
+	 * established by an explicit switch or by a model-specific default, so the
+	 * qualified control plane existed or did not exist depending on which model
+	 * the operator happened to be running.
+	 *
+	 * ABSENT (`undefined` / `null`) is the LEGACY case and preserves every
+	 * incumbent behaviour EXACTLY: a caller that does not compose the scope
+	 * resolves precisely as before (no model identity, no workspace, no dogfood
+	 * carrier default). That is why this is an INPUT rather than a workspace
+	 * probe inside this module — policy stays pure and free of filesystem
+	 * knowledge, and no existing caller changes meaning.
+	 */
+	readonly dogfoodEngineeringScope?: boolean | null
 }
 
 /** One built-in execution-activation default. */
@@ -502,10 +527,17 @@ function resolveSetting(
 	environment: boolean | undefined,
 	profilePreference: boolean | undefined,
 	modelDefault: boolean | undefined,
+	hostComposition?: boolean | undefined,
 ): ExecutionPolicySetting {
 	if (environment !== undefined) return { enabled: environment, source: "environment" }
 	if (profilePreference !== undefined) return { enabled: profilePreference, source: "model_profile" }
 	if (modelDefault !== undefined) return { enabled: modelDefault, source: "model_configuration_default" }
+	// ACT-CLINEMM-DOGFOOD-ENGINEERING-CARRIER-ACTIVATION-01 (DECA-01, W2): the
+	// HOST-COMPOSED level. It sits BELOW the model-configuration default on
+	// purpose, so an identity the host has deliberately configured keeps exactly
+	// the behaviour it already had; only identities with no model default reach
+	// this level, and only when the host composed a scope for them.
+	if (hostComposition !== undefined) return { enabled: hostComposition, source: "host_composition" }
 	return { enabled: false, source: "disabled_default" }
 }
 
@@ -688,11 +720,38 @@ export function resolveEffectiveExecutionPolicy(identity: ExecutionPolicyIdentit
 		operatorQualification === true
 			? { requirement: TWL_QUALIFICATION_EXECUTABLE_REQUIRED, source: "operator_requirement" }
 			: { requirement: TWL_QUALIFICATION_NONE, source: "legacy_default" }
+	// ACT-CLINEMM-DOGFOOD-ENGINEERING-CARRIER-ACTIVATION-01 (DECA-01, W2) — THE
+	// MODEL-INDEPENDENT DOGFOOD CARRIER.
+	//
+	// The host composed, from its OWN data (the launcher-owned runtime profile and
+	// the ACTUAL workspace's host-owned engineering artifacts), that this
+	// activation is inside the qualified dogfood engineering scope. That decision
+	// is about SCOPE, so it may establish the CARRIER — and nothing else.
+	//
+	// SEPARATION IS THE POINT (W2 "Enabling one must not silently grant another"):
+	//
+	//   - `taskWorkLedger`     — established here, by scope;
+	//   - `semanticAttestation`— NOT passed a host-composition level at all, so a
+	//                            dogfood launch NEVER authorizes the model to
+	//                            dispose of semantic obligations;
+	//   - the qualification REQUIREMENT, the local CHECK selection, sandbox
+	//     permissions and resource grants are DIFFERENT channels and are not
+	//     touched by this value (see `resolveQualificationAuthority`,
+	//     `resolveLocalQualificationActivation` and their own switches).
+	//
+	// A scope of `false` is NOT the same as an absent scope: `false` is an
+	// explicit host statement ("this activation is outside the scope") and is
+	// carried at the host-composition level, while `undefined` means no
+	// composition happened at all and falls through to the legacy disabled
+	// default. Neither can override an explicit operator switch, because the
+	// environment level is consumed first.
+	const dogfoodEngineeringScope = identity.dogfoodEngineeringScope === true ? true : undefined
 	return {
 		taskWorkLedger: resolveSetting(
 			readTaskWorkLedgerEnvironmentOverride(),
 			profile?.taskWorkLedger,
 			modelDefault?.taskWorkLedger,
+			dogfoodEngineeringScope,
 		),
 		semanticAttestation: resolveSetting(
 			readSemanticAttestationEnvironmentOverride(),

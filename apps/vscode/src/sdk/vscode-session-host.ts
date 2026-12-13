@@ -92,7 +92,10 @@ import type { SdkForegroundCommandCoordinator } from "./sdk-foreground-command-c
 import type { SdkSessionHost } from "./session-host"
 import { resolveSessionExecutionPolicy } from "./task-work-ledger/activation-policy"
 import { TWL_QUALIFICATION_EXECUTABLE_REQUIRED } from "./task-work-ledger/contracts"
-import { resolveLocalQualificationActivation } from "./task-work-ledger/local-qualification-selection"
+import {
+	resolveDogfoodEngineeringScope,
+	resolveLocalQualificationActivation,
+} from "./task-work-ledger/local-qualification-selection"
 import { createRuntimeObservationAuthority } from "./task-work-ledger/runtime-evidence-authority"
 import { attachTaskWorkLedgerForStartedSession } from "./task-work-ledger/session-host"
 import { createVscodeExtraTools } from "./vscode-runtime-builder"
@@ -536,12 +539,34 @@ export class VscodeSessionHost implements SdkSessionHost {
 				// workspace through the host-owned check catalog. Nothing here reads a
 				// model turn, and no environment variable has to be set for an
 				// ordinary dogfood launch.
+				// ACT-CLINEMM-DOGFOOD-ENGINEERING-CARRIER-ACTIVATION-01 (DECA-01,
+				// W2): THE MODEL-INDEPENDENT QUALIFIED DOGFOOD SCOPE.
+				//
+				// The decision is composed from HOST data only — the launcher-owned
+				// runtime profile and the ACTUAL workspace's host-owned engineering
+				// artifacts — so it carries no provider and no model identity.
+				//
+				// It must be supplied HERE as well as at the task-start coordinator,
+				// because the coordinator binds the activation decision first and
+				// `resolveSessionExecutionPolicy` CONSERVES an established binding.
+				// Composing the scope at only one seam would leave the production
+				// path consuming the coordinator's carrier-less decision and the
+				// repair would be inert.
+				const dogfoodEngineeringScope = resolveDogfoodEngineeringScope({
+					workspaceRoots: inputWithRemoteConfig.config.cwd ? [inputWithRemoteConfig.config.cwd] : undefined,
+				})
 				const sessionExecutionPolicy = resolveSessionExecutionPolicy(sessionIdForMcp, {
 					providerId: inputWithRemoteConfig.config.providerId,
 					modelId: inputWithRemoteConfig.config.modelId,
+					dogfoodEngineeringScope: dogfoodEngineeringScope.eligible,
 				})
 				const localQualificationActivation = resolveLocalQualificationActivation({
 					workspaceRoots: inputWithRemoteConfig.config.cwd ? [inputWithRemoteConfig.config.cwd] : undefined,
+					// The eligibility boundary is UNCHANGED (the effective ledger
+					// carrier, EQI-03). DECA-01 only widens what can ESTABLISH that
+					// carrier: a qualified dogfood engineering scope now does so
+					// without an environment switch and without depending on the
+					// provider/model identity.
 					engineeringTaskEligible: sessionExecutionPolicy.taskWorkLedger.enabled,
 				})
 				await attachTaskWorkLedgerForStartedSession({

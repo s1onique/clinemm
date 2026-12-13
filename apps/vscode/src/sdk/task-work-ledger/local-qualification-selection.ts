@@ -142,6 +142,81 @@ export function findApplicableLocalQualificationCheck(
 	return undefined
 }
 
+/**
+ * ACT-CLINEMM-DOGFOOD-ENGINEERING-CARRIER-ACTIVATION-01 (DECA-01, W1/W2) — THE
+ * HOST-OWNED QUALIFIED DOGFOOD ENGINEERING SCOPE.
+ *
+ * WHY THIS EXISTS. The ledger CARRIER is the only carrier a task qualification
+ * requirement can live in (EQI-03), so the carrier is what makes a task an
+ * eligible engineering task. Before DECA-01 the carrier could be established in
+ * exactly two ways: an explicit `CLINEMM_TASK_WORK_LEDGER` switch, or a
+ * MODEL-SPECIFIC default (`MODEL_EXECUTION_DEFAULTS`, which today covers only
+ * the MiniMax M3.1 Flash routings). An ordinary dogfood launch therefore
+ * depended on which model the operator happened to be running — an incidental
+ * identity deciding whether the qualified control plane exists at all.
+ *
+ * WHAT DECIDES THE SCOPE. Host data only, and NOTHING about the model:
+ *
+ *   1. the launcher-owned runtime profile must be `dogfood` (`stable` keeps the
+ *      incumbent behaviour exactly — `stable_profile`), and
+ *   2. the ACTUAL workspace must carry the host-owned engineering artifacts the
+ *      closed check catalog declares (`repository_not_applicable` otherwise).
+ *
+ * WHY THE WORKSPACE AND NOT AN INTENT CLASSIFIER. The ACT forbids inventing an
+ * LLM-based intent classifier, and ClineMM is routinely used against
+ * repositories other than itself. The applicability signal is the SAME closed,
+ * host-owned catalog the qualification check itself uses — its own artifact
+ * (`factory/scripts/repository-hygiene.test.ts`) and the ledger host module that
+ * defines it. No `Makefile`, `package.json`, `test` directory or other generic
+ * layout signal authorizes anything here, so an unrelated repository is outside
+ * the scope and receives no ClineMM-specific control plane, check or requirement.
+ *
+ * WHAT IT DOES NOT GRANT. It returns a SCOPE decision, never an authority: it
+ * does not authorize semantic attestation, it does not create a qualification
+ * requirement, it selects no check, it grants no sandbox permission and it makes
+ * no resource grant. Those remain their own independent channels.
+ */
+export type TWLDogfoodEngineeringScopeSource =
+	/** Dogfood profile AND the actual workspace carries the host-owned artifacts. */
+	| "dogfood_applicable_workspace"
+	/** The stable profile never establishes the carrier automatically. */
+	| "stable_profile"
+	/** Dogfood profile, but this workspace carries no host-owned engineering artifact. */
+	| "repository_not_applicable"
+
+/** One resolved scope decision, with its provenance. */
+export interface TWLDogfoodEngineeringScopeDecision {
+	readonly eligible: boolean
+	readonly source: TWLDogfoodEngineeringScopeSource
+}
+
+/** The trusted host inputs for the scope decision. */
+export interface TWLDogfoodEngineeringScopeInput {
+	/** The ACTUAL workspace roots of this activation. */
+	readonly workspaceRoots?: readonly string[] | undefined
+	/** The active feature profile; resolved from the runtime-profile authority when omitted. */
+	readonly profile?: FeatureProfile | undefined
+	/** The environment to read; `process.env` when omitted. */
+	readonly env?: NodeJS.ProcessEnv | undefined
+}
+
+/**
+ * Resolve the qualified dogfood engineering scope for one activation.
+ *
+ * Pure apart from two read-only filesystem probes and the read-only profile
+ * read. It NEVER reads a provider id, a model id or a model default, which is
+ * what makes the resulting carrier model-independent.
+ */
+export function resolveDogfoodEngineeringScope(input: TWLDogfoodEngineeringScopeInput = {}): TWLDogfoodEngineeringScopeDecision {
+	const env = input.env ?? process.env
+	const profile = input.profile ?? toFeatureProfile(resolveClineMmRuntimeProfile(env))
+	if (profile !== "dogfood") return { eligible: false, source: "stable_profile" }
+	if (findApplicableLocalQualificationCheck(input.workspaceRoots) === undefined) {
+		return { eligible: false, source: "repository_not_applicable" }
+	}
+	return { eligible: true, source: "dogfood_applicable_workspace" }
+}
+
 /** Declare the host-authorised check contract for one applicable entry. */
 function declareContract(entry: TWLLocalQualificationCatalogEntry): TWLLocalQualificationContractSetting | undefined {
 	const executable = resolveBunExecutable()

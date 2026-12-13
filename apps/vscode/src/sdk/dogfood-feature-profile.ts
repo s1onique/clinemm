@@ -509,7 +509,7 @@ export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 		dogfoodDefault: false,
 		dogfoodOnly: false,
 		justification:
-			"REQUIRES SEPARATE OPERATOR AUTHORITY. This switch is the ledger's own execution enablement, and it is resolved per SESSION and per MODEL identity (see task-work-ledger/activation-policy.ts), not by a process-wide profile default. The profile has no business widening the authority that turns the whole ledger on for every model in the install; the incumbent model-scoped default table and the explicit operator override remain the authority.",
+			"REQUIRES SEPARATE OPERATOR AUTHORITY. This switch is the ledger's own execution enablement, and it is resolved per SESSION and per MODEL identity (see task-work-ledger/activation-policy.ts), not by a process-wide profile default. The profile has no business widening the authority that turns the whole ledger on for every model in the install; the incumbent model-scoped default table and the explicit operator override remain the authority. ACT-CLINEMM-DOGFOOD-ENGINEERING-CARRIER-ACTIVATION-01 (DECA-01) DELIVERS the authorized default by the SEPARATE composition `resolveDogfoodEngineeringScope` (registered below as `twl-dogfood-engineering-carrier`), which establishes the carrier ONLY for a qualified dogfood engineering scope — dogfood runtime profile AND an ACTUAL workspace that carries the host-owned engineering artifacts — and is disabled by this switch's explicit `0`. This switch's OWN semantics are therefore unchanged and it still resolves nothing by profile default.",
 	},
 	{
 		id: "twl-semantic-attestation",
@@ -592,6 +592,47 @@ export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 		stableDefault: false,
 		dogfoodDefault: true,
 		dogfoodOnly: false,
+	},
+	{
+		// ACT-CLINEMM-DOGFOOD-ENGINEERING-CARRIER-ACTIVATION-01 (DECA-01) — the
+		// DELIVERED capability itself.
+		//
+		// `resolveDogfoodEngineeringScope` is the production composition that
+		// decides whether an activation is inside the QUALIFIED DOGFOOD
+		// ENGINEERING SCOPE, and the effective execution policy consumes that
+		// decision to establish the ledger CARRIER. It carries no environment
+		// variable of its own on purpose: it is NOT a second configuration
+		// framework, it is a composition over the launcher-owned runtime profile
+		// and the incumbent host-owned check catalog, and its opt-outs are the
+		// operator's own `CLINEMM_TASK_WORK_LEDGER` and `CLINEMM_RUNTIME_PROFILE`.
+		//
+		// WHAT IT FIXES: before DECA-01 the carrier could only be established by
+		// an explicit switch or by a MODEL-SPECIFIC default, so an ordinary
+		// dogfood launch obtained the qualified engineering control plane only
+		// when the operator happened to run one hard-coded model identity. An
+		// incidental provider/model identity no longer decides whether the
+		// control plane exists.
+		//
+		// It is authority-bearing (the carrier is the only place a task
+		// qualification requirement can live, EQI-03), so it is
+		// `DOGFOOD_DEFAULT_ON_QUALIFIED` rather than the unqualified
+		// observational class, and it keeps its own qualified mode: only the
+		// dogfood runtime profile, only an ACTUAL workspace carrying the
+		// host-owned engineering artifacts, never an unrelated repository and
+		// never a stable install. It grants the CARRIER and nothing else — not
+		// semantic attestation, not the qualification requirement, not a check
+		// selection, not a sandbox permission and not a resource grant.
+		id: "twl-dogfood-engineering-carrier",
+		label: "TWL dogfood engineering carrier activation (execution authority)",
+		classification: "DOGFOOD_DEFAULT_ON_QUALIFIED",
+		behaviour: "CHANGES",
+		authorityImpact: "SECURITY_OR_AUTHORITY",
+		overrideEnvVar: null,
+		stableDefault: false,
+		dogfoodDefault: true,
+		dogfoodOnly: false,
+		justification:
+			"EXPLICITLY AUTHORIZED FOR DOGFOOD DEFAULT ACTIVATION by the operator (DECA-01 C1: 'GO following operator authorization of model-independent dogfood carrier activation'). The composition is `resolveDogfoodEngineeringScope` in task-work-ledger/local-qualification-selection.ts, consumed by `resolveEffectiveExecutionPolicy` at the host-composition precedence level. The qualified operating mode is preserved: the scope is dogfood-profile-gated and workspace-artifact-gated, an explicit `CLINEMM_TASK_WORK_LEDGER` override still wins in either direction, an incumbent established binding is conserved, the model-specific default table keeps precedence for the identities it configures, and the carrier is separated from semantic-attestation authorization, from the executable qualification requirement, from local check selection and from sandbox/resource authority.",
 	},
 	{
 		id: "twl-executable-qualification-profile",
