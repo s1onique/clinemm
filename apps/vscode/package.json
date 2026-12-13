@@ -267,6 +267,11 @@
 				"category": "ClineMM"
 			},
 			{
+				"command": "cline.authorizeObligationDisposition",
+				"title": "ClineMM: Authorize Obligation Disposition",
+				"category": "ClineMM"
+			},
+			{
 				"command": "cline.debug.dumpCompletionIncidentBundle",
 				"title": "Cline: Dump Completion Incident Bundle",
 				"category": "Cline"
@@ -481,6 +486,10 @@
 				},
 				{
 					"command": "cline.openDiagnostics",
+					"when": "true"
+				},
+				{
+					"command": "cline.authorizeObligationDisposition",
 					"when": "true"
 				},
 				{

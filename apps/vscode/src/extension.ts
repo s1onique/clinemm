@@ -40,6 +40,10 @@ import {
 } from "@/sdk/automatic-incident-consent"
 import { runAutomaticIncidentExport } from "@/sdk/automatic-incident-export-runtime"
 import { persistAutomaticIncident, restoreAutomaticIncidents } from "@/sdk/automatic-incident-persistence"
+import {
+	authorizeOperatorObligationDisposition,
+	listOperatorDispositionCandidates,
+} from "@/sdk/task-work-ledger/operator-disposition-ingress"
 import { isBackgroundJobLivenessAuthorityCaptureEnabled } from "@/sdk/background-job-liveness-authority"
 import { dumpExtensionSideBackgroundJobLivenessAuthorityDiagnostic } from "@/sdk/background-job-liveness-authority-runtime"
 import { setBackgroundNotifyAuthorityElmProductionKernelPath } from "@/sdk/background-notify-authority-elm"
@@ -1857,6 +1861,96 @@ ${ctx.cellJson || "{}"}
 				Logger.error("[AICE01] deleting the retained incidents failed", err)
 				void vscode.window.showErrorMessage(
 					`ClineMM: the retained incidents could not be deleted: ${err instanceof Error ? err.message : String(err)}`,
+				)
+			}
+		}),
+		// ACT-CLINEMM-CONDITIONAL-TERMINAL-CLOSURE-01-C1 (W1) — THE TRUSTED
+		// OPERATOR AUTHORIZATION INGRESS.
+		//
+		// This is the PRODUCTION PRODUCER the model-facing `withdraw` operation
+		// requires. It exists because the withdrawal affordance A1 delivered had
+		// no lawful way for an ACTUAL operator to authorize anything: the only
+		// caller of the host authorization registry was a test.
+		//
+		// It is a DELIBERATE, STRUCTURED operator control:
+		//   - it resolves the ACTIVE task's own committed ledger;
+		//   - it presents the EXACT outstanding obligations (no blanket scope,
+		//     no inferred selection);
+		//   - it requires a MODAL confirmation naming the task and the exact
+		//     obligations, and a DECLINED dialog authorizes nothing;
+		//   - it never reads authority from chat text, workspace content, tool
+		//     output, a model assertion or another tool's auto-approval.
+		//
+		// The model cannot invoke it and cannot answer its dialog, so the
+		// authorization remains HOST-RECORDED and operator-granted.
+		vscode.commands.registerCommand(commands.AuthorizeObligationDisposition, async () => {
+			try {
+				const activeTaskId = await resolveActiveTaskIdForIncidentExport()
+				if (!activeTaskId) {
+					void vscode.window.showInformationMessage(
+						"ClineMM: no active task. Open the task whose inapplicable obligations you want to authorize, then run this command again.",
+					)
+					return
+				}
+				const candidates = listOperatorDispositionCandidates(activeTaskId)
+				if (candidates === undefined) {
+					void vscode.window.showInformationMessage(
+						"ClineMM: this task has no committed work ledger, so there is no obligation to authorize disposition of.",
+					)
+					return
+				}
+				if (candidates.length === 0) {
+					void vscode.window.showInformationMessage(
+						"ClineMM: this task has no outstanding obligation that a disposition could apply to.",
+					)
+					return
+				}
+				const chosen = await vscode.window.showQuickPick(
+					candidates.map((candidate) => ({
+						label: candidate.itemId,
+						description: candidate.state,
+						detail: candidate.verificationCondition ?? undefined,
+						picked: false,
+					})),
+					{
+						title: "ClineMM: authorize disposition of which obligations?",
+						placeHolder: "Select the EXACT obligations whose acceptance condition does not apply",
+						canPickMany: true,
+					},
+				)
+				const itemIds = (chosen ?? []).map((entry) => entry.label)
+				if (itemIds.length === 0) return
+				const outcome = await authorizeOperatorObligationDisposition({
+					decision: {
+						sessionId: activeTaskId,
+						itemIds,
+						disposition: "withdraw_inapplicable",
+						reason: "operator-authorized: the acceptance condition does not apply to these obligations",
+					},
+					control: {
+						confirm: async (request) => {
+							const confirmed = await vscode.window.showWarningMessage(
+								`ClineMM: authorize withdrawal of ${request.obligations.length} obligation(s) in task ${request.sessionId}?\n\n` +
+									request.obligations.map((obligation) => `  • ${obligation.itemId} (${obligation.state})`).join("\n") +
+									"\n\nThis SETTLES them as inapplicable. It does not verify, attest or execute them, and the obligations are conserved.",
+								{ modal: true },
+								"Authorize withdrawal",
+							)
+							return confirmed === "Authorize withdrawal"
+						},
+					},
+				})
+				if (outcome.kind === "authorized") {
+					void vscode.window.showInformationMessage(
+						`ClineMM: authorized withdrawal of ${outcome.itemIds.join(", ")}. The model may now settle them through the work-ledger tool.`,
+					)
+					return
+				}
+				void vscode.window.showInformationMessage(`ClineMM: nothing was authorized — ${outcome.detail}`)
+			} catch (err) {
+				Logger.error("[CTC01-C1] the operator disposition authorization failed", err)
+				void vscode.window.showErrorMessage(
+					`ClineMM: the authorization could not be recorded: ${err instanceof Error ? err.message : String(err)}`,
 				)
 			}
 		}),

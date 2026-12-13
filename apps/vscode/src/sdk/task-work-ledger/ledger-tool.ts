@@ -30,7 +30,7 @@ import type { TaskWorkLedgerSessionBinding } from "./session-binding"
 // HOST-RECORDED operator disposition authorization. The tool READS it; it can
 // never write it, and it never accepts an authorization fact from the model's
 // own arguments.
-import { readOperatorDispositionAuthorization } from "./session-host"
+import { consumeOperatorDispositionAuthorization, readApplicableOperatorDispositionAuthorization } from "./session-host"
 
 export const TASK_WORK_LEDGER_TOOL_NAME = "task_work_ledger"
 
@@ -1060,8 +1060,41 @@ async function runLedgerProposal(
 			// identity (`binding.taskId`, which the attachment makes the SAME string
 			// as the session id) — never by a model-supplied id and never by a field
 			// the binding does not carry.
-			const authorization = readOperatorDispositionAuthorization(binding.taskId, itemId, "withdraw_inapplicable")
+			//
+			// ACT-CLINEMM-CONDITIONAL-TERMINAL-CLOSURE-01-C1 (W1): the read is the
+			// APPLICABILITY read. An authorization the operator recorded covers the
+			// COMMITTED CONDITION they decided about, so an obligation whose
+			// condition changed (a replacement reusing the same id) does not inherit
+			// it.
+			const committedCondition =
+				coordinator.model().items.find((candidate) => candidate.itemId === itemId)?.verificationCondition ?? null
+			const authorization = readApplicableOperatorDispositionAuthorization(
+				binding.taskId,
+				itemId,
+				"withdraw_inapplicable",
+				committedCondition,
+			)
 			if (authorization === undefined) {
+				// ACT-CLINEMM-CONDITIONAL-TERMINAL-CLOSURE-01-C1 (W1): the authority
+				// that permitted a settlement is CONSUMED when the settlement
+				// commits, so a duplicate request no longer has it. The truthful
+				// answer for an already-disposed obligation is the KERNEL's own
+				// duplicate outcome — never a claim that the operator refused.
+				const currentState =
+					coordinator.model().items.find((candidate) => candidate.itemId === itemId)?.state ?? null
+				if (currentState === "verified" || currentState === "attested" || currentState === "withdrawn") {
+					return {
+						ok: false,
+						operation,
+						disposition: "refused",
+						reason: `withdraw_already_disposed:${itemId}`,
+						itemState: currentState,
+						...mutationToken(engineeringRevision),
+						nextStep:
+							`"${itemId}" is already ${currentState}; the duplicate was refused and no second settlement was ` +
+							"created. Re-inspect the ledger before proposing anything else against it.",
+					}
+				}
 				return {
 					ok: false,
 					operation,
@@ -1077,6 +1110,12 @@ async function runLedgerProposal(
 			}
 			const outcome = await coordinator.withdraw(itemId, authorization.reason)
 			if (outcome.kind === "committed") {
+				// ACT-CLINEMM-CONDITIONAL-TERMINAL-CLOSURE-01-C1 (W1): the
+				// obligation is SETTLED, so the authority that permitted it has
+				// ended its applicability. It is CONSUMED here, which is why a
+				// duplicate request is answered by the KERNEL's own duplicate
+				// refusal instead of by authority the operator no longer needs.
+				consumeOperatorDispositionAuthorization(binding.taskId, itemId)
 				return {
 					ok: true,
 					operation,

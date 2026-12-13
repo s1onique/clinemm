@@ -171,6 +171,20 @@ const registry = new Map<string, TaskWorkLedgerSessionBinding>()
  */
 export type TWLOperatorDisposition = "withdraw_inapplicable"
 
+/**
+ * ACT-CLINEMM-CONDITIONAL-TERMINAL-CLOSURE-01-C1 (W1) — the BOUNDED storage
+ * limits of the authorization registry.
+ *
+ * The registry is in-process and host-owned, but "in-process" is not a
+ * lifecycle: without an explicit ceiling a session that requested many small
+ * authorizations would accumulate them for the whole run. The limits are
+ * deliberately small — the operator authorizes a HANDFUL of specific
+ * obligations, never a corpus — and registration beyond them is REFUSED
+ * rather than evicting a still-applicable authority.
+ */
+const TWL_MAX_OPERATOR_DISPOSITIONS_PER_SESSION = 32
+const TWL_MAX_OPERATOR_AUTHORIZED_OBLIGATIONS_PER_SESSION = 256
+
 export interface TWLOperatorDispositionAuthorization {
 	/** The exact obligation identities this authorization covers. */
 	readonly itemIds: ReadonlySet<string>
@@ -180,14 +194,48 @@ export interface TWLOperatorDispositionAuthorization {
 	readonly reason: string
 	/** When the host recorded it (diagnostic only). */
 	readonly recordedAt: number
+	/**
+	 * ACT-CLINEMM-CONDITIONAL-TERMINAL-CLOSURE-01-C1 (W1) — THE COMMITTED
+	 * APPLICABILITY BINDING.
+	 *
+	 * An authorization is bound to the APPLICABLE OBLIGATION, not merely to an
+	 * id string: the committed condition the obligation carried when the
+	 * operator decided, and the committed engineering revision in force at that
+	 * moment. A replacement obligation that later reuses the same id under a
+	 * DIFFERENT committed condition is therefore a DIFFERENT subject, and the
+	 * earlier authority does not transfer to it.
+	 *
+	 * ABSENT only for a record created through the low-level host primitive
+	 * without a binding (the incumbent shape). Every record produced by the
+	 * PRODUCTION INGRESS carries it.
+	 */
+	readonly conditions?: ReadonlyMap<string, string>
+	/** The committed engineering revision in force when the operator decided. */
+	readonly engineeringRevision?: number
+}
+
+/** The committed-condition fingerprint of one obligation (absent => ""). */
+function conditionFingerprint(condition: string | null | undefined): string {
+	return typeof condition === "string" ? condition : ""
 }
 
 const operatorDispositionAuthorizations = new Map<string, TWLOperatorDispositionAuthorization[]>()
 
 /**
  * Record a TRUSTED, host-owned operator authorization for ONE task's specific
- * obligations. This is the only way the authorization can exist: it is called by
- * the host, never by the ledger tool on the model's behalf.
+ * obligations.
+ *
+ * THIS IS THE HOST-ONLY PRIMITIVE, NOT THE OPERATOR INGRESS. Production reaches
+ * it through `authorizeOperatorObligationDisposition`
+ * (`operator-disposition-ingress.ts`), which resolves the ACTIVE task's
+ * committed ledger, validates that every named obligation is still applicable,
+ * binds the exact committed condition and revision, and only then calls this.
+ * The model can never call either of them.
+ *
+ * Registration is IDEMPOTENT (an obligation already covered for the same
+ * disposition under the SAME committed condition and revision is not recorded
+ * twice) and BOUNDED (see the limits above: it REFUSES rather than evicting a
+ * still-applicable authority).
  */
 export function recordOperatorDispositionAuthorization(input: {
 	readonly sessionId: string
@@ -195,6 +243,10 @@ export function recordOperatorDispositionAuthorization(input: {
 	readonly disposition: TWLOperatorDisposition
 	readonly reason: string
 	readonly recordedAt?: number
+	/** Per-obligation committed condition fingerprint (production ingress). */
+	readonly conditions?: ReadonlyMap<string, string>
+	/** The committed engineering revision in force (production ingress). */
+	readonly engineeringRevision?: number
 }): void {
 	const sessionId = typeof input.sessionId === "string" ? input.sessionId.trim() : ""
 	if (sessionId.length === 0) return
@@ -206,11 +258,36 @@ export function recordOperatorDispositionAuthorization(input: {
 	// An authorization that names NO obligation is not an authorization at all.
 	if (itemIds.size === 0) return
 	const existing = operatorDispositionAuthorizations.get(sessionId) ?? []
+	// BOUNDED: never grow past the ceiling.
+	if (existing.length >= TWL_MAX_OPERATOR_DISPOSITIONS_PER_SESSION) return
+	const authorizedObligations = new Set<string>()
+	for (const entry of existing) for (const itemId of entry.itemIds) authorizedObligations.add(itemId)
+	const fresh = new Set<string>()
+	for (const itemId of itemIds) {
+		if (!authorizedObligations.has(itemId)) {
+			fresh.add(itemId)
+			continue
+		}
+		// IDEMPOTENT: an obligation already authorized for this disposition
+		// under the SAME committed condition and revision is already covered.
+		const covering = existing.some(
+			(entry) =>
+				entry.disposition === input.disposition &&
+				entry.itemIds.has(itemId) &&
+				entry.engineeringRevision === input.engineeringRevision &&
+				(entry.conditions?.get(itemId) ?? "") === (input.conditions?.get(itemId) ?? ""),
+		)
+		if (!covering) fresh.add(itemId)
+	}
+	if (fresh.size === 0) return
+	if (authorizedObligations.size + fresh.size > TWL_MAX_OPERATOR_AUTHORIZED_OBLIGATIONS_PER_SESSION) return
 	existing.push({
-		itemIds,
+		itemIds: fresh,
 		disposition: input.disposition,
 		reason: input.reason,
 		recordedAt: input.recordedAt ?? Date.now(),
+		...(input.conditions === undefined ? {} : { conditions: new Map(input.conditions) }),
+		...(input.engineeringRevision === undefined ? {} : { engineeringRevision: input.engineeringRevision }),
 	})
 	operatorDispositionAuthorizations.set(sessionId, existing)
 }
@@ -219,6 +296,11 @@ export function recordOperatorDispositionAuthorization(input: {
  * Read the authorization that covers ONE obligation for ONE disposition, or
  * `undefined` when the operator never authorized it. A foreign item identity, a
  * different disposition and a different session all answer `undefined`.
+ *
+ * This is the IDENTITY read: it does not consult committed state. The
+ * model-facing withdrawal uses {@link readApplicableOperatorDispositionAuthorization},
+ * which additionally proves the obligation is still the SUBJECT the operator
+ * authorized.
  */
 export function readOperatorDispositionAuthorization(
 	sessionId: string | undefined,
@@ -231,6 +313,68 @@ export function readOperatorDispositionAuthorization(
 	const subject = typeof itemId === "string" ? itemId.trim() : ""
 	if (subject.length === 0) return undefined
 	return recorded.find((entry) => entry.disposition === disposition && entry.itemIds.has(subject))
+}
+
+/**
+ * ACT-CLINEMM-CONDITIONAL-TERMINAL-CLOSURE-01-C1 (W1) — THE APPLICABILITY READ.
+ *
+ * The authority covers the obligation the OPERATOR decided about, not whatever
+ * the id happens to point at later. A record carrying a committed-condition
+ * binding therefore answers `undefined` unless the CURRENT committed condition
+ * of that obligation is the one the operator authorized.
+ *
+ * A record with NO binding (the incumbent low-level shape) keeps the incumbent
+ * identity semantics, so the incumbent witness is unchanged.
+ */
+export function readApplicableOperatorDispositionAuthorization(
+	sessionId: string | undefined,
+	itemId: string,
+	disposition: TWLOperatorDisposition,
+	committedCondition: string | null | undefined,
+): TWLOperatorDispositionAuthorization | undefined {
+	const entry = readOperatorDispositionAuthorization(sessionId, itemId, disposition)
+	if (entry === undefined) return undefined
+	const bound = entry.conditions?.get(itemId.trim())
+	if (bound === undefined) return entry
+	if (bound !== conditionFingerprint(committedCondition)) return undefined
+	return entry
+}
+
+/**
+ * ACT-CLINEMM-CONDITIONAL-TERMINAL-CLOSURE-01-C1 (W1) — CONSUME AN AUTHORIZATION
+ * WHOSE APPLICABILITY HAS ENDED.
+ *
+ * A withdrawal SETTLES the obligation, so the authority that permitted it
+ * covers nothing afterwards. Consuming it here means a later request for the
+ * same — now already disposed — obligation is answered by the KERNEL's own
+ * duplicate refusal rather than by authority the operator no longer needs to
+ * have granted.
+ *
+ * Consumption is exact: only the settled obligation leaves the record, and a
+ * record that covers nothing is removed entirely.
+ */
+export function consumeOperatorDispositionAuthorization(sessionId: string | undefined, itemId: string): void {
+	if (typeof sessionId !== "string") return
+	const key = sessionId.trim()
+	const recorded = operatorDispositionAuthorizations.get(key)
+	if (recorded === undefined) return
+	const subject = typeof itemId === "string" ? itemId.trim() : ""
+	if (subject.length === 0) return
+	const remaining: TWLOperatorDispositionAuthorization[] = []
+	for (const entry of recorded) {
+		if (!entry.itemIds.has(subject)) {
+			remaining.push(entry)
+			continue
+		}
+		const itemIds = new Set(entry.itemIds)
+		itemIds.delete(subject)
+		if (itemIds.size === 0) continue
+		const conditions = entry.conditions === undefined ? undefined : new Map(entry.conditions)
+		conditions?.delete(subject)
+		remaining.push({ ...entry, itemIds, ...(conditions === undefined ? {} : { conditions }) })
+	}
+	if (remaining.length === 0) operatorDispositionAuthorizations.delete(key)
+	else operatorDispositionAuthorizations.set(key, remaining)
 }
 
 /** Release this session's authorizations (binding disposal / test hygiene). */
@@ -2808,54 +2952,6 @@ export interface TWLCompletionHoldDeadEndObservation {
 	readonly blockedItemIds: readonly string[]
 	/** The recorded prerequisites that block them, for the retained reason. */
 	readonly blockedPrerequisites: readonly string[]
-	/**
-	 * ACT-CLINEMM-CONDITIONAL-TERMINAL-CLOSURE-01 (CTC-01) — THE PERMANENTLY
-	 * NON-DISCHARGEABLE OBLIGATIONS.
-	 *
-	 * This is the SECOND non-dischargeability fact, and it is DECIDED FROM
-	 * COMMITTED STATE plus the host's own condition authority — never inferred
-	 * from a state name alone.
-	 *
-	 * WHY IT EXISTS
-	 * -------------
-	 * The incumbent predicate asks only "is every outstanding obligation
-	 * BLOCKED?". That is one way an obligation can be impossible for the model to
-	 * discharge, but it is not the only one. A `host_verification` obligation
-	 * that has ALREADY been handed to the host (state `awaiting_verification`)
-	 * is also impossible to discharge when NO authorized host observation can
-	 * ever decide its committed condition:
-	 *
-	 *   - `attestCompletion` refuses a `host_verification`-assurance item
-	 *     (Transition.elm), so the model cannot answer it;
-	 *   - `verifyItemContract` answers `unavailable` — never `verified` — for a
-	 *     `semantic_claim`, an `absent` condition and a
-	 *     `malformed_machine_condition`, so no host verifier can establish it
-	 *     either.
-	 *
-	 * The live consequence was an UNTERMINABLE run: withdrawing the inapplicable
-	 * CONDITIONAL obligations (the lawful settlement the ACT authorizes) left the
-	 * root as the only outstanding obligation, `awaiting_verification` is not
-	 * `blocked`, so `allOutstandingBlocked` became false and the truthful
-	 * termination could never fire — the run was held and re-prompted.
-	 *
-	 * WHAT IT DELIBERATELY IS NOT
-	 * ---------------------------
-	 *   - it is NOT the complement of `blocked`: only an ALREADY-REQUESTED
-	 *     (`awaiting_verification`) host obligation qualifies, so an open
-	 *     `pending` / `in_progress` obligation is never classified here;
-	 *   - it is NOT a guess from the state name: the condition is classified by
-	 *     the host's ONE authoritative classifier (`contractForItem`);
-	 *   - a MACHINE-CHECKABLE condition is EXCLUDED, because the host CAN
-	 *     adjudicate it (a missing artifact is `unverified`, which is
-	 *     recoverable, not a dead end);
-	 *   - a `semantic_attestation` obligation is EXCLUDED, because the model CAN
-	 *     attest it.
-	 *
-	 * It reads committed state and changes nothing.
-	 */
-	readonly undischargeableItemIds: readonly string[]
-	/** Whether EVERY outstanding obligation is blocked OR permanently undischargeable. */
-	readonly allOutstandingUndischargeable: boolean
 }
 
 /**
@@ -2889,31 +2985,6 @@ export async function observeTaskWorkLedgerCompletionHoldReason(sessionId: strin
 		// An unreadable ledger is NOT an established hold.
 		return undefined
 	}
-}
-
-/**
- * ACT-CLINEMM-CONDITIONAL-TERMINAL-CLOSURE-01 (CTC-01) — whether ONE committed
- * obligation can NEVER be discharged by any authority that actually exists.
- *
- * This is a POSITIVE fact composed from three committed fields, never a guess
- * from the state name:
- *
- *   1. the item is ALREADY HANDED TO THE HOST (`awaiting_verification`), so the
- *      model has already asked and cannot ask again productively;
- *   2. its assurance is `host_verification`, so the model may NOT attest it;
- *   3. its committed condition is one the host's ONE authoritative classifier
- *      cannot adjudicate (`semantic_claim` / `absent` / `malformed_machine_condition`),
- *      which `verifyItemContract` answers `unavailable` — never `verified`.
- *
- * A MACHINE-CHECKABLE condition is deliberately EXCLUDED: the host CAN decide it
- * (present => `verified`, missing => `unverified`), and `unverified` is a
- * recoverable observation, not a dead end.
- */
-function isPermanentlyUndischargeable(item: TWLSnapshotJson["items"][number]): boolean {
-	if (item.state !== "awaiting_verification") return false
-	if (item.assuranceRequirement !== TWL_ASSURANCE_HOST_VERIFICATION) return false
-	const contract = contractForItem({ itemId: item.itemId, verificationCondition: item.verificationCondition })
-	return contract.kind === "semantic_claim" || contract.kind === "malformed_machine_condition"
 }
 
 /**
@@ -2987,11 +3058,6 @@ export function observeTaskWorkLedgerCompletionHoldDeadEnd(
 	})
 	const allOutstandingBlocked = effective.length > 0 && effective.every((item) => item.state === "blocked")
 	const blockedPrerequisites = [...new Set(blocked.flatMap((item) => item.blockers))].sort()
-	// CTC-01: the SECOND non-dischargeability fact. Composed only from committed
-	// fields plus the host's ONE authoritative condition classifier.
-	const undischargeableItemIds = effective.filter((item) => isPermanentlyUndischargeable(item)).map((item) => item.itemId)
-	const allOutstandingUndischargeable =
-		effective.length > 0 && effective.every((item) => item.state === "blocked" || isPermanentlyUndischargeable(item))
 
 	return {
 		outstanding: outstanding.length > 0,
@@ -2999,8 +3065,6 @@ export function observeTaskWorkLedgerCompletionHoldDeadEnd(
 		outstandingItemIds: effective.map((item) => item.itemId),
 		blockedItemIds: effective.filter((item) => item.state === "blocked").map((item) => item.itemId),
 		blockedPrerequisites,
-		undischargeableItemIds,
-		allOutstandingUndischargeable,
 	}
 }
 

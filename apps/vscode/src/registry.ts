@@ -112,6 +112,15 @@ const ClineCommands = {
 	// never deletes.
 	ToggleDetailedLocalDiagnostics: `${prefix}.toggleDetailedLocalDiagnostics`,
 	DeleteRetainedIncidents: `${prefix}.deleteRetainedIncidents`,
+	// ACT-CLINEMM-CONDITIONAL-TERMINAL-CLOSURE-01-C1 (W1): THE TRUSTED OPERATOR
+	// AUTHORIZATION INGRESS.
+	//
+	// The operator uses this to authorize disposition of SPECIFIC inapplicable
+	// obligations of the ACTIVE task. It presents the exact outstanding
+	// obligations and requires a DELIBERATE modal confirmation. The model can
+	// never invoke it and can never supply its answer: the command is reachable
+	// only from the operator's own control surface.
+	AuthorizeObligationDisposition: `${prefix}.authorizeObligationDisposition`,
 	DumpCompletionIncidentBundle: `${prefix}.debug.dumpCompletionIncidentBundle`,
 	// ACT-CLINEMM-MODEL-BEHAVIOR-TRACE01:
 	// Debug commands for the bounded, model-agnostic model behavior flight
