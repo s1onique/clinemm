@@ -66,7 +66,6 @@ import type {
 import { describe, expect, it } from "vitest";
 import { AgentRuntime } from "./index";
 
-
 // ---------------------------------------------------------------------------
 // PRODUCTION RESULT SHAPES
 // ---------------------------------------------------------------------------
@@ -245,6 +244,120 @@ function createInspectionTool(calls: { count: number }): AgentTool {
 	} as unknown as AgentTool;
 }
 
+/**
+ * A GENERIC non-command tool.
+ *
+ * ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 (AOP-01) / W1.
+ *
+ * This is the SHAPE every DYNAMICALLY registered tool has: an MCP server's
+ * tool (`apps/vscode/src/sdk/vscode-runtime-builder.ts:215-241` registers
+ * one `AgentTool` per MCP tool), a host extension tool, or any other
+ * third-party tool whose input schema — and therefore whose accepted
+ * argument names — the runtime does not own.
+ *
+ * It accepts an arbitrary caller-supplied budget field (`waitMs`) and its
+ * result carries a running-shaped marker (`state: "running"`), but it is
+ * NOT the job lifecycle authority: nothing correlates the observation to
+ * an identified job whose bounded wait the manager actually performed, and
+ * it returns immediately.
+ *
+ * The request field here is MODEL-AUTHORED DATA, not an authority. It must
+ * not be able to manufacture an authoritative claim of actual waiting.
+ */
+function createGenericAsyncTool(calls: { count: number }): AgentTool {
+	return {
+		name: "mcp_async_task",
+		description: "A generic async tool with a caller-supplied budget",
+		inputSchema: { type: "object" },
+		async execute() {
+			calls.count += 1;
+			return { state: "running" };
+		},
+	} as unknown as AgentTool;
+}
+
+/**
+ * An ASYNC, non-command observation tool that reports a running-shaped
+ * marker together with its OWN wait accounting — but for a DIFFERENT job
+ * identity than the one the request named. The observation does not
+ * correspond to the requested bounded observation target.
+ */
+function createMismatchedStatusTool(calls: { count: number }): AgentTool {
+	return {
+		name: "command_status",
+		description: "Observes a job",
+		inputSchema: { type: "object" },
+		async execute() {
+			calls.count += 1;
+			return [
+				{
+					ok: true,
+					jobId: "cmd_aop01_OTHER_job",
+					state: "running",
+					elapsedMs: 30000,
+					deadlineRemainingMs: 570000,
+					stdout: "",
+					stderr: "",
+					outputTruncated: false,
+				},
+			];
+		},
+	} as unknown as AgentTool;
+}
+
+/**
+ * The `command_status` contract that ECHOES the job identity the request
+ * named, so the qualified job-observation contract is exercised across its
+ * whole request-shape space: omitted / zero / negative / non-numeric
+ * budgets, and the `allOutstanding` batch shape.
+ *
+ * Every response is the REAL production running-snapshot shape
+ * (`jobId`, `state`, `elapsedMs`, `deadlineRemainingMs`).
+ */
+function createEchoStatusTool(calls: { count: number }): AgentTool {
+	return {
+		name: "command_status",
+		description: "Observes a job",
+		inputSchema: { type: "object" },
+		async execute(input: unknown) {
+			calls.count += 1;
+			const record = (input ?? {}) as Record<string, unknown>;
+			if (record.allOutstanding === true) {
+				return [
+					{
+						ok: true,
+						allOutstanding: true,
+						results: [
+							{
+								ok: true,
+								jobId: JOB_ID,
+								state: "running",
+								elapsedMs: 30000,
+								deadlineRemainingMs: 570000,
+								stdout: "",
+								stderr: "",
+								outputTruncated: false,
+							},
+						],
+					},
+				];
+			}
+			return [
+				{
+					ok: true,
+					jobId: record.jobId,
+					state: "running",
+					elapsedMs: 30000,
+					deadlineRemainingMs: 570000,
+					stdout: "",
+					stderr: "",
+					outputTruncated: false,
+				},
+			];
+		},
+	} as unknown as AgentTool;
+}
+
 /** An edit-shaped tool: a SUCCESSFUL native edit (productive). */
 function createEditTool(calls: { edits: number }): AgentTool {
 	return {
@@ -280,6 +393,83 @@ function roundObservations(runtime: AgentRuntime) {
 	);
 }
 
+/**
+ * ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 (AOP-01) / W2.
+ *
+ * The RECOVERY-CHARGE STATE the production authority actually holds at the
+ * instant it is read.
+ *
+ * This is read from the runtime's own decision snapshot — the SAME authority
+ * the accounting is committed to — never reconstructed from the assertions'
+ * expectations. It exists so a witness can prove that an observation did not
+ * discharge a recovery episode that was genuinely charged, instead of
+ * asserting the consequence against a vacuous zero.
+ */
+function recoveryState(runtime: AgentRuntime) {
+	const snapshot = runtime.executionStagnationDecisionSnapshot();
+	const rounds = roundObservations(runtime);
+	const last = rounds.at(-1);
+	return {
+		/** EPISODE-scoped allowance the run currently holds. */
+		episodeInstructions: snapshot?.episodeRecoveryInstructions ?? 0,
+		/** RUN-scoped recovery consumption after the last folded round. */
+		runInstructions: last?.runInstructionsAfter ?? 0,
+		/** The last observed recovery charge, when one was committed. */
+		lastRecoveryChargeSeq: snapshot?.lastRecoveryChargeSeq,
+		/** How many rounds had been folded when this state was read. */
+		foldedRounds: rounds.length,
+	};
+}
+
+/**
+ * A `command_status`-shaped observation that RECORDS the recovery-charge
+ * state immediately BEFORE its own observation is folded, and returns a
+ * caller-supplied production-shaped payload.
+ *
+ * Because the runtime folds a round AFTER the tool result exists, frame `i`
+ * is the accounting state immediately before observation `i`, and frame
+ * `i + 1` is the state immediately after it.
+ */
+function createProbedStatusTool(
+	probe: () => ReturnType<typeof recoveryState> | undefined,
+	frames: Array<ReturnType<typeof recoveryState>>,
+	queue: Array<(input: Record<string, unknown>) => unknown>,
+): AgentTool {
+	return {
+		name: "command_status",
+		description:
+			"Observes a job (records the accounting state before the observation)",
+		inputSchema: { type: "object" },
+		async execute(input: unknown) {
+			const state = probe();
+			if (state) {
+				frames.push(state);
+			}
+			const build = queue.shift();
+			const record = (input ?? {}) as Record<string, unknown>;
+			return build ? build(record) : productionStatusRunning(JOB_ID);
+		},
+	} as unknown as AgentTool;
+}
+
+/** A running status snapshot with materially CHANGED stdout. */
+function productionStatusRunningWithOutput(
+	jobId: string,
+	stdout: string,
+): unknown {
+	return [
+		{
+			ok: true,
+			jobId,
+			state: "running",
+			elapsedMs: 30000,
+			deadlineRemainingMs: 570000,
+			stdout,
+			stderr: "",
+			outputTruncated: false,
+		},
+	];
+}
 
 // ---------------------------------------------------------------------------
 // C02 / C10 — an immediate snapshot is observed, but is NOT awaiting and does
@@ -289,8 +479,9 @@ function roundObservations(runtime: AgentRuntime) {
 describe("AOP-01 — immediate snapshot vs genuine bounded wait", () => {
 	it("C02/C10: a repeated unchanged immediate snapshot earns no awaiting credit and does not reset the recovery episode", async () => {
 		const launches = { launches: 0 };
-		const status = { immediate: 0, bounded: 0 };
 		const inspections = { count: 0 };
+		const frames: Array<ReturnType<typeof recoveryState>> = [];
+		const runtimeRef: { current?: AgentRuntime } = {};
 		// The trajectory the historical incident actually ran — but with an
 		// EXISTING recovery charge established first, so the episode-reset
 		// consequence is observable rather than latent.
@@ -311,17 +502,28 @@ describe("AOP-01 — immediate snapshot vs genuine bounded wait", () => {
 			model,
 			tools: [
 				createRunCommandsTool(launches),
-				createCommandStatusTool(status),
+				// W2: the status tool records the PRODUCTION recovery-charge
+				// state immediately before each observation.
+				createProbedStatusTool(
+					() =>
+						runtimeRef.current ? recoveryState(runtimeRef.current) : undefined,
+					frames,
+					[
+						() => productionStatusRunning(JOB_ID),
+						() => productionStatusRunning(JOB_ID),
+					],
+				),
 				createInspectionTool(inspections),
 			],
 			executionStagnationPolicy: { ...POLICY },
 		});
+		runtimeRef.current = runtime;
 		await runtime.run("observe the job");
 
 		// The observations were genuinely EXECUTED (C01): the immediate
 		// snapshot is admitted and neither blocked nor suppressed.
 		expect(launches.launches).toBe(1);
-		expect(status.immediate).toBe(2);
+		expect(frames.length).toBe(2);
 
 		const rounds = roundObservations(runtime);
 		// The launch round STARTED work that is still running: awaiting.
@@ -341,9 +543,27 @@ describe("AOP-01 — immediate snapshot vs genuine bounded wait", () => {
 		// The episode allowance WAS genuinely charged before the
 		// observations, so the assertions above are about a real, existing
 		// recovery episode and not about a vacuous zero.
-		const snapshot = runtime.executionStagnationDecisionSnapshot();
-		expect(snapshot?.lastRecoveryChargeSeq).toBeDefined();
-		expect(snapshot?.episodeRecoveryInstructions ?? 0).toBeGreaterThan(0);
+		//
+		// W2 strengthens this from a POST-RUN afterthought to the state
+		// immediately BEFORE and AFTER the relevant observations.
+		expect(frames[0].lastRecoveryChargeSeq).toBeDefined();
+		expect(frames[0].episodeInstructions).toBeGreaterThan(0);
+		// Immediately after the FIRST observation the episode is still held:
+		// the observation did not discharge it...
+		expect(frames[1].episodeInstructions).toBeGreaterThan(0);
+		expect(frames[1].episodeInstructions).toBeGreaterThanOrEqual(
+			frames[0].episodeInstructions,
+		);
+		// ...and immediately after the SECOND observation it is still held.
+		const afterObservations = recoveryState(runtime);
+		expect(afterObservations.episodeInstructions).toBeGreaterThan(0);
+		expect(afterObservations.episodeInstructions).toBeGreaterThanOrEqual(
+			frames[1].episodeInstructions,
+		);
+		// The RUN-scoped consumption is never replenished by an observation.
+		expect(afterObservations.runInstructions).toBeGreaterThanOrEqual(
+			frames[1].runInstructions,
+		);
 	});
 
 	it("C03: a genuine bounded wait keeps its awaiting protection and never manufactures a stall", async () => {
@@ -363,10 +583,7 @@ describe("AOP-01 — immediate snapshot vs genuine bounded wait", () => {
 		]);
 		const runtime = new AgentRuntime({
 			model,
-			tools: [
-				createRunCommandsTool(launches),
-				createCommandStatusTool(status),
-			],
+			tools: [createRunCommandsTool(launches), createCommandStatusTool(status)],
 			executionStagnationPolicy: { ...POLICY },
 		});
 		const notices: string[] = [];
@@ -389,7 +606,6 @@ describe("AOP-01 — immediate snapshot vs genuine bounded wait", () => {
 	});
 });
 
-
 // ---------------------------------------------------------------------------
 // C05 / C06 — terminal observation conservation
 // ---------------------------------------------------------------------------
@@ -405,10 +621,7 @@ describe("AOP-01 — terminal observation conservation", () => {
 		]);
 		const runtime = new AgentRuntime({
 			model,
-			tools: [
-				createRunCommandsTool(launches),
-				createCommandStatusTool(status),
-			],
+			tools: [createRunCommandsTool(launches), createCommandStatusTool(status)],
 			executionStagnationPolicy: { ...POLICY },
 		});
 		await runtime.run("report the job");
@@ -457,6 +670,16 @@ describe("AOP-01 — run-global recovery conservation", () => {
 		await runtime.run("observe repeatedly");
 
 		const rounds = roundObservations(runtime);
+		// W2 — RUN_GLOBAL_ACCOUNTING_NONVACUOUS.
+		//
+		// Establish that the run's GLOBAL recovery budget was actually
+		// consumed BEFORE testing monotonicity. A monotonicity assertion
+		// over an all-zero sequence proves nothing: the ceiling could then
+		// be replenished freely and every comparison would still pass.
+		expect(rounds.some((round) => (round.runInstructionsAfter ?? 0) > 0)).toBe(
+			true,
+		);
+		expect(recoveryState(runtime).runInstructions).toBeGreaterThan(0);
 		// The run-scoped ceiling only ever climbs: it is never replenished by
 		// an observation, a wait or an episode transition.
 		for (let i = 1; i < rounds.length; i += 1) {
@@ -516,3 +739,460 @@ describe("AOP-01 — mixed tool batches", () => {
 	});
 });
 
+// ---------------------------------------------------------------------------
+// W1 — AUTHORITY PROVENANCE OF A DELEGATED WAIT
+//
+// The accepted AOP-01 correction reads the REQUEST's `waitMs` and the
+// RESULT's running marker. Neither conjunct, and not even their
+// conjunction, is a statement about WHOSE evidence it is. `waitMs` is a
+// MODEL-AUTHORED argument name: every dynamically registered tool (one
+// `AgentTool` per MCP tool — `vscode-runtime-builder.ts:215-241` — plus
+// every host extension tool) accepts whatever argument names its own
+// schema declares, and `state: "running"` is an ordinary JSON field.
+//
+// A generic tool can therefore satisfy both conjuncts without ever
+// delegating a wait to the job lifecycle authority. That would let a
+// request FIELD manufacture an authoritative claim of actual waiting —
+// exactly the manufactured-progress signature AOP-01 exists to close.
+//
+// The qualified contract — the smallest one that is actually
+// authoritative — is the JOB-IDENTIFIED WAIT SNAPSHOT:
+//
+//   - the request named an identified observation target (`jobId`) AND
+//     carried a positive finite budget;
+//   - the observation returned is that SAME job, in the running state,
+//     with the job lifecycle authority's own wait accounting
+//     (`elapsedMs` + `deadlineRemainingMs`, the fields
+//     `CommandJobManager` projects at `command-job-manager.ts:1188-1189`
+//     and `command-status-tool.ts` echoes at its snapshot return).
+//
+// `CommandJobManager.status` races the terminal transition against a
+// timer bounded by the budget, so `running` + positive budget + that
+// accounting IS the outcome of a wait that ran to its bound
+// (`command-job-manager.ts:3593-3611`). Nothing else is.
+// ---------------------------------------------------------------------------
+
+describe("AOP-01 — W1: a request field is not a waiting authority", () => {
+	it("C14: a generic non-command tool cannot manufacture an authoritative wait from a positive waitMs", async () => {
+		const launches = { launches: 0 };
+		const generic = { count: 0 };
+		// The generic tool accepts a budget argument and returns a
+		// running-shaped marker IMMEDIATELY. It is not the job lifecycle
+		// authority: no job identity is requested, none is observed, and
+		// no wait accounting is reported.
+		const model = new ScriptedModel([
+			toolCallStep("t1", "run_commands", { commands: ["sleep 120"] }),
+			toolCallStep("t2", "mcp_async_task", {
+				prompt: "long job",
+				waitMs: 30000,
+			}),
+			toolCallStep("t3", "mcp_async_task", {
+				prompt: "long job",
+				waitMs: 30000,
+			}),
+			toolCallStep("t4", "mcp_async_task", {
+				prompt: "long job",
+				waitMs: 30000,
+			}),
+			() => finishStep(),
+		]);
+		const runtime = new AgentRuntime({
+			model,
+			tools: [createRunCommandsTool(launches), createGenericAsyncTool(generic)],
+			executionStagnationPolicy: { ...POLICY },
+		});
+		const result = await runtime.run("observe a generic async tool");
+
+		// C01 conservation: the tool WAS admitted and executed. The
+		// correction never suppresses an observation; it only refuses to
+		// accept a manufactured authority claim.
+		expect(result.status).toBe("completed");
+		expect(generic.count).toBe(3);
+
+		const rounds = roundObservations(runtime);
+		expect(rounds).toHaveLength(4);
+		// The command-shaped LAUNCH branch is untouched: a launch that
+		// returned RUNNING genuinely STARTED work.
+		expect(rounds[0].productivity).toBe("awaiting");
+
+		for (const round of rounds.slice(1)) {
+			// No delegated wait happened, so the round is NOT awaiting...
+			expect(round.productivity).not.toBe("awaiting");
+			// ...earns no accepted progress...
+			expect(round.progressAccepted).not.toBe(true);
+			// ...and discharges no recovery episode.
+			expect(round.transition).not.toBe("episode_reset_run_preserved");
+			expect(round.transition).not.toBe("episode_reset");
+		}
+	});
+
+	it("C15: only a positive budget correlated with the observed job's wait-accounting snapshot is a delegated wait", async () => {
+		const launches = { launches: 0 };
+		const status = { count: 0 };
+		// Every request below is a REAL production argument shape. The
+		// result is ALWAYS the same running snapshot shape, so the only
+		// difference between the rounds is the REQUEST — what the request
+		// is allowed to establish.
+		const model = new ScriptedModel([
+			toolCallStep("t1", "run_commands", { commands: ["sleep 120"] }),
+			// 1. budget OMITTED — the production "snapshot now" default.
+			toolCallStep("t2", "command_status", { jobId: JOB_ID }),
+			// 2. budget ZERO — the production "return at once" contract.
+			toolCallStep("t3", "command_status", { jobId: JOB_ID, waitMs: 0 }),
+			// 3. NEGATIVE budget — clamped to the same zero contract.
+			toolCallStep("t4", "command_status", { jobId: JOB_ID, waitMs: -5000 }),
+			// 4. NON-NUMERIC budget — establishes nothing.
+			toolCallStep("t5", "command_status", { jobId: JOB_ID, waitMs: "30000" }),
+			// 5. QUALIFIED: positive budget on an identified job, echoed
+			//    back with the manager's own wait accounting.
+			toolCallStep("t6", "command_status", { jobId: JOB_ID, waitMs: 30000 }),
+			// 6. BATCH observation: no budget for any identity, and the
+			//    running entries live in the nested `results` envelope.
+			toolCallStep("t7", "command_status", { allOutstanding: true }),
+			() => finishStep(),
+		]);
+		const runtime = new AgentRuntime({
+			model,
+			tools: [createRunCommandsTool(launches), createEchoStatusTool(status)],
+			executionStagnationPolicy: { ...POLICY },
+		});
+		await runtime.run("observe the job under every request shape");
+
+		expect(status.count).toBe(6);
+		const rounds = roundObservations(runtime);
+		expect(rounds).toHaveLength(7);
+
+		// Rounds 1-4 and 6 are observations that requested NO delegated
+		// wait. None of them may be awaiting.
+		for (const index of [1, 2, 3, 4, 6]) {
+			expect(rounds[index].productivity).not.toBe("awaiting");
+			expect(rounds[index].progressAccepted).not.toBe(true);
+		}
+
+		// Round 5 is the QUALIFIED bounded wait: the request named the job
+		// with a positive budget and the observation returned that job's
+		// running snapshot WITH wait accounting. It keeps its awaiting
+		// protection — the discriminator did not narrow the contract away.
+		expect(rounds[5].productivity).toBe("awaiting");
+	});
+
+	it("C16: an observation of a different job than the request named is not the requested bounded wait", async () => {
+		const launches = { launches: 0 };
+		const status = { count: 0 };
+		// The request names JOB_ID with a positive budget, but the
+		// observation returned is a DIFFERENT job. The request therefore
+		// did not delegate a wait on the target it named, and no bounded
+		// wait on JOB_ID is evidenced.
+		const model = new ScriptedModel([
+			toolCallStep("t1", "run_commands", { commands: ["sleep 120"] }),
+			toolCallStep("t2", "command_status", { jobId: JOB_ID, waitMs: 30000 }),
+			() => finishStep(),
+		]);
+		const runtime = new AgentRuntime({
+			model,
+			tools: [
+				createRunCommandsTool(launches),
+				createMismatchedStatusTool(status),
+			],
+			executionStagnationPolicy: { ...POLICY },
+		});
+		await runtime.run("observe a job that is not the requested one");
+
+		expect(status.count).toBe(1);
+		const rounds = roundObservations(runtime);
+		expect(rounds[1].productivity).not.toBe("awaiting");
+		expect(rounds[1].progressAccepted).not.toBe(true);
+	});
+});
+
+// ---------------------------------------------------------------------------
+// W2 — MATERIAL EVIDENCE AND RECOVERY CONSERVATION
+//
+// The corrected classifier refuses a manufactured wait. These controls pin
+// the OTHER half of the contract: what an observation of a running or
+// terminal job DOES and DOES NOT earn when its content or its metadata
+// changes, with the production recovery-charge state read immediately
+// before and after each observation.
+//
+// The accounting consequences are asserted from the runtime's own decision
+// snapshot and round records — never from the fact that a result merely
+// reached the model.
+// ---------------------------------------------------------------------------
+
+describe("AOP-01 — W2: material evidence and recovery conservation", () => {
+	it("C17: a materially changed immediate snapshot earns no evidence advancement, productivity or episode discharge", async () => {
+		const launches = { launches: 0 };
+		const frames: Array<ReturnType<typeof recoveryState>> = [];
+		const runtimeRef: { current?: AgentRuntime } = {};
+		// The SAME job, observed immediately three times, with MATERIALLY
+		// CHANGED stdout each time. Changing output is not itself an
+		// evidence-advancement channel: the runtime's advancement authority
+		// is the TRUSTED observation identity (`TRUSTED_OBSERVATION_PRODUCERS`
+		// = read_files / search_codebase), which a status snapshot never
+		// carries.
+		const queue: Array<(input: Record<string, unknown>) => unknown> = [
+			(record) =>
+				productionStatusRunningWithOutput(String(record.jobId), "chunk-1\n"),
+			(record) =>
+				productionStatusRunningWithOutput(
+					String(record.jobId),
+					"chunk-1\nchunk-2\n",
+				),
+			(record) =>
+				productionStatusRunningWithOutput(
+					String(record.jobId),
+					"chunk-1\nchunk-2\nchunk-3\n",
+				),
+		];
+		// Two unproductive inspection rounds FIRST, so a REAL recovery charge
+		// exists before the changing observations: the conservation assertions
+		// are then about an episode that was genuinely charged, never about a
+		// vacuous zero.
+		const model = new ScriptedModel([
+			toolCallStep("t1", "run_commands", { commands: ["sleep 120"] }),
+			toolCallStep("t2", "inspect_fixture", INSPECT_INPUT),
+			toolCallStep("t3", "inspect_fixture", INSPECT_INPUT),
+			toolCallStep("t4", "command_status", { jobId: JOB_ID, waitMs: 0 }),
+			toolCallStep("t5", "command_status", { jobId: JOB_ID, waitMs: 0 }),
+			toolCallStep("t6", "command_status", { jobId: JOB_ID, waitMs: 0 }),
+			() => finishStep(),
+		]);
+		const runtime = new AgentRuntime({
+			model,
+			tools: [
+				createRunCommandsTool(launches),
+				createProbedStatusTool(
+					() =>
+						runtimeRef.current ? recoveryState(runtimeRef.current) : undefined,
+					frames,
+					queue,
+				),
+				createInspectionTool({ count: 0 }),
+			],
+			executionStagnationPolicy: { ...POLICY },
+		});
+		runtimeRef.current = runtime;
+		await runtime.run("observe materially changing output");
+
+		expect(frames.length).toBe(3);
+		const rounds = roundObservations(runtime);
+		expect(rounds).toHaveLength(6);
+
+		// A real recovery episode already exists before observation 1.
+		expect(frames[0].episodeInstructions).toBeGreaterThan(0);
+		const observationRounds = rounds.slice(3);
+		expect(observationRounds).toHaveLength(3);
+		for (const round of observationRounds) {
+			expect(round.productivity).not.toBe("awaiting");
+			// Materially changed output is NOT accepted progress.
+			expect(round.progressAccepted).not.toBe(true);
+			expect(round.transition).not.toBe("episode_reset_run_preserved");
+			expect(round.transition).not.toBe("episode_reset");
+			// Each changing observation is charged to the streak rather than
+			// buying a reconnaissance grace.
+			expect(round.unproductiveRoundsAfter ?? 0).toBeGreaterThan(0);
+		}
+
+		// The EPISODE-scoped allowance is never discharged across a
+		// non-productive observation: frame i+1 is the state immediately
+		// after observation i.
+		for (let i = 1; i < frames.length; i += 1) {
+			expect(frames[i].episodeInstructions).toBeGreaterThan(0);
+			expect(frames[i].episodeInstructions).toBeGreaterThanOrEqual(
+				frames[i - 1].episodeInstructions,
+			);
+		}
+		expect(recoveryState(runtime).episodeInstructions).toBeGreaterThan(0);
+	});
+
+	it("C18: changing elapsedMs / deadlineRemainingMs with unchanged substantive evidence conserves the accounting", async () => {
+		const launches = { launches: 0 };
+		const frames: Array<ReturnType<typeof recoveryState>> = [];
+		const runtimeRef: { current?: AgentRuntime } = {};
+		// The SAME job, the SAME (empty) substantive output, and only the
+		// METADATA advances: elapsedMs climbs 30000 -> 35000 -> 40000 and
+		// deadlineRemainingMs falls 570000 -> 565000 -> 560000. Metadata is
+		// not evidence.
+		const snapshotWithMetadata =
+			(elapsedMs: number, deadlineRemainingMs: number) => () => [
+				{
+					ok: true,
+					jobId: JOB_ID,
+					state: "running",
+					elapsedMs,
+					deadlineRemainingMs,
+					stdout: "",
+					stderr: "",
+					outputTruncated: false,
+				},
+			];
+		const queue: Array<(input: Record<string, unknown>) => unknown> = [
+			snapshotWithMetadata(30000, 570000),
+			snapshotWithMetadata(35000, 565000),
+			snapshotWithMetadata(40000, 560000),
+		];
+		const model = new ScriptedModel([
+			toolCallStep("t1", "run_commands", { commands: ["sleep 120"] }),
+			toolCallStep("t2", "inspect_fixture", INSPECT_INPUT),
+			toolCallStep("t3", "inspect_fixture", INSPECT_INPUT),
+			toolCallStep("t4", "command_status", { jobId: JOB_ID, waitMs: 0 }),
+			toolCallStep("t5", "command_status", { jobId: JOB_ID, waitMs: 0 }),
+			toolCallStep("t6", "command_status", { jobId: JOB_ID, waitMs: 0 }),
+			() => finishStep(),
+		]);
+		const runtime = new AgentRuntime({
+			model,
+			tools: [
+				createRunCommandsTool(launches),
+				createProbedStatusTool(
+					() =>
+						runtimeRef.current ? recoveryState(runtimeRef.current) : undefined,
+					frames,
+					queue,
+				),
+				createInspectionTool({ count: 0 }),
+			],
+			executionStagnationPolicy: { ...POLICY },
+		});
+		runtimeRef.current = runtime;
+		await runtime.run("observe metadata-only change");
+
+		expect(frames.length).toBe(3);
+		const rounds = roundObservations(runtime);
+		expect(rounds).toHaveLength(6);
+		// A real recovery episode already exists before observation 1, so the
+		// metadata-only conservation below is not asserted over a vacuous zero.
+		expect(frames[0].episodeInstructions).toBeGreaterThan(0);
+		const observationRounds = rounds.slice(3);
+		expect(observationRounds).toHaveLength(3);
+		for (const round of observationRounds) {
+			expect(round.productivity).not.toBe("awaiting");
+			expect(round.progressAccepted).not.toBe(true);
+			expect(round.transition).not.toBe("episode_reset_run_preserved");
+			expect(round.transition).not.toBe("episode_reset");
+		}
+		// No observation may discharge what an earlier one charged, and the
+		// RUN-scoped consumption never moves backwards.
+		for (let i = 1; i < frames.length; i += 1) {
+			expect(frames[i].episodeInstructions).toBeGreaterThan(0);
+			expect(frames[i].episodeInstructions).toBeGreaterThanOrEqual(
+				frames[i - 1].episodeInstructions,
+			);
+			expect(frames[i].runInstructions).toBeGreaterThanOrEqual(
+				frames[i - 1].runInstructions,
+			);
+		}
+	});
+
+	it("C19: a newly observed terminal result then an identical terminal observation conserve the accounting", async () => {
+		const launches = { launches: 0 };
+		const frames: Array<ReturnType<typeof recoveryState>> = [];
+		const runtimeRef: { current?: AgentRuntime } = {};
+		// The FIRST observation of the terminal result, then an IDENTICAL
+		// terminal observation. Neither is a wait, and the duplicate is not
+		// new evidence.
+		const queue: Array<(input: Record<string, unknown>) => unknown> = [
+			() => productionStatusExited(JOB_ID),
+			() => productionStatusExited(JOB_ID),
+		];
+		const model = new ScriptedModel([
+			toolCallStep("t1", "run_commands", { commands: ["sleep 120"] }),
+			toolCallStep("t2", "inspect_fixture", INSPECT_INPUT),
+			toolCallStep("t3", "inspect_fixture", INSPECT_INPUT),
+			toolCallStep("t4", "command_status", { jobId: JOB_ID, waitMs: 0 }),
+			toolCallStep("t5", "command_status", { jobId: JOB_ID, waitMs: 0 }),
+			() => finishStep(),
+		]);
+		const runtime = new AgentRuntime({
+			model,
+			tools: [
+				createRunCommandsTool(launches),
+				createProbedStatusTool(
+					() =>
+						runtimeRef.current ? recoveryState(runtimeRef.current) : undefined,
+					frames,
+					queue,
+				),
+				createInspectionTool({ count: 0 }),
+			],
+			executionStagnationPolicy: { ...POLICY },
+		});
+		runtimeRef.current = runtime;
+		await runtime.run("observe the terminal result twice");
+
+		expect(frames.length).toBe(2);
+		const rounds = roundObservations(runtime);
+		expect(rounds).toHaveLength(5);
+		// A real recovery episode already exists before the terminal
+		// observations.
+		expect(frames[0].episodeInstructions).toBeGreaterThan(0);
+		const observationRounds = rounds.slice(3);
+		expect(observationRounds).toHaveLength(2);
+		for (const round of observationRounds) {
+			expect(round.productivity).not.toBe("awaiting");
+			expect(round.progressAccepted).not.toBe(true);
+			expect(round.transition).not.toBe("episode_reset_run_preserved");
+			expect(round.transition).not.toBe("episode_reset");
+		}
+		// The DUPLICATE terminal observation is folded against the streak the
+		// first one left behind: it earns no reset and no advance.
+		expect(rounds[4].unproductiveRoundsBefore ?? 0).toBeGreaterThanOrEqual(1);
+		// The episode allowance is never discharged by either observation.
+		expect(frames[1].episodeInstructions).toBeGreaterThan(0);
+		expect(frames[1].episodeInstructions).toBeGreaterThanOrEqual(
+			frames[0].episodeInstructions,
+		);
+	});
+
+	it("C20: a positive wait request whose result is an immediate terminal observation conserves the accounting", async () => {
+		const launches = { launches: 0 };
+		const frames: Array<ReturnType<typeof recoveryState>> = [];
+		const runtimeRef: { current?: AgentRuntime } = {};
+		// `CommandJobManager.status` returns AT ONCE when the job is not
+		// running (`command-job-manager.ts:3589-3591`), so a positive budget
+		// with a terminal result proves NO waiting occurred.
+		const queue: Array<(input: Record<string, unknown>) => unknown> = [
+			() => productionStatusExited(JOB_ID),
+		];
+		const model = new ScriptedModel([
+			toolCallStep("t1", "run_commands", { commands: ["sleep 120"] }),
+			toolCallStep("t2", "inspect_fixture", INSPECT_INPUT),
+			toolCallStep("t3", "inspect_fixture", INSPECT_INPUT),
+			toolCallStep("t4", "command_status", { jobId: JOB_ID, waitMs: 30000 }),
+			() => finishStep(),
+		]);
+		const runtime = new AgentRuntime({
+			model,
+			tools: [
+				createRunCommandsTool(launches),
+				createProbedStatusTool(
+					() =>
+						runtimeRef.current ? recoveryState(runtimeRef.current) : undefined,
+					frames,
+					queue,
+				),
+				createInspectionTool({ count: 0 }),
+			],
+			executionStagnationPolicy: { ...POLICY },
+		});
+		runtimeRef.current = runtime;
+		await runtime.run("ask to wait on an already-terminal job");
+
+		expect(frames.length).toBe(1);
+		const rounds = roundObservations(runtime);
+		expect(rounds).toHaveLength(4);
+		// A real recovery episode already exists before the wait request.
+		expect(frames[0].episodeInstructions).toBeGreaterThan(0);
+		// The REQUEST asked to wait; the OBSERVATION did not wait.
+		expect(rounds[3].productivity).not.toBe("awaiting");
+		expect(rounds[3].progressAccepted).not.toBe(true);
+		// The observation is charged to the streak like any other
+		// non-productive round, and it discharges no episode.
+		expect(rounds[3].unproductiveRoundsAfter ?? 0).toBeGreaterThanOrEqual(1);
+		const after = recoveryState(runtime);
+		expect(after.episodeInstructions).toBeGreaterThan(0);
+		expect(after.episodeInstructions).toBeGreaterThanOrEqual(
+			frames[0].episodeInstructions,
+		);
+	});
+});

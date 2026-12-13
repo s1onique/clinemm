@@ -6447,7 +6447,6 @@ export class AgentRuntime {
 		// THE MARKER ALONE IS NOT A WAIT.
 		//
 		// ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 (AOP-01).
-		//
 		// THE DEFECT THIS CORRECTS
 		// -----------------------
 		// The AMENDMENT-01 conjunct above made the marker a DATA-SHAPE fact
@@ -6499,6 +6498,33 @@ export class AgentRuntime {
 		// performed. That is a source-derived composition, not an
 		// inference from a requested number.
 		//
+		// W1 — A REQUEST FIELD IS NOT A WAITING AUTHORITY
+		// ----------------------------------------------
+		// The two conjuncts above are still only a STATEMENT ABOUT DATA
+		// SHAPES: `waitMs` is a MODEL-AUTHORED argument name, and
+		// `state: "running"` is an ordinary JSON field. Every dynamically
+		// registered tool — one `AgentTool` per MCP tool
+		// (`vscode-runtime-builder.ts:215-241`), every host extension
+		// tool — accepts whatever argument names ITS OWN schema declares
+		// and returns whatever ITS OWN server produces. Both conjuncts can
+		// therefore be satisfied by a tool that delegated nothing to the
+		// job lifecycle authority at all, which would let a request FIELD
+		// manufacture the authoritative claim of actual waiting that this
+		// correction exists to refuse.
+		//
+		// The smallest contract that is genuinely authoritative is the
+		// JOB-IDENTIFIED WAIT SNAPSHOT: the request names an observation
+		// target and a positive budget, and the observation returned is
+		// THAT SAME job, still running, carrying the job lifecycle
+		// authority's own wait accounting (`elapsedMs` +
+		// `deadlineRemainingMs`, projected by `CommandJobManager` at
+		// `command-job-manager.ts:1188-1189` and echoed by the production
+		// `command_status` snapshot). Only that composition is the
+		// manager's race having run to its bound. No new field, no new
+		// authority and no tool-name comparison is introduced: the
+		// qualification is read from the shapes production already
+		// emits.
+		//
 		// WHAT THIS DOES NOT DO
 		// --------------------
 		//   - It does NOT disable immediate observation. A snapshot is
@@ -6516,6 +6542,7 @@ export class AgentRuntime {
 		//   - It introduces no new state, tool, scheduler or threshold.
 		const awaiting =
 			this.observationRequestedDelegatedWait(record) &&
+			this.observationIsJobIdentifiedWaitSnapshot(record, result?.output) &&
 			this.resultReportsStillRunning(result?.output);
 		// `toolName` participates only as a LAST-RESORT disambiguator for
 		// hosts that express a patch body as a dedicated tool input.
@@ -6542,7 +6569,68 @@ export class AgentRuntime {
 		record: Record<string, unknown>,
 	): boolean {
 		const requested = record.waitMs;
-		return typeof requested === "number" && Number.isFinite(requested) && requested > 0;
+		return (
+			typeof requested === "number" &&
+			Number.isFinite(requested) &&
+			requested > 0
+		);
+	}
+
+	/**
+	 * ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 (AOP-01) / W1.
+	 *
+	 * Whether an observation is the JOB-IDENTIFIED WAIT SNAPSHOT the
+	 * request named — the only contract in which a still-running result
+	 * after a positive budget is authoritative evidence that a wait was
+	 * actually delegated and ran to its bound.
+	 *
+	 * THE PROVENANCE REQUIREMENT
+	 * -------------------------
+	 * The request must name an observation target (`jobId`), and the
+	 * observation returned must be THAT SAME job, reporting that it is
+	 * still running, carrying the job lifecycle authority's own wait
+	 * accounting (`elapsedMs` + `deadlineRemainingMs`). Those two numbers
+	 * are the manager's projection of a live job
+	 * (`command-job-manager.ts:1188-1189`), so their presence is evidence
+	 * that the observation came from the job lifecycle authority rather
+	 * than from an arbitrary tool that happens to accept a `waitMs`
+	 * argument.
+	 *
+	 * A generic tool — an MCP server's tool, an extension tool — accepts
+	 * whatever argument names its own schema declares and returns
+	 * whatever its own server produces. A positive `waitMs` in such a
+	 * request is MODEL-AUTHORED DATA, not an authority, so it can never
+	 * on its own manufacture the claim that this round waited.
+	 *
+	 * ABSENCE IS "NOT ESTABLISHED": a missing job identity, a different
+	 * job identity, a missing accounting field or a non-running
+	 * observation all leave the fact UNESTABLISHED, and the round is
+	 * classified as an ordinary inspection.
+	 */
+	private observationIsJobIdentifiedWaitSnapshot(
+		record: Record<string, unknown>,
+		output: unknown,
+	): boolean {
+		const requestedJobId = record.jobId;
+		if (typeof requestedJobId !== "string" || requestedJobId.length === 0) {
+			return false;
+		}
+		const matches = (value: unknown): boolean => {
+			if (!value || typeof value !== "object") {
+				return false;
+			}
+			if (Array.isArray(value)) {
+				return value.some(matches);
+			}
+			const entry = value as Record<string, unknown>;
+			return (
+				entry.jobId === requestedJobId &&
+				this.outputReportsStillRunningShape(entry) &&
+				typeof entry.elapsedMs === "number" &&
+				typeof entry.deadlineRemainingMs === "number"
+			);
+		};
+		return matches(output);
 	}
 
 	/**
