@@ -240,6 +240,15 @@
 		// Excluded here to keep the base config's @cline/core stub
 		// alias in scope (mirror entry in `vitest.config.ts`).
 		"src/sdk/__tests__/terminal-wake-queue-consumer-probe01.twqc01.test.ts",
+		// ACT-CLINEMM-ASYNC-TERMINAL-WAKE-RECONCILIATION-01 / ATWR-01:
+		// the decisive async-terminal-wake discriminator. It exercises the
+		// REAL `LocalRuntimeHost` / `PendingPromptsController` through the
+		// `@cline-internal/core/...` aliases that only the dedicated
+		// `vitest.config.atwr01.ts` provides (the base config's `@cline/core`
+		// alias points at the vitest stub). Excluded here to keep the base
+		// compile free of TS2307 for a bridge-only import surface — the same
+		// rationale as the TWQC01 sibling entry directly above.
+		"src/sdk/__tests__/async-terminal-wake-reconciliation01.atwr01.test.ts",
 		// ACT-CLINEMM-TERMINAL-WAKE-SETTLEMENT-RACE-01 AMENDMENT A1
 		// (TWSR-01/A1) W1-B: the real production host queue / dequeue seam
 		// discriminator. Imports the REAL `PendingPromptsController` /

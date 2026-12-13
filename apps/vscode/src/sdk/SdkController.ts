@@ -1341,14 +1341,68 @@ export function discardQueuedWakeForJobIdOnHost(
 	sessionId: string,
 	jobId: string,
 	logger: { warn: (message: string) => void },
-): { kind: "discarded"; jobId: string; promptId: string | undefined } | { kind: "not_found"; jobId: string } {
+):
+	| { kind: "discarded"; jobId: string; promptId: string | undefined }
+	| { kind: "not_found"; jobId: string }
+	| Promise<{ kind: "discarded"; jobId: string; promptId: string | undefined } | { kind: "not_found"; jobId: string }> {
 	if (!host) {
 		return { kind: "not_found", jobId }
 	}
-	let entries: Array<{ id?: string; prompt?: string }> = []
+	// ACT-CLINEMM-ASYNC-TERMINAL-WAKE-RECONCILIATION-01 (ATWR-01 / W2):
+	//
+	// The authoritative session host exposes its listing ASYNCHRONOUSLY —
+	// `pendingPrompts("list", …): Promise<SessionPendingPrompt[]>`. The
+	// predecessor read the result as a plain array:
+	//
+	//     const list = host.pendingPrompts("list", { sessionId })
+	//     entries = Array.isArray(list) ? list : []
+	//
+	// `Array.isArray(Promise)` is false, so the adapter ALWAYS observed an
+	// empty listing and answered `not_found` for a wake that was really
+	// queued. The supersession could therefore never be confirmed, the
+	// obsolete wake survived to drain, and it granted a redundant model
+	// request.
+	//
+	// The correction preserves the single authority (a definitive
+	// `discarded` only after a real `delete` of a really-present entry) and
+	// simply honours the listing contract actually exposed by the host:
+	// a plain array is handled synchronously (unchanged behaviour for any
+	// synchronous host), and a thenable is resolved before answering.
+	const perform = (rawEntries: unknown) => {
+		const entries = Array.isArray(rawEntries) ? (rawEntries as Array<{ id?: string; prompt?: string }>) : []
+		const jobIdLine = `Job: ${jobId}`
+		const match = entries.find((entry) => {
+			const prompt = entry?.prompt
+			if (typeof prompt !== "string" || prompt.length === 0) {
+				return false
+			}
+			// Deterministic fingerprint: the wake prompt always
+			// starts with `BACKGROUND_TERMINAL_WAKE_PROMPT_PREFIX`
+			// and contains `Job: <jobId>` on a separate line.
+			if (!prompt.startsWith(BACKGROUND_TERMINAL_WAKE_PROMPT_PREFIX)) {
+				return false
+			}
+			return prompt.includes(`\n${jobIdLine}`)
+		})
+		if (!match || typeof match.id !== "string") {
+			return { kind: "not_found", jobId } as const
+		}
+		try {
+			host.pendingPrompts("delete", { sessionId, promptId: match.id })
+		} catch (error) {
+			logger.warn(
+				`[SdkController] discardQueuedWakeForJobId: delete() threw for sessionId=${sessionId} promptId=${match.id}: ${
+					error instanceof Error ? error.message : String(error)
+				}`,
+			)
+			return { kind: "not_found", jobId } as const
+		}
+		return { kind: "discarded", jobId, promptId: match.id } as const
+	}
+
+	let listed: unknown
 	try {
-		const list = host.pendingPrompts("list", { sessionId })
-		entries = Array.isArray(list) ? (list as Array<{ id?: string; prompt?: string }>) : []
+		listed = host.pendingPrompts("list", { sessionId })
 	} catch (error) {
 		logger.warn(
 			`[SdkController] discardQueuedWakeForJobId: list() threw for sessionId=${sessionId}: ${
@@ -1357,34 +1411,20 @@ export function discardQueuedWakeForJobIdOnHost(
 		)
 		return { kind: "not_found", jobId }
 	}
-	const jobIdLine = `Job: ${jobId}`
-	const match = entries.find((entry) => {
-		const prompt = entry?.prompt
-		if (typeof prompt !== "string" || prompt.length === 0) {
-			return false
-		}
-		// Deterministic fingerprint: the wake prompt always
-		// starts with `BACKGROUND_TERMINAL_WAKE_PROMPT_PREFIX`
-		// and contains `Job: <jobId>` on a separate line.
-		if (!prompt.startsWith(BACKGROUND_TERMINAL_WAKE_PROMPT_PREFIX)) {
-			return false
-		}
-		return prompt.includes(`\n${jobIdLine}`)
-	})
-	if (!match || typeof match.id !== "string") {
-		return { kind: "not_found", jobId }
+	const thenable = listed as { then?: unknown } | undefined
+	if (thenable && typeof thenable.then === "function") {
+		return Promise.resolve(listed as Promise<unknown>)
+			.then((resolved) => perform(resolved))
+			.catch((error: unknown) => {
+				logger.warn(
+					`[SdkController] discardQueuedWakeForJobId: list() rejected for sessionId=${sessionId}: ${
+						error instanceof Error ? error.message : String(error)
+					}`,
+				)
+				return { kind: "not_found", jobId } as const
+			})
 	}
-	try {
-		host.pendingPrompts("delete", { sessionId, promptId: match.id })
-	} catch (error) {
-		logger.warn(
-			`[SdkController] discardQueuedWakeForJobId: delete() threw for sessionId=${sessionId} promptId=${match.id}: ${
-				error instanceof Error ? error.message : String(error)
-			}`,
-		)
-		return { kind: "not_found", jobId }
-	}
-	return { kind: "discarded", jobId, promptId: match.id }
+	return perform(listed)
 }
 
 export class Controller {
@@ -6158,7 +6198,10 @@ export class Controller {
 	discardQueuedWakeForJobId(
 		sessionId: string,
 		jobId: string,
-	): { kind: "discarded"; jobId: string; promptId: string | undefined } | { kind: "not_found"; jobId: string } {
+	):
+		| { kind: "discarded"; jobId: string; promptId: string | undefined }
+		| { kind: "not_found"; jobId: string }
+		| Promise<{ kind: "discarded"; jobId: string; promptId: string | undefined } | { kind: "not_found"; jobId: string }> {
 		const active = this.sessions?.getActiveSession()
 		if (!active || active.sessionId !== sessionId) {
 			// Owner isolation: the wake was enqueued for a

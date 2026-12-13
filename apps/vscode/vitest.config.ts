@@ -360,6 +360,15 @@ export default defineConfig({
 			// Excluded here to keep the base config's @cline/core stub
 			// alias in scope (the bridge config owns this test).
 			"src/sdk/__tests__/terminal-wake-queue-consumer-probe01.twqc01.test.ts",
+			// ACT-CLINEMM-ASYNC-TERMINAL-WAKE-RECONCILIATION-01 / ATWR-01:
+			// the decisive async-terminal-wake discriminator (real
+			// LocalRuntimeHost + real PendingPromptsController + the real
+			// discardQueuedWakeForJobIdOnHost adapter). It runs under
+			// `vitest.config.atwr01.ts`, which provides the
+			// `@cline-internal/core/...` aliases this base config routes to
+			// the vitest stub. Mirror of the tsconfig.json exclude entry —
+			// the RBE01 contract enforces that these two lists stay in sync.
+			"src/sdk/__tests__/async-terminal-wake-reconciliation01.atwr01.test.ts",
 			// ACT-CLINEMM-TERMINAL-WAKE-SETTLEMENT-RACE-01 AMENDMENT A1
 			// (TWSR-01/A1) W1-B: the real production host queue / dequeue seam
 			// discriminator. Imports the REAL `PendingPromptsController` via

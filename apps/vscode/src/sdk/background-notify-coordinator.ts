@@ -1521,7 +1521,10 @@ export interface BackgroundNotifyCoordinatorOptions {
 	 * The callback MUST be safe to call with a jobId whose wake
 	 * has already been consumed (no-op return). It MUST NOT throw.
 	 */
-	discardQueuedWake?: (input: { sessionId: string; jobId: string }) => DiscardQueuedWakeDecision
+	discardQueuedWake?: (input: {
+		sessionId: string
+		jobId: string
+	}) => DiscardQueuedWakeDecision | Promise<DiscardQueuedWakeDecision>
 	/** Optional diagnostic sink; default no-op. */
 	recordNotifyDecision?: (record: NotifyDecisionRecord) => void
 	/** Optional monotonic clock; defaults to Date.now. */
@@ -1982,6 +1985,44 @@ export class BackgroundNotifyCoordinator {
 	 * C10 is the load-bearing framework enforcement.
 	 */
 	private readonly wakeAuthoritySettledJobIds = new Set<string>()
+
+	/**
+	 * ACT-CLINEMM-ASYNC-TERMINAL-WAKE-RECONCILIATION-01 (ATWR-01 / W2):
+	 *
+	 * The authoritative session host exposes its pending-prompt listing
+	 * ASYNCHRONOUSLY (`pendingPrompts("list", …): Promise<SessionPendingPrompt[]>`).
+	 * A supersession acknowledgement that assumes a synchronous array
+	 * therefore observes an EMPTY listing and reports `not_found` for a wake
+	 * that is really queued — so the obsolete wake survives to admission and
+	 * grants a redundant inference opportunity.
+	 *
+	 * These two helpers let every discard call site accept BOTH shapes the
+	 * incumbent hosts return (a plain decision, or a promise of one) WITHOUT
+	 * introducing a second notification registry. The decision remains the
+	 * single authority: only a definitive `discarded` settles the wake
+	 * authority.
+	 */
+	private isThenableDiscard(
+		value: DiscardQueuedWakeDecision | Promise<DiscardQueuedWakeDecision>,
+	): value is Promise<DiscardQueuedWakeDecision> {
+		return typeof (value as { then?: unknown } | undefined)?.then === "function"
+	}
+
+	/**
+	 * Apply a resolved discard decision. Returns true only for a definitive
+	 * `discarded` — i.e. the queued wake really left the host queue — in
+	 * which case the wake authority for this identity is SETTLED and the
+	 * outstanding dispatch request is cleared (a late transport ack must not
+	 * re-promote an already-removed wake to "delivered").
+	 */
+	private confirmDiscard(jobId: string, decision: DiscardQueuedWakeDecision): boolean {
+		if (decision.kind !== "discarded") {
+			return false
+		}
+		this.wakeAuthoritySettledJobIds.add(jobId)
+		this.wakeDispatchRequestedJobIds.delete(jobId)
+		return true
+	}
 	/**
 	 * ACT-CLINEMM-BACKGROUND-NOTIFY-COMPLETION-AUTHORITY-REPAIR01 /
 	 * CORRECTION03 (HALT_WAKE_DELIVERY_ACK_PROMOTED):
@@ -5586,7 +5627,13 @@ export class BackgroundNotifyCoordinator {
 							sessionId: input.sessionId,
 							jobId: input.jobId,
 						})
-						if (superseded.kind === "discarded") {
+						// ATWR-01/W2: the host may answer asynchronously (its
+						// listing is a Promise). The supersession is confirmed
+						// through the SAME authority in both shapes.
+						const settleSuperseded = (decision: DiscardQueuedWakeDecision) => {
+							if (decision.kind !== "discarded") {
+								return false
+							}
 							this.markWakeSupersededAtDelivery(input.jobId)
 							// The terminal fact DID reach the owner —
 							// through the canonical observation — so
@@ -5596,6 +5643,33 @@ export class BackgroundNotifyCoordinator {
 							// an acknowledged delivery; no parallel
 							// settlement authority is introduced.
 							this.runAcknowledgedSettlement(input.jobId, onAcknowledged)
+							return true
+						}
+						if (this.isThenableDiscard(superseded)) {
+							void superseded
+								.then((decision) => {
+									if (settleSuperseded(decision)) {
+										return
+									}
+									// The wake could not be removed: the truthful
+									// outcome is the incumbent delivered promotion.
+									this.markWakeDelivered(input.jobId)
+									this.runAcknowledgedSettlement(input.jobId, onAcknowledged)
+								})
+								.catch((error: unknown) => {
+									this.recordDecision(
+										input.jobId,
+										"wake_dispatch_settlement_threw",
+										error instanceof Error ? error.message : String(error),
+										0,
+										0,
+									)
+									this.markWakeDelivered(input.jobId)
+									this.runAcknowledgedSettlement(input.jobId, onAcknowledged)
+								})
+							return
+						}
+						if (settleSuperseded(superseded)) {
 							return
 						}
 						// The wake could not be removed (already
@@ -6251,18 +6325,50 @@ export class BackgroundNotifyCoordinator {
 		if (this.wakeEnqueuedJobIds.has(input.jobId)) {
 			this.wakeEnqueuedJobIds.delete(input.jobId)
 			if (this.options.discardQueuedWake) {
-				// The discard callback is contractually
-				// non-throwing (see BackgroundNotifyCoordinatorOptions).
-				// We do NOT wrap in try/catch — any throw is a
-				// contract violation by the host callback, and
-				// letting it propagate matches the existing
+				// The discard callback is contractually non-throwing
+				// (see BackgroundNotifyCoordinatorOptions). We do NOT
+				// wrap in try/catch — any throw is a contract
+				// violation by the host callback, and letting it
+				// propagate matches the existing
 				// `enqueueTerminalWake` swallow contract for
 				// symmetric error handling.
+				//
+				// ATWR-01/W2: the authoritative host answers
+				// ASYNCHRONOUSLY (its listing is a Promise). The
+				// supersession must therefore be confirmable in BOTH
+				// shapes — otherwise a really-queued wake is reported
+				// `not_found`, its authority is never settled, and it
+				// survives to admission as a redundant wake.
 				const decision = this.options.discardQueuedWake({
 					sessionId: input.sessionId,
 					jobId: input.jobId,
 				})
-				discardedWake = decision.kind === "discarded"
+				if (this.isThenableDiscard(decision)) {
+					// The confirmation lands asynchronously. Do NOT settle
+					// the wake authority here: `confirmDiscard` settles it
+					// only for a definitive `discarded`. The decision below
+					// is therefore computed conservatively (no premature
+					// "resolved" claim on the strength of an unanswered
+					// acknowledgement).
+					void decision
+						.then((resolved) => {
+							this.confirmDiscard(input.jobId, resolved)
+						})
+						.catch((error: unknown) => {
+							this.recordDecision(
+								input.jobId,
+								"wake_dispatch_settlement_threw",
+								error instanceof Error ? error.message : String(error),
+								0,
+								0,
+							)
+						})
+				} else {
+					discardedWake = decision.kind === "discarded"
+					if (discardedWake) {
+						this.confirmDiscard(input.jobId, decision)
+					}
+				}
 			} else {
 				discardedWake = true // host callback omitted: tracker updated, no queue mutation
 			}
