@@ -65,6 +65,12 @@ cd apps/vscode && node ../../node_modules/vitest/vitest.mjs run --config vitest.
 
 Result on the incumbent source: **6 tests | 1 failed | 5 passed**.
 
+> **Re-measured against the FINAL witness revision**, the same incumbent source
+> yields **2 failed / 4 passed**: the empty-context characterization was flipped
+> into a GREEN witness that asserts the corrected behaviour, so it fails on the
+> incumbent as well. Both counts are true of different witness revisions; see
+> evidence document 02, §4.1, for the reconciliation.
+
 ```
 × the REAL first-request context carries the allocation affordance
 AssertionError: IWA-01 RED: the first-request model-facing context must make the allocation
@@ -321,3 +327,18 @@ EXACT_ARTIFACT_BINDING_STATUS=PENDING (operator-owned)
 
 MATCHED_BASELINE_STATUS=NOT EXECUTED
 ```
+
+---
+
+## 8. Committed subject identity
+
+`RECOMMENDED_CANDIDATE_SUBJECT` (§6) is the subject that introduces this
+evidence directory. It is defined **resolvably** rather than transcribed, because
+a hash written into a document cannot describe the commit that contains it:
+
+```bash
+git log -1 --format=%H -- .factory/evidence/ACT-CLINEMM-INITIAL-WORK-ALLOCATION-AFFORDANCE-01
+```
+
+Whichever subject that resolves to at packaging time is the subject to bind as
+`DOGFOOD_SOURCE_HEAD` in §6.4.

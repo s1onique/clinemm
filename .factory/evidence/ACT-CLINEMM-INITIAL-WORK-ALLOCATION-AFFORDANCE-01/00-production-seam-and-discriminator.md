@@ -69,6 +69,12 @@ The ledger has exactly **two** model-facing instruction surfaces. Both were read
 
 `renderActiveObjectiveInstruction` — `request-instruction.ts:471`.
 
+> **Carrier scope.** "Only ordinary-round carrier" is a claim about *ordinary
+> rounds*: this is the one surface emitted on every ordinary model request. It
+> is NOT a claim that the ledger has a single model-facing surface — the
+> transition-only scheduling notice in §3.2 is the second, and it never reaches
+> an ordinary round that has no committed ownership transition.
+
 **Incumbent content** (verbatim, captured live):
 
 ```

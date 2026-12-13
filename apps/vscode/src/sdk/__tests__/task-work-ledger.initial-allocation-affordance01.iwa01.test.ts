@@ -202,16 +202,45 @@ function token(result: Record<string, unknown>): number {
 }
 
 /**
- * The MODEL-FACING context of one provider request, captured through the REAL
- * production `beforeModel` composition.
+ * The model-facing text an `AgentModelRequest` ACTUALLY carries.
+ *
+ * This is read off the request object the runtime HANDED TO THE MODEL
+ * TRANSPORT, i.e. the text that was genuinely dispatched — not the output of
+ * the hook that was supposed to produce it.
+ */
+function requestText(request: AgentModelRequest | undefined): string {
+	if (!request) return ""
+	return request.messages
+		.map((message) =>
+			message.content
+				.map((part: { type: string; text?: string }) => (part.type === "text" ? (part.text ?? "") : ""))
+				.join(""),
+		)
+		.filter((text) => text.length > 0)
+		.join("\n")
+}
+
+/**
+ * The MODEL-FACING context of the FIRST provider request, captured through the
+ * REAL production `beforeModel` composition.
  *
  * This is NOT a hand-written prompt string: it is the text the REAL
  * production composition appends to the REAL request.
+ *
+ * WITNESS PRECISION (IWA-01 review finding F01)
+ * --------------------------------------------
+ * The declared boundary of this witness is the FIRST request, so it asserts on
+ * `firstRequestText` — the text of `model.requests[0]`, the request the runtime
+ * actually serialized and dispatched. The `injected` accumulator is additionally
+ * restricted to the FIRST hook invocation, so guidance that appeared only on a
+ * SUBSEQUENT request can satisfy neither the semantic classification nor the
+ * verbatim assertions below.
  */
 async function captureFirstRequestContext(
 	attached: Attached,
-): Promise<{ readonly injected: readonly string[]; readonly request: AgentModelRequest }> {
+): Promise<{ readonly injected: readonly string[]; readonly firstRequestText: string; readonly request: AgentModelRequest }> {
 	const injected: string[] = []
+	let hookInvocations = 0
 	const model = new ScriptedModel((index) => {
 		if (index === 0) {
 			return toolCall("iwa01-first-inspect", "task_work_ledger", () => ({ operation: "inspect" }))
@@ -220,12 +249,15 @@ async function captureFirstRequestContext(
 	})
 	const hooks: AgentRuntimeHooks = {
 		beforeModel: async (context) => {
+			hookInvocations += 1
 			const control = await composeTaskWorkLedgerBeforeModel({} as AgentRuntimeHooks).beforeModel?.(context)
-			for (const message of control?.messages ?? []) {
-				const text = message.content
-					.map((part: { type: string; text?: string }) => (part.type === "text" ? (part.text ?? "") : ""))
-					.join("")
-				if (text.length > 0) injected.push(text)
+			if (hookInvocations === 1) {
+				for (const message of control?.messages ?? []) {
+					const text = message.content
+						.map((part: { type: string; text?: string }) => (part.type === "text" ? (part.text ?? "") : ""))
+						.join("")
+					if (text.length > 0) injected.push(text)
+				}
 			}
 			return control
 		},
@@ -241,19 +273,21 @@ async function captureFirstRequestContext(
 	// biome-ignore lint/suspicious/noExplicitAny: run() is the runtime's public entry point
 	await (runtime as any).run(OBJECTIVE)
 	const request = model.requests[0]
-	return { injected, request }
+	return { injected, firstRequestText: requestText(request), request }
 }
 
 /**
- * The model-facing context of the request that FOLLOWS a committed
+ * The model-facing context of the FIRST request that FOLLOWS a committed
  * allocation.
  *
  * This is the state in which the incumbent DOES emit an instruction, so it is
  * the state in which the incumbent's guidance can be inspected for the
  * allocation semantics.
+ *
+ * Like the ownerless capture it asserts on the SERIALIZED first request
+ * (`firstRequestText`), not on the hook accumulator.
  */
-async function captureAllocatedRequestContext(attached: Attached): Promise<{ readonly injected: readonly string[] }> {
-	const injected: string[] = []
+async function captureAllocatedRequestContext(attached: Attached): Promise<{ readonly firstRequestText: string }> {
 	const model = new ScriptedModel((index) => {
 		if (index === 0) {
 			return toolCall("iwa01-alloc-inspect", "task_work_ledger", () => ({ operation: "inspect" }))
@@ -261,16 +295,7 @@ async function captureAllocatedRequestContext(attached: Attached): Promise<{ rea
 		return finish("done")
 	})
 	const hooks: AgentRuntimeHooks = {
-		beforeModel: async (context) => {
-			const control = await composeTaskWorkLedgerBeforeModel({} as AgentRuntimeHooks).beforeModel?.(context)
-			for (const message of control?.messages ?? []) {
-				const text = message.content
-					.map((part: { type: string; text?: string }) => (part.type === "text" ? (part.text ?? "") : ""))
-					.join("")
-				if (text.length > 0) injected.push(text)
-			}
-			return control
-		},
+		beforeModel: async (context) => composeTaskWorkLedgerBeforeModel({} as AgentRuntimeHooks).beforeModel?.(context),
 	}
 	const { AgentRuntime } = await import("@cline/agents")
 	// biome-ignore lint/suspicious/noExplicitAny: dynamically imported runtime constructor
@@ -282,7 +307,7 @@ async function captureAllocatedRequestContext(attached: Attached): Promise<{ rea
 	})
 	// biome-ignore lint/suspicious/noExplicitAny: run() is the runtime's public entry point
 	await (runtime as any).run(OBJECTIVE)
-	return { injected }
+	return { firstRequestText: requestText(model.requests[0]) }
 }
 
 // ---------------------------------------------------------------------------
@@ -322,7 +347,7 @@ function classifyAffordance(context: string): AffordanceFacts {
 describe("W1 — IWA-01 the initial model-facing context is inspected", () => {
 	it("the REAL first-request context carries the allocation affordance", async () => {
 		const attached = await attach(SESSION)
-		const { injected, request } = await captureFirstRequestContext(attached)
+		const { firstRequestText, injected, request } = await captureFirstRequestContext(attached)
 
 		// The task ledger EXISTS and the root obligation EXISTS.
 		const inspect = await attached.call({ operation: "inspect" })
@@ -332,7 +357,15 @@ describe("W1 — IWA-01 the initial model-facing context is inspected", () => {
 
 		// The REAL first request was issued.
 		expect(request).toBeDefined()
-		const context = injected.join("\n")
+		// The affordance is asserted on the SERIALIZED first request — the text
+		// the runtime actually dispatched — not on a later request and not on
+		// the hook's own output (IWA-01 review finding F01).
+		expect(request).toBeDefined()
+		expect(firstRequestText).toContain("[TWL ALLOCATION PREREQUISITE]")
+		// The hook's FIRST-invocation contribution and the serialized request
+		// agree: the affordance reached the request through this seam.
+		expect(injected.join("\n")).toContain("[TWL ALLOCATION PREREQUISITE]")
+		const context = firstRequestText
 
 		// THE RED. It fails on the INCUMBENT source because the incumbent
 		// first-request context does not carry the affordance — which IS the
@@ -361,8 +394,8 @@ describe("W1 — IWA-01 the initial model-facing context is inspected", () => {
 		// specific item identity, so it cannot manufacture an implicit root
 		// preference (IWA-01 I2).
 		const attached = await attach(SESSION)
-		const { injected } = await captureFirstRequestContext(attached)
-		const context = injected.join("\n")
+		const { firstRequestText } = await captureFirstRequestContext(attached)
+		const context = firstRequestText
 		expect(context).toContain("[TWL ALLOCATION PREREQUISITE]")
 		expect(context).toContain("no item owns the execution quantum")
 		// It names the LEGITIMATE route with the tool's REAL argument names.
@@ -390,8 +423,8 @@ describe("W1 — IWA-01 the initial model-facing context is inspected", () => {
 			itemId: "root",
 			expectedRevision: token(root),
 		})
-		const { injected } = await captureAllocatedRequestContext(attached)
-		const context = injected.join("\n")
+		const { firstRequestText } = await captureAllocatedRequestContext(attached)
+		const context = firstRequestText
 		expect(context).toContain("select {operation, itemId:<other>}")
 		expect(/own[s]? the execution quantum/i.test(context)).toBe(false)
 		expect(/not\s+(?:yet\s+)?(?:a\s+)?(?:committed|an?\s+allocation)/i.test(context)).toBe(false)
@@ -409,6 +442,35 @@ interface Measurement {
 	readonly probeImplementationEntries: number
 	readonly ledgerImplementationEntries: number
 	readonly committedSelectionItemIds: readonly string[]
+	/**
+	 * One entry per admission BOUNDARY, keyed by the tool-call identity that
+	 * reached it (IWA-01 review finding F03). This correlates each decision
+	 * with the specific proposal it decided, instead of leaving the denial
+	 * count as an unattributed aggregate.
+	 */
+	readonly admissions: readonly AdmissionDecision[]
+	/** One entry per ACTUAL probe implementation call. */
+	readonly probeExecutions: readonly ProbeExecution[]
+}
+
+/** One admission decision, attributed to the tool call that provoked it. */
+interface AdmissionDecision {
+	readonly toolCallId: string
+	readonly toolName: string
+	readonly disposition: "ADMITTED" | "REFUSED"
+}
+
+/**
+ * One ACTUAL probe implementation call.
+ *
+ * `committedSelectionsAtExecution` is the number of COMMITTED allocations that
+ * already existed when the implementation body ran. It binds the single
+ * observed execution to the POST-selection call, so "the implementation ran
+ * exactly once" cannot be satisfied by an execution on the wrong side of the
+ * allocation boundary.
+ */
+interface ProbeExecution {
+	readonly committedSelectionsAtExecution: number
 }
 
 async function drive(): Promise<Measurement> {
@@ -420,8 +482,10 @@ async function drive(): Promise<Measurement> {
 		admissionHookEntries: 0,
 		policyDenials: 0,
 		denialReasons: [] as string[],
+		admissions: [] as AdmissionDecision[],
 	}
 	const committedSelectionItemIds: string[] = []
+	const probeExecutions: ProbeExecution[] = []
 	const phase = { probeEntries: 0, ledgerEntries: 0, mirrorRevision: 1 }
 
 	// biome-ignore lint/suspicious/noExplicitAny: the tool object is structurally typed
@@ -447,6 +511,10 @@ async function drive(): Promise<Measurement> {
 		inputSchema: { type: "object", properties: { path: { type: "string" } }, required: ["path"] },
 		execute: async (input: unknown) => {
 			phase.probeEntries += 1
+			// Bind this execution to the allocation state it ran under, so the
+			// single implementation entry is attributable to the POST-selection
+			// call rather than being an unattributed aggregate.
+			probeExecutions.push({ committedSelectionsAtExecution: committedSelectionItemIds.length })
 			return { ok: true, bytes: readFileSync((input as { path?: string }).path ?? artifact, "utf8").length }
 		},
 	}
@@ -455,13 +523,22 @@ async function drive(): Promise<Measurement> {
 	const productionHooks = composeTaskWorkLedgerBeforeTool(composeTaskWorkLedgerBeforeModel(baseHooks))
 	const observation = async (context: AgentBeforeToolContext) => {
 		const toolName = context.toolCall?.toolName ?? ""
+		const toolCallId = context.toolCall?.toolCallId ?? ""
 		counts.admissionHookEntries += 1
 		const result = await productionHooks.beforeTool?.(context as never)
 		const reason = typeof result?.reason === "string" ? result.reason : ""
-		if (result?.skip === true && reason.startsWith(TWL_WORK_PLANE_ADMISSION_DENIAL_PREFIX)) {
+		const refused = result?.skip === true && reason.startsWith(TWL_WORK_PLANE_ADMISSION_DENIAL_PREFIX)
+		if (refused) {
 			counts.policyDenials += 1
 			counts.denialReasons.push(reason)
 		}
+		// Attribute the decision to the PROPOSAL it decided (F03): the denial
+		// count alone cannot say WHICH call was refused.
+		counts.admissions.push({
+			toolCallId,
+			toolName,
+			disposition: refused ? "REFUSED" : "ADMITTED",
+		})
 		return result
 	}
 	const hooks = { ...productionHooks, beforeTool: observation }
@@ -509,11 +586,12 @@ async function drive(): Promise<Measurement> {
 	// biome-ignore lint/suspicious/noExplicitAny: run() is the runtime's public entry point
 	await (runtime as any).run(OBJECTIVE)
 
-	// The production round feed stays fire-and-forget BY DESIGN; settle the
-	// observation against committed state instead of guessing a delay.
-	for (let poll = 1; poll <= 60; poll += 1) {
-		await new Promise((resolve) => setTimeout(resolve, 5))
-	}
+	// NO SETTLE DELAY (IWA-01 review finding F04). Every counter above is
+	// incremented SYNCHRONOUSLY inside a hook or an implementation body that
+	// `run()` already awaited, so the observation is complete when `run()`
+	// resolves. The previous 60 × 5ms loop polled no predicate and merely
+	// delayed the assertion while claiming to synchronize against committed
+	// state; it has been removed rather than re-described.
 
 	return {
 		admissionHookEntries: counts.admissionHookEntries,
@@ -522,6 +600,8 @@ async function drive(): Promise<Measurement> {
 		probeImplementationEntries: phase.probeEntries,
 		ledgerImplementationEntries: phase.ledgerEntries,
 		committedSelectionItemIds,
+		admissions: counts.admissions,
+		probeExecutions,
 	}
 }
 
@@ -534,9 +614,23 @@ describe("W2 — IWA-01 the allocation discriminator", () => {
 		// It was DENIED by the REAL production admission hook.
 		expect(m.policyDenials).toBeGreaterThanOrEqual(1)
 		expect(m.denialReasons[0]).toContain(TWL_WORK_PLANE_ADMISSION_DENIAL_PREFIX)
+
+		// F03 — the decision is attributed to the SPECIFIC proposal it decided,
+		// not left as an unattributed aggregate: the OWNERLESS probe call was
+		// refused, and the equivalent post-selection call was admitted.
+		const ownerless = m.admissions.find((decision) => decision.toolCallId === "iwa01-ownerless-probe")
+		expect(ownerless?.toolName).toBe(PROBE_TOOL_NAME)
+		expect(ownerless?.disposition).toBe("REFUSED")
+		const owned = m.admissions.find((decision) => decision.toolCallId === "iwa01-owned-probe")
+		expect(owned?.toolName).toBe(PROBE_TOOL_NAME)
+		expect(owned?.disposition).toBe("ADMITTED")
+
 		// The underlying operation did NOT execute while ownerless: the ONLY
-		// implementation entry is the OWNED one.
+		// implementation entry is the OWNED one, i.e. the single execution
+		// happened strictly AFTER a committed allocation.
 		expect(m.probeImplementationEntries).toBe(1)
+		expect(m.probeExecutions).toHaveLength(1)
+		expect(m.probeExecutions[0]?.committedSelectionsAtExecution).toBe(1)
 
 		// The ledger control plane keeps working ownerless (that is how the
 		// model recovers), and a legitimate selection COMMITTED an allocation.

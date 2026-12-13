@@ -82,6 +82,13 @@ passed; `tsc --noEmit` exit 0 with zero diagnostics; `biome lint` zero
 diagnostics; full-SDK baseline compared against the candidate (the change
 introduces **zero** new deterministic failures).
 
+**Adversarial review response:** the reviewed production delta was accepted
+unmodified. The witness was made stricter (asserts the SERIALIZED first request;
+per-tool-call admission attribution; the nominal settle delay removed) and the
+documentary residue was reconciled. On the FINAL witness revision the incumbent
+source re-measures 2 failed / 4 passed and the candidate 6/6 passed; the focused
+suite re-measures 45/45. See evidence document 02.
+
 ---
 
 ## Live qualification
