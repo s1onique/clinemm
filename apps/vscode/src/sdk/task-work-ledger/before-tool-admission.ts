@@ -78,6 +78,7 @@ import { Logger } from "@shared/services/Logger"
 import { resolveTwlCapabilityEnabledFromProfile, TWL_WORK_PLANE_ADMISSION_FEATURE_ID } from "@/sdk/dogfood-feature-activation"
 import { TASK_WORK_LEDGER_TOOL_NAME } from "./ledger-tool"
 import { TWL_RESERVED_MACHINE_CONDITION_PREFIX } from "./machine-condition-grammar"
+import { isQualificationRepairOwed } from "./session-binding"
 import { getTaskWorkLedgerBinding } from "./session-host"
 
 /** The classification of one tool name at the admission boundary. */
@@ -582,6 +583,26 @@ export function decideWorkPlaneAdmission(input: {
 	// `independent_authority` classification above, and no completion is
 	// AUTHORIZED here — the completion-control authority is unchanged and still
 	// decides.
+	// ACT-CLINEMM-LOCAL-QUALIFICATION-RECOVERY-AND-ACTIVATION-01 (LQRA-01, W3) —
+	// A FAILED MANDATORY QUALIFICATION IS OUTSTANDING WORK THE HOST ITSELF OWES.
+	//
+	// The W2 witness proved the contradiction: every obligation is settled, the
+	// authorized check FAILS, and this decision denies every work-performing tool
+	// with the false instruction to "conclude the run", while the repair route it
+	// names (`propose_breakdown` under the settled parent) is refused by the
+	// kernel with `implicit_scope_expansion`. Recording the qualification failure
+	// is what lets this decision admit the REPAIR instead of ending the run.
+	//
+	// THE BOUND IS THE HOST'S OWN OBSERVATION: the signal is set only after a
+	// host-executed authorized check produced no qualification credit, it is
+	// cleared by a fresh ACCEPTED qualification, and it grants NO completion
+	// credit — the kernel still decides completion and the gate re-executes the
+	// check. No obligation is reopened, renewed or re-selected, and no item is
+	// created.
+	if (eligibleWork === "all_obligations_settled" && isQualificationRepairOwed(sessionId)) {
+		return { admit: true, reason: "qualification_repair_owed" }
+	}
+
 	if (eligibleWork === "all_obligations_settled") {
 		// ACT-CLINEMM-FINALIZATION-OBLIGATION-CONSERVATION-01 (FCA-02).
 		//

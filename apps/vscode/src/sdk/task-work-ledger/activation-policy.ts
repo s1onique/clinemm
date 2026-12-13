@@ -420,6 +420,61 @@ export function resolveExecutableQualificationProfile(): TWLExecutableQualificat
 	return { profile: selected, source: "environment" }
 }
 
+/**
+ * ACT-CLINEMM-LOCAL-QUALIFICATION-RECOVERY-AND-ACTIVATION-01 (LQRA-01, W4) —
+ * THE MINIMUM OPERATOR-OWNED LOCAL QUALIFICATION SELECTION.
+ *
+ * The host seam could consume a local qualification contract, but NOTHING in
+ * production supplied one: the operator's only qualification channel asked for
+ * executable qualification in general. This adds the smallest honest selection:
+ * the operator names ONE host-declared local check, and the HOST declares it.
+ *
+ * WHY A CATALOG AND NOT A CALLER-SUPPLIED COMMAND: an operator must not be able
+ * to inject an arbitrary executable, argv or working directory through an
+ * environment string, and a model must never reach this at all. The catalog is
+ * closed and every entry is host data; the selector only chooses among entries.
+ *
+ * WHY IT CANNOT BECOME THE REQUIREMENT FOR AN ORDINARY TASK: this selection
+ * changes NOTHING about the task requirement. The requirement stays the
+ * operator's own mandate (`CLINEMM_TWL_EXECUTABLE_QUALIFICATION`). A selected
+ * check with no requirement in force is never consumed — the binding seam
+ * refuses it and the completion path does not reach it.
+ */
+export const TWL_LOCAL_QUALIFICATION_CHECK_SELECTOR = "repository-hygiene"
+
+/** The closed selection union. `none` is the ordinary state. */
+export type TWLLocalQualificationSelection = "none" | typeof TWL_LOCAL_QUALIFICATION_CHECK_SELECTOR
+
+/** One resolved selection. The identity and its provenance travel together. */
+export interface TWLLocalQualificationSelectionSetting {
+	readonly selection: TWLLocalQualificationSelection
+	readonly source: ExecutionPolicySource
+}
+
+/**
+ * Resolve the selection as a TRI-state decision.
+ *
+ *   - `undefined` — ABSENT (unset or blank): nothing was selected;
+ *   - the catalog identity — the operator explicitly selected that check;
+ *   - anything else — an EXPLICIT `none`. A generic truthy token (`1`, `true`)
+ *     selects nothing, so a typo or a bare "enabled" can never start running an
+ *     engineering check.
+ */
+export function readLocalQualificationSelectionOverride(): TWLLocalQualificationSelection | undefined {
+	const raw = process.env.CLINEMM_TWL_LOCAL_QUALIFICATION
+	if (typeof raw !== "string") return undefined
+	const value = raw.trim().toLowerCase()
+	if (value.length === 0) return undefined
+	return value === TWL_LOCAL_QUALIFICATION_CHECK_SELECTOR ? TWL_LOCAL_QUALIFICATION_CHECK_SELECTOR : "none"
+}
+
+/** Resolve the selection setting from the environment alone. */
+export function resolveLocalQualificationSelection(): TWLLocalQualificationSelectionSetting {
+	const selected = readLocalQualificationSelectionOverride()
+	if (selected === undefined) return { selection: "none", source: "disabled_default" }
+	return { selection: selected, source: "environment" }
+}
+
 function normalizeIdentityPart(value: string | null | undefined): string | null {
 	if (typeof value !== "string") return null
 	const trimmed = value.trim()

@@ -444,6 +444,32 @@ function detectUnsupportedIndexState(repositoryRoot: string): string | null {
  * check actually read, and hashing the link text would let the target's
  * content advance while the subject digest stands still.
  */
+/**
+ * ACT-CLINEMM-LOCAL-QUALIFICATION-RECOVERY-AND-ACTIVATION-01 (LQRA-01, P1) —
+ * A LINKED ANCESTOR IS NOT AN OBSERVABLE INPUT.
+ *
+ * `lstat` describes the FINAL path component. A relevant input whose LEAF is a
+ * real file but whose ANCESTOR directory is a symbolic link therefore passed the
+ * leaf-level symlink refusal and was digested from wherever the link pointed —
+ * a location the workspace-relative authorization never named.
+ *
+ * Every ancestor between the repository root and the leaf must be a REAL
+ * directory. An ancestor that cannot be inspected is NOT established as real, so
+ * it is refused exactly like a linked one.
+ */
+function hasLinkedAncestor(repositoryRoot: string, repositoryRelativePath: string): boolean {
+	const segments = repositoryRelativePath.split("/").filter((segment) => segment.length > 0 && segment !== ".")
+	for (let depth = 1; depth < segments.length; depth += 1) {
+		const ancestor = path.join(repositoryRoot, ...segments.slice(0, depth))
+		try {
+			if (lstatSync(ancestor).isSymbolicLink()) return true
+		} catch {
+			return true
+		}
+	}
+	return false
+}
+
 function digestRelevantInput(
 	repositoryRoot: string,
 	repositoryRelativePath: string,
@@ -452,6 +478,11 @@ function digestRelevantInput(
 	unsupported: Set<string>,
 	budget: { remaining: number },
 ): "ok" | "unreadable" | "unsupported" | "overflow" {
+	// THE ANCESTORS ARE CHECKED BEFORE THE LEAF IS TRUSTED.
+	if (hasLinkedAncestor(repositoryRoot, repositoryRelativePath)) {
+		unsupported.add(repositoryRelativePath)
+		return "unsupported"
+	}
 	const absolute = path.join(repositoryRoot, repositoryRelativePath)
 	let stats: ReturnType<typeof lstatSync>
 	try {

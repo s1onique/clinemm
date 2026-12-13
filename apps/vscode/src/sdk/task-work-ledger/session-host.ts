@@ -89,7 +89,10 @@ import { buildTaskWorkLedgerTool, TASK_WORK_LEDGER_TOOL_NAME } from "./ledger-to
 import {
 	bindLocalQualificationToCommittedRequirement,
 	consumeBoundLocalQualification,
-	revokeStaleBoundLocalQualification,
+	establishBoundLocalQualificationApplicability,
+	type TWLLocalQualificationBinding,
+	type TWLRecordedLocalQualificationAuthority,
+	withdrawRecordedLocalQualification,
 } from "./local-qualification-authority"
 import {
 	hasAuthorizedLocalCheckCapability,
@@ -102,7 +105,13 @@ import { deriveTwlProgress, unavailableTwlProgress } from "./progress-projection
 import { renderActiveObjectiveInstruction } from "./request-instruction"
 import type { CommittedGrantSnapshot } from "./resource-grant-evidence"
 import type { TWLRuntimeObservationAuthority } from "./runtime-evidence-reference"
-import { openTaskWorkLedgerForSession, type TaskWorkLedgerSessionBinding, type TWLSessionBindingOptions } from "./session-binding"
+import {
+	clearQualificationRepairOwed,
+	openTaskWorkLedgerForSession,
+	recordQualificationRepairOwed,
+	type TaskWorkLedgerSessionBinding,
+	type TWLSessionBindingOptions,
+} from "./session-binding"
 import { SidecarTWLSnapshotStore } from "./snapshot-store"
 import {
 	buildTerminalTelemetryReport,
@@ -193,6 +202,55 @@ const qualificationDemonstrations = new Map<
  * the session it belongs to.
  */
 const qualificationRevocationFailures = new Map<string, string>()
+
+/**
+ * ACT-CLINEMM-LOCAL-QUALIFICATION-RECOVERY-AND-ACTIVATION-01 (LQRA-01, P1) —
+ * THE MODEL-FACING DIAGNOSTIC OF A FAILED HOST-EXECUTED CHECK.
+ *
+ * A refusal reached only the logger, so the model was told
+ * `executable_qualification_unproven` and nothing else: no check identity, no
+ * outcome, no exit status and no job identity. It therefore had no lawful,
+ * actionable next step.
+ *
+ * The value stored here is a BOUNDED single line per session, composed from the
+ * producer's OWN receipt (outcome, exit code, refusal reason) and the existing
+ * job identity. It is delivered through the EXISTING completion-hold carrier —
+ * the text the runtime already injects into the model turn — so no telemetry
+ * subsystem, no new tool and no new protocol field is introduced. The job
+ * identity lets the model read the real output through the incumbent command
+ * result carrier (`command_status`).
+ *
+ * A fresh ACCEPTED qualification clears it; nothing else can.
+ */
+const localQualificationFailures = new Map<string, string>()
+
+/**
+ * Render the bounded, model-facing diagnostic of one failed host-executed check.
+ *
+ * It names the AUTHORIZED CHECK IDENTITY, the ACTUAL outcome, the EXIT STATUS and
+ * the EXISTING job identity, and it names the incumbent carrier through which the
+ * model can read the real output. It asserts nothing about the engineering result
+ * itself — the kernel alone decides whether the task is qualified.
+ */
+function renderLocalQualificationFailure(
+	checkId: string,
+	receipt: {
+		readonly outcome: string
+		readonly exitCode: number | null
+		readonly commandJobId: string | null
+		readonly refusalReason?: string
+	},
+	reason: string,
+): string {
+	const job = receipt.commandJobId === null ? "no job identity" : `job ${receipt.commandJobId}`
+	const exit = receipt.exitCode === null ? "no exit status" : `exit ${receipt.exitCode}`
+	const why = receipt.refusalReason ?? reason
+	return (
+		`[TASK WORK LEDGER] The authorized local check "${checkId}" did NOT qualify completion: ` +
+		`outcome=${receipt.outcome}, ${exit}, ${job} (${why}). Inspect that job's own output through the existing ` +
+		"command-status carrier, repair the implementation, and re-request completion."
+	)
+}
 
 /**
  * ACT-CLINEMM-LOCAL-QUALIFICATION-AUTHORITY-INTEGRATION-01-C1 (LQAI-01-C1, W2)
@@ -1843,12 +1901,30 @@ function ownedOutstandingTerminalObservations(sessionId: string): readonly strin
 }
 
 /**
+ * ACT-CLINEMM-LOCAL-QUALIFICATION-RECOVERY-AND-ACTIVATION-01 (LQRA-01, P1) —
+ * THE COMPLETION HOLD CARRIES THE ACTIONABLE QUALIFICATION DIAGNOSTIC.
+ *
+ * This is a THIN wrapper over the incumbent hold decision: the decision itself
+ * is unchanged and still made by the kernel. The only addition is that a
+ * recorded local-qualification failure is PREPENDED to the hold text, so the
+ * 600-character bound cannot cut the actionable part off. Nothing is emitted
+ * when no failure is recorded, so every other hold is byte-for-byte identical.
+ */
+export async function taskWorkLedgerCompletionHold(sessionId: string | undefined): Promise<string | undefined> {
+	const hold = await evaluateTaskWorkLedgerCompletionHold(sessionId)
+	if (hold === undefined || sessionId === undefined) return hold
+	const diagnostic = localQualificationFailures.get(sessionId)
+	if (diagnostic === undefined) return hold
+	return truncateHold(`${diagnostic} ${hold}`)
+}
+
+/**
  * Evaluate the ledger's completion authority for a session.
  *
  * Returns `undefined` when completion may proceed, or a bounded reminder text
  * that HOLDS completion.
  */
-export async function taskWorkLedgerCompletionHold(sessionId: string | undefined): Promise<string | undefined> {
+async function evaluateTaskWorkLedgerCompletionHold(sessionId: string | undefined): Promise<string | undefined> {
 	if (!sessionId) return undefined
 	const binding = registry.get(sessionId)
 	if (!binding) {
@@ -2323,6 +2399,9 @@ async function runAuthorizedLocalQualificationIfRequired(sessionId: string | und
 	if (!sessionId) return
 	const binding = registry.get(sessionId)
 	if (!binding) return
+	// LQRA-01/W1: a recorded PASS that could not be RE-ESTABLISHED (the
+	// applicability observation itself threw) is withdrawn in the failure path.
+	let unestablishedPass: { readonly binding: TWLLocalQualificationBinding } | null = null
 	try {
 		const model = binding.coordinator.model() as unknown as Record<string, unknown>
 		if (model.qualificationRequirement !== TWL_QUALIFICATION_EXECUTABLE_REQUIRED) return
@@ -2355,35 +2434,55 @@ async function runAuthorizedLocalQualificationIfRequired(sessionId: string | und
 		// was made for; otherwise it is WITHDRAWN through the kernel's own
 		// invalidation transition, and either a fresh execution (below) or the
 		// kernel's own hold decides completion.
-		const authority = model.qualificationAuthority as
-			| { outcome?: string; predicateId?: string; subjectDigest?: string }
-			| null
-			| undefined
+		const authority = model.qualificationAuthority as TWLRecordedLocalQualificationAuthority | null | undefined
 		if (authority?.outcome === "pass") {
-			if (authority.predicateId !== contract.check.checkId) {
-				// A pass for ANOTHER authorized predicate is not this contract's
-				// to judge, and executing a second check cannot strengthen it.
-				return
-			}
-			const revocation = await revokeStaleBoundLocalQualification({
+			// ACT-CLINEMM-LOCAL-QUALIFICATION-RECOVERY-AND-ACTIVATION-01 (LQRA-01,
+			// W1): A RECORDED PASS IS REUSED ONLY WHEN THE COMPLETE CURRENTLY
+			// AUTHORIZED CONTRACT STILL HOLDS.
+			//
+			// The predecessor returned here after correlating the PREDICATE ID
+			// alone (and, through the revocation check, the subject). A pass for
+			// the same check id but a DIFFERENT definition, a weaker ASSURANCE
+			// class, another EVIDENCE SCOPE, a foreign receiving LEDGER or a
+			// superseded BINDING could therefore keep completion authorized.
+			//
+			// Every one of those correlations is now positively established, and
+			// an authority that fails one is WITHDRAWN rather than left usable. A
+			// withdrawal the kernel refuses denies completion on its own (the
+			// gate reads `qualificationRevocationFailures` BEFORE deciding).
+			unestablishedPass = { binding: bound.binding }
+			const applicability = await establishBoundLocalQualificationApplicability({
 				coordinator: binding.coordinator,
 				binding: bound.binding,
-				// THE RECORDED SUBJECT COMES FROM THE COMMITTED AUTHORITY, so the
-				// re-check also works after a restart and never depends on an
-				// in-memory receipt.
-				recordedSubjectDigest: typeof authority.subjectDigest === "string" ? authority.subjectDigest : null,
+				recorded: authority,
+				requiredAssurance: contract.requiredAssurance,
 			})
-			// The current authority covers the live subject: nothing to execute.
-			if (revocation.reason === "still_applicable") return
-			if (revocation.reason === "revocation_refused") {
-				// A WITHDRAWAL THAT DID NOT HAPPEN IS A COMPLETION DENIAL. The
-				// kernel may still hold a positive authority for a subject that
-				// has changed, so the gate must fail closed on this fact alone.
-				qualificationRevocationFailures.set(sessionId, "local_qualification_stale_and_unrevocable")
+			if (applicability.kind === "applicable") {
+				// The recorded authority still covers the LIVE subject under the
+				// CURRENT contract: nothing to execute.
+				unestablishedPass = null
 				return
 			}
-			// The stale or unobservable authority WAS withdrawn, so only a fresh
+			if (applicability.kind === "foreign_scope") {
+				// ANOTHER producer's authority is not this contract's to judge or
+				// withdraw: its own consumer establishes its applicability.
+				unestablishedPass = null
+				return
+			}
+			if (applicability.kind === "withdrawal_refused") {
+				// A WITHDRAWAL THAT DID NOT HAPPEN IS A COMPLETION DENIAL, because
+				// the kernel may still hold a positive authority that no longer
+				// justifies this contract.
+				qualificationRevocationFailures.set(
+					sessionId,
+					`local_qualification_inapplicable_and_unrevocable:${applicability.cause}`,
+				)
+				unestablishedPass = null
+				return
+			}
+			// The inapplicable authority WAS withdrawn, so only a fresh
 			// execution can establish the qualification again.
+			unestablishedPass = null
 		}
 
 		const receipt = await runLocalWorkingCopyQualification({
@@ -2403,17 +2502,53 @@ async function runAuthorizedLocalQualificationIfRequired(sessionId: string | und
 			// fail-closed revocation record is released by this establishing
 			// fact — and by nothing weaker.
 			qualificationRevocationFailures.delete(sessionId)
+			localQualificationFailures.delete(sessionId)
+			// LQRA-01/W3: a FRESH ACCEPTED qualification discharges the bounded
+			// repair obligation, so the work-plane admission returns to its
+			// ordinary settled-ledger decision.
+			recordQualificationRepairOwed(sessionId, false)
 			return
 		}
+		// ACT-CLINEMM-LOCAL-QUALIFICATION-RECOVERY-AND-ACTIVATION-01 (LQRA-01,
+		// P1): THE FAILURE ITSELF REACHES THE MODEL.
+		//
+		// Until now it reached only the logger, so the model was held with no
+		// check identity, no outcome, no exit status and no job identity, and had
+		// no actionable next step. The record below is rendered into the EXISTING
+		// completion-hold text.
+		localQualificationFailures.set(
+			sessionId,
+			renderLocalQualificationFailure(contract.check.checkId, receipt, consumption.reason),
+		)
+		// LQRA-01/W3: THE FAILURE IS OUTSTANDING WORK. Recording it is what lets
+		// the work-plane admission admit the tools that can REPAIR the subject,
+		// instead of denying them while naming a kernel-refused route.
+		recordQualificationRepairOwed(sessionId, true)
 		Logger.warn(`[TWL] the authorized local qualification did not qualify completion: ${consumption.reason}`)
 	} catch (error) {
 		// A failing qualification NEVER breaks the runtime and never authorizes
-		// completion: the qualification simply stays unproven.
+		// completion, but it must not PRESERVE an authority either.
 		Logger.warn(
 			`[TWL] the authorized local qualification could not be evaluated: ${
 				error instanceof Error ? error.message : String(error)
 			}`,
 		)
+		// ACT-CLINEMM-LOCAL-QUALIFICATION-RECOVERY-AND-ACTIVATION-01 (LQRA-01,
+		// W1): AN OBSERVATION THAT THREW IS NOT EVIDENCE OF APPLICABILITY.
+		//
+		// The predecessor logged a warning and left any recorded PASS untouched,
+		// which is only truthful when NO pass exists — and it is exactly false
+		// when one does. The credit is therefore WITHDRAWN here, and a refused
+		// withdrawal denies completion on its own.
+		if (unestablishedPass !== null) {
+			const withdrawn = await withdrawRecordedLocalQualification({
+				coordinator: binding.coordinator,
+				binding: unestablishedPass.binding,
+			})
+			if (!withdrawn) {
+				qualificationRevocationFailures.set(sessionId, "local_qualification_unestablishable_and_unrevocable")
+			}
+		}
 	}
 }
 
@@ -2704,6 +2839,13 @@ export function disposeTaskWorkLedgerBinding(sessionId: string): void {
 	// released with the session binding, exactly like the demonstration
 	// authorization: it must never outlive the session it describes.
 	qualificationRevocationFailures.delete(sessionId)
+	// ACT-CLINEMM-LOCAL-QUALIFICATION-RECOVERY-AND-ACTIVATION-01 (LQRA-01, P1):
+	// the model-facing diagnostic is released WITH the session binding, so it can
+	// never be delivered against another session's hold.
+	localQualificationFailures.delete(sessionId)
+	// LQRA-01/W3: the bounded repair signal is released WITH the session binding,
+	// so it can never admit work tools for another session or a disposed binding.
+	clearQualificationRepairOwed(sessionId)
 	// ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01-CORRECTION-02
 	// (ESTS-01-CORRECTION-02, C2) — RELEASE THE RETAINED SETTLEMENT.
 	//

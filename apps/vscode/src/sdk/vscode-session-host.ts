@@ -90,6 +90,7 @@ import { subscribeRuntimeEventsThroughProxy } from "./runtime-events-proxy"
 import { resolveActiveWorkspaceRootsForSandbox } from "./sandbox-policy"
 import type { SdkForegroundCommandCoordinator } from "./sdk-foreground-command-coordinator"
 import type { SdkSessionHost } from "./session-host"
+import { resolveAuthorizedLocalQualificationContract } from "./task-work-ledger/local-qualification-selection"
 import { createRuntimeObservationAuthority } from "./task-work-ledger/runtime-evidence-authority"
 import { attachTaskWorkLedgerForStartedSession } from "./task-work-ledger/session-host"
 import { createVscodeExtraTools } from "./vscode-runtime-builder"
@@ -513,6 +514,17 @@ export class VscodeSessionHost implements SdkSessionHost {
 			// which a ledger can legally be bound to it.
 			if (sessionIdForMcp) {
 				const currentMode = StateManager.get().getGlobalSettingsKey("mode")
+				// ACT-CLINEMM-LOCAL-QUALIFICATION-RECOVERY-AND-ACTIVATION-01 (LQRA-01,
+				// W4): THE OPERATOR-OWNED LOCAL QUALIFICATION SELECTION.
+				//
+				// The attach seam could consume a local contract, but nothing in
+				// production supplied one. It is supplied here — the ONE production
+				// attach caller — only when the operator explicitly selected a
+				// catalog check. It does NOT establish the task requirement: an
+				// ordinary task keeps its own (`none`), and a selected check with no
+				// requirement in force is refused by the binding seam and never
+				// consumed.
+				const localQualificationContract = resolveAuthorizedLocalQualificationContract()
 				await attachTaskWorkLedgerForStartedSession({
 					sessionId: sessionIdForMcp,
 					objective: inputWithRemoteConfig.prompt ?? null,
@@ -544,6 +556,10 @@ export class VscodeSessionHost implements SdkSessionHost {
 					// runs through the existing execution permissions and sandbox
 					// boundary rather than a new privileged executor.
 					qualificationExecutor: commandJobManager,
+					// LQRA-01/W4: the operator-selected local contract, when one was
+					// selected AND could be declared. Omitted otherwise, so every
+					// ordinary activation is byte-for-byte the incumbent one.
+					...(localQualificationContract === undefined ? {} : { localQualificationContract }),
 				})
 			}
 			const extraTools = await createVscodeExtraTools(options.mcpHub, {

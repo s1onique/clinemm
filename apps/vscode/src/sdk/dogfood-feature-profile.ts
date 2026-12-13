@@ -551,6 +551,19 @@ export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 			"REQUIRES SEPARATE OPERATOR AUTHORITY. This switch is NOT a capability switch: it is the IDENTITY selector for the ONE dedicated EXPERIMENTAL qualification profile (`experimental-demonstration`), resolved by `resolveExecutableQualificationProfile` in task-work-ledger/activation-policy.ts. Selecting it authorizes the experimental demonstration predicate for one exact task and one exact subject root, so it is an authority-bearing operator act and never a profile default. A generic truthy token resolves to `none`, and the selection grants nothing without a committed task qualification requirement (see ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 F12). QAS-01 classifies it here WITHOUT activating it: no default changes, no implicit profile selection and no new demonstration-credit authority.",
 	},
 	{
+		id: "twl-local-qualification-selection",
+		label: "TWL operator-selected local qualification check (task-level authority)",
+		classification: "EXPLICIT_OPT_IN",
+		behaviour: "CHANGES",
+		authorityImpact: "SECURITY_OR_AUTHORITY",
+		overrideEnvVar: "CLINEMM_TWL_LOCAL_QUALIFICATION",
+		stableDefault: false,
+		dogfoodDefault: false,
+		dogfoodOnly: false,
+		justification:
+			"REQUIRES SEPARATE OPERATOR AUTHORITY. This switch selects ONE host-declared LOCAL engineering check (a closed catalog identity, resolved by `resolveLocalQualificationSelection` in task-work-ledger/activation-policy.ts) as the evidence for a task's mandatory qualification. Selecting it authorizes the HOST to execute that check in the existing working copy and to record its pass as qualification authority, so it is an authority-bearing operator act and never a profile default: it does not establish the task requirement (that stays `CLINEMM_TWL_EXECUTABLE_QUALIFICATION`), a generic truthy token resolves to `none`, and the check definition is host data that the environment string can never supply. See LQRA-01/W4.",
+	},
+	{
 		id: "experimental-sandbox",
 		label: "Experimental sandbox backend (behaviour-changing)",
 		classification: "EXPLICIT_OPT_IN",

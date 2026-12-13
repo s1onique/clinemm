@@ -38,6 +38,7 @@ import {
 	consumeLocalWorkingCopyQualification,
 	hasAuthorizedLocalCheckCapability,
 	observeLocalSourceSubject,
+	TWL_LOCAL_QUALIFICATION_ASSURANCE,
 	TWL_LOCAL_QUALIFICATION_ORACLE,
 	TWL_LOCAL_QUALIFICATION_PRODUCER_IDENTITY,
 	TWL_LOCAL_QUALIFICATION_SCHEME,
@@ -275,7 +276,16 @@ export interface TWLLocalQualificationRevocation {
 	/** Whether the recorded authority was withdrawn because it no longer applies. */
 	readonly revoked: boolean
 	/** Why it was withdrawn, or why it was kept. */
-	readonly reason: "subject_advanced" | "still_applicable" | "revocation_refused" | "source_unavailable"
+	readonly reason:
+		| "subject_advanced"
+		| "still_applicable"
+		| "revocation_refused"
+		| "source_unavailable"
+		// ACT-CLINEMM-LOCAL-QUALIFICATION-RECOVERY-AND-ACTIVATION-01 (LQRA-01,
+		// W1): the recorded authority did not satisfy the COMPLETE currently
+		// authorized contract (identity, definition, assurance, scope or
+		// lifecycle), so it was withdrawn instead of being reused.
+		| "inapplicable"
 }
 
 /**
@@ -339,7 +349,11 @@ async function withdrawBoundLocalQualification(
 		readonly coordinator: TaskWorkLedgerCoordinator
 		readonly binding: TWLLocalQualificationBinding
 	},
-	cause: "local_subject_advanced" | "local_source_unavailable" | "local_source_unobservable",
+	cause:
+		| "local_subject_advanced"
+		| "local_source_unavailable"
+		| "local_source_unobservable"
+		| "local_qualification_not_correlated",
 ): Promise<TWLLocalQualificationRevocation> {
 	try {
 		const outcome = await input.coordinator.invalidateQualificationEvidence(cause)
@@ -348,11 +362,193 @@ async function withdrawBoundLocalQualification(
 		}
 		return Object.freeze({
 			revoked: true,
-			reason: cause === "local_subject_advanced" ? "subject_advanced" : "source_unavailable",
+			reason:
+				cause === "local_subject_advanced"
+					? "subject_advanced"
+					: cause === "local_qualification_not_correlated"
+						? "inapplicable"
+						: "source_unavailable",
 		})
 	} catch {
 		return Object.freeze({ revoked: false, reason: "revocation_refused" })
 	}
+}
+
+/**
+ * ACT-CLINEMM-LOCAL-QUALIFICATION-RECOVERY-AND-ACTIVATION-01 (LQRA-01, W1) —
+ * A RECORDED PASS IS REUSABLE ONLY WHEN THE COMPLETE CONTRACT STILL HOLDS.
+ *
+ * The predecessor re-used a recorded local pass after correlating TWO facts:
+ * the predicate id and (through `revokeStaleBoundLocalQualification`) the live
+ * subject. Everything else about the contract could have changed underneath it:
+ *
+ *   - the AUTHORIZED CHECK DEFINITION (same check id, different definition
+ *     digest) — the recorded pass then proves a DIFFERENT check;
+ *   - the REQUIRED ASSURANCE class of the task contract — a local working-copy
+ *     observation can only ever establish `LOCAL_ENGINEERING_CHECK`, so a
+ *     contract demanding `ISOLATED_COMMITTED_SUBJECT` must not be satisfied by
+ *     reusing it;
+ *   - the EVIDENCE SCOPE (which producer/oracle minted it);
+ *   - the RECEIVING LEDGER identity (task/session) the authority would land on;
+ *   - the BINDING/check schemes, i.e. the lifecycle of the authority itself.
+ *
+ * This function positively establishes ALL of them, and — unlike a silent
+ * `return` — it WITHDRAWS the incompatible authority through the kernel's own
+ * invalidation transition. A withdrawal the kernel refuses is reported as
+ * `withdrawal_refused` so the completion gate can fail closed on it, because a
+ * PASS that can no longer be justified must never stay usable.
+ *
+ * THE ONE EXCEPTION IS A FOREIGN EVIDENCE SCOPE. An authority stamped by
+ * ANOTHER producer/oracle is not this contract's to judge: its own consumer
+ * establishes its applicability, and destroying it here would withdraw a
+ * qualification this contract never owned. That case reports `foreign_scope`
+ * and changes nothing.
+ */
+export interface TWLRecordedLocalQualificationAuthority {
+	readonly outcome?: string
+	readonly predicateId?: string
+	readonly predicateDefinitionDigest?: string
+	readonly subjectDigest?: string
+	readonly oracleDigest?: string
+	readonly invocationId?: string
+	readonly producerIdentity?: string
+}
+
+/** Why a recorded authority could not justify the authorized contract. */
+export type TWLLocalApplicabilityFailure =
+	| "authority_not_current"
+	| "identity_not_established"
+	| "binding_not_current"
+	| "predicate_mismatch"
+	| "definition_mismatch"
+	| "assurance_mismatch"
+	| "subject_unobservable"
+	| "subject_advanced"
+
+/** The verdict of the complete applicability re-check. */
+export type TWLLocalApplicabilityVerdict =
+	| { readonly kind: "applicable" }
+	| { readonly kind: "foreign_scope"; readonly scope: string }
+	| { readonly kind: "withdrawn"; readonly cause: TWLLocalApplicabilityFailure }
+	| { readonly kind: "withdrawal_refused"; readonly cause: TWLLocalApplicabilityFailure }
+
+/**
+ * Establish whether a recorded local PASS still justifies the CURRENTLY
+ * authorized contract. Every non-foreign failure WITHDRAWS the authority.
+ */
+export async function establishBoundLocalQualificationApplicability(input: {
+	readonly coordinator: TaskWorkLedgerCoordinator
+	readonly binding: TWLLocalQualificationBinding
+	readonly recorded: TWLRecordedLocalQualificationAuthority | null | undefined
+	/** The assurance the HOST-AUTHORIZED TASK CONTRACT currently demands. */
+	readonly requiredAssurance: TWLLocalAssuranceRequirement
+}): Promise<TWLLocalApplicabilityVerdict> {
+	const check = resolveBoundLocalCheck(input.binding)
+	// A BINDING WITHOUT HOST AUTHORITY CANNOT JUDGE OR WITHDRAW. It is reported
+	// as a refused withdrawal, which denies completion, rather than as a
+	// harmless no-op that would leave the recorded pass usable.
+	if (check === null || !hasLocalQualificationBindingCapability(input.binding)) {
+		return Object.freeze({ kind: "withdrawal_refused", cause: "binding_not_current" })
+	}
+
+	const withdraw = async (cause: TWLLocalApplicabilityFailure): Promise<TWLLocalApplicabilityVerdict> => {
+		const outcome = await withdrawBoundLocalQualification(
+			{ coordinator: input.coordinator, binding: input.binding },
+			cause === "subject_advanced"
+				? "local_subject_advanced"
+				: cause === "subject_unobservable"
+					? "local_source_unobservable"
+					: "local_qualification_not_correlated",
+		)
+		if (outcome.reason === "revocation_refused") {
+			return Object.freeze({ kind: "withdrawal_refused", cause })
+		}
+		return Object.freeze({ kind: "withdrawn", cause })
+	}
+
+	const recorded = input.recorded
+	if (recorded === null || recorded === undefined || recorded.outcome !== "pass") {
+		return withdraw("authority_not_current")
+	}
+
+	// EVIDENCE SCOPE FIRST: a foreign producer's authority is not ours to judge
+	// and not ours to withdraw.
+	const scope = typeof recorded.oracleDigest === "string" ? recorded.oracleDigest : ""
+	if (scope !== TWL_LOCAL_QUALIFICATION_ORACLE) {
+		return Object.freeze({ kind: "foreign_scope", scope })
+	}
+	// A LOCAL-scope authority that was not minted by the local producer is not a
+	// genuine local observation.
+	if (
+		typeof recorded.producerIdentity !== "string" ||
+		recorded.producerIdentity !== TWL_LOCAL_QUALIFICATION_PRODUCER_IDENTITY
+	) {
+		return withdraw("authority_not_current")
+	}
+
+	// THE RECEIVING LEDGER MUST STILL BE THE BINDING'S OWN COMMITTED LEDGER.
+	const receiving = observeCommittedIdentity(input.coordinator)
+	if (receiving === null || receiving.taskId !== input.binding.taskId || receiving.sessionId !== input.binding.sessionId) {
+		return withdraw("identity_not_established")
+	}
+	// THE AUTHORITY'S OWN LIFECYCLE: an authenticated, current binding scheme.
+	if (
+		input.binding.scheme !== TWL_LOCAL_QUALIFICATION_BINDING_SCHEME ||
+		input.binding.checkScheme !== TWL_LOCAL_QUALIFICATION_SCHEME ||
+		input.binding.workspaceRoot.length === 0
+	) {
+		return withdraw("binding_not_current")
+	}
+
+	// THE AUTHORIZED CHECK IDENTITY: predicate AND definition digest.
+	if (recorded.predicateId !== check.checkId) return withdraw("predicate_mismatch")
+	if (
+		typeof recorded.predicateDefinitionDigest !== "string" ||
+		recorded.predicateDefinitionDigest !== check.definitionDigest ||
+		recorded.predicateDefinitionDigest !== input.binding.checkDefinitionDigest
+	) {
+		return withdraw("definition_mismatch")
+	}
+
+	// THE REQUIRED ASSURANCE CLASS: a local working-copy observation establishes
+	// exactly one class, and reusing it cannot establish a stronger one.
+	if (input.requiredAssurance !== TWL_LOCAL_QUALIFICATION_ASSURANCE.scope) {
+		return withdraw("assurance_mismatch")
+	}
+
+	// THE SUBJECT: positively established FRESHNESS. An unobservable source is
+	// not evidence of freshness.
+	if (typeof recorded.subjectDigest !== "string" || recorded.subjectDigest.length === 0) {
+		return withdraw("subject_unobservable")
+	}
+	const current = observeLocalSourceSubject(input.binding.workspaceRoot, check.relevantPaths)
+	if (current === null) return withdraw("subject_unobservable")
+	if (
+		current.unsupportedIndexState !== null ||
+		current.unreadableRelevantPaths.length > 0 ||
+		current.unsupportedRelevantPaths.length > 0
+	) {
+		return withdraw("subject_unobservable")
+	}
+	if (current.subjectDigest !== recorded.subjectDigest) return withdraw("subject_advanced")
+
+	return Object.freeze({ kind: "applicable" })
+}
+
+/**
+ * Withdraw a recorded authority that can no longer be justified, through the
+ * kernel's own invalidation transition.
+ *
+ * Returns `true` when the authority was withdrawn (or there was nothing to
+ * withdraw) and `false` when the kernel REFUSED the withdrawal — the caller must
+ * fail closed on `false`, because the stale PASS would otherwise stay usable.
+ */
+export async function withdrawRecordedLocalQualification(input: {
+	readonly coordinator: TaskWorkLedgerCoordinator
+	readonly binding: TWLLocalQualificationBinding
+}): Promise<boolean> {
+	const outcome = await withdrawBoundLocalQualification(input, "local_qualification_not_correlated")
+	return outcome.reason !== "revocation_refused"
 }
 
 /**

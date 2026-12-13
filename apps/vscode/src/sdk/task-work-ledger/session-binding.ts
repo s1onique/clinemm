@@ -151,6 +151,54 @@ export interface TWLRecoveryAttachment {
  *     predecessor architecture would silently change the task's engineering
  *     authority, so the activation fails closed instead.
  */
+/**
+ * ACT-CLINEMM-LOCAL-QUALIFICATION-RECOVERY-AND-ACTIVATION-01 (LQRA-01, W3) —
+ * THE BOUNDED REPAIR SIGNAL FOR A FAILED MANDATORY QUALIFICATION.
+ *
+ * THE DEFECT THE W2 WITNESS DEMONSTRATED
+ * --------------------------------------
+ * When every ledger obligation is settled and the host's authorized check FAILS,
+ * the work-plane admission denies every work-performing tool with the false
+ * instruction to "conclude the run", while the only repair route it names
+ * (`propose_breakdown`) is refused by the kernel with `implicit_scope_expansion`
+ * for a disposed parent. The agent therefore cannot perform the repair the
+ * failure demands, and no lawful allocation can exist.
+ *
+ * WHAT THIS IS
+ * ------------
+ * NOT a new authority and NOT a reopening. A failed MANDATORY qualification is
+ * outstanding work that the HOST itself owes: the task cannot complete while it
+ * stands. This register records exactly that host-established fact, per session,
+ * so the admission authority can admit the tools that can repair the subject
+ * instead of denying with an untruthful "no work remains".
+ *
+ * BOUNDS (all enforced by construction):
+ *   - it is set ONLY by the host completion seam after a host-executed
+ *     authorized check produced no qualification credit;
+ *   - it is cleared by a fresh ACCEPTED qualification and by binding disposal;
+ *   - it grants NO completion credit: the kernel still decides completion, and
+ *     the gate re-executes the check before any completion is authorized;
+ *   - it never reopens, renews or re-selects a settled obligation, and it never
+ *     creates an item.
+ */
+const qualificationRepairOwed = new Set<string>()
+
+/** Record that this session owes a bounded qualification repair. */
+export function recordQualificationRepairOwed(sessionId: string, owed: boolean): void {
+	if (owed) qualificationRepairOwed.add(sessionId)
+	else qualificationRepairOwed.delete(sessionId)
+}
+
+/** Whether this session owes a bounded qualification repair. */
+export function isQualificationRepairOwed(sessionId: string): boolean {
+	return qualificationRepairOwed.has(sessionId)
+}
+
+/** Release the signal with the session binding. */
+export function clearQualificationRepairOwed(sessionId: string): void {
+	qualificationRepairOwed.delete(sessionId)
+}
+
 export function allowsBoundedObjectiveRecovery(attachment: TWLRecoveryAttachment | null = null): boolean {
 	if (attachment === null) return true
 	if (attachment.expected === true) return false
