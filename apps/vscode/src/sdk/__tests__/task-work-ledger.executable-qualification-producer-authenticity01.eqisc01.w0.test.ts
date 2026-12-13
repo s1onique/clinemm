@@ -278,15 +278,40 @@ describe("EQI-SC-01 W0 — producer authenticity across resumption", () => {
 		const authoritativeSubjectDigest = pending.subjectIdentity.subjectDigest
 		const authoritativeInvocationId = pending.invocationId
 
-		// Mutate the EXPOSED observation in place: the object identity (and so
-		// the producer's record) is unchanged, but every caller-visible field
-		// now claims something else.
-		Object.assign(pending, {
+		// THE EXPOSED OBSERVATION CANNOT BE MUTATED AT ALL. The producer freezes
+		// it — and its nested subject identity — at mint, so the caller-visible
+		// fields cannot be re-pointed before the resumption reads them.
+		expect(Object.isFrozen(pending)).toBe(true)
+		expect(Object.isFrozen(pending.subjectIdentity)).toBe(true)
+		const mutateInPlace = (): void => {
+			Object.assign(pending, {
+				taskId: "another-task",
+				sessionId: "another-session",
+				subjectIdentity: { subjectDigest: "deadbeef", oracleDigest: "cafebabe" },
+				invocationId: "another-invocation",
+			})
+		}
+		expect(mutateInPlace).toThrow()
+
+		// A LOOK-ALIKE carries exactly those substituted fields and is REFUSED:
+		// the producer's record is keyed by the observation OBJECT, so only the
+		// observation the producer itself minted can be resumed. Metadata is
+		// therefore not a route to another task, another invocation or another
+		// subject either.
+		const lookAlike = {
+			...pending,
 			taskId: "another-task",
 			sessionId: "another-session",
 			subjectIdentity: { subjectDigest: "deadbeef", oracleDigest: "cafebabe" },
 			invocationId: "another-invocation",
+		}
+		const redirected = await observeExecutableQualificationInvocation({
+			evidence: lookAlike,
+			manager,
+			waitBudgetMs: 5_000,
 		})
+		expect(hasTrustedProducerCapability(redirected)).toBe(false)
+		expect(redirected.outcome).toBe("unavailable")
 
 		const resumed = await observeExecutableQualificationInvocation({
 			evidence: pending,

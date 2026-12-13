@@ -43,7 +43,9 @@
 
 import { Logger } from "@/shared/services/Logger"
 import type { CommandJobManager } from "../command-job-manager"
+import { TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE, type TWLExecutableQualificationProfile } from "./activation-policy"
 import {
+	admitPositiveQualification,
 	buildExecutablePredicateInvocation,
 	resolveExecutableQualificationEvaluationRoot,
 	stageExecutableQualificationSnapshot,
@@ -136,6 +138,28 @@ const TWL_PRODUCER_INVOCATIONS = new WeakMap<object, TWLProducerInvocationRecord
  * change what the producer recorded — the record is the producer's own fact.
  */
 function mintProducerCapability(evidence: TWLExecutableQualificationEvidence, record: TWLProducerInvocationRecord): void {
+	// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01,
+	// TERMINAL CONTAINMENT AMENDMENT): THE TERMINAL OBSERVATION IS FROZEN
+	// BEFORE ANY CONSUMER CAN SEE IT.
+	//
+	// The capability above says WHO produced the object, and the record says WHAT
+	// it is authoritative for. Both are defeated if the authoritative metadata
+	// can still be overwritten between production and consumption: the consumer
+	// would then read a caller's edit — a different outcome, a different subject
+	// digest, a different invocation — from an object that genuinely carries the
+	// producer capability.
+	//
+	// So the producer FREEZES the observation, and the nested subject identity
+	// with it: a shallow freeze would leave `subjectIdentity.subjectDigest`
+	// writable, which is exactly the field the applicability check and the kernel
+	// payload read. A write attempt after minting therefore throws (module code
+	// is strict mode) instead of silently changing a verdict.
+	//
+	// Freezing is defence in depth, not the authority: the consumer derives every
+	// decision from the producer's own frozen RECORD below, so even a mechanism
+	// that could bypass the freeze could not change what the consumer reads.
+	Object.freeze(evidence.subjectIdentity)
+	Object.freeze(evidence)
 	TWL_PRODUCER_CAPABILITIES.add(evidence)
 	TWL_PRODUCER_INVOCATIONS.set(
 		evidence,
@@ -166,6 +190,56 @@ export function hasTrustedProducerCapability(evidence: object): boolean {
  */
 function readProducerInvocationRecord(evidence: object): TWLProducerInvocationRecord | undefined {
 	return TWL_PRODUCER_INVOCATIONS.get(evidence)
+}
+
+/**
+ * ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01,
+ * TERMINAL CONTAINMENT AMENDMENT): THE AUTHORITATIVE METADATA OF AN OBSERVATION.
+ *
+ * Every field a consumer decides on, taken from the PRODUCER'S OWN frozen
+ * record rather than from the observation object the caller holds.
+ *
+ * WHY THIS EXISTS
+ * ---------------
+ * The observation object is caller-visible in-process, and "the producer minted
+ * this object" is a fact about identity, not about contents. So a consumer that
+ * reads `evidence.outcome` or `evidence.subjectIdentity` is reading whatever the
+ * caller currently has in those properties — not what the producer observed.
+ *
+ * This projection is derived from the frozen record, so the authoritative
+ * metadata cannot be modified before direct consumption: the record is written
+ * once, frozen, and keyed by the observation object itself.
+ *
+ * `undefined` means the object was not produced by the trusted producer at all,
+ * so it has no authoritative metadata and can never grant credit.
+ */
+export interface TWLProducerObservationAuthority {
+	readonly taskId: string
+	readonly sessionId: string
+	readonly predicateId: string
+	readonly predicateDefinitionDigest: string
+	readonly subjectIdentity: TWLExecutableSubjectIdentity
+	readonly harnessDigest: string
+	readonly invocationId: string
+	readonly producerIdentity: string
+	readonly outcome: TWLExecutablePredicateOutcome
+}
+
+/** Read the producer's own authoritative metadata for an observation. */
+export function readExecutableQualificationObservationAuthority(evidence: object): TWLProducerObservationAuthority | undefined {
+	const record = readProducerInvocationRecord(evidence)
+	if (record === undefined) return undefined
+	return Object.freeze({
+		taskId: record.taskId,
+		sessionId: record.sessionId,
+		predicateId: record.predicateId,
+		predicateDefinitionDigest: record.predicateDefinitionDigest,
+		subjectIdentity: record.subjectIdentity,
+		harnessDigest: record.harnessDigest,
+		invocationId: record.invocationId,
+		producerIdentity: TWL_EXECUTABLE_EVIDENCE_PRODUCER_IDENTITY,
+		outcome: record.outcome,
+	})
 }
 
 /**
@@ -224,6 +298,16 @@ export interface TWLAuthorizedExecutablePredicate {
 	readonly predicateId: string
 	readonly definitionDigest: string
 	readonly taskId: string
+	/**
+	 * ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01,
+	 * TERMINAL CONTAINMENT AMENDMENT): the PROFILE the predicate was admitted
+	 * under.
+	 *
+	 * It travels WITH the admission, so the producer's containment guard decides
+	 * from the authorization that actually occurred rather than from an ambient
+	 * switch read later.
+	 */
+	readonly profile: TWLExecutableQualificationProfile
 	/** The argv, frozen. */
 	readonly argv: readonly string[]
 }
@@ -237,11 +321,15 @@ export interface TWLAuthorizedExecutablePredicate {
  * admits THIS predicate for that task. The model has no surface that could
  * name, alter or widen it.
  */
-export function admitAuthorizedExecutablePredicate(taskId: string): TWLAuthorizedExecutablePredicate {
+export function admitAuthorizedExecutablePredicate(
+	taskId: string,
+	profile: TWLExecutableQualificationProfile = TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE,
+): TWLAuthorizedExecutablePredicate {
 	return {
 		predicateId: TWL_EXECUTABLE_PREDICATE_ID,
 		definitionDigest: TWL_EXECUTABLE_PREDICATE_DEFINITION_DIGEST,
 		taskId,
+		profile,
 		argv: TWL_EXECUTABLE_PREDICATE_ARGV,
 	}
 }
@@ -325,6 +413,26 @@ export interface TWLExecutableProducerInput {
 export async function produceExecutableQualificationEvidence(
 	input: TWLExecutableProducerInput,
 ): Promise<TWLExecutableQualificationEvidence> {
+	// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01,
+	// TERMINAL CONTAINMENT AMENDMENT): THE REQUIRED PROTECTION IS UNAVAILABLE,
+	// SO A POSITIVE QUALIFICATION IS SUPPORTED ONLY INSIDE THE DEDICATED
+	// EXPERIMENTAL PROFILE.
+	//
+	// The execution snapshot is host-OWNED but NOT model-inaccessible (see
+	// `TWL_EXECUTION_CONTAINMENT_ASSURANCE` in the predicate module): staging it
+	// under the installed package directory establishes nothing about who can
+	// read or write it. Because the required protection genuinely does not
+	// exist, the one outcome that AUTHORIZES anything may only be produced where
+	// it is an experiment.
+	//
+	// The refusal happens BEFORE anything is staged or executed, so an
+	// unsupported admission produces no observation about the subject at all —
+	// and it is `unavailable`, never `fail`.
+	const admission = admitPositiveQualification(input.predicate.profile)
+	if (!admission.admitted) {
+		return unavailableEvidence(input, admission.reason)
+	}
+
 	// THE EVALUATION ROOT IS RESOLVED, NOT ASSUMED.
 	//
 	// The subject, the oracle and the argv are relative to the predicate's own

@@ -530,7 +530,7 @@ describe("W2.6 — activation-policy fixtures are isolatable", () => {
 			taskWorkLedger: { enabled: true, source: "environment" },
 			semanticAttestation: { enabled: false, source: "disabled_default" },
 			executableQualification: { enabled: false, source: "disabled_default" },
-			executableQualificationDemonstration: { enabled: false, source: "disabled_default" },
+			executableQualificationProfile: { profile: "none", source: "disabled_default" },
 			providerId: null,
 			modelId: null,
 		})

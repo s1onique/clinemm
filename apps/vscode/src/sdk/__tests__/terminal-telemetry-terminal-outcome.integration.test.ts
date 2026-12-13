@@ -256,7 +256,7 @@ describe("C/D/E — activation authority and snapshot availability", () => {
 			taskWorkLedger: { enabled: false, source: "disabled_default" },
 			semanticAttestation: { enabled: false, source: "disabled_default" },
 			executableQualification: { enabled: false, source: "disabled_default" },
-			executableQualificationDemonstration: { enabled: false, source: "disabled_default" },
+			executableQualificationProfile: { profile: "none", source: "disabled_default" },
 			providerId: null,
 			modelId: null,
 		})
@@ -268,7 +268,7 @@ describe("C/D/E — activation authority and snapshot availability", () => {
 			taskWorkLedger: { enabled: true, source: "environment" },
 			semanticAttestation: { enabled: false, source: "disabled_default" },
 			executableQualification: { enabled: false, source: "disabled_default" },
-			executableQualificationDemonstration: { enabled: false, source: "disabled_default" },
+			executableQualificationProfile: { profile: "none", source: "disabled_default" },
 			providerId: null,
 			modelId: null,
 		})
@@ -299,7 +299,7 @@ describe("C/D/E — activation authority and snapshot availability", () => {
 			taskWorkLedger: { enabled: true, source: "environment" },
 			semanticAttestation: { enabled: false, source: "disabled_default" },
 			executableQualification: { enabled: false, source: "disabled_default" },
-			executableQualificationDemonstration: { enabled: false, source: "disabled_default" },
+			executableQualificationProfile: { profile: "none", source: "disabled_default" },
 			providerId: null,
 			modelId: null,
 		})
@@ -438,7 +438,7 @@ describe("I — session identity is bound to the actual subject", () => {
 			taskWorkLedger: { enabled: true, source: "environment" },
 			semanticAttestation: { enabled: false, source: "disabled_default" },
 			executableQualification: { enabled: false, source: "disabled_default" },
-			executableQualificationDemonstration: { enabled: false, source: "disabled_default" },
+			executableQualificationProfile: { profile: "none", source: "disabled_default" },
 			providerId: null,
 			modelId: null,
 		})

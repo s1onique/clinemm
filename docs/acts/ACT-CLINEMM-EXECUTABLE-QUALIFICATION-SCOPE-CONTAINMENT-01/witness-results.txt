@@ -77,3 +77,16 @@ NOTES ON EVIDENCE CLASSES
   - The F15 RED witness module and its harness were temporary scratch files
     derived from ENTRY_HEAD; they are not part of the committed delta.
   - No claim of resistance to arbitrary same-privilege compromise is made.
+
+=== EQI-SC-01 terminal containment amendment (GO_BOUNDED_CONTAINMENT_ONLY) ===
+focused containment witnesses (…scope-containment01.eqisc01.w1w2.test.ts)
+  SC-M1 SC-M2 SC-M3 SC-W1 SC-W2 SC-C1 SC-C2 SC-C3 SC-O1 SC-O2 SC-F1 SC-F2
+  12 / 12 passed
+incumbent qualification corpus (task-work-ledger.executable-qualification-*)
+  14 files / 68 tests passed
+incumbent policy / telemetry / history suites touched by the profile rename
+  6 files / 87 tests passed
+canonical TypeScript typecheck (bun run check-types)
+  exit 0
+biome check on every changed file
+  clean

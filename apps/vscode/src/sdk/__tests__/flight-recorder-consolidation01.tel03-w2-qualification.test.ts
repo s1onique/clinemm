@@ -403,7 +403,7 @@ describe("TEL-03 W2 S5 — TWL is disabled for the task", () => {
 			taskWorkLedger: { enabled: false, source: "environment" },
 			semanticAttestation: { enabled: false, source: "environment" },
 			executableQualification: { enabled: false, source: "environment" },
-			executableQualificationDemonstration: { enabled: false, source: "disabled_default" },
+			executableQualificationProfile: { profile: "none", source: "disabled_default" },
 			providerId: null,
 			modelId: null,
 		}

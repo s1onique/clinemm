@@ -78,7 +78,8 @@ export interface EffectiveExecutionPolicy {
 	readonly executableQualification: ExecutionPolicySetting
 	/**
 	 * ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01,
-	 * W1): the EXPLICIT DEMONSTRATION AUTHORIZATION.
+	 * TERMINAL CONTAINMENT AMENDMENT): the EXPLICITLY DEDICATED EXPERIMENTAL
+	 * PROFILE the demonstration predicate may run under.
 	 *
 	 * The requirement above says the TASK must be qualified by executable
 	 * evidence. It does NOT say that the experimental demonstration predicate
@@ -86,11 +87,23 @@ export interface EffectiveExecutionPolicy {
 	 * a host-owned oracle, and inferring its applicability from the presence of
 	 * a directory in the workspace is an authority substitution.
 	 *
-	 * So authorizing the predicate is a SEPARATE operator act. It is
-	 * deliberately inactive unless the requirement is ALSO in force: a
-	 * demonstration authorization with no requirement grants nothing.
+	 * A BOOLEAN IS NOT A PROFILE. The predecessor authorized the predicate from
+	 * a bare truthy switch, so ANY activation that set it — in any runtime
+	 * profile, against any subject — obtained demonstration credit. That is not
+	 * a dedicated profile: nothing about it was dedicated to the experiment.
+	 *
+	 * So the authorization is the IDENTITY of one dedicated experimental
+	 * profile, selected by the operator with its exact name. The resolution is
+	 * fail-closed in the strong sense: an ABSENT selector is `none`, and a
+	 * selector that names anything other than the dedicated profile — including
+	 * a generic truthy token such as `1` or `true` — is an EXPLICIT `none`. A
+	 * generic request therefore keeps its REQUIREMENT and obtains NO
+	 * demonstration credit.
+	 *
+	 * It is deliberately inactive unless the requirement is ALSO in force: a
+	 * profile selection with no requirement grants nothing.
 	 */
-	readonly executableQualificationDemonstration: ExecutionPolicySetting
+	readonly executableQualificationProfile: TWLExecutableQualificationProfileSetting
 	/** The normalized provider identity the policy was resolved against. */
 	readonly providerId: string | null
 	/** The normalized model identity the policy was resolved against. */
@@ -227,21 +240,70 @@ export function readExecutableQualificationEnvironmentOverride(): boolean | unde
 }
 
 /**
- * ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01, W1):
- * the explicit environment override for the DEMONSTRATION AUTHORIZATION.
+ * ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01,
+ * TERMINAL CONTAINMENT AMENDMENT): THE ONE EXPLICITLY DEDICATED EXPERIMENTAL
+ * PROFILE.
  *
- * `CLINEMM_TWL_QUALIFICATION_DEMONSTRATION` — the operator-facing channel that
- * says "the experimental demonstration predicate is authorized for the task
- * this activation starts".
- *
- * It is a SEPARATE switch on purpose. The requirement switch asks for
- * executable qualification in general; this one authorizes ONE experimental
- * predicate against ONE exact subject. Collapsing them would let a generic
- * qualification request become a demonstration qualification merely because
- * the workspace happens to contain the predicate's layout.
+ * It is an IDENTITY, not a flag. The demonstration predicate is an experimental
+ * architectural capability, so the operator must select THIS profile by name to
+ * make it reachable at all. There is no other way to obtain it: not a model
+ * default, not a workspace layout, not a provider/model routing and not a
+ * generic "enabled" token.
  */
-export function readExecutableQualificationDemonstrationEnvironmentOverride(): boolean | undefined {
-	return readBooleanOverride(process.env.CLINEMM_TWL_QUALIFICATION_DEMONSTRATION)
+export const TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE = "experimental-demonstration"
+
+/**
+ * The selected executable-qualification profile.
+ *
+ * The union is CLOSED. `none` is the ordinary state of every activation: the
+ * requirement may be in force, but no experimental predicate is authorized.
+ */
+export type TWLExecutableQualificationProfile = "none" | typeof TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE
+
+/** One resolved profile selection. The identity and its provenance travel together. */
+export interface TWLExecutableQualificationProfileSetting {
+	readonly profile: TWLExecutableQualificationProfile
+	readonly source: ExecutionPolicySource
+}
+
+/**
+ * Resolve the profile selector as a TRI-state profile decision.
+ *
+ *   - `undefined` — ABSENT (unset or blank): no profile was selected;
+ *   - the dedicated profile identity — the operator explicitly selected the
+ *     dedicated experimental profile;
+ *   - anything else — an EXPLICIT `none`. A generic truthy token (`1`, `true`)
+ *     is NOT the dedicated profile, so it selects nothing: a request that did
+ *     not name the experiment never obtains demonstration credit, and a typo
+ *     can never silently select an experimental profile.
+ *
+ * `CLINEMM_TWL_QUALIFICATION_DEMONSTRATION` is the operator-facing channel. It
+ * is a SEPARATE channel on purpose: the requirement switch asks for executable
+ * qualification in general, while this one selects ONE experimental profile for
+ * ONE exact subject.
+ */
+export function readExecutableQualificationProfileOverride(): TWLExecutableQualificationProfile | undefined {
+	const raw = process.env.CLINEMM_TWL_QUALIFICATION_DEMONSTRATION
+	if (typeof raw !== "string") return undefined
+	const value = raw.trim().toLowerCase()
+	if (value.length === 0) return undefined
+	return value === TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE
+		? TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE
+		: "none"
+}
+
+/**
+ * Resolve a profile setting from the environment alone.
+ *
+ * There is deliberately NO profile-preference and NO model-scoped level: an
+ * experimental profile is never inherited from a model routing or from a
+ * generic preference surface. Absent resolves to `none` with the disabled
+ * provenance.
+ */
+export function resolveExecutableQualificationProfile(): TWLExecutableQualificationProfileSetting {
+	const selected = readExecutableQualificationProfileOverride()
+	if (selected === undefined) return { profile: "none", source: "disabled_default" }
+	return { profile: selected, source: "environment" }
 }
 
 function normalizeIdentityPart(value: string | null | undefined): string | null {
@@ -344,14 +406,13 @@ export function resolveEffectiveExecutionPolicy(identity: ExecutionPolicyIdentit
 		// behaviour exactly.
 		executableQualification: resolveSetting(readExecutableQualificationEnvironmentOverride(), undefined, undefined),
 		// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01,
-		// W1): the demonstration authorization is its OWN channel, exactly like
-		// the requirement. It has no model-scoped default: authorizing an
-		// experimental predicate against an exact subject is an operator act.
-		executableQualificationDemonstration: resolveSetting(
-			readExecutableQualificationDemonstrationEnvironmentOverride(),
-			undefined,
-			undefined,
-		),
+		// TERMINAL CONTAINMENT AMENDMENT): the demonstration authorization is
+		// the IDENTITY of one dedicated experimental profile, on its OWN
+		// channel, exactly like the requirement. It has no model-scoped and no
+		// preference-scoped level: selecting an experimental profile against an
+		// exact subject is an operator act, and a generic request cannot reach
+		// it.
+		executableQualificationProfile: resolveExecutableQualificationProfile(),
 		providerId,
 		modelId,
 	}

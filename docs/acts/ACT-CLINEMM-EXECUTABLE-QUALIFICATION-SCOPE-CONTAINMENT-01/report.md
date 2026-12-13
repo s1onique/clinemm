@@ -87,8 +87,69 @@ sandbox defaults and command permissions were not modified.
 
 ## 6. Executable evidence
 
-See `witness-results.txt` in this directory. Summary: F15 RED reproduced against
-the predecessor producer and GREEN after the repair (4/4), W1/W2 scope witnesses
-(4/4), the qualification corpus (16 files / 68 tests), the canonical Elm build
-(identical kernel identity `923d4c36…`), native Elm tests (27/27) and the
-canonical TypeScript typecheck.
+## 7. Terminal containment amendment (EQI-SC-01, GO_BOUNDED_CONTAINMENT_ONLY)
+
+This section records the bounded correction applied on top of the COMMITTED
+W0–W2 implementation. The demonstration predicate is accepted as an
+EXPERIMENTAL architectural capability, not a production engineering
+qualification oracle, and four containment defects in the committed version
+were repaired.
+
+1. **A boolean is not a profile.** The demonstration channel was a generic
+   truthy switch, so any activation that set it obtained demonstration credit,
+   in any runtime profile, against any subject. It is now the IDENTITY of one
+   dedicated experimental profile (`experimental-demonstration`), resolved
+   tri-state and fail-closed: absent ⇒ `none`; the exact identity ⇒ the profile;
+   anything else — including `1` / `true` — ⇒ an EXPLICIT `none`. A generic
+   request keeps its REQUIREMENT and obtains NO demonstration credit. The
+   admission record carries the profile identity and the completion seam refuses
+   unless that identity is still the dedicated one.
+2. **A staging location is not a protection claim.** The predicate header
+   claimed the model had "no surface" that could add, replace or read the
+   snapshot's runner configuration. That is false: the snapshot is an ordinary
+   directory the host process creates in a filesystem the model's own tools can
+   write, and staging under the installed package directory changes nothing. The
+   claim is removed and replaced by a typed, frozen
+   `TWL_EXECUTION_CONTAINMENT_ASSURANCE`
+   (`host_owned_unprotected`, `modelInaccessible: false`, establishes
+   `exact_subject_execution`, explicitly does NOT establish
+   `protected_execution` or `model_inaccessible_authority_storage`), bound into
+   the definition digest. Because the required protection is unavailable,
+   POSITIVE qualification is refused outside the dedicated experimental profile
+   at the producer, before anything is staged or executed.
+3. **A terminal observation cannot be edited before consumption.** The producer
+   freezes the observation — and its nested subject identity, which a shallow
+   freeze would have left writable — at mint, and the consumer derives every
+   decision from the producer-owned frozen RECORD (projected from the record
+   keyed by the observation object) rather than from caller-visible fields. A
+   look-alike object that copies every field carries no authoritative metadata
+   and is refused.
+4. **One failed invalidation fails closed.** A failed
+   `invalidate_qualification_evidence` (kernel refusal, failed commit or thrown
+   error) left a stale PASSING authority in place and was only logged, so
+   completion depended on every subsequent persistence operation also failing.
+   The cause is now recorded per session and the completion gate denies positive
+   completion on that single failure, releasing the denial only for a successful
+   revocation, a fresh ACCEPTED authority for the current subject, or session
+   disposal.
+
+### Executed witnesses (final source state)
+
+| Suite | Result |
+| --- | --- |
+| Focused containment file (`…scope-containment01.eqisc01.w1w2.test.ts`) | **12 / 12 passed** (SC-M1…M3, SC-W1/W2, SC-C1…C3, SC-O1/O2, SC-F1/F2) |
+| Incumbent qualification corpus (`task-work-ledger.executable-qualification-*`) | **14 files / 68 tests passed** |
+| Incumbent policy / telemetry / history suites touched by the rename | **6 files / 87 tests passed** |
+| Canonical TypeScript typecheck (`bun run check-types`) | **exit 0** |
+| Biome check on every changed file | **clean** |
+
+Two incumbent witnesses were updated to the CORRECTED contract rather than
+weakened. `…authority-closure01 C1` now asserts that the stale authority really
+SURVIVES a failed revocation commit (`satisfied`) and that the gate denies with
+"could not be revoked". `…producer-authenticity01 SC04` now asserts that
+in-place mutation THROWS and that a look-alike carrying the substituted fields is
+refused, so its original adversary (substituted metadata) is still exercised.
+
+No new isolation platform, verifier framework, general predicate support,
+reconnaissance programme, VSIX packaging or installation was introduced, and no
+arbitrary software was qualified with the demonstration predicate.

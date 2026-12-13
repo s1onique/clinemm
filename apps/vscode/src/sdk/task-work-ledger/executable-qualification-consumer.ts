@@ -42,6 +42,7 @@ import {
 } from "./executable-qualification-predicate"
 import {
 	hasTrustedProducerCapability,
+	readExecutableQualificationObservationAuthority,
 	TWL_EXECUTABLE_EVIDENCE_PRODUCER_IDENTITY,
 	type TWLAuthorizedExecutablePredicate,
 	type TWLExecutableQualificationEvidence,
@@ -115,40 +116,57 @@ export async function consumeExecutableQualificationEvidence(
 		return { accepted: false, reason: "not_required" }
 	}
 
+	// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01,
+	// TERMINAL CONTAINMENT AMENDMENT): THE PRODUCER'S OWN RECORD IS THE
+	// AUTHORITATIVE METADATA.
+	//
+	// The observation object is caller-visible in-process, so reading its fields
+	// here would decide on whatever the caller currently holds — not on what the
+	// producer observed. `authority` is derived from the producer's frozen
+	// record, keyed by this observation object, and it is what every decision
+	// below uses.
+	//
+	// When the object carries no record it was not produced by the trusted
+	// producer at all; the specific-checks below then read the object's own
+	// fields only so that the refusal names the MOST SPECIFIC applicable reason,
+	// and the authenticity check refuses it before any credit is granted.
+	const authority = readExecutableQualificationObservationAuthority(input.evidence)
+	const observed = authority ?? input.evidence
+
 	// IDENTITY: the observation must belong to THIS task and session.
-	if (input.evidence.taskId !== input.taskId) {
-		return { accepted: false, reason: "task_mismatch", detail: input.evidence.taskId }
+	if (observed.taskId !== input.taskId) {
+		return { accepted: false, reason: "task_mismatch", detail: observed.taskId }
 	}
-	if (input.evidence.sessionId !== input.sessionId) {
-		return { accepted: false, reason: "session_mismatch", detail: input.evidence.sessionId }
+	if (observed.sessionId !== input.sessionId) {
+		return { accepted: false, reason: "session_mismatch", detail: observed.sessionId }
 	}
 
 	// PREDICATE IDENTITY: the observation must be of the AUTHORIZED predicate.
-	if (input.evidence.predicateId !== input.predicate.predicateId) {
-		return { accepted: false, reason: "predicate_mismatch", detail: input.evidence.predicateId }
+	if (observed.predicateId !== input.predicate.predicateId) {
+		return { accepted: false, reason: "predicate_mismatch", detail: observed.predicateId }
 	}
-	if (input.evidence.predicateId !== TWL_EXECUTABLE_PREDICATE_ID) {
-		return { accepted: false, reason: "predicate_mismatch", detail: input.evidence.predicateId }
+	if (observed.predicateId !== TWL_EXECUTABLE_PREDICATE_ID) {
+		return { accepted: false, reason: "predicate_mismatch", detail: observed.predicateId }
 	}
 
 	// DEFINITION IDENTITY: the predicate's IMMUTABLE definition must match, so
 	// evidence for a different (or altered) definition is inapplicable.
-	if (input.evidence.predicateDefinitionDigest !== input.predicate.definitionDigest) {
+	if (observed.predicateDefinitionDigest !== input.predicate.definitionDigest) {
 		return { accepted: false, reason: "definition_mismatch" }
 	}
-	if (input.evidence.predicateDefinitionDigest !== TWL_EXECUTABLE_PREDICATE_DEFINITION_DIGEST) {
+	if (observed.predicateDefinitionDigest !== TWL_EXECUTABLE_PREDICATE_DEFINITION_DIGEST) {
 		return { accepted: false, reason: "definition_mismatch" }
 	}
 
 	// PRODUCER AUTHENTICITY: only the trusted host producer's observations are
 	// admissible. A receipt-shaped object carries no producer authority.
-	if (input.evidence.producerIdentity !== TWL_EXECUTABLE_EVIDENCE_PRODUCER_IDENTITY) {
-		return { accepted: false, reason: "producer_mismatch", detail: input.evidence.producerIdentity }
+	if (observed.producerIdentity !== TWL_EXECUTABLE_EVIDENCE_PRODUCER_IDENTITY) {
+		return { accepted: false, reason: "producer_mismatch", detail: observed.producerIdentity }
 	}
 
 	// INVOCATION IDENTITY: an observation with no observed invocation is not a
 	// result of anything.
-	if (typeof input.evidence.invocationId !== "string" || input.evidence.invocationId.length === 0) {
+	if (typeof observed.invocationId !== "string" || observed.invocationId.length === 0) {
 		return { accepted: false, reason: "invocation_missing" }
 	}
 
@@ -173,7 +191,7 @@ export async function consumeExecutableQualificationEvidence(
 	if (TWL_TRUSTED_EXPECTATIONS === undefined) {
 		return { accepted: false, reason: "oracle_not_authorized" }
 	}
-	if (input.evidence.harnessDigest.length === 0) {
+	if (observed.harnessDigest.length === 0) {
 		return { accepted: false, reason: "harness_not_authorized" }
 	}
 
@@ -194,7 +212,7 @@ export async function consumeExecutableQualificationEvidence(
 	if (currentSubject === null) {
 		return { accepted: false, reason: "subject_unreadable" }
 	}
-	if (currentSubject.subjectDigest !== input.evidence.subjectIdentity.subjectDigest) {
+	if (currentSubject.subjectDigest !== observed.subjectIdentity.subjectDigest) {
 		return { accepted: false, reason: "subject_mismatch" }
 	}
 
@@ -205,14 +223,14 @@ export async function consumeExecutableQualificationEvidence(
 	// of what the invocation read, so an oracle mutated AFTER the invocation
 	// still leaves the observation's recorded digest equal to the authorized
 	// one. The LIVE bytes must be checked too.
-	if (currentSubject.oracleDigest !== input.evidence.subjectIdentity.oracleDigest) {
+	if (currentSubject.oracleDigest !== observed.subjectIdentity.oracleDigest) {
 		return { accepted: false, reason: "subject_mismatch" }
 	}
 	const liveHarnessDigest = digestFileBytes(joinPath(evaluationRoot, TWL_EXECUTABLE_PREDICATE_HARNESS_PATH))
 	if (liveHarnessDigest === null) {
 		return { accepted: false, reason: "harness_not_authorized" }
 	}
-	if (liveHarnessDigest !== input.evidence.harnessDigest) {
+	if (liveHarnessDigest !== observed.harnessDigest) {
 		return { accepted: false, reason: "harness_not_authorized" }
 	}
 
@@ -236,25 +254,25 @@ export async function consumeExecutableQualificationEvidence(
 	//
 	// It is evaluated LAST, after every more specific applicability check, so
 	// a refusal always names the MOST SPECIFIC reason.
-	if (!hasTrustedProducerCapability(input.evidence)) {
+	if (authority === undefined || !hasTrustedProducerCapability(input.evidence)) {
 		return { accepted: false, reason: "producer_unverified" }
 	}
 
 	// OUTCOME: only an actual PASSING observation can establish the
 	// qualification. A failing or unavailable observation grants nothing.
-	if (input.evidence.outcome !== "pass") {
-		return { accepted: false, reason: "outcome_not_pass", detail: input.evidence.outcome }
+	if (observed.outcome !== "pass") {
+		return { accepted: false, reason: "outcome_not_pass", detail: observed.outcome }
 	}
 
 	// HAND IT TO THE KERNEL. The kernel owns the qualification transition.
 	const outcome = await input.coordinator.recordQualificationEvidence({
-		predicateId: input.evidence.predicateId,
-		predicateDefinitionDigest: input.evidence.predicateDefinitionDigest,
-		subjectDigest: input.evidence.subjectIdentity.subjectDigest,
-		oracleDigest: input.evidence.subjectIdentity.oracleDigest,
-		invocationId: input.evidence.invocationId,
-		producerIdentity: input.evidence.producerIdentity,
-		outcome: input.evidence.outcome,
+		predicateId: observed.predicateId,
+		predicateDefinitionDigest: observed.predicateDefinitionDigest,
+		subjectDigest: observed.subjectIdentity.subjectDigest,
+		oracleDigest: observed.subjectIdentity.oracleDigest,
+		invocationId: observed.invocationId,
+		producerIdentity: observed.producerIdentity,
+		outcome: observed.outcome,
 	})
 	if (outcome.kind === "refused" || outcome.kind === "commit_failed") {
 		Logger.warn(

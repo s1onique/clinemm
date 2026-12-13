@@ -66,6 +66,8 @@ import { fileURLToPath } from "node:url"
 
 import { Logger } from "@/shared/services/Logger"
 
+import { TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE, type TWLExecutableQualificationProfile } from "./activation-policy"
+
 /**
  * The identity of the ONE frozen predicate. It travels with the evidence, so
  * a receipt produced for a DIFFERENT predicate can never be consumed as this
@@ -433,10 +435,30 @@ export function computeSubjectIdentity(workspaceRoot: string): TWLExecutableSubj
 
 const TWL_EXECUTION_SNAPSHOT_CONFIG_FILE = "vitest.config.mjs"
 
-/** The host-owned runner configuration. Its bytes are part of the definition. */
+/**
+ * The host-owned runner configuration. Its bytes are part of the definition.
+ *
+ * ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01,
+ * TERMINAL CONTAINMENT AMENDMENT): THE SNAPSHOT'S LOCATION IS NOT A PROTECTION
+ * CLAIM.
+ *
+ * The predecessor's header said "The model has no surface that can add,
+ * replace or read this file". That is FALSE, and it was the whole of the
+ * protection argument: the snapshot is an ordinary directory the host process
+ * creates, and a model with filesystem tools runs with the same authority, so
+ * it can add, replace and read exactly what the host can. Staging under the
+ * installed package directory (`node_modules/.twl-qualification`) does not
+ * change that.
+ *
+ * What the snapshot actually establishes is EXACT-SUBJECT EXECUTION: the bytes
+ * that are hashed are the bytes that are executed. It never establishes
+ * protected execution or model-inaccessible authority storage. See
+ * `TWL_EXECUTION_CONTAINMENT_ASSURANCE`.
+ */
 export const TWL_EXECUTION_SNAPSHOT_CONFIG_SOURCE = `// Host-owned runner configuration for the authorized executable predicate.
-// The model has no surface that can add, replace or read this file: it is
-// written into a fresh per-invocation snapshot that is removed afterwards.
+// It is written into a fresh per-invocation snapshot that is removed
+// afterwards. The snapshot makes the executed bytes exactly the hashed bytes;
+// it does NOT make its directory model-inaccessible.
 export default {
 	root: new URL(".", import.meta.url).pathname,
 	test: {
@@ -456,6 +478,93 @@ export default {
  * a different execution contract is evidence for a different predicate.
  */
 export const TWL_EXECUTION_SNAPSHOT_POLICY_ID = "eqi-sc-01.host-owned-snapshot.explicit-config.v1"
+
+/**
+ * ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01,
+ * TERMINAL CONTAINMENT AMENDMENT): THE HONEST CONTAINMENT CLASSIFICATION.
+ *
+ * WHY THIS EXISTS
+ * ---------------
+ * The snapshot is created under the installed package directory
+ * (`node_modules/.twl-qualification`), and the predecessor treated THAT
+ * LOCATION as if it were a protection boundary: the file header claimed the
+ * model had "no surface" that could add, replace or read the runner
+ * configuration, and therefore that a positive result was a protected
+ * execution.
+ *
+ * It is not. The directory is created by the host process, in a filesystem the
+ * model's own tools can write, and no ownership, permission or sandbox
+ * property of that path is established anywhere. A claim of protected
+ * execution or of model-inaccessible authority storage would be FALSE, and a
+ * false protection claim is exactly what makes a positive qualification
+ * untrustworthy.
+ *
+ * So the assurance is an EXPLICIT, TYPED, NON-NEGATIVE fact that travels with
+ * the definition: the snapshot is host-OWNED (created and disposed by the
+ * host) and UNPROTECTED (not model-inaccessible). It establishes exact-subject
+ * execution and nothing more. A consumer that needs protection must therefore
+ * not read it from this predicate.
+ *
+ * The safe consequence is encoded in `admitPositiveQualification`: because the
+ * required protection is NOT available, a positive qualification is supported
+ * only inside the explicitly dedicated experimental profile.
+ */
+export const TWL_EXECUTION_SNAPSHOT_PARENT_SEGMENTS = ["node_modules", ".twl-qualification"] as const
+
+/** What the execution snapshot does and does not establish. */
+export interface TWLExecutionContainmentAssurance {
+	/** The containment class of the snapshot. It is not a protection class. */
+	readonly classification: "host_owned_unprotected"
+	/** Whether the snapshot is model-inaccessible. It is not. */
+	readonly modelInaccessible: false
+	/** What the snapshot DOES establish. */
+	readonly establishes: "exact_subject_execution"
+	/** What the snapshot does NOT establish, named so no consumer can assume it. */
+	readonly doesNotEstablish: readonly ["protected_execution", "model_inaccessible_authority_storage"]
+}
+
+/**
+ * The containment assurance of the authorized execution snapshot.
+ *
+ * It is a FROZEN constant of the definition, so no caller, no configuration
+ * and no model turn can upgrade it to a protected execution claim.
+ */
+export const TWL_EXECUTION_CONTAINMENT_ASSURANCE: TWLExecutionContainmentAssurance = Object.freeze({
+	classification: "host_owned_unprotected",
+	modelInaccessible: false,
+	establishes: "exact_subject_execution",
+	doesNotEstablish: Object.freeze(["protected_execution", "model_inaccessible_authority_storage"] as const),
+})
+
+/** Why a positive qualification is not supported. */
+export type TWLPositiveQualificationRefusal = "positive_qualification_requires_experimental_profile"
+
+/** The admission decision for a positive qualification. */
+export type TWLPositiveQualificationAdmission =
+	| { readonly admitted: true }
+	| { readonly admitted: false; readonly reason: TWLPositiveQualificationRefusal }
+
+/**
+ * ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01,
+ * TERMINAL CONTAINMENT AMENDMENT): POSITIVE QUALIFICATION IS SUPPORTED ONLY
+ * INSIDE THE DEDICATED EXPERIMENTAL PROFILE.
+ *
+ * The predicate's snapshot is host-owned but NOT protected (see
+ * `TWL_EXECUTION_CONTAINMENT_ASSURANCE`), and the required protection is
+ * unavailable rather than merely unimplemented. So a POSITIVE result — the one
+ * outcome that authorizes anything — is refused outside the explicitly
+ * dedicated experimental profile, where the result is an experiment rather than
+ * an engineering qualification.
+ *
+ * The refusal is an `unavailable`, never a `fail`: an unsupported execution is
+ * not a statement about the subject.
+ */
+export function admitPositiveQualification(profile: TWLExecutableQualificationProfile): TWLPositiveQualificationAdmission {
+	if (profile !== TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE) {
+		return { admitted: false, reason: "positive_qualification_requires_experimental_profile" }
+	}
+	return { admitted: true }
+}
 
 /**
  * ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01, W2):
@@ -480,7 +589,7 @@ export const TWL_EXECUTION_SNAPSHOT_POLICY_ID = "eqi-sc-01.host-owned-snapshot.e
  * to the STAGED oracle and subject.
  */
 function executionSnapshotParent(): string {
-	return join(TWL_EXECUTABLE_PREDICATE_EVALUATION_ROOT, "node_modules", ".twl-qualification")
+	return join(TWL_EXECUTABLE_PREDICATE_EVALUATION_ROOT, ...TWL_EXECUTION_SNAPSHOT_PARENT_SEGMENTS)
 }
 
 /** One staged, host-owned execution snapshot. */
@@ -597,6 +706,13 @@ export function computePredicateDefinitionDigest(): string {
 				// (a different root pin, a different runner configuration) is
 				// evidence for a different predicate.
 				invocationPolicy: TWL_EXECUTION_SNAPSHOT_POLICY_ID,
+				// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01
+				// (EQI-SC-01, TERMINAL CONTAINMENT AMENDMENT): the CONTAINMENT
+				// ASSURANCE is part of the definition. Evidence produced under a
+				// different containment class — in particular under a claimed
+				// but unavailable protection — is evidence for a different
+				// predicate.
+				containmentAssurance: TWL_EXECUTION_CONTAINMENT_ASSURANCE.classification,
 				snapshotConfigDigest: createHash("sha256").update(TWL_EXECUTION_SNAPSHOT_CONFIG_SOURCE).digest("hex"),
 				oraclePath: TWL_EXECUTABLE_PREDICATE_ORACLE_PATH,
 				oracleDigest: digestFileBytes(

@@ -1059,7 +1059,7 @@ function settledOffPolicy(): EffectiveExecutionPolicy {
 		taskWorkLedger: { enabled: false, source: "environment" },
 		semanticAttestation: { enabled: false, source: "environment" },
 		executableQualification: { enabled: false, source: "environment" },
-		executableQualificationDemonstration: { enabled: false, source: "environment" },
+		executableQualificationProfile: { profile: "none", source: "environment" },
 		providerId: "anthropic",
 		modelId: "claude-sonnet-4-6",
 	}

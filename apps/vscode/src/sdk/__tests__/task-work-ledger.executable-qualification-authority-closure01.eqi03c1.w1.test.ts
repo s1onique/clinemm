@@ -111,7 +111,7 @@ beforeEach(() => {
 	}
 	process.env[LEDGER_SWITCH] = "1"
 	process.env[QUALIFICATION_SWITCH] = "1"
-	process.env[DEMONSTRATION_SWITCH] = "1"
+	process.env[DEMONSTRATION_SWITCH] = "experimental-demonstration"
 	process.env[SEMANTIC_SWITCH] = "1"
 	process.env.CLINEMM_EXPERIMENTAL_SANDBOX = "off"
 })
@@ -323,24 +323,26 @@ describe("EQI-03-C1 W1 — AUTHORITY COUNTEREXAMPLES", () => {
 		// settled and whose COMMITTED authority is still (stale) `pass`.
 		const gate = await taskWorkLedgerCompletionGate(sessionId)
 
-		// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01,
-		// W2): WHAT THE EXACT-SUBJECT CONTRACT CHANGED ABOUT F17 (RECORDED
-		// OBSERVATION).
-		//
-		// The predecessor's witness relied on the stale passing authority still
-		// being the COMMITTED authority while only applicability could refuse
-		// it. Under the exact-subject contract the credit names the STAGED bytes
-		// that were executed, and a subject that has since changed leaves the
-		// kernel with NO current applicable authority at all — so a failed
-		// revocation commit can no longer leave a surviving POSITIVE authority
-		// behind. The observed containment is recorded here; the ACT-relevant
-		// safety property is asserted immediately below it.
-		expect(qualificationStatus(binding.coordinator)).toBe("unproven")
+		// THE STALE AUTHORITY REALLY SURVIVED. A revocation whose COMMIT fails
+		// writes nothing, so the in-process kernel still reports the old passing
+		// authority as `satisfied`. That is precisely the situation the
+		// fail-closed rule exists for, and asserting it here is what makes the
+		// denial below attributable to the invalidation failure itself rather
+		// than to a status that had already changed on its own.
+		expect(qualificationStatus(binding.coordinator)).toBe("satisfied")
 
 		// FAILED REVOCATION MUST NOT AUTHORIZE SUCCESS. `undefined` is the
 		// gate's "no hold, you may complete" answer, and it is precisely what
 		// must NOT be returned here.
+		//
+		// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01,
+		// TERMINAL CONTAINMENT AMENDMENT): ONE FAILED INVALIDATION IS ENOUGH.
+		// The denial is produced by the recorded invalidation failure, not by a
+		// later write that happens to fail behind it — in this fixture every
+		// other persistence attempt fails for the same sidecar reason, and the
+		// witness must not depend on that coincidence.
 		expect(gate).not.toBeUndefined()
+		expect(String(gate)).toContain("could not be revoked")
 	}, 240_000)
 
 	// ---------------------------------------------------------------------

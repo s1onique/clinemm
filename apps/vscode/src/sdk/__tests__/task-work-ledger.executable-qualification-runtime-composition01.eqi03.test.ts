@@ -161,7 +161,7 @@ beforeEach(() => {
 	process.env.CLINEMM_TASK_WORK_LEDGER = "1"
 	delete process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END
 	process.env.CLINEMM_TWL_EXECUTABLE_QUALIFICATION = "1"
-	process.env.CLINEMM_TWL_QUALIFICATION_DEMONSTRATION = "1"
+	process.env.CLINEMM_TWL_QUALIFICATION_DEMONSTRATION = "experimental-demonstration"
 	process.env.CLINEMM_TWL_SEMANTIC_ATTESTATION = "1"
 	// ACT-CLINEMM-SEATBELT-DEFAULT-ON01: the sandbox is secure-by-default on
 	// darwin, and the Seatbelt path refused the spawn in this hermetic

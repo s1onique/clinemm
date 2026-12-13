@@ -45,7 +45,9 @@ import {
 	peekSessionExecutionPolicy,
 	resolveEffectiveExecutionPolicy,
 	settleSessionExecutionPolicy,
+	TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE,
 	TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER,
+	type TWLExecutableQualificationProfile,
 } from "./activation-policy"
 import { TWL_ALLOCATION_ELIGIBILITY_PROXY_LIMITATIONS } from "./allocation-advisory"
 import {
@@ -143,7 +145,42 @@ const qualificationWorkspaceRoots = new Map<string, string>()
  *   - released with the session binding, so it cannot transfer to another
  *     task or another subject.
  */
-const qualificationDemonstrations = new Map<string, { readonly workspaceRoot: string }>()
+const qualificationDemonstrations = new Map<
+	string,
+	{ readonly workspaceRoot: string; readonly profile: TWLExecutableQualificationProfile }
+>()
+
+/**
+ * ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01,
+ * TERMINAL CONTAINMENT AMENDMENT): THE FAIL-CLOSED RECORD OF A REVOCATION THAT
+ * DID NOT HAPPEN.
+ *
+ * A recorded positive authority is REVOCABLE: when the subject or the
+ * authorized expectation changes, the host revokes it through the kernel's
+ * `invalidate_qualification_evidence` transition. That revocation can FAIL (a
+ * concurrent revision, a terminal ledger, an I/O failure), and the predecessor
+ * then simply LOGGED it and let the completion decision proceed.
+ *
+ * That is not fail-closed. The kernel still holds a PASSING authority for the
+ * subject that has since changed, so the only thing standing between the run
+ * and an unearned qualified completion was the hope that EVERY subsequent
+ * persistence operation would also fail — the applicability re-check happens to
+ * run again at the next gate, and its revocation happens to fail again
+ * alongside whatever else might fail. A single successful persistence anywhere
+ * in that sequence would release the hold.
+ *
+ * So ONE failed invalidation is now sufficient: it is recorded here, and the
+ * completion gate denies positive completion while the record exists. The
+ * denial does not depend on the kernel, on a later write failing, or on any
+ * other operation misbehaving.
+ *
+ * The record is released only by a genuinely establishing fact: a revocation
+ * that DOES succeed, or a fresh ACCEPTED authority for the current subject (the
+ * stale credit has then been superseded), or the session's own disposal.
+ * Capacity is not a lifecycle here either — the record lives exactly as long as
+ * the session it belongs to.
+ */
+const qualificationRevocationFailures = new Map<string, string>()
 
 /**
  * The bounded deadline of the authorized qualification invocation.
@@ -2006,6 +2043,25 @@ export async function taskWorkLedgerCompletionGate(
 	// qualification is entirely unaffected.
 	await runAuthorizedQualificationIfRequired(sessionId)
 
+	// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01,
+	// TERMINAL CONTAINMENT AMENDMENT): FAIL CLOSED ON AN ISOLATED INVALIDATION
+	// FAILURE.
+	//
+	// This is checked BEFORE the ordinary completion decision, because the
+	// kernel may still be holding a PASSING authority for a subject that has
+	// changed: the ledger would then release its hold for a reason that is no
+	// longer true. One failed invalidation is enough to deny completion, and the
+	// denial stands whether or not any later persistence operation also fails.
+	if (sessionId !== undefined) {
+		const revocationFailure = qualificationRevocationFailures.get(sessionId)
+		if (revocationFailure !== undefined) {
+			return truncateHold(
+				`[TASK WORK LEDGER] Completion is HELD: this task's recorded positive qualification authority is STALE and could not be revoked (${revocationFailure}). ` +
+					"A failed invalidation is sufficient to deny completion on its own. Do not claim a qualified result.",
+			)
+		}
+	}
+
 	// ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 (W1): the
 	// TERMINATION is decided HERE, at the runtime's own completion-rejection
 	// point, so the model's final partial report is already retained in the
@@ -2084,7 +2140,7 @@ async function runAuthorizedQualificationIfRequired(sessionId: string | undefine
 				// THE CREDIT IS STALE. It must be REVOKED through the real
 				// qualification authority, so the committed model and the
 				// terminal completion decision both reflect the invalidation.
-				await revokeStaleQualificationAuthority(binding, "subject_or_expectation_changed")
+				await revokeStaleQualificationAuthority(binding, "subject_or_expectation_changed", sessionId)
 				return
 			}
 		}
@@ -2112,9 +2168,20 @@ async function runAuthorizedQualificationIfRequired(sessionId: string | undefine
 		// positive predicate authority here: the requirement stays in force and
 		// the qualification stays unproven, which is the truthful state.
 		const demonstration = qualificationDemonstrations.get(sessionId)
-		if (demonstration === undefined || demonstration.workspaceRoot !== workspaceRoot) return
+		if (demonstration === undefined) return
+		// THE SELECTED PROFILE MUST STILL BE THE DEDICATED EXPERIMENT.
+		//
+		// The authorization records WHY the predicate was reachable, and only the
+		// dedicated experimental profile identity may evaluate it. A record that
+		// carries any other identity is not an authorization to run the
+		// experiment, so it grants nothing here.
+		if (demonstration.profile !== TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE) return
+		if (demonstration.workspaceRoot !== workspaceRoot) return
 
-		const predicate = admitAuthorizedExecutablePredicate(sessionId)
+		// The admission carries the RECORDED profile identity, so the producer's
+		// own containment guard decides from exactly the authorization that
+		// admitted the predicate — not from a switch read at a different time.
+		const predicate = admitAuthorizedExecutablePredicate(sessionId, demonstration.profile)
 		const evidence = await produceExecutableQualificationEvidence({
 			taskId: sessionId,
 			sessionId,
@@ -2126,7 +2193,7 @@ async function runAuthorizedQualificationIfRequired(sessionId: string | undefine
 		})
 		// Consume it through the APPLICABILITY consumer: only an applicable
 		// trusted passing observation can satisfy the qualification.
-		await consumeExecutableQualificationEvidence({
+		const consumption = await consumeExecutableQualificationEvidence({
 			coordinator: binding.coordinator,
 			evidence,
 			predicate,
@@ -2134,6 +2201,11 @@ async function runAuthorizedQualificationIfRequired(sessionId: string | undefine
 			sessionId,
 			workspaceRoot,
 		})
+		// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01,
+		// TERMINAL CONTAINMENT AMENDMENT): A FRESH ACCEPTED AUTHORITY SUPERSEDES
+		// the stale one, so the fail-closed denial of a failed REVOCATION is
+		// released by this establishing fact — and by nothing weaker.
+		if (consumption.accepted) qualificationRevocationFailures.delete(sessionId)
 	} catch (error) {
 		// A failing qualification execution never breaks the runtime: the
 		// qualification simply stays unproven, and the dead-end decision
@@ -2206,22 +2278,34 @@ function isRecordedQualificationStillApplicable(input: {
  * unknown, and the completion decision falls back to the truthful
  * non-qualified path.
  */
-async function revokeStaleQualificationAuthority(binding: TaskWorkLedgerSessionBinding, reason: string): Promise<void> {
+async function revokeStaleQualificationAuthority(
+	binding: TaskWorkLedgerSessionBinding,
+	reason: string,
+	sessionId: string,
+): Promise<void> {
+	// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01,
+	// TERMINAL CONTAINMENT AMENDMENT): A REVOCATION THAT DID NOT HAPPEN IS A
+	// COMPLETION DENIAL, NOT A LOG LINE.
+	//
+	// Any of the three failure shapes below (a kernel refusal, a failed commit,
+	// or a thrown error) leaves a PASSING authority in place for a subject that
+	// has changed. Recording it here makes the gate fail closed on that ONE
+	// failure, instead of relying on every subsequent persistence operation
+	// failing too.
 	try {
 		const outcome = await binding.coordinator.invalidateQualificationEvidence(reason)
 		if (outcome.kind === "refused" || outcome.kind === "commit_failed") {
-			Logger.warn(
-				`[TWL] the stale qualification authority could not be revoked: ${
-					"violation" in outcome ? outcome.violation : outcome.kind
-				}`,
-			)
+			const cause = "violation" in outcome ? outcome.violation : outcome.kind
+			qualificationRevocationFailures.set(sessionId, cause)
+			Logger.warn(`[TWL] the stale qualification authority could not be revoked: ${cause}`)
+			return
 		}
+		// The authority really was invalidated, so there is nothing left to deny.
+		qualificationRevocationFailures.delete(sessionId)
 	} catch (error) {
-		Logger.warn(
-			`[TWL] the stale qualification authority could not be revoked: ${
-				error instanceof Error ? error.message : String(error)
-			}`,
-		)
+		const cause = error instanceof Error ? error.message : String(error)
+		qualificationRevocationFailures.set(sessionId, cause)
+		Logger.warn(`[TWL] the stale qualification authority could not be revoked: ${cause}`)
 	}
 }
 
@@ -2411,6 +2495,11 @@ export function disposeTaskWorkLedgerBinding(sessionId: string): void {
 	// the demonstration authorization is released WITH the session binding, so
 	// it can never transfer to another task or another subject.
 	qualificationDemonstrations.delete(sessionId)
+	// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01,
+	// TERMINAL CONTAINMENT AMENDMENT): the fail-closed invalidation record is
+	// released with the session binding, exactly like the demonstration
+	// authorization: it must never outlive the session it describes.
+	qualificationRevocationFailures.delete(sessionId)
 	// ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01-CORRECTION-02
 	// (ESTS-01-CORRECTION-02, C2) — RELEASE THE RETAINED SETTLEMENT.
 	//
@@ -3138,8 +3227,32 @@ export async function attachTaskWorkLedgerForStartedSession(
 				// authorize it, a model instruction does not authorize it, and a
 				// previous passing receipt does not authorize it. And without
 				// the QUALIFICATION REQUIREMENT it stays inactive.
-				if (policy.executableQualification.enabled && policy.executableQualificationDemonstration.enabled) {
-					qualificationDemonstrations.set(sessionId, { workspaceRoot })
+				// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01
+				// (EQI-SC-01, TERMINAL CONTAINMENT AMENDMENT): THE
+				// DEMONSTRATION AUTHORIZATION IS THE IDENTITY OF ONE
+				// EXPLICITLY DEDICATED EXPERIMENTAL PROFILE, AND IT IS BOUND
+				// TO THIS TASK AND THIS SUBJECT ROOT.
+				//
+				// It is established HERE — the authoritative identity boundary
+				// of an ACT activation — from the EFFECTIVE policy only. The
+				// presence of the predicate's layout in the workspace does NOT
+				// authorize it, a model instruction does not authorize it, and a
+				// previous passing receipt does not authorize it. And without
+				// the QUALIFICATION REQUIREMENT it stays inactive.
+				//
+				// A GENERIC REQUEST OBTAINS NO DEMONSTRATION CREDIT: the
+				// profile must be the dedicated experimental identity, so a
+				// bare `1`/`true` on the selector resolves to `none` and the
+				// requirement stays in force while the qualification stays
+				// unproven.
+				if (
+					policy.executableQualification.enabled &&
+					policy.executableQualificationProfile.profile === TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE
+				) {
+					qualificationDemonstrations.set(sessionId, {
+						workspaceRoot,
+						profile: policy.executableQualificationProfile.profile,
+					})
 				}
 			}
 		}
