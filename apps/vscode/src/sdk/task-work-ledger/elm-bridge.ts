@@ -158,6 +158,15 @@ export interface TWLWorkItemJson {
 	 * in an expiry and has not yet been re-selected.
 	 */
 	renewalPending?: boolean
+	/**
+	 * ACT-CLINEMM-AUTOMATIC-CONDITIONAL-OBLIGATION-SETTLEMENT-01 (ACOS-01, W2).
+	 *
+	 * The immutable CREATION-TIME conditional-applicability declaration, or
+	 * `null` for a MANDATORY obligation. The kernel decides applicability from
+	 * the prerequisite's committed host receipts; nothing here is inferred from
+	 * a title, a condition string or a naming convention.
+	 */
+	conditionalOn?: { prerequisiteItemId: string; condition: string } | null
 }
 
 /** Predicted effect. Every effect is performed by this host, never by Elm. */

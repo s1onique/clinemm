@@ -49,6 +49,17 @@ export const TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED = "semantic_attestation_
 export const TWL_QUALIFICATION_NONE = "none"
 export const TWL_QUALIFICATION_EXECUTABLE_REQUIRED = "executable_qualification_required"
 
+/**
+ * ACT-CLINEMM-AUTOMATIC-CONDITIONAL-OBLIGATION-SETTLEMENT-01 (ACOS-01, W2).
+ *
+ * The ONLY accepted triggering outcome of a conditional obligation's
+ * prerequisite: the prerequisite's authorized bounded experiment POSITIVELY
+ * established the trigger. A `verified` host observation activates the
+ * conditional work; an `unverified` host observation makes it conclusively
+ * inapplicable; anything else (no receipt, `unavailable`) preserves it.
+ */
+export const TWL_CONDITIONAL_TRIGGER_REPRODUCED = "reproduced" as const
+
 export type TWLQualificationRequirement = typeof TWL_QUALIFICATION_NONE | typeof TWL_QUALIFICATION_EXECUTABLE_REQUIRED
 
 /**
@@ -88,6 +99,26 @@ export interface TWLItemSpecInput {
 	 * downgraded to a semantic attestation by any later proposal.
 	 */
 	assuranceRequirement?: typeof TWL_ASSURANCE_HOST_VERIFICATION | typeof TWL_ASSURANCE_SEMANTIC_ATTESTATION
+	/**
+	 * ACT-CLINEMM-AUTOMATIC-CONDITIONAL-OBLIGATION-SETTLEMENT-01 (ACOS-01, W2).
+	 *
+	 * THE CREATION-TIME CONDITIONAL APPLICABILITY DECLARATION.
+	 *
+	 * An obligation that must be committed BEFORE its applicability is known
+	 * declares the prerequisite obligation whose AUTHORITATIVE outcome decides
+	 * applicability. Omitted means a MANDATORY obligation, which the automatic
+	 * settlement path can never touch.
+	 *
+	 * It is declared at CREATION and immutable afterwards: no operation can add,
+	 * remove or relax it, so a model cannot retrospectively downgrade mandatory
+	 * work merely to obtain completion. Conditionality is never inferred from a
+	 * title, a condition string or any naming convention.
+	 */
+	conditionalOn?: {
+		readonly prerequisiteItemId: string
+		/** The accepted triggering outcome. `reproduced` is the only one. */
+		readonly condition: typeof TWL_CONDITIONAL_TRIGGER_REPRODUCED
+	}
 }
 
 export interface TWLOpenOptions {
@@ -428,6 +459,14 @@ export function specToWire(spec: TWLItemSpecInput): Record<string, unknown> {
 		verificationCondition: spec.verificationCondition ?? null,
 		nextAction: spec.nextAction ?? null,
 		assuranceRequirement: spec.assuranceRequirement ?? TWL_ASSURANCE_HOST_VERIFICATION,
+		// ACT-CLINEMM-AUTOMATIC-CONDITIONAL-OBLIGATION-SETTLEMENT-01 (ACOS-01,
+		// W2): the creation-time conditionality declaration. `null` is a
+		// MANDATORY obligation, so an unmodified proposal is byte-identical to
+		// the earlier wire shape's meaning.
+		conditionalOn:
+			spec.conditionalOn === undefined
+				? null
+				: { prerequisiteItemId: spec.conditionalOn.prerequisiteItemId, condition: spec.conditionalOn.condition },
 	}
 }
 

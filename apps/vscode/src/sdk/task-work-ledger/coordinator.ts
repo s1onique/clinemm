@@ -1262,6 +1262,54 @@ export class TaskWorkLedgerCoordinator {
 		return this.run({ tag: "withdraw_item", itemId, reason })
 	}
 
+	/**
+	 * ACT-CLINEMM-AUTOMATIC-CONDITIONAL-OBLIGATION-SETTLEMENT-01 (ACOS-01, W3).
+	 *
+	 * AUTOMATIC CONDITIONAL SETTLEMENT — a HOST-driven, PURE kernel decision.
+	 *
+	 * The kernel decides applicability from committed state (the obligation's
+	 * immutable `conditionalOn` declaration and its prerequisite's committed
+	 * host receipts). This method performs NO operator-confirmation handshake
+	 * and records NO operator-disposition authorization: it is a separate
+	 * application of previously committed task policy, not a simulated operator
+	 * decision. It requires no model invocation and supplies no model argument.
+	 *
+	 * It is safe to call after EVERY authoritative outcome commit: a duplicate
+	 * call settles nothing twice (the kernel refuses an already-dispositioned
+	 * item), and a mandatory obligation is refused outright.
+	 */
+	settleConditional(itemId: string): Promise<TWLOpOutcome> {
+		return this.run({ tag: "settle_conditional", itemId })
+	}
+
+	/**
+	 * ACT-CLINEMM-AUTOMATIC-CONDITIONAL-OBLIGATION-SETTLEMENT-01 (ACOS-01, W3).
+	 *
+	 * SETTLE EVERY EXPLICITLY CONDITIONAL OUTSTANDING OBLIGATION whose
+	 * prerequisite has a committed authoritative outcome.
+	 *
+	 * Ordinary (mandatory) obligations are skipped before the kernel is even
+	 * asked, and the kernel independently refuses them, so there are two
+	 * independent conservations of mandatory work. Each item is settled
+	 * SERIALLY through the coordinator's own commit chain, so concurrent state
+	 * cannot be aliased. Returns the LAST committed outcome (or a no-op-free
+	 * result when nothing was conditional).
+	 */
+	async settleConditionalObligations(): Promise<TWLOpOutcome | undefined> {
+		const conditional = this.committed.items.filter(
+			(item) =>
+				item.conditionalOn != null &&
+				item.state !== "verified" &&
+				item.state !== "attested" &&
+				item.state !== "withdrawn",
+		)
+		let last: TWLOpOutcome | undefined
+		for (const item of conditional) {
+			last = await this.settleConditional(item.itemId)
+		}
+		return last
+	}
+
 	suspend(): Promise<TWLOpOutcome> {
 		return this.run({ tag: "suspend" })
 	}
