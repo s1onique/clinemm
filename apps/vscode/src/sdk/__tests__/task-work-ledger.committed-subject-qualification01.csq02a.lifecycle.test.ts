@@ -34,11 +34,7 @@ import {
 const BUN_EXECUTABLE = (() => {
 	const versions = process.versions as Record<string, string | undefined>
 	if (versions.bun !== undefined) return process.execPath
-	const candidates = [
-		path.join(process.env.HOME ?? "", ".bun", "bin", "bun"),
-		"/usr/local/bin/bun",
-		"/opt/homebrew/bin/bun",
-	]
+	const candidates = [path.join(process.env.HOME ?? "", ".bun", "bin", "bun"), "/usr/local/bin/bun", "/opt/homebrew/bin/bun"]
 	const found = candidates.find((candidate) => fs.existsSync(candidate))
 	if (found === undefined) throw new Error("the CSQ-02A lifecycle witnesses require a bun runtime")
 	return found
@@ -191,5 +187,43 @@ describe("C10 — real cancellation", () => {
 		expect(status.ok).toBe(true)
 		if (status.ok) expect(status.snapshot.state).toBe("cancelled")
 		expect(result.workspaceDisposed).toBe(true)
+	}, 120_000)
+})
+
+describe("C29 — settlement when the observation budget expires first", () => {
+	/**
+	 * The authorized deadline is 30 s but the producer is given only a 300 ms
+	 * OBSERVATION budget, so `status` returns while the invocation is still running.
+	 *
+	 * CSQ-02A returned `unavailable` there and walked away: the workspace stayed owned
+	 * by a live process with no owner responsible for its eventual disposal. The
+	 * correction must SETTLE ownership — cancel through the incumbent authority, drain
+	 * the terminal record and dispose — and report the truthful cancellation.
+	 */
+	test("C29 a live invocation beyond the observation budget is settled and disposed", async () => {
+		const repository = createRepository()
+		const commitOid = commitSlowSubject(repository)
+		const result = await runCommittedSubjectQualification({
+			invocationId: "inv-c29",
+			taskId: "task-c29",
+			repositoryRoot: repository,
+			revision: commitOid,
+			check: slowCheck(30_000),
+			manager: createManager(60_000),
+			evidenceDestination: fs.mkdtempSync(path.join(os.tmpdir(), "csq02a-life-ev-")),
+			// SHORTER than the process lifetime: the terminal record cannot arrive in it.
+			waitBudgetMs: 300,
+		})
+		// Ownership was settled through cancellation, not abandoned.
+		expect(result.outcome).toBe("cancelled")
+		expect(result.cause).toContain("terminal_not_observed_within_wait_budget_settled_by_manager_cancel")
+		expect(result.execution?.terminalState).toBe("cancelled")
+		// DISPOSAL IS THE DIRECT OBSERVATION HERE. A global count of `clinemm-csq-*`
+		// entries is not load-bearing in this witness: the suite executes test files
+		// concurrently, so another file's live workspace can appear between samples.
+		// The serialized cleanup control is C18 in the main suite.
+		expect(result.workspaceDisposed).toBe(true)
+		// A non-terminal trajectory never produces qualifying evidence.
+		expect(result.evidence).toBeNull()
 	}, 120_000)
 })

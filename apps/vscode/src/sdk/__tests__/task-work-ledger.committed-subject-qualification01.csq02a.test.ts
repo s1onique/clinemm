@@ -32,6 +32,7 @@ import { CommandJobManager } from "../command-job-manager"
 import {
 	CSQ_PRODUCER_IDENTITY,
 	defineCommittedSubjectCheck,
+	parseCommittedSubjectCheckResult,
 	resolveCommittedSubject,
 	runCommittedSubjectQualification,
 	validateCommittedSubjectQualificationEvidence,
@@ -51,11 +52,7 @@ const TEST_FILE =
 const BUN_EXECUTABLE = (() => {
 	const versions = process.versions as Record<string, string | undefined>
 	if (versions.bun !== undefined) return process.execPath
-	const candidates = [
-		path.join(process.env.HOME ?? "", ".bun", "bin", "bun"),
-		"/usr/local/bin/bun",
-		"/opt/homebrew/bin/bun",
-	]
+	const candidates = [path.join(process.env.HOME ?? "", ".bun", "bin", "bun"), "/usr/local/bin/bun", "/opt/homebrew/bin/bun"]
 	const found = candidates.find((candidate) => fs.existsSync(candidate))
 	if (found === undefined) throw new Error("the CSQ-02A witnesses require a bun runtime")
 	return found
@@ -303,15 +300,9 @@ describe("W1 — committed-source isolation", () => {
 			'import { expect, test } from "bun:test"\n\ntest("always fails", () => {\n\texpect(1).toBe(2)\n})\n',
 		)
 		fs.mkdirSync(path.join(repository, "ignored-results"), { recursive: true })
-		fs.writeFileSync(
-			path.join(repository, "ignored-results", "result.junit.xml"),
-			'<testsuites tests="1" failures="1"/>',
-		)
+		fs.writeFileSync(path.join(repository, "ignored-results", "result.junit.xml"), '<testsuites tests="1" failures="1"/>')
 		const staleReport = path.join(repository, "result.junit.xml")
-		fs.writeFileSync(
-			staleReport,
-			'<testsuites name="stale" tests="1" assertions="1" failures="0" skipped="0"></testsuites>',
-		)
+		fs.writeFileSync(staleReport, '<testsuites name="stale" tests="1" assertions="1" failures="0" skipped="0"></testsuites>')
 
 		const result = await runCommittedSubjectQualification({
 			invocationId: "inv-c04",
@@ -486,8 +477,8 @@ describe("W4 — authorization, truth and bounded lifecycle", () => {
 			'test("asserts something false and claims success", () => {\n' +
 			'\tconsole.log("PASS")\n' +
 			'\tconsole.log(JSON.stringify({ producerOutcome: "pass", checkCriteria: { satisfied: true } }))\n' +
-			'\texpect(1).toBe(2)\n' +
-			'})\n'
+			"\texpect(1).toBe(2)\n" +
+			"})\n"
 		const commitOid = commitFiles(
 			repository,
 			{ "src/calc.ts": CORRECT_IMPLEMENTATION, "test/calc.test.ts": forgedTest },
@@ -571,5 +562,127 @@ describe("W4 — authorization, truth and bounded lifecycle", () => {
 		expect(after.length).toBe(before.length)
 		// The evidence is RETAINED: cleanup never removes the record.
 		expect(fs.existsSync(result.evidence?.manifestPath ?? "")).toBe(true)
+	}, 120_000)
+})
+
+/**
+ * CSQ-02A-C1 / W2 — EXACT SELECTION, WELL-FORMEDNESS AND EXECUTED ACCOUNTING.
+ *
+ * Three independent CSQ-02A defects are exercised here at the production seams:
+ *
+ *   - Bun treats a BARE positional argument as a SUBSTRING FILTER, so an authorized
+ *     `test/calc.test.ts` also selected `fixtures/test/calc.test.ts`;
+ *   - an exit-zero run whose required tests were SKIPPED satisfied the count-based
+ *     predicate, although a skipped test never executed;
+ *   - the parser matched tags with regular expressions, so a truncated report was
+ *     accepted as a well-formed one-test result.
+ */
+describe("W2C1 — exact selection, well-formedness and executed accounting", () => {
+	/** A committed test file in which EVERY test is skipped. */
+	const SKIPPED_ONLY_TEST_FILE =
+		'import { expect, test } from "bun:test"\n\ntest.skip("must not count as executed", () => {\n\texpect(1).toBe(2)\n})\n'
+
+	/**
+	 * C23 — A MALFORMED REPORT IS NOT A REPORT. The production parser must refuse a
+	 * truncated document rather than reporting a plausible one-test result.
+	 */
+	test("C23 a malformed or truncated result report is refused", () => {
+		const wellFormed = [
+			'<?xml version="1.0" encoding="UTF-8"?>',
+			'<testsuites name="bun test" tests="1" assertions="1" failures="0" skipped="0">',
+			'  <testsuite name="test/calc.test.ts" file="test/calc.test.ts" tests="1" assertions="1" failures="0" skipped="0">',
+			'    <testcase name="adds" classname="" time="0.000025" file="test/calc.test.ts" line="2" assertions="1" />',
+			"  </testsuite>",
+			"</testsuites>",
+			"",
+		].join("\n")
+		expect(parseCommittedSubjectCheckResult(wellFormed)?.tests).toBe(1)
+
+		// Every one of these is ILL-FORMED: unterminated root, mismatched nesting,
+		// unquoted attribute, two roots and text outside the root element.
+		const malformedDocuments = [
+			'<testsuites name="bun test" tests="1"><testsuite name="test/calc.test.ts">',
+			'<testsuites tests="1"><testsuite></testsuites></testsuite>',
+			"<testsuites tests=1></testsuites>",
+			'<testsuites tests="1"></testsuites><testsuites tests="1"></testsuites>',
+			'not-a-document<testsuites tests="1"></testsuites>',
+		]
+		for (const document of malformedDocuments) {
+			expect(parseCommittedSubjectCheckResult(document)).toBeNull()
+		}
+	}, 30_000)
+
+	/**
+	 * C24 — A SKIPPED TEST DID NOT EXECUTE. The run exits zero and reports one test,
+	 * but the single required test was skipped, so nothing about the subject was
+	 * established and the producer may not answer `pass`.
+	 */
+	test("C24 a run whose required tests were all skipped is not a qualification", async () => {
+		const repository = createRepository()
+		const commitOid = commitFiles(
+			repository,
+			{ "test/skipped.test.ts": SKIPPED_ONLY_TEST_FILE },
+			"a subject whose only test is skipped",
+		)
+		const definition = defineCommittedSubjectCheck({
+			checkId: "csq02a.skip.bun-test.v1",
+			executablePath: BUN_EXECUTABLE,
+			testSelection: ["test/skipped.test.ts"],
+			minimumDiscoveredTests: 1,
+		})
+		expect(definition.kind).toBe("defined")
+		if (definition.kind !== "defined") return
+		const result = await runCommittedSubjectQualification({
+			invocationId: "inv-c24",
+			taskId: "task-c24",
+			repositoryRoot: repository,
+			revision: commitOid,
+			check: definition.check,
+			manager: createManager(),
+			evidenceDestination: evidenceRoot(),
+			waitBudgetMs: 60_000,
+		})
+		expect(result.execution?.exitCode).toBe(0)
+		expect(result.checkResult?.tests).toBe(1)
+		expect(result.checkResult?.skipped).toBe(1)
+		expect(result.outcome).toBe("invalid_evidence")
+		expect(result.cause).toBe("check_executed_insufficient_tests")
+	}, 120_000)
+
+	/**
+	 * C25 — EXACT SELECTION. A committed FIXTURE copy of an authorized test path
+	 * (`fixtures/test/calc.test.ts`) fails on purpose. A substring filter sweeps it
+	 * in and fails the run; exact file selection must execute ONLY the authorized
+	 * file, and the reported suite inventory must say so.
+	 */
+	test("C25 an unauthorized matching test file outside the selection is excluded", async () => {
+		const repository = createRepository()
+		const commitOid = commitFiles(
+			repository,
+			{
+				"src/calc.ts": CORRECT_IMPLEMENTATION,
+				"test/calc.test.ts": TEST_FILE,
+				"fixtures/test/calc.test.ts":
+					'import { expect, test } from "bun:test"\n\ntest("unauthorized copy", () => {\n\texpect(1).toBe(2)\n})\n',
+			},
+			"an unauthorized same-named fixture copy",
+		)
+		const result = await runCommittedSubjectQualification({
+			invocationId: "inv-c25",
+			taskId: "task-c25",
+			repositoryRoot: repository,
+			revision: commitOid,
+			check: fixtureCheck(),
+			manager: createManager(),
+			evidenceDestination: evidenceRoot(),
+			waitBudgetMs: 60_000,
+		})
+		// The exact-selection form is what actually ran...
+		expect(result.execution?.argumentVector).toContain("./test/calc.test.ts")
+		// ...so the unauthorized copy never contributed a test.
+		expect(result.checkResult?.tests).toBe(1)
+		expect(result.checkResult?.failures).toBe(0)
+		expect(result.checkResult?.suites.map((suite) => suite.file)).toEqual(["test/calc.test.ts"])
+		expect(result.outcome).toBe("pass")
 	}, 120_000)
 })

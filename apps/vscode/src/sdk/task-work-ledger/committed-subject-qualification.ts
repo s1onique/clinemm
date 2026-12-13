@@ -64,6 +64,7 @@ import {
 	existsSync,
 	mkdirSync,
 	mkdtempSync,
+	readdirSync,
 	readFileSync,
 	readlinkSync,
 	realpathSync,
@@ -109,6 +110,17 @@ export const CSQ_MAX_CHECK_EXECUTION_MS = 10 * 60 * 1000
  * promptly and observes the terminal record through `status`.
  */
 const CSQ_START_HANDOFF_WAIT_MS = 1_000
+
+/**
+ * How long the producer may spend SETTLING an invocation whose terminal record did
+ * not arrive inside the observation budget.
+ *
+ * Without this budget the producer has only two bad choices: delete a workspace the
+ * process still owns, or abandon responsibility for it forever. It therefore
+ * re-acquires ownership through the incumbent cancellation authority and drains one
+ * bounded terminal observation before disposing.
+ */
+const CSQ_SETTLEMENT_WAIT_MS = 10_000
 
 /** Git object formats that are understood. A hard-coded SHA-1 length is NOT assumed. */
 export type CommittedSubjectObjectFormat = "sha1" | "sha256"
@@ -327,7 +339,7 @@ export function computeSubjectContentDigest(entries: readonly CommittedTreeEntry
 /** One observed deviation between the materialized workspace and the subject. */
 export interface CommittedSubjectContentViolation {
 	readonly path: string
-	readonly kind: "missing" | "modified" | "mode_changed"
+	readonly kind: "missing" | "modified" | "mode_changed" | "unexpected"
 }
 
 /** The result of verifying a materialized workspace against its subject. */
@@ -345,6 +357,36 @@ export interface CommittedSubjectContentVerification {
 
 /** How many deviations are retained in a verification record. */
 const CSQ_MAX_RETAINED_VIOLATIONS = 16
+
+/**
+ * Enumerate every NON-DIRECTORY entry actually present under a root.
+ *
+ * Walking the real tree is what makes the workspace claim honest: iterating the
+ * committed manifest only proves that the committed files are present and correct,
+ * NOT that the tree contains nothing else. A file the workload added during
+ * execution is invisible to a manifest-driven loop.
+ */
+function enumerateWorkspaceEntries(root: string): Set<string> {
+	const found = new Set<string>()
+	const walk = (relative: string): void => {
+		let entries: ReturnType<typeof readdirSync>
+		try {
+			entries = readdirSync(relative === "" ? root : join(root, relative), { withFileTypes: true })
+		} catch {
+			return
+		}
+		for (const entry of entries) {
+			const child = relative === "" ? entry.name : `${relative}/${entry.name}`
+			if (entry.isDirectory()) {
+				walk(child)
+				continue
+			}
+			found.add(child)
+		}
+	}
+	walk("")
+	return found
+}
 
 /**
  * Verify a materialized workspace against the frozen subject.
@@ -401,6 +443,15 @@ function verifyMaterializedContent(
 			}
 		}
 		satisfied += 1
+	}
+	// THE WORKSPACE MUST CONTAIN NOTHING ELSE. Iterating the committed manifest
+	// establishes that the committed files are present and byte-identical; only
+	// walking the ACTUAL tree establishes that nothing was ADDED.
+	const committedPaths = new Set(manifest.map((entry) => entry.path))
+	for (const observed of enumerateWorkspaceEntries(workspaceRoot)) {
+		if (committedPaths.has(observed)) continue
+		violationCount += 1
+		if (violations.length < CSQ_MAX_RETAINED_VIOLATIONS) violations.push({ path: observed, kind: "unexpected" })
 	}
 	return {
 		verified: violationCount === 0 && satisfied === manifest.length,
@@ -681,6 +732,17 @@ function isUsableTestSelectionEntry(entry: string): boolean {
 }
 
 /**
+ * Normalize a test-file path for inventory comparison.
+ *
+ * The runner reports repository-relative paths (`test/calc.test.ts`) while the
+ * exact-selection form it needs in argv is `./test/calc.test.ts`. Comparison
+ * therefore happens on ONE canonical spelling.
+ */
+function normalizeCheckSelectionPath(path: string): string {
+	return path.replace(/^\.\//, "")
+}
+
+/**
  * Establish ONE host-owned check definition.
  *
  * This is the ONLY way a check comes into existence. Any refusal yields NO
@@ -731,11 +793,7 @@ export function defineCommittedSubjectCheck(input: {
 		return { kind: "refused", cause: "minimum_tests_unusable", detail: `${minimumDiscoveredTests}` }
 	}
 	const maximumExecutionMs = input.maximumExecutionMs ?? 120_000
-	if (
-		!Number.isInteger(maximumExecutionMs) ||
-		maximumExecutionMs <= 0 ||
-		maximumExecutionMs > CSQ_MAX_CHECK_EXECUTION_MS
-	) {
+	if (!Number.isInteger(maximumExecutionMs) || maximumExecutionMs <= 0 || maximumExecutionMs > CSQ_MAX_CHECK_EXECUTION_MS) {
 		return { kind: "refused", cause: "maximum_execution_unusable", detail: `${maximumExecutionMs}` }
 	}
 	const executableDigest = createHash("sha256").update(readFileSync(input.executablePath)).digest("hex")
@@ -746,7 +804,13 @@ export function defineCommittedSubjectCheck(input: {
 		executableDigest,
 		argumentVectorTemplate: [
 			"test",
-			...selection,
+			// C1 CORRECTION: Bun treats a BARE positional argument as a SUBSTRING
+			// FILTER over test file paths, so `test/calc.test.ts` also selects
+			// `fixtures/test/calc.test.ts`. A path that begins with `./` selects
+			// exactly that file. The definition keeps normalized repository-relative
+			// selection entries; only the argv entry carries the exact-selection
+			// prefix, because that is what the runner understands.
+			...selection.map((entry) => `./${entry}`),
 			"--reporter=junit",
 			`--reporter-outfile=${CSQ_ARTIFACT_ARGUMENT_PLACEHOLDER}`,
 		],
@@ -769,9 +833,13 @@ export function defineCommittedSubjectCheck(input: {
  * caller — and certainly no workload — contributes an argument.
  */
 export function buildCheckArgumentVector(check: CommittedSubjectCheckDefinition, resultArtifactPath: string): string[] {
-	return check.argumentVectorTemplate.map((entry) =>
-		entry.split(CSQ_ARTIFACT_ARGUMENT_PLACEHOLDER).join(resultArtifactPath),
-	)
+	return check.argumentVectorTemplate.map((entry) => entry.split(CSQ_ARTIFACT_ARGUMENT_PLACEHOLDER).join(resultArtifactPath))
+}
+
+/** ONE test suite the runner reported, identified by the FILE it ran. */
+export interface CommittedSubjectCheckResultSuite {
+	readonly file: string | null
+	readonly tests: number | null
 }
 
 /** The structured result counts the check family requires. */
@@ -783,6 +851,127 @@ export interface CommittedSubjectCheckResultCounts {
 	readonly skipped: number
 	readonly testCaseElements: number
 	readonly failureElements: number
+	readonly errorElements: number
+	readonly skippedElements: number
+	/** The ACTUAL selected inventory: one entry per reported test file. */
+	readonly suites: readonly CommittedSubjectCheckResultSuite[]
+}
+
+/** One well-formed element found in the report. */
+interface ScannedJUnitElement {
+	readonly name: string
+	readonly attributes: ReadonlyMap<string, string>
+}
+
+/** Decode the five predefined XML entities plus numeric character references. */
+function decodeXmlAttribute(raw: string): string | null {
+	let decoded = ""
+	let index = 0
+	while (index < raw.length) {
+		const ampersand = raw.indexOf("&", index)
+		if (ampersand === -1) {
+			decoded += raw.slice(index)
+			break
+		}
+		decoded += raw.slice(index, ampersand)
+		const semicolon = raw.indexOf(";", ampersand)
+		if (semicolon === -1) return null
+		const entity = raw.slice(ampersand + 1, semicolon)
+		const named: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" }
+		if (entity in named) {
+			decoded += named[entity]
+		} else if (/^#\d+$/.test(entity)) {
+			decoded += String.fromCodePoint(Number(entity.slice(1)))
+		} else if (/^#x[0-9a-fA-F]+$/.test(entity)) {
+			decoded += String.fromCodePoint(Number.parseInt(entity.slice(2), 16))
+		} else {
+			return null
+		}
+		index = semicolon + 1
+	}
+	return decoded
+}
+
+/**
+ * Scan the report as a DOCUMENT, not as a bag of strings.
+ *
+ * The CSQ-02A parser matched a `<testsuites …>` opening tag with a regular
+ * expression and counted substrings, so TRUNCATED or ILL-NESTED XML was accepted
+ * as a well-formed report whose missing counters defaulted to zero. This scanner
+ * requires exactly one root element, balanced nesting with matching closing tags,
+ * quoted attributes and nothing but whitespace outside the root. Any violation
+ * makes the whole document unparseable, which the producer already treats as a
+ * non-qualifying execution.
+ *
+ * It is deliberately bounded: it understands the ELEMENT/ATTRIBUTE subset the JUnit
+ * family emits (no DTD, no comments, no CDATA, no namespaces beyond a dotted name).
+ */
+function scanJUnitElements(xml: string): ScannedJUnitElement[] | null {
+	const elements: ScannedJUnitElement[] = []
+	const open: string[] = []
+	let index = 0
+	while (index < xml.length) {
+		const lessThan = xml.indexOf("<", index)
+		if (lessThan === -1) {
+			const trailing = xml.slice(index)
+			return open.length === 0 && trailing.trim().length === 0 ? elements : null
+		}
+		if (xml.slice(index, lessThan).trim().length !== 0 && open.length === 0) return null
+		if (xml.startsWith("<?", lessThan)) {
+			const end = xml.indexOf("?>", lessThan)
+			if (end === -1 || elements.length !== 0) return null
+			index = end + 2
+			continue
+		}
+		if (xml.startsWith("<!", lessThan)) return null
+		let cursor = lessThan + 1
+		const closing = xml[cursor] === "/"
+		if (closing) cursor += 1
+		const name = /^[A-Za-z_][\w.-]*/.exec(xml.slice(cursor))?.[0]
+		if (name === undefined) return null
+		cursor += name.length
+		const attributes = new Map<string, string>()
+		let selfClosing = false
+		for (;;) {
+			cursor += /^\s*/.exec(xml.slice(cursor))?.[0].length ?? 0
+			if (cursor >= xml.length) return null
+			if (xml[cursor] === ">") {
+				cursor += 1
+				break
+			}
+			if (closing) return null
+			if (xml[cursor] === "/" && xml[cursor + 1] === ">") {
+				cursor += 2
+				selfClosing = true
+				break
+			}
+			const attribute = /^([A-Za-z_][\w.:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/.exec(xml.slice(cursor))
+			if (attribute === null) return null
+			const value = decodeXmlAttribute(attribute[2] ?? attribute[3] ?? "")
+			if (value === null || attributes.has(attribute[1])) return null
+			attributes.set(attribute[1], value)
+			cursor += attribute[0].length
+		}
+		if (closing) {
+			if (open.pop() !== name) return null
+		} else {
+			// EXACTLY ONE ROOT ELEMENT: a second top-level element means the document
+			// has more than one root, which no XML document may have.
+			if (open.length === 0 && elements.length > 0) return null
+			elements.push({ name, attributes })
+			if (!selfClosing) open.push(name)
+		}
+		index = cursor
+	}
+	return open.length === 0 ? elements : null
+}
+
+/** Read a non-negative integer attribute, or null when it is absent or malformed. */
+function readJUnitCount(attributes: ReadonlyMap<string, string>, name: string): number | null {
+	const raw = attributes.get(name)
+	if (raw === undefined) return null
+	const value = Number(raw)
+	return Number.isInteger(value) && value >= 0 ? value : null
 }
 
 /**
@@ -796,28 +985,31 @@ export interface CommittedSubjectCheckResultCounts {
  * `PASS`-shaped file with no tests cannot satisfy a definition that requires them).
  */
 export function parseCommittedSubjectCheckResult(xml: string): CommittedSubjectCheckResultCounts | null {
-	const rootTag = /<testsuites\b([^>]*)>/.exec(xml)
-	if (rootTag === null) return null
-	const attributes = new Map<string, string>()
-	for (const match of rootTag[1].matchAll(/([A-Za-z_][\w.-]*)\s*=\s*"([^"]*)"/g)) {
-		attributes.set(match[1], match[2])
-	}
-	const readCount = (name: string): number | null => {
-		const raw = attributes.get(name)
-		if (raw === undefined) return null
-		const value = Number(raw)
-		return Number.isInteger(value) && value >= 0 ? value : null
-	}
-	const tests = readCount("tests")
+	// The document must be WELL-FORMED before any of its content is believed.
+	const elements = scanJUnitElements(xml)
+	if (elements === null || elements.length === 0) return null
+	const root = elements[0]
+	if (root.name !== "testsuites") return null
+	const tests = readJUnitCount(root.attributes, "tests")
 	if (tests === null) return null
+	const suites = elements
+		.filter((element) => element.name === "testsuite")
+		.map((element) => ({
+			file: element.attributes.get("file") ?? element.attributes.get("name") ?? null,
+			tests: readJUnitCount(element.attributes, "tests"),
+		}))
+	const countElements = (name: string): number => elements.filter((element) => element.name === name).length
 	return {
 		tests,
-		assertions: readCount("assertions") ?? 0,
-		failures: readCount("failures") ?? 0,
-		errors: readCount("errors") ?? 0,
-		skipped: readCount("skipped") ?? 0,
-		testCaseElements: (xml.match(/<testcase\b/g) ?? []).length,
-		failureElements: (xml.match(/<failure\b/g) ?? []).length,
+		assertions: readJUnitCount(root.attributes, "assertions") ?? 0,
+		failures: readJUnitCount(root.attributes, "failures") ?? 0,
+		errors: readJUnitCount(root.attributes, "errors") ?? 0,
+		skipped: readJUnitCount(root.attributes, "skipped") ?? 0,
+		testCaseElements: countElements("testcase"),
+		failureElements: countElements("failure"),
+		errorElements: countElements("error"),
+		skippedElements: countElements("skipped"),
+		suites,
 	}
 }
 
@@ -829,13 +1021,7 @@ export function parseCommittedSubjectCheckResult(xml: string): CommittedSubjectC
  * failures of the subject: they are absences of a trustworthy verdict, and
  * reporting them as `fail` would invite a "repair" that has nothing to repair.
  */
-export type CommittedSubjectQualificationOutcome =
-	| "pass"
-	| "fail"
-	| "timeout"
-	| "cancelled"
-	| "unavailable"
-	| "invalid_evidence"
+export type CommittedSubjectQualificationOutcome = "pass" | "fail" | "timeout" | "cancelled" | "unavailable" | "invalid_evidence"
 
 /** What the incumbent execution authority actually observed. */
 export interface CommittedSubjectExecutionObservation {
@@ -910,6 +1096,14 @@ export interface CommittedSubjectEvidenceManifest {
 		readonly postExecutionDigest: string
 		readonly conserved: boolean
 		readonly violationCount: number
+		/**
+		 * WHAT the conservation claim actually covers: a comparison of the two
+		 * ENDPOINTS of the execution window. It is deliberately NOT "continuous
+		 * integrity": a workload that modified a committed file and restored it before
+		 * the process exited is outside what endpoint comparison can observe.
+		 */
+		readonly scope: "pre_post_endpoint_comparison"
+		readonly continuousIntegrity: "NOT_ESTABLISHED"
 	}
 	readonly artifacts: readonly CommittedSubjectEvidenceArtifact[]
 	readonly producerOutcome: CommittedSubjectQualificationOutcome
@@ -981,27 +1175,42 @@ export interface CommittedSubjectQualificationResult {
 	/** The check's structured result counts, when one was produced and parsed. */
 	readonly checkResult: CommittedSubjectCheckResultCounts | null
 	/** Pre/post source-integrity verification, when a workspace was materialized. */
-	readonly sourceIntegrity:
-		| {
-				readonly preExecutionDigest: string
-				readonly postExecutionDigest: string
-				readonly conserved: boolean
-				readonly violationCount: number
-		  }
-		| null
+	readonly sourceIntegrity: {
+		readonly preExecutionDigest: string
+		readonly postExecutionDigest: string
+		readonly conserved: boolean
+		readonly violationCount: number
+		/**
+		 * The exact scope of the claim: ENDPOINT comparison, not continuous
+		 * integrity. A modification performed and reverted inside the execution
+		 * window is outside what this record observes.
+		 */
+		readonly scope: "pre_post_endpoint_comparison"
+		readonly continuousIntegrity: "NOT_ESTABLISHED"
+	} | null
 	/** The dependency-preparation record, when a workspace was materialized. */
 	readonly dependency: CommittedSubjectDependencyRecord | null
 	/** The host-produced evidence manifest, when it was written. */
-	readonly evidence:
-		| {
-				readonly manifestPath: string
-				readonly manifestByteSize: number
-				readonly manifestSha256: string
-				readonly artifacts: readonly CommittedSubjectEvidenceArtifact[]
-		  }
-		| null
+	readonly evidence: {
+		readonly manifestPath: string
+		readonly manifestByteSize: number
+		readonly manifestSha256: string
+		readonly artifacts: readonly CommittedSubjectEvidenceArtifact[]
+	} | null
 	/** Whether the producer-owned workspace was removed. */
 	readonly workspaceDisposed: boolean
+	/**
+	 * WHAT THE PRODUCER CAN SAY ABOUT THE AUTHENTICITY OF ITS OWN EVIDENCE.
+	 *
+	 * The workload and the host share filesystem authority, so the producer cannot
+	 * bind its evidence to a record the workload could not rewrite. Every result it
+	 * returns is therefore classified NON-AUTHORITATIVE; a consumer may upgrade a
+	 * bundle only by validating it against an ANCHOR the host recorded independently
+	 * (`CommittedSubjectEvidenceExpectation.manifestSha256`).
+	 */
+	readonly evidenceAuthority: "NON_AUTHORITATIVE_UNBOUND"
+	/** The reason, in the producer's own vocabulary. */
+	readonly evidenceAuthorityCause: "workload_shares_evidence_filesystem_authority"
 }
 
 /** The lockfile candidates the dependency record inspects, in preference order. */
@@ -1163,7 +1372,6 @@ function retainExecutionLog(input: {
  */
 const CSQ_WORKLOAD_CAN_MODIFY_EVIDENCE_DIRECTORY = true
 
-
 /**
  * RUN ONE COMMITTED-SUBJECT QUALIFICATION.
  *
@@ -1198,6 +1406,8 @@ export async function runCommittedSubjectQualification(
 		dependency: null,
 		evidence: null,
 		workspaceDisposed: false,
+		evidenceAuthority: "NON_AUTHORITATIVE_UNBOUND",
+		evidenceAuthorityCause: "workload_shares_evidence_filesystem_authority",
 	} satisfies Omit<CommittedSubjectQualificationResult, "outcome" | "cause">
 	const unavailable = (cause: string): CommittedSubjectQualificationResult => {
 		Logger.warn(`[CSQ] committed-subject qualification is unavailable: ${cause}`)
@@ -1241,6 +1451,8 @@ export async function runCommittedSubjectQualification(
 			postExecutionDigest: workspace.preExecution.contentDigest,
 			conserved: true,
 			violationCount: 0,
+			scope: "pre_post_endpoint_comparison",
+			continuousIntegrity: "NOT_ESTABLISHED",
 		},
 	}
 	const disposeAnd = (result: CommittedSubjectQualificationResult): CommittedSubjectQualificationResult => {
@@ -1294,9 +1506,7 @@ export async function runCommittedSubjectQualification(
 	try {
 		request.onExecutionStarted?.({ jobId })
 	} catch (error) {
-		Logger.warn(
-			`[CSQ] the execution-start observation hook threw: ${error instanceof Error ? error.message : String(error)}`,
-		)
+		Logger.warn(`[CSQ] the execution-start observation hook threw: ${error instanceof Error ? error.message : String(error)}`)
 	}
 
 	// 5. THE ACTUAL TERMINAL OBSERVATION, consumed through the manager's own seam.
@@ -1323,14 +1533,87 @@ export async function runCommittedSubjectQualification(
 	} catch {
 		snapshot = null
 	}
-	if (snapshot === null) {
-		// A running invocation still OWNS its workspace, so nothing is deleted
-		// underneath the process: retention is the safe disposition.
-		return { ...scoped, outcome: "unavailable", cause: "terminal_observation_unavailable" }
+	/**
+	 * SETTLE OWNERSHIP when no terminal record arrived inside the observation budget.
+	 *
+	 * A running invocation still OWNS its workspace, so nothing may be deleted
+	 * underneath the process. But returning control without taking responsibility for
+	 * eventual disposal abandons the workspace forever. The producer therefore
+	 * re-acquires ownership through the incumbent cancellation authority, drains ONE
+	 * bounded terminal observation, and disposes only once the invocation is terminal.
+	 * If it still is not terminal, retention stays the safe disposition AND the record
+	 * says that settlement did not complete.
+	 */
+	const settleUnobservedExecution = async (cause: string): Promise<CommittedSubjectQualificationResult> => {
+		let cancellation: "manager_cancel" | "manager_cancel_refused" | "unavailable" = "unavailable"
+		try {
+			const cancelled = await request.manager.cancel({ jobId })
+			cancellation = cancelled.ok ? "manager_cancel" : "manager_cancel_refused"
+		} catch (error) {
+			Logger.warn(
+				`[CSQ] the producer could not cancel the unsettled invocation: ${
+					error instanceof Error ? error.message : String(error)
+				}`,
+			)
+		}
+		let settled: typeof snapshot = snapshot
+		try {
+			const drained = await request.manager.status({ jobId, waitMs: CSQ_SETTLEMENT_WAIT_MS })
+			if (drained.ok) {
+				settled = {
+					state: drained.snapshot.state,
+					exitCode: drained.snapshot.exitCode,
+					signal: drained.snapshot.signal,
+					stdout: String(drained.snapshot.stdout ?? ""),
+					stderr: String(drained.snapshot.stderr ?? ""),
+					outputTruncated: drained.snapshot.outputTruncated === true,
+				}
+			}
+		} catch (error) {
+			Logger.warn(
+				`[CSQ] the producer could not drain the unsettled invocation: ${
+					error instanceof Error ? error.message : String(error)
+				}`,
+			)
+		}
+		if (settled === null || settled.state === "running") {
+			Logger.warn(`[CSQ] the invocation could not be settled; its workspace is retained: ${ownedRoot}`)
+			return { ...scoped, outcome: "unavailable", cause: `${cause}_workspace_retained:${cancellation}` }
+		}
+		const settledExecution: CommittedSubjectExecutionObservation = {
+			jobId,
+			executablePath: check.executablePath,
+			executableDigest: check.executableDigest,
+			argumentVector,
+			workingDirectory: workspace.root,
+			startedAtMs,
+			terminalObservedAtMs: Date.now(),
+			terminalState: settled.state,
+			exitCode: settled.exitCode,
+			terminationSignal: settled.signal,
+			outputTruncated: settled.outputTruncated,
+			timeout: settled.state === "deadline_exceeded",
+			cancelled: settled.state === "cancelled",
+		}
+		const settledPost = verifyMaterializedSubject(workspace)
+		return disposeAnd({
+			...scoped,
+			execution: settledExecution,
+			sourceIntegrity: {
+				preExecutionDigest: workspace.preExecution.contentDigest,
+				postExecutionDigest: settledPost.contentDigest,
+				conserved: settledPost.verified && settledPost.contentDigest === workspace.preExecution.contentDigest,
+				violationCount: settledPost.violationCount,
+				scope: "pre_post_endpoint_comparison",
+				continuousIntegrity: "NOT_ESTABLISHED",
+			},
+			outcome: settled.state === "cancelled" ? "cancelled" : "unavailable",
+			cause: `${cause}_settled_by_${cancellation}:${settled.state}`,
+		})
 	}
-	if (snapshot.state === "running") {
-		return { ...scoped, outcome: "unavailable", cause: "terminal_not_observed_within_wait_budget" }
-	}
+
+	if (snapshot === null) return settleUnobservedExecution("terminal_observation_unavailable")
+	if (snapshot.state === "running") return settleUnobservedExecution("terminal_not_observed_within_wait_budget")
 	const execution: CommittedSubjectExecutionObservation = {
 		jobId,
 		executablePath: check.executablePath,
@@ -1352,11 +1635,13 @@ export async function runCommittedSubjectQualification(
 	//    produced evidence about a tree that no longer matches the commit, so the
 	//    result cannot be `pass` however the process exited.
 	const postExecution = verifyMaterializedSubject(workspace)
-	const sourceIntegrity = {
+	const sourceIntegrity: CommittedSubjectEvidenceManifest["sourceIntegrity"] = {
 		preExecutionDigest: workspace.preExecution.contentDigest,
 		postExecutionDigest: postExecution.contentDigest,
 		conserved: postExecution.verified && postExecution.contentDigest === workspace.preExecution.contentDigest,
 		violationCount: postExecution.violationCount,
+		scope: "pre_post_endpoint_comparison",
+		continuousIntegrity: "NOT_ESTABLISHED",
 	}
 	const observedWithIntegrity: Omit<CommittedSubjectQualificationResult, "outcome" | "cause"> = {
 		...observed,
@@ -1416,6 +1701,42 @@ export async function runCommittedSubjectQualification(
 			if (checkResult.testCaseElements !== checkResult.tests) {
 				return { outcome: "invalid_evidence", cause: "check_result_artifact_inconsistent" }
 			}
+			// The artifact's counters must agree with its OWN elements, so a report that
+			// claims zero failures while containing failure/skipped elements cannot pass.
+			if (checkResult.failures !== checkResult.failureElements) {
+				return { outcome: "invalid_evidence", cause: "check_result_failure_count_inconsistent" }
+			}
+			if (checkResult.skipped !== checkResult.skippedElements) {
+				return { outcome: "invalid_evidence", cause: "check_result_skipped_count_inconsistent" }
+			}
+			if (checkResult.tests < check.minimumDiscoveredTests) {
+				return { outcome: "invalid_evidence", cause: "check_discovered_insufficient_tests" }
+			}
+			// A SKIPPED TEST DID NOT EXECUTE. The required minimum applies to tests that
+			// actually ran, so an exit-zero run whose required tests were all skipped is
+			// not a qualification of anything.
+			if (checkResult.tests - checkResult.skipped < check.minimumDiscoveredTests) {
+				return { outcome: "invalid_evidence", cause: "check_executed_insufficient_tests" }
+			}
+			// The ACTUAL selected inventory must be exactly the authorized selection: a
+			// runner filter that swept in an unauthorized file would otherwise qualify the
+			// subject with tests nobody authorized.
+			const authorizedSelection = new Set(check.testSelection.map(normalizeCheckSelectionPath))
+			const reportedSelection = new Set(
+				checkResult.suites
+					.map((suite) => (suite.file === null ? null : normalizeCheckSelectionPath(suite.file)))
+					.filter((file): file is string => file !== null),
+			)
+			for (const reported of reportedSelection) {
+				if (!authorizedSelection.has(reported)) {
+					return { outcome: "invalid_evidence", cause: `check_result_includes_unauthorized_test_file:${reported}` }
+				}
+			}
+			for (const authorized of authorizedSelection) {
+				if (!reportedSelection.has(authorized)) {
+					return { outcome: "invalid_evidence", cause: `check_authorized_test_file_not_reported:${authorized}` }
+				}
+			}
 			if (checkResult.tests < check.minimumDiscoveredTests) {
 				return { outcome: "invalid_evidence", cause: "check_discovered_insufficient_tests" }
 			}
@@ -1472,10 +1793,16 @@ export async function runCommittedSubjectQualification(
 		},
 	}
 	const written = writeEvidenceManifest(request.evidenceDestination, request.invocationId, manifest)
+	// A RESULT THAT COULD NOT BE PUBLISHED IS NOT A PASS. This producer's contract is
+	// that an unverifiable execution cannot become success; returning `pass` with
+	// `evidence: null` would hand a consumer a claim with nothing behind it.
+	const publishedOutcome: CommittedSubjectQualificationOutcome =
+		written === null && decision.outcome === "pass" ? "invalid_evidence" : decision.outcome
+	const publishedCause = written === null && decision.outcome === "pass" ? "evidence_manifest_not_published" : decision.cause
 	return disposeAnd({
 		...withCheck,
-		outcome: decision.outcome,
-		cause: decision.cause,
+		outcome: publishedOutcome,
+		cause: publishedCause,
 		evidence: written === null ? null : { ...written, artifacts: retainedArtifacts },
 	})
 }
@@ -1488,12 +1815,15 @@ export type CommittedSubjectEvidenceValidationRefusal =
 	| "artifact_missing"
 	| "artifact_digest_mismatch"
 	| "artifact_outside_evidence_destination"
+	| "required_artifact_absent"
 	| "invocation_mismatch"
 	| "task_mismatch"
 	| "repository_mismatch"
 	| "subject_mismatch"
 	| "check_mismatch"
 	| "outcome_not_pass"
+	| "outcome_not_supported_by_manifest"
+	| "manifest_not_host_bound"
 
 /**
  * The correlation a consumer demands of a manifest.
@@ -1509,13 +1839,33 @@ export interface CommittedSubjectEvidenceExpectation {
 	readonly treeOid?: string
 	readonly checkId?: string
 	readonly checkDefinitionDigest?: string
+	/**
+	 * The SHA-256 of the manifest BYTES as recorded by an INDEPENDENTLY TRUSTED host
+	 * record — a value the qualifying workload could not rewrite, because it was
+	 * captured outside the filesystem the workload can reach.
+	 *
+	 * Supplying it is what turns internal consistency into AUTHENTICITY: a manifest and
+	 * its artifacts can be edited together, but they cannot be edited into agreement
+	 * with a digest the host already recorded. When it is absent, the evidence is
+	 * validated for consistency only and classified NON-AUTHORITATIVE.
+	 */
+	readonly manifestSha256?: string
 }
+
+/** Whether validated evidence is bound to an independently trusted anchor. */
+export type CommittedSubjectEvidenceAuthority = "authoritative" | "non_authoritative"
 
 export interface CommittedSubjectEvidenceValidation {
 	readonly valid: boolean
 	readonly cause: CommittedSubjectEvidenceValidationRefusal | null
 	readonly detail: string | null
 	readonly manifest: CommittedSubjectEvidenceManifest | null
+	/**
+	 * `authoritative` ONLY when the manifest matched a trusted anchor the consumer
+	 * supplied. A valid-but-unbound result is consistent evidence, never qualification
+	 * credit: the workload shares filesystem authority with the evidence directory.
+	 */
+	readonly authority: CommittedSubjectEvidenceAuthority
 }
 
 function refusedValidation(
@@ -1523,7 +1873,7 @@ function refusedValidation(
 	detail: string | null,
 	manifest: CommittedSubjectEvidenceManifest | null,
 ): CommittedSubjectEvidenceValidation {
-	return { valid: false, cause, detail, manifest }
+	return { valid: false, cause, detail, manifest, authority: "non_authoritative" }
 }
 
 /**
@@ -1550,12 +1900,83 @@ function inspectEvidenceManifestShape(manifest: CommittedSubjectEvidenceManifest
 	if (!Array.isArray(manifest.artifacts)) return "artifacts absent"
 	if (manifest.execution === null || typeof manifest.execution !== "object") return "execution observation absent"
 	if (typeof manifest.execution.jobId !== "string" || manifest.execution.jobId.length === 0) return "execution job id"
+	if (typeof manifest.execution.terminalState !== "string") return "execution terminal state"
+	if (manifest.execution.timeout !== true && manifest.execution.timeout !== false) return "execution timeout flag"
+	if (manifest.execution.cancelled !== true && manifest.execution.cancelled !== false) return "execution cancelled flag"
+	if (manifest.checkCriteria === null || typeof manifest.checkCriteria !== "object") return "check criteria absent"
+	if (manifest.sourceIntegrity === null || typeof manifest.sourceIntegrity !== "object") return "source integrity absent"
+	if (manifest.producerCause !== null && typeof manifest.producerCause !== "string") return "producer cause"
 	// THE AUTHORITY CLAIM IS PART OF THE MANIFEST'S HONESTY: a producer manifest
 	// always states that it issued no qualification credit and changed no
 	// completion authority, and it always names the materialization it used.
 	if (manifest.authority?.authoritativeQualificationCreditIssued !== false) return "authority claim absent"
 	if (manifest.authority?.completionAuthorityChanged !== false) return "completion authority claim"
 	if (manifest.trustModel?.materialization !== "git-archive-export") return "materialization claim"
+	return null
+}
+
+/**
+ * RE-DERIVE PASS ELIGIBILITY from the manifest's OWN recorded facts.
+ *
+ * This is the C1 correction of the CSQ-02A defect: `producerOutcome` is one STRING
+ * inside a record written by the same filesystem authority that writes every other
+ * field, so reading it back and trusting it is not validation. A qualifying
+ * manifest must be internally SUFFICIENT for PASS: the terminal record must show a
+ * clean exit, the check criteria must be satisfied with the authorized tests
+ * ACTUALLY EXECUTED (a skipped test did not run and establishes nothing), the
+ * subject content must have been conserved across execution, and the check's own
+ * structured result artifact must be present.
+ *
+ * Every clause below is a fact the producer itself recorded, re-read by a
+ * consumer. This establishes internal SUFFICIENCY, never AUTHENTICITY: see the
+ * trust boundary in the validator's contract.
+ */
+const CSQ_REQUIRED_ARTIFACT_KIND: CommittedSubjectEvidenceArtifact["kind"] = "structured_result"
+
+function inspectPassEligibility(
+	manifest: CommittedSubjectEvidenceManifest,
+): { cause: "outcome_not_supported_by_manifest" | "required_artifact_absent"; detail: string } | null {
+	const unsuitable = (detail: string) => ({ cause: "outcome_not_supported_by_manifest" as const, detail })
+	const execution = manifest.execution
+	if (execution.terminalState !== "exited") return unsuitable(`terminal_state=${execution.terminalState}`)
+	if (execution.timeout) return unsuitable("terminal record is a timeout")
+	if (execution.cancelled) return unsuitable("terminal record is a cancellation")
+	if (execution.exitCode !== 0) return unsuitable(`exit_code=${String(execution.exitCode)}`)
+	const criteria = manifest.checkCriteria
+	if (criteria.satisfied !== true) return unsuitable("check criteria are not satisfied")
+	if (!Number.isInteger(criteria.minimumDiscoveredTests) || criteria.minimumDiscoveredTests < 1) {
+		return unsuitable(`minimum_discovered_tests=${String(criteria.minimumDiscoveredTests)}`)
+	}
+	if (!Number.isInteger(criteria.tests) || criteria.tests < criteria.minimumDiscoveredTests) {
+		return unsuitable(`tests=${String(criteria.tests)} below the required minimum`)
+	}
+	if (criteria.failures !== 0 || criteria.errors !== 0) {
+		return unsuitable(`failures=${String(criteria.failures)} errors=${String(criteria.errors)}`)
+	}
+	if (!Number.isInteger(criteria.skipped) || criteria.skipped < 0) {
+		return unsuitable(`skipped=${String(criteria.skipped)}`)
+	}
+	// A SKIPPED TEST DID NOT EXECUTE. Only tests that actually ran can establish
+	// anything about the subject, so the required minimum applies to EXECUTED
+	// tests, never to the reported total.
+	if (criteria.tests - criteria.skipped < criteria.minimumDiscoveredTests) {
+		return unsuitable(`executed_tests=${criteria.tests - criteria.skipped} below the required minimum`)
+	}
+	if (!Number.isInteger(criteria.assertions) || criteria.assertions < 0) {
+		return unsuitable(`assertions=${String(criteria.assertions)}`)
+	}
+	const integrity = manifest.sourceIntegrity
+	if (integrity.conserved !== true) return unsuitable("subject content was not conserved")
+	if (integrity.violationCount !== 0) return unsuitable(`source_integrity_violations=${String(integrity.violationCount)}`)
+	if (integrity.preExecutionDigest !== integrity.postExecutionDigest) {
+		return unsuitable("pre/post-execution subject digests disagree")
+	}
+	if (manifest.producerCause !== null) return unsuitable(`producer_cause=${String(manifest.producerCause)}`)
+	if (!manifest.artifacts.some((artifact) => artifact?.kind === CSQ_REQUIRED_ARTIFACT_KIND)) {
+		// A PASS without the check's own structured result artifact has no evidence
+		// behind the claim: the mandatory artifact is part of the qualification.
+		return { cause: "required_artifact_absent", detail: `kind=${CSQ_REQUIRED_ARTIFACT_KIND}` }
+	}
 	return null
 }
 
@@ -1584,11 +2005,20 @@ export function validateCommittedSubjectQualificationEvidence(input: {
 	readonly manifestPath: string
 	readonly expectation?: CommittedSubjectEvidenceExpectation
 }): CommittedSubjectEvidenceValidation {
+	let bytes: Buffer
 	let raw: string
 	try {
-		raw = readFileSync(input.manifestPath, "utf8")
+		bytes = readFileSync(input.manifestPath)
+		raw = bytes.toString("utf8")
 	} catch (error) {
 		return refusedValidation("manifest_missing", error instanceof Error ? error.message : String(error), null)
+	}
+	// THE ANCHOR CHECK COMES FIRST. A trusted digest the workload could not rewrite is
+	// the only thing that distinguishes AUTHENTIC evidence from self-consistent bytes.
+	const expectation = input.expectation ?? {}
+	const manifestSha256 = createHash("sha256").update(bytes).digest("hex")
+	if (expectation.manifestSha256 !== undefined && manifestSha256 !== expectation.manifestSha256) {
+		return refusedValidation("manifest_not_host_bound", manifestSha256, null)
 	}
 	let parsed: unknown
 	try {
@@ -1603,7 +2033,6 @@ export function validateCommittedSubjectQualificationEvidence(input: {
 	const shapeProblem = inspectEvidenceManifestShape(manifest)
 	if (shapeProblem !== null) return refusedValidation("manifest_shape_invalid", shapeProblem, manifest)
 
-	const expectation = input.expectation ?? {}
 	if (expectation.invocationId !== undefined && manifest.qualificationInvocationId !== expectation.invocationId) {
 		return refusedValidation("invocation_mismatch", manifest.qualificationInvocationId, manifest)
 	}
@@ -1626,10 +2055,7 @@ export function validateCommittedSubjectQualificationEvidence(input: {
 	if (expectation.checkId !== undefined && manifest.checkId !== expectation.checkId) {
 		return refusedValidation("check_mismatch", manifest.checkId, manifest)
 	}
-	if (
-		expectation.checkDefinitionDigest !== undefined &&
-		manifest.checkDefinitionDigest !== expectation.checkDefinitionDigest
-	) {
+	if (expectation.checkDefinitionDigest !== undefined && manifest.checkDefinitionDigest !== expectation.checkDefinitionDigest) {
 		return refusedValidation("check_mismatch", manifest.checkDefinitionDigest, manifest)
 	}
 
@@ -1658,5 +2084,20 @@ export function validateCommittedSubjectQualificationEvidence(input: {
 	if (manifest.producerOutcome !== "pass") {
 		return refusedValidation("outcome_not_pass", manifest.producerOutcome, manifest)
 	}
-	return { valid: true, cause: null, detail: null, manifest }
+	// The outcome STRING is not evidence for itself: the manifest's own recorded
+	// facts must independently support PASS before this evidence may be used.
+	const ineligibility = inspectPassEligibility(manifest)
+	if (ineligibility !== null) {
+		return refusedValidation(ineligibility.cause, ineligibility.detail, manifest)
+	}
+	// CONSISTENCY IS ESTABLISHED. AUTHENTICITY exists only when the caller supplied an
+	// anchor the workload could not rewrite; without one this evidence is consistent
+	// but NON-AUTHORITATIVE.
+	return {
+		valid: true,
+		cause: null,
+		detail: null,
+		manifest,
+		authority: expectation.manifestSha256 === undefined ? "non_authoritative" : "authoritative",
+	}
 }

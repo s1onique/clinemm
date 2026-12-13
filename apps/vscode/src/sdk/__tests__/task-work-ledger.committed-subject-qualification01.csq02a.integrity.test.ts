@@ -19,6 +19,7 @@
  */
 
 import { execFileSync } from "node:child_process"
+import { createHash } from "node:crypto"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
@@ -27,8 +28,12 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest"
 import { CommandJobManager } from "../command-job-manager"
 import {
 	defineCommittedSubjectCheck,
+	disposeCommittedSubjectRoot,
+	materializeCommittedSubject,
+	resolveCommittedSubject,
 	runCommittedSubjectQualification,
 	validateCommittedSubjectQualificationEvidence,
+	verifyMaterializedSubject,
 } from "../task-work-ledger/committed-subject-qualification"
 
 const CORRECT_IMPLEMENTATION = "export function add(left: number, right: number): number {\n\treturn left + right\n}\n"
@@ -38,11 +43,7 @@ const TEST_FILE =
 const BUN_EXECUTABLE = (() => {
 	const versions = process.versions as Record<string, string | undefined>
 	if (versions.bun !== undefined) return process.execPath
-	const candidates = [
-		path.join(process.env.HOME ?? "", ".bun", "bin", "bun"),
-		"/usr/local/bin/bun",
-		"/opt/homebrew/bin/bun",
-	]
+	const candidates = [path.join(process.env.HOME ?? "", ".bun", "bin", "bun"), "/usr/local/bin/bun", "/opt/homebrew/bin/bun"]
 	const found = candidates.find((candidate) => fs.existsSync(candidate))
 	if (found === undefined) throw new Error("the CSQ-02A integrity witnesses require a bun runtime")
 	return found
@@ -255,7 +256,11 @@ describe("C16 — repository conservation", () => {
 			{ "src/calc.ts": CORRECT_IMPLEMENTATION, "test/calc.test.ts": TEST_FILE },
 			"the correct implementation",
 		)
-		const failingCommit = commitFiles(repository, { "src/calc.ts": "export function add(): number {\n\treturn 0\n}\n" }, "wrong")
+		const failingCommit = commitFiles(
+			repository,
+			{ "src/calc.ts": "export function add(): number {\n\treturn 0\n}\n" },
+			"wrong",
+		)
 		// Restore the checkout to the passing commit, and leave ONE untracked fixture
 		// file the operator owns.
 		git(repository, ["reset", "-q", "--hard", passingCommit])
@@ -346,4 +351,263 @@ describe("C19 / C20 — authority conservation", () => {
 		// And the manifest it produces states its own authority limits.
 		expect(typeof module.CSQ_PRODUCER_IDENTITY).toBe("string")
 	}, 30_000)
+})
+
+/**
+ * CSQ-02A-C1 / W1 — PASS ELIGIBILITY OF THE VALIDATOR.
+ *
+ * The CSQ-02A validator established that a manifest was SHAPED like a producer
+ * manifest and named the expected identities, then accepted any manifest whose
+ * `producerOutcome` string was `pass`. Because `producerOutcome` is one field of a
+ * record written by the same filesystem authority, a manifest whose OWN recorded
+ * facts contradict PASS was accepted as qualifying evidence.
+ *
+ * These witnesses use a REAL passing qualification (so nothing about the fixture
+ * is synthetic) and then rewrite only the facts under test. They discriminate the
+ * validator's decision, not the producer's execution.
+ */
+describe("C21 / C22 — the validator re-derives PASS from the manifest's own facts", () => {
+	/** Rewrite a real manifest with substituted top-level facts, keeping families intact. */
+	async function rewriteManifest(
+		invocationId: string,
+		mutate: (manifest: Record<string, unknown>) => Record<string, unknown>,
+	): Promise<string> {
+		const { result } = await producePassingQualification(invocationId)
+		expect(result.outcome).toBe("pass")
+		const manifestPath = result.evidence?.manifestPath ?? ""
+		const original = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as Record<string, unknown>
+		const rewritten = mutate(original)
+		const rewrittenPath = path.join(path.dirname(manifestPath), `${invocationId}.rewritten.json`)
+		fs.writeFileSync(rewrittenPath, `${JSON.stringify(rewritten, null, 2)}\n`)
+		return rewrittenPath
+	}
+
+	/**
+	 * C21: `producerOutcome = pass` while the execution record says the process
+	 * exited NON-ZERO, the criteria were NOT satisfied, and the subject content was
+	 * NOT conserved. The shape and the correlation identities are untouched.
+	 */
+	test("C21 a manifest whose own facts contradict PASS is refused", async () => {
+		const manifestPath = await rewriteManifest("inv-c21", (manifest) => ({
+			...manifest,
+			execution: {
+				...(manifest.execution as Record<string, unknown>),
+				terminalState: "exited",
+				exitCode: 1,
+				timeout: false,
+				cancelled: false,
+			},
+			checkCriteria: {
+				...(manifest.checkCriteria as Record<string, unknown>),
+				tests: 0,
+				failures: 1,
+				satisfied: false,
+			},
+			sourceIntegrity: {
+				...(manifest.sourceIntegrity as Record<string, unknown>),
+				conserved: false,
+				violationCount: 3,
+			},
+		}))
+		const original = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as Record<string, unknown>
+		const validation = validateCommittedSubjectQualificationEvidence({
+			manifestPath,
+			expectation: {
+				invocationId: "inv-c21",
+				commitOid: String(original.subjectCommitOid),
+				checkId: String(original.checkId),
+			},
+		})
+		expect(validation.valid).toBe(false)
+		expect(validation.cause).toBe("outcome_not_supported_by_manifest")
+	}, 120_000)
+
+	/**
+	 * C22: `producerOutcome = pass` with NO retained artifacts. The CSQ-02A artifact
+	 * loop executed zero iterations, so the mandatory structured-result artifact was
+	 * never required. A PASS without the check's own result artifact is not evidence.
+	 */
+	test("C22 a PASS manifest without the mandatory structured-result artifact is refused", async () => {
+		const manifestPath = await rewriteManifest("inv-c22", (manifest) => ({ ...manifest, artifacts: [] }))
+		const validation = validateCommittedSubjectQualificationEvidence({
+			manifestPath,
+			expectation: { invocationId: "inv-c22" },
+		})
+		expect(validation.valid).toBe(false)
+		expect(validation.cause).toBe("required_artifact_absent")
+	}, 120_000)
+})
+
+/**
+ * CSQ-02A-C1 / W3 — HONEST SOURCE INTEGRITY AND PUBLICATION.
+ *
+ * The CSQ-02A verifier iterated the COMMITTED manifest, so an extra file in the
+ * materialized workspace was invisible to it, and the producer could answer `pass`
+ * with `evidence: null` when the manifest could not be written. Both are corrected
+ * here at the production seams.
+ */
+describe("W3C1 — workspace contents and evidence publication", () => {
+	/**
+	 * C26 — AN ADDITIONAL WORKSPACE ENTRY IS A VIOLATION. The verifier must establish
+	 * that the workspace contains NOTHING BUT the committed tree, not merely that the
+	 * committed files are present.
+	 */
+	test("C26 an unexpected file in the materialized workspace is a violation", () => {
+		const repository = createRepository()
+		const commitOid = commitFiles(
+			repository,
+			{ "src/calc.ts": CORRECT_IMPLEMENTATION, "test/calc.test.ts": TEST_FILE },
+			"the correct implementation",
+		)
+		const resolved = resolveCommittedSubject({ repositoryRoot: repository, revision: commitOid })
+		expect(resolved.kind).toBe("resolved")
+		if (resolved.kind !== "resolved") return
+		const materialization = materializeCommittedSubject(resolved.subject)
+		expect(materialization.kind).toBe("materialized")
+		if (materialization.kind !== "materialized") return
+		const workspace = materialization.workspace
+		try {
+			// The untouched extraction is exactly the committed tree.
+			const pristine = verifyMaterializedSubject(workspace)
+			expect({ verified: pristine.verified, violations: pristine.violationCount }).toEqual({
+				verified: true,
+				violations: 0,
+			})
+
+			// An extra file the workload could have written during execution.
+			fs.writeFileSync(path.join(workspace.root, "test", "smuggled.test.ts"), "// unexpected\n")
+			const tampered = verifyMaterializedSubject(workspace)
+			expect(tampered.verified).toBe(false)
+			expect(tampered.violationCount).toBe(1)
+			expect(tampered.violations).toContainEqual({ path: "test/smuggled.test.ts", kind: "unexpected" })
+		} finally {
+			disposeCommittedSubjectRoot(path.resolve(workspace.root, ".."))
+		}
+	}, 60_000)
+
+	/**
+	 * C27 — AN UNPUBLISHED RESULT IS NOT A PASS. The manifest path is occupied by a
+	 * DIRECTORY, so the host's write must fail; the invocation then has no evidence
+	 * and must not report success.
+	 */
+	test("C27 a manifest that could not be published is not a PASS", async () => {
+		const repository = createRepository()
+		const commitOid = commitFiles(
+			repository,
+			{ "src/calc.ts": CORRECT_IMPLEMENTATION, "test/calc.test.ts": TEST_FILE },
+			"the correct implementation",
+		)
+		const evidenceDestination = fs.mkdtempSync(path.join(os.tmpdir(), "csq02a-int-pub-"))
+		tempRoots.push(evidenceDestination)
+		// A directory where the manifest file must be written: EISDIR, deterministically.
+		fs.mkdirSync(path.join(evidenceDestination, "inv-c27.committed-subject-qualification.json"))
+		const manager = new CommandJobManager({ maxExecutionDeadlineMs: 60_000, maxWaitBudgetMs: 60_000 })
+		managers.push(manager)
+		const result = await runCommittedSubjectQualification({
+			invocationId: "inv-c27",
+			taskId: "task-c27",
+			repositoryRoot: repository,
+			revision: commitOid,
+			check: checkDefinition(),
+			manager,
+			evidenceDestination,
+			waitBudgetMs: 60_000,
+		})
+		// The execution itself really succeeded...
+		expect(result.execution?.exitCode).toBe(0)
+		expect(result.checkResult?.tests).toBe(1)
+		// ...but a claim with no published evidence is not a qualification.
+		expect(result.evidence).toBeNull()
+		expect(result.outcome).toBe("invalid_evidence")
+		expect(result.cause).toBe("evidence_manifest_not_published")
+	}, 120_000)
+
+	/**
+	 * C28 — THE RECORD NAMES ITS EXACT SCOPE. The conservation claim covers the two
+	 * ENDPOINTS of the execution window; it never claims continuous integrity.
+	 */
+	test("C28 the source-integrity record states its narrowed scope", async () => {
+		const { result } = await producePassingQualification("inv-c28")
+		expect(result.outcome).toBe("pass")
+		expect(result.sourceIntegrity?.scope).toBe("pre_post_endpoint_comparison")
+		expect(result.sourceIntegrity?.continuousIntegrity).toBe("NOT_ESTABLISHED")
+		const manifest = JSON.parse(fs.readFileSync(result.evidence?.manifestPath ?? "", "utf8")) as {
+			sourceIntegrity: { scope: string; continuousIntegrity: string }
+		}
+		expect(manifest.sourceIntegrity.scope).toBe("pre_post_endpoint_comparison")
+		expect(manifest.sourceIntegrity.continuousIntegrity).toBe("NOT_ESTABLISHED")
+	}, 120_000)
+})
+
+/**
+ * CSQ-02A-C1 / W5 — THE EVIDENCE TRUST BOUNDARY.
+ *
+ * The workload and the host share filesystem authority, so a manifest and its
+ * artifacts can be edited TOGETHER and stay internally consistent. Content identity
+ * is therefore not authenticity. The producer says so about itself, and a consumer
+ * can only upgrade a bundle to authoritative by validating it against an anchor the
+ * host recorded independently.
+ */
+describe("W5C1 — evidence authenticity binding", () => {
+	/**
+	 * C30 — EVIDENCE MODIFIED TOGETHER WITH ITS DIGESTS is either refused by a
+	 * trusting-anchored consumer or explicitly classified non-authoritative.
+	 */
+	test("C30 evidence rewritten along with its recorded digests is not authoritative", async () => {
+		const { result } = await producePassingQualification("inv-c30")
+		expect(result.outcome).toBe("pass")
+		// The producer never claims authenticity for its own record.
+		expect(result.evidenceAuthority).toBe("NON_AUTHORITATIVE_UNBOUND")
+		expect(result.evidenceAuthorityCause).toBe("workload_shares_evidence_filesystem_authority")
+
+		const manifestPath = result.evidence?.manifestPath ?? ""
+		const trustedManifestSha256 = result.evidence?.manifestSha256 ?? ""
+		expect(trustedManifestSha256).toMatch(/^[0-9a-f]{64}$/)
+
+		// Baseline: bound to the trusted anchor, the evidence IS authoritative.
+		const baseline = validateCommittedSubjectQualificationEvidence({
+			manifestPath,
+			expectation: { manifestSha256: trustedManifestSha256 },
+		})
+		expect({ valid: baseline.valid, authority: baseline.authority }).toEqual({
+			valid: true,
+			authority: "authoritative",
+		})
+
+		// Now rewrite the artifact AND the manifest's digests for it, exactly as a
+		// workload with filesystem authority could.
+		const structured = result.evidence?.artifacts.find((artifact) => artifact.kind === "structured_result")
+		expect(structured).toBeDefined()
+		fs.appendFileSync(structured?.path ?? "", "\n<!-- rewritten together with the manifest -->\n")
+		const tamperedBytes = fs.readFileSync(structured?.path ?? "")
+		const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as {
+			artifacts: { path: string; byteSize: number; sha256: string }[]
+		}
+		manifest.artifacts = manifest.artifacts.map((artifact) =>
+			artifact.path === structured?.path
+				? {
+						...artifact,
+						byteSize: tamperedBytes.length,
+						sha256: createHash("sha256").update(tamperedBytes).digest("hex"),
+					}
+				: artifact,
+		)
+		fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
+
+		// Consistency alone still holds: this is exactly why it cannot be authority.
+		const unbound = validateCommittedSubjectQualificationEvidence({ manifestPath })
+		expect({ valid: unbound.valid, authority: unbound.authority }).toEqual({
+			valid: true,
+			authority: "non_authoritative",
+		})
+
+		// The anchor the workload could not rewrite refuses the rewritten bundle.
+		const bound = validateCommittedSubjectQualificationEvidence({
+			manifestPath,
+			expectation: { manifestSha256: trustedManifestSha256 },
+		})
+		expect(bound.valid).toBe(false)
+		expect(bound.cause).toBe("manifest_not_host_bound")
+		expect(bound.authority).toBe("non_authoritative")
+	}, 120_000)
 })
