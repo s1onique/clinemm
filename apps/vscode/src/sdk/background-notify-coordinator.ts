@@ -6282,6 +6282,22 @@ export class BackgroundNotifyCoordinator {
 			// notify-owned jobIds' wake authorities are settled.
 			if (discardedWake || !this.options.discardQueuedWake) {
 				this.wakeAuthoritySettledJobIds.add(input.jobId)
+				// ACT-CLINEMM-TERMINAL-WAKE-SETTLEMENT-RACE-01 AMENDMENT A1
+				// (TWSR-01/A1, W1-A): the canonical observation DEFINITIVELY
+				// discarded the (possibly already-landed) wake — the queue
+				// entry was removed, so no wake-driven turn can fire. That
+				// is the authoritative supersession. Clear the
+				// dispatch-requested state here so a transport
+				// acknowledgement that arrives LATER cannot re-promote this
+				// already-discarded wake to "delivered": `markWakeDelivered`
+				// is guarded on `wakeDispatchRequestedJobIds`, so the late
+				// ack settles the obligation credit exactly once WITHOUT
+				// granting delivered authority. Without this, the ack's
+				// `not_found` fall-through conflated "definitively discarded
+				// by the canonical observation" with "drained into a running
+				// turn" and suppressed the originating turn's completion
+				// (cardinality 0) for a result it had already consumed.
+				this.wakeDispatchRequestedJobIds.delete(input.jobId)
 			}
 		}
 

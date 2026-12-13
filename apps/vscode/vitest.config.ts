@@ -360,6 +360,16 @@ export default defineConfig({
 			// Excluded here to keep the base config's @cline/core stub
 			// alias in scope (the bridge config owns this test).
 			"src/sdk/__tests__/terminal-wake-queue-consumer-probe01.twqc01.test.ts",
+			// ACT-CLINEMM-TERMINAL-WAKE-SETTLEMENT-RACE-01 AMENDMENT A1
+			// (TWSR-01/A1) W1-B: the real production host queue / dequeue seam
+			// discriminator. Imports the REAL `PendingPromptsController` via
+			// the `@cline-internal/core/.../pending-prompt-service` alias,
+			// which this base config does not provide (the base `@cline/core`
+			// alias points at the vitest stub). Runs under
+			// `vitest.config.twsr01-a1.ts`. Excluded here to keep the base
+			// config's @cline/core stub alias in scope (mirror entry in
+			// `tsconfig.json`; the RBE01 invariant).
+			"src/sdk/__tests__/terminal-wake-settlement-race01-a1-hostqueue.twsr01a1h.test.ts",
 			// ACT-CLINEMM-P0-POST-TERMINAL-WORKING-CANCEL-REPRO01-CORRECTION01
 			// -PROMPT-ORIGIN01 / B2PO01: the B2 prompt-origin verification
 			// probe. Drives the REAL `PendingPromptsController` (the real
