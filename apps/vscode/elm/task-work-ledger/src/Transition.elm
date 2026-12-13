@@ -973,6 +973,10 @@ selectItem payload model =
                                                     (\target ->
                                                         { target
                                                             | state = InProgress
+                                                            -- AOF-01 (W3): taking the quantum ends
+                                                            -- the waiting window, so any request
+                                                            -- identity is consumed with it.
+                                                            , pendingRequestRevision = Nothing
                                                             , updatedRevision = m.revision + 1
                                                             -- ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01:
                                                             -- this allocation
@@ -1248,6 +1252,35 @@ replaceItem replacement items =
         items
 
 
+{- A verification-request identity is meaningful ONLY while the item is
+   `AwaitingVerification`.
+
+   ACT-CLINEMM-ASSURANCE-OBLIGATION-FEASIBILITY-01 (AOF-01, W3).
+
+   `pendingRequestRevision` binds an attestation to the EXACT request the item
+   issued, so it must not outlive the waiting window it identifies. Before this
+   correction the identity was cleared only when a VERDICT was applied
+   (`consumeVerification`) or an attestation committed, so any other transition
+   that returned the item to engineering (`select_item` -> `InProgress`,
+   `block_item` -> `Blocked`, `unblock_item` -> `Pending`, `withdraw_item` ->
+   `Withdrawn`) left a STALE identity behind.
+
+   That stale identity was not inert: it made semantic settlement UNSATISFIABLE.
+   `attest_completion` opens a fresh request only when no identity is present,
+   and the kernel admits an attestation only from `AwaitingVerification`; with a
+   stale identity and a non-awaiting state BOTH were refused, so a legitimately
+   authorized semantic obligation could never settle and its refusal prescribed
+   an impossible retry. It also produced a DURABLE contradiction — an item that
+   owns the quantum while carrying an outstanding request — which the host's own
+   `snapshotValid` refuses, so such a ledger could not even be restored.
+
+   Leaving the awaiting window therefore CONSUMES the request: every transition
+   below clears `pendingRequestRevision` when it moves the item out of
+   `AwaitingVerification`. Nothing is granted — a fresh request, and its own
+   evidence-backed attestation, are still required.
+-}
+
+
 {-| The only states a quantum boundary may leave an item in. `AwaitingVerification`
 survives a yield (the request stands); everything else is unfinished work.
 -}
@@ -1398,6 +1431,9 @@ blockItem payload model =
                                         { target
                                             | state = Blocked
                                             , blockers = appendUnique target.blockers payload.blockers
+                                            -- AOF-01 (W3): a blocked item is not awaiting a
+                                            -- host verdict, so the request identity is consumed.
+                                            , pendingRequestRevision = Nothing
                                             , updatedRevision = m.revision + 1
                                         }
                                     )
@@ -1437,6 +1473,12 @@ unblockItem payload model =
                                     (\target ->
                                         { target
                                             | blockers = remaining
+                                            -- AOF-01 (W3): an unblocked item is no longer
+                                            -- awaiting a host verdict. This also conserves the
+                                            -- invariant for an ALREADY-COMMITTED snapshot that
+                                            -- carries a blocked item with a stale request
+                                            -- identity (the durable record is never rewritten).
+                                            , pendingRequestRevision = Nothing
                                             , state =
                                                 if List.isEmpty remaining then
                                                     Pending
@@ -1747,6 +1789,9 @@ withdrawItem payload model =
                                         { target
                                             | state = Withdrawn
                                             , withdrawalReason = Just payload.reason
+                                            -- AOF-01 (W3): a withdrawn item will never receive a
+                                            -- host verdict, so the request identity is consumed.
+                                            , pendingRequestRevision = Nothing
                                             , updatedRevision = m.revision + 1
                                         }
                                     )
