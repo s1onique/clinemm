@@ -35,9 +35,12 @@ import { createHash } from "node:crypto"
 import { TWL_QUALIFICATION_EXECUTABLE_REQUIRED } from "./contracts"
 import type { TaskWorkLedgerCoordinator } from "./coordinator"
 import {
+	consumeLocalWorkingCopyQualification,
 	hasAuthorizedLocalCheckCapability,
+	TWL_LOCAL_QUALIFICATION_PRODUCER_IDENTITY,
 	TWL_LOCAL_QUALIFICATION_SCHEME,
 	type TWLAuthorizedLocalCheck,
+	type TWLLocalQualificationReceipt,
 } from "./local-working-copy-qualification"
 
 /** The binding scheme. Bumping it invalidates every earlier binding. */
@@ -192,4 +195,108 @@ export function bindLocalQualificationToCommittedRequirement(
 	BINDINGS.add(binding)
 	BOUND_CHECKS.set(binding, input.check)
 	return { kind: "bound", binding }
+}
+
+/** The inputs a host supplies to consume a bound local receipt. */
+export interface TWLLocalQualificationConsumptionRequest {
+	readonly coordinator: TaskWorkLedgerCoordinator
+	readonly binding: TWLLocalQualificationBinding
+	/** The run-scoped receipt the local producer minted. */
+	readonly receipt: TWLLocalQualificationReceipt
+	readonly workspaceRoot: string
+}
+
+/** Why a consumption produced no qualification. */
+export type TWLLocalConsumptionRefusalReason =
+	| "binding_unverified"
+	| "workspace_mismatch"
+	| "receipt_incomplete"
+	| "kernel_refused"
+	| TWLLocalRefusalReasonAlias
+
+/** The LQS consumer's own refusal vocabulary, re-exported for the caller. */
+type TWLLocalRefusalReasonAlias =
+	ReturnType<typeof consumeLocalWorkingCopyQualification> extends {
+		accepted: false
+		reason: infer R
+	}
+		? R
+		: never
+
+/** The outcome of consuming one bound local receipt. */
+export type TWLLocalQualificationConsumptionOutcome =
+	| { readonly kind: "accepted"; readonly qualificationStatus: "satisfied" }
+	| { readonly kind: "refused"; readonly reason: TWLLocalConsumptionRefusalReason; readonly detail?: string }
+
+/**
+ * Consume ONE genuine local pass receipt through the INCUMBENT completion
+ * authority.
+ *
+ * The receipt must be authentic (this module's producer minted it), bound to
+ * this task, this session, this workspace and this check, and FRESH against
+ * the live source. Only then is it handed to the SAME kernel transition the
+ * isolated producer uses (`record_qualification_evidence`), so the kernel
+ * remains the only authority that can call a task qualified.
+ *
+ * NO new completion authority is introduced: a refusal here leaves the kernel
+ * status exactly as it was, and the kernel's own
+ * `qualificationStatusFor`/`evaluate_completion` decision is unchanged.
+ */
+export async function consumeBoundLocalQualification(
+	request: TWLLocalQualificationConsumptionRequest,
+): Promise<TWLLocalQualificationConsumptionOutcome> {
+	// BINDING AUTHENTICITY: object identity, not shape.
+	if (!hasLocalQualificationBindingCapability(request.binding)) {
+		return { kind: "refused", reason: "binding_unverified" }
+	}
+	const check = resolveBoundLocalCheck(request.binding)
+	if (check === null) {
+		return { kind: "refused", reason: "binding_unverified" }
+	}
+	if (request.binding.workspaceRoot !== request.workspaceRoot) {
+		return { kind: "refused", reason: "workspace_mismatch", detail: request.binding.workspaceRoot }
+	}
+
+	// RUN-SCOPED APPLICABILITY, through the incumbent local consumer: identity,
+	// definition, outcome and freshness against the LIVE source.
+	const consumption = consumeLocalWorkingCopyQualification({
+		receipt: request.receipt,
+		taskId: request.binding.taskId,
+		sessionId: request.binding.sessionId,
+		workspaceRoot: request.binding.workspaceRoot,
+		check,
+		requiredAssurance: "LOCAL_ENGINEERING_CHECK",
+	})
+	if (!consumption.accepted) {
+		return { kind: "refused", reason: consumption.reason, detail: consumption.detail }
+	}
+
+	// THE EVIDENCE MUST NAME THE INVOCATION AND THE SUBJECT IT APPLIED TO.
+	const receipt = request.receipt
+	if (receipt.postSource === null || receipt.commandJobId === null) {
+		return { kind: "refused", reason: "receipt_incomplete" }
+	}
+
+	// THE SAME KERNEL TRANSITION THE ISOLATED PRODUCER USES. The host has
+	// already established applicability; the kernel records it and recomputes
+	// the qualification status from the CURRENT authority.
+	const outcome = await request.coordinator.recordQualificationEvidence({
+		predicateId: check.checkId,
+		predicateDefinitionDigest: check.definitionDigest,
+		subjectDigest: receipt.postSource.subjectDigest,
+		// A local working-copy check has no oracle fixture; the field names the
+		// assurance scope so the record stays distinguishable.
+		oracleDigest: "local-working-copy",
+		invocationId: receipt.commandJobId,
+		producerIdentity: TWL_LOCAL_QUALIFICATION_PRODUCER_IDENTITY,
+		outcome: "pass",
+	})
+	if (outcome.kind === "refused" || outcome.kind === "commit_failed") {
+		return {
+			kind: "refused",
+			reason: "kernel_refused",
+			detail: "violation" in outcome ? outcome.violation : outcome.kind,
+		}
+	}
+	return { kind: "accepted", qualificationStatus: "satisfied" }
 }

@@ -634,12 +634,29 @@ export function projectTerminalTelemetry(
 	const qualificationRequirement =
 		typeof snapshot.qualificationRequirement === "string" ? snapshot.qualificationRequirement : TWL_QUALIFICATION_NONE
 	const executableQualificationRequired = qualificationRequirement === TWL_QUALIFICATION_EXECUTABLE_REQUIRED
-	// No trusted executable evidence producer exists yet (EQI-03), so a task
-	// that requires executable qualification is UNPROVEN — never reported as
-	// satisfied, and never reported as failed.
-	const qualificationStatus: TWLQualificationStatus = executableQualificationRequired
-		? TWL_QUALIFICATION_STATUS_UNPROVEN
-		: TWL_QUALIFICATION_STATUS_NOT_REQUIRED
+	// ACT-CLINEMM-LOCAL-QUALIFICATION-AUTHORITY-INTEGRATION-01 (LQAI-01, W4):
+	// THE STATUS IS THE KERNEL'S DECISION, MIRRORED — not a hard-coded constant.
+	//
+	// This projection used to report `unproven` for EVERY qualification-required
+	// task, because no trusted producer existed when it was written. A trusted
+	// local producer now exists, so continuing to hard-code `unproven` would
+	// report a genuine, kernel-recorded pass as unproven and would keep
+	// `qualifiedSuccessAuthorized` permanently false.
+	//
+	// The rule mirrors `Domain.elm` `qualificationStatusFor` EXACTLY: the
+	// decision reads CURRENT AUTHORITY (`qualificationAuthority`), never the
+	// historical record, so a persisted or restored record alone cannot
+	// establish a satisfied requirement.
+	const projectedAuthority =
+		typeof snapshot.qualificationAuthority === "object" && snapshot.qualificationAuthority !== null
+			? (snapshot.qualificationAuthority as { readonly outcome?: unknown })
+			: null
+	const authorityOutcome = typeof projectedAuthority?.outcome === "string" ? projectedAuthority.outcome : null
+	const qualificationStatus: TWLQualificationStatus = !executableQualificationRequired
+		? TWL_QUALIFICATION_STATUS_NOT_REQUIRED
+		: authorityOutcome === "pass"
+			? TWL_QUALIFICATION_STATUS_SATISFIED
+			: TWL_QUALIFICATION_STATUS_UNPROVEN
 	// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
 	// (EQI-02): a QUALIFIED success requires the `satisfied` status. No trusted
 	// executable evidence producer exists yet (EQI-03), so today this is false

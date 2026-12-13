@@ -45,6 +45,20 @@ export interface TWLSnapshotJson {
 	 */
 	qualificationRequirement?: string
 	/**
+	 * ACT-CLINEMM-LOCAL-QUALIFICATION-AUTHORITY-INTEGRATION-01 (LQAI-01, W4):
+	 * the CURRENT qualification authority the kernel exported, which the host
+	 * projection mirrors instead of hard-coding `unproven`.
+	 *
+	 * It is `null`/absent when the kernel holds no current authority, and the
+	 * INDIVIDUAL RECORD is carried separately as `qualificationEvidence`, so a
+	 * persisted or restored history can never be read as current authority.
+	 */
+	qualificationAuthority?: {
+		readonly outcome?: string
+		readonly predicateId?: string
+		readonly subjectDigest?: string
+	} | null
+	/**
 	 * ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
 	 * -CORRECTION-01 (W1): the QUALIFICATION COVERAGE MARKER.
 	 *
