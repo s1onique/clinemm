@@ -64,6 +64,14 @@
  *     consults (`wakeAuthoritySettledJobIds`), observed here rather than
  *     re-executed. The suite witnesses the inputs of that conservation, it does
  *     not itself run the C10 commit seam.
+ *   - OBSOLETE-WAKE PREVENTION is conditional on the HOST INTERFACE SHAPE, and
+ *     the two shapes are witnessed separately instead of being collapsed:
+ *     ATWR-01L drives the REAL production session-host surface (synchronous
+ *     listing + synchronous queue mutation) and establishes ZERO admissions for
+ *     a confirmed-obsolete wake; ATWR-01K drives an INJECTED deferred deletion
+ *     (the shape an RPC/mirror host exposes) and establishes only that the
+ *     acknowledgement stays TRUTHFUL there. Neither witness claims more than it
+ *     measured.
  */
 
 import { existsSync, mkdtempSync, rmSync } from "node:fs"
@@ -1181,15 +1189,36 @@ describe("ACT-CLINEMM-ASYNC-TERMINAL-WAKE-RECONCILIATION-01 / ATWR-01 W1", () =>
 	}, 30_000)
 
 	// -----------------------------------------------------------------
-	// ATWR-01K — RECONCILIATION versus DISPATCH.
+	// ATWR-01K — RECONCILIATION versus DISPATCH, at an ARTIFICIALLY DEFERRED
+	// deletion boundary.
 	//
-	// Deterministic determination: while a supersession is OUTSTANDING the entry
-	// is still genuinely queued, so the INCUMBENT admission contract can consume
-	// it, and that admission is legitimate. What must NOT happen is a false
-	// acknowledgement afterwards: the supersession answers against the consumed
-	// queue, the host reports the NEGATIVE outcome, and no discarded authority is
-	// fabricated. No second scheduler, lock framework or notification registry is
-	// introduced — the incumbent contract is sufficient.
+	// ATWR-01/C3 CORRECTION OF THE QUALIFICATION CLAIM. The predecessor of this
+	// comment asserted that "admission while a supersession is outstanding is
+	// legitimate" as if it were the production contract. It is not, and the
+	// assertion was too weak in the direction that matters: it left the platform
+	// claiming that unconditional obsolete-wake prevention was UNPROVEN.
+	//
+	// The truth is boundary-dependent, and the boundary is the HOST INTERFACE
+	// SHAPE, not the runtime policy:
+	//
+	//   - ATWR-01K (this witness) holds the DELETE open across admission. That is
+	//     an INJECTED host shape (`makeDeferredDeleteSessionHost`), reachable only
+	//     by a host whose deletion genuinely crosses an asynchronous transport
+	//     boundary (e.g. an RPC-backed mirror host) AND whose queue stays
+	//     dispatchable meanwhile. There, the entry is genuinely still queued when
+	//     admission runs, and the only obligation that survives is TRUTHFULNESS:
+	//     the supersession answers against the consumed queue, the host reports
+	//     the NEGATIVE outcome, and no discarded authority is fabricated.
+	//   - ATWR-01L (below) drives the EXACT production session-host surface with NO
+	//     injected deferral and establishes the qualified production contract:
+	//     a supersession applied through the real
+	//     `LocalRuntimeHost.pendingPrompts` surface leaves NOTHING to admit, so a
+	//     confirmed-obsolete wake produces ZERO model invocations.
+	//
+	// Both witnesses are kept: 01K bounds the truthful-acknowledgement obligation
+	// for asynchronous host shapes, 01L establishes unconditional prevention for
+	// the production host. No second scheduler, lock framework or notification
+	// registry is introduced in either case.
 	// -----------------------------------------------------------------
 	it("ATWR-01K-RECONCILIATION: admission during an outstanding supersession stays truthful", async () => {
 		const gate: AgentGate = { busy: true }
@@ -1242,4 +1271,70 @@ describe("ACT-CLINEMM-ASYNC-TERMINAL-WAKE-RECONCILIATION-01 / ATWR-01 W1", () =>
 			await host.dispose()
 		}
 	}, 30_000)
+
+	describe("ATWR-01/C3 — production admission boundary (no injected deferral)", () => {
+		// -----------------------------------------------------------------
+		// ATWR-01L — THE PRODUCTION-SURFACE RACE.
+		//
+		// ATWR-01K establishes what happens when the DELETION is artificially held
+		// open past admission. It does NOT establish what the PRODUCTION host does,
+		// and the two are not the same contract:
+		//
+		//   `LocalRuntimeHost.pendingPrompts.list` is SYNCHRONOUS
+		//   (`local-runtime-host.ts:636` -> `PendingPromptsController.list`
+		//   -> `PendingPromptService.list`, an array), while `delete` is an
+		//   `async` wrapper around the SYNCHRONOUS `PendingPromptsController.delete`
+		//   mutation (`local-runtime-host.ts:637-638`). The removal is therefore
+		//   applied in the SAME JavaScript turn as the supersession request, and
+		//   only the RESULT is delivered asynchronously.
+		//
+		// This witness drives the EXACT production session-host surface
+		// (`makeSessionHostProxy` -> real `LocalRuntimeHost.pendingPrompts`) with NO
+		// deferred deletion, supersedes the queued wake while the session is still
+		// busy, and then PERMITS dispatch. The load-bearing question is whether the
+		// incumbent admission contract can still consume a wake whose supersession
+		// was already requested and applied.
+		//
+		// The qualified contract is admission cardinality, measured off the real
+		// `agent.run` / `agent.continue` spies: a superseded wake must produce ZERO
+		// model invocations.
+		// -----------------------------------------------------------------
+		it("ATWR-01L-PRODUCTION-RACE: a supersession applied on the real host surface leaves nothing to admit", async () => {
+			const gate: AgentGate = { busy: true }
+			const { host, modelInvocations } = await makeHost(gate)
+			const warn = vi.fn()
+			try {
+				const coordinator = makeCoordinator(host, "delivered", makeSessionHostProxy(host), { warn })
+				await enqueueQueuedWake(host, coordinator, JOB_ID)
+				expect((await queuedWakePrompts(host, JOB_ID)).length).toBe(1)
+
+				// Path B supersedes the queued wake through the REAL host surface.
+				coordinator.resolveObligation({
+					jobId: JOB_ID,
+					sessionId: SESSION_ID,
+					taskId: TASK_ID,
+					resolution: "canonical_status_observed",
+				})
+				await flush()
+
+				// The authoritative removal already happened, in the supersession turn.
+				expect((await queuedWakePrompts(host, JOB_ID)).length).toBe(0)
+
+				// The session becomes able to run AFTER the supersession: there is no
+				// obsolete wake left for the incumbent admission contract to consume.
+				gate.busy = false
+				await triggerDrain(host)
+				await flush()
+
+				expect({
+					invocations: modelInvocations(),
+					queued: (await queuedWakePrompts(host, JOB_ID)).length,
+					// A confirmed removal must never be reported as a negative outcome.
+					negativeOutcomeObserved: warn.mock.calls.some((call) => String(call[0]).includes("did not remove")),
+				}).toMatchObject({ invocations: 0, queued: 0, negativeOutcomeObserved: false })
+			} finally {
+				await host.dispose()
+			}
+		}, 30_000)
+	})
 })
