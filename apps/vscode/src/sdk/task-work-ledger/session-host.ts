@@ -2116,11 +2116,29 @@ async function runAuthorizedQualificationIfRequired(sessionId: string | undefine
 		// under evaluation NOW. The applicability check re-reads the live
 		// bytes, so a subject mutation between two completion-gate
 		// observations revokes the credit instead of preserving it.
+		// ACT-CLINEMM-COMMITTED-SUBJECT-QUALIFICATION-01 (CSQ-01, W0.2) — F24:
+		// THE APPLICABILITY RE-CHECK NAMES ITS PROFILE AND PRESERVES THE
+		// INCUMBENT CONTROL FLOW EXACTLY.
+		//
+		// `admitAuthorizedExecutablePredicate` no longer supplies an implicit
+		// experimental profile, so this admission must name one. The profile that
+		// actually admitted the predicate is the recorded demonstration's; when no
+		// demonstration is recorded NO profile admitted it, and `none` is the
+		// truthful value.
+		//
+		// That is not a reintroduced convenience: `none` is the ABSENCE of an
+		// admission, the producer refuses a positive qualification for it, and
+		// nothing is executed on this descriptor. It is used only for the identity
+		// comparison below (predicate id and definition digest), so the re-check
+		// behaves precisely as it did before — including the failure and
+		// revocation paths, which are entered whenever the recorded authority is a
+		// pass, exactly as before.
+		const demonstration = qualificationDemonstrations.get(sessionId)
 		const authority = model.qualificationAuthority as { outcome?: string } | null | undefined
 		if (authority?.outcome === "pass") {
 			const workspaceRoot = qualificationWorkspaceRoots.get(sessionId)
 			if (workspaceRoot !== undefined) {
-				const predicate = admitAuthorizedExecutablePredicate(sessionId)
+				const predicate = admitAuthorizedExecutablePredicate(sessionId, demonstration?.profile ?? "none")
 				const stillApplicable = isRecordedQualificationStillApplicable({
 					workspaceRoot,
 					predicate,
@@ -2167,7 +2185,6 @@ async function runAuthorizedQualificationIfRequired(sessionId: string | undefine
 		// So a workspace that merely CONTAINS the predicate's layout obtains no
 		// positive predicate authority here: the requirement stays in force and
 		// the qualification stays unproven, which is the truthful state.
-		const demonstration = qualificationDemonstrations.get(sessionId)
 		if (demonstration === undefined) return
 		// THE SELECTED PROFILE MUST STILL BE THE DEDICATED EXPERIMENT.
 		//

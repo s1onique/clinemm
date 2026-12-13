@@ -42,7 +42,11 @@ import { fileURLToPath } from "node:url"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
 import { CommandJobManager } from "../command-job-manager"
-import { bindSessionExecutionPolicy, resolveEffectiveExecutionPolicy } from "../task-work-ledger/activation-policy"
+import {
+	bindSessionExecutionPolicy,
+	resolveEffectiveExecutionPolicy,
+	TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE,
+} from "../task-work-ledger/activation-policy"
 import { TWL_QUALIFICATION_EXECUTABLE_REQUIRED } from "../task-work-ledger/contracts"
 import {
 	TWL_EXECUTABLE_PREDICATE_DEFINITION_DIGEST,
@@ -158,7 +162,7 @@ async function runPredicate(workspace: string, sessionId: string) {
 		sessionId,
 		workspaceRoot: workspace,
 		manager,
-		predicate: admitAuthorizedExecutablePredicate(sessionId),
+		predicate: admitAuthorizedExecutablePredicate(sessionId, TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE),
 		executionDeadlineMs: 120_000,
 		waitBudgetMs: 120_000,
 	})
@@ -210,7 +214,7 @@ describe("W5.2 — THE NECESSITY EXPERIMENT: THE EVIDENCE BINDING IS LOAD-BEARIN
 		const accepted = await consumeExecutableQualificationEvidence({
 			coordinator: ledger.coordinator,
 			evidence,
-			predicate: admitAuthorizedExecutablePredicate(sessionId),
+			predicate: admitAuthorizedExecutablePredicate(sessionId, TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE),
 			taskId: sessionId,
 			sessionId,
 			workspaceRoot: workspace,
@@ -250,7 +254,7 @@ describe("W5.2 — THE NECESSITY EXPERIMENT: THE EVIDENCE BINDING IS LOAD-BEARIN
 		const wrongSubject = await consumeExecutableQualificationEvidence({
 			coordinator: otherLedger.coordinator,
 			evidence: rebasedEvidence,
-			predicate: admitAuthorizedExecutablePredicate(otherSession),
+			predicate: admitAuthorizedExecutablePredicate(otherSession, TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE),
 			taskId: otherSession,
 			sessionId: otherSession,
 			workspaceRoot: otherWorkspace,
@@ -271,7 +275,7 @@ describe("W5.2 — THE NECESSITY EXPERIMENT: THE EVIDENCE BINDING IS LOAD-BEARIN
 		const foreignPredicate = await consumeExecutableQualificationEvidence({
 			coordinator: otherLedger.coordinator,
 			evidence: { ...rebasedEvidence, predicateId: "eqi03.some-other-predicate.v1" },
-			predicate: admitAuthorizedExecutablePredicate(otherSession),
+			predicate: admitAuthorizedExecutablePredicate(otherSession, TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE),
 			taskId: otherSession,
 			sessionId: otherSession,
 			workspaceRoot: otherWorkspace,
@@ -302,7 +306,7 @@ describe("W5.2 — THE NECESSITY EXPERIMENT: THE EVIDENCE BINDING IS LOAD-BEARIN
 				taskId: otherSession,
 				sessionId: otherSession,
 			},
-			predicate: admitAuthorizedExecutablePredicate(otherSession),
+			predicate: admitAuthorizedExecutablePredicate(otherSession, TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE),
 			taskId: otherSession,
 			sessionId: otherSession,
 			workspaceRoot: otherWorkspace,
@@ -333,7 +337,7 @@ describe("W5.1 — THE ADVERSARIAL SUBSTITUTION DISCRIMINATORS", () => {
 		const { consumeExecutableQualificationEvidence } = await import("../task-work-ledger/executable-qualification-consumer")
 		const evidence = await runPredicate(workspace, sessionId)
 		expect(evidence.outcome).toBe("pass")
-		const authorized = admitAuthorizedExecutablePredicate(sessionId)
+		const authorized = admitAuthorizedExecutablePredicate(sessionId, TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE)
 
 		// THE SUBSTITUTED ARGUMENT VECTOR. The evidence claims a definition
 		// digest other than the authorized one, so it is evidence for a
@@ -427,7 +431,7 @@ describe("W5.1 — THE ADVERSARIAL SUBSTITUTION DISCRIMINATORS", () => {
 		const replayed = await consumeExecutableQualificationEvidence({
 			coordinator: otherLedger.coordinator,
 			evidence,
-			predicate: admitAuthorizedExecutablePredicate(otherSession),
+			predicate: admitAuthorizedExecutablePredicate(otherSession, TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE),
 			taskId: otherSession,
 			sessionId: otherSession,
 			workspaceRoot: otherWorkspace,

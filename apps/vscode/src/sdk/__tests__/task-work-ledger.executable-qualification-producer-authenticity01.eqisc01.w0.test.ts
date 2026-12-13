@@ -40,6 +40,7 @@ import {
 	bindSessionExecutionPolicy,
 	clearSessionExecutionPolicy,
 	resolveEffectiveExecutionPolicy,
+	TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE,
 } from "../task-work-ledger/activation-policy"
 import { consumeExecutableQualificationEvidence } from "../task-work-ledger/executable-qualification-consumer"
 import {
@@ -145,7 +146,7 @@ async function produce(workspace: string, sessionId: string, manager: CommandJob
 		sessionId,
 		workspaceRoot: workspace,
 		manager,
-		predicate: admitAuthorizedExecutablePredicate(sessionId),
+		predicate: admitAuthorizedExecutablePredicate(sessionId, TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE),
 		executionDeadlineMs: 120_000,
 		waitBudgetMs,
 	})
@@ -160,7 +161,7 @@ async function consume(
 	return await consumeExecutableQualificationEvidence({
 		coordinator: binding.coordinator,
 		evidence,
-		predicate: admitAuthorizedExecutablePredicate(sessionId),
+		predicate: admitAuthorizedExecutablePredicate(sessionId, TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE),
 		taskId: sessionId,
 		sessionId,
 		workspaceRoot: workspace,

@@ -37,6 +37,7 @@ import {
 	bindSessionExecutionPolicy,
 	clearSessionExecutionPolicy,
 	resolveEffectiveExecutionPolicy,
+	TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE,
 } from "../task-work-ledger/activation-policy"
 import { TWL_QUALIFICATION_EXECUTABLE_REQUIRED } from "../task-work-ledger/contracts"
 import { consumeExecutableQualificationEvidence } from "../task-work-ledger/executable-qualification-consumer"
@@ -200,7 +201,7 @@ async function runPredicate(workspace: string, sessionId: string, manager: Comma
 		sessionId,
 		workspaceRoot: workspace,
 		manager,
-		predicate: admitAuthorizedExecutablePredicate(sessionId),
+		predicate: admitAuthorizedExecutablePredicate(sessionId, TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE),
 		executionDeadlineMs: 120_000,
 		waitBudgetMs: 120_000,
 	})
@@ -300,7 +301,7 @@ describe("EQI-03-C1 W1 — AUTHORITY COUNTEREXAMPLES", () => {
 		const accepted = await consumeExecutableQualificationEvidence({
 			coordinator: binding.coordinator,
 			evidence,
-			predicate: admitAuthorizedExecutablePredicate(sessionId),
+			predicate: admitAuthorizedExecutablePredicate(sessionId, TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE),
 			taskId: sessionId,
 			sessionId,
 			workspaceRoot: workspace,
@@ -373,7 +374,7 @@ describe("EQI-03-C1 W1 — AUTHORITY COUNTEREXAMPLES", () => {
 		const consumption = await consumeExecutableQualificationEvidence({
 			coordinator: binding.coordinator,
 			evidence,
-			predicate: admitAuthorizedExecutablePredicate(sessionId),
+			predicate: admitAuthorizedExecutablePredicate(sessionId, TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE),
 			taskId: sessionId,
 			sessionId,
 			workspaceRoot: workspace,
@@ -422,7 +423,7 @@ describe("EQI-03-C1 W1 — AUTHORITY COUNTEREXAMPLES", () => {
 		const consumption = await consumeExecutableQualificationEvidence({
 			coordinator: binding.coordinator,
 			evidence: substituted,
-			predicate: admitAuthorizedExecutablePredicate(sessionId),
+			predicate: admitAuthorizedExecutablePredicate(sessionId, TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE),
 			taskId: sessionId,
 			sessionId,
 			workspaceRoot: workspace,

@@ -37,6 +37,7 @@ import {
 	bindSessionExecutionPolicy,
 	clearSessionExecutionPolicy,
 	resolveEffectiveExecutionPolicy,
+	TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE,
 } from "../task-work-ledger/activation-policy"
 import { TWL_QUALIFICATION_EXECUTABLE_REQUIRED, TWL_QUALIFICATION_NONE } from "../task-work-ledger/contracts"
 import { consumeExecutableQualificationEvidence } from "../task-work-ledger/executable-qualification-consumer"
@@ -147,7 +148,7 @@ async function runPredicate(workspace: string, sessionId: string): Promise<TWLEx
 		sessionId,
 		workspaceRoot: workspace,
 		manager,
-		predicate: admitAuthorizedExecutablePredicate(sessionId),
+		predicate: admitAuthorizedExecutablePredicate(sessionId, TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE),
 		executionDeadlineMs: 120_000,
 		waitBudgetMs: 120_000,
 	})
@@ -173,7 +174,7 @@ describe("W3 — THE CONDITION-BOUND EVIDENCE CONSUMER", () => {
 		const consumption = await consumeExecutableQualificationEvidence({
 			coordinator: ledger.coordinator,
 			evidence,
-			predicate: admitAuthorizedExecutablePredicate(sessionId),
+			predicate: admitAuthorizedExecutablePredicate(sessionId, TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE),
 			taskId: sessionId,
 			sessionId,
 			workspaceRoot: workspace,
@@ -230,7 +231,7 @@ describe("W3 — THE CONDITION-BOUND EVIDENCE CONSUMER", () => {
 				exitCode: 0,
 				terminalState: "exited",
 			},
-			predicate: admitAuthorizedExecutablePredicate(sessionId),
+			predicate: admitAuthorizedExecutablePredicate(sessionId, TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE),
 			taskId: sessionId,
 			sessionId,
 			workspaceRoot: workspace,
@@ -253,7 +254,7 @@ describe("W3 — THE CONDITION-BOUND EVIDENCE CONSUMER", () => {
 
 		const evidence = await runPredicate(workspace, sessionId)
 		expect(evidence.outcome).toBe("pass")
-		const predicate = admitAuthorizedExecutablePredicate(sessionId)
+		const predicate = admitAuthorizedExecutablePredicate(sessionId, TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE)
 
 		// REPLAYED ACROSS TASKS: the observation belongs to another task.
 		const foreignTask = await consumeExecutableQualificationEvidence({
@@ -308,7 +309,7 @@ describe("W3 — THE CONDITION-BOUND EVIDENCE CONSUMER", () => {
 		// THE PREDICATE PASSES against subject A.
 		const evidence = await runPredicate(workspace, sessionId)
 		expect(evidence.outcome).toBe("pass")
-		const predicate = admitAuthorizedExecutablePredicate(sessionId)
+		const predicate = admitAuthorizedExecutablePredicate(sessionId, TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE)
 		const accepted = await consumeExecutableQualificationEvidence({
 			coordinator: ledger.coordinator,
 			evidence,
@@ -355,7 +356,7 @@ describe("W3 — THE CONDITION-BOUND EVIDENCE CONSUMER", () => {
 		const consumption = await consumeExecutableQualificationEvidence({
 			coordinator: ledger.coordinator,
 			evidence,
-			predicate: admitAuthorizedExecutablePredicate(sessionId),
+			predicate: admitAuthorizedExecutablePredicate(sessionId, TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE),
 			taskId: sessionId,
 			sessionId,
 			workspaceRoot: workspace,

@@ -43,7 +43,7 @@
 
 import { Logger } from "@/shared/services/Logger"
 import type { CommandJobManager } from "../command-job-manager"
-import { TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE, type TWLExecutableQualificationProfile } from "./activation-policy"
+import type { TWLExecutableQualificationProfile } from "./activation-policy"
 import {
 	admitPositiveQualification,
 	buildExecutablePredicateInvocation,
@@ -320,10 +320,27 @@ export interface TWLAuthorizedExecutablePredicate {
  * REQUIREMENT at task admission (in `session-host.ts`), and the host then
  * admits THIS predicate for that task. The model has no surface that could
  * name, alter or widen it.
+ *
+ * ACT-CLINEMM-COMMITTED-SUBJECT-QUALIFICATION-01 (CSQ-01, W0.2) — F24: THERE IS
+ * NO IMPLICIT PROFILE.
+ *
+ * The predecessor gave `profile` a default of
+ * `TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE`, so a caller that named
+ * NO authority obtained a POSITIVE experimental authorization. That is an
+ * implicit grant: the admission then claims an authorization nobody performed,
+ * and every containment guard that reads the admitted profile is satisfied by a
+ * default rather than by a decision.
+ *
+ * The profile is therefore REQUIRED. A caller must name the profile that
+ * actually admitted the predicate, so "who authorized this" is answered at the
+ * call site and cannot be answered by omission. Nothing about the requirement,
+ * the experimental profile or the containment guards changes: an explicitly
+ * experimental admission is exactly as capable as it was before, and an
+ * admission nobody authorized no longer exists.
  */
 export function admitAuthorizedExecutablePredicate(
 	taskId: string,
-	profile: TWLExecutableQualificationProfile = TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE,
+	profile: TWLExecutableQualificationProfile,
 ): TWLAuthorizedExecutablePredicate {
 	return {
 		predicateId: TWL_EXECUTABLE_PREDICATE_ID,

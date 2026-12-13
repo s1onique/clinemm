@@ -266,7 +266,7 @@ describe("EQI-SC-01 W2 — exact-subject execution", () => {
 			sessionId,
 			workspaceRoot: workspace,
 			manager,
-			predicate: admitAuthorizedExecutablePredicate(sessionId),
+			predicate: admitAuthorizedExecutablePredicate(sessionId, TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE),
 			executionDeadlineMs: 120_000,
 			waitBudgetMs: 120_000,
 		})
@@ -278,7 +278,7 @@ describe("EQI-SC-01 W2 — exact-subject execution", () => {
 		const consumption = await consumeExecutableQualificationEvidence({
 			coordinator: binding.coordinator,
 			evidence,
-			predicate: admitAuthorizedExecutablePredicate(sessionId),
+			predicate: admitAuthorizedExecutablePredicate(sessionId, TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE),
 			taskId: sessionId,
 			sessionId,
 			workspaceRoot: workspace,
@@ -299,7 +299,7 @@ describe("EQI-SC-01 W2 — exact-subject execution", () => {
 			sessionId,
 			workspaceRoot: workspace,
 			manager,
-			predicate: admitAuthorizedExecutablePredicate(sessionId),
+			predicate: admitAuthorizedExecutablePredicate(sessionId, TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE),
 			executionDeadlineMs: 120_000,
 			waitBudgetMs: 1,
 		})
@@ -325,7 +325,7 @@ describe("EQI-SC-01 W2 — exact-subject execution", () => {
 		const consumption = await consumeExecutableQualificationEvidence({
 			coordinator: binding.coordinator,
 			evidence: resumed,
-			predicate: admitAuthorizedExecutablePredicate(sessionId),
+			predicate: admitAuthorizedExecutablePredicate(sessionId, TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE),
 			taskId: sessionId,
 			sessionId,
 			workspaceRoot: workspace,

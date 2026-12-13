@@ -32,6 +32,7 @@ import { fileURLToPath } from "node:url"
 import { afterEach, beforeEach, describe, expect, test } from "vitest"
 
 import { CommandJobManager } from "../command-job-manager"
+import { TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE } from "../task-work-ledger/activation-policy"
 import {
 	computeSubjectIdentity,
 	TWL_EXECUTABLE_PREDICATE_DEFINITION_DIGEST,
@@ -167,7 +168,7 @@ async function evaluate(workspace: string, sessionId: string) {
 		maxWaitBudgetMs: 120_000,
 	})
 	managers.push(manager)
-	const predicate = admitAuthorizedExecutablePredicate(sessionId)
+	const predicate = admitAuthorizedExecutablePredicate(sessionId, TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE)
 	return await produceExecutableQualificationEvidence({
 		taskId: sessionId,
 		sessionId,

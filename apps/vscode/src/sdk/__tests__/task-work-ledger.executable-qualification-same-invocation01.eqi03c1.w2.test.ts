@@ -27,6 +27,7 @@ import {
 	bindSessionExecutionPolicy,
 	clearSessionExecutionPolicy,
 	resolveEffectiveExecutionPolicy,
+	TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE,
 } from "../task-work-ledger/activation-policy"
 import {
 	decideCompletionHoldDeadEndTermination,
@@ -160,7 +161,7 @@ async function runPredicateWithBudget(workspace: string, sessionId: string, mana
 		sessionId,
 		workspaceRoot: workspace,
 		manager,
-		predicate: admitAuthorizedExecutablePredicate(sessionId),
+		predicate: admitAuthorizedExecutablePredicate(sessionId, TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE),
 		executionDeadlineMs: 120_000,
 		waitBudgetMs,
 	})
@@ -249,7 +250,7 @@ describe("EQI-03-C1 W2 — SAME-INVOCATION RECOVERY", () => {
 		const consumption = await consumeExecutableQualificationEvidence({
 			coordinator: binding.coordinator,
 			evidence: resumed,
-			predicate: admitAuthorizedExecutablePredicate(sessionId),
+			predicate: admitAuthorizedExecutablePredicate(sessionId, TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE),
 			taskId: sessionId,
 			sessionId,
 			workspaceRoot: workspace,

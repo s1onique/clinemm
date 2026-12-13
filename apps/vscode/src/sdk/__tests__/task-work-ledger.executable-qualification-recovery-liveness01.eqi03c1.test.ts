@@ -39,6 +39,7 @@ import {
 	bindSessionExecutionPolicy,
 	clearSessionExecutionPolicy,
 	resolveEffectiveExecutionPolicy,
+	TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE,
 } from "../task-work-ledger/activation-policy"
 import { observeQualificationRecovery } from "../task-work-ledger/completion-hold-dead-end"
 import { TWL_QUALIFICATION_EXECUTABLE_REQUIRED } from "../task-work-ledger/contracts"
@@ -181,7 +182,7 @@ async function runPredicate(workspace: string, sessionId: string, manager: Comma
 		sessionId,
 		workspaceRoot: workspace,
 		manager,
-		predicate: admitAuthorizedExecutablePredicate(sessionId),
+		predicate: admitAuthorizedExecutablePredicate(sessionId, TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE),
 		executionDeadlineMs: 120_000,
 		waitBudgetMs: 120_000,
 	})
@@ -209,7 +210,7 @@ describe("EQI-03-C1 W3 — RECOVERY LIVENESS", () => {
 		const failingConsumption = await consumeExecutableQualificationEvidence({
 			coordinator: binding.coordinator,
 			evidence: failing,
-			predicate: admitAuthorizedExecutablePredicate(sessionId),
+			predicate: admitAuthorizedExecutablePredicate(sessionId, TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE),
 			taskId: sessionId,
 			sessionId,
 			workspaceRoot: workspace,
@@ -240,7 +241,7 @@ describe("EQI-03-C1 W3 — RECOVERY LIVENESS", () => {
 		const repairedConsumption = await consumeExecutableQualificationEvidence({
 			coordinator: binding.coordinator,
 			evidence: repaired,
-			predicate: admitAuthorizedExecutablePredicate(sessionId),
+			predicate: admitAuthorizedExecutablePredicate(sessionId, TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE),
 			taskId: sessionId,
 			sessionId,
 			workspaceRoot: workspace,
@@ -312,7 +313,7 @@ describe("EQI-03-C1 W3 — RECOVERY LIVENESS", () => {
 		const consumption = await consumeExecutableQualificationEvidence({
 			coordinator: binding.coordinator,
 			evidence,
-			predicate: admitAuthorizedExecutablePredicate(sessionId),
+			predicate: admitAuthorizedExecutablePredicate(sessionId, TWL_EXECUTABLE_QUALIFICATION_EXPERIMENTAL_PROFILE),
 			taskId: sessionId,
 			sessionId,
 			workspaceRoot: workspace,
