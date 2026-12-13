@@ -52,9 +52,9 @@
  * EVIDENCE CLASS: SYNTHETIC_REAL_PRODUCTION_SEAM (GREEN).
  */
 
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { join } from "node:path"
+import { dirname, join } from "node:path"
 import type {
 	AgentBeforeToolContext,
 	AgentModel,
@@ -76,6 +76,7 @@ import {
 	disposeTaskWorkLedgerBinding,
 	getTaskWorkLedgerBinding,
 	TASK_WORK_LEDGER_TOOL_NAME,
+	taskWorkLedgerCompletionGate,
 } from "../task-work-ledger/session-host"
 
 const ITEM = "w1"
@@ -640,4 +641,337 @@ describe("ACT-CLINEMM-TWL-EXECUTION-ADMISSION-01 / work-plane admission", () => 
 		// eslint-disable-next-line no-console
 		console.log("[WPA01/MIXED]", JSON.stringify(m, null, 2))
 	})
+
+	// ACT-CLINEMM-FINALIZATION-OBLIGATION-CONSERVATION-01 (FCA-02) — W1.
+	//
+	// ONE composed trajectory over the REAL AgentRuntime (scripted model
+	// transport only; NOT a simulated runtime). It reuses THIS fixture's
+	// production hook composition and real ledger tool. Sequence: implementation
+	// settles -> ownerless ordinary finalization DENIED with corrected guidance ->
+	// transport recovers via propose_breakdown + select -> dispatch finalizes ->
+	// host observes the receipt -> root host-verified -> the REAL completion gate
+	// authorizes and the kernel commits terminal `completed`.
+	it("FCA-02 W1 — ownerless finalization denied with corrected guidance, recovered via propose_breakdown + select, finalized through real dispatch, root host-verified, terminal completed committed", async () => {
+		process.env.CLINEMM_TWL_WORK_PLANE_ADMISSION = "1"
+		const sessionId = "SESSION-FCA02-W1-RUNTIME"
+		const moduleAbs = join(workspace, "module.txt")
+		const receiptAbs = join(workspace, "reports", "finalization-receipt.txt")
+		mkdirSync(dirname(receiptAbs), { recursive: true })
+		const IMPL_SOURCE = "export function deliver(): string {\n\treturn \"implementation\"\n}\n"
+		const RECEIPT = "GATE=PASS\n"
+		const DENIAL = TWL_WORK_PLANE_ADMISSION_DENIAL_PREFIX
+
+		const binding = await attachTaskWorkLedgerForStartedSession({
+			sessionId,
+			objective: OBJECTIVE,
+			mode: "act",
+			completionCondition: `exists:${receiptAbs}`,
+			sessionsDir,
+			workspaceRoots: [workspace],
+		})
+		expect(binding).not.toBeNull()
+		if (!binding) return
+		attached.add(sessionId)
+
+		const ledgerTool = createTaskWorkLedgerTool(binding)
+		let latestLedger: Record<string, unknown> | null = null
+		// biome-ignore lint/suspicious/noExplicitAny: the tool object is structurally typed
+		const originalLedgerExecute = (ledgerTool as any).execute.bind(ledgerTool)
+		// biome-ignore lint/suspicious/noExplicitAny: see above
+		;(ledgerTool as any).execute = async (input: unknown) => {
+			const output = await originalLedgerExecute(input)
+			const first = (Array.isArray(output) ? output[0] : output) as Record<string, unknown> | null
+			latestLedger = first ?? null
+			// eslint-disable-next-line no-console
+			console.log(
+				"[FCA02-W1 ledger]",
+				JSON.stringify({
+					op: first?.operation,
+					disposition: first?.disposition,
+					revision: first?.engineeringRevision,
+					active: first?.activeItemId,
+					hasItems: Array.isArray(first?.items),
+				}),
+			)
+			return output
+		}
+		const deliverTool = {
+			name: "deliver",
+			description: "Write the deliverable artifact to a path.",
+			inputSchema: {
+				type: "object",
+				properties: { path: { type: "string" }, content: { type: "string" } },
+				required: ["path", "content"],
+			},
+			execute: async (input: unknown) => {
+				const { path: target, content } = input as { path: string; content: string }
+				mkdirSync(dirname(target), { recursive: true })
+				writeFileSync(target, content)
+				return { ok: true, bytes: content.length }
+			},
+		}
+
+		const deliveries: Array<{ toolName: string; denied: boolean; reason: string }> = []
+		const baseHooks: AgentRuntimeHooks = { beforeTool: async () => undefined }
+		const productionHooks = composeTaskWorkLedgerBeforeTool(composeTaskWorkLedgerBeforeModel(baseHooks))
+		const observation = async (context: AgentBeforeToolContext) => {
+			const toolName = context.toolCall?.toolName ?? ""
+			const result = await productionHooks.beforeTool?.(context as never)
+			deliveries.push({
+				toolName,
+				denied: result?.skip === true,
+				reason: typeof result?.reason === "string" ? result.reason : "",
+			})
+			return result
+		}
+		const hooks = { ...productionHooks, beforeTool: observation }
+
+		// The transport decides ONLY from ordinary information: the last ledger
+		// tool result, and the guidance ACTUALLY delivered at the beforeTool seam.
+		const requests: AgentModelRequest[] = []
+		let w1seq = 0
+		const callTool = (name: string, input: unknown): AgentModelEvent[] => {
+			w1seq += 1
+			return toolCall(`w1-${w1seq}`, name, () => input)
+		}
+		const readLedger = () => {
+			const record = latestLedger
+			const rawItems = record?.items
+			if (!record || !Array.isArray(rawItems)) return null
+			const items: Record<string, string> = {}
+			for (const entry of rawItems as Array<Record<string, unknown>>) items[String(entry.itemId)] = String(entry.state)
+			const projection = record.projection as { revision?: number } | undefined
+			return {
+				revision: Number(record.engineeringRevision ?? projection?.revision ?? 0),
+				activeItemId: (record.activeItemId as string | null) ?? null,
+				items,
+			}
+		}
+		const decide = (): AgentModelEvent[] => {
+			const view = readLedger()
+			if (!view) return callTool(TASK_WORK_LEDGER_TOOL_NAME, { operation: "inspect", itemId: "root" })
+			const revision = view.revision
+			const twl = (input: Record<string, unknown>) => callTool(TASK_WORK_LEDGER_TOOL_NAME, input)
+
+			const impl = view.items.impl
+			if (!impl) {
+				return twl({
+					operation: "propose_breakdown",
+					expectedRevision: revision,
+					parentItemId: "root",
+					items: [
+						{ itemId: "impl", title: "deliver the implementation artifact", verificationCondition: `exists:${moduleAbs}` },
+					],
+				})
+			}
+			if (impl !== "verified") {
+				if (view.activeItemId === null) return twl({ operation: "select", itemId: "impl", expectedRevision: revision })
+				if (!existsSync(moduleAbs)) return callTool("deliver", { path: moduleAbs, content: IMPL_SOURCE })
+				return twl({ operation: "request_verification", itemId: "impl", expectedRevision: revision })
+			}
+
+			const finalize = view.items.finalize
+			if (!finalize) {
+				const delivered = deliveries.some((entry) => entry.denied && entry.reason.includes(DENIAL))
+				if (!delivered) return callTool("deliver", { path: receiptAbs, content: RECEIPT })
+				return twl({
+					operation: "propose_breakdown",
+					expectedRevision: revision,
+					parentItemId: "root",
+					items: [
+						{
+							itemId: "finalize",
+							title: "commit the deliverable and observe the acceptance receipt",
+							verificationCondition: `exists:${receiptAbs}`,
+						},
+					],
+				})
+			}
+			if (finalize !== "verified") {
+				if (view.activeItemId === null) return twl({ operation: "select", itemId: "finalize", expectedRevision: revision })
+				if (!existsSync(receiptAbs)) return callTool("deliver", { path: receiptAbs, content: RECEIPT })
+				return twl({ operation: "request_verification", itemId: "finalize", expectedRevision: revision })
+			}
+
+			if (view.items.root !== "verified") {
+				return twl({ operation: "request_verification", itemId: "root", expectedRevision: revision })
+			}
+			return finish("implementation settled, finalization committed, acceptance receipt observed; root requirement satisfied")
+		}
+		const model: AgentModel = {
+			async stream(request: AgentModelRequest) {
+				requests.push(request)
+				const events = decide()
+				return (async function* () {
+					for (const event of events) yield event
+				})()
+			},
+		}
+		const { AgentRuntime } = await import("@cline/agents")
+		// biome-ignore lint/suspicious/noExplicitAny: dynamically imported runtime constructor
+		const runtime = new (AgentRuntime as any)({ model, tools: [ledgerTool, deliverTool], hooks, sessionId })
+		// biome-ignore lint/suspicious/noExplicitAny: run() is the runtime's public entry point
+		const result = await (runtime as any).run(OBJECTIVE)
+		await settleCommittedState(binding)
+
+		// THE REAL COMPLETION AUTHORITY commits the terminal host phase. With the
+		// root host-verified and nothing outstanding it AUTHORIZES completion and
+		// the kernel records the terminal `completed` disposition.
+		const gate = await taskWorkLedgerCompletionGate(sessionId)
+		expect(gate).toBeUndefined()
+
+		const ledger = binding.coordinator.model()
+		const impl = ledger.items.find((item) => item.itemId === "impl")
+		const finalize = ledger.items.find((item) => item.itemId === "finalize")
+		const root = ledger.items.find((item) => item.itemId === "root")
+
+		// (a) Implementation work settled through a REAL host observation.
+		expect(impl?.state).toBe("verified")
+		// (b) Finalization was DECLARED + COMMITTED as work and dispatched for real.
+		expect(finalize).toBeDefined()
+		expect(finalize?.state).toBe("verified")
+		expect(readFileSync(receiptAbs, "utf8")).toBe(RECEIPT)
+		// (c) The ROOT requirement was host-verified.
+		expect(root?.state).toBe("verified")
+		// (d) The kernel committed the terminal `completed` disposition (host phase).
+		expect(ledger.status.kind).toBe("terminal")
+		expect(ledger.status.disposition).toBe("completed")
+		// (e) The REAL AgentRuntime reached its terminal `completed` run status.
+		expect(result).toBeDefined()
+		const runStatus = (result as { status?: string }).status
+		expect(runStatus).toBe("completed")
+
+		// THE CORRECTED GUIDANCE WAS ACTUALLY DELIVERED, naming the incumbent
+		// recovery rather than a premature conclusion.
+		const denial = deliveries.find((entry) => entry.denied && entry.reason.includes(DENIAL))
+		expect(denial, "no admission denial was delivered at the beforeTool seam").toBeDefined()
+		expect(denial?.reason).toContain("propose_breakdown")
+		expect(denial?.reason).toContain('open machine-checkable requirement "root"')
+		expect(denial?.reason).not.toContain("Conclude the run")
+		expect(denial?.reason).not.toContain("submit_and_exit")
+		// eslint-disable-next-line no-console
+		console.log("[FCA02-W1] runStatus=", runStatus, "denials=", JSON.stringify(deliveries.filter((d) => d.denied).map((d) => d.reason)))
+	}, 120_000)
+
+	// ACT-CLINEMM-FINALIZATION-OBLIGATION-CONSERVATION-01 (FCA-02) — W1
+	// DISCRIMINATOR. Same ownerless state, but the transport obeys the
+	// PREDECESSOR guidance ("Conclude the run through the existing completion
+	// authority") instead of the corrected recovery. The owed requirement stays
+	// UNSATISFIED and the REAL completion gate stays HELD — the guidance-dependent
+	// difference versus the primary trajectory (which recovers and completes).
+	it("FCA-02 W1 — DISCRIMINATOR: obeying the predecessor conclude-the-run guidance leaves the owed requirement unsatisfied and completion HELD", async () => {
+		process.env.CLINEMM_TWL_WORK_PLANE_ADMISSION = "1"
+		const sessionId = "SESSION-FCA02-W1-PREDECESSOR"
+		const moduleAbs = join(workspace, "module-pred.txt")
+		const receiptAbs = join(workspace, "reports", "pred-receipt.txt")
+		mkdirSync(dirname(receiptAbs), { recursive: true })
+		const binding = await attachTaskWorkLedgerForStartedSession({
+			sessionId,
+			objective: OBJECTIVE,
+			mode: "act",
+			completionCondition: `exists:${receiptAbs}`,
+			sessionsDir,
+			workspaceRoots: [workspace],
+		})
+		expect(binding).not.toBeNull()
+		if (!binding) return
+		attached.add(sessionId)
+
+		const ledgerTool = createTaskWorkLedgerTool(binding)
+		let latestLedger: Record<string, unknown> | null = null
+		// biome-ignore lint/suspicious/noExplicitAny: the tool object is structurally typed
+		const originalLedgerExecute = (ledgerTool as any).execute.bind(ledgerTool)
+		// biome-ignore lint/suspicious/noExplicitAny: see above
+		;(ledgerTool as any).execute = async (input: unknown) => {
+			const output = await originalLedgerExecute(input)
+			latestLedger = ((Array.isArray(output) ? output[0] : output) as Record<string, unknown> | null) ?? null
+			return output
+		}
+		const deliverTool = {
+			name: "deliver",
+			description: "Write the deliverable artifact to a path.",
+			inputSchema: {
+				type: "object",
+				properties: { path: { type: "string" }, content: { type: "string" } },
+				required: ["path", "content"],
+			},
+			execute: async (input: unknown) => {
+				const { path: target, content } = input as { path: string; content: string }
+				mkdirSync(dirname(target), { recursive: true })
+				writeFileSync(target, content)
+				return { ok: true, bytes: content.length }
+			},
+		}
+		let seq = 0
+		const callTool = (name: string, input: unknown): AgentModelEvent[] => {
+			seq += 1
+			return toolCall(`p-${seq}`, name, () => input)
+		}
+		const readLedger = () => {
+			const record = latestLedger
+			const rawItems = record?.items
+			if (!record || !Array.isArray(rawItems)) return null
+			const items: Record<string, string> = {}
+			for (const entry of rawItems as Array<Record<string, unknown>>) items[String(entry.itemId)] = String(entry.state)
+			const projection = record.projection as { revision?: number } | undefined
+			return {
+				revision: Number(record.engineeringRevision ?? projection?.revision ?? 0),
+				activeItemId: (record.activeItemId as string | null) ?? null,
+				items,
+			}
+		}
+		const decide = (): AgentModelEvent[] => {
+			const view = readLedger()
+			if (!view) return callTool(TASK_WORK_LEDGER_TOOL_NAME, { operation: "inspect", itemId: "root" })
+			const revision = view.revision
+			const twl = (input: Record<string, unknown>) => callTool(TASK_WORK_LEDGER_TOOL_NAME, input)
+			const impl = view.items.impl
+			if (!impl) {
+				return twl({
+					operation: "propose_breakdown",
+					expectedRevision: revision,
+					parentItemId: "root",
+					items: [
+						{ itemId: "impl", title: "deliver the implementation artifact", verificationCondition: `exists:${moduleAbs}` },
+					],
+				})
+			}
+			if (impl !== "verified") {
+				if (view.activeItemId === null) return twl({ operation: "select", itemId: "impl", expectedRevision: revision })
+				if (!existsSync(moduleAbs)) return callTool("deliver", { path: moduleAbs, content: "impl\n" })
+				return twl({ operation: "request_verification", itemId: "impl", expectedRevision: revision })
+			}
+			// THE PREDECESSOR GUIDANCE: "Conclude the run through the existing
+			// completion authority." A transport that obeys it CONCLUDES here — and
+			// the owed root requirement is left unsatisfied.
+			return finish("concluded per the predecessor guidance; run complete")
+		}
+		const model: AgentModel = {
+			async stream() {
+				const events = decide()
+				return (async function* () {
+					for (const event of events) yield event
+				})()
+			},
+		}
+		const baseHooks: AgentRuntimeHooks = { beforeTool: async () => undefined }
+		const hooks = composeTaskWorkLedgerBeforeTool(composeTaskWorkLedgerBeforeModel(baseHooks))
+		const { AgentRuntime } = await import("@cline/agents")
+		// biome-ignore lint/suspicious/noExplicitAny: dynamically imported runtime constructor
+		const runtime = new (AgentRuntime as any)({ model, tools: [ledgerTool, deliverTool], hooks, sessionId })
+		// biome-ignore lint/suspicious/noExplicitAny: run() is the runtime's public entry point
+		await (runtime as any).run(OBJECTIVE)
+		await settleCommittedState(binding)
+
+		const ledger = binding.coordinator.model()
+		// The requirement was NEVER satisfied: no receipt, no finalization work.
+		expect(existsSync(receiptAbs)).toBe(false)
+		expect(ledger.items.find((item) => item.itemId === "finalize")).toBeUndefined()
+		expect(ledger.items.find((item) => item.itemId === "root")?.state).not.toBe("verified")
+		// The REAL completion authority HOLDS: concluding cannot satisfy the
+		// requirement that the predecessor guidance told it to skip.
+		const gate = await taskWorkLedgerCompletionGate(sessionId)
+		expect(typeof gate).toBe("string")
+		expect(ledger.status.kind).not.toBe("terminal")
+	}, 120_000)
 })

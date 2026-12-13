@@ -445,15 +445,31 @@ export function probeTwlEligibleWork(snapshot: {
 }
 
 /**
- * ACT-CLINEMM-FINALIZATION-OBLIGATION-CONSERVATION-01 (FCA-02) — THE TRUSTED
- * REQUIREMENT A COORDINATING ROOT STILL OWES.
+ * ACT-CLINEMM-FINALIZATION-OBLIGATION-CONSERVATION-01 (FCA-02) — THE OPEN
+ * MACHINE-CHECKABLE REQUIREMENT A COORDINATING ROOT STILL OWES.
  *
  * `probeTwlEligibleWork` deliberately SKIPS a root that has committed children,
  * because such a root is a non-selectable coordinating parent. That is correct
  * for ELIGIBILITY. It also means the probe can answer `all_obligations_settled`
- * while the ROOT itself is still OPEN and still owes an UNSATISFIED
+ * while the ROOT itself is still OPEN and still carries an UNSATISFIED
  * host-observable condition — the kernel holds completion on exactly that
  * (`hold_parent_completion`).
+ *
+ * WHAT THIS ESTABLISHES, AND WHAT IT DOES NOT
+ * --------------------------------------------
+ * The only fact this reads is the SHAPE of a committed condition: the item is
+ * OPEN and its condition declares MACHINE intent (the reserved `exists:` /
+ * `structure:` prefix). That is enough to say the ledger still owes a
+ * requirement only the HOST can observe.
+ *
+ * It is NOT evidence that the OPERATOR authorized that requirement. A
+ * machine-condition prefix is model-AUTHORABLE (a proposed item can carry
+ * `exists:`), so this function must never claim the requirement is "trusted" or
+ * operator-authored. No committed provenance field distinguishes an
+ * operator-declared condition from a model-declared one, and this module
+ * deliberately introduces none. The rendered denial therefore describes an OPEN
+ * MACHINE-CHECKABLE requirement — which is exactly what is established — and
+ * makes no stronger provenance claim.
  *
  * Denying ordinary work in that state is CORRECT: nothing owns the quantum.
  * What is NOT correct is telling the model that "every recorded obligation is
@@ -468,14 +484,14 @@ export function probeTwlEligibleWork(snapshot: {
  * for every other task:
  *   - the item is OPEN (never verified / attested / withdrawn / decomposed);
  *   - it carries a RESERVED MACHINE condition (`exists:` / `structure:`), which
- *     is precisely an explicitly applicable, HOST-OBSERVABLE requirement.
- * A task whose condition is semantic (model-authored) keeps the incumbent text
- * exactly, so legacy behaviour is unchanged.
+ *     is precisely a HOST-OBSERVABLE requirement.
+ * A task whose condition is semantic (model-authored prose) keeps the incumbent
+ * text exactly, so legacy behaviour is unchanged.
  *
  * This reads the kernel's already-committed contract. It establishes no
  * authority, admits nothing, and can never authorize a completion.
  */
-function findOwedTrustedRequirement(snapshot: {
+function findOpenMachineCheckableRequirement(snapshot: {
 	readonly items: readonly {
 		readonly itemId: string
 		readonly state: string
@@ -526,14 +542,14 @@ export function decideWorkPlaneAdmission(input: {
 	let owner: string | null
 	let eligibleWork: TWLEligibleWorkProbe = "unknown"
 	// FCA-02: a settled LEDGER is not a settled REQUIREMENT. A coordinating root
-	// is skipped by the eligibility probe, so the owed trusted requirement must
-	// be read from the committed model in the same pass.
-	let owedTrustedRequirement: { readonly itemId: string; readonly condition: string } | null = null
+	// is skipped by the eligibility probe, so the owed machine-checkable
+	// requirement must be read from the committed model in the same pass.
+	let owedRequirement: { readonly itemId: string; readonly condition: string } | null = null
 	try {
 		const committed = binding.coordinator.model()
 		owner = committed.activeItemId
 		eligibleWork = probeTwlEligibleWork(committed)
-		owedTrustedRequirement = findOwedTrustedRequirement(committed)
+		owedRequirement = findOpenMachineCheckableRequirement(committed)
 	} catch (error) {
 		Logger.warn("[TWL] work-plane admission could not read committed ownership:", error)
 		return { admit: true, reason: "ownership_unreadable" }
@@ -581,10 +597,10 @@ export function decideWorkPlaneAdmission(input: {
 		// quantum, so the call is still refused); only the LAWFUL DISPOSITION is
 		// now stated truthfully, and it names the incumbent recovery that was
 		// executed end to end.
-		if (owedTrustedRequirement !== null) {
+		if (owedRequirement !== null) {
 			return {
 				admit: false,
-				reason: `${TWL_WORK_PLANE_ADMISSION_DENIAL_PREFIX} no item owns the execution quantum and no item is eligible to take it, so "${input.toolName}" was not admitted. Every other recorded obligation is settled, but this task still OWES the trusted requirement "${owedTrustedRequirement.itemId}" (${owedTrustedRequirement.condition}), which only the HOST can observe. The required finalization is therefore still reachable and the run is NOT complete: the ledger control plane is admitted, so declare the remaining finalization (commit, canonical gate, evidence observation) as work through task_work_ledger(propose_breakdown) and then take the quantum with task_work_ledger(select). Do not claim completion, and do not select, renew or reopen a settled obligation.`,
+				reason: `${TWL_WORK_PLANE_ADMISSION_DENIAL_PREFIX} no item owns the execution quantum and no item is eligible to take it, so "${input.toolName}" was not admitted. Every other recorded obligation is settled, but this task still OWES an open machine-checkable requirement "${owedRequirement.itemId}" (${owedRequirement.condition}), which only the HOST can observe. The required finalization is therefore still reachable and the run is NOT complete: the ledger control plane is admitted, so declare the remaining finalization (commit, canonical gate, evidence observation) as work through task_work_ledger(propose_breakdown) and then take the quantum with task_work_ledger(select). Do not claim completion, and do not select, renew or reopen a settled obligation.`,
 			}
 		}
 		return {

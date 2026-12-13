@@ -34,7 +34,7 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
-import { afterEach, beforeEach, describe, expect, test } from "vitest"
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { CommandJobManager } from "../command-job-manager"
 import {
 	bindSessionExecutionPolicy,
@@ -250,8 +250,19 @@ describe("FCA-02 W0 — predecessor executable evidence gaps", () => {
 		const sessionsDir = tempDir("twl-fca02-sessions-")
 		const sessionId = "session-fca02-w05"
 		const manager = newManager()
+		// ACTUAL COMMANDJOBMANAGER INVOCATION CARDINALITY.
+		//
+		// The producer starts the authorized predicate through the incumbent
+		// manager's own `start` seam. Spying on that seam calls THROUGH to the
+		// real implementation (no mockImplementation is installed), so REAL
+		// subprocess execution is preserved while the number of ACTUAL
+		// invocations is observed directly at the manager boundary.
+		const startSpy = vi.spyOn(manager, "start")
 		const binding = await openSession(sessionId, sessionsDir, workspace, manager)
 		await settleEveryObligation(binding)
+
+		// NO invocation has happened yet.
+		expect(startSpy.mock.calls.length).toBe(0)
 
 		// FIRST observation: the authorized invocation really runs.
 		await taskWorkLedgerCompletionGate(sessionId)
@@ -259,13 +270,19 @@ describe("FCA-02 W0 — predecessor executable evidence gaps", () => {
 		expect(first?.outcome).toBe("pass")
 		const firstInvocation = first?.invocationId ?? ""
 		expect(firstInvocation.length).toBeGreaterThan(0)
+		// The manager was ACTUALLY invoked exactly once.
+		const startsAfterFirst = startSpy.mock.calls.length
+		expect(startsAfterFirst).toBe(1)
 
 		// SECOND observation on the same subject: the recorded applicable pass is
-		// consumed. The KERNEL's invocation identity is unchanged, which is the
-		// decisive cardinality observation — a re-execution would mint a new one.
+		// consumed. Asserted by ACTUAL manager invocation cardinality — a
+		// re-execution would call `start` a second time — and by the kernel's own
+		// invocation identity, which a re-execution would refresh.
 		await taskWorkLedgerCompletionGate(sessionId)
 		const second = qualificationAuthority(binding)
 		expect(second?.outcome).toBe("pass")
 		expect(second?.invocationId).toBe(firstInvocation)
+		// NO SECOND INVOCATION was started by the repeated completion evaluation.
+		expect(startSpy.mock.calls.length).toBe(startsAfterFirst)
 	}, 240_000)
 })

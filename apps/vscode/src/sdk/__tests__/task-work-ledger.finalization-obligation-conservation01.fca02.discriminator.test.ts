@@ -317,6 +317,8 @@ describe("FCA-02 W2 — the finalization authority discriminator", () => {
 
 		// IS THE CONTROL PLANE STILL ADMITTED? (the model's own ledger tool)
 		const ledgerTool = decideWorkPlaneAdmission({ sessionId, toolName: "task_work_ledger" })
+		// EXACT ASSERTION: the control plane is ADMITTED while ordinary work is denied.
+		expect(ledgerTool).toEqual({ admit: true, reason: "control_plane" })
 		process.stdout.write(`[FCA02-W2-R] LEDGER_TOOL_ADMISSION=${JSON.stringify(ledgerTool)}
 `)
 
@@ -331,6 +333,8 @@ describe("FCA-02 W2 — the finalization authority discriminator", () => {
 		process.stdout.write(`[FCA02-W2-R] REPROPOSE_AFTER_SETTLEMENT_KIND=${reproposed.kind}
 `)
 
+		// EXACT ASSERTION: the recovery breakdown COMMITS.
+		expect(reproposed.kind).toBe("committed")
 		let selectKind = "NOT_ATTEMPTED"
 		if (reproposed.kind === "committed") {
 			selectKind = (await binding.coordinator.selectItem("finalize")).kind
@@ -338,6 +342,11 @@ describe("FCA-02 W2 — the finalization authority discriminator", () => {
 		process.stdout.write(`[FCA02-W2-R] SELECT_AFTER_RECOVERY_KIND=${selectKind}
 `)
 		const after = decideWorkPlaneAdmission({ sessionId, toolName: FINALIZATION_TOOL })
+		// EXACT ASSERTIONS: the finalization selection COMMITS, and ordinary
+		// admission becomes allocation_present through the existing allocation.
+		expect(selectKind).toBe("committed")
+		expect(binding.coordinator.model().activeItemId).toBe("finalize")
+		expect(after).toEqual({ admit: true, reason: "allocation_present" })
 		process.stdout.write(`[FCA02-W2-R] ADMISSION_AFTER_RECOVERY=${JSON.stringify(after)}
 `)
 		process.stdout.write(`[FCA02-W2-R] ELIGIBILITY_AFTER_RECOVERY=${probeTwlEligibleWork(binding.coordinator.model())}
@@ -411,7 +420,7 @@ describe("FCA-02 W3 — the bounded repair (denial disposition)", () => {
 		// so no allocation can be established ... Conclude the run".
 		expect(decision.reason).not.toContain("Every recorded obligation is settled, so no allocation can be established")
 		expect(decision.reason).not.toContain("Conclude the run")
-		expect(decision.reason).toContain('still OWES the trusted requirement "root"')
+		expect(decision.reason).toContain('still OWES an open machine-checkable requirement "root"')
 		expect(decision.reason).toContain("propose_breakdown")
 		expect(decision.reason).toContain("task_work_ledger(select)")
 
