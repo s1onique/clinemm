@@ -222,6 +222,26 @@ function conditionFingerprint(condition: string | null | undefined): string {
 const operatorDispositionAuthorizations = new Map<string, TWLOperatorDispositionAuthorization[]>()
 
 /**
+ * ACT-CLINEMM-CONDITIONAL-TERMINAL-CLOSURE-01-C1 (§1) — THE REGISTRATION RESULT
+ * CONTRACT.
+ *
+ * Registration can genuinely REFUSE: the two ceilings refuse rather than evict a
+ * still-applicable authority. A repeat of an already-covered subject registers
+ * nothing new, and a genuinely new subject is recorded. Returning `void` made
+ * all three outcomes identical, so a caller could report a successful
+ * authorization for an authorization that was never recorded. This is the
+ * complete, truthful answer, and every refusal is all-or-nothing: a partially
+ * applicable authorization is never created.
+ */
+export type TWLOperatorDispositionRegistrationResult =
+	/** A new record now covers exactly these obligations. */
+	| { readonly kind: "recorded"; readonly itemIds: readonly string[] }
+	/** Everything requested was already applicable; nothing new was registered. */
+	| { readonly kind: "already_applicable"; readonly itemIds: readonly string[] }
+	/** NOTHING was registered: the complete requested authorization is refused. */
+	| { readonly kind: "refused"; readonly reason: string; readonly detail: string }
+
+/**
  * Record a TRUSTED, host-owned operator authorization for ONE task's specific
  * obligations.
  *
@@ -233,9 +253,12 @@ const operatorDispositionAuthorizations = new Map<string, TWLOperatorDisposition
  * The model can never call either of them.
  *
  * Registration is IDEMPOTENT (an obligation already covered for the same
- * disposition under the SAME committed condition and revision is not recorded
- * twice) and BOUNDED (see the limits above: it REFUSES rather than evicting a
- * still-applicable authority).
+ * disposition under the SAME committed condition is not recorded twice) and
+ * BOUNDED (see the limits above: it REFUSES rather than evicting a
+ * still-applicable authority). A record whose binding no longer covers a
+ * requested obligation is SUPERSEDED for that obligation, so the registry holds
+ * at most one applicable binding per (disposition, obligation) and a stale
+ * record can never outlive — or mask — the applicable one.
  */
 export function recordOperatorDispositionAuthorization(input: {
 	readonly sessionId: string
@@ -245,43 +268,108 @@ export function recordOperatorDispositionAuthorization(input: {
 	readonly recordedAt?: number
 	/** Per-obligation committed condition fingerprint (production ingress). */
 	readonly conditions?: ReadonlyMap<string, string>
-	/** The committed engineering revision in force (production ingress). */
+	/**
+	 * The committed engineering revision in force (production ingress).
+	 *
+	 * ITS ACTUAL ROLE: PROVENANCE and deduplication metadata. It is retained with
+	 * the record for diagnosis, and it is deliberately NOT an applicability gate:
+	 * unrelated ledger progress must not invalidate an otherwise applicable
+	 * multi-item authorization, and the applicability read never consults it.
+	 */
 	readonly engineeringRevision?: number
-}): void {
+}): TWLOperatorDispositionRegistrationResult {
 	const sessionId = typeof input.sessionId === "string" ? input.sessionId.trim() : ""
-	if (sessionId.length === 0) return
+	if (sessionId.length === 0) {
+		return { kind: "refused", reason: "no_task_named", detail: "The authorization names no task, so nothing was recorded." }
+	}
 	const itemIds = new Set(
 		input.itemIds
 			.filter((itemId): itemId is string => typeof itemId === "string" && itemId.trim().length > 0)
 			.map((itemId) => itemId.trim()),
 	)
 	// An authorization that names NO obligation is not an authorization at all.
-	if (itemIds.size === 0) return
+	if (itemIds.size === 0) {
+		return {
+			kind: "refused",
+			reason: "no_obligation_named",
+			detail: "The authorization names no obligation, so nothing was recorded.",
+		}
+	}
+
 	const existing = operatorDispositionAuthorizations.get(sessionId) ?? []
-	// BOUNDED: never grow past the ceiling.
-	if (existing.length >= TWL_MAX_OPERATOR_DISPOSITIONS_PER_SESSION) return
-	const authorizedObligations = new Set<string>()
-	for (const entry of existing) for (const itemId of entry.itemIds) authorizedObligations.add(itemId)
+	// Classify every requested obligation. An obligation is ALREADY APPLICABLE
+	// when a record already covers it for this disposition under the SAME
+	// committed condition — the revision is provenance, not a gate, so unrelated
+	// progress never forces a second record for one subject.
+	const alreadyApplicable = new Set<string>()
 	const fresh = new Set<string>()
 	for (const itemId of itemIds) {
-		if (!authorizedObligations.has(itemId)) {
-			fresh.add(itemId)
-			continue
-		}
-		// IDEMPOTENT: an obligation already authorized for this disposition
-		// under the SAME committed condition and revision is already covered.
+		const requestedCondition = input.conditions?.get(itemId) ?? ""
 		const covering = existing.some(
 			(entry) =>
 				entry.disposition === input.disposition &&
 				entry.itemIds.has(itemId) &&
-				entry.engineeringRevision === input.engineeringRevision &&
-				(entry.conditions?.get(itemId) ?? "") === (input.conditions?.get(itemId) ?? ""),
+				(entry.conditions?.get(itemId) ?? "") === requestedCondition,
 		)
-		if (!covering) fresh.add(itemId)
+		if (covering) alreadyApplicable.add(itemId)
+		else fresh.add(itemId)
 	}
-	if (fresh.size === 0) return
-	if (authorizedObligations.size + fresh.size > TWL_MAX_OPERATOR_AUTHORIZED_OBLIGATIONS_PER_SESSION) return
-	existing.push({
+	if (fresh.size === 0) return { kind: "already_applicable", itemIds: [...alreadyApplicable] }
+
+	// SUPERSEDE. A record that holds a fresh obligation holds it under a
+	// DIFFERENT committed binding, so it no longer covers the subject the
+	// operator is deciding about now. Its coverage of those obligations is
+	// REPLACED — never left in front of the new one — which both bounds storage
+	// and removes the stale-record-masks-applicable-record hazard at its source.
+	const retained: TWLOperatorDispositionAuthorization[] = []
+	for (const entry of existing) {
+		if (entry.disposition !== input.disposition) {
+			retained.push(entry)
+			continue
+		}
+		let supersedes = false
+		for (const itemId of entry.itemIds) {
+			if (fresh.has(itemId)) {
+				supersedes = true
+				break
+			}
+		}
+		if (!supersedes) {
+			retained.push(entry)
+			continue
+		}
+		const remainingIds = new Set<string>()
+		for (const itemId of entry.itemIds) if (!fresh.has(itemId)) remainingIds.add(itemId)
+		if (remainingIds.size === 0) continue
+		const conditions = entry.conditions === undefined ? undefined : new Map(entry.conditions)
+		for (const itemId of entry.itemIds) if (!remainingIds.has(itemId)) conditions?.delete(itemId)
+		retained.push({ ...entry, itemIds: remainingIds, ...(conditions === undefined ? {} : { conditions }) })
+	}
+
+	// BOUNDED: never grow past a ceiling, and never evict a still-applicable
+	// authority to make room. The refusal is TOTAL: nothing is registered.
+	if (retained.length >= TWL_MAX_OPERATOR_DISPOSITIONS_PER_SESSION) {
+		return {
+			kind: "refused",
+			reason: "authorization_capacity_exhausted",
+			detail:
+				`This task already holds the maximum of ${TWL_MAX_OPERATOR_DISPOSITIONS_PER_SESSION} recorded ` +
+				"authorizations, an existing one is never evicted to make room, and nothing was authorized.",
+		}
+	}
+	const authorizedObligations = new Set<string>()
+	for (const entry of retained) for (const itemId of entry.itemIds) authorizedObligations.add(itemId)
+	if (authorizedObligations.size + fresh.size > TWL_MAX_OPERATOR_AUTHORIZED_OBLIGATIONS_PER_SESSION) {
+		return {
+			kind: "refused",
+			reason: "authorization_capacity_exhausted",
+			detail:
+				`This task already holds the maximum of ${TWL_MAX_OPERATOR_AUTHORIZED_OBLIGATIONS_PER_SESSION} ` +
+				"authorized obligations, an existing one is never evicted to make room, and nothing was authorized.",
+		}
+	}
+
+	retained.push({
 		itemIds: fresh,
 		disposition: input.disposition,
 		reason: input.reason,
@@ -289,7 +377,8 @@ export function recordOperatorDispositionAuthorization(input: {
 		...(input.conditions === undefined ? {} : { conditions: new Map(input.conditions) }),
 		...(input.engineeringRevision === undefined ? {} : { engineeringRevision: input.engineeringRevision }),
 	})
-	operatorDispositionAuthorizations.set(sessionId, existing)
+	operatorDispositionAuthorizations.set(sessionId, retained)
+	return { kind: "recorded", itemIds: [...fresh] }
 }
 
 /**
@@ -332,12 +421,25 @@ export function readApplicableOperatorDispositionAuthorization(
 	disposition: TWLOperatorDisposition,
 	committedCondition: string | null | undefined,
 ): TWLOperatorDispositionAuthorization | undefined {
-	const entry = readOperatorDispositionAuthorization(sessionId, itemId, disposition)
-	if (entry === undefined) return undefined
-	const bound = entry.conditions?.get(itemId.trim())
-	if (bound === undefined) return entry
-	if (bound !== conditionFingerprint(committedCondition)) return undefined
-	return entry
+	if (typeof sessionId !== "string") return undefined
+	const recorded = operatorDispositionAuthorizations.get(sessionId.trim())
+	if (recorded === undefined) return undefined
+	const subject = typeof itemId === "string" ? itemId.trim() : ""
+	if (subject.length === 0) return undefined
+	const current = conditionFingerprint(committedCondition)
+	// ACT-CLINEMM-CONDITIONAL-TERMINAL-CLOSURE-01-C1 (§3): select an APPLICABLE
+	// record DIRECTLY, newest first. Taking the first identity-matching record and
+	// checking its binding AFTERWARDS let a stale record bound to a superseded
+	// condition short-circuit the search, masking a newer record that matches the
+	// current committed condition — the authorized withdrawal was then refused.
+	for (let index = recorded.length - 1; index >= 0; index -= 1) {
+		const entry = recorded[index]
+		if (entry.disposition !== disposition || !entry.itemIds.has(subject)) continue
+		const bound = entry.conditions?.get(subject)
+		// A record with NO binding keeps the incumbent identity semantics.
+		if (bound === undefined || bound === current) return entry
+	}
+	return undefined
 }
 
 /**

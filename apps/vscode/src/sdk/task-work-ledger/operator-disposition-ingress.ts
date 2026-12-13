@@ -74,7 +74,23 @@ export type TWLOperatorDispositionIngressOutcome =
 			readonly sessionId: string
 			readonly itemIds: readonly string[]
 			readonly disposition: TWLOperatorDisposition
-			/** The committed engineering revision the authority is bound to. */
+			/**
+			 * ACT-CLINEMM-CONDITIONAL-TERMINAL-CLOSURE-01-C1 (§1) — WHAT WAS
+			 * ACTUALLY ESTABLISHED.
+			 *
+			 * `recorded` means this decision created the authority;
+			 * `already_applicable` means everything requested was ALREADY
+			 * applicable, so nothing new was registered. Both are truthful
+			 * successes — and because the recorder refuses TOTALLY at a ceiling,
+			 * a capacity refusal can never be reported here.
+			 */
+			readonly registration: "recorded" | "already_applicable"
+			/**
+			 * The committed engineering revision in force when the operator
+			 * decided. PROVENANCE only: it is retained with the record and it is
+			 * never an applicability gate, so unrelated ledger progress cannot
+			 * invalidate an otherwise applicable multi-item authorization.
+			 */
 			readonly engineeringRevision: number
 	  }
 	| {
@@ -132,7 +148,9 @@ export interface TWLOperatorDispositionConfirmationRequest {
  * Returns `undefined` when the task has no live ledger binding, so the control
  * can truthfully say there is nothing to authorize.
  */
-export function listOperatorDispositionCandidates(sessionId: string): TWLOperatorDispositionConfirmationRequest["obligations"] | undefined {
+export function listOperatorDispositionCandidates(
+	sessionId: string,
+): TWLOperatorDispositionConfirmationRequest["obligations"] | undefined {
 	const binding = getTaskWorkLedgerBinding(typeof sessionId === "string" ? sessionId.trim() : "")
 	if (binding === undefined) return undefined
 	let model: TWLSnapshotJson
@@ -193,7 +211,12 @@ export async function authorizeOperatorObligationDisposition(input: {
 			detail: "The operator did not confirm the disposition, so nothing was authorized.",
 		}
 	}
-	return applyOperatorObligationDispositionDecision(input.decision)
+	// ACT-CLINEMM-CONDITIONAL-TERMINAL-CLOSURE-01-C1 (§2) — THE CONFIRMED SUBJECT
+	// IS CARRIED FORWARD. `presented` is exactly what the operator was shown and
+	// confirmed; the decision is applied against CURRENT committed state, so the
+	// confirmation is only honoured while each confirmed obligation is still the
+	// same subject.
+	return applyOperatorObligationDispositionDecision(input.decision, presented)
 }
 
 /**
@@ -203,9 +226,14 @@ export async function authorizeOperatorObligationDisposition(input: {
  * leaves the registry untouched. A refusal caused by a genuinely inapplicable
  * request (an obligation that is already settled, or one this task does not
  * hold) is a REFUSAL, not an error: the operator can re-decide.
+ *
+ * `confirmedSubject` is the snapshot the operator ACTUALLY confirmed. When it is
+ * supplied, an obligation whose committed subject no longer matches it is never
+ * silently rebound: the decision is refused instead.
  */
 export function applyOperatorObligationDispositionDecision(
 	decision: TWLOperatorDispositionDecision,
+	confirmedSubject?: readonly TWLOperatorDispositionConfirmationRequest["obligations"][number][],
 ): TWLOperatorDispositionIngressOutcome {
 	const sessionId = typeof decision.sessionId === "string" ? decision.sessionId.trim() : ""
 	if (sessionId.length === 0) {
@@ -297,9 +325,59 @@ export function applyOperatorObligationDispositionDecision(
 		// inherit this authority.
 		conditions.set(itemId, typeof item.verificationCondition === "string" ? item.verificationCondition : "")
 	}
+	// ACT-CLINEMM-CONDITIONAL-TERMINAL-CLOSURE-01-C1 (§2) — CONFIRMED SUBJECT
+	// CONSERVATION.
+	//
+	// The ingress presents a snapshot, awaits the operator's confirmation, and then
+	// reads CURRENT committed state again. The two are the same subject only while
+	// every confirmed obligation still carries the committed condition the operator
+	// was shown, and while nothing requested was left unconfirmed. A confirmation is
+	// never silently REBOUND to a different obligation or binding: the whole
+	// decision is refused, so nothing is authorized.
+	//
+	// Materiality is deliberately narrow. The subject is the obligation identity and
+	// its committed condition — incumbent immutable identity, not the mutable ledger
+	// revision or the obligation's scheduling state. Unrelated ledger progress
+	// (another obligation settling, a revision bump, a selection change) therefore
+	// leaves an otherwise applicable multi-item authorization intact.
+	if (confirmedSubject !== undefined) {
+		const confirmedById = new Map(
+			confirmedSubject.map((obligation) => [
+				typeof obligation.itemId === "string" ? obligation.itemId.trim() : "",
+				obligation,
+			]),
+		)
+		for (const itemId of requested) {
+			const confirmedForItem = confirmedById.get(itemId)
+			if (confirmedForItem === undefined) {
+				return {
+					kind: "refused",
+					reason: `confirmed_subject_changed:${itemId}`,
+					detail: `The operator did not confirm "${itemId}", so this decision does not authorize it.`,
+				}
+			}
+			const confirmedCondition =
+				typeof confirmedForItem.verificationCondition === "string" ? confirmedForItem.verificationCondition : ""
+			if (conditions.get(itemId) !== confirmedCondition) {
+				return {
+					kind: "refused",
+					reason: `confirmed_subject_changed:${itemId}`,
+					detail:
+						`"${itemId}" carries a different committed condition than the one the operator confirmed, so ` +
+						"the confirmation no longer matches the subject and nothing was authorized. Confirm the current " +
+						"obligation before disposing of it.",
+				}
+			}
+		}
+	}
 
 	const engineeringRevision = binding.coordinator.engineeringRevisionValue()
-	recordOperatorDispositionAuthorization({
+	// ACT-CLINEMM-CONDITIONAL-TERMINAL-CLOSURE-01-C1 (§1) — THE RECORDER'S ACTUAL
+	// ANSWER. The registry can REFUSE (its ceilings refuse rather than evict) and
+	// it reports a repeat of an already-covered subject as `already_applicable`.
+	// The ingress reports exactly what happened: it must never claim that the
+	// complete requested authorization was established when nothing was recorded.
+	const registration = recordOperatorDispositionAuthorization({
 		sessionId,
 		itemIds: [...requested],
 		disposition: decision.disposition,
@@ -307,12 +385,16 @@ export function applyOperatorObligationDispositionDecision(
 		conditions,
 		engineeringRevision,
 	})
+	if (registration.kind === "refused") {
+		return { kind: "refused", reason: registration.reason, detail: registration.detail }
+	}
 
 	return {
 		kind: "authorized",
 		sessionId,
 		itemIds: [...requested],
 		disposition: decision.disposition,
+		registration: registration.kind,
 		engineeringRevision,
 	}
 }

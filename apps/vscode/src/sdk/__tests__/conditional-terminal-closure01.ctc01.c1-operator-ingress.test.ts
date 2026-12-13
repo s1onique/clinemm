@@ -40,11 +40,16 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
-import { BackgroundNotifyCoordinator, legacyConsumeTerminalPolicy, recordTerminalReceiptFromLifecycle } from "../background-notify-coordinator"
+import {
+	BackgroundNotifyCoordinator,
+	legacyConsumeTerminalPolicy,
+	recordTerminalReceiptFromLifecycle,
+} from "../background-notify-coordinator"
 import type { TWLItemSpecInput, TWLOpOutcome } from "../task-work-ledger/contracts"
 import { TWL_ASSURANCE_SEMANTIC_ATTESTATION } from "../task-work-ledger/contracts"
 import type { TWLSnapshotJson } from "../task-work-ledger/elm-bridge"
 import {
+	applyOperatorObligationDispositionDecision,
 	authorizeOperatorObligationDisposition,
 	listOperatorDispositionCandidates,
 	type TWLOperatorDispositionConfirmationRequest,
@@ -55,7 +60,10 @@ import {
 	clearOperatorDispositionAuthorizations,
 	createTaskWorkLedgerTool,
 	disposeTaskWorkLedgerBinding,
+	establishResumedActivationBaseline,
+	readApplicableOperatorDispositionAuthorization,
 	readOperatorDispositionAuthorization,
+	recordOperatorDispositionAuthorization,
 	taskWorkLedgerCompletionGate,
 } from "../task-work-ledger/session-host"
 
@@ -145,6 +153,51 @@ async function buildIncidentShape(sessionId: string): Promise<AttachedBinding> {
 	for (const itemId of ATTESTED_ITEMS) await attest(coordinator, itemId)
 	for (const itemId of CONDITIONAL_ITEMS) await coordinator.selectItem(itemId)
 	return binding
+}
+
+/**
+ * ACT-CLINEMM-CONDITIONAL-TERMINAL-CLOSURE-01-C1 (§1, §3) — THE BOUNDED
+ * AUTHORIZATION REGISTRY SHAPE.
+ *
+ * The registry admits at most `TWL_MAX_OPERATOR_DISPOSITIONS_PER_SESSION`
+ * records (32) per session. Reaching that ceiling through the PRODUCTION INGRESS
+ * requires 32 DISTINCT obligations, because a repeat of an already-covered
+ * obligation must not consume a slot.
+ *
+ * The kernel bounds one breakdown's fan-out (`maxBreakdownFanout` = 12), so the
+ * shape is built with legal NESTED breakdowns rather than one overlarge
+ * decomposition. One extra obligation (`spare`) is a genuine, independently
+ * attestable sibling used only to advance the committed engineering revision.
+ */
+const CAPACITY_LEAF_GROUPS: readonly string[] = ["g0", "g1", "g2"]
+const CAPACITY_LEAVES_PER_GROUP = 12
+
+function capacityLeafIds(group: string): string[] {
+	return Array.from({ length: CAPACITY_LEAVES_PER_GROUP }, (_, index) => `${group}-l${String(index).padStart(2, "0")}`)
+}
+
+/** Build a task with enough distinct outstanding obligations, plus `spare`. */
+async function buildCapacityShape(sessionId: string): Promise<{ binding: AttachedBinding; itemIds: string[] }> {
+	const binding = await attachTaskWorkLedgerForStartedSession({
+		sessionId,
+		objective: "authorize dispositions for a bounded set of obligations",
+		mode: "act",
+		completionCondition: null,
+		sessionsDir,
+		workspaceRoots: [sessionsDir],
+	})
+	if (!binding) throw new Error("the fixture requires an attached TWL binding")
+	const coordinator = binding.coordinator
+	const spec = (itemId: string): TWLItemSpecInput => ({
+		itemId,
+		title: itemId,
+		assuranceRequirement: TWL_ASSURANCE_SEMANTIC_ATTESTATION,
+	})
+	committed(await coordinator.proposeBreakdown("root", ["spare", ...CAPACITY_LEAF_GROUPS].map(spec)))
+	for (const group of CAPACITY_LEAF_GROUPS) {
+		committed(await coordinator.proposeBreakdown(group, capacityLeafIds(group).map(spec)))
+	}
+	return { binding, itemIds: CAPACITY_LEAF_GROUPS.flatMap(capacityLeafIds) }
 }
 
 /** Call the REAL model-facing ledger tool. */
@@ -267,7 +320,6 @@ describe("CTC-01/C1 — the production operator authorization ingress and condit
 			// The already-attested obligations are NOT offered for disposition.
 			for (const itemId of ATTESTED_ITEMS) expect(presentedIds).not.toContain(itemId)
 
-
 			// ---- (3) THE TRUSTED OPERATOR ACTION ESTABLISHES AUTHORITY FOR THE EXACT
 			// OBLIGATIONS.
 			const operator = scriptedOperator("confirm")
@@ -279,7 +331,13 @@ describe("CTC-01/C1 — the production operator authorization ingress and condit
 			if (authorized.kind === "authorized") {
 				expect([...authorized.itemIds].sort()).toEqual([...CONDITIONAL_ITEMS].sort())
 				expect(authorized.engineeringRevision).toBe(coordinator.engineeringRevisionValue())
+				// §1: this was a NEW registration, truthfully reported.
+				expect(authorized.registration).toBe("recorded")
 			}
+			// §4 — AUTHORIZATION IS NOT AN EXECUTION ALLOCATION. Recording the
+			// authority changed no owner: the active work item is exactly what it
+			// was before the operator decided.
+			expect(coordinator.model().activeItemId).toBe(before.activeItemId)
 			// What the operator was ACTUALLY shown: the exact obligations, with their
 			// committed conditions, and nothing else.
 			expect(operator.seen.length).toBe(1)
@@ -300,8 +358,33 @@ describe("CTC-01/C1 — the production operator authorization ingress and condit
 				expect(readOperatorDispositionAuthorization(sessionId, itemId, "withdraw_inapplicable")).toBeUndefined()
 			}
 
-			// ---- (5) THE REAL MODEL-FACING WITHDRAWAL TOOL CONSUMES THE APPLICABLE
-			// AUTHORITY.
+			// §4 — THE AUTHORIZATION STAYS APPROPRIATELY SCOPED ACROSS THE INTENDED
+			// HOST-RESUMABLE CONTINUATION PATH. A host-resumable continuation
+			// re-establishes THIS task's scheduling activation through the production
+			// resume seam; it neither widens the recorded authority to another task nor
+			// silently revokes it for the task the operator actually decided about.
+			establishResumedActivationBaseline(sessionId)
+			for (const itemId of CONDITIONAL_ITEMS) {
+				expect(
+					readApplicableOperatorDispositionAuthorization(
+						sessionId,
+						itemId,
+						"withdraw_inapplicable",
+						CONDITIONAL_CONDITION,
+					),
+				).toBeDefined()
+				// The same obligations under another task identity remain
+				// unauthorized: resumption never transfers authority.
+				expect(
+					readApplicableOperatorDispositionAuthorization(
+						"some-other-session",
+						itemId,
+						"withdraw_inapplicable",
+						CONDITIONAL_CONDITION,
+					),
+				).toBeUndefined()
+			}
+
 			const firstWithdraw = await call({
 				operation: "withdraw",
 				itemId: CONDITIONAL_ITEMS[0],
@@ -322,6 +405,19 @@ describe("CTC-01/C1 — the production operator authorization ingress and condit
 			expect(String(duplicate.reason)).toContain("withdraw_already_disposed")
 			expect(coordinator.model().items.filter((item) => item.state === "withdrawn").length).toBe(1)
 			// The authority that permitted the settlement was CONSUMED.
+			expect(readOperatorDispositionAuthorization(sessionId, CONDITIONAL_ITEMS[0], "withdraw_inapplicable")).toBeUndefined()
+			// §4 — CONSUMPTION IS TRUTHFUL AND BOUNDED. A consumed authority cannot
+			// be quietly re-acquired for an already-settled obligation: the ingress
+			// refuses and the operator is not even asked, because there is nothing
+			// outstanding left to decide about.
+			const reauthorizeOperator = scriptedOperator("confirm")
+			const reauthorize = await authorizeOperatorObligationDisposition({
+				decision: operatorDecision(sessionId, [CONDITIONAL_ITEMS[0]]),
+				control: reauthorizeOperator,
+			})
+			expect(reauthorize.kind).toBe("refused")
+			if (reauthorize.kind === "refused") expect(reauthorize.reason).toBe("no_applicable_obligation")
+			expect(reauthorizeOperator.seen.length).toBe(0)
 			expect(readOperatorDispositionAuthorization(sessionId, CONDITIONAL_ITEMS[0], "withdraw_inapplicable")).toBeUndefined()
 
 			// ---- (8) NO NEW ENGINEERING ALLOCATION IS GRANTED BY A SETTLEMENT.
@@ -360,7 +456,6 @@ describe("CTC-01/C1 — the production operator authorization ingress and condit
 			expect(itemOf(after, "w2-investigation")?.state).not.toBe("attested")
 			expect(itemOf(after, "w3-w4-repair")?.state).toBe("withdrawn")
 
-
 			// ---- (10) ROOT SETTLEMENT AND THE ACTUAL COMPLETION AUTHORITY EVALUATED
 			// AFTER THE WITHDRAWAL.
 			const outstanding = after.items.filter(
@@ -383,6 +478,18 @@ describe("CTC-01/C1 — the production operator authorization ingress and condit
 			expect(itemOf(settled, "root")?.state).toBe("attested")
 			// The ACTUAL completion authority is asked AFTER the settlement.
 			const gate = await completionGate(sessionId)
+			// §4 — THE ACTUAL ROOT COMPLETION-GATE OUTCOME. With every obligation
+			// settled (four attested, two withdrawn) the ledger has NO hold left, so
+			// the gate RELEASES. This is the authoritative completion verdict, not an
+			// inference from the item states.
+			expect(gate.kind).toBe("released")
+			// §4 — PAUSED UI STATE IS NOT LEDGER SUSPENSION. The ledger was never
+			// SUSPENDED: the hold was released through the ordinary completion
+			// authority, and the ledger then reached its own TERMINAL state because
+			// every obligation was settled. Neither fact is a UI pause, and nothing
+			// here was cleared by resuming a paused UI.
+			expect(coordinator.model().suspended).toBe(false)
+			expect(coordinator.model().status.kind).toBe("terminal")
 
 			// ---- (12) INDEPENDENT UNRESOLVED COMMAND CONTAINMENT STILL PREVENTS
 			// SUCCESSFUL TASK COMPLETION. The containment authority is INDEPENDENT of
@@ -407,10 +514,20 @@ describe("CTC-01/C1 — the production operator authorization ingress and condit
 				signal: "SIGKILL",
 				containmentFailed: "substrate_unknown",
 			})
-			expect(notifyCoordinator.irrecoverableObservationJobIdsForOwner(sessionId, taskId)).toContain(
-				"cmd_mxlwn586eykfrwuh",
-			)
+			expect(notifyCoordinator.irrecoverableObservationJobIdsForOwner(sessionId, taskId)).toContain("cmd_mxlwn586eykfrwuh")
 			expect(notifyCoordinator.unconsumedTerminalCountForOwner(sessionId, taskId)).toBeGreaterThan(0)
+			// §4 — INDEPENDENT UNRESOLVED CONTAINMENT STILL PREVENTS SUCCESSFUL TASK
+			// COMPLETION THROUGH THE INCUMBENT COMPOSED AUTHORITY. The ledger's own
+			// gate RELEASES (its conjunct has no hold left), yet the run cannot
+			// complete successfully because the containment conjunct is unresolved:
+			// the composed authority holds on an unproven containment fact that is
+			// entirely independent of the ledger. Settling the ledger never converts
+			// it into a terminal fact.
+			const gateAfterSettlement = await completionGate(sessionId)
+			expect(gateAfterSettlement.kind).toBe("released")
+			expect(notifyCoordinator.irrecoverableObservationJobIdsForOwner(sessionId, taskId).length).toBeGreaterThan(0)
+			// The containment evidence is CONSERVED, not consumed by the read.
+			expect(notifyCoordinator.irrecoverableObservationJobIdsForOwner(sessionId, taskId)).toContain("cmd_mxlwn586eykfrwuh")
 
 			console.log(
 				"[CTC-01/C1 decisive]",
@@ -433,7 +550,258 @@ describe("CTC-01/C1 — the production operator authorization ingress and condit
 		}
 	})
 
+	/**
+	 * §2 — CONFIRMED SUBJECT INTEGRITY.
+	 *
+	 * THE DEFECT. The ingress presented a snapshot, awaited the operator's
+	 * confirmation, and then re-read CURRENT committed state WITHOUT comparing it to
+	 * the confirmed snapshot. Anything that lawfully changed during the confirmation
+	 * was silently rebound: the operator's authority landed on a subject they never
+	 * saw.
+	 *
+	 * The scripted confirmation port is the discriminator: it is an ordinary
+	 * operator control that performs a LEGAL ledger transition WHILE the operator is
+	 * confirming, so the same production ingress sees genuinely different committed
+	 * state on its second read.
+	 */
+	it("CONFIRMED SUBJECT: a materially different subject during confirmation is never rebound, while unrelated ledger progress still authorizes", async () => {
+		const sessionId = "session-ctc01-c1-confirmed"
+		const { binding, itemIds } = await buildCapacityShape(sessionId)
+		const coordinator = binding.coordinator
+		try {
+			/** An operator that performs a legal transition WHILE confirming. */
+			const mutatingOperator = (mutation: () => Promise<void>) => {
+				const seen: TWLOperatorDispositionConfirmationRequest[] = []
+				const control: TWLOperatorDispositionControl & { readonly seen: typeof seen } = {
+					seen,
+					confirm: async (request) => {
+						seen.push(request)
+						await mutation()
+						return true
+					},
+				}
+				return control
+			}
 
+			// ---- (1) UNRELATED LEDGER PROGRESS DOES NOT INVALIDATE THE CONFIRMATION.
+			// A distinct obligation is settled while the operator is confirming. The
+			// subject the operator was shown is untouched, so the decision must still
+			// authorize exactly what was presented.
+			const unrelatedIds = [itemIds[0], itemIds[1]]
+			const unrelated = await authorizeOperatorObligationDisposition({
+				decision: operatorDecision(sessionId, unrelatedIds),
+				control: mutatingOperator(() => attest(coordinator, "spare").then(() => undefined)),
+			})
+			expect(unrelated.kind).toBe("authorized")
+			if (unrelated.kind === "authorized") {
+				expect([...unrelated.itemIds].sort()).toEqual([...unrelatedIds].sort())
+				expect(unrelated.registration).toBe("recorded")
+			}
+
+			// ---- (2) A NON-MATERIAL STATE CHANGE OF A NAMED OBLIGATION DOES NOT
+			// INVALIDATE IT EITHER. Selection moves the obligation pending ->
+			// in_progress: the identity and the committed condition — the subject the
+			// operator confirmed — are unchanged, and it is still withdrawable.
+			const selectedIds = [itemIds[2], itemIds[3]]
+			const selected = await authorizeOperatorObligationDisposition({
+				decision: operatorDecision(sessionId, selectedIds),
+				control: mutatingOperator(async () => {
+					await coordinator.selectItem(selectedIds[0])
+				}),
+			})
+			expect(selected.kind).toBe("authorized")
+			if (selected.kind === "authorized") expect([...selected.itemIds].sort()).toEqual([...selectedIds].sort())
+
+			// ---- (3) A MATERIALLY DIFFERENT SUBJECT IS NEVER REBOUND. One named
+			// obligation is SETTLED while the operator is confirming it, through the
+			// legitimate production path. The operator confirmed an OUTSTANDING
+			// obligation; authorizing a settled one would bind their authority to a
+			// subject they never saw. The WHOLE decision is refused and nothing is
+			// recorded — for the changed obligation OR for its companion.
+			const materialIds = [itemIds[4], itemIds[5]]
+			const material = await authorizeOperatorObligationDisposition({
+				decision: operatorDecision(sessionId, materialIds),
+				control: mutatingOperator(() => attest(coordinator, materialIds[0]).then(() => undefined)),
+			})
+			expect(material.kind).toBe("refused")
+			if (material.kind === "refused") {
+				// The truthful cause: the confirmed obligation is no longer outstanding.
+				expect(material.reason).toBe(`obligation_not_outstanding:${materialIds[0]}`)
+			}
+			// No authority was rebound to the settled subject...
+			expect(readOperatorDispositionAuthorization(sessionId, materialIds[0], "withdraw_inapplicable")).toBeUndefined()
+			// ...and the companion obligation was NOT partially authorized.
+			expect(readOperatorDispositionAuthorization(sessionId, materialIds[1], "withdraw_inapplicable")).toBeUndefined()
+
+			// ---- (4) A REQUEST THAT INCLUDES AN UNCONFIRMED OBLIGATION IS REFUSED
+			// OUTRIGHT. The confirmed subject is the authorization's subject: an
+			// obligation the operator never saw can never ride along.
+			const unconfirmed = applyOperatorObligationDispositionDecision(operatorDecision(sessionId, [itemIds[8]]), [
+				{
+					itemId: itemIds[9],
+					state: "pending",
+					verificationCondition: null,
+				},
+			])
+			expect(unconfirmed.kind).toBe("refused")
+			if (unconfirmed.kind === "refused") expect(unconfirmed.reason).toBe(`confirmed_subject_changed:${itemIds[8]}`)
+			expect(readOperatorDispositionAuthorization(sessionId, itemIds[8], "withdraw_inapplicable")).toBeUndefined()
+
+			console.log(
+				"[CTC-01/C1 confirmed]",
+				JSON.stringify(
+					{
+						unrelatedProgress: unrelated.kind,
+						nonMaterialStateChange: selected.kind,
+						materialChange: material.kind === "refused" ? material.reason : material.kind,
+						unconfirmedObligation: unconfirmed.kind === "refused" ? unconfirmed.reason : unconfirmed.kind,
+					},
+					null,
+					2,
+				),
+			)
+		} finally {
+			clearOperatorDispositionAuthorizations(sessionId)
+			disposeTaskWorkLedgerBinding(sessionId)
+		}
+	})
+
+	/**
+	 * §1 — AUTHORIZATION-RESULT TRUTHFULNESS AND §3 — THE APPLICABLE LOOKUP.
+	 *
+	 * THE DEFECT. `recordOperatorDispositionAuthorization` could refuse to register
+	 * — the record ceiling (32) and the obligation ceiling (256) refuse rather than
+	 * evict — and it signalled that by returning `void`. The ingress then
+	 * UNCONDITIONALLY answered `kind: "authorized"`, so the operator control could
+	 * report a successful authorization for an authorization that was never
+	 * recorded. A duplicate registration was indistinguishable from a new one.
+	 *
+	 * This arm drives the PRODUCTION INGRESS at both boundaries and asserts the
+	 * complete result contract: newly recorded, already applicable, and refused.
+	 */
+	it("BOUNDED TRUTHFULNESS: a duplicate is distinguished from a new record, a capacity refusal is never reported as authorized, and the lookup selects an applicable record", async () => {
+		const sessionId = "session-ctc01-c1-bounded"
+		const { binding, itemIds } = await buildCapacityShape(sessionId)
+		const coordinator = binding.coordinator
+		try {
+			const authorize = (named: readonly string[]) =>
+				authorizeOperatorObligationDisposition({
+					decision: operatorDecision(sessionId, named),
+					control: scriptedOperator("confirm"),
+				})
+
+			// ---- (1) A NEW AUTHORIZATION IS REPORTED AS NEWLY RECORDED.
+			const first = await authorize([itemIds[0]])
+			expect(first.kind).toBe("authorized")
+			if (first.kind === "authorized") expect(first.registration).toBe("recorded")
+
+			// ---- (2) A DUPLICATE IS REPORTED AS ALREADY APPLICABLE, NOT AS A SECOND
+			// RECORD. The operator is told the truth: nothing new was registered
+			// because everything requested was already applicable.
+			const duplicate = await authorize([itemIds[0]])
+			expect(duplicate.kind).toBe("authorized")
+			if (duplicate.kind === "authorized") expect(duplicate.registration).toBe("already_applicable")
+
+			// ---- (3) UNRELATED LEDGER PROGRESS DOES NOT INVALIDATE AN OTHERWISE
+			// APPLICABLE AUTHORIZATION. A distinct obligation is settled through the
+			// legitimate production path, which advances the committed engineering
+			// revision. The stored revision is PROVENANCE and deduplication metadata,
+			// never an applicability gate, so the same subject stays applicable and
+			// still consumes no second record.
+			const revisionBefore = coordinator.engineeringRevisionValue()
+			await attest(coordinator, "spare")
+			expect(coordinator.engineeringRevisionValue()).not.toBe(revisionBefore)
+			const afterProgress = await authorize([itemIds[0]])
+			expect(afterProgress.kind).toBe("authorized")
+			if (afterProgress.kind === "authorized") expect(afterProgress.registration).toBe("already_applicable")
+
+			// ---- (4) CAPACITY EXHAUSTION IS REFUSED TRUTHFULLY. The duplicate above
+			// consumed no slot, so exactly 31 further DISTINCT authorizations still fit
+			// and reach the 32-record ceiling.
+			for (const itemId of itemIds.slice(1, 32)) {
+				const recorded = await authorize([itemId])
+				expect(recorded.kind).toBe("authorized")
+				if (recorded.kind === "authorized") expect(recorded.registration).toBe("recorded")
+			}
+
+			// ---- (5) THE 33RD DISTINCT AUTHORIZATION CANNOT BE REGISTERED. The ingress
+			// must NOT report `authorized`: the complete requested authorization is not
+			// applicable, so nothing was recorded.
+			const overflow = await authorize([itemIds[32]])
+			expect(overflow.kind).toBe("refused")
+			if (overflow.kind === "refused") expect(overflow.reason).toBe("authorization_capacity_exhausted")
+			// The refusal is not cosmetic: the registry really holds nothing.
+			expect(
+				readApplicableOperatorDispositionAuthorization(sessionId, itemIds[32], "withdraw_inapplicable", null),
+			).toBeUndefined()
+		} finally {
+			clearOperatorDispositionAuthorizations(sessionId)
+			disposeTaskWorkLedgerBinding(sessionId)
+		}
+	})
+
+	/**
+	 * §3 — THE APPLICABLE LOOKUP SELECTS AN APPLICABLE RECORD DIRECTLY.
+	 *
+	 * THE DEFECT. The lookup took the FIRST identity-matching record and checked its
+	 * committed-condition binding AFTERWARDS. A record bound to a superseded
+	 * condition therefore returned `undefined` and short-circuited the search, so a
+	 * NEWER record that matches the current committed condition was never reached:
+	 * the stale record masked an applicable authorization and the authorized
+	 * withdrawal was refused.
+	 *
+	 * The records are produced through the production recorder carrying their
+	 * committed binding, which is exactly the shape the ingress records.
+	 */
+	it("APPLICABLE LOOKUP: a stale authorization bound to a superseded condition cannot mask a newer applicable authorization", async () => {
+		const sessionId = "session-ctc01-c1-lookup"
+		const { binding, itemIds } = await buildCapacityShape(sessionId)
+		const coordinator = binding.coordinator
+		const itemId = itemIds[0]
+		const superseded = "SPEC=superseded"
+		const current = "SPEC=current"
+		try {
+			recordOperatorDispositionAuthorization({
+				sessionId,
+				itemIds: [itemId],
+				disposition: "withdraw_inapplicable",
+				reason: "operator-authorized under the superseded condition",
+				conditions: new Map([[itemId, superseded]]),
+				engineeringRevision: coordinator.engineeringRevisionValue(),
+			})
+			recordOperatorDispositionAuthorization({
+				sessionId,
+				itemIds: [itemId],
+				disposition: "withdraw_inapplicable",
+				reason: "operator-authorized under the current condition",
+				conditions: new Map([[itemId, current]]),
+				engineeringRevision: coordinator.engineeringRevisionValue(),
+			})
+
+			// The CURRENT subject is applicable: the newer record is selected.
+			const applicable = readApplicableOperatorDispositionAuthorization(sessionId, itemId, "withdraw_inapplicable", current)
+			expect(applicable).toBeDefined()
+			expect(applicable?.reason).toBe("operator-authorized under the current condition")
+
+			// The SUPERSEDED subject is not: selecting an applicable record never
+			// widens authority to a stale binding, and a third condition matches
+			// nothing at all.
+			expect(
+				readApplicableOperatorDispositionAuthorization(sessionId, itemId, "withdraw_inapplicable", superseded),
+			).toBeUndefined()
+			expect(
+				readApplicableOperatorDispositionAuthorization(sessionId, itemId, "withdraw_inapplicable", "SPEC=third"),
+			).toBeUndefined()
+
+			console.log(
+				"[CTC-01/C1 lookup]",
+				JSON.stringify({ selected: applicable?.reason ?? null, staleMasked: false }, null, 2),
+			)
+		} finally {
+			clearOperatorDispositionAuthorizations(sessionId)
+			disposeTaskWorkLedgerBinding(sessionId)
+		}
+	})
 
 	/**
 	 * THE CAUSAL ABLATION.
