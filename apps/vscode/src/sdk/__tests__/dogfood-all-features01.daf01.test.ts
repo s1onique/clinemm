@@ -28,6 +28,7 @@ import {
 	listUnqualifiedDogfoodDefaultOnFeatureIds,
 	resolveDogfoodFeatureStates,
 } from "@/sdk/dogfood-feature-profile"
+import { modelBehaviorTraceSink } from "@/sdk/model-behavior-trace-runtime"
 import { resolveWorkPlaneAdmissionPolicy } from "@/sdk/task-work-ledger/before-tool-admission"
 import { resolveCompletionHoldDeadEndPolicy } from "@/sdk/task-work-ledger/completion-hold-dead-end"
 import { resolveControlPlaneBoundPolicy } from "@/sdk/task-work-ledger/control-plane-bound"
@@ -246,6 +247,80 @@ describe("ACT-CLINEMM-DOGFOOD-ALL-FEATURES-01 (DAF01) — the completed dogfood 
 			} else {
 				process.env.CLINEMM_TWL_CONTROL_PLANE_BOUND = original
 			}
+		}
+	})
+
+	it("DAF8: the PRODUCTION sink's isRecoveryObserverCaptureEnabled honours every activation case (ROBC-01 A1)", () => {
+		// ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1).
+		//
+		// This witness invokes the ACTUAL production sink's activation
+		// callback — the very signal the SDK runtime asks at the
+		// request-assembly boundary — and NEVER a synthetic armed sink.
+		// A regression that silently disables the intended dogfood capture
+		// therefore fails here, not only in the SDK's own harness.
+		const signal = () => modelBehaviorTraceSink.isRecoveryObserverCaptureEnabled?.()
+
+		// The activation state is RESET before AND after every case, so no
+		// case can inherit an earlier decision: each one is decided on its
+		// own environment alone.
+		const cases: Array<{ label: string; env: NodeJS.ProcessEnv; expected: boolean }> = [
+			{ label: "the dogfood profile arms the capture by default", env: DOGFOOD_ENV, expected: true },
+			{ label: "the stable profile leaves the capture OFF", env: STABLE_ENV, expected: false },
+			{
+				label: "an explicit dogfood opt-out disables the capture",
+				env: { ...DOGFOOD_ENV, CLINEMM_RECOVERY_OBSERVER_CAPTURE: "0" } as NodeJS.ProcessEnv,
+				expected: false,
+			},
+			{
+				label: "an explicit stable opt-in arms the capture",
+				env: { ...STABLE_ENV, CLINEMM_RECOVERY_OBSERVER_CAPTURE: "1" } as NodeJS.ProcessEnv,
+				expected: true,
+			},
+			{
+				label: "an unknown profile retains the stable fallback (fail-closed)",
+				env: { CLINEMM_RUNTIME_PROFILE: "banana" } as NodeJS.ProcessEnv,
+				expected: false,
+			},
+		]
+
+		for (const testCase of cases) {
+			resetDogfoodFeatureActivationProfile()
+			applyDogfoodFeatureActivationProfile(testCase.env)
+			expect(signal(), testCase.label).toBe(testCase.expected)
+			resetDogfoodFeatureActivationProfile()
+		}
+
+		// No provider or model identity input is required. The production
+		// callback declares NO parameters at all, so it CANNOT take a
+		// provider or model identity — the requirement is structural, not
+		// merely behavioural.
+		expect(modelBehaviorTraceSink.isRecoveryObserverCaptureEnabled?.length).toBe(0)
+
+		// Behaviourally, provider/model-shaped environment state cannot
+		// change the decision: the profile and the operator override are
+		// the only inputs.
+		const savedModel = process.env.CLINEMM_MODEL
+		const savedProvider = process.env.CLINE_API_PROVIDER
+		try {
+			process.env.CLINEMM_MODEL = "some-unrelated-model-identity"
+			process.env.CLINE_API_PROVIDER = "some-unrelated-provider-identity"
+			resetDogfoodFeatureActivationProfile()
+			applyDogfoodFeatureActivationProfile(DOGFOOD_ENV)
+			expect(signal(), "the dogfood decision must be independent of provider/model identity").toBe(true)
+			applyDogfoodFeatureActivationProfile(STABLE_ENV)
+			expect(signal(), "the stable decision must be independent of provider/model identity").toBe(false)
+		} finally {
+			if (savedModel === undefined) {
+				delete process.env.CLINEMM_MODEL
+			} else {
+				process.env.CLINEMM_MODEL = savedModel
+			}
+			if (savedProvider === undefined) {
+				delete process.env.CLINE_API_PROVIDER
+			} else {
+				process.env.CLINE_API_PROVIDER = savedProvider
+			}
+			resetDogfoodFeatureActivationProfile()
 		}
 	})
 })

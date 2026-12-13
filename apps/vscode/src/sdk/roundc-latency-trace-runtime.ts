@@ -271,6 +271,21 @@ export function observeRoundcCaptureIdentity(sink: ModelBehaviorTraceSink): Mode
 			}
 		}
 	}
+	// ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1).
+	//
+	// The SECOND enable bit is forwarded UNCHANGED to the wrapped sink, for
+	// the same reason `isTraceEnabled` is: the wrapper must not silently
+	// disable the bounded recovery-observer capture it is wrapping.
+	const observerCaptureBit = (sink as unknown as Record<string, unknown>).isRecoveryObserverCaptureEnabled
+	if (typeof observerCaptureBit === "function") {
+		wrapped.isRecoveryObserverCaptureEnabled = (): boolean => {
+			try {
+				return (observerCaptureBit as () => boolean).call(sink)
+			} catch {
+				return false
+			}
+		}
+	}
 	return wrapped as ModelBehaviorTraceSink
 }
 
@@ -827,12 +842,27 @@ export const COMPOSABLE_SINK_FINGERPRINTS = [
 export const COMPOSABLE_SINK_ENABLE_BIT = "isTraceEnabled" as const satisfies keyof ModelBehaviorTraceSink
 
 /**
+ * ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1) — the
+ * SECOND enable bit of the sink interface.
+ *
+ * It is handled exactly like `isTraceEnabled`: it is a pure boolean read the
+ * SDK consults, so the composite must OR the two sides. Omitting it would
+ * make the composed sink report the bounded recovery-observer capture as
+ * DISARMED and silently disable the dogfood capture wherever the Round C sink
+ * is composed in — the exhaustiveness gate below is what forces it to be
+ * handled rather than dropped.
+ */
+export const COMPOSABLE_SINK_RECOVERY_OBSERVER_ENABLE_BIT =
+	"isRecoveryObserverCaptureEnabled" as const satisfies keyof ModelBehaviorTraceSink
+
+/**
  * Every member of `ModelBehaviorTraceSink`, as a union of the three lists.
  */
 type ComposedSinkMember =
 	| (typeof COMPOSABLE_SINK_CHANNELS)[number]
 	| (typeof COMPOSABLE_SINK_FINGERPRINTS)[number]
 	| typeof COMPOSABLE_SINK_ENABLE_BIT
+	| typeof COMPOSABLE_SINK_RECOVERY_OBSERVER_ENABLE_BIT
 
 /**
  * The members of `ModelBehaviorTraceSink` that the composition does NOT
@@ -1004,6 +1034,39 @@ export function composeModelBehaviorTraceSinks(
 			if (typeof secondaryEnabled === "function") {
 				try {
 					if (secondaryEnabled.call(secondary)) {
+						return true
+					}
+				} catch {
+					// Failure isolation (see above).
+				}
+			}
+			return false
+		}
+	}
+	// ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1).
+	//
+	// The SECOND enable bit is composed with the SAME OR semantics: the
+	// composed sink reports the bounded recovery-observer capture as armed
+	// when EITHER side says it is armed. Omitting it here would silently
+	// disable the dogfood capture in the composed production sink, which is
+	// exactly what the exhaustiveness gate exists to prevent.
+	const primaryObserverCapture = primary.isRecoveryObserverCaptureEnabled
+	const secondaryObserverCapture = secondary.isRecoveryObserverCaptureEnabled
+	if (typeof primaryObserverCapture === "function" || typeof secondaryObserverCapture === "function") {
+		composed.isRecoveryObserverCaptureEnabled = () => {
+			if (typeof primaryObserverCapture === "function") {
+				try {
+					if (primaryObserverCapture.call(primary)) {
+						return true
+					}
+				} catch {
+					// Failure isolation: treat an unreadable enable bit as
+					// "not armed" for this side.
+				}
+			}
+			if (typeof secondaryObserverCapture === "function") {
+				try {
+					if (secondaryObserverCapture.call(secondary)) {
 						return true
 					}
 				} catch {

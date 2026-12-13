@@ -721,4 +721,100 @@ describe("ACT-CLINEMM-STAGNATION-RECOVERY-ACCOUNTING-01 (SRA-01) — W4 evidence
 		expect(record?.modelRequestId).toBe("model_request_abcdefghijklmnop")
 		expect(record?.instructionDigest).toBe("a".repeat(64))
 	})
+
+	// ---------------------------------------------------------------------
+	// ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1).
+	//
+	// THE NEGATIVE OBSERVER ROUND-TRIP.
+	//
+	// The closed-kind projection (`projectStagnationDecisionHistory`) is the
+	// ONE production projection every incident bundle applies. If its closed
+	// kind vocabulary did not carry `recovery_observer_evaluation`, EVERY
+	// observer record would be silently DROPPED and the identity-bound
+	// observer facts could never reach a reviewer. This witness pins that a
+	// NEGATIVE observer record — the case where the instruction was NOT
+	// delivered — survives the REAL projection with all of its bounded fields,
+	// and that NO raw instruction content is exported.
+	// ---------------------------------------------------------------------
+	it("C3: a NEGATIVE recovery_observer_evaluation record survives the incident export projection with its bounded fields and no raw instruction content", () => {
+		// The raw instruction text a leak would expose. It is planted on the
+		// SOURCE record (where the runtime's loose record shape would carry
+		// it) so the witness proves the projection DROPS it rather than that
+		// it was never supplied.
+		const RAW_INSTRUCTION = "RAW::the corrective instruction text must never reach an incident bundle"
+		const preparationDigest = "b".repeat(64)
+
+		const projected = projectStagnationDecisionHistory([
+			{
+				kind: "recovery_observer_evaluation",
+				seq: 12,
+				iteration: 34,
+				// THE EXACT RECOVERY ATTEMPT REFERENCE.
+				recoveryAttemptRef: "recovery_attempt_run_xyz_2",
+				// CHARGE SEQUENCE AND ITERATION.
+				chargeSeq: 5,
+				chargeIteration: 21,
+				attempt: 2,
+				// THE ACTUAL INSPECTED REQUEST IDENTITY.
+				inspectedModelRequestId: "req_observerabcdefghij",
+				// CONTENT AND ATTRIBUTION COUNTS — the NEGATIVE shape: the
+				// instruction was not found and attribution did not match.
+				instructionContentMatchCount: 0,
+				authorityMetadataMessageCount: 0,
+				attemptRefMatchCount: 0,
+				// READABLE-TEXT VERDICT.
+				attributableMessageHasText: false,
+				// PENDING-ATTEMPT DISPOSITION.
+				pendingAttemptCleared: true,
+				// PREPARATION DIGEST.
+				instructionDigest: preparationDigest,
+				// OBSERVED DIGEST ABSENCE — the negative case claims none.
+				// injectionOutcome: the incumbent NOT-delivered disposition.
+				injectionOutcome: "prepared_transcript_not_delivered",
+				// RAW CONTENT DECOYS: none of these may survive the projection.
+				instructionText: RAW_INSTRUCTION,
+				text: RAW_INSTRUCTION,
+				body: RAW_INSTRUCTION,
+				content: RAW_INSTRUCTION,
+			},
+		])
+
+		expect(projected).toHaveLength(1)
+		const record = projected[0] as Record<string, unknown>
+
+		// THE KIND SURVIVED — the record was not dropped by the closed-kind
+		// vocabulary.
+		expect(record.kind).toBe("recovery_observer_evaluation")
+
+		// THE EXACT RECOVERY ATTEMPT REFERENCE.
+		expect(record.recoveryAttemptRef).toBe("recovery_attempt_run_xyz_2")
+		// CHARGE SEQUENCE AND ITERATION.
+		expect(record.chargeSeq).toBe(5)
+		expect(record.chargeIteration).toBe(21)
+		expect(record.attempt).toBe(2)
+		// THE ACTUAL INSPECTED REQUEST IDENTITY.
+		expect(record.inspectedModelRequestId).toBe("req_observerabcdefghij")
+		// CONTENT AND ATTRIBUTION COUNTS.
+		expect(record.instructionContentMatchCount).toBe(0)
+		expect(record.authorityMetadataMessageCount).toBe(0)
+		expect(record.attemptRefMatchCount).toBe(0)
+		// READABLE-TEXT VERDICT.
+		expect(record.attributableMessageHasText).toBe(false)
+		// PENDING-ATTEMPT DISPOSITION.
+		expect(record.pendingAttemptCleared).toBe(true)
+		// PREPARATION DIGEST.
+		expect(record.instructionDigest).toBe(preparationDigest)
+		// OBSERVED DIGEST ABSENCE — the negative case claims no observed
+		// content digest, and the projection must not invent one.
+		expect(record.observedInstructionDigest).toBeUndefined()
+		// THE INCUMBENT NOT-DELIVERED DISPOSITION SURVIVED.
+		expect(record.injectionOutcome).toBe("prepared_transcript_not_delivered")
+
+		// NO RAW INSTRUCTION CONTENT MAY BE EXPORTED.
+		const serialized = JSON.stringify(record)
+		expect(serialized).not.toContain(RAW_INSTRUCTION)
+		for (const decoyKey of ["instructionText", "text", "body", "content"]) {
+			expect(record[decoyKey]).toBeUndefined()
+		}
+	})
 })

@@ -57,6 +57,11 @@ import {
 	type ModelBehaviorTraceSink,
 	registerModelBehaviorWireReasoningObserver,
 } from "@cline/shared"
+import {
+	RECOVERY_OBSERVER_BOUNDARY_CAPTURE_FEATURE_ID,
+	resolveRecoveryObserverBoundaryCaptureEnabledFromProfile,
+} from "./dogfood-feature-activation"
+import { isDogfoodFeatureEnabled } from "./dogfood-feature-profile"
 
 /**
  * The dump filename under `context.globalStorageUri`.
