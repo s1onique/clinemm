@@ -158,7 +158,7 @@ OTHER_AWAITING_EXIT_DEFECTS=NONE (bounded inventory: select/block/unblock/withdr
 FOCUSED_TEST_RESULTS=16/16 PASSED (2 files, 0 failed; EXIT=0)
 KERNEL_BUILD_EXIT=0 (Elm 0.19.2; vendor bundle 5a55d56f122f4b86fa9ccc9ae2ffdf4af1f97c3eb52b74f4c14a13c38f889972)
 ACT_OWNED_DIAGNOSTICS=NONE (check-elm-policy-kernels OK; biome clean)
-SUBJECT_HEAD=<the delivered commit that contains this document>
+SUBJECT_HEAD=93169c7842e0083f79bdc99ed5b13ee0e939dab5 (the correction commit containing this document)
 ```
 
 No VSIX packaging, no push, no merge, no protected-stash mutation. No `leamas`
