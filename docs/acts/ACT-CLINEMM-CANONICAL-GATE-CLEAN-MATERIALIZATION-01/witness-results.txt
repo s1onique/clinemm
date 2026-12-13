@@ -1,0 +1,245 @@
+ACT-CLINEMM-CANONICAL-GATE-CLEAN-MATERIALIZATION-01 (CGCM-01)
+RAW EXECUTABLE WITNESS RESULTS
+============================================================
+
+1. ENTRY IDENTITY AND CUSTODY
+------------------------------------------------------------
+BRANCH=main
+REFERENCE_ENTRY_HEAD=b6803aa871cce4e02632fb3bcefe23a57b3d55de
+REFERENCE_ENTRY_TREE=6576cb82c849cfbda29e9fe53f138f720552de32
+ACTUAL_ENTRY_HEAD=5b7f821ca27beb084dcb291818993bf1e4103431
+ACTUAL_ENTRY_TREE=7afb27542b9027d3a87ac6199569ea7168630397
+OBJECT_FORMAT=sha1
+WORKTREE_PORCELAIN_ENTRIES=0
+GIT_REPLACE_REFS=(none)
+PROTECTED_STASHES:
+  stash@{0}=cb839fdfc7e47df720c924c98b9ec6a744b0226d  (On main: daf01-wip)
+  stash@{1}=7e501263a5a52a1793458e4d273ab29f9622461d  (WIP on main: b2bf0c6c1 ...)
+WORKTREES_BEFORE=1 (only the incumbent)
+
+Intervening delta reference_entry_head..actual_entry_head (3 commits):
+  5b7f821ca CSQ-TC-01 trust contract
+  2dd812e7e AOF-01 amendment 01 authority-conservation witnesses
+  e165a8f5e AOF-01 consume verification-request identity
+  diffstat: 7 files, 1393 insertions(+), 1 deletion(-) — ACT transition/docs,
+  AOF tests and elm/task-work-ledger/src/Transition.elm (+ its .sha256).
+Per ACT W0.1 the evaluated subject is ACTUAL_ENTRY_HEAD (not reset to reference).
+
+2. TOOLCHAIN
+------------------------------------------------------------
+REPOSITORY_PACKAGE_MANAGER=bun@1.4.2 (root package.json packageManager)
+REPOSITORY_ENGINES={"bun":"1.4.2","node":">=22"}
+ACTUAL_BUN_PATH=/Users/chistyakov/.bun/bin/bun
+ACTUAL_BUN_VERSION=1.4.4
+ALT_BUN=/opt/homebrew/bin/bun -> 1.3.14 (unused)
+ACTUAL_NODE_PATH=/opt/homebrew/bin/node
+ACTUAL_NODE_VERSION=v26.0.0
+ACTUAL_PLATFORM=Darwin
+ACTUAL_ARCHITECTURE=arm64
+CI_TOOLCHAIN=oven-sh/setup-bun@v2 bun-version "1.4.2"
+NOTE: neither bun nor node is on the default non-interactive PATH;
+      $HOME/.bun/bin must be prepended. Bun 1.4.4 satisfies the 1.4.2 pin
+      (same minor line as the CI provisioned version; the lockfile is frozen
+      and its sha256 is unchanged by installation).
+
+LOCKFILE=bun.lock
+LOCKFILE_SHA256=15d38d088d70a349d593cdc978d4d1fb90ffa809c4bb41388a7d7f8f53c99c86
+LOCKFILE_BEFORE_INSTALL=15d38d088d70a349d593cdc978d4d1fb90ffa809c4bb41388a7d7f8f53c99c86
+LOCKFILE_AFTER_INSTALL =15d38d088d70a349d593cdc978d4d1fb90ffa809c4bb41388a7d7f8f53c99c86
+
+3. CANONICAL GATE DEFINITION (frozen from apps/vscode/package.json)
+------------------------------------------------------------
+CANONICAL_GATE=cwd=apps/vscode ; bun run check-types
+SCRIPT= bun run protos
+     && bunx tsc --noEmit
+     && bun run check-types:compat      (= bunx tsc --project tsconfig.vscode-compat.json --noEmit)
+     && cd webview-ui && bunx tsc --noEmit
+CANONICAL_PREPARATION (root):
+  bun install --frozen-lockfile
+  bun run build:sdk   (= bun --production -F './sdk/packages/*' build && bun sdk/packages/core/build-plugin-runtime.mts)
+GATE DEFINITION CHANGED BY THIS ACT: NO
+TSC_VERSION_RESOLVED=5.9.3
+DISTINCT RESOLUTION SURFACES (intentional, unmodified):
+  base tsc (tsconfig.json)          -> @cline/* via apps/vscode/node_modules/@cline/* symlinks -> package.json "types" -> sdk/packages/*/dist/*.d.ts
+  compat tsc (tsconfig.vscode-compat.json) -> @cline/* via explicit "paths" -> ../../sdk/packages/*/src/index.ts
+
+4. CI FAILURE CLASSIFICATION
+------------------------------------------------------------
+CI_WORKFLOW=.github/workflows/ext-vscode-test.yml (job "Quality Checks")
+CI_RUN_ID=49076690863  CI_RUN_ATTEMPT=1  CI_JOB_ID=150962247400
+gh auth status -> "The token in default is invalid"
+HISTORICAL_CI_LOGS_AVAILABLE=NO  (CI_FAILURE_LOGS=UNAVAILABLE)
+CI_FAILED_PREPARATION_STEP=UNKNOWN
+CI_FAILED_GATE_CONSTITUENT=UNKNOWN
+No credential store was inspected and no token recovery was attempted.
+CI recipe (read-only inspection) already performs exactly the correct
+preparation sequence: checkout -> setup-bun 1.4.2 -> root
+`bun install --frozen-lockfile` -> root `bun run build:sdk` ->
+assert better-sqlite3 native binary -> `bun run ci:check-all`.
+CI_RECIPE_CHANGED=NO
+REMOTE_CI_EXECUTED=NO
+
+5. CONTROL A — INCUMBENT BASELINE
+------------------------------------------------------------
+MATERIALIZATION=incumbent development worktree (node_modules, 7 sdk dists,
+  apps/vscode/src/generated, apps/vscode/src/shared/proto all present)
+COMMAND=cwd=apps/vscode ; bun run check-types
+INCUMBENT_GATE_EXIT=0
+INCUMBENT_GATE_ELAPSED=96s
+
+6. CONTROL B — INDEPENDENTLY PREPARED EXACT SUBJECT (checkout A)
+------------------------------------------------------------
+MATERIALIZATION=git clone --no-local --no-checkout <repo> /tmp/clinemm-cgcm01-lab/checkout-a
+  then git checkout --detach 5b7f821ca...
+CLEAN_SUBJECT_COMMIT=5b7f821ca27beb084dcb291818993bf1e4103431
+CLEAN_SUBJECT_TREE=7afb27542b9027d3a87ac6199569ea7168630397
+CHECKOUT_HEAD_ASSERT=IDENTICAL
+TRACKED_FILES=17353
+INITIAL_PRECONDITION (before install):
+  node_modules                       ABSENT
+  apps/vscode/node_modules           ABSENT
+  sdk/packages/core/dist             ABSENT
+  apps/vscode/src/generated          ABSENT
+  apps/vscode/src/shared/proto       ABSENT
+  tracked delta                      EMPTY
+INHERITED_NODE_MODULES=NONE
+INHERITED_SDK_DIST=NONE
+INHERITED_GENERATED_SOURCES=NONE
+INHERITED_ELM_KERNELS=NONE
+
+DEPENDENCY_INSTALL_COMMAND=bun install --frozen-lockfile
+DEPENDENCY_INSTALL_EXIT=0   (elapsed 51s, 2380 packages)
+LOCKFILE_UNCHANGED_BY_INSTALL=YES
+WORKSPACE_DEPENDENCY_LINKS_ESTABLISHED=YES
+  apps/vscode/node_modules/@cline/{agents,core,llms,policy-host,shared}
+    -> ../../../../sdk/packages/* (workspace symlinks)
+EXTERNAL_WORKSPACE_LINKS_FOUND=NONE (no root node_modules/@cline; nothing
+  resolves back into the incumbent workspace)
+BETTER_SQLITE3_NATIVE_BINARY=PRESENT (apps/vscode/node_modules/better-sqlite3/build/Release/better_sqlite3.node)
+POST_INSTALL_TRACKED_DELTA=0
+
+CANONICAL SDK BUILD=bun run build:sdk
+BUILD_SDK_EXIT=0   (elapsed 17s)
+SDK_DISTS_PRODUCED=7 (agents, core, llms, policy-host, sdk, shared, ui)
+
+CANONICAL GATE=cwd=apps/vscode ; bun run check-types
+CLEAN_A_GATE_EXIT=0   (elapsed 40s)
+TS_DIAGNOSTICS=0
+POST_GATE_TRACKED_DELTA=0
+LEGITIMATE IGNORED GENERATED OUTPUTS PRODUCED BY THE GATE:
+  apps/vscode/src/generated/** (68 files, incl. 25 proto inputs -> ProtoBus /
+  host-bridge clients), apps/vscode/webview-ui/src/services/grpc-client.ts
+
+7. CONTROL C — GENUINE NEGATIVE ENGINEERING SUBJECT
+------------------------------------------------------------
+Disposable commit inside ACT-owned checkout A:
+NEGATIVE_SUBJECT_HEAD=394a5a9df97bb51a4bdd41db57092412fa064bd4
+NEGATIVE_SUBJECT_TREE=1b68700e03c622720162266a5d67b699da538ef1
+DEFECT=apps/vscode/src/extension.ts appended:
+  const cgcm01NegativeControlValue: number = "cgcm01-negative-control";
+EXPECTED_DIAGNOSTIC=TS2322 Type 'string' is not assignable to type 'number'
+NEGATIVE_GATE_EXIT=2
+ACTUAL_DIAGNOSTIC=src/extension.ts(2513,7): error TS2322: Type 'string' is not assignable to type 'number'.
+TS2322_COUNT=1
+GENUINE_NEGATIVE_CONTROL_DISCRIMINATES=YES
+Not committed to main.
+
+8. CONTROL D — MISSING GENERATED INPUT
+------------------------------------------------------------
+IDENTIFIED CONSUMED ARTIFACT=sdk/packages/core/dist
+  (producer: bun run build:sdk ; consumer: base tsc via
+   apps/vscode/node_modules/@cline/core -> package.json "types" -> dist)
+IDENTITY AT SOURCE A=sdk/packages/core/dist 546 files,
+  index.js sha256=0648bd53e2075835fbc8b7a48d5fbda7a93d44adcea4bceb0784f05cfb13552e
+ACTION=rm -rf sdk/packages/core/dist  (ACT-owned disposable checkout A)
+RAW CONSTITUENT=cwd=apps/vscode ; bunx tsc --noEmit
+MISSING_INPUT_RAW_TSC_EXIT=2
+TS2307_COUNT=313
+FIRST_DIAGNOSTIC=src/common.ts(4,30): error TS2307: Cannot find module '@cline/core' or its corresponding type declarations.
+TOTAL_TS_ERRORS=473
+NO_UNINTENDED_INCUMBENT_SUBSTITUTION=CONFIRMED (truthful prerequisite refusal)
+CANONICAL PREPARATION=bun run build:sdk -> exit 0, dist restored
+REGENERATED_CORE_INDEX_SHA=cd7233d7197cafe4a392cf4dd8ba639c1a2906e0f331cd91985fd707c6fc9cb5
+MISSING_INPUT_RECOVERED_GATE_EXIT=0
+
+9. CONTROL E — STALE GENERATED INPUT (source A output vs source B)
+------------------------------------------------------------
+STALE_INPUT_IDENTITY (built from source A)=sdk/packages/shared/dist/index.d.ts
+  sha256=57bdc6973b3cd5c4235aea0ec5eb6b6c31422b1caf6e6ae01c277245f82172b2
+  sentinel occurrences=0
+SOURCE CHANGE TO B (committed in the disposable checkout):
+STALE_SOURCE_SUBJECT_HEAD=982e9e5674a4527b78417e4e13a8b08be5512c79
+STALE_SOURCE_SUBJECT_TREE=a2cc9316965d4d9978be07e6122cc908f182e18b
+  sdk/packages/shared/src/index.ts += export const CGCM01_STALE_PROBE_SENTINEL = "cgcm01-source-b";
+  apps/vscode/src/shared/cgcm01-stale-probe.ts (new consumer of that export)
+CURRENT_SOURCE_IDENTITY sentinel occurrences in source=1
+STALE_INPUT_ACTUALLY_CONSUMABLE=YES
+CANONICAL GATE RUN AGAINST THE DELIBERATELY STALE DIST:
+  STALE_INPUT_GATE_EXIT=2
+  ACTUAL_DIAGNOSTIC=src/shared/cgcm01-stale-probe.ts(1,10): error TS2305: Module '"@cline/shared"' has no exported member 'CGCM01_STALE_PROBE_SENTINEL'.
+CANONICAL_PREPARATION=bun run build:sdk -> CANONICAL_PREPARATION_EXIT=0
+STALE_INPUT_REGENERATED_OR_REFUSED=REGENERATED
+FINAL_INPUT_IDENTITY=sdk/packages/shared/dist/index.d.ts
+  sha256=40f4b5cbeaa304a5ab1b5e499e9474938de9838f75fb3e5c05a5b5867ffd5bcf
+  (changed 57bdc697... -> 40f4b5cb... ; sentinel occurrences 0 -> 1)
+STALE_INPUT_PREPARED_GATE_EXIT=0
+TS_DIAGNOSTICS_AFTER_PREPARATION=0
+
+10. CONTROL F — SECOND INDEPENDENT CLEAN MATERIALIZATION (checkout B)
+------------------------------------------------------------
+MATERIALIZATION=git clone --no-local --no-checkout <repo> /tmp/clinemm-cgcm01-lab/checkout-b
+B_SUBJECT_HEAD=5b7f821ca27beb084dcb291818993bf1e4103431
+B_SUBJECT_TREE=7afb27542b9027d3a87ac6199569ea7168630397
+PRE_INSTALL: node_modules ABSENT, sdk/packages/core/dist ABSENT,
+             apps/vscode/src/generated ABSENT
+B_INSTALL_EXIT=0  B_LOCKFILE_UNCHANGED=YES
+B_BUILD_SDK_EXIT=0  B_SDK_DISTS=7
+B_PREPARE_TRACKED_DELTA=0
+B_GATE_COMMAND=cwd=apps/vscode ; bun run check-types
+CLEAN_B_GATE_EXIT=0   (elapsed 37s)
+B_TS_DIAGNOSTICS=0
+B_POST_GATE_TRACKED_DELTA=0
+FIRST_AND_REPEAT_EVALUATE_SAME_COMMIT=YES
+
+11. GENERATED-INPUT IDENTITIES OF THE FINAL SUBJECT (checkout B)
+------------------------------------------------------------
+sdk/packages/agents/dist      files=48   manifest_sha256=8c8d708823442018d298aebd5521da060a48b160dfed32bd2e675a5cfc5852b5
+sdk/packages/core/dist        files=546  manifest_sha256=75454ec2f20ff71c9d0479e692fc465c495dda274340ee8109c8c97b1f79a4fb
+sdk/packages/llms/dist        files=181  manifest_sha256=33417ad909b9cd0801f870e605fa611268847ee6e267468062252b0540355b9f
+sdk/packages/policy-host/dist files=32   manifest_sha256=c6d523fb589d5ea8c6258c8a112ae28a242aefe826390deb4cd96409f7e69225
+sdk/packages/sdk/dist         files=3    manifest_sha256=e70bf7bb1d58b9848a7005743da252e0312d6b996e050b23ebad67d0e89301da
+sdk/packages/shared/dist      files=135  manifest_sha256=dfb373a26874e870f7580e4b5a1fbec5341fe4facd3d4d628919918555076a32
+sdk/packages/ui/dist          files=164  manifest_sha256=bb3e45af77e77145943dc40ba4afdfc88980d75ec59d0f5a9178b7869f570265
+apps/vscode/src/generated     files=68   manifest_sha256=155be0f24ffa7a88045bc36ee46e73f8d75efcd797d05ad0ed802aa1a401ecf4
+apps/vscode/proto (git tree)  2f4226e599f1d2e305fb19d893b9c61929c721da
+apps/vscode/src/shared/proto  files=31
+note: manifest_sha256 = sha256 of the sorted `shasum -a 256` listing of the
+      directory. It is an identity witness, not a claim of byte-level
+      reproducibility across platforms.
+
+12. ELM
+------------------------------------------------------------
+ELM_AUTHORITY_EXTENSION_REQUIRED=NO
+ELM_AUTHORITY_EXTENSION_IMPLEMENTED=NO
+ELM_SOURCE_CHANGED=NO
+COMPILED_KERNEL_BUILD_EXECUTED=NO
+COMPILED_KERNEL_SHA256=NOT_APPLICABLE (no compiled kernel is produced or
+  consumed by the canonical gate's input closure)
+EVIDENCE: no *.js exists under apps/vscode/elm/* outside vendor/, and both
+independent clean checkouts passed `bun run check-types` with exit 0 without
+any Elm build step. The only tracked Elm binaries are vendor toolchains
+(completion-authority, task-header-orchestration).
+PARALLEL_POSITIVE_COMPLETION_AUTHORITY_INTRODUCED=NO
+
+13. FINAL REPOSITORY CUSTODY
+------------------------------------------------------------
+INCUMBENT HEAD=5b7f821ca27beb084dcb291818993bf1e4103431
+FINAL TREE=7afb27542b9027d3a87ac6199569ea7168630397
+WORKTREE_PORCELAIN_ENTRIES=0
+PROTECTED_STASHES=UNCHANGED (cb839fdf..., 7e501263...)
+UNRELATED_WORKTREES=UNCHANGED (still exactly 1)
+HISTORICAL_EVIDENCE=UNMODIFIED
+ACT_OWNED_TEMPORARY_RESOURCES=/tmp/clinemm-cgcm01-lab/{checkout-a,checkout-b}
+  plus /tmp/cgcm01-*.log (removed after evidence capture)
+VSIX_PACKAGED=NO  EXTENSION_INSTALLED=NO  PUSH_PERFORMED=NO
+REMOTE_MUTATION=NONE
