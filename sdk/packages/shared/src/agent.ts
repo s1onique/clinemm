@@ -481,10 +481,141 @@ export interface AgentRuntimeStateSnapshot {
 // Tools
 // =============================================================================
 
+/**
+ * ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 — AMENDMENT A2 (W1/W2).
+ *
+ * A DELEGATED-WAIT OBSERVATION: what the host's job lifecycle authority
+ * ACTUALLY did during ONE tool invocation.
+ *
+ * WHY THIS EXISTS
+ * ---------------
+ * The runtime used to infer "the round waited" from the SHAPE of a tool
+ * call: the requested `waitMs`, the echoed `jobId`, a `state: "running"`
+ * marker and two numeric timing fields. Every one of those is data a
+ * generic tool — an MCP server's tool, a host extension tool, anything
+ * registered dynamically — can return verbatim while answering
+ * immediately and delegating nothing. Matching public fields therefore
+ * manufactured authoritative waiting credit, and with it an accepted
+ * progress credit and a recovery-episode discharge.
+ *
+ * The only carrier that is NOT part of the model-visible payload is the
+ * PRODUCER's own statement about its own execution. This record is that
+ * statement, and it is produced by the host code that actually calls the
+ * job lifecycle authority, from measurements that code itself took:
+ *
+ *   - `requestedWaitMs` — the budget it asked the authority for;
+ *   - `waitedMs`        — how long the authority call ACTUALLY blocked;
+ *   - `stillRunning`    — what the authority reported on return;
+ *   - `jobId`           — the identity the authority observed.
+ *
+ * It is never serialised into the tool result, so it cannot be copied,
+ * replayed or edited through the transcript, and the runtime reads it from
+ * a per-invocation key so it cannot be reused across invocations,
+ * sessions or execution contexts.
+ */
+export interface DelegatedWaitObservation {
+	/** The job identity the lifecycle authority observed. */
+	readonly jobId: string;
+	/** The budget the authority was asked for (ms). 0 is an immediate snapshot. */
+	readonly requestedWaitMs: number;
+	/** Milliseconds the authority call ACTUALLY blocked before returning. */
+	readonly waitedMs: number;
+	/** Whether the authority reported the job STILL RUNNING on return. */
+	readonly stillRunning: boolean;
+}
+
+/**
+ * ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 — AMENDMENT A2 (W2).
+ *
+ * The registration-time binding carried by the ONE native tool whose
+ * executor consults the job lifecycle authority.
+ *
+ * The binding lives on the REGISTERED TOOL OBJECT, not in a request, a
+ * result or a metadata bag, so no tool payload can express it. The runtime
+ * asks the tool it actually dispatched, keyed by the invocation identity
+ * the runtime itself generated (`toolCallId`), and accepts the answer only
+ * for that invocation.
+ */
+export interface DelegatedWaitObservationProducer {
+	/**
+	 * One-shot read of the observation made by ONE invocation. A read must
+	 * not outlive its invocation; a missing or already-consumed observation
+	 * is reported as `undefined` (absence is "not established").
+	 */
+	takeDelegatedWaitObservation(
+		toolCallId: string | undefined,
+	): DelegatedWaitObservation | undefined;
+}
+
+/**
+ * ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 — AMENDMENT A2 (W2).
+ *
+ * The runtime-owned symbol under which a tool registers its delegated-wait
+ * observation binding. `Symbol.for` keeps ONE identity when the host and
+ * the SDK resolve the same module more than once; the key is a symbol, not
+ * a JSON field, so no tool input, output or metadata can carry it.
+ */
+export const DELEGATED_WAIT_OBSERVATION_PRODUCER: unique symbol = Symbol.for(
+	"cline.delegated-wait-observation-producer",
+);
+
+/**
+ * ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 — AMENDMENT A2 (W2).
+ *
+ * Attach the delegated-wait observation binding to a REGISTERED tool
+ * object. Non-enumerable and read-only: the binding is not part of any
+ * advertised tool surface and cannot be replaced after registration.
+ */
+export function withDelegatedWaitObservationProducer<
+	T extends AgentToolDefinition,
+>(tool: T, producer: DelegatedWaitObservationProducer): T {
+	Object.defineProperty(tool, DELEGATED_WAIT_OBSERVATION_PRODUCER, {
+		value: producer,
+		enumerable: false,
+		configurable: false,
+		writable: false,
+	});
+	return tool;
+}
+
+/**
+ * ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 — AMENDMENT A2 (W2).
+ *
+ * Read the delegated-wait observation binding of a REGISTERED tool object.
+ * A tool that was not registered with one returns `undefined`, and the
+ * runtime then declines to grant any awaiting credit.
+ */
+export function readDelegatedWaitObservationProducer(
+	tool: AgentToolDefinition | undefined,
+): DelegatedWaitObservationProducer | undefined {
+	if (!tool || typeof tool !== "object") {
+		return undefined;
+	}
+	const candidate = (
+		tool as unknown as Record<PropertyKey, unknown>
+	)[DELEGATED_WAIT_OBSERVATION_PRODUCER];
+	if (!candidate || typeof candidate !== "object") {
+		return undefined;
+	}
+	const take = (candidate as DelegatedWaitObservationProducer)
+		.takeDelegatedWaitObservation;
+	return typeof take === "function"
+		? (candidate as DelegatedWaitObservationProducer)
+		: undefined;
+}
+
 export interface AgentToolDefinition {
 	name: string;
 	description: string;
 	inputSchema: Record<string, unknown>;
+	/**
+	 * ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 — AMENDMENT A2 (W2).
+	 *
+	 * The registration-time delegated-wait observation binding of the ONE
+	 * native tool that consults the job lifecycle authority. Absent on every
+	 * other tool, which is why absence grants no awaiting credit.
+	 */
+	readonly [DELEGATED_WAIT_OBSERVATION_PRODUCER]?: DelegatedWaitObservationProducer;
 	/** Core may cache oversized output for bounded model recovery. Original output is retained. */
 	resultPolicy?: "cache-oversized";
 	lifecycle?: {

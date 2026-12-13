@@ -19,7 +19,7 @@
  * on a boolean buried in input is easy to get wrong. Two tools, two
  * capability boundaries.
  */
-import { type AgentTool, createTool } from "@cline/shared"
+import { type AgentTool, createTool, type DelegatedWaitObservation, withDelegatedWaitObservationProducer } from "@cline/shared"
 import { Logger } from "@/shared/services/Logger"
 import type { BackgroundNotifyCoordinator } from "./background-notify-coordinator"
 import { CommandJobManager, MAX_STATUS_WAIT_MS } from "./command-job-manager"
@@ -267,6 +267,41 @@ export interface CreateCommandStatusToolOptions {
  * `resolveObligation` is itself idempotent.
  */
 export function createCommandStatusTool(manager: CommandJobManager, options: CreateCommandStatusToolOptions = {}): AgentTool {
+	/**
+	 * ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 — AMENDMENT A2 (W2).
+	 *
+	 * THE INVOCATION-BOUND DELEGATED-WAIT OBSERVATION STORE.
+	 *
+	 * This is the host-owned producer's OWN record of what the job
+	 * lifecycle authority actually did during one invocation, keyed by the
+	 * invocation identity the runtime generated (`toolCallId`). It is
+	 * never serialised into the tool result, so it cannot be copied,
+	 * edited or replayed through the transcript, and it is consumed once
+	 * (read + delete) so it cannot be reused by another invocation.
+	 *
+	 * A generic tool cannot reach it: the binding below is attached to
+	 * THIS registered tool object only, and the runtime asks the tool it
+	 * actually dispatched.
+	 *
+	 * The store is bounded: an observation whose invocation never asks is
+	 * dropped once the store is full, so a misbehaving caller cannot grow
+	 * it without bound.
+	 */
+	const delegatedWaitObservations = new Map<string, DelegatedWaitObservation>()
+	const MAX_DELEGATED_WAIT_OBSERVATIONS = 64
+	const recordDelegatedWaitObservation = (toolCallId: string | undefined, observation: DelegatedWaitObservation): void => {
+		if (!toolCallId) {
+			return
+		}
+		if (delegatedWaitObservations.size >= MAX_DELEGATED_WAIT_OBSERVATIONS) {
+			const oldest = delegatedWaitObservations.keys().next()
+			if (!oldest.done) {
+				delegatedWaitObservations.delete(oldest.value)
+			}
+		}
+		delegatedWaitObservations.set(toolCallId, observation)
+	}
+
 	const tool: AgentTool = createTool({
 		name: "command_status",
 		description:
@@ -315,7 +350,7 @@ export function createCommandStatusTool(manager: CommandJobManager, options: Cre
 		timeoutMs: MAX_STATUS_WAIT_MS + 5_000,
 		retryable: false,
 		maxRetries: 0,
-		execute: async (input: unknown) => {
+		execute: async (input: unknown, context) => {
 			// ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-01) / W3:
 			// Bounded batch drain. Resolves the EXACT outstanding owned terminal
 			// identities from the authoritative coordinator and observes+settles
@@ -496,7 +531,16 @@ export function createCommandStatusTool(manager: CommandJobManager, options: Cre
 			// observed, so they remain truthful (see below).
 			const waitMs = requestedWaitMs
 
+			// ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 — AMENDMENT A2
+			// (W1): THE ACTUAL WAIT BOUNDARY. This call is the ONLY place the
+			// job lifecycle authority is consulted, so it is the only place a
+			// delegated wait can have happened. Measure how long it REALLY
+			// blocked: the manager returns at once for a terminal job, for an
+			// unknown job and for a zero budget, and only blocks — bounded by
+			// the budget — for a running job.
+			const statusStartedAtMs = Date.now()
 			const status = await manager.status({ jobId: typed.jobId, waitMs })
+			const statusWaitedMs = Math.max(0, Date.now() - statusStartedAtMs)
 			if (!status.ok) {
 				// ACT-CLINEMM-P0-HELD-TERMINAL-EVICTION-CONSERVATION01:
 				// the manager returned `unknown_job` — the heavy
@@ -646,6 +690,19 @@ export function createCommandStatusTool(manager: CommandJobManager, options: Cre
 				return [{ ok: false, error: `unknown_job: ${typed.jobId}` }]
 			}
 			const snap = status.snapshot
+			// ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 — AMENDMENT A2
+			// (W2): record the observation this invocation ACTUALLY made. It
+			// is keyed by the runtime-generated invocation identity and never
+			// appears in the returned payload, so the runtime — and only the
+			// runtime — can correlate it with THIS tool call. A terminal job,
+			// a zero budget and a non-blocking path all record the truthful
+			// fact that no delegated wait occurred.
+			recordDelegatedWaitObservation(context?.toolCallId, {
+				jobId: typed.jobId,
+				requestedWaitMs: waitMs,
+				waitedMs: statusWaitedMs,
+				stillRunning: snap.state === "running",
+			})
 			// ACT-CLINEMM-P0-RUN-COMMANDS-NONTERMINAL-RESULT-AUTHORITY01:
 			// Nonterminal-observation reconciliation. When the manager
 			// snapshot's state is `"running"`, fire the host's
@@ -870,7 +927,21 @@ export function createCommandStatusTool(manager: CommandJobManager, options: Cre
 			]
 		},
 	})
-	return tool
+	// ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 — AMENDMENT A2 (W2):
+	// bind the invocation-bound observation store to THIS registered tool
+	// object. The binding is symbol-keyed and non-enumerable, so it is not
+	// part of the tool's payload surface; a generic tool cannot express it
+	// and the runtime only asks the tool it actually dispatched.
+	return withDelegatedWaitObservationProducer(tool, {
+		takeDelegatedWaitObservation(toolCallId) {
+			if (!toolCallId) {
+				return undefined
+			}
+			const observation = delegatedWaitObservations.get(toolCallId)
+			delegatedWaitObservations.delete(toolCallId)
+			return observation
+		},
+	})
 }
 
 /**

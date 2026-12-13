@@ -54,7 +54,9 @@ import type {
 	AgentModelRequest,
 	AgentRuntimeEvent,
 	AgentTool,
+	DelegatedWaitObservation,
 } from "@cline/shared";
+import { withDelegatedWaitObservationProducer } from "@cline/shared";
 import { describe, expect, it } from "vitest";
 import { AgentRuntime } from "./index";
 
@@ -284,15 +286,51 @@ function createCommandStatusTool(
 	calls: { polls: number },
 	observations: () => unknown,
 ): AgentTool {
-	return {
+	/**
+	 * ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 — AMENDMENT A2 (W2).
+	 *
+	 * PC1's wait is expressed the way production expresses it — a POSITIVE
+	 * bounded budget on ONE identified job — and the double now records the
+	 * measurement the production producer records: what the authority was
+	 * asked for and how long it actually blocked. The binding is the only
+	 * carrier the runtime accepts. PC1's assertions, poll count, launch
+	 * count and thresholds are UNCHANGED.
+	 */
+	const delegatedWaitObservations = new Map<string, DelegatedWaitObservation>();
+	const tool = {
 		name: "command_status",
 		description: "Inspects the state of a long-running command",
 		inputSchema: { type: "object" },
-		async execute() {
+		async execute(input: unknown, context?: unknown) {
 			calls.polls += 1;
+			const record = (input ?? {}) as { jobId?: string; waitMs?: number };
+			const requested =
+				typeof record.waitMs === "number" && Number.isFinite(record.waitMs)
+					? Math.max(0, record.waitMs)
+					: 0;
+			const toolCallId = (context as { toolCallId?: unknown } | undefined)
+				?.toolCallId;
+			if (typeof toolCallId === "string") {
+				delegatedWaitObservations.set(toolCallId, {
+					jobId: record.jobId ?? JOB_ID,
+					requestedWaitMs: requested,
+					waitedMs: requested > 0 ? 1 : 0,
+					stillRunning: true,
+				});
+			}
 			return observations();
 		},
 	} as unknown as AgentTool;
+	return withDelegatedWaitObservationProducer(tool, {
+		takeDelegatedWaitObservation(toolCallId: string | undefined) {
+			if (!toolCallId) {
+				return undefined;
+			}
+			const observation = delegatedWaitObservations.get(toolCallId);
+			delegatedWaitObservations.delete(toolCallId);
+			return observation;
+		},
+	}) as AgentTool;
 }
 
 /** An inspection-only tool: it reads, and never edits. */

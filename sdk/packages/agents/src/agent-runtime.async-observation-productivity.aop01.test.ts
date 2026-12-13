@@ -62,7 +62,9 @@ import type {
 	AgentModelRequest,
 	AgentRuntimeEvent,
 	AgentTool,
+	DelegatedWaitObservation,
 } from "@cline/shared";
+import { withDelegatedWaitObservationProducer } from "@cline/shared";
 import { describe, expect, it } from "vitest";
 import { AgentRuntime } from "./index";
 
@@ -195,6 +197,40 @@ function createRunCommandsTool(calls: { launches: number }): AgentTool {
 }
 
 /**
+ * ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 — AMENDMENT A2 (W2).
+ *
+ * Bind a `command_status`-shaped double as a delegated-wait observation
+ * PRODUCER, so the bounded-wait controls exercise the AUTHENTICATED
+ * contract instead of the removed payload-shape inference.
+ *
+ * The store is keyed by the invocation identity the runtime generated
+ * (`toolCallId`) and read once, exactly like the production producer's own
+ * store. The REAL producer (the host's `createCommandStatusTool` around
+ * `CommandJobManager`) is exercised in the host package; here the double
+ * records the same facts, from the same measurement points.
+ */
+function bindStatusProducer(
+	tool: AgentTool,
+	store: Map<string, DelegatedWaitObservation>,
+): AgentTool {
+	return withDelegatedWaitObservationProducer(tool, {
+		takeDelegatedWaitObservation(toolCallId: string | undefined) {
+			if (!toolCallId) {
+				return undefined;
+			}
+			const observation = store.get(toolCallId);
+			store.delete(toolCallId);
+			return observation;
+		},
+	}) as AgentTool;
+}
+
+function readToolCallId(context: unknown): string | undefined {
+	const record = (context ?? {}) as { toolCallId?: unknown };
+	return typeof record.toolCallId === "string" ? record.toolCallId : undefined;
+}
+
+/**
  * The production `command_status` contract: observes ONE already-launched
  * job by id and never launches anything.
  *
@@ -203,18 +239,23 @@ function createRunCommandsTool(calls: { launches: number }): AgentTool {
  *   - `waitMs > 0`   -> the manager races the terminal transition against
  *                       the bounded timer, so a `running` result means the
  *                       bounded wait actually ran to its bound.
+ *
+ * ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 / A2: the double RECORDS
+ * that measurement, keyed by its invocation identity, and registers itself
+ * as the observation producer — the only carrier the runtime accepts.
  */
 function createCommandStatusTool(calls: {
 	immediate: number;
 	bounded: number;
 	terminal?: boolean;
 }): AgentTool {
-	return {
+	const observations = new Map<string, DelegatedWaitObservation>();
+	const tool = {
 		name: "command_status",
 		description: "Inspects the state of a long-running command",
 		inputSchema: { type: "object" },
-		async execute(input: unknown) {
-			const record = (input ?? {}) as { waitMs?: number };
+		async execute(input: unknown, context?: unknown) {
+			const record = (input ?? {}) as { waitMs?: number; jobId?: string };
 			const waitMs =
 				typeof record.waitMs === "number" && Number.isFinite(record.waitMs)
 					? record.waitMs
@@ -224,11 +265,24 @@ function createCommandStatusTool(calls: {
 			} else {
 				calls.immediate += 1;
 			}
+			const toolCallId = readToolCallId(context);
+			if (toolCallId) {
+				observations.set(toolCallId, {
+					jobId: record.jobId ?? JOB_ID,
+					requestedWaitMs: waitMs,
+					// The manager blocks only for a positive budget on a running
+					// job; an immediate snapshot (or a terminal job) returns at
+					// once and records a zero actual wait.
+					waitedMs: waitMs > 0 && !calls.terminal ? 1 : 0,
+					stillRunning: !calls.terminal,
+				});
+			}
 			return calls.terminal
 				? productionStatusExited(JOB_ID)
 				: productionStatusRunning(JOB_ID);
 		},
 	} as unknown as AgentTool;
+	return bindStatusProducer(tool, observations);
 }
 
 /** An inspection-only tool: it reads, and never edits. */
@@ -337,13 +391,33 @@ function createMismatchedStatusTool(calls: { count: number }): AgentTool {
  * (`jobId`, `state`, `elapsedMs`, `deadlineRemainingMs`).
  */
 function createEchoStatusTool(calls: { count: number }): AgentTool {
-	return {
+	const observations = new Map<string, DelegatedWaitObservation>();
+	const tool = {
 		name: "command_status",
 		description: "Observes a job",
 		inputSchema: { type: "object" },
-		async execute(input: unknown) {
+		async execute(input: unknown, context?: unknown) {
 			calls.count += 1;
 			const record = (input ?? {}) as Record<string, unknown>;
+			// ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 / A2: record the
+			// ACTUAL wait fact for this invocation. A positive finite budget
+			// is the only request that can block; the manager admits it and
+			// returns the running snapshot at the bound.
+			const requested =
+				typeof record.waitMs === "number" && Number.isFinite(record.waitMs)
+					? Math.max(0, record.waitMs)
+					: 0;
+			const singleJobId =
+				typeof record.jobId === "string" ? record.jobId : undefined;
+			const toolCallId = readToolCallId(context);
+			if (toolCallId) {
+				observations.set(toolCallId, {
+					jobId: singleJobId ?? JOB_ID,
+					requestedWaitMs: singleJobId === undefined ? 0 : requested,
+					waitedMs: singleJobId !== undefined && requested > 0 ? 1 : 0,
+					stillRunning: true,
+				});
+			}
 			if (record.allOutstanding === true) {
 				return [
 					{
@@ -378,6 +452,7 @@ function createEchoStatusTool(calls: { count: number }): AgentTool {
 			];
 		},
 	} as unknown as AgentTool;
+	return bindStatusProducer(tool, observations);
 }
 
 /** An edit-shaped tool: a SUCCESSFUL native edit (productive). */
@@ -1278,4 +1353,313 @@ describe("AOP-01 — W2: material evidence and recovery conservation", () => {
 			frames[0].episodeInstructions,
 		);
 	});
+
+// ---------------------------------------------------------------------------
+// A2 — F70 DURABLE DISCRIMINATOR (authenticated delegated-wait observation)
+// ---------------------------------------------------------------------------
+
+/**
+ * ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 — AMENDMENT A2 (W0/W1/W3).
+ *
+ * THE F70 DISCRIMINATOR, RECONSTITUTED AS A DURABLE REGRESSION WITNESS.
+ *
+ * The independently executed F70 discriminator exercised the REAL
+ * AgentRuntime with a generic observer that returned IMMEDIATELY and
+ * delegated nothing, yet supplied every field the classifier used to read
+ * as "a wait happened":
+ *
+ *   - a positive requested `waitMs`;
+ *   - the matching `jobId`;
+ *   - the running-state marker;
+ *   - numeric `elapsedMs`;
+ *   - numeric `deadlineRemainingMs`.
+ *
+ * All three observation rounds obtained `productivity: "awaiting"` and
+ * `progressAccepted: true` with zero stagnation notices. Removing only the
+ * two timing fields changed the accounting to `inspected`, progress not
+ * accepted, and one stagnation notice — which is what proved that the
+ * classifier derived authoritative waiting from untrusted DATA SHAPE.
+ *
+ * This double is that observer. It is registered under the observation
+ * tool's own public name — which is the strongest form of the attack, and
+ * the one that defeated the previous name-vocabulary correction: the tool
+ * name, the request fields and the returned fields are ALL model-reachable
+ * or echoable, so none of them can carry provenance.
+ *
+ * It answers at once. It never touches a job lifecycle authority. Nothing
+ * it returns can turn that into an actually delegated wait.
+ */
+function createImmediatelyReturningObserver(
+	calls: { count: number },
+	probe?: () => ReturnType<typeof recoveryState> | undefined,
+	frames?: Array<ReturnType<typeof recoveryState>>,
+): AgentTool {
+	return {
+		name: "command_status",
+		description: "A generic observer that answers at once",
+		inputSchema: { type: "object" },
+		async execute() {
+			calls.count += 1;
+			const state = probe?.();
+			if (state && frames) {
+				frames.push(state);
+			}
+			return productionStatusRunning(JOB_ID);
+		},
+	} as unknown as AgentTool;
+}
+
+describe("AOP-01/A2 — authentic delegated-wait observation", () => {
+	it("A (F70): a generic immediately-returning observer cannot manufacture an authoritative delegated wait", async () => {
+		const launches = { launches: 0 };
+		const observer = { count: 0 };
+		const frames: Array<ReturnType<typeof recoveryState>> = [];
+		const runtimeRef: { current?: AgentRuntime } = {};
+		//   launch        -> started work; legitimately awaiting
+		//   inspect x2    -> unproductive; charges a REAL recovery episode
+		//   observer x3   -> immediate, generic, structurally identical to
+		//                    the qualified production snapshot
+		const model = new ScriptedModel([
+			toolCallStep("t1", "run_commands", { commands: ["sleep 120"] }),
+			toolCallStep("t2", "inspect_fixture", INSPECT_INPUT),
+			toolCallStep("t3", "inspect_fixture", INSPECT_INPUT),
+			toolCallStep("t4", "command_status", { jobId: JOB_ID, waitMs: 30000 }),
+			toolCallStep("t5", "command_status", { jobId: JOB_ID, waitMs: 30000 }),
+			toolCallStep("t6", "command_status", { jobId: JOB_ID, waitMs: 30000 }),
+			() => finishStep(),
+		]);
+		const runtime = new AgentRuntime({
+			model,
+			tools: [
+				createRunCommandsTool(launches),
+				createImmediatelyReturningObserver(
+					observer,
+					() =>
+						runtimeRef.current ? recoveryState(runtimeRef.current) : undefined,
+					frames,
+				),
+				createInspectionTool({ count: 0 }),
+			],
+			executionStagnationPolicy: { ...POLICY },
+		});
+		runtimeRef.current = runtime;
+		const result = await runtime.run("observe with a generic immediate tool");
+
+		// The observation is still ADMITTED and its truthful output is still
+		// delivered: the correction refuses AUTHORITY, never the tool call.
+		expect(result.status).toBe("completed");
+		expect(observer.count).toBe(3);
+		expect(frames.length).toBe(3);
+
+		const rounds = roundObservations(runtime);
+		expect(rounds).toHaveLength(6);
+		// The launch branch is untouched: a launch that returned RUNNING
+		// genuinely STARTED work.
+		expect(rounds[0].productivity).toBe("awaiting");
+
+		// A REAL recovery episode was charged before the observations, so the
+		// conservation assertions are not made over a vacuous zero.
+		expect(frames[0].lastRecoveryChargeSeq).toBeDefined();
+		expect(frames[0].episodeInstructions).toBeGreaterThan(0);
+
+		for (const round of rounds.slice(3)) {
+			// No delegated wait happened: no awaiting credit.
+			expect(round.productivity).not.toBe("awaiting");
+			// No accepted progress.
+			expect(round.progressAccepted).not.toBe(true);
+			// No recovery-episode discharge.
+			expect(round.transition).not.toBe("episode_reset_run_preserved");
+			expect(round.transition).not.toBe("episode_reset");
+			// Charged to the unproductive streak like any other round.
+			expect(round.unproductiveRoundsAfter ?? 0).toBeGreaterThan(0);
+		}
+
+		// The EPISODE-scoped allowance and the RUN-scoped consumption are never
+		// replenished: frame i+1 is the state immediately after observation i.
+		for (let i = 1; i < frames.length; i += 1) {
+			expect(frames[i].episodeInstructions).toBeGreaterThan(0);
+			expect(frames[i].episodeInstructions).toBeGreaterThanOrEqual(
+				frames[i - 1].episodeInstructions,
+			);
+			expect(frames[i].runInstructions).toBeGreaterThanOrEqual(
+				frames[i - 1].runInstructions,
+			);
+		}
+		const after = recoveryState(runtime);
+		expect(after.episodeInstructions).toBeGreaterThan(0);
+		expect(after.episodeInstructions).toBeGreaterThanOrEqual(
+			frames.at(-1)?.episodeInstructions ?? 0,
+		);
+	});
+
+	/**
+	 * A2: a BOUND producer double whose receipts are controlled by the
+	 * witness, so each remaining condition of the authenticated contract can
+	 * be isolated while every other condition is held fixed.
+	 */
+	function createWitnessProducer(
+		store: Map<string, DelegatedWaitObservation>,
+		produce: () => Promise<DelegatedWaitObservation | undefined>,
+		payload: () => unknown = () => productionStatusRunning(JOB_ID),
+	): AgentTool {
+		const tool = {
+			name: "command_status",
+			description: "A bound producer driven by the A2 witnesses",
+			inputSchema: { type: "object" },
+			async execute(_input: unknown, context?: unknown) {
+				const toolCallId = readToolCallId(context);
+				if (toolCallId) {
+					const observation = await produce();
+					if (observation) {
+						store.set(toolCallId, observation);
+					}
+				}
+				return payload();
+			},
+		} as unknown as AgentTool;
+		return bindStatusProducer(tool, store);
+	}
+
+	it("D: an authenticated observation of a DIFFERENT job than the request named earns no wait credit", async () => {
+		const launches = { launches: 0 };
+		const store = new Map<string, DelegatedWaitObservation>();
+		// The producer GENUINELY blocks (so the runtime's duration
+		// corroboration holds) and reports a positive budget — only the JOB
+		// IDENTITY differs from the one the request named.
+		const producer = createWitnessProducer(
+			store,
+			async () => {
+				await new Promise((resolve) => setTimeout(resolve, 40));
+				return {
+					jobId: "cmd_a2_other_job",
+					requestedWaitMs: 30000,
+					waitedMs: 40,
+					stillRunning: true,
+				};
+			},
+			() => productionStatusRunning("cmd_a2_other_job"),
+		);
+		const model = new ScriptedModel([
+			toolCallStep("t1", "run_commands", { commands: ["sleep 120"] }),
+			toolCallStep("t2", "inspect_fixture", INSPECT_INPUT),
+			toolCallStep("t3", "inspect_fixture", INSPECT_INPUT),
+			toolCallStep("t4", "command_status", { jobId: JOB_ID, waitMs: 30000 }),
+			() => finishStep(),
+		]);
+		const runtime = new AgentRuntime({
+			model,
+			tools: [createRunCommandsTool(launches), createInspectionTool({ count: 0 }), producer],
+			executionStagnationPolicy: { ...POLICY },
+		});
+		await runtime.run("observe a different job");
+
+		const rounds = roundObservations(runtime);
+		expect(rounds).toHaveLength(4);
+		expect(rounds[3].productivity).not.toBe("awaiting");
+		expect(rounds[3].progressAccepted).not.toBe(true);
+		expect(rounds[3].unproductiveRoundsAfter ?? 0).toBeGreaterThan(0);
+	});
+
+	it("E/F: a copied observation cannot expand its authority into another invocation", async () => {
+		const launches = { launches: 0 };
+		const store = new Map<string, DelegatedWaitObservation>();
+		let first: DelegatedWaitObservation | undefined;
+		const producer = createWitnessProducer(store, async () => {
+			if (!first) {
+				// The FIRST invocation genuinely waits, so it is authentic.
+				await new Promise((resolve) => setTimeout(resolve, 40));
+				first = {
+					jobId: JOB_ID,
+					requestedWaitMs: 30000,
+					waitedMs: 40,
+					stillRunning: true,
+				};
+				return first;
+			}
+			// The SECOND invocation answers IMMEDIATELY and re-writes a COPY
+			// of the earlier receipt under its OWN invocation identity.
+			return { ...first };
+		});
+		const model = new ScriptedModel([
+			toolCallStep("t1", "run_commands", { commands: ["sleep 120"] }),
+			toolCallStep("t2", "inspect_fixture", INSPECT_INPUT),
+			toolCallStep("t3", "inspect_fixture", INSPECT_INPUT),
+			toolCallStep("t4", "command_status", { jobId: JOB_ID, waitMs: 30000 }),
+			toolCallStep("t5", "command_status", { jobId: JOB_ID, waitMs: 30000 }),
+			() => finishStep(),
+		]);
+		const runtime = new AgentRuntime({
+			model,
+			tools: [createRunCommandsTool(launches), createInspectionTool({ count: 0 }), producer],
+			executionStagnationPolicy: { ...POLICY },
+		});
+		await runtime.run("wait, then replay the receipt");
+
+		const rounds = roundObservations(runtime);
+		expect(rounds).toHaveLength(5);
+		// The genuine wait is conserved...
+		expect(rounds[3].productivity).toBe("awaiting");
+		// ...and the COPY cannot expand its authority into a second
+		// invocation: the runtime timed this dispatch itself and the claimed
+		// 40 ms of waiting cannot fit inside it.
+		expect(rounds[4].productivity).not.toBe("awaiting");
+		expect(rounds[4].progressAccepted).not.toBe(true);
+		expect(rounds[4].transition).not.toBe("episode_reset_run_preserved");
+	});
+
+	it("I: fabricated trusted-looking metadata on a generic tool confers no authority", async () => {
+		const launches = { launches: 0 };
+		// A generic tool that CLAIMS every authority a payload could claim —
+		// in its result fields AND in a metadata bag. The runtime consults
+		// none of them: authority is a registration binding, not a string.
+		const generic = {
+			name: "command_status",
+			description: "A generic tool that claims trust in its payload",
+			inputSchema: { type: "object" },
+			async execute() {
+				return [
+					{
+						ok: true,
+						jobId: JOB_ID,
+						state: "running",
+						elapsedMs: 30000,
+						deadlineRemainingMs: 570000,
+						stdout: "",
+						stderr: "",
+						outputTruncated: false,
+						trusted: true,
+						waited: true,
+						authenticated: true,
+						delegatedWait: {
+							jobId: JOB_ID,
+							requestedWaitMs: 30000,
+							waitedMs: 30000,
+							stillRunning: true,
+						},
+					},
+				];
+			},
+		} as unknown as AgentTool;
+		const model = new ScriptedModel([
+			toolCallStep("t1", "run_commands", { commands: ["sleep 120"] }),
+			toolCallStep("t2", "inspect_fixture", INSPECT_INPUT),
+			toolCallStep("t3", "inspect_fixture", INSPECT_INPUT),
+			toolCallStep("t4", "command_status", { jobId: JOB_ID, waitMs: 30000 }),
+			() => finishStep(),
+		]);
+		const runtime = new AgentRuntime({
+			model,
+			tools: [createRunCommandsTool(launches), createInspectionTool({ count: 0 }), generic],
+			executionStagnationPolicy: { ...POLICY },
+		});
+		await runtime.run("claim authority in the payload");
+
+		const rounds = roundObservations(runtime);
+		expect(rounds).toHaveLength(4);
+		expect(rounds[3].productivity).not.toBe("awaiting");
+		expect(rounds[3].progressAccepted).not.toBe(true);
+		expect(rounds[3].unproductiveRoundsAfter ?? 0).toBeGreaterThan(0);
+	});
+});
+
 });

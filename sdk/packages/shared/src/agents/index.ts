@@ -140,12 +140,6 @@ export {
 	// independently retain — the run-wide recovery ceiling.
 	resolveRunWideRecoveryAuthorityRetired,
 	type TaskGlobalInferenceAuthority,
-	// ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 (AOP-01) — W1 terminal
-	// provenance correction: the runtime-owned identity of the ONLY producer
-	// whose still-running observation after a positive budget is authoritative
-	// evidence of an actually delegated wait. The round-productivity
-	// classifier consults it; no payload shape can substitute for it.
-	TRUSTED_DELEGATED_WAIT_PRODUCERS,
 	TRUSTED_OBSERVATION_PRODUCERS,
 } from "./execution-stagnation";
 // ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-01: the FROZEN FAILURE

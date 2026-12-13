@@ -235,13 +235,13 @@ import {
 	TASK_PROVIDER_STREAM_FAILED_EVENT,
 	TASK_PROVIDER_STREAM_STARTED_EVENT,
 	TOOL_REJECTION_SUFFIX,
-	// ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 (AOP-01) — W1 terminal
-	// provenance correction: the runtime-owned identity of the ONLY producer
-	// (the host's native job-observation tool) whose running-after-positive-
-	// budget observation is authoritative evidence of an actually delegated
-	// wait.
-	TRUSTED_DELEGATED_WAIT_PRODUCERS,
 	TRUSTED_OBSERVATION_PRODUCERS,
+	// ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 — AMENDMENT A2 (W1/W2):
+	// the invocation-bound delegated-wait receipt recorded by the host's
+	// native job-observation producer, and the registration-time binding
+	// under which the runtime asks the tool it ACTUALLY DISPATCHED for it.
+	type DelegatedWaitObservation,
+	readDelegatedWaitObservationProducer,
 	toProviderVisibleMessages,
 	trimNonEmpty,
 	validateBoundedObjective,
@@ -4033,6 +4033,8 @@ export class AgentRuntime {
 		toolName: string,
 		input: unknown,
 		result: { output: unknown; isError?: boolean } | undefined,
+		delegatedWait: DelegatedWaitObservation | undefined,
+		dispatchDurationMs: number | undefined,
 	): void {
 		try {
 			this.executionRoundFacts.toolNames.push(toolName);
@@ -4060,9 +4062,10 @@ export class AgentRuntime {
 				return;
 			}
 			const classified = this.classifyToolCallProductivity(
-				toolName,
 				input,
 				result,
+				delegatedWait,
+				dispatchDurationMs,
 			);
 			this.recordVerifiedObservationIdentity(toolName, result);
 			// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-R2-01 — AMENDMENT-01:
@@ -6248,11 +6251,7 @@ export class AgentRuntime {
 		}
 		// The gate applies to MUTATIONS only. A read-only tool call cannot
 		// widen the parent's authority.
-		const classified = this.classifyToolCallProductivity(
-			toolName,
-			input,
-			undefined,
-		);
+		const classified = this.classifyToolCallProductivity(input, undefined);
 		if (classified.kind !== "edit") {
 			return undefined;
 		}
@@ -6406,9 +6405,10 @@ export class AgentRuntime {
 	 * stagnation streak, because a legitimate wait is not a stall.
 	 */
 	private classifyToolCallProductivity(
-		toolName: string,
 		input: unknown,
 		result: { output: unknown; isError?: boolean } | undefined,
+		delegatedWait?: DelegatedWaitObservation,
+		dispatchDurationMs?: number,
 	): {
 		kind: "edit" | "command" | "inspection";
 		awaiting: boolean;
@@ -6547,149 +6547,122 @@ export class AgentRuntime {
 		//     authorities, and this ACT separates them.
 		//   - It introduces no new state, tool, scheduler or threshold.
 		//
-		// W1 TERMINAL — PROVENANCE IS NOT A PROPERTY OF THE PAYLOAD SHAPE
-		// --------------------------------------------------------------
-		// The job-identified snapshot above is still only a STATEMENT ABOUT
+		// W2 — PROVENANCE IS NOT A PROPERTY OF FIELDS; IT IS THE PRODUCER'S
+		// OWN INVOCATION-BOUND RECORD
+		// -------------------------------------------------------------
+		// The job-identified snapshot above was still only a STATEMENT ABOUT
 		// JSON SHAPES. `waitMs` is a model-authored argument name, `jobId` is
-		// a string the model supplies, and `state: "running"`,
-		// `elapsedMs` and `deadlineRemainingMs` are ordinary fields that ANY
-		// dynamically registered tool — one `AgentTool` per MCP tool, every
-		// host extension tool — can copy VERBATIM from the production
-		// snapshot while returning immediately and delegating nothing.
+		// a string the model supplies, and `state: "running"`, `elapsedMs`
+		// and `deadlineRemainingMs` are ordinary fields that ANY dynamically
+		// registered tool — one `AgentTool` per MCP tool, every host
+		// extension tool — can copy VERBATIM from the production snapshot
+		// while returning immediately and delegating nothing. A name
+		// vocabulary was no better: the tool name is likewise a string in
+		// the same model-authored envelope. The F70 discriminator proved it
+		// — a generic observer registered under the observation tool's own
+		// name, returning the exact production running snapshot, obtained
+		// `awaiting` in all three rounds.
 		//
-		// So the conjunction above can be satisfied by a producer that never
-		// touched the job lifecycle authority. A further structural field
-		// would reproduce the same defect one level down: whatever a native
-		// result carries can be echoed.
-		//
-		// The only remaining carrier that says WHOSE observation this is, is
-		// the PRODUCER IDENTITY. `TRUSTED_DELEGATED_WAIT_PRODUCERS` is the
-		// runtime-owned vocabulary of the host's native job-observation tool
-		// (`command_status`, registered by `createCommandStatusTool`), and
-		// the qualifier requires this round's tool to be a member. MCP
-		// registration always namespaces (`server__tool`), so a generic
-		// producer cannot claim that identity, and the SDK's built-in set
-		// does not define it.
-		//
-		// Everything else is retained EXACTLY: the positive-budget request,
-		// the same-job correlation and the running marker still have to
-		// agree, so the legitimate bounded wait keeps its protection and an
-		// immediate native snapshot still earns nothing.
-		const awaiting =
-			this.observationCameFromNativeDelegatedWaitProducer(toolName) &&
-			this.observationRequestedDelegatedWait(record) &&
-			this.observationIsJobIdentifiedWaitSnapshot(record, result?.output) &&
-			this.resultReportsStillRunning(result?.output);
+		// The only carrier that is NOT part of that envelope is the
+		// PRODUCER's own statement about its own execution. `delegatedWait`
+		// is that statement: it was recorded by the registered tool's own
+		// executor around the call it actually made to the job lifecycle
+		// authority, it is keyed by the runtime-generated invocation
+		// identity and consumed once, and it never appears in the result.
+		// A tool that was not registered as that producer supplies nothing.
+		const awaiting = this.observationIsAuthenticatedDelegatedWait(
+			record,
+			delegatedWait,
+			dispatchDurationMs,
+		);
 		return { kind: "inspection", awaiting };
 	}
 
 	/**
-	 * ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 (AOP-01) — W1 terminal
-	 * provenance correction.
+	 * ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 — AMENDMENT A2 (W1/W2).
 	 *
-	 * Whether this round's tool is the producer whose observation can carry
-	 * the delegated-wait authority at all.
+	 * Whether THIS invocation is an authenticated, actually-delegated
+	 * bounded wait that still leaves background work outstanding.
 	 *
-	 * The membership test is against the runtime-owned
-	 * `TRUSTED_DELEGATED_WAIT_PRODUCERS` vocabulary, NOT against a shape of
-	 * the request or result. A generic producer can echo every field of the
-	 * qualified snapshot, so provenance is the one fact it cannot echo: the
-	 * identity under which the host registered the native tool.
+	 * THE SIX FACTS THE CONTRACT SEPARATES
+	 * ------------------------------------
+	 *   1. a wait was REQUESTED          -> `record.waitMs` (untrusted data;
+	 *                                       never sufficient);
+	 *   2. a wait was ADMITTED           -> the authority's own budget;
+	 *   3. waiting ACTUALLY happened     -> `observation.waitedMs > 0`;
+	 *   4. the outcome was OBSERVED      -> `observation.stillRunning`;
+	 *   5. same invocation / session /
+	 *      execution context             -> the receipt is keyed by the
+	 *                                       runtime-generated `toolCallId`
+	 *                                       and read from the tool the
+	 *                                       runtime dispatched;
+	 *   6. APPLICABLE awaiting           -> all of the above agree.
 	 *
-	 * ABSENCE IS "NOT ESTABLISHED": any other tool identity classifies the
-	 * round as an ordinary inspection and the round is charged to the
-	 * unproductive streak like any other non-productive round.
+	 * FACTS 2-4 ARE ONLY AVAILABLE FROM THE AUTHORITY'S PRODUCER. A request
+	 * field, a result field or a metadata bag can state any of them and
+	 * establish none of them, so absence of a receipt is "NOT ESTABLISHED"
+	 * and the round is charged to the unproductive streak exactly like any
+	 * other non-productive round.
+	 *
+	 * TERMINAL IS NOT "NO WAIT". `waitedMs > 0` is measured around the
+	 * authority call, so a job that reaches a terminal state DURING a
+	 * genuine bounded wait still reports the wait it took. `stillRunning`
+	 * then applies the incumbent awaiting policy explicitly: `awaiting`
+	 * means background work is still outstanding, and a job that finished
+	 * during the wait has none. The actual waiting fact is preserved (and
+	 * the newly observed terminal output remains evidence advancement);
+	 * only the label is withheld — no new policy is introduced here.
 	 */
-	private observationCameFromNativeDelegatedWaitProducer(
-		toolName: string,
+	private observationIsAuthenticatedDelegatedWait(
+		record: Record<string, unknown>,
+		observation: DelegatedWaitObservation | undefined,
+		dispatchDurationMs: number | undefined,
 	): boolean {
-		return TRUSTED_DELEGATED_WAIT_PRODUCERS.includes(toolName);
+		if (!observation) {
+			return false;
+		}
+		// Facts 2-3: the authority was asked for a real budget AND actually
+		// blocked for a positive duration. An immediate snapshot (zero
+		// budget, terminal job, or a non-blocking path) records `waitedMs`
+		// of 0 and therefore establishes no wait.
+		if (!(observation.requestedWaitMs > 0)) {
+			return false;
+		}
+		if (!(observation.waitedMs > 0)) {
+			return false;
+		}
+		// CORROBORATION — the runtime's OWN measurement of this dispatch.
+		//
+		// A copied, replayed or edited observation is the one remaining way
+		// a PRODUCER-SHAPED record could overstate its authority. The
+		// runtime timed this invocation itself, so a claimed wait that
+		// cannot fit inside the invocation that supposedly took it is not
+		// evidence of waiting, however authentic its carrier. The small
+		// tolerance absorbs timer granularity only.
+		if (dispatchDurationMs === undefined) {
+			return false;
+		}
+		if (observation.waitedMs > dispatchDurationMs + 5) {
+			return false;
+		}
+		// Fact 4: the incumbent awaiting policy — background work is still
+		// outstanding — is read from the authority's own terminal state.
+		if (!observation.stillRunning) {
+			return false;
+		}
+		// Fact 5: the observation must be OF the job this invocation named.
+		// The receipt is authenticated, so this is a consistency check of an
+		// established fact, not a provenance test on untrusted data.
+		const requestedJobId = record.jobId;
+		if (typeof requestedJobId !== "string" || requestedJobId.length === 0) {
+			return false;
+		}
+		return observation.jobId === requestedJobId;
 	}
 
 	/**
 	 * ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 (AOP-01).
 	 *
-	 * Whether an observation REQUEST asked for a delegated wait.
-	 *
-	 * This reads the REQUEST's own data shape — a positive finite `waitMs`
-	 * — and nothing else. It deliberately does NOT consult a tool name, a
-	 * provider id or any host-specific string: any observation that carries
-	 * a positive wait budget is asking to delegate waiting.
-	 *
-	 * A negative, non-finite, absent or ZERO budget is not a request to
-	 * wait. `waitMs: 0` is the production "return the current state
-	 * immediately" contract (`command-status-tool.ts:29-30`), so it can
-	 * never establish that waiting occurred.
-	 */
-	private observationRequestedDelegatedWait(
-		record: Record<string, unknown>,
-	): boolean {
-		const requested = record.waitMs;
-		return (
-			typeof requested === "number" &&
-			Number.isFinite(requested) &&
-			requested > 0
-		);
-	}
-
-	/**
-	 * ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 (AOP-01) / W1.
-	 *
-	 * Whether an observation is the JOB-IDENTIFIED WAIT SNAPSHOT the
-	 * request named — the only contract in which a still-running result
-	 * after a positive budget is authoritative evidence that a wait was
-	 * actually delegated and ran to its bound.
-	 *
-	 * THE PROVENANCE REQUIREMENT
-	 * -------------------------
-	 * The request must name an observation target (`jobId`), and the
-	 * observation returned must be THAT SAME job, reporting that it is
-	 * still running, carrying the job lifecycle authority's own wait
-	 * accounting (`elapsedMs` + `deadlineRemainingMs`). Those two numbers
-	 * are the manager's projection of a live job
-	 * (`command-job-manager.ts:1188-1189`), so their presence is evidence
-	 * that the observation came from the job lifecycle authority rather
-	 * than from an arbitrary tool that happens to accept a `waitMs`
-	 * argument.
-	 *
-	 * A generic tool — an MCP server's tool, an extension tool — accepts
-	 * whatever argument names its own schema declares and returns
-	 * whatever its own server produces. A positive `waitMs` in such a
-	 * request is MODEL-AUTHORED DATA, not an authority, so it can never
-	 * on its own manufacture the claim that this round waited.
-	 *
-	 * ABSENCE IS "NOT ESTABLISHED": a missing job identity, a different
-	 * job identity, a missing accounting field or a non-running
-	 * observation all leave the fact UNESTABLISHED, and the round is
-	 * classified as an ordinary inspection.
-	 */
-	private observationIsJobIdentifiedWaitSnapshot(
-		record: Record<string, unknown>,
-		output: unknown,
-	): boolean {
-		const requestedJobId = record.jobId;
-		if (typeof requestedJobId !== "string" || requestedJobId.length === 0) {
-			return false;
-		}
-		const matches = (value: unknown): boolean => {
-			if (!value || typeof value !== "object") {
-				return false;
-			}
-			if (Array.isArray(value)) {
-				return value.some(matches);
-			}
-			const entry = value as Record<string, unknown>;
-			return (
-				entry.jobId === requestedJobId &&
-				this.outputReportsStillRunningShape(entry) &&
-				typeof entry.elapsedMs === "number" &&
-				typeof entry.deadlineRemainingMs === "number"
-			);
-		};
-		return matches(output);
-	}
-
-	/**
 	 * Whether a command result reports that the command is STILL RUNNING.
 	 *
 	 * The check is DATA-SHAPE driven: it looks for an explicit
@@ -13170,10 +13143,25 @@ export class AgentRuntime {
 		// round. The observation is read-only and NEVER influences the tool
 		// call itself: it is taken AFTER the result is produced, and a
 		// classification failure cannot affect the outcome.
+		// ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 — AMENDMENT A2 (W2):
+		// ask the tool the runtime ACTUALLY DISPATCHED for its own record of
+		// what the job lifecycle authority did during THIS invocation.
+		//
+		// The receipt lives on the registered tool object (a symbol-keyed
+		// registration binding, never a payload field), is keyed by the
+		// runtime-generated `toolCallId`, and is consumed once. No request
+		// field, result field, metadata bag or copied observation can supply
+		// it, and a tool that was not registered as the native observation
+		// producer yields `undefined` — which grants no awaiting credit.
+		const delegatedWait = readDelegatedWaitObservationProducer(
+			prepared.tool,
+		)?.takeDelegatedWaitObservation(prepared.toolCall.toolCallId);
 		this.observeExecutionRoundToolCall(
 			prepared.toolCall.toolName,
 			prepared.input,
 			result,
+			delegatedWait,
+			durationMs,
 		);
 
 		const message = createMessage("tool", [

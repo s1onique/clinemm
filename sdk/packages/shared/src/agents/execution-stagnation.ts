@@ -509,54 +509,6 @@ export const TRUSTED_OBSERVATION_PRODUCERS: readonly string[] = [
 ];
 
 /**
- * ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 (AOP-01) — W1 terminal
- * provenance correction.
- *
- * THE TRUSTED NATIVE DELEGATED-WAIT PRODUCER PATHS.
- *
- * A still-running observation after a positive budget is authoritative
- * evidence that a wait was ACTUALLY delegated only when the observation was
- * produced by the host's OWN job-observation tool. Every other field of that
- * observation — the requested `waitMs`, the echoed `jobId`, the running
- * state, the `elapsedMs` / `deadlineRemainingMs` accounting — is ordinary
- * JSON that ANY dynamically registered tool can copy verbatim, so no shape
- * test can establish provenance.
- *
- * The boundary is therefore the TOOL IDENTITY, exactly as the trusted
- * observation-fact boundary above it already is. A tool that is not a
- * member of this vocabulary leaves the fact NOT ESTABLISHED, so the round is
- * classified as an ordinary inspection and the model cannot manufacture a
- * waiting credit by authoring a payload.
- *
- * WHY THIS IDENTITY IS EXCLUSIVELY OWNED BY ITS REGISTRATION
- * ---------------------------------------------------------
- * `command_status` is registered by ONE production producer — the VS Code
- * host's `createCommandStatusTool`
- * (`apps/vscode/src/sdk/command-status-tool.ts`), reached through
- * `createVscodeExtraTools`. The dynamically registered generic paths the
- * correction must refuse cannot claim the identity:
- *
- *   - MCP tools are registered by `createMcpTools` through
- *     `defaultMcpToolNameTransform`, which ALWAYS emits
- *     `${serverName}__${toolName}` (or a truncated `<base>_<8-hex-hash>`
- *     form), so no MCP server can produce the exact name `command_status`
- *     (`sdk/packages/core/src/extensions/mcp/name-transform.ts`);
- *   - the SDK's built-in tool set (`createDefaultTools`) does not define a
- *     `command_status` tool at all.
- *
- * The host's own canonical observation predicate already treats this exact
- * identity as THE observation operation, with the same
- * "necessary but never sufficient" rule
- * (`apps/vscode/src/sdk/observation-eligibility.ts` `OBSERVATION_TOOL_NAME`).
- * This vocabulary is the runtime-side counterpart of that host-owned
- * identity: the SDK runtime owns the vocabulary, so the name is a
- * runtime-owned constant rather than transcript- or model-supplied input.
- */
-export const TRUSTED_DELEGATED_WAIT_PRODUCERS: readonly string[] = [
-	"command_status",
-];
-
-/**
  * ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 (SEP-01).
  *
  * THE VERIFIED OBSERVATION FACT, read from a tool observation.
