@@ -134,7 +134,50 @@ A transient mid-execution change that is reverted before the closing endpoint wo
 detected by a `PRE_POST_ENDPOINT_COMPARISON` binding. That is the routine local trust model,
 stated rather than hidden; matching endpoints do not prove absence of transient modification.
 
-## Bounded authoritative-consumer handoff
+## Delivery record
+
+```text
+ENTRY_HEAD=5877859890cfd9dc2f664b023fcb4230b6b8e5fc
+SUBJECT_HEAD=1851783b64e92cb3e66cb77b424eb07b01c705c2
+PRODUCTION_FILES_CHANGED=1  (apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts)
+TEST_FILES_CHANGED=1        (.../__tests__/task-work-ledger.local-working-copy-qualification01.lqs01.test.ts)
+EVIDENCE_FILES_CHANGED=6    (this directory, incl. evidence/recovered/)
+FOCUSED_TEST_RESULTS=45 passed (15 LQS-01 + 12 QAS-01 + 5 EQI-03 consumer + 13 CSQ-02A)
+FOCUSED_TEST_PROCESS_EXIT=0
+ACT_OWNED_DIAGNOSTICS=0
+REPOSITORY_CLONES=0  GIT_ARCHIVES=0  TEMPORARY_SOURCE_WORKSPACES=0
+SOURCE_FILES_MATERIALIZED=0  ADDITIONAL_SOURCE_WORKSPACE_BYTES=0
+PROTECTED_STASH_MUTATIONS=NONE
+VSIX_PACKAGED=NO  VSIX_INSTALLED=NO  PUSH_PERFORMED=NO  MERGE_PERFORMED=NO
+FINAL_WORKTREE_STATE=clean
+```
+
+The focused set was executed **twice**: once before the commit, and once again **after** it,
+against the clean committed subject `1851783b…` — `Test Files 4 passed (4)`,
+`Tests 45 passed (45)`, process exit `0`, so the executed evidence is bound to the delivered
+source and not to a pre-commit tree.
+
+Honest note on C01: while the ACT's own files sat in the index (staged, uncommitted), C01
+returned `tracked_source_dirty` and refused. That is the producer behaving as specified —
+uncommitted source state is not a committed subject — and it is why the qualification was
+re-bound to the committed tree. No assertion was weakened to obtain green.
+
+## Factory ledger disposition
+
+Truthful disposition: **no canonical ledger record exists for QTB-01**
+(`leamas ledger list` has no QTB-01 item), so there was nothing to transition; its material
+disposition (`SUPERSEDED_BY_OPERATOR`, `EXECUTION=INTERRUPTED`,
+`PARTIAL_CHANGES=RECOVERED_AND_CLASSIFIED`) is recorded in
+`00-interrupted-task-recovery.md`. Per the repository's `LEDGER_AUTHORITATIVE` convention the
+legacy Markdown epic board is retired from the working tree, so no board row was rewritten and
+no ledger file was hand-edited. This ACT's own ledger item is settled through the host's
+task-work-ledger attestation, not by editing `.leamas/ledger/`.
+
+`CSQ-02A=ISOLATED_PRODUCER_MECHANICS_PRESERVED`;
+`CSQ-02A-C1=DELIVERED_WITH_KNOWN_RESIDUE`;
+`ISOLATED_PRODUCER_AUTHORITATIVE_CREDIT=PROHIBITED`;
+`LQS-01=ACTIVE → delivered`.
+
 
 `consumeLocalWorkingCopyQualification` returns a run-scoped `satisfied` for
 `LOCAL_ENGINEERING_CHECK` only. It deliberately performs **no** kernel write, so no obligation
