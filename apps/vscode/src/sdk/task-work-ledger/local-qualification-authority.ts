@@ -41,6 +41,7 @@ import {
 	TWL_LOCAL_QUALIFICATION_SCHEME,
 	type TWLAuthorizedLocalCheck,
 	type TWLLocalQualificationReceipt,
+	type TWLLocalRefusalReason,
 } from "./local-working-copy-qualification"
 
 /** The binding scheme. Bumping it invalidates every earlier binding. */
@@ -212,16 +213,7 @@ export type TWLLocalConsumptionRefusalReason =
 	| "workspace_mismatch"
 	| "receipt_incomplete"
 	| "kernel_refused"
-	| TWLLocalRefusalReasonAlias
-
-/** The LQS consumer's own refusal vocabulary, re-exported for the caller. */
-type TWLLocalRefusalReasonAlias =
-	ReturnType<typeof consumeLocalWorkingCopyQualification> extends {
-		accepted: false
-		reason: infer R
-	}
-		? R
-		: never
+	| TWLLocalRefusalReason
 
 /** The outcome of consuming one bound local receipt. */
 export type TWLLocalQualificationConsumptionOutcome =
