@@ -153,6 +153,7 @@ describe("LQAI-01 W4 — genuine local receipts through the incumbent completion
 			sessionId,
 			workspaceRoot: workspace,
 			check,
+			requiredAssurance: "LOCAL_ENGINEERING_CHECK",
 		})
 		expect(bound.kind).toBe("bound")
 		if (bound.kind !== "bound") return
@@ -175,7 +176,6 @@ describe("LQAI-01 W4 — genuine local receipts through the incumbent completion
 			coordinator: ledger.coordinator,
 			binding: bound.binding,
 			receipt,
-			workspaceRoot: workspace,
 		})
 		expect(consumption).toEqual({ kind: "accepted", qualificationStatus: "satisfied" })
 
@@ -206,6 +206,7 @@ describe("LQAI-01 W4 — genuine local receipts through the incumbent completion
 			sessionId,
 			workspaceRoot: workspace,
 			check,
+			requiredAssurance: "LOCAL_ENGINEERING_CHECK",
 		})
 		expect(bound.kind).toBe("bound")
 		if (bound.kind !== "bound") return
@@ -223,7 +224,6 @@ describe("LQAI-01 W4 — genuine local receipts through the incumbent completion
 			coordinator: ledger.coordinator,
 			binding: bound.binding,
 			receipt,
-			workspaceRoot: workspace,
 		})
 		expect(consumption).toMatchObject({ kind: "refused", reason: "outcome_not_pass" })
 		expect(qualificationOf(ledger).status).toBe("unproven")
@@ -241,6 +241,7 @@ describe("LQAI-01 W4 — genuine local receipts through the incumbent completion
 			sessionId,
 			workspaceRoot: workspace,
 			check,
+			requiredAssurance: "LOCAL_ENGINEERING_CHECK",
 		})
 		expect(bound.kind).toBe("bound")
 		if (bound.kind !== "bound") return
@@ -261,7 +262,6 @@ describe("LQAI-01 W4 — genuine local receipts through the incumbent completion
 			coordinator: ledger.coordinator,
 			binding: bound.binding,
 			receipt,
-			workspaceRoot: workspace,
 		})
 		expect(consumption).toMatchObject({ kind: "refused", reason: "stale_source" })
 		expect(qualificationOf(ledger).status).toBe("unproven")
@@ -278,6 +278,7 @@ describe("LQAI-01 W4 — genuine local receipts through the incumbent completion
 			sessionId,
 			workspaceRoot: workspace,
 			check,
+			requiredAssurance: "LOCAL_ENGINEERING_CHECK",
 		})
 		expect(bound.kind).toBe("bound")
 		if (bound.kind !== "bound") return
@@ -298,7 +299,6 @@ describe("LQAI-01 W4 — genuine local receipts through the incumbent completion
 			coordinator: ledger.coordinator,
 			binding: bound.binding,
 			receipt: fabricated,
-			workspaceRoot: workspace,
 		})
 		expect(consumption).toMatchObject({ kind: "refused", reason: "receipt_unverified" })
 		expect(qualificationOf(ledger).status).toBe("unproven")
@@ -316,6 +316,7 @@ describe("LQAI-01 W4 — genuine local receipts through the incumbent completion
 			sessionId,
 			workspaceRoot: workspace,
 			check,
+			requiredAssurance: "LOCAL_ENGINEERING_CHECK",
 		})
 		expect(bound.kind).toBe("bound")
 		if (bound.kind !== "bound") return
@@ -333,7 +334,6 @@ describe("LQAI-01 W4 — genuine local receipts through the incumbent completion
 			coordinator: ledger.coordinator,
 			binding: lookAlikeBinding,
 			receipt,
-			workspaceRoot: workspace,
 		})
 		expect(consumption).toMatchObject({ kind: "refused", reason: "binding_unverified" })
 		expect(qualificationOf(ledger).status).toBe("unproven")
@@ -373,6 +373,7 @@ describe("LQAI-01 W4 — genuine local receipts through the incumbent completion
 			sessionId,
 			workspaceRoot: workspace,
 			check,
+			requiredAssurance: "LOCAL_ENGINEERING_CHECK",
 		})
 		expect(bound.kind).toBe("bound")
 		if (bound.kind !== "bound") return
@@ -388,7 +389,6 @@ describe("LQAI-01 W4 — genuine local receipts through the incumbent completion
 			coordinator: ledger.coordinator,
 			binding: bound.binding,
 			receipt,
-			workspaceRoot: workspace,
 		})
 		expect(consumption.kind).toBe("accepted")
 
@@ -408,6 +408,7 @@ describe("LQAI-01 W4 — genuine local receipts through the incumbent completion
 			sessionId,
 			workspaceRoot: workspace,
 			check: checkFor("w4-ordinary"),
+			requiredAssurance: "LOCAL_ENGINEERING_CHECK",
 		})
 		expect(bound).toMatchObject({ kind: "refused", reason: "requirement_not_executable" })
 

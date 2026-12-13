@@ -208,6 +208,7 @@ describe("LQAI-01 W5 — the connected completion trajectories", () => {
 			sessionId,
 			workspaceRoot: workspace,
 			check,
+			requiredAssurance: "LOCAL_ENGINEERING_CHECK",
 		})
 		expect(bound.kind).toBe("bound")
 		if (bound.kind !== "bound") return
@@ -224,7 +225,6 @@ describe("LQAI-01 W5 — the connected completion trajectories", () => {
 			coordinator: ledger.coordinator,
 			binding: bound.binding,
 			receipt,
-			workspaceRoot: workspace,
 		})
 		expect(consumption).toMatchObject({ kind: "refused", reason: "outcome_not_pass" })
 
@@ -245,6 +245,7 @@ describe("LQAI-01 W5 — the connected completion trajectories", () => {
 			sessionId,
 			workspaceRoot: workspace,
 			check,
+			requiredAssurance: "LOCAL_ENGINEERING_CHECK",
 		})
 		expect(bound.kind).toBe("bound")
 		if (bound.kind !== "bound") return
@@ -261,7 +262,6 @@ describe("LQAI-01 W5 — the connected completion trajectories", () => {
 				coordinator: ledger.coordinator,
 				binding: bound.binding,
 				receipt,
-				workspaceRoot: workspace,
 			}),
 		).toMatchObject({ kind: "accepted" })
 
@@ -281,6 +281,7 @@ describe("LQAI-01 W5 — the connected completion trajectories", () => {
 			sessionId,
 			workspaceRoot: workspace,
 			check,
+			requiredAssurance: "LOCAL_ENGINEERING_CHECK",
 		})
 		expect(bound.kind).toBe("bound")
 		if (bound.kind !== "bound") return
@@ -297,7 +298,6 @@ describe("LQAI-01 W5 — the connected completion trajectories", () => {
 				coordinator: ledger.coordinator,
 				binding: bound.binding,
 				receipt,
-				workspaceRoot: workspace,
 			}),
 		).toMatchObject({ kind: "accepted" })
 		// The PASS made the task qualified — observed WITHOUT spending the
@@ -311,7 +311,7 @@ describe("LQAI-01 W5 — the connected completion trajectories", () => {
 		const revocation = await revokeStaleBoundLocalQualification({
 			coordinator: ledger.coordinator,
 			binding: bound.binding,
-			receipt,
+			recordedSubjectDigest: receipt.postSource?.subjectDigest ?? null,
 		})
 		expect(revocation).toMatchObject({ revoked: true, reason: "subject_advanced" })
 
@@ -331,6 +331,7 @@ describe("LQAI-01 W5 — the connected completion trajectories", () => {
 			sessionId,
 			workspaceRoot: workspace,
 			check,
+			requiredAssurance: "LOCAL_ENGINEERING_CHECK",
 		})
 		expect(bound.kind).toBe("bound")
 		if (bound.kind !== "bound") return
@@ -348,7 +349,6 @@ describe("LQAI-01 W5 — the connected completion trajectories", () => {
 				coordinator: ledger.coordinator,
 				binding: bound.binding,
 				receipt: fabricated,
-				workspaceRoot: workspace,
 			}),
 		).toMatchObject({ kind: "refused", reason: "receipt_unverified" })
 
@@ -369,6 +369,7 @@ describe("LQAI-01 W5 — the connected completion trajectories", () => {
 			sessionId,
 			workspaceRoot: workspace,
 			check,
+			requiredAssurance: "LOCAL_ENGINEERING_CHECK",
 		})
 		expect(bound.kind).toBe("bound")
 		if (bound.kind !== "bound") return
@@ -384,7 +385,6 @@ describe("LQAI-01 W5 — the connected completion trajectories", () => {
 				coordinator: first.coordinator,
 				binding: bound.binding,
 				receipt,
-				workspaceRoot: workspace,
 			}),
 		).toMatchObject({ kind: "accepted" })
 		expect(qualificationStatusOf(first)).toBe("satisfied")
@@ -403,6 +403,7 @@ describe("LQAI-01 W5 — the connected completion trajectories", () => {
 			sessionId,
 			workspaceRoot: workspace,
 			check: freshCheck,
+			requiredAssurance: "LOCAL_ENGINEERING_CHECK",
 		})
 		expect(rebound.kind).toBe("bound")
 		if (rebound.kind !== "bound") return
@@ -418,7 +419,6 @@ describe("LQAI-01 W5 — the connected completion trajectories", () => {
 				coordinator: second.coordinator,
 				binding: rebound.binding,
 				receipt: rerun,
-				workspaceRoot: workspace,
 			}),
 		).toMatchObject({ kind: "accepted" })
 		expect(await completionDecision(second)).toBe("permitted")
@@ -437,6 +437,7 @@ describe("LQAI-01 W5 — the connected completion trajectories", () => {
 			sessionId,
 			workspaceRoot: workspace,
 			check,
+			requiredAssurance: "ISOLATED_COMMITTED_SUBJECT",
 		})
 		expect(bound.kind).toBe("bound")
 		if (bound.kind !== "bound") return
@@ -454,8 +455,6 @@ describe("LQAI-01 W5 — the connected completion trajectories", () => {
 				coordinator: ledger.coordinator,
 				binding: bound.binding,
 				receipt,
-				workspaceRoot: workspace,
-				requiredAssurance: "ISOLATED_COMMITTED_SUBJECT",
 			}),
 		).toMatchObject({ kind: "refused", reason: "assurance_downgrade_refused" })
 

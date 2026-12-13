@@ -66,6 +66,16 @@ export const TWL_LOCAL_QUALIFICATION_SCHEME = "lqs01.local-working-copy.v2"
 export const TWL_LOCAL_QUALIFICATION_PRODUCER_IDENTITY = "clinemm.task-work-ledger.local-working-copy.v1"
 
 /**
+ * The ORACLE identity a local working-copy authority is stamped with.
+ *
+ * The incumbent isolated producer stamps the trusted-expectations oracle
+ * digest, so this identity distinguishes an authority a LOCAL check
+ * established from one the ISOLATED producer established. A consumer of either
+ * scope uses it to judge only its own authority.
+ */
+export const TWL_LOCAL_QUALIFICATION_ORACLE = "local-working-copy"
+
+/**
  * The frozen assurance classification of a local receipt.
  *
  * These are EVIDENCE CLASSIFICATIONS, not public protocol fields: they are
@@ -184,6 +194,15 @@ export interface TWLLocalSourceSubject {
 	readonly unsupportedIndexState: string | null
 	/** Relevant inputs that exist but could not be read (fail closed, never `absent`). */
 	readonly unreadableRelevantPaths: readonly string[]
+	/**
+	 * Relevant inputs whose filesystem identity is a SYMBOLIC LINK (F05).
+	 *
+	 * A link is not an observable input for this qualification mode: its text
+	 * is not the content the check consumes, and following it would let the
+	 * observed subject differ from the subject the check actually read. The
+	 * mode REFUSES such an input instead of pretending to bind it.
+	 */
+	readonly unsupportedRelevantPaths: readonly string[]
 	readonly subjectDigest: string
 }
 
@@ -197,6 +216,7 @@ export type TWLLocalRefusalReason =
 	| "tracked_source_dirty"
 	| "unsupported_index_state"
 	| "relevant_source_unreadable"
+	| "relevant_source_unsupported"
 	| "cwd_outside_workspace"
 	| "invocation_start_failed"
 	| "terminal_observation_unavailable"
@@ -351,7 +371,13 @@ function workspacePrefixOf(repositoryRoot: string, workspaceRoot: string): strin
 
 /**
  * Resolve the authorized working directory, refusing anything outside the
- * workspace. `null` is a refusal, never a fallback.
+ * workspace — LEXICALLY and PHYSICALLY. `null` is a refusal, never a fallback.
+ *
+ * A lexical containment check is not sufficient on its own: a symbolic link
+ * INSIDE the working copy can make an in-tree path name an out-of-tree
+ * directory, and the check would then execute outside the observed subject
+ * (F04). So the actual filesystem target is resolved and the PHYSICAL
+ * containment is required as well. An unresolvable path is a refusal.
  */
 function resolveAuthorizedCwd(workspaceRoot: string, cwdRelative: string): string | null {
 	const normalized = cwdRelative.replace(/\\/g, "/")
@@ -360,7 +386,20 @@ function resolveAuthorizedCwd(workspaceRoot: string, cwdRelative: string): strin
 	const candidate = path.resolve(resolvedRoot, normalized)
 	const relative = path.relative(resolvedRoot, candidate)
 	if (relative.startsWith("..") || path.isAbsolute(relative)) return null
-	return candidate
+
+	let physicalRoot: string
+	let physicalCandidate: string
+	try {
+		physicalRoot = realpathSync(resolvedRoot)
+		physicalCandidate = realpathSync(candidate)
+	} catch {
+		// The authorized directory cannot be established physically, so no
+		// check may be launched there.
+		return null
+	}
+	const physicalRelative = path.relative(physicalRoot, physicalCandidate)
+	if (physicalRelative.startsWith("..") || path.isAbsolute(physicalRelative)) return null
+	return physicalCandidate
 }
 
 /**
@@ -400,16 +439,37 @@ function detectUnsupportedIndexState(repositoryRoot: string): string | null {
  *
  * Git's ignore rules are deliberately irrelevant here (F01): an explicitly
  * authorized relevant file is part of the subject whether or not `.gitignore`
- * excludes it. A directory is walked; a symlink is digested by its target text.
+ * excludes it. A directory is walked; a SYMBOLIC LINK is REFUSED (F05) —
+ * following it would make the observed subject differ from the subject the
+ * check actually read, and hashing the link text would let the target's
+ * content advance while the subject digest stands still.
  */
 function digestRelevantInput(
 	repositoryRoot: string,
 	repositoryRelativePath: string,
 	contentDigests: Record<string, string>,
 	unreadable: Set<string>,
+	unsupported: Set<string>,
 	budget: { remaining: number },
-): "ok" | "unreadable" | "overflow" {
+): "ok" | "unreadable" | "unsupported" | "overflow" {
 	const absolute = path.join(repositoryRoot, repositoryRelativePath)
+	let stats: ReturnType<typeof lstatSync>
+	try {
+		stats = lstatSync(absolute)
+	} catch (error) {
+		const code = (error as NodeJS.ErrnoException).code
+		if (code === "ENOENT" || code === "ENOTDIR") {
+			contentDigests[repositoryRelativePath] = "absent"
+			return "ok"
+		}
+		unreadable.add(repositoryRelativePath)
+		return "unreadable"
+	}
+	if (stats.isSymbolicLink()) {
+		unsupported.add(repositoryRelativePath)
+		return "unsupported"
+	}
+
 	const observation = digestEntry(absolute)
 	if (observation.kind === "unreadable") {
 		unreadable.add(repositoryRelativePath)
@@ -433,7 +493,7 @@ function digestRelevantInput(
 		return "unreadable"
 	}
 
-	let settled: "ok" | "unreadable" = "ok"
+	let settled: "ok" | "unreadable" | "unsupported" = "ok"
 	for (const child of [...children].sort()) {
 		if (child === ".git") continue
 		budget.remaining -= 1
@@ -443,10 +503,12 @@ function digestRelevantInput(
 			`${repositoryRelativePath}/${child}`,
 			contentDigests,
 			unreadable,
+			unsupported,
 			budget,
 		)
 		if (childResult === "overflow") return "overflow"
 		if (childResult === "unreadable") settled = "unreadable"
+		else if (childResult === "unsupported" && settled === "ok") settled = "unsupported"
 	}
 	return settled
 }
@@ -539,14 +601,23 @@ export function observeLocalSourceSubject(
 	// files, so every explicitly authorized relevant input is digested from the
 	// filesystem instead — whatever the ignore rules say.
 	const budget = { remaining: MAX_RELEVANT_ENTRIES }
+	const unsupported = new Set<string>()
 	for (const repositoryRelativePath of relevantRepositoryPaths) {
-		const result = digestRelevantInput(repositoryRoot, repositoryRelativePath, contentDigests, unreadable, budget)
+		const result = digestRelevantInput(
+			repositoryRoot,
+			repositoryRelativePath,
+			contentDigests,
+			unreadable,
+			unsupported,
+			budget,
+		)
 		if (result === "overflow") return null
 	}
 
 	trackedDirtyPaths.sort()
 	relevantUntrackedPaths.sort()
 	const unreadableRelevantPaths = [...unreadable].sort()
+	const unsupportedRelevantPaths = [...unsupported].sort()
 	const orderedContentDigests = Object.fromEntries(
 		Object.entries(contentDigests).sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0)),
 	)
@@ -562,6 +633,7 @@ export function observeLocalSourceSubject(
 				trackedDirtyPaths,
 				relevantUntrackedPaths,
 				unsupportedIndexState,
+				unsupportedRelevantPaths,
 				contentDigests: orderedContentDigests,
 			}),
 		)
@@ -577,6 +649,7 @@ export function observeLocalSourceSubject(
 		relevantUntrackedPaths: Object.freeze(relevantUntrackedPaths),
 		unsupportedIndexState,
 		unreadableRelevantPaths: Object.freeze(unreadableRelevantPaths),
+		unsupportedRelevantPaths: Object.freeze(unsupportedRelevantPaths),
 		subjectDigest,
 	})
 }
@@ -789,6 +862,23 @@ export async function runLocalWorkingCopyQualification(
 			exitCode: null,
 			outcome: "unavailable",
 			refusalReason: "relevant_source_unreadable",
+			source: preSource,
+			postSource: null,
+		})
+	}
+
+	// A RELEVANT INPUT WHOSE IDENTITY IS A SYMBOLIC LINK CANNOT BE OBSERVED
+	// (F05). Following the link would observe something the check may not have
+	// read, and hashing the link text would let the target advance unnoticed —
+	// so the mode REFUSES the input and nothing is executed.
+	if (preSource.unsupportedRelevantPaths.length > 0) {
+		return mint({
+			...base,
+			commandJobId: null,
+			terminalState: null,
+			exitCode: null,
+			outcome: "unavailable",
+			refusalReason: "relevant_source_unsupported",
 			source: preSource,
 			postSource: null,
 		})
@@ -1030,6 +1120,9 @@ export function consumeLocalWorkingCopyQualification(
 	}
 	if (current.unreadableRelevantPaths.length > 0) {
 		return { accepted: false, reason: "relevant_source_unreadable" }
+	}
+	if (current.unsupportedRelevantPaths.length > 0) {
+		return { accepted: false, reason: "relevant_source_unsupported" }
 	}
 	if (current.subjectDigest !== receipt.postSource.subjectDigest) {
 		return { accepted: false, reason: "stale_source", detail: current.head }

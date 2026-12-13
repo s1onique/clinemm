@@ -86,6 +86,18 @@ import {
 import { clearExecutionStagnationSettlement, readExecutionStagnationSettlement } from "./execution-stagnation-settlement"
 import { contractForItem } from "./host-verification"
 import { buildTaskWorkLedgerTool, TASK_WORK_LEDGER_TOOL_NAME } from "./ledger-tool"
+import {
+	bindLocalQualificationToCommittedRequirement,
+	consumeBoundLocalQualification,
+	revokeStaleBoundLocalQualification,
+} from "./local-qualification-authority"
+import {
+	hasAuthorizedLocalCheckCapability,
+	runLocalWorkingCopyQualification,
+	TWL_LOCAL_QUALIFICATION_ORACLE,
+	type TWLAuthorizedLocalCheck,
+	type TWLLocalAssuranceRequirement,
+} from "./local-working-copy-qualification"
 import { deriveTwlProgress, unavailableTwlProgress } from "./progress-projection"
 import { renderActiveObjectiveInstruction } from "./request-instruction"
 import type { CommittedGrantSnapshot } from "./resource-grant-evidence"
@@ -181,6 +193,31 @@ const qualificationDemonstrations = new Map<
  * the session it belongs to.
  */
 const qualificationRevocationFailures = new Map<string, string>()
+
+/**
+ * ACT-CLINEMM-LOCAL-QUALIFICATION-AUTHORITY-INTEGRATION-01-C1 (LQAI-01-C1, W2)
+ * — THE HOST-AUTHORIZED LOCAL QUALIFICATION CONTRACT.
+ *
+ * This is the ONE trusted statement that a session's mandatory qualification may
+ * be answered by a LOCAL ENGINEERING CHECK, and it carries everything the
+ * consumer is not allowed to choose:
+ *
+ *   - the authorized check DEFINITION (a host capability object, never a model
+ *     value and never a repository layout);
+ *   - the ASSURANCE the task contract demands, so a consumer cannot downgrade
+ *     an isolated-subject obligation to a local one (F03).
+ *
+ * It is recorded at the authoritative identity boundary from HOST input, in
+ * process only, and released with the session binding. A session without an
+ * entry has NO local qualification authority, so an ordinary task and a task
+ * that only the isolated producer may qualify are entirely unaffected.
+ */
+export interface TWLLocalQualificationContract {
+	readonly check: TWLAuthorizedLocalCheck
+	readonly requiredAssurance: TWLLocalAssuranceRequirement
+}
+
+const qualificationLocalContracts = new Map<string, TWLLocalQualificationContract>()
 
 /**
  * The bounded deadline of the authorized qualification invocation.
@@ -2043,6 +2080,16 @@ export async function taskWorkLedgerCompletionGate(
 	// qualification is entirely unaffected.
 	await runAuthorizedQualificationIfRequired(sessionId)
 
+	// ACT-CLINEMM-LOCAL-QUALIFICATION-AUTHORITY-INTEGRATION-01-C1 (LQAI-01-C1,
+	// W2): THE LOCAL PRODUCER IS REACHED FROM THIS SAME COMPLETION PATH.
+	//
+	// A task whose host-authorized contract named a LOCAL engineering check is
+	// qualified here — by executing that check in its existing working copy and
+	// consuming the genuine receipt — before the completion decision is asked.
+	// An ordinary task and a task only the isolated producer may qualify are
+	// untouched: without a recorded local contract this is a no-op.
+	await runAuthorizedLocalQualificationIfRequired(sessionId)
+
 	// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01,
 	// TERMINAL CONTAINMENT AMENDMENT): FAIL CLOSED ON AN ISOLATED INVALIDATION
 	// FAILURE.
@@ -2134,8 +2181,20 @@ async function runAuthorizedQualificationIfRequired(sessionId: string | undefine
 		// revocation paths, which are entered whenever the recorded authority is a
 		// pass, exactly as before.
 		const demonstration = qualificationDemonstrations.get(sessionId)
-		const authority = model.qualificationAuthority as { outcome?: string } | null | undefined
-		if (authority?.outcome === "pass") {
+		const authority = model.qualificationAuthority as { outcome?: string; oracleDigest?: string } | null | undefined
+		// ACT-CLINEMM-LOCAL-QUALIFICATION-AUTHORITY-INTEGRATION-01-C1 (LQAI-01-C1,
+		// W2): THIS RE-CHECK JUDGES ONLY THE AUTHORITY ITS OWN PRODUCER CAN
+		// ESTABLISH.
+		//
+		// The ISOLATED producer stamps the trusted-expectations oracle digest;
+		// the LOCAL producer stamps `TWL_LOCAL_QUALIFICATION_ORACLE`. The two
+		// scopes have DIFFERENT subject identities, so applying the isolated
+		// applicability rule to a local pass would silently withdraw a
+		// qualification that is the local consumer's to judge — and the reverse
+		// is equally wrong. The discriminator is therefore the recorded EVIDENCE
+		// SCOPE, and the isolated control flow below is otherwise unchanged.
+		const authorityIsLocal = authority?.oracleDigest === TWL_LOCAL_QUALIFICATION_ORACLE
+		if (!authorityIsLocal && authority?.outcome === "pass") {
 			const workspaceRoot = qualificationWorkspaceRoots.get(sessionId)
 			if (workspaceRoot !== undefined) {
 				const predicate = admitAuthorizedExecutablePredicate(sessionId, demonstration?.profile ?? "none")
@@ -2229,6 +2288,129 @@ async function runAuthorizedQualificationIfRequired(sessionId: string | undefine
 		// decides truthfully.
 		Logger.warn(
 			`[TWL] the authorized executable qualification could not be evaluated: ${
+				error instanceof Error ? error.message : String(error)
+			}`,
+		)
+	}
+}
+
+/**
+ * ACT-CLINEMM-LOCAL-QUALIFICATION-AUTHORITY-INTEGRATION-01-C1 (LQAI-01-C1, W2)
+ * — RUN THE HOST-AUTHORIZED LOCAL CHECK AT THE COMPLETION-REJECTION POINT.
+ *
+ * THIS IS THE PRODUCTION CALLER. The predecessor changeset built the local
+ * producer, the committed-requirement binding and the receipt consumer, but
+ * only the witnesses invoked them. This function is reached from the runtime's
+ * OWN completion gate (`taskWorkLedgerCompletionGate`), so a normal mandatory
+ * task is qualified by:
+ *
+ *   1. binding the HOST-AUTHORIZED check to the COMMITTED requirement;
+ *   2. establishing whether the recorded authority is still APPLICABLE, and
+ *      WITHDRAWING it when it is not (F02, fail closed);
+ *   3. executing the check in the EXISTING working copy through the incumbent
+ *      `CommandJobManager`;
+ *   4. consuming the genuine, correlated, fresh receipt through the incumbent
+ *      kernel transition.
+ *
+ * The model is not asked to manage any of it, and no second completion
+ * authority is introduced: a refusal leaves the kernel's own completion
+ * decision exactly as it found it.
+ *
+ * It is a NO-OP for every session without a recorded local contract, so the
+ * LEGACY default and the isolated producer are preserved exactly.
+ */
+async function runAuthorizedLocalQualificationIfRequired(sessionId: string | undefined): Promise<void> {
+	if (!sessionId) return
+	const binding = registry.get(sessionId)
+	if (!binding) return
+	try {
+		const model = binding.coordinator.model() as unknown as Record<string, unknown>
+		if (model.qualificationRequirement !== TWL_QUALIFICATION_EXECUTABLE_REQUIRED) return
+
+		const contract = qualificationLocalContracts.get(sessionId)
+		if (contract === undefined) return
+		const workspaceRoot = qualificationWorkspaceRoots.get(sessionId)
+		const executor = qualificationExecutors.get(sessionId)
+		if (workspaceRoot === undefined || executor === undefined) return
+
+		const bound = bindLocalQualificationToCommittedRequirement({
+			coordinator: binding.coordinator,
+			taskId: sessionId,
+			sessionId,
+			workspaceRoot,
+			check: contract.check,
+			requiredAssurance: contract.requiredAssurance,
+		})
+		if (bound.kind !== "bound") {
+			// The committed requirement is not the local scope, or the ledger's
+			// identity is not this session's: the local producer may not act.
+			Logger.log(`[TWL] the authorized local qualification was not bound: ${bound.reason}`)
+			return
+		}
+
+		// A RECORDED PASS IS NOT CURRENT AUTHORITY.
+		//
+		// The kernel's `qualificationAuthority` is the host's own in-process
+		// observation. It is kept only while the LIVE subject is the subject it
+		// was made for; otherwise it is WITHDRAWN through the kernel's own
+		// invalidation transition, and either a fresh execution (below) or the
+		// kernel's own hold decides completion.
+		const authority = model.qualificationAuthority as
+			| { outcome?: string; predicateId?: string; subjectDigest?: string }
+			| null
+			| undefined
+		if (authority?.outcome === "pass") {
+			if (authority.predicateId !== contract.check.checkId) {
+				// A pass for ANOTHER authorized predicate is not this contract's
+				// to judge, and executing a second check cannot strengthen it.
+				return
+			}
+			const revocation = await revokeStaleBoundLocalQualification({
+				coordinator: binding.coordinator,
+				binding: bound.binding,
+				// THE RECORDED SUBJECT COMES FROM THE COMMITTED AUTHORITY, so the
+				// re-check also works after a restart and never depends on an
+				// in-memory receipt.
+				recordedSubjectDigest: typeof authority.subjectDigest === "string" ? authority.subjectDigest : null,
+			})
+			// The current authority covers the live subject: nothing to execute.
+			if (revocation.reason === "still_applicable") return
+			if (revocation.reason === "revocation_refused") {
+				// A WITHDRAWAL THAT DID NOT HAPPEN IS A COMPLETION DENIAL. The
+				// kernel may still hold a positive authority for a subject that
+				// has changed, so the gate must fail closed on this fact alone.
+				qualificationRevocationFailures.set(sessionId, "local_qualification_stale_and_unrevocable")
+				return
+			}
+			// The stale or unobservable authority WAS withdrawn, so only a fresh
+			// execution can establish the qualification again.
+		}
+
+		const receipt = await runLocalWorkingCopyQualification({
+			manager: executor,
+			taskId: sessionId,
+			sessionId,
+			workspaceRoot,
+			check: contract.check,
+		})
+		const consumption = await consumeBoundLocalQualification({
+			coordinator: binding.coordinator,
+			binding: bound.binding,
+			receipt,
+		})
+		if (consumption.kind === "accepted") {
+			// A fresh accepted authority supersedes the stale one, so any
+			// fail-closed revocation record is released by this establishing
+			// fact — and by nothing weaker.
+			qualificationRevocationFailures.delete(sessionId)
+			return
+		}
+		Logger.warn(`[TWL] the authorized local qualification did not qualify completion: ${consumption.reason}`)
+	} catch (error) {
+		// A failing qualification NEVER breaks the runtime and never authorizes
+		// completion: the qualification simply stays unproven.
+		Logger.warn(
+			`[TWL] the authorized local qualification could not be evaluated: ${
 				error instanceof Error ? error.message : String(error)
 			}`,
 		)
@@ -2512,6 +2694,11 @@ export function disposeTaskWorkLedgerBinding(sessionId: string): void {
 	// the demonstration authorization is released WITH the session binding, so
 	// it can never transfer to another task or another subject.
 	qualificationDemonstrations.delete(sessionId)
+	// ACT-CLINEMM-LOCAL-QUALIFICATION-AUTHORITY-INTEGRATION-01-C1 (LQAI-01-C1,
+	// W2): the host-authorized local qualification contract is released WITH
+	// the session binding, exactly like the demonstration authorization, so it
+	// can never transfer to another task or another subject.
+	qualificationLocalContracts.delete(sessionId)
 	// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01,
 	// TERMINAL CONTAINMENT AMENDMENT): the fail-closed invalidation record is
 	// released with the session binding, exactly like the demonstration
@@ -3013,6 +3200,20 @@ export interface TWLStartedSessionAttachInput {
 	 * field and no operator surface is added by it.
 	 */
 	readonly taskQualificationRequirement?: TWLQualificationRequirement | undefined
+	/**
+	 * ACT-CLINEMM-LOCAL-QUALIFICATION-AUTHORITY-INTEGRATION-01-C1 (LQAI-01-C1,
+	 * W2) — THE HOST-AUTHORIZED LOCAL QUALIFICATION CONTRACT.
+	 *
+	 * A host passes this when it has explicitly authorized a LOCAL engineering
+	 * check as the evidence for a task's mandatory qualification, together with
+	 * the assurance that task contract demands. The check definition is a host
+	 * capability object (`declareAuthorizedLocalCheck`), never a model value.
+	 *
+	 * Omitted means NO local qualification authority exists for the session, so
+	 * the incumbent behaviour (including the isolated producer) is preserved
+	 * exactly.
+	 */
+	readonly localQualificationContract?: TWLLocalQualificationContract | undefined
 }
 
 /**
@@ -3321,6 +3522,32 @@ export async function attachTaskWorkLedgerForStartedSession(
 						profile: policy.executableQualificationProfile.profile,
 					})
 				}
+			}
+		}
+		// ACT-CLINEMM-LOCAL-QUALIFICATION-AUTHORITY-INTEGRATION-01-C1 (LQAI-01-C1,
+		// W2): RECORD THE HOST-AUTHORIZED LOCAL QUALIFICATION CONTRACT.
+		//
+		// It is admitted HERE — the authoritative identity boundary of an ACT
+		// activation — and only for a session that ACTUALLY has an authorized
+		// execution route and workspace. Without both, the contract grants
+		// nothing: the qualification stays unproven, which is the truthful
+		// state. The check must carry host authority, so a look-alike
+		// definition supplied by a caller creates no contract at all.
+		if (input.localQualificationContract !== undefined) {
+			const localWorkspaceRoot = qualificationWorkspaceRoots.get(sessionId)
+			const localExecutor = qualificationExecutors.get(sessionId)
+			if (
+				localWorkspaceRoot !== undefined &&
+				localExecutor !== undefined &&
+				hasAuthorizedLocalCheckCapability(input.localQualificationContract.check)
+			) {
+				qualificationLocalContracts.set(
+					sessionId,
+					Object.freeze({
+						check: input.localQualificationContract.check,
+						requiredAssurance: input.localQualificationContract.requiredAssurance,
+					}),
+				)
 			}
 		}
 		return binding

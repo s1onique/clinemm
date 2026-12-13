@@ -38,6 +38,7 @@ import {
 	consumeLocalWorkingCopyQualification,
 	hasAuthorizedLocalCheckCapability,
 	observeLocalSourceSubject,
+	TWL_LOCAL_QUALIFICATION_ORACLE,
 	TWL_LOCAL_QUALIFICATION_PRODUCER_IDENTITY,
 	TWL_LOCAL_QUALIFICATION_SCHEME,
 	type TWLAuthorizedLocalCheck,
@@ -75,6 +76,14 @@ export interface TWLLocalQualificationBinding {
 	readonly checkDefinitionDigest: string
 	/** The committed requirement the binding is tied to. */
 	readonly requirement: typeof TWL_QUALIFICATION_EXECUTABLE_REQUIRED
+	/**
+	 * The assurance the HOST-AUTHORIZED TASK CONTRACT demands (F03).
+	 *
+	 * It is captured at binding time from the host's own contract, so a
+	 * consumer can never choose a weaker assurance: the receipt consumer reads
+	 * this field and has no way to substitute another one.
+	 */
+	readonly requiredAssurance: TWLLocalAssuranceRequirement
 	/** The check's own receipt scheme, so a stale check cannot bind. */
 	readonly checkScheme: string
 	readonly bindingDigest: string
@@ -110,6 +119,29 @@ export function resolveBoundLocalCheck(binding: TWLLocalQualificationBinding): T
 	return BOUND_CHECKS.get(binding) ?? null
 }
 
+/**
+ * The COMMITTED identity of a coordinator's ledger, or `null` when it cannot
+ * be read.
+ *
+ * This is the correlation primitive the receipt consumer uses (F01): the
+ * authority being transferred must land on the ledger whose committed task and
+ * session the binding names. An unreadable model is NOT a match.
+ */
+function observeCommittedIdentity(
+	coordinator: TaskWorkLedgerCoordinator,
+): { readonly taskId: string; readonly sessionId: string } | null {
+	let model: Record<string, unknown>
+	try {
+		model = coordinator.model() as unknown as Record<string, unknown>
+	} catch {
+		return null
+	}
+	const taskId = typeof model.taskId === "string" ? model.taskId : null
+	const sessionId = typeof model.sessionId === "string" ? model.sessionId : null
+	if (taskId === null || sessionId === null) return null
+	return { taskId, sessionId }
+}
+
 /** The inputs a host supplies to bind a local check. */
 export interface TWLLocalQualificationBindingInput {
 	/** The coordinator that owns the COMMITTED kernel model. */
@@ -120,6 +152,14 @@ export interface TWLLocalQualificationBindingInput {
 	readonly workspaceRoot: string
 	/** The host-authorized check definition. */
 	readonly check: TWLAuthorizedLocalCheck
+	/**
+	 * The assurance the HOST-AUTHORIZED TASK CONTRACT demands (F03).
+	 *
+	 * It is part of the contract the host admitted the task under, so it is
+	 * captured HERE and carried on the binding. The receipt consumer has no
+	 * parameter through which it could ask for a weaker class.
+	 */
+	readonly requiredAssurance: TWLLocalAssuranceRequirement
 }
 
 /** The outcome of binding. */
@@ -179,6 +219,7 @@ export function bindLocalQualificationToCommittedRequirement(
 				checkId: input.check.checkId,
 				checkDefinitionDigest: input.check.definitionDigest,
 				requirement: TWL_QUALIFICATION_EXECUTABLE_REQUIRED,
+				requiredAssurance: input.requiredAssurance,
 				checkScheme: TWL_LOCAL_QUALIFICATION_SCHEME,
 			}),
 		)
@@ -192,6 +233,7 @@ export function bindLocalQualificationToCommittedRequirement(
 		checkId: input.check.checkId,
 		checkDefinitionDigest: input.check.definitionDigest,
 		requirement: TWL_QUALIFICATION_EXECUTABLE_REQUIRED,
+		requiredAssurance: input.requiredAssurance,
 		checkScheme: TWL_LOCAL_QUALIFICATION_SCHEME,
 		bindingDigest,
 	})
@@ -202,22 +244,22 @@ export function bindLocalQualificationToCommittedRequirement(
 
 /** The inputs a host supplies to consume a bound local receipt. */
 export interface TWLLocalQualificationConsumptionRequest {
+	/**
+	 * The coordinator that will RECEIVE the qualification authority.
+	 *
+	 * It must be the binding's own committed ledger: the consumer verifies its
+	 * committed task and session identity before transferring authority (F01).
+	 */
 	readonly coordinator: TaskWorkLedgerCoordinator
 	readonly binding: TWLLocalQualificationBinding
 	/** The run-scoped receipt the local producer minted. */
 	readonly receipt: TWLLocalQualificationReceipt
-	readonly workspaceRoot: string
-	/**
-	 * The assurance the consuming contract demands. A contract that requires
-	 * ISOLATED committed-subject execution is REFUSED rather than silently
-	 * satisfied by local evidence.
-	 */
-	readonly requiredAssurance?: TWLLocalAssuranceRequirement
 }
 
 /** Why a consumption produced no qualification. */
 export type TWLLocalConsumptionRefusalReason =
 	| "binding_unverified"
+	| "coordinator_mismatch"
 	| "workspace_mismatch"
 	| "receipt_incomplete"
 	| "kernel_refused"
@@ -237,37 +279,80 @@ export interface TWLLocalQualificationRevocation {
 }
 
 /**
- * WITHDRAW a recorded local qualification whose subject has ADVANCED.
+ * WITHDRAW a recorded local qualification that can no longer be justified.
  *
  * The kernel records the authority an invocation established; a later edit or
  * commit does not retract it by itself. This is the host-side applicability
  * re-check, mirroring the incumbent isolated path: if the LIVE subject is no
- * longer the subject the pass applied to, the CURRENT authority is cleared
- * (the historical record is conserved) so completion is refused again.
+ * longer the subject the pass applied to, the CURRENT authority is cleared (the
+ * historical record is conserved) so completion is refused again.
+ *
+ * AN INABILITY TO ESTABLISH FRESHNESS IS NOT EVIDENCE OF FRESHNESS (F02).
+ * An unavailable, unreadable or unsupported source therefore WITHDRAWS the
+ * authority exactly like an advanced subject does. Only a source that can be
+ * positively observed to equal the recorded subject keeps the credit, and a
+ * withdrawal that the kernel refuses, or that throws, is reported as
+ * `revocation_refused` so the completion gate can fail closed on it.
+ *
+ * The recorded subject digest comes from the COMMITTED AUTHORITY
+ * (`qualificationAuthority.subjectDigest`), not from an in-memory receipt, so
+ * the re-check also works after a restart.
  */
 export async function revokeStaleBoundLocalQualification(input: {
 	readonly coordinator: TaskWorkLedgerCoordinator
 	readonly binding: TWLLocalQualificationBinding
-	readonly receipt: TWLLocalQualificationReceipt
+	/** The subject digest the kernel recorded for the authority under re-check. */
+	readonly recordedSubjectDigest: string | null
 }): Promise<TWLLocalQualificationRevocation> {
 	const check = resolveBoundLocalCheck(input.binding)
 	if (check === null || !hasLocalQualificationBindingCapability(input.binding)) {
 		return Object.freeze({ revoked: false, reason: "still_applicable" })
 	}
-	const recorded = input.receipt.postSource
-	if (recorded === null) return Object.freeze({ revoked: false, reason: "source_unavailable" })
+	if (input.recordedSubjectDigest === null) {
+		return withdrawBoundLocalQualification(input, "local_source_unavailable")
+	}
 
 	const current = observeLocalSourceSubject(input.binding.workspaceRoot, check.relevantPaths)
-	if (current === null) return Object.freeze({ revoked: false, reason: "source_unavailable" })
-	if (current.subjectDigest === recorded.subjectDigest) {
+	// AN UNOBSERVABLE SOURCE WITHDRAWS THE CREDIT.
+	if (current === null) return withdrawBoundLocalQualification(input, "local_source_unavailable")
+	if (
+		current.unsupportedIndexState !== null ||
+		current.unreadableRelevantPaths.length > 0 ||
+		current.unsupportedRelevantPaths.length > 0
+	) {
+		return withdrawBoundLocalQualification(input, "local_source_unobservable")
+	}
+	if (current.subjectDigest === input.recordedSubjectDigest) {
 		return Object.freeze({ revoked: false, reason: "still_applicable" })
 	}
+	return withdrawBoundLocalQualification(input, "local_subject_advanced")
+}
 
-	const outcome = await input.coordinator.invalidateQualificationEvidence("local_subject_advanced")
-	if (outcome.kind === "refused" || outcome.kind === "commit_failed") {
+/**
+ * Withdraw the current authority through the kernel's OWN invalidation
+ * transition. A refusal, a failed commit or a thrown error is never swallowed:
+ * it is reported as `revocation_refused`, and the completion gate denies
+ * completion on it.
+ */
+async function withdrawBoundLocalQualification(
+	input: {
+		readonly coordinator: TaskWorkLedgerCoordinator
+		readonly binding: TWLLocalQualificationBinding
+	},
+	cause: "local_subject_advanced" | "local_source_unavailable" | "local_source_unobservable",
+): Promise<TWLLocalQualificationRevocation> {
+	try {
+		const outcome = await input.coordinator.invalidateQualificationEvidence(cause)
+		if (outcome.kind === "refused" || outcome.kind === "commit_failed") {
+			return Object.freeze({ revoked: false, reason: "revocation_refused" })
+		}
+		return Object.freeze({
+			revoked: true,
+			reason: cause === "local_subject_advanced" ? "subject_advanced" : "source_unavailable",
+		})
+	} catch {
 		return Object.freeze({ revoked: false, reason: "revocation_refused" })
 	}
-	return Object.freeze({ revoked: true, reason: "subject_advanced" })
 }
 
 /**
@@ -295,9 +380,31 @@ export async function consumeBoundLocalQualification(
 	if (check === null) {
 		return { kind: "refused", reason: "binding_unverified" }
 	}
-	if (request.binding.workspaceRoot !== request.workspaceRoot) {
-		return { kind: "refused", reason: "workspace_mismatch", detail: request.binding.workspaceRoot }
+
+	// F01 — THE RECEIVING COORDINATOR MUST BE THE BINDING'S OWN COMMITTED
+	// LEDGER.
+	//
+	// The receipt is bound to ONE task and ONE session, and the kernel
+	// transition below is applied to whatever coordinator the caller supplied.
+	// Validating the receipt against the binding is therefore not sufficient:
+	// the RECEIVING authority must itself be that task's ledger, or one task's
+	// qualification could be transferred to another task's completion.
+	const receiving = observeCommittedIdentity(request.coordinator)
+	if (receiving === null) {
+		return { kind: "refused", reason: "coordinator_mismatch", detail: "model_unreadable" }
 	}
+	if (receiving.taskId !== request.binding.taskId) {
+		return { kind: "refused", reason: "coordinator_mismatch", detail: receiving.taskId }
+	}
+	if (receiving.sessionId !== request.binding.sessionId) {
+		return { kind: "refused", reason: "coordinator_mismatch", detail: receiving.sessionId }
+	}
+
+	// F03 — THE AUTHORIZED WORKSPACE AND THE REQUIRED ASSURANCE COME FROM THE
+	// BINDING, never from a caller-supplied value. The binding is derived from
+	// the host's own task contract, so a consumer cannot request a weaker
+	// assurance than the contract the task was admitted under.
+	const workspaceRoot = request.binding.workspaceRoot
 
 	// RUN-SCOPED APPLICABILITY, through the incumbent local consumer: identity,
 	// definition, outcome and freshness against the LIVE source.
@@ -305,9 +412,9 @@ export async function consumeBoundLocalQualification(
 		receipt: request.receipt,
 		taskId: request.binding.taskId,
 		sessionId: request.binding.sessionId,
-		workspaceRoot: request.binding.workspaceRoot,
+		workspaceRoot,
 		check,
-		requiredAssurance: request.requiredAssurance ?? "LOCAL_ENGINEERING_CHECK",
+		requiredAssurance: request.binding.requiredAssurance,
 	})
 	if (!consumption.accepted) {
 		return { kind: "refused", reason: consumption.reason, detail: consumption.detail }
@@ -327,8 +434,9 @@ export async function consumeBoundLocalQualification(
 		predicateDefinitionDigest: check.definitionDigest,
 		subjectDigest: receipt.postSource.subjectDigest,
 		// A local working-copy check has no oracle fixture; the field names the
-		// assurance scope so the record stays distinguishable.
-		oracleDigest: "local-working-copy",
+		// assurance scope so the record stays distinguishable from an ISOLATED
+		// authority (which carries the trusted-expectations oracle digest).
+		oracleDigest: TWL_LOCAL_QUALIFICATION_ORACLE,
 		invocationId: receipt.commandJobId,
 		producerIdentity: TWL_LOCAL_QUALIFICATION_PRODUCER_IDENTITY,
 		outcome: "pass",

@@ -107,6 +107,7 @@ describe("LQAI-01 W3 — binding a host-authorized local check to the committed 
 			sessionId,
 			workspaceRoot: f.workspace,
 			check,
+			requiredAssurance: "LOCAL_ENGINEERING_CHECK",
 		})
 
 		expect(outcome.kind).toBe("bound")
@@ -134,6 +135,7 @@ describe("LQAI-01 W3 — binding a host-authorized local check to the committed 
 			sessionId,
 			workspaceRoot: f.workspace,
 			check: hostCheck("b02-host-check"),
+			requiredAssurance: "LOCAL_ENGINEERING_CHECK",
 		})
 
 		expect(outcome).toMatchObject({ kind: "refused", reason: "requirement_not_executable" })
@@ -165,6 +167,7 @@ describe("LQAI-01 W3 — binding a host-authorized local check to the committed 
 			sessionId,
 			workspaceRoot: f.workspace,
 			check: lookAlike as never,
+			requiredAssurance: "LOCAL_ENGINEERING_CHECK",
 		})
 
 		expect(outcome).toMatchObject({ kind: "refused", reason: "check_not_authorized" })
@@ -181,6 +184,7 @@ describe("LQAI-01 W3 — binding a host-authorized local check to the committed 
 			sessionId: "session-lqai01-w3-b04-other",
 			workspaceRoot: f.workspace,
 			check: hostCheck("b04-host-check"),
+			requiredAssurance: "LOCAL_ENGINEERING_CHECK",
 		})
 
 		expect(outcome).toMatchObject({ kind: "refused", reason: "session_mismatch" })
@@ -197,6 +201,7 @@ describe("LQAI-01 W3 — binding a host-authorized local check to the committed 
 			sessionId,
 			workspaceRoot: f.workspace,
 			check: hostCheck("b05-host-check"),
+			requiredAssurance: "LOCAL_ENGINEERING_CHECK",
 		})
 
 		expect(outcome).toMatchObject({ kind: "refused", reason: "task_mismatch" })
@@ -212,6 +217,7 @@ describe("LQAI-01 W3 — binding a host-authorized local check to the committed 
 			sessionId,
 			workspaceRoot: f.workspace,
 			check: hostCheck("b06-host-check"),
+			requiredAssurance: "LOCAL_ENGINEERING_CHECK",
 		})
 		expect(firstOutcome.kind).toBe("bound")
 
@@ -236,6 +242,7 @@ describe("LQAI-01 W3 — binding a host-authorized local check to the committed 
 			sessionId,
 			workspaceRoot: f.workspace,
 			check: freshCheck,
+			requiredAssurance: "LOCAL_ENGINEERING_CHECK",
 		})
 		expect(secondOutcome.kind).toBe("bound")
 		if (secondOutcome.kind !== "bound") return

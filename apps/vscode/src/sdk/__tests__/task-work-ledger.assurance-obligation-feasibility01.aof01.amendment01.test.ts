@@ -510,7 +510,9 @@ describe("AOF-01 W2 — request-lifetime conservation", () => {
 			"host_observation",
 			"verified",
 			decomposedRoot?.conditionId as string,
-			r1,
+			// `expect(r1).not.toBeNull()` above establishes the precondition; the
+			// same narrowing the earlier witnesses in this file use (L288).
+			r1 as number,
 		)
 		expect(stale.kind).toBe("refused")
 		expect(stale.kind === "refused" ? stale.violation : "").toContain("verification_without_request")
