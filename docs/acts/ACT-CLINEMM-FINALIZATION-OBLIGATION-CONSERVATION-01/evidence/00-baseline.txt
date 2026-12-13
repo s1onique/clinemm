@@ -1,0 +1,54 @@
+ACT=ACT-CLINEMM-FINALIZATION-OBLIGATION-CONSERVATION-01 (FCA-02)
+WP=W0 — close predecessor executable evidence gaps
+ENTRY_HEAD_AT_START=07f41f227a85c6622e8c4a546c8026a11faa62f9
+REFERENCE_ENTRY_HEAD=d21d4041b814902a49557da8b10ab1e250e482b1
+ENTRY_TREE=ed18664b71ac9adfb495551fb689fcc12552ab7c
+BRANCH=main
+WORKTREE_AT_ENTRY=CLEAN
+PROTECTED_STASHES_PRESERVED=2 (stash@{0} daf01-wip, stash@{1} WIP on main: b2bf0c6c1)
+
+# W0.2 — the canonical TypeScript typecheck the predecessor did NOT execute
+FCA01_ENTRY_TYPECHECK_COMMAND=cd apps/vscode && bun x tsc --noEmit
+FCA01_ENTRY_TYPECHECK_EXIT=0
+FCA01_OWNED_DIAGNOSTICS=0
+FCA01_OWNED_DIAGNOSTICS_AFTER_CORRECTION=0
+FCA01_TYPECHECK_NOTE=vitest transforms TS without typechecking, so the predecessor's 5 passing tests did not discharge this obligation; the canonical tsc pass over the committed FCA-01 witness now does.
+
+# W0.3 — the actual kernel, rebuilt from source rather than trusted as an ignored artifact
+COMPILED_KERNEL_PATH=apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js
+COMPILED_KERNEL_SHA256=923d4c36f4a742e83ceaa573ecb6ad2ac9265023aa7691d42258ab2da248cf3b
+COMPILED_KERNEL_BUILD_COMMAND=bash apps/vscode/elm/task-work-ledger/scripts/build-elm.sh
+COMPILED_KERNEL_BUILD_EXIT=0
+ELM_TOOLCHAIN=0.19.2 via apps/vscode/elm/completion-authority/vendor/elm
+COMPILED_KERNEL_PROVENANCE=SOURCE_REBUILT_AND_IDENTICAL (rebuild reproduced the committed sidecar digest)
+ELM_SOURCE_CHANGED_IN_FCA02_SO_FAR=NO
+
+# W0.4 — the real host-owned qualification invocation, with NO ordinary allocation owner
+WITNESS=apps/vscode/src/sdk/__tests__/task-work-ledger.finalization-obligation-conservation01.fca02.test.ts
+WITNESS_COMMAND=cd apps/vscode && bun x vitest run src/sdk/__tests__/task-work-ledger.finalization-obligation-conservation01.fca02.test.ts --config vitest.config.ts
+WITNESS_RESULT=Test Files 1 passed (1) | Tests 2 passed (2)
+QUALIFICATION_REQUIREMENT_EXPLICITLY_ESTABLISHED=YES (CLINEMM_TWL_EXECUTABLE_QUALIFICATION=1 through the real admission seam)
+EXPERIMENTAL_PREDICATE_EXPLICITLY_AUTHORIZED=YES (CLINEMM_TWL_QUALIFICATION_DEMONSTRATION=experimental-demonstration)
+APPLICABLE_EXECUTOR_REGISTERED=YES (qualificationExecutor: real CommandJobManager)
+ORDINARY_ALLOCATION_OWNER=ABSENT (activeItemId=null, probeTwlEligibleWork=all_obligations_settled)
+ORDINARY_MODEL_CHECK_ADMISSION_IN_SAME_STATE=DENIED (run_commands, TWL_WORK_PLANE_ADMISSION_DENIAL_PREFIX)
+HOST_COMPLETION_GATE_INVOKED=YES (taskWorkLedgerCompletionGate)
+HOST_GATE_TRAVERSED_WORK_PLANE_ADMISSION=NO
+HOST_QUALIFICATION_SUBPROCESS_EXECUTED=YES
+HOST_EXECUTION_PRODUCER=incumbent CommandJobManager.start
+HOST_QUALIFICATION_INVOCATION_ID=cmd_mxlfnxws1d6na2xc
+HOST_QUALIFICATION_OUTCOME=pass
+HOST_QUALIFICATION_GATE_DECISION=hold_parent_completion (a HOLD, NOT a work-plane admission denial)
+ORDINARY_MODEL_EXECUTION_WITHOUT_ALLOCATION=DENIED (unchanged by the host invocation)
+HOST_EXECUTION_WITHOUT_ORDINARY_ALLOCATION=YES
+
+# W0.5 — the strict F6 gap: consumption of an APPLICABLE RECORDED qualification
+RECORDED_QUALIFICATION_CONSUMPTION=YES
+CONSUMPTION_OBSERVATION=the kernel's invocationId is IDENTICAL across two consecutive completion observations (a re-execution would mint a new invocation identity)
+UNNECESSARY_REEXECUTION_OBSERVED=NO
+INVOCATION_CARDINALITY_ACROSS_TWO_GATES=1
+
+# Honest classification
+EVIDENCE_CLASS=REAL_PRODUCTION_SEAM (real admission decision, real host gate, real producer, real CommandJobManager subprocess, real compiled Elm kernel)
+SUBSTITUTED_BOUNDARY=MODEL_TRANSPORT only (obligations settled directly through the real coordinator)
+NOT_CLAIMED=live operator-facing end-to-end reproduction; runtime coverage measurement

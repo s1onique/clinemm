@@ -1,0 +1,50 @@
+ACT=ACT-CLINEMM-FINALIZATION-OBLIGATION-CONSERVATION-01 (FCA-02) W3
+SELECTED_BRANCH=B
+
+# THE DEMONSTRATED MISSING CONTRACT
+DEFECT_SURFACE=apps/vscode/src/sdk/task-work-ledger/before-tool-admission.ts, branch eligibleWork === "all_obligations_settled"
+DEFECT=The branch asserted "Every recorded obligation is settled, so no allocation can be established" and directed the model to "Conclude the run through the existing completion authority (submit_and_exit)". Both claims are FALSE whenever the coordinating root is still OPEN and still owes an unsatisfied host-observable condition: probeTwlEligibleWork SKIPS a root with committed children (before-tool-admission.ts:424-427), so the probe answers all_obligations_settled while the root is in_progress, the kernel holds completion on it (hold_parent_completion), the control plane stays admitted, and re-declaring the remaining finalization as work restores allocation_present.
+OBSERVED_PROOF_OF_FALSEHOOD=control R (executed): same post-settlement state -> task_work_ledger admitted as control_plane; proposeBreakdown=committed; selectItem=committed; admission=allocation_present; eligibility=eligible_work_exists.
+CONSEQUENCE_BEFORE_REPAIR=the runtime instructed PREMATURE CONCLUSION exactly when a mandatory finalization fact was still owed — the recorded incident, reproduced on the real seam.
+
+# THE BOUNDED REPAIR
+CHANGED_FILE=apps/vscode/src/sdk/task-work-ledger/before-tool-admission.ts (+1 import, +1 pure reader findOwedTrustedRequirement, +1 detection pass, +1 branch split)
+WHAT_CHANGED=When (and only when) an OPEN item carries a RESERVED MACHINE condition (exists:/structure: — an explicitly applicable, host-observable requirement), the all_obligations_settled denial now states the truth: the trusted requirement is still OWED and only the HOST can observe it; the run is NOT complete; the lawful recovery is to declare the remaining finalization as work (task_work_ledger(propose_breakdown)) and take the quantum (task_work_ledger(select)).
+WHAT_DID_NOT_CHANGE=admit stays false (the call is still refused); no tool is exempted; no execution authority is granted; no completion is authorized; the control-plane/independent-authority classification is untouched; the policy switch, allocation semantics, quantum, renewal, stagnation and resource budgets are untouched.
+DETECTION_NARROWNESS=OPEN state AND reserved machine condition only. A semantic (model-authored) condition, or no condition, keeps the incumbent text WORD FOR WORD.
+
+NEW_PRODUCTION_AUTHORITY_INTRODUCED=NO
+REASON_NEW_AUTHORITY_UNNECESSARY=control B already proves the incumbent representation/eligibility/settlement path satisfies the bounded contract end to end (eligible -> quantum -> real commit -> real gate -> host verification), and control R proves the route is recoverable after settlement through incumbent control-plane authority. The only missing piece was a FALSE instruction, which is corrected without adding authority.
+EXISTING_HOST_FINALIZATION_OPERATION=NONE (no host operation creates/observes a commit); NOT_NEEDED for this branch
+EXISTING_ALLOCATION_REUSABLE=YES
+TRUSTED_FINALIZATION_CONTRACT=the operator's own machine-checkable completionCondition (trusted admission), carried by the kernel on the root item
+TRUSTED_ADMISSION_PRODUCER=attachTaskWorkLedgerForStartedSession(completionCondition)
+REQUIRED_FINALIZATION_FACT=an explicitly selected host-observable fact (exists:/structure:), settled only by the host observing it
+HOST_OBSERVATION_SEAM=coordinator.verifyItem (host verification of a machine condition)
+SETTLEMENT_AUTHORITY=the Elm kernel (host_verification assurance is NOT attestable); the model cannot attest or erase the requirement
+
+# RED / GREEN (both EXECUTED)
+RED_GREEN=RED: before the repair, the RED state's denial contained "Every recorded obligation is settled, so no allocation can be established" and "Conclude the run" (observed on the unmodified branch). GREEN: after the repair the SAME state contains 'still OWES the trusted requirement "root"' plus propose_breakdown + task_work_ledger(select), and contains NEITHER false claim. The witness asserts both directions mechanically, so it fails on the pre-change code.
+RED_GREEN_WITNESS=apps/vscode/src/sdk/__tests__/task-work-ledger.finalization-obligation-conservation01.fca02.discriminator.test.ts :: "FCA-02 W3 — the bounded repair (denial disposition)"
+LEGACY_CONSERVATION_WITNESS=the second case in the same describe: a task with NO applicable trusted requirement keeps the incumbent wording exactly (asserts the incumbent sentences and asserts absence of propose_breakdown)
+LEGACY_PRESERVED=YES
+
+# ELM AUTHORITY DECISION (Amendment A1)
+ELM_AUTHORITY_EXTENSION_REQUIRED=NO
+ELM_AUTHORITY_EXTENSION_IMPLEMENTED=NO
+FINALIZATION_REQUIREMENT_OWNER=Elm kernel (the root item's committed verificationCondition + state)
+FINALIZATION_SETTLEMENT_OWNER=Elm kernel transition authority (verify_item / invalidate_qualification_evidence)
+COMPLETION_DECISION_OWNER=Elm kernel + host completion gate (unchanged)
+ELM_DECISION_RATIONALE=The repaired decision is NOT a kernel transition and NOT a settlement or completion decision: it is the HOST-RENDERED DISPOSITION of an existing denial. The kernel already conserves the requirement through withdrawal, decomposition and attestation (control D/G: withdraw(finalize)=committed and withdraw(root)=committed, yet completion stays HELD). A1 assigns operator admission and configuration resolution to the TypeScript host, so rendering truthful guidance there is the correct owner. No parallel TypeScript flag authorizes completion; no authoritative state is duplicated; the pre-change behaviour of the kernel is unchanged and its HARDWARE-verified conservation is untouched.
+PARALLEL_POSITIVE_COMPLETION_AUTHORITY_INTRODUCED=NO
+HOST_COMMIT_FAILURE_ENFORCEMENT=UNCHANGED (host-side fail-closed vetoes preserved)
+RECENT_EQI_REIMPLEMENTATION=NO
+
+# GATES RUN FOR W3
+GATE_AFFECTED_ADMISSION_SUITE=src/sdk/__tests__/task-work-ledger.work-plane-admission01.test.ts -> 3 passed
+GATE_FCA02_W0_WITNESSES=2 passed
+GATE_FCA02_W2_W3_DISCRIMINATOR=7 passed
+GATE_TOTAL=Test Files 3 passed (3) | Tests 12 passed (12)
+GATE_CANONICAL_TYPECHECK=cd apps/vscode && bun x tsc --noEmit -> EXIT=0
+ACT_OWNED_TYPE_DIAGNOSTICS=0
+ACT_OWNED_TEST_FAILURES=0

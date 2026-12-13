@@ -77,6 +77,7 @@ import type { AgentBeforeToolContext, AgentBeforeToolResult, AgentRuntimeHooks }
 import { Logger } from "@shared/services/Logger"
 import { resolveTwlCapabilityEnabledFromProfile, TWL_WORK_PLANE_ADMISSION_FEATURE_ID } from "@/sdk/dogfood-feature-activation"
 import { TASK_WORK_LEDGER_TOOL_NAME } from "./ledger-tool"
+import { TWL_RESERVED_MACHINE_CONDITION_PREFIX } from "./machine-condition-grammar"
 import { getTaskWorkLedgerBinding } from "./session-host"
 
 /** The classification of one tool name at the admission boundary. */
@@ -444,6 +445,54 @@ export function probeTwlEligibleWork(snapshot: {
 }
 
 /**
+ * ACT-CLINEMM-FINALIZATION-OBLIGATION-CONSERVATION-01 (FCA-02) — THE TRUSTED
+ * REQUIREMENT A COORDINATING ROOT STILL OWES.
+ *
+ * `probeTwlEligibleWork` deliberately SKIPS a root that has committed children,
+ * because such a root is a non-selectable coordinating parent. That is correct
+ * for ELIGIBILITY. It also means the probe can answer `all_obligations_settled`
+ * while the ROOT itself is still OPEN and still owes an UNSATISFIED
+ * host-observable condition — the kernel holds completion on exactly that
+ * (`hold_parent_completion`).
+ *
+ * Denying ordinary work in that state is CORRECT: nothing owns the quantum.
+ * What is NOT correct is telling the model that "every recorded obligation is
+ * settled, so no allocation can be established" and directing it to conclude.
+ * The ledger still owes a real finalization fact, and the model can still reach
+ * it: the control plane stays admitted, so the remaining finalization can be
+ * declared as work and then selected. FCA-02 executed that recovery
+ * (propose_breakdown -> committed, select -> committed, admission ->
+ * `allocation_present`) against the real kernel.
+ *
+ * The detection is deliberately NARROW, so the incumbent wording is preserved
+ * for every other task:
+ *   - the item is OPEN (never verified / attested / withdrawn / decomposed);
+ *   - it carries a RESERVED MACHINE condition (`exists:` / `structure:`), which
+ *     is precisely an explicitly applicable, HOST-OBSERVABLE requirement.
+ * A task whose condition is semantic (model-authored) keeps the incumbent text
+ * exactly, so legacy behaviour is unchanged.
+ *
+ * This reads the kernel's already-committed contract. It establishes no
+ * authority, admits nothing, and can never authorize a completion.
+ */
+function findOwedTrustedRequirement(snapshot: {
+	readonly items: readonly {
+		readonly itemId: string
+		readonly state: string
+		readonly verificationCondition?: string | null
+	}[]
+}): { readonly itemId: string; readonly condition: string } | null {
+	for (const item of snapshot.items) {
+		if (!TWL_OPEN_ITEM_STATES.has(item.state)) continue
+		const condition = typeof item.verificationCondition === "string" ? item.verificationCondition.trim() : ""
+		if (condition.length === 0) continue
+		if (!TWL_RESERVED_MACHINE_CONDITION_PREFIX.test(condition)) continue
+		return { itemId: item.itemId, condition }
+	}
+	return null
+}
+
+/**
  * Decide whether ONE tool call may receive new execution admission.
  *
  * A denial is produced ONLY when every one of these is positively established:
@@ -476,10 +525,15 @@ export function decideWorkPlaneAdmission(input: {
 
 	let owner: string | null
 	let eligibleWork: TWLEligibleWorkProbe = "unknown"
+	// FCA-02: a settled LEDGER is not a settled REQUIREMENT. A coordinating root
+	// is skipped by the eligibility probe, so the owed trusted requirement must
+	// be read from the committed model in the same pass.
+	let owedTrustedRequirement: { readonly itemId: string; readonly condition: string } | null = null
 	try {
 		const committed = binding.coordinator.model()
 		owner = committed.activeItemId
 		eligibleWork = probeTwlEligibleWork(committed)
+		owedTrustedRequirement = findOwedTrustedRequirement(committed)
 	} catch (error) {
 		Logger.warn("[TWL] work-plane admission could not read committed ownership:", error)
 		return { admit: true, reason: "ownership_unreadable" }
@@ -513,6 +567,26 @@ export function decideWorkPlaneAdmission(input: {
 	// AUTHORIZED here — the completion-control authority is unchanged and still
 	// decides.
 	if (eligibleWork === "all_obligations_settled") {
+		// ACT-CLINEMM-FINALIZATION-OBLIGATION-CONSERVATION-01 (FCA-02).
+		//
+		// A settled LEDGER is not a satisfied REQUIREMENT. When the coordinating
+		// root is still OPEN and still owes a host-observable condition, the
+		// incumbent text was factually wrong twice over: "every recorded
+		// obligation is settled" (the root is not) and "no allocation can be
+		// established" (the control plane stays admitted, and declaring the
+		// remaining finalization as work restores `allocation_present`).
+		//
+		// Directing the model to conclude there is precisely the premature
+		// finalization this ACT repairs. The denial is UNCHANGED (nothing owns the
+		// quantum, so the call is still refused); only the LAWFUL DISPOSITION is
+		// now stated truthfully, and it names the incumbent recovery that was
+		// executed end to end.
+		if (owedTrustedRequirement !== null) {
+			return {
+				admit: false,
+				reason: `${TWL_WORK_PLANE_ADMISSION_DENIAL_PREFIX} no item owns the execution quantum and no item is eligible to take it, so "${input.toolName}" was not admitted. Every other recorded obligation is settled, but this task still OWES the trusted requirement "${owedTrustedRequirement.itemId}" (${owedTrustedRequirement.condition}), which only the HOST can observe. The required finalization is therefore still reachable and the run is NOT complete: the ledger control plane is admitted, so declare the remaining finalization (commit, canonical gate, evidence observation) as work through task_work_ledger(propose_breakdown) and then take the quantum with task_work_ledger(select). Do not claim completion, and do not select, renew or reopen a settled obligation.`,
+			}
+		}
 		return {
 			admit: false,
 			reason: `${TWL_WORK_PLANE_ADMISSION_DENIAL_PREFIX} no item owns the execution quantum and no item is eligible to take it, so "${input.toolName}" was not admitted. Every recorded obligation is settled, so no allocation can be established. Conclude the run through the existing completion authority (submit_and_exit) using the evidence already gathered; do not select, renew or reopen a settled obligation.`,

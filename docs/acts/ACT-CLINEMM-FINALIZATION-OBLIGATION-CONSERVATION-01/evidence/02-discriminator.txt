@@ -1,0 +1,62 @@
+ACT=ACT-CLINEMM-FINALIZATION-OBLIGATION-CONSERVATION-01 (FCA-02) W1-W2
+WITNESS=apps/vscode/src/sdk/__tests__/task-work-ledger.finalization-obligation-conservation01.fca02.discriminator.test.ts
+COMMAND=cd apps/vscode && bun x vitest run src/sdk/__tests__/task-work-ledger.finalization-obligation-conservation01.fca02.discriminator.test.ts --config vitest.config.ts
+RESULT=Test Files 1 passed (1) | Tests 5 passed (5)
+EVIDENCE_CLASS=REAL_PRODUCTION_SEAM (real disposable git repo, real commit objects, real gate subprocess exit statuses, real Elm kernel, real admission decision)
+SUBSTITUTED_BOUNDARY=MODEL_TRANSPORT only
+
+# W1 — incumbent finalization authority inventory
+EXISTING_HOST_FINALIZATION_OPERATION=NONE_FOR_ENGINEERING_FINALIZATION (no host operation creates or observes an implementation commit)
+OPERATION_AUTHORITY=the incumbent host operations are: executable qualification (one fixed experimental predicate), machine-condition verification (exists:/structure: FILESYSTEM facts), and the completion gate
+OPERATION_APPLICABILITY=task-level, established only through trusted admission (the operator's completionCondition / qualification switch)
+OPERATION_EXECUTION_BOUNDARY=outside hooks.beforeTool (FCA-01 F5, re-confirmed)
+OPERATION_RESULT_CONSUMER=the Elm kernel's committed qualification authority / item state
+OPERATION_FAILURE_SEMANTICS=truthful non-success (W2-control E: verdict=unverified, cause=artifact missing, item stays in_progress, completion held)
+MACHINE_CONDITION_GRAMMAR=exists:<path> | structure:<path>:<markers> — FILESYSTEM ONLY, so "a commit exists" is NOT expressible without new grammar (forbidden)
+CAN_FINALIZATION_BE_DECLARED_BEFORE_IMPLEMENTATION=YES (propose_breakdown at attach or later)
+CAN_IMPLEMENTATION_SETTLE_INDEPENDENTLY=YES (control B: impl withdrawn, finalize untouched)
+CAN_FINALIZATION_REMAIN_ELIGIBLE=YES (control B: eligible_work_exists after impl settled)
+CAN_FINALIZATION_ACQUIRE_QUANTUM=YES (control B: select -> activeItemId=finalize)
+CAN_FINALIZATION_BE_VERIFIED_BY_HOST=YES (control B: verifyItem -> state=verified, only when the artifact really exists)
+CAN_FINALIZATION_BE_ATTESTED_PREMATURELY=NO (a host_verification obligation is not attestable: contracts.ts isAttestationAdmissible requires semantic_attestation assurance)
+CAN_FINALIZATION_BE_WITHDRAWN_BY_MODEL=YES (control D/G: withdraw(finalize)=committed) — the ROUTE is model-disposable, the REQUIREMENT is not
+CAN_FINALIZATION_BE_DECOMPOSED_AWAY=CARRIES_SAME_LIMIT_AS_WITHDRAWAL (the trusted requirement survives on the root contract)
+
+# W2 — the causal discriminator (all controls EXECUTED)
+PREMATURE_SETTLEMENT_RED_REPRODUCED=YES
+RED_TRAJECTORY=trusted host-observable completionCondition on root -> implementation obligation settles -> eligibility=all_obligations_settled -> run_commands DENIED -> REAL commit count stays 1 (no commit created) while the completion gate still holds on the owed root requirement
+FINALIZATION_ELIGIBILITY=all_obligations_settled (RED, requirement NOT represented as work) / eligible_work_exists (GREEN, requirement represented as work)
+ACTUAL_ADMISSION_DECISION_RED=twl_work_plane_admission_denied: no item owns the execution quantum and no item is eligible to take it
+LAST_SETTLEMENT_OPERATION=coordinator.withdraw("impl")
+ALLOCATION_OWNER_AFTER_SETTLEMENT=ABSENT (activeItemId=null)
+FINALIZATION_ALLOCATION_ID=finalize (selected; activeItemId=finalize)
+COMMIT_INVOCATION=git commit (real subprocess in a disposable repo)
+OBSERVED_COMMIT_ID=9130346ed266b5ab63f509d08a203cfeb9df972d / 6dc10d3b5a3aba826a87b454b90ebe07b863652f / 5bad0e22e247a6e5b00560596c68e31d8ac8e8c6 (one per run)
+COMMIT_TYPE_VERIFIED=YES (git rev-parse --verify <sha>^{commit} succeeds)
+ACTUAL_GATE_INVOCATION=sh gate.sh (real script, real exit status)
+ACTUAL_GATE_EXIT=0 (GREEN) / 1 (FAILURE control, defective subject)
+FAILURE_CLASS=ENGINEERING_FAILURE (real gate refusal of a wrong implementation, NOT a missing executable)
+FALSE_SUCCESS_AUTHORIZED=NO (host verdict unverified; item stays in_progress; completion held)
+PREMATURE_ATTESTATION_ACCEPTED=NO
+PREMATURE_WITHDRAWAL_ACCEPTED=YES_FOR_THE_ROUTE (withdraw(finalize)=committed AND withdraw(root)=committed)
+TRUSTED_REQUIREMENT_SURVIVED_MODEL_ERASURE=YES (completion still HELD: hold_parent_completion)
+
+# The decisive recovery experiment (control R)
+RECOVERY_CONTROL_PLANE_ADMITTED=YES {"admit":true,"reason":"control_plane"}
+REPROPOSE_AFTER_SETTLEMENT_KIND=committed
+SELECT_AFTER_RECOVERY_KIND=committed
+ADMISSION_AFTER_RECOVERY={"admit":true,"reason":"allocation_present"}
+ELIGIBILITY_AFTER_RECOVERY=eligible_work_exists
+LAWFUL_INCUMBENT_RECOVERY_ROUTE_EXISTS=YES
+DENIAL_OFFERS_SUBMIT_AND_EXIT=true (IN THE SAME STATE WHERE THE ROUTE ABOVE WORKS)
+
+# ROOT CAUSE (actual production mechanism)
+ROOT_CAUSE=The trusted requirement is representable only on the operator's admission contract, which lands on the ROOT item. Once the root is decomposed, probeTwlEligibleWork SKIPS it (before-tool-admission.ts:424-427: a root with committed children is a non-selectable coordinating parent), so the requirement keeps completion HELD while the ordinary execution quantum is disposed with the last leaf. The requirement survives; the route does not. AND the denial rendered in that state asserts that no allocation can be established and that submit_and_exit is the disposition, which is FALSE: the control plane stays admitted and re-declaring the remaining finalization as work restores allocation_present. The runtime therefore instructs premature conclusion exactly when a mandatory finalization fact is still owed.
+CAUSAL_DISCRIMINATOR=the SAME repo, SAME contract, SAME gate, changing ONLY whether the requirement is represented as its own allocatable obligation: absent -> authority lost, commit impossible; present -> eligible, quantum, admitted, real commit + real gate succeed.
+NECESSITY_EXPERIMENT=control R: no production change is needed to obtain a lawful route; the incumbent already provides it. A new execution authority, scheduler, lifecycle phase or finalization state machine is NOT justified.
+
+SELECTED_BRANCH=B (existing allocatable finalization is sufficient)
+BRANCH_JUSTIFICATION=control B proves the incumbent representation/eligibility/settlement path satisfies the bounded contract end to end; control R proves the route is recoverable after settlement through incumbent control-plane authority; no new production authority is warranted.
+MISSING_CONTRACT=the host-rendered denial text in the all_obligations_settled branch (and only that branch) misstates the lawful disposition: it claims no allocation can be established and directs the model to conclude via submit_and_exit, while the ledger may still OWE a mandatory (host-observable) requirement that the model must represent as work and select.
+BOUNDED_REPAIR_DIRECTION=correct that ONE denial branch (W3.B: instruction affordance), preserving the legacy text exactly when nothing is owed.
+NEW_PRODUCTION_AUTHORITY_INTRODUCED=NO
