@@ -26,7 +26,7 @@
  */
 import { AgentRuntime, type AgentTool } from "@cline/agents"
 import type { AgentModel, AgentModelEvent, AgentModelRequest, DelegatedWaitObservation } from "@cline/shared"
-import { readDelegatedWaitObservationProducer } from "@cline/shared"
+import { readDelegatedWaitObservationProducer, withDelegatedWaitObservationProducer } from "@cline/shared"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { CommandJobManager } from "./command-job-manager"
 import { createCommandStatusTool } from "./command-status-tool"
@@ -350,12 +350,13 @@ describe("A2/W1 — receipt-store key provenance, uniqueness and lifecycle", () 
 	)
 
 	it.skipIf(!CAN_SPAWN_RUNNING_JOB)(
-		"W1-5: an invocation that FAILS BEFORE RECORDING is served a lingering receipt under a reused identity",
+		"W1-5: an invocation that FAILS BEFORE RECORDING cannot be served a lingering receipt under a reused identity",
 		async () => {
 			const { manager, jobId } = await startJob('/bin/sh -c "sleep 5"', 100)
 			const tool = createCommandStatusTool(manager)
 
-			// A genuine positive receipt whose read never happened.
+			// A genuine positive receipt whose read never happened (the state
+			// a throwing PostToolUse hook or a cancelled turn leaves behind).
 			await tool.execute({ jobId, waitMs: 240 }, { toolCallId: "call_reused" } as never)
 
 			// A later invocation reuses the SAME identity and observes a job that
@@ -366,11 +367,21 @@ describe("A2/W1 — receipt-store key provenance, uniqueness and lifecycle", () 
 			expect(result[0]?.ok).toBe(false)
 			expect(result[0]?.error).toContain("unknown_job")
 
-			// EXPOSURE: the failed invocation obtains a receipt it never produced.
-			const served = readReceipt(tool, "call_reused")
-			expect(served?.jobId).toBe(jobId)
-			expect(served?.waitedMs).toBeGreaterThan(0)
-			expect(served?.stillRunning).toBe(true)
+			// NO EXPOSURE: entering this invocation discarded the earlier
+			// receipt, and the invocation recorded none of its own, so the read
+			// is `undefined` ("not established") — never a sibling's wait.
+			expect(readReceipt(tool, "call_reused")).toBeUndefined()
+
+			// The cleanup is scoped to the PREVIOUS invocation, not to the
+			// identity: a genuine receipt recorded by a NEW invocation is still
+			// served, so isolation does not disable the producer.
+			await tool.execute({ jobId, waitMs: 240 }, { toolCallId: "call_reused" } as never)
+			const own = readReceipt(tool, "call_reused")
+			expect(own).toBeDefined()
+			expect(own?.jobId).toBe(jobId)
+			expect(own?.requestedWaitMs).toBe(240)
+			expect(own?.waitedMs).toBeGreaterThan(0)
+			expect(own?.stillRunning).toBe(true)
 
 			await manager.cancel({ jobId }).catch(() => undefined)
 			await manager.dispose?.()
@@ -407,9 +418,24 @@ function createInterruptingRuntime(model: ScriptedModel, tools: AgentTool[], bud
 	})
 }
 
-function lastObservation(runtime: AgentRuntime) {
+/**
+ * F78 — IDENTITY-BOUND ROUND SELECTION.
+ *
+ * Selecting "the last round observation" is ambiguous: the LAST record a
+ * run produces can be a later tool-less (`idle`) round that belongs to no
+ * invocation in particular, and `expect(...).not.toBe("awaiting")` on it
+ * passes vacuously — including when it is `undefined`. The witnesses below
+ * therefore take a SEQUENCE FLOOR before the invocation under test and
+ * inspect the FIRST round record the runtime creates after it, which is the
+ * round that invocation's own tool call produced.
+ */
+function roundObservationSeqFloor(runtime: AgentRuntime): number {
 	const rounds = roundObservations(runtime)
-	return rounds[rounds.length - 1]
+	return rounds.length === 0 ? 0 : rounds[rounds.length - 1].seq
+}
+
+function roundsAfter(runtime: AgentRuntime, seqFloor: number) {
+	return roundObservations(runtime).filter((record) => record.seq > seqFloor)
 }
 
 describe("A2/W1 — runtime reachability of a lingering receipt", () => {
@@ -433,13 +459,26 @@ describe("A2/W1 — runtime reachability of a lingering receipt", () => {
 			await runtime.run("observe the launched job").catch(() => undefined)
 			expect(budget.throws).toBe(0)
 
+			const baselineSeq = roundObservationSeqFloor(runtime)
 			await runtime.run("observe a job that does not exist").catch(() => undefined)
-			const observation = lastObservation(runtime)
+			const newRounds = roundsAfter(runtime, baselineSeq)
 
-			// REFUSED BY THE JOB-IDENTITY CONSISTENCY FACT: the serving receipt
-			// names the job run 1 observed, not the job this invocation named.
-			expect(observation?.productivity).not.toBe("awaiting")
-			expect(observation?.progressAccepted).not.toBe(true)
+			// IDENTITY: the round under test is the FIRST round record created
+			// after the floor — the second invocation's own tool call. A later
+			// tool-less (`idle`) round is never substituted for it, and a
+			// missing record can no longer satisfy the assertion.
+			expect(newRounds.length).toBeGreaterThanOrEqual(1)
+			const observation = newRounds[0]
+			expect(observation).toBeDefined()
+			if (!observation) throw new Error("unreachable")
+
+			// NO AWAITING CREDIT, END TO END: the failed invocation records no
+			// receipt of its own and (F77) cannot be served the earlier one, so
+			// its round is `inspected` and accepted progress is exactly false.
+			// The runtime's INDEPENDENT rejection facts are discriminated
+			// separately by W1-8..W1-10 below.
+			expect(observation.productivity).toBe("inspected")
+			expect(observation.progressAccepted).toBe(false)
 
 			await manager.cancel({ jobId }).catch(() => undefined)
 			await manager.dispose?.()
@@ -479,16 +518,131 @@ describe("A2/W1 — runtime reachability of a lingering receipt", () => {
 			const evicted = await manager.status({ jobId, waitMs: 0 })
 			expect(evicted.ok).toBe(false)
 
+			const baselineSeq = roundObservationSeqFloor(runtime)
 			await runtime.run("observe the evicted job").catch(() => undefined)
-			const observation = lastObservation(runtime)
+			const newRounds = roundsAfter(runtime, baselineSeq)
 
-			// REFUSED BY THE RUNTIME'S OWN DISPATCH CORROBORATION: the serving
-			// receipt claims a wait that cannot fit inside this invocation.
-			expect(observation?.productivity).not.toBe("awaiting")
-			expect(observation?.progressAccepted).not.toBe(true)
+			// IDENTITY: the FIRST round record created after the floor is the
+			// second invocation's own tool call, asserted defined so the
+			// negative verdict can never be satisfied by an absent record.
+			expect(newRounds.length).toBeGreaterThanOrEqual(1)
+			const observation = newRounds[0]
+			expect(observation).toBeDefined()
+			if (!observation) throw new Error("unreachable")
+
+			// NO AWAITING CREDIT, END TO END: this invocation records nothing
+			// (the job is unobservable) and (F77) inherits nothing, so its own
+			// round is `inspected` with accepted progress exactly false.
+			expect(observation.productivity).toBe("inspected")
+			expect(observation.progressAccepted).toBe(false)
 
 			await manager.dispose?.()
 		},
 		30_000,
 	)
+})
+
+// ---------------------------------------------------------------------------
+// W1 — the runtime's INDEPENDENT receipt-rejection facts, discriminated
+// ---------------------------------------------------------------------------
+
+const MECHANISM_JOB = "job_mechanism"
+
+/**
+ * A `command_status`-shaped tool whose producer binding returns a SCRIPTED
+ * receipt. It exists to exercise the RUNTIME's own corroboration facts with
+ * everything else held LEGITIMATE: the executor succeeds, returns the
+ * truthful production running snapshot, and the receipt is delivered through
+ * the real registration binding and the real dispatch path. `dispatchMs`
+ * makes the invocation genuinely take measurable time, so the runtime's own
+ * dispatch duration is a real measurement rather than a zero.
+ */
+function createScriptedReceiptTool(receipt: DelegatedWaitObservation, dispatchMs: number): AgentTool {
+	const tool = {
+		name: "command_status",
+		description: "Scripted observation producer for the runtime corroboration witnesses",
+		inputSchema: { type: "object" },
+		async execute() {
+			await new Promise((resolve) => setTimeout(resolve, dispatchMs))
+			return [
+				{
+					ok: true,
+					jobId: receipt.jobId,
+					state: "running",
+					elapsedMs: 30_000,
+					deadlineRemainingMs: 570_000,
+					stdout: "",
+					stderr: "",
+					outputTruncated: false,
+				},
+			]
+		},
+	} as unknown as AgentTool
+	return withDelegatedWaitObservationProducer(tool, {
+		takeDelegatedWaitObservation() {
+			return receipt
+		},
+	}) as AgentTool
+}
+
+async function runSingleToolCall(tool: AgentTool, input: unknown) {
+	const model = new ScriptedModel([toolCallStep("call_mechanism", "command_status", input), () => finishStep()])
+	const runtime = new AgentRuntime({
+		model,
+		tools: [tool],
+		executionStagnationPolicy: { ...POLICY },
+	})
+	await runtime.run("observe a launched job").catch(() => undefined)
+	const rounds = roundObservations(runtime)
+	// The FIRST round is this run's tool-call round. Asserted defined so a
+	// negative verdict can never be satisfied by an absent record.
+	expect(rounds.length).toBeGreaterThanOrEqual(1)
+	const observation = rounds[0]
+	expect(observation).toBeDefined()
+	if (!observation) throw new Error("unreachable")
+	return observation
+}
+
+describe("A2/W1 — the runtime's independent receipt-rejection facts", () => {
+	it("W1-8: a legitimate receipt DOES authorize awaiting — the positive control", async () => {
+		const observation = await runSingleToolCall(
+			createScriptedReceiptTool({ jobId: MECHANISM_JOB, requestedWaitMs: 240, waitedMs: 120, stillRunning: true }, 200),
+			{ jobId: MECHANISM_JOB, waitMs: 240 },
+		)
+
+		// CONTROL: with every conjunct satisfied the SAME tool grants awaiting,
+		// so the refusals below discriminate ONE condition instead of a
+		// classifier that could never say "awaiting" at all.
+		expect(observation.productivity).toBe("awaiting")
+		expect(observation.progressAccepted).toBe(true)
+	})
+
+	it("W1-9: a receipt naming a DIFFERENT job is refused even when it is otherwise legitimate", async () => {
+		const observation = await runSingleToolCall(
+			createScriptedReceiptTool(
+				// ONLY the job identity differs from the control.
+				{ jobId: "job_other", requestedWaitMs: 240, waitedMs: 120, stillRunning: true },
+				200,
+			),
+			{ jobId: MECHANISM_JOB, waitMs: 240 },
+		)
+
+		expect(observation.productivity).toBe("inspected")
+		expect(observation.progressAccepted).toBe(false)
+	})
+
+	it("W1-10: a receipt claiming a wait LONGER than the dispatch is refused even when the job matches", async () => {
+		const observation = await runSingleToolCall(
+			createScriptedReceiptTool(
+				// ONLY the claimed duration differs from the control: it cannot
+				// fit inside the invocation the runtime itself timed.
+				{ jobId: MECHANISM_JOB, requestedWaitMs: 240, waitedMs: 5_000, stillRunning: true },
+				100,
+			),
+			{ jobId: MECHANISM_JOB, waitMs: 240 },
+		)
+
+		expect(observation.productivity).toBe("inspected")
+		expect(observation.progressAccepted).toBe(false)
+	})
 })

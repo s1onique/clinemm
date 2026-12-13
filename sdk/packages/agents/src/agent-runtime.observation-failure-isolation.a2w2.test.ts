@@ -129,6 +129,56 @@ function roundObservations(runtime: AgentRuntime) {
 	);
 }
 
+/**
+ * F79 — MODEL-FACING DELIVERY.
+ *
+ * Runtime completion alone does not establish that the SUCCESSFUL tool
+ * result was actually handed to the model. This projects every tool-result
+ * part carried by the supplied requests, so the witnesses can assert the
+ * exact delivered identity and output instead of only capturing requests.
+ */
+function toolResultDeliveries(requests: readonly AgentModelRequest[]) {
+	const deliveries: Array<{
+		toolCallId: string;
+		toolName: string;
+		output: unknown;
+		isError: boolean | undefined;
+	}> = [];
+	for (const request of requests) {
+		for (const message of request.messages) {
+			for (const part of message.content) {
+				if (part.type === "tool-result") {
+					deliveries.push({
+						toolCallId: part.toolCallId,
+						toolName: part.toolName,
+						output: part.output,
+						isError: part.isError,
+					});
+				}
+			}
+		}
+	}
+	return deliveries;
+}
+
+/**
+ * Assert the SUBSEQUENT model request (the one after the tool turn) carries
+ * this invocation's successful tool result verbatim.
+ */
+function expectExactToolResultDelivery(requests: readonly AgentModelRequest[]) {
+	// The first request is the prompt the tool call came from: it cannot
+	// already carry the result, so delivery is observed where it happens.
+	expect(requests.length).toBeGreaterThanOrEqual(2);
+	expect(toolResultDeliveries(requests.slice(0, 1))).toHaveLength(0);
+	const delivered = toolResultDeliveries(requests.slice(1));
+	expect(delivered).toHaveLength(1);
+	expect(delivered[0].toolCallId).toBe("call_w2");
+	expect(delivered[0].toolName).toBe("command_status");
+	// EXACT OUTPUT: the successful production running snapshot, unmodified.
+	expect(delivered[0].output).toEqual(productionStatusRunning());
+	expect(delivered[0].isError).not.toBe(true);
+}
+
 async function runOneObservation(mode: "throws" | "absent") {
 	const model = new ScriptedModel([
 		toolCallStep("call_w2", "command_status", { jobId: JOB_ID, waitMs: 300 }),
@@ -158,12 +208,16 @@ async function runOneObservation(mode: "throws" | "absent") {
 
 describe("A2/W2 — a failing observation cannot affect tool-result delivery", () => {
 	it("W2-1: a THROWING observation callback leaves ordinary delivery and grants no awaiting authority", async () => {
-		const { outcome, rounds } = await runOneObservation("throws");
+		const { outcome, rounds, requests } = await runOneObservation("throws");
 
 		// DELIVERY IS CONSERVED: the run completes despite the failing
 		// observation. (A throw from the observation must not become a
 		// control-plane failure of the tool call.)
 		expect(outcome).toEqual({ status: "completed", error: undefined });
+		// F79 — AND THE RESULT IS ACTUALLY DELIVERED: the subsequent model
+		// request carries this invocation's exact successful tool result, so
+		// continuation is established as delivery, not just as completion.
+		expectExactToolResultDelivery(requests);
 		// AND NOTHING IS GRANTED: a failed observation is "not established".
 		expect(rounds).toHaveLength(1);
 		expect(rounds[0].productivity).not.toBe("awaiting");
@@ -171,9 +225,11 @@ describe("A2/W2 — a failing observation cannot affect tool-result delivery", (
 	});
 
 	it("W2-2: a MISSING binding is the same class — no credit, no effect on delivery", async () => {
-		const { outcome, rounds } = await runOneObservation("absent");
+		const { outcome, rounds, requests } = await runOneObservation("absent");
 
 		expect(outcome).toEqual({ status: "completed", error: undefined });
+		// F79 — the same exact delivery assertion for the absent binding.
+		expectExactToolResultDelivery(requests);
 		expect(rounds).toHaveLength(1);
 		expect(rounds[0].productivity).not.toBe("awaiting");
 		expect(rounds[0].progressAccepted).not.toBe(true);

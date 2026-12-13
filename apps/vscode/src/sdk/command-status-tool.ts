@@ -286,6 +286,17 @@ export function createCommandStatusTool(manager: CommandJobManager, options: Cre
 	 * The store is bounded: an observation whose invocation never asks is
 	 * dropped once the store is full, so a misbehaving caller cannot grow
 	 * it without bound.
+	 *
+	 * F77 — INVOCATION-LIFECYCLE CLEANUP. A receipt must not outlive the
+	 * invocation that recorded it. The runtime normally consumes it
+	 * immediately after execution, but a trajectory that resolves the tool
+	 * call without ever asking (a throwing PostToolUse hook, a cancelled
+	 * turn) would otherwise leave the receipt behind, and a LATER
+	 * invocation reusing the model-supplied `toolCallId` — one that fails
+	 * before recording its own receipt, e.g. `unknown_job` — would be
+	 * served the earlier invocation's wait. Entering an invocation
+	 * therefore DISCARDS any pending receipt for that identity first, so
+	 * an invocation can only ever observe what it recorded itself.
 	 */
 	const delegatedWaitObservations = new Map<string, DelegatedWaitObservation>()
 	const MAX_DELEGATED_WAIT_OBSERVATIONS = 64
@@ -351,6 +362,17 @@ export function createCommandStatusTool(manager: CommandJobManager, options: Cre
 		retryable: false,
 		maxRetries: 0,
 		execute: async (input: unknown, context) => {
+			// F77 — INVOCATION-LIFECYCLE CLEANUP. This invocation starts
+			// with NO pending receipt for its identity: anything an earlier
+			// invocation left behind (its read never happened) is discarded
+			// here, BEFORE any early return can skip recording. An invocation
+			// that fails before recording therefore observes `undefined`
+			// ("not established") instead of a sibling's wait, while a
+			// genuine receipt this invocation records below is still served.
+			const invocationToolCallId = context?.toolCallId
+			if (invocationToolCallId) {
+				delegatedWaitObservations.delete(invocationToolCallId)
+			}
 			// ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-01) / W3:
 			// Bounded batch drain. Resolves the EXACT outstanding owned terminal
 			// identities from the authoritative coordinator and observes+settles
