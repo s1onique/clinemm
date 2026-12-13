@@ -1336,6 +1336,10 @@ export function buildSdkControllerEnqueueCompletionContinuation(options: {
  * sessionId + jobId + logger) and is the same code path the live
  * `Controller.discardQueuedWakeForJobId` method invokes.
  */
+type DiscardQueueDecision =
+	| { kind: "discarded"; jobId: string; promptId: string | undefined }
+	| { kind: "not_found"; jobId: string }
+
 export function discardQueuedWakeForJobIdOnHost(
 	host: { pendingPrompts: (action: "list" | "delete", input: { sessionId: string; promptId?: string }) => unknown } | undefined,
 	sessionId: string,
@@ -1368,7 +1372,73 @@ export function discardQueuedWakeForJobIdOnHost(
 	// simply honours the listing contract actually exposed by the host:
 	// a plain array is handled synchronously (unchanged behaviour for any
 	// synchronous host), and a thenable is resolved before answering.
-	const perform = (rawEntries: unknown) => {
+	//
+	// ATWR-01/C2 (this correction): the DELETION OUTCOME is the authority.
+	//
+	// `PendingPromptsController.delete` answers the authoritative
+	// `PendingPromptMutationResult`:
+	//
+	//     { removed: true,  prompt }   the entry really left the queue
+	//     { removed: false, prompts }  the entry did NOT leave the queue
+	//                                  (already drained into a running turn,
+	//                                   already superseded, never present)
+	//
+	// The predecessor found the entry, REQUESTED its deletion and answered
+	// `discarded` unconditionally — so a rejected, declined or
+	// already-consumed deletion was still reported as a definitive
+	// supersession, and the coordinator settled wake authority on the
+	// strength of an acknowledgement the host never made. A definitive
+	// `discarded` now requires the host's own confirmation.
+	//
+	// The synchronous-host contract is preserved: a host whose `delete`
+	// call performs the mutation in the same turn and returns no mutation
+	// result at all (the incumbent `void`-shaped stub contract) has, by
+	// construction, already removed the entry — it keeps answering
+	// `discarded`. Only an EXPLICIT non-removal (`removed !== true`) is
+	// honoured as "the wake did not leave the queue".
+	const isThenable = (value: unknown): value is Promise<unknown> =>
+		typeof (value as { then?: unknown } | undefined)?.then === "function"
+
+	const notFound = () => ({ kind: "not_found" as const, jobId })
+
+	/** The authoritative deletion outcome, interpreted. */
+	const deletionDecision = (promptId: string, outcome: unknown): DiscardQueueDecision => {
+		if (outcome !== null && typeof outcome === "object" && "removed" in outcome) {
+			if ((outcome as { removed?: unknown }).removed !== true) {
+				logger.warn(
+					`[SdkController] discardQueuedWakeForJobId: delete() did not remove sessionId=${sessionId} promptId=${promptId}`,
+				)
+				return notFound()
+			}
+		}
+		return { kind: "discarded", jobId, promptId }
+	}
+
+	/**
+	 * Confirm the deletion. An asynchronous deletion stays PENDING until the
+	 * host answers: the caller observes a definitive decision only after the
+	 * authoritative outcome, never on the strength of the request alone. A
+	 * rejection is routed through the SAME non-throwing refusal path as a
+	 * throw (a warn plus `not_found`), so wake authority is never settled
+	 * from an unconfirmed deletion.
+	 */
+	const confirmDeletion = (promptId: string, deleted: unknown): DiscardQueueDecision | Promise<DiscardQueueDecision> => {
+		if (!isThenable(deleted)) {
+			return deletionDecision(promptId, deleted)
+		}
+		return deleted
+			.then((outcome) => deletionDecision(promptId, outcome))
+			.catch((error: unknown) => {
+				logger.warn(
+					`[SdkController] discardQueuedWakeForJobId: delete() rejected for sessionId=${sessionId} promptId=${promptId}: ${
+						error instanceof Error ? error.message : String(error)
+					}`,
+				)
+				return notFound()
+			})
+	}
+
+	const perform = (rawEntries: unknown): DiscardQueueDecision | Promise<DiscardQueueDecision> => {
 		const entries = Array.isArray(rawEntries) ? (rawEntries as Array<{ id?: string; prompt?: string }>) : []
 		const jobIdLine = `Job: ${jobId}`
 		const match = entries.find((entry) => {
@@ -1378,26 +1448,35 @@ export function discardQueuedWakeForJobIdOnHost(
 			}
 			// Deterministic fingerprint: the wake prompt always
 			// starts with `BACKGROUND_TERMINAL_WAKE_PROMPT_PREFIX`
-			// and contains `Job: <jobId>` on a separate line.
+			// and carries `Job: <jobId>` as a WHOLE line.
+			//
+			// EXACT identity (ATWR-01/C2): the predecessor used a
+			// substring test (`prompt.includes("\nJob: " + jobId)`),
+			// which let the identity `job-a` match the distinct
+			// identity `job-a-b` and could discard the WRONG queued
+			// wake. Identity is the exact line, and no new identity
+			// format is introduced — the incumbent `formatTerminalWakePrompt`
+			// fingerprint is reused verbatim.
 			if (!prompt.startsWith(BACKGROUND_TERMINAL_WAKE_PROMPT_PREFIX)) {
 				return false
 			}
-			return prompt.includes(`\n${jobIdLine}`)
+			return prompt.split("\n").includes(jobIdLine)
 		})
 		if (!match || typeof match.id !== "string") {
-			return { kind: "not_found", jobId } as const
+			return notFound()
 		}
+		let deleted: unknown
 		try {
-			host.pendingPrompts("delete", { sessionId, promptId: match.id })
+			deleted = host.pendingPrompts("delete", { sessionId, promptId: match.id })
 		} catch (error) {
 			logger.warn(
 				`[SdkController] discardQueuedWakeForJobId: delete() threw for sessionId=${sessionId} promptId=${match.id}: ${
 					error instanceof Error ? error.message : String(error)
 				}`,
 			)
-			return { kind: "not_found", jobId } as const
+			return notFound()
 		}
-		return { kind: "discarded", jobId, promptId: match.id } as const
+		return confirmDeletion(match.id, deleted)
 	}
 
 	let listed: unknown
@@ -1409,11 +1488,10 @@ export function discardQueuedWakeForJobIdOnHost(
 				error instanceof Error ? error.message : String(error)
 			}`,
 		)
-		return { kind: "not_found", jobId }
+		return notFound()
 	}
-	const thenable = listed as { then?: unknown } | undefined
-	if (thenable && typeof thenable.then === "function") {
-		return Promise.resolve(listed as Promise<unknown>)
+	if (isThenable(listed)) {
+		return listed
 			.then((resolved) => perform(resolved))
 			.catch((error: unknown) => {
 				logger.warn(
@@ -1421,7 +1499,7 @@ export function discardQueuedWakeForJobIdOnHost(
 						error instanceof Error ? error.message : String(error)
 					}`,
 				)
-				return { kind: "not_found", jobId } as const
+				return notFound()
 			})
 	}
 	return perform(listed)

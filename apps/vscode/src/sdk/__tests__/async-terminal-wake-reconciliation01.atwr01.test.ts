@@ -43,8 +43,27 @@
  *   (a) adapter decision   — discardQueuedWakeForJobIdOnHost return value
  *   (b) queue state        — the real pendingPrompts listing (awaited)
  *   (c) wake admission     — the drain dispatching the entry
- *   (d) model invocation   — agent.run call count (the cardinality the ACT
- *                            requires; NOT a test-authored wake classifier)
+ *   (d) model invocation   — agent.run / agent.continue call count (the
+ *                            cardinality the ACT requires; NOT a test-authored
+ *                            wake classifier)
+ *
+ * HONEST CLASSIFICATION (ATWR-01/C2 — the final asynchronous acknowledgement
+ * correction):
+ *
+ *   - Agent invocation ADMISSION is MEASURED. The counts are read off the
+ *     `agent.run` / `agent.continue` spies wired into the REAL
+ *     `LocalRuntimeHost`, and the COMBINED cardinality is asserted (a session's
+ *     first turn dispatches through `run`, every subsequent turn through
+ *     `continue`), so the witness establishes whether the host admitted a model
+ *     request turn — not whether a test-authored classifier called it a wake.
+ *   - PROVIDER EXECUTION is SYNTHETIC. The agent stub returns a hand-authored
+ *     `AgentResult`; no provider transport, tokens, cost or latency is
+ *     exercised. This suite does not qualify provider behaviour.
+ *   - COMPLETION-HOLD CONSERVATION is COMPOSED from the applicable incumbent
+ *     evidence: `isWakeAuthoritySettled` is the exact state the C10 barrier
+ *     consults (`wakeAuthoritySettledJobIds`), observed here rather than
+ *     re-executed. The suite witnesses the inputs of that conservation, it does
+ *     not itself run the C10 commit seam.
  */
 
 import { existsSync, mkdtempSync, rmSync } from "node:fs"
@@ -59,7 +78,7 @@ import {
 	BackgroundNotifyCoordinator,
 	formatTerminalWakePrompt,
 } from "../background-notify-coordinator"
-import type { CommandJobState } from "../command-job-types"
+import type { CommandJobState } from "../command-job-manager"
 import { discardQueuedWakeForJobIdOnHost } from "../SdkController"
 
 const JOB_ID = "job-atwr01-wake"
@@ -231,22 +250,26 @@ async function makeHost(gate: AgentGate) {
  * is handed the real host, and `discardQueuedWakeForJobIdOnHost` declares the
  * host's `pendingPrompts` surface itself — so this is the production call
  * shape, NOT a test-authored reimplementation of the discard policy.
+ *
+ * `discardSurface` replaces the session-host surface only for the witnesses that
+ * need a DETERMINISTIC deferred / rejecting / negative deletion boundary; the
+ * adapter under test is unchanged in every case.
  */
-function makeCoordinator(host: LocalRuntimeHost, wakeAckKind: "delivered" | "rejected" | "session_gone" = "delivered") {
+function makeCoordinator(
+	host: LocalRuntimeHost,
+	wakeAckKind: "delivered" | "rejected" | "session_gone" = "delivered",
+	discardSurface?: unknown,
+	discardLogger: { warn: (message: string) => void } = { warn: vi.fn() },
+) {
 	let now = 0
+	const surface = (discardSurface ?? makeSessionHostProxy(host)) as SessionHostSurface
 	return new BackgroundNotifyCoordinator({
 		resolveActiveOwner: () => ({ sessionId: SESSION_ID, taskId: TASK_ID }),
 		enqueueTerminalWake: ({ sessionId, prompt, jobId }) =>
 			host
 				.runTurn({ sessionId, prompt, delivery: "queue", jobId })
 				.then(() => ({ kind: wakeAckKind }) as { kind: "delivered" | "rejected" | "session_gone" }),
-		discardQueuedWake: ({ sessionId, jobId }) =>
-			discardQueuedWakeForJobIdOnHost(
-				makeSessionHostProxy(host) as unknown as Parameters<typeof discardQueuedWakeForJobIdOnHost>[0],
-				sessionId,
-				jobId,
-				{ warn: vi.fn() },
-			),
+		discardQueuedWake: ({ sessionId, jobId }) => discardQueuedWakeForJobIdOnHost(surface, sessionId, jobId, discardLogger),
 		now: () => ++now,
 	})
 }
@@ -284,6 +307,53 @@ function makeSessionHostProxy(host: LocalRuntimeHost) {
 					throw new Error(`Unsupported pending prompt action: ${String(action)}`)
 			}
 		},
+	}
+}
+
+/** The EXACT production session-host surface the discard adapter accepts. */
+type SessionHostSurface = Parameters<typeof discardQueuedWakeForJobIdOnHost>[0]
+
+/**
+ * ATWR-01/C2 — a DETERMINISTIC deferred deletion boundary.
+ *
+ * The LISTING resolves immediately (the real asynchronous host contract), while
+ * the DELETE mutation is HELD until the witness releases it. The released
+ * mutation then runs against the REAL `PendingPromptsController`, so the adapter
+ * observes the host's REAL authoritative `PendingPromptMutationResult` — the
+ * positive removal, the negative "nothing was removed" form that appears when the
+ * entry was consumed by admission while the deletion was outstanding, and (with
+ * `rejectDeletion`) the rejection an asynchronous transport failure produces.
+ */
+function makeDeferredDeleteSessionHost(host: LocalRuntimeHost, options: { rejectDeletion?: boolean } = {}) {
+	let release: (() => void) | undefined
+	const held = new Promise<void>((resolve) => {
+		release = resolve
+	})
+	let deleteRequested = false
+	const proxy = {
+		pendingPrompts(action: "list" | "update" | "delete" | "count", input: { sessionId: string; promptId?: string }) {
+			switch (action) {
+				case "list":
+					return host.pendingPrompts.list({ sessionId: input.sessionId })
+				case "delete":
+					deleteRequested = true
+					return held.then(() => {
+						if (options.rejectDeletion) {
+							throw new Error("pendingPrompts delete transport rejected")
+						}
+						return host.pendingPrompts.delete({ sessionId: input.sessionId, promptId: input.promptId ?? "" })
+					})
+				case "count":
+					return host.pendingPrompts.count(input.sessionId)
+				default:
+					throw new Error(`Unsupported pending prompt action: ${String(action)}`)
+			}
+		},
+	}
+	return {
+		proxy: proxy as unknown as SessionHostSurface,
+		deleteRequested: () => deleteRequested,
+		release: () => release?.(),
 	}
 }
 
@@ -545,13 +615,21 @@ describe("ACT-CLINEMM-ASYNC-TERMINAL-WAKE-RECONCILIATION-01 / ATWR-01 W1", () =>
 		const { host, runAgentSpy } = await makeHost(gate)
 		const coordinator = makeCoordinator(host)
 		try {
-			await enqueueQueuedWake(host, coordinator, JOB_ID)
+			// EXACT-IDENTITY ORDERING (ATWR-01/C2): the LONGER identity is
+			// enqueued FIRST so its PREFIX identity is also present in the queue,
+			// as a distinct later entry. A substring identity match would resolve
+			// the prefix against the longer wake and remove the WRONG
+			// notification; exact whole-line identity cannot.
+			expect(OTHER_JOB_ID.startsWith(JOB_ID)).toBe(true)
 			await enqueueQueuedWake(host, coordinator, OTHER_JOB_ID)
+			await enqueueQueuedWake(host, coordinator, JOB_ID)
 
 			expect((await queuedWakePrompts(host, JOB_ID)).length).toBe(1)
 			expect((await queuedWakePrompts(host, OTHER_JOB_ID)).length).toBe(1)
+			// Both distinct identities really are queued at once.
+			expect((await host.pendingPrompts.list({ sessionId: SESSION_ID })).length).toBe(2)
 
-			// Settle ONLY the first job's obligation.
+			// Settle ONLY the prefix identity's obligation.
 			const settle = coordinator.resolveObligation({
 				jobId: JOB_ID,
 				sessionId: SESSION_ID,
@@ -561,18 +639,32 @@ describe("ACT-CLINEMM-ASYNC-TERMINAL-WAKE-RECONCILIATION-01 / ATWR-01 W1", () =>
 			await flush()
 
 			// The superseded job's wake must be gone; the distinct actionable
-			// job's wake must SURVIVE.
+			// job's wake must SURVIVE, reachable and byte-identical.
 			const supersededRemaining = (await queuedWakePrompts(host, JOB_ID)).length
-			const actionableRemaining = (await queuedWakePrompts(host, OTHER_JOB_ID)).length
-			expect({ supersededRemaining, actionableRemaining }).toMatchObject({
+			const actionableRemaining = await queuedWakePrompts(host, OTHER_JOB_ID)
+			expect({
+				settleKind: settle.kind,
+				supersededRemaining,
+				actionableCount: actionableRemaining.length,
+				actionablePrompt: actionableRemaining[0]?.prompt,
+			}).toMatchObject({
 				supersededRemaining: 0,
-				actionableRemaining: 1,
+				actionableCount: 1,
+				actionablePrompt: formatTerminalWakePrompt({
+					jobId: OTHER_JOB_ID,
+					terminalState,
+					reason: undefined,
+					exitCode: 0,
+					outputTail: OUTPUT_TAIL,
+				}),
 			})
 
 			// Exactly one model invocation — the surviving actionable fact.
 			gate.busy = false
 			await triggerDrain(host)
 			expect(runAgentSpy.mock.calls.length).toBe(1)
+			// The surviving wake was the one consumed.
+			expect((await queuedWakePrompts(host, OTHER_JOB_ID)).length).toBe(0)
 		} finally {
 			await host.dispose()
 		}
@@ -908,6 +1000,244 @@ describe("ACT-CLINEMM-ASYNC-TERMINAL-WAKE-RECONCILIATION-01 / ATWR-01 W1", () =>
 			expect((await queuedWakePrompts(host, JOB_ID)).length).toBe(0)
 			await triggerDrain(host)
 			expect(runAgentSpy.mock.calls.length).toBe(0)
+		} finally {
+			await host.dispose()
+		}
+	}, 30_000)
+
+	// -----------------------------------------------------------------
+	// ATWR-01G — SUCCESSFUL ASYNCHRONOUS DELETION.
+	//
+	// The host exposes its deletion asynchronously. The adapter must publish NO
+	// definitive decision while the deletion is OUTSTANDING, and must answer
+	// `discarded` only once the host CONFIRMS the removal. The coordinator then
+	// settles wake authority on that same confirmed outcome.
+	// -----------------------------------------------------------------
+	it("ATWR-01G-ASYNC-DELETE: a confirmed asynchronous deletion is the only basis for a definitive discard", async () => {
+		const gate: AgentGate = { busy: true }
+		const { host, modelInvocations } = await makeHost(gate)
+		const deferred = makeDeferredDeleteSessionHost(host)
+		try {
+			const coordinator = makeCoordinator(host, "delivered", deferred.proxy)
+			await enqueueQueuedWake(host, coordinator, JOB_ID)
+			expect((await queuedWakePrompts(host, JOB_ID)).length).toBe(1)
+
+			// The adapter is asked to discard exactly that wake.
+			const pending = discardQueuedWakeForJobIdOnHost(deferred.proxy, SESSION_ID, JOB_ID, { warn: vi.fn() })
+			const observed: string[] = []
+			void Promise.resolve(pending).then((decision) => observed.push(decision.kind))
+			await flush()
+
+			// The deletion really was REQUESTED; the entry is still queued and no
+			// decision has been published — the request is not the acknowledgement.
+			const whilePending = {
+				requested: deferred.deleteRequested(),
+				observedDecisions: observed.length,
+				queued: (await queuedWakePrompts(host, JOB_ID)).length,
+			}
+			expect(whilePending).toMatchObject({ requested: true, observedDecisions: 0, queued: 1 })
+
+			// The host CONFIRMS the removal.
+			deferred.release()
+			await flush()
+			const decision = await Promise.resolve(pending)
+			expect(decision.kind).toBe("discarded")
+			expect((await queuedWakePrompts(host, JOB_ID)).length).toBe(0)
+
+			// The COORDINATOR settles wake authority on the same confirmed outcome,
+			// through the same deferred boundary, against a second REAL wake.
+			const second = makeDeferredDeleteSessionHost(host)
+			const secondCoordinator = makeCoordinator(host, "delivered", second.proxy)
+			await enqueueQueuedWake(host, secondCoordinator, OTHER_JOB_ID)
+			secondCoordinator.resolveObligation({
+				jobId: OTHER_JOB_ID,
+				sessionId: SESSION_ID,
+				taskId: TASK_ID,
+				resolution: "canonical_status_observed",
+			})
+			await flush()
+			expect(second.deleteRequested()).toBe(true)
+			second.release()
+			await flush()
+			const settled = {
+				authoritySettled: secondCoordinator.isWakeAuthoritySettled(OTHER_JOB_ID),
+				queued: (await queuedWakePrompts(host, OTHER_JOB_ID)).length,
+			}
+			expect(settled).toMatchObject({ authoritySettled: true, queued: 0 })
+
+			// An acknowledged supersession creates no inference opportunity.
+			gate.busy = false
+			await triggerDrain(host)
+			expect(modelInvocations()).toBe(0)
+		} finally {
+			await host.dispose()
+		}
+	}, 30_000)
+
+	// -----------------------------------------------------------------
+	// ATWR-01H — REJECTED ASYNCHRONOUS DELETION.
+	//
+	// A rejected deletion must be refused through the INCUMBENT non-throwing
+	// path (a warn plus no definitive decision), the queued wake must survive,
+	// and no wake authority may be settled from the unconfirmed deletion.
+	// -----------------------------------------------------------------
+	it("ATWR-01H-ASYNC-REJECTION: a rejected asynchronous deletion is refused non-throwingly and acknowledges nothing", async () => {
+		const gate: AgentGate = { busy: true }
+		const { host, modelInvocations } = await makeHost(gate)
+		const deferred = makeDeferredDeleteSessionHost(host, { rejectDeletion: true })
+		const warn = vi.fn()
+		try {
+			const coordinator = makeCoordinator(host, "delivered", deferred.proxy, { warn })
+			await enqueueQueuedWake(host, coordinator, JOB_ID)
+
+			const settle = coordinator.resolveObligation({
+				jobId: JOB_ID,
+				sessionId: SESSION_ID,
+				taskId: TASK_ID,
+				resolution: "canonical_status_observed",
+			})
+			await flush()
+			expect(deferred.deleteRequested()).toBe(true)
+
+			// The asynchronous deletion is REJECTED.
+			deferred.release()
+			await flush()
+
+			const afterRejection = {
+				queued: (await queuedWakePrompts(host, JOB_ID)).length,
+				refusalWarned: warn.mock.calls.some((call) => String(call[0]).includes("delete() rejected")),
+			}
+			// Truthful refusal: the wake is STILL QUEUED and the rejection was
+			// routed through the non-throwing warn path.
+			expect(afterRejection).toMatchObject({ queued: 1, refusalWarned: true })
+			// The marker-layer decision is reported conservatively; the
+			// production-observable outcome is asserted below.
+			expect(["resolved", "no_marker"]).toContain(settle.kind)
+
+			// The genuinely queued wake is still admitted EXACTLY ONCE — no
+			// actionable work is lost to an unconfirmed supersession.
+			gate.busy = false
+			await triggerDrain(host)
+			const afterAdmission = {
+				invocations: modelInvocations(),
+				queued: (await queuedWakePrompts(host, JOB_ID)).length,
+			}
+			expect(afterAdmission).toMatchObject({ invocations: 1, queued: 0 })
+		} finally {
+			await host.dispose()
+		}
+	}, 30_000)
+
+	// -----------------------------------------------------------------
+	// ATWR-01I — NEGATIVE DELETION RESULT: the queue entry is CONSUMED before
+	// the deletion completes.
+	//
+	// The adapter listed a really-present entry, requested its deletion, and the
+	// entry was consumed by legitimate admission while the deletion was still
+	// outstanding. The host's authoritative outcome is the NEGATIVE form, so the
+	// adapter must answer `not_found` — a consumed wake must never be
+	// acknowledged as "discarded".
+	// -----------------------------------------------------------------
+	it("ATWR-01I-NEGATIVE-DELETE: a deletion that removes nothing is truthfully not a discard", async () => {
+		const gate: AgentGate = { busy: true }
+		const { host, modelInvocations } = await makeHost(gate)
+		const deferred = makeDeferredDeleteSessionHost(host)
+		try {
+			const coordinator = makeCoordinator(host, "delivered", deferred.proxy)
+			await enqueueQueuedWake(host, coordinator, JOB_ID)
+			expect((await queuedWakePrompts(host, JOB_ID)).length).toBe(1)
+
+			// The adapter lists the REAL queue and requests the REAL entry's deletion.
+			const pending = discardQueuedWakeForJobIdOnHost(deferred.proxy, SESSION_ID, JOB_ID, { warn: vi.fn() })
+			const observed: string[] = []
+			void Promise.resolve(pending).then((decision) => observed.push(decision.kind))
+			await flush()
+			expect({ requested: deferred.deleteRequested(), observed: observed.length }).toMatchObject({
+				requested: true,
+				observed: 0,
+			})
+
+			// The entry is CONSUMED by legitimate admission while the deletion is
+			// outstanding: the already-present actionable work is preserved.
+			gate.busy = false
+			await triggerDrain(host)
+			expect(modelInvocations()).toBe(1)
+
+			// The deferred deletion now runs against a queue that no longer holds
+			// the entry — the incumbent authoritative outcome is `removed: false`.
+			deferred.release()
+			await flush()
+
+			const afterConsumedDeletion = {
+				decision: (await Promise.resolve(pending)).kind,
+				invocations: modelInvocations(),
+				queued: (await queuedWakePrompts(host, JOB_ID)).length,
+			}
+			// NOT a discard, and no duplicate inference opportunity was created.
+			expect(afterConsumedDeletion).toMatchObject({ decision: "not_found", invocations: 1, queued: 0 })
+		} finally {
+			await host.dispose()
+		}
+	}, 30_000)
+
+	// -----------------------------------------------------------------
+	// ATWR-01K — RECONCILIATION versus DISPATCH.
+	//
+	// Deterministic determination: while a supersession is OUTSTANDING the entry
+	// is still genuinely queued, so the INCUMBENT admission contract can consume
+	// it, and that admission is legitimate. What must NOT happen is a false
+	// acknowledgement afterwards: the supersession answers against the consumed
+	// queue, the host reports the NEGATIVE outcome, and no discarded authority is
+	// fabricated. No second scheduler, lock framework or notification registry is
+	// introduced — the incumbent contract is sufficient.
+	// -----------------------------------------------------------------
+	it("ATWR-01K-RECONCILIATION: admission during an outstanding supersession stays truthful", async () => {
+		const gate: AgentGate = { busy: true }
+		const { host, modelInvocations } = await makeHost(gate)
+		const deferred = makeDeferredDeleteSessionHost(host)
+		const warn = vi.fn()
+		try {
+			const coordinator = makeCoordinator(host, "delivered", deferred.proxy, { warn })
+			await enqueueQueuedWake(host, coordinator, JOB_ID)
+
+			// Path B supersedes the queued wake; the deletion stays OUTSTANDING.
+			coordinator.resolveObligation({
+				jobId: JOB_ID,
+				sessionId: SESSION_ID,
+				taskId: TASK_ID,
+				resolution: "canonical_status_observed",
+			})
+			await flush()
+			expect(deferred.deleteRequested()).toBe(true)
+			// The supersession is outstanding AND the entry is still queued.
+			expect((await queuedWakePrompts(host, JOB_ID)).length).toBe(1)
+
+			// The session becomes able to run while the supersession is outstanding:
+			// the incumbent queue/admission contract consumes the entry.
+			gate.busy = false
+			await triggerDrain(host)
+			const atAdmission = {
+				invocations: modelInvocations(),
+				queued: (await queuedWakePrompts(host, JOB_ID)).length,
+			}
+			expect(atAdmission).toMatchObject({ invocations: 1, queued: 0 })
+
+			// The supersession now answers against the CONSUMED queue.
+			deferred.release()
+			await flush()
+
+			const afterOutstandingSupersession = {
+				invocations: modelInvocations(),
+				queued: (await queuedWakePrompts(host, JOB_ID)).length,
+				// The adapter saw the host's NEGATIVE outcome and REFUSED to claim a
+				// definitive discard for a wake that had already been consumed.
+				negativeOutcomeObserved: warn.mock.calls.some((call) => String(call[0]).includes("did not remove")),
+			}
+			expect(afterOutstandingSupersession).toMatchObject({
+				invocations: 1,
+				queued: 0,
+				negativeOutcomeObserved: true,
+			})
 		} finally {
 			await host.dispose()
 		}

@@ -1,0 +1,86 @@
+{
+	// ACT-CLINEMM-ASYNC-TERMINAL-WAKE-RECONCILIATION-01 (ATWR-01) — dedicated
+	// typecheck project for the asynchronous terminal-wake discriminator.
+	//
+	// Mirrors the B2PO01 / TWQC01 / CRCD01 bridge pattern: the probe imports the
+	// REAL `LocalRuntimeHost`, the REAL `PendingPromptsController` and the REAL
+	// event types from `sdk/packages/core/src/...` via `@cline-internal/core/...`
+	// aliases, which the BASE `tsconfig.json` does not declare (and whose
+	// resolved sources live OUTSIDE the base project `rootDir`).
+	//
+	// The base `tsconfig.json` EXCLUDES the probe file (see its `exclude`
+	// array); THIS project owns its typecheck, so the file is not left without
+	// any compile path.
+	//
+	// NOTE: TypeScript `paths` do NOT merge across `extends`, so ALL the
+	// base path entries are redeclared below, plus the new
+	// `@cline-internal/core/...` aliases.
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"noEmit": true,
+		"rootDir": "../..",
+		"baseUrl": ".",
+		"paths": {
+			"@/*": [
+				"./src/*"
+			],
+			"@api/*": [
+				"./src/core/api/*"
+			],
+			"@core/*": [
+				"./src/core/*"
+			],
+			"@generated/*": [
+				"./src/generated/*"
+			],
+			"@hosts/*": [
+				"./src/hosts/*"
+			],
+			"@integrations/*": [
+				"./src/integrations/*"
+			],
+			"@packages/*": [
+				"./src/packages/*"
+			],
+			"@services/*": [
+				"./src/services/*"
+			],
+			"@shared/*": [
+				"./src/shared/*"
+			],
+			"@utils/*": [
+				"./src/utils/*"
+			],
+			"@cline-internal/core/runtime/host/local-runtime-host": [
+				"../../sdk/packages/core/src/runtime/host/local-runtime-host"
+			],
+			"@cline-internal/core/runtime/turn-queue/pending-prompt-service": [
+				"../../sdk/packages/core/src/runtime/turn-queue/pending-prompt-service"
+			],
+			"@cline-internal/core/types/events": [
+				"../../sdk/packages/core/src/types/events"
+			],
+			"@cline-internal/core/runtime/config/agent-message-codec": [
+				"../../sdk/packages/core/src/runtime/config/agent-message-codec"
+			]
+		}
+	},
+	"include": [
+		"src/sdk/__tests__/async-terminal-wake-reconciliation01.atwr01.test.ts",
+		// The AMBIENT declarations the witness's production imports need.
+		// `rootDir` is widened to `../..` above, which changes how TypeScript
+		// resolves the base project's ambient type roots.
+		"src/types/**/*.d.ts"
+	],
+	// The base `exclude` (inherited) lists the probe file itself, so it MUST be
+	// overridden here for this project to own the probe's typecheck.
+	"exclude": [
+		"node_modules",
+		"webview-ui",
+		"src/test/e2e/**/*",
+		"src/test/scenarios/**/*",
+		"src/test/cline-core-vitest-stub.ts",
+		"src/test/bun-test-preload.ts",
+		"src/generated/**/*"
+	]
+}
