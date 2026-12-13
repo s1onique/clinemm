@@ -56,7 +56,7 @@ import {
 	isQualificationRepairTool,
 	TWL_WORK_PLANE_ADMISSION_DENIAL_PREFIX,
 } from "../task-work-ledger/before-tool-admission"
-import { TWL_QUALIFICATION_EXECUTABLE_REQUIRED } from "../task-work-ledger/contracts"
+import { TWL_QUALIFICATION_EXECUTABLE_REQUIRED, TWL_QUALIFICATION_NONE } from "../task-work-ledger/contracts"
 import { classifyLocalQualificationRepairEligibility } from "../task-work-ledger/local-qualification-authority"
 import { resolveLocalQualificationActivation } from "../task-work-ledger/local-qualification-selection"
 import {
@@ -582,6 +582,114 @@ describe("LQRA-01-C1/A1 D10 — the production attach path activates qualificati
 		} finally {
 			if (savedProfile === undefined) delete process.env.CLINEMM_RUNTIME_PROFILE
 			else process.env.CLINEMM_RUNTIME_PROFILE = savedProfile
+			if (savedQualificationSwitch === undefined) delete process.env.CLINEMM_TWL_EXECUTABLE_QUALIFICATION
+			else process.env.CLINEMM_TWL_EXECUTABLE_QUALIFICATION = savedQualificationSwitch
+			if (savedSelectionSwitch === undefined) delete process.env.CLINEMM_TWL_LOCAL_QUALIFICATION
+			else process.env.CLINEMM_TWL_LOCAL_QUALIFICATION = savedSelectionSwitch
+		}
+	})
+})
+
+/**
+ * LQRA-01-C1/A1 — **D11** (CARRIER DISCRIMINATOR, review F01/F02).
+ *
+ * WHY D10 ALONE WAS NOT SUFFICIENT. This suite's shared `beforeEach`
+ * establishes `CLINEMM_TASK_WORK_LEDGER=1`, so D10's load-bearing observation
+ * ("the ledger carrier is enabled") could have been produced by that inherited
+ * fixture switch rather than by anything the operator's own launch establishes.
+ * D10 also ran the MiniMax model default, which the operator does not run.
+ *
+ * WHAT THIS WITNESS DISCRIMINATES. It holds the profile (dogfood), the
+ * workspace (this repository) and the request constant, and varies ONLY the
+ * two independent inputs that can establish the ledger CARRIER: the explicit
+ * switch and the model identity.
+ *
+ * The resulting truth is load-bearing and is stated plainly:
+ *
+ *   - the carrier is what makes a task an "eligible engineering task", so the
+ *     carrier — not the qualification code — is what decides whether the
+ *     dogfood default commits a mandate (review F02);
+ *   - the dogfood default activation therefore fires for the operator's
+ *     DeepSeek identity ONLY when the carrier is established by an explicit
+ *     switch; with no switch it does NOT fire. This is DISCLOSED, not asserted
+ *     away: it is the exact gap review F01 predicted, now observed.
+ *
+ * No policy is changed here. Resolving it (a dogfood carrier default, or a
+ * different eligibility input) is an operator decision.
+ */
+describe("LQRA-01-C1/A1 D11 — the ledger carrier decides dogfood activation", () => {
+	const REPO_ROOT = path.resolve(fileURLToPath(new URL("../../../../..", import.meta.url)))
+
+	test("with every switch removed the carrier, and therefore the mandate, depends on the model identity", async () => {
+		expect(fs.existsSync(path.join(REPO_ROOT, "factory/scripts/repository-hygiene.test.ts"))).toBe(true)
+
+		const savedProfile = process.env.CLINEMM_RUNTIME_PROFILE
+		const savedLedgerSwitch = process.env.CLINEMM_TASK_WORK_LEDGER
+		const savedQualificationSwitch = process.env.CLINEMM_TWL_EXECUTABLE_QUALIFICATION
+		const savedSelectionSwitch = process.env.CLINEMM_TWL_LOCAL_QUALIFICATION
+		delete process.env.CLINEMM_TASK_WORK_LEDGER
+		delete process.env.CLINEMM_TWL_EXECUTABLE_QUALIFICATION
+		delete process.env.CLINEMM_TWL_LOCAL_QUALIFICATION
+		process.env.CLINEMM_RUNTIME_PROFILE = "dogfood"
+		try {
+			// ARM 1 — the operator's identity, NO switches, NO model default.
+			// The carrier is not established, so the dogfood default has no
+			// carrier to commit a requirement into and preserves incumbent
+			// behaviour.
+			const deepseekPolicy = resolveEffectiveExecutionPolicy({ providerId: "deepseek", modelId: "deepseek-chat" })
+			expect(deepseekPolicy.taskWorkLedger.enabled).toBe(false)
+			const deepseekActivation = resolveLocalQualificationActivation({
+				workspaceRoots: [REPO_ROOT],
+				engineeringTaskEligible: deepseekPolicy.taskWorkLedger.enabled,
+			})
+			expect(deepseekActivation.source).toBe("task_not_eligible")
+			expect(deepseekActivation.requirement).toBe(TWL_QUALIFICATION_NONE)
+			expect(deepseekActivation.contract).toBeUndefined()
+
+			// ARM 2 — the SAME identity WITH the explicit carrier switch. Nothing
+			// about the qualification decision changes: the dogfood default now
+			// commits the requirement AND binds the host check.
+			process.env.CLINEMM_TASK_WORK_LEDGER = "1"
+			const switchedPolicy = resolveEffectiveExecutionPolicy({ providerId: "deepseek", modelId: "deepseek-chat" })
+			expect(switchedPolicy.taskWorkLedger.enabled).toBe(true)
+			const switchedActivation = resolveLocalQualificationActivation({
+				workspaceRoots: [REPO_ROOT],
+				engineeringTaskEligible: switchedPolicy.taskWorkLedger.enabled,
+			})
+			expect(switchedActivation.source).toBe("dogfood_profile_default")
+			expect(switchedActivation.requirement).toBe(TWL_QUALIFICATION_EXECUTABLE_REQUIRED)
+			expect(hasAuthorizedLocalCheckCapability(switchedActivation.contract?.check as object)).toBe(true)
+			expect(switchedActivation.contract?.check.checkId).toBe("repository-hygiene")
+
+			// ARM 3 — the model DEFAULT (MiniMax M3.1 Flash) establishes the
+			// carrier with no switch at all, which is the configuration D10 ran.
+			const minimaxPolicy = resolveEffectiveExecutionPolicy({ providerId: "minimax", modelId: "MiniMax-M3.1-Flash" })
+			expect(minimaxPolicy.taskWorkLedger.enabled).toBe(true)
+
+			// The commit itself is exercised ONCE, on the arm that has a mandate.
+			const sessionId = "session-lqra01c1-a1-d11"
+			process.env.CLINE_DIR = path.join(tempDir("lqra01c1-a1-d11-cline-"), ".cline")
+			bindSessionExecutionPolicy(sessionId, switchedPolicy)
+			const binding = await attachTaskWorkLedgerForStartedSession({
+				sessionId,
+				objective: "Carry out the requested engineering task and report what was observed.",
+				mode: "act",
+				sessionsDir: tempDir("lqra01c1-a1-d11-sessions-"),
+				workspaceRoots: [REPO_ROOT],
+				qualificationExecutor: manager(),
+				taskQualificationRequirement: switchedActivation.requirement,
+				localQualificationContract: switchedActivation.contract as never,
+			})
+			expect(binding).not.toBeNull()
+			openedSessions.add(sessionId)
+
+			const model = (binding as NonNullable<typeof binding>).coordinator.model() as unknown as Record<string, unknown>
+			expect(model.qualificationRequirement).toBe(TWL_QUALIFICATION_EXECUTABLE_REQUIRED)
+		} finally {
+			if (savedProfile === undefined) delete process.env.CLINEMM_RUNTIME_PROFILE
+			else process.env.CLINEMM_RUNTIME_PROFILE = savedProfile
+			if (savedLedgerSwitch === undefined) delete process.env.CLINEMM_TASK_WORK_LEDGER
+			else process.env.CLINEMM_TASK_WORK_LEDGER = savedLedgerSwitch
 			if (savedQualificationSwitch === undefined) delete process.env.CLINEMM_TWL_EXECUTABLE_QUALIFICATION
 			else process.env.CLINEMM_TWL_EXECUTABLE_QUALIFICATION = savedQualificationSwitch
 			if (savedSelectionSwitch === undefined) delete process.env.CLINEMM_TWL_LOCAL_QUALIFICATION
