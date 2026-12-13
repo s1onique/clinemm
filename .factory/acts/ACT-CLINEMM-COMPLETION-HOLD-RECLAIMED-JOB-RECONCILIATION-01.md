@@ -115,7 +115,8 @@ while the command-obligation barrier independently holds the commit.
 
 **Witness file:** `apps/vscode/src/sdk/__tests__/completion-hold-reclaimed-job-reconciliation01.chrj01.test.ts`
 **Command:** `cd apps/vscode && ./node_modules/.bin/vitest run --config vitest.config.ts src/sdk/__tests__/completion-hold-reclaimed-job-reconciliation01.chrj01.test.ts`
-**Result:** `6 passed (6)` — every witness green, biome clean.
+**Result:** `12 passed (12)` — every witness green, biome clean. (Six witnesses
+were authored for W2; the W5 adversarial block below brings the suite to twelve.)
 
 The harness exercises the REAL composition only: the real `CommandJobManager`
 (with its real bounded-FIFO eviction and real terminal postcondition probe), the
@@ -177,6 +178,38 @@ job which carries its own separate obligation. The witness was corrected to
 assert per-identity settlement and then the evictor's own obligation before
 asserting a clear held set. No production behaviour was changed to make it pass.
 
+## W5 — Adversarial conservation matrix
+
+The witness file now carries **12 witnesses**, all green (`12 passed (12)`),
+covering the AC scenarios whose correct outcome is independent of any repair.
+The composed witnesses are asserted unconditionally:
+
+| AC | Witness | Observed production outcome |
+| --- | --- | --- |
+| AC01/AC05 | CP-01 | clean terminal observed, obligation settles |
+| AC03 | RJ-02 | launch refusal fail-closed **before** admission, zero obligations |
+| AC06/07/08 | RJ-05 | known outcome + real reclamation → `evicted_receipt`, no fabricated output, settles, completion authorized |
+| AC06 (containment) | RJ-01 | `observation_unavailable` with a reachable explicit disposition |
+| AC09 | AC09 | eviction **after** settlement does not reopen the obligation |
+| AC10/AC21 | RJ-01/RJ-03 | reclamation with an obligation outstanding preserves the last settlement authority |
+| AC11/AC12 | AC11/AC12 | duplicate observation/acknowledgement settle exactly once |
+| AC13 | AC13 | late terminal notification cannot recreate a settled obligation |
+| AC14 | AC14/AC19 | arbitrary id → no fabricated state/exitCode/stdout, no obligation |
+| AC15 | AC15 | **no cross-owner settlement** (owner-scoped drain conserved) |
+| AC19 | AC14/AC19 | unknown-id cancellation is not termination proof |
+| AC22/AC23 | RJ-03 | the batch drain truthfully does not settle and admits no new authority |
+| AC26 | AC26 | irrecoverable outcome fail-closed, `state`/`exitCode`/`signal` undefined |
+| AC27 | RJ-04 | genuine hold conserved; barrier reason `observation_unavailable`; no impossible-observation prompt |
+| AC31 | RJ-01/RJ-04 | incident-shaped regression ends in an explicit disposition, never a silent spin |
+
+`NOT_APPLICABLE` with source evidence (no production repair exists to qualify):
+AC04, AC28, AC29, AC30, AC32 (ablation) and §8.4 verification-conservation.
+
+An additional false alarm is recorded honestly: an initial AC15 run failed
+because the assertion conflated owner-agnostic **read-only registry observation**
+with the owner-scoped **settlement** authority. It was corrected to assert the
+no-cross-owner-settlement invariant; the requirement was not weakened.
+
 ## Disposition
 
 ```text
@@ -199,7 +232,7 @@ byte-identical to `ENTRY_HEAD`.
 
 | Suite | Files | Tests | Result |
 | --- | --- | --- | --- |
-| CHRJ-01 settlement conservation | 1 | 6 | `6 passed` |
+| CHRJ-01 settlement conservation | 1 | 12 | `12 passed` |
 | `orphaned-observation-authority01.ooa01` | 1 | 4 | `passed` |
 | `orphaned-observation-authority02.ooa02` | 1 | 4 | `passed` |
 | `durable-job-observation01.djo01-w2` | 1 | 18 | `passed` |

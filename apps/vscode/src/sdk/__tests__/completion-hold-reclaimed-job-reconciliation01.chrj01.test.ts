@@ -464,4 +464,142 @@ describe("CHRJ-01 W2 — completion settlement conservation", () => {
 		expect(completion.getMarkerReason()).toBeUndefined()
 		expect(completion.sendLog.length).toBe(0)
 	})
+
+	// -------------------------------------------------------------------
+	// W5 applicable adversarial conservation matrix. These AC scenarios have
+	// an outcome that is INDEPENDENT of any repair: they assert that
+	// production never fabricates an outcome, never crosses an owner
+	// boundary, and never recreates a settled obligation.
+	// -------------------------------------------------------------------
+
+	it("AC14/AC19 (UNKNOWN IDENTITY): an arbitrary job id yields no fabricated outcome, no obligation and no termination proof", async () => {
+		const harness = buildHarness()
+		const tool = statusToolFor(harness)
+		const payload = (
+			(await tool.execute({ jobId: "cmd_does_not_exist", waitMs: 0 }, {
+				sessionId: harness.sessionId,
+			} as never)) as Array<Record<string, unknown>>
+		)[0] as Record<string, unknown>
+
+		expect(payload.ok).toBe(false)
+		expect(payload.state).toBeUndefined()
+		expect(payload.exitCode).toBeUndefined()
+		expect(payload.stdout).toBeUndefined()
+		// No obligation was manufactured for an identity the BCB never owned.
+		expect(heldObligationCount(harness)).toBe(0)
+
+		// Cancellation of an unknown id is NOT interpreted as termination.
+		const cancel = (await createCancelCommandTool(harness.manager).execute({ jobId: "cmd_does_not_exist" }, {
+			sessionId: harness.sessionId,
+		} as never)) as Array<Record<string, unknown>>
+		expect(cancel[0]?.ok).toBe(false)
+		expect(String(cancel[0]?.error)).toContain("unknown_job")
+	})
+
+	it("AC15 (WRONG OWNER): a foreign owner cannot SETTLE another owner's obligation", async () => {
+		const harness = buildHarness({ containment: "alive" })
+		const jobId = await admitNotifyJob(harness, "sleep 30")
+		await harness.manager.cancel({ jobId })
+		expect(heldObligationCount(harness)).toBe(1)
+
+		const foreign = createCommandStatusTool(harness.manager, {
+			backgroundNotifyCoordinator: harness.notifyCoordinator,
+			resolveActiveOwner: () => ({ sessionId: "foreign-session", taskId: "foreign-task" }),
+		})
+		// The registry snapshot itself is owner-agnostic READ-ONLY observation:
+		// `command_status` is not a settlement authority. Whether the foreign
+		// caller can read the snapshot is NOT the invariant under test.
+		await foreign.execute({ jobId, waitMs: 0 }, { sessionId: "foreign-session" } as never)
+
+		// THE INVARIANT: no cross-owner SETTLEMENT. The real owner's obligation
+		// is untouched and remains held.
+		expect(heldObligationCount(harness)).toBe(1)
+		expect(harness.notifyCoordinator.unconsumedOwnedTerminalJobIdsForOwner(harness.sessionId, harness.taskId)).toContain(
+			jobId,
+		)
+		// And the foreign owner gained no obligation of its own.
+		expect(harness.notifyCoordinator.unconsumedTerminalCountForOwner("foreign-session", "foreign-task")).toBe(0)
+	})
+
+	it("AC11/AC12 (IDEMPOTENCE): duplicate observation and duplicate acknowledgement settle exactly once", async () => {
+		const harness = buildHarness({ containment: "gone" })
+		const jobId = await admitNotifyJob(harness, "sleep 30")
+		await harness.manager.cancel({ jobId })
+		const tool = statusToolFor(harness)
+
+		const first = (
+			(await tool.execute({ jobId, waitMs: 0 }, { sessionId: harness.sessionId } as never)) as Array<
+				Record<string, unknown>
+			>
+		)[0] as Record<string, unknown>
+		expect(first.ok).toBe(true)
+		expect(heldObligationCount(harness)).toBe(0)
+
+		// A duplicate observation must not mutate the counter again.
+		await tool.execute({ jobId, waitMs: 0 }, { sessionId: harness.sessionId } as never)
+		expect(heldObligationCount(harness)).toBe(0)
+	})
+
+	it("AC13 (LATE NOTIFICATION): a terminal event after settlement cannot recreate the settled obligation", async () => {
+		const harness = buildHarness({ containment: "gone" })
+		const jobId = await admitNotifyJob(harness, "sleep 30")
+		await harness.manager.cancel({ jobId })
+		const tool = statusToolFor(harness)
+		await tool.execute({ jobId, waitMs: 0 }, { sessionId: harness.sessionId } as never)
+		expect(heldObligationCount(harness)).toBe(0)
+
+		// A duplicate/late terminal lifecycle publication for the SAME job.
+		recordTerminalReceiptFromLifecycle(harness.notifyCoordinator, {
+			event: "command_job_terminal_committed",
+			jobId,
+			ownerSessionId: harness.sessionId,
+			ownerTaskId: harness.taskId,
+			jobState: "cancelled",
+			exitCode: 0,
+			signal: null,
+		})
+		expect(heldObligationCount(harness)).toBe(0)
+	})
+
+	it("AC26 (IRRECOVERABLE OUTCOME): the failure is fail-closed and no terminal fact is fabricated", async () => {
+		const harness = buildHarness({ maxTerminalJobs: 1, containment: "alive" })
+		const jobId = await admitNotifyJob(harness, "sleep 30")
+		const cancelled = await harness.manager.cancel({ jobId })
+		expect(cancelled.ok && cancelled.state === "containment_failed").toBe(true)
+		const evictor = await admitNotifyJob(harness, "sleep 31")
+		await harness.manager.cancel({ jobId: evictor })
+
+		const payload = (
+			(await statusToolFor(harness).execute({ jobId, waitMs: 0 }, {
+				sessionId: harness.sessionId,
+			} as never)) as Array<Record<string, unknown>>
+		)[0] as Record<string, unknown>
+
+		expect(payload.ok).toBe(false)
+		expect(payload.observation).toBe("observation_unavailable")
+		// The UNPROVEN containment is never turned into a terminal fact.
+		expect(payload.state).toBeUndefined()
+		expect(payload.exitCode).toBeUndefined()
+		expect(payload.signal).toBeUndefined()
+		expect(payload.stdout).toBe("")
+		expect(payload.stderr).toBe("")
+	})
+
+	it("AC09 (EVICTION AFTER SETTLEMENT): reclamation after settlement does not reopen the obligation", async () => {
+		const harness = buildHarness({ maxTerminalJobs: 1, containment: "gone" })
+		const jobId = await admitNotifyJob(harness, "sleep 30")
+		await harness.manager.cancel({ jobId })
+		await statusToolFor(harness).execute({ jobId, waitMs: 0 }, { sessionId: harness.sessionId } as never)
+		expect(heldObligationCount(harness)).toBe(0)
+
+		// Reclamation happens strictly AFTER settlement.
+		const evictor = await admitNotifyJob(harness, "sleep 31")
+		await harness.manager.cancel({ jobId: evictor })
+		expect((await harness.manager.status({ jobId, waitMs: 0 })).ok).toBe(false)
+
+		// The settled obligation is not reopened by the reclamation.
+		expect(harness.notifyCoordinator.unconsumedOwnedTerminalJobIdsForOwner(harness.sessionId, harness.taskId)).not.toContain(
+			jobId,
+		)
+	})
 })
