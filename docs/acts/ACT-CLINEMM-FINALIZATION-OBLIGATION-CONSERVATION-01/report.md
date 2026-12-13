@@ -201,5 +201,9 @@ and committed AFTER the implementation commit so that the observed values, not
 predictions, are recorded. This file deliberately contains no predicted commit id.
 
 VERDICT=PASS
-FINAL_HEAD=recorded in evidence/04-closure-identity.txt
-FINAL_TREE=recorded in evidence/04-closure-identity.txt
+IMPLEMENTATION_SUBJECT_HEAD=b02f7e33fb2afe2e98f466ca16b5c9408cb10343
+IMPLEMENTATION_SUBJECT_TREE=8ccb170b31b942bfde72b6e5a8f516d830439466
+FINAL_HEAD=b02f7e33fb2afe2e98f466ca16b5c9408cb10343
+FINAL_TREE=8ccb170b31b942bfde72b6e5a8f516d830439466
+POST_COMMIT_WORKTREE=CLEAN
+OBSERVATION=these values were read from git AFTER the commit was created, never predicted; a documentation-only follow-up commit records them here
