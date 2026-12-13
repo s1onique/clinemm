@@ -63,6 +63,18 @@ import { createAgentRuntime } from "./agent-runtime";
 const RECOVERY_AUTHORITY = "execution_stagnation_recovery";
 
 /**
+ * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W4).
+ *
+ * The metadata key the runtime stamps its PREPARATION request identity under
+ * on the request it issues (shared/runtime/model-wire-reasoning). Reading it
+ * lets the suite compare the identity the runtime RECORDED on a recovery
+ * attempt with the identity of the request the transport ACTUALLY received,
+ * instead of trusting either side alone.
+ */
+const MODEL_BEHAVIOR_REQUEST_ID_METADATA_KEY =
+	"__clineModelBehaviorRequestId";
+
+/**
  * The INCIDENT's effective policy: threshold 5, episode allowance 2,
  * run ceiling 4. These are the incumbent production defaults and they are
  * NOT modified by this ACT.
@@ -175,6 +187,15 @@ interface HistoryRecord {
 	 * charge boundary. It is never the raw instruction text.
 	 */
 	readonly instructionDigest?: string;
+	/**
+	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W3).
+	 *
+	 * The INDEPENDENTLY OBSERVED content digest read from the assembled
+	 * request. It is a SEPARATE value from the preparation fingerprint above,
+	 * so the suite can assert that a metadata-only presence with replaced
+	 * content is not mistaken for a delivered instruction.
+	 */
+	readonly observedInstructionDigest?: string;
 }
 
 /**
@@ -245,6 +266,22 @@ interface Driven {
 	 * see — in particular, whether any recovery-delivery fact reached it.
 	 */
 	readonly terminalObservation?: Record<string, unknown>;
+	/**
+	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W4).
+	 *
+	 * The exception the run terminated with, when it failed. It is captured
+	 * (never swallowed silently) so an arm that INTENDS a failure can assert
+	 * the exact cause, and `strict` arms fail on anything unexpected.
+	 */
+	readonly error?: unknown;
+	/**
+	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W4).
+	 *
+	 * The stable PREPARATION request identity of every received request, in
+	 * dispatch order — the identity the runtime records on the request it
+	 * issues.
+	 */
+	readonly receivedRequestIds: Array<string | undefined>;
 }
 
 /** Whether a message is the runtime's own execution-stagnation instruction. */
@@ -253,6 +290,19 @@ function isRecoveryInstructionMessage(message: {
 }): boolean {
 	const metadata = message.metadata as Record<string, unknown> | undefined;
 	return metadata?.runtimeAuthority === RECOVERY_AUTHORITY;
+}
+
+/**
+ * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W1/W4).
+ *
+ * The RUN-UNIQUE attempt reference a runtime-owned recovery message carries.
+ * It is the identity that joins a prepared instruction to the attempt whose
+ * charge authorised it.
+ */
+function attemptRefOf(message: { metadata?: unknown }): string | undefined {
+	const metadata = message.metadata as Record<string, unknown> | undefined;
+	const ref = metadata?.executionStagnationRecoveryAttemptRef;
+	return typeof ref === "string" ? ref : undefined;
 }
 
 
@@ -293,9 +343,78 @@ async function drive(options: {
 	 * the guard is causally necessary (the original violated invariant returns).
 	 */
 	readonly ablateDeliveryReconciliation?: boolean;
+	/**
+	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W1, witness 1).
+	 *
+	 * RECOVERY METADATA SURVIVES WHILE THE ACTUAL INSTRUCTION CONTENT IS
+	 * REPLACED. The runtime-owned message keeps its `runtimeAuthority` and
+	 * its attempt reference, but the text the provider receives is different
+	 * from the text that was prepared.
+	 *
+	 * If presence-of-metadata were an established opportunity, this arm
+	 * would credit a delivered recovery. It must not: the model never
+	 * received the prepared instruction.
+	 */
+	readonly replaceRecoveryContentWith?: string;
+	/**
+	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W1, witness 3).
+	 *
+	 * OMIT the instruction from the FIRST request that carries it, then let
+	 * the retained transcript re-supply it to LATER requests. This is the
+	 * "appears in a later or incorrect request" discriminator: a later
+	 * request carrying the instruction must never satisfy the intent of the
+	 * request the charge authorised.
+	 */
+	readonly omitRecoveryOnFirstCarryingRequestOnly?: boolean;
+	/**
+	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W1, witness 4).
+	 *
+	 * OMIT the instruction for the named run-unique attempt ORDINALS (the
+	 * `_<n>` suffix of `recovery_attempt_<runId>_<n>`). Used to build the
+	 * MIXED-EPISODE trajectory: an earlier episode's recovery is omitted and
+	 * resolves through independent progress, while a later episode exhausts
+	 * two DELIVERED interventions.
+	 */
+	readonly omitRecoveryForAttemptOrdinals?: readonly number[];
+	/**
+	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W1, witness 2).
+	 *
+	 * The instruction IS assembled into the request, but the applicable
+	 * invocation FAILS before producing a qualified response: the transport
+	 * rejects instead of opening a stream. No opportunity may be credited.
+	 */
+	readonly failTransportWhenCarryingRecovery?: boolean;
+	/**
+	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W4).
+	 *
+	 * The FIRST invocation that carries a recovery instruction returns a
+	 * RETRYABLE provider error, so the runtime re-issues the SAME prepared
+	 * request. The retry must not produce a SECOND opportunity credit.
+	 */
+	readonly retryableErrorOnFirstCarryingAttempt?: boolean;
+	/**
+	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W4).
+	 *
+	 * Surface an UNEXPECTED runtime exception instead of swallowing it, so a
+	 * crash fails the relevant test instead of passing vacuously.
+	 */
+	readonly strict?: boolean;
 }): Promise<Driven> {
 	const { sink, observations } = makeCollectingSink();
 	const received: AgentModelRequest[] = [];
+	const receivedRequestIds: Array<string | undefined> = [];
+	/**
+	 * The attempt references whose instruction has ALREADY been omitted once
+	 * by the "first carrying request only" projection. Later requests keep the
+	 * retained transcript message, which is exactly the discriminator: a later
+	 * request must not satisfy the charge's intent.
+	 */
+	const omittedOnce = new Set<string>();
+	/**
+	 * How many dispatches have carried a recovery instruction. Used only by
+	 * the RETRY arm to fail the FIRST such invocation retryably.
+	 */
+	let carryingDispatches = 0;
 	const steps = options.rounds.map((kind, index) =>
 		kind === "productive" ? productiveStep(index) : inspectionStep(index),
 	);
@@ -306,9 +425,106 @@ async function drive(options: {
 			// This is the request as the TRANSPORT receives it: already
 			// assembled, already through every production transformation.
 			received.push(request);
+			const requestMetadata = request.metadata as
+				| Record<string, unknown>
+				| undefined;
+			const optionsMetadata = request.options?.metadata as
+				| Record<string, unknown>
+				| undefined;
+			receivedRequestIds.push(
+				(requestMetadata?.[MODEL_BEHAVIOR_REQUEST_ID_METADATA_KEY] ??
+					optionsMetadata?.[MODEL_BEHAVIOR_REQUEST_ID_METADATA_KEY]) as
+					| string
+					| undefined,
+			);
+			const refs = attemptRefsCarriedBy(request);
+			// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W1, witness 2):
+			// the instruction IS assembled into the request, but the applicable
+			// invocation fails before producing a qualified response.
+			if (options.failTransportWhenCarryingRecovery && refs.length > 0) {
+				throw new Error("simulated invocation failure");
+			}
+			// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W4): the FIRST
+			// carrying invocation fails with a RETRYABLE provider error, so the
+			// runtime re-issues the SAME prepared request.
+			if (options.retryableErrorOnFirstCarryingAttempt && refs.length > 0) {
+				carryingDispatches += 1;
+				if (carryingDispatches === 1) {
+					return (async function* () {
+						yield {
+							type: "finish",
+							reason: "error",
+							error: new Error("transient provider error"),
+							errorRetryable: true,
+						} as unknown as AgentModelEvent;
+					})();
+				}
+			}
 			return innerStream(request);
 		},
 	};
+	/**
+	 * The single host projection. Every arm composes through THIS hook, so the
+	 * runtime never sees more than one `beforeModel` replacement.
+	 */
+	const projectRequest = (context: { request: AgentModelRequest }) => {
+		let messages = context.request.messages;
+		if (options.omitRecoveryFromRequest) {
+			messages = messages.filter(
+				(message) => !isRecoveryInstructionMessage(message),
+			);
+		}
+		if (options.replaceRecoveryContentWith !== undefined) {
+			const replacement = options.replaceRecoveryContentWith;
+			messages = messages.map((message) =>
+				isRecoveryInstructionMessage(message)
+					? {
+							...message,
+							content: [{ type: "text", text: replacement }],
+						}
+					: message,
+			);
+		}
+		const ordinals = options.omitRecoveryForAttemptOrdinals ?? [];
+		if (ordinals.length > 0) {
+			messages = messages.filter((message) => {
+				if (!isRecoveryInstructionMessage(message)) {
+					return true;
+				}
+				const ref = attemptRefOf(message);
+				if (ref === undefined) {
+					return true;
+				}
+				const ordinal = Number(ref.slice(ref.lastIndexOf("_") + 1));
+				return !ordinals.includes(ordinal);
+			});
+		}
+		if (options.omitRecoveryOnFirstCarryingRequestOnly) {
+			messages = messages.filter((message) => {
+				if (!isRecoveryInstructionMessage(message)) {
+					return true;
+				}
+				const ref = attemptRefOf(message);
+				if (ref === undefined) {
+					return true;
+				}
+				if (omittedOnce.has(ref)) {
+					// Already omitted once: the retained transcript message
+					// now reaches the request.
+					return true;
+				}
+				omittedOnce.add(ref);
+				return false;
+			});
+		}
+		return { messages };
+	};
+	const needsProjection =
+		options.omitRecoveryFromRequest === true ||
+		options.replaceRecoveryContentWith !== undefined ||
+		options.omitRecoveryOnFirstCarryingRequestOnly === true ||
+		(options.omitRecoveryForAttemptOrdinals?.length ?? 0) > 0;
+
 	let terminalObservation: Record<string, unknown> | undefined;
 	const runtime = createAgentRuntime({
 		model,
@@ -318,16 +534,8 @@ async function drive(options: {
 		conversationId: "conv-rid01",
 		modelBehaviorTraceSink: sink,
 		maxIterations: options.maxIterations ?? options.rounds.length + 10,
-		...(options.omitRecoveryFromRequest
-			? {
-					hooks: {
-						beforeModel: (context: { request: AgentModelRequest }) => ({
-							messages: context.request.messages.filter(
-								(message) => !isRecoveryInstructionMessage(message),
-							),
-						}),
-					},
-				}
+		...(needsProjection
+			? { hooks: { beforeModel: projectRequest } }
 			: {}),
 		executionStagnationPolicy: {
 			...PRODUCTION_POLICY,
@@ -352,15 +560,32 @@ async function drive(options: {
 			},
 		},
 	});
-	await runtime.execute("do the thing").catch(() => undefined);
+	// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W4): the exception is
+	// CAPTURED, never silently swallowed. An arm that does not expect a
+	// failure runs with `strict`, so an unexpected runtime exception fails the
+	// test instead of producing a vacuously-absent observation.
+	let runError: unknown;
+	try {
+		await runtime.execute("do the thing");
+	} catch (error) {
+		runError = error;
+	}
+	if (options.strict && runError !== undefined) {
+		throw runError;
+	}
 	const aborts = observations.filter((o) => o.kind === "abort_requested");
-	const payload = (aborts[0]?.payload ?? {}) as Record<string, unknown>;
+	const terminated = observations.find((o) => o.kind === "terminated");
+	const payload = (aborts[0]?.payload ??
+		terminated?.payload ??
+		{}) as Record<string, unknown>;
 	return {
 		observations,
 		received,
+		receivedRequestIds,
 		history: (payload.stagnationDecisionHistory ?? []) as HistoryRecord[],
 		payload,
 		terminalObservation,
+		...(runError !== undefined ? { error: runError } : {}),
 	};
 }
 
@@ -839,5 +1064,295 @@ describe("ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01) — W2 causal di
 		);
 	});
 
-});
 
+	// =====================================================================
+	// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W1) — THE ADVERSARIAL
+	// BOUNDARY DISCRIMINATORS.
+	//
+	// Each arm separates two facts the predecessor treated as one:
+	//   PREPARED / PRESENT IN ASSEMBLED REQUEST  vs
+	//   APPLICABLE INVOCATION OUTCOME / ESTABLISHED OPPORTUNITY.
+	//
+	// Every arm runs with `strict` (unless it INTENDS a failure), so an
+	// unexpected runtime exception fails the test instead of passing
+	// vacuously.
+	// =====================================================================
+
+	it("W1-1: metadata that survives while the instruction CONTENT is replaced is not a delivered opportunity", async () => {
+		const driven = await drive({
+			rounds: EXACT_INCIDENT_ROUNDS,
+			replaceRecoveryContentWith: "an entirely different instruction text",
+			strict: true,
+		});
+
+		const charges = driven.history.filter((r) => r.kind === "recovery_charge");
+		const injections = driven.history.filter(
+			(r) => r.kind === "recovery_injection",
+		);
+		expect(charges.length).toBe(3);
+		expect(injections.length).toBe(charges.length);
+
+		for (const charge of charges) {
+			const observation = injections.find(
+				(i) => i.recoveryAttemptRef === charge.recoveryAttemptRef,
+			);
+			// The runtime authority and attempt identity DID survive into the
+			// request — but the prepared bytes did not arrive.
+			expect(observation?.injectionOutcome).toBe(
+				"prepared_transcript_not_delivered",
+			);
+			expect(observation?.modelRequestId).toBeUndefined();
+			// The observed digest is an INDEPENDENT observation, and it
+			// DISAGREES with the preparation fingerprint.
+			expect(typeof observation?.observedInstructionDigest).toBe("string");
+			expect(observation?.observedInstructionDigest).not.toBe(
+				charge.instructionDigest,
+			);
+		}
+
+		// No opportunity was established, so the stop must preserve that
+		// uncertainty rather than claim the model failed its recovery.
+		const aborts = driven.observations.filter(
+			(o) => o.kind === "abort_requested",
+		);
+		expect(aborts.length).toBe(1);
+		const payload = aborts[0]?.payload as Record<string, unknown>;
+		expect(
+			driven.terminalObservation?.recoveryOpportunitiesEstablished,
+		).toBe(0);
+		expect(payload.stopReason).toBe(
+			"execution_stagnation_recovery_undelivered",
+		);
+	});
+
+	it("W1-2: an instruction assembled into a request whose invocation FAILS establishes no opportunity and never claims exhaustion", async () => {
+		const driven = await drive({
+			rounds: EXACT_INCIDENT_ROUNDS,
+			failTransportWhenCarryingRecovery: true,
+		});
+
+		// The fault is the INVOCATION, not the assembly: the transport really
+		// received the instruction before it failed.
+		expect(
+			driven.received.some(
+				(request) => attemptRefsCarriedBy(request).length > 0,
+			),
+		).toBe(true);
+		console.log(
+			"RID01_W12",
+			JSON.stringify({
+				hasError: driven.error !== undefined,
+				observationKinds: driven.observations.map((o) => o.kind),
+				historyKinds: driven.history.map((r) => r.kind),
+				receivedCount: driven.received.length,
+			}),
+		);
+		// The INVOCATION failed: the observation sink recorded a model-request
+		// ERROR at the transport boundary.
+		expect(driven.observations.some((o) => o.kind === "error")).toBe(true);
+		// ...and the run made NO exhausted-recovery claim at all: no controlled
+		// stop was requested, so the authority never asserted that the model
+		// was given an opportunity it failed to use.
+		expect(
+			driven.observations.filter((o) => o.kind === "abort_requested").length,
+		).toBe(0);
+		// No decision history was exported, because no controlled stop
+		// occurred — the delivery-fault classification is therefore NOT
+		// reachable in this arm, and none is fabricated.
+		expect(driven.history.length).toBe(0);
+	});
+
+	it("W1-3: an instruction present only in a LATER request does not satisfy the request the charge authorised", async () => {
+		const driven = await drive({
+			rounds: EXACT_INCIDENT_ROUNDS,
+			omitRecoveryOnFirstCarryingRequestOnly: true,
+			strict: true,
+		});
+
+		const charges = driven.history.filter((r) => r.kind === "recovery_charge");
+		const injections = driven.history.filter(
+			(r) => r.kind === "recovery_injection",
+		);
+		expect(charges.length).toBe(3);
+
+		for (const charge of charges) {
+			const ref = charge.recoveryAttemptRef as string;
+			const observation = injections.find((i) => i.recoveryAttemptRef === ref);
+			expect(observation?.injectionOutcome).toBe(
+				"prepared_transcript_not_delivered",
+			);
+			// The instruction DID reach a LATER request — the retained
+			// transcript re-supplied it. That is exactly why "present in SOME
+			// request" is not a valid authority, and why the runtime must not
+			// credit it.
+			expect(
+				driven.received.some((request) =>
+					attemptRefsCarriedBy(request).includes(ref),
+				),
+			).toBe(true);
+		}
+
+		// Presence in a later request established no opportunity.
+		expect(
+			driven.history.filter((r) => r.kind === "recovery_delivery").length,
+		).toBe(0);
+		const aborts = driven.observations.filter(
+			(o) => o.kind === "abort_requested",
+		);
+		expect(aborts.length).toBe(1);
+		const payload = aborts[0]?.payload as Record<string, unknown>;
+		expect(payload.stopReason).toBe(
+			"execution_stagnation_recovery_undelivered",
+		);
+	});
+
+	it("W1-4: an OMITTED earlier-episode recovery resolving through progress does not prevent genuine exhaustion of two DELIVERED interventions", async () => {
+		const driven = await drive({
+			rounds: EXACT_INCIDENT_ROUNDS,
+			// Episode 1's attempt (ordinal 1) is omitted; episode 2's two
+			// attempts are delivered.
+			omitRecoveryForAttemptOrdinals: [1],
+			strict: true,
+		});
+
+		const charges = driven.history.filter((r) => r.kind === "recovery_charge");
+		expect(charges.length).toBe(3);
+		expect(charges[0]?.recoveryAttemptRef).toMatch(/_1$/);
+
+		const aborts = driven.observations.filter(
+			(o) => o.kind === "abort_requested",
+		);
+		expect(aborts.length).toBe(1);
+		const payload = aborts[0]?.payload as Record<string, unknown>;
+
+		// The TERMINAL episode delivered BOTH of its interventions, so its
+		// exhaustion is GENUINE. A RUN-scoped comparison would have charged
+		// the resolved episode's omitted attempt against it and reported a
+		// delivery fault that never happened.
+		expect(driven.terminalObservation?.recoveryInstructionsInjected).toBe(2);
+	});
+
+
+	it("W1-5/W4: the exact incident accounting (three run charges, two terminal-episode charges) with delivery in the INTENDED next request, matching content and identity", async () => {
+		const driven = await drive({ rounds: EXACT_INCIDENT_ROUNDS, strict: true });
+
+		const charges = driven.history.filter((r) => r.kind === "recovery_charge");
+		expect(charges.length).toBe(3);
+		// THE EXACT INCIDENT ACCOUNTING: three RUN-scoped charges...
+		expect(charges.map((c) => c.runInstructionsAfter)).toEqual([1, 2, 3]);
+		expect(charges.map((c) => c.runInstructionsBefore)).toEqual([0, 1, 2]);
+		// ...of which TWO belong to the terminal episode.
+		expect(charges.slice(1).map((c) => c.episodeInstructionsAfter)).toEqual([
+			1, 2,
+		]);
+
+		for (const charge of charges) {
+			const ref = charge.recoveryAttemptRef as string;
+			const injection = driven.history.find(
+				(r) => r.kind === "recovery_injection" && r.recoveryAttemptRef === ref,
+			);
+			expect(injection?.injectionOutcome).toBe("injected");
+			// CONTENT: the independently observed digest EQUALS the
+			// preparation fingerprint — the request carried the prepared bytes.
+			expect(injection?.observedInstructionDigest).toBe(
+				charge.instructionDigest,
+			);
+			// IDENTITY: the recorded request identity is the identity of the
+			// FIRST received request that carried this attempt — the intended
+			// NEXT eligible request, not any request.
+			const firstIndex = driven.received.findIndex((request) =>
+				attemptRefsCarriedBy(request).includes(ref),
+			);
+			expect(firstIndex).toBeGreaterThanOrEqual(0);
+			expect(injection?.modelRequestId).toBe(
+				driven.receivedRequestIds[firstIndex],
+			);
+			// EXACTLY ONE delivery credit per attempt.
+			expect(
+				driven.history.filter(
+					(r) => r.kind === "recovery_delivery" && r.recoveryAttemptRef === ref,
+				).length,
+			).toBe(1);
+		}
+
+		// W1-5: a DELIVERED recovery that produced an applicable response but
+		// no progress. Genuine exhaustion is then established.
+		const aborts = driven.observations.filter(
+			(o) => o.kind === "abort_requested",
+		);
+		expect(aborts.length).toBe(1);
+		const payload = aborts[0]?.payload as Record<string, unknown>;
+		expect(driven.terminalObservation?.recoveryInstructionsInjected).toBe(2);
+		expect(
+			driven.terminalObservation?.recoveryOpportunitiesEstablished,
+		).toBe(2);
+		expect(payload.stopReason).toBe(
+			"execution_stagnation_recovery_exhausted",
+		);
+		expect(payload.stagnationTerminalEvaluation).toBe("recovery_exhausted");
+	});
+
+	it("W4: every charged attempt yields AT MOST one opportunity credit (once-per-attempt conservation)", async () => {
+		const driven = await drive({ rounds: EXACT_INCIDENT_ROUNDS, strict: true });
+
+		const charges = driven.history.filter((r) => r.kind === "recovery_charge");
+		const deliveries = driven.history.filter(
+			(r) => r.kind === "recovery_delivery",
+		);
+		expect(charges.length).toBe(3);
+		expect(deliveries.length).toBeGreaterThan(0);
+
+		// ONCE-PER-ATTEMPT ACCOUNTING: the pending opportunity is CONSUMED at
+		// the first applicable invocation outcome, so no attempt can ever be
+		// credited twice — including across a provider retry, which re-issues
+		// the same logical request and re-carries the retained instruction.
+		for (const charge of charges) {
+			const ref = charge.recoveryAttemptRef as string;
+			expect(
+				deliveries.filter((d) => d.recoveryAttemptRef === ref).length,
+			).toBe(1);
+		}
+		// No delivery credit exists for an attempt that was never charged.
+		const chargedRefs = new Set(
+			charges.map((c) => c.recoveryAttemptRef as string),
+		);
+		for (const delivery of deliveries) {
+			expect(chargedRefs.has(delivery.recoveryAttemptRef as string)).toBe(
+				true,
+			);
+		}
+	});
+
+	it("W4: delivery-fault termination conserves the bounded stop (no refund, no second retry loop)", async () => {
+		const driven = await drive({
+			rounds: EXACT_INCIDENT_ROUNDS,
+			omitRecoveryFromRequest: true,
+			strict: true,
+		});
+
+		// Exactly ONE controlled stop, under the delivery-unresolved reason.
+		const aborts = driven.observations.filter(
+			(o) => o.kind === "abort_requested",
+		);
+		expect(aborts.length).toBe(1);
+		const payload = aborts[0]?.payload as Record<string, unknown>;
+		expect(payload.stopReason).toBe(
+			"execution_stagnation_recovery_undelivered",
+		);
+
+		// CONSERVATION: the charge accounting is unchanged by the delivery
+		// fault — three run charges, the last two in the terminal episode. The
+		// fault changes only the CLASSIFICATION, never the expenditure.
+		const charges = driven.history.filter((r) => r.kind === "recovery_charge");
+		expect(charges.map((c) => c.runInstructionsAfter)).toEqual([1, 2, 3]);
+		expect(charges.slice(1).map((c) => c.episodeInstructionsAfter)).toEqual([
+			1, 2,
+		]);
+		// No delivery was ever credited, so no exhausted-recovery evaluation
+		// was established.
+		expect(
+			driven.terminalObservation?.recoveryOpportunitiesEstablished,
+		).toBe(0);
+		expect(payload.stagnationTerminalEvaluation).toBe("unavailable");
+	});
+});

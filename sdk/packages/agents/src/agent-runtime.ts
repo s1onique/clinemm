@@ -2090,25 +2090,76 @@ export class AgentRuntime {
 	private executionStagnationRecoveryAttemptOrdinal = 0;
 	/**
 	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W4/W5) — THE
-	 * ESTABLISHED RECOVERY OPPORTUNITIES (RUN-SCOPED).
+	 * ESTABLISHED RECOVERY OPPORTUNITIES.
 	 *
-	 * How many CHARGED recovery attempts actually established an intervention
-	 * opportunity: the instruction was OBSERVED PRESENT in an assembled model
-	 * request (the runtime's own `recovery_injection` observation with outcome
-	 * `injected`).
+	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W2) — THE BOUNDARY AND
+	 * SCOPE CORRECTION.
+	 *
+	 * The predecessor incremented this at the REQUEST-ASSEMBLY boundary when
+	 * the prepared instruction's metadata was merely PRESENT in an assembled
+	 * request. That is not an established opportunity: an assembled request
+	 * is a PREPARED object, and an invocation that fails before producing a
+	 * qualified response leaves the model with no chance to act.
+	 *
+	 * It now advances ONLY at the runtime's identity-bound INVOCATION-OUTCOME
+	 * boundary (see `reconcileExecutionStagnationOpportunity`): the model
+	 * invocation for the EXACT prepared request that carried the instruction
+	 * returned an APPLICABLE response, and the instruction content actually
+	 * carried was the content that was prepared.
+	 *
+	 * It is EPISODE-scoped: qualified progress resolves a recovery episode
+	 * and discharges the episode allowance, so the opportunity count is
+	 * discharged with it. The terminal authority compares it against the
+	 * EPISODE-scoped charge count — the same scope — so a resolved episode's
+	 * undelivered attempt cannot be charged against a later episode whose
+	 * interventions were all delivered.
 	 *
 	 * It is a BOUNDED, RUNTIME-OWNED scalar — a count, never a prompt, never
-	 * tool content, never a job identity. It is incremented exactly once per
-	 * established opportunity (an injection is observed at most once per
-	 * pending attempt) and RESET with the run-scoped accounting.
-	 *
-	 * Its purpose is narrow and load-bearing: the terminal authority compares
-	 * it against the run-scoped CHARGE count so it can refuse to claim
-	 * `execution_stagnation_recovery_exhausted` when a charged instruction
-	 * never reached the model. Publishing it neither grants authority nor
-	 * changes any accounting.
+	 * tool content, never a job identity. It is incremented at most once per
+	 * attempt (the pending opportunity is consumed exactly once) and is
+	 * discharged with the episode-scoped accounting.
 	 */
 	private executionStagnationRecoveryOpportunitiesEstablished = 0;
+	/**
+	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W2) — THE RUN-SCOPED
+	 * ESTABLISHED RECOVERY OPPORTUNITIES.
+	 *
+	 * The RUN-scoped counterpart of the episode count above: how many charged
+	 * attempts in the WHOLE RUN produced an applicable invocation outcome.
+	 *
+	 * It is NEVER discharged by progress, because it reconciles the ABSOLUTE
+	 * run ceiling — which qualified progress does not replenish. When that
+	 * ceiling is the limit that bound the stop, EVERY run-scoped charge must
+	 * have been delivered, so this is the count the authority must read.
+	 *
+	 * It is reset ONLY at the run boundary.
+	 */
+	private executionStagnationRunRecoveryOpportunitiesEstablished = 0;
+	/**
+	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W2) — THE PENDING
+	 * OPPORTUNITY.
+	 *
+	 * Set at the REQUEST-INCLUSION boundary when the assembled request
+	 * carried the pending attempt's instruction, and consumed at the
+	 * INVOCATION-OUTCOME boundary.
+	 *
+	 * It is deliberately NOT an opportunity: between those two boundaries the
+	 * instruction is merely PREPARED AND PRESENT. Only an applicable
+	 * invocation outcome turns it into an established opportunity, and an
+	 * invocation that fails (throws, aborts, or denies admission) leaves it
+	 * unconsumed — preserving uncertainty instead of fabricating a delivery.
+	 *
+	 * It is bound to the EXACT preparation identity that carried the
+	 * instruction, so a later request can never satisfy it, and it is
+	 * RUN-SCOPED (cleared at the run boundary).
+	 */
+	private pendingExecutionStagnationOpportunity:
+		| {
+				readonly recoveryAttemptRef: string;
+				readonly preparationRequestId: string;
+				readonly instructionDigest: string;
+		  }
+		| undefined;
 	/**
 	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
 	 *
@@ -3912,17 +3963,32 @@ export class AgentRuntime {
 			containment: this.resolveExecutionStagnationContainment(),
 			// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W4/W5).
 			//
-			// THE ESTABLISHED RECOVERY OPPORTUNITIES.
+			// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W2) — THE
+			// ESTABLISHED RECOVERY OPPORTUNITIES (EPISODE-SCOPED).
 			//
-			// The run-scoped count of CHARGED attempts whose instruction was
-			// OBSERVED PRESENT in an assembled model request. It is a bounded
-			// scalar the terminal authority reads to refuse an exhausted-
-			// recovery claim it cannot honestly support: when this count is
-			// LESS than the run-scoped charge count, at least one charged
-			// instruction never reached the model, so a stop is a DELIVERY
-			// fault, not proven model non-compliance. It changes no accounting.
+			// The EPISODE-scoped count of charged attempts for which the model
+			// INVOCATION that carried the instruction produced an APPLICABLE
+			// response. Presence in an assembled request is NOT enough: it is
+			// a fact about a prepared object, and an invocation that fails
+			// before producing a qualified response leaves the model with no
+			// opportunity. The runtime establishes it only at the
+			// identity-bound invocation-outcome boundary.
+			//
+			// It is a bounded scalar the terminal authority reads to refuse an
+			// exhausted-recovery claim it cannot honestly support: when this
+			// count is LESS than the EPISODE-scoped charge count, a charged
+			// instruction in THIS episode never produced a response, so a stop
+			// is a DELIVERY fault, not proven model non-compliance. It changes
+			// no accounting.
 			recoveryOpportunitiesEstablished:
 				this.executionStagnationRecoveryOpportunitiesEstablished,
+			// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W2): the
+			// RUN-SCOPED counterpart. The authority reconciles against THIS
+			// one when the ABSOLUTE run ceiling is what bound the stop (every
+			// run-scoped charge must then have been delivered), and against
+			// the EPISODE-scoped count above otherwise.
+			runRecoveryOpportunitiesEstablished:
+				this.executionStagnationRunRecoveryOpportunitiesEstablished,
 		};
 	}
 
@@ -4767,6 +4833,25 @@ export class AgentRuntime {
 		const before = this.executionStagnation;
 		this.executionStagnation = foldExecutionRound(before, observation);
 		const after = this.executionStagnation;
+		// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W2).
+		//
+		// THE EPISODE-SCOPED DISCHARGE OF THE OPPORTUNITY ACCOUNTING.
+		//
+		// The established-opportunity count reconciles the claim "the model
+		// was given its recovery opportunity and made no progress", which is
+		// a claim about the CURRENT episode. Qualified progress RESOLVES an
+		// episode and discharges its allowance, so the opportunity count and
+		// any pending opportunity are discharged with it. They are NOT
+		// refunded and NOT carried into the next episode, so an earlier
+		// episode's undelivered attempt can never be charged against a later
+		// episode whose interventions were all delivered.
+		if (
+			after.instructionsInjected === 0 &&
+			before.instructionsInjected > 0
+		) {
+			this.executionStagnationRecoveryOpportunitiesEstablished = 0;
+			this.pendingExecutionStagnationOpportunity = undefined;
+		}
 		const effectiveThreshold = Math.max(
 			1,
 			Math.floor(policy.unproductiveRoundThreshold),
@@ -6901,6 +6986,15 @@ export class AgentRuntime {
 		// with NO established opportunities, so one run's delivery evidence
 		// can never satisfy another run's exhaustion claim.
 		this.executionStagnationRecoveryOpportunitiesEstablished = 0;
+		// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W2): the PENDING
+		// opportunity is RUN-SCOPED too. A fresh run carries no half-observed
+		// attempt, so one run's prepared instruction can never be credited to
+		// another run's invocation.
+		this.pendingExecutionStagnationOpportunity = undefined;
+		// The RUN-scoped opportunity count is reset ONLY here — never by
+		// qualified progress — because it reconciles the never-replenished
+		// absolute run ceiling.
+		this.executionStagnationRunRecoveryOpportunitiesEstablished = 0;
 		this.resetExecutionRoundFacts();
 		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-R2-01 (R2): the
 		// bounded-objective accounting is RUN-SCOPED, exactly like the R1
@@ -7058,6 +7152,29 @@ export class AgentRuntime {
 				);
 
 				finalAssistantMessage = message;
+				// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W2).
+				//
+				// THE IDENTITY-BOUND INVOCATION-OUTCOME BOUNDARY.
+				//
+				// A model TURN has been returned for the request this runtime
+				// prepared and is about to be preserved in the canonical
+				// transcript. Only HERE can the runtime establish that the
+				// model actually RESPONDED to a request that carried a
+				// charged recovery instruction: the request-assembly boundary
+				// establishes only that the request CARRIED it.
+				//
+				// An invocation that fails before this point (a throw, an
+				// abort, an admission denial) never reaches it, so its
+				// charged attempt never becomes an opportunity and the
+				// terminal authority cannot claim the model was given a
+				// chance it never had.
+				//
+				// The turn must also be APPLICABLE: an empty, failed or
+				// filtered turn is not a response the model could have acted
+				// on, so it never converts the pending opportunity.
+				this.reconcileExecutionStagnationOpportunity(
+					message.content.length > 0 || this.hasModelToolActivity(message),
+				);
 				await this.recordAssistantMessage(message, finishReason);
 
 				if (interrupted) {
@@ -11157,6 +11274,15 @@ export class AgentRuntime {
 				...(record.instructionDigest !== undefined
 					? { instructionDigest: record.instructionDigest }
 					: {}),
+				// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W3): the
+				// INDEPENDENTLY OBSERVED content digest travels alongside the
+				// preparation fingerprint, so an exported receipt can compare
+				// what was PREPARED with what the request actually CARRIED —
+				// instead of presenting the preparation value as if it were an
+				// observation. A bounded opaque digest, never raw text.
+				...(record.observedInstructionDigest !== undefined
+					? { observedInstructionDigest: record.observedInstructionDigest }
+					: {}),
 				...(record.terminalOutcome !== undefined
 					? { terminalOutcome: record.terminalOutcome }
 					: {}),
@@ -11307,14 +11433,46 @@ export class AgentRuntime {
 		// A message that carries the runtime authority but NOT the
 		// pending attempt's reference is a RETAINED EARLIER attempt's
 		// message, so it is not the pending attempt's inclusion.
-		const carried = request.messages.some(
+		const carriedMessage = request.messages.find(
 			(message) =>
 				message.metadata?.runtimeAuthority ===
 					"execution_stagnation_recovery" &&
 				message.metadata?.executionStagnationRecoveryAttemptRef ===
 					pending.recoveryAttemptRef,
 		);
-		if (!carried) {
+		const carried = carriedMessage !== undefined;
+		// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W3).
+		//
+		// THE OBSERVED CONTENT DIGEST.
+		//
+		// It is computed from the instruction text ACTUALLY FOUND in the
+		// assembled request — never copied from the preparation fingerprint.
+		// An observer that re-stated the preparation digest could not
+		// establish anything about the bytes the model received; comparing
+		// two INDEPENDENT values is what supports a content-integrity claim.
+		//
+		// It is ABSENT when the text cannot be read, so the fact degrades to
+		// "not established" rather than to "unchanged".
+		const observedInstructionDigest = carried
+			? this.observedRecoveryInstructionDigest(carriedMessage)
+			: undefined;
+		const contentIntact =
+			observedInstructionDigest !== undefined &&
+			observedInstructionDigest === pending.instructionDigest;
+		// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W1/W3).
+		//
+		// DELIVERED = CARRIED **AND** CONTENT-INTACT.
+		//
+		// An assembled request that carries the attempt's runtime-owned
+		// metadata but NOT the instruction bytes that were prepared did not
+		// deliver the prepared instruction. METADATA SURVIVING IS NOT THE
+		// SAME FACT AS THE INSTRUCTION ARRIVING, so a content mismatch is
+		// reported as the SAME explicit negative outcome: prepared, not
+		// delivered. This is the falsification the predecessor could not
+		// make, because it presented the preparation digest as if it were an
+		// observed content digest.
+		const delivered = carried && contentIntact;
+		if (!delivered) {
 			// The instruction was charged but did NOT reach this request.
 			// It is recorded as an explicit NEGATIVE observation: prepared,
 			// not included. It is never reported as injected.
@@ -11341,11 +11499,21 @@ export class AgentRuntime {
 				...(pending.chargeSeq !== undefined
 					? { chargeSeq: pending.chargeSeq }
 					: {}),
-				// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W6):
-				// the SAME preparation digest travels on the inclusion record,
-				// so the receipt distinguishes PREPARATION from OBSERVED
-				// PRESENCE without exporting raw instruction text.
+				// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W6).
+				//
+				// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W3).
+				//
+				// `instructionDigest` is the PREPARATION fingerprint (what the
+				// runtime prepared). `observedInstructionDigest` is the
+				// INDEPENDENTLY OBSERVED content digest read from this
+				// assembled request — present only when the instruction text
+				// was actually found and readable. Reporting both is what
+				// makes the PREPARATION-vs-PRESENCE distinction an
+				// observation instead of a restatement.
 				instructionDigest: pending.instructionDigest,
+				...(observedInstructionDigest !== undefined
+					? { observedInstructionDigest }
+					: {}),
 				injectionOutcome: "prepared_transcript_not_delivered",
 			});
 			this.pendingExecutionStagnationInjection = undefined;
@@ -11364,21 +11532,143 @@ export class AgentRuntime {
 				? { chargeSeq: pending.chargeSeq }
 				: {}),
 			instructionDigest: pending.instructionDigest,
+			...(observedInstructionDigest !== undefined
+				? { observedInstructionDigest }
+				: {}),
 			injectionOutcome: "injected",
 			modelRequestId: preparationRequestId,
 		});
 		// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W4/W5).
 		//
-		// THE OPPORTUNITY WAS ESTABLISHED.
+		// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W2) — THE
+		// OPPORTUNITY IS **NOT** ESTABLISHED HERE.
 		//
 		// The pending attempt's instruction was OBSERVED PRESENT in an
 		// assembled model request, bound by its run-unique identity. That is
-		// the ONLY boundary that can establish an intervention opportunity,
-		// so the run-scoped count advances HERE and nowhere else. It is a
-		// bounded scalar the terminal authority reads to refuse a false
-		// "exhausted recovery" claim. It changes no accounting.
-		this.executionStagnationRecoveryOpportunitiesEstablished += 1;
+		// a fact about a PREPARED object handed to the invocation; it is NOT
+		// yet a recovery OPPORTUNITY, because the invocation may still fail
+		// before producing a qualified response.
+		//
+		// The opportunity is therefore only PENDING here: it is bound to the
+		// EXACT preparation identity that carried the instruction and
+		// consumed at the identity-bound invocation-outcome boundary
+		// (`reconcileExecutionStagnationOpportunity`). An invocation that
+		// throws, aborts or is denied admission never consumes it, so no
+		// opportunity is fabricated.
+		this.pendingExecutionStagnationOpportunity = {
+			recoveryAttemptRef: pending.recoveryAttemptRef,
+			preparationRequestId,
+			instructionDigest: pending.instructionDigest,
+		};
 		this.pendingExecutionStagnationInjection = undefined;
+	}
+
+	/**
+	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W3).
+	 *
+	 * The digest of the instruction text ACTUALLY CARRIED by an assembled
+	 * request.
+	 *
+	 * It reads the carrying message's own text parts and digests them. The
+	 * raw text never crosses the boundary — only the bounded opaque digest.
+	 *
+	 * Returns `undefined` when the message carries no readable text, so the
+	 * fact is reported as NOT ESTABLISHED rather than as unchanged.
+	 *
+	 * PURE and MUST NOT throw.
+	 */
+	private observedRecoveryInstructionDigest(
+		message: { content?: readonly unknown[] } | undefined,
+	): string | undefined {
+		try {
+			const content = message?.content;
+			if (!Array.isArray(content)) {
+				return undefined;
+			}
+			const text = content
+				.map((part) => {
+					if (
+						part &&
+						typeof part === "object" &&
+						(part as { type?: unknown }).type === "text" &&
+						typeof (part as { text?: unknown }).text === "string"
+					) {
+						return (part as { text: string }).text;
+					}
+					return "";
+				})
+				.join("");
+			if (text.length === 0) {
+				return undefined;
+			}
+			return sha256Hex(text);
+		} catch {
+			return undefined;
+		}
+	}
+
+	/**
+	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W2).
+	 *
+	 * THE IDENTITY-BOUND INVOCATION-OUTCOME RECONCILIATION.
+	 *
+	 * Consumes the PENDING opportunity ONLY when all three hold:
+	 *
+	 *   1. a pending opportunity exists (the instruction was charged and was
+	 *      present in an assembled request);
+	 *   2. no opportunity has been established for it yet — the marker is
+	 *      cleared on consumption, so provider RETRIES (which re-prepare the
+	 *      same logical turn and re-carry the instruction from the retained
+	 *      transcript) can never double-credit;
+	 *   3. the turn is an APPLICABLE model response — it carries content or
+	 *      provider tool activity. An empty or failed turn is not a response
+	 *      the model could have acted on.
+	 *
+	 * LOGICAL REQUEST IDENTITY. A provider retry re-prepares the same logical
+	 * turn, so the retry's own preparation identity is what the delivery
+	 * record carries. The marker is consumed at the FIRST applicable turn
+	 * after the charge, so the retry can never produce a second credit.
+	 *
+	 * Exactly-once accounting: the pending opportunity is cleared on
+	 * consumption, so no trajectory can credit the same attempt twice.
+	 */
+	private reconcileExecutionStagnationOpportunity(
+		applicableResponse: boolean,
+	): void {
+		const pending = this.pendingExecutionStagnationOpportunity;
+		if (!pending) {
+			return;
+		}
+		if (!applicableResponse) {
+			// The invocation produced no applicable response. The pending
+			// opportunity is NOT converted into an opportunity; it is
+			// withheld, and no false delivery credit is recorded.
+			return;
+		}
+		// The delivery observation names the request whose turn was actually
+		// accepted — the preparation identity of THIS invocation, which is
+		// the same logical request across a provider retry.
+		const established = this.recordExecutionStagnationDecision({
+			kind: "recovery_delivery",
+			iteration: this.state.iteration,
+			recoveryAttemptRef: pending.recoveryAttemptRef,
+			instructionDigest: pending.instructionDigest,
+			...(this.activePreparationRequestId !== undefined
+				? { modelRequestId: this.activePreparationRequestId }
+				: {}),
+		});
+		if (established === undefined) {
+			// A capture failure must not fabricate an established
+			// opportunity: the count advances only when the delivery
+			// observation was actually retained.
+			return;
+		}
+		this.executionStagnationRecoveryOpportunitiesEstablished += 1;
+		// The RUN-scoped counterpart advances with it but is NEVER discharged
+		// by progress: it reconciles the absolute run ceiling, which progress
+		// does not replenish.
+		this.executionStagnationRunRecoveryOpportunitiesEstablished += 1;
+		this.pendingExecutionStagnationOpportunity = undefined;
 	}
 
 	/**

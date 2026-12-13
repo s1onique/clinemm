@@ -1635,13 +1635,25 @@ export function projectStagnationDecisionHistory(value: unknown): Array<Record<s
 		//
 		// THE PREPARATION DIGEST.
 		//
-		// It is a bounded opaque `sha256` hex digest (64 lowercase hex
-		// chars) of the instruction prepared at the charge boundary — NEVER
-		// the raw instruction text and NEVER a whole-request hash. A value
+		// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W3).
+		//
+		// THE OBSERVED INSTRUCTION CONTENT DIGEST.
+		//
+		// It is the digest of the instruction text ACTUALLY FOUND in the
+		// assembled request — a SEPARATE value from the preparation
+		// fingerprint above, validated against the SAME bounded `sha256`
+		// shape. Carrying both is what makes the
+		// preparation-versus-observed-presence distinction an observation
+		// rather than a restatement of one value under two names; a value
 		// outside the digest shape is DROPPED, so it can never become a
-		// covert channel for free-form text. This is what lets the exported
-		// receipt distinguish PREPARATION from OBSERVED PRESENCE safely.
-		const instructionDigest = ownValue(source, "instructionDigest")
+		// covert channel for free-form text.
+		const observedInstructionDigest = ownValue(source, "observedInstructionDigest")
+		if (
+			typeof observedInstructionDigest === "string" &&
+			MBT_DECISION_HISTORY_INSTRUCTION_DIGEST.test(observedInstructionDigest)
+		) {
+			record.observedInstructionDigest = observedInstructionDigest
+		}
 		if (typeof instructionDigest === "string" && MBT_DECISION_HISTORY_INSTRUCTION_DIGEST.test(instructionDigest)) {
 			record.instructionDigest = instructionDigest
 		}

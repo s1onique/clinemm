@@ -61,6 +61,10 @@
  *                                allowance was actually charged.
  *   - `recovery_injection`     — a REQUEST INCLUSION: an instruction that was
  *                                actually carried by an assembled request.
+ *   - `recovery_delivery`      — a QUALIFIED INVOCATION OUTCOME: the model
+ *                                invocation that carried a charged
+ *                                instruction produced an applicable response,
+ *                                so a recovery OPPORTUNITY was established.
  *   - `terminal_evaluation`    — a TERMINAL DECISION: the evaluation that
  *                                concluded the recovery was exhausted.
  *   - `terminal_application`   — an APPLIED OUTCOME: whether the stop was
@@ -80,6 +84,7 @@ export type ExecutionStagnationDecisionRecordKind =
 	| "recovery_evaluation"
 	| "recovery_charge"
 	| "recovery_injection"
+	| "recovery_delivery"
 	| "terminal_evaluation"
 	| "terminal_application";
 
@@ -348,21 +353,55 @@ export interface ExecutionStagnationDecisionRecord {
 	/**
 	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W6).
 	 *
-	 * THE PREPARATION DIGEST of the corrective instruction.
+	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W3) — THE PREPARATION
+	 * FINGERPRINT (NOT AN OBSERVED CONTENT DIGEST).
 	 *
-	 * It is a `sha256` hex digest of the EXACT instruction text the runtime
-	 * prepared for this attempt, computed at the PREPARATION boundary (the
-	 * charge). It lets a consumer verify that the instruction observed
-	 * present later is the SAME bytes that were prepared — WITHOUT exporting
-	 * the raw instruction text.
+	 * It is a `sha256` hex digest computed at the PREPARATION boundary (the
+	 * charge) from the instruction text the runtime prepared for this
+	 * attempt.
+	 *
+	 * WHAT IT DOES NOT ESTABLISH
+	 * --------------------------
+	 * It is NOT, by itself, an observation of the content that reached a
+	 * request. The predecessor presented this value on the request-inclusion
+	 * record as if it were an independently observed content digest, which it
+	 * never was: the inclusion record re-states the SAME value the charge
+	 * computed, so it can only fingerprint what was PREPARED.
+	 *
+	 * The independently OBSERVED content digest is a SEPARATE field —
+	 * {@link observedInstructionDigest} — computed from the instruction text
+	 * actually found in the assembled request. Only a comparison of the two
+	 * supports a content-integrity claim.
 	 *
 	 * It is a bounded opaque digest (64 lowercase hex chars), never
-	 * free-form text. The charge record carries it; the request-inclusion
-	 * record carries the SAME value for the SAME attempt, so the
-	 * preparation→presence link is a digest-backed identity, not a
-	 * whole-request hash comparison.
+	 * free-form text, so no raw prompt is ever exported.
 	 */
 	readonly instructionDigest?: string;
+	/**
+	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W3) — THE OBSERVED
+	 * INSTRUCTION CONTENT DIGEST.
+	 *
+	 * A `sha256` hex digest computed from the instruction text ACTUALLY
+	 * FOUND in the assembled request at the request-inclusion boundary.
+	 *
+	 * WHY IT IS SEPARATE FROM `instructionDigest`
+	 * ------------------------------------------
+	 * The preparation fingerprint describes what the runtime PREPARED; this
+	 * describes what the request actually CARRIED. Reporting the preparation
+	 * value as if it were an observation would launder a preparation claim
+	 * into a content-integrity claim.
+	 *
+	 * A consumer compares the two values:
+	 *
+	 *   - equal  -> the request carried the SAME bytes that were prepared;
+	 *   - differ -> the instruction content was REPLACED downstream, so the
+	 *               model did not receive the prepared instruction.
+	 *
+	 * It is ABSENT when the observer could not read the instruction text
+	 * (the fact is then NOT ESTABLISHED, never "unchanged"). It is a bounded
+	 * opaque digest, so privacy is preserved.
+	 */
+	readonly observedInstructionDigest?: string;
 	/**
 	 * Whether the terminal stop was actually applied.
 	 */

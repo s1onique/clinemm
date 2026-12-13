@@ -488,33 +488,59 @@ export interface ExecutionStagnationTerminalObservation {
 	readonly containment?: ExecutionStagnationContainment;
 	/**
 	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W4) — THE
-	 * ESTABLISHED RECOVERY OPPORTUNITIES.
+	 * ESTABLISHED RECOVERY OPPORTUNITIES (EPISODE-SCOPED).
 	 *
-	 * WHY THIS FACT IS ADDED
-	 * ----------------------
-	 * The terminal observation carried the COUNT OF CHARGES
-	 * (`recoveryInstructionsInjected` / `runRecoveryInstructionsInjected`)
-	 * but NO FACT about whether any charged instruction actually REACHED an
-	 * assembled model request. The runtime's own request-inclusion observer
-	 * already computes exactly that fact (`recovery_injection` records with
-	 * outcome `injected`), but it never reached the terminal authority.
+	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W2) — THE BOUNDARY
+	 * CORRECTION.
 	 *
-	 * That blindness is the reproduced defect: the Ironkeeper incident
-	 * charged TWO recovery attempts, recorded
-	 * `prepared_transcript_not_delivered` for BOTH, and then stopped the run
-	 * as `execution_stagnation_recovery_exhausted` — a reason that asserts
-	 * the model was given its chance and failed. It was not: no intervention
-	 * opportunity was ever established, so the model never saw either
-	 * instruction. Terminating as exhausted recovery there presents a
-	 * DELIVERY FAULT as proven model non-compliance.
+	 * WHAT THE PREDECESSOR CLAIMED
+	 * ----------------------------
+	 * RID-01 published a RUN-scoped count of charged attempts whose prepared
+	 * instruction was OBSERVED PRESENT in an assembled model request, and
+	 * treated that presence as an ESTABLISHED RECOVERY OPPORTUNITY.
 	 *
-	 * WHAT IT CARRIES
-	 * ---------------
-	 * The run-scoped count of CHARGED recovery attempts whose instruction was
-	 * OBSERVED PRESENT in an assembled model request (the runtime's own
-	 * `recovery_injection` record with outcome `injected`). It is
-	 * RUNTIME-OWNED, BOUNDED and SCALAR: a count, never a prompt, never tool
-	 * content, never a job identity.
+	 * WHY THAT EQUIVALENCE IS UNSUPPORTED
+	 * -----------------------------------
+	 * "Present in an assembled request" is a fact about a PREPARED object. It
+	 * is not a fact about a recovery opportunity:
+	 *
+	 *   PREPARED                       - the runtime charged the attempt and
+	 *                                    computed the instruction;
+	 *   PRESENT IN ASSEMBLED REQUEST   - the request object carried the
+	 *                                    instruction's metadata;
+	 *   QUALIFIED SUBMISSION BOUNDARY  - the request was actually handed to
+	 *                                    the invocation;
+	 *   APPLICABLE INVOCATION OUTCOME  - the invocation produced an applicable
+	 *                                    model response;
+	 *   ESTABLISHED OPPORTUNITY        - the model was actually given its
+	 *                                    chance to act on the instruction.
+	 *
+	 * An invocation that fails before producing a qualified response leaves
+	 * the model with NO opportunity, however present the metadata was in the
+	 * assembled request.
+	 *
+	 * WHAT IT CARRIES NOW
+	 * -------------------
+	 * The EPISODE-scoped count of charged attempts for which the model
+	 * invocation that carried the instruction produced an APPLICABLE
+	 * response. It is established only at the runtime's identity-bound
+	 * invocation-outcome boundary, and only when the instruction content
+	 * actually carried is the content that was prepared.
+	 *
+	 * WHY EPISODE-SCOPED
+	 * ------------------
+	 * The claim it reconciles — "the model was given its recovery opportunity
+	 * and made no progress" — is a claim about the CURRENT recovery episode.
+	 * Qualified progress RESOLVES an episode and discharges its allowance, so
+	 * a run-scoped comparison would charge an earlier, independently resolved
+	 * episode's undelivered attempt against a later episode whose interventions
+	 * WERE all delivered, and would report a delivery fault that did not
+	 * happen. The comparison must therefore be made against
+	 * {@link ExecutionStagnationTerminalObservation.recoveryInstructionsInjected},
+	 * the EPISODE-scoped charge count — the same scope as this fact.
+	 *
+	 * It remains RUNTIME-OWNED, BOUNDED and SCALAR: a count, never a prompt,
+	 * never tool content, never a job identity.
 	 *
 	 * WHEN ABSENT
 	 * -----------
@@ -525,6 +551,34 @@ export interface ExecutionStagnationTerminalObservation {
 	 * behaviour.
 	 */
 	readonly recoveryOpportunitiesEstablished?: number;
+	/**
+	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W2) — THE RUN-SCOPED
+	 * ESTABLISHED RECOVERY OPPORTUNITIES.
+	 *
+	 * The RUN-scoped counterpart of
+	 * {@link recoveryOpportunitiesEstablished}: how many charged attempts in
+	 * the WHOLE RUN produced an applicable invocation outcome.
+	 *
+	 * WHY BOTH SCOPES ARE REQUIRED
+	 * ----------------------------
+	 * The exhaustion claim must be reconciled against the SAME scope as the
+	 * limit that actually BOUND the stop:
+	 *
+	 *   - when the ABSOLUTE run ceiling is spent, the claim is "the run
+	 *     consumed all of its guidance and the model never made progress", so
+	 *     EVERY run-scoped charge must have been delivered;
+	 *   - when the EPISODE allowance is spent (the usual case, because a
+	 *     resolved episode discharges it while the run ceiling survives), the
+	 *     claim is about the CURRENT episode, so only ITS charges must have
+	 *     been delivered.
+	 *
+	 * Examining one scope only would either EXCUSE a genuine exhaustion (an
+	 * earlier, independently resolved episode's undelivered attempt) or
+	 * ACCUSE an honest one (a terminal episode whose interventions were all
+	 * delivered). This fact makes the correct scope available; the decision
+	 * still consumes the same single publication.
+	 */
+	readonly runRecoveryOpportunitiesEstablished?: number;
 }
 
 /**
@@ -1553,8 +1607,8 @@ export function decideExecutionStagnationTermination(
 	// allowance was spent, the intervention was unreachable and the streak
 	// reached the threshold. That claim — "the runtime gave the model its
 	// recovery opportunity and the model made no progress" — is only TRUE
-	// when every charged instruction actually REACHED an assembled model
-	// request.
+	// when every charged instruction actually produced an APPLICABLE model
+	// response.
 	//
 	// The Ironkeeper incident (run_sm22epfQ, iterations 157 and 162) charged
 	// TWO recovery attempts, recorded `prepared_transcript_not_delivered`
@@ -1566,13 +1620,25 @@ export function decideExecutionStagnationTermination(
 	//
 	// THE REPAIR
 	// ----------
-	// The runtime already computes how many charged attempts actually
-	// established an opportunity (its own `recovery_injection` observations
-	// with outcome `injected`). It now publishes that bounded count here as
-	// `recoveryOpportunitiesEstablished`. When the count is PRESENT and is
-	// LESS than the run-scoped charges, the authority CANNOT establish
-	// genuine exhaustion, so it must NOT claim it: it stops — bounded and
-	// fail-closed — under the distinct `delivery unresolved` reason instead.
+	// The runtime publishes how many charged attempts in the CURRENT EPISODE
+	// actually established an opportunity — established at the
+	// identity-bound INVOCATION OUTCOME boundary, not at request assembly.
+	// When the count is PRESENT and is LESS than the EPISODE-scoped charge
+	// count, the authority CANNOT establish genuine exhaustion, so it must
+	// NOT claim it: it stops — bounded and fail-closed — under the distinct
+	// `delivery unresolved` reason instead.
+	//
+	// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W2) — THE SCOPE
+	// CORRECTION.
+	//
+	// The predecessor compared a RUN-scoped count against the RUN-scoped
+	// charge count. The claim being made is about the CURRENT EPISODE: a
+	// resolved episode's undelivered attempt says NOTHING about a later
+	// episode whose interventions were all delivered. Comparing run-scoped
+	// totals reported a delivery fault for a trajectory in which an earlier
+	// episode's omission resolved through independent progress and a
+	// subsequent episode genuinely exhausted two DELIVERED interventions.
+	// Both sides of the comparison are therefore EPISODE-scoped.
 	//
 	// WHY IT STILL TERMINATES
 	// -----------------------
@@ -1585,14 +1651,47 @@ export function decideExecutionStagnationTermination(
 	// exhausted-recovery behaviour is preserved exactly. Every existing
 	// consumer therefore keeps its present behaviour.
 	//
-	// WHEN THE COUNT EQUALS THE CHARGES, every charged instruction reached an
-	// assembled request, so genuine exhaustion is established and the
-	// canonical reason is returned unchanged.
-	const opportunitiesEstablished = observation.recoveryOpportunitiesEstablished;
-	if (
-		typeof opportunitiesEstablished === "number" &&
-		opportunitiesEstablished < observation.runRecoveryInstructionsInjected
-	) {
+	// WHEN THE COUNT EQUALS THE EPISODE CHARGES, every charged instruction in
+	// the episode produced an applicable response, so genuine exhaustion is
+	// established and the canonical reason is returned unchanged.
+	// WHICH LIMIT BOUND THIS STOP?
+	//
+	// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W2) — THE SCOPE
+	// SELECTION.
+	//
+	// The exhaustion claim must be reconciled against the SAME scope as the
+	// limit that actually BOUND the stop, or the reconciliation lies in one
+	// direction or the other:
+	//
+	//   - RUN ceiling spent -> the claim is "the RUN consumed all of its
+	//     guidance and the model never progressed", so EVERY run-scoped
+	//     charge must have been delivered;
+	//   - EPISODE allowance spent (the usual case, because a resolved episode
+	//     discharges it while the run ceiling survives) -> the claim is about
+	//     the CURRENT episode, so only ITS charges must have been delivered.
+	//
+	// Summarising across the wrong scope either EXCUSES a genuine exhaustion
+	// (an earlier, independently resolved episode's undelivered attempt) or
+	// ACCUSES an honest one (a terminal episode whose interventions were all
+	// delivered after an earlier omission resolved through progress).
+	const runAuthorityRetired = resolveRunWideRecoveryAuthorityRetired(
+		observation.containment,
+	);
+	const boundByRunCeiling =
+		!runAuthorityRetired &&
+		observation.runRecoveryInstructionsInjected >= maxAbsoluteInstructions;
+	const episodeCharges = observation.recoveryInstructionsInjected;
+	const runCharges = observation.runRecoveryInstructionsInjected;
+	const episodeOpportunities = observation.recoveryOpportunitiesEstablished;
+	const runOpportunities = observation.runRecoveryOpportunitiesEstablished;
+	// ABSENCE IS "NOT ESTABLISHED": an older producer or a host-built
+	// observation performs no reconciliation at all, so the incumbent
+	// exhausted-recovery behaviour is preserved exactly.
+	const undelivered = boundByRunCeiling
+		? typeof runOpportunities === "number" && runOpportunities < runCharges
+		: typeof episodeOpportunities === "number" &&
+			episodeOpportunities < episodeCharges;
+	if (undelivered) {
 		return {
 			kind: "terminate",
 			reason: EXECUTION_STAGNATION_DELIVERY_UNRESOLVED_REASON,
