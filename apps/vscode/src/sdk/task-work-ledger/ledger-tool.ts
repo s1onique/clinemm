@@ -26,6 +26,11 @@ import {
 } from "./host-verification"
 import { TWL_RUNTIME_EVIDENCE_REFERENCE_FORMATS } from "./runtime-evidence-reference"
 import type { TaskWorkLedgerSessionBinding } from "./session-binding"
+// ACT-CLINEMM-CONDITIONAL-TERMINAL-CLOSURE-01 — AMENDMENT A1 (A1.5): the
+// HOST-RECORDED operator disposition authorization. The tool READS it; it can
+// never write it, and it never accepts an authorization fact from the model's
+// own arguments.
+import { readOperatorDispositionAuthorization } from "./session-host"
 
 export const TASK_WORK_LEDGER_TOOL_NAME = "task_work_ledger"
 
@@ -161,6 +166,10 @@ const TWL_OPERATION_ARGUMENTS: Record<string, readonly string[]> = {
 	resolve_blocker: ["itemId", "resolved"],
 	request_verification: ["itemId"],
 	attest_completion: ["itemId", "account", "evidenceRefs"],
+	// ACT-CLINEMM-CONDITIONAL-TERMINAL-CLOSURE-01 — AMENDMENT A1 (A1.4/A1.7):
+	// the EXISTING legal withdrawal, now model-reachable. `reason` is the
+	// operator-facing rationale; the AUTHORITY to withdraw is never an argument.
+	withdraw: ["itemId", "reason"],
 }
 
 function isMissingArgument(record: Record<string, unknown>, key: string): boolean {
@@ -502,11 +511,13 @@ export function buildTaskWorkLedgerTool(
 			"`complete: true` to retrieve the UNTRUNCATED objective, item titles and authorized completion " +
 			"conditions); propose_breakdown: parentItemId, items; select: itemId; " +
 			"checkpoint: itemId, checkpointId, summary (evidenceRefs and nextAction may ALSO be supplied where applicable); report_blocker: itemId, blockers; resolve_blocker: itemId, resolved; request_verification: itemId; " +
-			"attest_completion: itemId, account, evidenceRefs. Every operation EXCEPT inspect also requires " +
+			"attest_completion: itemId, account, evidenceRefs; withdraw: itemId, reason (ONLY an obligation the HOST has already authorized for the `withdraw_inapplicable` disposition — the model can never supply that authority). Every operation EXCEPT inspect also requires " +
 			"expectedRevision. Every argument listed as required for an operation is REQUIRED for it; the only defaulted argument " +
 			"is propose_breakdown's parentItemId (the root item). " +
-			"This tool cannot verify an item, cannot inject a verdict, cannot withdraw or cancel work, cannot grant " +
-			"itself completion authority, and cannot substitute evidence for a completion condition. " +
+			"This tool cannot verify an item, cannot inject a verdict, cannot grant itself completion authority, and " +
+			"cannot substitute evidence for a completion condition. A `withdraw` is SETTLEMENT of one obligation the " +
+			"host has already authorized: it is never execution, never verification, never completion, and never a " +
+			"blanket power to withdraw mandatory work. " +
 			// ACT-CLINEMM-TWL-KNOWLEDGE-AFFORDANCE-01 (W1): the KNOWLEDGE-REUSE
 			// GUIDANCE lives HERE, at the ONE existing tool-description boundary.
 			// It is deliberately NOT restated in the active-objective instruction
@@ -939,8 +950,9 @@ async function runLedgerProposal(
 					nextStep:
 						`"${itemId}" declares machine-verification intent in a condition the host can never decide, so an attestation cannot ` +
 						`discharge it and no state was changed. The condition is conserved exactly as committed and stays binding. ` +
-						`Disposition it through the existing withdraw + replacement lifecycle: withdraw this obligation, then propose the ` +
-						`sanctioned child again with the condition written in the accepted form. ${TWL_MACHINE_CONDITION_SYNTAX}`,
+						`Disposition it through the existing withdraw + replacement lifecycle: once the operator has authorized the ` +
+						`\`withdraw_inapplicable\` disposition for this obligation, withdraw it, then propose the sanctioned child again ` +
+						`with the condition written in the accepted form. ${TWL_MACHINE_CONDITION_SYNTAX}`,
 				}
 			}
 			// ACT-CLINEMM-TWL-ENGINEERING-INTENT-PROTOCOL-01-CORRECTION-01 (W1).
@@ -1026,6 +1038,70 @@ async function runLedgerProposal(
 			})
 			steps.push({ operation: "attest_completion", itemId, outcome: attested })
 			return composedSettlement(operation, steps, token)
+		}
+		// ACT-CLINEMM-CONDITIONAL-TERMINAL-CLOSURE-01 — AMENDMENT A1 (A1.2 case C,
+		// A1.4, A1.5, A1.7). THE EXISTING LEGAL WITHDRAWAL, NOW REACHABLE.
+		//
+		// The kernel transition (`withdrawItem`) and the coordinator operation
+		// (`coordinator.withdraw`) ALREADY existed. Only the MODEL-FACING exposure
+		// was missing, so an operator-authorized withdrawal of INAPPLICABLE
+		// conditional work was impossible and the root could never close — the run
+		// terminated on `unresolved_children:root` after 15 unfruitful model
+		// requests.
+		//
+		// It is gated on the HOST-RECORDED operator authorization for THIS exact
+		// obligation and THIS disposition — never on a model-supplied flag. A
+		// withdrawal is SETTLEMENT: it conserves prior work, receipts, checkpoints
+		// and the original acceptance condition, and it is NEVER successful
+		// engineering execution or completion.
+		case "withdraw": {
+			const itemId = readString(record, "itemId")
+			// A1.5: the authority is keyed by the binding's OWN trusted task
+			// identity (`binding.taskId`, which the attachment makes the SAME string
+			// as the session id) — never by a model-supplied id and never by a field
+			// the binding does not carry.
+			const authorization = readOperatorDispositionAuthorization(binding.taskId, itemId, "withdraw_inapplicable")
+			if (authorization === undefined) {
+				return {
+					ok: false,
+					operation,
+					disposition: "refused",
+					reason: `withdrawal_not_operator_authorized:${itemId}`,
+					...mutationToken(engineeringRevision),
+					nextStep:
+						`A withdrawal requires a HOST-recorded operator authorization naming "${itemId}" for the ` +
+						"`withdraw_inapplicable` disposition; the model cannot supply that authorization itself, and no " +
+						"blanket withdrawal of mandatory obligations exists. Nothing was changed. Report the situation and " +
+						"wait for the operator to authorize the specific disposition.",
+				}
+			}
+			const outcome = await coordinator.withdraw(itemId, authorization.reason)
+			if (outcome.kind === "committed") {
+				return {
+					ok: true,
+					operation,
+					disposition: "committed",
+					itemId,
+					itemState: "withdrawn",
+					activeItemId: coordinator.model().activeItemId,
+					...mutationToken(coordinator.engineeringRevisionValue()),
+					nextStep:
+						`"${itemId}" is WITHDRAWN_INAPPLICABLE: it is settled, NOT executed and NOT verified, and its prior ` +
+						"checkpoints, receipts and scheduling history are conserved. Continue with the remaining obligations.",
+				}
+			}
+			return {
+				ok: false,
+				operation,
+				disposition: outcome.kind === "refused" ? "refused" : outcome.kind,
+				reason: `withdraw_${outcome.kind}:${itemId}`,
+				itemState: coordinator.model().items.find((candidate) => candidate.itemId === itemId)?.state ?? null,
+				...mutationToken(engineeringRevision),
+				nextStep:
+					"The kernel did not commit the withdrawal; nothing was changed. If the obligation is already " +
+					"disposed, the duplicate was refused without creating a second disposition; otherwise re-inspect " +
+					"the current ledger before proposing again.",
+			}
 		}
 		default:
 			return {
@@ -1165,7 +1241,8 @@ function refusalGuidance(
 					`its grammar, so the host can never decide it and an attestation cannot discharge it: ${
 						conserved === null ? "(no condition)" : JSON.stringify(conserved)
 					}. Nothing was committed, nothing was rewritten and no revision advanced — the condition stays exactly as committed and ` +
-					"remains binding. Withdraw it through the existing withdraw lifecycle, then propose the replacement obligation with the " +
+					"remains binding. Once the operator has authorized the `withdraw_inapplicable` disposition for it, withdraw it through " +
+					"the existing withdraw lifecycle, then propose the replacement obligation with the " +
 					`condition written in the accepted form. ${TWL_MACHINE_CONDITION_SYNTAX}`,
 			}
 		}

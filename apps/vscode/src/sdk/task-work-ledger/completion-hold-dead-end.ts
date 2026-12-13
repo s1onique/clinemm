@@ -435,6 +435,23 @@ export interface TWLCompletionHoldDeadEndInput {
 		readonly allOutstandingBlocked: boolean
 		readonly blockedItemIds: readonly string[]
 		readonly blockedPrerequisites: readonly string[]
+		/**
+		 * ACT-CLINEMM-CONDITIONAL-TERMINAL-CLOSURE-01 (CTC-01) — the SECOND
+		 * non-dischargeability fact: the obligations that can never be discharged
+		 * because no committed authority can settle them (an already-requested
+		 * `host_verification` obligation whose condition no host observation can
+		 * decide).
+		 *
+		 * OPTIONAL so every incumbent caller that supplies only the blocked facts
+		 * keeps its exact semantics.
+		 */
+		readonly undischargeableItemIds?: readonly string[]
+		/**
+		 * Whether EVERY outstanding obligation is blocked OR permanently
+		 * undischargeable. When `undefined` the incumbent blocked-only predicate is
+		 * used verbatim, so legacy callers are unchanged.
+		 */
+		readonly allOutstandingUndischargeable?: boolean
 	} | null
 	/**
 	 * ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03,
@@ -570,10 +587,27 @@ export function decideCompletionHoldDeadEnd(input: TWLCompletionHoldDeadEndInput
 	const deadEnd = input.deadEnd
 	if (deadEnd === null) return { terminate: false, reason: "state_unknown" }
 	if (!deadEnd.outstanding) return { terminate: false, reason: "nothing_outstanding" }
-	if (!deadEnd.allOutstandingBlocked) return { terminate: false, reason: "model_can_continue" }
+	// ACT-CLINEMM-CONDITIONAL-TERMINAL-CLOSURE-01 (CTC-01) — THE SECOND
+	// NON-DISCHARGEABILITY FACT.
+	//
+	// The predecessor asked only "is every outstanding obligation BLOCKED?".
+	// That missed the obligations that are equally impossible for the model to
+	// discharge but are NOT in the `blocked` state: an already-requested
+	// `host_verification` obligation whose committed condition no host
+	// observation can decide. Withdrawing the inapplicable CONDITIONAL
+	// obligations (the lawful settlement) left exactly such a root outstanding,
+	// so the truthful termination could never fire and the run was held and
+	// re-prompted.
+	//
+	// The new fact is OPTIONAL: when a caller supplies only the blocked facts
+	// (`allOutstandingUndischargeable === undefined`) the incumbent blocked-only
+	// predicate applies VERBATIM, so no legacy caller changes behaviour.
+	const allNonDischargeable = deadEnd.allOutstandingUndischargeable ?? deadEnd.allOutstandingBlocked
+	if (!allNonDischargeable) return { terminate: false, reason: "model_can_continue" }
+	const undischargeable = deadEnd.undischargeableItemIds ?? []
 	return {
 		terminate: true,
-		reason: `${TWL_COMPLETION_HOLD_DEAD_END_PREFIX}${deadEnd.blockedItemIds.join(",")}:${deadEnd.blockedPrerequisites.join(",")}`,
+		reason: `${TWL_COMPLETION_HOLD_DEAD_END_PREFIX}${[...deadEnd.blockedItemIds, ...undischargeable].join(",")}:${deadEnd.blockedPrerequisites.join(",")}`,
 	}
 }
 

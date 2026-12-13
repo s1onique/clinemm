@@ -132,6 +132,114 @@ export { TASK_WORK_LEDGER_TOOL_NAME }
 const registry = new Map<string, TaskWorkLedgerSessionBinding>()
 
 /**
+ * ACT-CLINEMM-CONDITIONAL-TERMINAL-CLOSURE-01 — AMENDMENT A1 (A1.5) —
+ * THE TRUSTED OPERATOR DISPOSITION AUTHORIZATION.
+ *
+ * THE DEFECT THIS CARRIES
+ * -----------------------
+ * The operator explicitly authorized acceptance of RED_NOT_REPRODUCED and the
+ * withdrawal of the now-inapplicable repair work. The model understood the
+ * authorization and attempted legal reconciliation, and could not: the
+ * model-facing ledger tool has NO withdrawal operation (the kernel transition
+ * `withdrawItem` and `coordinator.withdraw` both exist, but the tool's dispatch
+ * answers `unsupported operation: withdraw`). The run then burned 15 model
+ * requests against `unresolved_children:root` without settling anything.
+ *
+ * WHY A HOST-OWNED CARRIER AND NOT A MODEL ARGUMENT
+ * -------------------------------------------------
+ * A1.5 is explicit: a model-supplied boolean such as `operatorAuthorized: true`
+ * is NOT sufficient authorization evidence. So the authorization is recorded
+ * HERE, by the HOST, through {@link recordOperatorDispositionAuthorization} —
+ * the model cannot write this map, and the ledger tool NEVER reads an
+ * authorization fact out of the model's tool arguments.
+ *
+ * WHAT AN AUTHORIZATION IS BOUND TO
+ * ---------------------------------
+ *   - the SESSION identity (the task): it is keyed by session id and RELEASED
+ *     with the session binding, exactly like the incumbent qualification
+ *     demonstrations/contracts, so it can never transfer to another task;
+ *   - the EXACT affected OBLIGATION identities (never a blanket scope);
+ *   - the PERMITTED DISPOSITION (today only `withdraw_inapplicable`).
+ *
+ * WHAT IT DOES NOT GRANT
+ * ----------------------
+ *   - no execution authority (it settles work, it never runs work);
+ *   - no completion authority (the kernel still decides completion);
+ *   - no blanket withdrawal of arbitrary mandatory obligations: an item outside
+ *     the recorded identity set is REFUSED, and an item is never withdrawn
+ *     automatically.
+ */
+export type TWLOperatorDisposition = "withdraw_inapplicable"
+
+export interface TWLOperatorDispositionAuthorization {
+	/** The exact obligation identities this authorization covers. */
+	readonly itemIds: ReadonlySet<string>
+	/** The ONLY disposition the operator permitted for them. */
+	readonly disposition: TWLOperatorDisposition
+	/** The operator-facing reason retained with the disposition. */
+	readonly reason: string
+	/** When the host recorded it (diagnostic only). */
+	readonly recordedAt: number
+}
+
+const operatorDispositionAuthorizations = new Map<string, TWLOperatorDispositionAuthorization[]>()
+
+/**
+ * Record a TRUSTED, host-owned operator authorization for ONE task's specific
+ * obligations. This is the only way the authorization can exist: it is called by
+ * the host, never by the ledger tool on the model's behalf.
+ */
+export function recordOperatorDispositionAuthorization(input: {
+	readonly sessionId: string
+	readonly itemIds: readonly string[]
+	readonly disposition: TWLOperatorDisposition
+	readonly reason: string
+	readonly recordedAt?: number
+}): void {
+	const sessionId = typeof input.sessionId === "string" ? input.sessionId.trim() : ""
+	if (sessionId.length === 0) return
+	const itemIds = new Set(
+		input.itemIds
+			.filter((itemId): itemId is string => typeof itemId === "string" && itemId.trim().length > 0)
+			.map((itemId) => itemId.trim()),
+	)
+	// An authorization that names NO obligation is not an authorization at all.
+	if (itemIds.size === 0) return
+	const existing = operatorDispositionAuthorizations.get(sessionId) ?? []
+	existing.push({
+		itemIds,
+		disposition: input.disposition,
+		reason: input.reason,
+		recordedAt: input.recordedAt ?? Date.now(),
+	})
+	operatorDispositionAuthorizations.set(sessionId, existing)
+}
+
+/**
+ * Read the authorization that covers ONE obligation for ONE disposition, or
+ * `undefined` when the operator never authorized it. A foreign item identity, a
+ * different disposition and a different session all answer `undefined`.
+ */
+export function readOperatorDispositionAuthorization(
+	sessionId: string | undefined,
+	itemId: string,
+	disposition: TWLOperatorDisposition,
+): TWLOperatorDispositionAuthorization | undefined {
+	if (typeof sessionId !== "string") return undefined
+	const recorded = operatorDispositionAuthorizations.get(sessionId.trim())
+	if (recorded === undefined) return undefined
+	const subject = typeof itemId === "string" ? itemId.trim() : ""
+	if (subject.length === 0) return undefined
+	return recorded.find((entry) => entry.disposition === disposition && entry.itemIds.has(subject))
+}
+
+/** Release this session's authorizations (binding disposal / test hygiene). */
+export function clearOperatorDispositionAuthorizations(sessionId: string | undefined): void {
+	if (typeof sessionId !== "string") return
+	operatorDispositionAuthorizations.delete(sessionId.trim())
+}
+
+/**
  * ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01 (EQI-03, W4):
  * THE AUTHORIZED QUALIFICATION EXECUTION AUTHORITIES.
  *
@@ -2700,6 +2808,54 @@ export interface TWLCompletionHoldDeadEndObservation {
 	readonly blockedItemIds: readonly string[]
 	/** The recorded prerequisites that block them, for the retained reason. */
 	readonly blockedPrerequisites: readonly string[]
+	/**
+	 * ACT-CLINEMM-CONDITIONAL-TERMINAL-CLOSURE-01 (CTC-01) — THE PERMANENTLY
+	 * NON-DISCHARGEABLE OBLIGATIONS.
+	 *
+	 * This is the SECOND non-dischargeability fact, and it is DECIDED FROM
+	 * COMMITTED STATE plus the host's own condition authority — never inferred
+	 * from a state name alone.
+	 *
+	 * WHY IT EXISTS
+	 * -------------
+	 * The incumbent predicate asks only "is every outstanding obligation
+	 * BLOCKED?". That is one way an obligation can be impossible for the model to
+	 * discharge, but it is not the only one. A `host_verification` obligation
+	 * that has ALREADY been handed to the host (state `awaiting_verification`)
+	 * is also impossible to discharge when NO authorized host observation can
+	 * ever decide its committed condition:
+	 *
+	 *   - `attestCompletion` refuses a `host_verification`-assurance item
+	 *     (Transition.elm), so the model cannot answer it;
+	 *   - `verifyItemContract` answers `unavailable` — never `verified` — for a
+	 *     `semantic_claim`, an `absent` condition and a
+	 *     `malformed_machine_condition`, so no host verifier can establish it
+	 *     either.
+	 *
+	 * The live consequence was an UNTERMINABLE run: withdrawing the inapplicable
+	 * CONDITIONAL obligations (the lawful settlement the ACT authorizes) left the
+	 * root as the only outstanding obligation, `awaiting_verification` is not
+	 * `blocked`, so `allOutstandingBlocked` became false and the truthful
+	 * termination could never fire — the run was held and re-prompted.
+	 *
+	 * WHAT IT DELIBERATELY IS NOT
+	 * ---------------------------
+	 *   - it is NOT the complement of `blocked`: only an ALREADY-REQUESTED
+	 *     (`awaiting_verification`) host obligation qualifies, so an open
+	 *     `pending` / `in_progress` obligation is never classified here;
+	 *   - it is NOT a guess from the state name: the condition is classified by
+	 *     the host's ONE authoritative classifier (`contractForItem`);
+	 *   - a MACHINE-CHECKABLE condition is EXCLUDED, because the host CAN
+	 *     adjudicate it (a missing artifact is `unverified`, which is
+	 *     recoverable, not a dead end);
+	 *   - a `semantic_attestation` obligation is EXCLUDED, because the model CAN
+	 *     attest it.
+	 *
+	 * It reads committed state and changes nothing.
+	 */
+	readonly undischargeableItemIds: readonly string[]
+	/** Whether EVERY outstanding obligation is blocked OR permanently undischargeable. */
+	readonly allOutstandingUndischargeable: boolean
 }
 
 /**
@@ -2733,6 +2889,31 @@ export async function observeTaskWorkLedgerCompletionHoldReason(sessionId: strin
 		// An unreadable ledger is NOT an established hold.
 		return undefined
 	}
+}
+
+/**
+ * ACT-CLINEMM-CONDITIONAL-TERMINAL-CLOSURE-01 (CTC-01) — whether ONE committed
+ * obligation can NEVER be discharged by any authority that actually exists.
+ *
+ * This is a POSITIVE fact composed from three committed fields, never a guess
+ * from the state name:
+ *
+ *   1. the item is ALREADY HANDED TO THE HOST (`awaiting_verification`), so the
+ *      model has already asked and cannot ask again productively;
+ *   2. its assurance is `host_verification`, so the model may NOT attest it;
+ *   3. its committed condition is one the host's ONE authoritative classifier
+ *      cannot adjudicate (`semantic_claim` / `absent` / `malformed_machine_condition`),
+ *      which `verifyItemContract` answers `unavailable` — never `verified`.
+ *
+ * A MACHINE-CHECKABLE condition is deliberately EXCLUDED: the host CAN decide it
+ * (present => `verified`, missing => `unverified`), and `unverified` is a
+ * recoverable observation, not a dead end.
+ */
+function isPermanentlyUndischargeable(item: TWLSnapshotJson["items"][number]): boolean {
+	if (item.state !== "awaiting_verification") return false
+	if (item.assuranceRequirement !== TWL_ASSURANCE_HOST_VERIFICATION) return false
+	const contract = contractForItem({ itemId: item.itemId, verificationCondition: item.verificationCondition })
+	return contract.kind === "semantic_claim" || contract.kind === "malformed_machine_condition"
 }
 
 /**
@@ -2806,6 +2987,11 @@ export function observeTaskWorkLedgerCompletionHoldDeadEnd(
 	})
 	const allOutstandingBlocked = effective.length > 0 && effective.every((item) => item.state === "blocked")
 	const blockedPrerequisites = [...new Set(blocked.flatMap((item) => item.blockers))].sort()
+	// CTC-01: the SECOND non-dischargeability fact. Composed only from committed
+	// fields plus the host's ONE authoritative condition classifier.
+	const undischargeableItemIds = effective.filter((item) => isPermanentlyUndischargeable(item)).map((item) => item.itemId)
+	const allOutstandingUndischargeable =
+		effective.length > 0 && effective.every((item) => item.state === "blocked" || isPermanentlyUndischargeable(item))
 
 	return {
 		outstanding: outstanding.length > 0,
@@ -2813,6 +2999,8 @@ export function observeTaskWorkLedgerCompletionHoldDeadEnd(
 		outstandingItemIds: effective.map((item) => item.itemId),
 		blockedItemIds: effective.filter((item) => item.state === "blocked").map((item) => item.itemId),
 		blockedPrerequisites,
+		undischargeableItemIds,
+		allOutstandingUndischargeable,
 	}
 }
 
@@ -2850,6 +3038,11 @@ export function disposeTaskWorkLedgerBinding(sessionId: string): void {
 	// the demonstration authorization is released WITH the session binding, so
 	// it can never transfer to another task or another subject.
 	qualificationDemonstrations.delete(sessionId)
+	// ACT-CLINEMM-CONDITIONAL-TERMINAL-CLOSURE-01 (CTC-01/A1, A1.5): the trusted
+	// operator disposition authorization is released WITH the session binding,
+	// exactly like the incumbent qualification authorizations, so it can never
+	// transfer to another task, another obligation or a disposed binding.
+	clearOperatorDispositionAuthorizations(sessionId)
 	// ACT-CLINEMM-LOCAL-QUALIFICATION-AUTHORITY-INTEGRATION-01-C1 (LQAI-01-C1,
 	// W2): the host-authorized local qualification contract is released WITH
 	// the session binding, exactly like the demonstration authorization, so it
