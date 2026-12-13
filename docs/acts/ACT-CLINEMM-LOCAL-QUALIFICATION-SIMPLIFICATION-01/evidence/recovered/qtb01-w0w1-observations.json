@@ -1,0 +1,61 @@
+{
+  "workspace": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-apOlg6/qtb01-ws-pJV5jF",
+  "platform": "darwin",
+  "sandboxExecPresent": true,
+  "selectorDefault": "seatbelt-experimental",
+  "nestedSandboxApply": {
+    "status": 71,
+    "signal": null,
+    "stdout": "",
+    "stderr": "sandbox-exec: sandbox_apply: Operation not permitted\n"
+  },
+  "defaultComposition": {
+    "threw": false,
+    "state": "spawn_failed",
+    "signal": "sandbox-unavailable: opt-in seatbelt-experimental but no backend resolved",
+    "stdout": "",
+    "stderr": ""
+  },
+  "classicControl": {
+    "state": "exited",
+    "exitCode": 0,
+    "stdout": "qtb01-control\n",
+    "stderr": ""
+  },
+  "capability": {
+    "readonlyRoots": [],
+    "writableRoots": [
+      "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-apOlg6/qtb01-ws-pJV5jF"
+    ],
+    "denyReadSubpaths": [],
+    "network": "deny",
+    "environment": {
+      "mode": "sanitized",
+      "allow": [
+        "CLICOLOR",
+        "FORCE_COLOR",
+        "GIT_PAGER",
+        "GIT_TERMINAL_PROGRESS",
+        "LANG",
+        "LANGUAGE",
+        "LC_ALL",
+        "LSCOLORS",
+        "NO_COLOR",
+        "PAGER",
+        "PATH",
+        "TERM"
+      ]
+    },
+    "cwd": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-apOlg6/qtb01-ws-pJV5jF"
+  },
+  "profileRules": {
+    "length": 1393,
+    "denyDefault": true,
+    "broadReadAllow": true,
+    "credentialReadDeny": true,
+    "workspaceWriteAllow": true,
+    "networkDeny": true,
+    "processExec": true,
+    "processFork": true
+  }
+}

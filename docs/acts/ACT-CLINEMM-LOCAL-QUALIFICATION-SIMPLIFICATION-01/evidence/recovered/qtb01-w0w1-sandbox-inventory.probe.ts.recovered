@@ -1,0 +1,132 @@
+/**
+ * QTB-01 W0/W1 probe (ACT-CLINEMM-QUALIFICATION-TRUST-BOUNDARY-RECON-01).
+ * READ-ONLY DIAGNOSTIC; never ships in the extension bundle.
+ * Measures the REAL production seams and writes the observations to
+ * $QTB01_W0W1_OUT (JSON + exact SBPL bytes).
+ */
+import { spawnSync } from "node:child_process"
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { afterAll, beforeAll, describe, expect, it } from "vitest"
+import { generateSeatbeltProfile } from "../../../../../sdk/packages/core/src/runtime/sandbox/macos/seatbelt-profile"
+import { CommandJobManager } from "../command-job-manager"
+import { buildExperimentalReconCapability, resolveExperimentalSandboxMode } from "../sandbox-policy"
+
+const OUT_DIR = process.env.QTB01_W0W1_OUT ?? join(process.cwd(), "qtb01-w0w1-out")
+const observations: Record<string, unknown> = {}
+let workspace: string
+
+beforeAll(() => {
+	mkdirSync(OUT_DIR, { recursive: true })
+	workspace = mkdtempSync(join(tmpdir(), "qtb01-ws-"))
+	observations.workspace = workspace
+	observations.platform = process.platform
+	observations.sandboxExecPresent = existsSync("/usr/bin/sandbox-exec")
+})
+
+afterAll(() => {
+	writeFileSync(join(OUT_DIR, "w0w1-observations.json"), `${JSON.stringify(observations, null, 2)}\n`)
+})
+
+describe("QTB-01 W0/W1: production sandbox inventory", () => {
+	it("1. production selector default", () => {
+		const mode = resolveExperimentalSandboxMode({} as NodeJS.ProcessEnv)
+		observations.selectorDefault = mode
+		observations.selectorOff = resolveExperimentalSandboxMode({ CLINEMM_EXPERIMENTAL_SANDBOX: "off" } as NodeJS.ProcessEnv)
+		expect(mode).toBe("seatbelt-experimental")
+	})
+
+	it("2. nested seatbelt apply (substrate fact, recorded not asserted)", () => {
+		const probe = spawnSync("/usr/bin/sandbox-exec", ["-p", "(version 1)(allow default)", "/bin/echo", "ok"], {
+			encoding: "utf8",
+			timeout: 5_000,
+		})
+		observations.nestedSandboxApply = {
+			status: probe.status,
+			signal: probe.signal,
+			stdout: probe.stdout,
+			stderr: probe.stderr,
+		}
+		expect(probe).toBeDefined()
+	})
+
+	it("3. default production composition: real CommandJobManager.start", async () => {
+		delete process.env.CLINEMM_EXPERIMENTAL_SANDBOX
+		const manager = new CommandJobManager({ experimentalSandboxWorkspaceRoots: [workspace] })
+		try {
+			let outcome: Record<string, unknown>
+			try {
+				const started = await manager.start({
+					command: "/bin/echo qtb01-default",
+					cwd: workspace,
+					waitBudgetMs: 10_000,
+					executionDeadlineMs: 10_000,
+				})
+				outcome = {
+					threw: false,
+					state: started.state,
+					exitCode: started.exitCode,
+					signal: started.signal,
+					stdout: started.stdout,
+					stderr: started.stderr,
+				}
+			} catch (error) {
+				outcome = {
+					threw: true,
+					name: error instanceof Error ? error.name : typeof error,
+					message: error instanceof Error ? error.message : String(error),
+				}
+			}
+			observations.defaultComposition = outcome
+			expect(outcome).toBeDefined()
+		} finally {
+			await manager.dispose()
+		}
+	})
+
+	it("4. control: break-glass classic path executes", async () => {
+		process.env.CLINEMM_EXPERIMENTAL_SANDBOX = "off"
+		const manager = new CommandJobManager({ experimentalSandboxWorkspaceRoots: [workspace] })
+		try {
+			const started = await manager.start({
+				command: "/bin/echo qtb01-control",
+				cwd: workspace,
+				waitBudgetMs: 10_000,
+				executionDeadlineMs: 10_000,
+			})
+			observations.classicControl = {
+				state: started.state,
+				exitCode: started.exitCode,
+				stdout: started.stdout,
+				stderr: started.stderr,
+			}
+			expect(started.state).toBe("exited")
+			expect(started.exitCode).toBe(0)
+			expect(started.stdout).toContain("qtb01-control")
+		} finally {
+			delete process.env.CLINEMM_EXPERIMENTAL_SANDBOX
+			await manager.dispose()
+		}
+	})
+
+	it("5. exact production SBPL bytes for workspace-scoped capability", () => {
+		const credentialCanary = join(workspace, "credential-canary-dir")
+		const capability = buildExperimentalReconCapability({ cwd: workspace, workspaceRoots: [workspace] })
+		const profile = generateSeatbeltProfile(capability, { denyReadSubpaths: [credentialCanary] })
+		writeFileSync(join(OUT_DIR, "workspace-scoped.sbpl"), profile)
+		observations.capability = capability
+		observations.profileRules = {
+			length: profile.length,
+			denyDefault: profile.includes("(deny default)"),
+			broadReadAllow: profile.includes("(allow file-read*)"),
+			credentialReadDeny: profile.includes(`(deny file-read* (subpath "${credentialCanary}"))`),
+			workspaceWriteAllow: profile.includes("(allow file-write*"),
+			networkDeny: profile.includes("(deny network*)"),
+			processExec: profile.includes("(allow process-exec)"),
+			processFork: profile.includes("(allow process-fork)"),
+		}
+		expect(profile).toContain("(deny default)")
+		expect(profile).toContain(`(deny file-read* (subpath "${credentialCanary}"))`)
+	})
+})
