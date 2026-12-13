@@ -13153,9 +13153,33 @@ export class AgentRuntime {
 		// field, result field, metadata bag or copied observation can supply
 		// it, and a tool that was not registered as the native observation
 		// producer yields `undefined` — which grants no awaiting credit.
-		const delegatedWait = readDelegatedWaitObservationProducer(
-			prepared.tool,
-		)?.takeDelegatedWaitObservation(prepared.toolCall.toolCallId);
+		// OBSERVATION FAILURE ISOLATION (A2/W2).
+		//
+		// This read is an OBSERVATION, not a control-plane step. Two
+		// consequences follow, and both are load-bearing:
+		//
+		//   - a FAILING or missing observation must never affect ordinary
+		//     tool-result delivery. Without the boundary below, a producer
+		//     binding that throws (any registered producer, not only the
+		//     native one) rejects out of this point and turns a completed
+		//     tool result into a failed run — an observation acquiring
+		//     control-plane authority over the tool call it observed;
+		//   - a FAILING observation must grant no awaiting authority.
+		//     `undefined` is "not established", which is exactly what an
+		//     observation that could not be read has established.
+		//
+		// `observeExecutionRoundToolCall` below already carries the same
+		// "never throws" discipline for the classification it performs; the
+		// receipt read is brought inside that same boundary here rather than
+		// given a second, parallel contract.
+		let delegatedWait: DelegatedWaitObservation | undefined;
+		try {
+			delegatedWait = readDelegatedWaitObservationProducer(
+				prepared.tool,
+			)?.takeDelegatedWaitObservation(prepared.toolCall.toolCallId);
+		} catch {
+			delegatedWait = undefined;
+		}
 		this.observeExecutionRoundToolCall(
 			prepared.toolCall.toolName,
 			prepared.input,
