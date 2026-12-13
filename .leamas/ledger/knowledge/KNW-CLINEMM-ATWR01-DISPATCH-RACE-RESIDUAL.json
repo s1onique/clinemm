@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "KNW-CLINEMM-ATWR01-DISPATCH-RACE-RESIDUAL",
+  "title": "ATWR-01 dispatch-race residual is host-interface scoped, not a production admission window",
+  "summary": "Production LocalRuntimeHost.pendingPrompts.list returns synchronously and delete wraps the SYNCHRONOUS PendingPromptsController.delete mutation, so a supersession removes the queued wake in the same JavaScript turn and admission has nothing to consume (ATWR-01L: zero model invocations, no injected deferral). ATWR-01K keeps a truthful-acknowledgement obligation only for a host whose deletion genuinely crosses an asynchronous transport boundary (RPC/mirror), where the entry is still queued at admission. No admission gate or synchronization machinery is justified until live evidence shows redundant inference through such a host.",
+  "relative_path": "apps/vscode/src/sdk/__tests__/async-terminal-wake-reconciliation01.atwr01.test.ts",
+  "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-ASYNC-TERMINAL-WAKE-RECONCILIATION-01",
+  "revision": 1
+}

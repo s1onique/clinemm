@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVD-CLINEMM-ATWR01-C3-ACK-CRIT1",
+  "kind": "file",
+  "title": "ATWR-01G/01H/01I asynchronous deletion acknowledgement witnesses (confirmed removal, non-throwing refusal, negative outcome)",
+  "relative_path": "apps/vscode/src/sdk/__tests__/async-terminal-wake-reconciliation01.atwr01.test.ts",
+  "sha256": "3c2d9ed117dd255bbbff4c30269e5650a331de43e8ef4165cc1f66fbac24a9fc",
+  "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-ASYNC-TERMINAL-WAKE-RECONCILIATION-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "criterion": "A definitive discarded acknowledgement requires a confirmed host removal (removed: true); a rejected, declined or already-consumed deletion is refused non-throwingly and settles no wake authority.",
+  "byte_size": 54606,
+  "source_head": "fe61bba0f",
+  "verified": true
+}

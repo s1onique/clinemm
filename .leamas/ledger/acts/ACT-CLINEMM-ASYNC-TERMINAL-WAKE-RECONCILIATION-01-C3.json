@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-ASYNC-TERMINAL-WAKE-RECONCILIATION-01-C3",
+  "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-ASYNC-TERMINAL-WAKE-RECONCILIATION-01",
+  "item_ids": [
+    "EPIC-CLINEMM-IECR/ACT-CLINEMM-ASYNC-TERMINAL-WAKE-RECONCILIATION-01"
+  ],
+  "title": "Correct the qualification claim and establish unconditional obsolete-wake prevention on the production host surface",
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "ACCEPTED_WITH_NONBLOCKING_RESIDUE",
+  "retained_obligation": "pending",
+  "note": "Review verdict PASS_WITH_NONBLOCKING_RESIDUE accepted the /C2 correction. /C3 (fe61bba0f) establishes that the one-invocation dispatch-race result came from an injected deferred-deletion host shape, not the production contract: the real LocalRuntimeHost.pendingPrompts surface applies the removal in the supersession turn, witnessed by ATWR-01L at zero invocations."
+}

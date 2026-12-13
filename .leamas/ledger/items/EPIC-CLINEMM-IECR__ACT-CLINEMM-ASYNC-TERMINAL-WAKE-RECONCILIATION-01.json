@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-IECR",
+  "item_id": "ACT-CLINEMM-ASYNC-TERMINAL-WAKE-RECONCILIATION-01",
+  "title": "ATWR-01 — reconcile obsolete terminal wakes before admission (asynchronous listing and deletion acknowledgement)",
+  "summary": "Absorb the asynchronous session-host contract in the dual-delivery wake arbitration: await the applicable listing, honour the authoritative deletion outcome, keep exact whole-line wake identity, and establish whether an already-settled terminal observation can still authorize a redundant model wake.",
+  "kind": "task",
+  "lifecycle": "closed",
+  "acceptance": "accepted",
+  "priority": "P1",
+  "evidence_quality": "verified",
+  "revision": 7,
+  "acceptance_criteria": [
+    "A definitive discarded acknowledgement requires a confirmed host removal (removed: true); a rejected, declined or already-consumed deletion is refused non-throwingly and settles no wake authority.",
+    "Wake identity is the exact Job: \u003cjobId\u003e line, so a distinct longer job identity can never be discarded by a shorter prefix.",
+    "A confirmed-obsolete wake produces zero model invocations on the production session-host surface."
+  ],
+  "evidence": [
+    {
+      "evidence_id": "EVD-CLINEMM-ATWR01-C3-PROD-RACE-CRIT3",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "A confirmed-obsolete wake produces zero model invocations on the production session-host surface."
+    },
+    {
+      "evidence_id": "EVD-CLINEMM-ATWR01-C3-ACK-CRIT1",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "A definitive discarded acknowledgement requires a confirmed host removal (removed: true); a rejected, declined or already-consumed deletion is refused non-throwingly and settles no wake authority."
+    },
+    {
+      "evidence_id": "EVD-CLINEMM-ATWR01-C3-IDENTITY-CRIT2",
+      "quality": "verified",
+      "class": "structural",
+      "criterion": "Wake identity is the exact Job: \u003cjobId\u003e line, so a distinct longer job identity can never be discarded by a shorter prefix."
+    }
+  ],
+  "accepted_by": "ACT-CLINEMM-ASYNC-TERMINAL-WAKE-RECONCILIATION-01-C3",
+  "acceptance_basis": "ATWR-01/C2 correction accepted under the operator review verdict PASS_WITH_NONBLOCKING_RESIDUE; /C3 (fe61bba0f) establishes the production admission contract at zero invocations (ATWR-01L) and scopes the residual to asynchronous host shapes; 19/19 ATWR suite and dedicated typecheck exit 0.",
+  "acceptance_source_head": "fe61bba0f",
+  "correction_actor": "ACT-CLINEMM-ASYNC-TERMINAL-WAKE-RECONCILIATION-01-C3",
+  "correction_note": "Withdrawn: this evidence record carries no criterion association; its artifact and digest are conserved by EVD-CLINEMM-ATWR01-C3-PROD-RACE-CRIT3, which is associated with the zero-invocation criterion."
+}

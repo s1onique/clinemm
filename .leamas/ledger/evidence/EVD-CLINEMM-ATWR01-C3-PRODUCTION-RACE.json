@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVD-CLINEMM-ATWR01-C3-PRODUCTION-RACE",
+  "kind": "file",
+  "title": "ATWR-01L production-surface race witness: 0 model invocations, 19/19 suite, dedicated typecheck clean (commit fe61bba0f)",
+  "relative_path": "apps/vscode/src/sdk/__tests__/async-terminal-wake-reconciliation01.atwr01.test.ts",
+  "sha256": "3c2d9ed117dd255bbbff4c30269e5650a331de43e8ef4165cc1f66fbac24a9fc",
+  "item_id": "EPIC-CLINEMM-IECR/ACT-CLINEMM-ASYNC-TERMINAL-WAKE-RECONCILIATION-01",
+  "quality": "verified",
+  "revision": 2,
+  "class": "structural",
+  "byte_size": 54606,
+  "source_head": "fe61bba0f",
+  "verified": true
+}
