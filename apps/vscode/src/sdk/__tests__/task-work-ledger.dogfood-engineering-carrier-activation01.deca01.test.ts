@@ -283,17 +283,82 @@ describe("DECA-01 W3 — conservation controls", () => {
 		// The scope establishes the CARRIER; it does not create a task requirement.
 		expect(policy.taskQualificationRequirement?.requirement).toBe(TWL_QUALIFICATION_NONE)
 	})
-	test("a conversational (non-eligible) task gains no mandate even in an applicable workspace", () => {
+	/**
+	 * DECA-01-C2 — THE BOUNDED SCOPE DISCRIMINATOR.
+	 *
+	 * The arm this replaces passed `engineeringTaskEligible: false` BY HAND and
+	 * called the result "a conversational task". That input is not something
+	 * production can supply: both production seams derive the eligibility input
+	 * from the effective policy alone
+	 * (`engineeringTaskEligible: sessionExecutionPolicy.taskWorkLedger.enabled`
+	 * in `VscodeSessionHost.prepareStartSessionInput`, and the same composition
+	 * bound by `SdkTaskStartCoordinator.initTask`), and neither seam consumes the
+	 * task text, a mode-only statement or any intent signal. A hand-supplied
+	 * `false` therefore witnessed the RESOLVER's input contract, not a
+	 * production state.
+	 *
+	 * This arm exercises the production state instead: the same host
+	 * composition both seams run, with a CONVERSATIONAL objective, reaching the
+	 * REAL identity boundary. The observed outcome is the scope decision the
+	 * correction records:
+	 *
+	 *   DOGFOOD_SCOPE=WORKSPACE_SCOPED
+	 *   CONVERSATIONAL_TASK_EXCLUSION=NOT_ESTABLISHED
+	 *
+	 * i.e. an applicable dogfood workspace establishes the carrier for a
+	 * conversational activation too. No intent classifier and no new eligibility
+	 * authority is introduced here; this only stops the suite from asserting a
+	 * production state that does not exist.
+	 */
+	test("PRODUCTION PATH: a conversational activation in an applicable dogfood workspace reaches the carrier (scope is workspace-scoped, no conversational exclusion)", async () => {
+		process.env[RUNTIME_PROFILE] = "dogfood"
+		const identity = { providerId: "deepseek", modelId: "deepseek-chat" }
+		const { policy, activation } = productionComposition(identity, [REPO_ROOT])
+		// Production supplies exactly this: the carrier, never a task-intent bit.
+		expect(policy.taskWorkLedger.enabled).toBe(true)
+		expect(activation.source).toBe("dogfood_profile_default")
+
+		const sessionId = "session-deca01-c2-conversational"
+		process.env.CLINE_DIR = path.join(tempDir("deca01-c2-cline-"), ".cline")
+		bindSessionExecutionPolicy(sessionId, policy)
+		const binding = await attachTaskWorkLedgerForStartedSession({
+			sessionId,
+			// A conversational request — not an engineering task.
+			objective: "Hi! Which model are you running on today?",
+			mode: "act",
+			sessionsDir: tempDir("deca01-c2-sessions-"),
+			workspaceRoots: [REPO_ROOT],
+			qualificationExecutor: manager(),
+			providerId: identity.providerId,
+			modelId: identity.modelId,
+			taskQualificationRequirement: activation.requirement,
+			localQualificationContract: activation.contract as never,
+		})
+		expect(binding).not.toBeNull()
+		openedSessions.add(sessionId)
+		// The conversational activation DID reach the carrier composition: the
+		// requirement is committed into its own ledger model.
+		const model = (binding as NonNullable<typeof binding>).coordinator.model() as unknown as Record<string, unknown>
+		expect(model.qualificationRequirement).toBe(TWL_QUALIFICATION_EXECUTABLE_REQUIRED)
+	})
+
+	/**
+	 * The RESOLVER's own input contract, kept as a labelled unit-level control.
+	 * It is NOT a production state (nothing in production passes `false` while
+	 * the carrier is established) and it is deliberately not named after a task
+	 * kind any more.
+	 */
+	test("INPUT CONTROL (not production): the activation resolver honours an explicit ineligible input", () => {
 		process.env[RUNTIME_PROFILE] = "dogfood"
 		const { policy } = productionComposition({ providerId: "deepseek", modelId: "deepseek-chat" }, [REPO_ROOT])
 		expect(policy.taskWorkLedger.enabled).toBe(true)
-		const conversational = resolveLocalQualificationActivation({
+		const ineligible = resolveLocalQualificationActivation({
 			workspaceRoots: [REPO_ROOT],
 			engineeringTaskEligible: false,
 		})
-		expect(conversational.source).toBe("task_not_eligible")
-		expect(conversational.requirement).toBe(TWL_QUALIFICATION_NONE)
-		expect(conversational.contract).toBeUndefined()
+		expect(ineligible.source).toBe("task_not_eligible")
+		expect(ineligible.requirement).toBe(TWL_QUALIFICATION_NONE)
+		expect(ineligible.contract).toBeUndefined()
 	})
 
 	test("an unrelated repository receives neither the carrier nor a ClineMM-specific check", () => {
@@ -331,7 +396,20 @@ describe("DECA-01 W3 — conservation controls", () => {
 		expect(resolved.source).toBe("host_task_authorization")
 	})
 
-	test("the seatbelt refusal stays fail-closed: a committed requirement with no carrier is refused", async () => {
+	/**
+	 * DECA-01-C2 — WITNESS CORRECTION. This arm was described as "the seatbelt
+	 * refusal". What it actually exercises is the INCUMBENT CARRIERLESS-
+	 * REQUIREMENT REFUSAL (EQI-03, W0): an explicit qualification requirement
+	 * whose ledger carrier is disabled has no enforcement mechanism, so the
+	 * identity boundary refuses admission and records
+	 * `TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER`. It is not a
+	 * sandbox / seatbelt refusal and no sandbox harness is involved — the
+	 * refusal conservation itself is already witnessed by the incumbent
+	 * `task-work-ledger.executable-qualification-operator-activation01.eqi02c1`
+	 * and `task-work-ledger.executable-qualification-trust-boundary01.eqi03`
+	 * suites, which are reused (not duplicated) as the substrate evidence.
+	 */
+	test("carrierless-requirement refusal: an explicit qualification requirement with no ledger carrier is refused at the identity boundary", async () => {
 		process.env[RUNTIME_PROFILE] = "dogfood"
 		process.env[LEDGER_SWITCH] = "0"
 		const carrierless = resolveEffectiveExecutionPolicy({
