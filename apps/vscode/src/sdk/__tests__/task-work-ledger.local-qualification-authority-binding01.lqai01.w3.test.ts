@@ -72,6 +72,7 @@ async function openLedger(
 		sessionId,
 		taskId: sessionId,
 		objective: "Carry out the requested engineering task and report what was observed.",
+		completionCondition: null,
 		sessionsDir: f.sessionsDir,
 		workspaceRoots: [f.workspace],
 		qualificationRequirement: requirement,
