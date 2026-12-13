@@ -1,0 +1,242 @@
+CSQ-TC-01 WITNESS RESULTS
+=========================
+ACT-CLINEMM-COMMITTED-SUBJECT-TRUST-CONTRACT-01
+All outputs below are ACTUAL command output observed in this session. Nothing is paraphrased
+into a stronger claim than the command produced.
+
+--------------------------------------------------------------------------
+W0.1  ENTRY IDENTITY
+--------------------------------------------------------------------------
+$ git rev-parse --show-toplevel
+/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm
+$ git branch --show-current
+main
+$ git rev-parse HEAD
+b70b3fd44b4148cc1c3d7cc65347fd3caa68f643
+$ git rev-parse 'HEAD^{tree}'
+32b7f362be06acd3f36ddf11d1c9f8e49ec7f69e
+$ git rev-parse --show-object-format
+sha1
+$ git replace -l
+(empty)
+$ git status --porcelain=v1 --untracked-files=all
+(empty)
+$ git stash list
+stash@{0}: On main: daf01-wip
+stash@{1}: WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02: repair the cross-layer type dependency
+
+RESULT: ENTRY_HEAD == REFERENCE_ENTRY_HEAD b70b3fd44b4148cc1c3d7cc65347fd3caa68f643.
+No history advancement, no replacement refs, clean tracked worktree, both protected
+stashes present by object identity.
+
+--------------------------------------------------------------------------
+W0.2  CANONICAL GATE DEFINITION AT ENTRY (read from the commit, not the worktree)
+--------------------------------------------------------------------------
+$ git --no-replace-objects cat-file -p b70b3fd44:apps/vscode/package.json | grep check-types
+634:  "check-types": "bun run protos && bunx tsc --noEmit && bun run check-types:compat && cd webview-ui && bunx tsc --noEmit",
+635:  "check-types:compat": "bunx tsc --project tsconfig.vscode-compat.json --noEmit",
+
+$ node scripts/build-proto.mjs        (the `protos` script)
+   imports ./file-utils.mjs, ./generate-host-bridge-client.mjs, ./generate-protobus-setup.mjs
+   and invokes `biome format --config-path ./biome.jsonc ...`
+
+GATE_CLOSURE_BLOB_OIDS_AT_ENTRY:
+  2b045d4b7237858e47e7fa79515fd28fa61d5e33  apps/vscode/package.json
+  56ad8d131ae91bb54684ddbf30972b25352668ed  apps/vscode/scripts/build-proto.mjs
+  166e5bfdd13cc33139c442391fb6078890272a5e  apps/vscode/scripts/generate-host-bridge-client.mjs
+  1782527c81c9d8c10fabd9477089596e6e25f4bf  apps/vscode/scripts/generate-protobus-setup.mjs
+  1fb4e3dc3153728b82b69d5cdf463d6714dfa175  apps/vscode/scripts/file-utils.mjs
+  80dbc2a1b20c7d263f5671ece6fe726debff958a  apps/vscode/biome.jsonc
+  e47481bfa3046ac76a24b573c295f865f0db1906  apps/vscode/bunfig.toml
+  ba11fec354b6954be91bf19d4af120e4e3d760b2  apps/vscode/tsconfig.json
+  6c17711b221b9488749c0f513aa85e1b01930255  apps/vscode/tsconfig.vscode-compat.json
+  dbd74d2ff4e2eb7b2c98070189f564b98f4b934c  apps/vscode/webview-ui/tsconfig.json
+  8599929abc7282faa8e40dfb7b58e0844aff11db  apps/vscode/webview-ui/tsconfig.app.json
+  1ae3865984daa7546faacdabd424edff67b92a23  apps/vscode/webview-ui/tsconfig.node.json
+  3a41715eaa6d12ada18c2762af7241c13b5c4206  apps/vscode/webview-ui/package.json
+  2f4226e599f1d2e305fb19d893b9c61929c721da  apps/vscode/proto        (26 tracked .proto files)
+  66d28fc0b2c4be0fdc895c5d164b1777c4685614  bun.lock                (dependency identity, separate)
+
+RESULT: the gate definition is unchanged from the CSQ-01 baseline; its closure is the 14
+inputs enumerated above.
+
+--------------------------------------------------------------------------
+W0.4  CANONICAL BASELINE GATE EXECUTION (incumbent worktree)
+--------------------------------------------------------------------------
+$ cd apps/vscode && bun run check-types
+...
+Formatted 344 files in 55ms. Fixed 1 file.
+$ bunx tsc --project tsconfig.vscode-compat.json --noEmit
+EXIT=0
+
+RESULT: baseline gate PASSES at ENTRY_HEAD in the incumbent worktree.
+
+--------------------------------------------------------------------------
+W3  NEGATIVE SUBJECT (genuine committed defect) - CSQ-01's negative reproduced
+--------------------------------------------------------------------------
+$ git worktree add --detach /tmp/csq-tc01-neg fc1cbf40
+fc1cbf400f2dac9152e0178d7c2103e87b36a05a   tree 385032ae5729862f7b03b14296144b1e5d0aebf6
+$ cd /tmp/csq-tc01-neg/apps/vscode && bun run check-types
+src/sdk/task-work-ledger/executable-qualification-producer.ts(349,3): error TS2322:
+    Type 'number' is not assignable to type 'TWLExecutableQualificationProfile'.
+src/sdk/w-carrier-runtime-trace-bridge.ts(75,8): error TS2307:
+    Cannot find module '../../../../sdk/packages/agents/dist/internal-w-trace.js'
+    or its corresponding type declarations.
+NEG_EXIT=2
+
+RESULT: EXIT 2, matching CSQ-01's reported TS2322 exactly. The TS2307 is the generated-input
+signal investigated in W3.5 below.
+
+NOTE: an earlier attempt with the malformed invocation `bun --cwd apps/vscode run check-types`
+produced a usage dump and NEG_EXIT=0. That was a shell/invocation error, NOT a gate result,
+and is recorded here so the discarded run is not mistaken for evidence.
+
+--------------------------------------------------------------------------
+W3.5  GENERATED-INPUT PROVENANCE  ->  THE DECISIVE FINDING
+--------------------------------------------------------------------------
+(a) The two compiler passes resolve the SAME specifier against DIFFERENT artifacts.
+    $ cd apps/vscode && bunx tsc --noEmit --traceResolution | grep '@cline/shared'
+      BASE pass:
+        Found 'package.json' at .../apps/vscode/node_modules/@cline/shared/package.json
+        File '.../apps/vscode/node_modules/@cline/shared/dist/index.d.ts' exists
+            - use it as a name resolution result.
+    $ bunx tsc --project tsconfig.vscode-compat.json --noEmit --traceResolution | grep '@cline/shared'
+      COMPAT pass:
+        Module name '@cline/shared' was successfully resolved to
+            '.../sdk/packages/shared/src/index.ts'.
+
+    => BASE consumes a GITIGNORED build output; COMPAT consumes TRACKED source.
+
+(b) Gitignore status of the consumed artifacts:
+    $ git check-ignore -v sdk/packages/shared/dist/index.d.ts \
+          apps/vscode/src/generated/x.ts \
+          apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js
+      sdk/.gitignore:2:dist                        sdk/packages/shared/dist/index.d.ts
+      .gitignore:41:apps/vscode/src/generated/     apps/vscode/src/generated/x.ts
+      apps/vscode/elm/task-work-ledger/.gitignore:13:vendor/*.js  .../task-work-ledger.js
+
+(c) THE DIVERGENCE - the same commit, two materializations, two different results:
+    incumbent worktree  (gitignored sdk/packages/*/dist PRESENT)  -> EXIT 0
+    fresh detached worktree at the SAME commit (ABSENT)           -> EXIT 2
+        src/sdk/w-carrier-runtime-trace-bridge.ts(75,8): error TS2307:
+            Cannot find module '../../../../sdk/packages/agents/dist/internal-w-trace.js'
+
+    => The authorized gate is NOT a function of the committed subject alone.
+       I(C,G,E) is NOT establishable for the local isolation profile.
+
+(d) The canonical producer was attempted per W3.5 and ALSO fails in isolation:
+    $ cd /tmp/csq-tc01-probe-subject && bun run build:sdk
+      @cline/ui          error TS2688: Cannot find type definition file for 'react'.
+                         error TS2688: Cannot find type definition file for 'react-dom'.
+      @cline/llms        error: Could not resolve: "@cline/shared". Maybe you need to "bun install"?
+      @cline/policy-host error: Cannot find module '@marcbachmann/cel-js' from .../policy-host/dist/worker.mjs
+      BUILDSDK_EXIT=2
+
+    => The producer needs a workspace install; it is not self-sufficient.
+       This is exactly what CI supplies: bun install --frozen-lockfile -> bun run build:sdk
+       -> bun run ci:check-all, on a clean checkout of the exact SHA.
+
+    $ ls -d /tmp/csq-tc01-probe-subject/sdk/packages/*/dist
+      (no matches - absent)
+    $ ls -d <incumbent>/sdk/packages/*/dist
+      agents core llms policy-host sdk shared ui   (all seven present)
+
+CLASSIFICATION: GENERATED_INPUT_PROVENANCE_COMPLETE=NO
+                EXECUTION_INPUT_CLOSURE_SUPPORTED=NO (local profile)
+                STALE_GENERATED_ARTIFACT_DETECTION=NO (no incumbent mechanism)
+
+--------------------------------------------------------------------------
+W3.4  EXISTING CI AUTHORITY (read-only inspection; NO remote mutation)
+--------------------------------------------------------------------------
+$ git config --get remote.origin.url
+git@github.com:s1onique/clinemm.git
+$ gh auth status
+  X Failed to log in to github.com account alexclear (default)  - The token in default is invalid.
+    => NO usable gh credential was used. The repository is PUBLIC, so the REST reads below were
+       performed UNauthenticated over HTTPS. No credential was read, transmitted or stored.
+
+$ curl -s 'https://api.github.com/repos/s1onique/clinemm/actions/workflows'   -> HTTP 200
+      id 315726434  name ext-vscode-test  path .github/workflows/ext-vscode-test.yml
+
+Gate-bearing job (ext-vscode-test.yml :: "Quality Checks"):
+   runs-on ubuntu-latest
+   Setup Bun            bun-version 1.4.2
+   Install workspace    bun install --frozen-lockfile
+   Build SDK packages   bun run build:sdk
+   Assert sqlite native ...
+   Run Quality Checks   bun run ci:check-all
+      = bun run --parallel check-types check-types:c2-4-c-bridge check-types:c2-4-d-hub
+        check-types:c2-5-c4 check-types:b2po01 test:vitest test:vitest:c2-4-c-bridge
+        test:vitest:c2-4-d-hub test:vitest:b2po01 lint format
+
+AT ENTRY_HEAD b70b3fd4:
+$ gh run view 49076690863 --json ...
+  run      head_sha=b70b3fd4...  event=push  run_attempt=1  conclusion=failure
+  job      id=150962247400  name="Quality Checks"  conclusion=failure
+  step 7   "Run Quality Checks (Parallel)"  conclusion=failure
+
+RUN POPULATION:
+$ curl '.../actions/workflows/ext-vscode-test.yml/runs?per_page=100'
+  total_count = 836
+$ ...&status=success  ->  total_count = 4
+     30015275996 5b90bdcb895a1a0873a12045c0d6b77bf27c3676  success
+     30015205024 87c35e18e0f60bf262ebb687359954ab11c9045d  success
+     30015173679 19e340b0bcb90452170a4a54a576ea870476cfdc  success
+     30014460540 56fd526e1923f2546fa0aeb53a0dc6e7501e5061  success
+
+GATE CLOSURE AT THOSE SUCCESSFUL HEADS DIFFERS FROM THE ENTRY GATE:
+   5b90bdcb: package.json daf983e9... (entry 2b045d4b...)
+             tsconfig.json e3a43823... (entry ba11fec3...)
+             tsconfig.vscode-compat.json 8eae3aeb... (entry 6c17711b...)
+             ext-vscode-test.yml c599977c... (entry 9381ce92...)
+  => NO successful CI observation is applicable to the entry gate definition.
+
+AUTHENTIC OBSERVATION PRODUCED BY THE PROBE (unauthenticated HTTPS GET, no credential):
+$ bun run .../trust-contract-probe.mts ci-observation --slug s1onique/clinemm \
+      --run 49076690863 --digest 361439db...
+  {
+    "gateId": "apps/vscode:check-types",
+    "gateDefinitionDigest": "361439dbdc5ffdd32f5cb9a491b27f8f309574067a30b618dcd60d1d268c03a2",
+    "evaluatedCommit": "b70b3fd44b4148cc1c3d7cc65347fd3caa68f643",
+    "evaluatedTree": "32b7f362be06acd3f36ddf11d1c9f8e49ec7f69e",
+    "terminalOutcome": "failed",
+    "exitCode": null,
+    "provenance": "external_control_plane",
+    "platform": { "runId": 49076690863, "runAttempt": 1, "jobId": 150962247400,
+                  "jobName": "Quality Checks", "jobConclusion": "failure",
+                  "runConclusion": "failure", "retrievedOverHttps": true }
+  }
+
+RESULT: CI is a genuine independent execution authority and its observations are authentic and
+retrievable. The entry subject GENUINELY FAILED there. No fresh dispatch was attempted
+(remote_workflow_dispatch / push NOT AUTHORIZED by this ACT).
+
+--------------------------------------------------------------------------
+W2  INDEPENDENT GATE AUTHORIZATION (anchor-relative; the CSQ-01 fix)
+--------------------------------------------------------------------------
+$ bun run .../trust-contract-probe.mts contract
+  contractId            csqtc01.explicit-operator-subject.v1
+  taskId                ACT-CLINEMM-COMMITTED-SUBJECT-TRUST-CONTRACT-01
+  repositoryIdentity    /Volumes/.../clinemm/.git
+  entryCommit           fdd633521c399b93a9fd692d2a4aae42635d0abf
+  gateId                apps/vscode:check-types
+  gateAnchorRevision    fdd633521c399b93a9fd692d2a4aae42635d0abf
+  gateDefinitionDigest  361439dbdc5ffdd32f5cb9a491b27f8f309574067a30b618dcd60d1d268c03a2
+  authorizedExecutable  bun
+  authorizedArgv        ["run","check-types"]
+  executionProfile      host_process_spawn:detached-worktree:isolated-cwd
+
+CLOSURE IDENTITY, per-path (anchor fdd633521 vs ENTRY b70b3fd4): all 14 SAME.
+CLOSURE IDENTITY, per-path (anchor fdd633521 vs NEGATIVE fc1cbf40): all 14 SAME.
+
+GATE-SUBSTITUTION NEGATIVES (real commits):
+  f81f950b  package.json script "check-types": "true"
+            package.json blob eef6f1ab (entry 2b045d4b)
+            closure digest 193e3710a1898d04...  != anchor 361439dbdc5ffdd3...
+            => refused gate_not_authorized
+  c8c66cac  tsconfig.json "strict": true -> false
+            tsconfig.json blob 601a17bd (anchor ba11fec3)
+            => refused gate_not_authorized
+
+RESULT: a subject can modify the gate, but then its closure no longer equals the anchor's and
+D(G) fails. The implementation cannot silently select a weaker definition of its own gate.

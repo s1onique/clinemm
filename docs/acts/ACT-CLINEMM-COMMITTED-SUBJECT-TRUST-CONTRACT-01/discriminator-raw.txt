@@ -1,0 +1,182 @@
+=== OBSERVATIONS ===
+{
+  "positive": {
+    "gateId": "apps/vscode:check-types",
+    "gateDefinitionDigest": "361439dbdc5ffdd32f5cb9a491b27f8f309574067a30b618dcd60d1d268c03a2",
+    "evaluatedCommit": "b70b3fd44b4148cc1c3d7cc65347fd3caa68f643",
+    "evaluatedTree": "32b7f362be06acd3f36ddf11d1c9f8e49ec7f69e",
+    "terminalOutcome": "failed",
+    "exitCode": 2,
+    "provenance": "host_process_spawn",
+    "host": {
+      "argv": [
+        "bun",
+        "run",
+        "check-types"
+      ],
+      "cwd": "/tmp/csq-tc01-probe-subject",
+      "materializedTree": "32b7f362be06acd3f36ddf11d1c9f8e49ec7f69e",
+      "trackedDelta": 0
+    }
+  },
+  "negative": {
+    "gateId": "apps/vscode:check-types",
+    "gateDefinitionDigest": "361439dbdc5ffdd32f5cb9a491b27f8f309574067a30b618dcd60d1d268c03a2",
+    "evaluatedCommit": "fc1cbf400f2dac9152e0178d7c2103e87b36a05a",
+    "evaluatedTree": "385032ae5729862f7b03b14296144b1e5d0aebf6",
+    "terminalOutcome": "failed",
+    "exitCode": 2,
+    "provenance": "host_process_spawn",
+    "host": {
+      "argv": [
+        "bun",
+        "run",
+        "check-types"
+      ],
+      "cwd": "/tmp/csq-tc01-probe-negative",
+      "materializedTree": "385032ae5729862f7b03b14296144b1e5d0aebf6",
+      "trackedDelta": 0
+    }
+  }
+}
+
+=== DISCRIMINATORS ===
+A    genuine positive observation, nothing changed
+     changed=none
+     applicable=false
+     refusals=gate_failed
+     failed_conjuncts=P_gate_passed
+     note=provenance=host_process_spawn exit=2
+
+S1   exact authorized commit in admitted repository
+     changed=none
+     applicable=false
+     refusals=gate_failed
+     failed_conjuncts=P_gate_passed
+
+S2   valid unrelated commit in same repository
+     changed=task applicability
+     applicable=false
+     refusals=unauthenticated_observation,execution_profile_unsupported
+     failed_conjuncts=I_input_contract,U_observation_authority
+     note=unrelated commit 3c5cddc5 is a valid commit in this repository, but the contract does not admit it
+
+S3   commit claimed for a foreign repository
+     changed=repository identity
+     applicable=false
+     refusals=repository_mismatch,gate_failed
+     failed_conjuncts=A_task_subject,P_gate_passed
+     note=repository binding is enforced separately from commit-object identity
+
+S4   entry commit substituted as the subject
+     changed=subject identity
+     applicable=false
+     refusals=entry_commit_substituted,empty_implementation_delta,unauthenticated_observation,execution_profile_unsupported
+     failed_conjuncts=A_task_subject,I_input_contract,U_observation_authority
+
+S5   empty commit (tree identical to the entry tree)
+     changed=implementation delta
+     applicable=false
+     refusals=empty_implementation_delta,unauthenticated_observation,execution_profile_unsupported
+     failed_conjuncts=A_task_subject,I_input_contract,U_observation_authority
+     note=empty commit 9b5cc52d tree=72e02e7a
+
+S6   positive evidence for subject A presented for subject B
+     changed=observation identity
+     applicable=false
+     refusals=observation_subject_mismatch,gate_failed,execution_profile_unsupported
+     failed_conjuncts=I_input_contract,M_observation_identity,P_gate_passed
+     note=M(R,C,G) fails: the observation names a different commit
+
+S7   replacement subject B authorized; old evidence reused
+     changed=subject identity
+     applicable=false
+     refusals=observation_subject_mismatch,gate_failed,execution_profile_unsupported
+     failed_conjuncts=I_input_contract,M_observation_identity,P_gate_passed
+     note=fresh applicable evidence is REQUIRED for B; the A observation is not transferable
+
+G1   independently authorized gate, genuine pass
+     changed=none
+     applicable=false
+     refusals=gate_failed
+     failed_conjuncts=P_gate_passed
+
+G2   same gate, genuine implementation defect
+     changed=gate outcome
+     applicable=false
+     refusals=observation_subject_mismatch,gate_failed,execution_profile_unsupported
+     failed_conjuncts=I_input_contract,M_observation_identity,P_gate_passed
+     note=provenance=host_process_spawn exit=2
+
+G3   unrelated successful command offered as gate evidence
+     changed=gate identity
+     applicable=false
+     refusals=unauthenticated_observation,observation_gate_mismatch,execution_profile_unsupported
+     failed_conjuncts=I_input_contract,U_observation_authority,M_observation_identity
+
+G4   gate script replaced with unconditional success
+     changed=gate definition
+     applicable=false
+     refusals=gate_not_authorized,unauthenticated_observation,observation_gate_mismatch,execution_profile_unsupported
+     failed_conjuncts=D_independent_gate,I_input_contract,U_observation_authority,M_observation_identity
+     note=subject closure digest 193e3710a1898d04 vs anchor 361439dbdc5ffdd3
+
+G5   compiler configuration weakened (strict:true -> false)
+     changed=gate definition
+     applicable=false
+     refusals=gate_not_authorized,unauthenticated_observation,observation_gate_mismatch,execution_profile_unsupported
+     failed_conjuncts=D_independent_gate,I_input_contract,U_observation_authority,M_observation_identity
+     note=closure differences: apps/vscode/tsconfig.json: anchor ba11fec354b6954be91bf19d4af120e4e3d760b2 -> subject 601a17bdf9e3429ccbbd7d4096cc55321bd19161
+
+G6a  gate change explicitly reauthorized; fresh observation at new identity
+     changed=gate authorization
+     applicable=false
+     refusals=unauthenticated_observation,execution_profile_unsupported
+     failed_conjuncts=I_input_contract,U_observation_authority
+     note=new gate identity established; old evidence is NOT automatically applicable
+
+G6b  gate change reauthorized, but OLD evidence reused
+     changed=observation identity
+     applicable=false
+     refusals=observation_subject_mismatch,observation_gate_mismatch,gate_failed,execution_profile_unsupported
+     failed_conjuncts=I_input_contract,M_observation_identity,P_gate_passed
+     note=the old observation's gate digest no longer matches the new authorized identity
+
+B    necessity: subject identity changed
+     changed=subject identity
+     applicable=false
+     refusals=entry_commit_substituted,empty_implementation_delta,observation_subject_mismatch,gate_failed,execution_profile_unsupported
+     failed_conjuncts=A_task_subject,I_input_contract,M_observation_identity,P_gate_passed
+
+C    necessity: gate definition changed
+     changed=gate definition
+     applicable=false
+     refusals=unauthenticated_observation,observation_gate_mismatch,execution_profile_unsupported
+     failed_conjuncts=I_input_contract,U_observation_authority,M_observation_identity
+
+D    necessity: execution authority unauthenticated
+     changed=execution authority
+     applicable=false
+     refusals=unauthenticated_observation,execution_profile_unsupported
+     failed_conjuncts=I_input_contract,U_observation_authority
+     note=a constructed exitCode:0 carries NO authority
+
+E    necessity: task identity changed
+     changed=task identity
+     applicable=false
+     refusals=gate_failed
+     failed_conjuncts=P_gate_passed
+     note=the contract binds the task; a different task cannot reuse this contract
+
+F    necessity: generated-input provenance broken
+     changed=execution inputs
+     applicable=false
+     refusals=gate_failed,execution_profile_unsupported
+     failed_conjuncts=I_input_contract,P_gate_passed
+     note=materials whose tracked tree differs from the subject are not the subject
+
+G    necessity: actual gate outcome is a genuine non-pass
+     changed=gate outcome
+     applicable=false
+     refusals=observation_subject_mismatch,gate_failed,execution_profile_unsupported
+     failed_conjuncts=I_input_contract,M_observation_identity,P_gate_passed
