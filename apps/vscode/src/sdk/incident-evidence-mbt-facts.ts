@@ -1192,6 +1192,12 @@ const MBT_DECISION_HISTORY_KINDS: ReadonlySet<string> = new Set<string>([
 	// DROP every `recovery_delivery` record, so the established-opportunity
 	// evidence could never reach a reader even though the runtime produced it.
 	"recovery_delivery",
+	// ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1) — the
+	// bounded observer-boundary evaluation. Without this entry the export
+	// projection would DROP every observer record, so the identity-bound
+	// observer facts could never reach an incident bundle even though the
+	// runtime produced them.
+	"recovery_observer_evaluation",
 	"terminal_evaluation",
 	"terminal_application",
 ])
@@ -1538,6 +1544,20 @@ export function projectStagnationDecisionHistory(value: unknown): Array<Record<s
 			record.progressAccepted = progressAccepted
 		}
 
+		// ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1).
+		//
+		// THE BOUNDED OBSERVER VERDICTS. They are booleans, so they can carry
+		// no text. `attributableMessageHasText` with a matching attribution is
+		// the "attribution survived, the content did not" case, and
+		// `pendingAttemptCleared` reports the observer's own post-evaluation
+		// state rather than an assumed one.
+		for (const key of ["attributableMessageHasText", "pendingAttemptCleared"]) {
+			const verdict = ownValue(source, key)
+			if (typeof verdict === "boolean") {
+				record[key] = verdict
+			}
+		}
+
 		const transition = ownValue(source, "transition")
 		if (typeof transition === "string" && MBT_DECISION_HISTORY_TRANSITIONS.has(transition)) {
 			record.transition = transition
@@ -1554,6 +1574,17 @@ export function projectStagnationDecisionHistory(value: unknown): Array<Record<s
 			"effectiveUnproductiveRoundThreshold",
 			"effectiveMaxRecoveryInstructions",
 			"effectiveMaxTotalRecoveryInstructions",
+			// ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1).
+			//
+			// THE BOUNDED OBSERVER COUNTERS. They are finite numbers, so they
+			// can carry no text; the METADATA-INDEPENDENT content count is a
+			// distinct fact from the two attribution counts, and reporting all
+			// three is what lets a reader distinguish lost attribution from
+			// lost content.
+			"chargeIteration",
+			"instructionContentMatchCount",
+			"authorityMetadataMessageCount",
+			"attemptRefMatchCount",
 		]) {
 			const numeric = ownValue(source, key)
 			if (typeof numeric === "number" && Number.isFinite(numeric)) {
@@ -1634,6 +1665,24 @@ export function projectStagnationDecisionHistory(value: unknown): Array<Record<s
 				MBT_DECISION_HISTORY_PREPARATION_REQUEST_ID.test(modelRequestId))
 		) {
 			record.modelRequestId = modelRequestId
+		}
+
+		// ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1).
+		//
+		// THE INSPECTED MODEL REQUEST IDENTITY.
+		//
+		// It is the request the observer ACTUALLY inspected — reported whether
+		// or not the attempt was delivered — so an observation binds to an exact
+		// request identity instead of to a timestamp. It is validated against
+		// the SAME bounded preparation-identity shape, so a value outside that
+		// shape is DROPPED and can never become a covert channel for free-form
+		// text.
+		const inspectedModelRequestId = ownValue(source, "inspectedModelRequestId")
+		if (
+			typeof inspectedModelRequestId === "string" &&
+			MBT_DECISION_HISTORY_PREPARATION_REQUEST_ID.test(inspectedModelRequestId)
+		) {
+			record.inspectedModelRequestId = inspectedModelRequestId
 		}
 
 		// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W6).

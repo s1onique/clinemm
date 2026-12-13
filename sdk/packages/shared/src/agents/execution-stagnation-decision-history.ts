@@ -85,6 +85,26 @@ export type ExecutionStagnationDecisionRecordKind =
 	| "recovery_charge"
 	| "recovery_injection"
 	| "recovery_delivery"
+	/**
+	 * ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1).
+	 *
+	 * A BOUNDED OBSERVER-BOUNDARY EVALUATION: the observation facts the
+	 * request-inclusion observer actually read while evaluating ONE pending
+	 * recovery attempt at ONE assembled request.
+	 *
+	 * It is a SEPARATE kind from `recovery_injection` on purpose. The
+	 * injection record states the OUTCOME the runtime concluded; this record
+	 * states WHAT THE OBSERVER SAW that led to it — the inspected request
+	 * identity, the independently recomputed instruction-content matches,
+	 * the authority-metadata attribution counts and whether the attributable
+	 * message carried readable text.
+	 *
+	 * It is TEMPORARY diagnostic instrumentation with a removal trigger: it
+	 * is recorded ONLY while the observer-boundary probe is armed, and it is
+	 * removed together with its activation switch once the applicable
+	 * observation exists.
+	 */
+	| "recovery_observer_evaluation"
 	| "terminal_evaluation"
 	| "terminal_application";
 
@@ -402,6 +422,73 @@ export interface ExecutionStagnationDecisionRecord {
 	 * opaque digest, so privacy is preserved.
 	 */
 	readonly observedInstructionDigest?: string;
+	/**
+	 * ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1).
+	 *
+	 * THE CHARGE ITERATION.
+	 *
+	 * The runtime iteration the recovery attempt was CHARGED at. The record's
+	 * own `iteration` is the iteration the OBSERVER evaluated the assembled
+	 * request at, so the two are DISTINCT facts and can be compared.
+	 */
+	readonly chargeIteration?: number;
+	/**
+	 * ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1).
+	 *
+	 * THE INSPECTED MODEL REQUEST IDENTITY.
+	 *
+	 * The request identity the observer ACTUALLY inspected. It is reported
+	 * whether or not the attempt was delivered, so an observation can be
+	 * bound to the exact assembled request — not to a timestamp and not to
+	 * the identity an earlier delivered attempt happened to carry.
+	 *
+	 * It is a bounded opaque identity (`req_` + a producer-minted suffix),
+	 * never free-form text.
+	 */
+	readonly inspectedModelRequestId?: string;
+	/**
+	 * ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1).
+	 *
+	 * HOW MANY MESSAGES CARRY THE PREPARED INSTRUCTION CONTENT.
+	 *
+	 * Counted by RE-COMPUTING the canonical text digest of every message's
+	 * readable text and comparing it against the PREPARATION digest. The
+	 * metadata is deliberately NOT consulted, so correct content with a lost
+	 * attribution is a distinct observation from absent content.
+	 */
+	readonly instructionContentMatchCount?: number;
+	/**
+	 * ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1).
+	 *
+	 * HOW MANY MESSAGES CARRY THE RECOVERY AUTHORITY METADATA.
+	 */
+	readonly authorityMetadataMessageCount?: number;
+	/**
+	 * ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1).
+	 *
+	 * HOW MANY MESSAGES MATCH THE EXACT PENDING ATTEMPT REFERENCE (with the
+	 * authority metadata present).
+	 */
+	readonly attemptRefMatchCount?: number;
+	/**
+	 * ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1).
+	 *
+	 * WHETHER THE SELECTED ATTRIBUTABLE MESSAGE CONTAINS READABLE TEXT.
+	 *
+	 * `false` with a matching attribution is the "attribution survived, the
+	 * content did not" case; it is NEVER reported as a content match.
+	 */
+	readonly attributableMessageHasText?: boolean;
+	/**
+	 * ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1).
+	 *
+	 * WHETHER THE PENDING ATTEMPT WAS CLEARED BY THIS EVALUATION.
+	 *
+	 * It is read from the observer's own post-evaluation state, so a retained
+	 * pending attempt is distinguishable from a cleared one instead of being
+	 * assumed.
+	 */
+	readonly pendingAttemptCleared?: boolean;
 	/**
 	 * Whether the terminal stop was actually applied.
 	 */

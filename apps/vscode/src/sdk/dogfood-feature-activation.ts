@@ -74,6 +74,17 @@ export const TWL_PROGRESS_SENSITIVE_RENEWAL_FEATURE_ID = "twl-progress-sensitive
 export const AUTONOMOUS_EXECUTION_RESOURCE_GRANT_FEATURE_ID = "autonomous-execution-resource-grant"
 
 /**
+ * ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1) — the
+ * feature identity of the bounded, temporary recovery-observer capture.
+ *
+ * Its activation is resolved by the SAME registry as every other selector, so
+ * the dogfood profile activates it with no environment variable of its own.
+ * The capability remains REACHABILITY: the capture is observational, and the
+ * runtime still decides, on its own pending-attempt state, whether to observe.
+ */
+export const RECOVERY_OBSERVER_BOUNDARY_CAPTURE_FEATURE_ID = "recovery-observer-boundary-capture"
+
+/**
  * The activation decisions the registry produced.
  *
  * `armed` is the EFFECTIVE activation decision: true when the shadow is to
@@ -110,6 +121,22 @@ export interface DogfoodFeatureActivationState {
 	 * with no operator limits grants nothing at all.
 	 */
 	readonly autonomousExecutionResourceGrant: boolean
+	/**
+	 * ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1).
+	 *
+	 * Whether the BOUNDED RECOVERY-OBSERVER CAPTURE is armed.
+	 *
+	 * It is REACHABILITY, never authority: the runtime still evaluates only a
+	 * pending recovery attempt at the request-assembly boundary, and the
+	 * captured facts are observational. Enabling it cannot change a recovery
+	 * decision, an opportunity, a terminal classification, an invocation or a
+	 * completion outcome.
+	 *
+	 * A dogfood launch arms it with NO environment variable and independently
+	 * of provider and model identity; the stable profile leaves it OFF; and an
+	 * explicit operator override wins in either direction.
+	 */
+	readonly recoveryObserverBoundaryCapture: boolean
 	/** The active profile the decisions were resolved against. */
 	readonly profile: FeatureProfile
 	/** The environment variables that would arm each shadow. */
@@ -176,6 +203,13 @@ export function applyDogfoodFeatureActivationProfile(env: NodeJS.ProcessEnv = pr
 		// resource ceiling: the operator's own resource limits remain the
 		// authority for the absolute authorization and the tranche size.
 		autonomousExecutionResourceGrant: isDogfoodFeatureEnabled(AUTONOMOUS_EXECUTION_RESOURCE_GRANT_FEATURE_ID, env, profile),
+		// ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1):
+		// the bounded recovery-observer capture is resolved through the SAME
+		// registry, so a dogfood launch arms it with NO environment variable,
+		// independently of provider and model identity, while the stable
+		// profile leaves it OFF and an explicit operator override wins in
+		// either direction.
+		recoveryObserverBoundaryCapture: isDogfoodFeatureEnabled(RECOVERY_OBSERVER_BOUNDARY_CAPTURE_FEATURE_ID, env, profile),
 		profile,
 		overrideEnvVars: {
 			hepCompactionShadow: HEP_COMPACTION_SHADOW_ENV_VAR,
@@ -242,6 +276,24 @@ export function resolveHepTwlAllocationShadowArmedFromProfile(): boolean | undef
  */
 export function resolveAutonomousExecutionResourceGrantEnabledFromProfile(): boolean | undefined {
 	return activationState?.autonomousExecutionResourceGrant
+}
+
+/**
+ * ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1) — the
+ * EFFECTIVE activation bit of the bounded recovery-observer capture, per the
+ * resolved registry.
+ *
+ * When the registry has NOT spoken this returns `undefined`, so the consumer
+ * falls back to its OWN incumbent behaviour instead of inventing an answer.
+ *
+ * The returned bit is REACHABILITY only. The capture is observational: it
+ * cannot change a recovery decision, an opportunity, a terminal
+ * classification, an invocation, a scheduling decision or a completion
+ * outcome, and the runtime still decides whether an applicable pending
+ * attempt exists.
+ */
+export function resolveRecoveryObserverBoundaryCaptureEnabledFromProfile(): boolean | undefined {
+	return activationState?.recoveryObserverBoundaryCapture
 }
 
 /**

@@ -89,6 +89,48 @@ const WORKSPACE_STATE_KEY = "modelBehaviorTraceEnabled"
 export const LOGICAL_ADMISSION_RECEIPT_ENV_VAR = "CLINEMM_LOGICAL_ADMISSION_RECEIPT"
 
 /**
+ * ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1).
+ *
+ * The operator's EXPLICIT override for the bounded recovery-observer capture.
+ *
+ * It is an OVERRIDE, never the activation requirement: the dogfood profile
+ * arms the capture on its own (A1), and this variable exists so the operator
+ * can disable it explicitly in dogfood or enable it in the stable profile.
+ */
+export const RECOVERY_OBSERVER_CAPTURE_ENV_VAR = "CLINEMM_RECOVERY_OBSERVER_CAPTURE"
+
+/**
+ * ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1).
+ *
+ * True when the BOUNDED RECOVERY-OBSERVER CAPTURE is armed.
+ *
+ * THE EFFECTIVE STATE IS READ FROM THE INCUMBENT ACTIVATION SEAM. The
+ * centralized dogfood feature profile resolves the capability once, at
+ * extension activation, with its frozen precedence — an explicit operator
+ * override wins over the profile default, and the profile only fills in the
+ * ABSENT case. This resolver therefore reports the SEAM's decision whenever
+ * the seam has spoken.
+ *
+ * When the seam has NOT spoken (a unit test, a CLI embedder, any caller that
+ * runs before extension activation) the SAME registry resolver is consulted
+ * directly, so the answer never depends on whether the seam happened to run
+ * and no parallel configuration mechanism is introduced.
+ *
+ * Activation is INDEPENDENT of provider and model identity: the profile and
+ * the operator override are the only inputs.
+ *
+ * PURE and side-effect free: the runtime probes this at the request-assembly
+ * boundary, only when a pending recovery attempt exists.
+ */
+export function isRecoveryObserverBoundaryCaptureEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+	const resolved = resolveRecoveryObserverBoundaryCaptureEnabledFromProfile()
+	if (resolved !== undefined) {
+		return resolved
+	}
+	return isDogfoodFeatureEnabled(RECOVERY_OBSERVER_BOUNDARY_CAPTURE_FEATURE_ID, env)
+}
+
+/**
  * ACT-CLINEMM-RESOURCE-ADMISSION-OBSERVATION-01 (RAO-01).
  *
  * True when the operator explicitly armed the logical-admission receipt.
@@ -348,6 +390,21 @@ export const modelBehaviorTraceSink: ModelBehaviorTraceSink = {
 	 * microtask suspension point) before tool execution.
 	 */
 	isTraceEnabled: () => recorder.isEnabled(),
+	/**
+	 * ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1).
+	 *
+	 * THE ACTIVATION SIGNAL OF THE BOUNDED RECOVERY-OBSERVER CAPTURE.
+	 *
+	 * It is REPORTED, never acted on here: the runtime owns the capture and
+	 * asks this signal only when a pending recovery attempt exists at the
+	 * request-assembly boundary. A false answer costs the runtime one call
+	 * and one null check, and production behaviour is unchanged.
+	 *
+	 * The signal is computed from the incumbent dogfood feature profile, so
+	 * the capture is reachable in an ordinary dogfood launch without any
+	 * environment variable, and an explicit operator override still wins.
+	 */
+	isRecoveryObserverCaptureEnabled: () => isRecoveryObserverBoundaryCaptureEnabled(),
 	/**
 	 * Compute the privacy-preserving argument fingerprint.
 	 *

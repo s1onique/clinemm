@@ -729,6 +729,39 @@ export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 		justification:
 			"ACT-CLINEMM-RESOURCE-ADMISSION-OBSERVATION-01 requires this diagnostic to be DEFAULT_OFF and explicitly opt-in (CLINEMM_LOGICAL_ADMISSION_RECEIPT) so that it is removable once LCAQ-01 has its decisive evidence; the operator arms it per qualification launch, never by profile default.",
 	},
+	{
+		// ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1).
+		id: "recovery-observer-boundary-capture",
+		label: "Recovery observer boundary capture (bounded diagnostic, dogfood default)",
+		// It OBSERVES an evaluation the request-inclusion observer already
+		// performs: it appends bounded facts (the inspected request identity,
+		// the metadata-independent instruction-content match count, the
+		// attribution counts and the readable-text verdict) to the incumbent
+		// bounded decision history. It cannot change a recovery decision, an
+		// accounting charge, an opportunity, a terminal classification, an
+		// invocation, a scheduling decision or a completion outcome, so it is
+		// the unqualified observational class.
+		classification: "DOGFOOD_DEFAULT_ON",
+		behaviour: "OBSERVES",
+		authorityImpact: "NONE",
+		// The operator override is SUPPORTED in both directions: an explicit
+		// truthy token arms the capture and an explicit falsy token disables
+		// it, in either profile, because an explicit operator act outranks a
+		// profile default.
+		overrideEnvVar: "CLINEMM_RECOVERY_OBSERVER_CAPTURE",
+		// STABLE DEFAULT OFF: the public install gains no new capture.
+		stableDefault: false,
+		// DOGFOOD DEFAULT ON: selecting the dogfood profile IS the
+		// authorization for this bounded capture (ROBC-01 amendment A1), so
+		// the operator needs no environment variable, changes no provider
+		// capture mode and predicts no stagnation occurrence. Activation is
+		// INDEPENDENT of provider and model identity: the profile is the only
+		// input, and no model-scoped table decides it.
+		dogfoodDefault: true,
+		// An UNKNOWN profile resolves fail-closed to `public` -> `stable`, so
+		// UNKNOWN_PROFILE_DEFAULT is OFF without a second rule.
+		dogfoodOnly: false,
+	},
 ] as const
 
 /**

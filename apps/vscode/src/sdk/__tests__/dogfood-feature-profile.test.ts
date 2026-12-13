@@ -345,8 +345,8 @@ describe("ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W4) — the feature profile wi
 			}
 		}
 
-		// The unqualified default-on set now covers the two HEP shadows AND
-		// the provider-request capture.
+		// The unqualified default-on set now covers the two HEP shadows, the
+		// provider-request capture AND the bounded recovery-observer capture.
 		//
 		// ACT-CLINEMM-DOGFOOD-PROVIDER-REQUEST-CAPTURE-01 (DPRC-01) adds
 		// the provider-request capture: it OBSERVES production traffic, it
@@ -354,10 +354,19 @@ describe("ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W4) — the feature profile wi
 		// "summary" — the mode that retains NO raw provider payload. It
 		// therefore satisfies the unqualified guarantee exactly as the two
 		// HEP shadows do.
+		//
+		// ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1)
+		// adds the bounded recovery-observer capture: it OBSERVES the
+		// request-inclusion evaluation the runtime already performs, records
+		// only counts, verdicts and bounded opaque identities, and cannot
+		// change a recovery decision, an opportunity, a terminal
+		// classification or a completion outcome. It is therefore the same
+		// unqualified observational class.
 		expect(listUnqualifiedDogfoodDefaultOnFeatureIds()).toEqual([
 			"hep-compaction-shadow",
 			"hep-twl-allocation-shadow",
 			"provider-request-capture",
+			"recovery-observer-boundary-capture",
 		])
 		for (const id of listUnqualifiedDogfoodDefaultOnFeatureIds()) {
 			const definition = getDogfoodFeatureDefinition(id)
@@ -526,7 +535,19 @@ describe("ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W4) — the feature profile wi
 			// uses are effective in dogfood and not in stable.
 			"twl-local-qualification-selection",
 			"twl-local-qualification-dogfood-default",
+			// ACT-CLINEMM-DOGFOOD-ENGINEERING-CARRIER-ACTIVATION-01 (DECA-01)
+			// registered this capability with a stable default of OFF and a
+			// dogfood default of ON, so the profile changes it too. This entry
+			// records the REGISTRY'S ACTUAL CONTENT; it is not a change made
+			// by the current ACT.
+			"twl-dogfood-engineering-carrier",
 			"provider-request-capture",
+			// ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1):
+			// the operator-authorized dogfood default for the bounded
+			// recovery-observer capture. The stable profile leaves it OFF and
+			// its explicit override is honoured in either direction, so the
+			// profile is the ONLY input and no model identity can decide it.
+			"recovery-observer-boundary-capture",
 		])
 
 		// The legacy env-var opt-in is PRESERVED verbatim: an explicit

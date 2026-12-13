@@ -131,10 +131,6 @@ import type {
 import {
 	applyExecutionStagnationDecision,
 	assertProviderRequestWithinBudget,
-	// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W6): the bounded
-	// `sha256` digest helper used to fingerprint the PREPARED recovery
-	// instruction at the charge boundary (a value import, not type-only).
-	sha256Hex,
 	type BoundedObjective,
 	type BoundedObjectiveExecutionReceipt,
 	type BoundedObjectiveObservationFacts,
@@ -158,6 +154,11 @@ import {
 	// ACT-CLINEMM-OUTPUT-EXHAUSTION-RECOVERY-LIFECYCLE-01: the
 	// recovery-only generation override policy. DEFAULT_OFF.
 	DEFAULT_RECOVERY_OUTPUT_OVERRIDE_POLICY,
+	// ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 — AMENDMENT A2 (W1/W2):
+	// the invocation-bound delegated-wait receipt recorded by the host's
+	// native job-observation producer, and the registration-time binding
+	// under which the runtime asks the tool it ACTUALLY DISPATCHED for it.
+	type DelegatedWaitObservation,
 	decideExecutionStagnation,
 	// ACT-CLINEMM-R2-SELECTION-CONTRACT-CORRECTION-01: the rejection
 	// diagnosis that names the failing field or reference.
@@ -213,6 +214,7 @@ import {
 	// ACT-CLINEMM-OUTPUT-EXHAUSTION-RECOVERY-LIFECYCLE-01: the
 	// recovery-only generation override policy. DEFAULT_OFF.
 	type RecoveryOutputOverridePolicy,
+	readDelegatedWaitObservationProducer,
 	// ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 (SEP-01):
 	// the trusted observation-fact reader and the trusted producer paths.
 	// SEP-01-C01: the CARDINALITY-PRESERVING reader is the one the runtime
@@ -231,6 +233,10 @@ import {
 	// exhaustion under the migrated composition.
 	resolveRunWideRecoveryAuthorityRetired,
 	sanitizeTraceErrorMessage,
+	// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W6): the bounded
+	// `sha256` digest helper used to fingerprint the PREPARED recovery
+	// instruction at the charge boundary (a value import, not type-only).
+	sha256Hex,
 	TASK_CANCELLED_EVENT,
 	TASK_FIRST_CHUNK_RECEIVED_EVENT,
 	TASK_MAX_TOKENS_RECOVERY_EVENT,
@@ -240,12 +246,6 @@ import {
 	TASK_PROVIDER_STREAM_STARTED_EVENT,
 	TOOL_REJECTION_SUFFIX,
 	TRUSTED_OBSERVATION_PRODUCERS,
-	// ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 — AMENDMENT A2 (W1/W2):
-	// the invocation-bound delegated-wait receipt recorded by the host's
-	// native job-observation producer, and the registration-time binding
-	// under which the runtime asks the tool it ACTUALLY DISPATCHED for it.
-	type DelegatedWaitObservation,
-	readDelegatedWaitObservationProducer,
 	toProviderVisibleMessages,
 	trimNonEmpty,
 	validateBoundedObjective,
@@ -4859,10 +4859,7 @@ export class AgentRuntime {
 		// refunded and NOT carried into the next episode, so an earlier
 		// episode's undelivered attempt can never be charged against a later
 		// episode whose interventions were all delivered.
-		if (
-			after.instructionsInjected === 0 &&
-			before.instructionsInjected > 0
-		) {
+		if (after.instructionsInjected === 0 && before.instructionsInjected > 0) {
 			this.executionStagnationRecoveryOpportunitiesEstablished = 0;
 			this.pendingExecutionStagnationOpportunity = undefined;
 		}
@@ -7199,8 +7196,7 @@ export class AgentRuntime {
 				this.reconcileExecutionStagnationOpportunity(
 					!interrupted &&
 						finishReason !== "error" &&
-						(message.content.length > 0 ||
-							this.hasModelToolActivity(message)),
+						(message.content.length > 0 || this.hasModelToolActivity(message)),
 				);
 				await this.recordAssistantMessage(message, finishReason);
 
@@ -11288,6 +11284,41 @@ export class AgentRuntime {
 				...(record.chargeSeq !== undefined
 					? { chargeSeq: record.chargeSeq }
 					: {}),
+				// ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01,
+				// A1). THE BOUNDED OBSERVER FACTS are carried through the
+				// abort-payload projection, so the identity-bound observation
+				// reaches the incident bundle instead of stopping at the
+				// in-memory ring. Every value is a count, a boolean, a
+				// numeric iteration or a bounded opaque identity, so the
+				// projection stays as text-free as the record itself.
+				...(record.chargeIteration !== undefined
+					? { chargeIteration: record.chargeIteration }
+					: {}),
+				...(record.inspectedModelRequestId !== undefined
+					? { inspectedModelRequestId: record.inspectedModelRequestId }
+					: {}),
+				...(record.instructionContentMatchCount !== undefined
+					? {
+							instructionContentMatchCount: record.instructionContentMatchCount,
+						}
+					: {}),
+				...(record.authorityMetadataMessageCount !== undefined
+					? {
+							authorityMetadataMessageCount:
+								record.authorityMetadataMessageCount,
+						}
+					: {}),
+				...(record.attemptRefMatchCount !== undefined
+					? { attemptRefMatchCount: record.attemptRefMatchCount }
+					: {}),
+				...(record.attributableMessageHasText !== undefined
+					? {
+							attributableMessageHasText: record.attributableMessageHasText,
+						}
+					: {}),
+				...(record.pendingAttemptCleared !== undefined
+					? { pendingAttemptCleared: record.pendingAttemptCleared }
+					: {}),
 				...(record.injectionOutcome !== undefined
 					? { injectionOutcome: record.injectionOutcome }
 					: {}),
@@ -11408,6 +11439,170 @@ export class AgentRuntime {
 	}
 
 	/**
+	 * ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1).
+	 *
+	 * WHETHER THE BOUNDED OBSERVER-BOUNDARY CAPTURE IS ARMED.
+	 *
+	 * The activation decision is HOST-OWNED. The incumbent model-behavior
+	 * trace sink answers it from the centralized dogfood feature profile, so
+	 * this runtime reads no environment variable and introduces no second
+	 * configuration mechanism. A sink that does not implement the signal —
+	 * every standalone embedder, and every harness that does not arm the
+	 * probe — observes nothing.
+	 *
+	 * PURE and MUST NOT throw: a throwing signal is answered as DISARMED, so
+	 * a diagnostic failure can never change a production decision.
+	 */
+	private isRecoveryObserverCaptureEnabled(): boolean {
+		try {
+			return (
+				this.config.modelBehaviorTraceSink?.isRecoveryObserverCaptureEnabled?.() ===
+				true
+			);
+		} catch {
+			return false;
+		}
+	}
+
+	/**
+	 * ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1).
+	 *
+	 * THE BOUNDED OBSERVER FACTS, read at the ONE boundary that can establish
+	 * them: the assembled request the observer is evaluating.
+	 *
+	 * WHAT IS COUNTED, AND WITH WHAT
+	 * ------------------------------
+	 * `instructionContentMatchCount` re-computes the CANONICAL text digest of
+	 * every message's readable text with the SAME helper the delivered-path
+	 * observation uses (`observedRecoveryInstructionDigest`) and compares it
+	 * with the PREPARATION digest. The attribution metadata is deliberately
+	 * NOT consulted, so "the content is present but the attribution is gone"
+	 * is a distinct observation from "the content is absent".
+	 *
+	 * The two attribution counts read the runtime's OWN authority marker and
+	 * the run-unique attempt reference, so a retained EARLIER attempt's
+	 * message is counted in `authorityMetadataMessageCount` but NOT in
+	 * `attemptRefMatchCount`.
+	 *
+	 * COST AND SCOPE
+	 * --------------
+	 * It is called ONLY when the probe is armed AND a pending attempt exists,
+	 * so an ordinary model request never scans or hashes its conversation. It
+	 * runs at most once per assembled request during a pending attempt.
+	 *
+	 * It exports counts and verdicts only: never raw text, never a message
+	 * inventory.
+	 *
+	 * FAILURE ISOLATED: any throw yields `undefined`, so a diagnostic
+	 * computation can never change the decision.
+	 */
+	private observeRecoveryObserverBoundaryFacts(
+		request: AgentModelRequest,
+		pending: {
+			readonly recoveryAttemptRef: string;
+			readonly instructionDigest: string;
+		},
+		attributableMessageHasText: boolean,
+	):
+		| {
+				readonly instructionContentMatchCount: number;
+				readonly authorityMetadataMessageCount: number;
+				readonly attemptRefMatchCount: number;
+				readonly attributableMessageHasText: boolean;
+		  }
+		| undefined {
+		try {
+			let instructionContentMatchCount = 0;
+			let authorityMetadataMessageCount = 0;
+			let attemptRefMatchCount = 0;
+			for (const message of request.messages) {
+				const metadata = message.metadata as
+					| Record<string, unknown>
+					| undefined;
+				if (metadata?.runtimeAuthority === "execution_stagnation_recovery") {
+					authorityMetadataMessageCount += 1;
+					if (
+						metadata.executionStagnationRecoveryAttemptRef ===
+						pending.recoveryAttemptRef
+					) {
+						attemptRefMatchCount += 1;
+					}
+				}
+				const digest = this.observedRecoveryInstructionDigest(message);
+				if (digest !== undefined && digest === pending.instructionDigest) {
+					instructionContentMatchCount += 1;
+				}
+			}
+			return {
+				instructionContentMatchCount,
+				authorityMetadataMessageCount,
+				attemptRefMatchCount,
+				attributableMessageHasText,
+			};
+		} catch {
+			return undefined;
+		}
+	}
+
+	/**
+	 * ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1).
+	 *
+	 * Record ONE bounded observer-boundary evaluation.
+	 *
+	 * It is OBSERVATIONAL ONLY. It appends a decision-history record and
+	 * touches no counter, no allowance, no opportunity, no classification and
+	 * no terminal authority. `injectionOutcome` is the outcome the incumbent
+	 * observer ALREADY concluded, and `pendingAttemptCleared` is read from
+	 * the observer's own post-evaluation state, so neither value is
+	 * reconstructed for the diagnostic.
+	 *
+	 * The invocation outcome is NOT claimed here: it is correlated later by
+	 * identity — `recoveryAttemptRef` plus `inspectedModelRequestId` — with
+	 * the incumbent `recovery_delivery` record.
+	 */
+	private recordRecoveryObserverEvaluation(
+		pending: {
+			readonly recoveryAttemptRef: string;
+			readonly chargeSeq: number | undefined;
+			readonly attempt: number;
+			readonly iteration: number;
+			readonly instructionDigest: string;
+		},
+		inspectedModelRequestId: string,
+		observedInstructionDigest: string | undefined,
+		facts: {
+			readonly instructionContentMatchCount: number;
+			readonly authorityMetadataMessageCount: number;
+			readonly attemptRefMatchCount: number;
+			readonly attributableMessageHasText: boolean;
+		},
+		injectionOutcome: "injected" | "prepared_transcript_not_delivered",
+	): void {
+		this.recordExecutionStagnationDecision({
+			kind: "recovery_observer_evaluation",
+			iteration: this.state.iteration,
+			chargeIteration: pending.iteration,
+			attempt: pending.attempt,
+			recoveryAttemptRef: pending.recoveryAttemptRef,
+			...(pending.chargeSeq !== undefined
+				? { chargeSeq: pending.chargeSeq }
+				: {}),
+			instructionDigest: pending.instructionDigest,
+			...(observedInstructionDigest !== undefined
+				? { observedInstructionDigest }
+				: {}),
+			inspectedModelRequestId,
+			instructionContentMatchCount: facts.instructionContentMatchCount,
+			authorityMetadataMessageCount: facts.authorityMetadataMessageCount,
+			attemptRefMatchCount: facts.attemptRefMatchCount,
+			attributableMessageHasText: facts.attributableMessageHasText,
+			pendingAttemptCleared:
+				this.pendingExecutionStagnationInjection === undefined,
+			injectionOutcome,
+		});
+	}
+
+	/**
 	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
 	 *
 	 * THE REQUEST-INCLUSION OBSERVATION.
@@ -11499,6 +11694,26 @@ export class AgentRuntime {
 		// make, because it presented the preparation digest as if it were an
 		// observed content digest.
 		const delivered = carried && contentIntact;
+		// ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1).
+		//
+		// THE BOUNDED OBSERVER FACTS.
+		//
+		// They are captured ONLY while the host-armed probe is enabled, and
+		// only for the pending attempt being evaluated at this boundary. A
+		// disarmed probe computes NOTHING: `observerFacts` stays undefined,
+		// no record is appended and the engineering decision below is
+		// bit-for-bit the incumbent one.
+		//
+		// The facts describe what the observer ACTUALLY read — the inspected
+		// request identity, the metadata-independent content matches and the
+		// attribution counts — never a reconstruction.
+		const observerFacts = this.isRecoveryObserverCaptureEnabled()
+			? this.observeRecoveryObserverBoundaryFacts(
+					request,
+					pending,
+					carried && observedInstructionDigest !== undefined,
+				)
+			: undefined;
 		if (!delivered) {
 			// The instruction was charged but did NOT reach this request.
 			// It is recorded as an explicit NEGATIVE observation: prepared,
@@ -11544,6 +11759,19 @@ export class AgentRuntime {
 				injectionOutcome: "prepared_transcript_not_delivered",
 			});
 			this.pendingExecutionStagnationInjection = undefined;
+			// ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1):
+			// the bounded observer record, appended AFTER the functional
+			// branch has run so `pendingAttemptCleared` is the OBSERVED
+			// post-state rather than an assumption.
+			if (observerFacts !== undefined) {
+				this.recordRecoveryObserverEvaluation(
+					pending,
+					preparationRequestId,
+					observedInstructionDigest,
+					observerFacts,
+					"prepared_transcript_not_delivered",
+				);
+			}
 			return;
 		}
 		// The instruction WAS carried by this assembled request. The
@@ -11589,6 +11817,18 @@ export class AgentRuntime {
 			instructionDigest: pending.instructionDigest,
 		};
 		this.pendingExecutionStagnationInjection = undefined;
+		// ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1):
+		// the bounded observer record for the DELIVERED case. It records what
+		// the observer read, not a second opinion about the decision.
+		if (observerFacts !== undefined) {
+			this.recordRecoveryObserverEvaluation(
+				pending,
+				preparationRequestId,
+				observedInstructionDigest,
+				observerFacts,
+				"injected",
+			);
+		}
 	}
 
 	/**

@@ -2604,6 +2604,27 @@ export interface ModelBehaviorTraceSink {
 	 */
 	isTraceEnabled?: () => boolean;
 	/**
+	 * ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1).
+	 *
+	 * Report whether the BOUNDED RECOVERY-OBSERVER CAPTURE is armed.
+	 *
+	 * WHY THE SIGNAL LIVES ON THE SINK
+	 * --------------------------------
+	 * The activation decision belongs to the HOST: it is resolved from the
+	 * incumbent dogfood feature profile by the host's own sink implementation.
+	 * The SDK therefore asks the sink instead of reading an environment
+	 * variable, so there is no second configuration mechanism and no
+	 * package-layer knowledge of a profile.
+	 *
+	 * A sink that does not implement this signal observes nothing, which is
+	 * why every standalone embedder, and every harness that does not arm the
+	 * probe, pays only a null check and sees unchanged engineering behaviour.
+	 *
+	 * The signal MUST be a pure, synchronous, side-effect-free read. A
+	 * throwing signal is answered as DISARMED.
+	 */
+	isRecoveryObserverCaptureEnabled?: () => boolean;
+	/**
 	 * Compute a privacy-preserving fingerprint of a tool call's arguments.
 	 *
 	 * The SDK passes the RAW arguments here and the implementation returns

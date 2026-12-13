@@ -182,10 +182,16 @@ describe("ACT-CLINEMM-DOGFOOD-ALL-FEATURES-01 (DAF01) — the completed dogfood 
 		// (DPRC-01, docfood "summary" mode) was already in this set when this
 		// assertion was written; the expectation is corrected to the registry's
 		// actual content so the conservation claim is truthful.
+		//
+		// ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1) adds
+		// the bounded recovery-observer capture: OBSERVES + authorityImpact
+		// NONE, so it belongs to the SAME unqualified set rather than to the
+		// qualified one.
 		expect(listUnqualifiedDogfoodDefaultOnFeatureIds()).toEqual([
 			"hep-compaction-shadow",
 			"hep-twl-allocation-shadow",
 			"provider-request-capture",
+			"recovery-observer-boundary-capture",
 		])
 	})
 

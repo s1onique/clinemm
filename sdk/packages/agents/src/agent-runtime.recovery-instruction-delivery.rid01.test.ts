@@ -71,8 +71,7 @@ const RECOVERY_AUTHORITY = "execution_stagnation_recovery";
  * attempt with the identity of the request the transport ACTUALLY received,
  * instead of trusting either side alone.
  */
-const MODEL_BEHAVIOR_REQUEST_ID_METADATA_KEY =
-	"__clineModelBehaviorRequestId";
+const MODEL_BEHAVIOR_REQUEST_ID_METADATA_KEY = "__clineModelBehaviorRequestId";
 
 /**
  * The INCIDENT's effective policy: threshold 5, episode allowance 2,
@@ -196,6 +195,19 @@ interface HistoryRecord {
 	 * content is not mistaken for a delivered instruction.
 	 */
 	readonly observedInstructionDigest?: string;
+	/**
+	 * ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1).
+	 *
+	 * The bounded observer-boundary facts that the temporary probe records
+	 * alongside the incumbent injection outcome.
+	 */
+	readonly chargeIteration?: number;
+	readonly inspectedModelRequestId?: string;
+	readonly instructionContentMatchCount?: number;
+	readonly authorityMetadataMessageCount?: number;
+	readonly attemptRefMatchCount?: number;
+	readonly attributableMessageHasText?: boolean;
+	readonly pendingAttemptCleared?: boolean;
 }
 
 /**
@@ -223,8 +235,16 @@ function attemptRefsCarriedBy(request: AgentModelRequest): string[] {
 	return refs;
 }
 
-/** A collecting trace sink that also records every dispatched request. */
-function makeCollectingSink(): {
+/**
+ * A collecting trace sink that also records every dispatched request.
+ *
+ * ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1): the sink
+ * also ANSWERS the observer-capture activation signal, because that signal is
+ * the host-owned activation decision the runtime asks for. `armed` therefore
+ * models the host's own composition — the extension sink reports the effective
+ * dogfood-profile state — and NOT a second configuration mechanism.
+ */
+function makeCollectingSink(armed: boolean = false): {
 	sink: NonNullable<
 		Parameters<typeof createAgentRuntime>[0]["modelBehaviorTraceSink"]
 	>;
@@ -238,6 +258,12 @@ function makeCollectingSink(): {
 	const push = (kind: string, observation: ModelBehaviorTraceObservation) =>
 		observations.push({ ...observation, kind });
 	const sink = {
+		/**
+		 * ROBC-01 (A1): the ACTIVATION signal. A disarmed sink answers false,
+		 * which is the incumbent behaviour of every sink that does not
+		 * implement the channel at all.
+		 */
+		isRecoveryObserverCaptureEnabled: () => armed,
 		onModelRequestStart: (o: ModelBehaviorTraceObservation) => push("start", o),
 		onModelRequestFinish: (o: ModelBehaviorTraceObservation) =>
 			push("finish", o),
@@ -245,7 +271,8 @@ function makeCollectingSink(): {
 		onModelRequestAbort: (o: ModelBehaviorTraceObservation) => push("abort", o),
 		onRunAbortRequested: (o: ModelBehaviorTraceObservation) =>
 			push("abort_requested", o),
-		onRunTerminated: (o: ModelBehaviorTraceObservation) => push("terminated", o),
+		onRunTerminated: (o: ModelBehaviorTraceObservation) =>
+			push("terminated", o),
 	};
 	return { sink, observations };
 }
@@ -327,7 +354,6 @@ function attemptRefOf(message: { metadata?: unknown }): string | undefined {
 	const ref = metadata?.executionStagnationRecoveryAttemptRef;
 	return typeof ref === "string" ? ref : undefined;
 }
-
 
 /**
  * Drive the REAL runtime over a scripted trajectory.
@@ -449,8 +475,35 @@ async function drive(options: {
 	 * crash fails the relevant test instead of passing vacuously.
 	 */
 	readonly strict?: boolean;
+	/**
+	 * ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1).
+	 *
+	 * ARM the bounded observer-boundary probe through the sink's activation
+	 * signal — the host-owned decision the runtime asks for. The default is
+	 * DISARMED, which is what every incumbent arm of this suite uses.
+	 */
+	readonly recoveryObserverCapture?: boolean;
+	/**
+	 * ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1).
+	 *
+	 * STRIP ONLY THE ATTRIBUTION METADATA from the runtime-owned recovery
+	 * message while leaving its CONTENT intact.
+	 *
+	 * This is the projection-loss discriminator: the instruction bytes are
+	 * still in the request, but the runtime's own authority marker and its
+	 * attempt reference are gone. The bounded observer facts must report
+	 * content present and attribution absent — never the reverse, and never
+	 * a delivered outcome.
+	 *
+	 * It composes through the SAME single host projection the other arms
+	 * use, so the recovery producer and the message assembly remain the real
+	 * production code.
+	 */
+	readonly stripRecoveryAttributionMetadata?: boolean;
 }): Promise<Driven> {
-	const { sink, observations } = makeCollectingSink();
+	const { sink, observations } = makeCollectingSink(
+		options.recoveryObserverCapture === true,
+	);
 	const received: AgentModelRequest[] = [];
 	const receivedRequestIds: Array<string | undefined> = [];
 	/**
@@ -521,11 +574,7 @@ async function drive(options: {
 			// turn produces NO applicable response (`interrupted &&
 			// content.length === 0`) and the runtime `continue`s WITHOUT
 			// reconciling the pending opportunity.
-			if (
-				options.steerOnFirstCarryingRequest &&
-				refs.length > 0 &&
-				!steered
-			) {
+			if (options.steerOnFirstCarryingRequest && refs.length > 0 && !steered) {
 				steered = true;
 				steeredAttemptRef = refs[0];
 				runtimeRef?.notifyPendingUserMessage();
@@ -608,6 +657,18 @@ async function drive(options: {
 					: message,
 			);
 		}
+		if (options.stripRecoveryAttributionMetadata) {
+			// ROBC-01 (A1) — THE ATTRIBUTION-LOSS PROJECTION.
+			//
+			// The message keeps its CONTENT and loses ONLY the runtime's own
+			// authority metadata, so a delivered instruction cannot be claimed
+			// from metadata that is no longer there.
+			messages = messages.map((message) =>
+				isRecoveryInstructionMessage(message)
+					? { ...message, metadata: undefined }
+					: message,
+			);
+		}
 		const ordinals = options.omitRecoveryForAttemptOrdinals ?? [];
 		if (ordinals.length > 0) {
 			messages = messages.filter((message) => {
@@ -645,6 +706,7 @@ async function drive(options: {
 	const needsProjection =
 		options.omitRecoveryFromRequest === true ||
 		options.replaceRecoveryContentWith !== undefined ||
+		options.stripRecoveryAttributionMetadata === true ||
 		options.omitRecoveryOnFirstCarryingRequestOnly === true ||
 		(options.omitRecoveryForAttemptOrdinals?.length ?? 0) > 0;
 
@@ -657,9 +719,7 @@ async function drive(options: {
 		conversationId: "conv-rid01",
 		modelBehaviorTraceSink: sink,
 		maxIterations: options.maxIterations ?? options.rounds.length + 10,
-		...(needsProjection
-			? { hooks: { beforeModel: projectRequest } }
-			: {}),
+		...(needsProjection ? { hooks: { beforeModel: projectRequest } } : {}),
 		executionStagnationPolicy: {
 			...PRODUCTION_POLICY,
 			terminalAuthority: (observation: Record<string, unknown>) => {
@@ -701,9 +761,10 @@ async function drive(options: {
 	}
 	const aborts = observations.filter((o) => o.kind === "abort_requested");
 	const terminated = observations.find((o) => o.kind === "terminated");
-	const payload = (aborts[0]?.payload ??
-		terminated?.payload ??
-		{}) as Record<string, unknown>;
+	const payload = (aborts[0]?.payload ?? terminated?.payload ?? {}) as Record<
+		string,
+		unknown
+	>;
 	return {
 		observations,
 		received,
@@ -771,8 +832,6 @@ const EXACT_INCIDENT_ROUNDS: readonly RoundKind[] = [
 	...Array.from({ length: 12 }, () => "inspection" as const),
 ];
 
-
-
 describe("ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01) — W2 causal discriminator", () => {
 	// ---------------------------------------------------------------------
 	// THE INCIDENT-SHAPED TRAJECTORY, DRIVEN THROUGH REAL PRODUCTION CODE.
@@ -831,9 +890,7 @@ describe("ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01) — W2 causal di
 		// -----------------------------------------------------------------
 		for (const charge of charges) {
 			const ref = charge.recoveryAttemptRef as string;
-			const observation = injections.find(
-				(i) => i.recoveryAttemptRef === ref,
-			);
+			const observation = injections.find((i) => i.recoveryAttemptRef === ref);
 			const observedPresent = observation?.injectionOutcome === "injected";
 
 			// Did ANY dispatched request carry THIS attempt's instruction?
@@ -873,9 +930,7 @@ describe("ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01) — W2 causal di
 
 		const perAttempt = charges.map((charge) => {
 			const ref = charge.recoveryAttemptRef as string;
-			const observation = injections.find(
-				(i) => i.recoveryAttemptRef === ref,
-			);
+			const observation = injections.find((i) => i.recoveryAttemptRef === ref);
 			return {
 				recoveryAttemptRef: ref,
 				chargeSeq: charge.seq,
@@ -907,8 +962,9 @@ describe("ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01) — W2 causal di
 							(o) => o.kind === "abort_requested",
 						);
 						return aborts.length > 0
-							? ((aborts[0]?.payload as Record<string, unknown>)
-									?.stopReason as string | undefined)
+							? ((aborts[0]?.payload as Record<string, unknown>)?.stopReason as
+									| string
+									| undefined)
 							: undefined;
 					})(),
 				},
@@ -947,8 +1003,7 @@ describe("ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01) — W2 causal di
 		const perAttempt = charges.map((charge) => {
 			const ref = charge.recoveryAttemptRef as string;
 			const observation = driven.history.find(
-				(r) =>
-					r.kind === "recovery_injection" && r.recoveryAttemptRef === ref,
+				(r) => r.kind === "recovery_injection" && r.recoveryAttemptRef === ref,
 			);
 			return {
 				recoveryAttemptRef: ref,
@@ -1188,11 +1243,8 @@ describe("ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01) — W2 causal di
 		// THE ABLATION RESULT: with the corrected input removed, the SAME
 		// delivery fault is misclassified as exhausted recovery — the exact
 		// violation RID-01 repairs. The guard is therefore causally necessary.
-		expect(payload.stopReason).toBe(
-			"execution_stagnation_recovery_exhausted",
-		);
+		expect(payload.stopReason).toBe("execution_stagnation_recovery_exhausted");
 	});
-
 
 	// =====================================================================
 	// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W1) — THE ADVERSARIAL
@@ -1246,9 +1298,9 @@ describe("ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01) — W2 causal di
 		);
 		expect(aborts.length).toBe(1);
 		const payload = aborts[0]?.payload as Record<string, unknown>;
-		expect(
-			driven.terminalObservation?.recoveryOpportunitiesEstablished,
-		).toBe(0);
+		expect(driven.terminalObservation?.recoveryOpportunitiesEstablished).toBe(
+			0,
+		);
 		expect(payload.stopReason).toBe(
 			"execution_stagnation_recovery_undelivered",
 		);
@@ -1361,7 +1413,6 @@ describe("ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01) — W2 causal di
 		expect(driven.terminalObservation?.recoveryInstructionsInjected).toBe(2);
 	});
 
-
 	it("W1-5/W4: the exact incident accounting (three run charges, two terminal-episode charges) with delivery in the INTENDED next request, matching content and identity", async () => {
 		const driven = await drive({ rounds: EXACT_INCIDENT_ROUNDS, strict: true });
 
@@ -1412,12 +1463,10 @@ describe("ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01) — W2 causal di
 		expect(aborts.length).toBe(1);
 		const payload = aborts[0]?.payload as Record<string, unknown>;
 		expect(driven.terminalObservation?.recoveryInstructionsInjected).toBe(2);
-		expect(
-			driven.terminalObservation?.recoveryOpportunitiesEstablished,
-		).toBe(2);
-		expect(payload.stopReason).toBe(
-			"execution_stagnation_recovery_exhausted",
+		expect(driven.terminalObservation?.recoveryOpportunitiesEstablished).toBe(
+			2,
 		);
+		expect(payload.stopReason).toBe("execution_stagnation_recovery_exhausted");
 		expect(payload.stagnationTerminalEvaluation).toBe("recovery_exhausted");
 	});
 
@@ -1446,9 +1495,7 @@ describe("ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01) — W2 causal di
 			charges.map((c) => c.recoveryAttemptRef as string),
 		);
 		for (const delivery of deliveries) {
-			expect(chargedRefs.has(delivery.recoveryAttemptRef as string)).toBe(
-				true,
-			);
+			expect(chargedRefs.has(delivery.recoveryAttemptRef as string)).toBe(true);
 		}
 	});
 
@@ -1479,9 +1526,9 @@ describe("ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01) — W2 causal di
 		]);
 		// No delivery was ever credited, so no exhausted-recovery evaluation
 		// was established.
-		expect(
-			driven.terminalObservation?.recoveryOpportunitiesEstablished,
-		).toBe(0);
+		expect(driven.terminalObservation?.recoveryOpportunitiesEstablished).toBe(
+			0,
+		);
 		expect(payload.stagnationTerminalEvaluation).toBe("unavailable");
 	});
 
@@ -1571,9 +1618,9 @@ describe("ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01) — W2 causal di
 		const deliveries = driven.history.filter(
 			(r) => r.kind === "recovery_delivery",
 		);
-		expect(
-			deliveries.filter((d) => d.recoveryAttemptRef === ref).length,
-		).toBe(1);
+		expect(deliveries.filter((d) => d.recoveryAttemptRef === ref).length).toBe(
+			1,
+		);
 		for (const charge of charges) {
 			const cref = charge.recoveryAttemptRef as string;
 			expect(
@@ -1641,8 +1688,337 @@ describe("ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01) — W2 causal di
 		).toBe(2);
 		// CANONICAL exhausted-recovery reason: both terminal-episode
 		// interventions were delivered, so genuine exhaustion is established.
-		expect(payload.stopReason).toBe(
-			"execution_stagnation_recovery_exhausted",
+		expect(payload.stopReason).toBe("execution_stagnation_recovery_exhausted");
+	});
+});
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01, A1) — W3.
+//
+// THE EXECUTABLE DISCRIMINATOR OF THE BOUNDED OBSERVER FACTS.
+//
+// WHAT THIS BLOCK ESTABLISHES
+// ---------------------------
+// That the captured facts describe what the request-inclusion observer
+// ACTUALLY READ, and that they separate the candidate mechanisms:
+//
+//   1. correct content + correct attribution;
+//   2. correct content with MISSING attribution metadata;
+//   3. no matching instruction content;
+//   4. matching attribution with altered / unreadable content;
+//   5. an UNRELATED request identity (a retained earlier attempt);
+//   6. an interrupted carrying invocation;
+//   7. disabled diagnostics.
+//
+// EVIDENCE CLASS
+// --------------
+// SYNTHETIC_REAL. A scripted model drives the REAL runtime, the REAL recovery
+// producer, the REAL request assembly, the REAL observer and the REAL terminal
+// authority. NONE of these arms is a reproduction of the historical incident,
+// and none is presented as one: each arm CONSTRUCTS one condition and asks
+// what the bounded observer reports about it.
+//
+// The decisive property is that CONTENT is counted by re-computing the
+// canonical text digest INDEPENDENTLY of the attribution metadata, which is
+// what makes "content present, attribution lost" (2) distinguishable from
+// "content absent" (3) and from "attribution present, content replaced" (4).
+// ---------------------------------------------------------------------------
+describe("ACT-CLINEMM-RECOVERY-OBSERVER-BOUNDARY-CAPTURE-01 (ROBC-01/A1) — bounded observer discriminator", () => {
+	const observerRecords = (driven: Driven): HistoryRecord[] =>
+		driven.history.filter((r) => r.kind === "recovery_observer_evaluation");
+	const chargesOf = (driven: Driven): HistoryRecord[] =>
+		driven.history.filter((r) => r.kind === "recovery_charge");
+
+	it("1. correct content with correct attribution: one attributable, readable, content-matching instruction per pending attempt", async () => {
+		const driven = await drive({
+			rounds: INCIDENT_SHAPED_ROUNDS,
+			recoveryObserverCapture: true,
+		});
+		const charges = chargesOf(driven);
+		const observers = observerRecords(driven);
+
+		expect(charges.length).toBeGreaterThan(0);
+		// ONE evaluation per pending attempt: the capture is bounded to the
+		// applicable observation, not to every assembled request.
+		expect(observers.length).toBe(charges.length);
+
+		for (const record of observers) {
+			expect(record.injectionOutcome).toBe("injected");
+			expect(record.attemptRefMatchCount).toBe(1);
+			expect(record.instructionContentMatchCount).toBeGreaterThanOrEqual(1);
+			expect(record.authorityMetadataMessageCount).toBeGreaterThanOrEqual(1);
+			expect(record.attributableMessageHasText).toBe(true);
+			expect(record.observedInstructionDigest).toBe(record.instructionDigest);
+			expect(typeof record.chargeIteration).toBe("number");
+			expect(record.pendingAttemptCleared).toBe(true);
+			// THE OBSERVATION IS BOUND TO THE REQUEST THE OBSERVER INSPECTED,
+			// and that is the SAME identity the incumbent delivered record
+			// carries — an independent join between two records.
+			expect(typeof record.inspectedModelRequestId).toBe("string");
+			expect(record.inspectedModelRequestId).toMatch(/^req_/);
+			const injection = driven.history.find(
+				(r) =>
+					r.kind === "recovery_injection" &&
+					r.recoveryAttemptRef === record.recoveryAttemptRef,
+			);
+			expect(injection?.modelRequestId).toBe(record.inspectedModelRequestId);
+		}
+	});
+
+	it("2. correct content with MISSING attribution metadata: content present, attribution absent, nothing claimed as delivered", async () => {
+		const driven = await drive({
+			rounds: INCIDENT_SHAPED_ROUNDS,
+			recoveryObserverCapture: true,
+			stripRecoveryAttributionMetadata: true,
+		});
+		const charges = chargesOf(driven);
+		const observers = observerRecords(driven);
+
+		expect(charges.length).toBeGreaterThan(0);
+		expect(observers.length).toBe(charges.length);
+
+		for (const record of observers) {
+			// THE DECISIVE DISCRIMINATION: the PREPARED CONTENT is still in the
+			// request — counted without consulting any metadata — while the
+			// runtime's own attribution is GONE.
+			expect(record.instructionContentMatchCount).toBeGreaterThanOrEqual(1);
+			expect(record.authorityMetadataMessageCount).toBe(0);
+			expect(record.attemptRefMatchCount).toBe(0);
+			// With no attribution there is no selected attributable message, so
+			// no readable-text verdict and no observed digest is claimed.
+			expect(record.attributableMessageHasText).toBe(false);
+			expect(record.observedInstructionDigest).toBeUndefined();
+			// The incumbent outcome is unchanged, and it is NOT a delivery.
+			expect(record.injectionOutcome).toBe("prepared_transcript_not_delivered");
+			expect(record.pendingAttemptCleared).toBe(true);
+			// The inspected request is still reported, so the observation is
+			// identity-bound even in the attribution-loss case.
+			expect(typeof record.inspectedModelRequestId).toBe("string");
+		}
+	});
+
+	it("3. no matching instruction content: zero content matches, zero attribution", async () => {
+		const driven = await drive({
+			rounds: INCIDENT_SHAPED_ROUNDS,
+			recoveryObserverCapture: true,
+			omitRecoveryFromRequest: true,
+		});
+		const observers = observerRecords(driven);
+
+		expect(observers.length).toBeGreaterThan(0);
+		expect(observers.length).toBe(chargesOf(driven).length);
+
+		for (const record of observers) {
+			expect(record.instructionContentMatchCount).toBe(0);
+			expect(record.authorityMetadataMessageCount).toBe(0);
+			expect(record.attemptRefMatchCount).toBe(0);
+			expect(record.attributableMessageHasText).toBe(false);
+			expect(record.observedInstructionDigest).toBeUndefined();
+			expect(record.injectionOutcome).toBe("prepared_transcript_not_delivered");
+		}
+	});
+
+	it("4a. matching attribution with ALTERED content: attribution present, content does not match, observed digest differs", async () => {
+		const driven = await drive({
+			rounds: INCIDENT_SHAPED_ROUNDS,
+			recoveryObserverCapture: true,
+			replaceRecoveryContentWith:
+				"a replacement instruction the runtime never prepared",
+		});
+		const observers = observerRecords(driven);
+
+		expect(observers.length).toBeGreaterThan(0);
+		for (const record of observers) {
+			// The attribution SURVIVED: the exact attempt is still matchable.
+			expect(record.authorityMetadataMessageCount).toBeGreaterThanOrEqual(1);
+			expect(record.attemptRefMatchCount).toBe(1);
+			// The CONTENT did not: no message matches the prepared digest, and
+			// the independently observed digest is present but DIFFERENT.
+			expect(record.instructionContentMatchCount).toBe(0);
+			expect(record.attributableMessageHasText).toBe(true);
+			expect(typeof record.observedInstructionDigest).toBe("string");
+			expect(record.observedInstructionDigest).not.toBe(
+				record.instructionDigest,
+			);
+			// The incumbent outcome is unchanged: a replaced instruction is not
+			// a delivered instruction.
+			expect(record.injectionOutcome).toBe("prepared_transcript_not_delivered");
+		}
+	});
+
+	it("4b. matching attribution with UNREADABLE content: attribution present, no readable text and no observed digest", async () => {
+		const driven = await drive({
+			rounds: INCIDENT_SHAPED_ROUNDS,
+			recoveryObserverCapture: true,
+			replaceRecoveryContentWith: "",
+		});
+		const observers = observerRecords(driven);
+
+		expect(observers.length).toBeGreaterThan(0);
+		for (const record of observers) {
+			expect(record.attemptRefMatchCount).toBe(1);
+			expect(record.instructionContentMatchCount).toBe(0);
+			// An empty text part is NOT readable text: the fact degrades to
+			// "not established" instead of "unchanged".
+			expect(record.attributableMessageHasText).toBe(false);
+			expect(record.observedInstructionDigest).toBeUndefined();
+			expect(record.injectionOutcome).toBe("prepared_transcript_not_delivered");
+		}
+	});
+
+	it("5. an UNRELATED request identity: a retained earlier attempt is not attributed to the pending attempt or its request", async () => {
+		const driven = await drive({
+			rounds: EXACT_INCIDENT_ROUNDS,
+			recoveryObserverCapture: true,
+			// Attempt 2's OWN message is dropped at the request-shaping seam,
+			// so the request it inspects still carries attempt 1's RETAINED
+			// message. That is the unrelated-identity condition.
+			omitRecoveryForAttemptOrdinals: [2],
+			strict: true,
+		});
+		const observers = observerRecords(driven);
+		expect(chargesOf(driven).length).toBe(3);
+		expect(observers.length).toBe(3);
+
+		const delivered = observers.filter(
+			(record) => record.injectionOutcome === "injected",
 		);
+		const undelivered = observers.filter(
+			(record) => record.injectionOutcome !== "injected",
+		);
+		expect(delivered.length).toBeGreaterThan(0);
+		expect(undelivered.length).toBeGreaterThan(0);
+
+		for (const record of undelivered) {
+			// The mechanism IS still attributable: another attempt's message is
+			// in the request...
+			expect(record.authorityMetadataMessageCount).toBeGreaterThanOrEqual(1);
+			// ...but NOT to the pending attempt. THIS is the decisive fact.
+			expect(record.attemptRefMatchCount).toBe(0);
+			// HONEST LIMITATION OF THE CONTENT COUNT: the recovery instruction
+			// WORDING is identical for every attempt, so a retained earlier
+			// attempt's bytes still match the prepared digest. The content
+			// count therefore CANNOT separate attempts by itself — which is
+			// exactly why the run-unique attempt reference is captured, and
+			// why this arm discriminates through ATTRIBUTION.
+			expect(record.instructionContentMatchCount).toBeGreaterThanOrEqual(1);
+			// The inspected request identity is a REAL, DIFFERENT request: it is
+			// not the request any DELIVERED attempt was observed in.
+			expect(typeof record.inspectedModelRequestId).toBe("string");
+			expect(delivered.map((d) => d.inspectedModelRequestId)).not.toContain(
+				record.inspectedModelRequestId,
+			);
+		}
+	});
+
+	it("6. an INTERRUPTED carrying invocation still records the observer facts and credits no opportunity", async () => {
+		const driven = await drive({
+			rounds: INCIDENT_SHAPED_ROUNDS,
+			recoveryObserverCapture: true,
+			steerOnFirstCarryingRequest: true,
+			strict: true,
+		});
+		const steeredRef = driven.steeredAttemptRef;
+		expect(typeof steeredRef).toBe("string");
+
+		const record = observerRecords(driven).find(
+			(r) => r.recoveryAttemptRef === steeredRef,
+		);
+		expect(record).toBeDefined();
+		// The instruction WAS observed present in the assembled request.
+		expect(record?.injectionOutcome).toBe("injected");
+		expect(record?.attemptRefMatchCount).toBe(1);
+		expect(record?.attributableMessageHasText).toBe(true);
+		expect(typeof record?.inspectedModelRequestId).toBe("string");
+		// THE INTERRUPTED INVOCATION ESTABLISHED NO OPPORTUNITY: the observer
+		// fact is an observation about the REQUEST, never a delivery credit.
+		const deliveries = driven.history.filter(
+			(r) =>
+				r.kind === "recovery_delivery" && r.recoveryAttemptRef === steeredRef,
+		);
+		expect(deliveries.length).toBe(0);
+	});
+
+	it("7. DISABLED diagnostics: no observer evaluation is recorded and the incumbent records remain intact", async () => {
+		const disarmed = await drive({ rounds: INCIDENT_SHAPED_ROUNDS });
+		expect(observerRecords(disarmed).length).toBe(0);
+		// The incumbent injection observation is still produced: the probe is
+		// ADDITIVE and its absence changes nothing.
+		expect(
+			disarmed.history.filter((r) => r.kind === "recovery_injection").length,
+		).toBeGreaterThan(0);
+
+		// The SAME fixture with the probe armed DOES record evaluations, so the
+		// arm difference is the activation signal alone.
+		const armed = await drive({
+			rounds: INCIDENT_SHAPED_ROUNDS,
+			recoveryObserverCapture: true,
+		});
+		expect(observerRecords(armed).length).toBeGreaterThan(0);
+	});
+
+	it("8. enabling the capture leaves recovery accounting, terminal classification and invocation cardinality unchanged", async () => {
+		/**
+		 * THE CONSERVATION SUMMARY.
+		 *
+		 * `seq` values are deliberately NOT compared: the diagnostic record is
+		 * itself a retained record, so downstream sequence numbering shifts by
+		 * construction. Sequence ORDER is a capture artifact, never a
+		 * semantic fact, so the comparison is made through attempt identities,
+		 * accounting outcomes and counts.
+		 */
+		const conservation = (driven: Driven) => {
+			const charges = chargesOf(driven);
+			const injections = driven.history.filter(
+				(r) => r.kind === "recovery_injection",
+			);
+			const deliveries = driven.history.filter(
+				(r) => r.kind === "recovery_delivery",
+			);
+			/**
+			 * The run-unique attempt reference embeds the RUN identity, which
+			 * is minted per drive. The ORDINAL is the run-independent part, so
+			 * the comparison is made on ordinal + outcome — the semantic facts
+			 * — rather than on a per-run opaque prefix.
+			 */
+			const ordinal = (ref: string | undefined): number | undefined =>
+				ref === undefined
+					? undefined
+					: Number(ref.slice(ref.lastIndexOf("_") + 1));
+			return {
+				chargeOrdinals: charges.map((c) => ordinal(c.recoveryAttemptRef)),
+				chargeAccounting: charges.map((c) => [
+					c.episodeInstructionsAfter,
+					c.runInstructionsAfter,
+				]),
+				injectionOutcomes: injections.map(
+					(i) => `${ordinal(i.recoveryAttemptRef)}:${i.injectionOutcome}`,
+				),
+				deliveryOrdinals: deliveries.map((d) => ordinal(d.recoveryAttemptRef)),
+				episodeOpportunities:
+					driven.terminalObservation?.recoveryOpportunitiesEstablished,
+				runOpportunities:
+					driven.terminalObservation?.runRecoveryOpportunitiesEstablished,
+				stopReason:
+					driven.payload.stagnationStopReason ?? driven.payload.stopReason,
+				terminalEvaluation: driven.payload.stagnationTerminalEvaluation,
+				invocationCardinality: driven.received.length,
+			};
+		};
+
+		for (const arm of [
+			{ rounds: INCIDENT_SHAPED_ROUNDS },
+			{ rounds: INCIDENT_SHAPED_ROUNDS, omitRecoveryFromRequest: true },
+		] as const) {
+			const disarmed = await drive({ ...arm });
+			const armed = await drive({
+				...arm,
+				recoveryObserverCapture: true,
+			});
+			// The only difference is the DIAGNOSTIC RECORDS themselves.
+			expect(observerRecords(disarmed).length).toBe(0);
+			expect(observerRecords(armed).length).toBeGreaterThan(0);
+			expect(conservation(armed)).toEqual(conservation(disarmed));
+		}
 	});
 });
