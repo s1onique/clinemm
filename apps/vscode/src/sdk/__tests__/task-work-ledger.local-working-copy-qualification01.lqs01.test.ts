@@ -24,6 +24,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, test } from "vitest"
 import { CommandJobManager } from "../command-job-manager"
 import { TWL_QUALIFICATION_EXECUTABLE_REQUIRED } from "../task-work-ledger/contracts"
 import { consumeExecutableQualificationEvidence } from "../task-work-ledger/executable-qualification-consumer"
+import { classifyLocalQualificationRepairEligibility } from "../task-work-ledger/local-qualification-authority"
 import {
 	consumeLocalWorkingCopyQualification,
 	declareAuthorizedLocalCheck,
@@ -749,4 +750,51 @@ describe("LQS-01 W4 — local working-copy qualification", () => {
 		expect(receipt.assurance.adversarialWorkloadAssurance).toBe("NOT_CLAIMED")
 		expect(receipt.assurance.continuousSourceImmutability).toBe("NOT_CLAIMED")
 	}, 60_000)
+
+	// ---------------------------------------------------------------------
+	// C16 — A LAUNCH THE MANAGER FAIL-CLOSES IS CLASSIFIED FROM THE LAUNCH
+	// RESULT, NOT POLLED AS AN UNOBSERVABLE JOB.
+	//
+	// The defect this pins: `CommandJobManager.start` fail-closes BEFORE any
+	// spawn when the secure-default sandbox mode is selected but no backend
+	// resolves, returning a TERMINAL `spawn_failed` result for a job that never
+	// entered the job map. The producer used to poll `status()` for that
+	// identity (unknown), report `terminal_observation_unavailable`, and then
+	// request cancellation of a job that did not exist — misattributing a
+	// SUBSTRATE refusal as an unobservable terminal.
+	// ---------------------------------------------------------------------
+	test.skipIf(process.platform !== "darwin")(
+		"C16 LAUNCH_FAIL_CLOSED: a check the sandbox substrate refuses before spawning reports the substrate cause with no phantom settlement",
+		async () => {
+			// The secure default mode on darwin, with the backend deliberately
+			// unresolvable: the manager fails closed before the supervisor runs.
+			process.env.CLINEMM_EXPERIMENTAL_SANDBOX = "seatbelt"
+			const manager = new CommandJobManager({ sandboxBackendResolver: async () => undefined })
+			managers.push(manager)
+			const root = makeRepo({ "check.ts": PASS_SCRIPT })
+			const receipt = await runLocalWorkingCopyQualification({
+				manager,
+				taskId: TASK_A,
+				sessionId: SESSION_A,
+				workspaceRoot: root,
+				check: checkFor("fixture-launch-refused", "check.ts"),
+			})
+
+			expect(receipt.outcome).toBe("unavailable")
+			// The CAUSE is the substrate that refused the launch, not an
+			// observation failure of a running job.
+			expect(receipt.refusalReason).toBe("execution_substrate_failed")
+			expect(receipt.terminalState).toBe("spawn_failed")
+			expect(receipt.exitCode).toBeNull()
+			// NO PHANTOM SETTLEMENT: no job was owned, so none is cancelled.
+			expect(receipt.settlement).toBeUndefined()
+			// A source repair cannot fix a substrate that refused to launch the
+			// check, so the outcome stays NON-REPAIRABLE.
+			expect(classifyLocalQualificationRepairEligibility({ receipt, reason: "execution_substrate_failed" })).toEqual({
+				repairable: false,
+				cause: "qualification_unavailable",
+			})
+		},
+		60_000,
+	)
 })

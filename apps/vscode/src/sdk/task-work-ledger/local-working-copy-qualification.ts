@@ -949,6 +949,16 @@ export async function runLocalWorkingCopyQualification(
 	}
 
 	let jobId: string
+	/**
+	 * The manager's OWN launch verdict, when the launch did not reach a running
+	 * child. `CommandJobManager.start` fail-closes BEFORE any spawn (no sandbox
+	 * backend for the secure default, a `prepare()` refusal, a mandatory-Seatbelt
+	 * conflict) and returns a TERMINAL `spawn_failed` result for a job that never
+	 * entered the manager's job map. Such an identity can be neither polled nor
+	 * cancelled, so its state must be classified from THIS result.
+	 */
+	let launchTerminalState: string | null = null
+	let launchExitCode: number | null = null
 	try {
 		const started = await input.manager.start(
 			{
@@ -969,6 +979,13 @@ export async function runLocalWorkingCopyQualification(
 			} satisfies AgentToolContext,
 		)
 		jobId = started.jobId
+		// A LAUNCH THAT NEVER RAN HAS NO TERMINAL RESULT TO OBSERVE. Only a
+		// running child can be polled or cancelled, so the verdict is taken from
+		// the launch result itself below.
+		if (started.state !== "running") {
+			launchTerminalState = started.state
+			launchExitCode = typeof started.exitCode === "number" ? started.exitCode : null
+		}
 	} catch (error) {
 		Logger.warn(`[TWL] the authorized local check could not start: ${error instanceof Error ? error.message : String(error)}`)
 		return mint({
@@ -983,7 +1000,19 @@ export async function runLocalWorkingCopyQualification(
 		})
 	}
 
-	const observation = await observeTerminalOutcome(input, jobId)
+	// A LAUNCH THAT IS ALREADY TERMINAL IS ITS OWN OBSERVATION.
+	// `start()` returns a TERMINAL result when the launch fail-closes BEFORE any
+	// spawn (the secure-default sandbox mode is selected but no backend resolves,
+	// a `prepare()` refusal, a mandatory-Seatbelt conflict) — such a job never
+	// entered the manager's job map, so `status()` reports it unknown and
+	// `cancel()` cannot find it. It can also return a terminal result when a very
+	// fast child already exited. Either way the launch result IS the terminal
+	// observation, and it must flow through the SAME classification and source
+	// conservation as a polled one: only the polling is skipped.
+	const observation: TWLObservedTerminal =
+		launchTerminalState === null
+			? await observeTerminalOutcome(input, jobId)
+			: { kind: "terminal", terminalState: launchTerminalState, exitCode: launchExitCode }
 
 	// NO UNOBSERVABLE OR STILL-RUNNING JOB IS LEFT UNSETTLED (F04). Both cases
 	// take ONE bounded path: request cancellation through the manager's own
