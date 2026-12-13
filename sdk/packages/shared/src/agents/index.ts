@@ -96,6 +96,11 @@ export {
 	// stable stop-reason identifier.
 	decideExecutionStagnationTermination,
 	EXECUTION_STAGNATION_TERMINATION_REASON,
+	// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W5): the
+	// delivery-unresolved terminal reason — the SAME stop plumbing, a
+	// distinct bounded classification so a delivery fault is never reported
+	// as proven model non-compliance.
+	EXECUTION_STAGNATION_DELIVERY_UNRESOLVED_REASON,
 	// ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01-CORRECTION-01 (SPM-01-C1):
 	// the QUALIFIED CONSTRUCTION PROVENANCE. Migration eligibility is a
 	// positive capability established by the task owner that actually owns

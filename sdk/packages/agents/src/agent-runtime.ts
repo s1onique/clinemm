@@ -131,6 +131,10 @@ import type {
 import {
 	applyExecutionStagnationDecision,
 	assertProviderRequestWithinBudget,
+	// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W6): the bounded
+	// `sha256` digest helper used to fingerprint the PREPARED recovery
+	// instruction at the charge boundary (a value import, not type-only).
+	sha256Hex,
 	type BoundedObjective,
 	type BoundedObjectiveExecutionReceipt,
 	type BoundedObjectiveObservationFacts,
@@ -1171,6 +1175,7 @@ export type AgentRuntimeStopAuthority =
  */
 export type AgentRuntimeStopReason =
 	| "execution_stagnation_recovery_exhausted"
+	| "execution_stagnation_recovery_undelivered"
 	| "bounded_recovery_exhausted"
 	| "observation_capacity_exhausted"
 	| "completion_hold_dead_end"
@@ -1191,6 +1196,13 @@ export type AgentRuntimeStopReason =
 const RUNTIME_STOP_REASON_TOKENS = {
 	execution_stagnation_recovery_exhausted:
 		"execution_stagnation_recovery_exhausted",
+	// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W5): the
+	// delivery-unresolved stagnation stop. It is a first-class typed reason,
+	// NOT `unclassified`: the cause IS known — a charged recovery instruction
+	// never reached an assembled model request — and the terminal authority
+	// preserved that uncertainty instead of claiming exhausted recovery.
+	execution_stagnation_recovery_undelivered:
+		"execution_stagnation_recovery_undelivered",
 	bounded_recovery_exhausted: "bounded_recovery_exhausted",
 	observation_capacity_exhausted: "observation_capacity_exhausted",
 	operator_cancellation: "operator_cancellation",
@@ -2063,6 +2075,7 @@ export class AgentRuntime {
 				readonly chargeSeq: number | undefined;
 				readonly attempt: number;
 				readonly iteration: number;
+				readonly instructionDigest: string;
 		  }
 		| undefined;
 	/**
@@ -2075,6 +2088,27 @@ export class AgentRuntime {
 	 * one run and can never collide across runs.
 	 */
 	private executionStagnationRecoveryAttemptOrdinal = 0;
+	/**
+	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W4/W5) — THE
+	 * ESTABLISHED RECOVERY OPPORTUNITIES (RUN-SCOPED).
+	 *
+	 * How many CHARGED recovery attempts actually established an intervention
+	 * opportunity: the instruction was OBSERVED PRESENT in an assembled model
+	 * request (the runtime's own `recovery_injection` observation with outcome
+	 * `injected`).
+	 *
+	 * It is a BOUNDED, RUNTIME-OWNED scalar — a count, never a prompt, never
+	 * tool content, never a job identity. It is incremented exactly once per
+	 * established opportunity (an injection is observed at most once per
+	 * pending attempt) and RESET with the run-scoped accounting.
+	 *
+	 * Its purpose is narrow and load-bearing: the terminal authority compares
+	 * it against the run-scoped CHARGE count so it can refuse to claim
+	 * `execution_stagnation_recovery_exhausted` when a charged instruction
+	 * never reached the model. Publishing it neither grants authority nor
+	 * changes any accounting.
+	 */
+	private executionStagnationRecoveryOpportunitiesEstablished = 0;
 	/**
 	 * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
 	 *
@@ -3876,6 +3910,19 @@ export class AgentRuntime {
 			// consultation consume, so the three can never disagree about
 			// whether the run-wide recovery counter still holds authority.
 			containment: this.resolveExecutionStagnationContainment(),
+			// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W4/W5).
+			//
+			// THE ESTABLISHED RECOVERY OPPORTUNITIES.
+			//
+			// The run-scoped count of CHARGED attempts whose instruction was
+			// OBSERVED PRESENT in an assembled model request. It is a bounded
+			// scalar the terminal authority reads to refuse an exhausted-
+			// recovery claim it cannot honestly support: when this count is
+			// LESS than the run-scoped charge count, at least one charged
+			// instruction never reached the model, so a stop is a DELIVERY
+			// fault, not proven model non-compliance. It changes no accounting.
+			recoveryOpportunitiesEstablished:
+				this.executionStagnationRecoveryOpportunitiesEstablished,
 		};
 	}
 
@@ -4982,11 +5029,24 @@ export class AgentRuntime {
 		// request inclusion is a SEPARATE record, produced at the
 		// request-assembly boundary, and joins back to this charge through
 		// `recoveryAttemptRef` and `chargeSeq`.
+		//
+		// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W6): the
+		// PREPARATION DIGEST is computed HERE, at the preparation boundary,
+		// from the EXACT instruction text this attempt prepares. It is a
+		// bounded opaque digest (never the raw text, never a whole-request
+		// hash), so a consumer can later verify that the instruction
+		// observed present is the SAME bytes prepared — without any raw
+		// prompt export.
+		const instructionDigest = sha256Hex(decision.message);
 		const chargeRecord = this.recordExecutionStagnationDecision({
 			kind: "recovery_charge",
 			iteration: this.state.iteration,
 			attempt: chargeAfter.instructionsInjected,
 			recoveryAttemptRef,
+			// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W6):
+			// the preparation digest travels on the charge so the receipt
+			// distinguishes PREPARATION from OBSERVED PRESENCE.
+			instructionDigest,
 			// ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1):
 			// the charge references the EVALUATION that admitted it and the
 			// ROUND whose verdict produced that evaluation, so the join
@@ -5015,6 +5075,10 @@ export class AgentRuntime {
 			chargeSeq: chargeRecord?.seq,
 			attempt: chargeAfter.instructionsInjected,
 			iteration: this.state.iteration,
+			// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W6): the
+			// preparation digest is remembered so the request-assembly
+			// boundary records the SAME digest against the observed presence.
+			instructionDigest,
 		};
 		// ACT-CLINEMM-OUTPUT-EXHAUSTION-RECOVERY-LIFECYCLE-01 (AMENDMENT-01).
 		//
@@ -6831,6 +6895,12 @@ export class AgentRuntime {
 		// attempt of another.
 		this.pendingExecutionStagnationInjection = undefined;
 		this.executionStagnationRecoveryAttemptOrdinal = 0;
+		// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W4/W5): the
+		// established-opportunity count is RUN-SCOPED, exactly like the
+		// attempt ordinal and the accounting it explains. A fresh run starts
+		// with NO established opportunities, so one run's delivery evidence
+		// can never satisfy another run's exhaustion claim.
+		this.executionStagnationRecoveryOpportunitiesEstablished = 0;
 		this.resetExecutionRoundFacts();
 		// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-R2-01 (R2): the
 		// bounded-objective accounting is RUN-SCOPED, exactly like the R1
@@ -11080,6 +11150,13 @@ export class AgentRuntime {
 				...(record.modelRequestId !== undefined
 					? { modelRequestId: record.modelRequestId }
 					: {}),
+				// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W6):
+				// the preparation digest is carried through the projection so
+				// the exported receipt distinguishes PREPARATION from OBSERVED
+				// PRESENCE. It is a bounded opaque digest, never raw text.
+				...(record.instructionDigest !== undefined
+					? { instructionDigest: record.instructionDigest }
+					: {}),
 				...(record.terminalOutcome !== undefined
 					? { terminalOutcome: record.terminalOutcome }
 					: {}),
@@ -11264,6 +11341,11 @@ export class AgentRuntime {
 				...(pending.chargeSeq !== undefined
 					? { chargeSeq: pending.chargeSeq }
 					: {}),
+				// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W6):
+				// the SAME preparation digest travels on the inclusion record,
+				// so the receipt distinguishes PREPARATION from OBSERVED
+				// PRESENCE without exporting raw instruction text.
+				instructionDigest: pending.instructionDigest,
 				injectionOutcome: "prepared_transcript_not_delivered",
 			});
 			this.pendingExecutionStagnationInjection = undefined;
@@ -11281,9 +11363,21 @@ export class AgentRuntime {
 			...(pending.chargeSeq !== undefined
 				? { chargeSeq: pending.chargeSeq }
 				: {}),
+			instructionDigest: pending.instructionDigest,
 			injectionOutcome: "injected",
 			modelRequestId: preparationRequestId,
 		});
+		// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W4/W5).
+		//
+		// THE OPPORTUNITY WAS ESTABLISHED.
+		//
+		// The pending attempt's instruction was OBSERVED PRESENT in an
+		// assembled model request, bound by its run-unique identity. That is
+		// the ONLY boundary that can establish an intervention opportunity,
+		// so the run-scoped count advances HERE and nowhere else. It is a
+		// bounded scalar the terminal authority reads to refuse a false
+		// "exhausted recovery" claim. It changes no accounting.
+		this.executionStagnationRecoveryOpportunitiesEstablished += 1;
 		this.pendingExecutionStagnationInjection = undefined;
 	}
 

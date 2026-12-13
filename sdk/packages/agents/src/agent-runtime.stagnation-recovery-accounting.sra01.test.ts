@@ -641,13 +641,25 @@ describe("ACT-CLINEMM-STAGNATION-RECOVERY-ACCOUNTING-01 (SRA-01) — W2 incident
 		);
 		expect(discarded.length).toBeGreaterThan(0);
 
-		// THE RUN TERMINATED ON THE STAGNATION AUTHORITY.
-		expect(payload.stopReason).toBe("execution_stagnation_recovery_exhausted");
+		// THE RUN TERMINATED ON THE STAGNATION AUTHORITY — as a DELIVERY
+		// FAULT, not as proven exhausted recovery.
+		//
+		// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W5): every
+		// charge here was spent by an instruction that never reached a
+		// provider request, so NO intervention opportunity was established.
+		// The authority therefore refuses the exhausted-recovery claim it
+		// cannot support, and stops — bounded and fail-closed — under the
+		// distinct delivery-unresolved reason.
+		expect(payload.stopReason).toBe(
+			"execution_stagnation_recovery_undelivered",
+		);
 		// AT THE ABORT-REQUEST BOUNDARY the applied outcome is REQUESTED, not
 		// applied: the run's terminal disposition is not committed at that
 		// boundary (the incumbent DEC-01-C2 contract).
 		expect(payload.stagnationTerminalOutcome).toBe("requested");
-		expect(payload.stagnationTerminalEvaluation).toBe("recovery_exhausted");
+		// The terminal evaluation truthfully declines to claim exhaustion:
+		// recovery exhaustion was NOT established, so it is `unavailable`.
+		expect(payload.stagnationTerminalEvaluation).toBe("unavailable");
 	});
 
 	// ---------------------------------------------------------------------
@@ -714,9 +726,16 @@ describe("ACT-CLINEMM-STAGNATION-RECOVERY-ACCOUNTING-01 (SRA-01) — W2 incident
 			chargesOf(delivered).at(-1)?.runInstructionsAfter,
 		);
 
-		// AND THEREFORE THE TERMINAL DECISION IS IDENTICAL TOO.
+		// THE TERMINAL CLASSIFICATION NOW HONESTLY DISTINGUISHES THEM.
+		//
+		// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W5). The
+		// predecessor asserted the terminal decision was IDENTICAL across the
+		// two arms — which is precisely the defect this ACT repairs: the
+		// UNDELIVERED arm established NO intervention opportunity, so it may
+		// NOT be reported as exhausted recovery. The DELIVERED arm did
+		// establish every opportunity, so genuine exhaustion stands.
 		expect(undelivered.payload.stopReason).toBe(
-			"execution_stagnation_recovery_exhausted",
+			"execution_stagnation_recovery_undelivered",
 		);
 		expect(delivered.payload.stopReason).toBe(
 			"execution_stagnation_recovery_exhausted",

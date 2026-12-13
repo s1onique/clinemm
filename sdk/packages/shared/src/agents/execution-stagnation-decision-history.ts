@@ -346,6 +346,24 @@ export interface ExecutionStagnationDecisionRecord {
 	 */
 	readonly modelRequestId?: string;
 	/**
+	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W6).
+	 *
+	 * THE PREPARATION DIGEST of the corrective instruction.
+	 *
+	 * It is a `sha256` hex digest of the EXACT instruction text the runtime
+	 * prepared for this attempt, computed at the PREPARATION boundary (the
+	 * charge). It lets a consumer verify that the instruction observed
+	 * present later is the SAME bytes that were prepared — WITHOUT exporting
+	 * the raw instruction text.
+	 *
+	 * It is a bounded opaque digest (64 lowercase hex chars), never
+	 * free-form text. The charge record carries it; the request-inclusion
+	 * record carries the SAME value for the SAME attempt, so the
+	 * preparation→presence link is a digest-backed identity, not a
+	 * whole-request hash comparison.
+	 */
+	readonly instructionDigest?: string;
+	/**
 	 * Whether the terminal stop was actually applied.
 	 */
 	readonly terminalOutcome?: ExecutionStagnationTerminalOutcome;

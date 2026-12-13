@@ -520,6 +520,11 @@ export const MBT_STRING_FACT_VOCABULARIES: Readonly<Record<string, ReadonlySet<s
 	// `ModelBehaviorTraceStopReason`.
 	stopReason: new Set<string>([
 		"execution_stagnation_recovery_exhausted",
+		// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W5): the
+		// delivery-unresolved stagnation stop is a first-class typed reason.
+		// It must survive export so a reader can tell a DELIVERY FAULT from
+		// proven model non-compliance.
+		"execution_stagnation_recovery_undelivered",
 		"bounded_recovery_exhausted",
 		"observation_capacity_exhausted",
 		"completion_hold_dead_end",
@@ -537,6 +542,10 @@ export const MBT_STRING_FACT_VOCABULARIES: Readonly<Record<string, ReadonlySet<s
 	// list that could drift from the first.
 	stagnationStopReason: new Set<string>([
 		"execution_stagnation_recovery_exhausted",
+		// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W5): the
+		// delivery-unresolved stagnation stop. Same closed vocabulary as the
+		// `stopReason` fact above — never a second list that could drift.
+		"execution_stagnation_recovery_undelivered",
 		"bounded_recovery_exhausted",
 		"observation_capacity_exhausted",
 		"completion_hold_dead_end",
@@ -1249,6 +1258,18 @@ const MBT_DECISION_HISTORY_TERMINAL_OUTCOMES: ReadonlySet<string> = new Set<stri
 const MBT_DECISION_HISTORY_PREPARATION_REQUEST_ID: RegExp = /^req_[A-Za-z0-9_-]{1,64}$/
 
 /**
+ * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W6).
+ *
+ * THE PREPARATION DIGEST SHAPE.
+ *
+ * A `sha256` hex digest is exactly 64 lowercase hex chars. It is a bounded
+ * opaque fingerprint of the prepared instruction — never free-form text — so
+ * a consumer can verify the instruction observed present is the SAME bytes
+ * prepared without exporting the raw instruction.
+ */
+const MBT_DECISION_HISTORY_INSTRUCTION_DIGEST: RegExp = /^[0-9a-f]{64}$/
+
+/**
  * ACT-CLINEMM-TEL-06-DECISION-EVIDENCE-CLOSURE-CORRECTION-01 (C1).
  *
  * THE CLOSED vocabulary of a decision-history record's TERMINAL EVALUATION.
@@ -1272,6 +1293,11 @@ const MBT_DECISION_HISTORY_TERMINAL_EVALUATIONS: ReadonlySet<string> = new Set<s
  */
 const MBT_DECISION_HISTORY_STOP_REASONS: ReadonlySet<string> = new Set<string>([
 	"execution_stagnation_recovery_exhausted",
+	// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W5): the
+	// delivery-unresolved stagnation stop survives export so a recorded
+	// terminal evaluation can distinguish a DELIVERY FAULT from proven
+	// model non-compliance.
+	"execution_stagnation_recovery_undelivered",
 	"bounded_recovery_exhausted",
 	"observation_capacity_exhausted",
 	"completion_hold_dead_end",
@@ -1603,6 +1629,21 @@ export function projectStagnationDecisionHistory(value: unknown): Array<Record<s
 				MBT_DECISION_HISTORY_PREPARATION_REQUEST_ID.test(modelRequestId))
 		) {
 			record.modelRequestId = modelRequestId
+		}
+
+		// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W6).
+		//
+		// THE PREPARATION DIGEST.
+		//
+		// It is a bounded opaque `sha256` hex digest (64 lowercase hex
+		// chars) of the instruction prepared at the charge boundary — NEVER
+		// the raw instruction text and NEVER a whole-request hash. A value
+		// outside the digest shape is DROPPED, so it can never become a
+		// covert channel for free-form text. This is what lets the exported
+		// receipt distinguish PREPARATION from OBSERVED PRESENCE safely.
+		const instructionDigest = ownValue(source, "instructionDigest")
+		if (typeof instructionDigest === "string" && MBT_DECISION_HISTORY_INSTRUCTION_DIGEST.test(instructionDigest)) {
+			record.instructionDigest = instructionDigest
 		}
 
 		if (Object.keys(record).length > 0) {

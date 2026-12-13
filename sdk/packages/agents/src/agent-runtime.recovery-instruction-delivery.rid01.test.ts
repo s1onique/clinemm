@@ -1,0 +1,843 @@
+/**
+ * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01) — W2.
+ *
+ * THE CAUSAL DISCRIMINATOR AND THE RED REPRODUCTION.
+ *
+ * WHAT THIS SUITE ASKS
+ * --------------------
+ * The incident (`run_sm22epfQ`, iterations 151-167) charged TWO recovery
+ * attempts and recorded `prepared_transcript_not_delivered` for BOTH, then
+ * stopped the run as `execution_stagnation_recovery_exhausted`. The question
+ * this suite answers, at the production seam, is:
+ *
+ *   Did the recovery instruction actually reach the model-facing request
+ *   that followed each charge?
+ *
+ * WHAT IS REAL HERE
+ * -----------------
+ *   - the REAL `AgentRuntime` and its REAL stagnation accounting;
+ *   - the REAL recovery instruction producer (`decideExecutionStagnation`);
+ *   - the REAL request-assembly boundary (`prepareModelRequest`) and its
+ *     REAL post-compaction/post-hook/post-budget request-inclusion observer;
+ *   - the REAL terminal authority (`decideExecutionStagnationTermination`).
+ *
+ * NO `beforeModel` hook is installed. That is the decisive difference from
+ * the incumbent SRA-01 witness, whose "Boundary 2" arm REMOVED the runtime's
+ * message with a synthetic hook and therefore only proved that the OBSERVER
+ * reports a drop it was handed. This suite never removes anything: if the
+ * instruction is absent from the assembled request here, production code
+ * made it absent.
+ *
+ * The model transport and the tool handlers are synthetic. The tool inputs
+ * are CLASSIFICATION INPUTS ONLY and are never executed as commands.
+ *
+ * EVIDENCE CLASS
+ * --------------
+ * SYNTHETIC_REAL. A scripted model drives real production code. This is NOT
+ * a live provider incident and is not reported as one.
+ */
+
+import type {
+	AgentModel,
+	AgentModelEvent,
+	AgentModelRequest,
+	ModelBehaviorTraceObservation,
+} from "@cline/shared";
+import { decideExecutionStagnationTermination } from "@cline/shared";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@cline/llms", () => ({
+	createGateway: vi.fn(() => ({ createAgentModel: vi.fn() })),
+	classifyProviderError: vi.fn(() => "unknown"),
+	isRetryableProviderError: vi.fn(() => false),
+	recordPrefixForensicsRuntimeProjection: vi.fn(),
+}));
+
+import { createAgentRuntime } from "./agent-runtime";
+
+/**
+ * The runtime-owned authority marker the production request-inclusion
+ * observation reads. It is the runtime's OWN marker, so a user-authored
+ * message can never be mistaken for the runtime's corrective instruction.
+ */
+const RECOVERY_AUTHORITY = "execution_stagnation_recovery";
+
+/**
+ * The INCIDENT's effective policy: threshold 5, episode allowance 2,
+ * run ceiling 4. These are the incumbent production defaults and they are
+ * NOT modified by this ACT.
+ */
+const PRODUCTION_POLICY = {
+	unproductiveRoundThreshold: 5,
+	maxRecoveryInstructions: 2,
+	maxTotalRecoveryInstructions: 4,
+	enabled: true,
+} as const;
+
+/** A deterministic scripted model: one step per model invocation. */
+class ScriptedModel implements AgentModel {
+	constructor(
+		private readonly steps: Array<
+			(request: AgentModelRequest) => Iterable<AgentModelEvent>
+		>,
+	) {}
+
+	async stream(
+		request: AgentModelRequest,
+	): Promise<AsyncIterable<AgentModelEvent>> {
+		const step = this.steps.shift();
+		if (!step) {
+			throw new Error("No scripted model step available");
+		}
+		return (async function* () {
+			for (const event of step(request)) {
+				yield event;
+			}
+		})();
+	}
+}
+
+/** An UNPRODUCTIVE round: an inspection-shaped tool call with no outcome. */
+function inspectionStep(
+	index: number,
+): (request: AgentModelRequest) => Iterable<AgentModelEvent> {
+	return () => [
+		{
+			type: "tool-call-delta",
+			toolCallId: `call_${index}`,
+			toolName: "command_status",
+			inputText: JSON.stringify({ jobId: "absent-job" }),
+		} as unknown as AgentModelEvent,
+		{ type: "finish", reason: "tool_use" } as unknown as AgentModelEvent,
+	];
+}
+
+/** A PRODUCTIVE round: a native edit (`path` + `new_text`) that resets the streak. */
+function productiveStep(
+	index: number,
+): (request: AgentModelRequest) => Iterable<AgentModelEvent> {
+	return () => [
+		{
+			type: "tool-call-delta",
+			toolCallId: `call_${index}`,
+			toolName: "write_to_file",
+			inputText: JSON.stringify({
+				path: "src/example.ts",
+				new_text: "export const value = 1;\n",
+			}),
+		} as unknown as AgentModelEvent,
+		{ type: "finish", reason: "tool_use" } as unknown as AgentModelEvent,
+	];
+}
+
+/** The tools the fixture exposes. */
+const TOOLS = [
+	{
+		name: "command_status",
+		description: "recurrence tool",
+		inputSchema: { type: "object", properties: {} },
+		execute: async () => ({ status: "error", reason: "unknown_job" }),
+	},
+	{
+		name: "write_to_file",
+		description: "native edit tool",
+		inputSchema: { type: "object", properties: {} },
+		execute: async () => ({ status: "ok", path: "src/example.ts" }),
+	},
+] as const;
+
+/** The kind of round a scripted trajectory step performs. */
+type RoundKind = "inspection" | "productive";
+
+/** The shape of one captured decision-history record. */
+interface HistoryRecord {
+	readonly kind: string;
+	readonly seq: number;
+	readonly iteration: number;
+	readonly roundSeq?: number;
+	readonly productivity?: string;
+	readonly progressAccepted?: boolean;
+	readonly transition?: string;
+	readonly episodeInstructionsBefore?: number;
+	readonly episodeInstructionsAfter?: number;
+	readonly runInstructionsBefore?: number;
+	readonly runInstructionsAfter?: number;
+	readonly evaluationReason?: string;
+	readonly attempt?: number;
+	readonly recoveryAttemptRef?: string;
+	readonly chargeSeq?: number;
+	readonly injectionOutcome?: string;
+	readonly modelRequestId?: string;
+	/**
+	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W6).
+	 *
+	 * The bounded opaque `sha256` digest of the instruction PREPARED at the
+	 * charge boundary. It is never the raw instruction text.
+	 */
+	readonly instructionDigest?: string;
+}
+
+/**
+ * The PRODUCTION request-inclusion fact, computed from the request the
+ * transport ACTUALLY received.
+ *
+ * This reads the runtime's own authority marker AND its own attempt
+ * identity from the message metadata carried by the dispatched request —
+ * the same two facts the production observer reads. Presence is therefore
+ * established from actual model-facing content, never from a log line, a
+ * helper call, a hash change or a counter advance.
+ */
+function attemptRefsCarriedBy(request: AgentModelRequest): string[] {
+	const refs: string[] = [];
+	for (const message of request.messages) {
+		const metadata = message.metadata as Record<string, unknown> | undefined;
+		if (metadata?.runtimeAuthority !== RECOVERY_AUTHORITY) {
+			continue;
+		}
+		const ref = metadata.executionStagnationRecoveryAttemptRef;
+		if (typeof ref === "string") {
+			refs.push(ref);
+		}
+	}
+	return refs;
+}
+
+/** A collecting trace sink that also records every dispatched request. */
+function makeCollectingSink(): {
+	sink: NonNullable<
+		Parameters<typeof createAgentRuntime>[0]["modelBehaviorTraceSink"]
+	>;
+	observations: Array<
+		ModelBehaviorTraceObservation & { readonly kind: string }
+	>;
+} {
+	const observations: Array<
+		ModelBehaviorTraceObservation & { readonly kind: string }
+	> = [];
+	const push = (kind: string, observation: ModelBehaviorTraceObservation) =>
+		observations.push({ ...observation, kind });
+	const sink = {
+		onModelRequestStart: (o: ModelBehaviorTraceObservation) => push("start", o),
+		onModelRequestFinish: (o: ModelBehaviorTraceObservation) =>
+			push("finish", o),
+		onModelRequestError: (o: ModelBehaviorTraceObservation) => push("error", o),
+		onModelRequestAbort: (o: ModelBehaviorTraceObservation) => push("abort", o),
+		onRunAbortRequested: (o: ModelBehaviorTraceObservation) =>
+			push("abort_requested", o),
+		onRunTerminated: (o: ModelBehaviorTraceObservation) => push("terminated", o),
+	};
+	return { sink, observations };
+}
+
+/** The result of driving the real runtime over a scripted trajectory. */
+interface Driven {
+	readonly observations: Array<
+		ModelBehaviorTraceObservation & { readonly kind: string }
+	>;
+	/** Every request the transport received, in dispatch order. */
+	readonly received: AgentModelRequest[];
+	readonly history: HistoryRecord[];
+	readonly payload: Record<string, unknown>;
+	/**
+	 * THE TERMINAL OBSERVATION ACTUALLY SUPPLIED to the terminal authority.
+	 *
+	 * Captured so the suite can assert what the terminal decision was ABLE to
+	 * see — in particular, whether any recovery-delivery fact reached it.
+	 */
+	readonly terminalObservation?: Record<string, unknown>;
+}
+
+/** Whether a message is the runtime's own execution-stagnation instruction. */
+function isRecoveryInstructionMessage(message: {
+	metadata?: unknown;
+}): boolean {
+	const metadata = message.metadata as Record<string, unknown> | undefined;
+	return metadata?.runtimeAuthority === RECOVERY_AUTHORITY;
+}
+
+
+/**
+ * Drive the REAL runtime over a scripted trajectory.
+ *
+ * IMPORTANT: NO `beforeModel` hook is installed. Nothing is stripped,
+ * rewritten or filtered. The only participant between the runtime's
+ * canonical transcript and the transport is PRODUCTION code.
+ */
+async function drive(options: {
+	readonly rounds: readonly RoundKind[];
+	readonly maxIterations?: number;
+	/**
+	 * EXERCISE A DELIVERY FAULT AT A REAL PRODUCTION SEAM.
+	 *
+	 * The host `beforeModel` hook is a DOCUMENTED production extension point
+	 * (agent-runtime.ts:8925 — `request = { ...request, messages:
+	 * cloneMessages(result.messages) }`). Returning a replacement list is
+	 * therefore the host's own contract, not a test-only fiction: the runtime
+	 * explicitly supports a host that replaces the message list.
+	 *
+	 * This is used ONLY to establish the delivery-fault arm of the
+	 * discriminator — it never replaces the recovery PRODUCER or the message
+	 * ASSEMBLY, both of which remain the real production code.
+	 */
+	readonly omitRecoveryFromRequest?: boolean;
+	/**
+	 * AC34 — REPAIR ABLATION.
+	 *
+	 * When true, the terminal authority is handed the SAME real runtime
+	 * observation but with the delivery-reconciliation fact
+	 * (`recoveryOpportunitiesEstablished`) REMOVED — exactly as a pre-repair
+	 * producer would have supplied it. Nothing else changes: the real runtime,
+	 * the real request assembly, the real observer and the real terminal
+	 * evaluator are all still in play. If removing ONLY this corrected input
+	 * makes the delivery fault revert to `execution_stagnation_recovery_exhausted`,
+	 * the guard is causally necessary (the original violated invariant returns).
+	 */
+	readonly ablateDeliveryReconciliation?: boolean;
+}): Promise<Driven> {
+	const { sink, observations } = makeCollectingSink();
+	const received: AgentModelRequest[] = [];
+	const steps = options.rounds.map((kind, index) =>
+		kind === "productive" ? productiveStep(index) : inspectionStep(index),
+	);
+	const scripted = new ScriptedModel(steps);
+	const innerStream = scripted.stream.bind(scripted);
+	const model: AgentModel = {
+		stream: async (request: AgentModelRequest) => {
+			// This is the request as the TRANSPORT receives it: already
+			// assembled, already through every production transformation.
+			received.push(request);
+			return innerStream(request);
+		},
+	};
+	let terminalObservation: Record<string, unknown> | undefined;
+	const runtime = createAgentRuntime({
+		model,
+		tools: TOOLS as never,
+		systemPrompt: "test prompt",
+		sessionId: "session-rid01",
+		conversationId: "conv-rid01",
+		modelBehaviorTraceSink: sink,
+		maxIterations: options.maxIterations ?? options.rounds.length + 10,
+		...(options.omitRecoveryFromRequest
+			? {
+					hooks: {
+						beforeModel: (context: { request: AgentModelRequest }) => ({
+							messages: context.request.messages.filter(
+								(message) => !isRecoveryInstructionMessage(message),
+							),
+						}),
+					},
+				}
+			: {}),
+		executionStagnationPolicy: {
+			...PRODUCTION_POLICY,
+			terminalAuthority: (observation: Record<string, unknown>) => {
+				terminalObservation = observation;
+				// AC34 ablation: hand the evaluator the same real observation
+				// with ONLY the corrected input removed (a pre-repair producer).
+				const effectiveObservation = options.ablateDeliveryReconciliation
+					? (() => {
+							const { recoveryOpportunitiesEstablished: _omitted, ...rest } =
+								observation;
+							return rest;
+						})()
+					: observation;
+				const decision = decideExecutionStagnationTermination(
+					effectiveObservation as never,
+					PRODUCTION_POLICY,
+				);
+				return decision.kind === "terminate"
+					? { terminate: true, reason: decision.reason }
+					: undefined;
+			},
+		},
+	});
+	await runtime.execute("do the thing").catch(() => undefined);
+	const aborts = observations.filter((o) => o.kind === "abort_requested");
+	const payload = (aborts[0]?.payload ?? {}) as Record<string, unknown>;
+	return {
+		observations,
+		received,
+		history: (payload.stagnationDecisionHistory ?? []) as HistoryRecord[],
+		payload,
+		terminalObservation,
+	};
+}
+
+/**
+ * The INCIDENT-SHAPED trajectory.
+ *
+ *   - ONE accepted productive mutation (the streak baseline, iteration 151);
+ *   - an allowed bounded read-only observation (iteration 152);
+ *   - FIVE genuinely unproductive rounds => first authorized recovery;
+ *   - FIVE further unproductive rounds => second authorized recovery;
+ *   - further unproductive rounds => episode allowance exhausted => terminal.
+ *
+ * Every round after the productive one is `inspection`, so the synthetic
+ * model never introduces an accidental productive action that resets the
+ * streak behind the assertions.
+ */
+const INCIDENT_SHAPED_ROUNDS: readonly RoundKind[] = [
+	"productive",
+	...Array.from({ length: 1 }, () => "inspection" as const),
+	...Array.from({ length: 5 }, () => "inspection" as const),
+	...Array.from({ length: 5 }, () => "inspection" as const),
+	...Array.from({ length: 10 }, () => "inspection" as const),
+];
+
+/**
+ * THE EXACT INCIDENT ACCOUNTING STATE.
+ *
+ * The incident's FIRST terminal-episode charge recorded
+ * `runInstructionsBefore: 1`, `episodeInstructionsBefore: 0` and
+ * `recoveryAttemptRef` ordinal 2. That means the run had ALREADY spent one
+ * run-scoped attempt in an EARLIER episode, and qualified progress had
+ * RESOLVED that episode (discharging the episode-scoped counter while
+ * CONSERVING the run-scoped one).
+ *
+ * This trajectory reproduces that state exactly:
+ *
+ *   EPISODE 1 — a genuine stall that consumes ONE run-scoped attempt;
+ *   QUALIFIED PROGRESS — an accepted native edit resolves episode 1;
+ *   EPISODE 2 — the incident's terminal episode: TWO charges (run 2 then 3,
+ *               episode 1 then 2), then episode-allowance exhaustion.
+ *
+ * Total run-scoped charges = 3 and terminal-episode charges = 2, which are
+ * the incident's observed RUN_RECOVERY_CHARGES=3 / EPISODE_RECOVERY_CHARGES=2.
+ */
+const EXACT_INCIDENT_ROUNDS: readonly RoundKind[] = [
+	// EPISODE 1 — one charge.
+	"productive",
+	...Array.from({ length: 6 }, () => "inspection" as const),
+	// QUALIFIED PROGRESS — resolves episode 1, conserving the run counter.
+	"productive",
+	// EPISODE 2 — the terminal episode: charge, charge, then exhaustion.
+	...Array.from({ length: 6 }, () => "inspection" as const),
+	...Array.from({ length: 6 }, () => "inspection" as const),
+	...Array.from({ length: 12 }, () => "inspection" as const),
+];
+
+
+
+describe("ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01) — W2 causal discriminator", () => {
+	// ---------------------------------------------------------------------
+	// THE INCIDENT-SHAPED TRAJECTORY, DRIVEN THROUGH REAL PRODUCTION CODE.
+	// ---------------------------------------------------------------------
+	it("reaches the same accounting state as the incident and records each attempt's delivery from actual model-facing content", async () => {
+		const driven = await drive({ rounds: INCIDENT_SHAPED_ROUNDS });
+
+		const charges = driven.history.filter((r) => r.kind === "recovery_charge");
+		const injections = driven.history.filter(
+			(r) => r.kind === "recovery_injection",
+		);
+
+		// The trajectory must actually exercise the recovery authority: at
+		// least one charge, and one delivery observation per charge.
+		expect(charges.length).toBeGreaterThan(0);
+		expect(injections.length).toBe(charges.length);
+
+		// EVERY charge carries a run-unique attempt identity, and every
+		// delivery observation joins to a charge of the SAME attempt.
+		for (const charge of charges) {
+			expect(typeof charge.recoveryAttemptRef).toBe("string");
+			const observation = injections.find(
+				(i) => i.recoveryAttemptRef === charge.recoveryAttemptRef,
+			);
+			expect(observation).toBeDefined();
+			expect(observation?.chargeSeq).toBe(charge.seq);
+
+			// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W6).
+			//
+			// THE PREPARATION DIGEST IS ESTABLISHED AT THE CHARGE, and the
+			// SAME digest is carried by the delivery observation. This is
+			// what distinguishes PREPARATION from OBSERVED PRESENCE: the
+			// charge fingerprints the prepared instruction; the injection
+			// record re-states the SAME digest alongside the observed
+			// presence (`injectionOutcome`) and the request identity
+			// (`modelRequestId`).
+			//
+			// The digest is a bounded opaque sha256 hex — never the raw
+			// instruction text — so privacy is preserved and no raw prompt
+			// is exported.
+			expect(typeof charge.instructionDigest).toBe("string");
+			expect(charge.instructionDigest).toMatch(/^[0-9a-f]{64}$/);
+			expect(observation?.instructionDigest).toBe(charge.instructionDigest);
+		}
+
+		// -----------------------------------------------------------------
+		// THE DECISIVE ASSERTION:
+		//
+		// For each charged attempt, the RECORDED delivery classification must
+		// agree with what the TRANSPORT ACTUALLY RECEIVED.
+		//
+		// This is a genuine independent check, not a restatement: the
+		// recorded classification comes from the runtime's observer, while
+		// the received-request evidence comes from the transport boundary.
+		// If they disagree, the observation authority is wrong.
+		// -----------------------------------------------------------------
+		for (const charge of charges) {
+			const ref = charge.recoveryAttemptRef as string;
+			const observation = injections.find(
+				(i) => i.recoveryAttemptRef === ref,
+			);
+			const observedPresent = observation?.injectionOutcome === "injected";
+
+			// Did ANY dispatched request carry THIS attempt's instruction?
+			const carriedBySomeRequest = driven.received.some((request) =>
+				attemptRefsCarriedBy(request).includes(ref),
+			);
+
+			// The runtime's own classification must match reality.
+			expect(observedPresent).toBe(carriedBySomeRequest);
+
+			// A positive observation must carry the request identity; a
+			// negative one must NOT claim one.
+			if (observedPresent) {
+				expect(typeof observation?.modelRequestId).toBe("string");
+			} else {
+				expect(observation?.modelRequestId).toBeUndefined();
+			}
+		}
+	});
+
+	// ---------------------------------------------------------------------
+	// THE EXACT INCIDENT ACCOUNTING STATE (run 3/4, episode 2/2).
+	//
+	// The incident's terminal episode started at runInstructions=1 because an
+	// EARLIER episode had already spent one run-scoped attempt and qualified
+	// progress had resolved it. This trajectory reproduces that state, then
+	// asks the SAME question: did each charge's instruction reach the next
+	// eligible model request?
+	// ---------------------------------------------------------------------
+	it("reproduces the incident's 3-run / 2-episode accounting state and reports each charge's delivery from actual model-facing content", async () => {
+		const driven = await drive({ rounds: EXACT_INCIDENT_ROUNDS });
+
+		const charges = driven.history.filter((r) => r.kind === "recovery_charge");
+		const injections = driven.history.filter(
+			(r) => r.kind === "recovery_injection",
+		);
+
+		const perAttempt = charges.map((charge) => {
+			const ref = charge.recoveryAttemptRef as string;
+			const observation = injections.find(
+				(i) => i.recoveryAttemptRef === ref,
+			);
+			return {
+				recoveryAttemptRef: ref,
+				chargeSeq: charge.seq,
+				chargeIteration: charge.iteration,
+				runInstructionsBefore: charge.runInstructionsBefore,
+				runInstructionsAfter: charge.runInstructionsAfter,
+				episodeInstructionsBefore: charge.episodeInstructionsBefore,
+				episodeInstructionsAfter: charge.episodeInstructionsAfter,
+				injectionOutcome: observation?.injectionOutcome,
+				modelRequestId: observation?.modelRequestId,
+				carriedByADispatchedRequest: driven.received.some((request) =>
+					attemptRefsCarriedBy(request).includes(ref),
+				),
+			};
+		});
+
+		console.log(
+			"RID01_EXACT_INCIDENT",
+			JSON.stringify(
+				{
+					perAttempt,
+					chargeCount: charges.length,
+					receivedCount: driven.received.length,
+					carriedByRequestIndex: driven.received.map((request) =>
+						attemptRefsCarriedBy(request),
+					),
+					stopReason: (() => {
+						const aborts = driven.observations.filter(
+							(o) => o.kind === "abort_requested",
+						);
+						return aborts.length > 0
+							? ((aborts[0]?.payload as Record<string, unknown>)
+									?.stopReason as string | undefined)
+							: undefined;
+					})(),
+				},
+				null,
+				2,
+			),
+		);
+
+		// Every charge must yield exactly one delivery observation joined by
+		// its own run-unique identity.
+		expect(injections.length).toBe(charges.length);
+		for (const attempt of perAttempt) {
+			expect(["injected", "prepared_transcript_not_delivered"]).toContain(
+				attempt.injectionOutcome,
+			);
+			// The recorded classification MUST agree with the transport fact.
+			expect(attempt.injectionOutcome).toBe(
+				attempt.carriedByADispatchedRequest
+					? "injected"
+					: "prepared_transcript_not_delivered",
+			);
+			if (attempt.carriedByADispatchedRequest) {
+				expect(typeof attempt.modelRequestId).toBe("string");
+			} else {
+				expect(attempt.modelRequestId).toBeUndefined();
+			}
+		}
+	});
+
+	it("establishes for every charged attempt whether its instruction reached the next eligible model request", async () => {
+		const driven = await drive({ rounds: INCIDENT_SHAPED_ROUNDS });
+
+		const charges = driven.history.filter((r) => r.kind === "recovery_charge");
+		expect(charges.length).toBeGreaterThan(0);
+
+		const perAttempt = charges.map((charge) => {
+			const ref = charge.recoveryAttemptRef as string;
+			const observation = driven.history.find(
+				(r) =>
+					r.kind === "recovery_injection" && r.recoveryAttemptRef === ref,
+			);
+			return {
+				recoveryAttemptRef: ref,
+				chargeSeq: charge.seq,
+				chargeIteration: charge.iteration,
+				injectionOutcome: observation?.injectionOutcome,
+				modelRequestId: observation?.modelRequestId,
+				// The independent, transport-side fact.
+				carriedByADispatchedRequest: driven.received.some((request) =>
+					attemptRefsCarriedBy(request).includes(ref),
+				),
+			};
+		});
+
+		// Emit the per-attempt correlation as the discriminator's own
+		// evidence. Every attempt must be classified as exactly one of:
+		// delivered (present in a real dispatched request) or not.
+		console.log(
+			"RID01_DIAG",
+			JSON.stringify(
+				{
+					perAttempt,
+					chargeCount: charges.length,
+					receivedCount: driven.received.length,
+					carriedByRequestIndex: driven.received.map((request) =>
+						attemptRefsCarriedBy(request),
+					),
+					historyKinds: driven.history.map((r) => r.kind),
+				},
+				null,
+				2,
+			),
+		);
+		for (const attempt of perAttempt) {
+			expect(["injected", "prepared_transcript_not_delivered"]).toContain(
+				attempt.injectionOutcome,
+			);
+			if (attempt.carriedByADispatchedRequest) {
+				expect(attempt.injectionOutcome).toBe("injected");
+			} else {
+				expect(attempt.injectionOutcome).toBe(
+					"prepared_transcript_not_delivered",
+				);
+			}
+		}
+
+		// The trajectory's terminal state is observed through the incumbent
+		// terminal authority, and it must be the stagnation authority's own
+		// stable reason when it terminates.
+		const aborts = driven.observations.filter(
+			(o) => o.kind === "abort_requested",
+		);
+		if (aborts.length > 0) {
+			const payload = aborts[0]?.payload as Record<string, unknown>;
+			expect(payload.stopReason).toBe(
+				"execution_stagnation_recovery_exhausted",
+			);
+		}
+	});
+
+	// ---------------------------------------------------------------------
+	// THE RED — TERMINAL TRUTHFULNESS UNDER A DELIVERY FAULT.
+	//
+	// The specification's third valid invariant:
+	//
+	//   RECOVERY_OPPORTUNITY_ESTABLISHED=false
+	//   TERMINAL_CLASSIFICATION=recovery_exhausted
+	//   TERMINAL_REASON_CLAIMS_FAILED_RECOVERY=true
+	//
+	// A delivery fault is established at a REAL production seam (the host
+	// `beforeModel` replacement the runtime documents at
+	// agent-runtime.ts:8925). The recovery PRODUCER and the request ASSEMBLY
+	// stay real; only the host's message projection omits the instruction, so
+	// the runtime's own observer records the truth: prepared, not delivered.
+	//
+	// The invariant asserted here is the ACT's mission: when the authority
+	// CANNOT establish the expected intervention opportunities, the terminal
+	// decision must not present that as exhausted recovery. It must preserve
+	// the uncertainty, so a delivery fault is never reported as a failed
+	// model recovery.
+	// ---------------------------------------------------------------------
+	it("RED: a delivery fault must not be classified as exhausted recovery, because no intervention opportunity was ever established", async () => {
+		const driven = await drive({
+			rounds: EXACT_INCIDENT_ROUNDS,
+			omitRecoveryFromRequest: true,
+		});
+
+		const charges = driven.history.filter((r) => r.kind === "recovery_charge");
+		const injections = driven.history.filter(
+			(r) => r.kind === "recovery_injection",
+		);
+
+		// PRECONDITION: the fault arm really did exercise the recovery
+		// authority, and every charge really was recorded as a delivery fault.
+		expect(charges.length).toBeGreaterThan(0);
+		expect(injections.length).toBe(charges.length);
+		for (const charge of charges) {
+			const observation = injections.find(
+				(i) => i.recoveryAttemptRef === charge.recoveryAttemptRef,
+			);
+			expect(observation?.injectionOutcome).toBe(
+				"prepared_transcript_not_delivered",
+			);
+			// A delivery fault claims NO request identity.
+			expect(observation?.modelRequestId).toBeUndefined();
+			// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W6).
+			//
+			// Even a delivery FAULT carries the PREPARATION digest: the
+			// instruction was PREPARED (digest present) but NOT observed
+			// present (no request identity). That is exactly the
+			// preparation-vs-presence distinction the receipt must make,
+			// and it is the deliverable that proves a delivery fault is
+			// never reported as failed model recovery.
+			expect(typeof charge.instructionDigest).toBe("string");
+			expect(charge.instructionDigest).toMatch(/^[0-9a-f]{64}$/);
+			expect(observation?.instructionDigest).toBe(charge.instructionDigest);
+			// And the transport really did not receive it.
+			expect(
+				driven.received.some((request) =>
+					attemptRefsCarriedBy(request).includes(
+						charge.recoveryAttemptRef as string,
+					),
+				),
+			).toBe(false);
+		}
+
+		// THE DELIVERY OUTCOME, established from real production records.
+		const charged = charges.length;
+		const established = charges.filter((charge) => {
+			const observation = injections.find(
+				(i) => i.recoveryAttemptRef === charge.recoveryAttemptRef,
+			);
+			return observation?.injectionOutcome === "injected";
+		}).length;
+
+		// The terminal authority really did conclude and apply a stop.
+		const aborts = driven.observations.filter(
+			(o) => o.kind === "abort_requested",
+		);
+		expect(aborts.length).toBe(1);
+		const payload = aborts[0]?.payload as Record<string, unknown>;
+
+		console.log(
+			"RID01_TERMINAL_TRUTHFULNESS",
+			JSON.stringify(
+				{
+					charged,
+					established,
+					stopReason: payload.stopReason,
+					terminalObservationKeys: Object.keys(
+						driven.terminalObservation ?? {},
+					).sort(),
+				},
+				null,
+				2,
+			),
+		);
+
+		// ---------------------------------------------------------------
+		// THE INVARIANT.
+		//
+		// No intervention opportunity was established, yet the run was
+		// terminated as exhausted recovery. That classification must carry
+		// the uncertainty instead of asserting failed recovery.
+		// ---------------------------------------------------------------
+		expect(established).toBe(0);
+
+		// The terminal authority must be ABLE to see how many intervention
+		// opportunities were actually established. An authority that cannot
+		// see the delivery outcome cannot preserve the uncertainty.
+		const terminalObservation = driven.terminalObservation ?? {};
+		const opportunitiesEstablished =
+			terminalObservation.recoveryOpportunitiesEstablished;
+		expect(typeof opportunitiesEstablished).toBe("number");
+		expect(opportunitiesEstablished).toBe(established);
+
+		// And the stop reason must not claim exhausted recovery when no
+		// opportunity was established. ACT-CLINEMM-RECOVERY-INSTRUCTION-
+		// DELIVERY-01 (RID-01, W5): it must report the DISTINCT
+		// delivery-unresolved reason, which is a first-class typed stop —
+		// not `unclassified`, and not a relabelled exhausted stop.
+		expect(payload.stopReason).not.toBe(
+			"execution_stagnation_recovery_exhausted",
+		);
+		expect(payload.stopReason).toBe(
+			"execution_stagnation_recovery_undelivered",
+		);
+		// The terminal EVALUATION must decline to claim exhaustion: the
+		// recovery-exhausted evaluation was NOT established, so it is
+		// truthfully reported as `unavailable` rather than borrowed.
+		expect(payload.stagnationTerminalEvaluation).toBe("unavailable");
+	});
+
+	// ---------------------------------------------------------------------
+	// AC34 — REPAIR ABLATION (CAUSAL NECESSITY, at the real harness seam).
+	//
+	// The RED arm above proves that WITH the delivery-reconciliation fact the
+	// delivery fault is truthfully classified as `undelivered`. This arm
+	// proves the guard is CAUSALLY NECESSARY: drive the SAME real runtime over
+	// the SAME incident-shaped trajectory with the SAME delivery fault, but
+	// hand the terminal evaluator the SAME observation with ONLY
+	// `recoveryOpportunitiesEstablished` removed (exactly what a pre-repair
+	// producer supplied). If the stop reverts to
+	// `execution_stagnation_recovery_exhausted`, the ORIGINAL VIOLATED
+	// INVARIANT RETURNS — the guard, and nothing else, is what prevents it.
+	//
+	// This is a SAFE ablation: it removes one corrected INPUT at the terminal
+	// seam inside the real-runtime harness; it does not modify production
+	// source, the git worktree or any protected stash.
+	// ---------------------------------------------------------------------
+	it("AC34 ablation: WITHOUT the delivery-reconciliation fact the delivery fault reverts to exhausted-recovery (the original violated invariant returns)", async () => {
+		const driven = await drive({
+			rounds: EXACT_INCIDENT_ROUNDS,
+			omitRecoveryFromRequest: true,
+			ablateDeliveryReconciliation: true,
+		});
+
+		const aborts = driven.observations.filter(
+			(o) => o.kind === "abort_requested",
+		);
+		expect(aborts.length).toBe(1);
+		const payload = aborts[0]?.payload as Record<string, unknown>;
+
+		// PRECONDITION: the fault arm really did record zero established
+		// opportunities — the fact the ablation removes was genuinely absent.
+		const charges = driven.history.filter((r) => r.kind === "recovery_charge");
+		const injections = driven.history.filter(
+			(r) => r.kind === "recovery_injection",
+		);
+		expect(charges.length).toBeGreaterThan(0);
+		expect(
+			injections.every(
+				(i) => i.injectionOutcome === "prepared_transcript_not_delivered",
+			),
+		).toBe(true);
+
+		// THE ABLATION RESULT: with the corrected input removed, the SAME
+		// delivery fault is misclassified as exhausted recovery — the exact
+		// violation RID-01 repairs. The guard is therefore causally necessary.
+		expect(payload.stopReason).toBe(
+			"execution_stagnation_recovery_exhausted",
+		);
+	});
+
+});
+

@@ -856,6 +856,7 @@ export type ModelBehaviorTraceStopAuthority =
  */
 export type ModelBehaviorTraceStopReason =
 	| "execution_stagnation_recovery_exhausted"
+	| "execution_stagnation_recovery_undelivered"
 	| "bounded_recovery_exhausted"
 	| "observation_capacity_exhausted"
 	| "completion_hold_dead_end"

@@ -486,6 +486,45 @@ export interface ExecutionStagnationTerminalObservation {
 	 * supplies its own observation keeps the previous behaviour exactly.
 	 */
 	readonly containment?: ExecutionStagnationContainment;
+	/**
+	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W4) — THE
+	 * ESTABLISHED RECOVERY OPPORTUNITIES.
+	 *
+	 * WHY THIS FACT IS ADDED
+	 * ----------------------
+	 * The terminal observation carried the COUNT OF CHARGES
+	 * (`recoveryInstructionsInjected` / `runRecoveryInstructionsInjected`)
+	 * but NO FACT about whether any charged instruction actually REACHED an
+	 * assembled model request. The runtime's own request-inclusion observer
+	 * already computes exactly that fact (`recovery_injection` records with
+	 * outcome `injected`), but it never reached the terminal authority.
+	 *
+	 * That blindness is the reproduced defect: the Ironkeeper incident
+	 * charged TWO recovery attempts, recorded
+	 * `prepared_transcript_not_delivered` for BOTH, and then stopped the run
+	 * as `execution_stagnation_recovery_exhausted` — a reason that asserts
+	 * the model was given its chance and failed. It was not: no intervention
+	 * opportunity was ever established, so the model never saw either
+	 * instruction. Terminating as exhausted recovery there presents a
+	 * DELIVERY FAULT as proven model non-compliance.
+	 *
+	 * WHAT IT CARRIES
+	 * ---------------
+	 * The run-scoped count of CHARGED recovery attempts whose instruction was
+	 * OBSERVED PRESENT in an assembled model request (the runtime's own
+	 * `recovery_injection` record with outcome `injected`). It is
+	 * RUNTIME-OWNED, BOUNDED and SCALAR: a count, never a prompt, never tool
+	 * content, never a job identity.
+	 *
+	 * WHEN ABSENT
+	 * -----------
+	 * A host that constructs its own observation, or an older producer, may
+	 * omit this fact. The terminal authority then keeps the INCUMBENT
+	 * behaviour EXACTLY (see `decideExecutionStagnationTermination`): no
+	 * delivery reconciliation is performed, so no existing consumer changes
+	 * behaviour.
+	 */
+	readonly recoveryOpportunitiesEstablished?: number;
 }
 
 /**
@@ -1300,6 +1339,33 @@ export const EXECUTION_STAGNATION_TERMINATION_REASON =
 	"execution_stagnation_recovery_exhausted";
 
 /**
+ * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W5) — THE
+ * DELIVERY-UNRESOLVED TERMINAL REASON.
+ *
+ * WHY THIS REASON IS DISTINCT
+ * ---------------------------
+ * `execution_stagnation_recovery_exhausted` asserts that the model was given
+ * its recovery opportunity and did not make progress. That claim is only
+ * TRUE when every charged recovery instruction actually reached an assembled
+ * model request.
+ *
+ * When the runtime's own request-inclusion observer establishes that at
+ * least one CHARGED attempt was never delivered (the incident recorded
+ * `prepared_transcript_not_delivered` for BOTH charged attempts), the
+ * exhausted-recovery claim would present a DELIVERY FAULT as proven model
+ * non-compliance. The authority cannot establish genuine exhaustion, so it
+ * must STOP — bounded and fail-closed — while PRESERVING that uncertainty
+ * under this distinct, still-internal reason.
+ *
+ * It is NOT a new public stop authority: it travels the incumbent
+ * controlled-stop machinery (`applyStopControl` -> `ControlledStopError` ->
+ * the terminal `aborted` disposition) and is a BOUNDED identifier, never a
+ * narrative.
+ */
+export const EXECUTION_STAGNATION_DELIVERY_UNRESOLVED_REASON =
+	"execution_stagnation_recovery_undelivered";
+
+/**
  * Decide whether a run whose execution is stagnating must STOP.
  *
  * The function is PURE: it reads only the observation it is given and
@@ -1477,10 +1543,67 @@ export function decideExecutionStagnationTermination(
 	) {
 		return { kind: "continue" };
 	}
-	// ---- (4) EXHAUSTED RECOVERY WITHOUT PROGRESS ----
+	// ---- (4) DELIVERY RECONCILIATION ----
+	//
+	// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W4/W5).
+	//
+	// THE DEFECT THIS GUARD REPAIRS
+	// -----------------------------
+	// The predecessor asserted EXHAUSTED RECOVERY unconditionally once the
+	// allowance was spent, the intervention was unreachable and the streak
+	// reached the threshold. That claim — "the runtime gave the model its
+	// recovery opportunity and the model made no progress" — is only TRUE
+	// when every charged instruction actually REACHED an assembled model
+	// request.
+	//
+	// The Ironkeeper incident (run_sm22epfQ, iterations 157 and 162) charged
+	// TWO recovery attempts, recorded `prepared_transcript_not_delivered`
+	// for BOTH, and then stopped the run as
+	// `execution_stagnation_recovery_exhausted`. No intervention opportunity
+	// was ever established: the model never saw either instruction. Reporting
+	// that stop as exhausted recovery presents a DELIVERY FAULT as proven
+	// model non-compliance.
+	//
+	// THE REPAIR
+	// ----------
+	// The runtime already computes how many charged attempts actually
+	// established an opportunity (its own `recovery_injection` observations
+	// with outcome `injected`). It now publishes that bounded count here as
+	// `recoveryOpportunitiesEstablished`. When the count is PRESENT and is
+	// LESS than the run-scoped charges, the authority CANNOT establish
+	// genuine exhaustion, so it must NOT claim it: it stops — bounded and
+	// fail-closed — under the distinct `delivery unresolved` reason instead.
+	//
+	// WHY IT STILL TERMINATES
+	// -----------------------
+	// A delivery fault does not authorize an unbounded retry. The stop is
+	// still bounded and immediate; only its CLASSIFICATION changes, so the
+	// uncertainty is preserved rather than laundered into "the model failed".
+	//
+	// WHEN THE FACT IS ABSENT (a host that builds its own observation, or an
+	// older producer), NO reconciliation is performed and the INCUMBENT
+	// exhausted-recovery behaviour is preserved exactly. Every existing
+	// consumer therefore keeps its present behaviour.
+	//
+	// WHEN THE COUNT EQUALS THE CHARGES, every charged instruction reached an
+	// assembled request, so genuine exhaustion is established and the
+	// canonical reason is returned unchanged.
+	const opportunitiesEstablished = observation.recoveryOpportunitiesEstablished;
+	if (
+		typeof opportunitiesEstablished === "number" &&
+		opportunitiesEstablished < observation.runRecoveryInstructionsInjected
+	) {
+		return {
+			kind: "terminate",
+			reason: EXECUTION_STAGNATION_DELIVERY_UNRESOLVED_REASON,
+		};
+	}
+	// ---- (5) EXHAUSTED RECOVERY WITHOUT PROGRESS ----
 	//
 	// The recovery allowance is spent, no authorized intervention remains,
-	// and the last round made no meaningful progress. The run STOPS.
+	// the last round made no meaningful progress, AND every charged recovery
+	// instruction was observed present in an assembled model request. The
+	// run STOPS under the canonical exhausted-recovery reason.
 	return {
 		kind: "terminate",
 		reason: EXECUTION_STAGNATION_TERMINATION_REASON,

@@ -827,10 +827,25 @@ describe("ACT-CLINEMM-STAGNATION-RECOVERY-ACCOUNTING-01-CORRECTION-01 (SRA-01-C1
 			PRODUCTION_POLICY.maxTotalRecoveryInstructions,
 		);
 
-		// AND THE INCUMBENT'S TERMINAL DECISION IS THE SAME IN BOTH ARMS.
-		expect(armA.stopReason).toBe("execution_stagnation_recovery_exhausted");
+		// AND THE INCUMBENT'S CHARGE ACCOUNTING IS THE SAME IN BOTH ARMS
+		// (asserted above). THE TERMINAL CLASSIFICATION, HOWEVER, NOW
+		// HONESTLY DIFFERS ON DELIVERY.
+		//
+		// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01, W5). The
+		// omitted arm (A) charged its attempts but delivered NO instruction
+		// to a request, so the terminal authority must NOT claim exhausted
+		// recovery — the model was never given the opportunity. It stops,
+		// bounded and fail-closed, under the delivery-unresolved reason. The
+		// included arm (B) delivered every charge, so genuine exhaustion is
+		// established and its classification is unchanged.
+		expect(armA.stopReason).toBe(
+			"execution_stagnation_recovery_undelivered",
+		);
 		expect(armB.stopReason).toBe("execution_stagnation_recovery_exhausted");
-		expect(armA.terminalEvaluation).toBe("recovery_exhausted");
+		// The terminal EVALUATION declines to claim `recovery_exhausted`
+		// for the delivery fault: `unavailable` states, truthfully, that the
+		// recovery-exhausted evaluation was NOT established.
+		expect(armA.terminalEvaluation).toBe("unavailable");
 		expect(armB.terminalEvaluation).toBe("recovery_exhausted");
 		expect(armA.terminalOutcome).toBe("requested");
 		expect(armB.terminalOutcome).toBe("requested");
@@ -911,10 +926,14 @@ describe("ACT-CLINEMM-STAGNATION-RECOVERY-ACCOUNTING-01-CORRECTION-01 (SRA-01-C1
 		const { a: armA, c: armC } = await driveAllFourArms("decide");
 
 		// THE INCUMBENT, OMITTED: the allowance is spent by attempts that
-		// never reached a request, and the run is terminated on the run
-		// ceiling.
-		expect(armA.stopReason).toBe("execution_stagnation_recovery_exhausted");
-		expect(armA.terminalEvaluation).toBe("recovery_exhausted");
+		// never reached a request. ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01
+		// (RID-01, W5): the terminal authority must NOT claim exhausted
+		// recovery when no intervention opportunity was established, so it
+		// stops under the delivery-unresolved reason and the terminal
+		// evaluation truthfully reports `unavailable` — recovery exhaustion
+		// was NOT established.
+		expect(armA.stopReason).toBe("execution_stagnation_recovery_undelivered");
+		expect(armA.terminalEvaluation).toBe("unavailable");
 		expect(armA.terminalOutcome).toBe("requested");
 		expect(armA.runInstructionsInjected).toBe(
 			PRODUCTION_POLICY.maxTotalRecoveryInstructions,
@@ -922,9 +941,11 @@ describe("ACT-CLINEMM-STAGNATION-RECOVERY-ACCOUNTING-01-CORRECTION-01 (SRA-01-C1
 
 		// THE CANDIDATE, OMITTED: the inclusion-based counters were never
 		// advanced, so the candidate's own exhaustion test is reached by a
-		// DIFFERENT route — the INDEPENDENT attempt envelope.
-		expect(armC.stopReason).toBe("execution_stagnation_recovery_exhausted");
-		expect(armC.terminalEvaluation).toBe("recovery_exhausted");
+		// DIFFERENT route — the INDEPENDENT attempt envelope. It too never
+		// established an intervention opportunity, so it too stops under the
+		// delivery-unresolved reason (RID-01, W5).
+		expect(armC.stopReason).toBe("execution_stagnation_recovery_undelivered");
+		expect(armC.terminalEvaluation).toBe("unavailable");
 		expect(armC.terminalOutcome).toBe("requested");
 
 		// THE ACCOUNTING FACTS DIFFER even though the terminal REASON is
