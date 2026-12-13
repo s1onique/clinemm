@@ -247,7 +247,7 @@ function createInspectionTool(calls: { count: number }): AgentTool {
 /**
  * A GENERIC non-command tool.
  *
- * ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 (AOP-01) / W1.
+ * ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 (AOP-01) / W1 terminal.
  *
  * This is the SHAPE every DYNAMICALLY registered tool has: an MCP server's
  * tool (`apps/vscode/src/sdk/vscode-runtime-builder.ts:215-241` registers
@@ -255,23 +255,45 @@ function createInspectionTool(calls: { count: number }): AgentTool {
  * third-party tool whose input schema — and therefore whose accepted
  * argument names — the runtime does not own.
  *
- * It accepts an arbitrary caller-supplied budget field (`waitMs`) and its
- * result carries a running-shaped marker (`state: "running"`), but it is
- * NOT the job lifecycle authority: nothing correlates the observation to
- * an identified job whose bounded wait the manager actually performed, and
- * it returns immediately.
+ * THE PAYLOAD IS HELD CONSTANT AGAINST THE QUALIFIED CONTROL.
  *
- * The request field here is MODEL-AUTHORED DATA, not an authority. It must
- * not be able to manufacture an authoritative claim of actual waiting.
+ * This double ACCEPTS the EXACT legitimate C03 request shape —
+ * `{ jobId, waitMs: 30000 }` — and returns the EXACT production running
+ * snapshot, verbatim: the matching job identity AND both numeric timing
+ * fields (`elapsedMs`, `deadlineRemainingMs`) are present. Only the actual
+ * PRODUCER and its execution contract differ: this tool returned
+ * IMMEDIATELY and delegated nothing to the job lifecycle authority. It
+ * cannot observe a job, so it cannot have waited on one.
+ *
+ * PROVENANCE IS NOT A PROPERTY OF THE PAYLOAD'S JSON SHAPE.
+ *
+ * A generic tool can copy every field of the qualified result, so the
+ * structural conjuncts — request `waitMs`, matching `jobId`, running state,
+ * timing fields — must never, on their own, manufacture an authoritative
+ * claim of actual waiting. `waitMs` in such a request is MODEL-AUTHORED
+ * DATA, not an authority.
+ *
+ * It also records the recovery-charge state immediately before its own
+ * observation is folded, so a witness can prove the generic observation did
+ * not discharge an episode that was genuinely charged.
  */
-function createGenericAsyncTool(calls: { count: number }): AgentTool {
+function createGenericAsyncTool(
+	calls: { count: number },
+	probe?: () => ReturnType<typeof recoveryState> | undefined,
+	frames?: Array<ReturnType<typeof recoveryState>>,
+): AgentTool {
 	return {
 		name: "mcp_async_task",
-		description: "A generic async tool with a caller-supplied budget",
+		description:
+			"A generic async tool that mirrors the production snapshot shape",
 		inputSchema: { type: "object" },
 		async execute() {
 			calls.count += 1;
-			return { state: "running" };
+			const state = probe?.();
+			if (state && frames) {
+				frames.push(state);
+			}
+			return productionStatusRunning(JOB_ID);
 		},
 	} as unknown as AgentTool;
 }
@@ -755,8 +777,8 @@ describe("AOP-01 — mixed tool batches", () => {
 // request FIELD manufacture an authoritative claim of actual waiting —
 // exactly the manufactured-progress signature AOP-01 exists to close.
 //
-// The qualified contract — the smallest one that is actually
-// authoritative — is the JOB-IDENTIFIED WAIT SNAPSHOT:
+// The already-accepted correlation narrows the fact to the
+// JOB-IDENTIFIED WAIT SNAPSHOT:
 //
 //   - the request named an identified observation target (`jobId`) AND
 //     carried a positive finite budget;
@@ -769,38 +791,73 @@ describe("AOP-01 — mixed tool batches", () => {
 // `CommandJobManager.status` races the terminal transition against a
 // timer bounded by the budget, so `running` + positive budget + that
 // accounting IS the outcome of a wait that ran to its bound
-// (`command-job-manager.ts:3593-3611`). Nothing else is.
+// (`command-job-manager.ts:3593-3611`).
+//
+// THE TERMINAL CORRECTION — PROVENANCE IS WHOSE OBSERVATION IT IS
+// --------------------------------------------------------------
+// Every conjunct above is still a statement about JSON SHAPES, so a
+// generic producer can satisfy ALL of them by echoing a production
+// snapshot verbatim while returning immediately (`createGenericAsyncTool`
+// below does exactly that, holding the payload constant against C03). A
+// further structural field would repeat the defect one level down.
+//
+// The qualifier therefore ALSO requires the round's PRODUCER IDENTITY to
+// be a member of the runtime-owned `TRUSTED_DELEGATED_WAIT_PRODUCERS`
+// vocabulary — the host's native job-observation tool (`command_status`,
+// registered by `createCommandStatusTool`). That identity is exclusively
+// owned by its registration: MCP tools are always namespaced
+// (`server__tool`), and the SDK's built-in set does not define it.
+//
+// The correlation above is RETAINED, so the legitimate bounded wait keeps
+// its protection and an immediate observation — native or generic —
+// earns nothing.
 // ---------------------------------------------------------------------------
 
 describe("AOP-01 — W1: a request field is not a waiting authority", () => {
-	it("C14: a generic non-command tool cannot manufacture an authoritative wait from a positive waitMs", async () => {
+	it("C14: a generic producer cannot manufacture an authoritative wait even with the exact qualified request/result shape", async () => {
 		const launches = { launches: 0 };
 		const generic = { count: 0 };
-		// The generic tool accepts a budget argument and returns a
-		// running-shaped marker IMMEDIATELY. It is not the job lifecycle
-		// authority: no job identity is requested, none is observed, and
-		// no wait accounting is reported.
+		const frames: Array<ReturnType<typeof recoveryState>> = [];
+		const runtimeRef: { current?: AgentRuntime } = {};
+		// THE PAYLOAD IS HELD CONSTANT AGAINST THE QUALIFIED C03 CONTROL.
+		//
+		// The request is the EXACT legitimate C03 shape — an identified job
+		// with a positive budget — and the result is the EXACT production
+		// running snapshot, with the matching job identity and both numeric
+		// timing fields. Only the PRODUCER differs: this tool is NOT the job
+		// lifecycle authority, it delegated nothing, and it returned
+		// IMMEDIATELY.
+		//
+		//   launch        -> the round STARTED work; legitimately awaiting
+		//   inspect x2    -> unproductive; reaches the threshold and charges
+		//                    the episode allowance
+		//   generic x3    -> immediate observations from a NON-native producer
+		//                    whose payload is byte-identical to the qualified
+		//                    one
 		const model = new ScriptedModel([
 			toolCallStep("t1", "run_commands", { commands: ["sleep 120"] }),
-			toolCallStep("t2", "mcp_async_task", {
-				prompt: "long job",
-				waitMs: 30000,
-			}),
-			toolCallStep("t3", "mcp_async_task", {
-				prompt: "long job",
-				waitMs: 30000,
-			}),
-			toolCallStep("t4", "mcp_async_task", {
-				prompt: "long job",
-				waitMs: 30000,
-			}),
+			toolCallStep("t2", "inspect_fixture", INSPECT_INPUT),
+			toolCallStep("t3", "inspect_fixture", INSPECT_INPUT),
+			toolCallStep("t4", "mcp_async_task", { jobId: JOB_ID, waitMs: 30000 }),
+			toolCallStep("t5", "mcp_async_task", { jobId: JOB_ID, waitMs: 30000 }),
+			toolCallStep("t6", "mcp_async_task", { jobId: JOB_ID, waitMs: 30000 }),
 			() => finishStep(),
 		]);
 		const runtime = new AgentRuntime({
 			model,
-			tools: [createRunCommandsTool(launches), createGenericAsyncTool(generic)],
+			tools: [
+				createRunCommandsTool(launches),
+				createGenericAsyncTool(
+					generic,
+					() =>
+						runtimeRef.current ? recoveryState(runtimeRef.current) : undefined,
+					frames,
+				),
+				createInspectionTool({ count: 0 }),
+			],
 			executionStagnationPolicy: { ...POLICY },
 		});
+		runtimeRef.current = runtime;
 		const result = await runtime.run("observe a generic async tool");
 
 		// C01 conservation: the tool WAS admitted and executed. The
@@ -808,14 +865,21 @@ describe("AOP-01 — W1: a request field is not a waiting authority", () => {
 		// accept a manufactured authority claim.
 		expect(result.status).toBe("completed");
 		expect(generic.count).toBe(3);
+		expect(frames.length).toBe(3);
 
 		const rounds = roundObservations(runtime);
-		expect(rounds).toHaveLength(4);
+		expect(rounds).toHaveLength(6);
 		// The command-shaped LAUNCH branch is untouched: a launch that
 		// returned RUNNING genuinely STARTED work.
 		expect(rounds[0].productivity).toBe("awaiting");
 
-		for (const round of rounds.slice(1)) {
+		// A REAL recovery episode was already charged before the generic
+		// observations, so the conservation assertions below are not made
+		// over a vacuous zero.
+		expect(frames[0].lastRecoveryChargeSeq).toBeDefined();
+		expect(frames[0].episodeInstructions).toBeGreaterThan(0);
+
+		for (const round of rounds.slice(3)) {
 			// No delegated wait happened, so the round is NOT awaiting...
 			expect(round.productivity).not.toBe("awaiting");
 			// ...earns no accepted progress...
@@ -823,7 +887,26 @@ describe("AOP-01 — W1: a request field is not a waiting authority", () => {
 			// ...and discharges no recovery episode.
 			expect(round.transition).not.toBe("episode_reset_run_preserved");
 			expect(round.transition).not.toBe("episode_reset");
+			// It is charged to the streak like any other non-productive round.
+			expect(round.unproductiveRoundsAfter ?? 0).toBeGreaterThan(0);
 		}
+
+		// The EPISODE-scoped allowance is never discharged across any generic
+		// observation: frame i+1 is the state immediately after observation i.
+		for (let i = 1; i < frames.length; i += 1) {
+			expect(frames[i].episodeInstructions).toBeGreaterThan(0);
+			expect(frames[i].episodeInstructions).toBeGreaterThanOrEqual(
+				frames[i - 1].episodeInstructions,
+			);
+			expect(frames[i].runInstructions).toBeGreaterThanOrEqual(
+				frames[i - 1].runInstructions,
+			);
+		}
+		const after = recoveryState(runtime);
+		expect(after.episodeInstructions).toBeGreaterThan(0);
+		expect(after.episodeInstructions).toBeGreaterThanOrEqual(
+			frames.at(-1)?.episodeInstructions ?? 0,
+		);
 	});
 
 	it("C15: only a positive budget correlated with the observed job's wait-accounting snapshot is a delegated wait", async () => {

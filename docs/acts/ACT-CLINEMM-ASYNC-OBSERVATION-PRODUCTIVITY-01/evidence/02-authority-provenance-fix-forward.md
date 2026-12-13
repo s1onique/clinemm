@@ -54,6 +54,34 @@ Conserved: the immediate snapshot remains admitted and truthful (C01/C02), the b
 protection (C03, C15 round 5), the command-shaped LAUNCH branch is untouched, and loop exemption
 (AOL-01) is a separate authority that was not modified.
 
+## W1 terminal — producer provenance (RED reproduced, then corrected)
+
+The job-identified snapshot above is still only a statement about **JSON shapes**. `waitMs` and
+`jobId` are model-authored arguments, and `state` / `elapsedMs` / `deadlineRemainingMs` are ordinary
+fields that ANY dynamically registered tool can echo verbatim while returning immediately. C14 was
+extended to do exactly that: `mcp_async_task` now ACCEPTS the exact legitimate C03 request
+(`{ jobId, waitMs: 30000 }`) and returns the exact production running snapshot
+(`productionStatusRunning(JOB_ID)`, matching identity + both numeric timing fields). The payload is
+held constant against the qualified control; only the producer and its execution contract differ.
+
+RED against the reference subject (before this correction): the generic rounds were classified
+`awaiting`, `progressAccepted: true`, `episode_reset_run_preserved` — parsing an echoed payload as an
+authority claim.
+
+Correction: the decision is bound to the **producer identity**, via the runtime-owned vocabulary
+`TRUSTED_DELEGATED_WAIT_PRODUCERS` (`@cline/shared`) — the host's native job-observation tool
+`command_status`, registered by `createCommandStatusTool`. No additional structural discriminator was
+added. Exclusivity of that identity is established by incumbent registration:
+`defaultMcpToolNameTransform` always emits `${serverName}__${toolName}` (or `<base>_<8hex>`), so no
+MCP tool can be named `command_status`, and the SDK's built-in set (`createDefaultTools`) does not
+define it. The already-qualified request/result correlation is retained unchanged.
+
+| Control | Result under the correction |
+| --- | --- |
+| C14 (full-shape generic immediate observation) | not awaiting, no accepted progress, no episode discharge; the charged episode is conserved across all three observations |
+| C03 / C15 round 5 (legitimate native bounded wait) | awaiting conserved |
+| C02/C10/C17/C18/C19/C20 (immediate native observation, terminal, metadata-only, duplicate) | no unconditional awaiting credit; conservation unchanged |
+
 ## W2 — material evidence and recovery conservation
 
 | Control | Observation | Consequence asserted |
@@ -96,7 +124,7 @@ reference subject, so none is attributable to this fix-forward. The
 ## Terminal values
 
 ```text
-WAIT_CONTRACT_PROVENANCE=QUALIFIED_JOB_IDENTIFIED_WAIT_SNAPSHOT_ONLY
+WAIT_CONTRACT_PROVENANCE=QUALIFIED_NATIVE_PRODUCER_AND_JOB_IDENTIFIED_WAIT_SNAPSHOT
 GENERIC_TOOL_WAIT_FALSE_POSITIVE=REPRODUCED_RED_THEN_CORRECTED
 OTHER_ASYNC_CALLER_CONSERVATION=PRESERVED
 
@@ -109,9 +137,10 @@ EPISODE_ACCOUNTING_CONSERVATION=CONSERVED
 RUN_GLOBAL_ACCOUNTING_NONVACUOUS=ESTABLISHED
 TASK_GLOBAL_AUTHORITY_CONSERVATION=CONSERVED
 
-PRODUCTION_SOURCE_DELTA=agent-runtime.ts:classifyToolCallProductivity+observationIsJobIdentifiedWaitSnapshot
+PRODUCTION_SOURCE_DELTA=agent-runtime.ts:classifyToolCallProductivity+observationCameFromNativeDelegatedWaitProducer; shared:execution-stagnation.ts:TRUSTED_DELEGATED_WAIT_PRODUCERS
 FOCUSED_TEST_RESULTS=12/12 AOP-01; 6/6 PC1; 19/19 shared conservation; 12/12 task-global admission
 SDK_BUILD_EXIT=0
 ACT_OWNED_DIAGNOSTICS=0
+DISPOSITION=ASYNC_OBSERVATION_PRODUCTIVITY_SOURCE_QUALIFIED
 SUBJECT_HEAD=the commit that lands this document with the corrected source
 ```

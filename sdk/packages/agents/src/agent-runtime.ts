@@ -235,6 +235,12 @@ import {
 	TASK_PROVIDER_STREAM_FAILED_EVENT,
 	TASK_PROVIDER_STREAM_STARTED_EVENT,
 	TOOL_REJECTION_SUFFIX,
+	// ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 (AOP-01) — W1 terminal
+	// provenance correction: the runtime-owned identity of the ONLY producer
+	// (the host's native job-observation tool) whose running-after-positive-
+	// budget observation is authoritative evidence of an actually delegated
+	// wait.
+	TRUSTED_DELEGATED_WAIT_PRODUCERS,
 	TRUSTED_OBSERVATION_PRODUCERS,
 	toProviderVisibleMessages,
 	trimNonEmpty,
@@ -6540,14 +6546,64 @@ export class AgentRuntime {
 		//     Loop exemption and stagnation exemption are DIFFERENT
 		//     authorities, and this ACT separates them.
 		//   - It introduces no new state, tool, scheduler or threshold.
+		//
+		// W1 TERMINAL — PROVENANCE IS NOT A PROPERTY OF THE PAYLOAD SHAPE
+		// --------------------------------------------------------------
+		// The job-identified snapshot above is still only a STATEMENT ABOUT
+		// JSON SHAPES. `waitMs` is a model-authored argument name, `jobId` is
+		// a string the model supplies, and `state: "running"`,
+		// `elapsedMs` and `deadlineRemainingMs` are ordinary fields that ANY
+		// dynamically registered tool — one `AgentTool` per MCP tool, every
+		// host extension tool — can copy VERBATIM from the production
+		// snapshot while returning immediately and delegating nothing.
+		//
+		// So the conjunction above can be satisfied by a producer that never
+		// touched the job lifecycle authority. A further structural field
+		// would reproduce the same defect one level down: whatever a native
+		// result carries can be echoed.
+		//
+		// The only remaining carrier that says WHOSE observation this is, is
+		// the PRODUCER IDENTITY. `TRUSTED_DELEGATED_WAIT_PRODUCERS` is the
+		// runtime-owned vocabulary of the host's native job-observation tool
+		// (`command_status`, registered by `createCommandStatusTool`), and
+		// the qualifier requires this round's tool to be a member. MCP
+		// registration always namespaces (`server__tool`), so a generic
+		// producer cannot claim that identity, and the SDK's built-in set
+		// does not define it.
+		//
+		// Everything else is retained EXACTLY: the positive-budget request,
+		// the same-job correlation and the running marker still have to
+		// agree, so the legitimate bounded wait keeps its protection and an
+		// immediate native snapshot still earns nothing.
 		const awaiting =
+			this.observationCameFromNativeDelegatedWaitProducer(toolName) &&
 			this.observationRequestedDelegatedWait(record) &&
 			this.observationIsJobIdentifiedWaitSnapshot(record, result?.output) &&
 			this.resultReportsStillRunning(result?.output);
-		// `toolName` participates only as a LAST-RESORT disambiguator for
-		// hosts that express a patch body as a dedicated tool input.
-		void toolName;
 		return { kind: "inspection", awaiting };
+	}
+
+	/**
+	 * ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 (AOP-01) — W1 terminal
+	 * provenance correction.
+	 *
+	 * Whether this round's tool is the producer whose observation can carry
+	 * the delegated-wait authority at all.
+	 *
+	 * The membership test is against the runtime-owned
+	 * `TRUSTED_DELEGATED_WAIT_PRODUCERS` vocabulary, NOT against a shape of
+	 * the request or result. A generic producer can echo every field of the
+	 * qualified snapshot, so provenance is the one fact it cannot echo: the
+	 * identity under which the host registered the native tool.
+	 *
+	 * ABSENCE IS "NOT ESTABLISHED": any other tool identity classifies the
+	 * round as an ordinary inspection and the round is charged to the
+	 * unproductive streak like any other non-productive round.
+	 */
+	private observationCameFromNativeDelegatedWaitProducer(
+		toolName: string,
+	): boolean {
+		return TRUSTED_DELEGATED_WAIT_PRODUCERS.includes(toolName);
 	}
 
 	/**
