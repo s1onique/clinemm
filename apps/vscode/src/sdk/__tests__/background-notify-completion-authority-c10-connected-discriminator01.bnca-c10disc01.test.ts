@@ -393,38 +393,42 @@ describe("ACT-CLINEMM-AUTHORITATIVE-ASYNC-WAIT-01 / BNCA-C10-CONNECTED-DISCRIMIN
 		expect(h.notifyCoordinator.wasWakeDispatchRequested(start.jobId)).toBe(true)
 		expect(h.notifyCoordinator.wasWakeDelivered(start.jobId)).toBe(false)
 
-		// --- 4. Path A's wake arrives LATE ---
-		// Wait for the delayed wake to land and its ack to resolve.
+		// --- 4. Path A's wake publication resolves LATE ---
+		// ACT-CLINEMM-TERMINAL-WAKE-SETTLEMENT-RACE-01 (TWSR-01): Path B
+		// canonically observed the terminal fact BEFORE the wake
+		// publication landed, so that wake is REDUNDANT. The
+		// delivery-boundary revalidation in `dispatchAndTrackWake`
+		// re-checks the incumbent consumption state when the
+		// publication ack resolves and REMOVES the wake from the host
+		// queue instead of promoting it to a model-facing wake.
+		//
+		// Before TWSR-01 this wake landed and started a SECOND logical
+		// continuation — the accepted live defect (TRCC-01/A1: ten
+		// canonical-status-observed results -> ten model-facing wakes
+		// -> ten provider requests).
+		//
+		// Wait for the delayed publication + its ack to settle.
 		for (let i = 0; i < 100; i += 1) {
-			if (h.wakeSink.countForSession(h.activeSessionId) > 0) break
+			if (!h.notifyCoordinator.wasWakeDispatchRequested(start.jobId)) break
 			await new Promise((r) => setTimeout(r, 50))
 		}
-		// The wake DID arrive (late), as the production fire-and-forget
-		// transport shape dictates.
-		expect(h.wakeSink.countForSession(h.activeSessionId)).toBe(1)
-		expect(h.notifyCoordinator.wasWakeDelivered(start.jobId)).toBe(true)
+		expect(h.notifyCoordinator.wasWakeDispatchRequested(start.jobId)).toBe(false)
+		// No model-facing wake survives, and no wake-driven turn exists.
+		expect(h.wakeSink.countForSession(h.activeSessionId)).toBe(0)
+		expect(h.notifyCoordinator.wasWakeDelivered(start.jobId)).toBe(false)
+		// The wake authority is settled by DISCARD: the originating
+		// turn owns the ONE logical terminal continuation.
+		expect(h.notifyCoordinator.isWakeAuthoritySettled(start.jobId)).toBe(true)
 
-		// --- 5. The wake-driven turn commits ---
+		// --- 5. The ORIGINATING turn commits, exactly once ---
 		//
-		// The wake is now DELIVERED, so the C10 barrier's Case 3
-		// SUPPRESSES the ORIGINATING turn's completion — the
-		// wake-driven turn owns terminal completion for this jobId.
-		//
-		// The wake-driven turn is a DIFFERENT turn: it did not launch
-		// the job, so its `launchedBackgroundJobIds` does not contain
-		// the jobId and the per-job barrier predicate does not apply
-		// to it. It therefore commits — and it is the ONLY commit.
-		//
-		// First: the ORIGINATING turn attempts to commit again. It
-		// MUST be suppressed (Case 3) — no second commit.
+		// With no wake-driven turn in existence, the C10 barrier's
+		// settled-by-discard case ALLOWS the originating turn to
+		// commit. The cardinality invariant this witness exists to
+		// prove is unchanged: EXACTLY ONE logical continuation and
+		// EXACTLY ONE completion commit for the jobId.
 		await emitCompletionTurn(h.coordinator, h.activeSessionId, h.translatorState, "Task completed (origin).")
-		expect(h.completionCommitCount(), `origin-suppressed probe=${JSON.stringify(h.probe.logs)}`).toBe(0)
-
-		// Then: the WAKE-DRIVEN turn commits. It is a fresh turn that
-		// did not launch the job, so the barrier does not suppress it.
-		h.translatorState.consumeLaunchedBackgroundJob(start.jobId)
-		await emitCompletionTurn(h.coordinator, h.activeSessionId, h.translatorState, "Task completed (wake).")
-		expect(h.completionCommitCount(), `wake-committed probe=${JSON.stringify(h.probe.logs)}`).toBe(1)
+		expect(h.completionCommitCount(), `origin-committed-once probe=${JSON.stringify(h.probe.logs)}`).toBe(1)
 
 		h.notifyCoordinator.dispose()
 		await h.manager.dispose()

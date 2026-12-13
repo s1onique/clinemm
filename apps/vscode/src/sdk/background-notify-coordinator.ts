@@ -395,6 +395,15 @@ export type WakeDispatchDecision =
 	 */
 	| "wake_dispatch_settlement_threw"
 	/**
+	 * ACT-CLINEMM-TERMINAL-WAKE-SETTLEMENT-RACE-01 (TWSR-01): the
+	 * publication crossed an asynchronous boundary and, at the
+	 * delivery boundary itself, an authoritative canonical
+	 * observation was found to have already superseded the wake. The
+	 * wake was removed from the host pending-prompt queue, so no
+	 * wake-driven turn fires for it.
+	 */
+	| "wake_superseded_at_delivery"
+	/**
 	 * ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-01 (C3): the
 	 * durable delivery tracking could not record the delivery. The wake
 	 * WAS delivered; only the durable bookkeeping failed, so the fact
@@ -5369,6 +5378,36 @@ export class BackgroundNotifyCoordinator {
 	}
 
 	/**
+	 * ACT-CLINEMM-TERMINAL-WAKE-SETTLEMENT-RACE-01 (TWSR-01).
+	 *
+	 * Settle a wake whose DELIVERY BOUNDARY revealed that an
+	 * authoritative canonical observation had already superseded it
+	 * while the publication was in flight.
+	 *
+	 * `wakeEnqueuedJobIds` is removed ONLY by the canonical
+	 * consumption arbitration in `resolveObligation`, so its absence
+	 * at the moment the transport acknowledges the publication is the
+	 * authoritative signal that the owner already observed the
+	 * terminal fact. This transition records that state truthfully:
+	 *
+	 *   - `wakeDispatchRequestedJobIds`: cleared — the ack resolved,
+	 *     so the C10 barrier must not keep holding for it;
+	 *   - `wakeAuthoritySettledJobIds`: added — the authority is
+	 *     settled by DISCARD, so the originating turn may commit;
+	 *   - `wakeDeliveredJobIds`: deliberately NOT added — no
+	 *     wake-driven turn will fire for this jobId.
+	 */
+	private markWakeSupersededAtDelivery(jobId: string): void {
+		if (this.disposed) {
+			return
+		}
+		this.wakeEnqueuedJobIds.delete(jobId)
+		this.wakeDispatchRequestedJobIds.delete(jobId)
+		this.wakeAuthoritySettledJobIds.add(jobId)
+		this.recordDecision(jobId, "wake_superseded_at_delivery", "canonical_observation_precedes_publication_ack", 0, 0)
+	}
+
+	/**
 	 * ACT-CLINEMM-BACKGROUND-NOTIFY-COMPLETION-AUTHORITY-REPAIR01:
 	 *
 	 * Wake-authority settled probe — returns true iff the wake
@@ -5521,6 +5560,49 @@ export class BackgroundNotifyCoordinator {
 		promise
 			.then((outcome) => {
 				if (outcome.kind === "delivered") {
+					// ACT-CLINEMM-TERMINAL-WAKE-SETTLEMENT-RACE-01
+					// (TWSR-01): the publication traversed an
+					// asynchronous boundary. The discard arbitration
+					// in `resolveObligation` runs against a
+					// REQUEST-TIME observation of the host queue, so
+					// it cannot see a wake that has been dispatched
+					// but has not landed yet, and returns `not_found`
+					// for it. That stale authorization must not
+					// survive across the boundary: revalidate its
+					// applicability HERE, at the actual delivery
+					// boundary, using the incumbent authoritative
+					// consumption state.
+					//
+					// `wakeEnqueuedJobIds` is removed ONLY by the
+					// canonical observation arbitration, so its
+					// absence while this ack is resolving means an
+					// authoritative canonical observation superseded
+					// the wake while the publication was in flight.
+					// If the wake is now removable from the host
+					// queue, it is a redundant model-facing wake and
+					// MUST NOT be treated as delivered.
+					if (!this.wakeEnqueuedJobIds.has(input.jobId) && this.options.discardQueuedWake) {
+						const superseded = this.options.discardQueuedWake({
+							sessionId: input.sessionId,
+							jobId: input.jobId,
+						})
+						if (superseded.kind === "discarded") {
+							this.markWakeSupersededAtDelivery(input.jobId)
+							// The terminal fact DID reach the owner —
+							// through the canonical observation — so
+							// the obligation is settled. Route the
+							// settlement through the SAME single
+							// authoritative settlement path used by
+							// an acknowledged delivery; no parallel
+							// settlement authority is introduced.
+							this.runAcknowledgedSettlement(input.jobId, onAcknowledged)
+							return
+						}
+						// The wake could not be removed (already
+						// drained into a running turn, or the host
+						// callback declined): the truthful outcome is
+						// the incumbent delivered promotion below.
+					}
 					this.markWakeDelivered(input.jobId)
 					// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01
 					// (W2.1): the acknowledgement IS the authorized
