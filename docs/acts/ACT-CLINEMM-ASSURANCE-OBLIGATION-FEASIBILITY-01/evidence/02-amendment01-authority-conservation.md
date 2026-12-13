@@ -140,9 +140,10 @@ verification is produced, and recovery requires a FRESH
 and no permanently unsatisfiable obligation were observed.
 
 Because this amendment authorizes no additional production change, the residue
-is frozen here rather than repaired; its repair belongs to a separately
-authorized successor amendment that extends the same consume-on-exit rule to
-the decomposition path.
+was frozen here rather than repaired; its repair was delivered by the separately
+authorized final fix-forward recorded in
+`03-decomposition-request-lifetime-fix-forward.md`, which extends the same
+consume-on-exit rule to the decomposition path.
 
 ## Required terminal values
 

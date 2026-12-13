@@ -442,20 +442,29 @@ describe("AOF-01 W2 — request-lifetime conservation", () => {
 	/**
 	 * A FIFTH WAY OUT OF THE AWAITING WINDOW — DECOMPOSITION.
 	 *
-	 * Reproduced on the real seam: `propose_breakdown` on an item that is
-	 * `awaiting_verification` commits the parent as `in_progress` while its
-	 * `pendingRequestRevision` SURVIVES (the accepted four-assignment repair
-	 * covered select/block/unblock/withdraw, not the decomposition path). That
-	 * residue is DISCLOSED here rather than repaired, because this amendment
-	 * authorizes no additional production change.
+	 * ACT-CLINEMM-ASSURANCE-OBLIGATION-FEASIBILITY-01 (AOF-01, final
+	 * fix-forward). `propose_breakdown` and `decompose_item` share ONE kernel
+	 * transition (`breakdown`), and it takes the parent out of the awaiting
+	 * window. Before this correction that transition did NOT consume the
+	 * parent's `pendingRequestRevision`, so the identity outlived the window it
+	 * identifies (the accepted four-assignment repair covered
+	 * select/block/unblock/withdraw, not decomposition).
 	 *
-	 * What this witness establishes is the part that must be conserved: the
-	 * residue grants NO settlement authority. The composed settlement intent is
-	 * refused, nothing is attested, nothing becomes verified, and a FRESH
-	 * request is still the only route to settlement — i.e. no authority is
-	 * created by leaving the awaiting window this way.
+	 * The residue was not inert: the host adapter composes a fresh request only
+	 * when NO identity is present, so the stale identity made it skip the
+	 * request while the kernel admitted an attestation only from
+	 * `awaiting_verification`. A legitimately authorized semantic obligation
+	 * therefore could never settle — its refusal prescribed a retry the stale
+	 * identity blocked again.
+	 *
+	 * A request identity belongs to the waiting window, so decomposition now
+	 * consumes it exactly as the accepted four transitions do. Nothing is
+	 * granted: the parent still cannot settle while its scoped children are
+	 * outstanding, a stale successful result settles nothing, no receipt is
+	 * fabricated, nothing becomes verified, and the parent's own settlement
+	 * still requires a live request.
 	 */
-	test("C27 — decomposition from the awaiting window grants no settlement authority", async () => {
+	test("C27 — decomposition consumes the parent request identity and composes its settlement", async () => {
 		const workspace = tempRoot("c27")
 		const binding = await openLedger({ label: "c27", workspace, completionCondition: PROSE_CONDITION })
 		const artifact = evidenceArtifact(workspace)
@@ -481,8 +490,41 @@ describe("AOF-01 W2 — request-lifetime conservation", () => {
 		expect(decomposition.ok).toBe(true)
 		expect(itemOf(binding, "root")?.state).toBe("in_progress")
 
-		// The parent is held open on its unresolved child, and the attempt
-		// settles nothing at all.
+		// A request identity belongs to the waiting window it identifies, so
+		// leaving that window CONSUMES it. RED on the incumbent kernel: the
+		// stale identity of R1 survived the decomposition here.
+		const decomposedRoot = itemOf(binding, "root")
+		expect(decomposedRoot?.childItemIds).toContain("child-a")
+		expect(decomposedRoot?.pendingRequestRevision).toBeNull()
+
+		// A DELAYED SUCCESSFUL RESULT FOR R1, delivered after the decomposition
+		// and BEFORE any new request is committed, settles nothing at all: no
+		// receipt, no revision, no ownership, no verification.
+		const beforeRevision = binding.coordinator.model().revision
+		const beforeToken = token(binding)
+		const beforeReceipts = receiptVerdicts(binding, "root")
+		const beforeActive = binding.coordinator.model().activeItemId
+		const stale = await binding.coordinator.consumeVerification(
+			"root",
+			"receipt-stale-r1",
+			"host_observation",
+			"verified",
+			decomposedRoot?.conditionId as string,
+			r1,
+		)
+		expect(stale.kind).toBe("refused")
+		expect(stale.kind === "refused" ? stale.violation : "").toContain("verification_without_request")
+		expect(itemOf(binding, "root")?.state).toBe("in_progress")
+		expect(itemOf(binding, "root")?.pendingRequestRevision).toBeNull()
+		expect(receiptVerdicts(binding, "root")).toEqual(beforeReceipts)
+		expect(binding.coordinator.model().revision).toBe(beforeRevision)
+		expect(token(binding)).toBe(beforeToken)
+		expect(binding.coordinator.model().activeItemId).toBe(beforeActive)
+		expect(snapshotValid(binding.coordinator.model() as never)).toBe(true)
+
+		// The parent is still held open on its unresolved child: consuming the
+		// identity grants NO settlement authority, so the attempt settles
+		// nothing at all.
 		const blocked = await invoke(binding, { ...attest(artifact), expectedRevision: token(binding) })
 		expect(blocked.ok).toBe(false)
 		expect(blocked.reason ?? "").toContain("unresolved_children")
@@ -502,42 +544,29 @@ describe("AOF-01 W2 — request-lifetime conservation", () => {
 		expect(childSettled.ok).toBe(true)
 		expect(itemOf(binding, "child-a")?.state).toBe("attested")
 
-		// With the child dispositioned, the residue is the ONLY remaining
-		// obstacle: the composed settlement intent is refused and grants
-		// nothing — no attestation, no receipt, no ownership, no verification.
-		const refused = await invoke(binding, {
+		// With the child dispositioned, the parent's ONE composed settlement
+		// intent succeeds WITHOUT an additional explicit `request_verification`:
+		// the adapter can open the window again because the stale identity is
+		// gone. Under the stale identity this was refused with
+		// `attestation_without_request`.
+		const settled = await invoke(binding, {
 			...attest(artifact, { attestationId: "root-after-child" }),
 			expectedRevision: token(binding),
 		})
-		expect(refused.ok).toBe(false)
-		expect(refused.reason ?? "").toContain("attestation_without_request")
-		const refusedRoot = itemOf(binding, "root")
-		expect(refusedRoot?.state).not.toBe("attested")
-		expect(refusedRoot?.attestations).toEqual([])
-		expect(receiptVerdicts(binding, "root")).toEqual(["unavailable"])
-		expect(binding.coordinator.model().activeItemId).toBeNull()
-		expect(binding.coordinator.operatorProjection().verifiedCount).toBe(0)
-		expect(binding.coordinator.operatorProjection().mandatoryOutstanding).toEqual(["root"])
-
-		// Recovery needs a FRESH request — exactly the standing requirement, so
-		// no settlement path was added by the residue.
-		const reRequested = await invoke(binding, {
-			operation: "request_verification",
-			itemId: "root",
-			expectedRevision: token(binding),
-		})
-		expect(reRequested.ok).toBe(true)
-		expect(itemOf(binding, "root")?.pendingRequestRevision).not.toBe(r1)
-		const settled = await invoke(binding, {
-			...attest(artifact, { attestationId: "root-final" }),
-			expectedRevision: token(binding),
-		})
 		expect(settled.ok).toBe(true)
-		expect(itemOf(binding, "root")?.state).toBe("attested")
-		expect(binding.coordinator.operatorProjection().verifiedCount).toBe(0)
-		// The child settled by attestation and so did the root: two settlements,
-		// and NOT ONE of them is a host verification.
-		expect(binding.coordinator.operatorProjection().attestedCount).toBe(2)
+		const settledRoot = itemOf(binding, "root")
+		expect(settledRoot?.state).toBe("attested")
+		expect(settledRoot?.pendingRequestRevision).toBeNull()
+		expect(settledRoot?.attestations?.length).toBe(1)
+
+		// NO obligation is falsely verified: both settlements are semantic
+		// attestations, the prose condition was never host-decidable, and the
+		// stale success fabricated no receipt.
+		expect(receiptVerdicts(binding, "root").every((verdict) => verdict === "unavailable")).toBe(true)
+		const projection = binding.coordinator.operatorProjection()
+		expect(projection.verifiedCount).toBe(0)
+		expect(projection.attestedCount).toBe(2)
+		expect(projection.mandatoryOutstanding).toEqual([])
 	})
 })
 

@@ -876,6 +876,18 @@ breakdown opName parentItemId specs expectRevision model =
                                                             { item
                                                                 | state = parentState
                                                                 , childItemIds = appendUnique item.childItemIds childIds
+                                                                -- AOF-01 (final fix-forward): `parentState` is
+                                                                -- NEVER `AwaitingVerification` (a root stays
+                                                                -- `InProgress`, any other container becomes
+                                                                -- `Decomposed`), so this transition always leaves
+                                                                -- the awaiting window and consumes the request
+                                                                -- identity with it — exactly as select / block /
+                                                                -- unblock / withdraw already do. A surviving
+                                                                -- identity made a legitimately authorized parent
+                                                                -- settlement unsatisfiable, because the host
+                                                                -- composes a fresh request only when none is
+                                                                -- present.
+                                                                , pendingRequestRevision = Nothing
                                                                 , updatedRevision = revision
                                                             }
                                                         )
