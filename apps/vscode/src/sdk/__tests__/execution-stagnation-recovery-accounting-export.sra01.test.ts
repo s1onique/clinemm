@@ -55,6 +55,7 @@ import {
 } from "@/sdk/automatic-incident-capture"
 import { buildAutomaticIncidentExportBundle, writeAutomaticIncidentZip } from "@/sdk/automatic-incident-export"
 import { captureEvidenceInventory } from "@/sdk/incident-evidence-inventory"
+import { projectStagnationDecisionHistory } from "@/sdk/incident-evidence-mbt-facts"
 import {
 	_resetModelBehaviorTrace,
 	getModelBehaviorTraceRecords,
@@ -686,5 +687,38 @@ describe("ACT-CLINEMM-STAGNATION-RECOVERY-ACCOUNTING-01 (SRA-01) — W4 evidence
 		// And it carries NO raw prompt capture.
 		expect(decisionMember).not.toContain("do the thing")
 		expect(decisionMember).not.toContain("absent-job")
+	})
+
+	// ---------------------------------------------------------------------
+	// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C2 (W2).
+	//
+	// RECOVERY_DELIVERY SURVIVES THE CLOSED-KIND PROJECTION.
+	//
+	// The runtime records a `recovery_delivery` record when a charged recovery
+	// instruction's invocation produced a QUALIFIED response. The incident
+	// export projection copies ONLY closed-vocabulary kinds, so without
+	// extending that vocabulary EVERY `recovery_delivery` record would be
+	// silently DROPPED and the established-opportunity evidence could never
+	// reach a reader. This witness pins that the kind and its bounded identity
+	// fields survive the REAL `projectStagnationDecisionHistory` projection.
+	it("C2: a recovery_delivery record survives the incident export closed-kind projection with its bounded identity fields", () => {
+		const projected = projectStagnationDecisionHistory([
+			{
+				kind: "recovery_delivery",
+				seq: 7,
+				iteration: 11,
+				recoveryAttemptRef: "recovery_attempt_run_abc_2",
+				modelRequestId: "model_request_abcdefghijklmnop",
+				instructionDigest: "a".repeat(64),
+			},
+		])
+		expect(projected).toHaveLength(1)
+		const record = projected[0]
+		expect(record?.kind).toBe("recovery_delivery")
+		expect(record?.seq).toBe(7)
+		expect(record?.iteration).toBe(11)
+		expect(record?.recoveryAttemptRef).toBe("recovery_attempt_run_abc_2")
+		expect(record?.modelRequestId).toBe("model_request_abcdefghijklmnop")
+		expect(record?.instructionDigest).toBe("a".repeat(64))
 	})
 })

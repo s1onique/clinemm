@@ -2157,6 +2157,20 @@ export class AgentRuntime {
 		| {
 				readonly recoveryAttemptRef: string;
 				readonly preparationRequestId: string;
+				/**
+				 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C2 (W1) — THE
+				 * LOGICAL-REQUEST SCOPE.
+				 *
+				 * The runtime iteration whose request carried the instruction.
+				 * A provider retry or continuation of the SAME logical turn
+				 * re-prepares/re-issues within THIS iteration, so the bound
+				 * iteration is unchanged; an UNRELATED later request is a
+				 * different iteration. The consuming method credits the
+				 * opportunity ONLY while the run is still in this iteration, so
+				 * a stale opportunity can never be credited to an unrelated
+				 * response.
+				 */
+				readonly iteration: number;
 				readonly instructionDigest: string;
 		  }
 		| undefined;
@@ -7169,11 +7183,24 @@ export class AgentRuntime {
 				// terminal authority cannot claim the model was given a
 				// chance it never had.
 				//
-				// The turn must also be APPLICABLE: an empty, failed or
-				// filtered turn is not a response the model could have acted
-				// on, so it never converts the pending opportunity.
+				// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C2 (W1).
+				//
+				// THE QUALIFIED INVOCATION OUTCOME.
+				//
+				// An opportunity is credited ONLY to a QUALIFIED invocation: an
+				// applicable, NON-INTERRUPTED, NON-FAILED model turn. A turn that
+				// was steered/interrupted, or that failed (provider error), is
+				// not a response the model could have acted on, so it must not
+				// convert the pending opportunity into a credit. (`aborted` is
+				// already excluded upstream by the `finishReason === "aborted"`
+				// throw, so it needs no separate test here.) The identity check
+				// inside the reconcile additionally refuses a stale opportunity
+				// that survived into a DIFFERENT logical request.
 				this.reconcileExecutionStagnationOpportunity(
-					message.content.length > 0 || this.hasModelToolActivity(message),
+					!interrupted &&
+						finishReason !== "error" &&
+						(message.content.length > 0 ||
+							this.hasModelToolActivity(message)),
 				);
 				await this.recordAssistantMessage(message, finishReason);
 
@@ -11558,6 +11585,7 @@ export class AgentRuntime {
 		this.pendingExecutionStagnationOpportunity = {
 			recoveryAttemptRef: pending.recoveryAttemptRef,
 			preparationRequestId,
+			iteration: this.state.iteration,
 			instructionDigest: pending.instructionDigest,
 		};
 		this.pendingExecutionStagnationInjection = undefined;
@@ -11610,45 +11638,73 @@ export class AgentRuntime {
 	/**
 	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W2).
 	 *
-	 * THE IDENTITY-BOUND INVOCATION-OUTCOME RECONCILIATION.
+	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C2 (W1) — THE IDENTITY-
+	 * CONSERVING INVOCATION-OUTCOME RECONCILIATION.
 	 *
-	 * Consumes the PENDING opportunity ONLY when all three hold:
+	 * The pending opportunity is bound to the EXACT preparation identity AND
+	 * the LOGICAL-REQUEST iteration whose assembled request carried the
+	 * instruction. It is consumed ONLY when all of the following hold:
 	 *
-	 *   1. a pending opportunity exists (the instruction was charged and was
-	 *      present in an assembled request);
-	 *   2. no opportunity has been established for it yet — the marker is
-	 *      cleared on consumption, so provider RETRIES (which re-prepare the
-	 *      same logical turn and re-carry the instruction from the retained
-	 *      transcript) can never double-credit;
-	 *   3. the turn is an APPLICABLE model response — it carries content or
-	 *      provider tool activity. An empty or failed turn is not a response
-	 *      the model could have acted on.
-	 *
-	 * LOGICAL REQUEST IDENTITY. A provider retry re-prepares the same logical
-	 * turn, so the retry's own preparation identity is what the delivery
-	 * record carries. The marker is consumed at the FIRST applicable turn
-	 * after the charge, so the retry can never produce a second credit.
+	 *   1. a pending opportunity exists (the instruction was charged, was
+	 *      content-intact in an assembled request, and produced a pending
+	 *      settlement);
+	 *   2. the reconciling invocation is in the SAME runtime iteration as the
+	 *      request that carried the instruction — the incumbent qualified
+	 *      logical-request relationship. A provider retry or continuation of
+	 *      the same logical turn re-prepares/re-issues WITHIN that iteration,
+	 *      so it is permitted; an UNRELATED later request is a DIFFERENT
+	 *      iteration, so a stale opportunity is DROPPED, never credited to it;
+	 *   3. the turn is a QUALIFIED model response — applicable (content or
+	 *      provider tool activity) AND neither interrupted nor failed. An
+	 *      empty, interrupted or failed turn is not a response the model could
+	 *      have acted on, so it never earns an opportunity credit.
 	 *
 	 * Exactly-once accounting: the pending opportunity is cleared on
-	 * consumption, so no trajectory can credit the same attempt twice.
+	 * consumption (qualified or not), so no trajectory can credit the same
+	 * attempt twice and a withheld opportunity cannot migrate forward.
+	 *
+	 * AUTHORITY IS INDEPENDENT OF DIAGNOSTICS. The established-opportunity
+	 * counters advance from the QUALIFIED INVOCATION FACT. The optional
+	 * decision-history record is observational only: an observation-capture
+	 * failure must never determine whether production establishes an
+	 * opportunity.
 	 */
 	private reconcileExecutionStagnationOpportunity(
-		applicableResponse: boolean,
+		qualifiedInvocation: boolean,
 	): void {
 		const pending = this.pendingExecutionStagnationOpportunity;
 		if (!pending) {
 			return;
 		}
-		if (!applicableResponse) {
-			// The invocation produced no applicable response. The pending
-			// opportunity is NOT converted into an opportunity; it is
-			// withheld, and no false delivery credit is recorded.
+		// THE IDENTITY GUARD. A stale opportunity that survived into a
+		// DIFFERENT logical request is DROPPED, never credited to that
+		// unrelated response. A provider retry / continuation of the same
+		// logical turn stays in the same iteration and is therefore permitted.
+		if (pending.iteration !== this.state.iteration) {
+			this.pendingExecutionStagnationOpportunity = undefined;
 			return;
 		}
-		// The delivery observation names the request whose turn was actually
-		// accepted — the preparation identity of THIS invocation, which is
-		// the same logical request across a provider retry.
-		const established = this.recordExecutionStagnationDecision({
+		// The opportunity is consumed at this boundary regardless of outcome:
+		// a withheld (non-qualified) invocation cannot migrate forward.
+		this.pendingExecutionStagnationOpportunity = undefined;
+		if (!qualifiedInvocation) {
+			// The invocation produced no QUALIFIED response (empty, interrupted
+			// or failed). The pending opportunity is NOT converted into an
+			// opportunity; no false delivery credit is recorded.
+			return;
+		}
+		// THE QUALIFIED INVOCATION FACT IS AUTHORITATIVE. The counters advance
+		// from it, INDEPENDENT of whether the optional diagnostic record was
+		// retained.
+		this.executionStagnationRecoveryOpportunitiesEstablished += 1;
+		// The RUN-scoped counterpart advances with it but is NEVER discharged
+		// by progress: it reconciles the absolute run ceiling, which progress
+		// does not replenish.
+		this.executionStagnationRunRecoveryOpportunitiesEstablished += 1;
+		// The delivery observation is OPTIONAL and observational. It names the
+		// request whose turn was actually accepted, but its retention never
+		// gates the counters above.
+		this.recordExecutionStagnationDecision({
 			kind: "recovery_delivery",
 			iteration: this.state.iteration,
 			recoveryAttemptRef: pending.recoveryAttemptRef,
@@ -11657,18 +11713,6 @@ export class AgentRuntime {
 				? { modelRequestId: this.activePreparationRequestId }
 				: {}),
 		});
-		if (established === undefined) {
-			// A capture failure must not fabricate an established
-			// opportunity: the count advances only when the delivery
-			// observation was actually retained.
-			return;
-		}
-		this.executionStagnationRecoveryOpportunitiesEstablished += 1;
-		// The RUN-scoped counterpart advances with it but is NEVER discharged
-		// by progress: it reconciles the absolute run ceiling, which progress
-		// does not replenish.
-		this.executionStagnationRunRecoveryOpportunitiesEstablished += 1;
-		this.pendingExecutionStagnationOpportunity = undefined;
 	}
 
 	/**

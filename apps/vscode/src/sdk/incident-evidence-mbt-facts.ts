@@ -1187,6 +1187,11 @@ const MBT_DECISION_HISTORY_KINDS: ReadonlySet<string> = new Set<string>([
 	"recovery_evaluation",
 	"recovery_charge",
 	"recovery_injection",
+	// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C2 — the qualified
+	// invocation-outcome kind. Without this entry the export projection would
+	// DROP every `recovery_delivery` record, so the established-opportunity
+	// evidence could never reach a reader even though the runtime produced it.
+	"recovery_delivery",
 	"terminal_evaluation",
 	"terminal_application",
 ])
@@ -1654,6 +1659,19 @@ export function projectStagnationDecisionHistory(value: unknown): Array<Record<s
 		) {
 			record.observedInstructionDigest = observedInstructionDigest
 		}
+		// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C2 (W2).
+		//
+		// THE PREPARATION DIGEST SOURCE.
+		//
+		// The digest of the instruction PREPARED at the charge boundary is the
+		// content-integrity identity bound to a `recovery_injection` or a
+		// `recovery_delivery` record. The predecessor referenced
+		// `instructionDigest` WITHOUT ever sourcing it from the record, so the
+		// value was always `undefined` and the durable preparation digest was
+		// silently DROPPED from every export. It is sourced here from the same
+		// bounded `sha256` shape as the observed digest, so a value outside
+		// that shape is still dropped and can never become a covert channel.
+		const instructionDigest = ownValue(source, "instructionDigest")
 		if (typeof instructionDigest === "string" && MBT_DECISION_HISTORY_INSTRUCTION_DIGEST.test(instructionDigest)) {
 			record.instructionDigest = instructionDigest
 		}

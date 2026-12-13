@@ -282,6 +282,29 @@ interface Driven {
 	 * issues.
 	 */
 	readonly receivedRequestIds: Array<string | undefined>;
+	/**
+	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C2 (W0, witness 1).
+	 *
+	 * The attempt reference whose FIRST carrying invocation was steer-
+	 * interrupted, when the steering arm ran. Its opportunity must NOT be
+	 * credited to any later, unrelated response.
+	 */
+	readonly steeredAttemptRef?: string;
+	/**
+	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C2 (W0, witness 2).
+	 *
+	 * Whether the retry fixture actually injected the retryable provider
+	 * failure — the executable witness that the provider-retry path was
+	 * genuinely entered.
+	 */
+	readonly providerRetryInjected?: boolean;
+	/**
+	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C2 (W0, witness 2).
+	 *
+	 * The attempt reference whose first carrying invocation was re-issued by
+	 * the runtime's own continuation path, when that arm ran.
+	 */
+	readonly continuedAttemptRef?: string;
 }
 
 /** Whether a message is the runtime's own execution-stagnation instruction. */
@@ -393,6 +416,33 @@ async function drive(options: {
 	 */
 	readonly retryableErrorOnFirstCarryingAttempt?: boolean;
 	/**
+	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C2 (W0, witness 1).
+	 *
+	 * STEER-INTERRUPT the FIRST invocation that carries a recovery
+	 * instruction. The operator's own production steering path
+	 * (`notifyPendingUserMessage`) aborts ONLY the current model request, so
+	 * this turn produces NO applicable response while the charged recovery
+	 * instruction REMAINS in the canonical transcript.
+	 *
+	 * The runtime's loop then `continue`s (`interrupted && content.length ===
+	 * 0`) WITHOUT reconciling the pending recovery opportunity, so the
+	 * pending opportunity survives into the NEXT logical request. That next
+	 * request re-carries the retained instruction and can produce an
+	 * applicable response — the exact "stale pending opportunity meets an
+	 * unrelated response" trajectory the identity check must refuse.
+	 */
+	readonly steerOnFirstCarryingRequest?: boolean;
+	/**
+	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C2 (W0, witness 2).
+	 *
+	 * THE DETERMINISTIC SAME-LOGICAL-INVOCATION RE-ISSUE. The FIRST carrying
+	 * invocation returns an empty `unknown` finish, which drives the runtime's
+	 * OWN continuation path: the same logical turn is re-issued WITHIN the
+	 * same iteration. Used to prove that a legitimate re-issue (the incumbent
+	 * qualified logical-request relationship) credits EXACTLY one opportunity.
+	 */
+	readonly continueOnFirstCarryingRequest?: boolean;
+	/**
 	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W4).
 	 *
 	 * Surface an UNEXPECTED runtime exception instead of swallowing it, so a
@@ -415,6 +465,31 @@ async function drive(options: {
 	 * the RETRY arm to fail the FIRST such invocation retryably.
 	 */
 	let carryingDispatches = 0;
+	/**
+	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C2 (W0, witness 1).
+	 *
+	 * The steering arm interrupts the FIRST carrying invocation; the attempt
+	 * reference it interrupted is recorded so the suite can prove that ITS
+	 * opportunity was NOT credited to the unrelated response that followed.
+	 */
+	let steered = false;
+	let steeredAttemptRef: string | undefined;
+	/** Whether the fixture actually injected the retryable provider failure. */
+	let providerRetryInjected = false;
+	/**
+	 * ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C2 (W0, witness 2).
+	 *
+	 * The attempt reference whose FIRST carrying invocation was re-issued by
+	 * the runtime's own continuation path (an empty `unknown` turn). The
+	 * re-issue is the SAME logical invocation and must credit exactly once.
+	 */
+	let continued = false;
+	let continuedAttemptRef: string | undefined;
+	/**
+	 * Late-bound so the model can invoke the runtime's OWN production
+	 * steering path (`notifyPendingUserMessage`) mid-dispatch.
+	 */
+	let runtimeRef: ReturnType<typeof createAgentRuntime> | undefined;
 	const steps = options.rounds.map((kind, index) =>
 		kind === "productive" ? productiveStep(index) : inspectionStep(index),
 	);
@@ -438,6 +513,53 @@ async function drive(options: {
 					| undefined,
 			);
 			const refs = attemptRefsCarriedBy(request);
+			// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C2 (W0, witness 1).
+			//
+			// STEER-INTERRUPT the FIRST invocation that carries a recovery
+			// instruction, through the runtime's OWN production steering path.
+			// The abort takes effect before a single event is streamed, so the
+			// turn produces NO applicable response (`interrupted &&
+			// content.length === 0`) and the runtime `continue`s WITHOUT
+			// reconciling the pending opportunity.
+			if (
+				options.steerOnFirstCarryingRequest &&
+				refs.length > 0 &&
+				!steered
+			) {
+				steered = true;
+				steeredAttemptRef = refs[0];
+				runtimeRef?.notifyPendingUserMessage();
+				return (async function* () {
+					// An empty stream: the steer-abort breaks the for-await
+					// before any event is consumed.
+				})();
+			}
+			// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C2 (W0, witness 2).
+			//
+			// THE DETERMINISTIC SAME-LOGICAL-INVOCATION RE-ISSUE.
+			//
+			// The FIRST carrying invocation returns an empty `unknown` finish.
+			// That is the runtime's OWN continuation path: the loop records the
+			// partial turn and RE-ISSUES the same logical turn WITHIN the same
+			// iteration (a fresh preparation identity, but the SAME logical
+			// request). This is a genuine, deterministic re-dispatch — unlike
+			// the shipped `retryableErrorOnFirstCarryingAttempt` fixture, which
+			// (because this suite mocks `isRetryableProviderError`) terminates
+			// the run at the injected error instead of re-dispatching.
+			if (
+				options.continueOnFirstCarryingRequest &&
+				refs.length > 0 &&
+				!continued
+			) {
+				continued = true;
+				continuedAttemptRef = refs[0];
+				return (async function* () {
+					yield {
+						type: "finish",
+						reason: "unknown",
+					} as unknown as AgentModelEvent;
+				})();
+			}
 			// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W1, witness 2):
 			// the instruction IS assembled into the request, but the applicable
 			// invocation fails before producing a qualified response.
@@ -450,6 +572,7 @@ async function drive(options: {
 			if (options.retryableErrorOnFirstCarryingAttempt && refs.length > 0) {
 				carryingDispatches += 1;
 				if (carryingDispatches === 1) {
+					providerRetryInjected = true;
 					return (async function* () {
 						yield {
 							type: "finish",
@@ -560,6 +683,9 @@ async function drive(options: {
 			},
 		},
 	});
+	// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C2: bind the runtime so the
+	// steering arm can call the production `notifyPendingUserMessage` path.
+	runtimeRef = runtime;
 	// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C1 (W4): the exception is
 	// CAPTURED, never silently swallowed. An arm that does not expect a
 	// failure runs with `strict`, so an unexpected runtime exception fails the
@@ -586,6 +712,9 @@ async function drive(options: {
 		payload,
 		terminalObservation,
 		...(runError !== undefined ? { error: runError } : {}),
+		...(steeredAttemptRef !== undefined ? { steeredAttemptRef } : {}),
+		...(providerRetryInjected ? { providerRetryInjected } : {}),
+		...(continuedAttemptRef !== undefined ? { continuedAttemptRef } : {}),
 	};
 }
 
@@ -1354,5 +1483,166 @@ describe("ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01 (RID-01) — W2 causal di
 			driven.terminalObservation?.recoveryOpportunitiesEstablished,
 		).toBe(0);
 		expect(payload.stagnationTerminalEvaluation).toBe("unavailable");
+	});
+
+	// =====================================================================
+	// ACT-CLINEMM-RECOVERY-INSTRUCTION-DELIVERY-01-C2 (W0/W2) — THE
+	// PENDING-OPPORTUNITY IDENTITY CONSERVATION.
+	//
+	// The pending opportunity stores the preparation identity of the request
+	// that FIRST carried the charged instruction. The consuming method must
+	// not credit it to a DIFFERENT, later invocation that merely happens to
+	// produce an applicable response.
+	// =====================================================================
+
+	it("W0-1/C2: an interrupted (empty) carrying turn's pending opportunity is NOT credited to an unrelated later response", async () => {
+		const driven = await drive({
+			rounds: EXACT_INCIDENT_ROUNDS,
+			steerOnFirstCarryingRequest: true,
+		});
+
+		// PRECONDITION: the steering arm really did interrupt the FIRST
+		// invocation that carried a charged recovery instruction, through the
+		// runtime's own production steering path.
+		expect(typeof driven.steeredAttemptRef).toBe("string");
+		const steeredRef = driven.steeredAttemptRef as string;
+
+		const deliveries = driven.history.filter(
+			(r) => r.kind === "recovery_delivery",
+		);
+		const stopReason = (() => {
+			const aborts = driven.observations.filter(
+				(o) => o.kind === "abort_requested",
+			);
+			return aborts.length > 0
+				? ((aborts[0]?.payload as Record<string, unknown>)?.stopReason as
+						| string
+						| undefined)
+				: undefined;
+		})();
+		console.log(
+			"RID01_C2_MIGRATION",
+			JSON.stringify({
+				steeredRef,
+				chargeRefs: driven.history
+					.filter((r) => r.kind === "recovery_charge")
+					.map((r) => r.recoveryAttemptRef),
+				deliveryRefs: deliveries.map((d) => d.recoveryAttemptRef),
+				stopReason,
+			}),
+		);
+
+		// THE INVARIANT: the interrupted, empty carrying turn produced NO
+		// applicable response, so its attempt must receive NO opportunity
+		// credit — least of all from a LATER, unrelated request. A stale
+		// pending opportunity that migrates across the interrupted boundary
+		// would credit it here, inflating the established-opportunity count
+		// and silently attributing a delivery to a request the model never
+		// actually answered.
+		expect(
+			deliveries.filter((d) => d.recoveryAttemptRef === steeredRef).length,
+		).toBe(0);
+	});
+
+	it("W0-2/C2: a legitimate same-logical-invocation re-issue (continuation) credits EXACTLY one opportunity per attempt", async () => {
+		const driven = await drive({
+			rounds: EXACT_INCIDENT_ROUNDS,
+			continueOnFirstCarryingRequest: true,
+			maxIterations: 80,
+			strict: true,
+		});
+
+		// THE RE-ISSUE ACTUALLY EXECUTED: the runtime's OWN continuation path
+		// re-dispatched the same logical turn, so that attempt's instruction was
+		// carried by MORE THAN ONE dispatch within ONE iteration.
+		expect(typeof driven.continuedAttemptRef).toBe("string");
+		const ref = driven.continuedAttemptRef as string;
+		const carryingDispatches = driven.received
+			.map((r) => attemptRefsCarriedBy(r))
+			.filter((refs) => refs.includes(ref));
+		expect(carryingDispatches.length).toBeGreaterThanOrEqual(2);
+
+		// THE ACCOUNTING IS THE EXACT INCIDENT SHAPE, unchanged.
+		const charges = driven.history.filter((r) => r.kind === "recovery_charge");
+		expect(charges.length).toBe(3);
+
+		// EXACTLY ONE credit for the re-issued attempt, and one per attempt: the
+		// SAME logical invocation is credited once, never twice, and never lost.
+		const deliveries = driven.history.filter(
+			(r) => r.kind === "recovery_delivery",
+		);
+		expect(
+			deliveries.filter((d) => d.recoveryAttemptRef === ref).length,
+		).toBe(1);
+		for (const charge of charges) {
+			const cref = charge.recoveryAttemptRef as string;
+			expect(
+				deliveries.filter((d) => d.recoveryAttemptRef === cref).length,
+			).toBe(1);
+		}
+	});
+
+	// HONEST FALSIFICATION WITNESS — the SHIPPED `retryableErrorOnFirstCarryingAttempt`
+	// fixture does NOT produce a genuine provider retry in this harness. The
+	// suite mocks `@cline/llms` `isRetryableProviderError` to `false`, and the
+	// injected empty error turn terminates the run as `failed` (swallowed by
+	// `execute`) WITHOUT a re-dispatch and WITHOUT a terminal stop. Recorded,
+	// not fabricated: no "actual retry execution" is claimed for a fixture that
+	// cannot exhibit it. The legitimate same-invocation re-issue is witnessed by
+	// W0-2 above through the runtime's OWN continuation path instead.
+	it("W0-2b/C2: the shipped retryable-fixture falsification — the injected error terminates the run without a genuine re-dispatch", async () => {
+		const driven = await drive({
+			rounds: EXACT_INCIDENT_ROUNDS,
+			retryableErrorOnFirstCarryingAttempt: true,
+			maxIterations: 80,
+		});
+		// The fixture DID inject the retryable failure...
+		expect(driven.providerRetryInjected).toBe(true);
+		// ...but no terminal stop was reached, so no recovered-retry trajectory
+		// and no opportunity credit for it could be observed.
+		expect(
+			driven.observations.filter((o) => o.kind === "abort_requested").length,
+		).toBe(0);
+		expect(driven.history.length).toBe(0);
+	});
+
+	it("W2/C2 mixed episode: three run charges / two terminal-episode charges, two delivered opportunities in each scope, canonical exhausted reason", async () => {
+		const driven = await drive({
+			rounds: EXACT_INCIDENT_ROUNDS,
+			omitRecoveryForAttemptOrdinals: [1],
+			strict: true,
+		});
+
+		const charges = driven.history.filter((r) => r.kind === "recovery_charge");
+		// RUN-scoped charges: three.
+		expect(charges.length).toBe(3);
+		expect(charges.map((c) => c.runInstructionsAfter)).toEqual([1, 2, 3]);
+		// TERMINAL-EPISODE charges: two. Episode 1's attempt was OMITTED and the
+		// episode was resolved by qualified progress, discharging its episode
+		// counter while conserving the run-scoped one.
+		expect(charges.slice(1).map((c) => c.episodeInstructionsAfter)).toEqual([
+			1, 2,
+		]);
+
+		const aborts = driven.observations.filter(
+			(o) => o.kind === "abort_requested",
+		);
+		expect(aborts.length).toBe(1);
+		const payload = aborts[0]?.payload as Record<string, unknown>;
+
+		// EPISODE-scoped opportunities: the terminal episode's TWO deliveries.
+		expect(driven.terminalObservation?.recoveryOpportunitiesEstablished).toBe(
+			2,
+		);
+		// RUN-scoped opportunities: the omitted episode-1 attempt established
+		// NONE, and the two DELIVERED terminal-episode attempts established two.
+		expect(
+			driven.terminalObservation?.runRecoveryOpportunitiesEstablished,
+		).toBe(2);
+		// CANONICAL exhausted-recovery reason: both terminal-episode
+		// interventions were delivered, so genuine exhaustion is established.
+		expect(payload.stopReason).toBe(
+			"execution_stagnation_recovery_exhausted",
+		);
 	});
 });
