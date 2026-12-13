@@ -1,0 +1,6 @@
+C10 non-dogfood default (env unset): qualification=false/disabled_default profile=none/disabled_default ledger=false/disabled_default incompatible=false
+C11 non-dogfood explicit activation: qualification=true/environment profile=experimental-demonstration/environment ledger=true/environment incompatible=false
+C01 dogfood default (env unset): qualification=false/disabled_default profile=none/disabled_default ledger=false/disabled_default incompatible=false
+C08 dogfood + explicit opt-out =0: qualification=false/environment profile=none/disabled_default ledger=false/disabled_default incompatible=false
+C07 unsupported profile token '1' => explicit none, requirement retained: qualification=true/environment profile=none/environment ledger=true/environment incompatible=false
+C09 qualification requested with TWL disabled: qualification=true/environment profile=none/disabled_default ledger=false/disabled_default incompatible=true

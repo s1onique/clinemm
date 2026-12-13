@@ -1,0 +1,26 @@
+
+=== D1 dogfood, no explicit override ===
+RUNTIME_PROFILE=dogfood
+EXECUTABLE_QUALIFICATION_ENABLED=false source=disabled_default
+QUALIFICATION_PROFILE=none source=disabled_default
+TASK_WORK_LEDGER_ENABLED=false
+QUALIFICATION_ADMISSION_INCOMPATIBLE=false
+
+=== D2 registry state of twl-executable-qualification under dogfood ===
+REGISTERED=true
+CLASSIFICATION=EXPLICIT_OPT_IN
+STABLE_DEFAULT=false
+DOGFOOD_DEFAULT=false
+OVERRIDE_ENV_VAR=CLINEMM_TWL_EXECUTABLE_QUALIFICATION
+RESOLVED_ENABLED=false source=PROFILE_DEFAULT
+isDogfoodFeatureEnabled(twl-executable-qualification, dogfood)=false
+ACTIVATION_STATE_KEYS=hepCompactionShadowArmed,hepTwlAllocationShadowArmed,twl,autonomousExecutionResourceGrant,profile,overrideEnvVars
+ACTIVATION_STATE_TWL_KEYS=workPlaneAdmission,controlPlaneBound,completionHoldDeadEnd,progressSensitiveRenewal
+
+=== D3 requirement switch ON, ledger OFF ===
+EXECUTABLE_QUALIFICATION_ENABLED=true
+QUALIFICATION_ADMISSION_INCOMPATIBLE=true
+
+=== D4 demonstration profile without the requirement ===
+QUALIFICATION_PROFILE=experimental-demonstration
+EXECUTABLE_QUALIFICATION_ENABLED=false

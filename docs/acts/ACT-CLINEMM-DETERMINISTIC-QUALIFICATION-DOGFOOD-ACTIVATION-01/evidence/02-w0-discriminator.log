@@ -1,0 +1,21 @@
+=== E1 dogfoodDefault:true is inert (no production consumer) ===
+HYPOTHETICAL_REGISTRY_ENABLED=true source=PROFILE_DEFAULT
+EFFECTIVE_CAPABILITY_WITH_HYPOTHETICAL_DEFAULT=false
+CONCLUSION=the registry default does not reach the effective policy; the only producer is the env switch
+
+=== E2 branch A: requirement defaulted on, ledger opt-in (incumbent default) ===
+TASK_WORK_LEDGER_ENABLED=false
+QUALIFICATION_ADMISSION_INCOMPATIBLE=true
+CONSEQUENCE=every dogfood session is refused admission (ordinary task regression)
+
+=== E3 branch B: also default the ledger on ===
+LEDGER_REGISTRY_DOGFOOD_DEFAULT=false
+LEDGER_REGISTRY_CLASSIFICATION=EXPLICIT_OPT_IN
+QUALIFICATION_REQUIREMENT_ENABLED=true
+QUALIFICATION_ADMISSION_INCOMPATIBLE=false
+CONSEQUENCE=every dogfood task is a mandatory executable-qualification task
+
+=== E4 demonstration profile defaulted, requirement operator-set ===
+QUALIFICATION_PROFILE=experimental-demonstration
+DEMONSTRATION_CREDIT_OBTAINED_WITHOUT_OPERATOR_PROFILE_SELECTION=true
+CONSEQUENCE=collapses the two channels EQI-SC-01 separated to close containment finding F12
