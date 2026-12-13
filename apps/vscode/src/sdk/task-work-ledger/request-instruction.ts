@@ -201,20 +201,26 @@ const DECOMPOSED_PARENT_SETTLEMENT =
  *   - `attestCompletion` (Transition.elm) is the ONLY path to `Attested`, and
  *     it requires `item.state == AwaitingVerification` (guard 3) plus
  *     `assuranceRequirement == AllowSemanticAttestation` (guard 2) plus the
- *     effective policy authorizing attestation (guard 1). A DIRECT
- *     `attest_completion` on a decomposed parent is REFUSED with
- *     `AttestationWithoutRequest`.
+ *     effective policy authorizing attestation (guard 1). Those are KERNEL
+ *     guards on the transition, not a model-facing call sequence: the
+ *     model-facing `attest_completion` operation COMPOSES the existing
+ *     `request_verification` + host settlement + attestation transitions
+ *     inside ONE call when the item is open with no request outstanding
+ *     (`ledger-tool.ts`, the ENGINEERING-INTENT-PROTOCOL composition).
  *   - `request_verification` on the parent IS admitted once its children are
  *     dispositioned (`mayRequestVerification` → `childrenResolved`), and it
  *     moves the parent to `AwaitingVerification` — which is exactly the state
- *     the attestation guard requires.
+ *     the attestation guard requires. That transition is what the host
+ *     composes; the model does not have to issue it separately.
  *
- * So the authorized settlement route for a SEMANTIC decomposed parent is a
- * TWO-STEP sequence: `request_verification` (which asks the host, and which
- * the host answers with the semantic residue) FOLLOWED BY `attest_completion`
- * with an evidence-backed account. `request_verification` ALONE leaves the
- * parent outstanding, because a host observation can establish a machine-
- * verifiable condition but NOT a semantic one.
+ * So the authorized settlement route for a SEMANTIC decomposed parent is ONE
+ * model-facing operation: `attest_completion` with an evidence-backed account.
+ * The host composes the `request_verification` it needs (and the host answers
+ * that request with the semantic residue) before the attestation is proposed,
+ * so demanding a separate model-facing request would add a round trip that
+ * protects no invariant. `request_verification` ALONE still leaves the parent
+ * outstanding, because a host observation can establish a machine-verifiable
+ * condition but NOT a semantic one — that statement is preserved.
  *
  * The generic statement above therefore names only `request_verification`,
  * which for a semantic parent directs it EXCLUSIVELY toward an operation that
@@ -231,8 +237,8 @@ const DECOMPOSED_PARENT_SETTLEMENT =
 const DECOMPOSED_PARENT_SEMANTIC_SETTLEMENT =
 	"Decomposed parent: this item is a decomposed container that is still OUTSTANDING — its own completion condition " +
 	"still governs it, and its children do not satisfy it. Its condition is SEMANTIC: once its children are settled, " +
-	"request_verification on THIS item AND then attest_completion are both required; request_verification alone does " +
-	"NOT settle it. A replacement obligation does NOT discharge it."
+	"settle THIS item with attest_completion (the host composes the request it needs; no separate call is required); " +
+	"request_verification alone does NOT settle it. A replacement obligation does NOT discharge it."
 
 /** How many sibling item identities are named as out of scope. */
 const SIBLING_LIMIT = 4
@@ -349,7 +355,7 @@ function focusLine(named: readonly string[], outOfScopeCount: number, allowFurth
  * cases: the siblings stay out of scope until THIS item is settled.
  */
 function decomposedParentScopeLine(named: readonly string[], outOfScopeCount: number, semantic: boolean): string {
-	const settlement = semantic ? "request_verification followed by attest_completion" : "request_verification"
+	const settlement = semantic ? "attest_completion" : "request_verification"
 	if (outOfScopeCount === 0) {
 		return `Scope: this decomposed parent is your only assignment; settle it with ${settlement} as stated above.`
 	}

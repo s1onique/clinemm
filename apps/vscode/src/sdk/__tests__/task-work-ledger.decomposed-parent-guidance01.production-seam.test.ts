@@ -27,8 +27,8 @@
  */
 
 import { describe, expect, it } from "vitest"
-import { renderActiveObjectiveInstruction } from "../task-work-ledger/request-instruction"
 import type { TWLSnapshotJson, TWLWorkItemJson } from "../task-work-ledger/elm-bridge"
+import { renderActiveObjectiveInstruction } from "../task-work-ledger/request-instruction"
 
 function workItem(overrides: Partial<TWLWorkItemJson> & { itemId: string }): TWLWorkItemJson {
 	return {
@@ -200,9 +200,7 @@ describe("ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01 — decomposed-paren
 		const semanticParent = {
 			...snapshot,
 			items: snapshot.items.map((item) =>
-				item.itemId === "mutation-accounting"
-					? { ...item, assuranceRequirement: "semantic_attestation" }
-					: item,
+				item.itemId === "mutation-accounting" ? { ...item, assuranceRequirement: "semantic_attestation" } : item,
 			),
 		} as unknown as TWLSnapshotJson
 
@@ -231,19 +229,27 @@ describe("ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01 — decomposed-paren
 		// route and nothing more. The correct semantic text says "settled by
 		// request_verification followed by attest_completion", so the defect
 		// pattern must exclude that continuation.
-		expect(
-			text,
-			"a semantic parent must not be told request_verification alone settles it",
-		).not.toMatch(/settle (this item )?with request_verification against its own condition/i)
-		expect(
-			text,
-			"a semantic parent must not be told request_verification alone settles it",
-		).not.toMatch(/settled by request_verification(?!\s+followed by attest_completion)/i)
+		expect(text, "a semantic parent must not be told request_verification alone settles it").not.toMatch(
+			/settle (this item )?with request_verification against its own condition/i,
+		)
+		expect(text, "a semantic parent must not be told request_verification alone settles it").not.toMatch(
+			/settled by request_verification(?!\s+followed by attest_completion)/i,
+		)
 
-		// And the CORRECT full route IS what it is told: both operations, in
-		// order, and an explicit statement that the request alone is not
-		// enough.
-		expect(text).toMatch(/request_verification on THIS item AND then attest_completion/i)
+		// And the CORRECT route IS what it is told.
+		//
+		// SVRE-01 corrects the earlier reading of this contract. ARM-A/ARM-E of
+		// `task-work-ledger.svre01.direct-semantic-settlement.test.ts` drive the
+		// REAL model-facing tool and settle a semantic child AND a semantic root
+		// in ONE `attest_completion` call: the tool COMPOSES the existing
+		// request/consume/attest transitions, so the Elm `AwaitingVerification`
+		// guard is satisfied by the HOST, not by a separate model-facing call.
+		// Demanding "request_verification AND THEN attest_completion" therefore
+		// named a round trip that protects no invariant. The retained contract
+		// is: the host composes the request, and request_verification ALONE
+		// still does not settle a semantic parent.
+		expect(text).toMatch(/settle THIS item with attest_completion/i)
+		expect(text).toMatch(/no separate call is required/i)
 		expect(text).toMatch(/request_verification alone does NOT settle it/i)
 	})
 
@@ -261,9 +267,7 @@ describe("ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01 — decomposed-paren
 
 		expect(text).toMatch(/settle (this item )?with request_verification against its own condition/i)
 		// The semantic route must NOT be offered for a host-verified parent.
-		expect(text, "a host-verified parent must not be sent down the attestation route").not.toContain(
-			"attest_completion with",
-		)
+		expect(text, "a host-verified parent must not be sent down the attestation route").not.toContain("attest_completion with")
 	})
 
 	it("keeps the SIBLING scope restriction intact for a semantic decomposed parent", () => {
@@ -274,9 +278,7 @@ describe("ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01 — decomposed-paren
 		const semanticParent = {
 			...snapshot,
 			items: snapshot.items.map((item) =>
-				item.itemId === "mutation-accounting"
-					? { ...item, assuranceRequirement: "semantic_attestation" }
-					: item,
+				item.itemId === "mutation-accounting" ? { ...item, assuranceRequirement: "semantic_attestation" } : item,
 			),
 		} as unknown as TWLSnapshotJson
 
@@ -288,4 +290,3 @@ describe("ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01 — decomposed-paren
 		expect(text).toMatch(/NOT your current assignment/i)
 	})
 })
-

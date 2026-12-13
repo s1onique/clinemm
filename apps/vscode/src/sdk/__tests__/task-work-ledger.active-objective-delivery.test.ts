@@ -824,7 +824,12 @@ describe("W1/W2 — an UNDECOMPOSED ROOT is told the decomposition opportunity",
 		// parent, which would have directed it exclusively at an operation
 		// that cannot settle it.
 		expect(text).toContain("Decomposed parent:")
-		expect(text).toContain("request_verification on THIS item AND then attest_completion")
+		// SVRE-01: ONE model-facing settlement. The host composes the
+		// request_verification the Elm `AwaitingVerification` guard needs, so
+		// the former two-call wording is corrected; `request_verification`
+		// ALONE still does not settle a semantic parent.
+		expect(text).toContain("settle THIS item with attest_completion")
+		expect(text).toContain("request_verification alone does NOT settle it")
 		expect(text).not.toContain("Focus: work this item now")
 		expect(text).not.toMatch(/finish it before starting anything else/i)
 		expect(text).not.toMatch(/until this item is checkpointed, attested or blocked/i)
