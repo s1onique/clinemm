@@ -271,6 +271,127 @@ export type TWLLocalQualificationConsumptionOutcome =
 	| { readonly kind: "accepted"; readonly qualificationStatus: "satisfied" }
 	| { readonly kind: "refused"; readonly reason: TWLLocalConsumptionRefusalReason; readonly detail?: string }
 
+/**
+ * ACT-CLINEMM-LOCAL-QUALIFICATION-RECOVERY-AND-ACTIVATION-01-C1 (LQRA-01-C1,
+ * W1) — IS THIS UNSUCCESSFUL QUALIFICATION OUTCOME ONE A LOCAL ENGINEERING
+ * REPAIR CAN LAWFULLY ADDRESS?
+ *
+ * THE DEFECT THIS CLASSIFIES AWAY
+ * -------------------------------
+ * The predecessor recorded the bounded repair obligation after ANY unsuccessful
+ * receipt consumption. That collapsed materially different outcomes into one
+ * work-admission signal, so a missing Bun executable, an assurance downgrade
+ * refusal, a foreign-session receipt or a kernel refusal would each have
+ * authorized SOURCE-REPAIR work that no source repair can discharge. An
+ * admission exception was therefore being granted without an outcome
+ * discriminator.
+ *
+ * WHAT THIS IS, AND WHAT IT IS NOT
+ * --------------------------------
+ * A HOST CLASSIFICATION of the host's OWN two observations: the receipt the
+ * host executed, and the reason the host's consumer refused it. It grants
+ * nothing by itself — it decides only whether the bounded repair signal may be
+ * RECORDED. The signal is still cleared by a fresh ACCEPTED qualification and
+ * by binding disposal, and it still grants NO completion credit: the kernel
+ * decides completion and the gate re-executes the check.
+ *
+ * EXACTLY TWO CLASSES ARE REPAIRABLE, DELIBERATELY NARROW:
+ *   - `authorized_check_failed` — the authorized check ACTUALLY RAN to a
+ *     TERMINAL NON-PASS result (`outcome: "fail"` carrying a real terminal
+ *     state and an exit status). The implementation is wrong, so changing the
+ *     implementation is the repair.
+ *   - `tracked_source_dirty` — the subject could not be evaluated at all
+ *     because tracked source is dirty, which an AUTHORIZED COMMIT settles.
+ * Every other outcome is classified with the reason it is NOT locally
+ * repairable, so it can never acquire repair admission.
+ */
+export type TWLLocalRepairEligibility =
+	| {
+			readonly repairable: true
+			readonly cause: "authorized_check_failed" | "tracked_source_dirty"
+	  }
+	| { readonly repairable: false; readonly cause: TWLNonRepairableQualificationCause }
+
+/** Why an unsuccessful qualification is NOT addressable by local repair. */
+export type TWLNonRepairableQualificationCause =
+	/** No authorized check could run at all (capability, assurance, binding). */
+	| "qualification_unauthorized"
+	/** The check could not be EXECUTED (substrate, start, observation, running). */
+	| "qualification_unavailable"
+	/** The SUBJECT could not be observed as a supported tracked tree. */
+	| "qualification_subject_unobservable"
+	/** The receipt does not belong to this task / session / workspace. */
+	| "qualification_identity_mismatch"
+	/** The receiving kernel refused the authority transfer. */
+	| "qualification_kernel_refused"
+	/** The subject moved under the observation; a repair is not what settles it. */
+	| "qualification_subject_moved"
+	/** A non-pass outcome that is not a defect (timeout, cancel, invalidation). */
+	| "qualification_not_repairable_outcome"
+
+/**
+ * Classify whether one unsuccessful consumption owes a LOCAL ENGINEERING REPAIR.
+ *
+ * Both admitted classes require a POSITIVE host observation. None of the
+ * refused cases falls through to `repairable: true`.
+ */
+export function classifyLocalQualificationRepairEligibility(input: {
+	readonly receipt: TWLLocalQualificationReceipt
+	readonly reason: TWLLocalConsumptionRefusalReason
+}): TWLLocalRepairEligibility {
+	const { receipt, reason } = input
+
+	// A DIRTY SUBJECT IS SETTLED BY AN AUTHORIZED COMMIT, not by a check rerun.
+	if (reason === "tracked_source_dirty") {
+		return { repairable: true, cause: "tracked_source_dirty" }
+	}
+
+	// A REAL FAILURE REQUIRES BOTH FACTS: the consumer refused the OUTCOME
+	// itself, and the producer observed a TERMINAL non-pass carrying an exit
+	// status. A timeout, a cancellation, an unavailable substrate or an
+	// invalidated receipt is NOT a failing check and must not authorize source
+	// repair.
+	if (reason === "outcome_not_pass") {
+		if (receipt.outcome === "fail" && receipt.terminalState !== null && typeof receipt.exitCode === "number") {
+			return { repairable: true, cause: "authorized_check_failed" }
+		}
+		return { repairable: false, cause: "qualification_not_repairable_outcome" }
+	}
+
+	switch (reason) {
+		case "check_not_authorized":
+		case "assurance_downgrade_refused":
+		case "check_mismatch":
+		case "definition_mismatch":
+		case "binding_unverified":
+		case "coordinator_mismatch":
+		case "receipt_unverified":
+			return { repairable: false, cause: "qualification_unauthorized" }
+		case "source_unavailable":
+		case "invocation_start_failed":
+		case "execution_substrate_failed":
+		case "terminal_observation_unavailable":
+		case "invocation_still_running":
+			return { repairable: false, cause: "qualification_unavailable" }
+		case "unsupported_index_state":
+		case "relevant_source_unreadable":
+		case "relevant_source_unsupported":
+		case "cwd_outside_workspace":
+			return { repairable: false, cause: "qualification_subject_unobservable" }
+		case "task_mismatch":
+		case "session_mismatch":
+		case "workspace_mismatch":
+			return { repairable: false, cause: "qualification_identity_mismatch" }
+		case "kernel_refused":
+			return { repairable: false, cause: "qualification_kernel_refused" }
+		case "stale_source":
+		case "source_changed_during_execution":
+			return { repairable: false, cause: "qualification_subject_moved" }
+		default:
+			return { repairable: false, cause: "qualification_not_repairable_outcome" }
+	}
+}
+
 /** The outcome of a staleness revocation check. */
 export interface TWLLocalQualificationRevocation {
 	/** Whether the recorded authority was withdrawn because it no longer applies. */

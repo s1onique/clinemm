@@ -88,6 +88,7 @@ import { contractForItem } from "./host-verification"
 import { buildTaskWorkLedgerTool, TASK_WORK_LEDGER_TOOL_NAME } from "./ledger-tool"
 import {
 	bindLocalQualificationToCommittedRequirement,
+	classifyLocalQualificationRepairEligibility,
 	consumeBoundLocalQualification,
 	establishBoundLocalQualificationApplicability,
 	type TWLLocalQualificationBinding,
@@ -2520,10 +2521,30 @@ async function runAuthorizedLocalQualificationIfRequired(sessionId: string | und
 			sessionId,
 			renderLocalQualificationFailure(contract.check.checkId, receipt, consumption.reason),
 		)
-		// LQRA-01/W3: THE FAILURE IS OUTSTANDING WORK. Recording it is what lets
-		// the work-plane admission admit the tools that can REPAIR the subject,
-		// instead of denying them while naming a kernel-refused route.
-		recordQualificationRepairOwed(sessionId, true)
+		// LQRA-01-C1/W1: NOT EVERY UNSUCCESSFUL CONSUMPTION OWES A REPAIR.
+		//
+		// The predecessor recorded the repair obligation unconditionally here,
+		// which would have admitted SOURCE-REPAIR work for outcomes that no
+		// source repair can discharge (missing executable, assurance downgrade
+		// refusal, foreign-session receipt, kernel refusal). The recorded signal
+		// is now the HOST'S OWN CLASSIFICATION of this observation, and a
+		// NON-REPAIRABLE outcome CLEARS any previously recorded signal instead of
+		// inheriting it — so a stale repairable verdict can never be conserved
+		// past the observation that superseded it.
+		const repair = classifyLocalQualificationRepairEligibility({
+			receipt,
+			reason: consumption.reason,
+		})
+		recordQualificationRepairOwed(sessionId, repair.repairable)
+		if (repair.repairable) {
+			Logger.warn(
+				`[TWL] a repairable local qualification outcome (${repair.cause}) is outstanding work: ${consumption.reason}`,
+			)
+		} else {
+			Logger.warn(
+				`[TWL] the local qualification outcome (${consumption.reason}) is NOT locally repairable: ${repair.cause}`,
+			)
+		}
 		Logger.warn(`[TWL] the authorized local qualification did not qualify completion: ${consumption.reason}`)
 	} catch (error) {
 		// A failing qualification NEVER breaks the runtime and never authorizes

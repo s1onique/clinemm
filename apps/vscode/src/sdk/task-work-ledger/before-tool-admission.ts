@@ -114,6 +114,52 @@ export function independentAuthorityForTool(toolName: string): string | undefine
 }
 
 /**
+ * ACT-CLINEMM-LOCAL-QUALIFICATION-RECOVERY-AND-ACTIVATION-01-C1 (LQRA-01-C1,
+ * W2) — THE BOUNDED TOOL FAMILY A QUALIFICATION-REPAIR ADMISSION COVERS.
+ *
+ * THE DEFECT THIS BOUNDS
+ * ----------------------
+ * The predecessor admitted the repair with `admit: true` for ANY ordinary-work
+ * tool once the session-scoped repair signal was set. The signal therefore
+ * lifted work-plane admission for the whole ordinary-work surface — including
+ * tools that cannot change the subject the authorized check evaluates — with no
+ * work item and no tool-family bound.
+ *
+ * WHAT THIS IS
+ * ------------
+ * An explicit ALLOWLIST of ordinary-work tools whose use can actually discharge
+ * a qualification repair: the tools that OBSERVE the subject, CHANGE it, and
+ * RUN the build/commit step that settles a dirty tracked tree. Everything
+ * outside this set stays denied under the incumbent settled-ledger decision, so
+ * the exception cannot become a general widening.
+ *
+ * WHAT IT DOES NOT CHANGE: `control_plane`, `independent_authority` and every
+ * policy/binding/ownership check above and below in `decideWorkPlaneAdmission`
+ * are untouched. The exception still requires `all_obligations_settled`, a LIVE
+ * binding for THIS session, and a HOST-CLASSIFIED repairable outcome; it still
+ * grants no completion credit, and every other incumbent control (command
+ * execution, resource grants, review) still applies unchanged.
+ */
+const QUALIFICATION_REPAIR_TOOLS: ReadonlySet<string> = new Set([
+	// Observation: locate the defect the authorized check reports.
+	"read_files",
+	"search_files",
+	"list_files",
+	// Subject mutation: change the implementation the check evaluates.
+	"editor",
+	"apply_patch",
+	"write_to_file",
+	// Settlement: rerun the check locally and commit the authorized correction.
+	"run_commands",
+])
+
+/** Whether this tool is inside the bounded qualification-repair tool family. */
+export function isQualificationRepairTool(toolName: string): boolean {
+	const name = typeof toolName === "string" ? toolName.trim() : ""
+	return name.length > 0 && QUALIFICATION_REPAIR_TOOLS.has(name)
+}
+
+/**
  * The EXPLICIT environment override.
  *
  * `CLINEMM_TWL_WORK_PLANE_ADMISSION` — `1`/`true` enables the enforcement,
@@ -593,13 +639,29 @@ export function decideWorkPlaneAdmission(input: {
 	// kernel with `implicit_scope_expansion`. Recording the qualification failure
 	// is what lets this decision admit the REPAIR instead of ending the run.
 	//
-	// THE BOUND IS THE HOST'S OWN OBSERVATION: the signal is set only after a
-	// host-executed authorized check produced no qualification credit, it is
-	// cleared by a fresh ACCEPTED qualification, and it grants NO completion
-	// credit — the kernel still decides completion and the gate re-executes the
-	// check. No obligation is reopened, renewed or re-selected, and no item is
-	// created.
-	if (eligibleWork === "all_obligations_settled" && isQualificationRepairOwed(sessionId)) {
+	// THE BOUND IS THE HOST'S OWN OBSERVATION, and since LQRA-01-C1 it is TWO
+	// bounds rather than one:
+	//
+	//   1. OUTCOME CLASSIFICATION (W1). The signal is recorded only when the
+	//      host CLASSIFIES this unsuccessful consumption as repairable — an
+	//      authorized check that actually RAN to a terminal non-pass, or a dirty
+	//      tracked subject an authorized commit settles. An unavailable
+	//      executable, an assurance downgrade refusal, a foreign-session
+	//      receipt, a kernel refusal or a non-defect outcome records NO signal.
+	//   2. TOOL FAMILY (W2). Even when a repairable outcome IS recorded, only
+	//      the bounded repair family (`isQualificationRepairTool`) is admitted.
+	//      Every other ordinary-work tool keeps the incumbent settled-ledger
+	//      denial, so this exception is never a general widening.
+	//
+	// It is still cleared by a fresh ACCEPTED qualification and by binding
+	// disposal, and it grants NO completion credit — the kernel still decides
+	// completion and the gate re-executes the check. No obligation is reopened,
+	// renewed or re-selected, and no item is created.
+	if (
+		eligibleWork === "all_obligations_settled" &&
+		isQualificationRepairOwed(sessionId) &&
+		isQualificationRepairTool(input.toolName)
+	) {
 		return { admit: true, reason: "qualification_repair_owed" }
 	}
 
