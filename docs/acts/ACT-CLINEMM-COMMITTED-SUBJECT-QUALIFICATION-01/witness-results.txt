@@ -1,0 +1,22 @@
+REPOSITORY_IDENTITY=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm
+ADMITTED_SUBJECT=3cd483f4bb60aba039e32ae47bb6df56b3178b95
+ADMITTED_SUBJECT_TREE=b0a7394bd3d2139d61c4a814aba7b1f4f789b4d7
+TAMPERED_GATE_SUBJECT=f81f950bdb9bd7dd86f295e80c5b10425a64492c
+AUTHORIZED_GATE_DEFINITION_DIGEST=5325d94ab2c3dc8aeded0a4963cac03ee69e6f1517be92dbd4608a3c3e089c5b
+GATE_DEFINITION_DIGEST_OF_TYPE_DEFECT_SUBJECT=5325d94ab2c3dc8aeded0a4963cac03ee69e6f1517be92dbd4608a3c3e089c5b
+GATE_DEFINITION_DIGEST_OF_TAMPERED_GATE_SUBJECT=a0e7af2766be54b1b31eec0f9a3df2f8e49444e9b9203332b6091615608e2967
+GATE_DEFINITION_TAMPER_DETECTED=true
+
+CASE                                                E  REPO  A  X  P  Q  REFUSED_FOR
+A  correct subject + authorized gate                1  1     1  1  1  1  -
+B  defective subject + same authorized gate         1  1     0  1  0  0  not_the_admitted_subject
+C  correct subject + unrelated SUCCESSFUL command   1  1     1  0  1  0  gate_not_authorized
+D  admitted subject claimed, materialized from B's tree1  1     1  0  1  0  subject_mismatch
+E  modified gate definition that always succeeds    1  1     1  0  1  0  gate_not_authorized
+F  required implementation commit absent            0  1     0  0  1  0  commit_absent_or_not_a_commit
+W3.2a unrelated commit in the same repository       1  1     0  1  1  0  not_the_admitted_subject
+W3.2b commit claimed from another repository        1  0     0  1  1  0  repository_mismatch
+W3.2c uncommitted implementation changes after subject1  1     1  0  1  0  uncommitted_implementation_changes
+
+A_QUALIFIED_UNDER_CONTRACT=YES
+B_QUALIFIED_FROM_A_EVIDENCE=NO
