@@ -48,7 +48,10 @@
 
 import { execFileSync } from "node:child_process"
 import { createHash } from "node:crypto"
-import { readFileSync } from "node:fs"
+import { lstatSync, readdirSync, readFileSync, readlinkSync, realpathSync } from "node:fs"
+import path from "node:path"
+
+import type { AgentToolContext } from "@cline/shared"
 
 import { Logger } from "@/shared/services/Logger"
 import type { CommandJobManager } from "../command-job-manager"
@@ -57,7 +60,7 @@ import type { CommandJobManager } from "../command-job-manager"
  * The receipt scheme. Bumping it invalidates every earlier receipt: a
  * consumer compares it as part of the definition identity.
  */
-export const TWL_LOCAL_QUALIFICATION_SCHEME = "lqs01.local-working-copy.v1"
+export const TWL_LOCAL_QUALIFICATION_SCHEME = "lqs01.local-working-copy.v2"
 
 /** The producer identity carried on every receipt this module mints. */
 export const TWL_LOCAL_QUALIFICATION_PRODUCER_IDENTITY = "clinemm.task-work-ledger.local-working-copy.v1"
@@ -154,13 +157,33 @@ export function declareAuthorizedLocalCheck(spec: TWLAuthorizedLocalCheckSpec): 
 	return check
 }
 
-/** The source subject observed at one endpoint. */
+/**
+ * The source subject observed at one endpoint.
+ *
+ * ONE NAMESPACE (F03): every path here is REPOSITORY-relative, resolved from the
+ * canonical git top level, never from the supplied workspace root. A workspace
+ * that is a subdirectory of the repository therefore keeps observing the same
+ * canonical subject, and `workspacePrefix` records the relationship explicitly.
+ */
 export interface TWLLocalSourceSubject {
+	/** The canonical git top level (realpath). */
 	readonly repositoryRoot: string
+	/** The working copy the check was authorized against. */
+	readonly workspaceRoot: string
+	/** Repository-relative prefix of `workspaceRoot` (`""` when it IS the root). */
+	readonly workspacePrefix: string
 	readonly head: string
 	readonly headTree: string
 	readonly trackedDirtyPaths: readonly string[]
 	readonly relevantUntrackedPaths: readonly string[]
+	/**
+	 * A git index configuration that undermines the clean-source contract
+	 * (`assume_unchanged`, `skip_worktree`, `sparse_checkout`). `null` when the
+	 * index is ordinary. FRESHNESS MUST NOT BE CLAIMED THROUGH IT (F02).
+	 */
+	readonly unsupportedIndexState: string | null
+	/** Relevant inputs that exist but could not be read (fail closed, never `absent`). */
+	readonly unreadableRelevantPaths: readonly string[]
 	readonly subjectDigest: string
 }
 
@@ -172,6 +195,9 @@ export type TWLLocalRefusalReason =
 	| "check_not_authorized"
 	| "source_unavailable"
 	| "tracked_source_dirty"
+	| "unsupported_index_state"
+	| "relevant_source_unreadable"
+	| "cwd_outside_workspace"
 	| "invocation_start_failed"
 	| "terminal_observation_unavailable"
 	| "invocation_still_running"
@@ -186,6 +212,21 @@ export type TWLLocalRefusalReason =
 	| "definition_mismatch"
 	| "outcome_not_pass"
 	| "stale_source"
+
+/**
+ * What the producer did to SETTLE an owned job whose terminal result was not
+ * directly observable.
+ *
+ * `cancelRequested` is always true on a settlement record: the obligation is
+ * requested through the manager's own cancellation authority, and the drain
+ * records what that authority reported afterwards.
+ */
+export interface TWLLocalJobSettlement {
+	readonly cancelRequested: boolean
+	readonly cancelSucceeded: boolean
+	readonly terminalState: string | null
+	readonly exitCode: number | null
+}
 
 /** One run-scoped receipt. */
 export interface TWLLocalQualificationReceipt {
@@ -203,6 +244,8 @@ export interface TWLLocalQualificationReceipt {
 	readonly refusalReason?: TWLLocalRefusalReason
 	readonly source: TWLLocalSourceSubject | null
 	readonly postSource: TWLLocalSourceSubject | null
+	/** Present iff the producer had to settle a job it could not observe directly. */
+	readonly settlement?: TWLLocalJobSettlement
 	readonly assurance: typeof TWL_LOCAL_QUALIFICATION_ASSURANCE
 }
 
@@ -227,12 +270,41 @@ function git(root: string, args: readonly string[]): string | null {
 	}
 }
 
-/** Digest the bytes at an absolute path, or record its absence. */
-function digestFileBytes(absolutePath: string): string {
+/** The classified outcome of reading one filesystem entry. */
+type TWLFileObservation =
+	| { readonly kind: "digest"; readonly digest: string }
+	| { readonly kind: "absent" }
+	| { readonly kind: "unreadable" }
+
+/**
+ * Observe ONE filesystem entry without following a symlink out of the tree.
+ *
+ * ABSENT AND UNREADABLE ARE DISTINCT. A missing file and a file we are not
+ * allowed to read must never collapse into the same identity: the first is a
+ * legitimate state, the second is a refusal (F05).
+ */
+function digestEntry(absolutePath: string): TWLFileObservation {
+	let stats: ReturnType<typeof lstatSync>
 	try {
-		return `sha256:${createHash("sha256").update(readFileSync(absolutePath)).digest("hex")}`
+		stats = lstatSync(absolutePath)
+	} catch (error) {
+		const code = (error as NodeJS.ErrnoException).code
+		if (code === "ENOENT" || code === "ENOTDIR") return { kind: "absent" }
+		return { kind: "unreadable" }
+	}
+	if (stats.isSymbolicLink()) {
+		try {
+			const target = readlinkSync(absolutePath)
+			return { kind: "digest", digest: `sha256:${createHash("sha256").update(`symlink:${target}`).digest("hex")}` }
+		} catch {
+			return { kind: "unreadable" }
+		}
+	}
+	if (stats.isDirectory()) return { kind: "absent" }
+	try {
+		return { kind: "digest", digest: `sha256:${createHash("sha256").update(readFileSync(absolutePath)).digest("hex")}` }
 	} catch {
-		return "absent"
+		return { kind: "unreadable" }
 	}
 }
 
@@ -244,30 +316,174 @@ function isRelevantPath(relativePath: string, relevantPaths: readonly string[]):
 	})
 }
 
+/** Bound on the number of relevant filesystem entries one observation may walk. */
+const MAX_RELEVANT_ENTRIES = 20_000
+
+/** The canonical git top level of a working copy, or `null` when it has none. */
+function canonicalRepositoryRoot(workspaceRoot: string): string | null {
+	const topLevel = git(workspaceRoot, ["rev-parse", "--show-toplevel"])
+	if (topLevel === null || topLevel.length === 0) return null
+	try {
+		return realpathSync(topLevel)
+	} catch {
+		return null
+	}
+}
+
+/**
+ * The repository-relative prefix of a workspace root.
+ *
+ * `""` means the workspace IS the repository root; `null` means it is outside
+ * the repository and the subject cannot be expressed in one namespace (F03).
+ */
+function workspacePrefixOf(repositoryRoot: string, workspaceRoot: string): string | null {
+	let resolved: string
+	try {
+		resolved = realpathSync(workspaceRoot)
+	} catch {
+		resolved = path.resolve(workspaceRoot)
+	}
+	const relative = path.relative(repositoryRoot, resolved)
+	if (relative.length === 0) return ""
+	if (relative.startsWith("..") || path.isAbsolute(relative)) return null
+	return relative.split(path.sep).join("/")
+}
+
+/**
+ * Resolve the authorized working directory, refusing anything outside the
+ * workspace. `null` is a refusal, never a fallback.
+ */
+function resolveAuthorizedCwd(workspaceRoot: string, cwdRelative: string): string | null {
+	const normalized = cwdRelative.replace(/\\/g, "/")
+	if (path.isAbsolute(normalized)) return null
+	const resolvedRoot = path.resolve(workspaceRoot)
+	const candidate = path.resolve(resolvedRoot, normalized)
+	const relative = path.relative(resolvedRoot, candidate)
+	if (relative.startsWith("..") || path.isAbsolute(relative)) return null
+	return candidate
+}
+
+/**
+ * Detect an index configuration that makes `git status` unable to report the
+ * truth: `assume-unchanged` / `skip-worktree` entries (git may skip checking
+ * them for modifications) and a sparse checkout (F02).
+ *
+ * This is a REFUSAL, not a general tree verifier: the local qualification mode
+ * declares which repository configurations it can qualify.
+ */
+function detectUnsupportedIndexState(repositoryRoot: string): string | null {
+	const sparse = git(repositoryRoot, ["config", "--bool", "core.sparseCheckout"])
+	if (sparse === "true") return "sparse_checkout"
+
+	let listing: string
+	try {
+		listing = execFileSync("git", ["ls-files", "-v", "-z"], {
+			cwd: repositoryRoot,
+			encoding: "utf8",
+			stdio: ["ignore", "pipe", "ignore"],
+			maxBuffer: 64 * 1024 * 1024,
+		})
+	} catch {
+		return "index_unreadable"
+	}
+	for (const entry of listing.split("\u0000")) {
+		if (entry.length < 3) continue
+		const tag = entry[0]
+		if (tag === "S") return "skip_worktree"
+		if (tag >= "a" && tag <= "z") return "assume_unchanged"
+	}
+	return null
+}
+
+/**
+ * Digest ONE explicitly authorized relevant input, IGNORE-FREE and recursively.
+ *
+ * Git's ignore rules are deliberately irrelevant here (F01): an explicitly
+ * authorized relevant file is part of the subject whether or not `.gitignore`
+ * excludes it. A directory is walked; a symlink is digested by its target text.
+ */
+function digestRelevantInput(
+	repositoryRoot: string,
+	repositoryRelativePath: string,
+	contentDigests: Record<string, string>,
+	unreadable: Set<string>,
+	budget: { remaining: number },
+): "ok" | "unreadable" | "overflow" {
+	const absolute = path.join(repositoryRoot, repositoryRelativePath)
+	const observation = digestEntry(absolute)
+	if (observation.kind === "unreadable") {
+		unreadable.add(repositoryRelativePath)
+		return "unreadable"
+	}
+	if (observation.kind === "digest") {
+		contentDigests[repositoryRelativePath] = observation.digest
+		return "ok"
+	}
+
+	let children: string[]
+	try {
+		children = readdirSync(absolute)
+	} catch (error) {
+		const code = (error as NodeJS.ErrnoException).code
+		if (code === "ENOENT" || code === "ENOTDIR") {
+			contentDigests[repositoryRelativePath] = "absent"
+			return "ok"
+		}
+		unreadable.add(repositoryRelativePath)
+		return "unreadable"
+	}
+
+	let settled: "ok" | "unreadable" = "ok"
+	for (const child of [...children].sort()) {
+		if (child === ".git") continue
+		budget.remaining -= 1
+		if (budget.remaining <= 0) return "overflow"
+		const childResult = digestRelevantInput(
+			repositoryRoot,
+			`${repositoryRelativePath}/${child}`,
+			contentDigests,
+			unreadable,
+			budget,
+		)
+		if (childResult === "overflow") return "overflow"
+		if (childResult === "unreadable") settled = "unreadable"
+	}
+	return settled
+}
+
 /**
  * Observe the source subject at ONE endpoint.
  *
  * The identity is a digest over the commit, its tree, the EXACT bytes of every
- * dirty tracked file and the relevant untracked inputs. It deliberately is NOT
- * a digest of `git status` text: two different modifications to one file
- * produce the same porcelain status, so text alone cannot bind content.
+ * dirty tracked file and EVERY explicitly authorized relevant input. It
+ * deliberately is NOT a digest of `git status` text: two different
+ * modifications to one file produce the same porcelain status, so text alone
+ * cannot bind content.
  *
- * `null` means the subject is unreadable (not a git repository, no HEAD), which
- * is a refusal rather than an empty identity.
+ * `null` means the subject is unreadable (not a git repository, no HEAD, a
+ * workspace outside the repository, or a relevant input set too large to
+ * observe), which is a refusal rather than an empty identity.
  */
 export function observeLocalSourceSubject(
 	workspaceRoot: string,
 	relevantPaths: readonly string[] = [],
 ): TWLLocalSourceSubject | null {
-	const head = git(workspaceRoot, ["rev-parse", "HEAD"])
+	const repositoryRoot = canonicalRepositoryRoot(workspaceRoot)
+	if (repositoryRoot === null) return null
+	const workspacePrefix = workspacePrefixOf(repositoryRoot, workspaceRoot)
+	if (workspacePrefix === null) return null
+
+	const head = git(repositoryRoot, ["rev-parse", "HEAD"])
 	if (head === null || head.length === 0) return null
-	const headTree = git(workspaceRoot, ["rev-parse", "HEAD^{tree}"])
+	const headTree = git(repositoryRoot, ["rev-parse", "HEAD^{tree}"])
 	if (headTree === null || headTree.length === 0) return null
+
+	const unsupportedIndexState = detectUnsupportedIndexState(repositoryRoot)
 
 	let porcelain: string
 	try {
 		porcelain = execFileSync("git", ["status", "--porcelain=v1", "-z", "--untracked-files=all"], {
-			cwd: workspaceRoot,
+			cwd: repositoryRoot,
 			encoding: "utf8",
 			stdio: ["ignore", "pipe", "ignore"],
 			maxBuffer: 16 * 1024 * 1024,
@@ -276,47 +492,91 @@ export function observeLocalSourceSubject(
 		return null
 	}
 
+	// ONE NAMESPACE (F03): authorized relevant paths are WORKSPACE-relative and
+	// are translated exactly once into the repository-relative namespace.
+	const relevantRepositoryPaths: string[] = []
+	const unreadable = new Set<string>()
+	for (const raw of relevantPaths) {
+		const normalized = raw.replace(/\\/g, "/").replace(/\/+$/, "")
+		if (normalized.length === 0) continue
+		if (path.isAbsolute(normalized) || normalized.split("/").includes("..")) {
+			unreadable.add(normalized)
+			continue
+		}
+		relevantRepositoryPaths.push(workspacePrefix.length === 0 ? normalized : `${workspacePrefix}/${normalized}`)
+	}
+	relevantRepositoryPaths.sort()
+
 	const trackedDirtyPaths: string[] = []
 	const relevantUntrackedPaths: string[] = []
 	const contentDigests: Record<string, string> = {}
 
-	for (const entry of porcelain.split("\u0000")) {
+	const entries = porcelain.split("\u0000")
+	for (let index = 0; index < entries.length; index += 1) {
+		const entry = entries[index]
 		if (entry.length < 4) continue
 		const status = entry.slice(0, 2)
 		const relativePath = entry.slice(3)
+		// A rename/copy record carries the ORIGINAL path in the NEXT NUL field.
+		if (status.includes("R") || status.includes("C")) index += 1
 		if (status === "??") {
-			if (isRelevantPath(relativePath, relevantPaths)) {
-				relevantUntrackedPaths.push(relativePath)
-				contentDigests[relativePath] = digestFileBytes(`${workspaceRoot}/${relativePath}`)
-			}
+			if (isRelevantPath(relativePath, relevantRepositoryPaths)) relevantUntrackedPaths.push(relativePath)
 			continue
 		}
 		trackedDirtyPaths.push(relativePath)
-		contentDigests[relativePath] = digestFileBytes(`${workspaceRoot}/${relativePath}`)
+		const observed = digestEntry(path.join(repositoryRoot, relativePath))
+		if (observed.kind === "digest") {
+			contentDigests[relativePath] = observed.digest
+		} else if (observed.kind === "absent") {
+			contentDigests[relativePath] = "absent"
+		} else {
+			contentDigests[relativePath] = "unreadable"
+			unreadable.add(relativePath)
+		}
+	}
+
+	// IGNORE-FREE RELEVANT OBSERVATION (F01): `git status` never reports ignored
+	// files, so every explicitly authorized relevant input is digested from the
+	// filesystem instead — whatever the ignore rules say.
+	const budget = { remaining: MAX_RELEVANT_ENTRIES }
+	for (const repositoryRelativePath of relevantRepositoryPaths) {
+		const result = digestRelevantInput(repositoryRoot, repositoryRelativePath, contentDigests, unreadable, budget)
+		if (result === "overflow") return null
 	}
 
 	trackedDirtyPaths.sort()
 	relevantUntrackedPaths.sort()
+	const unreadableRelevantPaths = [...unreadable].sort()
+	const orderedContentDigests = Object.fromEntries(
+		Object.entries(contentDigests).sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0)),
+	)
 
 	const subjectDigest = `sha256:${createHash("sha256")
 		.update(
 			JSON.stringify({
 				scheme: TWL_LOCAL_QUALIFICATION_SCHEME,
+				repositoryRoot,
+				workspacePrefix,
 				head,
 				headTree,
 				trackedDirtyPaths,
 				relevantUntrackedPaths,
-				contentDigests,
+				unsupportedIndexState,
+				contentDigests: orderedContentDigests,
 			}),
 		)
 		.digest("hex")}`
 
 	return Object.freeze({
-		repositoryRoot: workspaceRoot,
+		repositoryRoot,
+		workspaceRoot,
+		workspacePrefix,
 		head,
 		headTree,
 		trackedDirtyPaths: Object.freeze(trackedDirtyPaths),
 		relevantUntrackedPaths: Object.freeze(relevantUntrackedPaths),
+		unsupportedIndexState,
+		unreadableRelevantPaths: Object.freeze(unreadableRelevantPaths),
 		subjectDigest,
 	})
 }
@@ -337,6 +597,12 @@ export interface TWLLocalQualificationProducerInput {
 const DEFAULT_WAIT_BUDGET_MS = 120_000
 const POLL_INTERVAL_MS = 250
 const STATUS_WAIT_MS = 5_000
+/** Bounded drain window after a cancellation request. */
+const SETTLEMENT_DRAIN_MS = 5_000
+/** Per-status budget inside the settlement drain. */
+const SETTLEMENT_STATUS_WAIT_MS = 500
+/** The host agent identity this producer launches checks under. */
+const LOCAL_QUALIFICATION_AGENT_ID = "clinemm.task-work-ledger.local-qualification"
 
 /**
  * Map an observed terminal class + exit code onto an outcome.
@@ -397,6 +663,49 @@ async function observeTerminalOutcome(input: TWLLocalQualificationProducerInput,
 }
 
 /**
+ * SETTLE an owned job whose terminal result is not (or no longer) observable.
+ *
+ * ONE bounded path for BOTH the unobservable and the still-running cases (F04):
+ * request cancellation through the manager's OWN cancellation authority, then
+ * drain the terminal state briefly so the receipt records what actually
+ * happened. A still-running child is never left orphaned, and an unobservable
+ * one is not silently abandoned.
+ */
+async function settleOwnedJob(manager: CommandJobManager, jobId: string): Promise<TWLLocalJobSettlement> {
+	let cancelSucceeded = false
+	try {
+		const cancelled = await manager.cancel({ jobId, origin: "other:lqs01-local-qualification" })
+		cancelSucceeded = cancelled.ok
+		if (!cancelled.ok) {
+			Logger.warn(`[TWL] the local qualification job could not be cancelled (${cancelled.code})`)
+		}
+	} catch (error) {
+		Logger.warn(
+			`[TWL] the local qualification job could not be cancelled: ${error instanceof Error ? error.message : String(error)}`,
+		)
+	}
+
+	let terminalState: string | null = null
+	let exitCode: number | null = null
+	const drainCutoff = Date.now() + SETTLEMENT_DRAIN_MS
+	while (Date.now() < drainCutoff) {
+		try {
+			const status = await manager.status({ jobId, waitMs: SETTLEMENT_STATUS_WAIT_MS })
+			if (!status.ok) break
+			if (typeof status.snapshot.exitCode === "number") exitCode = status.snapshot.exitCode
+			if (status.snapshot.state !== "running") {
+				terminalState = status.snapshot.state
+				break
+			}
+		} catch {
+			break
+		}
+	}
+
+	return Object.freeze({ cancelRequested: true, cancelSucceeded, terminalState, exitCode })
+}
+
+/**
  * Run one authorized check in the incumbent working copy.
  *
  * Nothing is inferred from stdout: the verdict comes from the manager's own
@@ -454,6 +763,37 @@ export async function runLocalWorkingCopyQualification(
 		})
 	}
 
+	// A GIT INDEX CONFIGURATION THAT CAN HIDE MODIFICATIONS CANNOT SUPPORT A
+	// CLEAN-SOURCE CLAIM (F02): the configuration is REFUSED rather than
+	// verified through, and nothing is executed.
+	if (preSource.unsupportedIndexState !== null) {
+		return mint({
+			...base,
+			commandJobId: null,
+			terminalState: null,
+			exitCode: null,
+			outcome: "unavailable",
+			refusalReason: "unsupported_index_state",
+			source: preSource,
+			postSource: null,
+		})
+	}
+
+	// AN UNREADABLE RELEVANT INPUT FAILS CLOSED. It is never folded into the
+	// same identity as a missing file.
+	if (preSource.unreadableRelevantPaths.length > 0) {
+		return mint({
+			...base,
+			commandJobId: null,
+			terminalState: null,
+			exitCode: null,
+			outcome: "unavailable",
+			refusalReason: "relevant_source_unreadable",
+			source: preSource,
+			postSource: null,
+		})
+	}
+
 	// UNEXPLAINED TRACKED DIRT IS REFUSED, NEVER DISCARDED. A dirty working
 	// copy cannot support a committed-source claim, and the producer must not
 	// silently normalise the operator's changes away.
@@ -470,7 +810,22 @@ export async function runLocalWorkingCopyQualification(
 		})
 	}
 
-	const cwd = input.check.cwdRelative.length === 0 ? input.workspaceRoot : `${input.workspaceRoot}/${input.check.cwdRelative}`
+	// THE AUTHORIZED WORKING DIRECTORY MUST STAY INSIDE THE WORKSPACE. An
+	// escaping `cwdRelative` would execute the check outside the observed
+	// subject, so it is refused before anything is spawned.
+	const cwd = resolveAuthorizedCwd(input.workspaceRoot, input.check.cwdRelative)
+	if (cwd === null) {
+		return mint({
+			...base,
+			commandJobId: null,
+			terminalState: null,
+			exitCode: null,
+			outcome: "unavailable",
+			refusalReason: "cwd_outside_workspace",
+			source: preSource,
+			postSource: null,
+		})
+	}
 
 	let jobId: string
 	try {
@@ -483,7 +838,14 @@ export async function runLocalWorkingCopyQualification(
 				waitBudgetMs: input.waitBudgetMs ?? DEFAULT_WAIT_BUDGET_MS,
 				executionDeadlineMs: input.check.executionDeadlineMs,
 			},
-			{ sessionId: input.sessionId } as never,
+			{
+				// THE INCUMBENT TYPED OWNER CONTRACT. The manager derives its
+				// launch-time owner session from this context, so the job is
+				// owned by the same session the receipt names — no cast.
+				agentId: LOCAL_QUALIFICATION_AGENT_ID,
+				sessionId: input.sessionId,
+				iteration: 0,
+			} satisfies AgentToolContext,
 		)
 		jobId = started.jobId
 	} catch (error) {
@@ -502,37 +864,23 @@ export async function runLocalWorkingCopyQualification(
 
 	const observation = await observeTerminalOutcome(input, jobId)
 
-	if (observation.kind === "unobservable") {
+	// NO UNOBSERVABLE OR STILL-RUNNING JOB IS LEFT UNSETTLED (F04). Both cases
+	// take ONE bounded path: request cancellation through the manager's own
+	// authority, then drain the terminal state, so a still-running check is not
+	// orphaned and an unobservable one is not silently abandoned.
+	if (observation.kind === "unobservable" || observation.kind === "still_running") {
+		const observationWasAvailable = observation.kind === "still_running"
+		const settlement = await settleOwnedJob(input.manager, jobId)
 		return mint({
 			...base,
 			commandJobId: jobId,
-			terminalState: null,
-			exitCode: null,
+			terminalState: settlement.terminalState ?? (observationWasAvailable ? "running" : null),
+			exitCode: settlement.exitCode,
 			outcome: "unavailable",
-			refusalReason: "terminal_observation_unavailable",
+			refusalReason: observationWasAvailable ? "invocation_still_running" : "terminal_observation_unavailable",
 			source: preSource,
 			postSource: observeLocalSourceSubject(input.workspaceRoot, input.check.relevantPaths),
-		})
-	}
-
-	if (observation.kind === "still_running") {
-		// A STILL-RUNNING CHECK IS NOT A VERDICT, AND IT MUST NOT BE LEFT
-		// ORPHANED: the owned job is cancelled through the manager's own
-		// cancellation authority before the receipt is minted.
-		try {
-			await input.manager.cancel({ jobId, origin: "other:lqs01-local-qualification" })
-		} catch {
-			Logger.warn("[TWL] the local qualification job could not be cancelled")
-		}
-		return mint({
-			...base,
-			commandJobId: jobId,
-			terminalState: "running",
-			exitCode: null,
-			outcome: "unavailable",
-			refusalReason: "invocation_still_running",
-			source: preSource,
-			postSource: observeLocalSourceSubject(input.workspaceRoot, input.check.relevantPaths),
+			settlement,
 		})
 	}
 
@@ -673,6 +1021,15 @@ export function consumeLocalWorkingCopyQualification(
 	const current = observeLocalSourceSubject(input.workspaceRoot, input.check.relevantPaths)
 	if (current === null) {
 		return { accepted: false, reason: "source_unavailable" }
+	}
+	// The LIVE subject must still be qualifiable: an index that can hide
+	// modifications, or an unreadable relevant input, refuses the receipt even
+	// though the pass itself was produced earlier.
+	if (current.unsupportedIndexState !== null) {
+		return { accepted: false, reason: "unsupported_index_state", detail: current.unsupportedIndexState }
+	}
+	if (current.unreadableRelevantPaths.length > 0) {
+		return { accepted: false, reason: "relevant_source_unreadable" }
 	}
 	if (current.subjectDigest !== receipt.postSource.subjectDigest) {
 		return { accepted: false, reason: "stale_source", detail: current.head }

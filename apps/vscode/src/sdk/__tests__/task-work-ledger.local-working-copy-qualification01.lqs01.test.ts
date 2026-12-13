@@ -15,7 +15,7 @@
  */
 
 import { execFileSync } from "node:child_process"
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { accessSync, constants, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
@@ -34,6 +34,34 @@ import {
 
 /** The repository root, resolved from this file's own location. */
 const REPO_ROOT = path.resolve(fileURLToPath(new URL("../../../../..", import.meta.url)))
+
+/**
+ * The BUN runtime that can actually execute this repository's `bun:test` gates.
+ *
+ * LQAI-01 W1 PORTABILITY CORRECTION: `process.execPath` is NOT a safe
+ * assumption. Under `vitest` it is the NODE binary, and `node test <file>`
+ * exits non-zero with empty output — which made this positive control fail for
+ * a reason that had nothing to do with the qualification mechanism. The check
+ * definition must therefore NAME the runtime that can run the gate, and it must
+ * use Bun's EXACT-FILE argv form (`./path`), because a bare relative path is a
+ * substring filter rather than a file selection.
+ */
+function resolveBunExecutable(): string {
+	if (path.basename(process.execPath).toLowerCase().includes("bun")) return process.execPath
+	for (const directory of (process.env.PATH ?? "").split(path.delimiter)) {
+		if (directory.length === 0) continue
+		for (const name of process.platform === "win32" ? ["bun.exe", "bun"] : ["bun"]) {
+			const candidate = path.join(directory, name)
+			try {
+				accessSync(candidate, constants.X_OK)
+				return candidate
+			} catch {
+				// keep looking
+			}
+		}
+	}
+	throw new Error("the Bun runtime is required to execute this repository's bun:test gates but was not found on PATH")
+}
 
 /** This module's own source, for the structural conservation witnesses. */
 const MODULE_SOURCE = readFileSync(
@@ -151,8 +179,8 @@ describe("LQS-01 W4 — local working-copy qualification", () => {
 	test("C01 REAL_PASS: a real host-authorized check passes in the incumbent working copy", async () => {
 		const check = declareAuthorizedLocalCheck({
 			checkId: "repo-repository-hygiene-bun-test",
-			executable: process.execPath,
-			argv: ["test", "factory/scripts/repository-hygiene.test.ts"],
+			executable: resolveBunExecutable(),
+			argv: ["test", "./factory/scripts/repository-hygiene.test.ts"],
 			cwdRelative: "",
 			executionDeadlineMs: 180_000,
 			successCriterion: "exit_status_zero",
