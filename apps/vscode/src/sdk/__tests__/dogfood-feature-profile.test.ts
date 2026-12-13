@@ -519,6 +519,13 @@ describe("ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W4) — the feature profile wi
 			"twl-control-plane-bound",
 			"twl-progress-sensitive-renewal",
 			"autonomous-execution-resource-grant",
+			// ACT-CLINEMM-LOCAL-QUALIFICATION-RECOVERY-AND-ACTIVATION-01-C1
+			// AMENDMENT A1: the operator explicitly authorized DEFAULT
+			// activation of local executable qualification in the dogfood
+			// profile, so the composed capability and the check selector it
+			// uses are effective in dogfood and not in stable.
+			"twl-local-qualification-selection",
+			"twl-local-qualification-dogfood-default",
 			"provider-request-capture",
 		])
 

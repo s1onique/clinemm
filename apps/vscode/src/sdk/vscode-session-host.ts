@@ -90,7 +90,9 @@ import { subscribeRuntimeEventsThroughProxy } from "./runtime-events-proxy"
 import { resolveActiveWorkspaceRootsForSandbox } from "./sandbox-policy"
 import type { SdkForegroundCommandCoordinator } from "./sdk-foreground-command-coordinator"
 import type { SdkSessionHost } from "./session-host"
-import { resolveAuthorizedLocalQualificationContract } from "./task-work-ledger/local-qualification-selection"
+import { resolveSessionExecutionPolicy } from "./task-work-ledger/activation-policy"
+import { TWL_QUALIFICATION_EXECUTABLE_REQUIRED } from "./task-work-ledger/contracts"
+import { resolveLocalQualificationActivation } from "./task-work-ledger/local-qualification-selection"
 import { createRuntimeObservationAuthority } from "./task-work-ledger/runtime-evidence-authority"
 import { attachTaskWorkLedgerForStartedSession } from "./task-work-ledger/session-host"
 import { createVscodeExtraTools } from "./vscode-runtime-builder"
@@ -515,16 +517,33 @@ export class VscodeSessionHost implements SdkSessionHost {
 			if (sessionIdForMcp) {
 				const currentMode = StateManager.get().getGlobalSettingsKey("mode")
 				// ACT-CLINEMM-LOCAL-QUALIFICATION-RECOVERY-AND-ACTIVATION-01 (LQRA-01,
-				// W4): THE OPERATOR-OWNED LOCAL QUALIFICATION SELECTION.
+				// W4) and its MANDATORY OPERATOR AMENDMENT A1 (LQRA-01-C1):
+				// THE COMPOSED LOCAL QUALIFICATION ACTIVATION.
 				//
-				// The attach seam could consume a local contract, but nothing in
-				// production supplied one. It is supplied here — the ONE production
-				// attach caller — only when the operator explicitly selected a
-				// catalog check. It does NOT establish the task requirement: an
-				// ordinary task keeps its own (`none`), and a selected check with no
-				// requirement in force is refused by the binding seam and never
-				// consumed.
-				const localQualificationContract = resolveAuthorizedLocalQualificationContract()
+				// This is the ONE production attach caller. Amendment A1 explicitly
+				// authorizes DEFAULT activation in the dogfood profile, so this is no
+				// longer an operator-selection-only seam: the composition below
+				// commits the TASK REQUIREMENT and binds the AUTHORIZED CHECK
+				// together, from the incumbent policy switches and the incumbent
+				// dogfood feature profile (QAS-01 separates capability, selection and
+				// requirement, so enabling only the check selector would be
+				// insufficient).
+				//
+				// Eligible-task + repository applicability are HOST decisions:
+				// `engineeringTaskEligible` is the effective ledger carrier for THIS
+				// session (EQI-03: the ledger is the only carrier a qualification
+				// requirement can live in), and applicability comes from the actual
+				// workspace through the host-owned check catalog. Nothing here reads a
+				// model turn, and no environment variable has to be set for an
+				// ordinary dogfood launch.
+				const sessionExecutionPolicy = resolveSessionExecutionPolicy(sessionIdForMcp, {
+					providerId: inputWithRemoteConfig.config.providerId,
+					modelId: inputWithRemoteConfig.config.modelId,
+				})
+				const localQualificationActivation = resolveLocalQualificationActivation({
+					workspaceRoots: inputWithRemoteConfig.config.cwd ? [inputWithRemoteConfig.config.cwd] : undefined,
+					engineeringTaskEligible: sessionExecutionPolicy.taskWorkLedger.enabled,
+				})
 				await attachTaskWorkLedgerForStartedSession({
 					sessionId: sessionIdForMcp,
 					objective: inputWithRemoteConfig.prompt ?? null,
@@ -556,10 +575,17 @@ export class VscodeSessionHost implements SdkSessionHost {
 					// runs through the existing execution permissions and sandbox
 					// boundary rather than a new privileged executor.
 					qualificationExecutor: commandJobManager,
-					// LQRA-01/W4: the operator-selected local contract, when one was
-					// selected AND could be declared. Omitted otherwise, so every
-					// ordinary activation is byte-for-byte the incumbent one.
-					...(localQualificationContract === undefined ? {} : { localQualificationContract }),
+					// LQRA-01-C1/A1: the composed qualification decision. The
+					// REQUIREMENT is committed for the task only when the composition
+					// established one; the local contract is bound only when the
+					// composition could declare it. Omitting both preserves every
+					// incumbent activation exactly.
+					...(localQualificationActivation.requirement === TWL_QUALIFICATION_EXECUTABLE_REQUIRED
+						? { taskQualificationRequirement: TWL_QUALIFICATION_EXECUTABLE_REQUIRED }
+						: {}),
+					...(localQualificationActivation.contract === undefined
+						? {}
+						: { localQualificationContract: localQualificationActivation.contract }),
 				})
 			}
 			const extraTools = await createVscodeExtraTools(options.mcpHub, {

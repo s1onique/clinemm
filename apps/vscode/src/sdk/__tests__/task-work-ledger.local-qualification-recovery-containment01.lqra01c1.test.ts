@@ -42,6 +42,7 @@ import { createHash } from "node:crypto"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
+import { fileURLToPath } from "node:url"
 import { afterEach, beforeEach, describe, expect, test } from "vitest"
 
 import { CommandJobManager } from "../command-job-manager"
@@ -57,8 +58,10 @@ import {
 } from "../task-work-ledger/before-tool-admission"
 import { TWL_QUALIFICATION_EXECUTABLE_REQUIRED } from "../task-work-ledger/contracts"
 import { classifyLocalQualificationRepairEligibility } from "../task-work-ledger/local-qualification-authority"
+import { resolveLocalQualificationActivation } from "../task-work-ledger/local-qualification-selection"
 import {
 	declareAuthorizedLocalCheck,
+	hasAuthorizedLocalCheckCapability,
 	type TWLLocalQualificationReceipt,
 } from "../task-work-ledger/local-working-copy-qualification"
 import {
@@ -502,5 +505,87 @@ describe("LQRA-01-C1 W2 — mandatory negative controls", () => {
 		disposeTaskWorkLedgerBinding(sessionId)
 		const afterDisposal = repairAdmission(sessionId, "editor")
 		expect(afterDisposal.reason, JSON.stringify(afterDisposal)).not.toBe(REPAIR_REASON)
+	})
+})
+
+/**
+ * LQRA-01-C1 MANDATORY OPERATOR AMENDMENT A1 — W-A1.5 **D10** (LOAD-BEARING).
+ *
+ * A RESOLVER-ONLY test would be insufficient. This witness exercises the REAL
+ * production composition the attach seam performs — the effective execution
+ * policy (which decides the ledger CARRIER) plus
+ * `resolveLocalQualificationActivation` (which decides the REQUIREMENT and the
+ * authorized CHECK) — and then hands BOTH to the real authoritative identity
+ * boundary (`attachTaskWorkLedgerForStartedSession`), whose committed ledger
+ * model is read back.
+ *
+ * THE CONDITION IS "NO MANUAL ENVIRONMENT SETTINGS": the only environment
+ * input is the launcher-owned profile marker. Not one `CLINEMM_TWL_*` switch is
+ * set, so the requirement and the check must arise from the dogfood profile
+ * default alone.
+ */
+describe("LQRA-01-C1/A1 D10 — the production attach path activates qualification by default", () => {
+	const REPO_ROOT = path.resolve(fileURLToPath(new URL("../../../../..", import.meta.url)))
+
+	test("no manual settings: the dogfood default commits the requirement AND binds the check", async () => {
+		expect(fs.existsSync(path.join(REPO_ROOT, "factory/scripts/repository-hygiene.test.ts"))).toBe(true)
+
+		const savedProfile = process.env.CLINEMM_RUNTIME_PROFILE
+		const savedQualificationSwitch = process.env.CLINEMM_TWL_EXECUTABLE_QUALIFICATION
+		const savedSelectionSwitch = process.env.CLINEMM_TWL_LOCAL_QUALIFICATION
+		delete process.env.CLINEMM_TWL_EXECUTABLE_QUALIFICATION
+		delete process.env.CLINEMM_TWL_LOCAL_QUALIFICATION
+		process.env.CLINEMM_RUNTIME_PROFILE = "dogfood"
+		try {
+			// (1) THE SAME TWO PRODUCTION DECISIONS THE ATTACH SEAM MAKES.
+			const policy = resolveEffectiveExecutionPolicy({
+				providerId: "minimax",
+				modelId: "MiniMax-M3.1-Flash",
+			})
+			// The ledger CARRIER comes from the incumbent model default: no
+			// environment variable establishes it.
+			expect(policy.taskWorkLedger.enabled).toBe(true)
+
+			const activation = resolveLocalQualificationActivation({
+				workspaceRoots: [REPO_ROOT],
+				engineeringTaskEligible: policy.taskWorkLedger.enabled,
+			})
+			expect(activation.source).toBe("dogfood_profile_default")
+			expect(activation.requirement).toBe(TWL_QUALIFICATION_EXECUTABLE_REQUIRED)
+			expect(activation.contract).toBeDefined()
+			// The bound check carries the HOST's in-process capability: it is host
+			// data, not a model value and not an environment string.
+			expect(hasAuthorizedLocalCheckCapability(activation.contract?.check as object)).toBe(true)
+			expect(activation.contract?.check.checkId).toBe("repository-hygiene")
+
+			// (2) THE REAL AUTHORITATIVE IDENTITY BOUNDARY COMMITS IT.
+			const sessionId = "session-lqra01c1-a1-d10"
+			process.env.CLINE_DIR = path.join(tempDir("lqra01c1-a1-cline-"), ".cline")
+			bindSessionExecutionPolicy(sessionId, policy)
+			const binding = await attachTaskWorkLedgerForStartedSession({
+				sessionId,
+				objective: "Carry out the requested engineering task and report what was observed.",
+				mode: "act",
+				sessionsDir: tempDir("lqra01c1-a1-sessions-"),
+				workspaceRoots: [REPO_ROOT],
+				qualificationExecutor: manager(),
+				taskQualificationRequirement: activation.requirement,
+				localQualificationContract: activation.contract as never,
+			})
+			expect(binding).not.toBeNull()
+			openedSessions.add(sessionId)
+
+			const model = (binding as NonNullable<typeof binding>).coordinator.model() as unknown as Record<string, unknown>
+			// THE COMMITTED REQUIREMENT IS THE LOAD-BEARING OBSERVATION: the task's
+			// own durable ledger carries it, so it survives Resume and restart.
+			expect(model.qualificationRequirement).toBe(TWL_QUALIFICATION_EXECUTABLE_REQUIRED)
+		} finally {
+			if (savedProfile === undefined) delete process.env.CLINEMM_RUNTIME_PROFILE
+			else process.env.CLINEMM_RUNTIME_PROFILE = savedProfile
+			if (savedQualificationSwitch === undefined) delete process.env.CLINEMM_TWL_EXECUTABLE_QUALIFICATION
+			else process.env.CLINEMM_TWL_EXECUTABLE_QUALIFICATION = savedQualificationSwitch
+			if (savedSelectionSwitch === undefined) delete process.env.CLINEMM_TWL_LOCAL_QUALIFICATION
+			else process.env.CLINEMM_TWL_LOCAL_QUALIFICATION = savedSelectionSwitch
+		}
 	})
 })

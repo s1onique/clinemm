@@ -535,7 +535,63 @@ export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 		dogfoodDefault: false,
 		dogfoodOnly: false,
 		justification:
-			"REQUIRES SEPARATE OPERATOR AUTHORITY. This switch establishes the HOST-OWNED task-level requirement that a task be qualified by EXECUTABLE evidence, independently of how its obligations settle. It is deliberately INDEPENDENT of ledger enablement (which says the ledger owns the task's engineering state) and of semantic-attestation authorization (which says the MODEL may dispose of semantic obligations): collapsing them would let one operator switch silently grant another authority. It is excluded from every profile default and stays an explicit operator act.",
+			"REQUIRES SEPARATE OPERATOR AUTHORITY *AS A SESSION-WIDE MANDATE*. This switch establishes the HOST-OWNED task-level requirement that a task be qualified by EXECUTABLE evidence, independently of how its obligations settle. It is deliberately INDEPENDENT of ledger enablement and of semantic-attestation authorization: collapsing them would let one operator switch silently grant another authority. ACT-CLINEMM-LOCAL-QUALIFICATION-RECOVERY-AND-ACTIVATION-01-C1 AMENDMENT A1 explicitly authorizes DEFAULT activation of local executable qualification in the dogfood profile, and that default is delivered by the SEPARATE composition `resolveLocalQualificationActivation` (registered below as `twl-local-qualification-dogfood-default`), which composes the requirement ONLY for an eligible ClineMM engineering task in an applicable workspace and is disabled by this switch's explicit `0`. The switch's OWN semantics are therefore unchanged and it stays an explicit operator act: no profile default resolves it.",
+	},
+	{
+		id: "twl-local-qualification-selection",
+		label: "TWL operator-selected local qualification check (task-level authority)",
+		// ACT-CLINEMM-LOCAL-QUALIFICATION-RECOVERY-AND-ACTIVATION-01-C1
+		// AMENDMENT A1 — EXPLICIT OPERATOR AUTHORIZATION.
+		//
+		// The earlier requirement made local qualification selection
+		// EXCLUSIVELY opt-in. The operator has now explicitly authorized
+		// DEFAULT activation in the dogfood profile, so this capability is
+		// `DOGFOOD_DEFAULT_ON_QUALIFIED`: ON in dogfood, OFF in stable. The
+		// `_QUALIFIED` classification is the honest one, because enabling it
+		// makes the mechanism REACHABLE under its own qualified operating
+		// mode — it does not widen what the mechanism decides. The check
+		// definition stays host data, the workspace must still carry the
+		// host-owned applicable artifacts, and an explicit operator opt-out
+		// or selection still wins.
+		classification: "DOGFOOD_DEFAULT_ON_QUALIFIED",
+		behaviour: "CHANGES",
+		authorityImpact: "SECURITY_OR_AUTHORITY",
+		overrideEnvVar: "CLINEMM_TWL_LOCAL_QUALIFICATION",
+		stableDefault: false,
+		dogfoodDefault: true,
+		dogfoodOnly: false,
+		justification:
+			"EXPLICITLY AUTHORIZED FOR DOGFOOD DEFAULT ACTIVATION by the operator (LQRA-01-C1 amendment A1). This switch selects ONE host-declared LOCAL engineering check (a closed catalog identity, resolved by `resolveLocalQualificationSelection` in task-work-ledger/activation-policy.ts) as the evidence for a task's mandatory qualification. Selecting it authorizes the HOST to execute that check in the existing working copy and to record its pass as qualification authority. A1 supersedes the earlier exclusively-opt-in requirement: an ordinary dogfood launch now binds the check for an ELIGIBLE ClineMM engineering task with NO environment configuration. The qualified operating mode is preserved: the requirement is separate (QAS-01), the check definition is host data the environment can never supply, a generic truthy token resolves to `none`, applicability comes from the host-owned catalog over the ACTUAL workspace, and an explicit operator selection or opt-out still wins over the profile default. See LQRA-01/W4 and LQRA-01-C1/A1.",
+	},
+	{
+		id: "twl-local-qualification-dogfood-default",
+		label: "TWL default local executable qualification for eligible ClineMM engineering tasks (behaviour-changing)",
+		// ACT-CLINEMM-LOCAL-QUALIFICATION-RECOVERY-AND-ACTIVATION-01-C1
+		// AMENDMENT A1 — the DELIVERED capability itself.
+		//
+		// `resolveLocalQualificationActivation` is the production composition
+		// that commits the REQUIREMENT and binds the AUTHORIZED CHECK as one
+		// decision. It carries no environment variable of its own on purpose:
+		// it is NOT a second configuration framework, it is the composition
+		// over the incumbent switches, and its two opt-outs are the
+		// operator's own `CLINEMM_TWL_EXECUTABLE_QUALIFICATION` and
+		// `CLINEMM_TWL_LOCAL_QUALIFICATION`.
+		//
+		// It is authority-bearing (it can hold a task's completion until the
+		// host-authorized check passes), so it is
+		// `DOGFOOD_DEFAULT_ON_QUALIFIED` rather than the unqualified
+		// observational class, and it keeps its own qualified mode: only an
+		// ELIGIBLE (ledger-carried) engineering task in a workspace that
+		// actually carries the host-owned check artifacts is affected, a
+		// non-applicable repository imposes nothing, and a check that cannot
+		// be declared imposes nothing.
+		classification: "DOGFOOD_DEFAULT_ON_QUALIFIED",
+		behaviour: "CHANGES",
+		authorityImpact: "SECURITY_OR_AUTHORITY",
+		overrideEnvVar: null,
+		stableDefault: false,
+		dogfoodDefault: true,
+		dogfoodOnly: false,
 	},
 	{
 		id: "twl-executable-qualification-profile",
@@ -549,19 +605,6 @@ export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 		dogfoodOnly: false,
 		justification:
 			"REQUIRES SEPARATE OPERATOR AUTHORITY. This switch is NOT a capability switch: it is the IDENTITY selector for the ONE dedicated EXPERIMENTAL qualification profile (`experimental-demonstration`), resolved by `resolveExecutableQualificationProfile` in task-work-ledger/activation-policy.ts. Selecting it authorizes the experimental demonstration predicate for one exact task and one exact subject root, so it is an authority-bearing operator act and never a profile default. A generic truthy token resolves to `none`, and the selection grants nothing without a committed task qualification requirement (see ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 F12). QAS-01 classifies it here WITHOUT activating it: no default changes, no implicit profile selection and no new demonstration-credit authority.",
-	},
-	{
-		id: "twl-local-qualification-selection",
-		label: "TWL operator-selected local qualification check (task-level authority)",
-		classification: "EXPLICIT_OPT_IN",
-		behaviour: "CHANGES",
-		authorityImpact: "SECURITY_OR_AUTHORITY",
-		overrideEnvVar: "CLINEMM_TWL_LOCAL_QUALIFICATION",
-		stableDefault: false,
-		dogfoodDefault: false,
-		dogfoodOnly: false,
-		justification:
-			"REQUIRES SEPARATE OPERATOR AUTHORITY. This switch selects ONE host-declared LOCAL engineering check (a closed catalog identity, resolved by `resolveLocalQualificationSelection` in task-work-ledger/activation-policy.ts) as the evidence for a task's mandatory qualification. Selecting it authorizes the HOST to execute that check in the existing working copy and to record its pass as qualification authority, so it is an authority-bearing operator act and never a profile default: it does not establish the task requirement (that stays `CLINEMM_TWL_EXECUTABLE_QUALIFICATION`), a generic truthy token resolves to `none`, and the check definition is host data that the environment string can never supply. See LQRA-01/W4.",
 	},
 	{
 		id: "experimental-sandbox",

@@ -178,8 +178,15 @@ describe("ACT-CLINEMM-DOGFOOD-ALL-FEATURES-01 (DAF01) — the completed dogfood 
 		}
 
 		// The narrower, unqualified guarantee still describes exactly the
-		// observational, authority-free capabilities.
-		expect(listUnqualifiedDogfoodDefaultOnFeatureIds()).toEqual(["hep-compaction-shadow", "hep-twl-allocation-shadow"])
+		// observational, authority-free capabilities. `provider-request-capture`
+		// (DPRC-01, docfood "summary" mode) was already in this set when this
+		// assertion was written; the expectation is corrected to the registry's
+		// actual content so the conservation claim is truthful.
+		expect(listUnqualifiedDogfoodDefaultOnFeatureIds()).toEqual([
+			"hep-compaction-shadow",
+			"hep-twl-allocation-shadow",
+			"provider-request-capture",
+		])
 	})
 
 	it("DAF6: the conservation check — every capability is enabled in dogfood or explicitly excluded", () => {

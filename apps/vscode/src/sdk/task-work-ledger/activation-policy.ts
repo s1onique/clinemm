@@ -349,8 +349,8 @@ export function readSemanticAttestationEnvironmentOverride(): boolean | undefine
  * precedence level, which is the LEGACY default (no requirement). An
  * explicitly FALSE one is an explicit "no qualification requirement".
  */
-export function readExecutableQualificationEnvironmentOverride(): boolean | undefined {
-	return readBooleanOverride(process.env.CLINEMM_TWL_EXECUTABLE_QUALIFICATION)
+export function readExecutableQualificationEnvironmentOverride(env: NodeJS.ProcessEnv = process.env): boolean | undefined {
+	return readBooleanOverride(env.CLINEMM_TWL_EXECUTABLE_QUALIFICATION)
 }
 
 /**
@@ -460,8 +460,10 @@ export interface TWLLocalQualificationSelectionSetting {
  *     selects nothing, so a typo or a bare "enabled" can never start running an
  *     engineering check.
  */
-export function readLocalQualificationSelectionOverride(): TWLLocalQualificationSelection | undefined {
-	const raw = process.env.CLINEMM_TWL_LOCAL_QUALIFICATION
+export function readLocalQualificationSelectionOverride(
+	env: NodeJS.ProcessEnv = process.env,
+): TWLLocalQualificationSelection | undefined {
+	const raw = env.CLINEMM_TWL_LOCAL_QUALIFICATION
 	if (typeof raw !== "string") return undefined
 	const value = raw.trim().toLowerCase()
 	if (value.length === 0) return undefined
@@ -469,8 +471,8 @@ export function readLocalQualificationSelectionOverride(): TWLLocalQualification
 }
 
 /** Resolve the selection setting from the environment alone. */
-export function resolveLocalQualificationSelection(): TWLLocalQualificationSelectionSetting {
-	const selected = readLocalQualificationSelectionOverride()
+export function resolveLocalQualificationSelection(env: NodeJS.ProcessEnv = process.env): TWLLocalQualificationSelectionSetting {
+	const selected = readLocalQualificationSelectionOverride(env)
 	if (selected === undefined) return { selection: "none", source: "disabled_default" }
 	return { selection: selected, source: "environment" }
 }
