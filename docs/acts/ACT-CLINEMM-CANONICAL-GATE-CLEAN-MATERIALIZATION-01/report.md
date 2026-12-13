@@ -238,3 +238,32 @@ NEXT_ACT_EXECUTION_AUTHORIZED=NO
 
 CGCM-01 closes the clean-build dependency only. It makes no claim about the
 independent CSQ authority findings.
+## 11.10 Post-commit identity addendum
+
+```
+ENTRY_HEAD                =5b7f821ca27beb084dcb291818993bf1e4103431
+IMPLEMENTATION_SUBJECT_HEAD=5b7f821ca27beb084dcb291818993bf1e4103431
+IMPLEMENTATION_SUBJECT_TREE=7afb27542b9027d3a87ac6199569ea7168630397
+EVIDENCE_HEAD             =bbba8c6124c59be3429cb69798c674a43527a0c7
+EVIDENCE_TREE             =234b0e1101a06775d555f52ff5f3f618abb06315
+FINAL_HEAD                =the commit carrying this addendum
+```
+
+`IMPLEMENTATION_SUBJECT_HEAD == ENTRY_HEAD`: this ACT made **no production
+change**, so both clean materializations (controls B and F) evaluated exactly the
+same committed implementation, `5b7f821ca` / `7afb2754`.
+
+**Conservation of the exact-subject gate evidence.** Both evidence commits
+(`bbba8c612` and this addendum) add files **only** under
+`docs/acts/ACT-CLINEMM-CANONICAL-GATE-CLEAN-MATERIALIZATION-01/`. The canonical
+gate's input closure is `apps/vscode/**`, `sdk/**` and `bun.lock`; none of those
+paths is touched. The exit-0 observations at `5b7f821ca` therefore remain
+applicable to the unchanged implementation, and no later commit is claimed to
+have passed on the earlier commit's authority.
+
+```
+TRACKED_DELTA_AFTER_COMMIT=0
+PROTECTED_STASHES_MODIFIED=NO
+UNRELATED_WORKTREES_MODIFIED=NO
+ACT_OWNED_TEMPORARY_RESOURCES_ACCOUNTED_FOR=YES
+```
