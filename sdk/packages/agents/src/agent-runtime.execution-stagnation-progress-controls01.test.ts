@@ -315,24 +315,59 @@ const EDIT_INPUT = { path: "/tmp/a.ts", old_text: "a", new_text: "b" };
 const INSPECT_INPUT = { files: [{ path: "/tmp/a.ts" }] };
 
 // ---------------------------------------------------------------------------
-// PC1 — the CORRECTED waiting control: poll ONE identified running job
+// PC1 — the CORRECTED waiting control: WAIT on ONE identified running job
 // ---------------------------------------------------------------------------
 
+/**
+ * ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 (AOP-01) — PC1 AMENDMENT.
+ *
+ * WHAT CHANGED AND WHY
+ * --------------------
+ * This control was written before the production contract distinguished
+ * an IMMEDIATE SNAPSHOT from an ACTUAL BOUNDED WAIT. It expressed
+ * "waiting" as seven bare `command_status({ jobId })` calls.
+ *
+ * The production `command_status` tool now documents exactly the
+ * opposite: `waitMs` "makes this call WAIT: it blocks until the job
+ * reaches a terminal state or the budget elapses, so you do NOT need to
+ * poll it repeatedly", and "waitMs of 0 (or omitting it) returns the
+ * current state immediately — use that for a one-off inspection"
+ * (`command-status-tool.ts:272-289`). The tool resolves
+ * `typed.waitMs ?? 0`, so an ABSENT budget and a ZERO budget are the SAME
+ * production mode.
+ *
+ * A bare `{ jobId }` poll is therefore an IMMEDIATE SNAPSHOT, not a wait,
+ * and AOP-01 corrected the runtime so that a snapshot no longer earns the
+ * productive-awaiting credit that discharges a recovery episode. The
+ * assertion this control exists to make — "waiting on a running job is
+ * never a false stall" — is UNCHANGED and is preserved here by expressing
+ * the wait the way production now expresses it: a POSITIVE `waitMs`.
+ *
+ * WHAT THIS DOES NOT DO
+ * ---------------------
+ * It does not weaken a threshold (`unproductiveRoundThreshold: 3` is
+ * untouched), does not disable immediate observation (AOP-01's own C01/C02
+ * witnesses cover that), and does not change the number of polls or the
+ * launch count.
+ */
 describe("ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-01 (AMENDMENT-01) / PC1", () => {
-	it("PC1: polling ONE identified running job is a legitimate wait, never a stall", async () => {
+	it("PC1: WAITING on ONE identified running job is a legitimate wait, never a stall", async () => {
 		const launches = { launches: 0 };
 		const polls = { polls: 0 };
-		// The job is launched ONCE and then POLLED by its stable jobId. The
-		// observation is ALWAYS the production RUNNING snapshot.
+		// The job is launched ONCE and then WAITED ON by its stable jobId.
+		// AOP-01: the wait is requested the way production requests it — a
+		// positive bounded budget, not a zero/absent one.
+		const BOUNDED_WAIT = { jobId: JOB_ID, waitMs: 30000 };
+		// The observation is ALWAYS the production RUNNING snapshot.
 		const model = new ScriptedModel([
 			toolCallStep("t1", "run_commands", { commands: ["bun run build"] }),
-			toolCallStep("t2", "command_status", { jobId: JOB_ID }),
-			toolCallStep("t3", "command_status", { jobId: JOB_ID }),
-			toolCallStep("t4", "command_status", { jobId: JOB_ID }),
-			toolCallStep("t5", "command_status", { jobId: JOB_ID }),
-			toolCallStep("t6", "command_status", { jobId: JOB_ID }),
-			toolCallStep("t7", "command_status", { jobId: JOB_ID }),
-			toolCallStep("t8", "command_status", { jobId: JOB_ID }),
+			toolCallStep("t2", "command_status", BOUNDED_WAIT),
+			toolCallStep("t3", "command_status", BOUNDED_WAIT),
+			toolCallStep("t4", "command_status", BOUNDED_WAIT),
+			toolCallStep("t5", "command_status", BOUNDED_WAIT),
+			toolCallStep("t6", "command_status", BOUNDED_WAIT),
+			toolCallStep("t7", "command_status", BOUNDED_WAIT),
+			toolCallStep("t8", "command_status", BOUNDED_WAIT),
 			() => finishStep(),
 		]);
 		const runtime = new AgentRuntime({
@@ -357,8 +392,8 @@ describe("ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-01 (AMENDMENT-01) / PC1", ()
 		const result = await runtime.run("wait for the build");
 		expect(result.status).toBe("completed");
 
-		// The PRODUCTION shape of waiting: ONE launch, then polls of that
-		// ONE identified job. The job is NOT relaunched.
+		// The PRODUCTION shape of waiting: ONE launch, then bounded waits on
+		// that ONE identified job. The job is NOT relaunched.
 		expect(launches.launches).toBe(1);
 		expect(polls.polls).toBe(7);
 

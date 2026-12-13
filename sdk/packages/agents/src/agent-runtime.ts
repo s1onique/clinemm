@@ -6444,11 +6444,105 @@ export class AgentRuntime {
 		// The marker is a DATA-SHAPE fact about the OBSERVATION, so it is
 		// read for every tool call. A tool that returns no marker keeps the
 		// previous classification exactly.
-		const awaiting = this.resultReportsStillRunning(result?.output);
+		// THE MARKER ALONE IS NOT A WAIT.
+		//
+		// ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 (AOP-01).
+		//
+		// THE DEFECT THIS CORRECTS
+		// -----------------------
+		// The AMENDMENT-01 conjunct above made the marker a DATA-SHAPE fact
+		// read for every tool call. That was necessary but it was NOT
+		// sufficient: it read ONLY the RESULT and never the REQUEST, so an
+		// IMMEDIATE SNAPSHOT (`command_status({ jobId, waitMs: 0 })`) and a
+		// GENUINE BOUNDED WAIT (`command_status({ jobId, waitMs: 30000 })`)
+		// produced the identical verdict.
+		//
+		// `awaiting` is not a passive label. `foldExecutionRound` treats it
+		// as progress-shaped: it resets the unproductive streak AND
+		// discharges the EPISODE-scoped recovery allowance (recorded as
+		// `episode_reset_run_preserved`), and the runtime reports
+		// `progressAccepted: true` for it. So a repeated immediate
+		// observation of an UNCHANGED running job manufactured recovery
+		// resets and accepted-progress credits without anything having
+		// waited and without any evidence having changed. Redundant
+		// model-mediated observation therefore masqueraded as engineering
+		// progress, and the stagnation authority could never contain it.
+		//
+		// WHY THIS IS A FACT-PRODUCER DEFECT, NOT A POLICY DEFECT
+		// ------------------------------------------------------
+		// The FACT this branch reports is "the round is legitimately
+		// awaiting background work". For an immediate snapshot that fact is
+		// FALSE: the round handed control straight back. The `awaiting`
+		// POLICY (write-off the streak, resolve the episode) is CORRECT for
+		// a round that actually waited, so the policy is left untouched and
+		// only the false fact is corrected.
+		//
+		// WHAT COUNTS AS AN ACTUAL DELEGATED WAIT
+		// --------------------------------------
+		// A positive finite `waitMs` on the request COMBINED with a result
+		// that still reports running. Neither conjunct is sufficient alone:
+		//
+		//   - the requested duration alone is NOT waiting (the production
+		//     manager returns at once for an already-terminal job, and the
+		//     incumbent may legitimately answer without blocking), so a
+		//     positive `waitMs` on its own establishes nothing;
+		//   - the still-running marker alone is NOT waiting (that is the
+		//     defect above).
+		//
+		// TOGETHER they are authoritative. `CommandJobManager.status` races
+		// the job's terminal transition against a timer bounded by
+		// `waitMs` (`command-job-manager.ts:3593-3611`): it returns at once
+		// when `waitMs === 0`, returns at once when the job is not running,
+		// and otherwise blocks until the terminal transition OR the bound.
+		// A `running` result after a POSITIVE budget is therefore the
+		// outcome of a race that ran to its bound — the wait really was
+		// performed. That is a source-derived composition, not an
+		// inference from a requested number.
+		//
+		// WHAT THIS DOES NOT DO
+		// --------------------
+		//   - It does NOT disable immediate observation. A snapshot is
+		//     still admitted and still returns the truthful observed state;
+		//     it simply no longer earns an unconditional waiting credit.
+		//   - It does NOT make `waitMs: 0` block, and it does NOT require a
+		//     positive `waitMs` to observe.
+		//   - It does NOT change the command-shaped branch above: a LAUNCH
+		//     that returns RUNNING genuinely STARTED work and stays
+		//     `awaiting`.
+		//   - It does NOT touch observation eligibility or loop treatment
+		//     (AOL-01): a repeated immediate observation remains LOOP-exempt.
+		//     Loop exemption and stagnation exemption are DIFFERENT
+		//     authorities, and this ACT separates them.
+		//   - It introduces no new state, tool, scheduler or threshold.
+		const awaiting =
+			this.observationRequestedDelegatedWait(record) &&
+			this.resultReportsStillRunning(result?.output);
 		// `toolName` participates only as a LAST-RESORT disambiguator for
 		// hosts that express a patch body as a dedicated tool input.
 		void toolName;
 		return { kind: "inspection", awaiting };
+	}
+
+	/**
+	 * ACT-CLINEMM-ASYNC-OBSERVATION-PRODUCTIVITY-01 (AOP-01).
+	 *
+	 * Whether an observation REQUEST asked for a delegated wait.
+	 *
+	 * This reads the REQUEST's own data shape — a positive finite `waitMs`
+	 * — and nothing else. It deliberately does NOT consult a tool name, a
+	 * provider id or any host-specific string: any observation that carries
+	 * a positive wait budget is asking to delegate waiting.
+	 *
+	 * A negative, non-finite, absent or ZERO budget is not a request to
+	 * wait. `waitMs: 0` is the production "return the current state
+	 * immediately" contract (`command-status-tool.ts:29-30`), so it can
+	 * never establish that waiting occurred.
+	 */
+	private observationRequestedDelegatedWait(
+		record: Record<string, unknown>,
+	): boolean {
+		const requested = record.waitMs;
+		return typeof requested === "number" && Number.isFinite(requested) && requested > 0;
 	}
 
 	/**
