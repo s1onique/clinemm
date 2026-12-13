@@ -1,3 +1,73 @@
+# ACT-CLINEMM-COMMITTED-SUBJECT-QUALIFICATION-01 (CSQ-01)
+
+**Epic:** `EPIC-CLINEMM-EXECUTABLE-QUALIFICATION-INTEGRITY`
+**Authorization:** `C1: GO_RECON_AND_EXECUTABLE_WITNESS`
+**Class:** production-seam reconnaissance + real executable vertical slice
+
+## 1. Verdict and identity
+
+```
+ACT=ACT-CLINEMM-COMMITTED-SUBJECT-QUALIFICATION-01
+VERDICT=PASS
+DISPOSITION=COMMITTED_SUBJECT_GATE_EXECUTION_DEMONSTRATED_PRODUCTION_AUTHORITY_UNAVAILABLE
+
+REPOSITORY=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm
+BRANCH=main
+ENTRY_HEAD=3c5cddc564502d62063912bb7a86f7076f97727b  (== REFERENCE_ENTRY_HEAD; no intervening delta)
+OBJECT_FORMAT=sha1
+SUBJECT_HEAD=3cd483f4bb60aba039e32ae47bb6df56b3178b95
+SUBJECT_TREE=b0a7394bd3d2139d61c4a814aba7b1f4f789b4d7
+SUBJECT_OBJECT_TYPE=commit
+REPLACEMENT_REFS_PRESENT=0
+EVIDENCE_HEAD=the commit that contains this report (documentation-only relative to SUBJECT_HEAD)
+FINAL_HEAD=EVIDENCE_HEAD — the repository identity at ACT closure, reported with its exact SHA in
+           the ACT's terminal settlement record, because a commit cannot name its own identity
+SUBJECT_APPLICABILITY=the gate was evaluated at SUBJECT_HEAD; the evidence commit changes only
+           docs/acts/**, outside the authorized execution-input closure (tracked source, gate
+           definition paths, bun.lock, proto/), so the SUBJECT_HEAD observation keeps its
+           applicability to the final implementation (ACT §3.4)
+
+WORKTREE_STATE=clean (tracked and untracked; `git status --porcelain=v1 -uall` empty)
+PROTECTED_STASHES_PRESERVED=YES  (stash@{0} "On main: daf01-wip";
+                                 stash@{1} "WIP on main: b2bf0c6c1 …DURABLE-JOB-OBSERVATION-01-CORRECTION-02")
+TEMPORARY_WORKTREES_ACCOUNTED_FOR=YES (4 CSQ-01 worktrees created and removed; two pre-existing
+                                 `prunable` entries from earlier ACTs left untouched)
+
+MANDATORY_CONDITIONS_TOTAL=10
+MANDATORY_CONDITIONS_SATISFIED=10
+MANDATORY_CONDITIONS_FAILED=0
+MANDATORY_CONDITIONS_UNPROVEN=0
+MANDATORY_CONDITIONS_BLOCKED=0
+```
+
+AC10 carries one declared limitation: one affected incumbent witness fails, and it fails
+**identically at the pristine entry HEAD** — reproduced with no CSQ-01 changes present (§8).
+
+## 2. Actual production seams
+
+```
+REPOSITORY_IDENTITY_PRODUCER=git itself (`git rev-parse --show-toplevel`), observed by the host
+GIT_EXECUTION_SEAM=apps/vscode/src/sdk/task-work-ledger/ledger-tool.ts, apps/vscode/src/utils/git.ts,
+                   apps/vscode/src/sdk/git-telemetry.ts,
+                   apps/vscode/src/core/workspace/WorkspaceRootManager.ts
+COMMIT_OBSERVATION_SEAM=NO dedicated production seam. Task checkpoints are ledger work items
+                   (`task_work_ledger`), NOT engineering commits: a checkpoint identity is a ledger
+                   item revision and must never be read as a Git commit.
+CURRENT_HEAD_OBSERVATION_SEAM=git only; there is no host-owned current-HEAD authority
+WORKSPACE_MUTATION_AUTHORITY=the agent's own shell/file tools; no host-observed mutation record
+CHECKPOINT_IDENTITY_SEMANTICS=ledger item + revision token (execution coordination), not source identity
+
+COMMAND_EXECUTION_PRODUCER=apps/vscode/src/sdk/command-job-manager.ts `CommandJobManager`
+                   (`start()` :2151, `status()` :3564) — structured argv, durable job id, terminal
+                   exit status, session ownership, sandbox boundary
+COMMAND_RESULT_CONSUMER=the terminal job record read back through `CommandJobManager.status()`
+
+EXISTING_QUALIFICATION_CONSUMER=apps/vscode/src/sdk/task-work-ledger/executable-qualification-consumer.ts
+EXISTING_ELM_AUTHORITY=apps/vscode/elm/task-work-ledger (transitions
+                   `record_qualification_evidence` / `invalidate_qualification_evidence`)
+
+FINALIZATION_AUTHORITY=work-plane admission (`task_work_ledger`) owning the execution quantum
+COMPLETION_AUTHORITY=Elm task-work-ledger kernel via `taskWorkLedgerCompletionGate()`
                    (session-host.ts), invoked at the runtime's completion-rejection point
 ```
 
