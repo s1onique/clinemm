@@ -41,6 +41,7 @@ import {
 	TWL_LOCAL_QUALIFICATION_PRODUCER_IDENTITY,
 	TWL_LOCAL_QUALIFICATION_SCHEME,
 	type TWLAuthorizedLocalCheck,
+	type TWLLocalAssuranceRequirement,
 	type TWLLocalQualificationReceipt,
 	type TWLLocalRefusalReason,
 } from "./local-working-copy-qualification"
