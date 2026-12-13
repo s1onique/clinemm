@@ -142,6 +142,11 @@ const envSnapshot = {
 	CLINEMM_TASK_WORK_LEDGER: process.env.CLINEMM_TASK_WORK_LEDGER,
 	CLINEMM_TWL_COMPLETION_HOLD_DEAD_END: process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END,
 	CLINEMM_TWL_EXECUTABLE_QUALIFICATION: process.env.CLINEMM_TWL_EXECUTABLE_QUALIFICATION,
+	// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01, W1):
+	// the DEMONSTRATION AUTHORIZATION is a separate operator act, so this
+	// composition witness has to authorize the experimental predicate
+	// explicitly in addition to requiring executable qualification.
+	CLINEMM_TWL_QUALIFICATION_DEMONSTRATION: process.env.CLINEMM_TWL_QUALIFICATION_DEMONSTRATION,
 	CLINEMM_TWL_SEMANTIC_ATTESTATION: process.env.CLINEMM_TWL_SEMANTIC_ATTESTATION,
 	CLINEMM_EXPERIMENTAL_SANDBOX: process.env.CLINEMM_EXPERIMENTAL_SANDBOX,
 }
@@ -156,6 +161,7 @@ beforeEach(() => {
 	process.env.CLINEMM_TASK_WORK_LEDGER = "1"
 	delete process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END
 	process.env.CLINEMM_TWL_EXECUTABLE_QUALIFICATION = "1"
+	process.env.CLINEMM_TWL_QUALIFICATION_DEMONSTRATION = "1"
 	process.env.CLINEMM_TWL_SEMANTIC_ATTESTATION = "1"
 	// ACT-CLINEMM-SEATBELT-DEFAULT-ON01: the sandbox is secure-by-default on
 	// darwin, and the Seatbelt path refused the spawn in this hermetic
@@ -369,6 +375,9 @@ interface DriveOptions {
 async function driveRealRuntime(sessionId: string, options: DriveOptions): Promise<RuntimeOutcome> {
 	if (!options.qualificationEnabled) {
 		delete process.env.CLINEMM_TWL_EXECUTABLE_QUALIFICATION
+		// EQI-SC-01 (W1): the demonstration authorization is inactive without
+		// the requirement, so the legacy/ordinary case clears BOTH.
+		delete process.env.CLINEMM_TWL_QUALIFICATION_DEMONSTRATION
 	}
 	stageWorkspace(options.subjectSource)
 

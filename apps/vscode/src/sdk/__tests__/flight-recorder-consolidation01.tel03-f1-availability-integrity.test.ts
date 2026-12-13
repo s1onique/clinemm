@@ -150,6 +150,7 @@ function establishPolicy(sessionId: string, taskWorkLedgerEnabled: boolean): voi
 		taskWorkLedger: { enabled: taskWorkLedgerEnabled, source: "environment" },
 		semanticAttestation: { enabled: false, source: "environment" },
 		executableQualification: { enabled: false, source: "environment" },
+		executableQualificationDemonstration: { enabled: false, source: "disabled_default" },
 		providerId: null,
 		modelId: null,
 	}

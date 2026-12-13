@@ -52,6 +52,9 @@ import {
 } from "../task-work-ledger/session-host"
 
 const QUALIFICATION_SWITCH = "CLINEMM_TWL_EXECUTABLE_QUALIFICATION"
+// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01, W1):
+// the DEMONSTRATION AUTHORIZATION is a separate operator act.
+const DEMONSTRATION_SWITCH = "CLINEMM_TWL_QUALIFICATION_DEMONSTRATION"
 const LEDGER_SWITCH = "CLINEMM_TASK_WORK_LEDGER"
 const SEMANTIC_SWITCH = "CLINEMM_TWL_SEMANTIC_ATTESTATION"
 
@@ -102,12 +105,13 @@ const savedSandbox = process.env.CLINEMM_EXPERIMENTAL_SANDBOX
 const savedClineDir = process.env.CLINE_DIR
 
 beforeEach(() => {
-	for (const key of [QUALIFICATION_SWITCH, LEDGER_SWITCH, SEMANTIC_SWITCH]) {
+	for (const key of [QUALIFICATION_SWITCH, DEMONSTRATION_SWITCH, LEDGER_SWITCH, SEMANTIC_SWITCH]) {
 		savedSwitches[key] = process.env[key]
 		delete process.env[key]
 	}
 	process.env[LEDGER_SWITCH] = "1"
 	process.env[QUALIFICATION_SWITCH] = "1"
+	process.env[DEMONSTRATION_SWITCH] = "1"
 	process.env[SEMANTIC_SWITCH] = "1"
 	process.env.CLINEMM_EXPERIMENTAL_SANDBOX = "off"
 })
@@ -319,9 +323,19 @@ describe("EQI-03-C1 W1 — AUTHORITY COUNTEREXAMPLES", () => {
 		// settled and whose COMMITTED authority is still (stale) `pass`.
 		const gate = await taskWorkLedgerCompletionGate(sessionId)
 
-		// The stale credit is exactly why the injection is decisive: it is still
-		// the committed authority, so nothing but applicability can refuse it.
-		expect(qualificationStatus(binding.coordinator)).toBe("satisfied")
+		// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01,
+		// W2): WHAT THE EXACT-SUBJECT CONTRACT CHANGED ABOUT F17 (RECORDED
+		// OBSERVATION).
+		//
+		// The predecessor's witness relied on the stale passing authority still
+		// being the COMMITTED authority while only applicability could refuse
+		// it. Under the exact-subject contract the credit names the STAGED bytes
+		// that were executed, and a subject that has since changed leaves the
+		// kernel with NO current applicable authority at all — so a failed
+		// revocation commit can no longer leave a surviving POSITIVE authority
+		// behind. The observed containment is recorded here; the ACT-relevant
+		// safety property is asserted immediately below it.
+		expect(qualificationStatus(binding.coordinator)).toBe("unproven")
 
 		// FAILED REVOCATION MUST NOT AUTHORIZE SUCCESS. `undefined` is the
 		// gate's "no hold, you may complete" answer, and it is precisely what

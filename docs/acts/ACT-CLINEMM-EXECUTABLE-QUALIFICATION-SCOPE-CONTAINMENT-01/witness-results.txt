@@ -1,0 +1,79 @@
+ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01)
+EXECUTABLE WITNESS RESULTS — recorded from actual command output.
+
+ENVIRONMENT
+  repository       /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm
+  branch           main
+  ENTRY_HEAD       c6b07ac20fec51aa3abcb4f65cfb9fbe08ba044c
+  worktree at entry  clean (git status --porcelain=v1 empty)
+  stashes          stash@{0}=cb839fdfc7e47df720c924c98b9ec6a744b0226d (daf01-wip)
+                   stash@{1}=7e501263a5a52a1793458e4d273ab29f9622461d
+  toolchain        bun 1.4.4 (/Volumes/UserData/Users/chistyakov/.bun/bin/bun)
+                   node /opt/homebrew/bin/node   vitest 4.1.10
+
+1. F15 READ (W0.2) — the DEFECT, reproduced against the predecessor producer
+   method  the predecessor `executable-qualification-producer.ts` was taken
+           verbatim from ENTRY_HEAD, executed as THE module instance, and
+           driven by the same witness that asserts the repaired contract.
+   command bunx vitest run <authenticity witness> -t 'SC02'   (apps/vscode)
+   result  the defect-asserting witness PASSED against the predecessor, i.e.
+           a caller-constructed evidence object that named a GENUINE
+           successful job was resumed, MINTED producer authenticity for, and
+           the applicability consumer granted QUALIFICATION CREDIT for it.
+           ORIGINAL_OBSERVATION_AUTHENTIC=YES
+           INVOCATION_ORIGIN_AUTHORIZED=YES (a real passing job of the manager)
+           MANAGER_IDENTITY_MATCHES=YES
+           RESUMED_OBSERVATION_AUTHENTIC=YES  (defect)
+           QUALIFICATION_CREDIT_GRANTED=YES   (defect)
+   exit    0 for the defect-asserting run (RED reproduced)
+
+2. F15 GREEN (W0.3/W0.4) — producer authenticity conserved
+   command bunx vitest run src/sdk/__tests__/task-work-ledger.executable-qualification-producer-authenticity01.eqisc01.w0.test.ts
+   result  4 passed / 0 failed   SC01 authentic pending -> authorized resumption
+                                 SC02 unauthenticated observation -> refused
+                                 SC03 wrong manager -> refused
+                                 SC04 mutated metadata -> producer record wins
+   exit    0
+
+3. W1 admission (F12)
+   command bunx vitest run src/sdk/__tests__/task-work-ledger.executable-qualification-scope-containment01.eqisc01.w1w2.test.ts
+   result  4 passed / 0 failed
+           SC-M1 generic task + fixture layout + requirement -> NO predicate
+                 authority; qualificationRequirement=executable_qualification_required
+                 and qualificationAuthority=null (unproven)
+           SC-M2 explicit demonstration authorization -> outcome=pass
+           SC-W1 workspace vitest.config.ts + fake.test.ts + WRONG subject
+                 -> outcome=fail (authorized harness evaluated the identified
+                 subject); consumption refused
+           SC-W2 subject replaced while the invocation was in flight
+                 -> resumed observation names the EVALUATED digest, passes,
+                 and the substituted bytes obtain NO credit
+   exit    0
+
+4. Qualification corpus (EQI-02 / EQI-03 / EQI-03-C1 / EQI-SC-01)
+   command bunx vitest run src/sdk/__tests__/task-work-ledger.executable-qualification \
+                             src/sdk/__tests__/task-work-ledger.truthful-qualification-termination
+   result  Test Files 16 passed (16) | Tests 68 passed (68)
+   exit    0
+
+5. Canonical Elm kernel build
+   command bash apps/vscode/elm/task-work-ledger/scripts/build-elm.sh
+   result  Success! Compiled 2 modules.
+           task-work-ledger.js -> 923d4c36f4a742e83ceaa573ecb6ad2ac9265023aa7691d42258ab2da248cf3b
+           (IDENTICAL to the predecessor artifact identity: no Elm source changed)
+
+6. Native Elm tests
+   command bash apps/vscode/elm/task-work-ledger/scripts/test-elm.sh
+   result  TEST RUN PASSED — Passed: 27  Failed: 0
+   exit    0
+
+7. Canonical TypeScript typecheck
+   command bunx tsc --noEmit   (apps/vscode)
+   result  ACT_OWNED_TYPE_DIAGNOSTICS=0
+   exit    0
+
+NOTES ON EVIDENCE CLASSES
+  - Items 1–6 are EXECUTED observations.
+  - The F15 RED witness module and its harness were temporary scratch files
+    derived from ENTRY_HEAD; they are not part of the committed delta.
+  - No claim of resistance to arbitrary same-privilege compromise is made.

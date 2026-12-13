@@ -59,9 +59,9 @@
  */
 
 import { createHash } from "node:crypto"
-import { existsSync, readFileSync } from "node:fs"
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { createRequire } from "node:module"
-import { dirname, resolve } from "node:path"
+import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
 import { Logger } from "@/shared/services/Logger"
@@ -431,6 +431,153 @@ export function computeSubjectIdentity(workspaceRoot: string): TWLExecutableSubj
 	return { subjectDigest, oracleDigest }
 }
 
+const TWL_EXECUTION_SNAPSHOT_CONFIG_FILE = "vitest.config.mjs"
+
+/** The host-owned runner configuration. Its bytes are part of the definition. */
+export const TWL_EXECUTION_SNAPSHOT_CONFIG_SOURCE = `// Host-owned runner configuration for the authorized executable predicate.
+// The model has no surface that can add, replace or read this file: it is
+// written into a fresh per-invocation snapshot that is removed afterwards.
+export default {
+	root: new URL(".", import.meta.url).pathname,
+	test: {
+		include: ["src/sdk/__tests__/fixtures/*.test.ts"],
+		environment: "node",
+		setupFiles: [],
+		passWithNoTests: false,
+		globals: false,
+	},
+}
+`
+
+/**
+ * The identity of the execution policy itself.
+ *
+ * It is part of the predicate's definition digest, so evidence produced under
+ * a different execution contract is evidence for a different predicate.
+ */
+export const TWL_EXECUTION_SNAPSHOT_POLICY_ID = "eqi-sc-01.host-owned-snapshot.explicit-config.v1"
+
+/**
+ * ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01, W2):
+ * THE EXACT-SUBJECT EXECUTION SNAPSHOT.
+ *
+ * The predecessor hashed the subject and then ran the harness IN THE SAME
+ * MUTABLE WORKSPACE, where the runner discovers the workspace's own
+ * configuration (a different `include`, `setupFiles`, `passWithNoTests`). A
+ * zero exit status therefore did not establish that the AUTHORIZED harness
+ * evaluated the IDENTIFIED subject.
+ *
+ * So the host materialises a fresh snapshot containing exactly the closed set
+ * of inputs the invocation may read — the staged subject, the staged oracle,
+ * the staged harness and a host-owned runner configuration — and runs the
+ * invocation with the SNAPSHOT as its working directory. The bytes that are
+ * hashed are then the bytes that are executed: execution-time subject identity
+ * holds BY CONSTRUCTION, not by comparing a digest before and after a
+ * mutable directory.
+ *
+ * The predicate's relative layout is preserved, so the frozen argv still names
+ * the harness by its relative path and the harness's relative imports resolve
+ * to the STAGED oracle and subject.
+ */
+function executionSnapshotParent(): string {
+	return join(TWL_EXECUTABLE_PREDICATE_EVALUATION_ROOT, "node_modules", ".twl-qualification")
+}
+
+/** One staged, host-owned execution snapshot. */
+export interface TWLExecutableExecutionSnapshot {
+	/** The directory the invocation runs in. */
+	readonly root: string
+	/** The identity of the STAGED subject bytes — the bytes that are executed. */
+	readonly subjectIdentity: TWLExecutableSubjectIdentity
+	/** The digest of the STAGED harness bytes. */
+	readonly harnessDigest: string
+	/** Remove the snapshot. Safe to call more than once. */
+	dispose(): void
+}
+
+/**
+ * Materialise the execution snapshot for one evaluation.
+ *
+ * Returns `null` when the inputs cannot be read or staged: the predicate is
+ * then `unavailable` — never a pass.
+ */
+export function stageExecutableQualificationSnapshot(evaluationRoot: string): TWLExecutableExecutionSnapshot | null {
+	let root: string | undefined
+	try {
+		mkdirSync(executionSnapshotParent(), { recursive: true })
+		root = mkdtempSync(join(executionSnapshotParent(), "run-"))
+		const stagedRoot = root
+		const stage = (relative: string): void => {
+			const target = join(stagedRoot, relative)
+			mkdirSync(dirname(target), { recursive: true })
+			copyFileSync(join(evaluationRoot, relative), target)
+		}
+		stage(TWL_EXECUTABLE_PREDICATE_SUBJECT_PATH)
+		stage(TWL_EXECUTABLE_PREDICATE_ORACLE_PATH)
+		stage(TWL_EXECUTABLE_PREDICATE_HARNESS_PATH)
+		writeFileSync(join(stagedRoot, TWL_EXECUTION_SNAPSHOT_CONFIG_FILE), TWL_EXECUTION_SNAPSHOT_CONFIG_SOURCE)
+		const subjectIdentity = computeSubjectIdentity(stagedRoot)
+		if (subjectIdentity === null) return null
+		const harnessDigest = digestFileBytes(join(stagedRoot, TWL_EXECUTABLE_PREDICATE_HARNESS_PATH))
+		if (harnessDigest === null) return null
+		let disposed = false
+		return {
+			root: stagedRoot,
+			subjectIdentity,
+			harnessDigest,
+			dispose(): void {
+				if (disposed) return
+				disposed = true
+				try {
+					rmSync(stagedRoot, { recursive: true, force: true })
+				} catch {
+					// A snapshot that cannot be removed grants nothing: it is not
+					// part of the predicate's layout and never becomes subject
+					// material.
+				}
+			},
+		}
+	} catch (error) {
+		Logger.warn(
+			`[TWL] the execution snapshot could not be materialised: ${error instanceof Error ? error.message : String(error)}`,
+		)
+		if (root !== undefined) {
+			try {
+				rmSync(root, { recursive: true, force: true })
+			} catch {
+				// Best effort: the staging failure already denies qualification.
+			}
+		}
+		return null
+	}
+}
+
+/**
+ * Build the CONCRETE invocation for a staged snapshot.
+ *
+ * `TWL_EXECUTABLE_PREDICATE_ARGV` is the predicate's IDENTITY (the resolved
+ * runner, `run`, and the harness by its relative path). The invocation adds the
+ * host-owned pins — the snapshot root and the host-owned configuration — so
+ * the runner cannot discover a workspace configuration.
+ */
+export function buildExecutablePredicateInvocation(snapshotRoot: string): {
+	readonly cwd: string
+	readonly argv: readonly string[]
+} {
+	const [executable, ...rest] = TWL_EXECUTABLE_PREDICATE_ARGV
+	return {
+		cwd: snapshotRoot,
+		argv: Object.freeze([
+			executable,
+			...rest,
+			"--root",
+			snapshotRoot,
+			"--config",
+			join(snapshotRoot, TWL_EXECUTION_SNAPSHOT_CONFIG_FILE),
+		]),
+	}
+}
+
 /**
  * The digest of the frozen definition.
  *
@@ -444,6 +591,13 @@ export function computePredicateDefinitionDigest(): string {
 			JSON.stringify({
 				predicateId: TWL_EXECUTABLE_PREDICATE_ID,
 				argv: TWL_EXECUTABLE_PREDICATE_ARGV,
+				// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01
+				// (EQI-SC-01, W2): the EXECUTION CONTRACT is part of the
+				// definition. Evidence produced under a different contract
+				// (a different root pin, a different runner configuration) is
+				// evidence for a different predicate.
+				invocationPolicy: TWL_EXECUTION_SNAPSHOT_POLICY_ID,
+				snapshotConfigDigest: createHash("sha256").update(TWL_EXECUTION_SNAPSHOT_CONFIG_SOURCE).digest("hex"),
 				oraclePath: TWL_EXECUTABLE_PREDICATE_ORACLE_PATH,
 				oracleDigest: digestFileBytes(
 					joinPath(TWL_EXECUTABLE_PREDICATE_EVALUATION_ROOT, TWL_EXECUTABLE_PREDICATE_ORACLE_PATH),

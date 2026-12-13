@@ -76,6 +76,21 @@ export interface EffectiveExecutionPolicy {
 	 * incumbent behaviour exactly.
 	 */
 	readonly executableQualification: ExecutionPolicySetting
+	/**
+	 * ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01,
+	 * W1): the EXPLICIT DEMONSTRATION AUTHORIZATION.
+	 *
+	 * The requirement above says the TASK must be qualified by executable
+	 * evidence. It does NOT say that the experimental demonstration predicate
+	 * is applicable to the task: the predicate evaluates ONE exact subject with
+	 * a host-owned oracle, and inferring its applicability from the presence of
+	 * a directory in the workspace is an authority substitution.
+	 *
+	 * So authorizing the predicate is a SEPARATE operator act. It is
+	 * deliberately inactive unless the requirement is ALSO in force: a
+	 * demonstration authorization with no requirement grants nothing.
+	 */
+	readonly executableQualificationDemonstration: ExecutionPolicySetting
 	/** The normalized provider identity the policy was resolved against. */
 	readonly providerId: string | null
 	/** The normalized model identity the policy was resolved against. */
@@ -211,6 +226,24 @@ export function readExecutableQualificationEnvironmentOverride(): boolean | unde
 	return readBooleanOverride(process.env.CLINEMM_TWL_EXECUTABLE_QUALIFICATION)
 }
 
+/**
+ * ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01, W1):
+ * the explicit environment override for the DEMONSTRATION AUTHORIZATION.
+ *
+ * `CLINEMM_TWL_QUALIFICATION_DEMONSTRATION` — the operator-facing channel that
+ * says "the experimental demonstration predicate is authorized for the task
+ * this activation starts".
+ *
+ * It is a SEPARATE switch on purpose. The requirement switch asks for
+ * executable qualification in general; this one authorizes ONE experimental
+ * predicate against ONE exact subject. Collapsing them would let a generic
+ * qualification request become a demonstration qualification merely because
+ * the workspace happens to contain the predicate's layout.
+ */
+export function readExecutableQualificationDemonstrationEnvironmentOverride(): boolean | undefined {
+	return readBooleanOverride(process.env.CLINEMM_TWL_QUALIFICATION_DEMONSTRATION)
+}
+
 function normalizeIdentityPart(value: string | null | undefined): string | null {
 	if (typeof value !== "string") return null
 	const trimmed = value.trim()
@@ -310,6 +343,15 @@ export function resolveEffectiveExecutionPolicy(identity: ExecutionPolicyIdentit
 		// case is the LEGACY default (`none`), which preserves every incumbent
 		// behaviour exactly.
 		executableQualification: resolveSetting(readExecutableQualificationEnvironmentOverride(), undefined, undefined),
+		// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01,
+		// W1): the demonstration authorization is its OWN channel, exactly like
+		// the requirement. It has no model-scoped default: authorizing an
+		// experimental predicate against an exact subject is an operator act.
+		executableQualificationDemonstration: resolveSetting(
+			readExecutableQualificationDemonstrationEnvironmentOverride(),
+			undefined,
+			undefined,
+		),
 		providerId,
 		modelId,
 	}

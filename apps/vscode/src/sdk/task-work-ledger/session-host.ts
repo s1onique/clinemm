@@ -128,6 +128,24 @@ const qualificationExecutors = new Map<string, CommandJobManager>()
 const qualificationWorkspaceRoots = new Map<string, string>()
 
 /**
+ * ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01, W1):
+ * THE EXPLICIT DEMONSTRATION AUTHORIZATION, BOUND TO ONE TASK AND ONE SUBJECT.
+ *
+ * It records WHICH subject root the operator authorized the experimental
+ * predicate for, for THIS session. It is:
+ *
+ *   - established only at the authoritative identity boundary, from the
+ *     resolved execution policy — never from the model, never from a tool
+ *     argument and never from the workspace's layout;
+ *   - IN-PROCESS only, so a RESTORED ledger has no demonstration authorization:
+ *     the requirement it persisted is retained, the predicate authorization is
+ *     `unavailable`, and the qualification is truthfully unproven;
+ *   - released with the session binding, so it cannot transfer to another
+ *     task or another subject.
+ */
+const qualificationDemonstrations = new Map<string, { readonly workspaceRoot: string }>()
+
+/**
  * The bounded deadline of the authorized qualification invocation.
  *
  * It is the incumbent manager's own ceiling in practice (the manager clamps
@@ -2081,6 +2099,21 @@ async function runAuthorizedQualificationIfRequired(sessionId: string | undefine
 		const workspaceRoot = qualificationWorkspaceRoots.get(sessionId)
 		if (workspaceRoot === undefined) return
 
+		// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01,
+		// W1): THE REQUIREMENT IS NOT A PREDICATE AUTHORIZATION.
+		//
+		// A task may REQUIRE executable qualification and still have NO
+		// authorized predicate: the requirement is a task-level obligation,
+		// while the demonstration predicate is an EXPERIMENT that is applicable
+		// only to the task and the subject root the operator explicitly
+		// authorized for it.
+		//
+		// So a workspace that merely CONTAINS the predicate's layout obtains no
+		// positive predicate authority here: the requirement stays in force and
+		// the qualification stays unproven, which is the truthful state.
+		const demonstration = qualificationDemonstrations.get(sessionId)
+		if (demonstration === undefined || demonstration.workspaceRoot !== workspaceRoot) return
+
 		const predicate = admitAuthorizedExecutablePredicate(sessionId)
 		const evidence = await produceExecutableQualificationEvidence({
 			taskId: sessionId,
@@ -2374,6 +2407,10 @@ export function disposeTaskWorkLedgerBinding(sessionId: string): void {
 	// never a zero.
 	const runtimeObservations = getTaskWorkLedgerRuntimeObservations(sessionId) ?? undefined
 	clearSchedulingState(sessionId)
+	// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01, W1):
+	// the demonstration authorization is released WITH the session binding, so
+	// it can never transfer to another task or another subject.
+	qualificationDemonstrations.delete(sessionId)
 	// ACT-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01-CORRECTION-02
 	// (ESTS-01-CORRECTION-02, C2) — RELEASE THE RETAINED SETTLEMENT.
 	//
@@ -3091,6 +3128,19 @@ export async function attachTaskWorkLedgerForStartedSession(
 			const workspaceRoot = input.workspaceRoots?.[0]
 			if (workspaceRoot !== undefined) {
 				qualificationWorkspaceRoots.set(sessionId, workspaceRoot)
+				// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01
+				// (EQI-SC-01, W1): THE DEMONSTRATION AUTHORIZATION IS EXPLICIT,
+				// AND IT IS BOUND TO THIS TASK AND THIS SUBJECT ROOT.
+				//
+				// It is established HERE — the authoritative identity boundary
+				// of an ACT activation — from the EFFECTIVE policy only. The
+				// presence of the predicate's layout in the workspace does NOT
+				// authorize it, a model instruction does not authorize it, and a
+				// previous passing receipt does not authorize it. And without
+				// the QUALIFICATION REQUIREMENT it stays inactive.
+				if (policy.executableQualification.enabled && policy.executableQualificationDemonstration.enabled) {
+					qualificationDemonstrations.set(sessionId, { workspaceRoot })
+				}
 			}
 		}
 		return binding

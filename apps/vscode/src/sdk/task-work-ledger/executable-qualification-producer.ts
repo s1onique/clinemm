@@ -44,29 +44,16 @@
 import { Logger } from "@/shared/services/Logger"
 import type { CommandJobManager } from "../command-job-manager"
 import {
-	computeSubjectIdentity,
-	digestFileBytes,
+	buildExecutablePredicateInvocation,
 	resolveExecutableQualificationEvaluationRoot,
+	stageExecutableQualificationSnapshot,
 	TWL_EXECUTABLE_PREDICATE_ARGV,
 	TWL_EXECUTABLE_PREDICATE_DEFINITION_DIGEST,
-	TWL_EXECUTABLE_PREDICATE_HARNESS_PATH,
 	TWL_EXECUTABLE_PREDICATE_ID,
 	TWL_TRUSTED_EXPECTATIONS,
 	type TWLExecutablePredicateOutcome,
 	type TWLExecutableSubjectIdentity,
 } from "./executable-qualification-predicate"
-
-/**
- * Join a workspace root with a repository-relative path.
- *
- * The predicate's relative paths are named in `executable-qualification-predicate.ts`;
- * this mirrors that module's own joining rule so the producer reads exactly
- * the file the argv names.
- */
-function joinPath(root: string, relative: string): string {
-	const normalizedRoot = root.replace(/\/+$/, "")
-	return `${normalizedRoot}/${relative}`
-}
 
 /**
  * The identity of the producer that observed the result.
@@ -98,13 +85,65 @@ export const TWL_EXECUTABLE_EVIDENCE_PRODUCER_IDENTITY = "clinemm.task-work-ledg
 const TWL_PRODUCER_CAPABILITIES = new WeakSet<object>()
 
 /**
- * Mint the producer capability for an observation the trusted producer
- * actually produced.
+ * ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01, W0):
+ * THE PRODUCER-OWNED AUTHORITATIVE RECORD OF ONE OBSERVATION.
  *
- * It is module-private on purpose: only the producer can mint one.
+ * The capability above answers only "did the trusted producer create THIS
+ * object?". That is the authenticity predicate, and it is necessary. It is
+ * NOT sufficient, because raising the capability must not be the only thing
+ * that has to be true for a RESUMPTION to be authoritative.
+ *
+ * A resumption observes the terminal record of an invocation that was already
+ * started. Two facts are load-bearing, and neither of them may be supplied by
+ * the caller:
+ *
+ *   - WHICH observation is being resumed, i.e. the producer's own record of
+ *     the invocation it started, the task and session it started it for, the
+ *     predicate it admitted and the subject it evaluated;
+ *   - WHICH execution authority owns that invocation, i.e. the identity of
+ *     the `CommandJobManager` this producer started the job on. An arbitrary
+ *     manager that happens to answer for the same job id is NOT the authority
+ *     that ran it.
+ *
+ * So the producer keeps this record for every observation it creates, keyed
+ * by the observation OBJECT (never by a field it carries). The fields of an
+ * observation are model-invisible but caller-visible in-process, and a
+ * caller can copy or mutate them; the record is a private, frozen snapshot
+ * that a mutated or substituted observation cannot reach.
  */
-function mintProducerCapability(evidence: TWLExecutableQualificationEvidence): void {
+interface TWLProducerInvocationRecord {
+	readonly taskId: string
+	readonly sessionId: string
+	readonly predicateId: string
+	readonly predicateDefinitionDigest: string
+	readonly subjectIdentity: TWLExecutableSubjectIdentity
+	readonly harnessDigest: string
+	readonly invocationId: string
+	/** The observed execution class of THIS observation. */
+	readonly outcome: TWLExecutablePredicateOutcome
+	/** The execution authority that started the invocation. */
+	readonly manager: CommandJobManager | undefined
+}
+
+const TWL_PRODUCER_INVOCATIONS = new WeakMap<object, TWLProducerInvocationRecord>()
+
+/**
+ * Mint the producer capability for an observation the trusted producer
+ * actually produced, and record WHAT it is authoritative for.
+ *
+ * It is module-private on purpose: only the producer can mint one. The record
+ * is frozen, so a later mutation of the (exposed) observation object cannot
+ * change what the producer recorded — the record is the producer's own fact.
+ */
+function mintProducerCapability(evidence: TWLExecutableQualificationEvidence, record: TWLProducerInvocationRecord): void {
 	TWL_PRODUCER_CAPABILITIES.add(evidence)
+	TWL_PRODUCER_INVOCATIONS.set(
+		evidence,
+		Object.freeze({
+			...record,
+			subjectIdentity: Object.freeze({ ...record.subjectIdentity }),
+		}),
+	)
 }
 
 /**
@@ -116,6 +155,17 @@ function mintProducerCapability(evidence: TWLExecutableQualificationEvidence): v
  */
 export function hasTrustedProducerCapability(evidence: object): boolean {
 	return TWL_PRODUCER_CAPABILITIES.has(evidence)
+}
+
+/**
+ * The producer-owned record of an observation, or `undefined` when the object
+ * was not created by the trusted producer.
+ *
+ * Only an observation the producer itself minted can be RESUMED, and only its
+ * own record decides what the resumption is about.
+ */
+function readProducerInvocationRecord(evidence: object): TWLProducerInvocationRecord | undefined {
+	return TWL_PRODUCER_INVOCATIONS.get(evidence)
 }
 
 /**
@@ -197,6 +247,50 @@ export function admitAuthorizedExecutablePredicate(taskId: string): TWLAuthorize
 }
 
 /**
+ * ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01, W2):
+ * THE SNAPSHOT'S LIFETIME IS THE INVOCATION'S LIFETIME.
+ *
+ * A snapshot must survive while the authorized invocation is still running:
+ * removing it would delete the very bytes the running runner is reading, and
+ * the invocation would then fail for a reason that has nothing to do with the
+ * subject. So a PENDING observation keeps its snapshot, and the disposer is
+ * released when the SAME invocation reaches a terminal observation.
+ *
+ * The map is keyed by the invocation identity the producer itself started, so
+ * it is not reachable for an invocation the producer did not start.
+ */
+const TWL_PENDING_SNAPSHOT_DISPOSERS = new Map<string, () => void>()
+
+/**
+ * Release the staged snapshot of an observation that has just been produced.
+ *
+ * A terminal observation releases it immediately; a pending one defers the
+ * release until the invocation's terminal observation is consumed.
+ */
+function releaseStagedSnapshot(
+	invocationId: string,
+	snapshot: { dispose(): void },
+	outcome: TWLExecutablePredicateOutcome,
+): void {
+	if (outcome === "pending" && invocationId.length > 0) {
+		TWL_PENDING_SNAPSHOT_DISPOSERS.set(invocationId, () => snapshot.dispose())
+		return
+	}
+	TWL_PENDING_SNAPSHOT_DISPOSERS.delete(invocationId)
+	snapshot.dispose()
+}
+
+/**
+ * Release a PENDING snapshot once its invocation has terminated.
+ */
+function releaseDeferredSnapshot(invocationId: string): void {
+	const disposer = TWL_PENDING_SNAPSHOT_DISPOSERS.get(invocationId)
+	if (disposer === undefined) return
+	TWL_PENDING_SNAPSHOT_DISPOSERS.delete(invocationId)
+	disposer()
+}
+
+/**
  * The inputs the producer needs to evaluate the authorized predicate.
  */
 export interface TWLExecutableProducerInput {
@@ -255,21 +349,29 @@ export async function produceExecutableQualificationEvidence(
 		// evaluate. That is `unavailable`, never a pass.
 		return unavailableEvidence(input, "no_applicable_subject")
 	}
-	const subjectIdentity = computeSubjectIdentity(evaluationRoot)
-	if (subjectIdentity === null) {
-		// The subject or the oracle is unreadable: the predicate CANNOT be
-		// evaluated. That is `unavailable`, never a pass.
+	// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01, W2):
+	// THE SUBJECT IS STAGED INTO A HOST-OWNED EXECUTION SNAPSHOT.
+	//
+	// The predecessor hashed the workspace's subject and then ran the harness
+	// IN THAT SAME MUTABLE WORKSPACE, where the runner discovers the
+	// workspace's own configuration. A zero exit status therefore did not
+	// establish that the AUTHORIZED harness evaluated the IDENTIFIED subject.
+	//
+	// The snapshot is the closed set of inputs the invocation may read, and it
+	// is what the invocation runs in, so the digests below identify the bytes
+	// that are actually executed.
+	const snapshot = stageExecutableQualificationSnapshot(evaluationRoot)
+	if (snapshot === null) {
+		// The subject or the oracle could not be staged: the predicate CANNOT
+		// be evaluated. That is `unavailable`, never a pass.
 		return unavailableEvidence(input, "subject_or_oracle_unreadable")
 	}
-	// ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1 (EQI-03-C1,
-	// W2): the HARNESS the invocation actually executed is part of the
-	// observation, so the consumer can distinguish an observation produced by
-	// the authorized harness from one produced by a substituted harness.
-	const harnessDigest = digestFileBytes(joinPath(evaluationRoot, TWL_EXECUTABLE_PREDICATE_HARNESS_PATH))
-	if (harnessDigest === null) {
-		// The harness is unreadable: the authorized assertions could not have
-		// run, so the predicate is `unavailable` — never a pass.
-		return unavailableEvidence(input, "harness_unreadable")
+	const subjectIdentity = snapshot.subjectIdentity
+	const harnessDigest = snapshot.harnessDigest
+	/** Refuse the evaluation AND discard the staged snapshot. */
+	const deny = (cause: string): TWLExecutableQualificationEvidence => {
+		snapshot.dispose()
+		return unavailableEvidence(input, cause)
 	}
 
 	// THE AUTHORIZED EXPECTATIONS MUST BE THE ONES THE INVOCATION READ.
@@ -284,18 +386,23 @@ export async function produceExecutableQualificationEvidence(
 	// `unavailable` for a root whose expectations are not the authorized
 	// ones. A substituted oracle can therefore never produce a passing
 	// observation at all, rather than merely being rejected downstream.
+	// The expectations compared here are those of the STAGED bytes — the bytes
+	// the invocation will actually read — so the comparison and the execution
+	// cannot disagree: there is no window in which the workspace could be
+	// swapped between the check and the run.
 	if (TWL_TRUSTED_EXPECTATIONS === undefined) {
-		return unavailableEvidence(input, "expectation_not_authorized")
+		return deny("expectation_not_authorized")
 	}
 	if (subjectIdentity.oracleDigest !== TWL_TRUSTED_EXPECTATIONS.oracleDigest) {
-		return unavailableEvidence(input, "expectation_not_authorized")
+		return deny("expectation_not_authorized")
 	}
 	if (harnessDigest !== TWL_TRUSTED_EXPECTATIONS.harnessDigest) {
-		return unavailableEvidence(input, "expectation_not_authorized")
+		return deny("expectation_not_authorized")
 	}
-	const [executable, ...args] = input.predicate.argv
+	const invocation = buildExecutablePredicateInvocation(snapshot.root)
+	const [executable, ...args] = invocation.argv
 	if (typeof executable !== "string" || executable.length === 0) {
-		return unavailableEvidence(input, "predicate_argv_empty")
+		return deny("predicate_argv_empty")
 	}
 
 	let jobId: string
@@ -305,10 +412,11 @@ export async function produceExecutableQualificationEvidence(
 				// A STRUCTURED command: the executable and the argv are passed
 				// directly, with NO shell parsing and NO expansion.
 				command: { command: executable, args },
-				// The invocation runs in the SAME root the subject identity was
-				// computed from, so the argv's relative paths resolve against
-				// exactly the bytes that were hashed.
-				cwd: evaluationRoot,
+				// THE SNAPSHOT IS THE WORKING DIRECTORY. The invocation therefore
+				// reads exactly the staged bytes that were hashed above, and the
+				// runner's explicit `--root` / `--config` pins keep a workspace
+				// configuration out of the execution closure entirely.
+				cwd: invocation.cwd,
 				waitBudgetMs: input.waitBudgetMs,
 				executionDeadlineMs: input.executionDeadlineMs,
 			},
@@ -321,7 +429,7 @@ export async function produceExecutableQualificationEvidence(
 				error instanceof Error ? error.message : String(error)
 			}`,
 		)
-		return unavailableEvidence(input, "invocation_start_failed")
+		return deny("invocation_start_failed")
 	}
 
 	// WAIT FOR THE TERMINAL RESULT through the manager's own observation seam.
@@ -340,7 +448,9 @@ export async function produceExecutableQualificationEvidence(
 	}
 
 	if (terminal === null) {
-		return { ...unavailableEvidence(input, "terminal_observation_unavailable"), invocationId: jobId }
+		const unavailable = unavailableEvidence(input, "terminal_observation_unavailable")
+		snapshot.dispose()
+		return { ...unavailable, invocationId: jobId }
 	}
 
 	// ACT-CLINEMM-CONDITION-BOUND-EXECUTABLE-EVIDENCE-AUTHORITY-01-C1 (EQI-03-C1,
@@ -389,7 +499,26 @@ export async function produceExecutableQualificationEvidence(
 	// the trusted producer can do so, so the consumer can establish
 	// authenticity from object identity rather than from a string the
 	// observation carries.
-	mintProducerCapability(observation)
+	//
+	// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01,
+	// W0): the capability is minted TOGETHER WITH the producer's own record of
+	// the invocation, so a later resumption is bound to the authority that
+	// actually ran it and to the subject that was actually evaluated.
+	mintProducerCapability(observation, {
+		taskId: input.taskId,
+		sessionId: input.sessionId,
+		predicateId: input.predicate.predicateId,
+		predicateDefinitionDigest: input.predicate.definitionDigest,
+		subjectIdentity,
+		harnessDigest,
+		invocationId: jobId,
+		outcome,
+		manager: input.manager,
+	})
+	// The snapshot's lifetime is the INVOCATION's lifetime (see
+	// `releaseStagedSnapshot`): a terminal observation releases it now, a
+	// pending one keeps it until the invocation's terminal result is consumed.
+	releaseStagedSnapshot(jobId, snapshot, outcome)
 	return observation
 }
 
@@ -426,11 +555,59 @@ export async function observeExecutableQualificationInvocation(input: {
 	/** How long to wait for the same invocation's terminal record. */
 	readonly waitBudgetMs: number
 }): Promise<TWLExecutableQualificationEvidence> {
-	const base = input.evidence
-	const invocationId = base.invocationId
-	// An observation with no invocation is not the result of anything and
-	// cannot be resumed.
-	if (typeof invocationId !== "string" || invocationId.length === 0) return base
+	// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01, W0):
+	// A RESUMED OBSERVATION MUST DERIVE ITS AUTHORITY FROM THE PRODUCER.
+	//
+	// The predecessor accepted ANY evidence-shaped object, observed whatever
+	// `invocationId` that object NAMED, spread the object's own fields into a
+	// new observation and minted the producer capability for it. So an
+	// arbitrary object that merely named a genuine, already-successful job id
+	// became a trusted passing observation — the producer authenticated the
+	// JOB but never authenticated the OBSERVATION.
+	//
+	// The authority therefore comes from the producer's own record, and the
+	// caller supplies only WHICH observation it wants resumed:
+	//
+	//   1. the object must be one the producer minted (otherwise there is no
+	//      producer fact to resume, and no authority to transfer);
+	//   2. that observation must still be PENDING (a terminal observation is
+	//      not a lost result, and re-observing it would be a second claim
+	//      about an invocation that already produced its verdict);
+	//   3. the execution authority supplied must be the VERY manager the
+	//      producer started the invocation on (a different manager that
+	//      happens to answer for the same job id is not the authority that
+	//      ran it).
+	//
+	// Every identity below — task, session, predicate, definition, subject,
+	// harness, invocation — is then taken from the producer's record, never
+	// from the caller's object, so mutating an exposed observation cannot
+	// redirect the resumption.
+	const record = readProducerInvocationRecord(input.evidence)
+	if (record === undefined) {
+		return refusedResumption("observation_not_produced_by_trusted_producer")
+	}
+	if (record.outcome !== "pending") {
+		return refusedResumption("observation_is_not_pending")
+	}
+	if (record.manager === undefined || record.manager !== input.manager) {
+		return refusedResumption("invocation_not_owned_by_supplied_manager")
+	}
+	const invocationId = record.invocationId
+	if (typeof invocationId !== "string" || invocationId.length === 0) {
+		return refusedResumption("invocation_identity_missing")
+	}
+
+	/** The producer-owned identity of the resumed observation. */
+	const identity = {
+		taskId: record.taskId,
+		sessionId: record.sessionId,
+		predicateId: record.predicateId,
+		predicateDefinitionDigest: record.predicateDefinitionDigest,
+		subjectIdentity: record.subjectIdentity,
+		harnessDigest: record.harnessDigest,
+		invocationId,
+		producerIdentity: TWL_EXECUTABLE_EVIDENCE_PRODUCER_IDENTITY,
+	} as const
 
 	let terminal: { state: string; exitCode: number | undefined; stdout: string } | null = null
 	try {
@@ -451,7 +628,8 @@ export async function observeExecutableQualificationInvocation(input: {
 		// `unavailable`, never a pass, and it keeps the SAME invocation
 		// identity so the route stays identifiable.
 		return {
-			...base,
+			...identity,
+			evidenceId: `${identity.predicateId}:${identity.taskId}:${invocationId}`,
 			outcome: "unavailable",
 			terminalState: "terminal_observation_unavailable",
 			exitCode: undefined,
@@ -466,14 +644,48 @@ export async function observeExecutableQualificationInvocation(input: {
 	}
 
 	const observation: TWLExecutableQualificationEvidence = {
-		...base,
-		evidenceId: `${base.predicateId}:${base.taskId}:${invocationId}`,
+		...identity,
+		evidenceId: `${identity.predicateId}:${identity.taskId}:${invocationId}`,
 		outcome,
 		exitCode: terminal.exitCode,
 		terminalState: terminal.state,
 	}
-	mintProducerCapability(observation)
+	// The resumed observation is authoritative for the SAME invocation and the
+	// SAME producer-recorded subject. Its own outcome decides whether it may be
+	// resumed again (only a still-running observation may).
+	mintProducerCapability(observation, { ...record, outcome })
+	// A terminal observation ends the invocation, so the snapshot it was
+	// running against is released here.
+	if (outcome !== "pending") releaseDeferredSnapshot(invocationId)
 	return observation
+}
+
+/**
+ * ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01, W0):
+ * A REFUSED RESUMPTION.
+ *
+ * It carries NO identity from the caller's object — not the task, not the
+ * session, not the predicate, not the subject and not the invocation — because
+ * a refused resumption is not the result of anything. It is `unavailable` and
+ * it is deliberately NOT minted, so the consumer can never grant credit for
+ * it.
+ */
+function refusedResumption(cause: string): TWLExecutableQualificationEvidence {
+	Logger.warn(`[TWL] the executable qualification resumption was refused: ${cause}`)
+	return {
+		evidenceId: `unavailable:resumption_refused:${cause}`,
+		taskId: "",
+		sessionId: "",
+		predicateId: "",
+		predicateDefinitionDigest: "",
+		subjectIdentity: { subjectDigest: "", oracleDigest: "" },
+		harnessDigest: "",
+		invocationId: "",
+		producerIdentity: TWL_EXECUTABLE_EVIDENCE_PRODUCER_IDENTITY,
+		outcome: "unavailable",
+		exitCode: undefined,
+		terminalState: cause,
+	}
 }
 
 /**
