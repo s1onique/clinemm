@@ -91,7 +91,7 @@ const SESSION = "session-lqs01c1"
 
 /** A manager double that records exactly the calls the producer makes. */
 interface ManagerDouble {
-	readonly manager: CommandJobManager
+	manager: CommandJobManager
 	startCalls: number
 	statusCalls: number
 	cancelCalls: number
