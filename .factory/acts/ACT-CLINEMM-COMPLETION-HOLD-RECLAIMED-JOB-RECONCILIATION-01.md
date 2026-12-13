@@ -186,8 +186,102 @@ RED_REPRODUCED=false
 CAUSAL_HYPOTHESIS=DISCRIMINATED
 REAL_PRODUCTION_SEAM=ESTABLISHED
 ORIGINAL_INCIDENT_MECHANISM=UNPROVEN
-LIVE_QUALIFICATION=NOT_APPLICABLE_NO_REPAIR
+
+## W7 — Qualification and delivery
+
+**Committed subject:** `f9972b848e07234636b5d2d3a9ffabd17e78fa01`
+(tree `614ad0934f5fd2826225425e05f8bc89400792ad`), parent `3290aeabb`.
+**Production delta: NONE.** The commit contains only two ACT-owned artifacts —
+the canonical ACT document and one new test file. Every production file is
+byte-identical to `ENTRY_HEAD`.
+
+### Focused engineering qualification (`FOCUSED_ENGINEERING_QUALIFICATION=PASS`)
+
+| Suite | Files | Tests | Result |
+| --- | --- | --- | --- |
+| CHRJ-01 settlement conservation | 1 | 6 | `6 passed` |
+| `orphaned-observation-authority01.ooa01` | 1 | 4 | `passed` |
+| `orphaned-observation-authority02.ooa02` | 1 | 4 | `passed` |
+| `durable-job-observation01.djo01-w2` | 1 | 18 | `passed` |
+| `durable-job-observation01.djo01-w3` | 1 | 5 | `passed` |
+| **Total incumbent conservation re-run** | 4 | 31 | `31 passed (31)` |
+
+Lint/format: `biome check --config-path ./biome.jsonc --diagnostic-level=error`
+on the new file → `Checked 1 file … No fixes applied` (clean after one
+`--write` formatting pass). The pre-commit hook also ran biome on staged files
+and gitleaks (`no leaks found`).
+
+`git diff --check` → clean.
+
+### Absolute canonical gate — honest classification
+
+| Gate | Result |
+| --- | --- |
+| `apps/vscode` `tsc --noEmit -p tsconfig.json` | **PASS** (`TSC_EXIT=0`, exitCode 0, tracked job `cmd_mxlwncjsldgi51dz`) |
+| `apps/vscode` `bun run check-types` (protos + compat + webview) | **NOT RUN** |
+| repo-wide `bun run types` / `bun run check` | **NOT RUN** (baseline unmeasured) |
+
+```text
+ABSOLUTE_CANONICAL_GATE=APPS_VSCODE_TSC_PASS_FULL_GATE_NOT_RUN
+ACT_OWNED_REGRESSIONS=NONE
+BASELINE_FAILURES=NOT_MEASURED
+FOCUSED_ENGINEERING_QUALIFICATION=PASS
 ```
+
+The full canonical gate was not run and no baseline-failure inventory was
+produced; this is reported as a limitation, not as a passing absolute gate.
+
+### Conservation ledger (§12)
+
+Because the delta contains **no production change**, every authority below is
+structurally unchanged by construction; the entries marked *executably
+conserved* are also covered by a green witness.
+
+| Authority | Status |
+| --- | --- |
+| COMMAND_ADMISSION_AUTHORITY | UNCHANGED_STRUCTURALLY |
+| COMMAND_EXECUTION_CONTAINMENT | UNCHANGED_AND_EXECUTABLY_CONSERVED (RJ-01, RJ-05, djo01) |
+| SPAWN_FAILURE_CLASSIFICATION | UNCHANGED_AND_EXECUTABLY_CONSERVED (RJ-02) |
+| TERMINAL_OUTCOME_PUBLICATION | UNCHANGED_AND_EXECUTABLY_CONSERVED (CP-01, RJ-05) |
+| OUTPUT_RETENTION_BOUND | UNCHANGED_AND_EXECUTABLY_CONSERVED (`maxTerminalJobs=1` real eviction) |
+| TERMINAL_METADATA_RETENTION_BOUND | UNCHANGED_AND_EXECUTABLY_CONSERVED (RJ-05) |
+| DURABLE_JOB_CUSTODY | UNCHANGED_STRUCTURALLY (djo01-w2/w3 green; production store still unbound) |
+| COMMAND_STATUS_WAIT_BOUND | UNCHANGED_STRUCTURALLY |
+| COMMAND_CANCELLATION_AUTHORITY | UNCHANGED_AND_EXECUTABLY_CONSERVED (RJ-01) |
+| OUTSTANDING_OBSERVATION_ACCOUNTING | UNCHANGED_AND_EXECUTABLY_CONSERVED (RJ-01/RJ-03/RJ-04) |
+| COMPLETION_AUTHORITY | UNCHANGED_AND_EXECUTABLY_CONSERVED (RJ-04, RJ-05) |
+| TASK_WORK_LEDGER_ALLOCATION | UNCHANGED_STRUCTURALLY |
+| TASK_WORK_LEDGER_SETTLEMENT | UNCHANGED_STRUCTURALLY |
+| EXECUTABLE_QUALIFICATION_AUTHORITY | **UNPROVEN** — §8.4 verification-conservation case not executed |
+| SEMANTIC_ATTESTATION_AUTHORITY | UNCHANGED_STRUCTURALLY |
+| OPERATOR_STOP_AUTHORITY | **UNPROVEN** — AC30 not executed |
+| HOST_RESUMABLE_PHASE_AUTHORITY | UNCHANGED_STRUCTURALLY |
+| SESSION_RUN_EPOCH_IDENTITY | UNCHANGED_STRUCTURALLY (H5 unproven) |
+| RESTART_FAIL_CLOSED | UNCHANGED_STRUCTURALLY |
+| CONTINUATION_CONSERVATION | UNCHANGED_STRUCTURALLY |
+| TASK_GLOBAL_INFERENCE_AUTHORITY | UNCHANGED_STRUCTURALLY |
+| STAGNATION_THRESHOLD_5 / EPISODE_RECOVERY_LIMIT_2 / RUN_RECOVERY_LIMIT_4 | UNCHANGED_STRUCTURALLY |
+| SPM01_AUTHORITY_RETIREMENT | UNCHANGED_STRUCTURALLY |
+| PROVIDER_CAPTURE_SUMMARY_DEFAULT | UNCHANGED_STRUCTURALLY |
+| TEMPORARY_DIAGNOSTICS_POLICY | UNCHANGED_STRUCTURALLY (zero diagnostics added) |
+| OPERATOR_VSIX_OWNERSHIP | PRESERVED — no VSIX built, packaged, installed or launched |
+
+### Residue
+
+| Class | Finding |
+| --- | --- |
+| P0 | none |
+| P1 | none (no repair was authorized; no defect reproduced) |
+| P2 | `§8.4` verification-conservation and `AC30` operator-stop were not exercised because no repair existed to qualify; `H5` (cross-generation identity) and `H9` (settled-ledger allocation) remain UNPROVEN |
+
+### Operator handoff
+
+No VSIX is produced. There is no production repair to dogfood.
+`LIVE_QUALIFICATION=NOT_APPLICABLE_NO_REPAIR`. If the operator can supply the
+historical record for `cmd_mxlrkn1sp21s5ypq` (owner session/task, containment
+verdict, terminalization path), the exact mechanism could be established and the
+W2 blocker reconsidered; until then the historical causality stays UNPROVEN.
+
 
 
 
