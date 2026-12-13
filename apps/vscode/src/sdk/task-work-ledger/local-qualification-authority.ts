@@ -37,6 +37,7 @@ import type { TaskWorkLedgerCoordinator } from "./coordinator"
 import {
 	consumeLocalWorkingCopyQualification,
 	hasAuthorizedLocalCheckCapability,
+	observeLocalSourceSubject,
 	TWL_LOCAL_QUALIFICATION_PRODUCER_IDENTITY,
 	TWL_LOCAL_QUALIFICATION_SCHEME,
 	type TWLAuthorizedLocalCheck,
@@ -205,6 +206,12 @@ export interface TWLLocalQualificationConsumptionRequest {
 	/** The run-scoped receipt the local producer minted. */
 	readonly receipt: TWLLocalQualificationReceipt
 	readonly workspaceRoot: string
+	/**
+	 * The assurance the consuming contract demands. A contract that requires
+	 * ISOLATED committed-subject execution is REFUSED rather than silently
+	 * satisfied by local evidence.
+	 */
+	readonly requiredAssurance?: TWLLocalAssuranceRequirement
 }
 
 /** Why a consumption produced no qualification. */
@@ -219,6 +226,48 @@ export type TWLLocalConsumptionRefusalReason =
 export type TWLLocalQualificationConsumptionOutcome =
 	| { readonly kind: "accepted"; readonly qualificationStatus: "satisfied" }
 	| { readonly kind: "refused"; readonly reason: TWLLocalConsumptionRefusalReason; readonly detail?: string }
+
+/** The outcome of a staleness revocation check. */
+export interface TWLLocalQualificationRevocation {
+	/** Whether the recorded authority was withdrawn because it no longer applies. */
+	readonly revoked: boolean
+	/** Why it was withdrawn, or why it was kept. */
+	readonly reason: "subject_advanced" | "still_applicable" | "revocation_refused" | "source_unavailable"
+}
+
+/**
+ * WITHDRAW a recorded local qualification whose subject has ADVANCED.
+ *
+ * The kernel records the authority an invocation established; a later edit or
+ * commit does not retract it by itself. This is the host-side applicability
+ * re-check, mirroring the incumbent isolated path: if the LIVE subject is no
+ * longer the subject the pass applied to, the CURRENT authority is cleared
+ * (the historical record is conserved) so completion is refused again.
+ */
+export async function revokeStaleBoundLocalQualification(input: {
+	readonly coordinator: TaskWorkLedgerCoordinator
+	readonly binding: TWLLocalQualificationBinding
+	readonly receipt: TWLLocalQualificationReceipt
+}): Promise<TWLLocalQualificationRevocation> {
+	const check = resolveBoundLocalCheck(input.binding)
+	if (check === null || !hasLocalQualificationBindingCapability(input.binding)) {
+		return Object.freeze({ revoked: false, reason: "still_applicable" })
+	}
+	const recorded = input.receipt.postSource
+	if (recorded === null) return Object.freeze({ revoked: false, reason: "source_unavailable" })
+
+	const current = observeLocalSourceSubject(input.binding.workspaceRoot, check.relevantPaths)
+	if (current === null) return Object.freeze({ revoked: false, reason: "source_unavailable" })
+	if (current.subjectDigest === recorded.subjectDigest) {
+		return Object.freeze({ revoked: false, reason: "still_applicable" })
+	}
+
+	const outcome = await input.coordinator.invalidateQualificationEvidence("local_subject_advanced")
+	if (outcome.kind === "refused" || outcome.kind === "commit_failed") {
+		return Object.freeze({ revoked: false, reason: "revocation_refused" })
+	}
+	return Object.freeze({ revoked: true, reason: "subject_advanced" })
+}
 
 /**
  * Consume ONE genuine local pass receipt through the INCUMBENT completion
@@ -257,7 +306,7 @@ export async function consumeBoundLocalQualification(
 		sessionId: request.binding.sessionId,
 		workspaceRoot: request.binding.workspaceRoot,
 		check,
-		requiredAssurance: "LOCAL_ENGINEERING_CHECK",
+		requiredAssurance: request.requiredAssurance ?? "LOCAL_ENGINEERING_CHECK",
 	})
 	if (!consumption.accepted) {
 		return { kind: "refused", reason: consumption.reason, detail: consumption.detail }
