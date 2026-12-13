@@ -507,6 +507,23 @@ export function buildTaskWorkLedgerTool(
 			'"attest_completion" states a bounded, evidence-backed completion account for an item whose authorized ' +
 			"condition is SEMANTIC (only available when the host policy authorizes semantic attestation and the item " +
 			"is declared semantic — a host-verification obligation can never be attested). " +
+			// ACT-CLINEMM-AUTOMATIC-CONDITIONAL-OBLIGATION-SETTLEMENT-01-C1 (W0/W5):
+			// THE LAZY-ACTIVATION CONTRACT, carried by the EXISTING tool-description
+			// boundary — the same boundary the knowledge affordance already uses, and
+			// the reason it is NOT restated in the bounded request injection.
+			//
+			// W0 established that the ledger needs NO conditional-obligation
+			// mechanism: an obligation whose applicability is unknown must simply not
+			// exist yet. What was missing was the STATEMENT of that lifecycle to the
+			// model, which is exactly what this sentence is — no new operation, no
+			// new argument, no new authority, and no attestation authority the
+			// effective completion policy does not already grant.
+			"Create obligations LAZILY: define an investigation obligation by its investigation deliverable (its " +
+			"committed outcome is REPRODUCED, NOT_REPRODUCED or CAPTURE_INSUFFICIENT), and create repair obligations " +
+			"only after positive reproduction has been established. A negative investigation is a truthful terminal " +
+			"result, not a failed execution, and it closes without any manual disposition. Never pre-commit repair " +
+			"work whose applicability is unknown: it becomes mandatory, selectable work before anyone knows whether " +
+			"it applies. " +
 			"ARGUMENTS ARE PER OPERATION — inspect: none (optional `itemId` to scope the subtree; optional " +
 			"`complete: true` to retrieve the UNTRUNCATED objective, item titles and authorized completion " +
 			"conditions); propose_breakdown: parentItemId, items; select: itemId; " +
@@ -1080,8 +1097,7 @@ async function runLedgerProposal(
 				// commits, so a duplicate request no longer has it. The truthful
 				// answer for an already-disposed obligation is the KERNEL's own
 				// duplicate outcome — never a claim that the operator refused.
-				const currentState =
-					coordinator.model().items.find((candidate) => candidate.itemId === itemId)?.state ?? null
+				const currentState = coordinator.model().items.find((candidate) => candidate.itemId === itemId)?.state ?? null
 				if (currentState === "verified" || currentState === "attested" || currentState === "withdrawn") {
 					return {
 						ok: false,

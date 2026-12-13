@@ -22,12 +22,6 @@ module Domain exposing
     , InvalidateQualificationEvidencePayload
     , Attestation
     , AttestEvidence
-    , ConditionalApplicability
-    , ConditionalApplicabilityCondition(..)
-    , SettleConditionalPayload
-    , conditionalApplicabilityConditionName
-    , conditionalSettlementStateFor
-    , ConditionalSettlementState(..)
     , LedgerStatus(..)
     , TerminalDisposition(..)
     , QuantumDisposition(..)
@@ -544,11 +538,6 @@ type alias WorkItem =
     , expiryCount : Int
     , renewalCount : Int
     , renewalPending : Bool
-    -- ACT-CLINEMM-AUTOMATIC-CONDITIONAL-OBLIGATION-SETTLEMENT-01 (ACOS-01,
-    -- W2): the IMMUTABLE conditional-applicability declaration, set at CREATION
-    -- and never mutated by any transition. `Nothing` means a MANDATORY
-    -- obligation, which the automatic settlement path can never touch.
-    , conditionalOn : Maybe ConditionalApplicability
     }
 
 
@@ -563,12 +552,6 @@ type alias ItemSpec =
     , verificationCondition : Maybe String
     , nextAction : Maybe String
     , assuranceRequirement : AssuranceRequirement
-    -- ACT-CLINEMM-AUTOMATIC-CONDITIONAL-OBLIGATION-SETTLEMENT-01 (ACOS-01,
-    -- W2): conditionality is DECLARED here, at creation. It is the single
-    -- machine-readable distinction between a mandatory obligation and a
-    -- conditional one, and it is never inferred from a title, a condition
-    -- string or any naming convention.
-    , conditionalOn : Maybe ConditionalApplicability
     }
 
 
@@ -644,15 +627,6 @@ type Msg
     -- whose applicability has been lost. Like `RecordQualificationEvidence`,
     -- there is deliberately NO model-facing operation that maps to it.
     | InvalidateQualificationEvidence InvalidateQualificationEvidencePayload
-    -- ACT-CLINEMM-AUTOMATIC-CONDITIONAL-OBLIGATION-SETTLEMENT-01 (ACOS-01,
-    -- W3): THE AUTOMATIC CONDITIONAL SETTLEMENT TRANSITION.
-    --
-    -- It is a PURE kernel decision computed from committed state (the item's
-    -- immutable applicability declaration and the prerequisite's committed host
-    -- receipts). It needs no model invocation and no operator confirmation, and
-    -- it withdraws ONLY an explicitly conditional obligation whose trigger was
-    -- conclusively not established — never mandatory work.
-    | SettleConditional SettleConditionalPayload
 
 
 type alias InitPayload =
@@ -803,139 +777,6 @@ type alias CancelPayload =
     }
 
 
-{-| ACT-CLINEMM-AUTOMATIC-CONDITIONAL-OBLIGATION-SETTLEMENT-01 (ACOS-01, W2/W3).
-
-THE MACHINE-READABLE CONDITIONAL APPLICABILITY CONTRACT.
-
-An obligation that MUST be committed before its applicability is known carries
-`conditionalOn = Just prerequisiteItemId`. That is the ONLY way conditionality
-enters the ledger: it is declared on the item SPEC at CREATION, it is immutable
-thereafter, and no operation can add, remove or relax it. A model therefore
-cannot retrospectively downgrade a mandatory obligation, and no free-text title,
-account, prompt or naming convention is ever consulted.
-
-`ConditionalApplicabilityCondition` names the ACCEPTED TRIGGERING OUTCOME — the
-authoritative host outcome that decides applicability. It is a closed sum, so
-the authority is a machine value, never prose.
-
-Settlement reads the PREREQUISITE's COMMITTED receipts:
-
-  - a host observation with verdict `verified`  => APPLICABLE (the conditional
-    work is real work and stays outstanding);
-  - a host observation with verdict `unverified` => CONCLUSIVELY INAPPLICABLE
-    (the authorized bounded experiment did NOT establish the trigger, so the
-    conditional obligation is withdrawn through the existing withdrawal
-    semantics — conserving its condition, checkpoint, evidence and receipts);
-  - `unavailable`, no receipt, or a prerequisite that is not dispositioned =>
-    UNCERTAIN: nothing is withdrawn and the obligation stays outstanding.
-
-`NOT_REPRODUCED` is an authoritative result of a bounded experiment; it is NOT
-a universal claim of absence, and it never authorizes production repair. Nothing
-here interprets stagnation, execution denial or budget exhaustion as proof of
-inapplicability.
--}
-type alias ConditionalApplicability =
-    { prerequisiteItemId : String
-    , condition : ConditionalApplicabilityCondition
-    }
-
-
-{-| The closed set of accepted triggering outcomes. `TriggerReproduced` means
-the conditional work applies when the prerequisite's authorized experiment
-POSITIVELY established the trigger and does not apply when the experiment
-conclusively failed to establish it.
--}
-type ConditionalApplicabilityCondition
-    = TriggerReproduced
-
-
-conditionalApplicabilityConditionName : ConditionalApplicabilityCondition -> String
-conditionalApplicabilityConditionName condition =
-    case condition of
-        TriggerReproduced ->
-            "reproduced"
-
-
-{-| The SETTLEMENT DECISION for one conditional obligation, computed purely from
-committed state. `NotConditional` is returned for every ordinary obligation, so
-the automatic path can never touch mandatory work.
--}
-type ConditionalSettlementState
-    = NotConditional
-    | Applicable
-    | ConclusivelyInapplicable
-    | Uncertain
-
-
-{-| THE PURE SETTLEMENT PROJECTION.
-
-This is the whole applicability mechanism. It consults ONLY committed state:
-the item's own immutable `conditionalOn` declaration and the prerequisite's
-committed receipts. It performs no inference of its own and needs no model turn.
--}
-conditionalSettlementStateFor : Model -> WorkItem -> ConditionalSettlementState
-conditionalSettlementStateFor model item =
-    case item.conditionalOn of
-        Nothing ->
-            NotConditional
-
-        Just applicability ->
-            case findItem applicability.prerequisiteItemId model of
-                Nothing ->
-                    -- The prerequisite is not a real committed obligation, so
-                    -- applicability cannot be established. Preserve uncertainty.
-                    Uncertain
-
-                Just prerequisite ->
-                    case applicability.condition of
-                        TriggerReproduced ->
-                            reproducedTriggerState prerequisite
-
-
-{-| Resolve `TriggerReproduced` from the prerequisite's COMMITTED receipts.
-
-Only a HOST observation carries outcome authority: `AssertedByModel`,
-`InferredFromCommandExit` and `InferredFromStructure` are never treated as an
-authoritative reproduction result, because none of them is an executable
-observation and none of them is trusted.
-
-The most recent host observation decides. Absence of one is UNCERTAIN, which
-preserves the obligation exactly as it stands.
--}
-reproducedTriggerState : WorkItem -> ConditionalSettlementState
-reproducedTriggerState prerequisite =
-    case
-        List.filter (\receipt -> receipt.source == VerifiedByHostObservation) prerequisite.receipts
-            |> List.sortBy .revision
-            |> List.reverse
-            |> List.head
-    of
-        Nothing ->
-            Uncertain
-
-        Just receipt ->
-            case receipt.verdict of
-                VerdictVerified ->
-                    Applicable
-
-                VerdictUnverified ->
-                    ConclusivelyInapplicable
-
-                VerdictUnavailable ->
-                    Uncertain
-
-
-{-| The host-to-kernel settlement request. `expectRevision` makes it
-concurrency-safe: a stale settlement is refused rather than applied to a model
-it does not describe, so duplicate or foreign processing cannot alias.
--}
-type alias SettleConditionalPayload =
-    { expectRevision : Int
-    , itemId : String
-    }
-
-
-
 
 -- ---------------------------------------------------------------------------
 -- Predicted effects (never executed by the kernel)
@@ -1009,11 +850,6 @@ type Violation
     | AttestationAccountRequired String
     | AttestationEvidenceUnresolved String
     | DuplicateAttestation String
-    -- ACT-CLINEMM-AUTOMATIC-CONDITIONAL-OBLIGATION-SETTLEMENT-01 (ACOS-01, W3):
-    -- the automatic conditional path was asked to settle an obligation that was
-    -- not declared conditional at creation. It is refused, so no mandatory
-    -- obligation can ever be withdrawn by automatic settlement.
-    | MandatoryObligationNotConditional String
 
 
 

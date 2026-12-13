@@ -52,7 +52,6 @@ itemSpec itemId dependencies =
     , verificationCondition = Just ("exists:evidence/" ++ itemId ++ ".md")
     , nextAction = Nothing
     , assuranceRequirement = RequireHostVerification
-    , conditionalOn = Nothing
     }
 
 
@@ -65,7 +64,6 @@ childSpec itemId parentItemId =
     , verificationCondition = Just ("exists:evidence/" ++ itemId ++ ".md")
     , nextAction = Nothing
     , assuranceRequirement = RequireHostVerification
-    , conditionalOn = Nothing
     }
 
 

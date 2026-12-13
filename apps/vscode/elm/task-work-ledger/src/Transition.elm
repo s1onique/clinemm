@@ -127,11 +127,6 @@ step msg model =
         InvalidateQualificationEvidence payload ->
             invalidateQualificationEvidence payload model
 
-        -- ACT-CLINEMM-AUTOMATIC-CONDITIONAL-OBLIGATION-SETTLEMENT-01 (ACOS-01,
-        -- W3): the PURE automatic conditional settlement decision.
-        SettleConditional payload ->
-            settleConditional payload model
-
 
 
 -- ---------------------------------------------------------------------------
@@ -238,117 +233,6 @@ invalidateQualificationEvidence payload model =
                                 }
                         )
             )
-
-{-| ACT-CLINEMM-AUTOMATIC-CONDITIONAL-OBLIGATION-SETTLEMENT-01 (ACOS-01, W3).
-
-THE PURE AUTOMATIC CONDITIONAL SETTLEMENT TRANSITION.
-
-WHAT IT DOES
-
-For an explicitly conditional obligation it applies the incumbent settlement
-semantics according to the committed outcome of its prerequisite:
-
-  - `Applicable` — the trigger WAS established, so the conditional work is real
-    work and nothing is settled here: it stays outstanding and the model must
-    still engineer it.
-  - `ConclusivelyInapplicable` — the authorized bounded experiment did NOT
-    establish the trigger, so the conditional obligation is WITHDRAWN through
-    the EXISTING withdrawal semantics: `state = Withdrawn`, the reason is
-    recorded, the pending request identity is consumed, execution ownership is
-    released, and every checkpoint, evidence reference, receipt and charged
-    round is CONSERVED. It is `Withdrawn`, never `Verified` / `Attested`.
-  - `Uncertain` — applicability cannot be established (no host receipt yet, an
-    `unavailable` verdict, a missing prerequisite). NOTHING is changed: the
-    obligation keeps its exact committed state.
-
-WHAT IT REFUSES
-
-  - a MANDATORY obligation (`conditionalOn = Nothing`) is NEVER touched. There
-    is no path from this transition to arbitrary mandatory withdrawal;
-  - a non-active ledger (uninitialized or terminal) is frozen;
-  - a stale `expectRevision` is refused, so a settlement computed against an
-    older model cannot alias onto a newer one;
-  - an already-dispositioned item is refused (a duplicate outcome settles
-    nothing twice).
-
-No model invocation and no operator confirmation is required or consulted.
--}
-settleConditional : SettleConditionalPayload -> Model -> Result Violation ( Model, Effect )
-settleConditional payload model =
-    requireActive model
-        |> Result.andThen (requireRevision payload.expectRevision)
-        |> Result.andThen
-            (\m ->
-                case findItem payload.itemId m of
-                    Nothing ->
-                        Err (UnknownItem payload.itemId)
-
-                    Just item ->
-                        if item.conditionalOn == Nothing then
-                            -- A mandatory obligation may never be settled by the
-                            -- automatic conditional path.
-                            Err (MandatoryObligationNotConditional payload.itemId)
-
-                        else if isDisposed item.state then
-                            -- Idempotency: a duplicate settlement request changes
-                            -- nothing and never creates a second disposition.
-                            Err (ItemNotEligible payload.itemId)
-
-                        else
-                            case conditionalSettlementStateFor m item of
-                                ConclusivelyInapplicable ->
-                                    Ok
-                                        ( updateItem payload.itemId
-                                            (\target ->
-                                                { target
-                                                    | state = Withdrawn
-                                                    , withdrawalReason = Just (conditionalWithdrawalReason target)
-                                                    , pendingRequestRevision = Nothing
-                                                    , updatedRevision = m.revision + 1
-                                                }
-                                            )
-                                            (clearActive payload.itemId m)
-                                        , NoEffect
-                                        )
-                                        |> Result.map (\( next, _ ) -> advance "settle_conditional" next)
-
-                                Applicable ->
-                                    -- Applicable work is genuine work: leave it
-                                    -- outstanding for execution.
-                                    Ok ( m, NoEffect )
-
-                                Uncertain ->
-                                    -- Preserve the obligation exactly as it is.
-                                    Ok ( m, NoEffect )
-
-                                NotConditional ->
-                                    -- Unreachable (guarded above); kept explicit so
-                                    -- no mandatory obligation can ever slip through.
-                                    Err (MandatoryObligationNotConditional payload.itemId)
-            )
-
-
-{-| The conserved, machine-readable reason a conditional obligation was settled.
-
-It names the authoritative OUTCOME basis and explicitly denies the two claims
-that must never be inferred from a bounded negative result.
--}
-conditionalWithdrawalReason : WorkItem -> String
-conditionalWithdrawalReason item =
-    case item.conditionalOn of
-        Just applicability ->
-            "conditional_trigger_not_established: prerequisite \""
-                ++ applicability.prerequisiteItemId
-                ++ "\" reported "
-                ++ conditionalApplicabilityConditionName applicability.condition
-                ++ "=not_established under an authorized host observation; "
-                ++ "the bounded experiment did not establish the trigger; "
-                ++ "universal absence is NOT claimed and production repair is NOT authorized"
-
-        Nothing ->
-            "conditional_trigger_not_established"
-
-
 
 
 {-| An active ledger: initialized and not terminally disposed.
@@ -567,9 +451,6 @@ rootItem parent revision assurance =
     , expiryCount = 0
     , renewalCount = 0
     , renewalPending = False
-    -- The ROOT obligation is the user's task condition. It is MANDATORY: the
-    -- automatic conditional settlement path can never withdraw it.
-    , conditionalOn = Nothing
     }
 
 
@@ -599,11 +480,6 @@ buildItem revision spec =
     , expiryCount = 0
     , renewalCount = 0
     , renewalPending = False
-    -- ACT-CLINEMM-AUTOMATIC-CONDITIONAL-OBLIGATION-SETTLEMENT-01 (ACOS-01,
-    -- W2): the CREATION-TIME conditionality declaration. Nothing else in the
-    -- kernel ever writes this field, so a mandatory obligation can never become
-    -- conditional later.
-    , conditionalOn = spec.conditionalOn
     }
 
 
@@ -2181,9 +2057,6 @@ violationName violation =
 
         DuplicateAttestation _ ->
             "duplicate_attestation"
-
-        MandatoryObligationNotConditional _ ->
-            "mandatory_obligation_not_conditional"
 
 
 holdReasonName : HoldReason -> String

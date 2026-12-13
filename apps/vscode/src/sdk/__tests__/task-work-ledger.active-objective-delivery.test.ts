@@ -627,6 +627,16 @@ describe("W1/W2 — an UNDECOMPOSED ROOT is told the decomposition opportunity",
 		expect(text).toContain("inspect")
 		// (4) The leaf-oriented instruction is NOT what an undecomposed root is told.
 		expect(text).not.toContain("finish it before starting anything else")
+		// (5) ACT-CLINEMM-AUTOMATIC-CONDITIONAL-OBLIGATION-SETTLEMENT-01-C1: the
+		//     LAZY-ACTIVATION contract is carried by the INCUMBENT tool-description
+		//     boundary (the one place this codebase keeps operation guidance), not
+		//     by the bounded request injection. The model is told to define the
+		//     investigation by its deliverable and to create repair work only after
+		//     positive reproduction.
+		const description = String(attached.tool.description ?? "")
+		expect(description).toContain("LAZILY")
+		expect(description).toMatch(/create repair obligations only after positive reproduction/)
+		expect(description).toMatch(/REPRODUCED, NOT_REPRODUCED or CAPTURE_INSUFFICIENT/)
 
 		// The schema really does define the advertised operation.
 		const operationEnum = attached.tool.inputSchema.properties.operation.enum as string[]

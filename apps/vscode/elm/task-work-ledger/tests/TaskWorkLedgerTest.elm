@@ -39,9 +39,6 @@ itemSpec itemId dependencies =
     -- keeps the STRICT default (`RequireHostVerification`) so no pre-existing
     -- witness is silently widened to semantic attestation.
     , assuranceRequirement = RequireHostVerification
-    -- ACOS-01: `Nothing` is a MANDATORY obligation. The fixture never declares
-    -- conditionality, so every incumbent witness keeps its exact semantics.
-    , conditionalOn = Nothing
     }
 
 
@@ -239,7 +236,6 @@ childSpec itemId parentItemId =
     , nextAction = Nothing
     -- Same strict default as `itemSpec` (schema v3 assurance requirement).
     , assuranceRequirement = RequireHostVerification
-    , conditionalOn = Nothing
     }
 
 

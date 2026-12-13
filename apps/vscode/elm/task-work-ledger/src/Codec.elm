@@ -194,45 +194,7 @@ encodeWorkItem item =
         , ( "expiryCount", Encode.int item.expiryCount )
         , ( "renewalCount", Encode.int item.renewalCount )
         , ( "renewalPending", Encode.bool item.renewalPending )
-        -- ACT-CLINEMM-AUTOMATIC-CONDITIONAL-OBLIGATION-SETTLEMENT-01 (ACOS-01,
-        -- W2): the immutable conditional-applicability declaration, emitted
-        -- UNCONDITIONALLY (as `null` when the obligation is mandatory) so the
-        -- host-facing model projection always states which obligations the
-        -- automatic settlement path may touch.
-        , ( "conditionalOn", encodeMaybe encodeConditionalApplicability item.conditionalOn )
         ]
-
-
-{-| ACT-CLINEMM-AUTOMATIC-CONDITIONAL-OBLIGATION-SETTLEMENT-01 (ACOS-01, W2):
-the wire shape of the conditional-applicability declaration.
--}
-encodeConditionalApplicability : ConditionalApplicability -> Value
-encodeConditionalApplicability applicability =
-    Encode.object
-        [ ( "prerequisiteItemId", Encode.string applicability.prerequisiteItemId )
-        , ( "condition", Encode.string (conditionalApplicabilityConditionName applicability.condition) )
-        ]
-
-
-decodeConditionalApplicabilityCondition : Decoder ConditionalApplicabilityCondition
-decodeConditionalApplicabilityCondition =
-    Decode.field "condition" Decode.string
-        |> Decode.andThen
-            (\raw ->
-                case raw of
-                    "reproduced" ->
-                        Decode.succeed TriggerReproduced
-
-                    _ ->
-                        Decode.fail ("unrecognised conditional applicability condition: " ++ raw)
-            )
-
-
-decodeConditionalApplicability : Decoder ConditionalApplicability
-decodeConditionalApplicability =
-    Decode.map2 ConditionalApplicability
-        (Decode.field "prerequisiteItemId" Decode.string)
-        decodeConditionalApplicabilityCondition
 
 
 encodeModel : Model -> Value
@@ -492,9 +454,6 @@ violationLabel violation =
 
         DuplicateAttestation attestationId ->
             "duplicate_attestation:" ++ attestationId
-
-        MandatoryObligationNotConditional itemId ->
-            "mandatory_obligation_not_conditional:" ++ itemId
 
         TerminalLedgerFrozen disposition ->
             "terminal_ledger_frozen:" ++ disposition
@@ -1158,8 +1117,8 @@ decodeItemTail tracking =
         (decodeItemAllocation tracking)
 
 
-assembleItem : ItemHead -> ItemBody -> ItemTail -> Maybe ConditionalApplicability -> WorkItem
-assembleItem head body tail conditionalOn =
+assembleItem : ItemHead -> ItemBody -> ItemTail -> WorkItem
+assembleItem head body tail =
     { itemId = head.itemId
     , parentItemId = head.parentItemId
     , title = head.title
@@ -1184,24 +1143,12 @@ assembleItem head body tail conditionalOn =
     , expiryCount = tail.allocation.expiryCount
     , renewalCount = tail.allocation.renewalCount
     , renewalPending = tail.allocation.renewalPending
-    , conditionalOn = conditionalOn
     }
-
-
-{-| The immutable conditional declaration of a committed item. Absent is a
-MANDATORY obligation, so a historical snapshot keeps its exact earlier meaning.
--}
-decodeItemConditional : Decoder (Maybe ConditionalApplicability)
-decodeItemConditional =
-    Decode.oneOf
-        [ Decode.maybe (Decode.field "conditionalOn" decodeConditionalApplicability)
-        , Decode.succeed Nothing
-        ]
 
 
 decodeItem : Bool -> Decoder WorkItem
 decodeItem tracking =
-    Decode.map4 assembleItem decodeItemHead decodeItemBody (decodeItemTail tracking) decodeItemConditional
+    Decode.map3 assembleItem decodeItemHead decodeItemBody (decodeItemTail tracking)
 
 
 decodeParent : Decoder ParentAuthority
@@ -1761,7 +1708,7 @@ assembleModel head body tail evidence authority =
 
 decodeItemSpec : Decoder ItemSpec
 decodeItemSpec =
-    Decode.map8 ItemSpec
+    Decode.map7 ItemSpec
         (Decode.field "itemId" Decode.string)
         (Decode.maybe (Decode.field "parentItemId" Decode.string))
         (Decode.field "title" Decode.string)
@@ -1773,15 +1720,6 @@ decodeItemSpec =
         (Decode.maybe (Decode.field "verificationCondition" Decode.string))
         (Decode.maybe (Decode.field "nextAction" Decode.string))
         decodeOptionalAssurance
-        -- ACT-CLINEMM-AUTOMATIC-CONDITIONAL-OBLIGATION-SETTLEMENT-01 (ACOS-01,
-        -- W2): the creation-time conditionality declaration. Absent means a
-        -- MANDATORY obligation, so an unmodified proposal keeps its exact
-        -- earlier semantics.
-        (Decode.oneOf
-            [ Decode.maybe (Decode.field "conditionalOn" decodeConditionalApplicability)
-            , Decode.succeed Nothing
-            ]
-        )
 
 
 decodeItemSpecs : Decoder (List ItemSpec)
@@ -2042,17 +1980,6 @@ decoder =
                             (Decode.field "itemId" Decode.string)
                             (Decode.field "reason" Decode.string)
                             |> Decode.map WithdrawItem
-
-                    -- ACT-CLINEMM-AUTOMATIC-CONDITIONAL-OBLIGATION-SETTLEMENT-01
-                    -- (ACOS-01, W3): the HOST-to-KERNEL automatic conditional
-                    -- settlement request. There is deliberately NO model-facing
-                    -- tool operation that maps to it: applicability is decided
-                    -- from committed state, never asserted by a model turn.
-                    "settle_conditional" ->
-                        Decode.map2 SettleConditionalPayload
-                            (Decode.field "expectRevision" Decode.int)
-                            (Decode.field "itemId" Decode.string)
-                            |> Decode.map SettleConditional
 
                     "cancel" ->
                         Decode.map2 CancelPayload
