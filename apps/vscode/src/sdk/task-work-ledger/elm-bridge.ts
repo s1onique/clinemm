@@ -261,7 +261,10 @@ function describeError(error: unknown): string {
  * makes the outer `this` — and therefore the inner `scope` — a private object,
  * so two kernels can coexist in one extension host.
  */
-export function loadTaskWorkLedgerKernel(kernelPath: string): TaskWorkLedgerKernel {
+export function loadTaskWorkLedgerKernel(
+	kernelPath: string,
+	options: { readonly consumer?: "development" | "installed" } = {},
+): TaskWorkLedgerKernel {
 	if (typeof kernelPath !== "string" || kernelPath.length === 0) {
 		throw new TWLKernelUnavailableError("kernel path not resolved", "path_unresolved")
 	}
@@ -283,25 +286,30 @@ export function loadTaskWorkLedgerKernel(kernelPath: string): TaskWorkLedgerKern
 	// asserts integrity and protocol compatibility of what release preparation
 	// staged. A development checkout additionally asserts FRESHNESS against the
 	// current material build inputs.
-	const integrity = validateTaskWorkLedgerKernelIntegrity(kernelPath)
+	const integrity = validateTaskWorkLedgerKernelIntegrity(kernelPath, { consumer: options.consumer })
 	if (!integrity.ok) {
 		throw new TWLKernelUnavailableError(
 			`generated kernel refused (${integrity.refusal ?? "unknown"}): ${integrity.detail ?? ""}`,
 			integrity.refusal ?? "integrity_refused",
 		)
 	}
-	if (!fs.existsSync(kernelPath)) {
-		throw new TWLKernelUnavailableError(`kernel bundle missing at ${kernelPath}`, "file_missing")
+	// ACT-CLINEMM-DEV-02A-C3-C5-C1 (F56) — EVALUATE THE BYTES THAT WERE VALIDATED.
+	//
+	// The gate above read the artifact in order to establish its integrity. Reading
+	// the PATHNAME a second time would leave a window in which a deterministic
+	// replacement between validation and consumption hands the evaluator bytes
+	// that were never validated. The validated immutable bytes are therefore
+	// passed straight through to the evaluator, so `VALIDATED_ARTIFACT_DIGEST`
+	// and `EVALUATED_ARTIFACT_DIGEST` are the same observation by construction
+	// rather than by timing.
+	const validatedBytes = integrity.artifactBytes
+	if (validatedBytes === undefined || validatedBytes.length === 0) {
+		throw new TWLKernelUnavailableError(
+			`kernel admission produced no validated bytes for ${kernelPath}`,
+			"read_failed",
+		)
 	}
-	let code: string
-	try {
-		code = fs.readFileSync(kernelPath, "utf8")
-	} catch (error) {
-		throw new TWLKernelUnavailableError(`kernel bundle unreadable (${describeError(error)})`, "read_failed")
-	}
-	if (code.length === 0) {
-		throw new TWLKernelUnavailableError("kernel bundle is empty", "read_failed")
-	}
+	const code = validatedBytes.toString("utf8")
 
 	let namespace: KernelNamespace
 	try {

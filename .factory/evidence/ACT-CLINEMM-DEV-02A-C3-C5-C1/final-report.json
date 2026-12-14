@@ -1,0 +1,143 @@
+{
+  "ACT_ID": "ACT-CLINEMM-DEV-02A-C3-C5-C1",
+  "PARENT_ACT": "ACT-CLINEMM-DEV-02A-C3-C5",
+  "ROOT_ACT": "ACT-CLINEMM-DEV-02A",
+  "EPIC_ID": "EPIC-CLINEMM-DETERMINISTIC-ENGINEERING-VERIFICATION-01",
+  "DISPOSITION": "D2_ELM_KERNEL_AND_RELEASE_INTEGRITY_CORRECTION_PARTIAL",
+  "DISPOSITION_REASON": "The bounded corrective scope was executed and the load-bearing guarantees were established with executable witnesses (release-preparation integration, source-free staged admission, explicit freshness context, validated-byte conservation, temporal build-input conservation, fingerprint parity, strict decoding, protocol binding, dual-label conservation, retained controls). The disposition is NOT D1 because two mandatory guarantees remain unestablished: SDK_TYPESCRIPT_TYPECHECK is RED with 64 pre-existing errors in sdk/packages/core test files unrelated to C3-C5 (full historical SDK rehabilitation is explicitly deferred by this ACT), and KIC-G09 was only partially forced (compiler failure and concurrent publication witnessed; interruption-before-metadata and metadata-publication-failure were not separately forced).",
+
+  "ENTRY_HEAD": "3df595b65a2b0187b6a3fd2eaf5bb1727ca78d18",
+  "ENTRY_TREE": "5dadfc2330bbb23fb448afe495b1a9419e37fd58",
+  "ENTRY_BRANCH": "main",
+  "ENTRY_WORKTREE": "clean",
+  "ENTRY_PROTECTED_STASHES": [
+    "stash@{0}: On main: daf01-wip",
+    "stash@{1}: WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02"
+  ],
+  "PROTECTED_STASHES_CONSERVED": true,
+  "HISTORY_REWRITTEN": false,
+  "PREDECESSOR_DISPOSITION": "D2_ELM_KERNEL_PROTOCOL_AND_ARTIFACT_INTEGRITY_PARTIAL",
+  "PREDECESSOR_SOURCE_TEST_COMMIT": "3df595b65a2b0187b6a3fd2eaf5bb1727ca78d18",
+  "PREDECESSOR_EVIDENCE_COMMIT": "3df595b65a2b0187b6a3fd2eaf5bb1727ca78d18",
+
+  "F53_PACKAGING_INTEGRATION": "PASS",
+  "F54_EXPLICIT_FRESHNESS_CONTEXT": "PASS",
+  "F55_BUILD_INPUT_TEMPORAL_CONSERVATION": "PASS",
+  "F56_VALIDATED_BYTES_CONSUMPTION": "PASS",
+  "F57_FINGERPRINT_PARITY": "PASS",
+  "F58_COMPILER_IDENTITY_CONSERVATION": "PASS",
+  "F59_BUILD_PUBLICATION_SERIALIZATION": "PASS",
+  "F60_PROTOCOL_COMPATIBILITY": "PASS",
+  "F61_LEGACY_SCHEMA_COMPATIBILITY": "PASS",
+  "F62_ADJACENT_AUTHORITY_FIELDS": "PASS",
+  "F63_PORTABLE_ENTRYPOINT": "PASS",
+
+  "ACTUAL_STAGING_CONSUMER": "scripts/build_dogfood_vsix_lib.py:stage_elm_kernel_runtime_asset, invoked by the real release preparation after build_elm_kernel() and before vsce_package()",
+  "STAGED_ARTIFACT_SET": "13 members for six kernels; task-work-ledger releases task-work-ledger.js + .sha256 + .build.json (COMPLETE_STAGED_ARTIFACT_SET=true)",
+  "SOURCE_FREE_STAGED_LOADER": "PASS — SOURCE_PRESENT=false, ADMISSION_OUTCOME=admitted, KERNEL_EVALUATED=true; an authority-bearing select_item transition was decided by the staged kernel",
+  "STALE_RELEASE_INPUT_REFUSAL": "STALE_RELEASE_INPUT_REFUSED — advancing src/Main.elm after the build (artifact and provenance untouched, artifact checksum still self-consistent) is refused by the real staging consumer",
+
+  "BUILD_INPUT_DIGEST_BEFORE": "sha256:47e3a6a3bd789f965526732a6ff75be8e354f64206b9433e4d770062189323f8",
+  "BUILD_INPUT_DIGEST_AFTER": "sha256:47e3a6a3bd789f965526732a6ff75be8e354f64206b9433e4d770062189323f8",
+  "BUILD_INPUT_DIGEST_ENTRY_PREDECESSOR": "sha256:4b981ac9401418c6bfdbf9aec9107bf4c8223579631fc6698cf4853bd428081a",
+  "COMPILER_IDENTITY": "elm 0.19.2 sha256:3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b",
+  "GENERATED_ARTIFACT_SHA256": "a1215dd32264357c16bc00fcee520d229a921c4fda338baadb575d90f1b9553b",
+  "VALIDATED_ARTIFACT_SHA256": "a1215dd32264357c16bc00fcee520d229a921c4fda338baadb575d90f1b9553b",
+  "EVALUATED_ARTIFACT_SHA256": "a1215dd32264357c16bc00fcee520d229a921c4fda338baadb575d90f1b9553b",
+  "STAGED_ARTIFACT_SHA256": "a1215dd32264357c16bc00fcee520d229a921c4fda338baadb575d90f1b9553b",
+  "STAGED_METADATA_SHA256": "0e7383e1c8df23571e335c66122e1d9e35004390e98a19bafd322043324535c9",
+  "PROVENANCE_PROTOCOL_COMPATIBILITY": "clinemm.task-work-ledger.protocol.v2",
+  "CONSUMER_MODE": "installed (layout-derived from runtime-assets/) and development (in-repo vendor, freshness asserted)",
+  "ADMISSION_OUTCOME": "admitted for the complete staged set; refused with a classified reason for every intended defect",
+  "CLASSIFIED_REFUSAL_SET": [
+    "artifact_missing",
+    "artifact_unreadable",
+    "metadata_missing",
+    "metadata_malformed",
+    "metadata_schema_unsupported",
+    "artifact_digest_mismatch",
+    "sidecar_digest_mismatch",
+    "protocol_compatibility_mismatch",
+    "build_input_digest_mismatch",
+    "freshness_context_unresolved",
+    "build_input_unreadable",
+    "HALT_KERNEL_BUILD_INPUTS_ADVANCED",
+    "STALE_RELEASE_INPUT_REFUSED",
+    "HALT_KERNEL_BUILD_CONCURRENT_PUBLICATION"
+  ],
+
+  "STALE_ARTIFACT_ADMISSIONS": 0,
+  "CORRUPT_ARTIFACT_ADMISSIONS": 0,
+  "FALSE_PROVENANCE_ACKNOWLEDGEMENTS": 0,
+  "DEVELOPMENT_FRESHNESS_BYPASSES_ACCEPTED": 0,
+  "VIOLATION_COUNT_SCOPE": "Counted only over the executed witness populations: the ten-value loader negative matrix, the staging/stale-release discriminator runs, the compiler-failure and concurrent-publication runs, and the 20 retained controls. Not repository-wide claims.",
+
+  "BASELINE_FOCUSED_SUITES": 20,
+  "BASELINE_FOCUSED_TESTS": 195,
+  "FINAL_FOCUSED_SUITES": 20,
+  "FINAL_FOCUSED_TESTS": 195,
+  "FINAL_FOCUSED_FAILURES": 0,
+  "FINAL_FOCUSED_EXPECT_CALLS": 1006,
+  "NEW_FOCUSED_REGRESSIONS": 0,
+  "RETAINED_NEW_SUITES": 3,
+  "RETAINED_NEW_TESTS": 20,
+  "RETAINED_NEW_EXPECT_CALLS": 103,
+
+  "INDIVIDUAL_EXECUTABLE_JOURNEY": "CONSERVED — the positive-journey and receipt-lifecycle suites remain in the population and passed",
+  "TASK_QUALIFICATION_COMPOSITION": "CONSERVED — FIXTURE_OBLIGATIONS=3, FIXTURE_VERIFIED=2, FIXTURE_ATTESTED=1, FIXTURE_OUTSTANDING=0, COMPLETION_EFFECT=authorize_parent_completion, TASK_LEVEL_QUALIFICATION=SATISFIED",
+
+  "SDK_TYPESCRIPT_TYPECHECK": "FAIL_PREEXISTING_UNRELATED — `bun run types` exits 130 with 64 `error TS` lines, all in sdk/packages/core *.test.ts files plus one TS5097 in ../shared/src/runtime/prefix-forensics-analyzer.ts. The C3-C5 delivery stat touches no sdk/ path and the ENTRY worktree was clean, so these are NOT C3-C5 regressions. Deferred by this ACT; recorded, not repaired.",
+  "CANONICAL_REPOSITORY_CHECK_TYPES": "PASS — `apps/vscode$ bun run check-types` exits 0 with 0 `error TS` after the corrective edits (an intermediate run exited 2 with one TS7016 for the retained suite's .mjs import, corrected at the import boundary).",
+  "ELM_NATIVE_TESTS": "NOT_EXECUTED — no runnable elm-test toolchain present in this environment.",
+  "PRETEST_COMPILATION": "PASS — incumbent `bash apps/vscode/elm/task-work-ledger/scripts/build-elm.sh` exit 0, digest before == digest after.",
+  "FULL_BUILD_RESULT": "NOT_EXECUTED — full extension build and VSIX packaging are outside this bounded scope and remain operator-only.",
+
+  "KIC_MANDATORY_GATES_TOTAL": 15,
+  "KIC_MANDATORY_GATES_PASS": 11,
+  "KIC_MANDATORY_GATES_FAIL": 0,
+  "KIC_MANDATORY_GATES_PARTIAL": 4,
+  "KIC_MANDATORY_GATES_NOT_EXECUTED": 0,
+  "KIC_GATE_DISPOSITIONS": {
+    "KIC-G01_ENTRY_TYPECHECK_AND_REGRESSION_BASELINE": "PARTIAL",
+    "KIC-G02_ACTUAL_PACKAGING_PREPARATION_INTEGRATION": "PASS",
+    "KIC-G03_SOURCE_FREE_STAGED_RUNTIME_ADMISSION": "PASS",
+    "KIC-G04_EXPLICIT_DEVELOPMENT_FRESHNESS_CONTEXT": "PASS",
+    "KIC-G05_VALIDATED_ARTIFACT_BYTES_CONSUMPTION": "PASS",
+    "KIC-G06_LOADER_NEGATIVE_AND_STALE_ARTIFACT_MATRIX": "PASS",
+    "KIC-G07_BUILD_INPUT_TEMPORAL_CONSERVATION": "PASS",
+    "KIC-G08_COMPILER_IDENTITY_AND_FINGERPRINT_PARITY": "PASS",
+    "KIC-G09_FAILED_BUILD_AND_CONCURRENT_PUBLICATION": "PARTIAL",
+    "KIC-G10_STRICT_DECODER_AND_LEGACY_COMPATIBILITY": "PASS",
+    "KIC-G11_KERNEL_PROTOCOL_AND_DUAL_LABEL_AUTHORITY": "PASS",
+    "KIC-G12_RETAINED_EXECUTABLE_WITNESSES": "PASS",
+    "KIC-G13_POSITIVE_AND_FOCUSED_REGRESSION_CONSERVATION": "PASS",
+    "KIC-G14_CANONICAL_TYPECHECK_AND_PATCH_HYGIENE": "PASS",
+    "KIC-G15_EVIDENCE_AND_FINALIZATION_CONSERVATION": "PASS"
+  },
+  "KIC_GATE_PARTIAL_REASONS": {
+    "KIC-G01_ENTRY_TYPECHECK_AND_REGRESSION_BASELINE": "The 195-test incumbent roster was green at ENTRY and the canonical repository typecheck passed, but the SDK-wide typecheck was RED at ENTRY for pre-existing unrelated test-file errors.",
+    "KIC-G09_FAILED_BUILD_AND_CONCURRENT_PUBLICATION": "COMPILER_FAILURE and CONCURRENT_PUBLICATION were witnessed directly; INTERRUPTION_BEFORE_METADATA_PUBLICATION and METADATA_PUBLICATION_FAILURE were not separately forced, and the concurrency exclusion is not retained as an automated test."
+  },
+
+  "PRODUCTION_FILES_CHANGED": [
+    "scripts/build_dogfood_vsix_lib.py",
+    "apps/vscode/.vscodeignore",
+    "apps/vscode/src/sdk/task-work-ledger/kernel-integrity.ts",
+    "apps/vscode/src/sdk/task-work-ledger/elm-bridge.ts"
+  ],
+  "BUILD_FILES_CHANGED": [
+    "apps/vscode/elm/task-work-ledger/scripts/build-elm.sh",
+    "apps/vscode/elm/task-work-ledger/scripts/kernel-build-inputs.mjs"
+  ],
+  "TEST_FILES_CHANGED": [
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c3c5c1.kernel-admission.test.ts",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c3c5c1.build-provenance.test.ts",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c3c5c1.authority-decoding.test.ts"
+  ],
+
+  "VSIX_PACKAGED": false,
+  "EXTENSION_INSTALLED": false,
+  "GUI_LAUNCHED": false,
+  "LIVE_QUALIFICATION": "OPERATOR_ONLY — not attempted",
+  "FULL_DEV_02A_AGGREGATE_QUALIFICATION": "PENDING_C4"
+}

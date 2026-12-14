@@ -471,6 +471,119 @@ def assert_clean_worktree_equal(
 # =============================================================================
 
 
+def _verify_staged_kernel_metadata(
+    *,
+    kernel: dict,
+    stage_apps_vscode: Path,
+    staged_metadata: Path,
+    staged_js_sha: str,
+) -> None:
+    """Assert the staged generated-artifact provenance describes THE STAGED BYTES
+    AND THE STAGED WORKTREE'S CURRENT MATERIAL INPUTS.
+
+    ACT-CLINEMM-DEV-02A-C3-C5-C1 (F53/F54/F55). The kernel bundle is gitignored
+    and its ``.build.json`` provenance is MANDATORY at admission: the loader
+    refuses a bundle it cannot bind to the build that produced it. Release
+    preparation is the last place these guarantees can be asserted, so it
+    asserts three of them:
+
+      1. the document is well formed and carries the mandatory fields;
+      2. ``artifactDigest`` equals the STAGED bytes — the artifact and its
+         metadata are therefore staged as ONE validated set, and a copy that
+         changed either half cannot be staged;
+      3. ``protocolCompatibility`` equals the staged ``kernel-protocol.txt`` and
+         every recorded material input still digests to what the document says —
+         so an ADVANCED material source refuses the staging instead of letting a
+         stale artifact be published as current merely because its own checksum
+         matches itself.
+
+    This deliberately does NOT recompute the aggregate build-input fingerprint:
+    the build owns that single implementation
+    (``scripts/kernel-build-inputs.mjs``) and a third implementation here would
+    be free to drift. It conserves the RECORDED per-input digests against the
+    bytes being staged.
+    """
+    try:
+        document = json.loads(staged_metadata.read_text())
+    except (OSError, ValueError) as exc:
+        raise BuildError(
+            f"staged kernel provenance unreadable or malformed "
+            f"({kernel['name']}): {exc}"
+        ) from exc
+    if not isinstance(document, dict):
+        raise BuildError(
+            f"staged kernel provenance is not an object ({kernel['name']})"
+        )
+    for key in (
+        "schemaVersion",
+        "protocolCompatibility",
+        "buildInputDigest",
+        "compilerIdentity",
+        "artifactDigest",
+    ):
+        if key not in document:
+            raise BuildError(
+                f"staged kernel provenance missing '{key}' ({kernel['name']})"
+            )
+
+    expected_artifact = f"sha256:{staged_js_sha}"
+    if document["artifactDigest"] != expected_artifact:
+        raise BuildError(
+            "staged kernel provenance does not describe the staged bytes "
+            f"({kernel['name']}): provenance={str(document['artifactDigest'])[:19]}... "
+            f"staged={expected_artifact[:19]}... — the artifact and its provenance "
+            "must be staged as one validated set."
+        )
+
+    protocol_path = (
+        stage_apps_vscode / "elm" / kernel["name"] / "kernel-protocol.txt"
+    )
+    if not protocol_path.is_file():
+        raise BuildError(
+            f"declared kernel protocol missing in worktree: {protocol_path}"
+        )
+    declared_protocol = protocol_path.read_text().strip()
+    if document["protocolCompatibility"] != declared_protocol:
+        raise BuildError(
+            "staged kernel protocol declaration does not match the worktree "
+            f"({kernel['name']}): provenance={document['protocolCompatibility']} "
+            f"worktree={declared_protocol} — an incompatible kernel must not be "
+            "staged under the declared protocol."
+        )
+
+    material_inputs = document.get("materialInputs")
+    if not isinstance(material_inputs, list) or not material_inputs:
+        raise BuildError(
+            f"staged kernel provenance declares no material inputs ({kernel['name']})"
+        )
+    for entry in material_inputs:
+        if not isinstance(entry, dict) or "path" not in entry or "digest" not in entry:
+            raise BuildError(
+                "staged kernel provenance has a malformed material input "
+                f"({kernel['name']})"
+            )
+        relative = str(entry["path"])
+        if relative.startswith("/") or ".." in Path(relative).parts:
+            raise BuildError(
+                "staged kernel provenance names an out-of-tree input "
+                f"({kernel['name']}): {relative}"
+            )
+        source = stage_apps_vscode / "elm" / kernel["name"] / relative
+        if not source.is_file():
+            raise BuildError(
+                f"STALE_RELEASE_INPUT_REFUSED: material build input {relative} is "
+                f"absent from the worktree being released ({kernel['name']})"
+            )
+        current = f"sha256:{compute_sha256(source)}"
+        if current != entry["digest"]:
+            raise BuildError(
+                f"STALE_RELEASE_INPUT_REFUSED: material build input {relative} "
+                f"advanced after the artifact was built ({kernel['name']}): "
+                f"provenance={str(entry['digest'])[:19]}... current={current[:19]}... "
+                "— rebuild instead of publishing a stale artifact."
+            )
+
+
 def stage_elm_kernel_runtime_asset(
     stage_apps_vscode: Path,
     *,
@@ -572,6 +685,40 @@ def stage_elm_kernel_runtime_asset(
                 f"computed={staged_js_sha[:16]}... "
                 "— the .sha256 sidecar must match the staged JS bytes exactly."
             )
+        # ACT-CLINEMM-DEV-02A-C3-C5-C1 (F53): the generated-artifact provenance is
+        # MANDATORY at admission — the single real loader refuses a bundle it
+        # cannot bind to the build that produced it — so it is staged WITH the
+        # bytes it describes, by THIS consumer, and validated as one set. A
+        # standalone optional validator could be bypassed by simply not calling
+        # it; this cannot, because the VSIX payload verification below requires
+        # the staged metadata entry to be present.
+        metadata_name = kernel.get("staged_metadata_name")
+        if metadata_name:
+            source_metadata = stage_apps_vscode / kernel["source_metadata"]
+            if not source_metadata.is_file():
+                raise BuildError(
+                    f"Elm kernel provenance missing in worktree: {source_metadata} — "
+                    f"did {kernel['build_script']} run? The generated artifact must "
+                    "be admitted with its build provenance."
+                )
+            staged_metadata = staged_dir / metadata_name
+            try:
+                copy_fn(source_metadata, staged_metadata)
+            except OSError as exc:
+                raise BuildError(
+                    f"failed to stage Elm kernel provenance ({metadata_name}): {exc}"
+                ) from exc
+            if not staged_metadata.is_file() or staged_metadata.stat().st_size == 0:
+                raise BuildError(
+                    f"staged Elm kernel provenance is missing or empty: {staged_metadata}"
+                )
+            _verify_staged_kernel_metadata(
+                kernel=kernel,
+                stage_apps_vscode=stage_apps_vscode,
+                staged_metadata=staged_metadata,
+                staged_js_sha=staged_js_sha,
+            )
+
         last_staged_sha = staged_js_sha
     return last_staged_sha
 
@@ -688,6 +835,14 @@ _ELM_KERNELS: list = [
         "staged_sha_name": "task-work-ledger.js.sha256",
         "vsix_entry": "extension/runtime-assets/task-work-ledger.js",
         "vsix_sha_entry": "extension/runtime-assets/task-work-ledger.js.sha256",
+        # ACT-CLINEMM-DEV-02A-C3-C5-C1 (F53): this kernel is admitted by
+        # `kernel-integrity.ts` from a generated-artifact provenance sidecar, so
+        # the sidecar is a MANDATORY member of the released artifact set. Rows
+        # that do not declare it stage only their bytes and checksum, exactly as
+        # before.
+        "source_metadata": "elm/task-work-ledger/vendor/task-work-ledger.js.build.json",
+        "staged_metadata_name": "task-work-ledger.js.build.json",
+        "vsix_metadata_entry": "extension/runtime-assets/task-work-ledger.js.build.json",
     },
 ]
 
@@ -768,6 +923,17 @@ def verify_vsix_payload(vsix_names: Iterable[str]) -> None:
             raise BuildError(
                 f"{kernel['vsix_sha_entry']} missing from VSIX "
                 f"(kernel={kernel['name']})"
+            )
+        # ACT-CLINEMM-DEV-02A-C3-C5-C1 (F53): the generated-artifact provenance is
+        # a member of the released artifact set, not an optional extra — the
+        # installed loader refuses a bundle whose provenance is absent, so a VSIX
+        # without it would ship a kernel its own runtime cannot admit.
+        metadata_entry = kernel.get("vsix_metadata_entry")
+        if metadata_entry and metadata_entry not in names:
+            raise BuildError(
+                f"{metadata_entry} missing from VSIX "
+                f"(kernel={kernel['name']}) — the generated artifact must ship with "
+                "the build provenance the loader admits it by."
             )
 
 

@@ -60,6 +60,24 @@ export type TWLKernelIntegrityRefusal =
 	| "sidecar_digest_mismatch"
 	| "protocol_compatibility_mismatch"
 	| "build_input_digest_mismatch"
+	/**
+	 * ACT-CLINEMM-DEV-02A-C3-C5-C1 (F54) — a DEVELOPMENT consumer whose Elm source
+	 * layout could not be resolved. It must be refused, not silently downgraded to
+	 * an installed consumer that skips freshness.
+	 */
+	| "freshness_context_unresolved"
+	/** A declared material build input could not be read while recomputing freshness. */
+	| "build_input_unreadable"
+
+/**
+ * The trusted consumer context an admission runs under.
+ *
+ * `development` asserts freshness against the current material inputs and FAILS
+ * CLOSED when the source layout is not resolvable; `installed` validates only the
+ * integrity and compatibility of what release preparation staged, because a
+ * packaged distribution legitimately has no Elm source and no compiler.
+ */
+export type TWLKernelConsumerContext = "development" | "installed"
 
 /** The generated-artifact provenance document emitted by the build. */
 export interface TWLKernelProvenance {
@@ -78,6 +96,15 @@ export interface TWLKernelIntegrityResult {
 	readonly detail?: string
 	readonly artifactSha256?: string
 	readonly provenance?: TWLKernelProvenance
+	/**
+	 * ACT-CLINEMM-DEV-02A-C3-C5-C1 (F56) — THE VALIDATED BYTES.
+	 *
+	 * Integrity is established against bytes actually read here. Returning them
+	 * lets the loader EVALUATE the same bytes instead of re-reading the pathname,
+	 * which would leave a window in which a replacement between validation and
+	 * consumption is evaluated without ever having been validated.
+	 */
+	readonly artifactBytes?: Buffer
 }
 
 function sha256(bytes: Buffer): string {
@@ -89,12 +116,39 @@ export function digestFile(filePath: string): string {
 	return `sha256:${sha256(fs.readFileSync(filePath))}`
 }
 
-/** Glob-free material input discovery: every `*.elm` directly under `src/`. */
+/**
+ * Recursive `.elm` discovery — the MIRROR of `collectElmFiles` in
+ * `scripts/kernel-build-inputs.mjs`.
+ *
+ * ACT-CLINEMM-DEV-02A-C3-C5-C1 (B03): only DIRECT `src/*.elm` entries were
+ * collected before, so a nested module (`src/Foo/Bar.elm`, permitted by
+ * `elm.json`'s `source-directories`) was an effective build input the fingerprint
+ * could not see. Both implementations now walk the tree and emit the same
+ * forward-slash relative paths, and the retained parity witness asserts they
+ * produce the same digest for the same tree.
+ */
+function collectElmFiles(absoluteDir: string, relativePrefix: string): string[] {
+	const found: string[] = []
+	let entries: fs.Dirent[]
+	try {
+		entries = fs.readdirSync(absoluteDir, { withFileTypes: true })
+	} catch {
+		return found
+	}
+	for (const entry of entries) {
+		const relative = `${relativePrefix}/${entry.name}`
+		if (entry.isDirectory()) {
+			found.push(...collectElmFiles(path.join(absoluteDir, entry.name), relative))
+		} else if (entry.isFile() && entry.name.endsWith(".elm")) {
+			found.push(relative)
+		}
+	}
+	return found
+}
+
+/** Glob-free material input discovery: every `*.elm` recursively under `src/`. */
 export function collectMaterialInputPaths(rootDir: string): string[] {
-	const sourceFiles = fs
-		.readdirSync(path.join(rootDir, "src"))
-		.filter((name) => name.endsWith(".elm"))
-		.map((name) => `src/${name}`)
+	const sourceFiles = collectElmFiles(path.join(rootDir, "src"), "src")
 	return [...TWL_KERNEL_FIXED_INPUTS, ...sourceFiles].sort()
 }
 
@@ -131,6 +185,19 @@ export function resolveKernelProjectRoot(kernelPath: string): string | null {
 		return candidate
 	}
 	return null
+}
+
+/**
+ * Is this artifact inside a RELEASE layout?
+ *
+ * ACT-CLINEMM-DEV-02A-C3-C5-C1 (F54). `runtime-assets/` is the directory release
+ * preparation stages into (`scripts/build_dogfood_vsix_lib.py`), and the packaged
+ * extension pins exactly that path. This is a declaration about WHERE the artifact
+ * was published, not a probe for whether a source file happens to exist — which is
+ * what made the predecessor's inference unsafe.
+ */
+function isReleaseLayoutPath(kernelPath: string): boolean {
+	return path.resolve(kernelPath).split(path.sep).includes("runtime-assets")
 }
 
 function readProvenance(kernelPath: string): {
@@ -181,10 +248,32 @@ function readProvenance(kernelPath: string): {
  */
 export function validateTaskWorkLedgerKernelIntegrity(
 	kernelPath: string,
-	options: { readonly requireFreshness?: boolean } = {},
+	options: { readonly requireFreshness?: boolean; readonly consumer?: TWLKernelConsumerContext } = {},
 ): TWLKernelIntegrityResult {
 	const projectRoot = resolveKernelProjectRoot(kernelPath)
-	const mode: "development" | "installed" = projectRoot === null ? "installed" : "development"
+	// ACT-CLINEMM-DEV-02A-C3-C5-C1 (F54) — THE CONSUMER CONTEXT IS EXPLICIT, NEVER
+	// ACCIDENTAL.
+	//
+	// The predecessor inferred `installed` from the mere ABSENCE of `src/Main.elm`
+	// or `elm.json`. That silently downgrades a DEVELOPMENT consumer to installed
+	// validation whenever a source file is missing, renamed or unreadable — the
+	// freshness check then disappears without anyone deciding it should. The
+	// context is therefore declared by the caller when it is known, and otherwise
+	// derived from the artifact's RELEASE LAYOUT (a staged `runtime-assets/`
+	// distribution), never from whether a probe file happens to exist. A
+	// development consumer that cannot resolve its source layout is REFUSED rather
+	// than quietly promoted to installed.
+	const mode: TWLKernelConsumerContext =
+		options.consumer ?? (projectRoot === null && isReleaseLayoutPath(kernelPath) ? "installed" : "development")
+
+	if (mode === "development" && projectRoot === null) {
+		return {
+			ok: false,
+			mode,
+			refusal: "freshness_context_unresolved",
+			detail: `development consumer cannot resolve the Elm project for ${kernelPath} (missing src/Main.elm or elm.json) — refusing rather than downgrading to installed validation`,
+		}
+	}
 
 	if (!fs.existsSync(kernelPath)) {
 		return { ok: false, mode, refusal: "artifact_missing", detail: kernelPath }
@@ -244,9 +333,23 @@ export function validateTaskWorkLedgerKernelIntegrity(
 		}
 	}
 
-	// 3. FRESHNESS — only where the source and a compiler identity exist.
+	// 3. FRESHNESS — asserted by every development consumer.
 	if (mode === "development" && options.requireFreshness !== false && projectRoot !== null) {
-		const current = computeBuildInputDigest(projectRoot, provenance.compilerIdentity)
+		let current: string
+		try {
+			current = computeBuildInputDigest(projectRoot, provenance.compilerIdentity)
+		} catch (error) {
+			// A declared material input that cannot be read is NOT freshness: refusing
+			// keeps an unexpected filesystem error from being mistaken for admission.
+			return {
+				ok: false,
+				mode,
+				refusal: "build_input_unreadable",
+				detail: `cannot recompute the material-input fingerprint: ${String(error)}`,
+				artifactSha256,
+				provenance,
+			}
+		}
 		if (current !== provenance.buildInputDigest) {
 			return {
 				ok: false,
@@ -259,5 +362,5 @@ export function validateTaskWorkLedgerKernelIntegrity(
 		}
 	}
 
-	return { ok: true, mode, artifactSha256, provenance }
+	return { ok: true, mode, artifactSha256, provenance, artifactBytes }
 }

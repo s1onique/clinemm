@@ -150,6 +150,14 @@ old_docs/**
 !runtime-assets/deferred-completion-barrier.js.sha256
 !runtime-assets/task-header-orchestration.js
 !runtime-assets/task-header-orchestration.js.sha256
+# ACT-CLINEMM-DEV-02A-C3-C5-C1 (F53): the Task Work Ledger kernel is admitted by
+# its generated-artifact provenance, so all three members of its released
+# artifact set — bytes, checksum and provenance — must reach the VSIX. Without
+# the `.build.json` the installed loader would refuse to admit the kernel it
+# shipped with.
+!runtime-assets/task-work-ledger.js
+!runtime-assets/task-work-ledger.js.sha256
+!runtime-assets/task-work-ledger.js.build.json
 
 # ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W6): the packaged compaction shadow
 # assets (the evaluator worker, its declared schema, the packaged policy,

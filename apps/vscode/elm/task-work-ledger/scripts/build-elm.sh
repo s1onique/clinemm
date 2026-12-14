@@ -50,6 +50,43 @@ fi
 
 mkdir -p "${HERE}/vendor"
 
+# ACT-CLINEMM-DEV-02A-C3-C5-C1 (F59/B05) — EXCLUSIVE PUBLICATION.
+#
+# `vendor/` is a SHARED output path. Two concurrent builds would interleave
+# `elm make` output and provenance publication and could publish an artifact
+# whose bytes belong to one run and whose metadata belong to another. An atomic
+# `mkdir` lock makes the second writer refuse instead of racing; the EXIT trap
+# removes it on every path, including failure.
+LOCK_DIR="${HERE}/vendor/.build.lock"
+if ! mkdir "${LOCK_DIR}" 2>/dev/null; then
+    echo "HALT_KERNEL_BUILD_CONCURRENT_PUBLICATION: another build holds ${LOCK_DIR}" >&2
+    exit 5
+fi
+trap 'rmdir "${LOCK_DIR}" 2>/dev/null || true' EXIT
+
+NODE_BIN="${NODE_BIN:-$(command -v node 2>/dev/null || command -v bun 2>/dev/null || true)}"
+if [[ -z "${NODE_BIN}" ]]; then
+    echo "HALT_KERNEL_PROVENANCE_TOOLCHAIN_UNAVAILABLE" >&2
+    echo "fatal: no node/bun available to compute the build-input fingerprint." >&2
+    echo "       the build refuses to publish an unproven artefact." >&2
+    exit 3
+fi
+
+# ACT-CLINEMM-DEV-02A-C3-C5-C1 (F55/B01) — CAPTURE THE BUILD SUBJECT FIRST.
+#
+# The fingerprint is taken BEFORE the compiler runs, so the artifact cannot acquire
+# provenance that claims inputs it never saw. Publication then has to prove the
+# inputs have not moved (see the --expect-digest pass at the end).
+INPUT_DIGEST_FILE="$(mktemp "${TMPDIR:-/tmp}/twl-kernel-inputs.XXXXXX")"
+trap 'rm -f "${INPUT_DIGEST_FILE}"; rmdir "${LOCK_DIR}" 2>/dev/null || true' EXIT
+echo "[build-elm] capturing the material build inputs before compilation"
+"${NODE_BIN}" "${HERE}/scripts/kernel-build-inputs.mjs" \
+    --capture-digest "${INPUT_DIGEST_FILE}" \
+    --root "${HERE}" \
+    --compiler "${ELM}" \
+    --compiler-version "${ELM_VERSION}" > /dev/null
+echo "   build input digest (before) -> $(cat "${INPUT_DIGEST_FILE}")"
+
 # Elm resolves `elm.json` by walking up from the COMPILER'S working directory,
 # not from the absolute path passed to `elm make`.
 cd "${HERE}"
@@ -82,14 +119,6 @@ emit_sha "${HERE}/elm.json"
 # It is emitted HERE — after `elm make` succeeded — and only here. The script is
 # `set -euo pipefail`, so a failed or interrupted compile exits before this
 # block and can never refresh the metadata of a stale artifact.
-NODE_BIN="${NODE_BIN:-$(command -v node 2>/dev/null || command -v bun 2>/dev/null || true)}"
-if [[ -z "${NODE_BIN}" ]]; then
-    echo "HALT_KERNEL_PROVENANCE_TOOLCHAIN_UNAVAILABLE" >&2
-    echo "fatal: no node/bun available to compute the build-input fingerprint." >&2
-    echo "       the build refuses to publish an unproven artefact." >&2
-    exit 3
-fi
-
 echo "[build-elm] binding vendor/task-work-ledger.js to its material build inputs"
 "${NODE_BIN}" "${HERE}/scripts/kernel-build-inputs.mjs" \
     --write-metadata \
@@ -97,7 +126,9 @@ echo "[build-elm] binding vendor/task-work-ledger.js to its material build input
     --artifact "${HERE}/vendor/task-work-ledger.js" \
     --metadata "${HERE}/vendor/task-work-ledger.js.build.json" \
     --compiler "${ELM}" \
-    --compiler-version "${ELM_VERSION}" > /dev/null
+    --compiler-version "${ELM_VERSION}" \
+    --expect-digest "${INPUT_DIGEST_FILE}" > /dev/null
+echo "   build input digest (after)  -> $(node -e 'const c=require("'"${HERE}"'/vendor/task-work-ledger.js.build.json");process.stdout.write(c.buildInputDigest)' 2>/dev/null || echo '(see .build.json)')"
 
 echo "[build-elm] done:"
 echo "   elm version            -> ${ELM_VERSION}"

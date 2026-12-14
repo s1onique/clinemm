@@ -44,6 +44,7 @@
 import crypto from "node:crypto"
 import fs from "node:fs"
 import path from "node:path"
+import { fileURLToPath } from "node:url"
 
 /** The provenance schema this module understands. */
 export const TWL_KERNEL_PROVENANCE_SCHEMA_VERSION = 1
@@ -64,13 +65,38 @@ export function digestFile(filePath) {
 	return `sha256:${crypto.createHash("sha256").update(fs.readFileSync(filePath)).digest("hex")}`
 }
 
-/** Glob-free material input discovery: every `*.elm` directly under `src/`. */
+/**
+ * Recursive `.elm` discovery under a source directory.
+ *
+ * ACT-CLINEMM-DEV-02A-C3-C5-C1 (B03): the predecessor collected only DIRECT
+ * `src/*.elm` entries, so a nested Elm module — which `elm.json`'s
+ * `source-directories` legitimately allows, `src/Foo/Bar.elm` — was an effective
+ * build input that the fingerprint could not see. Its digests are computed with
+ * the same forward-slash relative form on every platform, and the caller sorts, so
+ * both fingerprint implementations agree byte-for-byte.
+ */
+function collectElmFiles(absoluteDir, relativePrefix) {
+	const found = []
+	let entries
+	try {
+		entries = fs.readdirSync(absoluteDir, { withFileTypes: true })
+	} catch {
+		return found
+	}
+	for (const entry of entries) {
+		const relative = `${relativePrefix}/${entry.name}`
+		if (entry.isDirectory()) {
+			found.push(...collectElmFiles(path.join(absoluteDir, entry.name), relative))
+		} else if (entry.isFile() && entry.name.endsWith(".elm")) {
+			found.push(relative)
+		}
+	}
+	return found
+}
+
+/** Glob-free material input discovery: every `*.elm` recursively under `src/`. */
 export function collectMaterialInputPaths(rootDir) {
-	const sourceDir = path.join(rootDir, "src")
-	const sourceFiles = fs
-		.readdirSync(sourceDir)
-		.filter((name) => name.endsWith(".elm"))
-		.map((name) => `src/${name}`)
+	const sourceFiles = collectElmFiles(path.join(rootDir, "src"), "src")
 	const all = [...TWL_KERNEL_FIXED_INPUTS, ...sourceFiles]
 	// Stable ordering is part of the contract: the digest must not depend on
 	// directory iteration order.
@@ -158,25 +184,81 @@ function parseArgs(argv) {
 
 function main() {
 	const args = parseArgs(process.argv.slice(2))
-	if (args["write-metadata"] !== true) {
-		process.stderr.write("usage: kernel-build-inputs.mjs --write-metadata --root <dir> --artifact <path> --metadata <path> --compiler <path> --compiler-version <v>\n")
+	const capturePath = typeof args["capture-digest"] === "string" ? String(args["capture-digest"]) : null
+	if (args["write-metadata"] !== true && capturePath === null) {
+		process.stderr.write(
+			"usage: kernel-build-inputs.mjs (--write-metadata --artifact <path> --metadata <path> | --capture-digest <path>) --root <dir> --compiler <path> --compiler-version <v>\n",
+		)
 		process.exit(2)
 	}
+	const rootDir = String(args.root)
+	const compilerIdentity = computeCompilerIdentity(String(args.compiler), String(args["compiler-version"]))
+
+	// PHASE 1 — ACT-CLINEMM-DEV-02A-C3-C5-C1 (F55/B01) — CAPTURE THE INTENDED BUILD
+	// SUBJECT BEFORE THE COMPILER RUNS.
+	//
+	// The predecessor computed the fingerprint only AFTER `elm make` returned, so an
+	// artifact compiled from inputs A could be published with provenance claiming
+	// inputs B — the publication-time state simply overwrote the truth. The digest is
+	// therefore captured first, and publication must prove the inputs have not moved.
+	//
+	// HONEST LIMIT: this conserves the DECLARED inputs across the compilation
+	// window; it is not resistance to an arbitrary transient mutation that is undone
+	// before publication.
+	if (capturePath !== null) {
+		const captured = computeBuildInputDigest({ rootDir, compilerIdentity })
+		fs.writeFileSync(capturePath, `${captured}\n`, "utf8")
+		process.stdout.write(`${captured}\n`)
+		return
+	}
+
 	const artifactPath = String(args.artifact)
 	if (!fs.existsSync(artifactPath) || fs.statSync(artifactPath).size === 0) {
 		process.stderr.write(`HALT_KERNEL_ARTIFACT_MISSING: ${artifactPath}\n`)
 		process.exit(1)
 	}
 	const document = buildProvenanceDocument({
-		rootDir: String(args.root),
+		rootDir,
 		artifactPath,
 		compilerPath: String(args.compiler),
 		compilerVersion: String(args["compiler-version"]),
 	})
+
+	// PHASE 2 — CONSERVATION AT PUBLICATION.
+	if (typeof args["expect-digest"] === "string") {
+		const requested = String(args["expect-digest"])
+		const expected = requested.startsWith("sha256:")
+			? requested
+			: fs.readFileSync(requested, "utf8").trim()
+		if (document.buildInputDigest !== expected) {
+			process.stderr.write(
+				"HALT_KERNEL_BUILD_INPUTS_ADVANCED: the material build inputs moved while the compiler was running\n" +
+					`  captured=${expected}\n  current=${document.buildInputDigest}\n` +
+					"  refusing to publish provenance that would claim the artifact came from inputs it did not see.\n",
+			)
+			process.exit(4)
+		}
+	}
+
 	writeProvenanceDocument(String(args.metadata), document)
 	process.stdout.write(`${JSON.stringify(document, null, 2)}\n`)
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
+/**
+ * ACT-CLINEMM-DEV-02A-C3-C5-C1 (F63/B06) — PORTABLE DIRECT-INVOCATION CHECK.
+ *
+ * `new URL(import.meta.url).pathname` is a URL PATH, not a filesystem path. In any
+ * directory whose name needs percent-encoding (a space becomes `%20`) it never
+ * compares equal to `process.argv[1]`, so `main()` silently never ran while the
+ * process still exited 0 — no metadata, no error, and a build that looks proven.
+ * `fileURLToPath` is the platform-correct conversion (and also yields the Windows
+ * drive-letter form rather than `/C:/...`).
+ */
+function invokedDirectly() {
+	if (process.argv[1] === undefined) return false
+	return path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))
+}
+
+if (invokedDirectly()) {
 	main()
 }
