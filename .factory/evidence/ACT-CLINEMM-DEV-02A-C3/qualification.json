@@ -31,7 +31,12 @@
   "sourceSubject": {
     "entryHead": "ba995fa32bb59479c6d502e814de56ffef58779c",
     "entryTree": "a3c4efd5a64ef446a07c3f0eaf2ca134634ba8c4",
-    "qualifiedTreeBasis": "entryTree + the blob digests below (git hash-object of the exact files the qualified runs executed against)",
+    "finalHead": "cf3c79d49562f1512a117b4d3413514757173ef2",
+    "finalTree": "3b9cae58b31cb7cfce4644b3663c98945b20eb6f",
+    "deliveryCommit": "cf3c79d49562f1512a117b4d3413514757173ef2",
+    "worktreeAtDelivery": "clean",
+    "protectedStashesConserved": 2,
+    "qualifiedTreeBasis": "entryTree + the blob digests below (git hash-object of the exact files the qualified runs executed against); the delivery commit contains exactly those blobs",
     "qualifiedBlobs": {
       "apps/vscode/src/sdk/task-work-ledger/session-host.ts": "c3e47bc7977ea832d4e84e0d153dc0e897141c7e",
       "apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c1.plural-ingress.test.ts": "05015aa15b703961703fccd4b2cdfb28d9c26e11",
