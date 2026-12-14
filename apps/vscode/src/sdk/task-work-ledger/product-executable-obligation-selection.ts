@@ -122,6 +122,21 @@ export interface TWLProductExecutableObligationAuthorization {
 	readonly itemId: string
 	readonly oracleDigest: string
 	/**
+	 * ACT-CLINEMM-DEV-02A-C3-C3-C1 (C3-C3-C1, W3/F41) — THE SESSION THAT OWNS THIS
+	 * RECORD, when the record carries one.
+	 *
+	 * The record NAME is `${scope}${suffix}`, and a session identity may itself be
+	 * shaped like another session's obligation scope (`${base}.o<16 hex>`). A file
+	 * at that path is then BOTH the base session's plural record and the second
+	 * session's singular record. Without an owning identity the two sessions are
+	 * indistinguishable from the filename alone, so one session's authority could be
+	 * adopted (or overwritten) by the other.
+	 *
+	 * The field is OPTIONAL so every record written before this ACT — a genuine
+	 * legacy record — stays readable and keeps the incumbent name-based ownership.
+	 */
+	readonly recordSessionId?: string
+	/**
 	 * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04-C1-A2 (DEV-04-C1-A2,
 	 * W1, F3) — the digest of the WHOLE authorized contract, not just the
 	 * obligation identity.
@@ -206,7 +221,19 @@ export function readProductExecutableObligationAuthorizationState(
 	if (itemId.length === 0 || oracleDigest.length === 0 || contractDigest.length === 0) {
 		return { kind: "invalid", detail: "the record lacks its required fields" }
 	}
-	return { kind: "recorded", authorization: Object.freeze({ itemId, oracleDigest, contractDigest }) }
+	// ACT-CLINEMM-DEV-02A-C3-C3-C1 (C3-C3-C1, W3/F41): the OWNING session, when the
+	// record carries one. Absent means a genuine pre-ACT record, which keeps the
+	// incumbent name-based ownership.
+	const rawRecordSessionId = typeof record.sessionId === "string" ? record.sessionId.trim() : ""
+	return {
+		kind: "recorded",
+		authorization: Object.freeze({
+			itemId,
+			oracleDigest,
+			contractDigest,
+			...(rawRecordSessionId.length === 0 ? {} : { recordSessionId: rawRecordSessionId }),
+		}),
+	}
 }
 
 /**
@@ -283,6 +310,12 @@ export function decideProductExecutableObligationRestoration(input: {
 	readonly admitted: TWLAdmittedProductExecutableObligation
 	/** Whether this session's OWN durable ledger already required qualification. */
 	readonly restored: boolean
+	/**
+	 * ACT-CLINEMM-DEV-02A-C3-C3-C1 (C3-C3-C1, W3/F41): the session asking. A record
+	 * that names a DIFFERENT owning session is foreign authority and is refused, even
+	 * when its identity, oracle and predicate happen to match.
+	 */
+	readonly expectedSessionId?: string | undefined
 }): string | null {
 	if (input.state.kind === "invalid") {
 		return `its durable authorization record is unusable (${input.state.detail})`
@@ -292,6 +325,13 @@ export function decideProductExecutableObligationRestoration(input: {
 		return "its durable authorization record is missing, so the oracle this session was authorized against cannot be established"
 	}
 	const recorded = input.state.authorization
+	if (
+		recorded.recordSessionId !== undefined &&
+		input.expectedSessionId !== undefined &&
+		recorded.recordSessionId !== input.expectedSessionId
+	) {
+		return `the durable authorization record at this exact scope belongs to a DIFFERENT session ("${recorded.recordSessionId}"), so it is not this session's authority`
+	}
 	if (recorded.itemId !== input.admitted.itemId) {
 		return `the authorized obligation changed from "${recorded.itemId}" to "${input.admitted.itemId}"`
 	}
@@ -352,6 +392,16 @@ function describeAuthorizationConflict(
 	existing: TWLProductExecutableObligationAuthorization,
 	requested: TWLProductExecutableObligationAuthorization,
 ): string | null {
+	// ACT-CLINEMM-DEV-02A-C3-C3-C1 (C3-C3-C1, W3/F41) — A RECORD OWNED BY ANOTHER
+	// SESSION IS FOREIGN AUTHORITY. It is refused before identity comparison, so a
+	// colliding pathname can never be converged on, adopted or overwritten.
+	if (
+		existing.recordSessionId !== undefined &&
+		requested.recordSessionId !== undefined &&
+		existing.recordSessionId !== requested.recordSessionId
+	) {
+		return `the durable authorization at this record scope belongs to a DIFFERENT session ("${existing.recordSessionId}")`
+	}
 	if (existing.itemId !== requested.itemId) {
 		return `the durable authorization covers obligation "${existing.itemId}", not the requested "${requested.itemId}"`
 	}
@@ -382,6 +432,11 @@ export function recordProductExecutableObligationAuthorization(
 		itemId: authorization.itemId,
 		oracleDigest: authorization.oracleDigest,
 		contractDigest: authorization.contractDigest,
+		// ACT-CLINEMM-DEV-02A-C3-C3-C1 (C3-C3-C1, W3/F41): the OWNING session is
+		// recorded WITH the authorization, so a pathname that is simultaneously
+		// another session's obligation scope can never be mistaken for this
+		// session's authority (or adopted by the other session).
+		...(authorization.recordSessionId === undefined ? {} : { sessionId: authorization.recordSessionId }),
 	})}\n`
 	try {
 		mkdirSync(sessionsDir, { recursive: true })
@@ -489,6 +544,209 @@ export type TWLProductExecutableObligationSetIntentState =
 /** The durable complete-intent path for one session, inside the sessions dir. */
 function authorizationSetPath(sessionsDir: string, sessionId: string): string {
 	return path.join(sessionsDir, `${sessionId}.executable-obligation-set.json`)
+}
+
+/**
+ * ACT-CLINEMM-DEV-02A-C3-C3-C1 (C3-C3-C1, W1/F37) — THE DURABLE COMPLETE-INTENT
+ * DECLARATION: the smallest authority-PRESENCE/IDENTITY commitment that survives
+ * the loss of the intent record itself.
+ *
+ * THE DEFECT THIS CLOSES. C3-C3 conserves the intended set while the complete
+ * intent survives, but a MISSING intent file was still read as `absent`, and
+ * `absent` was interpreted as GENUINE LEGACY ABSENCE. Two very different worlds
+ * were therefore indistinguishable:
+ *
+ *   - a genuine pre-intent session the host never declared a complete set for;
+ *   - a session whose complete set WAS declared, partially authorized, and whose
+ *     intent record was then LOST.
+ *
+ * Deleting the intent after a partial admission left only O1's per-obligation
+ * record, and the durable ledger only owes O1 (O2 was never committed). A
+ * restoration of {O1} was therefore ADMITTED while the host's original O1+O2
+ * contract had vanished (measured at ENTRY: `I01 O1-only restoration:
+ * {"admitted":true}`).
+ *
+ * WHAT THIS RECORD IS. It says exactly one thing: "a complete authorization set
+ * was DECLARED for THIS session, and its identity is THIS digest". The digest is
+ * taken over the canonical obligation set (identity + pinned oracle + pinned
+ * predicate contract), so it is an IDENTITY COMMITMENT, never a second copy of
+ * the set and never a second authority:
+ *
+ *   - it cannot authorise an oracle or a predicate — the per-obligation records
+ *     still own authorization;
+ *   - it can only ever REFUSE, because a mismatch is a weakened or substituted
+ *     contract;
+ *   - it is written BEFORE the intent record and therefore long before any
+ *     per-obligation record can become durable, which is exactly the ordering
+ *     that makes the loss of the intent DETECTABLE.
+ *
+ * The declaration must itself be loss-detectable, so it is one small file in the
+ * existing sessions directory (the incumbent persistence ownership), `fsync`ed
+ * and published by rename exactly like the intent.
+ */
+const SET_INTENT_DECLARATION_SCHEME = "twl.product-executable-obligation-set-declaration.v1"
+
+/** The durable complete-intent DECLARATION path for one session. */
+function authorizationSetDeclarationPath(sessionsDir: string, sessionId: string): string {
+	return path.join(sessionsDir, `${sessionId}.executable-obligation-set.declared.json`)
+}
+
+/**
+ * The identity commitment of one complete authorization set, in CANONICAL form
+ * (sorted by obligation identity): an equivalent re-declaration never changes it.
+ */
+export function productExecutableObligationSetDigest(
+	sessionId: string,
+	obligations: readonly TWLProductExecutableObligationSetIntentEntry[],
+): string {
+	const canonical = [...obligations]
+		.map((entry) => ({
+			itemId: entry.itemId,
+			oracleDigest: entry.oracleDigest,
+			contractDigest: entry.contractDigest,
+		}))
+		.sort((a, b) => (a.itemId < b.itemId ? -1 : a.itemId > b.itemId ? 1 : 0))
+	return createHash("sha256")
+		.update(
+			JSON.stringify({ scheme: "twl.product-executable-obligation-set-identity.v1", sessionId, obligations: canonical }),
+		)
+		.digest("hex")
+}
+
+/** What the durable complete-intent DECLARATION actually says. */
+export type TWLProductExecutableObligationSetDeclarationState =
+	| { readonly kind: "absent" }
+	| { readonly kind: "invalid"; readonly detail: string }
+	| { readonly kind: "declared"; readonly setDigest: string }
+
+/**
+ * The durable complete-intent declaration for one session, as one of three
+ * distinct facts. A file that exists but cannot be decoded is `invalid` — it
+ * proves a declaration existed, so it is NEVER read as an undeclared session.
+ */
+export function readProductExecutableObligationSetDeclarationState(
+	sessionsDir: string,
+	sessionId: string,
+): TWLProductExecutableObligationSetDeclarationState {
+	let raw: string
+	try {
+		raw = readFileSync(authorizationSetDeclarationPath(sessionsDir, sessionId), "utf8")
+	} catch (error) {
+		if (isMissingFile(error)) return { kind: "absent" }
+		return { kind: "invalid", detail: `the set declaration cannot be read (${describe(error)})` }
+	}
+	let parsed: unknown
+	try {
+		parsed = JSON.parse(raw)
+	} catch {
+		return { kind: "invalid", detail: "the set declaration is not valid JSON" }
+	}
+	if (parsed === null || typeof parsed !== "object") {
+		return { kind: "invalid", detail: "the set declaration is not a JSON object" }
+	}
+	const record = parsed as Record<string, unknown>
+	if (record.scheme !== SET_INTENT_DECLARATION_SCHEME) {
+		return { kind: "invalid", detail: "the set declaration names an unknown scheme" }
+	}
+	const recordedSessionId = typeof record.sessionId === "string" ? record.sessionId.trim() : ""
+	if (recordedSessionId.length === 0) return { kind: "invalid", detail: "the set declaration names no session" }
+	if (recordedSessionId !== sessionId) {
+		return { kind: "invalid", detail: "the set declaration is bound to a different session" }
+	}
+	const setDigest = typeof record.setDigest === "string" ? record.setDigest.trim() : ""
+	if (!/^[0-9a-f]{64}$/.test(setDigest)) {
+		return { kind: "invalid", detail: "the set declaration carries no identity commitment" }
+	}
+	return { kind: "declared", setDigest }
+}
+
+/**
+ * ACT-CLINEMM-DEV-02A-C3-C3-C1 (C3-C3-C1, W1/F37) — THE FOUR-WAY PROVENANCE
+ * CLASSIFICATION. This is what distinguishes GENUINE pre-intent legacy absence
+ * from a POST-INTENT session whose complete intent was LOST.
+ *
+ *   `genuine_pre_intent_legacy_session` — NO declaration and NO intent: the host
+ *     never declared a complete set, so the surviving per-obligation records are
+ *     the whole authority. This is the ONLY shape in which a missing intent may be
+ *     read as legacy absence.
+ *   `session_expecting_complete_intent` — a declaration exists and the durable
+ *     intent reconstitutes exactly its identity (or a predecessor-era intent
+ *     exists without a declaration, which the writer migrates). Established.
+ *   `complete_intent_lost` — a declaration exists but the durable intent does NOT
+ *     reconstitute it (record gone, or no longer the declared contract, or an
+ *     extension was interrupted between the two writes). The declared identity
+ *     proves a complete set WAS established, so a restoration may proceed only by
+ *     reconstituting EXACTLY that identity.
+ *   `authorization_state_unknown` — a declaration or intent exists but cannot be
+ *     decoded. Fail closed: an unusable authority is not an absent one.
+ */
+export type TWLProductExecutableObligationSetIntentProvenance =
+	| "genuine_pre_intent_legacy_session"
+	| "session_expecting_complete_intent"
+	| "complete_intent_lost"
+	| "authorization_state_unknown"
+
+export interface TWLProductExecutableObligationSetIntentProvenanceReport {
+	readonly kind: TWLProductExecutableObligationSetIntentProvenance
+	readonly detail: string
+	readonly declaration: TWLProductExecutableObligationSetDeclarationState
+	readonly intent: TWLProductExecutableObligationSetIntentState
+}
+
+export function classifyProductExecutableObligationSetIntentProvenance(
+	sessionsDir: string,
+	sessionId: string,
+): TWLProductExecutableObligationSetIntentProvenanceReport {
+	const declaration = readProductExecutableObligationSetDeclarationState(sessionsDir, sessionId)
+	const intent = readProductExecutableObligationSetIntentState(sessionsDir, sessionId)
+	if (declaration.kind === "invalid") {
+		return { kind: "authorization_state_unknown", detail: declaration.detail, declaration, intent }
+	}
+	if (intent.kind === "invalid") {
+		return { kind: "authorization_state_unknown", detail: intent.detail, declaration, intent }
+	}
+	if (declaration.kind === "declared") {
+		if (intent.kind === "absent") {
+			return {
+				kind: "complete_intent_lost",
+				detail: "a complete authorization set was declared for this session and its intent record is gone",
+				declaration,
+				intent,
+			}
+		}
+		const digest = productExecutableObligationSetDigest(sessionId, intent.intent.obligations)
+		if (digest !== declaration.setDigest) {
+			return {
+				kind: "complete_intent_lost",
+				detail: "the durable complete intent no longer reconstitutes the contract that was declared",
+				declaration,
+				intent,
+			}
+		}
+		return {
+			kind: "session_expecting_complete_intent",
+			detail: "the durable complete intent reconstitutes the declared identity",
+			declaration,
+			intent,
+		}
+	}
+	if (intent.kind === "recorded") {
+		// A predecessor-era intent exists without a declaration. The intent is the
+		// authority of record, so this is established rather than unknown; the writer
+		// migrates the declaration on the next recording.
+		return {
+			kind: "session_expecting_complete_intent",
+			detail: "a predecessor-era complete intent exists and carries no declaration yet",
+			declaration,
+			intent,
+		}
+	}
+	return {
+		kind: "genuine_pre_intent_legacy_session",
+		detail: "no complete authorization set was ever declared for this session",
+		declaration,
+		intent,
+	}
 }
 
 /** The durable complete set intent for one session, as one of three distinct facts. */
@@ -636,33 +894,288 @@ export const TWL_SET_INTENT_DURABILITY_CONTRACT = Object.freeze({
 	powerLossQualification: "not claimed in this environment",
 } as const)
 
+/**
+ * ACT-CLINEMM-DEV-02A-C3-C3-C1 (C3-C3-C1, W2/F38) — THE PLATFORM, NOT THE ERROR
+ * CODE, DECIDES WHETHER A DIRECTORY HANDLE IS UNSUPPORTED.
+ *
+ * THE DEFECT THIS CLOSES. The predecessor suppressed `EISDIR`, `EPERM`, `EACCES`
+ * and `EBADF` from the directory OPEN and returned as if the directory had been
+ * synchronized. Every one of those codes is also the genuine POSIX answer to a
+ * real failure — `EACCES`/`EPERM` from a permission boundary, `EBADF` from an
+ * invalid descriptor, `EISDIR` from a mis-shaped open — so a genuine permission
+ * failure (measured at the real boundary: `open('/tmp/…/inner','r')` under
+ * `chmod 0300` returns `EACCES`) was reported as a SUCCESSFUL durable
+ * publication. That is precisely what must never happen.
+ *
+ * The capability is a property of the PLATFORM, and it is established here from
+ * `process.platform`, not inferred from whichever errno happened to arrive.
+ * POSIX hosts (linux/darwin and the other POSIX variants) provide a directory
+ * handle, so `fsync(dirfd)` is required and ANY open/fsync failure is a real
+ * failure. Windows has no openable directory handle, so its rename durability is
+ * the filesystem's own metadata journal — a stated, weaker contract, not an
+ * equivalent crash-durability claim.
+ */
+function platformLacksDirectoryHandle(): boolean {
+	return process.platform === "win32"
+}
+
 /** A platform that cannot open a DIRECTORY handle for synchronization. */
 function isDirectoryHandleUnsupported(error: unknown): boolean {
+	if (!platformLacksDirectoryHandle()) return false
 	const code = typeof error === "object" && error !== null ? (error as { code?: unknown }).code : undefined
-	return code === "EISDIR" || code === "EPERM" || code === "EACCES" || code === "EBADF"
+	// On a platform with no directory handle these are the shapes the open can
+	// legitimately take. A platform WITHOUT directory handles can only ever skip,
+	// so this branch cannot hide a POSIX permission failure.
+	return code === "EISDIR" || code === "EPERM" || code === "EACCES" || code === "EBADF" || code === "ENOTSUP"
 }
 
 /**
- * `fsync` the DIRECTORY entry so the preceding RENAME is durable.
+ * ACT-CLINEMM-DEV-02A-C3-C3-C1 (C3-C3-C1, W2/F38) — THE OBSERVABLE OUTCOME of a
+ * directory synchronization, so a witness can discriminate the four real cases at
+ * the actual boundary instead of inferring them from the caller's exception.
  *
- * This is the step the predecessor omitted, which left HOST_CRASH_DURABILITY
- * unestablished: a synchronised payload in a rename that a crash can lose is not a
- * durable record. A platform without a directory handle keeps its own established
- * persistence contract (see `TWL_SET_INTENT_DURABILITY_CONTRACT`).
+ *   `synchronized`            the directory handle was opened and `fsync`ed;
+ *   `unsupported_platform`    this platform has no directory handle, so the
+ *                             rename durability is delegated (STATED LIMITATION);
+ *   `open_failed`             the handle could not be obtained (permission, I/O);
+ *   `synchronization_failed`  the handle was obtained but `fsync` failed.
  */
-function syncDirectoryDurably(directory: string): void {
+export type TWLSetIntentDirectorySynchronizationOutcome =
+	| { readonly kind: "synchronized" }
+	| { readonly kind: "unsupported_platform"; readonly detail: string }
+	| { readonly kind: "open_failed"; readonly detail: string }
+	| { readonly kind: "synchronization_failed"; readonly detail: string }
+
+/**
+ * ACT-CLINEMM-DEV-02A-C3-C3-C1 (C3-C3-C1, W2/F38) — THE DECLARED PLATFORM
+ * CONTRACT, so the "unsupported platform" case is *stated* from the actual host
+ * rather than inferred from whichever errno happened to arrive.
+ */
+export function setIntentDirectorySynchronizationPlatformContract(): {
+	readonly platform: string
+	readonly directoryHandleSupported: boolean
+} {
+	return Object.freeze({
+		platform: process.platform,
+		directoryHandleSupported: !platformLacksDirectoryHandle(),
+	})
+}
+
+/**
+ * `fsync` the DIRECTORY entry so the preceding RENAME is durable, and REPORT what
+ * actually happened.
+ *
+ * A genuine permission failure or unexpected I/O error is returned as such and the
+ * caller turns it into an explicit refusal; it is never reported as a successful
+ * durable publication.
+ */
+export function synchronizeDirectoryDurably(directory: string): TWLSetIntentDirectorySynchronizationOutcome {
 	let fd: number
 	try {
 		fd = openSync(directory, "r")
 	} catch (error) {
-		if (isDirectoryHandleUnsupported(error)) return
-		throw error
+		if (isDirectoryHandleUnsupported(error)) {
+			return { kind: "unsupported_platform", detail: describe(error) }
+		}
+		return { kind: "open_failed", detail: describe(error) }
 	}
 	try {
 		fsyncSync(fd)
+	} catch (error) {
+		return { kind: "synchronization_failed", detail: describe(error) }
 	} finally {
 		closeSync(fd)
 	}
+	return { kind: "synchronized" }
+}
+
+/**
+ * The internal publication step: synchronize, and throw on any outcome that does
+ * NOT establish durability. `unsupported_platform` keeps the declared non-POSIX
+ * contract; every other failure is a refusal.
+ */
+function syncDirectoryDurably(directory: string): void {
+	const outcome = synchronizeDirectoryDurably(directory)
+	if (outcome.kind === "synchronized" || outcome.kind === "unsupported_platform") return
+	throw new Error(`directory synchronization ${outcome.kind} (${outcome.detail})`)
+}
+
+/**
+ * Publish the durable complete-intent DECLARATION atomically and durably.
+ *
+ * The same temp-sibling + `fsync` + `rename` + directory-`fsync` publication as
+ * the intent record, so the declaration can never be observed half-written and
+ * the RENAME itself is durable. It is written BEFORE the intent record, so the
+ * moment the intent (and later any per-obligation record) can become durable the
+ * declaration that makes its LOSS detectable is already durable.
+ */
+function writeSetDeclarationAtomically(sessionsDir: string, sessionId: string, setDigest: string): void {
+	try {
+		mkdirSync(sessionsDir, { recursive: true })
+	} catch (error) {
+		throw new TWLProductExecutableObligationAuthorizationError(
+			`the session data directory is not writable (${describe(error)})`,
+		)
+	}
+	const target = authorizationSetDeclarationPath(sessionsDir, sessionId)
+	const temporary = `${target}.tmp.${randomBytes(8).toString("hex")}`
+	const payload = `${JSON.stringify({ scheme: SET_INTENT_DECLARATION_SCHEME, sessionId, setDigest })}\n`
+	let fd: number
+	try {
+		fd = openSync(temporary, "wx", 0o600)
+	} catch (error) {
+		throw new TWLProductExecutableObligationAuthorizationError(
+			`the executable authorization-set declaration could not be created (${describe(error)})`,
+		)
+	}
+	try {
+		const written = writeSync(fd, payload)
+		if (written !== Buffer.byteLength(payload, "utf8")) {
+			throw new Error(`short write: ${written}/${Buffer.byteLength(payload, "utf8")} bytes`)
+		}
+		fsyncSync(fd)
+	} catch (error) {
+		try {
+			unlinkSync(temporary)
+		} catch {
+			// ignore: the temporary file is already gone
+		}
+		throw new TWLProductExecutableObligationAuthorizationError(
+			`the executable authorization-set declaration could not be written durably (${describe(error)})`,
+		)
+	} finally {
+		closeSync(fd)
+	}
+	try {
+		renameSync(temporary, target)
+	} catch (error) {
+		try {
+			unlinkSync(temporary)
+		} catch {
+			// ignore
+		}
+		throw new TWLProductExecutableObligationAuthorizationError(
+			`the executable authorization-set declaration could not be published (${describe(error)})`,
+		)
+	}
+	try {
+		syncDirectoryDurably(sessionsDir)
+	} catch (error) {
+		throw new TWLProductExecutableObligationAuthorizationError(
+			`the executable authorization-set declaration was published but its durability could not be established (${describe(error)})`,
+		)
+	}
+}
+
+/**
+ * ACT-CLINEMM-DEV-02A-C3-C3-C1 (C3-C3-C1, W3/F40) — CROSS-PROCESS EXCLUSION OF
+ * THE COMPLETE-INTENT CRITICAL SECTION.
+ *
+ * THE DEFECT THIS CLOSES. The predecessor's I11 proved only that a SEQUENTIAL
+ * same-process sequence of helper calls behaves correctly. The production path
+ * (read existing intent -> validate -> merge the extension -> publish -> establish
+ * durability -> acknowledge) had NO cross-process exclusion at all, so two
+ * processes that both read {O1} could each publish {O1,O2} and {O1,O3}; whichever
+ * renamed last silently destroyed the other's ACKNOWLEDGED authorization. The
+ * incumbent `twlLockPath` claim covers the LEDGER SIDECAR, not this path, so it is
+ * not the authority here.
+ *
+ * THE MECHANISM IS THE INCUMBENT ONE: an `O_EXCL` claim file in the SAME sessions
+ * directory, under the SAME naming discipline, with the SAME conservative
+ * semantics the sidecar lock already chose — an existing foreign claim is NEVER
+ * unlinked, never inferred dead from a pid, and never reclaimed by a contender;
+ * the contender waits a bounded time and then REFUSES explicitly. Releasing an
+ * orphaned claim is an operator action, not a contender's inference.
+ *
+ * The critical section is a handful of synchronous filesystem operations, so the
+ * wait is short; the bound exists so a genuinely stuck holder degrades into an
+ * explicit refusal instead of an unbounded hang.
+ */
+const SET_INTENT_LOCK_SUFFIX = ".executable-obligation-set.lock"
+const SET_INTENT_LOCK_ATTEMPTS = 200
+const SET_INTENT_LOCK_SPIN_MS = 10
+
+function setIntentLockPath(sessionsDir: string, sessionId: string): string {
+	return path.join(sessionsDir, `${sessionId}${SET_INTENT_LOCK_SUFFIX}`)
+}
+
+/** A contended critical section is a REFUSAL, never an unbounded wait. */
+class TWLSetIntentLockError extends TWLProductExecutableObligationAuthorizationError {}
+
+function spinWait(milliseconds: number): void {
+	const deadline = Date.now() + milliseconds
+	while (Date.now() < deadline) {
+		// A deliberately bounded spin: the lock holder performs only synchronous
+		// filesystem operations, so contention windows are microseconds.
+	}
+}
+
+/**
+ * Acquire the single-writer claim for one session's complete-intent record.
+ * Returns the release function, which unlinks ONLY this acquisition's own claim.
+ */
+function acquireSetIntentLock(sessionsDir: string, sessionId: string): () => void {
+	try {
+		mkdirSync(sessionsDir, { recursive: true })
+	} catch (error) {
+		throw new TWLSetIntentLockError(`the session data directory is not writable (${describe(error)})`)
+	}
+	const lockPath = setIntentLockPath(sessionsDir, sessionId)
+	const writerId = `intent-${process.pid}-${randomBytes(8).toString("hex")}`
+	const payload = `${JSON.stringify({ writerId, pid: process.pid, createdAt: Date.now() })}\n`
+	for (let attempt = 0; attempt < SET_INTENT_LOCK_ATTEMPTS; attempt += 1) {
+		let fd: number
+		try {
+			fd = openSync(lockPath, "wx", 0o600)
+		} catch (error) {
+			if (!isAlreadyExists(error)) {
+				throw new TWLSetIntentLockError(
+					`the complete-intent claim for session ${sessionId} could not be created (${describe(error)})`,
+				)
+			}
+			// A foreign claim exists. It is NEVER removed here: an incomplete payload
+			// is a live acquisition in progress, and a complete one may belong to
+			// another process (or another host on a shared filesystem).
+			spinWait(SET_INTENT_LOCK_SPIN_MS)
+			continue
+		}
+		try {
+			const written = writeSync(fd, payload)
+			if (written !== Buffer.byteLength(payload, "utf8")) {
+				throw new Error(`short write: ${written}/${Buffer.byteLength(payload, "utf8")} bytes`)
+			}
+			fsyncSync(fd)
+		} catch (error) {
+			try {
+				unlinkSync(lockPath)
+			} catch {
+				// ignore: this acquisition's own claim could not be completed
+			}
+			throw new TWLSetIntentLockError(
+				`the complete-intent claim for session ${sessionId} could not be written durably (${describe(error)})`,
+			)
+		} finally {
+			closeSync(fd)
+		}
+		return () => {
+			// Release ONLY a claim this acquisition still owns.
+			try {
+				const raw = readFileSync(lockPath, "utf8")
+				const parsed = JSON.parse(raw) as { writerId?: unknown }
+				if (parsed.writerId !== writerId) return
+			} catch {
+				return
+			}
+			try {
+				unlinkSync(lockPath)
+			} catch {
+				// the claim is already gone
+			}
+		}
+	}
+	throw new TWLSetIntentLockError(
+		`another process holds the complete-intent claim for session ${sessionId}; the authorization was NOT acknowledged because the read-validate-merge-publish sequence could not be serialized`,
+	)
 }
 
 /** Write one intent payload ATOMICALLY and DURABLY: temp sibling, fsync, rename, dir fsync. */
@@ -817,6 +1330,28 @@ export function recordProductExecutableObligationSetIntent(
 	intent: TWLProductExecutableObligationSetIntent,
 	publicationFault?: (stage: TWLProductExecutableObligationSetIntentPublicationStage) => void,
 ): TWLProductExecutableObligationSetIntent {
+	// ACT-CLINEMM-DEV-02A-C3-C3-C1 (C3-C3-C1, W3/F40) — THE WHOLE
+	// READ-VALIDATE-MERGE-PUBLISH-DURABLE-ACKNOWLEDGE PATH IS SERIALIZED.
+	//
+	// A claim file is taken BEFORE the existing intent is read and released only
+	// after the durability barrier has been established (or the operation has
+	// refused), so two processes can never both merge from the same stale read and
+	// have the later rename destroy an acknowledged authorization.
+	const release = acquireSetIntentLock(sessionsDir, sessionId)
+	try {
+		return recordProductExecutableObligationSetIntentSerialized(sessionsDir, sessionId, intent, publicationFault)
+	} finally {
+		release()
+	}
+}
+
+/** The serialized body: read, validate, merge, publish, establish durability. */
+function recordProductExecutableObligationSetIntentSerialized(
+	sessionsDir: string,
+	sessionId: string,
+	intent: TWLProductExecutableObligationSetIntent,
+	publicationFault?: (stage: TWLProductExecutableObligationSetIntentPublicationStage) => void,
+): TWLProductExecutableObligationSetIntent {
 	const request = canonicalizeSetIntentRequest(sessionId, intent.obligations)
 	const existing = readProductExecutableObligationSetIntentState(sessionsDir, sessionId)
 	if (existing.kind === "invalid") {
@@ -824,6 +1359,16 @@ export function recordProductExecutableObligationSetIntent(
 			`the existing set intent for session ${sessionId} is unusable (${existing.detail}) and is never replaced`,
 		)
 	}
+	const declaration = readProductExecutableObligationSetDeclarationState(sessionsDir, sessionId)
+	if (declaration.kind === "invalid") {
+		throw new TWLProductExecutableObligationAuthorizationError(
+			`the existing set declaration for session ${sessionId} is unusable (${declaration.detail}) and is never replaced`,
+		)
+	}
+	// THE CONTRACT THIS CALL ESTABLISHES: the whole recorded set plus the request
+	// (an identical request or a lawful extension). A contraction or substitution
+	// is refused before anything durable is touched.
+	let target: readonly TWLProductExecutableObligationSetIntentEntry[]
 	if (existing.kind === "recorded") {
 		const conflict = describeSetIntentConflict(existing.intent.obligations, request.obligations)
 		if (conflict !== null) {
@@ -831,17 +1376,59 @@ export function recordProductExecutableObligationSetIntent(
 				`a WEAKER or DIFFERENT executable authorization set was requested for session ${sessionId}: ${conflict}`,
 			)
 		}
-		// Lawful: identical (nothing to write) or a superset (grow the union). The
-		// union is sorted, so the write is deterministic and idempotent.
 		const union = new Map(existing.intent.obligations.map((entry) => [entry.itemId, entry]))
 		for (const entry of request.obligations) union.set(entry.itemId, entry)
-		const merged = [...union.values()].sort((a, b) => (a.itemId < b.itemId ? -1 : a.itemId > b.itemId ? 1 : 0))
-		if (merged.length === existing.intent.obligations.length) return existing.intent
-		writeSetIntentAtomically(sessionsDir, sessionId, merged, publicationFault)
-		return Object.freeze({ sessionId, obligations: Object.freeze(merged) })
+		target = [...union.values()].sort((a, b) => (a.itemId < b.itemId ? -1 : a.itemId > b.itemId ? 1 : 0))
+	} else {
+		target = request.obligations
 	}
-	writeSetIntentAtomically(sessionsDir, sessionId, request.obligations, publicationFault)
-	return request
+	const targetDigest = productExecutableObligationSetDigest(sessionId, target)
+	// ACT-CLINEMM-DEV-02A-C3-C3-C1 (C3-C3-C1, W1/F37) — THE DECLARATION IS THE
+	// IDENTITY OF THE CONTRACT, AND IT IS PUBLISHED BEFORE THE INTENT.
+	//
+	// A durable declaration is rewritten in exactly ONE direction: when it still
+	// matches the recorded intent EXACTLY (so it is consistent, not the surviving
+	// evidence of a lost or weakened contract) and this call is a lawful EXTENSION
+	// of that recorded set (the union above, with every recorded contract kept). The
+	// declaration then pins the STRONGER identity — it can only ever demand more.
+	//
+	// Every other disagreement is refused rather than overwritten: a contraction, a
+	// substituted oracle/predicate, a conflicting concurrent extension, or an
+	// interrupted earlier extension that was never acknowledged. Overwriting in any
+	// of those worlds would destroy the only evidence that the original complete
+	// contract ever existed — the exact defect this record removes.
+	const recordedDigest =
+		existing.kind === "recorded" ? productExecutableObligationSetDigest(sessionId, existing.intent.obligations) : undefined
+	if (declaration.kind === "declared" && declaration.setDigest !== targetDigest) {
+		const consistentExtension = recordedDigest !== undefined && declaration.setDigest === recordedDigest
+		if (!consistentExtension) {
+			throw new TWLProductExecutableObligationAuthorizationError(
+				`the durable complete authorization-set declaration for session ${sessionId} pins a DIFFERENT contract identity; a contraction, a substitution or an unacknowledged extension cannot replace it`,
+			)
+		}
+		writeSetDeclarationAtomically(sessionsDir, sessionId, targetDigest)
+	}
+	// ORDERING (load-bearing): declaration first, intent second. Whatever failure
+	// follows, the declaration is never WEAKER than the intent, so a lost intent is
+	// always DETECTABLE and the surviving declaration can only ever require the
+	// whole contract back.
+	if (declaration.kind === "absent") {
+		writeSetDeclarationAtomically(sessionsDir, sessionId, targetDigest)
+	}
+	// ACT-CLINEMM-DEV-02A-C3-C3-C1 (C3-C3-C1, W2/F39) — EVERY RECORDING
+	// RE-ESTABLISHES THE DURABILITY BARRIER.
+	//
+	// The predecessor returned the recorded intent unchanged when the requested set
+	// was identical, which is the path a RETRY takes after an uncertain publication
+	// (the target was renamed but the directory synchronization failed). That fast
+	// path acknowledged the retry without ever establishing the barrier that had
+	// failed, so the caller was told "durable" while durability was still unproven.
+	// The intent is now always (re)published through the full atomic+durable
+	// sequence, so a retry either re-establishes the guarantee or fails again — it
+	// never returns an unproven acknowledgement. The bytes are deterministic, so
+	// re-publishing an unchanged set is idempotent.
+	writeSetIntentAtomically(sessionsDir, sessionId, target, publicationFault)
+	return Object.freeze({ sessionId, obligations: Object.freeze(target) })
 }
 
 /**

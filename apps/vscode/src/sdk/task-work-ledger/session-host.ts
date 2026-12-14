@@ -121,10 +121,11 @@ import {
 // against, so a re-attachment (including in another process) cannot silently
 // reauthorize a modified oracle by hashing its current bytes.
 import {
+	classifyProductExecutableObligationSetIntentProvenance,
 	decideProductExecutableObligationRestoration,
 	productExecutableObligationContractDigest,
+	productExecutableObligationSetDigest,
 	readProductExecutableObligationAuthorizationState,
-	readProductExecutableObligationSetIntentState,
 	recordProductExecutableObligationAuthorization,
 	recordProductExecutableObligationSetIntent,
 } from "./product-executable-obligation-selection"
@@ -975,6 +976,13 @@ function durableAuthorizedObligationIds(sessionsDir: string, sessionId: string):
 		if (!ownsExecutableObligationRecordScope(sessionId, scope)) continue
 		const state = readProductExecutableObligationAuthorizationState(sessionsDir, scope)
 		if (state.kind === "recorded") {
+			// ACT-CLINEMM-DEV-02A-C3-C3-C1 (C3-C3-C1, W3/F41): a record that names a
+			// DIFFERENT owning session is FOREIGN authority. It is never enumerated
+			// into this session's trusted set — adopting it would make one session owe
+			// another session's obligation.
+			if (state.authorization.recordSessionId !== undefined && state.authorization.recordSessionId !== sessionId) {
+				continue
+			}
 			identities.add(state.authorization.itemId)
 			continue
 		}
@@ -4430,7 +4438,67 @@ export async function attachTaskWorkLedgerForStartedSession(
 			//     one, so a bare NAME list cannot re-authorize a replaced predicate;
 			//   - `absent` -> the legacy shape (no intent ever existed): the
 			//     enumerated records remain the only evidence, exactly as before.
-			const setIntent = readProductExecutableObligationSetIntentState(sessionsDir, sessionId)
+			// ACT-CLINEMM-DEV-02A-C3-C3-C1 (C3-C3-C1, W1/F37) — A LOST COMPLETE
+			// INTENT IS NOT A LEGACY ABSENCE.
+			//
+			// The predecessor read a MISSING intent as `absent` and `absent` as the
+			// legacy shape. A session whose complete set WAS declared, partially
+			// authorized, and whose intent record was then LOST was therefore restored
+			// against the surviving prefix: deleting the intent after O1's record (and
+			// before O2 could be committed) admitted an O1-only restoration while the
+			// host's O1+O2 contract had vanished (measured at ENTRY by I01:
+			// `{"admitted":true}`).
+			//
+			// The durable declaration is the identity commitment that distinguishes the
+			// two worlds, so the provenance is classified BEFORE any set is trusted:
+			//   - `genuine_pre_intent_legacy_session` -> no declaration ever existed, so
+			//     the surviving per-obligation records are the whole authority (the
+			//     incumbent legacy behaviour is conserved exactly);
+			//   - `authorization_state_unknown` -> fail closed, an unusable authority is
+			//     not an absent one;
+			//   - `complete_intent_lost` -> the declaration still pins the WHOLE
+			//     contract, so this activation may proceed ONLY by reconstituting
+			//     exactly that identity. A surviving O1 commitment cannot reconstruct a
+			//     lost O2 requirement, and inventing it is forbidden.
+			const intentProvenance = classifyProductExecutableObligationSetIntentProvenance(sessionsDir, sessionId)
+			if (intentProvenance.kind === "authorization_state_unknown") {
+				requirement.set(sessionId, {
+					required: true,
+					reason: TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER,
+				})
+				Logger.error(
+					`[TWL] refusing to admit session ${sessionId}: its durable complete authorization-set state cannot be established (${intentProvenance.detail}); an unusable authority is not an absent authority, so the session must be restored with a readable complete authorization set`,
+				)
+				return null
+			}
+			if (intentProvenance.kind === "complete_intent_lost") {
+				const declared = intentProvenance.declaration
+				const declaredDigest = declared.kind === "declared" ? declared.setDigest : undefined
+				const requestedDigest = productExecutableObligationSetDigest(
+					sessionId,
+					executableVerificationAdmissions.map((admission) => ({
+						itemId: admission.itemId,
+						oracleDigest: admission.oracleDigest,
+						contractDigest: productExecutableObligationContractDigest(admission),
+					})),
+				)
+				if (declaredDigest === undefined || requestedDigest !== declaredDigest) {
+					requirement.set(sessionId, {
+						required: true,
+						reason: TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER,
+					})
+					Logger.error(
+						`[TWL] refusing to admit session ${sessionId}: its durable complete-intent record is GONE but a declaration proves a complete authorization set WAS established, and this activation does not reconstitute that exact contract; a surviving partial authority cannot reconstruct the lost requirement, so the session must be restored with its complete original authorized set`,
+					)
+					return null
+				}
+				// The activation reconstitutes EXACTLY the declared identity, so the whole
+				// original contract is conserved even though the record was lost.
+				Logger.error(
+					`[TWL] session ${sessionId} reconstitutes the complete authorization set its durable declaration pins; the lost intent record is re-established by this activation`,
+				)
+			}
+			const setIntent = intentProvenance.intent
 			if (setIntent.kind === "invalid") {
 				requirement.set(sessionId, {
 					required: true,
@@ -4541,6 +4609,7 @@ export async function attachTaskWorkLedgerForStartedSession(
 				admitted: executableVerificationAdmission,
 				restored:
 					restoredLedgerObligationPresence(inspector, sessionId, executableVerificationAdmission.itemId) !== "absent",
+				expectedSessionId: sessionId,
 			})
 			if (refusal !== null) {
 				requirement.set(sessionId, { required: true, reason: TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER })
@@ -4568,6 +4637,7 @@ export async function attachTaskWorkLedgerForStartedSession(
 					),
 					admitted: admission,
 					restored: restoredLedgerObligationPresence(inspector, sessionId, admission.itemId) !== "absent",
+					expectedSessionId: sessionId,
 				})
 				if (refusal !== null) {
 					requirement.set(sessionId, {
@@ -4830,6 +4900,10 @@ export async function attachTaskWorkLedgerForStartedSession(
 						itemId: admission.itemId,
 						oracleDigest: admission.oracleDigest,
 						contractDigest: productExecutableObligationContractDigest(admission),
+						// ACT-CLINEMM-DEV-02A-C3-C3-C1 (C3-C3-C1, W3/F41): the OWNING
+						// session travels with the record, so a pathname that is also
+						// another session's singular scope is never ambiguous.
+						recordSessionId: sessionId,
 					})
 				} catch (error) {
 					const detail = error instanceof Error ? error.message : String(error)
@@ -4948,6 +5022,9 @@ export async function attachTaskWorkLedgerForStartedSession(
 						itemId: executableVerificationAdmission.itemId,
 						oracleDigest: executableVerificationAdmission.oracleDigest,
 						contractDigest: productExecutableObligationContractDigest(executableVerificationAdmission),
+						// ACT-CLINEMM-DEV-02A-C3-C3-C1 (C3-C3-C1, W3/F41): the legacy
+						// singular record also carries its owning session.
+						recordSessionId: sessionId,
 					})
 				} catch (error) {
 					const detail = error instanceof Error ? error.message : String(error)

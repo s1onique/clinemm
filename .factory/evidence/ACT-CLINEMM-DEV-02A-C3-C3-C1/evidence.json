@@ -1,0 +1,137 @@
+{
+  "ACT_ID": "ACT-CLINEMM-DEV-02A-C3-C3-C1",
+  "PARENT_ACT": "ACT-CLINEMM-DEV-02A-C3-C3",
+  "ROOT_ACT": "ACT-CLINEMM-DEV-02A",
+  "EPIC_ID": "EPIC-CLINEMM-DETERMINISTIC-ENGINEERING-VERIFICATION-01",
+  "ENTRY_HEAD": "01c0eb4bccb42fe2b261118c96dee9bc916df367",
+  "ENTRY_TREE": "db9a57d08f982b5eba98ce8496e8a002e1a90304",
+  "PREDECESSOR_SOURCE_TEST_COMMIT": "b90671735cdf73a110169f337ca68a98794c2b10",
+  "COMPILED_KERNEL_SHA256": "fc5308ac94902f2ad59084d8e349b641d30bc31a3d5bcf76c62ff2b1faf91751",
+  "COMPILED_KERNEL_ARTIFACT": "apps/vscode/vendor/task-work-ledger.js",
+  "BASELINE_FOCUSED_ROSTER": {
+    "SUITES": 13,
+    "TESTS": 158,
+    "PASS": 158,
+    "log": "/tmp/dev02a-c3c3c1-baseline.log"
+  },
+  "W1_F37_COMPLETE_INTENT_LOSS": {
+    "ENTRY_COUNTEREXAMPLE": "[I01] O1-only restoration after deleting the complete intent: {\"admitted\":true}",
+    "FAILING_INVARIANT": "the incumbent I01 assertion only detected a surviving ledger obligation without a supplied predicate; it could not detect the DISAPPEARANCE of an originally mandatory obligation, so a post-intent contraction was admitted",
+    "CORRECTION": "a durable COMPLETE-INTENT DECLARATION (identity commitment over itemId + oracleDigest + contractDigest, canonical digest) is published BEFORE any per-obligation record; restoration classifies provenance as genuine_pre_intent_legacy_session | session_expecting_complete_intent | complete_intent_lost | authorization_state_unknown and admits only what it can cover",
+    "FINAL_DISPOSITION": "CLOSED",
+    "PROVENANCE": "POST_INTENT_LOSS_DISTINGUISHED_FROM_LEGACY = true: a lost declaration still pins the whole contract, so restoration may proceed only by reconstituting exactly the declared digest; a bare surviving O1 commitment cannot reconstruct the lost O2 requirement",
+    "WITNESSES": {
+      "intent-loss": "9/9",
+      "durable-intent-integrity": "12/12",
+      "strict-intent-conservation": "7/7 (S-I01..S-I05, L01, L02)"
+    },
+    "FINAL_I01_OBSERVATION": "[I01] O1-only restoration: {\"admitted\":false}",
+    "DECLARATION_IS_NOT_A_SECOND_AUTHORITY": "the declaration is an identity commitment only; it is never a second copy of the set and never a second oracle/predicate authority"
+  },
+  "W2_F38_DIRECTORY_FAILURE_CLASSIFICATION": {
+    "DEFECT": "syncDirectoryDurably() suppressed EISDIR/EPERM/EACCES/EBADF as 'unsupported platform', so a real permission failure was reported as a successful durable publication",
+    "CORRECTION": "capability is now PLATFORM-derived (platformLacksDirectoryHandle() = process.platform === 'win32'), never inferred from an errno; synchronizeDirectoryDurably() returns synchronized | unsupported_platform | open_failed | synchronization_failed",
+    "DISPOSITION": "CLOSED",
+    "WITNESS": "D02 reaches a real EACCES at the directory-open boundary -> classified refusal, authoritative record unchanged",
+    "SUPPORTED_PLATFORM_DURABILITY_CONTRACT": "POSIX: rename + directory fsync is performed and observed. Windows: durability is explicitly DELEGATED to the filesystem metadata journal; equivalence to POSIX crash durability is NOT claimed and no power-loss qualification is asserted.",
+    "SUITE": "publication-retry 7/7 (D01-D04, R01-R03)"
+  },
+  "W3_F40_PRODUCTION_CROSS_PROCESS_SERIALIZATION": {
+    "INCUMBENT_LOCK_AUTHORITY": "SidecarTWLSnapshotStore's O_EXCL claim `${sessionId}.work-ledger.lock`; it covers only the ledger sidecar, NOT the complete-intent read/validate/merge/publish/durability/acknowledge path, so the predecessor's I11 (a sequential same-process sequence) was not cross-process exclusion",
+    "CORRECTION": "the same incumbent O_EXCL mechanism, in the same sessions directory, now covers that whole path (`${sessionId}.executable-obligation-set.lock`) with the same conservative semantics the sidecar already chose: a foreign claim is never unlinked, never inferred dead from a pid, never reclaimed by a contender; the contender spins a bounded time then REFUSES explicitly; the claim carries the writer identity and is released only while the payload still names this acquisition",
+    "CROSS_PROCESS_WITNESS": {
+      "processes": "two real child processes (pids 68632 and 68633) spawned concurrently, each importing the real production writer",
+      "shared_state": "one real sessions directory, initial durable set O1",
+      "requests": "A -> O1+O2 ; B -> O1+O3",
+      "observed": {
+        "A": "acknowledged [c3c3c1-serialization-one, c3c3c1-serialization-two]",
+        "B": "refused: a WEAKER or DIFFERENT executable authorization set was requested ... the request omits the durable obligation c3c3c1-serialization-two",
+        "FINAL_INTENT": ["c3c3c1-serialization-one", "c3c3c1-serialization-two"],
+        "lock_present_after": false
+      }
+    },
+    "CONFLICTING_CONTRACT_SAME_IDENTITY": "refused (pins a different authorized oracle) and the original pinned oracle + predicate survive",
+    "ACKNOWLEDGED_AUTHORIZATIONS_LOST": 0,
+    "RESULT": "PASS"
+  },
+  "W3_F41_EXACT_AUTHORIZATION_NAMESPACE_OWNERSHIP": {
+    "DERIVATION": "the record pathname is derived from the incumbent naming mechanism `${sessionId}.o${sha256(itemId).slice(0,16)}` + `.executable-obligation-authorization.json`, and the colliding identity is constructed exactly from that scope",
+    "BASE_SESSION_ID": "c3c3c1-collision-base",
+    "BASE_OBLIGATION_ID": "c3c3c1-serialization-one",
+    "BASE_AUTHORIZATION_PATH": "c3c3c1-collision-base.o424892926ac620be.executable-obligation-authorization.json",
+    "SECOND_SESSION_ID": "c3c3c1-collision-base.o424892926ac620be",
+    "SECOND_AUTHORIZATION_PATH": "c3c3c1-collision-base.o424892926ac620be.executable-obligation-authorization.json",
+    "PATH_COLLISION": true,
+    "RECORD_OWNERSHIP": "the durable record names recordSessionId=c3c3c1-collision-base",
+    "CORRECTION": "the per-obligation record carries its OWNING session (optional recordSessionId, so genuine pre-ACT legacy records keep name-based ownership); the restore decision refuses a foreign owner even when identity/oracle/contract match; the writer refuses to converge on or overwrite a foreign record; trusted-set enumeration skips foreign records instead of adopting them",
+    "ACTIVATION_OUTCOME": "refused through the real attach seam; the foreign write throws and the base bytes are unchanged",
+    "FOREIGN_SESSION_AUTHORITY_ACCEPTED": 0,
+    "RESULT": "PASS"
+  },
+  "W4_D12_REACHABILITY": {
+    "CLASSIFICATION": "D12_REACHABLE_AND_EXECUTED",
+    "TRANSITION": "coordinator.proposeBreakdown(\"root\", [spec]) -> kernel breakdown \"propose_breakdown\" (Transition.elm:914)",
+    "REFUSAL_CONDITIONS": ["UninitializedLedger", "TerminalLedgerFrozen", "StaleRevision", "BreakdownTooLarge", "UnknownItem(parent)", "ImplicitScopeExpansion", "DuplicateItemId", "SelfDependency", "UnknownItem(dependency)", "CyclicDependency", "AssuranceRequirementNotAdmissible"],
+    "UPSTREAM_EXCLUSIONS": "expectRevision is always the committed revision; the seam skips an obligation the committed model already carries; no dependencies are supplied; parent is literally \"root\"",
+    "REACHABLE_REFUSAL": "AssuranceRequirementNotAdmissible — an executable-verification spec against a COMMITTED model whose qualificationRequirement is not executable_required; a restored legacy ledger keeps its persisted `none` because the committed model wins",
+    "EXECUTED": {
+      "D12": "legacy attach admitted (revision=1, qualificationRequirement=none, items=[root]); re-attach with the executable requirement + authorized obligation refused with `assurance_requirement_not_admissible:c3c3c1-d12-one` while the durable singular authorization record was ALREADY present (SINGULAR_RECORD=recorded); subset restoration refused",
+      "D12_P": "the same refusal through the PLURAL ingress left INTENT=recorded with BOTH demanded obligations before the refusal; the covering-subset restoration was refused and the durable intent remained recorded with both"
+    },
+    "D12_TRANSITION_REFUSAL_EXECUTED": true,
+    "D12_QUALIFICATION_AMENDMENT_REQUIRED": false,
+    "NO_AUTHORITY_CHANGED_TO_REACH_IT": true
+  },
+  "W5_FOCUSED_REGRESSION": {
+    "INCUMBENT_ROSTER_RERUN": {
+      "SUITES": 13,
+      "TESTS": 158,
+      "PASS": 158,
+      "FAIL": 0,
+      "identity_diff_vs_baseline": "IDENTICAL suite roster and identical test cardinality (13/158/158) — no suite changed identity and no test disappeared"
+    },
+    "NEW_WITNESSES_RERUN": {
+      "SUITES": 4,
+      "TESTS": 19,
+      "PASS": 19,
+      "suites": [
+        "dev02a-c3c3c1.strict-intent-conservation (7)",
+        "dev02a-c3c3c1.publication-retry (7)",
+        "dev02a-c3c3c1.serialization-namespace (3)",
+        "dev02a-c3c3c1.d12-reachability (2)"
+      ]
+    },
+    "NEW_FOCUSED_REGRESSIONS": 0,
+    "POSITIVE_REGRESSION_FIXTURE": {
+      "FIXTURE_OBLIGATIONS": 3,
+      "FIXTURE_VERIFIED": 2,
+      "FIXTURE_ATTESTED": 1,
+      "FIXTURE_OUTSTANDING": 0,
+      "counts_observed": {
+        "obligations": 3,
+        "rootObligations": 1,
+        "nonRootObligations": 2,
+        "verified": 2,
+        "rootVerified": 0,
+        "nonRootVerified": 2,
+        "attested": 1,
+        "rootAttested": 1,
+        "nonRootAttested": 0,
+        "outstanding": 0
+      },
+      "TASK_LEVEL_QUALIFICATION": "SATISFIED",
+      "TASK_LEVEL_QUALIFICATION_EVIDENCE": "[C3C1][W1.4_CHAIN] receipt outcome=pass exitCode=0 consumption kind=accepted qualificationStatus=satisfied",
+      "COMPLETION_EFFECT": "authorize_parent_completion",
+      "COMPLETION_EFFECT_EVIDENCE": "[C3C1][W1.4_KERNEL_EFFECT] effect {kind: authorize_parent_completion, revision: 11} with counts 3/2/1/0"
+    },
+    "INDIVIDUAL_EXECUTABLE_JOURNEY_CONSERVED": true,
+    "TASK_QUALIFICATION_COMPOSITION_CONSERVED": true
+  },
+  "ZERO_VIOLATION_MEASUREMENTS": {
+    "UNAUTHORIZED_SET_CONTRACTIONS_ACCEPTED": 0,
+    "UNPROVEN_DURABILITY_ACKNOWLEDGEMENTS": 0,
+    "ACKNOWLEDGED_AUTHORIZATIONS_LOST": 0,
+    "FOREIGN_SESSION_AUTHORITY_ACCEPTED": 0,
+    "SCOPE": "measured over the executed witness populations of the four new suites (19 witnesses) plus the 13-suite incumbent roster (158 tests); no wider population is claimed"
+  }
+}
