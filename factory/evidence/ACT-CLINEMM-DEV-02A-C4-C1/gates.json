@@ -1,0 +1,71 @@
+{
+  "actId": "ACT-CLINEMM-DEV-02A-C4-C1",
+  "parentAct": "ACT-CLINEMM-DEV-02A-C4",
+  "rootAct": "ACT-CLINEMM-DEV-02A",
+  "epicId": "EPIC-CLINEMM-DETERMINISTIC-ENGINEERING-VERIFICATION-01",
+  "entryHead": "0a695f1aa3a6461df41a8b88e39ac84a0e90089d",
+  "entryTree": "852d59fed592cd2604e0c7ec67d3ef6f563cf4ad",
+  "sourceTestCommit": "636275933d4333da8dd4343ac312f5741e741d2b",
+  "sourceTestTree": "2076575bf936bd74ee6d47c7258e19d28a981839",
+  "compiledKernelSha256": "3df8edf81ea4003cd4f9eb6c621a635c6a803904e47304f21280ebd00eb3f15c",
+  "buildInputDigest": "sha256:04375aed471192da65063ed0d7ec4837305f6b279eb04d800fc543e024d41393",
+  "declaredProtocol": "clinemm.task-work-ledger.protocol.v2",
+  "dispositionsPermitted": ["PASS", "FAIL", "PARTIAL", "NOT_EXECUTED"],
+  "gates": [
+    {
+      "id": "PAC-G01_ENTRY_AND_FOCUSED_BASELINE",
+      "disposition": "PASS",
+      "basis": "Entry HEAD/tree matched the expected values exactly (0a695f1a / 852d59fe, branch main) and both protected stashes (daf01-wip, durable-job-observation-01-correction-02) were present and untouched. The compatible kernel was rebuilt through the incumbent mechanism: ARTIFACT_SHA256=3df8edf81ea4003cd4f9eb6c621a635c6a803904e47304f21280ebd00eb3f15c, ARTIFACT_DIGEST_MATCH=true, CHECKSUM_MATCH=true, PROVENANCE_SCHEMA=1, DECLARED_PROTOCOL=clinemm.task-work-ledger.protocol.v2, BUILD_INPUTS=sha256:04375aed471192da65063ed0d7ec4837305f6b279eb04d800fc543e024d41393. The focused population was executed: 27 suites / 240 tests / 0 failures / exit 0 (the incumbent 24 suites = 218 tests, plus the 3 new witnesses = 22 tests).",
+      "evidence": ["command-job:cmd_mxnm2yieyh5jwpbw", "command-job:cmd_mxnm3ixrfkbzf1d7"]
+    },
+    {
+      "id": "PAC-G02_CURRENT_SCHEMA_AUTHORITY_OMISSION",
+      "disposition": "PASS",
+      "basis": "ENTRY RED reproduced by execution: from a CURRENT-schema snapshot containing a genuine executable-verification obligation, deleting only the committed assuranceRequirement was ADMITTED and silently downgraded executable_verification -> host_verification. Correction: the encoder emits itemAuthorityCoverage unconditionally and decodeRequiredAssurance fails closed when that marker is true (tri-state resolveItemAuthorityCoverage). Final: the w1 suite passes 12/12, where the omission is refused instead of defaulting to another assurance class.",
+      "evidence": ["apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c4c1.w1-schema-authority-omission.test.ts", "command-job:cmd_mxnm3ixrfkbzf1d7"]
+    },
+    {
+      "id": "PAC-G03_LEGACY_SCHEMA_COMPATIBILITY",
+      "disposition": "PASS",
+      "basis": "Supported-historical compatibility is preserved by construction: the marker is ABSENT in the supported historical form, so resolveItemAuthorityCoverage reports absent and legitimate historical omissions keep their defaults, while a snapshot carrying the modern marker must supply the authority fields. The incumbent authority-decoding suite was updated for exactly that contract (its legacy fixture must also drop the marker) and passes 8/8. Limit recorded honestly: a modern snapshot with the marker STRIPPED as well is indistinguishable from a genuine historical snapshot — the same residual already accepted for qualificationCoverage — so this gate establishes the supported-historical default path, not byte-identity with any historical binary.",
+      "evidence": ["apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c3c5c1.authority-decoding.test.ts", "command-job:cmd_mxnm3ixrfkbzf1d7"]
+    },
+    {
+      "id": "PAC-G04_STALE_APPLICABILITY_OMISSION_CONSERVATION",
+      "disposition": "PASS",
+      "basis": "ENTRY RED reproduced: deleting only the committed qualificationApplicability from a verified obligation whose evidence had become inapplicable was ADMITTED and turned not_applicable:<reason> into applicable, reactivating stale evidence. Correction: decodeRequiredApplicability fails closed under the same marker. Final: the w1 applicability witnesses pass, establishing STALE_EVIDENCE_REACTIVATED=false, UNAUTHORIZED_DEPENDENT_USE=false and UNAUTHORIZED_COMPLETION=false through the actual restoration boundary rather than through an unrelated malformed field.",
+      "evidence": ["apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c4c1.w1-schema-authority-omission.test.ts", "command-job:cmd_mxnm3ixrfkbzf1d7"]
+    },
+    {
+      "id": "PAC-G05_EXECUTABLE_PRODUCER_AUTHORITY",
+      "disposition": "PASS",
+      "basis": "ENTRY: the C2 dual-label branch in resolveProductAuthorizedCheck resolved an executable producer for an ordinary host_verification obligation. The premise was stale in three source-grounded ways (the kernel persists the host-declared class; coordinator.verifyItem routes executable producers only for executable_verification; bindObligationVerification refuses others with assurance_mismatch), so the branch was narrowed to executable_verification only. The w2 suite passes 5/5: P01 real receipt plus legitimate Elm verified settlement; P02 all five required values plus binding refusal; P03 independent authorization does not rescue a non-executable obligation; P04 two-arm control. DUAL_LABEL_DISPOSITION=UNNECESSARY_HISTORICAL_COMPATIBILITY. A matching assurance label alone grants no producer authority.",
+      "evidence": ["apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c4c1.w2-producer-authority.test.ts", "apps/vscode/src/sdk/task-work-ledger/product-verification-provisioning.ts", "command-job:cmd_mxnm3ixrfkbzf1d7"]
+    },
+    {
+      "id": "PAC-G06_ACTUAL_INCOMPATIBLE_KERNEL_REFUSAL",
+      "disposition": "PASS",
+      "basis": "A controlled fixture was compiled from the current sources with one controlled delta applied exactly once (executable_verification decoded as RequireHostVerification) through the incumbent build-elm.sh plus kernel-build-inputs.mjs provenance mechanism, with kernel-protocol.txt untouched. Internal consistency is asserted inside the suite (artifactDigest == sha256(bytes), .sha256 equality, schemaVersion 1, protocol v2). ENTRY: admitted, then committed an executable obligation as host_verification. FINAL: admitted at the byte level but REFUSED at the first authority-bearing operation with the classified stage authority_capability_mismatch, its declared vocabulary lacking executable_verification. Classification CONTROLLED_SEMANTIC_INCOMPATIBILITY_FIXTURE, HISTORICAL_BINARY_IDENTITY=NOT_CLAIMED.",
+      "evidence": ["apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c4c1.w3-kernel-compatibility.test.ts", "apps/vscode/src/sdk/task-work-ledger/kernel-integrity.ts", "apps/vscode/src/sdk/task-work-ledger/elm-bridge.ts", "command-job:cmd_mxnm0eganey2jzi2"]
+    },
+    {
+      "id": "PAC-G07_COMPATIBLE_STAGED_RUNTIME_CONSERVATION",
+      "disposition": "PASS",
+      "basis": "The compatible CURRENT kernel is admitted and authoritySemantics() contains every TWL_KERNEL_REQUIRED_AUTHORITY_CAPABILITIES entry, with executable_verification preserved. A SOURCE-FREE staged runtime (task-work-ledger.js plus .sha256 plus .build.json in a runtime-assets layout with no Elm source) is admitted through the installed consumer and still preserves executable assurance, so validated-byte consumption is unchanged and the installed runtime needs no compiler. Unsupported protocol metadata refuses with protocol_compatibility_mismatch and malformed provenance with metadata_malformed. The incumbent kernel-admission suite also passes 8/8.",
+      "evidence": ["apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c4c1.w3-kernel-compatibility.test.ts", "apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c3c5c1.kernel-admission.test.ts", "command-job:cmd_mxnm3ixrfkbzf1d7"]
+    },
+    {
+      "id": "PAC-G08_FOCUSED_REGRESSION_AND_TYPECHECK",
+      "disposition": "PASS",
+      "basis": "Complete focused population re-executed after every source correction: 27 suites / 240 tests / 0 failures / exit 0, with per-suite counts identical to the recorded incumbent expectations (plural-ingress 41, durable-authorization-set 19, adversarial 19, authority-decoding 8, and the rest unchanged) and the three new witnesses contributing 12 + 5 + 5. NEW_FOCUSED_REGRESSIONS=0. FIXTURE_OBLIGATIONS=3 / FIXTURE_VERIFIED=2 / FIXTURE_ATTESTED=1 / FIXTURE_OUTSTANDING=0, TASK_LEVEL_QUALIFICATION=SATISFIED and COMPLETION_EFFECT=authorize_parent_completion are asserted by the passing positive-journey and qualification-composition suites. Canonical extension typecheck executed as `bun run check-types` in apps/vscode (protos + tsc --noEmit + check-types:compat + webview-ui tsc --noEmit) and exited 0.",
+      "evidence": ["command-job:cmd_mxnm3ixrfkbzf1d7", "command-job:cmd_mxnm41g6o11kikfv", "apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c3c1.qualification-composition.test.ts"]
+    },
+    {
+      "id": "PAC-G09_EVIDENCE_AND_DELIVERY",
+      "disposition": "PASS",
+      "basis": "This gate record and the ACT report bind executed evidence to the qualified subject; the source+test delivery commit is 636275933d4333da8dd4343ac312f5741e741d2b (tree 2076575bf936bd74ee6d47c7258e19d28a981839) on top of the unchanged ENTRY HEAD 0a695f1aa3a6461df41a8b88e39ac84a0e90089d. Patch hygiene is verified over the actual delivery range, both protected stashes are conserved, and unrelated operator work is untouched. The historical C4 aggregate gate record is NOT modified and no DEV-02A aggregate qualification is claimed.",
+      "evidence": ["factory/evidence/ACT-CLINEMM-DEV-02A-C4-C1/gates.json", "factory/evidence/ACT-CLINEMM-DEV-02A-C4-C1/report.md"]
+    }
+  ],
+  "totals": { "total": 9, "pass": 9, "fail": 0, "partial": 0, "notExecuted": 0 }
+}
