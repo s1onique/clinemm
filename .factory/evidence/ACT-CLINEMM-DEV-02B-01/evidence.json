@@ -1,0 +1,234 @@
+{
+  "ACT_ID": "ACT-CLINEMM-DEV-02B-01",
+  "PARENT_ACT": "ACT-CLINEMM-DEV-02A-C4-C3",
+  "ROOT_EPIC": "EPIC-CLINEMM-DETERMINISTIC-ENGINEERING-VERIFICATION-01",
+  "DISPOSITION": "D3_HALT_TRUSTED_PRODUCT_CAPABILITY_POPULATION_INSUFFICIENT",
+  "ENTRY": {
+    "ENTRY_BRANCH": "main",
+    "ENTRY_HEAD": "38acd8c46bd3133200ecd13f494fb1803b386185",
+    "ENTRY_TREE": "4fd2627ef61e3a6c6e34beaa117009580ff1e5a0",
+    "ENTRY_HEAD_MATCHES_EXPECTED": true,
+    "ENTRY_TREE_MATCHES_EXPECTED": true,
+    "ENTRY_WORKTREE_STATUS": "clean",
+    "ENTRY_PROTECTED_STASHES": [
+      "stash@{0}: On main: daf01-wip",
+      "stash@{1}: WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02: repair the cross-layer type dependency"
+    ],
+    "PROTECTED_STASHES_CONSERVED": true,
+    "HISTORY_REWRITTEN": false
+  },
+  "COMPILED_KERNEL": {
+    "BUILD_COMMAND": "bash apps/vscode/elm/task-work-ledger/scripts/build-elm.sh",
+    "BUILD_INVOKED_WITH_EXPLICIT_PATH": "PATH=/opt/homebrew/bin:$HOME/.bun/bin:$PATH",
+    "BUILD_TOOLCHAIN_NOTE": "The invoking shell had no bun/node on PATH, so the first attempt correctly halted with HALT_KERNEL_PROVENANCE_TOOLCHAIN_UNAVAILABLE rather than publishing an unproven artefact. Re-run with an explicit PATH; EXIT=0.",
+    "ELM_VERSION": "0.19.2",
+    "COMPILED_KERNEL_ARTIFACT": "apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js",
+    "COMPILED_KERNEL_SHA256": "3df8edf81ea4003cd4f9eb6c621a635c6a803904e47304f21280ebd00eb3f15c",
+    "BUILD_INPUT_DIGEST": "sha256:559be53c5923daaa7450c803ae08436eb8386085ee103aec554ffc93b922d76c",
+    "DIGESTS_NEWLY_MEASURED": true,
+    "NOTE": "Both values were observed in this session by the incumbent build mechanism. They equal the predecessor's INHERITED_REFERENCE values, which demonstrates build reproducibility; they are reported as NEW observations, not reused.",
+    "BUILD_EXIT": 0
+  },
+  "W0_BASELINE": {
+    "FOCUSED_SUITES": 29,
+    "FOCUSED_TESTS": 256,
+    "FOCUSED_FAILURES": 0,
+    "EXECUTION_STRATEGY": "bun test over the 29 resolved dev02a / product-activation-closure suite identities with an isolated TMPDIR (/tmp/dev02b-tmp), one file per worker process",
+    "LOG": "/tmp/dev02b-baseline.log",
+    "EXIT": 0,
+    "REPORTED_POPULATION_MATCHES_EXPECTED": true,
+    "CANONICAL_EXTENSION_CHECK_TYPES": "PASS",
+    "CHECK_TYPES_LOG": "/tmp/dev02b-checktypes.log",
+    "CHECK_TYPES_ERROR_TS_COUNT": 0,
+    "CHECK_TYPES_EXIT": 0
+  },
+  "W0_1_RETAINED_DEBT": {
+    "DEV02A_AGGREGATE_QUALIFICATION": "PARTIAL_D3",
+    "PRESERVED_NOT_AMENDED": true,
+    "OUTSTANDING_DEBT_RETAINED_UNCHANGED": [
+      "F82 combined real-Bun-subprocess release-qualification leg",
+      "F85 pinned-A/explicit-B selected-artifact-context discriminator",
+      "historical per-test failure attribution (35/43 unattributed)",
+      "F76/F77/F80 retained",
+      "general SDK typecheck debt",
+      "automatic orphan-lock recovery",
+      "physical power-loss durability"
+    ],
+    "BROAD_DEBT_REHABILITATION_ABSORBED": false
+  },
+  "W1_ORDINARY_PRODUCT_REACHABILITY": {
+    "ENTRY_PRODUCT_REACHABILITY_FINDING": "ENTRY_AUTHORIZED_PREDICATE_UNAVAILABLE",
+    "ACTUAL_PRODUCT_ENTRYPOINT": "apps/vscode/src/sdk/vscode-session-host.ts:595-660 (VscodeSessionHost.create) -> resolveProductExecutableObligationActivation -> attachTaskWorkLedgerForStartedSession (apps/vscode/src/sdk/task-work-ledger/session-host.ts:4080)",
+    "ACTUAL_MODEL_FACING_OPERATION": "task_work_ledger (apps/vscode/src/sdk/task-work-ledger/ledger-tool.ts:35,496), operation request_verification",
+    "REACHABILITY_CLASSES": {
+      "SINGULAR_EXECUTABLE_OBLIGATION_INGRESS": "ORDINARY_PRODUCT_CALLER_REACHABLE",
+      "PLURAL_EXECUTABLE_OBLIGATION_INGRESS": "INTERNAL_API_EXISTS (fully qualified by the 29-suite roster) with ZERO production callers",
+      "MULTI_OBLIGATION_PRODUCT_JOURNEY": "NOT_REACHABLE"
+    },
+    "PRODUCTION_CALLERS_OF_PLURAL_INGRESS": 0,
+    "PRODUCTION_CALLERS_EVIDENCE": "grep 'executableObligations' across apps/, sdk/, packages/ excluding tests returns only session-host.ts: the declaration at :4032 and its own internal reads at :4278 and :4303. No caller supplies the field.",
+    "PATH_COMPONENTS": {
+      "TASK_CREATION_SESSION_ACTIVATION": "VscodeSessionHost.create -> attachTaskWorkLedgerForStartedSession (authoritative identity boundary)",
+      "TRUSTED_AUTHORIZATION_INGRESS": "resolveProductExecutableObligationActivation (product-executable-obligation-selection.ts:1508)",
+      "PRODUCT_EXECUTABLE_OBLIGATION_SELECTION": "findApplicableLocalQualificationCheck (local-qualification-selection.ts:146) over TWL_LOCAL_QUALIFICATION_CATALOG",
+      "ADMISSION": "admitProductExecutableObligation (product-executable-obligation.ts:128)",
+      "VERIFICATION_TOOL_ADMISSION": "buildTaskWorkLedgerTool (ledger-tool.ts:496)",
+      "AUTHORIZED_PRODUCER_RESOLUTION": "provisionProductExecutableVerification (product-verification-provisioning.ts:91) -> checkFor(itemId)",
+      "RECEIPT_BINDING": "bindObligationVerification (obligation-verification-binding.ts)",
+      "VERIFICATION_EXECUTION": "local-working-copy-qualification.ts via the incumbent CommandJobManager",
+      "MODEL_VISIBLE_TOOL_RESULT": "ledger-tool.ts request_verification result -> compiled Elm settlement",
+      "ELM_SETTLEMENT": "kernel consumeVerification / select_item"
+    }
+  },
+  "W2_TRUSTED_CAPABILITY_CONTRACT": {
+    "AVAILABLE_CAPABILITY_IDENTITY": "TWL_LOCAL_QUALIFICATION_CATALOG, length 1, checkId = repository-hygiene",
+    "AUTHORIZED_PREDICATE_IDENTITY": "repository-hygiene: argv [\"test\",\"./factory/scripts/repository-hygiene.test.ts\"], oracleRelativePath factory/scripts/repository-hygiene.test.ts, successCriterion exit_status_zero, assurance LOCAL_ENGINEERING_CHECK",
+    "AUTHORIZED_PRODUCER_IDENTITY": "clinemm.task-work-ledger.local-working-copy.v1 via the incumbent CommandJobManager (the SAME authority the run_commands tool uses)",
+    "COMMITTED_OBLIGATION_IDENTITY": "itemId repository-hygiene (the catalog checkId IS the obligation identity)",
+    "SUBJECT_BINDING_CONTRACT": "the authorized oracle digest is computed at the identity boundary from the admitted working copy and pinned in a create-once durable record; a later admission COMPARES against that record rather than re-deriving, so a modified oracle cannot be reauthorized by hashing its current bytes",
+    "MODEL_VISIBLE_INVOCATION_CONTRACT": "request_verification {itemId} on task_work_ledger; the model cannot supply an executable, argv, cwd, deadline, oracle or predicate",
+    "EXECUTED_PROBE": {
+      "PROBE": "in-package bun script calling the real production composition",
+      "CATALOG_SIZE": 1,
+      "CATALOG_IDS": ["repository-hygiene"],
+      "APPLICABLE_ENTRY": "repository-hygiene",
+      "MANDATE_OFF": { "source": "requirement_not_explicit", "hasSpec": false },
+      "MANDATE_ON": {
+        "source": "operator_mandated_catalog_check",
+        "hasSpec": true,
+        "itemId": "repository-hygiene",
+        "argv": ["test", "./factory/scripts/repository-hygiene.test.ts"],
+        "oracle": "factory/scripts/repository-hygiene.test.ts"
+      }
+    },
+    "SECOND_PREDICATE_EXAMINED": "eqi03.fixed-regression-suite.v1 (executable-qualification-predicate.ts:76) is gated behind the explicitly dedicated experimental profile at session-host.ts:4775-4786 and is a TASK-LEVEL qualification predicate, not an ordinary product per-obligation executable capability. It is NOT an available ordinary product capability.",
+    "TWO_INDEPENDENT_PREDICATES_AVAILABLE": false,
+    "WHY_TWO_OBLIGATIONS_ARE_NOT_INDEPENDENT": "The catalog checkId IS the obligation identity and the predicate is fixed per entry, so a second obligation cannot name a distinct proposition: provisioning resolves a check per itemId and admission makes obligation identity the authorization. Two obligations from the single entry would bind the same predicate, the same oracle and the same subject, which is not independent multi-obligation adoption.",
+    "TRUSTED_AUTHORITY_MANUFACTURED": false
+  },
+  "W3_MODEL_FACING_REACHABILITY": {
+    "DISCOVERABLE": {
+      "WHICH_OBLIGATIONS_REQUIRE_EXECUTABLE_VERIFICATION": "yes — inspect reports the authorized verificationCondition and assurance class",
+      "AVAILABLE_TRUSTED_CAPABILITIES": "yes — committed obligation identities are the capability identities",
+      "HOW_TO_INVOKE": "yes — request_verification {itemId}",
+      "VERIFIED_REFUSED_FAILED_UNAVAILABLE_STALE_MEANING": "yes — those evidence classes are distinguished by the incumbent consumer",
+      "WHAT_REMAINS_OUTSTANDING": "yes — inspect reports outstandingCount and the remaining mandatory work"
+    },
+    "COMPETING_TOOL_INTRODUCED": false,
+    "RAW_AUTHORITY_TRANSITIONS_EXPOSED": false,
+    "SEMANTIC_DISTINCTION_CONSERVED": [
+      "COMMAND_SUCCEEDED",
+      "VERIFICATION_PREDICATE_PASSED",
+      "RECEIPT_ACCEPTED",
+      "OBLIGATION_VERIFIED"
+    ]
+  },
+  "W4_POSITIVE_JOURNEY": {
+    "EXECUTED": false,
+    "REASON": "Blocked at W2: the ordinary product capability population cannot supply two independent executable propositions. A two-obligation journey cannot be constructed from a one-entry catalog without manufacturing authority, which the ACT forbids.",
+    "INDEPENDENT_EXECUTABLE_OBLIGATIONS": 0,
+    "DISTINCT_VERIFICATION_REQUESTS": 0,
+    "GENUINE_BOUND_RECEIPTS": 0,
+    "ELM_VERIFIED_EXECUTABLE_SETTLEMENTS": 0,
+    "SEMANTIC_ATTESTATIONS": 0
+  },
+  "W5_NEGATIVE_CONTROLS": {
+    "P01_UNAUTHORIZED_PREDICATE_SELECTION": "NOT_EXECUTED",
+    "P02_ARBITRARY_SUCCESSFUL_COMMAND": "NOT_EXECUTED",
+    "P03_WRONG_OBLIGATION_BINDING": "NOT_EXECUTED",
+    "P04_FALSE_EXECUTABLE_PREDICATE": "NOT_EXECUTED",
+    "P05_UNAVAILABLE_PRODUCER": "NOT_EXECUTED",
+    "P06_OUTSTANDING_EXECUTABLE_OBLIGATION": "NOT_EXECUTED",
+    "P07_RECOVERY": "NOT_EXECUTED",
+    "REASON": "P01–P07 are defined against the two-obligation ordinary product journey that W2 established cannot exist in the current capability population. They are NOT claimed as passing.",
+    "UNAUTHORIZED_PREDICATE_SELECTIONS_ACCEPTED": "NOT_MEASURED",
+    "ARBITRARY_COMMAND_SUCCESS_SETTLEMENTS": "NOT_MEASURED",
+    "CROSS_OBLIGATION_SUBSTITUTIONS_ACCEPTED": "NOT_MEASURED",
+    "FALSE_VERIFICATIONS_ACCEPTED": "NOT_MEASURED",
+    "UNAUTHORIZED_SEMANTIC_DOWNGRADES": "NOT_MEASURED",
+    "PREMATURE_COMPLETION_AUTHORIZATIONS": "NOT_MEASURED"
+  },
+  "W6_PRODUCT_INTEGRATION_CORRECTIONS": {
+    "COUNT": 0,
+    "REASON": "No production correction was made. Connecting the plural ingress to a product caller would not create a second trusted predicate, and creating one would be an unauthorized predicate-catalog expansion.",
+    "BLOCKER_RETAINED": "A second trusted executable predicate requires a separately authorized predicate-catalog ACT: a host-declared catalog entry distinct from repository-hygiene carrying its own executable, argv, success criterion, relevantPaths and trusted oracle."
+  },
+  "W7_FEATURE_EXPOSURE": {
+    "SDK_DEFAULT": "no obligation imposed (stable/SDK default imposes nothing)",
+    "PRODUCT_DEFAULT": "no obligation imposed without an explicit mandate or the dogfood profile default",
+    "DOGFOOD_PROFILE_BEHAVIOR": "the operator-authorized dogfood profile default provisions the single catalog obligation with no environment variable set",
+    "FEATURE_DISABLED_CONTROL": "observed: mandate=0 -> source=requirement_not_explicit, no spec, no obligation committed",
+    "FEATURE_ENABLED_CONTROL": "observed: mandate=1 -> source=operator_mandated_catalog_check, exactly one spec",
+    "NEW_ENVIRONMENT_VARIABLE_FAMILY_INTRODUCED": false,
+    "BROAD_PRODUCTION_ROLLOUT_ENABLED": false
+  },
+  "W8_REGRESSION": {
+    "FINAL_FOCUSED_SUITES": 29,
+    "FINAL_FOCUSED_TESTS": 256,
+    "FINAL_FOCUSED_FAILURES": 0,
+    "FINAL_EXIT": 0,
+    "NEW_FOCUSED_REGRESSIONS": 0,
+    "CANONICAL_EXTENSION_CHECK_TYPES": "PASS",
+    "GENERATED_KERNEL_COMPATIBILITY_ADMISSION": "PASS — kernel rebuilt from source with the incumbent mechanism and exercised by the incumbent kernel-admission and build-provenance suites inside the 29-suite roster",
+    "NEW_INTEGRATION_WITNESSES_ADDED": 0,
+    "CONSERVED": [
+      "TRUSTED_PLURAL_AUTHORIZATION",
+      "DURABLE_COMPLETE_INTENT",
+      "EXECUTABLE_PRODUCER_APPLICABILITY",
+      "RECEIPT_SUBJECT_BINDING",
+      "HISTORICAL_SETTLEMENT_CONSERVATION",
+      "CURRENT_EVIDENCE_APPLICABILITY",
+      "TASK_QUALIFICATION_COMPOSITION",
+      "COMPLETION_AUTHORITY"
+    ],
+    "FULL_DEV02A_RESIDUAL_QUALIFICATION_CLAIMED": false
+  },
+  "W9_GATES": [
+    { "GATE": "OPA-G01_ENTRY_AND_COMPATIBLE_BASELINE", "DISPOSITION": "PASS", "BASIS": "entry HEAD/TREE match expected, worktree clean, stashes conserved, kernel rebuilt with newly measured digests, 29/256/0 baseline, check-types EXIT=0" },
+    { "GATE": "OPA-G02_ORDINARY_PRODUCT_REACHABILITY", "DISPOSITION": "PARTIAL", "BASIS": "the singular ingress IS ordinary-product-reachable and was read at the real caller; the plural ingress has ZERO production callers, so multi-obligation ordinary reachability does not exist" },
+    { "GATE": "OPA-G03_TRUSTED_CAPABILITY_SELECTION", "DISPOSITION": "PARTIAL", "BASIS": "selection works and fails closed as designed (executed probe), but the selectable population is exactly one predicate" },
+    { "GATE": "OPA-G04_MODEL_VISIBLE_VERIFICATION_CONTRACT", "DISPOSITION": "PARTIAL", "BASIS": "the incumbent model-facing operation is present and documents invocation and evidence classes, but no authoritative executable verification RESULT was produced to a model because no two-obligation journey can be constructed" },
+    { "GATE": "OPA-G05_MULTIPLE_INDEPENDENT_EXECUTABLE_OBLIGATIONS", "DISPOSITION": "FAIL", "BASIS": "the incumbent ordinary product capability population contains exactly one executable predicate; two INDEPENDENT propositions cannot be authorized without a separately authorized predicate-catalog ACT" },
+    { "GATE": "OPA-G06_GENUINE_PRODUCTION_EXECUTION_AND_SETTLEMENT", "DISPOSITION": "PARTIAL", "BASIS": "the authorized producer and settlement machinery exist and are exercised by the 29-suite roster, but no ordinary-product two-obligation execution and settlement was performed in this ACT" },
+    { "GATE": "OPA-G07_NEGATIVE_AUTHORITY_AND_FAILURE_CONTROLS", "DISPOSITION": "NOT_EXECUTED", "BASIS": "P01–P07 are defined against the two-obligation journey that cannot exist" },
+    { "GATE": "OPA-G08_LEGITIMATE_COMPLETION_COMPOSITION", "DISPOSITION": "NOT_EXECUTED", "BASIS": "no ordinary product task reached a completion decision in this ACT" },
+    { "GATE": "OPA-G09_REGRESSION_AND_TYPECHECK", "DISPOSITION": "PASS", "BASIS": "29 suites / 256 tests / 0 failures; canonical check-types EXIT=0 with 0 'error TS'" },
+    { "GATE": "OPA-G10_EVIDENCE_AND_FINALIZATION", "DISPOSITION": "PASS", "BASIS": "machine-readable evidence retained, patch hygiene verified over the delivery range, protected stashes and operator work conserved" }
+  ],
+  "W9_TOTALS": {
+    "OPA_GATES_TOTAL": 10,
+    "OPA_GATES_PASS": 3,
+    "OPA_GATES_FAIL": 1,
+    "OPA_GATES_PARTIAL": 3,
+    "OPA_GATES_NOT_EXECUTED": 3
+  },
+  "W10_EVIDENCE": {
+    "SCRIPTED_MODEL_DRIVER_REACHABILITY": "NOT_EXECUTED (blocked at W2)",
+    "ORDINARY_PRODUCT_CALLER_REACHABILITY": "PARTIAL (singular ingress ESTABLISHED; plural ingress has zero production callers)",
+    "AUTONOMOUS_MODEL_ADHERENCE": "NOT_MEASURED",
+    "HOST_VERIFIED_EXECUTABLE_OBLIGATIONS": 0,
+    "SEMANTIC_ATTESTATIONS": 0,
+    "ACTUAL_EXECUTION_OUTCOMES": [
+      "kernel build: EXIT 0, sha256 3df8edf8..., build-input digest sha256:559be53c...",
+      "focused roster: 29 files / 256 tests / 0 failures / EXIT 0",
+      "canonical check-types: EXIT 0 / 0 error TS",
+      "host-authorized repository-hygiene check: 9 pass / 0 fail / 17 expect() calls",
+      "capability-population probe: CATALOG_SIZE=1, single applicable entry repository-hygiene"
+    ],
+    "MANUALLY_INTERPRETED_OUTCOMES_COUNTED_AS_HOST_VERIFIED": false,
+    "ROUND_C_ECONOMIC_IMPROVEMENT": "NOT_MEASURED"
+  },
+  "TERMINAL": {
+    "VSIX_PACKAGED": false,
+    "EXTENSION_INSTALLED": false,
+    "GUI_LAUNCHED": false,
+    "LIVE_INSTALLED_RUNTIME_QUALIFICATION": "PENDING_OPERATOR"
+  },
+  "CAUSAL_FINDINGS": [
+    "The ordinary product journey does not fail on reachability plumbing: the singular ingress IS reachable at VscodeSessionHost.create and the model IS given request_verification. It fails on CAPABILITY POPULATION: the trusted catalog offers exactly one executable predicate.",
+    "The plural executableObligations ingress was delivered and qualified by 29 suites but was never connected to any product caller, so multi-obligation authorization is an internal capability with no ordinary product route.",
+    "Two obligations derived from the single catalog entry are NOT independent: the catalog checkId is the obligation identity and the predicate, oracle and subject are fixed per entry.",
+    "The EQI-03 predicate is gated behind an explicitly dedicated experimental profile and is task-level, so it cannot serve as an ordinary product second predicate.",
+    "Manufacturing a second predicate, or wiring the plural ingress to a product caller, would create authority rather than reachability; both are outside this ACT's bounded integration scope."
+  ]
+}
