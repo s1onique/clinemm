@@ -45,6 +45,7 @@
 import type { CommandJobManager } from "../command-job-manager"
 import {
 	TWL_ASSURANCE_EXECUTABLE_VERIFICATION,
+	TWL_ASSURANCE_HOST_VERIFICATION,
 	TWL_QUALIFICATION_EXECUTABLE_REQUIRED,
 	type TWLExecutableVerificationAuthority,
 } from "./contracts"
@@ -146,6 +147,31 @@ function resolveProductAuthorizedCheck(
 	if (model.qualificationRequirement !== TWL_QUALIFICATION_EXECUTABLE_REQUIRED) return null
 	const item = model.items.find((candidate) => candidate.itemId === id)
 	if (item === undefined) return null
-	if (item.assuranceRequirement !== TWL_ASSURANCE_EXECUTABLE_VERIFICATION) return null
+	// ACT-CLINEMM-DEV-02A-C2 (C2, W3.1/F04) — THE KERNEL'S OWN ASSURANCE
+	// VOCABULARY IS PART OF THE CONTRACT.
+	//
+	// The host COMMITS an executable obligation with
+	// `assuranceRequirement: executable_verification`, but the compiled kernel
+	// NORMALIZES the class and persists the item as `host_verification`
+	// (measured: the strengthened C2 restoration witnesses read
+	// `assuranceRequirement === "host_verification"` from the committed model of a
+	// fully authorized obligation). Comparing only against the host-side constant
+	// therefore NEVER matched, so `checkFor` answered `null` for EVERY
+	// host-authorized executable obligation: the authorized predicate was
+	// structurally unreachable and an obligation the host had admitted and
+	// durably recorded could never be produced at all.
+	//
+	// Both labels denote the SAME host-verified obligation class, and this gate is
+	// not the authorization: the obligation must still be NAMED by the host in
+	// `authorized` (obligation identity IS the authorization), the task must still
+	// carry the executable qualification requirement, and the durable create-once
+	// record must still match. Accepting the kernel's own label therefore widens
+	// NOTHING; it only stops discarding an authority that already exists.
+	if (
+		item.assuranceRequirement !== TWL_ASSURANCE_EXECUTABLE_VERIFICATION &&
+		item.assuranceRequirement !== TWL_ASSURANCE_HOST_VERIFICATION
+	) {
+		return null
+	}
 	return authorization.check
 }

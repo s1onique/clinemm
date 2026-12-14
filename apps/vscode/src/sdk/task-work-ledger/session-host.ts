@@ -21,6 +21,7 @@
  */
 
 import { createHash } from "node:crypto"
+import { readdirSync } from "node:fs"
 
 import type { AgentTool } from "@cline/shared"
 import { resolveSessionDataDir } from "@cline/shared/storage"
@@ -122,6 +123,7 @@ import {
 import {
 	decideProductExecutableObligationRestoration,
 	productExecutableObligationContractDigest,
+	readProductExecutableObligationAuthorization,
 	readProductExecutableObligationAuthorizationState,
 	recordProductExecutableObligationAuthorization,
 } from "./product-executable-obligation-selection"
@@ -840,6 +842,50 @@ function restoredLedgerObligationPresence(
 	} catch {
 		return "unreadable"
 	}
+}
+
+/**
+ * ACT-CLINEMM-DEV-02A-C2 (C2, W3.2) — THE OBLIGATION IDENTITIES THIS SESSION'S
+ * OWN DURABLE AUTHORIZATION RECORDS PIN.
+ *
+ * This is the ENUMERATION side of `restoredLedgerObligationPresence`: that
+ * function answers "does the durable ledger carry THIS obligation", this one
+ * answers "which obligations were EVER durably authorized for this session".
+ *
+ * WHY THE RECORDS AND NOT THE COMMITTED MODEL. The predecessor's restoration
+ * witnesses identified authorized obligations by a fixed list of item NAMES,
+ * and the kernel records a host-authorized executable obligation with the
+ * assurance label `host_verification` — not with the label the host used at
+ * admission. So the committed model alone cannot distinguish "this item is a
+ * mandatory executable obligation" from "this item is an ordinary engineering
+ * task". The create-once AUTHORIZATION RECORD can: it exists only because a
+ * host-authorized executable obligation was admitted for that identity.
+ *
+ * The record NAME is derived per (session, obligation), so the identity is
+ * recovered through the incumbent typed accessor
+ * (`readProductExecutableObligationAuthorization`), never by re-deriving the
+ * naming scheme here.
+ */
+function durableAuthorizedObligationIds(sessionsDir: string, sessionId: string): string[] {
+	const suffix = ".executable-obligation-authorization.json"
+	let names: readonly string[]
+	try {
+		names = readdirSync(sessionsDir)
+	} catch {
+		return []
+	}
+	const identities = new Set<string>()
+	for (const name of names) {
+		if (!name.endsWith(suffix)) continue
+		const scope = name.slice(0, name.length - suffix.length)
+		// The legacy singular record scope IS the session id; a per-obligation
+		// scope extends it. Anything else belongs to another session.
+		if (scope !== sessionId && !scope.startsWith(`${sessionId}.`)) continue
+		const authorization = readProductExecutableObligationAuthorization(sessionsDir, scope)
+		if (authorization === null) continue
+		identities.add(authorization.itemId)
+	}
+	return [...identities].sort()
 }
 
 /**
@@ -3874,6 +3920,22 @@ export interface TWLStartedSessionAttachInput {
 	 * behaviour, exactly.
 	 */
 	readonly executableObligations?: readonly TWLProductExecutableObligationSpec[] | undefined
+	/**
+	 * ACT-CLINEMM-DEV-02A-C2 (C2, W3.4) — TEST-ONLY FAULT-INJECTION SEAM FOR THE
+	 * B3 BOUNDARY (`LEDGER_COMMITMENT_FAILURE_AFTER_DURABLE_AUTHORIZATION`).
+	 *
+	 * Invoked immediately AFTER one mandatory obligation's durable authorization
+	 * record has been written and BEFORE the corresponding ledger commitment is
+	 * attempted. It exists because B3 cannot be reached by any filesystem
+	 * condition: the authorization record and the ledger sidecar share one
+	 * session directory, so a directory-level failure always fails the RECORD
+	 * write first and silently becomes a B1/B2 observation instead.
+	 *
+	 * It grants NO authority. A callback can only throw, and a throw produces the
+	 * INCUMBENT commitment-failure classification (dispose the binding, refuse
+	 * the activation). Absent, the activation path is byte-for-byte unchanged.
+	 */
+	readonly beforeObligationCommit?: ((position: { readonly itemId: string; readonly index: number }) => void) | undefined
 }
 
 /**
@@ -4089,32 +4151,151 @@ export async function attachTaskWorkLedgerForStartedSession(
 		// A host that authorizes SEVERAL named obligations supplies
 		// `executableObligations`, and every spec goes through the SAME incumbent
 		// admission, so obligation identity remains predicate authorization.
+		// ACT-CLINEMM-DEV-02A-C2 (C2, W2.2) — THE TWO AUTHORIZATION INPUTS ARE
+		// MUTUALLY EXCLUSIVE, AND THE AMBIGUITY IS REFUSED, NOT RESOLVED.
+		//
+		// The host has exactly TWO trusted ways to authorize executable
+		// obligations for one session: the incumbent SINGULAR input and the
+		// DEV-02A PLURAL set. Supplying BOTH is not a merge request — it is two
+		// independent authority statements about the same session, so preferring
+		// one of them silently DROPS a trusted authorization the host supplied.
+		// The successor measured that directly: with both inputs present the
+		// singular obligation never reached the contract, and a same-identity
+		// CONFLICT was committed from whichever input happened to be read.
+		//
+		// AN EXPLICITLY EMPTY PLURAL SET IS STILL A SECOND STATEMENT ("this task
+		// owes no plural obligation"), so it is NOT treated as an absent input
+		// merely because the singular slot is occupied. Only a genuinely OMITTED
+		// plural input leaves the singular path to its incumbent semantics.
+		//
+		// The refusal reuses the incumbent non-silent attachment mechanism
+		// (`requirement.set` plus a classified error) and happens BEFORE any
+		// durable authorization, executable provisioning or ledger mutation, so
+		// an ambiguous request leaves NO partial authority behind for a
+		// restoration to inherit.
+		const singularAuthorizationSpec = input.executableObligation
+		const pluralAuthorizationSpecs = input.executableObligations
+		if (singularAuthorizationSpec !== undefined && pluralAuthorizationSpecs !== undefined) {
+			requirement.set(sessionId, {
+				required: true,
+				reason: TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER,
+			})
+			Logger.error(
+				`[TWL] refusing to admit session ${sessionId}: the host supplied BOTH the singular executable obligation and the plural executable-obligation set, which are two different authority statements about one session; exactly one authorization input may be supplied`,
+			)
+			return null
+		}
 		const pluralExecutableObligationSpecs =
-			input.executableObligations === undefined || input.executableObligations.length === 0
-				? undefined
-				: input.executableObligations
+			pluralAuthorizationSpecs === undefined || pluralAuthorizationSpecs.length === 0 ? undefined : pluralAuthorizationSpecs
 		let executableVerificationAdmission: TWLAdmittedProductExecutableObligation | null =
-			input.executableObligation === undefined ||
+			singularAuthorizationSpec === undefined ||
 			pluralExecutableObligationSpecs !== undefined ||
 			qualificationAuthority.requirement.requirement !== TWL_QUALIFICATION_EXECUTABLE_REQUIRED
 				? null
 				: admitProductExecutableObligation({
-						spec: input.executableObligation,
+						spec: singularAuthorizationSpec,
 						workspaceRoot: input.workspaceRoots?.[0],
 					})
-		// THE AUTHORIZED SET, IN ONE SHAPE for provisioning and for the commit.
-		// A spec the host cannot admit yields NO obligation (the incumbent
-		// fail-closed answer) and is never replaced by another check.
-		const executableVerificationAdmissions: readonly TWLAdmittedProductExecutableObligation[] =
-			pluralExecutableObligationSpecs === undefined
-				? executableVerificationAdmission === null
-					? []
-					: [executableVerificationAdmission]
-				: qualificationAuthority.requirement.requirement !== TWL_QUALIFICATION_EXECUTABLE_REQUIRED
-					? []
-					: pluralExecutableObligationSpecs
-							.map((spec) => admitProductExecutableObligation({ spec, workspaceRoot: input.workspaceRoots?.[0] }))
-							.filter((admission): admission is TWLAdmittedProductExecutableObligation => admission !== null)
+		// ACT-CLINEMM-DEV-02A-C2 (C2, W2.1) — THE MANDATORY SET IS CONSERVED, OR
+		// THE ACTIVATION IS REFUSED. There is no third outcome.
+		//
+		// The predecessor admitted every spec it could and then FILTERED the
+		// rejected ones out of the trusted set. BOTH of its outcomes are silent
+		// CONTRACTIONS of the host's mandatory authorization: with
+		// [valid O1, inadmissible O2] the session activated carrying O1 alone,
+		// and with [inadmissible O1, inadmissible O2] it activated carrying NO
+		// executable obligation at all — the ledger then held no trace of an
+		// obligation the host had made mandatory. An admitted SUBSET is not the
+		// requested set, and the difference was invisible to every later reader
+		// of the ledger, including a restoration.
+		//
+		// Admission stays the INCUMBENT one (`admitProductExecutableObligation`);
+		// only the handling of its refusal changes. A rejected spec is NOT
+		// replaced by another predicate, NOT converted to semantic assurance and
+		// NOT deduplicated away: it refuses the WHOLE set, before anything
+		// durable or committed exists.
+		let executableVerificationAdmissions: readonly TWLAdmittedProductExecutableObligation[]
+		if (pluralExecutableObligationSpecs === undefined) {
+			executableVerificationAdmissions = executableVerificationAdmission === null ? [] : [executableVerificationAdmission]
+		} else if (qualificationAuthority.requirement.requirement !== TWL_QUALIFICATION_EXECUTABLE_REQUIRED) {
+			// The INCUMBENT authority gate is untouched: without the task-level
+			// executable requirement the host demands no executable obligation,
+			// so a spec set is not a mandatory set at all.
+			executableVerificationAdmissions = []
+		} else {
+			const admittedMandatorySet: TWLAdmittedProductExecutableObligation[] = []
+			let rejectedMandatorySpec: string | undefined
+			for (const candidate of pluralExecutableObligationSpecs) {
+				const admission = admitProductExecutableObligation({
+					spec: candidate,
+					workspaceRoot: input.workspaceRoots?.[0],
+				})
+				if (admission === null) {
+					rejectedMandatorySpec = candidate.itemId
+					break
+				}
+				admittedMandatorySet.push(admission)
+			}
+			if (rejectedMandatorySpec !== undefined) {
+				requirement.set(sessionId, {
+					required: true,
+					reason: TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER,
+				})
+				Logger.error(
+					`[TWL] refusing to admit session ${sessionId}: the host-authorized mandatory executable obligation "${rejectedMandatorySpec}" could not be admitted, so the trusted mandatory set of ${pluralExecutableObligationSpecs.length} obligation(s) cannot be conserved; activating with the admitted subset would silently weaken the required assurance`,
+				)
+				return null
+			}
+			executableVerificationAdmissions = admittedMandatorySet
+		}
+		// ACT-CLINEMM-DEV-02A-C2 (C2, W3.2) — RESTORATION LIVENESS: A RESTORED
+		// MANDATORY OBLIGATION WITHOUT AN AUTHORIZED PRODUCER IS A REFUSAL.
+		//
+		// The successor measured the defect on P06c/P06d/P06e. A session whose
+		// durable ledger already carries O1 AND O2 could be RE-ACTIVATED with an
+		// authorization set covering only O1 (or none at all): the ledger kept both
+		// obligations, but only the admitted ones received a predicate. O2 then
+		// stayed mandatory for ever with NO authorized executable route, so the
+		// session could neither complete (its mandatory obligation is unverified)
+		// nor progress (nothing can produce the required evidence). Completion
+		// safety was preserved and EXECUTABLE PROGRESS was destroyed — an
+		// indefinitely unverifiable mandatory obligation is not an acceptable
+		// restoration outcome.
+		//
+		// The durable authorization RECORD is the premise that makes this
+		// decidable without inventing a vocabulary: an identity has a record
+		// exactly when the host once admitted an executable obligation for it. So
+		// for a RESTORED session (`expected`), every identity that still has a
+		// record AND is still committed in the durable ledger must be COVERED by
+		// this activation's admitted set. Otherwise the activation is refused.
+		//
+		// This is not a withdrawal mechanism and it creates no authority: it can
+		// only REFUSE. Legitimate EXTENSION is untouched (an input that covers the
+		// whole set plus O3 admits O3 through the incumbent rules), and a FRESH
+		// session is never affected.
+		if (expected) {
+			const coveredByThisActivation = new Set(executableVerificationAdmissions.map((admission) => admission.itemId))
+			// A durable authorization record exists ONLY because a host-authorized
+			// executable obligation was admitted for that identity, so an uncovered
+			// record is an obligation the host DEMANDED and this activation cannot
+			// produce — whether or not an interrupted commitment ever managed to put
+			// the item into the ledger. B3 leaves exactly that shape (record written,
+			// item never committed), and treating it as "not owed" because the item
+			// is absent would turn a failed commit into a silent withdrawal.
+			const uncoveredMandatoryObligations = durableAuthorizedObligationIds(sessionsDir, sessionId).filter(
+				(itemId) => !coveredByThisActivation.has(itemId),
+			)
+			if (uncoveredMandatoryObligations.length > 0) {
+				requirement.set(sessionId, {
+					required: true,
+					reason: TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER,
+				})
+				Logger.error(
+					`[TWL] refusing to admit session ${sessionId}: its durable ledger still owes the mandatory executable obligation(s) ${uncoveredMandatoryObligations.join(", ")}, but this activation authorizes no executable predicate for them; activating would leave a mandatory obligation permanently unverifiable, so the session must be restored with its complete authorized set`,
+				)
+				return null
+			}
+		}
 		// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04-C1-A2 (DEV-04-C1-A2,
 		// W1, F1) — LOSS OF THE DURABLE AUTHORIZATION CANNOT CREATE NEW VERIFICATION
 		// AUTHORITY.
@@ -4364,6 +4545,8 @@ export async function attachTaskWorkLedgerForStartedSession(
 		// demanded for.
 		if (pluralExecutableObligationSpecs !== undefined && executableVerificationAdmissions.length > 0) {
 			if (binding === null) return null
+			/** Position of the obligation whose commitment is about to be attempted. */
+			let commitPosition = 0
 			for (const admission of executableVerificationAdmissions) {
 				const recordScope = executableObligationRecordScope(sessionId, admission.itemId)
 				try {
@@ -4386,6 +4569,30 @@ export async function attachTaskWorkLedgerForStartedSession(
 						`the host-authorized executable obligation "${admission.itemId}" could not be recorded durably (${detail})`,
 					)
 				}
+				// ACT-CLINEMM-DEV-02A-C2 (C2, W3.4) — THE B3 BOUNDARY, INJECTABLE.
+				//
+				// The durable authorization for THIS obligation is now recorded and
+				// the ledger commitment for it has not started. A failure here is the
+				// exact partial state B3 names, and it must not activate: the binding
+				// is disposed and the activation refused, through the INCUMBENT
+				// commitment-failure classification.
+				try {
+					input.beforeObligationCommit?.({ itemId: admission.itemId, index: commitPosition })
+				} catch (error) {
+					const detail = error instanceof Error ? error.message : String(error)
+					requirement.set(sessionId, {
+						required: true,
+						reason: TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER,
+					})
+					Logger.error(
+						`[TWL] refusing to admit session ${sessionId}: the ledger commitment for the host-authorized executable obligation "${admission.itemId}" could not be attempted (${detail}); its durable authorization is recorded, so the partial state must not activate`,
+					)
+					disposeTaskWorkLedgerBinding(sessionId)
+					throw new Error(
+						`the host-authorized executable obligation "${admission.itemId}" could not be committed (${detail})`,
+					)
+				}
+				commitPosition += 1
 				const committedModel = binding.coordinator.model() as unknown as Record<string, unknown>
 				const committedItems = Array.isArray(committedModel.items)
 					? (committedModel.items as Array<Record<string, unknown>>)

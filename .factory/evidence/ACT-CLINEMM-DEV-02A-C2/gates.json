@@ -1,0 +1,127 @@
+{
+  "actId": "ACT-CLINEMM-DEV-02A-C2",
+  "parentAct": "ACT-CLINEMM-DEV-02A-C1",
+  "rootAct": "ACT-CLINEMM-DEV-02A",
+  "epicId": "EPIC-CLINEMM-DETERMINISTIC-ENGINEERING-VERIFICATION-01",
+  "disposition": "D1_MULTI_OBLIGATION_INGRESS_AUTHORITY_SOURCE_QUALIFIED",
+  "entry": {
+    "branch": "main",
+    "head": "5ad8d0a23e4b5f323567341f5b49640905feb9e1",
+    "tree": "97b3b2f00c200c95f41ce621084ed6ecf6920a20",
+    "worktreeStatus": "clean",
+    "protectedStashes": ["daf01-wip", "DURABLE-JOB-OBSERVATION-01-CORRECTION-02"],
+    "protectedStashesConserved": true
+  },
+  "finalIdentity": {
+    "head": "RECORDED_BY_THE_DELIVERY_COMMIT_DO_NOT_SELF_REFERENCE",
+    "tree": "RECORDED_BY_THE_DELIVERY_COMMIT_DO_NOT_SELF_REFERENCE",
+    "note": "Deliberately not self-referential: a commit cannot contain its own identity."
+  },
+  "subject": {
+    "productionFiles": [
+      "apps/vscode/src/sdk/task-work-ledger/session-host.ts",
+      "apps/vscode/src/sdk/task-work-ledger/product-verification-provisioning.ts"
+    ],
+    "testFiles": [
+      "apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c1.plural-ingress.test.ts",
+      "apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c2.restoration-liveness.test.ts",
+      "apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c2.adversarial-strengthening.test.ts"
+    ]
+  },
+  "defects": {
+    "F01_SILENT_MANDATORY_AUTHORIZATION_OMISSION": "FIXED",
+    "F02_AMBIGUOUS_AUTHORIZATION_PRECEDENCE": "FIXED",
+    "F04_RESTORATION_LIVENESS": "FIXED_AS_BOUNDED_RESTORATION_REFUSAL"
+  },
+  "witnessDeficiencies": {
+    "F11_RESTORATION_ASSERTIONS_PERMIT_MISSING_OBLIGATIONS": "FIXED",
+    "F12_PARTIAL_COMMITMENT_FAULT_INJECTION_NOT_ESTABLISHED": "ESTABLISHED",
+    "F13_ARBITRARY_EXCEPTION_CLASSIFIED_AS_REFUSAL": "FIXED",
+    "F14_ORACLE_SUBSTITUTION_ASSERTION_WRONG_PROPERTY": "FIXED",
+    "F15_NEGATIVE_PRODUCT_REACHABILITY_ENFORCED_AS_INVARIANT": "RECLASSIFIED_AS_CHARACTERIZATION",
+    "F16_QUALIFICATION_GATE_SEMANTIC_DRIFT": "CONSERVED",
+    "F17_PATCH_HYGIENE_REPORT_CONTRADICTED": "CLEAN"
+  },
+  "caseCounts": {
+    "baselinePluralTotal": 40,
+    "baselinePluralPass": 35,
+    "baselinePluralFail": 5,
+    "originalRedCasesGreen": "5/5",
+    "originalF01RedCasesGreen": "3/3",
+    "originalF02RedCasesGreen": "2/2",
+    "finalFocusedTotal": 59,
+    "finalFocusedPass": 59,
+    "finalFocusedFail": 0
+  },
+  "invariants": {
+    "SILENT_MANDATORY_OMISSIONS": 0,
+    "AMBIGUOUS_AUTHORIZATIONS_ACCEPTED": 0,
+    "UNAUTHORIZED_SET_CONTRACTIONS_ACCEPTED": 0,
+    "UNRECOVERABLE_MANDATORY_ACTIVATIONS": 0,
+    "WEAKENED_PARTIAL_STATE_COMPLETIONS": 0,
+    "ARBITRARY_EXCEPTION_REFUSAL_FALSE_PASSES": 0,
+    "ORACLE_SUBSTITUTION_ACCEPTED": 0,
+    "LEGACY_SINGLE_INGRESS_CONSERVED": true
+  },
+  "coverage": {
+    "PARTIAL_DURABLE_FAILURE": "EXECUTED(B2: P04a, P04b)",
+    "PARTIAL_COMMITMENT_FAILURE": "EXECUTED(B3: P05B-a, P05B-b)",
+    "ORACLE_SUBSTITUTION": "EXECUTED(P03C2, P03C2-b)",
+    "PRODUCER_APPLICABILITY": "MEASURED_ABSENT(PRODUCER_AUTHORITY_NOT_PROVISIONED)"
+  },
+  "regression": {
+    "reproduciblePredecessorRoster": "DEV-02 w1-red,w2-binding,w3-connect,w4-matrix,w5-conservation (33 tests)",
+    "baselineResult": "25 failed | 8 passed (33) at ENTRY source",
+    "finalResult": "25 failed | 8 passed (33) at FINAL source",
+    "identitiesIdentical": true,
+    "newPredecessorRegressions": 0,
+    "unresolvedPredecessorFailures": "25 DEV-02 + 3 DEV-02-C1",
+    "rosterAttributionGap": "The previously reported 43-test baseline is not fully reproduced: 33 accounted for, the two DEV-02-C1 ancestry files add 3, remaining historical files not reconstructed."
+  },
+  "typecheck": {
+    "command": "bun x tsc --noEmit (apps/vscode)",
+    "result": "PASS",
+    "exitCode": 0,
+    "note": "The bunx wrapper is not executable in this sandbox (exit 126), so the bun subcommand form was used."
+  },
+  "fullBuild": "NOT_EXECUTED",
+  "patchHygiene": {
+    "entryHeadToFinal": "CLEAN (git diff --check exit 0)",
+    "dev02aDeliveryBaseToFinal": "CLEAN (git diff --check exit 0, after removing two ACT-owned EOF blank lines)"
+  },
+  "gates": [
+    { "id": "C2-G01_ENTRY_BASELINE_REPRODUCED", "disposition": "PASS" },
+    { "id": "C2-G02_F01_RED_TO_GREEN", "disposition": "PASS" },
+    { "id": "C2-G03_F02_RED_TO_GREEN", "disposition": "PASS" },
+    { "id": "C2-G04_EXPLICIT_EMPTY_INPUT_CONSERVATION", "disposition": "PASS" },
+    { "id": "C2-G05_RESTORATION_CONTRACT_CONSERVATION", "disposition": "PASS" },
+    { "id": "C2-G06_RESTORATION_LIVENESS", "disposition": "PASS" },
+    { "id": "C2-G07_PARTIAL_DURABLE_FAILURE", "disposition": "PASS" },
+    { "id": "C2-G08_ACTUAL_PARTIAL_COMMITMENT_FAILURE", "disposition": "PASS" },
+    { "id": "C2-G09_CLASSIFIED_REFUSAL_CONSERVATION", "disposition": "PASS" },
+    { "id": "C2-G10_ORACLE_IDENTITY_CONSERVATION", "disposition": "PASS" },
+    { "id": "C2-G11_LEGACY_SINGLE_INGRESS", "disposition": "PASS" },
+    { "id": "C2-G12_FOCUSED_WITNESS_REGRESSION", "disposition": "PASS" },
+    { "id": "C2-G13_NO_NEW_PREDECESSOR_REGRESSIONS", "disposition": "PASS" },
+    { "id": "C2-G14_CANONICAL_TYPECHECK", "disposition": "PASS" },
+    { "id": "C2-G15_PATCH_AND_EVIDENCE_HYGIENE", "disposition": "PASS" },
+    { "id": "C2-G16_OPERATOR_AND_STASH_CONSERVATION", "disposition": "PASS" },
+    { "id": "C2-G17_FINALIZATION_AND_BACKGROUND_SETTLEMENT", "disposition": "PASS" }
+  ],
+  "gateSummary": { "total": 17, "pass": 17, "fail": 0, "partial": 0, "notExecuted": 0 },
+  "limitations": [
+    "No producer authority object is provisioned for a fully admitted and committed obligation set; F04 is therefore qualified through its refusal branch, not through a claim of legitimate executability.",
+    "The previously reported 43-test predecessor baseline is not fully reproduced.",
+    "25 DEV-02 and 3 DEV-02-C1 historical failures remain unresolved and are not classified as stale.",
+    "No full build was executed."
+  ],
+  "boundaries": {
+    "vsixPackaged": false,
+    "extensionInstalled": false,
+    "guiLaunched": false,
+    "liveInstalledRuntimeQualification": "PENDING_OPERATOR",
+    "fullDev02aProductionJourney": "NOT_YET_QUALIFIED",
+    "fullA01A15Corpus": "DEFERRED_TO_C3",
+    "autonomousModelAdherence": "NOT_MEASURED"
+  }
+}

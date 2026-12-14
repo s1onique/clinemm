@@ -199,12 +199,34 @@ async function attach(input: AttachInput) {
  * `null` or throws a named error; both conserve the mandatory obligation and
  * both are treated here as "refused", never as an authorizing outcome.
  */
+/**
+ * ACT-CLINEMM-DEV-02A-C2 (C2, W4.1) — A REFUSAL MUST BE CLASSIFIED.
+ *
+ * The predecessor converted EVERY thrown exception into a successful refusal
+ * observation, so an unexpected runtime exception, an initialization failure, an
+ * assertion error or an unrelated persistence fault was indistinguishable from a
+ * deliberate authority decision — a test could pass merely because execution
+ * crashed. Only an error carrying one of the INCUMBENT refusal classifications is
+ * a refusal; anything else is rethrown so the witness FAILS.
+ */
+const INCUMBENT_REFUSAL_CLASSIFICATIONS: readonly string[] = [
+	"could not be committed",
+	"could not be recorded durably",
+	"could not be admitted",
+	"refusing to admit session",
+	"refusing to execute session",
+]
+
 async function settle(input: AttachInput): Promise<{ bound: Awaited<ReturnType<typeof attach>>; refused: boolean }> {
 	try {
 		const bound = await attach(input)
 		return { bound, refused: bound === null }
 	} catch (error) {
-		console.log("[settle] explicit refusal:", error instanceof Error ? error.message.slice(0, 160) : String(error))
+		const detail = error instanceof Error ? error.message : String(error)
+		console.log("[settle] thrown outcome:", detail.slice(0, 160))
+		if (!INCUMBENT_REFUSAL_CLASSIFICATIONS.some((needle) => detail.includes(needle))) {
+			throw new Error(`[settle] UNCLASSIFIED exception is not an authority refusal: ${detail}`)
+		}
 		return { bound: null, refused: true }
 	}
 }
@@ -789,7 +811,14 @@ describe("P07 — durable record scope and lifecycle", () => {
 		// O2 was never authorized for this session, so its record does not exist.
 		// It is therefore admitted as a NEW host authorization and acquires its OWN
 		// distinct record; the neighbouring O1 record cannot authorize it.
-		const bound = await attach({ sessionId, workspace, sessionsDir, plural: [spec(O2)] })
+		//
+		// ACT-CLINEMM-DEV-02A-C2 (C2, W3.2): the restore now carries O1 TOGETHER
+		// WITH O2. Omitting O1 while it is committed and durably authorized is the
+		// F04 restoration defect (an obligation re-activated with no authorized
+		// producer, which C2 now refuses — see the C2 P06L family), so the scenario
+		// must stay inside the conserved contract for this record-scope property to
+		// be observable at all. No assertion was weakened.
+		const bound = await attach({ sessionId, workspace, sessionsDir, plural: [spec(O1), spec(O2)] })
 		const names = authorizationRecords(sessionsDir)
 		console.log("[P07f] bound:", bound !== null, "records:", names)
 		expect(bound).not.toBeNull()
