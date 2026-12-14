@@ -13,7 +13,7 @@ SOURCE_TEST_TREE=b72539e8ea4e22d5faa815cd94e268b7b4242b20
 FINAL_HEAD=see the delivery commit whose tree contains this file
 FINAL_TREE=see the delivery commit
 DELIVERY_COMMITS=2 (source/test/evidence commit b6d944c7; this report-identity commit)
-SUBJECT_VERIFIED_BY_REPOSITORY_HYGIENE_CHECK=b6d944c7bf22db59efcefb38287c0d5c2adc195b
+SUBJECT_VERIFIED_BY_REPOSITORY_HYGIENE_CHECK=the committed working copy at the delivery HEAD (clean worktree), authorized check EXIT=0, 9 pass / 0 fail
 
 COMPILED_KERNEL_SHA256=3df8edf81ea4003cd4f9eb6c621a635c6a803904e47304f21280ebd00eb3f15c (NEWLY MEASURED)
 BUILD_INPUT_DIGEST=sha256:559be53c5923daaa7450c803ae08436eb8386085ee103aec554ffc93b922d76c (NEWLY MEASURED)
