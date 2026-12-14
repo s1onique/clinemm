@@ -200,9 +200,19 @@ import {
 
 // ---------- constants ------------------------------------------------------
 
-const ACT_ID = "ACT-CLINEMM-FORK-BASELINE01-CORRECTION21";
+// LGEC-01 — the producer's scope identity MUST be able to name the ACT that
+// actually owns the execution subject. When it was a bare constant, every
+// later ACT inherited a summary that could only ever speak about this one
+// closed ACT, so the tracked carrier was either stale (state mismatch) or,
+// once it fell out of the supported wire format, undecodable. The default is
+// unchanged so every incumbent invocation and test keeps its exact behaviour;
+// an explicit ACT owns its summary by setting the environment.
+const DEFAULT_ACT_ID = "ACT-CLINEMM-FORK-BASELINE01-CORRECTION21";
+const ACT_ID =
+	process.env.CLINEMM_GATE_SUMMARY_ACT_ID?.trim() || DEFAULT_ACT_ID;
 const PARENT_ACT_ID = ACT_ID;
-const SCOPE_ID = `${ACT_ID}-MICROC3`;
+const SCOPE_ID =
+	process.env.CLINEMM_GATE_SUMMARY_SCOPE_ID?.trim() || `${ACT_ID}-MICROC3`;
 const PRODUCER_NAME = "clinemm-factory-gate-summary";
 const PRODUCER_VERSION = "round-10-leamas-v2-durable-payload";
 
