@@ -1,0 +1,153 @@
+{
+  "actId": "ACT-CLINEMM-DEV-02A-C4-C3",
+  "parentAct": "ACT-CLINEMM-DEV-02A-C4-C2",
+  "rootAct": "ACT-CLINEMM-DEV-02A",
+  "epicId": "EPIC-CLINEMM-DETERMINISTIC-ENGINEERING-VERIFICATION-01",
+  "entryHead": "64b5a388534c6ce27066b145982c88b7bdc86616",
+  "entryTree": "8ed01e7fab661f791b018dd6f77102795e67e876",
+  "compiledKernelSha256": "3df8edf81ea4003cd4f9eb6c621a635c6a803904e47304f21280ebd00eb3f15c",
+  "compiledKernelSha256Provenance": "INHERITED_REFERENCE_NOT_REMEASURED_IN_THIS_ACT",
+  "buildInputDigest": "sha256:559be53c5923daaa7450c803ae08436eb8386085ee103aec554ffc93b922d76c",
+  "buildInputDigestProvenance": "INHERITED_REFERENCE_NOT_REMEASURED_IN_THIS_ACT",
+  "declaredProtocol": "clinemm.task-work-ledger.protocol.v2",
+  "dispositionsPermitted": ["PASS", "FAIL", "PARTIAL", "NOT_EXECUTED"],
+  "gates": [
+    {
+      "id": "DEV02A-G01_ENTRY_AND_AGGREGATE_BASELINE",
+      "disposition": "PARTIAL",
+      "basis": "ENTRY_HEAD=64b5a388534c6ce27066b145982c88b7bdc86616 and ENTRY_TREE=8ed01e7fab661f791b018dd6f77102795e67e876 matched the expected entry exactly (branch main); worktree clean; both protected stashes present and untouched. The focused roster was executed PER FILE in isolated processes (the mandated methodology; a single-process bun test over the same glob yields 199 spurious failures from module-registry leakage and is not the roster): 29 suites / 256 tests / 0 failures / exit 0. RESIDUAL: the compatible generated kernel was NOT rebuilt in this ACT, so no artifact or build-input digest was newly measured; the reference digests above are inherited from predecessor C4-C2 and are not presented as current measurements.",
+      "evidence": ["/tmp/c4c3-entry-perfile.log"]
+    },
+    {
+      "id": "DEV02A-G02_TRUSTED_PLURAL_AUTHORIZATION",
+      "disposition": "PASS",
+      "basis": "Conserved and re-executed: dev02a-c1.plural-ingress green in the isolated roster. No production change in this ACT touched plural authorization.",
+      "evidence": ["apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c1.plural-ingress.test.ts"]
+    },
+    {
+      "id": "DEV02A-G03_DURABLE_MANDATORY_INTENT_CONSERVATION",
+      "disposition": "PASS",
+      "basis": "Conserved and re-executed: dev02a-c3c3.durable-intent-integrity, .intent-loss, .namespace-commitment, .writer-reader and dev02a-c3c2.durable-authorization-set all green in the isolated roster.",
+      "evidence": ["apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c3c3.durable-intent-integrity.test.ts"]
+    },
+    {
+      "id": "DEV02A-G04_LEGACY_AUTHORIZATION_OWNERSHIP",
+      "disposition": "PASS",
+      "basis": "Conserved and re-executed: dev02a-c4.legacy-ownerless-authorization green in the isolated roster (forward and reverse ownerless refusal, named-owner restoration preserved).",
+      "evidence": ["apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c4.legacy-ownerless-authorization.test.ts"]
+    },
+    {
+      "id": "DEV02A-G05_GENUINE_INDIVIDUAL_EXECUTABLE_VERIFICATION",
+      "disposition": "PASS",
+      "basis": "Conserved and re-executed: dev02a-c3.positive-journey, .producer-reachability and dev02a-c3c1.qualification-composition green. The 3-obligation (2 verified / 1 attested / 0 outstanding) composition fixture is the one those suites themselves establish; this ACT did not restate the counts as a fresh independent measurement.",
+      "evidence": ["apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c3c1.qualification-composition.test.ts"]
+    },
+    {
+      "id": "DEV02A-G06_RECEIPT_FRESHNESS_AND_REVERIFICATION",
+      "disposition": "PASS",
+      "basis": "F46 causal isolation established by executed incumbent witnesses: R07 (stale prerequisite before dependent selection blocks the dependent on the ONLY changed condition) and R08 (stale prerequisite before task completion is refused on the staleness itself), with R09 restoring legitimate progress after re-verification. GREEN in the isolated roster.",
+      "evidence": ["apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c3c4.preconsumption-freshness.test.ts"]
+    },
+    {
+      "id": "DEV02A-G07_DEPENDENT_USE_AND_COMPLETION_INVALIDATION",
+      "disposition": "PASS",
+      "basis": "Conserved and re-executed: R06/R07/R08 dependent-use and completion-invalidation discrimination green in the isolated roster.",
+      "evidence": ["apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c3c4.preconsumption-freshness.test.ts"]
+    },
+    {
+      "id": "DEV02A-G08_REPLAY_AND_CROSS_AUTHORITY_CONSERVATION",
+      "disposition": "PASS",
+      "basis": "F47/F48/F49/F50 established by executed incumbent witnesses: R17 (request, condition, oracle and producer identity are all binding), R10 (identical replay creates no second logical settlement), R11 (replay after relevant mutation restores no stale qualification), R12 (replay after binding disposal and durable restoration creates no second settlement), R18 (task-level qualification evidence replay duplicates no logical qualification), R13 (an individual receipt cannot be used as task-level qualification evidence), R14/R15/R16 (task-to-individual, cross-obligation and cross-task refusals). GREEN in the isolated roster.",
+      "evidence": ["apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c3c4.receipt-replay.test.ts", "apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c3c4.cross-authority-substitution.test.ts"]
+    },
+    {
+      "id": "DEV02A-G09_TASK_QUALIFICATION_COMPOSITION",
+      "disposition": "PASS",
+      "basis": "Conserved and re-executed: dev02a-c3c1.qualification-composition green (task-level qualification satisfied -> authorize_parent_completion).",
+      "evidence": ["apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c3c1.qualification-composition.test.ts"]
+    },
+    {
+      "id": "DEV02A-G10_STRICT_KERNEL_PROTOCOL_AND_LEGACY_SEMANTICS",
+      "disposition": "PASS",
+      "basis": "Conserved and re-executed: dev02a-c3c5c1.kernel-admission, .authority-decoding and dev02a-c3c3c1.d12-reachability green in the isolated roster. Strict protocol identity (clinemm.task-work-ledger.protocol.v2) and genuine D1->D2 transition refusal are enforced by those suites; this session changed no kernel protocol or Elm source.",
+      "evidence": ["apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c3c5c1.kernel-admission.test.ts"]
+    },
+    {
+      "id": "DEV02A-G11_EXECUTABLE_PRODUCER_APPLICABILITY",
+      "disposition": "PASS",
+      "basis": "Conserved and re-executed: dev02a-c4c1.w2-producer-authority green (executable vs semantic producer applicability and refusal of an inapplicable producer).",
+      "evidence": ["apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c4c1.w2-producer-authority.test.ts"]
+    },
+    {
+      "id": "DEV02A-G12_BUILD_INPUT_IDENTITY_AND_PUBLICATION",
+      "disposition": "PARTIAL",
+      "basis": "Conserved and re-executed: dev02a-c4c2.f72-interrupted-publication green with all four discriminator controls present at the actual boundary (CONCURRENT_PUBLICATION, COMPILER_FAILURE, METADATA_PUBLICATION_FAILURE, INTERRUPTION_BEFORE_METADATA_PUBLICATION) and F81 process-outcome conservation now repaired and proven (9/9 new controls). RESIDUAL: this ACT did not rebuild the kernel, so the build-input digest and compiled artifact digest were not newly measured; and the combined witness was not re-established across a REAL Bun subprocess against a real compiled Elm artifact in this session, so F82 is not claimed.",
+      "evidence": ["apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c4c2.f72-interrupted-publication.test.ts", "scripts/tests/test_release_capability_probe_process_outcome.py"]
+    },
+    {
+      "id": "DEV02A-G13_RELEASE_FRESHNESS_AND_CONSUMER_AGREEMENT",
+      "disposition": "PASS",
+      "basis": "Executed in this ACT: the release-consumer boundary was repaired and proven. 20 predecessor Python release tests green (test_kernel_material_input_completeness 8, test_release_consumer_agreement 6, test_release_capability_probe_agreement 6) plus 9 new F81 process-outcome controls. F81 repaired: the consumer now requires process termination success, a valid result schema, positive qualification and the required capability vocabulary read from the incumbent TypeScript contract.",
+      "evidence": ["scripts/tests/test_release_capability_probe_process_outcome.py", "scripts/tests/test_kernel_material_input_completeness.py", "scripts/tests/test_release_consumer_agreement.py", "scripts/tests/test_release_capability_probe_agreement.py"]
+    },
+    {
+      "id": "DEV02A-G14_SOURCE_FREE_STAGED_RUNTIME_ADMISSION",
+      "disposition": "PASS",
+      "basis": "Conserved and re-executed: dev02a-c4c1.w3-kernel-compatibility (source-free release layout admitted preserving executable assurance; internally-consistent incompatible artifact refused before publication) and dev02a-c4c2.w1-consumer-context (explicit development/installed contexts, relocated development artifact refused, pinned derivation) green in the isolated roster.",
+      "evidence": ["apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c4c1.w3-kernel-compatibility.test.ts", "apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c4c2.w1-consumer-context.test.ts"]
+    },
+    {
+      "id": "DEV02A-G15_HISTORICAL_DEV_REGRESSION_RECONCILIATION",
+      "disposition": "PARTIAL",
+      "basis": "HISTORICAL_AGGREGATE_FAILURES_UNATTRIBUTED. The earlier aggregate population of 35 failures out of 43 tests cannot be attributed per test: the historical per-test identities and diagnostics are not recoverable from this checkout, so they are NOT invented. What is established is CURRENT_RELATED_WITNESS_FAMILY_GREEN: every related dev02a witness family is green in the isolated roster. A green related suite does not prove that each unidentified historical failure was a stale witness, so the historical attribution is retained as explicit debt rather than claimed as reconciled.",
+      "evidence": ["/tmp/c4c3-entry-perfile.log"]
+    },
+    {
+      "id": "DEV02A-G16_COMPLETE_FOCUSED_REGRESSION_CONSERVATION",
+      "disposition": "PASS",
+      "basis": "BASELINE_FOCUSED_SUITES=29, BASELINE_FOCUSED_TESTS=256, BASELINE_FOCUSED_FAILURES=0 (per-file isolated execution). The FINAL roster is the same 29 files and the same 256 test identities (this ACT added Python release controls and evidence only; it added no TypeScript roster suite), so FINAL_FOCUSED_SUITES=29, FINAL_FOCUSED_TESTS=256, FINAL_FOCUSED_FAILURES=0 and NEW_FOCUSED_REGRESSIONS=0, scoped to the executed population.",
+      "evidence": ["/tmp/c4c3-entry-perfile.log"]
+    },
+    {
+      "id": "DEV02A-G17_CANONICAL_TYPECHECK_AND_PATCH_HYGIENE",
+      "disposition": "PASS",
+      "basis": "The CANONICAL wrapper `bun run check-types` was invoked from apps/vscode with the trusted toolchain (/opt/homebrew/bin/bun) and terminated EXIT=0 with 0 `error TS` lines; it is reported as the canonical invocation, not as a bare `tsc --noEmit` substitute. Patch hygiene: `git diff --check` over the corrective delivery is clean (no whitespace errors), so the five ACT-owned whitespace errors identified in the C4-C2 delivery are not reproduced.",
+      "evidence": ["/tmp/c4c3-check-types.log"]
+    },
+    {
+      "id": "DEV02A-G18_EVIDENCE_AND_FINALIZATION_CONSERVATION",
+      "disposition": "PASS",
+      "basis": "Additive aggregate record (gates.json + report.md + corrected validate_gates.py + test_validate_gates.py) owned by C4-C3, committed with the source change; historical C4/C4-C1/C4-C2 records are NOT rewritten. Protected stashes untouched, unrelated operator work conserved, no reset/rebase/rewrite performed, worktree clean of unintended deltas at delivery.",
+      "evidence": ["factory/evidence/ACT-CLINEMM-DEV-02A-C4-C3/gates.json", "factory/evidence/ACT-CLINEMM-DEV-02A-C4-C3/report.md"]
+    }
+  ],
+  "aggregate": {
+    "total": 18,
+    "pass": 15,
+    "fail": 0,
+    "partial": 3,
+    "notExecuted": 0,
+    "acceptanceMet": false,
+    "disposition": "DEV02A_AGGREGATE_QUALIFICATION_PARTIAL",
+    "unresolvedDevAuthorityRequirements": [
+      "F82_ACTUAL_COMBINED_RELEASE_CAPABILITY_WITNESS",
+      "G01_KERNEL_REBUILD_AND_DIGEST_MEASUREMENT",
+      "G15_HISTORICAL_PER_TEST_ATTRIBUTION"
+    ]
+  },
+  "residualFindings": {
+    "F46_COMPLETION_FRESHNESS_CAUSAL_ISOLATION": "PASS (R07/R08 executed)",
+    "F47_DISTINCT_REQUEST_AUTHORITY": "ESTABLISHED (R17 binding conditions executed)",
+    "F48_APPLICABLE_RECEIPT_REPLAY": "PASS (R10/R11/R12 executed)",
+    "F49_TASK_REPLAY_TRANSITION_CARDINALITY": "PASS (R18 executed)",
+    "F50_REMAINING_CROSS_CONSUMER_SUBSTITUTION": "PASS (R13 executed)",
+    "F73_AGGREGATE_GATE_ACCOUNTING": "PASS (this record derives totals from entries)",
+    "F75_GATE_VALIDATOR_DISPOSITION_CONSISTENCY": "PASS (counterexample reproduced; corrected; 12 controls)",
+    "F81_RELEASE_PROBE_PROCESS_OUTCOME_CONSERVATION": "PASS (repaired; 9 permanent controls)",
+    "F82_ACTUAL_COMBINED_RELEASE_CAPABILITY_WITNESS": "PARTIAL (combined real-Bun-subprocess leg not re-established this session)",
+    "F83_ACTUAL_INTERRUPTED_PUBLICATION_WITNESSES": "PASS (four boundary controls executed)",
+    "F84_CANONICAL_TYPECHECK_AND_PATCH_HYGIENE": "PASS (canonical wrapper EXIT=0; git diff --check clean)",
+    "F85_SELECTED_ARTIFACT_CONSUMER_CONTEXT": "PARTIAL (pinned-A/explicit-B override discriminator not independently re-established)"
+  }
+}
+

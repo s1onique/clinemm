@@ -72,11 +72,22 @@ class TestProbeStagedKernelCapabilities(unittest.TestCase):
 
     _ROW = {"name": _CAPABILITY_KERNEL}
     _JS = Path("/nonexistent/task-work-ledger.js")
+    # ACT-CLINEMM-DEV-02A-C4-C3 (F81): the required vocabulary is resolved from the
+    # TypeScript contract; these unit cases pin it so they exercise the admission
+    # logic rather than the worktree read.
+    _REQUIRED = ("host_verification", "executable_verification", "semantic_attestation")
+
+    def setUp(self) -> None:
+        patcher = mock.patch.object(
+            lib, "_required_kernel_capability_vocabulary", lambda _stage: self._REQUIRED
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def test_ok_result_returns_capabilities(self) -> None:
         def runner(*, kernel_name, staged_js):
             self.assertEqual(kernel_name, _CAPABILITY_KERNEL)
-            return {"ok": True, "capabilities": ["host_verification", "executable_verification"]}
+            return {"ok": True, "capabilities": list(self._REQUIRED)}
 
         caps = _probe_staged_kernel_capabilities(
             kernel=self._ROW,
@@ -84,7 +95,7 @@ class TestProbeStagedKernelCapabilities(unittest.TestCase):
             staged_js=self._JS,
             probe_runner=runner,
         )
-        self.assertEqual(caps, ("host_verification", "executable_verification"))
+        self.assertEqual(caps, self._REQUIRED)
 
     def test_classified_refusal_aborts_staging(self) -> None:
         def runner(*, kernel_name, staged_js):
@@ -102,6 +113,8 @@ class TestProbeStagedKernelCapabilities(unittest.TestCase):
         self.assertIn("authority_capability_mismatch", message)
 
     def test_non_dict_result_aborts_staging(self) -> None:
+        # ACT-CLINEMM-DEV-02A-C4-C3 (F81): a non-object result is a SCHEMA refusal,
+        # classified separately from a semantic refusal.
         with self.assertRaises(BuildError) as ctx:
             _probe_staged_kernel_capabilities(
                 kernel=self._ROW,
@@ -109,7 +122,7 @@ class TestProbeStagedKernelCapabilities(unittest.TestCase):
                 staged_js=self._JS,
                 probe_runner=lambda **_: None,
             )
-        self.assertIn("HALT_KERNEL_CAPABILITY_PROBE_REFUSED", str(ctx.exception))
+        self.assertIn("HALT_KERNEL_CAPABILITY_PROBE_SCHEMA_INVALID", str(ctx.exception))
 
 
 class TestCapabilityProbeGating(unittest.TestCase):

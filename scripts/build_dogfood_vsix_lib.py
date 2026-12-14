@@ -858,12 +858,91 @@ def _verify_staged_kernel_metadata(
         )
 
 
+_REQUIRED_CAPABILITY_VOCABULARY_SOURCE = "src/sdk/task-work-ledger/kernel-integrity.ts"
+_REQUIRED_CAPABILITY_CONSTANT = "TWL_KERNEL_REQUIRED_AUTHORITY_CAPABILITIES"
+
+
+def _parse_required_capability_vocabulary(text: str) -> tuple:
+    """Extract the authority vocabulary from the incumbent TypeScript contract.
+
+    ACT-CLINEMM-DEV-02A-C4-C3 (F81). The required vocabulary is owned by the
+    TypeScript entrypoint/gate (``TWL_KERNEL_REQUIRED_AUTHORITY_CAPABILITIES``).
+    Release preparation READS that contract instead of restating it here, so the
+    two consumers cannot drift into competing interpretations. Returns ``()`` when
+    the contract cannot be located; the caller refuses rather than admits.
+    """
+    marker = text.find(_REQUIRED_CAPABILITY_CONSTANT)
+    if marker < 0:
+        return ()
+    # Anchor on the ASSIGNMENT: the type annotation itself contains `[]`
+    # (`readonly string[]`), so the first bracket after the name is not the
+    # array literal.
+    assignment = text.find("=", marker)
+    if assignment < 0:
+        return ()
+    open_bracket = text.find("[", assignment)
+    if open_bracket < 0:
+        return ()
+    close_bracket = text.find("]", open_bracket + 1)
+    if close_bracket < 0:
+        return ()
+    body = text[open_bracket + 1 : close_bracket]
+    parts = body.split('"')
+    return tuple(parts[index] for index in range(1, len(parts), 2))
+
+
+def _required_kernel_capability_vocabulary(stage_apps_vscode: Path) -> tuple:
+    """Resolve the REQUIRED authority vocabulary from the staged worktree."""
+    source = stage_apps_vscode / _REQUIRED_CAPABILITY_VOCABULARY_SOURCE
+    try:
+        text = source.read_text()
+    except OSError as exc:
+        raise BuildError(
+            "HALT_KERNEL_CAPABILITY_VOCABULARY_UNREADABLE: release preparation "
+            f"cannot resolve the required authority vocabulary from {source}: {exc}. "
+            "Refusing to publish an artifact whose required vocabulary is unknown."
+        ) from exc
+    vocabulary = _parse_required_capability_vocabulary(text)
+    if not vocabulary:
+        raise BuildError(
+            "HALT_KERNEL_CAPABILITY_VOCABULARY_UNREADABLE: "
+            f"{_REQUIRED_CAPABILITY_CONSTANT} was not found in {source}; the required "
+            "authority vocabulary cannot be established."
+        )
+    return vocabulary
+
+
+def _classified_probe_refusal(raw: str) -> Optional[dict]:
+    """Return the probe's own classified refusal document, or ``None``.
+
+    ACT-CLINEMM-DEV-02A-C4-C3 (F81). The incumbent probe encodes a REFUSAL in its
+    exit code (3 refused before authority / 4 probe execution failure) *and* in a
+    classified result document. A non-zero termination is therefore admissible only
+    when it carries that valid, classified refusal; anything else — including a
+    positive document printed by a process that then died — is a process failure.
+    """
+    if not raw:
+        return None
+    try:
+        parsed = json.loads(raw)
+    except ValueError:
+        return None
+    if not isinstance(parsed, dict):
+        return None
+    if parsed.get("ok") is not False:
+        return None
+    if not isinstance(parsed.get("stage"), str):
+        return None
+    return parsed
+
+
 def _probe_staged_kernel_capabilities(
     *,
     kernel: dict,
     stage_apps_vscode: Path,
     staged_js: Path,
     probe_runner: Optional[Callable[..., dict]] = None,
+    required_capabilities: Optional[Sequence[str]] = None,
 ) -> tuple:
     """ACT-CLINEMM-DEV-02A-C4-C2 (F78) — RELEASE-PREPARATION SEMANTIC QUALIFICATION.
 
@@ -887,6 +966,8 @@ def _probe_staged_kernel_capabilities(
     entrypoint.
     """
     name = kernel["name"]
+    if required_capabilities is None:
+        required_capabilities = _required_kernel_capability_vocabulary(stage_apps_vscode)
     if probe_runner is not None:
         result = probe_runner(kernel_name=name, staged_js=staged_js)
     else:
@@ -919,24 +1000,77 @@ def _probe_staged_kernel_capabilities(
             raise BuildError(
                 f"failed to run the kernel capability probe ({name}): {exc}"
             ) from exc
-        raw = completed.stdout.strip()
-        try:
-            result = json.loads(raw)
-        except ValueError as exc:
-            raise BuildError(
-                "HALT_KERNEL_CAPABILITY_PROBE_UNREADABLE: the capability probe "
-                f"returned no usable result ({name}): {raw[:160]!r}"
-            ) from exc
-    if not isinstance(result, dict) or result.get("ok") is not True:
-        stage = result.get("stage") if isinstance(result, dict) else None
-        detail = result.get("detail") if isinstance(result, dict) else None
+        # ACT-CLINEMM-DEV-02A-C4-C3 (F81) — PROCESS TERMINATION SUCCESS is the
+        # first admission condition. Before this check the consumer parsed stdout
+        # and ignored ``returncode``, so a probe that crashed AFTER printing a
+        # positive JSON document was admitted as a qualified release member. The
+        # probe's own exit codes are meaningful (0 qualified / 3 refused before
+        # authority / 4 probe execution failure), so a non-zero termination is a
+        # refusal regardless of what the (possibly truncated) stdout happens to
+        # contain.
+        if completed.returncode != 0:
+            classified = _classified_probe_refusal((completed.stdout or "").strip())
+            if classified is None:
+                stderr_tail = (completed.stderr or "").strip().replace("\n", " ")[:200]
+                stdout_tail = (completed.stdout or "").strip().replace("\n", " ")[:200]
+                raise BuildError(
+                    "HALT_KERNEL_CAPABILITY_PROBE_PROCESS_FAILED: release preparation "
+                    f"cannot qualify {name} — the capability probe terminated with exit "
+                    f"code {completed.returncode} without a valid classified refusal "
+                    f"(stderr={stderr_tail!r}; stdout={stdout_tail!r}). A process that "
+                    "did not terminate successfully never qualifies an artifact, even "
+                    "when it printed a positive result document."
+                )
+            # The process reported its own classified refusal: preserve it so the
+            # incumbent stage classification (not a generic failure) is what the
+            # release decision sees.
+            result = classified
+        else:
+            raw = completed.stdout.strip()
+            try:
+                result = json.loads(raw)
+            except ValueError as exc:
+                raise BuildError(
+                    "HALT_KERNEL_CAPABILITY_PROBE_UNREADABLE: the capability probe "
+                    f"returned no usable result ({name}): {raw[:160]!r}"
+                ) from exc
+    if not isinstance(result, dict) or not isinstance(result.get("ok"), bool):
+        raise BuildError(
+            "HALT_KERNEL_CAPABILITY_PROBE_SCHEMA_INVALID: release preparation "
+            f"cannot qualify {name} — the capability probe did not return a valid "
+            f"result schema (expected an object with a boolean 'ok', got "
+            f"{type(result).__name__}: {str(result)[:160]!r})."
+        )
+    if result["ok"] is not True:
+        stage = result.get("stage")
+        detail = result.get("detail")
         raise BuildError(
             "HALT_KERNEL_CAPABILITY_PROBE_REFUSED: release preparation cannot "
             f"qualify {name} — the artifact did not declare the required authority "
             f"vocabulary before publication (classified stage={stage!r}"
             f"{('; ' + str(detail)[:200]) if detail else ''})."
         )
-    return tuple(result.get("capabilities") or ())
+    declared = result.get("capabilities")
+    if not isinstance(declared, (list, tuple)) or not all(
+        isinstance(capability, str) for capability in declared
+    ):
+        raise BuildError(
+            "HALT_KERNEL_CAPABILITY_PROBE_VOCABULARY_INVALID: release preparation "
+            f"cannot qualify {name} — the probe reported a positive qualification "
+            f"without a capability vocabulary (got {declared!r})."
+        )
+    missing = tuple(
+        capability for capability in required_capabilities if capability not in declared
+    )
+    if missing:
+        raise BuildError(
+            "HALT_KERNEL_CAPABILITY_PROBE_VOCABULARY_INCOMPLETE: release preparation "
+            f"cannot qualify {name} — the artifact's declared vocabulary "
+            f"{tuple(declared)!r} does not cover the required authority capabilities "
+            f"{missing!r}. An incomplete vocabulary is a refusal, not a partial "
+            "qualification."
+        )
+    return tuple(declared)
 
 
 def stage_elm_kernel_runtime_asset(
