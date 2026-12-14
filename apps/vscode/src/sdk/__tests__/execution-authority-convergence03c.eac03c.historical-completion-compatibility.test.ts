@@ -335,4 +335,138 @@ describe("EAC-03C historical completion classification compatibility", () => {
 		const rows = render([twlHeld(), userTurn("# task"), ...completionAttempt("call_after_orphan_hold", "after-orphan-hold")])
 		expect(authoritativeSummaries(rows)).toEqual(["after-orphan-hold"])
 	})
+
+	// =====================================================================
+	// EAC-03C-C1 — adversarial production-reader witnesses.
+	//
+	// The historical held-completion vocabulary is producer-owned TEXT. It must
+	// never be strong enough to misclassify a legitimate user message, and it
+	// must never revoke an authoritative outcome across an unrelated episode.
+	// Every witness drives `sdkMessagesToDisplayClineMessages` (the real
+	// restoration composition), not a local re-implementation.
+	// =====================================================================
+
+	/** A genuine user message: no runtime provenance metadata at all. */
+	function genuineUserMessage(text: string): FixtureMessage {
+		return {
+			role: "user",
+			id: `genuine-user-${nextTs()}`,
+			ts: nextTs(),
+			content: [{ type: "text", text }],
+		} as FixtureMessage
+	}
+
+	it("W6.1 a genuine user message carrying the exact prefix cannot revoke a prior completion", () => {
+		// The user types (or quotes) the producer's own words. No runtime
+		// provenance is present, so this carries no completion authority.
+		const rows = render([
+			userTurn("# task"),
+			...completionAttempt("call_legit_prefix", "legit-success"),
+			genuineUserMessage(TWL_HELD_COMPLETION_TEXT),
+		])
+		expect(authoritativeSummaries(rows)).toEqual(["legit-success"])
+	})
+
+	it("W6.2 the same text through the supported <user_input> envelope is still genuine user input", () => {
+		// Real user prompts travel wrapped in the supported envelope; the
+		// display reader strips it. After stripping, a text-only classifier
+		// would see producer-shaped text. The envelope is user-input
+		// provenance and must survive that normalization.
+		const rows = render([
+			userTurn("# task"),
+			...completionAttempt("call_legit_envelope", "legit-success"),
+			genuineUserMessage(`<user_input mode="act">${TWL_HELD_COMPLETION_TEXT}</user_input>`),
+		])
+		expect(authoritativeSummaries(rows)).toEqual(["legit-success"])
+	})
+
+	it("W6.3 the historical runtime-generated held continuation still suppresses its own attempt", () => {
+		// Conservation of the DEV-01 repair: the observed historical shape is
+		// `role:"user"` + `metadata:{userRunSpan:0}` + the producer's text.
+		const rows = render([userTurn("# task"), ...completionAttempt("call_hist_held", "hist-held"), twlHeld()])
+		expect(completionRows(rows)).toHaveLength(1)
+		expect(authoritativeSummaries(rows)).toEqual([])
+		// ...and the producer's second observed form, `HELD (<effect>). ...`,
+		// binds the same way.
+		const secondForm = render([
+			userTurn("# task"),
+			...completionAttempt("call_hist_held_2", "hist-held-2"),
+			twlHeld("[TASK WORK LEDGER] Completion is HELD (admission_refused). The durable ledger still owes work: x."),
+		])
+		expect(authoritativeSummaries(secondForm)).toEqual([])
+	})
+
+	it("W6.4 an invalid suffix immediately after HELD is a near-miss, not a producer form", () => {
+		const suffixes = ["HELDUP: not a producer form", "HELDING pending", "HELD_MORE"]
+		for (const suffix of suffixes) {
+			const rows = render([
+				userTurn("# task"),
+				...completionAttempt(`call_near_miss_${suffix.length}`, "near-miss-committed"),
+				twlHeld(`[TASK WORK LEDGER] Completion is ${suffix}`),
+			])
+			expect(authoritativeSummaries(rows)).toEqual(["near-miss-committed"])
+		}
+	})
+
+	it("W6.5 an unrelated later episode's held-looking text cannot revoke an earlier completion", () => {
+		// Episode 2 opens with a genuine user turn and contains held-shaped
+		// text, but no completion attempt of its own. There is nothing for the
+		// hold to defer, so it must not reach back into episode 1.
+		const rows = render([
+			userTurn("# task"),
+			...completionAttempt("call_ep1_committed", "episode-1-committed"),
+			userTurn("second episode"),
+			twlHeld(),
+		])
+		expect(authoritativeSummaries(rows)).toEqual(["episode-1-committed"])
+	})
+
+	it("W6.6 a tool-result carrier containing the exact prefix is not a completion control", () => {
+		const rows = render([
+			userTurn("# task"),
+			...completionAttempt("call_tool_carrier", "tool-carrier-committed"),
+			{
+				role: "user",
+				id: "tool-result-carrier",
+				ts: nextTs(),
+				content: [
+					{
+						type: "tool_result",
+						tool_use_id: "read_files",
+						name: "read_files",
+						content: [{ type: "text", text: TWL_HELD_COMPLETION_TEXT }],
+					},
+				],
+			} as FixtureMessage,
+		])
+		expect(authoritativeSummaries(rows)).toEqual(["tool-carrier-committed"])
+	})
+
+	it("W6.7 the sibling 'Completion cannot be authorized' refusal is not a held-submission marker", () => {
+		// Recorded as UNQUALIFIED by this ACT: a ledger evaluation failure is a
+		// different producer form and must not negate a completion.
+		const rows = render([
+			userTurn("# task"),
+			...completionAttempt("call_sibling_refusal", "sibling-committed"),
+			{
+				role: "user",
+				id: "twl-cannot-authorize-producer",
+				ts: nextTs(),
+				metadata: { userRunSpan: 0 },
+				content: [
+					{
+						type: "text",
+						text: "[TASK WORK LEDGER] Completion cannot be authorized: the ledger could not be evaluated (x). Continue the outstanding work.",
+					},
+				],
+			} as FixtureMessage,
+		])
+		expect(authoritativeSummaries(rows)).toEqual(["sibling-committed"])
+	})
+
+	it("W6.8 DEV-01 conservation survives the narrowing: 7 completion rows, 1 authoritative", () => {
+		const rows = render(buildDev01RedactedTranscript())
+		expect(completionRows(rows)).toHaveLength(7)
+		expect(authoritativeSummaries(rows)).toEqual(["summary-attempt-7"])
+	})
 })

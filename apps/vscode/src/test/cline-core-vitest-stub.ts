@@ -777,4 +777,4 @@ export {
 	type SessionListingDiagnosticSink,
 	setSessionListingDiagnosticSink,
 } from "../../../../sdk/packages/core/src/session/services/session-listing-diagnostic-sink"
-export { resolveMessageDisplayRole } from "../../../../sdk/packages/core/src/session/user-run-messages"
+export { isUserRunMessage, resolveMessageDisplayRole } from "../../../../sdk/packages/core/src/session/user-run-messages"

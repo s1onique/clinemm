@@ -27,7 +27,13 @@
 // - SDK "ended" event → finalizes the session
 
 import type { CoreSessionEvent } from "@cline/core"
-import { PATCH_MARKERS, projectSessionMessagesForDisplay, resolveMessageDisplayRole, truncateCommandOutput } from "@cline/core"
+import {
+	isUserRunMessage,
+	PATCH_MARKERS,
+	projectSessionMessagesForDisplay,
+	resolveMessageDisplayRole,
+	truncateCommandOutput,
+} from "@cline/core"
 import type { MessageWithMetadata as SdkMessage } from "@cline/llms"
 import { type AgentEvent, formatDisplayUserInput, type ProviderErrorClass } from "@cline/shared"
 import { COMMAND_OUTPUT_STRING } from "@shared/combineCommandSequences"
@@ -1248,16 +1254,89 @@ function isCompletionTool(toolName: string): boolean {
  * `max_tokens_recovery`: those are run-continuation instructions, not
  * completion holds, and treating them as negations would suppress legitimate
  * completions.
+ *
+ * EAC-03C-C1 — the TEXT is not identity on its own. The display reader
+ * (`sanitizeSdkUserMessagesForDisplay`) strips the supported
+ * `<user_input mode="...">` envelope before this vocabulary is consulted, so a
+ * genuine user who quotes the producer's own words would otherwise reach it as
+ * producer-shaped text and revoke a legitimate prior completion. Two EXISTING
+ * provenance facts survive that normalization and are therefore required:
+ *
+ *   1. the supported user-input envelope is absent (a sanitized message still
+ *      carries the recovered `uiMode`, and a raw one still carries the tag);
+ *   2. the runtime's own "no user run span" stamp is present
+ *      (`metadata.userRunSpan === 0`, the marker documented by
+ *      `isRuntimeSyntheticMessage` in the agent runtime and stamped by every
+ *      runtime-injected reminder). A user-authored turn never carries it.
+ *
+ * Plus the producer's own boundary: every producer form continues the prefix
+ * with punctuation (`HELD: ...`, `HELD (<effect>). ...`), never with an
+ * identifier character.
  */
 const TASK_WORK_LEDGER_HELD_COMPLETION_PREFIX = "[TASK WORK LEDGER] Completion is HELD"
+
+/** The supported user-input envelope that genuine user prompts travel in. */
+const SUPPORTED_USER_INPUT_ENVELOPE_PREFIX = "<user_input"
+
+/**
+ * Whether the normalized text carries the producer's stable prefix AND stops at
+ * a producer-shaped boundary: end-of-text or a non-identifier character. An
+ * invalid suffix immediately after `HELD` (e.g. `HELDUP`, `HELDING`) is a
+ * near-miss, not a producer form.
+ */
+function carriesTaskWorkLedgerHeldPrefix(normalizedText: string): boolean {
+	if (!normalizedText.startsWith(TASK_WORK_LEDGER_HELD_COMPLETION_PREFIX)) {
+		return false
+	}
+	const next = normalizedText.charAt(TASK_WORK_LEDGER_HELD_COMPLETION_PREFIX.length)
+	return next === "" || !/[A-Za-z0-9_]/.test(next)
+}
+
+/**
+ * Whether the message is carried through the supported user-input envelope.
+ * Genuine user input always is; a runtime-injected continuation never is.
+ */
+function carriesSupportedUserInputEnvelope(message: SdkMessage): boolean {
+	// `sdkMessagesToDisplayClineMessages` recovers the mode from the envelope
+	// BEFORE display sanitization strips it, so a sanitized message still
+	// carries this provenance.
+	if (typeof (message as { uiMode?: unknown }).uiMode === "string") {
+		return true
+	}
+	const content = message.content
+	if (typeof content === "string") {
+		return content.trimStart().startsWith(SUPPORTED_USER_INPUT_ENVELOPE_PREFIX)
+	}
+	if (Array.isArray(content)) {
+		for (const block of content) {
+			if (!block || typeof block !== "object" || (block as { type?: unknown }).type !== "text") {
+				continue
+			}
+			const text = (block as { text?: unknown }).text
+			if (typeof text === "string" && text.trimStart().startsWith(SUPPORTED_USER_INPUT_ENVELOPE_PREFIX)) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+/** The runtime's own "no user run span" provenance stamp. */
+function carriesRuntimeNoUserRunSpanProvenance(message: SdkMessage): boolean {
+	const metadata = (message as { metadata?: { userRunSpan?: unknown } }).metadata
+	return metadata?.userRunSpan === 0
+}
 
 /**
  * Whether a persisted message is the task-work-ledger completion barrier's
  * held-submission continuation (the historical form of
  * `completion_continuation_control`).
  *
- * Identity is producer-owned text only: a user-role message that is not a
- * tool-result carrier and whose text opens with the barrier's stable prefix.
+ * Identity is producer-owned text PLUS the provenance that distinguishes a
+ * runtime-injected continuation from a user message carrying the same words: a
+ * user-role message that is not a tool-result carrier, does not travel in the
+ * supported user-input envelope, carries the runtime's `userRunSpan: 0` stamp,
+ * and whose text opens with the barrier's stable prefix at a producer boundary.
  * The producer normalises whitespace before truncating, so the prefix is
  * matched after the same normalisation.
  */
@@ -1275,7 +1354,12 @@ function isPersistedHeldCompletionContinuation(message: SdkMessage): boolean {
 			}
 		}
 	}
-	return textContentBlocksToText(content).replace(/\s+/g, " ").startsWith(TASK_WORK_LEDGER_HELD_COMPLETION_PREFIX)
+	// Provenance, not text: see the block comment above. Both checks narrow the
+	// vocabulary; neither can widen it.
+	if (carriesSupportedUserInputEnvelope(message) || !carriesRuntimeNoUserRunSpanProvenance(message)) {
+		return false
+	}
+	return carriesTaskWorkLedgerHeldPrefix(textContentBlocksToText(content).replace(/\s+/g, " "))
 }
 
 /**
@@ -3391,6 +3475,18 @@ export function sdkMessagesToClineMessages(
 	// adjacency) is the one the control defers. Earlier completions
 	// in earlier episodes are NOT revoked by a later episode's
 	// runtime-control.
+	// EAC-03C-C1: the source indices of GENUINE user turns, using the incumbent
+	// production classifier (`isUserRunMessage`): a user-authored message has a
+	// positive run span, while tool results, runtime reminders and system
+	// injections do not. A genuine user turn opens a new episode.
+	const genuineUserTurnSourceIndices: number[] = []
+	for (let i = 0; i < messages.length; i++) {
+		const m = messages[i]
+		if (m.role !== "user") continue
+		if (isUserRunMessage({ role: m.role, content: m.content, metadata: m.metadata })) {
+			genuineUserTurnSourceIndices.push(i)
+		}
+	}
 	const isCompletionToolHeld = (toolUseId: string): boolean => {
 		const trIdx = toolResultSourceIndex.get(toolUseId)
 		if (trIdx === undefined) return false
@@ -3404,9 +3500,21 @@ export function sdkMessagesToClineMessages(
 				break
 			}
 		}
-		// Held iff any runtime-control index sits in (trIdx, upper).
+		// Held iff a runtime-control index sits in (trIdx, upper) AND stays in
+		// the SAME episode as the attempt it defers. A genuine user turn between
+		// the attempt's tool_result and the runtime-control opens a new episode;
+		// the control then defers nothing here, and an earlier authoritative
+		// outcome is never revoked across that boundary (EAC-03C-C1).
 		for (const rcIdx of runtimeControlIndices) {
-			if (rcIdx > trIdx && rcIdx < upper) return true
+			if (rcIdx <= trIdx || rcIdx >= upper) continue
+			let newEpisode = false
+			for (const userIdx of genuineUserTurnSourceIndices) {
+				if (userIdx > trIdx && userIdx < rcIdx) {
+					newEpisode = true
+					break
+				}
+			}
+			if (!newEpisode) return true
 		}
 		return false
 	}
