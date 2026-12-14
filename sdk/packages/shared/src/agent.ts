@@ -1571,6 +1571,28 @@ export interface AgentRuntimeConfig {
 	 */
 	modelBehaviorTraceSink?: import("./runtime/model-behavior-trace").ModelBehaviorTraceSink;
 	/**
+	 * ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01-C1 (AMENDMENT A1)
+	 * — TANC-01-C1-AD01: the COMMITTED TOOL-RESULT HANDOFF notification.
+	 *
+	 * Invoked at the real conversation-commit seam — the moment a tool result
+	 * has been pushed into the conversation transcript and its `message-added`
+	 * event is about to be emitted — with the runtime's own invocation
+	 * identity (`toolCallId`) and the tool's `toolName`.
+	 *
+	 * This is NOT the model-behavior trace sink. That sink is strictly
+	 * diagnostic, and the runtime never reads a decision back from it. This
+	 * hook is deliberately SEPARATE and EXPLICITLY TYPED because a host uses
+	 * it to advance an EXISTING settlement authority whose prerequisite (an
+	 * acknowledged delivery to the conversation) has just become true. It is
+	 * not a new completion authority: the host owns what it does with the
+	 * notification, and the runtime neither decides nor observes an outcome.
+	 *
+	 * Failure-isolated: a throwing hook cannot affect tool execution, the
+	 * transcript, or the run. When absent (the default) the runtime pays a
+	 * single null check per tool result.
+	 */
+	onToolResultCommitted?: (input: { toolCallId: string; toolName: string }) => void;
+	/**
 	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W3): optional read-only
 	 * observation sink for the compaction SHADOW.
 	 *

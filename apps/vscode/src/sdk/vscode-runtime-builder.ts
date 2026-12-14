@@ -332,6 +332,15 @@ export async function createVscodeExtraTools(mcpHub: McpHub, options?: VscodeExt
 				createCommandStatusTool(options.commandJobManager, {
 					backgroundNotifyCoordinator: options.backgroundNotifyCoordinator,
 					resolveActiveOwner: options.resolveActiveOwner,
+					// ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01-C1
+					// (AMENDMENT A1 / TANC-01-C1-AD01): when a coordinator is
+					// wired, the canonical-observation settlement is DEFERRED to
+					// the runtime's committed tool-result handoff (wired in
+					// `vscode-session-host.ts` on the same condition). Observation
+					// is not delivery: settling at observation time destroys the
+					// equivalent notification before the result has reached the
+					// conversation.
+					deferCanonicalObservationSettlement: options.backgroundNotifyCoordinator !== undefined,
 					onRunningObserved: options.onBackgroundStateChange
 						? (jobId, evidence) => {
 								// ACT-CLINEMM-P0-RUN-COMMANDS-NONTERMINAL-RESULT-AUTHORITY01

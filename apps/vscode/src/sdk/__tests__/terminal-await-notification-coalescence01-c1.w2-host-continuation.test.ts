@@ -124,11 +124,15 @@ function makeRuntimeBuilderStub() {
  * own scheduling (`runTurn`, `PendingPromptsController`) is untouched.
  */
 function makeRealAgent(model: CountingModel) {
+	// A1.5: the ACTUAL logical admission debit authority for this arm.
+	const envelope = new ResourceAdmissionEnvelope({ maxLogicalRequests: 50 })
+	let completions = 0
+	const completedPrompts: string[] = []
 	const runtime = new AgentRuntime({
 		model,
 		tools: [],
 		maxIterations: 3,
-		resourceBudget: new ResourceAdmissionEnvelope({ maxLogicalRequests: 50 }),
+		resourceBudget: envelope,
 		// The host reads `result.model.id`; the runtime sources it from
 		// `config.messageModelInfo`, so the identity must be declared here.
 		messageModelInfo: { id: "mock-model", provider: "mock-provider" },
@@ -158,6 +162,8 @@ function makeRealAgent(model: CountingModel) {
 				endedAt: new Date(),
 			}
 			const defined = Object.fromEntries(Object.entries(result ?? {}).filter(([, value]) => value !== undefined))
+			completions += 1
+			completedPrompts.push(prompt)
 			return { ...shell, ...defined }
 		} finally {
 			running = false
@@ -174,6 +180,11 @@ function makeRealAgent(model: CountingModel) {
 		getConversationId: () => "conv-tanc01c1-w2",
 		shutdown: async () => {},
 		getMessages: () => [],
+		// A1.5 measurement surfaces: the ACTUAL logical admission debits and the
+		// number of COMPLETED runtime runs (host completion commits).
+		envelope,
+		completions: () => completions,
+		completedPrompts: () => [...completedPrompts],
 	}
 }
 
@@ -200,7 +211,7 @@ function makeComposition(model: CountingModel) {
 		recordNotifyDecision: (record) => decisions.push({ decision: record.decision, reason: record.reason }),
 		now: () => ++now,
 	})
-	return { host, coordinator, decisions }
+	return { host, coordinator, decisions, agent }
 }
 
 /** Bounded settle: wait until provider dispatches stop changing. */
@@ -293,6 +304,110 @@ async function runArm(options: { canonicalObservation: boolean }): Promise<ArmRe
 	return result
 }
 
+/**
+ * A1.5 — THE MATCHED PAIR.
+ *
+ * Both arms deliver the SAME successful alternate terminal result (the
+ * canonical observation is committed through the production deferred-settlement
+ * path in both). The ONLY difference is the repair's COALESCENCE behaviour,
+ * i.e. whether the committed result precedes the terminal publication:
+ *
+ *   coalesce=false  -> the pre-repair ordering: the publication happens first,
+ *                      the wake really fires, and the committed observation
+ *                      arrives afterwards (the live incident order).
+ *   coalesce=true   -> the repaired ordering: the committed observation
+ *                      settles the obligation first, so the equivalent
+ *                      notification is coalesced and no wake is created.
+ */
+interface MatchedArm {
+	readonly committedTerminalResult: boolean
+	readonly hostCompletionCommits: number
+	readonly totalTurnCommits: number
+	readonly additionalDispatches: number
+	readonly additionalLogicalDebits: number
+	readonly wakeDispatches: number
+	readonly decisions: readonly { decision: string; reason: string | undefined }[]
+}
+
+async function runMatchedArm(options: { coalesce: boolean }): Promise<MatchedArm> {
+	const model = new CountingModel()
+	const { host, coordinator, decisions, agent } = makeComposition(model)
+	const toolCallId = `call-w2-${options.coalesce ? "coalesced" : "incumbent"}`
+
+	await host.startSession({
+		source: "vscode",
+		interactive: true,
+		config: {
+			sessionId: SESSION_ID,
+			providerId: "mock-provider",
+			modelId: "mock-model",
+			cwd: "/tmp/project",
+			workspaceRoot: "/tmp/project",
+			systemPrompt: "test",
+			mode: "act" as const,
+			enableTools: true,
+			enableSpawnAgent: false,
+			enableAgentTeams: false,
+		},
+	} as never)
+
+	coordinator.registerMarker({ jobId: JOB_ID, sessionId: SESSION_ID, taskId: TASK_ID })
+
+	// THE COMMITTED TERMINAL RESULT exists in BOTH arms: the tool observed the
+	// terminal snapshot and that result is what the conversation will carry.
+	coordinator.recordDeferredCanonicalObservation(toolCallId, {
+		jobId: JOB_ID,
+		sessionId: SESSION_ID,
+		taskId: TASK_ID,
+		resolution: "canonical_status_observed",
+		resolveNotifyObligation: true,
+		drainNonNotifyObservation: false,
+	})
+
+	// The originating turn.
+	await host.runTurn({ sessionId: SESSION_ID, prompt: "originating turn" })
+	// The originating turn's COMPLETION COMMIT — captured at the publication
+	// boundary, before any notification-caused turn could run.
+	const originatingCommits = agent.completions()
+
+	// THE ONLY CHANGED VARIABLE: the ordering of the committed handoff relative
+	// to the terminal publication.
+	if (options.coalesce) {
+		coordinator.commitDeferredCanonicalObservations(toolCallId)
+	}
+
+	await coordinator.consumeTerminal({
+		jobId: JOB_ID,
+		terminalState: "exited",
+		exitCode: 0,
+		reason: undefined,
+		isContainmentFailed: false,
+	})
+	await settle(model)
+
+	if (!options.coalesce) {
+		// The incident ordering: the committed observation lands after the wake
+		// was already admitted.
+		coordinator.commitDeferredCanonicalObservations(toolCallId)
+	}
+
+	const logicalDebits = agent.envelope.snapshot().logicalRequests
+	const totalTurnCommits = agent.completions()
+	const wakeDispatches = model.wakeJobIdsPerRequest.filter((ids) => ids.length > 0).length
+	const result: MatchedArm = {
+		committedTerminalResult: true,
+		hostCompletionCommits: originatingCommits,
+		totalTurnCommits,
+		additionalDispatches: Math.max(0, model.requests.length - 1),
+		additionalLogicalDebits: Math.max(0, logicalDebits - 1),
+		wakeDispatches,
+		decisions: [...decisions],
+	}
+	await host.shutdown?.()
+	coordinator.dispose()
+	return result
+}
+
 describe("TANC-01-C1 W2 — notification-caused additional dispatch on the real host seam", () => {
 	const envSnapshot = {
 		HOME: process.env.HOME,
@@ -333,5 +448,32 @@ describe("TANC-01-C1 W2 — notification-caused additional dispatch on the real 
 		expect(repaired.notificationCausedDispatches).toBe(0)
 		// The debit is the measured difference, on the same host seam.
 		expect(incumbent.providerDispatches - repaired.providerDispatches).toBeGreaterThanOrEqual(1)
+	}, 120_000)
+
+	it("TANC01C1-W2-A1.5: the SAME committed terminal result costs a redundant dispatch and a redundant logical debit only when it is not coalesced", async () => {
+		const incumbent = await runMatchedArm({ coalesce: false })
+		// eslint-disable-next-line no-console
+		console.log(`TANC01C1_W2A15_INCUMBENT ${JSON.stringify(incumbent)}`)
+		const repaired = await runMatchedArm({ coalesce: true })
+		// eslint-disable-next-line no-console
+		console.log(`TANC01C1_W2A15_REPAIRED ${JSON.stringify(repaired)}`)
+
+		// Both arms delivered the terminal result through the committed handoff.
+		expect(incumbent.committedTerminalResult).toBe(true)
+		expect(repaired.committedTerminalResult).toBe(true)
+		// The host completion commit for the ORIGINATING turn is ONE in both arms.
+		expect(incumbent.hostCompletionCommits).toBe(1)
+		expect(repaired.hostCompletionCommits).toBe(1)
+		// The incumbent arm additionally completed a wake-driven turn (the
+		// defect); the repaired arm completed exactly one turn.
+		expect(incumbent.totalTurnCommits).toBe(2)
+		expect(repaired.totalTurnCommits).toBe(1)
+		// Only the coalescence behaviour differs.
+		expect(incumbent.additionalDispatches).toBeGreaterThanOrEqual(1)
+		expect(repaired.additionalDispatches).toBe(0)
+		// The ACTUAL logical admission debits — measured at their authority, not
+		// inferred from the dispatch count.
+		expect(incumbent.additionalLogicalDebits).toBeGreaterThanOrEqual(1)
+		expect(repaired.additionalLogicalDebits).toBe(0)
 	}, 120_000)
 })

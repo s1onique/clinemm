@@ -7383,7 +7383,19 @@ export class AgentRuntime {
 					//
 					// Only the result's SIZE is reported. Its content is
 					// never recorded.
-					this.observeToolResultDelivered(toolMessage);
+					this.observeToolResultDelivered(toolMessage)
+					// ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01-C1
+					// (AMENDMENT A1 / TANC-01-C1-AD01): the COMMITTED HANDOFF.
+					//
+					// `state.messages.push` above is the AUTHORIZING commit:
+					// the result is now part of the transcript the next
+					// provider request carries, so a host that was holding an
+					// equivalent notification's settlement until this
+					// prerequisite became true may now advance its EXISTING
+					// settlement authority. Nothing is decided here — the
+					// hook is told the invocation identity and the tool name
+					// only, and the host owns the settlement.
+					this.notifyToolResultCommitted(toolMessage);
 					await this.emit({
 						type: "message-added",
 						snapshot: this.snapshot(),
@@ -12443,6 +12455,40 @@ export class AgentRuntime {
 			// Failure isolation.
 		}
 	}
+	/**
+	 * ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01-C1 (AMENDMENT A1)
+	 * — report the COMMITTED TOOL-RESULT HANDOFF to the host.
+	 *
+	 * Called at the real conversation-commit seam, immediately after the
+	 * result has been pushed into `state.messages`. The host may advance an
+	 * EXISTING settlement authority whose prerequisite (an acknowledged
+	 * delivery into the conversation) has just become true.
+	 *
+	 * This deliberately does NOT go through `modelBehaviorTraceSink`: that
+	 * sink is a diagnostic channel and must not become a correctness
+	 * authority. The hook is a separate, explicitly typed config field.
+	 *
+	 * Failure-isolated: a throwing host hook cannot affect the transcript,
+	 * the emitted event, or the run.
+	 */
+	private notifyToolResultCommitted(toolMessage: AgentMessage): void {
+		const hook = this.config.onToolResultCommitted;
+		if (!hook) {
+			return;
+		}
+		try {
+			for (const part of toolMessage.content) {
+				if (part.type !== "tool-result") {
+					continue;
+				}
+				hook({ toolCallId: part.toolCallId, toolName: part.toolName });
+			}
+		} catch {
+			// Failure isolation.
+		}
+	}
+
+
 
 	/**
 	 * ACT-CLINEMM-ROUND-C-HARNESS-02 — report the PROVIDER-READY boundary

@@ -448,6 +448,38 @@ export type ResolveObligationDecision =
 	| { kind: "no_marker"; jobId: string }
 
 /**
+ * ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01-C1 (AMENDMENT A1)
+ * / TANC-01-C1-AD01: one canonical observation whose SETTLEMENT is deferred
+ * until the runtime reports the committed tool-result handoff for its
+ * invocation identity.
+ *
+ * Every field is a DECISION INPUT CAPTURED AT OBSERVATION TIME — the owner
+ * triple the tool resolved, the resolution reason, and the two Path C gates
+ * the tool evaluated against the live coordinator state. Settling later runs
+ * the incumbent authorities with exactly these inputs, so relocating the
+ * timing cannot change what the observation means.
+ */
+export interface DeferredCanonicalObservation {
+	jobId: string
+	sessionId: string
+	taskId: string | undefined
+	resolution: ResolveObligationReason
+	/**
+	 * Path B applicability, decided at observation time (the tool's
+	 * `suppressPathB` / terminal-state gate). When true the commit runs
+	 * `resolveObligation` with the captured inputs.
+	 */
+	resolveNotifyObligation: boolean
+	/**
+	 * Path C/C′ applicability, decided at observation time (the tool's
+	 * `!hasActiveNotify` gates, including the containment_failed Path C′
+	 * branch). When true the commit runs
+	 * `consumeNonNotifyTerminalObservation`.
+	 */
+	drainNonNotifyObservation: boolean
+}
+
+/**
  * ACT-CLINEMM-LONG-HORIZON-TASK-QUIESCENCE-COMPLETION-BARRIER01 / CORRECTION02:
  *
  * Outcome of a discard attempt for a redundant wake. `discarded` means
@@ -1963,6 +1995,38 @@ export class BackgroundNotifyCoordinator {
 	 * `dispose`), exactly like the incumbent wake trackers beside it.
 	 */
 	private readonly canonicalObservationDeliveredJobIds = new Set<string>()
+	/**
+	 * ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01-C1 (AMENDMENT A1)
+	 * / TANC-01-C1-AD01: the DEFERRED canonical-observation settlement store.
+	 *
+	 * The `command_status` tool OBSERVES a job's authoritative terminal result
+	 * while it executes, but observation is NOT delivery: the result does not
+	 * belong to the conversation until the runtime PUSHES it into the
+	 * transcript. Destroying the equivalent notification at observation time
+	 * creates a loss window — if the result is never committed (a cancelled
+	 * turn, a rejected call, an ownership change), the terminal fact exists
+	 * nowhere and the notification that would have carried it is already
+	 * gone.
+	 *
+	 * So the tool RECORDS what it observed here, keyed by the runtime's own
+	 * invocation identity (`toolCallId` — the same identity the committed
+	 * tool-result part carries), and the settlement runs only when the host
+	 * reports the COMMITTED HANDOFF for that identity
+	 * (`commitDeferredCanonicalObservations`). A timeline that never commits
+	 * never settles, which is the fail-safe direction: the notification stays
+	 * eligible.
+	 *
+	 * The DECISION inputs are captured at observation time and carried
+	 * verbatim; only the TIMING of the settlement moves. This is deliberately
+	 * NOT a new completion authority: every commit runs the incumbent
+	 * `resolveObligation` / `consumeNonNotifyTerminalObservation` authorities
+	 * with the identities they were always given.
+	 *
+	 * Process-ephemeral (cleared on `dispose`) and bounded per invocation:
+	 * a single invocation contributes at most its own observations, and the
+	 * entry is REMOVED the moment it is committed or discarded.
+	 */
+	private readonly pendingCanonicalObservations = new Map<string, DeferredCanonicalObservation[]>()
 	/**
 	 * ACT-CLINEMM-BACKGROUND-NOTIFY-COMPLETION-AUTHORITY-REPAIR01:
 	 *
@@ -5954,6 +6018,9 @@ export class BackgroundNotifyCoordinator {
 		const marker = this.notificationMarkers.get(input.jobId)
 		if (!marker) {
 			// Synchronous no_marker — no authority call needed.
+			// A1.3: no wake can ever be created for a job with no live marker, so
+			// the delivered-observation record has reached the end of its life.
+			this.canonicalObservationDeliveredJobIds.delete(input.jobId)
 			this.recordDecision(input.jobId, "no_marker", undefined, 0, 0)
 			return { kind: "no_marker" }
 		}
@@ -6071,6 +6138,9 @@ export class BackgroundNotifyCoordinator {
 				// at entry; we now drop it because the policy
 				// verdict is no_marker).
 				this.reservedMarkers.delete(input.jobId)
+				// A1.3: no wake will be created for this job; the delivered
+				// observation record is finalized here.
+				this.canonicalObservationDeliveredJobIds.delete(input.jobId)
 				// ACT-CLINEMM-P0-HELD-TERMINAL-EVICTION-CONSERVATION01:
 				// the obligation is settled. Clear the receipt.
 				this.terminalReceipts.delete(input.jobId)
@@ -6159,6 +6229,9 @@ export class BackgroundNotifyCoordinator {
 				this.notificationMarkers.set(input.jobId, marker)
 				this.reservedMarkers.delete(input.jobId)
 				this.recordDecision(input.jobId, "containment_no_wake", undefined, 0, 0)
+				// A1.3: no wake is authorized for this terminal class, so the
+				// delivered-observation record is finalized.
+				this.canonicalObservationDeliveredJobIds.delete(input.jobId)
 				return { kind: "containment_no_wake", jobId: decision.jobId }
 			}
 			case "held": {
@@ -6241,6 +6314,12 @@ export class BackgroundNotifyCoordinator {
 				// the canonical `command_status` path.
 				const drainedCount = held.length + 1
 				this.recordDecision(input.jobId, "drained", undefined, 0, 0)
+				// A1.3: this job's wake-creation authority has now RUN (either it
+				// coalesced the redundant wake above, or it dispatched one). The
+				// delivered-observation record has no further consumer, so it is
+				// released at this terminal-lifecycle finalization — the record's
+				// lifetime is the observation→publication window, not a TTL.
+				this.canonicalObservationDeliveredJobIds.delete(input.jobId)
 				return {
 					kind: "drained",
 					jobId: input.jobId,
@@ -6249,6 +6328,104 @@ export class BackgroundNotifyCoordinator {
 				}
 			}
 		}
+	}
+
+	/**
+	 * ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01-C1 (AMENDMENT A1)
+	 * / TANC-01-C1-AD01 — RECORD (do not settle) an authorized canonical
+	 * observation whose settlement prerequisite is the committed tool-result
+	 * handoff.
+	 *
+	 * Called by `command_status` at OBSERVATION time with the decision inputs
+	 * it actually evaluated. Nothing is drained, discarded or recorded as
+	 * delivered here, so a result that is never committed leaves every
+	 * incumbent disposition intact and the notification fallback eligible.
+	 *
+	 * Keyed by the runtime's invocation identity. Multiple identities in one
+	 * invocation (the `allOutstanding` batch) accumulate in order.
+	 */
+	recordDeferredCanonicalObservation(invocationId: string, observation: DeferredCanonicalObservation): void {
+		if (this.disposed || !invocationId) {
+			return
+		}
+		const existing = this.pendingCanonicalObservations.get(invocationId)
+		if (existing) {
+			existing.push(observation)
+			return
+		}
+		this.pendingCanonicalObservations.set(invocationId, [observation])
+	}
+
+	/**
+	 * ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01-C1 (AMENDMENT A1)
+	 * / TANC-01-C1-AD01 — the settlement prerequisite has become TRUE. The
+	 * runtime committed this invocation's tool result into the conversation,
+	 * so the equivalent notification may now be reconciled through the
+	 * INCUMBENT authorities.
+	 *
+	 * Returns the number of observations settled (0 when the identity had
+	 * none). Idempotent: the entry is removed before the authorities run, so
+	 * a duplicate handoff notification cannot settle twice.
+	 */
+	commitDeferredCanonicalObservations(invocationId: string): number {
+		if (this.disposed || !invocationId) {
+			return 0
+		}
+		const pending = this.pendingCanonicalObservations.get(invocationId)
+		if (!pending || pending.length === 0) {
+			return 0
+		}
+		this.pendingCanonicalObservations.delete(invocationId)
+		let settled = 0
+		for (const observation of pending) {
+			if (observation.resolveNotifyObligation) {
+				this.resolveObligation({
+					jobId: observation.jobId,
+					sessionId: observation.sessionId,
+					taskId: observation.taskId,
+					resolution: observation.resolution,
+				})
+			}
+			if (observation.drainNonNotifyObservation) {
+				this.consumeNonNotifyTerminalObservation({
+					jobId: observation.jobId,
+					sessionId: observation.sessionId,
+					taskId: observation.taskId,
+				})
+			}
+			settled += 1
+		}
+		return settled
+	}
+
+	/**
+	 * ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01-C1 (AMENDMENT A1)
+	 * — the observation's ownership/relevance was INVALIDATED before commit
+	 * (session or task changed, the turn was cancelled). The deferred
+	 * observation is dropped WITHOUT any settlement, so an unauthorized
+	 * recipient can never drain another owner's notification.
+	 *
+	 * Returns the number of observations discarded.
+	 */
+	discardDeferredCanonicalObservations(invocationId: string): number {
+		if (!invocationId) {
+			return 0
+		}
+		const pending = this.pendingCanonicalObservations.get(invocationId)
+		if (!pending) {
+			return 0
+		}
+		this.pendingCanonicalObservations.delete(invocationId)
+		return pending.length
+	}
+
+	/** Diagnostic: how many invocations still owe a committed handoff. */
+	diagnosticDeferredCanonicalObservationCount(): number {
+		let total = 0
+		for (const pending of this.pendingCanonicalObservations.values()) {
+			total += pending.length
+		}
+		return total
 	}
 
 	/**
@@ -6283,12 +6460,18 @@ export class BackgroundNotifyCoordinator {
 		if (marker && (marker.sessionId !== input.sessionId || marker.taskId !== input.taskId)) {
 			return { kind: "no_marker", jobId: input.jobId }
 		}
-		// TANC-01: this owner-checked call IS the authoritative canonical
-		// observation of the job's terminal fact. Record the delivery so a wake
-		// materialised LATER (the enqueue and the observation are asynchronous
-		// relative to each other) is coalesced instead of granting a second
-		// continuation for the same event.
-		this.canonicalObservationDeliveredJobIds.add(input.jobId)
+		// ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01 (TANC-01) /
+		// AMENDMENT A1 (A1.3): the "canonical observation has been DELIVERED"
+		// record is written ONLY by an observation that ACTUALLY SETTLED this
+		// owner's obligation (the live marker below, or the parked obligation
+		// further down).
+		//
+		// The predecessor recorded it UNCONDITIONALLY, before knowing whether
+		// anything had been settled. That made an observation by a DIFFERENT
+		// owner — or one that settled nothing because the obligation was already
+		// gone — suppress a legitimate wake for the true owner: cross-owner
+		// coalescence. Recording delivery is a claim about a real settlement, so
+		// it may only be made when one happened.
 		if (marker) {
 			// capacity-bearing representation of it (live marker,
 			// reserved marker, compact receipt, secondary
@@ -6296,8 +6479,6 @@ export class BackgroundNotifyCoordinator {
 			// through the SINGLE authoritative settlement path, which
 			// advances the progress revision exactly once.
 			this.settleObligationCredit(input.jobId)
-			// ACT-CLINEMM-BACKGROUND-NOTIFY-COMPLETION-AUTHORITY-REPAIR01:
-			// Path B drained the marker. The wake authority for
 			// this jobId is settled iff no wake was ever enqueued
 			// by Path A (Path A will see no_marker and not enqueue
 			// a wake — there is nothing to wait for). If Path A
@@ -6359,6 +6540,31 @@ export class BackgroundNotifyCoordinator {
 				}
 				parkedObligationSettled = true
 			}
+		}
+
+		// ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01 (TANC-01) /
+		// AMENDMENT A1 (A1.3) — CORRECTED AUTHORISATION.
+		//
+		// The delivered-canonical-observation record may be written when this
+		// caller is AUTHORIZED for the job's obligation, proven by INCUMBENT
+		// evidence:
+		//
+		//   - the live marker this call drained (its owner triple matched), or
+		//   - the parked obligation this call settled (the RESERVED marker's
+		//     owner triple matched), or
+		//   - the compact terminal receipt Path A left for THIS owner.
+		//
+		// The RECEIPT case is load-bearing. Once Path A consumed the marker, the
+		// receipt is the only surviving owner evidence; an authorized observation
+		// in that state must still coalesce the equivalent wake. A caller with
+		// none of this evidence — a foreign owner, or a job this session never
+		// owned — records NOTHING and therefore can never suppress another
+		// owner's wake.
+		const ownerReceipt = this.terminalReceipts.get(input.jobId)
+		const receiptAuthorizedThisOwner =
+			ownerReceipt !== undefined && ownerReceipt.sessionId === input.sessionId && ownerReceipt.taskId === input.taskId
+		if (marker || parkedObligationSettled || receiptAuthorizedThisOwner) {
+			this.canonicalObservationDeliveredJobIds.add(input.jobId)
 		}
 
 		// ACT-CLINEMM-LONG-HORIZON-TASK-QUIESCENCE-COMPLETION-BARRIER01 /
@@ -6574,6 +6780,12 @@ export class BackgroundNotifyCoordinator {
 		// ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01 (TANC-01):
 		// the canonical-observation delivery identity is process-ephemeral too.
 		this.canonicalObservationDeliveredJobIds.clear()
+		// ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01-C1
+		// (AMENDMENT A1): deferred settlements are process-ephemeral too. A
+		// disposed coordinator can never report a committed handoff, so the
+		// pending observations are dropped WITH the coordinator rather than
+		// lingering as an unreachable obligation.
+		this.pendingCanonicalObservations.clear()
 		// ACT-CLINEMM-BACKGROUND-NOTIFY-COMPLETION-AUTHORITY-REPAIR01:
 		// the wake-authority settled + wake-delivered trackers
 		// are process-ephemeral (the C10 barrier consults them
@@ -6615,6 +6827,15 @@ export class BackgroundNotifyCoordinator {
 
 	diagnosticMarkerCount(): number {
 		return this.notificationMarkers.size
+	}
+
+	/**
+	 * A1.3 diagnostic: how many canonical observations are recorded as
+	 * DELIVERED-but-not-yet-finalized. Bounded by the observation→publication
+	 * window (and by the held-obligation lifecycle), never by a time window.
+	 */
+	diagnosticCanonicalObservationDeliveryCount(): number {
+		return this.canonicalObservationDeliveredJobIds.size
 	}
 
 	diagnosticHeldCount(): number {

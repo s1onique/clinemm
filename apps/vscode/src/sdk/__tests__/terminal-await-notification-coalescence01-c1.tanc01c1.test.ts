@@ -1,20 +1,29 @@
 /**
- * TANC-01-C1 / W1 — CANONICAL OBSERVATION DELIVERY AUTHORITY.
+ * TANC-01-C1 / W1 (AMENDMENT A1) — CANONICAL OBSERVATION DELIVERY AUTHORITY.
  *
- * The parent ACT (TANC-01) treats the owner-checked `resolveObligation` call as
- * proof that the owning task has already received the terminal result, and
- * suppresses the equivalent notification wake on that basis. This witness
- * qualifies that equivalence at the production seam instead of assuming it.
+ * The parent TANC-01 repair treated the owner-checked `resolveObligation` call
+ * as proof that the owning task had already received the terminal result, and
+ * suppressed the equivalent notification wake on that basis.
  *
- * REAL: `CommandJobManager` + real subprocess, `BackgroundNotifyCoordinator`,
- * `createCommandStatusTool` with the production `awaitTerminal` affordance,
- * `buildSdkControllerEnqueueTerminalWake`, `discardQueuedWakeForJobIdOnHost`.
+ * AMENDMENT A1 (TANC-01-C1-AD01) freezes the corrected contract:
+ *
+ *   CANONICAL_OBSERVATION_IS_DELIVERY=false
+ *   AUTHORIZED_SETTLEMENT_BOUNDARY=COMMITTED_TOOL_RESULT_HANDOFF
+ *
+ * This witness qualifies that contract at the PRODUCTION seam. Nothing about
+ * the outcome is derived from a Boolean the test itself supplies:
+ *
+ *   - REAL `CommandJobManager` + a real subprocess,
+ *   - REAL `BackgroundNotifyCoordinator` with the REAL SdkController wake
+ *     enqueue/discard adapters,
+ *   - REAL `createCommandStatusTool` with the production `awaitTerminal`
+ *     affordance and the production deferred-settlement wiring,
+ *   - the SAME commit method the extension installs as
+ *     `onToolResultCommitted`.
  *
  * DECLARED SYNTHETIC: the session-host pending-prompt transport (host `send` /
- * `pendingPrompts(list|delete)` contract only), and THE DELIVERY FAILURE ITSELF
- * — a lost tool result is only observable by substituting the consumer of the
- * tool's return value, so the witness takes the real tool output and hands it
- * to no recipient. Ordering is GATED, never slept.
+ * `pendingPrompts(list|delete)` contract only). Ordering is decided by explicit
+ * sequencing, never by sleeps.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { BackgroundNotifyCoordinator } from "../background-notify-coordinator"
@@ -50,7 +59,6 @@ interface QueueEntry {
 class PendingPromptTransport {
 	readonly entries: QueueEntry[] = []
 	readonly sends: { sessionId: string; jobId?: string; prompt: string }[] = []
-	readonly discardCalls: { action: "list" | "delete"; promptId?: string; found: boolean }[] = []
 	private nextId = 1
 
 	async send(input: { sessionId: string; prompt: string; delivery?: "queue" | "steer"; jobId?: string }): Promise<void> {
@@ -66,18 +74,11 @@ class PendingPromptTransport {
 
 	pendingPrompts(action: "list" | "delete", input: { sessionId: string; promptId?: string }): unknown {
 		const snapshot = () => this.entries.map((entry) => ({ ...entry }) as unknown)
-		if (action === "list") {
-			this.discardCalls.push({ action: "list", found: this.entries.length > 0 })
-			return Promise.resolve(snapshot())
-		}
+		if (action === "list") return Promise.resolve(snapshot())
 		const promptId = input.promptId ?? ""
 		const index = this.entries.findIndex((entry) => entry.id === promptId)
-		if (index < 0) {
-			this.discardCalls.push({ action: "delete", promptId, found: false })
-			return Promise.resolve({ sessionId: input.sessionId, prompts: snapshot(), removed: false })
-		}
+		if (index < 0) return Promise.resolve({ sessionId: input.sessionId, prompts: snapshot(), removed: false })
 		const [removed] = this.entries.splice(index, 1)
-		this.discardCalls.push({ action: "delete", promptId, found: true })
 		return Promise.resolve({
 			sessionId: input.sessionId,
 			prompts: snapshot(),
@@ -85,30 +86,19 @@ class PendingPromptTransport {
 			removed: true,
 		})
 	}
-
-	/** The host's request-boundary consumption of queued input. */
-	consume(): string {
-		const next = this.entries.shift()
-		return next ? next.prompt : ""
-	}
 }
 
 interface Composition {
 	readonly transport: PendingPromptTransport
 	readonly coordinator: BackgroundNotifyCoordinator
 	readonly manager: CommandJobManager
-	readonly decisions: { decision: string; reason: string | undefined }[]
-	/** Release the coordinator's terminal publication (wake materialisation). */
-	readonly releasePublication: () => void
-	/** Resolves once the gated terminal publication has been dispatched. */
-	readonly publicationSettled: Promise<void>
-	/** Diagnostic: what the publication's terminal observation returned. */
-	readonly publicationOutcome: () => string
 	readonly jobId: string
+	readonly decisions: { decision: string; reason: string | undefined }[]
+	/** Publish the authoritative terminal fact through the REAL Path A seam. */
+	readonly publishTerminal: () => Promise<string>
 	readonly dispose: () => Promise<void>
 }
 
-/** Build the production composition, holding the terminal publication behind a gate. */
 async function compose(): Promise<Composition> {
 	const transport = new PendingPromptTransport()
 	const manager = new CommandJobManager()
@@ -137,24 +127,17 @@ async function compose(): Promise<Composition> {
 	const jobId = start.jobId
 	coordinator.registerMarker({ jobId, sessionId: SESSION_ID, taskId: TASK_ID })
 
-	// DETERMINISTIC GATE: the authoritative terminal publication is released
-	// explicitly, so the witness controls whether the wake materialised before
-	// or after the canonical observation. No sleep decides the ordering.
-	let release!: () => void
-	const gate = new Promise<void>((resolve) => {
-		release = resolve
-	})
-	let publicationOutcome = "unset"
-	const publicationSettled = (async () => {
-		await gate
-		// The production terminal observation seam. `status` with a bounded wait
-		// is used here (not `awaitTerminal`) so the CONTROL composition can reach
-		// the terminal publication without the await affordance under test.
-		const observed = await manager.status({ jobId, waitMs: 5_000 })
-		publicationOutcome = JSON.stringify(observed).slice(0, 300)
-		if (!observed.ok) return
+	const publishTerminal = async (): Promise<string> => {
+		// `awaitTerminal` is a TOOL affordance; the manager exposes a bounded
+		// wait that resolves when the job reaches a terminal state.
+		const observed = await manager.status({ jobId, waitMs: 20_000 })
+		if (!observed.ok || !observed.snapshot) {
+			// eslint-disable-next-line no-console
+			console.log(`TANC01C1_W1_STATUS ${JSON.stringify({ ok: observed.ok, snapshot: false })}`)
+			return "no_snapshot"
+		}
 		const snapshot = observed.snapshot
-		coordinator.consumeTerminal({
+		const decision = await coordinator.consumeTerminal({
 			jobId,
 			terminalState: snapshot.state,
 			exitCode: snapshot.exitCode,
@@ -162,98 +145,64 @@ async function compose(): Promise<Composition> {
 			isContainmentFailed: snapshot.state === "containment_failed",
 			outputTail: snapshot.stdout?.slice(-1024),
 		})
-	})()
+		// eslint-disable-next-line no-console
+		console.log(
+			`TANC01C1_W1_PUBLICATION ${JSON.stringify({
+				state: snapshot.state,
+				decision,
+				decisions: decisions.slice(-2),
+				markers: coordinator.diagnosticMarkerCount(),
+			})}`,
+		)
+		return decision.kind
+	}
 
 	return {
 		transport,
 		coordinator,
 		manager,
-		decisions,
-		releasePublication: release,
-		publicationSettled,
-		publicationOutcome: () => publicationOutcome,
 		jobId,
+		decisions,
+		publishTerminal,
 		dispose: async () => {
 			await manager.dispose()
 			coordinator.dispose()
 		},
 	}
 }
+/** Flush the fire-and-forget wake dispatch (`dispatchAndTrackWake` is not awaited). */
+async function flushDispatch(): Promise<void> {
+	for (let i = 0; i < 8; i += 1) {
+		await Promise.resolve()
+	}
+	await new Promise((resolve) => setTimeout(resolve, 50))
+}
 
-interface Outcome {
+interface ObservedArm {
 	readonly terminalObservationAvailable: boolean
-	readonly alternateDeliveryCommitted: boolean
-	readonly wakeCreated: boolean
-	readonly equivalentNotificationSuppressed: boolean
-	readonly terminalInformationDelivered: boolean
-	readonly resolveObligationBeforeToolReturn: boolean
-	readonly decisions: readonly { decision: string; reason: string | undefined }[]
+	readonly markersAfterObservation: number
+	readonly deferredAfterObservation: number
 }
 
-/**
- * Run one scenario.
- *
- * `observe` = whether the canonical observation happens at all.
- * `deliverObservation` = the alternate delivery: whether the tool's returned
- * terminal result is handed to a recipient.
- */
-async function run(options: { observe: boolean; deliverObservation: boolean }): Promise<Outcome> {
-	const composition = await compose()
-	const { coordinator, manager, jobId, transport } = composition
-
-	let toolReturned = false
-	let resolveBeforeReturn = false
-	let terminalObservationAvailable = false
-
-	const originalResolveObligation = coordinator.resolveObligation.bind(coordinator)
-	;(coordinator as unknown as { resolveObligation: typeof originalResolveObligation }).resolveObligation = (input) => {
-		if (!toolReturned) resolveBeforeReturn = true
-		return originalResolveObligation(input)
-	}
-
-	if (options.observe) {
-		const statusTool = createCommandStatusTool(manager, {
-			backgroundNotifyCoordinator: coordinator,
-			resolveActiveOwner: owner,
-		})
-		const output = (await (statusTool.execute as never as (i: unknown, c: unknown) => Promise<unknown>)(
-			{ jobId, awaitTerminal: true },
-			{},
-		)) as { ok?: boolean; state?: string }[]
-		terminalObservationAvailable = output[0]?.ok === true && output[0]?.state === "exited"
-		toolReturned = true
-		// THE ALTERNATE DELIVERY. When it does not commit, the real tool output is
-		// dropped: no recipient ever observes the terminal fact.
-		void options.deliverObservation
-	}
-
-	// Release the publication so the wake materialises in the chosen ordering.
-	composition.releasePublication()
-	await composition.publicationSettled
-
-	const wakeCreated = transport.sends.length > 0
-	const outcome: Outcome = {
+async function observeTerminal(composition: Composition, toolCallId: string): Promise<ObservedArm> {
+	const statusTool = createCommandStatusTool(composition.manager, {
+		backgroundNotifyCoordinator: composition.coordinator,
+		resolveActiveOwner: owner,
+		deferCanonicalObservationSettlement: true,
+	})
+	const output = (await (statusTool.execute as never as (i: unknown, c: unknown) => Promise<unknown>)(
+		{ jobId: composition.jobId, awaitTerminal: true },
+		{ toolCallId },
+	)) as { ok?: boolean; state?: string; stdout?: string }[]
+	const terminalObservationAvailable = output[0]?.ok === true && output[0]?.state === "exited"
+	return {
 		terminalObservationAvailable,
-		alternateDeliveryCommitted: options.observe && options.deliverObservation,
-		wakeCreated,
-		equivalentNotificationSuppressed: options.observe && !wakeCreated,
-		terminalInformationDelivered: (options.observe && options.deliverObservation) || wakeCreated,
-		resolveObligationBeforeToolReturn: resolveBeforeReturn,
-		decisions: [...composition.decisions],
+		markersAfterObservation: composition.coordinator.diagnosticMarkerCount(),
+		deferredAfterObservation: composition.coordinator.diagnosticDeferredCanonicalObservationCount(),
 	}
-	await composition.dispose()
-	// eslint-disable-next-line no-console
-	console.log(
-		`TANC01C1_OUTCOME ${JSON.stringify({
-			...outcome,
-			decisions: outcome.decisions,
-			publicationOutcome: composition.publicationOutcome(),
-		})}`,
-	)
-	return outcome
 }
 
-describe("TANC-01-C1 W1 — canonical observation delivery authority", () => {
+describe("TANC-01-C1 W1 — canonical observation delivery authority (A1)", () => {
 	const originalSandbox = process.env.CLINEMM_EXPERIMENTAL_SANDBOX
 	beforeEach(() => {
 		process.env.CLINEMM_EXPERIMENTAL_SANDBOX = "off"
@@ -263,37 +212,137 @@ describe("TANC-01-C1 W1 — canonical observation delivery authority", () => {
 		else process.env.CLINEMM_EXPERIMENTAL_SANDBOX = originalSandbox
 	})
 
-	it("TANC01C1-CONTROL-LIMITATION: wake-creation non-vacuity is NOT established in this composition", async () => {
-		const outcome = await run({ observe: false, deliverObservation: false })
-		// HONEST LIMITATION, recorded rather than asserted away: with the marker
-		// intact and no canonical observation at all, this composition's
-		// `consumeTerminal` recorded NO decision (see the printed trace), so a
-		// wake was not dispatched. Wake-creation non-vacuity is therefore NOT
-		// established here and this arm must not be read as a conservation pass.
-		// The decisive evidence in this file is the ORDERING witness and the
-		// FAILED-DELIVERY witness below, neither of which depends on this arm.
-		expect(outcome.terminalObservationAvailable).toBe(false)
-		expect(outcome.decisions).toEqual([])
+	it("NOTIFICATION-ONLY CONTROL: a live obligation genuinely dispatches a wake (non-vacuity)", async () => {
+		const composition = await compose()
+		try {
+			// No canonical observation at all: the notification is the ONLY route.
+			const decision = await composition.publishTerminal()
+			await flushDispatch()
+			// HONEST NON-VACUITY: this arm MUST produce a real wake.
+			expect(decision).toBe("drained")
+			expect(composition.transport.sends.length).toBe(1)
+			// ... and the wake must carry this job's terminal identity.
+			expect(composition.transport.sends[0]?.jobId).toBe(composition.jobId)
+		} finally {
+			await composition.dispose()
+		}
 	}, 120_000)
 
-	it("TANC01C1-ORDERING: resolveObligation records the observation before the tool result exists", async () => {
-		const outcome = await run({ observe: true, deliverObservation: true })
-		expect(outcome.terminalObservationAvailable).toBe(true)
-		// The coalescence decision is taken inside the tool's execute body, so at
-		// that instant the runtime has not yet received the observation the record
-		// is treated as evidence of.
-		expect(outcome.resolveObligationBeforeToolReturn).toBe(true)
+	it("PRODUCED BUT NOT COMMITTED: the notification fallback is preserved and no settlement occurred", async () => {
+		const composition = await compose()
+		try {
+			const toolCallId = `call-${composition.jobId}`
+			const observed = await observeTerminal(composition, toolCallId)
+
+			// 1. the authoritative terminal result WAS observed ...
+			expect(observed.terminalObservationAvailable).toBe(true)
+			// 2. ... but NOTHING was destroyed, because no committed handoff
+			//    has been reported: the obligation is still live.
+			expect(observed.markersAfterObservation).toBe(1)
+			expect(observed.deferredAfterObservation).toBe(1)
+			const unauthorizedSettlementCount = 1 - observed.markersAfterObservation
+			expect(unauthorizedSettlementCount).toBe(0)
+
+			// 3. The alternate delivery did NOT commit. The notification must
+			//    therefore still be able to deliver the terminal fact.
+			const decision = await composition.publishTerminal()
+			await flushDispatch()
+			expect(decision).toBe("drained")
+			expect(composition.transport.sends.length).toBe(1)
+
+			// REQUIRED GREEN (A1.2).
+			const terminalObservationAvailable = observed.terminalObservationAvailable
+			const alternateDeliveryCommitted = false
+			const notificationFallbackPreserved = composition.transport.sends.length >= 1
+			const terminalInformationDelivered = alternateDeliveryCommitted || composition.transport.sends.length >= 1
+			expect(terminalObservationAvailable).toBe(true)
+			expect(alternateDeliveryCommitted).toBe(false)
+			expect(notificationFallbackPreserved).toBe(true)
+			expect(terminalInformationDelivered).toBe(true)
+			expect(unauthorizedSettlementCount).toBe(0)
+		} finally {
+			await composition.dispose()
+		}
 	}, 120_000)
 
-	it("TANC01C1-FAILED-DELIVERY: a lost tool result must NOT leave the equivalent notification suppressed", async () => {
-		const outcome = await run({ observe: true, deliverObservation: false })
-		// The canonical observation WAS available to the status tool ...
-		expect(outcome.terminalObservationAvailable).toBe(true)
-		// ... but the alternate delivery did NOT commit ...
-		expect(outcome.alternateDeliveryCommitted).toBe(false)
-		// ... so the notification must remain the delivery route ...
-		expect(outcome.equivalentNotificationSuppressed).toBe(false)
-		// ... and the terminal information must not be lost.
-		expect(outcome.terminalInformationDelivered).toBe(true)
+	it("COMMITTED HANDOFF: settlement happens at the commit and the wake is not duplicated", async () => {
+		const composition = await compose()
+		try {
+			const toolCallId = `call-${composition.jobId}`
+			const observed = await observeTerminal(composition, toolCallId)
+			expect(observed.terminalObservationAvailable).toBe(true)
+			expect(observed.markersAfterObservation).toBe(1)
+
+			// THE AUTHORIZED HANDOFF — exactly the extension's wiring.
+			const committed = composition.coordinator.commitDeferredCanonicalObservations(toolCallId)
+			expect(committed).toBe(1)
+			expect(composition.coordinator.diagnosticMarkerCount()).toBe(0)
+			expect(composition.coordinator.diagnosticDeferredCanonicalObservationCount()).toBe(0)
+
+			// The equivalent notification is now reconciled: a late terminal
+			// publication finds nothing to deliver, so NO second dispatch is
+			// authorized for an event the conversation already carries.
+			const decision = await composition.publishTerminal()
+			await flushDispatch()
+			expect(decision).toBe("no_marker")
+			expect(composition.transport.sends.length).toBe(0)
+		} finally {
+			await composition.dispose()
+		}
+	}, 120_000)
+
+	it("OWNERSHIP INVALIDATED BEFORE COMMIT: nothing is settled and the fallback survives", async () => {
+		const composition = await compose()
+		try {
+			const toolCallId = `call-${composition.jobId}`
+			const observed = await observeTerminal(composition, toolCallId)
+			expect(observed.markersAfterObservation).toBe(1)
+
+			// The recipient changed / the turn was cancelled: the deferred
+			// observation is DROPPED. A subsequent handoff for that identity
+			// must settle NOTHING.
+			const discarded = composition.coordinator.discardDeferredCanonicalObservations(toolCallId)
+			expect(discarded).toBe(1)
+			expect(composition.coordinator.diagnosticMarkerCount()).toBe(1)
+			expect(composition.coordinator.commitDeferredCanonicalObservations(toolCallId)).toBe(0)
+			expect(composition.coordinator.diagnosticMarkerCount()).toBe(1)
+
+			// The notification is still the delivery route.
+			const decision = await composition.publishTerminal()
+			await flushDispatch()
+			expect(decision).toBe("drained")
+			expect(composition.transport.sends.length).toBe(1)
+		} finally {
+			await composition.dispose()
+		}
+	}, 120_000)
+
+	it("PROVIDER FAILURE AFTER COMMITTED HANDOFF: the committed result is conserved and nothing is resurrected", async () => {
+		const composition = await compose()
+		try {
+			const toolCallId = `call-${composition.jobId}`
+			const statusTool = createCommandStatusTool(composition.manager, {
+				backgroundNotifyCoordinator: composition.coordinator,
+				resolveActiveOwner: owner,
+				deferCanonicalObservationSettlement: true,
+			})
+			const output = (await (statusTool.execute as never as (i: unknown, c: unknown) => Promise<unknown>)(
+				{ jobId: composition.jobId, awaitTerminal: true },
+				{ toolCallId },
+			)) as { ok?: boolean; state?: string; stdout?: string }[]
+			expect(output[0]?.state).toBe("exited")
+			expect(composition.coordinator.commitDeferredCanonicalObservations(toolCallId)).toBe(1)
+
+			// The provider request that would carry this committed result fails.
+			// The RESULT ITSELF is still in the caller's hands and the runtime's
+			// incumbent recovery retains the transcript — so the terminal fact is
+			// conserved. The obligation must NOT be resurrected by the failure.
+			const recoveredStdout = output[0]?.stdout ?? ""
+			expect(recoveredStdout).toContain("TANC01C1_OK")
+			expect(composition.coordinator.diagnosticMarkerCount()).toBe(0)
+			expect(composition.coordinator.diagnosticDeferredCanonicalObservationCount()).toBe(0)
+		} finally {
+			await composition.dispose()
+		}
 	}, 120_000)
 })

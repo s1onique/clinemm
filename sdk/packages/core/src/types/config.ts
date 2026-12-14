@@ -429,6 +429,23 @@ export interface CoreSessionConfig
 	 */
 	modelBehaviorTraceSink?: import("@cline/shared").ModelBehaviorTraceSink;
 	/**
+	 * ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01-C1 (AMENDMENT A1)
+	 * / TANC-01-C1-AD01: the COMMITTED TOOL-RESULT HANDOFF notification.
+	 *
+	 * Reported by the runtime at its real conversation-commit seam — after a
+	 * tool result has been pushed into the transcript — with the runtime's own
+	 * invocation identity (`toolCallId`) and the tool name.
+	 *
+	 * This is deliberately NOT the diagnostic `modelBehaviorTraceSink`: a host
+	 * uses it to advance an EXISTING settlement authority whose prerequisite
+	 * (an acknowledged delivery into the conversation) has just become true.
+	 * The runtime neither decides nor observes an outcome.
+	 *
+	 * When absent (the default) the runtime pays a single null check per tool
+	 * result and behaves bit-identically to a build without this feature.
+	 */
+	onToolResultCommitted?: (input: { toolCallId: string; toolName: string }) => void;
+	/**
 	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W3): optional read-only
 	 * observation sink for the compaction SHADOW.
 	 *

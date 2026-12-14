@@ -809,6 +809,24 @@ export class VscodeSessionHost implements SdkSessionHost {
 				modelBehaviorTraceSink: roundcLatencyTraceSink
 					? observeRoundcCaptureIdentity(composeModelBehaviorTraceSinks(modelBehaviorTraceSink, roundcLatencyTraceSink))
 					: modelBehaviorTraceSink,
+				// ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01-C1
+				// (AMENDMENT A1 / TANC-01-C1-AD01): the COMMITTED tool-result
+				// handoff that authorizes the DEFERRED canonical-observation
+				// settlement.
+				//
+				// `command_status` is handed `deferCanonicalObservationSettlement`
+				// on the SAME condition (a wired background notify coordinator),
+				// so the two halves are always present together: the tool records
+				// the observation instead of settling it, and this hook settles it
+				// the moment the runtime commits the result into the conversation.
+				//
+				// Nothing is settled for an observation that is never committed —
+				// that is the loss window this repair closes.
+				onToolResultCommitted: options.backgroundNotifyCoordinator
+					? ({ toolCallId }: { toolCallId: string }) => {
+							options.backgroundNotifyCoordinator?.commitDeferredCanonicalObservations(toolCallId)
+						}
+					: undefined,
 				// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W3): attach the
 				// DEFAULT-OFF compaction SHADOW to the REAL production
 				// compaction decision seam.
