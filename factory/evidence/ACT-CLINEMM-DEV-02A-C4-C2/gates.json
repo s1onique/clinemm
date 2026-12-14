@@ -1,0 +1,116 @@
+{
+  "actId": "ACT-CLINEMM-DEV-02A-C4-C2",
+  "parentAct": "ACT-CLINEMM-DEV-02A-C4-C1",
+  "rootAct": "ACT-CLINEMM-DEV-02A",
+  "epicId": "EPIC-CLINEMM-DETERMINISTIC-ENGINEERING-VERIFICATION-01",
+  "entryHead": "6e56cc07120e2052b1900ceae9328f3c7bff6552",
+  "entryTree": "ea15f106ffc9468bf788b0bf6272a0316239ecf6",
+  "compiledKernelSha256": "3df8edf81ea4003cd4f9eb6c621a635c6a803904e47304f21280ebd00eb3f15c",
+  "buildInputDigest": "sha256:559be53c5923daaa7450c803ae08436eb8386085ee103aec554ffc93b922d76c",
+  "declaredProtocol": "clinemm.task-work-ledger.protocol.v2",
+  "dispositionsPermitted": [
+    "PASS",
+    "FAIL",
+    "PARTIAL",
+    "NOT_EXECUTED"
+  ],
+  "gates": [
+    {
+      "id": "ROC-G01_ENTRY_AND_FOCUSED_BASELINE",
+      "disposition": "PASS",
+      "basis": "Entry HEAD/tree matched EXPECTED exactly (6e56cc07 / ea15f106, branch main); both protected stashes (daf01-wip, durable-job-observation-01-correction-02) present and untouched. Compatible kernel rebuilt to REFERENCE artifact sha256=3df8edf81ea4003cd4f9eb6c621a635c6a803904e47304f21280ebd00eb3f15c; buildInputDigest=sha256:559be53c5923daaa7450c803ae08436eb8386085ee103aec554ffc93b922d76c; schemaVersion=1; declaredProtocol=clinemm.task-work-ledger.protocol.v2. Focused population executed: 29 suites / 256 tests / 0 failures / exit 0 (>=27 suites, >=240 tests).",
+      "evidence": [
+        "command-job:cmd_mxnnk74j4x5nvrpx"
+      ]
+    },
+    {
+      "id": "ROC-G02_CANONICAL_RELEASE_INPUT_COMPLETENESS",
+      "disposition": "PASS",
+      "basis": "F64 materialInputs authoritative; canonical JS fingerprint module invoked from the Python staging consumer; COMPLETE/ADDITIONAL/MODIFIED/OMITTED/DUPLICATE/INCONSISTENT controls green: test_kernel_material_input_completeness 8/8.",
+      "evidence": [
+        "scripts/tests/test_kernel_material_input_completeness.py"
+      ]
+    },
+    {
+      "id": "ROC-G03_METADATA_SCHEMA_AND_PAYLOAD_AGREEMENT",
+      "disposition": "PASS",
+      "basis": "F65 strict schema agreement (schemaVersion true/false/99/'1'/null/missing + malformed fields) via actual Python consumer and TS validator; verify_vsix_payload refuses missing JS/.sha256/.build.json; pathToFileURL portability. test_release_consumer_agreement 6/6.",
+      "evidence": [
+        "scripts/tests/test_release_consumer_agreement.py"
+      ]
+    },
+    {
+      "id": "ROC-G04_COMPILER_AND_SOURCE_DIRECTORY_CONTRACT",
+      "disposition": "PASS",
+      "basis": "F66 source-directories read from elm.json recursively by both kernel-build-inputs.mjs and kernel-integrity.ts (parity preserved); compiler-identity contract = OUTCOME B (compiler-free staging/installed-runtime validate against the RECORDED producer identity; build boundary owns current compiler selection).",
+      "evidence": [
+        "apps/vscode/elm/task-work-ledger/scripts/kernel-build-inputs.mjs",
+        "apps/vscode/src/sdk/task-work-ledger/kernel-integrity.ts"
+      ]
+    },
+    {
+      "id": "ROC-G05_ENUMERATION_AND_TRUSTED_CONTEXT",
+      "disposition": "PASS",
+      "basis": "F67 host enumeration failure refuses (build_input_unreadable), never empty population; F68 explicit trusted consumer context (six cases incl DEVELOPMENT_ARTIFACT_UNDER_RUNTIME_ASSETS_PATH refused; GENUINE_SOURCE_FREE_STAGED_ARTIFACT admitted preserving executable assurance). c4c2.w1-consumer-context 8/8.",
+      "evidence": [
+        "apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c4c2.w1-consumer-context.test.ts"
+      ]
+    },
+    {
+      "id": "ROC-G06_ACTUAL_RELEASE_SEMANTIC_COMPATIBILITY",
+      "disposition": "PASS",
+      "basis": "F78 release preparation reuses the incumbent capability probe (elm-bridge.probeAuthorityCapabilities via apps/vscode/scripts/probe-staged-kernel-capabilities.ts run by bun) wired into stage_elm_kernel_runtime_asset; the internally-consistent controlled incompatible artifact is REFUSED (authority_capability_mismatch). w3-kernel-compatibility incl F78/F79 8/8; test_release_capability_probe_agreement 6/6.",
+      "evidence": [
+        "apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c4c1.w3-kernel-compatibility.test.ts",
+        "scripts/tests/test_release_capability_probe_agreement.py"
+      ]
+    },
+    {
+      "id": "ROC-G07_COMPATIBLE_SOURCE_FREE_RUNTIME",
+      "disposition": "PASS",
+      "basis": "W3.3 compatible source-free staged runtime admitted by the real installed-runtime loader with no Elm source and no compiler; capability probe runs and an authority-bearing transition preserves executable_verification.",
+      "evidence": [
+        "apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c4c1.w3-kernel-compatibility.test.ts"
+      ]
+    },
+    {
+      "id": "ROC-G08_INTERRUPTED_BUILD_PUBLICATION",
+      "disposition": "PASS",
+      "basis": "F72 four controls at the actual boundary (real build-elm.sh exclusive lock, real compiler failure, real metadata publication step, real admission consumer): CONCURRENT_PUBLICATION / COMPILER_FAILURE / METADATA_PUBLICATION_FAILURE / INTERRUPTION_BEFORE_METADATA_PUBLICATION. FALSE_FRESHNESS_ACKNOWLEDGEMENTS=0, MISMATCHED_ARTIFACT_SET_ADMISSIONS=0, FAILED_BUILD_REPORTED_AS_SUCCESS=0. c4c2.f72-interrupted-publication 4/4.",
+      "evidence": [
+        "apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c4c2.f72-interrupted-publication.test.ts"
+      ]
+    },
+    {
+      "id": "ROC-G09_LEGACY_AUTHORIZATION_OWNERSHIP",
+      "disposition": "PASS",
+      "basis": "F42/F74 reexecuted (GENUINE_LEGACY / MALFORMED / AMBIGUOUS) + reverse ambiguity closed: an ownerless per-obligation-shaped record is refused to BOTH the suffix (forward) and base (reverse) session; NAMED_OWNER_RESTORATION preserves legitimate owned restoration. FOREIGN_OWNERLESS_AUTHORIZATIONS_ACCEPTED=0. legacy witness 4/4 + 4 consumer suites = 21/21.",
+      "evidence": [
+        "apps/vscode/src/sdk/task-work-ledger/product-executable-obligation-selection.ts",
+        "apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c4.legacy-ownerless-authorization.test.ts"
+      ]
+    },
+    {
+      "id": "ROC-G10_FOCUSED_REGRESSION_AND_TYPECHECK",
+      "disposition": "PASS",
+      "basis": "Focused roster 29 suites / 256 tests / 0 failures (exit 0). Canonical extension typecheck core (tsc --noEmit) exit 0, 0 errors. NOTE: the `bun run check-types` wrapper could not run because ~/.bun/bin/bunx is non-executable (-rw-r--r--) in this environment (F80 toolchain-reproducibility limitation); the equivalent `node_modules/.bin/tsc --noEmit` was executed and passed.",
+      "evidence": [
+        "command-job:cmd_mxnnk74j4x5nvrpx",
+        "command-job:cmd_mxnnkiptw1h6bntc"
+      ]
+    },
+    {
+      "id": "ROC-G11_EVIDENCE_AND_FINALIZATION",
+      "disposition": "PASS",
+      "basis": "Evidence gates.json + report.md delivered and committed in one bounded delivery commit over unchanged ENTRY HEAD; single commit, no unrelated paths; protected stashes and unrelated operator work conserved; worktree clean of stray changes.",
+      "evidence": []
+    }
+  ],
+  "totals": {
+    "total": 11,
+    "pass": 11,
+    "fail": 0,
+    "partial": 0,
+    "notExecuted": 0
+  }
+}

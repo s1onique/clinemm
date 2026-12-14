@@ -166,7 +166,19 @@ export interface TWLProductExecutableObligationAuthorization {
 export type TWLProductExecutableObligationAuthorizationState =
 	| { readonly kind: "absent" }
 	| { readonly kind: "invalid"; readonly detail: string }
-	| { readonly kind: "recorded"; readonly authorization: TWLProductExecutableObligationAuthorization }
+	| {
+			readonly kind: "recorded"
+			/**
+			 * ACT-CLINEMM-DEV-02A-C4-C2 (W5.2/F42-F74) — THE SCOPE THE RECORD WAS READ
+			 * AT. It is the record's file name minus the suffix, so the decision can
+			 * distinguish an UNAMBIGUOUS bare legacy scope from an AMBIGUOUS
+			 * per-obligation-shaped scope (`${base}.o<16 hex>`) that is ALSO a different
+			 * session's bare singular record name. Optional only for callers that build
+			 * a state by hand; the decision-grade reader always populates it.
+			 */
+			readonly scope?: string
+			readonly authorization: TWLProductExecutableObligationAuthorization
+	  }
 
 /** The durable record path for one session, inside the existing sessions dir. */
 function authorizationPath(sessionsDir: string, sessionId: string): string {
@@ -241,6 +253,7 @@ export function readProductExecutableObligationAuthorizationState(
 	const rawRecordSessionId = typeof record.sessionId === "string" ? record.sessionId.trim() : ""
 	return {
 		kind: "recorded",
+		scope: sessionId,
 		authorization: Object.freeze({
 			itemId,
 			oracleDigest,
@@ -366,6 +379,27 @@ export function decideProductExecutableObligationRestoration(input: {
 		/\.o[0-9a-f]{16}$/.test(input.expectedSessionId)
 	) {
 		return `the durable authorization record at this scope carries no owning session, and this session's identity ("${input.expectedSessionId}") is shaped like another session's obligation record scope, so ambiguous legacy ownership cannot authorize it`
+	}
+	// ACT-CLINEMM-DEV-02A-C4-C2 (W5.2/F42-F74) — THE REVERSE AMBIGUITY.
+	//
+	// The guard above refuses an OWNERLESS record when the ASKING session is itself
+	// scope-shaped. The reverse is equally ambiguous: an ownerless record whose
+	// persisted SCOPE is THIS session's per-obligation shape
+	// (`${expectedSessionId}.o<16 hex>`) is ALSO a legal bare singular record name
+	// for a DIFFERENT session whose identity is exactly that scope. The base session
+	// (the plural boundary) must therefore not adopt it merely because the pathname
+	// matches its plural pattern — the pathname alone cannot establish ownership.
+	// Refused unless the record NAMES its owner (recordSessionId), which the
+	// exact-owner rule above already decides.
+	if (
+		recorded.recordSessionId === undefined &&
+		input.expectedSessionId !== undefined &&
+		input.state.scope !== undefined &&
+		input.state.scope !== input.expectedSessionId &&
+		input.state.scope.startsWith(`${input.expectedSessionId}.o`) &&
+		/^[0-9a-f]{16}$/.test(input.state.scope.slice(`${input.expectedSessionId}.o`.length))
+	) {
+		return `the durable authorization record at this scope carries no owning session, and the record's scope ("${input.state.scope}") is shaped like this session's per-obligation record — equally the bare record of a different session — so ambiguous legacy ownership cannot authorize it`
 	}
 	if (recorded.itemId !== input.admitted.itemId) {
 		return `the authorized obligation changed from "${recorded.itemId}" to "${input.admitted.itemId}"`

@@ -495,6 +495,27 @@ export class TaskWorkLedgerKernel {
 		return this.declaredCapabilities
 	}
 
+	/**
+	 * ACT-CLINEMM-DEV-02A-C4-C2 (F78) — THE RELEASE-PREPARATION CAPABILITY PROBE.
+	 *
+	 * The capability probe above is the SAME gate a source-free installed runtime
+	 * runs before any authority-bearing operation. Exposing it as an explicit,
+	 * side-effect-free entrypoint lets release preparation establish that the
+	 * artifact it is about to publish actually implements the required authority
+	 * vocabulary — BEFORE it is treated as a fully qualified release artifact.
+	 *
+	 * This is deliberately NOT a second probe: it awaits the identical memoised
+	 * `ensureAuthoritySemantics()` the runtime gate uses, so release
+	 * qualification and runtime admission can never disagree. A compiled decoder
+	 * that does not implement a required capability therefore refuses here with
+	 * the same classified `authority_capability_mismatch` stage it would at
+	 * runtime. A file copy alone is not release qualification; this is.
+	 */
+	async probeAuthorityCapabilities(): Promise<readonly string[]> {
+		await this.ensureAuthoritySemantics()
+		return this.declaredCapabilities
+	}
+
 	async apply(operation: Record<string, unknown>, base: TWLSnapshotJson | null, timeoutMs = 4000): Promise<TWLStepResult> {
 		// The probe establishes the required semantics BEFORE any real authority;
 		// it is not itself gated (it would recurse).

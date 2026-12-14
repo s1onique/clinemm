@@ -31,6 +31,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 _HERE = Path(__file__).resolve().parent
@@ -38,6 +39,7 @@ _SCRIPTS = _HERE.parent
 _REPO = _SCRIPTS.parent
 sys.path.insert(0, str(_SCRIPTS))
 
+import build_dogfood_vsix_lib as lib  # noqa: E402
 from build_dogfood_vsix_lib import (  # noqa: E402
     BuildError,
     stage_elm_kernel_runtime_asset,
@@ -99,7 +101,7 @@ def _build_kernel_root(stage: Path) -> Path:
     for directory in ("src", "scripts", "vendor"):
         (root / directory).mkdir(parents=True, exist_ok=True)
     (root / "kernel-protocol.txt").write_text(_PROTOCOL + "\n")
-    (root / "elm.json").write_text('{"type":"application"}\n')
+    (root / "elm.json").write_text('{"type":"application","source-directories":["src"]}\n')
     (root / "src" / "Main.elm").write_text("module Main exposing (main)\n")
     (root / "scripts" / "build-elm.sh").write_text("#!/bin/bash\nexit 0\n")
     shutil.copy2(_FINGERPRINT, root / "scripts" / "kernel-build-inputs.mjs")
@@ -174,7 +176,16 @@ class TestMaterialInputCompleteness(unittest.TestCase):
 
             prepare(root, canonical, listed)
             try:
-                stage_elm_kernel_runtime_asset(stage)
+                # F78 capability qualification is orthogonal to this F64
+                # material-input witness, and its synthetic fixture is not a
+                # runnable Elm kernel, so the F78 gate is stubbed here. F78 itself
+                # is qualified by test_release_capability_probe_agreement.py.
+                with mock.patch.object(
+                    lib,
+                    "_probe_staged_kernel_capabilities",
+                    lambda **_: ("host_verification", "executable_verification"),
+                ):
+                    stage_elm_kernel_runtime_asset(stage)
                 return "ACCEPTED"
             except BuildError as exc:
                 return f"REFUSED: {exc}"
@@ -219,6 +230,74 @@ class TestMaterialInputCompleteness(unittest.TestCase):
         self.assertTrue(outcome.startswith("REFUSED"), outcome)
         self.assertIn("unsupported staged kernel provenance schema", outcome)
 
+    # ------------------------------------------------------------------
+    # ACT-CLINEMM-DEV-02A-C4-C2 (F64) — the `materialInputs` list is an
+    # AUTHORITATIVE enumeration of the population the aggregate digest covers,
+    # not a diagnostic echo. These four controls establish that a list which
+    # disagrees with the canonical population is refused instead of being
+    # accepted on the strength of a matching hash.
+    # ------------------------------------------------------------------
+
+    def test_modified_material_input_is_refused(self) -> None:
+        """MODIFIED_MATERIAL_INPUT — a listed input's bytes advance after the build."""
+
+        def prepare(root, canonical, listed):
+            _write_document(root, digest=canonical(), paths=listed())
+            # A genuine material input changes AFTER the provenance was written.
+            (root / "src" / "Main.elm").write_text(
+                "module Main exposing (main)\n-- edited after build\n"
+            )
+
+        outcome = self._stage(prepare)
+        self.assertTrue(outcome.startswith("REFUSED"), outcome)
+        self.assertIn("STALE_RELEASE_INPUT_REFUSED", outcome)
+
+    def test_omitted_material_input_identity_is_refused(self) -> None:
+        """OMITTED_MATERIAL_INPUT — the list drops an input the aggregate covers.
+
+        The aggregate digest is still the FULL canonical digest, so a validator
+        that trusted the hash alone would admit this document while its stated
+        enumeration silently understates the population.
+        """
+
+        def prepare(root, canonical, listed):
+            dropped = [p for p in listed() if p != "src/Main.elm"]
+            _write_document(root, digest=canonical(), paths=dropped)
+
+        outcome = self._stage(prepare)
+        self.assertTrue(outcome.startswith("REFUSED"), outcome)
+        self.assertIn("materialInputs", outcome)
+        self.assertIn("omitted", outcome)
+
+    def test_duplicate_material_input_identity_is_refused(self) -> None:
+        """DUPLICATE_MATERIAL_INPUT_IDENTITY — a path is enumerated twice."""
+
+        def prepare(root, canonical, listed):
+            doubled = listed() + ["src/Main.elm"]
+            _write_document(root, digest=canonical(), paths=doubled)
+
+        outcome = self._stage(prepare)
+        self.assertTrue(outcome.startswith("REFUSED"), outcome)
+        self.assertIn("more than once", outcome)
+
+    def test_inconsistent_list_and_aggregate_digest_is_refused(self) -> None:
+        """INCONSISTENT_MATERIAL_INPUT_LIST_AND_AGGREGATE_DIGEST — a listed digest
+        disagrees with the actual bytes while the aggregate stays canonical."""
+
+        def prepare(root, canonical, listed):
+            _write_document(root, digest=canonical(), paths=listed())
+            document = json.loads(
+                (root / "vendor" / f"{_KERNEL}.js.build.json").read_text()
+            )
+            document["materialInputs"][0]["digest"] = "sha256:" + ("0" * 64)
+            (root / "vendor" / f"{_KERNEL}.js.build.json").write_text(
+                json.dumps(document, indent=2) + "\n"
+            )
+
+        outcome = self._stage(prepare)
+        self.assertTrue(outcome.startswith("REFUSED"), outcome)
+        self.assertIn("STALE_RELEASE_INPUT_REFUSED", outcome)
+
 
 class TestSourceEnumerationFailure(unittest.TestCase):
     """F67 — a failed source read must refuse, never become an empty source set."""
@@ -244,7 +323,7 @@ class TestSourceEnumerationFailure(unittest.TestCase):
         for directory in ("src", "scripts"):
             (root / directory).mkdir(parents=True, exist_ok=True)
         (root / "kernel-protocol.txt").write_text(_PROTOCOL + "\n")
-        (root / "elm.json").write_text("{}\n")
+        (root / "elm.json").write_text('{"type":"application","source-directories":["src"]}\n')
         (root / "src" / "Main.elm").write_text("module Main exposing (main)\n")
         (root / "scripts" / "build-elm.sh").write_text("#!/bin/bash\n")
         shutil.copy2(_FINGERPRINT, root / "scripts" / "kernel-build-inputs.mjs")

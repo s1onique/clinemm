@@ -70,7 +70,7 @@ import {
 	type TWLMalformedCondition,
 	verifyItemContract,
 } from "./host-verification"
-import { resolveTaskWorkLedgerKernelPath } from "./kernel-path"
+import { resolveTaskWorkLedgerConsumerContext, resolveTaskWorkLedgerKernelPath } from "./kernel-path"
 import {
 	hasAuthorizedLocalCheckCapability,
 	observeLocalSourceSubject,
@@ -526,7 +526,20 @@ export class TaskWorkLedgerCoordinator {
 	 * failure, never permission to start a fresh ledger over lost work.
 	 */
 	static async open(options: TWLOpenOptions): Promise<TaskWorkLedgerCoordinator> {
-		const kernel = loadTaskWorkLedgerKernel(options.kernelPath ?? resolveTaskWorkLedgerKernelPath())
+		// ACT-CLINEMM-DEV-02A-C4-C2 (F68) — EXPLICIT TRUSTED CONSUMER CONTEXT.
+		//
+		// The predecessor passed NO consumer context here, so the loader inferred it
+		// from a `runtime-assets` pathname component. That let a development artifact
+		// relocated under such a directory skip the source-freshness validation the
+		// development consumer must provide. The context is now derived from a
+		// HOST-OBSERVED fact — whether a production kernel path was pinned at
+		// activation — and forwarded explicitly, so a caller cannot obtain the
+		// source-free ride merely by choosing a pathname component. An explicit
+		// `options.consumer` (used by tests and callers that know their context)
+		// still wins.
+		const kernel = loadTaskWorkLedgerKernel(options.kernelPath ?? resolveTaskWorkLedgerKernelPath(), {
+			consumer: options.consumer ?? resolveTaskWorkLedgerConsumerContext(),
+		})
 		const deps = options.verificationDeps ?? defaultVerificationDeps()
 		// Single-writer authority is acquired BEFORE the first read, so two
 		// coordinators cannot both observe the same committed revision and then

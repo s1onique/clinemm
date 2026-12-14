@@ -473,6 +473,12 @@ def assert_clean_worktree_equal(
 
 _CANONICAL_KERNEL_FINGERPRINT_SCRIPT = "scripts/kernel-build-inputs.mjs"
 
+# ACT-CLINEMM-DEV-02A-C4-C2 (F78): the headless host entrypoint release
+# preparation runs (via `bun`) to reuse the incumbent kernel capability probe.
+# It lives beside `kernel-build-inputs.mjs` under the kernel's `scripts/` tree and
+# is present in any full worktree checkout.
+_KERNEL_CAPABILITY_PROBE_SCRIPT = "scripts/probe-staged-kernel-capabilities.ts"
+
 # ACT-CLINEMM-DEV-02A-C4 (F64): the provenance schema this release-preparation
 # validator implements. It MUST track
 # `apps/vscode/elm/task-work-ledger/scripts/kernel-build-inputs.mjs`
@@ -491,13 +497,14 @@ def _resolve_kernel_fingerprint_runtime() -> Optional[str]:
     return None
 
 
-def _recompute_staged_kernel_build_input_digest(
+def _recompute_staged_kernel_build_inputs(
     *,
     kernel: dict,
     stage_apps_vscode: Path,
     compiler_identity: str,
-) -> str:
-    """Recompute the material-input fingerprint from the STAGED WORKTREE.
+) -> dict:
+    """Recompute the material-input fingerprint AND population from the STAGED
+    WORKTREE using the kernel's OWN canonical implementation.
 
     ACT-CLINEMM-DEV-02A-C4 (F64) — COMPLETENESS OF THE DECLARED INPUT
     POPULATION.
@@ -512,9 +519,21 @@ def _recompute_staged_kernel_build_input_digest(
     The fix does not add a third fingerprint algorithm: it invokes the kernel's
     OWN canonical implementation (``scripts/kernel-build-inputs.mjs``, the same
     module the build uses to WRITE the document) and asks it to recompute the
-    digest from the current worktree. The module discovers the material inputs
-    itself, so a source the document omits still moves the recomputed digest and
-    the staging is refused.
+    digest AND the input population from the current worktree. The module
+    discovers the material inputs itself, so a source the document omits still
+    moves the recomputed digest and the staging is refused.
+
+    ACT-CLINEMM-DEV-02A-C4-C2 (F64) — THE ROLE OF ``materialInputs`` IS
+    AUTHORITATIVE, NOT DIAGNOSTIC.
+
+    The aggregate ``buildInputDigest`` is a one-way hash: it can prove a document
+    is stale, but on its own it cannot prove the document's ``materialInputs``
+    list is a FAITHFUL enumeration of the population the digest covers. A
+    document could omit an entry or repeat an identity and, before this
+    correction, both were accepted because the list was never compared to the
+    real population. The contract is now explicit: the ``materialInputs`` list
+    MUST equal the canonical population — same path set, no duplicate identities
+    — which is exactly what the v1 provenance document the build emits satisfies.
 
     The compiler identity is taken from the document rather than by re-hashing a
     compiler binary: release preparation must not require a compiler, and the
@@ -536,6 +555,17 @@ def _recompute_staged_kernel_build_input_digest(
             "Refusing to stage an artifact whose input completeness is unproven."
         )
 
+    # ACT-CLINEMM-DEV-02A-C4-C2 (F65.4) — PLATFORM-CORRECT PATH-TO-FILE-URL.
+    #
+    # The predecessor built the import specifier as `'file://' + <filesystem
+    # path>`. That is a string concatenation, not a conversion: any path whose raw
+    # form is meaningful to a URL parser is misparsed. On POSIX a staging tree under
+    # `/tmp/a b (c) & d/` happens to survive because the ESM loader normalizes the
+    # spaces, but `#` starts a FRAGMENT (`.../hash#dir/...` resolves to a module
+    # that does not exist), `?` starts a QUERY, and `%` starts a percent-escape —
+    # all legal filename characters. `pathToFileURL` is the platform-correct
+    # conversion (and yields the Windows drive-letter form rather than `/C:/...`).
+    #
     # `import()` of the module would otherwise be mistaken for a DIRECT
     # invocation: `kernel-build-inputs.mjs` guards its CLI with
     # `process.argv[1] === fileURLToPath(import.meta.url)` and calls
@@ -548,13 +578,17 @@ def _recompute_staged_kernel_build_input_digest(
     program = (
         "(async () => {"
         "process.argv[1] = '__clinemm_release_fingerprint_import__';"
+        "const { pathToFileURL } = await import('node:url');"
         "const raw = process.env.CLINEMM_KERNEL_FP_SCRIPT;"
-        "const url = raw.startsWith('file:') ? raw : 'file://' + raw;"
+        "const url = raw.startsWith('file:') ? raw : pathToFileURL(raw).href;"
         "const mod = await import(url);"
-        "process.stdout.write(mod.computeBuildInputDigest({"
-        "rootDir: process.env.CLINEMM_KERNEL_FP_ROOT,"
+        "const rootDir = process.env.CLINEMM_KERNEL_FP_ROOT;"
+        "const digest = mod.computeBuildInputDigest({"
+        "rootDir,"
         "compilerIdentity: process.env.CLINEMM_KERNEL_FP_COMPILER_IDENTITY"
-        "}));"
+        "});"
+        "const paths = mod.collectMaterialInputPaths(rootDir);"
+        "process.stdout.write(JSON.stringify({ digest, paths }));"
         "})().catch((err) => {"
         "process.stderr.write(String(err && err.message ? err.message : err));"
         "process.exit(1);"
@@ -584,13 +618,42 @@ def _recompute_staged_kernel_build_input_digest(
             f"module failed for the worktree being released ({kernel['name']}): "
             f"{completed.stderr.strip()[:400]}"
         )
-    recomputed = completed.stdout.strip()
-    if not recomputed.startswith("sha256:"):
+    raw_output = completed.stdout.strip()
+    try:
+        parsed = json.loads(raw_output)
+        recomputed = parsed["digest"]
+        population = parsed["paths"]
+    except (ValueError, KeyError, TypeError) as exc:
         raise BuildError(
             "HALT_KERNEL_BUILD_INPUTS_UNRECOMPUTABLE: the canonical fingerprint "
-            f"module returned no digest ({kernel['name']}): {recomputed[:120]!r}"
+            f"module returned no usable result ({kernel['name']}): {raw_output[:120]!r}"
+        ) from exc
+    if not isinstance(recomputed, str) or not recomputed.startswith("sha256:"):
+        raise BuildError(
+            "HALT_KERNEL_BUILD_INPUTS_UNRECOMPUTABLE: the canonical fingerprint "
+            f"module returned no digest ({kernel['name']}): {str(recomputed)[:120]!r}"
         )
-    return recomputed
+    if not isinstance(population, list) or not all(isinstance(p, str) for p in population):
+        raise BuildError(
+            "HALT_KERNEL_BUILD_INPUTS_UNRECOMPUTABLE: the canonical fingerprint "
+            f"module returned no input population ({kernel['name']})."
+        )
+    return {"digest": recomputed, "paths": population}
+
+
+def _recompute_staged_kernel_build_input_digest(
+    *,
+    kernel: dict,
+    stage_apps_vscode: Path,
+    compiler_identity: str,
+) -> str:
+    """Backwards-compatible digest-only projection of
+    :func:`_recompute_staged_kernel_build_inputs`."""
+    return _recompute_staged_kernel_build_inputs(
+        kernel=kernel,
+        stage_apps_vscode=stage_apps_vscode,
+        compiler_identity=compiler_identity,
+    )["digest"]
 
 
 def _verify_staged_kernel_metadata(
@@ -654,8 +717,19 @@ def _verify_staged_kernel_metadata(
     # be assumed to mean what the current contract means: its fields could carry
     # different semantics entirely. Refuse it rather than interpreting an unknown
     # shape as the known one.
+    #
+    # ACT-CLINEMM-DEV-02A-C4-C2 (F65) — STRICT SCHEMA IDENTITY ACROSS CONSUMERS.
+    #
+    # `schemaVersion` is an INTEGER discriminant. Ordinary Python equality is
+    # type-coercing: `True == 1` and `False == 0` are both True, so a JSON
+    # document declaring `"schemaVersion": true` was ADMITTED here while the
+    # TypeScript runtime validator (`kernel-integrity.ts`, `true !== 1`) refused
+    # the same document with `metadata_schema_unsupported`. Two consumers of one
+    # shared contract must give equivalent admission decisions, so the type is
+    # asserted explicitly instead of relying on `==`. A Boolean is a distinct
+    # JSON type from a number and is not a supported schema identity.
     from_schema = document["schemaVersion"]
-    if from_schema != _TWL_KERNEL_PROVENANCE_SCHEMA_VERSION:
+    if isinstance(from_schema, bool) or from_schema != _TWL_KERNEL_PROVENANCE_SCHEMA_VERSION:
         raise BuildError(
             "unsupported staged kernel provenance schema "
             f"({kernel['name']}): schemaVersion={from_schema!r} "
@@ -721,7 +795,7 @@ def _verify_staged_kernel_metadata(
             )
 
     # ACT-CLINEMM-DEV-02A-C4 (F64) — COMPLETENESS OF THE DECLARED INPUT
-    # POPULATION.
+    # POPULATION, AND THE AUTHORITATIVE ROLE OF `materialInputs`.
     #
     # The loop above proves every input the DOCUMENT lists is unchanged. It says
     # nothing about inputs the document fails to list, so a material Elm source
@@ -730,11 +804,22 @@ def _verify_staged_kernel_metadata(
     # current worktree — not the supplied document — the authority on which
     # inputs exist, so an omitted input still moves the digest and refuses the
     # staging.
-    recomputed_digest = _recompute_staged_kernel_build_input_digest(
+    #
+    # ACT-CLINEMM-DEV-02A-C4-C2 (F64): the aggregate digest and the
+    # `materialInputs` list are two views of ONE population, and the shared
+    # contract requires them to agree. A matching aggregate over a list that
+    # omits an entry, or repeats an identity, is a document whose stated
+    # enumeration is not the population the digest covers — it must be refused
+    # rather than accepted on the strength of the hash alone. Both checks are on
+    # the canonical population the module discovers, so no third fingerprint
+    # algorithm is introduced.
+    recomputed = _recompute_staged_kernel_build_inputs(
         kernel=kernel,
         stage_apps_vscode=stage_apps_vscode,
         compiler_identity=str(document["compilerIdentity"]),
     )
+    recomputed_digest = recomputed["digest"]
+    canonical_population = recomputed["paths"]
     if recomputed_digest != document["buildInputDigest"]:
         raise BuildError(
             "STALE_RELEASE_INPUT_REFUSED: the material build inputs of the worktree "
@@ -744,6 +829,114 @@ def _verify_staged_kernel_metadata(
             "incomplete or has advanced; rebuild instead of publishing an artifact "
             "whose provenance understates what produced it."
         )
+
+    # The `materialInputs` list is an AUTHORITATIVE enumeration, not a diagnostic
+    # echo: the aggregate digest is a one-way hash that cannot itself prove the
+    # list is faithful. Require the list to be exactly the canonical population.
+    listed_paths = [str(entry["path"]) for entry in material_inputs]
+    duplicates = sorted({p for p in listed_paths if listed_paths.count(p) > 1})
+    if duplicates:
+        raise BuildError(
+            "STALE_RELEASE_INPUT_REFUSED: the staged kernel provenance enumerates a "
+            f"material build input more than once ({kernel['name']}): "
+            f"{', '.join(duplicates)} — a duplicate identity means the stated "
+            "enumeration is not the population the aggregate digest covers."
+        )
+    if sorted(listed_paths) != sorted(canonical_population):
+        missing = sorted(set(canonical_population) - set(listed_paths))
+        extra = sorted(set(listed_paths) - set(canonical_population))
+        detail = []
+        if missing:
+            detail.append(f"omitted={missing}")
+        if extra:
+            detail.append(f"unexpected={extra}")
+        raise BuildError(
+            "STALE_RELEASE_INPUT_REFUSED: the staged kernel provenance materialInputs "
+            f"enumeration does not equal the canonical material build input population "
+            f"({kernel['name']}): {'; '.join(detail)} — the aggregate digest must "
+            "describe the same population the list enumerates; rebuild instead."
+        )
+
+
+def _probe_staged_kernel_capabilities(
+    *,
+    kernel: dict,
+    stage_apps_vscode: Path,
+    staged_js: Path,
+    probe_runner: Optional[Callable[..., dict]] = None,
+) -> tuple:
+    """ACT-CLINEMM-DEV-02A-C4-C2 (F78) — RELEASE-PREPARATION SEMANTIC QUALIFICATION.
+
+    A successful file copy is not release qualification: it proves the bytes moved,
+    not that the artifact implements the authority vocabulary this host requires.
+    Release preparation therefore REUSES the incumbent kernel capability probe
+    (``elm-bridge.ts:probeAuthorityCapabilities``) through a headless host
+    entrypoint (``apps/vscode/scripts/probe-staged-kernel-capabilities.ts``) run by
+    ``bun``. There is deliberately NO Elm transition semantics duplicated here.
+
+    An artifact that is internally consistent (integrity, checksum, protocol all
+    pass) but whose COMPILED decoder does not implement a required authority
+    capability — the controlled incompatible fixture — is refused by exactly the
+    same classified ``authority_capability_mismatch`` stage it would hit at
+    runtime, so release qualification and runtime admission can never disagree.
+
+    ``probe_runner`` is a test seam mirroring ``copy_fn``: it receives
+    ``kernel_name`` and ``staged_js`` and returns the probe's JSON result
+    (``{"ok": true, "capabilities": [...]}`` or
+    ``{"ok": false, "stage": "<classified>"}"``). Production runs the real
+    entrypoint.
+    """
+    name = kernel["name"]
+    if probe_runner is not None:
+        result = probe_runner(kernel_name=name, staged_js=staged_js)
+    else:
+        runtime = shutil.which("bun")
+        if runtime is None:
+            # The probe entrypoint is TypeScript; `bun` is the repo toolchain that
+            # runs it headlessly. Refuse rather than skip: an unqualified artifact
+            # must never be treated as a qualified release.
+            raise BuildError(
+                "HALT_KERNEL_CAPABILITY_PROBE_TOOLCHAIN_UNAVAILABLE: no `bun` "
+                f"available to qualify {name} semantic compatibility. Refusing to "
+                "publish an artifact whose authority vocabulary is unproven."
+            )
+        entrypoint = stage_apps_vscode / _KERNEL_CAPABILITY_PROBE_SCRIPT
+        if not entrypoint.is_file():
+            raise BuildError(
+                "HALT_KERNEL_CAPABILITY_PROBE_ENTRYPOINT_MISSING: "
+                f"{entrypoint} is absent from the worktree being released; {name} "
+                "cannot be semantically qualified before publication."
+            )
+        try:
+            completed = subprocess.run(
+                [runtime, str(entrypoint), str(staged_js)],
+                capture_output=True,
+                text=True,
+                timeout=180,
+                check=False,
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise BuildError(
+                f"failed to run the kernel capability probe ({name}): {exc}"
+            ) from exc
+        raw = completed.stdout.strip()
+        try:
+            result = json.loads(raw)
+        except ValueError as exc:
+            raise BuildError(
+                "HALT_KERNEL_CAPABILITY_PROBE_UNREADABLE: the capability probe "
+                f"returned no usable result ({name}): {raw[:160]!r}"
+            ) from exc
+    if not isinstance(result, dict) or result.get("ok") is not True:
+        stage = result.get("stage") if isinstance(result, dict) else None
+        detail = result.get("detail") if isinstance(result, dict) else None
+        raise BuildError(
+            "HALT_KERNEL_CAPABILITY_PROBE_REFUSED: release preparation cannot "
+            f"qualify {name} — the artifact did not declare the required authority "
+            f"vocabulary before publication (classified stage={stage!r}"
+            f"{('; ' + str(detail)[:200]) if detail else ''})."
+        )
+    return tuple(result.get("capabilities") or ())
 
 
 def stage_elm_kernel_runtime_asset(
@@ -881,6 +1074,16 @@ def stage_elm_kernel_runtime_asset(
                 staged_js_sha=staged_js_sha,
             )
 
+        # ACT-CLINEMM-DEV-02A-C4-C2 (F78): semantic qualification BEFORE the
+        # staged artifact can be treated as a qualified release member. A file copy
+        # alone is not release qualification.
+        if kernel.get("capability_probe"):
+            _probe_staged_kernel_capabilities(
+                kernel=kernel,
+                stage_apps_vscode=stage_apps_vscode,
+                staged_js=staged_js,
+            )
+
         last_staged_sha = staged_js_sha
     return last_staged_sha
 
@@ -1005,6 +1208,12 @@ _ELM_KERNELS: list = [
         "source_metadata": "elm/task-work-ledger/vendor/task-work-ledger.js.build.json",
         "staged_metadata_name": "task-work-ledger.js.build.json",
         "vsix_metadata_entry": "extension/runtime-assets/task-work-ledger.js.build.json",
+        # ACT-CLINEMM-DEV-02A-C4-C2 (F78): this kernel carries the authority
+        # vocabulary contract (`declare_protocol_capabilities` + the required
+        # assurance capabilities), so release preparation MUST semantically qualify
+        # it through the incumbent capability probe before it is published. Rows
+        # that declare no such contract stage bytes + checksum only, as before.
+        "capability_probe": True,
     },
 ]
 

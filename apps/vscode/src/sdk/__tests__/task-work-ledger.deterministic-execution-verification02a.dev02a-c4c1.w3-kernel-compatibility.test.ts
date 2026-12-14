@@ -285,3 +285,50 @@ describe("W3.6 — SOURCE-FREE compatible staged runtime", () => {
 		expect(assuranceOf(result.model, "exec")).toBe("executable_verification")
 	}, 60_000)
 })
+
+describe("F78 — release preparation reuses the capability probe (not a file copy)", () => {
+	test("the compatible staged artifact is semantically qualified", async () => {
+		// Release preparation stages the artifact set, then runs the SAME probe a
+		// source-free installed runtime runs. The compatible artifact declares the
+		// full required vocabulary, so qualification passes.
+		const staged = stageSourceFreeRuntime(KERNEL_PATH)
+		const kernel = loadTaskWorkLedgerKernel(staged, { consumer: "installed" })
+		const capabilities = await kernel.probeAuthorityCapabilities()
+		for (const capability of TWL_KERNEL_REQUIRED_AUTHORITY_CAPABILITIES) {
+			expect(capabilities).toContain(capability)
+		}
+	}, 60_000)
+
+	test("the internally-consistent incompatible artifact is REFUSED before publication", async () => {
+		// Same bytes-level consistency the runtime compat test established: the
+		// refusal below cannot be an integrity, checksum or protocol artifact.
+		const staged = stageSourceFreeRuntime(fixtureKernel)
+		const kernel = loadTaskWorkLedgerKernel(staged, { consumer: "installed" })
+		// A successful file copy is not release qualification: the probe refuses.
+		await expect(kernel.probeAuthorityCapabilities()).rejects.toMatchObject({
+			stage: "authority_capability_mismatch",
+		})
+	}, 120_000)
+})
+
+describe("F79 — an artifact that cannot answer the required capability operation is refused", () => {
+	test("refuses BEFORE any real task authority is granted", async () => {
+		// The controlled incompatible artifact DOES answer
+		// `declare_protocol_capabilities`, but cannot provide the REQUIRED
+		// vocabulary (its compiled decoder removed `executable_verification`). That
+		// is the "missing required capability" class — a capability operation it
+		// cannot answer is refused, and the refusal precedes real authority.
+		const staged = stageSourceFreeRuntime(fixtureKernel)
+		const kernel = loadTaskWorkLedgerKernel(staged, { consumer: "installed" })
+
+		// Probe refusal, classified by the incumbent stage (no new error enum).
+		await expect(kernel.probeAuthorityCapabilities()).rejects.toMatchObject({
+			stage: "authority_capability_mismatch",
+		})
+		// The very first authority-bearing operation is refused by the SAME gate,
+		// so no model (no task authority) is ever produced.
+		const stage = await refusalStage(() => kernel.apply({ tag: "initialize", ...ASSURANCE_FIXTURE }, null))
+		expect(stage).toBe("authority_capability_mismatch")
+	}, 120_000)
+})
+

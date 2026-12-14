@@ -49,6 +49,16 @@ const MEMBERS = {
 	meta: "task-work-ledger.js.build.json",
 }
 
+/**
+ * ACT-CLINEMM-DEV-02A-C4-C2 (F68) — EXPLICIT TRUSTED CONSUMER CONTEXT.
+ *
+ * Every witness that exercises a SOURCE-FREE release-layout artifact (the shape the
+ * packaged runtime consumes — `runtime-assets/` with no Elm source and no compiler)
+ * declares `installed` explicitly instead of relying on the `runtime-assets`
+ * pathname to imply it. A pathname must not grant the source-free ride.
+ */
+const INSTALLED: { consumer: "installed" } = { consumer: "installed" }
+
 let scratch: string
 
 beforeEach(() => {
@@ -114,6 +124,11 @@ if mode == "stale":
     advanced = target / "src" / "Main.elm"
     advanced.write_text(advanced.read_text() + "\\n-- advanced material input\\n")
 
+# ACT-CLINEMM-DEV-02A-C4-C2 (F78) — semantic qualification is orthogonal to this
+# F53 admission witness, and the synthetic stage tree is not a runnable Elm
+# kernel, so the F78 gate is stubbed here. F78 itself is qualified by
+# scripts/tests/test_release_capability_probe_agreement.py.
+lib._probe_staged_kernel_capabilities = lambda **_: ("host_verification", "executable_verification")
 try:
     lib.stage_elm_kernel_runtime_asset(stage)
     staged = stage / "runtime-assets"
@@ -165,7 +180,7 @@ describe("admission of a source-free staged runtime (P04, L01, L03)", () => {
 		const dir = path.dirname(stagedKernel())
 		expect(fs.existsSync(path.join(dir, "src", "Main.elm"))).toBe(false)
 		expect(fs.existsSync(path.join(dir, "..", "elm.json"))).toBe(false)
-		const kernel = loadTaskWorkLedgerKernel(stagedKernel())
+		const kernel = loadTaskWorkLedgerKernel(stagedKernel(), INSTALLED)
 		expect(typeof kernel.apply).toBe("function")
 	})
 
@@ -188,7 +203,7 @@ describe("admission of a source-free staged runtime (P04, L01, L03)", () => {
 			return original(...args)
 		}) as typeof fs.readFileSync
 		try {
-			loadTaskWorkLedgerKernel(target)
+			loadTaskWorkLedgerKernel(target, INSTALLED)
 		} finally {
 			instrumented.readFileSync = original
 		}
@@ -208,6 +223,12 @@ describe("admission of a source-free staged runtime (P04, L01, L03)", () => {
 			roundLimit: 8,
 			items: [{ itemId: "i1", title: "stage the artifact set" }],
 			kernelPath: stagedKernel(),
+			// ACT-CLINEMM-DEV-02A-C4-C2 (F68): the trusted consumer context is now
+			// EXPLICIT. This test models the INSTALLED runtime consuming a genuine
+			// source-free staged artifact, so it declares that context instead of
+			// relying on the `runtime-assets` pathname to imply it. The pathname no
+			// longer grants the source-free ride by itself.
+			consumer: "installed",
 			store: new SidecarTWLSnapshotStore(sessionsDir),
 			verificationDeps: defaultVerificationDeps([sessionsDir]),
 		})
@@ -248,31 +269,31 @@ describe("the real loader's integrity and compatibility negative matrix (L02)", 
 	it("refuses every reproducible integrity/compatibility defect with its OWN classification", () => {
 		const missing = layout("m-missing")
 		fs.rmSync(path.join(missing, MEMBERS.js))
-		expect(refusalOf(() => loadTaskWorkLedgerKernel(path.join(missing, MEMBERS.js)))).toBe(
+		expect(refusalOf(() => loadTaskWorkLedgerKernel(path.join(missing, MEMBERS.js), INSTALLED))).toBe(
 			"artifact_missing",
 		)
 
 		const empty = layout("m-empty")
 		fs.writeFileSync(path.join(empty, MEMBERS.js), "")
-		expect(refusalOf(() => loadTaskWorkLedgerKernel(path.join(empty, MEMBERS.js)))).toBe(
+		expect(refusalOf(() => loadTaskWorkLedgerKernel(path.join(empty, MEMBERS.js), INSTALLED))).toBe(
 			"artifact_unreadable",
 		)
 
 		const unreadable = layout("m-unreadable")
 		const target = path.join(unreadable, MEMBERS.js)
 		fs.chmodSync(target, 0o000)
-		expect(refusalOf(() => loadTaskWorkLedgerKernel(target))).toBe("artifact_unreadable")
+		expect(refusalOf(() => loadTaskWorkLedgerKernel(target, INSTALLED))).toBe("artifact_unreadable")
 		fs.chmodSync(target, 0o644)
 
 		const noMeta = layout("m-nometa")
 		fs.rmSync(path.join(noMeta, MEMBERS.meta))
-		expect(refusalOf(() => loadTaskWorkLedgerKernel(path.join(noMeta, MEMBERS.js)))).toBe(
+		expect(refusalOf(() => loadTaskWorkLedgerKernel(path.join(noMeta, MEMBERS.js), INSTALLED))).toBe(
 			"metadata_missing",
 		)
 
 		const malformed = layout("m-malformed")
 		fs.writeFileSync(path.join(malformed, MEMBERS.meta), "{not json")
-		expect(refusalOf(() => loadTaskWorkLedgerKernel(path.join(malformed, MEMBERS.js)))).toBe(
+		expect(refusalOf(() => loadTaskWorkLedgerKernel(path.join(malformed, MEMBERS.js), INSTALLED))).toBe(
 			"metadata_malformed",
 		)
 
@@ -280,19 +301,19 @@ describe("the real loader's integrity and compatibility negative matrix (L02)", 
 		reclassify(schema, (document) => {
 			document.schemaVersion = 99
 		})
-		expect(refusalOf(() => loadTaskWorkLedgerKernel(path.join(schema, MEMBERS.js)))).toBe(
+		expect(refusalOf(() => loadTaskWorkLedgerKernel(path.join(schema, MEMBERS.js), INSTALLED))).toBe(
 			"metadata_schema_unsupported",
 		)
 
 		const digest = layout("m-digest")
 		fs.appendFileSync(path.join(digest, MEMBERS.js), "\n// replaced after the build\n")
-		expect(refusalOf(() => loadTaskWorkLedgerKernel(path.join(digest, MEMBERS.js)))).toBe(
+		expect(refusalOf(() => loadTaskWorkLedgerKernel(path.join(digest, MEMBERS.js), INSTALLED))).toBe(
 			"artifact_digest_mismatch",
 		)
 
 		const sidecar = layout("m-sidecar")
 		fs.writeFileSync(path.join(sidecar, MEMBERS.sha), `${"0".repeat(64)}\n`)
-		expect(refusalOf(() => loadTaskWorkLedgerKernel(path.join(sidecar, MEMBERS.js)))).toBe(
+		expect(refusalOf(() => loadTaskWorkLedgerKernel(path.join(sidecar, MEMBERS.js), INSTALLED))).toBe(
 			"sidecar_digest_mismatch",
 		)
 
@@ -300,7 +321,7 @@ describe("the real loader's integrity and compatibility negative matrix (L02)", 
 		reclassify(protocol, (document) => {
 			document.protocolCompatibility = "clinemm.task-work-ledger.protocol.v1"
 		})
-		expect(refusalOf(() => loadTaskWorkLedgerKernel(path.join(protocol, MEMBERS.js)))).toBe(
+		expect(refusalOf(() => loadTaskWorkLedgerKernel(path.join(protocol, MEMBERS.js), INSTALLED))).toBe(
 			"protocol_compatibility_mismatch",
 		)
 	})

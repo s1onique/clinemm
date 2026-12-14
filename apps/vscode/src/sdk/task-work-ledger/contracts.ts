@@ -173,6 +173,16 @@ export interface TWLOpenOptions {
 	readonly qualificationRequirement?: TWLQualificationRequirement
 	/** Defaults to `resolveTaskWorkLedgerKernelPath()` when omitted. */
 	readonly kernelPath?: string
+	/**
+	 * ACT-CLINEMM-DEV-02A-C4-C2 (F68) — the TRUSTED CONSUMER CONTEXT for kernel
+	 * admission.
+	 *
+	 * Omitted means the context is derived from a trusted host fact (whether a
+	 * production kernel path was pinned at activation), never from a pathname
+	 * component. Callers that genuinely know their context (tests, one-shot tooling)
+	 * may state it explicitly, and an explicit value always wins.
+	 */
+	readonly consumer?: "development" | "installed"
 	readonly store: TWLSnapshotStore
 	readonly verificationDeps?: TWLHostVerificationDeps
 	/**

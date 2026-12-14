@@ -168,8 +168,23 @@ function collectElmFiles(absoluteDir: string, relativePrefix: string): string[] 
 	let entries: fs.Dirent[]
 	try {
 		entries = fs.readdirSync(absoluteDir, { withFileTypes: true })
-	} catch {
-		return found
+	} catch (error) {
+		// ACT-CLINEMM-DEV-02A-C4-C2 (F67) — A FAILED READ IS NOT AN EMPTY DIRECTORY.
+		//
+		// The C4 correction fixed this in the build-side JavaScript module but the
+		// MIRRORED TypeScript source enumeration still returned `found` (an empty
+		// array) when `readdirSync` threw, so an unreadable or non-directory source
+		// path silently became "this kernel has no Elm sources". Host freshness
+		// validation would then recompute a fingerprint over a population that
+		// excluded every real input and could not tell that apart from a
+		// legitimately empty tree. Enumeration failure must REFUSE, not shrink the
+		// input set. The message is identical to the build-side module so both
+		// consumers classify the failure the same way.
+		throw new Error(
+			`HALT_KERNEL_SOURCE_ENUMERATION_FAILED: cannot enumerate ${relativePrefix} at ${absoluteDir}: ${
+				error instanceof Error ? error.message : String(error)
+			}`,
+		)
 	}
 	for (const entry of entries) {
 		const relative = `${relativePrefix}/${entry.name}`
@@ -182,9 +197,67 @@ function collectElmFiles(absoluteDir: string, relativePrefix: string): string[] 
 	return found
 }
 
-/** Glob-free material input discovery: every `*.elm` recursively under `src/`. */
+/**
+ * ACT-CLINEMM-DEV-02A-C4-C2 (F66.2) — EVERY EFFECTIVE SOURCE DIRECTORY.
+ *
+ * The predecessor hard-coded `src`, so a material source directory configured in
+ * `elm.json` (`source-directories`) other than `src` was invisible to the
+ * fingerprint: an Elm module there was an effective build input that neither the
+ * build-side module nor this mirror could see. The population now follows the
+ * DECLARED contract in `elm.json`, recursively, so an additional configured
+ * directory and the nested modules inside it are fingerprinted.
+ *
+ * A missing or unparseable `elm.json`, or an empty `source-directories` list, is a
+ * resolution failure: the effective population cannot be established, so it
+ * REFUSES rather than silently falling back to `src`. This mirrors
+ * `resolveSourceDirectories` in `scripts/kernel-build-inputs.mjs` exactly.
+ */
+function normalizeSourceDirectory(declared: string): string {
+	let normalized = declared.replace(/\\/g, "/").trim()
+	while (normalized.startsWith("./")) normalized = normalized.slice(2)
+	normalized = normalized.replace(/\/+$/, "")
+	return normalized
+}
+
+function resolveSourceDirectories(rootDir: string): string[] {
+	const elmJsonPath = path.join(rootDir, "elm.json")
+	let parsed: unknown
+	try {
+		parsed = JSON.parse(fs.readFileSync(elmJsonPath, "utf8"))
+	} catch (error) {
+		throw new Error(
+			`HALT_KERNEL_SOURCE_DIRECTORIES_UNRESOLVED: cannot read ${elmJsonPath}: ${
+				error instanceof Error ? error.message : String(error)
+			}`,
+		)
+	}
+	const declared =
+		parsed !== null && typeof parsed === "object"
+			? (parsed as Record<string, unknown>)["source-directories"]
+			: undefined
+	if (!Array.isArray(declared) || declared.length === 0) {
+		throw new Error(
+			`HALT_KERNEL_SOURCE_DIRECTORIES_UNRESOLVED: ${elmJsonPath} declares no source-directories`,
+		)
+	}
+	const directories = declared
+		.filter((entry): entry is string => typeof entry === "string")
+		.map(normalizeSourceDirectory)
+		.filter((entry) => entry.length > 0 && entry !== ".")
+	if (directories.length === 0) {
+		throw new Error(
+			`HALT_KERNEL_SOURCE_DIRECTORIES_UNRESOLVED: ${elmJsonPath} declares no usable source-directories`,
+		)
+	}
+	return directories
+}
+
+/** Glob-free material input discovery: every `*.elm` recursively under each
+ * declared source directory. */
 export function collectMaterialInputPaths(rootDir: string): string[] {
-	const sourceFiles = collectElmFiles(path.join(rootDir, "src"), "src")
+	const sourceFiles = resolveSourceDirectories(rootDir).flatMap((directory) =>
+		collectElmFiles(path.join(rootDir, directory), directory),
+	)
 	return [...TWL_KERNEL_FIXED_INPUTS, ...sourceFiles].sort()
 }
 
@@ -221,19 +294,6 @@ export function resolveKernelProjectRoot(kernelPath: string): string | null {
 		return candidate
 	}
 	return null
-}
-
-/**
- * Is this artifact inside a RELEASE layout?
- *
- * ACT-CLINEMM-DEV-02A-C3-C5-C1 (F54). `runtime-assets/` is the directory release
- * preparation stages into (`scripts/build_dogfood_vsix_lib.py`), and the packaged
- * extension pins exactly that path. This is a declaration about WHERE the artifact
- * was published, not a probe for whether a source file happens to exist — which is
- * what made the predecessor's inference unsafe.
- */
-function isReleaseLayoutPath(kernelPath: string): boolean {
-	return path.resolve(kernelPath).split(path.sep).includes("runtime-assets")
 }
 
 function readProvenance(kernelPath: string): {
@@ -293,14 +353,21 @@ export function validateTaskWorkLedgerKernelIntegrity(
 	// The predecessor inferred `installed` from the mere ABSENCE of `src/Main.elm`
 	// or `elm.json`. That silently downgrades a DEVELOPMENT consumer to installed
 	// validation whenever a source file is missing, renamed or unreadable — the
-	// freshness check then disappears without anyone deciding it should. The
-	// context is therefore declared by the caller when it is known, and otherwise
-	// derived from the artifact's RELEASE LAYOUT (a staged `runtime-assets/`
-	// distribution), never from whether a probe file happens to exist. A
-	// development consumer that cannot resolve its source layout is REFUSED rather
-	// than quietly promoted to installed.
-	const mode: TWLKernelConsumerContext =
-		options.consumer ?? (projectRoot === null && isReleaseLayoutPath(kernelPath) ? "installed" : "development")
+	// freshness check then disappears without anyone deciding it should.
+	//
+	// ACT-CLINEMM-DEV-02A-C4-C2 (F68) — A PATHNAME MUST NOT GRANT THE RIDE.
+	//
+	// The intermediate correction still inferred `installed` from a `runtime-assets`
+	// PATHNAME COMPONENT. A pathname is a property of wherever a file happens to sit,
+	// so a development artifact relocated under such a directory was granted the
+	// source-free ride and skipped the freshness validation a development consumer
+	// must supply. The mode is now derived SOLELY from the caller's explicit trusted
+	// context; when none is given we FAIL CLOSED to `development`, which asserts
+	// freshness and REFUSES rather than quietly downgrading when its source layout
+	// cannot be resolved. A genuine installed consumer (the packaged runtime, driven
+	// by the pinned production path via `resolveTaskWorkLedgerConsumerContext`)
+	// declares `installed` explicitly.
+	const mode: TWLKernelConsumerContext = options.consumer ?? "development"
 
 	if (mode === "development" && projectRoot === null) {
 		return {

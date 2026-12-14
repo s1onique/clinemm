@@ -106,9 +106,64 @@ function collectElmFiles(absoluteDir, relativePrefix) {
 	return found
 }
 
-/** Glob-free material input discovery: every `*.elm` recursively under `src/`. */
+/**
+ * ACT-CLINEMM-DEV-02A-C4-C2 (F66.2) — EVERY EFFECTIVE SOURCE DIRECTORY.
+ *
+ * The predecessor hard-coded `src`, so a material source directory configured in
+ * `elm.json` (`source-directories`) other than `src` was invisible to the
+ * fingerprint: an Elm module there was an effective build input that neither this
+ * module nor its TypeScript mirror could see. The population now follows the
+ * DECLARED contract in `elm.json`, recursively, so an additional configured
+ * directory and the nested modules inside it are fingerprinted.
+ *
+ * A missing or unparseable `elm.json`, or an empty `source-directories` list, is a
+ * resolution failure: the effective population cannot be established, so it
+ * REFUSES rather than silently falling back to `src`. `resolveSourceDirectories`
+ * in `kernel-integrity.ts` mirrors this exactly.
+ */
+function normalizeSourceDirectory(declared) {
+	let normalized = String(declared).replace(/\\/g, "/").trim()
+	while (normalized.startsWith("./")) normalized = normalized.slice(2)
+	normalized = normalized.replace(/\/+$/, "")
+	return normalized
+}
+
+function resolveSourceDirectories(rootDir) {
+	const elmJsonPath = path.join(rootDir, "elm.json")
+	let parsed
+	try {
+		parsed = JSON.parse(fs.readFileSync(elmJsonPath, "utf8"))
+	} catch (error) {
+		throw new Error(
+			`HALT_KERNEL_SOURCE_DIRECTORIES_UNRESOLVED: cannot read ${elmJsonPath}: ${
+				error instanceof Error ? error.message : String(error)
+			}`,
+		)
+	}
+	const declared = parsed !== null && typeof parsed === "object" ? parsed["source-directories"] : undefined
+	if (!Array.isArray(declared) || declared.length === 0) {
+		throw new Error(
+			`HALT_KERNEL_SOURCE_DIRECTORIES_UNRESOLVED: ${elmJsonPath} declares no source-directories`,
+		)
+	}
+	const directories = declared
+		.filter((entry) => typeof entry === "string")
+		.map(normalizeSourceDirectory)
+		.filter((entry) => entry.length > 0 && entry !== ".")
+	if (directories.length === 0) {
+		throw new Error(
+			`HALT_KERNEL_SOURCE_DIRECTORIES_UNRESOLVED: ${elmJsonPath} declares no usable source-directories`,
+		)
+	}
+	return directories
+}
+
+/** Glob-free material input discovery: every `*.elm` recursively under each
+ * declared source directory. */
 export function collectMaterialInputPaths(rootDir) {
-	const sourceFiles = collectElmFiles(path.join(rootDir, "src"), "src")
+	const sourceFiles = resolveSourceDirectories(rootDir).flatMap((directory) =>
+		collectElmFiles(path.join(rootDir, directory), directory),
+	)
 	const all = [...TWL_KERNEL_FIXED_INPUTS, ...sourceFiles]
 	// Stable ordering is part of the contract: the digest must not depend on
 	// directory iteration order.

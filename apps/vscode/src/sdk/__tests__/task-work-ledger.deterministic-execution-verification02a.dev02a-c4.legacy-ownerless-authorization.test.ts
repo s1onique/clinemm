@@ -176,7 +176,12 @@ describe("W3/F42 — genuine historical ownerless authorization records", () => 
 		expect(state.kind).toBe("recorded")
 		if (state.kind !== "recorded") return
 		expect(state.authorization.recordSessionId).toBeUndefined()
-		// The base session may lawfully read it as ITS OWN plural record.
+		// ACT-CLINEMM-DEV-02A-C4-C2 (W5.2) — THE REVERSE AMBIGUITY: the BASE session
+		// (the plural boundary) must ALSO NOT adopt it. The very same ownerless
+		// pathname is equally a DIFFERENT session's bare singular record (a session
+		// whose id IS this per-obligation scope), so ownership cannot be
+		// reconstructed from the pathname alone. The predecessor still allowed the
+		// base session to adopt it; that is the reverse gap this ACT closes.
 		expect(
 			decideProductExecutableObligationRestoration({
 				state,
@@ -184,7 +189,7 @@ describe("W3/F42 — genuine historical ownerless authorization records", () => 
 				restored: true,
 				expectedSessionId: BASE_SESSION_ID,
 			}),
-		).toBeNull()
+		).not.toBeNull()
 		// The second session must NOT: the pathname is also the base session's plural
 		// record, and an ownerless record cannot settle which session it is.
 		const secondSessionDecision = decideProductExecutableObligationRestoration({
@@ -231,5 +236,40 @@ describe("W3/F42 — genuine historical ownerless authorization records", () => 
 				}),
 			).not.toBeNull()
 		}
+	})
+
+	test("NAMED_OWNER_RESTORATION: an independently-owned per-obligation record still restores at the colliding-shaped scope", () => {
+		// W5.3 — where incumbent durable evidence INDEPENDENTLY establishes ownership
+		// (the record NAMES its owner), legitimate restoration is preserved even at a
+		// per-obligation-shaped scope. Only AMBIGUOUS ownerless records are refused.
+		const admitted = admitFixture()
+		expect(admitted).not.toBeNull()
+		if (admitted === null) return
+		const BASE_SESSION_ID = "c4-named-owner-base"
+		const dir = tempDir("dev02a-c4c2-w52-named-")
+		const scope = recordScope(BASE_SESSION_ID, admitted.itemId)
+		fs.writeFileSync(
+			recordPath(dir, scope),
+			JSON.stringify({
+				itemId: admitted.itemId,
+				oracleDigest: admitted.oracleDigest,
+				contractDigest: productExecutableObligationContractDigest(admitted),
+				// Independently established ownership: the record names its owner.
+				sessionId: BASE_SESSION_ID,
+			}),
+			"utf8",
+		)
+		const state = readProductExecutableObligationAuthorizationState(dir, scope)
+		expect(state.kind).toBe("recorded")
+		if (state.kind !== "recorded") return
+		expect(state.authorization.recordSessionId).toBe(BASE_SESSION_ID)
+		expect(
+			decideProductExecutableObligationRestoration({
+				state,
+				admitted,
+				restored: true,
+				expectedSessionId: BASE_SESSION_ID,
+			}),
+		).toBeNull()
 	})
 })
