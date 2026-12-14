@@ -56,7 +56,7 @@
  */
 
 import { createHash } from "node:crypto"
-import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, writeSync } from "node:fs"
+import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, unlinkSync, writeSync } from "node:fs"
 import path from "node:path"
 
 import { resolveExecutableQualificationMandate } from "./activation-policy"
@@ -424,6 +424,271 @@ export function recordProductExecutableObligationAuthorization(
 		closeSync(fd)
 	}
 	return authorization
+}
+
+/**
+ * ACT-CLINEMM-DEV-02A-C3-C2 (C3-C2, W2/F19/F22) — THE DURABLE COMPLETE-INTENT
+ * RECORD OF A MANDATORY EXECUTABLE AUTHORIZATION SET.
+ *
+ * THE DEFECT THIS CLOSES. The per-obligation authorization record is written ONE
+ * OBLIGATION AT A TIME. Nothing durable ever said "the host demanded THIS WHOLE
+ * SET", so two very different worlds were indistinguishable:
+ *
+ *   - an interruption after O1's record but before O2's leaves durable evidence
+ *     describing {O1} only; and
+ *   - a session the host genuinely authorized for {O1} only.
+ *
+ * A restoration enumerated {O1} in both worlds and activated — the interrupted
+ * mandatory O2 silently disappeared (F19). The same conflation made a DELETED
+ * per-obligation record (F22) look like "that obligation was never authorized",
+ * because the deleted file was the only durable trace.
+ *
+ * THE FIX IS A DURABLE INTENT, NOT A SECOND AUTHORITY. This record says one
+ * thing: the COMPLETE set the trusted host demanded, with each obligation's
+ * pinned oracle and predicate contract. It is written ONCE, BEFORE any
+ * per-obligation record and before any ledger commitment, so the moment ANY
+ * partial authority becomes durable the whole contract is already durable. It
+ * can only REQUIRE more, never authorize a predicate: the per-obligation record
+ * still owns oracle/predicate authorization, and this record's contract digests
+ * are compared against the admitted contract so a bare list of NAMES cannot
+ * re-authorize a replacement predicate or oracle.
+ *
+ * Storage is the incumbent one — one small file in the existing sessions
+ * directory, create-once, `fsync`ed. Its name (`.executable-obligation-set.json`)
+ * is distinct from the per-obligation suffix so the incumbent enumeration never
+ * reads it as one obligation's authorization.
+ */
+export interface TWLProductExecutableObligationSetIntentEntry {
+	readonly itemId: string
+	readonly oracleDigest: string
+	readonly contractDigest: string
+}
+
+export interface TWLProductExecutableObligationSetIntent {
+	/** The COMPLETE set the trusted host demanded, sorted by obligation identity. */
+	readonly obligations: readonly TWLProductExecutableObligationSetIntentEntry[]
+	/**
+	 * The session/task identity this contract is bound to. A record that names a
+	 * DIFFERENT session is not this session's authority.
+	 */
+	readonly sessionId: string
+}
+
+/**
+ * What the durable complete-intent record actually says.
+ *
+ * `absent` is a legitimate FIRST-admission fact ONLY when no per-obligation
+ * record exists either; `invalid` proves a prior intent existed and is now
+ * unusable, so it may never be read as "no intent".
+ */
+export type TWLProductExecutableObligationSetIntentState =
+	| { readonly kind: "absent" }
+	| { readonly kind: "invalid"; readonly detail: string }
+	| { readonly kind: "recorded"; readonly intent: TWLProductExecutableObligationSetIntent }
+
+/** The durable complete-intent path for one session, inside the sessions dir. */
+function authorizationSetPath(sessionsDir: string, sessionId: string): string {
+	return path.join(sessionsDir, `${sessionId}.executable-obligation-set.json`)
+}
+
+/** The durable complete set intent for one session, as one of three distinct facts. */
+export function readProductExecutableObligationSetIntentState(
+	sessionsDir: string,
+	sessionId: string,
+): TWLProductExecutableObligationSetIntentState {
+	let raw: string
+	try {
+		raw = readFileSync(authorizationSetPath(sessionsDir, sessionId), "utf8")
+	} catch (error) {
+		if (isMissingFile(error)) return { kind: "absent" }
+		return { kind: "invalid", detail: `the set intent cannot be read (${describe(error)})` }
+	}
+	let parsed: unknown
+	try {
+		parsed = JSON.parse(raw)
+	} catch {
+		return { kind: "invalid", detail: "the set intent is not valid JSON" }
+	}
+	if (parsed === null || typeof parsed !== "object") {
+		return { kind: "invalid", detail: "the set intent is not a JSON object" }
+	}
+	const record = parsed as Record<string, unknown>
+	const recordedSessionId = typeof record.sessionId === "string" ? record.sessionId.trim() : ""
+	if (recordedSessionId.length === 0) {
+		return { kind: "invalid", detail: "the set intent names no session" }
+	}
+	if (recordedSessionId !== sessionId) {
+		// A file present at this path but describing ANOTHER session is either a
+		// namespace collision or corruption. Adopting it would mix two sessions'
+		// authority, so it is refused rather than read.
+		return { kind: "invalid", detail: "the set intent is bound to a different session" }
+	}
+	if (!Array.isArray(record.obligations)) {
+		return { kind: "invalid", detail: "the set intent carries no obligation collection" }
+	}
+	const obligations: TWLProductExecutableObligationSetIntentEntry[] = []
+	const seen = new Set<string>()
+	for (const candidate of record.obligations as unknown[]) {
+		if (candidate === null || typeof candidate !== "object") {
+			return { kind: "invalid", detail: "the set intent carries a malformed obligation" }
+		}
+		const entry = candidate as Record<string, unknown>
+		const itemId = typeof entry.itemId === "string" ? entry.itemId.trim() : ""
+		const oracleDigest = typeof entry.oracleDigest === "string" ? entry.oracleDigest.trim() : ""
+		const contractDigest = typeof entry.contractDigest === "string" ? entry.contractDigest.trim() : ""
+		if (itemId.length === 0 || oracleDigest.length === 0 || contractDigest.length === 0) {
+			return { kind: "invalid", detail: "the set intent carries an incomplete obligation" }
+		}
+		if (seen.has(itemId)) {
+			return { kind: "invalid", detail: `the set intent names obligation "${itemId}" twice` }
+		}
+		seen.add(itemId)
+		obligations.push(Object.freeze({ itemId, oracleDigest, contractDigest }))
+	}
+	return { kind: "recorded", intent: Object.freeze({ sessionId, obligations: Object.freeze(obligations) }) }
+}
+
+/**
+ * ACT-CLINEMM-DEV-02A-C3-C2 (C3-C2, W2/PC05) — WHY a durable intent does NOT
+ * already conserve the requested contract, or `null` when it does.
+ *
+ * The contract is CREATE-ONCE for the set the host FIRST demanded, but the
+ * mandatory set may legitimately GROW: the incumbent extension control admits an
+ * activation that covers the whole recorded set plus O3. So a request is lawful
+ * in exactly two directions and refused in the two others:
+ *
+ *   - SUPERSET (extension) — every recorded obligation is present with the
+ *     SAME oracle and predicate contract, and the request merely ADDS
+ *     obligations. Lawful: the durable intent grows to the union.
+ *   - IDENTICAL (idempotent restoration) — lawful, nothing to write.
+ *   - CONTRACTION — a recorded obligation is MISSING from the request. Refused:
+ *     that is a silently weaker contract.
+ *   - SUBSTITUTION — a shared obligation's oracle or predicate contract differs.
+ *     Refused: a bare name list may never re-authorise a replaced predicate.
+ */
+function describeSetIntentConflict(
+	existing: readonly TWLProductExecutableObligationSetIntentEntry[],
+	requested: readonly TWLProductExecutableObligationSetIntentEntry[],
+): string | null {
+	const requestedById = new Map(requested.map((entry) => [entry.itemId, entry]))
+	for (const entry of existing) {
+		const match = requestedById.get(entry.itemId)
+		// A recorded obligation the request does NOT cover is a CONTRACTION.
+		if (match === undefined) return `the request omits the durable obligation "${entry.itemId}"`
+		if (match.oracleDigest !== entry.oracleDigest) {
+			return `the request pins a different authorized oracle for obligation "${entry.itemId}"`
+		}
+		if (match.contractDigest !== entry.contractDigest) {
+			return `the request pins a different authorized executable predicate for obligation "${entry.itemId}"`
+		}
+	}
+	// Every recorded obligation survived with its contract: an identical request
+	// or a legitimate SUPERSET/extension. Both are lawful.
+	return null
+}
+
+/** Write one intent payload ATOMICALLY: temp sibling, fsync, rename over target. */
+function writeSetIntentAtomically(
+	sessionsDir: string,
+	sessionId: string,
+	obligations: readonly TWLProductExecutableObligationSetIntentEntry[],
+): void {
+	try {
+		mkdirSync(sessionsDir, { recursive: true })
+	} catch (error) {
+		throw new TWLProductExecutableObligationAuthorizationError(
+			`the session data directory is not writable (${describe(error)})`,
+		)
+	}
+	const target = authorizationSetPath(sessionsDir, sessionId)
+	const temporary = `${target}.tmp.${process.pid}`
+	const payload = `${JSON.stringify({ sessionId, obligations })}\n`
+	let fd: number
+	try {
+		fd = openSync(temporary, "wx", 0o600)
+	} catch (error) {
+		throw new TWLProductExecutableObligationAuthorizationError(
+			`the executable authorization set could not be created (${describe(error)})`,
+		)
+	}
+	try {
+		const written = writeSync(fd, payload)
+		if (written !== Buffer.byteLength(payload, "utf8")) {
+			throw new Error(`short write: ${written}/${Buffer.byteLength(payload, "utf8")} bytes`)
+		}
+		fsyncSync(fd)
+	} catch (error) {
+		try {
+			unlinkSync(temporary)
+		} catch {
+			// the temp file is already gone; the original intent is untouched
+		}
+		throw new TWLProductExecutableObligationAuthorizationError(
+			`the executable authorization set could not be written durably (${describe(error)})`,
+		)
+	} finally {
+		closeSync(fd)
+	}
+	// Atomic publish: a crash before this rename leaves the PREVIOUS intent fully
+	// intact and the temp file orphaned, so no partial set ever becomes authority.
+	try {
+		renameSync(temporary, target)
+	} catch (error) {
+		try {
+			unlinkSync(temporary)
+		} catch {
+			// ignore
+		}
+		throw new TWLProductExecutableObligationAuthorizationError(
+			`the executable authorization set could not be published (${describe(error)})`,
+		)
+	}
+}
+
+/**
+ * Establish the COMPLETE durable intent for one session's mandatory executable
+ * authorization set, BEFORE any per-obligation record is written.
+ *
+ * `absent` -> create the set; `recorded` -> converge on an identical contract or
+ * lawfully GROW on a superset (every recorded obligation kept with its SAME
+ * contract), and refuse a contraction or a substitution; `invalid` -> throw,
+ * because an unusable intent may never be replaced. Every write is atomic
+ * (temp + `fsync` + `rename`), so a crash leaves either the previous complete
+ * intent or the new complete intent — never a partial set. Every failure reaches
+ * the caller so the activation is refused rather than proceeding against a
+ * partial contract.
+ */
+export function recordProductExecutableObligationSetIntent(
+	sessionsDir: string,
+	sessionId: string,
+	intent: TWLProductExecutableObligationSetIntent,
+): TWLProductExecutableObligationSetIntent {
+	const sorted = [...intent.obligations].sort((a, b) => (a.itemId < b.itemId ? -1 : a.itemId > b.itemId ? 1 : 0))
+	const request: TWLProductExecutableObligationSetIntent = Object.freeze({ sessionId, obligations: Object.freeze(sorted) })
+	const existing = readProductExecutableObligationSetIntentState(sessionsDir, sessionId)
+	if (existing.kind === "invalid") {
+		throw new TWLProductExecutableObligationAuthorizationError(
+			`the existing set intent for session ${sessionId} is unusable (${existing.detail}) and is never replaced`,
+		)
+	}
+	if (existing.kind === "recorded") {
+		const conflict = describeSetIntentConflict(existing.intent.obligations, request.obligations)
+		if (conflict !== null) {
+			throw new TWLProductExecutableObligationAuthorizationError(
+				`a WEAKER or DIFFERENT executable authorization set was requested for session ${sessionId}: ${conflict}`,
+			)
+		}
+		// Lawful: identical (nothing to write) or a superset (grow the union). The
+		// union is sorted, so the write is deterministic and idempotent.
+		const union = new Map(existing.intent.obligations.map((entry) => [entry.itemId, entry]))
+		for (const entry of request.obligations) union.set(entry.itemId, entry)
+		const merged = [...union.values()].sort((a, b) => (a.itemId < b.itemId ? -1 : a.itemId > b.itemId ? 1 : 0))
+		if (merged.length === existing.intent.obligations.length) return existing.intent
+		writeSetIntentAtomically(sessionsDir, sessionId, merged)
+		return Object.freeze({ sessionId, obligations: Object.freeze(merged) })
+	}
+	writeSetIntentAtomically(sessionsDir, sessionId, sorted)
+	return request
 }
 
 /**

@@ -124,7 +124,9 @@ import {
 	decideProductExecutableObligationRestoration,
 	productExecutableObligationContractDigest,
 	readProductExecutableObligationAuthorizationState,
+	readProductExecutableObligationSetIntentState,
 	recordProductExecutableObligationAuthorization,
+	recordProductExecutableObligationSetIntent,
 } from "./product-executable-obligation-selection"
 import { provisionProductExecutableVerification } from "./product-verification-provisioning"
 import { deriveTwlProgress, unavailableTwlProgress } from "./progress-projection"
@@ -4002,6 +4004,22 @@ export interface TWLStartedSessionAttachInput {
 	 * the activation). Absent, the activation path is byte-for-byte unchanged.
 	 */
 	readonly beforeObligationCommit?: ((position: { readonly itemId: string; readonly index: number }) => void) | undefined
+	/**
+	 * ACT-CLINEMM-DEV-02A-C3-C2 (C3-C2, W1/D03/D04) — THE PER-OBLIGATION
+	 * RECORD-WRITE boundary, injectable.
+	 *
+	 * `beforeObligationCommit` runs AFTER the obligation's durable authorization
+	 * record exists, so it cannot express "the durable write for THIS obligation
+	 * failed before its record existed". This seam runs BEFORE that write and
+	 * after the COMPLETE set intent is already durable, which is exactly the
+	 * fresh-record-write boundary D03/D04 measure.
+	 *
+	 * Same discipline as `beforeObligationCommit`: it grants NO authority, a
+	 * throw produces the incumbent fail-closed classification (dispose the
+	 * binding, refuse the activation), and absent it the path is unchanged
+	 * apart from the intent write that now precedes the record loop.
+	 */
+	readonly beforeObligationRecord?: ((position: { readonly itemId: string; readonly index: number }) => void) | undefined
 }
 
 /**
@@ -4362,6 +4380,61 @@ export async function attachTaskWorkLedgerForStartedSession(
 				)
 				return null
 			}
+			// ACT-CLINEMM-DEV-02A-C3-C2 (C3-C2, W2/F19/F22) — THE DURABLE COMPLETE
+			// INTENT IS THE AUTHORITY OF RECORD FOR THE WHOLE SET.
+			//
+			// The per-obligation records above are a SUBSET witness: an interrupted
+			// admission (F19) or a deleted per-obligation record (F22) leaves fewer
+			// records than the host demanded, and enumerating only them let a
+			// restoration activate against the surviving prefix. The complete intent
+			// record is written BEFORE any per-obligation record, so it survives both
+			// failures and states the WHOLE demanded set. It is READ here and unions
+			// with the enumerated records, so the required set can only grow.
+			//   - `invalid` proves an intent existed and is now unusable: refuse;
+			//   - `recorded` -> every demanded obligation must be covered by this
+			//     activation AND its admitted contract digest must equal the pinned
+			//     one, so a bare NAME list cannot re-authorize a replaced predicate;
+			//   - `absent` -> the legacy shape (no intent ever existed): the
+			//     enumerated records remain the only evidence, exactly as before.
+			const setIntent = readProductExecutableObligationSetIntentState(sessionsDir, sessionId)
+			if (setIntent.kind === "invalid") {
+				requirement.set(sessionId, {
+					required: true,
+					reason: TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER,
+				})
+				Logger.error(
+					`[TWL] refusing to admit session ${sessionId}: its durable executable authorization-set intent cannot be established (${setIntent.detail}); an unusable authority is not an absent authority, so the session must be restored with a readable complete authorization set`,
+				)
+				return null
+			}
+			const demandedObligations =
+				setIntent.kind === "recorded" ? setIntent.intent.obligations.map((entry) => entry.itemId) : []
+			if (setIntent.kind === "recorded") {
+				const admissionByItem = new Map(
+					executableVerificationAdmissions.map((admission) => [admission.itemId, admission]),
+				)
+				for (const entry of setIntent.intent.obligations) {
+					const admission = admissionByItem.get(entry.itemId)
+					// An obligation the durable intent DEMANDS but this activation does
+					// not authorize is an uncovered mandatory obligation.
+					if (admission === undefined) continue
+					// A covered obligation whose admitted predicate/oracle differs from
+					// the pinned contract is a SUBSTITUTION, not the authorized work.
+					if (
+						admission.oracleDigest !== entry.oracleDigest ||
+						productExecutableObligationContractDigest(admission) !== entry.contractDigest
+					) {
+						requirement.set(sessionId, {
+							required: true,
+							reason: TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER,
+						})
+						Logger.error(
+							`[TWL] refusing to admit session ${sessionId}: the durable authorization-set intent pins a different oracle or executable predicate for obligation "${entry.itemId}" than this activation admits; a replaced predicate cannot be re-authorized`,
+						)
+						return null
+					}
+				}
+			}
 			// A durable authorization record exists ONLY because a host-authorized
 			// executable obligation was admitted for that identity, so an uncovered
 			// record is an obligation the host DEMANDED and this activation cannot
@@ -4369,7 +4442,8 @@ export async function attachTaskWorkLedgerForStartedSession(
 			// the item into the ledger. B3 leaves exactly that shape (record written,
 			// item never committed), and treating it as "not owed" because the item
 			// is absent would turn a failed commit into a silent withdrawal.
-			const uncoveredMandatoryObligations = durableSet.itemIds.filter((itemId) => !coveredByThisActivation.has(itemId))
+			const requiredObligations = [...new Set([...durableSet.itemIds, ...demandedObligations])]
+			const uncoveredMandatoryObligations = requiredObligations.filter((itemId) => !coveredByThisActivation.has(itemId))
 			if (uncoveredMandatoryObligations.length > 0) {
 				requirement.set(sessionId, {
 					required: true,
@@ -4630,10 +4704,71 @@ export async function attachTaskWorkLedgerForStartedSession(
 		// demanded for.
 		if (pluralExecutableObligationSpecs !== undefined && executableVerificationAdmissions.length > 0) {
 			if (binding === null) return null
+			// ACT-CLINEMM-DEV-02A-C3-C2 (C3-C2, W1/W2, F19) — THE DURABLE COMPLETE
+			// INTENT IS ESTABLISHED BEFORE ANY PER-OBLIGATION RECORD.
+			//
+			// This is the PERSISTENCE LINEARIZATION POINT of the mandatory
+			// authorization contract. Before this write, a failure is an unaccepted
+			// fresh admission: nothing partial is durable, so nothing can be
+			// restored into a weaker contract. At and after this write, the WHOLE
+			// demanded set is durable, so an interruption between per-obligation
+			// records (F19) or the deletion of one of them (F22) can no longer
+			// shrink the trusted set: a restoration unions the intent with the
+			// surviving records and refuses anything it cannot cover.
+			//
+			// The intent carries each obligation's pinned oracle AND predicate
+			// contract, so it can only ever REQUIRE work — a bare obligation name
+			// list cannot re-authorize a replaced predicate or oracle.
+			try {
+				recordProductExecutableObligationSetIntent(sessionsDir, sessionId, {
+					sessionId,
+					obligations: executableVerificationAdmissions.map((admission) => ({
+						itemId: admission.itemId,
+						oracleDigest: admission.oracleDigest,
+						contractDigest: productExecutableObligationContractDigest(admission),
+					})),
+				})
+			} catch (error) {
+				const detail = error instanceof Error ? error.message : String(error)
+				requirement.set(sessionId, {
+					required: true,
+					reason: TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER,
+				})
+				Logger.error(
+					`[TWL] refusing to admit session ${sessionId}: the host's complete mandatory executable authorization set could not be recorded durably (${detail})`,
+				)
+				disposeTaskWorkLedgerBinding(sessionId)
+				throw new Error(
+					`the host's complete mandatory executable authorization set could not be recorded durably (${detail})`,
+				)
+			}
 			/** Position of the obligation whose commitment is about to be attempted. */
 			let commitPosition = 0
 			for (const admission of executableVerificationAdmissions) {
 				const recordScope = executableObligationRecordScope(sessionId, admission.itemId)
+				// ACT-CLINEMM-DEV-02A-C3-C2 (C3-C2, W1/D03/D04) — THE PER-OBLIGATION
+				// RECORD-WRITE BOUNDARY, INJECTABLE.
+				//
+				// The incumbent `beforeObligationCommit` seam runs AFTER this record
+				// exists, so it cannot express "the durable write for THIS obligation
+				// failed before its record existed". This seam runs BEFORE the write,
+				// which is exactly the fresh-record-write boundary D03/D04 measure.
+				try {
+					input.beforeObligationRecord?.({ itemId: admission.itemId, index: commitPosition })
+				} catch (error) {
+					const detail = error instanceof Error ? error.message : String(error)
+					requirement.set(sessionId, {
+						required: true,
+						reason: TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER,
+					})
+					Logger.error(
+						`[TWL] refusing to admit session ${sessionId}: the durable authorization record for the host-authorized executable obligation "${admission.itemId}" could not be written (${detail}); the complete intent is durable, so the partial state must not activate`,
+					)
+					disposeTaskWorkLedgerBinding(sessionId)
+					throw new Error(
+						`the host-authorized executable obligation "${admission.itemId}" could not be recorded durably (${detail})`,
+					)
+				}
 				try {
 					recordProductExecutableObligationAuthorization(sessionsDir, recordScope, {
 						itemId: admission.itemId,
