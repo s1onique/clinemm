@@ -142,4 +142,3 @@ concern, not repaired here (packaging requires explicit operator instruction).
 authority for the positive workload (or an explicit, authorized discharge path),
 which is what C3-G10 requires — then re-execute this fixture and the adversarial
 corpus unchanged.
-

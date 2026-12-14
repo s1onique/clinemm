@@ -1,0 +1,120 @@
+{
+  "actId": "ACT-CLINEMM-DEV-02A-C3-C1",
+  "gates": [
+    {
+      "id": "C3C1-G01_ENTRY_AND_KERNEL_RECONCILIATION",
+      "disposition": "PASS",
+      "evidence": "HEAD 362ef0891 / tree 4b43866 match the authorized entry identity; the gitignored task-work-ledger.js rebuilt from the committed Elm sources to the identical sha256 fc5308ac...f91751"
+    },
+    {
+      "id": "C3C1-G02_EXPECTED_TASK_QUALIFICATION_HOLD",
+      "disposition": "PASS",
+      "evidence": "Q01: 3 obligations / 2 verified / 1 attested / 0 outstanding with qualificationEvidence=null yields hold_parent_completion + executable_qualification_unproven"
+    },
+    {
+      "id": "C3C1-G03_INCUMBENT_TASK_QUALIFICATION_REACHABILITY",
+      "disposition": "PASS",
+      "evidence": "Q04 + W1.4: bindLocalQualificationToCommittedRequirement -> runLocalWorkingCopyQualification -> consumeBoundLocalQualification and the production gate taskWorkLedgerCompletionGate both reach a passing authority"
+    },
+    {
+      "id": "C3C1-G04_REAL_TASK_QUALIFICATION_EVIDENCE",
+      "disposition": "PASS",
+      "evidence": "recorded authority: predicateId c3c1.task-qualification.aggregation.v1, producer clinemm.task-work-ledger.local-working-copy.v1, scope local-working-copy, invocationId a real CommandJobManager job id, outcome pass"
+    },
+    {
+      "id": "C3C1-G05_POSITIVE_THREE_OBLIGATION_COMPLETION",
+      "disposition": "PASS",
+      "evidence": "W1.4 observes kernel effect authorize_parent_completion with 3/2/1/0 unchanged; Q04 observes the incumbent gate admitting completion (gateHold=null)"
+    },
+    {
+      "id": "C3C1-G06_QUALIFICATION_COMPOSITION_CONTROLS",
+      "disposition": "PASS",
+      "evidence": "Q01-Q11 all executed; 11/11 pass"
+    },
+    {
+      "id": "C3C1-G07_PRE_RECORD_INTERRUPTION_CONSERVATION",
+      "disposition": "NOT_EXECUTED",
+      "evidence": "the F19 pre-record interruption counterexamples were not constructed in this session"
+    },
+    {
+      "id": "C3C1-G08_DELETED_RECORD_CONSERVATION",
+      "disposition": "NOT_EXECUTED",
+      "evidence": "the F22 deleted-authorization-record counterexample was not constructed in this session"
+    },
+    {
+      "id": "C3C1-G09_CAUSAL_ENUMERATION_REFUSAL",
+      "disposition": "NOT_EXECUTED",
+      "evidence": "the F18 enumeration witness was not strengthened to observe the intended enumeration failure"
+    },
+    {
+      "id": "C3C1-G10_EXACT_NAMESPACE_CONSERVATION",
+      "disposition": "NOT_EXECUTED",
+      "evidence": "the F20 suffix-shaped session identity discriminator was not added"
+    },
+    {
+      "id": "C3C1-G11_COMMITMENT_FAILURE_CONSERVATION",
+      "disposition": "NOT_EXECUTED",
+      "evidence": "the commitment-failure taxonomy was not exercised"
+    },
+    {
+      "id": "C3C1-G12_STALE_PRECONSUMPTION_RECEIPT_REFUSAL",
+      "disposition": "NOT_EXECUTED",
+      "evidence": "A08-C1 was not added"
+    },
+    {
+      "id": "C3C1-G13_DEPENDENT_USE_INVALIDATION",
+      "disposition": "PARTIAL",
+      "evidence": "Q07 witnesses task-level staleness after a committed subject mutation; A09-C1 dependent-use invalidation was not added"
+    },
+    {
+      "id": "C3C1-G14_ACTUAL_RECEIPT_REPLAY_CONSERVATION",
+      "disposition": "PARTIAL",
+      "evidence": "Q10 conserves evidence and authority across repeated evaluation; exact-receipt replay through the consumer (A13-C1) was not added"
+    },
+    {
+      "id": "C3C1-G15_GENUINE_TASK_QUALIFICATION_POSITIVE_CONTROL",
+      "disposition": "PASS",
+      "evidence": "the positive control is now an executed task-level qualification (Q04/W1.4), not a claim"
+    },
+    {
+      "id": "C3C1-G16_KERNEL_PROTOCOL_COMPATIBILITY",
+      "disposition": "PARTIAL",
+      "evidence": "the freshly built kernel carries the executable_verification vocabulary and the fixture keeps assuranceRequirement=executable_verification; no negative witness for an unknown assurance value was added"
+    },
+    {
+      "id": "C3C1-G17_GENERATED_ARTIFACT_FRESHNESS",
+      "disposition": "PARTIAL",
+      "evidence": "rebuild reproducibility binds the loaded artifact to the committed sources; no source-level packaging freshness gate was implemented"
+    },
+    {
+      "id": "C3C1-G18_C1_C2_C3_REGRESSION_CONSERVATION",
+      "disposition": "PASS",
+      "evidence": "8 predecessor suites executed: 107 tests passed, 0 failed"
+    },
+    {
+      "id": "C3C1-G19_UNCONTAMINATED_BASELINE_COMPARISON",
+      "disposition": "NOT_EXECUTED",
+      "evidence": "no isolated entry-source subject was materialized for a genuine ENTRY vs FINAL comparison"
+    },
+    {
+      "id": "C3C1-G20_CANONICAL_TYPECHECK",
+      "disposition": "PENDING_RECORDED_BELOW",
+      "evidence": "bun x tsc --noEmit"
+    },
+    {
+      "id": "C3C1-G21_PATCH_AND_EVIDENCE_HYGIENE",
+      "disposition": "PENDING_RECORDED_BELOW",
+      "evidence": "commit + patch hygiene over the delivered range"
+    },
+    {
+      "id": "C3C1-G22_OPERATOR_AND_STASH_CONSERVATION",
+      "disposition": "PASS",
+      "evidence": "both protected stashes intact (daf01-wip, durable-job-observation-01-correction-02); no operator change modified outside the ACT-owned test file and evidence directory"
+    },
+    {
+      "id": "C3C1-G23_FINALIZATION_AND_BACKGROUND_SETTLEMENT",
+      "disposition": "PENDING_RECORDED_BELOW",
+      "evidence": "delivery commit and background drain"
+    }
+  ]
+}
