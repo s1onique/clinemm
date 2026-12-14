@@ -71,10 +71,13 @@ const FOREIGN_EPOCH = 3
 
 const BARRIER = "barrier-ieef-fidelity-9"
 
-// Safe, distinguishable decision values. They are NOT provider payloads,
-// prompt text, command output or credentials.
-const SAFE_HELD_REASON = "pending_prompt_authority_unknown"
-const SAFE_AUTHORIZED_REASON = "all_conjuncts_satisfied"
+// Safe, distinguishable decision values. They are the INCUMBENT producer's
+// own codes — one Elm `holdReasons` code (`Authority.holdReasonName`) and the
+// Elm `authorize` reason the runtime returns when the hold list is empty.
+// They are NOT arbitrary tokens: the export projects a reason against a CLOSED
+// vocabulary, not against an identifier grammar.
+const SAFE_HELD_REASON = "pending_prompt"
+const SAFE_AUTHORIZED_REASON = "no_hold_reasons"
 const SAFE_MARKER_SESSION = "session-ieef-marker"
 const SAFE_MARKER_TASK = "task-ieef-marker"
 
@@ -510,6 +513,72 @@ describe("IEEF-01 — the recorder-to-ZIP evidence fidelity", () => {
 			},
 		})
 
+		// --- THE PRE-CORRECTION REASON GRAMMAR ---------------------------
+		// The pre-correction projection accepted any value satisfying this
+		// IDENTIFIER grammar. Every synthetic credential below satisfies it,
+		// which is precisely the P0: an arbitrary alphanumeric PASSWORD and an
+		// underscore-prefixed TOKEN are well-formed identifiers, so an
+		// arbitrary credential could leave the host under an ALLOWED key.
+		const PRE_CORRECTION_REASON_GRAMMAR = /^[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*$/
+		const SYNTHETIC_PASSWORD = "correcthorsebatterystaple"
+		// The `ghp_` prefix is the GitHub token convention and the body is
+		// deliberately a synthetic placeholder: the value must be SHAPED like
+		// a credential (so the pre-correction grammar accepts it) without
+		// matching a real-credential detector, so the repository's own
+		// pre-commit secret scan stays armed.
+		const SYNTHETIC_GITHUB_TOKEN = "ghp_SYNTHETICTOKENVALUE"
+		const SYNTHETIC_AWS_ACCESS_KEY = "AKIAIOSFODNN7EXAMPLE"
+		for (const credentialShaped of [SYNTHETIC_PASSWORD, SYNTHETIC_GITHUB_TOKEN, SYNTHETIC_AWS_ACCESS_KEY]) {
+			expect(PRE_CORRECTION_REASON_GRAMMAR.test(credentialShaped)).toBe(true)
+		}
+
+		// Each credential-shaped value is stamped into BOTH reason slots the
+		// coordinator can write: the decision reason and the detail reason.
+		for (const credentialShaped of [SYNTHETIC_PASSWORD, SYNTHETIC_GITHUB_TOKEN, SYNTHETIC_AWS_ACCESS_KEY]) {
+			recordCompletionIncident({
+				stage: "completion_authority",
+				outcome: "withheld",
+				sessionId: SESSION,
+				taskId: TASK,
+				epoch: EPOCH,
+				barrierId: BARRIER,
+				predicates: { elmDecision: "hold", elmReason: credentialShaped },
+				detail: { holdReason: credentialShaped },
+			})
+		}
+
+		// The INCUMBENT FAILURE path: `elmReason` carries the RAW ERROR
+		// MESSAGE (`reason: err instanceof Error ? err.message : String(err)`)
+		// while `elmClassification` is the bounded classification. Only the
+		// classified decision may be exported.
+		const FAILURE_MESSAGE = `kernel decode failed: password=${SYNTHETIC_PASSWORD} token=${SYNTHETIC_GITHUB_TOKEN} key=${SYNTHETIC_AWS_ACCESS_KEY}`
+		recordCompletionIncident({
+			stage: "completion_authority",
+			outcome: "failed",
+			sessionId: SESSION,
+			taskId: TASK,
+			epoch: EPOCH,
+			barrierId: BARRIER,
+			predicates: {
+				elmDecision: "failure",
+				elmClassification: "elm_authority_kernel_error",
+				elmReason: FAILURE_MESSAGE,
+			},
+		})
+
+		// A LEGITIMATE completion reason travels beside them, so the witness
+		// proves availability is CONSERVED, not traded away for privacy.
+		recordCompletionIncident({
+			stage: "completion_authority",
+			outcome: "withheld",
+			sessionId: SESSION,
+			taskId: TASK,
+			epoch: EPOCH,
+			barrierId: BARRIER,
+			predicates: { elmDecision: "hold", elmReason: "scheduled_continuation" },
+			detail: { holdReason: "unresolved_containment_failure" },
+		})
+
 		const { zipPath, records } = await exportAndReopen()
 
 		// THE ADVERSARIAL ASSERTION: the sensitive values reach NO member of
@@ -535,6 +604,12 @@ describe("IEEF-01 — the recorder-to-ZIP evidence fidelity", () => {
 			expect(combined).not.toContain(SENSITIVE_CREDENTIAL)
 			expect(combined).not.toContain(SENSITIVE_PATH)
 			expect(combined).not.toContain("LEAKEDCREDENTIALVALUE")
+			// The credential-shaped values that satisfied the PRE-CORRECTION
+			// grammar are absent from EVERY member of the real archive.
+			expect(combined).not.toContain(SYNTHETIC_PASSWORD)
+			expect(combined).not.toContain(SYNTHETIC_GITHUB_TOKEN)
+			expect(combined).not.toContain(SYNTHETIC_AWS_ACCESS_KEY)
+			expect(combined).not.toContain(FAILURE_MESSAGE)
 		} finally {
 			rmSync(out, { recursive: true, force: true })
 		}
@@ -562,6 +637,36 @@ describe("IEEF-01 — the recorder-to-ZIP evidence fidelity", () => {
 		expect(predicates?.heldObligation).toBe(false)
 		expect(predicates?.unresolvedContainmentFailureCount).toBe(0)
 		expect(detail?.holdReason).toBe("unresolved_containment_failure")
+
+		// --- THE FAILURE PATH ------------------------------------------
+		// The bounded CLASSIFICATION is preserved...
+		const failed = authorityOf(records, "failed")
+		expect(failed).toBeDefined()
+		const failedPredicates = failed?.predicates as Record<string, unknown> | undefined
+		expect(failedPredicates?.elmClassification).toBe("elm_authority_kernel_error")
+		// ...and the arbitrary failure MESSAGE is never exported as a reason:
+		// `elmReason` is stamped by the HOLD producer only, so the failure
+		// path cannot export its error text through it.
+		expect(Object.hasOwn(failedPredicates ?? {}, "elmReason")).toBe(false)
+
+		// Every credential-shaped reason record is OMITTED — not coerced and
+		// not truncated into a neighbouring fact.
+		const credentialShapedRecords = records.filter((record) => {
+			const recordPredicates = record.predicates as Record<string, unknown> | undefined
+			return [SYNTHETIC_PASSWORD, SYNTHETIC_GITHUB_TOKEN, SYNTHETIC_AWS_ACCESS_KEY].some(
+				(value) => recordPredicates?.elmReason === value,
+			)
+		})
+		expect(credentialShapedRecords).toHaveLength(0)
+
+		// --- LEGITIMATE REASONS REMAIN AVAILABLE -----------------------
+		// The privacy tightening costs no fidelity: a real Elm hold reason and
+		// a real C10 detail reason both survive the same archive write.
+		const legitimate = records.filter(
+			(record) => (record.predicates as Record<string, unknown> | undefined)?.elmReason === "scheduled_continuation",
+		)
+		expect(legitimate).toHaveLength(1)
+		expect((legitimate[0]?.detail as Record<string, unknown> | undefined)?.holdReason).toBe("unresolved_containment_failure")
 	})
 
 	/**
@@ -578,8 +683,11 @@ describe("IEEF-01 — the recorder-to-ZIP evidence fidelity", () => {
 	 */
 	it("C1-W1 — a same-task different-epoch record is EXCLUDED by the incumbent selection", async () => {
 		const OTHER_EPOCH = EPOCH + 1
-		const THIS_EPOCH_MARKER = "this_epoch_reason_marker"
-		const OTHER_EPOCH_MARKER = "other_epoch_reason_marker"
+		// Distinct LEGITIMATE reason codes discriminate the EPOCH axis: a
+		// reason is projected only from its closed vocabulary, so the marker
+		// must be a code the incumbent producer can actually emit.
+		const THIS_EPOCH_MARKER = "pending_prompt"
+		const OTHER_EPOCH_MARKER = "running_background_job"
 
 		// THIS epoch — the subject's own execution.
 		recordCompletionIncident({

@@ -375,7 +375,7 @@ import {
 import { getHepCompactionShadowAvailability } from "./hep-compaction-shadow"
 import { getHepTwlAllocationShadowAvailability } from "./hep-twl-allocation-shadow"
 import { projectMbtRecord, projectStagnationDecisionSnapshot } from "./incident-evidence-mbt-facts"
-import { safeTurnPhase } from "./incident-evidence-privacy"
+import { LEGITIMATE_TURN_PHASES, safeTurnPhase } from "./incident-evidence-privacy"
 import type {
 	AutomaticIncidentSealedEvidence,
 	SealedEvidenceAvailability,
@@ -1066,19 +1066,108 @@ const CIFR_ELM_CLASSIFICATION_VOCABULARY: ReadonlySet<string> = new Set<string>(
 ])
 
 /**
- * A bounded REASON token.
+ * The CLOSED safe REASON vocabularies.
  *
- * The incumbent reason codes are identifier tokens (`unresolved_containment_failure`,
- * `pending_prompt_authority_unknown`, `deferred_continuation`,
- * `holdReasons_missing_or_wrong_type`, `none`, ...). The grammar accepts exactly
- * that shape and nothing that could carry free-form content: no whitespace, no
- * quotes, no slashes, no dots, no hyphens, no colons, no `=` or `+` — so a
- * prompt, a URL, a filesystem path, a JWT, a base64 blob, a JSON fragment or an
- * `sk-` credential can never satisfy it. A token must contain at least one
- * letter, so a numeric blob is not a reason either.
+ * WHY IDENTIFIER SYNTAX IS NOT ENOUGH
+ * -----------------------------------
+ * The first C1 repair bounded a reason to an IDENTIFIER grammar
+ * (`/^[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*$/`). That grammar says nothing
+ * about MEANING. A synthetic alphanumeric password
+ * (`correcthorsebatterystaple`), a GitHub-style token
+ * (`ghp_SYNTHETICTOKENVALUE`) and an AWS-style access key
+ * (`AKIAIOSFODNN7EXAMPLE`) are all well-formed identifiers, so an
+ * underscore-prefixed credential and an arbitrary password both satisfied the
+ * grammar and could leave the extension host under an ALLOWED reason key.
+ *
+ * SYNTAX IS NOT SEMANTIC SAFETY. Each reason field is therefore projected
+ * against the CLOSED vocabulary its own incumbent producer stamps, and a value
+ * that the incumbent cannot produce is OMITTED.
+ *
+ * `CIFR_COMPLETION_AUTHORITY_REASON_VOCABULARY` is the Elm completion-authority
+ * reason contract: the `hold` reason is one of the Elm `holdReasons` codes, the
+ * `authorize` reason is `no_hold_reasons`, and the coordinator's own
+ * continuation / hold-path codes are `deferred_continuation`,
+ * `observation_unavailable`, `unresolved_containment_failure` and `none`.
+ *
+ * The runtime's FAILURE reasons (`err.message`, `String(err)`, a provider
+ * response body, a decode error detail) are deliberately NOT members: a
+ * failure is represented by its bounded `elmClassification`, never by free-form
+ * failure text, so nothing an error message can carry is projected as a reason.
  */
-const CIFR_REASON_TOKEN_PATTERN = /^[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*$/
-const CIFR_REASON_TOKEN_MAX_LENGTH = 80
+const CIFR_COMPLETION_AUTHORITY_REASON_VOCABULARY: ReadonlySet<string> = new Set<string>([
+	// The Elm `holdReasons` vocabulary, exactly as `Authority.holdReasonName`
+	// encodes it (`apps/vscode/elm/completion-authority/src/Authority.elm`).
+	"active_run",
+	"pending_prompt",
+	"running_background_job",
+	"scheduled_continuation",
+	"unconsumed_terminal_observation",
+	// The Elm `authorize` reason.
+	"no_hold_reasons",
+	// The coordinator's own hold / continuation reason codes.
+	"deferred_continuation",
+	"none",
+	"observation_unavailable",
+	"unresolved_containment_failure",
+])
+
+/**
+ * The CLOSED vocabulary of the C10 completion-attempt hold reasons.
+ *
+ * Every value is stamped literally by `sdk-session-event-coordinator.ts`
+ * (`c10HoldReason`, the containment holds) or by the manual capture path
+ * (`operator_reported`).
+ */
+const CIFR_COMPLETION_HOLD_REASON_VOCABULARY: ReadonlySet<string> = new Set<string>([
+	"held_obligation",
+	"none",
+	"operator_reported",
+	"outstanding_autonomous_work",
+	"owner_still_running",
+	"suppress_originating_completion",
+	"unrecoverable_settled_observation",
+	"unresolved_containment_failure",
+])
+
+/**
+ * The CLOSED vocabulary of the completion COMMIT origins.
+ *
+ * The deferred path stamps `deferred_continuation`; the phase-boundary export
+ * source stamps a turn phase it has ALREADY validated against the incumbent
+ * closed `LEGITIMATE_TURN_PHASES` set, which this vocabulary REUSES rather than
+ * re-declaring.
+ */
+const CIFR_COMPLETION_COMMIT_ORIGIN_VOCABULARY: ReadonlySet<string> = new Set<string>([
+	"deferred_continuation",
+	...LEGITIMATE_TURN_PHASES,
+])
+
+/**
+ * The CLOSED vocabulary of a PRESERVED PREVIOUS hold reason.
+ *
+ * The coordinator stamps `preservedPreviousReason: preservedReason ?? "none"`,
+ * where `preservedReason` is the previous barrier marker's own closed
+ * `DeferredCompletionBarrierReason`.
+ */
+const CIFR_COMPLETION_PRESERVED_PREVIOUS_REASON_VOCABULARY: ReadonlySet<string> = new Set<string>([
+	"delivery_rejected",
+	"none",
+	"observation_unavailable",
+	"stalled_no_progress",
+])
+
+/**
+ * The vocabulary each reason field is projected against.
+ *
+ * A field with no entry is NEVER projected: a reason slot is not a free-text
+ * slot, so an unknown reason field cannot smuggle content by omission.
+ */
+const CIFR_REASON_VOCABULARIES: ReadonlyMap<string, ReadonlySet<string>> = new Map<string, ReadonlySet<string>>([
+	["elmReason", CIFR_COMPLETION_AUTHORITY_REASON_VOCABULARY],
+	["holdReason", CIFR_COMPLETION_HOLD_REASON_VOCABULARY],
+	["preservedPreviousReason", CIFR_COMPLETION_PRESERVED_PREVIOUS_REASON_VOCABULARY],
+	["commitOrigin", CIFR_COMPLETION_COMMIT_ORIGIN_VOCABULARY],
+])
 
 /**
  * A bounded OPAQUE IDENTITY token (an epoch label, not free text).
@@ -1089,12 +1178,18 @@ const CIFR_REASON_TOKEN_MAX_LENGTH = 80
 const CIFR_IDENTITY_TOKEN_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_.:-]*$/
 const CIFR_IDENTITY_TOKEN_MAX_LENGTH = 128
 
-/** Whether a value is a bounded reason token. */
-function isCifrReasonToken(value: unknown): value is string {
-	if (typeof value !== "string" || value.length === 0 || value.length > CIFR_REASON_TOKEN_MAX_LENGTH) {
+/**
+ * Whether a value is a member of its field's CLOSED safe reason vocabulary.
+ *
+ * Membership — not grammar — is the safety property: an arbitrary alphanumeric
+ * password or a credential-shaped identifier is not a reason code the
+ * incumbent producer can emit, so it is never forwarded.
+ */
+function cifrValueFitsReasonVocabulary(key: string, value: unknown): value is string {
+	if (typeof value !== "string") {
 		return false
 	}
-	return CIFR_REASON_TOKEN_PATTERN.test(value)
+	return CIFR_REASON_VOCABULARIES.get(key)?.has(value) === true
 }
 
 /** Whether a value is a bounded opaque identity token. */
@@ -1112,7 +1207,7 @@ function isCifrIdentityToken(value: unknown): value is string {
  * type, so `false` and `0` survive as themselves while a coerced string or a
  * structured value never does.
  */
-function cifrValueFitsDomain(domain: CifrScalarDomain, value: unknown): value is string | number | boolean {
+function cifrValueFitsDomain(key: string, domain: CifrScalarDomain, value: unknown): value is string | number | boolean {
 	switch (domain) {
 		case "boolean":
 			return typeof value === "boolean"
@@ -1126,7 +1221,7 @@ function cifrValueFitsDomain(domain: CifrScalarDomain, value: unknown): value is
 		case "classification":
 			return typeof value === "string" && CIFR_ELM_CLASSIFICATION_VOCABULARY.has(value)
 		case "reason":
-			return isCifrReasonToken(value)
+			return cifrValueFitsReasonVocabulary(key, value)
 		case "identity":
 			return isCifrIdentityToken(value)
 	}
@@ -1229,7 +1324,7 @@ function pickCifrBoundedScalars(
 		// `null`, `undefined`, a structured value and a value outside the
 		// key's declared domain are all NOT forwarded: the projection never
 		// carries free-form content and never carries a corrupt cardinality.
-		if (cifrValueFitsDomain(domain, value)) {
+		if (cifrValueFitsDomain(key, domain, value)) {
 			out[key] = value
 		}
 	}
@@ -2153,6 +2248,17 @@ function collectLiveEvidenceInventory(
 			// forwarded with its own value; a key it never stamped stays
 			// ABSENT. The three are never collapsed.
 			const predicates = pickCifrBoundedScalars(r.predicates, CIFR_PREDICATE_DOMAINS)
+			// ACT-CLINEMM-INCIDENT-EVIDENCE-EXPORT-FIDELITY-01-C1 (P0):
+			// The runtime's FAILURE branch carries an ARBITRARY ERROR MESSAGE
+			// in `reason` (`err instanceof Error ? err.message : String(err)`) —
+			// a provider response body, a workspace path or a credential
+			// fragment. The PRODUCER CONTRACT, not the value's shape, is what
+			// decides: a `hold` / `authorize` reason is a bounded decision code,
+			// a `failure` reason is error text. So a failure contributes its
+			// bounded `elmClassification` and NEVER its free-form message.
+			if (predicates.elmDecision === "failure") {
+				delete predicates.elmReason
+			}
 			if (Object.keys(predicates).length > 0) {
 				envelope.predicates = predicates
 			}
