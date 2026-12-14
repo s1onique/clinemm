@@ -666,6 +666,57 @@ export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 		dogfoodOnly: false,
 	},
 	{
+		/**
+		 * ACT-CLINEMM-DEV-02B-02 (W3.2/W3.4/W4) — THE DELIVERED capability itself:
+		 * TRUSTED CAPABILITY-SET SELECTION for product executable obligations.
+		 *
+		 * WHAT IT IS. `resolveProductExecutableObligationsActivation` is the
+		 * production composition that turns the operator's EXPLICIT capability
+		 * selection (`CLINEMM_TWL_LOCAL_QUALIFICATION=<id>[,<id>]`, closed catalog
+		 * identities only) plus the incumbent mandate into the authorized
+		 * executable-obligation SET the real `VscodeSessionHost.create` caller
+		 * supplies to the incumbent plural attach ingress
+		 * (`executableObligations`).
+		 *
+		 * WHY `DOGFOOD_DEFAULT_ON_QUALIFIED` AND NOT `DOGFOOD_DEFAULT_ON`. It is
+		 * authority-bearing: a committed executable obligation holds completion
+		 * until an independently produced receipt settles it. So it is ON in
+		 * dogfood and OFF in stable, and it keeps its OWN qualified operating
+		 * mode:
+		 *
+		 *   - REACHABLE, NEVER AUTHORITATIVE. `DOGFOOD_PROFILE` activates the
+		 *     RESOLVER; it never selects a capability. With NO explicit selection
+		 *     the composition delegates to the incumbent SINGULAR producer, so an
+		 *     ordinary dogfood launch still provisions exactly the one incumbent
+		 *     obligation and the new `extension-typecheck` capability stays
+		 *     OPT-IN. That is the `EXPLICIT_TRUSTED_CAPABILITY_SELECTION` policy
+		 *     this ACT requires, and it is why the new capability never lands on
+		 *     an unrelated task or an unsupported repository.
+		 *   - The mandate is still separate (VEDD-01): a selection alone imposes
+		 *     nothing, and an explicit `=0` still wins.
+		 *   - The set is conserved COMPLETELY or refused: a malformed selection,
+		 *     an unknown or duplicate identity, or a selected capability this
+		 *     workspace does not carry refuses activation instead of silently
+		 *     contracting the mandatory set.
+		 *   - The stable/SDK default is UNCHANGED: no new mandatory capability
+		 *     (`SDK_DEFAULT=NO_NEW_MANDATORY_CAPABILITY`).
+		 */
+		id: "twl-trusted-capability-set-selection",
+		label: "TWL trusted capability-set selection for executable obligations (execution authority)",
+		classification: "DOGFOOD_DEFAULT_ON_QUALIFIED",
+		behaviour: "CHANGES",
+		authorityImpact: "SECURITY_OR_AUTHORITY",
+		// The SELECTION channel is the incumbent operator switch, shared with
+		// `twl-local-qualification-selection` on purpose: it is ONE closed
+		// catalog selector, not a second environment-variable family.
+		overrideEnvVar: "CLINEMM_TWL_LOCAL_QUALIFICATION",
+		stableDefault: false,
+		dogfoodDefault: true,
+		dogfoodOnly: false,
+		justification:
+			"ACT-CLINEMM-DEV-02B-02 (W3.2/W3.4): ENABLED AS THE DOGFOOD PROFILE DEFAULT, and QUALIFIED. Enabling it makes the RESOLVER reachable in dogfood; it does NOT select a capability and does NOT impose one. The qualified operating mode is preserved verbatim: (1) the mandate is a separate decision, so a selection alone imposes no obligation; (2) the catalog is CLOSED host data — the operator may only NAME entries, never supply an executable, argument vector, working directory or deadline; (3) with no explicit selection the composition delegates to the incumbent SINGULAR producer, so the stable/SDK default gains NO new mandatory capability and an ordinary dogfood launch is unchanged; (4) the authorized set is conserved COMPLETELY or the activation is refused, so a malformed, unknown, duplicate or inapplicable member can never silently contract the mandatory set; (5) an explicit operator override still wins over the profile default.",
+	},
+	{
 		// ACT-CLINEMM-DOGFOOD-ENGINEERING-CARRIER-ACTIVATION-01 (DECA-01) — the
 		// DELIVERED capability itself.
 		//

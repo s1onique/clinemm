@@ -101,9 +101,16 @@ import {
 // It composes the obligation SPEC from the operator's explicit mandate plus the
 // closed host check catalog, so the REAL session-creation caller supplies the
 // input the qualified attach API requires instead of leaving it to test harnesses.
+//
+// ACT-CLINEMM-DEV-02B-02 (W3.2/W4) — THE PLURAL PRODUCER. The singular producer
+// above is conserved verbatim as the NO-SELECTION branch of the plural
+// composition, so every established configuration still yields exactly one
+// obligation. The plural composition adds the operator's EXPLICIT capability-set
+// selection (`CLINEMM_TWL_LOCAL_QUALIFICATION=a,b`), which is the only way a
+// second mandatory capability becomes reachable from this real caller.
 import {
-	assertProductExecutableObligationProvisioning,
-	resolveProductExecutableObligationActivation,
+	assertProductExecutableObligationsProvisioning,
+	resolveProductExecutableObligationsActivation,
 } from "./task-work-ledger/product-executable-obligation-selection"
 import { createRuntimeObservationAuthority } from "./task-work-ledger/runtime-evidence-authority"
 import { attachTaskWorkLedgerForStartedSession } from "./task-work-ledger/session-host"
@@ -592,20 +599,40 @@ export class VscodeSessionHost implements SdkSessionHost {
 				// explicit `CLINEMM_TWL_EXECUTABLE_QUALIFICATION` mandate plus the
 				// closed host check catalog. Without an explicit mandate the spec
 				// is absent and every incumbent behaviour is preserved exactly.
-				const executableObligationActivation = resolveProductExecutableObligationActivation({
+				// ACT-CLINEMM-DEV-02B-02 (W3.2/W4) — THE PLURAL CAPABILITY-SET
+				// COMPOSITION at the REAL session-creation boundary.
+				//
+				// It is the successor of the singular call above, not a second
+				// parallel ingress: with NO explicit capability selection it
+				// delegates to the singular composition, so every established
+				// configuration (operator mandate, VEDD-01 dogfood default, no
+				// mandate at all, inapplicable repository) resolves EXACTLY the
+				// same decision and the same provenance as before. Only an
+				// operator's explicit capability SET reaches the plural branch,
+				// and every member of it still goes through the incumbent
+				// `admitProductExecutableObligation` and the incumbent plural
+				// attach ingress (`executableObligations`).
+				const executableObligationsActivation = resolveProductExecutableObligationsActivation({
 					workspaceRoots: inputWithRemoteConfig.config.cwd ? [inputWithRemoteConfig.config.cwd] : undefined,
 				})
 				// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04 (DEV-04
 				// FINAL, F2) — MANDATORY WORK MUST NOT SILENTLY DISAPPEAR.
 				//
-				// Omitting `executableObligation` is only lawful when NO obligation
+				// Omitting the obligation input is only lawful when NO obligation
 				// is required: no explicit mandate, or a repository the closed
-				// catalog does not apply to. When the mandate IS explicit and the
-				// repository IS applicable but the oracle or the execution route is
-				// unavailable, the obligation was MANDATED and its provisioning
-				// FAILED — attaching without it would downgrade mandatory work into
-				// no work. That is a refusal, not an absence.
-				assertProductExecutableObligationProvisioning(executableObligationActivation)
+				// catalog does not apply to. When mandatory authorization IS in
+				// force and the repository IS applicable but the oracle, the
+				// execution route or the trusted selection cannot be established,
+				// the obligation was AUTHORIZED and its provisioning FAILED —
+				// attaching without it would downgrade mandatory work into no
+				// work. That is a refusal, not an absence.
+				assertProductExecutableObligationsProvisioning(executableObligationsActivation)
+				// SINGULAR COMPATIBILITY: exactly one authorized capability keeps
+				// the incumbent singular input (its record name, commit shape and
+				// restoration decision are unchanged). Two or more use the plural
+				// set. Supplying BOTH is refused by the attach seam, so the two
+				// representations are never mixed.
+				const authorizedExecutableSpecs = executableObligationsActivation.specs
 				await attachTaskWorkLedgerForStartedSession({
 					sessionId: sessionIdForMcp,
 					objective: inputWithRemoteConfig.prompt ?? null,
@@ -654,9 +681,18 @@ export class VscodeSessionHost implements SdkSessionHost {
 					// attach seam commits it as MANDATORY work, refuses re-attachment
 					// if the authorized oracle changed, and fails closed if the
 					// obligation cannot be committed.
-					...(executableObligationActivation.spec === undefined
+					//
+					// ACT-CLINEMM-DEV-02B-02 (W4): exactly ONE authorized capability
+					// keeps the incumbent SINGULAR input; an explicitly selected SET
+					// uses the incumbent PLURAL input. The attach seam refuses a
+					// request carrying both, so the two representations are never
+					// mixed, and it conserves the COMPLETE set or refuses the whole
+					// activation.
+					...(authorizedExecutableSpecs.length === 0
 						? {}
-						: { executableObligation: executableObligationActivation.spec }),
+						: authorizedExecutableSpecs.length === 1
+							? { executableObligation: authorizedExecutableSpecs[0] }
+							: { executableObligations: authorizedExecutableSpecs }),
 				})
 			}
 			const extraTools = await createVscodeExtraTools(options.mcpHub, {

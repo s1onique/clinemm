@@ -593,6 +593,19 @@ export function resolveExecutableQualificationProfile(): TWLExecutableQualificat
  */
 export const TWL_LOCAL_QUALIFICATION_CHECK_SELECTOR = "repository-hygiene"
 
+/**
+ * ACT-CLINEMM-DEV-02B-02 (W1.2) — THE SECOND TRUSTED CATALOG IDENTITY: the
+ * canonical extension TYPESCRIPT qualification contract (`cd apps/vscode &&
+ * bun run check-types`), declared by the closed host catalog in
+ * `local-qualification-selection.ts`.
+ *
+ * It is a CATALOG IDENTITY, not a command: the operator can only NAME it. The
+ * executable, the argument vector, the working directory, the deadline and the
+ * trusted oracle all stay host data in the catalog entry, exactly as they do
+ * for `repository-hygiene`.
+ */
+export const TWL_LOCAL_QUALIFICATION_EXTENSION_TYPECHECK_SELECTOR = "extension-typecheck"
+
 /** The closed selection union. `none` is the ordinary state. */
 export type TWLLocalQualificationSelection = "none" | typeof TWL_LOCAL_QUALIFICATION_CHECK_SELECTOR
 

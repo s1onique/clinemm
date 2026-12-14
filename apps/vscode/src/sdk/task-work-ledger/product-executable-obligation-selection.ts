@@ -60,7 +60,13 @@ import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, re
 import path from "node:path"
 
 import { resolveExecutableQualificationMandate } from "./activation-policy"
-import { findApplicableLocalQualificationCheck, resolveBunExecutable } from "./local-qualification-selection"
+import {
+	findApplicableLocalQualificationCheck,
+	findApplicableLocalQualificationChecks,
+	readLocalQualificationCapabilitySelection,
+	resolveBunExecutable,
+	type TWLLocalQualificationCatalogCheckId,
+} from "./local-qualification-selection"
 import type { TWLAdmittedProductExecutableObligation, TWLProductExecutableObligationSpec } from "./product-executable-obligation"
 
 /** Why the composition produced (or did not produce) an obligation spec. */
@@ -1578,9 +1584,181 @@ export function resolveProductExecutableObligationActivation(
 }
 
 /**
- * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04 (DEV-04 FINAL, F2) — A
- * MANDATED, APPLICABLE OBLIGATION WHOSE PROVISIONING FAILED IS A REFUSAL, NOT AN
- * ABSENCE.
+ * ACT-CLINEMM-DEV-02B-02 (W3.2/W4) — THE AUTHORIZED CAPABILITY-SET COMPOSITION.
+ *
+ * `resolveProductExecutableObligationActivation` (above, CONSERVED VERBATIM) is
+ * the SINGULAR composition: one mandate, ONE applicable catalog entry, one spec.
+ * It cannot express a trusted SET, because `findApplicableLocalQualificationCheck`
+ * stops at the first applicable entry — so expanding the catalog alone would
+ * leave the second capability unreachable from the real product caller. This is
+ * the plural composition, and it reuses the incumbent admission rather than
+ * adding a second one: every spec it produces goes through
+ * `admitProductExecutableObligation` and the plural attach ingress.
+ *
+ * IT DOES NOT WIDEN ANYTHING. Four states are kept strictly apart (W3.2):
+ *
+ *   AVAILABLE_IN_CATALOG   — `TWL_LOCAL_QUALIFICATION_CATALOG` (host data);
+ *   APPLICABLE_TO_TASK     — `findApplicableLocalQualificationChecks(root)`;
+ *   AUTHORIZED_BY_POLICY   — the mandate PLUS the operator's explicit selection;
+ *   COMMITTED_AS_MANDATORY — the ledger commitment the attach seam performs.
+ *
+ * A catalog entry's mere existence therefore imposes nothing: with NO explicit
+ * selection this function delegates to the SINGULAR composition, so an ordinary
+ * dogfood launch keeps provisioning exactly the incumbent single obligation and
+ * the new capability stays OPT-IN (`SDK_DEFAULT=NO_NEW_MANDATORY_CAPABILITY`).
+ *
+ * REFUSALS (never a silent contraction):
+ *   - a MALFORMED selection (empty member, unknown identity, duplicate) -> refuse;
+ *   - a selected capability this workspace does not carry               -> refuse;
+ *   - a selected capability whose oracle is unreadable                  -> refuse;
+ *   - no executable runtime for a selected capability                   -> refuse.
+ * Refusing is the required direction: `attachTaskWorkLedgerForStartedSession`
+ * already refuses a plural set in which any member cannot be admitted, so a
+ * partial set must never be proposed in the first place.
+ */
+export type TWLProductExecutableObligationsSource =
+	| TWLProductExecutableObligationSource
+	/** The operator's explicit mandate authorized the selected capability SET. */
+	| "operator_mandated_capability_set"
+	/** The operator-authorized dogfood profile default authorized the SET. */
+	| "profile_default_capability_set"
+	/** The operator explicitly opted out of a local selection. */
+	| "explicit_operator_opt_out"
+	/** The selection cannot be conserved (unknown / duplicate / empty member). */
+	| "selection_malformed"
+	/** A selected capability is not carried by this workspace. */
+	| "capability_not_applicable"
+
+/** The composed plural decision: the SPEC SET and its provenance travel together. */
+export interface TWLProductExecutableObligationsDecision {
+	readonly specs: readonly TWLProductExecutableObligationSpec[]
+	readonly source: TWLProductExecutableObligationsSource
+	readonly detail: string
+}
+
+/**
+ * Compose the authorized executable-obligation SET for one activation.
+ *
+ * Pure apart from read-only filesystem probes and the read-only Bun lookup.
+ */
+export function resolveProductExecutableObligationsActivation(
+	input: TWLProductExecutableObligationInput = {},
+): TWLProductExecutableObligationsDecision {
+	const env = input.env ?? process.env
+	const selection = readLocalQualificationCapabilitySelection(env)
+
+	// 1. An explicit operator opt-out is an operator act: nothing is imposed.
+	if (selection.kind === "explicit_opt_out") {
+		return { specs: [], source: "explicit_operator_opt_out", detail: selection.detail }
+	}
+	// 2. A malformed selection is a REFUSAL, never a reduction of the set.
+	if (selection.kind === "malformed") {
+		return { specs: [], source: "selection_malformed", detail: selection.detail }
+	}
+	// 3. NO explicit selection: the incumbent SINGULAR composition, verbatim.
+	//
+	// This is the branch that preserves the established product behaviour
+	// exactly, including VEDD-01's dogfood profile default and the
+	// `requirement_not_explicit` / `repository_not_applicable` absences.
+	if (selection.kind === "absent") {
+		const incumbent = resolveProductExecutableObligationActivation({ ...input, env })
+		return {
+			specs: incumbent.spec === undefined ? [] : [incumbent.spec],
+			source: incumbent.source,
+			detail: incumbent.detail,
+		}
+	}
+	// 4. A SELECTION IS NOT A MANDATE. Mandatory authorization still comes from
+	//    the operator's own mandate or the operator-authorized dogfood default.
+	const mandate = resolveExecutableQualificationMandate(env)
+	if (!mandate.mandated) {
+		return {
+			specs: [],
+			source: "requirement_not_explicit",
+			detail: `${mandate.detail}, so the selected capability set imposes no obligation`,
+		}
+	}
+	const roots = input.workspaceRoots
+	const oracleRoot = (roots ?? [])[0]
+	const applicable = findApplicableLocalQualificationChecks(roots)
+	const specs: TWLProductExecutableObligationSpec[] = []
+	for (const checkId of selection.checkIds) {
+		const entry = applicable.find((candidate) => candidate.checkId === checkId)
+		if (entry === undefined || oracleRoot === undefined) {
+			return {
+				specs: [],
+				source: "capability_not_applicable",
+				detail: `the operator selected the host capability "${checkId}", which this workspace does not carry, so the trusted mandatory set cannot be conserved`,
+			}
+		}
+		if (!existsSync(path.join(oracleRoot, entry.oracleRelativePath))) {
+			return {
+				specs: [],
+				source: "oracle_not_declarable",
+				detail: `the selected host capability "${checkId}" names no readable oracle in this working copy, so no expectation exists`,
+			}
+		}
+		const executable = resolveBunExecutable()
+		if (executable === null) {
+			return {
+				specs: [],
+				source: "no_executable_route",
+				detail: "no Bun runtime is available, so the selected host capabilities cannot be executed and no obligation is imposed",
+			}
+		}
+		specs.push(
+			Object.freeze({
+				itemId: entry.checkId satisfies TWLLocalQualificationCatalogCheckId,
+				title: `The authorized ${entry.checkId} check passes on the committed subject`,
+				verificationCondition: `the host-authorized ${entry.checkId} check exits zero on the committed working copy`,
+				executable,
+				argv: [...entry.argv],
+				cwdRelative: entry.cwdRelative,
+				executionDeadlineMs: entry.executionDeadlineMs,
+				relevantPaths: [...entry.relevantPaths],
+				oracleRelativePath: entry.oracleRelativePath,
+				requiredAssurance: entry.requiredAssurance,
+			}),
+		)
+	}
+	return {
+		specs: Object.freeze(specs),
+		source:
+			mandate.authority === "DOGFOOD_PROFILE_DEFAULT"
+				? "profile_default_capability_set"
+				: "operator_mandated_capability_set",
+		detail: `${mandate.detail}, which promoted ${specs.length} explicitly selected host capability(ies) to ledger obligations`,
+	}
+}
+
+/**
+ * ACT-CLINEMM-DEV-02B-02 (W4/W3.3) — A MANDATED, APPLICABLE CAPABILITY SET THAT
+ * COULD NOT BE PROVISIONED IS A REFUSAL, NOT AN ABSENCE.
+ *
+ * The predecessor distinction is conserved verbatim: a lawful absence (no
+ * mandate in force, an unrelated repository, an explicit opt-out) is silent,
+ * while failed provisioning of mandatory work refuses activation. The
+ * selection-specific failures are added to the refusal set, because in every one
+ * of them the operator DID authorize mandatory work this activation cannot
+ * deliver — attaching without it would silently contract the mandatory set.
+ */
+export function assertProductExecutableObligationsProvisioning(decision: TWLProductExecutableObligationsDecision): void {
+	switch (decision.source) {
+		case "oracle_not_declarable":
+		case "no_executable_route":
+		case "selection_malformed":
+		case "capability_not_applicable":
+			break
+		default:
+			return
+	}
+	throw new TWLProductExecutableObligationProvisioningError(
+		`the operator authorized executable qualification and this activation cannot provision it: ${decision.detail}`,
+	)
+}
+
+/**
+ *
  *
  * `spec === undefined` answers two very different questions, and a caller cannot
  * tell them apart from the spec alone:
