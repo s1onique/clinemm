@@ -191,6 +191,7 @@ projectPresentation facts =
                     isShadowStale facts
                         || isUnboundDemotingActiveToTerminal facts shadowPhase
                         || isUnobservedIdleDemotingCompletion facts shadowPhase
+                        || isUnboundDemotingCommittedCompletion facts shadowPhase
                 then
                     legacyPresentation facts
 
@@ -295,6 +296,53 @@ isUnobservedIdleDemotingCompletion facts shadowPhase =
     case facts.canonicalShadowObservedTurnSeq of
         Nothing ->
             shadowPhase == Domain.PhaseIdle && facts.currentLegacyPhase == Domain.PhaseCompleted
+
+        Just _ ->
+            False
+
+
+{-| UNBOUND terminal-shadow demoting committed completion guard.
+
+  unbound_demoting_committed_completion =
+    (canonicalShadowObservedTurnSeq == Nothing)
+    AND terminalShadowPhase canonicalShadowPhase
+    AND (canonicalShadowPhase != PhaseCompleted)
+    AND currentLegacyPhase == PhaseCompleted
+
+Bounded guard added by ACT-CLINEMM-EXECUTION-AUTHORITY-CONVERGENCE-03A:
+an UNBOUND shadow (no `canonicalShadowObservedTurnSeq`, i.e. the
+`activity.publication.v1` recording seam's `shadowPublicationBinding =
+UNBOUND`) carries no TurnState-domain provenance, so it cannot prove
+that its projection is a NEWER lifecycle transition than the host's
+committed `completed`. The host's committed completion is the truthful
+user-visible surface; the unbound shadow projection is not.
+
+The guard is ownership- and freshness-based, not phase-precedence
+based: it fires only for the missing-provenance signature
+(`canonicalShadowObservedTurnSeq == Nothing`). A correctly BOUND shadow
+carrying a numeric TurnState-domain stamp is unaffected, so a
+legitimately newer owned transition (resumption after completion) still
+wins through R3. Operator-stop and error semantics are unaffected --
+R2.5 already grants the host authority for `resumable` and `error`
+legacy phases.
+
+`canonicalShadowPhase == PhaseCompleted` is excluded so that the
+matching-phases case conserves the incumbent R3 shadow-source
+projection (ABSEQUAL precedent); only an actual disagreement is
+bounded. This predicate subsumes the `idle` shape covered by
+`isUnobservedIdleDemotingCompletion` and additionally covers the
+`resumable` / `error` shapes of the same disagreement class.
+
+-}
+isUnboundDemotingCommittedCompletion : Facts -> TurnPhase -> Bool
+isUnboundDemotingCommittedCompletion facts shadowPhase =
+    case facts.canonicalShadowObservedTurnSeq of
+        Nothing ->
+            isTerminalShadowPhase shadowPhase
+                && shadowPhase
+                /= Domain.PhaseCompleted
+                && facts.currentLegacyPhase
+                == Domain.PhaseCompleted
 
         Just _ ->
             False

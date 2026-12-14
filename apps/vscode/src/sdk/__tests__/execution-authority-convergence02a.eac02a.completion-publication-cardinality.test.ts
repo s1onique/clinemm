@@ -572,9 +572,16 @@ describe("R02-D — classification-input discriminator", () => {
 
 // ---------------------------------------------------------------------------
 // R06 — the UNBOUND shadow selector input combination.
+//
+// ACT-CLINEMM-EXECUTION-AUTHORITY-CONVERGENCE-03A inverted this observation.
+// At EAC-02A the pinned expectation recorded the INCUMBENT selector output
+// (`resumable/shadow`) because that combination matched neither UNBOUND guard.
+// The EAC-03A ownership guard now refuses an UNBOUND shadow's terminal
+// projection against a committed `completed` host phase, so the assertion
+// pins the INTENDED presentation decision instead.
 // ---------------------------------------------------------------------------
 describe("R06 — UNBOUND shadow selection", () => {
-	it("R06: committed host phase=completed vs UNBOUND shadow=resumable — observe which source wins", async () => {
+	it("R06: committed host phase=completed vs UNBOUND shadow=resumable — the committed host phase wins", async () => {
 		const out = selectTaskHeaderPresentation({
 			canonicalShadowPhase: "resumable",
 			currentLegacyPhase: "completed",
@@ -582,11 +589,9 @@ describe("R06 — UNBOUND shadow selection", () => {
 			// UNBOUND: the sampled shadow carries no TurnState-domain stamp.
 		})
 		process.stdout.write(`[EAC-02A] R06 ${JSON.stringify(out)}\n`)
-		// PINNED observation of the CURRENT selector contract: the two UNBOUND
-		// guards cover (terminal shadow vs ACTIVE legacy) and (idle shadow vs
-		// completed legacy) — not resumable-vs-completed.
-		expect(out.phase).toBe("resumable")
-		expect(out.source).toBe("shadow")
+		expect(out.phase).toBe("completed")
+		expect(out.source).toBe("legacy")
+		expect(out.seq).toBe(93)
 		// The selector is a pure projection of the header; it consumes no
 		// message input, so it cannot by itself change message visibility.
 		expect(Object.keys(out).sort()).toEqual(["phase", "seq", "source"])
