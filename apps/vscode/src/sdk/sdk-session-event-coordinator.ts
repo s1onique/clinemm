@@ -4782,6 +4782,60 @@ export class SdkSessionEventCoordinator {
 			}
 			this.options.taskTelemetry.recordRuntimeError(incident)
 		}
+		// ACT-CLINEMM-BCB-BLOCKED-TERMINAL-LIVENESS-01 (BCTL01) — THE BLOCKED
+		// OUTCOME IS A LIFECYCLE DISPOSITION, NOT ONLY A BOOKKEEPING STAMP.
+		//
+		// THE DEFECT THIS REPAIRS.
+		// This helper is the single publication choke point for every typed
+		// blocked verdict. Until now it stamped the marker's `reason`, bumped the
+		// dogfood counter and logged a runtime-error incident — and then returned
+		// WITHOUT settling the task lifecycle. The last committed phase therefore
+		// stayed at whatever an earlier writer had published. For the
+		// `stalled_no_progress` verdict that is fatal, because that verdict is the
+		// continuation authority's own statement that the model produced NO
+		// progress on the held obligation: no further autonomous step is
+		// authorized (the continuation is suppressed) and none is possible (the
+		// held set is unchanged), so nothing can ever move the phase again.
+		//
+		// THE LIVE INCIDENT (manual-incident-mxmjs2yo-2-3ljps6, epoch 8) is
+		// exactly that composition: the first hold published `resumable` and then
+		// the typed `error` verdict; a successor run legitimately re-entered
+		// `streaming`; the second hold produced `eligible` with NO enqueue and no
+		// settlement, and the task advertised `Working` 162 seconds later with no
+		// inference activity. The two BCB phase writers could not settle it either:
+		// the held-phase publication is suppressed while the marker's preserved
+		// reason is `observation_unavailable`, and the blocked-observation
+		// publication is suppressed by `sameObligationAlreadyObservationUnavailable`
+		// — both keyed on a reason pinned by the PREVIOUS obligation episode, not
+		// by the deciding one. Those suppressions are CORRECT (they must not
+		// clobber a live typed verdict) and are left untouched; the missing piece
+		// is that the verdict which DOES decide "no progress is possible" never
+		// reached the lifecycle at all.
+		//
+		// WHY `error`. It is the EXISTING blocked-disposition phase, already
+		// published for the sibling typed blocked verdict at the BCB site
+		// (`session-event-bcb-blocked-observation-unavailable`, PTBPC01) and
+		// already known to the webview's task-header projection and terminal
+		// selectors (`isRunLive` treats it as terminal, so `Working`/`Cancel` are
+		// replaced by the operator's recovery affordances). NO new public phase is
+		// introduced, NO `completed` is fabricated, the Elm completion authority is
+		// NOT consulted, and the marker, the held set and the outstanding
+		// obligations are all conserved.
+		//
+		// WHY ONLY `stalled_no_progress`. That tag is the closed classification
+		// meaning "no progress on an unchanged held set" — autonomous progress is
+		// impossible by construction, so a truthful blocked phase is REQUIRED. The
+		// other typed reasons are left exactly as the incumbent contract publishes
+		// them: `observation_unavailable` already writes `error` at its own BCB
+		// writer site (writing here too would double-commit the same transition),
+		// `delivery_rejected` is not exercised by this ACT's evidence and keeps its
+		// incumbent disposition, and the remaining fail-closed reasons never stamp a
+		// marker at all. This ACT therefore adds NO settlement for any verdict whose
+		// blocked-ness is not established.
+		if (reason === "stalled_no_progress") {
+			this.options.setTurnPhase?.("error", undefined, "session-event-bcb-blocked-stalled-no-progress")
+			this.bcbHoldResumablePublished = false
+		}
 	}
 
 	/**

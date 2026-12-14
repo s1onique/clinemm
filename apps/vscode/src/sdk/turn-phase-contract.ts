@@ -409,6 +409,14 @@ export const TURN_PHASE_WRITER_MAP: Readonly<Record<TurnPhaseValue, readonly str
 	error: [
 		"session-event-turn-complete-error",
 		"session-event-bcb-blocked-observation-unavailable",
+		// ACT-CLINEMM-BCB-BLOCKED-TERMINAL-LIVENESS-01 (BCTL01): the
+		// `stalled_no_progress` typed blocked verdict now settles the
+		// SAME existing blocked phase as its sibling
+		// (`session-event-bcb-blocked-observation-unavailable`). Before
+		// this writer existed the verdict was published only as a marker
+		// reason + counter, so the committed phase stayed ACTIVE
+		// (`streaming`) while no autonomous progress driver remained.
+		"session-event-bcb-blocked-stalled-no-progress",
 		"controller-on-send-error",
 		"controller-emit-cline-auth-error",
 		"controller-emit-cline-balance-error",

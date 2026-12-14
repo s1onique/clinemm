@@ -105,6 +105,22 @@ export type TurnStateWriterId =
 	// other session-event-* writerIds that record the BCB's
 	// transition with full provenance.
 	| "session-event-bcb-blocked-observation-unavailable"
+	// ACT-CLINEMM-BCB-BLOCKED-TERMINAL-LIVENESS-01 (BCTL01): host
+	// authority for the TRUTHFUL blocked phase published when the
+	// completion-continuation authority decides `stalled_no_progress`
+	// -- the model produced NO progress on an UNCHANGED held set, so
+	// no further autonomous step is authorized OR possible.
+	//
+	// The typed verdict used to be published ONLY as a marker reason +
+	// counter + runtime-error incident, so the last committed phase
+	// stayed at whatever an earlier writer had published (the LIVE
+	// incident's stale `streaming` / "Working" 162s after the last
+	// inference event). The sibling typed verdict
+	// (`session-event-bcb-blocked-observation-unavailable`, PTBPC01)
+	// already settles `error`; this writer makes the `stalled_no_progress`
+	// verdict a lifecycle disposition too, reusing the SAME existing
+	// phase (no new public phase, no fabricated `completed`).
+	| "session-event-bcb-blocked-stalled-no-progress"
 	// ACT-CLINEMM-P0-POST-TERMINAL-WORKING-CANCEL-REPRO01-CORRECTION01
 	// (PTWCR01C01): host authority for the TRUTHFUL non-running phase
 	// published when the Background-Completion-Barrier HOLDS a
