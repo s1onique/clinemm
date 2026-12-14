@@ -298,13 +298,59 @@ export function decideProductExecutableObligationRestoration(input: {
  * as `invalid` (also refused). Both directions fail CLOSED, which is why every
  * failure here MUST reach the caller instead of being swallowed.
  */
+/**
+ * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04 (DEV-04 FINAL, F2A) — WHY
+ * A DURABLE AUTHORIZATION IS NOT THE ONE THE CALLER REQUESTED, or `null` when it
+ * IS.
+ *
+ * CREATE-ONCE serialization has exactly two lawful outcomes: ESTABLISH the
+ * authorization, or CONVERGE on the authorization already durable. Convergence
+ * is lawful only when the durable record IS the requested authorization. The
+ * predecessor returned the durable record unconditionally, so a caller asking to
+ * record obligation A / oracle A / predicate A received back B — a value that
+ * contradicted the request while looking like a successful record.
+ *
+ * The return value of `recordProductExecutableObligationAuthorization` is now
+ * the REQUESTED authorization or a refusal. It is never a different one.
+ */
+function convergeOnRequestedAuthorization(
+	sessionId: string,
+	existing: TWLProductExecutableObligationAuthorization,
+	requested: TWLProductExecutableObligationAuthorization,
+): TWLProductExecutableObligationAuthorization {
+	const conflict = describeAuthorizationConflict(existing, requested)
+	if (conflict === null) return existing
+	throw new TWLProductExecutableObligationAuthorizationError(
+		`a DIFFERENT authorization is already durable for session ${sessionId}: ${conflict}`,
+	)
+}
+
+/** The three identity facts an authorization is bound to, compared in order. */
+function describeAuthorizationConflict(
+	existing: TWLProductExecutableObligationAuthorization,
+	requested: TWLProductExecutableObligationAuthorization,
+): string | null {
+	if (existing.itemId !== requested.itemId) {
+		return `the durable authorization covers obligation "${existing.itemId}", not the requested "${requested.itemId}"`
+	}
+	if (existing.oracleDigest !== requested.oracleDigest) {
+		return "the durable authorization covers a different authorized oracle"
+	}
+	if (existing.contractDigest !== requested.contractDigest) {
+		return "the durable authorization covers a different authorized executable predicate"
+	}
+	return null
+}
+
 export function recordProductExecutableObligationAuthorization(
 	sessionsDir: string,
 	sessionId: string,
 	authorization: TWLProductExecutableObligationAuthorization,
 ): TWLProductExecutableObligationAuthorization {
 	const existing = readProductExecutableObligationAuthorizationState(sessionsDir, sessionId)
-	if (existing.kind === "recorded") return existing.authorization
+	if (existing.kind === "recorded") {
+		return convergeOnRequestedAuthorization(sessionId, existing.authorization, authorization)
+	}
 	if (existing.kind === "invalid") {
 		throw new TWLProductExecutableObligationAuthorizationError(
 			`the existing record for session ${sessionId} is unusable (${existing.detail}) and is never replaced`,
@@ -331,7 +377,9 @@ export function recordProductExecutableObligationAuthorization(
 			// what is durable; a path that exists but is not a usable record is a
 			// persistence failure, never a fresh authorization.
 			const converged = readProductExecutableObligationAuthorizationState(sessionsDir, sessionId)
-			if (converged.kind === "recorded") return converged.authorization
+			if (converged.kind === "recorded") {
+				return convergeOnRequestedAuthorization(sessionId, converged.authorization, authorization)
+			}
 			throw new TWLProductExecutableObligationAuthorizationError(
 				`a record for session ${sessionId} already exists but is not an authorization (${describe(error)})`,
 			)
@@ -415,4 +463,43 @@ export function resolveProductExecutableObligationActivation(
 		source: "operator_mandated_catalog_check",
 		detail: "the operator's explicit mandate promoted the host-authorized catalog check to one ledger obligation",
 	}
+}
+
+/**
+ * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04 (DEV-04 FINAL, F2) — A
+ * MANDATED, APPLICABLE OBLIGATION WHOSE PROVISIONING FAILED IS A REFUSAL, NOT AN
+ * ABSENCE.
+ *
+ * `spec === undefined` answers two very different questions, and a caller cannot
+ * tell them apart from the spec alone:
+ *
+ *   - NO OBLIGATION IS REQUIRED — `requirement_not_explicit` (the operator never
+ *     mandated it) and `repository_not_applicable` (this workspace is not the
+ *     repository the check belongs to). Attaching without an obligation is
+ *     correct and this assertion is silent.
+ *   - A MANDATORY OBLIGATION COULD NOT BE PROVISIONED — `oracle_not_declarable`
+ *     and `no_executable_route`. The mandate IS explicit and the repository IS
+ *     applicable, but a provisioning premise is missing. Attaching without an
+ *     obligation silently downgrades MANDATORY work into no work at all, which is
+ *     exactly the disappearance this refusal prevents.
+ *
+ * The distinction is the whole point: an inapplicable repository is a lawful
+ * absence, failed mandatory provisioning is not.
+ */
+export class TWLProductExecutableObligationProvisioningError extends Error {
+	constructor(message: string) {
+		super(`[twl-executable-obligation-provisioning] ${message}`)
+		this.name = "TWLProductExecutableObligationProvisioningError"
+	}
+}
+
+/**
+ * Refuse when an explicitly mandated, APPLICABLE executable obligation could not
+ * be provisioned; stay silent for every lawful absence.
+ */
+export function assertProductExecutableObligationProvisioning(decision: TWLProductExecutableObligationDecision): void {
+	if (decision.source !== "oracle_not_declarable" && decision.source !== "no_executable_route") return
+	throw new TWLProductExecutableObligationProvisioningError(
+		`the operator mandated executable qualification and this workspace is applicable, but ${decision.detail}`,
+	)
 }

@@ -101,7 +101,10 @@ import {
 // It composes the obligation SPEC from the operator's explicit mandate plus the
 // closed host check catalog, so the REAL session-creation caller supplies the
 // input the qualified attach API requires instead of leaving it to test harnesses.
-import { resolveProductExecutableObligationActivation } from "./task-work-ledger/product-executable-obligation-selection"
+import {
+	assertProductExecutableObligationProvisioning,
+	resolveProductExecutableObligationActivation,
+} from "./task-work-ledger/product-executable-obligation-selection"
 import { createRuntimeObservationAuthority } from "./task-work-ledger/runtime-evidence-authority"
 import { attachTaskWorkLedgerForStartedSession } from "./task-work-ledger/session-host"
 import { createVscodeExtraTools } from "./vscode-runtime-builder"
@@ -592,6 +595,17 @@ export class VscodeSessionHost implements SdkSessionHost {
 				const executableObligationActivation = resolveProductExecutableObligationActivation({
 					workspaceRoots: inputWithRemoteConfig.config.cwd ? [inputWithRemoteConfig.config.cwd] : undefined,
 				})
+				// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04 (DEV-04
+				// FINAL, F2) — MANDATORY WORK MUST NOT SILENTLY DISAPPEAR.
+				//
+				// Omitting `executableObligation` is only lawful when NO obligation
+				// is required: no explicit mandate, or a repository the closed
+				// catalog does not apply to. When the mandate IS explicit and the
+				// repository IS applicable but the oracle or the execution route is
+				// unavailable, the obligation was MANDATED and its provisioning
+				// FAILED — attaching without it would downgrade mandatory work into
+				// no work. That is a refusal, not an absence.
+				assertProductExecutableObligationProvisioning(executableObligationActivation)
 				await attachTaskWorkLedgerForStartedSession({
 					sessionId: sessionIdForMcp,
 					objective: inputWithRemoteConfig.prompt ?? null,
