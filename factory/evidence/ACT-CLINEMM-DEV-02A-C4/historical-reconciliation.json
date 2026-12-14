@@ -1,0 +1,90 @@
+{
+  "actId": "ACT-CLINEMM-DEV-02A-C4",
+  "artifact": "HISTORICAL_DEV_REGRESSION_RECONCILIATION",
+  "schemaVersion": 1,
+  "subjects": {
+    "HISTORICAL_SOURCE_SUBJECT_C1": "dc97e5a1c0ea0442974888c06a2a0be28d67f1c7",
+    "HISTORICAL_SOURCE_SUBJECT_C2": "5ad8d0a23e4b5f323567341f5b49640905feb9e1",
+    "HISTORICAL_TREE_C2": "97b3b2f00c200c95f41ce621084ed6ecf6920a20",
+    "CURRENT_SOURCE_SUBJECT": "007fe9c36732cf5c62033d2ccfda9e32f70c7dc9",
+    "CURRENT_EVIDENCE_SUBJECT": "a773b34da23dabaf7f5a541ab17df912c91e6ef6"
+  },
+  "subjectSuite": "apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c1.plural-ingress.test.ts",
+  "entries": [
+    {
+      "TEST_ID": "P01a",
+      "ORIGINAL_FAILURE_SIGNATURE": "trusted set [admissible O1, INADMISSIBLE O2] -> activation SUCCEEDS and the committed authorized set is silently reduced to [O1] (SILENT_MANDATORY_OMISSION)",
+      "HISTORICAL_SOURCE_SUBJECT": "5ad8d0a23e4b5f323567341f5b49640905feb9e1",
+      "CURRENT_SOURCE_SUBJECT": "007fe9c36732cf5c62033d2ccfda9e32f70c7dc9",
+      "CURRENT_EXECUTED_OUTCOME": "PASS - 'P01a: [admissible O1, INADMISSIBLE O2] must not activate with a silently weakened set' (52.91ms)",
+      "CAUSAL_CLASSIFICATION": "PRODUCTION_REGRESSION_REPAIRED"
+    },
+    {
+      "TEST_ID": "P01b",
+      "ORIGINAL_FAILURE_SIGNATURE": "the same mixed set in the OTHER order also activated with a silently weakened committed set (SILENT_MANDATORY_OMISSION)",
+      "HISTORICAL_SOURCE_SUBJECT": "5ad8d0a23e4b5f323567341f5b49640905feb9e1",
+      "CURRENT_SOURCE_SUBJECT": "007fe9c36732cf5c62033d2ccfda9e32f70c7dc9",
+      "CURRENT_EXECUTED_OUTCOME": "PASS - 'P01b: the SAME set in the OTHER order must not activate with a weakened set' (44.72ms)",
+      "CAUSAL_CLASSIFICATION": "PRODUCTION_REGRESSION_REPAIRED"
+    },
+    {
+      "TEST_ID": "P01c",
+      "ORIGINAL_FAILURE_SIGNATURE": "an ALL-INVALID mandatory set activated instead of refusing activation (SILENT_MANDATORY_OMISSION)",
+      "HISTORICAL_SOURCE_SUBJECT": "5ad8d0a23e4b5f323567341f5b49640905feb9e1",
+      "CURRENT_SOURCE_SUBJECT": "007fe9c36732cf5c62033d2ccfda9e32f70c7dc9",
+      "CURRENT_EXECUTED_OUTCOME": "PASS - 'P01c: an ALL-INVALID mandatory set must refuse activation' (43.90ms)",
+      "CAUSAL_CLASSIFICATION": "PRODUCTION_REGRESSION_REPAIRED"
+    },
+    {
+      "TEST_ID": "P02f",
+      "ORIGINAL_FAILURE_SIGNATURE": "singular O1 PLUS plural [O2] -> activation succeeded with [O2] and O1 was dropped in silence (AMBIGUOUS_AUTHORIZATION_ACCEPTED)",
+      "HISTORICAL_SOURCE_SUBJECT": "5ad8d0a23e4b5f323567341f5b49640905feb9e1",
+      "CURRENT_SOURCE_SUBJECT": "007fe9c36732cf5c62033d2ccfda9e32f70c7dc9",
+      "CURRENT_EXECUTED_OUTCOME": "PASS - 'P02f: BOTH supplies with DIFFERENT obligations must be explicitly classified' (43.86ms)",
+      "CAUSAL_CLASSIFICATION": "PRODUCTION_REGRESSION_REPAIRED"
+    },
+    {
+      "TEST_ID": "P02g",
+      "ORIGINAL_FAILURE_SIGNATURE": "singular and plural supplies CONFLICTING on the same identity were accepted instead of refused (AMBIGUOUS_AUTHORIZATION_ACCEPTED)",
+      "HISTORICAL_SOURCE_SUBJECT": "5ad8d0a23e4b5f323567341f5b49640905feb9e1",
+      "CURRENT_SOURCE_SUBJECT": "007fe9c36732cf5c62033d2ccfda9e32f70c7dc9",
+      "CURRENT_EXECUTED_OUTCOME": "PASS - 'P02g: BOTH supplies CONFLICTING on the same identity must be refused' (44.94ms)",
+      "CAUSAL_CLASSIFICATION": "PRODUCTION_REGRESSION_REPAIRED"
+    }
+  ],
+  "aggregateSuiteRuns": [
+    {
+      "SUBJECT": "5ad8d0a23e4b5f323567341f5b49640905feb9e1",
+      "TESTS": 40,
+      "PASS": 35,
+      "FAIL": 5,
+      "NOTE": "C2-G01 baseline reproduction; the five failing identities are exactly the entries above"
+    },
+    {
+      "SUBJECT": "007fe9c36732cf5c62033d2ccfda9e32f70c7dc9",
+      "TESTS": 41,
+      "PASS": 41,
+      "FAIL": 0,
+      "NOTE": "re-executed in this ACT; 41 not 40 because P09R (C3 plural-attach characterization) was added to the suite after the C2 baseline"
+    },
+    {
+      "SUBJECT": "dc97e5a1c0ea0442974888c06a2a0be28d67f1c7",
+      "TESTS": 43,
+      "PASS": 8,
+      "FAIL": 35,
+      "NOTE": "STALE_WITNESS aggregate at the C1 entry subject; per-test identities were NOT retained in the C1 record, so this row is deliberately reported as an aggregate and is NOT expanded into 35 fabricated TEST_ID rows"
+    }
+  ],
+  "classificationsUsed": [
+    "PRODUCTION_REGRESSION_REPAIRED",
+    "STALE_WITNESS_REHABILITATED"
+  ],
+  "aggregateClassification": {
+    "dc97e5a1 stale 35/43": "STALE_WITNESS_REHABILITATED + INTENTIONAL_CONTRACT_EVOLUTION - the C2 suite was rewritten against the corrected durable-authorization contract (F01/F02) and the C3/C3C1 additions changed the witness shape; the historical 43-test shape no longer exists, and the same witness family now runs 41/41 green at the current subject"
+  },
+  "limitations": [
+    "Only the five failing identities with a retained per-test identity are individually reconciled with all six required fields.",
+    "The C1 35/43 stale aggregate has no retained per-test identity in the historical record; expanding it into 35 rows would be fabrication, so it is carried as an aggregate row with an explicit classification.",
+    "No assertion was weakened to recover a green roster: the current run is the unmodified suite at SOURCE_TEST_COMMIT 007fe9c3."
+  ]
+}
