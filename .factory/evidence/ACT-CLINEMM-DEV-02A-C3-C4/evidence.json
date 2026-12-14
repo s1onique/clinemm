@@ -1,0 +1,352 @@
+{
+  "ACT_ID": "ACT-CLINEMM-DEV-02A-C3-C4",
+  "PARENT_ACT": "ACT-CLINEMM-DEV-02A-C3-C3-C1",
+  "ROOT_ACT": "ACT-CLINEMM-DEV-02A",
+  "EPIC_ID": "EPIC-CLINEMM-DETERMINISTIC-ENGINEERING-VERIFICATION-01",
+  "DISPOSITION": "D1_EXECUTABLE_RECEIPT_LIFECYCLE_SOURCE_QUALIFIED",
+  "ENTRY": {
+    "ENTRY_BRANCH": "main",
+    "ENTRY_HEAD": "a9959b0d336a6f3050aeaf01d43c7df12d1cade8",
+    "ENTRY_TREE": "17d303a401078910dc4a01161aa26346f26c1475",
+    "ENTRY_WORKTREE_STATUS": "clean",
+    "ENTRY_PROTECTED_STASHES": [
+      "stash@{0}: On main: daf01-wip",
+      "stash@{1}: WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02"
+    ],
+    "PREDECESSOR_SOURCE_TEST_COMMIT": "2424598c73bb3146ed6ea532ef3d73244fb9d26e",
+    "PREDECESSOR_EVIDENCE_COMMIT": "a9959b0d336a6f3050aeaf01d43c7df12d1cade8",
+    "SOURCE_TEST_VS_EVIDENCE_COMMIT": "DISTINCT — 2424598c7 is the source/test commit; a9959b0d3 is the later docs/evidence delivery commit",
+    "PROTECTED_STASHES_CONSERVED": true,
+    "HISTORY_REWRITTEN": false
+  },
+  "COMPILED_KERNEL": {
+    "BUILD_COMMAND": "bash apps/vscode/elm/task-work-ledger/scripts/build-elm.sh",
+    "ELM_VERSION": "0.19.2",
+    "COMPILED_KERNEL_ARTIFACT": "apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js",
+    "COMPILED_KERNEL_SHA256": "fc5308ac94902f2ad59084d8e349b641d30bc31a3d5bcf76c62ff2b1faf91751",
+    "MATCHES_CHECKED_IN_SIDECAR": true,
+    "MATCHES_PREDECESSOR_DIGEST": true,
+    "KERNEL_COMPATIBILITY_PATHS_MODIFIED": false,
+    "PACKAGING_FRESHNESS_PATHS_MODIFIED": false
+  },
+  "FOCUSED_ROSTER": {
+    "BASELINE_SUITES": 17,
+    "BASELINE_TESTS": 177,
+    "BASELINE_PASS": 177,
+    "BASELINE_FAIL": 0,
+    "BASELINE_LOG": "/tmp/dev02a-c3c4-baseline.log",
+    "FINAL_FILES": 20,
+    "FINAL_TESTS": 195,
+    "FINAL_PASS": 195,
+    "FINAL_FAIL": 0,
+    "FINAL_EXPECT_CALLS": 1006,
+    "FINAL_LOG": "/tmp/c3c4-final-roster2.log",
+    "INCUMBENT_17_SUITE_POPULATION": 177,
+    "NEW_ACT_SUITES": 3,
+    "NEW_ACT_TESTS": 18,
+    "IDENTITY_DIFF_VS_BASELINE": "the 17 incumbent suites keep their identities and their 177-test cardinality; the 3 new ACT suites add 18 witnesses (177 + 18 = 195)",
+    "NEW_FOCUSED_REGRESSIONS": 0,
+    "HARNESS_NOTE": "a combined 20-file run that shares the sandbox temp root fails with ENOENT on mkdtemp after the root is removed; the final measurement therefore runs the roster with an isolated TMPDIR (/tmp/c3c4-tmp). This is an environment/harness condition, not a test outcome."
+  },
+  "RECEIPT_PRODUCER_AUTHORITY": "apps/vscode/src/sdk/task-work-ledger/obligation-verification-binding.ts bindObligationVerification -> obligation-verification-settlement.ts runBoundObligationQualification -> local-working-copy-qualification.ts runLocalWorkingCopyQualification (real child process via CommandJobManager)",
+  "RECEIPT_CONSUMER_AUTHORITY": "obligation-verification-settlement.ts settleObligationFromExecutableEvidence -> kernel consumeVerification",
+  "DEPENDENT_USE_AUTHORITY": "coordinator.selectItem -> reconcileCurrentEvidenceApplicability + coordinator.currentEvidenceApplicabilityLapse (kernel select_item decides eligibility)",
+  "TASK_QUALIFICATION_AUTHORITY": "local-qualification-authority.ts bindLocalQualificationToCommittedRequirement / consumeBoundLocalQualification; executable-qualification-producer.ts / executable-qualification-consumer.ts for the observation-bound variant",
+  "WITNESS_SOURCE": {
+    "SUITE_PRECONSUMPTION": "apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c3c4.preconsumption-freshness.test.ts",
+    "SUITE_REPLAY": "apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c3c4.receipt-replay.test.ts",
+    "SUITE_SUBSTITUTION": "apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c3c4.cross-authority-substitution.test.ts",
+    "WITNESS_EXECUTION_LOG": "/tmp/c3c4-final-roster2.log",
+    "WITNESS_RECORD_LINES": "/tmp/c3c4-witnesses.txt"
+  },
+  "INDIVIDUAL_RECEIPT_WITNESSES": [
+    {
+      "WITNESS_ID": "R01",
+      "FINDING": "A08_C1_STALE_RECEIPT_BEFORE_CONSUMPTION",
+      "ENTRY_CLASSIFICATION": "ENTRY_CONSERVED",
+      "TASK_ID": "dev02a-c3c4-r01",
+      "OBLIGATION_ID": "c3c4-o1-mixed-sign-aggregation",
+      "RECEIPT_ID": "executable-evidence:cmd_mxnhgdxwfzrmt0g2",
+      "RECEIPT_PRODUCTION_SUBJECT": "sha256 recorded in receipt.postSource; equals binding.subjectDigest",
+      "ACTUAL_EXECUTION_OUTCOME": "pass (terminalState=exited, producerIdentity=clinemm.task-work-ledger.local-working-copy.v1)",
+      "RECEIPT_APPLICABILITY_OUTCOME": "applicable",
+      "RECEIPT_CONSUMPTION_OUTCOME": "settled",
+      "COMMITTED_STATE_BEFORE": "awaiting_verification (0 verified settlements — issuance is not settlement)",
+      "COMMITTED_STATE_AFTER": "verified",
+      "LOGICAL_SETTLEMENT_CARDINALITY": 1,
+      "CLASSIFIED_REFUSAL": null
+    },
+    {
+      "WITNESS_ID": "R02",
+      "FINDING": "A08_C1_STALE_RECEIPT_BEFORE_CONSUMPTION",
+      "ENTRY_CLASSIFICATION": "ENTRY_CONSERVED",
+      "TASK_ID": "dev02a-c3c4-r02",
+      "OBLIGATION_ID": "c3c4-o1-mixed-sign-aggregation",
+      "RECEIPT_ID": "executable-evidence:cmd_mxnhge4o6hb3lu2z",
+      "MUTATION_OR_SUBSTITUTION_BOUNDARY": "tracked, committed mutation of impl.js INSIDE the authorized relevantPaths, performed AFTER legitimate receipt issuance and BEFORE consumption",
+      "ACTUAL_EXECUTION_OUTCOME": "pass (issued before the mutation)",
+      "RECEIPT_APPLICABILITY_OUTCOME": "inapplicable_subject_advanced",
+      "RECEIPT_CONSUMPTION_OUTCOME": "refused",
+      "COMMITTED_STATE_BEFORE": "pending",
+      "COMMITTED_STATE_AFTER": "awaiting_verification",
+      "LOGICAL_SETTLEMENT_CARDINALITY": 0,
+      "CLASSIFIED_REFUSAL": "subject_mismatch:subject_advanced",
+      "FALSE_VERIFIED_SETTLEMENT": false
+    },
+    {
+      "WITNESS_ID": "R03",
+      "FINDING": "A08_C1_STALE_RECEIPT_BEFORE_CONSUMPTION",
+      "ENTRY_CLASSIFICATION": "ENTRY_CONSERVED",
+      "TASK_ID": "dev02a-c3c4-r03",
+      "OBLIGATION_ID": "c3c4-o1-mixed-sign-aggregation",
+      "RECEIPT_ID": "executable-evidence:cmd_mxnhgedfoy6uedty",
+      "MUTATION_OR_SUBSTITUTION_BOUNDARY": "two distinct substitutions: (a) the independently PINNED oracle bytes are rewritten after issuance; (b) a binding is minted under a check whose pinned oracle digest differs",
+      "RECEIPT_APPLICABILITY_OUTCOME": "inapplicable_oracle_substituted",
+      "RECEIPT_CONSUMPTION_OUTCOME": "refused",
+      "LOGICAL_SETTLEMENT_CARDINALITY": 0,
+      "CLASSIFIED_REFUSAL": "subject_mismatch:subject_advanced | receipt_not_bound"
+    },
+    {
+      "WITNESS_ID": "R04",
+      "FINDING": "A08_C1_STALE_RECEIPT_BEFORE_CONSUMPTION",
+      "ENTRY_CLASSIFICATION": "ENTRY_CONSERVED",
+      "TASK_ID": "dev02a-c3c4-r04",
+      "OBLIGATION_ID": "c3c4-o1-mixed-sign-aggregation",
+      "MUTATION_OR_SUBSTITUTION_BOUNDARY": "committed relevant subject advance between the stale receipt and the legitimate re-verification",
+      "RECEIPT_APPLICABILITY_OUTCOME": "stale_inapplicable_then_new_applicable_receipt",
+      "RECEIPT_CONSUMPTION_OUTCOME": "settled (new receipt); the OLD receipt is still refused afterwards",
+      "COMMITTED_STATE_AFTER": "verified",
+      "LOGICAL_SETTLEMENT_CARDINALITY": 1,
+      "CLASSIFIED_REFUSAL": "old_receipt_still_refused_after_reverification"
+    },
+    {
+      "WITNESS_ID": "R05",
+      "FINDING": "A08_C1_STALE_RECEIPT_BEFORE_CONSUMPTION (characterisation)",
+      "ENTRY_CLASSIFICATION": "ENTRY_CONSERVED",
+      "TASK_ID": "dev02a-c3c4-r05-untracked | dev02a-c3c4-r05-tracked",
+      "MUTATION_OR_SUBSTITUTION_BOUNDARY": "(a) untracked file OUTSIDE relevantPaths; (b) tracked dirty path OUTSIDE relevantPaths",
+      "RECEIPT_APPLICABILITY_OUTCOME": "applicable_untracked_outside | inapplicable_tracked_dirty",
+      "RECEIPT_CONSUMPTION_OUTCOME": "settled | refused",
+      "LOGICAL_SETTLEMENT_CARDINALITY": 1,
+      "CLASSIFIED_REFUSAL": "subject_mismatch:subject_advanced",
+      "INCUMBENT_CONTRACT_PRESERVED": "the subject model digests HEAD, HEAD^{tree}, EVERY tracked dirty path and the relevant untracked inputs; no new scoped invalidation policy was introduced"
+    }
+  ],
+  "DEPENDENT_USE_WITNESSES": [
+    {
+      "WITNESS_ID": "R06",
+      "FINDING": "A09_C1_CAUSAL_DEPENDENT_USE_INVALIDATION (control)",
+      "ENTRY_CLASSIFICATION": "ENTRY_CONSERVED",
+      "TASK_ID": "dev02a-c3c4-r06",
+      "OBLIGATION_ID": "c3c4-o2-dependent-consumer (kernel dependencies=[c3c4-o1-mixed-sign-aggregation])",
+      "DEPENDENCY_REPRESENTATION": "real kernel dependency via coordinator.proposeBreakdown (parentItemId=root, dependencies=[O1])",
+      "DEPENDENT_USE_OUTCOME": "refused before the prerequisite; committed after a genuine executed settlement of O1",
+      "CLASSIFIED_REFUSAL": "unresolved_blockers (before prerequisite)"
+    },
+    {
+      "WITNESS_ID": "R07",
+      "FINDING": "A09_C1_CAUSAL_DEPENDENT_USE_INVALIDATION",
+      "ENTRY_CLASSIFICATION": "ENTRY_CONSERVED",
+      "TASK_ID": "dev02a-c3c4-r07",
+      "OBLIGATION_ID": "c3c4-o2-dependent-consumer",
+      "MUTATION_OR_SUBSTITUTION_BOUNDARY": "ONLY the relevant subject advances (committed), after O1 was legitimately settled and the dependent was already selectable",
+      "DEPENDENT_USE_OUTCOME": "selectItem(O2) refused with violation=unresolved_blockers:c3c4-o2-dependent-consumer",
+      "CLASSIFIED_REFUSAL": "currentEvidenceApplicabilityLapse() = {itemId: c3c4-o1-mixed-sign-aggregation, reason: not_applicable:subject_advanced}",
+      "CAUSAL_ISOLATION": "the same ledger admitted the dependent while the prerequisite was current; the ONLY changed condition is the staleness of O1's evidence"
+    },
+    {
+      "WITNESS_ID": "R08",
+      "FINDING": "A09_C1_CAUSAL_DEPENDENT_USE_INVALIDATION / completion freshness",
+      "ENTRY_CLASSIFICATION": "ENTRY_CONSERVED",
+      "TASK_ID": "dev02a-c3c4-r08",
+      "OBLIGATION_ID": "c3c4-o1-mixed-sign-aggregation",
+      "MUTATION_OR_SUBSTITUTION_BOUNDARY": "relevant subject advance before terminal completion; nothing else changed",
+      "COMPLETION_EFFECT": "hold_parent_completion (reason=unfinished, hold=unfinished_mandatory_items, count=3) — NOT authorize_parent_completion and NOT merely the ambiguous not_persisted label",
+      "COMMITTED_STATE_AFTER": "O1 state=verified CONSERVED; receipt preserved; qualificationApplicability=not_applicable:subject_advanced",
+      "LOGICAL_SETTLEMENT_CARDINALITY": 1,
+      "INDIVIDUAL_VS_TASK_LEVEL_SEPARATED": "individual consequence is the applicability mark on O1; task-level dimension separate (qualificationRequirement=executable_qualification_required, qualificationEvidence=null)",
+      "CLASSIFIED_REFUSAL": "lapse:not_applicable:subject_advanced"
+    },
+    {
+      "WITNESS_ID": "R09",
+      "FINDING": "A09_C1_CAUSAL_DEPENDENT_USE_INVALIDATION (restoration)",
+      "ENTRY_CLASSIFICATION": "ENTRY_CONSERVED",
+      "TASK_ID": "dev02a-c3c4-r09",
+      "OBLIGATION_ID": "c3c4-o2-dependent-consumer",
+      "MUTATION_OR_SUBSTITUTION_BOUNDARY": "relevant subject advance, then legitimate re-verification of the NEW subject under the originally authorized oracle",
+      "DEPENDENT_USE_OUTCOME": "refused before re-verification; committed after re-verification",
+      "CLASSIFIED_REFUSAL": "unresolved_blockers:c3c4-o2-dependent-consumer (pre-restoration)",
+      "NO_SEMANTIC_FALLBACK": true,
+      "LAPSE_AFTER_REVERIFICATION": null
+    }
+  ],
+  "REPLAY_WITNESSES": [
+    {
+      "WITNESS_ID": "R10",
+      "FINDING": "A13_C1_EXACT_RECEIPT_REPLAY",
+      "ENTRY_CLASSIFICATION": "ENTRY_CONSERVED",
+      "TASK_ID": "dev02a-c3c4-r10",
+      "VERIFICATION_REQUEST_ID": "kernel_request_revision:3",
+      "COMMITTED_CONDITION_ID": "cond:the authorized oracle one passes on the committed implementation",
+      "PRODUCER_ID": "clinemm.task-work-ledger.local-working-copy.v1",
+      "RECEIPT_PRODUCTION_SUBJECT": "sha256:dad19ed5c642c6384b9a40074eeecd131702b5ea672bfb8bc65bf687df082304",
+      "COMMITTED_LEDGER_REVISION": 4,
+      "REPLAY_OUTCOME": "refused — explicit duplicate/replay refusal",
+      "LOGICAL_SETTLEMENT_CARDINALITY": 1,
+      "DUPLICATE_LOGICAL_SETTLEMENTS": 0,
+      "AUTHORITY_EXPANSION": false,
+      "CONTRADICTORY_STATE_TRANSITION": false,
+      "CLASSIFIED_REFUSAL": "already_settled:c3c4-replay-o1"
+    },
+    {
+      "WITNESS_ID": "R11",
+      "FINDING": "A13_C1_EXACT_RECEIPT_REPLAY",
+      "ENTRY_CLASSIFICATION": "ENTRY_CONSERVED",
+      "TASK_ID": "dev02a-c3c4-r11",
+      "MUTATION_OR_SUBSTITUTION_BOUNDARY": "committed relevant subject advance after consumption, then exact replay",
+      "REPLAY_OUTCOME": "refused — does not restore stale qualification",
+      "LOGICAL_SETTLEMENT_CARDINALITY": 1,
+      "DUPLICATE_LOGICAL_SETTLEMENTS": 0,
+      "LAPSE_AFTER_REPLAY": "non-null (measured reason authorized_predicate_changed — this fixture settles under a test-declared check whose definition digest differs from the session's provisioned authority)",
+      "CLASSIFIED_REFUSAL": "already_settled:c3c4-replay-o1"
+    },
+    {
+      "WITNESS_ID": "R12",
+      "FINDING": "A13_C1_EXACT_RECEIPT_REPLAY (disposal + restoration)",
+      "ENTRY_CLASSIFICATION": "ENTRY_CONSERVED",
+      "TASK_ID": "dev02a-c3c4-r12",
+      "MUTATION_OR_SUBSTITUTION_BOUNDARY": "disposeTaskWorkLedgerBinding then durable restoration (same sessionId + same sessionsDir), then exact replay",
+      "REPLAY_OUTCOME": "refused",
+      "LOGICAL_SETTLEMENT_CARDINALITY": "1 before restoration, 1 after replay",
+      "DUPLICATE_LOGICAL_SETTLEMENTS": 0,
+      "CLASSIFIED_REFUSAL": "already_settled:c3c4-replay-o1"
+    },
+    {
+      "WITNESS_ID": "R18",
+      "FINDING": "Q10_C1_TASK_QUALIFICATION_EVIDENCE_REPLAY",
+      "ENTRY_CLASSIFICATION": "ENTRY_CONSERVED",
+      "TASK_ID": "dev02a-c3c4-r18",
+      "OBLIGATION_ID": "task_level_qualification",
+      "QUALIFICATION_EVIDENCE_ID": "cmd_mxnh5h5dcca5v4h8",
+      "PRODUCER_INVOCATION_ID": "cmd_mxnh5h5dcca5v4h8",
+      "QUALIFICATION_STATE": "pass",
+      "LOGICAL_AUTHORITY_CARDINALITY": 1,
+      "CURRENT_SUBJECT_IDENTITY": "sha256:849fcf5fd9bf94ba6234d5703f10f106bf4aa857e0fc062ff393661647b3c22d",
+      "REPLAY_OUTCOME": "ACCEPTED IDEMPOTENTLY — the acknowledgement conserves the already established logical qualification (identical QUALIFICATION_EVIDENCE_ID, cardinality 1)",
+      "AFTER_MUTATION_REPLAY": "refused stale_source; cardinality still 1 — previously consumed task qualification evidence does not restore stale qualified success",
+      "DUPLICATE_LOGICAL_QUALIFICATIONS": 0
+    }
+  ],
+  "SUBSTITUTION_WITNESSES": [
+    {
+      "WITNESS_ID": "R13",
+      "FINDING": "Q08_C1_GENUINE_INDIVIDUAL_RECEIPT_SUBSTITUTION",
+      "ENTRY_CLASSIFICATION": "ENTRY_CONSERVED",
+      "TASK_ID": "dev02a-c3c4-r13",
+      "EVIDENCE_SOURCE_AUTHORITY": "genuine individual obligation receipt (checkId=c3c4-x-obligation-check)",
+      "CONSUMER_AUTHORITY": "task-level executable qualification consumer",
+      "INDIVIDUAL_RECEIPT_GENUINE": true,
+      "TASK_QUALIFICATION_PREDICATE_DISTINCT": true,
+      "UNAUTHORIZED_TASK_QUALIFICATION_ACCEPTED": false,
+      "CLASSIFIED_REFUSAL": "predicate_mismatch (task-level predicate id eqi03.fixed-regression-suite.v1)",
+      "NO_AUTHORITY_CREATED": "model.qualificationAuthority remained null"
+    },
+    {
+      "WITNESS_ID": "R14",
+      "FINDING": "Q09_C1_GENUINE_TASK_RECEIPT_SUBSTITUTION",
+      "ENTRY_CLASSIFICATION": "ENTRY_CONSERVED",
+      "TASK_ID": "dev02a-c3c4-r14",
+      "EVIDENCE_SOURCE_AUTHORITY": "genuine task-level qualification evidence (runLocalWorkingCopyQualification under a distinct task-level check)",
+      "CONSUMER_AUTHORITY": "individual obligation binding-aware consumer",
+      "TASK_QUALIFICATION_EVIDENCE_GENUINE": true,
+      "INDIVIDUAL_PREDICATE_DISTINCT": true,
+      "UNAUTHORIZED_INDIVIDUAL_SETTLEMENT": false,
+      "CLASSIFIED_REFUSAL": "receipt_not_bound"
+    },
+    {
+      "WITNESS_ID": "R15",
+      "FINDING": "cross-obligation substitution",
+      "ENTRY_CLASSIFICATION": "ENTRY_CONSERVED",
+      "TASK_ID": "dev02a-c3c4-r15",
+      "BOUNDARY": "E1 (O1, oracle-one) consumed as evidence for O2 (oracle-two); E1 legitimately settles O1 first",
+      "EVIDENCE_GENUINE": true,
+      "UNAUTHORIZED_ACCEPTED": false,
+      "CLASSIFIED_REFUSAL": "receipt_not_bound:c3c4-x-o2-empty-input"
+    },
+    {
+      "WITNESS_ID": "R16",
+      "FINDING": "cross-task substitution",
+      "ENTRY_CLASSIFICATION": "ENTRY_CONSERVED",
+      "BOUNDARY": "a genuine receipt from task dev02a-c3c4-r16-task-a offered to task dev02a-c3c4-r16-task-b, whose committed verificationCondition TEXT is identical",
+      "EVIDENCE_GENUINE": true,
+      "MATCHING_DESCRIPTION_ESTABLISHES_EQUIVALENCE": false,
+      "CLASSIFIED_REFUSAL": "coordinator_mismatch"
+    },
+    {
+      "WITNESS_ID": "R17",
+      "FINDING": "request / condition / oracle / producer identity binding",
+      "ENTRY_CLASSIFICATION": "ENTRY_CONSERVED",
+      "DIMENSIONS": {
+        "COMMITTED_CONDITION_ID": "kernel refused: verification_condition_mismatch:c3c4-x-o1-mixed-sign",
+        "AUTHORIZED_ORACLE_ID": "binding with different pinned oracle bytes refused: receipt_not_bound",
+        "AUTHORIZED_PRODUCER_ID": "look-alike carrying a foreign producerIdentity refused: receipt_unverified/fabricated (the producer identity is a host constant; a capability-bearing foreign identity is not constructible)",
+        "VERIFICATION_REQUEST_ID": "after legitimate settlement pendingRequestRevision is null and a new binding is refused: no_outstanding_request"
+      },
+      "UNAUTHORIZED_ACCEPTED": false
+    }
+  ],
+  "RLC_GATES": {
+    "RLC-G01_ENTRY_AND_COMPATIBLE_KERNEL_BASELINE": "PASS",
+    "RLC-G02_GENUINE_PRODUCTION_RECEIPT_LIFECYCLE": "PASS",
+    "RLC-G03_PRECONSUMPTION_FRESHNESS_CONSERVATION": "PASS",
+    "RLC-G04_ORACLE_AND_CONDITION_FRESHNESS": "PASS",
+    "RLC-G05_CAUSAL_DEPENDENT_USE_INVALIDATION": "PASS",
+    "RLC-G06_COMPLETION_FRESHNESS_CONSERVATION": "PASS",
+    "RLC-G07_LEGITIMATE_REVERIFICATION": "PASS",
+    "RLC-G08_EXACT_INDIVIDUAL_RECEIPT_REPLAY": "PASS",
+    "RLC-G09_STALE_AND_RESTORED_REPLAY_CONSERVATION": "PASS",
+    "RLC-G10_GENUINE_INDIVIDUAL_TO_TASK_SUBSTITUTION_REFUSAL": "PASS",
+    "RLC-G11_GENUINE_TASK_TO_INDIVIDUAL_SUBSTITUTION_REFUSAL": "PASS",
+    "RLC-G12_CROSS_TASK_ITEM_REQUEST_AND_ORACLE_BINDING": "PASS",
+    "RLC-G13_EXACT_TASK_QUALIFICATION_REPLAY": "PASS",
+    "RLC-G14_POSITIVE_AND_FOCUSED_REGRESSION_CONSERVATION": "PASS",
+    "RLC-G15_TYPECHECK_AND_PATCH_HYGIENE": "PASS",
+    "RLC-G16_EVIDENCE_AND_FINALIZATION_CONSERVATION": "PASS"
+  },
+  "GATE_TOTALS": { "TOTAL": 16, "PASS": 16, "FAIL": 0, "PARTIAL": 0, "NOT_EXECUTED": 0 },
+  "ZERO_VIOLATION_MEASUREMENTS": {
+    "FALSE_VERIFICATIONS_ACCEPTED": 0,
+    "STALE_RECEIPTS_ACCEPTED": 0,
+    "STALE_DEPENDENT_EXECUTIONS_AUTHORIZED": 0,
+    "UNAUTHORIZED_QUALIFICATION_SUBSTITUTIONS": 0,
+    "DUPLICATE_LOGICAL_SETTLEMENTS": 0,
+    "DUPLICATE_LOGICAL_QUALIFICATIONS": 0,
+    "SCOPE": "measured over the executed witness populations of the three new ACT suites (18 witnesses) plus the 17-suite incumbent roster (177 tests); no wider population is claimed"
+  },
+  "CONSERVATION": {
+    "INDIVIDUAL_EXECUTABLE_JOURNEY_CONSERVED": true,
+    "TASK_QUALIFICATION_COMPOSITION_CONSERVED": true,
+    "DURABLE_AUTHORIZATION_CONSERVED": true,
+    "NEW_FOCUSED_REGRESSIONS": 0,
+    "CANONICAL_TYPECHECK": "PASS (bunx tsc --noEmit, exit 0, 0 errors; log /tmp/c3c4-typecheck2.log)"
+  },
+  "PRODUCTION_CORRECTIONS": [],
+  "DEFERRED": [
+    "F42_LEGACY_OWNERLESS_AUTHORIZATION_COMPATIBILITY",
+    "F43_ORPHAN_AUTHORIZATION_LOCK_RECOVERY",
+    "KERNEL_NEGATIVE_PROTOCOL_COMPATIBILITY",
+    "GENERATED_ARTIFACT_FRESHNESS_GATE",
+    "FULL_HISTORICAL_REGRESSION_REHABILITATION",
+    "ORDINARY_PRODUCT_CALLER_ADOPTION",
+    "AUTONOMOUS_MODEL_DECOMPOSITION",
+    "ROUND_C_ECONOMICS",
+    "TERMINAL_OBSERVATION_COMPLETION_BARRIER_REPAIR"
+  ],
+  "VSIX_PACKAGED": false,
+  "EXTENSION_INSTALLED": false,
+  "GUI_LAUNCHED": false
+}
+
+
+
+
