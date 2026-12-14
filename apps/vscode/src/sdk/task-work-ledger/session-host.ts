@@ -118,7 +118,9 @@ import {
 // against, so a re-attachment (including in another process) cannot silently
 // reauthorize a modified oracle by hashing its current bytes.
 import {
-	readProductExecutableObligationAuthorization,
+	decideProductExecutableObligationRestoration,
+	productExecutableObligationContractDigest,
+	readProductExecutableObligationAuthorizationState,
 	recordProductExecutableObligationAuthorization,
 } from "./product-executable-obligation-selection"
 import { provisionProductExecutableVerification } from "./product-verification-provisioning"
@@ -786,6 +788,38 @@ function restoredLedgerRequiresQualification(inspector: SidecarTWLSnapshotStore,
 		return snapshot.qualificationRequirement === TWL_QUALIFICATION_EXECUTABLE_REQUIRED
 	} catch {
 		return false
+	}
+}
+
+/**
+ * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04-C1-A2 (DEV-04-C1-A2, W1) —
+ * WHETHER THIS SESSION'S OWN DURABLE LEDGER ALREADY CARRIES THE OB-LIGATION.
+ *
+ * This is the precise "the authorization existed" premise. The TASK-LEVEL
+ * qualification requirement is NOT it: a session can require qualification
+ * without any per-obligation authorization ever having been recorded (that is
+ * exactly the A1 "mandatory obligation that cannot be committed" sequence), and
+ * refusing such a session would deny a lawful FIRST admission.
+ *
+ *   - `carries`    — the durable model already holds this obligation, so an
+ *                    authorization for it existed; a missing record is a LOSS;
+ *   - `absent`     — the durable model holds no such obligation: nothing was
+ *                    ever authorized for it, so a first admission is lawful;
+ *   - `unreadable` — the durable state cannot be established, which fails
+ *                    CLOSED exactly as the incumbent `expected` computation does.
+ */
+function restoredLedgerObligationPresence(
+	inspector: SidecarTWLSnapshotStore,
+	sessionId: string,
+	itemId: string,
+): "carries" | "absent" | "unreadable" {
+	try {
+		const snapshot = inspector.read(sessionId)
+		if (!snapshot) return "absent"
+		const items = Array.isArray(snapshot.items) ? snapshot.items : []
+		return items.some((item) => item.itemId === itemId) ? "carries" : "absent"
+	} catch {
+		return "unreadable"
 	}
 }
 
@@ -3990,31 +4024,41 @@ export async function attachTaskWorkLedgerForStartedSession(
 						spec: input.executableObligation,
 						workspaceRoot: input.workspaceRoots?.[0],
 					})
-		// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04-C1-A1 (DEV-04-C1-A1,
-		// W2, F5/F7) — THE ORACLE IDENTITY IS COMPARED WITH WHAT WAS AUTHORIZED,
-		// NEVER SILENTLY RE-DERIVED.
+		// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04-C1-A2 (DEV-04-C1-A2,
+		// W1, F1) — LOSS OF THE DURABLE AUTHORIZATION CANNOT CREATE NEW VERIFICATION
+		// AUTHORITY.
 		//
-		// The admission above reads the oracle from the CURRENT working copy, so a
-		// re-attachment would otherwise reauthorize whatever the oracle file
-		// contains now. The FIRST admission is recorded durably (the existing
-		// sessions directory), and every later admission must MATCH it — including
-		// in a separate process. A mismatch is REFUSED: the session is not
-		// admitted as an obligation-bearing task rather than running against an
-		// expectation the host never authorized.
+		// A1 recorded the authorized oracle and compared every later admission
+		// against it, but the RECORD was treated as advisory: an absent, unreadable,
+		// malformed or incomplete record all read back as `null`, and `null` was
+		// taken as "no mismatch" — i.e. permission to establish a fresh
+		// authorization from whatever the oracle file contains NOW. Deleting or
+		// corrupting one sidecar therefore re-opened the session to the substituted
+		// oracle the record existed to prevent.
+		//
+		// The record is now one of three DISTINCT facts (`absent` / `invalid` /
+		// `recorded`) and the decision is taken by
+		// `decideProductExecutableObligationRestoration`, which refuses:
+		//
+		//   - any record that exists but is unusable;
+		//   - a MISSING record for a RESTORED session — one whose own durable ledger
+		//     already carried the executable qualification requirement, so its
+		//     authorization existed and is now lost;
+		//   - a record whose obligation, oracle OR predicate contract differs.
+		//
+		// Only a session that has never carried an executable obligation may
+		// establish its first authorization.
 		if (executableVerificationAdmission !== null) {
-			const authorizedOracle = readProductExecutableObligationAuthorization(sessionsDir, sessionId)
-			const mismatch =
-				authorizedOracle === null
-					? null
-					: authorizedOracle.itemId !== executableVerificationAdmission.itemId
-						? `the authorized obligation changed from "${authorizedOracle.itemId}" to "${executableVerificationAdmission.itemId}"`
-						: authorizedOracle.oracleDigest !== executableVerificationAdmission.oracleDigest
-							? "the authorized oracle changed since this session was authorized"
-							: null
-			if (mismatch !== null) {
+			const refusal = decideProductExecutableObligationRestoration({
+				state: readProductExecutableObligationAuthorizationState(sessionsDir, sessionId),
+				admitted: executableVerificationAdmission,
+				restored:
+					restoredLedgerObligationPresence(inspector, sessionId, executableVerificationAdmission.itemId) !== "absent",
+			})
+			if (refusal !== null) {
 				requirement.set(sessionId, { required: true, reason: TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER })
 				Logger.error(
-					`[TWL] refusing to admit session ${sessionId}: ${mismatch}; a modified oracle cannot be reauthorized by hashing its current bytes`,
+					`[TWL] refusing to admit session ${sessionId}: ${refusal}; a modified oracle cannot be reauthorized by hashing its current bytes`,
 				)
 				executableVerificationAdmission = null
 				return null
@@ -4197,6 +4241,46 @@ export async function attachTaskWorkLedgerForStartedSession(
 			// mandatory requirement was established.
 			if (binding === null) return null
 			try {
+				// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04-C1-A2
+				// (DEV-04-C1-A2, W1) — THE AUTHORIZATION IS RECORDED FIRST, AND A
+				// PERSISTENCE FAILURE REFUSES THE ACTIVATION.
+				//
+				// Two defects are closed by this ordering:
+				//
+				//   1. the record used to be written AFTER the commit and its
+				//      failure was swallowed, so "the authorization could not be
+				//      written" silently degraded into "the next admission
+				//      authorizes afresh";
+				//   2. a record written only after the commit would leave a
+				//      committed obligation with NO durable authorization when the
+				//      process died in between — a restored session that the
+				//      admission decision must then refuse forever.
+				//
+				// Recording FIRST makes an interrupted initialization carry the
+				// oracle it authorized, so a substituted oracle can never be
+				// authorized later. A failed write disposes the binding and
+				// refuses: the session is not admitted as an obligation-bearing
+				// task at all.
+				try {
+					recordProductExecutableObligationAuthorization(sessionsDir, sessionId, {
+						itemId: executableVerificationAdmission.itemId,
+						oracleDigest: executableVerificationAdmission.oracleDigest,
+						contractDigest: productExecutableObligationContractDigest(executableVerificationAdmission),
+					})
+				} catch (error) {
+					const detail = error instanceof Error ? error.message : String(error)
+					requirement.set(sessionId, {
+						required: true,
+						reason: TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER,
+					})
+					Logger.error(
+						`[TWL] refusing to admit session ${sessionId}: the host-authorized executable obligation "${executableVerificationAdmission.itemId}" could not be recorded durably (${detail})`,
+					)
+					disposeTaskWorkLedgerBinding(sessionId)
+					throw new Error(
+						`the host-authorized executable obligation "${executableVerificationAdmission.itemId}" could not be recorded durably (${detail})`,
+					)
+				}
 				const committed = binding.coordinator.model() as unknown as Record<string, unknown>
 				const committedItems = Array.isArray(committed.items) ? (committed.items as Array<Record<string, unknown>>) : []
 				if (!committedItems.some((item) => item.itemId === executableVerificationAdmission.itemId)) {
@@ -4236,13 +4320,11 @@ export async function attachTaskWorkLedgerForStartedSession(
 						)
 					}
 				}
-				// THE AUTHORIZATION IS RECORDED ONLY AFTER THE OBLIGATION IS
-				// REALLY IN THE LEDGER, and only once, so no later attachment can
-				// re-derive a different expectation.
-				recordProductExecutableObligationAuthorization(sessionsDir, sessionId, {
-					itemId: executableVerificationAdmission.itemId,
-					oracleDigest: executableVerificationAdmission.oracleDigest,
-				})
+				// THE AUTHORIZATION WAS ALREADY RECORDED ABOVE, BEFORE THE COMMIT
+				// (DEV-04-C1-A2, W1): recording it here — after the obligation was
+				// already in the ledger — left a committed obligation with no
+				// durable authorization whenever the write failed or the process
+				// died in between.
 			} catch (error) {
 				if (error instanceof Error && error.message.startsWith("the host-authorized executable obligation")) throw error
 				Logger.warn(
