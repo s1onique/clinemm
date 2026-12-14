@@ -471,6 +471,128 @@ def assert_clean_worktree_equal(
 # =============================================================================
 
 
+_CANONICAL_KERNEL_FINGERPRINT_SCRIPT = "scripts/kernel-build-inputs.mjs"
+
+# ACT-CLINEMM-DEV-02A-C4 (F64): the provenance schema this release-preparation
+# validator implements. It MUST track
+# `apps/vscode/elm/task-work-ledger/scripts/kernel-build-inputs.mjs`
+# (`TWL_KERNEL_PROVENANCE_SCHEMA_VERSION`) — a document from a schema the
+# validator does not implement is refused rather than reinterpreted.
+_TWL_KERNEL_PROVENANCE_SCHEMA_VERSION = 1
+
+
+
+def _resolve_kernel_fingerprint_runtime() -> Optional[str]:
+    """The JS runtime used to invoke the kernel's OWN fingerprint module."""
+    for candidate in ("node", "bun"):
+        resolved = shutil.which(candidate)
+        if resolved:
+            return resolved
+    return None
+
+
+def _recompute_staged_kernel_build_input_digest(
+    *,
+    kernel: dict,
+    stage_apps_vscode: Path,
+    compiler_identity: str,
+) -> str:
+    """Recompute the material-input fingerprint from the STAGED WORKTREE.
+
+    ACT-CLINEMM-DEV-02A-C4 (F64) — COMPLETENESS OF THE DECLARED INPUT
+    POPULATION.
+
+    The predecessor compared only the inputs the supplied provenance document
+    itself enumerated, so it could establish that every LISTED input was
+    unchanged but never that the list was COMPLETE. A material Elm source added
+    to the worktree after the artifact was built — the exact staleness the
+    fingerprint exists to catch — simply was not in the list and therefore
+    invisible to release preparation.
+
+    The fix does not add a third fingerprint algorithm: it invokes the kernel's
+    OWN canonical implementation (``scripts/kernel-build-inputs.mjs``, the same
+    module the build uses to WRITE the document) and asks it to recompute the
+    digest from the current worktree. The module discovers the material inputs
+    itself, so a source the document omits still moves the recomputed digest and
+    the staging is refused.
+
+    The compiler identity is taken from the document rather than by re-hashing a
+    compiler binary: release preparation must not require a compiler, and the
+    installed runtime is deliberately compiler-free.
+    """
+    kernel_root = stage_apps_vscode / "elm" / kernel["name"]
+    fingerprint_script = kernel_root / _CANONICAL_KERNEL_FINGERPRINT_SCRIPT
+    if not fingerprint_script.is_file():
+        raise BuildError(
+            "canonical kernel fingerprint module missing from the worktree being "
+            f"released ({kernel['name']}): {fingerprint_script} — material-input "
+            "completeness cannot be established without it."
+        )
+    runtime = _resolve_kernel_fingerprint_runtime()
+    if runtime is None:
+        raise BuildError(
+            "HALT_KERNEL_PROVENANCE_TOOLCHAIN_UNAVAILABLE: no node/bun available "
+            f"to recompute the material-input fingerprint ({kernel['name']}). "
+            "Refusing to stage an artifact whose input completeness is unproven."
+        )
+
+    # `import()` of the module would otherwise be mistaken for a DIRECT
+    # invocation: `kernel-build-inputs.mjs` guards its CLI with
+    # `process.argv[1] === fileURLToPath(import.meta.url)` and calls
+    # `main()`, which exits 2 with a usage error when no `--` flags were
+    # supplied. That guard is correct for the CLI, but this caller imports the
+    # module to use its exported functions, so the sentinel below makes the
+    # guard false before the import happens. Parameters travel in the
+    # environment because `bun -e` and `node -e` disagree about positional
+    # argument indices.
+    program = (
+        "(async () => {"
+        "process.argv[1] = '__clinemm_release_fingerprint_import__';"
+        "const raw = process.env.CLINEMM_KERNEL_FP_SCRIPT;"
+        "const url = raw.startsWith('file:') ? raw : 'file://' + raw;"
+        "const mod = await import(url);"
+        "process.stdout.write(mod.computeBuildInputDigest({"
+        "rootDir: process.env.CLINEMM_KERNEL_FP_ROOT,"
+        "compilerIdentity: process.env.CLINEMM_KERNEL_FP_COMPILER_IDENTITY"
+        "}));"
+        "})().catch((err) => {"
+        "process.stderr.write(String(err && err.message ? err.message : err));"
+        "process.exit(1);"
+        "});"
+    )
+    env = dict(os.environ)
+    env["CLINEMM_KERNEL_FP_SCRIPT"] = str(fingerprint_script)
+    env["CLINEMM_KERNEL_FP_ROOT"] = str(kernel_root)
+    env["CLINEMM_KERNEL_FP_COMPILER_IDENTITY"] = compiler_identity
+    try:
+        completed = subprocess.run(
+            [runtime, "-e", program],
+            capture_output=True,
+            text=True,
+            timeout=120,
+            check=False,
+            env=env,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise BuildError(
+            "failed to recompute the material-input fingerprint "
+            f"({kernel['name']}): {exc}"
+        ) from exc
+    if completed.returncode != 0:
+        raise BuildError(
+            "HALT_KERNEL_BUILD_INPUTS_UNRECOMPUTABLE: the canonical fingerprint "
+            f"module failed for the worktree being released ({kernel['name']}): "
+            f"{completed.stderr.strip()[:400]}"
+        )
+    recomputed = completed.stdout.strip()
+    if not recomputed.startswith("sha256:"):
+        raise BuildError(
+            "HALT_KERNEL_BUILD_INPUTS_UNRECOMPUTABLE: the canonical fingerprint "
+            f"module returned no digest ({kernel['name']}): {recomputed[:120]!r}"
+        )
+    return recomputed
+
+
 def _verify_staged_kernel_metadata(
     *,
     kernel: dict,
@@ -525,6 +647,21 @@ def _verify_staged_kernel_metadata(
             raise BuildError(
                 f"staged kernel provenance missing '{key}' ({kernel['name']})"
             )
+
+    # ACT-CLINEMM-DEV-02A-C4 (F64) — UNSUPPORTED PROVENANCE SCHEMA.
+    #
+    # A document that declares a schema this validator does not understand cannot
+    # be assumed to mean what the current contract means: its fields could carry
+    # different semantics entirely. Refuse it rather than interpreting an unknown
+    # shape as the known one.
+    from_schema = document["schemaVersion"]
+    if from_schema != _TWL_KERNEL_PROVENANCE_SCHEMA_VERSION:
+        raise BuildError(
+            "unsupported staged kernel provenance schema "
+            f"({kernel['name']}): schemaVersion={from_schema!r} "
+            f"supported={_TWL_KERNEL_PROVENANCE_SCHEMA_VERSION} — a document whose "
+            "schema this validator does not implement must not be staged."
+        )
 
     expected_artifact = f"sha256:{staged_js_sha}"
     if document["artifactDigest"] != expected_artifact:
@@ -582,6 +719,31 @@ def _verify_staged_kernel_metadata(
                 f"provenance={str(entry['digest'])[:19]}... current={current[:19]}... "
                 "— rebuild instead of publishing a stale artifact."
             )
+
+    # ACT-CLINEMM-DEV-02A-C4 (F64) — COMPLETENESS OF THE DECLARED INPUT
+    # POPULATION.
+    #
+    # The loop above proves every input the DOCUMENT lists is unchanged. It says
+    # nothing about inputs the document fails to list, so a material Elm source
+    # added after the artifact was built would pass unnoticed. Recomputing the
+    # fingerprint with the kernel's OWN canonical implementation makes the
+    # current worktree — not the supplied document — the authority on which
+    # inputs exist, so an omitted input still moves the digest and refuses the
+    # staging.
+    recomputed_digest = _recompute_staged_kernel_build_input_digest(
+        kernel=kernel,
+        stage_apps_vscode=stage_apps_vscode,
+        compiler_identity=str(document["compilerIdentity"]),
+    )
+    if recomputed_digest != document["buildInputDigest"]:
+        raise BuildError(
+            "STALE_RELEASE_INPUT_REFUSED: the material build inputs of the worktree "
+            f"being released do not match the provenance being staged "
+            f"({kernel['name']}): provenance={str(document['buildInputDigest'])[:19]}... "
+            f"current={recomputed_digest[:19]}... — the declared input population is "
+            "incomplete or has advanced; rebuild instead of publishing an artifact "
+            "whose provenance understates what produced it."
+        )
 
 
 def stage_elm_kernel_runtime_asset(

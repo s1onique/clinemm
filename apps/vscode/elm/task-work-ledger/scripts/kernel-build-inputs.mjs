@@ -80,8 +80,20 @@ function collectElmFiles(absoluteDir, relativePrefix) {
 	let entries
 	try {
 		entries = fs.readdirSync(absoluteDir, { withFileTypes: true })
-	} catch {
-		return found
+	} catch (error) {
+		// ACT-CLINEMM-DEV-02A-C4 (F67) — A FAILED READ IS NOT AN EMPTY DIRECTORY.
+		//
+		// The predecessor returned `found` (an empty array) when `readdirSync`
+		// threw, so an unreadable or non-directory source path silently became
+		// "this kernel has no Elm sources". The fingerprint would then be computed
+		// over a population that excluded every real input, and the result was
+		// indistinguishable from a legitimately empty source tree. Enumeration
+		// failure must refuse, not shrink the input set.
+		throw new Error(
+			`HALT_KERNEL_SOURCE_ENUMERATION_FAILED: cannot enumerate ${relativePrefix} at ${absoluteDir}: ${
+				error instanceof Error ? error.message : String(error)
+			}`,
+		)
 	}
 	for (const entry of entries) {
 		const relative = `${relativePrefix}/${entry.name}`
