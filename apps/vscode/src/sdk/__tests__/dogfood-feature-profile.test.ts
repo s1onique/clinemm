@@ -534,6 +534,12 @@ describe("ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W4) — the feature profile wi
 			"tanc-committed-observation-coalescence",
 			"twl-progress-sensitive-renewal",
 			"autonomous-execution-resource-grant",
+			// ACT-CLINEMM-VERIFIED-EXECUTION-DOGFOOD-DEFAULTS-01 (VEDD-01):
+			// the operator authorized the executable-qualification requirement
+			// as a DOGFOOD PROFILE DEFAULT. Its stable (SDK) default stays
+			// OFF and its dogfood default becomes ON, so the profile is now
+			// the only difference — no environment variable is required.
+			"twl-executable-qualification",
 			// ACT-CLINEMM-LOCAL-QUALIFICATION-RECOVERY-AND-ACTIVATION-01-C1
 			// AMENDMENT A1: the operator explicitly authorized DEFAULT
 			// activation of local executable qualification in the dogfood

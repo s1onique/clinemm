@@ -44,6 +44,8 @@
  * environment.
  */
 
+import { isDogfoodFeatureEnabled } from "../dogfood-feature-profile"
+import { resolveClineMmRuntimeProfile } from "../dogfood-runtime-profile"
 import { TWL_QUALIFICATION_EXECUTABLE_REQUIRED, TWL_QUALIFICATION_NONE, type TWLQualificationRequirement } from "./contracts"
 
 /** Where an effective setting came from. */
@@ -52,6 +54,23 @@ export type ExecutionPolicySource =
 	| "model_profile"
 	| "model_configuration_default"
 	| "host_composition"
+	/**
+	 * ACT-CLINEMM-VERIFIED-EXECUTION-DOGFOOD-DEFAULTS-01 (VEDD-01): the
+	 * DOGFOOD PROFILE DEFAULT.
+	 *
+	 * This level exists because the dogfood profile is now an
+	 * operator-authorized ACTIVATION SOURCE in its own right for Verified
+	 * Execution: the requirement is reachable in an ordinary dogfood launch
+	 * with NO environment variable set. It is deliberately DISTINCT from
+	 * `environment` (the operator's own explicit act, including an explicit
+	 * disable) and from `disabled_default` (the intrinsic SDK default).
+	 *
+	 * Provenance is not decoration: capability availability, the task-level
+	 * requirement and the provisioning boundary all have to be able to say
+	 * WHICH of the three sources established the decision, because they grant
+	 * different things.
+	 */
+	| "dogfood_profile_default"
 	| "disabled_default"
 
 /** One resolved setting. `enabled` and its provenance travel together. */
@@ -230,7 +249,18 @@ export interface HostQualificationComposition {
  */
 export type QualificationCapabilityAvailability =
 	| { readonly kind: "unavailable"; readonly cause: "operator_disabled" | "no_authorized_producer" }
-	| { readonly kind: "available"; readonly source: "operator_requirement" | "authorized_producer" }
+	| {
+			readonly kind: "available"
+			/**
+			 * Which authority made the capability available.
+			 *
+			 * `profile_default` is the DOGFOOD PROFILE DEFAULT — a contextual
+			 * activation, deliberately distinct from the operator's own
+			 * session-wide mandate (`operator_requirement`) and from an
+			 * authorized producer composition (`authorized_producer`).
+			 */
+			readonly source: "operator_requirement" | "authorized_producer" | "profile_default"
+	  }
 
 /** The two separated decisions for one activation. */
 export interface QualificationAuthorityDecision {
@@ -376,6 +406,102 @@ export function readSemanticAttestationEnvironmentOverride(): boolean | undefine
  */
 export function readExecutableQualificationEnvironmentOverride(env: NodeJS.ProcessEnv = process.env): boolean | undefined {
 	return readBooleanOverride(env.CLINEMM_TWL_EXECUTABLE_QUALIFICATION)
+}
+
+/**
+ * ACT-CLINEMM-VERIFIED-EXECUTION-DOGFOOD-DEFAULTS-01 (VEDD-01) — THE THREE
+ * ACTIVATION SOURCES, AS A CLOSED UNION.
+ *
+ * The operator's directive is that the resolver distinguish CONTEXTUAL
+ * activation from INTRINSIC feature defaults:
+ *
+ *   - `EXPLICIT_ENVIRONMENT_OVERRIDE` — the operator's own act, in either
+ *     direction (`=1` mandates it, `=0` disables it);
+ *   - `DOGFOOD_PROFILE_DEFAULT` — the launcher-owned dogfood profile selected
+ *     the capability with NO environment variable set;
+ *   - `SDK_DEFAULT` — neither applied: the intrinsic default, which is OFF.
+ *
+ * These are NOT interchangeable. An operator mandate is a session-wide
+ * requirement no task-specific decision may weaken, while a profile default is
+ * a contextual activation that still passes through the mechanism's own
+ * eligibility and applicability gates. Reporting one as the other would make
+ * the configuration indistinguishable from the behaviour.
+ */
+export type TWLExecutableQualificationActivationAuthority =
+	| "EXPLICIT_ENVIRONMENT_OVERRIDE"
+	| "DOGFOOD_PROFILE_DEFAULT"
+	| "SDK_DEFAULT"
+
+/**
+ * The registry identity of the executable-qualification capability.
+ *
+ * It names the entry in `DOGFOOD_FEATURE_REGISTRY`. The registry remains the
+ * single authority for the per-profile default; this module never re-declares
+ * one.
+ */
+export const TWL_EXECUTABLE_QUALIFICATION_FEATURE_ID = "twl-executable-qualification"
+
+/**
+ * The DOGFOOD PROFILE DEFAULT for executable qualification, or `undefined`
+ * when the dogfood profile did not apply.
+ *
+ * `undefined` is NOT `false`: it means the profile level did not speak, so the
+ * caller falls through to the intrinsic SDK default. In the stable profile the
+ * level never speaks at all, which is what conserves `SDK_DEFAULTS_CONSERVED`.
+ */
+export function resolveExecutableQualificationProfileDefault(env: NodeJS.ProcessEnv = process.env): boolean | undefined {
+	if (resolveClineMmRuntimeProfile(env) !== "dogfood") return undefined
+	return isDogfoodFeatureEnabled(TWL_EXECUTABLE_QUALIFICATION_FEATURE_ID, env, "dogfood")
+}
+
+/** The resolved mandate for one activation, with its provenance. */
+export interface TWLExecutableQualificationMandate {
+	/** Whether an executable-qualification mandate is IN FORCE for this activation. */
+	readonly mandated: boolean
+	/** WHICH of the three sources established that. */
+	readonly authority: TWLExecutableQualificationActivationAuthority
+	/** A disclosure of the decision, for logs and refusals. */
+	readonly detail: string
+}
+
+/**
+ * Resolve whether an executable-qualification mandate is in force, and from
+ * which source.
+ *
+ * PRECEDENCE (frozen): an EXPLICIT operator override wins over the dogfood
+ * profile default in either direction, and the profile default wins over the
+ * intrinsic SDK default. An uninterpretable override is an explicit DISABLE
+ * (fail closed), exactly as the incumbent switch reads it.
+ */
+export function resolveExecutableQualificationMandate(env: NodeJS.ProcessEnv = process.env): TWLExecutableQualificationMandate {
+	const override = readExecutableQualificationEnvironmentOverride(env)
+	if (override === true) {
+		return {
+			mandated: true,
+			authority: "EXPLICIT_ENVIRONMENT_OVERRIDE",
+			detail: "the operator explicitly mandated executable qualification",
+		}
+	}
+	if (override === false) {
+		return {
+			mandated: false,
+			authority: "EXPLICIT_ENVIRONMENT_OVERRIDE",
+			detail: "the operator explicitly disabled executable qualification",
+		}
+	}
+	const profileDefault = resolveExecutableQualificationProfileDefault(env)
+	if (profileDefault === true) {
+		return {
+			mandated: true,
+			authority: "DOGFOOD_PROFILE_DEFAULT",
+			detail: "the dogfood profile default activated executable qualification for this activation",
+		}
+	}
+	return {
+		mandated: false,
+		authority: "SDK_DEFAULT",
+		detail: "no executable-qualification mandate is in force: the intrinsic SDK default is off",
+	}
 }
 
 /**
@@ -528,6 +654,15 @@ function resolveSetting(
 	profilePreference: boolean | undefined,
 	modelDefault: boolean | undefined,
 	hostComposition?: boolean | undefined,
+	/**
+	 * ACT-CLINEMM-VERIFIED-EXECUTION-DOGFOOD-DEFAULTS-01 (VEDD-01): the
+	 * DOGFOOD PROFILE DEFAULT level.
+	 *
+	 * It sits BELOW every explicit and host-composed level and ABOVE the
+	 * intrinsic disabled default, so a profile default can activate a
+	 * capability without ever outvoting an operator decision.
+	 */
+	profileDefault?: boolean | undefined,
 ): ExecutionPolicySetting {
 	if (environment !== undefined) return { enabled: environment, source: "environment" }
 	if (profilePreference !== undefined) return { enabled: profilePreference, source: "model_profile" }
@@ -538,6 +673,11 @@ function resolveSetting(
 	// the behaviour it already had; only identities with no model default reach
 	// this level, and only when the host composed a scope for them.
 	if (hostComposition !== undefined) return { enabled: hostComposition, source: "host_composition" }
+	// ACT-CLINEMM-VERIFIED-EXECUTION-DOGFOOD-DEFAULTS-01 (VEDD-01): the
+	// operator-authorized DOGFOOD PROFILE DEFAULT, reported as its OWN source
+	// so a contextual activation is never mistaken for an operator mandate or
+	// for the intrinsic SDK default.
+	if (profileDefault !== undefined) return { enabled: profileDefault, source: "dogfood_profile_default" }
 	return { enabled: false, source: "disabled_default" }
 }
 
@@ -640,7 +780,13 @@ export function resolveQualificationCapability(
 	if (policy.executableQualification.source === "environment" && !policy.executableQualification.enabled) {
 		return { kind: "unavailable", cause: "operator_disabled" }
 	}
-	if (policy.executableQualification.enabled) return { kind: "available", source: "operator_requirement" }
+	if (policy.executableQualification.enabled) {
+		return {
+			kind: "available",
+			source:
+				policy.executableQualification.source === "dogfood_profile_default" ? "profile_default" : "operator_requirement",
+		}
+	}
 	if (host.producerComposed === true) return { kind: "available", source: "authorized_producer" }
 	return { kind: "unavailable", cause: "no_authorized_producer" }
 }
@@ -711,7 +857,20 @@ export function resolveEffectiveExecutionPolicy(identity: ExecutionPolicyIdentit
 	//     the machinery reachable and NO requirement (`none`), which the
 	//     overloaded field could not express at all.
 	const operatorQualification = readExecutableQualificationEnvironmentOverride()
-	const executableQualification = resolveSetting(operatorQualification, undefined, undefined)
+	// ACT-CLINEMM-VERIFIED-EXECUTION-DOGFOOD-DEFAULTS-01 (VEDD-01): the
+	// EFFECTIVE qualification activation is resolved from the THREE distinct
+	// sources — the operator's explicit override, the operator-authorized
+	// dogfood PROFILE DEFAULT, and the intrinsic SDK default — through ONE
+	// mandate resolution, so the effective policy can never report a
+	// contextual activation as an operator mandate (or the reverse).
+	const qualificationMandate = resolveExecutableQualificationMandate()
+	const executableQualification = resolveSetting(
+		operatorQualification,
+		undefined,
+		undefined,
+		undefined,
+		qualificationMandate.authority === "DOGFOOD_PROFILE_DEFAULT" ? true : undefined,
+	)
 	// The requirement at RESOLUTION time is the operator's own mandate, or the
 	// LEGACY default. A host task authorization is a TASK-LEVEL decision applied
 	// at the authoritative identity boundary, where the task identity exists; it

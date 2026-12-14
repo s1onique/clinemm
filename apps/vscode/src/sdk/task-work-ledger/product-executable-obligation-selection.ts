@@ -23,13 +23,25 @@
  *        -> ONE obligation: the catalog check, with the catalog's OWN file as
  *           the trusted oracle
  *
- * WHY THE OPERATOR MANDATE IS REQUIRED
- * ------------------------------------
+ * WHY A MANDATE IS REQUIRED
+ * -------------------------
  * Promoting a local check to a ledger OBLIGATION makes it MANDATORY work: the
- * dependent cannot be released until it passes. A profile default must never
- * impose that on its own, so an ABSENT or DISABLED mandate produces no spec and
- * the incumbent behaviour is preserved exactly. The dogfood profile keeps
- * activating the local qualification CHECK (LQRA-01-C1/A1), which is a different,
+ * dependent cannot be released until it passes. So only an AUTHORIZED mandate
+ * may produce a spec, and an ABSENT or DISABLED one produces none, preserving
+ * the incumbent behaviour exactly.
+ *
+ * ACT-CLINEMM-VERIFIED-EXECUTION-DOGFOOD-DEFAULTS-01 (VEDD-01): EXACTLY TWO
+ * SOURCES ARE AUTHORIZED, and they are resolved by ONE function
+ * (`resolveExecutableQualificationMandate`) rather than read from the
+ * environment here:
+ *
+ *   - the operator's EXPLICIT mandate (`=1`);
+ *   - the operator-authorized DOGFOOD PROFILE DEFAULT, so an ordinary dogfood
+ *     launch provisions the same obligation with NO environment variable set.
+ *
+ * An explicit `=0` still wins over the profile default, and the stable/SDK
+ * default still imposes nothing. The dogfood profile keeps activating the local
+ * qualification CHECK (LQRA-01-C1/A1) as well, which is a different,
  * already-qualified mechanism; this module never widens it.
  *
  * WHAT IT REFUSES (fail closed, never a substitution)
@@ -47,7 +59,7 @@ import { createHash } from "node:crypto"
 import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, writeSync } from "node:fs"
 import path from "node:path"
 
-import { readExecutableQualificationEnvironmentOverride } from "./activation-policy"
+import { resolveExecutableQualificationMandate } from "./activation-policy"
 import { findApplicableLocalQualificationCheck, resolveBunExecutable } from "./local-qualification-selection"
 import type { TWLAdmittedProductExecutableObligation, TWLProductExecutableObligationSpec } from "./product-executable-obligation"
 
@@ -55,7 +67,17 @@ import type { TWLAdmittedProductExecutableObligation, TWLProductExecutableObliga
 export type TWLProductExecutableObligationSource =
 	/** The operator's explicit mandate selected the catalog check. */
 	| "operator_mandated_catalog_check"
-	/** No explicit operator mandate: the obligation is never imposed. */
+	/**
+	 * ACT-CLINEMM-VERIFIED-EXECUTION-DOGFOOD-DEFAULTS-01 (VEDD-01): the
+	 * DOGFOOD PROFILE DEFAULT selected the catalog check.
+	 *
+	 * Reported separately from `operator_mandated_catalog_check` on purpose:
+	 * the provisioned obligation is identical and receives the SAME
+	 * fail-closed protection, but the AUTHORITY that imposed it is contextual,
+	 * not the operator's own session-wide mandate.
+	 */
+	| "profile_default_catalog_check"
+	/** No executable-qualification mandate is in force: the obligation is never imposed. */
 	| "requirement_not_explicit"
 	/** The operator mandated it, but this workspace carries no catalog artifact. */
 	| "repository_not_applicable"
@@ -413,12 +435,24 @@ export function resolveProductExecutableObligationActivation(
 	input: TWLProductExecutableObligationInput = {},
 ): TWLProductExecutableObligationDecision {
 	const env = input.env ?? process.env
-	// 1. AN EXPLICIT OPERATOR MANDATE IS THE ONLY ENABLEMENT. A requirement that
-	//    arrived automatically must never become mandatory ledger work here.
-	if (readExecutableQualificationEnvironmentOverride(env) !== true) {
+	// 1. A MANDATE IS REQUIRED — and it may come from EITHER authorized source.
+	//
+	// ACT-CLINEMM-VERIFIED-EXECUTION-DOGFOOD-DEFAULTS-01 (VEDD-01): the
+	// dogfood profile is an operator-authorized activation source in its own
+	// right, so a profile-derived mandate must reach THIS boundary with the
+	// same force as the operator's own explicit mandate. Reading only the
+	// environment here would have made the registry change inert: the profile
+	// would have activated the capability while no executable obligation was
+	// ever provisioned.
+	//
+	// The refusal is unchanged for the case it was written for: with NO
+	// mandate in force (an explicit disable, or the stable/SDK default) no
+	// requirement arrived at all, so no obligation may be imposed.
+	const mandate = resolveExecutableQualificationMandate(env)
+	if (!mandate.mandated) {
 		return {
 			source: "requirement_not_explicit",
-			detail: "the operator did not explicitly mandate executable qualification, so no obligation is imposed",
+			detail: `${mandate.detail}, so no obligation is imposed`,
 		}
 	}
 	// 2. Applicability is the closed host catalog, exactly as the check itself
@@ -460,8 +494,12 @@ export function resolveProductExecutableObligationActivation(
 			oracleRelativePath: entry.oracleRelativePath,
 			requiredAssurance: entry.requiredAssurance,
 		}),
-		source: "operator_mandated_catalog_check",
-		detail: "the operator's explicit mandate promoted the host-authorized catalog check to one ledger obligation",
+		// VEDD-01: IDENTICAL obligation, HONEST provenance. Both authorized
+		// sources provision the same mandatory work and meet the same
+		// fail-closed protection; only the authority that imposed it differs.
+		source:
+			mandate.authority === "DOGFOOD_PROFILE_DEFAULT" ? "profile_default_catalog_check" : "operator_mandated_catalog_check",
+		detail: `${mandate.detail}, which promoted the host-authorized catalog check to one ledger obligation`,
 	}
 }
 

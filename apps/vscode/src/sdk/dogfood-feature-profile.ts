@@ -559,15 +559,26 @@ export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 	{
 		id: "twl-executable-qualification",
 		label: "TWL executable-qualification requirement (task-level authority)",
-		classification: "EXPLICIT_OPT_IN",
+		// ACT-CLINEMM-VERIFIED-EXECUTION-DOGFOOD-DEFAULTS-01 (VEDD-01, W1) —
+		// OPERATOR-AUTHORIZED DOGFOOD DEFAULT.
+		//
+		// The operator has explicitly authorized routine dogfood exercise of
+		// Verified Execution, so the SDK default is CONSERVED (OFF) while the
+		// dogfood profile default becomes ON. The `_QUALIFIED` classification
+		// is the honest one: enabling the requirement makes the mechanism
+		// REACHABLE under its own qualified operating mode (host-owned
+		// applicability, closed catalog, fail-closed provisioning) and never
+		// widens what the mechanism decides. An explicit operator override —
+		// including an explicit disable during dogfood — still wins.
+		classification: "DOGFOOD_DEFAULT_ON_QUALIFIED",
 		behaviour: "CHANGES",
 		authorityImpact: "SECURITY_OR_AUTHORITY",
 		overrideEnvVar: "CLINEMM_TWL_EXECUTABLE_QUALIFICATION",
 		stableDefault: false,
-		dogfoodDefault: false,
+		dogfoodDefault: true,
 		dogfoodOnly: false,
 		justification:
-			"REQUIRES SEPARATE OPERATOR AUTHORITY *AS A SESSION-WIDE MANDATE*. This switch establishes the HOST-OWNED task-level requirement that a task be qualified by EXECUTABLE evidence, independently of how its obligations settle. It is deliberately INDEPENDENT of ledger enablement and of semantic-attestation authorization: collapsing them would let one operator switch silently grant another authority. ACT-CLINEMM-LOCAL-QUALIFICATION-RECOVERY-AND-ACTIVATION-01-C1 AMENDMENT A1 explicitly authorizes DEFAULT activation of local executable qualification in the dogfood profile, and that default is delivered by the SEPARATE composition `resolveLocalQualificationActivation` (registered below as `twl-local-qualification-dogfood-default`), which composes the requirement ONLY for an eligible ClineMM engineering task in an applicable workspace and is disabled by this switch's explicit `0`. The switch's OWN semantics are therefore unchanged and it stays an explicit operator act: no profile default resolves it.",
+			"ACT-CLINEMM-VERIFIED-EXECUTION-DOGFOOD-DEFAULTS-01 (VEDD-01): ENABLED AS THE DOGFOOD PROFILE DEFAULT BY EXPLICIT OPERATOR AUTHORITY. The operator has authorized routine dogfood exercise of Verified Execution, so this switch is ON for the dogfood profile and OFF for the SDK/stable default; both intrinsic defaults and the operator's own override precedence are conserved. Enabling it makes the HOST-OWNED task-level executable-qualification requirement REACHABLE in dogfood; it does not widen what the mechanism decides. The qualified operating mode is preserved verbatim: the requirement is still INDEPENDENT of ledger enablement and of semantic-attestation authorization (collapsing them would let one operator switch silently grant another authority); the requirement is only committed for an ELIGIBLE ClineMM engineering task whose ACTUAL workspace carries a host-authorized applicable check, so an unrelated repository never receives a ClineMM-specific predicate; a mandatory obligation that cannot be provisioned (no readable oracle, no executable route) REFUSES activation instead of silently downgrading mandatory work into no work; and an explicit operator override — `=1` to mandate it outside dogfood, `=0` to disable it during dogfood — always wins over the profile default.",
 	},
 	{
 		id: "twl-local-qualification-selection",
