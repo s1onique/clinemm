@@ -444,7 +444,23 @@ export interface CoreSessionConfig
 	 * When absent (the default) the runtime pays a single null check per tool
 	 * result and behaves bit-identically to a build without this feature.
 	 */
-	onToolResultCommitted?: (input: { toolCallId: string; toolName: string }) => void;
+	onToolResultCommitted?: (input: {
+		toolCallId: string;
+		toolName: string;
+		/**
+		 * TANC-01-C1-A2 (W1): the runtime's OWN error classification of the
+		 * committed part. A settlement authority must not treat a failed
+		 * invocation as a delivered observation.
+		 */
+		isError: boolean;
+		/**
+		 * TANC-01-C1-A2 (W1): the committed part's output exactly as it
+		 * entered the conversation. The host authenticates the EXACT
+		 * observation against it; an invocation identity alone is not
+		 * evidence that a successful terminal observation was delivered.
+		 */
+		output: unknown;
+	}) => void;
 	/**
 	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W3): optional read-only
 	 * observation sink for the compaction SHADOW.

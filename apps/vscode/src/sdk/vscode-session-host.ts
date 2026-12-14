@@ -347,6 +347,13 @@ export class VscodeSessionHost implements SdkSessionHost {
 	 * when the host itself is torn down.
 	 */
 	private readonly shadowInstallation: { current?: HepCompactionShadowInstallation }
+	/**
+	 * ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01-C1-C2 (W1/F03):
+	 * the host-wired background notify coordinator. Held so the incumbent
+	 * ABORT lifecycle can release this session's deferred canonical
+	 * observations (an aborted turn never commits the result it observed).
+	 */
+	private readonly backgroundNotifyCoordinator?: import("./background-notify-coordinator").BackgroundNotifyCoordinator
 
 	private constructor(
 		inner: ClineCore,
@@ -361,6 +368,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 		this.prepareStartSessionInput = prepareStartSessionInput
 		this.gitTelemetry = new VscodeGitTelemetryManager(options.telemetry)
 		this.shadowInstallation = shadowInstallation
+		this.backgroundNotifyCoordinator = options.backgroundNotifyCoordinator
 	}
 	updateSessionModel?(sessionId: string, modelId: string): Promise<void> {
 		return this.inner.updateSessionModel(sessionId, modelId)
@@ -823,8 +831,13 @@ export class VscodeSessionHost implements SdkSessionHost {
 				// Nothing is settled for an observation that is never committed —
 				// that is the loss window this repair closes.
 				onToolResultCommitted: options.backgroundNotifyCoordinator
-					? ({ toolCallId }: { toolCallId: string }) => {
-							options.backgroundNotifyCoordinator?.commitDeferredCanonicalObservations(toolCallId)
+					? (handoff) => {
+							// TANC-01-C1-A2 (W1): forward what the runtime actually
+							// COMMITTED (declared tool name, error classification,
+							// output). The coordinator authenticates the exact
+							// observation and applies the incumbent owner check — an
+							// invocation identity alone authorizes nothing.
+							options.backgroundNotifyCoordinator?.commitDeferredCanonicalObservations(handoff)
 						}
 					: undefined,
 				// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W3): attach the
@@ -976,6 +989,17 @@ export class VscodeSessionHost implements SdkSessionHost {
 				return
 			}
 			throw error
+		} finally {
+			// ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01-C1-C2
+			// (W1/F03): the INCUMBENT ABORT LIFECYCLE releases the deferred
+			// canonical observations this session was still waiting to see
+			// committed. An aborted turn never commits the result it
+			// observed, so retaining the record would retain an abandoned
+			// invocation until disposal. Nothing is settled here: every
+			// equivalent notification keeps its delivery route.
+			this.backgroundNotifyCoordinator?.discardDeferredCanonicalObservationsForOwner({
+				sessionId,
+			})
 		}
 	}
 

@@ -1587,11 +1587,24 @@ export interface AgentRuntimeConfig {
 	 * not a new completion authority: the host owns what it does with the
 	 * notification, and the runtime neither decides nor observes an outcome.
 	 *
+	 * TANC-01-C1-A2 (W1): the hook carries the committed part's OWN
+	 * authenticating facts — its `isError` classification and its `output`
+	 * exactly as it entered the conversation — because an invocation
+	 * identity alone does not establish that the delivered result is the
+	 * successful terminal observation the host is waiting to settle.
+	 *
 	 * Failure-isolated: a throwing hook cannot affect tool execution, the
 	 * transcript, or the run. When absent (the default) the runtime pays a
 	 * single null check per tool result.
 	 */
-	onToolResultCommitted?: (input: { toolCallId: string; toolName: string }) => void;
+	onToolResultCommitted?: (input: {
+		toolCallId: string;
+		toolName: string;
+		/** The runtime's own error classification of the committed part. */
+		isError: boolean;
+		/** The committed part's output, exactly as committed. */
+		output: unknown;
+	}) => void;
 	/**
 	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W3): optional read-only
 	 * observation sink for the compaction SHADOW.

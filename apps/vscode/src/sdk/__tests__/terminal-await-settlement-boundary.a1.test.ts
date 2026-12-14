@@ -61,7 +61,21 @@ interface Arm {
 	readonly dispose: () => Promise<void>
 }
 
-async function runArm(options: { defer: boolean }): Promise<Arm> {
+async function runArm(options: {
+	defer: boolean
+	/**
+	 * W1 (TANC-01-C1-A2): the committed-handoff shape this arm delivers. The
+	 * default is the exact successful result the tool actually returned; the
+	 * authentication witnesses substitute an error / foreign-tool / different
+	 * -state handoff and must settle NOTHING.
+	 */
+	handoff?: (base: { toolCallId: string; toolName: string; isError: boolean; output: unknown }) => {
+		toolCallId: string
+		toolName: string
+		isError: boolean
+		output: unknown
+	}
+}): Promise<Arm> {
 	const manager = new CommandJobManager()
 	const coordinator = new BackgroundNotifyCoordinator({
 		resolveActiveOwner: owner,
@@ -98,9 +112,15 @@ async function runArm(options: { defer: boolean }): Promise<Arm> {
 	const markersAfterObservation = coordinator.diagnosticMarkerCount()
 	const deferredAfterObservation = coordinator.diagnosticDeferredCanonicalObservationCount()
 
-	// The runtime's AUTHORIZED committed handoff — exactly the callback the
-	// extension installs as `onToolResultCommitted`.
-	const committedByHandoff = coordinator.commitDeferredCanonicalObservations(toolCallId)
+	// The runtime's AUTHORIZED committed handoff — exactly the shape the
+	// extension forwards from `onToolResultCommitted`. W1 (TANC-01-C1-A2): the
+	// handoff carries what the runtime actually COMMITTED, and the coordinator
+	// authenticates the exact observation against it.
+	const committedByHandoff = coordinator.commitDeferredCanonicalObservations(
+		options.handoff
+			? options.handoff({ toolCallId, toolName: "command_status", isError: false, output })
+			: { toolCallId, toolName: "command_status", isError: false, output },
+	)
 
 	const markersAfterCommit = coordinator.diagnosticMarkerCount()
 	const deferredAfterCommit = coordinator.diagnosticDeferredCanonicalObservationCount()
@@ -157,6 +177,67 @@ describe("TANC-01-C1/A1 — canonical observation settlement boundary", () => {
 			// authority, run at the moment its prerequisite became true.
 			expect(arm.committedByHandoff).toBe(1)
 			expect(arm.markersAfterCommit).toBe(0)
+			expect(arm.deferredAfterCommit).toBe(0)
+		} finally {
+			await arm.dispose()
+		}
+	}, 120_000)
+
+	// W1 / TANC-01-C1-A2 — the invocation identity is NOT the authorization.
+	// Each witness delivers a COMMITTED handoff for the same invocation id that
+	// is not the exact successful terminal observation. None may settle.
+	it("W1: an ERROR-classified committed result settles NOTHING and preserves the notification", async () => {
+		const arm = await runArm({
+			defer: true,
+			handoff: (base) => ({ ...base, isError: true }),
+		})
+		try {
+			expect(arm.markersAfterObservation).toBe(1)
+			expect(arm.deferredAfterObservation).toBe(1)
+			expect(arm.committedByHandoff).toBe(0)
+			// The notification is still eligible, and the record is released
+			// (the invocation's committed result is its lifecycle event).
+			expect(arm.markersAfterCommit).toBe(1)
+			expect(arm.deferredAfterCommit).toBe(0)
+		} finally {
+			await arm.dispose()
+		}
+	}, 120_000)
+
+	it("W1: a committed result from a DIFFERENT tool settles NOTHING", async () => {
+		const arm = await runArm({
+			defer: true,
+			handoff: (base) => ({ ...base, toolName: "some_other_tool" }),
+		})
+		try {
+			expect(arm.committedByHandoff).toBe(0)
+			expect(arm.markersAfterCommit).toBe(1)
+			expect(arm.deferredAfterCommit).toBe(0)
+		} finally {
+			await arm.dispose()
+		}
+	}, 120_000)
+
+	it("W1: a committed result for a DIFFERENT job state settles NOTHING", async () => {
+		const arm = await runArm({
+			defer: true,
+			handoff: (base) => ({
+				...base,
+				// The committed output reports a DIFFERENT terminal state for the
+				// same job — it did not deliver the observation this record waits
+				// for.
+				output: Array.isArray(base.output)
+					? base.output.map((entry) =>
+							entry && typeof entry === "object"
+								? { ...(entry as Record<string, unknown>), state: "cancelled" }
+								: entry,
+						)
+					: base.output,
+			}),
+		})
+		try {
+			expect(arm.committedByHandoff).toBe(0)
+			expect(arm.markersAfterCommit).toBe(1)
 			expect(arm.deferredAfterCommit).toBe(0)
 		} finally {
 			await arm.dispose()

@@ -18,7 +18,7 @@
  * enqueue callback is the only declared double (the host transport contract).
  */
 import { describe, expect, it, vi } from "vitest"
-import { BackgroundNotifyCoordinator } from "../background-notify-coordinator"
+import { BackgroundNotifyCoordinator, MAX_DELIVERED_CANONICAL_IDENTITIES } from "../background-notify-coordinator"
 
 vi.mock("@/shared/services/Logger", () => ({
 	Logger: {
@@ -117,6 +117,53 @@ describe("TANC-01-C1/A1.3 — canonical delivery identity lifetime", () => {
 		expect(h.coordinator.diagnosticCanonicalObservationDeliveryCount()).toBe(0)
 		// No wake was authorized: the delivered observation already owns it.
 		expect(h.sends.length).toBe(0)
+		h.coordinator.dispose()
+	})
+
+	it("F06 — publication-first settlement retains a BOUNDED delivery identity (capacity, not prediction)", async () => {
+		const h = harness()
+		h.coordinator.registerMarker({ jobId: JOB, sessionId: OWNER.sessionId, taskId: OWNER.taskId })
+
+		// THE PUBLICATION RUNS FIRST: the wake is created and nothing is held.
+		const decision = await h.coordinator.consumeTerminal({
+			jobId: JOB,
+			terminalState: "exited",
+			exitCode: 0,
+			reason: undefined,
+			isContainmentFailed: false,
+		})
+		expect(decision.kind).toBe("drained")
+		expect(h.sends.length).toBe(1)
+
+		// The committed canonical observation arrives AFTERWARDS. With the marker
+		// already consumed, this path takes the incumbent `no_marker` early return,
+		// which RELEASES the delivery identity: nothing is retained for a job whose
+		// wake-creation window has already closed.
+		const resolved = h.coordinator.resolveObligation({
+			jobId: JOB,
+			sessionId: OWNER.sessionId,
+			taskId: OWNER.taskId,
+			resolution: "canonical_status_observed",
+		})
+		expect(resolved.kind).toBe("no_marker")
+		expect(h.coordinator.diagnosticCanonicalObservationDeliveryCount()).toBe(0)
+
+		// Where the record IS written (a live obligation settled by the
+		// observation), retention is BOUNDED by capacity rather than by predicting
+		// whether a later publication will occur.
+		for (let i = 0; i < MAX_DELIVERED_CANONICAL_IDENTITIES * 3; i += 1) {
+			const jobId = `J-a13-${i}`
+			h.coordinator.registerMarker({ jobId, sessionId: OWNER.sessionId, taskId: OWNER.taskId })
+			h.coordinator.resolveObligation({
+				jobId,
+				sessionId: OWNER.sessionId,
+				taskId: OWNER.taskId,
+				resolution: "canonical_status_observed",
+			})
+		}
+		expect(h.coordinator.diagnosticCanonicalObservationDeliveryCount()).toBeLessThanOrEqual(
+			MAX_DELIVERED_CANONICAL_IDENTITIES,
+		)
 		h.coordinator.dispose()
 	})
 })

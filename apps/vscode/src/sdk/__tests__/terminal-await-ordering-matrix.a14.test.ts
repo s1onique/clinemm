@@ -13,7 +13,7 @@
  * only declared double (host contract only).
  */
 import { describe, expect, it, vi } from "vitest"
-import { BackgroundNotifyCoordinator } from "../background-notify-coordinator"
+import { BackgroundNotifyCoordinator, MAX_DEFERRED_CANONICAL_INVOCATIONS } from "../background-notify-coordinator"
 import { buildSdkControllerEnqueueTerminalWake, discardQueuedWakeForJobIdOnHost } from "../SdkController"
 
 vi.mock("@/shared/services/Logger", () => ({
@@ -116,6 +116,15 @@ function register(h: Harness, jobId: string): void {
 	h.coordinator.registerMarker({ jobId, sessionId: OWNER.sessionId, taskId: OWNER.taskId })
 }
 
+/**
+ * W1 (TANC-01-C1-A2): the EXACT committed tool-result handoff the runtime
+ * reports — the declared tool name, the runtime's error classification and
+ * the committed output. A settlement requires this, not merely an id.
+ */
+function exactHandoff(toolCallId: string, output: unknown) {
+	return { toolCallId, toolName: "command_status", isError: false, output }
+}
+
 /** Record a deferred observation and settle it through the committed handoff. */
 function commitObservation(h: Harness, jobId: string, toolCallId: string): number {
 	h.coordinator.recordDeferredCanonicalObservation(toolCallId, {
@@ -123,10 +132,14 @@ function commitObservation(h: Harness, jobId: string, toolCallId: string): numbe
 		sessionId: OWNER.sessionId,
 		taskId: OWNER.taskId,
 		resolution: "canonical_status_observed",
+		toolName: "command_status",
+		committedJobState: TERMINAL.terminalState,
 		resolveNotifyObligation: true,
 		drainNonNotifyObservation: false,
 	})
-	return h.coordinator.commitDeferredCanonicalObservations(toolCallId)
+	return h.coordinator.commitDeferredCanonicalObservations(
+		exactHandoff(toolCallId, [{ ok: true, jobId, state: TERMINAL.terminalState }]),
+	)
 }
 
 describe("TANC-01-C1/A1.4 — ordering matrix", () => {
@@ -201,6 +214,10 @@ describe("TANC-01-C1/A1.4 — ordering matrix", () => {
 		// Whatever the host did with the late enqueue, no wake-driven turn may be
 		// authorized for an event the conversation already carries.
 		expect(h.coordinator.wasWakeDelivered(jobId)).toBe(false)
+		// F05: the TRACKER is not the queue. The ACTUAL pending-prompt queue must
+		// be EMPTY — `COORDINATOR_TRACKERS_CLEAN != HOST_PENDING_QUEUE_EMPTY` was
+		// the original TANC-01 defect, so the queue itself is asserted here.
+		expect(h.transport.entries.length).toBe(0)
 		h.coordinator.dispose()
 	})
 
@@ -214,6 +231,8 @@ describe("TANC-01-C1/A1.4 — ordering matrix", () => {
 			sessionId: OWNER.sessionId,
 			taskId: OWNER.taskId,
 			resolution: "canonical_status_observed",
+			toolName: "command_status",
+			committedJobState: TERMINAL.terminalState,
 			resolveNotifyObligation: true,
 			drainNonNotifyObservation: false,
 		})
@@ -292,11 +311,17 @@ describe("TANC-01-C1/A1.4 — ordering matrix", () => {
 			sessionId: FOREIGN.sessionId,
 			taskId: FOREIGN.taskId,
 			resolution: "canonical_status_observed",
+			toolName: "command_status",
+			committedJobState: TERMINAL.terminalState,
 			resolveNotifyObligation: true,
 			drainNonNotifyObservation: false,
 		})
 		// A handoff for the foreign observation settles NOTHING.
-		expect(h.coordinator.commitDeferredCanonicalObservations("call-7")).toBe(1)
+		expect(
+			h.coordinator.commitDeferredCanonicalObservations(
+				exactHandoff("call-7", [{ ok: true, jobId, state: TERMINAL.terminalState }]),
+			),
+		).toBe(1)
 		expect(h.coordinator.diagnosticMarkerCount()).toBe(1)
 		expect(h.coordinator.diagnosticCanonicalObservationDeliveryCount()).toBe(0)
 
@@ -305,6 +330,95 @@ describe("TANC-01-C1/A1.4 — ordering matrix", () => {
 		await flush()
 		expect(decision.kind).toBe("drained")
 		expect(h.transport.entries.length).toBe(1)
+		h.coordinator.dispose()
+	})
+
+	// W1(b) / F03 — the deferred record's LIFECYCLE. An invocation whose turn is
+	// abandoned never commits a handoff, so its record must be released by an
+	// incumbent lifecycle event, and retention must be BOUNDED per owner.
+	it("CASE 8 — an ABANDONED invocation releases its deferred records and retention is bounded", () => {
+		const h = harness()
+		const jobId = "J8"
+		register(h, jobId)
+		const observation = {
+			jobId,
+			sessionId: OWNER.sessionId,
+			taskId: OWNER.taskId,
+			resolution: "canonical_status_observed" as const,
+			toolName: "command_status",
+			committedJobState: TERMINAL.terminalState,
+			resolveNotifyObligation: true,
+			drainNonNotifyObservation: false,
+		}
+
+		// The invocation observed a terminal snapshot; its turn is abandoned.
+		h.coordinator.recordDeferredCanonicalObservation("call-8", observation)
+		expect(h.coordinator.diagnosticDeferredCanonicalObservationCount()).toBe(1)
+
+		// The INCUMBENT ABORT lifecycle releases it, and settles NOTHING.
+		expect(h.coordinator.discardDeferredCanonicalObservationsForOwner({ sessionId: OWNER.sessionId })).toBe(1)
+		expect(h.coordinator.diagnosticDeferredCanonicalObservationCount()).toBe(0)
+		expect(h.coordinator.diagnosticMarkerCount()).toBe(1)
+
+		// Retention is BOUNDED per owner: abandoned invocations cannot grow
+		// without limit, and the released ones were never settled.
+		for (let i = 0; i < MAX_DEFERRED_CANONICAL_INVOCATIONS + 3; i += 1) {
+			h.coordinator.recordDeferredCanonicalObservation(`call-8-${i}`, observation)
+		}
+		expect(h.coordinator.diagnosticDeferredCanonicalObservationCount()).toBe(MAX_DEFERRED_CANONICAL_INVOCATIONS)
+		expect(h.coordinator.diagnosticMarkerCount()).toBe(1)
+
+		// An OWNER CHANGE is the incumbent supersession event: the previous
+		// owner's abandoned records are released, never settled.
+		h.coordinator.recordDeferredCanonicalObservation("call-8-foreign", {
+			...observation,
+			sessionId: FOREIGN.sessionId,
+			taskId: FOREIGN.taskId,
+		})
+		expect(h.coordinator.diagnosticDeferredCanonicalObservationCount()).toBe(1)
+		expect(h.coordinator.diagnosticMarkerCount()).toBe(1)
+		h.coordinator.dispose()
+	})
+
+	// F04 — the PATH C GATE ORDER. The incumbent code evaluated
+	// `!hasActiveNotify(jobId)` AFTER Path B settlement; recording the value at
+	// observation time would not be equivalent, because Path B itself consumes
+	// the marker. The deferred commit must evaluate the GATE at the incumbent
+	// position.
+	it("CASE 9 (F04) — the Path C gate is evaluated AFTER Path B, exactly as the incumbent order", () => {
+		const h = harness()
+		const jobId = "J9"
+		register(h, jobId)
+		h.coordinator.recordNonNotifyTerminalObservation({
+			jobId,
+			sessionId: OWNER.sessionId,
+			taskId: OWNER.taskId,
+		})
+		expect(h.coordinator.diagnosticNonNotifyTerminalObservationCount()).toBe(1)
+
+		// The observation records the GATE, not its observation-time value.
+		h.coordinator.recordDeferredCanonicalObservation("call-9", {
+			jobId,
+			sessionId: OWNER.sessionId,
+			taskId: OWNER.taskId,
+			resolution: "canonical_status_observed",
+			toolName: "command_status",
+			committedJobState: TERMINAL.terminalState,
+			resolveNotifyObligation: true,
+			drainNonNotifyObservation: false,
+			drainNonNotifyObservationGate: true,
+		})
+
+		// At commit: Path B drains the marker, and the gate is evaluated AFTER it
+		// — so Path C drains the non-notify observation too. Capturing the value
+		// before Path B (marker still live) would have skipped Path C.
+		expect(
+			h.coordinator.commitDeferredCanonicalObservations(
+				exactHandoff("call-9", [{ ok: true, jobId, state: TERMINAL.terminalState }]),
+			),
+		).toBe(1)
+		expect(h.coordinator.diagnosticMarkerCount()).toBe(0)
+		expect(h.coordinator.diagnosticNonNotifyTerminalObservationCount()).toBe(0)
 		h.coordinator.dispose()
 	})
 })

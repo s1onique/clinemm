@@ -409,7 +409,15 @@ export function createCommandStatusTool(manager: CommandJobManager, options: Cre
 				)
 			}
 		}
-		if (observation.drainNonNotifyObservation) {
+		// ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01-C1-C2 (F04):
+		// the INCUMBENT order. When the caller recorded the GATE, the predicate is
+		// evaluated HERE — after Path B — exactly as the incumbent code did.
+		// Recording its observation-time VALUE would not be equivalent: Path B can
+		// consume the marker the predicate reads.
+		const drainNonNotifyObservation = observation.drainNonNotifyObservationGate
+			? !coordinator.hasActiveNotify(observation.jobId)
+			: observation.drainNonNotifyObservation
+		if (drainNonNotifyObservation) {
 			coordinator.consumeNonNotifyTerminalObservation({
 				jobId: observation.jobId,
 				sessionId: observation.sessionId,
@@ -1057,8 +1065,16 @@ export function createCommandStatusTool(manager: CommandJobManager, options: Cre
 							sessionId: activeOwner.sessionId,
 							taskId: activeOwner.taskId,
 							resolution: "canonical_status_observed",
+							// TANC-01-C1-A2 (W1): what the committed handoff
+							// must show for THIS observation to be settled.
+							toolName: tool.name,
+							committedJobState: snap.state,
 							resolveNotifyObligation: true,
-							drainNonNotifyObservation: !options.backgroundNotifyCoordinator.hasActiveNotify(typed.jobId),
+							// F04: record the GATE, not its observation-time value.
+							// The incumbent code evaluated `!hasActiveNotify(jobId)`
+							// AFTER Path B; deferral must not reorder it.
+							drainNonNotifyObservation: false,
+							drainNonNotifyObservationGate: true,
 						},
 						invocationIdentity,
 					)
@@ -1099,6 +1115,10 @@ export function createCommandStatusTool(manager: CommandJobManager, options: Cre
 								sessionId: activeOwner.sessionId,
 								taskId: activeOwner.taskId,
 								resolution: "canonical_status_observed",
+								// TANC-01-C1-A2 (W1): the committed handoff must
+								// show THIS observation for settlement.
+								toolName: tool.name,
+								committedJobState: snap.state,
 								resolveNotifyObligation: false,
 								drainNonNotifyObservation: true,
 							},

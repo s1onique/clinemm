@@ -182,6 +182,8 @@ interface ObservedArm {
 	readonly terminalObservationAvailable: boolean
 	readonly markersAfterObservation: number
 	readonly deferredAfterObservation: number
+	/** The committed output the runtime would carry (W1 authentication input). */
+	readonly output: { ok?: boolean; state?: string; stdout?: string }[]
 }
 
 async function observeTerminal(composition: Composition, toolCallId: string): Promise<ObservedArm> {
@@ -199,7 +201,16 @@ async function observeTerminal(composition: Composition, toolCallId: string): Pr
 		terminalObservationAvailable,
 		markersAfterObservation: composition.coordinator.diagnosticMarkerCount(),
 		deferredAfterObservation: composition.coordinator.diagnosticDeferredCanonicalObservationCount(),
+		output,
 	}
+}
+
+/**
+ * W1 (TANC-01-C1-A2): the EXACT committed handoff the runtime reports at its
+ * conversation-commit seam. Settlement requires this, not merely the id.
+ */
+function exactHandoff(toolCallId: string, output: unknown) {
+	return { toolCallId, toolName: "command_status", isError: false, output }
 }
 
 describe("TANC-01-C1 W1 — canonical observation delivery authority (A1)", () => {
@@ -274,7 +285,9 @@ describe("TANC-01-C1 W1 — canonical observation delivery authority (A1)", () =
 			expect(observed.markersAfterObservation).toBe(1)
 
 			// THE AUTHORIZED HANDOFF — exactly the extension's wiring.
-			const committed = composition.coordinator.commitDeferredCanonicalObservations(toolCallId)
+			const committed = composition.coordinator.commitDeferredCanonicalObservations(
+				exactHandoff(toolCallId, observed.output),
+			)
 			expect(committed).toBe(1)
 			expect(composition.coordinator.diagnosticMarkerCount()).toBe(0)
 			expect(composition.coordinator.diagnosticDeferredCanonicalObservationCount()).toBe(0)
@@ -304,7 +317,7 @@ describe("TANC-01-C1 W1 — canonical observation delivery authority (A1)", () =
 			const discarded = composition.coordinator.discardDeferredCanonicalObservations(toolCallId)
 			expect(discarded).toBe(1)
 			expect(composition.coordinator.diagnosticMarkerCount()).toBe(1)
-			expect(composition.coordinator.commitDeferredCanonicalObservations(toolCallId)).toBe(0)
+			expect(composition.coordinator.commitDeferredCanonicalObservations(exactHandoff(toolCallId, observed.output))).toBe(0)
 			expect(composition.coordinator.diagnosticMarkerCount()).toBe(1)
 
 			// The notification is still the delivery route.
@@ -331,7 +344,7 @@ describe("TANC-01-C1 W1 — canonical observation delivery authority (A1)", () =
 				{ toolCallId },
 			)) as { ok?: boolean; state?: string; stdout?: string }[]
 			expect(output[0]?.state).toBe("exited")
-			expect(composition.coordinator.commitDeferredCanonicalObservations(toolCallId)).toBe(1)
+			expect(composition.coordinator.commitDeferredCanonicalObservations(exactHandoff(toolCallId, output))).toBe(1)
 
 			// The provider request that would carry this committed result fails.
 			// The RESULT ITSELF is still in the caller's hands and the runtime's

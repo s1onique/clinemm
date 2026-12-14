@@ -129,6 +129,34 @@ export const MAX_TERMINAL_DISPOSITIONS = 128
 export const MAX_OBSERVATION_CAPACITY = MAX_TERMINAL_RECEIPTS + MAX_CAPACITY_DROPPED_RECEIPTS
 
 /**
+ * TANC-01-C1-A2 (W1/F03) — the maximum number of DEFERRED canonical
+ * observations one owner may owe at once.
+ *
+ * A deferred observation waits for its invocation's committed handoff. If the
+ * invocation never commits (a cancelled turn, an aborted run, a discarded
+ * result) the record must not accumulate without limit. The bound is small and
+ * intentional: an owner that owes this many uncommitted observations is already
+ * in the abnormal branch, and the OLDEST record is released (never settled) so
+ * the equivalent notification stays eligible.
+ *
+ * This is a retention bound inside the EXISTING map, not a new registry, timer
+ * or lifecycle controller.
+ */
+export const MAX_DEFERRED_CANONICAL_INVOCATIONS = 12
+
+/**
+ * TANC-01-C1-A2 (F06) — the retained canonical-delivery identity bound.
+ *
+ * A delivered-observation identity is ordinarily released at the terminal
+ * lifecycle finalization. When the terminal publication has ALREADY finished
+ * before the committed observation arrives, no later publication may ever
+ * release it, so retention is bounded by capacity: the OLDEST identity is
+ * released when the bound is reached. Releasing an identity only means a later
+ * equivalent wake is delivered instead of coalesced — the fail-safe direction.
+ */
+export const MAX_DELIVERED_CANONICAL_IDENTITIES = 64
+
+/**
  * ACT-CLINEMM-HTEC02-PRELAUNCH-OBSERVATION-CAPACITY-ADMISSION:
  *
  * Result of `tryReserveObservationCapacity`. The contract is
@@ -465,6 +493,20 @@ export interface DeferredCanonicalObservation {
 	taskId: string | undefined
 	resolution: ResolveObligationReason
 	/**
+	 * TANC-01-C1-A2 (W1): the DECLARED name of the tool that recorded this
+	 * observation. A committed handoff from a DIFFERENT tool cannot
+	 * authenticate it, so a settlement can never be advanced by an
+	 * unrelated invocation that happens to reuse the identity.
+	 */
+	toolName: string
+	/**
+	 * TANC-01-C1-A2 (W1): the terminal state this invocation actually
+	 * OBSERVED, carried so the committed result can be authenticated
+	 * against the exact observation. A committed result reporting a
+	 * different state did not deliver THIS observation.
+	 */
+	committedJobState: string
+	/**
 	 * Path B applicability, decided at observation time (the tool's
 	 * `suppressPathB` / terminal-state gate). When true the commit runs
 	 * `resolveObligation` with the captured inputs.
@@ -477,6 +519,71 @@ export interface DeferredCanonicalObservation {
 	 * `consumeNonNotifyTerminalObservation`.
 	 */
 	drainNonNotifyObservation: boolean
+	/**
+	 * TANC-01-C1-A2 (F04): the Path C gate that must be EVALUATED AT SETTLEMENT
+	 * TIME, after Path B has run.
+	 *
+	 * The incumbent order was:
+	 *
+	 *   resolveObligation(...)
+	 *   if (!coordinator.hasActiveNotify(jobId)) consumeNonNotify...
+	 *
+	 * The predicate is therefore evaluated AFTER Path B settlement, which can
+	 * itself consume the marker. Recording the predicate's VALUE at observation
+	 * time and executing it later is not equivalent. When this is true the
+	 * commit re-evaluates `!hasActiveNotify(jobId)` at the incumbent position —
+	 * immediately after `resolveObligation` — so deferral changes only WHEN the
+	 * settlement runs, never what the gates mean.
+	 */
+	drainNonNotifyObservationGate?: boolean
+}
+
+/**
+ * TANC-01-C1-A2 (W1): the committed tool-result handoff reported by the
+ * runtime at its real conversation-commit seam.
+ *
+ * It is the runtime's OWN description of what it committed — the declared
+ * tool name, its error classification, and the result's output exactly as it
+ * entered the conversation — not merely an invocation identity. That is what
+ * makes the handoff evidence of a DELIVERED observation rather than evidence
+ * of an attempted invocation.
+ */
+export interface CommittedToolResultHandoff {
+	toolCallId: string
+	toolName: string
+	isError: boolean
+	output: unknown
+}
+
+/**
+ * TANC-01-C1-A2 (W1): does the COMMITTED output carry the EXACT canonical
+ * observation this record is waiting for?
+ *
+ * The canonical observation is the tool's own successful result record
+ * (`{ ok: true, jobId, state }`), recognised by DATA SHAPE — never by prose
+ * or by a transcript string. A single record or a batch (`allOutstanding`)
+ * are both accepted, and each record must match BOTH the job identity and
+ * the terminal state the invocation observed.
+ */
+function committedResultCarriesObservation(output: unknown, jobId: string, committedJobState: string): boolean {
+	const records = Array.isArray(output) ? output : [output]
+	for (const record of records) {
+		if (!record || typeof record !== "object") {
+			continue
+		}
+		const candidate = record as Record<string, unknown>
+		if (candidate.ok !== true) {
+			continue
+		}
+		if (candidate.jobId !== jobId) {
+			continue
+		}
+		if (candidate.state !== committedJobState) {
+			continue
+		}
+		return true
+	}
+	return false
 }
 
 /**
@@ -1451,6 +1558,24 @@ export interface BackgroundNotifyCoordinatorOptions {
 	 */
 	durableJobLifecycle?: DurableJobLifecycleStore
 	/**
+	 * TANC-01-C1-A2 (W2/F02): the COALESCENCE ABLATION lever.
+	 *
+	 * The TANC-01 repair suppresses a terminal wake when an equivalent
+	 * canonical observation has ALREADY been delivered to the owner. That
+	 * suppression is an OPTIMIZATION: it removes a redundant inference, and it
+	 * must never be load-bearing for delivery. This flag makes the
+	 * optimization explicitly disablable so it can be measured against its own
+	 * ablation through IDENTICAL event ordering (only the reconciliation
+	 * behaviour changes), and so an unqualifiable optimization can be
+	 * withdrawn without touching delivery.
+	 *
+	 * DEFAULT (absent or `true`): the production behaviour. `false`: every
+	 * settlement still runs its incumbent authority, but no delivery record is
+	 * written and no wake is ever coalesced — the conservative, pre-repair
+	 * delivery behaviour where a redundant notification is simply delivered.
+	 */
+	coalesceCommittedCanonicalObservations?: boolean
+	/**
 	 * Owner key resolver. Called inside consumeTerminal to fetch
 	 * the (sessionId, taskId) that the marker must match for a
 	 * wake. Returning `undefined` means the owning session no
@@ -1995,6 +2120,18 @@ export class BackgroundNotifyCoordinator {
 	 * `dispose`), exactly like the incumbent wake trackers beside it.
 	 */
 	private readonly canonicalObservationDeliveredJobIds = new Set<string>()
+	/**
+	 * TANC-01-C1-A2 (W2/F02): whether the redundant-wake SUPPRESSION is active.
+	 *
+	 * `true` (the default) is the production optimization: a delivered canonical
+	 * observation coalesces the equivalent terminal wake. `false` is its
+	 * ablation — every settlement still runs its incumbent authority, but no
+	 * delivery record is written and no wake is coalesced, so a redundant
+	 * notification is simply delivered. The lever exists so the optimization can
+	 * be measured against its own absence through IDENTICAL event ordering, and
+	 * so it can be withdrawn without touching delivery.
+	 */
+	private readonly coalesceCommittedCanonicalObservations: boolean
 	/**
 	 * ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01-C1 (AMENDMENT A1)
 	 * / TANC-01-C1-AD01: the DEFERRED canonical-observation settlement store.
@@ -2561,6 +2698,9 @@ export class BackgroundNotifyCoordinator {
 			| "maxObservationCapacity"
 			| "onOwnedTerminalSetDrained"
 			| "durableJobLifecycle"
+			// TANC-01-C1-A2 (W2/F02): held in its own readonly field, not in the
+			// Required<> options bag.
+			| "coalesceCommittedCanonicalObservations"
 		>
 	> &
 		Pick<
@@ -2648,6 +2788,10 @@ export class BackgroundNotifyCoordinator {
 			onOwnedTerminalSetDrained: options.onOwnedTerminalSetDrained,
 			durableJobLifecycle: options.durableJobLifecycle,
 		}
+		// TANC-01-C1-A2 (W2/F02): the suppression optimization is ON unless the
+		// caller explicitly ablates it. Disabling only removes the optimization —
+		// every settlement still runs its incumbent authority.
+		this.coalesceCommittedCanonicalObservations = options.coalesceCommittedCanonicalObservations !== false
 		const cap = options.maxObservationCapacity ?? MAX_OBSERVATION_CAPACITY
 		if (!Number.isInteger(cap) || cap < 1) {
 			throw new Error(
@@ -5647,7 +5791,7 @@ export class BackgroundNotifyCoordinator {
 		// This is the ordering where the observation lands first and the wake
 		// enqueue is still in flight; the reverse ordering is reconciled by
 		// `resolveObligation`'s offer to the discard adapter.
-		if (this.canonicalObservationDeliveredJobIds.has(input.jobId)) {
+		if (this.coalesceCommittedCanonicalObservations && this.canonicalObservationDeliveredJobIds.has(input.jobId)) {
 			this.canonicalObservationDeliveredJobIds.delete(input.jobId)
 			this.recordDecision(
 				input.jobId,
@@ -6348,36 +6492,148 @@ export class BackgroundNotifyCoordinator {
 		if (this.disposed || !invocationId) {
 			return
 		}
+		// TANC-01-C1-A2 (F03): the incumbent OWNER-CHANGE lifecycle. A deferred
+		// observation is only meaningful to the owner that recorded it: when a
+		// different owner observes, every record of the previous owner is
+		// abandoned (its turn is over) and is RELEASED without settlement, so
+		// an abandoned invocation can never accumulate past an ownership
+		// change. This is the same owner-isolation rule the incumbent
+		// `resolveObligation` / `consumeTerminal` already apply.
+		this.releaseDeferredObservationsNotOwnedBy({
+			sessionId: observation.sessionId,
+			taskId: observation.taskId,
+		})
 		const existing = this.pendingCanonicalObservations.get(invocationId)
 		if (existing) {
 			existing.push(observation)
 			return
 		}
+		// Bounded retention: a single owner can owe at most
+		// `MAX_DEFERRED_CANONICAL_INVOCATIONS` committed handoffs. The OLDEST
+		// invocation is released (never settled) when the bound is reached, so
+		// abandoned invocations cannot grow without limit and no periodic
+		// collection or extra lifecycle controller is needed.
+		const owned: string[] = []
+		for (const [id, records] of this.pendingCanonicalObservations) {
+			if (
+				records.length > 0 &&
+				records[0]?.sessionId === observation.sessionId &&
+				records[0]?.taskId === observation.taskId
+			) {
+				owned.push(id)
+			}
+		}
+		while (owned.length >= MAX_DEFERRED_CANONICAL_INVOCATIONS) {
+			const oldest = owned.shift()
+			if (oldest === undefined) {
+				break
+			}
+			this.pendingCanonicalObservations.delete(oldest)
+		}
 		this.pendingCanonicalObservations.set(invocationId, [observation])
 	}
 
 	/**
-	 * ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01-C1 (AMENDMENT A1)
-	 * / TANC-01-C1-AD01 — the settlement prerequisite has become TRUE. The
-	 * runtime committed this invocation's tool result into the conversation,
-	 * so the equivalent notification may now be reconciled through the
-	 * INCUMBENT authorities.
+	 * TANC-01-C1-A2 (F03): release every deferred observation that a
+	 * superseded or aborted owner left behind. Nothing is settled — the
+	 * equivalent notification stays eligible, which is the fail-safe direction.
 	 *
-	 * Returns the number of observations settled (0 when the identity had
-	 * none). Idempotent: the entry is removed before the authorities run, so
-	 * a duplicate handoff notification cannot settle twice.
+	 * Wired to the incumbent abort lifecycle (the session host's `abort`) and
+	 * to the owner-change event in `recordDeferredCanonicalObservation`.
+	 * Returns the number of records released.
 	 */
-	commitDeferredCanonicalObservations(invocationId: string): number {
-		if (this.disposed || !invocationId) {
+	discardDeferredCanonicalObservationsForOwner(owner: { sessionId: string; taskId?: string }): number {
+		if (this.disposed) {
 			return 0
 		}
-		const pending = this.pendingCanonicalObservations.get(invocationId)
+		let released = 0
+		for (const [invocationId, records] of this.pendingCanonicalObservations) {
+			if (records.length === 0) {
+				continue
+			}
+			const first = records[0]
+			if (!first || first.sessionId !== owner.sessionId) {
+				continue
+			}
+			if (owner.taskId !== undefined && first.taskId !== owner.taskId) {
+				continue
+			}
+			this.pendingCanonicalObservations.delete(invocationId)
+			released += records.length
+		}
+		return released
+	}
+
+	/** Release the records of any owner other than the one now observing. */
+	private releaseDeferredObservationsNotOwnedBy(owner: { sessionId: string; taskId: string | undefined }): number {
+		let released = 0
+		for (const [invocationId, records] of this.pendingCanonicalObservations) {
+			if (records.length === 0) {
+				continue
+			}
+			const first = records[0]
+			if (!first) {
+				continue
+			}
+			if (first.sessionId === owner.sessionId && first.taskId === owner.taskId) {
+				continue
+			}
+			this.pendingCanonicalObservations.delete(invocationId)
+			released += records.length
+		}
+		return released
+	}
+
+	/**
+	 * ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01-C1 (AMENDMENT A1)
+	 * / TANC-01-C1-AD01, authenticated by TANC-01-C1-A2 (W1) — the settlement
+	 * prerequisite has become TRUE. The runtime committed this invocation's
+	 * tool result into the conversation, so the equivalent notification may
+	 * now be reconciled through the INCUMBENT authorities.
+	 *
+	 * THE AUTHORIZATION RULE (W1):
+	 *
+	 *   COMMITTED_TOOL_RESULT
+	 *     AND EXACT_CANONICAL_OBSERVATION_PRESENT
+	 *     AND AUTHORIZED_RECIPIENT
+	 *       => NOTIFICATION_SETTLEMENT_AUTHORIZED
+	 *
+	 * The invocation identity correlates the handoff with the record; it does
+	 * NOT by itself authorize settlement. The committed part must additionally
+	 * (a) carry no error classification, (b) come from the SAME declared tool
+	 * that recorded the observation, and (c) carry a successful terminal record
+	 * for the SAME job at the SAME state this invocation observed. The
+	 * recipient authorization is the incumbent owner-triple check inside
+	 * `resolveObligation` / `consumeNonNotifyTerminalObservation`.
+	 *
+	 * The record is REMOVED as soon as the invocation's result is committed:
+	 * that commit is the invocation's terminal lifecycle event, so a record it
+	 * does not authenticate is released WITHOUT settlement — the equivalent
+	 * notification stays eligible, which is the fail-safe direction.
+	 *
+	 * Returns the number of observations settled (0 when the identity had
+	 * none, or none authenticated).
+	 */
+	commitDeferredCanonicalObservations(handoff: CommittedToolResultHandoff): number {
+		if (this.disposed || !handoff?.toolCallId) {
+			return 0
+		}
+		const pending = this.pendingCanonicalObservations.get(handoff.toolCallId)
 		if (!pending || pending.length === 0) {
 			return 0
 		}
-		this.pendingCanonicalObservations.delete(invocationId)
+		this.pendingCanonicalObservations.delete(handoff.toolCallId)
 		let settled = 0
 		for (const observation of pending) {
+			if (handoff.isError) {
+				continue
+			}
+			if (observation.toolName !== handoff.toolName) {
+				continue
+			}
+			if (!committedResultCarriesObservation(handoff.output, observation.jobId, observation.committedJobState)) {
+				continue
+			}
 			if (observation.resolveNotifyObligation) {
 				this.resolveObligation({
 					jobId: observation.jobId,
@@ -6386,7 +6642,15 @@ export class BackgroundNotifyCoordinator {
 					resolution: observation.resolution,
 				})
 			}
-			if (observation.drainNonNotifyObservation) {
+			// TANC-01-C1-A2 (F04): the Path C gate is evaluated HERE — at the
+			// incumbent position, immediately AFTER Path B settlement — when the
+			// caller recorded the GATE rather than its observation-time value.
+			// Path B can consume the marker, so evaluating the predicate before it
+			// is not equivalent to the incumbent order.
+			const drainNonNotifyObservation = observation.drainNonNotifyObservationGate
+				? !this.hasActiveNotify(observation.jobId)
+				: observation.drainNonNotifyObservation
+			if (drainNonNotifyObservation) {
 				this.consumeNonNotifyTerminalObservation({
 					jobId: observation.jobId,
 					sessionId: observation.sessionId,
@@ -6560,11 +6824,23 @@ export class BackgroundNotifyCoordinator {
 		// none of this evidence — a foreign owner, or a job this session never
 		// owned — records NOTHING and therefore can never suppress another
 		// owner's wake.
+		// TANC-01-C1-A2 (F06): the RECEIPT case is preserved — the record must
+		// still be written when Path A already consumed the marker, or the
+		// equivalent wake that a LATER publication creates could not be
+		// coalesced. Retention is bounded by CAPACITY instead of by predicting
+		// whether a later publication will occur, because the future is not
+		// knowable here: the set keeps at most
+		// MAX_DELIVERED_CANONICAL_IDENTITIES entries and releases the OLDEST.
 		const ownerReceipt = this.terminalReceipts.get(input.jobId)
 		const receiptAuthorizedThisOwner =
 			ownerReceipt !== undefined && ownerReceipt.sessionId === input.sessionId && ownerReceipt.taskId === input.taskId
-		if (marker || parkedObligationSettled || receiptAuthorizedThisOwner) {
+		if (this.coalesceCommittedCanonicalObservations && (marker || parkedObligationSettled || receiptAuthorizedThisOwner)) {
 			this.canonicalObservationDeliveredJobIds.add(input.jobId)
+			while (this.canonicalObservationDeliveredJobIds.size > MAX_DELIVERED_CANONICAL_IDENTITIES) {
+				const oldest = this.canonicalObservationDeliveredJobIds.values().next()
+				if (oldest.done) break
+				this.canonicalObservationDeliveredJobIds.delete(oldest.value)
+			}
 		}
 
 		// ACT-CLINEMM-LONG-HORIZON-TASK-QUIESCENCE-COMPLETION-BARRIER01 /

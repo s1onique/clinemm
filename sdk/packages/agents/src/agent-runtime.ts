@@ -12470,6 +12470,14 @@ export class AgentRuntime {
 	 *
 	 * Failure-isolated: a throwing host hook cannot affect the transcript,
 	 * the emitted event, or the run.
+	 *
+	 * TANC-01-C1-A2 (W1): the handoff now carries the committed part's OWN
+	 * authenticating facts — the runtime's `isError` classification and the
+	 * part's `output` exactly as it entered the conversation. An invocation
+	 * identity is necessary for correlation but is NOT sufficient evidence
+	 * that the successful terminal observation was delivered: a failed,
+	 * replaced or otherwise different result can carry the same identity.
+	 * The host decides what the committed result authorizes.
 	 */
 	private notifyToolResultCommitted(toolMessage: AgentMessage): void {
 		const hook = this.config.onToolResultCommitted;
@@ -12481,7 +12489,15 @@ export class AgentRuntime {
 				if (part.type !== "tool-result") {
 					continue;
 				}
-				hook({ toolCallId: part.toolCallId, toolName: part.toolName });
+				// A result the runtime classified as an ERROR is not a
+				// successful observation, and a result with no output
+				// carries nothing to authenticate.
+				hook({
+					toolCallId: part.toolCallId,
+					toolName: part.toolName,
+					isError: part.isError === true,
+					output: part.output,
+				});
 			}
 		} catch {
 			// Failure isolation.
