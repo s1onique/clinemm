@@ -28,7 +28,7 @@ import path from "node:path"
 import { afterEach, beforeEach, describe, expect, test } from "vitest"
 
 import { CommandJobManager } from "../command-job-manager"
-import { decideWorkPlaneAdmission } from "../task-work-ledger/before-tool-admission"
+import { decideWorkPlaneAdmission, TWL_WORK_PLANE_ADMISSION_DENIAL_PREFIX } from "../task-work-ledger/before-tool-admission"
 import { TWL_QUALIFICATION_EXECUTABLE_REQUIRED } from "../task-work-ledger/contracts"
 import { buildTaskWorkLedgerTool } from "../task-work-ledger/ledger-tool"
 import { readAppliedEvidenceSubject } from "../task-work-ledger/obligation-verification-settlement"
@@ -38,10 +38,13 @@ import {
 	getTaskWorkLedgerBinding,
 } from "../task-work-ledger/session-host"
 
-const SAVED_SWITCH = process.env.CLINEMM_TASK_WORK_LEDGER
+const LEDGER_SWITCH = "CLINEMM_TASK_WORK_LEDGER"
+const ADMISSION_SWITCH = "CLINEMM_TWL_WORK_PLANE_ADMISSION"
+const SAVED_SWITCH = process.env[LEDGER_SWITCH]
 const SAVED_SANDBOX = process.env.CLINEMM_EXPERIMENTAL_SANDBOX
 const SAVED_CLINE_DIR = process.env.CLINE_DIR
-const SAVED_ADMISSION = process.env.CLINEMM_TWL_WORK_PLANE_ADMISSION
+const SAVED_ADMISSION = process.env[ADMISSION_SWITCH]
+const SAVED_QUALIFICATION = process.env.CLINEMM_TWL_EXECUTABLE_QUALIFICATION
 
 const OBLIGATION = "implement-sum"
 const DEPENDENT = "release"
@@ -54,6 +57,19 @@ const attached = new Set<string>()
 beforeEach(() => {
 	process.env.CLINEMM_TASK_WORK_LEDGER = "1"
 	process.env.CLINEMM_EXPERIMENTAL_SANDBOX = "off"
+	// DEV-04-C1-A1 (W0): THE ADMISSION CONFIGURATION IS EXPLICIT, NOT INHERITED.
+	// This suite exercises `decideWorkPlaneAdmission`, and the enforcement is
+	// DISABLED BY DEFAULT (`policy_disabled`). A witness that inherited the
+	// ambient value therefore proved nothing about the admission decision it
+	// asserts: run with the switch absent, `UNWITHDRAWN STALE` observed
+	// `admit: true` because the policy was off, not because a stale
+	// prerequisite was admitted. W3 already enables it explicitly; W4 now does
+	// the same, so both witnesses execute under EQUIVALENT admission
+	// configurations and the production decision itself is what is measured.
+	process.env[ADMISSION_SWITCH] = "1"
+	// The executable-qualification switch is likewise pinned ABSENT so neither
+	// suite can be steered by the developer's ambient shell.
+	delete process.env.CLINEMM_TWL_EXECUTABLE_QUALIFICATION
 })
 
 afterEach(() => {
@@ -76,10 +92,11 @@ afterEach(() => {
 		fs.rmSync(dir, { recursive: true, force: true })
 	}
 	for (const [key, value] of [
-		["CLINEMM_TASK_WORK_LEDGER", SAVED_SWITCH],
+		[LEDGER_SWITCH, SAVED_SWITCH],
 		["CLINEMM_EXPERIMENTAL_SANDBOX", SAVED_SANDBOX],
 		["CLINE_DIR", SAVED_CLINE_DIR],
-		["CLINEMM_TWL_WORK_PLANE_ADMISSION", SAVED_ADMISSION],
+		[ADMISSION_SWITCH, SAVED_ADMISSION],
+		["CLINEMM_TWL_EXECUTABLE_QUALIFICATION", SAVED_QUALIFICATION],
 	] as const) {
 		if (value === undefined) delete process.env[key]
 		else process.env[key] = value
@@ -300,19 +317,51 @@ describe("DEV-04-C1 W4 — authority continuity", () => {
 		await settle(sessionId)
 		expect((await bindingFor(sessionId).coordinator.selectItem(DEPENDENT)).kind).toBe("committed")
 
+		// THE ACTIVE OWNER IS THE DEPENDENT: the refusal below is about the
+		// dependent's predecessor, never about an ownerless ledger.
+		expect(bindingFor(sessionId).coordinator.model().activeItemId).toBe(DEPENDENT)
+		const before = String(bindingFor(sessionId).coordinator.currentEvidenceApplicabilityLapse()?.itemId ?? "")
+		expect(before).toBe("")
+
 		// The subject advances. NO reconcile / progression boundary is invoked, so
 		// the kernel withdrawal NEVER runs and the applicability label still says
 		// current — the strongest available stand-in for a REFUSED revocation.
+		const priorSubject = readAppliedEvidenceSubject(sessionId, OBLIGATION)
+		expect(priorSubject).not.toBeNull()
 		fs.writeFileSync(path.join(workspace, "impl.js"), REPAIRED_AND_EXTENDED)
 		gitIn(workspace, ["add", "impl.js"])
 		gitIn(workspace, ["commit", "-qm", "impl: advance the subject"])
+		// HISTORICAL APPLICABILITY IS STILL UNWITHDRAWN: the kernel has not run,
+		// so no `not_applicable:` mark exists yet.
 		expect(String(committedItem(sessionId, OBLIGATION)?.qualificationApplicability)).not.toContain("not_applicable:")
+		// THE SUBJECT IDENTITY GENUINELY CHANGED, established by the host's OWN
+		// re-observation: the live probe compares the CURRENT subject digest with
+		// the digest the settlement was bound to and reports `subject_advanced`.
+		// The applied record itself is immutable by design, so this is the
+		// production-observable witness that the refusal below is not about an
+		// unchanged subject.
+		const live = bindingFor(sessionId).coordinator.currentEvidenceApplicabilityLapse()
+		expect(live?.itemId).toBe(OBLIGATION)
+		expect(live?.reason).toBe("subject_advanced")
+		// The applied settlement still names its ORIGINAL subject: history is
+		// conserved, not rewritten.
+		expect(readAppliedEvidenceSubject(sessionId, OBLIGATION)?.subjectDigest).toBe(priorSubject?.subjectDigest)
 
 		// Admission re-derives applicability from the LIVE subject plus the host's
 		// applied-evidence record, so a withdrawal that did not happen (or a
 		// revocation the kernel refused) cannot release ordinary work. The bounded
 		// repair family stays admitted so the subject can be fixed.
-		expect(decideWorkPlaneAdmission({ sessionId, toolName: "browser_action" }).admit).toBe(false)
-		expect(decideWorkPlaneAdmission({ sessionId, toolName: "read_files" }).admit).toBe(true)
+		const denied = decideWorkPlaneAdmission({ sessionId, toolName: "browser_action" })
+		expect(denied).toEqual({
+			admit: false,
+			reason: expect.stringContaining(`${TWL_WORK_PLANE_ADMISSION_DENIAL_PREFIX} "${DEPENDENT}"`),
+		})
+		expect(denied.reason).toContain(`prerequisite "${OBLIGATION}"`)
+		expect(decideWorkPlaneAdmission({ sessionId, toolName: "read_files" })).toEqual({
+			admit: true,
+			reason: `stale_prerequisite_repair:${OBLIGATION}`,
+		})
+		// The control plane stays reachable: requalification is the lawful exit.
+		expect(decideWorkPlaneAdmission({ sessionId, toolName: "task_work_ledger" }).admit).toBe(true)
 	})
 })

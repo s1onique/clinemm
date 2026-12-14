@@ -71,6 +71,18 @@ interface TWLLocalQualificationCatalogEntry {
 	readonly executionDeadlineMs: number
 	readonly successCriterion: "exit_status_zero"
 	readonly relevantPaths: readonly string[]
+	/**
+	 * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04-C1-A1 (DEV-04-C1-A1,
+	 * W2) — THE TRUSTED ORACLE OF THIS CHECK.
+	 *
+	 * The file whose BYTES define what "passes" means for this check. When the
+	 * check is promoted to a host-authorized executable OBLIGATION
+	 * (`executableObligation`), this digest is part of the authorized
+	 * definition, so a substituted check can never qualify a subject. It is
+	 * host catalog data: the environment can select an entry, never supply the
+	 * expectation.
+	 */
+	readonly oracleRelativePath: string
 }
 
 /**
@@ -93,11 +105,12 @@ export const TWL_LOCAL_QUALIFICATION_CATALOG: readonly TWLLocalQualificationCata
 		executionDeadlineMs: 180_000,
 		successCriterion: "exit_status_zero",
 		relevantPaths: ["factory/scripts"],
+		oracleRelativePath: "factory/scripts/repository-hygiene.test.ts",
 	},
 ]
 
 /** The Bun runtime this host can actually execute a repository gate with. */
-function resolveBunExecutable(): string | null {
+export function resolveBunExecutable(): string | null {
 	if (path.basename(process.execPath).toLowerCase().includes("bun")) return process.execPath
 	for (const directory of (process.env.PATH ?? "").split(path.delimiter)) {
 		if (directory.length === 0) continue

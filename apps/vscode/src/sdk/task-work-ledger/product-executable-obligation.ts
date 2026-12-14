@@ -94,6 +94,17 @@ export interface TWLAdmittedProductExecutableObligation {
 	readonly title: string
 	readonly verificationCondition: string
 	readonly check: TWLAuthorizedLocalCheck
+	/**
+	 * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04-C1-A1 (DEV-04-C1-A1,
+	 * W2) — THE TRUSTED ORACLE IDENTITY THIS ADMISSION ACTUALLY DECLARED.
+	 *
+	 * Exposed so the identity boundary can RECORD what it authorized and compare a
+	 * later admission against that record. Without it, every re-attachment would
+	 * silently re-derive the expectation from whatever the oracle file happens to
+	 * contain NOW, which would reauthorize a modified oracle merely by hashing its
+	 * current bytes.
+	 */
+	readonly oracleDigest: string
 }
 
 /** Lexical containment: the oracle must be inside the authorized working copy. */
@@ -160,5 +171,5 @@ export function admitProductExecutableObligation(input: {
 		authorizedOracle: { relativePath: oracleRelativePath, digest: oracleDigest },
 	})
 
-	return Object.freeze({ itemId, title, verificationCondition, check })
+	return Object.freeze({ itemId, title, verificationCondition, check, oracleDigest })
 }

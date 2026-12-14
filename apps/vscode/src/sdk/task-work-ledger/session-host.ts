@@ -113,6 +113,14 @@ import {
 	type TWLAdmittedProductExecutableObligation,
 	type TWLProductExecutableObligationSpec,
 } from "./product-executable-obligation"
+// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04-C1-A1 (DEV-04-C1-A1, W2):
+// the DURABLE record of which oracle this session's obligation was authorized
+// against, so a re-attachment (including in another process) cannot silently
+// reauthorize a modified oracle by hashing its current bytes.
+import {
+	readProductExecutableObligationAuthorization,
+	recordProductExecutableObligationAuthorization,
+} from "./product-executable-obligation-selection"
 import { provisionProductExecutableVerification } from "./product-verification-provisioning"
 import { deriveTwlProgress, unavailableTwlProgress } from "./progress-projection"
 import { renderActiveObjectiveInstruction } from "./request-instruction"
@@ -3974,7 +3982,7 @@ export async function attachTaskWorkLedgerForStartedSession(
 		// admission consult, so there is exactly ONE session identity, ONE binding
 		// and ONE settlement authority. A missing premise yields no authority at
 		// all, which preserves the incumbent fail-closed behaviour exactly.
-		const executableVerificationAdmission: TWLAdmittedProductExecutableObligation | null =
+		let executableVerificationAdmission: TWLAdmittedProductExecutableObligation | null =
 			input.executableObligation === undefined ||
 			qualificationAuthority.requirement.requirement !== TWL_QUALIFICATION_EXECUTABLE_REQUIRED
 				? null
@@ -3982,6 +3990,36 @@ export async function attachTaskWorkLedgerForStartedSession(
 						spec: input.executableObligation,
 						workspaceRoot: input.workspaceRoots?.[0],
 					})
+		// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04-C1-A1 (DEV-04-C1-A1,
+		// W2, F5/F7) — THE ORACLE IDENTITY IS COMPARED WITH WHAT WAS AUTHORIZED,
+		// NEVER SILENTLY RE-DERIVED.
+		//
+		// The admission above reads the oracle from the CURRENT working copy, so a
+		// re-attachment would otherwise reauthorize whatever the oracle file
+		// contains now. The FIRST admission is recorded durably (the existing
+		// sessions directory), and every later admission must MATCH it — including
+		// in a separate process. A mismatch is REFUSED: the session is not
+		// admitted as an obligation-bearing task rather than running against an
+		// expectation the host never authorized.
+		if (executableVerificationAdmission !== null) {
+			const authorizedOracle = readProductExecutableObligationAuthorization(sessionsDir, sessionId)
+			const mismatch =
+				authorizedOracle === null
+					? null
+					: authorizedOracle.itemId !== executableVerificationAdmission.itemId
+						? `the authorized obligation changed from "${authorizedOracle.itemId}" to "${executableVerificationAdmission.itemId}"`
+						: authorizedOracle.oracleDigest !== executableVerificationAdmission.oracleDigest
+							? "the authorized oracle changed since this session was authorized"
+							: null
+			if (mismatch !== null) {
+				requirement.set(sessionId, { required: true, reason: TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER })
+				Logger.error(
+					`[TWL] refusing to admit session ${sessionId}: ${mismatch}; a modified oracle cannot be reauthorized by hashing its current bytes`,
+				)
+				executableVerificationAdmission = null
+				return null
+			}
+		}
 		const executableVerification = provisionProductExecutableVerification({
 			sessionId,
 			manager: input.qualificationExecutor,
@@ -4153,6 +4191,11 @@ export async function attachTaskWorkLedgerForStartedSession(
 		// already carries the obligation is left alone, so re-activation does not
 		// duplicate it and no committed history is rewritten.
 		if (executableVerificationAdmission !== null) {
+			// A NULL BINDING HAS NOTHING TO COMMIT INTO. The ledger was not opened for
+			// this session at all, so there is no committed model to extend and no
+			// obligation to enforce: the activation is refused rather than pretending a
+			// mandatory requirement was established.
+			if (binding === null) return null
 			try {
 				const committed = binding.coordinator.model() as unknown as Record<string, unknown>
 				const committedItems = Array.isArray(committed.items) ? (committed.items as Array<Record<string, unknown>>) : []
@@ -4168,17 +4211,40 @@ export async function attachTaskWorkLedgerForStartedSession(
 						},
 					])
 					if (admitted.kind === "refused" || admitted.kind === "commit_failed") {
-						// The obligation is mandatory for this profile, so a refusal is
-						// reported as an admission failure. The executable route stays
-						// unavailable for it (fail closed).
+						// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04-C1-A1
+						// (DEV-04-C1-A1, W2, F3) — MANDATORY ADMISSION FAILURE IS
+						// FAIL-CLOSED.
+						//
+						// Failing to CREATE an obligation is not the same as
+						// ENFORCING an unfulfilled one. Returning the binding here
+						// would let a session that the host configured to require a
+						// specific executable obligation continue with no such
+						// obligation committed — a silent downgrade of a mandatory
+						// requirement. The binding is therefore disposed and the
+						// activation is refused.
+						const detail = "violation" in admitted ? admitted.violation : admitted.kind
+						requirement.set(sessionId, {
+							required: true,
+							reason: TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER,
+						})
 						Logger.error(
-							`[TWL] the host-authorized executable obligation could not be admitted for session ${sessionId}: ${
-								"violation" in admitted ? admitted.violation : admitted.kind
-							}`,
+							`[TWL] refusing to admit session ${sessionId}: the host-authorized executable obligation "${executableVerificationAdmission.itemId}" could not be committed (${detail})`,
+						)
+						disposeTaskWorkLedgerBinding(sessionId)
+						throw new Error(
+							`the host-authorized executable obligation "${executableVerificationAdmission.itemId}" could not be committed (${detail})`,
 						)
 					}
 				}
+				// THE AUTHORIZATION IS RECORDED ONLY AFTER THE OBLIGATION IS
+				// REALLY IN THE LEDGER, and only once, so no later attachment can
+				// re-derive a different expectation.
+				recordProductExecutableObligationAuthorization(sessionsDir, sessionId, {
+					itemId: executableVerificationAdmission.itemId,
+					oracleDigest: executableVerificationAdmission.oracleDigest,
+				})
 			} catch (error) {
+				if (error instanceof Error && error.message.startsWith("the host-authorized executable obligation")) throw error
 				Logger.warn(
 					`[TWL] the host-authorized executable obligation could not be admitted for session ${sessionId}: ${
 						error instanceof Error ? error.message : String(error)

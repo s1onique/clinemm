@@ -96,6 +96,12 @@ import {
 	resolveDogfoodEngineeringScope,
 	resolveLocalQualificationActivation,
 } from "./task-work-ledger/local-qualification-selection"
+// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04-C1-A1 (DEV-04-C1-A1, W2) —
+// THE ONE OPERATOR-AUTHORIZED PRODUCER of the host-owned executable obligation.
+// It composes the obligation SPEC from the operator's explicit mandate plus the
+// closed host check catalog, so the REAL session-creation caller supplies the
+// input the qualified attach API requires instead of leaving it to test harnesses.
+import { resolveProductExecutableObligationActivation } from "./task-work-ledger/product-executable-obligation-selection"
 import { createRuntimeObservationAuthority } from "./task-work-ledger/runtime-evidence-authority"
 import { attachTaskWorkLedgerForStartedSession } from "./task-work-ledger/session-host"
 import { createVscodeExtraTools } from "./vscode-runtime-builder"
@@ -570,12 +576,21 @@ export class VscodeSessionHost implements SdkSessionHost {
 				})
 				const localQualificationActivation = resolveLocalQualificationActivation({
 					workspaceRoots: inputWithRemoteConfig.config.cwd ? [inputWithRemoteConfig.config.cwd] : undefined,
-					// The eligibility boundary is UNCHANGED (the effective ledger
-					// carrier, EQI-03). DECA-01 only widens what can ESTABLISH that
-					// carrier: a qualified dogfood engineering scope now does so
-					// without an environment switch and without depending on the
-					// provider/model identity.
 					engineeringTaskEligible: sessionExecutionPolicy.taskWorkLedger.enabled,
+				})
+				// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04-C1-A1
+				// (DEV-04-C1-A1, W2, F2) — THE LAST PRODUCT INGRESS.
+				//
+				// `executableObligation` was implemented on the host-owned attach
+				// API but supplied only by test harnesses, so a normal product
+				// session could never authorize the obligation. This caller is the
+				// REAL session-creation boundary, and the composition below is the
+				// one operator-authorized producer of that input: the operator's
+				// explicit `CLINEMM_TWL_EXECUTABLE_QUALIFICATION` mandate plus the
+				// closed host check catalog. Without an explicit mandate the spec
+				// is absent and every incumbent behaviour is preserved exactly.
+				const executableObligationActivation = resolveProductExecutableObligationActivation({
+					workspaceRoots: inputWithRemoteConfig.config.cwd ? [inputWithRemoteConfig.config.cwd] : undefined,
 				})
 				await attachTaskWorkLedgerForStartedSession({
 					sessionId: sessionIdForMcp,
@@ -619,6 +634,15 @@ export class VscodeSessionHost implements SdkSessionHost {
 					...(localQualificationActivation.contract === undefined
 						? {}
 						: { localQualificationContract: localQualificationActivation.contract }),
+					// DEV-04-C1-A1 / W2: THE OPERATOR-AUTHORIZED OBLIGATION INPUT.
+					// Omitted when the composition produced no spec, so every
+					// incumbent activation is preserved exactly. When present, the
+					// attach seam commits it as MANDATORY work, refuses re-attachment
+					// if the authorized oracle changed, and fails closed if the
+					// obligation cannot be committed.
+					...(executableObligationActivation.spec === undefined
+						? {}
+						: { executableObligation: executableObligationActivation.spec }),
 				})
 			}
 			const extraTools = await createVscodeExtraTools(options.mcpHub, {
