@@ -28,6 +28,7 @@ import path from "node:path"
 import { afterEach, beforeEach, describe, expect, test } from "vitest"
 
 import { CommandJobManager } from "../command-job-manager"
+import { decideWorkPlaneAdmission } from "../task-work-ledger/before-tool-admission"
 import { TWL_QUALIFICATION_EXECUTABLE_REQUIRED } from "../task-work-ledger/contracts"
 import { buildTaskWorkLedgerTool } from "../task-work-ledger/ledger-tool"
 import { readAppliedEvidenceSubject } from "../task-work-ledger/obligation-verification-settlement"
@@ -40,6 +41,7 @@ import {
 const SAVED_SWITCH = process.env.CLINEMM_TASK_WORK_LEDGER
 const SAVED_SANDBOX = process.env.CLINEMM_EXPERIMENTAL_SANDBOX
 const SAVED_CLINE_DIR = process.env.CLINE_DIR
+const SAVED_ADMISSION = process.env.CLINEMM_TWL_WORK_PLANE_ADMISSION
 
 const OBLIGATION = "implement-sum"
 const DEPENDENT = "release"
@@ -77,6 +79,7 @@ afterEach(() => {
 		["CLINEMM_TASK_WORK_LEDGER", SAVED_SWITCH],
 		["CLINEMM_EXPERIMENTAL_SANDBOX", SAVED_SANDBOX],
 		["CLINE_DIR", SAVED_CLINE_DIR],
+		["CLINEMM_TWL_WORK_PLANE_ADMISSION", SAVED_ADMISSION],
 	] as const) {
 		if (value === undefined) delete process.env[key]
 		else process.env[key] = value
@@ -289,5 +292,27 @@ describe("DEV-04-C1 W4 — authority continuity", () => {
 		// dependent is not released.
 		expect((await bindingFor(sessionId).coordinator.selectItem(DEPENDENT)).kind).toBe("refused")
 		expect(String(committedItem(sessionId, OBLIGATION)?.qualificationApplicability)).toContain("not_applicable:")
+	})
+
+	test("UNWITHDRAWN STALE: a revocation that never ran cannot release work", async () => {
+		const workspace = makeWorkspace()
+		const sessionId = await attach({ sessionId: "dev04c1-w4-e", workspace, authorized: true })
+		await settle(sessionId)
+		expect((await bindingFor(sessionId).coordinator.selectItem(DEPENDENT)).kind).toBe("committed")
+
+		// The subject advances. NO reconcile / progression boundary is invoked, so
+		// the kernel withdrawal NEVER runs and the applicability label still says
+		// current — the strongest available stand-in for a REFUSED revocation.
+		fs.writeFileSync(path.join(workspace, "impl.js"), REPAIRED_AND_EXTENDED)
+		gitIn(workspace, ["add", "impl.js"])
+		gitIn(workspace, ["commit", "-qm", "impl: advance the subject"])
+		expect(String(committedItem(sessionId, OBLIGATION)?.qualificationApplicability)).not.toContain("not_applicable:")
+
+		// Admission re-derives applicability from the LIVE subject plus the host's
+		// applied-evidence record, so a withdrawal that did not happen (or a
+		// revocation the kernel refused) cannot release ordinary work. The bounded
+		// repair family stays admitted so the subject can be fixed.
+		expect(decideWorkPlaneAdmission({ sessionId, toolName: "browser_action" }).admit).toBe(false)
+		expect(decideWorkPlaneAdmission({ sessionId, toolName: "read_files" }).admit).toBe(true)
 	})
 })
