@@ -1,0 +1,98 @@
+{
+  "label": "corrected-kernel",
+  "kernelPath": "apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js",
+  "kernelSha256": "a1215dd32264357c16bc00fcee520d229a921c4fda338baadb575d90f1b9553b",
+  "initialsation": {
+    "kind": "state",
+    "error": null,
+    "committed": [
+      {
+        "itemId": "root",
+        "assuranceRequirement": "semantic_attestation"
+      },
+      {
+        "itemId": "a",
+        "assuranceRequirement": "executable_verification"
+      },
+      {
+        "itemId": "b",
+        "assuranceRequirement": "host_verification"
+      },
+      {
+        "itemId": "c",
+        "assuranceRequirement": "semantic_attestation"
+      }
+    ],
+    "completionPolicy": "semantic_attestation_authorized",
+    "qualificationRequirement": "executable_qualification_required"
+  },
+  "roundTrip": [
+    {
+      "inputRepresentation": "executable_verification",
+      "decodeOutcome": "accepted",
+      "committedAuthorityRepresentation": "executable_verification"
+    },
+    {
+      "inputRepresentation": "host_verification",
+      "decodeOutcome": "accepted",
+      "committedAuthorityRepresentation": "host_verification"
+    },
+    {
+      "inputRepresentation": "semantic_attestation",
+      "decodeOutcome": "accepted",
+      "committedAuthorityRepresentation": "semantic_attestation"
+    }
+  ],
+  "presentButInvalid": [
+    {
+      "malformedKind": "unknown_string",
+      "inputRepresentation": "super_attestation",
+      "decodeOutcome": "decode_error: unknown assurance requirement: super_attestation",
+      "committedAuthorityRepresentation": null
+    },
+    {
+      "malformedKind": "null",
+      "inputRepresentation": null,
+      "decodeOutcome": "decode_error: Expecting a STRING",
+      "committedAuthorityRepresentation": null
+    },
+    {
+      "malformedKind": "number",
+      "inputRepresentation": 42,
+      "decodeOutcome": "decode_error: Expecting a STRING",
+      "committedAuthorityRepresentation": null
+    },
+    {
+      "malformedKind": "boolean",
+      "inputRepresentation": true,
+      "decodeOutcome": "decode_error: Expecting a STRING",
+      "committedAuthorityRepresentation": null
+    },
+    {
+      "malformedKind": "array",
+      "inputRepresentation": [
+        "executable_verification"
+      ],
+      "decodeOutcome": "decode_error: Expecting a STRING",
+      "committedAuthorityRepresentation": null
+    },
+    {
+      "malformedKind": "object",
+      "inputRepresentation": {
+        "kind": "executable_verification"
+      },
+      "decodeOutcome": "decode_error: Expecting a STRING",
+      "committedAuthorityRepresentation": null
+    },
+    {
+      "malformedKind": "empty_string",
+      "inputRepresentation": "",
+      "decodeOutcome": "decode_error: unknown assurance requirement:",
+      "committedAuthorityRepresentation": null
+    }
+  ],
+  "absentField": {
+    "decodeOutcome": "accepted",
+    "committedAuthorityRepresentation": "host_verification"
+  }
+}

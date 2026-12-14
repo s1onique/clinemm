@@ -1,0 +1,290 @@
+{
+  "actId": "ACT-CLINEMM-DEV-02A-C3-C5",
+  "parentAct": "ACT-CLINEMM-DEV-02A-C3-C4",
+  "rootAct": "ACT-CLINEMM-DEV-02A",
+  "epicId": "EPIC-CLINEMM-DETERMINISTIC-ENGINEERING-VERIFICATION-01",
+  "entryHead": "b2d0f1de63ef99f5b1f591b9fbce007979556885",
+  "entryTree": "69281cb22f01156246af4135201be4b47002853d",
+  "entryWorktreeStatus": "clean",
+  "entryProtectedStashes": [
+    "stash@{0} On main: daf01-wip",
+    "stash@{1} WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02"
+  ],
+  "artifactPaths": {
+    "apps/vscode/vendor/task-work-ledger.js": "ABSENT (ls exit 2)",
+    "ELM_COMPILER_OUTPUT_PATH": "apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js",
+    "KERNEL_POSTPROCESSING_OUTPUT_PATH": "NONE (no postprocessing step exists)",
+    "KERNEL_SIDECAR_PATH": "apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js.sha256",
+    "PRODUCTION_PROVENANCE_PATH": "apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js.build.json",
+    "TEST_LOADER_RESOLVED_PATH": "apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js (kernel-path.ts defaultTaskWorkLedgerKernelPath)",
+    "PRODUCTION_LOADER_RESOLVED_PATH": "<extensionRoot>/runtime-assets/task-work-ledger.js when pinned by extension.ts:964, else the in-repo vendor path",
+    "PACKAGING_STAGING_SOURCE_PATH": "elm/task-work-ledger/vendor/task-work-ledger.js (+ .sha256) -> runtime-assets/task-work-ledger.js (build_dogfood_vsix_lib.py _ELM_KERNELS row task-work-ledger)"
+  },
+  "k01PositiveControl": {
+    "command": "bash apps/vscode/elm/task-work-ledger/scripts/build-elm.sh",
+    "rebuiltArtifactSha256": "fc5308ac94902f2ad59084d8e349b641d30bc31a3d5bcf76c62ff2b1faf91751",
+    "referenceCompatibleKernelSha256": "fc5308ac94902f2ad59084d8e349b641d30bc31a3d5bcf76c62ff2b1faf91751",
+    "outcome": "BYTE_IDENTICAL \u2014 the ENTRY artifact is the intended current-source output",
+    "elmCompilerIdentity": "elm 0.19.2 sha256:3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b",
+    "elmCompilerPath": "apps/vscode/elm/completion-authority/vendor/elm"
+  },
+  "k02HistoricalIncompatibility": {
+    "historicalSourceCommit": "9135d8cc2 (TWL: semantic completion contract via Elm-attested schema v3)",
+    "historicalVocabularyCheck": "git show 9135d8cc2:...src/Codec.elm | grep -c executable_verification = 0 (the vocabulary genuinely does not exist there)",
+    "historicalBinaryBuild": "NOT RECOVERED \u2014 `elm make` in the disposable worktree /tmp/c3c5-hist fails on https://package.elm-lang.org/all-packages (HandshakeFailed certificate has unknown CA). Classified ENVIRONMENT_UNAVAILABLE, not a source defect.",
+    "classification": "BEHAVIOUR REPRODUCED, HISTORICAL BINARY IDENTITY NOT CLAIMED",
+    "behaviouralWitness": "The ENTRY artifact silently accepts an unsupported assurance token and commits host_verification \u2014 the same semantic-downgrade path the historical stale kernel exhibited for executable_verification.",
+    "entryOutcome": "LOADED_WITH_SEMANTIC_DOWNGRADE"
+  },
+  "k03AssuranceVocabulary": {
+    "protocolWitnesses": [
+      {
+        "witnessId": "K03-roundtrip-entry",
+        "hostProtocolIdentity": "clinemm.task-work-ledger.protocol.v2",
+        "kernelProtocolIdentity": "pre-v2 (no provenance metadata)",
+        "compiledArtifactSha256": "fc5308ac94902f2ad59084d8e349b641d30bc31a3d5bcf76c62ff2b1faf91751",
+        "roundTrip": [
+          {
+            "inputRepresentation": "executable_verification",
+            "decodeOutcome": "accepted",
+            "committedAuthorityRepresentation": "executable_verification"
+          },
+          {
+            "inputRepresentation": "host_verification",
+            "decodeOutcome": "accepted",
+            "committedAuthorityRepresentation": "host_verification"
+          },
+          {
+            "inputRepresentation": "semantic_attestation",
+            "decodeOutcome": "accepted",
+            "committedAuthorityRepresentation": "semantic_attestation"
+          }
+        ],
+        "decodeOutcome": "all supported values accepted and preserved",
+        "committedAuthorityRepresentation": "executable_verification | host_verification | semantic_attestation",
+        "classifiedRefusal": null,
+        "authorityTransitionOutcome": "CONSERVED"
+      },
+      {
+        "witnessId": "K03-roundtrip-corrected",
+        "compiledArtifactSha256": "a1215dd32264357c16bc00fcee520d229a921c4fda338baadb575d90f1b9553b",
+        "roundTrip": [
+          {
+            "inputRepresentation": "executable_verification",
+            "decodeOutcome": "accepted",
+            "committedAuthorityRepresentation": "executable_verification"
+          },
+          {
+            "inputRepresentation": "host_verification",
+            "decodeOutcome": "accepted",
+            "committedAuthorityRepresentation": "host_verification"
+          },
+          {
+            "inputRepresentation": "semantic_attestation",
+            "decodeOutcome": "accepted",
+            "committedAuthorityRepresentation": "semantic_attestation"
+          }
+        ],
+        "decodeOutcome": "all supported values accepted and preserved",
+        "authorityTransitionOutcome": "CONSERVED"
+      }
+    ]
+  },
+  "k04k05StrictDecoding": {
+    "entryRedWitness": {
+      "witnessId": "K04-K05-entry",
+      "compiledArtifactSha256": "fc5308ac94902f2ad59084d8e349b641d30bc31a3d5bcf76c62ff2b1faf91751",
+      "presentButInvalid": [
+        {
+          "malformedKind": "unknown_string",
+          "inputRepresentation": "super_attestation",
+          "decodeOutcome": "accepted",
+          "committedAuthorityRepresentation": "host_verification"
+        },
+        {
+          "malformedKind": "null",
+          "inputRepresentation": null,
+          "decodeOutcome": "accepted",
+          "committedAuthorityRepresentation": "host_verification"
+        },
+        {
+          "malformedKind": "number",
+          "inputRepresentation": 42,
+          "decodeOutcome": "accepted",
+          "committedAuthorityRepresentation": "host_verification"
+        },
+        {
+          "malformedKind": "boolean",
+          "inputRepresentation": true,
+          "decodeOutcome": "accepted",
+          "committedAuthorityRepresentation": "host_verification"
+        },
+        {
+          "malformedKind": "array",
+          "inputRepresentation": [
+            "executable_verification"
+          ],
+          "decodeOutcome": "accepted",
+          "committedAuthorityRepresentation": "host_verification"
+        },
+        {
+          "malformedKind": "object",
+          "inputRepresentation": {
+            "kind": "executable_verification"
+          },
+          "decodeOutcome": "accepted",
+          "committedAuthorityRepresentation": "host_verification"
+        },
+        {
+          "malformedKind": "empty_string",
+          "inputRepresentation": "",
+          "decodeOutcome": "accepted",
+          "committedAuthorityRepresentation": "host_verification"
+        }
+      ],
+      "unknownAuthorityValuesAccepted": 7,
+      "silentAuthorityDowngrades": 7,
+      "committedAuthorityRepresentation": "host_verification for every malformed input"
+    },
+    "finalGreenWitness": {
+      "witnessId": "K04-K05-corrected",
+      "compiledArtifactSha256": "a1215dd32264357c16bc00fcee520d229a921c4fda338baadb575d90f1b9553b",
+      "presentButInvalid": [
+        {
+          "malformedKind": "unknown_string",
+          "inputRepresentation": "super_attestation",
+          "decodeOutcome": "decode_error: unknown assurance requirement: super_attestation",
+          "committedAuthorityRepresentation": null
+        },
+        {
+          "malformedKind": "null",
+          "inputRepresentation": null,
+          "decodeOutcome": "decode_error: Expecting a STRING",
+          "committedAuthorityRepresentation": null
+        },
+        {
+          "malformedKind": "number",
+          "inputRepresentation": 42,
+          "decodeOutcome": "decode_error: Expecting a STRING",
+          "committedAuthorityRepresentation": null
+        },
+        {
+          "malformedKind": "boolean",
+          "inputRepresentation": true,
+          "decodeOutcome": "decode_error: Expecting a STRING",
+          "committedAuthorityRepresentation": null
+        },
+        {
+          "malformedKind": "array",
+          "inputRepresentation": [
+            "executable_verification"
+          ],
+          "decodeOutcome": "decode_error: Expecting a STRING",
+          "committedAuthorityRepresentation": null
+        },
+        {
+          "malformedKind": "object",
+          "inputRepresentation": {
+            "kind": "executable_verification"
+          },
+          "decodeOutcome": "decode_error: Expecting a STRING",
+          "committedAuthorityRepresentation": null
+        },
+        {
+          "malformedKind": "empty_string",
+          "inputRepresentation": "",
+          "decodeOutcome": "decode_error: unknown assurance requirement:",
+          "committedAuthorityRepresentation": null
+        }
+      ],
+      "unknownAuthorityValuesAccepted": 0,
+      "silentAuthorityDowngrades": 0,
+      "classifiedRefusal": "decode_error for every malformed input"
+    }
+  },
+  "k06GenuineLegacyCompatibility": {
+    "entry": {
+      "decodeOutcome": "accepted",
+      "committedAuthorityRepresentation": "host_verification"
+    },
+    "corrected": {
+      "decodeOutcome": "accepted",
+      "committedAuthorityRepresentation": "host_verification"
+    },
+    "outcome": "CONSERVED \u2014 an ABSENT assurance field still decodes to the legacy host_verification default"
+  },
+  "k08AdjacentAuthorityFields": {
+    "fieldsAudited": [
+      "assuranceRequirement",
+      "rootAssurance",
+      "completionPolicy",
+      "qualificationApplicability",
+      "qualificationRequirement (already strict since EQI-02-C1)"
+    ],
+    "repaired": [
+      "assuranceRequirement",
+      "rootAssurance",
+      "completionPolicy",
+      "qualificationApplicability"
+    ],
+    "conserved": [
+      "qualificationRequirement",
+      "decodeState",
+      "decodeVerdict",
+      "decodeSource",
+      "terminalDispositionFrom"
+    ]
+  },
+  "w4Provenance": {
+    "protocolCompatibility": "clinemm.task-work-ledger.protocol.v2",
+    "buildInputDigest": "sha256:4b981ac9401418c6bfdbf9aec9107bf4c8223579631fc6698cf4853bd428081a",
+    "compilerIdentity": "elm 0.19.2 sha256:3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b",
+    "artifactDigest": "sha256:a1215dd32264357c16bc00fcee520d229a921c4fda338baadb575d90f1b9553b",
+    "schemaVersion": 1,
+    "buildArguments": "elm make src/Main.elm --output=vendor/task-work-ledger.js",
+    "materialInputs": [
+      "elm.json",
+      "kernel-protocol.txt",
+      "scripts/build-elm.sh",
+      "scripts/kernel-build-inputs.mjs",
+      "src/Codec.elm",
+      "src/Domain.elm",
+      "src/Main.elm",
+      "src/Transition.elm"
+    ]
+  },
+  "kpiGates": {
+    "KPI-G01_ENTRY_AND_ACTUAL_ARTIFACT_RECONCILIATION": "PASS",
+    "KPI-G02_COMPATIBLE_KERNEL_POSITIVE_CONTROL": "PASS",
+    "KPI-G03_HISTORICAL_INCOMPATIBILITY_DISCRIMINATOR": "PARTIAL",
+    "KPI-G04_STRICT_ASSURANCE_DECODING": "PASS",
+    "KPI-G05_GENUINE_LEGACY_COMPATIBILITY": "PASS",
+    "KPI-G06_ADJACENT_AUTHORITY_FIELD_CONSERVATION": "PASS",
+    "KPI-G07_HOST_KERNEL_COMPATIBILITY_ADMISSION": "PARTIAL",
+    "KPI-G08_DUAL_LABEL_AUTHORITY_RECONCILIATION": "NOT_EXECUTED",
+    "KPI-G09_BUILD_INPUT_IDENTITY": "PASS",
+    "KPI-G10_ARTIFACT_AND_INPUT_PROVENANCE_BINDING": "PASS",
+    "KPI-G11_STALE_ARTIFACT_REFUSAL": "PARTIAL",
+    "KPI-G12_ARTIFACT_AND_METADATA_CORRUPTION_REFUSAL": "PARTIAL",
+    "KPI-G13_FAILED_BUILD_PUBLICATION_CONSERVATION": "NOT_EXECUTED",
+    "KPI-G14_ACTUAL_CONSUMER_INTEGRATION": "PARTIAL",
+    "KPI-G15_POSITIVE_AND_FOCUSED_REGRESSION_CONSERVATION": "NOT_EXECUTED",
+    "KPI-G16_TYPECHECK_PATCH_AND_EVIDENCE_HYGIENE": "PARTIAL",
+    "KPI-G17_OPERATOR_AND_FINALIZATION_CONSERVATION": "PASS"
+  },
+  "notExecuted": [
+    "KPI-G08 dual-label resolver discriminators",
+    "KPI-G13 failed-build/interrupted-publication witness",
+    "KPI-G15 20-suite focused roster + task-level qualification composition",
+    "SDK_TYPESCRIPT_TYPECHECK",
+    "CANONICAL_REPOSITORY_CHECK_TYPES",
+    "PRETEST_COMPILATION",
+    "FULL_BUILD",
+    "ELM_NATIVE_TESTS (elm-test not installed)"
+  ],
+  "explicitlyNotDone": {
+    "VSIX_PACKAGED": false,
+    "EXTENSION_INSTALLED": false,
+    "GUI_LAUNCHED": false
+  }
+}

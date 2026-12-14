@@ -12,5 +12,9 @@ tests/elm-stuff/
 # Generated JS artifacts (produced by `elm make`).
 vendor/*.js
 vendor/*.sha256
+# ACT-CLINEMM-DEV-02A-C3-C5: the generated-artifact provenance document emitted
+# by `scripts/build-elm.sh` through `scripts/kernel-build-inputs.mjs`. It is a
+# build output, exactly like the bundle it describes.
+vendor/*.build.json
 !vendor/.gitkeep
 !vendor/elm.version

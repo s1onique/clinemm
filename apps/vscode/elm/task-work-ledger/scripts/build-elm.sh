@@ -69,6 +69,36 @@ emit_sha "${HERE}/src/Transition.elm"
 emit_sha "${HERE}/src/Codec.elm"
 emit_sha "${HERE}/elm.json"
 
+# ACT-CLINEMM-DEV-02A-C3-C5 (W4.3): BIND THE GENERATED ARTIFACT TO ITS MATERIAL
+# BUILD INPUTS.
+#
+# The output checksum above says only that the bytes equal whatever was hashed;
+# it says nothing about WHICH inputs produced them, and the bundle is
+# gitignored, so a clean worktree proves nothing either. The provenance
+# document therefore records the deterministic build-input fingerprint, the
+# compiler identity, the protocol compatibility identity and the artifact
+# digest together.
+#
+# It is emitted HERE — after `elm make` succeeded — and only here. The script is
+# `set -euo pipefail`, so a failed or interrupted compile exits before this
+# block and can never refresh the metadata of a stale artifact.
+NODE_BIN="${NODE_BIN:-$(command -v node 2>/dev/null || command -v bun 2>/dev/null || true)}"
+if [[ -z "${NODE_BIN}" ]]; then
+    echo "HALT_KERNEL_PROVENANCE_TOOLCHAIN_UNAVAILABLE" >&2
+    echo "fatal: no node/bun available to compute the build-input fingerprint." >&2
+    echo "       the build refuses to publish an unproven artefact." >&2
+    exit 3
+fi
+
+echo "[build-elm] binding vendor/task-work-ledger.js to its material build inputs"
+"${NODE_BIN}" "${HERE}/scripts/kernel-build-inputs.mjs" \
+    --write-metadata \
+    --root "${HERE}" \
+    --artifact "${HERE}/vendor/task-work-ledger.js" \
+    --metadata "${HERE}/vendor/task-work-ledger.js.build.json" \
+    --compiler "${ELM}" \
+    --compiler-version "${ELM_VERSION}" > /dev/null
+
 echo "[build-elm] done:"
 echo "   elm version            -> ${ELM_VERSION}"
 echo "   elm compiler path      -> ${ELM}"

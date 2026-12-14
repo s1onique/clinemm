@@ -653,82 +653,137 @@ decodeSource =
             )
 
 
-{-| Decode the item's assurance requirement. ABSENT means
-`RequireHostVerification`, which is also what a v2 snapshot carries: a missing
-field can never widen the authority a snapshot has.
--}
-decodeAssurance : Decoder AssuranceRequirement
-decodeAssurance =
-    Decode.oneOf
-        [ Decode.string
-            |> Decode.andThen
-                (\raw ->
-                    case raw of
-                        "host_verification" ->
-                            Decode.succeed RequireHostVerification
+{-| ACT-CLINEMM-DEV-02A-C3-C5 (W2/K04/K05): THE STRICT AUTHORITY UNCERTAINTY
+GUARD — FIELD PRESENCE IS DECIDED SEPARATELY FROM VALUE VALIDATION.
 
-                        "executable_verification" ->
-                            Decode.succeed RequireExecutableVerification
+The predecessor shape was
 
-                        "semantic_attestation" ->
-                            Decode.succeed AllowSemanticAttestation
-
-                        other ->
-                            Decode.fail ("unknown assurance requirement: " ++ other)
-                )
-        , Decode.succeed RequireHostVerification
-        ]
-
-
-decodeOptionalAssurance : Decoder AssuranceRequirement
-decodeOptionalAssurance =
     Decode.oneOf
         [ Decode.field "assuranceRequirement" decodeAssurance
         , Decode.succeed RequireHostVerification
         ]
 
+`Decode.oneOf` returns the FIRST alternative that succeeds, and the second
+alternative is an unconditional `Decode.succeed`, so it succeeds for EVERY
+input. An ABSENT field was therefore accepted (correct — legacy snapshots do not
+carry it), but so was an INVALID-PRESENT field: an unknown string, `null`, a
+number, a boolean, a list or an object all fell through to
+`RequireHostVerification`.
+
+That is FAIL-OPEN on an AUTHORITY-BEARING field, and it is exactly the
+`AUTHORITY_PROTOCOL_SEMANTIC_DOWNGRADE` class this ACT exists to close: a kernel
+that does not recognise an authority vocabulary silently downgrades it to a
+weaker one instead of refusing. A fallback intended for an ABSENT field must
+never also accept an explicitly supplied unknown or malformed value.
+
+`decodeOptionalField` therefore decides PRESENCE first and validates the VALUE
+only when the field is actually present. An absent field yields `Nothing` (the
+caller substitutes the legacy default); a present field must carry a recognised
+value or the WHOLE decode fails closed; a duplicated field is ambiguous and also
+fails closed.
+-}
+decodeOptionalField : String -> Decoder a -> Decoder (Maybe a)
+decodeOptionalField name valueDecoder =
+    Decode.keyValuePairs Decode.value
+        |> Decode.andThen
+            (\fields ->
+                case List.filter (\( key, _ ) -> key == name) fields of
+                    [] ->
+                        Decode.succeed Nothing
+
+                    [ ( _, raw ) ] ->
+                        case Decode.decodeValue valueDecoder raw of
+                            Ok value ->
+                                Decode.succeed (Just value)
+
+                            Err decodeError ->
+                                Decode.fail (Decode.errorToString decodeError)
+
+                    _ ->
+                        Decode.fail ("duplicate " ++ name ++ " field")
+            )
+
+
+{-| ACT-CLINEMM-DEV-02A-C3-C5 (W2): THE STRICT ASSURANCE-VALUE PARSER.
+
+It parses a PRESENT value and nothing else: an unknown string, `null`, a
+number, a boolean, a list or an object is a decode FAILURE. It deliberately
+carries NO fallback alternative — presence is decided by `decodeOptionalField`,
+so a legitimate legacy omission and a corrupted value can never be confused.
+-}
+decodeAssurance : Decoder AssuranceRequirement
+decodeAssurance =
+    Decode.string
+        |> Decode.andThen
+            (\raw ->
+                case raw of
+                    "host_verification" ->
+                        Decode.succeed RequireHostVerification
+
+                    "executable_verification" ->
+                        Decode.succeed RequireExecutableVerification
+
+                    "semantic_attestation" ->
+                        Decode.succeed AllowSemanticAttestation
+
+                    other ->
+                        Decode.fail ("unknown assurance requirement: " ++ other)
+            )
+
+
+{-| Decode the item's assurance requirement. ABSENT is the LEGACY
+`RequireHostVerification` (which is also what a pre-EQI snapshot carries), so a
+missing field can never widen the authority a snapshot has. PRESENT must be a
+recognised value — an unknown or malformed one fails closed.
+-}
+decodeOptionalAssurance : Decoder AssuranceRequirement
+decodeOptionalAssurance =
+    decodeOptionalField "assuranceRequirement" decodeAssurance
+        |> Decode.map (Maybe.withDefault RequireHostVerification)
+
 
 {-| The ROOT obligation's assurance class, supplied by the host at initialize.
-Absent means `RequireHostVerification`.
+ABSENT is the LEGACY `RequireHostVerification`; PRESENT must be recognised.
 -}
 decodeRootAssurance : Decoder AssuranceRequirement
 decodeRootAssurance =
-    Decode.oneOf
-        [ Decode.field "rootAssurance" decodeAssurance
-        , Decode.succeed RequireHostVerification
-        ]
+    decodeOptionalField "rootAssurance" decodeAssurance
+        |> Decode.map (Maybe.withDefault RequireHostVerification)
 
 
-{-| Decode the ledger's effective completion policy. ABSENT means
-`HostVerificationOnly`: an older/ambiguous snapshot can never authorize
-attestation by omission.
+{-| ACT-CLINEMM-DEV-02A-C3-C5 (W2/K08): the ledger's effective completion
+policy.
+
+ABSENT is the LEGACY `HostVerificationOnly` — an older or ambiguous snapshot can
+never authorize attestation by omission. PRESENT must be a recognised value: the
+predecessor used `Decode.oneOf [ Decode.string |> ..., Decode.succeed
+HostVerificationOnly ]`, whose unconditional second alternative accepted an
+unknown policy string, `null`, a number, a boolean, a list or an object and
+silently reinterpreted it as `HostVerificationOnly`. The authority consequence is
+narrowing rather than widening, but it is still an authority-bearing field
+acquiring a value it never carried, so it fails closed as well.
 -}
 decodePolicy : Decoder CompletionPolicy
 decodePolicy =
-    Decode.oneOf
-        [ Decode.string
-            |> Decode.andThen
-                (\raw ->
-                    case raw of
-                        "host_verification_only" ->
-                            Decode.succeed HostVerificationOnly
+    Decode.string
+        |> Decode.andThen
+            (\raw ->
+                case raw of
+                    "host_verification_only" ->
+                        Decode.succeed HostVerificationOnly
 
-                        "semantic_attestation_authorized" ->
-                            Decode.succeed SemanticAttestationAuthorized
+                    "semantic_attestation_authorized" ->
+                        Decode.succeed SemanticAttestationAuthorized
 
-                        other ->
-                            Decode.fail ("unknown completion policy: " ++ other)
-                )
-        , Decode.succeed HostVerificationOnly
-        ]
+                    other ->
+                        Decode.fail ("unknown completion policy: " ++ other)
+            )
 
 
 decodeOptionalPolicy : Decoder CompletionPolicy
 decodeOptionalPolicy =
-    Decode.oneOf
-        [ Decode.field "completionPolicy" decodePolicy
-        , Decode.succeed HostVerificationOnly
-        ]
+    decodeOptionalField "completionPolicy" decodePolicy
+        |> Decode.map (Maybe.withDefault HostVerificationOnly)
 
 
 -- ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01
@@ -1103,21 +1158,34 @@ decodeItemAllocation tracking =
 CURRENT applicability, defaulting to `Applicable` for snapshots written before
 the field existed. A snapshot from an older build therefore keeps exactly its
 incumbent semantics rather than being retroactively invalidated.
+
+ACT-CLINEMM-DEV-02A-C3-C5 (W2/K08): this is an ADJACENT AUTHORITY-BEARING FIELD.
+`Applicable` is what lets recorded executable evidence keep counting, so a
+present-but-unrecognised value must not acquire `Applicable` through the
+predecessor's unconditional `Decode.succeed Applicable` alternative. Presence is
+now decided by `decodeOptionalField`; a present value must be exactly
+`applicable` or a `not_applicable:<reason>` string.
 -}
 decodeApplicability : Decoder EvidenceApplicability
 decodeApplicability =
-    Decode.oneOf
-        [ Decode.field "qualificationApplicability" Decode.string
-            |> Decode.map
-                (\raw ->
-                    if String.startsWith "not_applicable:" raw then
-                        NotApplicable (String.dropLeft (String.length "not_applicable:") raw)
+    decodeOptionalField "qualificationApplicability" decodeApplicabilityValue
+        |> Decode.map (Maybe.withDefault Applicable)
 
-                    else
-                        Applicable
-                )
-        , Decode.succeed Applicable
-        ]
+
+decodeApplicabilityValue : Decoder EvidenceApplicability
+decodeApplicabilityValue =
+    Decode.string
+        |> Decode.andThen
+            (\raw ->
+                if raw == "applicable" then
+                    Decode.succeed Applicable
+
+                else if String.startsWith "not_applicable:" raw then
+                    Decode.succeed (NotApplicable (String.dropLeft (String.length "not_applicable:") raw))
+
+                else
+                    Decode.fail ("unknown evidence applicability: " ++ raw)
+            )
 
 
 decodeItemHead : Decoder ItemHead

@@ -19,6 +19,8 @@
 
 import fs from "node:fs"
 
+import { validateTaskWorkLedgerKernelIntegrity } from "./kernel-integrity"
+
 /** Canonical snapshot as emitted by `Codec.encodeModel`. */
 export interface TWLSnapshotJson {
 	schemaVersion: number
@@ -262,6 +264,31 @@ function describeError(error: unknown): string {
 export function loadTaskWorkLedgerKernel(kernelPath: string): TaskWorkLedgerKernel {
 	if (typeof kernelPath !== "string" || kernelPath.length === 0) {
 		throw new TWLKernelUnavailableError("kernel path not resolved", "path_unresolved")
+	}
+	// ACT-CLINEMM-DEV-02A-C3-C5 (W3/W6.2): COMPATIBILITY AND ARTIFACT INTEGRITY
+	// BEFORE ANY AUTHORITY-BEARING WORK.
+	//
+	// The bundle is gitignored, so a clean worktree says nothing about it, and a
+	// matching checksum says only that the bytes equal whatever was hashed. A
+	// stale kernel carrying an older assurance vocabulary silently downgraded
+	// `executable_verification` to `host_verification` in ACT-CLINEMM-DEV-02A-C3,
+	// so the host must refuse a bundle it cannot bind to its intended inputs and
+	// protocol rather than begin authority-bearing work against it.
+	//
+	// This is the SINGLE loader both the vitest source-qualification suites and
+	// the packaged extension use, so the gate cannot be bypassed by a consumer
+	// that forgets to call a helper.
+	//
+	// An installed distribution has no Elm source and no compiler: there the gate
+	// asserts integrity and protocol compatibility of what release preparation
+	// staged. A development checkout additionally asserts FRESHNESS against the
+	// current material build inputs.
+	const integrity = validateTaskWorkLedgerKernelIntegrity(kernelPath)
+	if (!integrity.ok) {
+		throw new TWLKernelUnavailableError(
+			`generated kernel refused (${integrity.refusal ?? "unknown"}): ${integrity.detail ?? ""}`,
+			integrity.refusal ?? "integrity_refused",
+		)
 	}
 	if (!fs.existsSync(kernelPath)) {
 		throw new TWLKernelUnavailableError(`kernel bundle missing at ${kernelPath}`, "file_missing")

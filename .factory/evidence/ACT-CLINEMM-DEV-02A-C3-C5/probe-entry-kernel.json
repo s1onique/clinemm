@@ -1,0 +1,98 @@
+{
+  "label": "entry-kernel",
+  "kernelPath": "apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js",
+  "kernelSha256": "fc5308ac94902f2ad59084d8e349b641d30bc31a3d5bcf76c62ff2b1faf91751",
+  "initialsation": {
+    "kind": "state",
+    "error": null,
+    "committed": [
+      {
+        "itemId": "root",
+        "assuranceRequirement": "semantic_attestation"
+      },
+      {
+        "itemId": "a",
+        "assuranceRequirement": "executable_verification"
+      },
+      {
+        "itemId": "b",
+        "assuranceRequirement": "host_verification"
+      },
+      {
+        "itemId": "c",
+        "assuranceRequirement": "semantic_attestation"
+      }
+    ],
+    "completionPolicy": "semantic_attestation_authorized",
+    "qualificationRequirement": "executable_qualification_required"
+  },
+  "roundTrip": [
+    {
+      "inputRepresentation": "executable_verification",
+      "decodeOutcome": "accepted",
+      "committedAuthorityRepresentation": "executable_verification"
+    },
+    {
+      "inputRepresentation": "host_verification",
+      "decodeOutcome": "accepted",
+      "committedAuthorityRepresentation": "host_verification"
+    },
+    {
+      "inputRepresentation": "semantic_attestation",
+      "decodeOutcome": "accepted",
+      "committedAuthorityRepresentation": "semantic_attestation"
+    }
+  ],
+  "presentButInvalid": [
+    {
+      "malformedKind": "unknown_string",
+      "inputRepresentation": "super_attestation",
+      "decodeOutcome": "accepted",
+      "committedAuthorityRepresentation": "host_verification"
+    },
+    {
+      "malformedKind": "null",
+      "inputRepresentation": null,
+      "decodeOutcome": "accepted",
+      "committedAuthorityRepresentation": "host_verification"
+    },
+    {
+      "malformedKind": "number",
+      "inputRepresentation": 42,
+      "decodeOutcome": "accepted",
+      "committedAuthorityRepresentation": "host_verification"
+    },
+    {
+      "malformedKind": "boolean",
+      "inputRepresentation": true,
+      "decodeOutcome": "accepted",
+      "committedAuthorityRepresentation": "host_verification"
+    },
+    {
+      "malformedKind": "array",
+      "inputRepresentation": [
+        "executable_verification"
+      ],
+      "decodeOutcome": "accepted",
+      "committedAuthorityRepresentation": "host_verification"
+    },
+    {
+      "malformedKind": "object",
+      "inputRepresentation": {
+        "kind": "executable_verification"
+      },
+      "decodeOutcome": "accepted",
+      "committedAuthorityRepresentation": "host_verification"
+    },
+    {
+      "malformedKind": "empty_string",
+      "inputRepresentation": "",
+      "decodeOutcome": "accepted",
+      "committedAuthorityRepresentation": "host_verification"
+    }
+  ],
+  "absentField": {
+    "decodeOutcome": "accepted",
+    "committedAuthorityRepresentation": "host_verification"
+  }
+}
