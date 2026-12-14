@@ -395,6 +395,15 @@ export type WakeDispatchDecision =
 	 */
 	| "wake_dispatch_settlement_threw"
 	/**
+	 * ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01 (TANC-01):
+	 * the terminal wake was NOT dispatched because the owning task had already
+	 * received the equivalent authoritative terminal observation through the
+	 * canonical path (`resolveObligation`). The obligation was settled through
+	 * the incumbent acknowledged-delivery authority, so no second inference is
+	 * authorized for one terminal event.
+	 */
+	| "wake_coalesced_canonical_observation_delivered"
+	/**
 	 * ACT-CLINEMM-TERMINAL-WAKE-SETTLEMENT-RACE-01 (TWSR-01): the
 	 * publication crossed an asynchronous boundary and, at the
 	 * delivery boundary itself, an authoritative canonical
@@ -1940,6 +1949,21 @@ export class BackgroundNotifyCoordinator {
 	 */
 	private readonly wakeEnqueuedJobIds = new Set<string>()
 	/**
+	 * ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01 (TANC-01).
+	 *
+	 * Job identities whose authoritative terminal observation has ALREADY been
+	 * delivered to the owning task through the canonical path
+	 * (`resolveObligation` — the owner-checked observation the `command_status`
+	 * terminal await performs). It is the wake-creation half of the idempotent
+	 * consumer rule: a terminal wake created AFTER the equivalent observation
+	 * has been delivered would authorize a SECOND inference for the same event,
+	 * so it is coalesced instead of dispatched.
+	 *
+	 * Process-ephemeral, per-job, and pruned the moment it is consumed (or on
+	 * `dispose`), exactly like the incumbent wake trackers beside it.
+	 */
+	private readonly canonicalObservationDeliveredJobIds = new Set<string>()
+	/**
 	 * ACT-CLINEMM-BACKGROUND-NOTIFY-COMPLETION-AUTHORITY-REPAIR01:
 	 *
 	 * Per-job wake-authority settled tracker. A jobId is added
@@ -2021,6 +2045,15 @@ export class BackgroundNotifyCoordinator {
 		}
 		this.wakeAuthoritySettledJobIds.add(jobId)
 		this.wakeDispatchRequestedJobIds.delete(jobId)
+		// ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01 (TANC-01).
+		//
+		// A wake that was DEFINITIVELY removed from the host queue before it
+		// could drain into a turn is NOT a delivered continuation. Retaining a
+		// stale "delivered" claim would make the completion barrier suppress the
+		// originating turn (whose canonical observation already owns the
+		// terminal fact) in favour of a wake-driven turn that will never fire.
+		// The retraction is narrow: it happens only on a confirmed removal.
+		this.wakeDeliveredJobIds.delete(jobId)
 		return true
 	}
 	/**
@@ -5540,6 +5573,28 @@ export class BackgroundNotifyCoordinator {
 		 */
 		onAcknowledged?: () => void,
 	): void {
+		// ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01 (TANC-01).
+		//
+		// COALESCENCE AT CREATION. The owner has already received this terminal
+		// observation through the authoritative canonical path, so dispatching
+		// the equivalent wake would authorize a SECOND inference for one event.
+		// Settle the obligation through the incumbent acknowledged-delivery
+		// authority (the fact really did reach the owner) and authorize no wake.
+		// This is the ordering where the observation lands first and the wake
+		// enqueue is still in flight; the reverse ordering is reconciled by
+		// `resolveObligation`'s offer to the discard adapter.
+		if (this.canonicalObservationDeliveredJobIds.has(input.jobId)) {
+			this.canonicalObservationDeliveredJobIds.delete(input.jobId)
+			this.recordDecision(
+				input.jobId,
+				"wake_coalesced_canonical_observation_delivered",
+				"equivalent_terminal_observation_already_delivered",
+				this.notificationMarkers.size + this.heldTerminalResults.size,
+				0,
+			)
+			this.runAcknowledgedSettlement(input.jobId, onAcknowledged)
+			return
+		}
 		// ACT-CLINEMM-CONTINUATION-CARDINALITY-AUTHORITY01:
 		// C3 — wake_created capture. One record per wake
 		// dispatched. When the capture seam is OFF (default)
@@ -6228,9 +6283,13 @@ export class BackgroundNotifyCoordinator {
 		if (marker && (marker.sessionId !== input.sessionId || marker.taskId !== input.taskId)) {
 			return { kind: "no_marker", jobId: input.jobId }
 		}
+		// TANC-01: this owner-checked call IS the authoritative canonical
+		// observation of the job's terminal fact. Record the delivery so a wake
+		// materialised LATER (the enqueue and the observation are asynchronous
+		// relative to each other) is coalesced instead of granting a second
+		// continuation for the same event.
+		this.canonicalObservationDeliveredJobIds.add(input.jobId)
 		if (marker) {
-			// ACT-CLINEMM-OBSERVATION-CAPACITY-LIVENESS01-CORRECTION-01
-			// (W4): the obligation is settled — release EVERY
 			// capacity-bearing representation of it (live marker,
 			// reserved marker, compact receipt, secondary
 			// capacity-drop receipt, attached reservation permit)
@@ -6322,7 +6381,49 @@ export class BackgroundNotifyCoordinator {
 		// discard is a parallel side-effect — independent of
 		// whether Path A or Path B "won" at the marker layer.
 		let discardedWake = false
-		if (this.wakeEnqueuedJobIds.has(input.jobId)) {
+		// ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01 (TANC-01).
+		//
+		// THE REPAIR. The dual-delivery arbitration must be driven by the job's
+		// WIDEST incumbent wake-lifecycle identity, not only by the narrow
+		// "enqueued and not yet superseded" tracker. When the transport
+		// acknowledgement resolves delivery BEFORE the canonical observation
+		// runs, the job id has already left `wakeEnqueuedJobIds` while the wake
+		// is still QUEUED in the host — and it then authorizes an ADDITIONAL
+		// model turn for a terminal fact the owner has already received.
+		//
+		// This method IS the owner's authoritative canonical observation (the
+		// owner-isolation guards above ran), so the equivalent queued wake must
+		// be superseded HERE through the incumbent `discardQueuedWake` seam.
+		// That is the idempotent-consumer rule: equivalent event, one effect.
+		//
+		// FAIL-CLOSED: nothing is retracted unless `discardQueuedWake`
+		// DEFINITIVELY removed the queue entry (`discarded`). `not_found`
+		// (already drained into a running turn, already superseded, or never
+		// present) leaves every incumbent disposition untouched, so a genuine
+		// terminal result is never lost.
+		const wakeIdentityOutstanding =
+			this.wakeEnqueuedJobIds.has(input.jobId) ||
+			this.wakeDispatchRequestedJobIds.has(input.jobId) ||
+			this.wakeDeliveredJobIds.has(input.jobId)
+		// TANC-01 — THE REPAIR.
+		//
+		// The authoritative canonical observation ALWAYS offers the equivalent
+		// queued wake to the incumbent discard adapter. Keying this decision on
+		// coordinator-side wake state is unsound: by the time Path B runs, the
+		// acknowledged delivery has already left `wakeEnqueuedJobIds`,
+		// `wakeDispatchRequestedJobIds`, `wakeDeliveredJobIds` and
+		// `wakeAuthoritySettledJobIds` all clean (measured), while the wake is
+		// still QUEUED in the host and still authorizes an extra model turn.
+		//
+		// The adapter is IDENTITY-EXACT and idempotent: it only removes a
+		// pending prompt that starts with
+		// `BACKGROUND_TERMINAL_WAKE_PROMPT_PREFIX` and carries the whole line
+		// `Job: <jobId>` in THIS session (owner isolation ran above), and
+		// answers `not_found` when no equivalent wake is queued. So an absent or
+		// already-drained wake is a no-op, while an equivalent undrained wake is
+		// superseded here — one semantic effect per equivalent observation.
+		const shouldOfferDiscard = wakeIdentityOutstanding || this.options.discardQueuedWake !== undefined
+		if (shouldOfferDiscard) {
 			this.wakeEnqueuedJobIds.delete(input.jobId)
 			if (this.options.discardQueuedWake) {
 				// The discard callback is contractually non-throwing
@@ -6470,6 +6571,9 @@ export class BackgroundNotifyCoordinator {
 		// process-ephemeral (matches the coordinator's EPHEMERAL_ONLY
 		// contract).
 		this.wakeEnqueuedJobIds.clear()
+		// ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01 (TANC-01):
+		// the canonical-observation delivery identity is process-ephemeral too.
+		this.canonicalObservationDeliveredJobIds.clear()
 		// ACT-CLINEMM-BACKGROUND-NOTIFY-COMPLETION-AUTHORITY-REPAIR01:
 		// the wake-authority settled + wake-delivered trackers
 		// are process-ephemeral (the C10 barrier consults them

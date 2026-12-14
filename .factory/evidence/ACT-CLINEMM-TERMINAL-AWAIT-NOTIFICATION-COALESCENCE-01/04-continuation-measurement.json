@@ -1,0 +1,63 @@
+{
+  "act": "ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01",
+  "evidence_class": "SYNTHETIC_REAL",
+  "entry_head": "35b835f2f0f9f939c1ecb79100eae08d1716ec6d",
+  "tested_subject_head": "35b835f2f0f9f939c1ecb79100eae08d1716ec6d+worktree(tanc01)",
+  "witness": "apps/vscode/src/sdk/__tests__/terminal-await-notification-coalescence01.tanc01.red.test.ts",
+  "observation_boundary": {
+    "terminal_publication": "real CommandJobManager (real 2s subprocess)",
+    "authorized_terminal_delivery": "production command_status awaitTerminal tool result observed by the runtime",
+    "notification_wake_identity": "BackgroundNotifyCoordinator jobId + buildSdkControllerEnqueueTerminalWake + identity-exact discard adapter",
+    "continuation_admission": "AgentRuntime request boundary (pending-prompt drain)",
+    "provider_dispatch": "ModelBehaviorTraceSink transport dispatch count",
+    "logical_budget_authority": "ResourceAdmissionEnvelope admitted debits"
+  },
+  "incumbent": {
+    "command_launches": 1,
+    "terminal_await_invocations": 1,
+    "terminal_result_delivery_count": 1,
+    "background_wake_created": 1,
+    "notification_attributed_requests": 1,
+    "provider_dispatches": 3,
+    "administered_logical_debits": 3,
+    "discard_calls_at_decision": 0,
+    "redundant_notification_continuations": 1,
+    "redundant_provider_dispatches": 1,
+    "redundant_logical_budget_debits": 1
+  },
+  "repaired": {
+    "command_launches": 1,
+    "terminal_await_invocations": 1,
+    "terminal_result_delivery_count": 1,
+    "background_wake_created": 0,
+    "notification_attributed_requests": 0,
+    "provider_dispatches": 2,
+    "administered_logical_debits": 2,
+    "redundant_notification_continuations": 0,
+    "redundant_provider_dispatches": 0,
+    "redundant_logical_budget_debits": 0,
+    "completion_commits": 1
+  },
+  "ablation": {
+    "configuration": "canonical observation not offered to the arbitration (status tool composed without the coordinator); all else identical",
+    "resolve_obligation_calls": 0,
+    "redundant_notification_continuations": 1,
+    "redundant_notification_continuation_restored": true,
+    "terminal_result_delivery_conserved": true
+  },
+  "conservation": {
+    "genuine_notifications_preserved": true,
+    "genuine_notification_witness": "TANC-CONSERVATION-01 (no await): 1 notification-attributed request, 0 redundant",
+    "interrupted_await_fallback_preserved": true,
+    "interrupted_await_witness": "TANC-CONSERVATION-03: terminal deliveries 0, wake delivered 1, notification-attributed 1, redundant 0",
+    "failed_delivery_fallback_preserved": true,
+    "failed_delivery_witness": "TANC-CONSERVATION-02: unconfirmed removal fails closed, 0 redundant, terminal delivery conserved",
+    "independent_prompts_preserved": "SOURCE_JUSTIFIED (adapter matches wake prefix plus whole-line 'Job: <jobId>')",
+    "terminal_receipt_authority_preserved": true,
+    "ownership_preserved": true,
+    "completion_authority_preserved": true
+  },
+  "wake_first_ordering": "NOT_EXECUTED — the discard half is wired to the same identity-exact adapter qualified by TWSR-01; no executed wake-before-delivery witness in this ACT",
+  "autonomous_model_adherence": "NOT_MEASURED",
+  "live_qualification": "PENDING_OPERATOR"
+}
