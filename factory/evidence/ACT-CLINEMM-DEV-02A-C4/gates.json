@@ -1,0 +1,170 @@
+{
+  "actId": "ACT-CLINEMM-DEV-02A-C4",
+  "parentAct": "ACT-CLINEMM-DEV-02A-C3-C5-C1",
+  "rootAct": "ACT-CLINEMM-DEV-02A",
+  "epicId": "EPIC-CLINEMM-DETERMINISTIC-ENGINEERING-VERIFICATION-01",
+  "entryHead": "fbe17ad7fbd59abf6bb62d066155651d5698fa62",
+  "entryTree": "42a2bc3832338975fba06ebe29ad6681ed272832",
+  "sourceTestCommit": "007fe9c36732cf5c62033d2ccfda9e32f70c7dc9",
+  "sourceTestTree": "f4bc628856c8281b9332b7b6b164da77ddc0a490",
+  "compiledKernelSha256": "a1215dd32264357c16bc00fcee520d229a921c4fda338baadb575d90f1b9553b",
+  "buildInputDigest": "sha256:a26c91b0af8ff75bebf7e21d4468cdf7ae65953c7de1234b93fd3229ff78a065",
+  "dispositionsPermitted": ["PASS", "FAIL", "PARTIAL", "NOT_EXECUTED"],
+  "gates": [
+    {
+      "id": "DEV02A-G01_ENTRY_AND_AGGREGATE_BASELINE",
+      "disposition": "PASS",
+      "basis": "Entry HEAD/tree matched the expected values exactly. All six baseline executables ran in this ACT with recorded command, exit code and diagnostics: kernel rebuild (exit 0, sha a1215dd3, digest captured before compile and conserved at publication); combined focused roster (23 suites / 215 tests / 0 failures); extension check-types (exit 0, 0 error TS); SDK typecheck attributed PREEXISTING_IDENTICAL_FAILURE (exit 130, 64 error TS); distinct pretest compile (tsc --noEmit exit 0); full build (exit 1, environment cause recorded, not reported as PASS).",
+      "evidence": ["command-job:cmd_mxnjcvhy5ddcoq9p", "command-job:cmd_mxnjfw8raa1h1cep", "command-job:cmd_mxnjedw8yaz55hsr", "command-job:cmd_mxnjkyzijv3xxnsn"]
+    },
+    {
+      "id": "DEV02A-G02_TRUSTED_PLURAL_AUTHORIZATION",
+      "disposition": "PASS",
+      "basis": "dev02a-c1.plural-ingress executed: 41 tests passed, 0 failed.",
+      "evidence": ["command-job:cmd_mxnjfw8raa1h1cep"]
+    },
+    {
+      "id": "DEV02A-G03_DURABLE_MANDATORY_INTENT_CONSERVATION",
+      "disposition": "PASS",
+      "basis": "Executed durability population all passing: durable-authorization-set 19, durable-intent-integrity 12, intent-loss 9, namespace-commitment 3, writer-reader 8, strict-intent-conservation 7, publication-retry 7, serialization-namespace 3, d12-reachability 2.",
+      "evidence": ["command-job:cmd_mxnjfw8raa1h1cep"]
+    },
+    {
+      "id": "DEV02A-G04_LEGACY_AUTHORIZATION_OWNERSHIP",
+      "disposition": "NOT_EXECUTED",
+      "basis": "W3/F42 was not reached. No genuine historical ownerless authorization record was restored and the singular/plural pathname collision was not exercised. Not satisfied.",
+      "evidence": []
+    },
+    {
+      "id": "DEV02A-G05_GENUINE_INDIVIDUAL_EXECUTABLE_VERIFICATION",
+      "disposition": "PASS",
+      "basis": "The primary positive fixture, executed through the incumbent Elm kernel, established FIXTURE_OBLIGATIONS=3, FIXTURE_VERIFIED=2, FIXTURE_ATTESTED=1, FIXTURE_OUTSTANDING=0 against two committed authorized oracles with a passing executable receipt bound to the subject.",
+      "evidence": ["command-job:cmd_mxnjfabghd284amv"]
+    },
+    {
+      "id": "DEV02A-G06_RECEIPT_FRESHNESS_AND_REVERIFICATION",
+      "disposition": "PASS",
+      "basis": "preconsumption-freshness 9 and receipt-replay 4 executed and passing, plus the task-qualification staleness control Q07 which held completion when previously-applicable evidence no longer applied.",
+      "evidence": ["command-job:cmd_mxnjfw8raa1h1cep", "command-job:cmd_mxnjfabghd284amv"]
+    },
+    {
+      "id": "DEV02A-G07_DEPENDENT_USE_AND_COMPLETION_INVALIDATION",
+      "disposition": "PASS",
+      "basis": "Q07 produced a classified completion hold (hold_parent_completion / unfinished_mandatory_items, count 2) while the durable ledger still owed work; the positive control then authorized parent completion once obligations and task qualification were satisfied.",
+      "evidence": ["command-job:cmd_mxnjfabghd284amv"]
+    },
+    {
+      "id": "DEV02A-G08_REPLAY_AND_CROSS_AUTHORITY_CONSERVATION",
+      "disposition": "PASS",
+      "basis": "cross-authority-substitution 5 and receipt-replay 4 executed and passing; Q08 refused a hand-authored observation with producer_mismatch; Q09 refused a task-level receipt standing in for an individual obligation; Q10 conserved evidence and authority without duplication.",
+      "evidence": ["command-job:cmd_mxnjfw8raa1h1cep", "command-job:cmd_mxnjfabghd284amv"]
+    },
+    {
+      "id": "DEV02A-G09_TASK_QUALIFICATION_COMPOSITION",
+      "disposition": "PASS",
+      "basis": "The incumbent qualification chain accepted the task-level predicate receipt and the kernel authorized revision 11 with the full authority record (predicate id, definition digest, subject digest, invocation id, producer identity, outcome) and counts verified=2 / attested=1 / outstanding=0: TASK_LEVEL_QUALIFICATION=SATISFIED, COMPLETION_EFFECT=authorize_parent_completion.",
+      "evidence": ["command-job:cmd_mxnjfabghd284amv"]
+    },
+    {
+      "id": "DEV02A-G10_STRICT_KERNEL_PROTOCOL_AND_LEGACY_SEMANTICS",
+      "disposition": "PASS",
+      "basis": "authority-decoding 8 executed and passing (strict authority-bearing decoding). F65 additionally established that staging and the installed runtime loader BOTH refuse protocol_compatibility_mismatch, driven through both real consumers.",
+      "evidence": ["command-job:cmd_mxnjfw8raa1h1cep", "command-job:cmd_mxnjpb6lirs4wye5"]
+    },
+    {
+      "id": "DEV02A-G11_EXECUTABLE_PRODUCER_APPLICABILITY",
+      "disposition": "PARTIAL",
+      "basis": "Executed evidence covers the ordinary-host refusal path (Q08 refused a hand-authored observation with producer_mismatch), but the dual-label producer-authority discrimination F70 (CURRENT_EXECUTABLE_AUTHORIZATION vs SUPPORTED_LEGACY_EXECUTABLE_AUTHORIZATION vs ORDINARY_HOST_VERIFICATION_WITHOUT_EXECUTABLE_AUTHORIZATION) was NOT executed. That ordinary host verification must not acquire executable producer authority merely by matching a compatibility label is therefore unestablished.",
+      "evidence": ["command-job:cmd_mxnjfabghd284amv"]
+    },
+    {
+      "id": "DEV02A-G12_BUILD_INPUT_IDENTITY_AND_PUBLICATION",
+      "disposition": "PASS",
+      "basis": "F64 (completeness of the declared material-input population), F66 (changed compiler identity with unchanged sources moved buildInputDigest), F67 (enumeration failure refuses rather than yielding an empty set) and F72 (COMPILER_FAILURE, CONCURRENT_PUBLICATION, METADATA_PUBLICATION_FAILURE, INTERRUPTION_BEFORE_METADATA_PUBLICATION) each established by executed witnesses; permanent coverage for F64 and F67 committed.",
+      "evidence": ["command-job:cmd_mxnjmq19nme4ntqn", "command-job:cmd_mxnjnsa3wx5r99eb", "command-job:cmd_mxnjo4pyd24awke7", "command-job:cmd_mxnjoj3nkabtnoow"]
+    },
+    {
+      "id": "DEV02A-G13_RELEASE_FRESHNESS_AND_CONSUMER_AGREEMENT",
+      "disposition": "PARTIAL",
+      "basis": "Staging/runtime agreement established 4/4 (control accepted; schema, artifact digest and protocol refused by BOTH consumers) and F68 established that a missing development source and a relocated artifact refuse with freshness_context_unresolved. NOT established: the ACT's payload-verification-helper obligation (verify_vsix_payload with representative entry names) was never exercised; F66 coverage of every effective elm.json source-directory is unverified; and F68 D_PATHNAME_SPOOF showed installed authority is still granted on the runtime-assets pathname segment alone.",
+      "evidence": ["command-job:cmd_mxnjpb6lirs4wye5", "command-job:cmd_mxnjptirmkqd8l5v"]
+    },
+    {
+      "id": "DEV02A-G14_SOURCE_FREE_STAGED_RUNTIME_ADMISSION",
+      "disposition": "PASS",
+      "basis": "The real three-member artifact set (task-work-ledger.js, .js.sha256, .build.json) was staged by the real release-preparation consumer and then admitted by the real installed-runtime loader from a source-free runtime-assets directory.",
+      "evidence": ["command-job:cmd_mxnjpb6lirs4wye5", "command-job:cmd_mxnjptirmkqd8l5v"]
+    },
+    {
+      "id": "DEV02A-G15_HISTORICAL_DEV_REGRESSION_RECONCILIATION",
+      "disposition": "NOT_EXECUTED",
+      "basis": "W5 was not reached. The original DEV-02/DEV-02A failing-suite roster was not reconstructed and no per-failure causal classification table (TEST_ID, original signature, historical and current subject, current outcome, classification) was produced. The 10 pre-existing failures in scripts/tests/test_build_dogfood_vsix.py were attributed only as diff-identical pre-existing, which is not a full reconciliation.",
+      "evidence": ["command-job:cmd_mxnjn33mlmc1bwy1"]
+    },
+    {
+      "id": "DEV02A-G16_COMPLETE_FOCUSED_REGRESSION_CONSERVATION",
+      "disposition": "PASS",
+      "basis": "The complete focused population was re-executed AFTER all source corrections: 23 suites / 215 tests / 0 failures with per-suite counts identical to the entry baseline, including the kernel-integrity subset (3 suites / 20 tests).",
+      "evidence": ["command-job:cmd_mxnjq0o14aj68039", "command-job:cmd_mxnjfw8raa1h1cep"]
+    },
+    {
+      "id": "DEV02A-G17_CANONICAL_TYPECHECK_AND_PATCH_HYGIENE",
+      "disposition": "PASS",
+      "basis": "canonical extension check-types exit 0 with 0 error TS before and after the corrections; delivery is a single clean commit and both protected stashes were verified as exactly 2 entries with unchanged commit identities.",
+      "evidence": ["command-job:cmd_mxnjedw8yaz55hsr", "command-job:cmd_mxnjryucmbbw6su1"]
+    },
+    {
+      "id": "DEV02A-G18_EVIDENCE_AND_FINALIZATION_CONSERVATION",
+      "disposition": "PARTIAL",
+      "basis": "This record, its executable validator and the delivery commit exist and bind evidence to the qualified subject. Finalization is PARTIAL because the ACT-level guarantees are not all established; the ACT cannot be settled as source-qualified and the residual debt must transfer explicitly.",
+      "evidence": ["factory/evidence/ACT-CLINEMM-DEV-02A-C4/gates.json", "factory/evidence/ACT-CLINEMM-DEV-02A-C4/validate_gates.py"]
+    }
+  ],
+  "aggregate": {
+    "total": 18,
+    "pass": 13,
+    "fail": 0,
+    "partial": 3,
+    "notExecuted": 2,
+    "disposition": "D3_DEV02A_AGGREGATE_QUALIFICATION_PARTIAL",
+    "acceptanceMet": false
+  },
+  "fixture": {
+    "obligations": 3,
+    "verified": 2,
+    "attested": 1,
+    "outstanding": 0,
+    "distinctExecutedAuthorizedOracles": 2,
+    "taskLevelQualification": "SATISFIED",
+    "completionEffect": "authorize_parent_completion"
+  },
+  "predecessorKicReconciliation": {
+    "actId": "ACT-CLINEMM-DEV-02A-C3-C5-C1",
+    "disposition": "D2_ELM_KERNEL_AND_RELEASE_INTEGRITY_CORRECTION_PARTIAL",
+    "kicMandatoryGatesTotal": 15,
+    "kicMandatoryGatesPass": 11,
+    "kicMandatoryGatesFail": 0,
+    "kicMandatoryGatesPartial": 4,
+    "kicMandatoryGatesNotExecuted": 0,
+    "sourceOfRecord": "factory/evidence/ACT-CLINEMM-DEV-02A-C3-C5-C1/final-report.json",
+    "additiveNote": "Recorded ADDITIVELY. The predecessor's own counts and its D2 partial disposition are preserved unchanged and are NOT rewritten, promoted or reinterpreted by this ACT. This ACT's 18-gate aggregate is a wider scope (residual DEV-02A closure), so 13/18 here is not comparable with, and does not contradict, the predecessor's 11/15; no predecessor gate is re-labelled PASS by this record. I did not establish a specific internal arithmetic contradiction in the predecessor's figures, so none is asserted."
+  },
+  "residualDebt": [
+    "F42 legacy ownerless authorization compatibility (W3) not executed",
+    "F46 completion-freshness causal isolation as an isolated pair not executed (partial coverage only)",
+    "F47 distinct-request substitution not executed",
+    "F48 provisioned-predicate replay not executed",
+    "F49 task-replay transition cardinality not executed",
+    "F50 remaining cross-consumer substitution not executed",
+    "F69 schema-bound authority omission not executed",
+    "F70 dual-label producer authority not executed",
+    "F71 actual historical-kernel incompatibility refusal not executed",
+    "F65 payload-verification helper with representative entry names not exercised",
+    "F66 coverage of every effective elm.json source-directory unverified",
+    "F68 installed authority still granted on the runtime-assets pathname alone (D_PATHNAME_SPOOF accepted)",
+    "Historical DEV-02/DEV-02A regression reconciliation (W5) not executed",
+    "10 pre-existing failures remain in scripts/tests/test_build_dogfood_vsix.py",
+    "Permanent automated coverage absent for F65, F66, F68 and F72",
+    "Full repository build fails for a sandbox environment reason (better-sqlite3 node-gyp EPERM)"
+  ]
+}
