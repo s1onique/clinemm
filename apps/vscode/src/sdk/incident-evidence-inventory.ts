@@ -997,6 +997,136 @@ const CIFR_KEYS = [
 ] as const
 
 /**
+ * ACT-CLINEMM-INCIDENT-EVIDENCE-EXPORT-FIDELITY-01 (IEEF-01): the SAFE
+ * completion-decision PREDICATE allowlist.
+ *
+ * WHY THIS EXISTS
+ * ---------------
+ * The flight recorder RECORDS the completion-authority predicates and the
+ * marker identity on every causal record, but the archive projection above
+ * carries the ENVELOPE only. A real operator archive therefore held 107
+ * completion records and NONE of them could answer "why was completion
+ * withheld": `predicates` (which is where `elmReason` lives), `detail` and
+ * `markerIdentity` were all dropped at the projection boundary.
+ *
+ * The loss is repaired by projecting a REVIEWED allowlist BY NAME — never by
+ * forwarding an arbitrary predicate map. These keys are the bounded decision
+ * vocabulary the production coordinator stamps at the completion boundary:
+ * decision kind, reason code, classification and named boolean/count
+ * predicates. No key here can carry prompt text, provider payloads, command
+ * output, tool arguments, environment variables or credentials.
+ */
+const CIFR_PREDICATE_KEYS = [
+	// The decision identity and type.
+	"elmDecision",
+	"elmClassification",
+	// The reason codes. `elmReason` is the ONLY representation of the Elm
+	// hold/authorize reason; it is a bounded reason code, never free text.
+	"elmReason",
+	"holdReason",
+	"preservedPreviousReason",
+	// The safe completion predicates (booleans / counts).
+	"sessionMatched",
+	"sameIdentityAsPreviousMarker",
+	"hasBarrierMarker",
+	"heldObligation",
+	"outstandingAutonomousWork",
+	"ownerStillRunning",
+	"pendingPromptsKnown",
+	"pendingPromptAuthorityUnknown",
+	"dedupeSuppressed",
+	"unconsumedOwnedTerminalResultCount",
+	"unconsumedOwnedTerminalJobIdsCount",
+	"unresolvedContainmentFailureCount",
+	"heldJobIdsCount",
+	"activeNotifyCount",
+	"perJobOutstandingNotifyWork",
+	"continuationSessionEpoch",
+] as const
+
+/**
+ * ACT-CLINEMM-INCIDENT-EVIDENCE-EXPORT-FIDELITY-01 (IEEF-01): the SAFE
+ * completion-decision DETAIL allowlist.
+ *
+ * The recorder's bounded `detail` map carries reason codes and counters that
+ * are diagnostic but are NOT in the predicate map. They are projected BY
+ * NAME, in the SAME closed-list discipline as the shadow receipts above, so
+ * an unexpected key can never leave the extension host.
+ */
+const CIFR_DECISION_DETAIL_KEYS = [
+	"holdReason",
+	"commitOrigin",
+	"preservedPreviousReason",
+	"unconsumedTerminalCount",
+	"unconsumedOwnedTerminalJobIdsCount",
+	"unresolvedContainmentFailureCount",
+	"heldJobIdsCount",
+	"remainingBlockingJobCount",
+	"continuationSessionEpoch",
+] as const
+
+/**
+ * Project a bounded scalar map against a CLOSED key allowlist.
+ *
+ * ACT-CLINEMM-INCIDENT-EVIDENCE-EXPORT-FIDELITY-01 (A05): `false`, `0` and an
+ * ABSENT key are three DIFFERENT facts and stay distinguishable. A key that
+ * the recorder did not stamp is NEVER manufactured as `false` or `0`: only a
+ * key that is actually PRESENT is forwarded, and its value keeps its own
+ * type.
+ */
+function pickCifrBoundedScalars(source: unknown, keys: readonly string[]): Record<string, string | number | boolean> {
+	if (!source || typeof source !== "object" || Array.isArray(source)) {
+		return {}
+	}
+	const record = source as Record<string, unknown>
+	const out: Record<string, string | number | boolean> = {}
+	for (const key of keys) {
+		// ABSENT stays absent — `Object.hasOwn` is the presence test, so a
+		// present `false` / `0` is never confused with a missing key.
+		if (!Object.hasOwn(record, key)) {
+			continue
+		}
+		const value = record[key]
+		if (typeof value === "boolean" || typeof value === "number") {
+			out[key] = value
+			continue
+		}
+		if (typeof value === "string" && value.length <= 512) {
+			out[key] = value
+		}
+		// `null`, `undefined`, a long string and a structured value are all
+		// NOT forwarded: the projection never carries free-form content.
+	}
+	return out
+}
+
+/**
+ * Project one completion IDENTITY triple.
+ *
+ * ACT-CLINEMM-INCIDENT-EVIDENCE-EXPORT-FIDELITY-01 (A04): the marker identity
+ * is what makes a hold attributable to the session/task/epoch that held the
+ * obligation, and it is correlatable with the record's OWN lifecycle identity
+ * because both travel on the same record.
+ */
+function pickCifrIdentity(source: unknown): Record<string, string | number> | undefined {
+	if (!source || typeof source !== "object" || Array.isArray(source)) {
+		return undefined
+	}
+	const identity = source as Record<string, unknown>
+	const out: Record<string, string | number> = {}
+	if (typeof identity.sessionId === "string" && identity.sessionId.length > 0 && identity.sessionId.length <= 512) {
+		out.sessionId = identity.sessionId
+	}
+	if (typeof identity.taskId === "string" && identity.taskId.length > 0 && identity.taskId.length <= 512) {
+		out.taskId = identity.taskId
+	}
+	if (typeof identity.epoch === "number" && Number.isFinite(identity.epoch)) {
+		out.epoch = identity.epoch
+	}
+	return Object.keys(out).length > 0 ? out : undefined
+}
+
+/**
  * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W4): the SHADOW receipt's
  * correlated fields.
  *
@@ -1868,6 +1998,40 @@ function collectLiveEvidenceInventory(
 		.filter((r) => matchesSubject(r, subject, epochRequired))
 		.map((r) => {
 			const envelope = pick(r, CIFR_KEYS)
+			// ACT-CLINEMM-INCIDENT-EVIDENCE-EXPORT-FIDELITY-01 (IEEF-01):
+			// the completion-decision EVIDENCE of a non-shadow record.
+			//
+			// The recorder stamps the completion predicates (which is where
+			// `elmReason` lives), the marker/active identity triples and a
+			// bounded detail map on every causal record, but the archive
+			// envelope above carried NONE of them. An operator archive with
+			// 107 completion records therefore could not answer "why was
+			// completion withheld".
+			//
+			// Each map is projected through a REVIEWED, CLOSED allowlist by
+			// NAME — never forwarded wholesale — so the privacy gate is
+			// unchanged: an unexpected predicate or detail key is DROPPED, and
+			// only bounded scalars and one identity triple can leave the host.
+			//
+			// A05: a key the recorder actually stamped as `false` / `0` is
+			// forwarded with its own value; a key it never stamped stays
+			// ABSENT. The three are never collapsed.
+			const predicates = pickCifrBoundedScalars(r.predicates, CIFR_PREDICATE_KEYS)
+			if (Object.keys(predicates).length > 0) {
+				envelope.predicates = predicates
+			}
+			const markerIdentity = pickCifrIdentity(r.markerIdentity)
+			if (markerIdentity) {
+				envelope.markerIdentity = markerIdentity
+			}
+			const activeIdentity = pickCifrIdentity(r.activeIdentity)
+			if (activeIdentity) {
+				envelope.activeIdentity = activeIdentity
+			}
+			const decisionDetail = pickCifrBoundedScalars(r.detail, CIFR_DECISION_DETAIL_KEYS)
+			if (Object.keys(decisionDetail).length > 0) {
+				envelope.detail = decisionDetail
+			}
 			// ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W4): the shadow
 			// receipt's correlated fields ride in the SAME member, under
 			// their own names.
