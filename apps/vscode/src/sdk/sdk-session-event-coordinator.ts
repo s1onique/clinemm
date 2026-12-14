@@ -4694,6 +4694,47 @@ export class SdkSessionEventCoordinator {
 		) {
 			return
 		}
+		// ACT-CLINEMM-BCB-BLOCKED-TERMINAL-LIVENESS-01-C1 (BCTL01-C1) — W1
+		// SETTLEMENT-OWNERSHIP FENCE.
+		//
+		// BCTL01 made `stalled_no_progress` a LIFECYCLE DISPOSITION, and this
+		// helper is invoked from an ASYNCHRONOUS DECISION BOUNDARY: both
+		// production callers fire the enqueue and apply the verdict in a
+		// `.then` (L3192-3218 fire-and-forget, L3757-3768 awaited). Between the
+		// decision and its application an OPERATOR CANCELLATION can legitimately
+		// claim the lifecycle: `SdkController.cancelTask` writes `resumable`
+		// DIRECTLY to the `TurnStateTracker` under `controller-cancel-task` and
+		// never consults this coordinator.
+		//
+		// Without this fence the delayed verdict OVERWROTE that cancellation
+		// (`resumable` -> `error`): a settlement that no longer owned the
+		// episode overrode the operator. The witness is
+		// `bcb-blocked-terminal-liveness01-c1.delayed-verdict-ownership.test.ts`
+		// DV-01.
+		//
+		// The discriminator is the INCUMBENT committed-writer-identity mechanism
+		// this coordinator already uses to tell a cancel-set `resumable` from its
+		// OWN BCB-hold `resumable` (PTWCR01C01 / B2PO01, L5486-5490). No new
+		// lifecycle authority, no generation counter, no timer, no retry.
+		//
+		// SCOPE: ONLY `stalled_no_progress` — the verdict this ACT introduced.
+		// The sibling blocked reasons keep their incumbent publication exactly as
+		// delivered (`observation_unavailable` writes `error` at its own BCB
+		// writer site, `delivery_rejected` is untouched, and the non-stall
+		// fail-closed reasons never reach this point).
+		if (reason === "stalled_no_progress") {
+			const committedWriterId = this.options.getTurnPhaseWriterId?.()
+			const committedPhaseIsBcbHold =
+				committedWriterId === undefined
+					? this.bcbHoldResumablePublished
+					: committedWriterId === "session-event-bcb-hold-resumable"
+			if (this.options.getTurnPhase?.() === "resumable" && !committedPhaseIsBcbHold) {
+				Logger.warn(
+					"[SdkController] delayed stalled_no_progress verdict refused: the committed resumable phase was not published by the BCB hold, so the episode is owned by another lifecycle authority (operator cancellation)",
+				)
+				return
+			}
+		}
 		// ACT-CLINEMM-P0-BLOCKED-COMPLETION-LIFECYCLE-MAPPING01 / MAPPING01-CORRECTION01-CARDINALITY:
 		// IDEMPOTENCE. The marker is at-most-one per
 		// coordinator instance; if it already carries the

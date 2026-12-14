@@ -108,30 +108,94 @@ Same seam, same inputs, only the corrective condition differs:
 → **13 passed / 13**. Executed invariants:
 
 ```text
-UNAUTHORIZED_SUCCESS_COUNT=0          (C09: zero `completed` phase writes across repeated attempts)
-DUPLICATE_LOGICAL_CONSUMPTION_COUNT=0 (C02 + C01: delivered-continuation count stays 1)
-UNBOUNDED_CONTINUATION_COUNT=0        (C02)
-STRANDED_ACTIVE_STATE=false           (C01: ends on `error`)
+UNAUTHORIZED_SUCCESS_COUNT=0             (C09: zero `completed` phase writes across repeated attempts)
+DUPLICATE_CONTINUATION_DELIVERY_COUNT=0  (C02 + C01: the continuation-delivery count stays 1)
+UNBOUNDED_CONTINUATION_COUNT=0           (C02)
+STRANDED_ACTIVE_STATE=false              (C01: ends on `error`)
 ```
+
+> **CORRECTION (BCTL-01-C1, W2).** The counter formerly reported here as
+> `DUPLICATE_LOGICAL_CONSUMPTION_COUNT=0 (C02 + C01: delivered-continuation count stays 1)` is
+> **WITHDRAWN**. That quantity was derived from *continuation-delivery* counts, which measure the
+> host's continuation sink (`enqueueCompletionContinuation` / `sendLog`), not receipt
+> consumption. A stable delivery count establishes "no duplicate logical continuation was
+> delivered"; it says nothing about whether an observation receipt was consumed once, twice or at
+> all. C01 and C02 therefore establish `DUPLICATE_CONTINUATION_DELIVERY_COUNT=0` and no more.
+> Actual receipt consumption is established by the incumbent real-seam witnesses named in §4a,
+> not by this ACT's continuation counts.
 
 | ID | Scenario | Outcome |
 | --- | --- | --- |
 | C01 | incident-shaped repeated hold | PASS — no stranded active lifecycle |
 | C02 | same unchanged episode | PASS — duplicate continuation suppressed (1 delivery) |
 | C03 | material progress (held-set membership shift) | PASS — successor continuation delivered (2), not falsely blocked |
-| C04 | two distinct held observations | PASS — both identities handed over, neither consumed; custody conserved |
-| C05 | successfully consumed receipt | PASS — marker released, `completed` committed, no `error` |
+| C04 | two distinct held observations | PASS — both identities are handed to the model in ONE continuation, and the **injected** held-job projection is not mutated by the host's own publication. **Scope: projection conservation only** — this coordinator witness exercises no real receipt store, so it does not establish "custody". Real custody/consumption is §4a(a) |
+| C05 | successfully consumed receipt | PASS — **GIVEN** a projection that reports zero held jobs (the harness sets it; this ACT performs no real receipt consumption), the marker is released and the completion commits through `session-event-turn-complete-completed`, with no `error` write. **Scope: post-consumption release authority, not consumption itself** (§4a(a)) |
 | C06 | observation unavailable | PASS — no enqueue, `enqueueCompletionContinuationInvoked=0`, obligation NOT consumed |
 | C07 | genuine live background owner | PASS — held with `resumable` and **no** typed reason; not falsely blocked |
 | C08a | live session, delivery rejected | PASS — typed `delivery_rejected`; no orphan ACTIVE phase; no completion |
 | C08b | session disappeared | PASS — obligation dropped with **zero** phase writes (distinct from C08a) |
-| C09 | blocked obligation outstanding | PASS — success remains unauthorized; obligation still host-owned |
-| C10 | fully qualified task | PASS — normal `completed` via `session-event-turn-complete-completed` |
-| C11 | operator cancellation during hold | PASS — no autonomous write, no continuation; operator `resumable` preserved |
+| C09 | blocked obligation outstanding | PASS — success remains unauthorized (zero `completed` phase writes). **Scope: "still host-owned" is represented by the typed marker plus the injected projection**; no real lease/ownership store is exercised here |
+| C10 | fully qualified task | PASS — normal `completed` via `session-event-turn-complete-completed`. **Scope: the completion-AUTHORITY decision is injected as `authorize` in this harness**; the actual Elm authority is §4a(b) |
+| C11 | operator cancellation during hold | PASS — no autonomous write, no continuation, operator `resumable` preserved. **Scope: the epoch-advancing cancellation variant only** (the witness also calls `bumpEpoch`, so the incumbent epoch fence suffices); the non-epoch-advancing variant that required the C1 repair is DV-01 (§4a(c)) |
 | C12 | successor session identity | PASS — zero phase writes, zero continuations, no cross-session mutation |
 
 Assertions read the REAL `TurnStateTracker` committed snapshot, the REAL Elm continuation
 directive outcome and the production barrier marker — never a helper return value.
+
+## 4a. Evidence classes — what this ACT does NOT establish, and who owns it
+
+> **Added by BCTL-01-C1 (W2).** The witnesses above are bounded to the
+> completion-hold/blocked-settlement composition of ONE coordinator. They do **not** exercise a
+> real observation receipt store, and the C10/C05 completion authority is an injected
+> `authorize`. The four properties below are owned by incumbent executable witnesses; each was
+> executed in this correction's qualification run.
+
+| Property | Executable owner | Executed result | What it actually establishes |
+| --- | --- | --- | --- |
+| (a) real observation custody and consumption | `host-owned-terminal-settlement01.hots01-matrix.test.ts` (T01–T20) | **20/20 passed** | The real `CommandJobManager`, `BackgroundNotifyCoordinator`, `DurableJobLifecycleStore`, `createCommandStatusTool` and `SdkSessionEventCoordinator` retain, observe and settle a terminal job result; an unavailable essential result cannot silently authorize completion (T04); repetition stays bounded (T20). This is the real receipt/lease seam — not the BCTL-01 harness projection |
+| (b) actual completion authority | `completion-authority-elm-real-provider01.test.ts` | **5/5 passed** | The authority provider is a real `Elm.Main.init({})` instance wired as `extension.ts` wires it: HOLD → 0 commit effects, AUTHORIZE → exactly 1, FAILURE → 0 + explicit classification (no silent TS fallback) |
+| (c) actual operator cancellation | `bcb-blocked-terminal-liveness01.bctl01.test.ts` C11 (epoch-advancing) + `…-c1.delayed-verdict-ownership.test.ts` DV-01 (non-epoch-advancing) | **passed** | The production cancel write is `turnStateTracker.setWithWriter(…, "controller-cancel-task")`, applied directly and never routed through the coordinator; the committed `resumable` + writer identity survive the late evaluation |
+| (d) normal authorized completion | HOTS-01 T01/T20, `completion-authority-elm-real-provider01` (AUTHORIZE), C10 | **passed** | A legitimately settled task commits `completed` through the existing `session-event-turn-complete-completed` writer with no `error` write and no fabricated continuation |
+
+**Honest boundary.** No single executable witness establishes the end-to-end claim "a real
+receipt was observed, consumed exactly once, and the task then committed under real Elm
+authority through this coordinator". What is established is the narrower, independently owned
+composition: (a) real custody/consumption at the job-manager seam, (b) the real authority
+decision driving the commit effect, and (c/d) the coordinator's blocked and terminal lifecycle
+settlement under real cancellation. The BCTL-01 C-series asserts the coordinator-side
+invariants over an injected projection; it is not receipt-consumption evidence.
+
+`post-terminal-working-cancel-b2po01-s4-cancel-fence.test.ts` also covers the cancellation
+writer/fence semantics, but it is listed in the default Vitest `exclude` set, so it was **not**
+executed in this run and is not counted as evidence here.
+
+## 4b. Publication composition — tracker settlement → publication → (no) live observation
+
+> **Added by BCTL-01-C1 (W3).** Three distinct layers are kept separate. No live GUI
+> qualification is claimed anywhere in this ACT.
+
+| Layer | Established by | Class of evidence |
+| --- | --- | --- |
+| **real tracker settlement** | C01 and DV-01…DV-04 assert the committed `TurnStateTracker` phase AND the committed writer identity (`session-event-bcb-blocked-stalled-no-progress`) after the settlement | EXECUTED |
+| **production publication mapping** | `TURN_PHASE_WRITER_MAP` maps `session-event-bcb-blocked-stalled-no-progress` → `error` (`apps/vscode/src/sdk/turn-phase-contract.ts:419`), i.e. the settlement is published into the EXISTING blocked-disposition phase — no new public phase | SOURCE |
+| **non-working disposition** | `turnStateSelectors.test.ts` CUI08: `error` is terminal, `!isRunLive`, NOT a follow-up slot, and queued submit is disallowed | EXECUTED (12/12 passed) |
+| **operator recovery affordances** | `buttonsForPhase` `case "error"` → `BUTTON_CONFIGS.api_req_failed` (`Retry` primary, `Start New Task` secondary, `enableButtons: true`, composer locked via `sendingDisabled: true`), with the `api_req_failed_blocked` variant (Start New Task only) when `blockedRecovery.reason === "observation_unavailable"` | SOURCE (executable witness did not collect — see below) |
+| **live GUI observation** | — | **NOT ESTABLISHED / NOT CLAIMED** (no VSIX build, no install, no GUI dogfood) |
+
+**Honest boundary on the recovery affordance.** The executable button-selector witnesses
+(`buttonConfig.test.ts`, `buttonConfig.blocked-recovery01.test.ts`, `buttonConfig.aoc02.test.ts`)
+**failed to collect** in this run with `TypeError: undefined is not an object (evaluating
+'z.object')`. That is a pre-existing module-resolution failure of the webview test environment:
+no file under `apps/vscode/webview-ui/` was modified by this correction (`git diff --stat` lists
+only the coordinator, this evidence document and one new host-side test file), so the failure is
+**baseline residue**, not an induced regression. The recovery affordance is therefore
+established at the PRODUCTION SOURCE level together with the executed disposition witness — it
+is **not** claimed as an executed button-selector result.
+
+The header selector was **not** modified: no selector defect was reproduced (`isRunLive`,
+`turnAllowsFollowup`, `allowsQueuedSubmit` and the `error` button branch all behave as their
+own executed/source contracts state).
 
 ## 5. Executable gates
 
