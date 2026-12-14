@@ -1,9 +1,24 @@
 # TANC-01 — 05. Terminal disposition
 
+> **SUPERSEDED IN PART by `ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01-C1`.**
+> The corrective continuation corrected the evidence boundary of this ACT.
+> Retained here verbatim as the historical record; read together with
+> `.factory/evidence/ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01-C1/W0-evidence-boundary-correction.md`.
+>
+> Retracted by that correction: `FAILED_DELIVERY_FALLBACK_CONSERVED=true`
+> (the executed scenario was an unconfirmable discard with *successful* terminal
+> delivery), `NEW_DEDUPLICATION_REGISTRY=0` (`canonicalObservationDeliveredJobIds`
+> is exactly such a registry), `ACTUAL_HOST_CONTINUATION_SEAM_EXERCISED=true`
+> (the turn scheduler is a double) and `REDUNDANT_PROVIDER_DISPATCH_COUNT=0`
+> (the delivered matched ablation executes 2 dispatches in both arms, so
+> `INFERENCE_ELIMINATION_ABLATION=NOT_ESTABLISHED`).
+> Still standing: the coordinator-level coalescence of duplicate wake **content**.
+
 ```
 ACT_ID=ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01
 
 DISPOSITION=TERMINAL_AWAIT_NOTIFICATION_COALESCENCE_SOURCE_QUALIFIED
+DISPOSITION_STATUS=SUPERSEDED_IN_PART_BY_TANC_01_C1
 ```
 
 ## Identity

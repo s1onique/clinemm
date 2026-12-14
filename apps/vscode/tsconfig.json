@@ -240,6 +240,17 @@
 		// Excluded here to keep the base config's @cline/core stub
 		// alias in scope (mirror entry in `vitest.config.ts`).
 		"src/sdk/__tests__/terminal-wake-queue-consumer-probe01.twqc01.test.ts",
+		// ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01-C1 / W2:
+		// the notification-caused-dispatch witness. It composes the REAL
+		// `LocalRuntimeHost` (and therefore the real
+		// `PendingPromptsController`) through the same
+		// `@cline-internal/core/...` aliases the TWQC01 sibling above needs,
+		// supplied only by `vitest.config.tanc01c1-w2.ts` (which mirrors the
+		// twqc01 bridge config). Excluded here to keep the base compile free of
+		// TS2307 for a bridge-only import surface, and to keep the base
+		// `@cline/core` stub alias in scope — the same rationale as the TWQC01
+		// entry directly above (the RBE01 invariant).
+		"src/sdk/__tests__/terminal-await-notification-coalescence01-c1.w2-host-continuation.test.ts",
 		// ACT-CLINEMM-ASYNC-TERMINAL-WAKE-RECONCILIATION-01 / ATWR-01:
 		// the decisive async-terminal-wake discriminator. It exercises the
 		// REAL `LocalRuntimeHost` / `PendingPromptsController` through the
