@@ -1,0 +1,72 @@
+[0m[2m[35m$[0m [2m[1mvitest run --config vitest.config.ts "src/sdk/__tests__/task-work-ledger.executable-qualification-trust-boundary01.eqi03.test.ts" "src/sdk/__tests__/task-work-ledger.executable-qualification-consumer01.eqi03.test.ts" "src/sdk/__tests__/task-work-ledger.executable-qualification-producer01.eqi03.test.ts" "src/sdk/__tests__/task-work-ledger.executable-qualification-runtime-composition01.eqi03.test.ts"[0m
+(node:92310) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-trust-boundary01.eqi03.test.ts > W1.4 — THE PERSISTENCE TRUST BOUNDARY > the REQUIREMENT is durable and is NOT weakened by a model-authored file
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-consumer01.eqi03.test.ts > W3 — THE CONDITION-BOUND EVIDENCE CONSUMER > an APPLICABLE trusted PASSING result moves the authority to satisfied
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-trust-boundary01.eqi03.test.ts > W1.4 — THE PERSISTENCE TRUST BOUNDARY > a FABRICATED persisted satisfied status grants NO qualification credit
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-trust-boundary01.eqi03.test.ts > W1.4 — THE PERSISTENCE TRUST BOUNDARY > qualification-bearing state is NOT transplantable between tasks
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-trust-boundary01.eqi03.test.ts > W1.4 — THE PERSISTENCE TRUST BOUNDARY > a LEGACY task is not made qualification-required by a model-authored sidecar
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.executable-qualification-trust-boundary01.eqi03.test.ts (4 tests) 35ms
+(node:92344) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-runtime-composition01.eqi03.test.ts > W4 — THE COMPOSED RUNTIME QUALIFICATION LIFECYCLE > A — a LEGITIMATE POSITIVE qualification reaches the ACTUAL successful terminal status
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-consumer01.eqi03.test.ts > W3 — THE CONDITION-BOUND EVIDENCE CONSUMER > a FABRICATED model-facing receipt grants NO credit
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-consumer01.eqi03.test.ts > W3 — THE CONDITION-BOUND EVIDENCE CONSUMER > evidence for ANOTHER task or ANOTHER predicate grants NO credit
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.executable-qualification-producer01.eqi03.test.ts (3 tests) 803ms
+     ✓ the CORRECT implementation produces a PASSING, condition-bound observation  424ms
+     ✓ the DELIBERATELY INCORRECT implementation produces a FAILING observation  363ms
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-consumer01.eqi03.test.ts > W3 — THE CONDITION-BOUND EVIDENCE CONSUMER > STALE evidence is invalidated when the subject changes
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-runtime-composition01.eqi03.test.ts > W4 — THE COMPOSED RUNTIME QUALIFICATION LIFECYCLE > B — an ACTUAL predicate failure is repaired and then reaches QUALIFIED runtime completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-consumer01.eqi03.test.ts > W3 — THE CONDITION-BOUND EVIDENCE CONSUMER > a LEGACY task is NOT made qualification-required by an observation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.executable-qualification-consumer01.eqi03.test.ts (5 tests) 1495ms
+     ✓ an APPLICABLE trusted PASSING result moves the authority to satisfied  398ms
+     ✓ evidence for ANOTHER task or ANOTHER predicate grants NO credit  412ms
+     ✓ STALE evidence is invalidated when the subject changes  350ms
+     ✓ a LEGACY task is NOT made qualification-required by an observation  329ms
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-runtime-composition01.eqi03.test.ts > W4 — THE COMPOSED RUNTIME QUALIFICATION LIFECYCLE > C — a REPAIRABLE qualification failure permits productive continuation, not premature termination
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-runtime-composition01.eqi03.test.ts > W4 — THE COMPOSED RUNTIME QUALIFICATION LIFECYCLE > D — a GENUINE dead end (no authorized producer) terminates TRUTHFULLY with the qualification unproven
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-runtime-composition01.eqi03.test.ts > W4 — THE COMPOSED RUNTIME QUALIFICATION LIFECYCLE > E — a LEGACY task (no qualification requirement) keeps the EXACT incumbent outcome
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.executable-qualification-runtime-composition01.eqi03.test.ts (5 tests) 50866ms
+     ✓ A — a LEGITIMATE POSITIVE qualification reaches the ACTUAL successful terminal status  462ms
+     ✓ B — an ACTUAL predicate failure is repaired and then reaches QUALIFIED runtime completion  2318ms
+     ✓ C — a REPAIRABLE qualification failure permits productive continuation, not premature termination  48057ms
+
+ Test Files  4 passed (4)
+      Tests  17 passed (17)
+   Start at  09:36:48
+   Duration  54.45s (transform 7.59s, setup 10.75s, import 1.81s, tests 53.20s, environment 1ms)
+

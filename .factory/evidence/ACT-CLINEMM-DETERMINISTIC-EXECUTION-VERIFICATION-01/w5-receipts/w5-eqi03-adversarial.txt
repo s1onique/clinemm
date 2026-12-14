@@ -1,0 +1,34 @@
+[0m[2m[35m$[0m [2m[1mvitest run --config vitest.config.ts "src/sdk/__tests__/task-work-ledger.executable-qualification-adversarial02.eqi03.test.ts"[0m
+(node:98249) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-adversarial02.eqi03.test.ts > W5.2 — THE NECESSITY EXPERIMENT: THE EVIDENCE BINDING IS LOAD-BEARING > the SAME positive fixture earns credit ONLY under the applicable subject AND the authorized predicate
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-adversarial02.eqi03.test.ts > W5.2 — THE NECESSITY EXPERIMENT: THE EVIDENCE BINDING IS LOAD-BEARING > the SAME positive fixture earns credit ONLY under the applicable subject AND the authorized predicate
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-adversarial02.eqi03.test.ts > W5.1 — THE ADVERSARIAL SUBSTITUTION DISCRIMINATORS > a SUBSTITUTED executable, argument vector or oracle grants NO credit
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-adversarial02.eqi03.test.ts > W5.1 — THE ADVERSARIAL SUBSTITUTION DISCRIMINATORS > a REPLAYED receipt from another task is refused, and a MODEL-facing operation cannot mint one
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-adversarial02.eqi03.test.ts > W5.1 — THE ADVERSARIAL SUBSTITUTION DISCRIMINATORS > a REPLAYED receipt from another task is refused, and a MODEL-facing operation cannot mint one
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.executable-qualification-adversarial02.eqi03.test.ts (3 tests) 1395ms
+     ✓ the SAME positive fixture earns credit ONLY under the applicable subject AND the authorized predicate  753ms
+     ✓ a SUBSTITUTED executable, argument vector or oracle grants NO credit  320ms
+     ✓ a REPLAYED receipt from another task is refused, and a MODEL-facing operation cannot mint one  321ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  09:37:57
+   Duration  4.08s (transform 1.80s, setup 2.28s, import 348ms, tests 1.40s, environment 0ms)
+

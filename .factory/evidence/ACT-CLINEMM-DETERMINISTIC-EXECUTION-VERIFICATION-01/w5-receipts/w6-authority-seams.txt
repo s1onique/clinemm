@@ -1,0 +1,86 @@
+[0m[2m[35m$[0m [2m[1mvitest run --config vitest.config.ts "src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts" "src/sdk/__tests__/task-work-ledger.local-working-copy-qualification01.lqs01.test.ts" "src/sdk/__tests__/task-work-ledger.local-qualification-consumption01.lqai01.w4.test.ts" "src/sdk/__tests__/task-work-ledger.local-qualification-freshness01.lqs01c1.test.ts"[0m
+(node:2207) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+stderr | src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts > W1 — the capability/requirement conflation and its baselines > W1.1/W1.2 RED: the incumbent channel can only make an ORDINARY task MANDATORY
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts > W1 — the capability/requirement conflation and its baselines > W1.4 baseline: an ordinary task with NO requirement and NO capability is unchanged
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts > W1 — the capability/requirement conflation and its baselines > W1.3 baseline: a MANDATORY task with missing evidence stays UNPROVEN
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts > W2.7/W3 — capability available WITHOUT a mandatory requirement > C02: capability available, ordinary task → committed NOT REQUIRED
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts > W2.7/W3 — capability available WITHOUT a mandatory requirement > C03: capability available + INDEPENDENT host task requirement → committed REQUIRED
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts > W3 — fail-closed behaviour and legacy compatibility > C08/C10: capability DISABLED + host-required task → requirement PRESERVED
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.local-qualification-consumption01.lqai01.w4.test.ts > LQAI-01 W4 — genuine local receipts through the incumbent completion authority > D01 GENUINE_PASS: a real local pass moves the kernel qualification status
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts > W3 — fail-closed behaviour and legacy compatibility > C13: the demonstration profile alone grants NOTHING to an ordinary task
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts > W3 — isolation, durable conservation and model authority > C15: two tasks under the SAME capability configuration stay ISOLATED
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts > W3 — isolation, durable conservation and model authority > C15: two tasks under the SAME capability configuration stay ISOLATED
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts > W3 — isolation, durable conservation and model authority > C17: a RESTORED mandatory task is not downgraded by a capability change
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts > W3 — isolation, durable conservation and model authority > C17: a RESTORED mandatory task is not downgraded by a capability change
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts > W3 — isolation, durable conservation and model authority > C14: model input cannot establish, remove or weaken the task requirement
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts > W3 — isolation, durable conservation and model authority > C14: model input cannot establish, remove or weaken the task requirement
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts (12 tests) 71ms
+stderr | src/sdk/__tests__/task-work-ledger.local-qualification-consumption01.lqai01.w4.test.ts > LQAI-01 W4 — genuine local receipts through the incumbent completion authority > D02 NO_RECEIPT: without a receipt the requirement stays unproven
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.local-qualification-consumption01.lqai01.w4.test.ts > LQAI-01 W4 — genuine local receipts through the incumbent completion authority > D03 FAILING_CHECK: a genuinely failing local check grants nothing
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.local-qualification-consumption01.lqai01.w4.test.ts > LQAI-01 W4 — genuine local receipts through the incumbent completion authority > D04 STALE_SOURCE: a pass is refused after the source advances
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.local-qualification-consumption01.lqai01.w4.test.ts > LQAI-01 W4 — genuine local receipts through the incumbent completion authority > D05 FABRICATED_RECEIPT: a hand-built receipt establishes nothing
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.local-qualification-freshness01.lqs01c1.test.ts (7 tests) 1281ms
+stderr | src/sdk/__tests__/task-work-ledger.local-qualification-consumption01.lqai01.w4.test.ts > LQAI-01 W4 — genuine local receipts through the incumbent completion authority > D06 UNBOUND_BINDING: a look-alike binding carries no authority
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.local-qualification-consumption01.lqai01.w4.test.ts > LQAI-01 W4 — genuine local receipts through the incumbent completion authority > D08 PERMITS_COMPLETION: the kernel holds completion until the genuine pass is consumed
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.local-qualification-consumption01.lqai01.w4.test.ts > LQAI-01 W4 — genuine local receipts through the incumbent completion authority > D07 ORDINARY_TASK: no binding exists and the status stays not_required
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.local-qualification-consumption01.lqai01.w4.test.ts (8 tests) 1752ms
+     ✓ D01 GENUINE_PASS: a real local pass moves the kernel qualification status  330ms
+ ✓ src/sdk/__tests__/task-work-ledger.local-working-copy-qualification01.lqs01.test.ts (16 tests) 4944ms
+     ✓ C01 REAL_PASS: a real host-authorized check passes in the incumbent working copy  1023ms
+     ✓ C08 STALE_EVIDENCE_REJECTION: a pass is rejected after the source subject advances  419ms
+     ✓ C09 TERMINAL_LIFECYCLE: a deadline-terminated check is non-PASS and leaves no orphaned job  955ms
+
+ Test Files  4 passed (4)
+      Tests  43 passed (43)
+   Start at  09:38:43
+   Duration  8.08s (transform 7.60s, setup 11.27s, import 903ms, tests 8.05s, environment 1ms)
+
