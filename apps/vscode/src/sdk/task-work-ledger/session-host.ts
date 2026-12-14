@@ -102,6 +102,9 @@ import {
 	type TWLAuthorizedLocalCheck,
 	type TWLLocalAssuranceRequirement,
 } from "./local-working-copy-qualification"
+// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04 (DEV-04, W1/W2): the
+// product composition of the per-obligation executable verification authority.
+import { provisionProductExecutableVerification } from "./product-verification-provisioning"
 import { deriveTwlProgress, unavailableTwlProgress } from "./progress-projection"
 import { renderActiveObjectiveInstruction } from "./request-instruction"
 import type { CommittedGrantSnapshot } from "./resource-grant-evidence"
@@ -3925,6 +3928,29 @@ export async function attachTaskWorkLedgerForStartedSession(
 				"semantic_claim"
 				? TWL_ASSURANCE_SEMANTIC_ATTESTATION
 				: TWL_ASSURANCE_HOST_VERIFICATION
+		// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04 (DEV-04, W1/W2) —
+		// THE PRODUCT PROVISIONING OF THE PER-OBLIGATION EXECUTABLE AUTHORITY.
+		//
+		// W0 established that this authority was threaded through the composition
+		// but never CONSTRUCTED by production, so every normal session ran with no
+		// authorized executable route: an `executable_verification` obligation
+		// failed closed for ever. The host already holds all three inputs at this
+		// boundary — the incumbent executor, the authorized working copy and the
+		// host-authorized check — so this composes them instead of adding a new
+		// authority.
+		//
+		// The authority answers PER OBLIGATION from the committed model read through
+		// the SAME registered binding the verification dispatch and the work-plane
+		// admission consult, so there is exactly ONE session identity, ONE binding
+		// and ONE settlement authority. A missing premise yields no authority at
+		// all, which preserves the incumbent fail-closed behaviour exactly.
+		const executableVerification = provisionProductExecutableVerification({
+			sessionId,
+			manager: input.qualificationExecutor,
+			workspaceRoot: input.workspaceRoots?.[0],
+			authorizedCheck: input.localQualificationContract?.check ?? null,
+			readCommittedModel: () => registry.get(sessionId)?.coordinator.model() ?? null,
+		})
 		const binding = await openTaskWorkLedgerBinding({
 			sessionId,
 			taskId: sessionId,
@@ -3932,6 +3958,8 @@ export async function attachTaskWorkLedgerForStartedSession(
 			completionCondition: input.completionCondition ?? null,
 			sessionsDir,
 			workspaceRoots: input.workspaceRoots,
+			// DEV-04 W1: the composed authority travels with the ONE binding.
+			...(executableVerification === undefined ? {} : { executableVerification }),
 			// ACT-CLINEMM-TWL-VERIFICATION-ADMISSIBILITY-01-CORRECTION-01 (W2).
 			//
 			// The ordinary VS Code path previously supplied WORKSPACE authority
