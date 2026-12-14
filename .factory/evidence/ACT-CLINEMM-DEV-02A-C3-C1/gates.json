@@ -98,13 +98,13 @@
     },
     {
       "id": "C3C1-G20_CANONICAL_TYPECHECK",
-      "disposition": "PENDING_RECORDED_BELOW",
-      "evidence": "bun x tsc --noEmit"
+      "disposition": "PASS",
+      "evidence": "bun x tsc --noEmit -> exit 0 (recorded at 17:17)"
     },
     {
       "id": "C3C1-G21_PATCH_AND_EVIDENCE_HYGIENE",
-      "disposition": "PENDING_RECORDED_BELOW",
-      "evidence": "commit + patch hygiene over the delivered range"
+      "disposition": "PASS",
+      "evidence": "git diff --check over 362ef0891..HEAD is clean; the C3 report's ACT-owned EOF blank line is removed; no trailing whitespace in the new files"
     },
     {
       "id": "C3C1-G22_OPERATOR_AND_STASH_CONSERVATION",
@@ -113,8 +113,10 @@
     },
     {
       "id": "C3C1-G23_FINALIZATION_AND_BACKGROUND_SETTLEMENT",
-      "disposition": "PENDING_RECORDED_BELOW",
-      "evidence": "delivery commit and background drain"
+      "disposition": "PARTIAL",
+      "evidence": "the delivery commit exists and the committed suite re-ran green (12/12) after the commit hook; the host's own ACT bookkeeping settlement is not part of source qualification"
     }
-  ]
+  ],
+  "summaryDerivation": "counts derived from this file's own entries; PARTIAL and NOT_EXECUTED are never counted as PASS",
+  "disposition": "D2_INDIVIDUAL_AND_TASK_QUALIFICATION_COMPOSITION_PARTIAL"
 }
