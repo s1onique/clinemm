@@ -334,6 +334,12 @@ async function runScenario(options: {
 
 	const coordinator = new BackgroundNotifyCoordinator({
 		resolveActiveOwner: owner,
+		// THIS WITNESS INTENTIONALLY REQUIRES THE OPTIONAL SUPPRESSION ENABLED.
+		// TANC-01-C1-A2 terminal cleanup made the suppression DEFAULT_OFF (no
+		// incremental benefit was established — the authenticated committed
+		// handoff owns the redundant continuation on its own), so the coalescence
+		// measurement has to ask for the lever explicitly instead of inheriting it.
+		coalesceCommittedCanonicalObservations: true,
 		// THE PRODUCTION TRANSPORT CALLBACK the live Controller wires.
 		enqueueTerminalWake: buildSdkControllerEnqueueTerminalWake({
 			getActiveSession: () => ({ sessionId: SESSION_ID, sdkHost: transport }) as never,

@@ -169,6 +169,10 @@ import {
 	composeEffectiveDiagnosticKnobs,
 	resolveEffectiveDiagnosticKnobs,
 } from "./dogfood-diagnostic-profile"
+// TANC-01-C1-A2 TERMINAL CLEANUP: the committed-observation SUPPRESSION lever
+// is resolved through the INCUMBENT dogfood feature profile — no second
+// configuration framework and no per-call environment read.
+import { resolveCommittedObservationCoalescenceEnabled } from "./dogfood-feature-activation"
 import { isDogfoodRuntime } from "./dogfood-runtime-profile"
 import { filesystemPermissionObservationRuntime } from "./filesystem-permission-observation-runtime"
 import { captureFromActiveSession as captureHostOwnershipFactsAtStatePost } from "./host-ownership-capture"
@@ -2299,6 +2303,25 @@ export class Controller {
 					)
 				})
 			},
+			// TANC-01-C1-A2 TERMINAL CLEANUP — THE PRODUCTION CONSTRUCTION SEAM.
+			//
+			// SDK_DEFAULT=OFF: the coordinator's intrinsic default withdrew the
+			// optional suppression (`DEFERRED_NO_INCREMENTAL_BENEFIT_ESTABLISHED`).
+			// DOGFOOD_DEFAULT=ON: the incumbent dogfood feature profile explicitly
+			// enables it here, so an ordinary dogfood launch keeps the delivered
+			// optimization reachable with NO environment variable of its own.
+			// EXPLICIT_OPERATOR_OVERRIDE=RESPECTED: the registry's frozen
+			// precedence means an explicit operator token — including one that
+			// DISABLES suppression during dogfood — wins over the profile default.
+			// Unresolved (pre-activation) resolves to OFF, i.e. the intrinsic
+			// default, never to a silently enabled optimization.
+			//
+			// COMMITTED_HANDOFF_SETTLEMENT=ENABLED: authenticated
+			// committed-tool-result settlement is NOT gated by this lever — it is
+			// wired unconditionally through `onToolResultCommitted` →
+			// `commitDeferredCanonicalObservations`, and every incumbent
+			// settlement / discard authority stays in force in either state.
+			coalesceCommittedCanonicalObservations: resolveCommittedObservationCoalescenceEnabled(),
 		})
 		// ACT-CLINEMM-TERMINAL-COMPLETION-DRAIN-01 (W1) — REGISTER THE
 		// OUTSTANDING-TERMINAL-OBSERVATION PROVIDER.

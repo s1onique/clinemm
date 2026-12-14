@@ -16,9 +16,11 @@
  * re-asserts the incumbent invariants the amendment could have broken.
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { BackgroundNotifyCoordinator } from "@/sdk/background-notify-coordinator"
 import {
 	applyDogfoodFeatureActivationProfile,
 	resetDogfoodFeatureActivationProfile,
+	resolveCommittedObservationCoalescenceEnabled,
 	resolveTwlCapabilityEnabledFromProfile,
 } from "@/sdk/dogfood-feature-activation"
 import {
@@ -322,5 +324,80 @@ describe("ACT-CLINEMM-DOGFOOD-ALL-FEATURES-01 (DAF01) — the completed dogfood 
 			}
 			resetDogfoodFeatureActivationProfile()
 		}
+	})
+
+	it("DAF9: the committed-observation suppression is SDK_DEFAULT=OFF and DOGFOOD_DEFAULT=ON at the PRODUCTION construction seam (TANC-01-C1-A2)", () => {
+		// TANC-01-C1-A2 TERMINAL CLEANUP.
+		//
+		// The contract is verified on the EFFECTIVE configuration of a REAL
+		// coordinator constructed through the PRODUCTION seam — the exact
+		// expression `SdkController` passes to the coordinator — and NOT
+		// against a constant in the profile.
+		const buildCoordinator = () =>
+			new BackgroundNotifyCoordinator({
+				resolveActiveOwner: () => ({ sessionId: "sess-tanc-a2", taskId: "task-tanc-a2" }),
+				enqueueTerminalWake: () => Promise.resolve({ kind: "delivered" as const }),
+				discardQueuedWake: () => ({ kind: "not_found", jobId: "J-tanc-a2" }) as never,
+				recordNotifyDecision: () => {},
+				// THE PRODUCTION CONSTRUCTION SEAM (`SdkController`).
+				coalesceCommittedCanonicalObservations: resolveCommittedObservationCoalescenceEnabled(),
+			})
+		const effective = (coordinator: BackgroundNotifyCoordinator) =>
+			coordinator.getObservationReconciliationConfiguration().coalesceCommittedCanonicalObservations
+
+		// (0) SDK_DEFAULT=OFF. With the seam UNRESOLVED the coordinator's own
+		// default decides, and that default is OFF — an unresolved profile can
+		// never silently leave the optimization enabled.
+		resetDogfoodFeatureActivationProfile()
+		expect(resolveCommittedObservationCoalescenceEnabled()).toBe(false)
+		const intrinsic = new BackgroundNotifyCoordinator({
+			resolveActiveOwner: () => ({ sessionId: "sess-tanc-a2", taskId: "task-tanc-a2" }),
+			enqueueTerminalWake: () => Promise.resolve({ kind: "delivered" as const }),
+			discardQueuedWake: () => ({ kind: "not_found", jobId: "J-tanc-a2" }) as never,
+			recordNotifyDecision: () => {},
+		})
+		expect(effective(intrinsic)).toBe(false)
+		intrinsic.dispose()
+
+		// (1) DOGFOOD_DEFAULT=ON — with NO capability environment variable.
+		expect(DOGFOOD_ENV.CLINEMM_TANC_COMMITTED_OBSERVATION_COALESCENCE).toBeUndefined()
+		const dogfoodActivation = applyDogfoodFeatureActivationProfile(DOGFOOD_ENV)
+		expect(dogfoodActivation.profile).toBe("dogfood")
+		expect(dogfoodActivation.committedObservationCoalescence).toBe(true)
+		const dogfood = buildCoordinator()
+		expect(effective(dogfood)).toBe(true)
+		// The decision came from the PROFILE DEFAULT, never from an override.
+		expect(resolveDogfoodFeatureStates(DOGFOOD_ENV).get("tanc-committed-observation-coalescence")?.source).toBe(
+			"PROFILE_DEFAULT",
+		)
+		dogfood.dispose()
+
+		// (2) EXPLICIT_OPERATOR_OVERRIDE=RESPECTED — an explicit DISABLE during
+		// dogfood wins over the profile default.
+		applyDogfoodFeatureActivationProfile({
+			...DOGFOOD_ENV,
+			CLINEMM_TANC_COMMITTED_OBSERVATION_COALESCENCE: "0",
+		} as NodeJS.ProcessEnv)
+		expect(resolveCommittedObservationCoalescenceEnabled()).toBe(false)
+		const dogfoodDisabled = buildCoordinator()
+		expect(effective(dogfoodDisabled)).toBe(false)
+		dogfoodDisabled.dispose()
+
+		// (3) The STABLE profile leaves the suppression OFF...
+		applyDogfoodFeatureActivationProfile(STABLE_ENV)
+		expect(resolveCommittedObservationCoalescenceEnabled()).toBe(false)
+		const stable = buildCoordinator()
+		expect(effective(stable)).toBe(false)
+		stable.dispose()
+
+		// ...and an explicit operator opt-in still wins there too.
+		applyDogfoodFeatureActivationProfile({
+			...STABLE_ENV,
+			CLINEMM_TANC_COMMITTED_OBSERVATION_COALESCENCE: "1",
+		} as NodeJS.ProcessEnv)
+		expect(resolveCommittedObservationCoalescenceEnabled()).toBe(true)
+		const stableOptedIn = buildCoordinator()
+		expect(effective(stableOptedIn)).toBe(true)
+		stableOptedIn.dispose()
 	})
 })

@@ -526,6 +526,12 @@ describe("ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W4) — the feature profile wi
 			"hep-twl-allocation-shadow",
 			"twl-work-plane-admission",
 			"twl-control-plane-bound",
+			// TANC-01-C1-A2 TERMINAL CLEANUP: the committed-observation
+			// suppression lever is registered with a STABLE default of OFF (the
+			// coordinator's intrinsic default after the cleanup) and a DOGFOOD
+			// default of ON, so the profile changes it too. Its position here is
+			// the registry's own order.
+			"tanc-committed-observation-coalescence",
 			"twl-progress-sensitive-renewal",
 			"autonomous-execution-resource-grant",
 			// ACT-CLINEMM-LOCAL-QUALIFICATION-RECOVERY-AND-ACTIVATION-01-C1

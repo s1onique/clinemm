@@ -85,6 +85,21 @@ export const AUTONOMOUS_EXECUTION_RESOURCE_GRANT_FEATURE_ID = "autonomous-execut
 export const RECOVERY_OBSERVER_BOUNDARY_CAPTURE_FEATURE_ID = "recovery-observer-boundary-capture"
 
 /**
+ * TANC-01-C1-A2 TERMINAL CLEANUP — the feature identity of the DELIVERED
+ * committed-canonical-observation SUPPRESSION lever
+ * (`coalesceCommittedCanonicalObservations`) on the background-notify
+ * coordinator.
+ *
+ * Its INTRINSIC SDK default is OFF (`DEFERRED_NO_INCREMENTAL_BENEFIT_
+ * ESTABLISHED`): the integrated matched-pair witness established no incremental
+ * benefit for the suppression, because the authenticated committed-tool-result
+ * settlement owns the redundant continuation on its own. The dogfood profile
+ * therefore ENABLES it explicitly, and an explicit operator override — in
+ * either direction, including an explicit disable during dogfood — still wins.
+ */
+export const TANC_COMMITTED_OBSERVATION_COALESCENCE_FEATURE_ID = "tanc-committed-observation-coalescence"
+
+/**
  * The activation decisions the registry produced.
  *
  * `armed` is the EFFECTIVE activation decision: true when the shadow is to
@@ -137,6 +152,16 @@ export interface DogfoodFeatureActivationState {
 	 * explicit operator override wins in either direction.
 	 */
 	readonly recoveryObserverBoundaryCapture: boolean
+	/**
+	 * TANC-01-C1-A2 TERMINAL CLEANUP — the EFFECTIVE activation bit of the
+	 * committed-canonical-observation SUPPRESSION lever, per the resolved
+	 * registry.
+	 *
+	 * This is the ONLY variable the flag governs. Authenticated
+	 * committed-tool-result settlement and every incumbent settlement /
+	 * discard authority stay enabled independently of it.
+	 */
+	readonly committedObservationCoalescence: boolean
 	/** The active profile the decisions were resolved against. */
 	readonly profile: FeatureProfile
 	/** The environment variables that would arm each shadow. */
@@ -210,6 +235,11 @@ export function applyDogfoodFeatureActivationProfile(env: NodeJS.ProcessEnv = pr
 		// profile leaves it OFF and an explicit operator override wins in
 		// either direction.
 		recoveryObserverBoundaryCapture: isDogfoodFeatureEnabled(RECOVERY_OBSERVER_BOUNDARY_CAPTURE_FEATURE_ID, env, profile),
+		// TANC-01-C1-A2 TERMINAL CLEANUP: the suppression lever is resolved
+		// through the SAME registry, so the dogfood profile enables it with no
+		// environment variable of its own while an explicit operator override —
+		// including an explicit disable during dogfood — still wins.
+		committedObservationCoalescence: isDogfoodFeatureEnabled(TANC_COMMITTED_OBSERVATION_COALESCENCE_FEATURE_ID, env, profile),
 		profile,
 		overrideEnvVars: {
 			hepCompactionShadow: HEP_COMPACTION_SHADOW_ENV_VAR,
@@ -294,6 +324,42 @@ export function resolveAutonomousExecutionResourceGrantEnabledFromProfile(): boo
  */
 export function resolveRecoveryObserverBoundaryCaptureEnabledFromProfile(): boolean | undefined {
 	return activationState?.recoveryObserverBoundaryCapture
+}
+
+/**
+ * TANC-01-C1-A2 TERMINAL CLEANUP — the EFFECTIVE activation bit of the
+ * committed-canonical-observation SUPPRESSION lever, per the resolved registry.
+ *
+ * When the registry has NOT spoken this returns `undefined`, so the caller
+ * falls back to its OWN incumbent behaviour — which, after the terminal
+ * cleanup, is the coordinator's intrinsic `DEFAULT_OFF`. That is why this is a
+ * tri-state rather than a boolean: "the profile has not spoken" is NOT "the
+ * profile enabled suppression".
+ *
+ * The returned bit governs the SUPPRESSION ONLY. Authenticated
+ * committed-tool-result settlement and every incumbent settlement / discard
+ * authority are independent of it and stay enabled either way.
+ */
+export function resolveCommittedObservationCoalescenceFromProfile(): boolean | undefined {
+	return activationState?.committedObservationCoalescence
+}
+
+/**
+ * TANC-01-C1-A2 TERMINAL CLEANUP — the PRODUCTION COMPOSITION of the
+ * committed-canonical-observation SUPPRESSION lever.
+ *
+ * This is the single expression the production coordinator construction seam
+ * (`SdkController`) passes to `coalesceCommittedCanonicalObservations`, and it
+ * is deliberately a `boolean` because the coordinator's intrinsic default is
+ * OFF: an UNRESOLVED profile must fall back to that default, never to a
+ * silently enabled optimization.
+ *
+ * Precedence is the registry's frozen one — an explicit operator override wins
+ * over the profile default in either direction, including an explicit DISABLE
+ * during dogfood.
+ */
+export function resolveCommittedObservationCoalescenceEnabled(): boolean {
+	return activationState?.committedObservationCoalescence === true
 }
 
 /**

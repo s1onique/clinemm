@@ -46,6 +46,12 @@ function harness(): Harness {
 	const decisions: string[] = []
 	const coordinator = new BackgroundNotifyCoordinator({
 		resolveActiveOwner: () => OWNER,
+		// THIS WITNESS INTENTIONALLY REQUIRES THE OPTIONAL SUPPRESSION ENABLED.
+		// Its SUBJECT is the delivered-observation identity and its bounded
+		// lifetime, and that record only exists while the optional suppression is
+		// on. TANC-01-C1-A2 terminal cleanup made it DEFAULT_OFF, so it is
+		// requested explicitly here.
+		coalesceCommittedCanonicalObservations: true,
 		enqueueTerminalWake: (input: { sessionId: string; prompt: string; jobId?: string }) => {
 			sends.push({ jobId: input.jobId ?? "" })
 			return Promise.resolve({ kind: "delivered" as const })

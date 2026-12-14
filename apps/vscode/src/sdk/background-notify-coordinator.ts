@@ -1569,10 +1569,24 @@ export interface BackgroundNotifyCoordinatorOptions {
 	 * behaviour changes), and so an unqualifiable optimization can be
 	 * withdrawn without touching delivery.
 	 *
-	 * DEFAULT (absent or `true`): the production behaviour. `false`: every
+	 * SDK_DEFAULT=OFF (TANC-01-C1-A2 terminal cleanup): the SDK-level default
+	 * is `false`. The integrated matched-pair witness established no
+	 * INCREMENTAL benefit for the suppression — the authenticated
+	 * committed-tool-result settlement owns the redundant continuation on its
+	 * own, with or without this lever — so the optional optimization is
+	 * withdrawn from the intrinsic default and left reachable only through an
+	 * explicit activation (the dogfood feature profile, or a caller that
+	 * deliberately measures/uses it).
+	 *
+	 * `true`: the settlement suppresses a terminal wake whose equivalent
+	 * canonical observation was already delivered. `false` (default): every
 	 * settlement still runs its incumbent authority, but no delivery record is
-	 * written and no wake is ever coalesced — the conservative, pre-repair
-	 * delivery behaviour where a redundant notification is simply delivered.
+	 * written and no wake is ever coalesced — the conservative delivery
+	 * behaviour where a redundant notification is simply delivered.
+	 *
+	 * This flag governs the SUPPRESSION ONLY. Authenticated committed-tool-result
+	 * settlement, the incumbent settlement authorities and the discard
+	 * authorities are all independent of it and stay enabled either way.
 	 */
 	coalesceCommittedCanonicalObservations?: boolean
 	/**
@@ -2777,6 +2791,23 @@ export class BackgroundNotifyCoordinator {
 	 */
 	private readonly maxObservationCapacity: number
 
+	/**
+	 * TANC-01-C1-A2 TERMINAL CLEANUP — the EFFECTIVE observation-reconciliation
+	 * configuration of THIS constructed coordinator.
+	 *
+	 * It reports what the instance actually resolved, not what a profile
+	 * constant or an environment variable claims, so the production
+	 * construction seam can be verified directly. The flag governs the
+	 * SUPPRESSION only: authenticated committed-tool-result settlement and
+	 * every incumbent settlement / discard authority stay enabled in either
+	 * state.
+	 */
+	getObservationReconciliationConfiguration(): {
+		readonly coalesceCommittedCanonicalObservations: boolean
+	} {
+		return { coalesceCommittedCanonicalObservations: this.coalesceCommittedCanonicalObservations }
+	}
+
 	constructor(options: BackgroundNotifyCoordinatorOptions) {
 		this.options = {
 			resolveActiveOwner: options.resolveActiveOwner,
@@ -2788,10 +2819,13 @@ export class BackgroundNotifyCoordinator {
 			onOwnedTerminalSetDrained: options.onOwnedTerminalSetDrained,
 			durableJobLifecycle: options.durableJobLifecycle,
 		}
-		// TANC-01-C1-A2 (W2/F02): the suppression optimization is ON unless the
-		// caller explicitly ablates it. Disabling only removes the optimization —
-		// every settlement still runs its incumbent authority.
-		this.coalesceCommittedCanonicalObservations = options.coalesceCommittedCanonicalObservations !== false
+		// TANC-01-C1-A2 terminal cleanup (SDK_DEFAULT=OFF): the suppression is
+		// an OPTIONAL optimization with no established incremental benefit, so
+		// the intrinsic default is OFF and only an explicit `true` enables it.
+		// It is never load-bearing: every settlement still runs its incumbent
+		// authority (and the authenticated committed-tool-result settlement) in
+		// either state.
+		this.coalesceCommittedCanonicalObservations = options.coalesceCommittedCanonicalObservations === true
 		const cap = options.maxObservationCapacity ?? MAX_OBSERVATION_CAPACITY
 		if (!Number.isInteger(cap) || cap < 1) {
 			throw new Error(

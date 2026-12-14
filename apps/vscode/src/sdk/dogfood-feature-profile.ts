@@ -456,6 +456,38 @@ export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 		dogfoodOnly: false,
 	},
 	{
+		id: "tanc-committed-observation-coalescence",
+		// TANC-01-C1-A2 TERMINAL CLEANUP (DEFERRED_NO_INCREMENTAL_BENEFIT_ESTABLISHED).
+		//
+		// This is the committed-canonical-observation SUPPRESSION lever
+		// (`coalesceCommittedCanonicalObservations`) on the background-notify
+		// coordinator. Its INTRINSIC SDK default is now OFF: the integrated
+		// matched-pair witness established NO incremental benefit for the
+		// suppression, because the authenticated committed-tool-result
+		// settlement settles the terminal observation at the committed handoff
+		// on its own — with or without this lever.
+		//
+		// The dogfood profile therefore ENABLES it explicitly, so the delivered
+		// optimization stays REACHABLE and qualified instead of becoming an
+		// environment-variable requirement. What the profile does NOT do is make
+		// suppression authoritative: it only removes a redundant wake whose
+		// equivalent canonical observation was already delivered, the
+		// authenticated committed-tool-result settlement and every incumbent
+		// settlement / discard authority stay enabled independently, and an
+		// explicit operator override — INCLUDING an explicit disable during
+		// dogfood — still wins over the profile default.
+		label: "TANC committed-observation coalescence suppression (behaviour-changing)",
+		classification: "DOGFOOD_DEFAULT_ON_QUALIFIED",
+		behaviour: "CHANGES",
+		authorityImpact: "NONE",
+		// The override is DISCLOSED for the operator's explicit disable and is
+		// NOT required for ordinary dogfood activation.
+		overrideEnvVar: "CLINEMM_TANC_COMMITTED_OBSERVATION_COALESCENCE",
+		stableDefault: false,
+		dogfoodDefault: true,
+		dogfoodOnly: false,
+	},
+	{
 		id: "twl-progress-sensitive-renewal",
 		label: "TWL progress-sensitive renewal (behaviour-changing)",
 		classification: "DOGFOOD_DEFAULT_ON_QUALIFIED",
