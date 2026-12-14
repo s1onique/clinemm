@@ -1,6 +1,6 @@
 {
 	"schema_version": 2,
-	"generated_at": "2026-12-14T00:37:37.205Z",
+	"generated_at": "2026-12-14T00:43:16.064Z",
 	"scope_id": "ACT-CLINEMM-SCHEDULING-ROUND-OWNERSHIP-RECONCILIATION-01-DISCRIMINATOR",
 	"scope_status": "CLOSED",
 	"scope_disposition": "ACT-owned scheduling-round ownership discriminator executed at the exact committed subject; scope authority remains UNBOUND because no authoritative ACT lifecycle record exists for this subject.",
@@ -9,9 +9,9 @@
 	"parent_disposition": "SCHEDULING_ROUND_OWNERSHIP_BEHAVIOR_EXPECTED: committed charge ownership and cardinality are conserved; 29 ownerlessRounds are host-local binding-lifetime observations, not committed ledger accounting.",
 	"overall_status": "pass",
 	"overall_disposition": "6 passed, 0 failed in the ACT-owned discriminator suite.",
-	"execution_head_oid": "b6bac3ab3da4e921b61ba2ca83036162a708a62f",
-	"execution_tree_oid": "64e63a7bbe6a193acafba4696cd57f7327b9ad11",
-	"subject_tree_oid": "64e63a7bbe6a193acafba4696cd57f7327b9ad11",
+	"execution_head_oid": "ad6888ba500bec5748f82879ee6f50de7a077f42",
+	"execution_tree_oid": "78fe8940089609b9dabcb862591727483d8f2bc6",
+	"subject_tree_oid": "78fe8940089609b9dabcb862591727483d8f2bc6",
 	"worktree_clean_before": true,
 	"worktree_clean_after": true,
 	"checks": [
