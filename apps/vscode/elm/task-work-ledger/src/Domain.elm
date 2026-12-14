@@ -676,6 +676,19 @@ type Msg
     -- whose applicability has been lost. Like `RecordQualificationEvidence`,
     -- there is deliberately NO model-facing operation that maps to it.
     | InvalidateQualificationEvidence InvalidateQualificationEvidencePayload
+    -- ACT-CLINEMM-DEV-02A-C4-C1 (W3.5/F71): THE KERNEL-OWNED
+    -- AUTHORITY-SEMANTIC CAPABILITY DECLARATION.
+    --
+    -- A bounded, SIDE-EFFECT-FREE probe. It performs no transition, bumps no
+    -- revision and persists nothing: it only makes the kernel REPORT the
+    -- authority vocabulary its OWN COMPILED DECODER actually implements, so the
+    -- host can establish the required compatibility semantics BEFORE the kernel
+    -- receives any real task authority.
+    --
+    -- It must be derived from the decoder rather than declared as a constant:
+    -- a constant would describe what the SOURCE intended, while the artifact
+    -- under admission is what the host will actually run.
+    | DeclareProtocolCapabilities
 
 
 type alias InitPayload =
@@ -843,6 +856,11 @@ type Effect
     | HoldParentCompletion String HoldReason
     | RefuseTransition Violation
     | NoEffect
+    -- ACT-CLINEMM-DEV-02A-C4-C1 (W3.5/F71): the kernel's OWN authority-semantic
+    -- capability declaration. It is an EFFECT so it travels on the incumbent
+    -- outbound channel, but it is NOT a transition: the revision is unchanged
+    -- and no persistence is predicted.
+    | DeclaredProtocolCapabilities (List String)
 
 
 type HoldReason

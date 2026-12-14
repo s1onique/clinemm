@@ -17,9 +17,7 @@
  * There is deliberately NO TypeScript re-implementation of any transition here.
  */
 
-import fs from "node:fs"
-
-import { validateTaskWorkLedgerKernelIntegrity } from "./kernel-integrity"
+import { TWL_KERNEL_REQUIRED_AUTHORITY_CAPABILITIES, validateTaskWorkLedgerKernelIntegrity } from "./kernel-integrity"
 
 /** Canonical snapshot as emitted by `Codec.encodeModel`. */
 export interface TWLSnapshotJson {
@@ -170,6 +168,12 @@ export type TWLEffectJson =
 	| { kind: "hold_parent_completion"; reason: string; hold: string; count: number }
 	| { kind: "refuse_transition"; violation: string }
 	| { kind: "no_effect" }
+	/**
+	 * ACT-CLINEMM-DEV-02A-C4-C1 (W3.5/F71): the kernel's OWN declared
+	 * authority-semantic capability vocabulary. It carries no revision because it
+	 * is not a transition.
+	 */
+	| { kind: "declared_protocol_capabilities"; capabilities: string[] }
 
 /** Bounded operator projection (W9). */
 export interface TWLProjectionJson {
@@ -304,10 +308,7 @@ export function loadTaskWorkLedgerKernel(
 	// rather than by timing.
 	const validatedBytes = integrity.artifactBytes
 	if (validatedBytes === undefined || validatedBytes.length === 0) {
-		throw new TWLKernelUnavailableError(
-			`kernel admission produced no validated bytes for ${kernelPath}`,
-			"read_failed",
-		)
+		throw new TWLKernelUnavailableError(`kernel admission produced no validated bytes for ${kernelPath}`, "read_failed")
 	}
 	const code = validatedBytes.toString("utf8")
 
@@ -451,9 +452,67 @@ export class TaskWorkLedgerKernel {
 	 * `initialize` and `restore_snapshot` are the two operations whose input state
 	 * is the empty ledger, so they are posted without a base snapshot.
 	 */
+	/**
+	 * ACT-CLINEMM-DEV-02A-C4-C1 (W3.5/F71) — THE AUTHORITY-SEMANTIC GATE.
+	 *
+	 * Every operation except the probe itself first awaits ONE bounded,
+	 * side-effect-free capability declaration, so a kernel whose compiled decoder
+	 * does not implement the required authority vocabulary can never receive real
+	 * task authority. The probe is memoised, so it costs one round trip per
+	 * loaded artifact and never repeats.
+	 *
+	 * The refusal is a LOAD-class refusal (`TWLKernelUnavailableError`) carrying
+	 * its own stage, so a caller can distinguish "this artifact's semantics are
+	 * incompatible" from "this artifact's bytes or metadata are wrong".
+	 */
+	private capabilityProbe: Promise<void> | null = null
+	private declaredCapabilities: readonly string[] = []
+
+	private ensureAuthoritySemantics(): Promise<void> {
+		this.capabilityProbe ??= this.probeAuthoritySemantics()
+		return this.capabilityProbe
+	}
+
+	private async probeAuthoritySemantics(): Promise<void> {
+		const response = await this.postOperation({ tag: "declare_protocol_capabilities" }, null)
+		const effect = response.effect as { kind?: string; capabilities?: unknown }
+		const declared =
+			effect.kind === "declared_protocol_capabilities" && Array.isArray(effect.capabilities)
+				? effect.capabilities.filter((capability): capability is string => typeof capability === "string")
+				: []
+		this.declaredCapabilities = declared
+		const missing = TWL_KERNEL_REQUIRED_AUTHORITY_CAPABILITIES.filter((capability) => !declared.includes(capability))
+		if (missing.length > 0) {
+			throw new TWLKernelUnavailableError(
+				`generated kernel refused (authority_capability_mismatch): the compiled kernel does not implement ${missing.join(", ")} — declared vocabulary [${declared.join(", ")}]`,
+				"authority_capability_mismatch",
+			)
+		}
+	}
+
+	/** The authority vocabulary this RUNNING artifact declared. */
+	authoritySemantics(): readonly string[] {
+		return this.declaredCapabilities
+	}
+
 	async apply(operation: Record<string, unknown>, base: TWLSnapshotJson | null, timeoutMs = 4000): Promise<TWLStepResult> {
+		// The probe establishes the required semantics BEFORE any real authority;
+		// it is not itself gated (it would recurse).
+		if (String(operation.tag) !== "declare_protocol_capabilities") {
+			await this.ensureAuthoritySemantics()
+		}
+		return this.postOperation(operation, base, timeoutMs)
+	}
+
+	private async postOperation(
+		operation: Record<string, unknown>,
+		base: TWLSnapshotJson | null,
+		timeoutMs = 4000,
+	): Promise<TWLStepResult> {
 		const tag = String(operation.tag)
-		const carriesOwnBase = tag === "initialize" || tag === "restore_snapshot"
+		// `declare_protocol_capabilities` is answered against the empty ledger:
+		// it declares a property of the artifact, not of a session.
+		const carriesOwnBase = tag === "initialize" || tag === "restore_snapshot" || tag === "declare_protocol_capabilities"
 		const previousRevision = carriesOwnBase ? 0 : (base?.revision ?? 0)
 		if (!carriesOwnBase && !base) {
 			throw new TWLKernelProtocolError(`operation ${tag} requires the committed snapshot`)

@@ -45,7 +45,6 @@
 import type { CommandJobManager } from "../command-job-manager"
 import {
 	TWL_ASSURANCE_EXECUTABLE_VERIFICATION,
-	TWL_ASSURANCE_HOST_VERIFICATION,
 	TWL_QUALIFICATION_EXECUTABLE_REQUIRED,
 	type TWLExecutableVerificationAuthority,
 } from "./contracts"
@@ -147,30 +146,40 @@ function resolveProductAuthorizedCheck(
 	if (model.qualificationRequirement !== TWL_QUALIFICATION_EXECUTABLE_REQUIRED) return null
 	const item = model.items.find((candidate) => candidate.itemId === id)
 	if (item === undefined) return null
-	// ACT-CLINEMM-DEV-02A-C2 (C2, W3.1/F04) — THE KERNEL'S OWN ASSURANCE
-	// VOCABULARY IS PART OF THE CONTRACT.
+	// ACT-CLINEMM-DEV-02A-C2 (C2, W3.1/F04) introduced a DUAL-LABEL branch here:
+	// it accepted `executable_verification` OR `host_verification`, on the stated
+	// premise that "the compiled kernel NORMALIZES the class and persists the item
+	// as `host_verification`".
 	//
-	// The host COMMITS an executable obligation with
-	// `assuranceRequirement: executable_verification`, but the compiled kernel
-	// NORMALIZES the class and persists the item as `host_verification`
-	// (measured: the strengthened C2 restoration witnesses read
-	// `assuranceRequirement === "host_verification"` from the committed model of a
-	// fully authorized obligation). Comparing only against the host-side constant
-	// therefore NEVER matched, so `checkFor` answered `null` for EVERY
-	// host-authorized executable obligation: the authorized predicate was
-	// structurally unreachable and an obligation the host had admitted and
-	// durably recorded could never be produced at all.
+	// ACT-CLINEMM-DEV-02A-C4-C1 (W2/P04) NARROWS that branch to the executable
+	// class, because the premise was MEASURED as stale and the second alternative
+	// can never grant anything:
 	//
-	// Both labels denote the SAME host-verified obligation class, and this gate is
-	// not the authorization: the obligation must still be NAMED by the host in
-	// `authorized` (obligation identity IS the authorization), the task must still
-	// carry the executable qualification requirement, and the durable create-once
-	// record must still match. Accepting the kernel's own label therefore widens
-	// NOTHING; it only stops discarding an authority that already exists.
-	if (
-		item.assuranceRequirement !== TWL_ASSURANCE_EXECUTABLE_VERIFICATION &&
-		item.assuranceRequirement !== TWL_ASSURANCE_HOST_VERIFICATION
-	) {
+	//   1. the current kernel PERSISTS the host-declared class. A real committed
+	//      executable obligation reads `assuranceRequirement ===
+	//      "executable_verification"` (measured by the retained restoration
+	//      witnesses and by the C4-C1 authority-decoding suite), so the label the
+	//      C2 branch was written to tolerate is not the label production produces;
+	//
+	//   2. the PRODUCTION DISPATCH never reaches this function with a
+	//      host-verification obligation: `TaskWorkLedgerCoordinator.verifyItem`
+	//      routes to the executable producer only when the COMMITTED class is
+	//      `executable_verification`;
+	//
+	//   3. the BINDING boundary is strict. `bindObligationVerification` refuses
+	//      any committed class other than `executable_verification` with
+	//      `assurance_mismatch`, so a check resolved here for a host-verification
+	//      obligation could never produce a receipt or a settlement.
+	//
+	// The branch therefore had NO authority effect and no supported historical
+	// case behind it; keeping it made the RESOLUTION gate disagree with both the
+	// dispatch and the BINDING gate. After the narrowing the three agree, and the
+	// assurance LABEL is nowhere sufficient to obtain an executable producer: the
+	// obligation must still be NAMED by the host in `authorized` (obligation
+	// identity IS the authorization), the task must still carry the executable
+	// qualification requirement, and the durable create-once record must still
+	// match.
+	if (item.assuranceRequirement !== TWL_ASSURANCE_EXECUTABLE_VERIFICATION) {
 		return null
 	}
 	return authorization.check

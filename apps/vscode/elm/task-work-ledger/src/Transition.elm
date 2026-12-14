@@ -32,6 +32,7 @@ completion merely because children were created, no quantum expiration treated
 as completion, and no new execution authority from persisted state.
 -}
 
+import Codec exposing (assuranceVocabulary)
 import Domain exposing (..)
 
 
@@ -103,6 +104,18 @@ step msg model =
 
         EvaluateCompletion ->
             evaluateCompletion model
+
+        -- ACT-CLINEMM-DEV-02A-C4-C1 (W3.5/F71): THE SIDE-EFFECT-FREE
+        -- AUTHORITY-SEMANTIC COMPATIBILITY PROBE.
+        --
+        -- It performs NO transition: the model is returned unchanged (same
+        -- revision, same status, same identity) and the effect merely DECLARES
+        -- the vocabulary the compiled decoder implements. It therefore cannot
+        -- create a session, execute an oracle, settle anything or acquire any
+        -- work-ledger authority — which is exactly what a compatibility probe
+        -- must not do.
+        DeclareProtocolCapabilities ->
+            Ok ( model, DeclaredProtocolCapabilities assuranceVocabulary )
 
         Cancel payload ->
             cancel payload model
@@ -2239,4 +2252,9 @@ effectName effect =
 
         NoEffect ->
             "no_effect"
+
+        -- ACT-CLINEMM-DEV-02A-C4-C1 (W3.5/F71): the side-effect-free capability
+        -- declaration. It is NOT a transition and is named as such.
+        DeclaredProtocolCapabilities _ ->
+            "declared_protocol_capabilities"
 

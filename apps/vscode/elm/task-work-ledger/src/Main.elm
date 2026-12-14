@@ -75,7 +75,13 @@ inboundEnvelope =
                         -- `initialize` and `restore_snapshot` are the two
                         -- operations whose input state is the empty ledger; every
                         -- other operation MUST carry the committed snapshot.
-                        if tag == "initialize" || tag == "restore_snapshot" then
+                        --
+                        -- ACT-CLINEMM-DEV-02A-C4-C1 (W3.5/F71): the bounded
+                        -- authority-semantic compatibility probe carries no
+                        -- snapshot either — it declares a property of the
+                        -- COMPILED ARTIFACT, so it is answered against the empty
+                        -- model before any session exists.
+                        if tag == "initialize" || tag == "restore_snapshot" || tag == "declare_protocol_capabilities" then
                             Decode.succeed emptyModel
 
                         else

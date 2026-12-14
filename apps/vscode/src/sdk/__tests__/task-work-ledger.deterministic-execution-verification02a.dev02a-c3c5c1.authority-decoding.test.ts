@@ -24,9 +24,7 @@ import { describe, expect, it } from "vitest"
 
 import { loadTaskWorkLedgerKernel, TWLKernelProtocolError, type TWLSnapshotJson } from "../task-work-ledger/elm-bridge"
 
-const KERNEL_PATH = fileURLToPath(
-	new URL("../../../elm/task-work-ledger/vendor/task-work-ledger.js", import.meta.url),
-)
+const KERNEL_PATH = fileURLToPath(new URL("../../../elm/task-work-ledger/vendor/task-work-ledger.js", import.meta.url))
 
 /** The three authority values the current protocol supports. */
 const SUPPORTED_ASSURANCE = ["executable_verification", "host_verification", "semantic_attestation"] as const
@@ -147,9 +145,7 @@ describe("adjacent authority-field matrix (C02)", () => {
 	async function itemWith(field: string, value: unknown) {
 		const { kernel, model } = await initialized()
 		const mutated = JSON.parse(JSON.stringify(model)) as Record<string, unknown>
-		const target = (mutated.items as Array<Record<string, unknown>>).find(
-			(item) => item.itemId === "a",
-		)
+		const target = (mutated.items as Array<Record<string, unknown>>).find((item) => item.itemId === "a")
 		if (!target) throw new Error("fixture item missing")
 		target[field] = value
 		return roundTrip(kernel, mutated)
@@ -157,15 +153,11 @@ describe("adjacent authority-field matrix (C02)", () => {
 
 	it("refuses a present-but-invalid MODEL-level authority field", async () => {
 		for (const [field, value] of modelFields) {
-			await expect(initializeWith({ [field]: value }), field).rejects.toThrow(
-				/kernel rejected operation/,
-			)
+			await expect(initializeWith({ [field]: value }), field).rejects.toThrow(/kernel rejected operation/)
 		}
 		for (const [label, value] of malformedRepresentations) {
 			for (const [field] of modelFields) {
-				await expect(initializeWith({ [field]: value }), `${field}:${label}`).rejects.toThrow(
-					/kernel rejected operation/,
-				)
+				await expect(initializeWith({ [field]: value }), `${field}:${label}`).rejects.toThrow(/kernel rejected operation/)
 			}
 		}
 	})
@@ -176,9 +168,7 @@ describe("adjacent authority-field matrix (C02)", () => {
 		}
 		for (const [label, value] of malformedRepresentations) {
 			for (const [field] of itemFields) {
-				await expect(itemWith(field, value), `${field}:${label}`).rejects.toThrow(
-					/kernel rejected operation/,
-				)
+				await expect(itemWith(field, value), `${field}:${label}`).rejects.toThrow(/kernel rejected operation/)
 			}
 		}
 	})
@@ -193,10 +183,7 @@ describe("adjacent authority-field matrix (C02)", () => {
 			["qualificationRequirement", "executable_qualification_required"],
 		]
 		for (const [field, value] of supportedModelValues) {
-			await expect(
-				initializeWith({ [field]: value }),
-				`${field}=${String(value)}`,
-			).resolves.toBeDefined()
+			await expect(initializeWith({ [field]: value }), `${field}=${String(value)}`).resolves.toBeDefined()
 		}
 		// `rootAssurance` is CONSUMED to derive the root obligation rather than mirrored
 		// as a top-level model field, so asserting a mirrored copy would be asserting a
@@ -218,9 +205,7 @@ describe("protocol compatibility binding and dual-label authority (C04, C05)", (
 		// C04: the sidecar declaration is NOT sufficient by itself — it must agree with
 		// what the host speaks AND with what the build declared, or admission refuses.
 		expect(declared).toBe(host.TWL_KERNEL_PROTOCOL_COMPATIBILITY)
-		const provenance = JSON.parse(
-			fs.readFileSync(`${KERNEL_PATH}.build.json`, "utf8"),
-		) as { protocolCompatibility: string }
+		const provenance = JSON.parse(fs.readFileSync(`${KERNEL_PATH}.build.json`, "utf8")) as { protocolCompatibility: string }
 		expect(provenance.protocolCompatibility).toBe(declared)
 	})
 
@@ -229,12 +214,8 @@ describe("protocol compatibility binding and dual-label authority (C04, C05)", (
 		// Item "b" carries `host_verification`; a matching label alone must not grant an
 		// executable producer, so the committed representation is unchanged.
 		const committed = await roundTrip(kernel, model)
-		expect(itemsOf(committed).find((item) => item.itemId === "b")?.assuranceRequirement).toBe(
-			"host_verification",
-		)
-		expect(itemsOf(committed).find((item) => item.itemId === "a")?.assuranceRequirement).toBe(
-			"executable_verification",
-		)
+		expect(itemsOf(committed).find((item) => item.itemId === "b")?.assuranceRequirement).toBe("host_verification")
+		expect(itemsOf(committed).find((item) => item.itemId === "a")?.assuranceRequirement).toBe("executable_verification")
 	})
 })
 
@@ -242,14 +223,21 @@ describe("schema-bound legacy omission (C03)", () => {
 	it("applies the DOCUMENTED legacy default for a genuinely ABSENT field", async () => {
 		const { kernel, model } = await initialized()
 		const mutated = JSON.parse(JSON.stringify(model)) as Record<string, unknown>
+		// ACT-CLINEMM-DEV-02A-C4-C1 (W1/F69): A GENUINE HISTORICAL SNAPSHOT is
+		// one whose encoder predates the item-authority coverage marker. Deleting
+		// the field from a CURRENT snapshot is NOT a historical omission — it is
+		// a removed committed authority field and it is refused — so the legacy
+		// fixture has to drop the marker too (see
+		// dev02a-c4c1.w1-schema-authority-omission for the counterexample that
+		// establishes the distinction).
+		delete mutated.itemAuthorityCoverage
 		const target = itemsOf(mutated).find((item) => item.itemId === "a")
 		if (!target) throw new Error("fixture item missing")
 		delete target.assuranceRequirement
 		const committed = await roundTrip(kernel, mutated)
-		// Omission is supported by the documented contract, and it is DISTINGUISHABLE
-		// from corruption: corruption refuses (above), omission defaults (here).
-		expect(itemsOf(committed).find((item) => item.itemId === "a")?.assuranceRequirement).toBe(
-			"host_verification",
-		)
+		// Omission is supported by the documented contract for a snapshot that
+		// predates the marker, and it is DISTINGUISHABLE from corruption:
+		// corruption refuses (above), historical omission defaults (here).
+		expect(itemsOf(committed).find((item) => item.itemId === "a")?.assuranceRequirement).toBe("host_verification")
 	})
 })

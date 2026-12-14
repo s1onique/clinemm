@@ -5,6 +5,7 @@ module Codec exposing
     , encodeEffect
     , encodeProjection
     , violationLabel
+    , assuranceVocabulary
     )
 
 {-| Wire codec for the Task Work Ledger kernel.
@@ -284,6 +285,34 @@ encodeModel model =
         -- coverage, and its authority field is therefore the LEGACY default
         -- (`none`) — never a requirement.
         , ( "qualificationCoverage", Encode.bool model.qualificationCoverage )
+        -- ACT-CLINEMM-DEV-02A-C4-C1 (W1/F69): THE ITEM-AUTHORITY COVERAGE MARKER.
+        --
+        -- `assuranceRequirement` and `qualificationApplicability` are the two
+        -- AUTHORITY-BEARING item fields, and BOTH are emitted unconditionally
+        -- by `encodeWorkItem`. Until this ACT nothing declared that fact on the
+        -- wire, so the decoder could not distinguish a GENUINE HISTORICAL
+        -- snapshot (whose omission of the field is legitimate) from a CURRENT
+        -- snapshot whose authority field was REMOVED. The measured consequence
+        -- (`PROBE_ASSURANCE_OMISSION`) was that deleting one committed
+        -- `assuranceRequirement` from a current snapshot silently downgraded a
+        -- genuine `executable_verification` obligation to `host_verification`,
+        -- and deleting one committed `qualificationApplicability` silently
+        -- reactivated settled evidence that had been withdrawn
+        -- (`PROBE_APPLICABILITY_OMISSION`).
+        --
+        -- This marker is the trusted discriminator, on the SAME incumbent
+        -- COVERAGE-FLAG pattern as `qualificationCoverage`,
+        -- `allocationTracking` and `allocationHistoryComplete`: a snapshot that
+        -- CARRIES it declares that it belongs to the item-authority-aware
+        -- schema, so every item MUST carry both authority fields and a missing
+        -- one is a CORRUPTED snapshot that fails closed; a snapshot that LACKS
+        -- it predates this ACT and keeps the incumbent additive behaviour
+        -- exactly.
+        --
+        -- It is emitted UNCONDITIONALLY because the current kernel IS the
+        -- item-authority-aware schema. Its absence is therefore evidence of an
+        -- older encoder, never of the current one.
+        , ( "itemAuthorityCoverage", Encode.bool True )
         -- ACT-CLINEMM-TWL-ALLOCATION-TELEMETRY-01: the allocation-boundary
         -- accounting coverage. A snapshot written before this ACT does not
         -- carry these fields and decodes them as `False`: its allocation
@@ -387,6 +416,16 @@ encodeEffect effect =
 
         NoEffect ->
             Encode.object [ ( "kind", Encode.string "no_effect" ) ]
+
+        -- ACT-CLINEMM-DEV-02A-C4-C1 (W3.5/F71): the kernel's OWN declared
+        -- authority-semantic capability vocabulary, emitted on the incumbent
+        -- outbound channel. It carries NO revision because it is not a
+        -- transition: nothing was persisted and nothing advanced.
+        DeclaredProtocolCapabilities capabilities ->
+            Encode.object
+                [ ( "kind", Encode.string "declared_protocol_capabilities" )
+                , ( "capabilities", encodeStringList capabilities )
+                ]
 
 
 {-| The violation label is the stable diagnostic name plus the offending
@@ -731,6 +770,55 @@ decodeAssurance =
             )
 
 
+{-| ACT-CLINEMM-DEV-02A-C4-C1 (W3.5/F71): THE KERNEL-OWNED AUTHORITY-SEMANTIC
+CAPABILITY DECLARATION.
+
+This REPORTS what the compiled artifact's own `decodeAssurance` actually maps,
+by ROUND-TRIPPING each name through that decoder and checking the constructor it
+produced. It is therefore a property of the RUNNING ARTIFACT, not of the source
+intent: a kernel built from a source tree whose decoder silently downgrades
+`executable_verification` to `RequireHostVerification` reports a vocabulary
+without `executable_verification`, and the host can refuse it before granting
+any real task authority.
+
+It is deliberately NOT a hard-coded list of the three names. A constant would
+repeat the host's own metadata back at itself — exactly the insufficiency the
+ACT names ("A metadata label repeated by the host is not sufficient").
+
+The probe is side-effect-free: it decodes three JSON string literals in memory
+and touches no model, no state and no oracle.
+-}
+assuranceVocabulary : List String
+assuranceVocabulary =
+    let
+        recognised name expected =
+            -- A name is CAPABLE only when the decoder accepts it AND yields the
+            -- constructor that name denotes. Yielding a different constructor is
+            -- precisely the silent-downgrade incompatibility.
+            case Decode.decodeValue decodeAssurance (Encode.string name) of
+                Ok actual ->
+                    actual == expected
+
+                Err _ ->
+                    False
+
+        candidates =
+            [ ( "host_verification", RequireHostVerification )
+            , ( "executable_verification", RequireExecutableVerification )
+            , ( "semantic_attestation", AllowSemanticAttestation )
+            ]
+    in
+    List.filterMap
+        (\( name, expected ) ->
+            if recognised name expected then
+                Just name
+
+            else
+                Nothing
+        )
+        candidates
+
+
 {-| Decode the item's assurance requirement. ABSENT is the LEGACY
 `RequireHostVerification` (which is also what a pre-EQI snapshot carries), so a
 missing field can never widen the authority a snapshot has. PRESENT must be a
@@ -740,6 +828,35 @@ decodeOptionalAssurance : Decoder AssuranceRequirement
 decodeOptionalAssurance =
     decodeOptionalField "assuranceRequirement" decodeAssurance
         |> Decode.map (Maybe.withDefault RequireHostVerification)
+
+
+{-| ACT-CLINEMM-DEV-02A-C4-C1 (W1/F69): THE STRICT ITEM ASSURANCE FOR A SNAPSHOT
+THAT DECLARES ITEM-AUTHORITY COVERAGE.
+
+`assuranceRequirement` is the authority class of every obligation, and the
+current encoder emits it for EVERY item. On a snapshot that declares
+`itemAuthorityCoverage`, an ABSENT field can therefore only mean the committed
+authority field was REMOVED — and defaulting it to `RequireHostVerification`
+silently downgrades a genuine `executable_verification` obligation
+(measured as `PROBE_ASSURANCE_OMISSION`). It is refused instead.
+
+The INITIALIZATION input path (`decodeItemSpec`) deliberately keeps the additive
+decoder: an omitted optional initialization input is a different fact from a
+persisted snapshot that lost a committed authority field, so this strictness is
+confined to the durable-restoration surface.
+-}
+decodeRequiredAssurance : Decoder AssuranceRequirement
+decodeRequiredAssurance =
+    decodeOptionalField "assuranceRequirement" decodeAssurance
+        |> Decode.andThen
+            (\maybe ->
+                case maybe of
+                    Just requirement ->
+                        Decode.succeed requirement
+
+                    Nothing ->
+                        Decode.fail "the snapshot declares item-authority coverage but assuranceRequirement is absent"
+            )
 
 
 {-| The ROOT obligation's assurance class, supplied by the host at initialize.
@@ -1188,6 +1305,33 @@ decodeApplicabilityValue =
             )
 
 
+{-| ACT-CLINEMM-DEV-02A-C4-C1 (W1/F69): THE STRICT APPLICABILITY FOR A SNAPSHOT
+THAT DECLARES ITEM-AUTHORITY COVERAGE.
+
+`QualificationApplicability` is what lets a settled record keep counting, so an
+ABSENT field on a CURRENT-schema snapshot is not a legacy omission — it is a
+REMOVED authority field, and defaulting it to `Applicable` silently reactivates
+evidence that had been withdrawn (`PROBE_APPLICABILITY_OMISSION`).
+
+Presence is decided here and the value is then validated by exactly the same
+parser the additive path uses: `decodeOptionalField` returns `Nothing` only when
+the key does not exist, and this decoder turns that into a failure.
+-}
+decodeRequiredApplicability : Decoder EvidenceApplicability
+decodeRequiredApplicability =
+    decodeOptionalField "qualificationApplicability" decodeApplicabilityValue
+        |> Decode.andThen
+            (\maybe ->
+                case maybe of
+                    Just applicability ->
+                        Decode.succeed applicability
+
+                    Nothing ->
+                        Decode.fail
+                            "the snapshot declares item-authority coverage but qualificationApplicability is absent"
+            )
+
+
 decodeItemHead : Decoder ItemHead
 decodeItemHead =
     Decode.map5 ItemHead
@@ -1198,8 +1342,8 @@ decodeItemHead =
         (Decode.field "dependencies" decodeStringList)
 
 
-decodeItemBody : Decoder ItemBody
-decodeItemBody =
+decodeItemBody : Bool -> Decoder ItemBody
+decodeItemBody itemAuthoritiesRequired =
     Decode.map8 ItemBody
         (Decode.field "blockers" decodeStringList)
         (Decode.field "evidenceRefs" decodeStringList)
@@ -1211,7 +1355,16 @@ decodeItemBody =
             , Decode.succeed Nothing
             ]
         )
-        decodeOptionalAssurance
+        -- ACT-CLINEMM-DEV-02A-C4-C1 (W1/F69): a snapshot that DECLARES
+        -- item-authority coverage must carry the committed assurance class for
+        -- every item; only a snapshot that predates the marker keeps the
+        -- additive legacy default.
+        (if itemAuthoritiesRequired then
+            decodeRequiredAssurance
+
+         else
+            decodeOptionalAssurance
+        )
         (Decode.oneOf
             [ Decode.field "attestations" (Decode.list decodeAttestation)
             , Decode.succeed []
@@ -1266,9 +1419,21 @@ assembleItem head body tail applicability =
     }
 
 
-decodeItem : Bool -> Decoder WorkItem
-decodeItem tracking =
-    Decode.map4 assembleItem decodeItemHead decodeItemBody (decodeItemTail tracking) decodeApplicability
+decodeItem : Bool -> Bool -> Decoder WorkItem
+decodeItem tracking itemAuthoritiesRequired =
+    Decode.map4 assembleItem
+        decodeItemHead
+        (decodeItemBody itemAuthoritiesRequired)
+        (decodeItemTail tracking)
+        -- ACT-CLINEMM-DEV-02A-C4-C1 (W1/F69): applicability is the SECOND
+        -- authority-bearing item field, and it is held to the same
+        -- schema-bound rule as the assurance class.
+        (if itemAuthoritiesRequired then
+            decodeRequiredApplicability
+
+         else
+            decodeApplicability
+        )
 
 
 decodeParent : Decoder ParentAuthority
@@ -1327,20 +1492,24 @@ decodeWholeModel whole =
     case
         ( resolveAllocationCoverage whole
         , resolveQualificationAuthority whole
+        , resolveItemAuthorityCoverage whole
         )
     of
-        ( Err message, _ ) ->
+        ( Err message, _, _ ) ->
             Decode.fail message
 
-        ( _, Err message ) ->
+        ( _, Err message, _ ) ->
             Decode.fail message
 
-        ( Ok coverage, Ok authority ) ->
+        ( _, _, Err message ) ->
+            Decode.fail message
+
+        ( Ok coverage, Ok authority, Ok itemAuthoritiesRequired ) ->
             Decode.decodeValue decodeModelHead whole
                 |> Result.mapError Decode.errorToString
                 |> Result.andThen
                     (\head ->
-                        Decode.decodeValue (decodeModelBody coverage.tracking) whole
+                        Decode.decodeValue (decodeModelBody coverage.tracking itemAuthoritiesRequired) whole
                             |> Result.mapError Decode.errorToString
                             |> Result.andThen
                                 (\body ->
@@ -1503,6 +1672,67 @@ validateAllocationCoverage trackingFlag historyFlag =
                 )
 
 
+{-| ACT-CLINEMM-DEV-02A-C4-C1 (W1/F69): THE ITEM-AUTHORITY COVERAGE MARKER.
+
+`assuranceRequirement` and `qualificationApplicability` are the two
+AUTHORITY-BEARING item fields. The current encoder emits BOTH for every item,
+but until this ACT nothing declared that on the wire, so the decoder could not
+tell a GENUINE HISTORICAL snapshot (whose omission is legitimate) apart from a
+CURRENT snapshot whose committed authority field was REMOVED. Measured at ENTRY,
+deleting one field silently downgraded `executable_verification` to
+`host_verification` and silently reactivated a withdrawn applicability.
+
+The marker is read as the SAME tri-state as the incumbent allocation coverage
+flags — absent / present / malformed — so ABSENCE and MALFORMEDNESS are
+distinguished rather than conflated:
+
+  - ABSENT: the snapshot predates this ACT. The item fields are decoded
+    ADDITIVELY, exactly as before, so every genuine historical snapshot keeps
+    its incumbent semantics and no new historical default is introduced.
+
+  - PRESENT `false`: the snapshot declares that it carries NO item-authority
+    coverage, so the additive behaviour applies — the same reading the
+    incumbent `qualificationCoverage = false` marker takes.
+
+  - PRESENT `true`: the snapshot declares that it BELONGS to the
+    item-authority-aware schema, so EVERY item MUST carry both authority fields
+    and a missing one is a CORRUPTED snapshot that FAILS CLOSED. It is never
+    reinterpreted as a legacy omission.
+
+  - MALFORMED or duplicated: corrupt state, refused.
+
+HONEST LIMIT: this discriminator closes the case the ACT's witness contract
+names — deletion of a committed authority field from a snapshot that still
+declares item-authority coverage. A producer that strips the marker as well is
+indistinguishable from a genuine historical snapshot; that is the same residual
+the incumbent `qualificationCoverage` marker carries, and closing it would
+require an authenticated producer, which is out of this ACT's scope.
+
+-}
+resolveItemAuthorityCoverage : Value -> Result String Bool
+resolveItemAuthorityCoverage whole =
+    case Decode.decodeValue (Decode.keyValuePairs Decode.value) whole of
+        Err _ ->
+            Err "the ledger snapshot is not a JSON object"
+
+        Ok fields ->
+            case List.filter (\( key, _ ) -> key == "itemAuthorityCoverage") fields of
+                [] ->
+                    -- LEGACY: the snapshot predates this ACT.
+                    Ok False
+
+                [ ( _, raw ) ] ->
+                    case Decode.decodeValue Decode.bool raw of
+                        Ok flag ->
+                            Ok flag
+
+                        Err _ ->
+                            Err "item-authority coverage marker is present but is not a boolean"
+
+                _ ->
+                    Err "duplicate item-authority coverage marker"
+
+
 type alias ModelHead =
     { schemaVersion : Int
     , sessionId : String
@@ -1542,11 +1772,11 @@ decodeModelHead =
         (Decode.field "status" decodeStatus)
 
 
-decodeModelBody : Bool -> Decoder ModelBody
-decodeModelBody tracking =
+decodeModelBody : Bool -> Bool -> Decoder ModelBody
+decodeModelBody tracking itemAuthoritiesRequired =
     Decode.map4 ModelBody
         (Decode.maybe (Decode.field "parent" decodeParent))
-        (Decode.field "items" (Decode.list (decodeItem tracking)))
+        (Decode.field "items" (Decode.list (decodeItem tracking itemAuthoritiesRequired)))
         (Decode.maybe (Decode.field "activeItemId" Decode.string))
         (Decode.field "quantum" decodeQuantum)
 
@@ -2119,6 +2349,12 @@ decoder =
 
                     "evaluate_completion" ->
                         Decode.succeed EvaluateCompletion
+
+                    -- ACT-CLINEMM-DEV-02A-C4-C1 (W3.5/F71): the bounded,
+                    -- side-effect-free compatibility probe. It takes no payload
+                    -- because it declares nothing about the ledger.
+                    "declare_protocol_capabilities" ->
+                        Decode.succeed DeclareProtocolCapabilities
 
                     other ->
                         Decode.fail ("unknown task work ledger operation: " ++ other)

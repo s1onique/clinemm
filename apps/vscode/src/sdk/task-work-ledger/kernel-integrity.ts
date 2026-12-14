@@ -39,6 +39,35 @@ import path from "node:path"
 /** The host-side protocol identity this extension host speaks. */
 export const TWL_KERNEL_PROTOCOL_COMPATIBILITY = "clinemm.task-work-ledger.protocol.v2"
 
+/**
+ * ACT-CLINEMM-DEV-02A-C4-C1 (W3.5/F71) — THE AUTHORITY-SEMANTIC CAPABILITIES THE
+ * HOST REQUIRES OF A GENERATED KERNEL BEFORE IT RECEIVES TASK AUTHORITY.
+ *
+ * WHY A SEPARATE REQUIREMENT EXISTS AT ALL
+ * ---------------------------------------
+ * Integrity, checksum and `protocolCompatibility` are all satisfied by a
+ * self-consistent artifact, and they say NOTHING about the SEMANTICS compiled
+ * into it. A kernel built from a source tree whose assurance decoder silently
+ * downgrades `executable_verification` to `host_verification` presents:
+ *
+ *   ARTIFACT_DIGEST_MATCH=true, CHECKSUM_MATCH=true,
+ *   PROVENANCE_SCHEMA_SUPPORTED=true, DECLARED_PROTOCOL_MATCH=true
+ *
+ * and was MEASURED as ADMITTED by the real loader, after which it committed a
+ * genuine executable obligation as `host_verification`.
+ *
+ * The kernel therefore DECLARES the vocabulary its own compiled decoder
+ * implements (see `Codec.assuranceVocabulary`), and the host requires this set.
+ * The check is a bounded capability probe, not a claim of exhaustive semantic
+ * equivalence: it establishes exactly the authority-bearing behaviour that must
+ * be compatible before real task authority is granted.
+ */
+export const TWL_KERNEL_REQUIRED_AUTHORITY_CAPABILITIES: readonly string[] = [
+	"host_verification",
+	"executable_verification",
+	"semantic_attestation",
+]
+
 /** The provenance schema this module understands. */
 export const TWL_KERNEL_PROVENANCE_SCHEMA_VERSION = 1
 
@@ -59,6 +88,13 @@ export type TWLKernelIntegrityRefusal =
 	| "artifact_digest_mismatch"
 	| "sidecar_digest_mismatch"
 	| "protocol_compatibility_mismatch"
+	/**
+	 * ACT-CLINEMM-DEV-02A-C4-C1 (W3.5/F71) — the artifact is internally
+	 * consistent and declares this host's protocol, but its COMPILED decoder does
+	 * not implement a required authority-semantic capability. This is the
+	 * refusal that a declared-protocol label alone could never produce.
+	 */
+	| "authority_capability_mismatch"
 	| "build_input_digest_mismatch"
 	/**
 	 * ACT-CLINEMM-DEV-02A-C3-C5-C1 (F54) — a DEVELOPMENT consumer whose Elm source
