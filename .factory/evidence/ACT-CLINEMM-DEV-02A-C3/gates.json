@@ -2,9 +2,9 @@
   "artifact": "ACT-CLINEMM-DEV-02A-C3 mandatory gate roster",
   "actId": "ACT-CLINEMM-DEV-02A-C3",
   "total": 23,
-  "pass": 20,
+  "pass": 21,
   "fail": 1,
-  "partial": 2,
+  "partial": 1,
   "notExecuted": 0,
   "gates": [
     { "id": "C3-G01_ENTRY_RECONCILIATION", "disposition": "PASS", "evidence": "HEAD=ba995fa32bb59479c6d502e814de56ffef58779c and TREE=a3c4efd5a64ef446a07c3f0eaf2ca134634ba8c4 matched the expected entry identity exactly; both protected stashes present (daf01-wip, and WIP on main b2bf0c6c1); operator work untouched." },
