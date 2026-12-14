@@ -55,7 +55,7 @@
  * truthful state — rather than authorizing a look-alike command.
  */
 
-import { createHash } from "node:crypto"
+import { createHash, randomBytes } from "node:crypto"
 import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, unlinkSync, writeSync } from "node:fs"
 import path from "node:path"
 
@@ -587,11 +587,90 @@ function describeSetIntentConflict(
 	return null
 }
 
-/** Write one intent payload ATOMICALLY: temp sibling, fsync, rename over target. */
+/**
+ * ACT-CLINEMM-DEV-02A-C3-C3 (C3-C3, W2/F30) — THE INJECTABLE PUBLICATION BOUNDARY.
+ *
+ * Each stage is a REAL filesystem boundary of the atomic publication, so a witness
+ * can fail exactly ONE of them and observe the authoritative target record before
+ * and after. This is a TEST SEAM in the incumbent `beforeObligationRecord` style:
+ * it grants NO authority, it can only make a publication FAIL, and production
+ * never supplies it.
+ */
+export type TWLProductExecutableObligationSetIntentPublicationStage =
+	| "temporary_file_creation"
+	| "payload_write"
+	| "file_synchronization"
+	| "publication_rename"
+	| "directory_synchronization"
+
+/**
+ * ACT-CLINEMM-DEV-02A-C3-C3 (C3-C3, W2/F30) — THE ESTABLISHED DURABILITY
+ * CONTRACT OF THE COMPLETE-INTENT PUBLICATION, stated explicitly.
+ *
+ *   ATOMIC_VISIBILITY      the target path is only ever observed as the PREVIOUS
+ *                          complete intent or the NEW complete intent: the payload
+ *                          is written to a sibling and RENAMED over the target, so
+ *                          no reader and no reader-in-another-process can observe a
+ *                          partial set.
+ *   PROCESS_CRASH_RECOVERY a crash before the rename leaves the PREVIOUS intent
+ *                          authoritative and at most ONE orphaned temporary file;
+ *                          the orphan is never authority and never blocks recovery.
+ *   HOST_CRASH_DURABILITY  the payload is `fsync`ed BEFORE the rename and the
+ *                          CONTAINING DIRECTORY is `fsync`ed AFTER it, so the new
+ *                          NAME is durable and not merely its bytes.
+ *   POWER_LOSS_DURABILITY  the two synchronizations above are exactly the POSIX
+ *                          requirement. A physical power-loss qualification is
+ *                          OUTSIDE this environment and is NOT claimed.
+ *
+ * The directory synchronization is required on POSIX: `fsync(file)` makes the
+ * BYTES durable, and without it a host crash may lose the RENAME, silently
+ * restoring the previous (weaker) intent. On a platform with no directory handle
+ * (Windows) the incumbent rename is already durable through the filesystem's own
+ * metadata journal, so the step is skipped and reported instead of failing.
+ */
+export const TWL_SET_INTENT_DURABILITY_CONTRACT = Object.freeze({
+	atomicVisibility: "temp-sibling+rename",
+	fileSynchronization: "fsync(file) before rename",
+	directorySynchronization: "fsync(directory) after rename (POSIX)",
+	nonPosixBehaviour: "no directory handle: rename durability delegated to the filesystem journal",
+	powerLossQualification: "not claimed in this environment",
+} as const)
+
+/** A platform that cannot open a DIRECTORY handle for synchronization. */
+function isDirectoryHandleUnsupported(error: unknown): boolean {
+	const code = typeof error === "object" && error !== null ? (error as { code?: unknown }).code : undefined
+	return code === "EISDIR" || code === "EPERM" || code === "EACCES" || code === "EBADF"
+}
+
+/**
+ * `fsync` the DIRECTORY entry so the preceding RENAME is durable.
+ *
+ * This is the step the predecessor omitted, which left HOST_CRASH_DURABILITY
+ * unestablished: a synchronised payload in a rename that a crash can lose is not a
+ * durable record. A platform without a directory handle keeps its own established
+ * persistence contract (see `TWL_SET_INTENT_DURABILITY_CONTRACT`).
+ */
+function syncDirectoryDurably(directory: string): void {
+	let fd: number
+	try {
+		fd = openSync(directory, "r")
+	} catch (error) {
+		if (isDirectoryHandleUnsupported(error)) return
+		throw error
+	}
+	try {
+		fsyncSync(fd)
+	} finally {
+		closeSync(fd)
+	}
+}
+
+/** Write one intent payload ATOMICALLY and DURABLY: temp sibling, fsync, rename, dir fsync. */
 function writeSetIntentAtomically(
 	sessionsDir: string,
 	sessionId: string,
 	obligations: readonly TWLProductExecutableObligationSetIntentEntry[],
+	fault?: (stage: TWLProductExecutableObligationSetIntentPublicationStage) => void,
 ): void {
 	try {
 		mkdirSync(sessionsDir, { recursive: true })
@@ -601,10 +680,17 @@ function writeSetIntentAtomically(
 		)
 	}
 	const target = authorizationSetPath(sessionsDir, sessionId)
-	const temporary = `${target}.tmp.${process.pid}`
+	// C3-C3 (I15): the temporary name is UNIQUE PER ATTEMPT, not per process. A
+	// process-global `pid` suffix collides with the orphan of an earlier attempt
+	// (or of a recycled pid), and an exclusive `wx` create then fails for ever
+	// against a file this writer does not own — a permanent refusal to recover. An
+	// exclusive create still guarantees no other ACTIVE writer's temporary file is
+	// ever opened, truncated or unlinked.
+	const temporary = `${target}.tmp.${randomBytes(8).toString("hex")}`
 	const payload = `${JSON.stringify({ sessionId, obligations })}\n`
 	let fd: number
 	try {
+		fault?.("temporary_file_creation")
 		fd = openSync(temporary, "wx", 0o600)
 	} catch (error) {
 		throw new TWLProductExecutableObligationAuthorizationError(
@@ -612,10 +698,12 @@ function writeSetIntentAtomically(
 		)
 	}
 	try {
+		fault?.("payload_write")
 		const written = writeSync(fd, payload)
 		if (written !== Buffer.byteLength(payload, "utf8")) {
 			throw new Error(`short write: ${written}/${Buffer.byteLength(payload, "utf8")} bytes`)
 		}
+		fault?.("file_synchronization")
 		fsyncSync(fd)
 	} catch (error) {
 		try {
@@ -632,6 +720,7 @@ function writeSetIntentAtomically(
 	// Atomic publish: a crash before this rename leaves the PREVIOUS intent fully
 	// intact and the temp file orphaned, so no partial set ever becomes authority.
 	try {
+		fault?.("publication_rename")
 		renameSync(temporary, target)
 	} catch (error) {
 		try {
@@ -641,6 +730,24 @@ function writeSetIntentAtomically(
 		}
 		throw new TWLProductExecutableObligationAuthorizationError(
 			`the executable authorization set could not be published (${describe(error)})`,
+		)
+	}
+	// C3-C3 (I10) — THE RENAME ITSELF MUST BE DURABLE.
+	//
+	// `fsync(file)` made the BYTES durable; without a directory synchronization the
+	// new NAME may still be lost by a host crash, which would silently restore the
+	// PREVIOUS (weaker) intent after a failure that looked successful. A failure
+	// here is REPORTED, never suppressed: the new intent is visible but its
+	// durability is UNPROVEN, so the caller must not acknowledge it as durable. The
+	// published record is the new COMPLETE set, so even this failure cannot
+	// authorize a weaker contract — an uncertain publication is handled explicitly
+	// as a refusal, not as success.
+	try {
+		fault?.("directory_synchronization")
+		syncDirectoryDurably(sessionsDir)
+	} catch (error) {
+		throw new TWLProductExecutableObligationAuthorizationError(
+			`the executable authorization set was published but its durability could not be established (${describe(error)})`,
 		)
 	}
 }
@@ -658,13 +765,59 @@ function writeSetIntentAtomically(
  * the caller so the activation is refused rather than proceeding against a
  * partial contract.
  */
+/**
+ * ACT-CLINEMM-DEV-02A-C3-C3 (C3-C3, W4/I16) — THE CANONICAL FORM OF A REQUESTED
+ * COMPLETE INTENT, or a refusal.
+ *
+ * THE DEFECT THIS CLOSES. The READER treats a stored intent that names one
+ * obligation twice as `invalid`, and `invalid` is never replaced. The WRITER did not
+ * apply the same rule: a request carrying a duplicate identity was sorted and
+ * written verbatim, so the writer could SUCCEED in creating an authority its own
+ * reader then rejected for ever — reproduced by I16 for both the equivalent and the
+ * conflicting duplicate (published, then read back as
+ * `invalid: ... names obligation "..." twice`).
+ *
+ * The reader's policy is preserved exactly; only the writer now honours it:
+ *
+ *   - EQUIVALENT duplicate (same identity, same oracle AND same predicate
+ *     contract) denotes ONE contract stated twice, so it is CANONICALISED to one
+ *     entry rather than refused — refusing would reject a request that means
+ *     exactly what the caller asked for;
+ *   - CONFLICTING duplicate (same identity, different oracle or predicate) cannot
+ *     be represented by the reader at all, so it is REFUSED before anything is
+ *     written, because storing it would make the durable intent permanently
+ *     unreadable.
+ *
+ * The output is sorted by obligation identity, so the stored bytes are
+ * deterministic and an equivalent request never rewrites the record.
+ */
+function canonicalizeSetIntentRequest(
+	sessionId: string,
+	obligations: readonly TWLProductExecutableObligationSetIntentEntry[],
+): TWLProductExecutableObligationSetIntent {
+	const byItemId = new Map<string, TWLProductExecutableObligationSetIntentEntry>()
+	for (const entry of obligations) {
+		const existing = byItemId.get(entry.itemId)
+		if (existing === undefined) {
+			byItemId.set(entry.itemId, entry)
+			continue
+		}
+		if (existing.oracleDigest === entry.oracleDigest && existing.contractDigest === entry.contractDigest) continue
+		throw new TWLProductExecutableObligationAuthorizationError(
+			`the requested executable authorization set for session ${sessionId} names obligation "${entry.itemId}" twice with DIFFERENT oracle or predicate contracts; a conflicting duplicate cannot be stored because the durable intent would then be unreadable`,
+		)
+	}
+	const sorted = [...byItemId.values()].sort((a, b) => (a.itemId < b.itemId ? -1 : a.itemId > b.itemId ? 1 : 0))
+	return Object.freeze({ sessionId, obligations: Object.freeze(sorted) })
+}
+
 export function recordProductExecutableObligationSetIntent(
 	sessionsDir: string,
 	sessionId: string,
 	intent: TWLProductExecutableObligationSetIntent,
+	publicationFault?: (stage: TWLProductExecutableObligationSetIntentPublicationStage) => void,
 ): TWLProductExecutableObligationSetIntent {
-	const sorted = [...intent.obligations].sort((a, b) => (a.itemId < b.itemId ? -1 : a.itemId > b.itemId ? 1 : 0))
-	const request: TWLProductExecutableObligationSetIntent = Object.freeze({ sessionId, obligations: Object.freeze(sorted) })
+	const request = canonicalizeSetIntentRequest(sessionId, intent.obligations)
 	const existing = readProductExecutableObligationSetIntentState(sessionsDir, sessionId)
 	if (existing.kind === "invalid") {
 		throw new TWLProductExecutableObligationAuthorizationError(
@@ -684,10 +837,10 @@ export function recordProductExecutableObligationSetIntent(
 		for (const entry of request.obligations) union.set(entry.itemId, entry)
 		const merged = [...union.values()].sort((a, b) => (a.itemId < b.itemId ? -1 : a.itemId > b.itemId ? 1 : 0))
 		if (merged.length === existing.intent.obligations.length) return existing.intent
-		writeSetIntentAtomically(sessionsDir, sessionId, merged)
+		writeSetIntentAtomically(sessionsDir, sessionId, merged, publicationFault)
 		return Object.freeze({ sessionId, obligations: Object.freeze(merged) })
 	}
-	writeSetIntentAtomically(sessionsDir, sessionId, sorted)
+	writeSetIntentAtomically(sessionsDir, sessionId, request.obligations, publicationFault)
 	return request
 }
 

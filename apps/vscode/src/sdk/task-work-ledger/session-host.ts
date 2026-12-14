@@ -846,6 +846,40 @@ function restoredLedgerObligationPresence(
 }
 
 /**
+ * ACT-CLINEMM-DEV-02A-C3-C3 (C3-C3, W1/F29) — THE MANDATORY EXECUTABLE
+ * OBLIGATIONS THE DURABLE LEDGER ITSELF STILL OWES.
+ *
+ * `durableAuthorizedObligationIds` enumerates the per-obligation RECORDS and the
+ * complete intent states the DEMANDED set. Both are lower-level evidence, and both
+ * disappear when they are lost: deleting the intent together with one record (I03)
+ * leaves that union describing a strict SUBSET of the mandatory work, and the
+ * predecessor then admitted an activation that authorized no predicate for the
+ * surviving obligation — a DETECTABLE weakening (`I03` reproduced ADMITTED, and
+ * `I01` admitted a restore that authorized nothing at all).
+ *
+ * The durable ledger is an authority those records are not: it records every item
+ * with the assurance class the HOST decided when the item was committed. An item
+ * carrying `executable_verification` is therefore a mandatory executable
+ * obligation by the ledger's OWN durable record, whether or not its authorization
+ * evidence survived.
+ *
+ * `null` means the durable state could not be established, which fails CLOSED
+ * exactly like an unreadable authorization set — never as an empty set.
+ */
+function durableLedgerExecutableObligationIds(inspector: SidecarTWLSnapshotStore, sessionId: string): readonly string[] | null {
+	try {
+		const snapshot = inspector.read(sessionId)
+		if (!snapshot) return []
+		const items = Array.isArray(snapshot.items) ? snapshot.items : []
+		return items
+			.filter((item) => item.assuranceRequirement === TWL_ASSURANCE_EXECUTABLE_VERIFICATION)
+			.map((item) => item.itemId)
+	} catch {
+		return null
+	}
+}
+
+/**
  * ACT-CLINEMM-DEV-02A-C2 (C2, W3.2) — THE OBLIGATION IDENTITIES THIS SESSION'S
  * OWN DURABLE AUTHORIZATION RECORDS PIN.
  *
@@ -4442,7 +4476,29 @@ export async function attachTaskWorkLedgerForStartedSession(
 			// the item into the ledger. B3 leaves exactly that shape (record written,
 			// item never committed), and treating it as "not owed" because the item
 			// is absent would turn a failed commit into a silent withdrawal.
-			const requiredObligations = [...new Set([...durableSet.itemIds, ...demandedObligations])]
+			// C3-C3 (W1/F29) — AN OBLIGATION THE DURABLE LEDGER STILL OWES IS
+			// MANDATORY EVEN WHEN ITS AUTHORIZATION EVIDENCE IS GONE.
+			//
+			// The union above is the DEMANDED set only as far as the surviving
+			// evidence shows. It cannot see an obligation whose record AND intent were
+			// both lost (I03), nor a restore that authorizes nothing at all while the
+			// ledger still owes the obligation (I01). The durable ledger can: it
+			// carries each item's host-decided assurance class, so every item it still
+			// owes with `executable_verification` must be COVERED by this activation.
+			const ledgerExecutableObligations = durableLedgerExecutableObligationIds(inspector, sessionId)
+			if (ledgerExecutableObligations === null) {
+				requirement.set(sessionId, {
+					required: true,
+					reason: TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER,
+				})
+				Logger.error(
+					`[TWL] refusing to admit session ${sessionId}: the mandatory executable obligations its durable ledger still owes cannot be established; an unreadable ledger is not an empty one, so this activation cannot prove the mandatory set is covered`,
+				)
+				return null
+			}
+			const requiredObligations = [
+				...new Set([...durableSet.itemIds, ...demandedObligations, ...ledgerExecutableObligations]),
+			]
 			const uncoveredMandatoryObligations = requiredObligations.filter((itemId) => !coveredByThisActivation.has(itemId))
 			if (uncoveredMandatoryObligations.length > 0) {
 				requirement.set(sessionId, {
@@ -4796,6 +4852,22 @@ export async function attachTaskWorkLedgerForStartedSession(
 				// exact partial state B3 names, and it must not activate: the binding
 				// is disposed and the activation refused, through the INCUMBENT
 				// commitment-failure classification.
+				//
+				// ACT-CLINEMM-DEV-02A-C3-C3 (C3-C3, W5/I20) — CORRECTION OF THE
+				// PREDECESSOR'S DESCRIPTION OF THIS (SECOND AND LATER) BOUNDARY.
+				//
+				// The wording above describes ONLY `index === 0`, where nothing has been
+				// committed yet. For every LATER index this seam runs AFTER the PREVIOUS
+				// obligations were both recorded AND COMMITTED, so the state observed at
+				// `index === 1` is: N records durable, N obligations ALREADY PRESENT in
+				// the authoritative persisted ledger, and only THIS obligation
+				// recorded-but-uncommitted. I20 measures that state directly (the durable
+				// sidecar carries the earlier obligation with assurance
+				// `executable_verification` before any restoration is attempted). The
+				// distinction is load-bearing: the interruption is NOT "nothing is
+				// committed yet", because the ledger already OWES the earlier
+				// obligations — which is exactly why a subset or a no-input restoration
+				// must be refused rather than treated as a fresh admission.
 				try {
 					input.beforeObligationCommit?.({ itemId: admission.itemId, index: commitPosition })
 				} catch (error) {
