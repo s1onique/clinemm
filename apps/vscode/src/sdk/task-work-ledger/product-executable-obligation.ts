@@ -1,0 +1,164 @@
+/**
+ * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04-C1 (DEV-04-C1, W1/W2) —
+ * HOST-OWNED ADMISSION OF ONE EXECUTABLE OBLIGATION AND ITS PREDICATE.
+ *
+ * THE DEFECT THIS REPAIRS (R1/R2/R3, measured in W0)
+ * -------------------------------------------------
+ * DEV-04 provisioned a task-level executable authority whose
+ * `resolveProductAuthorizedCheck` answered with the SAME check for EVERY
+ * committed `executable_verification` obligation, and its product profile
+ * declared no `authorizedOracle`. Two consequences were established by
+ * execution:
+ *
+ *   - obligation identity was not predicate authorization: an obligation the
+ *     host never authorized inherited the task-level predicate and could
+ *     settle from it;
+ *   - a committed oracle substitution settled the obligation, because the
+ *     check's trusted expectation was never part of the authorized definition.
+ *
+ * WHAT THIS MODULE IS
+ * -------------------
+ * The HOST's own admission step for the ONE supported executable obligation. It
+ * derives the authorized predicate from host facts and from the TRUSTED oracle
+ * bytes read AT THE IDENTITY BOUNDARY — before the model runs:
+ *
+ *   spec (host data) + authorized working copy
+ *     -> trusted oracle bytes (workspace-relative, containment checked)
+ *        -> `declareAuthorizedLocalCheck({ ..., authorizedOracle })`
+ *           -> one admitted obligation: itemId + its own predicate
+ *
+ * The obligation identity and the predicate are therefore related by the HOST,
+ * not by a task-level default. `provisionProductExecutableVerification` answers
+ * with a check ONLY for an obligation named here.
+ *
+ * WHAT IT REFUSES
+ * ---------------
+ * Every missing premise yields `null` — no authority at all, which preserves the
+ * incumbent fail-closed behaviour:
+ *
+ *   - an empty obligation identity, title or verification condition;
+ *   - no authorized working copy, or an oracle path outside it;
+ *   - unreadable oracle bytes (an unavailable expectation is not an
+ *     authorization);
+ *   - a stronger assurance class than the local engineering check can
+ *     establish. A weaker local observation must never silently satisfy a
+ *     stronger requirement.
+ *
+ * The model has no channel to this module: it is called from the production
+ * attach seam with host data, and nothing here is reachable through the
+ * model-facing ledger tool.
+ */
+
+import { createHash } from "node:crypto"
+import { readFileSync } from "node:fs"
+import path from "node:path"
+
+import {
+	declareAuthorizedLocalCheck,
+	type TWLAuthorizedLocalCheck,
+	type TWLLocalAssuranceRequirement,
+} from "./local-working-copy-qualification"
+
+/** The only assurance class the local engineering check can establish. */
+const SUPPORTED_ASSURANCE: TWLLocalAssuranceRequirement = "LOCAL_ENGINEERING_CHECK"
+
+/**
+ * The HOST's specification of the one executable obligation it authorizes.
+ *
+ * Every field is host data. `oracleRelativePath` is the file whose bytes are the
+ * trusted expectation: it is digested HERE, from the working copy the host
+ * already admitted, and it is automatically part of `relevantPaths` so the
+ * producer observes and re-verifies exactly those bytes.
+ */
+export interface TWLProductExecutableObligationSpec {
+	readonly itemId: string
+	readonly title: string
+	readonly verificationCondition: string
+	readonly executable: string
+	readonly argv: readonly string[]
+	readonly cwdRelative?: string
+	readonly executionDeadlineMs: number
+	readonly relevantPaths: readonly string[]
+	/** Workspace-relative path of the file whose bytes are the trusted oracle. */
+	readonly oracleRelativePath: string
+	/**
+	 * The assurance the host DEMANDS for this obligation. Omitted means the
+	 * class this profile can establish (`LOCAL_ENGINEERING_CHECK`).
+	 */
+	readonly requiredAssurance?: TWLLocalAssuranceRequirement
+}
+
+/** One admitted obligation and ITS OWN authorized predicate. */
+export interface TWLAdmittedProductExecutableObligation {
+	readonly itemId: string
+	readonly title: string
+	readonly verificationCondition: string
+	readonly check: TWLAuthorizedLocalCheck
+}
+
+/** Lexical containment: the oracle must be inside the authorized working copy. */
+function oraclePathInsideWorkspace(workspaceRoot: string, relativePath: string): string | null {
+	const normalized = relativePath.replace(/\\/g, "/")
+	if (normalized.length === 0) return null
+	if (path.isAbsolute(normalized)) return null
+	const root = path.resolve(workspaceRoot)
+	const candidate = path.resolve(root, normalized)
+	const relative = path.relative(root, candidate)
+	if (relative.startsWith("..") || path.isAbsolute(relative)) return null
+	return candidate
+}
+
+/**
+ * Admit the host's ONE executable obligation, or return `null`.
+ *
+ * `null` is a genuine answer: this session has no authorized executable route
+ * for this obligation, and the incumbent fail-closed behaviour is preserved.
+ */
+export function admitProductExecutableObligation(input: {
+	readonly spec: TWLProductExecutableObligationSpec
+	readonly workspaceRoot: string | undefined
+}): TWLAdmittedProductExecutableObligation | null {
+	const itemId = input.spec.itemId.trim()
+	const title = input.spec.title.trim()
+	const verificationCondition = input.spec.verificationCondition.trim()
+	if (itemId.length === 0 || title.length === 0 || verificationCondition.length === 0) return null
+
+	// A STRONGER ASSURANCE CANNOT BE SILENTLY SATISFIED BY A WEAKER LOCAL CHECK.
+	const required = input.spec.requiredAssurance ?? SUPPORTED_ASSURANCE
+	if (required !== SUPPORTED_ASSURANCE) return null
+
+	const workspaceRoot = (input.workspaceRoot ?? "").trim()
+	if (workspaceRoot.length === 0) return null
+
+	const oraclePath = oraclePathInsideWorkspace(workspaceRoot, input.spec.oracleRelativePath)
+	if (oraclePath === null) return null
+	let oracleDigest: string
+	try {
+		// THE PRODUCER'S OWN IDENTITY FORMAT: the local engineering check
+		// re-hashes the LIVE oracle bytes with `digestWorkspaceFile`, which
+		// emits BARE HEX. Declaring a prefixed digest would never match, and
+		// every execution would be refused as `oracle_not_authorized`.
+		oracleDigest = createHash("sha256").update(readFileSync(oraclePath)).digest("hex")
+	} catch {
+		// An expectation the host cannot read is not an authorization.
+		return null
+	}
+
+	const oracleRelativePath = input.spec.oracleRelativePath.replace(/\\/g, "/")
+	const relevantPaths = input.spec.relevantPaths.includes(oracleRelativePath)
+		? [...input.spec.relevantPaths]
+		: [...input.spec.relevantPaths, oracleRelativePath]
+
+	const check = declareAuthorizedLocalCheck({
+		checkId: `product-executable-obligation:${itemId}`,
+		executable: input.spec.executable,
+		argv: [...input.spec.argv],
+		cwdRelative: input.spec.cwdRelative ?? "",
+		executionDeadlineMs: input.spec.executionDeadlineMs,
+		successCriterion: "exit_status_zero",
+		relevantPaths,
+		authorizedOracle: { relativePath: oracleRelativePath, digest: oracleDigest },
+	})
+
+	return Object.freeze({ itemId, title, verificationCondition, check })
+}

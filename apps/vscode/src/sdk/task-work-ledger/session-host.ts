@@ -63,6 +63,7 @@ import {
 import { decideCompletionHoldDeadEndTermination } from "./completion-hold-dead-end"
 import type { TWLOpOutcome, TWLQualificationRequirement } from "./contracts"
 import {
+	TWL_ASSURANCE_EXECUTABLE_VERIFICATION,
 	TWL_ASSURANCE_HOST_VERIFICATION,
 	TWL_ASSURANCE_SEMANTIC_ATTESTATION,
 	TWL_POLICY_HOST_VERIFICATION_ONLY,
@@ -104,6 +105,14 @@ import {
 } from "./local-working-copy-qualification"
 // ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04 (DEV-04, W1/W2): the
 // product composition of the per-obligation executable verification authority.
+// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04-C1 (DEV-04-C1, W1/W2): the
+// HOST-owned admission of ONE executable obligation together with ITS OWN
+// authorized predicate (including the trusted oracle identity).
+import {
+	admitProductExecutableObligation,
+	type TWLAdmittedProductExecutableObligation,
+	type TWLProductExecutableObligationSpec,
+} from "./product-executable-obligation"
 import { provisionProductExecutableVerification } from "./product-verification-provisioning"
 import { deriveTwlProgress, unavailableTwlProgress } from "./progress-projection"
 import { renderActiveObjectiveInstruction } from "./request-instruction"
@@ -3739,6 +3748,27 @@ export interface TWLStartedSessionAttachInput {
 	 * exactly.
 	 */
 	readonly localQualificationContract?: TWLLocalQualificationContract | undefined
+	/**
+	 * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04-C1 (DEV-04-C1, W1/W2)
+	 * — THE HOST'S ONE EXPLICITLY AUTHORIZED EXECUTABLE OBLIGATION.
+	 *
+	 * This is the EXPLICIT OPT-IN activation boundary. Supplying it means the
+	 * host itself authorizes ONE named obligation whose acceptance predicate is
+	 * an executed local engineering check, and the HOST then:
+	 *
+	 *   1. admits the predicate from the TRUSTED oracle bytes of the working
+	 *      copy it already admitted (the oracle identity is part of the
+	 *      authorized definition, so a committed oracle substitution cannot
+	 *      qualify), and
+	 *   2. commits that obligation into this session's own ledger.
+	 *
+	 * Omitted means NO host-owned executable obligation exists for the session,
+	 * so ordinary tasks and every incumbent qualification route keep their
+	 * behaviour exactly. The model has no channel to this field, and the
+	 * model-facing ledger tool still refuses a model-declared executable
+	 * assurance.
+	 */
+	readonly executableObligation?: TWLProductExecutableObligationSpec | undefined
 }
 
 /**
@@ -3944,11 +3974,24 @@ export async function attachTaskWorkLedgerForStartedSession(
 		// admission consult, so there is exactly ONE session identity, ONE binding
 		// and ONE settlement authority. A missing premise yields no authority at
 		// all, which preserves the incumbent fail-closed behaviour exactly.
+		const executableVerificationAdmission: TWLAdmittedProductExecutableObligation | null =
+			input.executableObligation === undefined ||
+			qualificationAuthority.requirement.requirement !== TWL_QUALIFICATION_EXECUTABLE_REQUIRED
+				? null
+				: admitProductExecutableObligation({
+						spec: input.executableObligation,
+						workspaceRoot: input.workspaceRoots?.[0],
+					})
 		const executableVerification = provisionProductExecutableVerification({
 			sessionId,
 			manager: input.qualificationExecutor,
 			workspaceRoot: input.workspaceRoots?.[0],
-			authorizedCheck: input.localQualificationContract?.check ?? null,
+			// ONLY the obligation the host named receives a predicate. There is no
+			// task-level fallback: obligation identity IS the authorization.
+			authorizedObligations:
+				executableVerificationAdmission === null
+					? []
+					: [{ itemId: executableVerificationAdmission.itemId, check: executableVerificationAdmission.check }],
 			readCommittedModel: () => registry.get(sessionId)?.coordinator.model() ?? null,
 		})
 		const binding = await openTaskWorkLedgerBinding({
@@ -4097,6 +4140,49 @@ export async function attachTaskWorkLedgerForStartedSession(
 						check: input.localQualificationContract.check,
 						requiredAssurance: input.localQualificationContract.requiredAssurance,
 					}),
+				)
+			}
+		}
+		// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04-C1 (DEV-04-C1, W1) —
+		// THE HOST-OWNED OBLIGATION PRODUCER.
+		//
+		// The authorized obligation is committed HERE, at the authoritative
+		// identity boundary, from the host's own admission — never by the model
+		// and never by a caller through the model-facing surface (which still
+		// refuses a model-declared executable assurance). A restored ledger that
+		// already carries the obligation is left alone, so re-activation does not
+		// duplicate it and no committed history is rewritten.
+		if (executableVerificationAdmission !== null) {
+			try {
+				const committed = binding.coordinator.model() as unknown as Record<string, unknown>
+				const committedItems = Array.isArray(committed.items) ? (committed.items as Array<Record<string, unknown>>) : []
+				if (!committedItems.some((item) => item.itemId === executableVerificationAdmission.itemId)) {
+					const admitted = await binding.coordinator.proposeBreakdown("root", [
+						{
+							itemId: executableVerificationAdmission.itemId,
+							title: executableVerificationAdmission.title,
+							verificationCondition: executableVerificationAdmission.verificationCondition,
+							// The HOST decided the assurance class at admission; the model
+							// never declares it.
+							assuranceRequirement: TWL_ASSURANCE_EXECUTABLE_VERIFICATION,
+						},
+					])
+					if (admitted.kind === "refused" || admitted.kind === "commit_failed") {
+						// The obligation is mandatory for this profile, so a refusal is
+						// reported as an admission failure. The executable route stays
+						// unavailable for it (fail closed).
+						Logger.error(
+							`[TWL] the host-authorized executable obligation could not be admitted for session ${sessionId}: ${
+								"violation" in admitted ? admitted.violation : admitted.kind
+							}`,
+						)
+					}
+				}
+			} catch (error) {
+				Logger.warn(
+					`[TWL] the host-authorized executable obligation could not be admitted for session ${sessionId}: ${
+						error instanceof Error ? error.message : String(error)
+					}`,
 				)
 			}
 		}

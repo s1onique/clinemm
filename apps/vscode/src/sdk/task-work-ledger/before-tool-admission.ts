@@ -568,6 +568,42 @@ function findOpenMachineCheckableRequirement(snapshot: {
  * warning, because this repair must never be able to break a session — least of
  * all one whose binding was disposed mid-run.
  */
+/**
+ * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04-C1 (DEV-04-C1, W3) — THE
+ * ACTIVE ITEM'S STALE PREREQUISITE, or `null` when none is stale.
+ *
+ * A CURRENT ALLOCATION IS NOT A CURRENT PREREQUISITE. The predecessor admitted
+ * any tool whenever SOME item owned the quantum (`allocation_present`), so an
+ * ACTIVE dependent kept its ordinary-work access even after the executable
+ * obligation it rests on had settled on evidence for a subject that no longer
+ * exists. Reconcile-at-progression only repairs the kernel on the NEXT
+ * progression boundary; the work performed in between was already admitted.
+ *
+ * This computes the owner's dependency closure from the COMMITTED model and
+ * reports the first prerequisite the host currently observes as stale. It only
+ * ever REMOVES admission, and it never withdraws, reopens or rewrites anything:
+ * the kernel remains the sole authority for eligibility and completion.
+ */
+function stalePrerequisiteOf(
+	snapshot: { readonly items: readonly { readonly itemId: string; readonly dependencies: readonly string[] }[] },
+	owner: string,
+	lapse: { readonly itemId: string; readonly reason: string } | null,
+): { readonly itemId: string; readonly reason: string } | null {
+	if (lapse === null) return null
+	const byId = new Map(snapshot.items.map((item) => [item.itemId, item]))
+	const seen = new Set<string>()
+	const stack: string[] = [...(byId.get(owner)?.dependencies ?? [])]
+	while (stack.length > 0) {
+		const id = stack.pop() as string
+		if (seen.has(id)) continue
+		seen.add(id)
+		if (lapse.itemId === id) return lapse
+		const dependency = byId.get(id)
+		if (dependency !== undefined) stack.push(...dependency.dependencies)
+	}
+	return null
+}
+
 export function decideWorkPlaneAdmission(input: {
 	readonly sessionId: string | undefined
 	readonly toolName: string
@@ -592,8 +628,14 @@ export function decideWorkPlaneAdmission(input: {
 	// is skipped by the eligibility probe, so the owed machine-checkable
 	// requirement must be read from the committed model in the same pass.
 	let owedRequirement: { readonly itemId: string; readonly condition: string } | null = null
+	// DEV-04-C1 (W3): the SAME committed read serves the prerequisite check, so
+	// ownership and prerequisite staleness are judged against ONE snapshot.
+	let committedSnapshot: {
+		readonly items: readonly { readonly itemId: string; readonly dependencies: readonly string[] }[]
+	} | null = null
 	try {
 		const committed = binding.coordinator.model()
+		committedSnapshot = committed
 		owner = committed.activeItemId
 		eligibleWork = probeTwlEligibleWork(committed)
 		owedRequirement = findOpenMachineCheckableRequirement(committed)
@@ -601,7 +643,29 @@ export function decideWorkPlaneAdmission(input: {
 		Logger.warn("[TWL] work-plane admission could not read committed ownership:", error)
 		return { admit: true, reason: "ownership_unreadable" }
 	}
-	if (owner !== null && owner !== undefined) return { admit: true, reason: "allocation_present" }
+	if (owner !== null && owner !== undefined) {
+		// A CURRENT ALLOCATION IS NOT A CURRENT PREREQUISITE.
+		if (committedSnapshot !== null) {
+			const stale = stalePrerequisiteOf(committedSnapshot, owner, binding.coordinator.currentEvidenceApplicabilityLapse())
+			if (stale !== null) {
+				// THE BOUNDED REPAIR FAMILY STAYS ADMITTED.
+				//
+				// Refusing the tools that can actually fix the subject would make
+				// the stale prerequisite unrecoverable: the model could requalify
+				// but never repair. This is the SAME bounded family the incumbent
+				// qualification-repair exception uses, so the exception cannot
+				// become a general widening of ordinary work.
+				if (isQualificationRepairTool(input.toolName)) {
+					return { admit: true, reason: `stale_prerequisite_repair:${stale.itemId}` }
+				}
+				return {
+					admit: false,
+					reason: `${TWL_WORK_PLANE_ADMISSION_DENIAL_PREFIX} "${owner}" owns the execution quantum, but its prerequisite "${stale.itemId}" settled on evidence that no longer applies to the current subject (${stale.reason}). "${input.toolName}" was not admitted as ordinary work. Repair the implementation, commit it, and re-establish that prerequisite through task_work_ledger(request_verification); only then is the dependent work admitted again. No credit is granted and nothing was changed by this refusal.`,
+				}
+			}
+		}
+		return { admit: true, reason: "allocation_present" }
+	}
 
 	// ACT-CLINEMM-POST-ATTESTATION-COMPLETION-LIVENESS-01 (PACL-01) — FINAL
 	// AMENDMENT.

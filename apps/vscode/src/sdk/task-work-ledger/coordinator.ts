@@ -1448,6 +1448,39 @@ export class TaskWorkLedgerCoordinator {
 		}
 	}
 
+	/**
+	 * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04-C1 (DEV-04-C1, W3) —
+	 * THE HOST'S SYNCHRONOUS APPLICABILITY PROBE FOR THE ADMISSION BOUNDARY.
+	 *
+	 * `reconcileCurrentEvidenceApplicability` performs the kernel WITHDRAWAL at
+	 * the progression boundaries, which are asynchronous. The work-plane
+	 * admission boundary is a synchronous decision taken before a tool call, so
+	 * it cannot await that reconciliation; it asks this SAME lapse predicate
+	 * instead, and the kernel remains the only authority that withdraws.
+	 *
+	 * Every branch can only REMOVE authority, and only a SETTLED
+	 * executable-verification obligation can be reported. `null` means nothing
+	 * observed is stale.
+	 */
+	currentEvidenceApplicabilityLapse(): { readonly itemId: string; readonly reason: string } | null {
+		for (const item of this.committed.items) {
+			if (item.assuranceRequirement !== TWL_ASSURANCE_EXECUTABLE_VERIFICATION) continue
+			if (item.state !== "verified") continue
+			const applicability = (item as unknown as Record<string, unknown>).qualificationApplicability
+			// A WITHTHDRAWN AUTHORITY IS NOT CURRENT AUTHORITY. The kernel
+			// conserves the settled state and its receipts and marks only the
+			// applicability, so admission must read that mark: otherwise a
+			// dependent would be admitted immediately after the withdrawal that
+			// exists precisely to stop it.
+			if (typeof applicability === "string" && applicability.startsWith("not_applicable:")) {
+				return Object.freeze({ itemId: item.itemId, reason: applicability })
+			}
+			const lapse = this.evidenceApplicabilityLapse(item.itemId)
+			if (lapse !== null) return Object.freeze({ itemId: item.itemId, reason: lapse })
+		}
+		return null
+	}
+
 	consumeVerification(
 		itemId: string,
 		receiptId: string,

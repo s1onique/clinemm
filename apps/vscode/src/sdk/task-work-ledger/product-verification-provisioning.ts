@@ -57,7 +57,18 @@ import { hasAuthorizedLocalCheckCapability, type TWLAuthorizedLocalCheck } from 
  * `readCommittedModel` is a live accessor, never a snapshot: applicability is
  * decided against the ledger as it is at the moment of the request, and a
  * session with no binding (or a disposed one) correctly yields no authority.
+ *
+ * `authorizedObligations` is the HOST's per-obligation authorization: each entry
+ * relates ONE committed obligation identity to ITS OWN authorized predicate.
+ * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04-C1 (W1): the predecessor
+ * carried a single task-level check and answered it for EVERY executable
+ * obligation, so obligation identity was not predicate authorization.
  */
+export interface TWLAuthorizedObligationPredicate {
+	readonly itemId: string
+	readonly check: TWLAuthorizedLocalCheck
+}
+
 export interface TWLProductExecutableVerificationInput {
 	/** The AUTHORITATIVE session identity. */
 	readonly sessionId: string
@@ -65,8 +76,8 @@ export interface TWLProductExecutableVerificationInput {
 	readonly manager: CommandJobManager | undefined
 	/** The authorized verification working copy, or `undefined`. */
 	readonly workspaceRoot: string | undefined
-	/** The host-authorized check for this task, or `null`/`undefined`. */
-	readonly authorizedCheck: TWLAuthorizedLocalCheck | null | undefined
+	/** The host-authorized predicates, one per NAMED obligation. */
+	readonly authorizedObligations: readonly TWLAuthorizedObligationPredicate[]
 	/** The session's OWN committed model, read lazily (may be `null`). */
 	readonly readCommittedModel: () => TWLSnapshotJson | null
 }
@@ -86,35 +97,47 @@ export function provisionProductExecutableVerification(
 	if (manager === undefined) return undefined
 	const workspaceRoot = (input.workspaceRoot ?? "").trim()
 	if (workspaceRoot.length === 0) return undefined
-	const check = input.authorizedCheck
 	// A look-alike definition carries no host capability, so it creates no
-	// authority at all.
-	if (check === null || check === undefined || !hasAuthorizedLocalCheckCapability(check)) {
-		return undefined
+	// authority at all. An unnamed obligation authorizes nothing either.
+	const authorized: TWLAuthorizedObligationPredicate[] = []
+	for (const entry of input.authorizedObligations) {
+		const itemId = entry.itemId.trim()
+		if (itemId.length === 0) continue
+		if (!hasAuthorizedLocalCheckCapability(entry.check)) continue
+		if (authorized.some((candidate) => candidate.itemId === itemId)) continue
+		authorized.push(Object.freeze({ itemId, check: entry.check }))
 	}
+	// NO named obligation, NO authority: this session has no authorized
+	// executable route, exactly as the incumbent fail-closed behaviour requires.
+	if (authorized.length === 0) return undefined
 	return Object.freeze({
 		manager,
 		workspaceRoot,
 		checkFor(itemId: string): TWLAuthorizedLocalCheck | null {
-			return resolveProductAuthorizedCheck(itemId, check, input.readCommittedModel)
+			return resolveProductAuthorizedCheck(itemId, authorized, input.readCommittedModel)
 		},
 	})
 }
 
 /**
- * The PER-OBLIGATION answer: the authorized check only for an obligation the
- * COMMITTED ledger says must be established by executed behaviour.
+ * The PER-OBLIGATION answer: the predicate the host authorized FOR THIS
+ * obligation, and only for an obligation the COMMITTED ledger says must be
+ * established by executed behaviour.
  *
  * Held out of the returned object so the decision is one named, testable
  * function rather than an inline closure.
  */
 function resolveProductAuthorizedCheck(
 	itemId: string,
-	check: TWLAuthorizedLocalCheck,
+	authorized: readonly TWLAuthorizedObligationPredicate[],
 	readCommittedModel: () => TWLSnapshotJson | null,
 ): TWLAuthorizedLocalCheck | null {
 	const id = itemId.trim()
 	if (id.length === 0) return null
+	// OBLIGATION IDENTITY IS THE AUTHORIZATION. An obligation the host never
+	// named receives no predicate, however executable its assurance is.
+	const authorization = authorized.find((candidate) => candidate.itemId === id)
+	if (authorization === undefined) return null
 	const model = readCommittedModel()
 	if (model === null) return null
 	// The task-level requirement is HOST-OWNED and committed by the kernel. An
@@ -124,5 +147,5 @@ function resolveProductAuthorizedCheck(
 	const item = model.items.find((candidate) => candidate.itemId === id)
 	if (item === undefined) return null
 	if (item.assuranceRequirement !== TWL_ASSURANCE_EXECUTABLE_VERIFICATION) return null
-	return check
+	return authorization.check
 }

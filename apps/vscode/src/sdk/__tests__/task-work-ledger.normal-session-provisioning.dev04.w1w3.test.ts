@@ -126,8 +126,8 @@ describe("DEV-04 W1/W3 — the normal-session product path", () => {
 		// attach returned the binding the registry serves to verification.
 		expect(getTaskWorkLedgerBinding(sessionId)).toBe(lastAttached)
 
-		// The HOST commits the executable obligation (the model surface cannot).
-		await commitExecutableObligation(sessionId)
+		// The HOST commits the dependent; the executable one is host-provisioned.
+		await commitDependentObligation(sessionId)
 		const outcome = await requestVerification(sessionId)
 
 		// AC-08: a real executed PASS settles the obligation.
@@ -145,7 +145,7 @@ describe("DEV-04 W1/W3 — the normal-session product path", () => {
 	test("FAIL THEN REPAIR: a genuine FAIL settles nothing, and a repaired subject under the same oracle passes", async () => {
 		const workspace = makeWorkspace(INCORRECT)
 		const sessionId = await attachSession(workspace, true)
-		await commitExecutableObligation(sessionId)
+		await commitDependentObligation(sessionId)
 
 		// AC-05: a genuine executed FAIL cannot settle the mandatory obligation.
 		await requestVerification(sessionId)
@@ -232,7 +232,22 @@ async function attachSession(workspace: string, withContract: boolean): Promise<
 		qualificationExecutor: manager(),
 		taskQualificationRequirement: TWL_QUALIFICATION_EXECUTABLE_REQUIRED,
 		...(withContract
-			? { localQualificationContract: { check: authorizedCheck(), requiredAssurance: "LOCAL_ENGINEERING_CHECK" } }
+			? {
+					localQualificationContract: { check: authorizedCheck(), requiredAssurance: "LOCAL_ENGINEERING_CHECK" },
+					// DEV-04-C1 (W1/W2): the HOST's explicit, per-obligation
+					// authorization. It names ONE obligation and supplies the trusted
+					// oracle identity the host admits the predicate from.
+					executableObligation: {
+						itemId: OBLIGATION,
+						title: "The implementation satisfies the authorized oracle",
+						verificationCondition: CONDITION,
+						executable: process.execPath,
+						argv: ["oracle.js"],
+						executionDeadlineMs: 30_000,
+						relevantPaths: ["oracle.js", "impl.js"],
+						oracleRelativePath: "oracle.js",
+					},
+				}
 			: {}),
 	})
 	expect(bound).not.toBeNull()
@@ -271,8 +286,23 @@ function receiptsOf(sessionId: string, itemId: string): CommittedReceipt[] {
 	return (Array.isArray(item?.receipts) ? item?.receipts : []) as CommittedReceipt[]
 }
 
-/** The HOST commits the executable obligation; the model surface cannot. */
-async function commitExecutableObligation(sessionId: string): Promise<void> {
+/** The HOST commits the dependent obligation; the executable one is host-provisioned. */
+async function commitDependentObligation(sessionId: string): Promise<void> {
+	const proposed = await bindingFor(sessionId).coordinator.proposeBreakdown("root", [
+		{
+			itemId: DEPENDENT,
+			title: "The dependent work rests on the implementation",
+			dependencies: [OBLIGATION],
+			verificationCondition: "the dependent work rests on the implementation",
+		},
+	])
+	expect(proposed.kind).toBe("committed")
+	const selected = await bindingFor(sessionId).coordinator.selectItem(OBLIGATION)
+	expect(selected.kind).toBe("committed")
+}
+
+/** The arm with NO host authorization commits BOTH obligations by harness. */
+async function commitObligationAndDependent(sessionId: string): Promise<void> {
 	const proposed = await bindingFor(sessionId).coordinator.proposeBreakdown("root", [
 		{
 			itemId: OBLIGATION,
@@ -307,7 +337,7 @@ describe("DEV-04 W3/W4 — authority, admission and fail-closed boundaries", () 
 
 		// The obligation is still committed by the HOST (the task requirement is
 		// host-owned), but the session has no authorized check for it.
-		await commitExecutableObligation(sessionId)
+		await commitObligationAndDependent(sessionId)
 		await requestVerification(sessionId)
 
 		// AC-03/AC-18/AC-14: no authority ⇒ no executed settlement. The item keeps
@@ -347,7 +377,7 @@ describe("DEV-04 W3/W4 — authority, admission and fail-closed boundaries", () 
 			sessionId: "s",
 			manager: manager(),
 			workspaceRoot: workspace,
-			authorizedCheck: check,
+			authorizedObligations: [{ itemId: OBLIGATION, check }],
 			readCommittedModel: noModel,
 		}
 
@@ -355,11 +385,11 @@ describe("DEV-04 W3/W4 — authority, admission and fail-closed boundaries", () 
 		expect(provisionProductExecutableVerification({ ...base, manager: undefined })).toBeUndefined()
 		expect(provisionProductExecutableVerification({ ...base, workspaceRoot: "  " })).toBeUndefined()
 		expect(provisionProductExecutableVerification({ ...base, sessionId: " " })).toBeUndefined()
-		// AC-17: a look-alike check object carries no host capability.
+		// A look-alike check object carries no host capability.
 		expect(
 			provisionProductExecutableVerification({
 				...base,
-				authorizedCheck: { ...check } as TWLAuthorizedLocalCheck,
+				authorizedObligations: [{ itemId: OBLIGATION, check: { ...check } as TWLAuthorizedLocalCheck }],
 			}),
 		).toBeUndefined()
 
