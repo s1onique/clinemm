@@ -22,12 +22,34 @@
 import { type AgentTool, createTool, type DelegatedWaitObservation, withDelegatedWaitObservationProducer } from "@cline/shared"
 import { Logger } from "@/shared/services/Logger"
 import type { BackgroundNotifyCoordinator } from "./background-notify-coordinator"
-import { CommandJobManager, MAX_STATUS_WAIT_MS } from "./command-job-manager"
+import { CommandJobManager, DEFAULT_EXECUTION_DEADLINE_MS, MAX_STATUS_WAIT_MS } from "./command-job-manager"
 
 export interface CommandStatusInput {
 	jobId: string
-	/** Optional wall-clock budget in ms (clamped to MAX_STATUS_WAIT_MS). 0 returns current state immediately. */
+	/**
+	 * Optional wall-clock budget in ms (clamped to MAX_STATUS_WAIT_MS). 0
+	 * returns current state immediately.
+	 */
 	waitMs?: number
+	/**
+	 * ACT-CLINEMM-HOST-OWNED-BACKGROUND-AWAIT-01 (HOBA-01).
+	 *
+	 * HOST-OWNED TERMINAL AWAIT. When `true`, this call suspends until the
+	 * EXISTING running job publishes an authoritative terminal state, and
+	 * resolves with that terminal observation. It does NOT resolve on a
+	 * housekeeping expiry: no `state: "running"` result is produced merely
+	 * because time passed, so waiting costs ZERO additional inference
+	 * requests however long the command runs.
+	 *
+	 * This is the affordance to use when NO independent authorized work
+	 * remains and the final result is required. `waitMs` remains the
+	 * deliberately BOUNDED observation (resolves with `running` when the
+	 * budget elapses), and `waitMs: 0` remains an immediate snapshot.
+	 *
+	 * It never terminates, relaunches, extends or re-owns the command, and
+	 * an interrupted await does not cancel the command.
+	 */
+	awaitTerminal?: boolean
 }
 
 export interface CommandStatusOutput {
@@ -182,9 +204,20 @@ export function readStatusInput(input: unknown): CommandStatusInput {
 		throw new Error("command_status input must be an object")
 	}
 	const record = input as Record<string, unknown>
+	const jobId = readStringField(record, "jobId")
+	const waitMs = readOptionalFiniteNumber(record, "waitMs")
+	// ACT-CLINEMM-HOST-OWNED-BACKGROUND-AWAIT-01 (HOBA-01) / AC37.
+	// `awaitTerminal` is an explicit boolean. A non-boolean value is
+	// ambiguous and is REJECTED rather than coerced, so a malformed call
+	// cannot silently become an authoritative suspend.
+	const rawAwaitTerminal = record.awaitTerminal
+	if (rawAwaitTerminal !== undefined && typeof rawAwaitTerminal !== "boolean") {
+		throw new Error("awaitTerminal must be a boolean when provided")
+	}
 	return {
-		jobId: readStringField(record, "jobId"),
-		waitMs: readOptionalFiniteNumber(record, "waitMs"),
+		jobId,
+		waitMs,
+		...(rawAwaitTerminal === true ? { awaitTerminal: true as const } : {}),
 	}
 }
 
@@ -316,22 +349,27 @@ export function createCommandStatusTool(manager: CommandJobManager, options: Cre
 	const tool: AgentTool = createTool({
 		name: "command_status",
 		description:
-			"Inspect or WAIT for the state of a long-running shell command previously launched via run_commands. " +
+			"Inspect or wait for the state of a long-running shell command previously launched via run_commands. " +
 			"Pass the jobId returned by run_commands. " +
 			"To observe EVERY outstanding terminal result the task still owns in ONE call (the bounded finalization drain), " +
 			"pass `allOutstanding: true` instead of a jobId — every genuinely-outstanding owned terminal identity is observed " +
 			"and settled, and the result carries one entry per identity with its terminal disposition. " +
-			"Optional waitMs (clamped to " +
+			"CHOOSE THE OPERATION THAT MATCHES WHAT YOU ACTUALLY NEED. " +
+			"If independent authorized work remains, continue that work instead of waiting. " +
+			"If you need current progress or output, use waitMs: 0 (or omit it) for an immediate snapshot. " +
+			"If you need a deliberately bounded observation, pass a positive waitMs (clamped to " +
 			MAX_STATUS_WAIT_MS +
-			"ms) makes this call WAIT: it blocks until the job reaches a terminal state or the budget elapses, " +
-			"so you do NOT need to poll it repeatedly. " +
-			"waitMs of 0 (or omitting it) returns the current state immediately — use that for a one-off inspection. " +
-			"If the wait budget elapses while the job is still running, the response is state=running. " +
+			"ms): it blocks until the job reaches a terminal state or the budget elapses, and then truthfully reports " +
+			"state=running. " +
+			"If you are blocked SOLELY on the command's final result, pass `awaitTerminal: true`: the host waits for the " +
+			"command's authoritative completion (or an authorized interruption) and returns the terminal result. " +
+			"PREFER `awaitTerminal: true` OVER REPEATED BOUNDED WAITS. A bounded wait that returns state=running costs " +
+			"you another model request, so re-issuing it in a loop burns inference without learning anything new; one " +
+			"terminal await costs nothing while the command runs. " +
 			"If — and only if — the job was launched with notifyOnCompletion (so this call owns a notification " +
-			"for it), the response also carries notification=pending, meaning a background completion WILL notify " +
-			"you: continue with other work rather than re-waiting in a loop. For a job WITHOUT notification " +
-			"ownership no notification field is returned and no completion notification is coming, so re-check " +
-			"this job yourself. " +
+			"for it), the response may also carry notification=pending, meaning a background completion WILL notify " +
+			"you: continue with other work rather than waiting again. " +
+			"Do not relaunch the command merely to obtain its result — await the existing jobId. " +
 			"This tool is OBSERVATION ONLY; it cannot terminate the child. To terminate a running command, use cancel_command.",
 		inputSchema: {
 			type: "object",
@@ -342,8 +380,9 @@ export function createCommandStatusTool(manager: CommandJobManager, options: Cre
 					description:
 						"How long to WAIT for the job to reach a terminal state. Clamped to [0, " +
 						MAX_STATUS_WAIT_MS +
-						"]. 0 (or omitted) returns the current state immediately. Prefer a positive value when you " +
-						"need the outcome and have no other work to do — a wait replaces repeated polling.",
+						"]. 0 (or omitted) returns the current state immediately. Use a positive value only for a " +
+						"deliberately BOUNDED observation: if the budget elapses first, the response is state=running. " +
+						"When you need the final result, prefer `awaitTerminal: true` instead of re-issuing bounded waits.",
 				},
 				allOutstanding: {
 					type: "boolean",
@@ -355,10 +394,31 @@ export function createCommandStatusTool(manager: CommandJobManager, options: Cre
 						"ran, NOT that every individual observation succeeded — read each `results[]` entry's own `ok` " +
 						"and disposition.",
 				},
+				awaitTerminal: {
+					type: "boolean",
+					description:
+						"ACT-CLINEMM-HOST-OWNED-BACKGROUND-AWAIT-01: when true, HOST-OWNED TERMINAL AWAIT — this call " +
+						"suspends until the existing running job publishes its authoritative terminal result and returns " +
+						"that observation. It does NOT return `running` merely because time passed, so it costs no " +
+						"additional model requests however long the command runs. Use it when NO independent authorized " +
+						"work remains and you need the command's final result. Do not combine it with a positive `waitMs` " +
+						"(that pair is rejected). An interrupted await ends the WAIT only; it never cancels the command.",
+				},
 			},
 			required: [],
 		},
-		timeoutMs: MAX_STATUS_WAIT_MS + 5_000,
+		// ACT-CLINEMM-HOST-OWNED-BACKGROUND-AWAIT-01 (HOBA-01).
+		//
+		// The declared ceiling must cover the LONGEST legitimate invocation.
+		// A bounded `waitMs` call still resolves within MAX_STATUS_WAIT_MS, so
+		// raising this ceiling changes nothing for it. An `awaitTerminal` call
+		// may legitimately remain pending until the command's OWN authoritative
+		// deadline fires, which is capped by the manager's
+		// `maxExecutionDeadlineMs` (`DEFAULT_EXECUTION_DEADLINE_MS`). A
+		// 35-second ceiling would abort exactly the wait this ACT introduces,
+		// so the ceiling follows the command authority it observes instead of
+		// the bounded-wait budget.
+		timeoutMs: DEFAULT_EXECUTION_DEADLINE_MS + 60_000,
 		retryable: false,
 		maxRetries: 0,
 		execute: async (input: unknown, context) => {
@@ -561,7 +621,60 @@ export function createCommandStatusTool(manager: CommandJobManager, options: Cre
 			// unknown job and for a zero budget, and only blocks — bounded by
 			// the budget — for a running job.
 			const statusStartedAtMs = Date.now()
-			const status = await manager.status({ jobId: typed.jobId, waitMs })
+			// ACT-CLINEMM-HOST-OWNED-BACKGROUND-AWAIT-01 (HOBA-01).
+			//
+			// THE REPAIR ITSELF. `awaitTerminal: true` suspends on the
+			// INCUMBENT command lifecycle until the command actually
+			// terminalizes. It does NOT resolve on an elapsed budget, so the
+			// model is not woken with `state: "running"` and does not have to
+			// re-issue the wait: waiting-induced inference is zero.
+			//
+			// Everything AFTER this point is the EXISTING observation
+			// pipeline (delegated-wait record, running-projection
+			// reconciliation, Path B/C/C' receipt drain, response shaping),
+			// so terminal receipt authority is not duplicated — the awaited
+			// terminal observation is consumed exactly as an immediate
+			// terminal `status` observation would be.
+			let status: Awaited<ReturnType<CommandJobManager["status"]>>
+			if (typed.awaitTerminal === true) {
+				// AC37 — an ambiguous combination is REFUSED, not silently
+				// reinterpreted. `awaitTerminal` and a positive bounded wait
+				// are two different contracts.
+				if (typeof typed.waitMs === "number" && typed.waitMs > 0) {
+					return [
+						{
+							ok: false,
+							jobId: typed.jobId,
+							error: "awaitTerminal and a positive waitMs are mutually exclusive",
+						} satisfies CommandStatusOutput,
+					]
+				}
+				const awaited = await manager.awaitTerminal({
+					jobId: typed.jobId,
+					...(context?.signal ? { signal: context.signal } : {}),
+				})
+				if (!awaited.ok) {
+					if (awaited.code === "unknown_job") {
+						status = { ok: false, code: "unknown_job" }
+					} else {
+						// The WAIT ended (task/operator interruption or the
+						// await bound); the COMMAND did not. No terminal
+						// state is claimed and no receipt is consumed —
+						// the command remains owned by its own authority.
+						return [
+							{
+								ok: false,
+								jobId: typed.jobId,
+								error: `${awaited.code}: ${typed.jobId}`,
+							} satisfies CommandStatusOutput,
+						]
+					}
+				} else {
+					status = awaited as typeof status
+				}
+			} else {
+				status = await manager.status({ jobId: typed.jobId, waitMs })
+			}
 			const statusWaitedMs = Math.max(0, Date.now() - statusStartedAtMs)
 			if (!status.ok) {
 				// ACT-CLINEMM-P0-HELD-TERMINAL-EVICTION-CONSERVATION01:

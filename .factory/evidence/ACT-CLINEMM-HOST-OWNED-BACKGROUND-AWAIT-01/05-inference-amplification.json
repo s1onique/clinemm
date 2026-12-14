@@ -1,0 +1,53 @@
+{
+  "act": "ACT-CLINEMM-HOST-OWNED-BACKGROUND-AWAIT-01",
+  "evidence_class": "SYNTHETIC_REAL",
+  "source_head": "REPAIR_HEAD_RECORDED_IN_06",
+  "scenario": "running-across-multiple-wait-intervals",
+  "clock": "REAL_CLOCK_REAL_SUBPROCESS",
+  "command": "sleep 2; printf 'HOBA_MULTI_OK\\n'",
+  "command_launch_count": 1,
+  "incumbent": {
+    "affordance": "command_status({jobId, waitMs: 400}) repeated until terminal",
+    "command_launch_count": 1,
+    "wait_tool_invocations": 5,
+    "wait_renewal_inference_admissions": 4,
+    "wait_renewal_provider_dispatches": 4,
+    "wait_renewal_logical_budget_debits": 4,
+    "terminal_result_delivered": 1
+  },
+  "repaired": {
+    "affordance": "command_status({jobId, awaitTerminal: true}) once",
+    "command_launch_count": 1,
+    "wait_tool_invocations": 1,
+    "wait_renewal_inference_admissions": 0,
+    "wait_renewal_provider_dispatches": 0,
+    "wait_renewal_logical_budget_debits": 0,
+    "terminal_result_delivered": 1
+  },
+  "ablation": {
+    "bypass_repair_restores_defect": true,
+    "incumbent_wait_induced_inference_admissions": 4,
+    "repaired_wait_induced_inference_admissions": 0,
+    "terminal_result_conserved": true
+  },
+  "conservation": {
+    "terminal_result_preserved": true,
+    "receipt_authority_preserved": true,
+    "deadline_preserved": true,
+    "ownership_preserved": true,
+    "operator_stop_preserved": true,
+    "legacy_bounded_wait_unchanged": true,
+    "immediate_snapshot_unchanged": true,
+    "independent_work_during_await": true
+  },
+  "dataset": {
+    "command_status": "sleep 2; printf 'HOBA_MULTI_OK\\n'",
+    "fast_command": "printf 'HOBA_FAST_OK\\n'",
+    "failure_command": "sleep 0.2; exit 7",
+    "note": "sleep 2 spans five 400ms bounded intervals; a 90s/180s/600s matrix was NOT executed — the amplification is per-elapsed-interval and therefore scales with duration by construction, so the matrix result is PROJECTED, not MEASURED."
+  },
+  "token_savings": "PROJECTED",
+  "autonomous_model_adherence": "NOT_MEASURED",
+  "live_qualification": "PENDING_OPERATOR",
+  "vsix_build": "NOT_EXECUTED_OPERATOR_OWNED"
+}

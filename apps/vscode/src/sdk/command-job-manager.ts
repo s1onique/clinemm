@@ -279,6 +279,46 @@ export interface StatusCommandJobOptions {
 	waitMs: number
 }
 
+/**
+ * ACT-CLINEMM-HOST-OWNED-BACKGROUND-AWAIT-01 (HOBA-01).
+ *
+ * Caller-supplied input to {@link CommandJobManager.awaitTerminal}.
+ *
+ * A HOST-OWNED terminal await: it observes the INCUMBENT command lifecycle
+ * and resolves only when that lifecycle publishes an authoritative terminal
+ * state (or when the caller's own authority — an `AbortSignal` or the
+ * optional await bound — ends the wait). It is deliberately NOT a second
+ * command lifecycle: it never terminates, relaunches, extends, or
+ * reinterprets the command.
+ *
+ * WHY IT EXISTS
+ * -------------
+ * `status({waitMs})` is BOUNDED. When the budget elapses on a running job it
+ * resolves with `state: "running"`, which forces the model to re-issue the
+ * wait — one inference request per elapsed interval. That is the
+ * MODEL_DRIVEN_WAIT_RENEWAL amplification HOBA-01 removes. The await below
+ * removes the renewal without changing what the command is allowed to do.
+ */
+export interface AwaitTerminalCommandJobOptions {
+	jobId: string
+	/**
+	 * The caller's own cancellation authority (task/operator abort). Aborting
+	 * it ends the WAIT ONLY — it does not cancel the command, because the
+	 * incumbent lifecycle authority owns termination (`cancel`, deadline,
+	 * caller AbortSignal passed to `start`).
+	 */
+	signal?: AbortSignal
+	/**
+	 * Optional await-specific bound, DISTINCT from the command execution
+	 * deadline. Omitted (the production default) means the await is bounded
+	 * only by the command's own authoritative deadline, which is itself
+	 * capped by the manager's `maxExecutionDeadlineMs`
+	 * (`DEFAULT_EXECUTION_DEADLINE_MS`). Providing it never extends a
+	 * command deadline and never fabricates a command terminal state.
+	 */
+	maxWaitMs?: number
+}
+
 /** Caller-supplied input to {@link CommandJobManager.cancel}. */
 export interface CancelCommandJobOptions {
 	jobId: string
@@ -3609,6 +3649,119 @@ export class CommandJobManager {
 			clearTimeout(timer)
 		}
 		return { ok: true, snapshot: projectResponseSnapshot(snapshot(job), job.maxResponseOutputChars) }
+	}
+	/**
+	 * ACT-CLINEMM-HOST-OWNED-BACKGROUND-AWAIT-01 (HOBA-01).
+	 *
+	 * HOST-OWNED TERMINAL AWAIT. Suspend the caller until the INCUMBENT
+	 * command lifecycle publishes an authoritative terminal state — or until
+	 * the CALLER's own authority (an `AbortSignal`, or the optional await
+	 * bound) ends the wait.
+	 *
+	 * WHAT IT DOES NOT DO
+	 * -------------------
+	 * It does not terminate, relaunch, extend, re-own, or reinterpret the
+	 * command. It manufactures no terminal receipt: the only thing it can
+	 * return is a snapshot of the manager's OWN finalized state. Awaiting is
+	 * pure observation of an existing lifecycle (HOBA-01 I3/I6).
+	 *
+	 * WHY IT ELIMINATES INFERENCE AMPLIFICATION
+	 * -----------------------------------------
+	 * Because it does NOT resolve on a housekeeping expiry. `status(waitMs)`
+	 * resolves with `state: "running"` when its budget elapses, and that
+	 * resolution is what admits the next model request. This method does not
+	 * resolve until the command actually terminalizes, so a caller that
+	 * suspends here issues ZERO waiting-induced inference requests no matter
+	 * how long the command runs (HOBA-01 I2).
+	 *
+	 * ATOMICITY (no lost wakeup)
+	 * --------------------------
+	 * The awaitable is `job.terminalTransitionPromise`, the per-job deferred
+	 * that `start()` pre-creates at job construction (BEFORE the active-map
+	 * mutation) and `finalize()` resolves exactly once. Subscribing to an
+	 * already-resolved deferred resolves immediately, so a completion that
+	 * races (or precedes) registration cannot be missed — the
+	 * snapshot+subscribe guarantee HOBA-01 W3.2 requires, inherited from the
+	 * incumbent runner seam rather than re-implemented here.
+	 *
+	 * BOUNDING (I4)
+	 * -------------
+	 * The wait is bounded by the command's own authoritative deadline: the
+	 * deadline watchdog finalizes the job, which resolves the deferred. That
+	 * deadline is itself capped by `maxExecutionDeadlineMs`, so no unbounded
+	 * resource obligation is introduced. `maxWaitMs` is an optional
+	 * await-specific bound, DISTINCT from the execution deadline.
+	 */
+	async awaitTerminal(
+		options: AwaitTerminalCommandJobOptions,
+	): Promise<
+		| { ok: true; snapshot: CommandJobSnapshot }
+		| { ok: false; code: "unknown_job" | "await_interrupted" | "await_bound_exceeded" }
+	> {
+		const job = this.lookup(options.jobId)
+		if (!job) {
+			return { ok: false, code: "unknown_job" }
+		}
+		const settled = (): { ok: true; snapshot: CommandJobSnapshot } => ({
+			ok: true,
+			snapshot: projectResponseSnapshot(snapshot(job), job.maxResponseOutputChars),
+		})
+		// A terminal job — including one finalized between the caller's own
+		// observation and this call — resolves immediately with the
+		// authoritative fact. No suspension, no inference.
+		if (job.finalized || job.state !== "running") {
+			return settled()
+		}
+		const signal = options.signal
+		if (signal?.aborted) {
+			return { ok: false, code: "await_interrupted" }
+		}
+		const terminalPublication = job.terminalTransitionPromise
+		if (!terminalPublication) {
+			// Defensive: the deferred is created at job construction.
+			return { ok: false, code: "unknown_job" }
+		}
+
+		// ONE settlement of the wait. Both the terminal publication and the
+		// caller's interruption resolve this race; `Promise.race` guarantees
+		// at-most-once settlement, so a completion racing an abort (or a
+		// duplicate notification) can never produce two continuations.
+		let resolveInterruption!: (code: "await_interrupted" | "await_bound_exceeded") => void
+		const interruption = new Promise<{ interrupted: "await_interrupted" | "await_bound_exceeded" }>((resolve) => {
+			resolveInterruption = (code) => resolve({ interrupted: code })
+		})
+		const onAbort = () => resolveInterruption("await_interrupted")
+		let timer: NodeJS.Timeout | undefined
+		if (signal) {
+			signal.addEventListener("abort", onAbort, { once: true })
+		}
+		if (typeof options.maxWaitMs === "number" && options.maxWaitMs > 0) {
+			timer = setTimeout(() => resolveInterruption("await_bound_exceeded"), options.maxWaitMs)
+			timer.unref()
+		}
+
+		let outcome: { terminal: true } | { interrupted: "await_interrupted" | "await_bound_exceeded" }
+		try {
+			// `terminalTransitionPromise` never rejects (its resolver carries
+			// a rejection guard at creation), so no unhandled rejection path.
+			outcome = await Promise.race([terminalPublication.then(() => ({ terminal: true as const })), interruption])
+		} finally {
+			// LISTENER CLEANUP ON EVERY PATH — success, interruption, throw.
+			if (signal) {
+				signal.removeEventListener("abort", onAbort)
+			}
+			if (timer) {
+				clearTimeout(timer)
+			}
+		}
+		if ("interrupted" in outcome) {
+			// The WAIT ended; the COMMAND did not. No terminal state is
+			// fabricated; the command is left to its own authority.
+			return { ok: false, code: outcome.interrupted }
+		}
+		// Re-read the manager's OWN finalized state — the incumbent
+		// observation authority. No reconstructed output.
+		return settled()
 	}
 
 	/**
