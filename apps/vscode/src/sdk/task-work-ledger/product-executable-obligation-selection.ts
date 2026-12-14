@@ -224,6 +224,20 @@ export function readProductExecutableObligationAuthorizationState(
 	// ACT-CLINEMM-DEV-02A-C3-C3-C1 (C3-C3-C1, W3/F41): the OWNING session, when the
 	// record carries one. Absent means a genuine pre-ACT record, which keeps the
 	// incumbent name-based ownership.
+	//
+	// ACT-CLINEMM-DEV-02A-C4 (W3/F42): ABSENT and MALFORMED are NOT the same fact.
+	// The predecessor read any non-string owner and every empty/whitespace owner as
+	// "no owner", so `sessionId: ""`, `sessionId: "   "` and `sessionId: 12345` all
+	// silently became GENUINE LEGACY ABSENCE and inherited name-based ownership the
+	// value never earned. A present-but-unusable owner is now `invalid`, which can
+	// only ever REFUSE.
+	const ownerFieldPresent = Object.hasOwn(record, "sessionId")
+	if (ownerFieldPresent) {
+		const rawOwner = record.sessionId
+		if (typeof rawOwner !== "string" || rawOwner.trim().length === 0) {
+			return { kind: "invalid", detail: "the record's owning-session field is malformed" }
+		}
+	}
 	const rawRecordSessionId = typeof record.sessionId === "string" ? record.sessionId.trim() : ""
 	return {
 		kind: "recorded",
@@ -331,6 +345,27 @@ export function decideProductExecutableObligationRestoration(input: {
 		recorded.recordSessionId !== input.expectedSessionId
 	) {
 		return `the durable authorization record at this exact scope belongs to a DIFFERENT session ("${recorded.recordSessionId}"), so it is not this session's authority`
+	}
+	// ACT-CLINEMM-DEV-02A-C4 (W3/F42) — AMBIGUOUS LEGACY OWNERSHIP.
+	//
+	// A GENUINE legacy record carries no owning session, so ownership falls back to
+	// the incumbent NAME-based rule. That rule cannot decide a session whose OWN
+	// identity is shaped like another session's per-obligation record scope
+	// (`${base}.o<16 hex>`): `ownsExecutableObligationRecordScope` admits that exact
+	// pathname as BOTH `${base}`'s plural record and this session's singular record.
+	// Executed witness (dev02a-c4.legacy-ownerless-authorization): without this
+	// refusal the SECOND session adopted the base session's record outright.
+	//
+	// Narrow on purpose: this refuses only an OWNERLESS record whose asking session
+	// is itself scope-shaped. An ownerless record for an ordinary session still
+	// restores (GENUINE_LEGACY_RECORD_RESTORATION), and a record that NAMES its owner
+	// is decided by the exact-owner rule above.
+	if (
+		recorded.recordSessionId === undefined &&
+		input.expectedSessionId !== undefined &&
+		/\.o[0-9a-f]{16}$/.test(input.expectedSessionId)
+	) {
+		return `the durable authorization record at this scope carries no owning session, and this session's identity ("${input.expectedSessionId}") is shaped like another session's obligation record scope, so ambiguous legacy ownership cannot authorize it`
 	}
 	if (recorded.itemId !== input.admitted.itemId) {
 		return `the authorized obligation changed from "${recorded.itemId}" to "${input.admitted.itemId}"`
