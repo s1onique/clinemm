@@ -154,9 +154,7 @@ function normalizeUsageEvent(usageEvent: {
 	// unknown counter the remainder is NOT established, so it stays undefined
 	// rather than absorbing the unknown bucket as zero.
 	const uncachedInputTokens =
-		cacheReads !== undefined && cacheWrites !== undefined
-			? Math.max(0, inputTokens - cacheReads - cacheWrites)
-			: undefined
+		cacheReads !== undefined && cacheWrites !== undefined ? Math.max(0, inputTokens - cacheReads - cacheWrites) : undefined
 
 	return {
 		tokensIn: uncachedInputTokens ?? 0,
@@ -1216,6 +1214,68 @@ function parseToolInput(input: unknown): Record<string, unknown> | undefined {
  */
 function isCompletionTool(toolName: string): boolean {
 	return toolName === "submit_and_exit" || toolName === "attempt_completion"
+}
+
+/**
+ * ACT-CLINEMM-EXECUTION-AUTHORITY-CONVERGENCE-03C (EAC-03C) — the historical
+ * held-completion continuation vocabulary.
+ *
+ * The task-work-ledger completion barrier refuses a submission by injecting a
+ * runtime-owned continuation prompt that begins with this producer-owned
+ * prefix (`apps/vscode/src/sdk/task-work-ledger/session-host.ts`, the
+ * `truncateHold(...)` call sites). That barrier is the SAME authority the live
+ * path expresses through the metadata brand
+ * `{ runtimeAuthority: "host_runtime_control",
+ *    kind: "completion_continuation_control" }`.
+ *
+ * A historical build persisted the refusal WITHOUT that metadata brand: the
+ * durable message carries only `metadata: { userRunSpan: 0 }` and a
+ * `role: "user"` text block. A reader that recognises the metadata vocabulary
+ * alone therefore loses the refusal entirely and restores a held submission as
+ * an authoritative success (the DEV-01 incident: seven `submit_and_exit`
+ * attempts, six of them explicitly held by this barrier).
+ *
+ * The prefix is the producer's own stable identity, so matching it is the
+ * bounded historical normalisation — exactly the pattern the incumbent
+ * `isSyntheticUserPrompt` uses for the producer-owned `[TASK RESUMPTION]` and
+ * `BACKGROUND_TERMINAL_WAKE_PROMPT_PREFIX` identities.
+ *
+ * DELIBERATELY NARROW: the sibling refusal
+ * `[TASK WORK LEDGER] Completion cannot be authorized: ...` is a DIFFERENT
+ * producer form (a ledger evaluation failure, not a held submission) and is
+ * NOT part of this vocabulary. Neither is any other runtime control such as
+ * `execution_stagnation_recovery`, `bounded_objective_selection` or
+ * `max_tokens_recovery`: those are run-continuation instructions, not
+ * completion holds, and treating them as negations would suppress legitimate
+ * completions.
+ */
+const TASK_WORK_LEDGER_HELD_COMPLETION_PREFIX = "[TASK WORK LEDGER] Completion is HELD"
+
+/**
+ * Whether a persisted message is the task-work-ledger completion barrier's
+ * held-submission continuation (the historical form of
+ * `completion_continuation_control`).
+ *
+ * Identity is producer-owned text only: a user-role message that is not a
+ * tool-result carrier and whose text opens with the barrier's stable prefix.
+ * The producer normalises whitespace before truncating, so the prefix is
+ * matched after the same normalisation.
+ */
+function isPersistedHeldCompletionContinuation(message: SdkMessage): boolean {
+	if (message.role !== "user") {
+		return false
+	}
+	const content = message.content
+	if (Array.isArray(content)) {
+		// A tool_result carrier is the transcript's record of a tool call, not a
+		// runtime continuation prompt; never re-read it as a completion control.
+		for (const block of content) {
+			if (block && typeof block === "object" && (block as { type?: unknown }).type === "tool_result") {
+				return false
+			}
+		}
+	}
+	return textContentBlocksToText(content).replace(/\s+/g, " ").startsWith(TASK_WORK_LEDGER_HELD_COMPLETION_PREFIX)
 }
 
 /**
@@ -2590,9 +2650,7 @@ function translateAgentEvent(
 			// observation is still recorded — losing the observation would hide
 			// real usage — but it is recorded UNBOUND.
 			const sessionIdentityConflicts =
-				eventSessionId !== undefined &&
-				taskIdentity.sessionId !== undefined &&
-				eventSessionId !== taskIdentity.sessionId
+				eventSessionId !== undefined && taskIdentity.sessionId !== undefined && eventSessionId !== taskIdentity.sessionId
 			const usageSessionId = sessionIdentityConflicts ? undefined : (eventSessionId ?? taskIdentity.sessionId)
 			const usageTaskId = sessionIdentityConflicts ? undefined : taskIdentity.taskId
 			// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-01 (CE-01-C01): the
@@ -2678,9 +2736,7 @@ function translateAgentEvent(
 				// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-02 (CE-01-C02): the
 				// provider's INCLUSIVE total travels to the header projection,
 				// so the share is computed against the real denominator.
-				...(usageEvent.totalInputTokens !== undefined
-					? { totalInputTokens: usageEvent.totalInputTokens }
-					: {}),
+				...(usageEvent.totalInputTokens !== undefined ? { totalInputTokens: usageEvent.totalInputTokens } : {}),
 			}
 			messages.push({
 				ts: state.nextTs(),
@@ -3266,6 +3322,18 @@ export function sdkMessagesToClineMessages(
 		if (m.role !== "user") continue
 		const metadata = (m as { metadata?: { runtimeAuthority?: unknown; kind?: unknown } }).metadata
 		if (metadata?.runtimeAuthority === "host_runtime_control" && metadata?.kind === "completion_continuation_control") {
+			runtimeControlIndices.push(i)
+			continue
+		}
+		// ACT-CLINEMM-EXECUTION-AUTHORITY-CONVERGENCE-03C (EAC-03C): the SAME
+		// held-submission authority as the branch above, in the historical form
+		// a pre-brand build persisted — the task-work-ledger completion
+		// barrier's continuation prompt carrying only `{userRunSpan: 0}`. It is
+		// collected into the SAME index list so the CORR01 nearest-eligible-
+		// prior-completion correlation below applies to it unchanged: one hold
+		// defers exactly one submission, and a later episode's hold never
+		// revokes an earlier episode's committed completion.
+		if (isPersistedHeldCompletionContinuation(m)) {
 			runtimeControlIndices.push(i)
 		}
 	}
