@@ -44,7 +44,6 @@
 import { createHash } from "node:crypto"
 import { realpathSync } from "node:fs"
 
-import type { CommandJobManager } from "../command-job-manager"
 import { TWL_ASSURANCE_EXECUTABLE_VERIFICATION } from "./contracts"
 import type { TaskWorkLedgerCoordinator } from "./coordinator"
 import {
