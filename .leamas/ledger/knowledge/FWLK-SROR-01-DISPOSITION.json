@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "FWLK-SROR-01-DISPOSITION",
+  "title": "SROR-01 terminal disposition: SCHEDULING_ROUND_OWNERSHIP_BEHAVIOR_EXPECTED",
+  "summary": "SROR-01 (subject 793c3c7df) is CLOSED as SCHEDULING_ROUND_OWNERSHIP_BEHAVIOR_EXPECTED with PRODUCTION_DELTA=NONE. Every committed scheduling charge carries exactly the owner the Elm kernel validated at commit and charge cardinality is conserved; the 29 historical ownerlessRounds are host-local binding-lifetime observations, not committed ledger charges, so setting them against the 362 committed charges is a counter-scope mismatch. Established: committed handoff conservation, expiry and same-item renewal conservation, ownerless observation commits nothing, same-owner replay idempotence, export reconciliation. NOT EXERCISED and not claimed: genuine asynchronous in-flight ownership handoff, and cross-owner duplicate replay after ownership switches. SROR-01-C1 is NOT commissioned. Reopen only on fresh evidence of an actual ownership or cardinality violation.",
+  "relative_path": ".factory/acts/ACT-CLINEMM-SCHEDULING-ROUND-OWNERSHIP-RECONCILIATION-01.md",
+  "revision": 1
+}
