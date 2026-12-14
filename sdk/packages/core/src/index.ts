@@ -882,6 +882,11 @@ export {
 	type ProviderConfigFields,
 } from "./services/providers/provider-config-fields";
 export { isProviderSettingsUsable } from "./services/providers/provider-readiness";
+// The durable `messages.json` serializer. Hosts that restore a persisted
+// session MUST serialize through the same writer the SDK storage layer uses
+// (`SessionManifestStore.persistSessionMessages` -> `buildMessagesFilePayload`),
+// so this is a supported cross-package contract, not an internal detail.
+export { buildMessagesFilePayload } from "./services/session-data";
 export * from "./services/session-import";
 export {
 	type MigrateLegacyProviderSettingsOptions,

@@ -348,6 +348,11 @@ export {
 	type SandboxNetwork,
 	type SandboxPreparedInvocation,
 } from "../../../../sdk/packages/core/src/runtime/sandbox/types"
+// The durable `messages.json` serializer. The base `@cline/core` alias resolves
+// to this stub, so the real production writer (the exact serializer
+// `SessionManifestStore.persistSessionMessages` calls) must be re-exported here
+// for witnesses that round-trip real persisted bytes instead of mocking them.
+export { buildMessagesFilePayload } from "../../../../sdk/packages/core/src/services/session-data"
 export { projectSessionMessagesForDisplay } from "../../../../sdk/packages/core/src/session/display-messages"
 // Real source-of-truth values re-exported so the extension is tested against the
 // same session-source tag and core version the SDK stamps on a session's requests.

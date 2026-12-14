@@ -16,9 +16,12 @@
 // If RED reproduces here it is a defect at the ACTUAL persistence boundary,
 // not an artifact of a synthetic transcript.
 
+// REAL production durable serialization (what SessionManifestStore writes to
+// messages.json), consumed through the supported `@cline/core` package boundary
+// instead of a deep `sdk/packages/core/src/...` source import — the source edge
+// pulled the SDK implementation graph into this project's rootDir (166× TS6059).
+import { buildMessagesFilePayload } from "@cline/core"
 import { describe, expect, it } from "vitest"
-// REAL production durable serialization (what SessionManifestStore writes to messages.json).
-import { buildMessagesFilePayload } from "../../../../../sdk/packages/core/src/services/session-data"
 import { MessageIdMinter } from "../message-id-minter"
 // REAL production restoration translator.
 import { sdkMessagesToClineMessages } from "../message-translator"
