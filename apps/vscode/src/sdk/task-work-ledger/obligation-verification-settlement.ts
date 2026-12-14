@@ -244,7 +244,60 @@ export async function settleObligationFromExecutableEvidence(
 			detail: "violation" in outcome ? outcome.violation : outcome.kind,
 		}
 	}
+	// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-03 (DEV-03, W3): record WHICH
+	// subject and WHICH authorized predicate this settlement actually applied to.
+	// The host can then tell a preserved historical fact from current authority at
+	// every later progression boundary.
+	APPLIED_SUBJECTS.set(
+		appliedSubjectKey(input.binding.taskId, input.binding.itemId),
+		Object.freeze({
+			taskId: input.binding.taskId,
+			itemId: input.binding.itemId,
+			subjectDigest: input.binding.subjectDigest,
+			workspaceRootDigest: input.binding.workspaceRootDigest,
+			predicateDefinitionDigest: input.binding.predicateDefinitionDigest,
+		}),
+	)
 	return { kind: "settled", receiptId, outcome }
+}
+
+/**
+ * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-03 (DEV-03, W3) — THE SUBJECT
+ * A SETTLEMENT ACTUALLY APPLIED TO.
+ *
+ * A kernel receipt records THAT a settlement happened; it does not record which
+ * subject or which authorized predicate it was about. Without that identity the
+ * runtime cannot tell "this was verified" (history) from "this is verified NOW"
+ * (current authority), and a superseded pass keeps authorizing new dependent
+ * work.
+ *
+ * The decision is deliberately IN-PROCESS ONLY and never serialised:
+ *
+ *   - a receipt-shaped or snapshot-shaped record therefore cannot be promoted
+ *     into trusted current evidence after a restart (AC-14);
+ *   - an obligation with no recorded settlement subject is treated as NOT
+ *     applicable and must be requalified, which is the fail-closed answer.
+ */
+export interface TWLAppliedEvidenceSubject {
+	readonly taskId: string
+	readonly itemId: string
+	/** The source subject digest the settling execution was bound to. */
+	readonly subjectDigest: string
+	/** The working copy the binding was authorized against. */
+	readonly workspaceRootDigest: string
+	/** The authorized predicate definition the pass was measured against. */
+	readonly predicateDefinitionDigest: string
+}
+
+const APPLIED_SUBJECTS = new Map<string, TWLAppliedEvidenceSubject>()
+
+function appliedSubjectKey(taskId: string, itemId: string): string {
+	return `${taskId}\u0000${itemId}`
+}
+
+/** The subject this task's obligation was last INDEPENDENTLY settled against. */
+export function readAppliedEvidenceSubject(taskId: string, itemId: string): TWLAppliedEvidenceSubject | null {
+	return APPLIED_SUBJECTS.get(appliedSubjectKey(taskId, itemId)) ?? null
 }
 
 /**

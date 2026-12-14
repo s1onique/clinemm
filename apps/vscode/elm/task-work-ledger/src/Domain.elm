@@ -6,6 +6,10 @@ module Domain exposing
     , HoldReason(..)
     , WorkState(..)
     , WorkItem
+    -- ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-03 (DEV-03, W3): the
+    -- CURRENT applicability of a settlement, distinct from the historical
+    -- `Verified` state.
+    , EvidenceApplicability(..)
     , Checkpoint
     , Receipt
     , Verdict(..)
@@ -55,6 +59,7 @@ module Domain exposing
     , qualificationRequirementName
     , qualificationStatusName
     , qualificationStatusFor
+    , applicabilityApplies
     , terminalDispositionName
     , quantumDispositionName
     , transitionIdFor
@@ -449,6 +454,12 @@ rather than applied to a model it does not describe.
 type alias InvalidateQualificationEvidencePayload =
     { expectRevision : Int
     , reason : String
+    -- ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-03 (DEV-03, W3): the
+    -- OBLIGATION whose settlement lost applicability. Absent means the
+    -- incumbent TASK-LEVEL revocation; present means the same revocation is
+    -- additionally recorded against that one obligation, so its historical
+    -- receipt is preserved while its CURRENT authority is withdrawn.
+    , itemId : Maybe String
     }
 
 
@@ -515,6 +526,30 @@ type alias Receipt =
     }
 
 
+{-| ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-03 (DEV-03, W3) — THE
+CURRENT APPLICABILITY OF A SETTLEMENT.
+
+`WorkState.Verified` records that a settlement HAPPENED: a host observation
+disposed of the obligation once. It does not say whether that evidence still
+applies to the subject and expectation that are being progressed NOW, and the
+two questions are different:
+
+  - the HISTORICAL fact must be preserved, because nothing is rewritten and the
+    receipt remains the honest record of what was observed;
+  - CURRENT authority must be withdrawn when the subject moved or the authorized
+    expectation changed, otherwise a superseded pass keeps authorizing new
+    dependent work.
+
+`NotApplicable reason` is therefore a CURRENT-authority fact, not a verdict on
+the implementation: the host names which input moved, and a NEW genuine
+settlement (requalification) restores `Applicable`. Only `Applicable` counts as
+resolved for dependency and completion authority.
+-}
+type EvidenceApplicability
+    = Applicable
+    | NotApplicable String
+
+
 type alias WorkItem =
     { itemId : String
     , parentItemId : Maybe String
@@ -546,6 +581,12 @@ type alias WorkItem =
     , expiryCount : Int
     , renewalCount : Int
     , renewalPending : Bool
+    -- ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-03 (DEV-03, W3): the
+    -- CURRENT applicability of this item's settlement. `Verified` is the
+    -- historical fact; this is the current authority. A snapshot written before
+    -- this ACT does not carry it and decodes as `Applicable`, which preserves
+    -- the incumbent behaviour exactly.
+    , qualificationApplicability : EvidenceApplicability
     }
 
 
@@ -1047,9 +1088,28 @@ isOutstanding item =
     not (isDispositioned item)
 
 
+{-| ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-03 (DEV-03, W3): whether
+this item's settlement currently applies. Only `Applicable` carries current
+authority; every named inapplicability is fail-closed.
+-}
+applicabilityApplies : WorkItem -> Bool
+applicabilityApplies item =
+    item.qualificationApplicability == Applicable
+
+
+{-| Still owed by the task: unfinished work, OR work whose settlement no longer
+applies. The second clause is what stops a superseded pass from authorizing
+completion: the historical receipt is preserved and the item is not reopened,
+but it is not CURRENTLY disposed of either.
+-}
+effectivelyOutstanding : WorkItem -> Bool
+effectivelyOutstanding item =
+    isOutstanding item || not (applicabilityApplies item)
+
+
 outstandingItems : Model -> List WorkItem
 outstandingItems model =
-    List.filter isOutstanding model.items
+    List.filter effectivelyOutstanding model.items
 
 
 verifiedCount : Model -> Int
@@ -1202,7 +1262,7 @@ dependenciesSatisfied model dependencyIds =
         (\itemId ->
             case findItem itemId model of
                 Just item ->
-                    hasTerminalDisposition item.state
+                    hasTerminalDisposition item.state && applicabilityApplies item
 
                 Nothing ->
                     False
@@ -1216,7 +1276,7 @@ unresolvedDependencies model dependencyIds =
         (\itemId ->
             case findItem itemId model of
                 Just item ->
-                    not (hasTerminalDisposition item.state)
+                    not (hasTerminalDisposition item.state && applicabilityApplies item)
 
                 Nothing ->
                     True

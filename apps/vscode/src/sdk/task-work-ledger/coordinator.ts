@@ -69,9 +69,17 @@ import {
 	verifyItemContract,
 } from "./host-verification"
 import { resolveTaskWorkLedgerKernelPath } from "./kernel-path"
-import type { TWLLocalQualificationReceipt } from "./local-working-copy-qualification"
+import {
+	hasAuthorizedLocalCheckCapability,
+	observeLocalSourceSubject,
+	type TWLLocalQualificationReceipt,
+} from "./local-working-copy-qualification"
 import { bindObligationVerification } from "./obligation-verification-binding"
-import { runBoundObligationQualification, settleObligationFromExecutableEvidence } from "./obligation-verification-settlement"
+import {
+	readAppliedEvidenceSubject,
+	runBoundObligationQualification,
+	settleObligationFromExecutableEvidence,
+} from "./obligation-verification-settlement"
 import {
 	countReceiptCredits,
 	decideTwlRenewal,
@@ -807,7 +815,18 @@ export class TaskWorkLedgerCoordinator {
 	 * preparation and dispatch. `runtimeOwnedScheduling` states that ownership
 	 * explicitly; a model proposal keeps using the token it was given.
 	 */
-	selectItem(itemId: string, options?: { readonly runtimeOwnedScheduling?: boolean }): Promise<TWLOpOutcome> {
+	async selectItem(itemId: string, options?: { readonly runtimeOwnedScheduling?: boolean }): Promise<TWLOpOutcome> {
+		// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-03 (DEV-03, W3):
+		// DEPENDENT SELECTION IS A PROGRESSION BOUNDARY.
+		//
+		// A settlement is not permanent authority. Before the kernel is asked
+		// whether this item is eligible, the host reconciles every settled
+		// executable obligation with the subject that exists NOW and withdraws
+		// the current authority of the ones whose evidence no longer applies.
+		// The kernel then refuses an unresolved dependency through its own
+		// eligibility rule — there is no second eligibility decision here.
+		await this.reconcileCurrentEvidenceApplicability()
+
 		// ACT-CLINEMM-TWL-PROGRESS-SENSITIVE-RENEWAL-01 CORRECTION-01 (C4):
 		// the renewal gate is evaluated INSIDE the serialized operation chain,
 		// against the EXACT snapshot the kernel transition is applied to.
@@ -1272,6 +1291,108 @@ export class TaskWorkLedgerCoordinator {
 		})
 	}
 
+	/**
+	 * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-03 (DEV-03, W3) — REVOKE
+	 * ONE OBLIGATION'S CURRENT AUTHORITY, CONSERVING ITS HISTORY.
+	 *
+	 * This is the incumbent revocation transition, scoped to one obligation. The
+	 * committed receipts, the settled state and every historical fact survive;
+	 * only CURRENT applicability is withdrawn, so dependency and completion
+	 * authority stop resting on evidence that no longer describes the subject.
+	 *
+	 * Host-only, like its task-level sibling: `ledger-tool.ts` exposes no
+	 * operation that maps to it.
+	 */
+	invalidateItemQualificationEvidence(itemId: string, reason: string): Promise<TWLOpOutcome> {
+		return this.run({
+			tag: "invalidate_qualification_evidence",
+			itemId,
+			reason,
+		})
+	}
+
+	/**
+	 * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-03 (DEV-03, W3) — WHY A
+	 * SETTLED OBLIGATION'S EVIDENCE NO LONGER APPLIES, or `null` when it does.
+	 *
+	 * Every branch can only REMOVE authority, and every branch fails closed: an
+	 * unobservable subject, an unavailable authority, a changed authorized
+	 * predicate and an absent in-process settlement record are all non-applicable.
+	 * Nothing here grants credit, and nothing here decides eligibility — the
+	 * kernel decides that from the commitment, exactly as before.
+	 */
+	private evidenceApplicabilityLapse(itemId: string): string | null {
+		const applied = readAppliedEvidenceSubject(this.committed.taskId, itemId)
+		if (applied === null) {
+			// The settlement was not observed in THIS process (a restored
+			// session, or a snapshot promoted into state). Persisted success is
+			// not trusted current applicability: requalification is required.
+			return "session_restored_without_evidence_authority"
+		}
+		const authority = this.executableVerification
+		if (authority === undefined) return "executable_verification_unavailable"
+		const check = authority.checkFor(itemId)
+		if (check === null) return "authorized_check_unavailable"
+		if (check.definitionDigest !== applied.predicateDefinitionDigest) {
+			// The authorized predicate itself changed: the earlier pass is
+			// evidence for a DIFFERENT predicate, not for this one.
+			return "authorized_predicate_changed"
+		}
+		if (!hasAuthorizedLocalCheckCapability(check)) return "authorized_check_unavailable"
+		const live = observeLocalSourceSubject(authority.workspaceRoot, check.relevantPaths)
+		if (
+			live === null ||
+			live.unsupportedIndexState !== null ||
+			live.unreadableRelevantPaths.length > 0 ||
+			live.unsupportedRelevantPaths.length > 0
+		) {
+			return "subject_unobservable"
+		}
+		if (live.subjectDigest !== applied.subjectDigest) return "subject_advanced"
+		return null
+	}
+
+	/**
+	 * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-03 (DEV-03, W3) — RECONCILE
+	 * COMMITTED SETTLEMENTS WITH THE SUBJECT THAT EXISTS NOW.
+	 *
+	 * Called at the progression boundaries (dependent selection and terminal
+	 * completion). It observes the CURRENT subject for every settled
+	 * executable-verification obligation and asks the kernel to withdraw the
+	 * current authority of the ones whose evidence no longer applies.
+	 *
+	 * It never rewrites history, never reopens a discharged item and never
+	 * decides eligibility itself: withdrawal is a kernel transition, and the
+	 * kernel's own eligibility and completion rules then do the refusing. An
+	 * obligation already recorded as non-applicable is left alone, so this is
+	 * idempotent and cheap on the ordinary path.
+	 */
+	private async reconcileCurrentEvidenceApplicability(): Promise<void> {
+		// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-03 (DEV-03, W3): NO
+		// AUTHORITY, NO APPLICABILITY CONTRACT.
+		//
+		// This reconciliation establishes whether CURRENT evidence still applies
+		// by re-observing the subject through the task's executable-verification
+		// authority. A coordinator with NO such authority configured has no
+		// contract to compare against, and it cannot observe whether anything
+		// moved: withdrawing credit there would be an uninformed decision about a
+		// settlement that some other host path produced. So the guard is INACTIVE
+		// for such a task and the incumbent behaviour is conserved exactly.
+		//
+		// When the authority IS configured, every lapse branch below fails
+		// closed — including the absence of an in-process settlement record.
+		if (this.executableVerification === undefined) return
+		for (const item of this.committed.items) {
+			if (item.assuranceRequirement !== TWL_ASSURANCE_EXECUTABLE_VERIFICATION) continue
+			if (item.state !== "verified") continue
+			const applicability = (item as unknown as Record<string, unknown>).qualificationApplicability
+			if (typeof applicability === "string" && applicability.startsWith("not_applicable:")) continue
+			const lapse = this.evidenceApplicabilityLapse(item.itemId)
+			if (lapse === null) continue
+			await this.invalidateItemQualificationEvidence(item.itemId, lapse)
+		}
+	}
+
 	consumeVerification(
 		itemId: string,
 		receiptId: string,
@@ -1306,7 +1427,16 @@ export class TaskWorkLedgerCoordinator {
 		return this.run({ tag: "resume" })
 	}
 
-	evaluateCompletion(): Promise<TWLOpOutcome> {
+	async evaluateCompletion(): Promise<TWLOpOutcome> {
+		// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-03 (DEV-03, W3):
+		// TERMINAL COMPLETION IS A PROGRESSION BOUNDARY.
+		//
+		// A settled ledger is not a qualified ledger unless the settlements are
+		// still CURRENT. An obligation whose evidence no longer applies becomes
+		// outstanding again through the kernel's own applicability rule, so the
+		// completion decision cannot authorize a qualified success on it.
+		await this.reconcileCurrentEvidenceApplicability()
+
 		// ACT-CLINEMM-TWL-VERIFICATION-AUTHORITY-01 (W3.2).
 		//
 		// A RESTORED obligation that was verified under a condition the

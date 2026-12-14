@@ -163,6 +163,23 @@ encodeQuantum quantum =
         ]
 
 
+{-| ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-03 (DEV-03, W3): the
+CURRENT applicability of an item's settlement.
+
+The encoding is a single string tag so the field stays additive: a snapshot
+written before this ACT carries no field at all and decodes as `Applicable`,
+which preserves the incumbent behaviour exactly.
+-}
+encodeApplicability : EvidenceApplicability -> Value
+encodeApplicability applicability =
+    case applicability of
+        Applicable ->
+            Encode.string "applicable"
+
+        NotApplicable reason ->
+            Encode.string ("not_applicable:" ++ reason)
+
+
 encodeWorkItem : WorkItem -> Value
 encodeWorkItem item =
     Encode.object
@@ -194,6 +211,10 @@ encodeWorkItem item =
         , ( "expiryCount", Encode.int item.expiryCount )
         , ( "renewalCount", Encode.int item.renewalCount )
         , ( "renewalPending", Encode.bool item.renewalPending )
+        -- ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-03 (DEV-03, W3):
+        -- the CURRENT applicability of this item's settlement. Additive: a
+        -- snapshot written before this ACT decodes as `Applicable`.
+        , ( "qualificationApplicability", encodeApplicability item.qualificationApplicability )
         ]
 
 
@@ -1078,6 +1099,27 @@ decodeItemAllocation tracking =
             )
 
 
+{-| ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-03 (DEV-03, W3): decode the
+CURRENT applicability, defaulting to `Applicable` for snapshots written before
+the field existed. A snapshot from an older build therefore keeps exactly its
+incumbent semantics rather than being retroactively invalidated.
+-}
+decodeApplicability : Decoder EvidenceApplicability
+decodeApplicability =
+    Decode.oneOf
+        [ Decode.field "qualificationApplicability" Decode.string
+            |> Decode.map
+                (\raw ->
+                    if String.startsWith "not_applicable:" raw then
+                        NotApplicable (String.dropLeft (String.length "not_applicable:") raw)
+
+                    else
+                        Applicable
+                )
+        , Decode.succeed Applicable
+        ]
+
+
 decodeItemHead : Decoder ItemHead
 decodeItemHead =
     Decode.map5 ItemHead
@@ -1126,8 +1168,8 @@ decodeItemTail tracking =
         (decodeItemAllocation tracking)
 
 
-assembleItem : ItemHead -> ItemBody -> ItemTail -> WorkItem
-assembleItem head body tail =
+assembleItem : ItemHead -> ItemBody -> ItemTail -> EvidenceApplicability -> WorkItem
+assembleItem head body tail applicability =
     { itemId = head.itemId
     , parentItemId = head.parentItemId
     , title = head.title
@@ -1152,12 +1194,13 @@ assembleItem head body tail =
     , expiryCount = tail.allocation.expiryCount
     , renewalCount = tail.allocation.renewalCount
     , renewalPending = tail.allocation.renewalPending
+    , qualificationApplicability = applicability
     }
 
 
 decodeItem : Bool -> Decoder WorkItem
 decodeItem tracking =
-    Decode.map3 assembleItem decodeItemHead decodeItemBody (decodeItemTail tracking)
+    Decode.map4 assembleItem decodeItemHead decodeItemBody (decodeItemTail tracking) decodeApplicability
 
 
 decodeParent : Decoder ParentAuthority
@@ -1931,9 +1974,13 @@ decoder =
                     -- it, so a model turn can neither grant nor revoke
                     -- qualification.
                     "invalidate_qualification_evidence" ->
-                        Decode.map2 InvalidateQualificationEvidencePayload
+                        Decode.map3 InvalidateQualificationEvidencePayload
                             (Decode.field "expectRevision" Decode.int)
                             (Decode.field "reason" Decode.string)
+                            -- DEV-03 W3: absent means the incumbent task-level
+                            -- revocation, so every existing caller keeps its
+                            -- exact behaviour.
+                            (Decode.maybe (Decode.field "itemId" Decode.string))
                             |> Decode.map InvalidateQualificationEvidence
 
                     "consume_verification" ->

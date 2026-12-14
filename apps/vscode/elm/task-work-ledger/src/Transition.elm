@@ -225,13 +225,42 @@ invalidateQualificationEvidence payload model =
         |> Result.andThen
             (\m ->
                 requireRevision payload.expectRevision m
-                    |> Result.map
+                    |> Result.andThen
                         (\current ->
-                            advance "invalidate_qualification_evidence"
-                                { current
-                                    | qualificationAuthority = Nothing
-                                }
+                            case payload.itemId of
+                                Nothing ->
+                                    Ok { current | qualificationAuthority = Nothing }
+
+                                Just itemId ->
+                                    if findItem itemId current == Nothing then
+                                        Err (UnknownItem itemId)
+
+                                    else
+                                        -- ACT-CLINEMM-DETERMINISTIC-EXECUTION-
+                                        -- VERIFICATION-03 (DEV-03, W3): the
+                                        -- OBLIGATION-SCOPED form of the same
+                                        -- revocation. The historical receipts
+                                        -- and the settled state are preserved;
+                                        -- only the CURRENT authority is
+                                        -- withdrawn, so dependency and
+                                        -- completion authority stop resting on
+                                        -- evidence that no longer applies. The
+                                        -- task-level authority is cleared too,
+                                        -- which is the conservative reading: a
+                                        -- stale obligation-level settlement is
+                                        -- not current qualification either.
+                                        Ok
+                                            (updateItem itemId
+                                                (\target ->
+                                                    { target
+                                                        | qualificationApplicability = NotApplicable payload.reason
+                                                        , updatedRevision = current.revision + 1
+                                                    }
+                                                )
+                                                { current | qualificationAuthority = Nothing }
+                                            )
                         )
+                    |> Result.map (\next -> advance "invalidate_qualification_evidence" next)
             )
 
 
@@ -451,6 +480,9 @@ rootItem parent revision assurance =
     , expiryCount = 0
     , renewalCount = 0
     , renewalPending = False
+    -- ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-03 (DEV-03, W3): a new
+    -- item has no settlement at all, so its applicability is trivially current.
+    , qualificationApplicability = Applicable
     }
 
 
@@ -480,6 +512,7 @@ buildItem revision spec =
     , expiryCount = 0
     , renewalCount = 0
     , renewalPending = False
+    , qualificationApplicability = Applicable
     }
 
 
@@ -1609,6 +1642,18 @@ mayRequestVerification m item =
     if item.state == Pending || item.state == InProgress then
         True
 
+    else if item.state == Verified && not (applicabilityApplies item) then
+        -- ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-03 (DEV-03, W4):
+        -- REQUALIFICATION IS A PRODUCTIVE RECOVERY PATH.
+        --
+        -- A settled obligation whose evidence no longer applies is NOT reopened:
+        -- its state and receipts are history. But it must be able to ask for a
+        -- NEW observation, otherwise the only truthful verdict the host could
+        -- ever report ("your evidence is stale") would be a dead end. Admitting
+        -- the request grants nothing: the item still has to pass a fresh,
+        -- independently authorized execution before it counts again.
+        True
+
     else if item.state == Decomposed then
         childrenResolved m item
 
@@ -1725,6 +1770,24 @@ consumeVerification payload model =
                                                             else
                                                                 Nothing
                                                         , receipts = target.receipts ++ [ receipt ]
+                                                        -- ACT-CLINEMM-DETERMINISTIC-
+                                                        -- EXECUTION-VERIFICATION-03
+                                                        -- (DEV-03, W4): A NEW
+                                                        -- GENUINE PASS RESTORES
+                                                        -- CURRENT APPLICABILITY.
+                                                        -- Requalification is a
+                                                        -- new settlement, not a
+                                                        -- relabelled old one:
+                                                        -- the receipt is fresh
+                                                        -- and its identity is the
+                                                        -- new one. A FAIL leaves
+                                                        -- the item as it was.
+                                                        , qualificationApplicability =
+                                                            if payload.verdict == VerdictVerified then
+                                                                Applicable
+
+                                                            else
+                                                                target.qualificationApplicability
                                                         , updatedRevision = m.revision + 1
                                                     }
                                                 )

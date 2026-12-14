@@ -102,6 +102,38 @@ export type TWLLocalAssuranceRequirement = "LOCAL_ENGINEERING_CHECK" | "ISOLATED
  * unrelated artefact) does not enter the source identity, so cache reuse is
  * not treated as source mutation.
  */
+/** The AUTHORIZED oracle identity: the expectation bytes the host trusts. */
+export interface TWLAuthorizedOracleIdentity {
+	/** Workspace-relative path of the file the invocation executes as its oracle. */
+	readonly relativePath: string
+	/** The digest of the AUTHORIZED oracle bytes, computed by the HOST. */
+	readonly digest: string
+}
+
+/**
+ * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-03 (DEV-03, W2) — THE
+ * ORACLE IS PART OF THE AUTHORIZED DEFINITION.
+ *
+ * The predecessor bound the check's DECLARED shape (executable, argv, cwd,
+ * deadline, success criterion, relevant subject paths) and nothing about the
+ * EXPECTATION those inputs measure. The oracle is an ordinary workspace file, so
+ * the agent could rewrite it into an unconditional success, commit it, and the
+ * next execution would report a genuine `pass` — a changed expectation silently
+ * became a qualification. The declaration was never renewed; only the bytes
+ * moved.
+ *
+ * `authorizedOracle` is supplied by the HOST at authorization time, from the
+ * oracle bytes the host itself trusts. It is therefore:
+ *
+ *   - part of `definitionDigest`, so evidence produced against a different
+ *     oracle is evidence for a DIFFERENT predicate;
+ *   - re-verified by the producer against the LIVE bytes immediately before the
+ *     invocation, so a rewritten oracle is refused (`oracle_not_authorized`)
+ *     instead of being measured as a pass;
+ *   - never derivable from the workspace at verification time: the agent may
+ *     PROPOSE an oracle revision by editing and committing the file, but it
+ *     cannot authorize that revision. Only a new host declaration can.
+ */
 export interface TWLAuthorizedLocalCheck {
 	readonly checkId: string
 	readonly executable: string
@@ -110,6 +142,7 @@ export interface TWLAuthorizedLocalCheck {
 	readonly executionDeadlineMs: number
 	readonly successCriterion: "exit_status_zero"
 	readonly relevantPaths: readonly string[]
+	readonly authorizedOracle?: TWLAuthorizedOracleIdentity
 	readonly definitionDigest: string
 }
 
@@ -142,6 +175,14 @@ function computeCheckDefinitionDigest(spec: TWLAuthorizedLocalCheckSpec): string
 		executionDeadlineMs: spec.executionDeadlineMs,
 		successCriterion: spec.successCriterion,
 		relevantPaths: [...spec.relevantPaths],
+		// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-03 (DEV-03, W2):
+		// the AUTHORIZED expectation is part of the definition, so evidence
+		// produced against a different oracle is evidence for a DIFFERENT
+		// predicate. The key is added ONLY when a host declares an oracle, so
+		// every check that declares none keeps its incumbent digest exactly.
+		...(spec.authorizedOracle === undefined
+			? {}
+			: { authorizedOracle: { relativePath: spec.authorizedOracle.relativePath, digest: spec.authorizedOracle.digest } }),
 	})
 	return `sha256:${createHash("sha256").update(material).digest("hex")}`
 }
@@ -161,6 +202,7 @@ export function declareAuthorizedLocalCheck(spec: TWLAuthorizedLocalCheckSpec): 
 		executionDeadlineMs: spec.executionDeadlineMs,
 		successCriterion: spec.successCriterion,
 		relevantPaths: Object.freeze([...spec.relevantPaths]),
+		...(spec.authorizedOracle === undefined ? {} : { authorizedOracle: Object.freeze({ ...spec.authorizedOracle }) }),
 		definitionDigest: computeCheckDefinitionDigest(spec),
 	})
 	AUTHORIZED_CHECKS.add(check)
@@ -212,6 +254,7 @@ export type TWLLocalQualificationOutcome = "pass" | "fail" | "timeout" | "cancel
 /** Why a qualification produced no pass. */
 export type TWLLocalRefusalReason =
 	| "check_not_authorized"
+	| "oracle_not_authorized"
 	| "source_unavailable"
 	| "tracked_source_dirty"
 	| "unsupported_index_state"
@@ -816,6 +859,22 @@ async function settleOwnedJob(manager: CommandJobManager, jobId: string): Promis
  * terminal snapshot, and a pass is void if the relevant source changed between
  * the two endpoint observations.
  */
+/**
+ * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-03 (DEV-03, W2) — hash a
+ * workspace-relative file's LIVE bytes.
+ *
+ * The host computes this ITSELF. A model-reported digest is never accepted, and
+ * an unreadable file yields `null` (fail closed), never an assumed match.
+ */
+export function digestWorkspaceFile(workspaceRoot: string, relativePath: string): string | null {
+	try {
+		const absolute = path.isAbsolute(relativePath) ? relativePath : path.join(workspaceRoot.replace(/\/+$/, ""), relativePath)
+		return createHash("sha256").update(readFileSync(absolute)).digest("hex")
+	} catch {
+		return null
+	}
+}
+
 export async function runLocalWorkingCopyQualification(
 	input: TWLLocalQualificationProducerInput,
 ): Promise<TWLLocalQualificationReceipt> {
@@ -851,6 +910,33 @@ export async function runLocalWorkingCopyQualification(
 			source: null,
 			postSource: null,
 		})
+	}
+
+	// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-03 (DEV-03, W2) — THE
+	// LIVE EXPECTATION MUST STILL BE THE AUTHORIZED ONE.
+	//
+	// The oracle is an ordinary workspace file the agent can rewrite. Comparing
+	// only the DECLARED definition would measure the next pass against whatever
+	// the agent most recently committed: a substitution from "assert the
+	// expected behaviour" to "always succeed" would be recorded as a genuine
+	// pass. So the host re-hashes the LIVE bytes of the file the invocation
+	// executes, against the digest the HOST authorized, immediately before the
+	// invocation. A mismatch is `unavailable` — never a failure of the subject,
+	// and never a pass: the expectation, not the implementation, is what moved.
+	if (input.check.authorizedOracle !== undefined) {
+		const liveOracleDigest = digestWorkspaceFile(input.workspaceRoot, input.check.authorizedOracle.relativePath)
+		if (liveOracleDigest === null || liveOracleDigest !== input.check.authorizedOracle.digest) {
+			return mint({
+				...base,
+				commandJobId: null,
+				terminalState: null,
+				exitCode: null,
+				outcome: "unavailable",
+				refusalReason: "oracle_not_authorized",
+				source: null,
+				postSource: null,
+			})
+		}
 	}
 
 	const preSource = observeLocalSourceSubject(input.workspaceRoot, input.check.relevantPaths)
