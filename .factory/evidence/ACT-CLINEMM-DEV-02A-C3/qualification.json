@@ -1,0 +1,106 @@
+{
+  "artifact": "ACT-CLINEMM-DEV-02A-C3 qualification",
+  "actId": "ACT-CLINEMM-DEV-02A-C3",
+  "parentAct": "ACT-CLINEMM-DEV-02A-C2",
+  "rootAct": "ACT-CLINEMM-DEV-02A",
+  "epicId": "EPIC-CLINEMM-DETERMINISTIC-ENGINEERING-VERIFICATION-01",
+  "disposition": "D2_INDIVIDUAL_OBLIGATION_EXECUTABLE_JOURNEY_PARTIAL",
+  "dispositionNote": "The two-obligation executable journey and the semantic interpretation are established through real production seams, but C3-G10 (positive completion) FAILS: the completion decision is a kernel HOLD. Disposition D2 records that honestly instead of redefining the gate.",
+  "completionDecision": {
+    "evaluatedBy": "coordinator.evaluateCompletion()",
+    "coordinatorLabel": "not_persisted",
+    "kernelEffect": {
+      "kind": "hold_parent_completion",
+      "reason": "executable_qualification_unproven",
+      "hold": "executable_qualification_unproven",
+      "count": 0
+    },
+    "countsAtDecision": {
+      "obligations": 3,
+      "verified": 2,
+      "attested": 1,
+      "outstanding": 0
+    },
+    "authorizationWitness": {
+      "case": "PC4 of the adversarial corpus (no task-level executable qualification requirement, no executable obligations)",
+      "kernelEffect": "authorize_parent_completion",
+      "coordinatorLabel": "committed"
+    },
+    "interpretation": "The discriminator is the kernel EFFECT, never the coordinator's `not_persisted` label: a hold and an authorization carry the SAME label, so the label alone (the C3-G10 ambiguity) establishes nothing. With outstanding=0 and every item settled, completion is still held because the TASK-LEVEL executable qualification evidence is absent (model.qualificationRequirement=executable_qualification_required, model.qualificationEvidence=null). That is the documented F21 task-level coupling reaching the completion boundary: obligation-level executable settlement does not itself discharge the task-level qualification requirement."
+  },
+  "sourceSubject": {
+    "entryHead": "ba995fa32bb59479c6d502e814de56ffef58779c",
+    "entryTree": "a3c4efd5a64ef446a07c3f0eaf2ca134634ba8c4",
+    "qualifiedTreeBasis": "entryTree + the blob digests below (git hash-object of the exact files the qualified runs executed against)",
+    "qualifiedBlobs": {
+      "apps/vscode/src/sdk/task-work-ledger/session-host.ts": "c3e47bc7977ea832d4e84e0d153dc0e897141c7e",
+      "apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c1.plural-ingress.test.ts": "05015aa15b703961703fccd4b2cdfb28d9c26e11",
+      "apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c2.restoration-liveness.test.ts": "9b159558d849f7360d77e46e96de2dd41834ee3e",
+      "apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c3.positive-journey.test.ts": "ea6600c6c07aafd349198b91b26564827ff7bdb3",
+      "apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c3.producer-reachability.test.ts": "6d6faadd3c3af7bf59e027cc2b7fb5bf1f55a8b0",
+      "apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c3.durable-conservation.test.ts": "235f6d66c31fc805407b20d427bd088acc955498",
+      "apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c3.adversarial.test.ts": "6ffc98b1d734d1eae2df66f94c8667a2d8c086a4"
+    },
+    "compiledKernel": {
+      "path": "apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js",
+      "sha256": "fc5308ac94902f2ad59084d8e349b641d30bc31a3d5bcf76c62ff2b1faf91751",
+      "rebuiltFromSource": true,
+      "note": "vendor/*.js is gitignored. The ENTRY-time artifact was stale (Dec 13) and lacked the executable_verification vocabulary, whose Decode.oneOf fallback silently rewrote the class to host_verification. Rebuilt with `bash scripts/build-elm.sh`; the artefact is NOT part of the commit."
+    }
+  },
+  "executableObligations": [
+    {
+      "TASK_ID": "dev02a-c3-w2-journey",
+      "OBLIGATION_ID": "c3-o1-mixed-sign-aggregation",
+      "COMMITTED_ASSURANCE": "executable_verification",
+      "COMMITTED_CONDITION_ID": "cond:the authorized oracle one passes on the committed implementation",
+      "AUTHORIZED_ORACLE_ID": "oracle-one.js",
+      "AUTHORIZED_ORACLE_DIGEST": "sha256:a9c898924fe766add26f2bff85c063ec967c3a89f5931d994d60c8c2bb8469ae",
+      "SUBJECT_ID": "sha256:4398b5232ea9a7f62c78c6e746637a48431e0d2603c13747df3cf02e6538f1da",
+      "VERIFICATION_REQUEST_ID": "kernel_request_revision:4",
+      "PRODUCER_ID": "executed_check",
+      "ACTUAL_EXECUTION_OUTCOME": "verified",
+      "RECEIPT_ID": "executable-evidence:cmd_mxnc50wd7on1tsxy",
+      "RECEIPT_DISPOSITION": "consumed_by_incumbent_settlement",
+      "SETTLEMENT_AUTHORITY": "consume_verification",
+      "TERMINAL_OBLIGATION_STATE": "verified"
+    },
+    {
+      "TASK_ID": "dev02a-c3-w2-journey",
+      "OBLIGATION_ID": "c3-o2-empty-input",
+      "COMMITTED_ASSURANCE": "executable_verification",
+      "COMMITTED_CONDITION_ID": "cond:the authorized oracle two passes on the committed implementation",
+      "AUTHORIZED_ORACLE_ID": "oracle-two.js",
+      "AUTHORIZED_ORACLE_DIGEST": "sha256:8c1360d3ea460b49d050458d56e130268d09dc1125fcb55f5f182b389ee60b21",
+      "SUBJECT_ID": "sha256:65ccccdbb4a24a5b361200cf0476632863a75f5aa4e2ba5ce8259e989ec8274a",
+      "VERIFICATION_REQUEST_ID": "kernel_request_revision:6",
+      "PRODUCER_ID": "executed_check",
+      "ACTUAL_EXECUTION_OUTCOME": "verified",
+      "RECEIPT_ID": "executable-evidence:cmd_mxnc514nj8i1ryvo",
+      "RECEIPT_DISPOSITION": "consumed_by_incumbent_settlement",
+      "SETTLEMENT_AUTHORITY": "consume_verification",
+      "TERMINAL_OBLIGATION_STATE": "verified"
+    }
+  ],
+  "semanticObligation": {
+    "OBLIGATION_ID": "root",
+    "COMMITTED_ASSURANCE": "semantic_attestation",
+    "ATTESTATION_ID": "c3-o3-interpretation",
+    "SETTLEMENT_AUTHORITY": "attest_semantic_completion",
+    "TERMINAL_OBLIGATION_STATE": "attested"
+  },
+  "cardinalities": {
+    "obligations": 3,
+    "rootObligations": 1,
+    "nonRootObligations": 2,
+    "verified": 2,
+    "rootVerified": 0,
+    "nonRootVerified": 2,
+    "attested": 1,
+    "rootAttested": 1,
+    "nonRootAttested": 0,
+    "outstanding": 0
+  },
+  "syntheticPositiveReceipts": 0,
+  "manualLedgerSettlements": 0
+}

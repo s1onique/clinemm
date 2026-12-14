@@ -411,17 +411,36 @@ describe("P06R — strengthened restoration contract observation (W3.1)", () => 
 			const prior = itemId === O1 ? before.one : before.two
 			// 1. item existence
 			expect(facts.exists).toBe(true)
-			// 2. committed assurance — the KERNEL's value, not a harness constant
-			expect(facts.assurance).toBe("host_verification")
+			// 2. committed assurance — CONSERVED across restoration, and equal to the
+			// class the HOST declared at admission.
+			//
+			// ACT-CLINEMM-DEV-02A-C3 (C3, W1/W7). The predecessor asserted the
+			// literal `host_verification` here, which was a photograph of a STALE
+			// kernel artifact: that build did not know the `executable_verification`
+			// vocabulary, so its decoder silently fell back to
+			// `RequireHostVerification` for the host's declared class. With the
+			// artifact built from the committed Elm source the kernel persists the
+			// HOST-DECLARED class, so the conserved property is asserted directly:
+			// the class is the host-declared executable class AND it is unchanged by
+			// the restoration.
+			expect(facts.assurance).toBe("executable_verification")
+			expect(facts.assurance).toBe(prior.assurance)
 			// 3. committed verification condition — the ORIGINAL one, never a substitute
 			expect(facts.verificationCondition).toBe(itemId === O1 ? CONDITION_ONE : CONDITION_TWO)
 			// 4. the durable authorized oracle identity is recorded and unchanged
 			expect(facts.durableOracleDigest).not.toBeNull()
 			expect(facts.durableOracleDigest).toBe(prior.durableOracleDigest)
-			// 5. EFFECTIVE producer applicability — either the authority covers this
-			// identity, or NO producer authority was provisioned for the session at
-			// all (a distinct, recorded limitation; see the observation block).
-			expect(facts.producerApplicable || facts.producerAuthorityPresent === false).toBe(true)
+			// 5. EFFECTIVE producer applicability — REAL reachability, never a
+			// vacuous pass.
+			//
+			// ACT-CLINEMM-DEV-02A-C3 (C3, W7). `producerApplicable ||
+			// producerAuthorityPresent === false` ACCEPTS the absence of authority as
+			// evidence of reachability, so it can never establish that an activated,
+			// outstanding mandatory executable obligation has an authorized producer.
+			// The observable required here is that the authority the verification
+			// dispatch consults ANSWERS FOR THIS IDENTITY.
+			expect(facts.producerAuthorityPresent).toBe(true)
+			expect(facts.producerApplicable).toBe(true)
 			// 6. the restoration did not silently settle the commitment
 			expect(facts.state).not.toBe("verified")
 		}
@@ -520,31 +539,6 @@ describe("P06X — legitimate extension is still admitted (W3.3 positive control
 		expect(observation(sessionsDir, sessionId, O3).verificationCondition).toBe(CONDITION_THREE)
 	})
 })
-
-/**
- * Replace one durable authorization record with an UNREADABLE directory, and
- * return its original bytes.
- *
- * This is an OBSERVATION of B3, not the injection: it proves that the record the
- * interrupted activation wrote really exists on disk before the failure is
- * classified as "commitment", and it prevents the record from making the
- * subsequent restoration succeed trivially.
- */
-function breakRecord(sessionsDir: string, sessionId: string, itemId: string): string {
-	for (const name of fs.readdirSync(sessionsDir)) {
-		if (!name.endsWith(RECORD_SUFFIX)) continue
-		const scope = name.slice(0, name.length - RECORD_SUFFIX.length)
-		if (scope !== sessionId && !scope.startsWith(`${sessionId}.`)) continue
-		const authorization = readProductExecutableObligationAuthorization(sessionsDir, scope)
-		if (authorization === null || authorization.itemId !== itemId) continue
-		const file = path.join(sessionsDir, name)
-		const bytes = fs.readFileSync(file, "utf8")
-		fs.rmSync(file, { force: true })
-		fs.mkdirSync(file, { recursive: true })
-		return bytes
-	}
-	throw new Error(`no durable authorization record for ${itemId}`)
-}
 
 describe("P05B — ACTUAL B3: ledger commitment failure AFTER durable authorization (W3.4)", () => {
 	test("P05B-a: failure at the FIRST obligation position cannot yield a weakened activation", async () => {

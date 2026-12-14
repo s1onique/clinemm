@@ -123,7 +123,6 @@ import {
 import {
 	decideProductExecutableObligationRestoration,
 	productExecutableObligationContractDigest,
-	readProductExecutableObligationAuthorization,
 	readProductExecutableObligationAuthorizationState,
 	recordProductExecutableObligationAuthorization,
 } from "./product-executable-obligation-selection"
@@ -866,26 +865,93 @@ function restoredLedgerObligationPresence(
  * (`readProductExecutableObligationAuthorization`), never by re-deriving the
  * naming scheme here.
  */
-function durableAuthorizedObligationIds(sessionsDir: string, sessionId: string): string[] {
+/**
+ * ACT-CLINEMM-DEV-02A-C3 (C3, W4.4/F20) — EXACT NAMESPACE OWNERSHIP OF ONE
+ * DURABLE AUTHORIZATION RECORD.
+ *
+ * The record NAME is `${scope}${suffix}`. The canonical scopes are the bare
+ * session id (the conserved legacy singular record) and
+ * `${sessionId}.o<digest>` (one per authorized obligation, produced by
+ * `executableObligationRecordScope`).
+ *
+ * A bare `scope.startsWith(`${sessionId}.`)` test is NOT that contract: a
+ * LONGER session identity such as `${sessionId}.nested` also starts with
+ * `${sessionId}.`, so its obligations were enumerated into this session's
+ * trusted set. Measured at ENTRY by the C3 F20 witness: restoring the shorter
+ * identity was REFUSED because it "owed" an obligation that belongs to a
+ * different session's authority.
+ *
+ * Requiring the canonical per-obligation prefix AND shape (or the exact bare
+ * session id) excludes that case without re-deriving a second naming scheme:
+ * the `.o` prefix and the digest width are the incumbent generator's own.
+ */
+function ownsExecutableObligationRecordScope(sessionId: string, scope: string): boolean {
+	if (scope === sessionId) return true
+	const prefix = `${sessionId}.o`
+	if (!scope.startsWith(prefix)) return false
+	return /^[0-9a-f]{16}$/.test(scope.slice(prefix.length))
+}
+
+/**
+ * ACT-CLINEMM-DEV-02A-C3 (C3, W4.1/F18) — WHAT THE DURABLE AUTHORITY ACTUALLY
+ * SAYS ABOUT THE SESSION'S AUTHORIZED OBLIGATION SET.
+ *
+ * The predecessor collapsed every failure into `[]`, which is the value that
+ * means "this session was never authorized anything". Three different facts
+ * were therefore indistinguishable:
+ *
+ *   - `known`                    — the set was ENUMERATED. `itemIds` is the whole
+ *                                  evidence-backed set for this session;
+ *   - `enumeration_unavailable`  — the directory could not be listed. This is
+ *                                  NOT an empty set, and a caller that treats it
+ *                                  as one silently withdraws every mandatory
+ *                                  obligation the records describe;
+ *   - `record_invalid`           — a record OWNED BY THIS SESSION exists but is
+ *                                  unusable. It proves a prior authorization and
+ *                                  can never be dropped from the set, because
+ *                                  dropping it shrinks the trusted set to
+ *                                  whatever survived.
+ *
+ * The decision-grade reader is used deliberately: the narrowed
+ * `readProductExecutableObligationAuthorization` also maps "unusable" to `null`,
+ * which is exactly the conflation this type removes.
+ */
+type TWLAuthorizedObligationIdentitySet =
+	| { readonly kind: "known"; readonly itemIds: readonly string[] }
+	| { readonly kind: "enumeration_unavailable"; readonly detail: string }
+	| { readonly kind: "record_invalid"; readonly scope: string; readonly detail: string }
+
+function durableAuthorizedObligationIds(sessionsDir: string, sessionId: string): TWLAuthorizedObligationIdentitySet {
 	const suffix = ".executable-obligation-authorization.json"
 	let names: readonly string[]
 	try {
 		names = readdirSync(sessionsDir)
-	} catch {
-		return []
+	} catch (error) {
+		return {
+			kind: "enumeration_unavailable",
+			detail: error instanceof Error ? error.message : String(error),
+		}
 	}
 	const identities = new Set<string>()
 	for (const name of names) {
 		if (!name.endsWith(suffix)) continue
 		const scope = name.slice(0, name.length - suffix.length)
-		// The legacy singular record scope IS the session id; a per-obligation
-		// scope extends it. Anything else belongs to another session.
-		if (scope !== sessionId && !scope.startsWith(`${sessionId}.`)) continue
-		const authorization = readProductExecutableObligationAuthorization(sessionsDir, scope)
-		if (authorization === null) continue
-		identities.add(authorization.itemId)
+		if (!ownsExecutableObligationRecordScope(sessionId, scope)) continue
+		const state = readProductExecutableObligationAuthorizationState(sessionsDir, scope)
+		if (state.kind === "recorded") {
+			identities.add(state.authorization.itemId)
+			continue
+		}
+		if (state.kind === "invalid") {
+			// An owned record that cannot be decoded is a LOST authorization, never
+			// an authorization that never existed.
+			return { kind: "record_invalid", scope, detail: state.detail }
+		}
+		// `absent`: the name exists but the record does not resolve. That is also a
+		// lost authorization for an identity this session owns.
+		return { kind: "record_invalid", scope, detail: "the named record does not resolve to an authorization" }
 	}
-	return [...identities].sort()
+	return { kind: "known", itemIds: [...identities].sort() }
 }
 
 /**
@@ -4275,6 +4341,27 @@ export async function attachTaskWorkLedgerForStartedSession(
 		// session is never affected.
 		if (expected) {
 			const coveredByThisActivation = new Set(executableVerificationAdmissions.map((admission) => admission.itemId))
+			// ACT-CLINEMM-DEV-02A-C3 (C3, W4.1/F18) — AN UNREADABLE OR USABLE-BUT-
+			// UNDECODABLE AUTHORITY IS NOT AN ABSENT AUTHORITY.
+			//
+			// The durable set is the ONLY durable evidence of what this session was
+			// ever authorized to execute. When it cannot be ESTABLISHED — the
+			// directory cannot be listed, or a record this session owns cannot be
+			// decoded — the complete intended authority is unknown, so activation
+			// must refuse rather than proceed against whatever subset happened to
+			// resolve. Refusing is the bounded, completion-blocking response: the
+			// ledger stays exactly as it is and no obligation is withdrawn.
+			const durableSet = durableAuthorizedObligationIds(sessionsDir, sessionId)
+			if (durableSet.kind !== "known") {
+				requirement.set(sessionId, {
+					required: true,
+					reason: TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER,
+				})
+				Logger.error(
+					`[TWL] refusing to admit session ${sessionId}: its durable executable authorization set cannot be established (${durableSet.kind}: ${durableSet.detail}); an unavailable or unusable authority is not an absent authority, so the session must be restored with a readable authorization set`,
+				)
+				return null
+			}
 			// A durable authorization record exists ONLY because a host-authorized
 			// executable obligation was admitted for that identity, so an uncovered
 			// record is an obligation the host DEMANDED and this activation cannot
@@ -4282,9 +4369,7 @@ export async function attachTaskWorkLedgerForStartedSession(
 			// the item into the ledger. B3 leaves exactly that shape (record written,
 			// item never committed), and treating it as "not owed" because the item
 			// is absent would turn a failed commit into a silent withdrawal.
-			const uncoveredMandatoryObligations = durableAuthorizedObligationIds(sessionsDir, sessionId).filter(
-				(itemId) => !coveredByThisActivation.has(itemId),
-			)
+			const uncoveredMandatoryObligations = durableSet.itemIds.filter((itemId) => !coveredByThisActivation.has(itemId))
 			if (uncoveredMandatoryObligations.length > 0) {
 				requirement.set(sessionId, {
 					required: true,

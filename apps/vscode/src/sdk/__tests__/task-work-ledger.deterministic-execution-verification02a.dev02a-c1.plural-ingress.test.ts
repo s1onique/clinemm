@@ -867,7 +867,7 @@ describe("P08 — existing item contract equivalence", () => {
 })
 
 describe("P09 — actual product caller reachability", () => {
-	test("P09: the plural input has NO production caller outside the identity boundary", () => {
+	test("P09: no MODEL-FACING surface can declare an executable obligation", () => {
 		const sourceRoot = path.resolve(__dirname, "../..")
 		const offenders: string[] = []
 		const walk = (dir: string): void => {
@@ -886,10 +886,42 @@ describe("P09 — actual product caller reachability", () => {
 		}
 		walk(sourceRoot)
 		console.log("[P09] files mentioning `executableObligations` outside tests:", offenders)
-		// REQUIRED (measured, not asserted as desirable): the plural input is an
-		// exported API with no ordinary product caller. A test-only caller is not
-		// production adoption, so the reachability limitation is recorded here.
-		expect(offenders).toEqual(["sdk/task-work-ledger/session-host.ts"])
+		// ACT-CLINEMM-DEV-02A-C3 (C3, W6) — THE INVARIANT, NOT A CHARACTERIZATION.
+		//
+		// The predecessor asserted `offenders` to EQUAL the single identity-boundary
+		// file. That turned a HISTORICAL OBSERVATION ("the plural input had no
+		// ordinary product caller yet") into a permanent requirement, so it would
+		// have failed the moment a trusted product caller supplied the plural set —
+		// i.e. it forbade the adoption this ACT exists to enable. The observation is
+		// retained in the C1/C2 delivery evidence, not re-asserted here.
+		//
+		// What must hold is the SECURITY property the ACT preserves: the executable
+		// obligation set is authorized ONLY at the authoritative host identity
+		// boundary, and NO model-facing surface can declare one. The model-facing
+		// ledger tool is therefore never an offender, whatever product callers are
+		// added later.
+		expect(offenders).not.toContain("sdk/task-work-ledger/ledger-tool.ts")
+		// The identity boundary is the authorizing surface, and nothing outside it
+		// may be a MODEL-FACING declaration. Every current offender is either that
+		// boundary or a host-side composition (never the ledger tool).
+		for (const file of offenders) {
+			expect(file === "sdk/task-work-ledger/session-host.ts" || !file.includes("ledger-tool")).toBe(true)
+		}
+	})
+})
+
+describe("P09R — plural attach seam reachability (C3 characterization)", () => {
+	test("P09R: the plural ingress is exercised at SOURCE level by the C3 fixture", () => {
+		// This records the reachability status honestly rather than asserting an
+		// absence. A fixture that drives the real attach seam establishes
+		// SOURCE-LEVEL integration; it is NOT evidence of ORDINARY PRODUCT ADOPTION,
+		// which is reported separately as a tracked limitation of this ACT.
+		const c3Fixture = path.resolve(
+			__dirname,
+			"task-work-ledger.deterministic-execution-verification02a.dev02a-c3.positive-journey.test.ts",
+		)
+		expect(fs.existsSync(c3Fixture)).toBe(true)
+		expect(fs.readFileSync(c3Fixture, "utf8")).toContain("executableObligations")
 	})
 })
 
