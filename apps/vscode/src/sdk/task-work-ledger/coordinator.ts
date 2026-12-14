@@ -69,11 +69,9 @@ import {
 	verifyItemContract,
 } from "./host-verification"
 import { resolveTaskWorkLedgerKernelPath } from "./kernel-path"
+import type { TWLLocalQualificationReceipt } from "./local-working-copy-qualification"
 import { bindObligationVerification } from "./obligation-verification-binding"
-import {
-	runBoundObligationQualification,
-	settleObligationFromExecutableEvidence,
-} from "./obligation-verification-settlement"
+import { runBoundObligationQualification, settleObligationFromExecutableEvidence } from "./obligation-verification-settlement"
 import {
 	countReceiptCredits,
 	decideTwlRenewal,
@@ -97,6 +95,24 @@ export { snapshotValid, TWLIdentityError, TWLReconciliationRequiredError } from 
  */
 function sameSnapshot(a: TWLSnapshotJson, b: TWLSnapshotJson): boolean {
 	return JSON.stringify(a) === JSON.stringify(b)
+}
+
+/**
+ * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1-A1 (A1, W2) — WHAT MAY
+ * BE PRESENTED AS EXECUTED-CHECK EVIDENCE.
+ *
+ * A receipt is an EXECUTED observation only when the incumbent producer really
+ * launched a child process, observed its terminal state, and the check itself
+ * reached a verdict. Everything else — an unavailable substrate, an unlaunchable
+ * executable, a dirty or unsupported subject, a subject that moved while the
+ * check ran — carries NO qualification authority and must never be recorded as
+ * an executed predicate failure or given a fabricated invocation identity.
+ */
+const EXECUTED_CHECK_OUTCOMES: ReadonlySet<string> = new Set(["pass", "fail", "timeout", "cancelled"])
+
+function isExecutedCheckObservation(receipt: TWLLocalQualificationReceipt): boolean {
+	if (receipt.commandJobId === null || receipt.terminalState === null) return false
+	return EXECUTED_CHECK_OUTCOMES.has(receipt.outcome)
 }
 
 /**
@@ -1477,11 +1493,30 @@ export class TaskWorkLedgerCoordinator {
 			return refuse(`executable_check_not_authorized:${itemId}`)
 		}
 
-		// The request is a KERNEL transition: the host never fabricates the
-		// request identity the binding reads.
-		const requested = await this.requestVerification(itemId)
-		if (requested.kind === "refused" || requested.kind === "commit_failed") {
-			return requested
+		// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1-A1 (A1, W1).
+		//
+		// AN OUTSTANDING REQUEST IS REUSED, NEVER REOPENED.
+		//
+		// The kernel makes `request_verification` ineligible for an item that is
+		// already `awaiting_verification` (`ItemNotEligible`), and it deliberately
+		// KEEPS an `unavailable` request outstanding. A dispatch that always
+		// requested afresh therefore turned every refused attempt into a
+		// PERMANENT dead end: the item waited for a verdict no host observation
+		// could ever deliver, and the model could not repair the implementation it
+		// had been told to repair.
+		//
+		// Reusing the request the kernel already committed is the INCUMBENT
+		// request-resolution mechanism. No second request state machine is
+		// introduced, the binding still reads `pendingRequestRevision` from
+		// committed state, and a receipt can still only answer the exact request
+		// the kernel committed.
+		if (this.outstandingExecutableRequestRevision(itemId) === null) {
+			// The request is a KERNEL transition: the host never fabricates the
+			// request identity the binding reads.
+			const requested = await this.requestVerification(itemId)
+			if (requested.kind === "refused" || requested.kind === "commit_failed") {
+				return requested
+			}
 		}
 
 		const bindingOutcome = bindObligationVerification({
@@ -1493,29 +1528,67 @@ export class TaskWorkLedgerCoordinator {
 			check,
 		})
 		if (bindingOutcome.kind === "refused") {
-			return refuse(`executable_binding_refused:${bindingOutcome.reason}`)
+			// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1-A1 (A1, W1/W2).
+			//
+			// NOTHING WAS EXECUTED, SO NOTHING IS RECORDED.
+			//
+			// The committed request is left OUTSTANDING and the item stays
+			// `awaiting_verification`. That is the truth — the obligation has no
+			// executed evidence — and it is RECOVERABLE, because the next attempt
+			// reuses the same request instead of being refused as ineligible.
+			//
+			// The predecessor recorded an `executed_check`/`unverified` receipt
+			// here, which presented an unavailable verifier as a FAILED EXECUTED
+			// PREDICATE and consumed the request on the strength of nothing.
+			return this.refuseUnobservedExecutableVerification(itemId, `executable_binding_refused:${bindingOutcome.reason}`)
 		}
 
-		const receipt = await runBoundObligationQualification({
-			binding: bindingOutcome.binding,
-			manager: authority.manager,
-			workspaceRoot: authority.workspaceRoot,
-		})
-		// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1 (DEV-02-C1, W4).
-		//
-		// A GENUINE FAIL IS RECORDED TRUTHFULLY AND STAYS REPAIRABLE.
-		//
-		// The incumbent kernel distinguishes `verified` from `unverified`, and
-		// `unverified` returns the item to `in_progress` with its request
-		// consumed. Refusing before the kernel transition would leave the request
-		// OPEN forever: the item would sit in `awaiting_verification`, a second
-		// `request_verification` would be refused as already outstanding, and the
-		// model could not repair the implementation it was told to repair. This is
-		// the SAME transition the artifact route uses for an unmet condition, and
-		// it grants NO credit.
+		let receipt: TWLLocalQualificationReceipt
+		try {
+			receipt = await runBoundObligationQualification({
+				binding: bindingOutcome.binding,
+				manager: authority.manager,
+				workspaceRoot: authority.workspaceRoot,
+			})
+		} catch (error) {
+			// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1-A1 (A1, W1).
+			//
+			// A THROWING PRODUCER MUST NOT STRAND THE REQUEST.
+			//
+			// No invocation identity was obtained, so no executed evidence is
+			// recorded and no fabricated receipt id is minted. The committed
+			// request stays outstanding and the next attempt reuses it.
+			const message = error instanceof Error ? error.message : String(error)
+			return this.refuseUnobservedExecutableVerification(itemId, `executable_producer_failed:${message}`)
+		}
 		if (receipt.outcome !== "pass") {
+			// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1-A1 (A1, W2).
+			//
+			// ONLY A REAL, COMPLETED EXECUTION MAY PRODUCE EXECUTED-CHECK
+			// EVIDENCE.
+			//
+			// An unavailable substrate, an unlaunchable executable, a dirty or
+			// unobservable subject, and a subject that moved while the check ran
+			// are NOT failed predicates: they carry NO qualification authority, so
+			// they record NO receipt at all (and therefore no fabricated
+			// invocation identity). The item stays `awaiting_verification` with its
+			// request outstanding, which is both truthful and recoverable.
+			if (!isExecutedCheckObservation(receipt)) {
+				const cause = receipt.refusalReason ?? receipt.outcome
+				return this.refuseUnobservedExecutableVerification(itemId, `executable_evidence_unavailable:${cause}`)
+			}
+			// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1 (DEV-02-C1, W4).
+			//
+			// A GENUINE EXECUTED FAIL IS RECORDED TRUTHFULLY AND STAYS REPAIRABLE.
+			//
+			// The incumbent kernel distinguishes `verified` from `unverified`, and
+			// `unverified` returns the item to `in_progress` with its request
+			// consumed. Refusing before the kernel transition would leave the
+			// request open with no observation recorded. This is the SAME
+			// transition the artifact route uses for an unmet condition, and it
+			// grants NO credit. The receipt id is the REAL invocation identity.
 			const requestRevision = bindingOutcome.binding.requestRevision
-			const receiptId = `executable-evidence:${receipt.commandJobId ?? "unobserved"}`
+			const receiptId = `executable-evidence:${receipt.commandJobId}`
 			const recorded = await this.consumeVerification(
 				itemId,
 				receiptId,
@@ -1547,9 +1620,55 @@ export class TaskWorkLedgerCoordinator {
 			}
 			return settlement.outcome
 		}
-		return refuse(
+		// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1-A1 (A1, W1).
+		//
+		// A REFUSED SETTLEMENT CONSUMES NOTHING.
+		//
+		// The execution happened but may not dispose of this obligation (stale
+		// subject, foreign workspace, superseded request, substituted predicate),
+		// so no receipt is recorded and no credit is granted. The committed
+		// request stays outstanding and the next attempt reuses it: the item is
+		// recoverable rather than stranded.
+		return this.refuseUnobservedExecutableVerification(
+			itemId,
 			`executable_verification_refused:${settlement.reason}${settlement.detail === undefined ? "" : `:${settlement.detail}`}`,
 		)
+	}
+
+	/**
+	 * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1-A1 (A1, W1) — THE
+	 * REQUEST IDENTITY THIS ITEM IS ALREADY WAITING ON, OR `null`.
+	 *
+	 * An item that is `awaiting_verification` with a committed request cannot
+	 * issue another request (the kernel refuses `ItemNotEligible`), so a dispatch
+	 * that always requested afresh stranded every refused attempt. This reads the
+	 * kernel's OWN outstanding request so the route can resolve it instead.
+	 */
+	private outstandingExecutableRequestRevision(itemId: string): number | null {
+		const item = this.committed.items.find((candidate) => candidate.itemId === itemId)
+		if (item === undefined) return null
+		if (item.assuranceRequirement !== TWL_ASSURANCE_EXECUTABLE_VERIFICATION) return null
+		if (item.state !== "awaiting_verification") return null
+		return typeof item.pendingRequestRevision === "number" ? item.pendingRequestRevision : null
+	}
+
+	/**
+	 * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1-A1 (A1, W1/W2) —
+	 * REFUSE AN ATTEMPT THAT PRODUCED NO QUALIFICATION AUTHORITY.
+	 *
+	 * It records NO receipt (so nothing can be read as an executed observation),
+	 * grants NO credit, and leaves the committed request outstanding so the item
+	 * remains recoverable. The cause is retained as FEEDBACK only, exactly like
+	 * the incumbent `lastObservation` discipline.
+	 */
+	private refuseUnobservedExecutableVerification(itemId: string, cause: string): TWLOpOutcome {
+		this.lastObservation = { itemId, verdict: "unavailable", cause, receiptId: "" }
+		return {
+			kind: "refused",
+			violation: cause,
+			model: this.committed,
+			projection: this.projection,
+		}
 	}
 
 	// -- internals ----------------------------------------------------------
