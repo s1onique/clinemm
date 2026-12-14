@@ -19,6 +19,8 @@
  * the input model unchanged) and reports the kernel's violation label.
  */
 
+import { createHash } from "node:crypto"
+import { realpathSync } from "node:fs"
 import type {
 	TWLAllocationShadowContext,
 	HepTwlAllocationShadowObservation as TWLAllocationShadowObservation,
@@ -1329,17 +1331,62 @@ export class TaskWorkLedgerCoordinator {
 			// not trusted current applicability: requalification is required.
 			return "session_restored_without_evidence_authority"
 		}
-		const authority = this.executableVerification
-		if (authority === undefined) return "executable_verification_unavailable"
-		const check = authority.checkFor(itemId)
-		if (check === null) return "authorized_check_unavailable"
-		if (check.definitionDigest !== applied.predicateDefinitionDigest) {
-			// The authorized predicate itself changed: the earlier pass is
-			// evidence for a DIFFERENT predicate, not for this one.
-			return "authorized_predicate_changed"
+		// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-03-C1 (DEV-03-C1, W3):
+		// THE RECORD MUST BELONG TO THIS LIFECYCLE, THIS OBLIGATION AND AN ACTUAL
+		// RECEIPT.
+		//
+		// The registry is process-global and keyed by task and item only, so
+		// without these checks a record produced by a DIFFERENT session that
+		// happened to carry the same identity, or a settlement that produced no
+		// receipt at all, would be read as current authority for this obligation.
+		if (applied.sessionId !== this.committed.sessionId) return "foreign_session_evidence"
+		if (applied.taskId !== this.committed.taskId || applied.itemId !== itemId) {
+			return "foreign_obligation_evidence"
 		}
-		if (!hasAuthorizedLocalCheckCapability(check)) return "authorized_check_unavailable"
-		const live = observeLocalSourceSubject(authority.workspaceRoot, check.relevantPaths)
+		if (typeof applied.receiptId !== "string" || applied.receiptId.length === 0) {
+			return "settlement_receipt_missing"
+		}
+		// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-03-C1 (DEV-03-C1, W3):
+		// CURRENT APPLICABILITY IS RE-ESTABLISHED FROM THE SETTLEMENT'S OWN
+		// OBSERVATION CONTEXT.
+		//
+		// A settlement produced through a host-authorized BINDING records the
+		// working copy it was authorized against and the authorized check's
+		// relevant inputs. That record is in-process only and is never serialised,
+		// so it IS the trusted evidence identity — a restored session has none and
+		// therefore still fails closed (see the `applied === null` branch above).
+		//
+		// Requiring a coordinator-level authority object here instead would
+		// discard a genuine settlement the host itself just produced through the
+		// binding route, which is the route the incumbent DEV-02 seam uses.
+		let liveWorkspaceDigest: string
+		try {
+			liveWorkspaceDigest = `sha256:${createHash("sha256").update(realpathSync(applied.workspaceRoot)).digest("hex")}`
+		} catch {
+			return "workspace_unobservable"
+		}
+		if (liveWorkspaceDigest !== applied.workspaceRootDigest) return "workspace_mismatch"
+		const authority = this.executableVerification
+		if (authority !== undefined) {
+			const check = authority.checkFor(itemId)
+			if (check === null) return "authorized_check_unavailable"
+			if (check.definitionDigest !== applied.predicateDefinitionDigest) {
+				// The authorized predicate itself changed: the earlier pass is
+				// evidence for a DIFFERENT predicate, not for this one.
+				return "authorized_predicate_changed"
+			}
+			if (!hasAuthorizedLocalCheckCapability(check)) return "authorized_check_unavailable"
+			// The CURRENT authority's working copy must be the settlement's own,
+			// so a foreign checkout cannot inherit applicability.
+			let authorityRootDigest: string
+			try {
+				authorityRootDigest = `sha256:${createHash("sha256").update(realpathSync(authority.workspaceRoot)).digest("hex")}`
+			} catch {
+				return "workspace_unobservable"
+			}
+			if (authorityRootDigest !== applied.workspaceRootDigest) return "workspace_mismatch"
+		}
+		const live = observeLocalSourceSubject(applied.workspaceRoot, applied.relevantPaths)
 		if (
 			live === null ||
 			live.unsupportedIndexState !== null ||
@@ -1368,20 +1415,28 @@ export class TaskWorkLedgerCoordinator {
 	 * idempotent and cheap on the ordinary path.
 	 */
 	private async reconcileCurrentEvidenceApplicability(): Promise<void> {
-		// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-03 (DEV-03, W3): NO
-		// AUTHORITY, NO APPLICABILITY CONTRACT.
+		// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-03-C1 (DEV-03-C1, W1):
+		// THE DISCRIMINATOR IS THE COMMITTED OBLIGATION, NOT THE CONFIGURED
+		// AUTHORITY.
 		//
-		// This reconciliation establishes whether CURRENT evidence still applies
-		// by re-observing the subject through the task's executable-verification
-		// authority. A coordinator with NO such authority configured has no
-		// contract to compare against, and it cannot observe whether anything
-		// moved: withdrawing credit there would be an uninformed decision about a
-		// settlement that some other host path produced. So the guard is INACTIVE
-		// for such a task and the incumbent behaviour is conserved exactly.
+		// DEV-03 returned early whenever no executable-verification authority was
+		// configured, which conflated two DIFFERENT situations:
 		//
-		// When the authority IS configured, every lapse branch below fails
-		// closed — including the absence of an in-process settlement record.
-		if (this.executableVerification === undefined) return
+		//   - an ORDINARY task with no executable obligations owes no
+		//     applicability contract at all and must keep the incumbent behaviour
+		//     exactly;
+		//   - an obligation whose COMMITTED assurance class REQUIRES executable
+		//     evidence, whose authority has since disappeared (a restored
+		//     session, a host that no longer provisions the check), still owes
+		//     that contract and cannot satisfy it, so its current credit must be
+		//     withdrawn.
+		//
+		// The loop below already discriminates on
+		// `TWL_ASSURANCE_EXECUTABLE_VERIFICATION`, which is exactly the first
+		// situation's exclusion, so the early return added no protection there.
+		// Missing authority is a LAPSE, not an exemption: the lapse function fails
+		// closed for it, and a settlement that was never observed in THIS process
+		// is never trusted current authority.
 		for (const item of this.committed.items) {
 			if (item.assuranceRequirement !== TWL_ASSURANCE_EXECUTABLE_VERIFICATION) continue
 			if (item.state !== "verified") continue

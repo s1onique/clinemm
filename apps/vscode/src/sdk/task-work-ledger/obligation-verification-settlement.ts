@@ -253,6 +253,15 @@ export async function settleObligationFromExecutableEvidence(
 		Object.freeze({
 			taskId: input.binding.taskId,
 			itemId: input.binding.itemId,
+			// DEV-03-C1 (W3): the record names the OWNING lifecycle and the ACTUAL
+			// receipt, so a process-global read cannot transfer authority between
+			// sessions or rest on a settlement that produced no receipt.
+			sessionId: input.binding.sessionId,
+			receiptId,
+			// The settlement's OWN observation context, so current applicability
+			// can be re-established without a coordinator-level authority.
+			workspaceRoot: input.binding.workspaceRoot,
+			relevantPaths: [...check.relevantPaths],
 			subjectDigest: input.binding.subjectDigest,
 			workspaceRootDigest: input.binding.workspaceRootDigest,
 			predicateDefinitionDigest: input.binding.predicateDefinitionDigest,
@@ -281,6 +290,38 @@ export async function settleObligationFromExecutableEvidence(
 export interface TWLAppliedEvidenceSubject {
 	readonly taskId: string
 	readonly itemId: string
+	/**
+	 * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-03-C1 (DEV-03-C1, W3) — the
+	 * OWNING session lifecycle this settlement was produced in.
+	 *
+	 * The registry is process-global, so without this the record for one session
+	 * could be read as current authority for another that carries the same task
+	 * and item identity.
+	 */
+	readonly sessionId: string
+	/**
+	 * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-03-C1 (DEV-03-C1, W3) — the
+	 * ACTUAL receipt the successful settlement was bound to.
+	 *
+	 * Applicability is a property of a RECEIPT, not of an item: a settlement that
+	 * produced no receipt establishes nothing that later work may rely on.
+	 */
+	readonly receiptId: string
+	/**
+	 * The working copy the binding was AUTHORIZED against (its realpath).
+	 *
+	 * Recorded so current applicability can be re-established from the
+	 * settlement's OWN observation context. A host-authorized binding produces a
+	 * trusted in-process record (never serialised), and that record — not a
+	 * coordinator-level authority object — is what keeps the settlement
+	 * re-observable.
+	 */
+	readonly workspaceRoot: string
+	/**
+	 * The authorized check's relevant inputs, so the subject can be re-observed
+	 * without a new authority being configured for this task.
+	 */
+	readonly relevantPaths: readonly string[]
 	/** The source subject digest the settling execution was bound to. */
 	readonly subjectDigest: string
 	/** The working copy the binding was authorized against. */
