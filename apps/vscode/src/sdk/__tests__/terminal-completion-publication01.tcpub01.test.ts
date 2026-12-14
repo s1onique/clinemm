@@ -77,7 +77,7 @@ const SESSION = "1797242474061_m1c82"
 const SUMMARY = "TODC-01-C1 final report: the drain invariant is qualified."
 
 const agentEvent = (event: Record<string, unknown>): CoreSessionEvent =>
-	({ type: "agent_event", payload: { sessionId: SESSION, event } }) as CoreSessionEvent
+	({ type: "agent_event", payload: { sessionId: SESSION, event } }) as unknown as CoreSessionEvent
 
 /**
  * The production live store: `appendAndEmit` with the production
@@ -238,6 +238,32 @@ interface CoordinatorHarness {
 	coordinator: SdkSessionEventCoordinator
 	storedRows: Row[]
 	completionCommitCount: () => number
+	/**
+	 * The INCUMBENT BCB01 authority predicates, mutable so a witness can make
+	 * an obligation genuinely arrive/disappear through the production
+	 * providers rather than by injecting barrier state.
+	 */
+	gates: {
+		unconsumed: number
+		pendingPrompts: number
+		ownedJobsRunning: number
+		/** Authoritative containment classification, exactly as SdkController wires it. */
+		jobStates: Record<string, string>
+		jobOwners: Record<string, string | undefined>
+		/** The Elm completion-authority verdict for the next consult. */
+		elmHold: boolean
+	}
+	/** Every actual publication operation the coordinator performed. */
+	publications: {
+		appends: number
+		hookUpdates: number
+		appendedRows: Row[][]
+		hookRows: Row[]
+	}
+	/** Every terminal-phase write, in order, with its production writer id. */
+	phaseWrites: { phase: string; writerId: string }[]
+	currentPhase: () => string | undefined
+	setRunningCalls: boolean[]
 }
 
 /**
@@ -251,6 +277,22 @@ function makeCoordinatorHarness(): CoordinatorHarness {
 	const translatorState = new MessageTranslatorState(minter)
 	const storedRows: Row[] = []
 	let completionCommitCount = 0
+	const gates: CoordinatorHarness["gates"] = {
+		unconsumed: 0,
+		pendingPrompts: 0,
+		ownedJobsRunning: 0,
+		jobStates: {},
+		jobOwners: {},
+		elmHold: false,
+	}
+	const publications: CoordinatorHarness["publications"] = {
+		appends: 0,
+		hookUpdates: 0,
+		appendedRows: [],
+		hookRows: [],
+	}
+	const phaseWrites: CoordinatorHarness["phaseWrites"] = []
+	const setRunningCalls: boolean[] = []
 
 	const coordinator = new SdkSessionEventCoordinator({
 		messageTranslatorState: translatorState,
@@ -262,13 +304,19 @@ function makeCoordinatorHarness(): CoordinatorHarness {
 				startResult: { sessionId: SESSION },
 				isRunning: true,
 			}),
-			setRunning: vi.fn(),
+			setRunning: ((running: boolean) => {
+				setRunningCalls.push(running)
+			}) as never,
 		},
 		messages: {
 			appendAndEmit: ((messages: Row[]) => {
+				publications.appends += 1
+				publications.appendedRows.push(messages.map((m) => ({ ...m })))
 				upsert(storedRows, messages)
 			}) as never,
 			emitHookMessage: ((message: Row) => {
+				publications.hookUpdates += 1
+				publications.hookRows.push({ ...message })
 				upsert(storedRows, [message])
 			}) as never,
 		},
@@ -276,6 +324,7 @@ function makeCoordinatorHarness(): CoordinatorHarness {
 		getTask: () => ({ taskId: "task-tcpub01" }) as never,
 		postStateToWebview: vi.fn().mockResolvedValue(undefined),
 		setTurnPhase: ((phase: string, anchorTs: number, writerId: string) => {
+			phaseWrites.push({ phase, writerId })
 			if (phase === "completed") {
 				completionCommitCount += 1
 			}
@@ -283,16 +332,33 @@ function makeCoordinatorHarness(): CoordinatorHarness {
 		}) as NonNullable<SdkSessionEventCoordinatorOptions["setTurnPhase"]>,
 		getTurnPhase: () => tracker.currentPhase,
 		translateSessionEvent,
-		getElmCompletionAuthorityDecision: () => ({ kind: "authorize", reason: "tcpub01-test-authorize" }),
-		hasRunningBackgroundJobForOwner: () => false,
-		getUnconsumedOwnedTerminalResultCount: () => 0,
-		getPendingPromptCount: () => ({ available: true as const, count: 0 }),
+		getElmCompletionAuthorityDecision: () =>
+			gates.elmHold
+				? ({ kind: "hold", reason: "tcpub01-test-hold", holdReasons: ["tcpub01-test-hold"] } as const)
+				: ({ kind: "authorize", reason: "tcpub01-test-authorize" } as const),
+		// The authoritative containment inputs, wired exactly as SdkController
+		// wires them — the same owner-scoped classifier the completion
+		// authority consults at both the C10 and the deferred-commit boundary.
+		getBackgroundCommandJobStates: () => gates.jobStates,
+		getBackgroundCommandJobOwners: () => gates.jobOwners,
+		hasRunningBackgroundJobForOwner: () => gates.ownedJobsRunning > 0,
+		getUnconsumedOwnedTerminalResultCount: () => gates.unconsumed,
+		getPendingPromptCount: () => ({ available: true as const, count: gates.pendingPrompts }),
 		getActiveNotifyCount: () => 0,
 		hasActiveNotify: () => false,
 		getLaunchedBackgroundJobIds: () => [],
 	} as unknown as SdkSessionEventCoordinatorOptions)
 
-	return { coordinator, storedRows, completionCommitCount: () => completionCommitCount }
+	return {
+		coordinator,
+		storedRows,
+		completionCommitCount: () => completionCommitCount,
+		gates,
+		publications,
+		phaseWrites,
+		currentPhase: () => tracker.currentPhase,
+		setRunningCalls,
+	}
 }
 
 describe("TODC-01-C1 W3 — a COMMIT must finalize the live completion row", () => {
@@ -321,5 +387,254 @@ describe("TODC-01-C1 W3 — a COMMIT must finalize the live completion row", () 
 		// neither discards it nor manufactures a successful completion.
 		expect(completions[0].partial).toBe(true)
 		expect(completions[0].isAuthoritativelyCompletedResult).toBeUndefined()
+	})
+})
+
+// ───────────────────────────────────────────────────────────────────────
+// W1 — the MISSING committed transition: a deferred completion that is
+// legitimately released by the incumbent barrier and then COMMITS.
+//
+// The trajectory is driven entirely through production seams:
+//   * the completion payload arrives as a real `content_start` event (the
+//     translator sets `attemptCompletionSeen` itself — nothing here sets a
+//     terminal-response marker by hand);
+//   * the deferral is registered by the C10 barrier's OWN hold branch,
+//     because the incumbent BCB01 predicate reports an owned terminal result
+//     the model has not observed yet;
+//   * the release is the incumbent `reevaluateDeferredCompletionBarrier`.
+// ───────────────────────────────────────────────────────────────────────
+
+const completionRows = (rows: readonly Row[]): Row[] => rows.filter((row) => row.say === "completion_result")
+
+describe("TODC-01-C1-A1 W1 — deferred completion: authority, phase and publication", () => {
+	it("R1 — a DEFERRED completion that later COMMITS publishes a FINALIZED authoritative row", async () => {
+		const harness = makeCoordinatorHarness()
+
+		// 1. Completion payload submitted. The translator publishes the
+		//    PARTIAL placeholder at `content_start`; that is the production
+		//    behaviour D5 already pins, and it is NOT manufactured here.
+		await harness.coordinator.handleSessionEvent(agentEvent(assistantText()))
+		await harness.coordinator.handleSessionEvent(agentEvent(completionStart()))
+
+		const beforeDeferral = completionRows(harness.storedRows)
+		expect(beforeDeferral).toHaveLength(1)
+		expect(beforeDeferral[0].text).toBe(SUMMARY)
+		expect(beforeDeferral[0].partial).toBe(true)
+
+		// 2. Completion legitimately DEFERRED. An owned terminal result exists
+		//    that the model has not observed yet, so the C10 publication filter
+		//    applies to the FINALIZED row the completion tool now emits.
+		harness.gates.unconsumed = 1
+		await harness.coordinator.handleSessionEvent(agentEvent(completionEnd()))
+
+		// The finalized row never reached the live store: the filter removed it.
+		const afterEnd = completionRows(harness.storedRows)
+		expect(afterEnd).toHaveLength(1)
+		expect(afterEnd[0].partial).toBe(true)
+
+		// 3. The turn-end completion attempt is HELD by the barrier's own
+		//    registration branch (deferred, not accepted, not refused).
+		await harness.coordinator.handleSessionEvent(agentEvent(done("completed")))
+
+		// Exact completion-attempt identity.
+		const barrier = harness.coordinator.getCurrentDeferredCompletionBarrier()
+		expect(barrier?.sessionId).toBe(SESSION)
+		expect(barrier?.taskId).toBe("task-tcpub01")
+		expect(harness.completionCommitCount()).toBe(0)
+		expect(harness.currentPhase()).not.toBe("completed")
+
+		// 4. The held obligation resolves (the terminal fact is observed). The
+		//    INCUMBENT release path re-evaluates the barrier.
+		harness.gates.unconsumed = 0
+		await harness.coordinator.reevaluateDeferredCompletionBarrier()
+
+		// 5. Authority AUTHORIZED the completion: exactly one semantic
+		//    completion commit, written by the production deferred writer.
+		expect(harness.completionCommitCount()).toBe(1)
+		expect(harness.currentPhase()).toBe("completed")
+		expect(harness.phaseWrites.at(-1)?.writerId).toBe("session-event-turn-complete-completed")
+		expect(harness.coordinator.getCurrentDeferredCompletionBarrier()).toBeUndefined()
+
+		// 6. The published row. The completion COMMITTED, so the accepted
+		//    payload must present as a FINALIZED authoritative row — exactly
+		//    the semantics the restored projection already gives it (D5-R).
+		const published = completionRows(harness.storedRows)
+		expect(published).toHaveLength(1)
+		expect(published[0].text).toBe(SUMMARY)
+		expect(published[0].partial).toBe(false)
+		expect(published[0].isAuthoritativelyCompletedResult).toBe(true)
+	})
+})
+
+// ───────────────────────────────────────────────────────────────────────
+// W2 — containment and recoverability discriminator.
+//
+// All three arms are driven through the INCUMBENT completion authority only:
+// the C10 hold predicate, the owner-scoped containment classifier
+// (`getBackgroundCommandJobStates` / `getBackgroundCommandJobOwners`, wired
+// exactly as SdkController wires them) and `reevaluateDeferredCompletionBarrier`.
+// ───────────────────────────────────────────────────────────────────────
+describe("TODC-01-C1-A1 W2 — containment and recoverability", () => {
+	const OWN_JOB = "J-c1a1-containment"
+
+	it("W2-A — an observable but NOT-yet-observed terminal result DEFERS completion", async () => {
+		const harness = makeCoordinatorHarness()
+		await harness.coordinator.handleSessionEvent(agentEvent(completionStart()))
+
+		harness.gates.unconsumed = 1
+		await harness.coordinator.handleSessionEvent(agentEvent(completionEnd()))
+		await harness.coordinator.handleSessionEvent(agentEvent(done("completed")))
+
+		// Deferred by the held-obligation conjunct, not refused.
+		expect(harness.completionCommitCount()).toBe(0)
+		expect(harness.coordinator.getCurrentDeferredCompletionBarrier()).toBeDefined()
+
+		// The fact becomes OBSERVED → the incumbent release authorizes it.
+		harness.gates.unconsumed = 0
+		await harness.coordinator.reevaluateDeferredCompletionBarrier()
+
+		expect(harness.completionCommitCount()).toBe(1)
+		expect(harness.currentPhase()).toBe("completed")
+	})
+
+	it("W2-B — an already-observed result with UNRESOLVED containment cannot be released by observation", async () => {
+		const harness = makeCoordinatorHarness()
+		await harness.coordinator.handleSessionEvent(agentEvent(completionStart()))
+
+		// The terminal result was already observed (nothing left to observe) …
+		harness.gates.unconsumed = 0
+		await harness.coordinator.handleSessionEvent(agentEvent(completionEnd()))
+
+		// … but the process group was NEVER proven gone.
+		harness.gates.jobStates = { [OWN_JOB]: "containment_failed" }
+		harness.gates.jobOwners = { [OWN_JOB]: SESSION }
+
+		await harness.coordinator.handleSessionEvent(agentEvent(done("completed")))
+		expect(harness.completionCommitCount()).toBe(0)
+		expect(harness.coordinator.getCurrentDeferredCompletionBarrier()).toBeDefined()
+
+		// The runtime can re-prescribe observation as often as it likes: the
+		// guard is NOT an observation obligation, so no amount of re-evaluation
+		// resolves it. This is the honest discriminator for arm B.
+		for (let attempt = 0; attempt < 3; attempt += 1) {
+			await harness.coordinator.reevaluateDeferredCompletionBarrier()
+		}
+		expect(harness.completionCommitCount()).toBe(0)
+		expect(harness.currentPhase()).not.toBe("completed")
+		// The unresolved containment authority is CONSERVED, never silently
+		// removed by termination or by repeated re-evaluation.
+		expect(harness.coordinator.getCurrentDeferredCompletionBarrier()).toBeDefined()
+		// And the accepted payload is not presented as an authoritative result.
+		const rows = completionRows(harness.storedRows)
+		expect(rows.every((row) => row.isAuthoritativelyCompletedResult === undefined)).toBe(true)
+	})
+
+	it("W2-C — containment subsequently PROVEN gone releases the held completion", async () => {
+		const harness = makeCoordinatorHarness()
+		await harness.coordinator.handleSessionEvent(agentEvent(completionStart()))
+		await harness.coordinator.handleSessionEvent(agentEvent(completionEnd()))
+
+		harness.gates.jobStates = { [OWN_JOB]: "containment_failed" }
+		harness.gates.jobOwners = { [OWN_JOB]: SESSION }
+		await harness.coordinator.handleSessionEvent(agentEvent(done("completed")))
+		expect(harness.completionCommitCount()).toBe(0)
+
+		// The postcondition is finally proven: the job is gone.
+		harness.gates.jobStates = { [OWN_JOB]: "gone" }
+		await harness.coordinator.reevaluateDeferredCompletionBarrier()
+
+		expect(harness.completionCommitCount()).toBe(1)
+		expect(harness.currentPhase()).toBe("completed")
+		const rows = completionRows(harness.storedRows)
+		expect(rows).toHaveLength(1)
+		expect(rows[0].partial).toBe(false)
+		expect(rows[0].isAuthoritativelyCompletedResult).toBe(true)
+	})
+})
+
+// ───────────────────────────────────────────────────────────────────────
+// W3 — restoration counterfactual.
+//
+// The restored projection is the INCUMBENT one (`sdkMessagesToClineMessages`
+// over the durable transcript). It is compared with the live projection the
+// exercises above actually produced, per disposition. A generic tool
+// acknowledgment is never treated as completion authority: only the
+// authoritative marker is.
+// ───────────────────────────────────────────────────────────────────────
+const persistedTurn = () => [
+	{ role: "user", content: [{ type: "text", text: "drive the task to completion" }] },
+	{ role: "assistant", content: [{ type: "text", text: "Here is the final report." }] },
+	{
+		role: "assistant",
+		content: [{ type: "tool_use", id: "tc-tcpub01-submit", name: "submit_and_exit", input: { summary: SUMMARY } }],
+	},
+	{
+		role: "user",
+		content: [{ type: "tool_result", tool_use_id: "tc-tcpub01-submit", content: [{ type: "text", text: "acknowledged" }] }],
+	},
+]
+
+const restoredCompletions = (): Row[] =>
+	(sdkMessagesToClineMessages(persistedTurn() as never, new MessageIdMinter()) as unknown as Row[]).filter(
+		(row) => row.say === "completion_result",
+	)
+
+describe("TODC-01-C1-A1 W3 — live versus restored projection per disposition", () => {
+	it("W3-1 — genuinely AUTHORIZED completion agrees across live and restored", async () => {
+		const harness = makeCoordinatorHarness()
+		await harness.coordinator.handleSessionEvent(agentEvent(completionStart()))
+		await harness.coordinator.handleSessionEvent(agentEvent(completionEnd()))
+		await harness.coordinator.handleSessionEvent(agentEvent(done("completed")))
+
+		expect(harness.completionCommitCount()).toBe(1)
+		const live = completionRows(harness.storedRows)
+		const restored = restoredCompletions()
+		expect(live).toHaveLength(1)
+		expect(restored).toHaveLength(1)
+		expect(live[0].partial).toBe(restored[0].partial)
+		expect(live[0].isAuthoritativelyCompletedResult).toBe(restored[0].isAuthoritativelyCompletedResult)
+	})
+
+	it("W3-2 — DEFERRED then AUTHORIZED completion agrees across live and restored", async () => {
+		const harness = makeCoordinatorHarness()
+		await harness.coordinator.handleSessionEvent(agentEvent(completionStart()))
+		harness.gates.unconsumed = 1
+		await harness.coordinator.handleSessionEvent(agentEvent(completionEnd()))
+		await harness.coordinator.handleSessionEvent(agentEvent(done("completed")))
+		harness.gates.unconsumed = 0
+		await harness.coordinator.reevaluateDeferredCompletionBarrier()
+
+		expect(harness.completionCommitCount()).toBe(1)
+		const live = completionRows(harness.storedRows)
+		const restored = restoredCompletions()
+		expect(live[0].partial).toBe(restored[0].partial)
+		expect(live[0].isAuthoritativelyCompletedResult).toBe(restored[0].isAuthoritativelyCompletedResult)
+	})
+
+	it("W3-3 — a REFUSED completion withholds live authority (a tool acknowledgment is not authority)", async () => {
+		const harness = makeCoordinatorHarness()
+		harness.gates.elmHold = true
+		await harness.coordinator.handleSessionEvent(agentEvent(completionStart()))
+		await harness.coordinator.handleSessionEvent(agentEvent(completionEnd()))
+		await harness.coordinator.handleSessionEvent(agentEvent(done("completed")))
+
+		// Refused: the authority held, so nothing committed and no marker exists.
+		expect(harness.completionCommitCount()).toBe(0)
+		expect(harness.currentPhase()).not.toBe("completed")
+		const live = completionRows(harness.storedRows)
+		expect(live).toHaveLength(1)
+		// The durable transcript DOES carry the tool_result "acknowledged", yet
+		// the live projection withholds completion authority: the refusal is
+		// conserved, so an acknowledgment is not mistaken for authority.
+		expect(live[0].isAuthoritativelyCompletedResult).toBeUndefined()
+	})
+
+	it("W3-4 — an abort with NO completion payload manufactures nothing", async () => {
+		const harness = makeCoordinatorHarness()
+		await harness.coordinator.handleSessionEvent(agentEvent(assistantText()))
+		await harness.coordinator.handleSessionEvent(agentEvent(done("aborted")))
+
+		expect(completionRows(harness.storedRows)).toHaveLength(0)
+		expect(harness.completionCommitCount()).toBe(0)
 	})
 })

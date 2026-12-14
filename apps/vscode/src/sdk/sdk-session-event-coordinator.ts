@@ -5300,7 +5300,57 @@ export class SdkSessionEventCoordinator {
 			// aggregate predicate so the BCTPA-P7b RED witness remains
 			// observable in tests that omit the seam. This is the same
 			// shape as the LHOWA01 / PPAT optional wiring.
+			//
+			// ACT-CLINEMM-TERMINAL-OBSERVATION-DRAIN-CONVERGENCE-01-C1-A1
+			// (TODC-01-C1-A1, W4): capture the EXACT accepted completion
+			// payload BEFORE the deferral filter can withhold it, at a scope
+			// shared by the filter block below and the publication block that
+			// follows it. This statement publishes NOTHING and defers nothing;
+			// it only keeps the accepted payload available to the existing
+			// publication authority.
+			const acceptedCompletionRowBeforeDeferralFilter = result.messages.find(
+				(m) => m.say === "completion_result" && m.partial !== true,
+			)
 			if (result.messages.length > 0) {
+				// ACT-CLINEMM-TERMINAL-OBSERVATION-DRAIN-CONVERGENCE-01-C1-A1
+				// (TODC-01-C1-A1, W4) — THE DEFERRAL MUST NOT DISCARD THE
+				// COMPLETION-AUTHORITY PUBLICATION TARGET.
+				//
+				// THE DEFECT THIS REPAIRS (reproduced through the production
+				// seams by the R1 discriminator).
+				// The completion tool's `content_end` is where the translator
+				// emits the FINALIZED `say:"completion_result"` row. When the
+				// completion is legitimately DEFERRED, the filter below removes
+				// that row from the publication set, so it never reaches the
+				// live store — and the promotion target
+				// (`pendingCompletionAuthorityRow`) is captured ONLY from a row
+				// that survived the filter. A later AUTHORIZED deferred commit
+				// therefore had nothing to promote: the only live completion row
+				// stayed the `content_start` PARTIAL placeholder, so an
+				// authorized completion presented as an unfinished message live
+				// while the durable transcript restored it as a FINALIZED
+				// authoritative row. That is a live-versus-durable divergence on
+				// a completion the authority had already ACCEPTED.
+				//
+				// WHAT THIS DOES. It retains the EXACT accepted payload (the
+				// finalized row the translator emitted, pre-filter) so the
+				// existing publication authority can finalize it if and when the
+				// deferred commit is AUTHORIZED. It publishes NOTHING here: the
+				// deferral is unchanged, no row is emitted, no phase is written,
+				// and the Elm completion authority remains the only gate that can
+				// consume this target. The retained row carries the SAME `ts` as
+				// the partial placeholder it replaces, so a later promotion is an
+				// in-place update (the store and the webview both upsert by
+				// `ts`) — no second visible row and no cardinality change.
+				//
+				// WHY IT IS SAFE FOR THE OTHER DISPOSITIONS.
+				//   - REFUSED completion: nothing consumes the target; the row is
+				//     cleared at the next turn boundary exactly as before.
+				//   - ABORTED without a completion payload: the translator emits
+				//     no finalized completion row, so there is no target to
+				//     retain and no completion is manufactured.
+				//   - NOT deferred (row published normally): the branch below
+				//     keeps using the row actually published, unchanged.
 				const hasCompletionResult = result.messages.some((m) => m.say === "completion_result")
 				if (hasCompletionResult) {
 					const ownedJobIds = this.options.messageTranslatorState.getLaunchedBackgroundJobIds()
@@ -5417,6 +5467,19 @@ export class SdkSessionEventCoordinator {
 				}
 			}
 
+			// ACT-CLINEMM-TERMINAL-OBSERVATION-DRAIN-CONVERGENCE-01-C1-A1
+			// (TODC-01-C1-A1, W4): when the completion was DEFERRED the filter
+			// above can remove EVERY message from this event — the completion
+			// tool's `content_end` produces nothing else — so the publication
+			// block below is skipped entirely and the promotion target would
+			// never be recorded. Retain the accepted payload HERE, outside that
+			// guard, so an AUTHORIZED deferred commit can finalize and publish
+			// the exact payload the model submitted. This publishes nothing; the
+			// Elm completion authority still decides whether it is consumed.
+			if (acceptedCompletionRowBeforeDeferralFilter && !this.pendingCompletionAuthorityRow) {
+				this.pendingCompletionAuthorityRow = acceptedCompletionRowBeforeDeferralFilter
+			}
+
 			if (result.messages.length > 0) {
 				// ACT-CLINEMM-P0-C9-C10-STATECHART-CAUSAL-REPAIR01-CORRECTION01
 				// (C9C10CDAP01): track the completion row that is ACTUALLY
@@ -5434,6 +5497,17 @@ export class SdkSessionEventCoordinator {
 				const publishedCompletion = result.messages.find((m) => m.say === "completion_result" && m.partial !== true)
 				if (publishedCompletion) {
 					this.pendingCompletionAuthorityRow = publishedCompletion
+				} else if (acceptedCompletionRowBeforeDeferralFilter) {
+					// ACT-CLINEMM-TERMINAL-OBSERVATION-DRAIN-CONVERGENCE-01-C1-A1
+					// (TODC-01-C1-A1, W4): the completion was DEFERRED, so the
+					// filter above withheld the FINALIZED row from publication.
+					// Retain that EXACT accepted payload as the promotion target
+					// so an AUTHORIZED deferred commit finalizes and publishes it
+					// in place (same `ts` as the partial placeholder) instead of
+					// leaving an accepted completion presented as unfinished.
+					// Nothing is published here; the Elm completion authority
+					// still decides whether this target is ever consumed.
+					this.pendingCompletionAuthorityRow = acceptedCompletionRowBeforeDeferralFilter
 				}
 				// ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01-CORRECTION-01 (W1/G):
 				// unsuccessful terminal telemetry rides the host's OWN abnormal
