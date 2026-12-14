@@ -2527,12 +2527,32 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 					// cancellation, notification arbitration, AOL eligibility, TWL or
 					// stagnation authority.
 					const notificationOwned = notifyRequested
+					// ACT-CLINEMM-HOST-OWNED-BACKGROUND-AWAIT-01-C1 (HOBA-01-C1, W3).
+					//
+					// CONFLICTING PRODUCER, REPAIRED. This envelope previously
+					// ended with the UNCONDITIONAL advice "The bounded wait may
+					// return running again; if so, keep waiting on the same job
+					// id." Since HOBA-01 the `command_status` contract states the
+					// opposite preference: a bounded wait that returns
+					// `state=running` ENDS the tool phase and costs another model
+					// request, so a caller blocked solely on the final result must
+					// use the host-owned terminal await. Leaving the old sentence
+					// here produced contradictory model-facing guidance — one
+					// producer recommending terminal awaiting, another requesting
+					// repeated 30-second waits.
+					//
+					// Only the guidance sentence changes. The bounded-wait
+					// affordance, its advertised payload, the job identity, the
+					// notification-ownership branch and every authority below are
+					// untouched.
 					const awaitInstruction =
 						"The command is still running; its terminal outcome is not established yet. " +
-						"If you need its result, await this existing job with command_status using " +
-						`{"jobId":"${start.jobId}","waitMs":${MAX_STATUS_WAIT_MS}} — ` +
+						"If you need its result, observe this existing job with command_status. " +
+						`If you are blocked SOLELY on the final result, use {"jobId":"${start.jobId}","awaitTerminal":true}: ` +
+						"the host waits for the authoritative terminal outcome in ONE invocation and charges no further request. " +
+						`For a deliberately bounded observation instead, use {"jobId":"${start.jobId}","waitMs":${MAX_STATUS_WAIT_MS}}; ` +
+						"a bounded wait that returns state=running costs you another request, so PREFER awaitTerminal over repeated bounded waits. " +
 						"do not relaunch the command merely to obtain its result. " +
-						"The bounded wait may return running again; if so, keep waiting on the same job id. " +
 						"Continue other independent authorized work while the command runs."
 					// The notify-owned variant must NOT instruct the model to repeatedly
 					// await a job whose completion notification is pending — under the

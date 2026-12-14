@@ -340,9 +340,15 @@ describe("ACT-CLINEMM-ASYNC-COMMAND-AFFORDANCE-01 (ACA-01) / ACA-01-C1 — model
 			// EXACT: it discourages the unnecessary relaunch (ACA §4.1).
 			expect(awaitMember.instruction).toContain("do not relaunch the command merely to obtain its result")
 
-			// EXACT: it states that the bounded wait may return running again
-			// (ACA §4.1 / §4.4).
-			expect(awaitMember.instruction).toContain("The bounded wait may return running again")
+			// HOBA-01-C1 (W3): the SUPERSEDED renewal advice is GONE, and the
+			// instruction now selects the host-owned terminal await when the
+			// caller is blocked solely on the final result (ACA §4.1 / §4.4
+			// contract, reconciled with the `command_status` awaitTerminal
+			// affordance).
+			expect(awaitMember.instruction).not.toContain("The bounded wait may return running again")
+			expect(awaitMember.instruction).not.toContain("keep waiting on the same job id")
+			expect(awaitMember.instruction).toContain("\"awaitTerminal\":true")
+			expect(awaitMember.instruction).toContain("PREFER awaitTerminal over repeated bounded waits")
 
 			// EXACT: it names the exact await payload it advertises.
 			expect(awaitMember.instruction).toContain(

@@ -6,28 +6,57 @@
   "clock": "REAL_CLOCK_REAL_SUBPROCESS",
   "command": "sleep 2; printf 'HOBA_MULTI_OK\\n'",
   "command_launch_count": 1,
+  "observation_boundary": {
+    "exercised": "REAL CommandJobManager, REAL detached subprocess, REAL createCommandStatusTool, test-local driver invoking tool.execute()",
+    "not_exercised": "production agent runtime continuation, inference admission, provider dispatch, logical budget authority",
+    "note": "The counts below are COMMAND-TOOL observations taken by a test-local driver. They are not measurements of runtime inference admission, provider dispatch or logical budget debits. Those boundaries are NOT_EXECUTED in THIS witness; they are measured by HOBA-01-C1 W1 (see runtime_boundary below)."
+  },
+  "runtime_boundary": {
+    "act": "ACT-CLINEMM-HOST-OWNED-BACKGROUND-AWAIT-01-C1",
+    "witness": "apps/vscode/src/sdk/__tests__/host-owned-background-await01.c1.runtime-continuation.test.ts",
+    "composition": "REAL AgentRuntime + REAL createCommandStatusTool + REAL CommandJobManager (real subprocess) + REAL ResourceAdmissionEnvelope/enforceLogicalAdmission + REAL ModelBehaviorTraceSink; ONLY the AgentModel transport is scripted",
+    "debits_are": "receipts with admissionOutcome=admitted recorded by the real envelope",
+    "incumbent": {
+      "provider_dispatches": 7,
+      "wait_renewal_provider_dispatches": 5,
+      "logical_budget_debits": 7,
+      "wait_renewal_logical_budget_debits": 5
+    },
+    "repaired": {
+      "provider_dispatches": 2,
+      "wait_renewal_provider_dispatches": 0,
+      "logical_budget_debits": 2,
+      "wait_renewal_logical_budget_debits": 0
+    },
+    "command_launch_count_per_scenario": 1,
+    "terminal_result_delivery": "PASS",
+    "evidence_file": "07-c1-runtime-continuation.md"
+  },
   "incumbent": {
     "affordance": "command_status({jobId, waitMs: 400}) repeated until terminal",
     "command_launch_count": 1,
     "wait_tool_invocations": 5,
-    "wait_renewal_inference_admissions": 4,
-    "wait_renewal_provider_dispatches": 4,
-    "wait_renewal_logical_budget_debits": 4,
+    "scripted_wait_renewals": 4,
+    "runtime_inference_admissions": "NOT_EXECUTED",
+    "runtime_provider_dispatches": "NOT_EXECUTED",
+    "runtime_logical_budget_debits": "NOT_EXECUTED",
     "terminal_result_delivered": 1
   },
   "repaired": {
     "affordance": "command_status({jobId, awaitTerminal: true}) once",
     "command_launch_count": 1,
     "wait_tool_invocations": 1,
-    "wait_renewal_inference_admissions": 0,
-    "wait_renewal_provider_dispatches": 0,
-    "wait_renewal_logical_budget_debits": 0,
+    "scripted_wait_renewals": 0,
+    "runtime_inference_admissions": "NOT_EXECUTED",
+    "runtime_provider_dispatches": "NOT_EXECUTED",
+    "runtime_logical_budget_debits": "NOT_EXECUTED",
     "terminal_result_delivered": 1
   },
   "ablation": {
     "bypass_repair_restores_defect": true,
-    "incumbent_wait_induced_inference_admissions": 4,
-    "repaired_wait_induced_inference_admissions": 0,
+    "incumbent_scripted_wait_renewals": 4,
+    "repaired_scripted_wait_renewals": 0,
+    "ablation_is_observation_affordance_only": true,
     "terminal_result_conserved": true
   },
   "conservation": {

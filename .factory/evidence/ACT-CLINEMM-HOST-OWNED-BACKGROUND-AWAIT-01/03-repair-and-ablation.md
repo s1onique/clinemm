@@ -87,8 +87,8 @@ provider-specific prompt instruction was added.
 ## Causal ablation (AC38)
 
 ```
-HOBA01_ABLATION {"incumbent_wait_induced_inference_admissions":4,
-                 "repaired_wait_induced_inference_admissions":0,
+HOBA01_ABLATION {"incumbent_scripted_wait_renewals":4,
+                 "repaired_scripted_wait_renewals":0,
                  "incumbent_terminal_state":"exited",
                  "repaired_terminal_state":"exited",
                  "terminal_result_conserved":true}
@@ -97,3 +97,11 @@ HOBA01_ABLATION {"incumbent_wait_induced_inference_admissions":4,
 Same command lifecycle, same observation target. Bypassing the repair (legacy
 bounded wait) RESTORES the amplification, so the causal claim is qualified. No
 production ablation switch was added.
+
+**Observation-boundary correction (HOBA-01-C1):** this ablation is qualified at
+the **command-tool boundary** — the driver's own invocation count and the tool's
+own terminal result. It does not observe the production runtime's inference
+admission, provider dispatch or logical budget debit; those boundaries are
+`NOT_EXECUTED` here. The assertion `repairedRenewals === 0` is derived from a
+driver that returns `invocationCount: 1` by construction, so it confirms the
+tool settles once rather than measuring runtime continuation.
