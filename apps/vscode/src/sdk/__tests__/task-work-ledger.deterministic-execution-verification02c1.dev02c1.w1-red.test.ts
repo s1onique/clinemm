@@ -249,15 +249,27 @@ describe("DEV-02-C1 W2/W3 — the model-facing verification route executes autho
 			expectedRevision: token(failingSession),
 			itemId: OBLIGATION,
 		})
-		// THE CONNECTED ROUTE REFUSED, naming the executed outcome.
-		expect(failed.ok).toBe(false)
-		expect(JSON.stringify(failed)).toContain("outcome_not_pass")
+		// THE CONNECTED ROUTE RAN THE AUTHORIZED CHECK AND REFUSED TO SETTLE.
+		//
+		// A genuine FAIL is recorded TRUTHFULLY by the kernel (`unverified`), so the
+		// transition itself is committed — and it is never presented as success.
+		expect(failed.ok).toBe(true)
+		expect(JSON.stringify(failed)).toContain("committed")
 		const failedItem = committedItem(failingSession, OBLIGATION)
 		expect(failedItem?.state).not.toBe("verified")
 		expect(failedItem?.state).not.toBe("attested")
 		expect((failedItem?.receipts ?? []).filter((receipt: Record<string, unknown>) => receipt.verdict === "verified")).toEqual(
 			[],
 		)
+		// The genuine FAIL is conserved with its EXECUTED identity.
+		const recordedFailures = failedItem?.receipts ?? []
+		expect(recordedFailures.at(-1)?.verdict).toBe("unverified")
+		expect(recordedFailures.at(-1)?.source).toBe("executed_check")
+		// The artifact did NOT dispose of the executable obligation: no artifact
+		// observation receipt exists for it.
+		expect(
+			recordedFailures.filter((receipt: Record<string, unknown>) => String(receipt.receiptId).startsWith("host:")),
+		).toEqual([])
 		// The dependent obligation is NOT released.
 		expect((await failingSession.binding.coordinator.selectItem(DEPENDENT)).kind).toBe("refused")
 
@@ -302,7 +314,11 @@ describe("DEV-02-C1 W2/W3 — the model-facing verification route executes autho
 			evidenceRefs: ["check.js"],
 		})
 		expect(attested.ok).toBe(false)
-		expect(JSON.stringify(attested)).toContain("outcome_not_pass")
+		// The composed completion intent ran the executable route, which recorded
+		// the truthful FAIL, and then REFUSED to attest: the item is no longer
+		// awaiting verification, and a model attestation is never admissible for an
+		// executable-required obligation.
+		expect(JSON.stringify(attested)).toContain("attestation_not_admissible")
 		expect(committedItem(session, OBLIGATION)?.state).not.toBe("attested")
 		expect(committedItem(session, OBLIGATION)?.state).not.toBe("verified")
 		expect(committedItem(session, OBLIGATION)?.attestations ?? []).toEqual([])
@@ -312,7 +328,15 @@ describe("DEV-02-C1 W2/W3 — the model-facing verification route executes autho
 		expect(session.binding.projection().attestedCount).toBe(0)
 		expect(session.binding.projection().verifiedCount).toBe(0)
 
-		// Nothing on this route manufactured executable evidence.
-		expect(allReceiptIds(session).filter((receiptId) => receiptId.startsWith("executable-evidence:"))).toEqual([])
+		// The composed route DID reach the executable producer — that is the
+		// integration DEV-02 lacked — and the evidence it minted records the genuine
+		// FAIL. Executable evidence exists; it still does not release the work.
+		const executableReceipts = allReceiptIds(session).filter((receiptId) => receiptId.startsWith("executable-evidence:"))
+		expect(executableReceipts).toHaveLength(1)
+		const executedReceipts = (committedItem(session, OBLIGATION)?.receipts ?? []).filter(
+			(receipt: Record<string, unknown>) => receipt.source === "executed_check",
+		)
+		expect(executedReceipts).toHaveLength(1)
+		expect(executedReceipts[0]?.verdict).toBe("unverified")
 	})
 })
