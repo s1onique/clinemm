@@ -362,6 +362,35 @@ export interface ResolvedDogfoodFeatureState {
  */
 export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 	{
+		// ACT-CLINEMM-INITIAL-WORK-ALLOCATION-DETERMINISM-01 (IWAD-01, W6).
+		//
+		// THE CAPABILITY: at a GENUINE initialization boundary (never-allocated
+		// ledger, zero accounting exercise) with EXACTLY ONE authoritatively
+		// eligible candidate, the HOST commits that allocation through the
+		// incumbent `select_item` kernel transition BEFORE the model is invited
+		// to propose ordinary work. The kernel remains the sole eligibility and
+		// allocation authority; the host only orchestrates the transition.
+		//
+		// WHY `DOGFOOD_DEFAULT_ON_QUALIFIED` AND NOT THE UNQUALIFIED SET: the
+		// capability is BEHAVIOUR-CHANGING (it establishes committed ownership
+		// the model did not request), so it is not observational/authority-free.
+		// It is nevertheless reachable by default in dogfood because its own
+		// qualified operating mode is narrow and fail-closed: it fires only when
+		// committed state makes the outcome already determined (exactly one
+		// eligible candidate), it never selects among alternatives, and it
+		// commits through the SAME revision-checked transition the model uses.
+		// Enabling it makes it REACHABLE, never authoritative.
+		id: "iwad-initial-allocation-determinism",
+		label: "IWAD deterministic initial work allocation (behaviour-changing, qualified)",
+		classification: "DOGFOOD_DEFAULT_ON_QUALIFIED",
+		behaviour: "CHANGES",
+		authorityImpact: "SECURITY_OR_AUTHORITY",
+		overrideEnvVar: "CLINEMM_EXPERIMENTAL_IWAD_INITIAL_ALLOCATION",
+		stableDefault: false,
+		dogfoodDefault: true,
+		dogfoodOnly: false,
+	},
+	{
 		id: "hep-compaction-shadow",
 		label: "HEP compaction shadow (observational)",
 		classification: "DOGFOOD_DEFAULT_ON",

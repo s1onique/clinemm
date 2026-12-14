@@ -33,7 +33,7 @@ import { Logger } from "@/shared/services/Logger"
 import type { CommandJobManager } from "../command-job-manager"
 // ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W2): the centralized
 // feature-default registry's resolved activation decision.
-import { resolveHepTwlAllocationShadowArmedFromProfile } from "../dogfood-feature-activation"
+import { resolveHepTwlAllocationShadowArmedFromProfile, resolveIwadInitialAllocationEnabled } from "../dogfood-feature-activation"
 import {
 	getHepTwlAllocationShadowAssets,
 	type HepTwlAllocationShadowInstallation,
@@ -1013,6 +1013,20 @@ interface TWLSchedulingState {
 	ownerlessObservations: Set<string>
 	continuationAttempted: boolean
 	/**
+	 * ACT-CLINEMM-INITIAL-WORK-ALLOCATION-DETERMINISM-01 (IWAD-01, W3) — the
+	 * GENUINE INITIALIZATION boundary has already been CONSIDERED for this
+	 * activation.
+	 *
+	 * Deliberately separate from `continuationAttempted`: that fact is about an
+	 * ownerless episode AFTER a boundary closed, while this one is about the
+	 * ledger's ONE initialization opportunity. It latches on the first
+	 * consideration whatever the outcome, so a refused initial allocation is
+	 * never retried and the mechanism can never become a polling scheduler.
+	 * Cleared with the rest of the boundary state by a NEW activation, exactly
+	 * like the other episode facts.
+	 */
+	initialAllocationAttempted: boolean
+	/**
 	 * ACT-CLINEMM-TWL-CONTROL-PLANE-BOUND-01-CORRECTION-01 (W1.3) — the
 	 * ownerless episode was observed to have NO ADMISSIBLE SUCCESSOR.
 	 *
@@ -1146,6 +1160,7 @@ function schedulingState(sessionId: string): TWLSchedulingState {
 		ownerlessTurns: 0,
 		ownerlessObservations: new Set<string>(),
 		continuationAttempted: false,
+		initialAllocationAttempted: false,
 		noContinuationTarget: false,
 		continuationReDriven: false,
 		boundaryOrdinal: 0,
@@ -1493,6 +1508,11 @@ function establishActivationBaseline(sessionId: string, committedRevision: numbe
 	// activation — a stale latch presented as a fresh observation.
 	state.noContinuationTarget = false
 	state.boundaryOrdinal = 0
+	// ACT-CLINEMM-INITIAL-WORK-ALLOCATION-DETERMINISM-01 (IWAD-01): the initial
+	// allocation opportunity belongs to ONE activation. A NEW activation must
+	// consider its own, and a stale latch must never suppress it — the same
+	// stale-latch discipline the exhaustion facts above already follow.
+	state.initialAllocationAttempted = false
 	// ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01-CORRECTION-01 (W2.10): the
 	// continuation RE-DRIVE is part of the boundary's episode state, so a NEW
 	// activation starts with a fresh one — the same discipline as the other
@@ -4557,6 +4577,143 @@ function observeCommittedOwnership(sessionId: string): void {
 	state.continuationReDriven = false
 }
 
+/**
+ * ACT-CLINEMM-INITIAL-WORK-ALLOCATION-DETERMINISM-01 (IWAD-01, W3) —
+ * DETERMINISTIC INITIAL WORK ALLOCATION THROUGH THE INCUMBENT ELM TRANSITION.
+ *
+ * `AgentRuntime.executeToolCalls` prepares EVERY call in a response (running
+ * `beforeTool` admission) BEFORE dispatching any of them, so an ordinary
+ * work-plane command in a fresh task's FIRST response is judged against an
+ * OWNERLESS ledger and refused. `ensureInitialSchedulingOwner` establishes a
+ * host-owned owner, but only AFTER `TWL_SCHEDULING_GRACE_TURNS` ownerless
+ * turns, which cannot help a first response that already proposes work.
+ *
+ * This is NOT a second scheduler (the target is committed by the SAME
+ * `coordinator.selectItem` -> `select_item` kernel transition; the kernel
+ * remains the sole eligibility/allocation authority) and NOT an admission
+ * exception (the work-plane guard is untouched). The candidate set mirrors the
+ * kernel's own `eligibilityRefusal` inputs, so a disagreement can only cause a
+ * REFUSAL, never an unauthorized allocation.
+ *
+ * Uniqueness is the WHOLE contract: there is deliberately NO root, order or
+ * name preference. Two or more candidates is AMBIGUOUS and stays with the
+ * incumbent model-directed selection path.
+ */
+export type TWLInitialAllocationDecision =
+	| { readonly kind: "unique"; readonly itemId: string }
+	| { readonly kind: "ambiguous"; readonly eligible: number }
+	| { readonly kind: "no_eligible_candidate" }
+
+/**
+ * Whether committed state is a GENUINE initialization opportunity.
+ *
+ * Judged EXCLUSIVELY from COMMITTED state, so a resumed, restored, expired,
+ * yielded or otherwise relinquished allocation can never be mistaken for one:
+ * every such history leaves a committed trace (a non-`pending` item state, a
+ * charged round, a yield, an expiry or a renewal). Ownerless state ALONE is
+ * deliberately insufficient.
+ */
+export function isGenuineInitialLedgerState(model: TWLSnapshotJson): boolean {
+	if (model.status.kind !== "initialized") return false
+	if (model.suspended) return false
+	if (model.activeItemId !== null) return false
+	if (model.quantum.roundsUsed > 0) return false
+	for (const item of model.items) {
+		// `pending` is the only state that has never held the quantum: taking
+		// it commits `in_progress`, so a relinquished allocation is never
+		// `pending` again.
+		if (item.state !== "pending") return false
+		if (item.chargedRoundIds.length > 0) return false
+		if (item.yieldCount > 0) return false
+		if ((item.expiryCount ?? 0) > 0) return false
+		if ((item.renewalCount ?? 0) > 0) return false
+	}
+	return true
+}
+
+/**
+ * The ONE unambiguously eligible initial candidate, or a truthful refusal.
+ *
+ * Eligibility mirrors the kernel's `eligibilityRefusal`: continuable state, no
+ * committed blockers, no outstanding verification request, no unresolved
+ * dependency. A dependency naming an item that is NOT in the snapshot is
+ * treated as UNRESOLVED (fail-closed): an initial allocation must never guess.
+ */
+export function selectUniqueInitialTarget(model: TWLSnapshotJson): TWLInitialAllocationDecision {
+	const byId = new Map(model.items.map((item) => [item.itemId, item]))
+	const eligible = model.items.filter((item) => {
+		if (!TWL_CONTINUABLE_STATES.includes(item.state)) return false
+		if (item.blockers.length > 0) return false
+		if (item.pendingRequestRevision !== null) return false
+		for (const dependency of item.dependencies) {
+			const target = byId.get(dependency)
+			if (target === undefined || !TWL_DISPOSED_STATES.includes(target.state)) return false
+		}
+		return true
+	})
+	if (eligible.length === 0) return { kind: "no_eligible_candidate" }
+	if (eligible.length > 1) return { kind: "ambiguous", eligible: eligible.length }
+	return { kind: "unique", itemId: eligible[0].itemId }
+}
+
+/**
+ * Establish the initial owner through the INCUMBENT transition when — and only
+ * when — committed state ALREADY determines it.
+ *
+ * BOUNDED BY CONSTRUCTION:
+ *   - gated by the `iwad-initial-allocation-determinism` capability, whose own
+ *     qualified operating mode this implements;
+ *   - considered AT MOST ONCE per activation: a refusal is never retried, so
+ *     this can never become a polling scheduler;
+ *   - every non-unique outcome returns WITHOUT touching committed state, so
+ *     ambiguous / empty / unknown cases keep the incumbent behaviour exactly.
+ */
+async function ensureInitialWorkAllocation(sessionId: string, binding: TaskWorkLedgerSessionBinding): Promise<void> {
+	const state = schedulingState(sessionId)
+	if (state.initialAllocationAttempted) return
+	if (!resolveIwadInitialAllocationEnabled()) return
+	let model: TWLSnapshotJson
+	try {
+		model = binding.coordinator.model()
+	} catch {
+		// An unreadable ledger establishes NOTHING: fail closed.
+		return
+	}
+	// Not a genuine initialization opportunity: the ordinary lifecycle (a valid
+	// owner, suspension, terminal state, or a resumed/relinquished allocation)
+	// governs, untouched.
+	if (!isGenuineInitialLedgerState(model)) return
+	const decision = selectUniqueInitialTarget(model)
+	// The initialization boundary is considered ONCE, whatever the outcome.
+	state.initialAllocationAttempted = true
+	if (decision.kind !== "unique") {
+		// AMBIGUOUS / NONE: preserve the incumbent model-directed selection and
+		// the incumbent blocker / terminal paths. Nothing is committed.
+		Logger.log(
+			`[TWL] IWAD initial allocation not determined by committed state (${decision.kind}); the incumbent selection path stands`,
+		)
+		return
+	}
+	const outcome = await binding.coordinator.selectItem(decision.itemId, { runtimeOwnedScheduling: true })
+	if (outcome.kind === "committed") {
+		// The host now owns the quantum, committed through the KERNEL. Publish
+		// the fact so the model is told who owns the execution.
+		state.notice = {
+			kind: "host_continuation",
+			itemId: decision.itemId,
+			disposition: outcome.effect.kind,
+			revision: outcome.model.revision,
+			engineeringRevision: binding.coordinator.engineeringRevisionValue(),
+		}
+		observeCommittedOwnership(sessionId)
+		Logger.log(`[TWL] IWAD committed the unique initial allocation to ${decision.itemId}`)
+		return
+	}
+	// FAIL CLOSED: the kernel refused the transition. No ownership is claimed,
+	// no work is dispatched under anticipated ownership, and no retry occurs.
+	Logger.log(`[TWL] IWAD initial allocation was not committed (${describeOutcome(outcome)})`)
+}
+
 async function ensureInitialSchedulingOwner(
 	sessionId: string,
 	binding: TaskWorkLedgerSessionBinding,
@@ -5067,6 +5224,16 @@ export function feedTaskWorkLedgerRuntimeRound(
 		// W3: establish an owner BEFORE charging. A turn that starts with no
 		// scheduling owner would otherwise be accounted to nobody, and the model
 		// could bypass execution accounting simply by never selecting.
+		// ACT-CLINEMM-INITIAL-WORK-ALLOCATION-DETERMINISM-01 (IWAD-01): the
+		// GENUINE INITIALIZATION boundary is considered FIRST, before the
+		// ownerless-grace bookkeeping. When committed state already determines
+		// the initial owner, the allocation is committed HERE — before the
+		// model request this turn dispatches — so the model is never invited to
+		// propose ordinary work under an ownership that does not exist yet.
+		// In every other case (ambiguous, empty, unknown, already used,
+		// suspended, terminal, resumed) this is a no-op and the incumbent path
+		// below is unchanged.
+		await ensureInitialWorkAllocation(sessionId, binding)
 		await ensureInitialSchedulingOwner(sessionId, binding, iteration, runId)
 		const active = binding.coordinator.model().activeItemId
 		// Same-turn observation: a continuation committed by `ensure` above is

@@ -61,6 +61,19 @@ export const TWL_COMPLETION_HOLD_DEAD_END_FEATURE_ID = "twl-completion-hold-dead
 export const TWL_PROGRESS_SENSITIVE_RENEWAL_FEATURE_ID = "twl-progress-sensitive-renewal"
 
 /**
+ * ACT-CLINEMM-INITIAL-WORK-ALLOCATION-DETERMINISM-01 (IWAD-01, W6) — the
+ * feature identity of the DELIVERED deterministic initial work allocation
+ * capability.
+ *
+ * The capability has its OWN production resolver and its OWN qualified
+ * operating mode: it acts only at a genuine initialization boundary where
+ * committed state already determines the single eligible candidate, and it
+ * commits through the incumbent `select_item` kernel transition. The profile
+ * makes it REACHABLE; it never widens what the mechanism itself decides.
+ */
+export const IWAD_INITIAL_ALLOCATION_DETERMINISM_FEATURE_ID = "iwad-initial-allocation-determinism"
+
+/**
  * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RESOURCE-02 (AER-02) — the feature
  * identity of the DELIVERED bounded autonomous logical-request budget
  * extension capability.
@@ -121,6 +134,12 @@ export interface DogfoodFeatureActivationState {
 	 */
 	readonly twl: {
 		readonly workPlaneAdmission: boolean
+		/**
+		 * ACT-CLINEMM-INITIAL-WORK-ALLOCATION-DETERMINISM-01 (IWAD-01):
+		 * deterministic initial work allocation through the incumbent kernel
+		 * transition.
+		 */
+		readonly initialAllocationDeterminism: boolean
 		readonly controlPlaneBound: boolean
 		readonly completionHoldDeadEnd: boolean
 		readonly progressSensitiveRenewal: boolean
@@ -214,6 +233,7 @@ export function applyDogfoodFeatureActivationProfile(env: NodeJS.ProcessEnv = pr
 		// override still wins over the profile default.
 		twl: {
 			workPlaneAdmission: isDogfoodFeatureEnabled(TWL_WORK_PLANE_ADMISSION_FEATURE_ID, env, profile),
+			initialAllocationDeterminism: isDogfoodFeatureEnabled(IWAD_INITIAL_ALLOCATION_DETERMINISM_FEATURE_ID, env, profile),
 			controlPlaneBound: isDogfoodFeatureEnabled(TWL_CONTROL_PLANE_BOUND_FEATURE_ID, env, profile),
 			completionHoldDeadEnd: isDogfoodFeatureEnabled(TWL_COMPLETION_HOLD_DEAD_END_FEATURE_ID, env, profile),
 			progressSensitiveRenewal: isDogfoodFeatureEnabled(TWL_PROGRESS_SENSITIVE_RENEWAL_FEATURE_ID, env, profile),
@@ -278,6 +298,22 @@ export function resolveHepCompactionShadowArmedFromProfile(): boolean | undefine
  */
 export function resolveHepTwlAllocationShadowArmedFromProfile(): boolean | undefined {
 	return activationState?.hepTwlAllocationShadowArmed
+}
+
+/**
+ * ACT-CLINEMM-INITIAL-WORK-ALLOCATION-DETERMINISM-01 (IWAD-01, W6) — the
+ * EFFECTIVE activation bit of the delivered deterministic initial work
+ * allocation capability.
+ *
+ * FAIL-CLOSED WHEN THE REGISTRY HAS NOT SPOKEN: before extension activation
+ * (or in any caller that runs earlier) there is no resolved state, and this
+ * returns `false`. That is the same answer the stable profile gives, so the
+ * disabled path is semantically identical to the incumbent behaviour: no
+ * allocation is considered, no transition is proposed and no state is
+ * touched. An explicit operator override still wins inside the registry.
+ */
+export function resolveIwadInitialAllocationEnabled(): boolean {
+	return activationState?.twl.initialAllocationDeterminism ?? false
 }
 
 /**
