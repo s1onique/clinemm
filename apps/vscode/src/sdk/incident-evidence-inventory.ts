@@ -1016,86 +1016,222 @@ const CIFR_KEYS = [
  * predicates. No key here can carry prompt text, provider payloads, command
  * output, tool arguments, environment variables or credentials.
  */
-const CIFR_PREDICATE_KEYS = [
-	// The decision identity and type.
-	"elmDecision",
-	"elmClassification",
+/**
+ * ACT-CLINEMM-INCIDENT-EVIDENCE-EXPORT-FIDELITY-01-C1 (W1): the VALUE DOMAIN
+ * of one allowlisted CIFR scalar.
+ *
+ * WHY A DOMAIN IS NEEDED
+ * ----------------------
+ * IEEF-01 repaired the MISSING decision evidence by projecting a reviewed
+ * allowlist of KEY NAMES. A name allowlist closes the NAME surface, but it says
+ * NOTHING about the VALUE that arrives under an allowed name: the pre-C1
+ * projection forwarded ANY string of up to 512 characters under an allowed key.
+ *
+ * `elmReason` is exactly such a slot. The production coordinator stamps the Elm
+ * hold/authorize reason there, but the FAILURE path stamps an arbitrary ERROR
+ * MESSAGE (`reason: err instanceof Error ? err.message : String(err)`), and an
+ * error message can carry a provider response body, a workspace path or a
+ * credential fragment. A name allowlist alone therefore did not make the export
+ * privacy-safe: sensitive text under an ALLOWED key escaped the exporter.
+ *
+ * Each allowlisted key now declares the DOMAIN its value must belong to. A value
+ * outside its domain is OMITTED — never coerced, never truncated into a
+ * different fact, never re-typed.
+ */
+type CifrScalarDomain = "boolean" | "count" | "decision" | "classification" | "reason" | "identity"
+
+/**
+ * The INCUMBENT bounded decision vocabulary.
+ *
+ * `sdk-session-event-coordinator.ts` stamps exactly `authorize`, `hold` and
+ * `failure` at the `completion_authority` boundary, and `commit` at the
+ * `completion_attempt` boundary. A value outside this set is not a decision the
+ * production recorder can produce, so it is omitted.
+ */
+const CIFR_ELM_DECISION_VOCABULARY: ReadonlySet<string> = new Set<string>(["authorize", "hold", "failure", "commit"])
+
+/**
+ * The INCUMBENT bounded failure-classification vocabulary.
+ *
+ * This is exactly the closed union the authority runtime declares on
+ * `ElmCompletionAuthorityDecision` (`kind: "failure"`), so nothing outside it
+ * can be produced by the incumbent.
+ */
+const CIFR_ELM_CLASSIFICATION_VOCABULARY: ReadonlySet<string> = new Set<string>([
+	"elm_authority_no_session",
+	"elm_authority_decode_error",
+	"elm_authority_kernel_error",
+	"elm_authority_invalid_transition",
+	"elm_authority_unavailable",
+])
+
+/**
+ * A bounded REASON token.
+ *
+ * The incumbent reason codes are identifier tokens (`unresolved_containment_failure`,
+ * `pending_prompt_authority_unknown`, `deferred_continuation`,
+ * `holdReasons_missing_or_wrong_type`, `none`, ...). The grammar accepts exactly
+ * that shape and nothing that could carry free-form content: no whitespace, no
+ * quotes, no slashes, no dots, no hyphens, no colons, no `=` or `+` — so a
+ * prompt, a URL, a filesystem path, a JWT, a base64 blob, a JSON fragment or an
+ * `sk-` credential can never satisfy it. A token must contain at least one
+ * letter, so a numeric blob is not a reason either.
+ */
+const CIFR_REASON_TOKEN_PATTERN = /^[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*$/
+const CIFR_REASON_TOKEN_MAX_LENGTH = 80
+
+/**
+ * A bounded OPAQUE IDENTITY token (an epoch label, not free text).
+ *
+ * Identity values are produced by the runtime (`epoch-1`); they are allowed the
+ * identifier punctuation an opaque id legitimately uses, and nothing else.
+ */
+const CIFR_IDENTITY_TOKEN_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_.:-]*$/
+const CIFR_IDENTITY_TOKEN_MAX_LENGTH = 128
+
+/** Whether a value is a bounded reason token. */
+function isCifrReasonToken(value: unknown): value is string {
+	if (typeof value !== "string" || value.length === 0 || value.length > CIFR_REASON_TOKEN_MAX_LENGTH) {
+		return false
+	}
+	return CIFR_REASON_TOKEN_PATTERN.test(value)
+}
+
+/** Whether a value is a bounded opaque identity token. */
+function isCifrIdentityToken(value: unknown): value is string {
+	if (typeof value !== "string" || value.length === 0 || value.length > CIFR_IDENTITY_TOKEN_MAX_LENGTH) {
+		return false
+	}
+	return CIFR_IDENTITY_TOKEN_PATTERN.test(value)
+}
+
+/**
+ * Whether a value belongs to the declared domain.
+ *
+ * The predicate is a TYPE GUARD: a value it accepts is forwarded with its own
+ * type, so `false` and `0` survive as themselves while a coerced string or a
+ * structured value never does.
+ */
+function cifrValueFitsDomain(domain: CifrScalarDomain, value: unknown): value is string | number | boolean {
+	switch (domain) {
+		case "boolean":
+			return typeof value === "boolean"
+		case "count":
+			// A count is a FINITE, NON-NEGATIVE INTEGER. `NaN`, `Infinity`, a
+			// fraction and a negative value are not counts, so they are omitted
+			// rather than exported as a corrupt cardinality. `0` IS a count.
+			return typeof value === "number" && Number.isFinite(value) && Number.isInteger(value) && value >= 0
+		case "decision":
+			return typeof value === "string" && CIFR_ELM_DECISION_VOCABULARY.has(value)
+		case "classification":
+			return typeof value === "string" && CIFR_ELM_CLASSIFICATION_VOCABULARY.has(value)
+		case "reason":
+			return isCifrReasonToken(value)
+		case "identity":
+			return isCifrIdentityToken(value)
+	}
+}
+
+/**
+ * The completion-decision PREDICATE allowlist, with the VALUE DOMAIN of each
+ * key.
+ *
+ * The names are the bounded decision vocabulary the production coordinator
+ * stamps at the completion boundary: decision kind, classification, reason
+ * codes and named boolean/count predicates. No key here can carry prompt text,
+ * provider payloads, command output, tool arguments, environment variables or
+ * credentials — and the declared domain now enforces that on the VALUE, not
+ * only on the NAME.
+ */
+const CIFR_PREDICATE_DOMAINS: ReadonlyMap<string, CifrScalarDomain> = new Map<string, CifrScalarDomain>([
+	// The decision identity and type (closed vocabularies).
+	["elmDecision", "decision"],
+	["elmClassification", "classification"],
 	// The reason codes. `elmReason` is the ONLY representation of the Elm
-	// hold/authorize reason; it is a bounded reason code, never free text.
-	"elmReason",
-	"holdReason",
-	"preservedPreviousReason",
-	// The safe completion predicates (booleans / counts).
-	"sessionMatched",
-	"sameIdentityAsPreviousMarker",
-	"hasBarrierMarker",
-	"heldObligation",
-	"outstandingAutonomousWork",
-	"ownerStillRunning",
-	"pendingPromptsKnown",
-	"pendingPromptAuthorityUnknown",
-	"dedupeSuppressed",
-	"unconsumedOwnedTerminalResultCount",
-	"unconsumedOwnedTerminalJobIdsCount",
-	"unresolvedContainmentFailureCount",
-	"heldJobIdsCount",
-	"activeNotifyCount",
-	"perJobOutstandingNotifyWork",
-	"continuationSessionEpoch",
-] as const
+	// hold/authorize reason; it is a bounded reason token, never free text.
+	["elmReason", "reason"],
+	["holdReason", "reason"],
+	["preservedPreviousReason", "reason"],
+	// The safe completion predicates (booleans).
+	["sessionMatched", "boolean"],
+	["sameIdentityAsPreviousMarker", "boolean"],
+	["hasBarrierMarker", "boolean"],
+	["heldObligation", "boolean"],
+	["outstandingAutonomousWork", "boolean"],
+	["ownerStillRunning", "boolean"],
+	["pendingPromptsKnown", "boolean"],
+	["pendingPromptAuthorityUnknown", "boolean"],
+	["dedupeSuppressed", "boolean"],
+	["perJobOutstandingNotifyWork", "boolean"],
+	// The safe completion counts (finite, non-negative integers).
+	["unconsumedOwnedTerminalResultCount", "count"],
+	["unconsumedOwnedTerminalJobIdsCount", "count"],
+	["unresolvedContainmentFailureCount", "count"],
+	["heldJobIdsCount", "count"],
+	["activeNotifyCount", "count"],
+	// The bounded continuation epoch label (opaque identity, not a count).
+	["continuationSessionEpoch", "identity"],
+])
 
 /**
  * ACT-CLINEMM-INCIDENT-EVIDENCE-EXPORT-FIDELITY-01 (IEEF-01): the SAFE
- * completion-decision DETAIL allowlist.
+ * completion-decision DETAIL allowlist, with the VALUE DOMAIN of each key.
  *
  * The recorder's bounded `detail` map carries reason codes and counters that
  * are diagnostic but are NOT in the predicate map. They are projected BY
  * NAME, in the SAME closed-list discipline as the shadow receipts above, so
- * an unexpected key can never leave the extension host.
+ * an unexpected key can never leave the extension host — and each key now
+ * carries the domain its VALUE must belong to (C1/W1).
  */
-const CIFR_DECISION_DETAIL_KEYS = [
-	"holdReason",
-	"commitOrigin",
-	"preservedPreviousReason",
-	"unconsumedTerminalCount",
-	"unconsumedOwnedTerminalJobIdsCount",
-	"unresolvedContainmentFailureCount",
-	"heldJobIdsCount",
-	"remainingBlockingJobCount",
-	"continuationSessionEpoch",
-] as const
+const CIFR_DECISION_DETAIL_DOMAINS: ReadonlyMap<string, CifrScalarDomain> = new Map<string, CifrScalarDomain>([
+	["holdReason", "reason"],
+	["commitOrigin", "reason"],
+	["preservedPreviousReason", "reason"],
+	["unconsumedTerminalCount", "count"],
+	["unconsumedOwnedTerminalJobIdsCount", "count"],
+	["unresolvedContainmentFailureCount", "count"],
+	["heldJobIdsCount", "count"],
+	["remainingBlockingJobCount", "count"],
+	["continuationSessionEpoch", "identity"],
+])
 
 /**
- * Project a bounded scalar map against a CLOSED key allowlist.
+ * Project a bounded scalar map against a CLOSED key allowlist that declares
+ * each key's VALUE DOMAIN.
  *
  * ACT-CLINEMM-INCIDENT-EVIDENCE-EXPORT-FIDELITY-01 (A05): `false`, `0` and an
  * ABSENT key are three DIFFERENT facts and stay distinguishable. A key that
  * the recorder did not stamp is NEVER manufactured as `false` or `0`: only a
  * key that is actually PRESENT is forwarded, and its value keeps its own
  * type.
+ *
+ * ACT-CLINEMM-INCIDENT-EVIDENCE-EXPORT-FIDELITY-01-C1 (W1): PRESENCE IS NOT
+ * SUFFICIENCY. A present value that does not belong to its declared domain is
+ * OMITTED, so an allowed key can no longer smuggle free-form text (or a
+ * corrupt count) into the archive.
  */
-function pickCifrBoundedScalars(source: unknown, keys: readonly string[]): Record<string, string | number | boolean> {
+function pickCifrBoundedScalars(
+	source: unknown,
+	domains: ReadonlyMap<string, CifrScalarDomain>,
+): Record<string, string | number | boolean> {
 	if (!source || typeof source !== "object" || Array.isArray(source)) {
 		return {}
 	}
 	const record = source as Record<string, unknown>
 	const out: Record<string, string | number | boolean> = {}
-	for (const key of keys) {
+	for (const [key, domain] of domains) {
 		// ABSENT stays absent — `Object.hasOwn` is the presence test, so a
 		// present `false` / `0` is never confused with a missing key.
 		if (!Object.hasOwn(record, key)) {
 			continue
 		}
 		const value = record[key]
-		if (typeof value === "boolean" || typeof value === "number") {
+		// `null`, `undefined`, a structured value and a value outside the
+		// key's declared domain are all NOT forwarded: the projection never
+		// carries free-form content and never carries a corrupt cardinality.
+		if (cifrValueFitsDomain(domain, value)) {
 			out[key] = value
-			continue
 		}
-		if (typeof value === "string" && value.length <= 512) {
-			out[key] = value
-		}
-		// `null`, `undefined`, a long string and a structured value are all
-		// NOT forwarded: the projection never carries free-form content.
 	}
 	return out
 }
@@ -2016,7 +2152,7 @@ function collectLiveEvidenceInventory(
 			// A05: a key the recorder actually stamped as `false` / `0` is
 			// forwarded with its own value; a key it never stamped stays
 			// ABSENT. The three are never collapsed.
-			const predicates = pickCifrBoundedScalars(r.predicates, CIFR_PREDICATE_KEYS)
+			const predicates = pickCifrBoundedScalars(r.predicates, CIFR_PREDICATE_DOMAINS)
 			if (Object.keys(predicates).length > 0) {
 				envelope.predicates = predicates
 			}
@@ -2028,7 +2164,7 @@ function collectLiveEvidenceInventory(
 			if (activeIdentity) {
 				envelope.activeIdentity = activeIdentity
 			}
-			const decisionDetail = pickCifrBoundedScalars(r.detail, CIFR_DECISION_DETAIL_KEYS)
+			const decisionDetail = pickCifrBoundedScalars(r.detail, CIFR_DECISION_DETAIL_DOMAINS)
 			if (Object.keys(decisionDetail).length > 0) {
 				envelope.detail = decisionDetail
 			}

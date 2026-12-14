@@ -68,7 +68,12 @@ function makeCoordinator(wakeOutcome: "delivered" | "rejected" = "delivered") {
 	const coordinator = new BackgroundNotifyCoordinator({
 		resolveActiveOwner: () => ({ sessionId: SESSION_ID, taskId: TASK_ID }),
 		enqueueTerminalWake: async ({ jobId }) => {
-			wakeRequests.push(jobId)
+			// The production wake seam receives an OPTIONAL job id. A request
+			// without one is still a request, but it has no dispatch identity
+			// to record.
+			if (jobId !== undefined) {
+				wakeRequests.push(jobId)
+			}
 			return { kind: wakeOutcome }
 		},
 		discardQueuedWake: ({ jobId }) => ({ kind: "not_found" as const, jobId }),

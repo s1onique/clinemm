@@ -454,4 +454,186 @@ describe("IEEF-01 — the recorder-to-ZIP evidence fidelity", () => {
 		expect(after.length).toBe(before.length)
 		expect(JSON.stringify(after)).toBe(JSON.stringify(before))
 	})
+	/**
+	 * C1/W1 — ADVERSARIAL: sensitive text under an ALLOWED key.
+	 *
+	 * IEEF-01 closed the KEY surface and nothing else. The pre-C1 projection
+	 * forwarded ANY string of up to 512 characters under an allowlisted key, so
+	 * a free-form VALUE that landed in `elmReason` / `holdReason` escaped the
+	 * exporter through the real archive.
+	 *
+	 * This is the PRODUCTION shape, not a contrived one: the failure path of the
+	 * authority runtime stamps an arbitrary message into `elmReason`
+	 * (`reason: err instanceof Error ? err.message : String(err)`), and an error
+	 * message can carry a provider response body, a filesystem path or a
+	 * credential fragment.
+	 *
+	 * The stimuli are adversarial; the RECORDING, SELECTION, PROJECTION,
+	 * SERIALIZATION and ARCHIVE boundaries are the real production ones.
+	 */
+	it("C1-W1 — sensitive text under an ALLOWED key does not escape the exporter", async () => {
+		const SENSITIVE_PROMPT = "please summarise the customer private statement for me"
+		const SENSITIVE_CREDENTIAL = "sk-ant-api03-LEAKEDCREDENTIALVALUE"
+		const SENSITIVE_PATH = "/Users/operator/private/secrets.env"
+
+		recordCompletionIncident({
+			stage: "completion_authority",
+			outcome: "withheld",
+			sessionId: SESSION,
+			taskId: TASK,
+			epoch: EPOCH,
+			barrierId: BARRIER,
+			predicates: {
+				// LEGITIMATE — the decision itself is a bounded vocabulary value.
+				elmDecision: "hold",
+				// UNSAFE — free-form PROSE in an allowed reason slot.
+				elmReason: SENSITIVE_PROMPT,
+				// UNSAFE — a CREDENTIAL in an allowed reason slot.
+				holdReason: SENSITIVE_CREDENTIAL,
+				// UNSAFE — a boolean slot carrying a coerced string.
+				sessionMatched: "false",
+				// UNSAFE — corrupt cardinalities.
+				unconsumedOwnedTerminalResultCount: 2.5,
+				heldJobIdsCount: -1,
+				activeNotifyCount: Number.NaN,
+				// LEGITIMATE — `0` and `false` must survive AS THEMSELVES.
+				unresolvedContainmentFailureCount: 0,
+				heldObligation: false,
+			},
+			detail: {
+				// UNSAFE — a filesystem PATH in an allowed reason slot.
+				commitOrigin: SENSITIVE_PATH,
+				// UNSAFE — a STRUCTURED value in a scalar slot.
+				preservedPreviousReason: ["an", "array"],
+				// LEGITIMATE — a bounded reason token survives.
+				holdReason: "unresolved_containment_failure",
+			},
+		})
+
+		const { zipPath, records } = await exportAndReopen()
+
+		// THE ADVERSARIAL ASSERTION: the sensitive values reach NO member of
+		// the REAL archive on disk, under ANY key.
+		const out = mkdtempSync(join(tmpdir(), "ieef01-c1w1-"))
+		execFileSync("unzip", ["-q", "-o", zipPath, "-d", out], { stdio: "pipe" })
+		try {
+			const members = execFileSync("unzip", ["-Z1", zipPath], { encoding: "utf8" })
+				.split("\n")
+				.map((line) => line.trim())
+				.filter((line) => line.length > 0)
+			const combined = members
+				.filter((member) => !member.endsWith("/"))
+				.map((member) => {
+					try {
+						return readFileSync(join(out, member), "utf8")
+					} catch {
+						return ""
+					}
+				})
+				.join("\n")
+			expect(combined).not.toContain(SENSITIVE_PROMPT)
+			expect(combined).not.toContain(SENSITIVE_CREDENTIAL)
+			expect(combined).not.toContain(SENSITIVE_PATH)
+			expect(combined).not.toContain("LEAKEDCREDENTIALVALUE")
+		} finally {
+			rmSync(out, { recursive: true, force: true })
+		}
+
+		// The unsafe VALUES are OMITTED — not coerced, not truncated, not
+		// re-typed into a neighbouring fact.
+		const exported = authorityOf(records, "withheld")
+		expect(exported).toBeDefined()
+		const predicates = exported?.predicates as Record<string, unknown> | undefined
+		expect(predicates).toBeDefined()
+		expect(Object.hasOwn(predicates ?? {}, "elmReason")).toBe(false)
+		expect(Object.hasOwn(predicates ?? {}, "holdReason")).toBe(false)
+		expect(Object.hasOwn(predicates ?? {}, "sessionMatched")).toBe(false)
+		expect(Object.hasOwn(predicates ?? {}, "unconsumedOwnedTerminalResultCount")).toBe(false)
+		expect(Object.hasOwn(predicates ?? {}, "heldJobIdsCount")).toBe(false)
+		expect(Object.hasOwn(predicates ?? {}, "activeNotifyCount")).toBe(false)
+
+		const detail = exported?.detail as Record<string, unknown> | undefined
+		expect(Object.hasOwn(detail ?? {}, "commitOrigin")).toBe(false)
+		expect(Object.hasOwn(detail ?? {}, "preservedPreviousReason")).toBe(false)
+
+		// FIDELITY IS CONSERVED beside the privacy tightening: the bounded
+		// decision, the `false`, the `0` and the safe detail reason survive.
+		expect(predicates?.elmDecision).toBe("hold")
+		expect(predicates?.heldObligation).toBe(false)
+		expect(predicates?.unresolvedContainmentFailureCount).toBe(0)
+		expect(detail?.holdReason).toBe("unresolved_containment_failure")
+	})
+
+	/**
+	 * C1/W1 — SAME TASK, DIFFERENT EPOCH: isolation on the INCUMBENT selection
+	 * path.
+	 *
+	 * The subject's epoch is authoritative here, so the completion evidence is
+	 * selected `EXACT_SUBJECT` through `matchesSubject(record, subject,
+	 * epochRequired = true)` over the LIVE recorder ring. A record of the SAME
+	 * task and the SAME session that belongs to a DIFFERENT epoch is a
+	 * DIFFERENT execution of that task, so the incumbent selector must EXCLUDE
+	 * it: nothing the other execution decided may be attributed to this
+	 * incident.
+	 */
+	it("C1-W1 — a same-task different-epoch record is EXCLUDED by the incumbent selection", async () => {
+		const OTHER_EPOCH = EPOCH + 1
+		const THIS_EPOCH_MARKER = "this_epoch_reason_marker"
+		const OTHER_EPOCH_MARKER = "other_epoch_reason_marker"
+
+		// THIS epoch — the subject's own execution.
+		recordCompletionIncident({
+			stage: "completion_authority",
+			outcome: "withheld",
+			sessionId: SESSION,
+			taskId: TASK,
+			epoch: EPOCH,
+			barrierId: BARRIER,
+			predicates: { elmDecision: "hold", elmReason: THIS_EPOCH_MARKER },
+		})
+		// SAME task, SAME session, DIFFERENT epoch — a different execution.
+		recordCompletionIncident({
+			stage: "completion_authority",
+			outcome: "withheld",
+			sessionId: SESSION,
+			taskId: TASK,
+			epoch: OTHER_EPOCH,
+			barrierId: BARRIER,
+			predicates: { elmDecision: "hold", elmReason: OTHER_EPOCH_MARKER },
+		})
+
+		// --- 1. The subject's epoch IS authoritative -> EXACT isolation ----
+		// `collectEvidenceInventory(subject, undefined)` is the INCUMBENT
+		// live-join selection: every canonical source is filtered by
+		// `matchesSubject(record, subject, epochRequired = true)`.
+		const exact = collectEvidenceInventory({ taskId: TASK, sessionId: SESSION, epoch: EPOCH }, undefined)
+		const exactFlight = exact.entries.find((e) => e.sourceId === "completion_incident_flight_recorder")
+		expect(exactFlight).toBeDefined()
+		// The scope is DECLARED as exact because the subject's epoch is known.
+		expect(exactFlight?.identityScope).toBe("EXACT_SUBJECT")
+
+		const exactRecords = (exactFlight?.records ?? []) as readonly Record<string, unknown>[]
+		// The epoch axis is the ONLY axis that differs, so its exclusion is
+		// demonstrated independently of task and session.
+		const exactEpochs = exactRecords.filter((r) => r.taskId === TASK).map((r) => r.epoch)
+		expect(exactEpochs).toContain(EPOCH)
+		expect(exactEpochs).not.toContain(OTHER_EPOCH)
+
+		// The excluded execution's decision evidence never appears.
+		const exactSerialized = JSON.stringify(exactRecords)
+		expect(exactSerialized).toContain(THIS_EPOCH_MARKER)
+		expect(exactSerialized).not.toContain(OTHER_EPOCH_MARKER)
+
+		// --- 2. The subject's epoch is NOT authoritative -> the selector is
+		// HONEST about the WEAKER scope -----------------------------------
+		// The manual seal is deliberately TASK-scoped: it is taken at the
+		// capture boundary, when the epoch may not be authoritative yet. The
+		// incumbent selector then retains both executions of the task and
+		// DECLARES that weaker scope — it never reports EXACT_SUBJECT while
+		// carrying a different epoch.
+		const taskScoped = collectEvidenceInventory({ taskId: TASK, sessionId: SESSION }, undefined)
+		const taskScopedFlight = taskScoped.entries.find((e) => e.sourceId === "completion_incident_flight_recorder")
+		expect(taskScopedFlight).toBeDefined()
+		expect(taskScopedFlight?.identityScope).toBe("TASK_SCOPED")
+	})
 })

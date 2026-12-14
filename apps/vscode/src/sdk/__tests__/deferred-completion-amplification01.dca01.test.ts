@@ -135,7 +135,12 @@ function makeHarness(options: { coalesce?: boolean; delivery?: "delivered" | "re
 		// `delivery` variable is the observation-outcome variable under test.
 		enqueueTerminalWake: async ({ jobId }) => {
 			cardinalities.wakeRequests += 1
-			wakeJobIds.push(jobId)
+			// The production wake seam receives an OPTIONAL job id. A request
+			// without one is still a request (it is counted above), but it has
+			// no dispatch identity to record.
+			if (jobId !== undefined) {
+				wakeJobIds.push(jobId)
+			}
 			return { kind: delivery }
 		},
 		// No queued wake can be retracted in this composition (there is no host
@@ -175,16 +180,16 @@ function makeHarness(options: { coalesce?: boolean; delivery?: "delivered" | "re
 		translateSessionEvent,
 		hasRunningBackgroundJobForOwner: () => false,
 		getPendingPromptCount: () => ({ available: true as const, count: 0 }),
-		getActiveNotifyCount: (sessionId, taskId) =>
+		getActiveNotifyCount: (sessionId: string | undefined, taskId: string | undefined) =>
 			notifyCoordinator.activeNotifyCountForOwner(sessionId ?? SESSION_ID, taskId ?? TASK_ID),
 		hasActiveNotify: (jobId: string) => notifyCoordinator.hasActiveNotify(jobId),
 		wasWakeDelivered: (jobId: string) => notifyCoordinator.wasWakeDelivered(jobId),
 		isWakeAuthoritySettled: (jobId: string) => notifyCoordinator.isWakeAuthoritySettled(jobId),
 		// THE INCUMBENT held-obligation conjunct sources: the SAME
 		// `BackgroundNotifyCoordinator` providers the live `SdkController` wires.
-		getUnconsumedOwnedTerminalResultCount: (sessionId) =>
+		getUnconsumedOwnedTerminalResultCount: (sessionId: string | undefined) =>
 			notifyCoordinator.unconsumedTerminalCountForOwner(sessionId ?? SESSION_ID, TASK_ID),
-		getUnconsumedOwnedTerminalJobIds: (sessionId, taskId) =>
+		getUnconsumedOwnedTerminalJobIds: (sessionId: string, taskId: string | undefined) =>
 			notifyCoordinator.unconsumedOwnedTerminalJobIdsForOwner(sessionId, taskId ?? TASK_ID),
 		// The BCB's bounded continuation admission is counted SEPARATELY from the
 		// per-result wake admission so the two cardinalities cannot be conflated.
