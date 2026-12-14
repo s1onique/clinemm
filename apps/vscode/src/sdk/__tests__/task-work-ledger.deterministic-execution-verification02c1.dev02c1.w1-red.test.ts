@@ -214,7 +214,7 @@ async function openSession(label: string, workspace: string, condition: string):
 		async call(input: Record<string, unknown>): Promise<Record<string, unknown>> {
 			const tool = buildTaskWorkLedgerTool(attached, () => true)
 			const raw = await tool.execute(input, {} as never)
-			return Array.isArray(raw) ? raw[0] : raw
+			return Array.isArray(raw) ? (raw[0] as Record<string, unknown>) : (raw as Record<string, unknown>)
 		},
 	}
 }
@@ -235,6 +235,13 @@ function allReceiptIds(session: Session): string[] {
 	return items.flatMap((item) =>
 		(Array.isArray(item.receipts) ? item.receipts : []).map((receipt: Record<string, unknown>) => String(receipt.receiptId)),
 	)
+}
+
+type CommittedReceipt = { receiptId?: string; verdict?: string; source?: string }
+
+function receiptsOf(session: Session, itemId: string): CommittedReceipt[] {
+	const item = committedItem(session, itemId)
+	return (Array.isArray(item?.receipts) ? item?.receipts : []) as CommittedReceipt[]
 }
 
 describe("DEV-02-C1 W2/W3 — the model-facing verification route executes authorized evidence", () => {
@@ -258,18 +265,14 @@ describe("DEV-02-C1 W2/W3 — the model-facing verification route executes autho
 		const failedItem = committedItem(failingSession, OBLIGATION)
 		expect(failedItem?.state).not.toBe("verified")
 		expect(failedItem?.state).not.toBe("attested")
-		expect((failedItem?.receipts ?? []).filter((receipt: Record<string, unknown>) => receipt.verdict === "verified")).toEqual(
-			[],
-		)
+		expect(receiptsOf(failingSession, OBLIGATION).filter((receipt) => receipt.verdict === "verified")).toEqual([])
 		// The genuine FAIL is conserved with its EXECUTED identity.
-		const recordedFailures = failedItem?.receipts ?? []
+		const recordedFailures = receiptsOf(failingSession, OBLIGATION)
 		expect(recordedFailures.at(-1)?.verdict).toBe("unverified")
 		expect(recordedFailures.at(-1)?.source).toBe("executed_check")
 		// The artifact did NOT dispose of the executable obligation: no artifact
 		// observation receipt exists for it.
-		expect(
-			recordedFailures.filter((receipt: Record<string, unknown>) => String(receipt.receiptId).startsWith("host:")),
-		).toEqual([])
+		expect(recordedFailures.filter((receipt) => String(receipt.receiptId).startsWith("host:"))).toEqual([])
 		// The dependent obligation is NOT released.
 		expect((await failingSession.binding.coordinator.selectItem(DEPENDENT)).kind).toBe("refused")
 
@@ -287,9 +290,7 @@ describe("DEV-02-C1 W2/W3 — the model-facing verification route executes autho
 		expect(committedItem(passingSession, OBLIGATION)?.state).toBe("verified")
 
 		// THE EVIDENCE CLASS IS EXPLICIT, and it is the EXECUTED one.
-		const verifiedReceipts = (committedItem(passingSession, OBLIGATION)?.receipts ?? []).filter(
-			(receipt: Record<string, unknown>) => receipt.verdict === "verified",
-		)
+		const verifiedReceipts = receiptsOf(passingSession, OBLIGATION).filter((receipt) => receipt.verdict === "verified")
 		expect(verifiedReceipts).toHaveLength(1)
 		expect(String(verifiedReceipts[0].receiptId)).toMatch(/^executable-evidence:/)
 		expect(verifiedReceipts[0].source).toBe("executed_check")
@@ -333,9 +334,7 @@ describe("DEV-02-C1 W2/W3 — the model-facing verification route executes autho
 		// FAIL. Executable evidence exists; it still does not release the work.
 		const executableReceipts = allReceiptIds(session).filter((receiptId) => receiptId.startsWith("executable-evidence:"))
 		expect(executableReceipts).toHaveLength(1)
-		const executedReceipts = (committedItem(session, OBLIGATION)?.receipts ?? []).filter(
-			(receipt: Record<string, unknown>) => receipt.source === "executed_check",
-		)
+		const executedReceipts = receiptsOf(session, OBLIGATION).filter((receipt) => receipt.source === "executed_check")
 		expect(executedReceipts).toHaveLength(1)
 		expect(executedReceipts[0]?.verdict).toBe("unverified")
 	})

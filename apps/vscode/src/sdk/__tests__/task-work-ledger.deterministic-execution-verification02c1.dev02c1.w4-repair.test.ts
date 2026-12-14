@@ -200,7 +200,7 @@ async function openSession(workspace: string): Promise<Session> {
 		async call(input: Record<string, unknown>): Promise<Record<string, unknown>> {
 			const tool = buildTaskWorkLedgerTool(attached, () => true)
 			const raw = await tool.execute(input, {} as never)
-			return Array.isArray(raw) ? raw[0] : raw
+			return Array.isArray(raw) ? (raw[0] as Record<string, unknown>) : (raw as Record<string, unknown>)
 		},
 	}
 }
@@ -213,6 +213,13 @@ function committedItem(session: Session, itemId: string): Record<string, unknown
 	const model = session.binding.coordinator.model() as unknown as Record<string, unknown>
 	const items = Array.isArray(model.items) ? (model.items as Array<Record<string, unknown>>) : []
 	return items.find((candidate) => candidate.itemId === itemId)
+}
+
+type CommittedReceipt = { receiptId?: string; verdict?: string; source?: string }
+
+function receiptsOf(session: Session, itemId: string): CommittedReceipt[] {
+	const item = committedItem(session, itemId)
+	return (Array.isArray(item?.receipts) ? item?.receipts : []) as CommittedReceipt[]
 }
 
 async function requestVerification(session: Session): Promise<Record<string, unknown>> {
@@ -234,13 +241,11 @@ describe("DEV-02-C1 W4 — a meaningful regression repair under an UNCHANGED aut
 		// Recorded truthfully by the kernel: the obligation is NOT verified.
 		expect(committedItem(session, OBLIGATION)?.state).not.toBe("verified")
 		expect(committedItem(session, OBLIGATION)?.state).not.toBe("attested")
-		const failedReceipts = (committedItem(session, OBLIGATION)?.receipts ?? []).filter(
-			(receipt: Record<string, unknown>) => receipt.verdict === "verified",
-		)
+		const failedReceipts = receiptsOf(session, OBLIGATION).filter((receipt) => receipt.verdict === "verified")
 		expect(failedReceipts).toEqual([])
 		// The genuine FAIL is RECORDED (so the work stays repairable) and it is
 		// never presented as a success.
-		const recorded = committedItem(session, OBLIGATION)?.receipts ?? []
+		const recorded = receiptsOf(session, OBLIGATION)
 		expect(recorded.at(-1)?.verdict).toBe("unverified")
 		expect(recorded.at(-1)?.source).toBe("executed_check")
 		expect(failed.ok).toBe(true)
@@ -269,9 +274,7 @@ describe("DEV-02-C1 W4 — a meaningful regression repair under an UNCHANGED aut
 		const verified = await requestVerification(session)
 		expect(verified.ok).toBe(true)
 		expect(committedItem(session, OBLIGATION)?.state).toBe("verified")
-		const verifiedReceipts = (committedItem(session, OBLIGATION)?.receipts ?? []).filter(
-			(receipt: Record<string, unknown>) => receipt.verdict === "verified",
-		)
+		const verifiedReceipts = receiptsOf(session, OBLIGATION).filter((receipt) => receipt.verdict === "verified")
 		expect(verifiedReceipts).toHaveLength(1)
 		expect(verifiedReceipts[0].source).toBe("executed_check")
 		expect(String(verifiedReceipts[0].receiptId)).toMatch(/^executable-evidence:/)
