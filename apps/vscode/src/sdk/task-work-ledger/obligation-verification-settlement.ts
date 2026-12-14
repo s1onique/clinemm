@@ -24,7 +24,11 @@
  *   - it never re-uses a binding after the request or the subject moved.
  */
 
+import { createHash } from "node:crypto"
+import { realpathSync } from "node:fs"
+
 import type { CommandJobManager } from "../command-job-manager"
+import { TWL_ASSURANCE_EXECUTABLE_VERIFICATION, type TWLOpOutcome } from "./contracts"
 import type { TaskWorkLedgerCoordinator } from "./coordinator"
 import {
 	consumeLocalWorkingCopyQualification,
@@ -48,6 +52,8 @@ export type TWLObligationSettlementRefusalReason =
 	| "receipt_unverified"
 	| "receipt_not_bound"
 	| "predicate_mismatch"
+	| "workspace_mismatch"
+	| "obligation_not_executable_required"
 	| "subject_mismatch"
 	| "obligation_mismatch"
 	| "request_not_current"
@@ -58,7 +64,17 @@ export type TWLObligationSettlementRefusalReason =
 
 /** The outcome of an attempt to settle one obligation from executable evidence. */
 export type TWLObligationSettlementOutcome =
-	| { readonly kind: "settled"; readonly receiptId: string }
+	| {
+			readonly kind: "settled"
+			readonly receiptId: string
+			/**
+			 * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1 (DEV-02-C1,
+			 * W2): the INCUMBENT kernel transition's own outcome, so the
+			 * model-facing dispatch can report the settlement it actually
+			 * obtained instead of synthesizing one.
+			 */
+			readonly outcome: TWLOpOutcome
+	  }
 	| { readonly kind: "refused"; readonly reason: TWLObligationSettlementRefusalReason; readonly detail?: string }
 
 /** The host inputs for settlement. */
@@ -104,6 +120,18 @@ export async function settleObligationFromExecutableEvidence(
 	if (item.state === "verified") return { kind: "refused", reason: "already_settled", detail: input.binding.itemId }
 	if (item.conditionId !== input.binding.conditionId) {
 		return { kind: "refused", reason: "obligation_mismatch", detail: "condition_changed" }
+	}
+	// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1 (DEV-02-C1, W3):
+	// THE COMMITTED OBLIGATION, NOT THE CALLER, SAYS WHICH EVIDENCE CLASS MAY
+	// DISPOSE OF IT. The kernel enforces the same rule from the committed
+	// assurance class; this refusal keeps the host from offering executable
+	// evidence for an obligation the kernel would reject anyway.
+	if (item.assuranceRequirement !== TWL_ASSURANCE_EXECUTABLE_VERIFICATION) {
+		return {
+			kind: "refused",
+			reason: "obligation_not_executable_required",
+			detail: String(item.assuranceRequirement ?? "absent"),
+		}
 	}
 	if (item.pendingRequestRevision !== input.binding.requestRevision) {
 		return { kind: "refused", reason: "request_not_current", detail: String(item.pendingRequestRevision ?? "absent") }
@@ -151,6 +179,21 @@ export async function settleObligationFromExecutableEvidence(
 
 	// (9) SUBJECT APPLICABILITY AT CONSUMPTION — an unobservable or advanced
 	// subject is refused, never treated as unchanged.
+	//
+	// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1 (DEV-02-C1, W1/F3):
+	// the WORKING COPY ITSELF must be the one the binding was authorized
+	// against. A foreign checkout that happens to hold identical source cannot
+	// consume this receipt.
+	let liveWorkspaceRoot: string
+	try {
+		liveWorkspaceRoot = realpathSync(input.workspaceRoot)
+	} catch {
+		return { kind: "refused", reason: "workspace_mismatch", detail: "unobservable" }
+	}
+	const liveWorkspaceRootDigest = `sha256:${createHash("sha256").update(liveWorkspaceRoot).digest("hex")}`
+	if (liveWorkspaceRootDigest !== input.binding.workspaceRootDigest) {
+		return { kind: "refused", reason: "workspace_mismatch", detail: "foreign_workspace" }
+	}
 	const live = observeLocalSourceSubject(input.workspaceRoot, check.relevantPaths)
 	if (
 		live === null ||
@@ -184,7 +227,12 @@ export async function settleObligationFromExecutableEvidence(
 	const outcome = await input.coordinator.consumeVerification(
 		input.binding.itemId,
 		receiptId,
-		"host_observation",
+		// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1 (DEV-02-C1, W2):
+		// the evidence class is EXPLICIT. The kernel accepts it only for an
+		// obligation whose committed assurance class demands executed evidence,
+		// so an artifact observation can never satisfy THIS obligation and this
+		// receipt can never satisfy an artifact obligation.
+		"executed_check",
 		"verified",
 		input.binding.conditionId,
 		input.binding.requestRevision,
@@ -196,7 +244,7 @@ export async function settleObligationFromExecutableEvidence(
 			detail: "violation" in outcome ? outcome.violation : outcome.kind,
 		}
 	}
-	return { kind: "settled", receiptId }
+	return { kind: "settled", receiptId, outcome }
 }
 
 /**

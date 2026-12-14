@@ -455,6 +455,9 @@ violationLabel violation =
         DuplicateAttestation attestationId ->
             "duplicate_attestation:" ++ attestationId
 
+        AssuranceRequirementNotAdmissible itemId ->
+            "assurance_requirement_not_admissible:" ++ itemId
+
         TerminalLedgerFrozen disposition ->
             "terminal_ledger_frozen:" ++ disposition
 
@@ -612,6 +615,9 @@ decodeSource =
                     "host_observation" ->
                         Decode.succeed VerifiedByHostObservation
 
+                    "executed_check" ->
+                        Decode.succeed VerifiedByExecutedCheck
+
                     "model_assertion" ->
                         Decode.succeed AssertedByModel
 
@@ -639,6 +645,9 @@ decodeAssurance =
                     case raw of
                         "host_verification" ->
                             Decode.succeed RequireHostVerification
+
+                        "executable_verification" ->
+                            Decode.succeed RequireExecutableVerification
 
                         "semantic_attestation" ->
                             Decode.succeed AllowSemanticAttestation

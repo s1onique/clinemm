@@ -247,6 +247,7 @@ type alias Checkpoint =
 
 type VerificationSource
     = VerifiedByHostObservation
+    | VerifiedByExecutedCheck
     | AssertedByModel
     | InferredFromCommandExit
     | InferredFromStructure
@@ -257,6 +258,9 @@ verificationSourceName source =
     case source of
         VerifiedByHostObservation ->
             "host_observation"
+
+        VerifiedByExecutedCheck ->
+            "executed_check"
 
         AssertedByModel ->
             "model_assertion"
@@ -285,6 +289,7 @@ condition.
 -}
 type AssuranceRequirement
     = RequireHostVerification
+    | RequireExecutableVerification
     | AllowSemanticAttestation
 
 
@@ -293,6 +298,9 @@ assuranceRequirementName requirement =
     case requirement of
         RequireHostVerification ->
             "host_verification"
+
+        RequireExecutableVerification ->
+            "executable_verification"
 
         AllowSemanticAttestation ->
             "semantic_attestation"
@@ -850,6 +858,7 @@ type Violation
     | AttestationAccountRequired String
     | AttestationEvidenceUnresolved String
     | DuplicateAttestation String
+    | AssuranceRequirementNotAdmissible String
 
 
 

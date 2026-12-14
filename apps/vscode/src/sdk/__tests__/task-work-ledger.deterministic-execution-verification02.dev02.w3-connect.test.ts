@@ -160,7 +160,14 @@ async function prepare(exitCode: number, sessionId: string) {
 	expect(
 		(
 			await coordinator.proposeBreakdown("root", [
-				{ itemId: ITEM, title: "the executable predicate is independently verified", verificationCondition: CONDITION },
+				{
+					itemId: ITEM,
+					title: "the executable predicate is independently verified",
+					verificationCondition: CONDITION,
+					// DEV-02-C1: the committed obligation carries the executable
+					// assurance class, which is what the binding reads.
+					assuranceRequirement: "executable_verification",
+				},
 				{
 					itemId: DEPENDENT,
 					title: "the dependent obligation rests on W-A",

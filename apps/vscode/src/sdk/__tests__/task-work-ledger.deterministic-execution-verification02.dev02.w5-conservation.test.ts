@@ -150,11 +150,20 @@ function itemOf(coordinator: { model(): unknown }, itemId = ITEM): Record<string
 	return items.find((candidate) => candidate.itemId === itemId)
 }
 
-async function declareAndRequest(coordinator: any, condition: string) {
+async function declareAndRequest(coordinator: any, condition: string, executable = true) {
 	expect(
 		(
 			await coordinator.proposeBreakdown("root", [
-				{ itemId: ITEM, title: "the obligation under test", verificationCondition: condition },
+				{
+					itemId: ITEM,
+					title: "the obligation under test",
+					verificationCondition: condition,
+					// DEV-02-C1: an EXECUTABLE obligation carries the executable
+					// assurance class, which is what the binding reads. The
+					// ORDINARY arm (K1) omits it and keeps the incumbent
+					// derivation exactly.
+					...(executable ? { assuranceRequirement: "executable_verification" } : {}),
+				},
 			])
 		).kind,
 	).toBe("committed")
@@ -166,7 +175,7 @@ describe("DEV-02 W5 — conservation and continuation", () => {
 		const workspace = makeWorkspace(0)
 		const ledger = await openLedger("session-dev02-w5-k1", workspace, false)
 		const coordinator = ledger.coordinator
-		await declareAndRequest(coordinator, "the requested work is established")
+		await declareAndRequest(coordinator, "the requested work is established", false)
 
 		const attested = await coordinator.attestSemanticCompletion({
 			itemId: ITEM,

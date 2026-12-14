@@ -42,7 +42,10 @@
  */
 
 import { createHash } from "node:crypto"
+import { realpathSync } from "node:fs"
 
+import type { CommandJobManager } from "../command-job-manager"
+import { TWL_ASSURANCE_EXECUTABLE_VERIFICATION } from "./contracts"
 import type { TaskWorkLedgerCoordinator } from "./coordinator"
 import {
 	hasAuthorizedLocalCheckCapability,
@@ -85,6 +88,17 @@ export interface TWLObligationVerificationBinding {
 	readonly predicateDefinitionDigest: string
 	/** The source subject observed at bind time (before execution). */
 	readonly subjectDigest: string
+	/**
+	 * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1 (DEV-02-C1, W1,
+	 * F3): THE WORKING COPY THIS BINDING WAS AUTHORIZED AGAINST.
+	 *
+	 * A subject digest alone says "some source", not "THIS subject in THIS
+	 * workspace". Without the root identity a foreign working copy that
+	 * happens to hold identical source could consume the receipt, and a
+	 * different checkout could be presented at settlement time.
+	 */
+	readonly workspaceRoot: string
+	readonly workspaceRootDigest: string
 	readonly requiredAssurance: TWLLocalAssuranceRequirement
 	readonly bindingDigest: string
 }
@@ -122,8 +136,17 @@ export interface TWLObligationVerificationBindingInput {
 	/** The incumbent working copy the check was authorized against. */
 	readonly workspaceRoot: string
 	readonly check: TWLAuthorizedLocalCheck
-	/** The assurance the host-authorized task contract demands. */
-	readonly requiredAssurance: TWLLocalAssuranceRequirement
+	/**
+	 * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1 (DEV-02-C1, W3/F4).
+	 *
+	 * A caller MAY restate the assurance class, but it can never CHOOSE it: the
+	 * authoritative class is read from the COMMITTED obligation below, and a
+	 * restatement that disagrees is refused. A local working-copy observation
+	 * can only ever establish `LOCAL_ENGINEERING_CHECK`, so the only admissible
+	 * restatement is that one — anything stronger is a caller claiming a class
+	 * the evidence cannot carry.
+	 */
+	readonly requiredAssurance?: TWLLocalAssuranceRequirement
 }
 
 /**
@@ -174,10 +197,41 @@ export function bindObligationVerification(input: TWLObligationVerificationBindi
 		return { kind: "refused", reason: "check_not_authorized" }
 	}
 
-	// A LOCAL WORKING-COPY OBSERVATION CANNOT ESTABLISH A STRONGER CLASS.
-	if (input.requiredAssurance !== "LOCAL_ENGINEERING_CHECK") {
+	// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1 (DEV-02-C1, W3/F4)
+	//
+	// THE ASSURANCE IS READ FROM THE COMMITTED OBLIGATION, NOT FROM AN ARGUMENT.
+	//
+	// In the predecessor the caller SUPPLIED `requiredAssurance`, so the
+	// settlement premise was whatever the caller asserted rather than what the
+	// committed obligation actually demands. A local working-copy observation
+	// can only ever establish `LOCAL_ENGINEERING_CHECK`, so this seam refuses an
+	// obligation that does not carry the executable class at all — the class
+	// itself comes from the kernel's committed model.
+	if (item.assuranceRequirement !== TWL_ASSURANCE_EXECUTABLE_VERIFICATION) {
+		return {
+			kind: "refused",
+			reason: "assurance_mismatch",
+			detail: `committed_assurance:${String(item.assuranceRequirement ?? "absent")}`,
+		}
+	}
+	const requiredAssurance: TWLLocalAssuranceRequirement = "LOCAL_ENGINEERING_CHECK"
+	// A caller's RESTATEMENT cannot widen the class the evidence carries.
+	if (input.requiredAssurance !== undefined && input.requiredAssurance !== requiredAssurance) {
 		return { kind: "refused", reason: "assurance_mismatch", detail: input.requiredAssurance }
 	}
+
+	// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1 (DEV-02-C1, W1/F3)
+	//
+	// THE WORKING COPY IS PART OF THE BINDING IDENTITY. A subject digest says
+	// "some source"; the root identity says WHICH working copy. A workspace that
+	// cannot be resolved is refused rather than treated as the requested one.
+	let workspaceRoot: string
+	try {
+		workspaceRoot = realpathSync(input.workspaceRoot)
+	} catch {
+		return { kind: "refused", reason: "subject_unobservable" }
+	}
+	const workspaceRootDigest = `sha256:${createHash("sha256").update(workspaceRoot).digest("hex")}`
 
 	// THE SUBJECT MUST BE OBSERVABLE AND SUPPORTED. An unsupported index state
 	// or an unreadable/symlinked relevant input is refused, never assumed.
@@ -207,7 +261,8 @@ export function bindObligationVerification(input: TWLObligationVerificationBindi
 				predicateId: input.check.checkId,
 				predicateDefinitionDigest: input.check.definitionDigest,
 				subjectDigest: subject.subjectDigest,
-				requiredAssurance: input.requiredAssurance,
+				workspaceRootDigest,
+				requiredAssurance,
 			}),
 		)
 		.digest("hex")}`
@@ -222,7 +277,9 @@ export function bindObligationVerification(input: TWLObligationVerificationBindi
 		predicateId: input.check.checkId,
 		predicateDefinitionDigest: input.check.definitionDigest,
 		subjectDigest: subject.subjectDigest,
-		requiredAssurance: input.requiredAssurance,
+		workspaceRoot,
+		workspaceRootDigest,
+		requiredAssurance,
 		bindingDigest,
 	})
 	BINDINGS.add(binding)

@@ -7,17 +7,43 @@
  * 500-line policy and each module owns one responsibility.
  */
 
-import type {
-	TWLAllocationShadowContext,
-	HepTwlAllocationShadowObservation as TWLAllocationShadowObservation,
-} from "../hep-twl-allocation-shadow"
+import type { CommandJobManager } from "../command-job-manager"
+import type { TWLAllocationShadowContext, HepTwlAllocationShadowObservation as TWLAllocationShadowObservation } from "../hep-twl-allocation-shadow"
 import type { TWLEffectJson, TWLProjectionJson, TWLSnapshotJson, TWLWorkItemJson } from "./elm-bridge"
 import type { TWLHostVerificationDeps, TWLInadmissibleCondition, TWLMalformedCondition } from "./host-verification"
+import type { TWLAuthorizedLocalCheck } from "./local-working-copy-qualification"
 import type { ProgressSensitiveRenewalPolicy } from "./renewal-policy"
 import type { TWLSnapshotStore } from "./snapshot-store"
 
 export const TWL_ASSURANCE_HOST_VERIFICATION = "host_verification"
 export const TWL_ASSURANCE_SEMANTIC_ATTESTATION = "semantic_attestation"
+/**
+ * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1 (DEV-02-C1, W3) — THE
+ * PER-OBLIGATION EXECUTABLE ASSURANCE CLASS.
+ *
+ * This is the THIRD proposition the obligation lifecycle needs, and it is what
+ * made the predecessor's numbers possible (8/8 settled, 0/8 independently
+ * verified):
+ *
+ *   1. the CAPABILITY exists — the DEV-02 binding, producer and settlement are
+ *      real production modules;
+ *   2. the TASK requires executable qualification —
+ *      `TWL_QUALIFICATION_EXECUTABLE_REQUIRED`, a task-level, host-owned
+ *      requirement;
+ *   3. THIS OBLIGATION requires executable verification — this class.
+ *
+ * (2) must never imply (3): an executable-capable task would then convert every
+ * obligation into something only an executed check can dispose of. (3) must
+ * never be weakenable into `semantic_attestation` or into an artifact
+ * observation, or the whole point of demanding executed evidence disappears.
+ *
+ * The KERNEL owns the settlement policy: an item of this class accepts only an
+ * `executed_check` receipt, and the attestation path already refuses anything
+ * that is not `semantic_attestation`. The host's job is to authenticate the
+ * evidence and to supply the authorized check — never to decide admissibility
+ * itself.
+ */
+export const TWL_ASSURANCE_EXECUTABLE_VERIFICATION = "executable_verification"
 export const TWL_POLICY_HOST_VERIFICATION_ONLY = "host_verification_only"
 export const TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED = "semantic_attestation_authorized"
 
@@ -86,8 +112,38 @@ export interface TWLItemSpecInput {
 	 * How this item's completion may be established. Defaults to
 	 * `host_verification`; a `host_verification` obligation can never be
 	 * downgraded to a semantic attestation by any later proposal.
+	 *
+	 * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1 (DEV-02-C1, W3):
+	 * `executable_verification` is the THIRD class. It is admissible only under
+	 * a task whose host-owned contract requires executable qualification, and
+	 * the KERNEL then accepts only an `executed_check` receipt for it.
 	 */
-	assuranceRequirement?: typeof TWL_ASSURANCE_HOST_VERIFICATION | typeof TWL_ASSURANCE_SEMANTIC_ATTESTATION
+	assuranceRequirement?:
+		| typeof TWL_ASSURANCE_HOST_VERIFICATION
+		| typeof TWL_ASSURANCE_SEMANTIC_ATTESTATION
+		| typeof TWL_ASSURANCE_EXECUTABLE_VERIFICATION
+}
+
+/**
+ * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1 (DEV-02-C1, W2) — THE
+ * HOST-OWNED EXECUTABLE VERIFICATION AUTHORITY.
+ *
+ * This is the seam the model can never reach: the HOST decides WHICH incumbent
+ * execution facility runs the check, WHICH working copy the check is evaluated
+ * in, and WHICH authorized check belongs to a given obligation. The model's only
+ * input to verification remains its own `request_verification` operation.
+ *
+ * `checkFor` returning `null` is a genuine answer — "no check is authorized for
+ * this obligation" — and the route then fails closed instead of falling back to
+ * artifact observation.
+ */
+export interface TWLExecutableVerificationAuthority {
+	/** The incumbent execution facility (the same one `run_commands` uses). */
+	readonly manager: CommandJobManager
+	/** The working copy the authorized check is evaluated in. */
+	readonly workspaceRoot: string
+	/** The HOST's authorized check for ONE obligation, or `null`. */
+	checkFor(itemId: string): TWLAuthorizedLocalCheck | null
 }
 
 export interface TWLOpenOptions {
@@ -119,6 +175,16 @@ export interface TWLOpenOptions {
 	readonly kernelPath?: string
 	readonly store: TWLSnapshotStore
 	readonly verificationDeps?: TWLHostVerificationDeps
+	/**
+	 * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1 (DEV-02-C1, W2):
+	 * the HOST-OWNED executable verification authority.
+	 *
+	 * Omitted means NO authorized executable route exists. An obligation whose
+	 * committed assurance class is `executable_verification` then fails closed:
+	 * it can neither be settled by an artifact observation nor by a semantic
+	 * attestation, and the model is told exactly why.
+	 */
+	readonly executableVerification?: TWLExecutableVerificationAuthority
 	/**
 	 * ACT-CLINEMM-TWL-PROGRESS-SENSITIVE-RENEWAL-01 (W3): the EFFECTIVE
 	 * progress-sensitive renewal policy.
@@ -565,7 +631,8 @@ export function snapshotValid(snapshot: TWLSnapshotJson): boolean {
 		for (const item of snapshot.items) {
 			if (
 				item.assuranceRequirement !== TWL_ASSURANCE_HOST_VERIFICATION &&
-				item.assuranceRequirement !== TWL_ASSURANCE_SEMANTIC_ATTESTATION
+				item.assuranceRequirement !== TWL_ASSURANCE_SEMANTIC_ATTESTATION &&
+				item.assuranceRequirement !== TWL_ASSURANCE_EXECUTABLE_VERIFICATION
 			) {
 				return false
 			}

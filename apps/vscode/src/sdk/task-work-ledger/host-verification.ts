@@ -30,6 +30,7 @@ import { createHash } from "node:crypto"
 import fs from "node:fs"
 import path from "node:path"
 import {
+	TWL_ASSURANCE_EXECUTABLE_VERIFICATION,
 	TWL_ASSURANCE_HOST_VERIFICATION,
 	TWL_ASSURANCE_SEMANTIC_ATTESTATION,
 	TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED,
@@ -973,6 +974,18 @@ export function deriveEffectiveAssurance(
 	policy: string,
 	requested?: TWLAssuranceClass,
 ): TWLAssuranceClass {
+	// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1 (DEV-02-C1, W3).
+	//
+	// A HOST-DECLARED executable class SURVIVES admission. The class is not
+	// derived from the condition — it is the host's own statement that THIS
+	// obligation may only be disposed of by an executed check. The model-facing
+	// tool cannot declare it (it only accepts the two incumbent values), and the
+	// KERNEL refuses it under a task that does not require executable
+	// qualification, so this is not a model-reachable weakening of the
+	// derivation below; it is the third, stronger class.
+	if (requested === TWL_ASSURANCE_EXECUTABLE_VERIFICATION) {
+		return TWL_ASSURANCE_EXECUTABLE_VERIFICATION
+	}
 	if (contractForItem(item).kind !== "semantic_claim") {
 		return TWL_ASSURANCE_HOST_VERIFICATION
 	}
@@ -982,7 +995,10 @@ export function deriveEffectiveAssurance(
 	return requested === TWL_ASSURANCE_HOST_VERIFICATION ? TWL_ASSURANCE_HOST_VERIFICATION : TWL_ASSURANCE_SEMANTIC_ATTESTATION
 }
 
-export type TWLAssuranceClass = typeof TWL_ASSURANCE_HOST_VERIFICATION | typeof TWL_ASSURANCE_SEMANTIC_ATTESTATION
+export type TWLAssuranceClass =
+	| typeof TWL_ASSURANCE_HOST_VERIFICATION
+	| typeof TWL_ASSURANCE_SEMANTIC_ATTESTATION
+	| typeof TWL_ASSURANCE_EXECUTABLE_VERIFICATION
 
 /**
  * Map a host verdict onto the kernel's wire vocabulary. */

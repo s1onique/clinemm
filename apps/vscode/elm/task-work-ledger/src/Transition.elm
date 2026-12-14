@@ -501,6 +501,21 @@ buildChild revision parentItemId spec =
     { item | parentItemId = Just parentItemId }
 
 
+{-| An executable-required item spec is admissible only under a task whose
+HOST-OWNED contract requires executable qualification.
+-}
+executableAssuranceViolation : Model -> ItemSpec -> Maybe Violation
+executableAssuranceViolation model spec =
+    if spec.assuranceRequirement /= RequireExecutableVerification then
+        Nothing
+
+    else if model.qualificationRequirement == ExecutableQualificationRequired then
+        Nothing
+
+    else
+        Just (AssuranceRequirementNotAdmissible spec.itemId)
+
+
 {-| Validate a batch of proposed items against an existing item set: unique
 identities, resolvable dependencies, no self dependency, no cycle.
 -}
@@ -532,6 +547,20 @@ validateSpecs model specs =
 
                 [] ->
                     Nothing
+
+        -- ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1 (DEV-02-C1, W3).
+        --
+        -- AN EXECUTABLE-REQUIRED OBLIGATION IS NOT A FREE STRENGTHENING.
+        --
+        -- `RequireExecutableVerification` can only be admitted when the TASK's
+        -- own host-owned requirement demands executable qualification. Without
+        -- that guard the distinction `capability available` / `task requires
+        -- executable qualification` / `THIS obligation requires executable
+        -- verification` would collapse: any item could declare itself
+        -- un-settleable, and a task that never demanded executable evidence
+        -- could still end up carrying obligations the host cannot dispose of.
+        assuranceProblem =
+            List.filterMap (executableAssuranceViolation model) specs
     in
     case List.head duplicates of
         Just duplicate ->
@@ -553,7 +582,12 @@ validateSpecs model specs =
                                     Err problem
 
                                 Nothing ->
-                                    Ok ()
+                                    case List.head assuranceProblem of
+                                        Just problem ->
+                                            Err problem
+
+                                        Nothing ->
+                                            Ok ()
 
 
 duplicatesSelf : List String -> List String
@@ -658,7 +692,17 @@ initialize payload model =
                     , allocationHistoryComplete = True
                 }
         in
-        validateSpecs { model | items = [ root ] } payload.items
+        validateSpecs
+            { model
+                | items = [ root ]
+                -- ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1 (DEV-02-C1,
+                -- W3): the task-level requirement is IN FORCE while the initial
+                -- specs are admitted. Without it the admission guard would judge
+                -- a spec against the un-initialized default and refuse a legal
+                -- executable-required obligation.
+                , qualificationRequirement = payload.qualificationRequirement
+            }
+            payload.items
             |> Result.map
                 (\_ ->
                     ( seeded, PersistSnapshot 1 (transitionIdFor payload.sessionId 1 "initialize") )
@@ -1584,6 +1628,29 @@ This is the ONLY path to `Verified`. Three independent guards:
 `unverified` and `unavailable` are recorded truthfully and leave the item
 outstanding. A missing verifier is never replaced by a structural fallback.
 -}
+{-
+Which OBSERVED EVIDENCE CLASS may dispose of THIS item's assurance class.
+
+This is the kernel's single settlement policy, and it is the reason the host does
+not need a second one. An executable-required obligation can only be disposed of
+by an executed check; a host-observation obligation can only be disposed of by a
+host observation of its authorized condition. A semantic obligation keeps the
+incumbent behaviour (a host observation of a semantic claim is `unavailable`, and
+the attestation path is the only way it settles).
+-}
+verificationSourceAdmissible : WorkItem -> VerificationSource -> Bool
+verificationSourceAdmissible item source =
+    case item.assuranceRequirement of
+        RequireExecutableVerification ->
+            source == VerifiedByExecutedCheck
+
+        RequireHostVerification ->
+            source == VerifiedByHostObservation
+
+        AllowSemanticAttestation ->
+            source == VerifiedByHostObservation
+
+
 consumeVerification : ConsumeVerificationPayload -> Model -> Result Violation ( Model, Effect )
 consumeVerification payload model =
     requireActive model
@@ -1595,7 +1662,7 @@ consumeVerification payload model =
                         Err (UnknownItem payload.itemId)
 
                     Just item ->
-                        if payload.source /= VerifiedByHostObservation then
+                        if not (verificationSourceAdmissible item payload.source) then
                             Err (VerificationNotFromHost (verificationSourceName payload.source))
 
                         else if item.state /= AwaitingVerification then
@@ -2057,6 +2124,9 @@ violationName violation =
 
         DuplicateAttestation _ ->
             "duplicate_attestation"
+
+        AssuranceRequirementNotAdmissible _ ->
+            "assurance_requirement_not_admissible"
 
 
 holdReasonName : HoldReason -> String

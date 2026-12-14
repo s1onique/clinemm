@@ -30,10 +30,12 @@ import {
 	operationIdentityKey,
 	snapshotValid,
 	specToWire,
+	TWL_ASSURANCE_EXECUTABLE_VERIFICATION,
 	TWL_ASSURANCE_HOST_VERIFICATION,
 	TWL_POLICY_HOST_VERIFICATION_ONLY,
 	TWL_QUALIFICATION_NONE,
 	type TWLAmbiguousOutcome,
+	type TWLExecutableVerificationAuthority,
 	TWLIdentityError,
 	type TWLInterruptedOperation,
 	type TWLInterruptedOperationRecord,
@@ -67,6 +69,11 @@ import {
 	verifyItemContract,
 } from "./host-verification"
 import { resolveTaskWorkLedgerKernelPath } from "./kernel-path"
+import { bindObligationVerification } from "./obligation-verification-binding"
+import {
+	runBoundObligationQualification,
+	settleObligationFromExecutableEvidence,
+} from "./obligation-verification-settlement"
 import {
 	countReceiptCredits,
 	decideTwlRenewal,
@@ -198,6 +205,17 @@ export class TaskWorkLedgerCoordinator {
 		private readonly allocationShadowObserver:
 			| ((observation: TWLAllocationShadowObservation, context: TWLAllocationShadowContext) => void)
 			| undefined,
+		/**
+		 * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1 (DEV-02-C1, W2):
+		 * the HOST-OWNED executable verification authority.
+		 *
+		 * It is supplied by the host when the ledger is opened and is never
+		 * reachable from the model-facing tool: the model cannot choose the
+		 * manager, the working copy or the authorized check, and `undefined`
+		 * means "no authorized executable route", which fails closed for an
+		 * executable-required obligation.
+		 */
+		private readonly executableVerification: TWLExecutableVerificationAuthority | undefined,
 	) {}
 
 	/** Serializes operations: exactly one may be in flight at a time. */
@@ -526,6 +544,7 @@ export class TaskWorkLedgerCoordinator {
 				true,
 				options.renewalPolicy ?? resolveProgressSensitiveRenewalPolicy(),
 				options.allocationShadowObserver,
+				options.executableVerification,
 			)
 			// Adopting durable state establishes the engineering baseline.
 			restored.engineeringRevision = step.model.revision
@@ -625,6 +644,7 @@ export class TaskWorkLedgerCoordinator {
 			false,
 			options.renewalPolicy ?? resolveProgressSensitiveRenewalPolicy(),
 			options.allocationShadowObserver,
+			options.executableVerification,
 		)
 		// Initialization itself is a persistence obligation.
 		const committed = coordinator.commitCandidate(step, true)
@@ -1239,7 +1259,7 @@ export class TaskWorkLedgerCoordinator {
 	consumeVerification(
 		itemId: string,
 		receiptId: string,
-		source: "host_observation" | "model_assertion" | "command_exit" | "structure",
+		source: "host_observation" | "executed_check" | "model_assertion" | "command_exit" | "structure",
 		verdict: "verified" | "unverified" | "unavailable",
 		conditionId: string,
 		requestRevision: number,
@@ -1363,6 +1383,19 @@ export class TaskWorkLedgerCoordinator {
 				projection: this.projection,
 			}
 		}
+		// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1 (DEV-02-C1, W2).
+		//
+		// THE MODEL-FACING DISPATCH, CONNECTED.
+		//
+		// An obligation whose COMMITTED policy demands executable verification is
+		// routed to the host-owned executable route and NEVER falls through to
+		// the artifact observation below. The model supplies only the item id:
+		// the manager, the working copy, the authorized check, the binding, the
+		// receipt and the settlement all belong to the host, and the kernel
+		// decides admissibility from the committed assurance class.
+		if (current.assuranceRequirement === TWL_ASSURANCE_EXECUTABLE_VERIFICATION) {
+			return this.verifyExecutableItem(itemId)
+		}
 		const contract = contractForItem(current)
 		const attempt = current.receipts.length + 1
 		const requested = await this.requestVerification(itemId)
@@ -1405,6 +1438,117 @@ export class TaskWorkLedgerCoordinator {
 			verdict.verdict,
 			bound.conditionId,
 			bound.pendingRequestRevision,
+		)
+	}
+
+	/**
+	 * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1 (DEV-02-C1, W2/W3) —
+	 * THE EXECUTABLE VERIFICATION ROUTE, REACHED FROM THE MODEL-FACING DISPATCH.
+	 *
+	 *   model requests verification
+	 *     -> THIS dispatch (incumbent `verifyItem`)
+	 *     -> committed obligation policy (the kernel's assurance class)
+	 *     -> HOST-authorized check for THIS obligation
+	 *     -> committed request identity (kernel transition)
+	 *     -> DEV-02 pre-execution binding
+	 *     -> incumbent producer (a real child process)
+	 *     -> DEV-02 settlement, which invokes the EXISTING kernel transition
+	 *     -> incumbent scheduling releases the dependents
+	 *
+	 * It fails CLOSED at every missing premise. In particular an absent
+	 * authority or an unauthorized check refuses BEFORE a verification request
+	 * is opened, so the item never enters an `awaiting_verification` window that
+	 * no host observation could ever close.
+	 */
+	private async verifyExecutableItem(itemId: string): Promise<TWLOpOutcome> {
+		const refuse = (violation: string): TWLOpOutcome => ({
+			kind: "refused",
+			violation,
+			model: this.committed,
+			projection: this.projection,
+		})
+
+		const authority = this.executableVerification
+		if (authority === undefined) {
+			return refuse(`executable_verification_unavailable:${itemId}`)
+		}
+		const check = authority.checkFor(itemId)
+		if (check === null) {
+			return refuse(`executable_check_not_authorized:${itemId}`)
+		}
+
+		// The request is a KERNEL transition: the host never fabricates the
+		// request identity the binding reads.
+		const requested = await this.requestVerification(itemId)
+		if (requested.kind === "refused" || requested.kind === "commit_failed") {
+			return requested
+		}
+
+		const bindingOutcome = bindObligationVerification({
+			coordinator: this,
+			taskId: this.committed.taskId,
+			sessionId: this.committed.sessionId,
+			itemId,
+			workspaceRoot: authority.workspaceRoot,
+			check,
+		})
+		if (bindingOutcome.kind === "refused") {
+			return refuse(`executable_binding_refused:${bindingOutcome.reason}`)
+		}
+
+		const receipt = await runBoundObligationQualification({
+			binding: bindingOutcome.binding,
+			manager: authority.manager,
+			workspaceRoot: authority.workspaceRoot,
+		})
+		// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1 (DEV-02-C1, W4).
+		//
+		// A GENUINE FAIL IS RECORDED TRUTHFULLY AND STAYS REPAIRABLE.
+		//
+		// The incumbent kernel distinguishes `verified` from `unverified`, and
+		// `unverified` returns the item to `in_progress` with its request
+		// consumed. Refusing before the kernel transition would leave the request
+		// OPEN forever: the item would sit in `awaiting_verification`, a second
+		// `request_verification` would be refused as already outstanding, and the
+		// model could not repair the implementation it was told to repair. This is
+		// the SAME transition the artifact route uses for an unmet condition, and
+		// it grants NO credit.
+		if (receipt.outcome !== "pass") {
+			const requestRevision = bindingOutcome.binding.requestRevision
+			const receiptId = `executable-evidence:${receipt.commandJobId ?? "unobserved"}`
+			const recorded = await this.consumeVerification(
+				itemId,
+				receiptId,
+				"executed_check",
+				"unverified",
+				bindingOutcome.binding.conditionId,
+				requestRevision,
+			)
+			this.lastObservation = {
+				itemId,
+				verdict: "unverified",
+				cause: receipt.outcome,
+				receiptId,
+			}
+			return recorded
+		}
+		const settlement = await settleObligationFromExecutableEvidence({
+			coordinator: this,
+			binding: bindingOutcome.binding,
+			receipt,
+			workspaceRoot: authority.workspaceRoot,
+		})
+		if (settlement.kind === "settled") {
+			this.lastObservation = {
+				itemId,
+				verdict: "verified",
+				cause: "executed_check",
+				receiptId: settlement.receiptId,
+			}
+			return settlement.outcome
+		}
+		return refuse(
+			`executable_verification_refused:${settlement.reason}${settlement.detail === undefined ? "" : `:${settlement.detail}`}`,
 		)
 	}
 

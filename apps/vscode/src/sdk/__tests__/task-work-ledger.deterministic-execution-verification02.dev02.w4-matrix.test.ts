@@ -185,7 +185,14 @@ async function prepare(
 		(
 			await coordinator.proposeBreakdown(
 				"root",
-				itemIds.map((itemId) => ({ itemId, title: `obligation ${itemId}`, verificationCondition: CONDITION })),
+				itemIds.map((itemId) => ({
+					itemId,
+					title: `obligation ${itemId}`,
+					verificationCondition: CONDITION,
+					// DEV-02-C1: the committed obligations carry the executable
+					// assurance class, which is what the binding reads.
+					assuranceRequirement: "executable_verification",
+				})),
 			)
 		).kind,
 	).toBe("committed")

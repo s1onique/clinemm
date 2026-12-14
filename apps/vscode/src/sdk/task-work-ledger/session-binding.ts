@@ -29,6 +29,7 @@ import {
 	TWL_QUALIFICATION_NONE,
 	type TWLItemSpecInput,
 	type TWLOpenOptions,
+	type TWLExecutableVerificationAuthority,
 	type TWLQualificationRequirement,
 } from "./contracts"
 import { TaskWorkLedgerCoordinator } from "./coordinator"
@@ -89,6 +90,16 @@ export interface TWLSessionBindingOptions {
 	 * execution, and it never widens the workspace roots.
 	 */
 	readonly observationRoots?: () => readonly string[]
+	/**
+	 * ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1 (DEV-02-C1, W2):
+	 * the HOST-OWNED executable verification authority (the incumbent manager,
+	 * the working copy, and the authorized check for one obligation).
+	 *
+	 * Omitted means no authorized executable route: an executable-required
+	 * obligation then fails closed instead of being settled by an artifact
+	 * observation or a semantic attestation.
+	 */
+	readonly executableVerification?: TWLExecutableVerificationAuthority
 	/**
 	 * Authorized roots for host verification (the workspace). When supplied, a
 	 * model-proposed `exists:`/`structure:` condition can only observe files
@@ -302,6 +313,9 @@ export async function openTaskWorkLedgerForSession(
 				options.runtimeObservations,
 				options.runtimeObservationOwnerSessionId ?? options.sessionId,
 			),
+		// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-02-C1 (DEV-02-C1, W2):
+		// the HOST-OWNED executable verification authority, forwarded verbatim.
+		executableVerification: options.executableVerification,
 		completionPolicy: options.completionPolicy ?? TWL_POLICY_HOST_VERIFICATION_ONLY,
 		rootAssurance: options.rootAssurance ?? TWL_ASSURANCE_HOST_VERIFICATION,
 		// ACT-CLINEMM-EXECUTABLE-QUALIFICATION-COMPLETION-AUTHORITY-CONSERVATION-01

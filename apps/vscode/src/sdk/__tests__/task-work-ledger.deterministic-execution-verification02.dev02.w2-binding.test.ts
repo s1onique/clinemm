@@ -143,7 +143,14 @@ async function declareObligation(
 	expect(
 		(
 			await coordinator.proposeBreakdown("root", [
-				{ itemId, title: "the executable predicate is independently verified", verificationCondition: CONDITION },
+				{
+					itemId,
+					title: "the executable predicate is independently verified",
+					verificationCondition: CONDITION,
+					// DEV-02-C1: the COMMITTED obligation now carries the executable
+					// assurance class, which is what the binding reads.
+					assuranceRequirement: "executable_verification",
+				},
 			])
 		).kind,
 	).toBe("committed")
