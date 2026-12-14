@@ -20,6 +20,8 @@
  * HOST-ONLY and are not reachable from the model surface.
  */
 
+import { createHash } from "node:crypto"
+
 import type { AgentTool } from "@cline/shared"
 import { resolveSessionDataDir } from "@cline/shared/storage"
 // ACT-CLINEMM-TWL-PERSISTENCE-RECOVERY-01 (W4): the EXISTING consolidated
@@ -526,6 +528,23 @@ export function clearOperatorDispositionAuthorizations(sessionId: string | undef
  */
 const qualificationExecutors = new Map<string, CommandJobManager>()
 const qualificationWorkspaceRoots = new Map<string, string>()
+
+/**
+ * ACT-CLINEMM-DEV-02A — THE DURABLE-AUTHORIZATION RECORD SCOPE FOR ONE
+ * AUTHORIZED EXECUTABLE OBLIGATION.
+ *
+ * The incumbent single-obligation path records under the bare session id, and
+ * that behaviour is conserved EXACTLY. A host that authorizes SEVERAL obligations
+ * needs one pinned oracle and one pinned predicate contract PER obligation, so
+ * the record identity is derived deterministically from the session identity and
+ * the obligation identity. It is a NAME, never an authority: it can only ever
+ * select which create-once record is consulted, and the incumbent decision
+ * (`decideProductExecutableObligationRestoration`) still decides.
+ */
+function executableObligationRecordScope(sessionId: string, itemId: string): string {
+	const digest = createHash("sha256").update(itemId).digest("hex").slice(0, 16)
+	return `${sessionId}.o${digest}`
+}
 
 /**
  * ACT-CLINEMM-EXECUTABLE-QUALIFICATION-SCOPE-CONTAINMENT-01 (EQI-SC-01, W1):
@@ -3831,6 +3850,30 @@ export interface TWLStartedSessionAttachInput {
 	 * assurance.
 	 */
 	readonly executableObligation?: TWLProductExecutableObligationSpec | undefined
+	/**
+	 * ACT-CLINEMM-DEV-02A — THE HOST'S EXPLICITLY AUTHORIZED EXECUTABLE
+	 * OBLIGATIONS, WHEN IT AUTHORIZES MORE THAN ONE.
+	 *
+	 * The incumbent `executableObligation` field admits exactly ONE named
+	 * obligation, and it is conserved EXACTLY: when it is supplied (and this
+	 * field is absent) the single-obligation behaviour — the incumbent record
+	 * name, the incumbent commit shape and the incumbent restoration decision —
+	 * is unchanged.
+	 *
+	 * A host that authorizes SEVERAL named obligations supplies this field, and
+	 * every spec is admitted by the SAME incumbent admission
+	 * (`admitProductExecutableObligation`). Each obligation therefore still
+	 * carries ITS OWN authorized predicate and ITS OWN trusted oracle identity;
+	 * this input adds NO second admission policy, NO task-level predicate
+	 * fallback and NO new authority. The durable authorization record is the
+	 * incumbent create-once record, scoped deterministically per session and
+	 * obligation so one obligation's pinned oracle cannot stand in for
+	 * another's.
+	 *
+	 * Omitted means the incumbent single-obligation (or no-obligation)
+	 * behaviour, exactly.
+	 */
+	readonly executableObligations?: readonly TWLProductExecutableObligationSpec[] | undefined
 }
 
 /**
@@ -4036,14 +4079,42 @@ export async function attachTaskWorkLedgerForStartedSession(
 		// admission consult, so there is exactly ONE session identity, ONE binding
 		// and ONE settlement authority. A missing premise yields no authority at
 		// all, which preserves the incumbent fail-closed behaviour exactly.
+		// ACT-CLINEMM-DEV-02A — THE PLURAL AUTHORIZATION INPUT.
+		//
+		// The incumbent single-obligation input is conserved EXACTLY: when it is
+		// supplied (and no plural set is), this branch admits that ONE obligation
+		// with the incumbent record name, the incumbent commit shape and the
+		// incumbent restoration decision.
+		//
+		// A host that authorizes SEVERAL named obligations supplies
+		// `executableObligations`, and every spec goes through the SAME incumbent
+		// admission, so obligation identity remains predicate authorization.
+		const pluralExecutableObligationSpecs =
+			input.executableObligations === undefined || input.executableObligations.length === 0
+				? undefined
+				: input.executableObligations
 		let executableVerificationAdmission: TWLAdmittedProductExecutableObligation | null =
 			input.executableObligation === undefined ||
+			pluralExecutableObligationSpecs !== undefined ||
 			qualificationAuthority.requirement.requirement !== TWL_QUALIFICATION_EXECUTABLE_REQUIRED
 				? null
 				: admitProductExecutableObligation({
 						spec: input.executableObligation,
 						workspaceRoot: input.workspaceRoots?.[0],
 					})
+		// THE AUTHORIZED SET, IN ONE SHAPE for provisioning and for the commit.
+		// A spec the host cannot admit yields NO obligation (the incumbent
+		// fail-closed answer) and is never replaced by another check.
+		const executableVerificationAdmissions: readonly TWLAdmittedProductExecutableObligation[] =
+			pluralExecutableObligationSpecs === undefined
+				? executableVerificationAdmission === null
+					? []
+					: [executableVerificationAdmission]
+				: qualificationAuthority.requirement.requirement !== TWL_QUALIFICATION_EXECUTABLE_REQUIRED
+					? []
+					: pluralExecutableObligationSpecs
+							.map((spec) => admitProductExecutableObligation({ spec, workspaceRoot: input.workspaceRoots?.[0] }))
+							.filter((admission): admission is TWLAdmittedProductExecutableObligation => admission !== null)
 		// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04-C1-A2 (DEV-04-C1-A2,
 		// W1, F1) — LOSS OF THE DURABLE AUTHORIZATION CANNOT CREATE NEW VERIFICATION
 		// AUTHORITY.
@@ -4084,16 +4155,46 @@ export async function attachTaskWorkLedgerForStartedSession(
 				return null
 			}
 		}
+		// ACT-CLINEMM-DEV-02A — THE INCUMBENT RESTORATION DECISION, PER
+		// AUTHORIZED OBLIGATION.
+		//
+		// The plural path reuses the SAME decision
+		// (`decideProductExecutableObligationRestoration`) and the SAME create-once
+		// record. Only the record's SCOPE differs: it is derived deterministically
+		// from the session identity and the obligation identity, so one obligation's
+		// pinned oracle and predicate contract can never stand in for another's.
+		if (pluralExecutableObligationSpecs !== undefined && executableVerificationAdmissions.length > 0) {
+			for (const admission of executableVerificationAdmissions) {
+				const refusal = decideProductExecutableObligationRestoration({
+					state: readProductExecutableObligationAuthorizationState(
+						sessionsDir,
+						executableObligationRecordScope(sessionId, admission.itemId),
+					),
+					admitted: admission,
+					restored: restoredLedgerObligationPresence(inspector, sessionId, admission.itemId) !== "absent",
+				})
+				if (refusal !== null) {
+					requirement.set(sessionId, {
+						required: true,
+						reason: TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER,
+					})
+					Logger.error(
+						`[TWL] refusing to admit session ${sessionId}: ${refusal}; a modified oracle cannot be reauthorized by hashing its current bytes`,
+					)
+					return null
+				}
+			}
+		}
 		const executableVerification = provisionProductExecutableVerification({
 			sessionId,
 			manager: input.qualificationExecutor,
 			workspaceRoot: input.workspaceRoots?.[0],
-			// ONLY the obligation the host named receives a predicate. There is no
+			// ONLY an obligation the host named receives a predicate. There is no
 			// task-level fallback: obligation identity IS the authorization.
-			authorizedObligations:
-				executableVerificationAdmission === null
-					? []
-					: [{ itemId: executableVerificationAdmission.itemId, check: executableVerificationAdmission.check }],
+			authorizedObligations: executableVerificationAdmissions.map((admission) => ({
+				itemId: admission.itemId,
+				check: admission.check,
+			})),
 			readCommittedModel: () => registry.get(sessionId)?.coordinator.model() ?? null,
 		})
 		const binding = await openTaskWorkLedgerBinding({
@@ -4254,6 +4355,68 @@ export async function attachTaskWorkLedgerForStartedSession(
 		// refuses a model-declared executable assurance). A restored ledger that
 		// already carries the obligation is left alone, so re-activation does not
 		// duplicate it and no committed history is rewritten.
+		// ACT-CLINEMM-DEV-02A — RECORD AND COMMIT EVERY AUTHORIZED OBLIGATION.
+		//
+		// The order and the fail-closed behaviour are the INCUMBENT ones: the
+		// durable authorization is recorded BEFORE the obligation is committed, and
+		// either failure disposes the binding and refuses the activation, so a
+		// mandatory obligation can never silently disappear from the ledger it was
+		// demanded for.
+		if (pluralExecutableObligationSpecs !== undefined && executableVerificationAdmissions.length > 0) {
+			if (binding === null) return null
+			for (const admission of executableVerificationAdmissions) {
+				const recordScope = executableObligationRecordScope(sessionId, admission.itemId)
+				try {
+					recordProductExecutableObligationAuthorization(sessionsDir, recordScope, {
+						itemId: admission.itemId,
+						oracleDigest: admission.oracleDigest,
+						contractDigest: productExecutableObligationContractDigest(admission),
+					})
+				} catch (error) {
+					const detail = error instanceof Error ? error.message : String(error)
+					requirement.set(sessionId, {
+						required: true,
+						reason: TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER,
+					})
+					Logger.error(
+						`[TWL] refusing to admit session ${sessionId}: the host-authorized executable obligation "${admission.itemId}" could not be recorded durably (${detail})`,
+					)
+					disposeTaskWorkLedgerBinding(sessionId)
+					throw new Error(
+						`the host-authorized executable obligation "${admission.itemId}" could not be recorded durably (${detail})`,
+					)
+				}
+				const committedModel = binding.coordinator.model() as unknown as Record<string, unknown>
+				const committedItems = Array.isArray(committedModel.items)
+					? (committedModel.items as Array<Record<string, unknown>>)
+					: []
+				if (committedItems.some((item) => item.itemId === admission.itemId)) continue
+				const admitted = await binding.coordinator.proposeBreakdown("root", [
+					{
+						itemId: admission.itemId,
+						title: admission.title,
+						verificationCondition: admission.verificationCondition,
+						// The HOST decided the assurance class at admission; the model
+						// never declares it.
+						assuranceRequirement: TWL_ASSURANCE_EXECUTABLE_VERIFICATION,
+					},
+				])
+				if (admitted.kind === "refused" || admitted.kind === "commit_failed") {
+					const detail = "violation" in admitted ? admitted.violation : admitted.kind
+					requirement.set(sessionId, {
+						required: true,
+						reason: TWL_INCOMPATIBLE_ADMISSION_QUALIFICATION_REQUIRES_LEDGER,
+					})
+					Logger.error(
+						`[TWL] refusing to admit session ${sessionId}: the host-authorized executable obligation "${admission.itemId}" could not be committed (${detail})`,
+					)
+					disposeTaskWorkLedgerBinding(sessionId)
+					throw new Error(
+						`the host-authorized executable obligation "${admission.itemId}" could not be committed (${detail})`,
+					)
+				}
+			}
+		}
 		if (executableVerificationAdmission !== null) {
 			// A NULL BINDING HAS NOTHING TO COMMIT INTO. The ledger was not opened for
 			// this session at all, so there is no committed model to extend and no
