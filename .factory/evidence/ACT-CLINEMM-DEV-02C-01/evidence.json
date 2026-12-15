@@ -1,0 +1,73 @@
+{
+  "actId": "ACT-CLINEMM-DEV-02C-01",
+  "parentAct": "ACT-CLINEMM-DEV-02B-03",
+  "epicId": "EPIC-CLINEMM-DETERMINISTIC-ENGINEERING-VERIFICATION-01",
+  "disposition": "D2_ORDINARY_PRODUCT_EXECUTION_QUALIFICATION_PARTIAL",
+
+  "entryHead": "e8bf3c293d2da87c920a9c5cd2ac9ca9af76d56b",
+  "entryTree": "870ca80f7295f940ab3b2006944c2f27c0595316",
+
+  "executionFailureCausalBoundary": "DURING_CONTAINMENT_INITIALIZATION",
+  "executionFailureOwner": "HARNESS_ENVIRONMENT_NESTED_SANDBOX_DENIED",
+  "predecessorAttributionRefuted": "EMPTY_WORKSPACE_ROOTS",
+  "observedHostProviderAdapterCalls": 1,
+  "observedHostProviderPaths": ["<repository root>"],
+  "observedLaunchState": "spawn_failed",
+  "observedLaunchSignal": "sandbox-unavailable: opt-in seatbelt-experimental but no backend resolved",
+  "observedSeatbeltAvailabilityProbe": false,
+  "observedDirectSeatbeltBlocker": "sandbox-exec: sandbox_apply: Operation not permitted (exit 71)",
+
+  "effectiveSandboxMode": "seatbelt-experimental (requested) / classic break-glass (qualified operating mode)",
+  "sandboxAuthorityConservation": true,
+  "productionCorrection": "NONE_REQUIRED_AUTHORITY_CONSERVED",
+  "harnessCorrections": [
+    "portable repository subject derived from git rev-parse --show-toplevel via import.meta.url",
+    "test-owned isolated state root and HOME override restored after each test",
+    "test-owned disposable bunx toolchain shim on PATH (operator bunx shim is not executable)",
+    "owned host/session/binding teardown"
+  ],
+
+  "targetSessionCount": 1,
+  "targetCommittedExecutableObligations": 2,
+  "targetDistinctRequests": 2,
+  "targetGenuineBoundReceipts": 2,
+  "targetVerifiedSettlements": 2,
+  "hygieneReceiptId": "executable-evidence:cmd_mxobh76969t5s0bw",
+  "typecheckReceiptId": "executable-evidence:cmd_mxobh7neju6glzhn",
+  "receiptSessionBinding": "dev02c01-positive-journey (both receipts, distinct obligations)",
+  "canonicalTypecheckThroughProduct": "PASS",
+  "canonicalExtensionCheckTypesDirect": "PASS (EXIT=0 after test-owned bunx shim)",
+  "modelVisibleResultConservation": "PASS",
+
+  "substrateControls": {
+    "AUTHORIZED_WORKSPACE_CHILD_EXECUTION": "PASS",
+    "EMPTY_WORKSPACE_FAIL_CLOSED": "PASS",
+    "UNAUTHORIZED_WORKSPACE_WRITE_REFUSAL": "PASS",
+    "MISSING_EXECUTABLE_TRUTHFUL_UNAVAILABILITY": "PASS",
+    "ACTUAL_CONTAINMENT_FAILURE_NO_RECEIPT": "PASS"
+  },
+
+  "f94TrustedPredicateMeaning": "NOT_EXECUTED",
+  "f95EngineeringSubjectScope": "NOT_EXECUTED",
+  "f97FeaturePolicy": "PARTIAL",
+  "f98ImplicitSelectionCompatibility": "PASS",
+  "f99WorkspaceRootConservation": "PARTIAL",
+
+  "p01ThroughP08": "NOT_EXECUTED_AT_REQUIRED_STRENGTH",
+
+  "baselineFocusedTests": "DEV-02B-02 catalogue 19/19 PASS",
+  "finalFocusedTests": "DEV-02C-01 positive 4/4 PASS; substrate controls 5/5 PASS; DEV-02B-02 19/19 PASS",
+  "finalFocusedFailures": 0,
+  "historicalFailures": "DEV-02B-02 C06 first run timed out at 5000ms; identical command re-run 19/19 PASS (harness timeout, not a subject defect)",
+  "newFocusedRegressions": 0,
+  "introducedAndRepairedRegressions": "own new DEV-02C-01 test files had 6 TS errors and a describe-in-it structure bug; repaired; canonical tsc --noEmit EXIT=0 with 0 errors",
+
+  "actRuntimeHostVerifiedObligations": 0,
+  "actRuntimeSemanticAttestations": 0,
+  "targetFixtureVerifiedSettlements": 2,
+
+  "protectedStashesConserved": true,
+  "vsixPackaged": false,
+  "extensionInstalled": false,
+  "guiLaunched": false
+}

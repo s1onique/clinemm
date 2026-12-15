@@ -41,9 +41,11 @@
  * installed-extension observation.
  */
 
+import { execFileSync } from "node:child_process"
 import { mkdirSync, mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { join } from "node:path"
+import { dirname, join, resolve } from "node:path"
+import { fileURLToPath } from "node:url"
 import type { ClineCoreStartInput } from "@cline/core"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -126,8 +128,11 @@ import {
 } from "../task-work-ledger/session-host"
 import { VscodeSessionHost } from "../vscode-session-host"
 
-/** The ACTUAL committed repository subject this ACT is executed against. */
-const SUBJECT_ROOT = "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm"
+/** The repository subject, derived from THIS MODULE (no operator-specific path). */
+const SUBJECT_ROOT = execFileSync("git", ["rev-parse", "--show-toplevel"], {
+	cwd: resolve(dirname(fileURLToPath(import.meta.url)), "../../../../.."),
+	encoding: "utf8",
+}).trim()
 
 const HYGIENE_ID = "repository-hygiene"
 const TYPECHECK_ID = "extension-typecheck"
