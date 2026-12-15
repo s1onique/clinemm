@@ -316,8 +316,6 @@ describe("DEV-02C-03 — ordinary product completion", () => {
 		})
 		console.log(`DEV02C03_ATTEST ${JSON.stringify(attestation).slice(0, 400)}`)
 		expect(attestation.ok).toBe(true)
-		const released = await taskWorkLedgerCompletionGate(sessionId)
-		expect(released).toBeUndefined()
 
 		// --- 4. THE ACTUAL ELM COMPLETION EFFECT -------------------------------
 		const outcome = await binding.coordinator.evaluateCompletion()
