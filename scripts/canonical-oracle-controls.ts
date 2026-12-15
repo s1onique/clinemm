@@ -102,31 +102,76 @@ function trackedResidue(subject: string): string {
 	return git(subject, ["status", "--porcelain"]).trim()
 }
 
-/** Run the ACTUAL canonical command and return its status and diagnostics. */
-function runCanonicalGate(subject: string): { exit: number; output: string } {
+/**
+ * ACT-CLINEMM-DEV-02C-04-C3 (W4/F137) — TERMINATION IS CLASSIFIED, NOT COLLAPSED.
+ *
+ * The predecessor returned `result.status ?? -1`. Under that collapse a signal
+ * kill, a spawn failure (`ENOENT` for a missing `bun`) and a deadline expiry all
+ * became the SAME number as a genuine type-checker exit, so a control that never
+ * actually ran could be scored. Termination is now a discriminated observation
+ * and only a NORMAL EXIT can carry a predicate verdict.
+ */
+type Termination =
+	| { readonly kind: "exited"; readonly exit: number }
+	| { readonly kind: "signalled"; readonly signal: string }
+	| { readonly kind: "spawn_error"; readonly message: string }
+	| { readonly kind: "timeout" }
+
+interface GateObservation {
+	readonly termination: Termination
+	readonly output: string
+}
+
+/** The deadline a single canonical composition is allowed before it is a timeout. */
+const GATE_DEADLINE_MS = 1_200_000
+
+/** Run the ACTUAL canonical command and CLASSIFY its termination. */
+function runCanonicalGate(subject: string): GateObservation {
 	const result = spawnSync("bun", ["run", "check-types"], {
 		cwd: join(subject, "apps", "vscode"),
 		encoding: "utf8",
 		env: process.env,
+		timeout: GATE_DEADLINE_MS,
 	})
 	const output = `${result.stdout ?? ""}${result.stderr ?? ""}`
-	return { exit: result.status ?? -1, output }
+	if (result.error !== undefined && result.error !== null) {
+		const code = (result.error as { code?: string }).code
+		if (code === "ETIMEDOUT") return { termination: { kind: "timeout" }, output }
+		return { termination: { kind: "spawn_error", message: String(result.error.message ?? result.error) }, output }
+	}
+	if (result.signal !== null && result.signal !== undefined) {
+		return { termination: { kind: "signalled", signal: result.signal }, output }
+	}
+	return { termination: { kind: "exited", exit: result.status ?? -1 }, output }
 }
 
+/**
+ * ACT-CLINEMM-DEV-02C-04-C3 (W4/F136) — NO IMPLICIT OPERATOR CHECKOUT.
+ *
+ * The predecessor defaulted to `git rev-parse --show-toplevel` of its own CWD,
+ * i.e. the operator's ACTIVE CHECKOUT, and then mutated that checkout five
+ * times in a row. That is a fail-open: a driver whose entire purpose is
+ * `inject -> gate -> restore` must never acquire a subject implicitly. An
+ * explicit `--subject` is now MANDATORY and an absent one is refused.
+ */
 function parseSubject(argv: readonly string[]): string {
 	const index = argv.indexOf("--subject")
 	if (index >= 0 && argv[index + 1] !== undefined) return argv[index + 1] as string
-	return execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim()
+	return ""
 }
 
 /** One control's measured outcome, plus its pass/fail judgement. */
-function evaluate(
-	control: Control,
-	observed: { exit: number; output: string },
-): { passed: boolean; outcome: string } {
+function evaluate(control: Control, observed: GateObservation): { passed: boolean; outcome: string } {
 	const diagnostics = observed.output.split("\n").filter((line) => line.includes("error TS"))
-	const exitMatches =
-		control.expectExit === "zero" ? observed.exit === 0 : observed.exit !== 0 && diagnostics.length > 0
+	const exitCode = observed.termination.kind === "exited" ? observed.termination.exit : null
+	const terminationLabel =
+		observed.termination.kind === "exited"
+			? `exited(${observed.termination.exit})`
+			: observed.termination.kind === "signalled"
+				? `signalled(${observed.termination.signal})`
+				: observed.termination.kind === "timeout"
+					? "timeout"
+					: `spawn_error(${observed.termination.message})`
 	const intended =
 		control.expectDiagnostic === undefined
 			? undefined
@@ -135,13 +180,22 @@ function evaluate(
 				)
 	const diagnosticMatches =
 		control.expectDiagnostic === undefined ? diagnostics.length === 0 : intended !== undefined
-	const passed = exitMatches && diagnosticMatches
+	// F137: a non-normal termination can never carry a predicate verdict — not
+	// even towards "fail", because a kill or a spawn error means the checker
+	// never produced an answer about THIS control's injection.
+	const passed =
+		exitCode === null
+			? false
+			: control.expectExit === "zero"
+				? exitCode === 0 && diagnosticMatches
+				: exitCode !== 0 && diagnosticMatches
 	return {
 		passed,
 		outcome: [
 			`CONTROL=${control.id}`,
 			`INJECTED=${control.injectInto ?? "none"}`,
-			`EXIT=${observed.exit}`,
+			`TERMINATION=${terminationLabel}`,
+			`EXIT=${exitCode ?? -1}`,
 			`DIAGNOSTIC_COUNT=${diagnostics.length}`,
 			`INTENDED_DIAGNOSTIC=${intended?.trim() ?? "none"}`,
 			`OUTCOME=${passed ? "PASS" : "FAIL"}`,
@@ -151,6 +205,11 @@ function evaluate(
 
 function main(): number {
 	const subject = parseSubject(process.argv.slice(2))
+	if (subject.length === 0) {
+		console.log("CANONICAL_ORACLE_DRIVER=REFUSED_NO_EXPLICIT_SUBJECT")
+		console.log("reason=--subject is mandatory; the operator checkout is never the implicit subject")
+		return 2
+	}
 	const head = git(subject, ["rev-parse", "HEAD"]).trim()
 	const tree = git(subject, ["rev-parse", "HEAD^{tree}"]).trim()
 	console.log(`CANONICAL_ORACLE_SUBJECT=${subject}`)
