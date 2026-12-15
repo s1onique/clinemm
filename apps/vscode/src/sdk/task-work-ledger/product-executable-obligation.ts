@@ -82,6 +82,19 @@ export interface TWLProductExecutableObligationSpec {
 	/** Workspace-relative path of the file whose bytes are the trusted oracle. */
 	readonly oracleRelativePath: string
 	/**
+	 * ACT-CLINEMM-DEV-02C-02 (F94, W2.3) — THE HOST-DECLARED VERIFICATION-POLICY
+	 * CLOSURE of this predicate.
+	 *
+	 * The oracle pins the DISPATCH. These are the remaining inputs that decide
+	 * what the dispatch EVALUATES (for the canonical typecheck contract: the
+	 * compiler projects it composes). They are digested HERE, at the identity
+	 * boundary, from the working copy the host already admitted, and they are
+	 * re-hashed by the producer immediately before every invocation.
+	 *
+	 * Omitting this field keeps the incumbent single-file behaviour exactly.
+	 */
+	readonly verificationPolicyFiles?: readonly string[]
+	/**
 	 * The assurance the host DEMANDS for this obligation. Omitted means the
 	 * class this profile can establish (`LOCAL_ENGINEERING_CHECK`).
 	 */
@@ -160,6 +173,28 @@ export function admitProductExecutableObligation(input: {
 		? [...input.spec.relevantPaths]
 		: [...input.spec.relevantPaths, oracleRelativePath]
 
+	// ACT-CLINEMM-DEV-02C-02 (F94, W2.3) — THE POLICY CLOSURE IS DIGESTED BY THE
+	// HOST, AT THE IDENTITY BOUNDARY, exactly like the oracle.
+	//
+	// An expectation the host cannot read (absent, unreadable, or outside the
+	// authorized working copy) is NOT an authorization: the whole admission is
+	// refused rather than silently declaring a narrower policy, because a
+	// narrower policy is a weaker proposition carrying this one's name.
+	const authorizedPolicyFiles: { relativePath: string; digest: string }[] = []
+	for (const declared of input.spec.verificationPolicyFiles ?? []) {
+		const policyRelativePath = declared.replace(/\\/g, "/")
+		const policyPath = oraclePathInsideWorkspace(workspaceRoot, policyRelativePath)
+		if (policyPath === null) return null
+		let policyDigest: string
+		try {
+			policyDigest = createHash("sha256").update(readFileSync(policyPath)).digest("hex")
+		} catch {
+			return null
+		}
+		authorizedPolicyFiles.push({ relativePath: policyRelativePath, digest: policyDigest })
+		if (!relevantPaths.includes(policyRelativePath)) relevantPaths.push(policyRelativePath)
+	}
+
 	const check = declareAuthorizedLocalCheck({
 		checkId: `product-executable-obligation:${itemId}`,
 		executable: input.spec.executable,
@@ -169,6 +204,7 @@ export function admitProductExecutableObligation(input: {
 		successCriterion: "exit_status_zero",
 		relevantPaths,
 		authorizedOracle: { relativePath: oracleRelativePath, digest: oracleDigest },
+		...(authorizedPolicyFiles.length === 0 ? {} : { authorizedPolicyFiles }),
 	})
 
 	return Object.freeze({ itemId, title, verificationCondition, check, oracleDigest })

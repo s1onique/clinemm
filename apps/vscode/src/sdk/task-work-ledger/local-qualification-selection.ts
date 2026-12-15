@@ -100,6 +100,16 @@ interface TWLLocalQualificationCatalogEntry {
 	 * expectation.
 	 */
 	readonly oracleRelativePath: string
+	/**
+	 * ACT-CLINEMM-DEV-02C-02 (F94, W2.3) — THE HOST-DECLARED POLICY CLOSURE.
+	 *
+	 * The oracle pins what the invocation MEANS; these files decide what it
+	 * EVALUATES. Both are host catalog data, both are bound to the obligation and
+	 * both are re-verified against their live bytes before every execution, so a
+	 * committed change to either can never be settled under the previous
+	 * authorization.
+	 */
+	readonly verificationPolicyFiles: readonly string[]
 }
 
 /**
@@ -123,6 +133,8 @@ export const TWL_LOCAL_QUALIFICATION_CATALOG: readonly TWLLocalQualificationCata
 		successCriterion: "exit_status_zero",
 		relevantPaths: ["factory/scripts"],
 		oracleRelativePath: "factory/scripts/repository-hygiene.test.ts",
+		// The hygiene check IS its own oracle file; no separate policy closure.
+		verificationPolicyFiles: ["factory/scripts/repository-hygiene.test.ts"],
 	},
 	/**
 	 * ACT-CLINEMM-DEV-02B-02 (W1.2/W1.3) — THE SECOND SUBSTANTIVE INDEPENDENT
@@ -203,6 +215,21 @@ export const TWL_LOCAL_QUALIFICATION_CATALOG: readonly TWLLocalQualificationCata
 			"apps/vscode/webview-ui/tsconfig.json",
 		],
 		oracleRelativePath: "apps/vscode/package.json",
+		// ACT-CLINEMM-DEV-02C-02 (F94, W2.1/W2.3) — THE FULL POLICY CLOSURE.
+		//
+		// `check-types` is a COMPOSITION: the dispatch runs `tsc --noEmit` over
+		// `tsconfig.json`, then the VS Code compatibility project, then the webview
+		// project. Pinning only the dispatch left the compiler projects free to
+		// remove a diagnostic from the evaluated set while the dispatch and the
+		// erroneous implementation stayed byte-identical — measured at entry as a
+		// genuine `pass` under the PREVIOUS authorization. Every project the
+		// composition evaluates is therefore an authorized policy input.
+		verificationPolicyFiles: [
+			"apps/vscode/package.json",
+			"apps/vscode/tsconfig.json",
+			"apps/vscode/tsconfig.vscode-compat.json",
+			"apps/vscode/webview-ui/tsconfig.json",
+		],
 	},
 ]
 

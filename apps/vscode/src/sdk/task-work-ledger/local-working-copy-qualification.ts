@@ -143,6 +143,33 @@ export interface TWLAuthorizedLocalCheck {
 	readonly successCriterion: "exit_status_zero"
 	readonly relevantPaths: readonly string[]
 	readonly authorizedOracle?: TWLAuthorizedOracleIdentity
+	/**
+	 * ACT-CLINEMM-DEV-02C-02 (F94, W2.3) — THE AUTHORIZED VERIFICATION POLICY.
+	 *
+	 * The oracle alone pins what the INVOCATION MEANS (the dispatch). It does not
+	 * pin what the invocation EVALUATES: the canonical typecheck contract is a
+	 * COMPOSITION (`bun run check-types` -> `tsc --noEmit` -> the compiler
+	 * project), so a change to `apps/vscode/tsconfig.json` removes the diagnostic
+	 * from the evaluated set while the pinned dispatch and the erroneous
+	 * implementation stay byte-identical. Measured at DEV-02C-02 entry: the
+	 * weakened project executed and was recorded as a genuine `pass` under the
+	 * PREVIOUS authorization.
+	 *
+	 * This manifest is the HOST's declaration of every remaining input that
+	 * defines what "passing" means. It is:
+	 *
+	 *   - part of `definitionDigest`, so a receipt can only ever be bound to the
+	 *     policy the host authorized;
+	 *   - re-hashed against the LIVE bytes immediately before the invocation, so
+	 *     an altered policy is `oracle_not_authorized` — never a pass;
+	 *   - never derived from the workspace at verification time. An agent may
+	 *     PROPOSE a policy revision by editing and committing the file; only a
+	 *     fresh host declaration can authorize it.
+	 *
+	 * ABSENT means "this check declares no policy closure", which is exactly the
+	 * incumbent single-file behaviour and keeps every existing digest unchanged.
+	 */
+	readonly authorizedPolicyFiles?: readonly TWLAuthorizedOracleIdentity[]
 	readonly definitionDigest: string
 }
 
@@ -183,6 +210,18 @@ function computeCheckDefinitionDigest(spec: TWLAuthorizedLocalCheckSpec): string
 		...(spec.authorizedOracle === undefined
 			? {}
 			: { authorizedOracle: { relativePath: spec.authorizedOracle.relativePath, digest: spec.authorizedOracle.digest } }),
+		// ACT-CLINEMM-DEV-02C-02 (F94, W2.3): the AUTHORIZED POLICY CLOSURE is part
+		// of the definition too. A receipt minted under one policy therefore can
+		// never bind a proposition evaluated under another. Added ONLY when the
+		// host declares one, so every incumbent digest is conserved exactly.
+		...(spec.authorizedPolicyFiles === undefined
+			? {}
+			: {
+					authorizedPolicyFiles: spec.authorizedPolicyFiles.map((file) => ({
+						relativePath: file.relativePath,
+						digest: file.digest,
+					})),
+				}),
 	})
 	return `sha256:${createHash("sha256").update(material).digest("hex")}`
 }
@@ -203,6 +242,15 @@ export function declareAuthorizedLocalCheck(spec: TWLAuthorizedLocalCheckSpec): 
 		successCriterion: spec.successCriterion,
 		relevantPaths: Object.freeze([...spec.relevantPaths]),
 		...(spec.authorizedOracle === undefined ? {} : { authorizedOracle: Object.freeze({ ...spec.authorizedOracle }) }),
+		...(spec.authorizedPolicyFiles === undefined
+			? {}
+			: {
+					authorizedPolicyFiles: Object.freeze(
+						spec.authorizedPolicyFiles.map((file) =>
+							Object.freeze({ relativePath: file.relativePath, digest: file.digest }),
+						),
+					),
+				}),
 		definitionDigest: computeCheckDefinitionDigest(spec),
 	})
 	AUTHORIZED_CHECKS.add(check)
@@ -926,6 +974,36 @@ export async function runLocalWorkingCopyQualification(
 	if (input.check.authorizedOracle !== undefined) {
 		const liveOracleDigest = digestWorkspaceFile(input.workspaceRoot, input.check.authorizedOracle.relativePath)
 		if (liveOracleDigest === null || liveOracleDigest !== input.check.authorizedOracle.digest) {
+			return mint({
+				...base,
+				commandJobId: null,
+				terminalState: null,
+				exitCode: null,
+				outcome: "unavailable",
+				refusalReason: "oracle_not_authorized",
+				source: null,
+				postSource: null,
+			})
+		}
+	}
+
+	// ACT-CLINEMM-DEV-02C-02 (F94, W2.3) — THE AUTHORIZED VERIFICATION POLICY MUST
+	// STILL BE THE AUTHORIZED ONE.
+	//
+	// The oracle recheck above pins what the invocation MEANS (the dispatch). It
+	// does not pin what the invocation EVALUATES: the canonical typecheck
+	// contract is a COMPOSITION, so a change to the compiler project takes the
+	// diagnostic out of the evaluated set while the pinned dispatch stays
+	// byte-identical. Measured at DEV-02C-02 entry, exactly that mutation settled
+	// as a genuine `pass` under the previous authorization.
+	//
+	// Every declared policy input is therefore re-hashed against its LIVE bytes
+	// here. A mismatch is `unavailable` — never a pass and never a failure of the
+	// SUBJECT, because the POLICY, not the implementation, is what moved. Only a
+	// fresh host declaration can authorize the new policy.
+	for (const policyFile of input.check.authorizedPolicyFiles ?? []) {
+		const livePolicyDigest = digestWorkspaceFile(input.workspaceRoot, policyFile.relativePath)
+		if (livePolicyDigest === null || livePolicyDigest !== policyFile.digest) {
 			return mint({
 				...base,
 				commandJobId: null,
