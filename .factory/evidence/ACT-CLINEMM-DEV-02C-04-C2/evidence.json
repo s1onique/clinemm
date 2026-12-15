@@ -1,0 +1,90 @@
+{
+  "actId": "ACT-CLINEMM-DEV-02C-04-C2",
+  "parentAct": "ACT-CLINEMM-DEV-02C-04-C1",
+  "rootAct": "ACT-CLINEMM-DEV-02C-04",
+  "epicId": "EPIC-CLINEMM-DETERMINISTIC-ENGINEERING-VERIFICATION-01",
+  "disposition": "D2_DEV02_PRODUCT_SOURCE_CLOSURE_PARTIAL",
+  "recordedAt": "2026-12-15",
+  "identity": {
+    "ENTRY_HEAD": "49189d5a51048dbe9297e4f9413a6de121078d58",
+    "ENTRY_TREE": "d076774fe754d6484bba09fd2d7bc9b6d1ba3372",
+    "EXPECTED_ENTRY_HEAD_MATCH": true,
+    "EXPECTED_ENTRY_TREE_MATCH": true,
+    "OPERATOR_WORKTREE_AT_ENTRY": "clean (0 entries)",
+    "PROTECTED_STASHES_CONSERVED": [
+      "stash@{0} cb839fdfc7e47df720c924c98b9ec6a744b0226d daf01-wip",
+      "stash@{1} 7e501263a5a52a1793458e4d273ab29f9622461d durable-job-observation-01-correction-02"
+    ],
+    "PROTECTED_STASHES_UNCHANGED_AT_END": true,
+    "SOURCE_TEST_COMMIT": "83a6b99809cea38bd5b1f9b2e8f598d62204b9a7",
+    "SOURCE_TEST_TREE": "7c29bc8ba2e500b336c9983ccfea21dab979e093",
+    "SOURCE_TEST_COMMIT_NOTE": "the commit under which the W1 target journey and the W5 focused population were executed",
+    "ORACLE_CONTROL_COMMIT": "2c53356fc96f818d0270378ca32aba861acd96fd",
+    "ORACLE_CONTROL_TREE": "3ec69808cb8c82fbc7ab0ce5fd538eb78901f132",
+    "ORACLE_CONTROL_NOTE": "the commit carrying the retained canonical-oracle driver, under which C01-C05 were executed",
+    "FINAL_HEAD": "the commit that carries THIS evidence tree",
+    "FINAL_HEAD_NOTE": "not embedded here: a commit cannot contain its own object identity. It is exactly one commit after 2c53356fc and is identified in the terminal attestation.",
+    "SOURCE_IDENTITY_VS_DELIVERY_IDENTITY": "SOURCE_TEST_* identifies the qualified source/test subject; the delivery commit adds only this evidence tree and the F133 whitespace correction and contains no production code."
+  },
+  "qualificationEnvironment": {
+    "QUALIFICATION_ENVIRONMENT_ADMISSION": "PASS",
+    "ISOLATED_SUBJECT": "/tmp/psc04c2-subj (git worktree --detach; the operator checkout was never used as a mutable engineering fixture)",
+    "DEPENDENCY_PROVISIONING": "bun install --frozen-lockfile -> 2380 packages installed in 28.29s, exit 0",
+    "SDK_BUILD": "bun run build:sdk -> exit 0 (policy-host, ui, shared, core, agents, sdk)",
+    "REQUIRED_SDK_ARTIFACT": "sdk/packages/agents/dist/internal-w-trace.js sha256 329907ef154647336df5809b8e8c0b8f4f2b5fd3d77ee069ee300b09c8fc3d21 (built from the subject's own sources)",
+    "TOOLCHAIN": {
+      "BUN": "1.4.4",
+      "NODE": "v26.0.0 (/opt/homebrew/bin/node; NOT on the ambient PATH - prepended command-locally)",
+      "ELM": "0.19.2 via the tracked apps/vscode/elm/completion-authority/vendor/elm",
+      "ELM_HOME": "/tmp/psc04c2-elm-home (writable copy of the incumbent cache; operator HOME unmodified; TLS verification never disabled)"
+    }
+  },
+  "kernelProvenanceAdmission": {
+    "COMPILED_KERNEL_SHA256": "sha256:3df8edf81ea4003cd4f9eb6c621a635c6a803904e47304f21280ebd00eb3f15c",
+    "BUILD_INPUT_DIGEST": "sha256:ec98d3524a5ab98f58b8c6fb9cfd911ee62c464f270f225911d1cad3eee26c2e",
+    "BUILD_INPUT_DIGEST_CAPTURED_BEFORE_AND_AFTER": true,
+    "BUILD_METADATA_PRESENT": true,
+    "COMPILER_IDENTITY": "elm 0.19.2 sha256:3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b",
+    "PROTOCOL_CAPABILITY": "clinemm.task-work-ledger.protocol.v2",
+    "ACTUAL_KERNEL_LOADER_ADMISSION": "PASS",
+    "ARTIFACT_BYTE_IDENTICAL_TO_OPERATOR_BUILD": true,
+    "F129_ROOT_CAUSE": "invokedDirectly() compared path.resolve(process.argv[1]) with path.resolve(fileURLToPath(import.meta.url)). Node resolves the MODULE realpath but keeps the caller's spelling in argv[1]; /tmp is a symlink to /private/tmp on this host, so a genuinely direct invocation compared unequal, main() never ran, and the process still exited 0.",
+    "F129_DISCRIMINATOR": "same script, same arguments: via the /tmp spelling exit 0 and the capture file was NEVER CREATED; via the realpath exit 0 and a 72-byte digest appeared.",
+    "F129_REPAIR": "compare fs.realpathSync on both sides; verified by the previously-failing symlinked invocation now writing a 72-byte digest",
+    "CONTROLS": {
+      "MISSING_PROVENANCE_REFUSED": "PASS - 'generated kernel refused (metadata_missing)', exit 1, provenance restored afterwards",
+      "STALE_OR_INCOMPATIBLE_PROVENANCE_REFUSED": "PASS - 'build_input_digest_mismatch: recorded=sha256:ec98d3524... current=sha256:559be53c5...' observed at the ENTRY subject, because the fail-open had left a STALE document from a different build in place",
+      "VALID_NEW_PROVENANCE_ADMITTED": "PASS - the FINAL subject admitted the kernel and settled both obligations through the actual ELM transitions"
+    }
+  },
+  "permanentCanonicalOracleControls": {
+    "DRIVER": "scripts/canonical-oracle-controls.ts",
+    "INVOCATION": "bun scripts/canonical-oracle-controls.ts --subject <repo-root>",
+    "PERMANENT_CANONICAL_ORACLE_CONTROLS": "5/5",
+    "DRIVER_EXIT": 0,
+    "FIXTURE_RESIDUE": "none",
+    "SUBJECT_TREE_CONSERVED": true,
+    "OUTCOMES": {
+      "C01_CANONICAL_CLEAN_SUBJECT_PASS": "EXIT=0 DIAGNOSTIC_COUNT=0",
+      "C02_EXTENSION_IMPLEMENTATION_ERROR_FAIL": "EXIT=2 src/extension.ts(2606,14): error TS2322",
+      "C03_WEBVIEW_APPLICATION_ERROR_FAIL": "EXIT=2 src/main.tsx(13,14): error TS2322",
+      "C04_WEBVIEW_NODE_TOOLING_ERROR_FAIL": "EXIT=2 vite.config.ts(170,14): error TS2322",
+      "C05_LEGITIMATE_SOURCE_REPAIR_PASS": "EXIT=0 DIAGNOSTIC_COUNT=0"
+    },
+    "ATTRIBUTION_NOTE": "C03 and C04 are distinct, correctly attributed failures in DIFFERENT webview leaf projects; a solution-file compile cannot exhibit both."
+  },
+  "correctedPolicyIdentity": {
+    "AUTHORIZED_POLICY_FILE_POPULATION": 6,
+    "CORRECTED_POLICY_FILE_IDENTITIES": {
+      "apps/vscode/package.json": "5a31072e2baa70c0a62a34729084556a319e7ab15eb56601252f465bf936b128",
+      "apps/vscode/tsconfig.json": "729c16104c53c7e325d318ab7cfd1f2e0f47be68dd124f6a8a14b869506cf3cf",
+      "apps/vscode/tsconfig.vscode-compat.json": "881443cbfab37cde57f0c46863b1eccabfce2a4d09fb114ebfd27f3783a12c26",
+      "apps/vscode/webview-ui/tsconfig.json": "c62ebf96d1a3af2aa76e0dbc24926e5e9ff92bd67367405d8eca8e477115e9a5",
+      "apps/vscode/webview-ui/tsconfig.app.json": "167e32b9564844612c84877bb6cd55cbc6aca3fa0f4af14129130c847d7b7141",
+      "apps/vscode/webview-ui/tsconfig.node.json": "b50bbfb48d12f0d3d9eb78e4bc3cd8d3b5ed285f679c65827222d97e1ef9178b"
+    },
+    "CORRECTED_PREDICATE_DEFINITION_DIGEST": "NOT_RECORDED",
+    "CORRECTED_PREDICATE_DEFINITION_DIGEST_LIMITATION": "computeCheckDefinitionDigest is internal to committed-subject-qualification.ts and materializes only inside a live producer/consumer admission. A live producer/consumer WAS executed, but the digest was not captured and is not derivable post hoc. Reporting a value would be fabrication.",
+    "UNAUTHORIZED_POLICY_WEAKENINGS_ACCEPTED": "NOT_MEASURED"
+  }
+}

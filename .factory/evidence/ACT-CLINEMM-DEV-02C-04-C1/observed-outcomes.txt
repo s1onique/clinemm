@@ -20,7 +20,7 @@ EXIT=0
 -rw-r--r-- 1 chistyakov wheel 123 Dec 15 16:21 /tmp/psc04c1-subj/sdk/packages/agents/dist/internal-w-trace.js
 
 ## W1.3 Elm kernel build
-   build input digest (before) -> 
+   build input digest (before) ->
 [build-elm] compiling Main.elm -> vendor/task-work-ledger.js (elm 0.19.2 via /tmp/psc04c1-subj/apps/vscode/elm/task-work-ledger/../completion-authority/vendor/elm)
 Compiling ...Compiling (1)Compiling (2)Compiling (3)Compiling (4)Success! Compiled 4 modules.
     Main ───> /tmp/psc04c1-subj/apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js

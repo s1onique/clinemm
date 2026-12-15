@@ -1,0 +1,64 @@
+{
+  "actId": "ACT-CLINEMM-DEV-02C-04-C2",
+  "manifestStatus": "EXPLICIT_CURRENT_POPULATION",
+  "historicalRosterRecovery": "NOT_RECOVERED",
+  "historicalPopulationEquivalence": "NOT_ESTABLISHED",
+  "equivalenceNote": "The 29-suite roster was not recovered in this envelope. An explicit CURRENT manifest is used instead; no equivalence claim, and no invented membership.",
+  "invocationStrategy": {
+    "command": "bunx vitest run --config vitest.config.ts src/sdk/__tests__/<file>.test.ts (cwd apps/vscode)",
+    "isolation": "ONE FRESH PROCESS PER FILE. The predecessor's single-process 206-file glob (168 files/1009 tests failing) was NOT reused: it mixes cross-file module state, so its failures were unattributable.",
+    "environmentContract": "PATH prefixed with the bun and node directories (node is NOT on the ambient PATH); ELM_HOME=/tmp/psc04c2-elm-home (writable copy of the incumbent cache); no other override. Each subject's Elm kernel was rebuilt from that subject's own sources.",
+    "kernelPrerequisite": "the generated task-work-ledger kernel must carry provenance whose build-input digest matches its own sources; missing or mismatched is refused by the production loader"
+  },
+  "requiredCategories": {
+    "DEV02A_AUTHORITY_REGRESSIONS": "INCUMBENT_COVERAGE_ONLY (not re-executed as a category)",
+    "DEV02B02_CATALOG": "EXECUTED - dev02b02.trusted-predicate-catalog.test.ts: catalog expansion by exactly one substantive entry, real pass/fail discrimination, oracle binding, subject mutation, four-way independence matrix, capability-SET contract",
+    "DEV02C01_EXECUTION_AND_SETTLEMENT": "PARTIALLY_EXECUTED - dev02c01.execution-substrate-controls.test.ts: substrate controls still valid on the corrected predicate",
+    "DEV02C02_POLICY_AND_SUBJECT_APPLICABILITY": "EXECUTED - dev02c02.subject-applicability.test.ts (F95) and dev02c02.trusted-predicate-policy.test.ts (F94)",
+    "DEV02C03_TASK_POLICY_AND_ORDINARY_COMPLETION": "EXECUTED - dev02c03.task-level-policy-composition.test.ts (F115), dev02c03.individual-applicability.test.ts, dev02c03.ordinary-completion.test.ts (the target journey)",
+    "DEV02C04_CORRECTED_CANONICAL_ORACLE": "EXECUTED_AS_DRIVER - scripts/canonical-oracle-controls.ts, C01-C05 with per-leaf attribution",
+    "NEW_C2_DURABLE_AND_NEGATIVE_CONTROLS": "NOT_EXECUTED - F117/F118/F119/F120 and P03/P04/P06/P07 were not authored as new C2 witnesses"
+  },
+  "entryPopulation": {
+    "subject": "49189d5a51048dbe9297e4f9413a6de121078d58 (tree d076774fe754d6484bba09fd2d7bc9b6d1ba3372)",
+    "kernel": "rebuilt by ENTRY's own tooling, which emitted an EMPTY build-input digest (the F129 fail-open) and left a STALE provenance document in place",
+    "results": [
+      "dev02b02.trusted-predicate-catalog exit=0 19 passed",
+      "dev02c01.execution-substrate-controls exit=0 5 passed",
+      "dev02c02.subject-applicability exit=0 3 passed",
+      "dev02c02.trusted-predicate-policy exit=0 4 passed",
+      "dev02c03.task-level-policy-composition exit=0 3 passed",
+      "dev02c03.individual-applicability exit=1 3 FAILED"
+    ],
+    "entryFailureClass": "ACTUAL_PRODUCT_REFUSAL_OF_STALE_PROVENANCE, not an assertion defect: 'generated kernel refused (build_input_digest_mismatch): recorded=sha256:ec98d3524... current=sha256:559be53c5...'"
+  },
+  "finalPopulation": {
+    "subject": "83a6b99809cea38bd5b1f9b2e8f598d62204b9a7 (tree 7c29bc8ba2e500b336c9983ccfea21dab979e093)",
+    "kernel": "rebuilt from FINAL sources with honest provenance (before-digest == build.json digest)",
+    "results": [
+      "dev02b02.trusted-predicate-catalog exit=0 19 passed",
+      "dev02c01.execution-substrate-controls exit=0 5 passed",
+      "dev02c02.subject-applicability exit=0 3 passed",
+      "dev02c02.trusted-predicate-policy exit=0 4 passed",
+      "dev02c03.task-level-policy-composition exit=0 3 passed",
+      "dev02c03.individual-applicability exit=0 3 passed",
+      "dev02c03.ordinary-completion exit=0 1 passed"
+    ],
+    "totals": "7 files / 7 passed / 38 tests / 0 failed"
+  },
+  "classificationOfFailures": {
+    "HOST_PROVIDER_INITIALIZATION_FAILURE": 0,
+    "CROSS_FILE_MODULE_STATE_LEAKAGE": 0,
+    "MISSING_COMMAND_EXECUTION_SUBSTRATE": 0,
+    "ACTUAL_ASSERTION_FAILURE": 0,
+    "TOOLCHAIN_UNAVAILABLE": 0,
+    "ACTUAL_PRODUCT_REFUSAL_OF_STALE_PROVENANCE": 3,
+    "note": "the three ENTRY failures are ONE class, reproduced verbatim from the production loader, and are the effect of the entry-side fail-open this ACT repaired"
+  },
+  "newFocusedRegressions": {
+    "count": 0,
+    "scope": "the executed ENTRY/FINAL populations above",
+    "basis": "measured by comparison, not inferred from 'no source changed': every file passing at ENTRY also passes at FINAL, and the only ENTRY-only failure is causally attributable to the repaired F129 fail-open. No FINAL failure exists in this population.",
+    "outOfScopeDebt": "unrelated broad-regression rehabilitation (the 200+ file population) remains separately recorded debt and is NOT claimed green"
+  }
+}
