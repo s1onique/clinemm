@@ -129,6 +129,11 @@ function createTypecheckFixture(): string {
 			"apps/vscode/tsconfig.json": projectEvaluating(true),
 			"apps/vscode/tsconfig.vscode-compat.json": projectEvaluating(true),
 			"apps/vscode/webview-ui/tsconfig.json": projectEvaluating(true),
+			// ACT-CLINEMM-DEV-02C-04 (F122/F116): the corrected canonical dispatch
+			// evaluates the two webview LEAF projects, so they are material policy
+			// inputs. The task-level declaration path conserves the same manifest.
+			"apps/vscode/webview-ui/tsconfig.app.json": projectEvaluating(true),
+			"apps/vscode/webview-ui/tsconfig.node.json": projectEvaluating(true),
 			"apps/vscode/src/subject.ts": BAD_SOURCE,
 			"apps/vscode/src/other.ts": GOOD_SOURCE,
 		},

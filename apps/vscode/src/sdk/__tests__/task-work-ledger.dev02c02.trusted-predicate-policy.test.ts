@@ -143,6 +143,12 @@ describe("F94 — trusted verification-policy meaning", () => {
 				"apps/vscode/tsconfig.json": projectEvaluating(true),
 				"apps/vscode/tsconfig.vscode-compat.json": projectEvaluating(true),
 				"apps/vscode/webview-ui/tsconfig.json": projectEvaluating(true),
+				// ACT-CLINEMM-DEV-02C-04 (F122/F116): the corrected canonical
+				// dispatch names the two intended webview LEAF projects instead of
+				// the vacuous solution file, so both are now declared policy inputs
+				// and the fixture subject must carry them or the admission refuses.
+				"apps/vscode/webview-ui/tsconfig.app.json": projectEvaluating(true),
+				"apps/vscode/webview-ui/tsconfig.node.json": projectEvaluating(true),
 				"apps/vscode/src/subject.ts": BAD_SOURCE,
 				"apps/vscode/src/other.ts": GOOD_SOURCE,
 			},

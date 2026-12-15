@@ -166,6 +166,11 @@ function createFixture(input: { hygieneSource: string; extensionSource: string }
 			// fixture mirrors the real extension's project set.
 			"apps/vscode/tsconfig.vscode-compat.json": TSCONFIG,
 			"apps/vscode/webview-ui/tsconfig.json": TSCONFIG,
+			// ACT-CLINEMM-DEV-02C-04 (F122/F116): the corrected canonical
+			// dispatch evaluates the webview LEAF projects, so the fixture
+			// mirrors the corrected project set.
+			"apps/vscode/webview-ui/tsconfig.app.json": TSCONFIG,
+			"apps/vscode/webview-ui/tsconfig.node.json": TSCONFIG,
 			"apps/vscode/src/subject.ts": input.extensionSource,
 		},
 		"fixture: initial subject",

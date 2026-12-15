@@ -119,6 +119,10 @@ describe("F95 — current engineering-subject applicability", () => {
 				"apps/vscode/tsconfig.json": project(),
 				"apps/vscode/tsconfig.vscode-compat.json": project(),
 				"apps/vscode/webview-ui/tsconfig.json": project(),
+				// ACT-CLINEMM-DEV-02C-04 (F122/F116): the corrected dispatch
+				// evaluates the webview leaf projects; they are policy inputs.
+				"apps/vscode/webview-ui/tsconfig.app.json": project(),
+				"apps/vscode/webview-ui/tsconfig.node.json": project(),
 				"apps/vscode/src/subject.ts": "export const answer: number = 42\n",
 				"apps/vscode/webview-ui/src/panel.ts": "export const panel: number = 1\n",
 				"proto/fixture.proto": 'syntax = "proto3";\nmessage Fixture { string name = 1; }\n',
@@ -266,6 +270,8 @@ describe("F95 — current engineering-subject applicability", () => {
 				"apps/vscode/tsconfig.json": project(),
 				"apps/vscode/tsconfig.vscode-compat.json": project(),
 				"apps/vscode/webview-ui/tsconfig.json": project(),
+				"apps/vscode/webview-ui/tsconfig.app.json": project(),
+				"apps/vscode/webview-ui/tsconfig.node.json": project(),
 				"apps/vscode/src/subject.ts": "export const answer: number = 42\n",
 				"proto/fixture.proto": 'syntax = "proto3";\nmessage Fixture { string name = 1; }\n',
 			},

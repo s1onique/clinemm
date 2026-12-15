@@ -215,6 +215,8 @@ export const TWL_LOCAL_QUALIFICATION_CATALOG: readonly TWLLocalQualificationCata
 			"apps/vscode/tsconfig.json",
 			"apps/vscode/tsconfig.vscode-compat.json",
 			"apps/vscode/webview-ui/tsconfig.json",
+			"apps/vscode/webview-ui/tsconfig.app.json",
+			"apps/vscode/webview-ui/tsconfig.node.json",
 		],
 		oracleRelativePath: "apps/vscode/package.json",
 		// ACT-CLINEMM-DEV-02C-02 (F94, W2.1/W2.3) — THE FULL POLICY CLOSURE.
@@ -226,11 +228,27 @@ export const TWL_LOCAL_QUALIFICATION_CATALOG: readonly TWLLocalQualificationCata
 		// erroneous implementation stayed byte-identical — measured at entry as a
 		// genuine `pass` under the PREVIOUS authorization. Every project the
 		// composition evaluates is therefore an authorized policy input.
+		//
+		// ACT-CLINEMM-DEV-02C-04 (F122/F116) — THE CORRECTED WEBVIEW CLOSURE.
+		//
+		// The webview step used to be `cd webview-ui && tsc --noEmit`, which reads
+		// `webview-ui/tsconfig.json`: a SOLUTION file (`"files": []` plus
+		// `references`) that a non-`-b` `tsc --noEmit` compiles as an EMPTY program.
+		// The step therefore always exited zero and evaluated no diagnostic at all
+		// — measured at entry as exit 0 with a genuine `TS2322` present in
+		// `webview-ui/src/main.tsx`. The corrected dispatch names the two intended
+		// leaf projects explicitly (`tsconfig.app.json`, `tsconfig.node.json`), so
+		// those two files are now the inputs that determine which diagnostics are
+		// evaluated and are bound as authorized policy inputs. `tsconfig.json` is
+		// retained in the closure: it still declares the project graph, and dropping
+		// a previously authorized input would widen what a stale receipt can cover.
 		verificationPolicyFiles: [
 			"apps/vscode/package.json",
 			"apps/vscode/tsconfig.json",
 			"apps/vscode/tsconfig.vscode-compat.json",
 			"apps/vscode/webview-ui/tsconfig.json",
+			"apps/vscode/webview-ui/tsconfig.app.json",
+			"apps/vscode/webview-ui/tsconfig.node.json",
 		],
 	},
 ]
