@@ -116,6 +116,20 @@
 		"historical29SuiteEquivalence": "NOT_ESTABLISHED",
 		"broadRegression206": "NOT_CLAIMED_GREEN"
 	},
+	"boundedQualificationToolDebt": {
+		"F136_fixtureOwnership": {
+			"disposition": "RESOLVED",
+			"basis": "the predecessor correction (mandatory --subject, an absent one refused with rc=2) was integrated as e0fccce74 and exercised for real: the five-control driver was invoked with --subject /private/tmp/psc04c2-subj, so the operator checkout was never an implicit subject. The C4 witnesses used mkdtemp disposable subjects only."
+		},
+		"F137_processTermination": {
+			"disposition": "RESOLVED",
+			"basis": "normal-exit discrimination observed on every control: the driver emitted TERMINATION=exited(0) for C01/C05 and exited(2) for C02/C03/C04, never a signal, spawn error or timeout scored as a compiler rejection."
+		},
+		"F129_symlinkInvocationWitness": {
+			"disposition": "EXPLICITLY_REPORTED_NOT_RESOLVED",
+			"basis": "no permanent executable symlink-path invocation discriminator with digest capture and provenance publication was authored in this ACT. Symlinked-path refusal survived the driver correction (the driver accepts --subject by path and the kernel admission is path-independent), but NO new permanent F129 witness was added. This is retained as explicit debt, not claimed as green."
+		}
+	},
 	"operatorOnly": {
 		"SANDBOX_ENABLED_POSITIVE_QUALIFICATION": "PENDING_OPERATOR",
 		"LIVE_INSTALLED_RUNTIME_QUALIFICATION": "PENDING_OPERATOR",
