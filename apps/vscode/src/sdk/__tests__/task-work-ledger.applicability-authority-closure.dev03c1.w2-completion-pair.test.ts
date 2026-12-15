@@ -246,5 +246,68 @@ describe("DEV-03-C1 W2 — completion counterfactual pair", () => {
 		// authority is withdrawn, while its HISTORY is conserved.
 		expect(String(itemOf(session, OBLIGATION)?.qualificationApplicability)).not.toBe("applicable")
 		expect(itemOf(session, OBLIGATION)?.state).toBe("verified")
+		// THE HOLD IS CAUSALLY ATTRIBUTED TO THE STALE EVIDENCE, not to an
+		// unsettled root: the root obligation was already HOST-VERIFIED in both
+		// arms and stays verified here, and the withdrawal reason is the subject
+		// advance itself.
+		expect(itemOf(session, "root")?.state).toBe("verified")
+		expect(String(itemOf(session, OBLIGATION)?.qualificationApplicability)).toBe("not_applicable:subject_advanced")
+	})
+
+	/**
+	 * ACT-CLINEMM-DEV-02C-04-C7 (W2.2 / A07) — THE RESTORED PROGRESS ARM.
+	 *
+	 * The pair above establishes CURRENT -> ADVANCE -> STALE -> HOLD. It stops
+	 * at the hold, so it cannot show that the hold is RELEASABLE by a fresh
+	 * verification of the SAME authorization. This arm adds exactly that
+	 * transition: the subject is restored to an admissible implementation, the
+	 * INCUMBENT per-item verifier re-executes the authorized check, and the
+	 * completion authority returns.
+	 *
+	 * Root settlement is HELD FIXED throughout (host-verified in every arm), so
+	 * the semantic root cannot substitute for the stale-evidence discriminator.
+	 */
+	test("FRESH: re-verification on a restored subject releases the stale-evidence hold", async () => {
+		const session = await openSession("fresh")
+		await makeCompletionEligible(session)
+		const coordinator = session.binding.coordinator
+
+		// CURRENT -> ADVANCE -> STALE -> HOLD.
+		commitFile(session.workspace, "subject.txt", "subject-v2\n", "implementation B")
+		const held = await coordinator.evaluateCompletion()
+		expect(JSON.stringify(held)).not.toContain("parent_completion_authorized")
+		expect(String(itemOf(session, OBLIGATION)?.qualificationApplicability)).toBe("not_applicable:subject_advanced")
+
+		// FRESH_VERIFICATION: the subject is repaired and the SAME authorized
+		// check is executed again by the incumbent verifier.
+		commitFile(session.workspace, "subject.txt", "subject-v1\n", "repair: restore an admissible implementation")
+		const fresh = await coordinator.verifyItem(OBLIGATION)
+		expect(fresh.kind).toBe("committed")
+		// The withdrawal mark is CLEARED by a fresh applicable settlement.
+		expect(String(itemOf(session, OBLIGATION)?.qualificationApplicability ?? "")).not.toContain("not_applicable:")
+		expect(coordinator.currentEvidenceApplicabilityLapse()).toBeNull()
+
+		// THE TASK-LEVEL AUTHORITY IS A SECOND, INDEPENDENT CONSUMER of current
+		// evidence: the subject advance withdrew it too, so a fresh observation
+		// of the SAME authorized predicate is what re-establishes it. Nothing is
+		// weakened here — the predicate identity, the definition digest and the
+		// subject digest are the ones this session already authorized.
+		expect(
+			(
+				await coordinator.recordQualificationEvidence({
+					predicateId: "dev03c1-w2p-check",
+					predicateDefinitionDigest: AUTHORIZED_ORACLE_DIGEST,
+					subjectDigest: AUTHORIZED_ORACLE_DIGEST,
+					oracleDigest: AUTHORIZED_ORACLE_DIGEST,
+					invocationId: "dev03c1-w2p-invocation-fresh",
+					producerIdentity: "dev03c1-w2p-host",
+					outcome: "pass",
+				})
+			).kind,
+		).toBe("committed")
+
+		// RESTORED_PROGRESS: the completion authority returns.
+		const restored = await coordinator.evaluateCompletion()
+		expect(JSON.stringify(restored)).toContain("parent_completion_authorized")
 	})
 })

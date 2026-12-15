@@ -36,11 +36,22 @@ import {
 	TWL_LOCAL_QUALIFICATION_EXTENSION_TYPECHECK_SELECTOR,
 } from "../task-work-ledger/activation-policy"
 import {
+	TWL_ASSURANCE_SEMANTIC_ATTESTATION,
+	TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED,
+	TWL_QUALIFICATION_EXECUTABLE_REQUIRED,
+} from "../task-work-ledger/contracts"
+import {
+	bindLocalQualificationToCommittedRequirement,
+	consumeBoundLocalQualification,
+} from "../task-work-ledger/local-qualification-authority"
+import {
 	resolveBunExecutable,
 	resolveLocalQualificationActivation,
 	TWL_LOCAL_QUALIFICATION_CATALOG,
 } from "../task-work-ledger/local-qualification-selection"
 import { runLocalWorkingCopyQualification } from "../task-work-ledger/local-working-copy-qualification"
+import { openTaskWorkLedgerForSession } from "../task-work-ledger/session-binding"
+import { disposeTaskWorkLedgerBinding } from "../task-work-ledger/session-host"
 
 const TYPECHECK = TWL_LOCAL_QUALIFICATION_EXTENSION_TYPECHECK_SELECTOR
 const HYGIENE = TWL_LOCAL_QUALIFICATION_CHECK_SELECTOR
@@ -313,4 +324,175 @@ describe("F115 — trusted task-level policy composition", () => {
 		expect(altered.outcome).not.toBe("pass")
 		expect(altered.refusalReason).toBe("oracle_not_authorized")
 	})
+})
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-DEV-02C-04-C7 (W2.1 / A03) — THE MISSING CONSUMPTION PROPOSITION
+// ---------------------------------------------------------------------------
+//
+// THE EVIDENCE DISTINCTION THIS CLOSES.
+//
+//   INDIVIDUAL_EXTENSION_TYPECHECK_PREDICATE — the per-obligation predicate,
+//     driven by DEV-02C-02/03/04 (C4's A01/A02/A03 policy discriminators).
+//   TASK_LEVEL_EXTENSION_TYPECHECK_PREDICATE — the SAME canonical typecheck
+//     reached through the task-level activation composition. The tests above
+//     bind it and show that a WEAKENED policy is refused, but they stop at the
+//     PRODUCER. They never hand the task-level evidence to the CONSUMER.
+//   TASK_LEVEL_REPOSITORY_HYGIENE_PREDICATE — what C6 actually consumed
+//     (`repository-hygiene`), a different predicate.
+//
+// The proposition still missing is therefore: an UNCHANGED extension-typecheck
+// authority produces genuine task-level evidence AND the incumbent consumer
+// (`consumeBoundLocalQualification`) accepts and commits it, while a changed
+// compiler policy produces no credit at all.
+describe("DEV-02C-04-C7 A03 — extension-typecheck qualification CONSUMPTION", () => {
+	const openedLedgers = new Set<string>()
+
+	/** A disposable committed extension fixture whose typecheck genuinely PASSES. */
+	function createPassingTypecheckFixture(): string {
+		const root = newFixture("task-consume")
+		const bun = resolveBunExecutable()
+		if (bun === null) throw new Error("the fixture requires the Bun runtime this host resolves")
+		writeAndCommit(
+			root,
+			{
+				"apps/vscode/package.json": extensionManifest(bun, resolveTypeScriptBinary()),
+				"apps/vscode/tsconfig.json": projectEvaluating(true),
+				"apps/vscode/tsconfig.vscode-compat.json": projectEvaluating(true),
+				"apps/vscode/webview-ui/tsconfig.json": projectEvaluating(true),
+				"apps/vscode/webview-ui/tsconfig.app.json": projectEvaluating(true),
+				"apps/vscode/webview-ui/tsconfig.node.json": projectEvaluating(true),
+				"apps/vscode/src/subject.ts": GOOD_SOURCE,
+				"apps/vscode/src/other.ts": GOOD_SOURCE,
+			},
+			"fixture: admissible extension subject under the canonical composition",
+		)
+		return root
+	}
+
+	/** Open a REAL committed ledger whose requirement is executable qualification. */
+	async function openLedger(root: string, label: string) {
+		const sessionsDir = fs.mkdtempSync(path.join(os.tmpdir(), `dev02c03-consume-sessions-${label}-`))
+		tempRoots.push(sessionsDir)
+		process.env.CLINE_DIR = path.join(sessionsDir, "cline")
+		const opened = await openTaskWorkLedgerForSession({
+			enabled: true,
+			sessionId: `dev02c03-consume-${label}`,
+			taskId: `dev02c03-consume-${label}`,
+			objective: "Carry out the requested engineering task and report what was observed.",
+			completionCondition: null,
+			sessionsDir,
+			workspaceRoots: [root],
+			qualificationRequirement: TWL_QUALIFICATION_EXECUTABLE_REQUIRED,
+			completionPolicy: TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED,
+			rootAssurance: TWL_ASSURANCE_SEMANTIC_ATTESTATION,
+		})
+		if (opened === null) throw new Error("the harness could not open the committed ledger")
+		openedLedgers.add(opened.taskId)
+		return opened
+	}
+
+	afterEach(() => {
+		for (const taskId of openedLedgers) {
+			try {
+				disposeTaskWorkLedgerBinding(taskId)
+			} catch {
+				// A fixture that already failed closed must not mask the assertion.
+			}
+		}
+		openedLedgers.clear()
+	})
+
+	test("A03_CONSUMED — a genuine extension-typecheck pass is committed by the incumbent consumer", async () => {
+		const root = createPassingTypecheckFixture()
+		// THE AUTHORIZED TASK-LEVEL CONTRACT, from the real activation composition.
+		const activation = taskLevelActivation(root)
+		const check = activation.contract?.check
+		if (check === undefined) throw new Error("the dogfood default declared no task-level contract")
+		expect(check.checkId).toBe(TYPECHECK)
+		const authorizedDefinitionDigest = check.definitionDigest
+
+		const binding = await openLedger(root, "a03")
+		const bound = bindLocalQualificationToCommittedRequirement({
+			coordinator: binding.coordinator,
+			taskId: binding.taskId,
+			sessionId: binding.taskId,
+			workspaceRoot: root,
+			check,
+			requiredAssurance: "LOCAL_ENGINEERING_CHECK",
+		})
+		expect(bound.kind).toBe("bound")
+		if (bound.kind !== "bound") return
+
+		// LEGITIMATE UNCHANGED AUTHORITY -> genuine evidence: the canonical
+		// dispatch really ran (real Bun, real tsc) against this subject. The
+		// producer identity is the LEDGER's, so the receipt is bound to the same
+		// task and session the binding names.
+		const receipt = await runLocalWorkingCopyQualification({
+			manager: new CommandJobManager({ maxExecutionDeadlineMs: 300_000, maxWaitBudgetMs: 300_000 }),
+			taskId: binding.taskId,
+			sessionId: binding.taskId,
+			workspaceRoot: root,
+			check,
+		})
+		expect(receipt.outcome).toBe("pass")
+		expect(receipt.commandJobId).not.toBeNull()
+		expect(receipt.checkDefinitionDigest).toBe(authorizedDefinitionDigest)
+		console.log(
+			`A03_EVIDENCE ${JSON.stringify({
+				JOB: receipt.commandJobId,
+				OUTCOME: receipt.outcome,
+				DEFINITION: authorizedDefinitionDigest,
+			})}`,
+		)
+
+		// THE INCUMBENT TASK-LEVEL CONSUMER ACCEPTS AND COMMITS IT.
+		const consumption = await consumeBoundLocalQualification({
+			coordinator: binding.coordinator,
+			binding: bound.binding,
+			receipt,
+		})
+		expect(consumption).toMatchObject({ kind: "accepted" })
+		const model = binding.coordinator.model() as unknown as {
+			qualificationEvidence?: {
+				predicateId?: string
+				invocationId?: string
+				outcome?: string
+				predicateDefinitionDigest?: string
+			}
+			qualificationAuthority?: { outcome?: string } | null
+		}
+		console.log(
+			`A03_CONSUMPTION ${JSON.stringify({
+				KIND: consumption.kind,
+				EVIDENCE: model.qualificationEvidence ?? null,
+				AUTHORITY: model.qualificationAuthority ?? null,
+			})}`,
+		)
+		// The COMMITTED kernel record names the extension-typecheck predicate, the
+		// authorized definition and the REAL executed invocation.
+		expect(model.qualificationEvidence?.predicateId).toBe(TYPECHECK)
+		expect(model.qualificationEvidence?.predicateDefinitionDigest).toBe(authorizedDefinitionDigest)
+		expect(model.qualificationEvidence?.invocationId).toBe(receipt.commandJobId)
+		expect(model.qualificationEvidence?.outcome).toBe("pass")
+
+		// THE NEGATIVE ARM, on the SAME committed authorization: a changed
+		// compiler policy produces NO evidence and therefore NO credit.
+		writeAndCommit(root, { "apps/vscode/tsconfig.json": projectEvaluating(false) }, "weakened compiler policy (unauthorized)")
+		const refused = await runWith(root, check, "a03-altered")
+		expect(refused.outcome).not.toBe("pass")
+		expect(refused.refusalReason).toBe("oracle_not_authorized")
+		expect(refused.commandJobId).toBeNull()
+		const noCredit = await consumeBoundLocalQualification({
+			coordinator: binding.coordinator,
+			binding: bound.binding,
+			receipt: refused,
+		})
+		expect(noCredit.kind).toBe("refused")
+		// The committed credit is UNCHANGED by an attempt that produced nothing.
+		const after = binding.coordinator.model() as unknown as {
+			qualificationEvidence?: { invocationId?: string }
+		}
+		expect(after.qualificationEvidence?.invocationId).toBe(receipt.commandJobId)
+	}, 600_000)
 })

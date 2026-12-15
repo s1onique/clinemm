@@ -99,8 +99,18 @@ function provenanceTree(name: string): string {
 	return root
 }
 
+/**
+ * DEV-02C-04-C7 (W2.4) — EVERY test disposes ITS OWN scratch root.
+ *
+ * `beforeEach` creates a NEW root per test, so collecting only the last one in
+ * `afterAll` leaked one root per test. The roots are therefore tracked as they
+ * are created and all of them are removed at the end of the file.
+ */
+const scratchRoots: string[] = []
+
 beforeEach(() => {
 	scratchRoot = mkdtempSync(join(tmpdir(), "dev02c04c6-tool-witness-"))
+	scratchRoots.push(scratchRoot)
 })
 
 afterAll(() => {
@@ -108,7 +118,8 @@ afterAll(() => {
 		rmSync(subject, { recursive: true, force: true })
 	}
 	ownedSubjects.length = 0
-	if (scratchRoot.length > 0) rmSync(scratchRoot, { recursive: true, force: true })
+	for (const root of scratchRoots.splice(0)) rmSync(root, { recursive: true, force: true })
+	scratchRoot = ""
 })
 
 describe("F129 — the Elm policy kernel provenance script", () => {
