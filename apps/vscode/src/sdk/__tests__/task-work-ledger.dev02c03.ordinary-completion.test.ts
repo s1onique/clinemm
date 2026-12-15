@@ -312,7 +312,7 @@ describe("DEV-02C-03 — ordinary product completion", () => {
 			expectedRevision: (await call({ operation: "inspect" })).revision,
 			account:
 				"Both mandatory executable obligations were settled by genuine host-observed executions, and the task-level qualification was established independently through the incumbent local check contract.",
-			evidenceRefs: [String(hygiene.receiptId), String(typecheck.receiptId)],
+			evidenceRefs: [jobRef(hygiene.receiptId), jobRef(typecheck.receiptId)],
 		})
 		console.log(`DEV02C03_ATTEST ${JSON.stringify(attestation).slice(0, 400)}`)
 		expect(attestation.ok).toBe(true)
