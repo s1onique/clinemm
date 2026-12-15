@@ -1,0 +1,73 @@
+# ACT-CLINEMM-DEV-02C-04-C1 — observed command outcomes (verbatim excerpts)
+
+## W1.2 dependency provisioning
+[32m2380[0m packages[0m installed [0m[2m[[1m29.78s[0m[2m][0m[0m
+EXIT=0
+
+## W1.2 SDK build
+[36m└─[0m [36mDone in 5.07 s[0m
+[36m└─[0m [36mDone in 1.03 s[0m
+[36m└─[0m [36mDone in 757 ms[0m
+[36m└─[0m [36mDone in 4.41 s[0m
+[36m└─[0m [36mDone in 832 ms[0m
+[36m└─[0m [36mDone in 2.78 s[0m
+[36m└─[0m [36mDone in 1.60 s[0m
+[36m└─[0m [36mDone in 5.07 s[0m
+[36m└─[0m [36mDone in 1.03 s[0m
+[?2026lEXIT=0
+
+## W1.2 required artifact
+-rw-r--r-- 1 chistyakov wheel 123 Dec 15 16:21 /tmp/psc04c1-subj/sdk/packages/agents/dist/internal-w-trace.js
+
+## W1.3 Elm kernel build
+   build input digest (before) -> 
+[build-elm] compiling Main.elm -> vendor/task-work-ledger.js (elm 0.19.2 via /tmp/psc04c1-subj/apps/vscode/elm/task-work-ledger/../completion-authority/vendor/elm)
+Compiling ...Compiling (1)Compiling (2)Compiling (3)Compiling (4)Success! Compiled 4 modules.
+    Main ───> /tmp/psc04c1-subj/apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js
+[build-elm] binding vendor/task-work-ledger.js to its material build inputs
+   build input digest (after)  -> (see .build.json)
+   elm version            -> 0.19.2
+   elm compiler path      -> /tmp/psc04c1-subj/apps/vscode/elm/task-work-ledger/../completion-authority/vendor/elm
+   task-work-ledger.js    -> 3df8edf81ea4003cd4f9eb6c621a635c6a803904e47304f21280ebd00eb3f15c
+
+## W1.4 canonical gate (entry)
+[0m[2m[35m$[0m [2m[1mbun run protos && bunx tsc --noEmit && bun run check-types:compat && bun run check-types:webview[0m
+[0m[2m[35m$[0m [2m[1mnode scripts/build-proto.mjs[0m
+[36mProcessing 25 proto files from[39m /private/tmp/psc04c1-subj/apps/vscode/proto
+Generated ProtoBus files at:
+Generated Host Bridge client files at:
+Formatted 344 files in 93ms. Fixed 1 file.
+[0m[2m[35m$[0m [2m[1mbunx tsc --project tsconfig.vscode-compat.json --noEmit[0m
+[0m[2m[35m$[0m [2m[1mcd webview-ui && bunx tsc -p tsconfig.app.json --noEmit && bunx tsc -p tsconfig.node.json --noEmit[0m
+EXIT=0
+
+## W2 controls — driver output
+=== baseline tracked state before controls ===
+0
+C01 exit=0
+C02 exit=2
+C03 exit=2
+C04 exit=2
+C05 exit=0
+=== baseline tracked state after controls (must be 0) ===
+0
+83b0ef56ad048662732fb4157c48a107c5b3db0d
+DRIVER_EXIT=0
+
+## W2 intended diagnostics per control
+### C02_extension_impl
+src/extension.ts(2606,14): error TS2322: Type 'string' is not assignable to type 'number'.
+### C03_webview_app
+src/main.tsx(13,14): error TS2322: Type 'string' is not assignable to type 'number'.
+### C04_webview_node
+vite.config.ts(170,14): error TS2322: Type 'string' is not assignable to type 'number'.
+
+## W5 regression population
+⎯⎯⎯⎯⎯ Failed Tests 1009 ⎯⎯⎯⎯⎯⎯
+ Test Files  168 failed | 37 passed | 1 skipped (206)
+      Tests  1009 failed | 456 passed | 1 skipped | 1 todo (1467)
+EXIT=1
+
+## W5 isolated single-file discriminator
+ Test Files  1 failed (1)
+      Tests  3 failed (3)

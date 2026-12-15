@@ -1,0 +1,65 @@
+{
+	"actId": "ACT-CLINEMM-DEV-02C-04-C1",
+	"parentAct": "ACT-CLINEMM-DEV-02C-04",
+	"epicId": "EPIC-CLINEMM-DETERMINISTIC-ENGINEERING-VERIFICATION-01",
+	"disposition": "D2_DEV02_PRODUCT_SOURCE_CLOSURE_PARTIAL",
+	"predecessorHistoricalDisposition": {
+		"act": "ACT-CLINEMM-DEV-02C-04",
+		"disposition": "D2_DEV02_PRODUCT_SOURCE_CLOSURE_PARTIAL",
+		"retainedUnchanged": true
+	},
+	"gateRoster": "the six original DEV-02C-04 PSC gates; no replacement roster invented",
+	"gates": [
+		{
+			"gateId": "PSC-G01_ENTRY_BASELINE_AND_ISOLATED_FIXTURE",
+			"disposition": "PASS",
+			"basis": "entry identity exact (HEAD 3fd452dfdf5fcc63e789cf7be51c1a9e43ce7b52, tree 83b0ef56ad048662732fb4157c48a107c5b3db0d), operator worktree clean (0 entries), and an isolated committed worktree subject bootstrapped from its own lockfile and its own built artifacts",
+			"evidenceRefs": ["evidence.json:entry_identity", "evidence.json:isolated_subject", "evidence.json:worktree_census"]
+		},
+		{
+			"gateId": "PSC-G02_CANONICAL_ORACLE_ADEQUACY",
+			"disposition": "PASS",
+			"basis": "5/5 canonical-oracle controls executed against the ACTUAL canonical command (cd apps/vscode && bun run check-types) on a disposable committed subject; every negative control produced a nonzero outcome attributable to the intended TS2322 in the intended project; zero unintended tracked output",
+			"evidenceRefs": ["evidence.json:canonical_oracle_controls", "evidence.json:canonical_gate"]
+		},
+		{
+			"gateId": "PSC-G03_CORRECTED_TRUSTED_POLICY_CLOSURE",
+			"disposition": "PARTIAL",
+			"basis": "corrected policy file population (6 files) and per-file digests recorded; CORRECTED_PREDICATE_DEFINITION_DIGEST not recorded (requires a live producer/consumer admission) and the unauthorized-weakening discriminators for webview-ui/tsconfig.app.json and tsconfig.node.json were not executed",
+			"evidenceRefs": ["evidence.json:corrected_policy_identity"]
+		},
+		{
+			"gateId": "PSC-G04_DURABLE_AUTHORITY_AND_APPLICABILITY",
+			"disposition": "NOT_EXECUTED",
+			"basis": "F117/F118 durable restoration and F119/F120 individual applicability were not exercised in this ACT",
+			"evidenceRefs": []
+		},
+		{
+			"gateId": "PSC-G05_ORDINARY_COMPLETION_AND_NEGATIVE_CONTROLS",
+			"disposition": "NOT_EXECUTED",
+			"basis": "no target product session was created; P03/P04/P06/P07 were not executed",
+			"evidenceRefs": []
+		},
+		{
+			"gateId": "PSC-G06_REGRESSION_AND_FINAL_EVIDENCE",
+			"disposition": "PARTIAL",
+			"basis": "canonical `bun run check-types` PASSED on the FINAL subject (exit 0, 0 diagnostics); the regression population was executed but is INSTRUMENT/ENVIRONMENT_INAPPLICABLE under the bare single-process vitest invocation, so no green baseline is claimed",
+			"evidenceRefs": ["evidence.json:canonical_gate", "regression-manifest.json:executed_population"]
+		}
+	],
+	"derivedTotals": {
+		"PSC_GATES_TOTAL": 6,
+		"PSC_GATES_PASS": 2,
+		"PSC_GATES_FAIL": 0,
+		"PSC_GATES_PARTIAL": 2,
+		"PSC_GATES_NOT_EXECUTED": 2,
+		"PSC_MANDATORY_GATES_PASS": "2/6"
+	},
+	"validation": {
+		"GATE_ACCOUNTING_VALIDATION": "PASS",
+		"derivationCheck": "2 PASS + 0 FAIL + 2 PARTIAL + 2 NOT_EXECUTED = 6 TOTAL",
+		"acceptingDispositionRejected": true,
+		"acceptingDispositionRejectionReason": "D1 (DEV02_ORDINARY_PRODUCT_VERIFICATION_SOURCE_QUALIFIED) requires all six gates to pass; G03 is PARTIAL/HALTING-residual and G04/G05 are NOT_EXECUTED, so an accepting disposition is rejected",
+		"dispositionConsistency": "D2 selected: meaningful qualification delivered (environment admission + 5/5 oracle controls) while at least one original mandatory requirement (G04, G05, G03 remainder) remains unestablished"
+	}
+}

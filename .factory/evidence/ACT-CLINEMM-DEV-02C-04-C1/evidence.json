@@ -1,0 +1,268 @@
+{
+	"actId": "ACT-CLINEMM-DEV-02C-04-C1",
+	"parentAct": "ACT-CLINEMM-DEV-02C-04",
+	"epicId": "EPIC-CLINEMM-DETERMINISTIC-ENGINEERING-VERIFICATION-01",
+	"track": "DEV",
+	"phase": "PRODUCT_SOURCE_CLOSURE",
+	"mode": "QUALIFICATION_FIRST",
+	"priority": "P1",
+	"disposition": "D2_DEV02_PRODUCT_SOURCE_CLOSURE_PARTIAL",
+	"recordedAt": "2026-12-15T13:44:22Z",
+
+	"entry_identity": {
+		"EXPECTED_ENTRY_HEAD": "3fd452dfdf5fcc63e789cf7be51c1a9e43ce7b52",
+		"EXPECTED_ENTRY_TREE": "83b0ef56ad048662732fb4157c48a107c5b3db0d",
+		"OBSERVED_ENTRY_HEAD": "3fd452dfdf5fcc63e789cf7be51c1a9e43ce7b52",
+		"OBSERVED_ENTRY_TREE": "83b0ef56ad048662732fb4157c48a107c5b3db0d",
+		"branch": "main",
+		"worktreeClean": true,
+		"entryMatchesExpected": true,
+		"SOURCE_TEST_COMMIT": "3fd452dfdf5fcc63e789cf7be51c1a9e43ce7b52",
+		"SOURCE_TEST_TREE": "83b0ef56ad048662732fb4157c48a107c5b3db0d",
+		"FINAL_HEAD": "3fd452dfdf5fcc63e789cf7be51c1a9e43ce7b52",
+		"FINAL_TREE": "83b0ef56ad048662732fb4157c48a107c5b3db0d",
+		"sourceEqualsEntryReason": "this ACT modified no production source; the predecessor F122/F116 correction was accepted and not reimplemented"
+	},
+
+	"worktree_census": {
+		"operatorCheckout": {
+			"path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+			"head": "3fd452dfdf5fcc63e789cf7be51c1a9e43ce7b52",
+			"branch": "main",
+			"conserved": true,
+			"usedAsMutableFixture": false
+		},
+		"predecessorFixtures": [
+			{ "path": "/private/tmp/psc04-red", "head": "b0d55fec8362c4c0fb40a9a98f7bc907f196bfe5", "trackedChanges": 3, "ownership": "ACT-owned disposable (ACT-CLINEMM-DEV-02C-04)", "action": "retained" },
+			{ "path": "/private/tmp/psc04-base", "head": "b0d55fec8362c4c0fb40a9a98f7bc907f196bfe5", "trackedChanges": 0, "ownership": "ACT-owned disposable (ACT-CLINEMM-DEV-02C-04)", "action": "retained" }
+		],
+		"unrelatedWorktreesLeftInPlace": [
+			{ "path": "/private/tmp/c2-baseline", "head": "5ad8d0a23e4b5f323567341f5b49640905feb9e1", "reason": "not this ACT's; unidentified ownership" },
+			{ "path": "/private/tmp/c3c5-hist", "head": "9135d8cc29c4581138da1bffb5cbcb69292381a8", "reason": "not this ACT's; unidentified ownership" },
+			{ "path": "dogfood worktree 09568066 (prunable)", "reason": "not force-removed; unidentified" }
+		],
+		"forceRemovalsPerformed": 0,
+		"protectedStashesConserved": ["stash@{0}: daf01-wip", "stash@{1}: durable-job-observation-01-correction-02"],
+		"historyRewritten": false
+	},
+
+	"trusted_toolchain": {
+		"BUN_EXECUTABLE": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+		"BUN_VERSION": "1.4.4",
+		"BUNX_EXECUTABLE": "/Volumes/UserData/Users/chistyakov/.bun/bin/bunx",
+		"BUNX_NATURE": "executable (mode 0755) 164-byte bash shim: exec \"$(dirname $0)/bun\" x \"$@\"; verified live with `bunx tsc --version` -> 5.9.3, exit 0",
+		"BUNX_RECONCILIATION": "the previously reported non-executable bunx is already a working incumbent shim; no new launcher implementation was created and no operator-owned HOME installation was modified",
+		"TYPESCRIPT_EXECUTABLE": "<isolated subject>/node_modules/typescript",
+		"TYPESCRIPT_VERSION": "5.9.3",
+		"TYPESCRIPT_PROVISIONING": "resolved from the isolated subject's own frozen lockfile, not a silently installed different compiler",
+		"ELM_COMPILER": "apps/vscode/elm/completion-authority/vendor/elm",
+		"ELM_VERSION": "0.19.2",
+		"ELM_AMBIENT_REJECTED": "/run/current-system/sw/bin/elm 0.19.1 - rejected by scripts/elm_toolchain.sh fail-closed 0.19.2 pin",
+		"GIT_EXECUTABLE": "/run/current-system/sw/bin/git",
+		"GIT_VERSION": "2.54.0",
+		"NODE_EXECUTABLE": "/opt/homebrew/bin/node",
+		"NODE_VERSION": "v26.0.0",
+		"NODE_NOTE": "node is NOT on the ambient PATH although `bun run protos` shells out to it; prepended per-invocation",
+		"PATH_BASELINE_SNAPSHOT": "/tmp/psc04c1-ev/env-baseline.txt (34 variables)",
+		"PATH_RESTORATION": "all mutations were scoped to each command's own shell via per-invocation export; no persistent PATH or environment mutation was left behind",
+		"persistentMutationRequired": false
+	},
+
+	"isolated_subject": {
+		"path": "/tmp/psc04c1-subj",
+		"head": "3fd452dfdf5fcc63e789cf7be51c1a9e43ce7b52",
+		"tree": "83b0ef56ad048662732fb4157c48a107c5b3db0d",
+		"dirtyAtCreation": false,
+		"dependencyProvisioning": {
+			"command": "bun install --frozen-lockfile",
+			"packagesInstalled": 2380,
+			"durationSeconds": 29.78,
+			"exit": 0,
+			"log": "/tmp/psc04c1-ev/bun-install.log",
+			"isolationProperty": "the subject owns its own node_modules and workspace links (apps/vscode/node_modules/@cline, sdk/packages/agents/node_modules/@cline point at the subject's own packages, not the operator checkout)"
+		},
+		"sdkBuild": {
+			"command": "bun run build:sdk",
+			"expansion": "bun --production -F './sdk/packages/*' build && bun sdk/packages/core/build-plugin-runtime.mts",
+			"exit": 0,
+			"packagesBuilt": ["@cline/policy-host", "@cline/ui", "@cline/shared", "@cline/core", "@cline/agents", "@cline/sdk", "@cline/llms"],
+			"log": "/tmp/psc04c1-ev/sdk-build.log"
+		},
+		"requiredArtifact": {
+			"path": "sdk/packages/agents/dist/internal-w-trace.js",
+			"present": true,
+			"bytes": 123,
+			"producer": "sdk/packages/agents/bun.mts (Bun.build, second config, naming internal-w-trace.js), driven by the package build script `bun run bun.mts && bun tsc -p tsconfig.build.json`",
+			"whyAbsentInFreshCheckouts": "sdk/packages/agents/dist is git-ignored via sdk/.gitignore:2 (dist); 0 tracked files under that path"
+		},
+		"blockerClassification": "SDK_BUILD_OUTPUT_NOT_PROVISIONED",
+		"rejectedClassifications": [
+			{ "class": "SDK_SOURCE_DEFECT", "reason": "bun run build:sdk exited 0 and built every SDK package" },
+			{ "class": "SDK_BUILD_DEPENDENCY_ORDER_DEFECT", "reason": "the canonical build:sdk script's own order produced a usable artifact with no manual reordering" },
+			{ "class": "ISOLATED_FIXTURE_BOOTSTRAP_DEFECT", "reason": "once dependencies were genuinely installed in the subject, it reached a green canonical gate unaided" }
+		]
+	},
+
+	"canonical_gate": {
+		"command": "cd <subject>/apps/vscode && bun run check-types",
+		"expansion": "bun run protos && bunx tsc --noEmit && bun run check-types:compat && bun run check-types:webview",
+		"exit": 0,
+		"diagnosticCount": 0,
+		"log": "/tmp/psc04c1-ev/check-types-entry.log",
+		"stages": [
+			{ "stage": "protos", "detail": "node scripts/build-proto.mjs, Processing 25 proto files, ProtoBus + Host Bridge clients generated, biome format over 344 files" },
+			{ "stage": "extension", "detail": "bunx tsc --noEmit" },
+			{ "stage": "compat", "detail": "bunx tsc --project tsconfig.vscode-compat.json --noEmit" },
+			{ "stage": "webview", "detail": "cd webview-ui && bunx tsc -p tsconfig.app.json --noEmit && bunx tsc -p tsconfig.node.json --noEmit (the F122-corrected leaf dispatch, not the vacuous solution-file form)" }
+		],
+		"gateVector": {
+			"DEPENDENCY_PROVISIONING": "PASS",
+			"REQUIRED_SDK_ARTIFACTS": "PASS",
+			"TRUSTED_TOOLCHAIN": "PASS",
+			"CANONICAL_EXTENSION_CHECK_TYPES": "PASS",
+			"GENERATED_KERNEL_ADMISSION": "PASS",
+			"TRACKED_SUBJECT_CONSERVATION": "PASS"
+		},
+		"QUALIFICATION_ENVIRONMENT_ADMISSION": "PASS",
+		"trackedConservationAfterGate": {
+			"trackedChanges": 0,
+			"untrackedChanges": 0,
+			"tree": "83b0ef56ad048662732fb4157c48a107c5b3db0d",
+			"unintendedTrackedOutput": false,
+			"note": "the protos step's biome --write only touched git-ignored generated paths"
+		}
+	},
+
+	"generated_kernel": {
+		"mechanism": "apps/vscode/elm/task-work-ledger/scripts/build-elm.sh (incumbent), sourcing scripts/elm_toolchain.sh",
+		"COMPILED_KERNEL_SHA256": "3df8edf81ea4003cd4f9eb6c621a635c6a803904e47304f21280ebd00eb3f15c",
+		"BUILD_INPUT_DIGEST": "sha256:559be53c5923daaa7450c803ae08436eb8386085ee103aec554ffc93b922d76c",
+		"BUILD_INPUT_DIGEST_SOURCE": "CROSS_REFERENCE_ONLY - taken from the operator checkout's vendor/task-work-ledger.js.build.json for the SAME artifact digest; the isolated metadata pass emitted an empty build-input digest and wrote no build.json, so this is NOT a newly captured isolated measurement",
+		"PROTOCOL_CAPABILITY_ADMISSION": "clinemm.task-work-ledger.protocol.v2",
+		"reproducibility": {
+			"isolatedKernelSha256": "3df8edf81ea4003cd4f9eb6c621a635c6a803904e47304f21280ebd00eb3f15c",
+			"operatorKernelSha256": "3df8edf81ea4003cd4f9eb6c621a635c6a803904e47304f21280ebd00eb3f15c",
+			"byteIdentical": true,
+			"verdict": "two independent builds from one committed source identity produced one artifact digest"
+		},
+		"toolchainNotes": {
+			"requiredCompilerDiscovery": "the sibling tracked compiler apps/vscode/elm/completion-authority/vendor/elm (0.19.2) is reused by build-elm.sh; ambient Nix elm is 0.19.1 and is rejected",
+			"writableElmHomeRequired": "the sandbox denies ${HOME}/.elm/0.19.2/packages/lock (openFdAt: permission denied) and the package-list fetch fails with HandshakeFailed (unknown CA); a writable copy at /tmp/psc04c1-elm-home (cp -R of the incumbent cache) let the compile succeed offline",
+			"operatorHomeModified": false,
+			"log": "/tmp/psc04c1-ev/elm-build.log"
+		}
+	},
+
+	"corrected_policy_identity": {
+		"AUTHORIZED_POLICY_FILE_POPULATION": 6,
+		"AUTHORIZED_POLICY_FILE_DIGESTS": {
+			"apps/vscode/package.json": "5a31072e2baa70c0a62a34729084556a319e7ab15eb56601252f465bf936b128",
+			"apps/vscode/tsconfig.json": "729c16104c53c7e325d318ab7cfd1f2e0f47be68dd124f6a8a14b869506cf3cf",
+			"apps/vscode/tsconfig.vscode-compat.json": "881443cbfab37cde57f0c46863b1eccabfce2a4d09fb114ebfd27f3783a12c26",
+			"apps/vscode/webview-ui/tsconfig.json": "c62ebf96d1a3af2aa76e0dbc24926e5e9ff92bd67367405d8eca8e477115e9a5",
+			"apps/vscode/webview-ui/tsconfig.app.json": "167e32b9564844612c84877bb6cd55cbc6aca3fa0f4af14129130c847d7b7141",
+			"apps/vscode/webview-ui/tsconfig.node.json": "b50bbfb48d12f0d3d9eb78e4bc3cd8d3b5ed285f679c65827222d97e1ef9178b"
+		},
+		"CORRECTED_POLICY_FILE_IDENTITIES": "RECORDED",
+		"CORRECTED_PREDICATE_DEFINITION_DIGEST": "NOT_RECORDED",
+		"definitionDigestReason": "the incumbent producer computes definitionDigest only at admission inside a live producer/consumer session; no such session was executed, and inventing a value is refused",
+		"unauthorizedWeakeningDiscriminators": "NOT_EXECUTED",
+		"UNAUTHORIZED_POLICY_WEAKENINGS_ACCEPTED": "NOT_MEASURED (no weakening witness was executed; the value 0 is not claimed)"
+	},
+
+	"not_executed_surfaces": {
+		"F117_TRUSTED_REAUTHORIZATION": "NOT_EXECUTED",
+		"F118_LEGACY_AUTHORIZATION_RESTORATION": "NOT_EXECUTED",
+		"F119_INDIVIDUAL_SETTLEMENT": "NOT_EXECUTED",
+		"F120_CURRENT_APPLICABILITY": "NOT_EXECUTED",
+		"TARGET_SESSION_ID": "NONE",
+		"TARGET_COMMITTED_EXECUTABLE_OBLIGATIONS": 0,
+		"TARGET_GENUINE_BOUND_RECEIPTS": 0,
+		"TARGET_VERIFIED_SETTLEMENTS": 0,
+		"TARGET_CURRENTLY_APPLICABLE_SETTLEMENTS": 0,
+		"HYGIENE_RECEIPT_ID": "NONE",
+		"TYPECHECK_RECEIPT_ID": "NONE",
+		"TASK_QUALIFICATION_EVIDENCE_ID": "NONE",
+		"TASK_LEVEL_QUALIFICATION": "NOT_ESTABLISHED",
+		"MANDATORY_OUTSTANDING": "NOT_MEASURED",
+		"COMPLETION_EFFECT": "NOT_MEASURED",
+		"P03_CROSS_OBLIGATION_SUBSTITUTION": "NOT_EXECUTED",
+		"P04_GENUINE_WEBVIEW_PREDICATE_FAILURE": "NOT_EXECUTED",
+		"P06_ACTUAL_PREMATURE_COMPLETION": "NOT_EXECUTED",
+		"P07_LEGITIMATE_REPAIR_AND_REVERIFICATION": "NOT_EXECUTED",
+		"P03_P04_P06_P07": "0/4",
+		"rationale": "the DEV-02C-03 ordinary-completion harness was not brought to a completed PATH_RESTORATION / ALL_MUTATED_ENVIRONMENT_RESTORATION / ISOLATED_COMMITTED_CANONICAL_SUBJECT / OWNED_SESSION_AND_JOB_DISPOSAL state within this ACT executed envelope; no zero-violation figure is claimed where no witness population ran"
+	},
+
+	"act_runtime_ledger": {
+		"ACT_RUNTIME_HOST_VERIFIED_OBLIGATIONS": 0,
+		"ACT_RUNTIME_SEMANTIC_ATTESTATIONS": 1,
+		"ACT_RUNTIME_OUTSTANDING_OBLIGATIONS": 0,
+		"ACT_RUNTIME_COMPLETION_STATE": "terminal",
+		"BACKGROUND_RESULTS_OUTSTANDING": 0,
+		"distinction": "these are the ACT runtime's OWN ledger obligations. They are NOT the target product session's settlements and are never counted as TARGET_* evidence."
+	},
+
+	"repository_conservation": {
+		"OPERATOR_CHECKOUT_CONSERVATION": "PASS",
+		"operatorHeadUnchanged": true,
+		"operatorTreeUnchanged": true,
+		"operatorDirtyEntries": 0,
+		"PATCH_HYGIENE": "PASS",
+		"patchDeltaScope": "evidence-only (no production source, no predicate catalog, no test-fixture weakening)",
+		"PROTECTED_STASHES_CONSERVED": "PASS",
+		"historyRewritten": false,
+		"resetPerformed": false,
+		"rebasePerformed": false,
+		"FIXTURE_CLEANUP": "DONE"
+	},
+
+	"scope_compliance": {
+		"VSIX_PACKAGED": false,
+		"EXTENSION_INSTALLED": false,
+		"GUI_LAUNCHED": false,
+		"newPredicateCatalogEntries": 0,
+		"newVerificationArchitecture": false,
+		"newEvidenceValidationFramework": false,
+		"canonicalPredicateWeakenedForFixture": false,
+		"ledgerRecordsHandEdited": false,
+		"importedClaimsPromoted": false,
+		"verifiedDependencyInconsistencyInvestigationAbsorbed": false
+	},
+
+	"unmeasured": {
+		"LIVE_INSTALLED_RUNTIME_QUALIFICATION": "PENDING_OPERATOR",
+		"SANDBOX_ENABLED_POSITIVE_QUALIFICATION": "PENDING_OPERATOR",
+		"AUTONOMOUS_MODEL_ADHERENCE": "NOT_MEASURED",
+		"ROUND_C_ECONOMIC_IMPROVEMENT": "NOT_MEASURED"
+	},
+
+	"acceptanceAssessment": {
+		"QUALIFICATION_ENVIRONMENT_ADMITTED": true,
+		"ISOLATED_CANONICAL_BUILD_REPRODUCIBLE": true,
+		"OPERATOR_CHECKOUT_CONSERVED": true,
+		"CANONICAL_ORACLE_CONTROLS": "5/5",
+		"CANONICAL_EXTENSION_CHECK_TYPES": "PASS",
+		"CORRECTED_POLICY_IDENTITY_RECORDED": "PARTIAL",
+		"UNAUTHORIZED_POLICY_WEAKENINGS_ACCEPTED": "NOT_MEASURED",
+		"UNAUTHORIZED_AUTHORITY_REPLACEMENTS": "NOT_MEASURED",
+		"OLD_RECEIPTS_AUTHORIZING_CHANGED_DEFINITIONS": "NOT_MEASURED",
+		"STALE_EVIDENCE_AUTHORIZED_DEPENDENT_SELECTIONS": "NOT_MEASURED",
+		"STALE_EVIDENCE_AUTHORIZED_COMPLETIONS": "NOT_MEASURED",
+		"TARGET_SESSION_COUNT": 0,
+		"TARGET_COMMITTED_EXECUTABLE_OBLIGATIONS": 0,
+		"TARGET_GENUINE_BOUND_RECEIPTS": 0,
+		"TARGET_VERIFIED_SETTLEMENTS": 0,
+		"TARGET_CURRENTLY_APPLICABLE_SETTLEMENTS": 0,
+		"TASK_LEVEL_QUALIFICATION": "NOT_ESTABLISHED",
+		"MANDATORY_OUTSTANDING": "NOT_MEASURED",
+		"COMPLETION_EFFECT": "NOT_MEASURED",
+		"P03_P04_P06_P07": "0/4",
+		"REPRODUCIBLE_REGRESSION_MANIFEST": "PARTIAL",
+		"NEW_FOCUSED_REGRESSIONS": 0,
+		"GATE_ACCOUNTING_VALIDATION": "PASS",
+		"PSC_MANDATORY_GATES_PASS": "2/6",
+		"DEV02_SOURCE_DEVELOPMENT_FREEZE_ELIGIBLE": false,
+		"DEV02A_AGGREGATE_QUALIFICATION": "PARTIAL_D3"
+	}
+}

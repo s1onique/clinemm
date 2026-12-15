@@ -1,0 +1,95 @@
+{
+	"actId": "ACT-CLINEMM-DEV-02C-04-C1",
+	"manifestStatus": "PARTIAL",
+	"historicalRosterRecovery": "NOT_ATTEMPTED",
+	"historicalPopulationEquivalence": "NOT_ESTABLISHED",
+	"note": "The explicit current population below is recorded by actual test-file identities and invocation strategy. Partial roster recovery was NOT a prerequisite for recording the current population, and no equivalence claim is made to a historical 29-suite roster.",
+	"requiredCategories": {
+		"IMMEDIATE_PREDECESSOR_DEV_SUITES": {
+			"status": "IDENTIFIED",
+			"identities": [
+				"apps/vscode/src/sdk/task-work-ledger/local-qualification-selection.ts",
+				"apps/vscode/src/sdk/task-work-ledger/local-qualification-activation.lqra-c1-a1.test.ts",
+				"apps/vscode/src/sdk/__tests__/task-work-ledger.dev02b02.trusted-predicate-catalog.test.ts",
+				"apps/vscode/src/sdk/__tests__/task-work-ledger.dev02c02.subject-applicability.test.ts",
+				"apps/vscode/src/sdk/__tests__/task-work-ledger.dev02c02.trusted-predicate-policy.test.ts",
+				"apps/vscode/src/sdk/__tests__/task-work-ledger.dev02c03.task-level-policy-composition.test.ts",
+				"apps/vscode/src/sdk/__tests__/task-work-ledger.dev02c03.individual-applicability.test.ts",
+				"apps/vscode/src/sdk/__tests__/task-work-ledger.dev02c03.ordinary-completion.test.ts"
+			]
+		},
+		"CORRECTED_CANONICAL_ORACLE_CONTROLS": {
+			"status": "EXECUTED",
+			"invocation": "cd <subject>/apps/vscode && bun run check-types",
+			"subject": "/tmp/psc04c1-subj @ 3fd452dfdf5fcc63e789cf7be51c1a9e43ce7b52",
+			"controls": [
+				{ "id": "C01_CANONICAL_CLEAN_SUBJECT_PASS", "exit": 0, "intendedDiagnostic": null },
+				{ "id": "C02_EXTENSION_IMPLEMENTATION_ERROR_FAIL", "exit": 2, "file": "apps/vscode/src/extension.ts", "intendedDiagnostic": "src/extension.ts(2606,14): error TS2322" },
+				{ "id": "C03_WEBVIEW_APPLICATION_ERROR_FAIL", "exit": 2, "file": "apps/vscode/webview-ui/src/main.tsx", "intendedDiagnostic": "src/main.tsx(13,14): error TS2322" },
+				{ "id": "C04_WEBVIEW_NODE_TOOLING_ERROR_FAIL", "exit": 2, "file": "apps/vscode/webview-ui/vite.config.ts", "intendedDiagnostic": "vite.config.ts(170,14): error TS2322" },
+				{ "id": "C05_LEGITIMATE_SOURCE_REPAIR_PASS", "exit": 0, "intendedDiagnostic": null }
+			],
+			"trackedOutputAfterControls": 0,
+			"subjectTreeAfterControls": "83b0ef56ad048662732fb4157c48a107c5b3db0d"
+		},
+		"POLICY_BINDING": {
+			"status": "NOT_EXECUTED_IN_THIS_ACT",
+			"residual": "unauthorized weakening of webview-ui/tsconfig.app.json and tsconfig.node.json not exercised; CORRECTED_PREDICATE_DEFINITION_DIGEST not recorded"
+		},
+		"DURABLE_AUTHORIZATION_RESTORATION": {
+			"status": "NOT_EXECUTED_IN_THIS_ACT",
+			"residual": "F117/F118 durable restoration not exercised"
+		},
+		"RECEIPT_SUBSTITUTION": {
+			"status": "NOT_EXECUTED_IN_THIS_ACT",
+			"residual": "P03 cross-obligation substitution not exercised"
+		},
+		"INDIVIDUAL_APPLICABILITY": {
+			"status": "NOT_EXECUTED_IN_THIS_ACT",
+			"residual": "F119/F120 current applicability not exercised"
+		},
+		"ORDINARY_PRODUCT_COMPLETION": {
+			"status": "NOT_EXECUTED_IN_THIS_ACT",
+			"residual": "P04/P06/P07 and the strict positive journey not exercised"
+		}
+	},
+	"executedPopulation": {
+		"invocation": "bunx vitest run --config vitest.config.ts src/sdk/__tests__/task-work-ledger.* src/sdk/task-work-ledger/",
+		"cwd": "<subject>/apps/vscode",
+		"entrySubject": "3fd452dfdf5fcc63e789cf7be51c1a9e43ce7b52 (tree 83b0ef56ad048662732fb4157c48a107c5b3db0d)",
+		"finalSubject": "3fd452dfdf5fcc63e789cf7be51c1a9e43ce7b52 (tree 83b0ef56ad048662732fb4157c48a107c5b3db0d)",
+		"entryAndFinalIdentical": true,
+		"entryAndFinalIdenticalReason": "this ACT changed no production source, so ENTRY == FINAL by construction",
+		"files": 206,
+		"tests": 1467,
+		"filesPassed": 37,
+		"filesFailed": 168,
+		"filesSkipped": 1,
+		"testsPassed": 456,
+		"testsFailed": 1009,
+		"testsSkipped": 1,
+		"testsTodo": 1,
+		"exit": 1,
+		"classification": "INSTRUMENT/ENVIRONMENT_INAPPLICABLE",
+		"classificationBasis": "dominant signature is cross-file shared-process contamination ('Error: HostProvider not setup. Call HostProvider.initialize() first.' from TelemetryService.create); the isolated single-file discriminator task-work-ledger.runtime-evidence-durability01.rer01-c1.test.ts still failed 3/3 but on a real assertion (\"expected '' to contain 'RER01_C1_FG'\"), so the population requires a live foreground command harness the bare vitest invocation does not provide",
+		"acceptedAsGreen": false,
+		"acceptedAsProductRegression": false
+	},
+	"newFocusedRegressions": {
+		"count": 0,
+		"scope": "executed population only",
+		"basis": "no production source was modified by this ACT, therefore no failure in the population is attributable to it"
+	},
+	"finalCanonicalGate": {
+		"command": "cd <subject>/apps/vscode && bun run check-types",
+		"subject": "3fd452dfdf5fcc63e789cf7be51c1a9e43ce7b52",
+		"exit": 0,
+		"diagnosticCount": 0,
+		"stagesObserved": [
+			"bun run protos -> node scripts/build-proto.mjs (25 proto files)",
+			"bunx tsc --noEmit",
+			"bunx tsc --project tsconfig.vscode-compat.json --noEmit",
+			"cd webview-ui && bunx tsc -p tsconfig.app.json --noEmit && bunx tsc -p tsconfig.node.json --noEmit"
+		]
+	}
+}
