@@ -304,6 +304,7 @@ describe("DEV-02C-03 — ordinary product completion", () => {
 		const attestation = await call({
 			operation: "attest_completion",
 			itemId: "root",
+			expectedRevision: (await call({ operation: "inspect" })).revision,
 			account:
 				"Both mandatory executable obligations were settled by genuine host-observed executions, and the task-level qualification was established independently through the incumbent local check contract.",
 			evidenceRefs: [String(hygiene.receiptId), String(typecheck.receiptId)],
