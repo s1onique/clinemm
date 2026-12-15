@@ -1,0 +1,60 @@
+{
+  "actId": "ACT-CLINEMM-DEV-02C-04-C3",
+  "manifestStatus": "EXPLICIT_CURRENT_POPULATION",
+  "historicalRosterRecovery": "NOT_RECOVERED",
+  "historicalPopulationEquivalence": "NOT_ESTABLISHED",
+  "invocationStrategy": {
+    "command": "bunx vitest run --config vitest.config.ts src/sdk/__tests__/task-work-ledger.<file>.test.ts (cwd apps/vscode)",
+    "isolation": "ONE FRESH PROCESS PER FILE (the qualified predecessor strategy; no single-process glob)",
+    "environmentContract": "PATH exported as <bun-bin>:<homebrew-bin>:<ambient>; ELM_HOME=/tmp/psc04c2-elm-home; VITE_CONFIG_NATIVE_IGNORE_WARNING=true. Each of these is command-local and no operator override was left in place."
+  },
+  "mandatoryEnvironmentFinding": {
+    "id": "STALE_VITE_DEP_CACHE",
+    "symptom": "Failed Suites 1, 'Tests no tests': ENOENT open of <T/clinemm-sandbox-temp-6dMTyg>/.../ssr/<hash> from src/sdk/vscode-session-host.ts while mocking a module",
+    "cause": "apps/vscode/node_modules/.vite held absolute cache paths baked under a PREVIOUS, recycled TMPDIR (the live TMPDIR was clinemm-sandbox-temp-n96w2a)",
+    "repair": "rm -rf apps/vscode/node_modules/.vite",
+    "postRepair": "the same file then collected and passed 1/1 in 49.84s",
+    "classification": "ENVIRONMENTAL, not an assertion defect and not a product defect"
+  },
+  "finalPopulation": {
+    "subject": "2c53356fc96f818d0270378ca32aba861acd96fd (tree 3ec69808cb8c82fbc7ab0ce5fd538eb78901f132) for six suites; the driver correction commit a52dc40c5 carries the corrected driver",
+    "results": [
+      "dev02b02.trusted-predicate-catalog exit=0 19 passed",
+      "dev02c01.execution-substrate-controls exit=0 5 passed",
+      "dev02c02.subject-applicability exit=0 3 passed",
+      "dev02c02.trusted-predicate-policy exit=0 4 passed",
+      "dev02c03.task-level-policy-composition exit=0 3 passed",
+      "dev02c03.individual-applicability exit=0 3 passed",
+      "dev02c03.ordinary-completion exit=0 1 passed"
+    ],
+    "totals": "7 files / 7 passed / 38 tests / 0 failed"
+  },
+  "entryPopulation": {
+    "note": "the ENTRY population for this ACT is the same seven files executed at the ACT-owned subject before the driver correction; six were green on first execution and dev02b02 initially failed ONLY at suite load because of the stale vite cache. On re-execution after the cache was cleared it passed 19/19, so no assertion-level ENTRY/FINAL differential exists in this envelope.",
+    "dev02b02.firstAttempt": "exit=1, Tests no tests (suite-load failure, stale vite cache)",
+    "dev02b02.reExecution": "exit=0, 19 passed"
+  },
+  "classificationOfFailures": {
+    "STALE_VITE_DEP_CACHE_SUITE_LOAD": 1,
+    "ACTUAL_ASSERTION_FAILURE": 0,
+    "HOST_PROVIDER_INITIALIZATION_FAILURE": 0,
+    "MISSING_COMMAND_EXECUTION_SUBSTRATE": 0,
+    "TOOLCHAIN_UNAVAILABLE": 0,
+    "ORACLE_CONTROL_FAILURE": 0
+  },
+  "newWitnessPopulation": {
+    "count": 0,
+    "note": "the ACT requires the eleven new adversarial authority witnesses to be ADDED to this population; they were not authored, so this manifest records an UNEXTENDED population and NEW_FOCUSED_REGRESSIONS is NOT_MEASURED rather than 0"
+  },
+  "oracleDriverReExecutionAfterCorrection": {
+    "command": "bun scripts/canonical-oracle-controls.ts --subject /tmp/psc04c2-subj",
+    "CANONICAL_ORACLE_CONTROLS": "5/5",
+    "DRIVER_RC": 0,
+    "FIXTURE_RESIDUE": "none",
+    "SUBJECT_TREE_CONSERVED": true,
+    "classifiedTermination": ["exited(0)", "exited(2)", "exited(2)", "exited(2)", "exited(0)"],
+    "refusalsObserved": ["REFUSED_NO_EXPLICIT_SUBJECT rc=2", "REFUSED_DIRTY_SUBJECT rc=2"]
+  },
+  "canonicalExtensionCheckTypes": "PASS (bun run check-types, rc=0, subject clean afterwards)",
+  "outOfScopeDebt": "unrelated broad-regression rehabilitation of the 200+ file population remains separately recorded debt and is NOT claimed green"
+}

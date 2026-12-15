@@ -1,0 +1,99 @@
+{
+  "actId": "ACT-CLINEMM-DEV-02C-04-C3",
+  "parentAct": "ACT-CLINEMM-DEV-02C-04-C2",
+  "rootAct": "ACT-CLINEMM-DEV-02C-04",
+  "epicId": "EPIC-CLINEMM-DETERMINISTIC-ENGINEERING-VERIFICATION-01",
+  "disposition": "D2_DEV02_PRODUCT_SOURCE_CLOSURE_PARTIAL",
+  "recordedAt": "2026-12-15",
+  "identity": {
+    "ENTRY_HEAD": "e66f4cf5a963223ec45ccdcef16dda2031473017",
+    "ENTRY_TREE": "3bfcdb632570fbef5b349bcfa444792cb71038fa",
+    "EXPECTED_ENTRY_HEAD_MATCH": true,
+    "EXPECTED_ENTRY_TREE_MATCH": true,
+    "OPERATOR_WORKTREE_AT_ENTRY": "clean",
+    "SOURCE_TEST_COMMIT": "83a6b99809cea38bd5b1f9b2e8f598d62204b9a7",
+    "SOURCE_TEST_COMMIT_ANCESTOR_OF_HEAD": true,
+    "QUALIFICATION_SUBJECT_HEAD": "2c53356fc96f818d0270378ca32aba861acd96fd",
+    "QUALIFICATION_SUBJECT_TREE": "3ec69808cb8c82fbc7ab0ce5fd538eb78901f132",
+    "CORRECTED_DRIVER_COMMIT": "a52dc40c591fe70cfa4366e192aed5f21945e82a",
+    "CORRECTED_DRIVER_TREE": "f253376bf707d34d34ced141b7ef4f515623814e"
+  },
+  "toolchain": {
+    "BUN": "1.4.4 ($HOME/.bun/bin/bun)",
+    "NODE": "v26.0.0 (/opt/homebrew/bin/node; absent from ambient PATH and prepended command-locally)",
+    "GIT": "2.54.0",
+    "ELM_HOME": "/tmp/psc04c2-elm-home"
+  },
+  "qualifiedEnvironment": {
+    "SUBJECT": "/tmp/psc04c2-subj (git worktree registered against the operator checkout; operator checkout never used as a mutable fixture)",
+    "DEPENDENCY_PROVISIONING_REUSED": true,
+    "SDK_BUILD_REUSED": true,
+    "REINSTALL_OR_REBUILD_PERFORMED": false
+  },
+  "measured": {
+    "FOCUSED_POPULATION_FILES": "7/7 exited 0",
+    "FOCUSED_POPULATION_TESTS": 38,
+    "PER_FILE_TESTS": {
+      "dev02b02.trusted-predicate-catalog": 19,
+      "dev02c01.execution-substrate-controls": 5,
+      "dev02c02.subject-applicability": 3,
+      "dev02c02.trusted-predicate-policy": 4,
+      "dev02c03.task-level-policy-composition": 3,
+      "dev02c03.individual-applicability": 3,
+      "dev02c03.ordinary-completion": 1
+    },
+    "CANONICAL_ORACLE_CONTROLS": "5/5",
+    "CANONICAL_ORACLE_DRIVER_RC": 0,
+    "CANONICAL_ORACLE_FIXTURE_RESIDUE": "none",
+    "CANONICAL_ORACLE_SUBJECT_TREE_CONSERVED": true,
+    "CANONICAL_EXTENSION_CHECK_TYPES": "PASS (rc=0)"
+  },
+  "targetSession": {
+    "TARGET_SESSION_ID": "dev02c03-target-session",
+    "TARGET_COMMITTED_EXECUTABLE_OBLIGATIONS": 2,
+    "OBLIGATION_IDS": ["extension-typecheck", "repository-hygiene"],
+    "TARGET_GENUINE_BOUND_RECEIPTS": 2,
+    "HYGIENE_RECEIPT_ID": "executable-evidence:cmd_mxoszfoh0qg8vn3h",
+    "TYPECHECK_RECEIPT_ID": "executable-evidence:cmd_mxoszg9g0hlghx6s",
+    "TARGET_VERIFIED_SETTLEMENTS": 2,
+    "TARGET_CURRENTLY_APPLICABLE_SETTLEMENTS": 2,
+    "TASK_LEVEL_QUALIFICATION": "SATISFIED",
+    "MANDATORY_OUTSTANDING": 0,
+    "COMPLETION_EFFECT": "authorize_parent_completion",
+    "TASK_QUALIFICATION_EVIDENCE_ID": "NOT_CAPTURED",
+    "CORRECTED_PREDICATE_DEFINITION_DIGEST": "NOT_CAPTURED"
+  },
+  "correctionsExecuted": {
+    "F136_NO_IMPLICIT_OPERATOR_SUBJECT": {
+      "defect": "the driver defaulted its subject to `git rev-parse --show-toplevel` of its own CWD, i.e. the operator active checkout, and then mutated it five times",
+      "repair": "--subject is now mandatory; an absent one is refused",
+      "observed": "CANONICAL_ORACLE_DRIVER=REFUSED_NO_EXPLICIT_SUBJECT, rc=2"
+    },
+    "F137_CLASSIFIED_TERMINATION": {
+      "defect": "`result.status ?? -1` collapsed normal exit, signal termination, spawn error and timeout into one number",
+      "repair": "discriminated Termination observation; only a normal exit can carry a predicate verdict",
+      "observed": "TERMINATION=exited(0)/exited(2) per control; DIRTY_SUBJECT refusal also observed while the correction was uncommitted"
+    },
+    "STALE_VITE_DEP_CACHE": {
+      "defect": "ENOENT on a vitest SSR cache entry baked under a RECYCLED TMPDIR (clinemm-sandbox-temp-6dMTyg), causing a suite-load failure with 0 tests collected",
+      "repair": "cleared apps/vscode/node_modules/.vite and re-ran; the suite then executed",
+      "classification": "ENVIRONMENTAL, not an assertion or product defect"
+    }
+  },
+  "unestablished": {
+    "A01_APPLICATION_COMPILER_POLICY_WEAKENING": "NOT_EXECUTED",
+    "A02_TOOLING_COMPILER_POLICY_WEAKENING": "NOT_EXECUTED",
+    "A03_TASK_LEVEL_POLICY_CONSERVATION": "NOT_EXECUTED",
+    "A04_F117_SAME_TASK_RESTORATION": "NOT_EXECUTED",
+    "A05_F118_PREDECESSOR_COMPATIBILITY": "NOT_EXECUTED",
+    "A06_F119_F120_STALE_DEPENDENT_USE": "NOT_EXECUTED",
+    "A07_STALE_COMPLETION": "NOT_EXECUTED",
+    "P03_CROSS_OBLIGATION_SUBSTITUTION": "NOT_EXECUTED",
+    "P04_GENUINE_CORRECTED_PREDICATE_FAILURE": "NOT_EXECUTED",
+    "P06_PREMATURE_COMPLETION": "NOT_EXECUTED",
+    "P07_LEGITIMATE_RECOVERY": "NOT_EXECUTED",
+    "F129_PERMANENT_REGRESSION_WITNESS": "NOT_ADDED",
+    "EXACT_RESIDUAL": "the eleven mandatory adversarial authority witnesses (A01-A07, P03/P04/P06/P07) and the permanent F129 symlinked-invocation witness were not authored or executed in this envelope; UNAUTHORIZED_POLICY_WEAKENINGS_ACCEPTED, OLD_RECEIPTS_AUTHORIZING_CHANGED_DEFINITIONS, CROSS_OBLIGATION_SUBSTITUTIONS_ACCEPTED, STALE_EVIDENCE_AUTHORIZED_DEPENDENT_SELECTIONS, STALE_EVIDENCE_AUTHORIZED_COMPLETIONS and PREMATURE_COMPLETION_AUTHORIZATIONS are therefore NOT_MEASURED rather than 0"
+  },
+  "historicalPopulationEquivalence": "NOT_ESTABLISHED"
+}

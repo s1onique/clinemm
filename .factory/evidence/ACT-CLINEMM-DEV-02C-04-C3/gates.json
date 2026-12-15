@@ -1,0 +1,65 @@
+{
+  "actId": "ACT-CLINEMM-DEV-02C-04-C3",
+  "epicId": "EPIC-CLINEMM-DETERMINISTIC-ENGINEERING-VERIFICATION-01",
+  "disposition": "D2_DEV02_PRODUCT_SOURCE_CLOSURE_PARTIAL",
+  "gateRoster": "the six ORIGINAL DEV-02C-04 PSC gates; no replacement roster invented",
+  "predecessorHistoricalDisposition": {
+    "act": "ACT-CLINEMM-DEV-02C-04-C2",
+    "disposition": "D2_DEV02_PRODUCT_SOURCE_CLOSURE_PARTIAL",
+    "retainedUnchanged": true
+  },
+  "gates": [
+    {
+      "gateId": "PSC-G01_ENTRY_BASELINE_AND_ISOLATED_FIXTURE",
+      "disposition": "PASS",
+      "basis": "entry HEAD and tree match the expected identities exactly, the operator worktree was clean at entry, both protected stashes were present and unmodified, the accepted source/test commit is present and an ancestor of entry, and the qualification subject is a registered git worktree that was never the operator checkout",
+      "evidenceRefs": ["evidence.json:identity", "evidence.json:qualifiedEnvironment"]
+    },
+    {
+      "gateId": "PSC-G02_CANONICAL_ORACLE_ADEQUACY",
+      "disposition": "PASS",
+      "basis": "5/5 controls conserved BOTH before and after the W4 driver correction, with per-leaf attribution (C03 webview application vs C04 webview node tooling), FIXTURE_RESIDUE=none and SUBJECT_TREE_CONSERVED=true; the corrected driver additionally exhibits classified termination and two fail-closed refusals",
+      "evidenceRefs": ["evidence.json:measured", "evidence.json:correctionsExecuted"]
+    },
+    {
+      "gateId": "PSC-G03_CORRECTED_TRUSTED_POLICY_CLOSURE",
+      "disposition": "PARTIAL",
+      "basis": "CORRECTED_PREDICATE_DEFINITION_DIGEST was not captured and the three mandated policy discriminators A01/A02/A03 were not executed, so UNAUTHORIZED_POLICY_WEAKENINGS_ACCEPTED is NOT_MEASURED rather than 0",
+      "evidenceRefs": ["evidence.json:unestablished", "evidence.json:targetSession"]
+    },
+    {
+      "gateId": "PSC-G04_DURABLE_AUTHORITY_AND_APPLICABILITY",
+      "disposition": "NOT_EXECUTED",
+      "basis": "A04 (F117 same-task restoration), A05 (F118 predecessor compatibility), A06 (F119/F120 stale dependent use) and A07 (stale completion) were not executed as new witnesses in this envelope; the propositions remain covered only by pre-existing incumbent suites, which is ordinary behavioural coverage and not a newly executed adversarial control",
+      "evidenceRefs": ["evidence.json:unestablished"]
+    },
+    {
+      "gateId": "PSC-G05_ORDINARY_COMPLETION_AND_NEGATIVE_CONTROLS",
+      "disposition": "PARTIAL",
+      "basis": "the ordinary positive journey was RE-ESTABLISHED on the final subject: one product session committed two executable obligations, produced two genuine bound receipts, reached two verified/currently-applicable settlements, satisfied independent task-level qualification and observed COMPLETION_EFFECT=authorize_parent_completion with MANDATORY_OUTSTANDING=0. The negative product controls P03/P04/P06/P07 were NOT executed, so P03_P04_P06_P07=0/4 measured",
+      "evidenceRefs": ["evidence.json:targetSession", "evidence.json:unestablished"]
+    },
+    {
+      "gateId": "PSC-G06_REGRESSION_AND_FINAL_EVIDENCE",
+      "disposition": "PARTIAL",
+      "basis": "the explicit seven-file predecessor population was executed per-file in fresh processes: 7/7 files, 38 tests, 0 failures, and the complete canonical check-types passed (rc=0); the two bounded qualification-tool defects F136/F137 were reproduced, repaired and re-validated. This gate is PARTIAL only because the ACT also requires the NEW authority witnesses to be added to that population and they were not authored, so NEW_FOCUSED_REGRESSIONS cannot be reported as 0 for a population that was never extended",
+      "evidenceRefs": ["regression-manifest.json", "evidence.json:correctionsExecuted"]
+    }
+  ],
+  "derivedTotals": {
+    "PSC_GATES_TOTAL": 6,
+    "PSC_GATES_PASS": 2,
+    "PSC_GATES_FAIL": 0,
+    "PSC_GATES_PARTIAL": 3,
+    "PSC_GATES_NOT_EXECUTED": 1,
+    "PSC_MANDATORY_GATES_PASS": "2/6"
+  },
+  "validation": {
+    "GATE_ACCOUNTING_VALIDATION": "PASS",
+    "exactGateIdentityPopulation": "6/6 original gate ids present, no invented gate",
+    "derivationCheck": "2 PASS + 0 FAIL + 3 PARTIAL + 1 NOT_EXECUTED = 6 TOTAL",
+    "acceptingDispositionRejected": true,
+    "acceptingDispositionRejectionReason": "D1 requires all six gates to pass; G03/G05/G06 are PARTIAL and G04 is NOT_EXECUTED",
+    "noD1WithUnresolvedMandatoryAuthority": "satisfied by choosing D2"
+  }
+}
