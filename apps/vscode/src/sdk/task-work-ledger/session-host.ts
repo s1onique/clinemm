@@ -2481,26 +2481,59 @@ export function setOutstandingTerminalObservationProvider(provider: OutstandingT
 }
 
 /**
+ * The RESULT of asking the host's observation authority.
+ *
+ * ACT-CLINEMM-BJCC-02 (W4) — ABSENT AUTHORITY IS NOT UNREADABLE AUTHORITY.
+ *
+ * Before this repair a provider FAILURE answered `[]`, i.e. "nothing owned is
+ * outstanding", which RELEASES the terminal completion hold. That converts the
+ * host's inability to read its own obligation state into affirmative evidence
+ * that completion is safe — a fail-open on the completion barrier (BJCC01-F4).
+ *
+ * The two states are therefore distinguished explicitly:
+ *
+ *   - a MISSING provider (no authority registered at all) still answers
+ *     "nothing known is outstanding" and preserves the incumbent terminal
+ *     short-circuit byte-for-byte — the host is not withholding a known fact;
+ *   - an authority that IS registered but cannot be READ (it throws, or it
+ *     answers a value that is not an identity list) is UNAVAILABLE, and the
+ *     completion gate must hold with an explicit, actionable diagnostic.
+ *
+ * An unreadable required authority is never interpreted as "nothing is owed".
+ */
+type OutstandingTerminalObservationRead =
+	| { readonly kind: "read"; readonly jobIds: readonly string[] }
+	| { readonly kind: "unavailable"; readonly reason: string }
+
+/**
  * The owned terminal observations the host still owes the model a chance to
- * observe, or an empty list when nothing is known to be outstanding.
+ * observe.
  *
  * The provider is asked with the SESSION identity only. The owner triple's
  * task id is the RUNTIME's task identity, which the ledger module does not
  * know (the ledger binds `taskId: sessionId`); the host-registered provider
  * resolves it from the notification authority, which owns it.
  *
- * A provider failure is NOT an established obligation: it answers empty, so
- * the incumbent semantics survive an unreadable host state.
+ * ACT-CLINEMM-BJCC-02 (W4): a provider failure is reported as UNAVAILABLE, not
+ * as an empty obligation set. The caller turns that into a bounded HOLD, so an
+ * unreadable authority can never authorize successful completion.
  */
-function ownedOutstandingTerminalObservations(sessionId: string): readonly string[] {
+function ownedOutstandingTerminalObservations(sessionId: string): OutstandingTerminalObservationRead {
 	const provider = outstandingTerminalObservationProvider
-	if (!provider) return []
+	if (!provider) return { kind: "read", jobIds: [] }
 	try {
 		const jobIds = provider(sessionId)
-		return Array.isArray(jobIds) ? jobIds.filter((jobId) => typeof jobId === "string" && jobId.length > 0) : []
+		if (!Array.isArray(jobIds)) {
+			return { kind: "unavailable", reason: "the provider answered a value that is not an identity list" }
+		}
+		return {
+			kind: "read",
+			jobIds: jobIds.filter((jobId) => typeof jobId === "string" && jobId.length > 0),
+		}
 	} catch (error) {
+		const reason = error instanceof Error ? error.message : String(error)
 		Logger.warn("[TWL] outstanding terminal observation provider failed:", error)
-		return []
+		return { kind: "unavailable", reason }
 	}
 }
 
@@ -2589,7 +2622,25 @@ async function evaluateTaskWorkLedgerCompletionHold(sessionId: string | undefine
 	// that identity and the host-registered provider resolves it, so the
 	// ledger module never has to know it.
 	if (isTerminallyCompleted(binding)) {
-		const outstanding = ownedOutstandingTerminalObservations(sessionId)
+		const observationRead = ownedOutstandingTerminalObservations(sessionId)
+		// ACT-CLINEMM-BJCC-02 (W4) — UNAVAILABLE AUTHORITY HOLDS.
+		//
+		// The host's observation authority is registered but could not be read.
+		// Its answer is NOT "nothing is owed", so it cannot authorize a
+		// successful completion. This is the bounded FAILURE path, not a
+		// permanent dead end: the hold names the recovery (retry once the host
+		// state is readable, or report the failure) and it is produced only
+		// for a REGISTERED-but-unreadable authority, never for an absent one.
+		if (observationRead.kind === "unavailable") {
+			return truncateHold(
+				"[TASK WORK LEDGER] Completion is HELD: the work ledger is complete, but the host's outstanding " +
+					`terminal-observation authority could not be read (${observationRead.reason}). An unreadable ` +
+					"authority is NOT evidence that nothing is outstanding. Retry completion once the host state is " +
+					'readable (re-run command_status, or { "allOutstanding": true }); if the failure persists, report it ' +
+					"rather than claiming completion.",
+			)
+		}
+		const outstanding = observationRead.jobIds
 		if (outstanding.length > 0) {
 			// ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-01) / W7:
 			// PREFER the single bounded batch observation for a MULTIPLE-result

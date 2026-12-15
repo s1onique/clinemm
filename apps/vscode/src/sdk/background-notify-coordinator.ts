@@ -575,6 +575,28 @@ function committedResultCarriesObservation(output: unknown, jobId: string, commi
 		if (candidate.ok !== true) {
 			continue
 		}
+		// ACT-CLINEMM-BJCC-02 — THE BATCH ENVELOPE.
+		//
+		// The `allOutstanding` drain returns ONE AGGREGATE record
+		// (`command-status-tool.ts` `{ ok: true, allOutstanding: true, results }`)
+		// whose per-identity observations are nested one level down in
+		// `results`. The aggregate envelope itself carries no `jobId` and no
+		// `state`, so authenticating only the top level made EVERY batch
+		// observation unauthenticatable: the commit consumed the pending
+		// records and settled NONE of them, leaving the delivered obligations
+		// outstanding forever (the BJCC-02 causal RED).
+		//
+		// The nested entries are the SAME canonical records the single-job
+		// path emits, so each is authenticated on EXACTLY the same terms
+		// (identity + state). This adds no new authority and no new shape: it
+		// only lets the batch transport reach the check the single-job
+		// transport already reached.
+		if (Array.isArray(candidate.results)) {
+			if (committedResultCarriesObservation(candidate.results, jobId, committedJobState)) {
+				return true
+			}
+			continue
+		}
 		if (candidate.jobId !== jobId) {
 			continue
 		}
