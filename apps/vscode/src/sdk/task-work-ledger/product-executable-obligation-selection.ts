@@ -1572,6 +1572,11 @@ export function resolveProductExecutableObligationActivation(
 			executionDeadlineMs: entry.executionDeadlineMs,
 			relevantPaths: [...entry.relevantPaths],
 			oracleRelativePath: entry.oracleRelativePath,
+			// ACT-CLINEMM-DEV-02C-02 (F94, W2.3): the catalog's POLICY CLOSURE
+			// travels WITH the obligation. Production therefore binds what the
+			// invocation EVALUATES, not merely what it MEANS — otherwise a committed
+			// change to the compiler project would settle under the old authority.
+			verificationPolicyFiles: [...entry.verificationPolicyFiles],
 			requiredAssurance: entry.requiredAssurance,
 		}),
 		// VEDD-01: IDENTICAL obligation, HONEST provenance. Both authorized
@@ -1717,6 +1722,9 @@ export function resolveProductExecutableObligationsActivation(
 				executionDeadlineMs: entry.executionDeadlineMs,
 				relevantPaths: [...entry.relevantPaths],
 				oracleRelativePath: entry.oracleRelativePath,
+				// ACT-CLINEMM-DEV-02C-02 (F94, W2.3): the POLICY CLOSURE is part of
+				// the obligation the operator's selection commits.
+				verificationPolicyFiles: [...entry.verificationPolicyFiles],
 				requiredAssurance: entry.requiredAssurance,
 			}),
 		)
