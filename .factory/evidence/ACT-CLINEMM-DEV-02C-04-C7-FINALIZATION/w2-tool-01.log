@@ -1,0 +1,35 @@
+(node:85495) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:85519) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | src/sdk/__tests__/task-work-ledger.dev02c04c6.provenance-and-oracle-driver-protection.test.ts > F129 — the Elm policy kernel provenance script > publishes the same digest identities through an ordinary and a symlinked invocation
+C6_F129_ORDINARY {"background-notify-authority":"b0fd250dcff001d1fc06f48cca5e74b039689f16978a528d048b0440aca82b40","completion-authority":"15c61e20468c36ac7bc3caed840c1012f5c5accbb0bcb96e0c748a00ad8d4f4c","completion-continuation-control":"89f9a36bcf9d1206a34e12fe9a108bfe4bbb9ab16c3b194bd7eaccbac63592aa","deferred-completion-barrier":"30dbf762b0ce1ba292f28fef186fac977903cc02837c457ed047dbfeb9d48bbb","task-header-orchestration":"f7bd1739beaf6aaeb0c51098787ff37cb9a3c1214c537d855d4c2c75a3e4eb91","task-work-ledger":"3df8edf81ea4003cd4f9eb6c621a635c6a803904e47304f21280ebd00eb3f15c"}
+C6_F129_SYMLINKED {"background-notify-authority":"b0fd250dcff001d1fc06f48cca5e74b039689f16978a528d048b0440aca82b40","completion-authority":"15c61e20468c36ac7bc3caed840c1012f5c5accbb0bcb96e0c748a00ad8d4f4c","completion-continuation-control":"89f9a36bcf9d1206a34e12fe9a108bfe4bbb9ab16c3b194bd7eaccbac63592aa","deferred-completion-barrier":"30dbf762b0ce1ba292f28fef186fac977903cc02837c457ed047dbfeb9d48bbb","task-header-orchestration":"f7bd1739beaf6aaeb0c51098787ff37cb9a3c1214c537d855d4c2c75a3e4eb91","task-work-ledger":"3df8edf81ea4003cd4f9eb6c621a635c6a803904e47304f21280ebd00eb3f15c"}
+
+stdout | src/sdk/__tests__/task-work-ledger.dev02c04c6.provenance-and-oracle-driver-protection.test.ts > F129 — the Elm policy kernel provenance script > still refuses missing metadata, still refuses a stale artifact, and still admits a compatible fresh tree
+C6_F129_MISSING_METADATA_EXIT 1
+C6_F129_STALE_EXIT 1
+
+stdout | src/sdk/__tests__/task-work-ledger.dev02c04c6.provenance-and-oracle-driver-protection.test.ts > F136/F151 — the canonical oracle driver's subject protection > refuses an absent subject, the active checkout, and an alias of it
+C6_F151_ALIAS_EXIT 2
+
+stdout | src/sdk/__tests__/task-work-ledger.dev02c04c6.provenance-and-oracle-driver-protection.test.ts > F136/F151 — the canonical oracle driver's subject protection > lets a foreign CWD bypass nothing, refuses a dirty subject, and admits an owned disposable subject
+C6_F151_FOREIGN_CWD 2 CANONICAL_ORACLE_DRIVER=REFUSED_OPERATOR_CHECKOUT_AS_SUBJECT
+C6_F151_DIRTY 2 CANONICAL_ORACLE_SUBJECT=/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-R9f2jx/dev02c04c6-tool-witness-KYTLwj/disposable-subject/subject
+
+ ✓ src/sdk/__tests__/task-work-ledger.dev02c04c6.provenance-and-oracle-driver-protection.test.ts (4 tests) 5940ms
+     ✓ still refuses missing metadata, still refuses a stale artifact, and still admits a compatible fresh tree  311ms
+     ✓ lets a foreign CWD bypass nothing, refuses a dirty subject, and admits an owned disposable subject  4395ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  20:49:32
+   Duration  8.09s (transform 1.38s, setup 2.03s, import 10ms, tests 5.94s, environment 0ms)
+
+EXIT=0

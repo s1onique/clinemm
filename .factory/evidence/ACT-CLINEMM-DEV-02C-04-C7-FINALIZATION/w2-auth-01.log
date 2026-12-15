@@ -1,0 +1,30 @@
+(node:91357) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:91379) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-completion-pair.test.ts > DEV-03-C1 W2 — completion counterfactual pair > CONTROL: an otherwise completion-eligible task with CURRENT mandatory evidence is authorized
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-completion-pair.test.ts > DEV-03-C1 W2 — completion counterfactual pair > STALE: the identical task with WITHDRAWN mandatory evidence is refused
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-completion-pair.test.ts > DEV-03-C1 W2 — completion counterfactual pair > FRESH: re-verification on a restored subject releases the stale-evidence hold
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-completion-pair.test.ts (3 tests) 1304ms
+     ✓ CONTROL: an otherwise completion-eligible task with CURRENT mandatory evidence is authorized  349ms
+     ✓ STALE: the identical task with WITHDRAWN mandatory evidence is refused  334ms
+     ✓ FRESH: re-verification on a restored subject releases the stale-evidence hold  620ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  20:50:21
+   Duration  3.80s (transform 1.63s, setup 2.08s, import 309ms, tests 1.30s, environment 0ms)
+
+EXIT=0

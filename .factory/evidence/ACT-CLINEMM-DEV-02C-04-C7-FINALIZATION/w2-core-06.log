@@ -1,0 +1,29 @@
+(node:80238) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:80258) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.dev02c03.task-level-policy-composition.test.ts > DEV-02C-04-C7 A03 — extension-typecheck qualification CONSUMPTION > A03_CONSUMED — a genuine extension-typecheck pass is committed by the incumbent consumer
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.dev02c03.task-level-policy-composition.test.ts > DEV-02C-04-C7 A03 — extension-typecheck qualification CONSUMPTION > A03_CONSUMED — a genuine extension-typecheck pass is committed by the incumbent consumer
+A03_EVIDENCE {"JOB":"cmd_mxozxlazjtx8g02a","OUTCOME":"pass","DEFINITION":"sha256:df8a49ceeb3f6da8cf25e576903b7d2bb032066afda0ca6354237f0b3802f1d6"}
+
+stdout | src/sdk/__tests__/task-work-ledger.dev02c03.task-level-policy-composition.test.ts > DEV-02C-04-C7 A03 — extension-typecheck qualification CONSUMPTION > A03_CONSUMED — a genuine extension-typecheck pass is committed by the incumbent consumer
+A03_CONSUMPTION {"KIND":"accepted","EVIDENCE":{"predicateId":"extension-typecheck","predicateDefinitionDigest":"sha256:df8a49ceeb3f6da8cf25e576903b7d2bb032066afda0ca6354237f0b3802f1d6","subjectDigest":"sha256:3de13546720ab97bb3b7ca3131ba79bd099030750e8b3d297c336af4166c7725","oracleDigest":"local-working-copy","invocationId":"cmd_mxozxlazjtx8g02a","producerIdentity":"clinemm.task-work-ledger.local-working-copy.v1","outcome":"pass"},"AUTHORITY":{"predicateId":"extension-typecheck","predicateDefinitionDigest":"sha256:df8a49ceeb3f6da8cf25e576903b7d2bb032066afda0ca6354237f0b3802f1d6","subjectDigest":"sha256:3de13546720ab97bb3b7ca3131ba79bd099030750e8b3d297c336af4166c7725","oracleDigest":"local-working-copy","invocationId":"cmd_mxozxlazjtx8g02a","producerIdentity":"clinemm.task-work-ledger.local-working-copy.v1","outcome":"pass"}}
+
+ ✓ src/sdk/__tests__/task-work-ledger.dev02c03.task-level-policy-composition.test.ts (4 tests) 1211ms
+     ✓ TASK_POLICY_WEAKENING_REFUSED — a committed compiler-policy narrowing is not a task-level pass  579ms
+     ✓ A03_CONSUMED — a genuine extension-typecheck pass is committed by the incumbent consumer  416ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  20:49:25
+   Duration  3.83s (transform 1.72s, setup 2.17s, import 332ms, tests 1.21s, environment 0ms)
+
+EXIT=0

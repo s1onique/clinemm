@@ -1,0 +1,34 @@
+(node:85496) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:85518) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.dev02c03.ordinary-completion.test.ts > DEV-02C-03 — ordinary product completion > reaches the ELM completion effect through two verified obligations and independent task qualification
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.dev02c03.ordinary-completion.test.ts > DEV-02C-03 — ordinary product completion > reaches the ELM completion effect through two verified obligations and independent task qualification
+DEV02C03_HYGIENE_DIAG {"ok":true,"operation":"request_verification","disposition":"committed","revision":5,"engineeringRevision":5,"effect":{"kind":"persist_snapshot","revision":5,"transitionId":"dev02c03-target-session:5:consume_verification"},"projection":{"activeObjective":"Establish and settle the mandatory executable engineering obligations of this subject.","activeObjectiveChars":86,"activeObjectiveTruncated":false,"verifiedCount":1,"attestedCount":0,"outstandingCount":2,"blockedCount":0,"completionPolicy":"semantic_attestation_authorized","currentItem":null,"currentCheckpoint":null,"suspended":false,"termina
+
+stdout | src/sdk/__tests__/task-work-ledger.dev02c03.ordinary-completion.test.ts > DEV-02C-03 — ordinary product completion > reaches the ELM completion effect through two verified obligations and independent task qualification
+DEV02C03_TYPECHECK_DIAG {"verdict":"verified","cause":"executed_check","receiptId":"executable-evidence:cmd_mxozxr1p8uyas1r3"}
+
+stdout | src/sdk/__tests__/task-work-ledger.dev02c03.ordinary-completion.test.ts > DEV-02C-03 — ordinary product completion > reaches the ELM completion effect through two verified obligations and independent task qualification
+DEV02C03_ATTEST {"ok":true,"operation":"attest_completion","disposition":"committed","revision":11,"engineeringRevision":11,"effect":{"kind":"persist_snapshot","revision":11,"transitionId":"dev02c03-target-session:11:attest_completion"},"projection":{"activeObjective":"Establish and settle the mandatory executable engineering obligations of this subject.","activeObjectiveChars":86,"activeObjectiveTruncated":false
+
+stdout | src/sdk/__tests__/task-work-ledger.dev02c03.ordinary-completion.test.ts > DEV-02C-03 — ordinary product completion > reaches the ELM completion effect through two verified obligations and independent task qualification
+DEV02C03_COMPLETION {"SESSION_ID":"dev02c03-target-session","OUTCOME_KIND":"committed","EFFECT_KIND":"authorize_parent_completion","VERIFIED_COUNT":2,"MANDATORY_OUTSTANDING":[],"HYGIENE_RECEIPT":"executable-evidence:cmd_mxozxqjl5xe5gy2m","TYPECHECK_RECEIPT":"executable-evidence:cmd_mxozxr1p8uyas1r3"}
+
+ ✓ src/sdk/__tests__/task-work-ledger.dev02c03.ordinary-completion.test.ts (1 test) 39466ms
+     ✓ reaches the ELM completion effect through two verified obligations and independent task qualification  39466ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  20:49:32
+   Duration  42.53s (transform 1.95s, setup 2.03s, import 923ms, tests 39.47s, environment 0ms)
+
+EXIT=0

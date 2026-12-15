@@ -1,0 +1,22 @@
+(node:39127) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:39161) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/task-work-ledger.dev02b02.trusted-predicate-catalog.test.ts (19 tests) 4343ms
+     ✓ C01 — a genuinely qualifying subject PASSES through the real producer  640ms
+     ✓ C02 — a GENUINE type error in the qualified scope FAILS the same predicate  456ms
+     ✓ C05 — a mutated engineering subject makes the earlier evidence inapplicable  758ms
+     ✓ C06 — the four-way independence matrix uses REAL fixture defects  1815ms
+
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
+   Start at  20:43:08
+   Duration  7.02s (transform 1.65s, setup 2.41s, import 139ms, tests 4.34s, environment 0ms)
+
+EXIT=0

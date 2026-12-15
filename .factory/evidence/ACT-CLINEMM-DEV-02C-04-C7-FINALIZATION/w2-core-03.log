@@ -1,0 +1,56 @@
+(node:45283) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:45304) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.dev02c01.ordinary-product-verification.test.ts > DEV-02C-01 — ordinary product plural commitment > commits BOTH selected capabilities as mandatory executable obligations
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.dev02c01.ordinary-product-verification.test.ts > DEV-02C-01 — ordinary product plural commitment > imposes no implicit extension-typecheck obligation when nothing is selected
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.dev02c01.ordinary-product-verification.test.ts > DEV-02C-01 — same-session two-obligation verified settlement > verifies BOTH obligations in ONE session with two independent bound receipts
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.dev02c01.ordinary-product-verification.test.ts > DEV-02C-01 — same-session two-obligation verified settlement > verifies BOTH obligations in ONE session with two independent bound receipts
+DEV02C01_TYPECHECK_DIAG {"verdict":"unverified","cause":"fail","receiptId":"executable-evidence:cmd_mxozq1r68apvptun"}
+
+stderr | src/sdk/__tests__/task-work-ledger.dev02c01.ordinary-product-verification.test.ts > DEV-02C-01 — truthful unavailability negative control > refuses with the actual containment failure class and mints no receipt
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/task-work-ledger.dev02c01.ordinary-product-verification.test.ts (4 tests | 1 failed) 4645ms
+     ✓ commits BOTH selected capabilities as mandatory executable obligations 81ms
+     ✓ imposes no implicit extension-typecheck obligation when nothing is selected 29ms
+     × verifies BOTH obligations in ONE session with two independent bound receipts 4075ms
+     ✓ refuses with the actual containment failure class and mints no receipt  459ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.dev02c01.ordinary-product-verification.test.ts > DEV-02C-01 — same-session two-obligation verified settlement > verifies BOTH obligations in ONE session with two independent bound receipts
+AssertionError: expected 'unverified' to be 'verified' // Object.is equality
+
+Expected: "verified"
+Received: "unverified"
+
+ ❯ src/sdk/__tests__/task-work-ledger.dev02c01.ordinary-product-verification.test.ts:330:41
+    328|   console.log(`DEV02C01_TYPECHECK_DIAG ${JSON.stringify(typecheckReque…
+    329|   expect(typecheckRequest.ok).toBe(true)
+    330|   expect(typecheckVerification.verdict).toBe("verified")
+       |                                         ^
+    331|   expect(typecheckVerification.cause).toBe("executed_check")
+    332|   expect(typeof typecheckVerification.receiptId).toBe("string")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  20:43:33
+   Duration  7.66s (transform 1.86s, setup 1.95s, import 970ms, tests 4.64s, environment 0ms)
+
+EXIT=1

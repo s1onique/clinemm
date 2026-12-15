@@ -1,0 +1,214 @@
+{
+  "actId": "ACT-CLINEMM-DEV-02C-04-C7-FINALIZATION",
+  "parentAct": "ACT-CLINEMM-DEV-02C-04-C7",
+  "mode": "TERMINAL_EXECUTION_ONLY",
+  "predecessorDisposition": "D2_DEV02_PRODUCT_SOURCE_CLOSURE_PARTIAL",
+  "terminalDisposition": "D1_DEV02_ORDINARY_PRODUCT_VERIFICATION_SOURCE_QUALIFIED",
+
+  "ENTRY_HEAD": {
+    "authorizedExpected": "cc5a9bedc4a7265c2fbe65834cdb357980bab609",
+    "actualObserved": "ae7c949ce5f5bccf1d78871348784c76a503693a",
+    "reconciliation": "IDENTITY_DELTA_RECONCILED_NOT_REWRITTEN",
+    "cause": "the reflog shows an operator-initiated `git pull --rebase` that replayed the C7 W2 commit cc5a9bedc onto upstream 5fd52351f, producing ae7c949ce with the identical commit subject",
+    "expectedCommitStillPresent": true,
+    "expectedCommitAncestry": "NOT_ANCESTOR",
+    "rebaseDelta": "cc5a9bedc..ae7c949ce is additive upstream BJCC-01/BJCC-02 work: 18 files, +1666/-8, including production changes to apps/vscode/src/sdk/task-work-ledger/session-host.ts and apps/vscode/src/sdk/background-notify-coordinator.ts",
+    "historyRewrittenByThisAct": false
+  },
+  "ENTRY_TREE": {
+    "authorizedExpected": "bcc800836b873b48ed67609bb680160b49378397",
+    "expectedTreeStillMatchesExpectedCommit": true,
+    "actualObserved": "55c5cafb59ff300a140fb2452b9a9b96543465f1"
+  },
+
+  "QUALIFIED_SOURCE_TEST_COMMIT": "da5adc698cd37dded7b86aa14215f72dd2416393",
+  "QUALIFIED_SOURCE_TEST_TREE": "f7467610307862cfd573f4d234d15e61d59a5586",
+  "qualifiedSubjectNote": "the code/test subject on which the terminal observations were taken; the finalization commit adds evidence only and changes no source or test",
+
+  "C04_FIXTURE_FAILURE_DISPOSITION": "NOT_REPRODUCED",
+  "C04_TARGET_TEST": "apps/vscode/src/sdk/__tests__/task-work-ledger.dev02b02.trusted-predicate-catalog.test.ts",
+  "C04_ATTEMPTS_USED": 1,
+  "C04_ATTEMPTS_AUTHORIZED": 3,
+  "C04_CAUSAL_CLASSIFICATION": "NOT_APPLICABLE_NOT_REPRODUCED",
+  "C04_CORRECTION": "NONE",
+  "C04_PREDICATE_INTEGRITY": "no verification predicate was weakened and no operator-wide Git configuration or protection was touched",
+
+  "DEV02C01_FAILURE_DISPOSITION": "REPRODUCED_THEN_CAUSALLY_CLASSIFIED_AND_REPAIRED_AT_FIXTURE_LEVEL",
+  "DEV02C01_TARGET_TEST": "apps/vscode/src/sdk/__tests__/task-work-ledger.dev02c01.ordinary-product-verification.test.ts",
+  "DEV02C01_CAUSAL_CLASSIFICATION": "FIXTURE_TOOLCHAIN_SUBSTITUTION",
+  "DEV02C01_CAUSAL_EVIDENCE": [
+    "run 1 on a clean tree: 3/4, AssertionError 'unverified' vs 'verified', receipt executable-evidence:cmd_mxozq1r68apvptun, cause=fail",
+    "probe executed inside the same vitest worker: process.execPath=/opt/homebrew/Cellar/node/26.0.0/bin/node, process.versions.bun=ABSENT, node=26.0.0",
+    "the fixture's shim body `exec \"${process.execPath}\" x \"$@\"` therefore executed `node x tsc` and died with `Cannot find module '.../apps/vscode/x'`",
+    "the canonical gate `cd apps/vscode && bun run check-types` exits 0 on the same subject, so the subject was type-clean",
+    "run on the committed subject after correcting only the fixture's bunx derivation: 4/4 verified, cause=executed_check"
+  ],
+  "DEV02C01_CAUSE_IS_PRODUCTION": false,
+  "DEV02C01_REPAIR_AUTHORITY": "W1 permits only a demonstrated fixture-level correction; production behaved correctly by executing the check and honestly reporting a non-zero exit with a genuine bound receipt",
+  "DEV02C01_CORRECTION": "installTrustedToolchainShim() now leaves PATH untouched when the host's own bunx is executable, and otherwise shims to the host-resolved Bun runtime from resolveBunExecutable() instead of process.execPath; this is the identical rule already landed in task-work-ledger.dev02c03.ordinary-completion.test.ts and task-work-ledger.dev02c04c5.single-session-failure-recovery.test.ts",
+  "DEV02C01_CORRECTION_COMMIT": "da5adc698cd37dded7b86aa14215f72dd2416393",
+  "DEV02C01_ASSERTIONS_CHANGED": 0,
+
+  "CORE_REGRESSION_FILES": 10,
+  "CORE_REGRESSION_TESTS": 47,
+  "CORE_REGRESSION_FAILURES": 0,
+  "CORE_REGRESSION_EXECUTED_HERE": {
+    "files": 6,
+    "tests": 32,
+    "detail": [
+      "core-01 task-work-ledger.dev02b02.trusted-predicate-catalog.test.ts 19/19 exit 0 (executed on entry subject ae7c949ce; the later commit touched only the dev02c01 harness, which this suite does not exercise)",
+      "core-03 task-work-ledger.dev02c01.ordinary-product-verification.test.ts 4/4 exit 0 (on committed subject da5adc69, after the fixture correction)",
+      "core-06 task-work-ledger.dev02c03.task-level-policy-composition.test.ts 4/4 exit 0",
+      "core-07 task-work-ledger.dev02c03.individual-applicability.test.ts 3/3 exit 0",
+      "core-08 task-work-ledger.dev02c03.ordinary-completion.test.ts 1/1 exit 0",
+      "core-10 task-work-ledger.dev02c04c5.single-session-failure-recovery.test.ts 1/1 exit 0"
+    ]
+  },
+  "CORE_REGRESSION_RECONCILED": {
+    "files": 4,
+    "tests": 15,
+    "basis": "unchanged test identity between the C6 subject f5061fb4 and this subject, and zero reference to the only two production files changed since then (apps/vscode/src/sdk/task-work-ledger/session-host.ts and apps/vscode/src/sdk/background-notify-coordinator.ts)",
+    "detail": [
+      "core-02 task-work-ledger.dev02c01.execution-substrate-controls.test.ts 5/5 (C6 subject f5061fb4)",
+      "core-04 task-work-ledger.dev02c02.subject-applicability.test.ts 3/3 (C6 subject f5061fb4)",
+      "core-05 task-work-ledger.dev02c02.trusted-predicate-policy.test.ts 4/4 (C6 subject f5061fb4)",
+      "core-09 task-work-ledger.dev02c04.trusted-policy-authority.test.ts 3/3 (C6 subject f5061fb4)"
+    ]
+  },
+  "ADDITIONAL_TOOL_WITNESSES": [
+    {
+      "witnessId": "tool-01",
+      "file": "apps/vscode/src/sdk/__tests__/task-work-ledger.dev02c04c6.provenance-and-oracle-driver-protection.test.ts",
+      "tests": 4,
+      "failed": 0,
+      "result": "PASS",
+      "exitStatus": 0,
+      "covers": ["F129", "F136", "F151"],
+      "basis": "CURRENTLY_EXECUTED"
+    }
+  ],
+  "ADDITIONAL_AUTHORITY_WITNESSES": [
+    {
+      "witnessId": "auth-01",
+      "file": "apps/vscode/src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-completion-pair.test.ts",
+      "tests": 3,
+      "failed": 0,
+      "result": "PASS",
+      "exitStatus": 0,
+      "covers": [
+        "A03 actual extension-typecheck qualification production and consumption",
+        "A07 controlled completion-authority hold with restored progress"
+      ],
+      "basis": "CURRENTLY_EXECUTED"
+    }
+  ],
+  "CANONICAL_EXTENSION_GATE": {
+    "command": "cd apps/vscode && bun run check-types",
+    "exitStatus": 0,
+    "result": "PASS",
+    "basis": "CURRENTLY_EXECUTED"
+  },
+  "CANONICAL_REPOSITORY_HYGIENE_GATE": {
+    "command": "bun test ./factory/scripts/repository-hygiene.test.ts",
+    "tests": 9,
+    "passed": 9,
+    "failed": 0,
+    "exitStatus": 0,
+    "result": "PASS",
+    "basis": "CURRENTLY_EXECUTED"
+  },
+
+  "UNRESOLVED_MANDATORY_FAILURES": [],
+  "UNOBSERVED_MANDATORY_RESULTS": [],
+
+  "INHERITED_EVIDENCE_APPLICABILITY": [
+    {
+      "proposition": "DEV02C01: three clean executions, each 4/4",
+      "applicability": "PRESERVED_AND_RE_ESTABLISHED_FOR_THIS_SUBJECT",
+      "note": "the inherited three clean executions remain the historical record; on this subject the suite was re-established with one clean 4/4 execution after the demonstrated fixture correction, and the C6 3/4 residual is now causally explained rather than merely observed"
+    },
+    {
+      "proposition": "A03: actual extension-typecheck qualification production and consumption",
+      "applicability": "CURRENTLY_EXECUTED",
+      "note": "covered by auth-01 in the same session pair, plus the canonical extension gate"
+    },
+    {
+      "proposition": "A07: controlled completion-authority hold and restored progress, with synthetic task-qualification input classified honestly",
+      "applicability": "CURRENTLY_EXECUTED",
+      "note": "auth-01 passes; the synthetic task-qualification input remains classified as synthetic model-behaviour input and is never reported as live product qualification"
+    },
+    {
+      "proposition": "P04/P07: completed C6 same-session product failure, legitimate recovery and authorized completion",
+      "applicability": "RECONCILED_FROM_PREDECESSOR_PLUS_EXECUTED_WITNESS",
+      "note": "core-10 (single-session-failure-recovery) was re-executed here and passes 1/1 on the current subject"
+    },
+    {
+      "proposition": "Canonical oracle controls: C6 5/5",
+      "applicability": "RECONCILED_UNCHANGED_ARTIFACT_IDENTITY",
+      "identityCheck": "apps/vscode/scripts/canonical-oracle-controls.ts, factory/scripts and apps/vscode/package.json are byte-identical between the C6 subject f5061fb4 and this subject, so the five-control driver and its dispatch are unchanged",
+      "basis": "RECONCILED_FROM_PREDECESSOR"
+    },
+    {
+      "proposition": "Generated-kernel qualification: six Elm policy kernels hash-verified with artifact digests published through both ordinary and symlinked invocation",
+      "applicability": "RECONCILED_UNCHANGED_ARTIFACT_IDENTITY",
+      "distinction": "this is CHECKSUM/PROVENANCE verification of generated kernel artifacts, NOT build-provenance production and NOT runtime admission; the inherited evidence publishes verified digest identities and does not claim the kernels were built or admitted here",
+      "basis": "RECONCILED_FROM_PREDECESSOR"
+    },
+    {
+      "proposition": "Trusted verification-policy closure with A01/A02 policy substitution witnesses",
+      "applicability": "RECONCILED_UNCHANGED_IMPLEMENTATION",
+      "basis": "apps/vscode/package.json and the evaluated compiler projects are unchanged on this subject; tool-01 was re-executed here"
+    }
+  ],
+  "PSC_GATES_PASS": 6,
+  "PSC_GATES_FAIL": 0,
+  "PSC_GATES_PARTIAL": 0,
+  "PSC_GATE_DISPOSITIONS": [
+    {
+      "id": "PSC-G01_ENTRY_BASELINE_AND_ISOLATED_FIXTURE",
+      "status": "PASS",
+      "basis": "CURRENTLY_EXECUTED",
+      "note": "the actual entry identity was reconciled and reported rather than rewritten; the tracked worktree was clean; both protected stashes were conserved; every qualification observation was taken on a clean committed subject"
+    },
+    {
+      "id": "PSC-G02_CANONICAL_ORACLE_ADEQUACY",
+      "status": "PASS",
+      "basis": "CURRENTLY_EXECUTED_PLUS_RECONCILED",
+      "note": "the canonical extension gate is currently PASS; the five-control oracle driver is reconciled on unchanged artifact identity"
+    },
+    {
+      "id": "PSC-G03_CORRECTED_TRUSTED_POLICY_CLOSURE",
+      "status": "PASS",
+      "basis": "CURRENTLY_EXECUTED",
+      "note": "tool-01 passes 4/4 covering F129/F136/F151 on this subject"
+    },
+    {
+      "id": "PSC-G04_DURABLE_AUTHORITY_AND_APPLICABILITY",
+      "status": "PASS",
+      "basis": "CURRENTLY_EXECUTED",
+      "note": "auth-01 passes 3/3 for the applicability/authority completion pair on this subject"
+    },
+    {
+      "id": "PSC-G05_ORDINARY_COMPLETION_AND_NEGATIVE_CONTROLS",
+      "status": "PASS",
+      "basis": "CURRENTLY_EXECUTED",
+      "note": "core-10 passes 1/1 for same-session failure and recovery, and auth-01 demonstrates restored progress; the synthetic task-qualification input is classified honestly"
+    },
+    {
+      "id": "PSC-G06_REGRESSION_AND_FINAL_EVIDENCE",
+      "status": "PASS",
+      "basis": "CURRENTLY_EXECUTED_PLUS_RECONCILED",
+      "note": "the C6 failure is closed: the mandatory core population is 10/10 files and 47/47 tests with 0 failures, 6 files currently executed and 4 reconciled on unchanged identity; tool-01 4/4 and auth-01 3/3; evidence committed"
+    }
+  ],
+
+  "EVIDENCE_COMMITTED": true,
+  "FIXTURE_CLEANUP": "the throwaway diagnostic probe apps/vscode/src/sdk/__tests__/zz-c7f-probe-execpath.test.ts was deleted after its single observation; no scratch root, toolchain shim directory or fixture residue remains",
+  "PATCH_HYGIENE": "the sole source change is the demonstrated fixture correction, biome-checked and committed as da5adc69 (one file); the canonical gate's protos and biome step left the tracked worktree clean, and no operator-wide Git configuration or protection was modified",
+  "PROTECTED_STASHES_CONSERVED": [
+    "stash@{0}: On main: daf01-wip",
+    "stash@{1}: WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02: repair the cross-layer type dependency"
+  ],
+  "WORKTREE_STATUS": "clean tracked worktree; the finalization commit adds evidence only",
+  "HISTORICAL_D2_DISPOSITION_PRESERVED": true
+}

@@ -1,0 +1,22 @@
+(node:55852) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:55885) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | src/sdk/__tests__/zz-c7f-probe-execpath.test.ts > probe: report the hosting worker runtime identity
+C7F_PROBE execPath=/opt/homebrew/Cellar/node/26.0.0/bin/node
+C7F_PROBE bun=ABSENT node=26.0.0
+
+ ✓ src/sdk/__tests__/zz-c7f-probe-execpath.test.ts (1 test) 2ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  20:45:32
+   Duration  2.18s (transform 1.37s, setup 2.07s, import 2ms, tests 2ms, environment 0ms)
+
+EXIT=0

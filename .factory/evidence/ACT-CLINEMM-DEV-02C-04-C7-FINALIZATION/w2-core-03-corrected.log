@@ -1,0 +1,72 @@
+(node:58784) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:58799) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.dev02c01.ordinary-product-verification.test.ts > DEV-02C-01 — ordinary product plural commitment > commits BOTH selected capabilities as mandatory executable obligations
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.dev02c01.ordinary-product-verification.test.ts > DEV-02C-01 — ordinary product plural commitment > imposes no implicit extension-typecheck obligation when nothing is selected
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.dev02c01.ordinary-product-verification.test.ts > DEV-02C-01 — same-session two-obligation verified settlement > verifies BOTH obligations in ONE session with two independent bound receipts
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.dev02c01.ordinary-product-verification.test.ts > DEV-02C-01 — truthful unavailability negative control > refuses with the actual containment failure class and mints no receipt
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/task-work-ledger.dev02c01.ordinary-product-verification.test.ts (4 tests | 2 failed) 813ms
+     ✓ commits BOTH selected capabilities as mandatory executable obligations 89ms
+     ✓ imposes no implicit extension-typecheck obligation when nothing is selected 43ms
+     × verifies BOTH obligations in ONE session with two independent bound receipts 353ms
+     × refuses with the actual containment failure class and mints no receipt 327ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.dev02c01.ordinary-product-verification.test.ts > DEV-02C-01 — same-session two-obligation verified settlement > verifies BOTH obligations in ONE session with two independent bound receipts
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/sdk/__tests__/task-work-ledger.dev02c01.ordinary-product-verification.test.ts:349:29
+    347|   })
+    348|   const hygieneVerification = verificationOf(hygieneRequest)
+    349|   expect(hygieneRequest.ok).toBe(true)
+       |                             ^
+    350|   expect(hygieneVerification.verdict).toBe("verified")
+    351|   expect(hygieneVerification.cause).toBe("executed_check")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.dev02c01.ordinary-product-verification.test.ts > DEV-02C-01 — truthful unavailability negative control > refuses with the actual containment failure class and mints no receipt
+AssertionError: expected 'executable_evidence_unavailable:track…' to be 'executable_evidence_unavailable:execu…' // Object.is equality
+
+Expected: "executable_evidence_unavailable:execution_substrate_failed"
+Received: "executable_evidence_unavailable:tracked_source_dirty"
+
+ ❯ src/sdk/__tests__/task-work-ledger.dev02c01.ordinary-product-verification.test.ts:428:30
+    426|   expect(verification.verdict).toBe("unavailable")
+    427|   // The ACTUAL causal class, not a generic relabel.
+    428|   expect(verification.cause).toBe("executable_evidence_unavailable:exe…
+       |                              ^
+    429|   expect(verification.receiptId).toBe("")
+    430|   expect(itemState(sessionId, HYGIENE_ID)).not.toBe("verified")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  20:46:10
+   Duration  3.74s (transform 1.83s, setup 1.95s, import 874ms, tests 813ms, environment 0ms)
+
+EXIT=1
