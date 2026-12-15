@@ -1,0 +1,51 @@
+{
+	"actId": "ACT-CLINEMM-DEV-02C-03",
+	"disposition": "D2_ORDINARY_PRODUCT_VERIFICATION_AUTHORITY_COMPOSITION_PARTIAL",
+	"gates": [
+		{
+			"id": "VAC-G01_ENTRY_AND_EXECUTABLE_BASELINE",
+			"disposition": "PARTIAL",
+			"basis": "ENTRY_HEAD=724f77f7fd18da7cd82c69a143f5456ddbbf7fda and ENTRY_TREE=9b9820bc1033756d9541f0c4f5b5ae0179917552 matched the authorized identity exactly; worktree clean; both protected stashes (daf01-wip, durable-job-observation-01-correction-02) conserved. The predecessor six-suite population (43 tests) was executed FINAL 43/43 green, but the historical 29-suite roster was NOT recovered and the population was not re-executed at the literal entry commit (circumstance: the executable predicates require a committed clean subject, so runs happened on this ACT's own commits)."
+		},
+		{
+			"id": "VAC-G02_TRUSTED_TASK_AND_INDIVIDUAL_POLICY_COMPOSITION",
+			"disposition": "PASS",
+			"basis": "F115 reproduced and repaired on the real task-level seam: ENTRY RED 3/3 failing (declareContract bound neither authorizedOracle nor authorizedPolicyFiles) then FINAL GREEN 3/3 (committed compiler-policy narrowing and committed hygiene-oracle rewrite both refused as unavailable/oracle_not_authorized under an unchanged definitionDigest). Individual path closure re-exercised green (dev02c02.trusted-predicate-policy 4/4 in the FINAL population)."
+		},
+		{
+			"id": "VAC-G03_POLICY_AUTHORIZATION_AND_LEGACY_RESTORATION",
+			"disposition": "PARTIAL",
+			"basis": "F116: executed probe proved the deployed webview step (tsc --noEmit on a solution-style config with files:[] and references) evaluates NOTHING — a genuine type error in the referenced project does not surface — so webview-ui/tsconfig.app.json and tsconfig.node.json are NOT material policy inputs and NO manifest extension was warranted; tsconfig.vscode-compat.json extends ./tsconfig.json (already in closure); no repo-root base config exists. F117: mechanism established structurally (productExecutableObligationContractDigest includes check.definitionDigest, which now binds the closure) but NOT executed as a re-authorization discriminator. F118: the legacy single-file oracle binding IS witnessed (TASK_LEVEL_SINGLE_FILE_ORACLE_BOUND), but predecessor-receipt authorization compatibility was NOT executed."
+		},
+		{
+			"id": "VAC-G04_CURRENT_INDIVIDUAL_APPLICABILITY",
+			"disposition": "PARTIAL",
+			"basis": "The incumbent receipt-freshness/applicability witnesses executed green in the FINAL population (dev02c02.subject-applicability 3/3, covering extension implementation, webview implementation, relevant protobuf source and compiler policy). The W5.1 required EXTENSION of those witnesses to the committed individual OBLIGATION boundary (historical settlement conserved while current applicability is withdrawn, parent-completion effect observed) was NOT executed."
+		},
+		{
+			"id": "VAC-G05_SAME_SESSION_VERIFIED_SETTLEMENTS",
+			"disposition": "PASS",
+			"basis": "ONE target session (dev02c03-target-session) committed TWO executable obligations, produced TWO distinct genuine bound receipts (executable-evidence:cmd_mxol0r2z7r661ob7, executable-evidence:cmd_mxol0rkljvbdilxl) both verdict=verified cause=executed_check, and settled both (VERIFIED_COUNT=2). unavailable was never admitted; no receipt came from the ACT runtime. Witness command-job:cmd_mxol0ohd45diq5tl."
+		},
+		{
+			"id": "VAC-G06_INDEPENDENT_TASK_QUALIFICATION_AND_COMPLETION",
+			"disposition": "PASS",
+			"basis": "The incumbent completion gate executed the host-authorized LOCAL check contract through the real local producer and established model.qualificationAuthority.outcome=pass INDEPENDENTLY of the two settlements (the gate still HELD on the semantic root afterwards). After the semantic root was settled through the incumbent attestation authority citing the two host-held command observations, evaluateCompletion returned OUTCOME_KIND=committed with EFFECT_KIND=authorize_parent_completion and MANDATORY_OUTSTANDING=[]."
+		},
+		{
+			"id": "VAC-G07_NEGATIVE_AUTHORITY_AND_RECOVERY_CONTROLS",
+			"disposition": "PARTIAL",
+			"basis": "P04 and P07 were OBSERVED incidentally at required behavioural strength: two TypeScript errors in the ACT's own witness made the canonical typecheck genuinely FAIL (verdict=unverified, cause=fail, trusted policy unchanged) and, after correcting the implementation without weakening policy, the same predicate VERIFIED (cause=executed_check) — witness command-jobs cmd_mxoksp6mnui93064 (fail) and cmd_mxoku2w28uyuo66e/cm_mxol0ohd45diq5tl (pass). P06 was observed in both directions (hold with the task-level qualification absent pre-repair; hold with only the semantic root outstanding). P03 cross-obligation substitution was NOT executed at the required strength: a dedicated substitution discriminator was not written."
+		},
+		{
+			"id": "VAC-G08_REGRESSION_AND_CANONICAL_TYPECHECK",
+			"disposition": "PASS",
+			"basis": "FINAL population: 8 suites / 47 tests green, EXIT=0 (predecessor six-suite 43 + dev02c03 policy 3 + dev02c03 completion 1), witness command-job:cmd_mxol1uug4vm7bi24. Canonical `bun run check-types` PASS (EXIT=0, 0 errors) witness command-job:cmd_mxol2ry9rcry6z3h. ENTRY-era blast-radius population of 17 suites: 104/105 with ONE failure (dev04c1.w4-continuity RESTORATION) that reproduces IDENTICALLY on the entry file version (witness cmd_mxokpmpch3ag6dl5) and attaches with authorized:false (no contract) — classified PREEXISTING_IDENTICAL_FAILURE. NEW_FOCUSED_REGRESSIONS=0."
+		},
+		{
+			"id": "VAC-G09_EVIDENCE_AND_FINALIZATION",
+			"disposition": "PASS",
+			"basis": "ACT-owned evidence recorded in .factory/evidence/ACT-CLINEMM-DEV-02C-03/ (report.md, gates.json, validate_gates.py); every mandatory gate carries one executed disposition derived by the validator; source identities, receipts, command witnesses and retained limitations recorded; the work is committed."
+		}
+	]
+}
