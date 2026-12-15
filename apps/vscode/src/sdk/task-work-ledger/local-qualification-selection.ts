@@ -705,6 +705,48 @@ export function resolveLocalQualificationActivation(
 
 	// 2. An explicit local selection / opt-out is an operator act and is respected.
 	const explicitSelection = readLocalQualificationSelectionOverride(env)
+	// ACT-CLINEMM-DEV-02C-03 (W4.3) — A LAWFUL CAPABILITY **SET** IS NOT AN OPTOUT.
+	//
+	// The PLURAL executable-obligation composition reads the operator's selection
+	// through the classified set reader, which accepts a comma-separated catalog
+	// set. This singular decision read only the SINGULAR override, which returns
+	// `none` for anything that is not the one legacy identity — so a lawful
+	// `repository-hygiene,extension-typecheck` selection was reported as an
+	// explicit OPT-OUT. Measured: the session committed TWO mandatory executable
+	// obligations, committed the task-level REQUIREMENT, and declared NO
+	// task-level contract at all, so task qualification could never be satisfied
+	// and the incumbent completion gate could only hold.
+	//
+	// The set branch binds ONE task-level check — the FIRST selected entry the
+	// ACTUAL workspace carries, in CLOSED CATALOG ORDER — through the same
+	// `declareContract` boundary and the same incumbent consumer. It adds no
+	// second producer and no second policy representation, and it authorizes
+	// nothing: execution, the receipt and the completion decision stay with the
+	// incumbent producer and the kernel.
+	if (explicitSelection !== TWL_LOCAL_QUALIFICATION_CHECK_SELECTOR) {
+		const capabilitySelection = readLocalQualificationCapabilitySelection(env)
+		if (capabilitySelection.kind === "selected") {
+			const selectedEntry = TWL_LOCAL_QUALIFICATION_CATALOG.find(
+				(entry) =>
+					capabilitySelection.checkIds.includes(entry.checkId) &&
+					applicableRootFor(input.workspaceRoots, entry) !== undefined,
+			)
+			const selectedRoot = selectedEntry === undefined ? undefined : applicableRootFor(input.workspaceRoots, selectedEntry)
+			const selectedContract =
+				selectedEntry === undefined || selectedRoot === undefined
+					? undefined
+					: declareContract(selectedEntry, selectedRoot)
+			return {
+				requirement: operatorRequirement(env),
+				...(selectedContract === undefined ? {} : { contract: selectedContract }),
+				source: "explicit_operator_selection",
+				detail:
+					selectedContract === undefined
+						? "the operator selected a capability set whose checks this workspace cannot declare; the requirement stays the operator's own mandate and completion stays unqualified"
+						: "the operator explicitly selected a host-authorized capability set; the task-level contract binds the first selected check this workspace actually carries",
+			}
+		}
+	}
 	if (explicitSelection === "none") {
 		return {
 			requirement: TWL_QUALIFICATION_NONE,

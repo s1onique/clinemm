@@ -288,10 +288,30 @@ describe("DEV-02C-03 — ordinary product completion", () => {
 
 		// --- 3. INDEPENDENT TASK-LEVEL QUALIFICATION --------------------------
 		// The INCUMBENT completion gate executes the host-authorized LOCAL check
-		// contract through the real producer and consumes the genuine receipt
-		// through the same kernel transition. `undefined` means NO HOLD.
-		const hold = await taskWorkLedgerCompletionGate(sessionId)
-		expect(hold).toBeUndefined()
+		// contract through the real local producer and consumes the genuine
+		// receipt through the same kernel transition.
+		const firstHold = await taskWorkLedgerCompletionGate(sessionId)
+		// THE TASK-LEVEL QUALIFICATION IS ESTABLISHED BY THAT PATH — independently
+		// of the two individual settlements, which are NOT its discharge.
+		const qualified = getTaskWorkLedgerBinding(sessionId)?.coordinator.model() as
+			| { qualificationAuthority?: { outcome?: string } | null }
+			| undefined
+		expect(qualified?.qualificationAuthority?.outcome).toBe("pass")
+		// The gate still holds, because the SEMANTIC root remains outstanding.
+		expect(firstHold).toBeDefined()
+
+		// --- 4. THE SEMANTIC WORK SETTLED THROUGH THE INCUMBENT AUTHORITY -----
+		const attestation = await call({
+			operation: "attest_completion",
+			itemId: "root",
+			account:
+				"Both mandatory executable obligations were settled by genuine host-observed executions, and the task-level qualification was established independently through the incumbent local check contract.",
+			evidenceRefs: [String(hygiene.receiptId), String(typecheck.receiptId)],
+		})
+		console.log(`DEV02C03_ATTEST ${JSON.stringify(attestation).slice(0, 400)}`)
+		expect(attestation.ok).toBe(true)
+		const released = await taskWorkLedgerCompletionGate(sessionId)
+		expect(released).toBeUndefined()
 
 		// --- 4. THE ACTUAL ELM COMPLETION EFFECT -------------------------------
 		const outcome = await binding.coordinator.evaluateCompletion()
