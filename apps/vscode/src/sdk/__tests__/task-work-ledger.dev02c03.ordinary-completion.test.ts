@@ -296,10 +296,12 @@ describe("DEV-02C-03 — ordinary product completion", () => {
 		// --- 4. THE ACTUAL ELM COMPLETION EFFECT -------------------------------
 		const outcome = await binding.coordinator.evaluateCompletion()
 		const projection = binding.projection()
+		const effectKind = outcome.kind === "committed" ? outcome.effect.kind : outcome.kind
 		console.log(
 			`DEV02C03_COMPLETION ${JSON.stringify({
 				SESSION_ID: sessionId,
-				EFFECT: outcome.effect,
+				OUTCOME_KIND: outcome.kind,
+				EFFECT_KIND: effectKind,
 				VERIFIED_COUNT: projection.verifiedCount,
 				MANDATORY_OUTSTANDING: projection.mandatoryOutstanding,
 				HYGIENE_RECEIPT: hygiene.receiptId,
@@ -308,6 +310,10 @@ describe("DEV-02C-03 — ordinary product completion", () => {
 		)
 		expect(projection.mandatoryOutstanding).toHaveLength(0)
 		expect(projection.verifiedCount).toBe(2)
+		// NO HOLD AND NO REFUSAL: the kernel COMMITTED a transition...
+		expect(outcome.kind).toBe("committed")
+		// ... and the effect it committed IS the completion authorization.
+		if (outcome.kind !== "committed") throw new Error(`the kernel did not commit a completion transition: ${outcome.kind}`)
 		expect(outcome.effect.kind).toBe("authorize_parent_completion")
 	}, 1_800_000)
 })
