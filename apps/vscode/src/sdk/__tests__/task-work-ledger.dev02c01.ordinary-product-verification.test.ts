@@ -45,9 +45,9 @@
  */
 
 import { execFileSync } from "node:child_process"
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { accessSync, chmodSync, constants, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { dirname, join, resolve } from "node:path"
+import { delimiter, dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import type { ClineCoreStartInput } from "@cline/core"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
@@ -110,6 +110,7 @@ vi.mock("@/hosts/host-provider", () => ({
 	},
 }))
 
+import { resolveBunExecutable } from "../task-work-ledger/local-qualification-selection"
 import {
 	createTaskWorkLedgerTool,
 	disposeTaskWorkLedgerBinding,
@@ -142,21 +143,57 @@ const ownedSessionIds: string[] = []
  * TOOLCHAIN CONFIGURATION.
  *
  * The canonical `apps/vscode` gate dispatches `bunx tsc ...` from inside its
- * own `package.json` script. On this host the operator's
- * `<bun>/bin/bunx` shim is present but NOT executable, so the canonical
- * dispatch exits 126 and the authorized predicate reports a genuine
- * subject-independent FAIL. Operator-owned HOME installations must not be
- * modified, so the harness supplies a TEST-OWNED, disposable shim on PATH
- * instead. This changes no authorization: the check's executable, argv, cwd,
- * deadline, subject and oracle all stay exactly as the host catalog declares.
+ * own `package.json` script, so whichever executable PATH resolves as `bunx`
+ * decides whether the trusted predicate can run at all.
+ *
+ * ACT-CLINEMM-DEV-02C-04-C7-FINALIZATION — THE DEMONSTRATED FIXTURE DEFECT.
+ *
+ * This harness installed a TEST-OWNED shim UNCONDITIONALLY and wrote its body
+ * as `exec "${process.execPath}" x "$@"`. Inside a vitest worker
+ * `process.execPath` is NODE (measured: /opt/homebrew/Cellar/node/26.0.0/bin/node
+ * with `process.versions.bun` ABSENT), so the shim resolved the dispatch's
+ * `bunx tsc` into `node x tsc` and died with `Cannot find module '.../x'`. The
+ * consequence was a genuine `fail` receipt for a subject-independent reason:
+ * the predicate executed correctly and honestly reported the broken toolchain
+ * the fixture had supplied, while the canonical gate exits zero on the same
+ * commit. The measured defect was therefore the FIXTURE, never production.
+ *
+ * The correction is the one this repository already landed in the sibling
+ * DEV-02C-03 and DEV-02C-04-C5 harnesses, applied here unchanged:
+ *
+ *   1. INTERVENE ONLY WHEN NEEDED — if the `bunx` the host itself resolves is
+ *      already executable, PATH is left completely untouched.
+ *   2. A SHIM MUST STILL BE A `bunx` — if one is genuinely required, it execs
+ *      the host-resolved BUN runtime (`<bun> x "$@"`), never
+ *      `process.execPath`.
+ *
+ * Neither rule weakens a predicate: executable, argv, cwd, deadline, subject
+ * and oracle stay exactly as the host catalog declares, and no assertion in
+ * this file changes.
  */
 function installTrustedToolchainShim(): void {
-	const bunExecutable = process.execPath
+	if (hostBunxIsExecutable()) return
+	const bunExecutable = resolveBunExecutable()
+	if (!bunExecutable) throw new Error("no bun runtime is available to provide a faithful `bunx`")
 	isolatedToolchainDir = mkdtempSync(join(isolatedStateRoot, "toolchain-"))
 	const shim = join(isolatedToolchainDir, "bunx")
 	writeFileSync(shim, `#!/usr/bin/env bash\nexec "${bunExecutable}" x "$@"\n`, { mode: 0o755 })
 	chmodSync(shim, 0o755)
-	process.env.PATH = `${isolatedToolchainDir}:${process.env.PATH ?? ""}`
+	process.env.PATH = `${isolatedToolchainDir}${delimiter}${process.env.PATH ?? ""}`
+}
+
+/** Whether the `bunx` the HOST itself resolves can actually be executed. */
+function hostBunxIsExecutable(): boolean {
+	for (const directory of (process.env.PATH ?? "").split(delimiter)) {
+		if (directory.length === 0) continue
+		try {
+			accessSync(join(directory, "bunx"), constants.X_OK)
+			return true
+		} catch {
+			// keep looking
+		}
+	}
+	return false
 }
 
 /** Install the REAL `VscodeSessionHost.create` start-input seam. */
