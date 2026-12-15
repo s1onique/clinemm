@@ -203,15 +203,24 @@ describe("ACT-CLINEMM-BJCC-02 — terminal observation settlement authority", ()
 	})
 
 	// -----------------------------------------------------------------------
-	// F1 NECESSITY ARM B — BATCH TRANSPORT (the RED).
+	// F1 NECESSITY ARM B — BATCH TRANSPORT.
 	//
 	// Identical terminal facts, identical owner, identical coordinator and
 	// identical production tool. ONLY the envelope differs: the aggregate
 	// `allOutstanding` record hides the identities one level down in
-	// `results`, so the commit handshake authenticates nothing and the
-	// obligation survives the drain.
+	// `results`.
+	//
+	// HISTORICAL RED (ACT-CLINEMM-BJCC-02, entry source 9acc254ee): the
+	// top-level-only authenticator could not see through the aggregate, so the
+	// commit consumed the deferred records and settled NONE of them and the
+	// obligations survived the drain. This arm asserted exactly that defect.
+	//
+	// CURRENT CONTRACT (the accepted F1 repair, still hardened by BJCC-02-C1
+	// W2/F6): both required observations were DELIVERED to the model, so both
+	// must be settled by the commit handoff. The assertions below are the
+	// post-repair contract, which is why this arm now passes.
 	// -----------------------------------------------------------------------
-	it("BJCC02-B (RED): the allOutstanding batch drain followed by the commit handoff does NOT settle the obligations", async () => {
+	it("BJCC02-B (was RED, now GREEN): the allOutstanding batch drain followed by the commit handoff settles BOTH obligations", async () => {
 		const first = await startOwnedTerminalJob("batch-one")
 		const second = await startOwnedTerminalJob("batch-two")
 		const expected = [first.jobId, second.jobId].sort()

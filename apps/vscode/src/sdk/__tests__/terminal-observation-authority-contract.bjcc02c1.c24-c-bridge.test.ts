@@ -335,6 +335,26 @@ describe("ACT-CLINEMM-BJCC-02-C1 / W1+W3 — the model-facing observation-author
 	 * outstanding set, and phase 3 settles through the coordinator's OWN
 	 * settlement authority (`consumeNonNotifyTerminalObservation`) — no new
 	 * retry subsystem, no prompt-wording claim.
+	 *
+	 * THE LIVENESS LIMIT (ACT-CLINEMM-BJCC-02-C1 W3) — stated precisely, so no
+	 * recovery claim is inferred from prompt wording or from this witness:
+	 *
+	 *   - ESTABLISHED: (a) an unavailable authority HOLDS; (b) the hold is a
+	 *     PURE function of the CURRENT read, so it releases by itself as soon
+	 *     as the same provider becomes readable and reports no outstanding
+	 *     obligation (phases 1→2→3 above); (c) a valid settlement through the
+	 *     incumbent coordinator authority ends the hold.
+	 *   - NOT ESTABLISHED, and NOT provided by this correction: any RETRY or
+	 *     TERMINAL disposition for an authority that stays unreadable forever.
+	 *     The incumbent completion-hold dead-end authority
+	 *     (`observeTaskWorkLedgerCompletionHoldDeadEnd`) cannot close this hold:
+	 *     it answers `null` for a TERMINAL ledger (`session-host.ts:3485`) and
+	 *     otherwise keys on BLOCKED obligations, whereas this hold arises from
+	 *     the host's own observation authority after the ledger is already
+	 *     terminal/completed. A permanently throwing provider therefore
+	 *     re-produces the hold each turn — the exact liveness gap recorded by
+	 *     this ACT. Introducing a retry subsystem to close it is explicitly out
+	 *     of scope for this correction.
 	 */
 	it("W3-6: a throwing authority recovers to HOLD and then RELEASE once the obligation is settled", async () => {
 		const coordinator = new BackgroundNotifyCoordinator({

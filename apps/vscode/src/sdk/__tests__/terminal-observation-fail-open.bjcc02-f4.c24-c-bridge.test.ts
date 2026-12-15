@@ -216,6 +216,22 @@ describe("ACT-CLINEMM-BJCC-02 / W4 — the fail-open completion-barrier candidat
 	// `this.backgroundNotifyCoordinator`, `this.sessions.getActiveSession()`
 	// and `coordinator.unconsumedOwnedTerminalJobIdsForOwner(...)`. A DISPOSED
 	// coordinator is the realistic teardown state.
+	//
+	// EVIDENCE CLASSIFICATION (ACT-CLINEMM-BJCC-02-C1 W3) — stated precisely,
+	// because the two arms are NOT the same kind of evidence:
+	//
+	//   - CASE 4 (above) is an INJECTED FAULT: the provider body is replaced by
+	//     one that throws. It is EXECUTED and it proves the completion gate's
+	//     reaction to an exception. It is NOT evidence that production throws.
+	//   - CASE 4b (here) is a REACHABILITY PROBE of one realistic teardown
+	//     state. EXECUTED RESULT: a disposed coordinator answers EMPTY and does
+	//     NOT throw, so this particular production state would be read as an
+	//     empty pending set.
+	//
+	// What is therefore established: the fail-closed reaction exists and is
+	// exercised by an injected exception. What is NOT claimed: that any
+	// production state actually throws. No such production state is asserted
+	// here, and none is inferred from this probe.
 	// -----------------------------------------------------------------------
 	it("F4-4b: a DISPOSED coordinator answers empty rather than throwing (reachability probe)", async () => {
 		const { BackgroundNotifyCoordinator, legacyConsumeTerminalPolicy } = await import("@/sdk/background-notify-coordinator")
