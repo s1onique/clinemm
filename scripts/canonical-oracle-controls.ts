@@ -203,11 +203,57 @@ function evaluate(control: Control, observed: GateObservation): { passed: boolea
 	}
 }
 
+/**
+ * ACT-CLINEMM-DEV-02C-04-C5 (W4/F136) — AN EXPLICIT SUBJECT IS NOT YET AN OWNED
+ * SUBJECT.
+ *
+ * The predecessor made `--subject` mandatory, which prevents the driver from
+ * ACQUIRING a subject implicitly. It does not prevent the operator from PASSING
+ * the active checkout, which the driver then mutates five times in a row. A path
+ * is not ownership: `--subject $PWD` is syntactically explicit and still
+ * destructive.
+ *
+ * The driver therefore REFUSES the operator's active checkout as a mutable
+ * qualification subject. The check is not a path-prefix guess: it compares the
+ * subject's own canonical git top level against the canonical git top level of
+ * this repository, so a symlinked or differently-spelled path to the same tree
+ * is refused too. A disposable subject (a clone or a worktree that is not this
+ * checkout) is admitted.
+ */
+function operatorCheckoutTopLevel(): string {
+	try {
+		return execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim()
+	} catch {
+		return ""
+	}
+}
+
+function isOperatorCheckout(subject: string): boolean {
+	const active = operatorCheckoutTopLevel()
+	if (active.length === 0) return false
+	let subjectTop = ""
+	try {
+		// NOTE: the module-level `git()` helper does NOT trim, so the comparison
+		// must normalize both sides or a trailing newline makes every subject look
+		// "not the operator checkout".
+		subjectTop = git(subject, ["rev-parse", "--show-toplevel"]).trim()
+	} catch {
+		return false
+	}
+	return subjectTop === active
+}
+
 function main(): number {
 	const subject = parseSubject(process.argv.slice(2))
 	if (subject.length === 0) {
 		console.log("CANONICAL_ORACLE_DRIVER=REFUSED_NO_EXPLICIT_SUBJECT")
 		console.log("reason=--subject is mandatory; the operator checkout is never the implicit subject")
+		return 2
+	}
+	// F136: an explicit path to the ACTIVE checkout is still not an OWNED subject.
+	if (isOperatorCheckout(subject)) {
+		console.log("CANONICAL_ORACLE_DRIVER=REFUSED_OPERATOR_CHECKOUT_AS_SUBJECT")
+		console.log("reason=the driver mutates its subject; pass a disposable clone or worktree, never the active checkout")
 		return 2
 	}
 	const head = git(subject, ["rev-parse", "HEAD"]).trim()

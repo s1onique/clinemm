@@ -1,0 +1,100 @@
+{
+  "actId": "ACT-CLINEMM-DEV-02C-04-C5",
+  "parentAct": "ACT-CLINEMM-DEV-02C-04-C4",
+  "rootAct": "ACT-CLINEMM-DEV-02C-04",
+  "epicId": "EPIC-CLINEMM-DETERMINISTIC-ENGINEERING-VERIFICATION-01",
+  "phase": "FINAL_SOURCE_QUALIFICATION",
+  "entry": {
+    "head": "6cf47b1bd0fcfed3f746daa466303f05da02bcc6",
+    "tree": "1476e4cf8aa38befd5732adc067b87d504f5e104",
+    "matchesExpected": true,
+    "worktreeClean": true,
+    "protectedStashesConserved": ["daf01-wip", "durable-job-observation-01-correction-02"],
+    "historyRewritten": false
+  },
+  "toolchain": {
+    "bun": "1.3.14 (/opt/homebrew/bin/bun)",
+    "node": "v26.0.0 (/opt/homebrew/bin/node)",
+    "note": "bun/node exist but are absent from the non-interactive PATH; exporting PATH makes both available. This is NOT a D5 environment halt.",
+    "testInvocation": "cd apps/vscode && bun node_modules/vitest/vitest.mjs run --config vitest.config.ts <file> (one fresh process per file)"
+  },
+  "w1_dev02c01_diagnosis": {
+    "fixture": "apps/vscode/src/sdk/__tests__/task-work-ledger.dev02c01.ordinary-product-verification.test.ts",
+    "entryFailureReproduced": false,
+    "entryFailureClassification": "NOT_REPRODUCED_GREEN_AT_ENTRY",
+    "observedPopulation": "4/4 PASS (exit 0, 52423ms)",
+    "reportedFailingTest": "verifies BOTH obligations in ONE session with two independent bound receipts",
+    "reportedFailingTestObserved": "PASS (51953ms)",
+    "positiveJourneyEvidence": {
+      "hygieneReceipt": "executable-evidence:cmd_mxouhia5w5gtuxas",
+      "typecheckReceipt": "executable-evidence:cmd_mxouhitypiz36tu2",
+      "verifiedCount": 2,
+      "mandatoryOutstanding": ["root"]
+    },
+    "causeOfDiscrepancy": "The predecessor's integrated driver correction plus generated-kernel freshness recovery already restored this fixture at the exact entry identity. The Elm kernel compiles fresh at test time (stderr: 'Compiled in DEV mode').",
+    "correctionApplied": "none required - no source defect was demonstrated",
+    "negativeControlRetained": true
+  },
+  "w2_single_session_failure_recovery": {
+    "witnessFile": "apps/vscode/src/sdk/__tests__/task-work-ledger.dev02c04c5.single-session-failure-recovery.test.ts",
+    "result": "PASS (1 test, 130474ms, exit 0)",
+    "targetSessionCount": 1,
+    "targetSessionId": "dev02c04c5-target-session",
+    "disposableSubject": {
+      "mechanism": "git clone --depth 1 file://<operator-checkout> verified to reproduce ENTRY HEAD/TREE",
+      "ownership": "explicit - created, verified and removed by the witness (afterEach); never inferred from a path prefix",
+      "operatorCheckoutMutated": false,
+      "linkedReadOnlyArtifacts": "24 workspace node_modules + sdk/packages/*/dist (gitignored build outputs)",
+      "whyLinked": "a bare clone makes tsc fail with an unrelated TS2307 (src/sdk/w-carrier-runtime-trace-bridge.ts) before the webview project is evaluated; the ACT forbids an unrelated diagnostic as a negative control"
+    },
+    "p04": {
+      "erroneousSubject": "7f5206e8bb44f18c22d19e0b0dadc9009dc5ec09",
+      "authorizedPredicate": "extension-typecheck",
+      "argv": ["run", "check-types"],
+      "cwdRelative": "apps/vscode",
+      "predicateOutcome": "fail",
+      "modelVisibleVerdict": "unverified",
+      "modelVisibleCause": "fail",
+      "modelVisibleFields": ["cause", "receiptId", "verdict"],
+      "receiptId": "executable-evidence:cmd_mxov1q98uy80v5fa",
+      "verifiedSettlement": false,
+      "mandatoryOutstandingAfter": ["root", "extension-typecheck"],
+      "trustedPolicyUnchanged": true,
+      "policyConservationBasis": "byte digest of all six authorized verification policy files compared across the experiment",
+      "intendedCompilerDiagnostic": "src/main.tsx(13,14): error TS2322: Type 'number' is not assignable to type 'string'.",
+      "diagnosticCaptureTermination": "exited(2)",
+      "diagnosticLineCount": 1,
+      "unrelatedDiagnosticExcluded": true
+    },
+    "prematureCompletion": {
+      "operation": "coordinator.evaluateCompletion()",
+      "effect": "not_persisted",
+      "effectIsHold": true,
+      "causalReason": "the mandatory executable obligation extension-typecheck remained outstanding",
+      "inferredFromItemStateAlone": false
+    },
+    "p07": {
+      "repairedSubject": "edee52ca46276a545c62f02e10bc93544a01281f",
+      "repairScope": "only apps/vscode/webview-ui/src/main.tsx (the erroneous implementation)",
+      "verificationPolicyConserved": true,
+      "originalPredicateAuthorityConserved": true,
+      "freshReceiptId": "executable-evidence:cmd_mxov3hlagu82sga3",
+      "receiptDiffersFromP04": true,
+      "verdict": "verified",
+      "verifiedSettlement": true,
+      "currentEvidenceApplicability": "applicable",
+      "verifiedCount": 2,
+      "mandatoryOutstanding": ["root"]
+    },
+    "supportingBehavioursMeasured": {
+      "reRequestOfSettledObligation": "REFUSED {ok:false, disposition:'refused', reason:'item_not_eligible:repository-hygiene'} with no new verification block",
+      "consequence": "current applicability must be read from the kernel projection, not from a historical status label"
+    },
+    "taskLevelQualification": {
+      "requirement": "executable_qualification_required",
+      "authorityOutcome": null,
+      "finalEffect": "not_persisted",
+      "honestResidual": "this session's task-level LOCAL qualification contract is not recorded for the disposable workspace root, so qualification authority was NOT established here. The witness asserts the measured hold instead of fabricating authority. The task-level qualification + authorize_parent_completion composition is reused from the incumbent task-work-ledger.dev02c03.ordinary-completion.test.ts witness."
+    }
+  }
+}

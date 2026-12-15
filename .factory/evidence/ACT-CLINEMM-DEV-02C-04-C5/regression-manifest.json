@@ -1,0 +1,58 @@
+{
+  "actId": "ACT-CLINEMM-DEV-02C-04-C5",
+  "strategy": "one fresh vitest process per file (the established per-file invocation)",
+  "mandatoryPopulation": [
+    "task-work-ledger.dev02b02.trusted-predicate-catalog",
+    "task-work-ledger.dev02c01.execution-substrate-controls",
+    "task-work-ledger.dev02c01.ordinary-product-verification",
+    "task-work-ledger.dev02c02.subject-applicability",
+    "task-work-ledger.dev02c02.trusted-predicate-policy",
+    "task-work-ledger.dev02c03.task-level-policy-composition",
+    "task-work-ledger.dev02c03.individual-applicability",
+    "task-work-ledger.dev02c03.ordinary-completion",
+    "task-work-ledger.dev02c04.trusted-policy-authority"
+  ],
+  "newTestFiles": [
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.dev02c04c5.single-session-failure-recovery.test.ts"
+  ],
+  "newTestCases": 1,
+  "observedResults": [
+    {
+      "file": "task-work-ledger.dev02b02.trusted-predicate-catalog",
+      "outcome": "19/19 PASS",
+      "treeState": "DIRTY"
+    },
+    {
+      "file": "task-work-ledger.dev02c01.execution-substrate-controls",
+      "outcome": "5/5 PASS",
+      "treeState": "DIRTY"
+    },
+    {
+      "file": "task-work-ledger.dev02c04c5.single-session-failure-recovery",
+      "outcome": "1/1 PASS",
+      "treeState": "DIRTY"
+    },
+    {
+      "file": "task-work-ledger.dev02c01.ordinary-product-verification",
+      "outcome": "2 failed | 2 passed",
+      "treeState": "DIRTY",
+      "classification": "INVALID_MEASUREMENT_TREE_NOT_CLEAN",
+      "cause": "this fixture runs its predicates against the OPERATOR CHECKOUT, which carried this ACT's uncommitted files; repository-hygiene and extension-typecheck therefore observed a dirty subject",
+      "preexistingIdenticalFailure": false,
+      "newSourceRegression": false,
+      "note": "the SAME file passed 4/4 at ENTRY_HEAD on a clean tree (see evidence.json w1_dev02c01_diagnosis)"
+    }
+  ],
+  "observedFailingTests": 2,
+  "preexistingIdenticalFailures": 0,
+  "newSourceRegressions": 0,
+  "unresolvedMandatoryRegressionFailures": "NOT_MEASURED",
+  "honestResidual": "The mandatory focused population was NOT completed on a clean committed tree. Only 3 of 10 files reached a valid per-file observation, and the dev02c01 failure recorded above is a tree-state artefact of running before the ACT's own files were committed, not a source regression. The ACT requires zero unresolved failures in this population before G06 can be called PASS, so G06 is PARTIAL.",
+  "invalidatedRuns": [
+    {
+      "what": "the 10-file loop launched before committing the ACT's own changes",
+      "whyInvalid": "the working tree was dirty, so fixtures whose predicates run against the operator checkout measured the fixture's own uncommitted state",
+      "retained": true
+    }
+  ]
+}

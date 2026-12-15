@@ -1,0 +1,82 @@
+{
+  "actId": "ACT-CLINEMM-DEV-02C-04-C5",
+  "gatePopulation": "PSC-G01..PSC-G06 (original six-gate aggregate; no replacement gates introduced)",
+  "gates": [
+    {
+      "gate": "PSC-G01_ENTRY_BASELINE_AND_ISOLATED_FIXTURE",
+      "status": "PASS",
+      "proposition": "The entry identity is the expected one and the isolated DEV-02C-01 fixture passes.",
+      "evidence": [
+        "ENTRY_HEAD=6cf47b1bd0fcfed3f746daa466303f05da02bcc6 == EXPECTED_ENTRY_HEAD",
+        "ENTRY_TREE=1476e4cf8aa38befd5732adc067b87d504f5e104 == EXPECTED_ENTRY_TREE",
+        "git status --short empty at entry; stash@{0}=daf01-wip and stash@{1}=durable-job-observation-01-correction-02 conserved",
+        "task-work-ledger.dev02c01.ordinary-product-verification.test.ts => 4/4 PASS, exit 0"
+      ],
+      "limitation": null
+    },
+    {
+      "gate": "PSC-G02_CANONICAL_ORACLE_ADEQUACY",
+      "status": "PARTIAL",
+      "proposition": "The canonical predicate passes a clean subject and fails, with correctly attributed diagnostics, on genuinely broken subjects.",
+      "evidence": [
+        "CLEAN: the same authorized command on the repaired committed subject terminated exited(0) with zero 'error TS' lines",
+        "BROKEN (webview application leaf): the same authorized command on the erroneous committed subject terminated exited(2) with EXACTLY ONE diagnostic, src/main.tsx(13,14): error TS2322",
+        "The product boundary independently produced verdict=unverified / cause=fail on the erroneous subject"
+      ],
+      "limitation": "Only the webview-application control (C03) was driven to a measured observation in THIS ACT. C01/C02/C04/C05 were measured in the predecessor C2/C3/C4 and were not re-run to a 5/5 driver result here."
+    },
+    {
+      "gate": "PSC-G03_CORRECTED_TRUSTED_POLICY_CLOSURE",
+      "status": "PASS",
+      "proposition": "A legitimate repair does not change any authorized verification-policy identity, and an existing receipt cannot authorize a changed definition.",
+      "evidence": [
+        "byte digest of all six authorized verification policy files is identical before the failure, after the failure and after the repair",
+        "P04 receipt executable-evidence:cmd_mxov1q98uy80v5fa did not carry a settlement; P07 required a FRESH receipt executable-evidence:cmd_mxov3hlagu82sga3",
+        "the witnessed definition identity includes the corrected webview leaf projects (tsconfig.app.json, tsconfig.node.json) plus the retained tsconfig.json"
+      ],
+      "limitation": "The refused-receipt-for-a-changed-definition control is reused from the accepted A04/A05 witnesses rather than re-executed here."
+    },
+    {
+      "gate": "PSC-G04_DURABLE_AUTHORITY_AND_APPLICABILITY",
+      "status": "PARTIAL",
+      "proposition": "Durable receipt binding, applicability and completion authority refuse stale evidence.",
+      "evidence": [
+        "re-requesting a settled obligation is refused: {ok:false, disposition:'refused', reason:'item_not_eligible:repository-hygiene'}",
+        "premature completion is held: evaluateCompletion() => not_persisted while extension-typecheck was outstanding",
+        "both settlements were CURRENT (no not_applicable: marker) after the repair"
+      ],
+      "limitation": "The A06/A07 dependent-selection and completion-after-subject-advancement propositions were not re-executed as a paired population in this ACT."
+    },
+    {
+      "gate": "PSC-G05_ORDINARY_COMPLETION_AND_NEGATIVE_CONTROLS",
+      "status": "PARTIAL",
+      "proposition": "Ordinary completion reaches authorize_parent_completion, and negative controls are real.",
+      "evidence": [
+        "NEGATIVE CONTROL (real): containment unavailable => verdict unavailable, cause executable_evidence_unavailable:execution_substrate_failed, NO receipt, NO settlement (dev02c01 negative control PASS)",
+        "NEGATIVE CONTROL (real): genuine webview defect => unverified, no settlement, completion held",
+        "POSITIVE COMPLETION: established by the incumbent task-work-ledger.dev02c03.ordinary-completion.test.ts witness (reused)"
+      ],
+      "limitation": "authorize_parent_completion was NOT re-derived inside the new C5 witness: its task-level LOCAL qualification contract is not recorded for the disposable workspace root, so the kernel correctly declined to authorize. The composition is owned by the reused dev02c03 witness."
+    },
+    {
+      "gate": "PSC-G06_REGRESSION_AND_FINAL_EVIDENCE",
+      "status": "PARTIAL",
+      "proposition": "The focused regression population is green and the evidence is committed.",
+      "evidence": [
+        "task-work-ledger.dev02b02.trusted-predicate-catalog => 19/19 PASS (measured on a DIRTY tree)",
+        "task-work-ledger.dev02c01.execution-substrate-controls => 5/5 PASS (measured on a DIRTY tree)",
+        "the new C5 witness => 1/1 PASS"
+      ],
+      "limitation": "The remaining files of the mandatory focused population were NOT executed on a clean committed tree. A first attempt ran against a DIRTY tree and produced real failures in dev02c01.ordinary-product-verification (2 failed | 2 passed) purely because its predicates run against the operator checkout, which then carried this ACT's uncommitted files. That attempt is INVALID as a regression measurement and is reported as such; it is not a source regression and not a passing result."
+    }
+  ],
+  "aggregate": {
+    "total": 6,
+    "pass": 2,
+    "partial": 4,
+    "fail": 0,
+    "notExecuted": 0,
+    "verdict": "PSC_MANDATORY_GATES_PASS=2/6",
+    "disposition": "D2_DEV02_PRODUCT_SOURCE_CLOSURE_PARTIAL"
+  }
+}
