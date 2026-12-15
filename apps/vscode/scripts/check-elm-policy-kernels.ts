@@ -70,8 +70,9 @@
  *   2 — the check itself could not run (infrastructure failure).
  */
 import { createHash } from "node:crypto"
-import { existsSync, readFileSync, statSync } from "node:fs"
+import { existsSync, readFileSync, realpathSync, statSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
+import { fileURLToPath } from "node:url"
 
 /**
  * The Elm policy kernels, by directory name under `apps/vscode/elm/`.
@@ -172,8 +173,32 @@ function inspectKernel(appsVscodeRoot: string, kernel: ElmPolicyKernel): KernelD
 	return undefined
 }
 
+/**
+ * ACT-CLINEMM-DEV-02C-04-C6 (W2.1 / F129) — THE PROVENANCE SCRIPT RESOLVES ITS
+ * OWN REAL LOCATION, AND IT PUBLISHES THE DIGESTS IT VERIFIED.
+ *
+ * The predecessor derived `appsVscodeRoot` from
+ * `new URL(import.meta.url).pathname`. That is wrong twice over:
+ *
+ *   1. `pathname` is a URL component, not a filesystem path — it is
+ *      percent-encoded, so any checkout whose path contains a space or a
+ *      non-ASCII character resolves to a nonexistent directory;
+ *   2. it is NOT symlink-resolved, so invoking this script through a symlink
+ *      (a supported, ordinary invocation) anchors the check at the SYMLINK's
+ *      directory instead of the script's real one. Every kernel then appears
+ *      `missing_bundle` and a HEALTHY tree is reported as defective — a false
+ *      negative on the provenance authority that gates qualification.
+ *
+ * `fileURLToPath` + `realpathSync` fixes both: the anchor is the script's REAL
+ * directory, whatever path was used to reach it.
+ *
+ * ON SUCCESS the verified artifact digest of every kernel is PUBLISHED, so the
+ * provenance claim is carried by an observed value rather than by the absence
+ * of a defect. Refusal (exit 1) and infrastructure failure (exit 2) are
+ * unchanged.
+ */
 function main(): number {
-	const appsVscodeRoot = resolve(dirname(new URL(import.meta.url).pathname), "..")
+	const appsVscodeRoot = resolve(dirname(realpathSync(fileURLToPath(import.meta.url))), "..")
 	const defects: KernelDefect[] = []
 
 	for (const kernel of ELM_POLICY_KERNELS) {
@@ -185,6 +210,12 @@ function main(): number {
 
 	if (defects.length === 0) {
 		console.log(`Elm policy kernels: OK (${ELM_POLICY_KERNELS.length} kernels present and hash-verified)`)
+		for (const kernel of ELM_POLICY_KERNELS) {
+			const artifact = sha256OfFile(join(appsVscodeRoot, "elm", kernel, "vendor", `${kernel}.js`))
+			console.log(`elm_policy_kernel=${kernel} artifact_sha256=${artifact}`)
+		}
+		console.log(`ELM_POLICY_KERNEL_PROVENANCE=PUBLISHED kernels=${ELM_POLICY_KERNELS.length}`)
+		console.log(`ELM_POLICY_KERNEL_ROOT=${appsVscodeRoot}`)
 		return 0
 	}
 

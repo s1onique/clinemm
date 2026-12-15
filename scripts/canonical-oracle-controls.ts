@@ -46,8 +46,9 @@
  */
 
 import { execFileSync, spawnSync } from "node:child_process"
-import { appendFileSync } from "node:fs"
-import { join } from "node:path"
+import { appendFileSync, realpathSync } from "node:fs"
+import { dirname, join, resolve } from "node:path"
+import { fileURLToPath } from "node:url"
 
 /** A control: whether the subject is mutated, and what the gate must say. */
 interface Control {
@@ -219,28 +220,63 @@ function evaluate(control: Control, observed: GateObservation): { passed: boolea
  * this repository, so a symlinked or differently-spelled path to the same tree
  * is refused too. A disposable subject (a clone or a worktree that is not this
  * checkout) is admitted.
+ *
+ * ACT-CLINEMM-DEV-02C-04-C6 (W2.2 / F151) — THE OWNERSHIP CONTEXT IS NOT THE
+ * INVOCATION CWD.
+ *
+ * The C5 form of this guard ran `git rev-parse --show-toplevel` with NO `-C`,
+ * so it resolved the "operator checkout" from whatever directory the driver
+ * happened to be STARTED in. That is a fail-open in one direction and a
+ * false refusal in the other:
+ *
+ *   - started from ANY foreign directory (a disposable clone, a shell that
+ *     happens to sit somewhere else) the operator checkout was reported to be
+ *     that directory, so a `--subject` naming the REAL active checkout was
+ *     ADMITTED and mutated — the protection was bypassed by the CWD alone;
+ *   - started from inside a disposable clone, that clone was reported to be the
+ *     "operator checkout" and was REFUSED — an owned disposable subject denied.
+ *
+ * The authoritative context is the DRIVER'S OWN location (an explicit, CWD-
+ * independent anchor), and both sides are normalized through the real
+ * filesystem, so a symlink alias cannot dodge the comparison. When the context
+ * cannot be established the driver FAILS CLOSED and mutates nothing.
  */
-function operatorCheckoutTopLevel(): string {
+const DRIVER_DIRECTORY = dirname(fileURLToPath(import.meta.url))
+
+/** The real filesystem identity of a path, so an alias cannot dodge the guard. */
+function canonicalIdentity(target: string): string {
 	try {
-		return execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim()
+		return realpathSync(target)
 	} catch {
-		return ""
+		return resolve(target)
 	}
 }
 
-function isOperatorCheckout(subject: string): boolean {
-	const active = operatorCheckoutTopLevel()
-	if (active.length === 0) return false
-	let subjectTop = ""
+/** The operator/source checkout, derived from the DRIVER — never from the CWD. */
+function operatorCheckoutTopLevel(): string | null {
+	try {
+		const top = execFileSync("git", ["-C", DRIVER_DIRECTORY, "rev-parse", "--show-toplevel"], {
+			encoding: "utf8",
+		}).trim()
+		if (top.length === 0) return null
+		return canonicalIdentity(top)
+	} catch {
+		return null
+	}
+}
+
+/** The subject's own git top level, normalized, or `null` when it is not a repository. */
+function subjectTopLevel(subject: string): string | null {
 	try {
 		// NOTE: the module-level `git()` helper does NOT trim, so the comparison
 		// must normalize both sides or a trailing newline makes every subject look
 		// "not the operator checkout".
-		subjectTop = git(subject, ["rev-parse", "--show-toplevel"]).trim()
+		const top = git(subject, ["rev-parse", "--show-toplevel"]).trim()
+		if (top.length === 0) return null
+		return canonicalIdentity(top)
 	} catch {
-		return false
+		return null
 	}
-	return subjectTop === active
 }
 
 function main(): number {
@@ -250,8 +286,25 @@ function main(): number {
 		console.log("reason=--subject is mandatory; the operator checkout is never the implicit subject")
 		return 2
 	}
+	// F151: the ownership CONTEXT must be established explicitly. If the driver
+	// cannot determine which checkout it protects, it mutates nothing.
+	const operator = operatorCheckoutTopLevel()
+	if (operator === null) {
+		console.log("CANONICAL_ORACLE_DRIVER=REFUSED_NO_OWNERSHIP_CONTEXT")
+		console.log(
+			"reason=the driver could not establish the authoritative operator checkout identity; refusing to mutate any subject",
+		)
+		return 2
+	}
+	const subjectTop = subjectTopLevel(subject)
+	if (subjectTop === null) {
+		console.log("CANONICAL_ORACLE_DRIVER=REFUSED_UNRECOGNIZED_SUBJECT")
+		console.log(`reason=--subject does not resolve to a git working tree: ${subject}`)
+		return 2
+	}
 	// F136: an explicit path to the ACTIVE checkout is still not an OWNED subject.
-	if (isOperatorCheckout(subject)) {
+	// The comparison is on REAL filesystem identities, so an alias is refused too.
+	if (subjectTop === operator) {
 		console.log("CANONICAL_ORACLE_DRIVER=REFUSED_OPERATOR_CHECKOUT_AS_SUBJECT")
 		console.log("reason=the driver mutates its subject; pass a disposable clone or worktree, never the active checkout")
 		return 2
