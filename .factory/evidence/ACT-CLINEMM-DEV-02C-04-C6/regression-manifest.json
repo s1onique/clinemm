@@ -1,0 +1,48 @@
+{
+  "actId": "ACT-CLINEMM-DEV-02C-04-C6",
+  "subjectCommit": "f5061fb4e8cdda5a1fba1b72ff10edf4c9f299a2",
+  "subjectTree": "10cda2f14f7a348023fc080cfd1cc0fd51c8dd51",
+  "subjectCleanBeforeRun": true,
+  "invocation": "cd apps/vscode && bun x vitest run --no-file-parallelism <files>  (one worker per file, sequential)",
+  "corePopulation": [
+    { "file": "task-work-ledger.dev02b02.trusted-predicate-catalog.test.ts", "tests": 19, "failed": 0, "result": "PASS" },
+    { "file": "task-work-ledger.dev02c01.execution-substrate-controls.test.ts", "tests": 5, "failed": 0, "result": "PASS" },
+    { "file": "task-work-ledger.dev02c01.ordinary-product-verification.test.ts", "tests": 4, "failed": 1, "result": "FAIL", "failure": "extension-typecheck verdict=unverified, cause=fail (DEV02C01_FINAL_POPULATION=3/4)" },
+    { "file": "task-work-ledger.dev02c02.subject-applicability.test.ts", "tests": 3, "failed": 0, "result": "PASS" },
+    { "file": "task-work-ledger.dev02c02.trusted-predicate-policy.test.ts", "tests": 4, "failed": 0, "result": "PASS" },
+    { "file": "task-work-ledger.dev02c03.task-level-policy-composition.test.ts", "tests": 3, "failed": 0, "result": "PASS" },
+    { "file": "task-work-ledger.dev02c03.individual-applicability.test.ts", "tests": 3, "failed": 0, "result": "PASS" },
+    { "file": "task-work-ledger.dev02c03.ordinary-completion.test.ts", "tests": 1, "failed": 0, "result": "PASS" },
+    { "file": "task-work-ledger.dev02c04.trusted-policy-authority.test.ts", "tests": 3, "failed": 0, "result": "PASS" },
+    { "file": "task-work-ledger.dev02c04c5.single-session-failure-recovery.test.ts", "tests": 1, "failed": 0, "result": "PASS", "note": "the completed W1 witness: authorize_parent_completion with the semantic root attested" }
+  ],
+  "additionalToolWitnesses": [
+    { "file": "task-work-ledger.dev02c04c6.provenance-and-oracle-driver-protection.test.ts", "tests": 4, "failed": 0, "result": "PASS", "covers": ["F129", "F136", "F151"] }
+  ],
+  "canonicalGate": { "command": "cd apps/vscode && bun run check-types", "exitStatus": 0, "result": "PASS" },
+  "canonicalOracleDriver": {
+    "command": "bun scripts/canonical-oracle-controls.ts --subject <admitted disposable clone>",
+    "controls": 5,
+    "passed": 5,
+    "result": "5/5",
+    "fixtureResidue": "none",
+    "subjectTreeConserved": true
+  },
+  "totals": {
+    "coreFiles": 10,
+    "coreFilesPassed": 9,
+    "coreFilesFailed": 1,
+    "filesExecuted": 11,
+    "filesPassed": 10,
+    "testsPassed": 49,
+    "testsFailed": 1,
+    "additionalAuthorityWitnesses": 0,
+    "additionalToolWitnesses": 1,
+    "unresolvedMandatoryFailures": 1,
+    "newSourceRegressions": 0
+  },
+  "notRun": {
+    "broadRegressionPopulation": "206-file population deliberately not run",
+    "historicalRoster": "the historical 29-suite roster was not recovered"
+  }
+}

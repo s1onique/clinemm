@@ -1,0 +1,95 @@
+{
+  "actId": "ACT-CLINEMM-DEV-02C-04-C6",
+  "sourceTestCommit": "f5061fb4e8cdda5a1fba1b72ff10edf4c9f299a2",
+  "sourceTestTree": "10cda2f14f7a348023fc080cfd1cc0fd51c8dd51",
+  "gates": [
+    {
+      "id": "PSC-G01_ENTRY_BASELINE_AND_ISOLATED_FIXTURE",
+      "status": "PASS",
+      "basis": "CURRENTLY_EXECUTED",
+      "propositions": [
+        "entry HEAD 6b4aa5e5… and tree 631ba5a3… were verified before any change",
+        "the tracked worktree was clean at entry and every protected stash was conserved",
+        "the W1 witness creates and OWNS a disposable committed subject, verifies that it reproduces the provider HEAD/TREE, and refuses it otherwise",
+        "the operator checkout HEAD was re-verified unchanged at the end of the journey"
+      ],
+      "evidenceRefs": ["evidence.json#entry", "evidence.json#w1_completionWitnessClosure", "/tmp/c5-run5.log"]
+    },
+    {
+      "id": "PSC-G02_CANONICAL_ORACLE_ADEQUACY",
+      "status": "PASS",
+      "basis": "CURRENTLY_EXECUTED",
+      "propositions": [
+        "the canonical extension gate `cd apps/vscode && bun run check-types` exits zero on the committed subject",
+        "the permanent five-control canonical oracle driver passes 5/5 on an ADMITTED disposable subject",
+        "each control is attribution-checked: the injected extension, webview-application and webview-node-tooling defects each produce exactly one correctly attributed TS2322",
+        "the subject tree is conserved and the fixture leaves no residue"
+      ],
+      "evidenceRefs": ["/tmp/c6-checktypes.log", "/tmp/c6-oracle-driver2.log", "evidence.json#finalQualification"]
+    },
+    {
+      "id": "PSC-G03_CORRECTED_TRUSTED_POLICY_CLOSURE",
+      "status": "PASS",
+      "basis": "RECONCILED_FROM_PREDECESSOR_PLUS_CURRENT_TOOL_WITNESS",
+      "propositions": [
+        "the trusted verification-policy closure (package.json dispatch plus every evaluated compiler project) is unchanged by this ACT",
+        "the corrected webview leaf dispatch remains the authorized policy input set",
+        "policy substitution witnesses A01/A02 remain applicable because the relevant implementation is unchanged",
+        "the generated-kernel provenance admission passes and publishes verified digest identities through BOTH ordinary and symlinked invocation"
+      ],
+      "evidenceRefs": [".factory/evidence/ACT-CLINEMM-DEV-02C-04-C4/evidence.json", "evidence.json#w2_boundedToolingRequirements.f129", "/tmp/c6-toolwitness2.log"]
+    },
+    {
+      "id": "PSC-G04_DURABLE_AUTHORITY_AND_APPLICABILITY",
+      "status": "PASS",
+      "basis": "CURRENTLY_EXECUTED",
+      "propositions": [
+        "two genuinely bound, distinct receipts were produced by real child processes",
+        "both settlements are CURRENTLY applicable on the repaired subject, read from the kernel's typed qualificationApplicability mark and the typed applicability-lapse authority",
+        "the repair commit advanced the subject, so the stale settlement was marked not_applicable:subject_advanced and then RE-EARNED by a fresh execution rather than reused",
+        "the original committed predicate identity is conserved across the repair"
+      ],
+      "evidenceRefs": ["evidence.json#w1_completionWitnessClosure.f150", "/tmp/c5-run5.log"]
+    },
+    {
+      "id": "PSC-G05_ORDINARY_COMPLETION_AND_NEGATIVE_CONTROLS",
+      "status": "PASS",
+      "basis": "CURRENTLY_EXECUTED",
+      "propositions": [
+        "a genuine product-path failure produced the intended single diagnostic with verdict unverified, cause fail, no verified settlement and an unchanged trusted policy",
+        "the completion authority actually HELD, and the hold named the outstanding mandatory extension-typecheck obligation",
+        "a legitimate repair in the same session produced a fresh bound receipt and a currently applicable settlement",
+        "independent task-level qualification was produced and consumed through the incumbent completion gate, the semantic root was attested, and the kernel committed authorize_parent_completion with mandatory outstanding = 0"
+      ],
+      "evidenceRefs": ["evidence.json#w1_completionWitnessClosure", "/tmp/c5-run5.log"]
+    },
+    {
+      "id": "PSC-G06_REGRESSION_AND_FINAL_EVIDENCE",
+      "status": "FAIL",
+      "basis": "CURRENTLY_EXECUTED",
+      "propositions": [
+        "the final population was executed on a CLEAN committed subject (f5061fb4…) — satisfied",
+        "the canonical extension gate passed — satisfied",
+        "the tool witnesses (F129 and F136/F151) passed 4/4 — satisfied",
+        "the mandatory core population was required to pass in full — NOT satisfied: 10/11 files, 49/50 tests",
+        "the original DEV02C01 suite was required to pass 4/4 — NOT satisfied: 3/4"
+      ],
+      "failureResidual": {
+        "file": "task-work-ledger.dev02c01.ordinary-product-verification.test.ts",
+        "test": "verifies BOTH obligations in ONE session with two independent bound receipts",
+        "observed": "extension-typecheck verdict=unverified, cause=fail, receipt executable-evidence:cmd_mxowzxfl8asfc5rn",
+        "causeEstablished": false,
+        "discriminators": "the canonical gate passes; the predicate harness passes standalone in the plain environment, in the fixture's exact environment, and with an inherited vitest worker identity; the harness oracle is self-contained"
+      },
+      "evidenceRefs": ["/tmp/c6-final-population2.log", "/tmp/c6-dev02c01-alone.log", "/tmp/c6-dev02c01-defaultpool.log", "evidence.json#residual"]
+    }
+  ],
+  "totals": { "gates": 6, "pass": 5, "fail": 1, "partial": 0, "notExecuted": 0, "derivedFromActualEvidence": true },
+  "validation": {
+    "gateIdentitiesMatchOriginalSix": true,
+    "everyGateCarriesEvidenceRefs": true,
+    "arithmeticConsistent": true,
+    "substantiveValidityNote": "PASS is claimed only where the propositions were currently executed or reconciled against an unchanged relevant implementation; PSC-G06 is FAIL because a mandatory population requirement was measured and not met, and no causal classification was invented for it",
+    "d1RequiresAllSixPass": "NOT MET (5/6) => disposition D2_DEV02_PRODUCT_SOURCE_CLOSURE_PARTIAL"
+  }
+}

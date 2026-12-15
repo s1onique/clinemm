@@ -1,0 +1,217 @@
+{
+  "actId": "ACT-CLINEMM-DEV-02C-04-C6",
+  "parentAct": "ACT-CLINEMM-DEV-02C-04-C5",
+  "rootAct": "ACT-CLINEMM-DEV-02C-04",
+  "epicId": "EPIC-CLINEMM-DETERMINISTIC-ENGINEERING-VERIFICATION-01",
+  "phase": "FINAL_SOURCE_QUALIFICATION",
+  "mode": "STRICT_RESIDUAL_CLOSURE",
+  "disposition": "D2_DEV02_PRODUCT_SOURCE_CLOSURE_PARTIAL",
+  "entry": {
+    "head": "6b4aa5e556fff9e0beef00903caed3ff939e85ed",
+    "tree": "631ba5a3c90eb009d30b1e1eb813930dc786f9de",
+    "trackedWorktreeClean": true,
+    "protectedStashes": [
+      "stash@{0}: On main: daf01-wip",
+      "stash@{1}: WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02"
+    ],
+    "entryIdentityReproduced": true
+  },
+  "sourceTest": {
+    "commit": "f5061fb4e8cdda5a1fba1b72ff10edf4c9f299a2",
+    "tree": "10cda2f14f7a348023fc080cfd1cc0fd51c8dd51",
+    "supersededCommit": "b94746873b28d6c8e5dff980de94c92263c97bb1",
+    "reasonForSupersession": "the first committed subject carried a demonstrated type defect in the new witness (TS2345: the evidence-reference helper was typed string|undefined while receipt identities are unknown); the canonical gate failed on it, so it was corrected and committed BEFORE any final gate was repeated",
+    "trackedWorktreeClean": true
+  },
+  "w1_completionWitnessClosure": {
+    "permanentTest": "apps/vscode/src/sdk/__tests__/task-work-ledger.dev02c04c5.single-session-failure-recovery.test.ts",
+    "newIndependentOrdinaryJourneyCreated": false,
+    "f147": {
+      "causalClassification": "FIXTURE_OMITTED_INCUMBENT_QUALIFICATION_SEQUENCE",
+      "productionCorrection": "NONE",
+      "incumbentSequenceObserved": "taskWorkLedgerCompletionGate(sessionId) -> attest_completion(root) -> evaluateCompletion()",
+      "predecessorDefect": "the C5 witness invoked coordinator.evaluateCompletion() directly, so the task-level qualification was never produced/consumed and the semantic root was never settled",
+      "discriminationMethod": "compare with the successful incumbent task-work-ledger.dev02c03.ordinary-completion.test.ts, then invoke the omitted incumbent operations on the SAME disposable subject",
+      "contractDeclaration": "executable_qualification_required",
+      "contractBinding": "task-qualification requirement committed on the target session model",
+      "gateInvocation": "taskWorkLedgerCompletionGate",
+      "producerInvocation": "clinemm.task-work-ledger.local-working-copy.v1",
+      "evidenceConsumption": "kernel transition consume_verification / record_qualification_evidence (no injected authority, no fabricated receipt)",
+      "semanticRootSettlement": "attested",
+      "contractWorkspaceRoot": "the disposable committed subject created by the fixture (verified to reproduce the provider HEAD/TREE, refused otherwise)",
+      "qualificationAuthority": {
+        "predicateId": "repository-hygiene",
+        "predicateDefinitionDigest": "sha256:79e53c5186af0174e04efea383483a275ca0f2053cb190180dcd44f7ddb24520",
+        "subjectDigest": "sha256:d6cefee01dd7686aaa446cf1de8a1d4d533f21e3d115ab508558530f3fc0e50f",
+        "oracleDigest": "local-working-copy",
+        "invocationId": "cmd_mxowocl8zwxs64lv",
+        "outcome": "pass"
+      }
+    },
+    "f148": {
+      "prematureKernelEffect": "not_persisted",
+      "prematureCausalReason": "[TASK WORK LEDGER] Completion is HELD (hold_parent_completion). The durable ledger still owes work: verified=1 attested=0 outstanding=2 blocked=0. Remaining mandatory work: root; extension-typecheck.",
+      "causalIsolation": "repository-hygiene was already verified on the same subject, so the only outstanding COMMITTED EXECUTABLE obligation named by the kernel projection and by the runtime gate was extension-typecheck",
+      "positiveCompletionEffect": "authorize_parent_completion"
+    },
+    "f149": {
+      "sessionId": "dev02c04c5-target-session",
+      "erroneousSubject": "4b107d28b559fbd07598d1a73f0e8eab4c1313f0",
+      "repairedSubject": "10b7e19e482db128268a7ff30856d7c9c431b0c9",
+      "p04CommandJobId": "cmd_mxowls5m4aewv6pz",
+      "p04ReceiptId": "executable-evidence:cmd_mxowls5m4aewv6pz",
+      "jobResolution": "host.getCommandJobManager().status({ jobId derived from the receipt identity, waitMs: 5000 })",
+      "jobTermination": "exited",
+      "jobExitStatus": 2,
+      "compilerDiagnostic": "src/main.tsx(13,14): error TS2322: Type 'number' is not assignable to type 'string'.",
+      "diagnosticCount": 1,
+      "modelVisibleVerdict": "unverified",
+      "modelVisibleCause": "fail",
+      "verifiedSettlement": false,
+      "trustedPolicyUnchanged": true,
+      "sameExecutionEstablished": "the diagnostic was read from THAT job's own retained output, so the failed receipt and the diagnostic refer to one command execution"
+    },
+    "f150": {
+      "p04FailedReceiptId": "executable-evidence:cmd_mxowls5m4aewv6pz",
+      "p07FreshReceiptId": "executable-evidence:cmd_mxowngostlgn4j6v",
+      "hygieneReceiptAtFailure": "executable-evidence:cmd_mxowlrn0riig7ak0",
+      "hygieneReceiptOnRepairedSubject": "executable-evidence:cmd_mxowobzyyxtkl5mt",
+      "originalCommittedPredicateIdentity": "repository-hygiene + sha256:79e53c5186af0174e04efea383483a275ca0f2053cb190180dcd44f7ddb24520",
+      "recoveryPredicateIdentity": "the same committed predicate authority; no new capability selection, no new session, no re-admission",
+      "explicitApplicabilityMarksAfterRepairCommit": {
+        "extension-typecheck": "applicable",
+        "repository-hygiene": "not_applicable:subject_advanced"
+      },
+      "freshApplicabilityAfterReSettlement": "currentEvidenceApplicabilityLapse() === null for both settled obligations",
+      "howEstablished": "read from the kernel's own typed qualificationApplicability mark and the host's typed applicability-lapse authority, never from the absence of a negative string"
+    },
+    "positiveClosure": {
+      "targetSessionCount": 1,
+      "committedExecutableObligations": 2,
+      "verifiedSettlements": 2,
+      "currentlyApplicableSettlements": 2,
+      "taskLevelQualification": "SATISFIED",
+      "taskQualificationConsumption": "OBSERVED",
+      "mandatoryOutstanding": 0,
+      "completionEffect": "authorize_parent_completion",
+      "journey": "GENUINE_PRODUCT_PATH_FAILURE -> NO_VERIFIED_SETTLEMENT -> ACTUAL_COMPLETION_HOLD -> LEGITIMATE_SOURCE_REPAIR -> FRESH_VERIFIED_SETTLEMENT -> TWO_CURRENTLY_APPLICABLE_SETTLEMENTS -> INDEPENDENT_TASK_QUALIFICATION -> SEMANTIC_ROOT_SETTLEMENT -> authorize_parent_completion",
+      "runLog": "/tmp/c5-run5.log (outside the repository)",
+      "observed": "Test Files 1 passed (1); Tests 1 passed (1)"
+    }
+  },
+  "w2_boundedToolingRequirements": {
+    "f129": {
+      "status": "PASS",
+      "witness": "apps/vscode/src/sdk/__tests__/task-work-ledger.dev02c04c6.provenance-and-oracle-driver-protection.test.ts",
+      "script": "apps/vscode/scripts/check-elm-policy-kernels.ts",
+      "defect": "the script anchored itself with `new URL(import.meta.url).pathname`, which is percent-encoded and NOT symlink-resolved, so a symlinked invocation anchored at the symlink's directory and reported every healthy kernel as missing_bundle",
+      "correction": "fileURLToPath + realpathSync anchor, plus publication of the verified artifact digest of every kernel on success",
+      "ordinaryInvocation": "exit 0, nonempty digest identities published",
+      "symlinkedInvocation": "exit 0, IDENTICAL digest identities (map equality)",
+      "missingMetadata": "exit 1, reason missing_sidecar (conserved)",
+      "staleArtifact": "exit 1, reason hash_mismatch (conserved)",
+      "compatibleFreshTree": "exit 0 (admission control)",
+      "controlsRunOn": "disposable COPIES under a temporary root, never the operator's checkout"
+    },
+    "f136f151": {
+      "status": "PASS",
+      "script": "scripts/canonical-oracle-controls.ts",
+      "defect": "the ownership guard resolved the operator checkout from the INVOCATION CWD (no -C), so a foreign CWD let the real active checkout be admitted and mutated, while a disposable clone was falsely refused",
+      "correction": "owner identity derived from the DRIVER's own location, real-filesystem normalization on both sides, and fail-closed refusal when no ownership context can be established",
+      "controls": {
+        "NO_EXPLICIT_SUBJECT_REFUSED": "PASS (exit 2, REFUSED_NO_EXPLICIT_SUBJECT)",
+        "ACTIVE_CHECKOUT_REFUSED": "PASS (exit 2, REFUSED_OPERATOR_CHECKOUT_AS_SUBJECT)",
+        "ACTIVE_CHECKOUT_ALIAS_REFUSED": "PASS (exit 2 through a symlink to the active checkout)",
+        "FOREIGN_CWD_DOES_NOT_BYPASS_PROTECTION": "PASS (started inside a disposable clone naming the active checkout: still refused)",
+        "DIRTY_SUBJECT_REFUSED": "PASS (exit 2, REFUSED_DIRTY_SUBJECT)",
+        "OWNED_DISPOSABLE_SUBJECT_ADMITTED": "PASS (the same disposable subject passed ownership and was refused only for dirtiness)"
+      }
+    },
+    "f137": {
+      "status": "CONSERVED",
+      "observation": "termination stays classified (exited / signalled / spawn_error / timeout); only a normal exit can carry a predicate verdict"
+    },
+    "f152": {
+      "status": "CORRECTED",
+      "correction": "the C5 fixture header no longer calls its symbolic links read-only; it states that reuse is not write enforcement, records the applicability of the reused trees to the committed provider identity, and states that mutated artifacts are disposable copies",
+      "linksChmodded": false,
+      "operatorArtifactsModified": false
+    }
+  },
+  "w3_cumulativeAuthorityReconciliation": {
+    "reexecutedElevenAdversarialWitnesses": false,
+    "reuseBasis": "the relevant authority implementation (coordinator, session-host, ledger tool, kernel protocol, admissible predicate, applicability and completion composition) is UNCHANGED by this ACT; the committed delta touches two qualification scripts and two test files only, so the C4/C5 propositions remain applicable",
+    "witnesses": [
+      { "witnessId": "A01", "executableTestIdentity": "task-work-ledger.dev02c04.trusted-policy-authority.test.ts (A01 app-policy substitution)", "executedSourceSubject": "ACT-CLINEMM-DEV-02C-04-C4 source", "relevantAuthorityImplementation": "trusted verification-policy closure (unchanged)", "observedAuthorityOperation": "policy substitution of apps/vscode/tsconfig.app.json", "observedOutcome": "EXECUTED_PASS (original aa02f684…, altered 1abbbe98…)", "applicabilityToFinalSource": "REUSED", "evidenceReference": ".factory/evidence/ACT-CLINEMM-DEV-02C-04-C4/evidence.json" },
+      { "witnessId": "A02", "executableTestIdentity": "task-work-ledger.dev02c04.trusted-policy-authority.test.ts (A02 node-policy substitution)", "executedSourceSubject": "ACT-CLINEMM-DEV-02C-04-C4 source", "relevantAuthorityImplementation": "trusted verification-policy closure (unchanged)", "observedAuthorityOperation": "policy substitution of apps/vscode/webview-ui/tsconfig.node.json", "observedOutcome": "EXECUTED_PASS (original efdc87dc…, altered 262958a7…)", "applicabilityToFinalSource": "REUSED", "evidenceReference": ".factory/evidence/ACT-CLINEMM-DEV-02C-04-C4/evidence.json" },
+      { "witnessId": "A03", "executableTestIdentity": "task-work-ledger.dev02c04c5.single-session-failure-recovery.test.ts (task qualification consumption)", "executedSourceSubject": "f5061fb4e8cdda5a1fba1b72ff10edf4c9f299a2", "relevantAuthorityImplementation": "taskWorkLedgerCompletionGate + local-working-copy producer (unchanged)", "observedAuthorityOperation": "extension-typecheck task qualification produced and consumed by the completion gate", "observedOutcome": "qualificationRequirement=executable_qualification_required; qualificationAuthority.outcome=pass (invocationId cmd_mxowocl8zwxs64lv)", "applicabilityToFinalSource": "RE-ESTABLISHED on the final source", "evidenceReference": "evidence.json#w1_completionWitnessClosure.f147" },
+      { "witnessId": "A04", "executableTestIdentity": "task-work-ledger.dev02c04.trusted-policy-authority.test.ts (A04 committed authorization)", "executedSourceSubject": "ACT-CLINEMM-DEV-02C-04-C4 source", "relevantAuthorityImplementation": "receipt/definition binding (unchanged)", "observedAuthorityOperation": "committed authorization conserved", "observedOutcome": "EXECUTED_PASS", "applicabilityToFinalSource": "REUSED", "evidenceReference": ".factory/evidence/ACT-CLINEMM-DEV-02C-04-C4/evidence.json" },
+      { "witnessId": "A05", "executableTestIdentity": "task-work-ledger.dev02c04.trusted-policy-authority.test.ts (A05 changed-definition rejection)", "executedSourceSubject": "ACT-CLINEMM-DEV-02C-04-C4 source", "relevantAuthorityImplementation": "receipt/definition binding (unchanged)", "observedAuthorityOperation": "a receipt bound to a superseded definition cannot settle the changed definition", "observedOutcome": "EXECUTED_PASS", "applicabilityToFinalSource": "REUSED", "evidenceReference": ".factory/evidence/ACT-CLINEMM-DEV-02C-04-C4/evidence.json" },
+      { "witnessId": "A06", "executableTestIdentity": "task-work-ledger.dev02c02.trusted-predicate-policy / dev02c03.individual-applicability (stale dependent selection)", "executedSourceSubject": "ACT-CLINEMM-DEV-02C-04-C4 source", "relevantAuthorityImplementation": "dependency/applicability admission (unchanged)", "observedAuthorityOperation": "stale dependent selection refused after the settlement identity changed", "observedOutcome": "EXECUTED_PASS (receipts cmd_mxotrrm3yrdk623w, cmd_mxotrs2qb4d7i169)", "applicabilityToFinalSource": "REUSED", "evidenceReference": ".factory/evidence/ACT-CLINEMM-DEV-02C-04-C4/evidence.json" },
+      { "witnessId": "A07", "executableTestIdentity": "task-work-ledger.dev02c04c5.single-session-failure-recovery.test.ts (causal completion hold)", "executedSourceSubject": "f5061fb4e8cdda5a1fba1b72ff10edf4c9f299a2", "relevantAuthorityImplementation": "ELM completion authority + runtime completion gate (unchanged)", "observedAuthorityOperation": "completion held while extension-typecheck was outstanding", "observedOutcome": "kernel effect not_persisted; gate hold_parent_completion naming root; extension-typecheck", "applicabilityToFinalSource": "RE-ESTABLISHED on the final source", "evidenceReference": "evidence.json#w1_completionWitnessClosure.f148" },
+      { "witnessId": "P03", "executableTestIdentity": "task-work-ledger.dev02c03.task-level-policy-composition.test.ts (cross-obligation substitution)", "executedSourceSubject": "ACT-CLINEMM-DEV-02C-04-C4 source", "relevantAuthorityImplementation": "per-obligation settlement binding (unchanged)", "observedAuthorityOperation": "a receipt for one obligation cannot settle another", "observedOutcome": "EXECUTED_PASS", "applicabilityToFinalSource": "REUSED", "evidenceReference": ".factory/evidence/ACT-CLINEMM-DEV-02C-04-C4/evidence.json" },
+      { "witnessId": "P04", "executableTestIdentity": "task-work-ledger.dev02c04c5.single-session-failure-recovery.test.ts (job-bound product-path failure)", "executedSourceSubject": "f5061fb4e8cdda5a1fba1b72ff10edf4c9f299a2", "relevantAuthorityImplementation": "executable qualification producer + CommandJobManager (unchanged)", "observedAuthorityOperation": "the authorized canonical predicate executes on a genuinely erroneous subject", "observedOutcome": "job cmd_mxowls5m4aewv6pz exited 2 with the single intended TS2322; verdict unverified; cause fail; no verified settlement; trusted policy unchanged", "applicabilityToFinalSource": "RE-ESTABLISHED (closes the C4 EXECUTED_PARTIAL_SINGLE_EXPERIMENT_MISSING residual)", "evidenceReference": "evidence.json#w1_completionWitnessClosure.f149" },
+      { "witnessId": "P06", "executableTestIdentity": "task-work-ledger.dev02c04c5.single-session-failure-recovery.test.ts (premature completion)", "executedSourceSubject": "f5061fb4e8cdda5a1fba1b72ff10edf4c9f299a2", "relevantAuthorityImplementation": "ELM completion authority (unchanged)", "observedAuthorityOperation": "the kernel refuses completion before the mandatory work is settled", "observedOutcome": "no authorize effect while mandatory outstanding = [root, extension-typecheck]", "applicabilityToFinalSource": "RE-ESTABLISHED on the final source", "evidenceReference": "evidence.json#w1_completionWitnessClosure.f148" },
+      { "witnessId": "P07", "executableTestIdentity": "task-work-ledger.dev02c04c5.single-session-failure-recovery.test.ts (same-session recovery)", "executedSourceSubject": "f5061fb4e8cdda5a1fba1b72ff10edf4c9f299a2", "relevantAuthorityImplementation": "original committed predicate authority (unchanged)", "observedAuthorityOperation": "a legitimate repair in the same session earns a fresh bound receipt", "observedOutcome": "fresh receipt cmd_mxowngostlgn4j6v; currently applicable; authorize_parent_completion", "applicabilityToFinalSource": "RE-ESTABLISHED on the final source", "evidenceReference": "evidence.json#w1_completionWitnessClosure.positiveClosure" }
+    ],
+    "totals": { "A01_A07": "7/7_RECONCILED", "P03_P04_P06_P07": "4/4_RECONCILED" },
+    "historyLimitation": "the historical 29-suite equivalence claim and the broad-regression debt are NOT re-established; no historical binary was recovered and no historical receipt identity is claimed"
+  },
+  "productionCorrections": [
+    { "file": "apps/vscode/scripts/check-elm-policy-kernels.ts", "finding": "F129", "redWitness": "a symlinked invocation of the provenance script reported every healthy kernel as missing_bundle (anchor from new URL(import.meta.url).pathname: neither percent-decoded nor symlink-resolved)", "correction": "fileURLToPath + realpathSync anchor; verified artifact digests published on success" },
+    { "file": "scripts/canonical-oracle-controls.ts", "finding": "F151", "redWitness": "the ownership guard resolved the operator checkout from the invocation CWD, so a foreign CWD admitted the real active checkout while a disposable clone was falsely refused", "correction": "owner identity derived from the driver's own location, real-filesystem normalization on both sides, fail-closed refusal without an ownership context" }
+  ],
+  "finalQualification": {
+    "subjectCleanBeforeRun": true,
+    "canonicalExtensionCheckTypes": { "command": "cd apps/vscode && bun run check-types", "exitStatus": 0, "result": "PASS" },
+    "corePopulation": {
+      "files": 10,
+      "filesExecuted": 11,
+      "filesPassed": 10,
+      "filesFailed": 1,
+      "testsPassed": 49,
+      "testsFailed": 1,
+      "invocation": "fresh worker per file, sequential, bun x vitest run --no-file-parallelism",
+      "failedFile": "task-work-ledger.dev02c01.ordinary-product-verification.test.ts",
+      "failedTest": "verifies BOTH obligations in ONE session with two independent bound receipts"
+    },
+    "dev02c01FinalPopulation": "3/4",
+    "permanentCanonicalOracleControls": { "controls": 5, "passed": 5, "result": "5/5", "fixtureResidue": "none", "subjectTreeConserved": true, "subjectHead": "f5061fb4e8cdda5a1fba1b72ff10edf4c9f299a2", "admittedDisposableSubject": "/tmp/c6-oracle-run/subject" },
+    "additionalAuthorityWitnesses": 0,
+    "additionalToolWitnesses": 1,
+    "newSourceRegressions": 0,
+    "unresolvedMandatoryFailures": 1,
+    "generatedKernelProvenanceAdmission": "PASS (six Elm policy kernels hash-verified, artifact digests published, symlinked invocation agrees)"
+  },
+  "residual": {
+    "requirement": "DEV02C01_FINAL_POPULATION=4/4",
+    "observed": "3/4",
+    "firstCausalBlocker": "the extension-typecheck obligation's per-obligation predicate returns verdict=unverified, cause=fail (a real executed-check receipt) when the producer evaluates it from inside the fixture process",
+    "discriminatorsPerformed": [
+      "the same subject passes `bun run check-types` in the operator shell (exit 0) — the source is not the cause",
+      "the authorized predicate harness src/sdk/__tests__/fixtures/eqi03.subject.v1.test.ts passes standalone on the same committed subject (2/2; 3.51 s warm, 80.85 s cold)",
+      "the same harness passes standalone under the fixture's EXACT environment (isolated HOME, CLINE_DIR, CLINEMM_* selection) — the fixture environment is not the cause",
+      "the harness passes with an inherited vitest worker identity (VITEST_WORKER_ID=1, VITEST_POOL_ID=1) — inherited worker identity is not the cause",
+      "the harness oracle is self-contained (it creates its own temporary directory and counts `.qualified` files), so its expectation cannot vary with the repository subject"
+    ],
+    "whyNotClassified": "no surviving discriminator explains the in-process failure; per the ACT no causal classification was invented for it",
+    "notClaimed": "no production change was made to root resolution, predicate staging or the producer evaluation root to make this pass"
+  },
+  "delivery": {
+    "evidenceCommittedSeparately": true,
+    "vsixPackaged": false,
+    "extensionInstalled": false,
+    "guiLaunched": false,
+    "historyRewritten": false,
+    "resetOrRebase": false
+  },
+  "retainedDebt": {
+    "DEV02_SOURCE_DEVELOPMENT_FREEZE": "NOT eligible (DEV02C01 final population is 3/4)",
+    "dev02aAggregateQualification": "PARTIAL_D3",
+    "sandboxEnabledPositiveQualification": "PENDING_OPERATOR (CLINEMM_EXPERIMENTAL_SANDBOX=off, the documented break-glass opt-out; this host denies a nested sandbox_apply)",
+    "liveInstalledRuntimeQualification": "PENDING_OPERATOR",
+    "autonomousModelAdherence": "NOT_MEASURED",
+    "roundCEconomicImprovement": "NOT_MEASURED",
+    "broadRegressionPopulation": "NOT RUN by design (the 206-file population and the historical 29-suite roster were not recovered)"
+  }
+}
