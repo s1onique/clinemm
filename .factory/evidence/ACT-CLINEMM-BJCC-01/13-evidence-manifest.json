@@ -1,0 +1,62 @@
+{
+  "act": "ACT-CLINEMM-BJCC-01",
+  "epic": "EPIC-CLINEMM-BACKGROUND-JOB-CONTROL-CONVERGENCE-01",
+  "artifact": "13-evidence-manifest.json",
+  "terminal_disposition": "D4_BACKGROUND_JOB_CAPTURE_INSUFFICIENT",
+  "entry_head": "6b4aa5e556fff9e0beef00903caed3ff939e85ed",
+  "entry_tree": "631ba5a3c90eb009d30b1e1eb813930dc786f9de",
+  "subject_head": "6b4aa5e556fff9e0beef00903caed3ff939e85ed",
+  "subject_tree": "631ba5a3c90eb009d30b1e1eb813930dc786f9de",
+  "source_binding_note": "every executable observation in this tree was produced against the subject source identity above; no production source was changed by this ACT, so the gates remain bound to the final subject",
+  "source_delta_accounting": {
+    "PRODUCTION_BEHAVIOR_DELTA": 0,
+    "PRODUCTION_DIAGNOSTIC_DELTA": 0,
+    "TEST_DELTA": 0,
+    "BENCHMARK_DELTA": 0,
+    "DOCUMENTATION_DELTA": "evidence documents only (.factory/evidence/ACT-CLINEMM-BJCC-01/)",
+    "EVIDENCE_DELTA": "this tree",
+    "PRODUCTION_SEMANTIC_DELTA": 0,
+    "NEW_PRODUCTION_AUTHORITIES": 0,
+    "UNAUTHORIZED_DEFAULT_CHANGES": 0,
+    "UNAUTHORIZED_PUBLIC_PROTOCOL_CHANGES": 0,
+    "RETAINED_TEMPORARY_DIAGNOSTICS": 0
+  },
+  "artifacts": [
+    "00-summary.md",
+    "01-repository-runtime-identity.json",
+    "02-incumbent-mechanisms.md",
+    "03-incident-classification.json",
+    "04-job-reconciliation.json",
+    "05-authority-map.md",
+    "06-production-transitions.md",
+    "07-witness-results.json",
+    "08-benchmark-results.json",
+    "09-causal-findings.md",
+    "10-elmization-assessment.md",
+    "11-successor-contract.md",
+    "12-executable-gates.json",
+    "13-evidence-manifest.json"
+  ],
+  "incident_artifact_binding": {
+    "artifact": "/Volumes/UserData/Users/chistyakov/.vscodium-clinemm/cline-data/sessions/1797350783391_ft65h/1797350783391_ft65h.messages.json",
+    "bytes": 1212864,
+    "messages": 397,
+    "session_metadata": "/Volumes/UserData/Users/chistyakov/.vscodium-clinemm/cline-data/sessions/1797350783391_ft65h/1797350783391_ft65h.json",
+    "sanitisation": "no raw session export, no transcript body, no command payload, no credential is committed; only identities, states, counts and message indices are recorded"
+  },
+  "protected_work": {
+    "protected_stashes_preserved": ["stash@{0}: On main: SEP01-baseline-vscode"],
+    "horizon_integrity": "no stash dropped, no unrelated tracked change made, no historical recovery document restored"
+  },
+  "evidence_classification_legend": {
+    "LIVE": "observed in the real incident session store",
+    "REAL": "artifact read from the real filesystem",
+    "REAL_PRODUCTION_SEAM": "production owners driven with real processes",
+    "SYNTHETIC_REAL": "production seam with a scripted driver/model",
+    "STRUCTURAL": "read from source, behaviour not executed",
+    "NOT_REPRODUCED": "asserted by the incident but not reproduced executably",
+    "NOT_EXECUTED": "not performed; no value claimed",
+    "UNAVAILABLE_FROM_TRACE": "the trace does not carry the fact",
+    "LIVE_UNOBSERVABLE": "the live transition cannot be observed without a new capture"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "act": "ACT-CLINEMM-BJCC-01",
+  "live_incident_classification": "LIVE_INCIDENT_PARTIALLY_RECONCILED",
+  "initial_disposition": "LIVE_ANOMALY_OBSERVED_CAUSE_UNCLASSIFIED",
+  "final_incident_disposition": "LIVE_ANOMALY_OBSERVED_CAUSE_STILL_UNCLASSIFIED_AT_SETTLEMENT_BOUNDARY",
+  "source_evidence": {
+    "kind": "REAL",
+    "artifact": "/Volumes/UserData/Users/chistyakov/.vscodium-clinemm/cline-data/sessions/1797350783391_ft65h/1797350783391_ft65h.messages.json",
+    "bytes": 1212864,
+    "messages": 397,
+    "updated_at": "2026-12-15T16:40:39.203Z",
+    "classification_note": "read-only local session store; no credentials, command payloads or unrestricted transcript content reproduced in this evidence tree"
+  },
+  "counts": {
+    "VISIBLE_QUEUE_ENTRY_COUNT": "UNKNOWN",
+    "UNIQUE_CORRELATED_JOB_COUNT": 3,
+    "TERMINAL_JOB_COUNT": 3,
+    "AVAILABLE_TERMINAL_RESULT_COUNT": 3,
+    "UNOBSERVED_REQUIRED_RESULT_COUNT": "UNKNOWN (the hold asserted 2; the same identities were returned by 4 batch drains and 2 single awaits, so the assertion is contradicted by the observation payloads while its own settlement state is not observable from the transcript)",
+    "SETTLED_RESULT_COUNT": "UNAVAILABLE_FROM_TRACE (no settlement ledger is persisted in the session store)",
+    "DUPLICATE_QUEUE_ENTRY_COUNT": "UNKNOWN",
+    "STALE_QUEUE_ENTRY_COUNT": 1,
+    "UNKNOWN_QUEUE_ENTRY_COUNT": "UNKNOWN"
+  },
+  "count_notes": {
+    "VISIBLE_QUEUE_ENTRY_COUNT": "the 'nine queued messages' figure is operator screenshot-derived; the session store holds no queue snapshot, so the number is NOT verified and NOT substituted with zero",
+    "UNIQUE_CORRELATED_JOB_COUNT": "cmd_mxox4wjmg16d82s3, cmd_mxox9hoxh8g369ce, cmd_mxoxbdte796fswu9",
+    "STALE_QUEUE_ENTRY_COUNT": "1 = the background-completion notification for cmd_mxoxbdte796fswu9 (msg 305) arrived AFTER that job had already been awaited to exitCode 0 (msg 95); the notification represented a result the model had already obtained"
+  },
+  "awaited_job": {
+    "jobId": "cmd_mxox4wjmg16d82s3",
+    "await_request_identity": "command_status{toolCallId recorded in transcript, awaitTerminal: true} at msg 304",
+    "await_admission": "ADMITTED",
+    "first_await_returned_state": "containment_failed",
+    "first_await_elapsed_ms": 206390,
+    "first_await_signal": "SIGTERM",
+    "later_observations": [
+      "allOutstanding batch msg 375: cancelled (SIGTERM), elapsedMs 537642",
+      "allOutstanding batch msg 380: cancelled, 545717",
+      "awaitTerminal msg 383: cancelled, 548890",
+      "allOutstanding batch msg 390: cancelled, 558901",
+      "allOutstanding batch msg 396: cancelled, 567644"
+    ],
+    "terminal_state_at_settlement": "cancelled (SIGTERM)",
+    "result_availability": "AVAILABLE (returned by every subsequent observation)",
+    "actual_await_request_classification": "ONE explicit host-owned terminal await was issued and admitted; subsequent identical awaits returned the already-available terminal result",
+    "wait_resolution_classification": "RESOLVED_ON_TERMINAL_EVENT (the wait did not stall; it returned the job's real terminal classification)",
+    "execution_wait_on_available_terminal_result": "NOT_OBSERVED in the transcript: after the job was terminal, awaits returned immediately (the classic AVAILABLE_TERMINAL_RESULT_MUST_NOT_REQUIRE_EXECUTION_WAIT invariant was NOT violated in the live trace)"
+  },
+  "scheduler_state": {
+    "PROVIDER_REQUEST_ACTIVE": "OBSERVED (the runtime admitted repeated provider requests: the model produced 5 submit_and_exit attempts)",
+    "HOST_OWNED_WAIT_ACTIVE": "NOT_OBSERVED_AT_HOLD_TIME",
+    "ACTIVE_TOOL_INVOCATION": "NOT_OBSERVED_AT_HOLD_TIME",
+    "NOTIFICATION_DELIVERY_ELIGIBLE": "OBSERVED (one notification was delivered at msg 305)",
+    "CONTINUATION_ADMISSION_BLOCKED": "OBSERVED (the TWL completion hold refused completion five times)",
+    "COMPLETION_BARRIER_ACTIVE": "OBSERVED (the outstanding-terminal-observation conjunct held every completion attempt)",
+    "UNOBSERVED_REQUIRED_RESULT_PRESENT": "ASSERTED_BY_HOLD / CONTRADICTED_BY_OBSERVATION_PAYLOADS",
+    "TASK_TERMINAL": "NOT_REACHED (every submit_and_exit was followed by another hold)",
+    "TASK_EPOCH_VALID": "UNAVAILABLE_FROM_TRACE",
+    "QUEUE_PROJECTION_STALE": "UNKNOWN"
+  },
+  "scheduler_blocker_classification": "TWL_COMPLETION_HOLD_OUTSTANDING_TERMINAL_OBSERVATION",
+  "blocker_predicate_source": "apps/vscode/src/sdk/task-work-ledger/session-host.ts:2589-2614 (isTerminallyCompleted -> ownedOutstandingTerminalObservations -> unconsumedOwnedTerminalJobIdsForOwner)",
+  "provider_activity_classification": "LEGITIMATE_ACTIVE_INFERENCE (the model was not starved by an idle scheduler; it was refused completion)",
+  "completion_barrier_classification": "OVER_RETAINING (barrier held completion for identities whose terminal results had already been returned to the model)",
+  "historical_incident_relation": "attribution to current source is NOT claimed: the settlement state that produced the hold is not observable in the session store"
+}

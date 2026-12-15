@@ -1,0 +1,43 @@
+{
+  "act": "ACT-CLINEMM-BJCC-01",
+  "epic": "EPIC-CLINEMM-BACKGROUND-JOB-CONTROL-CONVERGENCE-01",
+  "evidence_class": "REAL",
+  "repository": {
+    "root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+    "branch": "main",
+    "entry_head": "6b4aa5e556fff9e0beef00903caed3ff939e85ed",
+    "entry_tree": "631ba5a3c90eb009d30b1e1eb813930dc786f9de",
+    "tracked_worktree_status_at_entry": "clean",
+    "untracked_inventory_at_entry": "none reported by git status --short (empty output)",
+    "protected_stash_inventory": ["stash@{0}: On main: SEP01-baseline-vscode"],
+    "protected_stash_state_after_act": "preserved (see 13-evidence-manifest.json)"
+  },
+  "incident_checkout": {
+    "root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+    "head_at_audit": "8a0df15f5a1e81259709006d66431aae981cf32a",
+    "tree_at_audit": "a9c5108ea57d2d8e51cd8cc632164b5be9a9b3b7",
+    "session_entry_checkpoint": "6b4aa5e556fff9e0beef00903caed3ff939e85ed",
+    "c6_source_commit": "f5061fb4e8cdda5a1fba1b72ff10edf4c9f299a2",
+    "relation_to_audit_subject": "the incident session ENTERED at 6b4aa5e5, which is exactly this ACT's ENTRY_HEAD; the incident then made its own C6 commits (f5061fb4, 8a0df15f). The audited subject is therefore the incident's ENTRY source, not its post-incident working tree."
+  },
+  "installed_runtime_identity": {
+    "session_id": "1797350783391_ft65h",
+    "source": "vscode",
+    "extension_version": "4.1.26-b3d139aa5",
+    "provider": "openai-compatible",
+    "model": "deepseek-v4.1-flash",
+    "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+    "task_id_in_transcript": "ACT-CLINEMM-DEV-02C-04-C6",
+    "task_epoch": "UNAVAILABLE_FROM_TRACE",
+    "effective_feature_profile": "UNAVAILABLE_FROM_TRACE (no profile snapshot persisted in the session store)",
+    "runtime_source_match": "PARTIAL_MATCH",
+    "runtime_source_match_note": "installed extension build predates the audited commits by construction (it shipped from the 6b4aa5e5 line); no evidence establishes that the installed binary contains every source-qualified correction present at ENTRY_HEAD."
+  },
+  "missing_fields": [
+    "INCIDENT_ID (no incident ZIP or export was produced for this session)",
+    "TASK_EPOCH",
+    "EFFECTIVE_FEATURE_PROFILE",
+    "notification queue snapshot",
+    "durable job receipts for the incident jobs"
+  ]
+}

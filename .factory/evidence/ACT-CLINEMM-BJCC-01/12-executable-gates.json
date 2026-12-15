@@ -1,0 +1,60 @@
+{
+  "act": "ACT-CLINEMM-BJCC-01",
+  "artifact": "12-executable-gates.json",
+  "subject_head_or_exact_source_tree": "6b4aa5e556fff9e0beef00903caed3ff939e85ed",
+  "gates": [
+    {
+      "id": "G1-await-and-batch-production-seam-witnesses",
+      "command": "cd apps/vscode && PATH=\"$HOME/.bun/bin:/opt/homebrew/bin:$PATH\" bun x vitest run --config vitest.config.ts src/sdk/command-status-tool.terminal-await.hoba01.test.ts src/sdk/command-status-tool.delegated-wait-authentication.a2.test.ts src/sdk/command-status-tool.terminal-inline-conservation.a2w0w1.test.ts src/sdk/__tests__/completion-drain-model-boundary.hce01-w5.green.test.ts src/sdk/__tests__/terminal-completion-drain01.tcd01.c24-c-bridge.test.ts",
+      "exit_code": 1,
+      "duration_ms": 20360,
+      "result": "4 of 5 files PASS (40 tests passed); 5 tests BLOCKED in terminal-completion-drain01.tcd01.c24-c-bridge.test.ts by a missing compiled-Elm kernel provenance artifact (incumbent environment failure, not ACT-owned)",
+      "artifact_path": "/tmp/bjcc01-witnesses.log",
+      "classification": "PARTIAL_PASS_WITH_INCUMBENT_ENVIRONMENT_BLOCKER"
+    },
+    {
+      "id": "G2-elm-kernel-provenance-prerequisite-probe",
+      "command": "cd apps/vscode && ls scripts/build-elm.sh",
+      "exit_code": 2,
+      "result": "the build script named by the TWL error does not exist at that path in this checkout; the blocker cannot be repaired without changing the build surface (out of scope for this ACT)",
+      "artifact_path": "12-executable-gates.json#G2",
+      "classification": "PREREQUISITE_UNAVAILABLE"
+    },
+    {
+      "id": "G3-repository-hygiene",
+      "command": "bun run verify:repository-hygiene",
+      "exit_code": 0,
+      "result": "repository-root hygiene gate PASS: 17642 tracked paths, 0 ephemeral root fixtures",
+      "artifact_path": "/tmp/bjcc01-hygiene.log",
+      "classification": "PASS"
+    },
+    {
+      "id": "G4-typecheck-lint-of-changed-source",
+      "command": "n/a",
+      "exit_code": null,
+      "result": "NOT_EXECUTED: this ACT changed no production source and no test source; the only delta is documentation and evidence under .factory/evidence/ACT-CLINEMM-BJCC-01/",
+      "artifact_path": "12-executable-gates.json#G4",
+      "classification": "NOT_APPLICABLE_WITH_EVIDENCE"
+    },
+    {
+      "id": "G5-benchmark-matrix",
+      "command": "n/a",
+      "exit_code": null,
+      "result": "NOT_EXECUTED (see 08-benchmark-results.json); no numeric claim is made",
+      "artifact_path": "08-benchmark-results.json",
+      "classification": "NOT_EXECUTED"
+    }
+  ],
+  "outstanding_execution_obligations_at_close": [
+    {
+      "obligation": "TWL bridge witness (TCD01) with a compiled kernel",
+      "state": "BLOCKED_BY_EXISTING_ENVIRONMENT_PREREQUISITE",
+      "reopen_condition": "a build in which apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js.build.json exists (or the correct kernel build entry point is provided), then run the c24-c-bridge suite"
+    },
+    {
+      "obligation": "bucket-provenance capture for the two incident identities",
+      "state": "LIVE_UNOBSERVABLE_FROM_SESSION_STORE",
+      "reopen_condition": "a session-scoped capture that records which of notificationMarkers / heldTerminalResults / nonNotifyTerminalObservations owns each outstanding identity at hold time (smallest additional capture)"
+    }
+  ]
+}

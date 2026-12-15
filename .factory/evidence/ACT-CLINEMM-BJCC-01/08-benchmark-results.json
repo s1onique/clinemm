@@ -1,0 +1,57 @@
+{
+  "act": "ACT-CLINEMM-BJCC-01",
+  "artifact": "08-benchmark-results.json",
+  "status": "NOT_EXECUTED",
+  "reason": "This ACT established the production authorities and the awaited-job reconciliation first, and the decisive settlement witness (the TWL bridge suite) is blocked by a missing compiled-Elm provenance artifact in this checkout. No controlled background-job workload matrix was therefore run; the matrix is deliberately NOT claimed.",
+  "scenarios": {
+    "single_completion": "NOT_EXECUTED",
+    "incident_shaped_burst_9": "NOT_EXECUTED",
+    "small_burst_10": "NOT_EXECUTED",
+    "large_burst_100": "NOT_EXECUTED",
+    "staggered_completion_A": "NOT_EXECUTED",
+    "concurrent_burst_B": "NOT_EXECUTED",
+    "burst_during_active_provider_C": "NOT_EXECUTED",
+    "burst_during_host_owned_await_D": "NOT_EXECUTED",
+    "repeated_terminal_signals_E": "NOT_EXECUTED",
+    "mixed_outcomes_F": "NOT_EXECUTED"
+  },
+  "measurements": {
+    "jobsStarted": "NOT_EXECUTED",
+    "jobsTerminal": "NOT_EXECUTED",
+    "terminalSignals": "NOT_EXECUTED",
+    "uniqueObservationIdentities": "NOT_EXECUTED",
+    "notificationsEnqueued": "NOT_EXECUTED",
+    "notificationsAdmitted": "NOT_EXECUTED",
+    "notificationsHandedOff": "NOT_EXECUTED",
+    "observationsSettled": "NOT_EXECUTED",
+    "staleNotifications": "NOT_EXECUTED",
+    "duplicateLogicalObligations": "NOT_EXECUTED",
+    "providerRequests": "NOT_EXECUTED",
+    "providerRequestsDuringPureWait": "NOT_EXECUTED",
+    "notificationInducedContinuations": "NOT_EXECUTED",
+    "awaitRequests": "NOT_EXECUTED",
+    "admittedExecutionWaits": "NOT_EXECUTED",
+    "awaitsOnAvailableTerminalResults": "NOT_EXECUTED",
+    "outstandingObligationsAtEnd": "NOT_EXECUTED",
+    "queueEntriesAtEnd": "NOT_EXECUTED"
+  },
+  "latency": {
+    "terminalOutcomeToResultAvailability": "UNAVAILABLE_FROM_TRACE",
+    "resultAvailabilityToNotificationEnqueue": "UNAVAILABLE_FROM_TRACE",
+    "enqueueToEligibleAdmission": "UNAVAILABLE_FROM_TRACE",
+    "eligibleAdmissionToProviderHandoff": "UNAVAILABLE_FROM_TRACE",
+    "resultAvailabilityToAwaitResolution": "UNAVAILABLE_FROM_TRACE",
+    "providerHandoffToSettlement": "UNAVAILABLE_FROM_TRACE",
+    "settlementToQueueReconciliation": "UNAVAILABLE_FROM_TRACE"
+  },
+  "notification_token_overhead": "NOTIFICATION_TOKEN_OVERHEAD=UNAVAILABLE_FROM_TRACE",
+  "tanc_comparison": {
+    "status": "NOT_EXECUTED",
+    "reason": "varying the coalescence switch alone requires a harness this ACT did not build; the incumbent default was not changed",
+    "incremental_benefit": "UNDETERMINED"
+  },
+  "live_observations_that_substitute_nothing": {
+    "provider_requests_during_completion_hold": 5,
+    "note": "counted as submit_and_exit attempts in the incident transcript; this is a LIVE observation of one historical run, not a controlled measurement"
+  }
+}

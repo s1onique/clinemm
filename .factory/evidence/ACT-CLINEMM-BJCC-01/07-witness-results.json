@@ -1,0 +1,78 @@
+{
+  "act": "ACT-CLINEMM-BJCC-01",
+  "artifact": "07-witness-results.json",
+  "subject_head": "6b4aa5e556fff9e0beef00903caed3ff939e85ed",
+  "command": "cd apps/vscode && PATH=\"$HOME/.bun/bin:/opt/homebrew/bin:$PATH\" bun x vitest run --config vitest.config.ts <files>",
+  "raw_log": "/tmp/bjcc01-witnesses.log",
+  "aggregate": {
+    "test_files": 5,
+    "test_files_passed": 4,
+    "test_files_failed": 1,
+    "tests": 45,
+    "tests_passed": 40,
+    "tests_failed": 5,
+    "duration_ms": 20360,
+    "exit_code": 1
+  },
+  "invariants": [
+    {
+      "invariant": "AVAILABLE_TERMINAL_RESULT_MUST_NOT_REQUIRE_EXECUTION_WAIT (R01)",
+      "evidence_class": "REAL_PRODUCTION_SEAM / SYNTHETIC_REAL",
+      "witness": "src/sdk/command-status-tool.terminal-await.hoba01.test.ts",
+      "disposition": "PASS",
+      "note": "also LIVE-corroborated: the incident's post-terminal awaits returned immediately (msgs 383/385)"
+    },
+    {
+      "invariant": "EXPLICIT_DEPENDENCY_MUST_HAVE_A_VALID_PROGRESS_PATH (R02)",
+      "witness": "command-status-tool.terminal-await.hoba01.test.ts (await admitted while notification ownership exists)",
+      "disposition": "PASS",
+      "note": "source: the bounded-wait H1 short-circuit was replaced by an honoured wait (AAW-01) with Path B arbitration"
+    },
+    {
+      "invariant": "TERMINAL_EVENT_CAN_RESOLVE_VALID_WAIT / PURE_HOST_WAIT_DOES_NOT_REQUIRE_MODEL_POLLING (R03)",
+      "witness": "command-status-tool.terminal-await.hoba01.test.ts",
+      "disposition": "PASS"
+    },
+    {
+      "invariant": "AWAIT_NOTIFICATION_OVERLAP_CONSERVES_CANONICAL_RESULT (R04)",
+      "witness": "command-status-tool.delegated-wait-authentication.a2.test.ts, command-status-tool.terminal-inline-conservation.a2w0w1.test.ts",
+      "disposition": "PASS"
+    },
+    {
+      "invariant": "TEMPORARILY_BLOCKED_DELIVERY_CAN_PROGRESS_AFTER_VALID_ADMISSION (R06)",
+      "witness": "src/sdk/__tests__/completion-drain-model-boundary.hce01-w5.green.test.ts (batch drain with N identities up to MAX_OBSERVATION_CAPACITY=256; unconsumed set asserted empty afterwards)",
+      "disposition": "PASS"
+    },
+    {
+      "invariant": "DUPLICATE_SIGNALS_MUST_NOT_CREATE_DUPLICATE_LOGICAL_OBLIGATIONS (R07)",
+      "witness": "terminal-completion-drain01.tcd01.c24-c-bridge.test.ts#TCD01-05",
+      "disposition": "BLOCKED_BY_EXISTING_DEFECT",
+      "note": "the file cannot attach the TWL binding in this checkout"
+    },
+    {
+      "invariant": "REQUIRED_OBSERVATION_CANNOT_BE_BYPASSED / STALE_NOTIFICATION_CANNOT_INDEFINITELY_BLOCK_COMPLETION (R08)",
+      "witness": "terminal-completion-drain01.tcd01.c24-c-bridge.test.ts#TCD01-01,-02,-06,-07",
+      "disposition": "BLOCKED_BY_EXISTING_DEFECT",
+      "note": "LIVE evidence (msgs 373-399) is consistent with the second conjunct failing, but a controlled witness could not be executed"
+    },
+    {
+      "invariant": "R09 cancellation / epoch fencing",
+      "witness": "EAC suites",
+      "disposition": "NOT_EXECUTED"
+    },
+    {
+      "invariant": "R10 UI truthfulness (invocation Completed vs job running)",
+      "witness": "none executable without a GUI drive",
+      "disposition": "LIVE_UNOBSERVABLE",
+      "note": "STRUCTURAL: the launch result is a completed invocation carrying {status:'running'}; the projection collapses the two subjects"
+    }
+  ],
+  "incumbent_failure": {
+    "classification": "INCUMBENT_ENVIRONMENT_FAILURE (not ACT-owned)",
+    "file": "src/sdk/__tests__/terminal-completion-drain01.tcd01.c24-c-bridge.test.ts",
+    "tests_failed": ["TCD01-01", "TCD01-02", "TCD01-05", "TCD01-06", "TCD01-07"],
+    "error": "[TWL] refusing to execute session sess-tcd01: its work ledger is unavailable ([twl-kernel] generated kernel refused (metadata_missing): no generated-artifact provenance at apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js.build.json — rebuild with scripts/build-elm.sh)",
+    "note": "the named build script is absent from this checkout (apps/vscode/scripts/build-elm.sh does not exist); the compiled-kernel provenance artifact is therefore unavailable. No ACT source change was made to work around it.",
+    "act_owned_failures": 0
+  }
+}
