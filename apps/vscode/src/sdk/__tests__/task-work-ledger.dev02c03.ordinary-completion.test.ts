@@ -301,6 +301,11 @@ describe("DEV-02C-03 — ordinary product completion", () => {
 		expect(firstHold).toBeDefined()
 
 		// --- 4. THE SEMANTIC WORK SETTLED THROUGH THE INCUMBENT AUTHORITY -----
+		// The evidence references are the TERMINAL COMMAND OBSERVATIONS the host
+		// itself holds for the two executed predicates (RER-01 form). The receipt
+		// identity embeds the job id, so the mapping is the receipt's own.
+		const jobRef = (receiptId?: string): string =>
+			`command-job:${String(receiptId ?? "").replace(/^executable-evidence:/, "")}`
 		const attestation = await call({
 			operation: "attest_completion",
 			itemId: "root",
