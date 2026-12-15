@@ -230,4 +230,75 @@ describe("F95 — current engineering-subject applicability", () => {
 		expect(after.outcome).toBe("unavailable")
 		expect(after.refusalReason).toBe("oracle_not_authorized")
 	})
+
+	/**
+	 * GENERATED_DERIVATIVE exclusion plus the two supported UNCOMMITTED controls.
+	 * The fixture's dispatch REPRODUCES the canonical composition (`protos` then
+	 * `tsc`), so the exclusion is justified by EXECUTION, not by argument.
+	 */
+	function createRegeneratingFixture(): string {
+		const root = fs.mkdtempSync(path.join(os.tmpdir(), "dev02c02-generated-"))
+		tempRoots.push(root)
+		run("git", ["init", "-q"], root)
+		run("git", ["config", "user.email", "dev02c02@example.invalid"], root)
+		run("git", ["config", "user.name", "dev02c02"], root)
+		const bun = resolveBunExecutable()
+		if (bun === null) throw new Error("the fixture requires the Bun runtime this host resolves")
+		const tsc = resolveTypeScriptBinary()
+		writeAndCommit(
+			root,
+			{
+				".gitignore": "apps/vscode/src/generated/\n",
+				"apps/vscode/scripts/gen.mjs":
+					'import { mkdirSync, writeFileSync } from "node:fs"\nmkdirSync("src/generated", { recursive: true })\nwriteFileSync("src/generated/types.ts", "export const generated: number = 7\\n")\n',
+				"apps/vscode/package.json": `${JSON.stringify(
+					{
+						name: "dev02c02-generated-fixture",
+						private: true,
+						scripts: {
+							protos: `${bun} scripts/gen.mjs`,
+							"check-types": `${bun} run protos && ${bun} ${tsc} --noEmit -p tsconfig.json`,
+						},
+					},
+					null,
+					"\t",
+				)}\n`,
+				"apps/vscode/tsconfig.json": project(),
+				"apps/vscode/tsconfig.vscode-compat.json": project(),
+				"apps/vscode/webview-ui/tsconfig.json": project(),
+				"apps/vscode/src/subject.ts": "export const answer: number = 42\n",
+				"proto/fixture.proto": 'syntax = "proto3";\nmessage Fixture { string name = 1; }\n',
+			},
+			"fixture: regenerating subject",
+		)
+		return root
+	}
+
+	test("GENERATED_DERIVATIVE exclusion is safe by REGENERATION, and uncommitted controls hold", async () => {
+		const root = createRegeneratingFixture()
+		const admission = admit(root)
+		const before = await produce(root, admission.check, "generated-before")
+		expect(before.outcome).toBe("pass")
+		const subject = before.source?.subjectDigest
+		expect(subject).toBeDefined()
+
+		// (a) An UNTRACKED, GIT-IGNORED derivative is mutated into something that
+		// would fail the compile if it were evaluated as written.
+		const generatedPath = path.join(root, "apps/vscode/src/generated/types.ts")
+		fs.writeFileSync(generatedPath, 'export const generated: number = "broken"\n')
+
+		const after = await produce(root, admission.check, "generated-after")
+		// The derivative is NOT part of the source identity, and that is SAFE ONLY
+		// because the authorized verification REGENERATES it before evaluating.
+		expect(after.outcome).toBe("pass")
+		expect(after.source?.subjectDigest).toBe(subject)
+		expect(fs.readFileSync(generatedPath, "utf8")).toContain("export const generated: number = 7")
+
+		// (b) An UNCOMMITTED mutation of a TRACKED input mints NO evidence at all.
+		fs.writeFileSync(path.join(root, "apps/vscode/src/subject.ts"), "export const answer: number = 44\n")
+		const dirty = await produce(root, admission.check, "dirty-tracked")
+		expect(dirty.outcome).not.toBe("pass")
+		expect(dirty.outcome).toBe("unavailable")
+		expect(dirty.refusalReason).toBeDefined()
+	})
 })
