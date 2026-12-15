@@ -39,9 +39,10 @@
  */
 
 import { execFileSync } from "node:child_process"
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { constants } from "node:constants"
+import { accessSync, chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { dirname, join, resolve } from "node:path"
+import { delimiter, dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import type { ClineCoreStartInput } from "@cline/core"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
@@ -101,6 +102,7 @@ vi.mock("@/hosts/host-provider", () => ({
 	},
 }))
 
+import { resolveBunExecutable } from "../task-work-ledger/local-qualification-selection"
 import {
 	createTaskWorkLedgerTool,
 	disposeTaskWorkLedgerBinding,
@@ -114,6 +116,7 @@ const TYPECHECK_ID = "extension-typecheck"
 
 const ENV_KEYS = [
 	"HOME",
+	"PATH",
 	"CLINE_DIR",
 	"CLINE_SESSION_DATA_DIR",
 	"CLINEMM_TASK_WORK_LEDGER",
@@ -130,20 +133,53 @@ let isolatedToolchainDir = ""
 const ownedSessionIds: string[] = []
 
 /**
- * The canonical `apps/vscode` dispatch runs `bunx tsc ...`. On this host the
- * operator's `<bun>/bin/bunx` shim exists but is NOT executable, so the
- * canonical dispatch would exit 126. Operator-owned HOME is never modified: the
- * harness supplies a TEST-OWNED, disposable shim on PATH instead, which changes
- * no authorization (executable, argv, cwd, deadline, subject and oracle all
- * stay exactly as the host catalog declares).
+ * The canonical `apps/vscode` dispatch runs `bunx tsc ...`, so whichever
+ * executable PATH resolves as `bunx` decides whether the trusted predicate can
+ * run at all.
+ *
+ * ACT-CLINEMM-DEV-02C-04-C2 — TRUSTED TOOLCHAIN FIDELITY.
+ *
+ * The predecessor installed a TEST-OWNED shim UNCONDITIONALLY, on the belief
+ * that the operator's `<bun>/bin/bunx` was not executable, and wrote that shim
+ * as `exec "${process.execPath}" x "$@"`. Inside a vitest (node) process
+ * `process.execPath` is NODE, so the shim resolved the dispatch's `bunx tsc`
+ * into `node x tsc` and died with `Cannot find module '.../x'`. A WORKING real
+ * `bunx` (mode 0755 on this host) was therefore shadowed by a BROKEN synthetic
+ * one: the canonical oracle was executed under a toolchain the host never
+ * declared, and the resulting `fail` verdict was a measurement of the fixture,
+ * not of the subject. Two rules now hold, and both are enforced:
+ *
+ *   1. INTERVENE ONLY WHEN NEEDED — if the `bunx` the host itself resolves is
+ *      already executable, PATH is left completely untouched.
+ *   2. A SHIM MUST STILL BE A `bunx` — if one is genuinely required, it execs
+ *      the BUN runtime (`<bun> x "$@"`), never `process.execPath`.
+ *
+ * Either way this changes no authorization: executable, argv, cwd, deadline,
+ * subject and oracle stay exactly as the host catalog declares.
  */
 function installTrustedToolchainShim(): void {
-	const bunExecutable = process.execPath
+	if (hostBunxIsExecutable()) return
+	const bunExecutable = resolveBunExecutable()
+	if (!bunExecutable) throw new Error("no bun runtime is available to provide a faithful `bunx`")
 	isolatedToolchainDir = mkdtempSync(join(isolatedStateRoot, "toolchain-"))
 	const shim = join(isolatedToolchainDir, "bunx")
 	writeFileSync(shim, `#!/usr/bin/env bash\nexec "${bunExecutable}" x "$@"\n`, { mode: 0o755 })
 	chmodSync(shim, 0o755)
-	process.env.PATH = `${isolatedToolchainDir}:${process.env.PATH ?? ""}`
+	process.env.PATH = `${isolatedToolchainDir}${delimiter}${process.env.PATH ?? ""}`
+}
+
+/** Whether the `bunx` the HOST itself resolves can actually be executed. */
+function hostBunxIsExecutable(): boolean {
+	for (const directory of (process.env.PATH ?? "").split(delimiter)) {
+		if (directory.length === 0) continue
+		try {
+			accessSync(join(directory, "bunx"), constants.X_OK)
+			return true
+		} catch {
+			// keep looking
+		}
+	}
+	return false
 }
 
 /** Install the REAL `VscodeSessionHost.create` start-input seam. */
