@@ -561,10 +561,65 @@ export interface CommittedToolResultHandoff {
  *
  * The canonical observation is the tool's own successful result record
  * (`{ ok: true, jobId, state }`), recognised by DATA SHAPE — never by prose
- * or by a transcript string. A single record or a batch (`allOutstanding`)
- * are both accepted, and each record must match BOTH the job identity and
+ * or by a transcript string. Each record must match BOTH the job identity and
  * the terminal state the invocation observed.
+ *
+ * ACT-CLINEMM-BJCC-02-C1 (W2/F6) — THE ONLY ACCEPTED BATCH TRANSPORT.
+ *
+ * The committed output is a LIST of canonical records. Exactly ONE transport
+ * nests per-identity observations: the `allOutstanding` aggregate envelope
+ *
+ *     { ok: true, allOutstanding: true, results: [ { ok: true, jobId, state }, ... ] }
+ *
+ * recognised by its OWN discriminator (`allOutstanding: true`) — the same
+ * field `command-status-tool.ts` sets on the aggregate it returns. The
+ * predecessor instead treated "any `ok: true` record with a `results` array"
+ * as a batch and RECURSED, which accepted an arbitrary-depth envelope on the
+ * authority of a field name alone: a nested aggregate, a decorative
+ * `results` array on a foreign successful record, or an envelope whose inner
+ * entries were themselves aggregates could all authenticate an observation
+ * the transport never delivered in the supported shape.
+ *
+ * Authentication is therefore STRUCTURAL and BOUNDED:
+ *
+ *   1. the outer record is SUCCESSFUL (`ok === true`);
+ *   2. the ACTUAL batch discriminator is present (`allOutstanding === true`);
+ *   3. `results` is an ARRAY;
+ *   4. each nested entry is authenticated by the INCUMBENT identity/state
+ *      predicate — it carries `ok: true`, the exact `jobId` and the exact
+ *      `state` this invocation observed, and it is NOT itself an aggregate;
+ *   5. only THIS level is inspected: an aggregate inside an aggregate is not
+ *      a canonical observation and settles nothing.
+ *
+ * A record without the discriminator is a single-job observation and is
+ * authenticated on exactly the terms it always was, so every existing
+ * single-job observation retains its behaviour. No new public schema or
+ * protocol field is introduced: the discriminator and the record shape are
+ * the incumbent ones.
  */
+const CANONICAL_OBSERVATION_CONTAINS = "results"
+const CANONICAL_OBSERVATION_BATCH_DISCRIMINATOR = "allOutstanding"
+
+/** One canonical observation record, authenticated by identity + state. */
+function isCanonicalObservationRecord(record: unknown, jobId: string, committedJobState: string): boolean {
+	if (!record || typeof record !== "object") {
+		return false
+	}
+	const candidate = record as Record<string, unknown>
+	if (candidate.ok !== true) {
+		return false
+	}
+	// Only the SUPPORTED nesting level exists. A record that itself carries the
+	// batch discriminator is an aggregate, never a per-identity observation.
+	if (candidate[CANONICAL_OBSERVATION_BATCH_DISCRIMINATOR] !== undefined) {
+		return false
+	}
+	if (candidate[CANONICAL_OBSERVATION_CONTAINS] !== undefined) {
+		return false
+	}
+	return candidate.jobId === jobId && candidate.state === committedJobState
+}
+
 function committedResultCarriesObservation(output: unknown, jobId: string, committedJobState: string): boolean {
 	const records = Array.isArray(output) ? output : [output]
 	for (const record of records) {
@@ -575,35 +630,35 @@ function committedResultCarriesObservation(output: unknown, jobId: string, commi
 		if (candidate.ok !== true) {
 			continue
 		}
-		// ACT-CLINEMM-BJCC-02 — THE BATCH ENVELOPE.
+		// ACT-CLINEMM-BJCC-02 (the accepted F1 repair) — THE BATCH ENVELOPE is
+		// accepted ONLY when this record actually IS the supported aggregate.
 		//
-		// The `allOutstanding` drain returns ONE AGGREGATE record
-		// (`command-status-tool.ts` `{ ok: true, allOutstanding: true, results }`)
-		// whose per-identity observations are nested one level down in
-		// `results`. The aggregate envelope itself carries no `jobId` and no
-		// `state`, so authenticating only the top level made EVERY batch
-		// observation unauthenticatable: the commit consumed the pending
-		// records and settled NONE of them, leaving the delivered obligations
-		// outstanding forever (the BJCC-02 causal RED).
+		// The `allOutstanding` drain returns ONE AGGREGATE record whose
+		// per-identity observations are nested one level down in `results`. The
+		// aggregate carries no `jobId` and no `state`, so authenticating only
+		// the top level made EVERY batch observation unauthenticatable: the
+		// commit consumed the pending records and settled NONE of them, leaving
+		// the delivered obligations outstanding forever (the BJCC-02 causal
+		// RED).
 		//
-		// The nested entries are the SAME canonical records the single-job
-		// path emits, so each is authenticated on EXACTLY the same terms
-		// (identity + state). This adds no new authority and no new shape: it
-		// only lets the batch transport reach the check the single-job
-		// transport already reached.
-		if (Array.isArray(candidate.results)) {
-			if (committedResultCarriesObservation(candidate.results, jobId, committedJobState)) {
-				return true
+		// ACT-CLINEMM-BJCC-02-C1 (W2/F6): recognition is now keyed on the
+		// envelope's OWN discriminator, and the nesting is NOT recursive — see
+		// the contract above.
+		if (candidate[CANONICAL_OBSERVATION_BATCH_DISCRIMINATOR] === true) {
+			const nested = candidate[CANONICAL_OBSERVATION_CONTAINS]
+			if (!Array.isArray(nested)) {
+				continue
+			}
+			for (const entry of nested) {
+				if (isCanonicalObservationRecord(entry, jobId, committedJobState)) {
+					return true
+				}
 			}
 			continue
 		}
-		if (candidate.jobId !== jobId) {
-			continue
+		if (isCanonicalObservationRecord(candidate, jobId, committedJobState)) {
+			return true
 		}
-		if (candidate.state !== committedJobState) {
-			continue
-		}
-		return true
 	}
 	return false
 }

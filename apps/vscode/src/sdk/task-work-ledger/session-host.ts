@@ -2481,6 +2481,44 @@ export function setOutstandingTerminalObservationProvider(provider: OutstandingT
 }
 
 /**
+ * ACT-CLINEMM-BJCC-02-C1 (W1/F5) — THE CLOSED SEMANTIC REASON CLASSIFICATION
+ * OF A FAILED OBSERVATION-AUTHORITY READ.
+ *
+ * The completion hold is MODEL-FACING input: whatever it contains enters the
+ * conversation and is read by the model. A provider exception's text does not
+ * belong there. It is operator/runtime diagnostic material — it can carry a
+ * credential echoed by a failing client, a filesystem path, an internal
+ * message or an arbitrary provider payload — and NOTHING about its content
+ * can be made safe by identifier grammar, truncation or ad-hoc string
+ * sanitization. The only sound construction is to never put it there.
+ *
+ * So a failed read is classified into ONE of these closed semantic reasons,
+ * and the hold is rendered EXCLUSIVELY from static text plus that reason. The
+ * classification is a fixed vocabulary: it cannot carry any provider-supplied
+ * substring, and it is the same set the witnesses assert.
+ *
+ *   - `provider_exception`        — the registered authority THREW (any thrown
+ *                                   value: an `Error`, a string, an object).
+ *   - `invalid_provider_response` — the registered authority RETURNED a value
+ *                                   that is not a complete list of terminal
+ *                                   identity strings.
+ */
+export type ObservationReadFailure = "provider_exception" | "invalid_provider_response"
+
+/**
+ * The static, model-facing explanation of each approved classification.
+ *
+ * Each entry is a CONSTANT authored here. No entry interpolates anything the
+ * provider produced, so the hold's text is a closed function of (static text,
+ * approved classification) alone.
+ */
+const OBSERVATION_READ_FAILURE_DETAIL: Readonly<Record<ObservationReadFailure, string>> = {
+	provider_exception: "the registered observation authority threw while reading the outstanding terminal identities",
+	invalid_provider_response:
+		"the registered observation authority answered a value that is not a complete list of terminal identity strings",
+}
+
+/**
  * The RESULT of asking the host's observation authority.
  *
  * ACT-CLINEMM-BJCC-02 (W4) — ABSENT AUTHORITY IS NOT UNREADABLE AUTHORITY.
@@ -2500,10 +2538,14 @@ export function setOutstandingTerminalObservationProvider(provider: OutstandingT
  *     completion gate must hold with an explicit, actionable diagnostic.
  *
  * An unreadable required authority is never interpreted as "nothing is owed".
+ *
+ * ACT-CLINEMM-BJCC-02-C1 (W1/F5): the `unavailable` arm carries a CLOSED
+ * semantic classification, never the exception's own text — see
+ * {@link ObservationReadFailure} and {@link OBSERVATION_READ_FAILURE_DETAIL}.
  */
 type OutstandingTerminalObservationRead =
 	| { readonly kind: "read"; readonly jobIds: readonly string[] }
-	| { readonly kind: "unavailable"; readonly reason: string }
+	| { readonly kind: "unavailable"; readonly failure: ObservationReadFailure }
 
 /**
  * The owned terminal observations the host still owes the model a chance to
@@ -2521,20 +2563,46 @@ type OutstandingTerminalObservationRead =
 function ownedOutstandingTerminalObservations(sessionId: string): OutstandingTerminalObservationRead {
 	const provider = outstandingTerminalObservationProvider
 	if (!provider) return { kind: "read", jobIds: [] }
+	let answer: unknown
 	try {
-		const jobIds = provider(sessionId)
-		if (!Array.isArray(jobIds)) {
-			return { kind: "unavailable", reason: "the provider answered a value that is not an identity list" }
-		}
-		return {
-			kind: "read",
-			jobIds: jobIds.filter((jobId) => typeof jobId === "string" && jobId.length > 0),
-		}
+		answer = provider(sessionId)
 	} catch (error) {
-		const reason = error instanceof Error ? error.message : String(error)
-		Logger.warn("[TWL] outstanding terminal observation provider failed:", error)
-		return { kind: "unavailable", reason }
+		// ACT-CLINEMM-BJCC-02-C1 (W1/F5): the exception is a DIAGNOSTIC for the
+		// operator log. It is NOT copied into the result, because the result
+		// becomes model-facing completion-hold text. Classify, never quote.
+		Logger.warn("[TWL] outstanding terminal observation provider threw while reading owned observations:", error)
+		return { kind: "unavailable", failure: "provider_exception" }
 	}
+	// ACT-CLINEMM-BJCC-02-C1 (W3/F7) — A MALFORMED IDENTITY LIST IS NOT AN
+	// EMPTY READ.
+	//
+	// The predecessor filtered the answer down to its string elements. A
+	// provider that answered `[42]`, a sparse array, or a mixed
+	// `["cmd_real", null]` was therefore read as "nothing (valid) is
+	// outstanding", which RELEASES the hold — the same fail-open shape as an
+	// exception, reached through a different door.
+	//
+	// A complete identity list is exactly what it claims to be: every index
+	// populated and every element a non-empty string. Anything else is a
+	// response the host cannot interpret, and it is reported as
+	// `invalid_provider_response` so the completion gate HOLDS instead of
+	// treating an unreadable answer as an empty one.
+	if (!Array.isArray(answer)) {
+		return { kind: "unavailable", failure: "invalid_provider_response" }
+	}
+	const jobIds: string[] = []
+	for (let index = 0; index < answer.length; index += 1) {
+		// A SPARSE array (a hole at any index) is not an identity list.
+		if (!(index in answer)) {
+			return { kind: "unavailable", failure: "invalid_provider_response" }
+		}
+		const jobId: unknown = answer[index]
+		if (typeof jobId !== "string" || jobId.length === 0) {
+			return { kind: "unavailable", failure: "invalid_provider_response" }
+		}
+		jobIds.push(jobId)
+	}
+	return { kind: "read", jobIds }
 }
 
 /**
@@ -2632,9 +2700,14 @@ async function evaluateTaskWorkLedgerCompletionHold(sessionId: string | undefine
 		// state is readable, or report the failure) and it is produced only
 		// for a REGISTERED-but-unreadable authority, never for an absent one.
 		if (observationRead.kind === "unavailable") {
+			// ACT-CLINEMM-BJCC-02-C1 (W1/F5): the hold text is a CLOSED function
+			// of static wording plus the approved semantic classification. The
+			// provider's own exception text/returned value is never interpolated
+			// here — it stays in the operator log only.
 			return truncateHold(
 				"[TASK WORK LEDGER] Completion is HELD: the work ledger is complete, but the host's outstanding " +
-					`terminal-observation authority could not be read (${observationRead.reason}). An unreadable ` +
+					`terminal-observation authority could not be read (reason=${observationRead.failure}: ` +
+					`${OBSERVATION_READ_FAILURE_DETAIL[observationRead.failure]}). An unreadable ` +
 					"authority is NOT evidence that nothing is outstanding. Retry completion once the host state is " +
 					'readable (re-run command_status, or { "allOutstanding": true }); if the failure persists, report it ' +
 					"rather than claiming completion.",
