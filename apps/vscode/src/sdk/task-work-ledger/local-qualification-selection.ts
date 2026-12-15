@@ -20,7 +20,8 @@
  *     — the truthful state — rather than substituting another command.
  */
 
-import { accessSync, constants, existsSync } from "node:fs"
+import { createHash } from "node:crypto"
+import { accessSync, constants, existsSync, readFileSync } from "node:fs"
 import path from "node:path"
 
 import { type FeatureProfile, toFeatureProfile } from "../dogfood-feature-profile"
@@ -36,6 +37,7 @@ import { TWL_QUALIFICATION_EXECUTABLE_REQUIRED, TWL_QUALIFICATION_NONE, type TWL
 import {
 	declareAuthorizedLocalCheck,
 	type TWLAuthorizedLocalCheck,
+	type TWLAuthorizedOracleIdentity,
 	type TWLLocalAssuranceRequirement,
 } from "./local-working-copy-qualification"
 
@@ -460,12 +462,94 @@ export function resolveDogfoodEngineeringScope(input: TWLDogfoodEngineeringScope
 	return { eligible: true, source: "dogfood_applicable_workspace" }
 }
 
-/** Declare the host-authorised check contract for one applicable entry. */
-function declareContract(entry: TWLLocalQualificationCatalogEntry): TWLLocalQualificationContractSetting | undefined {
+/**
+ * ACT-CLINEMM-DEV-02C-03 (F115, W2.2) — THE LIVE IDENTITY OF ONE DECLARED POLICY
+ * INPUT, read by the HOST at the declaration boundary.
+ *
+ * The catalog declares WHICH files define what this check evaluates. This reads
+ * their bytes NOW, from the working copy the host already admitted, with lexical
+ * containment, so the definition digest binds the authorized policy instead of
+ * whatever the workspace happens to contain at verification time.
+ *
+ * `null` is a refusal, never an empty identity: an expectation the host cannot
+ * read (absent, unreadable, absolute, or outside the working copy) is not an
+ * authorization.
+ */
+function authorizedFileIdentity(workspaceRoot: string, relativePath: string): TWLAuthorizedOracleIdentity | null {
+	const normalized = relativePath.replace(/\\/g, "/")
+	if (normalized.length === 0 || path.isAbsolute(normalized)) return null
+	const root = path.resolve(workspaceRoot)
+	const candidate = path.resolve(root, normalized)
+	const relative = path.relative(root, candidate)
+	if (relative.startsWith("..") || path.isAbsolute(relative)) return null
+	try {
+		// THE PRODUCER'S OWN IDENTITY FORMAT: `digestWorkspaceFile` emits BARE HEX,
+		// so a prefixed digest would never match and every execution would be
+		// refused as `oracle_not_authorized`.
+		return { relativePath: normalized, digest: createHash("sha256").update(readFileSync(candidate)).digest("hex") }
+	} catch {
+		return null
+	}
+}
+
+/** The workspace root that actually carries this entry, if any. */
+function applicableRootFor(
+	workspaceRoots: readonly string[] | undefined,
+	entry: TWLLocalQualificationCatalogEntry,
+): string | undefined {
+	for (const root of workspaceRoots ?? []) {
+		if (repositoryCarriesEntry(root, entry)) return root
+	}
+	return undefined
+}
+
+/**
+ * Declare the host-authorised check contract for one applicable entry.
+ *
+ * ACT-CLINEMM-DEV-02C-03 (F115, W2.2) — THE TASK-LEVEL PATH CARRIES THE SAME
+ * AUTHORIZED POLICY AS THE INDIVIDUAL OBLIGATION PATH.
+ *
+ * Before this correction the declaration bound only the check's SHAPE
+ * (executable, argv, cwd, deadline, success criterion, subject paths). The
+ * catalog's own `oracleRelativePath` and `verificationPolicyFiles` — the inputs
+ * that decide what the invocation MEANS and what it EVALUATES — were dropped on
+ * this path, so the definition digest did not cover them and the producer's live
+ * re-hash loop had nothing to compare. Measured: a committed compiler-policy
+ * narrowing settled the TASK-LEVEL qualification as a genuine `pass` under a
+ * definition digest identical to the authorized one.
+ *
+ * `workspaceRoot` is supplied by the caller from the root that actually carries
+ * the entry. When it is absent (the legacy explicit-only caller, which has no
+ * roots and is not on the production attach path) the incumbent single-file
+ * behaviour is conserved EXACTLY — no oracle and no closure is declared, so
+ * every incumbent digest is unchanged.
+ */
+function declareContract(
+	entry: TWLLocalQualificationCatalogEntry,
+	workspaceRoot?: string,
+): TWLLocalQualificationContractSetting | undefined {
 	const executable = resolveBunExecutable()
 	// NO BUN RUNTIME IS NOT A SUBSTITUTION OPPORTUNITY: the selected check cannot
 	// be declared, so no contract exists and the qualification stays unproven.
 	if (executable === null) return undefined
+
+	let authorizedOracle: TWLAuthorizedOracleIdentity | undefined
+	let authorizedPolicyFiles: readonly TWLAuthorizedOracleIdentity[] | undefined
+	if (workspaceRoot !== undefined) {
+		const oracle = authorizedFileIdentity(workspaceRoot, entry.oracleRelativePath)
+		// An unreadable expectation is NOT an authorization, and declaring a
+		// narrower policy would be a weaker proposition carrying this one's name.
+		if (oracle === null) return undefined
+		authorizedOracle = oracle
+		const closure: TWLAuthorizedOracleIdentity[] = []
+		for (const declared of entry.verificationPolicyFiles) {
+			const identity = authorizedFileIdentity(workspaceRoot, declared)
+			if (identity === null) return undefined
+			closure.push(identity)
+		}
+		authorizedPolicyFiles = closure
+	}
+
 	return {
 		check: declareAuthorizedLocalCheck({
 			checkId: entry.checkId,
@@ -475,6 +559,8 @@ function declareContract(entry: TWLLocalQualificationCatalogEntry): TWLLocalQual
 			executionDeadlineMs: entry.executionDeadlineMs,
 			successCriterion: entry.successCriterion,
 			relevantPaths: [...entry.relevantPaths],
+			...(authorizedOracle === undefined ? {} : { authorizedOracle }),
+			...(authorizedPolicyFiles === undefined ? {} : { authorizedPolicyFiles }),
 		}),
 		requiredAssurance: entry.requiredAssurance,
 	}
@@ -628,7 +714,10 @@ export function resolveLocalQualificationActivation(
 	}
 	if (explicitSelection === TWL_LOCAL_QUALIFICATION_CHECK_SELECTOR) {
 		const selectedEntry = findApplicableLocalQualificationCheck(input.workspaceRoots)
-		const selectedContract = selectedEntry === undefined ? undefined : declareContract(selectedEntry)
+		const selectedContract =
+			selectedEntry === undefined
+				? undefined
+				: declareContract(selectedEntry, applicableRootFor(input.workspaceRoots, selectedEntry))
 		return {
 			requirement: operatorRequirement(env),
 			...(selectedContract === undefined ? {} : { contract: selectedContract }),
@@ -663,7 +752,7 @@ export function resolveLocalQualificationActivation(
 			detail: "the workspace carries no host-authorized applicable check, so no ClineMM-specific check is imposed",
 		}
 	}
-	const defaultContract = declareContract(defaultEntry)
+	const defaultContract = declareContract(defaultEntry, applicableRootFor(input.workspaceRoots, defaultEntry))
 	if (defaultContract === undefined) {
 		return {
 			requirement: operatorRequirement(env),
