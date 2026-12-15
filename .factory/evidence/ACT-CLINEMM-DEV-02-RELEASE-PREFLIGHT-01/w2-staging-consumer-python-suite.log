@@ -1,0 +1,107 @@
+.....F................................E.E..........E..E.E.EE......EE......
+======================================================================
+ERROR: test_present_passes (scripts.tests.test_build_dogfood_vsix.TestDogfood06PayloadExtensionJs.test_present_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/scripts/tests/test_build_dogfood_vsix.py", line 1456, in test_present_passes
+    verify_vsix_payload(
+  File "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/scripts/build_dogfood_vsix_lib.py", line 1423, in verify_vsix_payload
+    raise BuildError(
+build_dogfood_vsix_lib.BuildError: extension/runtime-assets/task-work-ledger.js missing from VSIX (kernel=task-work-ledger)
+
+======================================================================
+ERROR: test_present_passes (scripts.tests.test_build_dogfood_vsix.TestDogfood07PayloadWebviewAssets.test_present_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/scripts/tests/test_build_dogfood_vsix.py", line 1501, in test_present_passes
+    verify_vsix_payload(
+  File "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/scripts/build_dogfood_vsix_lib.py", line 1423, in verify_vsix_payload
+    raise BuildError(
+build_dogfood_vsix_lib.BuildError: extension/runtime-assets/task-work-ledger.js missing from VSIX (kernel=task-work-ledger)
+
+======================================================================
+ERROR: test_stages_js_and_sha_and_sha_matches (scripts.tests.test_build_dogfood_vsix.TestDogfoodKernel04StageRuntimeAsset.test_stages_js_and_sha_and_sha_matches)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/scripts/tests/test_build_dogfood_vsix.py", line 1753, in test_stages_js_and_sha_and_sha_matches
+    returned_sha = stage_elm_kernel_runtime_asset(stage)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/scripts/build_dogfood_vsix_lib.py", line 1124, in stage_elm_kernel_runtime_asset
+    raise BuildError(
+build_dogfood_vsix_lib.BuildError: Elm kernel source missing in worktree: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-hxzs79/clinemm-dogfood-kernel-04-9hg8fmvh/elm/task-work-ledger/vendor/task-work-ledger.js — did apps/vscode/elm/task-work-ledger/scripts/build-elm.sh run?
+
+======================================================================
+ERROR: test_helper_does_not_touch_canonical_repo (scripts.tests.test_build_dogfood_vsix.TestDogfoodKernel05BuildElmKernel.test_helper_does_not_touch_canonical_repo)
+Canonical worktree invariant: ``build_elm_kernel`` never
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/scripts/tests/test_build_dogfood_vsix.py", line 1977, in test_helper_does_not_touch_canonical_repo
+    build_elm_kernel(stage_apps, run_visible=record)
+  File "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/scripts/build_dogfood_vsix_lib.py", line 1987, in build_elm_kernel
+    raise BuildError(
+build_dogfood_vsix_lib.BuildError: Elm build script missing in worktree: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-hxzs79/clinemm-dogfood-kernel-05-pwir71xn/stage/apps/vscode/elm/task-work-ledger/scripts/build-elm.sh — is apps/vscode/elm/task-work-ledger/scripts/build-elm.sh tracked?
+
+======================================================================
+ERROR: test_helper_invokes_tracked_build_elm_script (scripts.tests.test_build_dogfood_vsix.TestDogfoodKernel05BuildElmKernel.test_helper_invokes_tracked_build_elm_script)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/scripts/tests/test_build_dogfood_vsix.py", line 1894, in test_helper_invokes_tracked_build_elm_script
+    build_elm_kernel(apps, run_visible=record)
+  File "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/scripts/build_dogfood_vsix_lib.py", line 1987, in build_elm_kernel
+    raise BuildError(
+build_dogfood_vsix_lib.BuildError: Elm build script missing in worktree: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-hxzs79/clinemm-dogfood-kernel-05-kjg14e32/apps/vscode/elm/task-work-ledger/scripts/build-elm.sh — is apps/vscode/elm/task-work-ledger/scripts/build-elm.sh tracked?
+
+======================================================================
+ERROR: test_build_success_no_artifact_still_fails_closed (scripts.tests.test_build_dogfood_vsix.TestDogfoodKernel05bBuildSuccessMissingArtifactFailsClosed.test_build_success_no_artifact_still_fails_closed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/scripts/tests/test_build_dogfood_vsix.py", line 2198, in test_build_success_no_artifact_still_fails_closed
+    build_elm_kernel(apps, run_visible=fake_success)
+  File "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/scripts/build_dogfood_vsix_lib.py", line 1987, in build_elm_kernel
+    raise BuildError(
+build_dogfood_vsix_lib.BuildError: Elm build script missing in worktree: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-hxzs79/clinemm-dogfood-kernel-05b-s3w6_8gj/apps/vscode/elm/task-work-ledger/scripts/build-elm.sh — is apps/vscode/elm/task-work-ledger/scripts/build-elm.sh tracked?
+
+======================================================================
+ERROR: test_build_success_writes_artifact_staging_passes (scripts.tests.test_build_dogfood_vsix.TestDogfoodKernel05bBuildSuccessMissingArtifactFailsClosed.test_build_success_writes_artifact_staging_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/scripts/tests/test_build_dogfood_vsix.py", line 2233, in test_build_success_writes_artifact_staging_passes
+    build_elm_kernel(apps, run_visible=fake_build)
+  File "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/scripts/build_dogfood_vsix_lib.py", line 1987, in build_elm_kernel
+    raise BuildError(
+build_dogfood_vsix_lib.BuildError: Elm build script missing in worktree: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-hxzs79/clinemm-dogfood-kernel-05b-w0yz5q9l/apps/vscode/elm/task-work-ledger/scripts/build-elm.sh — is apps/vscode/elm/task-work-ledger/scripts/build-elm.sh tracked?
+
+======================================================================
+ERROR: test_present_passes (scripts.tests.test_build_dogfood_vsix.TestDogfoodKernelElmKernelBundle.test_present_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/scripts/tests/test_build_dogfood_vsix.py", line 1568, in test_present_passes
+    verify_vsix_payload(
+  File "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/scripts/build_dogfood_vsix_lib.py", line 1423, in verify_vsix_payload
+    raise BuildError(
+build_dogfood_vsix_lib.BuildError: extension/runtime-assets/task-work-ledger.js missing from VSIX (kernel=task-work-ledger)
+
+======================================================================
+ERROR: test_task_header_orchestration_kernel_required (scripts.tests.test_build_dogfood_vsix.TestDogfoodKernelElmKernelBundle.test_task_header_orchestration_kernel_required)
+ACT-CLINEMM-ELMIZE-P1-TASK-HEADER-ORCHESTRATION02:
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/scripts/tests/test_build_dogfood_vsix.py", line 1651, in test_task_header_orchestration_kernel_required
+    verify_vsix_payload(
+  File "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/scripts/build_dogfood_vsix_lib.py", line 1423, in verify_vsix_payload
+    raise BuildError(
+build_dogfood_vsix_lib.BuildError: extension/runtime-assets/task-work-ledger.js missing from VSIX (kernel=task-work-ledger)
+
+======================================================================
+FAIL: test_neuter_occurs_after_canonical_build_before_vsce (scripts.tests.test_build_dogfood_vsix.TestCorrection06OrchestratorUnconditionalNeuter.test_neuter_occurs_after_canonical_build_before_vsce)
+C06-I4: canonical prepublish runs BEFORE vsce package.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/scripts/tests/test_build_dogfood_vsix.py", line 1349, in test_neuter_occurs_after_canonical_build_before_vsce
+    self.assertIsNotNone(
+AssertionError: unexpectedly None : vsce_package must be invoked by the orchestrator; trace=[(['git', 'worktree', 'add', '--detach', '/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-hxzs79/clinemm-dogfood-qn_kz03b/worktree', 'abcdef1234567890abcdef1234567890abcdef12'], PosixPath('/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-hxzs79/clinemm-correction06-orch-rw5v9p87/repo')), (['bun', 'install', '--frozen-lockfile'], PosixPath('/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-hxzs79/clinemm-dogfood-qn_kz03b/worktree')), (['bun', 'run', 'build:sdk'], PosixPath('/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-hxzs79/clinemm-dogfood-qn_kz03b/worktree')), (['bun', 'run', 'vscode:prepublish'], PosixPath('/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-hxzs79/clinemm-dogfood-qn_kz03b/worktree/apps/vscode')), (['BUILD-ELM-KERNEL-INVOKED'], PosixPath('/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-hxzs79/clinemm-dogfood-qn_kz03b/worktree/apps/vscode')), (['git', 'worktree', 'remove', '--force', '/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-hxzs79/clinemm-dogfood-qn_kz03b/worktree'], PosixPath('/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-hxzs79/clinemm-correction06-orch-rw5v9p87/repo'))]
+
+----------------------------------------------------------------------
+Ran 74 tests in 1.649s
+
+FAILED (failures=1, errors=9)

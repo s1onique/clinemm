@@ -1,0 +1,65 @@
+(node:63627) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:63660) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:63657) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:63659) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:63658) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | src/sdk/__tests__/task-work-ledger.dev02c01.execution-substrate-controls.test.ts > DEV-02C-01 — execution-substrate controls > executes a real child process in the authorized workspace root
+DEV02C01_CONTROL_CHILD {"state":"exited","exitCode":0,"stdout":"dev02c01-child\n","stderr":""}
+
+stdout | src/sdk/__tests__/task-work-ledger.dev02c01.execution-substrate-controls.test.ts > DEV-02C-01 — execution-substrate controls > classifies a missing executable as truthful unavailability, never a subject FAIL
+DEV02C01_CONTROL_MISSING {"state":"containment_failed","exitCode":null,"signal":"Failed to execute command: spawn /nonexistent/dev02c01-executable ENOENT","stdout":"","stderr":"","outcome":"unavailable","refusalReason":"execution_substrate_failed"}
+
+stdout | src/sdk/__tests__/task-work-ledger.dev02c01.execution-substrate-controls.test.ts > DEV-02C-01 — execution-substrate controls > refuses to execute unsandboxed when the requested containment cannot initialize
+DEV02C01_CONTROL_CONTAINMENT {"SEATBELT_SUBSTRATE_AVAILABLE":false,"ACTUAL_BLOCKER":"sandbox-exec: sandbox_apply: Operation not permitted (nested containment denied)","state":"spawn_failed","exitCode":null,"signal":"sandbox-unavailable: opt-in seatbelt-experimental but no backend resolved","stdout":"","stderr":"","outcome":"unavailable","refusalReason":"execution_substrate_failed"}
+
+ ✓ src/sdk/__tests__/task-work-ledger.dev02c01.execution-substrate-controls.test.ts (5 tests) 14ms
+ ✓ src/sdk/__tests__/task-work-ledger.dev02c02.trusted-predicate-policy.test.ts (4 tests) 1741ms
+     ✓ UNAUTHORIZED_COMPILER_POLICY_CHANGE cannot execute under the old authority  852ms
+     ✓ LEGITIMATE_SOURCE_REPAIR is evaluated by the AUTHORIZED contract  730ms
+stdout | src/sdk/__tests__/task-work-ledger.dev02c04.trusted-policy-authority.test.ts > DEV-02C-04-C4 W1 — trusted policy authority over the corrected webview closure > A01 — APPLICATION compiler-policy weakening is refused under the original committed authority
+[DEV02C04C4] {"witnessId":"A01","target":"apps/vscode/webview-ui/tsconfig.app.json","originalDefinitionDigest":"sha256:b39751e92fb75ef31e0e83761cc1533bf759d87f9d8f860597dc80437ab301eb","originalPolicyDigest":"aa02f684edaec14f742474a50c030c6488b9e304e77b9475fdec6d1a0fd089fe","alteredPolicyDigest":"1abbbe981a41bb76fa447c688352fc042d9acaca581d32f49b8764af3c037b2b","unchangedDefectDigest":"6b872e1f5c4d56d068aa5440df1edf0996eabda1ac5078b849b441d2fe134738","unchangedDispatchDigest":"4e5bda339cda721ad5b120b35c32a68302e71c6545447c4a838b59cbb9c30311","originalAuthorityOutcome":"fail","reauthorizedOutcome":"pass","alteredAuthorityOutcome":"unavailable","alteredAuthorityRefusal":"oracle_not_authorized","verifiedSettlement":false}
+
+ ✓ src/sdk/__tests__/task-work-ledger.dev02c02.subject-applicability.test.ts (3 tests) 3024ms
+     ✓ each subject-dimension advance refuses the EARLIER receipt and requires reverification  1872ms
+     ✓ the authoritative COMPILER_POLICY dimension is refused, not silently reverified  378ms
+     ✓ GENERATED_DERIVATIVE exclusion is safe by REGENERATION, and uncommitted controls hold  774ms
+stdout | src/sdk/__tests__/task-work-ledger.dev02c04.trusted-policy-authority.test.ts > DEV-02C-04-C4 W1 — trusted policy authority over the corrected webview closure > A02 — TOOLING compiler-policy weakening is refused under the original committed authority
+[DEV02C04C4] {"witnessId":"A02","target":"apps/vscode/webview-ui/tsconfig.node.json","originalDefinitionDigest":"sha256:b39751e92fb75ef31e0e83761cc1533bf759d87f9d8f860597dc80437ab301eb","originalPolicyDigest":"efdc87dcd458bc9d7ae8b52680f093263fb56f70e9f7bacda79f1c936751e6a0","alteredPolicyDigest":"262958a7f6d83bdb1eb8cc3a9140a277b8b47de068710c65feb8842d7318678e","unchangedDefectDigest":"6b872e1f5c4d56d068aa5440df1edf0996eabda1ac5078b849b441d2fe134738","unchangedDispatchDigest":"4e5bda339cda721ad5b120b35c32a68302e71c6545447c4a838b59cbb9c30311","originalAuthorityOutcome":"fail","reauthorizedOutcome":"pass","alteredAuthorityOutcome":"unavailable","alteredAuthorityRefusal":"oracle_not_authorized","verifiedSettlement":false}
+
+stdout | src/sdk/__tests__/task-work-ledger.dev02c04.trusted-policy-authority.test.ts > DEV-02C-04-C4 W1 — trusted policy authority over the corrected webview closure > A03 — task-level policy conservation: both weakenings refused and a positive control passes
+[DEV02C04C4] {"witnessId":"A03","taskLevelCheckId":"extension-typecheck","activationSource":"dogfood_profile_default","taskQualificationDefinitionDigest":"sha256:42537aa0757bc221b78cba737e78286ad79cfe5401864d10d9e1ca56fc1fb8e0","taskQualificationEvidenceId":"executable-evidence:cmd_mxpd2v273sdca22e","taskQualificationSubjectDigest":"sha256:d91461ca4636edf8cbd14289bb0a91fccd4096ba15f769e5df96d78695cbe385","taskQualificationOutcome":"pass","authorizedPolicyInputs":["apps/vscode/package.json","apps/vscode/tsconfig.json","apps/vscode/tsconfig.vscode-compat.json","apps/vscode/webview-ui/tsconfig.json","apps/vscode/webview-ui/tsconfig.app.json","apps/vscode/webview-ui/tsconfig.node.json"],"appWeakenedOutcome":"unavailable","appWeakenedRefusal":"oracle_not_authorized","nodeWeakenedOutcome":"unavailable","nodeWeakenedRefusal":"oracle_not_authorized","attemptedUnderWeakenedPolicy":2,"unauthorizedTaskPolicyQualifications":0}
+
+ ✓ src/sdk/__tests__/task-work-ledger.dev02c04.trusted-policy-authority.test.ts (3 tests) 6545ms
+     ✓ A01 — APPLICATION compiler-policy weakening is refused under the original committed authority  1998ms
+     ✓ A02 — TOOLING compiler-policy weakening is refused under the original committed authority  1875ms
+     ✓ A03 — task-level policy conservation: both weakenings refused and a positive control passes  2672ms
+
+ Test Files  4 passed (4)
+      Tests  15 passed (15)
+   Start at  02:57:23
+   Duration  9.09s (transform 6.13s, setup 9.25s, import 443ms, tests 11.33s, environment 0ms)
+
+CORE_EXIT=0
+Elm policy kernels: OK (6 kernels present and hash-verified)
+elm_policy_kernel=background-notify-authority artifact_sha256=b0fd250dcff001d1fc06f48cca5e74b039689f16978a528d048b0440aca82b40
+elm_policy_kernel=completion-authority artifact_sha256=15c61e20468c36ac7bc3caed840c1012f5c5accbb0bcb96e0c748a00ad8d4f4c
+elm_policy_kernel=completion-continuation-control artifact_sha256=89f9a36bcf9d1206a34e12fe9a108bfe4bbb9ab16c3b194bd7eaccbac63592aa
+elm_policy_kernel=deferred-completion-barrier artifact_sha256=30dbf762b0ce1ba292f28fef186fac977903cc02837c457ed047dbfeb9d48bbb
+elm_policy_kernel=task-header-orchestration artifact_sha256=f7bd1739beaf6aaeb0c51098787ff37cb9a3c1214c537d855d4c2c75a3e4eb91
+elm_policy_kernel=task-work-ledger artifact_sha256=3df8edf81ea4003cd4f9eb6c621a635c6a803904e47304f21280ebd00eb3f15c
+ELM_POLICY_KERNEL_PROVENANCE=PUBLISHED kernels=6
+ELM_POLICY_KERNEL_ROOT=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+KERNEL_EXIT=0
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+{"ok":true,"capabilities":["host_verification","executable_verification","semantic_attestation"]}PROBE_EXIT=0

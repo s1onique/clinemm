@@ -1,0 +1,52 @@
+(node:74705) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:74724) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74723) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c3c5c1.kernel-admission.test.ts > admission of a source-free staged runtime (P04, L01, L03) > P04 the real loader admits the staged runtime with NO Elm source and NO compiler
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c3c5c1.kernel-admission.test.ts > admission of a source-free staged runtime (P04, L01, L03) > L03 the loader reads the artifact path exactly ONCE (validated bytes are evaluated)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c3c5c1.kernel-admission.test.ts > admission of a source-free staged runtime (P04, L01, L03) > P04 an authority-bearing transition is decided by the kernel of the STAGED artifact
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c3c5c1.kernel-admission.test.ts > the real loader's integrity and compatibility negative matrix (L02) > refuses an advanced material input in DEVELOPMENT mode (freshness, not integrity)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c3c5c1.kernel-admission.test.ts (8 tests) 990ms
+     ✓ P03 the REAL staging consumer emits bytes, checksum AND the mandatory provenance  369ms
+stderr | src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c4c1.w3-kernel-compatibility.test.ts > W3.6 — compatible CURRENT kernel (positive control) > admits, declares the required authority vocabulary and preserves executable assurance
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c4c1.w3-kernel-compatibility.test.ts > W3.6 — controlled SEMANTICALLY INCOMPATIBLE kernel > is internally consistent yet REFUSED before it receives task authority
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c4c1.w3-kernel-compatibility.test.ts > W3.6 — SOURCE-FREE compatible staged runtime > is admitted from a release layout with no Elm source and still preserves executable assurance
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c4c1.w3-kernel-compatibility.test.ts > F78 — release preparation reuses the capability probe (not a file copy) > the compatible staged artifact is semantically qualified
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c4c1.w3-kernel-compatibility.test.ts > F78 — release preparation reuses the capability probe (not a file copy) > the internally-consistent incompatible artifact is REFUSED before publication
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c4c1.w3-kernel-compatibility.test.ts > F79 — an artifact that cannot answer the required capability operation is refused > refuses BEFORE any real task authority is granted
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c4c1.w3-kernel-compatibility.test.ts (8 tests) 1923ms
+
+ Test Files  2 passed (2)
+      Tests  16 passed (16)
+   Start at  02:58:22
+   Duration  4.18s (transform 3.02s, setup 4.22s, import 179ms, tests 2.91s, environment 0ms)
+
+KERNEL_ADMISSION_EXIT=0
