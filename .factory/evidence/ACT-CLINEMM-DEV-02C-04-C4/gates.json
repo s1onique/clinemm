@@ -1,0 +1,55 @@
+{
+	"actId": "ACT-CLINEMM-DEV-02C-04-C4",
+	"gatePopulation": "ORIGINAL_SIX_GATE_AGGREGATE (no replacement population invented)",
+	"gates": [
+		{
+			"gateId": "PSC-G01_ENTRY_BASELINE_AND_ISOLATED_FIXTURE",
+			"disposition": "PASS",
+			"basis": "ENTRY_HEAD e66f4cf5a963223ec45ccdcef16dda2031473017 / ENTRY_TREE 3bfcdb632570fbef5b349bcfa444792cb71038fa observed; worktree carried only the untracked predecessor C3 evidence; both protected stashes (daf01-wip, durable-job-observation-01-correction-02) present and unmodified. The disposable committed subject /private/tmp/psc04c2-subj (registered worktree, detached a52dc40c5) was reused, not rebuilt, and the operator checkout was never a policy/fixture subject. All C4 witnesses use mkdtemp disposable git subjects."
+		},
+		{
+			"gateId": "PSC-G02_CANONICAL_ORACLE_ADEQUACY",
+			"disposition": "PASS",
+			"basis": "Permanent five-control canonical oracle driver executed after a driver change (F136/F137 integrated as e0fccce74): CANONICAL_ORACLE_CONTROLS=5/5, DRIVER_EXIT=0. C01 clean subject pass exited(0); C02 extension implementation error exited(2) TS2322 src/extension.ts(2606,14); C03 webview APPLICATION error exited(2) TS2322 src/main.tsx(13,14); C04 webview NODE TOOLING error exited(2) TS2322 vite.config.ts(170,14); C05 legitimate source repair exited(0). Per-leaf attribution preserved and every termination is a classified normal exit."
+		},
+		{
+			"gateId": "PSC-G03_CORRECTED_TRUSTED_POLICY_CLOSURE",
+			"disposition": "PASS",
+			"basis": "A01, A02 and A03 executed: the two newly material webview leaf projects are bound as authorized policy inputs, a committed narrowing of either is refused under the ORIGINAL committed authority with oracle_not_authorized and no settlement, a fresh admission mints a DIFFERENT predicate and settles the erroneous implementation, and the same conservation holds at TASK level with a legitimate positive control. UNAUTHORIZED_POLICY_WEAKENINGS_ACCEPTED=0 and UNAUTHORIZED_TASK_POLICY_QUALIFICATIONS=0 over 2 attempted weakened qualifications."
+		},
+		{
+			"gateId": "PSC-G04_DURABLE_AUTHORITY_AND_APPLICABILITY",
+			"disposition": "PASS",
+			"basis": "A04 (restoration conserves existence/assurance/condition/oracle/producer; partial and newly-authorized sets refused) 10/10; A05 cross-authority identity binding 5/5; A06/A07 stale evidence conserves the historical settlement as verified while CURRENT applicability becomes not_applicable:subject_advanced, the dependent is uncredited, the parent holds in_progress, and a fresh authorized execution restores applicability. 19/19 tests."
+		},
+		{
+			"gateId": "PSC-G05_ORDINARY_COMPLETION_AND_NEGATIVE_CONTROLS",
+			"disposition": "PARTIAL",
+			"basis": "P03 substitution refused 5/5; P06 both causal controls observed on the kernel's own hold effect; P07 the full two-obligation composition reached authorize_parent_completion with MANDATORY_OUTSTANDING=0 and VERIFIED_COUNT=2. PARTIAL because P04's five observations come from TWO seams rather than one single controlled product-path experiment, and dev02c01.ordinary-product-verification is RED (1 failed | 3 passed) for its own fixture subject. Neither item is counted as green."
+		},
+		{
+			"gateId": "PSC-G06_REGRESSION_AND_FINAL_EVIDENCE",
+			"disposition": "PASS",
+			"basis": "Focused population executed per file in fresh processes on the final subject: 8 files / 41 tests / 0 failed. Canonical bun run check-types exit 0. Generated kernel provenance admission PASS after a legitimate rebuild of the gitignored artifact (recorded == current == sha256:ec98d352…). Source, permanent witnesses and this evidence tree committed."
+		}
+	],
+	"totals": {
+		"PSC_GATES_TOTAL": 6,
+		"PSC_GATES_PASS": 5,
+		"PSC_GATES_FAIL": 0,
+		"PSC_GATES_PARTIAL": 1,
+		"PSC_GATES_NOT_EXECUTED": 0
+	},
+	"validation": {
+		"GATE_ACCOUNTING_VALIDATION": "PASS (totals derived from the six individual dispositions, 5+0+1+0=6)",
+		"EVIDENCE_REFERENCE_VALIDATION": "PASS (every cited receipt, digest and command-job identity is one actually emitted by an executed command in this ACT)",
+		"earlierD2Dispositions": "RETAINED UNCHANGED (ACT-CLINEMM-DEV-02C-04-C3 remains D2; its four evidence files were committed verbatim as 956d7e4b1 and were not re-read as passes)"
+	},
+	"dsi": {
+		"D1": "REFUSED - a mandatory acceptance element (P04 as a single controlled experiment, and the red product-path fixture suite) remains unestablished, so D1 would be a fabricated success claim.",
+		"D2": "SELECTED - meaningful adversarial qualification delivered (7/7 A-witnesses and 3/4 P-witnesses fully executed, with P04 partially composed) while an identifiable requirement remains unestablished.",
+		"D3": "NOT_APPLICABLE - no oracle inadequacy was demonstrated; the canonical oracle is 5/5 adequate.",
+		"D4": "NOT_APPLICABLE - no trusted authority, restoration, receipt-binding, applicability or completion defect was reproduced and left unresolved; the one causal defect found (stale generated-kernel build-input digest) was corrected and re-validated.",
+		"D5": "NOT_APPLICABLE - the executable prerequisite that was initially missing was identified and established."
+	}
+}

@@ -1,0 +1,64 @@
+{
+	"actId": "ACT-CLINEMM-DEV-02C-04-C4",
+	"subject": {
+		"sourceTestCommit": "e0fccce745724661837cc9869d038e5e0c37ac81",
+		"sourceTestTree": "5d6b6f2179c28f591b31aee753892740350f84ea",
+		"note": "the canonical typecheck and the focused population were executed on exactly this tree's file contents; no file changed between those runs and the evidence commit except this evidence tree itself"
+	},
+	"execution": {
+		"processModel": "ONE fresh process per file, sequential, launched through /bin/zsh -lc with apps/vscode/node_modules/.bin/vitest",
+		"environment": "CLINEMM_EXPERIMENTAL_SANDBOX=off",
+		"viteCacheLifecycle": "apps/vscode/node_modules/.vite removed before the final population run (the established stale-dep-cache correction)",
+		"temporaryState": "every witness used mkdtemp fixtures under the host temp root, disposed in afterEach; no operator checkout was a subject"
+	},
+	"files": [
+		{ "file": "src/sdk/__tests__/task-work-ledger.dev02b02.trusted-predicate-catalog.test.ts", "testsPassed": 19, "testsFailed": 0, "role": "roster" },
+		{ "file": "src/sdk/__tests__/task-work-ledger.dev02c01.execution-substrate-controls.test.ts", "testsPassed": 5, "testsFailed": 0, "role": "roster" },
+		{ "file": "src/sdk/__tests__/task-work-ledger.dev02c02.subject-applicability.test.ts", "testsPassed": 3, "testsFailed": 0, "role": "roster" },
+		{ "file": "src/sdk/__tests__/task-work-ledger.dev02c02.trusted-predicate-policy.test.ts", "testsPassed": 4, "testsFailed": 0, "role": "roster" },
+		{ "file": "src/sdk/__tests__/task-work-ledger.dev02c03.task-level-policy-composition.test.ts", "testsPassed": 3, "testsFailed": 0, "role": "roster" },
+		{ "file": "src/sdk/__tests__/task-work-ledger.dev02c03.individual-applicability.test.ts", "testsPassed": 3, "testsFailed": 0, "role": "roster" },
+		{ "file": "src/sdk/__tests__/task-work-ledger.dev02c03.ordinary-completion.test.ts", "testsPassed": 1, "testsFailed": 0, "role": "roster" },
+		{ "file": "src/sdk/__tests__/task-work-ledger.dev02c04.trusted-policy-authority.test.ts", "testsPassed": 3, "testsFailed": 0, "role": "NEW (this ACT)" }
+	],
+	"totals": { "files": 8, "rosterFiles": 7, "newFiles": 1, "testsPassed": 41, "testsFailed": 0 },
+	"newWitnessPopulation": {
+		"file": "apps/vscode/src/sdk/__tests__/task-work-ledger.dev02c04.trusted-policy-authority.test.ts",
+		"commit": "5ae7303b8",
+		"tests": ["A01 APPLICATION compiler-policy weakening", "A02 TOOLING compiler-policy weakening", "A03 task-level policy conservation + positive control"],
+		"baselineBefore": "no such witness existed (NEW_FOCUSED_REGRESSIONS accounting: +1 file, +3 tests)"
+	},
+	"reusedIncumbentWitnesses": [
+		"apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c2.restoration-liveness.test.ts (10 tests, A04)",
+		"apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c3c4.cross-authority-substitution.test.ts (5 tests, A05/P03)",
+		"apps/vscode/src/sdk/__tests__/task-work-ledger.deterministic-execution-verification02a.dev02a-c2.restoration-liveness.test.ts reuse justification: the executed propositions are equivalent to A04/A05, so they were RUN, not duplicated"
+	],
+	"nonRosterResultsRetainedAsDebt": [
+		{
+			"file": "src/sdk/__tests__/task-work-ledger.dev02c01.ordinary-product-verification.test.ts",
+			"result": "1 failed | 3 passed",
+			"failedTest": "verifies BOTH obligations in ONE session with two independent bound receipts",
+			"observation": "DEV02C01_TYPECHECK_DIAG verdict=unverified cause=fail receiptId=executable-evidence:cmd_mxotthoycligwopv",
+			"classification": "RED, retained as explicit debt; the same observation is used only as the model-visible product-path half of P04 and is NOT counted as a green witness"
+		},
+		{
+			"file": "src/sdk/__tests__/task-work-ledger.dev02b03.ordinary-product-journey.test.ts",
+			"result": "7 passed | 0 failed",
+			"note": "independent positive product journey, including a real canonical bun run check-types settlement (50.8s)"
+		}
+	],
+	"gates": {
+		"canonicalExtensionCheckTypes": { "command": "cd apps/vscode && bun run check-types", "exit": 0 },
+		"canonicalOracleControls": { "command": "bun scripts/canonical-oracle-controls.ts --subject /private/tmp/psc04c2-subj", "exit": 0, "result": "CANONICAL_ORACLE_CONTROLS=5/5" },
+		"generatedKernelProvenanceAdmission": {
+			"result": "PASS",
+			"buildInputDigest": "sha256:ec98d3524a5ab98f58b8c6fb9cfd911ee62c464f270f225911d1cad3eee26c2e",
+			"artifactDigest": "sha256:3df8edf81ea4003cd4f9eb6c621a635c6a803904e47304f21280ebd00eb3f15c",
+			"compatibility": "artifact identical to the historical reference artifact; protocol clinemm.task-work-ledger.protocol.v2"
+		}
+	},
+	"excludedPopulations": {
+		"broadRegression206Files": "NOT RUN (out of scope for this ACT)",
+		"historical29SuiteRoster": "NOT RECOVERED (equivalence NOT_ESTABLISHED)"
+	}
+}

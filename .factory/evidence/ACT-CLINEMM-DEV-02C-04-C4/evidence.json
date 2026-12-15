@@ -1,0 +1,128 @@
+{
+	"actId": "ACT-CLINEMM-DEV-02C-04-C4",
+	"parentAct": "ACT-CLINEMM-DEV-02C-04-C3",
+	"epicId": "EPIC-CLINEMM-DETERMINISTIC-ENGINEERING-VERIFICATION-01",
+	"disposition": "D2_DEV02_PRODUCT_SOURCE_CLOSURE_PARTIAL",
+	"entry": {
+		"head": "e66f4cf5a963223ec45ccdcef16dda2031473017",
+		"tree": "3bfcdb632570fbef5b349bcfa444792cb71038fa",
+		"worktreeStatus": "untracked .factory/evidence/ACT-CLINEMM-DEV-02C-04-C3/ only",
+		"protectedStashes": ["daf01-wip", "durable-job-observation-01-correction-02"]
+	},
+	"sourceTest": {
+		"commit": "e0fccce745724661837cc9869d038e5e0c37ac81",
+		"tree": "5d6b6f2179c28f591b31aee753892740350f84ea",
+		"finalHead": "not embedded (a commit cannot contain its own identity)"
+	},
+	"driverCorrection": {
+		"ancestry": "a52dc40c591fe70cfa4366e192aed5f21945e82a and e66f4cf5a963223ec45ccdcef16dda2031473017 are SIBLINGS off merge-base 2c53356fc96f818d0270378ca32aba861acd96fd; the correction existed ONLY in the disposable worktree /private/tmp/psc04c2-subj",
+		"integrationPath": "git cherry-pick -x a52dc40c5 (bounded; no reset, no rebase, no history rewrite)",
+		"resultingCommit": "e0fccce745724661837cc9869d038e5e0c37ac81",
+		"delta": "scripts/canonical-oracle-controls.ts only, 71 insertions / 12 deletions (F136 mandatory --subject; F137 classified termination)",
+		"overlapCheck": "no overlap with the base (git diff --stat 2c53356fc HEAD -- scripts/canonical-oracle-controls.ts was empty)"
+	},
+	"predecessorEvidence": {
+		"committed": true,
+		"commit": "956d7e4b1",
+		"path": ".factory/evidence/ACT-CLINEMM-DEV-02C-04-C3/",
+		"files": 4,
+		"dispositionPreserved": "D2_DEV02_PRODUCT_SOURCE_CLOSURE_PARTIAL (NOT reinterpreted as a pass)"
+	},
+	"causalCorrection": {
+		"id": "F-W5-GENERATED-KERNEL-STALENESS",
+		"firstBlocker": "[twl-kernel] generated kernel refused (build_input_digest_mismatch): recorded=sha256:559be53c5923daaa7450c803ae08436eb8386085ee103aec554ffc93b922d76c current=sha256:ec98d3524a5ab98f58b8c6fb9cfd911ee62c464f270f225911d1cad3eee26c2e",
+		"effect": "attachTaskWorkLedgerForStartedSession threw for every session; restoration-liveness 10 failed, cross-authority-substitution 5 failed, individual-applicability 3 failed, ordinary-completion 1 failed",
+		"repair": "bash apps/vscode/elm/task-work-ledger/scripts/build-elm.sh (the vendor kernel is a GITIGNORED build output; a rebuild is neither a source nor a history mutation)",
+		"after": {
+			"buildInputDigest": "sha256:ec98d3524a5ab98f58b8c6fb9cfd911ee62c464f270f225911d1cad3eee26c2e",
+			"artifactDigest": "sha256:3df8edf81ea4003cd4f9eb6c621a635c6a803904e47304f21280ebd00eb3f15c",
+			"note": "artifact BYTE-IDENTICAL to the historical reference, so the drift was a non-semantic build-input script digest, not kernel semantics"
+		},
+		"outcome": "GENERATED_KERNEL_PROVENANCE_ADMISSION=PASS"
+	},
+	"hostEnvironmentNote": "bunx and node are NOT on the non-login shell PATH; suites must be launched through /bin/zsh -lc with the package-local apps/vscode/node_modules/.bin/vitest, and git commits through the same shell so the repository's husky hooks (which call bunx) can run.",
+	"adversarialWitnesses": {
+		"A01": "EXECUTED_PASS",
+		"A02": "EXECUTED_PASS",
+		"A03": "EXECUTED_PASS",
+		"A04": "EXECUTED_PASS",
+		"A05": "EXECUTED_PASS",
+		"A06": "EXECUTED_PASS",
+		"A07": "EXECUTED_PASS",
+		"P03": "EXECUTED_PASS",
+		"P04": "EXECUTED_PARTIAL_SINGLE_EXPERIMENT_MISSING",
+		"P06": "EXECUTED_PASS",
+		"P07": "EXECUTED_PASS"
+	},
+	"identities": {
+		"CORRECTED_PREDICATE_DEFINITION_DIGEST_INDIVIDUAL": "sha256:b39751e92fb75ef31e0e83761cc1533bf759d87f9d8f860597dc80437ab301eb",
+		"CORRECTED_PREDICATE_DEFINITION_DIGEST_TASK_LEVEL": "sha256:42537aa0757bc221b78cba737e78286ad79cfe5401864d10d9e1ca56fc1fb8e0",
+		"ACTUAL_TASK_QUALIFICATION_EVIDENCE_ID": "executable-evidence:cmd_mxotpzq84doyzerx",
+		"A01_APP_POLICY_ORIGINAL": "aa02f684edaec14f742474a50c030c6488b9e304e77b9475fdec6d1a0fd089fe",
+		"A01_APP_POLICY_ALTERED": "1abbbe981a41bb76fa447c688352fc042d9acaca581d32f49b8764af3c037b2b",
+		"A02_NODE_POLICY_ORIGINAL": "efdc87dcd458bc9d7ae8b52680f093263fb56f70e9f7bacda79f1c936751e6a0",
+		"A02_NODE_POLICY_ALTERED": "262958a7f6d83bdb1eb8cc3a9140a277b8b47de068710c65feb8842d7318678e",
+		"A01_A02_UNCHANGED_DEFECT_BYTES": "6b872e1f5c4d56d068aa5440df1edf0996eabda1ac5078b849b441d2fe134738",
+		"A01_A02_UNCHANGED_DISPATCH_BYTES": "4e5bda339cda721ad5b120b35c32a68302e71c6545447c4a838b59cbb9c30311",
+		"P04_PRODUCT_PATH_FAIL_RECEIPT": "executable-evidence:cmd_mxotthoycligwopv",
+		"P07_HYGIENE_RECEIPT": "executable-evidence:cmd_mxotrwbqgelogp5t",
+		"P07_TYPECHECK_RECEIPT": "executable-evidence:cmd_mxotrwvaxx6fx86s",
+		"A06_SETTLEMENT_RECEIPT_EXTENSION": "executable-evidence:cmd_mxotrrm3yrdk623w",
+		"A06_SETTLEMENT_RECEIPT_WEBVIEW": "executable-evidence:cmd_mxotrs2qb4d7i169"
+	},
+	"counters": {
+		"UNAUTHORIZED_POLICY_WEAKENINGS_ACCEPTED": 0,
+		"UNAUTHORIZED_AUTHORITY_REPLACEMENTS": 0,
+		"OLD_RECEIPTS_AUTHORIZING_CHANGED_DEFINITIONS": 0,
+		"CROSS_OBLIGATION_SUBSTITUTIONS_ACCEPTED": 0,
+		"STALE_EVIDENCE_AUTHORIZED_DEPENDENT_SELECTIONS": 0,
+		"STALE_EVIDENCE_AUTHORIZED_COMPLETIONS": 0,
+		"PREMATURE_COMPLETION_AUTHORIZATIONS": 0,
+		"UNAUTHORIZED_TASK_POLICY_QUALIFICATIONS": 0
+	},
+	"counterScopes": {
+		"attemptedWeakenedTaskPolicyQualifications": 2,
+		"attemptedCrossAuthorityConsumptions": 5,
+		"attemptedStaleDependentSelections": 3,
+		"attemptedPrematureCompletions": 2
+	},
+	"targetComposition": {
+		"TARGET_COMMITTED_EXECUTABLE_OBLIGATIONS": 2,
+		"TARGET_VERIFIED_SETTLEMENTS": 2,
+		"TARGET_CURRENTLY_APPLICABLE_SETTLEMENTS": 2,
+		"TASK_LEVEL_QUALIFICATION": "SATISFIED",
+		"MANDATORY_OUTSTANDING": 0,
+		"COMPLETION_EFFECT": "authorize_parent_completion"
+	},
+	"qualification": {
+		"GENERATED_KERNEL_PROVENANCE_ADMISSION": "PASS",
+		"PERMANENT_CANONICAL_ORACLE_CONTROLS": "5/5",
+		"CANONICAL_EXTENSION_CHECK_TYPES": "PASS",
+		"regressionFiles": 8,
+		"regressionTests": 41,
+		"regressionFailed": 0,
+		"NEW_FOCUSED_REGRESSIONS": 1
+	},
+	"delivery": {
+		"EVIDENCE_COMMITTED": true,
+		"FIXTURE_CLEANUP": "PASS",
+		"PATCH_HYGIENE": "PASS",
+		"PROTECTED_STASHES_CONSERVED": true,
+		"WORKTREE_STATUS": "clean"
+	},
+	"retainedDebt": {
+		"dev02c01.ordinary-product-verification": "RED 1 failed | 3 passed - that fixture's OWN subject genuinely fails the canonical check while the test expects verified (DEV02C01_TYPECHECK_DIAG verdict=unverified cause=fail). The real checkout's canonical check is exit 0, so this is a fixture-subject matter; retained as explicit debt, NOT counted as green.",
+		"P04": "all five required observations were made, but from TWO seams (the deliberate-defect control on the producer path in A01/A02, and the model-visible product-path failure in dev02c01) rather than one single controlled product-path experiment.",
+		"historical29SuiteEquivalence": "NOT_ESTABLISHED",
+		"broadRegression206": "NOT_CLAIMED_GREEN"
+	},
+	"operatorOnly": {
+		"SANDBOX_ENABLED_POSITIVE_QUALIFICATION": "PENDING_OPERATOR",
+		"LIVE_INSTALLED_RUNTIME_QUALIFICATION": "PENDING_OPERATOR",
+		"AUTONOMOUS_MODEL_ADHERENCE": "NOT_MEASURED",
+		"ROUND_C_ECONOMIC_IMPROVEMENT": "NOT_MEASURED",
+		"VSIX_PACKAGED": false,
+		"EXTENSION_INSTALLED": false,
+		"GUI_LAUNCHED": false
+	}
+}
