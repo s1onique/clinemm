@@ -163,3 +163,38 @@ partial commit of a relevant path.
 No catalog subject-scope counterexample was reproduced: every implementation
 dimension advanced the source identity and every advance invalidated the earlier
 receipt, so no catalog subject-scope correction was warranted.
+
+## Final measured state (this session)
+
+```
+SOURCE_TEST_COMMIT=e5bb75bdf166833dab44f21db006477930388577
+SOURCE_TEST_TREE=abe4743822a88f273c343e388c94c1d63f7721c8
+WORKTREE=clean (0 entries) both BEFORE and AFTER the canonical composition run
+CANONICAL_EXTENSION_CHECK_TYPES=PASS
+  `bun run check-types` = protos + `tsc --noEmit` + `tsconfig.vscode-compat` + webview, EXIT=0
+AUTHORIZED_REPOSITORY_HYGIENE=PASS
+  `bun test ./factory/scripts/repository-hygiene.test.ts` -> 9 pass / 0 fail / 17 expect(), EXIT=0
+  host verdict=verified, cause=executed_check,
+  receipt=executable-evidence:cmd_mxojrxzt5qspep6h
+GENERATED_KERNEL=not rebuilt (no kernel build input changed this session)
+FOCUSED_SUITES_EXECUTED=6 suites / 43 tests, 0 failures
+```
+
+Suite population (every result on the clean committed checkout):
+
+```
+dev02c02.trusted-predicate-policy        4/4      F94 discriminators
+dev02c02.subject-applicability           3/3      F95 discriminators
+dev02b02.trusted-predicate-catalog      19/19     incumbent catalog suite
+dev02c01.ordinary-product-verification   4/4      retained positive journey
+twl-verified-execution-dogfood-defaults  9/9      spec-carrying regression
+dev04c1a1.w2-ingress                     4/4      product ingress
+```
+
+NOT EXECUTED (and therefore not claimed): the exact incumbent 29-suite focused
+roster (never resolved to an auditable list in this session); P03
+cross-obligation substitution, P04 standalone predicate failure and P06 actual
+premature completion; W4.1 independent task-level qualification and W4.2 the
+actual parent-completion effect; and a generated-Elm-kernel rebuild. The
+`COMPILED_KERNEL_SHA256` / `BUILD_INPUT_DIGEST` fields are consequently
+unavailable rather than reused from the predecessor.
