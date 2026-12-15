@@ -775,7 +775,7 @@ describe("DEV-02C-04-C5 — single-session failure, repair and completion", () =
 		expect(gateAfterRepair).toBeDefined()
 
 		// --- 10. THE SEMANTIC ROOT SETTLED THROUGH THE INCUMBENT AUTHORITY ---
-		const jobRef = (receiptId?: string): string =>
+		const jobRef = (receiptId?: unknown): string =>
 			`command-job:${String(receiptId ?? "").replace(/^executable-evidence:/, "")}`
 		const attestation = await call({
 			operation: "attest_completion",
