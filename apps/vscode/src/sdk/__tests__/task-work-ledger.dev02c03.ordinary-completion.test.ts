@@ -278,6 +278,7 @@ describe("DEV-02C-03 — ordinary product completion", () => {
 			expectedRevision: (await call({ operation: "inspect" })).revision,
 		})
 		const typecheck = verificationOf(typecheckRequest)
+		console.log(`DEV02C03_TYPECHECK_DIAG ${JSON.stringify(typecheckRequest.verification ?? typecheckRequest)}`)
 		expect(typecheckRequest.ok).toBe(true)
 		expect(typecheck.verdict).toBe("verified")
 		expect(typecheck.cause).toBe("executed_check")
