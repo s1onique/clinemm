@@ -6,6 +6,15 @@
 
   "entryHead": "e8bf3c293d2da87c920a9c5cd2ac9ca9af76d56b",
   "entryTree": "870ca80f7295f940ab3b2006944c2f27c0595316",
+  "sourceTestCommit": "e32c0b9b6863fb9ebca440299610101df193eed2",
+  "sourceTestTree": "37ea4f90e7bc986932450f39b5da616839e005fe",
+  "deliveredArtifacts": [
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.dev02c01.ordinary-product-verification.test.ts",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.dev02c01.execution-substrate-controls.test.ts",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.dev02c01.substrate-discriminator.test.ts",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.dev02c01.substrate-probe.test.ts",
+    "apps/vscode/src/sdk/__tests__/task-work-ledger.dev02b03.ordinary-product-journey.test.ts (portable subject derivation)"
+  ],
 
   "executionFailureCausalBoundary": "DURING_CONTAINMENT_INITIALIZATION",
   "executionFailureOwner": "HARNESS_ENVIRONMENT_NESTED_SANDBOX_DENIED",
