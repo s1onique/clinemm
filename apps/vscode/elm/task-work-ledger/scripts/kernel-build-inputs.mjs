@@ -323,7 +323,28 @@ function main() {
  */
 function invokedDirectly() {
 	if (process.argv[1] === undefined) return false
-	return path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))
+	const invoked = path.resolve(process.argv[1])
+	const modulePath = path.resolve(fileURLToPath(import.meta.url))
+	if (invoked === modulePath) return true
+	// ACT-CLINEMM-DEV-02C-04-C2 (F129) — SYMLINKED-SPELLING EQUIVALENCE.
+	//
+	// `fileURLToPath(import.meta.url)` is spelled with every symlink RESOLVED
+	// (on macOS `/tmp` is a symlink to `/private/tmp`), while `process.argv[1]`
+	// keeps the spelling the caller used. A purely textual comparison therefore
+	// reported "not the entry point" for a genuinely DIRECT invocation from any
+	// symlinked directory: `main()` never ran and the process still exited 0.
+	// That is the same fail-open class as F63/B06 — which the `fileURLToPath`
+	// repair did not cover, because it fixed PATH-vs-URL, not real-vs-symlinked
+	// SPELLING. Consequence: `--capture-digest` left the capture file empty and
+	// `--write-metadata` published no provenance document, while `build-elm.sh`
+	// (running under `set -euo pipefail`) saw a zero exit and reported success.
+	// Comparing real paths closes it without changing which invocations count as
+	// direct. A path that cannot be resolved is not this entry point.
+	try {
+		return fs.realpathSync(invoked) === fs.realpathSync(modulePath)
+	} catch {
+		return false
+	}
 }
 
 if (invokedDirectly()) {

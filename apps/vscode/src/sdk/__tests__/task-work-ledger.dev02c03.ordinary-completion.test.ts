@@ -264,6 +264,7 @@ describe("DEV-02C-03 — ordinary product completion", () => {
 			expectedRevision: (await call({ operation: "inspect" })).revision,
 		})
 		const hygiene = verificationOf(hygieneRequest)
+		console.log(`DEV02C03_HYGIENE_DIAG ${JSON.stringify(hygieneRequest).slice(0, 600)}`)
 		expect(hygieneRequest.ok).toBe(true)
 		expect(hygiene.verdict).toBe("verified")
 		expect(hygiene.cause).toBe("executed_check")
