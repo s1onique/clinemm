@@ -1,0 +1,31 @@
+{
+  "phase": "restore",
+  "mutation": "oracle-modified",
+  "pid": 3997,
+  "sourceHead": "a998f0b8881f96dea0fca5e3b976f0441429ce1a",
+  "sessionId": "vp03c4-restoration",
+  "workspaceRoot": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/subject",
+  "trust": true,
+  "workspaceMode": "available",
+  "failure": "TWLOperatorPackProvisioningError: [twl-operator-pack-provisioning] the operator-authorized verification pack cannot be provisioned for this activation: oracle_digest_mismatch: the oracle \"verification/arithmetic.test.ts\" of \"arithmetic-behavior\" is not the authorized oracle bytes (authorized 198dacd0dfeae5c469d6503695e230e6c0eef21b244b687d12c9d5991884b516, found b1dd0efcade9b8333af21b3ca015b5723e7e72d76dbf3cdac64234d911f85cbe), so a pack approval cannot authorize newly discovered oracle content",
+  "operatorStore": {
+    "mutation": "oracle-modified",
+    "store": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/operator-store/authorizations.json",
+    "approvedOracleDigest": "198dacd0dfeae5c469d6503695e230e6c0eef21b244b687d12c9d5991884b516",
+    "currentOracleDigest": "b1dd0efcade9b8333af21b3ca015b5723e7e72d76dbf3cdac64234d911f85cbe"
+  },
+  "executionStarts": [],
+  "executionStartCount": 0,
+  "durableSnapshot": {
+    "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
+    "sha256": "ccb0c2fee1423f221c6239bcb0c7c2c093994a5e86e292fa6ae96af5d729ee0b"
+  },
+  "bindingAttached": false,
+  "restored": null,
+  "mandatoryExecutable": [],
+  "executionStartsDuringRequest": 0,
+  "qualificationStartsDuringGate": 0,
+  "completionAuthorizedAfterGate": false,
+  "qualifiedCompletionAuthorized": false,
+  "completionOutcomeKind": null
+}

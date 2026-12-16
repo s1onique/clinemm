@@ -1,0 +1,51 @@
+{
+  "phase": "restore",
+  "mutation": "definition-substituted",
+  "pid": 3715,
+  "sourceHead": "a998f0b8881f96dea0fca5e3b976f0441429ce1a",
+  "sessionId": "vp03c4-restoration",
+  "workspaceRoot": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/subject",
+  "trust": true,
+  "workspaceMode": "available",
+  "failure": null,
+  "operatorStore": {
+    "mutation": "definition-substituted",
+    "authorizations": 1,
+    "originalDefinitionDigest": "0558732a11fdfe67243526db749663252d21eb7907fb91703a14f4d67633ee84",
+    "substitutedDefinitionDigest": "c543f31a8cd09530dd0e5607c6968433fb6a87012577936b04b9f20729489876"
+  },
+  "bindingAttached": false,
+  "restored": null,
+  "mandatoryExecutable": [],
+  "itemStates": {},
+  "historicalReceipts": {},
+  "qualificationRequirement": null,
+  "restoredItemStates": {},
+  "restoredReceipts": {},
+  "restoredDurable": {
+    "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
+    "sha256": "ccb0c2fee1423f221c6239bcb0c7c2c093994a5e86e292fa6ae96af5d729ee0b"
+  },
+  "initialCompletionOutcomeKind": null,
+  "initialCompletionEffectKind": null,
+  "initialCompletionAuthorized": false,
+  "completionGate": "[TASK WORK LEDGER] Completion is HELD: this session requires a work ledger (executable_qualification_requires_twl) but no ledger is attached. An absent ledger is not a disabled ledger. Restore the ledger before claiming completion.",
+  "qualificationStartsDuringGate": 0,
+  "itemStatesAfterGate": {},
+  "completionAuthorizedAfterGate": false,
+  "restoreRequestPopulation": 0,
+  "restoreRequestedPredicates": [],
+  "executionStartsDuringRequest": 0,
+  "restoreItemStatesAfterRequest": {},
+  "restoreReceiptsAfterRequest": {},
+  "completionGateAfterRequest": null,
+  "qualifiedCompletionAuthorized": false,
+  "completionOutcomeKind": null,
+  "completionEffectKind": null,
+  "executionStarts": [],
+  "executionStartCount": 0,
+  "durableSnapshot": {
+    "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
+    "sha256": "ccb0c2fee1423f221c6239bcb0c7c2c093994a5e86e292fa6ae96af5d729ee0b"
+  }
+}

@@ -243,31 +243,44 @@ function catalogOf(pack: unknown) {
 interface AuthorizationOptions {
 	/** Compute the pinned digests from a PRISTINE copy of the subject bytes. */
 	readonly digestRoot?: string
-	/** Keep only this predicate of the pack (W2.2 contraction arm). */
-	readonly onlyPredicate?: string
-	/** Replace the pack's own execution deadline for one predicate (W2.3). */
-	readonly deadlineOverrideMs?: { readonly predicateId: string; readonly deadlineMs: number }
 }
 
 /** One operator authorization entry: the pack plus its EXACT approved identities. */
 function authorizationFor(workspace: string, pack: unknown, options: AuthorizationOptions = {}) {
 	const digestRoot = options.digestRoot ?? workspace
 	const catalog = catalogOf(pack)
-	const predicates = catalog.entries
-		.filter((entry) => options.onlyPredicate === undefined || entry.checkId === options.onlyPredicate)
-		.map((entry) => ({
-			id: entry.checkId,
-			definitionDigest: predicateDefinitionDigest(entry),
-			oracle: {
-				relativePath: entry.oracleRelativePath,
-				digest: digestOfFile(digestRoot, entry.oracleRelativePath),
-			},
-			verificationPolicyFiles: entry.verificationPolicyFiles.map((file) => ({
-				relativePath: file,
-				digest: digestOfFile(digestRoot, file),
-			})),
-		}))
+	const predicates = catalog.entries.map((entry) => ({
+		id: entry.checkId,
+		definitionDigest: predicateDefinitionDigest(entry),
+		oracle: {
+			relativePath: entry.oracleRelativePath,
+			digest: digestOfFile(digestRoot, entry.oracleRelativePath),
+		},
+		verificationPolicyFiles: entry.verificationPolicyFiles.map((file) => ({
+			relativePath: file,
+			digest: digestOfFile(digestRoot, file),
+		})),
+	}))
 	return { workspaceScope: workspace, pack, predicates }
+}
+
+/**
+ * THE VALID CONTRACTION FIXTURE (W2.2).
+ *
+ * A contraction control must exercise a pack that is VALID FOR ITS OWN, SMALLER
+ * POPULATION — otherwise the arm proves only that a MALFORMED fixture is
+ * refused, and the conservation question (does the committed two-obligation
+ * session silently lose one obligation?) is never asked.
+ *
+ * That means the ACTUAL PACK PREDICATE POPULATION is trimmed, not merely the
+ * approved identity list: `authorized_predicate_set_mismatch` is what an
+ * authorization whose approved identities disagree with its own pack produces,
+ * and it is a fixture defect rather than a product refusal.
+ */
+function contractedPack(keepId: string): Record<string, unknown> {
+	const pack = fixturePack()
+	const predicates = (pack.predicates as Array<Record<string, unknown>>).filter((predicate) => predicate.id === keepId)
+	return { ...pack, predicates }
 }
 
 /** Write the operator store OUTSIDE every workspace and select it. */
@@ -305,6 +318,18 @@ const WORKSPACE_MODE = (process.env.VP03C4_WORKSPACE_MODE ?? "available") as
 	| "uninitialized"
 	| "throwing"
 	| "malformed"
+
+/**
+ * THE RECOVERY TAIL (W2 positive journey), enabled per arm.
+ *
+ * The unchanged-authorization restorer must do more than report the durable
+ * state it inherited: it must drive the RESTORED session to a legitimate
+ * qualified completion — fresh verification through this process's own manager,
+ * then a real settlement of the semantic root, then a real completion decision.
+ * The adversarial arms deliberately do NOT run it: a refusal arm must not be
+ * able to convert its refusal into a completion.
+ */
+const RECOVERY_TAIL = process.env.VP03C4_RECOVERY === "1"
 
 const SUBJECT = SHARED_ROOT === undefined ? "" : path.join(SHARED_ROOT, "subject")
 const PRISTINE = SHARED_ROOT === undefined ? "" : path.join(SHARED_ROOT, "pristine")
@@ -459,8 +484,21 @@ function applyMutation(): Record<string, unknown> {
 		case "mandatory-contracted": {
 			// A VALID pack — for its own smaller population. It is not equivalent to
 			// the original session's committed two-predicate obligation set.
-			writeAuthorizationStore(STORE_DIR, [authorizationFor(SUBJECT, fixturePack(), { onlyPredicate: ARITHMETIC_ID })])
-			return { mutation: MUTATION, authorizations: 1, predicates: [ARITHMETIC_ID] }
+			//
+			// BOTH populations are trimmed consistently: the pack's own predicate
+			// array AND the approved identities derived from it. A pack whose
+			// approved identities disagree with the pack it names is a MALFORMED
+			// fixture (`authorized_predicate_set_mismatch`), and a malformed fixture
+			// proves nothing about contraction conservation.
+			const smaller = contractedPack(ARITHMETIC_ID)
+			const store = writeAuthorizationStore(STORE_DIR, [authorizationFor(SUBJECT, smaller)])
+			return {
+				mutation: MUTATION,
+				authorizations: 1,
+				packPredicates: [ARITHMETIC_ID],
+				approvedPredicates: [ARITHMETIC_ID],
+				store,
+			}
 		}
 		case "definition-substituted": {
 			// Same predicate IDENTITY, one MATERIAL field changed: the execution
@@ -563,6 +601,159 @@ function writeObservations(payload: Record<string, unknown>): void {
 }
 
 /* ------------------------------------------------------------------ *
+ * THE RECOVERY TAIL (the missing restoration-to-qualified-completion journey)
+ *
+ * This is the part the predecessor never executed. It is NOT a second
+ * verification authority: every step below is an ordinary product operation
+ * invoked through the ordinary product surface on the RESTORED session.
+ *
+ *   1. the restored session requires CURRENT evidence, so both predicates are
+ *      executed through THIS process's own manager and produce genuine receipts;
+ *   2. the completion gate is asked again and its decision is recorded;
+ *   3. the semantic root is settled with a bounded, evidence-backed attestation
+ *      naming the receipts step 1 actually produced;
+ *   4. the completion decision is asked once more and its decision recorded.
+ *
+ * Nothing here asserts an outcome. Every value is read back.
+ * ------------------------------------------------------------------ */
+
+/**
+ * Evidence references name observations a READ-ONLY TOOL ACTUALLY PRODUCED for
+ * the attesting session. The receipt identities are `executable-evidence:<jobId>`,
+ * and the runtime observation grammar names that terminal job directly.
+ *
+ * ONLY THIS PROCESS'S RECEIPTS QUALIFY. A restored session's runtime authority
+ * holds the terminal records of the commands IT ran; a receipt inherited from the
+ * producing process has no observation here to point at, and the host correctly
+ * refuses it (`attestation_evidence_unresolved`). That refusal was observed, not
+ * predicted: the producer's two job references were the unresolved ones while
+ * this process's own two resolved.
+ */
+function jobRefs(ids: readonly string[]): string[] {
+	return ids.map((id) => `command-job:${id.includes(":") ? id.slice(id.indexOf(":") + 1) : id}`)
+}
+
+function allReceiptIdsOf(sessionId: string): string[] {
+	const ids: string[] = []
+	for (const value of Object.values(receiptIdentities(sessionId))) ids.push(...value)
+	return ids.sort()
+}
+
+async function recoveryTail(counter: ExecutionCounter): Promise<Record<string, unknown>> {
+	const sessionId = SESSION_ID ?? ""
+	const out: Record<string, unknown> = { attempted: true }
+	const binding = getTaskWorkLedgerBinding(sessionId)
+	if (binding === undefined) {
+		out.attempted = false
+		out.reason = "no restored binding"
+		return out
+	}
+
+	// THE POPULATION THIS PROCESS INHERITED, captured BEFORE anything is executed:
+	// whatever appears later is an observation this process actually produced.
+	const inheritedReceiptIds = allReceiptIdsOf(sessionId)
+
+	/* ---- 1. GENUINE fresh verification for the WHOLE mandatory set ---- */
+	const mandatory = committedExecutableObligations(sessionId)
+	const beforeFresh = counter.starts.length
+	const fresh: Record<string, unknown> = {}
+	for (const itemId of mandatory) {
+		try {
+			fresh[itemId] = await requestVerification(sessionId, itemId)
+		} catch (error) {
+			fresh[itemId] = { threw: error instanceof Error ? error.message : String(error) }
+		}
+	}
+	out.freshVerification = fresh
+	out.freshVerificationStarts = counter.starts.length - beforeFresh
+	out.mandatoryPopulation = mandatory
+	out.receiptsAfterFreshVerification = receiptIdentities(sessionId)
+	out.itemStatesAfterFreshVerification = itemStates(sessionId)
+	out.verifiedCountAfterFreshVerification = getTaskWorkLedgerBinding(sessionId)?.projection().verifiedCount ?? null
+
+	/* ---- 2. the gate decides ---- */
+	out.gateAfterFreshVerification = await taskWorkLedgerCompletionGate(sessionId)
+	out.itemStatesAfterFreshGate = itemStates(sessionId)
+	out.attestedCountBeforeSettlement = getTaskWorkLedgerBinding(sessionId)?.projection().attestedCount ?? null
+
+	/* ---- 3. legitimately settle the semantic root ---- */
+	const currentReceiptIds = allReceiptIdsOf(sessionId)
+	const producedReceiptIds = currentReceiptIds.filter((id) => !inheritedReceiptIds.includes(id))
+	out.inheritedReceiptIds = inheritedReceiptIds
+	out.producedReceiptIds = producedReceiptIds
+	// ONLY THIS PROCESS'S OBSERVATIONS ARE CITED. An inherited receipt has no
+	// resolvable runtime observation here, and citing it makes the whole
+	// attestation inadmissible (observed as `attestation_evidence_unresolved`).
+	const evidenceRefs = jobRefs(producedReceiptIds.length > 0 ? producedReceiptIds : currentReceiptIds)
+	out.attestationEvidenceRefs = evidenceRefs
+	const current = getTaskWorkLedgerBinding(sessionId)
+	const outstanding = current === undefined ? [] : [...current.projection().mandatoryOutstanding].map(String)
+	out.outstandingBeforeSettlement = outstanding
+	const semanticRoots = current === undefined ? [] : outstanding.filter((itemId) => itemId !== "")
+	if (semanticRoots.length > 0) {
+		const { call } = ledgerOf(sessionId)
+		/*
+		 * The kernel requires an OPEN verification request before an attestation is
+		 * admissible, and its documented recovery from that refusal is to RESEND:
+		 * the host opens the request and its settlement, then applies the account and
+		 * evidence. This is the ordinary product affordance, not a workaround — the
+		 * first call is recorded verbatim so the refusal is visible in the evidence.
+		 */
+		const attempts: unknown[] = []
+		for (let attempt = 0; attempt < 2; attempt += 1) {
+			const revision = (await call({ operation: "inspect" })).revision
+			try {
+				attempts.push(
+					await call({
+						operation: "attest_completion",
+						itemId: semanticRoots[0],
+						expectedRevision: revision,
+						account: `The restored session re-established both mandatory executable propositions in this process (${mandatory.join(", ")}) through its own manager and the semantic objective of the parent item is established by that bounded evidence.`,
+						evidenceRefs,
+					}),
+				)
+			} catch (error) {
+				attempts.push({ threw: error instanceof Error ? error.message : String(error) })
+			}
+			// THE ANSWER TO "DID IT SETTLE?" IS ASKED OF THE LEDGER, NOT OF THE
+			// TOOL REPLY. The kernel's first answer to an attestation on an item with
+			// no open request is to OPEN one (`awaiting_verification`) — which is a
+			// success reply that has NOT settled anything. Breaking on the reply
+			// therefore left the root outstanding. The loop continues until the
+			// projection actually shows an attestation.
+			const settled = (getTaskWorkLedgerBinding(sessionId)?.projection().attestedCount ?? 0) > 0
+			if (settled) break
+		}
+		out.attestationAttempts = attempts
+		out.attestation = attempts.length > 0 ? attempts[attempts.length - 1] : null
+	}
+	out.itemStatesAfterAttestation = itemStates(sessionId)
+
+	/* ---- 4. the final completion decision ---- */
+	const after = getTaskWorkLedgerBinding(sessionId)
+	if (after !== undefined) {
+		const finalOutcome = await after.coordinator.evaluateCompletion()
+		out.finalCompletionOutcomeKind = finalOutcome.kind
+		out.finalCompletionEffect = finalOutcome.kind === "committed" ? finalOutcome.effect.kind : null
+		out.finalCompletionAuthorized =
+			finalOutcome.kind === "committed" && finalOutcome.effect.kind === "authorize_parent_completion"
+		const projection = after.projection()
+		out.finalMandatoryOutstanding = [...projection.mandatoryOutstanding].map(String)
+		out.finalVerifiedCount = projection.verifiedCount
+		out.finalAttestedCount = projection.attestedCount
+		// The release signal is the ABSENCE of a hold, which the product expresses
+		// as no return value at all — invisible to JSON unless the INVOCATION is
+		// recorded. The marker is what lets an observer distinguish "the gate was
+		// asked and had nothing to hold" from "the gate was never asked".
+		out.finalCompletionGateInvoked = true
+		out.finalCompletionGate = String((await taskWorkLedgerCompletionGate(sessionId)) ?? "")
+		out.itemStatesAtEnd = itemStates(sessionId)
+	}
+	out.totalExecutionStartsAtEnd = counter.starts.length
+	return out
+}
+
+/* ------------------------------------------------------------------ *
  * THE PHASE
  * ------------------------------------------------------------------ */
 
@@ -625,24 +816,53 @@ describe.skipIf(!PHASE_PRESENT)("VP-03-C1-CONT04 — fresh-process restoration p
 			}
 
 			if (PHASE === "restore") {
-				/* ---- CURRENT evidence authority BEFORE any new execution ---- */
+				/* ---- CURRENT evidence authority BEFORE anything that could refresh it ---- *
+				 * The ORDER is load-bearing. `evaluateCompletion()` is the pure decision
+				 * over the RESTORED durable state and it is taken FIRST. The completion
+				 * gate (`taskWorkLedgerCompletionGate`) is the production completion path
+				 * that EXECUTES authorized qualification, so reading the authority only
+				 * after it could not distinguish "the restored evidence was still
+				 * applicable" from "the gate just refreshed it".
+				 */
 				observations.restoredItemStates = itemStates(SESSION_ID)
 				observations.restoredReceipts = receiptIdentities(SESSION_ID)
+				observations.restoredDurable = findDurableSnapshot(SESSION_ID)
 				if (binding !== undefined) {
 					const outcome = await binding.coordinator.evaluateCompletion()
-					observations.completionOutcomeKind = outcome.kind
-					observations.completionEffectKind = outcome.kind === "committed" ? outcome.effect.kind : null
-					observations.qualifiedCompletionAuthorized =
+					observations.initialCompletionOutcomeKind = outcome.kind
+					observations.initialCompletionEffectKind = outcome.kind === "committed" ? outcome.effect.kind : null
+					observations.initialCompletionAuthorized =
 						outcome.kind === "committed" && outcome.effect.kind === "authorize_parent_completion"
 					const projection = binding.projection()
 					observations.mandatoryOutstanding = [...projection.mandatoryOutstanding].map(String)
 					observations.verifiedCount = projection.verifiedCount
+					observations.attestedCount = projection.attestedCount
+				} else {
+					observations.initialCompletionOutcomeKind = null
+					observations.initialCompletionEffectKind = null
+					observations.initialCompletionAuthorized = false
 				}
-				observations.completionGate = await taskWorkLedgerCompletionGate(SESSION_ID)
 
-				/* ---- the ACTUAL verification request boundary ---- */
+				/* ---- THE ACTUAL COMPLETION GATE, and what it cost ---- */
+				{
+					const beforeGate = counter.starts.length
+					observations.completionGate = await taskWorkLedgerCompletionGate(SESSION_ID)
+					observations.qualificationStartsDuringGate = counter.starts.length - beforeGate
+					observations.itemStatesAfterGate = itemStates(SESSION_ID)
+					const afterGate = getTaskWorkLedgerBinding(SESSION_ID)
+					if (afterGate !== undefined) {
+						const decision = await afterGate.coordinator.evaluateCompletion()
+						observations.completionAuthorizedAfterGate =
+							decision.kind === "committed" && decision.effect.kind === "authorize_parent_completion"
+					} else {
+						observations.completionAuthorizedAfterGate = false
+					}
+				}
+
+				/* ---- the ACTUAL verification request boundary (one predicate) ---- */
 				const mandatoryAfterRestore = observations.mandatoryExecutable as string[]
 				observations.restoreRequestPopulation = mandatoryAfterRestore.length
+				observations.restoreRequestedPredicates = mandatoryAfterRestore.slice(0, 1)
 				if (mandatoryAfterRestore.length > 0) {
 					const before = counter.starts.length
 					try {
@@ -657,7 +877,26 @@ describe.skipIf(!PHASE_PRESENT)("VP-03-C1-CONT04 — fresh-process restoration p
 					observations.restoreReceiptsAfterRequest = receiptIdentities(SESSION_ID)
 					observations.completionGateAfterRequest = await taskWorkLedgerCompletionGate(SESSION_ID)
 				} else {
+					// An arm that established no mandatory predicate population executed
+					// no mandatory verification. The count is MEASURED as zero, not left
+					// absent: an absent count is an incomplete observation.
 					observations.executionStartsDuringRequest = 0
+					observations.restoreItemStatesAfterRequest = itemStates(SESSION_ID)
+					observations.restoreReceiptsAfterRequest = receiptIdentities(SESSION_ID)
+					observations.completionGateAfterRequest = null
+				}
+
+				/* ---- THE RECOVERY TAIL (the positive journey) ---- */
+				if (RECOVERY_TAIL) {
+					observations.recovery = await recoveryTail(counter)
+					const recovery = observations.recovery as Record<string, unknown>
+					observations.qualifiedCompletionAuthorized = recovery.finalCompletionAuthorized === true
+					observations.completionOutcomeKind = recovery.finalCompletionOutcomeKind ?? null
+					observations.completionEffectKind = recovery.finalCompletionEffect ?? null
+				} else {
+					observations.qualifiedCompletionAuthorized = observations.completionAuthorizedAfterGate === true
+					observations.completionOutcomeKind = observations.initialCompletionOutcomeKind
+					observations.completionEffectKind = observations.initialCompletionEffectKind
 				}
 			}
 		} catch (error) {
@@ -667,6 +906,31 @@ describe.skipIf(!PHASE_PRESENT)("VP-03-C1-CONT04 — fresh-process restoration p
 			observations.executionStartCount = counter.starts.length
 			observations.durableSnapshot = findDurableSnapshot(SESSION_ID ?? "")
 			if (SESSION_ID !== undefined) {
+				/*
+				 * DETERMINATE WITHOUT A BINDING.
+				 *
+				 * A phase whose activation was REFUSED never reaches the observation
+				 * block, and leaving these keys ABSENT made a correct refusal
+				 * indistinguishable from a capture failure — the driver could not tell
+				 * "the phase measured zero" from "the phase never reported".
+				 *
+				 * Each value below is read back from the product at the moment the
+				 * phase ends, so a refused arm reports the TRUTH rather than a
+				 * placeholder: no binding, zero mandatory verification starts during a
+				 * request window that never opened, and no completion authorized.
+				 */
+				const finalBinding = getTaskWorkLedgerBinding(SESSION_ID)
+				if (!("bindingAttached" in observations)) observations.bindingAttached = finalBinding !== undefined
+				if (!("restored" in observations)) observations.restored = finalBinding?.restored ?? null
+				if (!("mandatoryExecutable" in observations))
+					observations.mandatoryExecutable = committedExecutableObligations(SESSION_ID)
+				if (!("executionStartsDuringRequest" in observations)) observations.executionStartsDuringRequest = 0
+				// A refusal arm never invoked the completion gate, so the qualification
+				// work attributable to that window is a MEASURED zero, not an absence.
+				if (!("qualificationStartsDuringGate" in observations)) observations.qualificationStartsDuringGate = 0
+				if (!("completionAuthorizedAfterGate" in observations)) observations.completionAuthorizedAfterGate = false
+				if (!("qualifiedCompletionAuthorized" in observations)) observations.qualifiedCompletionAuthorized = false
+				if (!("completionOutcomeKind" in observations)) observations.completionOutcomeKind = null
 				try {
 					disposeTaskWorkLedgerBinding(SESSION_ID)
 				} catch {

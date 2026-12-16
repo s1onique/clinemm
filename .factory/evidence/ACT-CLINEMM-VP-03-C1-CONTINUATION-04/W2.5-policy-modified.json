@@ -1,0 +1,31 @@
+{
+  "phase": "restore",
+  "mutation": "policy-modified",
+  "pid": 4299,
+  "sourceHead": "a998f0b8881f96dea0fca5e3b976f0441429ce1a",
+  "sessionId": "vp03c4-restoration",
+  "workspaceRoot": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/subject",
+  "trust": true,
+  "workspaceMode": "available",
+  "failure": "TWLOperatorPackProvisioningError: [twl-operator-pack-provisioning] the operator-authorized verification pack cannot be provisioned for this activation: policy_digest_mismatch: the policy-closure file \"verification/policy/arithmetic.policy.json\" of \"arithmetic-behavior\" is not the authorized bytes (authorized 6d8727f2c4eeac89378f2fda9c334f1291167144febe14bb88f14e0a95f64c0f, found d112e6bc11994bb3987c778bed9a3929dd3a95e6ba0b33c1dd446d4a24cf133d)",
+  "operatorStore": {
+    "mutation": "policy-modified",
+    "store": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/operator-store/authorizations.json",
+    "approvedPolicyDigest": "6d8727f2c4eeac89378f2fda9c334f1291167144febe14bb88f14e0a95f64c0f",
+    "currentPolicyDigest": "d112e6bc11994bb3987c778bed9a3929dd3a95e6ba0b33c1dd446d4a24cf133d"
+  },
+  "executionStarts": [],
+  "executionStartCount": 0,
+  "durableSnapshot": {
+    "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
+    "sha256": "ccb0c2fee1423f221c6239bcb0c7c2c093994a5e86e292fa6ae96af5d729ee0b"
+  },
+  "bindingAttached": false,
+  "restored": null,
+  "mandatoryExecutable": [],
+  "executionStartsDuringRequest": 0,
+  "qualificationStartsDuringGate": 0,
+  "completionAuthorizedAfterGate": false,
+  "qualifiedCompletionAuthorized": false,
+  "completionOutcomeKind": null
+}

@@ -1,0 +1,29 @@
+{
+  "phase": "restore",
+  "mutation": "none",
+  "pid": 4822,
+  "sourceHead": "a998f0b8881f96dea0fca5e3b976f0441429ce1a",
+  "sessionId": "vp03c4-restoration",
+  "workspaceRoot": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/subject",
+  "trust": true,
+  "workspaceMode": "throwing",
+  "failure": "TWLOperatorPackProvisioningError: [twl-operator-pack-provisioning] the operator-authorized verification pack cannot be provisioned for this activation: security_root_population_unestablished: the complete workspace-root population of this activation could not be established, so the authorization store \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/operator-store/authorizations.json\" cannot be shown to lie outside every workspace root",
+  "operatorStore": {
+    "mutation": "none",
+    "authorizations": 1
+  },
+  "executionStarts": [],
+  "executionStartCount": 0,
+  "durableSnapshot": {
+    "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
+    "sha256": "ccb0c2fee1423f221c6239bcb0c7c2c093994a5e86e292fa6ae96af5d729ee0b"
+  },
+  "bindingAttached": false,
+  "restored": null,
+  "mandatoryExecutable": [],
+  "executionStartsDuringRequest": 0,
+  "qualificationStartsDuringGate": 0,
+  "completionAuthorizedAfterGate": false,
+  "qualifiedCompletionAuthorized": false,
+  "completionOutcomeKind": null
+}

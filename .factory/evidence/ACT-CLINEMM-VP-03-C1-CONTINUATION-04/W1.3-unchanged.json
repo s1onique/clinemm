@@ -1,0 +1,436 @@
+{
+  "phase": "restore",
+  "mutation": "none",
+  "pid": 2541,
+  "sourceHead": "a998f0b8881f96dea0fca5e3b976f0441429ce1a",
+  "sessionId": "vp03c4-restoration",
+  "workspaceRoot": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/subject",
+  "trust": true,
+  "workspaceMode": "available",
+  "failure": null,
+  "operatorStore": {
+    "mutation": "none",
+    "authorizations": 1
+  },
+  "bindingAttached": true,
+  "restored": true,
+  "mandatoryExecutable": [
+    "arithmetic-behavior",
+    "public-api-contract"
+  ],
+  "itemStates": {
+    "root": "in_progress",
+    "arithmetic-behavior": "verified",
+    "public-api-contract": "verified"
+  },
+  "historicalReceipts": {
+    "arithmetic-behavior": [
+      "executable-evidence:cmd_mxpqpytioy4zngbo"
+    ],
+    "public-api-contract": [
+      "executable-evidence:cmd_mxpqpz0fql7yxi3b"
+    ]
+  },
+  "qualificationRequirement": "executable_qualification_required",
+  "restoredItemStates": {
+    "root": "in_progress",
+    "arithmetic-behavior": "verified",
+    "public-api-contract": "verified"
+  },
+  "restoredReceipts": {
+    "arithmetic-behavior": [
+      "executable-evidence:cmd_mxpqpytioy4zngbo"
+    ],
+    "public-api-contract": [
+      "executable-evidence:cmd_mxpqpz0fql7yxi3b"
+    ]
+  },
+  "restoredDurable": {
+    "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
+    "sha256": "ccb0c2fee1423f221c6239bcb0c7c2c093994a5e86e292fa6ae96af5d729ee0b"
+  },
+  "initialCompletionOutcomeKind": "not_persisted",
+  "initialCompletionEffectKind": null,
+  "initialCompletionAuthorized": false,
+  "mandatoryOutstanding": [
+    "root",
+    "arithmetic-behavior",
+    "public-api-contract"
+  ],
+  "verifiedCount": 2,
+  "attestedCount": 0,
+  "completionGate": "[TASK WORK LEDGER] Completion is HELD (hold_parent_completion). The durable ledger still owes work: verified=2 attested=0 outstanding=3 blocked=0. Remaining mandatory work: root; arithmetic-behavior; public-api-contract. Do not claim completion. Continue with the smallest real step, or record an explicit authorized disposition.",
+  "qualificationStartsDuringGate": 1,
+  "itemStatesAfterGate": {
+    "root": "in_progress",
+    "arithmetic-behavior": "verified",
+    "public-api-contract": "verified"
+  },
+  "completionAuthorizedAfterGate": false,
+  "restoreRequestPopulation": 2,
+  "restoreRequestedPredicates": [
+    "arithmetic-behavior"
+  ],
+  "restoreVerificationRequest": {
+    "ok": true,
+    "operation": "request_verification",
+    "disposition": "committed",
+    "revision": 13,
+    "engineeringRevision": 13,
+    "effect": {
+      "kind": "persist_snapshot",
+      "revision": 13,
+      "transitionId": "vp03c4-restoration:13:consume_verification"
+    },
+    "projection": {
+      "activeObjective": "Establish the two mandatory executable propositions of this subject.",
+      "activeObjectiveChars": 68,
+      "activeObjectiveTruncated": false,
+      "verifiedCount": 2,
+      "attestedCount": 0,
+      "outstandingCount": 2,
+      "blockedCount": 0,
+      "completionPolicy": "semantic_attestation_authorized",
+      "currentItem": null,
+      "currentCheckpoint": null,
+      "suspended": true,
+      "terminal": null,
+      "mandatoryOutstanding": [
+        "root",
+        "public-api-contract"
+      ],
+      "mandatoryOutstandingCount": 2
+    },
+    "settlementBefore": {
+      "activeObjective": "Establish the two mandatory executable propositions of this subject.",
+      "activeObjectiveChars": 68,
+      "activeObjectiveTruncated": false,
+      "verifiedCount": 1,
+      "attestedCount": 0,
+      "outstandingCount": 3,
+      "blockedCount": 0,
+      "completionPolicy": "semantic_attestation_authorized",
+      "currentItem": null,
+      "currentCheckpoint": null,
+      "suspended": true,
+      "terminal": null,
+      "mandatoryOutstanding": [
+        "root",
+        "arithmetic-behavior",
+        "public-api-contract"
+      ],
+      "mandatoryOutstandingCount": 3
+    },
+    "verification": {
+      "verdict": "verified",
+      "cause": "executed_check",
+      "receiptId": "executable-evidence:cmd_mxpqq2xkxz5t0njr"
+    }
+  },
+  "executionStartsDuringRequest": 1,
+  "restoreItemStatesAfterRequest": {
+    "root": "in_progress",
+    "arithmetic-behavior": "verified",
+    "public-api-contract": "verified"
+  },
+  "restoreReceiptsAfterRequest": {
+    "arithmetic-behavior": [
+      "executable-evidence:cmd_mxpqpytioy4zngbo",
+      "executable-evidence:cmd_mxpqq2xkxz5t0njr"
+    ],
+    "public-api-contract": [
+      "executable-evidence:cmd_mxpqpz0fql7yxi3b"
+    ]
+  },
+  "completionGateAfterRequest": "[TASK WORK LEDGER] Completion is HELD (hold_parent_completion). The durable ledger still owes work: verified=2 attested=0 outstanding=2 blocked=0. Remaining mandatory work: root; public-api-contract. Do not claim completion. Continue with the smallest real step, or record an explicit authorized disposition.",
+  "recovery": {
+    "attempted": true,
+    "freshVerification": {
+      "arithmetic-behavior": {
+        "ok": false,
+        "operation": "request_verification",
+        "disposition": "refused",
+        "reason": "item_not_eligible:arithmetic-behavior",
+        "revision": 13,
+        "engineeringRevision": 13,
+        "itemId": "arithmetic-behavior",
+        "currentItem": null,
+        "nextStep": "\"arithmetic-behavior\" is not eligible for request_verification in state \"verified\". Inspect the ledger and choose an eligible outstanding item.",
+        "evidenceLocations": [
+          "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/subject",
+          "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/home/.cline/data/sessions/vp03c4-restoration.evidence"
+        ],
+        "projection": {
+          "activeObjective": "Establish the two mandatory executable propositions of this subject.",
+          "activeObjectiveChars": 68,
+          "activeObjectiveTruncated": false,
+          "verifiedCount": 2,
+          "attestedCount": 0,
+          "outstandingCount": 2,
+          "blockedCount": 0,
+          "completionPolicy": "semantic_attestation_authorized",
+          "currentItem": null,
+          "currentCheckpoint": null,
+          "suspended": true,
+          "terminal": null,
+          "mandatoryOutstanding": [
+            "root",
+            "public-api-contract"
+          ],
+          "mandatoryOutstandingCount": 2
+        },
+        "verification": {
+          "verdict": "verified",
+          "cause": "executed_check",
+          "receiptId": "executable-evidence:cmd_mxpqq2xkxz5t0njr"
+        }
+      },
+      "public-api-contract": {
+        "ok": true,
+        "operation": "request_verification",
+        "disposition": "committed",
+        "revision": 15,
+        "engineeringRevision": 15,
+        "effect": {
+          "kind": "persist_snapshot",
+          "revision": 15,
+          "transitionId": "vp03c4-restoration:15:consume_verification"
+        },
+        "projection": {
+          "activeObjective": "Establish the two mandatory executable propositions of this subject.",
+          "activeObjectiveChars": 68,
+          "activeObjectiveTruncated": false,
+          "verifiedCount": 2,
+          "attestedCount": 0,
+          "outstandingCount": 1,
+          "blockedCount": 0,
+          "completionPolicy": "semantic_attestation_authorized",
+          "currentItem": null,
+          "currentCheckpoint": null,
+          "suspended": true,
+          "terminal": null,
+          "mandatoryOutstanding": [
+            "root"
+          ],
+          "mandatoryOutstandingCount": 1
+        },
+        "settlementBefore": {
+          "activeObjective": "Establish the two mandatory executable propositions of this subject.",
+          "activeObjectiveChars": 68,
+          "activeObjectiveTruncated": false,
+          "verifiedCount": 1,
+          "attestedCount": 0,
+          "outstandingCount": 2,
+          "blockedCount": 0,
+          "completionPolicy": "semantic_attestation_authorized",
+          "currentItem": null,
+          "currentCheckpoint": null,
+          "suspended": true,
+          "terminal": null,
+          "mandatoryOutstanding": [
+            "root",
+            "public-api-contract"
+          ],
+          "mandatoryOutstandingCount": 2
+        },
+        "verification": {
+          "verdict": "verified",
+          "cause": "executed_check",
+          "receiptId": "executable-evidence:cmd_mxpqq382gura422s"
+        }
+      }
+    },
+    "freshVerificationStarts": 1,
+    "mandatoryPopulation": [
+      "arithmetic-behavior",
+      "public-api-contract"
+    ],
+    "receiptsAfterFreshVerification": {
+      "arithmetic-behavior": [
+        "executable-evidence:cmd_mxpqpytioy4zngbo",
+        "executable-evidence:cmd_mxpqq2xkxz5t0njr"
+      ],
+      "public-api-contract": [
+        "executable-evidence:cmd_mxpqpz0fql7yxi3b",
+        "executable-evidence:cmd_mxpqq382gura422s"
+      ]
+    },
+    "itemStatesAfterFreshVerification": {
+      "root": "in_progress",
+      "arithmetic-behavior": "verified",
+      "public-api-contract": "verified"
+    },
+    "verifiedCountAfterFreshVerification": 2,
+    "gateAfterFreshVerification": "[TASK WORK LEDGER] Completion is HELD (hold_parent_completion). The durable ledger still owes work: verified=2 attested=0 outstanding=1 blocked=0. Remaining mandatory work: root. Every remaining obligation is SEMANTIC and the effective policy authorizes semantic attestation: use `task_work_ledger` with operation \"attest_completion\", a bounded completion account and the evidence references that actually support it. Do not demand a host verifier for a semantic claim. Do not claim completion. Continue with the smallest real step, or record an explicit authorized disposition.",
+    "itemStatesAfterFreshGate": {
+      "root": "in_progress",
+      "arithmetic-behavior": "verified",
+      "public-api-contract": "verified"
+    },
+    "attestedCountBeforeSettlement": 0,
+    "inheritedReceiptIds": [
+      "executable-evidence:cmd_mxpqpytioy4zngbo",
+      "executable-evidence:cmd_mxpqpz0fql7yxi3b",
+      "executable-evidence:cmd_mxpqq2xkxz5t0njr"
+    ],
+    "producedReceiptIds": [
+      "executable-evidence:cmd_mxpqq382gura422s"
+    ],
+    "attestationEvidenceRefs": [
+      "command-job:cmd_mxpqq382gura422s"
+    ],
+    "outstandingBeforeSettlement": [
+      "root"
+    ],
+    "attestationAttempts": [
+      {
+        "ok": true,
+        "operation": "attest_completion",
+        "disposition": "committed",
+        "revision": 18,
+        "engineeringRevision": 18,
+        "effect": {
+          "kind": "persist_snapshot",
+          "revision": 18,
+          "transitionId": "vp03c4-restoration:18:attest_completion"
+        },
+        "projection": {
+          "activeObjective": "Establish the two mandatory executable propositions of this subject.",
+          "activeObjectiveChars": 68,
+          "activeObjectiveTruncated": false,
+          "verifiedCount": 2,
+          "attestedCount": 1,
+          "outstandingCount": 0,
+          "blockedCount": 0,
+          "completionPolicy": "semantic_attestation_authorized",
+          "currentItem": null,
+          "currentCheckpoint": null,
+          "suspended": true,
+          "terminal": null,
+          "mandatoryOutstanding": [],
+          "mandatoryOutstandingCount": 0
+        },
+        "settlementBefore": {
+          "activeObjective": "Establish the two mandatory executable propositions of this subject.",
+          "activeObjectiveChars": 68,
+          "activeObjectiveTruncated": false,
+          "verifiedCount": 2,
+          "attestedCount": 0,
+          "outstandingCount": 1,
+          "blockedCount": 0,
+          "completionPolicy": "semantic_attestation_authorized",
+          "currentItem": null,
+          "currentCheckpoint": null,
+          "suspended": true,
+          "terminal": null,
+          "mandatoryOutstanding": [
+            "root"
+          ],
+          "mandatoryOutstandingCount": 1
+        },
+        "steps": [
+          {
+            "operation": "request_verification",
+            "itemId": "root",
+            "disposition": "committed"
+          },
+          {
+            "operation": "attest_completion",
+            "itemId": "root",
+            "disposition": "committed"
+          }
+        ]
+      }
+    ],
+    "attestation": {
+      "ok": true,
+      "operation": "attest_completion",
+      "disposition": "committed",
+      "revision": 18,
+      "engineeringRevision": 18,
+      "effect": {
+        "kind": "persist_snapshot",
+        "revision": 18,
+        "transitionId": "vp03c4-restoration:18:attest_completion"
+      },
+      "projection": {
+        "activeObjective": "Establish the two mandatory executable propositions of this subject.",
+        "activeObjectiveChars": 68,
+        "activeObjectiveTruncated": false,
+        "verifiedCount": 2,
+        "attestedCount": 1,
+        "outstandingCount": 0,
+        "blockedCount": 0,
+        "completionPolicy": "semantic_attestation_authorized",
+        "currentItem": null,
+        "currentCheckpoint": null,
+        "suspended": true,
+        "terminal": null,
+        "mandatoryOutstanding": [],
+        "mandatoryOutstandingCount": 0
+      },
+      "settlementBefore": {
+        "activeObjective": "Establish the two mandatory executable propositions of this subject.",
+        "activeObjectiveChars": 68,
+        "activeObjectiveTruncated": false,
+        "verifiedCount": 2,
+        "attestedCount": 0,
+        "outstandingCount": 1,
+        "blockedCount": 0,
+        "completionPolicy": "semantic_attestation_authorized",
+        "currentItem": null,
+        "currentCheckpoint": null,
+        "suspended": true,
+        "terminal": null,
+        "mandatoryOutstanding": [
+          "root"
+        ],
+        "mandatoryOutstandingCount": 1
+      },
+      "steps": [
+        {
+          "operation": "request_verification",
+          "itemId": "root",
+          "disposition": "committed"
+        },
+        {
+          "operation": "attest_completion",
+          "itemId": "root",
+          "disposition": "committed"
+        }
+      ]
+    },
+    "itemStatesAfterAttestation": {
+      "root": "attested",
+      "arithmetic-behavior": "verified",
+      "public-api-contract": "verified"
+    },
+    "finalCompletionOutcomeKind": "committed",
+    "finalCompletionEffect": "authorize_parent_completion",
+    "finalCompletionAuthorized": true,
+    "finalMandatoryOutstanding": [],
+    "finalVerifiedCount": 2,
+    "finalAttestedCount": 1,
+    "finalCompletionGateInvoked": true,
+    "finalCompletionGate": "",
+    "itemStatesAtEnd": {
+      "root": "attested",
+      "arithmetic-behavior": "verified",
+      "public-api-contract": "verified"
+    },
+    "totalExecutionStartsAtEnd": 3
+  },
+  "qualifiedCompletionAuthorized": true,
+  "completionOutcomeKind": "committed",
+  "completionEffectKind": "authorize_parent_completion",
+  "executionStarts": [
+    "[object Object]",
+    "[object Object]",
+    "[object Object]"
+  ],
+  "executionStartCount": 3,
+  "durableSnapshot": {
+    "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
+    "sha256": "bdae77f2d6fa5051f44ac9f9badd5b3c7603a34fc34b3b917f0003cbd17a0ceb"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "phase": "restore",
+  "mutation": "none",
+  "pid": 4551,
+  "sourceHead": "a998f0b8881f96dea0fca5e3b976f0441429ce1a",
+  "sessionId": "vp03c4-restoration",
+  "workspaceRoot": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/subject",
+  "trust": false,
+  "workspaceMode": "available",
+  "failure": null,
+  "operatorStore": {
+    "mutation": "none",
+    "authorizations": 1
+  },
+  "bindingAttached": false,
+  "restored": null,
+  "mandatoryExecutable": [],
+  "itemStates": {},
+  "historicalReceipts": {},
+  "qualificationRequirement": null,
+  "restoredItemStates": {},
+  "restoredReceipts": {},
+  "restoredDurable": {
+    "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
+    "sha256": "ccb0c2fee1423f221c6239bcb0c7c2c093994a5e86e292fa6ae96af5d729ee0b"
+  },
+  "initialCompletionOutcomeKind": null,
+  "initialCompletionEffectKind": null,
+  "initialCompletionAuthorized": false,
+  "completionGate": "[TASK WORK LEDGER] Completion is HELD: this session requires a work ledger (executable_qualification_requires_twl) but no ledger is attached. An absent ledger is not a disabled ledger. Restore the ledger before claiming completion.",
+  "qualificationStartsDuringGate": 0,
+  "itemStatesAfterGate": {},
+  "completionAuthorizedAfterGate": false,
+  "restoreRequestPopulation": 0,
+  "restoreRequestedPredicates": [],
+  "executionStartsDuringRequest": 0,
+  "restoreItemStatesAfterRequest": {},
+  "restoreReceiptsAfterRequest": {},
+  "completionGateAfterRequest": null,
+  "qualifiedCompletionAuthorized": false,
+  "completionOutcomeKind": null,
+  "completionEffectKind": null,
+  "executionStarts": [],
+  "executionStartCount": 0,
+  "durableSnapshot": {
+    "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
+    "sha256": "ccb0c2fee1423f221c6239bcb0c7c2c093994a5e86e292fa6ae96af5d729ee0b"
+  }
+}

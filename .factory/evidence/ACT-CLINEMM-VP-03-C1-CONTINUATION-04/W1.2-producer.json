@@ -1,0 +1,169 @@
+{
+  "phase": "produce",
+  "mutation": "none",
+  "pid": 1996,
+  "sourceHead": "a998f0b8881f96dea0fca5e3b976f0441429ce1a",
+  "sessionId": "vp03c4-restoration",
+  "workspaceRoot": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/subject",
+  "trust": true,
+  "workspaceMode": "available",
+  "failure": null,
+  "operatorStore": {
+    "mutation": "none",
+    "authorizations": 1
+  },
+  "bindingAttached": true,
+  "restored": false,
+  "mandatoryExecutable": [
+    "arithmetic-behavior",
+    "public-api-contract"
+  ],
+  "itemStates": {
+    "root": "in_progress",
+    "arithmetic-behavior": "pending",
+    "public-api-contract": "pending"
+  },
+  "historicalReceipts": {},
+  "qualificationRequirement": "executable_qualification_required",
+  "producerVerification": {
+    "arithmetic-behavior": {
+      "ok": true,
+      "operation": "request_verification",
+      "disposition": "committed",
+      "revision": 5,
+      "engineeringRevision": 5,
+      "effect": {
+        "kind": "persist_snapshot",
+        "revision": 5,
+        "transitionId": "vp03c4-restoration:5:consume_verification"
+      },
+      "projection": {
+        "activeObjective": "Establish the two mandatory executable propositions of this subject.",
+        "activeObjectiveChars": 68,
+        "activeObjectiveTruncated": false,
+        "verifiedCount": 1,
+        "attestedCount": 0,
+        "outstandingCount": 2,
+        "blockedCount": 0,
+        "completionPolicy": "semantic_attestation_authorized",
+        "currentItem": null,
+        "currentCheckpoint": null,
+        "suspended": false,
+        "terminal": null,
+        "mandatoryOutstanding": [
+          "root",
+          "public-api-contract"
+        ],
+        "mandatoryOutstandingCount": 2
+      },
+      "settlementBefore": {
+        "activeObjective": "Establish the two mandatory executable propositions of this subject.",
+        "activeObjectiveChars": 68,
+        "activeObjectiveTruncated": false,
+        "verifiedCount": 0,
+        "attestedCount": 0,
+        "outstandingCount": 3,
+        "blockedCount": 0,
+        "completionPolicy": "semantic_attestation_authorized",
+        "currentItem": null,
+        "currentCheckpoint": null,
+        "suspended": false,
+        "terminal": null,
+        "mandatoryOutstanding": [
+          "root",
+          "arithmetic-behavior",
+          "public-api-contract"
+        ],
+        "mandatoryOutstandingCount": 3
+      },
+      "verification": {
+        "verdict": "verified",
+        "cause": "executed_check",
+        "receiptId": "executable-evidence:cmd_mxpqpytioy4zngbo"
+      }
+    },
+    "public-api-contract": {
+      "ok": true,
+      "operation": "request_verification",
+      "disposition": "committed",
+      "revision": 7,
+      "engineeringRevision": 7,
+      "effect": {
+        "kind": "persist_snapshot",
+        "revision": 7,
+        "transitionId": "vp03c4-restoration:7:consume_verification"
+      },
+      "projection": {
+        "activeObjective": "Establish the two mandatory executable propositions of this subject.",
+        "activeObjectiveChars": 68,
+        "activeObjectiveTruncated": false,
+        "verifiedCount": 2,
+        "attestedCount": 0,
+        "outstandingCount": 1,
+        "blockedCount": 0,
+        "completionPolicy": "semantic_attestation_authorized",
+        "currentItem": null,
+        "currentCheckpoint": null,
+        "suspended": false,
+        "terminal": null,
+        "mandatoryOutstanding": [
+          "root"
+        ],
+        "mandatoryOutstandingCount": 1
+      },
+      "settlementBefore": {
+        "activeObjective": "Establish the two mandatory executable propositions of this subject.",
+        "activeObjectiveChars": 68,
+        "activeObjectiveTruncated": false,
+        "verifiedCount": 1,
+        "attestedCount": 0,
+        "outstandingCount": 2,
+        "blockedCount": 0,
+        "completionPolicy": "semantic_attestation_authorized",
+        "currentItem": null,
+        "currentCheckpoint": null,
+        "suspended": false,
+        "terminal": null,
+        "mandatoryOutstanding": [
+          "root",
+          "public-api-contract"
+        ],
+        "mandatoryOutstandingCount": 2
+      },
+      "verification": {
+        "verdict": "verified",
+        "cause": "executed_check",
+        "receiptId": "executable-evidence:cmd_mxpqpz0fql7yxi3b"
+      }
+    }
+  },
+  "producerReceipts": {
+    "arithmetic-behavior": [
+      "executable-evidence:cmd_mxpqpytioy4zngbo"
+    ],
+    "public-api-contract": [
+      "executable-evidence:cmd_mxpqpz0fql7yxi3b"
+    ]
+  },
+  "producerItemStates": {
+    "root": "in_progress",
+    "arithmetic-behavior": "verified",
+    "public-api-contract": "verified"
+  },
+  "producerCompletionGate": "[TASK WORK LEDGER] Completion is HELD (hold_parent_completion). The durable ledger still owes work: verified=2 attested=0 outstanding=1 blocked=0. Remaining mandatory work: root. Every remaining obligation is SEMANTIC and the effective policy authorizes semantic attestation: use `task_work_ledger` with operation \"attest_completion\", a bounded completion account and the evidence references that actually support it. Do not demand a host verifier for a semantic claim. Do not claim completion. Continue with the smallest real step, or record an explicit authorized disposition.",
+  "executionStarts": [
+    "[object Object]",
+    "[object Object]",
+    "[object Object]"
+  ],
+  "executionStartCount": 3,
+  "durableSnapshot": {
+    "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
+    "sha256": "ccb0c2fee1423f221c6239bcb0c7c2c093994a5e86e292fa6ae96af5d729ee0b"
+  },
+  "executionStartsDuringRequest": 0,
+  "qualificationStartsDuringGate": 0,
+  "completionAuthorizedAfterGate": false,
+  "qualifiedCompletionAuthorized": false,
+  "completionOutcomeKind": null
+}
