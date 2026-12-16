@@ -588,45 +588,53 @@ type TerminalKind = {
 const EXITED: TerminalKind = { terminalState: "exited", exitCode: 0, reason: undefined }
 
 /**
- * Nine distinguishable terminal OUTCOMES the production wake contract actually
- * admits.
+ * The GENUINE mixed-outcome N=9 workload the production wake contract delivers.
  *
- * ACT-CLINEMM-BJCC-03-C3-C1 (W0 finding). The wake decision is delegated to the
- * Elm `background-notify-authority` kernel, whose `Domain.TerminalState` is a
- * CLOSED union (`Exited | Failed | Aborted | Killed | ContainmentFailed |
- * Unknown`); `Codec.decodeTerminalState` fails closed on any other tag. The
- * production call site passes the raw `CommandJobState`
- * (`vscode-run-commands-tool.ts`: `const terminalState = snapshot.state`), so a
- * `cancelled` / `deadline_exceeded` / `spawn_failed` job decodes as
- * `decode_error` → `no_marker` and never produces a wake at all, while a
- * `containment_failed` job takes the intentional `ContainmentNoWake` P1 branch.
- * `exited` is therefore the ONLY terminal class the wake contract delivers
- * today, and it is the class a delivery-conservation witness can legitimately
- * exercise. The rejected classes are asserted SEPARATELY (see
- * NTSC01-W0-TERMINAL-CLASS-BOUNDARY) rather than silently assumed away.
+ * ACT-CLINEMM-BJCC-05-C2 (W1) — CORRECTED HARNESS ASSUMPTION.
+ *
+ * The predecessor declared nine `exited` outcomes and asserted in prose that
+ * `cancelled` / `deadline_exceeded` / `spawn_failed` are `decode_error` ->
+ * `no_marker` and never notify. That was TRUE of the pre-BJCC-03-C4 production
+ * seam, where `consumeTerminal` forwarded the raw `CommandJobState` into
+ * `Codec.decodeTerminalState` (a CLOSED Elm union that fail-closes on an
+ * unknown tag). BJCC-03-C4 REPAIRED that contract: the accepted
+ * `mapCommandJobStateToElmTerminalState` adapter now runs at
+ * `background-notify-coordinator.ts` BEFORE the Elm facts are built, so every
+ * terminal producer state is delivered:
+ *
+ *   exited            -> exited            (successful AND nonzero exit)
+ *   cancelled         -> aborted
+ *   deadline_exceeded -> killed
+ *   spawn_failed      -> failed
+ *
+ * The ORIGINAL producer state remains the canonical fact carried into the wake
+ * prompt (`State: <raw CommandJobState>`), so a delivery-conservation witness
+ * can and must exercise all five required classes. Only `containment_failed`
+ * keeps the intentional no-wake branch (asserted separately below, so the
+ * containment-failure policy is preserved rather than silently weakened).
+ *
+ * Compatibility: nine simultaneous wakes that fit the batch byte cap coalesce
+ * into ONE notification-induced continuation.
  */
 const N9_OUTCOMES: readonly TerminalKind[] = [
+	// successful exit
 	{ terminalState: "exited", exitCode: 0, reason: undefined },
-	{ terminalState: "exited", exitCode: 1, reason: undefined },
-	{ terminalState: "exited", exitCode: 2, reason: "natural" },
-	{ terminalState: "exited", exitCode: 3, reason: undefined },
-	{ terminalState: "exited", exitCode: 42, reason: undefined },
-	{ terminalState: "exited", exitCode: 127, reason: undefined },
-	{ terminalState: "exited", exitCode: 130, reason: undefined },
-	{ terminalState: "exited", exitCode: 255, reason: undefined },
-	{ terminalState: "exited", exitCode: undefined, reason: undefined },
-]
-
-/**
- * The terminal classes the wake contract does NOT deliver today (see
- * `N9_OUTCOMES`): every one of them is rejected by the Elm facts decoder or
- * routed to the intentional no-wake containment branch.
- */
-const NOT_WAKE_ADMISSIBLE: readonly TerminalKind[] = [
+	// nonzero exit
+	{ terminalState: "exited", exitCode: 2, reason: undefined },
+	// cancellation
 	{ terminalState: "cancelled", exitCode: 130, reason: "cancel" },
+	// deadline exceeded
 	{ terminalState: "deadline_exceeded", exitCode: undefined, reason: "deadline" },
+	// spawn failure
 	{ terminalState: "spawn_failed", exitCode: undefined, reason: "ENOENT spawn sh" },
-	{ terminalState: "containment_failed", exitCode: 0, reason: "substrate_alive" },
+	// a second, distinct successful exit
+	{ terminalState: "exited", exitCode: 0, reason: undefined },
+	// a second cancellation with a different signal reason
+	{ terminalState: "cancelled", exitCode: 143, reason: "cancel:SIGTERM" },
+	// a second deadline
+	{ terminalState: "deadline_exceeded", exitCode: undefined, reason: "deadline_ms=30000" },
+	// a second spawn failure
+	{ terminalState: "spawn_failed", exitCode: undefined, reason: "ENOENT: /bin/sh" },
 ]
 
 interface Measurement {
@@ -643,6 +651,13 @@ interface Measurement {
 	readonly notificationCausedDispatches: number
 	readonly providerRequestsDuringPureHostWait: number
 	readonly committedResultHandoffs: number
+	/**
+	 * AUTHORITATIVE outstanding observation IDENTITIES (not a marker count):
+	 * the coordinator's own `unconsumedOwnedTerminalJobIdsForOwner` accessor —
+	 * the same identity source the completion barrier consults.
+	 */
+	readonly remainingRequiredObservationIdentities: readonly string[]
+	/** Diagnostic marker count, retained only as a cross-check. */
 	readonly remainingRequiredObservationIds: number
 	readonly queueEntriesAtEnd: number
 	readonly eligibleDeliveryLatencyMs: { min: number; median: number; max: number } | undefined
@@ -778,6 +793,11 @@ async function runBarrierScenario(options: {
 		notificationCausedDispatches: new Set(counters.admittedDispatchIndices.map((entry) => entry.dispatchIndex)).size,
 		providerRequestsDuringPureHostWait: Math.max(0, model.enteredWhileGateShut - 1),
 		committedResultHandoffs: 0,
+		// AUTHORITATIVE outstanding observation IDENTITIES — the coordinator's
+		// own accessor, which is the identity source the completion barrier
+		// consults. The marker COUNT is retained beside it only as a
+		// diagnostic cross-check, never as the oracle.
+		remainingRequiredObservationIdentities: coordinator.unconsumedOwnedTerminalJobIdsForOwner(SESSION_ID, TASK_ID),
 		remainingRequiredObservationIds: coordinator.diagnosticMarkerCount(),
 		queueEntriesAtEnd: composition.queueCount(),
 		eligibleDeliveryLatencyMs: latencyStats(counters),
@@ -928,47 +948,58 @@ describe("BJCC-03-C3 NTSC01 — terminal notification scheduler cardinality", ()
 		})
 		expect(carrying[0]?.blocks).toEqual(expectedBlocks)
 		// The workload really did span MULTIPLE distinct exit outcomes,
-		// including the ABSENT exit-code case (`n/a`).
+		// including the ABSENT exit-code case (`n/a`) — and the terminal STATE
+		// classes, not only exit codes, are genuinely mixed.
 		const exitCodes = new Set(expectedBlocks.map((block) => block.exitCode))
-		expect(exitCodes.size).toBeGreaterThanOrEqual(8)
+		expect(exitCodes).toEqual(new Set(["0", "2", "130", "143", "n/a"]))
 		expect(exitCodes.has("n/a")).toBe(true)
+		expect(new Set(expectedBlocks.map((block) => block.terminalState))).toEqual(
+			new Set(["exited", "cancelled", "deadline_exceeded", "spawn_failed"]),
+		)
 
-		// 5./6. The authoritative observation set is reconciled and nothing is
-		// stranded — and the oracle is the identity set, NOT a marker count.
-		expect(measurement.remainingRequiredObservationIds).toBe(0)
+		// 5./6. The authoritative observation IDENTITY set is reconciled and
+		// nothing is stranded — and the oracle is the identity set, NOT a
+		// marker count.
+		expect(measurement.remainingRequiredObservationIdentities).toEqual([])
 		expect(measurement.queueEntriesAtEnd).toBe(0)
 		expect(measurement.wakeEntriesDiscarded).toBe(0)
+
+		// W1 CORRECTION (ACT-CLINEMM-BJCC-05-C2): the workload is a GENUINE
+		// mixed-outcome batch, and EVERY previously "rejected" class notified.
+		const deliveredStates = measurement.providerInputIdentities.map((_, index) => N9_OUTCOMES[index]?.terminalState)
+		expect(new Set(deliveredStates)).toEqual(new Set(["exited", "cancelled", "deadline_exceeded", "spawn_failed"]))
 	}, 180_000)
 
 	/**
-	 * ACT-CLINEMM-BJCC-05-C1 (Q3.3) — MIXED-OUTCOME PROVIDER INPUT.
+	 * ACT-CLINEMM-BJCC-05-C2 (W1) — GENUINE MIXED-OUTCOME PROVIDER INPUT.
 	 *
-	 * WHAT THIS ADDS TO THE EXISTING ORACLE
-	 * -------------------------------------
-	 * The incumbent NTSC01 provider-input witness covers nine `exited`
-	 * outcomes. This extension adds the FIVE terminal classes the ACT requires,
-	 * and it does so through the ACCEPTED terminal-state adapter rather than by
-	 * pretending every class is wake-admissible.
+	 * THE CORRECTION
+	 * --------------
+	 * The BJCC-05-C1 extension of this witness asserted that `cancelled` /
+	 * `deadline_exceeded` / `spawn_failed` are `decode_error` -> `no_marker` and
+	 * never notify, and therefore exercised only `exited`. That assumption was
+	 * stale: BJCC-03-C4 delivered the exhaustive
+	 * `mapCommandJobStateToElmTerminalState` adapter, and
+	 * `background-notify-coordinator.ts` applies it BEFORE building the Elm
+	 * facts. All five required classes are delivered today.
 	 *
-	 * THE HONEST BOUNDARY (read from source, not assumed): the Elm
-	 * `Domain.TerminalState` union is closed and the production call site passes
-	 * the RAW `CommandJobState`, so `cancelled` / `deadline_exceeded` /
-	 * `spawn_failed` decode as `decode_error` -> `no_marker` and never produce a
-	 * wake, while `containment_failed` takes the intentional no-wake branch.
-	 * Manufacturing a wake for them would falsify the delivery contract.
+	 * So this witness runs a GENUINE N=9 mixed-outcome workload — successful
+	 * exit, nonzero exit, cancellation, deadline exceeded and spawn failure —
+	 * through the accepted adapter, the real coordinator, the real scheduler and
+	 * the scripted model transport, and asserts at the ACTUAL provider input:
 	 *
-	 * So the five required classes are covered in two exact steps:
-	 *   (A) the ACCEPTED ADAPTER maps every class to its Elm fact tag, and a
-	 *       nonterminal state is rejected — the classification contract itself;
-	 *   (B) the provider-input oracle runs over the classes the contract DOES
-	 *       deliver (`exited`: successful exit, nonzero exit), and asserts exact
-	 *       identity, RAW execution state, exit code, reason and retained output
-	 *       in the ACTUAL scripted model request, as ONE continuation.
+	 *   - the exact identity set, in queue admission order;
+	 *   - the canonical RAW producer state per identity (`State: <raw>`);
+	 *   - the exit code (including the absent `n/a` case) and the reason;
+	 *   - the retained bounded output per identity;
+	 *   - ONE notification-induced continuation for the compatible simultaneous
+	 *     wakes (within the batch byte cap);
+	 *   - the AUTHORITATIVE outstanding observation IDENTITIES reconciled.
 	 *
-	 * Containment-failure policy stays separate (see
-	 * NTSC01-W0-TERMINAL-CLASS-BOUNDARY): it is not converted into a wake here.
+	 * Containment-failure policy is preserved in its own witness below: it is
+	 * NOT converted into a wake.
 	 */
-	it("NTSC01-MIXED-OUTCOME: the five required terminal classes map through the accepted adapter, and the delivered subset reaches the model exactly", async () => {
+	it("NTSC01-MIXED-OUTCOME: a genuine N=9 mixed-outcome workload delivers every class to the ACTUAL provider input", async () => {
 		// (A) THE ACCEPTED TERMINAL-STATE ADAPTER — all five required classes.
 		// Successful exit and nonzero exit share the `exited` terminal class; the
 		// outcome distinction lives in the EXIT CODE, not in the state tag.
@@ -983,36 +1014,56 @@ describe("BJCC-03-C3 NTSC01 — terminal notification scheduler cardinality", ()
 		// A nonterminal state is still rejected: it is not a terminal fact.
 		expect(mapCommandJobStateToElmTerminalState("running")).toEqual({ ok: false, reason: "nonterminal_state" })
 
-		// (B) PROVIDER-INPUT ORACLE over the delivered mixed subset.
+		// (B) PROVIDER-INPUT ORACLE over the GENUINE N=9 mixed-outcome workload.
 		const retained = (label: string) => `RETAINED-MIXED-MARKER<${label}>=ok;`
-		const delivered: readonly TerminalKind[] = [
-			{ terminalState: "exited", exitCode: 0, reason: undefined },
-			{ terminalState: "exited", exitCode: 42, reason: undefined },
-			{ terminalState: "exited", exitCode: 1, reason: "natural" },
-		]
 		const measurement = await runBarrierScenario({
 			label: "mixed-outcome",
-			jobCount: delivered.length,
+			jobCount: N9_OUTCOMES.length,
 			terminalFor: (index) => ({
-				...(delivered[index] ?? EXITED),
+				...(N9_OUTCOMES[index] ?? EXITED),
 				outputTail: retained(String(index)),
 			}),
 		})
+		// eslint-disable-next-line no-console
+		console.log(
+			`NTSC01_MIXED_OUTCOME_N9 ${JSON.stringify({
+				terminalSignals: measurement.terminalSignals,
+				wakeEntriesCreated: measurement.wakeEntriesCreated,
+				peakQueueDepth: measurement.peakQueueDepth,
+				wakeEntriesAdmitted: measurement.wakeEntriesAdmitted,
+				notificationCausedDispatches: measurement.notificationCausedDispatches,
+				providerRequestDispatches: measurement.providerRequestDispatches,
+				providerInputIdentities: measurement.providerInputIdentities,
+				remainingRequiredObservationIdentities: measurement.remainingRequiredObservationIdentities,
+				queueEntriesAtEnd: measurement.queueEntriesAtEnd,
+				decisions: measurement.decisions,
+			})}`,
+		)
 
-		// Every wake entered the REAL queue; exactly ONE continuation was admitted.
-		expect(measurement.wakeEntriesCreated).toBe(3)
-		expect(measurement.peakQueueDepth).toBe(3)
+		// Every one of the nine MIXED wakes entered the REAL queue...
+		expect(measurement.terminalSignals).toBe(9)
+		expect(measurement.uniqueTerminalJobIds).toBe(9)
+		expect(measurement.wakeEntriesCreated).toBe(9)
+		expect(measurement.peakQueueDepth).toBe(9)
+		// ...NONE of the repaired classes was rejected at the policy boundary.
+		expect(measurement.decisions.filter((entry) => entry.reason?.includes("terminal_state_rejected"))).toEqual([])
+		expect(measurement.decisions.filter((entry) => entry.decision === "no_marker")).toEqual([])
+
+		// ONE compatible coalesced continuation within the batch cap.
 		expect(measurement.wakeEntriesAdmitted).toBe(1)
 		expect(measurement.notificationCausedDispatches).toBe(1)
+		expect(measurement.providerRequestDispatches).toBe(2)
+		expect(measurement.providerRequestsDuringPureHostWait).toBe(0)
 
-		// The ACTUAL model request carries the exact identities, in order.
+		// The ACTUAL model request carries all nine identities, in queue order.
 		expect(measurement.providerInputIdentities).toEqual(measurement.expectedJobIds)
 		const carrying = measurement.providerInputs.filter((input) => input.blocks.length > 0)
 		expect(carrying).toHaveLength(1)
+		expect(carrying[0]?.dispatchIndex).toBe(1)
 
 		// Exact RAW state, exit code, reason and retained output per identity.
 		const expectedBlocks = measurement.expectedJobIds.map((jobId, index) => {
-			const kind = delivered[index] ?? EXITED
+			const kind = N9_OUTCOMES[index] ?? EXITED
 			return {
 				jobId,
 				terminalState: kind.terminalState,
@@ -1022,14 +1073,101 @@ describe("BJCC-03-C3 NTSC01 — terminal notification scheduler cardinality", ()
 			}
 		})
 		expect(carrying[0]?.blocks).toEqual(expectedBlocks)
-		// The two distinct outcomes really are distinct in the delivered bytes.
-		expect(new Set(expectedBlocks.map((block) => block.exitCode))).toEqual(new Set(["0", "42", "1"]))
 
-		// Authoritative outstanding observation identities — NOT marker counts.
-		expect(measurement.remainingRequiredObservationIds).toBe(0)
+		// The five REQUIRED OUTCOME CLASSES are all present in the delivered
+		// bytes: successful exit, nonzero exit, cancellation, deadline exceeded
+		// and spawn failure. Nonzero exit shares the `exited` state tag and is
+		// distinguished by its exit code — a real property of the contract.
+		const states = new Set(expectedBlocks.map((block) => block.terminalState))
+		expect(states).toEqual(new Set(["exited", "cancelled", "deadline_exceeded", "spawn_failed"]))
+		expect(expectedBlocks.filter((block) => block.terminalState === "exited").map((block) => block.exitCode)).toEqual([
+			"0",
+			"2",
+			"0",
+		])
+		expect(new Set(expectedBlocks.map((block) => block.exitCode))).toEqual(new Set(["0", "2", "130", "143", "n/a"]))
+		expect(expectedBlocks.map((block) => block.reason)).toEqual([
+			"",
+			"",
+			"cancel",
+			"deadline",
+			"ENOENT spawn sh",
+			"",
+			"cancel:SIGTERM",
+			"deadline_ms=30000",
+			"ENOENT: /bin/sh",
+		])
+
+		// AUTHORITATIVE outstanding observation IDENTITIES — not marker counts.
+		expect(measurement.remainingRequiredObservationIdentities).toEqual([])
 		expect(measurement.queueEntriesAtEnd).toBe(0)
 		expect(measurement.wakeEntriesDiscarded).toBe(0)
-	}, 180_000)
+	}, 240_000)
+
+	/**
+	 * W1 — CONTAINMENT-FAILURE POLICY PRESERVED.
+	 *
+	 * `containment_failed` is the ONE terminal class that must NOT notify: its
+	 * containment postcondition was never proven, so the wake is refused and the
+	 * observation obligation stays OUTSTANDING for the owner.
+	 *
+	 * This is asserted at the COORDINATOR boundary of the same accepted adapter
+	 * (the seam BJCC-03-C4 owns). It is deliberately NOT driven through the
+	 * barrier scenario: a retained containment marker keeps the Elm policy's
+	 * `remainingNotify` above zero, so a batch containing it never reaches its
+	 * drain boundary — which is precisely the policy working, and would make a
+	 * "queue drains" assertion a measurement of the harness rather than of the
+	 * contract.
+	 */
+	it("NTSC01-CONTAINMENT-POLICY: containment_failed produces no wake and keeps the identity outstanding", async () => {
+		const enqueued: { jobId: string }[] = []
+		const decisions: { decision: string; reason: string | undefined }[] = []
+		const coordinator = new BackgroundNotifyCoordinator({
+			resolveActiveOwner: () => ({ sessionId: OWNER.sessionId, taskId: OWNER.taskId }),
+			enqueueTerminalWake: async ({ jobId }) => {
+				enqueued.push({ jobId: jobId ?? "" })
+				return { kind: "delivered" as const }
+			},
+			recordNotifyDecision: (record) => decisions.push({ decision: record.decision, reason: record.reason }),
+			now: (() => {
+				let tick = 0
+				return () => ++tick
+			})(),
+		})
+		try {
+			// One notify-eligible job and one containment failure, same owner.
+			coordinator.registerMarker({ jobId: "cmd_containment_mixed_ok", sessionId: OWNER.sessionId, taskId: OWNER.taskId })
+			coordinator.registerMarker({
+				jobId: "cmd_containment_mixed_failed",
+				sessionId: OWNER.sessionId,
+				taskId: OWNER.taskId,
+			})
+
+			const decision = await coordinator.consumeTerminal({
+				jobId: "cmd_containment_mixed_failed",
+				terminalState: "containment_failed",
+				exitCode: 137,
+				reason: "SIGKILL",
+				isContainmentFailed: true,
+				outputTail: "partial",
+			})
+
+			// INCUMBENT SAFETY POLICY: no wake for an unproven containment.
+			expect(decision.kind).toBe("containment_no_wake")
+			expect(enqueued).toEqual([])
+			expect(decisions.filter((entry) => entry.decision === "containment_no_wake")).toHaveLength(1)
+
+			// The obligation is NOT silently settled: the authoritative identity
+			// is still held for the owner. (The other registered marker is also
+			// still outstanding — it was held, never drained — so the assertion
+			// names the containment identity rather than assuming it is alone.)
+			const outstanding = coordinator.unconsumedOwnedTerminalJobIdsForOwner(OWNER.sessionId, OWNER.taskId)
+			expect(outstanding).toContain("cmd_containment_mixed_failed")
+			expect(outstanding).toEqual(["cmd_containment_mixed_ok", "cmd_containment_mixed_failed"])
+		} finally {
+			coordinator.dispose()
+		}
+	})
 
 	it("NTSC01-N1 and NTSC01-N100: the SAME harness across the cardinality range", async () => {
 		const one = await runBarrierScenario({ label: "n1", jobCount: 1 })
