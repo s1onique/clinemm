@@ -1,0 +1,151 @@
+(node:453) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:478) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:477) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:476) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:479) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-completion-pair.test.ts > DEV-03-C1 W2 — completion counterfactual pair > CONTROL: an otherwise completion-eligible task with CURRENT mandatory evidence is authorized
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evidence-invalidation03.dev03.w5-matrix.test.ts > DEV-03 W5 — evidence applicability at the progression boundaries > AC-01: an unchanged verified subject preserves current qualification
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-admission.test.ts > DEV-03-C1 W2 — ordinary-work admission after prerequisite invalidation > OBSERVED: an ORDINARY task restored through the production seam is decided by the INCUMBENT ownerless rule
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.dev02c03.individual-applicability.test.ts > DEV-02C-03 — committed individual obligation applicability > EXTENSION_IMPLEMENTATION_SOURCE: advancing it withdraws current applicability and conserves the settlement
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-admission.test.ts > DEV-03-C1 W2 — ordinary-work admission after prerequisite invalidation > OBSERVED: an ORDINARY task restored through the production seam is decided by the INCUMBENT ownerless rule
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-admission.test.ts > DEV-03-C1 W2 — ordinary-work admission after prerequisite invalidation > STALE: the same selected dependent is DENIED ordinary work once the prerequisite is withdrawn
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.dev02c03.individual-applicability.test.ts > DEV-02C-03 — committed individual obligation applicability > EXTENSION_IMPLEMENTATION_SOURCE: advancing it withdraws current applicability and conserves the settlement
+DEV02C03_APPLICABILITY {"DIMENSION":"EXTENSION_IMPLEMENTATION_SOURCE","HISTORICAL_SETTLEMENT_STATE":"verified","CURRENT_EVIDENCE_APPLICABILITY":"not_applicable:subject_advanced","DEPENDENT_SELECTION_OUTCOME":"pending","PARENT_COMPLETION_EFFECT":"in_progress"}
+
+stdout | src/sdk/__tests__/task-work-ledger.dev02c03.individual-applicability.test.ts > DEV-02C-03 — committed individual obligation applicability > EXTENSION_IMPLEMENTATION_SOURCE: advancing it withdraws current applicability and conserves the settlement
+DEV02C03_RECOVERY_RESELECT {"kind":"refused","violation":"item_not_eligible:implement-sum","model":{"schemaVersion":3,"sessionId":"dev02c03-applic-extension_implementation_source","taskId":"dev02c03-applic-extension_implementation_source","revision":7,"status":{"kind":"initialized"},"parent":{"objective":"Implement, settle and keep the subject applicable.","completionCondition":null},"items":[{"itemId":"root","parentItemId":null,"title":"Implement, settle and keep the subject applicable.","state":"in_progress","dependencies":[],"blockers":[],"evidenceRefs":[],"checkpoint":null,"nextAction":null,"verificationCondition":null,"conditionId":"cond:none","pendingRequestRevision":null,"receipts":[],"assuranceRequirement":"host_verification","attestations":[],"childItemIds":["implement-sum","release"],"withdrawalReason":null,"yieldCount":0,"chargedRoundIds":[],"createdRevision":1,"updatedRevision":3,"expiryCount":0,"renewalCount":0,"renewalPending":false,"qualificationApplicability":"applicable"},{"itemId":"implement-sum","parentItemId":"root","title":"The implementation satisfies the authorized oracle","state":"verified","dependencies":[],"blockers":[],"evidenceRefs":[],"checkpoint":null,"nextAction":null,"verificationCondition":"the authorized behavioural oracle passes on the committed implementation","conditionId":"cond:the authorized behavioural oracle passes on the committed implementation","pendingRequestRevision":null,"receipts":[{"receiptId":"executable-evidence:cmd_mxqe1uwyvisjkx7e","itemId":"implement-sum","source":"executed_check","verdict":"verified","revision":6,"conditionId":"cond:the authorized behavioural oracle passes on the committed implementation","requestRevision":5}],"assuranceRequirement":"executable_verification","attestations":[],"childItemIds":[],"withdrawalReason":null,"yieldCount":0,"chargedRoundIds":[],"createdRevision":2,"updatedRevision":7,"expiryCount":0,"renewalCount":0,"renewalPending":false,"qualificationApplicability":"not_applicable:subject_advanced"},{"itemId":"release","parentItemId":"root","title":"The release rests on the implementation","state":"pending","dependencies":["implement-sum"],"blockers":[],"evidenceRefs":[],"checkpoint":null,"nextAction":null,"verificationCondition":"the release rests on the implementation","conditionId":"cond:the release rests on the implementation","pendingRequestRevision":null,"receipts":[],"assuranceRequirement":"host_verification","attestations":[],"childItemIds":[],"withdrawalReason":null,"yieldCount":0,"chargedRoundIds":[],"createdRevision":3,"updatedRevision":3,"expiryCount":0,"renewalCount":0,"renewalPending":false,"qualificationApplicability":"applicable"}],"activeItemId":null,"quantum":{"roundsUsed":0,"roundLimit":8},"suspended":false,"lastTransitionId":"dev02c03-applic-extension_implementation_source:7:invalidate_qualification_evidence","terminalReason":null,"completionPolicy":"host_verification_only","qualificationRequirement":"executable_qualification_required","qualificationEvidence":null,"qualificationAuthority":null,"qualificationCoverage":true,"itemAuthorityCoverage":true,"allocationTracking":true,"allocationHistoryComplete":true},"projection":{"schemaVersion":3,"sessionId":"dev02c03-applic-extension_implementation_source","taskId":"dev02c03-applic-extension_implementation_source","revision":7,"activeObjective":"Implement, settle and keep the subject applicable.","verifiedCount":1,"attestedCount":0,"withdrawnCount":0,"decomposedCount":0,"totalCount":3,"roundsUsed":0,"roundLimit":8,"completionPolicy":"host_verification_only","outstandingCount":3,"blockedCount":0,"currentItem":null,"currentCheckpoint":null,"suspended":false,"terminal":null,"mandatoryOutstanding":["root","implement-sum","release"]}}
+
+stderr | src/sdk/__tests__/task-work-ledger.evidence-invalidation03.dev03.w5-matrix.test.ts > DEV-03 W5 — evidence applicability at the progression boundaries > AC-02/AC-03/AC-12: a moved subject invalidates current qualification and refuses dependent selection
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-completion-pair.test.ts > DEV-03-C1 W2 — completion counterfactual pair > STALE: the identical task with WITHDRAWN mandatory evidence is refused
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-admission.test.ts > DEV-03-C1 W2 — ordinary-work admission after prerequisite invalidation > RECOVERY: the scoped repair route stays available while the prerequisite is stale
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.dev02c03.individual-applicability.test.ts > DEV-02C-03 — committed individual obligation applicability > EXTENSION_IMPLEMENTATION_SOURCE: advancing it withdraws current applicability and conserves the settlement
+DEV02C03_RECOVERY {"ok":true,"operation":"request_verification","disposition":"committed","revision":9,"engineeringRevision":9,"effect":{"kind":"persist_snapshot","revision":9,"transitionId":"dev02c03-applic-extension_implementation_source:9:consume_verification"},"projection":{"activeObjective":"Implement, settle an
+
+stderr | src/sdk/__tests__/task-work-ledger.dev02c03.individual-applicability.test.ts > DEV-02C-03 — committed individual obligation applicability > WEBVIEW_IMPLEMENTATION_SOURCE: advancing it withdraws current applicability and conserves the settlement
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evidence-invalidation03.dev03.w5-matrix.test.ts > DEV-03 W5 — evidence applicability at the progression boundaries > AC-04/AC-05: an ALREADY-selected dependent cannot bypass the withdrawn prerequisite
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-admission.test.ts (3 tests | 2 failed) 844ms
+     ✓ OBSERVED: an ORDINARY task restored through the production seam is decided by the INCUMBENT ownerless rule 188ms
+     × STALE: the same selected dependent is DENIED ordinary work once the prerequisite is withdrawn 325ms
+     × RECOVERY: the scoped repair route stays available while the prerequisite is stale 332ms
+stderr | src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-completion-pair.test.ts > DEV-03-C1 W2 — completion counterfactual pair > FRESH: re-verification on a restored subject releases the stale-evidence hold
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.dev02c03.individual-applicability.test.ts > DEV-02C-03 — committed individual obligation applicability > WEBVIEW_IMPLEMENTATION_SOURCE: advancing it withdraws current applicability and conserves the settlement
+DEV02C03_APPLICABILITY {"DIMENSION":"WEBVIEW_IMPLEMENTATION_SOURCE","HISTORICAL_SETTLEMENT_STATE":"verified","CURRENT_EVIDENCE_APPLICABILITY":"not_applicable:subject_advanced","DEPENDENT_SELECTION_OUTCOME":"pending","PARENT_COMPLETION_EFFECT":"in_progress"}
+
+stdout | src/sdk/__tests__/task-work-ledger.dev02c03.individual-applicability.test.ts > DEV-02C-03 — committed individual obligation applicability > WEBVIEW_IMPLEMENTATION_SOURCE: advancing it withdraws current applicability and conserves the settlement
+DEV02C03_RECOVERY_RESELECT {"kind":"refused","violation":"item_not_eligible:implement-sum","model":{"schemaVersion":3,"sessionId":"dev02c03-applic-webview_implementation_source","taskId":"dev02c03-applic-webview_implementation_source","revision":7,"status":{"kind":"initialized"},"parent":{"objective":"Implement, settle and keep the subject applicable.","completionCondition":null},"items":[{"itemId":"root","parentItemId":null,"title":"Implement, settle and keep the subject applicable.","state":"in_progress","dependencies":[],"blockers":[],"evidenceRefs":[],"checkpoint":null,"nextAction":null,"verificationCondition":null,"conditionId":"cond:none","pendingRequestRevision":null,"receipts":[],"assuranceRequirement":"host_verification","attestations":[],"childItemIds":["implement-sum","release"],"withdrawalReason":null,"yieldCount":0,"chargedRoundIds":[],"createdRevision":1,"updatedRevision":3,"expiryCount":0,"renewalCount":0,"renewalPending":false,"qualificationApplicability":"applicable"},{"itemId":"implement-sum","parentItemId":"root","title":"The implementation satisfies the authorized oracle","state":"verified","dependencies":[],"blockers":[],"evidenceRefs":[],"checkpoint":null,"nextAction":null,"verificationCondition":"the authorized behavioural oracle passes on the committed implementation","conditionId":"cond:the authorized behavioural oracle passes on the committed implementation","pendingRequestRevision":null,"receipts":[{"receiptId":"executable-evidence:cmd_mxqe1vdc2by5utcj","itemId":"implement-sum","source":"executed_check","verdict":"verified","revision":6,"conditionId":"cond:the authorized behavioural oracle passes on the committed implementation","requestRevision":5}],"assuranceRequirement":"executable_verification","attestations":[],"childItemIds":[],"withdrawalReason":null,"yieldCount":0,"chargedRoundIds":[],"createdRevision":2,"updatedRevision":7,"expiryCount":0,"renewalCount":0,"renewalPending":false,"qualificationApplicability":"not_applicable:subject_advanced"},{"itemId":"release","parentItemId":"root","title":"The release rests on the implementation","state":"pending","dependencies":["implement-sum"],"blockers":[],"evidenceRefs":[],"checkpoint":null,"nextAction":null,"verificationCondition":"the release rests on the implementation","conditionId":"cond:the release rests on the implementation","pendingRequestRevision":null,"receipts":[],"assuranceRequirement":"host_verification","attestations":[],"childItemIds":[],"withdrawalReason":null,"yieldCount":0,"chargedRoundIds":[],"createdRevision":3,"updatedRevision":3,"expiryCount":0,"renewalCount":0,"renewalPending":false,"qualificationApplicability":"applicable"}],"activeItemId":null,"quantum":{"roundsUsed":0,"roundLimit":8},"suspended":false,"lastTransitionId":"dev02c03-applic-webview_implementation_source:7:invalidate_qualification_evidence","terminalReason":null,"completionPolicy":"host_verification_only","qualificationRequirement":"executable_qualification_required","qualificationEvidence":null,"qualificationAuthority":null,"qualificationCoverage":true,"itemAuthorityCoverage":true,"allocationTracking":true,"allocationHistoryComplete":true},"projection":{"schemaVersion":3,"sessionId":"dev02c03-applic-webview_implementation_source","taskId":"dev02c03-applic-webview_implementation_source","revision":7,"activeObjective":"Implement, settle and keep the subject applicable.","verifiedCount":1,"attestedCount":0,"withdrawnCount":0,"decomposedCount":0,"totalCount":3,"roundsUsed":0,"roundLimit":8,"completionPolicy":"host_verification_only","outstandingCount":3,"blockedCount":0,"currentItem":null,"currentCheckpoint":null,"suspended":false,"terminal":null,"mandatoryOutstanding":["root","implement-sum","release"]}}
+
+stdout | src/sdk/__tests__/task-work-ledger.dev02c03.individual-applicability.test.ts > DEV-02C-03 — committed individual obligation applicability > WEBVIEW_IMPLEMENTATION_SOURCE: advancing it withdraws current applicability and conserves the settlement
+DEV02C03_RECOVERY {"ok":true,"operation":"request_verification","disposition":"committed","revision":9,"engineeringRevision":9,"effect":{"kind":"persist_snapshot","revision":9,"transitionId":"dev02c03-applic-webview_implementation_source:9:consume_verification"},"projection":{"activeObjective":"Implement, settle and 
+
+stderr | src/sdk/__tests__/task-work-ledger.evidence-invalidation03.dev03.w5-matrix.test.ts > DEV-03 W5 — evidence applicability at the progression boundaries > AC-06: requalification against an implementation that still fails leaves it unqualified
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.dev02c03.individual-applicability.test.ts > DEV-02C-03 — committed individual obligation applicability > RELEVANT_PROTOBUF_SOURCE: advancing it withdraws current applicability and conserves the settlement
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-completion-pair.test.ts (3 tests) 1456ms
+     ✓ CONTROL: an otherwise completion-eligible task with CURRENT mandatory evidence is authorized  401ms
+     ✓ STALE: the identical task with WITHDRAWN mandatory evidence is refused  405ms
+     ✓ FRESH: re-verification on a restored subject releases the stale-evidence hold  650ms
+stderr | src/sdk/__tests__/task-work-ledger.evidence-invalidation03.dev03.w5-matrix.test.ts > DEV-03 W5 — evidence applicability at the progression boundaries > AC-11: a prior successful receipt replayed against a changed subject is rejected
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.dev02c03.individual-applicability.test.ts > DEV-02C-03 — committed individual obligation applicability > RELEVANT_PROTOBUF_SOURCE: advancing it withdraws current applicability and conserves the settlement
+DEV02C03_APPLICABILITY {"DIMENSION":"RELEVANT_PROTOBUF_SOURCE","HISTORICAL_SETTLEMENT_STATE":"verified","CURRENT_EVIDENCE_APPLICABILITY":"not_applicable:subject_advanced","DEPENDENT_SELECTION_OUTCOME":"pending","PARENT_COMPLETION_EFFECT":"in_progress"}
+
+stdout | src/sdk/__tests__/task-work-ledger.dev02c03.individual-applicability.test.ts > DEV-02C-03 — committed individual obligation applicability > RELEVANT_PROTOBUF_SOURCE: advancing it withdraws current applicability and conserves the settlement
+DEV02C03_RECOVERY_RESELECT {"kind":"refused","violation":"item_not_eligible:implement-sum","model":{"schemaVersion":3,"sessionId":"dev02c03-applic-relevant_protobuf_source","taskId":"dev02c03-applic-relevant_protobuf_source","revision":7,"status":{"kind":"initialized"},"parent":{"objective":"Implement, settle and keep the subject applicable.","completionCondition":null},"items":[{"itemId":"root","parentItemId":null,"title":"Implement, settle and keep the subject applicable.","state":"in_progress","dependencies":[],"blockers":[],"evidenceRefs":[],"checkpoint":null,"nextAction":null,"verificationCondition":null,"conditionId":"cond:none","pendingRequestRevision":null,"receipts":[],"assuranceRequirement":"host_verification","attestations":[],"childItemIds":["implement-sum","release"],"withdrawalReason":null,"yieldCount":0,"chargedRoundIds":[],"createdRevision":1,"updatedRevision":3,"expiryCount":0,"renewalCount":0,"renewalPending":false,"qualificationApplicability":"applicable"},{"itemId":"implement-sum","parentItemId":"root","title":"The implementation satisfies the authorized oracle","state":"verified","dependencies":[],"blockers":[],"evidenceRefs":[],"checkpoint":null,"nextAction":null,"verificationCondition":"the authorized behavioural oracle passes on the committed implementation","conditionId":"cond:the authorized behavioural oracle passes on the committed implementation","pendingRequestRevision":null,"receipts":[{"receiptId":"executable-evidence:cmd_mxqe1vt4nkyymjl5","itemId":"implement-sum","source":"executed_check","verdict":"verified","revision":6,"conditionId":"cond:the authorized behavioural oracle passes on the committed implementation","requestRevision":5}],"assuranceRequirement":"executable_verification","attestations":[],"childItemIds":[],"withdrawalReason":null,"yieldCount":0,"chargedRoundIds":[],"createdRevision":2,"updatedRevision":7,"expiryCount":0,"renewalCount":0,"renewalPending":false,"qualificationApplicability":"not_applicable:subject_advanced"},{"itemId":"release","parentItemId":"root","title":"The release rests on the implementation","state":"pending","dependencies":["implement-sum"],"blockers":[],"evidenceRefs":[],"checkpoint":null,"nextAction":null,"verificationCondition":"the release rests on the implementation","conditionId":"cond:the release rests on the implementation","pendingRequestRevision":null,"receipts":[],"assuranceRequirement":"host_verification","attestations":[],"childItemIds":[],"withdrawalReason":null,"yieldCount":0,"chargedRoundIds":[],"createdRevision":3,"updatedRevision":3,"expiryCount":0,"renewalCount":0,"renewalPending":false,"qualificationApplicability":"applicable"}],"activeItemId":null,"quantum":{"roundsUsed":0,"roundLimit":8},"suspended":false,"lastTransitionId":"dev02c03-applic-relevant_protobuf_source:7:invalidate_qualification_evidence","terminalReason":null,"completionPolicy":"host_verification_only","qualificationRequirement":"executable_qualification_required","qualificationEvidence":null,"qualificationAuthority":null,"qualificationCoverage":true,"itemAuthorityCoverage":true,"allocationTracking":true,"allocationHistoryComplete":true},"projection":{"schemaVersion":3,"sessionId":"dev02c03-applic-relevant_protobuf_source","taskId":"dev02c03-applic-relevant_protobuf_source","revision":7,"activeObjective":"Implement, settle and keep the subject applicable.","verifiedCount":1,"attestedCount":0,"withdrawnCount":0,"decomposedCount":0,"totalCount":3,"roundsUsed":0,"roundLimit":8,"completionPolicy":"host_verification_only","outstandingCount":3,"blockedCount":0,"currentItem":null,"currentCheckpoint":null,"suspended":false,"terminal":null,"mandatoryOutstanding":["root","implement-sum","release"]}}
+
+stdout | src/sdk/__tests__/task-work-ledger.dev02c03.individual-applicability.test.ts > DEV-02C-03 — committed individual obligation applicability > RELEVANT_PROTOBUF_SOURCE: advancing it withdraws current applicability and conserves the settlement
+DEV02C03_RECOVERY {"ok":true,"operation":"request_verification","disposition":"committed","revision":9,"engineeringRevision":9,"effect":{"kind":"persist_snapshot","revision":9,"transitionId":"dev02c03-applic-relevant_protobuf_source:9:consume_verification"},"projection":{"activeObjective":"Implement, settle and keep 
+
+ ✓ src/sdk/__tests__/task-work-ledger.dev02c03.individual-applicability.test.ts (3 tests) 1780ms
+     ✓ EXTENSION_IMPLEMENTATION_SOURCE: advancing it withdraws current applicability and conserves the settlement  645ms
+     ✓ WEBVIEW_IMPLEMENTATION_SOURCE: advancing it withdraws current applicability and conserves the settlement  609ms
+     ✓ RELEVANT_PROTOBUF_SOURCE: advancing it withdraws current applicability and conserves the settlement  525ms
+stderr | src/sdk/__tests__/task-work-ledger.evidence-invalidation03.dev03.w5-matrix.test.ts > DEV-03 W5 — evidence applicability at the progression boundaries > AC-13: an unobservable subject fails closed, and restoration requalifies
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evidence-invalidation03.dev03.w5-matrix.test.ts > DEV-03 W5 — evidence applicability at the progression boundaries > AC-15: an UNRELATED committed mutation — the input-independence probe
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.evidence-invalidation03.dev03.w5-matrix.test.ts (7 tests) 2562ms
+     ✓ AC-01: an unchanged verified subject preserves current qualification  376ms
+     ✓ AC-02/AC-03/AC-12: a moved subject invalidates current qualification and refuses dependent selection  380ms
+     ✓ AC-04/AC-05: an ALREADY-selected dependent cannot bypass the withdrawn prerequisite  391ms
+     ✓ AC-06: requalification against an implementation that still fails leaves it unqualified  356ms
+     ✓ AC-13: an unobservable subject fails closed, and restoration requalifies  514ms
+     ✓ AC-15: an UNRELATED committed mutation — the input-independence probe  307ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-admission.test.ts > DEV-03-C1 W2 — ordinary-work admission after prerequisite invalidation > STALE: the same selected dependent is DENIED ordinary work once the prerequisite is withdrawn
+AssertionError: expected null not to be null
+ ❯ restoreThroughProductionRegistration src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-admission.test.ts:240:23
+    238|   workspaceRoots: [workspace],
+    239|  })
+    240|  expect(restored).not.toBeNull()
+       |                       ^
+    241|  const binding = restored as TaskWorkLedgerSessionBinding
+    242|  openedSessions.add(binding.taskId)
+ ❯ selectedDependentThenRestored src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-admission.test.ts:283:18
+ ❯ src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-admission.test.ts:363:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-admission.test.ts > DEV-03-C1 W2 — ordinary-work admission after prerequisite invalidation > RECOVERY: the scoped repair route stays available while the prerequisite is stale
+AssertionError: expected null not to be null
+ ❯ restoreThroughProductionRegistration src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-admission.test.ts:240:23
+    238|   workspaceRoots: [workspace],
+    239|  })
+    240|  expect(restored).not.toBeNull()
+       |                       ^
+    241|  const binding = restored as TaskWorkLedgerSessionBinding
+    242|  openedSessions.add(binding.taskId)
+ ❯ selectedDependentThenRestored src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-admission.test.ts:283:18
+ ❯ src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-admission.test.ts:380:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  2 failed | 14 passed (16)
+   Start at  20:12:25
+   Duration  5.57s (transform 8.02s, setup 10.37s, import 1.37s, tests 6.64s, environment 0ms)
+
+bunx vitest run --config vitest.config.ts      9.69s user 4.14s system 235% cpu 5.870 total
