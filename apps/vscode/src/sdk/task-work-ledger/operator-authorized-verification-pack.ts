@@ -53,7 +53,7 @@
  */
 
 import { createHash } from "node:crypto"
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync, readFileSync, realpathSync } from "node:fs"
 import path from "node:path"
 
 import {
@@ -120,6 +120,22 @@ export type TWLOperatorPackRefusalReason =
 	| "authorized_predicate_set_mismatch"
 	/** The authorized pack could not be composed into a trusted catalog. */
 	| "catalog_refused"
+	/**
+	 * ACT-CLINEMM-VP-03-C1 (W2): the CONFIGURED store path is relative, so it
+	 * would be resolved against the process working directory rather than a
+	 * canonical operator-owned location.
+	 */
+	| "relative_store_path"
+	/**
+	 * ACT-CLINEMM-VP-03-C1 (W1): the pinned oracle path is not the authorized
+	 * catalog entry's own oracle path.
+	 */
+	| "oracle_identity_mismatch"
+	/**
+	 * ACT-CLINEMM-VP-03-C1 (W1): the pinned policy closure is not exactly the
+	 * authorized catalog entry's own policy closure.
+	 */
+	| "policy_closure_mismatch"
 
 /** One authorized oracle or policy-closure file identity. */
 export interface TWLOperatorAuthorizedFileIdentity {
@@ -191,12 +207,69 @@ function normalizedRoots(workspaceRoots: readonly string[] | undefined): string[
 	return roots
 }
 
+/**
+ * ACT-CLINEMM-VP-03-C1 (W2) — THE CANONICAL FILESYSTEM IDENTITY OF A PATH.
+ *
+ * A lexical path is not an identity: a symbolically linked component can make two
+ * different strings name the same directory, and a link can make one string name
+ * a directory its own text does not suggest. Containment therefore has to be
+ * decided on the REAL target.
+ *
+ * A path that does not exist yet is canonicalized through its nearest existing
+ * ancestor: the ancestor is resolved to its real identity and the (not yet
+ * existing) remainder is re-appended verbatim. An unresolvable path falls back to
+ * its lexical resolution, which is the conservative direction — the lexical
+ * containment test below still applies to it.
+ */
+function canonicalPath(candidate: string): string {
+	const resolved = path.resolve(candidate)
+	try {
+		return realpathSync(resolved)
+	} catch {
+		// Fall through: canonicalize through the nearest existing ancestor.
+	}
+	let ancestor = resolved
+	const remainder: string[] = []
+	for (;;) {
+		const parent = path.dirname(ancestor)
+		if (parent === ancestor) return resolved
+		const name = path.basename(ancestor)
+		ancestor = parent
+		if (name.length > 0) remainder.unshift(name)
+		try {
+			return path.join(realpathSync(ancestor), ...remainder)
+		} catch {
+			// Keep walking up.
+		}
+	}
+}
+
+/**
+ * ACT-CLINEMM-VP-03-C1 (W2) — COMPONENT-AWARE CONTAINMENT.
+ *
+ * The predecessor compared the RELATIVE string's prefix, so an ordinary
+ * workspace directory whose name begins with two dots (`..scratch/`) was
+ * classified as "outside", and a symbolic link was not seen at all. Containment
+ * is decided here by PATH COMPONENTS: a candidate is inside a root only when the
+ * relative path is not absolute and its FIRST component is not the parent
+ * reference `..`.
+ */
+function isContainedIn(candidate: string, root: string): boolean {
+	const relative = path.relative(root, candidate)
+	if (relative.length === 0) return true
+	if (path.isAbsolute(relative)) return false
+	const components = relative.split(path.sep)
+	return components[0] !== ".."
+}
+
 /** Whether `candidate` is inside (or identical to) one of the resolved roots. */
 function isInsideAnyRoot(candidate: string, roots: readonly string[]): boolean {
 	for (const root of roots) {
-		const relative = path.relative(root, candidate)
-		if (relative.length === 0) return true
-		if (!relative.startsWith("..") && !path.isAbsolute(relative)) return true
+		// LEXICAL identity (the caller's own spelling) and CANONICAL identity (the
+		// real target on this filesystem) are BOTH decided: a store is refused when
+		// EITHER says it lives inside a workspace.
+		if (isContainedIn(path.resolve(candidate), path.resolve(root))) return true
+		if (isContainedIn(canonicalPath(candidate), canonicalPath(root))) return true
 	}
 	return false
 }
@@ -332,6 +405,18 @@ export function resolveOperatorAuthorizedVerificationPack(
 ): TWLOperatorAuthorizedPackResolution {
 	const env = input.env ?? process.env
 	const roots = normalizedRoots(input.workspaceRoots)
+	// ACT-CLINEMM-VP-03-C1 (W2) — A RELATIVE CONFIGURED STORE IS REFUSED.
+	//
+	// `path.resolve` would silently anchor a relative value to the process working
+	// directory, which is exactly the repository the activation is working on. The
+	// operator-owned store is an ABSOLUTE operator statement or it is nothing.
+	const configured = env[TWL_OPERATOR_PACK_AUTHORIZATION_STORE_ENV]
+	if (typeof configured === "string" && configured.trim().length > 0 && !path.isAbsolute(configured.trim())) {
+		return refusedResolution(
+			"relative_store_path",
+			`the configured operator authorization store "${configured.trim()}" is not an absolute path, so it does not name a canonical operator-owned location`,
+		)
+	}
 	const storePath = defaultOperatorPackAuthorizationStorePath(env)
 
 	// 1. A trust decision that lives INSIDE the workspace is not a trust decision.
@@ -514,6 +599,42 @@ function resolveAuthorizedEntry(
 			return refusedResolution(
 				"definition_digest_mismatch",
 				`the pinned definition digest of "${identity.predicateId}" does not match the authorized definition (authorized ${identity.definitionDigest}, recomputed ${recomputed}), so the pack changed after it was authorized`,
+			)
+		}
+		// ACT-CLINEMM-VP-03-C1 (W1) — THE PINNED ORACLE IDENTITY IS THE CATALOG
+		// ENTRY'S ORACLE, OR NOTHING IS AUTHORIZED.
+		//
+		// A pin that names a DIFFERENT file whose bytes happen to match its own
+		// digest would authorize bytes the invocation never executes: the catalog
+		// entry still dispatches `catalogEntry.oracleRelativePath`. The identity is
+		// therefore bound by PATH as well as by digest.
+		if (identity.oracle.relativePath !== catalogEntry.oracleRelativePath) {
+			return refusedResolution(
+				"oracle_identity_mismatch",
+				`the authorized oracle of "${identity.predicateId}" is "${catalogEntry.oracleRelativePath}" but the authorization pins "${identity.oracle.relativePath}", so the approved bytes are not the executed oracle`,
+			)
+		}
+		// ACT-CLINEMM-VP-03-C1 (W1) — THE POLICY CLOSURE IS CONSERVED EXACTLY.
+		//
+		// A pin that OMITS a required closure member would shrink the inputs the
+		// invocation is authorized to evaluate, and a pin that ADDS an unrelated
+		// file would widen it. Both are refused, and so is a duplicated member,
+		// because a duplicate makes the closure identity ambiguous.
+		const authorizedClosure = [...catalogEntry.verificationPolicyFiles]
+		const pinnedClosure = identity.verificationPolicyFiles.map((file) => file.relativePath)
+		if (new Set(pinnedClosure).size !== pinnedClosure.length) {
+			return refusedResolution(
+				"policy_closure_mismatch",
+				`the authorization for "${identity.predicateId}" pins the same policy-closure file more than once`,
+			)
+		}
+		if (
+			pinnedClosure.length !== authorizedClosure.length ||
+			pinnedClosure.some((file) => !authorizedClosure.includes(file))
+		) {
+			return refusedResolution(
+				"policy_closure_mismatch",
+				`the authorization for "${identity.predicateId}" pins the policy closure [${pinnedClosure.join(", ")}] but the authorized definition declares [${authorizedClosure.join(", ")}]`,
 			)
 		}
 		const liveOracle = liveFileDigest(workspaceScope, identity.oracle.relativePath)

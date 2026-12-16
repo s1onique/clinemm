@@ -188,6 +188,7 @@ const ENV_KEYS = [
 	"CLINEMM_TASK_WORK_LEDGER",
 	"CLINEMM_TWL_SEMANTIC_ATTESTATION",
 	"CLINEMM_RUNTIME_PROFILE",
+	"CLINEMM_EXPERIMENTAL_SANDBOX",
 	"HOME",
 	"CLINE_DIR",
 	"CLINE_SESSION_DATA_DIR",
@@ -380,6 +381,48 @@ function receiptsOf(sessionId: string, itemId: string): Array<Record<string, unk
 	return Array.isArray(receipts) ? (receipts as Array<Record<string, unknown>>) : []
 }
 
+/**
+ * ONE observation of the ACTUAL completion authority — the incumbent coordinator
+ * decision and the incumbent projection. Nothing here writes a marker: the
+ * authority is READ, never asserted into it.
+ */
+interface JourneyCheckpoint {
+	readonly mandatoryExecutable: string[]
+	readonly states: Record<string, string | undefined>
+	readonly qualification: string
+	readonly qualifiedCompletionAuthorized: boolean
+	readonly outcomeKind: string
+	readonly effectKind: string | undefined
+	readonly mandatoryOutstanding: string[]
+	readonly verifiedCount: number
+}
+
+async function journeyCheckpoint(sessionId: string): Promise<JourneyCheckpoint> {
+	const binding = getTaskWorkLedgerBinding(sessionId)
+	if (!binding) throw new Error(`no durable ledger for session ${sessionId}`)
+	const model = binding.coordinator.model()
+	const states: Record<string, string | undefined> = {}
+	for (const item of model.items ?? []) states[String(item.itemId)] = item.state
+	const outcome = await binding.coordinator.evaluateCompletion()
+	const projection = binding.projection()
+	const qualification = model as unknown as { qualificationAuthority?: { outcome?: string } | null }
+	return {
+		mandatoryExecutable: mandatoryExecutableIds(sessionId),
+		states,
+		qualification: qualification.qualificationAuthority?.outcome ?? "unsatisfied",
+		qualifiedCompletionAuthorized: outcome.kind === "committed" && outcome.effect.kind === "authorize_parent_completion",
+		outcomeKind: outcome.kind,
+		effectKind: outcome.kind === "committed" ? outcome.effect.kind : undefined,
+		mandatoryOutstanding: [...projection.mandatoryOutstanding].map(String),
+		verifiedCount: projection.verifiedCount,
+	}
+}
+
+/** The job id a genuine receipt names, without the receipt scheme prefix. */
+function jobIdOf(receiptId: string): string {
+	return receiptId.replace(/^executable-evidence:/, "")
+}
+
 /** Request verification through the REAL model surface for one obligation. */
 async function requestVerification(sessionId: string, itemId: string) {
 	const { call } = ledgerOf(sessionId)
@@ -398,6 +441,26 @@ beforeEach(() => {
 	process.env.CLINEMM_TWL_SEMANTIC_ATTESTATION = "1"
 	process.env.CLINEMM_TWL_EXECUTABLE_QUALIFICATION = "1"
 	process.env.CLINEMM_RUNTIME_PROFILE = "dogfood"
+	// VP-03-C1 (W3.1) — THE FIXTURE'S EXECUTION SUBSTRATE.
+	//
+	// The measured first divergent boundary against the accepted VP-02-C1/C2
+	// harness is the SANDBOX EXECUTION POLICY, not selection, admission,
+	// authorization or settlement: this fixture previously left
+	// `CLINEMM_EXPERIMENTAL_SANDBOX` unset, so `resolveExperimentalSandboxMode()`
+	// chose the secure darwin default ("seatbelt-experimental"), the substrate
+	// probe in `getSandboxBackend` reported NO available backend in this
+	// environment, and `CommandJobManager.start` correctly fail-closed with
+	// `sandbox-unavailable: opt-in seatbelt-experimental but no backend
+	// resolved` — a terminal `spawn_failed` that `classifyLocalTerminalResult`
+	// maps to `unavailable` / `execution_substrate_failed`. Nothing was ever
+	// spawned, so the probe produced no receipt.
+	//
+	// The incumbent test harnesses that DO execute (VP-02-C1, VP-02-C2,
+	// DEV-02C-01) select the legacy substrate explicitly. The fixture therefore
+	// makes the SAME explicit selection, and W3 RECORDS the resulting operating
+	// mode so the qualification never claims a sandboxed execution it did not
+	// perform.
+	process.env.CLINEMM_EXPERIMENTAL_SANDBOX = "off"
 })
 
 afterEach(() => {
@@ -563,10 +626,28 @@ describe("ACT-CLINEMM-VP-03 — operator-authorized verification pack provisioni
 
 	it("W3 — the authorized pack reaches genuine receipts and qualified completion", async () => {
 		const workspace = makeFixtureProject()
-		writeAuthorizationStore([authorizationFor(workspace, FIXTURE_PACK)])
+		const storePath = writeAuthorizationStore([authorizationFor(workspace, FIXTURE_PACK)])
 		const sessionsDir = path.join(tempDir("vp03-sessions-"), "sessions")
 		const sessionId = `vp03-${Date.now().toString(36)}`
-		const { binding, authorization, activation } = await attachAuthorizedSession({ sessionId, workspace, sessionsDir })
+		const execution = new CommandJobManager({ maxExecutionDeadlineMs: 180_000, maxWaitBudgetMs: 180_000 })
+		const { binding, authorization, activation } = await attachAuthorizedSession({
+			sessionId,
+			workspace,
+			sessionsDir,
+			executor: execution,
+		})
+
+		/* ----------- W3.1 — THE RECORDED OPERATING MODE ----------- */
+		console.log(
+			`VP03_OPERATING_MODE ${JSON.stringify({
+				platform: process.platform,
+				sandboxSelection: process.env.CLINEMM_EXPERIMENTAL_SANDBOX ?? null,
+				authorizationStore: storePath,
+				authorizationScope: authorization.kind === "authorized" ? authorization.workspaceScope : null,
+				activationSource: activation.source,
+				qualificationExecutor: execution.constructor.name,
+			})}`,
+		)
 
 		expect(binding).not.toBeNull()
 		expect(authorization.kind).toBe("authorized")
@@ -576,23 +657,114 @@ describe("ACT-CLINEMM-VP-03 — operator-authorized verification pack provisioni
 		expect(mandatoryExecutableIds(sessionId)).toEqual([...FIXTURE_PREDICATE_IDS].sort())
 		expect(modelOf(sessionId).qualificationRequirement).toBe(TWL_QUALIFICATION_EXECUTABLE_REQUIRED)
 
+		/* ----------- W3.3 — COMPLETION IS REFUSED BEFORE SATISFACTION ----------- */
+		const before = await journeyCheckpoint(sessionId)
+		console.log(`VP03_BEFORE ${JSON.stringify({ sessionId, ...before })}`)
+		expect(before.mandatoryExecutable).toEqual([...FIXTURE_PREDICATE_IDS].sort())
+		expect(before.mandatoryOutstanding.filter((id) => id !== "root")).toEqual([...FIXTURE_PREDICATE_IDS].sort())
+		expect(before.verifiedCount).toBe(0)
+		expect(before.qualification).not.toBe("pass")
+		expect(before.qualifiedCompletionAuthorized).toBe(false)
+		expect(await taskWorkLedgerCompletionGate(sessionId)).toBeDefined()
+
+		/* ---------------- W3.2/W3.3 — BOTH MANDATORY PREDICATES ---------------- */
+		const receipts: Record<string, { verdict?: string; cause?: string; receiptId?: string }> = {}
 		for (const itemId of FIXTURE_PREDICATE_IDS) {
 			const result = await requestVerification(sessionId, itemId)
-			const verification = (result.verification ?? {}) as { verdict?: string; receiptId?: string }
+			const verification = (result.verification ?? {}) as { verdict?: string; cause?: string; receiptId?: string }
+			receipts[itemId] = verification
 			console.log(
-				`VP03_RECEIPT ${JSON.stringify({ itemId, verdict: verification.verdict, receiptId: verification.receiptId })}`,
+				`VP03_RECEIPT ${JSON.stringify({
+					itemId,
+					ok: result.ok,
+					verdict: verification.verdict,
+					cause: verification.cause,
+					receiptId: verification.receiptId,
+				})}`,
 			)
-			expect(typeof verification.receiptId).toBe("string")
+			expect(result.ok).toBe(true)
+			expect(verification.verdict).toBe("verified")
+			// A GENUINE executed-check receipt — not an empty receipt string and
+			// not a historical array count.
+			expect(verification.cause).toBe("executed_check")
+			expect((verification.receiptId ?? "").length).toBeGreaterThan(0)
 			expect(receiptsOf(sessionId, itemId).length).toBeGreaterThanOrEqual(1)
 		}
 
-		const gate = await taskWorkLedgerCompletionGate(sessionId)
+		// TWO DISTINCT GENUINE RECEIPT IDENTITIES.
+		const receiptIds = FIXTURE_PREDICATE_IDS.map((itemId) => String(receipts[itemId].receiptId))
+		expect(new Set(receiptIds).size).toBe(FIXTURE_PREDICATE_IDS.length)
+
+		/* ----------- W3.2 — THE ACTUAL MANAGER LAUNCH IDENTITIES ----------- */
+		const launched: Array<{ itemId: string; jobId: string; state: string; exitCode: number | null }> = []
+		for (const itemId of FIXTURE_PREDICATE_IDS) {
+			const jobId = jobIdOf(String(receipts[itemId].receiptId))
+			expect(jobId.startsWith("cmd_")).toBe(true)
+			// The SAME manager the qualification executor was told to use holds
+			// the terminal record of that launch.
+			const status = await execution.status({ jobId, waitMs: 5_000 })
+			expect(status.ok).toBe(true)
+			if (!status.ok) continue
+			launched.push({
+				itemId,
+				jobId,
+				state: status.snapshot.state,
+				exitCode: typeof status.snapshot.exitCode === "number" ? status.snapshot.exitCode : null,
+			})
+			expect(status.snapshot.state).toBe("exited")
+			expect(status.snapshot.exitCode).toBe(0)
+		}
+		console.log(`VP03_SUPERVISED ${JSON.stringify({ launched })}`)
+		expect(launched.map((entry) => entry.jobId).sort()).toEqual([...receiptIds].map(jobIdOf).sort())
+
+		/* ---------------- TASK-LEVEL QUALIFICATION ---------------- */
+		const afterBoth = await journeyCheckpoint(sessionId)
+		console.log(`VP03_AFTER_BOTH ${JSON.stringify(afterBoth)}`)
+		expect(afterBoth.mandatoryOutstanding.filter((id) => id !== "root")).toEqual([])
+		expect(afterBoth.verifiedCount).toBe(FIXTURE_PREDICATE_IDS.length)
+		expect(afterBoth.qualification).toBe("pass")
+
+		const gateAfterBoth = await taskWorkLedgerCompletionGate(sessionId)
 		console.log(
 			`VP03_COMPLETION_GATE ${JSON.stringify({
-				released: gate === undefined,
-				reason: typeof gate === "object" && gate !== null && "reason" in gate ? String(gate.reason).slice(0, 200) : null,
+				released: gateAfterBoth === undefined,
+				reason:
+					typeof gateAfterBoth === "object" && gateAfterBoth !== null && "reason" in gateAfterBoth
+						? String(gateAfterBoth.reason).slice(0, 300)
+						: null,
 			})}`,
 		)
-		expect(gate).toBeUndefined()
-	}, 180_000)
+
+		/* ---------------- LEGITIMATE ROOT ATTESTATION ---------------- */
+		const rootBefore = (modelOf(sessionId).items ?? []).find((item) => item.itemId === "root")
+		expect(rootBefore?.state).not.toBe("settled")
+		const { call } = ledgerOf(sessionId)
+		const attestation = await call({
+			operation: "attest_completion",
+			itemId: "root",
+			expectedRevision: (await call({ operation: "inspect" })).revision,
+			account:
+				"Both mandatory executable propositions of this operator-authorized independent project were established by genuine host-observed executions of their own authorized oracles, through the incumbent execution authority.",
+			evidenceRefs: receiptIds.map((receiptId) => `command-job:${jobIdOf(receiptId)}`),
+		})
+		console.log(`VP03_ATTEST ${JSON.stringify(attestation).slice(0, 400)}`)
+		expect(attestation.ok).toBe(true)
+
+		/* -------- THE ACTUAL COMPLETION-AUTHORITY DECISION -------- */
+		const final = await journeyCheckpoint(sessionId)
+		console.log(
+			`VP03_COMPLETION ${JSON.stringify({
+				OUTCOME_KIND: final.outcomeKind,
+				EFFECT_KIND: final.effectKind,
+				QUALIFICATION: final.qualification,
+				VERIFIED_COUNT: final.verifiedCount,
+				MANDATORY_OUTSTANDING: final.mandatoryOutstanding,
+				RECEIPTS: receiptIds,
+			})}`,
+		)
+		expect(final.qualifiedCompletionAuthorized).toBe(true)
+		expect(final.outcomeKind).toBe("committed")
+		expect(final.effectKind).toBe("authorize_parent_completion")
+		expect(await taskWorkLedgerCompletionGate(sessionId)).toBeUndefined()
+	}, 300_000)
 })
