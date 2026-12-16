@@ -452,13 +452,26 @@ describe("ACT-CLINEMM-BJCC-07 — post-settlement completion liveness", () => {
 	it("E: a disposition recorded as containment_failed whose job later reconciles to cancelled still settles", async () => {
 		// A dedicated manager with the REAL bounded reconciliation ENABLED.
 		await manager.dispose()
-		let probeAnswers = 0
+		// THE EXPLICIT GATE: the reconciliation probe is not permitted to
+		// report `gone` until this arm has captured the containment-failure
+		// disposition. While false, BOTH the synchronous finalization probe
+		// and every bounded reconciliation attempt answer `alive`, which is
+		// what holds the manager in `containment_failed`. The intermediate
+		// state is therefore STABLE, never captured by racing a sleep.
+		let permitReconciliation = false
+		const reconciledEvents: Array<{ jobId: string; reconciledState: string }> = []
+		let signalReconciled: (() => void) | undefined
+		const reconciled = new Promise<void>((resolve) => {
+			signalReconciled = resolve
+		})
 		manager = new CommandJobManager({
-			terminalPostconditionProbe: () => {
-				probeAnswers += 1
-				return probeAnswers === 1 ? "alive" : "gone"
+			terminalPostconditionProbe: () => (permitReconciliation ? "gone" : "alive"),
+			containmentReconciliation: { enabled: true, intervalMs: 10, horizonMs: 60_000, maxAttempts: 5_000 },
+			onCommandJobLifecycle: (event) => {
+				if (event.event !== "command_job_containment_reconciled") return
+				reconciledEvents.push({ jobId: event.jobId, reconciledState: event.reconciledState })
+				signalReconciled?.()
 			},
-			containmentReconciliation: { enabled: true, intervalMs: 10, horizonMs: 2_000, maxAttempts: 20 },
 		})
 
 		const started = await manager.start({
@@ -471,41 +484,69 @@ describe("ACT-CLINEMM-BJCC-07 — post-settlement completion liveness", () => {
 		expect(decision.ok).toBe(true)
 		await started.terminalPromise
 
-		// The ORIGINAL classification is the containment class.
+		// BOUNDARY E1 — THE UNPROVEN CLASSIFICATION IS STABLE. The probe is
+		// still held, so this snapshot cannot be invalidated by a racing
+		// reconciliation tick.
 		const initial = await manager.status({ jobId: started.jobId, waitMs: 0 })
 		expect(initial.ok).toBe(true)
 		if (!initial.ok) throw new Error("fixture requires a readable terminal snapshot")
 		expect(initial.snapshot.state).toBe("containment_failed")
+		expect(initial.snapshot.deadlineRemainingMs).toBeGreaterThan(0)
+
+		// BOUNDARY E2 — THE ACTUAL CONTAINMENT-FAILURE DISPOSITION, recorded
+		// exactly as production records it at the RUNNING handoff, then read
+		// back from the coordinator's own retained disposition.
 		recordProductionDebt(started.jobId, initial.snapshot.state)
+		const disposition = coordinator.terminalDispositionFor(started.jobId)
+		expect(disposition?.kind).toBe("containment_failed")
+		if (disposition?.kind === "containment_failed") {
+			expect(disposition.containmentFailed).toBe("substrate_alive")
+			expect(disposition.sessionId).toBe(SESSION_ID)
+			expect(disposition.taskId).toBe(TASK_ID)
+		}
+
+		// BOUNDARY E3 — THE EXPLICIT PERMIT. Only now may the reconciliation
+		// probe answer `gone`.
+		permitReconciliation = true
+
+		// BOUNDARY E4 — OBSERVE THE TRANSITION through the manager's OWN
+		// authoritative lifecycle event, never by sampling the clock.
+		await reconciled
+		expect(reconciledEvents).toHaveLength(1)
+		expect(reconciledEvents[0]?.jobId).toBe(started.jobId)
+		expect(reconciledEvents[0]?.reconciledState).toBe("cancelled")
+
+		const transitioned = await manager.status({ jobId: started.jobId, waitMs: 0 })
+		expect(transitioned.ok).toBe(true)
+		if (!transitioned.ok) throw new Error("fixture requires a readable terminal snapshot")
+		expect(transitioned.snapshot.state).toBe("cancelled")
+		expect(transitioned.snapshot.deadlineRemainingMs).toBeGreaterThan(0)
 
 		registerProductionProvider()
 		await terminalLedger()
 
-		// THE RECONCILIATION: the manager later reports the ORIGINAL class.
-		let reconciled = initial.snapshot
-		for (let attempt = 0; attempt < 120; attempt += 1) {
-			await new Promise((resolve) => setTimeout(resolve, 20))
-			const current = await manager.status({ jobId: started.jobId, waitMs: 0 })
-			if (!current.ok) break
-			reconciled = current.snapshot
-			if (reconciled.state !== "containment_failed") break
-		}
-		expect(reconciled.state).toBe("cancelled")
-		expect(reconciled.deadlineRemainingMs).toBeGreaterThan(0)
-
-		// THE DISCORDANCE IS REAL: the coordinator still holds the
-		// containment_failed disposition for a job the manager calls cancelled.
+		// BOUNDARY E5 — THE DISCORDANCE IS REAL AND LIVE: the coordinator
+		// still carries the containment_failed disposition for a job the
+		// manager now calls `cancelled`, and that debt still holds completion.
+		expect(coordinator.terminalDispositionFor(started.jobId)?.kind).toBe("containment_failed")
 		expect(ownedOutstanding()).toEqual([started.jobId])
 		expect(await taskWorkLedgerCompletionHold(SESSION_ID)).toContain(started.jobId)
 
-		// The model observes the RECONCILED state through the real seam.
+		// BOUNDARY E6 — COMMITTED OBSERVATION SETTLEMENT. The model observes
+		// the RECONCILED state through the real tool + real commit handoff.
 		const observation = await observeThroughProductionSeam(started.jobId)
 		expect(observation.handoffs).toHaveLength(1)
 		const observed = firstObserved(observation.handoffs[0])
+		expect(observed.ok).toBe(true)
+		expect(observed.jobId).toBe(started.jobId)
 		expect(observed.state).toBe("cancelled")
+		expect(observation.settledByCommit).toBe(1)
 
-		// SETTLEMENT + RELEASE: the discordance does not strand the obligation.
+		// BOUNDARY E7 — SETTLEMENT + RELEASE: the discordance does not strand
+		// the obligation.
 		expect(ownedOutstanding()).toEqual([])
+		expect(coordinator.unconsumedTerminalCountForOwner(SESSION_ID, TASK_ID)).toBe(0)
+		expect(coordinator.diagnosticDeferredCanonicalObservationCount()).toBe(0)
 		expect(await taskWorkLedgerCompletionHold(SESSION_ID)).toBeUndefined()
 	})
 
