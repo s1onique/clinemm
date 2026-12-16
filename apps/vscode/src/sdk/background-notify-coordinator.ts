@@ -5686,11 +5686,7 @@ export class BackgroundNotifyCoordinator {
 		taskId: string | undefined
 		/** The ORIGINAL owned PGID the authoritative probe proved `gone`. */
 		pgid?: number
-	}):
-		| { kind: "resolved"; jobId: string }
-		| { kind: "no_matching_requirement"; jobId: string }
-		| { kind: "owner_mismatch"; jobId: string; recordedSessionId: string }
-		| { kind: "stale_evidence"; jobId: string; recordedPgid: number; evidencePgid: number } {
+	}): ContainmentResolution {
 		if (this.disposed) {
 			return { kind: "no_matching_requirement", jobId: input.jobId }
 		}
@@ -5715,6 +5711,25 @@ export class BackgroundNotifyCoordinator {
 				kind: "owner_mismatch",
 				jobId: input.jobId,
 				recordedSessionId: disposition.sessionId,
+			}
+		}
+		// VTK-05-C4 (W3.1) — INSUFFICIENT EVIDENCE IS NOT RECOVERY.
+		//
+		// The retained disposition names the ORIGINAL owned PGID, and the
+		// documented authority retires containment ONLY because a LATER
+		// authoritative fact proved THAT group `gone`. Evidence that names
+		// no process group at all cannot be that proof, so it must not
+		// retire the requirement (fail closed).
+		//
+		// The requirement is deliberately ONE-SIDED: when the disposition
+		// recorded no PGID there is no identity to conserve, and the
+		// requirement stays resolvable by the recorded owner identity
+		// alone. This adds no new identity field and no new authority.
+		if (disposition.pgid !== undefined && input.pgid === undefined) {
+			return {
+				kind: "insufficient_evidence",
+				jobId: input.jobId,
+				recordedPgid: disposition.pgid,
 			}
 		}
 		if (disposition.pgid !== undefined && input.pgid !== undefined && disposition.pgid !== input.pgid) {
@@ -7824,6 +7839,26 @@ export const legacyConsumeTerminalPolicy: ConsumeTerminalAuthorityFn = async (in
  * via `console.warn` in production; the BCB's `recordTerminalReceipt`
  * is itself error-safe).
  */
+/**
+ * VTK-05-C4 — THE CONTAINMENT AUTHORITY'S VERDICT, AS A VALUE.
+ *
+ * `resolveContainmentRequirement` is the ONLY authority that retires a
+ * job-specific containment requirement. Its verdict is a first-class value so
+ * the receipt seam can RETURN it and the controller publication can be gated by
+ * the SAME decision — without a second authority, a parallel identity check, or
+ * any new state.
+ *
+ * `insufficient_evidence` (VTK-05-C4 W3.1) is the fail-closed case: the
+ * retained disposition names the ORIGINAL owned PGID and the recovery evidence
+ * names none, so the evidence cannot be the proof that THIS group is `gone`.
+ */
+export type ContainmentResolution =
+	| { kind: "resolved"; jobId: string }
+	| { kind: "no_matching_requirement"; jobId: string }
+	| { kind: "owner_mismatch"; jobId: string; recordedSessionId: string }
+	| { kind: "stale_evidence"; jobId: string; recordedPgid: number; evidencePgid: number }
+	| { kind: "insufficient_evidence"; jobId: string; recordedPgid: number }
+
 export function recordTerminalReceiptFromLifecycle(
 	coordinator: BackgroundNotifyCoordinator | undefined,
 	event: {
@@ -7845,7 +7880,11 @@ export function recordTerminalReceiptFromLifecycle(
 		containmentFailed?: "pgid_unset" | "substrate_alive" | "substrate_eperm" | "substrate_unknown"
 		pgid?: number
 	},
-): { kind: "recorded" } | { kind: "no_obligation" } | { kind: "at_capacity"; cap: number } | { kind: "ignored" } {
+):
+	| { kind: "recorded" }
+	| { kind: "no_obligation" }
+	| { kind: "at_capacity"; cap: number }
+	| { kind: "ignored"; containmentResolution?: ContainmentResolution } {
 	if (event.event === "command_job_containment_failed") {
 		// ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-04 / OOA-01)
 		// — CORRECTION-01: retain the JOB-SPECIFIC containment-failure
@@ -7953,13 +7992,16 @@ export function recordTerminalReceiptFromLifecycle(
 			if (!coordinator) {
 				return { kind: "no_obligation" }
 			}
-			coordinator.resolveContainmentRequirement({
+			// VTK-05-C4 (W2.1): the authority's verdict is RETURNED, so the
+			// caller (the controller publication) can gate on the SAME
+			// decision instead of re-deriving one.
+			const containmentResolution = coordinator.resolveContainmentRequirement({
 				jobId: event.jobId,
 				sessionId: event.ownerSessionId ?? "",
 				taskId: event.ownerTaskId ?? undefined,
 				pgid: event.pgid,
 			})
-			return { kind: "ignored" }
+			return { kind: "ignored", containmentResolution }
 		}
 		return { kind: "ignored" }
 	}

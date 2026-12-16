@@ -8528,7 +8528,15 @@ export class Controller {
 			// (`htec01.test.ts:PRD-01/02`) can exercise the EXACT
 			// same code path the SdkController uses, without
 			// reaching into the private SdkController class.
-			recordTerminalReceiptFromLifecycle(this.backgroundNotifyCoordinator, event)
+			// VTK-05-C4 (W2.1) — THE RECEIPT SEAM RETURNS THE VERDICT.
+			//
+			// `recordTerminalReceiptFromLifecycle` is the production
+			// consumer that consults the ONLY authority allowed to retire
+			// a containment requirement (`resolveContainmentRequirement`).
+			// Its verdict is captured here so the projection publication
+			// below is gated by the SAME decision — a REFUSED recovery
+			// must not rewrite the controller projection either.
+			const receipt = recordTerminalReceiptFromLifecycle(this.backgroundNotifyCoordinator, event)
 			// ACT-CLINEMM-EXECUTION-OWNERSHIP-CONTINUITY-02-CORRECTION-01
 			// (EOC02-C01): the AUTHORITATIVE terminal-settlement
 			// re-drive. The manager's terminal fact is the only signal
@@ -8542,7 +8550,7 @@ export class Controller {
 			// ACT-CLINEMM-TRANSIENT-CONTAINMENT-RECONCILIATION-REPAIR01
 			// (TCRR01): the LATER, AUTHORITATIVE reconciliation.
 			if (event.event === "command_job_containment_reconciled") {
-				this.publishContainmentReconciliation(event)
+				this.publishContainmentReconciliation(event, receipt)
 			}
 		} catch (e) {
 			Logger.warn(
@@ -8577,7 +8585,33 @@ export class Controller {
 	 */
 	private publishContainmentReconciliation(
 		event: Extract<CommandJobLifecycleEvent, { event: "command_job_containment_reconciled" }>,
+		receipt: ReturnType<typeof recordTerminalReceiptFromLifecycle>,
 	): void {
+		// VTK-05-C4 (W2.1) — A REFUSED RECOVERY MUST NOT REACH THE PROJECTION.
+		//
+		// THE DEFECT THIS REPAIRS. The receipt consumer validated the
+		// recovery against the retained containment authority and REFUSED a
+		// foreign / stale / insufficient one (non-mutating, requirement
+		// retained) — but this publication ran unconditionally, so the SAME
+		// refused event still rewrote the controller projection to the
+		// reconciled state and latched the job against the legitimate
+		// `containment_failed` projection. The completion barrier reads that
+		// projection, so a REFUSED recovery could make a job eligible for
+		// completion while its containment requirement was still
+		// UNRESOLVED: the two authorities disagreeing is exactly the
+		// fail-open VTK-05 forbids.
+		//
+		// The gate reuses the verdict the receipt seam already produced. It
+		// introduces no second authority, no parallel identity check and no
+		// new state: publication happens iff the containment authority
+		// actually RESOLVED the requirement.
+		const resolution = receipt.kind === "ignored" ? receipt.containmentResolution : undefined
+		if (resolution?.kind !== "resolved") {
+			Logger.warn(
+				`[SdkController] Refused containment reconciliation publication for job ${event.jobId}: ${resolution?.kind ?? "no_authority_verdict"}`,
+			)
+			return
+		}
 		this.reconciledBackgroundCommandJobs?.add(event.jobId)
 		// ACT-CLINEMM-AUTOMATIC-INCIDENT-CAPTURE-AND-EXPORT01-CORRECTION01
 		// (P0-1 — PUBLICATION ORDERING):

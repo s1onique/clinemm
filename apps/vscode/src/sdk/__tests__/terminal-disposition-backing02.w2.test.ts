@@ -195,11 +195,23 @@ describe("HCE-04 / W2 — terminal-disposition backing conservation", () => {
 
 		// RESOLVED authority IS reclaimable — but RESOLUTION is the
 		// AUTHORITATIVE containment recovery, not observation settlement.
+		//
+		// VTK-05-C4 (W3.1) — SUPERSEDED EXPECTED-FAILURE RECONCILED. This
+		// witness previously supplied NO PGID while the retained disposition
+		// named the ORIGINAL owned PGID (4242, recorded by
+		// `emitContainmentFailed` above) and still expected `resolved`. That
+		// expectation encoded the fail-open this ACT repairs: evidence that
+		// identifies no process group cannot be the proof that THIS group is
+		// `gone`. The production `command_job_containment_reconciled` event
+		// carries the ORIGINAL owned PGID as a REQUIRED field, so an
+		// authoritative recovery always supplies it — the property under test
+		// (resolved authority is reclaimable) is unchanged.
 		expect(
 			coordinator.resolveContainmentRequirement({
 				jobId: "job-settled",
 				sessionId: SESSION_ID,
 				taskId: TASK_ID,
+				pgid: 4242,
 			}).kind,
 		).toBe("resolved")
 		expect(coordinator.terminalDispositionFor("job-settled")).toBeUndefined()

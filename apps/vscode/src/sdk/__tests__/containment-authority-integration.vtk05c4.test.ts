@@ -52,6 +52,9 @@
  * observational and asserted separately where relevant.
  */
 
+import { execFileSync } from "node:child_process"
+import { existsSync } from "node:fs"
+import { dirname, join } from "node:path"
 import { type CoreSessionEvent } from "@cline/core"
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 import {
@@ -281,9 +284,12 @@ function makeHarness(script: ProbeScript, overrides?: HarnessOverrides): Witness
 		// `SdkController.handleCommandJobLifecycle`.
 		onCommandJobLifecycle: (event: CommandJobLifecycleEvent) => {
 			events.push(event)
-			recordTerminalReceiptFromLifecycle(bcb, event)
+			// EXACT production ordering (SdkController.handleCommandJobLifecycle):
+			// the receipt seam consults the containment authority and RETURNS
+			// its verdict; the publication is gated on that SAME verdict.
+			const receipt = recordTerminalReceiptFromLifecycle(bcb, event)
 			if (event.event === "command_job_containment_reconciled") {
-				publishReconciliation(controller, event)
+				publishReconciliation(controller, event, receipt)
 			}
 		},
 		terminalPostconditionProbe: overrides?.probe ?? scriptedProbe(script),
@@ -295,13 +301,20 @@ function makeHarness(script: ProbeScript, overrides?: HarnessOverrides): Witness
 	return { bcb, controller, events, manager }
 }
 
-/** The REAL production `publishContainmentReconciliation` prototype method. */
+/**
+ * The REAL production `publishContainmentReconciliation` prototype method.
+ *
+ * VTK-05-C4 (W2.1): the production method is GATED on the containment
+ * authority's verdict, so the verdict the receipt seam produced is passed
+ * through exactly as `SdkController.handleCommandJobLifecycle` does.
+ */
 function publishReconciliation(
 	controller: ControllerStub,
 	event: Extract<CommandJobLifecycleEvent, { event: "command_job_containment_reconciled" }>,
+	receipt: ReturnType<typeof recordTerminalReceiptFromLifecycle>,
 ): void {
-	type Reconciler = { publishContainmentReconciliation: (e: typeof event) => void }
-	;(SdkController.prototype as unknown as Reconciler).publishContainmentReconciliation.call(controller, event)
+	type Reconciler = { publishContainmentReconciliation: (e: typeof event, r: typeof receipt) => void }
+	;(SdkController.prototype as unknown as Reconciler).publishContainmentReconciliation.call(controller, event, receipt)
 }
 
 /**
@@ -770,7 +783,7 @@ async function terminalizeJob(
  * controller publication (which rewrites the projection).
  */
 async function recoverContainment(h: CompletionHarness, jobId: string): Promise<void> {
-	recordTerminalReceiptFromLifecycle(h.bcb, {
+	const receipt = recordTerminalReceiptFromLifecycle(h.bcb, {
 		event: "command_job_containment_reconciled",
 		jobId,
 		ownerSessionId: SESSION,
@@ -779,19 +792,23 @@ async function recoverContainment(h: CompletionHarness, jobId: string): Promise<
 		containmentFailed: "substrate_alive",
 		jobState: "exited",
 	})
-	publishReconciliation(h.controller, {
-		event: "command_job_containment_reconciled",
-		jobId,
-		ownerSessionId: SESSION,
-		pgid: PGID,
-		reconciledState: "exited",
-		containmentFailed: "substrate_alive",
-		osErrorCode: "ESRCH",
-		attempt: 1,
-		jobState: "exited",
-		tsMs: Date.now(),
-		activeCommandJobs: 0,
-	})
+	publishReconciliation(
+		h.controller,
+		{
+			event: "command_job_containment_reconciled",
+			jobId,
+			ownerSessionId: SESSION,
+			pgid: PGID,
+			reconciledState: "exited",
+			containmentFailed: "substrate_alive",
+			osErrorCode: "ESRCH",
+			attempt: 1,
+			jobState: "exited",
+			tsMs: Date.now(),
+			activeCommandJobs: 0,
+		},
+		receipt,
+	)
 }
 
 /**
@@ -956,4 +973,460 @@ describe("VTK-05-C4 W3 — required recovery identity controls", () => {
 		// Recovery never consumes the outstanding OBSERVATION obligation.
 		expect(harness.bcb.unconsumedTerminalCountForOwner(SESSION, TASK)).toBe(1)
 	})
+
+	/**
+	 * SAME-SESSION CONFLICTING TASK IDENTITY.
+	 *
+	 * The session identity MATCHES, so the recovery is not foreign — but it
+	 * claims a different task. The manager's `command_job_containment_failed`
+	 * event carries no `ownerTaskId`, so the retained disposition records NO
+	 * task identity; a recovery that names one CONFLICTS with the recorded
+	 * (absent) identity and must be refused rather than widening the match.
+	 */
+	it("C4-W3-D: a same-session CONFLICTING task identity cannot release the requirement", async () => {
+		const harness = makeHarness({ initial: "alive", later: "alive" })
+		const resolveCalls = spyResolveContainment(harness.bcb)
+		const { jobId } = await startAndSettle(harness, "echo vtk05c4-w3d")
+		await harness.manager.dispose("vtk05c4_test_dispose")
+		expect(unresolvedContainment(harness.bcb, [jobId])).toEqual([jobId])
+
+		// FACT: the producer carries no task identity on this event, so the
+		// retained requirement has none either.
+		const disposition = harness.bcb.terminalDispositionFor(jobId)
+		expect(disposition?.kind).toBe("containment_failed")
+		expect(disposition?.kind === "containment_failed" ? disposition.taskId : "unset").toBeUndefined()
+
+		recordTerminalReceiptFromLifecycle(harness.bcb, {
+			event: "command_job_containment_reconciled",
+			jobId,
+			ownerSessionId: SESSION,
+			ownerTaskId: "task-vtk05c4-conflicting",
+			pgid: PGID,
+			containmentFailed: "substrate_alive",
+			jobState: "exited",
+		})
+
+		expect(resolveCalls.calls).toHaveLength(1)
+		expect(resolveCalls.calls[0].result).toEqual({ kind: "owner_mismatch", jobId, recordedSessionId: SESSION })
+		expect(unresolvedContainment(harness.bcb, [jobId])).toEqual([jobId])
+		expect(harness.bcb.unconsumedTerminalCountForOwner(SESSION, TASK)).toBe(1)
+	})
+
+	/**
+	 * MISSING REQUIRED PGID EVIDENCE (W3.1 — the repaired fail-open).
+	 *
+	 * The retained requirement names the ORIGINAL owned PGID. A recovery that
+	 * names NO process group cannot be the proof that THAT group is `gone`,
+	 * so it must not retire the requirement. Before this repair the check was
+	 * two-sided (`both carry` → compare), so absent evidence resolved the
+	 * requirement: containment safety depended on evidence identifying none.
+	 */
+	it("C4-W3-E: recovery evidence naming NO PGID cannot retire a PGID-identified requirement", async () => {
+		const harness = makeHarness({ initial: "alive", later: "alive" })
+		const resolveCalls = spyResolveContainment(harness.bcb)
+		const { jobId } = await startAndSettle(harness, "echo vtk05c4-w3e")
+		await harness.manager.dispose("vtk05c4_test_dispose")
+
+		const before = harness.bcb.terminalDispositionFor(jobId)
+		expect(before?.kind).toBe("containment_failed")
+		expect(before?.kind === "containment_failed" ? before.pgid : undefined).toBe(PGID)
+
+		recordTerminalReceiptFromLifecycle(harness.bcb, {
+			event: "command_job_containment_reconciled",
+			jobId,
+			ownerSessionId: SESSION,
+			ownerTaskId: undefined,
+			// NO `pgid`: the evidence identifies no process group.
+			containmentFailed: "substrate_alive",
+			jobState: "exited",
+		})
+
+		expect(resolveCalls.calls).toHaveLength(1)
+		expect(resolveCalls.calls[0].result).toEqual({ kind: "insufficient_evidence", jobId, recordedPgid: PGID })
+		expect(unresolvedContainment(harness.bcb, [jobId])).toEqual([jobId])
+		// Recovery still never consumes the observation obligation.
+		expect(harness.bcb.unconsumedTerminalCountForOwner(SESSION, TASK)).toBe(1)
+	})
+
+	/**
+	 * MISSING TASK EVIDENCE IS TRUSTED-EQUIVALENT.
+	 *
+	 * The production recovery event carries the launch-time SESSION identity
+	 * and the ORIGINAL owned PGID; it carries no task identity. A recovery
+	 * therefore matches on the identity BOTH sides actually record —
+	 * requiring a task identity would be an INVENTED requirement that makes
+	 * every real recovery unmatchable.
+	 */
+	it("C4-W3-F: absent task evidence is trusted-equivalent when session and PGID match", async () => {
+		const harness = makeHarness({ initial: "alive", later: "alive" })
+		const resolveCalls = spyResolveContainment(harness.bcb)
+		const { jobId } = await startAndSettle(harness, "echo vtk05c4-w3f")
+		await harness.manager.dispose("vtk05c4_test_dispose")
+
+		recordTerminalReceiptFromLifecycle(harness.bcb, {
+			event: "command_job_containment_reconciled",
+			jobId,
+			ownerSessionId: SESSION,
+			ownerTaskId: undefined,
+			pgid: PGID,
+			containmentFailed: "substrate_alive",
+			jobState: "exited",
+		})
+
+		expect(resolveCalls.calls[0].result).toEqual({ kind: "resolved", jobId })
+		expect(harness.bcb.terminalDispositionFor(jobId)).toBeUndefined()
+		// Recovery is NOT observation settlement.
+		expect(harness.bcb.unconsumedTerminalCountForOwner(SESSION, TASK)).toBe(1)
+	})
+
+	/**
+	 * MISSING PGID EVIDENCE WHERE NO PGID WAS RECORDED.
+	 *
+	 * The repaired check is ONE-SIDED: a `pgid_unset` containment failure
+	 * records no owned PGID, so there is no process identity to conserve and
+	 * the recovery must still retire the requirement. This is the control
+	 * that keeps the fail-closed repair from becoming a liveness defect.
+	 */
+	it("C4-W3-G: a requirement that recorded NO PGID stays resolvable (one-sided conservation)", async () => {
+		const harness = makeHarness({ initial: "alive", later: "alive" })
+		const resolveCalls = spyResolveContainment(harness.bcb)
+		const jobId = "job-vtk05c4-pgid-unset"
+		// The PRODUCTION receipt seam, driven with the `pgid_unset` verdict the
+		// manager emits when the supervisor exposed no numeric PGID.
+		recordTerminalReceiptFromLifecycle(harness.bcb, {
+			event: "command_job_containment_failed",
+			jobId,
+			ownerSessionId: SESSION,
+			jobState: "containment_failed",
+			containmentFailed: "pgid_unset",
+		})
+		expect(unresolvedContainment(harness.bcb, [jobId])).toEqual([jobId])
+
+		recordTerminalReceiptFromLifecycle(harness.bcb, {
+			event: "command_job_containment_reconciled",
+			jobId,
+			ownerSessionId: SESSION,
+			ownerTaskId: undefined,
+			pgid: PGID,
+			containmentFailed: "substrate_alive",
+			jobState: "exited",
+		})
+
+		expect(resolveCalls.calls[0].result).toEqual({ kind: "resolved", jobId })
+		expect(harness.bcb.terminalDispositionFor(jobId)).toBeUndefined()
+	})
 })
+
+/**
+ * VTK-05-C4 W4 — A REFUSED RECOVERY MUST BE NON-PUBLISHING AND NON-COMPLETING.
+ *
+ * The receipt seam and the controller publication are the TWO callees of the
+ * production `SdkController.handleCommandJobLifecycle`. W3 established that the
+ * receipt seam refuses foreign / stale / insufficient recovery; these witnesses
+ * drive the SAME refused event through BOTH seams and then evaluate the ACTUAL
+ * completion authority (`reevaluateDeferredCompletionBarrier`).
+ *
+ * The observation obligation is SETTLED in every arm, so containment is the
+ * ONLY remaining gate: if a refused recovery leaked into the projection, the
+ * barrier would commit a completion the containment authority never authorised.
+ */
+describe("VTK-05-C4 W4 — rejected recovery is non-publishing and non-completing", () => {
+	async function refusedArm(recovery: { readonly ownerSessionId?: string; readonly pgid: number }) {
+		const h = makeCompletionHarness()
+		const jobId = `job-vtk05c4-refused-${recovery.pgid}`
+		h.runningJobs.add(jobId)
+		await emitSubmitAndExit(h)
+		h.runningJobs.delete(jobId)
+		expect(h.completionCommits()).toBe(0)
+
+		await terminalizeJob(h, jobId, { containmentFailed: true, observationSettled: true })
+		expect(h.controller.backgroundCommandJobStates[jobId]).toBe("containment_failed")
+		expect(h.bcb.unconsumedTerminalCountForOwner(SESSION, TASK)).toBe(0)
+		expect(h.bcb.terminalDispositionFor(jobId)?.kind).toBe("containment_failed")
+
+		const event = {
+			event: "command_job_containment_reconciled" as const,
+			jobId,
+			ownerSessionId: recovery.ownerSessionId,
+			ownerTaskId: undefined,
+			pgid: recovery.pgid,
+			containmentFailed: "substrate_alive" as const,
+			jobState: "exited" as const,
+		}
+		// SEAM 1 — the receipt consumer (the ONLY containment authority).
+		const receipt = recordTerminalReceiptFromLifecycle(h.bcb, event)
+		// SEAM 2 — the controller publication, gated on that same verdict.
+		publishReconciliation(
+			h.controller,
+			{
+				event: "command_job_containment_reconciled",
+				jobId,
+				ownerSessionId: recovery.ownerSessionId,
+				pgid: recovery.pgid,
+				reconciledState: "exited",
+				containmentFailed: "substrate_alive",
+				osErrorCode: "ESRCH",
+				attempt: 1,
+				jobState: "exited",
+				tsMs: Date.now(),
+				activeCommandJobs: 0,
+			},
+			receipt,
+		)
+		// PROJECTION CONSERVATION: no rewrite, no reconciliation latch.
+		expect(h.controller.backgroundCommandJobStates[jobId]).toBe("containment_failed")
+		expect(h.controller.reconciledBackgroundCommandJobs.has(jobId)).toBe(false)
+		// The requirement is retained.
+		expect(h.bcb.terminalDispositionFor(jobId)?.kind).toBe("containment_failed")
+
+		// ACTUAL completion evaluation.
+		await h.coordinator.reevaluateDeferredCompletionBarrier()
+		expect(h.completionCommits()).toBe(0)
+		return { h, jobId, receipt }
+	}
+
+	it("C4-W4-A: a FOREIGN recovery is refused by BOTH seams and cannot complete", async () => {
+		const { receipt } = await refusedArm({ ownerSessionId: "session-vtk05c4-foreign", pgid: PGID })
+		expect(receipt).toEqual({
+			kind: "ignored",
+			containmentResolution: { kind: "owner_mismatch", jobId: expect.any(String), recordedSessionId: SESSION },
+		})
+	})
+
+	it("C4-W4-B: a STALE recovery is refused by BOTH seams and cannot complete", async () => {
+		const { receipt } = await refusedArm({ ownerSessionId: SESSION, pgid: PGID + 1 })
+		expect(receipt).toEqual({
+			kind: "ignored",
+			containmentResolution: {
+				kind: "stale_evidence",
+				jobId: expect.any(String),
+				recordedPgid: PGID,
+				evidencePgid: PGID + 1,
+			},
+		})
+	})
+})
+
+/**
+ * VTK-05-C4 W5 — THE EXECUTED PRODUCTION CORRESPONDENCE.
+ *
+ * ONE reference, ONE production decision procedure, ZERO handwritten
+ * references:
+ *
+ *   REFERENCE   `tools/formal-verification/verification/harness_vtk05_correspondence.dfy`
+ *               EXECUTED (not quoted) with the pinned Dafny toolchain. It runs
+ *               the containment functions the VERIFIED contracts constrain
+ *               (`ResolveContainment`, `SettleObservation`, `CompletionEligible`),
+ *               so the executed reference IS the verified reference.
+ *
+ *   PRODUCTION  the REAL `BackgroundNotifyCoordinator` + the REAL
+ *               `recordTerminalReceiptFromLifecycle` + the REAL
+ *               `SdkController.prototype.publishContainmentReconciliation` +
+ *               the REAL `SdkSessionEventCoordinator.reevaluateDeferredCompletionBarrier`.
+ *
+ * CORRESPONDENCE DOMAIN (exactly, and nothing wider):
+ *
+ *   ONE job, whose observation obligation is admitted once, whose containment
+ *   failure is retained once, whose observation is settled at most once, and
+ *   which receives exactly ONE recovery claim. The domain is the Cartesian
+ *   product
+ *       pgid recording  ∈ { recorded(4242), absent (pgid_unset) }
+ *     × recovery evidence ∈ { names no pgid, pgid 4242, pgid 4243 }
+ *     × observation settlement ∈ { outstanding, settled }
+ *   = 12 cases, whose OBSERVED outputs are
+ *       containment state, observation state, recovery verdict,
+ *       completion decision, retirement cardinality.
+ *
+ * The four I01–I04 completion-matrix rows are the `recorded`/`4242` column
+ * (resolved/unresolved × settled/outstanding) plus the refusal rows.
+ *
+ * NOT CLAIMED: any trace longer than one recovery claim, multiple jobs,
+ * interleavings, wake/delivery behaviour (the parent VTK-05 model's domain), or
+ * a V3-level correspondence claim.
+ *
+ * ENVIRONMENT: the pinned formal-verification toolchain is NOT a prerequisite
+ * for building or running ClineMM, so this block is skipped when `dafny` is
+ * absent. The skip is explicit, never a silent pass — the acceptance evidence
+ * for this ACT is the executed run recorded against the exact subject.
+ */
+const DAFNY_HARNESS_RELATIVE = "tools/formal-verification/verification/harness_vtk05_correspondence.dfy"
+
+function findRepoRoot(): string | undefined {
+	let dir = process.cwd()
+	for (let i = 0; i < 10; i += 1) {
+		if (existsSync(join(dir, DAFNY_HARNESS_RELATIVE))) return dir
+		const parent = dirname(dir)
+		if (parent === dir) break
+		dir = parent
+	}
+	return undefined
+}
+
+function executedDafnyReference(): string[] | undefined {
+	const root = findRepoRoot()
+	if (!root) return undefined
+	try {
+		execFileSync("dafny", ["--version"], { stdio: "ignore", timeout: 60_000 })
+		const out = execFileSync("dafny", ["run", "--no-verify", "--target:py", DAFNY_HARNESS_RELATIVE], {
+			cwd: root,
+			encoding: "utf8",
+			stdio: ["ignore", "pipe", "ignore"],
+			timeout: 240_000,
+		})
+		return out
+			.split("\n")
+			.map((line) => line.trim())
+			.filter((line) => line.includes("|"))
+	} catch {
+		return undefined
+	}
+}
+
+const DAFNY_REFERENCE_LINES = executedDafnyReference()
+
+/**
+ * RUN ONE CORRESPONDENCE CASE THROUGH PRODUCTION and report the SAME five
+ * observables the reference prints. No local re-implementation: every state
+ * read and every decision is production's.
+ */
+async function productionCorrespondenceCase(
+	recording: "recorded" | "absent",
+	evidencePgid: number,
+	settle: boolean,
+): Promise<{ key: string; outputs: string }> {
+	const h = makeCompletionHarness()
+	const jobId = "job-vtk05c4-correspondence"
+	// The deferred completion marker is held while the job runs (the production
+	// C10 path), so the barrier's decision is the only thing under test.
+	h.runningJobs.add(jobId)
+	await emitSubmitAndExit(h)
+	h.runningJobs.delete(jobId)
+	expect(h.completionCommits()).toBe(0)
+
+	// (1) the OBSERVATION obligation is admitted at launch.
+	h.bcb.recordNonNotifyTerminalObservation({ jobId, sessionId: SESSION, taskId: TASK })
+	// (2) the containment failure is retained through the production receipt seam.
+	recordTerminalReceiptFromLifecycle(
+		h.bcb,
+		recording === "recorded"
+			? {
+					event: "command_job_containment_failed",
+					jobId,
+					ownerSessionId: SESSION,
+					ownerTaskId: TASK,
+					jobState: "containment_failed",
+					containmentFailed: "substrate_alive",
+					pgid: PGID,
+				}
+			: {
+					event: "command_job_containment_failed",
+					jobId,
+					ownerSessionId: SESSION,
+					ownerTaskId: TASK,
+					jobState: "containment_failed",
+					containmentFailed: "pgid_unset",
+				},
+	)
+	await publishJobState(h, jobId, "containment_failed")
+	expect(h.controller.backgroundCommandJobStates[jobId]).toBe("containment_failed")
+	// (3) OPTIONALLY settle the observation obligation.
+	if (settle) h.bcb.consumeNonNotifyTerminalObservation({ jobId, sessionId: SESSION, taskId: TASK })
+
+	// (4) ONE recovery claim, through BOTH production seams.
+	const receipt = recordTerminalReceiptFromLifecycle(
+		h.bcb,
+		evidencePgid === -1
+			? {
+					event: "command_job_containment_reconciled",
+					jobId,
+					ownerSessionId: SESSION,
+					ownerTaskId: undefined,
+					containmentFailed: "substrate_alive",
+					jobState: "exited",
+				}
+			: {
+					event: "command_job_containment_reconciled",
+					jobId,
+					ownerSessionId: SESSION,
+					ownerTaskId: undefined,
+					pgid: evidencePgid,
+					containmentFailed: "substrate_alive",
+					jobState: "exited",
+				},
+	)
+	publishReconciliation(
+		h.controller,
+		{
+			event: "command_job_containment_reconciled",
+			jobId,
+			ownerSessionId: SESSION,
+			pgid: evidencePgid === -1 ? PGID : evidencePgid,
+			reconciledState: "exited",
+			containmentFailed: "substrate_alive",
+			osErrorCode: "ESRCH",
+			attempt: 1,
+			jobState: "exited",
+			tsMs: Date.now(),
+			activeCommandJobs: 0,
+		},
+		receipt,
+	)
+	const verdict = receipt.kind === "ignored" ? receipt.containmentResolution?.kind : undefined
+	if (verdict === "resolved") {
+		// Await the already-issued production publication (never drives it).
+		for (let i = 0; i < 200 && h.controller.backgroundCommandJobStates[jobId] !== "exited"; i += 1) {
+			await new Promise((r) => setTimeout(r, 2))
+		}
+	}
+
+	const containment = h.bcb.terminalDispositionFor(jobId)?.kind === "containment_failed" ? "unresolved" : "resolved"
+	const observation = h.bcb.unconsumedTerminalCountForOwner(SESSION, TASK) === 0 ? "settled" : "outstanding"
+	// EFFECT CARDINALITY: the authority's own verdict is the retirement event.
+	const retirements = verdict === "resolved" ? 1 : 0
+
+	// (5) the ACTUAL completion authority decides.
+	await h.coordinator.reevaluateDeferredCompletionBarrier()
+	const completion = h.completionCommits() > 0 ? "eligible" : "blocked"
+
+	return {
+		key: `${recording},${evidencePgid},${settle}`,
+		outputs: `${containment},${observation},${verdict},${completion},${retirements}`,
+	}
+}
+
+describe.skipIf(DAFNY_REFERENCE_LINES === undefined)(
+	"VTK-05-C4 W5 — executed production correspondence against the verified Dafny reference",
+	() => {
+		it("C4-W5-A: production authority states and decisions correspond case-by-case (I01–I04 domain)", async () => {
+			const lines = DAFNY_REFERENCE_LINES ?? []
+			const reference = new Map<string, string>()
+			for (const line of lines) {
+				const [key, outputs] = line.split("|")
+				expect(reference.has(key)).toBe(false) // case keys are UNIQUE
+				reference.set(key, outputs)
+			}
+			expect(reference.size).toBe(12)
+
+			const observed: Array<{ key: string; outputs: string }> = []
+			const mismatches: string[] = []
+			for (const recording of ["recorded", "absent"] as const) {
+				for (const evidencePgid of [-1, PGID, PGID + 1]) {
+					for (const settle of [false, true]) {
+						const result = await productionCorrespondenceCase(recording, evidencePgid, settle)
+						observed.push(result)
+						const expected = reference.get(result.key)
+						if (expected === undefined) {
+							mismatches.push(`${result.key}: no reference case`)
+						} else if (expected !== result.outputs) {
+							mismatches.push(`${result.key}: reference=${expected} production=${result.outputs}`)
+						}
+					}
+				}
+			}
+
+			// EXECUTED CORRESPONDENCE: every case compared, no mismatch retained.
+			expect(observed).toHaveLength(12)
+			expect(mismatches).toEqual([])
+		}, 180_000)
+	},
+)

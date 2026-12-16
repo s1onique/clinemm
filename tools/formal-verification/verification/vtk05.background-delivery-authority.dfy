@@ -1484,3 +1484,302 @@ lemma WakeBookkeepingIsNotProgress(s: State, j: JobId)
 }
 
 
+
+// ============================================================================
+// VTK-05-C4 (W5) — THE INDEPENDENT CONTAINMENT AUTHORITY.
+//
+// SPECIFICATION CATEGORIES:
+//   TRANSITION_RELATIONAL_CONTRACTS   ContainmentFail*/SettleObservation/Resolve*
+//   STATE_INVARIANTS                  ContainmentInvariant
+//   EFFECT_CARDINALITY_CONTRACTS      |retirements| moves by exactly 0 or 1
+//   IDENTITY_AND_OWNERSHIP_CONTRACTS  the recorded pgid is CONSERVED
+//   CONDITIONAL_PROGRESS_CONTRACTS    CompletionEligible
+//
+// WHY A SEPARATE AUTHORITY. The delivery state machine above models the
+// OBSERVATION obligation. VTK-05-C3 established that a containment requirement
+// is a DIFFERENT obligation with a DIFFERENT retirement authority: observation
+// settlement must NOT erase it, and only a LATER authoritative recovery of the
+// ORIGINAL owned process group retires it. Modelling containment inside the
+// delivery state would re-encode exactly the coupling that repair removed.
+//
+// The executable part (`RunScenario` and the observers) is what the
+// correspondence harness executes; the lemmas are the verified contracts.
+// ============================================================================
+
+/** WHAT A RECOVERY CLAIM SAYS ABOUT THE ORIGINAL OWNED PROCESS GROUP. */
+datatype RecoveryEvidence =
+  /** The claim names no process group at all. */
+  | NoEvidence
+  /** The claim names THIS process group. */
+  | EvidenceOf(pgid: int)
+
+/** THE VERDICT OF ONE CONTAINMENT-RESOLUTION REQUEST. */
+datatype RecoveryVerdict =
+  | Resolved
+  | NoMatchingRequirement
+  | StaleEvidence(recorded: int, evidence: int)
+  | InsufficientEvidence(recorded: int)
+
+/**
+ * WHETHER A PGID WAS RECORDED WHEN THE CONTAINMENT FAILURE WAS RETAINED.
+ * `PgidAbsent` is the `pgid_unset` verdict: the supervisor exposed no numeric
+ * process group, so there is no process identity to conserve.
+ */
+datatype PgidRecording =
+  | PgidRecorded(pgid: int)
+  | PgidAbsent
+
+datatype ContainmentState = ContainmentState(
+  owner: int,
+  /** Jobs carrying an UNRESOLVED containment requirement. */
+  pending: set<JobId>,
+  /** job -> the ORIGINAL owned pgid, for the jobs where one was recorded. */
+  recordedPgid: map<JobId, int>,
+  /** Jobs whose OBSERVATION obligation settled. INDEPENDENT of `pending`. */
+  observationsSettled: set<JobId>,
+  /** EFFECT CARDINALITY: one entry per actual retirement. */
+  retirements: seq<(JobId, int)>
+)
+
+function InitContainment(owner: int): ContainmentState {
+  ContainmentState(owner, {}, map[], {}, [])
+}
+
+/** Retain a containment requirement carrying the ORIGINAL owned pgid. */
+function ContainmentFail(c: ContainmentState, j: JobId, pgid: int): ContainmentState {
+  c.(pending := c.pending + {j}, recordedPgid := c.recordedPgid[j := pgid])
+}
+
+/**
+ * Retain a containment requirement when NO numeric pgid was available
+ * (`pgid_unset`). The requirement EXISTS and BLOCKS completion; only the
+ * process identity is unrecordable.
+ */
+function ContainmentFailWithoutPgid(c: ContainmentState, j: JobId): ContainmentState {
+  c.(pending := c.pending + {j})
+}
+
+/**
+ * OBSERVATION SETTLEMENT. Bookkeeping for the observation obligation: it MUST
+ * NOT touch the containment requirement (DM01).
+ */
+function SettleObservation(c: ContainmentState, j: JobId): ContainmentState {
+  c.(observationsSettled := c.observationsSettled + {j})
+}
+
+function DropPgid(m: map<JobId, int>, j: JobId): map<JobId, int> {
+  map k | k in m && k != j :: m[k]
+}
+
+/** Retire one requirement, recording the pgid identity it retired. */
+function RetireContainment(c: ContainmentState, j: JobId, pgid: int): ContainmentState {
+  c.(pending := c.pending - {j},
+     recordedPgid := DropPgid(c.recordedPgid, j),
+     retirements := c.retirements + [(j, pgid)])
+}
+
+/**
+ * THE ONLY TRANSITION THAT RETIRES A CONTAINMENT REQUIREMENT.
+ *
+ * Nothing is retired for a job with no pending requirement, so a duplicate
+ * recovery is a NO-OP. A recorded pgid must be MATCHED by the evidence:
+ * `NoEvidence` against a PGID-identified requirement is INSUFFICIENT (it
+ * cannot be the proof that THIS group is gone), and a different pgid is STALE.
+ */
+function ResolveContainment(c: ContainmentState, j: JobId, ev: RecoveryEvidence)
+  : (ContainmentState, RecoveryVerdict) {
+  if j !in c.pending then
+    (c, NoMatchingRequirement)
+  else if j in c.recordedPgid then
+    var recorded := c.recordedPgid[j];
+    match ev
+    case NoEvidence =>
+      (c, InsufficientEvidence(recorded))
+    case EvidenceOf(pgid) =>
+      if pgid == recorded then
+        (RetireContainment(c, j, recorded), Resolved)
+      else
+        (c, StaleEvidence(recorded, pgid))
+  else
+    // No pgid was recorded: there is no process identity to conserve, so the
+    // requirement stays resolvable by the owner identity alone.
+    match ev
+    case NoEvidence => (RetireContainment(c, j, 0), Resolved)
+    case EvidenceOf(pgid) => (RetireContainment(c, j, pgid), Resolved)
+}
+
+/**
+ * COMPLETION AUTHORITY over this authority's own state: a job is eligible only
+ * when it carries NO unresolved containment requirement AND its observation
+ * obligation settled. Containment is neither optional nor implied by
+ * observation settlement (DM03).
+ */
+function CompletionEligible(c: ContainmentState, j: JobId): bool {
+  j !in c.pending && j in c.observationsSettled
+}
+
+/** STATE INVARIANT: only pending jobs can carry a recorded pgid. */
+ghost predicate ContainmentInvariant(c: ContainmentState) {
+  forall j: JobId :: j in c.recordedPgid ==> j in c.pending
+}
+
+function VerdictName(v: RecoveryVerdict): string {
+  match v
+  case Resolved => "resolved"
+  case NoMatchingRequirement => "no_matching_requirement"
+  case StaleEvidence(_, _) => "stale_evidence"
+  case InsufficientEvidence(_) => "insufficient_evidence"
+}
+
+function EvidenceName(e: RecoveryEvidence): string {
+  match e
+  case NoEvidence => "none"
+  case EvidenceOf(_) => "pgid"
+}
+
+/**
+ * THE EVIDENCE'S NAMED PGID AS AN INT, `-1` when the claim names none.
+ *
+ * The correspondence harness prints THIS rather than the evidence CLASS: two
+ * claims of the same class (matching vs stale) are different cases and must not
+ * share a case key.
+ */
+function EvidencePgid(e: RecoveryEvidence): int {
+  match e
+  case NoEvidence => -1
+  case EvidenceOf(pgid) => pgid
+}
+
+function PgidRecordingName(r: PgidRecording): string {
+  match r
+  case PgidRecorded(_) => "recorded"
+  case PgidAbsent => "absent"
+}
+
+function ScenarioJob(): JobId { 1 }
+function ScenarioOwner(): int { 0 }
+
+/**
+ * EXECUTE ONE CORRESPONDENCE SCENARIO.
+ *
+ *   1. retain a containment requirement (with or without a recorded pgid);
+ *   2. OPTIONALLY settle the observation obligation;
+ *   3. apply ONE recovery claim and observe the verdict.
+ *
+ * This composes the SAME functions the lemmas below constrain, so the
+ * executed reference and the verified contracts cannot drift apart.
+ */
+function RunScenario(rec: PgidRecording, settleObservation: bool, ev: RecoveryEvidence)
+  : (ContainmentState, RecoveryVerdict) {
+  var j := ScenarioJob();
+  var c0 := InitContainment(ScenarioOwner());
+  var c1 := match rec
+    case PgidRecorded(pgid) => ContainmentFail(c0, j, pgid)
+    case PgidAbsent => ContainmentFailWithoutPgid(c0, j);
+  var c2 := if settleObservation then SettleObservation(c1, j) else c1;
+  ResolveContainment(c2, j, ev)
+}
+
+// ------------------------------------------------- containment contracts
+
+/** Retaining a PGID-identified requirement preserves the state invariant. */
+lemma ContainmentFailEstablishesInvariant(c: ContainmentState, j: JobId, pgid: int)
+  requires ContainmentInvariant(c)
+  ensures ContainmentInvariant(ContainmentFail(c, j, pgid))
+{ }
+
+/** Retaining a `pgid_unset` requirement preserves the state invariant. */
+lemma ContainmentFailWithoutPgidEstablishesInvariant(c: ContainmentState, j: JobId)
+  requires ContainmentInvariant(c)
+  ensures ContainmentInvariant(ContainmentFailWithoutPgid(c, j))
+{ }
+
+/**
+ * DM01 — OBSERVATION SETTLEMENT DOES NOT ERASE CONTAINMENT.
+ *
+ * The transition touches `observationsSettled` only: the pending set and every
+ * recorded pgid are conserved, and the invariant survives.
+ */
+lemma ObservationSettlementPreservesContainment(c: ContainmentState, j: JobId)
+  requires ContainmentInvariant(c)
+  ensures SettleObservation(c, j).pending == c.pending
+  ensures SettleObservation(c, j).recordedPgid == c.recordedPgid
+  ensures SettleObservation(c, j).retirements == c.retirements
+  ensures ContainmentInvariant(SettleObservation(c, j))
+{ }
+
+/**
+ * DM02 (positive half) — MATCHING RECOVERY RESOLVES THE REQUIREMENT.
+ *
+ * Evidence naming the RECORDED pgid retires exactly that requirement and adds
+ * exactly ONE retirement effect.
+ */
+lemma MatchingRecoveryResolves(c: ContainmentState, j: JobId)
+  requires j in c.pending && j in c.recordedPgid
+  ensures ResolveContainment(c, j, EvidenceOf(c.recordedPgid[j])).1 == Resolved
+  ensures j !in ResolveContainment(c, j, EvidenceOf(c.recordedPgid[j])).0.pending
+  ensures |ResolveContainment(c, j, EvidenceOf(c.recordedPgid[j])).0.retirements| == |c.retirements| + 1
+{ }
+
+/**
+ * DM02 (negative half) — EVIDENCE FOR A DIFFERENT pgid IS STALE.
+ *
+ * It neither retires the requirement nor produces an effect.
+ */
+lemma StaleRecoveryIsRejected(c: ContainmentState, j: JobId, pgid: int)
+  requires j in c.pending && j in c.recordedPgid && pgid != c.recordedPgid[j]
+  ensures ResolveContainment(c, j, EvidenceOf(pgid)).1 == StaleEvidence(c.recordedPgid[j], pgid)
+  ensures ResolveContainment(c, j, EvidenceOf(pgid)).0.pending == c.pending
+  ensures ResolveContainment(c, j, EvidenceOf(pgid)).0.retirements == c.retirements
+{ }
+
+/**
+ * INSUFFICIENT EVIDENCE IS NOT RECOVERY.
+ *
+ * A claim that names NO process group cannot retire a requirement that names
+ * the ORIGINAL owned pgid: no effect is produced and the requirement survives.
+ */
+lemma InsufficientEvidenceIsRejected(c: ContainmentState, j: JobId)
+  requires j in c.pending && j in c.recordedPgid
+  ensures ResolveContainment(c, j, NoEvidence).1 == InsufficientEvidence(c.recordedPgid[j])
+  ensures ResolveContainment(c, j, NoEvidence).0.pending == c.pending
+  ensures ResolveContainment(c, j, NoEvidence).0.retirements == c.retirements
+{ }
+
+/**
+ * DM03 — COMPLETION IGNORES NO UNRESOLVED CONTAINMENT.
+ *
+ * A job carrying an unresolved requirement is NOT eligible, whatever its
+ * observation state says.
+ */
+lemma CompletionRequiresResolvedContainment(c: ContainmentState, j: JobId)
+  requires j in c.pending
+  ensures !CompletionEligible(c, j)
+{ }
+
+/** DM01 at the DECISION level: settlement alone never enables completion. */
+lemma ObservationSettlementAloneIsNotCompletion(c: ContainmentState, j: JobId)
+  requires j in c.pending
+  ensures !CompletionEligible(SettleObservation(c, j), j)
+{ }
+
+/** DUPLICATE RECOVERY: a second matching recovery is a genuine no-op. */
+lemma DuplicateRecoveryIsNoop(c: ContainmentState, j: JobId)
+  requires j in c.pending && j in c.recordedPgid
+  ensures ResolveContainment(ResolveContainment(c, j, EvidenceOf(c.recordedPgid[j])).0,
+                             j, EvidenceOf(c.recordedPgid[j])).1 == NoMatchingRequirement
+  ensures ResolveContainment(ResolveContainment(c, j, EvidenceOf(c.recordedPgid[j])).0,
+                             j, EvidenceOf(c.recordedPgid[j])).0
+          == ResolveContainment(c, j, EvidenceOf(c.recordedPgid[j])).0
+{ }
+
+/**
+ * IDENTITY CONSERVATION — a retirement is only ever justified by evidence of
+ * the RECORDED pgid. Anything else leaves the requirement in place.
+ */
+lemma ResolvedRequiresMatchingIdentity(c: ContainmentState, j: JobId, ev: RecoveryEvidence)
+  requires j in c.pending && j in c.recordedPgid
+  ensures ResolveContainment(c, j, ev).1 == Resolved ==> ev == EvidenceOf(c.recordedPgid[j])
+{ }
+
+
