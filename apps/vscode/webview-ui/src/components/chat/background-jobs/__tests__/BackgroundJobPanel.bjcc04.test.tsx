@@ -115,7 +115,10 @@ describe("BJCC-04 / W4 — operator controls", () => {
 		const detail = screen.getByTestId("background-job-detail")
 		expect(detail.textContent).toContain("Exit code unavailable")
 		expect(detail.textContent).toContain("Elapsed")
-		expect(detail.textContent).toContain("Unavailable")
+		// BJCC-04-C1 (W2): elapsed time now comes from the host's OWN reported
+		// `elapsedMs` in the structured command envelope, and says so. It is never
+		// computed from a timer and it is never fabricated.
+		expect(detail.textContent).toContain("host-reported at publication")
 		// Inspection exposes NO consume/settle/complete affordance.
 		expect(screen.queryByRole("button", { name: /consume|settle|complete/i })).toBeNull()
 	})

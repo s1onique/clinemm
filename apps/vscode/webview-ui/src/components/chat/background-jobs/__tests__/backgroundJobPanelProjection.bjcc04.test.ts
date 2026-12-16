@@ -83,7 +83,7 @@ describe("BJCC-04 / W1 — terminal presentation vocabulary", () => {
 		["deadline_exceeded", "Deadline exceeded"],
 		["spawn_failed", "Failed to start"],
 		["containment_failed", "Containment failed — execution shutdown unconfirmed"],
-		["terminal", "Settled — outcome unavailable"],
+		["terminal", "Terminated — outcome unavailable"],
 	]
 
 	for (const [state, label] of cases) {
@@ -136,6 +136,48 @@ describe("BJCC-04 / W1 — terminal presentation vocabulary", () => {
 			taskMessages: [commandRow("cmd_e")],
 		})
 		expect(projection.rows[0]?.exitCodeLabel).toBe("Exit code unavailable")
+	})
+
+	it("EXIT CODE is projected EXACTLY when the host published one, and ELAPSED is absent when it did not", () => {
+		// The host's own command envelope is the only exit-code authority. Here it
+		// published no `exitCode` and no `elapsedMs`.
+		const bare: ClineMessage = {
+			ts: 1,
+			type: "say",
+			say: "command",
+			text: `sleep 1\nOutput:\n{"status":"exited","jobId":"cmd_bare","stdout":""}`,
+			commandCompleted: true,
+		}
+		const noHostFacts = projectBackgroundJobPanel({
+			backgroundCommandJobStates: { cmd_bare: "exited" },
+			taskMessages: [bare],
+		})
+		expect(noHostFacts.rows[0]?.exitCodeLabel).toBe("Exit code unavailable")
+		// No host-reported elapsed value ⇒ NOTHING is rendered (never fabricated).
+		expect(noHostFacts.rows[0]?.elapsedLabel).toBeUndefined()
+
+		const rich: ClineMessage = {
+			ts: 2,
+			type: "say",
+			say: "command",
+			text: `sleep 1\nOutput:\n{"status":"exited","jobId":"cmd_rich","exitCode":7,"elapsedMs":2500,"stdout":""}`,
+			commandCompleted: true,
+		}
+		const withHostFacts = projectBackgroundJobPanel({
+			backgroundCommandJobStates: { cmd_rich: "exited" },
+			taskMessages: [rich],
+		})
+		expect(withHostFacts.rows[0]?.exitCodeLabel).toBe("Exit code 7")
+		expect(withHostFacts.rows[0]?.elapsedLabel).toContain("2.5s")
+		expect(withHostFacts.rows[0]?.elapsedLabel).toContain("host-reported")
+	})
+
+	it("a RUNNING job never renders a live elapsed value (no polling, no fabricated clock)", () => {
+		const projection = projectBackgroundJobPanel({
+			backgroundCommandJobStates: { cmd_r: "running" },
+			taskMessages: [commandRow("cmd_r")],
+		})
+		expect(projection.rows[0]?.isRunning).toBe(true)
 		expect(projection.rows[0]?.elapsedLabel).toBeUndefined()
 	})
 })
@@ -194,13 +236,21 @@ describe("BJCC-04 / W3 — truthful runtime activity", () => {
 		})
 		expect(withSignal.primaryLabel).toBe("Generating")
 
-		// Phase alone is NOT sufficient authority for "Generating".
+		// Phase alone is NOT sufficient authority for "Generating"...
 		const withoutSignal = projectRuntimeActivity({
 			turnState: { phase: "streaming", seq: 1 },
 			runningCount: 0,
 			pendingTerminalWakeCount: 0,
 		})
-		expect(withoutSignal.primaryLabel).toBe("Executing tool")
+		// ...and BJCC-04-C1 (W2): the ABSENCE of model-output evidence is not
+		// evidence of tool execution either. The delivered selector manufactured
+		// "Executing tool" from a missing signal.
+		expect(withoutSignal.kind).toBe("working")
+		expect(withoutSignal.primaryLabel).toBe("Working — model output not observed")
+		expect(withoutSignal.primaryLabel).not.toBe("Executing tool")
+		expect(withoutSignal.primaryLabel).not.toContain("Executing")
+		// The provider-request lifetime is not asserted from model-output evidence.
+		expect(withSignal.primaryLabel).not.toContain("request")
 	})
 
 	it("ACTIVE PROVIDER REQUEST PLUS RUNNING JOBS keeps both facts distinct", () => {

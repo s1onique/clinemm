@@ -105,7 +105,17 @@ export type ElmTerminalStateTag = "exited" | "failed" | "aborted" | "killed" | "
 
 export type CommandJobStateToElmResult =
 	| { readonly ok: true; readonly terminalState: ElmTerminalStateTag }
-	| { readonly ok: false; readonly reason: "nonterminal_state" | "unknown_terminal_state"; readonly raw: string }
+	/**
+	 * BJCC-04-C1 (W4) — PRIVACY RESIDUE REMOVAL.
+	 *
+	 * The rejection carries ONLY the finite semantic classification
+	 * (`nonterminal_state` / `unknown_terminal_state`). The delivered adapter also
+	 * copied the ARBITRARY rejected value into a `raw` field, which put
+	 * uncontrolled caller-supplied text into the BJCC-03-C4 diagnostic reason.
+	 * The classification is the whole contract: it is finite, closed and safe to
+	 * publish, and the terminal-state notification policy is unchanged.
+	 */
+	| { readonly ok: false; readonly reason: "nonterminal_state" | "unknown_terminal_state" }
 
 export function mapCommandJobStateToElmTerminalState(state: CommandJobState): CommandJobStateToElmResult {
 	switch (state) {
@@ -122,12 +132,13 @@ export function mapCommandJobStateToElmTerminalState(state: CommandJobState): Co
 		case "running":
 			// Nonterminal: a running job is not a terminal fact and
 			// MUST NOT be presented to the terminal authority as one.
-			return { ok: false, reason: "nonterminal_state", raw: state }
+			return { ok: false, reason: "nonterminal_state" }
 		default: {
 			// Compiler-enforced exhaustiveness: a new terminal
 			// CommandJobState member breaks this assignment.
 			const exhaustive: never = state
-			return { ok: false, reason: "unknown_terminal_state", raw: String(exhaustive) }
+			void exhaustive
+			return { ok: false, reason: "unknown_terminal_state" }
 		}
 	}
 }

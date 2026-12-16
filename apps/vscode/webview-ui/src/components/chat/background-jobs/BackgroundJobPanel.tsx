@@ -81,6 +81,16 @@ function JobRow({
 					</span>
 					<span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
 						<StateChip row={row} />
+						{row.ownerScope === "unknown" && (
+							<>
+								<span aria-hidden="true" className="text-description">
+									·
+								</span>
+								<span className="text-[10px] text-description" data-testid="background-job-owner-unknown">
+									Owner not published by the host
+								</span>
+							</>
+						)}
 						<span aria-hidden="true" className="text-description">
 							·
 						</span>
@@ -136,7 +146,14 @@ function JobRow({
 }
 
 export function BackgroundJobPanel({ messages, onCancelCommand }: BackgroundJobPanelProps) {
-	const { backgroundCommandJobStates, queuedPrompts, turnState, thinkingPresentation } = useExtensionState()
+	const {
+		backgroundCommandJobStates,
+		backgroundCommandJobOwnerSessionIds,
+		backgroundCommandActiveSessionId,
+		queuedPrompts,
+		turnState,
+		thinkingPresentation,
+	} = useExtensionState()
 	const [expanded, setExpanded] = useState(false)
 	const [selectedJobId, setSelectedJobId] = useState<string | undefined>(undefined)
 	const [showAllRows, setShowAllRows] = useState(false)
@@ -145,12 +162,22 @@ export function BackgroundJobPanel({ messages, onCancelCommand }: BackgroundJobP
 		() =>
 			projectBackgroundJobPanel({
 				backgroundCommandJobStates,
+				backgroundCommandJobOwnerSessionIds,
+				backgroundCommandActiveSessionId,
 				queuedPrompts,
 				taskMessages: messages,
 				turnState,
 				thinkingPresentation,
 			}),
-		[backgroundCommandJobStates, queuedPrompts, messages, turnState, thinkingPresentation],
+		[
+			backgroundCommandJobStates,
+			backgroundCommandJobOwnerSessionIds,
+			backgroundCommandActiveSessionId,
+			queuedPrompts,
+			messages,
+			turnState,
+			thinkingPresentation,
+		],
 	)
 
 	if (!projection.hasContent) {

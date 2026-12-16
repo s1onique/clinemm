@@ -31,12 +31,41 @@ interface QueuedPromptsProps {
 	items?: QueuedPrompt[]
 }
 
+/**
+ * ACT-CLINEMM-BJCC-04-C1 (W3) — is this queue entry RUNTIME-OWNED?
+ *
+ * The host's structural discriminators are the ONLY evidence used:
+ *   `jobId`             ⇒ enqueued by the background-command terminal-wake path.
+ *   `runtimeControlKind` ⇒ enqueued by a trusted host continuation seam.
+ *
+ * An entry with NEITHER discriminator is NOT classified as an operator message
+ * by that absence alone: an older transport may simply not publish the fields.
+ * Those entries keep their individual, ordered presentation (and the incumbent
+ * cancel affordance) and are labelled neutrally rather than claimed as
+ * operator-authored.
+ */
+function isRuntimeOwned(item: QueuedPrompt): boolean {
+	return item.jobId !== undefined || item.runtimeControlKind !== undefined
+}
+
 export function QueuedPrompts({ items = [] }: QueuedPromptsProps) {
 	const [cancellingIds, setCancellingIds] = useState<Set<string>>(() => new Set())
 
 	if (items.length === 0) {
 		return null
 	}
+
+	// Runtime-owned entries are presented ONCE, as a grouped read-only summary:
+	// presenting a terminal wake both as an individually actionable operator
+	// message AND as a grouped background result is the duplication this
+	// correction removes. Nothing is suppressed: the entries stay in the host's
+	// queue and every count below is a QUEUE-ENTRY count.
+	const runtimeOwnedItems = items.filter(isRuntimeOwned)
+	const individuallyPresentedItems = items.filter((item) => !isRuntimeOwned(item))
+	const pendingWakeCount = runtimeOwnedItems.filter((item) => item.jobId !== undefined).length
+	const runtimeContinuationCount = runtimeOwnedItems.filter(
+		(item) => item.jobId === undefined && item.runtimeControlKind !== undefined,
+	).length
 
 	const cancelQueuedPrompt = (promptId: string) => {
 		setCancellingIds((current) => new Set(current).add(promptId))
@@ -60,7 +89,7 @@ export function QueuedPrompts({ items = [] }: QueuedPromptsProps) {
 				<span>{queueSummary(items)}</span>
 			</div>
 			<div className="flex max-h-28 flex-col gap-1.5 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-				{items.map((item) => {
+				{individuallyPresentedItems.map((item) => {
 					const attachments = attachmentLabel(item.attachmentCount)
 					const isSteer = item.delivery === "steer"
 					const isCancelling = cancellingIds.has(item.id)
@@ -97,6 +126,33 @@ export function QueuedPrompts({ items = [] }: QueuedPromptsProps) {
 						</div>
 					)
 				})}
+				{runtimeOwnedItems.length > 0 && (
+					// GROUPED READ-ONLY presentation of runtime-owned entries. No cancel,
+					// edit, steer or remove control is offered here: these entries are
+					// host-owned obligations (a terminal wake must be conserved until the
+					// host drains it), so the operator is shown their existence and count
+					// without a control that would suppress a required delivery.
+					<div
+						className="flex items-start gap-2 rounded-[3px] bg-input-background/40 px-2 py-1.5 text-xs"
+						data-testid="queued-prompts-runtime-owned">
+						<span aria-hidden="true" className="mt-1.75 size-1.5 shrink-0 rounded-full bg-description/70" />
+						<span className="min-w-0 flex-1 break-words text-foreground">
+							{pendingWakeCount > 0 && (
+								<>
+									{pendingWakeCount} background {pendingWakeCount === 1 ? "result" : "results"} pending delivery
+								</>
+							)}
+							{pendingWakeCount > 0 && runtimeContinuationCount > 0 && " · "}
+							{runtimeContinuationCount > 0 &&
+								`${runtimeContinuationCount} runtime continuation ${
+									runtimeContinuationCount === 1 ? "entry" : "entries"
+								}`}
+						</span>
+						<span className="flex h-5 shrink-0 items-center rounded-[3px] border border-editor-group-border px-1.5 text-[10px] leading-none text-description">
+							Host-owned
+						</span>
+					</div>
+				)}
 			</div>
 		</div>
 	)

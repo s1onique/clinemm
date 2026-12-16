@@ -588,6 +588,34 @@ export interface ExtensionState {
 		"running" | "exited" | "cancelled" | "deadline_exceeded" | "spawn_failed" | "containment_failed" | "terminal"
 	>
 	/**
+	 * ACT-CLINEMM-BJCC-04-C1 (W1) — READ-ONLY PROJECTION OF EXISTING OWNER
+	 * METADATA.
+	 *
+	 * `backgroundCommandJobStates` is CONTROLLER-LEVEL and session-LESS, so a
+	 * job identity appearing in it is NOT by itself evidence that the identity
+	 * belongs to the task the operator is looking at. The host already owns the
+	 * missing discriminator: `SdkController.backgroundCommandJobOwners` records
+	 * the LAUNCH-TIME `ownerSessionId` of each job (PHCF01/PHCF17 owner
+	 * isolation). This field publishes exactly that identity — nothing is
+	 * derived, inferred or added.
+	 *
+	 * Absence of an entry means the owner was never recorded (older host, or a
+	 * caller that did not supply it); it is NOT evidence that the job belongs to
+	 * the current session. A consumer MUST treat "owner recorded and different
+	 * from the active session" as FOREIGN and "owner absent" as UNKNOWN.
+	 *
+	 * Carries NO cancellation, delivery, settlement or completion authority.
+	 */
+	backgroundCommandJobOwnerSessionIds?: Record<string, string>
+	/**
+	 * ACT-CLINEMM-BJCC-04-C1 (W1) — the session identity the published snapshot
+	 * was built for, so the owner map above can be compared against it without
+	 * the webview guessing which session it is rendering.
+	 *
+	 * Read-only identity. No new authority.
+	 */
+	backgroundCommandActiveSessionId?: string
+	/**
 	 * True while a foreground (VS Code terminal) command is awaited by a
 	 * run_commands tool call. Drives the "Proceed While Running" button.
 	 */

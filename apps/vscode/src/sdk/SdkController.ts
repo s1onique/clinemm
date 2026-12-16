@@ -6168,6 +6168,37 @@ export class Controller {
 			Logger.debug("[SdkController] cancelBackgroundCommand: no active session")
 			return
 		}
+		// ACT-CLINEMM-BJCC-04-C1 (W1) — OWNERSHIP VERIFICATION AT THE HOST
+		// MUTATION BOUNDARY.
+		//
+		// `backgroundCommandJobStates` is CONTROLLER-LEVEL and session-LESS, so
+		// an identity published to the webview is NOT evidence that it belongs
+		// to the task the operator is looking at. Before this correction the
+		// ONLY thing standing between a rendered row and a cancellation request
+		// was React (`canCancel: isRunning`), which is not an authority.
+		//
+		// The refusal below uses the owner metadata the controller ALREADY owns
+		// (`backgroundCommandJobOwners`, the launch-time
+		// `CommandJob.ownerSessionId` recorded by PHCF01/PHCF17). It introduces
+		// NO new registry and NO new state:
+		//
+		//   - owner RECORDED and different from the active session ⇒ the request
+		//     targets a job this session does not own ⇒ REFUSED. This is the
+		//     unauthorized-cancellation boundary.
+		//   - owner ABSENT ⇒ unknown provenance. The request is ALLOWED: the
+		//     incumbent session-scoped cancel contract is preserved for hosts
+		//     and callers that never supplied an owner, and the targeted
+		//     `CommandJobManager` still authorizes it (a job that is not live in
+		//     this session's manager is a no-op, never a cross-session kill).
+		if (jobId !== undefined) {
+			const recordedOwner = this.backgroundCommandJobOwners[jobId]
+			if (recordedOwner !== undefined && recordedOwner !== activeSession.sessionId) {
+				Logger.warn(
+					`[SdkController] cancelBackgroundCommand REFUSED: job ${jobId} is owned by session ${recordedOwner}, not the active session ${activeSession.sessionId}`,
+				)
+				return
+			}
+		}
 		// The active session's host is a `VscodeSessionHost` (the only
 		// client that owns a `CommandJobManager`). Cast at the seam —
 		// `SdkSessionHost` doesn't expose this method because it's
@@ -8834,6 +8865,15 @@ export class Controller {
 				// Per-job lifecycle projection. Spread a shallow copy
 				// so the wire payload is immutable per-snapshot.
 				backgroundCommandJobStates: { ...this.backgroundCommandJobStates },
+				// ACT-CLINEMM-BJCC-04-C1 (W1): READ-ONLY projection of the
+				// launch-time owner identities the controller already
+				// records (PHCF01/PHCF17). The webview needs them to scope
+				// rows by ACTUAL ownership instead of treating `running` as
+				// ownership. No new map, no new authority: the same jobIds
+				// the state map already describes, plus the session each
+				// was launched from.
+				backgroundCommandJobOwners: { ...this.backgroundCommandJobOwners },
+				backgroundCommandActiveSessionId: snapshotSession?.sessionId,
 				foregroundCommandRunning: this.foregroundCommands.isRunning,
 				isRemoteConfigAvailable: this.isRemoteConfigAvailable,
 				currentRemoteConfigRevision: this.currentRemoteConfigRevision,

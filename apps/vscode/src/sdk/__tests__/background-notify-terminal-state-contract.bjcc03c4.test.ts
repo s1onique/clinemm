@@ -97,7 +97,6 @@ describe("BJCC03C4-W3: exhaustive CommandJobState -> Elm TerminalState adapter",
 		expect(mapCommandJobStateToElmTerminalState("running")).toEqual({
 			ok: false,
 			reason: "nonterminal_state",
-			raw: "running",
 		})
 	})
 
@@ -106,7 +105,10 @@ describe("BJCC03C4-W3: exhaustive CommandJobState -> Elm TerminalState adapter",
 		expect(mapped.ok).toBe(false)
 		if (!mapped.ok) {
 			expect(mapped.reason).toBe("unknown_terminal_state")
-			expect(mapped.raw).toBe("bogus_state")
+			// BJCC-04-C1 (W4) PRIVACY RESIDUE: the arbitrary rejected value is NOT
+			// carried by the classification. Only the finite reason is published.
+			expect(mapped).not.toHaveProperty("raw")
+			expect(JSON.stringify(mapped)).not.toContain("bogus_state")
 		}
 	})
 

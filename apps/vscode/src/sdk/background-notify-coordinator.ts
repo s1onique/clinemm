@@ -6336,7 +6336,14 @@ export class BackgroundNotifyCoordinator {
 			this.recordDecision(
 				input.jobId,
 				"no_marker",
-				`terminal_state_rejected:${terminalMapping.reason}:${terminalMapping.raw}`,
+				// ACT-CLINEMM-BJCC-04-C1 (W4) — PRIVACY RESIDUE REMOVAL.
+				// The diagnostic reason carries ONLY the finite semantic
+				// rejection classification. The delivered form appended the
+				// ARBITRARY rejected producer value (`terminalMapping.raw`),
+				// putting uncontrolled text into the BJCC-03-C4 reason. The
+				// terminal-state notification POLICY is unchanged: the wake is
+				// still rejected on the classified-failure path.
+				`terminal_state_rejected:${terminalMapping.reason}`,
 				0,
 				0,
 			)

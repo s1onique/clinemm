@@ -42,6 +42,19 @@ export async function getStateToPostToWebview(controller: {
 		string,
 		"running" | "exited" | "cancelled" | "deadline_exceeded" | "spawn_failed" | "containment_failed" | "terminal"
 	>
+	/**
+	 * ACT-CLINEMM-BJCC-04-C1 (W1): the LAUNCH-TIME owner session id of each job
+	 * (`SdkController.backgroundCommandJobOwners`, fed by
+	 * `CommandJob.ownerSessionId`). Forwarded to the wire as
+	 * `backgroundCommandJobOwnerSessionIds` so the webview can scope rows by
+	 * ACTUAL ownership instead of treating `running` as ownership.
+	 */
+	backgroundCommandJobOwners?: Record<string, string | undefined>
+	/**
+	 * ACT-CLINEMM-BJCC-04-C1 (W1): the session identity this snapshot was built
+	 * for. Forwarded to the wire as `backgroundCommandActiveSessionId`.
+	 */
+	backgroundCommandActiveSessionId?: string
 	foregroundCommandRunning?: boolean
 	workspaceManager?: any
 	checkpointRestoreInput?: ExtensionState["checkpointRestoreInput"]
@@ -329,6 +342,15 @@ export async function getStateToPostToWebview(controller: {
 		// never published any job (the webview treats both absent and
 		// empty as "no projection", and consults the historical flag).
 		backgroundCommandJobStates: controller.backgroundCommandJobStates ?? {},
+		// ACT-CLINEMM-BJCC-04-C1 (W1): READ-ONLY projection of the owner metadata
+		// the host already owns. Only DEFINED owners are published (an absent
+		// entry is "owner unknown", never "owned by the current session").
+		backgroundCommandJobOwnerSessionIds: Object.fromEntries(
+			Object.entries(controller.backgroundCommandJobOwners ?? {}).filter(
+				(entry): entry is [string, string] => typeof entry[1] === "string" && entry[1].length > 0,
+			),
+		),
+		backgroundCommandActiveSessionId: controller.backgroundCommandActiveSessionId,
 		foregroundCommandRunning: controller.foregroundCommandRunning ?? false,
 		workspaceRoots: controller.workspaceManager?.getRoots?.() ?? [],
 		primaryRootIndex: controller.workspaceManager?.getPrimaryIndex?.() ?? 0,
