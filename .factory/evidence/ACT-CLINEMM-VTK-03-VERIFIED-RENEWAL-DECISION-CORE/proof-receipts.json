@@ -99,7 +99,8 @@
         ]
       },
       "domain_rejections": 7,
-      "conservation": "CONSERVATION cases=9000 classifications=9000 mismatches=0"
+      "conservation": "CONSERVATION cases=9000 classifications=9000 mismatches=0",
+      "normalization_campaign": "NORMALIZATION_CAMPAIGN mutants=3 rejected=3 not_rejected=0"
     }
   },
   {
@@ -348,7 +349,8 @@
         ]
       },
       "domain_rejections": 7,
-      "conservation": "CONSERVATION cases=9000 classifications=9000 mismatches=0"
+      "conservation": "CONSERVATION cases=9000 classifications=9000 mismatches=0",
+      "normalization_campaign": "NORMALIZATION_CAMPAIGN mutants=3 rejected=3 not_rejected=0"
     },
     "adversarial_settled": true
   }

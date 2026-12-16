@@ -144,5 +144,7 @@
     }
   ],
   "required_mutations_not_executed": 0,
-  "wrong_rejection_boundaries": 0
+  "wrong_rejection_boundaries": 0,
+  "normalization_campaign": "NORMALIZATION_CAMPAIGN mutants=3 rejected=3 not_rejected=0",
+  "normalization_note": "each mutant is derived from the ACTUAL adapter span by one minimal edit and must be distinguished from the frozen entry-source oracle by the numeric-edge corpus; a UNIQUE anchor is required so a comment cannot satisfy it and produce an inert mutant"
 }

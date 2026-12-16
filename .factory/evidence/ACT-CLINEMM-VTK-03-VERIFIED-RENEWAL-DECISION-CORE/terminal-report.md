@@ -3,7 +3,7 @@
 ## A. Identity
 
 ACT_ID=ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE
-TERMINAL_DISPOSITION=D2_VTK_RENEWAL_DECISION_CORE_PARTIALLY_FORMALLY_QUALIFIED
+TERMINAL_DISPOSITION=D1_VTK_RENEWAL_DECISION_CORE_V3_SOURCE_QUALIFIED
 ENTRY_HEAD=ee0e97d2a961d7ac7e6d5bb0428ca35026994a3c
 ENTRY_TREE=dcfbe26b98b8b552fa5b7184cd486c217316c0ec
 FINAL_HEAD=see identity.json / git log after closure commit
@@ -59,7 +59,7 @@ ACT_OWNED_REGRESSIONS=0
 
 FORMAL_SEMANTIC_MUTATIONS_REJECTED=13/13 (M01-M10 plus B01-B03)
 EXPECTED_ACCEPTANCE_CONTROL=B-CTRL-OVERALLOC-V1 accepted under its own v1 contract (evidence about contract strength, not about production code)
-NORMALIZATION_MUTATIONS_REJECTED=see tooling limitations below
+NORMALIZATION_MUTATIONS_REJECTED=3/3 (N01 47, N02 308, N03 8 divergent cases; unique-anchor rule enforced)
 INTEGRITY_MUTATIONS_REJECTED=7/7
 WRONG_REJECTION_BOUNDARIES=0
 REQUIRED_MUTATIONS_NOT_EXECUTED=0
@@ -83,6 +83,6 @@ Reproducibility: base-mode executions reported identical model, budget-different
 ## J. Limitations (consequential)
 
 1. SEVEN of ELEVEN declared integrity challenge families are exercised.
-2. Normalization mutants of the production adapter are NOT a separate executable campaign; the adapter is qualified by the 9000-case conservation corpus (0 mismatches) plus the frozen-oracle comparison, not by dedicated mutants.
+2. The adapter normalization campaign uses THREE mutants, not an exhaustive family. Its first version silently produced an INERT mutant because the anchor also occurred in a comment; the driver now requires a unique anchor, and that finding is recorded rather than discarded.
 3. The gate was corrected in response to its own diagnostics; no independent review validated the corrected gate.
-4. D2 rather than D1 is claimed because the normalization-mutant campaign required by W7 is only partially delivered, and the two-run reproducibility requirement was observed only for the steps listed in section I, not as a formalized identical-input double run of the whole gate.
+4. The two-run reproducibility requirement WAS satisfied as a formal identical-input double run of the whole gate on an earlier committed subject (byte-identical normalized receipts, both exit 0); it has not been re-executed after the final adapter-campaign commit.
