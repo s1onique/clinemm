@@ -57,6 +57,7 @@
     "EXTENSION_TYPECHECK=PASS",
     "SDK_BUILD=PASS",
     "ACT_OWNED_DIAGNOSTICS=0",
+    "REPOSITORY_HYGIENE=PASS",
     "R02_FINAL=1",
     "R03_FINAL=1",
     "R04_FINAL=1"
@@ -148,6 +149,17 @@
       "SDK agent transport (provider-facing double contributing deterministic transcript blocks); NOT the authority recorder, the SDK forwarding, the storage writer or the historical reader"
     ],
     "invariant": "A(e)=L(e)=H(e)=1 with the surviving proposal IDENTITY = tc_B"
+  },
+  "REPOSITORY_HYGIENE": "PASS",
+  "gates_h": {
+    "repositoryHygiene": {
+      "command": "bun factory/scripts/check-repository-hygiene.ts",
+      "exitCode": 0,
+      "observed": "repository-root hygiene gate PASS: 18084 tracked paths, 0 ephemeral root fixtures",
+      "subject": "committed subject e845d2f34cf2b91c9b1b42503238ae35314298b3 (tree d8bffd49d95fa1fe44943ff44ecc609a91cdee76), worktree clean at the time of the run",
+      "log": ".factory/evidence/ACT-CLINEMM-EAC-07-C1-CONTINUATION-03/gate-repository-hygiene.log"
+    },
+    "note": "The gate reads the repository ROOT for ephemeral fixtures; it is not a substitute for any behavioural witness and is reported here only as the authorized hygiene obligation."
   },
   "EXTENSION_TYPECHECK": "PASS",
   "SDK_BUILD": "PASS",
