@@ -1,0 +1,173 @@
+{
+  "SCHEMA_VERSION": 1,
+  "ACT_ID": "ACT-CLINEMM-HRE-02-C1",
+  "GENERATED_BY": "tools/verify-measurements.ts",
+  "CHECKS": [
+    {
+      "CHECK_ID": "C01_NO_DUPLICATE_CANONICAL_SHA",
+      "STATUS": "PASS",
+      "EXPECTED": "every canonical SHA appears exactly once",
+      "OBSERVED": "0 duplicated SHA(s)"
+    },
+    {
+      "CHECK_ID": "C02_POPULATION_CONSERVATION",
+      "STATUS": "PASS",
+      "EXPECTED": "main = fork + shared, production <= fork, and both fork counts reconcile to records",
+      "OBSERVED": "4193 = 3027 + 1166; production 1221; records fork=3027 production=1221"
+    },
+    {
+      "CHECK_ID": "C03_FORK_ATTRIBUTION_SHA_SET_EQUALITY",
+      "STATUS": "PASS",
+      "EXPECTED": "fork-exclusive SHA set == attributed SHA set (exact set equality, not count equality)",
+      "OBSERVED": "fork=3027 attributed=3027 attr_only=0 fork_only=0"
+    },
+    {
+      "CHECK_ID": "C04_ATTRIBUTION_UNIQUE_SHA",
+      "STATUS": "PASS",
+      "EXPECTED": "exactly one primary attribution per commit",
+      "OBSERVED": "3027 attributed rows / 3027 unique SHAs"
+    },
+    {
+      "CHECK_ID": "C05_FEATURE_AGGREGATE_RECONCILIATION",
+      "STATUS": "PASS",
+      "EXPECTED": "feature totals sum to 3027 and production to 1221; every row reconciles to records",
+      "OBSERVED": "published sum=3027/1221; 0 row mismatch(es)"
+    },
+    {
+      "CHECK_ID": "C06_PRODUCTION_RANKING_FROM_RECORDS",
+      "STATUS": "PASS",
+      "EXPECTED": "published production ranking equals the ranking recomputed from individual records",
+      "OBSERVED": "published F13:153,F03:147,F05:146,F02:134,F09:119 | records F13:153,F03:147,F05:146,F02:134,F09:119"
+    },
+    {
+      "CHECK_ID": "C07_CONFIDENCE_ENUM_VALID",
+      "STATUS": "PASS",
+      "EXPECTED": "confidence in {HIGH|MEDIUM|LOW|UNKNOWN}",
+      "OBSERVED": "0 invalid value(s)"
+    },
+    {
+      "CHECK_ID": "C08_BASIS_ENUM_VALID",
+      "STATUS": "PASS",
+      "EXPECTED": "basis in {EXPLICIT_ACT_FAMILY|SUBJECT_VOCABULARY|SOURCE_PATH|DOMAIN_FALLBACK|UNRESOLVED}",
+      "OBSERVED": "0 invalid value(s)"
+    },
+    {
+      "CHECK_ID": "C09_WITNESS_CARDINALITY",
+      "STATUS": "PASS",
+      "EXPECTED": "exclusive witness outcomes sum to the witness record count, as do the raw verdicts",
+      "OBSERVED": "exclusive 48, raw 48, records 48"
+    },
+    {
+      "CHECK_ID": "C10_FACTORY_DEFINITIONS",
+      "STATUS": "PASS",
+      "EXPECTED": "cross-tabulation sums to the fork population; each definition reconciles to records",
+      "OBSERVED": "matrix=3027 category=1692 purpose=190 flag=1819 published={\"FULL_POPULATION_PRIMARY_PURPOSE_PROCESS\":204,\"FORK_PRIMARY_PURPOSE_PROCESS\":190,\"FORK_FACTORY_PROCESS_CATEGORY_TOUCHED\":1692,\"FORK_PROCESS_CHANGED_FLAG\":1819,\"FORK_FACTORY_EVIDENCE_CATEGORY_TOUCHED\":915}"
+    },
+    {
+      "CHECK_ID": "C11_FACTORY_LABEL_SEPARATION",
+      "STATUS": "PASS",
+      "EXPECTED": "the FACTORY_PROCESS category count is never published under the broader process flag, and the category subtotal of the matrix equals the category count",
+      "OBSERVED": "category=1692 flag=1819 categorySubtotal=1692 records=1692"
+    },
+    {
+      "CHECK_ID": "C12_EPOCH_CONSERVATION",
+      "STATUS": "PASS",
+      "EXPECTED": "epoch sums equal 4193/3027/1166/1221; fork rates divide fork counts by days",
+      "OBSERVED": "sums 4193/3027/1166/1221, days 153, rates_ok=true"
+    },
+    {
+      "CHECK_ID": "C13_EQUAL_WINDOW_ARITHMETIC",
+      "STATUS": "PASS",
+      "EXPECTED": "every window ratio equals its numerator divided by its denominator, and no window count exceeds the population",
+      "OBSERVED": "3 windows, arithmetic_ok=true"
+    },
+    {
+      "CHECK_ID": "C14_CHART_DENOMINATOR_RECONCILIATION",
+      "STATUS": "PASS",
+      "EXPECTED": "every exclusive composition chart sums to its declared denominator, keeps unique segment identities and a resolvable grouping map",
+      "OBSERVED": "11 figure datasets, 0 failure(s)"
+    },
+    {
+      "CHECK_ID": "C15_METRIC_ENVELOPES_COMPLETE",
+      "STATUS": "PASS",
+      "EXPECTED": "every mandated metric is published with a population id, filter definition and input digests",
+      "OBSERVED": "22 envelopes, missing=0, incomplete=0"
+    },
+    {
+      "CHECK_ID": "C16_SOURCE_BINDING",
+      "STATUS": "PASS",
+      "EXPECTED": "census, attribution and metric dataset identities are bound by digest",
+      "OBSERVED": "census=552fd1e421c2 attribution=fb0ef2ee2dbd"
+    },
+    {
+      "CHECK_ID": "C17_MATURITY_EXCLUSIVE_PROJECTION",
+      "STATUS": "PASS",
+      "EXPECTED": "the exclusive maturity projection partitions every catalogued identity exactly once",
+      "OBSERVED": "sum 40 of 40"
+    },
+    {
+      "CHECK_ID": "C18_AUTHORITY_TOTAL",
+      "STATUS": "PASS",
+      "EXPECTED": "authority category counts sum to the inventoried domain count",
+      "OBSERVED": "sum 14 of 14"
+    }
+  ],
+  "ADVERSARIAL": [
+    {
+      "MUTATION_ID": "A1_ALL_HISTORY_AS_FORK_EXCLUSIVE",
+      "DESCRIPTION": "publish the all-population epoch counts as fork-exclusive",
+      "TARGET_CHECK": "C12_EPOCH_CONSERVATION",
+      "REJECTED": true,
+      "DETAIL": "C12_EPOCH_CONSERVATION=FAIL (sums 4193/4193/1166/1221, days 153, rates_ok=false)"
+    },
+    {
+      "MUTATION_ID": "A2_FEATURE_AGGREGATE_OFF_BY_ONE",
+      "DESCRIPTION": "inflate one feature aggregate by a single commit",
+      "TARGET_CHECK": "C05_FEATURE_AGGREGATE_RECONCILIATION",
+      "REJECTED": true,
+      "DETAIL": "C05_FEATURE_AGGREGATE_RECONCILIATION=FAIL (published sum=3028/1221; 1 row mismatch(es))"
+    },
+    {
+      "MUTATION_ID": "A3_DUPLICATE_SHA_COMPENSATED",
+      "DESCRIPTION": "duplicate one canonical SHA and remove another so the total count is unchanged",
+      "TARGET_CHECK": "C01_NO_DUPLICATE_CANONICAL_SHA",
+      "REJECTED": true,
+      "DETAIL": "C01_NO_DUPLICATE_CANONICAL_SHA=FAIL (1 duplicated SHA(s))"
+    },
+    {
+      "MUTATION_ID": "A4_WITNESS_CATEGORY_INFLATED",
+      "DESCRIPTION": "publish a witness category total that its records do not support",
+      "TARGET_CHECK": "C09_WITNESS_CARDINALITY",
+      "REJECTED": true,
+      "DETAIL": "C09_WITNESS_CARDINALITY=FAIL (exclusive 49, raw 48, records 48)"
+    },
+    {
+      "MUTATION_ID": "A5_INVALID_CONFIDENCE_VALUE",
+      "DESCRIPTION": "introduce a confidence value outside the allowed vocabulary",
+      "TARGET_CHECK": "C07_CONFIDENCE_ENUM_VALID",
+      "REJECTED": true,
+      "DETAIL": "C07_CONFIDENCE_ENUM_VALID=FAIL (1 invalid value(s))"
+    },
+    {
+      "MUTATION_ID": "A6_CHART_SLICE_MISMATCH",
+      "DESCRIPTION": "make a chart slice disagree with its declared denominator",
+      "TARGET_CHECK": "C14_CHART_DENOMINATOR_RECONCILIATION",
+      "REJECTED": true,
+      "DETAIL": "C14_CHART_DENOMINATOR_RECONCILIATION=FAIL (11 figure datasets, 1 failure(s))"
+    },
+    {
+      "MUTATION_ID": "A7_MANUAL_RANKING_EDIT",
+      "DESCRIPTION": "hand-edit the production ranking without touching the records",
+      "TARGET_CHECK": "C06_PRODUCTION_RANKING_FROM_RECORDS",
+      "REJECTED": true,
+      "DETAIL": "C06_PRODUCTION_RANKING_FROM_RECORDS=FAIL (published F03:153,F13:147,F05:146,F02:134,F09:119 | records F13:153,F03:147,F05:146,F02:134,F09:119)"
+    }
+  ],
+  "GATES_TOTAL": 18,
+  "GATES_PASSED": 18,
+  "GATES_FAILED": 0,
+  "GATES_UNAVAILABLE": 0,
+  "ADVERSARIAL_REJECTION": "PASS",
+  "CORRECTED_DATASET_VERIFICATION": "PASS",
+  "EXIT_STATUS": 0
+}

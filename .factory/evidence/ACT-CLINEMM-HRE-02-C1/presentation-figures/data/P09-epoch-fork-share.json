@@ -1,0 +1,127 @@
+{
+  "figure_id": "P09-epoch-fork-share",
+  "chart": "HBAR",
+  "composition": "NOT_COMPOSITION",
+  "population_id": "FORK_EXCLUSIVE",
+  "denominator": 3027,
+  "source": "HRE-01 census origin field",
+  "identity": "HRE-01 census 48c6b9c0 / HRE-02 attribution",
+  "segments": [
+    {
+      "id": "EPOCH-1",
+      "label": {
+        "en": "EPOCH-1 fork 147/583",
+        "ru": "EPOCH-1: форк 147/583"
+      },
+      "count": 147,
+      "color": "#4cc9f0"
+    },
+    {
+      "id": "EPOCH-2",
+      "label": {
+        "en": "EPOCH-2 fork 1533/2105",
+        "ru": "EPOCH-2: форк 1533/2105"
+      },
+      "count": 1533,
+      "color": "#4895ef"
+    },
+    {
+      "id": "EPOCH-3",
+      "label": {
+        "en": "EPOCH-3 fork 522/680",
+        "ru": "EPOCH-3: форк 522/680"
+      },
+      "count": 522,
+      "color": "#4361ee"
+    },
+    {
+      "id": "EPOCH-4",
+      "label": {
+        "en": "EPOCH-4 fork 279/279",
+        "ru": "EPOCH-4: форк 279/279"
+      },
+      "count": 279,
+      "color": "#7b2cbf"
+    },
+    {
+      "id": "EPOCH-5",
+      "label": {
+        "en": "EPOCH-5 fork 317/317",
+        "ru": "EPOCH-5: форк 317/317"
+      },
+      "count": 317,
+      "color": "#9d4edd"
+    },
+    {
+      "id": "EPOCH-6",
+      "label": {
+        "en": "EPOCH-6 fork 229/229",
+        "ru": "EPOCH-6: форк 229/229"
+      },
+      "count": 229,
+      "color": "#f72585"
+    }
+  ],
+  "grouping": [],
+  "display_segments": [
+    {
+      "id": "EPOCH-1",
+      "label": {
+        "en": "EPOCH-1 fork 147/583",
+        "ru": "EPOCH-1: форк 147/583"
+      },
+      "count": 147,
+      "color": "#4cc9f0"
+    },
+    {
+      "id": "EPOCH-2",
+      "label": {
+        "en": "EPOCH-2 fork 1533/2105",
+        "ru": "EPOCH-2: форк 1533/2105"
+      },
+      "count": 1533,
+      "color": "#4895ef"
+    },
+    {
+      "id": "EPOCH-3",
+      "label": {
+        "en": "EPOCH-3 fork 522/680",
+        "ru": "EPOCH-3: форк 522/680"
+      },
+      "count": 522,
+      "color": "#4361ee"
+    },
+    {
+      "id": "EPOCH-4",
+      "label": {
+        "en": "EPOCH-4 fork 279/279",
+        "ru": "EPOCH-4: форк 279/279"
+      },
+      "count": 279,
+      "color": "#7b2cbf"
+    },
+    {
+      "id": "EPOCH-5",
+      "label": {
+        "en": "EPOCH-5 fork 317/317",
+        "ru": "EPOCH-5: форк 317/317"
+      },
+      "count": 317,
+      "color": "#9d4edd"
+    },
+    {
+      "id": "EPOCH-6",
+      "label": {
+        "en": "EPOCH-6 fork 229/229",
+        "ru": "EPOCH-6: форк 229/229"
+      },
+      "count": 229,
+      "color": "#f72585"
+    }
+  ],
+  "groups": [],
+  "labels": {
+    "en": "Fork share by epoch",
+    "ru": "Доля коммитов форка по эпохам"
+  }
+}

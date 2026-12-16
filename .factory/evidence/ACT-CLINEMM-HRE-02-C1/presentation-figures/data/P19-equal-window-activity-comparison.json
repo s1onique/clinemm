@@ -1,0 +1,254 @@
+{
+  "figure_id": "P19-equal-window-activity-comparison",
+  "chart": "GROUPED",
+  "composition": "NOT_COMPOSITION",
+  "population_id": "FORK_EXCLUSIVE",
+  "denominator": 3027,
+  "source": "HRE-01 census author days; windows end 2026-12-15",
+  "identity": "HRE-01 census 48c6b9c0 / HRE-02 attribution",
+  "segments": [
+    {
+      "id": "W30",
+      "label": {
+        "en": "30-day window",
+        "ru": "Окно 30 дн."
+      },
+      "count": 1035,
+      "color": "#4cc9f0"
+    },
+    {
+      "id": "W14",
+      "label": {
+        "en": "14-day window",
+        "ru": "Окно 14 дн."
+      },
+      "count": 649,
+      "color": "#4895ef"
+    },
+    {
+      "id": "W7",
+      "label": {
+        "en": "7-day window",
+        "ru": "Окно 7 дн."
+      },
+      "count": 296,
+      "color": "#4361ee"
+    }
+  ],
+  "grouping": [],
+  "display_segments": [
+    {
+      "id": "W30",
+      "label": {
+        "en": "30-day window",
+        "ru": "Окно 30 дн."
+      },
+      "count": 1035,
+      "color": "#4cc9f0"
+    },
+    {
+      "id": "W14",
+      "label": {
+        "en": "14-day window",
+        "ru": "Окно 14 дн."
+      },
+      "count": 649,
+      "color": "#4895ef"
+    },
+    {
+      "id": "W7",
+      "label": {
+        "en": "7-day window",
+        "ru": "Окно 7 дн."
+      },
+      "count": 296,
+      "color": "#4361ee"
+    }
+  ],
+  "groups": [
+    {
+      "label": {
+        "en": "30 d · 5.0985x · prod 5.3814x",
+        "ru": "30 дн. · 5.0985x · продуктовые 5.3814x"
+      },
+      "series": [
+        {
+          "id": "FORK_PRECEDING",
+          "label": {
+            "en": "Fork, preceding window",
+            "ru": "Форк, предыдущее окно"
+          },
+          "values": [
+            203,
+            332,
+            353
+          ],
+          "color": "#6c757d"
+        },
+        {
+          "id": "FORK_LATEST",
+          "label": {
+            "en": "Fork, latest window",
+            "ru": "Форк, последнее окно"
+          },
+          "values": [
+            1035,
+            649,
+            296
+          ],
+          "color": "#4cc9f0"
+        },
+        {
+          "id": "PRODUCTION_PRECEDING",
+          "label": {
+            "en": "Production, preceding",
+            "ru": "Продуктовые, предыдущее"
+          },
+          "values": [
+            97,
+            151,
+            192
+          ],
+          "color": "#2dc653"
+        },
+        {
+          "id": "PRODUCTION_LATEST",
+          "label": {
+            "en": "Production, latest",
+            "ru": "Продуктовые, последнее"
+          },
+          "values": [
+            522,
+            349,
+            157
+          ],
+          "color": "#7b2cbf"
+        }
+      ]
+    },
+    {
+      "label": {
+        "en": "14 d · 1.9548x · prod 2.3113x",
+        "ru": "14 дн. · 1.9548x · продуктовые 2.3113x"
+      },
+      "series": [
+        {
+          "id": "FORK_PRECEDING",
+          "label": {
+            "en": "Fork, preceding window",
+            "ru": "Форк, предыдущее окно"
+          },
+          "values": [
+            203,
+            332,
+            353
+          ],
+          "color": "#6c757d"
+        },
+        {
+          "id": "FORK_LATEST",
+          "label": {
+            "en": "Fork, latest window",
+            "ru": "Форк, последнее окно"
+          },
+          "values": [
+            1035,
+            649,
+            296
+          ],
+          "color": "#4cc9f0"
+        },
+        {
+          "id": "PRODUCTION_PRECEDING",
+          "label": {
+            "en": "Production, preceding",
+            "ru": "Продуктовые, предыдущее"
+          },
+          "values": [
+            97,
+            151,
+            192
+          ],
+          "color": "#2dc653"
+        },
+        {
+          "id": "PRODUCTION_LATEST",
+          "label": {
+            "en": "Production, latest",
+            "ru": "Продуктовые, последнее"
+          },
+          "values": [
+            522,
+            349,
+            157
+          ],
+          "color": "#7b2cbf"
+        }
+      ]
+    },
+    {
+      "label": {
+        "en": "7 d · 0.8385x · prod 0.8177x",
+        "ru": "7 дн. · 0.8385x · продуктовые 0.8177x"
+      },
+      "series": [
+        {
+          "id": "FORK_PRECEDING",
+          "label": {
+            "en": "Fork, preceding window",
+            "ru": "Форк, предыдущее окно"
+          },
+          "values": [
+            203,
+            332,
+            353
+          ],
+          "color": "#6c757d"
+        },
+        {
+          "id": "FORK_LATEST",
+          "label": {
+            "en": "Fork, latest window",
+            "ru": "Форк, последнее окно"
+          },
+          "values": [
+            1035,
+            649,
+            296
+          ],
+          "color": "#4cc9f0"
+        },
+        {
+          "id": "PRODUCTION_PRECEDING",
+          "label": {
+            "en": "Production, preceding",
+            "ru": "Продуктовые, предыдущее"
+          },
+          "values": [
+            97,
+            151,
+            192
+          ],
+          "color": "#2dc653"
+        },
+        {
+          "id": "PRODUCTION_LATEST",
+          "label": {
+            "en": "Production, latest",
+            "ru": "Продуктовые, последнее"
+          },
+          "values": [
+            522,
+            349,
+            157
+          ],
+          "color": "#7b2cbf"
+        }
+      ]
+    }
+  ],
+  "labels": {
+    "en": "Equal-window engineering activity",
+    "ru": "Интенсивность инженерной деятельности в равных окнах"
+  }
+}

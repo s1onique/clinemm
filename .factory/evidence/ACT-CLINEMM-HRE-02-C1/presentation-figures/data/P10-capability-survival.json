@@ -1,0 +1,127 @@
+{
+  "figure_id": "P10-capability-survival",
+  "chart": "HBAR",
+  "composition": "EXCLUSIVE",
+  "population_id": "CATALOGUED_CAPABILITY_IDENTITIES",
+  "denominator": 40,
+  "source": "HRE-02 feature-catalogue.jsonl + exclusive maturity projection",
+  "identity": "HRE-01 census 48c6b9c0 / HRE-02 attribution",
+  "segments": [
+    {
+      "id": "SOURCE_QUALIFIED_LIVE_PENDING",
+      "label": {
+        "en": "Source-qualified, live pending",
+        "ru": "Source-квалификация, живая проверка ожидается"
+      },
+      "count": 31,
+      "color": "#4cc9f0"
+    },
+    {
+      "id": "IMPLEMENTATION_INCOMPLETE",
+      "label": {
+        "en": "Implementation incomplete",
+        "ru": "Реализация не завершена"
+      },
+      "count": 5,
+      "color": "#4895ef"
+    },
+    {
+      "id": "EXPERIMENTAL_OR_DISABLED",
+      "label": {
+        "en": "Experimental or disabled",
+        "ru": "Экспериментально или отключено"
+      },
+      "count": 1,
+      "color": "#4361ee"
+    },
+    {
+      "id": "DORMANT_CANDIDATE",
+      "label": {
+        "en": "Dormant candidate",
+        "ru": "Дормантный кандидат"
+      },
+      "count": 1,
+      "color": "#7b2cbf"
+    },
+    {
+      "id": "SUPERSEDED_OR_RETIRED",
+      "label": {
+        "en": "Superseded or retired",
+        "ru": "Заменено или выведено"
+      },
+      "count": 1,
+      "color": "#9d4edd"
+    },
+    {
+      "id": "UNRESOLVED_STATUS",
+      "label": {
+        "en": "Unresolved status",
+        "ru": "Статус не определён"
+      },
+      "count": 1,
+      "color": "#f72585"
+    }
+  ],
+  "grouping": [],
+  "display_segments": [
+    {
+      "id": "SOURCE_QUALIFIED_LIVE_PENDING",
+      "label": {
+        "en": "Source-qualified, live pending",
+        "ru": "Source-квалификация, живая проверка ожидается"
+      },
+      "count": 31,
+      "color": "#4cc9f0"
+    },
+    {
+      "id": "IMPLEMENTATION_INCOMPLETE",
+      "label": {
+        "en": "Implementation incomplete",
+        "ru": "Реализация не завершена"
+      },
+      "count": 5,
+      "color": "#4895ef"
+    },
+    {
+      "id": "EXPERIMENTAL_OR_DISABLED",
+      "label": {
+        "en": "Experimental or disabled",
+        "ru": "Экспериментально или отключено"
+      },
+      "count": 1,
+      "color": "#4361ee"
+    },
+    {
+      "id": "DORMANT_CANDIDATE",
+      "label": {
+        "en": "Dormant candidate",
+        "ru": "Дормантный кандидат"
+      },
+      "count": 1,
+      "color": "#7b2cbf"
+    },
+    {
+      "id": "SUPERSEDED_OR_RETIRED",
+      "label": {
+        "en": "Superseded or retired",
+        "ru": "Заменено или выведено"
+      },
+      "count": 1,
+      "color": "#9d4edd"
+    },
+    {
+      "id": "UNRESOLVED_STATUS",
+      "label": {
+        "en": "Unresolved status",
+        "ru": "Статус не определён"
+      },
+      "count": 1,
+      "color": "#f72585"
+    }
+  ],
+  "groups": [],
+  "labels": {
+    "en": "Catalogued capability and initiative survival",
+    "ru": "Сохранность каталогизированных возможностей и инициатив"
+  }
+}

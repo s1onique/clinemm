@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-HRE-02-C1",
+  "population": 14,
+  "distribution": {
+    "SINGLE_CANONICAL_AUTHORITY": 5,
+    "LEGITIMATE_LAYERED_AUTHORITY": 4,
+    "LEGITIMATE_INDEPENDENT_VERIFICATION": 2,
+    "LEGITIMATE_PROJECTION": 2,
+    "REDUNDANT_AUTHORITY_CANDIDATE": 1
+  },
+  "domains": [
+    {
+      "DOMAIN": "task_progression",
+      "DECISION_OWNER": "SdkSessionEventCoordinator",
+      "ROLE": "CANONICAL_DECISION_AUTHORITY",
+      "FINDING": "SINGLE_CANONICAL_AUTHORITY",
+      "EVIDENCE_LEVEL": "STRUCTURAL"
+    },
+    {
+      "DOMAIN": "task_completion",
+      "DECISION_OWNER": "SdkSessionEventCoordinator",
+      "ROLE": "CANONICAL_DECISION_AUTHORITY",
+      "FINDING": "LEGITIMATE_LAYERED_AUTHORITY",
+      "EVIDENCE_LEVEL": "STRUCTURAL"
+    },
+    {
+      "DOMAIN": "obligation_selection",
+      "DECISION_OWNER": "TWL kernel",
+      "ROLE": "CANONICAL_DECISION_AUTHORITY",
+      "FINDING": "SINGLE_CANONICAL_AUTHORITY",
+      "EVIDENCE_LEVEL": "STRUCTURAL"
+    },
+    {
+      "DOMAIN": "obligation_settlement",
+      "DECISION_OWNER": "TWL settle transition",
+      "ROLE": "CANONICAL_STATE_WRITER",
+      "FINDING": "SINGLE_CANONICAL_AUTHORITY",
+      "EVIDENCE_LEVEL": "STRUCTURAL"
+    },
+    {
+      "DOMAIN": "application_verification",
+      "DECISION_OWNER": "TWL host verification",
+      "ROLE": "VERIFICATION_ORACLE",
+      "FINDING": "LEGITIMATE_INDEPENDENT_VERIFICATION",
+      "EVIDENCE_LEVEL": "STRUCTURAL"
+    },
+    {
+      "DOMAIN": "background_observation",
+      "DECISION_OWNER": "notify coordinator",
+      "ROLE": "OBSERVATION_PRODUCER",
+      "FINDING": "SINGLE_CANONICAL_AUTHORITY",
+      "EVIDENCE_LEVEL": "STRUCTURAL"
+    },
+    {
+      "DOMAIN": "background_completion_consumption",
+      "DECISION_OWNER": "Controller",
+      "ROLE": "OBSERVATION_CONSUMER",
+      "FINDING": "LEGITIMATE_LAYERED_AUTHORITY",
+      "EVIDENCE_LEVEL": "STRUCTURAL"
+    },
+    {
+      "DOMAIN": "completion_publication",
+      "DECISION_OWNER": "presentation authority",
+      "ROLE": "PRESENTATION_ADAPTER",
+      "FINDING": "LEGITIMATE_PROJECTION",
+      "EVIDENCE_LEVEL": "STRUCTURAL"
+    },
+    {
+      "DOMAIN": "transcript_hydration",
+      "DECISION_OWNER": "task history",
+      "ROLE": "PERSISTENCE_ADAPTER",
+      "FINDING": "LEGITIMATE_PROJECTION",
+      "EVIDENCE_LEVEL": "STRUCTURAL"
+    },
+    {
+      "DOMAIN": "host_command_authorization",
+      "DECISION_OWNER": "host mode",
+      "ROLE": "POLICY_INPUT_PROVIDER",
+      "FINDING": "LEGITIMATE_LAYERED_AUTHORITY",
+      "EVIDENCE_LEVEL": "STRUCTURAL"
+    },
+    {
+      "DOMAIN": "approval_policy",
+      "DECISION_OWNER": "auto-approval",
+      "ROLE": "CANONICAL_DECISION_AUTHORITY",
+      "FINDING": "LEGITIMATE_LAYERED_AUTHORITY",
+      "EVIDENCE_LEVEL": "STRUCTURAL"
+    },
+    {
+      "DOMAIN": "effect_execution",
+      "DECISION_OWNER": "tool runtime",
+      "ROLE": "CANONICAL_EFFECT_EXECUTOR",
+      "FINDING": "REDUNDANT_AUTHORITY_CANDIDATE",
+      "EVIDENCE_LEVEL": "STRUCTURAL"
+    },
+    {
+      "DOMAIN": "feature_activation",
+      "DECISION_OWNER": "profile resolver",
+      "ROLE": "CANONICAL_DECISION_AUTHORITY",
+      "FINDING": "SINGLE_CANONICAL_AUTHORITY",
+      "EVIDENCE_LEVEL": "STRUCTURAL"
+    },
+    {
+      "DOMAIN": "evidence_validity",
+      "DECISION_OWNER": "leamas CLI",
+      "ROLE": "VERIFICATION_ORACLE",
+      "FINDING": "LEGITIMATE_INDEPENDENT_VERIFICATION",
+      "EVIDENCE_LEVEL": "STRUCTURAL"
+    }
+  ],
+  "interpretation": {
+    "ACTIVE_COMPETING_EFFECT_EXECUTORS_CONFIRMED": 0,
+    "DORMANT_EFFECT_ALGEBRA_CANDIDATES": 1,
+    "EFFECT_EXECUTION_ENABLED": false,
+    "E9_GENERAL_INTERPRETER": "SUPERSEDED_CANDIDATE",
+    "E9_EFFECT_ALGEBRA": "DORMANT_CANDIDATE",
+    "REMOVAL_NECESSITY": "UNRESOLVED",
+    "ACTIVE_COMPETING_EXECUTOR": "NOT_ESTABLISHED",
+    "E8": "REVIVE_QUALIFICATION",
+    "COMPETING_WRITER_COUNT": "UNESTABLISHED",
+    "E8_MUTATION_SITES_OBSERVED": 34,
+    "TANC": "DEFERRED_NO_INCREMENTAL_BENEFIT_ESTABLISHED",
+    "TANC_RETIREMENT": "QUALIFICATION_REQUIRED",
+    "ABSENCE_OF_COMPETING_AUTHORITY": "NOT_CLAIMED",
+    "note": "A bounded structural inventory of 14 domains cannot establish the complete absence of competing runtime authorities. EFFECT_EXECUTION_ENABLED=false does not establish non-use of effect types, returned effect data or exported symbols."
+  },
+  "predecessor_defect": {
+    "reported": {
+      "SINGLE_CANONICAL_AUTHORITY": 4,
+      "LEGITIMATE_LAYERED_AUTHORITY": 5
+    },
+    "derived": {
+      "SINGLE_CANONICAL_AUTHORITY": 5,
+      "LEGITIMATE_LAYERED_AUTHORITY": 4
+    },
+    "explanation": "The predecessor terminal summary interchanged the first two category counts; the inventory records themselves were correct."
+  }
+}

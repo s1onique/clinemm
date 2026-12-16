@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" font-family="DejaVu Sans, Verdana, Arial, Helvetica, sans-serif" data-figure-id="P05-factory-involvement" data-locale="en" data-denominator="3027" data-population="FORK_EXCLUSIVE">
+<rect x="0" y="0" width="1280" height="720" fill="#0b0f14"/>
+<text x="64" y="72" font-size="32" fill="#e8eef6">Factory involvement: five different measurements</text>
+<text x="64" y="104" font-size="17" fill="#93a4b8">Commit-based observations with distinct definitions — not engineering time</text>
+<line x1="64" y1="124" x2="1216" y2="124" stroke="#1f2b38"/>
+<text x="64" y="194" font-size="15" fill="#e8eef6">Purpose PROCESS (all 4,193)</text>
+<rect x="420" y="174" width="650" height="20" fill="#18222e"/>
+<rect x="420" y="174" width="72.9" height="20" fill="#6c757d" data-segment-id="FULL_POPULATION_PRIMARY_PURPOSE_PROCESS" data-count="204"/>
+<text x="1082" y="194" font-size="15" fill="#e8eef6">204</text>
+<text x="1216" y="194" font-size="15" fill="#93a4b8" text-anchor="end">4.2%</text>
+<text x="64" y="228" font-size="15" fill="#e8eef6">Purpose PROCESS (fork)</text>
+<rect x="420" y="208" width="650" height="20" fill="#18222e"/>
+<rect x="420" y="208" width="67.9" height="20" fill="#4cc9f0" data-segment-id="FORK_PRIMARY_PURPOSE_PROCESS" data-count="190"/>
+<text x="1082" y="228" font-size="15" fill="#e8eef6">190</text>
+<text x="1216" y="228" font-size="15" fill="#93a4b8" text-anchor="end">3.9%</text>
+<text x="64" y="262" font-size="15" fill="#e8eef6">Factory evidence category</text>
+<rect x="420" y="242" width="650" height="20" fill="#18222e"/>
+<rect x="420" y="242" width="327.0" height="20" fill="#4895ef" data-segment-id="FORK_FACTORY_EVIDENCE_CATEGORY_TOUCHED" data-count="915"/>
+<text x="1082" y="262" font-size="15" fill="#e8eef6">915</text>
+<text x="1216" y="262" font-size="15" fill="#93a4b8" text-anchor="end">19.0%</text>
+<text x="64" y="296" font-size="15" fill="#e8eef6">Factory process category</text>
+<rect x="420" y="276" width="650" height="20" fill="#18222e"/>
+<rect x="420" y="276" width="604.6" height="20" fill="#4361ee" data-segment-id="FORK_FACTORY_PROCESS_CATEGORY_TOUCHED" data-count="1692"/>
+<text x="1082" y="296" font-size="15" fill="#e8eef6">1692</text>
+<text x="1216" y="296" font-size="15" fill="#93a4b8" text-anchor="end">35.1%</text>
+<text x="64" y="330" font-size="15" fill="#e8eef6">Process-changed flag (broadest)</text>
+<rect x="420" y="310" width="650" height="20" fill="#18222e"/>
+<rect x="420" y="310" width="650.0" height="20" fill="#f72585" data-segment-id="FORK_PROCESS_CHANGED_FLAG" data-count="1819"/>
+<text x="1082" y="330" font-size="15" fill="#e8eef6">1819</text>
+<text x="1216" y="330" font-size="15" fill="#93a4b8" text-anchor="end">37.7%</text>
+<line x1="64" y1="634" x2="1216" y2="634" stroke="#1f2b38"/>
+<text x="64" y="660" font-size="12" fill="#93a4b8">Source: HRE-01 census category_files + purpose_primary · Denominator: 3027 · Historical identity: HRE-01 census 48c6b9c0 / HRE-02 attribution</text>
+<text x="64" y="680" font-size="12" fill="#93a4b8">Definitions overlap; the shares are never added and never read as engineering effort.</text>
+</svg>

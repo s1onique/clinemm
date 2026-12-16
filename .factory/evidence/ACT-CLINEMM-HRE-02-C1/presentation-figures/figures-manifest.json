@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-HRE-02-C1",
+  "aspect_ratio": "16:9",
+  "theme": "dark technical conference",
+  "languages": [
+    "en",
+    "ru"
+  ],
+  "formats_generated": [
+    "SVG",
+    "JSON"
+  ],
+  "formats_withheld": [
+    "PDF",
+    "PNG"
+  ],
+  "withheld_reason": "no vector-PDF or raster backend is available in this environment (no matplotlib, CUPS/ImageMagick/rsvg/Inkscape/PIL/cairosvg, and Chromium/qlmanage cannot start under the host sandbox); SVG plus the reconciled datasets are published instead",
+  "source_identity": {
+    "census": "552fd1e421c2f5c95bd118513d60d3e1ba61f9e61a2af7e40197865c08d51281",
+    "attribution": "fb0ef2ee2dbdb1ce9079a9adf288882019d90787b9898fd58a00db676dfbc89e"
+  },
+  "artifacts": [
+    {
+      "figure_id": "P05-factory-involvement",
+      "locale": "en",
+      "format": "SVG",
+      "path": "presentation-figures/en/P05-factory-involvement.svg"
+    },
+    {
+      "figure_id": "P05-factory-involvement",
+      "locale": "ru",
+      "format": "SVG",
+      "path": "presentation-figures/ru/P05-factory-involvement.svg"
+    },
+    {
+      "figure_id": "P05-factory-involvement",
+      "locale": "data",
+      "format": "JSON",
+      "path": "presentation-figures/data/P05-factory-involvement.json"
+    },
+    {
+      "figure_id": "P08-architectural-epochs",
+      "locale": "en",
+      "format": "SVG",
+      "path": "presentation-figures/en/P08-architectural-epochs.svg"
+    },
+    {
+      "figure_id": "P08-architectural-epochs",
+      "locale": "ru",
+      "format": "SVG",
+      "path": "presentation-figures/ru/P08-architectural-epochs.svg"
+    },
+    {
+      "figure_id": "P08-architectural-epochs",
+      "locale": "data",
+      "format": "JSON",
+      "path": "presentation-figures/data/P08-architectural-epochs.json"
+    },
+    {
+      "figure_id": "P09-epoch-fork-share",
+      "locale": "en",
+      "format": "SVG",
+      "path": "presentation-figures/en/P09-epoch-fork-share.svg"
+    },
+    {
+      "figure_id": "P09-epoch-fork-share",
+      "locale": "ru",
+      "format": "SVG",
+      "path": "presentation-figures/ru/P09-epoch-fork-share.svg"
+    },
+    {
+      "figure_id": "P09-epoch-fork-share",
+      "locale": "data",
+      "format": "JSON",
+      "path": "presentation-figures/data/P09-epoch-fork-share.json"
+    },
+    {
+      "figure_id": "P10-capability-survival",
+      "locale": "en",
+      "format": "SVG",
+      "path": "presentation-figures/en/P10-capability-survival.svg"
+    },
+    {
+      "figure_id": "P10-capability-survival",
+      "locale": "ru",
+      "format": "SVG",
+      "path": "presentation-figures/ru/P10-capability-survival.svg"
+    },
+    {
+      "figure_id": "P10-capability-survival",
+      "locale": "data",
+      "format": "JSON",
+      "path": "presentation-figures/data/P10-capability-survival.json"
+    },
+    {
+      "figure_id": "P12-authority-convergence",
+      "locale": "en",
+      "format": "SVG",
+      "path": "presentation-figures/en/P12-authority-convergence.svg"
+    },
+    {
+      "figure_id": "P12-authority-convergence",
+      "locale": "ru",
+      "format": "SVG",
+      "path": "presentation-figures/ru/P12-authority-convergence.svg"
+    },
+    {
+      "figure_id": "P12-authority-convergence",
+      "locale": "data",
+      "format": "JSON",
+      "path": "presentation-figures/data/P12-authority-convergence.json"
+    },
+    {
+      "figure_id": "P14-classifier-coverage",
+      "locale": "en",
+      "format": "SVG",
+      "path": "presentation-figures/en/P14-classifier-coverage.svg"
+    },
+    {
+      "figure_id": "P14-classifier-coverage",
+      "locale": "ru",
+      "format": "SVG",
+      "path": "presentation-figures/ru/P14-classifier-coverage.svg"
+    },
+    {
+      "figure_id": "P14-classifier-coverage",
+      "locale": "data",
+      "format": "JSON",
+      "path": "presentation-figures/data/P14-classifier-coverage.json"
+    },
+    {
+      "figure_id": "P15-feature-investment",
+      "locale": "en",
+      "format": "SVG",
+      "path": "presentation-figures/en/P15-feature-investment.svg"
+    },
+    {
+      "figure_id": "P15-feature-investment",
+      "locale": "ru",
+      "format": "SVG",
+      "path": "presentation-figures/ru/P15-feature-investment.svg"
+    },
+    {
+      "figure_id": "P15-feature-investment",
+      "locale": "data",
+      "format": "JSON",
+      "path": "presentation-figures/data/P15-feature-investment.json"
+    },
+    {
+      "figure_id": "P16-product-investment",
+      "locale": "en",
+      "format": "SVG",
+      "path": "presentation-figures/en/P16-product-investment.svg"
+    },
+    {
+      "figure_id": "P16-product-investment",
+      "locale": "ru",
+      "format": "SVG",
+      "path": "presentation-figures/ru/P16-product-investment.svg"
+    },
+    {
+      "figure_id": "P16-product-investment",
+      "locale": "data",
+      "format": "JSON",
+      "path": "presentation-figures/data/P16-product-investment.json"
+    },
+    {
+      "figure_id": "P17-initiative-maturity",
+      "locale": "en",
+      "format": "SVG",
+      "path": "presentation-figures/en/P17-initiative-maturity.svg"
+    },
+    {
+      "figure_id": "P17-initiative-maturity",
+      "locale": "ru",
+      "format": "SVG",
+      "path": "presentation-figures/ru/P17-initiative-maturity.svg"
+    },
+    {
+      "figure_id": "P17-initiative-maturity",
+      "locale": "data",
+      "format": "JSON",
+      "path": "presentation-figures/data/P17-initiative-maturity.json"
+    },
+    {
+      "figure_id": "P18-capability-overview",
+      "locale": "en",
+      "format": "SVG",
+      "path": "presentation-figures/en/P18-capability-overview.svg"
+    },
+    {
+      "figure_id": "P18-capability-overview",
+      "locale": "ru",
+      "format": "SVG",
+      "path": "presentation-figures/ru/P18-capability-overview.svg"
+    },
+    {
+      "figure_id": "P18-capability-overview",
+      "locale": "data",
+      "format": "JSON",
+      "path": "presentation-figures/data/P18-capability-overview.json"
+    },
+    {
+      "figure_id": "P19-equal-window-activity-comparison",
+      "locale": "en",
+      "format": "SVG",
+      "path": "presentation-figures/en/P19-equal-window-activity-comparison.svg"
+    },
+    {
+      "figure_id": "P19-equal-window-activity-comparison",
+      "locale": "ru",
+      "format": "SVG",
+      "path": "presentation-figures/ru/P19-equal-window-activity-comparison.svg"
+    },
+    {
+      "figure_id": "P19-equal-window-activity-comparison",
+      "locale": "data",
+      "format": "JSON",
+      "path": "presentation-figures/data/P19-equal-window-activity-comparison.json"
+    }
+  ]
+}

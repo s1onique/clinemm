@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" font-family="DejaVu Sans, Verdana, Arial, Helvetica, sans-serif" data-figure-id="P16-product-investment" data-locale="en" data-denominator="1221" data-population="FORK_EXCLUSIVE_PRODUCTION_CHANGING">
+<rect x="0" y="0" width="1280" height="720" fill="#0b0f14"/>
+<text x="64" y="72" font-size="32" fill="#e8eef6">Production-changing commits by feature family</text>
+<text x="64" y="104" font-size="17" fill="#93a4b8">1,221 production-changing commits — not deployed functionality</text>
+<line x1="64" y1="124" x2="1216" y2="124" stroke="#1f2b38"/>
+<text x="64" y="185" font-size="15" fill="#e8eef6">F13 Factory methodology</text>
+<rect x="420" y="174" width="650" height="11" fill="#18222e"/>
+<rect x="420" y="174" width="650.0" height="11" fill="#4cc9f0" data-segment-id="F13" data-count="153"/>
+<text x="1082" y="185" font-size="15" fill="#e8eef6">153</text>
+<text x="1216" y="185" font-size="15" fill="#93a4b8" text-anchor="end">12.5%</text>
+<text x="64" y="210" font-size="15" fill="#e8eef6">F03 Execution governance</text>
+<rect x="420" y="199" width="650" height="11" fill="#18222e"/>
+<rect x="420" y="199" width="624.5" height="11" fill="#9d4edd" data-segment-id="F03" data-count="147"/>
+<text x="1082" y="210" font-size="15" fill="#e8eef6">147</text>
+<text x="1216" y="210" font-size="15" fill="#93a4b8" text-anchor="end">12.0%</text>
+<text x="64" y="235" font-size="15" fill="#e8eef6">F05 Asynchronous continuity</text>
+<rect x="420" y="224" width="650" height="11" fill="#18222e"/>
+<rect x="420" y="224" width="620.3" height="11" fill="#4361ee" data-segment-id="F05" data-count="146"/>
+<text x="1082" y="235" font-size="15" fill="#e8eef6">146</text>
+<text x="1216" y="235" font-size="15" fill="#93a4b8" text-anchor="end">12.0%</text>
+<text x="64" y="260" font-size="15" fill="#e8eef6">F02 Deterministic runtime</text>
+<rect x="420" y="249" width="650" height="11" fill="#18222e"/>
+<rect x="420" y="249" width="569.3" height="11" fill="#4895ef" data-segment-id="F02" data-count="134"/>
+<text x="1082" y="260" font-size="15" fill="#e8eef6">134</text>
+<text x="1216" y="260" font-size="15" fill="#93a4b8" text-anchor="end">11.0%</text>
+<text x="64" y="285" font-size="15" fill="#e8eef6">F09 Observability</text>
+<rect x="420" y="274" width="650" height="11" fill="#18222e"/>
+<rect x="420" y="274" width="505.6" height="11" fill="#ff8500" data-segment-id="F09" data-count="119"/>
+<text x="1082" y="285" font-size="15" fill="#e8eef6">119</text>
+<text x="1216" y="285" font-size="15" fill="#93a4b8" text-anchor="end">9.7%</text>
+<text x="64" y="310" font-size="15" fill="#e8eef6">F04 Verified engineering</text>
+<rect x="420" y="299" width="650" height="11" fill="#18222e"/>
+<rect x="420" y="299" width="492.8" height="11" fill="#f72585" data-segment-id="F04" data-count="116"/>
+<text x="1082" y="310" font-size="15" fill="#e8eef6">116</text>
+<text x="1216" y="310" font-size="15" fill="#93a4b8" text-anchor="end">9.5%</text>
+<text x="64" y="335" font-size="15" fill="#e8eef6">F07 Provider integration</text>
+<rect x="420" y="324" width="650" height="11" fill="#18222e"/>
+<rect x="420" y="324" width="395.1" height="11" fill="#ffd60a" data-segment-id="F07" data-count="93"/>
+<text x="1082" y="335" font-size="15" fill="#e8eef6">93</text>
+<text x="1216" y="335" font-size="15" fill="#93a4b8" text-anchor="end">7.6%</text>
+<text x="64" y="360" font-size="15" fill="#e8eef6">F01 Safe autonomy</text>
+<rect x="420" y="349" width="650" height="11" fill="#18222e"/>
+<rect x="420" y="349" width="369.6" height="11" fill="#7b2cbf" data-segment-id="F01" data-count="87"/>
+<text x="1082" y="360" font-size="15" fill="#e8eef6">87</text>
+<text x="1216" y="360" font-size="15" fill="#93a4b8" text-anchor="end">7.1%</text>
+<text x="64" y="385" font-size="15" fill="#e8eef6">F08 Context and resources</text>
+<rect x="420" y="374" width="650" height="11" fill="#18222e"/>
+<rect x="420" y="374" width="318.6" height="11" fill="#2dc653" data-segment-id="F08" data-count="75"/>
+<text x="1082" y="385" font-size="15" fill="#e8eef6">75</text>
+<text x="1216" y="385" font-size="15" fill="#93a4b8" text-anchor="end">6.1%</text>
+<text x="64" y="410" font-size="15" fill="#e8eef6">F06 Truthful UX</text>
+<rect x="420" y="399" width="650" height="11" fill="#18222e"/>
+<rect x="420" y="399" width="246.4" height="11" fill="#06d6a0" data-segment-id="F06" data-count="58"/>
+<text x="1082" y="410" font-size="15" fill="#e8eef6">58</text>
+<text x="1216" y="410" font-size="15" fill="#93a4b8" text-anchor="end">4.8%</text>
+<text x="64" y="435" font-size="15" fill="#e8eef6">F15 Build and distribution</text>
+<rect x="420" y="424" width="650" height="11" fill="#18222e"/>
+<rect x="420" y="424" width="131.7" height="11" fill="#adb5bd" data-segment-id="F15" data-count="31"/>
+<text x="1082" y="435" font-size="15" fill="#e8eef6">31</text>
+<text x="1216" y="435" font-size="15" fill="#93a4b8" text-anchor="end">2.5%</text>
+<text x="64" y="460" font-size="15" fill="#e8eef6">F10 MCP infrastructure</text>
+<rect x="420" y="449" width="650" height="11" fill="#18222e"/>
+<rect x="420" y="449" width="85.0" height="11" fill="#495057" data-segment-id="F10" data-count="20"/>
+<text x="1082" y="460" font-size="15" fill="#e8eef6">20</text>
+<text x="1216" y="460" font-size="15" fill="#93a4b8" text-anchor="end">1.6%</text>
+<text x="64" y="485" font-size="15" fill="#e8eef6">F17 General maintenance</text>
+<rect x="420" y="474" width="650" height="11" fill="#18222e"/>
+<rect x="420" y="474" width="42.5" height="11" fill="#6c757d" data-segment-id="F17" data-count="10"/>
+<text x="1082" y="485" font-size="15" fill="#e8eef6">10</text>
+<text x="1216" y="485" font-size="15" fill="#93a4b8" text-anchor="end">0.8%</text>
+<text x="64" y="510" font-size="15" fill="#e8eef6">F12 Evaluation and economics</text>
+<rect x="420" y="499" width="650" height="11" fill="#18222e"/>
+<rect x="420" y="499" width="42.5" height="11" fill="#b5179e" data-segment-id="F12" data-count="10"/>
+<text x="1082" y="510" font-size="15" fill="#e8eef6">10</text>
+<text x="1216" y="510" font-size="15" fill="#93a4b8" text-anchor="end">0.8%</text>
+<text x="64" y="535" font-size="15" fill="#e8eef6">F16 Upstream integration</text>
+<rect x="420" y="524" width="650" height="11" fill="#18222e"/>
+<rect x="420" y="524" width="34.0" height="11" fill="#00b4d8" data-segment-id="F16" data-count="8"/>
+<text x="1082" y="535" font-size="15" fill="#e8eef6">8</text>
+<text x="1216" y="535" font-size="15" fill="#93a4b8" text-anchor="end">0.7%</text>
+<text x="64" y="560" font-size="15" fill="#e8eef6">F11 Agentic memory</text>
+<rect x="420" y="549" width="650" height="11" fill="#18222e"/>
+<rect x="420" y="549" width="34.0" height="11" fill="#3a0ca3" data-segment-id="F11" data-count="8"/>
+<text x="1082" y="560" font-size="15" fill="#e8eef6">8</text>
+<text x="1216" y="560" font-size="15" fill="#93a4b8" text-anchor="end">0.7%</text>
+<text x="64" y="585" font-size="15" fill="#e8eef6">F00 Unresolved</text>
+<rect x="420" y="574" width="650" height="11" fill="#18222e"/>
+<rect x="420" y="574" width="17.0" height="11" fill="#f8961e" data-segment-id="F00" data-count="4"/>
+<text x="1082" y="585" font-size="15" fill="#e8eef6">4</text>
+<text x="1216" y="585" font-size="15" fill="#93a4b8" text-anchor="end">0.3%</text>
+<text x="64" y="610" font-size="15" fill="#e8eef6">F14 Dogfood infrastructure</text>
+<rect x="420" y="599" width="650" height="11" fill="#18222e"/>
+<rect x="420" y="599" width="8.5" height="11" fill="#90be6d" data-segment-id="F14" data-count="2"/>
+<text x="1082" y="610" font-size="15" fill="#e8eef6">2</text>
+<text x="1216" y="610" font-size="15" fill="#93a4b8" text-anchor="end">0.2%</text>
+<line x1="64" y1="634" x2="1216" y2="634" stroke="#1f2b38"/>
+<text x="64" y="660" font-size="12" fill="#93a4b8">Source: HRE-02 commit-feature-attribution.csv production_changed · Denominator: 1221 · Historical identity: HRE-01 census 48c6b9c0 / HRE-02 attributi…</text>
+<text x="64" y="680" font-size="12" fill="#93a4b8">Ranking derived from individual records: F13 153, F03 147, F05 146, F02 134, F09 119.</text>
+</svg>

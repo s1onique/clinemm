@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-HRE-02-C1",
+  "entry_head": "b705825a16677a4a831fc8846cc64e1047743e2c",
+  "entry_tree": "6b0e04cba7dc8f7e8b1073d16524c5b559940c44",
+  "entry_branch": "main",
+  "worktree_clean_at_entry": true,
+  "worktree_status_porcelain_lines": 0,
+  "hre02_evidence_commit": "48c6b9c0e99b9d67ae83c9563f1d8e4194608104",
+  "hre02_evidence_tree": "69cce39abcf6fb99a8de9fc7f16e2afb59e4f982",
+  "hre02_evidence_parent": "fc36ffc644ab802e61bb55ccd6e6f986c75c0139",
+  "hre02_is_ancestor_of_entry": true,
+  "hre01_source_head": "fd450005ed22ffee5212e508a050db7c20982c86",
+  "hre01_census_subject_head": "9acc254eefe38e3885f2819778c3d75ee1b2e25c",
+  "hre01_upstream_comparison_head": "a6507a62a147db4a35e27f4294589742ccac5060",
+  "protected_stashes": ["stash@{0}: daf01-wip", "stash@{1}: WIP on main: b2bf0c6c1"],
+  "protected_state_conserved": true,
+  "no_fetch_no_checkout_no_reset_no_rebase_no_stash_pop": true,
+  "historical_identity_distinction": {
+    "HRE01_RECORDED_SOURCE_HEAD": "fd450005ed22ffee5212e508a050db7c20982c86",
+    "HRE01_CENSUS_SUBJECT_HEAD": "9acc254eefe38e3885f2819778c3d75ee1b2e25c",
+    "HRE01_ACTUAL_CENSUS_POPULATION_HEAD": "NO_SINGLE_HEAD_REPRODUCES_THE_RECORDED_POPULATION",
+    "HRE01_UPSTREAM_COMPARISON_HEAD": "a6507a62a147db4a35e27f4294589742ccac5060",
+    "HRE02_ARCHITECTURE_SUBJECT_HEAD": "fc36ffc644ab802e61bb55ccd6e6f986c75c0139",
+    "HRE02_EVIDENCE_COMMIT": "48c6b9c0e99b9d67ae83c9563f1d8e4194608104",
+    "disclosure": "The census is preserved as a SHA-bound dataset (4,193 records) rather than attributed to a single historical HEAD. The predecessor bound it to a census subject field and a source HEAD that differ; this correction does not invent a source identity to make the report internally consistent. Git ancestry reconciliation against a historical HEAD was not executed because the pinned objects do not reproduce the recorded population exactly."
+  }
+}

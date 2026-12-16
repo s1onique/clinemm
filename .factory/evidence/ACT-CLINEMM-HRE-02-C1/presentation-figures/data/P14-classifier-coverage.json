@@ -1,0 +1,91 @@
+{
+  "figure_id": "P14-classifier-coverage",
+  "chart": "HBAR",
+  "composition": "EXCLUSIVE",
+  "population_id": "FORK_EXCLUSIVE",
+  "denominator": 3027,
+  "source": "HRE-02 commit-feature-attribution.csv (one corrected record)",
+  "identity": "HRE-01 census 48c6b9c0 / HRE-02 attribution",
+  "segments": [
+    {
+      "id": "MEDIUM",
+      "label": {
+        "en": "confidence MEDIUM",
+        "ru": "достоверность MEDIUM"
+      },
+      "count": 980,
+      "color": "#4cc9f0"
+    },
+    {
+      "id": "HIGH",
+      "label": {
+        "en": "confidence HIGH",
+        "ru": "достоверность HIGH"
+      },
+      "count": 1859,
+      "color": "#4895ef"
+    },
+    {
+      "id": "LOW",
+      "label": {
+        "en": "confidence LOW",
+        "ru": "достоверность LOW"
+      },
+      "count": 187,
+      "color": "#4361ee"
+    },
+    {
+      "id": "UNKNOWN",
+      "label": {
+        "en": "confidence UNKNOWN",
+        "ru": "достоверность UNKNOWN"
+      },
+      "count": 1,
+      "color": "#7b2cbf"
+    }
+  ],
+  "grouping": [],
+  "display_segments": [
+    {
+      "id": "MEDIUM",
+      "label": {
+        "en": "confidence MEDIUM",
+        "ru": "достоверность MEDIUM"
+      },
+      "count": 980,
+      "color": "#4cc9f0"
+    },
+    {
+      "id": "HIGH",
+      "label": {
+        "en": "confidence HIGH",
+        "ru": "достоверность HIGH"
+      },
+      "count": 1859,
+      "color": "#4895ef"
+    },
+    {
+      "id": "LOW",
+      "label": {
+        "en": "confidence LOW",
+        "ru": "достоверность LOW"
+      },
+      "count": 187,
+      "color": "#4361ee"
+    },
+    {
+      "id": "UNKNOWN",
+      "label": {
+        "en": "confidence UNKNOWN",
+        "ru": "достоверность UNKNOWN"
+      },
+      "count": 1,
+      "color": "#7b2cbf"
+    }
+  ],
+  "groups": [],
+  "labels": {
+    "en": "Attribution confidence and basis",
+    "ru": "Достоверность и основание классификации"
+  }
+}

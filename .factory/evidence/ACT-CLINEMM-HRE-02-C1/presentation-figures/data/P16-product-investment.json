@@ -1,0 +1,343 @@
+{
+  "figure_id": "P16-product-investment",
+  "chart": "HBAR",
+  "composition": "EXCLUSIVE",
+  "population_id": "FORK_EXCLUSIVE_PRODUCTION_CHANGING",
+  "denominator": 1221,
+  "source": "HRE-02 commit-feature-attribution.csv production_changed",
+  "identity": "HRE-01 census 48c6b9c0 / HRE-02 attribution",
+  "segments": [
+    {
+      "id": "F13",
+      "label": {
+        "en": "F13 Factory methodology",
+        "ru": "F13 Методология Factory"
+      },
+      "count": 153,
+      "color": "#4cc9f0"
+    },
+    {
+      "id": "F03",
+      "label": {
+        "en": "F03 Execution governance",
+        "ru": "F03 Управление исполнением"
+      },
+      "count": 147,
+      "color": "#9d4edd"
+    },
+    {
+      "id": "F05",
+      "label": {
+        "en": "F05 Asynchronous continuity",
+        "ru": "F05 Асинхронная непрерывность"
+      },
+      "count": 146,
+      "color": "#4361ee"
+    },
+    {
+      "id": "F02",
+      "label": {
+        "en": "F02 Deterministic runtime",
+        "ru": "F02 Детерминированная среда исполнения"
+      },
+      "count": 134,
+      "color": "#4895ef"
+    },
+    {
+      "id": "F09",
+      "label": {
+        "en": "F09 Observability",
+        "ru": "F09 Наблюдаемость"
+      },
+      "count": 119,
+      "color": "#ff8500"
+    },
+    {
+      "id": "F04",
+      "label": {
+        "en": "F04 Verified engineering",
+        "ru": "F04 Верифицируемая инженерия"
+      },
+      "count": 116,
+      "color": "#f72585"
+    },
+    {
+      "id": "F07",
+      "label": {
+        "en": "F07 Provider integration",
+        "ru": "F07 Интеграция провайдеров"
+      },
+      "count": 93,
+      "color": "#ffd60a"
+    },
+    {
+      "id": "F01",
+      "label": {
+        "en": "F01 Safe autonomy",
+        "ru": "F01 Безопасное автономное исполнение"
+      },
+      "count": 87,
+      "color": "#7b2cbf"
+    },
+    {
+      "id": "F08",
+      "label": {
+        "en": "F08 Context and resources",
+        "ru": "F08 Контекст и ресурсы"
+      },
+      "count": 75,
+      "color": "#2dc653"
+    },
+    {
+      "id": "F06",
+      "label": {
+        "en": "F06 Truthful UX",
+        "ru": "F06 Достоверный пользовательский опыт"
+      },
+      "count": 58,
+      "color": "#06d6a0"
+    },
+    {
+      "id": "F15",
+      "label": {
+        "en": "F15 Build and distribution",
+        "ru": "F15 Сборка и дистрибуция"
+      },
+      "count": 31,
+      "color": "#adb5bd"
+    },
+    {
+      "id": "F10",
+      "label": {
+        "en": "F10 MCP infrastructure",
+        "ru": "F10 Инфраструктура MCP"
+      },
+      "count": 20,
+      "color": "#495057"
+    },
+    {
+      "id": "F17",
+      "label": {
+        "en": "F17 General maintenance",
+        "ru": "F17 Общая поддержка"
+      },
+      "count": 10,
+      "color": "#6c757d"
+    },
+    {
+      "id": "F12",
+      "label": {
+        "en": "F12 Evaluation and economics",
+        "ru": "F12 Оценка и экономика"
+      },
+      "count": 10,
+      "color": "#b5179e"
+    },
+    {
+      "id": "F16",
+      "label": {
+        "en": "F16 Upstream integration",
+        "ru": "F16 Интеграция с upstream"
+      },
+      "count": 8,
+      "color": "#00b4d8"
+    },
+    {
+      "id": "F11",
+      "label": {
+        "en": "F11 Agentic memory",
+        "ru": "F11 Память агента"
+      },
+      "count": 8,
+      "color": "#3a0ca3"
+    },
+    {
+      "id": "F00",
+      "label": {
+        "en": "F00 Unresolved",
+        "ru": "F00 Не определено"
+      },
+      "count": 4,
+      "color": "#f8961e"
+    },
+    {
+      "id": "F14",
+      "label": {
+        "en": "F14 Dogfood infrastructure",
+        "ru": "F14 Инфраструктура догфуда"
+      },
+      "count": 2,
+      "color": "#90be6d"
+    }
+  ],
+  "grouping": [],
+  "display_segments": [
+    {
+      "id": "F13",
+      "label": {
+        "en": "F13 Factory methodology",
+        "ru": "F13 Методология Factory"
+      },
+      "count": 153,
+      "color": "#4cc9f0"
+    },
+    {
+      "id": "F03",
+      "label": {
+        "en": "F03 Execution governance",
+        "ru": "F03 Управление исполнением"
+      },
+      "count": 147,
+      "color": "#9d4edd"
+    },
+    {
+      "id": "F05",
+      "label": {
+        "en": "F05 Asynchronous continuity",
+        "ru": "F05 Асинхронная непрерывность"
+      },
+      "count": 146,
+      "color": "#4361ee"
+    },
+    {
+      "id": "F02",
+      "label": {
+        "en": "F02 Deterministic runtime",
+        "ru": "F02 Детерминированная среда исполнения"
+      },
+      "count": 134,
+      "color": "#4895ef"
+    },
+    {
+      "id": "F09",
+      "label": {
+        "en": "F09 Observability",
+        "ru": "F09 Наблюдаемость"
+      },
+      "count": 119,
+      "color": "#ff8500"
+    },
+    {
+      "id": "F04",
+      "label": {
+        "en": "F04 Verified engineering",
+        "ru": "F04 Верифицируемая инженерия"
+      },
+      "count": 116,
+      "color": "#f72585"
+    },
+    {
+      "id": "F07",
+      "label": {
+        "en": "F07 Provider integration",
+        "ru": "F07 Интеграция провайдеров"
+      },
+      "count": 93,
+      "color": "#ffd60a"
+    },
+    {
+      "id": "F01",
+      "label": {
+        "en": "F01 Safe autonomy",
+        "ru": "F01 Безопасное автономное исполнение"
+      },
+      "count": 87,
+      "color": "#7b2cbf"
+    },
+    {
+      "id": "F08",
+      "label": {
+        "en": "F08 Context and resources",
+        "ru": "F08 Контекст и ресурсы"
+      },
+      "count": 75,
+      "color": "#2dc653"
+    },
+    {
+      "id": "F06",
+      "label": {
+        "en": "F06 Truthful UX",
+        "ru": "F06 Достоверный пользовательский опыт"
+      },
+      "count": 58,
+      "color": "#06d6a0"
+    },
+    {
+      "id": "F15",
+      "label": {
+        "en": "F15 Build and distribution",
+        "ru": "F15 Сборка и дистрибуция"
+      },
+      "count": 31,
+      "color": "#adb5bd"
+    },
+    {
+      "id": "F10",
+      "label": {
+        "en": "F10 MCP infrastructure",
+        "ru": "F10 Инфраструктура MCP"
+      },
+      "count": 20,
+      "color": "#495057"
+    },
+    {
+      "id": "F17",
+      "label": {
+        "en": "F17 General maintenance",
+        "ru": "F17 Общая поддержка"
+      },
+      "count": 10,
+      "color": "#6c757d"
+    },
+    {
+      "id": "F12",
+      "label": {
+        "en": "F12 Evaluation and economics",
+        "ru": "F12 Оценка и экономика"
+      },
+      "count": 10,
+      "color": "#b5179e"
+    },
+    {
+      "id": "F16",
+      "label": {
+        "en": "F16 Upstream integration",
+        "ru": "F16 Интеграция с upstream"
+      },
+      "count": 8,
+      "color": "#00b4d8"
+    },
+    {
+      "id": "F11",
+      "label": {
+        "en": "F11 Agentic memory",
+        "ru": "F11 Память агента"
+      },
+      "count": 8,
+      "color": "#3a0ca3"
+    },
+    {
+      "id": "F00",
+      "label": {
+        "en": "F00 Unresolved",
+        "ru": "F00 Не определено"
+      },
+      "count": 4,
+      "color": "#f8961e"
+    },
+    {
+      "id": "F14",
+      "label": {
+        "en": "F14 Dogfood infrastructure",
+        "ru": "F14 Инфраструктура догфуда"
+      },
+      "count": 2,
+      "color": "#90be6d"
+    }
+  ],
+  "groups": [],
+  "labels": {
+    "en": "Production-changing commits by feature family",
+    "ru": "Коммиты с изменениями продуктового кода по направлениям"
+  }
+}

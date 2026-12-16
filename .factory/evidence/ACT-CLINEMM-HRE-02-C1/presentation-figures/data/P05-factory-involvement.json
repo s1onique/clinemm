@@ -1,0 +1,109 @@
+{
+  "figure_id": "P05-factory-involvement",
+  "chart": "HBAR",
+  "composition": "NOT_COMPOSITION",
+  "population_id": "FORK_EXCLUSIVE",
+  "denominator": 3027,
+  "source": "HRE-01 census category_files + purpose_primary",
+  "identity": "HRE-01 census 48c6b9c0 / HRE-02 attribution",
+  "segments": [
+    {
+      "id": "FULL_POPULATION_PRIMARY_PURPOSE_PROCESS",
+      "label": {
+        "en": "Purpose PROCESS (all 4,193)",
+        "ru": "Цель PROCESS (все 4 193)"
+      },
+      "count": 204,
+      "color": "#6c757d"
+    },
+    {
+      "id": "FORK_PRIMARY_PURPOSE_PROCESS",
+      "label": {
+        "en": "Purpose PROCESS (fork)",
+        "ru": "Цель PROCESS (форк)"
+      },
+      "count": 190,
+      "color": "#4cc9f0"
+    },
+    {
+      "id": "FORK_FACTORY_EVIDENCE_CATEGORY_TOUCHED",
+      "label": {
+        "en": "Factory evidence category",
+        "ru": "Категория Factory evidence"
+      },
+      "count": 915,
+      "color": "#4895ef"
+    },
+    {
+      "id": "FORK_FACTORY_PROCESS_CATEGORY_TOUCHED",
+      "label": {
+        "en": "Factory process category",
+        "ru": "Категория Factory process"
+      },
+      "count": 1692,
+      "color": "#4361ee"
+    },
+    {
+      "id": "FORK_PROCESS_CHANGED_FLAG",
+      "label": {
+        "en": "Process-changed flag (broadest)",
+        "ru": "Флаг процессов (самый широкий)"
+      },
+      "count": 1819,
+      "color": "#f72585"
+    }
+  ],
+  "grouping": [],
+  "display_segments": [
+    {
+      "id": "FULL_POPULATION_PRIMARY_PURPOSE_PROCESS",
+      "label": {
+        "en": "Purpose PROCESS (all 4,193)",
+        "ru": "Цель PROCESS (все 4 193)"
+      },
+      "count": 204,
+      "color": "#6c757d"
+    },
+    {
+      "id": "FORK_PRIMARY_PURPOSE_PROCESS",
+      "label": {
+        "en": "Purpose PROCESS (fork)",
+        "ru": "Цель PROCESS (форк)"
+      },
+      "count": 190,
+      "color": "#4cc9f0"
+    },
+    {
+      "id": "FORK_FACTORY_EVIDENCE_CATEGORY_TOUCHED",
+      "label": {
+        "en": "Factory evidence category",
+        "ru": "Категория Factory evidence"
+      },
+      "count": 915,
+      "color": "#4895ef"
+    },
+    {
+      "id": "FORK_FACTORY_PROCESS_CATEGORY_TOUCHED",
+      "label": {
+        "en": "Factory process category",
+        "ru": "Категория Factory process"
+      },
+      "count": 1692,
+      "color": "#4361ee"
+    },
+    {
+      "id": "FORK_PROCESS_CHANGED_FLAG",
+      "label": {
+        "en": "Process-changed flag (broadest)",
+        "ru": "Флаг процессов (самый широкий)"
+      },
+      "count": 1819,
+      "color": "#f72585"
+    }
+  ],
+  "groups": [],
+  "labels": {
+    "en": "Factory involvement: five different measurements",
+    "ru": "Вовлечённость Factory: пять разных измерений"
+  }
+}

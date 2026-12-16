@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" font-family="DejaVu Sans, Verdana, Arial, Helvetica, sans-serif" data-figure-id="P18-capability-overview" data-locale="ru" data-denominator="40" data-population="CATALOGUED_CAPABILITY_IDENTITIES">
+<rect x="0" y="0" width="1280" height="720" fill="#0b0f14"/>
+<text x="64" y="72" font-size="32" fill="#e8eef6">Каталогизированные идентичности по направлениям</text>
+<text x="64" y="104" font-size="17" fill="#93a4b8">Только структурная инвентаризация — живая активация не наблюдалась</text>
+<line x1="64" y1="124" x2="1216" y2="124" stroke="#1f2b38"/>
+<text x="64" y="194" font-size="15" fill="#e8eef6">F03 Управление исполнением</text>
+<rect x="420" y="174" width="650" height="20" fill="#18222e"/>
+<rect x="420" y="174" width="650.0" height="20" fill="#4cc9f0" data-segment-id="F03" data-count="10"/>
+<text x="1082" y="194" font-size="15" fill="#e8eef6">10</text>
+<text x="1216" y="194" font-size="15" fill="#93a4b8" text-anchor="end">25.0%</text>
+<text x="64" y="228" font-size="15" fill="#e8eef6">F02 Детерминированная среда исполнения</text>
+<rect x="420" y="208" width="650" height="20" fill="#18222e"/>
+<rect x="420" y="208" width="390.0" height="20" fill="#4895ef" data-segment-id="F02" data-count="6"/>
+<text x="1082" y="228" font-size="15" fill="#e8eef6">6</text>
+<text x="1216" y="228" font-size="15" fill="#93a4b8" text-anchor="end">15.0%</text>
+<text x="64" y="262" font-size="15" fill="#e8eef6">F04 Верифицируемая инженерия</text>
+<rect x="420" y="242" width="650" height="20" fill="#18222e"/>
+<rect x="420" y="242" width="325.0" height="20" fill="#4361ee" data-segment-id="F04" data-count="5"/>
+<text x="1082" y="262" font-size="15" fill="#e8eef6">5</text>
+<text x="1216" y="262" font-size="15" fill="#93a4b8" text-anchor="end">12.5%</text>
+<text x="64" y="296" font-size="15" fill="#e8eef6">F05 Асинхронная непрерывность</text>
+<rect x="420" y="276" width="650" height="20" fill="#18222e"/>
+<rect x="420" y="276" width="260.0" height="20" fill="#7b2cbf" data-segment-id="F05" data-count="4"/>
+<text x="1082" y="296" font-size="15" fill="#e8eef6">4</text>
+<text x="1216" y="296" font-size="15" fill="#93a4b8" text-anchor="end">10.0%</text>
+<text x="64" y="330" font-size="15" fill="#e8eef6">F06 Достоверный пользовательский опыт</text>
+<rect x="420" y="310" width="650" height="20" fill="#18222e"/>
+<rect x="420" y="310" width="195.0" height="20" fill="#9d4edd" data-segment-id="F06" data-count="3"/>
+<text x="1082" y="330" font-size="15" fill="#e8eef6">3</text>
+<text x="1216" y="330" font-size="15" fill="#93a4b8" text-anchor="end">7.5%</text>
+<text x="64" y="364" font-size="15" fill="#e8eef6">F01 Безопасное автономное исполнение</text>
+<rect x="420" y="344" width="650" height="20" fill="#18222e"/>
+<rect x="420" y="344" width="130.0" height="20" fill="#f72585" data-segment-id="F01" data-count="2"/>
+<text x="1082" y="364" font-size="15" fill="#e8eef6">2</text>
+<text x="1216" y="364" font-size="15" fill="#93a4b8" text-anchor="end">5.0%</text>
+<text x="64" y="398" font-size="15" fill="#e8eef6">F09 Наблюдаемость</text>
+<rect x="420" y="378" width="650" height="20" fill="#18222e"/>
+<rect x="420" y="378" width="130.0" height="20" fill="#ff8500" data-segment-id="F09" data-count="2"/>
+<text x="1082" y="398" font-size="15" fill="#e8eef6">2</text>
+<text x="1216" y="398" font-size="15" fill="#93a4b8" text-anchor="end">5.0%</text>
+<text x="64" y="432" font-size="15" fill="#e8eef6">F14 Инфраструктура догфуда</text>
+<rect x="420" y="412" width="650" height="20" fill="#18222e"/>
+<rect x="420" y="412" width="130.0" height="20" fill="#ffd60a" data-segment-id="F14" data-count="2"/>
+<text x="1082" y="432" font-size="15" fill="#e8eef6">2</text>
+<text x="1216" y="432" font-size="15" fill="#93a4b8" text-anchor="end">5.0%</text>
+<text x="64" y="466" font-size="15" fill="#e8eef6">F13 Методология Factory</text>
+<rect x="420" y="446" width="650" height="20" fill="#18222e"/>
+<rect x="420" y="446" width="130.0" height="20" fill="#2dc653" data-segment-id="F13" data-count="2"/>
+<text x="1082" y="466" font-size="15" fill="#e8eef6">2</text>
+<text x="1216" y="466" font-size="15" fill="#93a4b8" text-anchor="end">5.0%</text>
+<text x="64" y="500" font-size="15" fill="#e8eef6">F08 Контекст и ресурсы</text>
+<rect x="420" y="480" width="650" height="20" fill="#18222e"/>
+<rect x="420" y="480" width="65.0" height="20" fill="#06d6a0" data-segment-id="F08" data-count="1"/>
+<text x="1082" y="500" font-size="15" fill="#e8eef6">1</text>
+<text x="1216" y="500" font-size="15" fill="#93a4b8" text-anchor="end">2.5%</text>
+<text x="64" y="534" font-size="15" fill="#e8eef6">F11 Память агента</text>
+<rect x="420" y="514" width="650" height="20" fill="#18222e"/>
+<rect x="420" y="514" width="65.0" height="20" fill="#00b4d8" data-segment-id="F11" data-count="1"/>
+<text x="1082" y="534" font-size="15" fill="#e8eef6">1</text>
+<text x="1216" y="534" font-size="15" fill="#93a4b8" text-anchor="end">2.5%</text>
+<text x="64" y="568" font-size="15" fill="#e8eef6">F12 Оценка и экономика</text>
+<rect x="420" y="548" width="650" height="20" fill="#18222e"/>
+<rect x="420" y="548" width="65.0" height="20" fill="#adb5bd" data-segment-id="F12" data-count="1"/>
+<text x="1082" y="568" font-size="15" fill="#e8eef6">1</text>
+<text x="1216" y="568" font-size="15" fill="#93a4b8" text-anchor="end">2.5%</text>
+<text x="64" y="602" font-size="15" fill="#e8eef6">F10 Инфраструктура MCP</text>
+<rect x="420" y="582" width="650" height="20" fill="#18222e"/>
+<rect x="420" y="582" width="65.0" height="20" fill="#6c757d" data-segment-id="F10" data-count="1"/>
+<text x="1082" y="602" font-size="15" fill="#e8eef6">1</text>
+<text x="1216" y="602" font-size="15" fill="#93a4b8" text-anchor="end">2.5%</text>
+<line x1="64" y1="634" x2="1216" y2="634" stroke="#1f2b38"/>
+<text x="64" y="660" font-size="12" fill="#93a4b8">Источник: HRE-02 feature-catalogue.jsonl PARENT_FEATURE_FAMILY · Знаменатель: 40 · Историческая идентичность: HRE-01 census 48c6b9c0 / HRE-02 attribu…</text>
+<text x="64" y="680" font-size="12" fill="#93a4b8">Идентичности — каталогизированные возможности и инициативы; поставка не утверждается.</text>
+</svg>

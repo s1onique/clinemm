@@ -1,0 +1,7 @@
+epoch,label,milestone,start_day,end_day_exclusive,inclusivity,days,all_post_baseline_commits,fork_exclusive_commits,shared_commits,fork_production_changing_commits,fork_commits_per_day,all_commits_per_day,fork_production_per_day,fork_share,reported_fork_commits,reported_fork_commits_per_day
+EPOCH-1,Foundation and factory establishment,SEATBELT,2026-07-17,2026-08-17,"HALF_OPEN_[start,next_milestone_start)",31,583,147,436,37,4.7419,18.8065,1.1935,0.2521,583,18.806
+EPOCH-2,From first ELM attribution,ELM,2026-08-17,2026-10-09,"HALF_OPEN_[start,next_milestone_start)",53,2105,1533,572,523,28.9245,39.717,9.8679,0.7283,2105,39.717
+EPOCH-3,From first FEM_FELT attribution,FEM_FELT,2026-10-09,2026-11-28,"HALF_OPEN_[start,next_milestone_start)",50,680,522,158,255,10.44,13.6,5.1,0.7676,680,13.6
+EPOCH-4,From first TWL attribution,TWL,2026-11-28,2026-12-05,"HALF_OPEN_[start,next_milestone_start)",7,279,279,0,100,39.8571,39.8571,14.2857,1,279,39.857
+EPOCH-5,From first APPVERIF attribution,APPVERIF,2026-12-05,2026-12-12,"HALF_OPEN_[start,next_milestone_start)",7,317,317,0,195,45.2857,45.2857,27.8571,1,317,45.286
+EPOCH-6,From first VERIFICATION_ARCH attribution,VERIFICATION_ARCH,2026-12-12,2026-12-17,"HALF_OPEN_[start,capture_day+1)",5,229,229,0,111,45.8,45.8,22.2,1,229,45.8

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" font-family="DejaVu Sans, Verdana, Arial, Helvetica, sans-serif" data-figure-id="P08-architectural-epochs" data-locale="en" data-denominator="3027" data-population="FORK_EXCLUSIVE">
+<rect x="0" y="0" width="1280" height="720" fill="#0b0f14"/>
+<text x="64" y="72" font-size="32" fill="#e8eef6">Architectural epochs on a corrected population</text>
+<text x="64" y="104" font-size="17" fill="#93a4b8">Fork-exclusive commits, not the whole post-baseline history</text>
+<line x1="64" y1="124" x2="1216" y2="124" stroke="#1f2b38"/>
+<rect x="64" y="142" width="11" height="11" fill="#6c757d"/>
+<text x="81" y="152" font-size="13" fill="#93a4b8">All post-baseline</text>
+<rect x="226" y="142" width="11" height="11" fill="#4cc9f0"/>
+<text x="243" y="152" font-size="13" fill="#93a4b8">Fork-exclusive</text>
+<rect x="367" y="142" width="11" height="11" fill="#7b2cbf"/>
+<text x="384" y="152" font-size="13" fill="#93a4b8">Production-changing</text>
+<text x="64" y="213" font-size="14" fill="#e8eef6">EPOCH-1 fork 147/583</text>
+<rect x="500" y="182" width="620" height="13" fill="#18222e"/>
+<rect x="500" y="182" width="171.7" height="13" fill="#6c757d" data-series-id="ALL" data-count="583"/>
+<text x="1130" y="191" font-size="13" fill="#e8eef6">583</text>
+<rect x="500" y="199" width="620" height="13" fill="#18222e"/>
+<rect x="500" y="199" width="43.3" height="13" fill="#4cc9f0" data-series-id="FORK" data-count="147"/>
+<text x="1130" y="208" font-size="13" fill="#e8eef6">147</text>
+<rect x="500" y="216" width="620" height="13" fill="#18222e"/>
+<rect x="500" y="216" width="10.9" height="13" fill="#7b2cbf" data-series-id="PRODUCTION" data-count="37"/>
+<text x="1130" y="225" font-size="13" fill="#e8eef6">37</text>
+<text x="64" y="279" font-size="14" fill="#e8eef6">EPOCH-2 fork 1533/2105</text>
+<rect x="500" y="248" width="620" height="13" fill="#18222e"/>
+<rect x="500" y="248" width="620.0" height="13" fill="#6c757d" data-series-id="ALL" data-count="2105"/>
+<text x="1130" y="257" font-size="13" fill="#e8eef6">2105</text>
+<rect x="500" y="265" width="620" height="13" fill="#18222e"/>
+<rect x="500" y="265" width="451.5" height="13" fill="#4cc9f0" data-series-id="FORK" data-count="1533"/>
+<text x="1130" y="274" font-size="13" fill="#e8eef6">1533</text>
+<rect x="500" y="282" width="620" height="13" fill="#18222e"/>
+<rect x="500" y="282" width="154.0" height="13" fill="#7b2cbf" data-series-id="PRODUCTION" data-count="523"/>
+<text x="1130" y="291" font-size="13" fill="#e8eef6">523</text>
+<text x="64" y="345" font-size="14" fill="#e8eef6">EPOCH-3 fork 522/680</text>
+<rect x="500" y="314" width="620" height="13" fill="#18222e"/>
+<rect x="500" y="314" width="200.3" height="13" fill="#6c757d" data-series-id="ALL" data-count="680"/>
+<text x="1130" y="323" font-size="13" fill="#e8eef6">680</text>
+<rect x="500" y="331" width="620" height="13" fill="#18222e"/>
+<rect x="500" y="331" width="153.7" height="13" fill="#4cc9f0" data-series-id="FORK" data-count="522"/>
+<text x="1130" y="340" font-size="13" fill="#e8eef6">522</text>
+<rect x="500" y="348" width="620" height="13" fill="#18222e"/>
+<rect x="500" y="348" width="75.1" height="13" fill="#7b2cbf" data-series-id="PRODUCTION" data-count="255"/>
+<text x="1130" y="357" font-size="13" fill="#e8eef6">255</text>
+<text x="64" y="411" font-size="14" fill="#e8eef6">EPOCH-4 fork 279/279</text>
+<rect x="500" y="380" width="620" height="13" fill="#18222e"/>
+<rect x="500" y="380" width="82.2" height="13" fill="#6c757d" data-series-id="ALL" data-count="279"/>
+<text x="1130" y="389" font-size="13" fill="#e8eef6">279</text>
+<rect x="500" y="397" width="620" height="13" fill="#18222e"/>
+<rect x="500" y="397" width="82.2" height="13" fill="#4cc9f0" data-series-id="FORK" data-count="279"/>
+<text x="1130" y="406" font-size="13" fill="#e8eef6">279</text>
+<rect x="500" y="414" width="620" height="13" fill="#18222e"/>
+<rect x="500" y="414" width="29.5" height="13" fill="#7b2cbf" data-series-id="PRODUCTION" data-count="100"/>
+<text x="1130" y="423" font-size="13" fill="#e8eef6">100</text>
+<text x="64" y="477" font-size="14" fill="#e8eef6">EPOCH-5 fork 317/317</text>
+<rect x="500" y="446" width="620" height="13" fill="#18222e"/>
+<rect x="500" y="446" width="93.4" height="13" fill="#6c757d" data-series-id="ALL" data-count="317"/>
+<text x="1130" y="455" font-size="13" fill="#e8eef6">317</text>
+<rect x="500" y="463" width="620" height="13" fill="#18222e"/>
+<rect x="500" y="463" width="93.4" height="13" fill="#4cc9f0" data-series-id="FORK" data-count="317"/>
+<text x="1130" y="472" font-size="13" fill="#e8eef6">317</text>
+<rect x="500" y="480" width="620" height="13" fill="#18222e"/>
+<rect x="500" y="480" width="57.4" height="13" fill="#7b2cbf" data-series-id="PRODUCTION" data-count="195"/>
+<text x="1130" y="489" font-size="13" fill="#e8eef6">195</text>
+<text x="64" y="543" font-size="14" fill="#e8eef6">EPOCH-6 fork 229/229</text>
+<rect x="500" y="512" width="620" height="13" fill="#18222e"/>
+<rect x="500" y="512" width="67.4" height="13" fill="#6c757d" data-series-id="ALL" data-count="229"/>
+<text x="1130" y="521" font-size="13" fill="#e8eef6">229</text>
+<rect x="500" y="529" width="620" height="13" fill="#18222e"/>
+<rect x="500" y="529" width="67.4" height="13" fill="#4cc9f0" data-series-id="FORK" data-count="229"/>
+<text x="1130" y="538" font-size="13" fill="#e8eef6">229</text>
+<rect x="500" y="546" width="620" height="13" fill="#18222e"/>
+<rect x="500" y="546" width="32.7" height="13" fill="#7b2cbf" data-series-id="PRODUCTION" data-count="111"/>
+<text x="1130" y="555" font-size="13" fill="#e8eef6">111</text>
+<line x1="64" y1="634" x2="1216" y2="634" stroke="#1f2b38"/>
+<text x="64" y="660" font-size="12" fill="#93a4b8">Source: HRE-01 census over milestone boundaries · Denominator: 3027 · Historical identity: HRE-01 census 48c6b9c0 / HRE-02 attribution</text>
+<text x="64" y="680" font-size="12" fill="#93a4b8">Epoch totals reconcile: 4,193 = 3,027 + 1,166; production-changing 1,221.</text>
+</svg>

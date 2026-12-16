@@ -1,0 +1,109 @@
+{
+  "figure_id": "P17-initiative-maturity",
+  "chart": "HBAR",
+  "composition": "EXCLUSIVE",
+  "population_id": "CATALOGUED_CAPABILITY_IDENTITIES",
+  "denominator": 40,
+  "source": "HRE-02 feature-catalogue.jsonl IMPLEMENTATION_STATUS",
+  "identity": "HRE-01 census 48c6b9c0 / HRE-02 attribution",
+  "segments": [
+    {
+      "id": "IMPLEMENTED",
+      "label": {
+        "en": "implemented (self-declared)",
+        "ru": "реализовано (по декларации)"
+      },
+      "count": 35,
+      "color": "#4cc9f0"
+    },
+    {
+      "id": "EXPERIMENTAL",
+      "label": {
+        "en": "experimental",
+        "ru": "экспериментально"
+      },
+      "count": 2,
+      "color": "#4895ef"
+    },
+    {
+      "id": "PARTIALLY_IMPLEMENTED",
+      "label": {
+        "en": "partially implemented",
+        "ru": "реализовано частично"
+      },
+      "count": 1,
+      "color": "#4361ee"
+    },
+    {
+      "id": "SUPERSEDED",
+      "label": {
+        "en": "superseded",
+        "ru": "заменено"
+      },
+      "count": 1,
+      "color": "#7b2cbf"
+    },
+    {
+      "id": "UNRESOLVED",
+      "label": {
+        "en": "unresolved",
+        "ru": "не определено"
+      },
+      "count": 1,
+      "color": "#9d4edd"
+    }
+  ],
+  "grouping": [],
+  "display_segments": [
+    {
+      "id": "IMPLEMENTED",
+      "label": {
+        "en": "implemented (self-declared)",
+        "ru": "реализовано (по декларации)"
+      },
+      "count": 35,
+      "color": "#4cc9f0"
+    },
+    {
+      "id": "EXPERIMENTAL",
+      "label": {
+        "en": "experimental",
+        "ru": "экспериментально"
+      },
+      "count": 2,
+      "color": "#4895ef"
+    },
+    {
+      "id": "PARTIALLY_IMPLEMENTED",
+      "label": {
+        "en": "partially implemented",
+        "ru": "реализовано частично"
+      },
+      "count": 1,
+      "color": "#4361ee"
+    },
+    {
+      "id": "SUPERSEDED",
+      "label": {
+        "en": "superseded",
+        "ru": "заменено"
+      },
+      "count": 1,
+      "color": "#7b2cbf"
+    },
+    {
+      "id": "UNRESOLVED",
+      "label": {
+        "en": "unresolved",
+        "ru": "не определено"
+      },
+      "count": 1,
+      "color": "#9d4edd"
+    }
+  ],
+  "groups": [],
+  "labels": {
+    "en": "Catalogued capability and initiative maturity",
+    "ru": "Зрелость каталогизированных возможностей и инициатив"
+  }
+}

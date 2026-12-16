@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" font-family="DejaVu Sans, Verdana, Arial, Helvetica, sans-serif" data-figure-id="P09-epoch-fork-share" data-locale="en" data-denominator="3027" data-population="FORK_EXCLUSIVE">
+<rect x="0" y="0" width="1280" height="720" fill="#0b0f14"/>
+<text x="64" y="72" font-size="32" fill="#e8eef6">Fork share by epoch</text>
+<text x="64" y="104" font-size="17" fill="#93a4b8">Why epoch activity ratios are confounded by the shared/fork mix</text>
+<line x1="64" y1="124" x2="1216" y2="124" stroke="#1f2b38"/>
+<text x="64" y="194" font-size="15" fill="#e8eef6">EPOCH-1 fork 147/583</text>
+<rect x="420" y="174" width="650" height="20" fill="#18222e"/>
+<rect x="420" y="174" width="62.3" height="20" fill="#4cc9f0" data-segment-id="EPOCH-1" data-count="147"/>
+<text x="1082" y="194" font-size="15" fill="#e8eef6">147</text>
+<text x="1216" y="194" font-size="15" fill="#93a4b8" text-anchor="end">4.9%</text>
+<text x="64" y="228" font-size="15" fill="#e8eef6">EPOCH-2 fork 1533/2105</text>
+<rect x="420" y="208" width="650" height="20" fill="#18222e"/>
+<rect x="420" y="208" width="650.0" height="20" fill="#4895ef" data-segment-id="EPOCH-2" data-count="1533"/>
+<text x="1082" y="228" font-size="15" fill="#e8eef6">1533</text>
+<text x="1216" y="228" font-size="15" fill="#93a4b8" text-anchor="end">50.6%</text>
+<text x="64" y="262" font-size="15" fill="#e8eef6">EPOCH-3 fork 522/680</text>
+<rect x="420" y="242" width="650" height="20" fill="#18222e"/>
+<rect x="420" y="242" width="221.3" height="20" fill="#4361ee" data-segment-id="EPOCH-3" data-count="522"/>
+<text x="1082" y="262" font-size="15" fill="#e8eef6">522</text>
+<text x="1216" y="262" font-size="15" fill="#93a4b8" text-anchor="end">17.2%</text>
+<text x="64" y="296" font-size="15" fill="#e8eef6">EPOCH-4 fork 279/279</text>
+<rect x="420" y="276" width="650" height="20" fill="#18222e"/>
+<rect x="420" y="276" width="118.3" height="20" fill="#7b2cbf" data-segment-id="EPOCH-4" data-count="279"/>
+<text x="1082" y="296" font-size="15" fill="#e8eef6">279</text>
+<text x="1216" y="296" font-size="15" fill="#93a4b8" text-anchor="end">9.2%</text>
+<text x="64" y="330" font-size="15" fill="#e8eef6">EPOCH-5 fork 317/317</text>
+<rect x="420" y="310" width="650" height="20" fill="#18222e"/>
+<rect x="420" y="310" width="134.4" height="20" fill="#9d4edd" data-segment-id="EPOCH-5" data-count="317"/>
+<text x="1082" y="330" font-size="15" fill="#e8eef6">317</text>
+<text x="1216" y="330" font-size="15" fill="#93a4b8" text-anchor="end">10.5%</text>
+<text x="64" y="364" font-size="15" fill="#e8eef6">EPOCH-6 fork 229/229</text>
+<rect x="420" y="344" width="650" height="20" fill="#18222e"/>
+<rect x="420" y="344" width="97.1" height="20" fill="#f72585" data-segment-id="EPOCH-6" data-count="229"/>
+<text x="1082" y="364" font-size="15" fill="#e8eef6">229</text>
+<text x="1216" y="364" font-size="15" fill="#93a4b8" text-anchor="end">7.6%</text>
+<line x1="64" y1="634" x2="1216" y2="634" stroke="#1f2b38"/>
+<text x="64" y="660" font-size="12" fill="#93a4b8">Source: HRE-01 census origin field · Denominator: 3027 · Historical identity: HRE-01 census 48c6b9c0 / HRE-02 attribution</text>
+<text x="64" y="680" font-size="12" fill="#93a4b8">Fork-exclusive counts only; every epoch is half-open [start, next milestone start).</text>
+</svg>

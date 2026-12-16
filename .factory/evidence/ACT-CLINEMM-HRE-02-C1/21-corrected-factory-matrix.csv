@@ -1,0 +1,9 @@
+factory_process_category_touched,primary_purpose_process,production_changed,fork_commits,denominator_fork_exclusive,share_of_fork_population
+true,true,true,1,3027,0.00033
+true,true,false,145,3027,0.047902
+true,false,true,526,3027,0.173769
+true,false,false,1020,3027,0.336967
+false,true,true,6,3027,0.001982
+false,true,false,38,3027,0.012554
+false,false,true,688,3027,0.227288
+false,false,false,603,3027,0.199207

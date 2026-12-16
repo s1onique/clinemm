@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" font-family="DejaVu Sans, Verdana, Arial, Helvetica, sans-serif" data-figure-id="P15-feature-investment" data-locale="en" data-denominator="3027" data-population="FORK_EXCLUSIVE">
+<rect x="0" y="0" width="1280" height="720" fill="#0b0f14"/>
+<text x="64" y="72" font-size="32" fill="#e8eef6">Where did we invest 3,027 commits?</text>
+<text x="64" y="104" font-size="17" fill="#93a4b8">Provisional rule-based attribution of fork-exclusive historical commits</text>
+<line x1="64" y1="124" x2="1216" y2="124" stroke="#1f2b38"/>
+<polygon points="330.00,205.00 340.98,205.34 351.92,206.38 362.77,208.10 373.49,210.49 384.04,213.55 394.38,217.27 404.47,221.63 414.26,226.62 423.71,232.21 432.80,238.38 441.49,245.11 449.73,252.37 457.50,260.14 464.77,268.37 471.51,277.05 477.70,286.13 483.29,295.58 488.29,305.37 492.66,315.45 496.39,325.78 425.08,349.02 422.95,343.11 420.45,337.35 417.60,331.76 414.40,326.36 410.87,321.17 407.01,316.21 402.86,311.51 398.42,307.07 393.71,302.92 388.74,299.07 383.55,295.55 378.15,292.35 372.55,289.50 366.79,287.01 360.88,284.89 354.85,283.14 348.73,281.77 342.53,280.79 336.27,280.20 330.00,280.00" fill="#4cc9f0" data-segment-id="F13" data-count="605"/>
+<polygon points="496.39,325.78 499.49,336.44 501.91,347.28 503.64,358.25 504.67,369.30 505.00,380.40 504.62,391.50 503.54,402.55 501.76,413.51 499.29,424.33 496.14,434.98 492.32,445.41 487.84,455.57 482.73,465.42 477.01,474.94 414.01,434.25 417.28,428.81 420.20,423.18 422.75,417.37 424.94,411.42 426.74,405.33 428.15,399.15 429.17,392.89 429.78,386.57 430.00,380.23 429.81,373.89 429.22,367.57 428.24,361.30 426.85,355.11 425.08,349.02" fill="#4895ef" data-segment-id="F02" data-count="428"/>
+<polygon points="477.01,474.94 470.93,483.74 464.33,492.16 457.23,500.16 449.65,507.71 441.62,514.78 433.18,521.35 424.35,527.39 415.17,532.88 405.67,537.80 395.88,542.12 385.85,545.85 361.92,474.77 367.65,472.64 373.24,470.17 378.67,467.36 383.91,464.22 388.96,460.77 393.78,457.02 398.37,452.98 402.70,448.66 406.76,444.09 410.53,439.28 414.01,434.25" fill="#4361ee" data-segment-id="F05" data-count="324"/>
+<polygon points="385.85,545.85 376.09,548.82 366.16,551.22 356.12,553.04 345.98,554.27 335.79,554.90 325.58,554.94 315.39,554.39 305.24,553.24 295.18,551.50 310.10,478.00 315.85,478.99 321.65,479.65 327.47,479.97 333.31,479.95 339.13,479.58 344.92,478.88 350.66,477.84 356.34,476.47 361.92,474.77" fill="#7b2cbf" data-segment-id="F01" data-count="253"/>
+<polygon points="295.18,551.50 284.14,548.88 273.29,545.56 262.67,541.53 252.35,536.83 242.34,531.46 232.71,525.46 223.48,518.85 214.71,511.65 264.12,455.23 269.13,459.34 274.41,463.12 279.91,466.55 285.63,469.62 291.53,472.30 297.59,474.60 303.79,476.50 310.10,478.00" fill="#9d4edd" data-segment-id="F03" data-count="250"/>
+<polygon points="214.71,511.65 206.96,504.45 199.67,496.79 192.85,488.70 186.54,480.21 180.74,471.36 175.50,462.18 170.81,452.69 166.71,442.94 236.69,415.97 239.04,421.54 241.71,426.96 244.71,432.21 248.02,437.27 251.63,442.11 255.53,446.74 259.69,451.11 264.12,455.23" fill="#f72585" data-segment-id="F04" data-count="233"/>
+<polygon points="166.71,442.94 162.95,432.14 159.90,421.11 157.58,409.91 155.99,398.58 155.15,387.17 155.05,375.73 230.03,377.56 230.08,384.10 230.57,390.62 231.47,397.09 232.80,403.49 234.54,409.79 236.69,415.97" fill="#ff8500" data-segment-id="F09" data-count="189"/>
+<polygon points="155.05,375.73 155.59,365.70 156.69,355.71 158.37,345.80 160.62,336.01 163.42,326.36 166.78,316.89 236.73,343.94 234.81,349.35 233.21,354.86 231.93,360.46 230.97,366.12 230.33,371.83 230.03,377.56" fill="#ffd60a" data-segment-id="F07" data-count="166"/>
+<polygon points="166.78,316.89 170.64,307.68 175.03,298.70 179.92,290.00 185.30,281.58 191.15,273.48 197.45,265.74 254.26,314.71 250.66,319.13 247.31,323.76 244.24,328.57 241.45,333.55 238.94,338.67 236.73,343.94" fill="#2dc653" data-segment-id="F08" data-count="165"/>
+<polygon points="197.45,265.74 204.31,258.23 211.60,251.14 219.28,244.48 227.34,238.27 271.34,299.01 266.73,302.56 262.34,306.36 258.18,310.42 254.26,314.71" fill="#06d6a0" data-segment-id="F06" data-count="112"/>
+<polygon points="227.34,238.27 234.76,233.19 242.42,228.49 250.32,224.19 258.42,220.31 289.10,288.75 284.47,290.97 279.96,293.42 275.58,296.11 271.34,299.01" fill="#00b4d8" data-segment-id="F16" data-count="99"/>
+<polygon points="258.42,220.31 266.69,216.85 275.12,213.83 283.70,211.24 303.54,283.56 298.64,285.04 293.82,286.77 289.10,288.75" fill="#adb5bd" data-segment-id="F15" data-count="74"/>
+<polygon points="283.70,211.24 291.10,209.38 298.57,207.85 312.04,281.63 307.77,282.50 303.54,283.56" fill="#6c757d" data-segment-id="F17" data-count="42"/>
+<polygon points="298.57,207.85 305.92,206.66 313.32,205.80 320.47,280.46 316.24,280.95 312.04,281.63" fill="#495057" data-segment-id="F10" data-count="41"/>
+<polygon points="313.32,205.80 320.74,205.25 328.18,205.01 328.96,280.01 324.71,280.14 320.47,280.46" fill="#adb5bd" data-segment-id="OTHER_SMALL" data-count="41"/>
+<polygon points="328.18,205.01 329.09,205.00 330.00,205.00 330.00,280.00 329.48,280.00 328.96,280.01" fill="#f8961e" data-segment-id="F00" data-count="5"/>
+<text x="330" y="376" font-size="30" fill="#e8eef6" text-anchor="middle">3027</text>
+<text x="330" y="404" font-size="14" fill="#93a4b8" text-anchor="middle">commits</text>
+<rect x="600" y="189" width="12" height="12" fill="#4cc9f0"/>
+<text x="622" y="200" font-size="14" fill="#e8eef6">F13 Factory methodology</text>
+<text x="1050" y="200" font-size="14" fill="#e8eef6" text-anchor="end">605</text>
+<text x="1216" y="200" font-size="14" fill="#93a4b8" text-anchor="end">20.0%</text>
+<rect x="600" y="213" width="12" height="12" fill="#4895ef"/>
+<text x="622" y="224" font-size="14" fill="#e8eef6">F02 Deterministic runtime</text>
+<text x="1050" y="224" font-size="14" fill="#e8eef6" text-anchor="end">428</text>
+<text x="1216" y="224" font-size="14" fill="#93a4b8" text-anchor="end">14.1%</text>
+<rect x="600" y="237" width="12" height="12" fill="#4361ee"/>
+<text x="622" y="248" font-size="14" fill="#e8eef6">F05 Asynchronous continuity</text>
+<text x="1050" y="248" font-size="14" fill="#e8eef6" text-anchor="end">324</text>
+<text x="1216" y="248" font-size="14" fill="#93a4b8" text-anchor="end">10.7%</text>
+<rect x="600" y="261" width="12" height="12" fill="#7b2cbf"/>
+<text x="622" y="272" font-size="14" fill="#e8eef6">F01 Safe autonomy</text>
+<text x="1050" y="272" font-size="14" fill="#e8eef6" text-anchor="end">253</text>
+<text x="1216" y="272" font-size="14" fill="#93a4b8" text-anchor="end">8.4%</text>
+<rect x="600" y="285" width="12" height="12" fill="#9d4edd"/>
+<text x="622" y="296" font-size="14" fill="#e8eef6">F03 Execution governance</text>
+<text x="1050" y="296" font-size="14" fill="#e8eef6" text-anchor="end">250</text>
+<text x="1216" y="296" font-size="14" fill="#93a4b8" text-anchor="end">8.3%</text>
+<rect x="600" y="309" width="12" height="12" fill="#f72585"/>
+<text x="622" y="320" font-size="14" fill="#e8eef6">F04 Verified engineering</text>
+<text x="1050" y="320" font-size="14" fill="#e8eef6" text-anchor="end">233</text>
+<text x="1216" y="320" font-size="14" fill="#93a4b8" text-anchor="end">7.7%</text>
+<rect x="600" y="333" width="12" height="12" fill="#ff8500"/>
+<text x="622" y="344" font-size="14" fill="#e8eef6">F09 Observability</text>
+<text x="1050" y="344" font-size="14" fill="#e8eef6" text-anchor="end">189</text>
+<text x="1216" y="344" font-size="14" fill="#93a4b8" text-anchor="end">6.2%</text>
+<rect x="600" y="357" width="12" height="12" fill="#ffd60a"/>
+<text x="622" y="368" font-size="14" fill="#e8eef6">F07 Provider integration</text>
+<text x="1050" y="368" font-size="14" fill="#e8eef6" text-anchor="end">166</text>
+<text x="1216" y="368" font-size="14" fill="#93a4b8" text-anchor="end">5.5%</text>
+<rect x="600" y="381" width="12" height="12" fill="#2dc653"/>
+<text x="622" y="392" font-size="14" fill="#e8eef6">F08 Context and resources</text>
+<text x="1050" y="392" font-size="14" fill="#e8eef6" text-anchor="end">165</text>
+<text x="1216" y="392" font-size="14" fill="#93a4b8" text-anchor="end">5.5%</text>
+<rect x="600" y="405" width="12" height="12" fill="#06d6a0"/>
+<text x="622" y="416" font-size="14" fill="#e8eef6">F06 Truthful UX</text>
+<text x="1050" y="416" font-size="14" fill="#e8eef6" text-anchor="end">112</text>
+<text x="1216" y="416" font-size="14" fill="#93a4b8" text-anchor="end">3.7%</text>
+<rect x="600" y="429" width="12" height="12" fill="#00b4d8"/>
+<text x="622" y="440" font-size="14" fill="#e8eef6">F16 Upstream integration</text>
+<text x="1050" y="440" font-size="14" fill="#e8eef6" text-anchor="end">99</text>
+<text x="1216" y="440" font-size="14" fill="#93a4b8" text-anchor="end">3.3%</text>
+<rect x="600" y="453" width="12" height="12" fill="#adb5bd"/>
+<text x="622" y="464" font-size="14" fill="#e8eef6">F15 Build and distribution</text>
+<text x="1050" y="464" font-size="14" fill="#e8eef6" text-anchor="end">74</text>
+<text x="1216" y="464" font-size="14" fill="#93a4b8" text-anchor="end">2.4%</text>
+<rect x="600" y="477" width="12" height="12" fill="#6c757d"/>
+<text x="622" y="488" font-size="14" fill="#e8eef6">F17 General maintenance</text>
+<text x="1050" y="488" font-size="14" fill="#e8eef6" text-anchor="end">42</text>
+<text x="1216" y="488" font-size="14" fill="#93a4b8" text-anchor="end">1.4%</text>
+<rect x="600" y="501" width="12" height="12" fill="#495057"/>
+<text x="622" y="512" font-size="14" fill="#e8eef6">F10 MCP infrastructure</text>
+<text x="1050" y="512" font-size="14" fill="#e8eef6" text-anchor="end">41</text>
+<text x="1216" y="512" font-size="14" fill="#93a4b8" text-anchor="end">1.4%</text>
+<rect x="600" y="525" width="12" height="12" fill="#adb5bd"/>
+<text x="622" y="536" font-size="14" fill="#e8eef6">Other small families</text>
+<text x="1050" y="536" font-size="14" fill="#e8eef6" text-anchor="end">41</text>
+<text x="1216" y="536" font-size="14" fill="#93a4b8" text-anchor="end">1.4%</text>
+<rect x="600" y="549" width="12" height="12" fill="#f8961e"/>
+<text x="622" y="560" font-size="14" fill="#e8eef6">F00 Unresolved</text>
+<text x="1050" y="560" font-size="14" fill="#e8eef6" text-anchor="end">5</text>
+<text x="1216" y="560" font-size="14" fill="#93a4b8" text-anchor="end">0.2%</text>
+<line x1="64" y1="634" x2="1216" y2="634" stroke="#1f2b38"/>
+<text x="64" y="660" font-size="12" fill="#93a4b8">Source: HRE-02 commit-feature-attribution.csv (3,027 records) · Denominator: 3027 · Historical identity: HRE-01 census 48c6b9c0 / HRE-02 attribution</text>
+<text x="64" y="680" font-size="12" fill="#93a4b8">F00 unresolved is explicit; small families are consolidated for legibility and the grouping map is published.</text>
+</svg>

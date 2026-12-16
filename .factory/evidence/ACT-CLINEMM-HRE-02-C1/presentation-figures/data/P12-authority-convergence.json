@@ -1,0 +1,109 @@
+{
+  "figure_id": "P12-authority-convergence",
+  "chart": "HBAR",
+  "composition": "EXCLUSIVE",
+  "population_id": "AUTHORITY_INVENTORY",
+  "denominator": 14,
+  "source": "HRE-02 30-authority-inventory.jsonl",
+  "identity": "HRE-01 census 48c6b9c0 / HRE-02 attribution",
+  "segments": [
+    {
+      "id": "SINGLE_CANONICAL_AUTHORITY",
+      "label": {
+        "en": "Single canonical authority",
+        "ru": "Единая каноническая авторитетность"
+      },
+      "count": 5,
+      "color": "#4cc9f0"
+    },
+    {
+      "id": "LEGITIMATE_LAYERED_AUTHORITY",
+      "label": {
+        "en": "Layered authority",
+        "ru": "Многоуровневая авторитетность"
+      },
+      "count": 4,
+      "color": "#4895ef"
+    },
+    {
+      "id": "LEGITIMATE_INDEPENDENT_VERIFICATION",
+      "label": {
+        "en": "Independent verification",
+        "ru": "Независимая верификация"
+      },
+      "count": 2,
+      "color": "#4361ee"
+    },
+    {
+      "id": "LEGITIMATE_PROJECTION",
+      "label": {
+        "en": "Legitimate projection",
+        "ru": "Легитимная проекция"
+      },
+      "count": 2,
+      "color": "#7b2cbf"
+    },
+    {
+      "id": "REDUNDANT_AUTHORITY_CANDIDATE",
+      "label": {
+        "en": "Redundant candidate",
+        "ru": "Кандидат на избыточность"
+      },
+      "count": 1,
+      "color": "#9d4edd"
+    }
+  ],
+  "grouping": [],
+  "display_segments": [
+    {
+      "id": "SINGLE_CANONICAL_AUTHORITY",
+      "label": {
+        "en": "Single canonical authority",
+        "ru": "Единая каноническая авторитетность"
+      },
+      "count": 5,
+      "color": "#4cc9f0"
+    },
+    {
+      "id": "LEGITIMATE_LAYERED_AUTHORITY",
+      "label": {
+        "en": "Layered authority",
+        "ru": "Многоуровневая авторитетность"
+      },
+      "count": 4,
+      "color": "#4895ef"
+    },
+    {
+      "id": "LEGITIMATE_INDEPENDENT_VERIFICATION",
+      "label": {
+        "en": "Independent verification",
+        "ru": "Независимая верификация"
+      },
+      "count": 2,
+      "color": "#4361ee"
+    },
+    {
+      "id": "LEGITIMATE_PROJECTION",
+      "label": {
+        "en": "Legitimate projection",
+        "ru": "Легитимная проекция"
+      },
+      "count": 2,
+      "color": "#7b2cbf"
+    },
+    {
+      "id": "REDUNDANT_AUTHORITY_CANDIDATE",
+      "label": {
+        "en": "Redundant candidate",
+        "ru": "Кандидат на избыточность"
+      },
+      "count": 1,
+      "color": "#9d4edd"
+    }
+  ],
+  "groups": [],
+  "labels": {
+    "en": "Authority inventory: 14 domains",
+    "ru": "Инвентаризация авторитетности: 14 доменов"
+  }
+}

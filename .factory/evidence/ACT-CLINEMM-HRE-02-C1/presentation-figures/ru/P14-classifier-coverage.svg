@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" font-family="DejaVu Sans, Verdana, Arial, Helvetica, sans-serif" data-figure-id="P14-classifier-coverage" data-locale="ru" data-denominator="3027" data-population="FORK_EXCLUSIVE">
+<rect x="0" y="0" width="1280" height="720" fill="#0b0f14"/>
+<text x="64" y="72" font-size="32" fill="#e8eef6">Достоверность и основание классификации</text>
+<text x="64" y="104" font-size="17" fill="#93a4b8">Покрытие, а не точность</text>
+<line x1="64" y1="124" x2="1216" y2="124" stroke="#1f2b38"/>
+<text x="64" y="194" font-size="15" fill="#e8eef6">достоверность MEDIUM</text>
+<rect x="420" y="174" width="650" height="20" fill="#18222e"/>
+<rect x="420" y="174" width="342.7" height="20" fill="#4cc9f0" data-segment-id="MEDIUM" data-count="980"/>
+<text x="1082" y="194" font-size="15" fill="#e8eef6">980</text>
+<text x="1216" y="194" font-size="15" fill="#93a4b8" text-anchor="end">32.4%</text>
+<text x="64" y="228" font-size="15" fill="#e8eef6">достоверность HIGH</text>
+<rect x="420" y="208" width="650" height="20" fill="#18222e"/>
+<rect x="420" y="208" width="650.0" height="20" fill="#4895ef" data-segment-id="HIGH" data-count="1859"/>
+<text x="1082" y="228" font-size="15" fill="#e8eef6">1859</text>
+<text x="1216" y="228" font-size="15" fill="#93a4b8" text-anchor="end">61.4%</text>
+<text x="64" y="262" font-size="15" fill="#e8eef6">достоверность LOW</text>
+<rect x="420" y="242" width="650" height="20" fill="#18222e"/>
+<rect x="420" y="242" width="65.4" height="20" fill="#4361ee" data-segment-id="LOW" data-count="187"/>
+<text x="1082" y="262" font-size="15" fill="#e8eef6">187</text>
+<text x="1216" y="262" font-size="15" fill="#93a4b8" text-anchor="end">6.2%</text>
+<text x="64" y="296" font-size="15" fill="#e8eef6">достоверность UNKNOWN</text>
+<rect x="420" y="276" width="650" height="20" fill="#18222e"/>
+<rect x="420" y="276" width="1.0" height="20" fill="#7b2cbf" data-segment-id="UNKNOWN" data-count="1"/>
+<text x="1082" y="296" font-size="15" fill="#e8eef6">1</text>
+<text x="1216" y="296" font-size="15" fill="#93a4b8" text-anchor="end">0.0%</text>
+<line x1="64" y1="634" x2="1216" y2="634" stroke="#1f2b38"/>
+<text x="64" y="660" font-size="12" fill="#93a4b8">Источник: HRE-02 commit-feature-attribution.csv (one corrected record) · Знаменатель: 3027 · Историческая идентичность: HRE-01 census 48c6b9c0 / HRE-…</text>
+<text x="64" y="680" font-size="12" fill="#93a4b8">Основание: EXPLICIT_ACT_FAMILY 1 860 · SUBJECT_VOCABULARY 676 · SOURCE_PATH 318 · DOMAIN_FALLBACK 168 · UNRESOLVED 5.</text>
+</svg>

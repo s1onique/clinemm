@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-HRE-02-C1",
+  "archive": {
+    "path": ".factory/evidence/ACT-CLINEMM-HRE-02/preserved/HRE-01-original-evidence.tar.gz",
+    "size_bytes": 1208581,
+    "sha256": "fa142d71e28ea088195cad54230343ffe19946d4eab538621cb8557bc8a2d67f",
+    "sha256_matches_sidecar": true
+  },
+  "manifest": {
+    "digest_sha256": "5501835d87a04b8cc7d522213b4c76380dba3c0c8a744f7d848dabb52a3701e9",
+    "entries": 58,
+    "entries_verified_ok": 58,
+    "entries_failed": 0
+  },
+  "extraction_safety": {
+    "escaping_member_paths": 0,
+    "unsafe_symlink_or_hardlink_members": 0,
+    "isolated_temporary_root": "/tmp/hre02c1/hre01-inputs",
+    "existing_evidence_overwritten": false
+  },
+  "excluded_derived_patchlog": {
+    "member": "_raw/patchlog.txt",
+    "size_bytes": 237817190,
+    "regenerated": false,
+    "consequence": "none for this correction; no C1 claim derives from patchlog.txt"
+  },
+  "predecessor_evidence_mutation": 0
+}

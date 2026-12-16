@@ -1,0 +1,86 @@
+{
+  "SCHEMA_VERSION": 1,
+  "ACT_ID": "ACT-CLINEMM-HRE-02-C1",
+  "WITNESSES": [
+    {
+      "WITNESS_ID": "R01_EPOCH_POPULATION_MISMATCH",
+      "INPUT_IDENTITY": "hre01/24-epoch-velocity.csv fork_commits + hre01/01-commit-census.jsonl",
+      "EXPECTED_INVARIANT": "epoch fork_commits must equal the fork-exclusive population of the epoch",
+      "OBSERVED_VALUE": "EPOCH-1=147 fork / 583 all; EPOCH-2=1533 fork / 2105 all; EPOCH-3=522 fork / 680 all; EPOCH-4=279 fork / 279 all; EPOCH-5=317 fork / 317 all; EPOCH-6=229 fork / 229 all",
+      "REPORTED_VALUE": "EPOCH-1=583; EPOCH-2=2105; EPOCH-3=680; EPOCH-4=279; EPOCH-5=317; EPOCH-6=229",
+      "COMMAND": "bun tools/verify-measurements.ts --input <root> --metrics <20-canonical-metrics.json> --output <dir>",
+      "EXIT_STATUS": 1,
+      "DISPOSITION": "RED_REPRODUCED"
+    },
+    {
+      "WITNESS_ID": "R02_FACTORY_CROSSTAB_DEFINITION_MISMATCH",
+      "INPUT_IDENTITY": "hre02/12-factory-involvement-matrix.csv + hre01/01-commit-census.jsonl category_files",
+      "EXPECTED_INVARIANT": "a column named factory_process_path_touched must count FACTORY_PROCESS category touches, not the broader process flag",
+      "OBSERVED_VALUE": "FACTORY_PROCESS category count = 1692",
+      "REPORTED_VALUE": "matrix rows with factory_process_path_touched=true total 1819",
+      "COMMAND": "bun tools/verify-measurements.ts --input <root> --metrics <20-canonical-metrics.json> --output <dir>",
+      "EXIT_STATUS": 1,
+      "DISPOSITION": "RED_REPRODUCED"
+    },
+    {
+      "WITNESS_ID": "R03_PROCESS_PURPOSE_POPULATION_MISMATCH",
+      "INPUT_IDENTITY": "hre02/10-historical-measurement-reconciliation.json PROCESS_ONLY_BY_PURPOSE",
+      "EXPECTED_INVARIANT": "a PROCESS-purpose numerator over the fork-exclusive denominator must count fork-exclusive commits only",
+      "OBSERVED_VALUE": "fork-exclusive PROCESS purpose count = 190",
+      "REPORTED_VALUE": "204/3027",
+      "COMMAND": "bun tools/verify-measurements.ts --input <root> --metrics <20-canonical-metrics.json> --output <dir>",
+      "EXIT_STATUS": 1,
+      "DISPOSITION": "RED_REPRODUCED"
+    },
+    {
+      "WITNESS_ID": "R04_PRODUCTION_RANKING_MISMATCH",
+      "INPUT_IDENTITY": "hre02/92-terminal-report.md TOP_BY_PRODUCTION vs hre02/feature-investment/commit-feature-attribution.csv",
+      "EXPECTED_INVARIANT": "the published production-changing ranking must equal the ranking computed from individual records",
+      "OBSERVED_VALUE": "F13 | F03 | F05 | F02 | F09",
+      "REPORTED_VALUE": "F02 | F01 | F04 | F05 | F13 (see feature-investment.csv)",
+      "COMMAND": "bun tools/verify-measurements.ts --input <root> --metrics <20-canonical-metrics.json> --output <dir>",
+      "EXIT_STATUS": 1,
+      "DISPOSITION": "RED_REPRODUCED"
+    },
+    {
+      "WITNESS_ID": "R05_ATTRIBUTION_WITNESS_CARDINALITY_MISMATCH",
+      "INPUT_IDENTITY": "hre02/feature-investment/attribution-witness.json declared totals + records",
+      "EXPECTED_INVARIANT": "declared witness outcomes must sum to the witness record count",
+      "OBSERVED_VALUE": "records=48",
+      "REPORTED_VALUE": "confirmed=18 contradicted=9 ambiguous=28 sum=55",
+      "COMMAND": "bun tools/verify-measurements.ts --input <root> --metrics <20-canonical-metrics.json> --output <dir>",
+      "EXIT_STATUS": 1,
+      "DISPOSITION": "RED_REPRODUCED"
+    },
+    {
+      "WITNESS_ID": "R06_INVALID_CONFIDENCE_ENUM",
+      "INPUT_IDENTITY": "hre02/feature-investment/commit-feature-attribution.csv feature_attribution_confidence",
+      "EXPECTED_INVARIANT": "every confidence value must be a member of HIGH|MEDIUM|LOW|UNKNOWN",
+      "OBSERVED_VALUE": "1 invalid record(s): bc17f09e3001:EXPLICIT_ACT_FAMILY",
+      "REPORTED_VALUE": "predecessor published no invalid value, treating EXPLICIT_ACT_FAMILY as a confidence",
+      "COMMAND": "bun tools/verify-measurements.ts --input <root> --metrics <20-canonical-metrics.json> --output <dir>",
+      "EXIT_STATUS": 1,
+      "DISPOSITION": "RED_REPRODUCED"
+    },
+    {
+      "WITNESS_ID": "R07_AUTHORITY_CLASSIFICATION_TOTAL_MISMATCH",
+      "INPUT_IDENTITY": "hre02/92-terminal-report.md vs hre02/30-authority-inventory.jsonl",
+      "EXPECTED_INVARIANT": "published authority category counts must equal the counts derived from the 14 inventory records",
+      "OBSERVED_VALUE": "SINGLE=5 LAYERED=4",
+      "REPORTED_VALUE": "SINGLE=4 LAYERED=5",
+      "COMMAND": "bun tools/verify-measurements.ts --input <root> --metrics <20-canonical-metrics.json> --output <dir>",
+      "EXIT_STATUS": 1,
+      "DISPOSITION": "RED_REPRODUCED"
+    },
+    {
+      "WITNESS_ID": "R08_FIGURE_DENOMINATOR_MISMATCH",
+      "INPUT_IDENTITY": "hre02/presentation-figures/figures-manifest.json denominators + hre01/24-epoch-velocity.csv chart data",
+      "EXPECTED_INVARIANT": "an exclusive chart dataset must sum to the denominator declared in the same figure pack",
+      "OBSERVED_VALUE": "declared fork_exclusive denominator = 3027",
+      "REPORTED_VALUE": "epoch chart fork_commits total = 4193",
+      "COMMAND": "bun tools/verify-measurements.ts --input <root> --metrics <20-canonical-metrics.json> --output <dir>",
+      "EXIT_STATUS": 1,
+      "DISPOSITION": "RED_REPRODUCED"
+    }
+  ]
+}
