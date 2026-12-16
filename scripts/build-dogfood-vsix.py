@@ -66,12 +66,30 @@ def main() -> int:
             "delivered artifact; there is no bypass."
         ),
     )
+    ap.add_argument(
+        "--skip-vtk",
+        action="store_true",
+        help=(
+            "REMOVED in ACT-CLINEMM-VTK-CANONICAL-VSIX-BUILDER-INTEGRATION-01. "
+            "The complete canonical VTK formal qualification gate is now "
+            "MANDATORY for every delivered artifact; there is no bypass."
+        ),
+    )
     args = ap.parse_args()
     if args.skip_typecheck:
         print(
             "ERROR: --skip-typecheck was removed by "
             "ACT-CLINEMM-SOURCE-QUALIFICATION-CLOSURE-01: every delivered "
             "artifact must pass the canonical source-delivery gate.",
+            file=sys.stderr,
+        )
+        return 2
+    if args.skip_vtk:
+        print(
+            "ERROR: --skip-vtk was removed by "
+            "ACT-CLINEMM-VTK-CANONICAL-VSIX-BUILDER-INTEGRATION-01: every "
+            "delivered artifact must be formally qualified by the complete "
+            "canonical VTK gate first; there is no bypass.",
             file=sys.stderr,
         )
         return 2

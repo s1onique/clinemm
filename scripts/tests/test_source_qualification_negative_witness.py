@@ -108,6 +108,40 @@ def _make_vsix(path: Path, *, version: str) -> None:
         )
 
 
+def _stub_vtk_qualification(stage, *, source_head, source_tree, receipt_path, **_kwargs):
+    """Inject a PASSING formal qualification so these witnesses keep testing
+    the CANONICAL SOURCE-DELIVERY gate's failure propagation.
+
+    ACT-CLINEMM-VTK-CANONICAL-VSIX-BUILDER-INTEGRATION-01: the formal stage is
+    now mandatory and precedes packaging; the stage's own fail-closed
+    behaviour is proven by
+    ``scripts/tests/test_build_dogfood_vsix_vtk_gate.py``. Injection here is a
+    TEST seam only (never available through the CLI).
+    """
+    receipt_path.parent.mkdir(parents=True, exist_ok=True)
+    receipt_path.write_text(
+        json.dumps(
+            [{"scope": "FINAL_COMPOSED_QUALIFICATION", "verdict": "PASS"}]
+        )
+        + "\n"
+    )
+    return {
+        "stage": "vtk-formal-qualification",
+        "status": "PASS",
+        "command": "stubbed canonical formal qualification",
+        "exit_code": 0,
+        "duration_ms": 0,
+        "toolchain_identity": {},
+        "receipt_path": str(receipt_path),
+        "receipt_sha256": "0" * 64,
+        "scopes": ["FINAL_COMPOSED_QUALIFICATION"],
+        "production_source_sha256": "0" * 64,
+        "dependency_preparation": None,
+        "source_head": source_head,
+        "source_tree": source_tree,
+    }
+
+
 class TestSourceQualificationNegativeWitness(unittest.TestCase):
     """C1 P1.1: a failing canonical gate must not yield a qualified artifact."""
 
@@ -190,6 +224,7 @@ class TestSourceQualificationNegativeWitness(unittest.TestCase):
                 force=force,
                 run_cmd=self._fake_cmd,
                 run_visible=fake_visible,
+                vtk_qualifier=_stub_vtk_qualification,
             )
         except BuildError as exc:
             observations["raised"] = exc
@@ -291,6 +326,7 @@ class TestSourceQualificationNegativeWitness(unittest.TestCase):
                     force=True,
                     run_cmd=self._fake_cmd,
                     run_visible=fake_visible,
+                    vtk_qualifier=_stub_vtk_qualification,
                 )
             except BuildError as exc:
                 raised = exc
