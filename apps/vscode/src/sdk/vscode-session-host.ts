@@ -633,6 +633,16 @@ export class VscodeSessionHost implements SdkSessionHost {
 				// set. Supplying BOTH is refused by the attach seam, so the two
 				// representations are never mixed.
 				const authorizedExecutableSpecs = executableObligationsActivation.specs
+				// ACT-CLINEMM-VP-02-C1 (W3) — THE TASK-LEVEL CONTRACT OF THE SELECTED
+				// CAPABILITY SET IS THE SAME CONTRACT, FROM THE SAME SELECTION.
+				//
+				// The incumbent local activation keeps precedence, so every existing
+				// composition is unchanged. Only a composition that produced no
+				// incumbent contract (an injected independent catalog) can supply one
+				// here, and it is still the incumbent contract shape declared by the
+				// incumbent declaration over host-authorized catalog data.
+				const composedLocalQualificationContract =
+					localQualificationActivation.contract ?? executableObligationsActivation.localQualificationContract
 				await attachTaskWorkLedgerForStartedSession({
 					sessionId: sessionIdForMcp,
 					objective: inputWithRemoteConfig.prompt ?? null,
@@ -672,9 +682,9 @@ export class VscodeSessionHost implements SdkSessionHost {
 					...(localQualificationActivation.requirement === TWL_QUALIFICATION_EXECUTABLE_REQUIRED
 						? { taskQualificationRequirement: TWL_QUALIFICATION_EXECUTABLE_REQUIRED }
 						: {}),
-					...(localQualificationActivation.contract === undefined
+					...(composedLocalQualificationContract === undefined
 						? {}
-						: { localQualificationContract: localQualificationActivation.contract }),
+						: { localQualificationContract: composedLocalQualificationContract }),
 					// DEV-04-C1-A1 / W2: THE OPERATOR-AUTHORIZED OBLIGATION INPUT.
 					// Omitted when the composition produced no spec, so every
 					// incumbent activation is preserved exactly. When present, the

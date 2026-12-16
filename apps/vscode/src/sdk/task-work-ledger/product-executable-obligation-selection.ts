@@ -61,12 +61,14 @@ import path from "node:path"
 
 import { resolveExecutableQualificationMandate } from "./activation-policy"
 import {
+	declareAuthorizedLocalQualificationContractForCatalogEntry,
 	findApplicableChecksInCatalog,
 	findApplicableLocalQualificationCheck,
 	findApplicableLocalQualificationChecks,
 	readCapabilitySelectionInCatalog,
 	readLocalQualificationCapabilitySelection,
 	resolveBunExecutable,
+	type TWLLocalQualificationContractSetting,
 } from "./local-qualification-selection"
 import type { TWLAdmittedProductExecutableObligation, TWLProductExecutableObligationSpec } from "./product-executable-obligation"
 import type { TWLTrustedVerificationCatalog } from "./trusted-verification-catalog"
@@ -1674,6 +1676,19 @@ export interface TWLProductExecutableObligationsDecision {
 	readonly specs: readonly TWLProductExecutableObligationSpec[]
 	readonly source: TWLProductExecutableObligationsSource
 	readonly detail: string
+	/**
+	 * ACT-CLINEMM-VP-02-C1 (W3) — THE TASK-LEVEL CONTRACT OF THE SAME SELECTION.
+	 *
+	 * The obligation set makes each predicate MANDATORY; the TASK-LEVEL contract
+	 * is what the completion gate executes to QUALIFY the task, and the two are
+	 * declared from the SAME selected catalog entry. It is produced ONLY when the
+	 * host injected a catalog, so every incumbent caller is byte-identical, and
+	 * it is the incumbent `TWLLocalQualificationContractSetting` shape — declared
+	 * by the incumbent `declareContract`, executed by the incumbent producer and
+	 * consumed by the incumbent consumer. Absent means the workspace cannot carry
+	 * the entry, or the runtime/expectation cannot be read: nothing is declared.
+	 */
+	readonly localQualificationContract?: TWLLocalQualificationContractSetting | undefined
 }
 
 /**
@@ -1781,6 +1796,27 @@ export function resolveProductExecutableObligationsActivation(
 			}),
 		)
 	}
+	// ACT-CLINEMM-VP-02-C1 (W3) — THE TASK-LEVEL CONTRACT OF THIS SAME SELECTION.
+	//
+	// THE MEASURED DEFECT: with a host-injected independent catalog the two
+	// obligations were admitted and executed, but no composition could declare
+	// the task-level contract for one of their identities, so the completion gate
+	// had nothing to execute and `TASK_QUALIFICATION` could never be satisfied.
+	// The contract is therefore declared HERE, for the FIRST selected entry the
+	// ACTUAL workspace carries, through the incumbent declaration (same oracle
+	// identity, same policy closure, same refusal directions).
+	//
+	// PRODUCED ONLY FOR AN INJECTED CATALOG: the built-in composition keeps its
+	// own already-qualified declaration (`resolveLocalQualificationActivation`),
+	// so no incumbent caller's behaviour changes at all.
+	let localQualificationContract: TWLLocalQualificationContractSetting | undefined
+	if (input.catalog !== undefined) {
+		for (const entry of input.catalog.entries) {
+			if (!selection.checkIds.includes(entry.checkId)) continue
+			localQualificationContract = declareAuthorizedLocalQualificationContractForCatalogEntry(entry, roots)
+			if (localQualificationContract !== undefined) break
+		}
+	}
 	return {
 		specs: Object.freeze(specs),
 		source:
@@ -1788,6 +1824,7 @@ export function resolveProductExecutableObligationsActivation(
 				? "profile_default_capability_set"
 				: "operator_mandated_capability_set",
 		detail: `${mandate.detail}, which promoted ${specs.length} explicitly selected host capability(ies) to ledger obligations`,
+		...(localQualificationContract === undefined ? {} : { localQualificationContract }),
 	}
 }
 

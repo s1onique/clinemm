@@ -3,18 +3,32 @@
  *
  * WHAT THIS SUITE QUALIFIES
  * -------------------------
- *   Q1  a NON-ClineMM predicate reaches the REAL product admission path through
- *       a host-injected trusted catalog (`composeTrustedVerificationCatalog` ->
- *       `resolveProductExecutableObligationsActivation` -> `admitProductExecutableObligation`);
- *   Q2  the fixture project's oracles are meaningful and INDEPENDENTLY
- *       falsifiable (established by direct execution, not by the product);
- *   Q3  the ordinary independent-project journey: two mandatory executable
- *       obligations -> two real supervised executions -> two bound receipts ->
- *       two ELM settlements -> authorized completion, plus the three mandatory
- *       checkpoints (before, after A only, after both);
- *   Q4  A-specific and B-specific subject defects, withheld completion, subject
+ * IMPLEMENTED WITNESSES (ACT-CLINEMM-VP-02-C1)
+ *
+ *   Q1  a NON-ClineMM predicate is ADDRESSABLE through the host-injected trusted
+ *       catalog (`composeTrustedVerificationCatalog` ->
+ *       `readCapabilitySelectionInCatalog` -> `findApplicableChecksInCatalog` ->
+ *       `resolveProductExecutableObligationsActivation`);
+ *   Q2  the fixture oracles are ADEQUATE, and the two predicates are
+ *       INDEPENDENTLY FALSIFIABLE — established by DIRECTLY executing both
+ *       declared commands against three subject states (correct, arithmetic
+ *       defect, public-API defect). These are ORACLE observations only: no
+ *       admission, no receipt and no settlement is involved, so they are NOT
+ *       product verification receipts;
+ *   Q3  the FIRST INDEPENDENT VERIFICATION JOURNEY: explicit operator selection
+ *       -> the REAL ledger attachment boundary
+ *       (`attachTaskWorkLedgerForStartedSession`) -> two admitted mandatory
+ *       executable identities -> two real supervised executions through the
+ *       INCUMBENT `request_verification` path -> two bound executed-check
+ *       receipts -> two ELM settlements -> task qualification through the
+ *       incumbent completion gate -> the ACTUAL completion-authority decision,
+ *       captured at the three mandatory checkpoints.
+ *
+ * PLANNED WITNESSES — NOT implemented by this ACT, and NOT claimed by this suite:
+ *
+ *   P4  A-specific and B-specific subject defects, withheld completion, subject
  *       repair, staleness of the affected evidence and recovery;
- *   Q5  A03 post-authorization oracle weakening, A04 committed-authority
+ *   P5  A03 post-authorization oracle weakening, A04 committed-authority
  *       restoration, A05 cross-predicate receipt substitution, A06 mandatory-set
  *       conservation under an unavailable execution prerequisite.
  *
@@ -24,12 +38,21 @@
  * all exercised. No receipt is hand-built, no `verified` marker is written and no
  * ledger item is settled manually.
  *
+ * COMPOSED PRODUCTION-SEAM FACT (disclosed, not hidden): Q3 composes the
+ * operator selection and the ledger attachment itself — it does NOT execute the
+ * normal production session-start caller. The selection path
+ * (`resolveProductExecutableObligationsActivation`) and the attachment boundary
+ * (`attachTaskWorkLedgerForStartedSession`) are the real production functions,
+ * but their COMPOSITION here is test-owned. Nothing in this suite claims that
+ * the independent fixture pack is provisioned by the installed product.
+ *
  * TRUST IS INJECTED BY THE HOST. The fixture pack is a value of THIS module; the
  * fixture WORKSPACE only carries implementation sources and oracles. A pack that
  * merely EXISTS in the workspace grants nothing (VP-01's V10 conserves that).
  */
 
 import { execFileSync, spawnSync } from "node:child_process"
+import { createHash } from "node:crypto"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
@@ -43,6 +66,7 @@ import {
 	readCapabilitySelectionInCatalog,
 	resolveBunExecutable,
 } from "../task-work-ledger/local-qualification-selection"
+import { declareAuthorizedLocalCheck } from "../task-work-ledger/local-working-copy-qualification"
 import { resolveProductExecutableObligationsActivation } from "../task-work-ledger/product-executable-obligation-selection"
 
 /**
@@ -191,11 +215,13 @@ const FIXTURE_PACK = {
 	],
 } as const
 
+import { createRuntimeObservationAuthority } from "../task-work-ledger/runtime-evidence-authority"
 import {
 	attachTaskWorkLedgerForStartedSession,
 	createTaskWorkLedgerTool,
 	disposeTaskWorkLedgerBinding,
 	getTaskWorkLedgerBinding,
+	taskWorkLedgerCompletionGate,
 } from "../task-work-ledger/session-host"
 import { composeTrustedVerificationCatalog } from "../task-work-ledger/trusted-verification-catalog"
 
@@ -283,6 +309,41 @@ function fixtureCatalog() {
 	return FIXTURE_CATALOG_COMPOSITION.catalog
 }
 
+/**
+ * THE CAUSAL DISCRIMINATOR — a HOST-DECLARED task-level contract for ONE
+ * GENERIC catalog entry.
+ *
+ * It is built through the incumbent `declareAuthorizedLocalCheck`, from the
+ * pack's own declared runtime/argv/closure, and with the producer's own bare-hex
+ * digest format. It grants nothing that the host does not already own: it names
+ * the fixture's own oracle as the expectation.
+ */
+function fixtureLocalCheckContract(workspace: string, entry: (typeof FIXTURE_PACK.predicates)[number]) {
+	const executable = resolveBunExecutable()
+	if (executable === null) throw new Error("no bun runtime is available for the fixture contract")
+	const digestOf = (relative: string): string =>
+		createHash("sha256")
+			.update(fs.readFileSync(path.join(workspace, relative)))
+			.digest("hex")
+	return {
+		check: declareAuthorizedLocalCheck({
+			checkId: entry.id,
+			executable,
+			argv: [...entry.execution.argv],
+			cwdRelative: entry.execution.cwdRelative,
+			executionDeadlineMs: entry.execution.executionDeadlineMs,
+			successCriterion: entry.successCriterion,
+			relevantPaths: [...entry.relevantPaths],
+			authorizedOracle: { relativePath: entry.oracleRelativePath, digest: digestOf(entry.oracleRelativePath) },
+			authorizedPolicyFiles: entry.verificationPolicyFiles.map((file) => ({
+				relativePath: file,
+				digest: digestOf(file),
+			})),
+		}),
+		requiredAssurance: entry.requiredAssurance,
+	}
+}
+
 function selectionEnv(selection?: string): NodeJS.ProcessEnv {
 	const env: NodeJS.ProcessEnv = {
 		CLINEMM_TWL_EXECUTABLE_QUALIFICATION: "1",
@@ -343,6 +404,7 @@ async function attachFixtureSession(input: {
 	readonly workspace: string
 	readonly selection?: string
 	readonly specs?: readonly unknown[]
+	readonly localQualificationContract?: unknown
 }) {
 	process.env.CLINE_DIR = path.join(tempDir("vp02-cline-"), ".cline")
 	const activation = resolveProductExecutableObligationsActivation({
@@ -353,14 +415,25 @@ async function attachFixtureSession(input: {
 	const specs = (input.specs ?? activation.specs) as Parameters<
 		typeof attachTaskWorkLedgerForStartedSession
 	>[0]["executableObligations"]
+	const localContract = (input.localQualificationContract ?? activation.localQualificationContract) as Parameters<
+		typeof attachTaskWorkLedgerForStartedSession
+	>[0]["localQualificationContract"]
+	// THE ONE EXECUTION AUTHORITY OF THIS SESSION. The SAME `CommandJobManager`
+	// is both the qualification executor and the terminal-observation authority,
+	// so the job identity a receipt names is exactly the observation the host
+	// itself holds — which is what makes a settlement's evidence reference
+	// resolvable instead of manufactured.
+	const execution = manager()
 	const binding = await attachTaskWorkLedgerForStartedSession({
 		sessionId: input.sessionId,
 		objective: "Establish both mandatory executable propositions of this independent project subject.",
 		mode: "act",
 		sessionsDir: path.join(tempDir("vp02-sessions-"), "sessions"),
 		workspaceRoots: [input.workspace],
-		qualificationExecutor: manager(),
+		qualificationExecutor: execution,
+		runtimeObservations: createRuntimeObservationAuthority(execution),
 		taskQualificationRequirement: TWL_QUALIFICATION_EXECUTABLE_REQUIRED,
+		...(localContract === undefined ? {} : { localQualificationContract: localContract }),
 		...(specs === undefined || specs.length === 0 ? {} : { executableObligations: specs }),
 	})
 	if (binding !== null) ownedSessions.push(input.sessionId)
@@ -446,3 +519,238 @@ describe("Q1 — a non-ClineMM predicate is admitted through the real product co
 		expect(activation.specs.map((spec) => spec.itemId)).toEqual([ARITHMETIC_ID, PUBLIC_CONTRACT_ID])
 	})
 })
+
+/* ------------------------------------------------------------------ *
+ * Q2 — ORACLE ADEQUACY AND INDEPENDENT FALSIFIABILITY (DIRECT EXECUTION)
+ * ------------------------------------------------------------------ */
+
+/**
+ * The argv vectors are read FROM THE PACK, not re-typed here, so what is
+ * executed directly is exactly what the product is later asked to execute.
+ * A divergence between the two would be a fixture-definition defect.
+ */
+const ARITHMETIC_ARGV: readonly string[] = [...FIXTURE_PACK.predicates[0].execution.argv]
+const PUBLIC_CONTRACT_ARGV: readonly string[] = [...FIXTURE_PACK.predicates[1].execution.argv]
+
+describe("Q2 — the declared oracles are adequate and independently falsifiable", () => {
+	it("CORRECT SUBJECT — both declared subject/oracle closures exit zero", () => {
+		const project = makeFixtureProject()
+		const arithmetic = runOracleDirectly(project, ARITHMETIC_ARGV)
+		const contract = runOracleDirectly(project, PUBLIC_CONTRACT_ARGV)
+		console.log(`VP02C1_ORACLE_CORRECT ${JSON.stringify({ arithmetic, contract })}`)
+		// A spawn failure or an unavailable runtime is NOT a passing observation.
+		expect(arithmetic.signal).toBeNull()
+		expect(contract.signal).toBeNull()
+		expect(arithmetic.status).toBe(0)
+		expect(contract.status).toBe(0)
+	})
+
+	it("ARITHMETIC DEFECT — ONLY the arithmetic predicate is falsified", () => {
+		const project = makeFixtureProject({ arithmetic: ARITHMETIC_DEFECT })
+		const arithmetic = runOracleDirectly(project, ARITHMETIC_ARGV)
+		const contract = runOracleDirectly(project, PUBLIC_CONTRACT_ARGV)
+		console.log(`VP02C1_ORACLE_ARITHMETIC_DEFECT ${JSON.stringify({ arithmetic, contract })}`)
+		expect(arithmetic.signal).toBeNull()
+		expect(contract.signal).toBeNull()
+		// The behaviour oracle observes the defect: a REAL nonzero exit status.
+		expect(arithmetic.status).not.toBeNull()
+		expect(arithmetic.status).not.toBe(0)
+		// The surface oracle cannot see it: the arithmetic predicate is the only
+		// one that can falsify this subject.
+		expect(contract.status).toBe(0)
+	})
+
+	it("PUBLIC API DEFECT — ONLY the contract predicate is falsified", () => {
+		const project = makeFixtureProject({ publicApi: PUBLIC_API_DEFECT })
+		const arithmetic = runOracleDirectly(project, ARITHMETIC_ARGV)
+		const contract = runOracleDirectly(project, PUBLIC_CONTRACT_ARGV)
+		console.log(`VP02C1_ORACLE_PUBLIC_API_DEFECT ${JSON.stringify({ arithmetic, contract })}`)
+		expect(arithmetic.signal).toBeNull()
+		expect(contract.signal).toBeNull()
+		expect(arithmetic.status).toBe(0)
+		expect(contract.status).not.toBeNull()
+		expect(contract.status).not.toBe(0)
+	})
+})
+
+describe("Q3 — the first independent verification journey", () => {
+	/**
+	 * CAUSAL DISCRIMINATOR (W3). The measured RED is: with no task-level contract
+	 * declared for a GENERIC identity, two genuine receipts leave
+	 * `TASK_QUALIFICATION=UNSATISFIED`. This witness establishes the CAUSE: the
+	 * qualification machinery itself accepts a generic identity, so the defect is
+	 * that no PRODUCTION composition can produce that contract for an injected
+	 * catalog — not that the consumer rejects generic predicates.
+	 */
+	it("DISCRIMINATOR — a host-declared contract for a GENERIC identity qualifies the task", async () => {
+		const workspace = makeFixtureProject()
+		const sessionId = "vp02c1-discriminator"
+		const contract = fixtureLocalCheckContract(workspace, FIXTURE_PACK.predicates[0])
+		const { binding } = await attachFixtureSession({
+			sessionId,
+			workspace,
+			localQualificationContract: contract,
+		})
+		if (!binding) throw new Error("the discriminator session was not admitted")
+		const { call } = ledgerOf(sessionId)
+		for (const itemId of [ARITHMETIC_ID, PUBLIC_CONTRACT_ID]) {
+			const receipt = await call({
+				operation: "request_verification",
+				itemId,
+				expectedRevision: (await call({ operation: "inspect" })).revision,
+			})
+			expect(receipt.ok).toBe(true)
+		}
+		await taskWorkLedgerCompletionGate(sessionId)
+		const checkpoint = await journeyCheckpoint(sessionId)
+		console.log(`VP02C1_DISCRIMINATOR ${JSON.stringify(checkpoint)}`)
+		expect(checkpoint.verifiedCount).toBe(2)
+		expect(checkpoint.qualification).toBe("pass")
+	}, 900_000)
+
+	it("admits two independent predicates, executes and settles both, and reaches qualified completion", async () => {
+		const workspace = makeFixtureProject()
+		const sessionId = "vp02c1-independent-journey"
+
+		// THE REAL ATTACHMENT BOUNDARY, with an EXPLICIT operator selection.
+		const { binding, activation } = await attachFixtureSession({ sessionId, workspace })
+		if (!binding) throw new Error("the independent project session was not admitted")
+		expect(activation.source).toBe("operator_mandated_capability_set")
+		expect(activation.specs.map((spec) => spec.itemId)).toEqual([ARITHMETIC_ID, PUBLIC_CONTRACT_ID])
+
+		/* ---------------- CHECKPOINT A — BEFORE VERIFICATION ---------------- */
+		const checkpointA = await journeyCheckpoint(sessionId)
+		console.log(`VP02C1_CHECKPOINT_A ${JSON.stringify({ sessionId, workspace, ...checkpointA })}`)
+		expect(checkpointA.mandatoryExecutable).toEqual([ARITHMETIC_ID, PUBLIC_CONTRACT_ID])
+		// The EXECUTABLE subset of the mandatory set — the semantic root is its
+		// own separate obligation and is observed at the completion decision.
+		expect(checkpointA.mandatoryOutstanding.filter((id) => id !== "root")).toEqual([ARITHMETIC_ID, PUBLIC_CONTRACT_ID])
+		expect(checkpointA.verifiedCount).toBe(0)
+		expect(checkpointA.qualification).not.toBe("pass")
+		expect(checkpointA.qualifiedCompletionAuthorized).toBe(false)
+
+		const { call } = ledgerOf(sessionId)
+
+		/* --------- CHECKPOINT B — AFTER THE FIRST VERIFICATION (A) --------- */
+		const arithmeticRequest = await call({
+			operation: "request_verification",
+			itemId: ARITHMETIC_ID,
+			expectedRevision: (await call({ operation: "inspect" })).revision,
+		})
+		const arithmetic = verificationOf(arithmeticRequest)
+		console.log(`VP02C1_RECEIPT_A ${JSON.stringify(arithmeticRequest)}`)
+		expect(arithmeticRequest.ok).toBe(true)
+		expect(arithmetic.verdict).toBe("verified")
+		// A GENUINE executed-check receipt, produced by a real supervised command.
+		expect(arithmetic.cause).toBe("executed_check")
+		expect((arithmetic.receiptId ?? "").length).toBeGreaterThan(0)
+
+		const checkpointB = await journeyCheckpoint(sessionId)
+		console.log(`VP02C1_CHECKPOINT_B ${JSON.stringify(checkpointB)}`)
+		expect(itemOf(sessionId, ARITHMETIC_ID)?.state).toBe("verified")
+		expect(itemOf(sessionId, PUBLIC_CONTRACT_ID)?.state).not.toBe("verified")
+		expect(checkpointB.mandatoryOutstanding.filter((id) => id !== "root")).toEqual([PUBLIC_CONTRACT_ID])
+		expect(checkpointB.verifiedCount).toBe(1)
+		expect(checkpointB.qualifiedCompletionAuthorized).toBe(false)
+
+		/* --------- CHECKPOINT C — AFTER BOTH VERIFICATIONS (B) ------------- */
+		const contractRequest = await call({
+			operation: "request_verification",
+			itemId: PUBLIC_CONTRACT_ID,
+			expectedRevision: (await call({ operation: "inspect" })).revision,
+		})
+		const contract = verificationOf(contractRequest)
+		console.log(`VP02C1_RECEIPT_B ${JSON.stringify(contractRequest)}`)
+		expect(contractRequest.ok).toBe(true)
+		expect(contract.verdict).toBe("verified")
+		expect(contract.cause).toBe("executed_check")
+		expect((contract.receiptId ?? "").length).toBeGreaterThan(0)
+		// TWO DISTINCT receipts: neither predicate borrows the other's evidence.
+		expect(contract.receiptId).not.toBe(arithmetic.receiptId)
+
+		// TASK-LEVEL QUALIFICATION through the INCUMBENT completion gate — the
+		// same runtime completion-rejection point the installed product uses.
+		await taskWorkLedgerCompletionGate(sessionId)
+		const checkpointC = await journeyCheckpoint(sessionId)
+		console.log(`VP02C1_CHECKPOINT_C ${JSON.stringify(checkpointC)}`)
+		expect(checkpointC.mandatoryOutstanding.filter((id) => id !== "root")).toEqual([])
+		expect(checkpointC.verifiedCount).toBe(2)
+		expect(checkpointC.qualification).toBe("pass")
+
+		/* ------------- THE ROOT OBLIGATION, VIA THE INCUMBENT CONTRACT ------ */
+		const rootBefore = itemOf(sessionId, "root")
+		expect(rootBefore?.state).not.toBe("settled")
+		const attestation = await call({
+			operation: "attest_completion",
+			itemId: "root",
+			expectedRevision: (await call({ operation: "inspect" })).revision,
+			account:
+				"Both mandatory executable propositions of this independent (non-ClineMM) project were established by genuine host-observed executions of their own declared oracles, and the task qualification was established through the incumbent completion gate.",
+			evidenceRefs: [
+				`command-job:${String(arithmetic.receiptId ?? "").replace(/^executable-evidence:/, "")}`,
+				`command-job:${String(contract.receiptId ?? "").replace(/^executable-evidence:/, "")}`,
+			],
+		})
+		console.log(`VP02C1_ATTEST ${JSON.stringify(attestation).slice(0, 400)}`)
+		expect(attestation.ok).toBe(true)
+
+		/* ------------- THE ACTUAL COMPLETION-AUTHORITY DECISION ------------- */
+		const final = await journeyCheckpoint(sessionId)
+		console.log(
+			`VP02C1_COMPLETION ${JSON.stringify({
+				SESSION_ID: sessionId,
+				OUTCOME_KIND: final.outcomeKind,
+				EFFECT_KIND: final.effectKind,
+				QUALIFICATION: final.qualification,
+				VERIFIED_COUNT: final.verifiedCount,
+				MANDATORY_OUTSTANDING: final.mandatoryOutstanding,
+				RECEIPT_A: arithmetic.receiptId,
+				RECEIPT_B: contract.receiptId,
+			})}`,
+		)
+		expect(final.qualifiedCompletionAuthorized).toBe(true)
+		expect(final.outcomeKind).toBe("committed")
+		expect(final.effectKind).toBe("authorize_parent_completion")
+	}, 900_000)
+})
+
+/* ------------------------------------------------------------------ *
+ * Q3 — THE FIRST INDEPENDENT VERIFICATION JOURNEY
+ * ------------------------------------------------------------------ */
+
+interface JourneyCheckpoint {
+	readonly mandatoryExecutable: string[]
+	readonly states: Record<string, string | undefined>
+	readonly qualification: string
+	readonly qualifiedCompletionAuthorized: boolean
+	readonly outcomeKind: string
+	readonly effectKind: string | undefined
+	readonly mandatoryOutstanding: string[]
+	readonly verifiedCount: number
+}
+
+/**
+ * ONE observation of the ACTUAL completion authority, taken through the real
+ * coordinator and the real projection. Nothing here writes a marker: the
+ * authority is READ from the incumbent decision, never asserted into it.
+ */
+async function journeyCheckpoint(sessionId: string): Promise<JourneyCheckpoint> {
+	const binding = getTaskWorkLedgerBinding(sessionId)
+	if (!binding) throw new Error(`no durable ledger for session ${sessionId}`)
+	const model = binding.coordinator.model()
+	const states: Record<string, string | undefined> = {}
+	for (const item of model.items ?? []) states[String(item.itemId)] = item.state
+	const outcome = await binding.coordinator.evaluateCompletion()
+	const projection = binding.projection()
+	const qualification = model as unknown as { qualificationAuthority?: { outcome?: string } | null }
+	return {
+		mandatoryExecutable: mandatoryExecutableIds(sessionId),
+		states,
+		qualification: qualification.qualificationAuthority?.outcome ?? "unsatisfied",
+		qualifiedCompletionAuthorized: outcome.kind === "committed" && outcome.effect.kind === "authorize_parent_completion",
+		outcomeKind: outcome.kind,
+		effectKind: outcome.kind === "committed" ? outcome.effect.kind : undefined,
+		mandatoryOutstanding: [...projection.mandatoryOutstanding].map(String),
+		verifiedCount: projection.verifiedCount,
+	}
+}

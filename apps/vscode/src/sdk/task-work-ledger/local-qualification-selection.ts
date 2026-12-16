@@ -359,6 +359,34 @@ export function applicableRootForCheckInCatalog(
 }
 
 /**
+ * ACT-CLINEMM-VP-02-C1 (W3) — THE TASK-LEVEL CONTRACT FOR AN ARBITRARY ADMITTED
+ * ENTRY.
+ *
+ * Measured defect: a host-injected independent catalog could authorize mandatory
+ * executable OBLIGATIONS, but no composition could declare the TASK-LEVEL
+ * contract for one of its identities, because every contract declaration was
+ * bound to the builtin closed catalog's entry type. Two genuine receipts then
+ * left `TASK_QUALIFICATION` permanently unproven, so an independent project
+ * could never reach qualified completion.
+ *
+ * The declaration is the SAME one the incumbent attach path uses
+ * (`declareContract`): same shape, same oracle identity, same policy closure,
+ * same refusal directions. Only the ENTRY it accepts is generalized — by DATA
+ * SHAPE rather than by identity — so nothing is widened: the oracle must still
+ * be readable inside the admitted working copy, the policy closure must still
+ * resolve, and the runtime must still exist. An entry the workspace does not
+ * carry, or whose expectation cannot be read, declares NOTHING.
+ */
+export function declareAuthorizedLocalQualificationContractForCatalogEntry(
+	entry: TWLTrustedVerificationCatalogEntry,
+	workspaceRoots: readonly string[] | undefined,
+): TWLLocalQualificationContractSetting | undefined {
+	const root = applicableRootForCheckInCatalog(workspaceRoots, entry)
+	if (root === undefined) return undefined
+	return declareContract(entry, root)
+}
+
+/**
  * ACT-CLINEMM-DEV-02B-02 (W3.2/W3.3) — WHAT THE OPERATOR'S SELECTION ACTUALLY
  * SAYS, as one of FOUR distinct facts.
  *
