@@ -30,6 +30,7 @@ import {
 	DOMAIN_DRIVER,
 	INTEGRITY_CHALLENGES,
 	KERNELS,
+	NORMALIZATION_DRIVER,
 	OVERLAYS,
 	PRODUCTION_CONSUMER,
 	PRODUCTION_SOURCE,
@@ -639,6 +640,26 @@ export function checkConservation(): string {
 	return line
 }
 
+// ------------------------------------- [11b] NORMALIZATION MUTATION CAMPAIGN
+
+/**
+ * W7: the verified core is deliberately free of JavaScript numeric semantics, so
+ * a core-only proof CANNOT reject a defect introduced by the production adapter.
+ * This step requires the adapter campaign to reject EVERY derived mutant.
+ */
+export function checkNormalizationCampaign(): string {
+	const r = run([bunBin(), `./${NORMALIZATION_DRIVER}`], ROOT)
+	const line = r.out.split("\n").filter((l) => l.startsWith("NORMALIZATION_CAMPAIGN ")).pop()
+	if (r.status !== 0 || !line) {
+		throw new GateFailure("NORMALIZATION_CAMPAIGN", `production-adapter normalization campaign FAILED: ${line ?? r.out.slice(-400)}`)
+	}
+	if (!/not_rejected=0\b/.test(line)) {
+		throw new GateFailure("NORMALIZATION_CAMPAIGN", `a normalization mutant was NOT rejected by the corpus: ${line}`)
+	}
+	pass("11b.normalization", line)
+	return line
+}
+
 // ------------------------------------------------------ [12] ADVERSARIAL MODE
 
 export type MutationDisposition =
@@ -1018,6 +1039,7 @@ function main(): number {
 		executables["domain_rejections"] = checkDomain()
 		checkProductionAuthority()
 		executables["conservation"] = checkConservation()
+		executables["normalization_campaign"] = checkNormalizationCampaign()
 	} catch (error) {
 		return fail("EXECUTABLE_QUALIFICATION", error, work)
 	}

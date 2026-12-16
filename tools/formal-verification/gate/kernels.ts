@@ -62,6 +62,9 @@ export const CONSERVATION_DRIVER = "tools/formal-verification/verification/vtk03
 /** Executable semantic-domain guard (incumbent, reused). */
 export const DOMAIN_DRIVER = "tools/formal-verification/verification/numeric-domain.ts"
 
+/** Executable PRODUCTION-ADAPTER normalization mutation campaign (W7). */
+export const NORMALIZATION_DRIVER = "tools/formal-verification/verification/vtk03.normalization-mutants.ts"
+
 export const OVERLAYS: ReadonlyArray<OverlaySpec> = [
 	{
 		id: "vtk02.renewal-budget",
