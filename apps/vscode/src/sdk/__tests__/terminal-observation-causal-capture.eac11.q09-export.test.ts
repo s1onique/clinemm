@@ -226,7 +226,12 @@ describe("Q09 — the exported artifact preserves the joinable chain", () => {
 		expect(settledA?.phase).toBe("settled")
 		expect(settledA?.jobId).toBe("job-a")
 		expect(settledA?.settlementOutcome).toBe("resolved")
-		expect(settledA?.stillHeldAtReevaluation).toBe(false)
+		// ACT-CLINEMM-EAC-11-C1 (W1/W4): the membership field is exported under
+		// the boundary it was actually read at — the COMMITMENT boundary — and the
+		// reevaluation question is answered SEPARATELY and truthfully as
+		// unavailable instead of being inferred from it.
+		expect(settledA?.heldAtCommitmentBoundary).toBe(false)
+		expect(settledA?.reevaluationMembership).toBe("unavailable")
 
 		const rejectedB = commitments.find((r) => r.invocationId === "call-b")
 		expect(rejectedB?.phase).toBe("rejected_result_mismatch")
@@ -237,7 +242,7 @@ describe("Q09 — the exported artifact preserves the joinable chain", () => {
 		// no settlement. The settled record above DID carry its outcome, so this
 		// is a systematic projection contract, not a loss of an observation.
 		expect(rejectedB?.settlementOutcome ?? null).toBeNull()
-		expect(rejectedB?.stillHeldAtReevaluation).toBe(true)
+		expect(rejectedB?.heldAtCommitmentBoundary).toBe(true)
 
 		// The historical liveness shape: job-c was OBSERVED but never committed.
 		// Because the capture is COMPLETE (evicted === 0), this absence is
@@ -292,5 +297,56 @@ describe("Q09 — truncated coverage is distinguishable from complete coverage",
 		expect(entry?.recordCount).toBe(3)
 		expect(entry?.evictedRecordCount).toBe(5)
 		expect(exportedMember(bundle).length).toBeLessThanOrEqual(3)
+	})
+})
+
+describe("Q09 — a lifecycle release and an unavailable identity stay attributable", () => {
+	it("exports the explicit owner discard without inventing a settlement or an absence", () => {
+		setBackgroundJobLivenessAuthorityCaptureEnabled(true)
+		const coordinator = makeCoordinator()
+		// ONE invocation carries two observed obligations, then is discarded.
+		for (const jobId of ["job-r1", "job-r2"]) {
+			expect(coordinator.registerMarker({ jobId, sessionId: SESSION_ID, taskId: TASK_ID }).kind).toBe("registered")
+			coordinator.recordDeferredCanonicalObservation("call-release", observation(jobId))
+		}
+		expect(coordinator.discardDeferredCanonicalObservations("call-release")).toBe(2)
+		// An invocation with NO registration commits: its identity is UNAVAILABLE.
+		expect(coordinator.commitDeferredCanonicalObservations(handoff("call-never-registered", "job-x"))).toBe(0)
+		// COMPLETENESS IS ESTABLISHED BEFORE ANY ABSENCE IS READ.
+		expect(getBackgroundJobLivenessAuthorityRingEvictedRecordCount()).toBe(0)
+
+		const inventory = collectEvidenceInventory({ taskId: TASK_ID, sessionId: SESSION_ID })
+		const bundle = buildAutomaticIncidentExportBundle({
+			incident: incident(),
+			buildIdentity,
+			evidenceInventory: inventory,
+		})
+		const records = exportedMember(bundle)
+
+		// EVERY released identity survives the export and stays attributable.
+		const released = records.filter(
+			(r) => r.event === "terminal_observation_deferred" && r.phase === "released_owner_discard",
+		)
+		expect(released.map((r) => r.jobId).sort()).toEqual(["job-r1", "job-r2"])
+		for (const record of released) {
+			expect(record.invocationId).toBe("call-release")
+			expect(record.ownerSessionId).toBe(SESSION_ID)
+		}
+
+		// A release is NOT a settlement and NOT a rejection.
+		expect(
+			records.filter((r) => r.event === "terminal_observation_commitment" && r.invocationId === "call-release"),
+		).toHaveLength(0)
+
+		// THE UNAVAILABLE IDENTITY IS DISCLOSED, never printed as an event that
+		// never happened: the commit boundary that carried no job identity is
+		// reported through the index's exclusion count (its null owner cannot be
+		// attributed to this subject).
+		const entry = indexEntry(bundle)
+		expect((entry?.recordCount ?? 0) - (entry?.selectedRecordCount ?? 0)).toBe(entry?.excludedRecordCount ?? -1)
+		// ...and no forbidden payload survives.
+		const serialized = JSON.stringify(records)
+		expect(serialized).not.toContain("reason")
+		expect(serialized).not.toContain("some-other-job")
 	})
 })

@@ -6690,6 +6690,23 @@ export class BackgroundNotifyCoordinator {
 		const existing = this.pendingCanonicalObservations.get(invocationId)
 		if (existing) {
 			existing.push(observation)
+			// ACT-CLINEMM-EAC-11-C1 (W3): REGISTRATION INTO AN EXISTING
+			// INVOCATION was silent, so the second and later identities of one
+			// invocation (the `allOutstanding` batch) had no registration record
+			// and could not be attributed to their invocation in the export. One
+			// record per appended observation keeps every jobId joinable without
+			// a second ledger or ring.
+			captureTerminalObservationDiagnostic(() => ({
+				event: "terminal_observation_deferred" as const,
+				capturedAt: this.options.now(),
+				phase: "registered" as const,
+				invocationId,
+				jobId: observation.jobId,
+				ownerSessionId: observation.sessionId,
+				ownerTaskId: observation.taskId ?? null,
+				resolution: observation.resolution,
+				affectedCount: 1,
+			}))
 			return
 		}
 		// Bounded retention: a single owner can owe at most
@@ -6716,19 +6733,23 @@ export class BackgroundNotifyCoordinator {
 			// previously SILENT, so an incident could not distinguish
 			// "never registered" from "registered, then evicted".
 			const evicted = this.pendingCanonicalObservations.get(oldest)
-			const evictedFirst = evicted?.[0]
 			this.pendingCanonicalObservations.delete(oldest)
-			captureTerminalObservationDiagnostic(() => ({
-				event: "terminal_observation_deferred" as const,
-				capturedAt: this.options.now(),
-				phase: "released_bounded_eviction" as const,
-				invocationId: oldest,
-				jobId: evictedFirst?.jobId ?? "",
-				ownerSessionId: evictedFirst?.sessionId ?? null,
-				ownerTaskId: evictedFirst?.taskId ?? null,
-				resolution: evictedFirst?.resolution ?? null,
-				affectedCount: evicted?.length ?? 0,
-			}))
+			// ACT-CLINEMM-EAC-11-C1 (W3): one record PER EVICTED OBSERVATION.
+			// A single record named only the first jobId, so the other identities
+			// of a multi-observation invocation disappeared from the archive.
+			for (const evictedObservation of evicted ?? []) {
+				captureTerminalObservationDiagnostic(() => ({
+					event: "terminal_observation_deferred" as const,
+					capturedAt: this.options.now(),
+					phase: "released_bounded_eviction" as const,
+					invocationId: oldest,
+					jobId: evictedObservation.jobId,
+					ownerSessionId: evictedObservation.sessionId ?? null,
+					ownerTaskId: evictedObservation.taskId ?? null,
+					resolution: evictedObservation.resolution ?? null,
+					affectedCount: evicted?.length ?? 0,
+				}))
+			}
 		}
 		this.pendingCanonicalObservations.set(invocationId, [observation])
 		// ACT-CLINEMM-EAC-11 (W2): registration CREATES the
@@ -6773,6 +6794,22 @@ export class BackgroundNotifyCoordinator {
 			}
 			this.pendingCanonicalObservations.delete(invocationId)
 			released += records.length
+			// ACT-CLINEMM-EAC-11-C1 (W3): the owner-scoped abort discard was the
+			// same silent release as the invocation-scoped one. One record per
+			// discarded observation keeps every jobId attributable.
+			for (const discarded of records) {
+				captureTerminalObservationDiagnostic(() => ({
+					event: "terminal_observation_deferred" as const,
+					capturedAt: this.options.now(),
+					phase: "released_owner_discard" as const,
+					invocationId,
+					jobId: discarded.jobId,
+					ownerSessionId: discarded.sessionId ?? null,
+					ownerTaskId: discarded.taskId ?? null,
+					resolution: discarded.resolution ?? null,
+					affectedCount: records.length,
+				}))
+			}
 		}
 		return released
 	}
@@ -6794,17 +6831,23 @@ export class BackgroundNotifyCoordinator {
 			this.pendingCanonicalObservations.delete(invocationId)
 			released += records.length
 			// ACT-CLINEMM-EAC-11 (W2): the owner-change release was SILENT.
-			captureTerminalObservationDiagnostic(() => ({
-				event: "terminal_observation_deferred" as const,
-				capturedAt: this.options.now(),
-				phase: "released_owner_change" as const,
-				invocationId,
-				jobId: first.jobId,
-				ownerSessionId: first.sessionId ?? null,
-				ownerTaskId: first.taskId ?? null,
-				resolution: first.resolution ?? null,
-				affectedCount: records.length,
-			}))
+			// ACT-CLINEMM-EAC-11-C1 (W3): one record PER AFFECTED OBSERVATION,
+			// so every released jobId stays attributable to its invocation.
+			// `affectedCount` remains the transition-level count and must never
+			// be summed across these records.
+			for (const releasedObservation of records) {
+				captureTerminalObservationDiagnostic(() => ({
+					event: "terminal_observation_deferred" as const,
+					capturedAt: this.options.now(),
+					phase: "released_owner_change" as const,
+					invocationId,
+					jobId: releasedObservation.jobId,
+					ownerSessionId: releasedObservation.sessionId ?? null,
+					ownerTaskId: releasedObservation.taskId ?? null,
+					resolution: releasedObservation.resolution ?? null,
+					affectedCount: records.length,
+				}))
+			}
 		}
 		return released
 	}
@@ -6859,7 +6902,8 @@ export class BackgroundNotifyCoordinator {
 				ownerTaskId: null,
 				settlementOutcome: null,
 				resolution: null,
-				stillHeldAtReevaluation: null,
+				heldAtCommitmentBoundary: null,
+				reevaluationMembership: "unavailable" as const,
 			}))
 			return 0
 		}
@@ -6890,7 +6934,20 @@ export class BackgroundNotifyCoordinator {
 					ownerTaskId: observation.taskId ?? null,
 					settlementOutcome,
 					resolution,
-					stillHeldAtReevaluation: this.holdsObservationObligation(observation.jobId),
+					// ACT-CLINEMM-EAC-11-C1 (W1): the incumbent OWNER-SCOPED
+					// unconsumed-terminal projection is the authoritative
+					// membership authority the completion barrier itself
+					// consults — held-terminal results included, in-flight
+					// reservations excluded. It is read AT this boundary, after
+					// this boundary's own settlement work.
+					heldAtCommitmentBoundary: this.unconsumedOwnedTerminalJobIdsForOwner(
+						observation.sessionId,
+						observation.taskId,
+					).includes(observation.jobId),
+					// The C10/BCB reevaluation is NOT observed here, so its
+					// membership is reported as unavailable and is never
+					// inferred from the value above.
+					reevaluationMembership: "unavailable" as const,
 				}))
 			if (handoff.isError) {
 				captureCommitment("rejected_error", null, null)
@@ -6940,20 +6997,22 @@ export class BackgroundNotifyCoordinator {
 	}
 
 	/**
-	 * ACT-CLINEMM-EAC-11 (W2): does the coordinator STILL hold an
-	 * observation obligation for this job?
+	 * ACT-CLINEMM-EAC-11 (W2) / ACT-CLINEMM-EAC-11-C1 (W1): the membership
+	 * authority used at the commitment boundary is the incumbent OWNER-SCOPED
+	 * unconsumed-terminal projection
+	 * (`unconsumedOwnedTerminalJobIdsForOwner`, the exact provider the
+	 * completion barrier's BCB/C10 conjunct consults).
 	 *
-	 * This is a DIRECT read of the incumbent held sets, so it is an
-	 * authoritative membership observation at the transition — it is never
-	 * inferred from a timestamp, a count or sequence proximity.
+	 * The predecessor private helper `holdsObservationObligation` was REMOVED:
+	 * it read `notificationMarkers` / `reservedMarkers` /
+	 * `nonNotifyTerminalObservations` by BARE job id, so it (a) omitted
+	 * `heldTerminalResults` — a legitimate held-terminal representation — from
+	 * membership, (b) counted `reservedMarkers`, which the authoritative
+	 * unconsumed projection deliberately excludes, and (c) was not owner-scoped,
+	 * so a foreign owner's marker could be reported as this obligation's. It
+	 * therefore did not approximate authoritative completion membership and must
+	 * not be reintroduced.
 	 */
-	private holdsObservationObligation(jobId: string): boolean {
-		return (
-			this.notificationMarkers.has(jobId) ||
-			this.reservedMarkers.has(jobId) ||
-			this.nonNotifyTerminalObservations.has(jobId)
-		)
-	}
 
 	/**
 	 * ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01-C1 (AMENDMENT A1)
@@ -6973,6 +7032,24 @@ export class BackgroundNotifyCoordinator {
 			return 0
 		}
 		this.pendingCanonicalObservations.delete(invocationId)
+		// ACT-CLINEMM-EAC-11-C1 (W3): the EXPLICIT OWNER DISCARD was the last
+		// silent release path — the record type declared
+		// `released_owner_discard` but nothing emitted it, so a discarded
+		// observation was indistinguishable from one that was never registered.
+		// One record per discarded observation keeps every jobId attributable.
+		for (const discarded of pending) {
+			captureTerminalObservationDiagnostic(() => ({
+				event: "terminal_observation_deferred" as const,
+				capturedAt: this.options.now(),
+				phase: "released_owner_discard" as const,
+				invocationId,
+				jobId: discarded.jobId,
+				ownerSessionId: discarded.sessionId ?? null,
+				ownerTaskId: discarded.taskId ?? null,
+				resolution: discarded.resolution ?? null,
+				affectedCount: pending.length,
+			}))
+		}
 		return pending.length
 	}
 

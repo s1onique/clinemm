@@ -133,7 +133,7 @@ describe("Q02/Q05/Q08 — registration and settlement correlation", () => {
 					jobId: string
 					invocationId: string
 					settlementOutcome: string | null
-					stillHeldAtReevaluation: boolean | null
+					heldAtCommitmentBoundary: boolean | null
 			  }
 			| undefined
 		expect(commitment?.phase).toBe("settled")
@@ -142,7 +142,7 @@ describe("Q02/Q05/Q08 — registration and settlement correlation", () => {
 		expect(commitment?.jobId).toBe(registration?.jobId)
 		// Authoritative settlement happened, and the obligation left the held set.
 		expect(commitment?.settlementOutcome).toBe("resolved")
-		expect(commitment?.stillHeldAtReevaluation).toBe(false)
+		expect(commitment?.heldAtCommitmentBoundary).toBe(false)
 	})
 })
 
@@ -157,12 +157,12 @@ describe("Q06 — mismatched commitment", () => {
 		expect(coordinator.commitDeferredCanonicalObservations(handoff("call-q06", "a-different-job"))).toBe(0)
 
 		const commitment = actRecords().find((r) => (r as { event: string }).event === "terminal_observation_commitment") as
-			| { phase: string; settlementOutcome: string | null; stillHeldAtReevaluation: boolean | null }
+			| { phase: string; settlementOutcome: string | null; heldAtCommitmentBoundary: boolean | null }
 			| undefined
 		expect(commitment?.phase).toBe("rejected_result_mismatch")
 		// No settlement was attempted, and the obligation is STILL held.
 		expect(commitment?.settlementOutcome).toBeNull()
-		expect(commitment?.stillHeldAtReevaluation).toBe(true)
+		expect(commitment?.heldAtCommitmentBoundary).toBe(true)
 	})
 
 	it("records a foreign-tool rejection distinctly", () => {
@@ -304,13 +304,13 @@ describe("deferred release paths are no longer silent", () => {
 			expect(coordinator.diagnosticMarkerCount()).toBe(0)
 
 			const commitment = actRecords().find((r) => (r as { event: string }).event === "terminal_observation_commitment") as
-				| { jobId: string; phase: string; settlementOutcome: string | null; stillHeldAtReevaluation: boolean | null }
+				| { jobId: string; phase: string; settlementOutcome: string | null; heldAtCommitmentBoundary: boolean | null }
 				| undefined
 			expect(commitment?.phase).toBe("settled")
 			expect(commitment?.jobId).toBe("job-q07")
 			expect(commitment?.settlementOutcome).toBe("resolved")
 			// The captured membership observation agrees with the live held set.
-			expect(commitment?.stillHeldAtReevaluation).toBe(false)
+			expect(commitment?.heldAtCommitmentBoundary).toBe(false)
 		})
 	})
 

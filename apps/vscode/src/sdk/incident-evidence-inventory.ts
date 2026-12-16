@@ -1685,7 +1685,14 @@ const BJLA_KEYS = [
 	"executionEpoch",
 	"resolution",
 	"settlementOutcome",
-	"stillHeldAtReevaluation",
+	// ACT-CLINEMM-EAC-11-C1 (W1): the field is named for the boundary it is
+	// ACTUALLY read at. `stillHeldAtReevaluation` is gone — it is never
+	// re-exported under a name that claims an observation the capture did not
+	// make.
+	"heldAtCommitmentBoundary",
+	// The explicit reevaluation classification, carried so a reader can never
+	// read "not held at commitment" as "released at reevaluation".
+	"reevaluationMembership",
 	"affectedCount",
 	"heldCount",
 	"activeNotifyCount",
