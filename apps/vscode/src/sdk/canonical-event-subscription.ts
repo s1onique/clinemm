@@ -212,20 +212,30 @@ const heldContinuationPromptsBySessionId = new Map<string, string[]>()
  * `PromptScheduled` in the Elm completion authority — a permanent
  * `pending_prompt` hold with an EMPTY host queue (ACT-CLINEMM-BJCC-08 RED).
  *
- * The hold is therefore PER SESSION and holds EVERY prompt the host has
- * scheduled for that session's next run. Nothing else changes: one held batch
- * per session, consumed exactly once by the first `run-started`, and a
+ * ACT-CLINEMM-BJCC-08 (Q1) — ATTEMPT-SCOPED, NOT ACCUMULATING.
+ *
+ * The hold describes ONE SCHEDULING ATTEMPT: exactly the identities retired by
+ * the dispatch that most recently crossed C6 and has not started a run yet. It
+ * is SET on every attempt and never unioned with a previous one.
+ *
+ * Why: a dispatch rejected BEFORE `run-started` retires nothing — the queue
+ * controller requeues its entry for a later attempt. An accumulating hold kept
+ * the refused attempt's identities and joined them to whatever run happened
+ * next, emitting `continuation_started` for prompts that run never admitted
+ * (ACT-CLINEMM-BJCC-08 Q1 RED, arm G). Replacement conserves the W4 property —
+ * every entry retired by the CURRENT attempt is held — and a legitimately
+ * requeued entry keeps its own `coalescedPromptIds`, so its next admission
+ * re-holds the full legitimate set (arm F).
+ *
+ * Nothing else changes: one held batch per session, one C6 observation per
+ * dispatch, consumed exactly once by the first `run-started`, and a
  * `run-started` for a DIFFERENT session still joins nothing.
  */
-export function setHeldContinuationPromptForSession(sessionId: string, promptId: string): void {
+export function setHeldContinuationPromptsForSession(sessionId: string, promptIds: readonly string[]): void {
 	if (typeof sessionId !== "string" || sessionId.length === 0) return
-	if (typeof promptId !== "string" || promptId.length === 0) return
-	const held = heldContinuationPromptsBySessionId.get(sessionId)
-	if (!held) {
-		heldContinuationPromptsBySessionId.set(sessionId, [promptId])
-		return
-	}
-	if (!held.includes(promptId)) held.push(promptId)
+	const batch = promptIds.filter((promptId): promptId is string => typeof promptId === "string" && promptId.length > 0)
+	if (batch.length === 0) return
+	heldContinuationPromptsBySessionId.set(sessionId, [...batch])
 }
 
 /**

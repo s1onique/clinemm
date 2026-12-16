@@ -114,7 +114,7 @@ interface Observed {
  * through the production `onAgentTurnDone` capture, exactly as
  * `LocalRuntimeHost` does at the end of `runTurn`.
  */
-function makeTransport(sessionId: string) {
+function makeTransport(sessionId: string, options: { rejectDispatchAttempts?: number } = {}) {
 	// `LocalRuntimeHost.subscribeRuntimeEvents` fans out as
 	// `(sessionId, event)` (local-runtime-host.ts:1971-1992). The listener
 	// contract is TWO arguments; publishing one argument makes the production
@@ -122,9 +122,14 @@ function makeTransport(sessionId: string) {
 	// the event.
 	type Listener = (evtSessionId: string, event: { type: string; snapshot?: { runId?: string } }) => void
 	const listeners = new Set<Listener>()
+	// ACT-CLINEMM-BJCC-08 (Q1): every SCHEDULING ATTEMPT is recorded before a
+	// run can exist. `dispatches` keeps its incumbent meaning — the attempts
+	// that were ADMITTED and reached a run.
+	const attempts: string[] = []
 	const dispatches: string[] = []
 	const turns: Array<{ runId: string; jobId?: string }> = []
 	let runCounter = 0
+	let rejectionsRemaining = options.rejectDispatchAttempts ?? 0
 
 	const publish = (event: { type: string; snapshot?: { runId?: string } }) => {
 		for (const listener of listeners) listener(sessionId, event)
@@ -133,6 +138,14 @@ function makeTransport(sessionId: string) {
 	const capture = createProductionPendingPromptCapture()
 
 	const send = vi.fn(async (input: { sessionId: string; prompt: string; jobId?: string }) => {
+		attempts.push(input.prompt)
+		if (rejectionsRemaining > 0) {
+			// The dispatch is REFUSED before the runtime creates any run: no
+			// canonical `run-started` and no `agent_turn_done` is ever
+			// published for this attempt.
+			rejectionsRemaining -= 1
+			throw new Error("dispatch rejected before run-started")
+		}
 		dispatches.push(input.prompt)
 		runCounter += 1
 		const runId = `run-bjcc08-${runCounter}`
@@ -152,6 +165,7 @@ function makeTransport(sessionId: string) {
 	return {
 		capture,
 		send,
+		attempts,
 		dispatches,
 		turns,
 		subscribeRuntimeEvents: (listener: Listener) => {
@@ -171,8 +185,8 @@ interface Harness {
 	decide: () => ReturnType<typeof getElmAuthorityCompletionDecision>
 }
 
-async function makeHarness(sessionId: string): Promise<Harness> {
-	const transport = makeTransport(sessionId)
+async function makeHarness(sessionId: string, options: { rejectDispatchAttempts?: number } = {}): Promise<Harness> {
+	const transport = makeTransport(sessionId, options)
 	let admission = false
 	const session: Record<string, unknown> = {
 		sessionId,
@@ -418,6 +432,109 @@ describe("ACT-CLINEMM-BJCC-08 — pending-prompt finalization liveness", () => {
 			for (let i = 0; i < 3; i++) {
 				await flushElmAuthorityForSession(sid)
 				expect(h.decide().kind).toBe("authorize")
+			}
+		},
+	)
+
+	it.runIf(kernelAvailable)(
+		"F: a rejected scheduling attempt re-admits its requeued batch and the retry correlates exactly that batch",
+		async () => {
+			const sid = "sess-bjcc08-arm-f"
+			const h = await makeHarness(sid, { rejectDispatchAttempts: 1 })
+			h.controller.enqueue(sid, { prompt: wakePrompt("cmd_bjcc08_f_1"), delivery: "queue", jobId: "cmd_bjcc08_f_1" })
+			h.controller.enqueue(sid, { prompt: wakePrompt("cmd_bjcc08_f_2"), delivery: "queue", jobId: "cmd_bjcc08_f_2" })
+			await waitForMicrotasks()
+			const batchIds = h.queued()
+			expect(batchIds).toHaveLength(2)
+
+			// ATTEMPT 1 — refused BEFORE the runtime ever created a run.
+			h.startRunAdmission()
+			await h.controller.drain(sid)
+			await waitForMicrotasks()
+
+			expect(h.transport.attempts).toHaveLength(1)
+			expect(h.transport.turns).toHaveLength(0)
+			// Nothing may be correlated with a run that never started, and the
+			// dispatch produced exactly ONE C6 observation.
+			expect(h.events().filter((e) => e.stage === "continuation_started")).toHaveLength(0)
+			expect(h.events().filter((e) => e.stage === "continuation_scheduled")).toHaveLength(1)
+
+			// The legitimate requeued entry survives intact, payload and all.
+			expect(h.queued()).toEqual([batchIds[0]])
+			const requeued = h.controller.list(sid)[0]
+			expect(requeued?.prompt).toContain("cmd_bjcc08_f_1")
+			expect(requeued?.prompt).toContain("cmd_bjcc08_f_2")
+
+			// ATTEMPT 2 — a DISTINCT scheduling attempt for the SAME session.
+			// The requeued batch is genuinely admitted by the run that starts.
+			await h.controller.drain(sid)
+			await waitForMicrotasks()
+			await flushElmAuthorityForSession(sid)
+
+			expect(h.transport.attempts).toHaveLength(2)
+			expect(h.transport.turns).toHaveLength(1)
+			expect(h.events().filter((e) => e.stage === "continuation_scheduled")).toHaveLength(2)
+
+			const runId = h.transport.turns[0]?.runId
+			const correlated = h
+				.events()
+				.filter((e) => e.stage === "continuation_started" && e.runId === runId)
+				.map((e) => e.promptId)
+			expect([...correlated].sort()).toEqual([...batchIds].sort())
+			expect(h.queued()).toEqual([])
+		},
+	)
+
+	it.runIf(kernelAvailable)(
+		"G: identities retired by a rejected attempt are NOT correlated with a later run that never admitted them",
+		async () => {
+			const sid = "sess-bjcc08-arm-g"
+			const h = await makeHarness(sid, { rejectDispatchAttempts: 1 })
+			h.controller.enqueue(sid, { prompt: wakePrompt("cmd_bjcc08_g_1"), delivery: "queue", jobId: "cmd_bjcc08_g_1" })
+			h.controller.enqueue(sid, { prompt: wakePrompt("cmd_bjcc08_g_2"), delivery: "queue", jobId: "cmd_bjcc08_g_2" })
+			await waitForMicrotasks()
+			const retiredByRejectedAttempt = h.queued()
+			expect(retiredByRejectedAttempt).toHaveLength(2)
+
+			// ATTEMPT 1 — rejected before run-started.
+			h.startRunAdmission()
+			await h.controller.drain(sid)
+			await waitForMicrotasks()
+			expect(h.transport.turns).toHaveLength(0)
+
+			// A legitimate host-queue mutation retires the requeued batch
+			// WITHOUT any run: it is neither admitted nor started.
+			h.stopRunAdmission()
+			const requeuedId = h.queued()[0]
+			expect(requeuedId).toBeDefined()
+			expect(h.controller.delete({ sessionId: sid, promptId: requeuedId as string }).removed).toBe(true)
+			expect(h.queued()).toEqual([])
+			await waitForMicrotasks()
+
+			// ATTEMPT 2 — a DISTINCT scheduling attempt for the SAME session
+			// that admits ONLY the new wake.
+			h.controller.enqueue(sid, { prompt: wakePrompt("cmd_bjcc08_g_3"), delivery: "queue", jobId: "cmd_bjcc08_g_3" })
+			const admittedId = h.queued()[0]
+			expect(admittedId).toBeDefined()
+			await waitForMicrotasks()
+			h.startRunAdmission()
+			await h.controller.drain(sid)
+			await waitForMicrotasks()
+			await flushElmAuthorityForSession(sid)
+
+			expect(h.transport.turns).toHaveLength(1)
+			const runId = h.transport.turns[0]?.runId
+			const correlated = h
+				.events()
+				.filter((e) => e.stage === "continuation_started" && e.runId === runId)
+				.map((e) => e.promptId)
+
+			report("G", h, { correlated, retiredByRejectedAttempt, admittedId })
+
+			// ONLY the identity genuinely admitted into THIS run.
+			expect(correlated).toEqual([admittedId])
+			for (const staleId of retiredByRejectedAttempt) {
+				expect(correlated).not.toContain(staleId)
 			}
 		},
 	)

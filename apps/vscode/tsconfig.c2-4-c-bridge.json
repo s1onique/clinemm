@@ -322,7 +322,17 @@
 		// present in this include list, so it was only ever COMPILED BY
 		// VITEST and never type-checked. Closing the compilation-domain gap
 		// here makes the assertion true; no assertion is weakened.
-		"src/sdk/__tests__/terminal-notification-scheduler-cardinality01.ntsc01.test.ts"
+		"src/sdk/__tests__/terminal-notification-scheduler-cardinality01.ntsc01.test.ts",
+		// ACT-CLINEMM-BJCC-08 (Q2): the pending-prompt FINALIZATION LIVENESS
+		// witness. It imports the REAL `PendingPromptsController` through the
+		// `@cline-internal/core/runtime/turn-queue/pending-prompt-service`
+		// alias that this project declares and the base project does not, so
+		// the base `tsconfig.json` excludes it and its vitest config runs it
+		// under `vitest.config.c2-4-c-bridge.ts` — but NO project INCLUDED it,
+		// so it was only ever transpiled by Vitest and never type-checked.
+		// Adding it here makes its compiler membership real without changing
+		// any assertion.
+		"src/sdk/__tests__/pending-prompt-coalescence-finalization-liveness.bjcc08.c24-c-bridge.test.ts"
 	],
 	"exclude": [
 		"node_modules",

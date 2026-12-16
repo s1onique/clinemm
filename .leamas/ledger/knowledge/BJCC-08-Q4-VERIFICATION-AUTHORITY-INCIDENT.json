@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "BJCC-08-Q4-VERIFICATION-AUTHORITY-INCIDENT",
+  "title": "BJCC-08 Q4 verification-authority incident (extension-typecheck)",
+  "summary": "Exact obligation: tracked child item \"extension-typecheck\" with condition \"the host-authorized extension-typecheck check exits zero on the committed working copy\" (executable_verification; sibling \"repository-hygiene\" identical in shape). Authorized definition: the condition names the check but authorizes no concrete command, so no agent-produced command output can be the oracle. Execution receipts: agent ran the standard gates (apps/vscode: bun run check-types; bun scripts/check-types-bridge-with-baseline.ts) and records their terminal command identities as engineering evidence only. Refusal: the host does not authorize the agent as the verification oracle for these items (oracle_not_authorized), so both obligations stay outstanding and are not settled by agent attestation. No weakening of the verification contract, no fabricated evidence, no ledger settlement on agent output. Routing: any reproduced verification-authority defect belongs to the Verification Packs / Factory workstream, not to BJCC.",
+  "revision": 1
+}

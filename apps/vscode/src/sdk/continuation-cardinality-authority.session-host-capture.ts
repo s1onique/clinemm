@@ -24,7 +24,7 @@
  * CCARD seam is OFF, every callback is a complete no-op.
  */
 
-import { setHeldContinuationPromptForSession } from "./canonical-event-subscription"
+import { setHeldContinuationPromptsForSession } from "./canonical-event-subscription"
 import { captureContinuationCardinalityAuthorityRecord } from "./continuation-cardinality-authority"
 import { recordAgentTurnDone, recordRunStart } from "./continuation-cardinality-authority.runtime-capture"
 
@@ -110,9 +110,13 @@ export function createProductionPendingPromptCapture(): {
 			// `continuation_scheduled` per drain); only the held batch carries the
 			// full retired set, which the canonical `run-started` join then binds
 			// to this run. A single-entry shift holds exactly its own id.
-			for (const retiredPromptId of input.retiredPromptIds ?? [input.promptId]) {
-				setHeldContinuationPromptForSession(input.sessionId, retiredPromptId)
-			}
+			//
+			// ACT-CLINEMM-BJCC-08 (Q1) — the batch is SET, not accumulated: it
+			// describes THIS scheduling attempt only. A dispatch refused before
+			// `run-started` retires nothing (the controller requeues its entry),
+			// so keeping its identities would join them to a later run that never
+			// admitted them.
+			setHeldContinuationPromptsForSession(input.sessionId, input.retiredPromptIds ?? [input.promptId])
 		},
 		onRunTurnStarted: (input) => {
 			recordRunStart(input)

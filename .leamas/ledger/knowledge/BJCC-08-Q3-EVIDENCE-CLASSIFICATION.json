@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "knowledge_id": "BJCC-08-Q3-EVIDENCE-CLASSIFICATION",
+  "title": "BJCC-08 Q3 evidence classification (bounded)",
+  "summary": "Queue-to-Elm completion authorization: QUALIFIED (structural/composition qualification on one session: REAL host turn queue + production capture + real canonical run-started join + REAL compiled Elm kernel reaching an authorize decision; not a live-provider qualification). Autonomous completed-phase commitment: PENDING LIVE ACCEPTANCE (no live provider request committed the completed phase; the witness stops at the decoded completion decision). Already-observed wake suppression: NOT ESTABLISHED BY ARM C (arm C shows no redundant dispatch for an already-delivered coalesced batch, which is a different property). Actual provider-request cardinality: NOT MEASURED BY THIS WITNESS (the transport counts dispatches at the queue boundary, not measured provider requests).",
+  "revision": 1
+}
