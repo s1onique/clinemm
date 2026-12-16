@@ -6478,8 +6478,6 @@ export class Controller {
 		// (they bypass the constructor's field initializers). In a real
 		// controller the store ALWAYS exists.
 		this.publishedTaskState?.invalidate()
-		// No active task — UI returns to idle (input enabled, no buttons/thinking).
-		this.turnStateTracker.set("idle")
 		// A cloud task still provisioning has no SDK session for taskControl to end;
 		// stop it here so it cannot re-install its view after the user left.
 		this.cloud.cancelPendingStart()
