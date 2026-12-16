@@ -1019,6 +1019,18 @@ export {
 	projectSessionMessagesForDisplay,
 	type SessionDisplayMessage,
 } from "./session/display-messages";
+export {
+	type CompletionProvenance,
+	type CompletionProvenanceState,
+	type CompletionProvenanceWriteResult,
+	COMPLETION_PROVENANCE_AUTHORITY,
+	COMPLETION_PROVENANCE_KIND,
+	COMPLETION_PROVENANCE_METADATA_KEY,
+	buildCompletionProvenanceMessage,
+	completionProvenanceKey,
+	isCompletionProvenance,
+	readCompletionProvenance,
+} from "./runtime/host/completion-authority-provenance";
 export { createForkSessionMetadata } from "./session/fork-metadata";
 export {
 	deriveSubsessionStatus,

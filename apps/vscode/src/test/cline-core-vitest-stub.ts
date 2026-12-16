@@ -303,6 +303,10 @@ export {
 	type WorkspacePathAuthorityEvidence,
 	type WorkspacePathOperandEvidence,
 } from "../../../../sdk/packages/core/src/runtime/command-policy/path-authority-evidence-builder"
+// ACT-CLINEMM-EAC-07-C1-CONTINUATION-01: the durable completion-authority
+// provenance reader. The restoration path consumes the persisted identity via
+// this helper, so witnesses must exercise the real implementation.
+export { readCompletionProvenance } from "../../../../sdk/packages/core/src/runtime/host/completion-authority-provenance"
 // Real rule selection re-exported from SDK source so standalone callers are
 // tested against the same pipeline a session's system prompt uses.
 export { loadRulesForSystemPromptFromRecords } from "../../../../sdk/packages/core/src/runtime/safety/rules"

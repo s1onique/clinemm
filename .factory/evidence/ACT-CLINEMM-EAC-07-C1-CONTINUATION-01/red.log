@@ -1,0 +1,51 @@
+(node:35997) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/core
+
+(node:36018) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ src/runtime/host/local-runtime-host.held-completion-provenance.eac07c1.test.ts (3 tests | 2 failed) 40ms
+     × T01 — an absent append capability MUST NOT report a successful durable record (F03) 19ms
+     × T02 — a failed persist MUST be retried by the next identical observation (F02) 9ms
+     ✓ T03 — repeated successful recording is idempotent in durable state 10ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/runtime/host/local-runtime-host.held-completion-provenance.eac07c1.test.ts > EAC-07-C1-CONT01 — durable provenance acknowledgement is truthful > T01 — an absent append capability MUST NOT report a successful durable record (F03)
+Error: F03: recordHeldCompletionProvenance reported a successful durable record although the append capability was absent, nothing was appended, and the persisted transcript carried no provenance record
+ ❯ src/runtime/host/local-runtime-host.held-completion-provenance.eac07c1.test.ts:150:11
+    148|    const recorded = (result as { recorded: boolean }).recorded;
+    149|    if (recorded === true) {
+    150|     throw new Error(
+       |           ^
+    151|      "F03: recordHeldCompletionProvenance reported a successful durabl…
+    152|       "although the append capability was absent, nothing was appended…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/runtime/host/local-runtime-host.held-completion-provenance.eac07c1.test.ts > EAC-07-C1-CONT01 — durable provenance acknowledgement is truthful > T02 — a failed persist MUST be retried by the next identical observation (F02)
+AssertionError: expected 1 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ src/runtime/host/local-runtime-host.held-completion-provenance.eac07c1.test.ts:179:41
+    177|
+    178|    // The retry MUST reach the persistence boundary again.
+    179|    expect(persistSpy.mock.calls.length).toBe(2);
+       |                                         ^
+    180|    // And it may now truthfully acknowledge durability.
+    181|    expect((second as { recorded: boolean }).recorded).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  08:41:58
+   Duration  2.84s (transform 2.08s, setup 0ms, import 2.70s, tests 40ms, environment 0ms)
+

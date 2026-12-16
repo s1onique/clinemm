@@ -149,6 +149,14 @@ import {
 import type { CoreSessionConfig } from "../../types/config";
 import type { CoreSessionEvent } from "../../types/events";
 import type { ActiveSession, PreparedTurnInput } from "../../types/session";
+import {
+	type CompletionProvenance,
+	type CompletionProvenanceWriteResult,
+	buildCompletionProvenanceMessage,
+	completionProvenanceKey,
+	isCompletionProvenance,
+	readCompletionProvenance,
+} from "./completion-authority-provenance";
 import type { SessionRecord } from "../../types/sessions";
 import type { RuntimeCapabilities } from "../capabilities";
 import { normalizeRuntimeCapabilities } from "../capabilities";
@@ -490,6 +498,15 @@ export class LocalRuntimeHost implements RuntimeHost {
 	private readonly connectorsRequest?: ConnectorsRequest;
 	private readonly events = new RuntimeHostEventBus();
 	private readonly sessions = new Map<string, ActiveSession>();
+	/**
+	 * ACT-CLINEMM-EAC-07-C1-CONTINUATION-01 (F02): the set of completion
+	 * provenance observations whose durability has been ACKNOWLEDGED by the
+	 * persistence owner. This is what separates an in-memory materialization
+	 * from a durable write, so a failed write stays pending and the next
+	 * identical observation retries it instead of short-circuiting on the
+	 * in-memory presence of the record.
+	 */
+	private readonly acknowledgedCompletionProvenance = new Set<string>();
 	/**
 	 * HCE-02 CORRECTION-01 (W0): the TASK-AUTHORITY-owned resource envelope,
 	 * keyed by the host-owned session (= task) id.
@@ -2584,32 +2601,48 @@ export class LocalRuntimeHost implements RuntimeHost {
 	 * observationSeq)` observation records at most once, so a repeated hold
 	 * observation preserves logical state.
 	 */
-	async recordHeldCompletionProvenance(provenance: {
-		sessionId: string
-		taskId: string
-		completionId: string
-		episodeEpoch: number
-		reason?: string
-		observationSeq?: number
-	}): Promise<{ recorded: boolean }> {
+	async recordCompletionProvenance(
+		provenance: CompletionProvenance,
+	): Promise<CompletionProvenanceWriteResult> {
 		const session = this.sessions.get(provenance.sessionId)
-		if (!session) return { recorded: false }
-		const provenanceModule = await import("./held-completion-provenance")
-		const key = provenanceModule.heldCompletionProvenanceKey(provenance)
-		const agent = session.agent as unknown as {
-			getMessages: () => unknown[]
-			appendDisplayOnlyMessage?: (message: unknown) => void
+		if (!session) {
+			return { kind: "failed", retryable: false, reason: "unknown_session" }
 		}
-		for (const existing of agent.getMessages()) {
-			const known = provenanceModule.readHeldCompletionProvenance(existing)
-			if (known && provenanceModule.heldCompletionProvenanceKey(known) === key) {
-				// Same logical observation already durable — idempotent no-op.
-				return { recorded: false }
-			}
+		if (!isCompletionProvenance(provenance)) {
+			return { kind: "failed", retryable: false, reason: "malformed_provenance" }
 		}
-		agent.appendDisplayOnlyMessage?.(
-			provenanceModule.buildHeldCompletionProvenanceMessage(provenance),
-		)
+		const agent = session.agent
+		// F03: the append capability is REQUIRED. A host that cannot materialize
+		// the record must say so; it must never report a durable write after
+		// persisting an unchanged transcript.
+		if (typeof agent.appendDisplayOnlyMessage !== "function") {
+			return { kind: "unsupported", reason: "append_display_only_message_unavailable" }
+		}
+
+		const key = completionProvenanceKey(provenance)
+		const isKeyMaterialized = () =>
+			agent.getMessages().some((message) => {
+				const known = readCompletionProvenance(message)
+				return known !== undefined && completionProvenanceKey(known) === key
+			})
+
+		// A retry may reuse an already materialized in-memory record; it must
+		// still perform the durability step below.
+		if (!isKeyMaterialized()) {
+			agent.appendDisplayOnlyMessage(buildCompletionProvenanceMessage(provenance))
+		}
+		// F03: actual materialization is verified, not assumed.
+		if (!isKeyMaterialized()) {
+			return { kind: "failed", retryable: true, reason: "record_not_materialized" }
+		}
+
+		// F02: ATTEMPTED recording is not ACKNOWLEDGED persistence. In-memory
+		// presence is deliberately NOT consulted here, so a failed write leaves
+		// durability pending and the next identical observation retries it.
+		if (this.acknowledgedCompletionProvenance.has(key)) {
+			return { kind: "already_persisted" }
+		}
+
 		try {
 			await this.invoke<void>(
 				"persistSessionMessages",
@@ -2619,16 +2652,17 @@ export class LocalRuntimeHost implements RuntimeHost {
 			)
 		} catch (error) {
 			// MISSING_PROVENANCE != POSITIVE_AUTHORITY. A failed persist is
-			// reported truthfully and never manufactures authority: the reader
-			// keeps its legacy-compatible behaviour for a history that carries no
-			// modern provenance rather than inventing a commit.
-			session.config.logger?.error?.(
-				"Failed to persist held-completion provenance",
-				{ sessionId: provenance.sessionId, error },
-			)
-			return { recorded: false }
+			// reported truthfully as retryable and never manufactures authority.
+			session.config.logger?.error?.("Failed to persist completion provenance", {
+				sessionId: provenance.sessionId,
+				completionId: provenance.completionId,
+				state: provenance.state,
+				error,
+			})
+			return { kind: "failed", retryable: true, reason: "persistence_failed" }
 		}
-		return { recorded: true }
+		this.acknowledgedCompletionProvenance.add(key)
+		return { kind: "persisted" }
 	}
 
 	async getAccumulatedUsage(

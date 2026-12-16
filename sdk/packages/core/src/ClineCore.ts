@@ -857,23 +857,22 @@ export class ClineCore {
 	}
 
 	/**
-	 * ACT-CLINEMM-EAC-07-C1-DURABLE-COMPLETION-PROVENANCE-01:
+	 * ACT-CLINEMM-EAC-07-C1-CONTINUATION-01:
 	 *
-	 * Persist-only held-completion provenance. Delegates to the host when it
-	 * owns the local transcript (LocalRuntimeHost); hub/remote hosts omit the
-	 * method and this returns `{ recorded: false }` — a truthful "not recorded"
-	 * rather than an invented success.
+	 * Persist-only completion-authority provenance. Delegates to the host when it
+	 * owns the local transcript (LocalRuntimeHost). A host that omits the method
+	 * (hub/remote) is classified as `unsupported` — an honest "this host cannot
+	 * persist provenance", never an invented durable success.
 	 */
-	async recordHeldCompletionProvenance(provenance: {
-		sessionId: string
-		taskId: string
-		completionId: string
-		episodeEpoch: number
-		reason?: string
-		observationSeq?: number
-	}): Promise<{ recorded: boolean }> {
-		const recorder = this.host.recordHeldCompletionProvenance
-		if (typeof recorder !== "function") return { recorded: false }
+	async recordCompletionProvenance(
+		provenance: import("./runtime/host/completion-authority-provenance").CompletionProvenance,
+	): Promise<
+		import("./runtime/host/completion-authority-provenance").CompletionProvenanceWriteResult
+	> {
+		const recorder = this.host.recordCompletionProvenance
+		if (typeof recorder !== "function") {
+			return { kind: "unsupported", reason: "host_does_not_support_completion_provenance" }
+		}
 		return recorder.call(this.host, provenance)
 	}
 	/**

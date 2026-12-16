@@ -31,6 +31,7 @@ import {
 	isUserRunMessage,
 	PATCH_MARKERS,
 	projectSessionMessagesForDisplay,
+	readCompletionProvenance,
 	resolveMessageDisplayRole,
 	truncateCommandOutput,
 } from "@cline/core"
@@ -3484,6 +3485,44 @@ export function sdkMessagesToClineMessages(
 			runtimeControlIndices.push(i)
 		}
 	}
+	// ACT-CLINEMM-EAC-07-C1-CONTINUATION-01 (F01 + F04): MODERN, IDENTITY-BOUND
+	// provenance. The host writer persists
+	//   { runtimeAuthority: "host_runtime_control",
+	//     kind: "completion_authority_provenance",
+	//     completionAuthorityProvenance: { completionId, episodeEpoch, state } }
+	// where `completionId` IS the completion tool-call id. Attribution therefore
+	// consults the proposal's OWN identity instead of inferring it from message
+	// position, so a provenance record that arrives AFTER a later proposal (a
+	// delayed write) can never revoke or promote the wrong proposal.
+	//
+	// `state` conserves the real HOLD → COMMIT lifecycle: a proposal observed
+	// `held` and later `committed` is authoritative; `held` alone is not. That is
+	// why a hold record is not a permanent tombstone.
+	const modernProvenanceByIdentity = new Map<string, { held: boolean; committed: boolean }>()
+	// A modern record whose payload does not decode cannot name a proposal. It
+	// must never manufacture POSITIVE authority; it is retained so it can only
+	// WITHHOLD authority from the nearest eligible prior completion.
+	const malformedModernProvenanceIndices: number[] = []
+	for (let i = 0; i < messages.length; i++) {
+		const m = messages[i]
+		if (m.role !== "user") continue
+		const metadata = (m as { metadata?: { runtimeAuthority?: unknown; kind?: unknown } }).metadata
+		if (metadata?.runtimeAuthority !== "host_runtime_control" || metadata?.kind !== "completion_authority_provenance") {
+			continue
+		}
+		const known = readCompletionProvenance(m)
+		if (!known) {
+			malformedModernProvenanceIndices.push(i)
+			continue
+		}
+		const entry = modernProvenanceByIdentity.get(known.completionId) ?? {
+			held: false,
+			committed: false,
+		}
+		if (known.state === "held") entry.held = true
+		else entry.committed = true
+		modernProvenanceByIdentity.set(known.completionId, entry)
+	}
 	// The index in the SOURCE transcript at which a given `tool_result`
 	// was found, used to compare against `runtimeControlIndices` for the
 	// held-vs-committed decision. The tool_result for tool_use T is the
@@ -3550,7 +3589,17 @@ export function sdkMessagesToClineMessages(
 			genuineUserTurnSourceIndices.push(i)
 		}
 	}
+	// A malformed modern record cannot name a proposal, so it may only WITHHOLD
+	// authority from the nearest eligible prior completion — never grant it. It
+	// is folded into the same nearest-eligible-prior correlation the legacy
+	// vocabulary uses.
+	const withholdingProvenanceIndices = [...runtimeControlIndices, ...malformedModernProvenanceIndices]
 	const isCompletionToolHeld = (toolUseId: string): boolean => {
+		// F01 + F04: IDENTITY governs when durable modern provenance names this
+		// proposal. A `committed` record makes it authoritative; a `held` record
+		// with no later commit withholds it. Position is not consulted.
+		const modern = modernProvenanceByIdentity.get(toolUseId)
+		if (modern) return !modern.committed
 		const trIdx = toolResultSourceIndex.get(toolUseId)
 		if (trIdx === undefined) return false
 		// Upper bound: source index of the next completion tool_use
@@ -3568,7 +3617,7 @@ export function sdkMessagesToClineMessages(
 		// the attempt's tool_result and the runtime-control opens a new episode;
 		// the control then defers nothing here, and an earlier authoritative
 		// outcome is never revoked across that boundary (EAC-03C-C1).
-		for (const rcIdx of runtimeControlIndices) {
+		for (const rcIdx of withholdingProvenanceIndices) {
 			if (rcIdx <= trIdx || rcIdx >= upper) continue
 			let newEpisode = false
 			for (const userIdx of genuineUserTurnSourceIndices) {

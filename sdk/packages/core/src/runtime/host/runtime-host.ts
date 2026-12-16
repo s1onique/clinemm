@@ -556,28 +556,32 @@ export interface RuntimeHost {
 		options?: ListSessionsOptions,
 	): Promise<SessionRecord[]>;
 	/**
-	 * ACT-CLINEMM-EAC-07-C1-DURABLE-COMPLETION-PROVENANCE-01:
+	 * ACT-CLINEMM-EAC-07-C1-CONTINUATION-01:
 	 *
-	 * PERSIST-ONLY, host-owned completion-authority provenance. Records that
-	 * ONE identified completion proposal was HELD by the completion authority.
+	 * PERSIST-ONLY, host-owned completion-authority provenance. Records the
+	 * authority's own HOLD or COMMIT decision for ONE identified completion
+	 * proposal.
 	 *
 	 * Contract (responsibility, not topology):
 	 *   - MUST NOT dispatch: no provider request, no model-facing prompt, no
 	 *     tool execution, no scheduling round, no background delivery, no new
 	 *     ledger obligation.
 	 *   - MUST be identity-bound and idempotent: the same
-	 *     `(sessionId, taskId, completionId, episodeEpoch, observationSeq)`
-	 *     observation records at most once.
+	 *     `(sessionId, taskId, completionId, episodeEpoch, state,
+	 *     observationSeq)` observation records at most once.
 	 *   - MUST be inert for model input construction (the record is
 	 *     `displayOnly`, so `messageToAgentMessages` drops it).
-	 *   - On persistence failure it MUST NOT manufacture positive authority:
-	 *     `recorded: false` is reported and a held proposal is never promoted.
+	 *   - MUST return the truthful outcome. `persisted` may only be reported
+	 *     once the required provenance actually reached the acknowledged
+	 *     persistence boundary; an absent capability is `unsupported`, never a
+	 *     durable write; a failed write is `failed` and retryable.
 	 *
-	 * Optional: hosts that do not own the local transcript (hub/remote) omit it.
+	 * Optional: hosts that do not own the local transcript (hub/remote) omit it,
+	 * and callers must classify that absence as `unsupported`.
 	 */
-	recordHeldCompletionProvenance?(
-		provenance: import("./held-completion-provenance").HeldCompletionProvenance,
-	): Promise<{ recorded: boolean }>;
+	recordCompletionProvenance?(
+		provenance: import("./completion-authority-provenance").CompletionProvenance,
+	): Promise<import("./completion-authority-provenance").CompletionProvenanceWriteResult>;
 	deleteSession(sessionId: string): Promise<boolean>;
 	updateSession(
 		sessionId: string,
