@@ -922,6 +922,29 @@ export class SessionRuntime {
 		return this.conversation.getMessages();
 	}
 
+	/**
+	 * ACT-CLINEMM-EAC-07-C1-DURABLE-COMPLETION-PROVENANCE-01:
+	 *
+	 * Append a HOST-OWNED, DISPLAY-ONLY record to the in-memory conversation so
+	 * the incumbent whole-transcript persistence pass carries it to disk.
+	 *
+	 * Purpose-bound by construction: the caller is the local runtime host's
+	 * persist-only authority seam, and the record it passes is built by
+	 * `buildHeldCompletionProvenanceMessage` (displayOnly ⇒ inert for model
+	 * request construction). This is NOT a generic transcript mutation API: it
+	 * is the smallest write required to keep durable authority provenance from
+	 * being lost to the next `agent.getMessages()` snapshot.
+	 *
+	 * Appending to the IN-MEMORY conversation — rather than persisting a
+	 * spliced copy — is what conserves ordering: a concurrent assistant or
+	 * tool-result persistence pass serializes `getMessages()`, which now
+	 * includes this record, so the record cannot be overwritten by a lost
+	 * update.
+	 */
+	appendDisplayOnlyMessage(message: MessageWithMetadata): void {
+		this.conversation.appendMessage(message);
+	}
+
 	/** True when no run is currently active and the session is not shut down. */
 	canStartRun(): boolean {
 		return !this.running && !this.activeRunPromise && !this.shutdownCalled;

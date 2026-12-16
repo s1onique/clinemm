@@ -855,6 +855,27 @@ export class ClineCore {
 	hasSessionSubscription(sessionId: string): boolean {
 		return this.host.hasSessionSubscription?.(sessionId) ?? false;
 	}
+
+	/**
+	 * ACT-CLINEMM-EAC-07-C1-DURABLE-COMPLETION-PROVENANCE-01:
+	 *
+	 * Persist-only held-completion provenance. Delegates to the host when it
+	 * owns the local transcript (LocalRuntimeHost); hub/remote hosts omit the
+	 * method and this returns `{ recorded: false }` — a truthful "not recorded"
+	 * rather than an invented success.
+	 */
+	async recordHeldCompletionProvenance(provenance: {
+		sessionId: string
+		taskId: string
+		completionId: string
+		episodeEpoch: number
+		reason?: string
+		observationSeq?: number
+	}): Promise<{ recorded: boolean }> {
+		const recorder = this.host.recordHeldCompletionProvenance
+		if (typeof recorder !== "function") return { recorded: false }
+		return recorder.call(this.host, provenance)
+	}
 	/**
 	 * Updates the AI model used by an active session.
 	 *

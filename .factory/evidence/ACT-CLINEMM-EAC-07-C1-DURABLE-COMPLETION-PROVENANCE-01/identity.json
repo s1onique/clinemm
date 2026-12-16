@@ -1,0 +1,28 @@
+{
+  "act": "ACT-CLINEMM-EAC-07-C1-DURABLE-COMPLETION-PROVENANCE-01",
+  "short_id": "EAC-07-C1",
+  "epic": "EPIC-CLINEMM-EXECUTION-AUTHORITY-CONVERGENCE-01",
+  "predecessor": "ACT-CLINEMM-EAC-07-HELD-HOLD-RECORD-PERSISTENCE-01",
+  "date": "2026-12-16",
+  "priority": "P0",
+  "disposition": "DURABLE_COMPLETION_PROVENANCE_REPAIR_INCOMPLETE",
+  "repository": {
+    "entry_head": "53ef2a9ec2a4430342dc5b44df1084fc9fc74577",
+    "entry_tree": "07987315c524d39bd158a715a4e4d77795503f31",
+    "branch": "main",
+    "entry_worktree_status": "clean",
+    "protected_stashes_conserved": [
+      "cb839fdfc7e47df720c924c98b9ec6a744b0226d stash@{0} On main: daf01-wip",
+      "7e501263a5a52a1793458e4d273ab29f9622461d stash@{1} WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02"
+    ]
+  },
+  "evidence_provenance": {
+    "predecessor_evidence_directory_recovered": false,
+    "predecessor_evidence_directory_note": "The predecessor EAC-07 evidence directory was ABSENT at entry (operator-verified by direct filesystem test). It was NOT reconstructed and is not presented as original executed evidence.",
+    "newly_executed_evidence_in_this_act": [
+      "eac02a RED reconfirmation at entry HEAD (7/7 tests, pinned cardinalities R01=1 R02=2 R03=3 R04=2 R02-D=1)",
+      "eac06 E01-E03 PASS",
+      "SDK core typecheck filtered to the touched non-test files: zero errors"
+    ]
+  }
+}

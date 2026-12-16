@@ -2556,6 +2556,81 @@ export class LocalRuntimeHost implements RuntimeHost {
 		}
 	}
 
+	/**
+	 * ACT-CLINEMM-EAC-07-C1-DURABLE-COMPLETION-PROVENANCE-01:
+	 *
+	 * PERSIST-ONLY held-completion provenance — the missing non-dispatch half of
+	 * the durable hold attribution.
+	 *
+	 * Historically the only durable evidence of a completion hold was the
+	 * `completion_continuation_control` runtime-control USER message, which is a
+	 * model-facing continuation prompt. So a hold that legitimately produced no
+	 * continuation (the prerequisite set was already observed, the barrier never
+	 * re-registered, ...) left NO durable trace, and the presentation
+	 * reconstruction on reopen promoted the withheld proposal to an
+	 * authoritative completion (1 authorized commit → 2..N success cards).
+	 *
+	 * This method breaks the coupling: it records the host authority's own
+	 * decision as a DISPLAY-ONLY record, so
+	 *   - nothing is dispatched (no provider request, no prompt, no tool, no
+	 *     scheduling round, no background delivery, no ledger obligation);
+	 *   - the record can never enter a model request (`displayOnly` ⇒
+	 *     `messageToAgentMessages` returns `[]`);
+	 *   - the record participates in the incumbent whole-transcript
+	 *     persistence pass, so it cannot be lost to a concurrent
+	 *     assistant/tool-result write (no unsynchronised read-modify-write).
+	 *
+	 * Idempotent: the same `(sessionId, taskId, completionId, episodeEpoch,
+	 * observationSeq)` observation records at most once, so a repeated hold
+	 * observation preserves logical state.
+	 */
+	async recordHeldCompletionProvenance(provenance: {
+		sessionId: string
+		taskId: string
+		completionId: string
+		episodeEpoch: number
+		reason?: string
+		observationSeq?: number
+	}): Promise<{ recorded: boolean }> {
+		const session = this.sessions.get(provenance.sessionId)
+		if (!session) return { recorded: false }
+		const provenanceModule = await import("./held-completion-provenance")
+		const key = provenanceModule.heldCompletionProvenanceKey(provenance)
+		const agent = session.agent as unknown as {
+			getMessages: () => unknown[]
+			appendDisplayOnlyMessage?: (message: unknown) => void
+		}
+		for (const existing of agent.getMessages()) {
+			const known = provenanceModule.readHeldCompletionProvenance(existing)
+			if (known && provenanceModule.heldCompletionProvenanceKey(known) === key) {
+				// Same logical observation already durable — idempotent no-op.
+				return { recorded: false }
+			}
+		}
+		agent.appendDisplayOnlyMessage?.(
+			provenanceModule.buildHeldCompletionProvenanceMessage(provenance),
+		)
+		try {
+			await this.invoke<void>(
+				"persistSessionMessages",
+				provenance.sessionId,
+				agent.getMessages(),
+				session.config.systemPrompt,
+			)
+		} catch (error) {
+			// MISSING_PROVENANCE != POSITIVE_AUTHORITY. A failed persist is
+			// reported truthfully and never manufactures authority: the reader
+			// keeps its legacy-compatible behaviour for a history that carries no
+			// modern provenance rather than inventing a commit.
+			session.config.logger?.error?.(
+				"Failed to persist held-completion provenance",
+				{ sessionId: provenance.sessionId, error },
+			)
+			return { recorded: false }
+		}
+		return { recorded: true }
+	}
+
 	async getAccumulatedUsage(
 		sessionId: string,
 	): Promise<SessionUsageSummary | undefined> {

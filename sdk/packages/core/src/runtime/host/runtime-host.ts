@@ -555,6 +555,29 @@ export interface RuntimeHost {
 		limit?: number,
 		options?: ListSessionsOptions,
 	): Promise<SessionRecord[]>;
+	/**
+	 * ACT-CLINEMM-EAC-07-C1-DURABLE-COMPLETION-PROVENANCE-01:
+	 *
+	 * PERSIST-ONLY, host-owned completion-authority provenance. Records that
+	 * ONE identified completion proposal was HELD by the completion authority.
+	 *
+	 * Contract (responsibility, not topology):
+	 *   - MUST NOT dispatch: no provider request, no model-facing prompt, no
+	 *     tool execution, no scheduling round, no background delivery, no new
+	 *     ledger obligation.
+	 *   - MUST be identity-bound and idempotent: the same
+	 *     `(sessionId, taskId, completionId, episodeEpoch, observationSeq)`
+	 *     observation records at most once.
+	 *   - MUST be inert for model input construction (the record is
+	 *     `displayOnly`, so `messageToAgentMessages` drops it).
+	 *   - On persistence failure it MUST NOT manufacture positive authority:
+	 *     `recorded: false` is reported and a held proposal is never promoted.
+	 *
+	 * Optional: hosts that do not own the local transcript (hub/remote) omit it.
+	 */
+	recordHeldCompletionProvenance?(
+		provenance: import("./held-completion-provenance").HeldCompletionProvenance,
+	): Promise<{ recorded: boolean }>;
 	deleteSession(sessionId: string): Promise<boolean>;
 	updateSession(
 		sessionId: string,
