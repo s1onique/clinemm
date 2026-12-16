@@ -1,0 +1,56 @@
+{
+  "act": "ACT-CLINEMM-EAC-06-TERMINAL-PUBLICATION-CONSERVATION-01",
+  "epic": "EPIC-CLINEMM-EXECUTION-AUTHORITY-CONVERGENCE-01",
+  "date": "2026-12-16",
+  "repository": {
+    "entry_head": "1da27be74c4eee3d87395a20c9d0194beb458a3d",
+    "entry_tree": "3324ff1c66ef76026efd8098b2ec6fa47ec8015a",
+    "branch": "main",
+    "entry_worktree_status": "clean (git status --porcelain=v1 --untracked-files=all produced no rows)",
+    "incident_source_head": "ae311db343e2005008e7abbcb2765d08e04d7ce7",
+    "incident_source_tree": "973a71bade317d905e34aceae02171187142ce52",
+    "incident_source_relationship": "ANCESTOR of ENTRY_HEAD (2 commits behind: 1461db8f2, 1da27be74). The intervening delta touches only .factory/evidence/ACT-CLINEMM-VTK-03-C1-QUALIFICATION-TRUST-BOUNDARY plus tools/formal-verification/gate/{kernels,outcome,vtk-qualify}.ts and the verification mutants. NO completion-publication, message-translator, coordinator, restoration or webview file changed between the incident source and ENTRY_HEAD.",
+    "protected_stashes": [
+      "stash@{0}: On main: daf01-wip",
+      "stash@{1}: WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02: repair the cross-layer type dependency"
+    ],
+    "protected_stashes_conserved": true,
+    "worktrees_unchanged": true
+  },
+  "incident": {
+    "id": "manual-incident-mxpo5n54-1-1zxtq5",
+    "session_id": "1797396704034_3mk1v",
+    "task_id": "1797396704034_3mk1v",
+    "epoch": 2,
+    "provider": "openai-compatible",
+    "model": "deepseek-v4.1-flash",
+    "artifacts": [
+      {
+        "path": "~/Downloads/clinemm-incident-manual-incident-mxpo5n54-1-1zxtq5.zip",
+        "bytes": 88308,
+        "sha256": "36e8024f0b666eb297a9860947e1c5f831f5a67f4b7764e4cb106e91143687bb",
+        "captured_at": "2026-12-16T05:07:31Z",
+        "classification": "REAL (diagnostic archive, read-only, not committed)"
+      },
+      {
+        "path": "~/Downloads/Pasted text(20261216-050240).txt",
+        "bytes": 16169,
+        "sha256": "946d2c89228f704e9c63e03fae84b7ad0b566687bf4468a43f37e972b96762cb",
+        "captured_at": "2026-12-16T05:02:40Z",
+        "note": "The ACT manifest names 'Pasted text(20261216-050718).txt'; the operator-supplied transcript in ~/Downloads is 'Pasted text(20261216-050240).txt'. It is TRUNCATED mid-response and contains the terminal report but neither heading string verbatim.",
+        "classification": "REAL (operator transcript excerpt, read-only, not committed)"
+      },
+      {
+        "path": "~/.vscodium-clinemm/cline-data/sessions/1797396704034_3mk1v/1797396704034_3mk1v.messages.json",
+        "bytes": 1169114,
+        "role": "persisted SDK message history (284 messages: 144 user, 140 assistant)",
+        "classification": "REAL_PRODUCTION_SEAM (the authoritative report-identity source)"
+      },
+      {
+        "path": "~/.vscodium-clinemm/cline-data/sessions/1797396704034_3mk1v/1797396704034_3mk1v.json",
+        "role": "session record: status completed, ended_at 2026-12-16T05:03:41.241Z, cwd this repository, extension 4.1.26-ae311db34",
+        "classification": "REAL"
+      }
+    ]
+  }
+}

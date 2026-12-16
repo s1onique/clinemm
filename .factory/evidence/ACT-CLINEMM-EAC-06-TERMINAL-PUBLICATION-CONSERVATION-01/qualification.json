@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "act": "ACT-CLINEMM-EAC-06-TERMINAL-PUBLICATION-CONSERVATION-01",
+  "disposition": "TERMINAL_PUBLICATION_DEFECT_RECLASSIFIED",
+  "gates": [
+    {
+      "id": "entry_red_publication_cardinality",
+      "command": "bunx vitest run src/sdk/__tests__/execution-authority-convergence02a.eac02a.completion-publication-cardinality.test.ts",
+      "working_directory": "apps/vscode",
+      "subject": "ENTRY_HEAD 1da27be74c4eee3d87395a20c9d0194beb458a3d / tree 3324ff1c66ef76026efd8098b2ec6fa47ec8015a",
+      "exit_code": 0,
+      "result": "PASS (7/7). Establishes the PINNED RED: R02 AUTHORIZED_COMPLETION_EFFECTS=1 vs HYDRATED_SUCCESS_CARDS=2; R03 -> 3. Recorded as pre-existing at entry.",
+      "evidence_path": "red.log"
+    },
+    {
+      "id": "causal_discriminator_ablation",
+      "command": "bunx vitest run src/sdk/__tests__/execution-authority-convergence02a.eac02a.completion-publication-cardinality.test.ts",
+      "working_directory": "apps/vscode",
+      "result": "PASS. R02 (no persisted hold record) HYDRATED_SUCCESS_CARDS=2 vs R02-D (persisted hold record) =1, everything else held fixed.",
+      "evidence_path": "red.log"
+    },
+    {
+      "id": "incident_shape_conservation_green",
+      "command": "bunx vitest run src/sdk/__tests__/execution-authority-convergence06.eac06.terminal-publication-conservation.test.ts",
+      "working_directory": "apps/vscode",
+      "result": "PASS (3/3). E01/E02/E03 each: 2 proposals, 1 authority commit, 1 authoritative visible report, 1 authoritative hydrated report, 1 framed terminal row, superseded content conserved.",
+      "evidence_path": "green.log"
+    },
+    {
+      "id": "predecessor_conservation",
+      "command": "bunx vitest run deferred-completion-publication.bjcc07c1… pending-prompt-coalescence-finalization-liveness.bjcc08.c24-c-bridge… terminal-completion-publication01.tcpub01… c9-c10-commit-driven-authority-publication01.c9c10cdap01… execution-authority-convergence03.eac03.persistence-roundtrip…",
+      "working_directory": "apps/vscode",
+      "exit_code": 0,
+      "result": "PASS (38/38 across 4 files; BJCC-07-C1 W2 and W2-restored re-establish 1 authoritative report live and after reopen).",
+      "evidence_path": "conservation.log"
+    }
+  ],
+  "not_executed": [
+    {
+      "id": "live_dogfood_qualification",
+      "reason": "OPERATOR-owned. No VSIX packaged, nothing installed, no live run performed by this ACT."
+    }
+  ],
+  "production_files_changed": [],
+  "test_files_changed": [
+    "apps/vscode/src/sdk/__tests__/execution-authority-convergence06.eac06.terminal-publication-conservation.test.ts"
+  ],
+  "authority_kernel_semantic_delta": "NONE",
+  "wire_protocol_delta": "NONE",
+  "persisted_schema_delta": "NONE",
+  "provider_specific_delta": "NONE",
+  "temporary_diagnostics_remaining": 0,
+  "act_owned_typecheck_diagnostics": 0,
+  "intentionally_failing_default_tests": 0
+}
