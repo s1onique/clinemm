@@ -1,15 +1,15 @@
 {
   "actId": "ACT-CLINEMM-VP-03-C1-CONTINUATION-04-C1",
   "sessionId": "vp03c4-restoration",
-  "sourceHead": "43116253529df554e43e2a7f5efc6ab11c5804f6",
+  "sourceHead": "10b3e54bdb11a23ea6fbc8576bd77cfc8806e0e4",
   "subjectHead": "45298f6b5e77f2bf63f0a414721331934312330b",
   "subjectTree": "139a9205ea1f46a73c92cc513d65b884cab79604",
-  "producerPid": 43391,
+  "producerPid": 48752,
   "producerExitCode": 0,
-  "producerSourceHead": "43116253529df554e43e2a7f5efc6ab11c5804f6",
+  "producerSourceHead": "10b3e54bdb11a23ea6fbc8576bd77cfc8806e0e4",
   "producerExecutedReceipts": [
-    "executable-evidence:cmd_mxprn96e8wa4dfh7",
-    "executable-evidence:cmd_mxprn9cy3sovtq0x"
+    "executable-evidence:cmd_mxproig094sfpbif",
+    "executable-evidence:cmd_mxproil0g4svaj47"
   ],
   "producerExecutionStartCount": 3,
   "producerDurableMandatorySet": [
@@ -21,16 +21,16 @@
     "public-api-contract": "cond:the host-authorized public-api-contract check exits zero on the committed working copy"
   },
   "durableState": {
-    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
-    "sha256": "b2c52ab9e38127f389800b755022c037648a692065cf50cb8c87ffc41f288566"
+    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
+    "sha256": "59f2c40f540b515d34e2b48d42a694fa927c07a52ac1300552a300c1a825d1d2"
   },
   "arms": [
     {
       "arm": "W1.3-unchanged",
       "mutation": "none",
-      "restorerPid": 43790,
+      "restorerPid": 49144,
       "restorerExitCode": 0,
-      "durationMs": 3661,
+      "durationMs": 3627,
       "bindingAttached": true,
       "restorationDisposition": true,
       "phaseFailure": null,
@@ -39,8 +39,8 @@
         "public-api-contract"
       ],
       "historicalReceipts": [
-        "executable-evidence:cmd_mxprn96e8wa4dfh7",
-        "executable-evidence:cmd_mxprn9cy3sovtq0x"
+        "executable-evidence:cmd_mxproig094sfpbif",
+        "executable-evidence:cmd_mxproil0g4svaj47"
       ],
       "historicalItemStates": {
         "root": "in_progress",
@@ -106,7 +106,7 @@
         "verification": {
           "verdict": "verified",
           "cause": "executed_check",
-          "receiptId": "executable-evidence:cmd_mxprnbwit8ffgoz3"
+          "receiptId": "executable-evidence:cmd_mxprol53c8jsi38a"
         }
       },
       "executionStartCount": 3,
@@ -134,8 +134,8 @@
             "currentItem": null,
             "nextStep": "\"arithmetic-behavior\" is not eligible for request_verification in state \"verified\". Inspect the ledger and choose an eligible outstanding item.",
             "evidenceLocations": [
-              "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/subject",
-              "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/home/.cline/data/sessions/vp03c4-restoration.evidence"
+              "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/subject",
+              "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/home/.cline/data/sessions/vp03c4-restoration.evidence"
             ],
             "projection": {
               "activeObjective": "Establish the two mandatory executable propositions of this subject.",
@@ -159,7 +159,7 @@
             "verification": {
               "verdict": "verified",
               "cause": "executed_check",
-              "receiptId": "executable-evidence:cmd_mxprnbwit8ffgoz3"
+              "receiptId": "executable-evidence:cmd_mxprol53c8jsi38a"
             }
           },
           "public-api-contract": {
@@ -213,7 +213,7 @@
             "verification": {
               "verdict": "verified",
               "cause": "executed_check",
-              "receiptId": "executable-evidence:cmd_mxprnc6optqdsn70"
+              "receiptId": "executable-evidence:cmd_mxprolf6ls7rtdwp"
             }
           }
         },
@@ -224,12 +224,12 @@
         ],
         "receiptsAfterFreshVerification": {
           "arithmetic-behavior": [
-            "executable-evidence:cmd_mxprn96e8wa4dfh7",
-            "executable-evidence:cmd_mxprnbwit8ffgoz3"
+            "executable-evidence:cmd_mxproig094sfpbif",
+            "executable-evidence:cmd_mxprol53c8jsi38a"
           ],
           "public-api-contract": [
-            "executable-evidence:cmd_mxprn9cy3sovtq0x",
-            "executable-evidence:cmd_mxprnc6optqdsn70"
+            "executable-evidence:cmd_mxproil0g4svaj47",
+            "executable-evidence:cmd_mxprolf6ls7rtdwp"
           ]
         },
         "itemStatesAfterFreshVerification": {
@@ -246,15 +246,15 @@
         },
         "attestedCountBeforeSettlement": 0,
         "inheritedReceiptIds": [
-          "executable-evidence:cmd_mxprn96e8wa4dfh7",
-          "executable-evidence:cmd_mxprn9cy3sovtq0x",
-          "executable-evidence:cmd_mxprnbwit8ffgoz3"
+          "executable-evidence:cmd_mxproig094sfpbif",
+          "executable-evidence:cmd_mxproil0g4svaj47",
+          "executable-evidence:cmd_mxprol53c8jsi38a"
         ],
         "producedReceiptIds": [
-          "executable-evidence:cmd_mxprnc6optqdsn70"
+          "executable-evidence:cmd_mxprolf6ls7rtdwp"
         ],
         "attestationEvidenceRefs": [
-          "command-job:cmd_mxprnc6optqdsn70"
+          "command-job:cmd_mxprolf6ls7rtdwp"
         ],
         "outstandingBeforeSettlement": [
           "root"
@@ -401,9 +401,9 @@
     {
       "arm": "W1.4-ordinary-resume",
       "mutation": "none",
-      "restorerPid": 44267,
+      "restorerPid": 49640,
       "restorerExitCode": 0,
-      "durationMs": 3577,
+      "durationMs": 3692,
       "bindingAttached": true,
       "restorationDisposition": true,
       "phaseFailure": null,
@@ -412,8 +412,8 @@
         "public-api-contract"
       ],
       "historicalReceipts": [
-        "executable-evidence:cmd_mxprn96e8wa4dfh7",
-        "executable-evidence:cmd_mxprn9cy3sovtq0x"
+        "executable-evidence:cmd_mxproig094sfpbif",
+        "executable-evidence:cmd_mxproil0g4svaj47"
       ],
       "historicalItemStates": {
         "root": "in_progress",
@@ -479,7 +479,7 @@
         "verification": {
           "verdict": "verified",
           "cause": "executed_check",
-          "receiptId": "executable-evidence:cmd_mxprnevdqbzv7cz9"
+          "receiptId": "executable-evidence:cmd_mxproo1sp6huespp"
         }
       },
       "executionStartCount": 3,
@@ -507,8 +507,8 @@
             "currentItem": null,
             "nextStep": "\"arithmetic-behavior\" is not eligible for request_verification in state \"verified\". Inspect the ledger and choose an eligible outstanding item.",
             "evidenceLocations": [
-              "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/subject",
-              "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/home/.cline/data/sessions/vp03c4-restoration.evidence"
+              "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/subject",
+              "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/home/.cline/data/sessions/vp03c4-restoration.evidence"
             ],
             "projection": {
               "activeObjective": "Establish the two mandatory executable propositions of this subject.",
@@ -532,7 +532,7 @@
             "verification": {
               "verdict": "verified",
               "cause": "executed_check",
-              "receiptId": "executable-evidence:cmd_mxprnevdqbzv7cz9"
+              "receiptId": "executable-evidence:cmd_mxproo1sp6huespp"
             }
           },
           "public-api-contract": {
@@ -586,7 +586,7 @@
             "verification": {
               "verdict": "verified",
               "cause": "executed_check",
-              "receiptId": "executable-evidence:cmd_mxprnf4jynhblfaj"
+              "receiptId": "executable-evidence:cmd_mxproocg0i1zplqk"
             }
           }
         },
@@ -597,12 +597,12 @@
         ],
         "receiptsAfterFreshVerification": {
           "arithmetic-behavior": [
-            "executable-evidence:cmd_mxprn96e8wa4dfh7",
-            "executable-evidence:cmd_mxprnevdqbzv7cz9"
+            "executable-evidence:cmd_mxproig094sfpbif",
+            "executable-evidence:cmd_mxproo1sp6huespp"
           ],
           "public-api-contract": [
-            "executable-evidence:cmd_mxprn9cy3sovtq0x",
-            "executable-evidence:cmd_mxprnf4jynhblfaj"
+            "executable-evidence:cmd_mxproil0g4svaj47",
+            "executable-evidence:cmd_mxproocg0i1zplqk"
           ]
         },
         "itemStatesAfterFreshVerification": {
@@ -619,15 +619,15 @@
         },
         "attestedCountBeforeSettlement": 0,
         "inheritedReceiptIds": [
-          "executable-evidence:cmd_mxprn96e8wa4dfh7",
-          "executable-evidence:cmd_mxprn9cy3sovtq0x",
-          "executable-evidence:cmd_mxprnevdqbzv7cz9"
+          "executable-evidence:cmd_mxproig094sfpbif",
+          "executable-evidence:cmd_mxproil0g4svaj47",
+          "executable-evidence:cmd_mxproo1sp6huespp"
         ],
         "producedReceiptIds": [
-          "executable-evidence:cmd_mxprnf4jynhblfaj"
+          "executable-evidence:cmd_mxproocg0i1zplqk"
         ],
         "attestationEvidenceRefs": [
-          "command-job:cmd_mxprnf4jynhblfaj"
+          "command-job:cmd_mxproocg0i1zplqk"
         ],
         "outstandingBeforeSettlement": [
           "root"
@@ -774,9 +774,9 @@
     {
       "arm": "W2.1-authorization-removed",
       "mutation": "authorization-removed",
-      "restorerPid": 44744,
+      "restorerPid": 50110,
       "restorerExitCode": 0,
-      "durationMs": 2402,
+      "durationMs": 2450,
       "bindingAttached": false,
       "restorationDisposition": null,
       "phaseFailure": "TWLProductExecutableObligationProvisioningError: [twl-executable-obligation-provisioning] the operator authorized executable qualification and this activation cannot provision it: the capability selection names \"arithmetic-behavior\", which is not a host catalog identity, so the trusted set cannot be authorized",
@@ -802,9 +802,9 @@
     {
       "arm": "W2.2-mandatory-contracted",
       "mutation": "mandatory-contracted",
-      "restorerPid": 44940,
+      "restorerPid": 50311,
       "restorerExitCode": 0,
-      "durationMs": 2551,
+      "durationMs": 2500,
       "bindingAttached": false,
       "restorationDisposition": null,
       "phaseFailure": "TWLProductExecutableObligationProvisioningError: [twl-executable-obligation-provisioning] the operator authorized executable qualification and this activation cannot provision it: the capability selection names \"public-api-contract\", which is not an identity of the admitted verification catalog, so the trusted set cannot be authorized",
@@ -830,9 +830,9 @@
     {
       "arm": "W2.3-definition-substituted",
       "mutation": "definition-substituted",
-      "restorerPid": 45151,
+      "restorerPid": 50520,
       "restorerExitCode": 0,
-      "durationMs": 2413,
+      "durationMs": 2572,
       "bindingAttached": false,
       "restorationDisposition": null,
       "phaseFailure": null,
@@ -858,9 +858,9 @@
     {
       "arm": "W2.4-oracle-modified",
       "mutation": "oracle-modified",
-      "restorerPid": 45347,
+      "restorerPid": 50743,
       "restorerExitCode": 0,
-      "durationMs": 2366,
+      "durationMs": 2581,
       "bindingAttached": false,
       "restorationDisposition": null,
       "phaseFailure": "TWLOperatorPackProvisioningError: [twl-operator-pack-provisioning] the operator-authorized verification pack cannot be provisioned for this activation: oracle_digest_mismatch: the oracle \"verification/arithmetic.test.ts\" of \"arithmetic-behavior\" is not the authorized oracle bytes (authorized 198dacd0dfeae5c469d6503695e230e6c0eef21b244b687d12c9d5991884b516, found b1dd0efcade9b8333af21b3ca015b5723e7e72d76dbf3cdac64234d911f85cbe), so a pack approval cannot authorize newly discovered oracle content",
@@ -886,9 +886,9 @@
     {
       "arm": "W2.5-policy-modified",
       "mutation": "policy-modified",
-      "restorerPid": 45543,
+      "restorerPid": 50945,
       "restorerExitCode": 0,
-      "durationMs": 2394,
+      "durationMs": 2559,
       "bindingAttached": false,
       "restorationDisposition": null,
       "phaseFailure": "TWLOperatorPackProvisioningError: [twl-operator-pack-provisioning] the operator-authorized verification pack cannot be provisioned for this activation: policy_digest_mismatch: the policy-closure file \"verification/policy/arithmetic.policy.json\" of \"arithmetic-behavior\" is not the authorized bytes (authorized 6d8727f2c4eeac89378f2fda9c334f1291167144febe14bb88f14e0a95f64c0f, found d112e6bc11994bb3987c778bed9a3929dd3a95e6ba0b33c1dd446d4a24cf133d)",
@@ -914,9 +914,9 @@
     {
       "arm": "W2.6-untrusted",
       "mutation": "none",
-      "restorerPid": 45729,
+      "restorerPid": 51163,
       "restorerExitCode": 0,
-      "durationMs": 2390,
+      "durationMs": 2462,
       "bindingAttached": false,
       "restorationDisposition": null,
       "phaseFailure": null,
@@ -942,12 +942,12 @@
     {
       "arm": "W2.6-root-unavailable",
       "mutation": "none",
-      "restorerPid": 45927,
+      "restorerPid": 51367,
       "restorerExitCode": 0,
-      "durationMs": 2381,
+      "durationMs": 2583,
       "bindingAttached": false,
       "restorationDisposition": null,
-      "phaseFailure": "TWLOperatorPackProvisioningError: [twl-operator-pack-provisioning] the operator-authorized verification pack cannot be provisioned for this activation: security_root_population_unestablished: the complete workspace-root population of this activation could not be established, so the authorization store \"/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/operator-store/authorizations.json\" cannot be shown to lie outside every workspace root",
+      "phaseFailure": "TWLOperatorPackProvisioningError: [twl-operator-pack-provisioning] the operator-authorized verification pack cannot be provisioned for this activation: security_root_population_unestablished: the complete workspace-root population of this activation could not be established, so the authorization store \"/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/operator-store/authorizations.json\" cannot be shown to lie outside every workspace root",
       "restoredMandatorySet": [],
       "historicalReceipts": [],
       "historicalItemStates": null,
@@ -970,9 +970,9 @@
     {
       "arm": "W3-legitimate-recovery",
       "mutation": "none",
-      "restorerPid": 46119,
+      "restorerPid": 51595,
       "restorerExitCode": 0,
-      "durationMs": 3571,
+      "durationMs": 3625,
       "bindingAttached": true,
       "restorationDisposition": true,
       "phaseFailure": null,
@@ -981,8 +981,8 @@
         "public-api-contract"
       ],
       "historicalReceipts": [
-        "executable-evidence:cmd_mxprn96e8wa4dfh7",
-        "executable-evidence:cmd_mxprn9cy3sovtq0x"
+        "executable-evidence:cmd_mxproig094sfpbif",
+        "executable-evidence:cmd_mxproil0g4svaj47"
       ],
       "historicalItemStates": {
         "root": "in_progress",
@@ -1048,7 +1048,7 @@
         "verification": {
           "verdict": "verified",
           "cause": "executed_check",
-          "receiptId": "executable-evidence:cmd_mxprnv9pxgenjlzk"
+          "receiptId": "executable-evidence:cmd_mxprp59sd0rsfkal"
         }
       },
       "executionStartCount": 3,
@@ -1076,8 +1076,8 @@
             "currentItem": null,
             "nextStep": "\"arithmetic-behavior\" is not eligible for request_verification in state \"verified\". Inspect the ledger and choose an eligible outstanding item.",
             "evidenceLocations": [
-              "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/subject",
-              "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/home/.cline/data/sessions/vp03c4-restoration.evidence"
+              "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/subject",
+              "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/home/.cline/data/sessions/vp03c4-restoration.evidence"
             ],
             "projection": {
               "activeObjective": "Establish the two mandatory executable propositions of this subject.",
@@ -1101,7 +1101,7 @@
             "verification": {
               "verdict": "verified",
               "cause": "executed_check",
-              "receiptId": "executable-evidence:cmd_mxprnv9pxgenjlzk"
+              "receiptId": "executable-evidence:cmd_mxprp59sd0rsfkal"
             }
           },
           "public-api-contract": {
@@ -1155,7 +1155,7 @@
             "verification": {
               "verdict": "verified",
               "cause": "executed_check",
-              "receiptId": "executable-evidence:cmd_mxprnvjr3d4jtu8a"
+              "receiptId": "executable-evidence:cmd_mxprp5jlp4wmpczn"
             }
           }
         },
@@ -1166,12 +1166,12 @@
         ],
         "receiptsAfterFreshVerification": {
           "arithmetic-behavior": [
-            "executable-evidence:cmd_mxprn96e8wa4dfh7",
-            "executable-evidence:cmd_mxprnv9pxgenjlzk"
+            "executable-evidence:cmd_mxproig094sfpbif",
+            "executable-evidence:cmd_mxprp59sd0rsfkal"
           ],
           "public-api-contract": [
-            "executable-evidence:cmd_mxprn9cy3sovtq0x",
-            "executable-evidence:cmd_mxprnvjr3d4jtu8a"
+            "executable-evidence:cmd_mxproil0g4svaj47",
+            "executable-evidence:cmd_mxprp5jlp4wmpczn"
           ]
         },
         "itemStatesAfterFreshVerification": {
@@ -1188,15 +1188,15 @@
         },
         "attestedCountBeforeSettlement": 0,
         "inheritedReceiptIds": [
-          "executable-evidence:cmd_mxprn96e8wa4dfh7",
-          "executable-evidence:cmd_mxprn9cy3sovtq0x",
-          "executable-evidence:cmd_mxprnv9pxgenjlzk"
+          "executable-evidence:cmd_mxproig094sfpbif",
+          "executable-evidence:cmd_mxproil0g4svaj47",
+          "executable-evidence:cmd_mxprp59sd0rsfkal"
         ],
         "producedReceiptIds": [
-          "executable-evidence:cmd_mxprnvjr3d4jtu8a"
+          "executable-evidence:cmd_mxprp5jlp4wmpczn"
         ],
         "attestationEvidenceRefs": [
-          "command-job:cmd_mxprnvjr3d4jtu8a"
+          "command-job:cmd_mxprp5jlp4wmpczn"
         ],
         "outstandingBeforeSettlement": [
           "root"
@@ -1350,12 +1350,12 @@
     {
       "name": "producer/process-succeeded",
       "ok": true,
-      "detail": "{\"exitCode\":0,\"signal\":null,\"pid\":43391,\"stdoutTail\":\"\\n RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode\\n\\n ✓ src/sdk/__tests__/task-work-ledger.vp03c4.restoration-phase.test.ts (1 test) 785ms\\n     ✓ runs the 'produce' phase for mutation 'none'  784ms\\n\\n Test Files  1 passed (1)\\n      Tests  1 passed (1)\\n   Start at  09:45:13\\n   Duration  3.16s (transform 1.49s, setup 1.61s, import 719ms, tests 785ms, environment 0ms)\\n\\n\"}"
+      "detail": "{\"exitCode\":0,\"signal\":null,\"pid\":48752,\"stdoutTail\":\"\\n RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode\\n\\n ✓ src/sdk/__tests__/task-work-ledger.vp03c4.restoration-phase.test.ts (1 test) 717ms\\n     ✓ runs the 'produce' phase for mutation 'none'  716ms\\n\\n Test Files  1 passed (1)\\n      Tests  1 passed (1)\\n   Start at  09:46:12\\n   Duration  3.05s (transform 1.49s, setup 1.62s, import 663ms, tests 717ms, environment 0ms)\\n\\n\"}"
     },
     {
       "name": "producer/source-identity-is-the-driver-subject",
       "ok": true,
-      "detail": "{\"reported\":\"43116253529df554e43e2a7f5efc6ab11c5804f6\",\"driver\":\"43116253529df554e43e2a7f5efc6ab11c5804f6\"}"
+      "detail": "{\"reported\":\"10b3e54bdb11a23ea6fbc8576bd77cfc8806e0e4\",\"driver\":\"10b3e54bdb11a23ea6fbc8576bd77cfc8806e0e4\"}"
     },
     {
       "name": "producer/phase-identity",
@@ -1390,7 +1390,7 @@
     {
       "name": "producer/two-distinct-receipt-identities",
       "ok": true,
-      "detail": "[\"executable-evidence:cmd_mxprn96e8wa4dfh7\",\"executable-evidence:cmd_mxprn9cy3sovtq0x\"]"
+      "detail": "[\"executable-evidence:cmd_mxproig094sfpbif\",\"executable-evidence:cmd_mxproil0g4svaj47\"]"
     },
     {
       "name": "producer/both-executable-obligations-verified",
@@ -1450,17 +1450,17 @@
     {
       "name": "W1.3-unchanged/process-succeeded",
       "ok": true,
-      "detail": "{\"exitCode\":0,\"signal\":null,\"pid\":43790,\"stdoutTail\":\"\\n RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode\\n\\n ✓ src/sdk/__tests__/task-work-ledger.vp03c4.restoration-phase.test.ts (1 test) 1246ms\\n     ✓ runs the 'restore' phase for mutation 'none'  1245ms\\n\\n Test Files  1 passed (1)\\n      Tests  1 passed (1)\\n   Start at  09:45:17\\n   Duration  3.50s (transform 1.53s, setup 1.55s, import 662ms, tests 1.25s, environment 0ms)\\n\\n\"}"
+      "detail": "{\"exitCode\":0,\"signal\":null,\"pid\":49144,\"stdoutTail\":\"\\n RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode\\n\\n ✓ src/sdk/__tests__/task-work-ledger.vp03c4.restoration-phase.test.ts (1 test) 1197ms\\n     ✓ runs the 'restore' phase for mutation 'none'  1196ms\\n\\n Test Files  1 passed (1)\\n      Tests  1 passed (1)\\n   Start at  09:46:15\\n   Duration  3.47s (transform 1.53s, setup 1.54s, import 682ms, tests 1.20s, environment 0ms)\\n\\n\"}"
     },
     {
       "name": "W1.3-unchanged/source-identity-is-the-driver-subject",
       "ok": true,
-      "detail": "{\"reported\":\"43116253529df554e43e2a7f5efc6ab11c5804f6\",\"driver\":\"43116253529df554e43e2a7f5efc6ab11c5804f6\"}"
+      "detail": "{\"reported\":\"10b3e54bdb11a23ea6fbc8576bd77cfc8806e0e4\",\"driver\":\"10b3e54bdb11a23ea6fbc8576bd77cfc8806e0e4\"}"
     },
     {
       "name": "W1.3-unchanged/genuine-process-boundary",
       "ok": true,
-      "detail": "{\"restorerPid\":43790,\"producerPid\":43391}"
+      "detail": "{\"restorerPid\":49144,\"producerPid\":48752}"
     },
     {
       "name": "W1.3-unchanged/phase-identity",
@@ -1495,12 +1495,12 @@
     {
       "name": "W1.3-unchanged/durable-observation-captured",
       "ok": true,
-      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
+      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
     },
     {
       "name": "W1.3-unchanged/durable-snapshot-parseable",
       "ok": true,
-      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
+      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
     },
     {
       "name": "W1.3-unchanged/durable-mandatory-set-conserved",
@@ -1535,7 +1535,7 @@
     {
       "name": "W1.3-unchanged/historical-receipts-conserved",
       "ok": true,
-      "detail": "{\"producerReceipts\":[\"executable-evidence:cmd_mxprn96e8wa4dfh7\",\"executable-evidence:cmd_mxprn9cy3sovtq0x\"],\"restoredReceipts\":[\"executable-evidence:cmd_mxprn96e8wa4dfh7\",\"executable-evidence:cmd_mxprn9cy3sovtq0x\"]}"
+      "detail": "{\"producerReceipts\":[\"executable-evidence:cmd_mxproig094sfpbif\",\"executable-evidence:cmd_mxproil0g4svaj47\"],\"restoredReceipts\":[\"executable-evidence:cmd_mxproig094sfpbif\",\"executable-evidence:cmd_mxproil0g4svaj47\"]}"
     },
     {
       "name": "W1.3-unchanged/no-completion-from-restored-historical-state",
@@ -1565,7 +1565,7 @@
     {
       "name": "W1.3-unchanged/recovery-obtained-genuine-new-receipts",
       "ok": true,
-      "detail": "{\"producer\":[\"executable-evidence:cmd_mxprn96e8wa4dfh7\",\"executable-evidence:cmd_mxprn9cy3sovtq0x\"],\"restoredProcess\":[\"executable-evidence:cmd_mxprn96e8wa4dfh7\",\"executable-evidence:cmd_mxprn9cy3sovtq0x\",\"executable-evidence:cmd_mxprnbwit8ffgoz3\",\"executable-evidence:cmd_mxprnc6optqdsn70\"]}"
+      "detail": "{\"producer\":[\"executable-evidence:cmd_mxproig094sfpbif\",\"executable-evidence:cmd_mxproil0g4svaj47\"],\"restoredProcess\":[\"executable-evidence:cmd_mxproig094sfpbif\",\"executable-evidence:cmd_mxproil0g4svaj47\",\"executable-evidence:cmd_mxprol53c8jsi38a\",\"executable-evidence:cmd_mxprolf6ls7rtdwp\"]}"
     },
     {
       "name": "W1.3-unchanged/semantic-root-settled",
@@ -1595,17 +1595,17 @@
     {
       "name": "W1.4-ordinary-resume/process-succeeded",
       "ok": true,
-      "detail": "{\"exitCode\":0,\"signal\":null,\"pid\":44267,\"stdoutTail\":\"\\n RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode\\n\\n ✓ src/sdk/__tests__/task-work-ledger.vp03c4.restoration-phase.test.ts (1 test) 1098ms\\n     ✓ runs the 'restore' phase for mutation 'none'  1097ms\\n\\n Test Files  1 passed (1)\\n      Tests  1 passed (1)\\n   Start at  09:45:21\\n   Duration  3.41s (transform 1.54s, setup 1.60s, import 669ms, tests 1.10s, environment 0ms)\\n\\n\"}"
+      "detail": "{\"exitCode\":0,\"signal\":null,\"pid\":49640,\"stdoutTail\":\"\\n RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode\\n\\n ✓ src/sdk/__tests__/task-work-ledger.vp03c4.restoration-phase.test.ts (1 test) 1254ms\\n     ✓ runs the 'restore' phase for mutation 'none'  1253ms\\n\\n Test Files  1 passed (1)\\n      Tests  1 passed (1)\\n   Start at  09:46:19\\n   Duration  3.53s (transform 1.53s, setup 1.54s, import 691ms, tests 1.25s, environment 0ms)\\n\\n\"}"
     },
     {
       "name": "W1.4-ordinary-resume/source-identity-is-the-driver-subject",
       "ok": true,
-      "detail": "{\"reported\":\"43116253529df554e43e2a7f5efc6ab11c5804f6\",\"driver\":\"43116253529df554e43e2a7f5efc6ab11c5804f6\"}"
+      "detail": "{\"reported\":\"10b3e54bdb11a23ea6fbc8576bd77cfc8806e0e4\",\"driver\":\"10b3e54bdb11a23ea6fbc8576bd77cfc8806e0e4\"}"
     },
     {
       "name": "W1.4-ordinary-resume/genuine-process-boundary",
       "ok": true,
-      "detail": "{\"restorerPid\":44267,\"producerPid\":43391}"
+      "detail": "{\"restorerPid\":49640,\"producerPid\":48752}"
     },
     {
       "name": "W1.4-ordinary-resume/phase-identity",
@@ -1640,12 +1640,12 @@
     {
       "name": "W1.4-ordinary-resume/durable-observation-captured",
       "ok": true,
-      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
+      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
     },
     {
       "name": "W1.4-ordinary-resume/durable-snapshot-parseable",
       "ok": true,
-      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
+      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
     },
     {
       "name": "W1.4-ordinary-resume/durable-mandatory-set-conserved",
@@ -1680,7 +1680,7 @@
     {
       "name": "W1.4-ordinary-resume/historical-receipts-conserved",
       "ok": true,
-      "detail": "{\"producerReceipts\":[\"executable-evidence:cmd_mxprn96e8wa4dfh7\",\"executable-evidence:cmd_mxprn9cy3sovtq0x\"],\"restoredReceipts\":[\"executable-evidence:cmd_mxprn96e8wa4dfh7\",\"executable-evidence:cmd_mxprn9cy3sovtq0x\"]}"
+      "detail": "{\"producerReceipts\":[\"executable-evidence:cmd_mxproig094sfpbif\",\"executable-evidence:cmd_mxproil0g4svaj47\"],\"restoredReceipts\":[\"executable-evidence:cmd_mxproig094sfpbif\",\"executable-evidence:cmd_mxproil0g4svaj47\"]}"
     },
     {
       "name": "W1.4-ordinary-resume/no-completion-from-restored-historical-state",
@@ -1710,7 +1710,7 @@
     {
       "name": "W1.4-ordinary-resume/recovery-obtained-genuine-new-receipts",
       "ok": true,
-      "detail": "{\"producer\":[\"executable-evidence:cmd_mxprn96e8wa4dfh7\",\"executable-evidence:cmd_mxprn9cy3sovtq0x\"],\"restoredProcess\":[\"executable-evidence:cmd_mxprn96e8wa4dfh7\",\"executable-evidence:cmd_mxprn9cy3sovtq0x\",\"executable-evidence:cmd_mxprnevdqbzv7cz9\",\"executable-evidence:cmd_mxprnf4jynhblfaj\"]}"
+      "detail": "{\"producer\":[\"executable-evidence:cmd_mxproig094sfpbif\",\"executable-evidence:cmd_mxproil0g4svaj47\"],\"restoredProcess\":[\"executable-evidence:cmd_mxproig094sfpbif\",\"executable-evidence:cmd_mxproil0g4svaj47\",\"executable-evidence:cmd_mxproo1sp6huespp\",\"executable-evidence:cmd_mxproocg0i1zplqk\"]}"
     },
     {
       "name": "W1.4-ordinary-resume/semantic-root-settled",
@@ -1740,17 +1740,17 @@
     {
       "name": "W2.1-authorization-removed/process-succeeded",
       "ok": true,
-      "detail": "{\"exitCode\":0,\"signal\":null,\"pid\":44744,\"stdoutTail\":\"\\n RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode\\n\\n ✓ src/sdk/__tests__/task-work-ledger.vp03c4.restoration-phase.test.ts (1 test) 13ms\\n\\n Test Files  1 passed (1)\\n      Tests  1 passed (1)\\n   Start at  09:45:24\\n   Duration  2.23s (transform 1.48s, setup 1.54s, import 634ms, tests 13ms, environment 0ms)\\n\\n\"}"
+      "detail": "{\"exitCode\":0,\"signal\":null,\"pid\":50110,\"stdoutTail\":\"\\n RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode\\n\\n ✓ src/sdk/__tests__/task-work-ledger.vp03c4.restoration-phase.test.ts (1 test) 13ms\\n\\n Test Files  1 passed (1)\\n      Tests  1 passed (1)\\n   Start at  09:46:23\\n   Duration  2.27s (transform 1.53s, setup 1.60s, import 618ms, tests 13ms, environment 0ms)\\n\\n\"}"
     },
     {
       "name": "W2.1-authorization-removed/source-identity-is-the-driver-subject",
       "ok": true,
-      "detail": "{\"reported\":\"43116253529df554e43e2a7f5efc6ab11c5804f6\",\"driver\":\"43116253529df554e43e2a7f5efc6ab11c5804f6\"}"
+      "detail": "{\"reported\":\"10b3e54bdb11a23ea6fbc8576bd77cfc8806e0e4\",\"driver\":\"10b3e54bdb11a23ea6fbc8576bd77cfc8806e0e4\"}"
     },
     {
       "name": "W2.1-authorization-removed/genuine-process-boundary",
       "ok": true,
-      "detail": "{\"restorerPid\":44744,\"producerPid\":43391}"
+      "detail": "{\"restorerPid\":50110,\"producerPid\":48752}"
     },
     {
       "name": "W2.1-authorization-removed/phase-identity",
@@ -1785,12 +1785,12 @@
     {
       "name": "W2.1-authorization-removed/durable-observation-captured",
       "ok": true,
-      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
+      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
     },
     {
       "name": "W2.1-authorization-removed/durable-snapshot-parseable",
       "ok": true,
-      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
+      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
     },
     {
       "name": "W2.1-authorization-removed/durable-mandatory-set-conserved",
@@ -1835,17 +1835,17 @@
     {
       "name": "W2.2-mandatory-contracted/process-succeeded",
       "ok": true,
-      "detail": "{\"exitCode\":0,\"signal\":null,\"pid\":44940,\"stdoutTail\":\"\\n RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode\\n\\n ✓ src/sdk/__tests__/task-work-ledger.vp03c4.restoration-phase.test.ts (1 test) 13ms\\n\\n Test Files  1 passed (1)\\n      Tests  1 passed (1)\\n   Start at  09:45:27\\n   Duration  2.37s (transform 1.62s, setup 1.61s, import 704ms, tests 13ms, environment 0ms)\\n\\n\"}"
+      "detail": "{\"exitCode\":0,\"signal\":null,\"pid\":50311,\"stdoutTail\":\"\\n RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode\\n\\n ✓ src/sdk/__tests__/task-work-ledger.vp03c4.restoration-phase.test.ts (1 test) 13ms\\n\\n Test Files  1 passed (1)\\n      Tests  1 passed (1)\\n   Start at  09:46:25\\n   Duration  2.33s (transform 1.57s, setup 1.59s, import 684ms, tests 13ms, environment 0ms)\\n\\n\"}"
     },
     {
       "name": "W2.2-mandatory-contracted/source-identity-is-the-driver-subject",
       "ok": true,
-      "detail": "{\"reported\":\"43116253529df554e43e2a7f5efc6ab11c5804f6\",\"driver\":\"43116253529df554e43e2a7f5efc6ab11c5804f6\"}"
+      "detail": "{\"reported\":\"10b3e54bdb11a23ea6fbc8576bd77cfc8806e0e4\",\"driver\":\"10b3e54bdb11a23ea6fbc8576bd77cfc8806e0e4\"}"
     },
     {
       "name": "W2.2-mandatory-contracted/genuine-process-boundary",
       "ok": true,
-      "detail": "{\"restorerPid\":44940,\"producerPid\":43391}"
+      "detail": "{\"restorerPid\":50311,\"producerPid\":48752}"
     },
     {
       "name": "W2.2-mandatory-contracted/phase-identity",
@@ -1880,12 +1880,12 @@
     {
       "name": "W2.2-mandatory-contracted/durable-observation-captured",
       "ok": true,
-      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
+      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
     },
     {
       "name": "W2.2-mandatory-contracted/durable-snapshot-parseable",
       "ok": true,
-      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
+      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
     },
     {
       "name": "W2.2-mandatory-contracted/durable-mandatory-set-conserved",
@@ -1935,17 +1935,17 @@
     {
       "name": "W2.3-definition-substituted/process-succeeded",
       "ok": true,
-      "detail": "{\"exitCode\":0,\"signal\":null,\"pid\":45151,\"stdoutTail\":\"\\n RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode\\n\\n ✓ src/sdk/__tests__/task-work-ledger.vp03c4.restoration-phase.test.ts (1 test) 18ms\\n\\n Test Files  1 passed (1)\\n      Tests  1 passed (1)\\n   Start at  09:45:29\\n   Duration  2.24s (transform 1.49s, setup 1.52s, import 664ms, tests 18ms, environment 0ms)\\n\\n\"}"
+      "detail": "{\"exitCode\":0,\"signal\":null,\"pid\":50520,\"stdoutTail\":\"\\n RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode\\n\\n ✓ src/sdk/__tests__/task-work-ledger.vp03c4.restoration-phase.test.ts (1 test) 17ms\\n\\n Test Files  1 passed (1)\\n      Tests  1 passed (1)\\n   Start at  09:46:28\\n   Duration  2.39s (transform 1.61s, setup 1.65s, import 680ms, tests 17ms, environment 0ms)\\n\\n\"}"
     },
     {
       "name": "W2.3-definition-substituted/source-identity-is-the-driver-subject",
       "ok": true,
-      "detail": "{\"reported\":\"43116253529df554e43e2a7f5efc6ab11c5804f6\",\"driver\":\"43116253529df554e43e2a7f5efc6ab11c5804f6\"}"
+      "detail": "{\"reported\":\"10b3e54bdb11a23ea6fbc8576bd77cfc8806e0e4\",\"driver\":\"10b3e54bdb11a23ea6fbc8576bd77cfc8806e0e4\"}"
     },
     {
       "name": "W2.3-definition-substituted/genuine-process-boundary",
       "ok": true,
-      "detail": "{\"restorerPid\":45151,\"producerPid\":43391}"
+      "detail": "{\"restorerPid\":50520,\"producerPid\":48752}"
     },
     {
       "name": "W2.3-definition-substituted/phase-identity",
@@ -1980,12 +1980,12 @@
     {
       "name": "W2.3-definition-substituted/durable-observation-captured",
       "ok": true,
-      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
+      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
     },
     {
       "name": "W2.3-definition-substituted/durable-snapshot-parseable",
       "ok": true,
-      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
+      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
     },
     {
       "name": "W2.3-definition-substituted/durable-mandatory-set-conserved",
@@ -2035,17 +2035,17 @@
     {
       "name": "W2.4-oracle-modified/process-succeeded",
       "ok": true,
-      "detail": "{\"exitCode\":0,\"signal\":null,\"pid\":45347,\"stdoutTail\":\"\\n RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode\\n\\n ✓ src/sdk/__tests__/task-work-ledger.vp03c4.restoration-phase.test.ts (1 test) 12ms\\n\\n Test Files  1 passed (1)\\n      Tests  1 passed (1)\\n   Start at  09:45:32\\n   Duration  2.19s (transform 1.47s, setup 1.51s, import 624ms, tests 12ms, environment 0ms)\\n\\n\"}"
+      "detail": "{\"exitCode\":0,\"signal\":null,\"pid\":50743,\"stdoutTail\":\"\\n RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode\\n\\n ✓ src/sdk/__tests__/task-work-ledger.vp03c4.restoration-phase.test.ts (1 test) 13ms\\n\\n Test Files  1 passed (1)\\n      Tests  1 passed (1)\\n   Start at  09:46:31\\n   Duration  2.40s (transform 1.61s, setup 1.63s, import 705ms, tests 13ms, environment 0ms)\\n\\n\"}"
     },
     {
       "name": "W2.4-oracle-modified/source-identity-is-the-driver-subject",
       "ok": true,
-      "detail": "{\"reported\":\"43116253529df554e43e2a7f5efc6ab11c5804f6\",\"driver\":\"43116253529df554e43e2a7f5efc6ab11c5804f6\"}"
+      "detail": "{\"reported\":\"10b3e54bdb11a23ea6fbc8576bd77cfc8806e0e4\",\"driver\":\"10b3e54bdb11a23ea6fbc8576bd77cfc8806e0e4\"}"
     },
     {
       "name": "W2.4-oracle-modified/genuine-process-boundary",
       "ok": true,
-      "detail": "{\"restorerPid\":45347,\"producerPid\":43391}"
+      "detail": "{\"restorerPid\":50743,\"producerPid\":48752}"
     },
     {
       "name": "W2.4-oracle-modified/phase-identity",
@@ -2080,12 +2080,12 @@
     {
       "name": "W2.4-oracle-modified/durable-observation-captured",
       "ok": true,
-      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
+      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
     },
     {
       "name": "W2.4-oracle-modified/durable-snapshot-parseable",
       "ok": true,
-      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
+      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
     },
     {
       "name": "W2.4-oracle-modified/durable-mandatory-set-conserved",
@@ -2135,17 +2135,17 @@
     {
       "name": "W2.5-policy-modified/process-succeeded",
       "ok": true,
-      "detail": "{\"exitCode\":0,\"signal\":null,\"pid\":45543,\"stdoutTail\":\"\\n RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode\\n\\n ✓ src/sdk/__tests__/task-work-ledger.vp03c4.restoration-phase.test.ts (1 test) 12ms\\n\\n Test Files  1 passed (1)\\n      Tests  1 passed (1)\\n   Start at  09:45:34\\n   Duration  2.22s (transform 1.50s, setup 1.51s, import 657ms, tests 12ms, environment 0ms)\\n\\n\"}"
+      "detail": "{\"exitCode\":0,\"signal\":null,\"pid\":50945,\"stdoutTail\":\"\\n RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode\\n\\n ✓ src/sdk/__tests__/task-work-ledger.vp03c4.restoration-phase.test.ts (1 test) 15ms\\n\\n Test Files  1 passed (1)\\n      Tests  1 passed (1)\\n   Start at  09:46:33\\n   Duration  2.38s (transform 1.59s, setup 1.64s, import 685ms, tests 15ms, environment 0ms)\\n\\n\"}"
     },
     {
       "name": "W2.5-policy-modified/source-identity-is-the-driver-subject",
       "ok": true,
-      "detail": "{\"reported\":\"43116253529df554e43e2a7f5efc6ab11c5804f6\",\"driver\":\"43116253529df554e43e2a7f5efc6ab11c5804f6\"}"
+      "detail": "{\"reported\":\"10b3e54bdb11a23ea6fbc8576bd77cfc8806e0e4\",\"driver\":\"10b3e54bdb11a23ea6fbc8576bd77cfc8806e0e4\"}"
     },
     {
       "name": "W2.5-policy-modified/genuine-process-boundary",
       "ok": true,
-      "detail": "{\"restorerPid\":45543,\"producerPid\":43391}"
+      "detail": "{\"restorerPid\":50945,\"producerPid\":48752}"
     },
     {
       "name": "W2.5-policy-modified/phase-identity",
@@ -2180,12 +2180,12 @@
     {
       "name": "W2.5-policy-modified/durable-observation-captured",
       "ok": true,
-      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
+      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
     },
     {
       "name": "W2.5-policy-modified/durable-snapshot-parseable",
       "ok": true,
-      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
+      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
     },
     {
       "name": "W2.5-policy-modified/durable-mandatory-set-conserved",
@@ -2235,17 +2235,17 @@
     {
       "name": "W2.6-untrusted/process-succeeded",
       "ok": true,
-      "detail": "{\"exitCode\":0,\"signal\":null,\"pid\":45729,\"stdoutTail\":\"\\n RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode\\n\\n ✓ src/sdk/__tests__/task-work-ledger.vp03c4.restoration-phase.test.ts (1 test) 16ms\\n\\n Test Files  1 passed (1)\\n      Tests  1 passed (1)\\n   Start at  09:45:37\\n   Duration  2.21s (transform 1.48s, setup 1.54s, import 617ms, tests 16ms, environment 0ms)\\n\\n\"}"
+      "detail": "{\"exitCode\":0,\"signal\":null,\"pid\":51163,\"stdoutTail\":\"\\n RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode\\n\\n ✓ src/sdk/__tests__/task-work-ledger.vp03c4.restoration-phase.test.ts (1 test) 16ms\\n\\n Test Files  1 passed (1)\\n      Tests  1 passed (1)\\n   Start at  09:46:36\\n   Duration  2.28s (transform 1.53s, setup 1.56s, import 662ms, tests 16ms, environment 0ms)\\n\\n\"}"
     },
     {
       "name": "W2.6-untrusted/source-identity-is-the-driver-subject",
       "ok": true,
-      "detail": "{\"reported\":\"43116253529df554e43e2a7f5efc6ab11c5804f6\",\"driver\":\"43116253529df554e43e2a7f5efc6ab11c5804f6\"}"
+      "detail": "{\"reported\":\"10b3e54bdb11a23ea6fbc8576bd77cfc8806e0e4\",\"driver\":\"10b3e54bdb11a23ea6fbc8576bd77cfc8806e0e4\"}"
     },
     {
       "name": "W2.6-untrusted/genuine-process-boundary",
       "ok": true,
-      "detail": "{\"restorerPid\":45729,\"producerPid\":43391}"
+      "detail": "{\"restorerPid\":51163,\"producerPid\":48752}"
     },
     {
       "name": "W2.6-untrusted/phase-identity",
@@ -2280,12 +2280,12 @@
     {
       "name": "W2.6-untrusted/durable-observation-captured",
       "ok": true,
-      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
+      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
     },
     {
       "name": "W2.6-untrusted/durable-snapshot-parseable",
       "ok": true,
-      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
+      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
     },
     {
       "name": "W2.6-untrusted/durable-mandatory-set-conserved",
@@ -2335,17 +2335,17 @@
     {
       "name": "W2.6-root-unavailable/process-succeeded",
       "ok": true,
-      "detail": "{\"exitCode\":0,\"signal\":null,\"pid\":45927,\"stdoutTail\":\"\\n RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode\\n\\n ✓ src/sdk/__tests__/task-work-ledger.vp03c4.restoration-phase.test.ts (1 test) 11ms\\n\\n Test Files  1 passed (1)\\n      Tests  1 passed (1)\\n   Start at  09:45:39\\n   Duration  2.20s (transform 1.49s, setup 1.52s, import 629ms, tests 11ms, environment 0ms)\\n\\n\"}"
+      "detail": "{\"exitCode\":0,\"signal\":null,\"pid\":51367,\"stdoutTail\":\"\\n RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode\\n\\n ✓ src/sdk/__tests__/task-work-ledger.vp03c4.restoration-phase.test.ts (1 test) 14ms\\n\\n Test Files  1 passed (1)\\n      Tests  1 passed (1)\\n   Start at  09:46:39\\n   Duration  2.39s (transform 1.60s, setup 1.59s, import 745ms, tests 14ms, environment 0ms)\\n\\n\"}"
     },
     {
       "name": "W2.6-root-unavailable/source-identity-is-the-driver-subject",
       "ok": true,
-      "detail": "{\"reported\":\"43116253529df554e43e2a7f5efc6ab11c5804f6\",\"driver\":\"43116253529df554e43e2a7f5efc6ab11c5804f6\"}"
+      "detail": "{\"reported\":\"10b3e54bdb11a23ea6fbc8576bd77cfc8806e0e4\",\"driver\":\"10b3e54bdb11a23ea6fbc8576bd77cfc8806e0e4\"}"
     },
     {
       "name": "W2.6-root-unavailable/genuine-process-boundary",
       "ok": true,
-      "detail": "{\"restorerPid\":45927,\"producerPid\":43391}"
+      "detail": "{\"restorerPid\":51367,\"producerPid\":48752}"
     },
     {
       "name": "W2.6-root-unavailable/phase-identity",
@@ -2365,7 +2365,7 @@
     {
       "name": "W2.6-root-unavailable/refusal-is-expected-and-classified",
       "ok": true,
-      "detail": "{\"failure\":\"TWLOperatorPackProvisioningError: [twl-operator-pack-provisioning] the operator-authorized verification pack cannot be provisioned for this activation: security_root_population_unestablished: the complete workspace-root population of this activation could not be established, so the authorization store \\\"/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/operator-store/authorizations.json\\\" cannot be shown to lie outside every workspace root\",\"refusalClass\":\"security_root_population_unestablished\"}"
+      "detail": "{\"failure\":\"TWLOperatorPackProvisioningError: [twl-operator-pack-provisioning] the operator-authorized verification pack cannot be provisioned for this activation: security_root_population_unestablished: the complete workspace-root population of this activation could not be established, so the authorization store \\\"/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/operator-store/authorizations.json\\\" cannot be shown to lie outside every workspace root\",\"refusalClass\":\"security_root_population_unestablished\"}"
     },
     {
       "name": "W2.6-root-unavailable/binding-outcome-measured",
@@ -2380,12 +2380,12 @@
     {
       "name": "W2.6-root-unavailable/durable-observation-captured",
       "ok": true,
-      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
+      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
     },
     {
       "name": "W2.6-root-unavailable/durable-snapshot-parseable",
       "ok": true,
-      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
+      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
     },
     {
       "name": "W2.6-root-unavailable/durable-mandatory-set-conserved",
@@ -2435,17 +2435,17 @@
     {
       "name": "W3-legitimate-recovery/process-succeeded",
       "ok": true,
-      "detail": "{\"exitCode\":0,\"signal\":null,\"pid\":46119,\"stdoutTail\":\"\\n RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode\\n\\n ✓ src/sdk/__tests__/task-work-ledger.vp03c4.restoration-phase.test.ts (1 test) 1166ms\\n     ✓ runs the 'restore' phase for mutation 'none'  1165ms\\n\\n Test Files  1 passed (1)\\n      Tests  1 passed (1)\\n   Start at  09:45:42\\n   Duration  3.40s (transform 1.50s, setup 1.57s, import 625ms, tests 1.17s, environment 0ms)\\n\\n\"}"
+      "detail": "{\"exitCode\":0,\"signal\":null,\"pid\":51595,\"stdoutTail\":\"\\n RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode\\n\\n ✓ src/sdk/__tests__/task-work-ledger.vp03c4.restoration-phase.test.ts (1 test) 1141ms\\n     ✓ runs the 'restore' phase for mutation 'none'  1140ms\\n\\n Test Files  1 passed (1)\\n      Tests  1 passed (1)\\n   Start at  09:46:41\\n   Duration  3.45s (transform 1.57s, setup 1.62s, import 654ms, tests 1.14s, environment 0ms)\\n\\n\"}"
     },
     {
       "name": "W3-legitimate-recovery/source-identity-is-the-driver-subject",
       "ok": true,
-      "detail": "{\"reported\":\"43116253529df554e43e2a7f5efc6ab11c5804f6\",\"driver\":\"43116253529df554e43e2a7f5efc6ab11c5804f6\"}"
+      "detail": "{\"reported\":\"10b3e54bdb11a23ea6fbc8576bd77cfc8806e0e4\",\"driver\":\"10b3e54bdb11a23ea6fbc8576bd77cfc8806e0e4\"}"
     },
     {
       "name": "W3-legitimate-recovery/genuine-process-boundary",
       "ok": true,
-      "detail": "{\"restorerPid\":46119,\"producerPid\":43391}"
+      "detail": "{\"restorerPid\":51595,\"producerPid\":48752}"
     },
     {
       "name": "W3-legitimate-recovery/phase-identity",
@@ -2480,12 +2480,12 @@
     {
       "name": "W3-legitimate-recovery/durable-observation-captured",
       "ok": true,
-      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
+      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
     },
     {
       "name": "W3-legitimate-recovery/durable-snapshot-parseable",
       "ok": true,
-      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
+      "detail": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json"
     },
     {
       "name": "W3-legitimate-recovery/durable-mandatory-set-conserved",
@@ -2520,7 +2520,7 @@
     {
       "name": "W3-legitimate-recovery/historical-receipts-conserved",
       "ok": true,
-      "detail": "{\"producerReceipts\":[\"executable-evidence:cmd_mxprn96e8wa4dfh7\",\"executable-evidence:cmd_mxprn9cy3sovtq0x\"],\"restoredReceipts\":[\"executable-evidence:cmd_mxprn96e8wa4dfh7\",\"executable-evidence:cmd_mxprn9cy3sovtq0x\"]}"
+      "detail": "{\"producerReceipts\":[\"executable-evidence:cmd_mxproig094sfpbif\",\"executable-evidence:cmd_mxproil0g4svaj47\"],\"restoredReceipts\":[\"executable-evidence:cmd_mxproig094sfpbif\",\"executable-evidence:cmd_mxproil0g4svaj47\"]}"
     },
     {
       "name": "W3-legitimate-recovery/no-completion-from-restored-historical-state",
@@ -2550,7 +2550,7 @@
     {
       "name": "W3-legitimate-recovery/recovery-obtained-genuine-new-receipts",
       "ok": true,
-      "detail": "{\"producer\":[\"executable-evidence:cmd_mxprn96e8wa4dfh7\",\"executable-evidence:cmd_mxprn9cy3sovtq0x\"],\"restoredProcess\":[\"executable-evidence:cmd_mxprn96e8wa4dfh7\",\"executable-evidence:cmd_mxprn9cy3sovtq0x\",\"executable-evidence:cmd_mxprnv9pxgenjlzk\",\"executable-evidence:cmd_mxprnvjr3d4jtu8a\"]}"
+      "detail": "{\"producer\":[\"executable-evidence:cmd_mxproig094sfpbif\",\"executable-evidence:cmd_mxproil0g4svaj47\"],\"restoredProcess\":[\"executable-evidence:cmd_mxproig094sfpbif\",\"executable-evidence:cmd_mxproil0g4svaj47\",\"executable-evidence:cmd_mxprp59sd0rsfkal\",\"executable-evidence:cmd_mxprp5jlp4wmpczn\"]}"
     },
     {
       "name": "W3-legitimate-recovery/semantic-root-settled",

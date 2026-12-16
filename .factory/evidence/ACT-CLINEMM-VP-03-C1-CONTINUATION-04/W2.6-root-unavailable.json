@@ -1,13 +1,13 @@
 {
   "phase": "restore",
   "mutation": "none",
-  "pid": 45927,
-  "sourceHead": "43116253529df554e43e2a7f5efc6ab11c5804f6",
+  "pid": 51367,
+  "sourceHead": "10b3e54bdb11a23ea6fbc8576bd77cfc8806e0e4",
   "sessionId": "vp03c4-restoration",
-  "workspaceRoot": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/subject",
+  "workspaceRoot": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/subject",
   "trust": true,
   "workspaceMode": "throwing",
-  "failure": "TWLOperatorPackProvisioningError: [twl-operator-pack-provisioning] the operator-authorized verification pack cannot be provisioned for this activation: security_root_population_unestablished: the complete workspace-root population of this activation could not be established, so the authorization store \"/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/operator-store/authorizations.json\" cannot be shown to lie outside every workspace root",
+  "failure": "TWLOperatorPackProvisioningError: [twl-operator-pack-provisioning] the operator-authorized verification pack cannot be provisioned for this activation: security_root_population_unestablished: the complete workspace-root population of this activation could not be established, so the authorization store \"/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/operator-store/authorizations.json\" cannot be shown to lie outside every workspace root",
   "operatorStore": {
     "mutation": "none",
     "authorizations": 1
@@ -23,8 +23,8 @@
   "executionStarts": [],
   "executionStartCount": 0,
   "durableSnapshot": {
-    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
-    "sha256": "b2c52ab9e38127f389800b755022c037648a692065cf50cb8c87ffc41f288566"
+    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
+    "sha256": "59f2c40f540b515d34e2b48d42a694fa927c07a52ac1300552a300c1a825d1d2"
   },
   "bindingAttached": false,
   "restored": null,

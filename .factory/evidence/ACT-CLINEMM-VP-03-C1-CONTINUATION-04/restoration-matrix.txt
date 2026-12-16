@@ -1,8 +1,8 @@
 ACT-CLINEMM-VP-03-C1-CONTINUATION-04 — fresh-process restoration matrix
 subject HEAD=45298f6b5e77f2bf63f0a414721331934312330b TREE=139a9205ea1f46a73c92cc513d65b884cab79604
-session=vp03c4-restoration producerPid=43391 producerExit=0
-producer receipts=executable-evidence:cmd_mxprn96e8wa4dfh7,executable-evidence:cmd_mxprn9cy3sovtq0x
-source HEAD=43116253529df554e43e2a7f5efc6ab11c5804f6 (driver + every phase must agree)
+session=vp03c4-restoration producerPid=48752 producerExit=0
+producer receipts=executable-evidence:cmd_mxproig094sfpbif,executable-evidence:cmd_mxproil0g4svaj47
+source HEAD=10b3e54bdb11a23ea6fbc8576bd77cfc8806e0e4 (driver + every phase must agree)
 
 arm                              exit  attached  mandatory                                      execTarget  authorized
 W1.3-unchanged                   0     true      ["arithmetic-behavior","public-api-contract"]  1           true
