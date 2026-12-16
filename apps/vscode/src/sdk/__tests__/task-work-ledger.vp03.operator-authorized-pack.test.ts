@@ -768,3 +768,405 @@ describe("ACT-CLINEMM-VP-03 — operator-authorized verification pack provisioni
 		expect(await taskWorkLedgerCompletionGate(sessionId)).toBeUndefined()
 	}, 300_000)
 })
+
+/* ================================================================== *
+ * ACT-CLINEMM-VP-03-C1 CONTINUATION-01 — Q1
+ * ORACLE AND POLICY IDENTITY BINDING, WITH TWO DISTINCT REQUIRED
+ * POLICY FILES.
+ *
+ * The predecessor suite (VP-03 W4) pinned EACH predicate's policy closure to
+ * exactly ONE file — its own oracle — so oracle identity and closure identity
+ * collapsed into the same fact. This fixture carries TWO DISTINCT REQUIRED
+ * POLICY FILES per predicate (the oracle PLUS a separate declared policy file),
+ * so each arm exercises ONE independent decision.
+ *
+ * Every arm drives the REAL production resolver over a disposable committed
+ * fixture; no receipt, verdict or settlement is built here.
+ * ================================================================== */
+
+const POLICY_ARITHMETIC_PATH = "verification/policy/arithmetic-policy.json"
+const POLICY_PUBLIC_CONTRACT_PATH = "verification/policy/public-contract-policy.json"
+const POLICY_ARITHMETIC_CONTENT = '{\n\t"rule": "the oracle must evaluate exact additive totals"\n}\n'
+const POLICY_PUBLIC_CONTENT = '{\n\t"rule": "the oracle must evaluate the declared public surface"\n}\n'
+
+/** The SAME two predicates, each with TWO distinct required policy files. */
+const TWO_POLICY_PACK = {
+	schemaVersion: 1,
+	packId: "independent-arithmetic-project-two-policy",
+	packVersion: "1.0.0",
+	predicates: [
+		{
+			id: ARITHMETIC_ID,
+			description: "THE COMMITTED ARITHMETIC IMPLEMENTATION AGGREGATES EXACT TOTALS.",
+			requiredAssurance: "LOCAL_ENGINEERING_CHECK",
+			applicability: { artifacts: [ORACLE_ARITHMETIC_PATH] },
+			execution: {
+				runtime: "bun",
+				argv: ["test", `./${ORACLE_ARITHMETIC_PATH}`],
+				cwdRelative: "",
+				executionDeadlineMs: 120_000,
+			},
+			successCriterion: "exit_status_zero",
+			oracleRelativePath: ORACLE_ARITHMETIC_PATH,
+			verificationPolicyFiles: [ORACLE_ARITHMETIC_PATH, POLICY_ARITHMETIC_PATH],
+			relevantPaths: ["src/arithmetic.ts", ORACLE_ARITHMETIC_PATH, POLICY_ARITHMETIC_PATH],
+		},
+		{
+			id: PUBLIC_CONTRACT_ID,
+			description: "THE COMMITTED PUBLIC API SURFACE MATCHES ITS DECLARED CONTRACT.",
+			requiredAssurance: "LOCAL_ENGINEERING_CHECK",
+			applicability: { artifacts: [ORACLE_PUBLIC_CONTRACT_PATH] },
+			execution: {
+				runtime: "bun",
+				argv: ["test", `./${ORACLE_PUBLIC_CONTRACT_PATH}`],
+				cwdRelative: "",
+				executionDeadlineMs: 120_000,
+			},
+			successCriterion: "exit_status_zero",
+			oracleRelativePath: ORACLE_PUBLIC_CONTRACT_PATH,
+			verificationPolicyFiles: [ORACLE_PUBLIC_CONTRACT_PATH, POLICY_PUBLIC_CONTRACT_PATH],
+			relevantPaths: ["src/public-api.ts", ORACLE_PUBLIC_CONTRACT_PATH, POLICY_PUBLIC_CONTRACT_PATH],
+		},
+	],
+} as const
+
+/** The committed fixture project carrying TWO distinct required policy files. */
+function makeTwoPolicyFixtureProject(): string {
+	const root = tempDir("vp03c1-two-policy-project-")
+	gitIn(root, ["init", "-q"])
+	gitIn(root, ["config", "user.email", "vp03c1@fixture.invalid"])
+	gitIn(root, ["config", "user.name", "VP-03-C1 Fixture"])
+	gitIn(root, ["config", "commit.gpgsign", "false"])
+	writeProjectFile(root, "package.json", FIXTURE_PACKAGE_JSON)
+	writeProjectFile(root, "src/arithmetic.ts", ARITHMETIC_CORRECT)
+	writeProjectFile(root, "src/public-api.ts", PUBLIC_API_CORRECT)
+	writeProjectFile(root, ORACLE_ARITHMETIC_PATH, ORACLE_ARITHMETIC)
+	writeProjectFile(root, ORACLE_PUBLIC_CONTRACT_PATH, ORACLE_PUBLIC_CONTRACT)
+	writeProjectFile(root, POLICY_ARITHMETIC_PATH, POLICY_ARITHMETIC_CONTENT)
+	writeProjectFile(root, POLICY_PUBLIC_CONTRACT_PATH, POLICY_PUBLIC_CONTENT)
+	gitIn(root, ["add", "-A"])
+	gitIn(root, ["commit", "-qm", "fixture: independent arithmetic project with two policy files"])
+	return root
+}
+
+/** A structural clone of one authorization, so each arm mutates its own copy. */
+function cloneAuthorization<T>(authorization: T): T {
+	return JSON.parse(JSON.stringify(authorization)) as T
+}
+
+interface MutableAuthorization {
+	predicates: Array<{
+		id: string
+		definitionDigest: string
+		oracle: { relativePath: string; digest: string }
+		verificationPolicyFiles: Array<{ relativePath: string; digest: string }>
+	}>
+}
+
+/** Resolve one mutated authorization through the REAL operator resolver. */
+function resolveArm(workspace: string, authorization: unknown) {
+	writeAuthorizationStore([authorization])
+	return resolveOperatorAuthorizedVerificationPack({ workspaceRoots: [workspace] })
+}
+
+describe("ACT-CLINEMM-VP-03-C1 — Q1 oracle and policy identity binding (two distinct policy files)", () => {
+	it("Q1/A — the EXACT oracle and COMPLETE policy closure are AUTHORIZED", () => {
+		const workspace = makeTwoPolicyFixtureProject()
+		const resolution = resolveArm(workspace, authorizationFor(workspace, TWO_POLICY_PACK))
+		console.log(
+			`VP03C1_Q1_A ${JSON.stringify({ kind: resolution.kind, reason: resolution.kind === "refused" ? resolution.reason : null })}`,
+		)
+		expect(resolution.kind).toBe("authorized")
+		if (resolution.kind !== "authorized") return
+		const identity = resolution.predicateIdentities.find((candidate) => candidate.predicateId === ARITHMETIC_ID)
+		expect(identity).toBeDefined()
+		const closure = identity?.verificationPolicyFiles.map((file) => file.relativePath) ?? []
+		// TWO DISTINCT REQUIRED POLICY FILES are conserved.
+		expect(new Set(closure).size).toBe(2)
+		expect([...closure].sort()).toEqual([ORACLE_ARITHMETIC_PATH, POLICY_ARITHMETIC_PATH].sort())
+	})
+
+	it("Q1/B — a DIFFERENT oracle path with a VALID digest is refused (oracle_identity_mismatch)", () => {
+		const workspace = makeTwoPolicyFixtureProject()
+		const authorization = cloneAuthorization(authorizationFor(workspace, TWO_POLICY_PACK)) as MutableAuthorization
+		const arithmetic = authorization.predicates.find((candidate) => candidate.id === ARITHMETIC_ID)
+		if (arithmetic === undefined) throw new Error("fixture lost its arithmetic authorization")
+		// A DIFFERENT file, whose OWN digest is valid for its own bytes, is pinned
+		// as the oracle: the approved bytes are therefore not the executed oracle.
+		arithmetic.oracle = {
+			relativePath: POLICY_ARITHMETIC_PATH,
+			digest: digestOfFile(workspace, POLICY_ARITHMETIC_PATH),
+		}
+		const resolution = resolveArm(workspace, authorization)
+		console.log(
+			`VP03C1_Q1_B ${JSON.stringify({ kind: resolution.kind, reason: resolution.kind === "refused" ? resolution.reason : null })}`,
+		)
+		expect(resolution.kind).toBe("refused")
+		if (resolution.kind !== "refused") return
+		expect(resolution.reason).toBe("oracle_identity_mismatch")
+	})
+
+	it("Q1/C — a MISSING required policy-closure member is refused (policy_closure_mismatch)", () => {
+		const workspace = makeTwoPolicyFixtureProject()
+		const authorization = cloneAuthorization(authorizationFor(workspace, TWO_POLICY_PACK)) as MutableAuthorization
+		const arithmetic = authorization.predicates.find((candidate) => candidate.id === ARITHMETIC_ID)
+		if (arithmetic === undefined) throw new Error("fixture lost its arithmetic authorization")
+		arithmetic.verificationPolicyFiles = arithmetic.verificationPolicyFiles.filter(
+			(file) => file.relativePath !== POLICY_ARITHMETIC_PATH,
+		)
+		const resolution = resolveArm(workspace, authorization)
+		console.log(
+			`VP03C1_Q1_C ${JSON.stringify({ kind: resolution.kind, reason: resolution.kind === "refused" ? resolution.reason : null })}`,
+		)
+		expect(resolution.kind).toBe("refused")
+		if (resolution.kind !== "refused") return
+		expect(resolution.reason).toBe("policy_closure_mismatch")
+	})
+
+	it("Q1/D — an ADDITIONAL unrelated policy-closure member is refused (policy_closure_mismatch)", () => {
+		const workspace = makeTwoPolicyFixtureProject()
+		const authorization = cloneAuthorization(authorizationFor(workspace, TWO_POLICY_PACK)) as MutableAuthorization
+		const arithmetic = authorization.predicates.find((candidate) => candidate.id === ARITHMETIC_ID)
+		if (arithmetic === undefined) throw new Error("fixture lost its arithmetic authorization")
+		arithmetic.verificationPolicyFiles = [
+			...arithmetic.verificationPolicyFiles,
+			{ relativePath: "package.json", digest: digestOfFile(workspace, "package.json") },
+		]
+		const resolution = resolveArm(workspace, authorization)
+		console.log(
+			`VP03C1_Q1_D ${JSON.stringify({ kind: resolution.kind, reason: resolution.kind === "refused" ? resolution.reason : null })}`,
+		)
+		expect(resolution.kind).toBe("refused")
+		if (resolution.kind !== "refused") return
+		expect(resolution.reason).toBe("policy_closure_mismatch")
+	})
+
+	it("Q1/E — a DUPLICATE policy-closure member is refused (policy_closure_mismatch)", () => {
+		const workspace = makeTwoPolicyFixtureProject()
+		const authorization = cloneAuthorization(authorizationFor(workspace, TWO_POLICY_PACK)) as MutableAuthorization
+		const arithmetic = authorization.predicates.find((candidate) => candidate.id === ARITHMETIC_ID)
+		if (arithmetic === undefined) throw new Error("fixture lost its arithmetic authorization")
+		const first = arithmetic.verificationPolicyFiles[0]
+		if (first === undefined) throw new Error("fixture lost its arithmetic closure")
+		// SAME LENGTH as the authorized closure, but the second member repeats the
+		// FIRST: the real second required file is silently unpinned.
+		arithmetic.verificationPolicyFiles = [first, { ...first }]
+		const resolution = resolveArm(workspace, authorization)
+		console.log(
+			`VP03C1_Q1_E ${JSON.stringify({ kind: resolution.kind, reason: resolution.kind === "refused" ? resolution.reason : null })}`,
+		)
+		expect(resolution.kind).toBe("refused")
+		if (resolution.kind !== "refused") return
+		expect(resolution.reason).toBe("policy_closure_mismatch")
+	})
+
+	it("Q1/F — the CORRECT oracle path with MODIFIED bytes is refused (oracle_digest_mismatch)", () => {
+		const workspace = makeTwoPolicyFixtureProject()
+		writeAuthorizationStore([authorizationFor(workspace, TWO_POLICY_PACK)])
+		writeProjectFile(
+			workspace,
+			ORACLE_ARITHMETIC_PATH,
+			`${ORACLE_ARITHMETIC}\ntest("weakened after authorization", () => {})\n`,
+		)
+		const resolution = resolveOperatorAuthorizedVerificationPack({ workspaceRoots: [workspace] })
+		console.log(
+			`VP03C1_Q1_F ${JSON.stringify({ kind: resolution.kind, reason: resolution.kind === "refused" ? resolution.reason : null })}`,
+		)
+		expect(resolution.kind).toBe("refused")
+		if (resolution.kind !== "refused") return
+		expect(resolution.reason).toBe("oracle_digest_mismatch")
+	})
+
+	it("Q1/G — the CORRECT policy paths with MODIFIED bytes are refused (policy_digest_mismatch)", () => {
+		const workspace = makeTwoPolicyFixtureProject()
+		writeAuthorizationStore([authorizationFor(workspace, TWO_POLICY_PACK)])
+		writeProjectFile(workspace, POLICY_ARITHMETIC_PATH, '{\n\t"rule": "weakened after authorization"\n}\n')
+		const resolution = resolveOperatorAuthorizedVerificationPack({ workspaceRoots: [workspace] })
+		console.log(
+			`VP03C1_Q1_G ${JSON.stringify({ kind: resolution.kind, reason: resolution.kind === "refused" ? resolution.reason : null })}`,
+		)
+		expect(resolution.kind).toBe("refused")
+		if (resolution.kind !== "refused") return
+		expect(resolution.reason).toBe("policy_digest_mismatch")
+	})
+})
+
+/* ================================================================== *
+ * ACT-CLINEMM-VP-03-C1 CONTINUATION-01 — Q2
+ * FILESYSTEM SCOPE OF THE OPERATOR STORE.
+ *
+ * The ACTUAL production caller supplies `workspaceRoots = config.cwd ?
+ * [config.cwd] : undefined` — a SINGLE cwd-derived root, NOT the full
+ * multi-folder workspace population. These arms therefore qualify CONTAINMENT
+ * AGAINST THE SUPPLIED ROOTS (and their canonical identities); they do NOT
+ * claim all-workspace containment, because production does not supply every
+ * folder.
+ *
+ * Every arm drives the REAL `resolveOperatorAuthorizedVerificationPack`. The
+ * positive arm (Q2/6) proves a legitimate external absolute store is still
+ * ADMITTED, so the refusals are not a blanket denial.
+ * ================================================================== */
+
+describe("ACT-CLINEMM-VP-03-C1 — Q2 filesystem scope of the operator store", () => {
+	it("Q2/1 — a DIRECT store inside the workspace is refused (store_inside_workspace)", () => {
+		const workspace = makeFixtureProject()
+		const inside = path.join(workspace, "verification-packs", "authorizations.json")
+		fs.mkdirSync(path.dirname(inside), { recursive: true })
+		fs.writeFileSync(
+			inside,
+			`${JSON.stringify({ schemaVersion: TWL_OPERATOR_PACK_AUTHORIZATION_SCHEMA_VERSION, authorizations: [authorizationFor(workspace, FIXTURE_PACK)] })}\n`,
+		)
+		const resolution = resolveOperatorAuthorizedVerificationPack({
+			workspaceRoots: [workspace],
+			env: { ...process.env, [TWL_OPERATOR_PACK_AUTHORIZATION_STORE_ENV]: inside },
+		})
+		console.log(
+			`VP03C1_Q2_1 ${JSON.stringify({ kind: resolution.kind, reason: resolution.kind === "refused" ? resolution.reason : null })}`,
+		)
+		expect(resolution.kind).toBe("refused")
+		if (resolution.kind !== "refused") return
+		expect(resolution.reason).toBe("store_inside_workspace")
+	})
+
+	it("Q2/2 — an EXTERNAL symlink alias resolving INSIDE the workspace is refused (store_inside_workspace)", () => {
+		const workspace = makeFixtureProject()
+		const inside = path.join(workspace, "authorizations.json")
+		fs.writeFileSync(
+			inside,
+			`${JSON.stringify({ schemaVersion: TWL_OPERATOR_PACK_AUTHORIZATION_SCHEMA_VERSION, authorizations: [authorizationFor(workspace, FIXTURE_PACK)] })}\n`,
+		)
+		const alias = path.join(tempDir("vp03c1-alias-"), "alias.json")
+		fs.symlinkSync(inside, alias)
+		const resolution = resolveOperatorAuthorizedVerificationPack({
+			workspaceRoots: [workspace],
+			env: { ...process.env, [TWL_OPERATOR_PACK_AUTHORIZATION_STORE_ENV]: alias },
+		})
+		console.log(
+			`VP03C1_Q2_2 ${JSON.stringify({ kind: resolution.kind, reason: resolution.kind === "refused" ? resolution.reason : null })}`,
+		)
+		expect(resolution.kind).toBe("refused")
+		if (resolution.kind !== "refused") return
+		expect(resolution.reason).toBe("store_inside_workspace")
+	})
+
+	it("Q2/3 — a workspace ROOT reached through a symlink alias still refuses an inside store", () => {
+		const workspace = makeFixtureProject()
+		const inside = path.join(workspace, "authorizations.json")
+		fs.writeFileSync(
+			inside,
+			`${JSON.stringify({ schemaVersion: TWL_OPERATOR_PACK_AUTHORIZATION_SCHEMA_VERSION, authorizations: [authorizationFor(workspace, FIXTURE_PACK)] })}\n`,
+		)
+		const aliasRoot = path.join(tempDir("vp03c1-root-alias-"), "ws-alias")
+		fs.symlinkSync(workspace, aliasRoot)
+		const resolution = resolveOperatorAuthorizedVerificationPack({
+			workspaceRoots: [aliasRoot],
+			env: { ...process.env, [TWL_OPERATOR_PACK_AUTHORIZATION_STORE_ENV]: inside },
+		})
+		console.log(
+			`VP03C1_Q2_3 ${JSON.stringify({ kind: resolution.kind, reason: resolution.kind === "refused" ? resolution.reason : null })}`,
+		)
+		expect(resolution.kind).toBe("refused")
+		if (resolution.kind !== "refused") return
+		expect(resolution.reason).toBe("store_inside_workspace")
+	})
+
+	it("Q2/4 — an ordinary workspace directory beginning with two dots is still INSIDE (store_inside_workspace)", () => {
+		const workspace = makeFixtureProject()
+		const dotsDir = path.join(workspace, "..scratch")
+		fs.mkdirSync(dotsDir, { recursive: true })
+		const store = path.join(dotsDir, "authorizations.json")
+		fs.writeFileSync(
+			store,
+			`${JSON.stringify({ schemaVersion: TWL_OPERATOR_PACK_AUTHORIZATION_SCHEMA_VERSION, authorizations: [authorizationFor(workspace, FIXTURE_PACK)] })}\n`,
+		)
+		const resolution = resolveOperatorAuthorizedVerificationPack({
+			workspaceRoots: [workspace],
+			env: { ...process.env, [TWL_OPERATOR_PACK_AUTHORIZATION_STORE_ENV]: store },
+		})
+		console.log(
+			`VP03C1_Q2_4 ${JSON.stringify({ kind: resolution.kind, reason: resolution.kind === "refused" ? resolution.reason : null })}`,
+		)
+		expect(resolution.kind).toBe("refused")
+		if (resolution.kind !== "refused") return
+		expect(resolution.reason).toBe("store_inside_workspace")
+	})
+
+	it("Q2/5 — a RELATIVE configured store path is refused (relative_store_path)", () => {
+		const workspace = makeFixtureProject()
+		const resolution = resolveOperatorAuthorizedVerificationPack({
+			workspaceRoots: [workspace],
+			env: { ...process.env, [TWL_OPERATOR_PACK_AUTHORIZATION_STORE_ENV]: "relative/authorizations.json" },
+		})
+		console.log(
+			`VP03C1_Q2_5 ${JSON.stringify({ kind: resolution.kind, reason: resolution.kind === "refused" ? resolution.reason : null })}`,
+		)
+		expect(resolution.kind).toBe("refused")
+		if (resolution.kind !== "refused") return
+		expect(resolution.reason).toBe("relative_store_path")
+	})
+
+	it("Q2/6 — a LEGITIMATE absolute external store is still ADMITTED (authorized)", () => {
+		const workspace = makeFixtureProject()
+		const externalStore = path.join(tempDir("vp03c1-external-store-"), "authorizations.json")
+		fs.writeFileSync(
+			externalStore,
+			`${JSON.stringify({ schemaVersion: TWL_OPERATOR_PACK_AUTHORIZATION_SCHEMA_VERSION, authorizations: [authorizationFor(workspace, FIXTURE_PACK)] })}\n`,
+		)
+		const resolution = resolveOperatorAuthorizedVerificationPack({
+			workspaceRoots: [workspace],
+			env: { ...process.env, [TWL_OPERATOR_PACK_AUTHORIZATION_STORE_ENV]: externalStore },
+		})
+		console.log(
+			`VP03C1_Q2_6 ${JSON.stringify({ kind: resolution.kind, reason: resolution.kind === "refused" ? resolution.reason : null })}`,
+		)
+		// The refusals above are NOT a blanket denial: a real external store works.
+		expect(resolution.kind).toBe("authorized")
+		if (resolution.kind !== "authorized") return
+		expect(resolution.authorizationStorePath).toBe(externalStore)
+		expect(resolution.workspaceScope).toBe(workspace)
+	})
+
+	it("Q2/7a — an EXISTING store whose canonical identity cannot be established confers NO authority", () => {
+		const workspace = makeFixtureProject()
+		// The store dirent exists, but it is a symbolic link into a cycle: its
+		// canonical identity cannot be established. It must never authorize.
+		const loopDir = tempDir("vp03c1-store-loop-")
+		const cycle = path.join(loopDir, "cycle")
+		fs.symlinkSync(cycle, cycle)
+		const storeLoop = path.join(tempDir("vp03c1-store-loop-link-"), "authorizations.json")
+		fs.symlinkSync(path.join(cycle, "authorizations.json"), storeLoop)
+		const resolution = resolveOperatorAuthorizedVerificationPack({
+			workspaceRoots: [workspace],
+			env: { ...process.env, [TWL_OPERATOR_PACK_AUTHORIZATION_STORE_ENV]: storeLoop },
+		})
+		console.log(
+			`VP03C1_Q2_7a ${JSON.stringify({ kind: resolution.kind, reason: resolution.kind === "refused" ? resolution.reason : null })}`,
+		)
+		// Never AUTHORIZED: an unresolvable canonical identity cannot create
+		// authority (the readable store is `absent`, so no catalog is produced).
+		expect(resolution.kind).not.toBe("authorized")
+	})
+
+	it("Q2/7b — a canonicalization ERROR on the root does not silently authorize a workspace-inside store", () => {
+		const workspace = makeFixtureProject()
+		const inside = path.join(workspace, "authorizations.json")
+		fs.writeFileSync(
+			inside,
+			`${JSON.stringify({ schemaVersion: TWL_OPERATOR_PACK_AUTHORIZATION_SCHEMA_VERSION, authorizations: [authorizationFor(workspace, FIXTURE_PACK)] })}\n`,
+		)
+		// A workspace root supplied through an unresolvable symlink cycle: the
+		// canonical root identity cannot be established. The store physically
+		// inside the real workspace must still NOT obtain authority.
+		const loopRoot = path.join(tempDir("vp03c1-root-loop-"), "cycle")
+		fs.symlinkSync(loopRoot, loopRoot)
+		const resolution = resolveOperatorAuthorizedVerificationPack({
+			workspaceRoots: [loopRoot],
+			env: { ...process.env, [TWL_OPERATOR_PACK_AUTHORIZATION_STORE_ENV]: inside },
+		})
+		console.log(
+			`VP03C1_Q2_7b ${JSON.stringify({ kind: resolution.kind, reason: resolution.kind === "refused" ? resolution.reason : null })}`,
+		)
+		// A canonicalization error must not silently create authorization.
+		expect(resolution.kind).not.toBe("authorized")
+	})
+})
