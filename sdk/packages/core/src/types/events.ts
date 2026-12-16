@@ -56,6 +56,17 @@ export interface SessionPendingPrompt {
 	 * import (the `pending-prompt-service` module imports this module).
 	 */
 	runtimeControlKind?: import("../runtime/turn-queue/pending-prompt-service").RuntimeControlKind;
+	/**
+	 * ACT-CLINEMM-BJCC-04 (W5) — READ-ONLY PROJECTION EXTENSION.
+	 *
+	 * The job correlation token present when this queued entry was enqueued by
+	 * the background-command TERMINAL WAKE path. It is copied verbatim from
+	 * `PendingPromptEntry.jobId` and confers NO delivery, settlement or
+	 * completion authority. Its presence is the structural discriminator
+	 * between a terminal wake and an operator-authored prompt; its absence MUST
+	 * be read as "not a terminal wake".
+	 */
+	jobId?: string;
 }
 
 export interface SessionPendingPromptsEvent {

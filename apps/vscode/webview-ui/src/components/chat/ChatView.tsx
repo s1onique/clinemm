@@ -11,6 +11,10 @@ import { useNormalizedApiConfiguration } from "@/hooks/useNormalizedApiConfigura
 import { FileServiceClient, UiServiceClient } from "@/services/grpc-client"
 import { Navbar } from "../menu/Navbar"
 import AutoApproveBar from "./auto-approve-menu/AutoApproveBar"
+// ACT-CLINEMM-BJCC-04 (W1): compact, collapsible background-job control surface.
+// It renders a PURE projection of already-published host authorities and is
+// placed in the incumbent conversation footer — not a new dashboard.
+import { BackgroundJobPanel } from "./background-jobs/BackgroundJobPanel"
 // Import utilities and hooks from the new structure
 import {
 	ActionButtons,
@@ -434,6 +438,7 @@ const ChatView = ({ isHidden, showAnnouncement, hideAnnouncement, showHistoryVie
 						// (runtime-published current working-context
 						// estimate) through to TaskHeader. Distinct
 						// from P (lastApiReqContextInputTokens).
+						cacheTelemetry={cacheTelemetry}
 						currentWorkingContextEstimate={currentWorkingContextEstimate}
 						lastApiReqContextInputTokens={lastApiReqContextInputTokens}
 						lastApiReqTotalTokens={lastApiReqTotalTokens}
@@ -442,21 +447,20 @@ const ChatView = ({ isHidden, showAnnouncement, hideAnnouncement, showHistoryVie
 							supportsPromptCache: selectedModelInfo.supportsPromptCache,
 							supportsImages: selectedModelInfo.supportsImages || false,
 						}}
-						task={task}
 						// ACT-CLINEMM-TASK-HEADER-TELEMETRY01-A: pass the canonical
 						// host-owned telemetry + TurnState through to TaskHeader.
-						taskTelemetry={taskTelemetry}
+						task={task}
 						// ACT-CLINEMM-TWL-HEADER-PROGRESS-01: pass the host-published
 						// TWL progress projection through to the TaskHeader. The
 						// webview renders it verbatim — it derives nothing.
+						taskTelemetry={taskTelemetry}
 						turnState={turnState}
-						twlProgress={twlProgress}
 						// ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-01 (CE-01-C01):
 						// pass the HOST-PROJECTED cache telemetry through to the
 						// TaskHeader. The webview renders the host's section
 						// string verbatim and computes no cache-read share
 						// itself, so there is exactly ONE accounting authority.
-						cacheTelemetry={cacheTelemetry}
+						twlProgress={twlProgress}
 					/>
 				) : (
 					<WelcomeSection
@@ -491,6 +495,19 @@ const ChatView = ({ isHidden, showAnnouncement, hideAnnouncement, showHistoryVie
 					task={task}
 				/>
 				<QueuedPrompts items={queuedPrompts} />
+				{/*
+				  ACT-CLINEMM-BJCC-04 (W1/W4): background-job control surface.
+				  Cancel routes through the INCUMBENT authorized
+				  `cancelBackgroundCommand` RPC with the EXACT host job identity
+				  (the same handler the chat command card already uses). The panel
+				  owns no execution authority of its own.
+				*/}
+				<BackgroundJobPanel
+					messages={messages}
+					onCancelCommand={(jobId) => {
+						void messageHandlers.cancelBackgroundCommandByJobId(jobId)
+					}}
+				/>
 				<InputSection
 					chatState={chatState}
 					messageHandlers={messageHandlers}

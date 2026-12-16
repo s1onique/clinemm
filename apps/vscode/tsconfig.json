@@ -201,6 +201,23 @@
 		// tsconfig.c2-4-c-bridge.json + vitest.config.c2-4-c-bridge.ts
 		// to bypass the @cline/core stub alias.
 		"src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01-wire.c24-c-bridge.test.ts",
+		// ACT-CLINEMM-BJCC-04 (W8.2) — bounded BJCC-owned diagnostic correction.
+		//
+		// The NTSC01 scheduler-cardinality witness imports the REAL
+		// `LocalRuntimeHost` and the REAL `PendingPromptsController` through the
+		// `@cline-internal/core/runtime/host/local-runtime-host` and
+		// `@cline-internal/core/runtime/turn-queue/pending-prompt-service`
+		// aliases. Those aliases are declared ONLY in
+		// `tsconfig.c2-4-c-bridge.json`, and the file has its own dedicated
+		// harness at `vitest.config.ntsc01.ts`, so the base `tsc` project
+		// reported 10 spurious TS2307/TS7006/TS2304 diagnostics for it.
+		//
+		// Excluding it here follows the INCUMBENT bridge-witness policy in this
+		// file (RBE01: keep the base tsconfig domain aligned with the base
+		// vitest domain). NO assertion is weakened or removed: the file keeps
+		// all of its assertions and continues to be typechecked and executed
+		// under its own dedicated bridge configuration.
+		"src/sdk/__tests__/terminal-notification-scheduler-cardinality01.ntsc01.test.ts",
 		// ACT-CLINEMM-COMPLETION-CONTINUATION-DELIVERY-SEAM01 / CCDS01:
 		// Real production-chain RED probe — drives the REAL
 		// `buildSdkControllerEnqueueCompletionContinuation` factory

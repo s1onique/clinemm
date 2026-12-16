@@ -843,6 +843,12 @@ function snapshotPrompt(entry: PendingPromptEntry): SessionPendingPrompt {
 		...(entry.runtimeControlKind !== undefined
 			? { runtimeControlKind: entry.runtimeControlKind }
 			: {}),
+		// ACT-CLINEMM-BJCC-04 (W5): forward the job correlation token the host
+		// already attached at enqueue time. A terminal wake carries it; an
+		// operator prompt does not. This is a READ-ONLY projection of an identity
+		// the host already owns — it grants no delivery or settlement authority,
+		// and consumers must treat its absence as "not a terminal wake".
+		...(entry.jobId !== undefined ? { jobId: entry.jobId } : {}),
 	};
 }
 

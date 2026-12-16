@@ -53,10 +53,10 @@ export type SessionAutoApprovalArmedState = SessionAutoApprovalOverride
 
 import { BrowserSettings } from "./BrowserSettings"
 import { ClineFeatureSetting } from "./ClineFeatureSetting"
-import { BannerCardData } from "./cline/banner"
 // ACT-CLINEMM-CACHE-ECONOMICS-01-CORRECTION-01 (CE-01-C01): the host-side
 // cache telemetry projection published on the wire for the TaskHeader.
 import type { CacheTelemetryProjection } from "./cacheTelemetryProjection"
+import { BannerCardData } from "./cline/banner"
 import { ClineRulesToggles } from "./cline-rules"
 import type { CloudTaskTargetView, CurrentCloudTaskInfo } from "./cloud/cloud-sessions"
 import { HistoryItem } from "./HistoryItem"
@@ -1511,6 +1511,31 @@ export interface QueuedPrompt {
 	prompt: string
 	delivery: "queue" | "steer"
 	attachmentCount: number
+	/**
+	 * ACT-CLINEMM-BJCC-04 (W5) — READ-ONLY PROJECTION EXTENSION.
+	 *
+	 * The job correlation token the host already attaches to a queued entry when
+	 * the enqueue was driven by a background-command terminal wake
+	 * (`PendingPromptEntry.jobId`). Its presence is the ONLY structural
+	 * discriminator between a queued TERMINAL WAKE and a queued OPERATOR
+	 * message, so the webview can group terminal wakes without inspecting
+	 * prompt text.
+	 *
+	 * This field carries NO delivery, settlement or completion authority: it is
+	 * a copy of an identity the host already owns. When the host does not
+	 * publish it (older transports), the webview renders no grouped wake count
+	 * rather than guessing.
+	 */
+	jobId?: string
+	/**
+	 * ACT-CLINEMM-BJCC-04 (W5) — READ-ONLY PROJECTION EXTENSION.
+	 *
+	 * The host's structural runtime-control discriminator
+	 * (`PendingPromptEntry.runtimeControlKind`). It separates a host-owned
+	 * runtime continuation (`completion_continuation_control`) from an
+	 * operator-authored message. Omitted for ordinary operator prompts.
+	 */
+	runtimeControlKind?: "completion_continuation_control"
 }
 
 /**
