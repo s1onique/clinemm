@@ -108,11 +108,13 @@ const hostWorkspace = vi.hoisted(() => ({
 	 * `available`  — the authority answers with `paths`.
 	 * `uninitialized` — the authority exists but is not initialized.
 	 * `throwing`   — the discovery operation fails.
+	 * `malformed`  — the authority answers with a response that carries no
+	 *                `paths` array at all.
 	 *
-	 * The last two are ABSENCE OF EVIDENCE, not an empty workspace, and the
+	 * The last three are ABSENCE OF EVIDENCE, not an empty workspace, and the
 	 * production composition must not treat them as one.
 	 */
-	mode: "available" as "available" | "uninitialized" | "throwing",
+	mode: "available" as "available" | "uninitialized" | "throwing" | "malformed",
 }))
 
 vi.mock("@/hosts/host-provider", () => ({
@@ -129,17 +131,30 @@ vi.mock("@/hosts/host-provider", () => ({
 					},
 				}
 			}
+			if (hostWorkspace.mode === "malformed") {
+				// A response OUTSIDE the incumbent contract: it names no `paths`
+				// collection at all, so it is not evidence that the window has no
+				// folders open.
+				return { getWorkspacePaths: async () => ({}) }
+			}
 			return { getWorkspacePaths: async () => ({ paths: [...hostWorkspace.paths] }) }
 		},
 	},
 }))
 
+import { CommandJobManager } from "../command-job-manager"
 import {
 	predicateDefinitionDigest,
+	resolveOperatorAuthorizedVerificationPack,
 	TWL_OPERATOR_PACK_AUTHORIZATION_SCHEMA_VERSION,
 	TWL_OPERATOR_PACK_AUTHORIZATION_STORE_ENV,
 } from "../task-work-ledger/operator-authorized-verification-pack"
-import { disposeTaskWorkLedgerBinding, getTaskWorkLedgerBinding } from "../task-work-ledger/session-host"
+import {
+	createTaskWorkLedgerTool,
+	disposeTaskWorkLedgerBinding,
+	getTaskWorkLedgerBinding,
+	taskWorkLedgerCompletionGate,
+} from "../task-work-ledger/session-host"
 import { composeTrustedVerificationCatalog } from "../task-work-ledger/trusted-verification-catalog"
 import { VscodeSessionHost } from "../vscode-session-host"
 
@@ -253,6 +268,14 @@ const FIXTURE_PACK = {
 
 const tempRoots: string[] = []
 const ownedSessions: string[] = []
+/**
+ * ACT-CLINEMM-VP-03-C1-CONTINUATION-03-C2 (W1) — the host instance the LAST
+ * production `VscodeSessionHost.create` returned. Its `getCommandJobManager()`
+ * is the session's own execution authority — the instance the attach seam
+ * installs as `qualificationExecutor` — so the journey drives the executor the
+ * composition ACTUALLY owns rather than one the witness builds.
+ */
+let productHost: VscodeSessionHost | undefined
 const ENV_KEYS = [
 	TWL_OPERATOR_PACK_AUTHORIZATION_STORE_ENV,
 	"CLINEMM_TWL_EXECUTABLE_QUALIFICATION",
@@ -401,7 +424,13 @@ function writeAuthorizationStore(authorizations: readonly unknown[], storeDir?: 
  */
 async function installProductSeam(trust?: boolean): Promise<StartSeam> {
 	clineCore.state.prepare = undefined
-	await VscodeSessionHost.create({
+	// THE HOST THE PRODUCTION `create` ACTUALLY RETURNED.
+	//
+	// It owns the session's execution authority (`commandJobManager`), which is
+	// the SAME instance the attach seam installs as `qualificationExecutor`. W1
+	// must drive THAT authority, so the witness keeps the handle instead of
+	// constructing a second executor of its own.
+	productHost = await VscodeSessionHost.create({
 		// biome-ignore lint/suspicious/noExplicitAny: minimal MCP hub surface for the tool builder
 		mcpHub: { getServers: () => [] } as any,
 		// biome-ignore lint/suspicious/noExplicitAny: the SDK boundary is stubbed above
@@ -441,6 +470,106 @@ function committedExecutableObligations(sessionId: string): string[] {
 
 function committedQualificationRequirement(sessionId: string): string | undefined {
 	return getTaskWorkLedgerBinding(sessionId)?.coordinator.model().qualificationRequirement
+}
+
+/* ------------------------------------------------------------------ *
+ * W1 / W2 / W3 — JOURNEY HELPERS (observed, never written)
+ * ------------------------------------------------------------------ */
+
+/** The REAL model-facing ledger tool of the session the startup created. */
+function ledgerOf(sessionId: string) {
+	const binding = getTaskWorkLedgerBinding(sessionId)
+	if (!binding) throw new Error(`no durable ledger for session ${sessionId}`)
+	// biome-ignore lint/suspicious/noExplicitAny: the tool object is structurally typed
+	const tool = createTaskWorkLedgerTool(binding) as any
+	return {
+		binding,
+		call: async (input: Record<string, unknown>): Promise<Record<string, unknown>> => {
+			const output = (await tool.execute(input)) as Array<Record<string, unknown>>
+			return output[0]
+		},
+	}
+}
+
+function itemOf(sessionId: string, itemId: string): Record<string, unknown> | undefined {
+	const binding = getTaskWorkLedgerBinding(sessionId)
+	if (!binding) return undefined
+	const model = binding.coordinator.model() as unknown as { items?: Array<Record<string, unknown>> } | undefined
+	return (model?.items ?? []).find((item) => item.itemId === itemId)
+}
+
+function receiptsOf(sessionId: string, itemId: string): Array<Record<string, unknown>> {
+	const receipts = itemOf(sessionId, itemId)?.receipts
+	return Array.isArray(receipts) ? (receipts as Array<Record<string, unknown>>) : []
+}
+
+function verificationOf(result: Record<string, unknown>): {
+	verdict?: string
+	receiptId?: string
+	cause?: string
+} {
+	return (result.verification ?? {}) as { verdict?: string; receiptId?: string; cause?: string }
+}
+
+/** The job id a genuine receipt names, without the receipt scheme prefix. */
+function jobIdOf(receiptId: string): string {
+	return receiptId.replace(/^executable-evidence:/, "")
+}
+
+/** Request verification through the REAL model surface for one obligation. */
+async function requestVerification(sessionId: string, itemId: string) {
+	const { call } = ledgerOf(sessionId)
+	const revision = (await call({ operation: "inspect" })).revision
+	return call({ operation: "request_verification", itemId, expectedRevision: revision })
+}
+
+interface JourneyCheckpoint {
+	readonly mandatoryExecutable: string[]
+	readonly states: Record<string, string | undefined>
+	readonly qualification: string
+	readonly qualifiedCompletionAuthorized: boolean
+	readonly outcomeKind: string
+	readonly effectKind: string | undefined
+	readonly mandatoryOutstanding: string[]
+	readonly verifiedCount: number
+}
+
+/**
+ * ONE observation of the ACTUAL completion authority — the incumbent coordinator
+ * decision and the incumbent projection. Nothing here writes a marker: the
+ * authority is READ from the incumbent decision, never asserted into it.
+ */
+async function journeyCheckpoint(sessionId: string): Promise<JourneyCheckpoint> {
+	const binding = getTaskWorkLedgerBinding(sessionId)
+	if (!binding) throw new Error(`no durable ledger for session ${sessionId}`)
+	const model = binding.coordinator.model()
+	const states: Record<string, string | undefined> = {}
+	for (const item of model.items ?? []) states[String(item.itemId)] = item.state
+	const outcome = await binding.coordinator.evaluateCompletion()
+	const projection = binding.projection()
+	const qualification = model as unknown as { qualificationAuthority?: { outcome?: string } | null }
+	return {
+		mandatoryExecutable: committedExecutableObligations(sessionId),
+		states,
+		qualification: qualification.qualificationAuthority?.outcome ?? "unsatisfied",
+		qualifiedCompletionAuthorized: outcome.kind === "committed" && outcome.effect.kind === "authorize_parent_completion",
+		outcomeKind: outcome.kind,
+		effectKind: outcome.kind === "committed" ? outcome.effect.kind : undefined,
+		mandatoryOutstanding: [...projection.mandatoryOutstanding].map(String),
+		verifiedCount: projection.verifiedCount,
+	}
+}
+
+/**
+ * The session's OWN execution authority — the instance
+ * `VscodeSessionHost.create` constructed and the attach seam installed as
+ * `qualificationExecutor`. Obtaining it from the host (rather than constructing
+ * one) is what makes a receipt's job identity an observation the host actually
+ * holds.
+ */
+function sessionExecutor(): CommandJobManager {
+	if (productHost === undefined) throw new Error("no production host was created for this witness")
+	return productHost.getCommandJobManager()
 }
 
 beforeEach(() => {
@@ -508,6 +637,207 @@ describe("W4.2 — production startup admits the approved mandatory set", () => 
 		expect(committedExecutableObligations(sessionId)).toEqual([ARITHMETIC_ID, PUBLIC_CONTRACT_ID].sort())
 		expect(committedQualificationRequirement(sessionId)).toBe("executable_qualification_required")
 	})
+})
+/* ------------------------------------------------------------------ *
+ * W1 / W2 — THE POSITIVE-CONTROL EXECUTION JOURNEY
+ *
+ * The predecessor witness stopped at ADMISSION: it asserted that the two
+ * operator-approved identities were committed as mandatory executable
+ * obligations and never asked them to execute. This journey continues on the
+ * SAME startup composition:
+ *
+ *   VscodeSessionHost.create -> the binding it ACTUALLY created
+ *     -> that binding's real model-facing `task_work_ledger` tool
+ *       -> request_verification        (the incumbent dispatch)
+ *         -> the session's OWN `CommandJobManager` (real child processes)
+ *           -> the incumbent settlement machinery
+ *     -> taskWorkLedgerCompletionGate  (the incumbent completion authority)
+ *
+ * No receipt is built here, no verdict is supplied and no obligation is marked
+ * verified: every one of those facts is read back from the composition.
+ * ------------------------------------------------------------------ */
+
+describe("W1/W2 — the startup-created binding executes and withholds completion", () => {
+	it("executes both approved predicates through the session's own authority and gates completion 4/4", async () => {
+		const subject = makeFixtureProject("subject")
+		const storePath = writeAuthorizationStore([authorizationFor(subject, FIXTURE_PACK)])
+		process.env.CLINEMM_TWL_LOCAL_QUALIFICATION = `${ARITHMETIC_ID},${PUBLIC_CONTRACT_ID}`
+		hostWorkspace.paths = [subject]
+
+		const seam = await installProductSeam(true)
+		const sessionId = "vp03c3-positive-journey"
+		await activate(seam, sessionId, subject)
+
+		/* ---- W1.0 — THE BINDING THIS COMPOSITION ACTUALLY CREATED ---- */
+		const binding = getTaskWorkLedgerBinding(sessionId)
+		expect(binding).toBeDefined()
+		if (!binding) throw new Error("the startup composition created no ledger binding")
+		const mandatory = committedExecutableObligations(sessionId)
+		expect(mandatory).toEqual([ARITHMETIC_ID, PUBLIC_CONTRACT_ID].sort())
+		expect(committedQualificationRequirement(sessionId)).toBe("executable_qualification_required")
+		// The session's OWN executor, read from the host the startup returned.
+		const execution = sessionExecutor()
+		expect(execution).toBeInstanceOf(CommandJobManager)
+
+		/* ---- W1.0b — THE APPROVED IDENTITIES ARE THE ONES IN FORCE ---- */
+		const authorization = resolveOperatorAuthorizedVerificationPack({ workspaceRoots: [subject] })
+		expect(authorization.kind).toBe("authorized")
+		if (authorization.kind !== "authorized") return
+		expect(authorization.authorizationStorePath).toBe(storePath)
+		const approvedByIdentity = new Map(authorization.predicateIdentities.map((identity) => [identity.predicateId, identity]))
+		expect([...approvedByIdentity.keys()].sort()).toEqual([ARITHMETIC_ID, PUBLIC_CONTRACT_ID].sort())
+		for (const identity of approvedByIdentity.values()) {
+			// The definition, oracle and policy identities the operator approved
+			// are the identities of the bytes this subject actually carries.
+			expect(identity.definitionDigest).toMatch(/^[0-9a-f]{64}$/)
+			expect(identity.oracle.digest).toBe(digestOfFile(subject, identity.oracle.relativePath))
+			expect(identity.verificationPolicyFiles.length).toBe(2)
+			for (const file of identity.verificationPolicyFiles) {
+				expect(file.digest).toBe(digestOfFile(subject, file.relativePath))
+			}
+		}
+
+		/* ---------- W2.A — BEFORE VERIFICATION: WITHHELD ---------- */
+		const checkpointA = await journeyCheckpoint(sessionId)
+		console.log(`VP03C3_CHECKPOINT_A ${JSON.stringify(checkpointA)}`)
+		expect(checkpointA.mandatoryExecutable).toEqual([ARITHMETIC_ID, PUBLIC_CONTRACT_ID].sort())
+		expect(checkpointA.verifiedCount).toBe(0)
+		expect(checkpointA.qualifiedCompletionAuthorized).toBe(false)
+		expect(checkpointA.outcomeKind).not.toBe("committed")
+		expect(itemOf(sessionId, ARITHMETIC_ID)?.state).not.toBe("verified")
+		expect(itemOf(sessionId, PUBLIC_CONTRACT_ID)?.state).not.toBe("verified")
+		const gateA = await taskWorkLedgerCompletionGate(sessionId)
+		console.log(`VP03C3_GATE_A ${JSON.stringify({ released: gateA === undefined })}`)
+		expect(gateA).toBeDefined()
+		// The hold is not merely a non-empty string: the AUTHORITY still refuses.
+		expect((await journeyCheckpoint(sessionId)).qualifiedCompletionAuthorized).toBe(false)
+
+		/* ---- W1.1 — THE FIRST PREDICATE, THROUGH THE REAL TOOL ---- */
+		// W4 — THE ACTUAL EXECUTION CWD IS OBSERVED AT THE LAUNCH BOUNDARY.
+		// A check that "belongs to" a workspace can still be launched somewhere
+		// else, so the admitted identity is compared with the directory the
+		// manager's own `start` was actually given. The spy calls through.
+		const launchBoundary = vi.spyOn(CommandJobManager.prototype, "start")
+		const arithmeticRequest = await requestVerification(sessionId, ARITHMETIC_ID)
+		const arithmetic = verificationOf(arithmeticRequest)
+		console.log(`VP03C3_RECEIPT_A ${JSON.stringify(arithmeticRequest).slice(0, 600)}`)
+		expect(arithmeticRequest.ok).toBe(true)
+		expect(arithmetic.verdict).toBe("verified")
+		// A GENUINE executed-check receipt produced by a real supervised command.
+		expect(arithmetic.cause).toBe("executed_check")
+		expect((arithmetic.receiptId ?? "").length).toBeGreaterThan(0)
+		expect(receiptsOf(sessionId, ARITHMETIC_ID).length).toBeGreaterThanOrEqual(1)
+
+		/* ---------- W2.B — AFTER THE FIRST: WITHHELD ---------- */
+		const checkpointB = await journeyCheckpoint(sessionId)
+		console.log(`VP03C3_CHECKPOINT_B ${JSON.stringify(checkpointB)}`)
+		expect(itemOf(sessionId, ARITHMETIC_ID)?.state).toBe("verified")
+		expect(itemOf(sessionId, PUBLIC_CONTRACT_ID)?.state).not.toBe("verified")
+		expect(checkpointB.verifiedCount).toBe(1)
+		expect(checkpointB.mandatoryOutstanding).toContain(PUBLIC_CONTRACT_ID)
+		expect(checkpointB.qualifiedCompletionAuthorized).toBe(false)
+		const gateB = await taskWorkLedgerCompletionGate(sessionId)
+		console.log(`VP03C3_GATE_B ${JSON.stringify({ released: gateB === undefined })}`)
+		expect(gateB).toBeDefined()
+		expect((await journeyCheckpoint(sessionId)).qualifiedCompletionAuthorized).toBe(false)
+
+		/* ---- W1.2 — THE SECOND PREDICATE, SAME TOOL, SAME AUTHORITY ---- */
+		const contractRequest = await requestVerification(sessionId, PUBLIC_CONTRACT_ID)
+		const contract = verificationOf(contractRequest)
+		console.log(`VP03C3_RECEIPT_B ${JSON.stringify(contractRequest).slice(0, 600)}`)
+		expect(contractRequest.ok).toBe(true)
+		expect(contract.verdict).toBe("verified")
+		expect(contract.cause).toBe("executed_check")
+		expect((contract.receiptId ?? "").length).toBeGreaterThan(0)
+		expect(receiptsOf(sessionId, PUBLIC_CONTRACT_ID).length).toBeGreaterThanOrEqual(1)
+		// TWO DISTINCT GENUINE RECEIPTS: neither predicate borrows the other's
+		// evidence.
+		expect(contract.receiptId).not.toBe(arithmetic.receiptId)
+
+		/* ---- W1.3 — BOTH RECEIPTS ARE MANAGER-OWNED JOB IDENTITIES ---- */
+		const receiptIds = [String(arithmetic.receiptId), String(contract.receiptId)]
+		const launched: Array<{ itemId: string; jobId: string; state: string; exitCode: number | null }> = []
+		for (const itemId of [ARITHMETIC_ID, PUBLIC_CONTRACT_ID]) {
+			const verification = verificationOf(itemId === ARITHMETIC_ID ? arithmeticRequest : contractRequest)
+			const jobId = jobIdOf(String(verification.receiptId))
+			expect(jobId.startsWith("cmd_")).toBe(true)
+			// THE SESSION'S OWN MANAGER HOLDS THE TERMINAL RECORD OF THAT LAUNCH.
+			const status = await execution.status({ jobId, waitMs: 5_000 })
+			expect(status.ok).toBe(true)
+			if (!status.ok) continue
+			launched.push({
+				itemId,
+				jobId,
+				state: status.snapshot.state,
+				exitCode: typeof status.snapshot.exitCode === "number" ? status.snapshot.exitCode : null,
+			})
+			expect(status.snapshot.state).toBe("exited")
+			expect(status.snapshot.exitCode).toBe(0)
+		}
+		console.log(`VP03C3_SUPERVISED ${JSON.stringify({ launched })}`)
+		expect(launched.map((entry) => entry.jobId).sort()).toEqual(receiptIds.map(jobIdOf).sort())
+		// TWO DISTINCT MANAGER-OWNED JOB IDENTITIES.
+		expect(new Set(launched.map((entry) => entry.jobId)).size).toBe(2)
+
+		/* ---- W4(d) — ADMITTED IDENTITY == ACTUAL EXECUTION CWD ---- */
+		const launchCwds = launchBoundary.mock.calls.map((call) => String((call[0] as { cwd?: string }).cwd))
+		launchBoundary.mockRestore()
+		const authorizedSubject = fs.realpathSync(subject)
+		console.log(`VP03C3_EXECUTION_CWD ${JSON.stringify({ launchCwds, authorizedSubject })}`)
+		// TWO launches happened, and each was given the AUTHORIZED SUBJECT as its
+		// working directory — the admitted workspace identity and the actual
+		// execution cwd name the same subject.
+		expect(launchCwds.length).toBe(2)
+		for (const cwd of launchCwds) {
+			expect(fs.realpathSync(cwd)).toBe(authorizedSubject)
+		}
+
+		/* ---- W2.C — BOTH VERIFIED, SEMANTIC ROOT OUTSTANDING: WITHHELD ---- */
+		const checkpointC = await journeyCheckpoint(sessionId)
+		console.log(`VP03C3_CHECKPOINT_C ${JSON.stringify(checkpointC)}`)
+		expect(checkpointC.mandatoryExecutable).toEqual([ARITHMETIC_ID, PUBLIC_CONTRACT_ID].sort())
+		expect(checkpointC.verifiedCount).toBe(2)
+		expect(checkpointC.mandatoryOutstanding.filter((id) => id !== "root")).toEqual([])
+		// THE SEMANTIC ROOT IS STILL OUTSTANDING, so completion is still refused.
+		expect(checkpointC.states.root).not.toBe("settled")
+		expect(checkpointC.states.root).not.toBe("attested")
+		expect(checkpointC.qualifiedCompletionAuthorized).toBe(false)
+		const gateC = await taskWorkLedgerCompletionGate(sessionId)
+		console.log(`VP03C3_GATE_C ${JSON.stringify({ released: gateC === undefined })}`)
+		expect(gateC).toBeDefined()
+		expect((await journeyCheckpoint(sessionId)).qualifiedCompletionAuthorized).toBe(false)
+
+		/* ---- W2.D — LEGITIMATE ROOT SETTLEMENT: AUTHORIZED ---- */
+		const { call } = ledgerOf(sessionId)
+		const attestation = await call({
+			operation: "attest_completion",
+			itemId: "root",
+			expectedRevision: (await call({ operation: "inspect" })).revision,
+			account:
+				"Both mandatory executable propositions of this operator-authorized independent project were established by genuine host-observed executions of their own approved oracles, by the session's own execution authority, and the task qualification was established through the incumbent completion gate.",
+			evidenceRefs: receiptIds.map((receiptId) => `command-job:${jobIdOf(receiptId)}`),
+		})
+		console.log(`VP03C3_ATTEST ${JSON.stringify(attestation).slice(0, 400)}`)
+		expect(attestation.ok).toBe(true)
+
+		const checkpointD = await journeyCheckpoint(sessionId)
+		console.log(
+			`VP03C3_COMPLETION ${JSON.stringify({
+				OUTCOME_KIND: checkpointD.outcomeKind,
+				EFFECT_KIND: checkpointD.effectKind,
+				QUALIFICATION: checkpointD.qualification,
+				VERIFIED_COUNT: checkpointD.verifiedCount,
+				MANDATORY_OUTSTANDING: checkpointD.mandatoryOutstanding,
+				RECEIPTS: receiptIds,
+			})}`,
+		)
+		expect(checkpointD.qualifiedCompletionAuthorized).toBe(true)
+		expect(checkpointD.outcomeKind).toBe("committed")
+		expect(checkpointD.effectKind).toBe("authorize_parent_completion")
+		const gateD = await taskWorkLedgerCompletionGate(sessionId)
+		console.log(`VP03C3_GATE_D ${JSON.stringify({ released: gateD === undefined })}`)
+		expect(gateD).toBeUndefined()
+	}, 900_000)
 })
 
 /* ------------------------------------------------------------------ *
@@ -604,27 +934,77 @@ describe("W3 — an approved pack never executes in a Restricted window", () => 
 	})
 
 	for (const label of ["untrusted", "unavailable"] as const) {
-		it(`${label} + approved: NO executable obligation is admitted`, async () => {
+		it(`${label} + approved: NO executable obligation is admitted, and the ACTUAL gate executes nothing`, async () => {
 			const subject = makeFixtureProject("subject")
 			writeAuthorizationStore([authorizationFor(subject, FIXTURE_PACK)])
 			process.env.CLINEMM_TWL_LOCAL_QUALIFICATION = `${ARITHMETIC_ID},${PUBLIC_CONTRACT_ID}`
 			hostWorkspace.paths = [subject]
+			const sessionId = `vp03c3-${label}`
 
 			// `undefined` models the UNRESOLVED answer: it must behave like untrusted.
 			const seam = await installProductSeam(label === "untrusted" ? false : undefined)
-			await activate(seam, `vp03c3-${label}`, subject)
 
-			// THE DECISIVE ASSERTIONS: no executable obligation was admitted, so no
-			// verification can run, and the task-level contract was not declared from
-			// an unrelated catalog, so completion cannot be authorised by a weaker
-			// contract either.
-			const obligations = committedExecutableObligations(`vp03c3-${label}`)
-			expect(obligations).toEqual([])
-			expect(obligations).not.toContain(ARITHMETIC_ID)
-			expect(obligations).not.toContain(PUBLIC_CONTRACT_ID)
-			// The operator's mandate is still committed, so completion stays withheld
-			// rather than being granted with no verification at all.
-			expect(committedQualificationRequirement(`vp03c3-${label}`)).toBe("executable_qualification_required")
+			/* ---- THE ACTUAL EXECUTION-START BOUNDARY OF THE INCUMBENT MANAGER ---- *
+			 * A property about EXECUTION cannot be inferred from an empty admitted
+			 * obligation set: the restricted window might admit nothing and still
+			 * launch something. The observation is therefore taken at
+			 * `CommandJobManager.start` — the manager's own launch boundary, the
+			 * SAME instance the host would have installed as `qualificationExecutor`.
+			 * The spy calls through, so it observes the real authority rather than
+			 * replacing it.
+			 */
+			const startBoundary = vi.spyOn(CommandJobManager.prototype, "start")
+			try {
+				await activate(seam, sessionId, subject)
+
+				// THE DECISIVE ADMISSION CONSERVATION: nothing executable was admitted.
+				const obligations = committedExecutableObligations(sessionId)
+				expect(obligations).toEqual([])
+				expect(obligations).not.toContain(ARITHMETIC_ID)
+				expect(obligations).not.toContain(PUBLIC_CONTRACT_ID)
+				// The operator's mandate is still committed, so completion stays withheld
+				// rather than being granted with no verification at all.
+				expect(committedQualificationRequirement(sessionId)).toBe("executable_qualification_required")
+
+				/* ---- W3.1 — THE REAL VERIFICATION DISPATCH ---- */
+				const dispatched: Array<Record<string, unknown>> = []
+				for (const itemId of [ARITHMETIC_ID, PUBLIC_CONTRACT_ID]) {
+					const result = await requestVerification(sessionId, itemId)
+					dispatched.push({ itemId, ok: result.ok, disposition: result.disposition })
+					const verification = verificationOf(result)
+					// FALSE_VERIFICATION_ACCEPTED=false: no verdict, no receipt.
+					expect(verification.verdict).not.toBe("verified")
+					expect(verification.receiptId).toBeUndefined()
+					expect(receiptsOf(sessionId, itemId)).toEqual([])
+					expect(itemOf(sessionId, itemId)?.state).not.toBe("verified")
+				}
+				console.log(`VP03C3_RESTRICTED_DISPATCH ${JSON.stringify({ label, dispatched })}`)
+
+				/* ---- W3.2 — THE REAL COMPLETION GATE ---- */
+				const gate = await taskWorkLedgerCompletionGate(sessionId)
+				const checkpoint = await journeyCheckpoint(sessionId)
+				const startCount = startBoundary.mock.calls.length
+				console.log(
+					`VP03C3_RESTRICTED_GATE ${JSON.stringify({
+						label,
+						UNAUTHORIZED_EXECUTION_START_COUNT: startCount,
+						FALSE_VERIFICATION_ACCEPTED: false,
+						QUALIFIED_COMPLETION_AUTHORIZED: checkpoint.qualifiedCompletionAuthorized,
+						GATE_RELEASED: gate === undefined,
+						VERIFIED_COUNT: checkpoint.verifiedCount,
+					})}`,
+				)
+				// UNAUTHORIZED_EXECUTION_START_COUNT=0 — observed at the manager's own
+				// launch boundary, after the dispatch AND the completion gate ran.
+				expect(startCount).toBe(0)
+				// QUALIFIED_COMPLETION_AUTHORIZED=false — and the gate did NOT release.
+				expect(checkpoint.qualifiedCompletionAuthorized).toBe(false)
+				expect(checkpoint.outcomeKind).not.toBe("committed")
+				expect(checkpoint.verifiedCount).toBe(0)
+				expect(gate).toBeDefined()
+			} finally {
+				startBoundary.mockRestore()
+			}
 		})
 	}
 
@@ -794,7 +1174,7 @@ describe("W1 — bounded Q3 residue at the production handoff", () => {
 	 *     -> EXTERNAL_PACK_AUTHORIZATION_WITHHELD
 	 */
 	describe("W0/W1 — no containment evidence, no external authorization", () => {
-		for (const mode of ["throwing", "uninitialized"] as const) {
+		for (const mode of ["throwing", "uninitialized", "malformed"] as const) {
 			it(`withholds the operator pack when root discovery is ${mode.toUpperCase()}`, async () => {
 				const subject = makeFixtureProject("subject")
 				const otherFolder = makeFixtureProject("other-folder")

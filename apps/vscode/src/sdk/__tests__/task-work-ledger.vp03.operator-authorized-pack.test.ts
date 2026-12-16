@@ -1601,5 +1601,11 @@ describe("ACT-CLINEMM-VP-03-C1 CONTINUATION-02 — Q3 singular qualification arm
 		)
 		expect(substituted).toBeUndefined()
 		expect(qualification).not.toBe("pass")
+		// ACT-CLINEMM-VP-03-C1-CONTINUATION-03-C2 (W4): the singular arm's two
+		// residual properties are now ASSERTED, not merely logged — no
+		// unauthorized supervised launch happened, and the task-level
+		// qualification was not falsely granted.
+		expect(execution.launchCount.value - launchesAtAttach).toBe(0)
+		expect(qualification === "pass").toBe(false)
 	}, 300_000)
 })

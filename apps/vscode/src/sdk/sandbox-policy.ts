@@ -615,7 +615,29 @@ export async function resolveCompleteWorkspaceRootPopulation(): Promise<TWLCompl
 			return { kind: "unestablished", reason: "the editor workspace-root client is unavailable" }
 		}
 		const { paths } = await workspaceClient.getWorkspacePaths({})
-		const roots = (paths ?? []).filter(
+		// ACT-CLINEMM-VP-03-C1-CONTINUATION-03-C2 (W4) — A RESPONSE OUTSIDE THE
+		// INCUMBENT CONTRACT IS ABSENCE OF EVIDENCE, NOT AN EMPTY WORKSPACE.
+		//
+		// The predecessor destructured `paths` and substituted `[]` for anything
+		// absent, so a malformed answer (`{}`, no `paths` collection) was read as
+		// "the window has no folders open". The caller then fell back to the
+		// folder being verified, and an operator store committed inside ANOTHER
+		// open folder was no longer inside any "workspace" the resolver knew
+		// about — so an external pack whose containment boundary was never
+		// established was authorized and admitted. Reproduced at the production
+		// startup seam by the `malformed` arm of the VP-03-C3 W0/W1 witness.
+		//
+		// The contract is therefore checked explicitly: only an actual array of
+		// workspace-root answers establishes a population (including an empty
+		// one). Every other shape is `unestablished`, which withholds the
+		// external authority exactly like an unavailable authority does.
+		if (!Array.isArray(paths)) {
+			return {
+				kind: "unestablished",
+				reason: "the editor workspace-root authority answered outside its contract (no paths collection)",
+			}
+		}
+		const roots = paths.filter(
 			(candidate): candidate is string => typeof candidate === "string" && candidate.trim().length > 0,
 		)
 		return { kind: "established", roots }
