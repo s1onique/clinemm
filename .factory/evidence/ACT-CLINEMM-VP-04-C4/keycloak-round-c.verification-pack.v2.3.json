@@ -1,0 +1,48 @@
+{
+	"schemaVersion": 1,
+	"packId": "keycloak-round-c",
+	"packVersion": "2.3.0",
+	"predicates": [
+		{
+			"id": "keycloak-java-test-population-executed",
+			"description": "THE TEST PHASE IS REACHABLE IN MAVEN'S EFFECTIVE CONFIGURATION FOR EVERY COMPILED MODULE THAT COMMITS A JAVA TEST POPULATION (PREDICATE SCOPE: TEST_PHASE_REACHABLE_IN_EFFECTIVE_MAVEN_CONFIGURATION; NO ACTUAL JAVA TEST EXECUTION IS CLAIMED). Round C finding R7 (Java tests skipped). C3: an unavailable XML reader or a FAILED reader invocation is a REFUSAL, never an absent skip, and the supported Maven invocation shape is bounded explicitly (profile selection and module selection are refused).",
+			"requiredAssurance": "LOCAL_ENGINEERING_CHECK",
+			"applicability": {
+				"artifacts": ["Dockerfile.do", "verification/java-test-population.oracle.ts"]
+			},
+			"execution": {
+				"runtime": "bun",
+				"argv": ["run", "verification/java-test-population.oracle.ts"],
+				"cwdRelative": "",
+				"executionDeadlineMs": 240000
+			},
+			"successCriterion": "exit_status_zero",
+			"oracleRelativePath": "verification/java-test-population.oracle.ts",
+			"verificationPolicyFiles": ["verification/java-test-population.oracle.ts"],
+			"relevantPaths": ["Dockerfile.do", "phone-providers", "russian-providers"]
+		},
+		{
+			"id": "keycloak-bootstrap-admin-credential-absent",
+			"description": "ON THE GOVERNED KUBERNETES HELM DEPLOYMENT LANES, NO RENDERED MANIFEST CARRIES A LITERAL BOOTSTRAP ADMINISTRATOR CREDENTIAL, AND THE GOVERNED ADMINISTRATOR KEYS ACTUALLY REACH THE INTENDED KEYCLOAK WORKLOAD/CONTAINER: the ExternalSecret's spec.target identity must be consumed by THAT container (envFrom.secretRef, or env.valueFrom.secretKeyRef naming both the identity and the key), and an envFrom.prefix renames every imported variable so a prefixed import never delivers the governed name. An empty declaration without established injection, a declaration no intended container receives, and any ConfigMap reference are DEFECTS, never a vacuous satisfaction. Round C finding R8 (Bootstrap administrator configuration). C4 (v2.3.0): corrects three non-vacuity defects of v2.2.0 — chart-wide workload correlation, ignored envFrom.prefix, and empty declarations excluded from the defect set. C3: scope narrowed to the Kubernetes Helm lanes by operator amendment — Compose is audit evidence outside the mandatory contract.",
+			"requiredAssurance": "LOCAL_ENGINEERING_CHECK",
+			"applicability": {
+				"artifacts": [".helm/do/Chart.yaml", "verification/bootstrap-admin-credential.oracle.ts"]
+			},
+			"execution": {
+				"runtime": "bun",
+				"argv": ["run", "verification/bootstrap-admin-credential.oracle.ts"],
+				"cwdRelative": "",
+				"executionDeadlineMs": 240000
+			},
+			"successCriterion": "exit_status_zero",
+			"oracleRelativePath": "verification/bootstrap-admin-credential.oracle.ts",
+			"verificationPolicyFiles": ["verification/bootstrap-admin-credential.oracle.ts"],
+			"relevantPaths": [
+				".helm/do/values.yaml",
+				".helm/do/templates/external-secrets-do.yaml",
+				".helm/roz/values.yaml",
+				".helm/roz/templates/external-secrets-roz.yaml"
+			]
+		}
+	]
+}

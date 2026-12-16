@@ -1,0 +1,42 @@
+{
+  "evidenceClass": "REAL_PRODUCTION_RESOLVER",
+  "templatePath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-04-C4/authorization-store.template.json",
+  "templateSha256": "320e17f5155f1b08a689a22b819da18bac564ea0f5ca18c117f7487de31b3085",
+  "workspaceScopeBinding": {
+    "operatorSelectedValue": "__OPERATOR_SELECTED_DISPOSABLE_WORKSPACE__",
+    "isPlaceholder": true,
+    "placeholderToken": "__OPERATOR_SELECTED_DISPOSABLE_WORKSPACE__",
+    "bindCommand": "VP04C4_OPERATOR_WORKSPACE=<operator-disposable-workspace> bun prepare-operator-authorization.ts"
+  },
+  "pack": {
+    "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-04-C4/keycloak-round-c.verification-pack.v2.3.json",
+    "sha256": "e7c1c1ef15f2bd5078fd180977cdd120afe9f80914bd082f05ee072af19a5996",
+    "packVersion": "2.3.0"
+  },
+  "digestVerification": {
+    "algorithm": "sha256",
+    "predicateCount": 2,
+    "definitionDigestsRecomputedFromProductionPin": true,
+    "oracleDigestsReadFromRealOracleBytes": true,
+    "authoritativeRecord": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-04-C4/authorization-store.template.json"
+  },
+  "qualification": {
+    "freshDisposableWorkspace": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-XV4dOv/vp04c4-handoff-weCTw9/workspace",
+    "freshOperatorHome": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-XV4dOv/vp04c4-handoff-weCTw9/operator",
+    "storePath": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-XV4dOv/vp04c4-handoff-weCTw9/operator/.cline/verification-packs/authorizations.json",
+    "resolutionKind": "authorized",
+    "reason": null,
+    "authorizedPredicates": [
+      "keycloak-bootstrap-admin-credential-absent",
+      "keycloak-java-test-population-executed"
+    ]
+  },
+  "boundaryControl": {
+    "storeInsideWorkspace": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-XV4dOv/vp04c4-handoff-weCTw9/workspace/verification/authorizations.json",
+    "resolutionKind": "refused",
+    "reason": "store_inside_workspace"
+  },
+  "authorityGranted": false,
+  "operatorHomeTouched": false,
+  "previousEvidenceOverwritten": false
+}

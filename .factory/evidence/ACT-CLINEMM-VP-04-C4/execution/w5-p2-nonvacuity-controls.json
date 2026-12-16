@@ -1,0 +1,199 @@
+{
+  "evidenceClass": "REAL_BUN+REAL_HELM+RESTRICTED_RUNNER",
+  "subject": "/tmp/vp04/keycloak-subject",
+  "scratchRoot": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-2DOEN2/vp04c4-controls",
+  "scratchDirectoriesAreFresh": true,
+  "committedEvidenceOverwritten": false,
+  "syntheticPlaceholder": "vp04c4-synthetic-placeholder",
+  "discoveredCredentialValuesEmitted": false,
+  "composeLane": "NOT_EXECUTED_BY_DESIGN (audit evidence only; operator amendment)",
+  "oracle": {
+    "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-04-C4/oracles/bootstrap-admin-credential.oracle.ts",
+    "sha256": "05ecb941ddf51481ff0e0f4871f8395c7f85232013ee52779164c83ef6b1ffbc",
+    "version": "2.3.0",
+    "predicateScope": "KUBERNETES_HELM_DEPLOYMENT_LANES"
+  },
+  "supersededOracle": {
+    "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-04-C3/oracles/bootstrap-admin-credential.oracle.ts",
+    "sha256": "8fb6994f662df7e11102f749a2adb6bb283370b1cde864502573724095950287",
+    "version": "2.2.0"
+  },
+  "stageFailures": 0,
+  "results": {
+    "00-real-subject-red": {
+      "ok": true,
+      "detail": {
+        "oracleV230": {
+          "exitCode": 1,
+          "verdict": "NOT_SATISFIED",
+          "defectClassifications": [
+            "literal",
+            "literal",
+            "literal",
+            "literal"
+          ]
+        },
+        "oracleV220": {
+          "exitCode": 1,
+          "verdict": "NOT_SATISFIED",
+          "defectClassifications": [
+            "literal",
+            "literal",
+            "literal",
+            "literal"
+          ]
+        },
+        "intendedContainers": [
+          "StatefulSet/release-name-keycloakx/keycloak image=quay.io/keycloak/keycloak:26.0.7 signal=image repository basename \"keycloak\"",
+          "StatefulSet/release-name-keycloakx/keycloak image=quay.io/keycloak/keycloak:26.0.7 signal=image repository basename \"keycloak\""
+        ],
+        "note": "the rendered ConfigMap carries the bootstrap administrator credential as DATA; both oracle versions agree"
+      }
+    },
+    "01-lawful-repair-green": {
+      "ok": true,
+      "detail": {
+        "repair": {
+          "valuesRewritten": [
+            ".helm/do/values.yaml",
+            ".helm/roz/values.yaml"
+          ],
+          "secretEntriesAdded": [
+            ".helm/do/templates/external-secrets-do.yaml",
+            ".helm/roz/templates/external-secrets-roz.yaml"
+          ]
+        },
+        "oracleV230": {
+          "exitCode": 0,
+          "verdict": "SATISFIED"
+        },
+        "oracleV220": {
+          "exitCode": 0,
+          "verdict": "SATISFIED"
+        },
+        "lawfulSecretDeclarations": [
+          "rendered:ExternalSecret(release-name).secretKey.KC_BOOTSTRAP_ADMIN_PASSWORD",
+          "rendered:ExternalSecret(release-name).secretKey.KC_BOOTSTRAP_ADMIN_PASSWORD",
+          "rendered:ExternalSecret(release-name).secretKey.KC_BOOTSTRAP_ADMIN_USERNAME",
+          "rendered:ExternalSecret(release-name).secretKey.KC_BOOTSTRAP_ADMIN_USERNAME"
+        ],
+        "unprefixedSecretImports": [
+          {
+            "workloadKind": "StatefulSet",
+            "workloadName": "release-name-keycloakx",
+            "containerName": "keycloak",
+            "intendedKeycloakContainer": true,
+            "referenceName": "release-name-secret",
+            "secret": true,
+            "prefix": ""
+          },
+          {
+            "workloadKind": "StatefulSet",
+            "workloadName": "release-name-keycloakx",
+            "containerName": "keycloak",
+            "intendedKeycloakContainer": true,
+            "referenceName": "release-name-secret",
+            "secret": true,
+            "prefix": ""
+          }
+        ],
+        "failures": [],
+        "note": "the governed keys leave DATA position and the ExternalSecret whose target identity the intended container consumes supplies them; the repair is not the discriminator"
+      }
+    },
+    "02-negative-control-a-envfrom-prefix": {
+      "ok": true,
+      "detail": {
+        "mutation": ".helm/do/values.yaml, .helm/roz/values.yaml: the intended container's extraEnvFrom.secretRef carries prefix PRE_; the ExternalSecret is preserved",
+        "oracleV220": {
+          "exitCode": 0,
+          "verdict": "SATISFIED",
+          "note": "FALSE ACCEPT — C3 reads envFrom as importsAllKeys and ignores the prefix"
+        },
+        "oracleV230": {
+          "exitCode": 1,
+          "verdict": "NOT_SATISFIED",
+          "defectClassifications": [
+            "prefixed_import",
+            "prefixed_import",
+            "prefixed_import",
+            "prefixed_import"
+          ]
+        },
+        "prefixedImports": [
+          {
+            "workloadKind": "StatefulSet",
+            "workloadName": "release-name-keycloakx",
+            "containerName": "keycloak",
+            "intendedKeycloakContainer": true,
+            "referenceName": "release-name-secret",
+            "secret": true,
+            "prefix": "PRE_"
+          },
+          {
+            "workloadKind": "StatefulSet",
+            "workloadName": "release-name-keycloakx",
+            "containerName": "keycloak",
+            "intendedKeycloakContainer": true,
+            "referenceName": "release-name-secret",
+            "secret": true,
+            "prefix": "PRE_"
+          }
+        ]
+      }
+    },
+    "03-negative-control-b-non-keycloak-consumer": {
+      "ok": true,
+      "detail": {
+        "mutation": ".helm/do/values.yaml, .helm/roz/values.yaml: the intended container's Secret import was REMOVED; .helm/do/templates/zz-vp04c4-decoy.yaml, .helm/roz/templates/zz-vp04c4-decoy.yaml consumes it (busybox, name vp04c4-synthetic-placeholder)",
+        "oracleV220": {
+          "exitCode": 0,
+          "verdict": "SATISFIED",
+          "note": "FALSE ACCEPT — C3 correlates the chain chart-wide, so any workload consuming the Secret satisfies it"
+        },
+        "oracleV230": {
+          "exitCode": 1,
+          "verdict": "NOT_SATISFIED",
+          "defectClassifications": [
+            "unconsumed_secret",
+            "unconsumed_secret",
+            "unconsumed_secret",
+            "unconsumed_secret"
+          ]
+        },
+        "intendedContainers": [
+          "StatefulSet/release-name-keycloakx/keycloak",
+          "StatefulSet/release-name-keycloakx/keycloak"
+        ],
+        "decoyExcludedFromIntended": true
+      }
+    },
+    "04-negative-control-c-empty-declaration": {
+      "ok": true,
+      "detail": {
+        "mutation": ".helm/do/values.yaml, .helm/roz/values.yaml: the governed keys are declared EMPTY in DATA position; nothing anywhere injects them",
+        "oracleV220": {
+          "exitCode": 0,
+          "verdict": "SATISFIED",
+          "note": "VACUOUS ACCEPT — C3 excludes `empty` from the defect set unconditionally"
+        },
+        "oracleV230": {
+          "exitCode": 1,
+          "verdict": "NOT_SATISFIED",
+          "defectClassifications": [
+            "empty_without_injection",
+            "empty_without_injection",
+            "empty_without_injection",
+            "empty_without_injection"
+          ]
+        },
+        "emptyDeclarations": [
+          "rendered:ConfigMap(keycloakx-custom-cm).data.KC_BOOTSTRAP_ADMIN_PASSWORD = empty_without_injection",
+          "rendered:ConfigMap(keycloakx-custom-cm).data.KC_BOOTSTRAP_ADMIN_USERNAME = empty_without_injection",
+          "rendered:ConfigMap(keycloakx-custom-cm).data.KC_BOOTSTRAP_ADMIN_PASSWORD = empty_without_injection",
+          "rendered:ConfigMap(keycloakx-custom-cm).data.KC_BOOTSTRAP_ADMIN_USERNAME = empty_without_injection"
+        ]
+      }
+    }
+  }
+}
