@@ -1,0 +1,18 @@
+{
+ "act": "ACT-CLINEMM-EAC-07-C1",
+ "continuation": "CONTINUATION-05",
+ "short_id": "EAC-07-C1-CONT05",
+ "epic": "EPIC-CLINEMM-EXECUTION-AUTHORITY-CONVERGENCE-01",
+ "entry_head": "2855281597aa8bb3a18a1c5c159b1b7b01b8642e",
+ "entry_tree": "6f8828408d6838bc4c68d32cecc7a52c3dbaec63",
+ "comparison_entry_subject": "9156bf42400d8ca7a55378132594a6a80b8fb46f",
+ "final_head": "established by the commit containing this package; reported in the terminal report (a file cannot contain its own commit id)",
+ "protected_stashes": [
+  "cb839fdfc7e47df720c924c98b9ec6a744b0226d",
+  "7e501263a5a52a1793458e4d273ab29f9622461d"
+ ],
+ "protected_stashes_observed": [
+  "cb839fdfc7e47df720c924c98b9ec6a744b0226d stash@{0} On main: daf01-wip",
+  "7e501263a5a52a1793458e4d273ab29f9622461d stash@{1} WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02: repair the cross-layer type dependency"
+ ]
+}

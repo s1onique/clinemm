@@ -950,6 +950,338 @@ describe("EAC-07-C1-CONT03 Q01 — connected production storage roundtrip", () =
 		expect(persistedToolResults).toHaveLength(2)
 		expect([...persistedProvenance].sort()).toEqual([...expectedProvenance].sort())
 	})
+	// ========================================================================
+	// ACT-CLINEMM-EAC-07-C1-CONTINUATION-05 (M02) — CORRECTED CONCURRENCY ORACLE
+	//
+	// The predecessor witness (C04_STALE_WRITE_ORDER above) overlapped the two
+	// persistence attempts, but it never ESTABLISHED the properties its own
+	// acceptance depended on:
+	//
+	//   * that the older attempt actually ENTERED the real persistence boundary
+	//     (the gate could silently never be reached and the run would still
+	//     "pass" as a sequential run);
+	//   * that the newer attempt reached a terminal durable outcome before the
+	//     older one was released (six event-loop yields assert nothing about a
+	//     real durable write);
+	//   * that the captured older payload was an independent observation rather
+	//     than the same mutable conversation array later appended to;
+	//   * that the DURABLE state conserving the transcript and the provenance
+	//     was read BEFORE disposal, rather than only after a final flush that is
+	//     capable of rewriting the whole conversation.
+	//
+	// This witness replaces those yields with explicit deferred barriers, asserts
+	// every boundary it relies on, distinguishes a shared mutable payload from an
+	// immutable snapshot, and compares the EXACT canonical message and provenance
+	// identity sequences instead of cardinalities.
+	// ========================================================================
+	it("C04_STALE_WRITE_ORDER_ORACLE: an older persistence attempt settled after a newer one conserves the exact transcript and provenance", async () => {
+		const deferred = <T>() => {
+			let resolve!: (value: T | PromiseLike<T>) => void
+			const promise = new Promise<T>((res) => {
+				resolve = res as (value: T | PromiseLike<T>) => void
+			})
+			return { promise, resolve }
+		}
+		const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
+		const containsToolCall = (messages: MessageWithMetadata[], id: string) =>
+			messages.some((m) => JSON.stringify(m).includes(id))
+		const countOf = (values: string[], needle: string) => values.filter((v) => v === needle).length
+		// Key-order-insensitive canonical form: the durable format is JSON, so a
+		// mapper that rebuilds an object with a different key insertion order is
+		// NOT a message difference. Values, ordering and associations are.
+		const stableStringify = (value: unknown): string => {
+			if (Array.isArray(value)) return `[${value.map(stableStringify).join(",")}]`
+			if (value && typeof value === "object") {
+				const record = value as Record<string, unknown>
+				return `{${Object.keys(record)
+					.sort()
+					.map((key) => `${JSON.stringify(key)}:${stableStringify(record[key])}`)
+					.join(",")}}`
+			}
+			return JSON.stringify(value) ?? "null"
+		}
+
+		const olderEntered = deferred<void>()
+		const releaseOlder = deferred<void>()
+		const boundaries = {
+			OLDER_WRITE_ENTERED: false,
+			OLDER_SNAPSHOT_CAPTURED: false,
+			NEWER_WRITE_REQUESTED: false,
+			NEWER_WRITE_COMPLETED_WHILE_OLDER_HELD: false,
+			OLDER_WRITE_RELEASED: false,
+			ALL_RELEVANT_WRITES_SETTLED: false,
+			FRESH_STORAGE_READ_BEFORE_DISPOSAL: false,
+			FRESH_STORAGE_READ_AFTER_DISPOSAL: false,
+		}
+		// The OLDER attempt's payload, captured AT THE MOMENT it entered the real
+		// persistence boundary. This is an INDEPENDENT observation: messages
+		// appended afterwards cannot silently rewrite what is attributed to the
+		// older state.
+		let olderPayloadAtEntry: MessageWithMetadata[] = []
+		let olderPayloadLengthAtRelease = -1
+		let armed = false
+		const persistPasses: { pass: number; length: number; hasOlder: boolean; hasNewer: boolean }[] = []
+
+		const { host, stub, messagesPath } = await startConnectedHost({
+			beforePersist: async (messages, callIndex) => {
+				const hasOlder = containsToolCall(messages, "tc_c04_A")
+				const hasNewer = containsToolCall(messages, "tc_c04_B")
+				persistPasses.push({ pass: callIndex, length: messages.length, hasOlder, hasNewer })
+				// The OLDER state is identified BY IDENTITY (A present, B absent),
+				// never by a length that a later append silently invalidates.
+				if (armed && !boundaries.OLDER_WRITE_ENTERED && hasOlder && !hasNewer) {
+					olderPayloadAtEntry = [...messages]
+					boundaries.OLDER_WRITE_ENTERED = true
+					boundaries.OLDER_SNAPSHOT_CAPTURED = olderPayloadAtEntry.length > 0
+					olderEntered.resolve()
+					await releaseOlder.promise
+					olderPayloadLengthAtRelease = messages.length
+				}
+			},
+		})
+		const writes: Promise<CompletionProvenanceWriteResultLike>[] = []
+		const h = makeHarness({
+			sessionId: CONNECTED_SESSION_ID,
+			taskId: CONNECTED_SESSION_ID,
+			recorder: (provenance) => {
+				const result = host.recordCompletionProvenance(provenance) as Promise<CompletionProvenanceWriteResultLike>
+				writes.push(result)
+				return result
+			},
+		})
+
+		// --- OLDER proposal A: materialized, withheld, persistence ARMED ------
+		await submitCompletion(h, "tc_c04_A", CONNECTED_REPORT_A)
+		appendConnectedAttempt(stub.messages, "tc_c04_A", CONNECTED_REPORT_A)
+		h.control.pendingPromptCount = 1
+		armed = true
+		await endTurn(h, CONNECTED_REPORT_A)
+		h.control.pendingPromptCount = 0
+
+		// EXPLICIT: the older attempt really is INSIDE the persistence boundary.
+		await olderEntered.promise
+		expect(boundaries.OLDER_WRITE_ENTERED).toBe(true)
+		// The captured older state is genuinely OLDER: A present, B absent.
+		expect(containsToolCall(olderPayloadAtEntry, "tc_c04_A")).toBe(true)
+		expect(containsToolCall(olderPayloadAtEntry, "tc_c04_B")).toBe(false)
+
+		// --- NEWER proposal B while the older attempt still holds -------------
+		await submitCompletion(h, "tc_c04_B", CONNECTED_REPORT_B)
+		appendConnectedAttempt(stub.messages, "tc_c04_B", CONNECTED_REPORT_B)
+		await endTurn(h, CONNECTED_REPORT_B)
+		boundaries.NEWER_WRITE_REQUESTED = writes.length > 0
+		expect(boundaries.NEWER_WRITE_REQUESTED).toBe(true)
+		const newerWrite = writes[writes.length - 1]
+
+		// Can the newer attempt reach a durable outcome while the older one is
+		// still inside the boundary? A bounded race — not a sleep-based
+		// assumption, and never a deadlock demand: if the newer attempt cannot
+		// overtake, the race reports it and the older attempt is released.
+		boundaries.NEWER_WRITE_COMPLETED_WHILE_OLDER_HELD = await Promise.race<boolean>([
+			Promise.resolve(newerWrite).then(() => true),
+			new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 250)),
+		])
+
+		// --- Release the older attempt LAST -----------------------------------
+		releaseOlder.resolve()
+		boundaries.OLDER_WRITE_RELEASED = true
+
+		// --- ALL RELEVANT WRITES SETTLED --------------------------------------
+		for (let round = 0; round < 12; round++) {
+			const batch = writes.splice(0)
+			if (batch.length > 0) await Promise.all(batch)
+			await tick()
+			if (writes.length === 0) break
+		}
+		boundaries.ALL_RELEVANT_WRITES_SETTLED = writes.length === 0
+		expect(boundaries.ALL_RELEVANT_WRITES_SETTLED).toBe(true)
+
+		const orderingClassification = boundaries.NEWER_WRITE_COMPLETED_WHILE_OLDER_HELD
+			? "OVERLAP_AND_OVERTAKING"
+			: "SERIALIZED_NO_OVERTAKING"
+		// The payload the boundary received: a shared mutable conversation array
+		// mutates after entry; an immutable snapshot does not. Recorded rather
+		// than assumed, so a shared reference is never mislabelled a snapshot.
+		const olderPayloadMutatedAfterEntry = olderPayloadLengthAtRelease !== olderPayloadAtEntry.length
+		const liveFinal = [...stub.messages]
+		const expectedProvenance = ["tc_c04_A:held", "tc_c04_B:committed"]
+		const readDurable = () => {
+			const payload = JSON.parse(readFileSync(messagesPath, "utf8")) as { messages: MessageWithMetadata[] }
+			return payload.messages
+		}
+		const canonicalMessages = (messages: MessageWithMetadata[]) =>
+			messages.map((message, index) => {
+				const provenance = readCompletionProvenance(message)
+				const metadata = ((message as { metadata?: { displayOnly?: boolean } }).metadata ?? {}) as {
+					displayOnly?: boolean
+				}
+				return stableStringify({
+					index,
+					message: message as unknown as Record<string, unknown>,
+					provenance: provenance ? completionProvenanceKey(provenance) : null,
+					displayOnly: metadata.displayOnly === true,
+				})
+			})
+		const provenanceIds = (messages: MessageWithMetadata[]) =>
+			messages
+				.map((m) => readCompletionProvenance(m))
+				.filter((p): p is CompletionProvenance => p !== undefined)
+				.map((p) => `${p.completionId}:${p.state}`)
+
+		// FRESH DURABLE READ #1 — BEFORE disposal and any final full flush.
+		const durableBeforeDisposal = readDurable()
+		boundaries.FRESH_STORAGE_READ_BEFORE_DISPOSAL = true
+		const identitiesBeforeDisposal = canonicalMessages(durableBeforeDisposal)
+		const provenanceBeforeDisposal = provenanceIds(durableBeforeDisposal)
+
+		await host.dispose()
+
+		// FRESH DURABLE READ #2 — after disposal.
+		const durableAfterDisposal = readDurable()
+		boundaries.FRESH_STORAGE_READ_AFTER_DISPOSAL = true
+		const identitiesAfterDisposal = canonicalMessages(durableAfterDisposal)
+		const provenanceAfterDisposal = provenanceIds(durableAfterDisposal)
+
+		// The live conversation is normalized through the SAME JSON serialization
+		// the durable reader performs: optional `undefined` fields must not produce
+		// a spurious difference (the durable format IS JSON).
+		const liveNormalized = JSON.parse(JSON.stringify(liveFinal)) as MessageWithMetadata[]
+		const liveProvenanceSequence = provenanceIds(liveNormalized)
+		const liveWholeSequence = canonicalMessages(liveNormalized)
+		const wholeSequenceEqualBeforeDisposal = JSON.stringify(identitiesBeforeDisposal) === JSON.stringify(liveWholeSequence)
+		const messageKind = (message: MessageWithMetadata) => {
+			if (readCompletionProvenance(message)) return "provenance_record" as const
+			const metadata = ((message as { metadata?: { displayOnly?: boolean } }).metadata ?? {}) as {
+				displayOnly?: boolean
+			}
+			return metadata.displayOnly === true ? ("display_only" as const) : ("ordinary" as const)
+		}
+		// The durable format carries a PERSIST-ASSIGNED message `id` that the live
+		// stub conversation never holds (the diagnostic `first_ordinary_difference`
+		// measured exactly that field). Content/role comparison therefore drops
+		// ONLY that field, while durable identity is asserted separately as present
+		// and unique — so a duplicated or missing message id still fails.
+		const withoutPersistAssignedId = (message: MessageWithMetadata) => {
+			const copy = { ...(message as unknown as Record<string, unknown>) }
+			delete copy.id
+			return copy
+		}
+		const ordinaryMessagesOf = (messages: MessageWithMetadata[]) =>
+			messages.filter((message) => messageKind(message) === "ordinary")
+		const ordinaryIdentities = (messages: MessageWithMetadata[]) =>
+			ordinaryMessagesOf(messages).map((message) => stableStringify(withoutPersistAssignedId(message)))
+		const ordinaryMessageIds = (messages: MessageWithMetadata[]) =>
+			ordinaryMessagesOf(messages).map((message) => (message as unknown as { id?: unknown }).id)
+		const expectedOrdinary = ordinaryIdentities(liveNormalized)
+		const ordinaryBeforeDisposal = ordinaryIdentities(durableBeforeDisposal)
+		const ordinaryAfterDisposal = ordinaryIdentities(durableAfterDisposal)
+		const lostMessages = expectedOrdinary.filter(
+			(id) => countOf(ordinaryBeforeDisposal, id) < countOf(expectedOrdinary, id),
+		).length
+		const duplicateMessages = ordinaryBeforeDisposal.length - new Set(ordinaryBeforeDisposal).size
+		const lostProvenance = expectedProvenance.filter((id) => !provenanceBeforeDisposal.includes(id)).length
+		const duplicateProvenance = provenanceBeforeDisposal.length - new Set(provenanceBeforeDisposal).size
+		const expectedProvenanceSorted = [...expectedProvenance].sort()
+		const provenanceSortedBeforeDisposal = [...provenanceBeforeDisposal].sort()
+		const provenanceSortedAfterDisposal = [...provenanceAfterDisposal].sort()
+		const describeMessages = (messages: MessageWithMetadata[]) =>
+			messages.map((message, index) => {
+				const record = message as unknown as { role?: string; content?: unknown }
+				const provenance = readCompletionProvenance(message)
+				return `${index}|${record.role ?? "?"}|${
+					provenance ? `prov:${provenance.completionId}:${provenance.state}` : String(record.content ?? "").slice(0, 30)
+				}`
+			})
+		const restoredAfterDisposal = (
+			sdkMessagesToClineMessages(durableAfterDisposal as never, new MessageIdMinter()) as unknown as ClineMessage[]
+		).filter((m) => m.say === "completion_result" && m.partial !== true && m.isAuthoritativelyCompletedResult === true)
+
+		process.stdout.write(
+			`[EAC-07-C1-CONT05-M02] ${JSON.stringify({
+				actual_production_storage: true,
+				older_write_entered: boundaries.OLDER_WRITE_ENTERED,
+				older_state_observed: {
+					messages: olderPayloadAtEntry.length,
+					has_older: containsToolCall(olderPayloadAtEntry, "tc_c04_A"),
+					has_newer: containsToolCall(olderPayloadAtEntry, "tc_c04_B"),
+					mutated_after_entry: olderPayloadMutatedAfterEntry,
+					length_at_release: olderPayloadLengthAtRelease,
+				},
+				newer_write_requested: boundaries.NEWER_WRITE_REQUESTED,
+				newer_write_completed_while_older_held: boundaries.NEWER_WRITE_COMPLETED_WHILE_OLDER_HELD,
+				ordering_classification: orderingClassification,
+				older_write_released: boundaries.OLDER_WRITE_RELEASED,
+				all_relevant_writes_settled: boundaries.ALL_RELEVANT_WRITES_SETTLED,
+				explicit_barriers_used: true,
+				persist_passes: persistPasses,
+				expected_messages: liveWholeSequence.length,
+				durable_before_disposal: identitiesBeforeDisposal.length,
+				durable_after_disposal: identitiesAfterDisposal.length,
+				expected_provenance: expectedProvenance,
+				provenance_before_disposal: provenanceBeforeDisposal,
+				provenance_after_disposal: provenanceAfterDisposal,
+				lost_messages: lostMessages,
+				duplicate_messages: duplicateMessages,
+				lost_provenance: lostProvenance,
+				duplicate_provenance: duplicateProvenance,
+				whole_message_sequence_equal_to_live: wholeSequenceEqualBeforeDisposal,
+				ordinary_messages_preserved: JSON.stringify(ordinaryBeforeDisposal) === JSON.stringify(expectedOrdinary),
+				first_ordinary_difference: (() => {
+					for (let i = 0; i < Math.max(expectedOrdinary.length, ordinaryBeforeDisposal.length); i++) {
+						const live = expectedOrdinary[i]
+						const durable = ordinaryBeforeDisposal[i]
+						if (live !== durable) {
+							return { index: i, live: (live ?? "").slice(0, 400), durable: (durable ?? "").slice(0, 400) }
+						}
+					}
+					return null
+				})(),
+				provenance_sequence_conserved:
+					JSON.stringify(provenanceBeforeDisposal) === JSON.stringify(liveProvenanceSequence),
+				restored_authoritative_proposals: restoredAfterDisposal.map((m) => String(m.text ?? "").slice(0, 40)),
+				sequences: {
+					live: describeMessages(liveFinal),
+					durable_before_disposal: describeMessages(durableBeforeDisposal),
+					durable_after_disposal: describeMessages(durableAfterDisposal),
+				},
+			})}\n`,
+		)
+
+		// --- EXACT CONSERVATION OF EVERY ORDINARY MESSAGE ---------------------
+		// User messages, assistant messages, tool calls and tool results keep
+		// their exact content and their exact relative order, in BOTH durable
+		// reads (before and after disposal). No loss, no duplication.
+		expect(ordinaryBeforeDisposal).toEqual(expectedOrdinary)
+		expect(ordinaryAfterDisposal).toEqual(expectedOrdinary)
+		// DURABLE MESSAGE IDENTITY: every ordinary message carries a non-empty id
+		// and no id is reused. A duplicate would silently merge two messages, so
+		// this is asserted rather than absorbed by the content projection above.
+		for (const ids of [ordinaryMessageIds(durableBeforeDisposal), ordinaryMessageIds(durableAfterDisposal)]) {
+			expect(ids).toHaveLength(expectedOrdinary.length)
+			expect(new Set(ids).size).toBe(ids.length)
+			for (const id of ids) expect(typeof id === "string" && id.length > 0).toBe(true)
+		}
+		expect(lostMessages).toBe(0)
+		expect(duplicateMessages).toBe(0)
+		// --- EXACT PROVENANCE CONSERVATION ------------------------------------
+		// Every required authority provenance identity is durable EXACTLY once, and
+		// the durable provenance sequence equals the LIVE conversation's own
+		// sequence (not a hardcoded order) in BOTH reads.
+		expect(lostProvenance).toBe(0)
+		expect(duplicateProvenance).toBe(0)
+		expect(provenanceBeforeDisposal).toEqual(liveProvenanceSequence)
+		expect(provenanceAfterDisposal).toEqual(liveProvenanceSequence)
+		expect(provenanceSortedBeforeDisposal).toEqual(expectedProvenanceSorted)
+		expect(provenanceSortedAfterDisposal).toEqual(expectedProvenanceSorted)
+		// --- THE HISTORICAL READER'S AUTHORITY CONSEQUENCE --------------------
+		// The REAL reader restores EXACTLY the authorized proposal: the
+		// display-only ordering difference changes no authority.
+		expect(restoredAfterDisposal).toHaveLength(1)
+		expect(String(restoredAfterDisposal[0]?.text ?? "")).toContain("Proposal B")
+		expect(restoredAfterDisposal.some((m) => String(m.text ?? "").includes("Proposal A"))).toBe(false)
+		// --- The actual ordering or the production serialization is NAMED -----
+		expect(["OVERLAP_AND_OVERTAKING", "SERIALIZED_NO_OVERTAKING"]).toContain(orderingClassification)
+	})
 })
 
 // ============================================================================

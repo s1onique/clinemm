@@ -1,0 +1,75 @@
+{
+ "act": "ACT-CLINEMM-EAC-07-C1",
+ "continuation": "CONTINUATION-05",
+ "milestone": "M03",
+ "disposition": "EAC07_TERMINAL_SOURCE_QUALIFICATION_ESTABLISHED",
+ "scope_of_this_disposition": "SOURCE qualification within the stated evidence scope. It is NOT a live-runtime qualification and NOT a universal identity proof.",
+ "identity_claims_narrowed": {
+  "supersedes": "the frozen predecessor claim in ACT-CLINEMM-EAC-07-C1-CONTINUATION-04/qualification.json (\"tool_call_id_sufficiency\": \"PROVEN\"), which is preserved unmodified",
+  "distinct_proposal_identity_conservation": "PASS \u2014 two distinct completion proposals keep their own completion identity (Q01/Q02/Q03/C05_EPISODE_ISOLATION witnesses)",
+  "deferred_resumption_counterexample": "NOT_REPRODUCED \u2014 the deferred-resumption subcase was not reproduced in the production lifecycle; NOT_REPRODUCED is not promoted to PROVEN_UNREACHABLE",
+  "tool_call_id_global_sufficiency": "NOT_ESTABLISHED \u2014 no witness establishes tool-call identity sufficiency across every supported historical reconstruction boundary",
+  "barrier_binding_experiment": "REFUTED_AND_REVERTED \u2014 the binding experiment was rejected (6 regressions) and reverted"
+ },
+ "nominal_conservation": {
+  "R01": 1,
+  "R02": 1,
+  "R03": 1,
+  "R04": 1,
+  "R02-D": 1
+ },
+ "nominal_conservation_expected": {
+  "R01": 1,
+  "R02": 1,
+  "R03": 1,
+  "R04": 1,
+  "R02-D": 1
+ },
+ "focused_regression_campaign": {
+  "command": "cd apps/vscode && bunx vitest run --config vitest.config.ts <six focused suites>",
+  "suites": [
+   "execution-authority-convergence02a.eac02a.completion-publication-cardinality.test.ts",
+   "execution-authority-convergence06.eac06.terminal-publication-conservation.test.ts",
+   "execution-authority-convergence03c.eac03c.historical-completion-compatibility.test.ts",
+   "completion-authority-provenance.eac07c1c4.mixed-history.test.ts",
+   "completion-authority-provenance.eac07c1.production-connection.test.ts",
+   "deferred-completion-barrier-elm-settlement-and-dupes.dcbsd01.test.ts"
+  ],
+  "result": "Tests  65 passed (65)",
+  "files": "Test Files  6 passed (6)",
+  "exit_status": 0
+ },
+ "gates": {
+  "extension_typecheck": {
+   "command": "cd apps/vscode && bunx tsc --noEmit",
+   "exit_status": 0,
+   "output_tail": ""
+  },
+  "sdk_core_build": {
+   "command": "cd sdk/packages/core && bun run build",
+   "exit_status": 0
+  }
+ },
+ "broad_regression_conservation": {
+  "source": "M01 controlled comparison (see regression-reconciliation.json)",
+  "act_introduced_production_regressions": 0,
+  "act_introduced_test_failures": 0,
+  "unattributed_required_gate_failures": 0
+ },
+ "concurrency": "see concurrency-witness.json (CONCURRENT_PERSISTENCE_ORACLE_QUALIFIED, OVERLAP_AND_OVERTAKING, exact conservation)",
+ "claim_boundaries": {
+  "nominal_real_storage_roundtrip": "executed, bounded",
+  "original_cardinality_witnesses": "GREEN, composed",
+  "production_retry": "executed coordinator behaviour plus previously executed storage retry",
+  "mixed_history_compatibility": "executed reader witnesses",
+  "c05_deferred_resumption": "not reproduced",
+  "concurrency": "based on the corrected M02 witness",
+  "simulated_recorder_outcomes": "NOT promoted into independently executed disk writes",
+  "source_level_forwarding": "NOT promoted into live runtime qualification",
+  "live_qualification": "NOT_EXECUTED"
+ },
+ "repository": {
+  "subject_at_qualification": "2855281597aa8bb3a18a1c5c159b1b7b01b8642e",
+  "subject_tree_at_qualification": "6f8828408d6838bc4c68d32cecc7a52c3dbaec63"
+ }
+}

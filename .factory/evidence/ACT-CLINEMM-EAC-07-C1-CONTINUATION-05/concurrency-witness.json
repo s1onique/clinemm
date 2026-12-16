@@ -1,0 +1,106 @@
+{
+ "act": "ACT-CLINEMM-EAC-07-C1",
+ "continuation": "CONTINUATION-05",
+ "milestone": "M02",
+ "disposition": "CONCURRENT_PERSISTENCE_ORACLE_QUALIFIED",
+ "acceptance": {
+  "ACTUAL_ADVERSE_ORDER_OR_SERIALIZATION_ESTABLISHED": true,
+  "EXACT_MESSAGE_CONSERVATION=PASS": true,
+  "EXACT_PROVENANCE_CONSERVATION=PASS": true,
+  "LOST_MESSAGES=0": true,
+  "DUPLICATE_MESSAGES=0": true,
+  "LOST_PROVENANCE=0": true,
+  "DUPLICATE_LOGICAL_PROVENANCE=0": true
+ },
+ "witness": {
+  "file": "apps/vscode/src/sdk/__tests__/completion-authority-provenance.eac07c1.production-connection.test.ts",
+  "test": "C04_STALE_WRITE_ORDER_ORACLE",
+  "command": "cd apps/vscode && bunx vitest run --config vitest.config.ts src/sdk/__tests__/completion-authority-provenance.eac07c1.production-connection.test.ts -t C04_STALE_WRITE_ORDER_ORACLE",
+  "exit_status": 0,
+  "file_level_result": "Tests 17 passed (17), Test Files 1 passed (1)"
+ },
+ "corrections_delivered": [
+  "explicit deferred barriers replace the six event-loop yields",
+  "the older attempt is proven to ENTER the real persistence boundary (OLDER_WRITE_ENTERED)",
+  "the captured older payload is an INDEPENDENT observation made at entry (OLDER_SNAPSHOT_CAPTURED)",
+  "the newer attempt is proven requested, and whether it reaches a durable outcome while the older is held is MEASURED by a bounded race rather than assumed",
+  "durable state is read BEFORE disposal and again AFTER disposal (no reliance on a final full flush)",
+  "exact ordinary-message content sequence, exact durable message-id uniqueness and exact provenance identity are asserted"
+ ],
+ "measured": {
+  "actual_production_storage": true,
+  "older_write_entered": true,
+  "older_state_observed": {
+   "messages": 4,
+   "has_older": true,
+   "has_newer": false,
+   "mutated_after_entry": true,
+   "length_at_release": 7
+  },
+  "newer_write_requested": true,
+  "newer_write_completed_while_older_held": true,
+  "ordering_classification": "OVERLAP_AND_OVERTAKING",
+  "older_write_released": true,
+  "all_relevant_writes_settled": true,
+  "explicit_barriers_used": true,
+  "persist_passes": [
+   {
+    "pass": 1,
+    "length": 4,
+    "hasOlder": true,
+    "hasNewer": false
+   },
+   {
+    "pass": 2,
+    "length": 6,
+    "hasOlder": true,
+    "hasNewer": true
+   },
+   {
+    "pass": 3,
+    "length": 7,
+    "hasOlder": true,
+    "hasNewer": true
+   },
+   {
+    "pass": 4,
+    "length": 8,
+    "hasOlder": true,
+    "hasNewer": true
+   }
+  ],
+  "expected_messages": 8,
+  "durable_before_disposal": 8,
+  "durable_after_disposal": 8,
+  "expected_provenance": [
+   "tc_c04_A:held",
+   "tc_c04_B:committed"
+  ],
+  "provenance_before_disposal": [
+   "tc_c04_B:committed",
+   "tc_c04_A:held"
+  ],
+  "provenance_after_disposal": [
+   "tc_c04_B:committed",
+   "tc_c04_A:held"
+  ],
+  "lost_messages": 0,
+  "duplicate_messages": 0,
+  "lost_provenance": 0,
+  "duplicate_provenance": 0,
+  "ordinary_messages_preserved": true,
+  "provenance_sequence_conserved": true,
+  "restored_authoritative_proposals": [
+   "Proposal B: the background results corro"
+  ],
+  "first_ordinary_difference": null
+ },
+ "payload_semantics": {
+  "boundary_receives": "the LIVE MUTABLE conversation array (older payload 4 messages at entry, 7 at release) \u2014 NOT an immutable snapshot",
+  "consequence": "the older attempt cannot persist a stale payload by construction; the durable write reflects the newest conversation, so this witness qualifies the REAL production semantics instead of manufacturing an unproducible race with an artificial copy",
+  "whole_message_sequence_equal_to_live": false,
+  "explanation": "the durable format carries a PERSIST-ASSIGNED message id absent from the live stub conversation; content, ordering and associations are exactly conserved and durable ids are asserted present and unique"
+ },
+ "production_changes": [],
+ "production_change_required": false
+}

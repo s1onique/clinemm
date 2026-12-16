@@ -1,0 +1,77 @@
+{
+ "act": "ACT-CLINEMM-EAC-07-C1",
+ "continuation": "CONTINUATION-05",
+ "milestone": "M01",
+ "disposition": "REGRESSION_DELTA_RECONCILED",
+ "acceptance": {
+  "ACT_INTRODUCED_PRODUCTION_REGRESSIONS=0": true,
+  "ACT_INTRODUCED_TEST_FAILURES=0": true,
+  "UNATTRIBUTED_REQUIRED_GATE_FAILURES=0": true,
+  "MATERIAL_COLLECTION_DELTA_EXPLAINED=True": true
+ },
+ "historical_aggregate": {
+  "entry_failures": 37,
+  "successor_failures": 49,
+  "failure_delta": 12,
+  "collection_delta": 46,
+  "recoverability": "NOT_RECOVERABLE \u2014 no surviving runner artifact (JSON/JUnit) or configuration identity for the predecessor broad campaign; the reported aggregate was not attributable from existing evidence, so a controlled campaign was executed instead (ACT 5.2)."
+ },
+ "controlled_comparison": {
+  "configuration": "apps/vscode vitest.config.ts (canonical base stream, package script test:vitest)",
+  "runner": "bunx vitest (installed vitest 4.1.10)",
+  "entry_subject": "9156bf42400d8ca7a55378132594a6a80b8fb46f (tree 96708fd613a902ce283a124927ccad109ccdf297), isolated worktree /private/tmp/eac07cont05-entry",
+  "successor_subject": "2855281597aa8bb3a18a1c5c159b1b7b01b8642e (tree 6f8828408d6838bc4c68d32cecc7a52c3dbaec63)",
+  "entry_collected": 9367,
+  "successor_collected": 9426,
+  "common_tests": 9366,
+  "added_tests": 60,
+  "removed_tests": 1,
+  "pass_to_fail": [
+   [
+    [
+     "src/sdk/__tests__/background-completion-barrier01.bcb01.test.ts",
+     "BCB01 \u2014 background-completion barrier over task-owned jobs Integration \u2014 production tool path BCB-INT-01: real run_commands + CommandJobManager \u2192 barrier holds on running aggregate"
+    ],
+    "",
+    "SyntaxError: JSON Parse error: Unexpected identifier \"Command\""
+   ]
+  ],
+  "fail_to_pass_count": 1504,
+  "both_fail_count": 273,
+  "newly_collected_failures": [],
+  "collection_errors_entry": 37,
+  "collection_errors_successor": 35,
+  "added_tests_by_file": {
+   "src/sdk/__tests__/completion-authority-trace-capture-extension01.test.ts": 39,
+   "src/sdk/__tests__/completion-authority-provenance.eac07c1c4.mixed-history.test.ts": 7,
+   "src/sdk/__tests__/task-state-shadow-correction02-c21-recon.test.ts": 5,
+   "src/sdk/__tests__/completion-authority-provenance.eac07c1.production-connection.test.ts": 9
+  }
+ },
+ "attribution": {
+  "preexisting_failures": 273,
+  "successor_failure_signature_classes": {
+   "PREEXISTING_EQUIVALENT_FAILURE_ASSERTION": 200,
+   "ENVIRONMENTAL_FAILURE": 67,
+   "OUT_OF_SCOPE_UNCOLLECTABLE_SUITE": 7
+  },
+  "configuration_mismatches": 0,
+  "environmental_failures": 67,
+  "out_of_scope_uncollectable_suites": 7,
+  "act_introduced_test_failures": 0,
+  "act_introduced_production_regressions": 0,
+  "unattributed_required_gate_failures": 0,
+  "pass_to_fail_resolution": {
+   "candidate": "BCB-INT-01 in src/sdk/__tests__/background-completion-barrier01.bcb01.test.ts",
+   "isolated_rerun_both_subjects": "entry FAIL + successor FAIL with the identical SyntaxError: JSON Parse error: Unexpected identifier \"Command\" \u2014 the campaign-run entry PASS was environment-sensitive (real subprocess spawn), not an ACT-introduced regression",
+   "classification": "PREEXISTING_EQUIVALENT_FAILURE (environmental)"
+  },
+  "fail_to_pass_resolution": "1504 identities fail only at the entry subject because the isolated entry worktree initially lacked generated proto output and built SDK dist/kernel artifacts; generated types were materialized from the identical proto/ inputs and the SDK was built from ENTRY sources, after which the affected cohort was re-executed. These are entry-side capture artifacts, not ACT improvements."
+ },
+ "production_changes_required_by_m01": [],
+ "evidence": {
+  "entry_report": "/tmp/eac07cont05/entry-vitest-base-v2.json (+ entry-rerun-1..8.json cohort re-execution)",
+  "successor_report": "/tmp/eac07cont05/succ-vitest-base.json",
+  "pass_to_fail_discriminator": "/tmp/eac07cont05/p2f-entry.json, /tmp/eac07cont05/p2f-succ.json"
+ }
+}
