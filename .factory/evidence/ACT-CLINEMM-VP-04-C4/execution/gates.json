@@ -1,0 +1,23 @@
+{
+	"actId": "ACT-CLINEMM-VP-04-C4",
+	"subjectCommit": "34d102684c1f9986cca0e865efdb4ceda29ee9a3",
+	"note": "Both authorized gates were executed on the committed working copy, after the delivery commit. Digests are deliberately not recorded here as key/value assignments; the authoritative digest record is authorization-store.template.json.",
+	"gates": [
+		{
+			"gate": "repository-hygiene",
+			"command": "bun factory/scripts/check-repository-hygiene.ts",
+			"exitCode": 0,
+			"result": "PASS",
+			"summaryLine": "repository-root hygiene gate PASS: 18229 tracked paths, 0 ephemeral root fixtures",
+			"workingTreeAtGate": "clean (commit 34d102684c1f9986cca0e865efdb4ceda29ee9a3)"
+		},
+		{
+			"gate": "extension-typecheck",
+			"command": "bun --cwd apps/vscode run check-types",
+			"exitCode": 0,
+			"result": "PASS",
+			"diagnostics": { "errorTs": 0 },
+			"workingTreeAtGate": "clean (commit 34d102684c1f9986cca0e865efdb4ceda29ee9a3)"
+		}
+	]
+}
