@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-HRE-02",
+  "durable_preservation_status": "DURABLE_PRESERVATION_COMPLETED",
+  "original_root": "/tmp/historical-recon/ACT-CLINEMM-HRE-01",
+  "original_root_is_temporary": true,
+  "archive": {
+    "path": ".factory/evidence/ACT-CLINEMM-HRE-02/preserved/HRE-01-original-evidence.tar.gz",
+    "sha256_sidecar": ".factory/evidence/ACT-CLINEMM-HRE-02/preserved/HRE-01-original-evidence.tar.gz.sha256",
+    "size_bytes": 1208581,
+    "sha256": "fa142d71e28ea088195cad54230343ffe19946d4eab538621cb8557bc8a2d67f",
+    "member_entries": 64,
+    "member_coverage": "61 of 62 files plus 3 directory entries; the one excluded file is declared below",
+    "readability_verified": true,
+    "readability_method": "`tar -tzf` member listing counted (64) and checked for the excluded member"
+  },
+  "declared_archive_exclusions": [
+    {
+      "member": "_raw/patchlog.txt",
+      "size_bytes": 237817190,
+      "sha256": "f5816a048179f31bf7663287e4037a2f272b3848f9199943d6807494dc383f9d",
+      "justification": "DERIVED INTERMEDIATE, not primary evidence: a raw `git log -p` dump, fully reproducible from the pinned source identity, and never a member of HRE-01's own manifest. Archiving 237.8 MB inside a tracked text-evidence repository would burden every future checkout. Its digest is recorded here so its identity is bound even though its bytes are not archived.",
+      "consequence": "none for any HRE-02 claim: no HRE-02 conclusion derives from patchlog.txt"
+    }
+  ],
+  "original_evidence_unchanged": {
+    "manifest_reverified_after_archive": true,
+    "failures_after_archive": [],
+    "entries_verified_after_archive": 58,
+    "manifest_digest_sha256": "5501835d87a04b8cc7d522213b4c76380dba3c0c8a744f7d848dabb52a3701e9",
+    "note": "the archive was produced with `tar -czf` from the untouched tree; no member was rewritten"
+  },
+  "host_containment_respected": true,
+  "operator_action_required": false
+}

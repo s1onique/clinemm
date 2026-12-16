@@ -1,0 +1,443 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-HRE-02/A1",
+  "method": "deterministic stride sample of 48 records from commit-feature-attribution.csv (every 63th row); each record adjudicated by an EXPLICIT reproducible check: does the assigned family vocabulary occur in the subject, and does a competing family vocabulary also occur. This is a RULE-BASED BOUNDED SCREEN, not human eyeballing and not a statistical accuracy estimate.",
+  "sample_size": 48,
+  "confirmed": 18,
+  "contradicted": 9,
+  "ambiguous": 28,
+  "records": [
+    {
+      "sha": "42771c3ebb0b",
+      "subject": "chore(factory): add upstream-bound baseline collectors",
+      "assigned": "F13",
+      "basis": "SUBJECT_VOCABULARY",
+      "confidence": "MEDIUM",
+      "competing_candidate": "F16",
+      "verdict": "CONFIRMED_WITH_SECONDARY"
+    },
+    {
+      "sha": "51be195c6c97",
+      "subject": "ACT-CLINEMM-FORK-BASELINE01-CORRECTION21 — µC-2 type-split comment correction",
+      "assigned": "F16",
+      "basis": "EXPLICIT_ACT_FAMILY",
+      "confidence": "HIGH",
+      "competing_candidate": null,
+      "verdict": "AMBIGUOUS"
+    },
+    {
+      "sha": "4f7f3a816c0e",
+      "subject": "fix(integration-base): preserve session-autonomy non-command effective settings",
+      "assigned": "F03",
+      "basis": "DOMAIN_FALLBACK",
+      "confidence": "LOW",
+      "competing_candidate": null,
+      "verdict": "AMBIGUOUS"
+    },
+    {
+      "sha": "fbd7f2f29bc6",
+      "subject": "test(elm): strengthen ELM-02F canonical/legacy F0 witnesses",
+      "assigned": "F02",
+      "basis": "EXPLICIT_ACT_FAMILY",
+      "confidence": "HIGH",
+      "competing_candidate": null,
+      "verdict": "CONFIRMED"
+    },
+    {
+      "sha": "1b62804db7c0",
+      "subject": "test(elm): C2.3-CONT.6-CORRECTION01 R2/R3 - FULL_MATRIX_3X + pure replay",
+      "assigned": "F02",
+      "basis": "EXPLICIT_ACT_FAMILY",
+      "confidence": "HIGH",
+      "competing_candidate": null,
+      "verdict": "CONFIRMED"
+    },
+    {
+      "sha": "df3c57edf0be",
+      "subject": "REPRODUCIBLE-DOGFOOD-VSIX01-CORRECTION04: neuter staged vscode:prepublish when skip_typecheck is set",
+      "assigned": "F15",
+      "basis": "EXPLICIT_ACT_FAMILY",
+      "confidence": "HIGH",
+      "competing_candidate": "F14",
+      "verdict": "CONFIRMED_WITH_SECONDARY"
+    },
+    {
+      "sha": "475a3de75122",
+      "subject": "docs(elm): LIVE-CONTEXT-DIMENSIONS01 C0-CORRECTION01 — R18/R19/R20",
+      "assigned": "F02",
+      "basis": "SUBJECT_VOCABULARY",
+      "confidence": "MEDIUM",
+      "competing_candidate": "F08",
+      "verdict": "CONFIRMED_WITH_SECONDARY"
+    },
+    {
+      "sha": "71c7a273f568",
+      "subject": "docs(factory): close runtime-task-progression epic at canonical seam (CORRECTION02)",
+      "assigned": "F06",
+      "basis": "EXPLICIT_ACT_FAMILY",
+      "confidence": "HIGH",
+      "competing_candidate": "F13",
+      "verdict": "CONFIRMED_WITH_SECONDARY"
+    },
+    {
+      "sha": "208e2f08d9a7",
+      "subject": "docs(act): RSP01 CORRECTION01 — exact-head artifact rebuilt + LIVE wording",
+      "assigned": "F16",
+      "basis": "EXPLICIT_ACT_FAMILY",
+      "confidence": "HIGH",
+      "competing_candidate": null,
+      "verdict": "AMBIGUOUS"
+    },
+    {
+      "sha": "de25a0aa30e7",
+      "subject": "feat(sdk): [REDACTED_HIGH_ENTROPY] expose writer-provenance diagnostic through the Command Palette",
+      "assigned": "F02",
+      "basis": "EXPLICIT_ACT_FAMILY",
+      "confidence": "HIGH",
+      "competing_candidate": "F09",
+      "verdict": "CONTRADICTED"
+    },
+    {
+      "sha": "99fb99ffecb5",
+      "subject": "chore(safety): record Phase 3 closure-correction disposition",
+      "assigned": "F17",
+      "basis": "SUBJECT_VOCABULARY",
+      "confidence": "MEDIUM",
+      "competing_candidate": null,
+      "verdict": "CONFIRMED"
+    },
+    {
+      "sha": "35adad75a528",
+      "subject": "[REDACTED_HIGH_ENTROPY] C3: exact-head VSIX + LIVE qualification harness",
+      "assigned": "F15",
+      "basis": "SUBJECT_VOCABULARY",
+      "confidence": "MEDIUM",
+      "competing_candidate": "F04",
+      "verdict": "CONFIRMED_WITH_SECONDARY"
+    },
+    {
+      "sha": "2a3f29dbe551",
+      "subject": "docs(factory): [REDACTED_HIGH_ENTROPY] -- CLOSED_CLEAN board row",
+      "assigned": "F13",
+      "basis": "SUBJECT_VOCABULARY",
+      "confidence": "MEDIUM",
+      "competing_candidate": null,
+      "verdict": "CONFIRMED"
+    },
+    {
+      "sha": "55101c057888",
+      "subject": "docs(factory): close ACT-CLINEMM-PTAD-ENV-OPTIN01 at 02a35fabf",
+      "assigned": "F13",
+      "basis": "SUBJECT_VOCABULARY",
+      "confidence": "MEDIUM",
+      "competing_candidate": null,
+      "verdict": "CONFIRMED"
+    },
+    {
+      "sha": "b996f6d2cc34",
+      "subject": "docs(factory): close [REDACTED_HIGH_ENTROPY]",
+      "assigned": "F01",
+      "basis": "EXPLICIT_ACT_FAMILY",
+      "confidence": "HIGH",
+      "competing_candidate": "F13",
+      "verdict": "CONTRADICTED"
+    },
+    {
+      "sha": "27042cfc42a9",
+      "subject": "docs+test(sdk-controller): [REDACTED_HIGH_ENTROPY] amendment — HALT_LIVE_INPUT_SHAPE_UNBOUND",
+      "assigned": "F01",
+      "basis": "EXPLICIT_ACT_FAMILY",
+      "confidence": "HIGH",
+      "competing_candidate": null,
+      "verdict": "AMBIGUOUS"
+    },
+    {
+      "sha": "9aef5245bc28",
+      "subject": "red-claim-refine(factory): [REDACTED_HIGH_ENTROPY] — P1 HALT_WRONG_RED_CLAIM refined; the repair ACT at 8c01a6",
+      "assigned": "F08",
+      "basis": "EXPLICIT_ACT_FAMILY",
+      "confidence": "HIGH",
+      "competing_candidate": "F13",
+      "verdict": "CONTRADICTED"
+    },
+    {
+      "sha": "083b6c3a1dc6",
+      "subject": "twenty-ninth-pass(factory): board durability - P0 exportability fix + P1 diagnostic accounting correction land",
+      "assigned": "F13",
+      "basis": "SUBJECT_VOCABULARY",
+      "confidence": "MEDIUM",
+      "competing_candidate": null,
+      "verdict": "CONFIRMED"
+    },
+    {
+      "sha": "bfa2ad5929aa",
+      "subject": "[REDACTED_HIGH_ENTROPY]: P2 closure-evidence precision (tighten scope-of-claim). F3B ACT body unchanged in any",
+      "assigned": "F07",
+      "basis": "EXPLICIT_ACT_FAMILY",
+      "confidence": "HIGH",
+      "competing_candidate": null,
+      "verdict": "AMBIGUOUS"
+    },
+    {
+      "sha": "77360a8227eb",
+      "subject": "feat(macos-vsix-testbed): trusted qualified testbed image — complete PROBE01/CORRECTION01..03 family",
+      "assigned": "F15",
+      "basis": "EXPLICIT_ACT_FAMILY",
+      "confidence": "HIGH",
+      "competing_candidate": null,
+      "verdict": "CONFIRMED"
+    },
+    {
+      "sha": "bec53f6558e7",
+      "subject": "[REDACTED_HIGH_ENTROPY]: qualify dogfood capture",
+      "assigned": "F05",
+      "basis": "EXPLICIT_ACT_FAMILY",
+      "confidence": "HIGH",
+      "competing_candidate": "F09",
+      "verdict": "CONTRADICTED"
+    },
+    {
+      "sha": "8689aa2a9a76",
+      "subject": "[REDACTED_HIGH_ENTROPY]: stamp commit 87afb382c in evidence",
+      "assigned": "F03",
+      "basis": "EXPLICIT_ACT_FAMILY",
+      "confidence": "HIGH",
+      "competing_candidate": null,
+      "verdict": "AMBIGUOUS"
+    },
+    {
+      "sha": "c250206a3f3a",
+      "subject": "update closure_head to terminal commit 6ae05212d ([REDACTED_HIGH_ENTROPY] round-2 bounded correction closure)",
+      "assigned": "F06",
+      "basis": "EXPLICIT_ACT_FAMILY",
+      "confidence": "HIGH",
+      "competing_candidate": null,
+      "verdict": "AMBIGUOUS"
+    },
+    {
+      "sha": "0a5369661637",
+      "subject": "[REDACTED_HIGH_ENTROPY]: expose command_status in default vscodeTerminal mode (close self-amplifying continuat",
+      "assigned": "F05",
+      "basis": "EXPLICIT_ACT_FAMILY",
+      "confidence": "HIGH",
+      "competing_candidate": null,
+      "verdict": "AMBIGUOUS"
+    },
+    {
+      "sha": "2a0911c8056c",
+      "subject": "factory: bind Elm historical REPLAY01 to final closure head",
+      "assigned": "F02",
+      "basis": "EXPLICIT_ACT_FAMILY",
+      "confidence": "HIGH",
+      "competing_candidate": "F13",
+      "verdict": "CONFIRMED_WITH_SECONDARY"
+    },
+    {
+      "sha": "88f2db2e7216",
+      "subject": "result.json: remove duplicate verdict_reason field",
+      "assigned": "F13",
+      "basis": "SOURCE_PATH",
+      "confidence": "MEDIUM",
+      "competing_candidate": null,
+      "verdict": "AMBIGUOUS"
+    },
+    {
+      "sha": "cf3d5aa2cde0",
+      "subject": "feat(macos-host-helper): add semantic tart.preflight RPC for Tart exec-boundary qualification",
+      "assigned": "F01",
+      "basis": "SUBJECT_VOCABULARY",
+      "confidence": "MEDIUM",
+      "competing_candidate": "F04",
+      "verdict": "CONTRADICTED"
+    },
+    {
+      "sha": "3bfba15824cd",
+      "subject": "test([REDACTED_HIGH_ENTROPY]): close Factory P1 amendment (PTBPC-05/07/08) + evidence-label corrections",
+      "assigned": "F06",
+      "basis": "EXPLICIT_ACT_FAMILY",
+      "confidence": "HIGH",
+      "competing_candidate": "F13",
+      "verdict": "CONTRADICTED"
+    },
+    {
+      "sha": "272d9d1f13a3",
+      "subject": "[REDACTED_HIGH_ENTROPY]: remove manufactured observation (reviewer invariant)",
+      "assigned": "F13",
+      "basis": "SOURCE_PATH",
+      "confidence": "MEDIUM",
+      "competing_candidate": null,
+      "verdict": "AMBIGUOUS"
+    },
+    {
+      "sha": "c1334d1ef675",
+      "subject": "fix(clinemm): [REDACTED_HIGH_ENTROPY] — PASS_STRUCTURAL_ONLY",
+      "assigned": "F07",
+      "basis": "EXPLICIT_ACT_FAMILY",
+      "confidence": "HIGH",
+      "competing_candidate": null,
+      "verdict": "AMBIGUOUS"
+    },
+    {
+      "sha": "2384acb5742a",
+      "subject": "test(containment): reproduce and discriminate the natural-exit PGID containment failure",
+      "assigned": "F01",
+      "basis": "SUBJECT_VOCABULARY",
+      "confidence": "MEDIUM",
+      "competing_candidate": null,
+      "verdict": "CONFIRMED"
+    },
+    {
+      "sha": "cc6aa0987c92",
+      "subject": "feat(control-seam): ACT-CLINEMM-EMBEDDED-MCP-CONTROL-SEAM-RECON01 — bounded read-only MCP control seam",
+      "assigned": "F10",
+      "basis": "EXPLICIT_ACT_FAMILY",
+      "confidence": "HIGH",
+      "competing_candidate": null,
+      "verdict": "CONFIRMED"
+    },
+    {
+      "sha": "4e36bd40b357",
+      "subject": "fix(evidence): correct holdout adapter evidence-integrity defects (CORRECTION01)",
+      "assigned": "F13",
+      "basis": "SOURCE_PATH",
+      "confidence": "MEDIUM",
+      "competing_candidate": null,
+      "verdict": "AMBIGUOUS"
+    },
+    {
+      "sha": "118644e13da6",
+      "subject": "ACT-CLINEMM-ADJUDICATION-CONTINUITY-REPAIR-01: correct the bounded P1 in the ablation helper",
+      "assigned": "F03",
+      "basis": "EXPLICIT_ACT_FAMILY",
+      "confidence": "HIGH",
+      "competing_candidate": null,
+      "verdict": "AMBIGUOUS"
+    },
+    {
+      "sha": "5c0ffe2ef3d5",
+      "subject": "ACT-CLINEMM-ACT-MODE-EXECUTION-TRANSITION-01: establish an explicit reconnaissance-to-execution transition in ",
+      "assigned": "F04",
+      "basis": "DOMAIN_FALLBACK",
+      "confidence": "LOW",
+      "competing_candidate": null,
+      "verdict": "AMBIGUOUS"
+    },
+    {
+      "sha": "fa8c09bf6b3f",
+      "subject": "[REDACTED_HIGH_ENTROPY] (CORRECTION-03): emit one authoritative reconciliation record per identity",
+      "assigned": "F13",
+      "basis": "EXPLICIT_ACT_FAMILY",
+      "confidence": "HIGH",
+      "competing_candidate": null,
+      "verdict": "AMBIGUOUS"
+    },
+    {
+      "sha": "97b41dae041b",
+      "subject": "ACT-CLINEMM-PCK-OUTPUT-BUDGET-QUALIFICATION-01 (CORRECTION-01 P1): forward the provider output/reasoning count",
+      "assigned": "F08",
+      "basis": "EXPLICIT_ACT_FAMILY",
+      "confidence": "HIGH",
+      "competing_candidate": "F04",
+      "verdict": "CONFIRMED_WITH_SECONDARY"
+    },
+    {
+      "sha": "7ce51bf26ae3",
+      "subject": "TWL: require a held incarnation for evidence-location deletion",
+      "assigned": "F03",
+      "basis": "EXPLICIT_ACT_FAMILY",
+      "confidence": "HIGH",
+      "competing_candidate": null,
+      "verdict": "CONFIRMED"
+    },
+    {
+      "sha": "e5c60d4d0b4d",
+      "subject": "test(twl): qualify the allocation boundary against the INSTALLED artifact",
+      "assigned": "F03",
+      "basis": "EXPLICIT_ACT_FAMILY",
+      "confidence": "HIGH",
+      "competing_candidate": null,
+      "verdict": "CONFIRMED"
+    },
+    {
+      "sha": "362ab39714fb",
+      "subject": "[REDACTED_HIGH_ENTROPY] (W4): exact-head dogfood artifact identity and packaged-artefact witnesses",
+      "assigned": "F13",
+      "basis": "SOURCE_PATH",
+      "confidence": "MEDIUM",
+      "competing_candidate": "F14",
+      "verdict": "CONTRADICTED"
+    },
+    {
+      "sha": "286ad51b7fb6",
+      "subject": "[REDACTED_HIGH_ENTROPY]: repair the terminal report evidence binding",
+      "assigned": "F04",
+      "basis": "EXPLICIT_ACT_FAMILY",
+      "confidence": "HIGH",
+      "competing_candidate": null,
+      "verdict": "AMBIGUOUS"
+    },
+    {
+      "sha": "742bede03f9a",
+      "subject": "chore(av3): register the notification-continuation successor evidence",
+      "assigned": "F04",
+      "basis": "EXPLICIT_ACT_FAMILY",
+      "confidence": "HIGH",
+      "competing_candidate": "F05",
+      "verdict": "CONTRADICTED"
+    },
+    {
+      "sha": "bb11cc017540",
+      "subject": "fix(sdk): apply the exact retry of an interrupted operation exactly once",
+      "assigned": "F04",
+      "basis": "DOMAIN_FALLBACK",
+      "confidence": "LOW",
+      "competing_candidate": null,
+      "verdict": "AMBIGUOUS"
+    },
+    {
+      "sha": "dbdcce615626",
+      "subject": "[REDACTED_HIGH_ENTROPY] (PACL-01): correct the root exclusion and the disposed-state allowlist",
+      "assigned": "F05",
+      "basis": "EXPLICIT_ACT_FAMILY",
+      "confidence": "HIGH",
+      "competing_candidate": "F02",
+      "verdict": "CONTRADICTED"
+    },
+    {
+      "sha": "2705fbb308bf",
+      "subject": "Merge origin/main (edd63079a) into main: integrate the DEC-01-C1/C2 remote delta",
+      "assigned": "F13",
+      "basis": "SOURCE_PATH",
+      "confidence": "MEDIUM",
+      "competing_candidate": null,
+      "verdict": "AMBIGUOUS"
+    },
+    {
+      "sha": "6c60d66dd2df",
+      "subject": "[REDACTED_HIGH_ENTROPY] (CGCM-01): record post-commit source identity",
+      "assigned": "F13",
+      "basis": "SOURCE_PATH",
+      "confidence": "MEDIUM",
+      "competing_candidate": null,
+      "verdict": "AMBIGUOUS"
+    },
+    {
+      "sha": "9c4f55127869",
+      "subject": "evidence(tanc-01): record terminal disposition, identity and residue",
+      "assigned": "F05",
+      "basis": "EXPLICIT_ACT_FAMILY",
+      "confidence": "HIGH",
+      "competing_candidate": null,
+      "verdict": "AMBIGUOUS"
+    },
+    {
+      "sha": "b2d0f1de63ef",
+      "subject": "ACT-CLINEMM-DEV-02A-C3-C4: executable receipt lifecycle witnesses and cross-authority evidence conservation",
+      "assigned": "F04",
+      "basis": "EXPLICIT_ACT_FAMILY",
+      "confidence": "HIGH",
+      "competing_candidate": null,
+      "verdict": "AMBIGUOUS"
+    }
+  ]
+}

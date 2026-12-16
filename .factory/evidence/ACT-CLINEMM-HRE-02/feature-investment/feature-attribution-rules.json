@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-HRE-02/A1",
+  "priority": [
+    "EXPLICIT_ACT_FAMILY",
+    "SUBJECT_VOCABULARY",
+    "SOURCE_PATH",
+    "DOMAIN_FALLBACK",
+    "UNRESOLVED"
+  ],
+  "note": "priority 2 in the addendum (historical feature-specific commit context) is satisfied by the ACT-id/ACT-family signal carried in the census; real path-level symbol attribution over historical trees was NOT computed (no static import graph over historical trees, inherited HRE-01 limitation)",
+  "correction_C1": "F14 vocabulary was checked after broader F13/F03 rules and lost its ACTs; C1 re-checks dogfood/feature-profile ACT identities first. This is the ONE bounded classifier correction permitted by A1."
+}

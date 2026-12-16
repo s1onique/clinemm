@@ -1,0 +1,343 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-HRE-02",
+  "populations_bound": {
+    "fork_exclusive": 3027,
+    "shared": 1166,
+    "main_reachable": 4193,
+    "branch_only": 10,
+    "merges": 16,
+    "source": "HRE-01 62-reconciliation.json; independently confirmed by the origin column of 02-commit-classification.csv",
+    "recomputed_origin_counts": {
+      "FORK_EXCLUSIVE": 3027,
+      "SHARED": 1166
+    }
+  },
+  "velocity_definition_reconciliation": {
+    "outcome": "VELOCITY_DEFINITION_RECONCILED",
+    "definitions": [
+      {
+        "label": "PRELIMINARY_ACCELERATION_67_PCT",
+        "value": 0.66518,
+        "definition": "ratio of two CHECKPOINT-INTERVAL rates: (incremental fork-exclusive commits between consecutive reachability checkpoints) / (calendar days between those checkpoints)",
+        "start_checkpoint": "5a580e7432a2db2709164a14eec8a69b0eba211f",
+        "mid_checkpoint": "265044bf37429cb3c48918eb7473e46cc3933964",
+        "end_checkpoint": "9acc254eefe38e3885f2819778c3d75ee1b2e25c",
+        "period_a": {
+          "numerator_commits": 1082,
+          "denominator_days": 67.5584375,
+          "rate_commits_per_day": 16.0158
+        },
+        "period_b": {
+          "numerator_commits": 1153,
+          "denominator_days": 43.233518518518515,
+          "rate_commits_per_day": 26.6691
+        },
+        "timestamp_convention": "calendar days in Europe/Amsterdam over author timestamps (HRE-01 60-metric-definitions.json)",
+        "upstream_comparison_reference": "a6507a62a147db4a35e27f4294589742ccac5060 refs/remotes/upstream/main (pinned)",
+        "counts_are": "INCREMENTS of the cumulative reachability count, never cumulative totals",
+        "reproduced_exactly": true,
+        "validity": "ARITHMETICALLY VALID and exactly reproducible (16.0156 -> 26.6687 commits/day, ratio 1.6652). It is a RATE-GROWTH ratio between two unequal intervals (67.6 d vs 43.2 d), NOT an acceleration and NOT a like-for-like window comparison; the intervals differ in length and in which work they contain."
+      }
+    ],
+    "window_comparisons": [
+      {
+        "window_days": 7,
+        "latest_window": "2026-12-10..2026-12-16",
+        "preceding_window": "2026-12-03..2026-12-09",
+        "numerator": "fork-exclusive commits in window",
+        "latest": 254,
+        "preceding": 402,
+        "relative_change": -0.368159,
+        "production_latest": 130,
+        "production_preceding": 224
+      },
+      {
+        "window_days": 7,
+        "latest_window": "2026-12-09..2026-12-15",
+        "preceding_window": "2026-12-02..2026-12-08",
+        "numerator": "fork-exclusive commits in window",
+        "latest": 296,
+        "preceding": 353,
+        "relative_change": -0.161473,
+        "production_latest": 157,
+        "production_preceding": 192
+      },
+      {
+        "window_days": 14,
+        "latest_window": "2026-12-03..2026-12-16",
+        "preceding_window": "2026-11-19..2026-12-02",
+        "numerator": "fork-exclusive commits in window",
+        "latest": 656,
+        "preceding": 335,
+        "relative_change": 0.958209,
+        "production_latest": 354,
+        "production_preceding": 153
+      },
+      {
+        "window_days": 14,
+        "latest_window": "2026-12-02..2026-12-15",
+        "preceding_window": "2026-11-18..2026-12-01",
+        "numerator": "fork-exclusive commits in window",
+        "latest": 649,
+        "preceding": 332,
+        "relative_change": 0.954819,
+        "production_latest": 349,
+        "production_preceding": 151
+      },
+      {
+        "window_days": 30,
+        "latest_window": "2026-11-17..2026-12-16",
+        "preceding_window": "2026-10-18..2026-11-16",
+        "numerator": "fork-exclusive commits in window",
+        "latest": 1016,
+        "preceding": 223,
+        "relative_change": 3.556054,
+        "production_latest": 514,
+        "production_preceding": 110
+      },
+      {
+        "window_days": 30,
+        "latest_window": "2026-11-16..2026-12-15",
+        "preceding_window": "2026-10-17..2026-11-15",
+        "numerator": "fork-exclusive commits in window",
+        "latest": 1035,
+        "preceding": 203,
+        "relative_change": 4.098522,
+        "production_latest": 522,
+        "production_preceding": 97
+      }
+    ],
+    "monthly_rates": [
+      {
+        "month": "2026-08",
+        "days": 31,
+        "fork_commits": 877,
+        "fork_commits_per_day": 28.2903
+      },
+      {
+        "month": "2026-09",
+        "days": 30,
+        "fork_commits": 552,
+        "fork_commits_per_day": 18.4
+      },
+      {
+        "month": "2026-10",
+        "days": 31,
+        "fork_commits": 322,
+        "fork_commits_per_day": 10.3871
+      },
+      {
+        "month": "2026-11",
+        "days": 30,
+        "fork_commits": 460,
+        "fork_commits_per_day": 15.3333
+      }
+    ],
+    "epoch_rates": [
+      {
+        "epoch": "EPOCH-1",
+        "days": 31,
+        "fork_commits": 583,
+        "fork_commits_per_day": 18.806,
+        "fork_production_per_day": 1.194
+      },
+      {
+        "epoch": "EPOCH-2",
+        "days": 53,
+        "fork_commits": 2105,
+        "fork_commits_per_day": 39.717,
+        "fork_production_per_day": 9.868
+      },
+      {
+        "epoch": "EPOCH-3",
+        "days": 50,
+        "fork_commits": 680,
+        "fork_commits_per_day": 13.6,
+        "fork_production_per_day": 5.1
+      },
+      {
+        "epoch": "EPOCH-4",
+        "days": 7,
+        "fork_commits": 279,
+        "fork_commits_per_day": 39.857,
+        "fork_production_per_day": 14.286
+      },
+      {
+        "epoch": "EPOCH-5",
+        "days": 7,
+        "fork_commits": 317,
+        "fork_commits_per_day": 45.286,
+        "fork_production_per_day": 27.857
+      },
+      {
+        "epoch": "EPOCH-6",
+        "days": 5,
+        "fork_commits": 229,
+        "fork_commits_per_day": 45.8,
+        "fork_production_per_day": 22.2
+      }
+    ],
+    "cumulative_ratio_NOT_velocity": {
+      "value": 0.6202259279182356,
+      "expression": "3012 / 1859 - 1",
+      "note": "a cumulative REACHABILITY ratio; it is not a rate and must never be quoted as acceleration"
+    },
+    "unrecoverable_values": [
+      {
+        "reported_value": "HRE01_INCREMENTAL_ACCELERATION ~= 41%",
+        "status": "NOT_REPRODUCIBLE_FROM_COMMITTED_DATASETS",
+        "note": "No 41% quantity appears in 20/21/22/23/24/25 velocity datasets. The nearest measured values are per-day RATES 39.717 (EPOCH-2) and 39.857 (EPOCH-4) commits/day. Whether the 41% label was a mis-transcribed rate is INFERRED, not established."
+      },
+      {
+        "reported_value": "HRE01_CUMULATIVE_ACCELERATION ~= 13%",
+        "status": "NOT_REPRODUCIBLE_FROM_COMMITTED_DATASETS",
+        "note": "No 13% quantity appears in the velocity datasets. The exact value 13.600 appears as EPOCH-3 fork commits/day. Treating the 13% label as that rate is INFERRED, not established."
+      }
+    ],
+    "why_three_numbers_coexist": "They are three DIFFERENT populations and windows: a checkpoint-interval rate ratio (67%), an unidentified incremental statistic (41%) and an unidentified cumulative statistic (13%). Only the first is reproducible. Quoting any one of them as 'the acceleration' is unsupported."
+  },
+  "factory_involvement_reconciliation": {
+    "outcome": "FACTORY_INVOLVEMENT_DISTINGUISHED_FROM_OVERHEAD",
+    "population": 3027,
+    "path_dimension_used": "category FACTORY_PROCESS present in the census category_files map (the FACTORY_EVIDENCE category is reported separately and is NOT in this numerator)",
+    "cross_tabulation": [
+      {
+        "factory_process_path_touched": true,
+        "process_only_primary_purpose": true,
+        "production_change_present": true,
+        "fork_commits": 1,
+        "denominator_fork_exclusive": 3027
+      },
+      {
+        "factory_process_path_touched": true,
+        "process_only_primary_purpose": true,
+        "production_change_present": false,
+        "fork_commits": 149,
+        "denominator_fork_exclusive": 3027
+      },
+      {
+        "factory_process_path_touched": true,
+        "process_only_primary_purpose": false,
+        "production_change_present": true,
+        "fork_commits": 612,
+        "denominator_fork_exclusive": 3027
+      },
+      {
+        "factory_process_path_touched": true,
+        "process_only_primary_purpose": false,
+        "production_change_present": false,
+        "fork_commits": 1057,
+        "denominator_fork_exclusive": 3027
+      },
+      {
+        "factory_process_path_touched": false,
+        "process_only_primary_purpose": true,
+        "production_change_present": true,
+        "fork_commits": 6,
+        "denominator_fork_exclusive": 3027
+      },
+      {
+        "factory_process_path_touched": false,
+        "process_only_primary_purpose": true,
+        "production_change_present": false,
+        "fork_commits": 34,
+        "denominator_fork_exclusive": 3027
+      },
+      {
+        "factory_process_path_touched": false,
+        "process_only_primary_purpose": false,
+        "production_change_present": true,
+        "fork_commits": 602,
+        "denominator_fork_exclusive": 3027
+      },
+      {
+        "factory_process_path_touched": false,
+        "process_only_primary_purpose": false,
+        "production_change_present": false,
+        "fork_commits": 566,
+        "denominator_fork_exclusive": 3027
+      }
+    ],
+    "involvement_classes": [
+      {
+        "factory_involvement_class": "OTHER_CATEGORISED",
+        "fork_commits": 930,
+        "denominator_fork_exclusive": 3027
+      },
+      {
+        "factory_involvement_class": "PROCESS_ADMINISTRATION_ONLY",
+        "fork_commits": 668,
+        "denominator_fork_exclusive": 3027
+      },
+      {
+        "factory_involvement_class": "PRODUCTION_PLUS_FACTORY",
+        "fork_commits": 613,
+        "denominator_fork_exclusive": 3027
+      },
+      {
+        "factory_involvement_class": "PROCESS_PLUS_EVIDENCE",
+        "fork_commits": 417,
+        "denominator_fork_exclusive": 3027
+      },
+      {
+        "factory_involvement_class": "EVIDENCE_ONLY_NO_PROCESS_PATH",
+        "fork_commits": 265,
+        "denominator_fork_exclusive": 3027
+      },
+      {
+        "factory_involvement_class": "PROCESS_PLUS_TESTS",
+        "fork_commits": 109,
+        "denominator_fork_exclusive": 3027
+      },
+      {
+        "factory_involvement_class": "NO_FACTORY_PATH",
+        "fork_commits": 13,
+        "denominator_fork_exclusive": 3027
+      },
+      {
+        "factory_involvement_class": "EXECUTABLE_FACTORY_TOOLING",
+        "fork_commits": 12,
+        "denominator_fork_exclusive": 3027
+      }
+    ],
+    "preserved_observations": {
+      "PROCESS_ONLY_BY_PURPOSE": {
+        "numerator": 204,
+        "denominator": 3027,
+        "share": 0.0674,
+        "definition": "fork commits whose PRIMARY purpose is PROCESS (HRE-01 11-purpose-investment.csv)",
+        "bound": "UPPER BOUND: purpose vocabulary promotes some mechanical commits (see 11-classification-sensitivity.json)"
+      },
+      "FACTORY_PATH_INVOLVEMENT": {
+        "numerator": 1692,
+        "denominator": 3027,
+        "share": 0.559,
+        "definition": "fork commits that TOUCH a Factory PROCESS path, whatever their purpose",
+        "reproduces_hre01": 1692,
+        "agrees_with_hre01": true
+      }
+    },
+    "why_the_two_are_not_a_partition": "PROCESS_ONLY_BY_PURPOSE is a PRIMARY-PURPOSE label (a commit can be labelled QUALIFICATION and still touch Factory paths, and a PROCESS-labelled commit can also change production source). FACTORY_PATH_INVOLVEMENT is a PATH-TOUCH property. Their sum is not 3027 and neither may be quoted as the share of engineering effort consumed by Factory.",
+    "evidence_only_dimension": {
+      "FACTORY_EVIDENCE_category_numerator": 915,
+      "evidence_changed_flag_numerator": 915,
+      "note": "evidence-record work is a distinct dimension from process administration and is never added to the involvement numerator"
+    },
+    "alternative_definition_disclosed": {
+      "process_changed_flag_numerator": 1819,
+      "definition_quote": "census process_changed boolean (superset of FACTORY_PROCESS: it also fires on non-Factory process categories)",
+      "why_not_used": "HRE-01 13-file-category-churn.csv reports FACTORY_PROCESS fork_commits_touching=1692, so the category is the definition that reproduces the predecessor figure"
+    }
+  },
+  "measurement_integrity": {
+    "no_fabricated_measurements": true,
+    "unavailable_metrics_carried_forward": [
+      "ACT execution latency",
+      "live-qualified velocity",
+      "historical economics",
+      "per-outcome token cost",
+      "provider identity per outcome"
+    ]
+  }
+}

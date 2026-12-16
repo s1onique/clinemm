@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-HRE-02/A1",
+  "historical_population": {
+    "fork_exclusive": 3027,
+    "shared": 1166,
+    "main_reachable": 4193,
+    "branch_only_excluded": 0,
+    "source": "HRE-01 62-reconciliation.json"
+  },
+  "attribution": {
+    "attributed_commits": 3027,
+    "unique_shas": 3027,
+    "duplicate_shas": [],
+    "missing_fork_shas": [],
+    "foreign_shas": [],
+    "sum_primary_feature_commits": 3027,
+    "sum_primary_feature_production_commits": 1221
+  },
+  "populations": {
+    "fork_exclusive_production_changing": 1221,
+    "fork_exclusive_tests_changing": 1539,
+    "fork_exclusive_process_path": 1692
+  },
+  "reconciliation": {
+    "sum_equals_fork_population": true,
+    "sum_production_equals_production_population": true,
+    "every_sha_once": true,
+    "status": "PASS"
+  },
+  "branch_only_note": "the 10 branch-only commits are excluded from the principal chart and are not attributed; they are reported here as a separate population"
+}

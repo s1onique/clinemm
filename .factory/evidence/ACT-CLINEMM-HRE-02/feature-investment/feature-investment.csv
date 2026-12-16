@@ -1,0 +1,19 @@
+feature_id,display_name_en,display_name_ru,total_commits,share_of_fork_population,production_changing_commits,capability_commits,repair_commits,regression_repair_commits,qualification_commits,documentation_commits,process_only_commits,recon_commits,simplification_commits,maintenance_commits,revert_commits,unresolved_purpose_commits,non_generated_insertions,non_generated_deletions,first_observed_commit_date,last_observed_commit_date,high_confidence_attributions,medium_confidence_attributions,low_confidence_attributions
+F00,Unresolved or cross-feature,Не определено или межфункциональная работа,5,0.001652,4,0,3,0,0,1,0,0,0,1,0,0,72,22,2026-08-20,2026-12-03,0,0,5
+F01,Safe autonomous execution and host containment,Безопасное автономное исполнение и изоляция хоста,253,0.083581,87,35,65,18,49,16,14,54,1,1,0,0,330321,14309,2026-08-24,2026-12-13,223,29,1
+F02,Deterministic runtime architecture and Elmization,Детерминированная архитектура рантайма и элмизация,428,0.141394,134,39,64,30,69,122,28,65,4,6,0,0,223954,20830,2026-08-16,2026-12-13,274,151,3
+F03,Autonomous execution governance and work allocation,Управление автономным исполнением и распределение работ,250,0.08259,147,28,101,29,40,0,7,43,1,1,0,0,333215,13293,2026-08-14,2026-12-14,181,41,28
+F04,Deterministically verified engineering,Детерминированно верифицируемая инженерия,233,0.076974,116,35,90,11,63,2,7,23,0,2,0,0,146615,8180,2026-08-15,2026-12-16,133,24,76
+F05,Asynchronous execution and task continuity,Асинхронное исполнение и непрерывность задачи,324,0.107037,146,18,123,34,63,2,27,56,0,0,0,1,225426,11746,2026-08-20,2026-12-16,284,33,7
+F06,Truthful user experience and runtime presentation,Достоверный пользовательский опыт и презентация рантайма,112,0.037,58,7,49,18,13,1,6,18,0,0,0,0,100591,5797,2026-08-17,2026-12-16,87,21,4
+F07,Model independence and provider integration,Независимость от модели и интеграция провайдеров,166,0.05484,93,12,57,20,17,4,5,49,0,1,0,0,184884,16907,2026-08-14,2026-12-13,145,20,1
+F08,Context and resource governance,Управление контекстом и ресурсами,165,0.054509,75,15,55,20,16,3,5,51,0,0,0,0,198202,6947,2026-08-16,2026-12-15,137,27,1
+F09,"Observability, incident forensics and provenance","Наблюдаемость, форензика инцидентов и происхождение данных",189,0.062438,119,32,69,17,30,12,3,24,0,2,0,0,174085,16989,2026-08-16,2026-12-14,105,72,12
+F10,Programmable agent control and MCP infrastructure,Программируемое управление агентом и инфраструктура MCP,41,0.013545,20,7,21,2,3,0,1,7,0,0,0,0,35279,629,2026-08-15,2026-12-09,36,4,1
+F11,Persistent agentic memory,Долговременная память агента,19,0.006277,8,4,0,1,5,0,4,5,0,0,0,0,15315,400,2026-09-27,2026-10-05,16,3,0
+F12,Model evaluation and engineering economics,Оценка моделей и экономика инженерии,20,0.006607,10,2,6,1,5,0,0,5,0,1,0,0,19642,574,2026-08-22,2026-12-09,17,3,0
+F13,Factory engineering methodology and reusable tooling,Инженерная методология Factory и переиспользуемый инструментарий,605,0.199868,153,30,195,39,96,26,71,147,0,0,0,1,423819,90999,2026-07-17,2026-12-16,97,480,28
+F14,Feature profiles and dogfood infrastructure,Профили функций и инфраструктура догфуда,2,0.000661,2,1,0,0,0,0,0,1,0,0,0,0,2594,32,2026-12-06,2026-12-08,1,0,0
+F15,"Build, packaging and distribution","Сборка, упаковка и дистрибуция",74,0.024447,31,8,24,9,9,0,6,13,0,5,0,0,52128,2222,2026-08-14,2026-12-14,24,44,6
+F16,Upstream integration and compatibility conservation,Интеграция с upstream и сохранение совместимости,99,0.032706,8,2,24,2,8,4,5,51,0,1,1,0,81504,13711,2026-07-17,2026-12-14,91,8,0
+F17,General maintenance and repository infrastructure,Общая поддержка и инфраструктура репозитория,42,0.013875,10,0,9,2,8,16,1,4,0,1,0,1,11615,755,2026-07-23,2026-12-10,8,20,14

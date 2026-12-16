@@ -1,0 +1,9 @@
+candidate_id,title,why_introduced,invariant_protected,invariant_still_necessary,replacement_exists,removal_changes_semantics,reversible,readiness
+S01,E9 dormant effect algebra,E9 contract,effect isolation in reducer,no,SDK runtime owns real effects,no (flag is false),yes,READY_FOR_BOUNDED_REMOVAL_ACT
+S02,E8 legacy turn-state writer,E7/E8 migration,single turn-state writer,yes,elm shadow arbiter,unknown,no,QUALIFICATION_REQUIRED
+S03,APPVERIF residual naming,APPLICATION-VERIFICATION-02,named verification family,no,TWL host verification,no,yes,STRUCTURAL_SIMPLIFICATION_CANDIDATE
+S04,pstack verification naming,plan/step verification,step proofs,unknown,none found,unknown,n/a,NECESSITY_UNRESOLVED
+S05,TANC coalescence lever,TANC-01-C1-A2,suppress duplicate wake,no,committed-tool-result settlement,no,yes,READY_FOR_BOUNDED_REMOVAL_ACT
+S06,duplicated evidence documents under .factory/evidence,factory evidence discipline,reproducible provenance,partly,ledger + manifest,unknown,yes,QUALIFICATION_REQUIRED
+S07,repeated closure documentation in ACT reports,closure documentation,terminal verdict,partly,ledger close verdict,unknown,yes,STRUCTURAL_SIMPLIFICATION_CANDIDATE
+S08,prompt-style completion presentation claims duplicated in contract + docs,presentation contract,claim-level coverage,partly,executable contract gate,unknown,yes,NECESSITY_UNRESOLVED

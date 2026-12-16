@@ -1,0 +1,19 @@
+family_id,label,fork_commits,survival_disposition,live_qualification
+F13,Factory methodology and reusable tooling,605,ACTIVE_DEFAULT_ON,LIVE_UNOBSERVED
+F02,Deterministic runtime and Elmization,428,ACTIVE_DEFAULT_ON,LIVE_UNOBSERVED
+F05,Asynchronous execution and continuity,324,ACTIVE_DEFAULT_ON,LIVE_UNOBSERVED
+F01,Safe autonomous execution and containment,253,ACTIVE_DEFAULT_ON,LIVE_UNOBSERVED
+F03,Execution governance and allocation,250,ACTIVE_DOGFOOD,LIVE_UNOBSERVED
+F04,Deterministically verified engineering,233,ACTIVE_DOGFOOD,LIVE_UNOBSERVED
+F09,Observability and forensics,189,ACTIVE_DEFAULT_ON,LIVE_UNOBSERVED
+F07,Provider integration,166,ACTIVE_DOGFOOD,LIVE_UNOBSERVED
+F08,Context and resource governance,165,ACTIVE_DOGFOOD,LIVE_UNOBSERVED
+F06,Truthful UX and presentation,112,ACTIVE_DEFAULT_ON,LIVE_UNOBSERVED
+F16,Upstream integration,99,ACTIVE_DEFAULT_ON,LIVE_UNOBSERVED
+F15,Build and distribution,74,ACTIVE_DEFAULT_ON,LIVE_UNOBSERVED
+F17,Maintenance,42,ACTIVE_DOGFOOD,LIVE_UNOBSERVED
+F10,MCP infrastructure,41,ACTIVE_DOGFOOD,LIVE_UNOBSERVED
+F12,Model evaluation and economics,20,ACTIVE_DOGFOOD,LIVE_UNOBSERVED
+F11,Agentic memory,19,ACTIVE_DOGFOOD,LIVE_UNOBSERVED
+F00,Unresolved,5,ACTIVE_DOGFOOD,LIVE_UNOBSERVED
+F14,Feature profiles and dogfood,2,ACTIVE_DOGFOOD,LIVE_UNOBSERVED

@@ -1,0 +1,557 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-HRE-02",
+  "source_identity": {
+    "entry_head": "fc36ffc644ab802e61bb55ccd6e6f986c75c0139",
+    "hre01_manifest_digest": "5501835d87a04b8cc7d522213b4c76380dba3c0c8a744f7d848dabb52a3701e9"
+  },
+  "denominators": {
+    "history": 4193,
+    "fork_exclusive": 3027,
+    "production_changing": 1221,
+    "capability_identities": 40,
+    "capability_families_hre01": 22
+  },
+  "figures": [
+    {
+      "path": "presentation-figures/en/P01-history-composition.pdf",
+      "bytes": 22466,
+      "sha256": "fddef287033e652d2bc7cc39560ea7ad3dc828b512969f28d9a8e6db7c370157"
+    },
+    {
+      "path": "presentation-figures/en/P01-history-composition.png",
+      "bytes": 97851,
+      "sha256": "b73de49ce336415e1d316bcf6154b2af49c82d0b90700ea3e5c202e3ed9625e0"
+    },
+    {
+      "path": "presentation-figures/en/P01-history-composition.svg",
+      "bytes": 38648,
+      "sha256": "d80bcb8e6a7c35426e5ea053f59e835b9c3752e2c19f9149aad9eedfc978c96c"
+    },
+    {
+      "path": "presentation-figures/en/P02-domain-investment.pdf",
+      "bytes": 30784,
+      "sha256": "56de379d85ff67c88e3a5742d629c53b7d724d05722289c27eb05ff3a2944558"
+    },
+    {
+      "path": "presentation-figures/en/P02-domain-investment.png",
+      "bytes": 227768,
+      "sha256": "12d3ab052df0d357aa4c06b6a96383a426af78bfe848dc88a319855523d86367"
+    },
+    {
+      "path": "presentation-figures/en/P02-domain-investment.svg",
+      "bytes": 108749,
+      "sha256": "a010375f1d829043d2d1ac7f754af36a68af27062b48f709e8822e83d883bbbb"
+    },
+    {
+      "path": "presentation-figures/en/P03-commit-purpose.pdf",
+      "bytes": 25510,
+      "sha256": "f3fb72b907f435806cbd5b60adebb6ee910d3d9432a4e23f443661f61a71ce94"
+    },
+    {
+      "path": "presentation-figures/en/P03-commit-purpose.png",
+      "bytes": 134465,
+      "sha256": "953db917be55c64a2b8642faecba4ec6eb0ef25c6fd5921cbad2d491aec6a8e4"
+    },
+    {
+      "path": "presentation-figures/en/P03-commit-purpose.svg",
+      "bytes": 53623,
+      "sha256": "3f5120aa2c90b57fd3d6fb99baa3a4f40bf7ce01785c776729ba31044c024743"
+    },
+    {
+      "path": "presentation-figures/en/P04-artifact-involvement.pdf",
+      "bytes": 25103,
+      "sha256": "740f68336df7d0725bd0cec8910a73fcebc0671774c99d5cc982072e0899f4b1"
+    },
+    {
+      "path": "presentation-figures/en/P04-artifact-involvement.png",
+      "bytes": 124028,
+      "sha256": "93286ff91ec11ac3f34ad773d23a0d0ef5422561f0dd38356d5c827fefe50828"
+    },
+    {
+      "path": "presentation-figures/en/P04-artifact-involvement.svg",
+      "bytes": 67351,
+      "sha256": "8e264143a1c1c2b2d4a6e04c6bf5885b1e8c774cdf2229a366ed8a215ba62ea9"
+    },
+    {
+      "path": "presentation-figures/en/P05-factory-involvement.pdf",
+      "bytes": 25929,
+      "sha256": "ff73fc18d98179fd086957cc62da87edf69eba069bdf4625e9551ecbfcd58dfd"
+    },
+    {
+      "path": "presentation-figures/en/P05-factory-involvement.png",
+      "bytes": 123925,
+      "sha256": "0beb7114eafe8cbec9c4adf8f316fb4a5ecf84c014570c4736c848ec58450ee6"
+    },
+    {
+      "path": "presentation-figures/en/P05-factory-involvement.svg",
+      "bytes": 48046,
+      "sha256": "0a31310d28b33fee2dd1c26bebfdec3c8d36e3f9a391a3346a49b6b0e9ca3876"
+    },
+    {
+      "path": "presentation-figures/en/P06-weekly-activity.pdf",
+      "bytes": 22606,
+      "sha256": "a79c8c0db3856d7d19782772e16efb64cd6c2d528cd0abdfa8a26e87cd1cb7ee"
+    },
+    {
+      "path": "presentation-figures/en/P06-weekly-activity.png",
+      "bytes": 113475,
+      "sha256": "21827d697590e73e3f934b81fbe98c4c2e5a68521ec75cd934dd9cd575f0d011"
+    },
+    {
+      "path": "presentation-figures/en/P06-weekly-activity.svg",
+      "bytes": 52073,
+      "sha256": "81b0d50b3ca098c9a062fbf13407c028ecac99c9bf80d6f2fdaff923b89ea401"
+    },
+    {
+      "path": "presentation-figures/en/P07-rolling-velocity.pdf",
+      "bytes": 26549,
+      "sha256": "894b03245da136dd5a4a11301e43a85faec23ec9cbb5e6454e7290926e9c2251"
+    },
+    {
+      "path": "presentation-figures/en/P07-rolling-velocity.png",
+      "bytes": 140814,
+      "sha256": "5b1c5a4c61c5ecf219837c0f1d8a21af6c25c605b908c9e18ec5b5e43106c3a1"
+    },
+    {
+      "path": "presentation-figures/en/P07-rolling-velocity.svg",
+      "bytes": 52748,
+      "sha256": "a4db13a824889a94cffa1a6d644dcc59491d3672f54ad79578c067345c819b78"
+    },
+    {
+      "path": "presentation-figures/en/P08-architectural-epochs.pdf",
+      "bytes": 25184,
+      "sha256": "7f649419c448d9ebe9e2e1f91aa05873ca46940bc9434a2797911a76fc2e59eb"
+    },
+    {
+      "path": "presentation-figures/en/P08-architectural-epochs.png",
+      "bytes": 130837,
+      "sha256": "8af418f8ed305376e7f003bdbc1840718e260a48952b5d918b0a415e06ebd53f"
+    },
+    {
+      "path": "presentation-figures/en/P08-architectural-epochs.svg",
+      "bytes": 58445,
+      "sha256": "7961a63df913dd95abd024b8ee3e295ee01458740c7ee2a375d7643628b5ed45"
+    },
+    {
+      "path": "presentation-figures/en/P09-domain-epoch-heatmap.pdf",
+      "bytes": 38265,
+      "sha256": "33080f452fb08ebedf0c203ead3a719906dd270483ef89d5994158dae23f1291"
+    },
+    {
+      "path": "presentation-figures/en/P09-domain-epoch-heatmap.png",
+      "bytes": 167787,
+      "sha256": "495562bbd01d1dd5fadfb10de2d2d842610ed0bbf5f08fd68186fa68bf08b40e"
+    },
+    {
+      "path": "presentation-figures/en/P09-domain-epoch-heatmap.svg",
+      "bytes": 110007,
+      "sha256": "7874914795af4ee0b71c2da5c80efb86f53ca11e8760395d290ab33d0ce33a61"
+    },
+    {
+      "path": "presentation-figures/en/P10-capability-survival.pdf",
+      "bytes": 25066,
+      "sha256": "078d95359b6be60493c073c915594a4838fb57c7d7aebbb1dfea898b102dff6c"
+    },
+    {
+      "path": "presentation-figures/en/P10-capability-survival.png",
+      "bytes": 105729,
+      "sha256": "86ab5a064e68c8b6ee9cb56978cc5bece9cd0a1f21b4ae696be974defe78aace"
+    },
+    {
+      "path": "presentation-figures/en/P10-capability-survival.svg",
+      "bytes": 45364,
+      "sha256": "65690132a4971a23015a5cdcfafc7900f617e76b85c172ac90a7b04412a8f5b6"
+    },
+    {
+      "path": "presentation-figures/en/P11-epic-dispositions.pdf",
+      "bytes": 23541,
+      "sha256": "589dec3d702d07ea656194e6831965b710d313092719969a00f8b29cc5209fea"
+    },
+    {
+      "path": "presentation-figures/en/P11-epic-dispositions.png",
+      "bytes": 97415,
+      "sha256": "bd186f9759e0a4511e96f9a2ef85b570d580b76f3a63c41d859269533535f9ae"
+    },
+    {
+      "path": "presentation-figures/en/P11-epic-dispositions.svg",
+      "bytes": 42326,
+      "sha256": "0603c3d5f6ee51c70823b06dacc312f39c6eb97c508264a4d1476dbbd43af867"
+    },
+    {
+      "path": "presentation-figures/en/P12-authority-convergence.pdf",
+      "bytes": 23693,
+      "sha256": "aaf5c0641e7891db80d5b289f516a17f3739f412794ff8177c6883a50962fb39"
+    },
+    {
+      "path": "presentation-figures/en/P12-authority-convergence.png",
+      "bytes": 116843,
+      "sha256": "0c7ced3d4a8475962b9f717ad331408e61f55e38ccb3b935db709a340e45287d"
+    },
+    {
+      "path": "presentation-figures/en/P12-authority-convergence.svg",
+      "bytes": 56487,
+      "sha256": "9c2ac5f7a60c041ddee5bf0fb1c06cdd5af970200af6130002b87d027dfc3e6b"
+    },
+    {
+      "path": "presentation-figures/en/P13-simplification-ranking.pdf",
+      "bytes": 28313,
+      "sha256": "82f7b6d8248d42cdf970598a8b930a6c5ea1f857521e5891a054dd2098077f06"
+    },
+    {
+      "path": "presentation-figures/en/P13-simplification-ranking.png",
+      "bytes": 113366,
+      "sha256": "7efc24349a4875dbb038370bd9fbd1fbf2157e66dda75ac18bcc58ab433d7e46"
+    },
+    {
+      "path": "presentation-figures/en/P13-simplification-ranking.svg",
+      "bytes": 64306,
+      "sha256": "076633960b63863d6937920ed3f029d70b9e23a23d376202a4962d039633ac74"
+    },
+    {
+      "path": "presentation-figures/en/P14-classifier-coverage.pdf",
+      "bytes": 25025,
+      "sha256": "ee8b5d9528e3875e4ae1f833b69f2d26866efdd826aa1348748981d1a4303d6a"
+    },
+    {
+      "path": "presentation-figures/en/P14-classifier-coverage.png",
+      "bytes": 121177,
+      "sha256": "c18fa9343e0dda01c30334901c4b3da25339ed01dc26040c57e33b9d779cee68"
+    },
+    {
+      "path": "presentation-figures/en/P14-classifier-coverage.svg",
+      "bytes": 47096,
+      "sha256": "fe14fa4c38f6f7b068fae08f3bf6c4448ea5ef1adfa13915f68674714a7af261"
+    },
+    {
+      "path": "presentation-figures/en/P15-feature-investment.pdf",
+      "bytes": 31709,
+      "sha256": "ac6f9a5db2b55c3c04e275b62d870378fe47141536f361bd7ae37bf97d66adbd"
+    },
+    {
+      "path": "presentation-figures/en/P15-feature-investment.png",
+      "bytes": 292692,
+      "sha256": "8d832167456505c4566be0b2dc68c2670a9688dc5b18ad0440dc810afa3db7bc"
+    },
+    {
+      "path": "presentation-figures/en/P15-feature-investment.svg",
+      "bytes": 135411,
+      "sha256": "94869f9abf8887d18e93e7b1a49b158f8c7109760bf9632e44e3bb7258838956"
+    },
+    {
+      "path": "presentation-figures/en/P16-product-investment.pdf",
+      "bytes": 26924,
+      "sha256": "526aff0c9da119a5027f901df66dd7fe63b3a2c0c1d0f6f7c6e927f1f38a1111"
+    },
+    {
+      "path": "presentation-figures/en/P16-product-investment.png",
+      "bytes": 164240,
+      "sha256": "61c67816a53b99e5bee26da402baa9db5320575d09af2a01f5a856fc9122fa30"
+    },
+    {
+      "path": "presentation-figures/en/P16-product-investment.svg",
+      "bytes": 63457,
+      "sha256": "b31e3240b5760d35ab1afe821ff821821288bc2b3a3e1f9d44be38a2408e3a57"
+    },
+    {
+      "path": "presentation-figures/en/P17-feature-maturity.pdf",
+      "bytes": 21562,
+      "sha256": "ecc57e6a85fb5ec78da64396919c535a331570ea025174a3da1c346b28e412bc"
+    },
+    {
+      "path": "presentation-figures/en/P17-feature-maturity.png",
+      "bytes": 84929,
+      "sha256": "c51c034b647a9be9e8bddf48e4f89b3ba43ae75be40c9d600877f155bc51e85e"
+    },
+    {
+      "path": "presentation-figures/en/P17-feature-maturity.svg",
+      "bytes": 53597,
+      "sha256": "59e4cf2849f22229a192f337e78f512de788457c25aed36f2a15434b1b9d671a"
+    },
+    {
+      "path": "presentation-figures/en/P18-capability-overview.pdf",
+      "bytes": 23689,
+      "sha256": "8b3f54999051f5fae4da7701af0cc062ab5eb02645673ea018a907540206f59d"
+    },
+    {
+      "path": "presentation-figures/en/P18-capability-overview.png",
+      "bytes": 95125,
+      "sha256": "1c760ce8dd88aed004a5d8ed2fe9aef1860268b1d946b50ec836069db53dfc95"
+    },
+    {
+      "path": "presentation-figures/en/P18-capability-overview.svg",
+      "bytes": 59144,
+      "sha256": "6fbc971993796f1015e4d27e8545fa0e6f2c6a16c14fed6df05364f2cebf6ff8"
+    },
+    {
+      "path": "presentation-figures/ru/P01-history-composition.pdf",
+      "bytes": 29062,
+      "sha256": "0d20dc44ea131a4f616ef1ce15e80340720b272af5a7b577079841696540d18c"
+    },
+    {
+      "path": "presentation-figures/ru/P01-history-composition.png",
+      "bytes": 95129,
+      "sha256": "1cdf330c468b674559a7e379b06900d0f73817ec8d486b307011ec46d9d9fc50"
+    },
+    {
+      "path": "presentation-figures/ru/P01-history-composition.svg",
+      "bytes": 43492,
+      "sha256": "dd99c0f373677a1337af6ab0dde557839ce9e076a57c35c761d362a6db74a504"
+    },
+    {
+      "path": "presentation-figures/ru/P02-domain-investment.pdf",
+      "bytes": 47250,
+      "sha256": "b011d0c548045f552647392b88fdb68792a77a514daa7cdec9defc91e7141607"
+    },
+    {
+      "path": "presentation-figures/ru/P02-domain-investment.png",
+      "bytes": 212336,
+      "sha256": "a479fbda391f4e0c3c85005cda0a65a81b24c24ac3f82e7375024ff4e29be27f"
+    },
+    {
+      "path": "presentation-figures/ru/P02-domain-investment.svg",
+      "bytes": 115295,
+      "sha256": "cbd820a17016aeff5e18627a4d6f9ef1305d36b652b6ddc579cb06155ebb46ba"
+    },
+    {
+      "path": "presentation-figures/ru/P03-commit-purpose.pdf",
+      "bytes": 33621,
+      "sha256": "e5a2503ea821361f3dd116f6b889fa78fcae97fcd08e9b0c3093597909d16c37"
+    },
+    {
+      "path": "presentation-figures/ru/P03-commit-purpose.png",
+      "bytes": 134897,
+      "sha256": "26fcdf0e270cdced1e76c08ffb2b3078a56d3568982c438c7e5c2f25f1d26c16"
+    },
+    {
+      "path": "presentation-figures/ru/P03-commit-purpose.svg",
+      "bytes": 59303,
+      "sha256": "5be42a43759c0fa5e511026977d7e8bf1a47e4511a61aeac7af5310e9fada581"
+    },
+    {
+      "path": "presentation-figures/ru/P04-artifact-involvement.pdf",
+      "bytes": 33071,
+      "sha256": "c7e54084d123e9324b8ba8588370ba58f77334b4f02a55341e68b88d6d512eff"
+    },
+    {
+      "path": "presentation-figures/ru/P04-artifact-involvement.png",
+      "bytes": 118001,
+      "sha256": "a36b01abacb4492317528b43176df12034765fa245afd0d1b37490716cafee72"
+    },
+    {
+      "path": "presentation-figures/ru/P04-artifact-involvement.svg",
+      "bytes": 71626,
+      "sha256": "dc3b3be33845815a1319f81a85fe47b0fb84fbefeabe9b063e680d748407cd70"
+    },
+    {
+      "path": "presentation-figures/ru/P05-factory-involvement.pdf",
+      "bytes": 37668,
+      "sha256": "b32719f3b6e1ed85e959c7a64dc0e71178ceea46990f0f6a89146c0bb6dda24a"
+    },
+    {
+      "path": "presentation-figures/ru/P05-factory-involvement.png",
+      "bytes": 119841,
+      "sha256": "2623b280f6d970844517382c32837a3cc20a4b162f60f20d850a9b2ce011c39c"
+    },
+    {
+      "path": "presentation-figures/ru/P05-factory-involvement.svg",
+      "bytes": 58743,
+      "sha256": "11bf7a0798b33159de41d4f0baf67cb7c69e3fc2aeb05abc772754be697dc17b"
+    },
+    {
+      "path": "presentation-figures/ru/P06-weekly-activity.pdf",
+      "bytes": 30388,
+      "sha256": "054a983d59f1a123a89a4caf6e61a5adefdfbcbe41714c9ca8fd30184fe3c52c"
+    },
+    {
+      "path": "presentation-figures/ru/P06-weekly-activity.png",
+      "bytes": 112652,
+      "sha256": "3e339e35eddbf69614a5f16d84ed07b2999e3c380da5e7c6caa4a91098e1fb22"
+    },
+    {
+      "path": "presentation-figures/ru/P06-weekly-activity.svg",
+      "bytes": 59227,
+      "sha256": "27dcf08d04ac2330865b3782a9803ba33767e31ee134dde018bfef87651df7d0"
+    },
+    {
+      "path": "presentation-figures/ru/P07-rolling-velocity.pdf",
+      "bytes": 32542,
+      "sha256": "0507e064be54aa23df6c9619901e623d7b1efb9b05abab52337428029959c857"
+    },
+    {
+      "path": "presentation-figures/ru/P07-rolling-velocity.png",
+      "bytes": 138169,
+      "sha256": "27c87463e328a32881beb5ae3ce3cc8f67479abfff3ba787c6b843321406abf9"
+    },
+    {
+      "path": "presentation-figures/ru/P07-rolling-velocity.svg",
+      "bytes": 56164,
+      "sha256": "980427e815eb1cc62d70cfd1612204256dadb3bb9dc9a8573798b5f76ae77ebf"
+    },
+    {
+      "path": "presentation-figures/ru/P08-architectural-epochs.pdf",
+      "bytes": 34587,
+      "sha256": "f6f6dab4ab96d38e3dd1f601777b2d849d2ba05cfe8277e8f6004f85d1b41d50"
+    },
+    {
+      "path": "presentation-figures/ru/P08-architectural-epochs.png",
+      "bytes": 131913,
+      "sha256": "6338bd32f9760e489f69e5252dc5e2d9c03a766420660a8b34e73dc01fe619c6"
+    },
+    {
+      "path": "presentation-figures/ru/P08-architectural-epochs.svg",
+      "bytes": 65309,
+      "sha256": "6ca77ba3aea3fa11ab6f679c5aaa35359e95eb668a828d30fbfae2be9fce3c79"
+    },
+    {
+      "path": "presentation-figures/ru/P09-domain-epoch-heatmap.pdf",
+      "bytes": 51660,
+      "sha256": "03de718401d219dd387ef1e296a854460291181faa9948d4be680020e889d66a"
+    },
+    {
+      "path": "presentation-figures/ru/P09-domain-epoch-heatmap.png",
+      "bytes": 156084,
+      "sha256": "0446ebd689209cdb805d8ee7b0ec25586e9f111072e2e81f80ca790c9ae2bc43"
+    },
+    {
+      "path": "presentation-figures/ru/P09-domain-epoch-heatmap.svg",
+      "bytes": 114523,
+      "sha256": "18ad98cfa6ba86cbd486a1bc1f5b578d80dbc5b29047ac9cb105477b03e5c8e3"
+    },
+    {
+      "path": "presentation-figures/ru/P10-capability-survival.pdf",
+      "bytes": 35231,
+      "sha256": "dd71b3643fdb485fd609ee3dfd1c28832fd4b65fabca59ba51dc2dcfc04ed5aa"
+    },
+    {
+      "path": "presentation-figures/ru/P10-capability-survival.png",
+      "bytes": 112832,
+      "sha256": "9ca9cf0450f6ef11823e4584953c5357a41ae1a0a9abbf5a0cb121a6c215d74f"
+    },
+    {
+      "path": "presentation-figures/ru/P10-capability-survival.svg",
+      "bytes": 55745,
+      "sha256": "9ebf71ff5441b5c22055fa26962db4042af894ee857648e38ab59a13d5052750"
+    },
+    {
+      "path": "presentation-figures/ru/P11-epic-dispositions.pdf",
+      "bytes": 30444,
+      "sha256": "8c9bb2aff96386377f7502636811e9daf70476fa2b39b82fb4bbb492c70ad6b0"
+    },
+    {
+      "path": "presentation-figures/ru/P11-epic-dispositions.png",
+      "bytes": 96595,
+      "sha256": "a4ceb4444a2d8528435be08056ee6d1b77f34f76a1a0fd0813ec4dfa1475555b"
+    },
+    {
+      "path": "presentation-figures/ru/P11-epic-dispositions.svg",
+      "bytes": 47123,
+      "sha256": "0093e5b99cae966ec0bc34c7c8bf9793455f6774a9dfa846f3227589a92baea6"
+    },
+    {
+      "path": "presentation-figures/ru/P12-authority-convergence.pdf",
+      "bytes": 36259,
+      "sha256": "52e8569c1f510ed36176512083781c53ed4ef3d85b4dbd2943100bbac6a5c3b6"
+    },
+    {
+      "path": "presentation-figures/ru/P12-authority-convergence.png",
+      "bytes": 110850,
+      "sha256": "00877f62906e242c615280f305786d36448027ab0fe06b47bd8b8c656517920a"
+    },
+    {
+      "path": "presentation-figures/ru/P12-authority-convergence.svg",
+      "bytes": 66613,
+      "sha256": "f0100fe0fa344d225ea6c1131656e2933a617b65d128dee118179bfec31fd6a4"
+    },
+    {
+      "path": "presentation-figures/ru/P13-simplification-ranking.pdf",
+      "bytes": 41885,
+      "sha256": "189e1ce889772877ff4f6fefb71072a44c6d7e05dddd07de3c241f4c741364f1"
+    },
+    {
+      "path": "presentation-figures/ru/P13-simplification-ranking.png",
+      "bytes": 116300,
+      "sha256": "2b85bd750bacbbf8bf8966851347b009a66be05d5715dbd69ef832d9738b6db1"
+    },
+    {
+      "path": "presentation-figures/ru/P13-simplification-ranking.svg",
+      "bytes": 75756,
+      "sha256": "2a5b6d34c26f1d992370477db93072081671f4c866ddf58ad53f60a14a00c9c6"
+    },
+    {
+      "path": "presentation-figures/ru/P14-classifier-coverage.pdf",
+      "bytes": 35964,
+      "sha256": "619c29ed6d5bb6cc3120c41eea1a79d3e1e07255bd6b473e407265e6a2216c07"
+    },
+    {
+      "path": "presentation-figures/ru/P14-classifier-coverage.png",
+      "bytes": 121278,
+      "sha256": "587553ba771578e7461cc187d02c07fffa3bdfed7ba5ef93e71079c4c415b65e"
+    },
+    {
+      "path": "presentation-figures/ru/P14-classifier-coverage.svg",
+      "bytes": 56792,
+      "sha256": "e5a27baa14af6e6781fb4c9ef51cbd70a76366f427ce30bcf4f460637492037b"
+    },
+    {
+      "path": "presentation-figures/ru/P15-feature-investment.pdf",
+      "bytes": 47857,
+      "sha256": "93f8b5454c6f5b5449de4e7229f030acd566296e328dcfbc9b565ee2f99d7780"
+    },
+    {
+      "path": "presentation-figures/ru/P15-feature-investment.png",
+      "bytes": 298182,
+      "sha256": "8b4007fab0762dc4e016df475a19501c0bb7a7128d6293f91fe319c5d03048ec"
+    },
+    {
+      "path": "presentation-figures/ru/P15-feature-investment.svg",
+      "bytes": 145003,
+      "sha256": "0bcf03682639e22677b4a63a97ebe7078a7aa0c859292700c1956cd61a6b949f"
+    },
+    {
+      "path": "presentation-figures/ru/P16-product-investment.pdf",
+      "bytes": 38425,
+      "sha256": "b0fbe9d5da7e655933784cf055ac1d1559ffdc12fc46c81bdfc234b1013a6e16"
+    },
+    {
+      "path": "presentation-figures/ru/P16-product-investment.png",
+      "bytes": 155123,
+      "sha256": "199a8b4b36ab93461d8da3f98c3f4225dfc09d63a2b5bd98808cadc1793161cf"
+    },
+    {
+      "path": "presentation-figures/ru/P16-product-investment.svg",
+      "bytes": 69220,
+      "sha256": "8cf115a1734bda84b02178712c256880d679e6021d276e01daf663fe9016f702"
+    },
+    {
+      "path": "presentation-figures/ru/P17-feature-maturity.pdf",
+      "bytes": 31251,
+      "sha256": "1cd86748702db7d1526fc87427e44159b284feabc1a0670a1447c41e205bee8a"
+    },
+    {
+      "path": "presentation-figures/ru/P17-feature-maturity.png",
+      "bytes": 83006,
+      "sha256": "1f6ec8be15caa9b8876be0a28040a0748015f287c83807287656f0c1aaa4a13d"
+    },
+    {
+      "path": "presentation-figures/ru/P17-feature-maturity.svg",
+      "bytes": 57220,
+      "sha256": "3abda61a35156d95fe974bad3fa1b090e6e71ea659084d0bb974866376b8bedb"
+    },
+    {
+      "path": "presentation-figures/ru/P18-capability-overview.pdf",
+      "bytes": 33166,
+      "sha256": "9a925100260fc33db1cceb933b03a9b98d4bf69e6bec7a25da7b85d5b63ae2de"
+    },
+    {
+      "path": "presentation-figures/ru/P18-capability-overview.png",
+      "bytes": 95935,
+      "sha256": "c96f384b2c7de06312fe718fd72b65f90fc5b08fcc20e343579840b9152527f3"
+    },
+    {
+      "path": "presentation-figures/ru/P18-capability-overview.svg",
+      "bytes": 63780,
+      "sha256": "99852fd7e66cc4f321173ac61ef7ad89850059669a996de561ddf2a691b06179"
+    }
+  ]
+}

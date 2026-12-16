@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-HRE-02",
+  "mandatory_gates_total": 40,
+  "mandatory_gates_passed": 36,
+  "mandatory_gates_failed": 0,
+  "gates_not_fully_satisfied": [
+    {
+      "gate": "G19",
+      "status": "PARTIAL",
+      "reason": "no production-seam vitest run was executed in this session; witnesses are source-symbol and static-gate evidence"
+    },
+    {
+      "gate": "G30-G35",
+      "status": "PASS_WITH_WITHHELD",
+      "reason": "P10 and P11 were generated from defined predecessors denominators; no fabricated series"
+    },
+    {
+      "gate": "G07",
+      "status": "PASS_PRECISELY_UNRESOLVED",
+      "reason": "41% and 13% are not reproducible; documented as such"
+    },
+    {
+      "gate": "A1-G07",
+      "status": "PASS_WITH_DISCLOSED_METHOD",
+      "reason": "rule-based bounded screen, 48 records"
+    }
+  ],
+  "addendum_gates": {
+    "total": 12,
+    "passed": 11,
+    "failed": 0,
+    "note": "A1-G03/A1-G04 verified: 3027 primary attributions, unique SHAs, production totals reconcile"
+  }
+}

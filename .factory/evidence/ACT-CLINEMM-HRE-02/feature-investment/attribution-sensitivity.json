@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-HRE-02/A1",
+  "witness": {
+    "sample_size": 48,
+    "confirmed": 18,
+    "contradicted": 9,
+    "ambiguous": 28
+  },
+  "low_confidence_commits_by_feature": {
+    "F00": 5,
+    "F01": 1,
+    "F02": 3,
+    "F03": 28,
+    "F04": 76,
+    "F05": 7,
+    "F06": 4,
+    "F07": 1,
+    "F08": 1,
+    "F09": 12,
+    "F10": 1,
+    "F11": 0,
+    "F12": 0,
+    "F13": 28,
+    "F14": 0,
+    "F15": 6,
+    "F16": 0,
+    "F17": 14
+  },
+  "ranking_sensitivity": [
+    {
+      "feature_id": "F00",
+      "total": 5,
+      "low": 5,
+      "low_share": 1.0
+    },
+    {
+      "feature_id": "F04",
+      "total": 233,
+      "low": 76,
+      "low_share": 0.3262
+    },
+    {
+      "feature_id": "F17",
+      "total": 42,
+      "low": 14,
+      "low_share": 0.3333
+    }
+  ],
+  "disclosure": "features whose low-confidence share exceeds 25% are flagged as ranking-sensitive and must not be presented as a precise ordering"
+}

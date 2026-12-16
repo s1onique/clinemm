@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-HRE-02",
+  "outcome": "CLASSIFICATION_SENSITIVITY_DOCUMENTED",
+  "predecessor_classifier": "HRE01-CLASSIFY-V1.1",
+  "witness_sample": {
+    "adjudicated": 25,
+    "confirmed": 19,
+    "contradicted_or_ambiguous": 6,
+    "design": "bounded eyeball adjudication of 25 records drawn at a fixed stride (every 170th row) from 02-commit-classification.csv, checking each record's subject against its assigned domain and purpose. This is a CONVENIENCE sample, NOT a statistical accuracy estimate.",
+    "claim_limit": "a CONVENIENCE sample, not a statistical accuracy estimate"
+  },
+  "contradictions_relevant_to_hre02": [
+    {
+      "witness": "0bdf2e3468",
+      "class": "DOMAIN_GAP",
+      "assigned": "D00 / REPAIR",
+      "affected_hre02_use": "none — HRE-02 does not rank by domain for any conclusion",
+      "consequence": "NONE; D00 residue is already explicit",
+      "stability": "ranking STABLE"
+    },
+    {
+      "witness": "b0a6a4518d",
+      "class": "KEYWORD_COLLISION",
+      "assigned": "D06 / CAPABILITY",
+      "affected_hre02_use": "D12 product-surface evidence for presentation-domain claims",
+      "consequence": "MINOR: presentation/UI investment is understated by misroutes of this shape",
+      "stability": "ranking STABLE for architecture; UI share is a LOWER BOUND"
+    },
+    {
+      "witness": "ac1c6f0db5",
+      "class": "PURPOSE_OVERREACH",
+      "assigned": "D01 / REPAIR",
+      "affected_hre02_use": "F13/Factory involvement ratio, REPAIR upper bound",
+      "consequence": "the Factory involvement count is a PATH-TOUCH property and is unaffected; the process-only count is a PRIMARY-PURPOSE property and is an UPPER BOUND"
+    },
+    {
+      "witness": "a5d0f0f236",
+      "class": "AMBIGUITY",
+      "assigned": "D13 / QUALIFICATION",
+      "affected_hre02_use": "qualification-versus-process split",
+      "consequence": "QUALIFICATION counts are an UPPER BOUND; PROCESS counts a LOWER BOUND"
+    },
+    {
+      "witness": "2c5824308b",
+      "class": "PURPOSE_OVERREACH",
+      "assigned": "D06 / QUALIFICATION",
+      "affected_hre02_use": "qualification-versus-documentation split",
+      "consequence": "same direction as above; no architecture conclusion depends on it"
+    },
+    {
+      "witness": "multiple",
+      "class": "REDACTION_OVERREACH",
+      "assigned": "[REDACTED]",
+      "affected_hre02_use": "subject-based feature attribution (ADDENDUM A1)",
+      "consequence": "IMPORTANT for A1: redacted subjects lose the vocabulary an attribution rule needs, so such commits fall to F00/UNRESOLVED rather than being forced into a family",
+      "stability": "feature attribution treats redaction as UNRESOLVED_BY_DESIGN"
+    }
+  ],
+  "bounded_targeted_witness_added_by_hre02": {
+    "what": "the feature-attribution witness in feature-investment/attribution-witness.json (ADDENDUM A1)",
+    "why": "HRE-01's witness tested DOMAIN/PURPOSE labels; A1 needs FEATURE labels, which HRE-01 never produced",
+    "reopens_hre01": false
+  },
+  "sensitivity_of_consequential_rankings": {
+    "architecture_priority_ranking": "STABLE — it is derived from source inspection in W2/W3, not from commit classification",
+    "factory_involvement_ratio": "STABLE as a path-touch ratio (unaffected by purpose over-reach)",
+    "process_only_share": "UPPER BOUND — do not quote as overhead",
+    "qualification_share": "UPPER BOUND — do not quote as verification investment",
+    "production_share": "STABLE — production_changed is a diff property, not a vocabulary label"
+  }
+}

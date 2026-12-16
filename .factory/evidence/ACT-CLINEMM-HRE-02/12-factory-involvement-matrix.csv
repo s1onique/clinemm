@@ -1,0 +1,9 @@
+factory_process_path_touched,process_only_primary_purpose,production_change_present,fork_commits,denominator_fork_exclusive
+True,True,True,1,3027
+True,True,False,149,3027
+True,False,True,612,3027
+True,False,False,1057,3027
+False,True,True,6,3027
+False,True,False,34,3027
+False,False,True,602,3027
+False,False,False,566,3027
