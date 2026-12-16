@@ -12,6 +12,8 @@ import {
 	type ClineCoreStartInput,
 	type CompareCheckpointInput,
 	type CompareCheckpointResult,
+	type CompletionProvenance,
+	type CompletionProvenanceWriteResult,
 	type CoreSessionEvent,
 	type EditorExecutor,
 	type HookEventPayload,
@@ -1676,6 +1678,20 @@ export class VscodeSessionHost implements SdkSessionHost {
 	 */
 	executionStagnationDecisionSnapshot(sessionId: string | undefined): ExecutionStagnationDecisionSnapshot | undefined {
 		return this.inner.getActiveRuntimeDecisionSnapshot(sessionId)
+	}
+
+	/**
+	 * ACT-CLINEMM-EAC-07-C1-CONTINUATION-02 (W1): the durable completion-authority
+	 * provenance write, forwarded to the core's persist-only authority seam
+	 * (`ClineCore.recordCompletionProvenance` → `LocalRuntimeHost`).
+	 *
+	 * Purpose-bound exactly like `runtimeSnapshot()`: the ONLY caller is the
+	 * completion coordinator's own hold/commit observation. The result is
+	 * returned verbatim so the caller can CONSUME it — a rejected or unsupported
+	 * write is never presented as durability.
+	 */
+	recordCompletionProvenance(provenance: CompletionProvenance): Promise<CompletionProvenanceWriteResult> {
+		return this.inner.recordCompletionProvenance(provenance)
 	}
 
 	/**

@@ -1,4 +1,10 @@
-import type { AgentEvent, CoreSessionEvent, PendingPromptCountRead } from "@cline/core"
+import type {
+	AgentEvent,
+	CompletionProvenance,
+	CompletionProvenanceWriteResult,
+	CoreSessionEvent,
+	PendingPromptCountRead,
+} from "@cline/core"
 import {
 	type BcbObservationUnavailableWriterId,
 	isBcbObservationUnavailableCaptureEnabled,
@@ -247,6 +253,39 @@ export interface SdkSessionEventCoordinatorOptions {
 	setTurnPhase?: (phase: TurnPhase, anchorTs?: number, writerId?: TurnStateWriterId) => void
 	/** Current authoritative UI turn phase, from the controller's TurnStateTracker. */
 	getTurnPhase?: () => TurnPhase
+	/**
+	 * ACT-CLINEMM-EAC-07-C1-CONTINUATION-02 (W1): the DURABLE completion-authority
+	 * provenance recorder — the production connection between the coordinator's
+	 * OWN hold/commit decision and the host-owned durable record.
+	 *
+	 * WHY THIS OPTION EXISTS.
+	 *
+	 *   The SDK writer (`LocalRuntimeHost.recordCompletionProvenance`) and the
+	 *   historical reader (`sdkMessagesToClineMessages`) already exist, but
+	 *   nothing in PRODUCTION invoked the writer. So the durable provenance was
+	 *   never produced for a real hold/commit, and on reopen the reader had only
+	 *   the legacy `completion_continuation_control` vocabulary (a model-facing
+	 *   continuation prompt) to infer a hold from — which is why a hold that
+	 *   dispatched no continuation was restored as an authoritative completion
+	 *   (1 authorized commit → 2..N success cards).
+	 *
+	 * WHAT IT IS.
+	 *
+	 *   A narrow, purpose-bound callback. The coordinator OBSERVES its own
+	 *   authority decision (the marker it registers on HOLD, the commit it
+	 *   performs on COMMIT) and asks the host to make that decision durable. It
+	 *   creates no authority: the HOLD/COMMIT decision is unchanged, and the
+	 *   returned result is CONSUMED (never ignored) so a rejected write cannot
+	 *   masquerade as durability.
+	 *
+	 * WHAT IT IS NOT.
+	 *
+	 *   Not a second completion authority, not a new event store, not a
+	 *   continuation dispatch. The completion identity it records is the
+	 *   proposal's OWN tool-call identity — never `content_end`, report text,
+	 *   tool-result existence or ordinary assistant-message termination.
+	 */
+	recordCompletionProvenance?: (provenance: CompletionProvenance) => Promise<CompletionProvenanceWriteResult>
 	/**
 	 * ACT-CLINEMM-P0-POST-TERMINAL-WORKING-CANCEL-REPRO01-CORRECTION01-PROMPT-ORIGIN01
 	 * / B2PO01: the writer identity of the CURRENTLY COMMITTED phase.
@@ -1274,6 +1313,93 @@ export class SdkSessionEventCoordinator {
 	private pendingCompletionAuthorityRow: ClineMessage | undefined
 
 	/**
+	 * ACT-CLINEMM-EAC-07-C1-CONTINUATION-02 (W1): the ACTUAL completion tool-call
+	 * identity of the most recent completion proposal observed in the agent
+	 * stream, together with the episode epoch it was observed in.
+	 *
+	 * WHY A TRACKED IDENTITY IS REQUIRED.
+	 *
+	 *   The provenance record must name the PROPOSAL's own identity — the
+	 *   completion tool-call id — because the historical reader attributes a
+	 *   hold/commit by IDENTITY, never by message position. The completion
+	 *   `content_end` event carries `toolCallId`, but the HOLD and COMMIT
+	 *   decisions fire on LATER events (`turn_complete` / `agent_turn_done`)
+	 *   that do not. The id is therefore captured at the `content_end` seam and
+	 *   held here until the authority decision consumes it.
+	 *
+	 * INVARIANT. `completionProposalId` is only ever set from a completion TOOL
+	 * call (`isCompletionTool`), never from `content_end`, report text, a tool
+	 * result or ordinary assistant-message termination. It is monotonic within
+	 * an epoch: a newer completion proposal replaces the older id, so a delayed
+	 * record for proposal A can never be attributed to proposal B.
+	 */
+	private completionProposalId: string | undefined
+	/** The episode epoch `completionProposalId` was observed in. */
+	private completionProposalEpoch: number | undefined
+
+	/**
+	 * Record the completion tool-call identity observed at the completion
+	 * `content_end` seam. Called ONLY when the tool is a completion tool.
+	 */
+	private observeCompletionProposal(toolCallId: string | undefined): void {
+		if (!toolCallId) return
+		if (this.completionProposalId === toolCallId) return
+		this.completionProposalId = toolCallId
+		this.completionProposalEpoch = this.options.messageTranslatorState.getMinter().epoch
+	}
+
+	/**
+	 * ACT-CLINEMM-EAC-07-C1-CONTINUATION-02 (W1): record the coordinator's OWN
+	 * completion-authority decision durably.
+	 *
+	 * CONTRACT.
+	 *   - The decision is UNCHANGED here. This only OBSERVES what the authority
+	 *     already decided (a registered HOLD marker / a performed COMMIT) and
+	 *     asks the host to make that fact durable.
+	 *   - The identity is the proposal's own completion tool-call id. Without a
+	 *     real proposal id there is nothing to attribute, so nothing is written
+	 *     (an unnamed record could not be matched by the identity-bound reader).
+	 *   - The persistence result is CONSUMED: a failed / unsupported write is
+	 *     logged truthfully and never reported as durability. In-memory presence
+	 *     is not consulted as proof of persistence.
+	 *   - It NEVER throws: a durability failure must not change the authority
+	 *     decision or the task outcome (the write is fire-and-observe).
+	 */
+	private recordCompletionAuthorityProvenance(state: CompletionProvenance["state"], reason?: string): void {
+		const recorder = this.options.recordCompletionProvenance
+		if (!recorder) return
+		const sessionId = this.options.sessions.getActiveSession()?.sessionId
+		const completionId = this.completionProposalId
+		if (!sessionId || !completionId) return
+		const provenance: CompletionProvenance = {
+			sessionId,
+			taskId: this.options.getTask?.()?.taskId ?? sessionId,
+			completionId,
+			episodeEpoch: this.completionProposalEpoch ?? this.options.messageTranslatorState.getMinter().epoch,
+			state,
+			...(reason !== undefined ? { reason } : {}),
+		}
+		void recorder(provenance).then(
+			(result) => {
+				if (result.kind === "failed" || result.kind === "unsupported") {
+					Logger.warn(
+						`[SdkController] completion-authority provenance was NOT durably recorded (state=${state}, completionId=${completionId}, kind=${result.kind}${
+							result.kind === "failed" ? `, retryable=${String(result.retryable)}` : ""
+						}); the authority decision stands and durability stays pending`,
+					)
+				}
+			},
+			(error) => {
+				Logger.warn(
+					`[SdkController] completion-authority provenance recorder rejected (state=${state}, completionId=${completionId}): ${
+						error instanceof Error ? error.message : String(error)
+					}`,
+				)
+			},
+		)
+	}
+
+	/**
 	 * ACT-CLINEMM-BJCC-07-C1 (W4) — SUPERSEDED PROVISIONAL COMPLETION ROWS.
 	 *
 	 * ONE logical task completion may legitimately produce SEVERAL provisional
@@ -2135,6 +2261,16 @@ export class SdkSessionEventCoordinator {
 	 *   for LOGGING CONTEXT only.
 	 */
 	private promoteCompletionAuthorityMarker(event: CoreSessionEvent): void {
+		// ACT-CLINEMM-EAC-07-C1-CONTINUATION-02 (W1): THE COMMIT SEAM.
+		//
+		// This method is the single publication seam a SUCCESSFUL completion
+		// commit traverses (the immediate Site-A commit and the deferred
+		// reevaluation commit both end here). Recording the durable `committed`
+		// provenance here therefore observes the authority's OWN commit — it can
+		// never fire on a hold, and it names the proposal by its own tool-call
+		// identity. The record is written whether or not a presentation row is
+		// pending, because the COMMIT is the authority the record conserves.
+		this.recordCompletionAuthorityProvenance("committed")
 		const published = this.pendingCompletionAuthorityRow
 		if (!published) {
 			// No completion row was published for this turn. Either the
@@ -3598,6 +3734,7 @@ export class SdkSessionEventCoordinator {
 			// trigger (e.g. the upcoming `agent_turn_done`) will
 			// re-evaluate. Reuses the existing marker shape so the
 			// existing reevaluation path covers Elm holds too.
+			this.recordCompletionAuthorityProvenance("held", "elm_authority_hold")
 			this.deferredCompletionBarrier = {
 				sessionId: activeSession.sessionId,
 				taskId: this.options.getTask?.()?.taskId,
@@ -3629,6 +3766,7 @@ export class SdkSessionEventCoordinator {
 			Logger.warn(
 				`[SdkController] Elm completion-authority authorized the deferred C10 commit for session ${activeSession.sessionId} but an unresolved containment failure is known at the commit boundary (jobs=${unresolvedContainmentFailuresAtCommit.join(",")}); holding the deferred completion (CFC10AR01 revalidation)`,
 			)
+			this.recordCompletionAuthorityProvenance("held", "containment_failure_at_commit")
 			this.deferredCompletionBarrier = {
 				sessionId: activeSession.sessionId,
 				taskId: this.options.getTask?.()?.taskId,
@@ -5448,6 +5586,16 @@ export class SdkSessionEventCoordinator {
 				//     keeps using the row actually published, unchanged.
 				const hasCompletionResult = result.messages.some((m) => m.say === "completion_result")
 				if (hasCompletionResult) {
+					// ACT-CLINEMM-EAC-07-C1-CONTINUATION-02 (W1): capture the ACTUAL
+					// completion tool-call identity at the seam where it is present.
+					// The completion `content_end` event carries `toolCallId`; a `done`
+					// retag does not, and `observeCompletionProposal(undefined)` is a
+					// deliberate no-op so an ordinary turn end never invents a proposal.
+					const observedCompletionToolCallId = (event.payload as { event?: { toolCallId?: unknown } } | undefined)
+						?.event?.toolCallId
+					if (typeof observedCompletionToolCallId === "string") {
+						this.observeCompletionProposal(observedCompletionToolCallId)
+					}
 					const ownedJobIds = this.options.messageTranslatorState.getLaunchedBackgroundJobIds()
 					if (this.options.hasActiveNotify) {
 						// ACT-CLINEMM-BACKGROUND-COMMAND-COMPLETION-OWNERSHIP-CORRELATION01:
@@ -6094,6 +6242,7 @@ export class SdkSessionEventCoordinator {
 									_bcbPreviousMarker.taskId === _bcbCurrentTaskId &&
 									_bcbPreviousMarker.epoch === _bcbCurrentEpoch
 								const preservedReason = _bcbSameIdentity ? _bcbPreviousMarker.reason : undefined
+								this.recordCompletionAuthorityProvenance("held", preservedReason ?? "bcb_hold")
 								this.deferredCompletionBarrier = {
 									sessionId: _bcbCurrentSessionId,
 									taskId: _bcbCurrentTaskId,
@@ -6624,6 +6773,7 @@ export class SdkSessionEventCoordinator {
 									// reevaluateDeferredCompletionBarrier() path - already
 									// wired through SdkController - transparently extends
 									// to Elm holds. Reuses the existing path per ACT §7 OPTION 1.
+									this.recordCompletionAuthorityProvenance("held", "elm_authority_hold")
 									this.deferredCompletionBarrier = {
 										sessionId: activeSession.sessionId,
 										taskId: this.options.getTask?.()?.taskId,
@@ -6695,6 +6845,10 @@ export class SdkSessionEventCoordinator {
 									Logger.warn(
 										`[SdkController] Elm completion-authority authorized the C10 commit for session ${activeSession.sessionId} but an unrecoverable settled observation is known at the commit boundary (jobs=${unrecoverableSettledAtCommit.join(",")}); holding the completion (HOTS-01-C01 revalidation)`,
 									)
+									this.recordCompletionAuthorityProvenance(
+										"held",
+										"unrecoverable_settled_observation_at_commit",
+									)
 									this.deferredCompletionBarrier = {
 										sessionId: activeSession.sessionId,
 										taskId: this.options.getTask?.()?.taskId,
@@ -6707,6 +6861,7 @@ export class SdkSessionEventCoordinator {
 									Logger.warn(
 										`[SdkController] Elm completion-authority authorized the C10 commit for session ${activeSession.sessionId} but an unresolved containment failure is known at the commit boundary (jobs=${unresolvedContainmentFailuresAtCommit.join(",")}); holding the completion (CFC10AR01 revalidation)`,
 									)
+									this.recordCompletionAuthorityProvenance("held", "containment_failure_at_commit")
 									this.deferredCompletionBarrier = {
 										sessionId: activeSession.sessionId,
 										taskId: this.options.getTask?.()?.taskId,

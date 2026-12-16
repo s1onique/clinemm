@@ -3,6 +3,8 @@ import type {
 	ClineCoreStartInput,
 	CompareCheckpointInput,
 	CompareCheckpointResult,
+	CompletionProvenance,
+	CompletionProvenanceWriteResult,
 	CoreSessionEvent,
 	HookEventPayload,
 	PendingPromptCountRead,
@@ -152,6 +154,17 @@ export interface SdkSessionHost {
 	 * surface the live runtime MUST omit this method.
 	 */
 	executionStagnationDecisionSnapshot?(sessionId: string | undefined): ExecutionStagnationDecisionSnapshot | undefined
+	/**
+	 * ACT-CLINEMM-EAC-07-C1-CONTINUATION-02 (W1): the durable completion-authority
+	 * provenance write. Purpose-bound: the caller is the completion coordinator's
+	 * own hold/commit observation, and the record it passes names ONE completion
+	 * proposal by its own tool-call identity.
+	 *
+	 * Optional, exactly like `runtimeSnapshot?()`: a host that cannot make the
+	 * decision durable MUST omit this method, so the coordinator records nothing
+	 * rather than fabricating a durable success.
+	 */
+	recordCompletionProvenance?(provenance: CompletionProvenance): Promise<CompletionProvenanceWriteResult>
 	/**
 	 * ACT-CLINEMM-P0-COMPLETION-CONTINUATION-CONTROL-AUTHORITY01-CORRECTION06-ELM-PRODUCTION-WIRING:
 	 * Synchronous accessor for the names of the tools the runtime

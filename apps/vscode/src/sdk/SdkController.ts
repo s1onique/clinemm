@@ -3666,6 +3666,25 @@ export class Controller {
 			setTurnPhase: (phase, anchorTs, writerId) =>
 				this.turnStateTracker.setWithWriter(phase, anchorTs, this.writerIdentity(writerId ?? "unknown-legacy-writer")),
 			getTurnPhase: () => this.turnStateTracker.currentPhase,
+			// ACT-CLINEMM-EAC-07-C1-CONTINUATION-02 (W1): CONNECT the coordinator's
+			// own completion-authority decision to the production durable recorder.
+			//
+			// The coordinator OBSERVES a hold (the marker it registers) or a commit
+			// (the promotion it performs) and asks the ACTIVE session host to make
+			// that decision durable. This is the smallest typed integration: the
+			// coordinator does NOT depend on the whole controller — only on this
+			// purpose-bound callback — and the recorder observes authority decisions
+			// without creating them.
+			recordCompletionProvenance: (provenance) => {
+				const sdkHost = this.sessions?.getActiveSession()?.sdkHost
+				const recorder = sdkHost?.recordCompletionProvenance?.bind(sdkHost)
+				if (!recorder) {
+					// A host that cannot make the decision durable must SAY SO — never
+					// report a fabricated durable success.
+					return Promise.resolve({ kind: "unsupported", reason: "host_record_completion_provenance_unavailable" })
+				}
+				return recorder(provenance)
+			},
 			// ACT-CLINEMM-P0-POST-TERMINAL-WORKING-CANCEL-REPRO01-CORRECTION01-PROMPT-ORIGIN01
 			// / B2PO01: the writer identity of the CURRENTLY COMMITTED phase.
 			//
