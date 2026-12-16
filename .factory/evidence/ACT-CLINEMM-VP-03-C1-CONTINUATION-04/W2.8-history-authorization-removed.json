@@ -1,0 +1,41 @@
+{
+  "phase": "restore",
+  "mutation": "authorization-removed",
+  "pid": 78031,
+  "sourceHead": "b3273011cfcb8905138a76dce0ccb17661cae985",
+  "sessionId": "vp03c4-restoration",
+  "workspaceRoot": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-eyKoMa/vp03c4-runtime-D63lNR/run/subject",
+  "trust": true,
+  "workspaceMode": "available",
+  "failure": "TWLProductExecutableObligationProvisioningError: [twl-executable-obligation-provisioning] the operator authorized executable qualification and this activation cannot provision it: the capability selection names \"arithmetic-behavior\", which is not a host catalog identity, so the trusted set cannot be authorized",
+  "operatorStore": {
+    "mutation": "authorization-removed",
+    "authorizations": 0
+  },
+  "operatorSelection": [
+    "arithmetic-behavior",
+    "public-api-contract"
+  ],
+  "entry": "seam",
+  "seamEquivalence": {
+    "entry": "seam",
+    "productStartAvailable": true,
+    "identicalSeamFunction": true,
+    "seamName": "prepareStartSessionInput",
+    "hostSeamName": "prepareStartSessionInput"
+  },
+  "executionStarts": [],
+  "executionStartCount": 0,
+  "durableSnapshot": {
+    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-eyKoMa/vp03c4-runtime-D63lNR/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
+    "sha256": "c37325bbdf7b59290b0316ab1daf5a1e6940f004a0102eff22e6d5a500f6c43e"
+  },
+  "bindingAttached": false,
+  "restored": null,
+  "mandatoryExecutable": [],
+  "executionStartsDuringRequest": 0,
+  "qualificationStartsDuringGate": 0,
+  "completionAuthorizedAfterGate": false,
+  "qualifiedCompletionAuthorized": false,
+  "completionOutcomeKind": null
+}

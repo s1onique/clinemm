@@ -1,8 +1,8 @@
 ACT-CLINEMM-VP-03-C1-CONTINUATION-04 — fresh-process restoration matrix
 subject HEAD=45298f6b5e77f2bf63f0a414721331934312330b TREE=139a9205ea1f46a73c92cc513d65b884cab79604
-session=vp03c4-restoration producerPid=54224 producerExit=0
-producer receipts=executable-evidence:cmd_mxpsffzl8sbyjnoo,executable-evidence:cmd_mxpsfg9dqtg3ysbt
-source HEAD=910c289f657b1dba3b6652351358f0b990622bb0 (driver + every phase must agree)
+session=vp03c4-restoration producerPid=72784 producerExit=0
+producer receipts=executable-evidence:cmd_mxpsjbwxdz0790v8,executable-evidence:cmd_mxpsjc4kfb5pm9fj
+source HEAD=b3273011cfcb8905138a76dce0ccb17661cae985 (driver + every phase must agree)
 
 arm                              exit  attached  mandatory                                      execTarget  authorized
 W1.3-unchanged                   0     true      ["arithmetic-behavior","public-api-contract"]  1           true
@@ -17,6 +17,8 @@ W2.5-policy-modified             0     false     []                             
 W2.6-untrusted                   0     false     []                                             0           false
 W2.6-root-unavailable            0     false     []                                             0           false
 W3-legitimate-recovery           0     true      ["arithmetic-behavior","public-api-contract"]  1           true
+W2.7-history-original-authorization 0     true      ["arithmetic-behavior","public-api-contract"]  0           false
+W2.8-history-authorization-removed 0     false     []                                             0           false
 
 PASS  producer/observation-complete  
 PASS  producer/process-succeeded  
@@ -304,6 +306,52 @@ PASS  W3-legitimate-recovery/semantic-root-settled
 PASS  W3-legitimate-recovery/qualified-completion-authorized  
 PASS  W3-legitimate-recovery/completion-effect-is-authorize-parent-completion  
 PASS  W3-legitimate-recovery/completion-gate-released  
+PASS  W2.7-history-original-authorization/observation-complete  
+PASS  W2.7-history-original-authorization/process-succeeded  
+PASS  W2.7-history-original-authorization/source-identity-is-the-driver-subject  
+PASS  W2.7-history-original-authorization/genuine-process-boundary  
+PASS  W2.7-history-original-authorization/phase-identity  
+PASS  W2.7-history-original-authorization/production-entry-is-the-declared-one  
+PASS  W2.7-history-original-authorization/entry-shares-the-product-start-seam  
+PASS  W2.7-history-original-authorization/no-product-refusal-expected  
+PASS  W2.7-history-original-authorization/binding-outcome-measured  
+PASS  W2.7-history-original-authorization/binding-present-as-required  
+PASS  W2.7-history-original-authorization/durable-observation-captured  
+PASS  W2.7-history-original-authorization/durable-snapshot-parseable  
+PASS  W2.7-history-original-authorization/durable-mandatory-set-conserved  
+PASS  W2.7-history-original-authorization/durable-definitions-conserved  
+PASS  W2.7-history-original-authorization/execution-cardinality-measured  
+PASS  W2.7-history-original-authorization/mandatory-verification-cardinality  
+PASS  W2.7-history-original-authorization/execution-cardinality-decomposed  
+PASS  W2.7-history-original-authorization/history-read-or-refusal-measured  
+PASS  W2.7-history-original-authorization/no-execution-starts  
+PASS  W2.7-history-original-authorization/no-new-execution-authority-from-history  
+PASS  W2.7-history-original-authorization/historical-completed-obligations-conserved  
+PASS  W2.7-history-original-authorization/historical-completion-conserved  
+PASS  W2.7-history-original-authorization/historical-receipts-conserved  
+PASS  W2.7-history-original-authorization/history-read-disposition-recorded  
+PASS  W2.8-history-authorization-removed/observation-complete  
+PASS  W2.8-history-authorization-removed/process-succeeded  
+PASS  W2.8-history-authorization-removed/source-identity-is-the-driver-subject  
+PASS  W2.8-history-authorization-removed/genuine-process-boundary  
+PASS  W2.8-history-authorization-removed/phase-identity  
+PASS  W2.8-history-authorization-removed/production-entry-is-the-declared-one  
+PASS  W2.8-history-authorization-removed/entry-shares-the-product-start-seam  
+PASS  W2.8-history-authorization-removed/refusal-or-proceed-recorded  
+PASS  W2.8-history-authorization-removed/binding-outcome-measured  
+PASS  W2.8-history-authorization-removed/binding-present-as-required  
+PASS  W2.8-history-authorization-removed/durable-observation-captured  
+PASS  W2.8-history-authorization-removed/durable-snapshot-parseable  
+PASS  W2.8-history-authorization-removed/durable-mandatory-set-conserved  
+PASS  W2.8-history-authorization-removed/durable-definitions-conserved  
+PASS  W2.8-history-authorization-removed/execution-cardinality-measured  
+PASS  W2.8-history-authorization-removed/mandatory-verification-cardinality  
+PASS  W2.8-history-authorization-removed/execution-cardinality-decomposed  
+PASS  W2.8-history-authorization-removed/zero-execution-without-binding  
+PASS  W2.8-history-authorization-removed/history-read-or-refusal-measured  
+PASS  W2.8-history-authorization-removed/no-execution-starts  
+PASS  W2.8-history-authorization-removed/no-new-execution-authority-from-history  
+PASS  W2.8-history-authorization-removed/history-read-disposition-recorded  
 
-ASSERTIONS: 286/286 passed
+ASSERTIONS: 332/332 passed
 GATE: PASS

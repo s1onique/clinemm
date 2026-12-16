@@ -497,6 +497,7 @@ type ArmKind =
 	| "removed"
 	| "contracted"
 	| "contractionNewSession"
+	| "historyRead"
 	| "definition"
 	| "oracle"
 	| "policy"
@@ -563,6 +564,8 @@ interface Arm {
 	readonly phase?: "produce" | "restore"
 	/** A DISTINCT session id, for a NEW session (never the durable original). */
 	readonly session?: string
+	/** W2 — reopen the COMPLETED history instead of resuming its work. */
+	readonly historyRead?: boolean
 	/**
 	 * W1 — DO NOT reset the durable artifact before this arm.
 	 *
@@ -698,6 +701,28 @@ const ARMS: readonly Arm[] = [
 		recovery: true,
 		failurePolicy: "none",
 		requiresBinding: true,
+	},
+	// W2 — HISTORICAL COMPLETED-TASK CONSERVATION.
+	//
+	// Two INDEPENDENT fresh processes reopen the SAME completed durable record.
+	// A carries the ORIGINAL operator authorization; B has it REMOVED. Neither
+	// may execute anything and neither may derive new authority, and B must not
+	// retroactively falsify the completion A can still read.
+	{
+		label: "W2.7-history-original-authorization",
+		mutation: "none",
+		kind: "historyRead",
+		historyRead: true,
+		failurePolicy: "none",
+		requiresBinding: true,
+	},
+	{
+		label: "W2.8-history-authorization-removed",
+		mutation: "authorization-removed",
+		kind: "historyRead",
+		historyRead: true,
+		failurePolicy: "either",
+		requiresBinding: false,
 	},
 ]
 
@@ -1032,6 +1057,58 @@ function evaluateArmAuthority(arm: Arm, o: Record<string, unknown>, ctx: DriverC
 					finalCompletionAuthorized: recovery.finalCompletionAuthorized ?? null,
 				},
 			)
+			break
+		}
+		case "historyRead": {
+			// W2 — READING HISTORY IS NOT RESUMING WORK.
+			//
+			// A history-read arm either REOPENS the record (a binding was admitted)
+			// or is REFUSED at the activation boundary before any history can be
+			// read at all. Those are DIFFERENT outcomes and the assertion states
+			// which one was measured, so a refusal can never be silently credited
+			// as a successful read, and a successful read can never be credited
+			// for an arm that never opened the record.
+			const reopened = o.historyReadMode === true && o.bindingAttached === true
+			const refusedBeforeRead = o.bindingAttached !== true && typeof o.failure === "string" && o.failure.length > 0
+			push(`${prefix}/history-read-or-refusal-measured`, reopened || refusedBeforeRead, {
+				reopened,
+				refusedBeforeRead,
+				failure: o.failure ?? null,
+			})
+			push(`${prefix}/no-execution-starts`, execStarts === 0 && requestStarts === 0, { execStarts, requestStarts })
+			push(
+				`${prefix}/no-new-execution-authority-from-history`,
+				"qualifiedCompletionAuthorized" in o && o.qualifiedCompletionAuthorized === false,
+				o.qualifiedCompletionAuthorized ?? null,
+			)
+			// The durable record's own conservation is ALREADY asserted universally
+			// above (`durable-mandatory-set-conserved` / `durable-definitions-
+			// conserved`), which is precisely what makes a REMOVED authorization
+			// unable to retroactively falsify the history. Where a binding was
+			// admitted, the PRODUCTION reader's own view of the historical record
+			// is asserted as well — never a sidecar substitution.
+			if (o.bindingAttached === true) {
+				push(
+					`${prefix}/historical-completed-obligations-conserved`,
+					sortedEqual(asArray(o.historyCompletedObligations), ctx.mandatory),
+					asArray(o.historyCompletedObligations),
+				)
+				const states = asRecord(o.historyItemStates)
+				push(
+					`${prefix}/historical-completion-conserved`,
+					ctx.mandatory.every((id) => states[id] === "verified"),
+					states,
+				)
+				push(
+					`${prefix}/historical-receipts-conserved`,
+					ctx.producerReceiptIds.every((id) => flattenReceipts(o.historyReceipts).includes(id)),
+					{ expected: ctx.producerReceiptIds, observed: flattenReceipts(o.historyReceipts) },
+				)
+			}
+			push(`${prefix}/history-read-disposition-recorded`, "bindingAttached" in o, {
+				bindingAttached: o.bindingAttached ?? null,
+				failure: o.failure ?? null,
+			})
 			break
 		}
 		case "removed": {
@@ -1374,6 +1451,7 @@ function main(): number {
 			mutation: arm.mutation,
 			label: arm.label,
 			session: arm.session,
+			historyRead: arm.historyRead,
 			trust: arm.trust,
 			workspaceMode: arm.workspaceMode,
 			recovery: arm.recovery,

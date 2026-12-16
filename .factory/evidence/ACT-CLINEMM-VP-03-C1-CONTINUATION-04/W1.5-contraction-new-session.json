@@ -1,10 +1,10 @@
 {
   "phase": "produce",
   "mutation": "mandatory-contracted",
-  "pid": 56464,
-  "sourceHead": "910c289f657b1dba3b6652351358f0b990622bb0",
+  "pid": 74703,
+  "sourceHead": "b3273011cfcb8905138a76dce0ccb17661cae985",
   "sessionId": "vp03c4-contraction-smaller",
-  "workspaceRoot": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-SqoQoC/vp03c4-runtime-VkUiLb/run/subject",
+  "workspaceRoot": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-eyKoMa/vp03c4-runtime-D63lNR/run/subject",
   "trust": true,
   "workspaceMode": "available",
   "failure": null,
@@ -17,7 +17,7 @@
     "approvedPredicates": [
       "arithmetic-behavior"
     ],
-    "store": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-SqoQoC/vp03c4-runtime-VkUiLb/run/operator-store/authorizations.json"
+    "store": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-eyKoMa/vp03c4-runtime-D63lNR/run/operator-store/authorizations.json"
   },
   "operatorSelection": [
     "arithmetic-behavior"
@@ -93,13 +93,13 @@
       "verification": {
         "verdict": "verified",
         "cause": "executed_check",
-        "receiptId": "executable-evidence:cmd_mxpsftag3no19pys"
+        "receiptId": "executable-evidence:cmd_mxpsjojyvoj017h3"
       }
     }
   },
   "producerReceipts": {
     "arithmetic-behavior": [
-      "executable-evidence:cmd_mxpsftag3no19pys"
+      "executable-evidence:cmd_mxpsjojyvoj017h3"
     ]
   },
   "producerItemStates": {
@@ -131,8 +131,8 @@
   ],
   "executionStartCount": 2,
   "durableSnapshot": {
-    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-SqoQoC/vp03c4-runtime-VkUiLb/run/home/.cline/data/sessions/vp03c4-contraction-smaller.work-ledger.json",
-    "sha256": "d453539737891fd5519a120c4f84ac463ca978a3e6afc11e4b234d4b6e4e819c"
+    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-eyKoMa/vp03c4-runtime-D63lNR/run/home/.cline/data/sessions/vp03c4-contraction-smaller.work-ledger.json",
+    "sha256": "1c8a35fcbf3f8e9db0c1069fbe8ad5903d9728de28d204770274309d4d3f785e"
   },
   "executionStartsDuringRequest": 0,
   "qualificationStartsDuringGate": 0,

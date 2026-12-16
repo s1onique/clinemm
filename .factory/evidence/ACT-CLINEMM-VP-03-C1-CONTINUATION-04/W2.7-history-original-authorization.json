@@ -1,0 +1,135 @@
+{
+  "phase": "restore",
+  "mutation": "none",
+  "pid": 77765,
+  "sourceHead": "b3273011cfcb8905138a76dce0ccb17661cae985",
+  "sessionId": "vp03c4-restoration",
+  "workspaceRoot": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-eyKoMa/vp03c4-runtime-D63lNR/run/subject",
+  "trust": true,
+  "workspaceMode": "available",
+  "failure": null,
+  "operatorStore": {
+    "mutation": "none",
+    "authorizations": 1
+  },
+  "operatorSelection": [
+    "arithmetic-behavior",
+    "public-api-contract"
+  ],
+  "entry": "seam",
+  "seamEquivalence": {
+    "entry": "seam",
+    "productStartAvailable": true,
+    "identicalSeamFunction": true,
+    "seamName": "prepareStartSessionInput",
+    "hostSeamName": "prepareStartSessionInput"
+  },
+  "bindingAttached": true,
+  "restored": true,
+  "mandatoryExecutable": [
+    "arithmetic-behavior",
+    "public-api-contract"
+  ],
+  "itemStates": {
+    "root": "in_progress",
+    "arithmetic-behavior": "verified",
+    "public-api-contract": "verified"
+  },
+  "historicalReceipts": {
+    "arithmetic-behavior": [
+      "executable-evidence:cmd_mxpsjbwxdz0790v8"
+    ],
+    "public-api-contract": [
+      "executable-evidence:cmd_mxpsjc4kfb5pm9fj"
+    ]
+  },
+  "qualificationRequirement": "executable_qualification_required",
+  "restoredItemStates": {
+    "root": "in_progress",
+    "arithmetic-behavior": "verified",
+    "public-api-contract": "verified"
+  },
+  "restoredReceipts": {
+    "arithmetic-behavior": [
+      "executable-evidence:cmd_mxpsjbwxdz0790v8"
+    ],
+    "public-api-contract": [
+      "executable-evidence:cmd_mxpsjc4kfb5pm9fj"
+    ]
+  },
+  "restoredDurable": {
+    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-eyKoMa/vp03c4-runtime-D63lNR/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
+    "sha256": "c37325bbdf7b59290b0316ab1daf5a1e6940f004a0102eff22e6d5a500f6c43e"
+  },
+  "initialCompletionOutcomeKind": "not_persisted",
+  "initialCompletionEffectKind": null,
+  "initialCompletionAuthorized": false,
+  "mandatoryOutstanding": [
+    "root",
+    "arithmetic-behavior",
+    "public-api-contract"
+  ],
+  "verifiedCount": 2,
+  "attestedCount": 0,
+  "historyReadMode": true,
+  "historyItemStates": {
+    "root": "in_progress",
+    "arithmetic-behavior": "verified",
+    "public-api-contract": "verified"
+  },
+  "historyReceipts": {
+    "arithmetic-behavior": [
+      "executable-evidence:cmd_mxpsjbwxdz0790v8"
+    ],
+    "public-api-contract": [
+      "executable-evidence:cmd_mxpsjc4kfb5pm9fj"
+    ]
+  },
+  "historyCompletedObligations": [
+    "arithmetic-behavior",
+    "public-api-contract"
+  ],
+  "historyCompletionOutcomeKind": "not_persisted",
+  "historyCompletionEffectKind": null,
+  "historyVerifiedCount": 2,
+  "historyAttestedCount": 0,
+  "historyMandatoryOutstanding": [
+    "root",
+    "arithmetic-behavior",
+    "public-api-contract"
+  ],
+  "qualifiedCompletionAuthorized": false,
+  "completionOutcomeKind": null,
+  "completionEffectKind": null,
+  "executionStartsDuringRequest": 0,
+  "restoreRequestPopulation": 0,
+  "restoreRequestedPredicates": [],
+  "restoreItemStatesAfterRequest": {
+    "root": "in_progress",
+    "arithmetic-behavior": "verified",
+    "public-api-contract": "verified"
+  },
+  "restoreReceiptsAfterRequest": {
+    "arithmetic-behavior": [
+      "executable-evidence:cmd_mxpsjbwxdz0790v8"
+    ],
+    "public-api-contract": [
+      "executable-evidence:cmd_mxpsjc4kfb5pm9fj"
+    ]
+  },
+  "completionGateAfterRequest": null,
+  "qualificationStartsDuringGate": 0,
+  "completionGate": null,
+  "itemStatesAfterGate": {
+    "root": "in_progress",
+    "arithmetic-behavior": "verified",
+    "public-api-contract": "verified"
+  },
+  "completionAuthorizedAfterGate": false,
+  "executionStarts": [],
+  "executionStartCount": 0,
+  "durableSnapshot": {
+    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-eyKoMa/vp03c4-runtime-D63lNR/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
+    "sha256": "90f63b2bc4897f71f2f837cdbc8c518f7442b8835ee7437c897def5df0ebeade"
+  }
+}

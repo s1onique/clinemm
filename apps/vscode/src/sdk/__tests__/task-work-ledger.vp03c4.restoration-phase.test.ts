@@ -330,6 +330,16 @@ const WORKSPACE_MODE = (process.env.VP03C4_WORKSPACE_MODE ?? "available") as
  * able to convert its refusal into a completion.
  */
 const RECOVERY_TAIL = process.env.VP03C4_RECOVERY === "1"
+/**
+ * W2 — REOPEN HISTORY INSTEAD OF RESUMING WORK.
+ *
+ * Reading a completed task's history and resuming its executable work are
+ * DISTINCT operations. In this mode the completion gate (which EXECUTES
+ * authorized qualification) and the verification-request boundary are both
+ * suppressed, so `executionStartCount` is a measured zero rather than an
+ * untested claim.
+ */
+const HISTORY_READ = process.env.VP03C4_HISTORY_READ === "1"
 
 /**
  * W1 — WHICH ENTRY THE SESSION IS STARTED THROUGH.
@@ -1006,60 +1016,111 @@ describe.skipIf(!PHASE_PRESENT)("VP-03-C1-CONT04 — fresh-process restoration p
 					observations.initialCompletionAuthorized = false
 				}
 
-				/* ---- THE ACTUAL COMPLETION GATE, and what it cost ---- */
-				{
-					const beforeGate = counter.starts.length
-					observations.completionGate = await taskWorkLedgerCompletionGate(SESSION_ID)
-					observations.qualificationStartsDuringGate = counter.starts.length - beforeGate
-					observations.itemStatesAfterGate = itemStates(SESSION_ID)
-					const afterGate = getTaskWorkLedgerBinding(SESSION_ID)
-					if (afterGate !== undefined) {
-						const decision = await afterGate.coordinator.evaluateCompletion()
-						observations.completionAuthorizedAfterGate =
-							decision.kind === "committed" && decision.effect.kind === "authorize_parent_completion"
+				/* W2 — READING HISTORY IS NOT RESUMING WORK.
+				 *
+				 * The completion gate below EXECUTES authorized qualification and
+				 * the request window starts a real manager. In history-read mode
+				 * NEITHER is invoked: the arm reopens the durable record through
+				 * the PRODUCTION binding and reports it. Nothing is executed, so
+				 * zero starts is measured rather than assumed.
+				 */
+				if (HISTORY_READ) {
+					observations.historyReadMode = true
+					observations.historyItemStates = itemStates(SESSION_ID)
+					observations.historyReceipts = receiptIdentities(SESSION_ID)
+					observations.historyCompletedObligations = committedExecutableObligations(SESSION_ID)
+					const historyBinding = getTaskWorkLedgerBinding(SESSION_ID)
+					if (historyBinding !== undefined) {
+						// The production completion DECISION over the historical record.
+						// Reading it is not resuming: `evaluateCompletion` is the pure
+						// decision over durable state and starts no manager.
+						const outcome = await historyBinding.coordinator.evaluateCompletion()
+						observations.historyCompletionOutcomeKind = outcome.kind
+						observations.historyCompletionEffectKind = outcome.kind === "committed" ? outcome.effect.kind : null
+						const projection = historyBinding.projection()
+						observations.historyVerifiedCount = projection.verifiedCount
+						observations.historyAttestedCount = projection.attestedCount
+						observations.historyMandatoryOutstanding = [...projection.mandatoryOutstanding].map(String)
 					} else {
-						observations.completionAuthorizedAfterGate = false
+						observations.historyCompletionOutcomeKind = null
+						observations.historyCompletionEffectKind = null
+						observations.historyVerifiedCount = null
+						observations.historyAttestedCount = null
+						observations.historyMandatoryOutstanding = []
 					}
-				}
-
-				/* ---- the ACTUAL verification request boundary (one predicate) ---- */
-				const mandatoryAfterRestore = observations.mandatoryExecutable as string[]
-				observations.restoreRequestPopulation = mandatoryAfterRestore.length
-				observations.restoreRequestedPredicates = mandatoryAfterRestore.slice(0, 1)
-				if (mandatoryAfterRestore.length > 0) {
-					const before = counter.starts.length
-					try {
-						observations.restoreVerificationRequest = await requestVerification(SESSION_ID, mandatoryAfterRestore[0])
-					} catch (error) {
-						observations.restoreVerificationRequest = {
-							threw: error instanceof Error ? error.message : String(error),
+					// NO NEW EXECUTION AUTHORITY FROM HISTORY.
+					observations.qualifiedCompletionAuthorized = false
+					observations.completionOutcomeKind = null
+					observations.completionEffectKind = null
+					observations.executionStartsDuringRequest = 0
+					observations.restoreRequestPopulation = 0
+					observations.restoreRequestedPredicates = []
+					observations.restoreItemStatesAfterRequest = observations.historyItemStates
+					observations.restoreReceiptsAfterRequest = observations.historyReceipts
+					observations.completionGateAfterRequest = null
+					observations.qualificationStartsDuringGate = 0
+					observations.completionGate = null
+					observations.itemStatesAfterGate = observations.historyItemStates
+					observations.completionAuthorizedAfterGate = false
+				} else {
+					/* ---- THE ACTUAL COMPLETION GATE, and what it cost ---- */
+					{
+						const beforeGate = counter.starts.length
+						observations.completionGate = await taskWorkLedgerCompletionGate(SESSION_ID)
+						observations.qualificationStartsDuringGate = counter.starts.length - beforeGate
+						observations.itemStatesAfterGate = itemStates(SESSION_ID)
+						const afterGate = getTaskWorkLedgerBinding(SESSION_ID)
+						if (afterGate !== undefined) {
+							const decision = await afterGate.coordinator.evaluateCompletion()
+							observations.completionAuthorizedAfterGate =
+								decision.kind === "committed" && decision.effect.kind === "authorize_parent_completion"
+						} else {
+							observations.completionAuthorizedAfterGate = false
 						}
 					}
-					observations.executionStartsDuringRequest = counter.starts.length - before
-					observations.restoreItemStatesAfterRequest = itemStates(SESSION_ID)
-					observations.restoreReceiptsAfterRequest = receiptIdentities(SESSION_ID)
-					observations.completionGateAfterRequest = await taskWorkLedgerCompletionGate(SESSION_ID)
-				} else {
-					// An arm that established no mandatory predicate population executed
-					// no mandatory verification. The count is MEASURED as zero, not left
-					// absent: an absent count is an incomplete observation.
-					observations.executionStartsDuringRequest = 0
-					observations.restoreItemStatesAfterRequest = itemStates(SESSION_ID)
-					observations.restoreReceiptsAfterRequest = receiptIdentities(SESSION_ID)
-					observations.completionGateAfterRequest = null
-				}
 
-				/* ---- THE RECOVERY TAIL (the positive journey) ---- */
-				if (RECOVERY_TAIL) {
-					observations.recovery = await recoveryTail(counter)
-					const recovery = observations.recovery as Record<string, unknown>
-					observations.qualifiedCompletionAuthorized = recovery.finalCompletionAuthorized === true
-					observations.completionOutcomeKind = recovery.finalCompletionOutcomeKind ?? null
-					observations.completionEffectKind = recovery.finalCompletionEffect ?? null
-				} else {
-					observations.qualifiedCompletionAuthorized = observations.completionAuthorizedAfterGate === true
-					observations.completionOutcomeKind = observations.initialCompletionOutcomeKind
-					observations.completionEffectKind = observations.initialCompletionEffectKind
+					/* ---- the ACTUAL verification request boundary (one predicate) ---- */
+					const mandatoryAfterRestore = observations.mandatoryExecutable as string[]
+					observations.restoreRequestPopulation = mandatoryAfterRestore.length
+					observations.restoreRequestedPredicates = mandatoryAfterRestore.slice(0, 1)
+					if (mandatoryAfterRestore.length > 0) {
+						const before = counter.starts.length
+						try {
+							observations.restoreVerificationRequest = await requestVerification(
+								SESSION_ID,
+								mandatoryAfterRestore[0],
+							)
+						} catch (error) {
+							observations.restoreVerificationRequest = {
+								threw: error instanceof Error ? error.message : String(error),
+							}
+						}
+						observations.executionStartsDuringRequest = counter.starts.length - before
+						observations.restoreItemStatesAfterRequest = itemStates(SESSION_ID)
+						observations.restoreReceiptsAfterRequest = receiptIdentities(SESSION_ID)
+						observations.completionGateAfterRequest = await taskWorkLedgerCompletionGate(SESSION_ID)
+					} else {
+						// An arm that established no mandatory predicate population executed
+						// no mandatory verification. The count is MEASURED as zero, not left
+						// absent: an absent count is an incomplete observation.
+						observations.executionStartsDuringRequest = 0
+						observations.restoreItemStatesAfterRequest = itemStates(SESSION_ID)
+						observations.restoreReceiptsAfterRequest = receiptIdentities(SESSION_ID)
+						observations.completionGateAfterRequest = null
+					}
+
+					/* ---- THE RECOVERY TAIL (the positive journey) ---- */
+					if (RECOVERY_TAIL) {
+						observations.recovery = await recoveryTail(counter)
+						const recovery = observations.recovery as Record<string, unknown>
+						observations.qualifiedCompletionAuthorized = recovery.finalCompletionAuthorized === true
+						observations.completionOutcomeKind = recovery.finalCompletionOutcomeKind ?? null
+						observations.completionEffectKind = recovery.finalCompletionEffect ?? null
+					} else {
+						observations.qualifiedCompletionAuthorized = observations.completionAuthorizedAfterGate === true
+						observations.completionOutcomeKind = observations.initialCompletionOutcomeKind
+						observations.completionEffectKind = observations.initialCompletionEffectKind
+					}
 				}
 			}
 		} catch (error) {

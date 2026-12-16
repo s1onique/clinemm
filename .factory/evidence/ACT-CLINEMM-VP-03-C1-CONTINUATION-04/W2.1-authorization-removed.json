@@ -1,10 +1,10 @@
 {
   "phase": "restore",
   "mutation": "authorization-removed",
-  "pid": 56225,
-  "sourceHead": "910c289f657b1dba3b6652351358f0b990622bb0",
+  "pid": 74443,
+  "sourceHead": "b3273011cfcb8905138a76dce0ccb17661cae985",
   "sessionId": "vp03c4-restoration",
-  "workspaceRoot": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-SqoQoC/vp03c4-runtime-VkUiLb/run/subject",
+  "workspaceRoot": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-eyKoMa/vp03c4-runtime-D63lNR/run/subject",
   "trust": true,
   "workspaceMode": "available",
   "failure": "TWLProductExecutableObligationProvisioningError: [twl-executable-obligation-provisioning] the operator authorized executable qualification and this activation cannot provision it: the capability selection names \"arithmetic-behavior\", which is not a host catalog identity, so the trusted set cannot be authorized",
@@ -27,8 +27,8 @@
   "executionStarts": [],
   "executionStartCount": 0,
   "durableSnapshot": {
-    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-SqoQoC/vp03c4-runtime-VkUiLb/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
-    "sha256": "62a824b577cbef3058898beb3ea2ebb19f3e7a2d3cb7b04829e4002dffa65c04"
+    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-eyKoMa/vp03c4-runtime-D63lNR/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
+    "sha256": "c37325bbdf7b59290b0316ab1daf5a1e6940f004a0102eff22e6d5a500f6c43e"
   },
   "bindingAttached": false,
   "restored": null,
