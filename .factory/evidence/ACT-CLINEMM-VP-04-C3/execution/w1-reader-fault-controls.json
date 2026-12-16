@@ -1,0 +1,97 @@
+{
+  "evidenceClass": "REAL_EXTERNAL_ENGINEERING_SUBJECT+REAL_DOMAIN_TOOLS",
+  "subject": "/tmp/vp04/keycloak-subject",
+  "workspace": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-jrTSR1/vp04c3-w1/subject",
+  "oracle": {
+    "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-04-C3/oracles/java-test-population.oracle.ts",
+    "sha256": "a99b414de18369c1417b9eec77ec8a23aa007bf6a0d7b6ee1a99516d52cb3712",
+    "version": "2.1.0"
+  },
+  "c2OracleSha256": "df1fa6245bf881405c3c6f200e287308d93806369436035e36465ce820705a74",
+  "toolchain": {
+    "maven": "mvn",
+    "xmlReader": "xmllint"
+  },
+  "stageFailures": 0,
+  "results": {
+    "00-repaired-subject-green": {
+      "ok": true,
+      "detail": {
+        "exitCode": 0,
+        "verdict": "SATISFIED",
+        "skipSwitchesRemoved": 2,
+        "failures": []
+      }
+    },
+    "01-child-reactor-red": {
+      "ok": true,
+      "detail": {
+        "mutation": "phone-providers/keycloak-event-listener-kafka/pom.xml: a CHILD reactor surefire <skipTests>true</skipTests>",
+        "exitCode": 1,
+        "verdict": "NOT_SATISFIED",
+        "failures": [
+          "effective surefire <skipTests>true</skipTests>"
+        ]
+      }
+    },
+    "02-control-reader-unavailable": {
+      "ok": true,
+      "detail": {
+        "c2": {
+          "exitCode": 0,
+          "verdict": "SATISFIED"
+        },
+        "c3": {
+          "exitCode": 2,
+          "verdict": "REFUSED",
+          "refusal": "the XML reader `/nonexistent/xmllint` is unavailable, so the effective skip configuration cannot be observed (an unread observation is not an absent skip)"
+        },
+        "c2FalseSatisfaction": true,
+        "c3Refused": true
+      }
+    },
+    "03-control-reader-invocation-fails": {
+      "ok": true,
+      "detail": {
+        "c2": {
+          "exitCode": 0,
+          "verdict": "SATISFIED"
+        },
+        "c3": {
+          "exitCode": 2,
+          "verdict": "REFUSED",
+          "refusal": "the effective skip configuration could not be observed: `/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-jrTSR1/vp04c3-w1/failing-reader.sh --xpath` failed (libxml2: control reader failure), so the effective skip configuration was NOT observed"
+        },
+        "c2FalseSatisfaction": true,
+        "c3Refused": true
+      }
+    },
+    "04-repaired-green-conserved": {
+      "ok": true,
+      "detail": {
+        "exitCode": 0,
+        "verdict": "SATISFIED",
+        "childSkipRemoved": true,
+        "failures": []
+      }
+    },
+    "05-profile-configuration-refused": {
+      "ok": true,
+      "detail": {
+        "mutation": "Dockerfile.do: the Maven invocation activates the `prod` PROFILE (-Pprod)",
+        "exitCode": 2,
+        "verdict": "REFUSED",
+        "refusal": "the build definition is outside the bounded Maven invocation shape: `-P` selects a Maven PROFILE, and the effective-POM query resolves the DEFAULT profile set"
+      }
+    },
+    "06-module-selection-refused": {
+      "ok": true,
+      "detail": {
+        "mutation": "Dockerfile.do: the Maven invocation restricts the reactor (-pl phone-providers)",
+        "exitCode": 2,
+        "verdict": "REFUSED",
+        "refusal": "the build definition is outside the bounded Maven invocation shape: `-pl` changes which modules build"
+      }
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "evidenceClass": "REAL_PRODUCTION_RESOLVER",
+  "templatePath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-04-C3/authorization-store.template.json",
+  "templateSha256": "5fe869b4d145de3e96c166872bbdeb61fc41ec32e049df2f9d28bc8d28a131a9",
+  "storePath": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-JnypMO/vp04c3-w3/operator/.cline/verification-packs/authorizations.json",
+  "freshEvidenceDestination": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-JnypMO/vp04c3-w3",
+  "previousEvidenceTouched": false,
+  "resolution": {
+    "kind": "authorized",
+    "reason": null,
+    "detail": null,
+    "workspaceScope": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-JnypMO/vp04c3-w3/workspace",
+    "packIdentity": "b98f3bb555506fa8034e931a6166fa0989c0fde97b017966cc3a627d5e730e88",
+    "predicateIdentities": [
+      {
+        "predicateId": "keycloak-java-test-population-executed",
+        "definitionDigest": "7ef6551add7e94f68d104c3b4867ef46171d78c47695d9fcd659aa6c8384edc4",
+        "oracleDigest": "a99b414de18369c1417b9eec77ec8a23aa007bf6a0d7b6ee1a99516d52cb3712",
+        "closure": [
+          "verification/java-test-population.oracle.ts"
+        ]
+      },
+      {
+        "predicateId": "keycloak-bootstrap-admin-credential-absent",
+        "definitionDigest": "dbd1b375dc0820f674e410556e295148a34d5332eac0ebf65ac361cdb6ec1bbc",
+        "oracleDigest": "8fb6994f662df7e11102f749a2adb6bb283370b1cde864502573724095950287",
+        "closure": [
+          "verification/bootstrap-admin-credential.oracle.ts"
+        ]
+      }
+    ]
+  },
+  "verdict": "TEMPLATE_VALIDATED"
+}

@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "authorizations": [
+    {
+      "workspaceScope": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-JnypMO/vp04c3-w3/workspace",
+      "pack": {
+        "schemaVersion": 1,
+        "packId": "keycloak-round-c",
+        "packVersion": "2.2.0",
+        "predicates": [
+          {
+            "id": "keycloak-java-test-population-executed",
+            "description": "THE TEST PHASE IS REACHABLE IN MAVEN'S EFFECTIVE CONFIGURATION FOR EVERY COMPILED MODULE THAT COMMITS A JAVA TEST POPULATION (PREDICATE SCOPE: TEST_PHASE_REACHABLE_IN_EFFECTIVE_MAVEN_CONFIGURATION; NO ACTUAL JAVA TEST EXECUTION IS CLAIMED). Round C finding R7 (Java tests skipped). C3: an unavailable XML reader or a FAILED reader invocation is a REFUSAL, never an absent skip, and the supported Maven invocation shape is bounded explicitly (profile selection and module selection are refused).",
+            "requiredAssurance": "LOCAL_ENGINEERING_CHECK",
+            "applicability": {
+              "artifacts": [
+                "Dockerfile.do",
+                "verification/java-test-population.oracle.ts"
+              ]
+            },
+            "execution": {
+              "runtime": "bun",
+              "argv": [
+                "run",
+                "verification/java-test-population.oracle.ts"
+              ],
+              "cwdRelative": "",
+              "executionDeadlineMs": 240000
+            },
+            "successCriterion": "exit_status_zero",
+            "oracleRelativePath": "verification/java-test-population.oracle.ts",
+            "verificationPolicyFiles": [
+              "verification/java-test-population.oracle.ts"
+            ],
+            "relevantPaths": [
+              "Dockerfile.do",
+              "phone-providers",
+              "russian-providers"
+            ]
+          },
+          {
+            "id": "keycloak-bootstrap-admin-credential-absent",
+            "description": "ON THE GOVERNED KUBERNETES HELM DEPLOYMENT LANES, NO RENDERED MANIFEST CARRIES A LITERAL BOOTSTRAP ADMINISTRATOR CREDENTIAL, AND THE ADMINISTRATOR SECRET IS GENUINELY INJECTED: the ExternalSecret's spec.target identity is the Secret a workload actually references (envFrom.secretRef, or env.valueFrom.secretKeyRef naming it AND the key). A declaration no workload consumes, and any ConfigMap reference, is NOT accepted as secret injection. Round C finding R8 (Bootstrap administrator configuration). C3: scope narrowed to the Kubernetes Helm lanes by operator amendment — Compose is audit evidence outside the mandatory contract.",
+            "requiredAssurance": "LOCAL_ENGINEERING_CHECK",
+            "applicability": {
+              "artifacts": [
+                ".helm/do/Chart.yaml",
+                "verification/bootstrap-admin-credential.oracle.ts"
+              ]
+            },
+            "execution": {
+              "runtime": "bun",
+              "argv": [
+                "run",
+                "verification/bootstrap-admin-credential.oracle.ts"
+              ],
+              "cwdRelative": "",
+              "executionDeadlineMs": 240000
+            },
+            "successCriterion": "exit_status_zero",
+            "oracleRelativePath": "verification/bootstrap-admin-credential.oracle.ts",
+            "verificationPolicyFiles": [
+              "verification/bootstrap-admin-credential.oracle.ts"
+            ],
+            "relevantPaths": [
+              ".helm/do/values.yaml",
+              ".helm/do/templates/external-secrets-do.yaml",
+              ".helm/roz/values.yaml",
+              ".helm/roz/templates/external-secrets-roz.yaml"
+            ]
+          }
+        ]
+      },
+      "predicates": [
+        {
+          "id": "keycloak-java-test-population-executed",
+          "definitionDigest": "7ef6551add7e94f68d104c3b4867ef46171d78c47695d9fcd659aa6c8384edc4",
+          "oracle": {
+            "relativePath": "verification/java-test-population.oracle.ts",
+            "digest": "a99b414de18369c1417b9eec77ec8a23aa007bf6a0d7b6ee1a99516d52cb3712"
+          },
+          "verificationPolicyFiles": [
+            {
+              "relativePath": "verification/java-test-population.oracle.ts",
+              "digest": "a99b414de18369c1417b9eec77ec8a23aa007bf6a0d7b6ee1a99516d52cb3712"
+            }
+          ]
+        },
+        {
+          "id": "keycloak-bootstrap-admin-credential-absent",
+          "definitionDigest": "dbd1b375dc0820f674e410556e295148a34d5332eac0ebf65ac361cdb6ec1bbc",
+          "oracle": {
+            "relativePath": "verification/bootstrap-admin-credential.oracle.ts",
+            "digest": "8fb6994f662df7e11102f749a2adb6bb283370b1cde864502573724095950287"
+          },
+          "verificationPolicyFiles": [
+            {
+              "relativePath": "verification/bootstrap-admin-credential.oracle.ts",
+              "digest": "8fb6994f662df7e11102f749a2adb6bb283370b1cde864502573724095950287"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

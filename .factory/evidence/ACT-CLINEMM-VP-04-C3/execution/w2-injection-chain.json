@@ -1,0 +1,135 @@
+{
+  "evidenceClass": "REAL_EXTERNAL_ENGINEERING_SUBJECT+REAL_RENDERED_HELM_MANIFESTS",
+  "subject": "/tmp/vp04/keycloak-subject",
+  "workspace": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-Bq7JBw/vp04c3-w2/subject-repaired",
+  "oracle": {
+    "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-04-C3/oracles/bootstrap-admin-credential.oracle.ts",
+    "sha256": "8fb6994f662df7e11102f749a2adb6bb283370b1cde864502573724095950287",
+    "version": "2.2.0",
+    "predicateScope": "KUBERNETES_HELM_DEPLOYMENT_LANES"
+  },
+  "c2OracleSha256": "c08c3a6b8b4643c8045e7a7920ad897b72241d4ab2f96f8600f76fa28d6021af",
+  "composeLane": "NOT_EXECUTED_BY_DESIGN (audit evidence only; operator amendment)",
+  "dockerAvailable": false,
+  "syntheticPlaceholder": "vp04c3-synthetic-placeholder",
+  "discoveredCredentialValuesEmitted": false,
+  "stageFailures": 0,
+  "results": {
+    "00-real-subject-red": {
+      "ok": true,
+      "detail": {
+        "exitCode": 1,
+        "verdict": "NOT_SATISFIED",
+        "defectClassifications": [
+          "literal",
+          "literal",
+          "literal",
+          "literal"
+        ],
+        "note": "the rendered ConfigMap carries the administrator credential as DATA"
+      }
+    },
+    "01-repair-preserves-valid-injection": {
+      "ok": true,
+      "detail": {
+        "repair": {
+          "valuesRewritten": [
+            ".helm/do/values.yaml",
+            ".helm/roz/values.yaml"
+          ],
+          "secretEntriesAdded": [
+            ".helm/do/templates/external-secrets-do.yaml",
+            ".helm/roz/templates/external-secrets-roz.yaml"
+          ]
+        },
+        "exitCode": 0,
+        "verdict": "SATISFIED",
+        "injectionPaths": [
+          "rendered:ExternalSecret(release-name).secretKey.KC_BOOTSTRAP_ADMIN_USERNAME = secret_indirection",
+          "rendered:ExternalSecret(release-name).secretKey.KC_BOOTSTRAP_ADMIN_PASSWORD = secret_indirection",
+          "rendered:ExternalSecret(release-name).secretKey.KC_BOOTSTRAP_ADMIN_USERNAME = secret_indirection",
+          "rendered:ExternalSecret(release-name).secretKey.KC_BOOTSTRAP_ADMIN_PASSWORD = secret_indirection"
+        ],
+        "failures": []
+      }
+    },
+    "02-chain-explicit": {
+      "ok": true,
+      "detail": {
+        "generatedSecretIdentities": [
+          "release-name-secret",
+          "release-name-secret"
+        ],
+        "secretConsumptionNames": [
+          "release-name-secret"
+        ],
+        "governedKeyCount": 4,
+        "externalSecretToWorkloadLink": "ESTABLISHED"
+      }
+    },
+    "03-negative-control-reference-removed": {
+      "ok": true,
+      "detail": {
+        "mutation": ".helm/do/values.yaml: the workload's extraEnvFrom.secretRef was REMOVED; the ExternalSecret is preserved",
+        "exitCode": 1,
+        "verdict": "NOT_SATISFIED",
+        "defectClassifications": [
+          "unconsumed_secret",
+          "unconsumed_secret"
+        ],
+        "validInjectionClaimed": false
+      }
+    },
+    "04-negative-control-reference-redirected": {
+      "ok": true,
+      "detail": {
+        "mutation": ".helm/do/values.yaml: the workload's extraEnvFrom.secretRef was REDIRECTED to vp04c3-synthetic-placeholder; the ExternalSecret is preserved",
+        "exitCode": 1,
+        "verdict": "NOT_SATISFIED",
+        "defectClassifications": [
+          "unconsumed_secret",
+          "unconsumed_secret"
+        ],
+        "validInjectionClaimed": false
+      }
+    },
+    "05-configmap-reference-is-not-secret-injection": {
+      "ok": true,
+      "detail": {
+        "configMapConsumptions": [
+          {
+            "workload": "release-name-keycloakx",
+            "referenceName": "keycloakx-custom-cm",
+            "secret": false,
+            "importsAllKeys": true,
+            "keys": []
+          },
+          {
+            "workload": "release-name-keycloakx",
+            "referenceName": "keycloakx-custom-cm",
+            "secret": false,
+            "importsAllKeys": true,
+            "keys": []
+          }
+        ],
+        "secretConsumptions": [
+          {
+            "workload": "release-name-keycloakx",
+            "referenceName": "release-name-secret",
+            "secret": true,
+            "importsAllKeys": true,
+            "keys": []
+          },
+          {
+            "workload": "release-name-keycloakx",
+            "referenceName": "release-name-secret",
+            "secret": true,
+            "importsAllKeys": true,
+            "keys": []
+          }
+        ],
+        "note": "the rendered workload also consumes a ConfigMap; the chain records that consumption with secret=false, so it is never read as genuine secret injection"
+      }
+    }
+  }
+}
