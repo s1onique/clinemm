@@ -40,7 +40,7 @@ import {
 	PREFIX_FORENSICS_SCHEMA_VERSION,
 	type PrefixForensicsCaptureRecord,
 	type PrefixForensicsMessageFingerprint,
-} from "./prefix-forensics.ts";
+} from "./prefix-forensics";
 
 /** The three representation boundaries, in causal order. */
 export const PREFIX_FORENSICS_STAGES = [
