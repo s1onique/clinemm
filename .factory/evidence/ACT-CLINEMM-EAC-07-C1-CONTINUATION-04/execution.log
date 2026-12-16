@@ -1,0 +1,12 @@
+EAC-07-C1-CONT04 execution log (round-level)
+C01 entry RED: authoritative=1 legacy_conserved=false -> successor GREEN 2/2 (cmd_mxps87bq9xcfmwcf)
+C01 blast radius: 12/12 (cmd_mxps8a9lrm06rudz)
+C02: proposal durable before failure, discriminator pass failed, 0 restored (cmd_mxps8vxtmguyet7c)
+C03: production retry same identity, bounded 3, unsupported 1 (cmd_mxps9lf5dbciv0ax)
+C04: real overlap, 0 lost/duplicated, leakage 0 (cmd_mxpsbldjy2hsj1bi)
+C04 revert probe: barrier field revert changed counts by zero
+C05: attribution A:held/B:committed, wrong writes 0; binding experiment REJECTED (6 regressions) (cmd_mxpsd5omvwo8rluv)
+EAC-02A: R01..R02-D = 1 (cmd_mxpsdim2ea0g6vvr)
+SDK ack suite 3/3 (cmd_mxpsixsaajmkdjvv)
+ext typecheck committed PASS (cmd_mxpsmrs1supxrdmb); sdk build PASS; witnesses 34/34 (cmd_mxpstoq2woqgwglc)
+hygiene PASS (cmd_mxpsmi5195zqh1d5)

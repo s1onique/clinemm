@@ -1,0 +1,12 @@
+{
+  "act": "ACT-CLINEMM-EAC-07-C1",
+  "continuation": "CONTINUATION-04",
+  "short_id": "EAC-07-C1-CONT04",
+  "epic": "EPIC-CLINEMM-EXECUTION-AUTHORITY-CONVERGENCE-01",
+  "entry_head": "9156bf42400d8ca7a55378132594a6a80b8fb46f",
+  "entry_tree": "96708fd613a902ce283a124927ccad109ccdf297",
+  "implementation_head": "a3cf7a8542094bebdffb214db8d9a7f517152a90",
+  "implementation_tree": "21d5c7553e808fab06957d098f2b5426b30e4d06",
+  "protected_stashes": ["cb839fdfc7e47df720c924c98b9ec6a744b0226d", "7e501263a5a52a1793458e4d273ab29f9622461d"],
+  "note": "entry identity discovered at execution time; predecessor head not required"
+}

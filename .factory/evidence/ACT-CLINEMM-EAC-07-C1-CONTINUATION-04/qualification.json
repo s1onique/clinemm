@@ -1,0 +1,11 @@
+{
+  "C01_mixed_history": {"disposition": "PASS", "evidence": "7/7 controls: LEGACY_ONLY=1, MODERN_ONLY=1, MIXED_HISTORY=2 (legacy+modern conserved), REVOKED_LEGACY=0, MALFORMED_ISOLATION=1, MODERN_MISSING=0", "activation_boundary": "marker transcript position; established at era start in LocalRuntimeHost.startResolvedSession"},
+  "C02_first_pass_safety": {"disposition": "PASS", "proposal_durable_before_failure": true, "discriminator_write_failed": true, "restored_authoritative_proposals": 0, "control_without_discriminator": 1},
+  "C03_production_recovery": {"disposition": "PASS", "production_retry_exercised": true, "manual_test_retry_used": false, "transient_recovered": true, "persistent_bounded_at_attempts": 3, "unsupported_attempts": 1},
+  "C04_concurrency": {"disposition": "PASS", "overlap_attempted": true, "lost_messages": 0, "lost_provenance": 0, "duplicate_logical_provenance": 0, "prompt_leakage": 0, "predecessor_q05": "SEQUENTIAL_PERSISTENCE_CONSERVATION_PASS"},
+  "C05_deferred_identity": {"disposition": "PASS_WITH_LIMITATION", "wrong_proposal_provenance_writes": 0, "episode_identities": 2, "tool_call_id_sufficiency": "PROVEN", "deferred_resumption_subcase": "NOT_REPRODUCED_IN_PRODUCTION_LIFECYCLE"},
+  "nominal_conservation": {"R01": 1, "R02": 1, "R03": 1, "R04": 1, "R02D": 1},
+  "gates": {"extension_typecheck": "PASS exit 0, 0 error TS", "sdk_core_build": "PASS exit 0, 0 error TS", "repository_hygiene": "PASS exit 0", "witnesses_on_committed_subject": "34/34"},
+  "act_owned_diagnostics": 0,
+  "binding": {"direct_command_oracle_binding": "UNSUPPORTED", "artifact_binding": "SUPPORTED", "behavioral_gate_execution": "DIRECT"}
+}
