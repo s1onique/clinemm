@@ -244,6 +244,76 @@ describe("owner relation classification (publication boundary)", () => {
 })
 
 describe("deferred release paths are no longer silent", () => {
+	describe("Q03/Q04 — producer classes are distinguishable without reason leakage", () => {
+		// Q03 and Q04 qualify the DIAGNOSTIC's discriminating power. They do NOT
+		// establish which producer caused the historical incident.
+		it("Q03: absent-owner restoration retains the exact job identity and owner relation", () => {
+			// The incumbent restored/retention producer, with NO free-form reason.
+			const decisionClass = classifyTerminalObservationDecision("owner_mismatch", undefined)
+			const ownerRelation = classifyTerminalObservationOwnerRelation({
+				publishedSessionId: SESSION_ID,
+				publishedTaskId: TASK_ID,
+				activeSessionId: null,
+				activeTaskId: null,
+				activeOwnerAvailable: true,
+			})
+			expect(decisionClass).toBe("retained")
+			expect(ownerRelation).toBe("absent")
+		})
+
+		it("Q04: an injected classified authority failure is a DIFFERENT class from Q03", () => {
+			// The classified authority-failure producer, driven by an INJECTED
+			// classification (EAC-10 W3.1b correction: this is not a spontaneously
+			// failing Elm kernel).
+			const raw = "orphaned_observation_authority:containment_unproven:true:owner=sess-abc"
+			const q04Class = classifyTerminalObservationDecision("wake_dispatch_rejected", raw)
+			const q03Class = classifyTerminalObservationDecision("owner_mismatch", undefined)
+
+			expect(q04Class).toBe("evidence_unavailable")
+			// DISCRIMINATION: the two producer classes are never conflated.
+			expect(q04Class).not.toBe(q03Class)
+			// And the discriminator survives WITHOUT the raw reason.
+			expect(JSON.stringify({ q03Class, q04Class })).not.toContain("containment_unproven")
+			expect(JSON.stringify({ q03Class, q04Class })).not.toContain("sess-abc")
+		})
+
+		it("Q04: an unavailable active owner is explicit, never inferred", () => {
+			expect(
+				classifyTerminalObservationOwnerRelation({
+					publishedSessionId: SESSION_ID,
+					publishedTaskId: TASK_ID,
+					activeSessionId: null,
+					activeTaskId: null,
+					activeOwnerAvailable: false,
+				}),
+			).toBe("unavailable")
+		})
+	})
+
+	describe("Q07 — successful authoritative settlement changes exact membership", () => {
+		it("establishes the exact obligation leaving the held set", () => {
+			setBackgroundJobLivenessAuthorityCaptureEnabled(true)
+			const coordinator = makeCoordinator()
+			holdObligation(coordinator, "job-q07")
+			coordinator.recordDeferredCanonicalObservation("call-q07", observation("job-q07"))
+
+			// BEFORE: the obligation is held (the marker IS the obligation).
+			expect(coordinator.diagnosticMarkerCount()).toBe(1)
+			expect(coordinator.commitDeferredCanonicalObservations(handoff("call-q07", "job-q07"))).toBe(1)
+			// AFTER: the exact obligation is gone.
+			expect(coordinator.diagnosticMarkerCount()).toBe(0)
+
+			const commitment = actRecords().find((r) => (r as { event: string }).event === "terminal_observation_commitment") as
+				| { jobId: string; phase: string; settlementOutcome: string | null; stillHeldAtReevaluation: boolean | null }
+				| undefined
+			expect(commitment?.phase).toBe("settled")
+			expect(commitment?.jobId).toBe("job-q07")
+			expect(commitment?.settlementOutcome).toBe("resolved")
+			// The captured membership observation agrees with the live held set.
+			expect(commitment?.stillHeldAtReevaluation).toBe(false)
+		})
+	})
+
 	it("records an owner-change release of a superseded owner's observation", () => {
 		setBackgroundJobLivenessAuthorityCaptureEnabled(true)
 		const coordinator = makeCoordinator()

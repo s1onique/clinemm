@@ -1652,7 +1652,44 @@ const BOCOR_KEYS = [
 /**
  * The privacy-safe projection of one background-job-liveness record.
  */
-const BJLA_KEYS = ["event", "capturedAt", "jobId", "managerInstance", "hostInstance"] as const
+const BJLA_KEYS = [
+	"event",
+	"capturedAt",
+	"jobId",
+	"managerInstance",
+	"hostInstance",
+	// ACT-CLINEMM-EAC-11 (W3/Q09) — TERMINAL OBSERVATION CAUSAL CAPTURE.
+	//
+	// The projection previously retained ONLY `event`, `capturedAt` and
+	// `jobId`. That was sufficient for the incumbent containment/liveness
+	// records, but it SILENTLY DROPPED the identities and outcomes the EAC-11
+	// capture exists to carry: an exported `terminal_observation_commitment`
+	// record would have lost its `invocationId`, its `phase` and its
+	// `settlementOutcome`, so the chain
+	//   PUBLICATION -> HELD_OBLIGATION -> OBSERVATION -> COMMITMENT
+	//   -> SETTLEMENT -> REEVALUATION
+	// could NOT be joined from the artifact even though it was joinable in
+	// memory. The Q09 export gate is what establishes this, and extending this
+	// allowlist is the SMALLEST correction to the retention boundary.
+	//
+	// Every added key is a bounded semantic scalar or an opaque identity.
+	// `reason` is deliberately ABSENT and must never be added: the ACT forbids
+	// exporting free-form reason strings, and the capture drops them before the
+	// record is constructed.
+	"ownerSessionId",
+	"ownerTaskId",
+	"invocationId",
+	"phase",
+	"decisionClass",
+	"ownerRelation",
+	"executionEpoch",
+	"resolution",
+	"settlementOutcome",
+	"stillHeldAtReevaluation",
+	"affectedCount",
+	"heldCount",
+	"activeNotifyCount",
+] as const
 
 /**
  * Collect the EVIDENCE INVENTORY for a subject.
