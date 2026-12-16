@@ -350,16 +350,14 @@ describe("ACT-CLINEMM-BJCC-03-C2 / W3.1 — post-acknowledgement ownership", () 
 		expect(result.foreignEntryId).toBeDefined()
 		expect(result.entriesAfterObservation.map((entry) => entry.id)).toContain(result.foreignEntryId)
 
-		// AUTHORIZED OWNING-TASK RECONCILIATION: only the EQUIVALENT wake can be
-		// reconciled — the sole surviving non-foreign entry, if any, is the one
-		// this owner's own terminal fact landed.
-		const owned = result.entriesAfterObservation.filter((entry) => entry.id !== result.foreignEntryId)
-		expect(owned.length).toBeLessThanOrEqual(1)
-		if (owned.length === 1) {
-			expect(owned[0]?.id).toBe(result.landedEntryId)
-		}
-		// Nothing extra was created: at most the foreign wake plus one owned wake.
-		expect(result.entriesAfterObservation.length).toBeLessThanOrEqual(2)
+		// EXACT OWNED-WAKE DISPOSITION (the applicable contract, not a
+		// disjunction): the observation DELIVERS the equivalent terminal fact to
+		// the owning task, so the redundant queued wake for the observed jobId is
+		// settled through the incumbent dual-delivery `discardQueuedWake` seam.
+		// The owning wake is therefore DELETED — exactly one disposition — while
+		// the foreign task's wake is PRESERVED verbatim. An oracle that accepted
+		// either outcome would not specify which contract applies.
+		expect(result.entriesAfterObservation.map((entry) => entry.id)).toEqual([result.foreignEntryId])
 	})
 
 	it("W3.1-B: post-acknowledgement, the same-session observer supersedes only the EQUIVALENT queued wake", async () => {

@@ -297,6 +297,21 @@
 		// project only (the base project excludes it for the same reason as
 		// every other bridge witness).
 		"src/sdk/__tests__/terminal-continuation-liveness02.production-recovery.tclpc02.c24-c-bridge.test.ts",
+		// ACT-CLINEMM-BJCC-05-C3 (Q1): the four BJCC-05-C1 witnesses that drive
+		// the REAL pending-prompt queue service by DEEP RELATIVE PATH
+		// (`../../../../../sdk/packages/core/src/runtime/turn-queue/
+		// pending-prompt-service`). The base project excludes them because that
+		// source tree lives outside its `rootDir` (TS6059), and its exclusion
+		// comment claimed the base vitest config runs them — which is true for
+		// EXECUTION but was FALSE for COMPILATION: no project included them, so
+		// they were only ever transpiled by Vitest and never type-checked.
+		// This project's `rootDir` is `../..`, so the deep-relative import is
+		// inside the program; adding them here makes their compiler membership
+		// real without changing any assertion.
+		"src/sdk/__tests__/connected-projection-host-producer.bjcc05c1.test.ts",
+		"src/sdk/__tests__/queue-mutation-authorization.bjcc05c1.test.ts",
+		"src/sdk/__tests__/queue-recoalesced-retry.bjcc05c1.test.ts",
+		"src/sdk/__tests__/queue-task-transition.bjcc05c1.test.ts",
 		// ACT-CLINEMM-BJCC-05 (W0): NTSC01 scheduler-cardinality witness.
 		// The base `tsconfig.json` excludes this file (it imports the REAL
 		// `LocalRuntimeHost` / `PendingPromptsController` through the

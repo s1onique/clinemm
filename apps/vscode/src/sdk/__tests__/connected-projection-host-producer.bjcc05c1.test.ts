@@ -51,6 +51,7 @@ import { describe, expect, it, vi } from "vitest"
 import {
 	type PendingPromptQueueState,
 	PendingPromptService,
+	PendingPromptsController,
 } from "../../../../../sdk/packages/core/src/runtime/turn-queue/pending-prompt-service"
 import { getStateToPostToWebview } from "../../core/controller/state/getStateToPostToWebview"
 
@@ -193,15 +194,28 @@ interface HostProjectionInput {
 	activeSessionId: string | undefined
 	jobStates: BackgroundCommandJobStateMap
 	jobOwners: Record<string, string | undefined>
-	queuedPrompts: unknown[]
+	queueSessionId: string
 }
 
 /**
- * Compose the published snapshot EXACTLY as
- * `SdkController.getStateToPostToWebview` composes it: the producer's base
- * state, then the queue publication read from the snapshotted session, then
- * the wire stamps.
+ * The PRODUCTION queue-publication mapping, reused rather than re-created.
+ *
+ * `SdkController.getStateToPostToWebview` publishes the queue that
+ * `snapshotSession.sdkHost.pendingPrompts("list", { sessionId })` returns, and
+ * `VscodeSessionHost.pendingPrompts` delegates that call to
+ * `PendingPromptsController.list(sessionId)`
+ * (`pending-prompt-service.ts:490`). The predecessor hand-fed a pre-computed
+ * array into the snapshot, i.e. it RE-CREATED the publication composition.
+ * Here the publication step calls the same production controller over the same
+ * real queue state, at publication time.
  */
+const queueStatesBySession = new Map<string, PendingPromptQueueState>()
+const publishedQueue = new PendingPromptsController({
+	getSession: (sessionId) => queueStatesBySession.get(sessionId) as never,
+	emit: () => undefined,
+	send: async () => undefined,
+})
+
 async function publishSnapshot(input: HostProjectionInput): Promise<Record<string, unknown>> {
 	const base = await getStateToPostToWebview({
 		task: taskTranscript(),
@@ -224,7 +238,8 @@ async function publishSnapshot(input: HostProjectionInput): Promise<Record<strin
 		...base,
 		stateVersion: 1,
 		epoch: 1,
-		queuedPrompts: input.queuedPrompts,
+		// The production publication call, not a hand-built array.
+		queuedPrompts: publishedQueue.list(input.queueSessionId),
 		turnState: { phase: "idle", seq: 1 },
 	}
 }
@@ -286,6 +301,9 @@ describe("ACT-CLINEMM-BJCC-05-C1 Q1 — host-side connected projection producer"
 		expect(initialQueue).toHaveLength(11)
 		expect(initialQueue.filter((entry) => entry.jobId !== undefined)).toHaveLength(9)
 		expect(initialQueue.filter((entry) => entry.runtimeControlKind !== undefined)).toHaveLength(1)
+		// Register the REAL queue state under its session identity; the
+		// publication below reads it through the production controller.
+		queueStatesBySession.set(ACTIVE_SESSION, queueState)
 
 		// ------------------------------------------------------------------
 		// Background-command authority projection.
@@ -324,7 +342,7 @@ describe("ACT-CLINEMM-BJCC-05-C1 Q1 — host-side connected projection producer"
 			activeSessionId: ACTIVE_SESSION,
 			jobStates: initialJobStates,
 			jobOwners: initialJobOwners,
-			queuedPrompts: initialQueue,
+			queueSessionId: ACTIVE_SESSION,
 		})
 		const s1Json = toStateJson(s1)
 		snapshots.push({ label: "initial", stateJson: s1Json, sha256: sha256(s1Json) })
@@ -336,11 +354,13 @@ describe("ACT-CLINEMM-BJCC-05-C1 Q1 — host-side connected projection producer"
 		}
 		const drainedQueue = queue.list(drainedQueueState)
 		expect(drainedQueue).toHaveLength(2)
+		// The publication reads the DRAINED production queue state.
+		queueStatesBySession.set(ACTIVE_SESSION, drainedQueueState)
 		const s2 = await publishSnapshot({
 			activeSessionId: ACTIVE_SESSION,
 			jobStates: initialJobStates,
 			jobOwners: initialJobOwners,
-			queuedPrompts: drainedQueue,
+			queueSessionId: ACTIVE_SESSION,
 		})
 		const s2Json = toStateJson(s2)
 		snapshots.push({ label: "queue_drainage", stateJson: s2Json, sha256: sha256(s2Json) })
@@ -356,7 +376,7 @@ describe("ACT-CLINEMM-BJCC-05-C1 Q1 — host-side connected projection producer"
 			activeSessionId: ACTIVE_SESSION,
 			jobStates: transitionedJobStates,
 			jobOwners: initialJobOwners,
-			queuedPrompts: drainedQueue,
+			queueSessionId: ACTIVE_SESSION,
 		})
 		const s3Json = toStateJson(s3)
 		snapshots.push({ label: "running_to_terminal", stateJson: s3Json, sha256: sha256(s3Json) })
@@ -373,7 +393,7 @@ describe("ACT-CLINEMM-BJCC-05-C1 Q1 — host-side connected projection producer"
 			activeSessionId: REPLACEMENT_SESSION,
 			jobStates: { cmd_replacement: "running" },
 			jobOwners: { cmd_replacement: REPLACEMENT_SESSION },
-			queuedPrompts: queue.list(replacementSessionState),
+			queueSessionId: REPLACEMENT_SESSION,
 		})
 		const s4Json = toStateJson(s4)
 		snapshots.push({ label: "session_replacement", stateJson: s4Json, sha256: sha256(s4Json) })
