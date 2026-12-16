@@ -1,0 +1,43 @@
+{
+	"ACT_ID": "ACT-CLINEMM-E9-DORMANT-EFFECT-ALGEBRA-RETIREMENT-01",
+	"SHORT_NAME": "E9-DER-01",
+	"TERMINAL_DISPOSITION": "D1_E9_DORMANT_EFFECT_ALGEBRA_FULLY_RETIRED_SOURCE_QUALIFIED",
+	"REPOSITORY_ROOT": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+	"ENTRY_HEAD": "fa4fa66c11076ae5403729683097172bc1053242",
+	"ENTRY_TREE": "cdc30bbc14542309fe3ccd627df6411f91f2c5c6",
+	"ENTRY_BRANCH": "main",
+	"ENTRY_WORKTREE_STATUS": "clean",
+	"PROTECTED_STASH_IDENTITIES": [
+		"stash@{0}: On main: daf01-wip",
+		"stash@{1}: WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02: repair the cross-layer type dependency"
+	],
+	"PREEXISTING_WORKTREES": [
+		"/private/tmp/c2-baseline 5ad8d0a23 (detached HEAD)",
+		"/private/tmp/c3c5-hist 9135d8cc2 (detached HEAD)",
+		"/private/tmp/psc04-base b0d55fec8 (detached HEAD)",
+		"/private/tmp/psc04-red b0d55fec8 (detached HEAD)",
+		"/private/tmp/psc04c2-subj a52dc40c5 (detached HEAD)",
+		"/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-dogfood-308sqqlp/worktree 09568066d (detached HEAD) prunable"
+	],
+	"HISTORICAL_ANCHORS": {
+		"HRE02_EVIDENCE_COMMIT": "48c6b9c0e99b9d67ae83c9563f1d8e4194608104",
+		"HRE02_EVIDENCE_PRESENT": true,
+		"HRE02_C1_EVIDENCE_COMMIT": "a656ebcfe5f04a42492cbc340cbcd141df663cb8",
+		"HRE02_C1_EVIDENCE_PRESENT": true,
+		"NOTE": "ENTRY_HEAD deliberately differs from both historical commits; no artificial ancestry floor was established."
+	},
+	"CONSUMED_PREDECESSOR_EVIDENCE": [
+		".factory/evidence/ACT-CLINEMM-HRE-02/42-effect-interpreter-reconciliation.md",
+		".factory/evidence/ACT-CLINEMM-HRE-02/50-simplification-candidates.jsonl (S01)",
+		".factory/evidence/ACT-CLINEMM-HRE-02/51-necessity-matrix.csv (S01)",
+		".factory/evidence/ACT-CLINEMM-HRE-02-C1/24-corrected-authority-summary.json",
+		".factory/evidence/ACT-CLINEMM-HRE-02-C1/25-corrected-maturity-summary.json",
+		".factory/evidence/ACT-CLINEMM-HRE-02-C1/30-measurement-limitations.md",
+		".factory/evidence/ACT-CLINEMM-HRE-02-C1/31-superseded-claims.md"
+	],
+	"PREDECESSOR_CLAIMS_REOPENED": false,
+	"PREDECESSOR_CLAIMS_RESOLVED": [
+		"REMOVAL_NECESSITY=UNRESOLVED -> RESOLVED (full retirement established by consumer inventory + reachability)",
+		"ACTIVE_COMPETING_EFFECT_EXECUTOR=NOT_ESTABLISHED -> RE-CONFIRMED (no effect execution path exists)"
+	]
+}

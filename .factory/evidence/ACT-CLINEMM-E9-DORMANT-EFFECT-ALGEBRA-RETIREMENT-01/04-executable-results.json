@@ -1,0 +1,54 @@
+{
+	"BASELINE": {
+		"SUBJECT_HEAD": "fa4fa66c11076ae5403729683097172bc1053242",
+		"COMMAND": "cd sdk/packages/agents && bunx vitest run src/runtime/state/task-state",
+		"EXIT_STATUS": 0,
+		"TEST_FILES_PASSED": 5,
+		"TESTS_PASSED": 76,
+		"TESTS_FAILED": 0,
+		"PREEXISTING_DIAGNOSTICS": "none in this suite"
+	},
+	"FINAL": {
+		"COMMAND": "cd sdk/packages/agents && bunx vitest run src/runtime/state/task-state",
+		"EXIT_STATUS": 0,
+		"TEST_FILES_PASSED": 5,
+		"TESTS_PASSED": 77,
+		"TESTS_FAILED": 0,
+		"DELTA": "+1 test: M9 now carries two witnesses (reducer-return shape, observation shape) instead of one; no behavioural test was removed"
+	},
+	"PACKAGE_TYPECHECK": {
+		"COMMAND": "cd sdk/packages/agents && bun tsc -p tsconfig.dev.json --noEmit",
+		"EXIT_STATUS": 0,
+		"DIAGNOSTICS": "none"
+	},
+	"CONSUMER_TYPECHECK": {
+		"COMMAND": "cd apps/vscode && bunx tsc --noEmit",
+		"EXIT_STATUS": 0,
+		"DIAGNOSTICS": "none",
+		"COVERS": "every host consumer of the TaskState namespace, including the 5 files whose comments were reworded"
+	},
+	"REPOSITORY_HYGIENE": {
+		"COMMAND": "bun run verify:repository-hygiene",
+		"EXIT_STATUS": 0,
+		"RESULT": "repository-root hygiene gate PASS: 17930 tracked paths, 0 ephemeral root fixtures"
+	},
+	"LINT": {
+		"COMMAND": "bun biome lint --diagnostic-level=error sdk/packages/agents/src/runtime/state/task-state/",
+		"EXIT_STATUS": 0,
+		"RESULT": "Checked 12 files. No fixes applied."
+	},
+	"WHOLE_AGENTS_PACKAGE_SUITE": {
+		"COMMAND": "cd sdk/packages/agents && bunx vitest run",
+		"RESULT": "10 failing test FILES, all named src/agent-runtime.*.test.ts",
+		"ATTRIBUTION": "PRE-EXISTING AND INDEPENDENT. No failing file, and not even src/agent-runtime.ts itself, references task-state / TaskState / TaskModel / taskUpdate (grep -l returned nothing), so none of them can reach the retired module. The changed set is confined to src/runtime/state/task-state/** plus comment-only lines in apps/vscode that this suite does not compile.",
+		"ACT_OWNED_REGRESSIONS": 0,
+		"NOTE": "These agent-runtime failures were deliberately NOT repaired inside E9 (out of scope per C08)."
+	},
+	"BUILD": {
+		"COMMAND": "NOT_EXECUTED",
+		"REASON": "Only src/ and test files changed inside an existing package whose entry points and export map are unchanged; `dist` is gitignored build output. Package-level typecheck plus the extension typecheck fully cover the changed surface. No VSIX was packaged (operator-owned)."
+	},
+	"LIVE_QUALIFICATION": "NOT_EXECUTED - operator-owned; not required by this ACT and not claimed.",
+	"NECESSITY_WITNESSES": "See 02-necessity-and-ablation.json (ablations A/B/C, all REMOVAL_CONSERVED).",
+	"ADVERSARIAL_WITNESSES": "Reused, unchanged and green: S11 (parallel + duplicate + partial tool finish), PIN-R1A/PIN-R1B, M12 + PIN-R2A/PIN-R2B (late events after terminal / resumable), C7.1-C7.6b (terminal precedence and continuation), S13/S15 (orphan and stale events), the bounded depth-4 state-space explorer, and shadow-adapter.run-finished-status.correction01.test.ts (aborted -> resumable, completed -> completed)."
+}

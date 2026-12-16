@@ -1567,7 +1567,8 @@ export class Controller {
 	// emit helpers in `task-state-shadow-host-msgs.ts` push
 	// `task_requested` / `task_reset` / `task_cancelled` /
 	// `same_task_continued` TaskMsgs into the shadow through this sink.
-	// EFFECT_EXECUTION_ENABLED is FALSE.
+	// The shadow has no effect channel: `taskUpdate` returns state only,
+	// so these TaskMsgs can never request execution.
 	private taskStateShadowWiring: TaskShadowHostWiringWithSink | undefined
 	private sessionConfigChanges: SdkSessionConfigChangeCoordinator
 	private providerChanges: SdkProviderChangeCoordinator
@@ -4677,9 +4678,10 @@ export class Controller {
 	 * `taskStateShadowWiring` — production code uses `?.()` so the
 	 * absence state collapses to the legacy observation path.
 	 *
-	 * EFFECT_EXECUTION_ENABLED remains `false` — this accessor is
-	 * read-only and advisory; it does NOT mutate Task / control
-	 * state. E9 owns the effect-execution cutover.
+	 * This accessor is read-only and advisory; it does NOT mutate Task /
+	 * control state. There is no pending effect-execution cutover: the
+	 * dormant task-state effect algebra was retired
+	 * (ACT-CLINEMM-E9-DORMANT-EFFECT-ALGEBRA-RETIREMENT-01).
 	 */
 	getLocalShadowProjection(): ArbiterSnapshot | undefined {
 		return this.taskStateShadowWiring?.getLastObservedArbiter()

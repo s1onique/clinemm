@@ -8,7 +8,6 @@
  *         ├─ model.ts          (canonical TaskModel — E1)
  *         ├─ msg.ts            (closed TaskMsg algebra — E2)
  *         ├─ update.ts         (pure taskUpdate — E3)
- *         ├─ effects.ts        (TaskEffect algebra, non-executing)
  *         ├─ selectors.ts      (pure projections — E4)
  *         ├─ invariants.ts     (pure invariant library — Phase 10)
  *         └─ index.ts          (this file)
@@ -21,48 +20,49 @@
  * `runtime/state/index.ts` ownership convention.
  *
  * The exports are INTENTIONALLY package-internal. The TaskModel,
- * TaskMsg, TaskEffect, projections, and divergences stay inside
+ * TaskMsg, projections, and divergences stay inside
  * `@cline/agents`. The host (VSCode) reaches this module via the
  * shadow adapter only; webview cutover is deferred to E7.
+ *
+ * ACT-CLINEMM-E9-DORMANT-EFFECT-ALGEBRA-RETIREMENT-01 removed the
+ * non-executing `TaskEffect` algebra (`effects.ts`), its `false`
+ * execution flag, the `NO_EFFECTS` sentinel and the
+ * `shadowOnlyEffect()` helper. `taskUpdate` returns a `TaskModel`;
+ * there is no effect channel to execute or to discard.
  */
+
+export type { TaskInvariantViolation } from "./invariants";
+export { assertInvariants, checkTaskInvariants } from "./invariants";
 export type {
+	TaskActivityState,
+	TaskFailureClass,
 	TaskIdentityState,
 	TaskLifecycleState,
-	TaskActivityState,
+	TaskModel,
 	TaskRecoveryProjection,
 	TaskTelemetryState,
-	TaskModel,
-	TaskFailureClass,
 } from "./model";
-
 export { initialTaskModel, isSameTaskModel } from "./model";
-
 export type { TaskMsg, TaskRecoveryMsgProjection } from "./msg";
 export { isTaskMsg, taskMsgType } from "./msg";
-
-export type { TaskEffect } from "./effects";
-export { EFFECT_EXECUTION_ENABLED, noEffect } from "./effects";
-
-export type { UpdateResult } from "./update";
-export { taskUpdate } from "./update";
-
-export type { ShadowTurnPhase, ShadowTurnRecord, TaskControlsProjection, TaskTelemetryProjection } from "./selectors";
+export type {
+	ShadowTurnPhase,
+	ShadowTurnRecord,
+	TaskControlsProjection,
+	TaskTelemetryProjection,
+} from "./selectors";
 export {
-	projectTurnState,
-	projectHostTurnState,
-	projectThinking,
-	projectControls,
 	canCancel,
 	canStartNewTask,
 	canSubmitFollowup,
+	projectControls,
 	projectElapsedMs,
+	projectHostTurnState,
 	projectTelemetry,
+	projectThinking,
+	projectTurnState,
 	projectTurnStateRecord,
-	shadowOnlyEffect,
 } from "./selectors";
-
-export type { TaskInvariantViolation } from "./invariants";
-export { checkTaskInvariants, assertInvariants } from "./invariants";
-
 export type { TaskShadowObservation } from "./shadow-adapter";
 export { adaptRuntimeEvent, TaskStateShadow } from "./shadow-adapter";
+export { taskUpdate } from "./update";

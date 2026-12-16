@@ -24,8 +24,9 @@
  * hook is invoked synchronously and a counter is incremented. Tests
  * and qualification builds assert this counter stays at 0.
  *
- * EFFECT_EXECUTION_ENABLED is FALSE. The recorder is observation-only;
- * it never writes to legacy state, the webview, or the runtime.
+ * The recorder is observation-only; it never writes to legacy state, the
+ * webview, or the runtime, and the shadow has no effect channel to
+ * execute.
  */
 import { TaskState } from "@cline/agents"
 import type { AgentRunStatus, AgentRuntimeExecutionState, RecoveryState } from "@cline/shared"

@@ -1,0 +1,94 @@
+{
+	"METHOD": "git grep over tracked source (sdk, apps) for TaskEffect|EFFECT_EXECUTION_ENABLED|NO_EFFECTS|noEffect|shadowOnlyEffect|UpdateResult|TaskShadowObservation|taskUpdate|TaskStateShadow, plus a dedicated '.effects' property-read scan over apps/vscode/src/sdk and sdk/packages/agents/src, plus package.json export maps and dist tracking.",
+	"COUNTS_OVERLAP": "Several symbols appear in more than one role; counts below are per-role occurrences, not disjoint symbol counts.",
+	"PACKAGE_SURFACE": {
+		"AGENTS_PACKAGE_EXPORTS": "sdk/packages/agents/package.json exports only \".\" -> dist/index.js|dist/index.d.ts",
+		"TASK_STATE_REACH": "sdk/packages/agents/src/index.ts line 130: `export * as TaskState from \"./runtime/state/task-state\"`",
+		"COMPATIBILITY_CONTRACT": "src/index.ts JSDoc for that namespace: \"@internal\", \"PROVISIONAL / INTERNAL-USE-ONLY - not part of the stable SDK surface\", \"may change between ACTs without a deprecation cycle\". This is the established contract that authorizes member removal; no wire protocol, persistent trace schema, environment variable, dogfood registration or user setting references these symbols.",
+		"DIST_TRACKED": false,
+		"DIST_NOTE": "sdk/.gitignore line 2 ignores `dist`; generated declarations are build output, not tracked source."
+	},
+	"CONSUMERS": [
+		{
+			"SOURCE_PATH": "sdk/packages/agents/src/runtime/state/task-state/update.ts",
+			"SOURCE_SYMBOL": "taskUpdate + every branch helper",
+			"REFERENCED_SYMBOL": "noEffect, TaskEffect, NO_EFFECTS, UpdateResult",
+			"CONSUMER_ROLE": "REDUCER_OUTPUT",
+			"REACHABILITY": "REACHABLE",
+			"NECESSITY": "OBSOLETE_REPRESENTATION",
+			"EVIDENCE_LEVEL": "STRUCTURAL + EXECUTABLE",
+			"RECOMMENDED_ACTION": "REMOVE (see 02, ablations A and C)"
+		},
+		{
+			"SOURCE_PATH": "sdk/packages/agents/src/runtime/state/task-state/shadow-adapter.ts",
+			"SOURCE_SYMBOL": "TaskShadowObservation, TaskStateShadow.observe, TaskStateShadow.noop",
+			"REFERENCED_SYMBOL": "TaskEffect, taskUpdate result tuple",
+			"CONSUMER_ROLE": "OBSERVATION_PRODUCER",
+			"REACHABILITY": "REACHABLE (production shadow path used by apps/vscode/src/sdk/task-state-shadow.ts)",
+			"NECESSITY": "OBSOLETE_REPRESENTATION (field never read)",
+			"EVIDENCE_LEVEL": "STRUCTURAL + EXECUTABLE",
+			"RECOMMENDED_ACTION": "REMOVE the field; keep the rest of the observation unchanged"
+		},
+		{
+			"SOURCE_PATH": "sdk/packages/agents/src/runtime/state/task-state/selectors.ts",
+			"SOURCE_SYMBOL": "shadowOnlyEffect",
+			"REFERENCED_SYMBOL": "noEffect, TaskEffect",
+			"CONSUMER_ROLE": "INTERNAL_EXPORT",
+			"REACHABILITY": "UNREACHABLE (zero call sites; its doc comment claimed a mutation campaign consumed it, which is false)",
+			"NECESSITY": "OBSOLETE_REPRESENTATION",
+			"EVIDENCE_LEVEL": "STRUCTURAL (git grep 'shadowOnlyEffect' returned only its definition and its barrel re-export)",
+			"RECOMMENDED_ACTION": "REMOVE"
+		},
+		{
+			"SOURCE_PATH": "sdk/packages/agents/src/runtime/state/task-state/index.ts",
+			"SOURCE_SYMBOL": "package-internal barrel",
+			"REFERENCED_SYMBOL": "TaskEffect, EFFECT_EXECUTION_ENABLED, noEffect, UpdateResult, shadowOnlyEffect",
+			"CONSUMER_ROLE": "PUBLIC_EXPORT",
+			"REACHABILITY": "REACHABLE only as TaskState.* namespace members",
+			"NECESSITY": "OBSOLETE_REPRESENTATION (internal-use-only contract, see PACKAGE_SURFACE)",
+			"EVIDENCE_LEVEL": "STRUCTURAL",
+			"RECOMMENDED_ACTION": "REMOVE stale barrel exports"
+		},
+		{
+			"SOURCE_PATH": "sdk/packages/agents/src/runtime/state/task-state/task-state.mutation-witness.test.ts",
+			"SOURCE_SYMBOL": "M9, makeMutator",
+			"REFERENCED_SYMBOL": "UpdateResult, taskUpdate result tuple",
+			"CONSUMER_ROLE": "MUTATION_TEST",
+			"REACHABILITY": "REACHABLE (test seam over the real reducer)",
+			"NECESSITY": "REQUIRED_VERIFICATION (the underlying invariant survives; the representation carrying it does not)",
+			"EVIDENCE_LEVEL": "EXECUTABLE",
+			"RECOMMENDED_ACTION": "REPLACE M9 with an equivalent-or-stronger structural witness; keep makeMutator adapted to the model-only return"
+		},
+		{
+			"SOURCE_PATH": "apps/vscode/src/sdk/task-state-shadow.ts, task-state-shadow-coordinator.ts, task-state-shadow-observer.ts, task-state-shadow-recorder.ts, task-state-shadow-host-wiring.ts",
+			"SOURCE_SYMBOL": "host comparators over TaskState.TaskShadowObservation",
+			"REFERENCED_SYMBOL": "TaskShadowObservation",
+			"CONSUMER_ROLE": "OBSERVATION_CONSUMER",
+			"REACHABILITY": "REACHABLE",
+			"NECESSITY": "REQUIRED (they consume model / projections / violations only)",
+			"EVIDENCE_LEVEL": "STRUCTURAL + EXECUTABLE (extension typecheck)",
+			"RECOMMENDED_ACTION": "KEEP - verified that no host consumer reads `.effects`; grep for `.effects` in apps/vscode/src/sdk and sdk/packages/agents/src returned zero hits"
+		},
+		{
+			"SOURCE_PATH": "apps/vscode/src/sdk/SdkController.ts:1570,4680; task-state-shadow-arbiter-mapper.ts:210; task-state-shadow-host-msgs.ts:19; task-state-shadow-host-wiring.ts:24,196; task-state-shadow-recorder.ts:27",
+			"SOURCE_SYMBOL": "prose comments",
+			"REFERENCED_SYMBOL": "EFFECT_EXECUTION_ENABLED",
+			"CONSUMER_ROLE": "HISTORICAL_DOCUMENTATION",
+			"REACHABILITY": "N/A (comments, not code)",
+			"NECESSITY": "OBSOLETE_REPRESENTATION",
+			"EVIDENCE_LEVEL": "STRUCTURAL",
+			"RECOMMENDED_ACTION": "REWORD to describe the resulting architecture truthfully (comment-only; no behaviour change)"
+		},
+		{
+			"SOURCE_PATH": ".factory/evidence/ACT-CLINEMM-HRE-02/**, .factory/evidence/ACT-CLINEMM-HRE-02-C1/**",
+			"SOURCE_SYMBOL": "historical evidence records",
+			"REFERENCED_SYMBOL": "EFFECT_EXECUTION_ENABLED, TaskEffect",
+			"CONSUMER_ROLE": "HISTORICAL_DOCUMENTATION",
+			"REACHABILITY": "N/A",
+			"NECESSITY": "REQUIRED_COMPATIBILITY (frozen historical snapshot)",
+			"EVIDENCE_LEVEL": "STRUCTURAL",
+			"RECOMMENDED_ACTION": "DO NOT EDIT - classified FROZEN_EVIDENCE"
+		}
+	],
+	"PLACEHOLDER_CONSUMERS": []
+}

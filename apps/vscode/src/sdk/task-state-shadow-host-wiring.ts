@@ -21,7 +21,8 @@
  *   - `agent.subscribeEvents`
  *
  * This module is OBSERVATION-ONLY. Production authority remains 100%
- * on the legacy path. EFFECT_EXECUTION_ENABLED is FALSE.
+ * on the legacy path. The shadow has no effect channel: observations
+ * carry state only.
  */
 
 import { TaskState } from "@cline/agents"
@@ -192,9 +193,9 @@ export interface TaskShadowHostWiringWithSink extends TaskShadowHostWiring {
 	 * `SdkController.getArbiterSnapshot` (the selection closure
 	 * from ELM-02F-CORRECTION01).
 	 *
-	 * EFFECT_EXECUTION_ENABLED remains `false` — this accessor is
-	 * a consumer-cutover signal for the Local backend only; it
-	 * does NOT mutate Task / control state.
+	 * This accessor is a consumer-cutover signal for the Local backend
+	 * only; it does NOT mutate Task / control state. The shadow has no
+	 * effect channel (ACT-CLINEMM-E9-DORMANT-EFFECT-ALGEBRA-RETIREMENT-01).
 	 */
 	readonly getLastObservedArbiter: () => import("./task-state-shadow-recorder").ArbiterSnapshot | undefined
 	/**

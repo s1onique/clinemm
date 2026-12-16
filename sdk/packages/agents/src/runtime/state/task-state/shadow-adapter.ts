@@ -11,17 +11,23 @@
  * event. The observation carries:
  *
  *   - the new `model`,
- *   - the requested `effects` (non-executing during E0–E4),
  *   - the current `projections`,
  *   - any `violations` reported by the invariant library.
+ *
+ * There is no effect channel: `taskUpdate` is a pure `TaskModel`
+ * transition, and the shadow issues no commands (ACT-CLINEMM-E9-DORMANT-
+ * EFFECT-ALGEBRA-RETIREMENT-01 retired the non-executing effect algebra
+ * that used to ride along with each observation).
  *
  * A host-side differential comparator consumes the projections and
  * compares them against `TurnStateTracker.currentPhase` /
  * `taskTelemetry`. The comparator itself is OUT OF SCOPE for this
  * file (it lives in `apps/vscode/src/sdk/`).
  */
-import type { AgentRuntimeEvent, AgentRuntimeRecoverySnapshot } from "@cline/shared";
-import type { TaskEffect } from "./effects";
+import type {
+	AgentRuntimeEvent,
+	AgentRuntimeRecoverySnapshot,
+} from "@cline/shared";
 import { checkTaskInvariants, type TaskInvariantViolation } from "./invariants";
 import { initialTaskModel, type TaskModel } from "./model";
 import type { TaskMsg } from "./msg";
@@ -46,7 +52,6 @@ import { taskUpdate } from "./update";
 export interface TaskShadowObservation {
 	readonly event: TaskMsg["type"] | "noop";
 	readonly model: TaskModel;
-	readonly effects: readonly TaskEffect[];
 	readonly projections: {
 		readonly turnPhase: ShadowTurnPhase;
 		readonly thinking: boolean;
@@ -77,11 +82,18 @@ export interface TaskShadowObservation {
  * adapter returns an empty array; the shadow is unaffected and
  * production carries on.
  */
-export function adaptRuntimeEvent(event: AgentRuntimeEvent, now: number): readonly TaskMsg[] {
+export function adaptRuntimeEvent(
+	event: AgentRuntimeEvent,
+	now: number,
+): readonly TaskMsg[] {
 	const out: TaskMsg[] = [];
 	switch (event.type) {
 		case "run-started":
-			out.push({ type: "session_started", sessionId: event.snapshot.runId ?? "", at: now });
+			out.push({
+				type: "session_started",
+				sessionId: event.snapshot.runId ?? "",
+				at: now,
+			});
 			break;
 		case "run-finished": {
 			// ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01 (W3) — THE
@@ -123,10 +135,18 @@ export function adaptRuntimeEvent(event: AgentRuntimeEvent, now: number): readon
 			out.push({ type: "task_failed", classification: "unknown", at: now });
 			break;
 		case "tool-started":
-			out.push({ type: "tool_started", toolCallId: event.toolCall.toolCallId, at: now });
+			out.push({
+				type: "tool_started",
+				toolCallId: event.toolCall.toolCallId,
+				at: now,
+			});
 			break;
 		case "tool-finished":
-			out.push({ type: "tool_finished", toolCallId: event.toolCall.toolCallId, at: now });
+			out.push({
+				type: "tool_finished",
+				toolCallId: event.toolCall.toolCallId,
+				at: now,
+			});
 			break;
 		case "execution-state-changed": {
 			// CORRECTION01 R4: edge-triggered. Use `previousExecution`
@@ -176,7 +196,11 @@ export function adaptRuntimeEvent(event: AgentRuntimeEvent, now: number): readon
 
 function projectRecoverySnapshot(
 	recovery: AgentRuntimeRecoverySnapshot | undefined,
-): { state: AgentRuntimeRecoverySnapshot["state"]; episodeFailures: number; circuitNoticeCount: number } {
+): {
+	state: AgentRuntimeRecoverySnapshot["state"];
+	episodeFailures: number;
+	circuitNoticeCount: number;
+} {
 	if (!recovery) {
 		return { state: "idle", episodeFailures: 0, circuitNoticeCount: 0 };
 	}
@@ -210,13 +234,12 @@ export class TaskStateShadow {
 	 * only mutates the private model.
 	 */
 	observe(msg: TaskMsg, now: number): TaskShadowObservation {
-		const [next, effects] = taskUpdate(this.model, msg);
+		const next = taskUpdate(this.model, msg);
 		this.model = next;
 		const violations = checkTaskInvariants(next);
 		return {
 			event: msg.type,
 			model: next,
-			effects,
 			projections: {
 				turnPhase: projectTurnState(next),
 				thinking: projectThinking(next),
@@ -236,7 +259,10 @@ export class TaskStateShadow {
 	 * Returns the *last* observation; callers that want every step
 	 * should call `observe` per `TaskMsg`.
 	 */
-	observeRuntimeEvent(event: AgentRuntimeEvent, now: number): TaskShadowObservation | undefined {
+	observeRuntimeEvent(
+		event: AgentRuntimeEvent,
+		now: number,
+	): TaskShadowObservation | undefined {
 		const msgs = adaptRuntimeEvent(event, now);
 		let last: TaskShadowObservation | undefined;
 		for (const m of msgs) {
@@ -255,7 +281,6 @@ export class TaskStateShadow {
 		return {
 			event: "noop",
 			model: this.model,
-			effects: [],
 			projections: {
 				turnPhase: projectTurnState(this.model),
 				thinking: projectThinking(this.model),
@@ -264,7 +289,8 @@ export class TaskStateShadow {
 				canStartNewTask: canStartNewTask(this.model),
 				canSubmitFollowup: canSubmitFollowup(this.model),
 				toolCalls: projectTelemetry(this.model).toolCalls,
-				recoveryBudgetFailures: projectTelemetry(this.model).recoveryBudgetFailures,
+				recoveryBudgetFailures: projectTelemetry(this.model)
+					.recoveryBudgetFailures,
 			},
 			violations: checkTaskInvariants(this.model),
 		};
@@ -281,7 +307,10 @@ export class TaskStateShadow {
 	 * Apply a sequence of `TaskMsg`s and return every observation.
 	 * Used by the bounded state-space explorer and by sequence tests.
 	 */
-	replay(msgs: readonly TaskMsg[], now: number): readonly TaskShadowObservation[] {
+	replay(
+		msgs: readonly TaskMsg[],
+		now: number,
+	): readonly TaskShadowObservation[] {
 		const out: TaskShadowObservation[] = [];
 		for (const m of msgs) {
 			out.push(this.observe(m, now));

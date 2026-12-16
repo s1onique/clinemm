@@ -14,7 +14,7 @@
 import { describe, expect, it } from "vitest";
 import { assertInvariants, checkTaskInvariants } from "./invariants";
 import { initialTaskModel, isSameTaskModel, type TaskModel } from "./model";
-import { type TaskMsg } from "./msg";
+import type { TaskMsg } from "./msg";
 import {
 	canCancel,
 	canStartNewTask,
@@ -40,7 +40,7 @@ function replay(msgs: readonly TaskMsg[]): {
 	let current = initialTaskModel();
 	const models: TaskModel[] = [current];
 	for (const m of msgs) {
-		const [next] = taskUpdate(current, m);
+		const next = taskUpdate(current, m);
 		current = next;
 		assertInvariants(current);
 		models.push(current);
@@ -130,7 +130,10 @@ describe("S04 awaiting_approval precedence", () => {
 		// tool_started reducer does NOT promote to streaming because
 		// awaitingApproval has higher precedence.
 		expect(projectTurnState(models[4])).toBe("awaiting_approval");
-		const [resolved] = taskUpdate(models[4], { type: "approval_resolved", at: NOW + 5 });
+		const resolved = taskUpdate(models[4], {
+			type: "approval_resolved",
+			at: NOW + 5,
+		});
 		// After approval_resolved: tooling=true (still active from m[4]),
 		// awaitingApproval=false ⇒ "streaming".
 		expect(projectTurnState(resolved)).toBe("streaming");
@@ -149,7 +152,11 @@ describe("S05 cancel during model streaming", () => {
 		expect(projectTurnState(final)).toBe("resumable");
 		expect(final.activity.modelStreaming).toBe(false);
 		expect(final.activity.activeToolCallIds).toEqual([]);
-		const [ignoredModel] = taskUpdate(final, { type: "tool_started", toolCallId: "late", at: NOW + 6 });
+		const ignoredModel = taskUpdate(final, {
+			type: "tool_started",
+			toolCallId: "late",
+			at: NOW + 6,
+		});
 		expect(ignoredModel.activity.activeToolCallIds).toEqual([]);
 		expect(checkTaskInvariants(models[models.length - 1])).toEqual([]);
 	});
@@ -165,7 +172,11 @@ describe("S06 cancel during tool", () => {
 		];
 		const { final } = replay(seq);
 		expect(final.lifecycle.kind).toBe("cancelled");
-		const [afterLate] = taskUpdate(final, { type: "tool_finished", toolCallId: "c1", at: NOW + 4 });
+		const afterLate = taskUpdate(final, {
+			type: "tool_finished",
+			toolCallId: "c1",
+			at: NOW + 4,
+		});
 		expect(afterLate.activity.activeToolCallIds).toEqual([]);
 	});
 });
@@ -220,7 +231,10 @@ describe("S09 same-task follow-up preserves startedAt", () => {
 		// terminal wins within current stopped interval" semantics.
 		expect(projectTurnState(final)).toBe("idle");
 		// And a model_stream_started after the continuation IS streaming:
-		const [postStream] = taskUpdate(final, { type: "model_stream_started", at: startedAt + 300 });
+		const postStream = taskUpdate(final, {
+			type: "model_stream_started",
+			at: startedAt + 300,
+		});
 		expect(projectTurnState(postStream)).toBe("streaming");
 	});
 });
@@ -292,12 +306,20 @@ describe("S12 recovery episode", () => {
 			{ type: "task_requested", taskId: "t12", at: NOW },
 			{
 				type: "recovery_changed",
-				projection: { state: "idle", episodeFailures: 1, circuitNoticeCount: 0 },
+				projection: {
+					state: "idle",
+					episodeFailures: 1,
+					circuitNoticeCount: 0,
+				},
 				at: NOW + 1,
 			},
 			{
 				type: "recovery_changed",
-				projection: { state: "recovering", episodeFailures: 3, circuitNoticeCount: 0 },
+				projection: {
+					state: "recovering",
+					episodeFailures: 3,
+					circuitNoticeCount: 0,
+				},
 				at: NOW + 2,
 			},
 		];
@@ -384,9 +406,17 @@ describe("ELM02 / I14 / I15 purity guarantees", () => {
 
 	it("taskUpdate has zero side effects on Date.now() / Math.random()", () => {
 		const m = initialTaskModel();
-		const expected = taskUpdate(m, { type: "task_requested", taskId: "y", at: NOW })[0];
+		const expected = taskUpdate(m, {
+			type: "task_requested",
+			taskId: "y",
+			at: NOW,
+		});
 		for (let i = 0; i < 100; i++) {
-			const [again] = taskUpdate(m, { type: "task_requested", taskId: "y", at: NOW });
+			const again = taskUpdate(m, {
+				type: "task_requested",
+				taskId: "y",
+				at: NOW,
+			});
 			expect(isSameTaskModel(again, expected)).toBe(true);
 		}
 	});
@@ -448,7 +478,11 @@ describe("telemetry projection", () => {
 			{ type: "tool_started", toolCallId: "c", at: NOW + 2 },
 			{
 				type: "recovery_changed",
-				projection: { state: "idle", episodeFailures: 1, circuitNoticeCount: 0 },
+				projection: {
+					state: "idle",
+					episodeFailures: 1,
+					circuitNoticeCount: 0,
+				},
 				at: NOW + 3,
 			},
 		]);

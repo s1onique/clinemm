@@ -207,9 +207,10 @@ export function selectTaskShadowArbiterSnapshot(input: {
 //     legacy phase is fixed DOES change the shadow-source value
 //     (pinned by mutation test).
 //
-// EFFECT_EXECUTION_ENABLED remains `false` — this projector is
-// read-only; it does NOT mutate any Task or control state. E9 owns
-// the effect-execution cutover.
+// This projector is read-only; it does NOT mutate any Task or control
+// state. The task-state effect algebra was retired
+// (ACT-CLINEMM-E9-DORMANT-EFFECT-ALGEBRA-RETIREMENT-01), so there is no
+// effect channel here to execute.
 // ===========================================================================
 
 export interface ThinkingPresentationInputs {
@@ -678,30 +679,30 @@ export function selectTaskHeaderPresentation(input: TaskHeaderPresentationInputs
 			input.canonicalShadowPhase === "idle" &&
 			input.currentLegacyPhase === "completed"
 		// ACT-CLINEMM-EXECUTION-AUTHORITY-CONVERGENCE-03A:
-	// UNBOUND terminal-shadow demoting committed completion. An
-	// UNBOUND shadow (no `canonicalShadowObservedTurnSeq`, i.e. the
-	// `activity.publication.v1` seam's
-	// `shadowPublicationBinding = "UNBOUND"`) carries no
-	// TurnState-domain provenance, so it cannot prove that its
-	// projection is a NEWER lifecycle transition than the host's
-	// committed `completed`. Ownership- and freshness-based, NOT
-	// phase-precedence-based: only the missing-provenance signature
-	// fires, so a correctly BOUND (numeric stamp) newer transition
-	// -- e.g. a legitimate resumption after completion -- still wins
-	// through the shadow branch. `canonicalShadowPhase ===
-	// "completed"` is excluded so the matching-phases case keeps the
-	// incumbent shadow-source projection.
-	const isUnboundDemotingCommittedCompletion =
-		input.canonicalShadowObservedTurnSeq === undefined &&
-		isTerminalShadowPhase(input.canonicalShadowPhase) &&
-		input.canonicalShadowPhase !== "completed" &&
-		input.currentLegacyPhase === "completed"
-	if (
-		!isShadowStale &&
-		!isUnboundDemotingActiveToTerminal &&
-		!isUnobservedIdleDemotingCompletion &&
-		!isUnboundDemotingCommittedCompletion
-	) {
+		// UNBOUND terminal-shadow demoting committed completion. An
+		// UNBOUND shadow (no `canonicalShadowObservedTurnSeq`, i.e. the
+		// `activity.publication.v1` seam's
+		// `shadowPublicationBinding = "UNBOUND"`) carries no
+		// TurnState-domain provenance, so it cannot prove that its
+		// projection is a NEWER lifecycle transition than the host's
+		// committed `completed`. Ownership- and freshness-based, NOT
+		// phase-precedence-based: only the missing-provenance signature
+		// fires, so a correctly BOUND (numeric stamp) newer transition
+		// -- e.g. a legitimate resumption after completion -- still wins
+		// through the shadow branch. `canonicalShadowPhase ===
+		// "completed"` is excluded so the matching-phases case keeps the
+		// incumbent shadow-source projection.
+		const isUnboundDemotingCommittedCompletion =
+			input.canonicalShadowObservedTurnSeq === undefined &&
+			isTerminalShadowPhase(input.canonicalShadowPhase) &&
+			input.canonicalShadowPhase !== "completed" &&
+			input.currentLegacyPhase === "completed"
+		if (
+			!isShadowStale &&
+			!isUnboundDemotingActiveToTerminal &&
+			!isUnobservedIdleDemotingCompletion &&
+			!isUnboundDemotingCommittedCompletion
+		) {
 			return {
 				phase: input.canonicalShadowPhase,
 				source: "shadow",

@@ -20,13 +20,16 @@
  */
 import { describe, expect, it } from "vitest";
 import { initialTaskModel, type TaskModel } from "./model";
-import { type TaskMsg } from "./msg";
+import type { TaskMsg } from "./msg";
 import { projectTurnState } from "./selectors";
-import { taskUpdate, type UpdateResult } from "./update";
+import { TaskStateShadow } from "./shadow-adapter";
+import { taskUpdate } from "./update";
 
 const NOW = 1_700_000_000_000;
 
-function makeMutator(fn: (model: TaskModel, msg: TaskMsg) => UpdateResult): typeof taskUpdate {
+function makeMutator(
+	fn: (model: TaskModel, msg: TaskMsg) => TaskModel,
+): typeof taskUpdate {
 	return (model, msg) => fn(model, msg);
 }
 
@@ -43,7 +46,7 @@ describe("M1 — updateModelStreamStarted must set activity.modelStreaming", () 
 		];
 		let m = initialTaskModel();
 		for (const msg of seq) {
-			m = taskUpdate(m, msg)[0];
+			m = taskUpdate(m, msg);
 		}
 		expect(m.activity.modelStreaming).toBe(true);
 		expect(projectTurnState(m)).toBe("streaming");
@@ -54,7 +57,11 @@ describe("M2 — projection must NOT report idle while activity is true", () => 
 	it("killed if a buggy projection returns idle while modelStreaming=true", () => {
 		const m: TaskModel = {
 			...initialTaskModel(),
-			activity: { modelStreaming: true, activeToolCallIds: [], awaitingApproval: false },
+			activity: {
+				modelStreaming: true,
+				activeToolCallIds: [],
+				awaitingApproval: false,
+			},
 		};
 		expect(projectTurnState(m)).toBe("streaming");
 	});
@@ -69,7 +76,7 @@ describe("M3 — task_completed must clear all activity", () => {
 		];
 		let m = initialTaskModel();
 		for (const msg of seq) {
-			m = taskUpdate(m, msg)[0];
+			m = taskUpdate(m, msg);
 		}
 		expect(m.activity.modelStreaming).toBe(false);
 		expect(m.activity.activeToolCallIds).toEqual([]);
@@ -87,7 +94,7 @@ describe("M4 — approval must take precedence over streaming", () => {
 		];
 		let m = initialTaskModel();
 		for (const msg of seq) {
-			m = taskUpdate(m, msg)[0];
+			m = taskUpdate(m, msg);
 		}
 		expect(projectTurnState(m)).toBe("awaiting_approval");
 	});
@@ -102,7 +109,7 @@ describe("M5 — same_task_continued must preserve startedAt (I08)", () => {
 		];
 		let m = initialTaskModel();
 		for (const msg of seq) {
-			m = taskUpdate(m, msg)[0];
+			m = taskUpdate(m, msg);
 		}
 		expect(m.identity.startedAt).toBe(NOW);
 	});
@@ -116,7 +123,7 @@ describe("M6 — new task must reset epoch (I09)", () => {
 		];
 		let m = initialTaskModel();
 		for (const msg of seq) {
-			m = taskUpdate(m, msg)[0];
+			m = taskUpdate(m, msg);
 		}
 		expect(m.identity.taskId).toBe("t2");
 		expect(m.identity.startedAt).toBe(NOW + 500);
@@ -155,14 +162,43 @@ describe("M8 — shadow adapter must NOT write back into legacy (structural)", (
 	});
 });
 
-describe("M9 — effects must remain non-executing", () => {
-	it("taskUpdate returns effects data, never executes anything", () => {
-		const [, effects] = taskUpdate(initialTaskModel(), { type: "task_requested", taskId: "t", at: NOW });
-		expect(Array.isArray(effects)).toBe(true);
-		for (const e of effects) {
-			expect(typeof e).toBe("object");
-			expect(e).not.toBeNull();
-		}
+describe("M9 — the reducer issues no commands (no effect channel)", () => {
+	it("taskUpdate returns a TaskModel, never a [model, effects] tuple", () => {
+		const next = taskUpdate(initialTaskModel(), {
+			type: "task_requested",
+			taskId: "t",
+			at: NOW,
+		});
+		// ACT-CLINEMM-E9-DORMANT-EFFECT-ALGEBRA-RETIREMENT-01 retired the
+		// non-executing TaskEffect algebra. The failure mode M9 originally
+		// guarded ("a reducer branch starts emitting executable effects") is
+		// now structurally impossible: there is no second tuple member. This
+		// witness pins the structure that makes it impossible — reintroducing
+		// an effect/command channel turns it red.
+		expect(Array.isArray(next)).toBe(false);
+		expect(Object.keys(next).sort()).toEqual([
+			"activity",
+			"identity",
+			"lifecycle",
+			"recovery",
+			"telemetry",
+		]);
+		expect("effects" in next).toBe(false);
+	});
+
+	it("a shadow observation carries state only — no effect channel", () => {
+		const observation = new TaskStateShadow().observe(
+			{ type: "task_requested", taskId: "t", at: NOW },
+			NOW,
+		);
+		expect("effects" in observation).toBe(false);
+		// The surviving observation surface is unchanged.
+		expect(Object.keys(observation).sort()).toEqual([
+			"event",
+			"model",
+			"projections",
+			"violations",
+		]);
 	});
 });
 
@@ -174,8 +210,14 @@ describe("M10 — no Date.now() / clock reads inside taskUpdate", () => {
 			{ type: "model_stream_finished", at: NOW + 2 },
 			{ type: "task_completed", at: NOW + 3 },
 		];
-		const a = seq.reduce<TaskModel>((m, msg) => taskUpdate(m, msg)[0], initialTaskModel());
-		const b = seq.reduce<TaskModel>((m, msg) => taskUpdate(m, msg)[0], initialTaskModel());
+		const a = seq.reduce<TaskModel>(
+			(m, msg) => taskUpdate(m, msg),
+			initialTaskModel(),
+		);
+		const b = seq.reduce<TaskModel>(
+			(m, msg) => taskUpdate(m, msg),
+			initialTaskModel(),
+		);
 		expect(JSON.stringify(a)).toBe(JSON.stringify(b));
 	});
 });
@@ -188,7 +230,10 @@ describe("M11 (CORRECTION01 R1) — tool IDs are tracked individually", () => {
 			{ type: "tool_started", toolCallId: "b", at: NOW + 2 },
 			{ type: "tool_finished", toolCallId: "a", at: NOW + 3 },
 		];
-		const m = seq.reduce<TaskModel>((acc, msg) => taskUpdate(acc, msg)[0], initialTaskModel());
+		const m = seq.reduce<TaskModel>(
+			(acc, msg) => taskUpdate(acc, msg),
+			initialTaskModel(),
+		);
 		expect(m.activity.activeToolCallIds).toEqual(["b"]);
 		expect(m.telemetry.toolCalls).toBe(2);
 		expect(projectTurnState(m)).toBe("streaming");
@@ -203,7 +248,10 @@ describe("M12 (CORRECTION01 R3) — stale activity events do not reactivate the 
 			{ type: "task_completed", at: NOW + 100 },
 			{ type: "model_stream_started", at: NOW + 200 },
 		];
-		const m = seq.reduce<TaskModel>((acc, msg) => taskUpdate(acc, msg)[0], initialTaskModel());
+		const m = seq.reduce<TaskModel>(
+			(acc, msg) => taskUpdate(acc, msg),
+			initialTaskModel(),
+		);
 		expect(m.lifecycle.kind).toBe("completed");
 		expect(m.activity.modelStreaming).toBe(false);
 	});
@@ -213,7 +261,10 @@ describe("M12 (CORRECTION01 R3) — stale activity events do not reactivate the 
 			{ type: "task_became_resumable", at: NOW },
 			{ type: "model_stream_started", at: NOW + 1 },
 		];
-		const m = seq.reduce<TaskModel>((acc, msg) => taskUpdate(acc, msg)[0], initialTaskModel());
+		const m = seq.reduce<TaskModel>(
+			(acc, msg) => taskUpdate(acc, msg),
+			initialTaskModel(),
+		);
 		expect(m.lifecycle.kind).toBe("resumable");
 		expect(m.activity.modelStreaming).toBe(false);
 	});

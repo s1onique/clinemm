@@ -16,7 +16,6 @@
  * the legacy `TurnPhase` (Phase 14 — `apps/vscode/src/sdk/...`).
  * Phase 20 (PUBLIC API discipline): `@cline/shared` change = 0.
  */
-import { noEffect, type TaskEffect } from "./effects";
 import type { TaskModel } from "./model";
 
 /**
@@ -185,15 +184,4 @@ export function projectTurnStateRecord(model: TaskModel): ShadowTurnRecord {
 		phase: projectTurnState(model),
 		anchorTs: undefined,
 	};
-}
-
-/**
- * Pure helper for the mutation campaign: a fresh effect token used
- * to detect "shadow wrote back into the legacy runtime" attempts.
- * The shadow adapter must NEVER call `TurnStateTracker.set()` or any
- * authority writer; this re-export exists so a test can spy on the
- * export and verify the import graph.
- */
-export function shadowOnlyEffect(): TaskEffect {
-	return noEffect();
 }

@@ -1,0 +1,63 @@
+{
+	"ABLATIONS": [
+		{
+			"ABLATION_ID": "A",
+			"REMOVED_COMPONENTS": "The five speculative non-none TaskEffect variants (post_state, persist_task, request_model, execute_tool, request_approval)",
+			"PROTECTED_INVARIANTS": "Shadow non-authority; reducer purity; no execution authority in the shadow",
+			"OBSERVED_BASELINE_BEHAVIOR": "No reducer branch ever constructed a non-none variant: all 22 return paths returned the NO_EFFECTS sentinel. No consumer read the effect stream.",
+			"OBSERVED_ABLATED_BEHAVIOR": "Identical - the variants had zero construction sites and zero consumption sites, so removing them cannot change any observation.",
+			"TYPECHECK_RESULT": "PASS (sdk/packages/agents tsc -p tsconfig.dev.json --noEmit, exit 0)",
+			"TEST_RESULT": "PASS (5 files / 77 tests in src/runtime/state/task-state)",
+			"CONTRACT_DELTA": "None observable: no public API field, wire field, persistent trace schema, env var, dogfood registration or user setting referenced these variants.",
+			"DISPOSITION": "REMOVAL_CONSERVED"
+		},
+		{
+			"ABLATION_ID": "B",
+			"REMOVED_COMPONENTS": "EFFECT_EXECUTION_ENABLED (the constant-false execution flag)",
+			"PROTECTED_INVARIANTS": "No unauthorized effect execution",
+			"OBSERVED_BASELINE_BEHAVIOR": "The flag had zero runtime reads in the whole tree. There was no 'if (EFFECT_EXECUTION_ENABLED) { ... }' branch anywhere: no effect interpreter, dispatcher, registry, queue or scheduler exists.",
+			"OBSERVED_ABLATED_BEHAVIOR": "Identical. Removing the guard is not 'removing only the guard while leaving the guarded action executable' - no guarded action ever existed, so there was nothing dormant to delete alongside it.",
+			"TYPECHECK_RESULT": "PASS (agents typecheck exit 0; apps/vscode tsc --noEmit exit 0)",
+			"TEST_RESULT": "PASS",
+			"CONTRACT_DELTA": "Comment-only rewording of 7 prose lines in apps/vscode that named the retired constant.",
+			"DISPOSITION": "REMOVAL_CONSERVED"
+		},
+		{
+			"ABLATION_ID": "C",
+			"REMOVED_COMPONENTS": "Effect sentinel NO_EFFECTS + noEffect() + the UpdateResult effect member (taskUpdate now returns TaskModel) + TaskShadowObservation.effects + shadowOnlyEffect() + effects.ts + the stale barrel exports",
+			"PROTECTED_INVARIANTS": "Reducer state-transition semantics; the surviving observation surface (model, projections, violations, event); shadow non-authority; reducer purity; determinism",
+			"OBSERVED_BASELINE_BEHAVIOR": "Every observation carried either [{type:'none'}] (observe path) or [] (noop path); no consumer distinguished them because no consumer read '.effects' at all.",
+			"OBSERVED_ABLATED_BEHAVIOR": "Surviving state output is unchanged: the expected-value assertions in task-state.update.test.ts and task-state.explorer.test.ts were NOT modified - only the destructuring form changed ('const [next] = taskUpdate(...)' -> 'const next = taskUpdate(...)'). 77/77 tests pass.",
+			"TYPECHECK_RESULT": "PASS (agents typecheck exit 0; apps/vscode tsc --noEmit exit 0)",
+			"TEST_RESULT": "PASS",
+			"CONTRACT_DELTA": "TaskState.* namespace members removed under the documented INTERNAL-USE-ONLY contract; no wire/persistent contract touched.",
+			"DISPOSITION": "REMOVAL_CONSERVED"
+		}
+	],
+	"NECESSITY_ANSWERS": {
+		"RQ1_EFFECT_PRODUCTION": "NO_MEANINGFUL_EFFECTS - structural: the TaskMsg algebra is closed (msg.ts) and exhausted by an exhaustive switch, and all 22 return paths (15 multi-line + 7 early 'return model') returned the same sentinel before the change.",
+		"RQ2_EFFECT_EXECUTION": "ZERO_ESTABLISHED - no direct or indirect execution path; the flag had no runtime reader.",
+		"RQ3_OBSERVATION_NECESSITY": "The effects field contributed to NOTHING: not to runtime decisions, differential comparison, invariant enforcement, diagnostics, mutation detection, serialization or persistence. Zero '.effects' property reads anywhere in apps/vscode/src/sdk or sdk/packages/agents/src.",
+		"RQ4_CONTRACT_NECESSITY": "NO for every effect-related type/flag/tuple member: the only nominally public reach is the @internal, PROVISIONAL / INTERNAL-USE-ONLY TaskState namespace, whose documented contract permits member changes between ACTs.",
+		"RQ5_SAFE_RETIREMENT_BOUNDARY": "The complete effect machinery, i.e. FULL retirement; no compatibility or observation boundary had to be retained.",
+		"RQ6_ARCHITECTURAL_CONSERVATION": "YES - TaskModel, TaskMsg, taskUpdate semantics, selectors, invariants, stale-event policy, parallel tool identity, recovery projection and shadow ownership are untouched; the reducer remains pure and is now simply TaskModel -> TaskMsg -> TaskModel."
+	},
+	"SHADOW_OBSERVATION_EFFECTS_DISTINCTION": {
+		"OBSERVE_PATH_WAS": "[{ type: 'none' }]",
+		"NOOP_PATH_WAS": "[]",
+		"WERE_TREATED_AS_EQUIVALENT": "The two representations were never compared by any consumer, so no false equivalence was asserted during the analysis. Both were removed; the distinction is moot because the field no longer exists.",
+		"WITNESS": "M9 in task-state.mutation-witness.test.ts now asserts both taskUpdate's return shape and TaskShadowObservation's key set, so reintroducing an effect channel turns it red."
+	},
+	"MUTATION_CAMPAIGN_CONSERVATION": {
+		"shadowOnlyEffect_CONSUMERS": 0,
+		"M8_SHADOW_NON_AUTHORITY": "PRESERVED UNCHANGED - M8 is an import-graph inspection of shadow-adapter.ts and never used shadowOnlyEffect; it is the real shadow non-authority witness and still passes.",
+		"M9": "REWRITTEN AS AN EQUIVALENT-OR-STRONGER WITNESS. The original failure mode ('a reducer branch emits executable effects') is now structurally impossible, because there is no second tuple member and no effect field. M9 pins that structure in two witnesses (reducer return shape; observation shape).",
+		"CLAIMED_EQUIVALENT_MUTATION_STRENGTH": false,
+		"HONEST_NOTE": "The mutation-witness count rose from 13 to 14 because M9 now carries two assertions instead of one; that is not a claim of preserved mutation coverage. The obsolete representation-specific mutation retired together with its representation, and the surviving structural impossibility is recorded here."
+	},
+	"NOT_CLAIMED": [
+		"No runtime performance improvement (nothing was measured).",
+		"No memory-allocation reduction (deleting a helper is not a measurement).",
+		"No eliminated competing runtime authority (none had been established at ENTRY_HEAD either; HRE-02-C1's ACTIVE_COMPETING_EFFECT_EXECUTOR=NOT_ESTABLISHED remains true)."
+	]
+}

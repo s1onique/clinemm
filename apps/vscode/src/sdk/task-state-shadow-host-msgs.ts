@@ -16,7 +16,7 @@
  *
  * The emitter is observation-only. It does NOT write to the legacy
  * `TurnStateTracker`, `TaskTelemetryTracker`, or any host state.
- * EFFECT_EXECUTION_ENABLED is FALSE.
+ * The shadow has no effect channel: observations carry state only.
  */
 
 import type { RecoveryState } from "@cline/shared"

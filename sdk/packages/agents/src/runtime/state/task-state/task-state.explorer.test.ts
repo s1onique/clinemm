@@ -32,7 +32,7 @@
 import { describe, expect, it } from "vitest";
 import { checkTaskInvariants, type TaskInvariantViolation } from "./invariants";
 import { initialTaskModel, isSameTaskModel, type TaskModel } from "./model";
-import { type TaskMsg } from "./msg";
+import type { TaskMsg } from "./msg";
 import { taskUpdate } from "./update";
 
 const NOW = 1_700_000_000_000;
@@ -54,7 +54,11 @@ const REPRESENTATIVE_TASK_MSGS: readonly TaskMsg[] = [
 	{ type: "approval_resolved", at: NOW + 6 },
 	{
 		type: "recovery_changed",
-		projection: { state: "recovering", episodeFailures: 1, circuitNoticeCount: 0 },
+		projection: {
+			state: "recovering",
+			episodeFailures: 1,
+			circuitNoticeCount: 0,
+		},
 		at: NOW + 7,
 	},
 	{ type: "task_completed", at: NOW + 100 },
@@ -64,7 +68,11 @@ const REPRESENTATIVE_TASK_MSGS: readonly TaskMsg[] = [
 	{ type: "same_task_continued", at: NOW + 200 },
 ];
 
-function explore(maxDepth: number): { visited: number; violations: number; kinds: readonly TaskInvariantViolation[] } {
+function explore(maxDepth: number): {
+	visited: number;
+	violations: number;
+	kinds: readonly TaskInvariantViolation[];
+} {
 	const visitedAtDepth = new Map<string, number>();
 	const violations: TaskInvariantViolation[] = [];
 
@@ -89,7 +97,7 @@ function explore(maxDepth: number): { visited: number; violations: number; kinds
 		visitedAtDepth.set(k, depth);
 		// 4. Recurse.
 		for (const msg of REPRESENTATIVE_TASK_MSGS) {
-			const [next] = taskUpdate(current, msg);
+			const next = taskUpdate(current, msg);
 			walk(next, depth + 1);
 		}
 	}
@@ -102,18 +110,27 @@ function explore(maxDepth: number): { visited: number; violations: number; kinds
 		if (isSameTaskModel(parsed, initialTaskModel())) matched++;
 	}
 	expect(matched).toBeGreaterThanOrEqual(0);
-	return { visited: visitedAtDepth.size, violations: violations.length, kinds: violations };
+	return {
+		visited: visitedAtDepth.size,
+		violations: violations.length,
+		kinds: violations,
+	};
 }
 
 describe("bounded state-space explorer (CORRECTION01)", () => {
 	it("depth 4 ⇒ every reachable state is invariant-clean", () => {
 		const { visited, violations, kinds } = explore(4);
 		if (violations > 0) {
-			console.error("Invariant violations found:", JSON.stringify(kinds, null, 2));
+			console.error(
+				"Invariant violations found:",
+				JSON.stringify(kinds, null, 2),
+			);
 		}
 		expect(violations).toBe(0);
 		expect(visited).toBeGreaterThan(10);
-		expect(`REACHABLE_MODELS=${visited} VIOLATIONS=${violations}`).toMatch(/^REACHABLE_MODELS=\d+ VIOLATIONS=0$/);
+		expect(`REACHABLE_MODELS=${visited} VIOLATIONS=${violations}`).toMatch(
+			/^REACHABLE_MODELS=\d+ VIOLATIONS=0$/,
+		);
 	});
 
 	it("explorer never visits a resumable+streaming state (COR01-B guard)", () => {
@@ -126,7 +143,10 @@ describe("bounded state-space explorer (CORRECTION01)", () => {
 
 		function walk(current: TaskModel, depth: number) {
 			if (depth > 4) return;
-			if (current.lifecycle.kind === "resumable" && current.activity.modelStreaming) {
+			if (
+				current.lifecycle.kind === "resumable" &&
+				current.activity.modelStreaming
+			) {
 				sawResumableStreaming = true;
 			}
 			const k = JSON.stringify(current);
@@ -134,7 +154,7 @@ describe("bounded state-space explorer (CORRECTION01)", () => {
 			if (priorDepth !== undefined && priorDepth <= depth) return;
 			visitedAtDepth.set(k, depth);
 			for (const msg of REPRESENTATIVE_TASK_MSGS) {
-				const [next] = taskUpdate(current, msg);
+				const next = taskUpdate(current, msg);
 				walk(next, depth + 1);
 			}
 		}
@@ -149,7 +169,10 @@ describe("bounded state-space explorer (CORRECTION01)", () => {
 
 		function walk(current: TaskModel, depth: number) {
 			if (depth > 4) return;
-			if (current.lifecycle.kind === "completed" && current.activity.awaitingApproval) {
+			if (
+				current.lifecycle.kind === "completed" &&
+				current.activity.awaitingApproval
+			) {
 				sawCompletedApproval = true;
 			}
 			const k = JSON.stringify(current);
@@ -157,7 +180,7 @@ describe("bounded state-space explorer (CORRECTION01)", () => {
 			if (priorDepth !== undefined && priorDepth <= depth) return;
 			visitedAtDepth.set(k, depth);
 			for (const msg of REPRESENTATIVE_TASK_MSGS) {
-				const [next] = taskUpdate(current, msg);
+				const next = taskUpdate(current, msg);
 				walk(next, depth + 1);
 			}
 		}
@@ -179,7 +202,7 @@ describe("KNOWN-BAD SEQUENCE PINS (CORRECTION01)", () => {
 	function replay(msgs: readonly TaskMsg[]) {
 		let m = initialTaskModel();
 		for (const msg of msgs) {
-			m = taskUpdate(m, msg)[0];
+			m = taskUpdate(m, msg);
 		}
 		return m;
 	}
@@ -232,7 +255,10 @@ describe("KNOWN-BAD SEQUENCE PINS (CORRECTION01)", () => {
 		]);
 		expect(before.lifecycle.kind).toBe("resumable");
 
-		const after = taskUpdate(before, { type: "same_task_continued", at: NOW + 3 })[0];
+		const after = taskUpdate(before, {
+			type: "same_task_continued",
+			at: NOW + 3,
+		});
 		expect(after.lifecycle.kind).toBe("running");
 		expect(after.activity.modelStreaming).toBe(false);
 		expect(after.activity.activeToolCallIds).toEqual([]);
