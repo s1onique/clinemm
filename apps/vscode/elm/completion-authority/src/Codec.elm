@@ -65,6 +65,9 @@ decodeMsgFromTag tag =
         "pending_prompt_dequeued" ->
             Decode.map PendingPromptDequeued (Decode.field "promptId" (Decode.map PromptRef Decode.string))
 
+        "pending_prompt_removed" ->
+            Decode.map PendingPromptRemoved (Decode.field "promptId" (Decode.map PromptRef Decode.string))
+
         "continuation_scheduled" ->
             Decode.map ContinuationScheduled (Decode.field "promptId" (Decode.map PromptRef Decode.string))
 
@@ -152,6 +155,12 @@ encodeMsg msg =
         PendingPromptDequeued p ->
             Encode.object
                 [ ( "tag", Encode.string "pending_prompt_dequeued" )
+                , ( "promptId", Encode.string (promptRefToString p) )
+                ]
+
+        PendingPromptRemoved p ->
+            Encode.object
+                [ ( "tag", Encode.string "pending_prompt_removed" )
                 , ( "promptId", Encode.string (promptRefToString p) )
                 ]
 

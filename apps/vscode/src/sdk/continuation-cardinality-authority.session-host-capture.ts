@@ -61,6 +61,16 @@ export function createProductionPendingPromptCapture(): {
 		/** ACT-CLINEMM-BJCC-08: present only for a multi-entry coalescing drain. */
 		retiredPromptIds?: readonly string[]
 	}) => void
+	/**
+	 * ACT-CLINEMM-BJCC-09 — QUEUE-ENTRY RETIREMENT.
+	 *
+	 * Fired when the host queue legitimately RETIRES an entry that never
+	 * started a run. The completion authority is told so it can withdraw the
+	 * scheduling authority of an attempt that never began; without it the
+	 * identity stayed `PromptScheduled` forever and withheld the completed
+	 * phase on `pending_prompt` with an EMPTY physical queue.
+	 */
+	onRetire: (input: { sessionId: string; delivery: "queue" | "steer" | undefined; jobId?: string; promptId: string }) => void
 	onRunTurnStarted: (input: { sessionId: string; delivery: "queue" | "steer" | undefined; jobId?: string }) => void
 	onAgentTurnDone: (input: {
 		sessionId: string
@@ -120,6 +130,19 @@ export function createProductionPendingPromptCapture(): {
 		},
 		onRunTurnStarted: (input) => {
 			recordRunStart(input)
+		},
+		onRetire: (input) => {
+			// ACT-CLINEMM-BJCC-09 — the queue-entry RETIREMENT fact.
+			// The entry left the host queue without ever starting a run, so
+			// the scheduling authority of the attempt that named it is
+			// obsolete and must be withdrawn.
+			captureContinuationCardinalityAuthorityRecord({
+				stage: "pending_prompt_removed",
+				origin: deriveOrigin(input.delivery, input.jobId),
+				sessionId: input.sessionId,
+				promptId: input.promptId,
+				...(input.jobId !== undefined ? { jobId: input.jobId } : {}),
+			})
 		},
 		onAgentTurnDone: (input) => {
 			recordAgentTurnDone(input)

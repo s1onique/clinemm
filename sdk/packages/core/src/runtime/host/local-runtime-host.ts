@@ -363,6 +363,19 @@ export interface LocalRuntimeHostOptions {
 			jobId?: string;
 		}) => void;
 		/**
+		 * ACT-CLINEMM-BJCC-09 — QUEUE-ENTRY RETIREMENT.
+		 *
+		 * Fired when a queue entry is legitimately REMOVED (`pendingPrompts
+		 * .delete`) without ever starting a run. Optional: when undefined the
+		 * controller's retirement report is a no-op.
+		 */
+		onRetire?: (input: {
+			sessionId: string;
+			promptId: string;
+			delivery: "queue" | "steer";
+			jobId?: string;
+		}) => void;
+		/**
 		 * ACT-CLINEMM-LONG-HORIZON-CONTINUATION-CARDINALITY-AUTHORITY01 (P0 fix):
 		 *
 		 * Fired at the start of every `runTurn` call, BEFORE the
@@ -627,6 +640,12 @@ export class LocalRuntimeHost implements RuntimeHost {
 			// `deps.send` is INVISIBLE to the diagnostic.
 			...(options.pendingPromptCapture?.onBeforeDispatch
 				? { onBeforeDispatch: options.pendingPromptCapture.onBeforeDispatch }
+				: {}),
+			// ACT-CLINEMM-BJCC-09: forward the retirement hook so a legitimate
+			// queue removal withdraws the obsolete scheduling authority of an
+			// attempt that never started a run.
+			...(options.pendingPromptCapture?.onRetire
+				? { onRetire: options.pendingPromptCapture.onRetire }
 				: {}),
 		});
 		this.pendingPrompts = {

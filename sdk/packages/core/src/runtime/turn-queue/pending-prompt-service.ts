@@ -214,6 +214,26 @@ export interface PendingPromptsControllerDeps {
 		 */
 		runtimeControlKind?: RuntimeControlKind;
 	}) => void;
+	/**
+	 * ACT-CLINEMM-BJCC-09 — QUEUE-ENTRY RETIREMENT.
+	 *
+	 * Optional callback fired AFTER a queue entry has been legitimately
+	 * REMOVED and BEFORE `scheduleDrain`, once per retired identity (an
+	 * aggregate entry reports every identity it stood for). The completion
+	 * authority consumes it to withdraw the scheduling authority of an
+	 * attempt that never started a run; without it a refused attempt's
+	 * identity stayed scheduled forever and withheld completion on
+	 * `pending_prompt` with an EMPTY physical queue.
+	 *
+	 * When undefined the controller is a complete no-op (the SDK stays
+	 * independent of any apps/vscode capture module).
+	 */
+	onRetire?: (input: {
+		sessionId: string;
+		promptId: string;
+		delivery: PendingPromptDelivery;
+		jobId?: string;
+	}) => void;
 }
 
 export interface PendingPromptEnqueueInput {
@@ -399,6 +419,22 @@ export class PendingPromptService {
 		return snapshotPrompts(state);
 	}
 
+	/**
+	 * ACT-CLINEMM-BJCC-09 — RETIRED IDENTITY SET of ONE queue entry.
+	 *
+	 * An aggregate entry produced by `shiftCoalescedTerminalWakes` stands for
+	 * every identity merged into it, so retiring the entry retires exactly
+	 * that set (its own id when no coalescing happened). Read BEFORE the
+	 * destructive removal, because the snapshot the removal returns is the
+	 * wire projection and deliberately carries no batch provenance.
+	 */
+	retiredIdsFor(state: PendingPromptQueueState | undefined, promptId: string): string[] {
+		if (!state) return [];
+		const entry = state.pendingPrompts.find((queued) => queued.id === promptId.trim());
+		if (!entry) return [];
+		return entry.coalescedPromptIds ? [...entry.coalescedPromptIds] : [entry.id];
+	}
+
 	consumeSteer(state: PendingPromptQueueState): PendingPromptConsumeResult {
 		const steerIndex = state.pendingPrompts.findIndex(
 			(entry) => entry.delivery === "steer",
@@ -540,8 +576,34 @@ export class PendingPromptsController {
 		if (!session) {
 			return { sessionId: input.sessionId, prompts: [], removed: false };
 		}
+		// ACT-CLINEMM-BJCC-09: an AGGREGATE entry stands for every identity the
+		// incumbent coalescing (BJCC-05-C1 / NTSC01) merged into it, so
+		// removing the entry retires exactly that set — never more.
+		const retiredPromptIds = this.service.retiredIdsFor(session, input.promptId);
 		const result = this.service.delete(session, input);
 		this.emitPrompts(session);
+		// ACT-CLINEMM-BJCC-09 — QUEUE-ENTRY RETIREMENT.
+		//
+		// A REMOVED entry never started a run in this attempt: the queue is
+		// the authority for "this work was never admitted". Without reporting
+		// the retirement, a scheduling attempt that was refused before
+		// `run-started` (and whose entry is now gone) kept its scheduling
+		// authority forever, withholding completion on `pending_prompt` with
+		// an EMPTY physical queue. Reporting it lets the completion authority
+		// withdraw exactly that obsolete attempt — never a started run (a
+		// requeued-but-deleted entry cannot be running: `drain` shifts it off
+		// the queue before dispatch) and never an unrelated prompt.
+		if (result.removed && result.prompt) {
+			const ids = retiredPromptIds.length > 0 ? retiredPromptIds : [result.prompt.id];
+			for (const promptId of ids) {
+				this.deps.onRetire?.({
+					sessionId: input.sessionId,
+					promptId,
+					delivery: result.prompt.delivery,
+					...(result.prompt.jobId !== undefined ? { jobId: result.prompt.jobId } : {}),
+				});
+			}
+		}
 		this.scheduleDrain(input.sessionId, session);
 		return result;
 	}

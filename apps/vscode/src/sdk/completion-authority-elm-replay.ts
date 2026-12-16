@@ -157,6 +157,10 @@ export function adaptRecord(record: Record<string, unknown>): AdapterOutcome {
 		}
 		case "pending_prompt_enqueued":
 		case "pending_prompt_dequeued":
+		// ACT-CLINEMM-BJCC-09: a legitimate queue retirement of an entry that
+		// never started a run. Carries the same prompt identity, so it maps
+		// through the identical identity guard.
+		case "pending_prompt_removed":
 		case "continuation_scheduled": {
 			if (record.promptId === undefined || record.promptId === null) {
 				return { status: "INSUFFICIENT_IDENTITY", reason: `${stage} has no promptId` }
@@ -166,7 +170,9 @@ export function adaptRecord(record: Record<string, unknown>): AdapterOutcome {
 					? "pending_prompt_enqueued"
 					: stage === "pending_prompt_dequeued"
 						? "pending_prompt_dequeued"
-						: "continuation_scheduled"
+						: stage === "pending_prompt_removed"
+							? "pending_prompt_removed"
+							: "continuation_scheduled"
 			const elmMsg: Record<string, unknown> = { tag, promptId: String(record.promptId) }
 			if (stage === "pending_prompt_enqueued") elmMsg.origin = origin ?? "unknown"
 			return { status: "DIRECT", elmMsg }

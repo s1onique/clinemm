@@ -261,6 +261,11 @@ type Violation
     = RunStartedWhileRunActive RunRef RunRef
     | RunClosedByOtherRef RunRef RunRef
     | PromptScheduledWithoutDequeue PromptRef
+      -- ACT-CLINEMM-BJCC-09: a queue retirement named a prompt whose
+      -- continuation has ALREADY STARTED. A legitimate queue mutation
+      -- may retire only work that never began; a running continuation
+      -- is consumed by its own run's terminal transition.
+    | PromptRetirementAfterStart PromptRef
     | ContinuationStartedWithoutSchedule PromptRef RunRef
     | DuplicateCompletionRef CompletionRef CompletionRef
     | PresentationBeforeCommit CompletionRef
@@ -300,6 +305,7 @@ type Msg
     | TerminalObserved JobRef
     | PendingPromptEnqueued PromptRef PromptOrigin
     | PendingPromptDequeued PromptRef
+    | PendingPromptRemoved PromptRef
     | ContinuationScheduled PromptRef
     | ContinuationStarted PromptRef RunRef
     | SubmitAndExitSeen SubmitRef

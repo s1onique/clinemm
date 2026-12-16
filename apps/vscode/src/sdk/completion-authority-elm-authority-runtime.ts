@@ -92,6 +92,12 @@ const AUTHORITY_STAGES = new Set<string>([
 	"wake_created",
 	"pending_prompt_enqueued",
 	"pending_prompt_dequeued",
+	// ACT-CLINEMM-BJCC-09: the queue-entry RETIREMENT fact. A legitimate
+	// host queue mutation may retire an entry that never started a run;
+	// without this fact the retired identity stayed `PromptScheduled`
+	// forever and withheld completion on `pending_prompt` with an EMPTY
+	// physical queue.
+	"pending_prompt_removed",
 	"continuation_scheduled",
 	"continuation_started",
 	"submit_and_exit_seen",

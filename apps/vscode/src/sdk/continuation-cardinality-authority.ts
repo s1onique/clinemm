@@ -83,6 +83,21 @@ export type ContinuationCardinalityStage =
 	| "wake_created"
 	| "pending_prompt_enqueued"
 	| "pending_prompt_dequeued"
+	// ACT-CLINEMM-BJCC-09 — QUEUE-ENTRY RETIREMENT.
+	//
+	// A legitimate host queue mutation retired an entry that NEVER started
+	// a run (an operator queue mutation, or a host-owned removal of a
+	// requeued terminal wake). This is a RETIREMENT observation, not a
+	// scheduling observation: `continuation_scheduled` (C6) cardinality is
+	// untouched — still exactly one per scheduling attempt — and the
+	// existing batching cardinality is unchanged.
+	//
+	// Why it must exist: C6 is observed BEFORE `deps.send`, so a dispatch
+	// refused before `run-started` leaves the completed authority holding
+	// `PromptScheduled` for identities whose queue entry is then
+	// legitimately removed. Without a retirement fact the hold survived
+	// with an EMPTY physical queue (ACT-CLINEMM-BJCC-09 RED).
+	| "pending_prompt_removed"
 	| "continuation_scheduled"
 	| "run_turn_started"
 	// ACT-CLINEMM-POST-CONTINUATION-RUN-STALL02:
@@ -155,6 +170,8 @@ const stageCounters: { [K in ContinuationCardinalityStage]: PerStageCounter } = 
 	wake_created: { count: 0, origins: new Set() },
 	pending_prompt_enqueued: { count: 0, origins: new Set() },
 	pending_prompt_dequeued: { count: 0, origins: new Set() },
+	// ACT-CLINEMM-BJCC-09: queue-entry retirement (see stage union).
+	pending_prompt_removed: { count: 0, origins: new Set() },
 	continuation_scheduled: { count: 0, origins: new Set() },
 	run_turn_started: { count: 0, origins: new Set() },
 	execute_turn_prelude_enter: { count: 0, origins: new Set() },

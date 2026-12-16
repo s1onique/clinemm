@@ -119,6 +119,9 @@ handleMsg msg model =
             PendingPromptDequeued promptRef ->
                 handlePendingPromptDequeued promptRef model
 
+            PendingPromptRemoved promptRef ->
+                handlePendingPromptRemoved promptRef model
+
             ContinuationScheduled promptRef ->
                 handleContinuationScheduled promptRef model
 
@@ -311,6 +314,46 @@ handlePendingPromptDequeued promptRef model =
             , []
             , Just (PromptScheduledWithoutDequeue promptRef)
             )
+
+
+{-| ACT-CLINEMM-BJCC-09 — REJECTED CONTINUATION RETIREMENT.
+
+The host queue may legitimately retire an entry that never started a run
+(an operator queue mutation, or a host-owned removal of a requeued
+terminal wake). Without this transition the entry's scheduling authority
+survived forever as `PromptScheduled` and withheld the authoritative
+completed phase on `pending_prompt` with an EMPTY physical queue — the
+ACT-CLINEMM-BJCC-09 RED.
+
+The transition is deliberately narrow: it retires ONLY the pre-start
+states (`PromptQueued`, `PromptDequeued`, `PromptScheduled`), which are
+exactly the states in which no continuation has begun. A prompt whose
+continuation ALREADY STARTED (`PromptRunning`) is never retired by a
+queue mutation — its own run's `AgentTurnDone` consumes it
+(`consumePromptForRun`) — and naming it here is reported as a violation
+while the model is left unchanged. `PromptConsumed` needs no action, and
+an unknown identity is a no-op (nothing was ever held for it).
+-}
+handlePendingPromptRemoved : PromptRef -> Model -> ( Model, List Effect, Maybe Violation )
+handlePendingPromptRemoved promptRef model =
+    case findPrompt promptRef model.prompts of
+        Just PromptQueued ->
+            ( { model | prompts = removePrompt promptRef model.prompts }, [], Nothing )
+
+        Just PromptDequeued ->
+            ( { model | prompts = removePrompt promptRef model.prompts }, [], Nothing )
+
+        Just PromptScheduled ->
+            ( { model | prompts = removePrompt promptRef model.prompts }, [], Nothing )
+
+        Just (PromptRunning _) ->
+            ( model, [], Just (PromptRetirementAfterStart promptRef) )
+
+        Just PromptConsumed ->
+            ( model, [], Nothing )
+
+        Nothing ->
+            ( model, [], Nothing )
 
 
 handleContinuationScheduled : PromptRef -> Model -> ( Model, List Effect, Maybe Violation )
@@ -745,6 +788,15 @@ upsertJob ref state jobs =
         ( ref, state ) :: jobs
 
 
+{-| ACT-CLINEMM-BJCC-09 — drop a retired prompt identity entirely. The
+prompt list is the ONLY authority for `pending_prompt` /
+`scheduled_continuation` holds, so a retired identity must leave it.
+-}
+removePrompt : PromptRef -> List ( PromptRef, PromptState ) -> List ( PromptRef, PromptState )
+removePrompt ref promptList =
+    List.filter (\( r, _ ) -> r /= ref) promptList
+
+
 upsertPrompt : PromptRef -> PromptState -> List ( PromptRef, PromptState ) -> List ( PromptRef, PromptState )
 upsertPrompt ref state promptList =
     if List.any (\( r, _ ) -> r == ref) promptList then
@@ -902,6 +954,9 @@ violationName v =
 
         PromptScheduledWithoutDequeue p ->
             "PromptScheduledWithoutDequeue " ++ promptRefToString p
+
+        PromptRetirementAfterStart p ->
+            "PromptRetirementAfterStart " ++ promptRefToString p
 
         ContinuationStartedWithoutSchedule p r ->
             "ContinuationStartedWithoutSchedule "

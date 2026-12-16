@@ -208,6 +208,9 @@ async function makeHarness(sessionId: string, options: { rejectDispatchAttempts?
 		onEnqueue: transport.capture.onEnqueue,
 		onBeforeDrain: transport.capture.onBeforeDrain,
 		onBeforeDispatch: transport.capture.onBeforeDispatch,
+		// ACT-CLINEMM-BJCC-09: the production `LocalRuntimeHost` forwards the
+		// retirement hook from the SAME capture object, so the witness must too.
+		onRetire: transport.capture.onRetire,
 	})
 
 	// THE REAL PRODUCTION JOIN: canonical `run-started` -> `continuation_started`.
@@ -536,6 +539,280 @@ describe("ACT-CLINEMM-BJCC-08 — pending-prompt finalization liveness", () => {
 			for (const staleId of retiredByRejectedAttempt) {
 				expect(correlated).not.toContain(staleId)
 			}
+		},
+	)
+
+	/**
+	 * ACT-CLINEMM-BJCC-09 — REJECTED CONTINUATION RETIREMENT (W0).
+	 *
+	 * THE RESIDUAL (same chain as arm G, asserted one step further):
+	 *
+	 *   coalesced batch scheduled
+	 *   -> dispatch rejected before run-started
+	 *   -> aggregate requeued
+	 *   -> legitimate queue removal (the production queue API)
+	 *   -> subsequent unrelated run admitted
+	 *   -> physical queue EMPTY
+	 *   -> completion authority HOLD
+	 *
+	 * Arm G stops at run correlation. This arm asserts the COMPLETION
+	 * AUTHORITY outcome and the exact outstanding identity set: every
+	 * identity that reached `continuation_scheduled` and never received
+	 * `continuation_started`.
+	 */
+	it.runIf(kernelAvailable)(
+		"H: a legitimately removed requeued batch leaves NO stale scheduling authority behind",
+		async () => {
+			const sid = "sess-bjcc08-arm-h"
+			const h = await makeHarness(sid, { rejectDispatchAttempts: 1 })
+			h.controller.enqueue(sid, { prompt: wakePrompt("cmd_bjcc08_h_1"), delivery: "queue", jobId: "cmd_bjcc08_h_1" })
+			h.controller.enqueue(sid, { prompt: wakePrompt("cmd_bjcc08_h_2"), delivery: "queue", jobId: "cmd_bjcc08_h_2" })
+			await waitForMicrotasks()
+			const rejectedBatch = h.queued()
+			expect(rejectedBatch).toHaveLength(2)
+
+			// ATTEMPT 1 — refused BEFORE the runtime created any run.
+			h.startRunAdmission()
+			await h.controller.drain(sid)
+			await waitForMicrotasks()
+			expect(h.transport.turns).toHaveLength(0)
+
+			// LEGITIMATE REMOVAL through the PRODUCTION queue mutation API
+			// (`PendingPromptsController.delete` — what `LocalRuntimeHost`'s
+			// `pendingPrompts.delete` exposes to the host surfaces).
+			h.stopRunAdmission()
+			const requeuedId = h.queued()[0]
+			expect(requeuedId).toBeDefined()
+			expect(h.controller.delete({ sessionId: sid, promptId: requeuedId as string }).removed).toBe(true)
+			expect(h.queued()).toEqual([])
+			await waitForMicrotasks()
+
+			// A subsequent UNRELATED run is admitted and retires normally.
+			h.controller.enqueue(sid, { prompt: wakePrompt("cmd_bjcc08_h_3"), delivery: "queue", jobId: "cmd_bjcc08_h_3" })
+			const admittedId = h.queued()[0]
+			expect(admittedId).toBeDefined()
+			await waitForMicrotasks()
+			h.startRunAdmission()
+			await h.controller.drain(sid)
+			await waitForMicrotasks()
+			await flushElmAuthorityForSession(sid)
+
+			const recordIds = (stage: string) =>
+				h
+					.events()
+					.filter((e) => e.stage === stage)
+					.map((e) => e.promptId)
+					.filter((id): id is string => typeof id === "string")
+			const scheduled = [...new Set(recordIds("continuation_scheduled"))]
+			const started = new Set(recordIds("continuation_started"))
+			// ACT-CLINEMM-BJCC-09: a legitimate queue retirement withdraws the
+			// scheduling authority of an attempt that never began, so the
+			// outstanding set is scheduled ∧ ¬started ∧ ¬retired.
+			const retired = new Set(recordIds("pending_prompt_removed"))
+			const outstanding = scheduled.filter((id) => !started.has(id) && !retired.has(id))
+
+			report("H", h, {
+				scheduled,
+				started: [...started],
+				retired: [...retired],
+				outstanding,
+				rejectedBatch,
+				admittedId,
+			})
+
+			// The physical host queue is EMPTY and no run is active.
+			expect(h.queued()).toEqual([])
+			expect(h.transport.turns).toHaveLength(1)
+			expect(holdReasons(h.decide())).not.toContain("active_run")
+			expect(holdReasons(h.decide())).not.toContain("unconsumed_terminal_observation")
+
+			// THE ORACLE: nothing legitimate is pending. Every identity that
+			// was scheduled but never started belongs to a REFUSED attempt
+			// whose queue entry the host legitimately removed, so no
+			// outstanding scheduling authority may survive it.
+			expect(outstanding).toEqual([])
+			expect(h.decide().kind).toBe("authorize")
+		},
+	)
+
+	it.runIf(kernelAvailable)("A: a rejected coalesced batch that STAYS queued keeps a legitimate completion hold", async () => {
+		const sid = "sess-bjcc09-arm-a"
+		const h = await makeHarness(sid, { rejectDispatchAttempts: 1 })
+		h.controller.enqueue(sid, { prompt: wakePrompt("cmd_bjcc09_a_1"), delivery: "queue", jobId: "cmd_bjcc09_a_1" })
+		h.controller.enqueue(sid, { prompt: wakePrompt("cmd_bjcc09_a_2"), delivery: "queue", jobId: "cmd_bjcc09_a_2" })
+		await waitForMicrotasks()
+		expect(h.queued()).toHaveLength(2)
+
+		// ATTEMPT 1 refused before run-started; the aggregate is requeued.
+		h.startRunAdmission()
+		await h.controller.drain(sid)
+		await waitForMicrotasks()
+		h.stopRunAdmission()
+		await flushElmAuthorityForSession(sid)
+
+		const stages = h.events()
+		const requeued = h.queued()
+		report("A", h, {
+			attempts: h.transport.attempts.length,
+			scheduled: stages.filter((e) => e.stage === "continuation_scheduled").length,
+			retirements: stages.filter((e) => e.stage === "pending_prompt_removed").length,
+			requeued,
+		})
+
+		// ONE scheduling attempt, ONE C6 observation, ONE batching unit.
+		expect(h.transport.attempts).toHaveLength(1)
+		expect(stages.filter((e) => e.stage === "continuation_scheduled")).toHaveLength(1)
+		expect(requeued).toHaveLength(1)
+		// The requeued aggregate still carries BOTH terminal identities.
+		const aggregate = h.controller.list(sid)[0]
+		expect(aggregate?.prompt).toContain("cmd_bjcc09_a_1")
+		expect(aggregate?.prompt).toContain("cmd_bjcc09_a_2")
+		// NOTHING was retired: the work is still legitimately queued.
+		expect(stages.filter((e) => e.stage === "pending_prompt_removed")).toHaveLength(0)
+
+		// ... so completion stays legitimately withheld.
+		expect(h.decide().kind).toBe("hold")
+		expect(holdReasons(h.decide())).toContain("pending_prompt")
+		expect(holdReasons(h.decide())).toContain("scheduled_continuation")
+	})
+
+	it.runIf(kernelAvailable)(
+		"B: a rejected batch subsequently ADMITTED correlates and retires every original identity",
+		async () => {
+			const sid = "sess-bjcc09-arm-b"
+			const h = await makeHarness(sid, { rejectDispatchAttempts: 1 })
+			h.controller.enqueue(sid, { prompt: wakePrompt("cmd_bjcc09_b_1"), delivery: "queue", jobId: "cmd_bjcc09_b_1" })
+			h.controller.enqueue(sid, { prompt: wakePrompt("cmd_bjcc09_b_2"), delivery: "queue", jobId: "cmd_bjcc09_b_2" })
+			await waitForMicrotasks()
+			const batchIds = h.queued()
+			expect(batchIds).toHaveLength(2)
+
+			h.startRunAdmission()
+			await h.controller.drain(sid)
+			await waitForMicrotasks()
+
+			// ATTEMPT 2 — the requeued aggregate is genuinely admitted.
+			await h.controller.drain(sid)
+			await waitForMicrotasks()
+			await flushElmAuthorityForSession(sid)
+
+			const stages = h.events()
+			const runId = h.transport.turns[0]?.runId
+			const correlated = stages
+				.filter((e) => e.stage === "continuation_started" && e.runId === runId)
+				.map((e) => e.promptId)
+			report("B", h, {
+				attempts: h.transport.attempts.length,
+				scheduled: stages.filter((e) => e.stage === "continuation_scheduled").length,
+				correlated,
+				batchIds,
+			})
+
+			// TWO attempts, ONE C6 per attempt (cardinality preserved).
+			expect(h.transport.attempts).toHaveLength(2)
+			expect(stages.filter((e) => e.stage === "continuation_scheduled")).toHaveLength(2)
+			// ONE run retired EVERY original identity.
+			expect(h.transport.turns).toHaveLength(1)
+			expect([...correlated].sort()).toEqual([...batchIds].sort())
+			// No retirement was needed: the batch was started, not removed.
+			expect(stages.filter((e) => e.stage === "pending_prompt_removed")).toHaveLength(0)
+			expect(h.queued()).toEqual([])
+			expect(h.decide().kind).toBe("authorize")
+		},
+	)
+
+	it.runIf(kernelAvailable)(
+		"D: a retired batch does NOT release completion while an unrelated legitimate prompt remains",
+		async () => {
+			const sid = "sess-bjcc09-arm-d"
+			const h = await makeHarness(sid, { rejectDispatchAttempts: 1 })
+			h.controller.enqueue(sid, { prompt: wakePrompt("cmd_bjcc09_d_1"), delivery: "queue", jobId: "cmd_bjcc09_d_1" })
+			h.controller.enqueue(sid, { prompt: wakePrompt("cmd_bjcc09_d_2"), delivery: "queue", jobId: "cmd_bjcc09_d_2" })
+			await waitForMicrotasks()
+			const batchIds = h.queued()
+
+			h.startRunAdmission()
+			await h.controller.drain(sid)
+			await waitForMicrotasks()
+			h.stopRunAdmission()
+
+			// The obsolete scheduling authority is retired ...
+			const requeuedId = h.queued()[0] as string
+			expect(h.controller.delete({ sessionId: sid, promptId: requeuedId }).removed).toBe(true)
+
+			// ... but an UNRELATED, legitimate operator prompt is still pending.
+			h.controller.enqueue(sid, { prompt: "please also fix the lint error", delivery: "queue" })
+			await waitForMicrotasks()
+			await flushElmAuthorityForSession(sid)
+
+			const stages = h.events()
+			const retiredIds = stages.filter((e) => e.stage === "pending_prompt_removed").map((e) => e.promptId)
+			report("D", h, { retiredIds, queued: h.queued() })
+
+			// EVERY retired identity of the removed batch, and ONLY those.
+			expect([...retiredIds].sort()).toEqual([...batchIds].sort())
+			// The unrelated prompt is conserved verbatim and still holds.
+			expect(h.queued()).toHaveLength(1)
+			expect(h.decide().kind).toBe("hold")
+			expect(holdReasons(h.decide())).toContain("pending_prompt")
+		},
+	)
+
+	it.runIf(kernelAvailable)(
+		"E: a FOREIGN-session removal cannot retire the owning session's scheduling authority",
+		async () => {
+			const owner = "sess-bjcc09-arm-e-owner"
+			const foreign = "sess-bjcc09-arm-e-foreign"
+			const hOwner = await makeHarness(owner, { rejectDispatchAttempts: 1 })
+			const hForeign = await makeHarness(foreign)
+
+			hOwner.controller.enqueue(owner, {
+				prompt: wakePrompt("cmd_bjcc09_e_1"),
+				delivery: "queue",
+				jobId: "cmd_bjcc09_e_1",
+			})
+			await waitForMicrotasks()
+			const ownerId = hOwner.queued()[0] as string
+			hOwner.startRunAdmission()
+			await hOwner.controller.drain(owner)
+			await waitForMicrotasks()
+			hOwner.stopRunAdmission()
+			const ownerRequeued = hOwner.queued()[0] as string
+			expect(ownerRequeued).toBe(ownerId)
+			await flushElmAuthorityForSession(owner)
+
+			// A DIFFERENT session holds its own queued work.
+			hForeign.controller.enqueue(foreign, {
+				prompt: wakePrompt("cmd_bjcc09_e_2"),
+				delivery: "queue",
+				jobId: "cmd_bjcc09_e_2",
+			})
+			await waitForMicrotasks()
+			const foreignId = hForeign.queued()[0] as string
+			expect(foreignId).toBeDefined()
+
+			// CROSS-SESSION removals: each controller is asked to remove an
+			// identity that belongs to the OTHER session's queue.
+			expect(hOwner.controller.delete({ sessionId: owner, promptId: foreignId }).removed).toBe(false)
+			expect(hForeign.controller.delete({ sessionId: foreign, promptId: ownerRequeued }).removed).toBe(false)
+			await waitForMicrotasks()
+
+			const ownerStages = hOwner.events()
+			const foreignStages = hForeign.events()
+			report("E", hOwner, {
+				ownerQueued: hOwner.queued(),
+				foreignQueued: hForeign.queued(),
+				ownerRetirements: ownerStages.filter((e) => e.stage === "pending_prompt_removed").map((e) => e.promptId),
+				foreignRetirements: foreignStages.filter((e) => e.stage === "pending_prompt_removed").map((e) => e.promptId),
+			})
+
+			// NOTHING was retired by a foreign-session request.
+			expect(ownerStages.filter((e) => e.stage === "pending_prompt_removed")).toHaveLength(0)
+			expect(foreignStages.filter((e) => e.stage === "pending_prompt_removed")).toHaveLength(0)
+			// Both queues are intact and the owning session still holds.
+			expect(hOwner.queued()).toEqual([ownerRequeued])
+			expect(hForeign.queued()).toEqual([foreignId])
+			expect(holdReasons(hOwner.decide())).toContain("pending_prompt")
 		},
 	)
 })
