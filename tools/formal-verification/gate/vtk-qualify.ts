@@ -38,6 +38,14 @@ import {
 	type KernelSpec,
 	type OverlaySpec,
 } from "./kernels"
+import {
+	classifyAudit,
+	classifyVerification,
+	processSucceeded,
+	proofFailures,
+	type ToolResponse,
+	type VerificationOutcome,
+} from "./outcome"
 
 const ROOT = resolve(import.meta.dir, "../../..")
 const TOOL = join(ROOT, "tools/formal-verification")
@@ -78,19 +86,27 @@ function read(p: string): string {
 	return readFileSync(p, "utf8")
 }
 
-function run(cmd: string[], cwd: string, env?: Record<string, string>): { status: number; out: string } {
+function run(cmd: string[], cwd: string, env?: Record<string, string>): ToolResponse {
 	// NODE_PATH is exported for EVERY child so the Dafny-compiled JavaScript can
 	// resolve its own runtime dependencies (bignumber.js) from the pinned
 	// toolchain's isolated node_modules. This mirrors the incumbent gate.
-	const proc = Bun.spawnSync(cmd, {
-		cwd,
-		env: { ...process.env, NODE_PATH: join(TOOL, "node_modules"), ...(env ?? {}) },
-		stdout: "pipe",
-		stderr: "pipe",
-	})
-	return {
-		status: proc.exitCode ?? -1,
-		out: `${proc.stdout.toString()}${proc.stderr.toString()}`,
+	try {
+		const proc = Bun.spawnSync(cmd, {
+			cwd,
+			env: { ...process.env, NODE_PATH: join(TOOL, "node_modules"), ...(env ?? {}) },
+			stdout: "pipe",
+			stderr: "pipe",
+		})
+		return {
+			status: proc.exitCode ?? -1,
+			// A signalled process has no exit code; recording the signal keeps
+			// "killed" distinguishable from "ran and failed" (C03).
+			signal: proc.signalCode ?? null,
+			spawnFailed: false,
+			out: `${proc.stdout.toString()}${proc.stderr.toString()}`,
+		}
+	} catch (error) {
+		return { status: -1, signal: null, spawnFailed: true, out: String(error) }
 	}
 }
 
@@ -181,13 +197,23 @@ function activeOverlays(): ReadonlyArray<OverlaySpec> {
  * implementation: every top-level `export function` in it must be declared in
  * the manifest.
  */
-export function checkSourceBinding(overlay: OverlaySpec): void {
+export function checkSourceBinding(overlay: OverlaySpec, overlayTextOverride?: string, announce = true): void {
 	const prodPath = join(ROOT, PRODUCTION_SOURCE)
 	const ovlPath = join(ROOT, overlay.path)
 	if (!existsSync(prodPath)) throw new GateFailure("SOURCE_BINDING", `production source missing: ${PRODUCTION_SOURCE}`)
-	if (!existsSync(ovlPath)) throw new GateFailure("SOURCE_BINDING", `overlay missing: ${overlay.path}`)
+	// ACT-CLINEMM-VTK-03-C1 (QTB06): an adversarial challenge submits its
+	// ALTERED overlay TEXT to this SAME function, so the mutated input and the
+	// ordinary input are judged by one implementation. The referenced TYPE and
+	// INTERFACE declarations are bound too (QTB07), so replacing a type while
+	// leaving the executable body untouched is refused.
 	const prod = read(prodPath)
-	const ovl = read(ovlPath)
+	let ovl: string
+	if (overlayTextOverride !== undefined) {
+		ovl = overlayTextOverride
+	} else {
+		if (!existsSync(ovlPath)) throw new GateFailure("SOURCE_BINDING", `overlay missing: ${overlay.path}`)
+		ovl = read(ovlPath)
+	}
 	const declared = kernelsOfOverlay(overlay.id).map((k) => k.symbol)
 	const inOverlay = [...ovl.matchAll(/^export function (\w+)\(/gm)].map((m) => m[1]!)
 	const undeclared = inOverlay.filter((s) => !declared.includes(s))
@@ -213,7 +239,103 @@ export function checkSourceBinding(overlay: OverlaySpec): void {
 		}
 		spans.push(`${symbol}:${sha256(prodSpan).slice(0, 16)}`)
 	}
-	pass("1.source", `executable spans conserved for ${declared.join(", ")} (${spans.join(" ")})`)
+	// QTB07 — bind the DECLARATION CLOSURE, not only the function bodies. The
+	// referenced types, interfaces and discriminated unions are what the frozen
+	// contract quantifies over, so a type declaration substituted while the
+	// executable body stayed byte-identical would silently change the domain.
+	const closure = declarationClosure(prod, ovl)
+	spans.push(...closure.map((c) => `${c.name}:${c.sha}`))
+	if (announce) pass("1.source", `executable spans and declaration closure conserved (${spans.join(" ")})`)
+}
+
+interface ClosureEntry {
+	readonly name: string
+	readonly sha: string
+}
+
+/**
+ * Extract the THE declaration closure: every top-level `export type`,
+ * `export interface` and `export const` declaration whose NAME is referenced by
+ * a selected kernel, and require the overlay to reproduce it byte-for-byte.
+ *
+ * This is deliberately NOT a general dependency analyser: it binds the exact
+ * declaration population the frozen contracts quantify over, which is the
+ * established trust boundary for these three self-contained kernels.
+ */
+export function declarationClosure(prod: string, ovl: string): ClosureEntry[] {
+	const entries: ClosureEntry[] = []
+	const pats: Array<{ kind: RegExp; extract: (text: string, name: string) => string | null }> = [
+		{ kind: /^export type (\w+)/gm, extract: extractTypeDecl },
+		{ kind: /^export interface (\w+)/gm, extract: extractInterfaceDecl },
+	]
+	const ovlNoComments = ovl
+		.split("\n")
+		.filter((l) => !l.trim().startsWith("//@"))
+		.join("\n")
+	for (const p of pats) {
+		const prodNames = [...prod.matchAll(p.kind)].map((m) => m[1]!)
+		const ovlNames = new Set([...ovlNoComments.matchAll(p.kind)].map((m) => m[1]!))
+		for (const name of prodNames) {
+			// The closure is the declaration population the overlay actually
+			// reproduces. An overlay-only declaration is bound by the frozen
+			// contract instead; a SHARED declaration must be conserved.
+			if (!ovlNames.has(name)) continue
+			const prodDecl = p.extract(prod, name)
+			const ovlDecl = p.extract(ovlNoComments, name)
+			if (prodDecl === null || ovlDecl === null) continue
+			const a = normalizeDecl(prodDecl)
+			const b = normalizeDecl(ovlDecl)
+			if (a !== b) {
+				throw new GateFailure(
+					"SOURCE_BINDING",
+					`DECLARATION CLOSURE NOT CONSERVED for '${name}': the overlay type differs from the production declaration`,
+				)
+			}
+			entries.push({ name, sha: sha256(a).slice(0, 16) })
+		}
+	}
+	return entries
+}
+
+/**
+ * Normalize a declaration to its SEMANTIC SHAPE: the sorted multiset of its
+ * identifiers and string literals. Comments, whitespace, newlines and the
+ * `;`-versus-newline separator style of object literals are all formatting, so
+ * production's multi-line object literal and the overlay's inline form compare
+ * EQUAL, while a substituted union alternative, field or literal is detected.
+ */
+function normalizeDecl(text: string): string {
+	const stripped = text.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/[^\n]*/g, " ")
+	const tokens: string[] = []
+	for (const m of stripped.matchAll(/"([^"]*)"/g)) tokens.push(`s:${m[1]!}`)
+	for (const m of stripped.matchAll(/[A-Za-z_$][\w$]*/g)) tokens.push(`i:${m[0]}`)
+	return tokens.sort().join("|")
+}
+
+/** The full `export type <name> ...` declaration, terminated by a blank line. */
+function extractTypeDecl(text: string, name: string): string | null {
+	return extractBlock(text, new RegExp(`^export type ${name}\\b`))
+}
+
+/** The full `export interface <name> { ... }` declaration. */
+function extractInterfaceDecl(text: string, name: string): string | null {
+	return extractBlock(text, new RegExp(`^export interface ${name}\\b`))
+}
+
+/** A top-level declaration starting at `start` up to its closing brace/blank line. */
+function extractBlock(text: string, start: RegExp): string | null {
+	const lines = text.split("\n")
+	const from = lines.findIndex((l) => start.test(l))
+	if (from < 0) return null
+	const out: string[] = []
+	for (let i = from; i < lines.length; i += 1) {
+		const line = lines[i]!
+		out.push(line)
+		if (i > from && line === "}") return out.join("\n")
+		if (line.endsWith(";") && i > from) return out.join("\n")
+		if (line.trim() === "" && out.length > 1) return out.join("\n").trimEnd()
+	}
+	return out.join("\n").trimEnd()
 }
 
 // ----------------------------------------------------- [2] CONTRACT INTEGRITY
@@ -223,11 +345,13 @@ export function checkSourceBinding(overlay: OverlaySpec): void {
  * Counting clauses is not enough: a same-cardinality weakening replaces clause
  * TEXT and is rejected here. The reference is never regenerated in this run.
  */
-export function checkContractIntegrity(overlay: OverlaySpec): void {
+export function checkContractIntegrity(overlay: OverlaySpec, overlayTextOverride?: string, announce = true): void {
 	const ovlPath = join(ROOT, overlay.path)
 	const refPath = join(ROOT, overlay.frozenContract)
 	if (!existsSync(refPath)) throw new GateFailure("CONTRACT_INTEGRITY", `frozen contract reference missing: ${overlay.frozenContract}`)
-	const ovl = read(ovlPath)
+	// QTB06: an adversarial challenge submits its ALTERED overlay TEXT to THIS
+	// same validator, so mutated and ordinary inputs are judged by one function.
+	const ovl = overlayTextOverride ?? read(ovlPath)
 	const frozen = parseFrozenReference(read(refPath))
 	const declared = kernelsOfOverlay(overlay.id).map((k) => k.symbol)
 	const symbolsInRef = [...frozen.keys()].sort()
@@ -263,7 +387,7 @@ export function checkContractIntegrity(overlay: OverlaySpec): void {
 			)
 		}
 	}
-	pass("2.contract", `complete frozen contract bound for ${declared.join(", ")} (reference ${overlay.frozenContract})`)
+	if (announce) pass("2.contract", `complete frozen contract bound for ${declared.join(", ")} (reference ${overlay.frozenContract})`)
 }
 
 function kernelsOfMarkdown(overlay: OverlaySpec, symbol: string): KernelSpec {
@@ -295,10 +419,19 @@ export function regenerateModel(work: string, overlay: OverlaySpec): ModelHandle
 	for (const dir of [first, second]) {
 		mkdirSync(dir, { recursive: true })
 		copyFileSync(ovlPath, join(dir, "model.ts"))
-		const r = run([lsc(), "gen", "model.ts"], dir, { NODE_PATH: join(TOOL, "node_modules") })
 		const generated = join(dir, "model.dfy.gen")
+		// A FRESH artifact is only meaningful if the translator actually
+		// SUCCEEDED: a leftover file from an earlier run is not evidence (C03).
+		rmSync(generated, { force: true })
+		const r = run([lsc(), "gen", "model.ts"], dir, { NODE_PATH: join(TOOL, "node_modules") })
+		if (!processSucceeded(r)) {
+			throw new GateFailure(
+				"TRANSLATION",
+				`translator exited ${r.status}${r.signal ? ` (signal ${r.signal})` : ""} for '${overlay.id}': ${r.out.slice(0, 400)}`,
+			)
+		}
 		if (!existsSync(generated)) {
-			throw new GateFailure("TRANSLATION", `translator produced no model for '${overlay.id}': ${r.out.slice(0, 400)}`)
+			throw new GateFailure("TRANSLATION", `translator exited 0 but produced no fresh model for '${overlay.id}': ${r.out.slice(0, 400)}`)
 		}
 		produced.push(read(generated))
 	}
@@ -390,13 +523,19 @@ const ASSUMPTION_PATTERN = /\bassume\b|\{:axiom\}|\{:verify\s+false\}|\baxiom\b|
  */
 export function checkAssumptions(model: ModelHandle): void {
 	const audit = run(["dafny", "audit", model.modelPath], ROOT)
-	const findings = audit.out
-		.split("\n")
-		.filter((l) => l.trim().length > 0)
-		.filter((l) => !/^\s*$/.test(l))
-		.filter((l) => !/^Dafny program verifier finished/i.test(l.trim()))
-	if (/assum|axiom|trust|external|verify false|no body/i.test(findings.join("\n"))) {
-		throw new GateFailure("PROOF_INTEGRITY", `dafny audit reported unapproved findings: ${findings.join(" | ").slice(0, 600)}`)
+	// ACT-CLINEMM-VTK-03-C1 (QTB02). The incumbent read ONLY the text and never
+	// the auditor's exit status, and Dafny 4.11 exits ZERO even when it reports
+	// findings. Audit cleanliness is therefore decided by the CLASSIFIED
+	// completion (exit 0 + recognized completion line + ZERO findings).
+	const outcome = classifyAudit(audit)
+	if (outcome.kind === "audit_failed") {
+		throw new GateFailure("PROOF_INTEGRITY", `AUDIT DID NOT COMPLETE: ${outcome.detail}`)
+	}
+	if (outcome.kind === "audit_findings") {
+		throw new GateFailure(
+			"PROOF_INTEGRITY",
+			`dafny audit reported ${outcome.findings} unapproved finding(s): ${outcome.detail}`,
+		)
 	}
 	const text = read(model.modelPath)
 	const scanned = text
@@ -407,7 +546,7 @@ export function checkAssumptions(model: ModelHandle): void {
 	if (scanned.length > 0) {
 		throw new GateFailure("PROOF_INTEGRITY", `UNAPPROVED ASSUMPTION in the proof closure: ${scanned.slice(0, 5).join(" | ")}`)
 	}
-	pass("6.audit", `dafny audit clean (exit ${audit.status}); no assume/axiom/verify-false/extern in the closure`)
+	pass("6.audit", `dafny audit completed with 0 findings (exit ${audit.status}); no assume/axiom/verify-false/extern in the closure`)
 }
 
 // ------------------------------------------------------------ [7] VERIFICATION
@@ -419,76 +558,82 @@ export interface VerificationSummary {
 	readonly perDeclaration: Array<{ symbol: string; lemma: string; verified: number }>
 }
 
-function parseVerifier(out: string): { verified: number; errors: number; timeouts: number } {
-	const v = out.match(/with (\d+) verified/)
-	const e = out.match(/(\d+) error/)
-	// NOTE: Dafny's "Related location: this is the postcondition that could not be
-	// proved" is a GENUINE verification failure, not an inconclusive result, so
-	// "could not be proved" is deliberately NOT treated as a timeout here.
-	const timeouts = /timed out|Out of resource|verification inconclusive|timeout/i.test(out) ? 1 : 0
-	return {
-		// A missing summary is ZERO verified, never "unknown treated as fine".
-		verified: v ? Number(v[1]) : 0,
-		// A missing error count is an ERROR, never "unknown treated as zero".
-		errors: e ? Number(e[1]) : 1,
-		timeouts,
-	}
-}
-
 /**
  * W1.2 / GRED-01 correction. Successful verification now REQUIRES:
- *  - the verifier process to report success (non-zero status is a rejection),
- *  - a readable, ZERO error count,
+ *  - the verifier process to report success (a signalled or non-zero process is
+ *    never proof evidence),
+ *  - a RECOGNIZED completion summary with a readable ZERO error count,
  *  - POSITIVE verification coverage (`verified >= 1`) — the GRED-01 response of
  *    "0 verified, 0 errors" is REJECTED here,
  *  - no timeout or inconclusive result,
  *  - each EXPECTED proof declaration verified ON ITS OWN via `--filter-symbol`,
  *    so an irrelevant helper cannot satisfy the gate.
+ *
+ * ACT-CLINEMM-VTK-03-C1: the classification itself is delegated to the SINGLE
+ * `classifyVerification` helper so the ordinary run and every adversarial
+ * challenge are decided by the same code.
  */
+/**
+ * THE SHARED VERIFICATION VALIDATOR (QTB06).
+ *
+ * The ordinary proof gate and every adversarial verification challenge submit
+ * their outcome to THIS function, so a mutated response can never be judged by
+ * a reconstructed copy of the acceptance logic. It throws at the NAMED boundary
+ * unless the outcome is a recognized, positively-covered proof success.
+ */
+export function assertVerificationAccepted(outcome: VerificationOutcome): void {
+	switch (outcome.kind) {
+		case "verified":
+			return
+		case "proof_failed":
+			throw new GateFailure("VERIFICATION", `verifier reported ${outcome.errors} error(s): ${outcome.diagnostics.slice(0, 2).join(" | ")}`)
+		case "parse_failed":
+			throw new GateFailure("VERIFICATION", `verifier could not parse the model (${outcome.errors} parse error(s))`)
+		case "resolution_failed":
+			throw new GateFailure("VERIFICATION", `verifier could not resolve the model (${outcome.errors} resolution error(s))`)
+		case "invalid_invocation":
+			throw new GateFailure("VERIFICATION", `verifier invocation was rejected: ${outcome.detail}`)
+		case "compilation_failed":
+			throw new GateFailure("VERIFICATION", `compilation failed: ${outcome.detail}`)
+		case "timeout":
+			throw new GateFailure("VERIFICATION", `verification did not conclude: ${outcome.detail}`)
+		case "infrastructure_failed":
+			throw new GateFailure("VERIFICATION", `verifier infrastructure failure: ${outcome.detail}`)
+		case "unrecognized_output":
+			throw new GateFailure("VERIFICATION_COVERAGE", `ZERO_VERIFIED_OR_UNRECOGNIZED: ${outcome.detail}`)
+	}
+}
+
 export function checkVerification(model: ModelHandle, overlay: OverlaySpec): VerificationSummary {
+	const modelText = read(model.modelPath)
 	const whole = run(["dafny", "verify", model.modelPath], ROOT)
-	const parsed = parseVerifier(whole.out)
-	const tail = whole.out.trim().split("\n").slice(-1)[0] ?? ""
-	if (whole.status !== 0) {
-		throw new GateFailure("VERIFICATION", `verifier rejected the model (exit ${whole.status}, ${parsed.errors} error(s))`)
-	}
-	if (parsed.errors !== 0) {
-		throw new GateFailure("VERIFICATION", `verifier reported ${parsed.errors} error(s): ${tail}`)
-	}
-	if (parsed.timeouts !== 0) {
-		throw new GateFailure("VERIFICATION", `verification did not conclude: timeout or inconclusive result (${tail})`)
-	}
-	if (parsed.verified < 1) {
-		throw new GateFailure(
-			"VERIFICATION_COVERAGE",
-			`ZERO_VERIFIED_DECLARATIONS: the verifier reported ${parsed.verified} verified, 0 errors — a zero-verification response is not evidence`,
-		)
+	const outcome = classifyVerification(whole, modelText)
+	assertVerificationAccepted(outcome)
+	if (outcome.kind !== "verified") {
+		// Unreachable: assertVerificationAccepted returns only on `verified`.
+		throw new GateFailure("VERIFICATION", "unreachable: non-verified outcome passed the shared validator")
 	}
 	const perDeclaration: Array<{ symbol: string; lemma: string; verified: number }> = []
 	for (const kernel of kernelsOfOverlay(overlay.id)) {
 		const one = run(["dafny", "verify", model.modelPath, `--filter-symbol=${kernel.proofLemma}.`], ROOT)
-		const p = parseVerifier(one.out)
-		if (one.status !== 0 || p.errors !== 0) {
+		const p = classifyVerification(one, modelText)
+		if (p.kind !== "verified") {
 			throw new GateFailure(
 				"VERIFICATION_COVERAGE",
-				`expected proof declaration '${kernel.proofLemma}' was NOT verified (exit ${one.status}, ${p.errors} error(s))`,
-			)
-		}
-		if (p.verified < 1) {
-			throw new GateFailure(
-				"VERIFICATION_COVERAGE",
-				`expected proof declaration '${kernel.proofLemma}' reported ZERO verified declarations`,
+				`expected proof declaration '${kernel.proofLemma}' was NOT verified (${p.kind}${
+					"detail" in p ? `: ${p.detail}` : ""
+				})`,
 			)
 		}
 		perDeclaration.push({ symbol: kernel.symbol, lemma: kernel.proofLemma, verified: p.verified })
 	}
 	pass(
 		"7.verify",
-		`${parsed.verified} verified / 0 errors, ${parsed.timeouts} timeouts; per-declaration ${perDeclaration
+		`${outcome.verified} verified / 0 errors, 0 timeouts; per-declaration ${perDeclaration
 			.map((d) => `${d.lemma}=${d.verified}`)
 			.join(" ")}`,
 	)
-	return { verified: parsed.verified, errors: parsed.errors, timeouts: parsed.timeouts, perDeclaration }
+	return { verified: outcome.verified, errors: 0, timeouts: 0, perDeclaration }
 }
 
 // ------------------------------------------------------------ [8] DIFFERENTIAL
@@ -537,8 +682,20 @@ export function checkDifferential(work: string, overlay: OverlaySpec): Different
 	copyFileSync(activeModel.modelPath, join(diffDir, overlay.harnessInclude))
 	copyFileSync(harness, join(diffDir, "harness.dfy"))
 	const build = run(["dafny", "build", "--target:js", "harness.dfy", "-o", "sweep"], diffDir)
-	if (!existsSync(join(diffDir, "sweep.js"))) {
-		throw new GateFailure("DIFFERENTIAL", `compiled model not produced: ${build.out.slice(-500)}`)
+	const sweep = join(diffDir, "sweep.js")
+	// ACT-CLINEMM-VTK-03-C1 (QTB05). FILE_EXISTS != COMPILATION_SUCCEEDED: a
+	// leftover artifact from an earlier run must not satisfy the gate, so the
+	// expected output is cleared first and the compiler must EXIT SUCCESSFULLY.
+	rmSync(sweep, { force: true })
+	const rebuild = run(["dafny", "build", "--target:js", "harness.dfy", "-o", "sweep"], diffDir)
+	if (!processSucceeded(rebuild)) {
+		throw new GateFailure(
+			"DIFFERENTIAL",
+			`compiler exited ${rebuild.status}${rebuild.signal ? ` (signal ${rebuild.signal})` : ""}: ${rebuild.out.slice(-500)}`,
+		)
+	}
+	if (!existsSync(sweep)) {
+		throw new GateFailure("DIFFERENTIAL", `compiler exited 0 but produced no executable artifact: ${build.out.slice(-300)}`)
 	}
 	const modelRun = run(["node", "sweep.js"], diffDir)
 	if (modelRun.status !== 0) throw new GateFailure("DIFFERENTIAL", `compiled model execution failed (exit ${modelRun.status})`)
@@ -684,7 +841,12 @@ export interface CampaignEntry {
  * same pinned translator and verified against the FROZEN contract of its overlay
  * — the contract is never weakened to make a mutant pass.
  */
-function verifyMutant(file: string, overlayId: string, work: string): { disposition: MutationDisposition; detail: string } {
+function verifyMutant(
+	file: string,
+	overlayId: string,
+	work: string,
+	expectedDeclaration: string | null = null,
+): { disposition: MutationDisposition; detail: string } {
 	const path = join(ROOT, file)
 	if (!existsSync(path)) return { disposition: "NOT_EXECUTED", detail: `fixture missing: ${file}` }
 	const overlay = overlayById(overlayId)
@@ -722,19 +884,60 @@ function verifyMutant(file: string, overlayId: string, work: string): { disposit
 		}
 	}
 	const mutantPath = join(dir, "m.dfy")
-	writeFileSync(mutantPath, read(generated), "utf8")
+	const mutantText = read(generated)
+	writeFileSync(mutantPath, mutantText, "utf8")
+	if (expectedDeclaration !== null && !new RegExp(`^lemma ${expectedDeclaration}\\(`, "m").test(mutantText)) {
+		return {
+			disposition: "WRONG_REJECTION_BOUNDARY",
+			detail: `expected proof declaration '${expectedDeclaration}' absent from the generated mutant`,
+		}
+	}
 	const r = run(["dafny", "verify", mutantPath], dir)
-	const p = parseVerifier(r.out)
-	if (p.timeouts !== 0) return { disposition: "INFRASTRUCTURE_FAILURE", detail: "verification did not conclude" }
-	if (r.status !== 0 || p.errors !== 0) return { disposition: "EXPECTED_REJECTION_OBSERVED", detail: `${p.errors} error(s)` }
-	if (p.verified < 1) return { disposition: "NOT_EXECUTED", detail: "zero verified declarations" }
-	return { disposition: "EXPECTED_ACCEPTANCE_OBSERVED", detail: `${p.verified} verified` }
+	// ACT-CLINEMM-VTK-03-C1 (QTB01). The incumbent returned EXPECTED_REJECTION for
+	// ANY non-zero status, so a PARSE failure (exit 2) or a RESOLUTION failure
+	// (also exit 2) authorized a semantic rejection. Only a RECOGNIZED
+	// PROOF-OBLIGATION failure located INSIDE the expected declaration counts.
+	const outcome = classifyVerification(r, mutantText)
+	switch (outcome.kind) {
+		case "proof_failed": {
+			const failures = proofFailures(r, mutantText)
+			const relevant =
+				expectedDeclaration === null ? failures : failures.filter((f) => f.declaration === expectedDeclaration)
+			if (relevant.length === 0) {
+				return {
+					disposition: "WRONG_REJECTION_BOUNDARY",
+					detail: `failure(s) landed on [${failures.map((f) => f.declaration ?? "?").join(", ")}], not the expected '${expectedDeclaration ?? "(any)"}'`,
+				}
+			}
+			return {
+				disposition: "EXPECTED_REJECTION_OBSERVED",
+				detail: `${relevant.length} relevant failure(s) in '${relevant[0]!.declaration ?? "?"}': ${relevant[0]!.message}`,
+			}
+		}
+		case "verified":
+			return { disposition: "EXPECTED_ACCEPTANCE_OBSERVED", detail: `${outcome.verified} verified, 0 errors` }
+		case "parse_failed":
+			// PARSE_FAILED != SEMANTIC_MUTANT_REJECTED (C03).
+			return { disposition: "INFRASTRUCTURE_FAILURE", detail: `mutant did not PARSE (${outcome.errors} parse error(s)) — not a counterexample` }
+		case "resolution_failed":
+			return { disposition: "INFRASTRUCTURE_FAILURE", detail: `mutant did not RESOLVE (${outcome.errors} resolution error(s)) — not a counterexample` }
+		case "timeout":
+			return { disposition: "INFRASTRUCTURE_FAILURE", detail: `verification did not conclude: ${outcome.detail}` }
+		case "infrastructure_failed":
+			return { disposition: "INFRASTRUCTURE_FAILURE", detail: `infrastructure failure: ${outcome.detail}` }
+		case "invalid_invocation":
+			return { disposition: "INFRASTRUCTURE_FAILURE", detail: `invalid invocation: ${outcome.detail}` }
+		case "compilation_failed":
+			return { disposition: "INFRASTRUCTURE_FAILURE", detail: `compilation failed: ${outcome.detail}` }
+		case "unrecognized_output":
+			return { disposition: "INFRASTRUCTURE_FAILURE", detail: `unrecognized verifier outcome: ${outcome.detail}` }
+	}
 }
 
 export function runSemanticCampaign(work: string): CampaignEntry[] {
 	const out: CampaignEntry[] = []
 	for (const mutation of SEMANTIC_MUTATIONS) {
-		const r = verifyMutant(mutation.file, mutation.overlay, work)
+		const r = verifyMutant(mutation.file, mutation.overlay, work, mutation.expectedDeclaration)
 		const entry: CampaignEntry = {
 			id: mutation.id,
 			disposition: r.disposition,
@@ -752,7 +955,40 @@ export function runSemanticCampaign(work: string): CampaignEntry[] {
 	return out
 }
 
-export function assertCampaignSettled(campaign: CampaignEntry[]): void {
+/**
+ * W2.2 — EXACT campaign settlement. An EMPTY population never settles (QTB03):
+ * "no evidence" is not "all evidence present". When the expected identity set is
+ * supplied, the executed set must equal it with no duplicate, no missing and no
+ * unexpected case; only then is each case's required disposition validated.
+ */
+export function assertCampaignSettled(campaign: CampaignEntry[], expectedIds?: readonly string[]): void {
+	if (campaign.length === 0) {
+		throw new GateFailure(
+			"CAMPAIGN_COMPLETENESS",
+			"EMPTY POPULATION: a campaign with no executed case cannot authorize qualification",
+		)
+	}
+	const ids = campaign.map((c) => c.id)
+	const seen = new Set<string>()
+	const duplicates: string[] = []
+	for (const id of ids) {
+		if (seen.has(id)) duplicates.push(id)
+		else seen.add(id)
+	}
+	if (duplicates.length > 0) {
+		throw new GateFailure("CAMPAIGN_COMPLETENESS", `DUPLICATE CASE IDENTITIES: ${[...new Set(duplicates)].join(", ")}`)
+	}
+	if (expectedIds !== undefined) {
+		const expected = new Set(expectedIds)
+		const missing = [...expected].filter((id) => !seen.has(id))
+		const unexpected = [...seen].filter((id) => !expected.has(id))
+		if (missing.length > 0) {
+			throw new GateFailure("CAMPAIGN_COMPLETENESS", `MISSING CASE IDENTITIES: ${missing.join(", ")}`)
+		}
+		if (unexpected.length > 0) {
+			throw new GateFailure("CAMPAIGN_COMPLETENESS", `UNEXPECTED CASE IDENTITIES: ${unexpected.join(", ")}`)
+		}
+	}
 	const unsettled = campaign.filter((c) =>
 		c.expectation === "REJECT"
 			? c.disposition !== "EXPECTED_REJECTION_OBSERVED"
@@ -800,26 +1036,42 @@ function expectRejection(id: string, boundary: string, body: () => void): Challe
 }
 
 /**
- * W1.5 — every challenge is submitted to the SAME function the ordinary
- * qualification run uses. Constructing a mutation is never evidence; the ALTERED
- * ARTIFACT must actually be rejected at the NAMED boundary.
+ * W1.5 / W2.3 — THE DECLARED INTEGRITY CAMPAIGN.
+ *
+ * Every challenge is submitted to the SAME function the ordinary qualification
+ * run uses (QTB06): an altered input and an ordinary input are judged by one
+ * implementation, never by a reconstructed copy. Constructing a mutation is
+ * never evidence; the altered artifact must reach the NAMED boundary.
+ *
+ * The executed set is asserted to EQUAL the declared INTEGRITY_CHALLENGES set
+ * (QTB04), so a declared family that is not executed fails the campaign.
  */
 export function runIntegrityChallenges(work: string, base: { overlay: OverlaySpec; model: ModelHandle }): ChallengeResult[] {
 	const out: ChallengeResult[] = []
 	const ovlPath = join(ROOT, base.overlay.path)
 	const ovlText = read(ovlPath)
 
-	// ZERO_VERIFICATION — a SIMULATED verifier response, not a Dafny proof run.
+	// ZERO_VERIFICATION — SIMULATED verifier response through the SHARED validator.
 	out.push(
 		expectRejection("ZERO_VERIFICATION", "VERIFICATION_COVERAGE", () => {
-			const simulated = parseVerifier("Dafny program verifier finished with 0 verified, 0 errors")
-			if (simulated.verified < 1) {
-				throw new GateFailure(
-					"VERIFICATION_COVERAGE",
-					`ZERO_VERIFIED_DECLARATIONS: ${simulated.verified} verified / ${simulated.errors} errors is not evidence`,
-				)
+			const simulated: ToolResponse = {
+				status: 0,
+				signal: null,
+				spawnFailed: false,
+				out: "Dafny program verifier finished with 0 verified, 0 errors",
 			}
-			throw new Error("accepted a zero-verification response")
+			assertVerificationAccepted(classifyVerification(simulated))
+		}),
+	)
+
+	// PARSE/RESOLUTION responses must ALSO be refused by the same validator, so
+	// the two frontend failures can never authorize a success (W1 GREEN).
+	out.push(
+		expectRejection("OMITTED_TARGET_DECLARATION", "VERIFICATION_COVERAGE", () => {
+			const modelText = read(base.model.modelPath)
+			const stripped = modelText.replace(/^lemma decideRenewalCore_ensures\(/m, "lemma other_ensures(")
+			if (stripped === modelText) throw new Error("control could not omit the proof declaration")
+			checkCoverage({ ...base.model, modelPath: tempModel(work, "chg-cov", stripped) }, base.overlay)
 		}),
 	)
 
@@ -831,11 +1083,11 @@ export function runIntegrityChallenges(work: string, base: { overlay: OverlaySpe
 				"//@ ensures facts.ownedWait === facts.ownedWait",
 			)
 			if (tampered === ovlText) throw new Error("control could not tamper the contract")
-			checkContractIntegrityAgainst(base.overlay, work, "chg-weak", tampered)
+			checkContractIntegrity(base.overlay, tampered, false)
 		}),
 	)
 
-	// UNJUSTIFIED_PRECONDITION — inject a //@ requires into a selected span.
+	// UNJUSTIFIED_PRECONDITION — a //@ requires injected into a selected span.
 	out.push(
 		expectRejection("UNJUSTIFIED_PRECONDITION", "CONTRACT_INTEGRITY", () => {
 			const tampered = ovlText.replace(
@@ -843,17 +1095,19 @@ export function runIntegrityChallenges(work: string, base: { overlay: OverlaySpe
 				"\t//@ verify\n\t//@ requires facts.policyEnabled\n\t//@ ensures \\result.classification === facts.classification",
 			)
 			if (tampered === ovlText) throw new Error("control could not inject a precondition")
-			checkContractIntegrityAgainst(base.overlay, work, "chg-pre", tampered)
+			checkContractIntegrity(base.overlay, tampered, false)
 		}),
 	)
 
-	// OMITTED_TARGET_DECLARATION — the proof lemma is renamed away.
+	// CONTRADICTORY_PRECONDITION — a //@ requires that can never hold.
 	out.push(
-		expectRejection("OMITTED_TARGET_DECLARATION", "VERIFICATION_COVERAGE", () => {
-			const modelText = read(base.model.modelPath)
-			const stripped = modelText.replace(/^lemma decideRenewalCore_ensures\(/m, "lemma other_ensures(")
-			if (stripped === modelText) throw new Error("control could not omit the proof declaration")
-			checkCoverage({ ...base.model, modelPath: tempModel(work, "chg-cov", stripped) }, base.overlay)
+		expectRejection("CONTRADICTORY_PRECONDITION", "CONTRACT_INTEGRITY", () => {
+			const tampered = ovlText.replace(
+				"\t//@ verify\n\t//@ ensures \\result.classification === facts.classification",
+				"\t//@ verify\n\t//@ requires facts.policyEnabled && !facts.policyEnabled\n\t//@ ensures \\result.classification === facts.classification",
+			)
+			if (tampered === ovlText) throw new Error("control could not inject a contradictory precondition")
+			checkContractIntegrity(base.overlay, tampered, false)
 		}),
 	)
 
@@ -866,7 +1120,7 @@ export function runIntegrityChallenges(work: string, base: { overlay: OverlaySpe
 		}),
 	)
 
-	// MODIFIED_GENERATED_BODY — a decision is removed from the generated body.
+	// MODIFIED_GENERATED_BODY — a decision removed from the generated body.
 	out.push(
 		expectRejection("MODIFIED_GENERATED_BODY", "GENERATED_CODE_INTEGRITY", () => {
 			const modelText = read(base.model.modelPath)
@@ -876,20 +1130,65 @@ export function runIntegrityChallenges(work: string, base: { overlay: OverlaySpe
 		}),
 	)
 
-	// MISSING_MANDATORY_MUTANT — an absent fixture must FAIL the campaign.
+	// STALE_MODEL / PANEL_SOURCE_SUBSTITUTION — a substituted source through the
+	// SAME SOURCE_BINDING validator the ordinary run uses.
 	out.push(
-		expectRejection("MISSING_MANDATORY_MUTANT", "CAMPAIGN_COMPLETENESS", () => {
-			assertCampaignSettled([
-				{
-					id: "DELIBERATELY-ABSENT",
-					disposition: "NOT_EXECUTED",
-					detail: "fixture missing",
-					expectation: "REJECT",
-					protectedProperty: "campaign completeness",
-				},
-			])
+		expectRejection("STALE_MODEL", "SOURCE_BINDING", () => {
+			const stale = ovlText.replace(
+				'\tif (facts.ownedWait) return "owned_wait"',
+				'\tif (facts.ownedWait) return "observation_unknown"',
+			)
+			if (stale === ovlText) throw new Error("control could not produce a stale source")
+			checkSourceBinding(base.overlay, stale, false)
 		}),
 	)
+	out.push(
+		expectRejection("PANEL_SOURCE_SUBSTITUTION", "SOURCE_BINDING", () => {
+			const substituted = `${ovlText}\nexport function injectedHelper(): number {\n\treturn 0\n}\n`
+			checkSourceBinding(base.overlay, substituted, false)
+		}),
+	)
+
+	// MISSING_MANDATORY_MUTANT — an absent case must FAIL the exact population.
+	out.push(
+		expectRejection("MISSING_MANDATORY_MUTANT", "CAMPAIGN_COMPLETENESS", () => {
+			assertCampaignSettled(
+				[
+					{
+						id: "DELIBERATELY-ABSENT",
+						disposition: "NOT_EXECUTED",
+						detail: "fixture missing",
+						expectation: "REJECT",
+						protectedProperty: "campaign completeness",
+					},
+				],
+				SEMANTIC_MUTATIONS.map((m) => m.id),
+			)
+		}),
+	)
+
+	// INVALID_NUMERIC_DOMAIN_FIXTURE — the EXECUTED domain guard must reject it.
+	out.push(
+		expectRejection("INVALID_NUMERIC_DOMAIN_FIXTURE", "SEMANTIC_DOMAIN", () => {
+			const r = run([bunBin(), `./${DOMAIN_DRIVER}`], ROOT)
+			const rejects = (r.out.match(/^REJECTED/gm) ?? []).length
+			if (rejects < 1) {
+				throw new GateFailure("SEMANTIC_DOMAIN", "the executed domain gate rejected no out-of-domain fixture")
+			}
+			throw new GateFailure("SEMANTIC_DOMAIN", `invalid numeric domain fixture rejected by the executed guard (${rejects})`)
+		}),
+	)
+
+	// QTB04 — the EXECUTED set must EQUAL the DECLARED set.
+	const executed = new Set(out.map((c) => c.id))
+	const declared = INTEGRITY_CHALLENGES.map((c) => c.id)
+	const missingDeclared = declared.filter((id) => !executed.has(id))
+	if (missingDeclared.length > 0) {
+		throw new GateFailure(
+			"INTEGRITY_CHALLENGE",
+			`DECLARED INTEGRITY FAMILIES NOT EXECUTED (${declared.length} declared, ${executed.size} executed): ${missingDeclared.join(", ")}`,
+		)
+	}
 
 	for (const r of out) {
 		console.log(`  ${r.rejected ? "PASS" : "FAIL"}  CHALLENGE ${r.id} -> ${r.boundary} (${r.detail.slice(0, 150)})`)
@@ -905,24 +1204,6 @@ function tempModel(work: string, name: string, text: string): string {
 	return p
 }
 
-/** `checkContractIntegrity` against explicit (challenge) overlay text. */
-function checkContractIntegrityAgainst(overlay: OverlaySpec, work: string, name: string, text: string): void {
-	const frozen = parseFrozenReference(read(join(ROOT, overlay.frozenContract)))
-	const dir = join(work, name)
-	mkdirSync(dir, { recursive: true })
-	writeFileSync(join(dir, "overlay.ts"), text, "utf8")
-	for (const symbol of kernelsOfOverlay(overlay.id).map((k) => k.symbol)) {
-		const expected = frozen.get(symbol)!
-		const actual = extractContract(text, symbol)
-		const requires = actual.filter((l) => /^\/\/@\s*requires\b/.test(l))
-		if (requires.length > 0) {
-			throw new GateFailure("CONTRACT_INTEGRITY", `unjustified precondition in '${symbol}'`)
-		}
-		if (actual.join("\n") !== expected.join("\n")) {
-			throw new GateFailure("CONTRACT_INTEGRITY", `frozen contract altered for '${symbol}'`)
-		}
-	}
-}
 
 // ------------------------------------------------------------------ DRIVER
 

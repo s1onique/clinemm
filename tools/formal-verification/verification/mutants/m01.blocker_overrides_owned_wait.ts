@@ -1,8 +1,8 @@
-// VTK-03 W7 semantic mutation fixture. Derived MECHANICALLY from the ACTUAL
-// production declarations in apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts
-// by the smallest consequential edit. The FROZEN contract is UNCHANGED.
+// VTK-03-C1 semantic mutation fixture. Derived MECHANICALLY from the
+// ACTUAL production declarations by the smallest consequential edit.
+// The FROZEN contract is UNCHANGED.
 /**
- * VTK-03 W4 — ANNOTATION-ONLY overlay of the VERIFIED FINITE RENEWAL DECISION
+ * VTK-03 W4 - ANNOTATION-ONLY overlay of the VERIFIED FINITE RENEWAL DECISION
  * CORE, contract `vtk03.renewal-decision-core.v1`.
  *
  * AUTHORITY. This file is an ANNOTATION-ONLY overlay of
@@ -10,23 +10,20 @@
  * bodies of `classifyRenewalProgressCore` and `decideRenewalCore` below are
  * reproduced byte-for-byte from that production source; the ONLY delta is the
  * `//@` annotation block. `qualify.sh` proves that conservation for EVERY
- * selected declaration before it verifies anything: strip the `//@` lines and
- * the remaining text must equal the extracted production span.
+ * selected declaration before it verifies anything.
  *
- * THE CONTRACT IS COMPLETE, NOT A SET OF LOWER BOUNDS.
- *
- * Every property below is a BICONDITIONAL. Each of the eight decision
- * antecedents is mutually exclusive with the others, and Dafny's own proof
- * obligation is what establishes that: if two antecedents could hold at the
- * same input the two biconditionals would demand two different results and
- * verification would FAIL. Passing all eight therefore establishes an exact,
- * total, single-valued decision relation - not eight disconnected implications.
+ * THE CONTRACT IS COMPLETE, NOT A SET OF LOWER BOUNDS. Every property is a
+ * BICONDITIONAL. The eight decision antecedents are mutually exclusive, and
+ * Dafny's own proof obligation establishes that: two simultaneously true
+ * antecedents would demand two different results and verification would FAIL.
+ * Passing all eight therefore yields an exact, total, single-valued decision
+ * relation.
  *
  * The JavaScript-specific normalization is deliberately OUTSIDE this model:
  * `Number.isFinite()`, `Math.floor()`, `Math.max()` and the numeric comparisons
- * live in the production ADAPTER, which computes the Boolean facts this model
- * consumes. IEEE-754 behaviour is conserved by executable conservation
- * witnesses, not by this formal model.
+ * live in the production ADAPTER, which computes the Boolean facts consumed
+ * here. IEEE-754 behaviour is conserved by executable witnesses, not by this
+ * model.
  */
 
 export type TWLProgressClassification =
@@ -53,6 +50,10 @@ export interface RenewalProgressFacts {
 
 export interface RenewalDecisionFacts {
 	readonly policyEnabled: boolean
+	readonly classification: TWLProgressClassification
+	readonly budgetExhausted: boolean
+	readonly withinGrace: boolean
+}
 
 export function classifyRenewalProgressCore(facts: RenewalProgressFacts): TWLProgressClassification {
 	//@ verify
@@ -68,10 +69,6 @@ export function classifyRenewalProgressCore(facts: RenewalProgressFacts): TWLPro
 	return "no_observation_recorded"
 }
 
-	readonly classification: TWLProgressClassification
-	readonly budgetExhausted: boolean
-	readonly withinGrace: boolean
-}
 export function decideRenewalCore(facts: RenewalDecisionFacts): TWLRenewalDecision {
 	//@ verify
 	//@ ensures \result.classification === facts.classification
@@ -84,20 +81,15 @@ export function decideRenewalCore(facts: RenewalDecisionFacts): TWLRenewalDecisi
 	//@ ensures ((\result.kind === "grace_renewal" && \result.reason === "first_covered_no_observation_interval") === (facts.policyEnabled && facts.classification === "no_observation_recorded" && !facts.budgetExhausted && facts.withinGrace))
 	//@ ensures ((\result.kind === "recovery_renewal" && \result.reason === "bounded_recovery_renewal") === (facts.policyEnabled && facts.classification === "no_observation_recorded" && !facts.budgetExhausted && !facts.withinGrace))
 	const classification = facts.classification
-	if (!facts.policyEnabled)
-		return { kind: "policy_disabled", classification, reason: "progress_sensitive_renewal_disabled" }
-	if (classification === "owned_wait")
-		return { kind: "ordinary_renewal", classification, reason: "owned_wait_preserved" }
+	if (!facts.policyEnabled) return { kind: "policy_disabled", classification, reason: "progress_sensitive_renewal_disabled" }
+	if (classification === "owned_wait") return { kind: "ordinary_renewal", classification, reason: "owned_wait_preserved" }
 	if (classification === "external_blocker")
 		return { kind: "ordinary_renewal", classification, reason: "external_blocker_preserved" }
 	if (classification === "observation_unknown")
 		return { kind: "ordinary_renewal", classification, reason: "observation_unknown_preserved" }
-	if (facts.budgetExhausted)
-		return { kind: "stagnation_exhausted", classification, reason: "stagnation_budget_exhausted" }
+	if (facts.budgetExhausted) return { kind: "stagnation_exhausted", classification, reason: "stagnation_budget_exhausted" }
 	if (classification === "observation_recorded")
 		return { kind: "ordinary_renewal", classification, reason: "qualifying_receipt_credit_recorded" }
-	if (facts.withinGrace)
-		return { kind: "grace_renewal", classification, reason: "first_covered_no_observation_interval" }
+	if (facts.withinGrace) return { kind: "grace_renewal", classification, reason: "first_covered_no_observation_interval" }
 	return { kind: "recovery_renewal", classification, reason: "bounded_recovery_renewal" }
 }
-

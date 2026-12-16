@@ -133,6 +133,12 @@ export interface SemanticMutationSpec {
 	readonly file: string
 	readonly protectedProperty: string
 	readonly expectation: "REJECT" | "ACCEPT"
+	/**
+	 * ACT-CLINEMM-VTK-03-C1: the generated proof declaration whose frozen
+	 * obligation the mutant must actually FAIL. A rejection at any OTHER
+	 * declaration is an unrelated proof failure and does not qualify.
+	 */
+	readonly expectedDeclaration: string
 	/** The overlay whose frozen contract the mutant is verified against. */
 	readonly overlay: string
 	/**
@@ -152,6 +158,7 @@ export const SEMANTIC_MUTATIONS: ReadonlyArray<SemanticMutationSpec> = [
 		file: "tools/formal-verification/verification/mutants/overallocation.v1.ts",
 		protectedProperty: "RB01 control (v1 lower-bound contract)",
 		expectation: "ACCEPT",
+		expectedDeclaration: "renewalBudget_ensures",
 		overlay: "vtk02.renewal-budget",
 		contractBinding: "own",
 	},
@@ -160,6 +167,7 @@ export const SEMANTIC_MUTATIONS: ReadonlyArray<SemanticMutationSpec> = [
 		file: "tools/formal-verification/verification/mutants/clamp_removed.v2.ts",
 		protectedProperty: "RB02 non-negativity clamp",
 		expectation: "REJECT",
+		expectedDeclaration: "renewalBudget_ensures",
 		overlay: "vtk02.renewal-budget",
 	},
 	{
@@ -167,6 +175,7 @@ export const SEMANTIC_MUTATIONS: ReadonlyArray<SemanticMutationSpec> = [
 		file: "tools/formal-verification/verification/mutants/multiplier_removed.v2.ts",
 		protectedProperty: "RB01 receipt-credit multiplier",
 		expectation: "REJECT",
+		expectedDeclaration: "renewalBudget_ensures",
 		overlay: "vtk02.renewal-budget",
 	},
 	{
@@ -174,6 +183,7 @@ export const SEMANTIC_MUTATIONS: ReadonlyArray<SemanticMutationSpec> = [
 		file: "tools/formal-verification/verification/mutants/overallocation.v2.ts",
 		protectedProperty: "RB01 exact budget",
 		expectation: "REJECT",
+		expectedDeclaration: "renewalBudget_ensures",
 		overlay: "vtk02.renewal-budget",
 	},
 	// VTK-03 W7 finite-core semantic mutations, mechanically translated from the
@@ -183,6 +193,7 @@ export const SEMANTIC_MUTATIONS: ReadonlyArray<SemanticMutationSpec> = [
 		file: "tools/formal-verification/verification/mutants/m01.blocker_overrides_owned_wait.ts",
 		protectedProperty: "RC01/RC02 precedence",
 		expectation: "REJECT",
+		expectedDeclaration: "classifyRenewalProgressCore_ensures",
 		overlay: "vtk03.renewal-decision-core",
 	},
 	{
@@ -190,6 +201,7 @@ export const SEMANTIC_MUTATIONS: ReadonlyArray<SemanticMutationSpec> = [
 		file: "tools/formal-verification/verification/mutants/m02.credits_override_unknown.ts",
 		protectedProperty: "RC03 unknown coverage",
 		expectation: "REJECT",
+		expectedDeclaration: "classifyRenewalProgressCore_ensures",
 		overlay: "vtk03.renewal-decision-core",
 	},
 	{
@@ -197,6 +209,7 @@ export const SEMANTIC_MUTATIONS: ReadonlyArray<SemanticMutationSpec> = [
 		file: "tools/formal-verification/verification/mutants/m03.nonfinite_recorded.ts",
 		protectedProperty: "RC03/RC04 non-finite credits",
 		expectation: "REJECT",
+		expectedDeclaration: "classifyRenewalProgressCore_ensures",
 		overlay: "vtk03.renewal-decision-core",
 	},
 	{
@@ -204,6 +217,7 @@ export const SEMANTIC_MUTATIONS: ReadonlyArray<SemanticMutationSpec> = [
 		file: "tools/formal-verification/verification/mutants/m04.disabled_not_first.ts",
 		protectedProperty: "RD01 disabled precedence",
 		expectation: "REJECT",
+		expectedDeclaration: "decideRenewalCore_ensures",
 		overlay: "vtk03.renewal-decision-core",
 	},
 	{
@@ -211,6 +225,7 @@ export const SEMANTIC_MUTATIONS: ReadonlyArray<SemanticMutationSpec> = [
 		file: "tools/formal-verification/verification/mutants/m05.owned_wait_exhausted.ts",
 		protectedProperty: "RD02 owned-wait preservation",
 		expectation: "REJECT",
+		expectedDeclaration: "decideRenewalCore_ensures",
 		overlay: "vtk03.renewal-decision-core",
 	},
 	{
@@ -218,6 +233,7 @@ export const SEMANTIC_MUTATIONS: ReadonlyArray<SemanticMutationSpec> = [
 		file: "tools/formal-verification/verification/mutants/m06.unknown_exhausted.ts",
 		protectedProperty: "RD04 unknown-observation preservation",
 		expectation: "REJECT",
+		expectedDeclaration: "decideRenewalCore_ensures",
 		overlay: "vtk03.renewal-decision-core",
 	},
 	{
@@ -225,6 +241,7 @@ export const SEMANTIC_MUTATIONS: ReadonlyArray<SemanticMutationSpec> = [
 		file: "tools/formal-verification/verification/mutants/m07.recorded_bypasses_exhaustion.ts",
 		protectedProperty: "RD05/RD06 exhaustion precedence",
 		expectation: "REJECT",
+		expectedDeclaration: "decideRenewalCore_ensures",
 		overlay: "vtk03.renewal-decision-core",
 	},
 	{
@@ -232,6 +249,7 @@ export const SEMANTIC_MUTATIONS: ReadonlyArray<SemanticMutationSpec> = [
 		file: "tools/formal-verification/verification/mutants/m08.grace_becomes_recovery.ts",
 		protectedProperty: "RD07 grace boundary",
 		expectation: "REJECT",
+		expectedDeclaration: "decideRenewalCore_ensures",
 		overlay: "vtk03.renewal-decision-core",
 	},
 	{
@@ -239,6 +257,7 @@ export const SEMANTIC_MUTATIONS: ReadonlyArray<SemanticMutationSpec> = [
 		file: "tools/formal-verification/verification/mutants/m09.wrong_reason.ts",
 		protectedProperty: "RD10 exact reason",
 		expectation: "REJECT",
+		expectedDeclaration: "decideRenewalCore_ensures",
 		overlay: "vtk03.renewal-decision-core",
 	},
 	{
@@ -246,6 +265,7 @@ export const SEMANTIC_MUTATIONS: ReadonlyArray<SemanticMutationSpec> = [
 		file: "tools/formal-verification/verification/mutants/m10.wrong_classification.ts",
 		protectedProperty: "RD09 classification conservation",
 		expectation: "REJECT",
+		expectedDeclaration: "decideRenewalCore_ensures",
 		overlay: "vtk03.renewal-decision-core",
 	},
 ]
