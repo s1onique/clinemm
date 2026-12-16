@@ -565,6 +565,19 @@ export default defineConfig({
 			// not export the real host). Runs under
 			// `vitest.config.c2-4-c-bridge.ts` instead.
 			"src/sdk/__tests__/recovery-output-override.production-reachability01.c24-c-bridge.test.ts",
+			// ACT-CLINEMM-BJCC-07-C1 (W2/W3): the RED-ONLY connected witness for
+			// deferred completion-report publication conservation. This file
+			// ASSERTS THE DEFECT (one logical task completion yields TWO visible
+			// terminal reports while the authoritative completed-phase commitment
+			// count is 1). It is EXPECTED TO PASS against the UNMODIFIED
+			// production tree and EXPECTED TO FAIL once the publication/
+			// supersession repair is applied, because the repair closes the very
+			// defect it asserts. It is therefore NOT part of the post-repair GREEN
+			// gate; it is retained as the executable RED witness and is run
+			// explicitly with:
+			//   bunx vitest run \
+			//     src/sdk/__tests__/deferred-completion-publication.bjcc07c1.red-only.connected.test.ts
+			"src/sdk/__tests__/deferred-completion-publication.bjcc07c1.red-only.connected.test.ts",
 			// ACT-CLINEMM-HEP-LIVE-EPOCH-PROPAGATION-01 (W1/W2): the LIVE
 			// epoch-propagation witness. It imports the REAL
 			// `@cline/core` compaction observation seam through the
