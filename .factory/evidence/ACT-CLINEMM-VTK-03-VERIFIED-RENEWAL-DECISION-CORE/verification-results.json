@@ -1,0 +1,45 @@
+{
+  "base": {
+    "vtk02.renewal-budget": {
+      "overlay_sha256": "dccabd06b8b09d54e8df8f7e0f6b235bd31f80aaf4d105b621dbd3c92371a5c0",
+      "formal_model_sha256": "3f1a9271ed8f7a9c2b4e9914c6290cd43401c07bb187578c92cc99bc7f9f8daa",
+      "frozen_contract": "tools/formal-verification/verification/contracts/vtk02.contracts.frozen.txt",
+      "frozen_contract_sha256": "76780be3e4288f3e4f9d8f7b3d58361649925d090a631bf040a8edc7ff38ffe5",
+      "verified_declarations": 1,
+      "verification_errors": 0,
+      "verification_timeouts": 0,
+      "per_declaration": [
+        {
+          "symbol": "renewalBudget",
+          "lemma": "renewalBudget_ensures",
+          "verified": 1
+        }
+      ]
+    },
+    "vtk03.renewal-decision-core": {
+      "overlay_sha256": "cfef72f34b52cc983f8d2e3594b6aad71df72306473cb56a3ffd5a13bbb4618b",
+      "formal_model_sha256": "dddc5ac0f7b4bd75ccec76f5c2f4d893756981deb1e131c33d7b61a36d05924b",
+      "frozen_contract": "tools/formal-verification/verification/contracts/vtk03.contracts.frozen.txt",
+      "frozen_contract_sha256": "ca69165458070c360ced9343ef2737b558743432fc4c78e0b5b031e54438d007",
+      "verified_declarations": 2,
+      "verification_errors": 0,
+      "verification_timeouts": 0,
+      "per_declaration": [
+        {
+          "symbol": "classifyRenewalProgressCore",
+          "lemma": "classifyRenewalProgressCore_ensures",
+          "verified": 1
+        },
+        {
+          "symbol": "decideRenewalCore",
+          "lemma": "decideRenewalCore_ensures",
+          "verified": 1
+        }
+      ]
+    }
+  },
+  "verification_errors": 0,
+  "verification_timeouts": 0,
+  "unapproved_load_bearing_assumptions": 0,
+  "dafny_audit": "evaluated on every regenerated model; no assume / axiom / verify-false / extern findings"
+}

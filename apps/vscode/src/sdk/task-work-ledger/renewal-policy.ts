@@ -357,6 +357,107 @@ export function renewalBudget(policy: ProgressSensitiveRenewalPolicy, receiptCre
 }
 
 /**
+ * ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE (W3.2) — the FINITE
+ * observations the progress CLASSIFIER is a function of.
+ *
+ * Every field is a Boolean, so the classifier's whole input domain is
+ * `2^5 = 32` abstract points. The JavaScript-specific numeric work lives in
+ * the ADAPTER (`classifyRenewalProgress`), which computes these facts with
+ * ordinary TypeScript: `Number.isFinite()` and `>` are NOT part of the
+ * verified decision algebra, they are the normalization boundary around it.
+ *
+ * This is the structure `tools/formal-verification` mechanically translates
+ * and formally verifies. It is NOT a verification-only duplicate: the exported
+ * production entry point `classifyRenewalProgress` calls it, and the
+ * coordinator reaches it through `decideTwlRenewal`.
+ */
+export interface RenewalProgressFacts {
+	readonly ownedWait: boolean
+	readonly externalBlocker: boolean
+	readonly coverageUnknown: boolean
+	readonly creditsFinite: boolean
+	readonly creditsPositive: boolean
+}
+
+/**
+ * THE VERIFIED PROGRESS CLASSIFIER (W3.2).
+ *
+ * The exact declared precedence of the incumbent implementation, expressed over
+ * finite facts:
+ *
+ *   1. owned wait
+ *   2. external blocker
+ *   3. unknown coverage OR non-finite credits (both mean "nothing observable")
+ *   4. positive credits
+ *   5. otherwise
+ *
+ * It is a TOTAL function of its input: every one of the 32 Boolean
+ * combinations has exactly one authorized result.
+ */
+export function classifyRenewalProgressCore(facts: RenewalProgressFacts): TWLProgressClassification {
+	if (facts.ownedWait) return "owned_wait"
+	if (facts.externalBlocker) return "external_blocker"
+	if (facts.coverageUnknown || !facts.creditsFinite) return "observation_unknown"
+	if (facts.creditsPositive) return "observation_recorded"
+	return "no_observation_recorded"
+}
+
+/**
+ * ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE (W3.3) — the FINITE
+ * inputs the renewal DECISION is a function of.
+ *
+ * `classification` is the closed algebra of `TWLProgressClassification`
+ * (5 values) and the other three fields are Booleans, so the decision's whole
+ * input domain is `2 * 5 * 2 * 2 = 40` abstract points.
+ *
+ * `budgetExhausted` and `withinGrace` are the ONLY numeric conclusions the
+ * decision needs. They are computed by the ADAPTER (`decideTwlRenewal`) and
+ * only on the covered-work path, so the incumbent short-circuit behaviour is
+ * conserved: no numeric normalization is performed for a disabled policy or a
+ * preserved observation.
+ */
+export interface RenewalDecisionFacts {
+	readonly policyEnabled: boolean
+	readonly classification: TWLProgressClassification
+	readonly budgetExhausted: boolean
+	readonly withinGrace: boolean
+}
+
+/**
+ * THE VERIFIED RENEWAL DECISION (W3.3).
+ *
+ * It owns the COMPLETE ordered mapping from the finite facts to the existing
+ * result shape. The order below is the declared precedence of the incumbent
+ * implementation, and it is the contract, not an implementation detail:
+ *
+ *   1. disabled policy
+ *   2. owned wait preserved
+ *   3. external blocker preserved
+ *   4. unknown observation preserved
+ *   5. exhausted covered-work budget
+ *   6. recorded observation
+ *   7. within-grace decision
+ *   8. bounded recovery decision
+ *
+ * The returned `classification` is the SUPPLIED classification, unchanged: the
+ * decision never re-derives or overrides it.
+ */
+export function decideRenewalCore(facts: RenewalDecisionFacts): TWLRenewalDecision {
+	const classification = facts.classification
+	if (!facts.policyEnabled) return { kind: "policy_disabled", classification, reason: "progress_sensitive_renewal_disabled" }
+	if (classification === "owned_wait") return { kind: "ordinary_renewal", classification, reason: "owned_wait_preserved" }
+	if (classification === "external_blocker")
+		return { kind: "ordinary_renewal", classification, reason: "external_blocker_preserved" }
+	if (classification === "observation_unknown")
+		return { kind: "ordinary_renewal", classification, reason: "observation_unknown_preserved" }
+	if (facts.budgetExhausted) return { kind: "stagnation_exhausted", classification, reason: "stagnation_budget_exhausted" }
+	if (classification === "observation_recorded")
+		return { kind: "ordinary_renewal", classification, reason: "qualifying_receipt_credit_recorded" }
+	if (facts.withinGrace) return { kind: "grace_renewal", classification, reason: "first_covered_no_observation_interval" }
+	return { kind: "recovery_renewal", classification, reason: "bounded_recovery_renewal" }
+}
+
+/**
  * Classify the progress available at the allocation boundary.
  *
  * The PRECEDENCE is the contract:
@@ -371,12 +472,13 @@ export function renewalBudget(policy: ProgressSensitiveRenewalPolicy, receiptCre
  * never replenish an already-consumed recovery budget.
  */
 export function classifyRenewalProgress(input: TWLRenewalPolicyInput): TWLProgressClassification {
-	if (input.ownedWait) return "owned_wait"
-	if (input.externalBlocker) return "external_blocker"
-	if (input.coverage === "unknown") return "observation_unknown"
-	if (!Number.isFinite(input.receiptCredits)) return "observation_unknown"
-	if (input.receiptCredits > 0) return "observation_recorded"
-	return "no_observation_recorded"
+	return classifyRenewalProgressCore({
+		ownedWait: input.ownedWait,
+		externalBlocker: input.externalBlocker,
+		coverageUnknown: input.coverage === "unknown",
+		creditsFinite: Number.isFinite(input.receiptCredits),
+		creditsPositive: input.receiptCredits > 0,
+	})
 }
 
 /**
@@ -394,37 +496,33 @@ export function decideTwlRenewal(
 	policy: ProgressSensitiveRenewalPolicy = DEFAULT_PROGRESS_SENSITIVE_RENEWAL_POLICY,
 ): TWLRenewalDecision {
 	const classification = classifyRenewalProgress(input)
-	if (!policy.enabled) {
-		return { kind: "policy_disabled", classification, reason: "progress_sensitive_renewal_disabled" }
-	}
-	// An owned wait and an external blocker are EXISTING dispositions. The
-	// policy preserves them and adds nothing.
-	if (classification === "owned_wait") {
-		return { kind: "ordinary_renewal", classification, reason: "owned_wait_preserved" }
-	}
-	if (classification === "external_blocker") {
-		return { kind: "ordinary_renewal", classification, reason: "external_blocker_preserved" }
-	}
-	// Unknown coverage is NOT evidence of stagnation: the existing behaviour
-	// is preserved and the uncertainty is DISCLOSED. It never replenishes a
-	// consumed recovery budget, because the budget is derived from durable
-	// counters that unknown coverage cannot move.
-	if (classification === "observation_unknown") {
-		return { kind: "ordinary_renewal", classification, reason: "observation_unknown_preserved" }
-	}
-	const committedRenewals = Number.isFinite(input.committedRenewals) ? Math.max(0, input.committedRenewals) : 0
-	const budget = renewalBudget(policy, input.receiptCredits)
-	if (committedRenewals >= budget) {
-		return { kind: "stagnation_exhausted", classification, reason: "stagnation_budget_exhausted" }
-	}
-	if (classification === "observation_recorded") {
-		return { kind: "ordinary_renewal", classification, reason: "qualifying_receipt_credit_recorded" }
-	}
-	// The FIRST covered no-progress interval earns ONE grace renewal; the
-	// SECOND earns ONE bounded strategy-recovery opportunity.
-	const grace = Math.max(0, Math.floor(policy.graceRenewalsWithoutProgress))
-	if (committedRenewals < grace) {
-		return { kind: "grace_renewal", classification, reason: "first_covered_no_observation_interval" }
-	}
-	return { kind: "recovery_renewal", classification, reason: "bounded_recovery_renewal" }
+	// STAGE 1 — the policy switch and the three PRESERVED dispositions are
+	// decided from the CLASSIFICATION ALONE. The incumbent implementation
+	// returns from those branches without reading a single numeric field, and
+	// this adapter conserves exactly that: no numeric normalization happens
+	// unless the decision can actually reach a covered-work branch.
+	const coveredWork =
+		policy.enabled &&
+		classification !== "owned_wait" &&
+		classification !== "external_blocker" &&
+		classification !== "observation_unknown"
+	// STAGE 2 — covered-work numeric normalization. This is the INCUMBENT
+	// normalization, unchanged, and it is evaluated ONLY on the covered-work
+	// path. `committedRenewals >= budget` is deliberately NOT rewritten as a
+	// negated less-than comparison: the two are not equivalent for NaN.
+	const committedRenewals = coveredWork
+		? Number.isFinite(input.committedRenewals)
+			? Math.max(0, input.committedRenewals)
+			: 0
+		: 0
+	const budget = coveredWork ? renewalBudget(policy, input.receiptCredits) : 0
+	const grace = coveredWork ? Math.max(0, Math.floor(policy.graceRenewalsWithoutProgress)) : 0
+	// STAGE 3 — the VERIFIED FINITE CORE owns the complete ordered decision
+	// mapping. It decides every branch; this adapter decides none of them.
+	return decideRenewalCore({
+		policyEnabled: policy.enabled,
+		classification,
+		budgetExhausted: coveredWork && committedRenewals >= budget,
+		withinGrace: coveredWork && committedRenewals < grace,
+	})
 }

@@ -1,0 +1,6 @@
+{
+  "oracle": "tools/formal-verification/verification/vtk03.oracle.ts (mechanically extracted from the entry source)",
+  "consolidated": "CONSERVATION cases=9000 classifications=9000 mismatches=0",
+  "exact_result_mismatches": 0,
+  "evaluation_boundary": "the adapter performs no numeric normalization for a disabled policy or a preserved observation"
+}

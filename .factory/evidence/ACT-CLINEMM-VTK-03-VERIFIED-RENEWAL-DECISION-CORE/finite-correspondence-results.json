@@ -1,0 +1,24 @@
+{
+  "label": "EXHAUSTIVE_OVER_DECLARED_FINITE_DOMAIN",
+  "sections": [
+    {
+      "section": "#CLASSIFY",
+      "cases": 32,
+      "keys": 32,
+      "sha": "393aa2bcd20e6c160def75e09f4a5deb7c86a7b77d74e8fd56ebfc601ec1e4c4"
+    },
+    {
+      "section": "#DECISION",
+      "cases": 40,
+      "keys": 40,
+      "sha": "90f12252a9d8becb80ce988a2ef318771d76b62efca1ef01ab2397a829a4b955"
+    },
+    {
+      "section": "#COMPOSE",
+      "cases": 256,
+      "keys": 256,
+      "sha": "84a5e3b02f94643f234bc3718294ac897685d3a3f6f6dfeb6a6761c7aaaf9805"
+    }
+  ],
+  "note": "32 + 40 + 256 observations are abstract points of the declared finite domains, NOT 328 independently reachable production states."
+}

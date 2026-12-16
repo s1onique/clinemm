@@ -1,0 +1,31 @@
+{
+  "act_id": "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE",
+  "epic_id": "EPIC-CLINEMM-FORMAL-VERIFICATION-01",
+  "entry_head": "ee0e97d2a961d7ac7e6d5bb0428ca35026994a3c",
+  "entry_branch": "main",
+  "worktree_status_at_entry": "clean (only the protected stashes stash@{0} daf01-wip and stash@{1} DURABLE-JOB-OBSERVATION-01-CORRECTION-02 were present and were not touched)",
+  "protected_stashes": [
+    "stash@{0}: On main: daf01-wip",
+    "stash@{1}: WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02: repair the cross-layer type dependency"
+  ],
+  "predecessor": {
+    "act_id": "ACT-CLINEMM-VTK-02-EXECUTABLE-CORRESPONDENCE-AND-RENEWAL-POLICY",
+    "vtk02_final_head": "2383777f20937907c1d860420afa0cd4352543d5",
+    "evidence_dir": ".factory/evidence/ACT-CLINEMM-VTK-02-EXECUTABLE-CORRESPONDENCE-AND-RENEWAL-POLICY"
+  },
+  "source_identity": {
+    "path": "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts",
+    "sha256": "5129a8c549928aebc546b767c517d1a574c7afb056e0b66dd4e9f01f6f69ee59"
+  },
+  "toolchain": {
+    "locked_nix_environment_executed": true,
+    "dafny": "4.11.0",
+    "z3": "4.16.0",
+    "z3_path": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
+    "node": "v22.22.3",
+    "npm": "10.9.8",
+    "lemmascript": "0.6.21",
+    "bun": "resolved from the host (NOT part of flake.nix)"
+  },
+  "toolchain_note": "The default ~/.cache/nix fetcher database is read-only on this host, so the locked shell was entered with a writable XDG_CACHE_HOME. This is execution of the locked flake, not of a system-nix fallback."
+}

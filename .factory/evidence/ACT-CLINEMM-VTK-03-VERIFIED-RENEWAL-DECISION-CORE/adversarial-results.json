@@ -1,0 +1,148 @@
+{
+  "semantic_mutations": [
+    {
+      "id": "B-CTRL-OVERALLOC-V1",
+      "disposition": "EXPECTED_ACCEPTANCE_OBSERVED",
+      "detail": "1 verified",
+      "expectation": "ACCEPT",
+      "protectedProperty": "RB01 control (v1 lower-bound contract)"
+    },
+    {
+      "id": "B01-CLAMP-REMOVED",
+      "disposition": "EXPECTED_REJECTION_OBSERVED",
+      "detail": "2 error(s)",
+      "expectation": "REJECT",
+      "protectedProperty": "RB02 non-negativity clamp"
+    },
+    {
+      "id": "B02-MULTIPLIER-REMOVED",
+      "disposition": "EXPECTED_REJECTION_OBSERVED",
+      "detail": "1 error(s)",
+      "expectation": "REJECT",
+      "protectedProperty": "RB01 receipt-credit multiplier"
+    },
+    {
+      "id": "B03-OVERALLOC-V2",
+      "disposition": "EXPECTED_REJECTION_OBSERVED",
+      "detail": "1 error(s)",
+      "expectation": "REJECT",
+      "protectedProperty": "RB01 exact budget"
+    },
+    {
+      "id": "M01-BLOCKER-OVERRIDES-OWNED-WAIT",
+      "disposition": "EXPECTED_REJECTION_OBSERVED",
+      "detail": "1 error(s)",
+      "expectation": "REJECT",
+      "protectedProperty": "RC01/RC02 precedence"
+    },
+    {
+      "id": "M02-CREDITS-OVERRIDE-UNKNOWN",
+      "disposition": "EXPECTED_REJECTION_OBSERVED",
+      "detail": "1 error(s)",
+      "expectation": "REJECT",
+      "protectedProperty": "RC03 unknown coverage"
+    },
+    {
+      "id": "M03-NONFINITE-RECORDED",
+      "disposition": "EXPECTED_REJECTION_OBSERVED",
+      "detail": "1 error(s)",
+      "expectation": "REJECT",
+      "protectedProperty": "RC03/RC04 non-finite credits"
+    },
+    {
+      "id": "M04-DISABLED-NOT-FIRST",
+      "disposition": "EXPECTED_REJECTION_OBSERVED",
+      "detail": "1 error(s)",
+      "expectation": "REJECT",
+      "protectedProperty": "RD01 disabled precedence"
+    },
+    {
+      "id": "M05-OWNED-WAIT-EXHAUSTED",
+      "disposition": "EXPECTED_REJECTION_OBSERVED",
+      "detail": "1 error(s)",
+      "expectation": "REJECT",
+      "protectedProperty": "RD02 owned-wait preservation"
+    },
+    {
+      "id": "M06-UNKNOWN-EXHAUSTED",
+      "disposition": "EXPECTED_REJECTION_OBSERVED",
+      "detail": "1 error(s)",
+      "expectation": "REJECT",
+      "protectedProperty": "RD04 unknown-observation preservation"
+    },
+    {
+      "id": "M07-RECORDED-BYPASSES-EXHAUSTION",
+      "disposition": "EXPECTED_REJECTION_OBSERVED",
+      "detail": "1 error(s)",
+      "expectation": "REJECT",
+      "protectedProperty": "RD05/RD06 exhaustion precedence"
+    },
+    {
+      "id": "M08-GRACE-BECOMES-RECOVERY",
+      "disposition": "EXPECTED_REJECTION_OBSERVED",
+      "detail": "1 error(s)",
+      "expectation": "REJECT",
+      "protectedProperty": "RD07 grace boundary"
+    },
+    {
+      "id": "M09-WRONG-REASON",
+      "disposition": "EXPECTED_REJECTION_OBSERVED",
+      "detail": "1 error(s)",
+      "expectation": "REJECT",
+      "protectedProperty": "RD10 exact reason"
+    },
+    {
+      "id": "M10-WRONG-CLASSIFICATION",
+      "disposition": "EXPECTED_REJECTION_OBSERVED",
+      "detail": "1 error(s)",
+      "expectation": "REJECT",
+      "protectedProperty": "RD09 classification conservation"
+    }
+  ],
+  "integrity_challenges": [
+    {
+      "id": "ZERO_VERIFICATION",
+      "boundary": "VERIFICATION_COVERAGE",
+      "rejected": true,
+      "detail": "ZERO_VERIFIED_DECLARATIONS: 0 verified / 0 errors is not evidence"
+    },
+    {
+      "id": "SAME_CARDINALITY_WEAKENING",
+      "boundary": "CONTRACT_INTEGRITY",
+      "rejected": true,
+      "detail": "frozen contract altered for 'classifyRenewalProgressCore'"
+    },
+    {
+      "id": "UNJUSTIFIED_PRECONDITION",
+      "boundary": "CONTRACT_INTEGRITY",
+      "rejected": true,
+      "detail": "unjustified precondition in 'decideRenewalCore'"
+    },
+    {
+      "id": "OMITTED_TARGET_DECLARATION",
+      "boundary": "VERIFICATION_COVERAGE",
+      "rejected": true,
+      "detail": "proof declaration 'decideRenewalCore_ensures' absent from the model"
+    },
+    {
+      "id": "INJECTED_ASSUMPTION",
+      "boundary": "PROOF_INTEGRITY",
+      "rejected": true,
+      "detail": "dafny audit reported unapproved findings: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-xv3DTa/nix-shell.0e3D20/vtk03-gate-V7RJ8O/chg-asm/model.dfy(77,17): Warning: assume statement has no {:axiom} annotation | /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-xv3DTa/nix-shell.0e3D20/vtk03-gate-V7RJ8O/chg-asm/model.dfy(77,17): Warning: sneaky: Definition has `assume` statement in body. Possible mitigation: Replace with `assert` and prove or add `{:axiom}`. | Dafny auditor completed with 1 findings | Dafny program verifier did not attempt verification"
+    },
+    {
+      "id": "MODIFIED_GENERATED_BODY",
+      "boundary": "GENERATED_CODE_INTEGRITY",
+      "rejected": true,
+      "detail": "GENERATED IMPLEMENTATION ALTERED for 'decideRenewalCore': a decision was replaced by a constant"
+    },
+    {
+      "id": "MISSING_MANDATORY_MUTANT",
+      "boundary": "CAMPAIGN_COMPLETENESS",
+      "rejected": true,
+      "detail": "mandatory mutation campaign NOT settled: DELIBERATELY-ABSENT=NOT_EXECUTED"
+    }
+  ],
+  "required_mutations_not_executed": 0,
+  "wrong_rejection_boundaries": 0
+}

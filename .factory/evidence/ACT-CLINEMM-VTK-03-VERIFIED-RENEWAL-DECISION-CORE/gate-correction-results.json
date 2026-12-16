@@ -1,0 +1,52 @@
+{
+  "reds_reproduced_against_incumbent_gate": {
+    "GRED-01": {
+      "condition": "simulated verifier response 'Dafny program verifier finished with 0 verified, 0 errors', exit 0",
+      "incumbent": "PASS formal verification accepted (0 verified, 0 errors); QUALIFICATION_VERDICT=PASS; RESULT=PASS; exit 0"
+    },
+    "GRED-02": {
+      "condition": "the three mandatory v2 semantic mutation fixtures absent",
+      "incumbent": "ADV ...=NOT_EXECUTED three times; PASS proof receipt emitted BEFORE the adversarial block; RESULT=PASS; exit 0"
+    },
+    "GRED-03": {
+      "condition": "three of four postconditions replaced by tautologies, the exact-budget clause and the 4-clause count preserved",
+      "incumbent": "PASS formal verification accepted (1 verified, 0 errors); QUALIFICATION_VERDICT=PASS; exit 0"
+    }
+  },
+  "green_after_correction": {
+    "ZERO_VERIFICATION_REJECTED": {
+      "exit": 1,
+      "boundary": "VERIFICATION_COVERAGE",
+      "detail": "ZERO_VERIFIED_DECLARATIONS: the verifier reported 0 verified, 0 errors"
+    },
+    "SAME_CARDINALITY_WEAKENING_REJECTED": {
+      "exit": 1,
+      "boundary": "CONTRACT_INTEGRITY",
+      "detail": "FROZEN CONTRACT WEAKENED OR ALTERED for 'renewalBudget': first diverging clause is //@ ensures \\result >= \\result"
+    },
+    "MISSING_MUTATION_REJECTED": {
+      "exit": 1,
+      "boundary": "CAMPAIGN_COMPLETENESS",
+      "detail": "every missing mandatory fixture reported NOT_EXECUTED and the campaign refused as unsettled"
+    },
+    "UNJUSTIFIED_PRECONDITION_REJECTED": {
+      "boundary": "CONTRACT_INTEGRITY"
+    },
+    "OMITTED_DECLARATION_REJECTED": {
+      "boundary": "VERIFICATION_COVERAGE"
+    },
+    "INJECTED_ASSUMPTION_REJECTED": {
+      "boundary": "PROOF_INTEGRITY"
+    },
+    "MODIFIED_GENERATED_BODY_REJECTED": {
+      "boundary": "GENERATED_CODE_INTEGRITY"
+    }
+  },
+  "receipt_authorization": "A FINAL_COMPOSED_QUALIFICATION PASS is emitted only after ADVERSARIAL_QUALIFICATION settles; in every failing run FINAL_COMPOSED was FAIL.",
+  "qualification_gate_disposition": "QUALIFICATION_GATE_FAIL_CLOSED_WITHIN_TESTED_SCOPE",
+  "limitations": [
+    "the correction was driven by diagnostics this gate produced on this host, not by independent review",
+    "the trusted baseline (gate, frozen references, reference fixtures, lsc, Dafny, Boogie, SMT solver) is not protected against simultaneous rewrite",
+    "11 integrity challenge families are declared while 7 are exercised"
+  ]
+}
