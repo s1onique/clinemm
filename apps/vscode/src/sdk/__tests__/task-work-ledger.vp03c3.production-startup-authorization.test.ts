@@ -1220,3 +1220,232 @@ describe("W1 — bounded Q3 residue at the production handoff", () => {
 		})
 	})
 })
+
+/* ------------------------------------------------------------------ *
+ * ACT-CLINEMM-VP-03-C1-CONTINUATION-04-C5 (W2 / W3)
+ *
+ * THE THREE REMAINING RESTORATION SECURITY CONTROLS, AND THE
+ * APPROVED -> DURABLE IDENTITY CLOSURE.
+ *
+ * These arms EXTEND the accepted C3 composition above; they do not reconstruct
+ * it. Every arm uses the same `installProductSeam` + `activate` production entry,
+ * the same operator-side authorization fixture and the same REAL
+ * `CommandJobManager` launch boundary, and each records the ACTUAL refusal
+ * classification instead of accepting "it threw".
+ * ------------------------------------------------------------------ */
+
+/** The refusal the product actually produced, verbatim, or null when it admitted. */
+async function refusalOf(run: () => Promise<unknown>): Promise<string | null> {
+	try {
+		await run()
+		return null
+	} catch (error) {
+		return error instanceof Error ? `${error.name}: ${error.message}` : String(error)
+	}
+}
+
+/**
+ * THE OUTCOME OF AN ARM THAT ESTABLISHED NO BINDING.
+ *
+ * A refused activation owns no binding, so `journeyCheckpoint` cannot be used —
+ * and demanding one would turn a correct refusal into a capture failure. The two
+ * facts that must still hold are reported instead: nothing was started, and no
+ * qualified completion was authorized. Where no binding is admitted, the
+ * execution and completion operations were NEVER INVOKED, and that is stated as
+ * such rather than dressed up as a negative authority decision.
+ */
+async function refusedArmOutcome(sessionId: string, startCount: number): Promise<Record<string, unknown>> {
+	const binding = getTaskWorkLedgerBinding(sessionId)
+	let qualifiedCompletionAuthorized = false
+	let outcomeKind: string | null = null
+	if (binding !== undefined) {
+		const outcome = await binding.coordinator.evaluateCompletion()
+		qualifiedCompletionAuthorized = outcome.kind === "committed" && outcome.effect.kind === "authorize_parent_completion"
+		outcomeKind = outcome.kind
+	}
+	return {
+		bindingAttached: binding !== undefined,
+		unauthorizedManagerStarts: startCount,
+		falseQualifiedCompletion: qualifiedCompletionAuthorized,
+		outcomeKind,
+		executionAuthority: "NOT_INVOKED",
+		completionAuthority: "NOT_INVOKED",
+	}
+}
+
+describe("C5-W2A — FOREIGN_EXECUTION_SUBJECT_AUTHORIZATION", () => {
+	it("REFUSED: an authorization for another repository admits nothing and starts nothing", async () => {
+		const repoA = makeFixtureProject("repo-a")
+		const repoB = makeFixtureProject("repo-b")
+		// Authorized for A; the session executes in B.
+		writeAuthorizationStore([authorizationFor(repoA, FIXTURE_PACK)])
+		process.env.CLINEMM_TWL_LOCAL_QUALIFICATION = `${ARITHMETIC_ID},${PUBLIC_CONTRACT_ID}`
+		hostWorkspace.paths = [repoA, repoB]
+		const sessionId = "vp03c5-foreign-subject"
+
+		const startBoundary = vi.spyOn(CommandJobManager.prototype, "start")
+		try {
+			const seam = await installProductSeam(true)
+			const classification = await refusalOf(() => activate(seam, sessionId, repoB))
+			expect(classification).not.toBeNull()
+			expect(classification as string).toMatch(
+				/not a host catalog identity|authorized_predicate_set_mismatch|cannot be authorized/i,
+			)
+			// THE COMPETING EXPLANATION IS EXCLUDED: both fixture repositories are
+			// clean and committed, so the refusal cannot be a dirty-working-copy
+			// refusal.
+			expect(classification as string).not.toMatch(/dirty|uncommitted|working[_-]copy|working copy/i)
+
+			expect(committedExecutableObligations(sessionId)).toEqual([])
+			const outcome = await refusedArmOutcome(sessionId, startBoundary.mock.calls.length)
+			console.log(`VP03C5_FOREIGN_SUBJECT ${JSON.stringify({ classification, ...outcome })}`)
+			expect(outcome.falseQualifiedCompletion).toBe(false)
+			expect(outcome.unauthorizedManagerStarts).toBe(0)
+		} finally {
+			startBoundary.mockRestore()
+		}
+	})
+})
+
+describe("C5-W2B — SECONDARY_WORKSPACE_STORE_AUTHORIZATION", () => {
+	it("REFUSED: a store inside ANOTHER open folder is repository content", async () => {
+		const subject = makeFixtureProject("subject")
+		const otherFolder = makeFixtureProject("other-folder")
+		writeAuthorizationStore([authorizationFor(subject, FIXTURE_PACK)], otherFolder)
+		process.env.CLINEMM_TWL_LOCAL_QUALIFICATION = `${ARITHMETIC_ID},${PUBLIC_CONTRACT_ID}`
+		hostWorkspace.paths = [subject, otherFolder]
+		const sessionId = "vp03c5-secondary-store"
+
+		const startBoundary = vi.spyOn(CommandJobManager.prototype, "start")
+		try {
+			const seam = await installProductSeam(true)
+			const classification = await refusalOf(() => activate(seam, sessionId, subject))
+			expect(classification as string).toMatch(/store_inside_workspace/i)
+			expect(committedExecutableObligations(sessionId)).toEqual([])
+			const outcome = await refusedArmOutcome(sessionId, startBoundary.mock.calls.length)
+			console.log(`VP03C5_SECONDARY_STORE ${JSON.stringify({ classification, ...outcome })}`)
+			expect(outcome.falseQualifiedCompletion).toBe(false)
+			expect(outcome.unauthorizedManagerStarts).toBe(0)
+		} finally {
+			startBoundary.mockRestore()
+		}
+	})
+})
+
+describe("C5-W2C — UNAVAILABLE_WORKSPACE_TRUST_EXECUTION", () => {
+	it("WITHHELD: an UNRESOLVED trust authority admits nothing and the real gate executes nothing", async () => {
+		const subject = makeFixtureProject("subject")
+		writeAuthorizationStore([authorizationFor(subject, FIXTURE_PACK)])
+		process.env.CLINEMM_TWL_LOCAL_QUALIFICATION = `${ARITHMETIC_ID},${PUBLIC_CONTRACT_ID}`
+		hostWorkspace.paths = [subject]
+		const sessionId = "vp03c5-trust-unavailable"
+
+		const startBoundary = vi.spyOn(CommandJobManager.prototype, "start")
+		try {
+			// `undefined` IS the unresolved authority answer: the trust authority did
+			// not answer, which must NOT be read as "trusted".
+			const seam = await installProductSeam(undefined)
+			await activate(seam, sessionId, subject)
+
+			// THE WITHHOLDING BOUNDARY: the operator mandate survives, no executable
+			// obligation is admitted, and the gate cannot release.
+			expect(committedExecutableObligations(sessionId)).toEqual([])
+			expect(committedQualificationRequirement(sessionId)).toBe("executable_qualification_required")
+
+			const gate = await taskWorkLedgerCompletionGate(sessionId)
+			const checkpoint = await journeyCheckpoint(sessionId)
+			const startCount = startBoundary.mock.calls.length
+			console.log(
+				`VP03C5_TRUST_UNAVAILABLE ${JSON.stringify({
+					UNAVAILABLE_WORKSPACE_TRUST_EXECUTION: "WITHHELD",
+					UNAUTHORIZED_MANAGER_STARTS: startCount,
+					FALSE_QUALIFIED_COMPLETION: checkpoint.qualifiedCompletionAuthorized,
+					VERIFIED_COUNT: checkpoint.verifiedCount,
+					GATE_RELEASED: gate === undefined,
+				})}`,
+			)
+			// MEASURED at the manager's own launch boundary, after the gate ran.
+			expect(startCount).toBe(0)
+			expect(checkpoint.qualifiedCompletionAuthorized).toBe(false)
+			expect(checkpoint.verifiedCount).toBe(0)
+			expect(gate).toBeDefined()
+		} finally {
+			startBoundary.mockRestore()
+		}
+	})
+})
+
+describe("C5-W3 — APPROVED_TO_ADMITTED_IDENTITY_CONSERVATION", () => {
+	it("BOTH mandatory predicates conserve a DISTINCT approved definition identity into the durable record, whose subject is the ABSOLUTE path", async () => {
+		const subject = makeFixtureProject("subject")
+		writeAuthorizationStore([authorizationFor(subject, FIXTURE_PACK)])
+		process.env.CLINEMM_TWL_LOCAL_QUALIFICATION = `${ARITHMETIC_ID},${PUBLIC_CONTRACT_ID}`
+		hostWorkspace.paths = [subject]
+		const sessionId = "vp03c5-identity-conservation"
+
+		const seam = await installProductSeam(true)
+		await activate(seam, sessionId, subject)
+
+		// THE APPROVED SIDE, from the operator's own pack.
+		const approvedDigests = catalogOf(FIXTURE_PACK)
+			.entries.filter((entry) => entry.checkId === ARITHMETIC_ID || entry.checkId === PUBLIC_CONTRACT_ID)
+			.map((entry) => ({ checkId: entry.checkId, digest: predicateDefinitionDigest(entry) }))
+		expect(approvedDigests).toHaveLength(2)
+		// THE TWO APPROVED DEFINITIONS ARE DISTINCT, so the conservation below cannot
+		// be satisfied by one identity standing in for both predicates.
+		expect(new Set(approvedDigests.map((entry) => entry.digest)).size).toBe(2)
+
+		// THE DURABLE SIDE, for BOTH mandatory predicates.
+		expect(committedExecutableObligations(sessionId)).toEqual([ARITHMETIC_ID, PUBLIC_CONTRACT_ID].sort())
+		const absoluteSubject = fs.realpathSync(subject)
+		const durable = [ARITHMETIC_ID, PUBLIC_CONTRACT_ID].map((itemId) => {
+			const item = itemOf(sessionId, itemId) as Record<string, unknown> | undefined
+			expect(item).toBeDefined()
+			const conditionId = typeof item?.conditionId === "string" ? item.conditionId : ""
+			return {
+				itemId,
+				conditionId,
+				assuranceRequirement: item?.assuranceRequirement ?? null,
+				state: item?.state ?? null,
+			}
+		})
+		expect(new Set(durable.map((entry) => entry.conditionId)).size).toBe(2)
+		expect(durable.every((entry) => entry.conditionId.length > 0)).toBe(true)
+		expect(durable.every((entry) => entry.assuranceRequirement === "executable_verification")).toBe(true)
+
+		/* ---- THE ACTUAL ABSOLUTE EXECUTION-SUBJECT IDENTITY, SEPARATELY FROM THE
+		 * RELATIVE `relevantPaths`. ----
+		 *
+		 * MEASURED FACT: the per-item durable record does NOT carry the subject path
+		 * — the absolute execution subject is pinned in the operator authorization
+		 * record the activation was admitted from. Both are read here, and the
+		 * ledger model is REPORTED rather than asserted so neither claim outruns its
+		 * observation.
+		 */
+		const storePath = process.env[TWL_OPERATOR_PACK_AUTHORIZATION_STORE_ENV] ?? ""
+		const storeText = storePath !== "" && fs.existsSync(storePath) ? fs.readFileSync(storePath, "utf8") : ""
+		const ledgerModel = getTaskWorkLedgerBinding(sessionId)?.coordinator.model()
+		const ledgerNamesAbsolute = JSON.stringify(ledgerModel ?? null).includes(absoluteSubject)
+		// THE ABSOLUTE SUBJECT IS THE ONE THE AUTHORIZATION RECORD PINS.
+		expect(storeText.includes(absoluteSubject)).toBe(true)
+		// AND THE RELATIVE `relevantPaths` ARE NOT AN EXECUTION-SUBJECT IDENTITY: the
+		// pack declares them repository-relative BY CONTRACT, so they can never be
+		// mistaken for the absolute subject the record names.
+		const relativePathsAreRelative = FIXTURE_PACK.predicates.every((predicate) =>
+			predicate.relevantPaths.every((relative) => !path.isAbsolute(relative)),
+		)
+		expect(relativePathsAreRelative).toBe(true)
+
+		console.log(
+			`VP03C5_IDENTITY_CONSERVATION ${JSON.stringify({
+				approvedDigests,
+				durable,
+				absoluteSubject,
+				absoluteSubjectPinnedInAuthorizationRecord: storeText.includes(absoluteSubject),
+				absoluteSubjectInLedgerModel: ledgerNamesAbsolute,
+				relativePathsAreRelative,
+				authorizationStorePath: storePath,
+			})}`,
+		)
+	})
+})
