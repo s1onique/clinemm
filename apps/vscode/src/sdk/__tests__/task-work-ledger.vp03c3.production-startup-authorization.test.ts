@@ -99,13 +99,37 @@ vi.mock("@/core/storage/StateManager", () => ({
  * production extension host answers, so `resolveCompleteWorkspaceRootPopulation`
  * reads a real population. It confers no trust and no authorization.
  */
-const hostWorkspace = vi.hoisted(() => ({ paths: [] as string[] }))
+const hostWorkspace = vi.hoisted(() => ({
+	paths: [] as string[],
+	/**
+	 * ACT-CLINEMM-VP-03-C1-CONTINUATION-03-C1 (W0) — THE AVAILABILITY OF THE
+	 * WORKSPACE-ROOT AUTHORITY.
+	 *
+	 * `available`  — the authority answers with `paths`.
+	 * `uninitialized` — the authority exists but is not initialized.
+	 * `throwing`   — the discovery operation fails.
+	 *
+	 * The last two are ABSENCE OF EVIDENCE, not an empty workspace, and the
+	 * production composition must not treat them as one.
+	 */
+	mode: "available" as "available" | "uninitialized" | "throwing",
+}))
 
 vi.mock("@/hosts/host-provider", () => ({
 	HostProvider: {
-		isInitialized: () => true,
-		workspace: {
-			getWorkspacePaths: async () => ({ paths: [...hostWorkspace.paths] }),
+		isInitialized: () => hostWorkspace.mode !== "uninitialized",
+		// A getter, because the production consumer reads `HostProvider.workspace`
+		// on EVERY resolution and a fixture must be able to change availability
+		// between witnesses.
+		get workspace() {
+			if (hostWorkspace.mode === "throwing") {
+				return {
+					getWorkspacePaths: async () => {
+						throw new Error("workspace-root discovery is unavailable")
+					},
+				}
+			}
+			return { getWorkspacePaths: async () => ({ paths: [...hostWorkspace.paths] }) }
 		},
 	},
 }))
@@ -434,6 +458,7 @@ beforeEach(() => {
 	// never be read as native sandbox qualification.
 	process.env.CLINEMM_EXPERIMENTAL_SANDBOX = "off"
 	hostWorkspace.paths = []
+	hostWorkspace.mode = "available"
 })
 
 afterEach(() => {
@@ -446,6 +471,7 @@ afterEach(() => {
 	}
 	ownedSessions.length = 0
 	hostWorkspace.paths = []
+	hostWorkspace.mode = "available"
 	for (const key of ENV_KEYS) {
 		const previous = envSnapshot[key]
 		if (previous === undefined) delete process.env[key]
@@ -743,5 +769,74 @@ describe("W1 — bounded Q3 residue at the production handoff", () => {
 			/authorized_predicate_set_mismatch|approval_identity_unusable|twl-executable-obligation-provisioning/,
 		)
 		expect(committedExecutableObligations("vp03c3-population-unknown")).toEqual([])
+	})
+
+	/* ------------------------------------------------------------------ *
+	 * W0 / W1 — AN UNESTABLISHED SECURITY-ROOT POPULATION IS NOT AN EMPTY ONE
+	 * ------------------------------------------------------------------ */
+
+	/**
+	 * THE P0 DEFECT (F1) THIS SUITE NOW REPRODUCES EXECUTABLY.
+	 *
+	 * A window has TWO folders open. The operator's authorization store is committed
+	 * inside the SECOND folder, so it is repository content and can confer nothing.
+	 * The workspace-root authority then becomes unavailable (or fails outright).
+	 *
+	 * THE PREDECESSOR: `resolveCompleteWorkspaceRootPopulation()` answered `[]`, the
+	 * caller fell back to the SUBJECT folder, the store was no longer inside any
+	 * "workspace" it knew about, and the external pack was authorized and ADMITTED —
+	 * both approved predicates committed as executable obligations of a repository
+	 * whose containment boundary was never established.
+	 *
+	 * THE REQUIRED INVARIANT:
+	 *
+	 *   COMPLETE_SECURITY_ROOT_POPULATION_UNESTABLISHED
+	 *     -> EXTERNAL_PACK_AUTHORIZATION_WITHHELD
+	 */
+	describe("W0/W1 — no containment evidence, no external authorization", () => {
+		for (const mode of ["throwing", "uninitialized"] as const) {
+			it(`withholds the operator pack when root discovery is ${mode.toUpperCase()}`, async () => {
+				const subject = makeFixtureProject("subject")
+				const otherFolder = makeFixtureProject("other-folder")
+				// The store lives INSIDE the second open folder: repository content.
+				writeAuthorizationStore([authorizationFor(subject, FIXTURE_PACK)], otherFolder)
+				process.env.CLINEMM_TWL_LOCAL_QUALIFICATION = `${ARITHMETIC_ID},${PUBLIC_CONTRACT_ID}`
+				hostWorkspace.paths = [subject, otherFolder]
+				hostWorkspace.mode = mode
+
+				const seam = await installProductSeam(true)
+				await expect(activate(seam, `vp03c3-roots-${mode}`, subject)).rejects.toThrow(
+					/security_root_population_unestablished/,
+				)
+				// The decisive conservation: no approved predicate was admitted, so no
+				// verification of this subject can run under an authorization whose
+				// containment was never decided.
+				expect(committedExecutableObligations(`vp03c3-roots-${mode}`)).toEqual([])
+			})
+		}
+
+		it("preserves ordinary no-pack activation when the population is unestablished", async () => {
+			const subject = makeFixtureProject("subject")
+			// NO store exists, so there is no external authority to withhold: the
+			// incumbent no-pack legacy activation must be conserved exactly.
+			hostWorkspace.paths = [subject]
+			hostWorkspace.mode = "throwing"
+
+			const seam = await installProductSeam(true)
+			await activate(seam, "vp03c3-roots-throw-no-pack", subject)
+			expect(committedExecutableObligations("vp03c3-roots-throw-no-pack")).toEqual([])
+		})
+
+		it("still decides containment over the complete population when it IS established", async () => {
+			const subject = makeFixtureProject("subject")
+			const otherFolder = makeFixtureProject("other-folder")
+			writeAuthorizationStore([authorizationFor(subject, FIXTURE_PACK)], otherFolder)
+			process.env.CLINEMM_TWL_LOCAL_QUALIFICATION = `${ARITHMETIC_ID},${PUBLIC_CONTRACT_ID}`
+			hostWorkspace.paths = [subject, otherFolder]
+
+			const seam = await installProductSeam(true)
+			await expect(activate(seam, "vp03c3-roots-established", subject)).rejects.toThrow(/store_inside_workspace/)
+			expect(committedExecutableObligations("vp03c3-roots-established")).toEqual([])
+		})
 	})
 })

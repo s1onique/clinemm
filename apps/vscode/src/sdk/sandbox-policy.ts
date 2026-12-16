@@ -580,21 +580,50 @@ export async function resolveActiveWorkspaceRootsForSandbox(): Promise<readonly 
  *
  * It is the SAME incumbent authority (`HostProvider.workspace.getWorkspacePaths`)
  * — not a second workspace registry — and it deliberately applies no filtering.
- * An unresolvable host yields `[]`, and the caller then falls back to its
- * subject-derived population, so no containment decision is ever skipped.
+ *
+ * ACT-CLINEMM-VP-03-C1-CONTINUATION-03-C1 (W1) — AN UNESTABLISHED POPULATION IS
+ * NOT AN EMPTY ONE.
+ *
+ * The predecessor answered `[]` for an unavailable, uninitialized or throwing
+ * host. That collapsed three materially different facts into one value:
+ *
+ *   ESTABLISHED_EMPTY_POPULATION      — the editor established that no folder is open
+ *   UNESTABLISHED_POPULATION          — the authority is unavailable / not initialized
+ *   FAILED_DISCOVERY                  — the discovery operation itself failed
+ *
+ * A caller that cannot tell them apart falls back to its own subject, and that
+ * fallback is NOT conservative: it replaces the complete containment boundary with
+ * the folder being verified, so a trust decision committed in another open folder
+ * is then read as operator-owned. The result is therefore DISCRIMINATED, and the
+ * consumer must treat `unestablished` as ABSENCE OF CONTAINMENT EVIDENCE — never
+ * as "nothing is open".
  */
-export async function resolveCompleteWorkspaceRootPopulation(): Promise<readonly string[]> {
+export type TWLCompleteWorkspaceRootPopulation =
+	/** The authority answered: this IS the population, including an empty one. */
+	| { readonly kind: "established"; readonly roots: readonly string[] }
+	/** No population could be established; `reason` names why. */
+	| { readonly kind: "unestablished"; readonly reason: string }
+
+export async function resolveCompleteWorkspaceRootPopulation(): Promise<TWLCompleteWorkspaceRootPopulation> {
 	try {
 		const mod = await import("@/hosts/host-provider")
 		if (typeof mod.HostProvider?.isInitialized === "function" && !mod.HostProvider.isInitialized()) {
-			return []
+			return { kind: "unestablished", reason: "the editor workspace-root authority is not initialized" }
 		}
 		const workspaceClient = mod.HostProvider?.workspace
-		if (!workspaceClient) return []
+		if (!workspaceClient) {
+			return { kind: "unestablished", reason: "the editor workspace-root client is unavailable" }
+		}
 		const { paths } = await workspaceClient.getWorkspacePaths({})
-		return (paths ?? []).filter((candidate): candidate is string => typeof candidate === "string")
-	} catch {
-		return []
+		const roots = (paths ?? []).filter(
+			(candidate): candidate is string => typeof candidate === "string" && candidate.trim().length > 0,
+		)
+		return { kind: "established", roots }
+	} catch (error) {
+		return {
+			kind: "unestablished",
+			reason: `workspace-root discovery failed: ${error instanceof Error ? error.message : String(error)}`,
+		}
 	}
 }
 

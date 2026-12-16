@@ -136,6 +136,13 @@ export type TWLOperatorPackRefusalReason =
 	 * authorized catalog entry's own policy closure.
 	 */
 	| "policy_closure_mismatch"
+	/**
+	 * ACT-CLINEMM-VP-03-C1-CONTINUATION-03-C1 (W1): the COMPLETE workspace-root
+	 * population could not be established, so containment of the authorization
+	 * store cannot be decided. An external pack is never authorized on incomplete
+	 * containment evidence.
+	 */
+	| "security_root_population_unestablished"
 
 /** One authorized oracle or policy-closure file identity. */
 export interface TWLOperatorAuthorizedFileIdentity {
@@ -381,6 +388,21 @@ export interface TWLOperatorAuthorizedPackInput {
 	 * predecessor behaviour for every caller that has one population.
 	 */
 	readonly securityRoots?: readonly string[] | undefined
+	/**
+	 * ACT-CLINEMM-VP-03-C1-CONTINUATION-03-C1 (W1) — WHETHER THE COMPLETE
+	 * WORKSPACE-ROOT POPULATION WAS ESTABLISHED.
+	 *
+	 * `undefined`/`true` is the incumbent contract: the caller supplied a real
+	 * population, so `securityRoots` (or `workspaceRoots`) decides containment.
+	 * `false` means the population could NOT be established — unavailable,
+	 * uninitialized or failed discovery — which is ABSENCE OF EVIDENCE rather than
+	 * evidence that nothing is open. An authorization store that exists under those
+	 * conditions is then refused, because containment cannot be decided for it.
+	 *
+	 * A store that does not exist carries no authority, so the ordinary `absent`
+	 * case — and with it every legacy no-pack activation — is preserved exactly.
+	 */
+	readonly securityRootPopulationEstablished?: boolean | undefined
 	/** The environment to read; `process.env` when omitted. */
 	readonly env?: NodeJS.ProcessEnv | undefined
 }
@@ -482,6 +504,35 @@ export function resolveOperatorAuthorizedVerificationPack(
 		)
 	}
 	const storePath = defaultOperatorPackAuthorizationStorePath(env)
+
+	// ACT-CLINEMM-VP-03-C1-CONTINUATION-03-C1 (W1) — NO CONTAINMENT EVIDENCE, NO
+	// EXTERNAL AUTHORIZATION.
+	//
+	// `COMPLETE_SECURITY_ROOT_POPULATION_UNESTABLISHED
+	//    -> EXTERNAL_PACK_AUTHORIZATION_WITHHELD`
+	//
+	// The containment check below is only meaningful against the COMPLETE set of
+	// open workspace folders. When that population could not be established, the
+	// subject-derived fallback would declare a store committed in ANOTHER open
+	// folder to be outside every workspace, and it would then be read as
+	// operator-owned trust. A store that exists in that state is therefore refused
+	// BEFORE it is read.
+	//
+	// The refusal is scoped to the EXTERNAL authority this resolver introduces: a
+	// store that does not exist is still `absent`, so no legacy no-pack activation
+	// changes behaviour.
+	if (input.securityRootPopulationEstablished === false) {
+		if (!existsSync(storePath)) {
+			return {
+				kind: "absent",
+				detail: `no operator verification-pack authorization store exists at "${storePath}"`,
+			}
+		}
+		return refusedResolution(
+			"security_root_population_unestablished",
+			`the complete workspace-root population of this activation could not be established, so the authorization store "${storePath}" cannot be shown to lie outside every workspace root`,
+		)
+	}
 
 	// 1. A trust decision that lives INSIDE the workspace is not a trust decision.
 	// A workspace-relative setting, a committed `.vscode/` entry or a model-written

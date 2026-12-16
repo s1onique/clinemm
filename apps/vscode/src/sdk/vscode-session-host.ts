@@ -677,11 +677,29 @@ export class VscodeSessionHost implements SdkSessionHost {
 				// `HostProvider.workspace.getWorkspacePaths`), not a second registry.
 				const verificationSubjectRoot = inputWithRemoteConfig.config.cwd
 				const verificationSubjectRoots = verificationSubjectRoot ? [verificationSubjectRoot] : undefined
-				const completeWorkspaceRoots = await resolveCompleteWorkspaceRootPopulation()
-				// An unresolvable host is NOT an empty workspace: fall back to the
-				// subject so containment is still decided against something real.
+				// ACT-CLINEMM-VP-03-C1-CONTINUATION-03-C1 (W0/W1) — AN UNESTABLISHED
+				// POPULATION IS NOT AN EMPTY ONE.
+				//
+				// The predecessor read `resolveCompleteWorkspaceRootPopulation()` as an
+				// array and fell back to the subject whenever it was empty. That fallback
+				// cannot distinguish an ESTABLISHED EMPTY population from an unavailable
+				// or failed workspace-root discovery, and in the latter case it silently
+				// replaces the complete containment boundary with the folder being
+				// verified: a trust decision committed in ANOTHER open folder is then read
+				// as operator-owned and its pack is authorized against a repository the
+				// operator never approved.
+				//
+				// The population is now discriminated. `unestablished` is ABSENCE OF
+				// CONTAINMENT EVIDENCE, so the EXTERNAL pack authority is withheld (the
+				// resolver refuses a store it cannot place outside every root) while the
+				// incumbent BUILT-IN composition — and every legacy no-pack activation —
+				// is conserved exactly.
+				const completeWorkspaceRootPopulation = await resolveCompleteWorkspaceRootPopulation()
+				const securityRootPopulationEstablished = completeWorkspaceRootPopulation.kind === "established"
 				const workspaceSecurityRoots =
-					completeWorkspaceRoots.length > 0 ? completeWorkspaceRoots : verificationSubjectRoots
+					completeWorkspaceRootPopulation.kind === "established" && completeWorkspaceRootPopulation.roots.length > 0
+						? completeWorkspaceRootPopulation.roots
+						: verificationSubjectRoots
 				// ACT-CLINEMM-VP-03-C1-CONTINUATION-03 (W3) — OPERATOR AUTHORIZATION IS
 				// NECESSARY BUT INSUFFICIENT IN A RESTRICTED WORKSPACE.
 				//
@@ -699,6 +717,9 @@ export class VscodeSessionHost implements SdkSessionHost {
 				const operatorAuthorizedPack = resolveOperatorAuthorizedVerificationPack({
 					workspaceRoots: verificationSubjectRoots,
 					securityRoots: workspaceSecurityRoots,
+					// The external authority is withheld when containment cannot be
+					// decided: `unestablished` is not an empty workspace.
+					securityRootPopulationEstablished,
 				})
 				assertOperatorAuthorizedPackProvisioning(operatorAuthorizedPack)
 				// A pack the operator AUTHORIZED but the trust contract forbids EXECUTING.

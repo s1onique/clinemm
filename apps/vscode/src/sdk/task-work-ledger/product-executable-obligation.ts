@@ -58,7 +58,10 @@ import {
 	type TWLAuthorizedLocalCheck,
 	type TWLLocalAssuranceRequirement,
 } from "./local-working-copy-qualification"
-import type { TWLOperatorAuthorizedPredicateIdentity } from "./operator-authorized-verification-pack"
+import {
+	policyClosureConservedExactly,
+	type TWLOperatorAuthorizedPredicateIdentity,
+} from "./operator-authorized-verification-pack"
 
 /** The only assurance class the local engineering check can establish. */
 const SUPPORTED_ASSURANCE: TWLLocalAssuranceRequirement = "LOCAL_ENGINEERING_CHECK"
@@ -236,11 +239,15 @@ export function admitProductExecutableObligation(input: {
 	// current bytes are not the approved bytes.
 	const declaredPolicyFiles = input.spec.verificationPolicyFiles ?? []
 	if (approved !== undefined) {
-		const approvedClosure = approved.verificationPolicyFiles.map((file) => file.relativePath.replace(/\\/g, "/"))
-		const declaredClosure = declaredPolicyFiles.map((file) => file.replace(/\\/g, "/"))
-		if (new Set(approvedClosure).size !== approvedClosure.length) return null
-		if (declaredClosure.length !== approvedClosure.length) return null
-		if (declaredClosure.some((file) => !approvedClosure.includes(file))) return null
+		// ACT-CLINEMM-VP-03-C1-CONTINUATION-03-C1 (W5/F5) — THE ONE SHARED RULE.
+		//
+		// This boundary used to compare LENGTH and MEMBERSHIP independently of the
+		// resolver and the plural composition, so an approval pinning `[a, a]`
+		// satisfied a definition declaring `[a, b]`. The exact multiset comparison is
+		// now the incumbent `policyClosureConservedExactly` helper, not a fourth
+		// validation mechanism: equal cardinality, no duplicate on either side and
+		// every pinned member present in the authorized closure.
+		if (!policyClosureConservedExactly(approved.verificationPolicyFiles, declaredPolicyFiles)) return null
 	}
 	const approvedPolicyDigests = new Map<string, string>()
 	for (const file of approved?.verificationPolicyFiles ?? []) {
