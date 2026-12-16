@@ -65,6 +65,20 @@ export interface PendingPromptEntry {
 	runtimeControlKind?: RuntimeControlKind;
 }
 
+/**
+ * ACT-CLINEMM-BJCC-03-C3 (NTSC01) — byte ceiling for ONE coalesced
+ * terminal-wake continuation prompt.
+ *
+ * Each individual terminal-wake prompt is already bounded
+ * (`NOTIFY_WAKE_PROMPT_MAX_BYTES`). Coalescing concatenates them VERBATIM (so
+ * every job identity, terminal state, exit code, reason and retained output
+ * block survives), and this cap keeps the single delivered continuation
+ * inside a conservative context budget: once the next entry would exceed it,
+ * that entry (and every entry behind it) is left queued and drains on the next
+ * admission boundary.
+ */
+export const COALESCED_TERMINAL_WAKE_MAX_BYTES = 32_768
+
 export interface PendingPromptQueueState {
 	pendingPrompts: PendingPromptEntry[];
 }
@@ -365,6 +379,62 @@ export class PendingPromptService {
 		return { entry, prompts: snapshotPrompts(state) };
 	}
 
+	/**
+	 * ACT-CLINEMM-BJCC-03-C3 (NTSC01) — CONSOLIDATE COMPATIBLE TERMINAL WAKES AT
+	 * THE EXISTING DELIVERY BOUNDARY.
+	 *
+	 * When N background jobs reach terminal state while ONE provider request is
+	 * still in flight, N terminal wakes accumulate in this queue. Draining them
+	 * one-by-one costs N provider continuations even though every required
+	 * result is ALREADY available and the same observation work can be done in
+	 * one turn.
+	 *
+	 * The consolidation is deliberately narrow and structural:
+	 *
+	 *  - the discriminator is `jobId`, which the HOST sets ONLY on the
+	 *    background terminal-wake path (an explicit user prompt leaves it
+	 *    undefined), so the rule applies by DATA SHAPE — never by provider,
+	 *    prompt wording or string matching;
+	 *  - only `delivery === "queue"` entries are eligible (`steer` is a user
+	 *    gesture and is never merged);
+	 *  - only entries ALREADY QUEUED at this boundary are merged: nothing waits
+	 *    for a future result, so a terminal dependency that has not arrived yet
+	 *    keeps its own immediate continuation and a staggered workload still
+	 *    produces multiple continuations;
+	 *  - prompts are concatenated VERBATIM, so every job identity, terminal
+	 *    state, exit code, reason and retained output block survives, and the
+	 *    result is bounded by COALESCED_TERMINAL_WAKE_MAX_BYTES.
+	 *
+	 * The returned entry carries `coalescedPromptIds` so a drained
+	 * consolidation is identifiable for diagnostics.
+	 */
+	shiftCoalescedTerminalWakes(state: PendingPromptQueueState): PendingPromptConsumeResult {
+		const entry = state.pendingPrompts.shift();
+		if (!entry || entry.jobId === undefined || entry.delivery !== "queue") {
+			return { entry, prompts: snapshotPrompts(state) };
+		}
+		const parts = [entry.prompt];
+		const mergedPromptIds = [entry.id];
+		let bytes = Buffer.byteLength(entry.prompt, "utf8");
+		while (state.pendingPrompts.length > 0) {
+			const next = state.pendingPrompts[0];
+			if (!next || next.jobId === undefined || next.delivery !== "queue") break;
+			const nextBytes = Buffer.byteLength(next.prompt, "utf8") + 2;
+			if (bytes + nextBytes > COALESCED_TERMINAL_WAKE_MAX_BYTES) break;
+			state.pendingPrompts.shift();
+			parts.push(next.prompt);
+			mergedPromptIds.push(next.id);
+			bytes += nextBytes;
+		}
+		if (mergedPromptIds.length === 1) {
+			return { entry, prompts: snapshotPrompts(state) };
+		}
+		return {
+			entry: { ...entry, prompt: parts.join("\n\n"), coalescedPromptIds: mergedPromptIds },
+			prompts: snapshotPrompts(state),
+		};
+	}
+
 	shiftNext(state: PendingPromptQueueState): PendingPromptConsumeResult {
 		const entry = state.pendingPrompts.shift();
 		return { entry, prompts: snapshotPrompts(state) };
@@ -557,7 +627,7 @@ export class PendingPromptsController {
 		if (!session.agent.canStartRun()) {
 			return;
 		}
-		const { entry: next } = this.service.shiftNext(session);
+		const { entry: next } = this.service.shiftCoalescedTerminalWakes(session);
 		if (!next) return;
 		// ACT-CLINEMM-LONG-HORIZON-CONTINUATION-CARDINALITY-AUTHORITY01 (P0+P1 fix):
 		// C5 hook — fire the optional onBeforeDrain capture callback
