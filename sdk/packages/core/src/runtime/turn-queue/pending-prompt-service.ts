@@ -63,6 +63,22 @@ export interface PendingPromptEntry {
 	 * (enqueue → drain → deps.send).
 	 */
 	runtimeControlKind?: RuntimeControlKind;
+	/**
+	 * ACT-CLINEMM-BJCC-03-C3 (NTSC01) / BJCC-03-C3-C1 (W2) — BATCH PROVENANCE.
+	 *
+	 * Present ONLY on an entry returned by `shiftCoalescedTerminalWakes` when
+	 * MORE THAN ONE queued entry was consolidated into it, and it holds exactly
+	 * the QUEUE-ENTRY identities (`PendingPromptEntry.id`, the first merged
+	 * entry first).
+	 *
+	 * It deliberately carries NO job identities and NO observation identities:
+	 * a queue entry's `jobId` is the terminal-wake correlation token of the
+	 * FIRST merged entry only, and the terminal identities are carried by the
+	 * prompt text itself (every wake block is concatenated verbatim). A consumer
+	 * that needs per-job provenance must read the prompt it actually delivers —
+	 * this field is the queue-entry set, nothing more.
+	 */
+	coalescedPromptIds?: readonly string[];
 }
 
 /**
