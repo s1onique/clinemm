@@ -1,0 +1,6 @@
+SYMBOL renewalBudget
+//@ verify
+//@ ensures \result >= 0
+//@ ensures \result === Math.max(0, Math.floor(policy.graceRenewalsWithoutProgress)) + Math.max(0, Math.floor(policy.strategyRecoveryAttempts)) * (1 + Math.max(0, Math.floor(receiptCredits)))
+//@ ensures receiptCredits <= 0 ==> \result === Math.max(0, Math.floor(policy.graceRenewalsWithoutProgress)) + Math.max(0, Math.floor(policy.strategyRecoveryAttempts))
+//@ ensures policy.strategyRecoveryAttempts === 0 ==> \result === Math.max(0, Math.floor(policy.graceRenewalsWithoutProgress))

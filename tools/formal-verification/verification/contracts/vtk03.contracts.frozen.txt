@@ -1,0 +1,18 @@
+SYMBOL classifyRenewalProgressCore
+//@ verify
+//@ ensures (\result === "owned_wait") === facts.ownedWait
+//@ ensures (\result === "external_blocker") === (!facts.ownedWait && facts.externalBlocker)
+//@ ensures (\result === "observation_unknown") === (!facts.ownedWait && !facts.externalBlocker && (facts.coverageUnknown || !facts.creditsFinite))
+//@ ensures (\result === "observation_recorded") === (!facts.ownedWait && !facts.externalBlocker && !facts.coverageUnknown && facts.creditsFinite && facts.creditsPositive)
+//@ ensures (\result === "no_observation_recorded") === (!facts.ownedWait && !facts.externalBlocker && !facts.coverageUnknown && facts.creditsFinite && !facts.creditsPositive)
+SYMBOL decideRenewalCore
+//@ verify
+//@ ensures \result.classification === facts.classification
+//@ ensures ((\result.kind === "policy_disabled" && \result.reason === "progress_sensitive_renewal_disabled") === !facts.policyEnabled)
+//@ ensures ((\result.kind === "ordinary_renewal" && \result.reason === "owned_wait_preserved") === (facts.policyEnabled && facts.classification === "owned_wait"))
+//@ ensures ((\result.kind === "ordinary_renewal" && \result.reason === "external_blocker_preserved") === (facts.policyEnabled && facts.classification !== "owned_wait" && facts.classification === "external_blocker"))
+//@ ensures ((\result.kind === "ordinary_renewal" && \result.reason === "observation_unknown_preserved") === (facts.policyEnabled && facts.classification !== "owned_wait" && facts.classification !== "external_blocker" && facts.classification === "observation_unknown"))
+//@ ensures ((\result.kind === "stagnation_exhausted" && \result.reason === "stagnation_budget_exhausted") === (facts.policyEnabled && facts.classification !== "owned_wait" && facts.classification !== "external_blocker" && facts.classification !== "observation_unknown" && facts.budgetExhausted))
+//@ ensures ((\result.kind === "ordinary_renewal" && \result.reason === "qualifying_receipt_credit_recorded") === (facts.policyEnabled && facts.classification !== "owned_wait" && facts.classification !== "external_blocker" && facts.classification !== "observation_unknown" && !facts.budgetExhausted && facts.classification === "observation_recorded"))
+//@ ensures ((\result.kind === "grace_renewal" && \result.reason === "first_covered_no_observation_interval") === (facts.policyEnabled && facts.classification === "no_observation_recorded" && !facts.budgetExhausted && facts.withinGrace))
+//@ ensures ((\result.kind === "recovery_renewal" && \result.reason === "bounded_recovery_renewal") === (facts.policyEnabled && facts.classification === "no_observation_recorded" && !facts.budgetExhausted && !facts.withinGrace))
