@@ -1274,6 +1274,28 @@ export class SdkSessionEventCoordinator {
 	private pendingCompletionAuthorityRow: ClineMessage | undefined
 
 	/**
+	 * ACT-CLINEMM-BJCC-07-C1 (W4) — SUPERSEDED PROVISIONAL COMPLETION ROWS.
+	 *
+	 * ONE logical task completion may legitimately produce SEVERAL provisional
+	 * completion SUBMISSIONS (a held attempt, then an amended attempt once the
+	 * required observation / pending prompt is satisfied). Only the last one is
+	 * authorized, so only that one becomes the authoritative visible report.
+	 *
+	 * The rows displaced from `pendingCompletionAuthorityRow` are retained here
+	 * for the CURRENT turn so that, at the moment the authorized row is
+	 * promoted, they stop presenting as terminal completion reports. Their TEXT
+	 * is preserved verbatim (the row is demoted to an ordinary assistant text
+	 * row, same `ts`, upserted in place) — the first report's substantive
+	 * information is conserved, never deleted.
+	 *
+	 * BOUNDED SCOPE. This is per-turn supersession bookkeeping at the ONE
+	 * existing completion-authority seam. It is not a completion authority, not
+	 * a deduplication registry, and it never touches a historical row from a
+	 * previous turn or epoch. It is cleared with `pendingCompletionAuthorityRow`.
+	 */
+	private supersededCompletionAuthorityRows: ClineMessage[] = []
+
+	/**
 	 * ACT-CLINEMM-LIFECYCLE-TRACEABILITY-01: the decision id is created
 	 * only after the authority provider returns a closed decision. It is
 	 * carried through the request/commit/promotion stages by the actual
@@ -2229,10 +2251,66 @@ export class SdkSessionEventCoordinator {
 			Logger.warn(
 				`[SdkController] Published the completion-authority marker on ts=${promoted.ts} (event=${event.type}): the completion commit WAS authorized, so the row now presents as authoritative completion.`,
 			)
+			// ACT-CLINEMM-BJCC-07-C1 (W4): SUPERSESSION CONSERVATION.
+			//
+			// ONE logical task completion -> ONE authoritative visible
+			// completion report. A provisional submission that was superseded
+			// by the authorized one must stop presenting as a terminal
+			// completion report. The row is DEMOTED in place to an ordinary
+			// assistant text row (SAME `ts`, so the store and the webview
+			// reducer upsert by `ts`), which preserves the first report's
+			// substantive TEXT verbatim — nothing is deleted — while removing
+			// its terminal-report identity.
+			//
+			// This is not a second completion authority and not a text-based
+			// deduplication: the demotion is driven solely by the coordinator's
+			// own per-turn supersession bookkeeping at the completion-authority
+			// seam, and only after the C10 commit authorized the surviving row.
+			this.demoteSupersededCompletionAuthorityRows()
 		} catch (err) {
 			Logger.error("[SdkController] Failed to publish the completion-authority marker:", err)
 		}
 	}
+	/**
+	 * ACT-CLINEMM-BJCC-07-C1 (W4): demote every SUPERSEDED provisional
+	 * completion row of the current turn so exactly ONE authoritative visible
+	 * completion report remains.
+	 *
+	 * The row identity (`ts`) and the TEXT are BOTH unchanged, so the demotion
+	 * is an in-place update (the message store upserts by `ts` and the webview
+	 * reducer merges by `ts`): the first report's substantive information stays
+	 * in the transcript, it simply no longer presents as a terminal completion.
+	 */
+	private demoteSupersededCompletionAuthorityRows(): void {
+		const superseded = this.supersededCompletionAuthorityRows
+		this.supersededCompletionAuthorityRows = []
+		for (const row of superseded) {
+			const demoted: ClineMessage = { ...row, say: "text", partial: false }
+			delete (demoted as { isAuthoritativelyCompletedResult?: boolean }).isAuthoritativelyCompletedResult
+			try {
+				this.options.messages.emitHookMessage?.(demoted)
+			} catch (err) {
+				Logger.error("[SdkController] Failed to demote a superseded completion row:", err)
+			}
+		}
+	}
+
+	/**
+	 * ACT-CLINEMM-BJCC-07-C1 (W4): record the PROMOTION TARGET for this turn,
+	 * retaining any DIFFERENT row it displaces as SUPERSEDED.
+	 *
+	 * A replacement with the SAME `ts` is the in-place finalization of the
+	 * CURRENT attempt (`content_start` partial -> `content_end` finalized), NOT
+	 * a supersession, so it never demotes the row being kept.
+	 */
+	private retainCompletionAuthorityTarget(row: ClineMessage): void {
+		const previous = this.pendingCompletionAuthorityRow
+		if (previous && previous.ts !== row.ts) {
+			this.supersededCompletionAuthorityRows.push(previous)
+		}
+		this.pendingCompletionAuthorityRow = row
+	}
+
 	/**
 	 * ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01 (W2/W3): resolve the footer for the
 	 * row being promoted.
@@ -5064,6 +5142,10 @@ export class SdkSessionEventCoordinator {
 				// completion summaries when a newer epoch is running"
 				// invariant).
 				this.pendingCompletionAuthorityRow = undefined
+				// ACT-CLINEMM-BJCC-07-C1 (W4): the supersession bookkeeping is
+				// turn-scoped exactly like the promotion target, so a later
+				// turn can never demote a PREVIOUS turn's completion row.
+				this.supersededCompletionAuthorityRows = []
 				this.pendingLifecycleDecisionId = undefined
 				this.options.sessions.setRunning(true)
 				// ACT-CLINEMM-P0-POST-TERMINAL-WORKING-CANCEL-REPRO01-CORRECTION01
@@ -5477,7 +5559,7 @@ export class SdkSessionEventCoordinator {
 			// the exact payload the model submitted. This publishes nothing; the
 			// Elm completion authority still decides whether it is consumed.
 			if (acceptedCompletionRowBeforeDeferralFilter && !this.pendingCompletionAuthorityRow) {
-				this.pendingCompletionAuthorityRow = acceptedCompletionRowBeforeDeferralFilter
+				this.retainCompletionAuthorityTarget(acceptedCompletionRowBeforeDeferralFilter)
 			}
 
 			if (result.messages.length > 0) {
@@ -5496,7 +5578,7 @@ export class SdkSessionEventCoordinator {
 				// finalized row keeps the promotion exact.
 				const publishedCompletion = result.messages.find((m) => m.say === "completion_result" && m.partial !== true)
 				if (publishedCompletion) {
-					this.pendingCompletionAuthorityRow = publishedCompletion
+					this.retainCompletionAuthorityTarget(publishedCompletion)
 				} else if (acceptedCompletionRowBeforeDeferralFilter) {
 					// ACT-CLINEMM-TERMINAL-OBSERVATION-DRAIN-CONVERGENCE-01-C1-A1
 					// (TODC-01-C1-A1, W4): the completion was DEFERRED, so the
