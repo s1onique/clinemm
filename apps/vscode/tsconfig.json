@@ -218,6 +218,19 @@
 		// all of its assertions and continues to be typechecked and executed
 		// under its own dedicated bridge configuration.
 		"src/sdk/__tests__/terminal-notification-scheduler-cardinality01.ntsc01.test.ts",
+		// ACT-CLINEMM-BJCC-05-C1 (Q1/Q2/Q3.1/Q3.2): these witnesses import the
+		// REAL pending-prompt queue service by DEEP RELATIVE PATH
+		// (`../../../../../sdk/packages/core/src/runtime/turn-queue/
+		// pending-prompt-service`) so the queue authority they drive is the
+		// production one, not the base config's `@cline/core` stub. That source
+		// tree lives outside rootDir `.` for the base compile, exactly as the
+		// NTSC01/TWSR01 entries above do, so the base tsc emit would otherwise be
+		// polluted with TS6059 rootDir errors. The base vitest config resolves
+		// these imports without any alias and runs them green.
+		"src/sdk/__tests__/connected-projection-host-producer.bjcc05c1.test.ts",
+		"src/sdk/__tests__/queue-mutation-authorization.bjcc05c1.test.ts",
+		"src/sdk/__tests__/queue-recoalesced-retry.bjcc05c1.test.ts",
+		"src/sdk/__tests__/queue-task-transition.bjcc05c1.test.ts",
 		// ACT-CLINEMM-COMPLETION-CONTINUATION-DELIVERY-SEAM01 / CCDS01:
 		// Real production-chain RED probe — drives the REAL
 		// `buildSdkControllerEnqueueCompletionContinuation` factory

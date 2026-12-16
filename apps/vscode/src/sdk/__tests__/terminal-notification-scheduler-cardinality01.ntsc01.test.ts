@@ -42,6 +42,7 @@ import {
 	PendingPromptsController,
 } from "@cline-internal/core/runtime/turn-queue/pending-prompt-service"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { mapCommandJobStateToElmTerminalState } from "../background-notify-authority-elm"
 import {
 	BACKGROUND_TERMINAL_WAKE_PROMPT_PREFIX,
 	BackgroundNotifyCoordinator,
@@ -934,6 +935,97 @@ describe("BJCC-03-C3 NTSC01 — terminal notification scheduler cardinality", ()
 
 		// 5./6. The authoritative observation set is reconciled and nothing is
 		// stranded — and the oracle is the identity set, NOT a marker count.
+		expect(measurement.remainingRequiredObservationIds).toBe(0)
+		expect(measurement.queueEntriesAtEnd).toBe(0)
+		expect(measurement.wakeEntriesDiscarded).toBe(0)
+	}, 180_000)
+
+	/**
+	 * ACT-CLINEMM-BJCC-05-C1 (Q3.3) — MIXED-OUTCOME PROVIDER INPUT.
+	 *
+	 * WHAT THIS ADDS TO THE EXISTING ORACLE
+	 * -------------------------------------
+	 * The incumbent NTSC01 provider-input witness covers nine `exited`
+	 * outcomes. This extension adds the FIVE terminal classes the ACT requires,
+	 * and it does so through the ACCEPTED terminal-state adapter rather than by
+	 * pretending every class is wake-admissible.
+	 *
+	 * THE HONEST BOUNDARY (read from source, not assumed): the Elm
+	 * `Domain.TerminalState` union is closed and the production call site passes
+	 * the RAW `CommandJobState`, so `cancelled` / `deadline_exceeded` /
+	 * `spawn_failed` decode as `decode_error` -> `no_marker` and never produce a
+	 * wake, while `containment_failed` takes the intentional no-wake branch.
+	 * Manufacturing a wake for them would falsify the delivery contract.
+	 *
+	 * So the five required classes are covered in two exact steps:
+	 *   (A) the ACCEPTED ADAPTER maps every class to its Elm fact tag, and a
+	 *       nonterminal state is rejected — the classification contract itself;
+	 *   (B) the provider-input oracle runs over the classes the contract DOES
+	 *       deliver (`exited`: successful exit, nonzero exit), and asserts exact
+	 *       identity, RAW execution state, exit code, reason and retained output
+	 *       in the ACTUAL scripted model request, as ONE continuation.
+	 *
+	 * Containment-failure policy stays separate (see
+	 * NTSC01-W0-TERMINAL-CLASS-BOUNDARY): it is not converted into a wake here.
+	 */
+	it("NTSC01-MIXED-OUTCOME: the five required terminal classes map through the accepted adapter, and the delivered subset reaches the model exactly", async () => {
+		// (A) THE ACCEPTED TERMINAL-STATE ADAPTER — all five required classes.
+		// Successful exit and nonzero exit share the `exited` terminal class; the
+		// outcome distinction lives in the EXIT CODE, not in the state tag.
+		expect(mapCommandJobStateToElmTerminalState("exited")).toEqual({ ok: true, terminalState: "exited" })
+		expect(mapCommandJobStateToElmTerminalState("cancelled")).toEqual({ ok: true, terminalState: "aborted" })
+		expect(mapCommandJobStateToElmTerminalState("deadline_exceeded")).toEqual({ ok: true, terminalState: "killed" })
+		expect(mapCommandJobStateToElmTerminalState("spawn_failed")).toEqual({ ok: true, terminalState: "failed" })
+		expect(mapCommandJobStateToElmTerminalState("containment_failed")).toEqual({
+			ok: true,
+			terminalState: "containment_failed",
+		})
+		// A nonterminal state is still rejected: it is not a terminal fact.
+		expect(mapCommandJobStateToElmTerminalState("running")).toEqual({ ok: false, reason: "nonterminal_state" })
+
+		// (B) PROVIDER-INPUT ORACLE over the delivered mixed subset.
+		const retained = (label: string) => `RETAINED-MIXED-MARKER<${label}>=ok;`
+		const delivered: readonly TerminalKind[] = [
+			{ terminalState: "exited", exitCode: 0, reason: undefined },
+			{ terminalState: "exited", exitCode: 42, reason: undefined },
+			{ terminalState: "exited", exitCode: 1, reason: "natural" },
+		]
+		const measurement = await runBarrierScenario({
+			label: "mixed-outcome",
+			jobCount: delivered.length,
+			terminalFor: (index) => ({
+				...(delivered[index] ?? EXITED),
+				outputTail: retained(String(index)),
+			}),
+		})
+
+		// Every wake entered the REAL queue; exactly ONE continuation was admitted.
+		expect(measurement.wakeEntriesCreated).toBe(3)
+		expect(measurement.peakQueueDepth).toBe(3)
+		expect(measurement.wakeEntriesAdmitted).toBe(1)
+		expect(measurement.notificationCausedDispatches).toBe(1)
+
+		// The ACTUAL model request carries the exact identities, in order.
+		expect(measurement.providerInputIdentities).toEqual(measurement.expectedJobIds)
+		const carrying = measurement.providerInputs.filter((input) => input.blocks.length > 0)
+		expect(carrying).toHaveLength(1)
+
+		// Exact RAW state, exit code, reason and retained output per identity.
+		const expectedBlocks = measurement.expectedJobIds.map((jobId, index) => {
+			const kind = delivered[index] ?? EXITED
+			return {
+				jobId,
+				terminalState: kind.terminalState,
+				exitCode: kind.exitCode === undefined ? "n/a" : String(kind.exitCode),
+				reason: kind.reason ?? "",
+				output: retained(String(index)),
+			}
+		})
+		expect(carrying[0]?.blocks).toEqual(expectedBlocks)
+		// The two distinct outcomes really are distinct in the delivered bytes.
+		expect(new Set(expectedBlocks.map((block) => block.exitCode))).toEqual(new Set(["0", "42", "1"]))
+
+		// Authoritative outstanding observation identities — NOT marker counts.
 		expect(measurement.remainingRequiredObservationIds).toBe(0)
 		expect(measurement.queueEntriesAtEnd).toBe(0)
 		expect(measurement.wakeEntriesDiscarded).toBe(0)

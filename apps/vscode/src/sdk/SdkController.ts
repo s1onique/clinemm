@@ -1344,6 +1344,31 @@ type DiscardQueueDecision =
 	| { kind: "discarded"; jobId: string; promptId: string | undefined }
 	| { kind: "not_found"; jobId: string }
 
+/**
+ * ACT-CLINEMM-BJCC-05-C1 (Q2) — STRUCTURAL READ OF THE HOST'S OWN QUEUE-ENTRY
+ * DISCRIMINATORS.
+ *
+ * The queue-entry projection is a WIRE type (`SessionPendingPrompt`). Its
+ * `jobId` / `runtimeControlKind` are forwarded verbatim by
+ * `snapshotPrompt` (`sdk/packages/core/src/runtime/turn-queue/
+ * pending-prompt-service.ts`), and they are the HOST's own structural markers:
+ * `jobId` ⇒ enqueued by the background-command terminal-wake path,
+ * `runtimeControlKind` ⇒ enqueued by a trusted host continuation.
+ *
+ * The fields are read STRUCTURALLY (by data shape) rather than by trusting a
+ * resolved nominal declaration, so the authorization decision is identical in
+ * every typecheck domain and cannot silently become a no-op if a domain
+ * resolves an older declaration. This grants no new authority: it only observes
+ * metadata the host already owns.
+ */
+function isHostOwnedQueueEntry(entry: unknown): boolean {
+	if (typeof entry !== "object" || entry === null) {
+		return false
+	}
+	const record = entry as Record<string, unknown>
+	return record.jobId !== undefined || record.runtimeControlKind !== undefined
+}
+
 export function discardQueuedWakeForJobIdOnHost(
 	host: { pendingPrompts: (action: "list" | "delete", input: { sessionId: string; promptId?: string }) => unknown } | undefined,
 	sessionId: string,
@@ -6294,6 +6319,36 @@ export class Controller {
 		const activeSession = this.sessions.getActiveSession()
 		if (!activeSession) {
 			Logger.warn("[SdkController] cancelQueuedPrompt: No active session")
+			return
+		}
+
+		// ACT-CLINEMM-BJCC-05-C1 (Q2) — HOST-OWNED AUTHORITY AT THE MUTATION
+		// BOUNDARY.
+		//
+		// RED (reproduced by
+		// `src/sdk/__tests__/queue-mutation-authorization.bjcc05c1.test.ts`):
+		// this handler deleted ANY entry whose id the caller supplied, so a
+		// REQUIRED background terminal wake (`jobId` set) and a TRUSTED RUNTIME
+		// CONTINUATION (`runtimeControlKind` set) could be suppressed by naming
+		// their ids. The webview hides the cancel affordance for those entries,
+		// but a hidden control is not authorization: the transport accepts the
+		// request from any client.
+		//
+		// The discriminators below are the HOST's own structural markers —
+		// exactly the ones the queue projection already publishes — so
+		// eligibility is decided by host-owned metadata, never by prompt text
+		// and never by a UI state. The removal of a host-owned obligation stays
+		// with its owner: the queue consumer drains it (shift/coalesce) and
+		// `discardQueuedWakeForJobId` reconciles it, both of which are untouched
+		// by this refusal.
+		const pendingEntries = await activeSession.sdkHost.pendingPrompts("list", {
+			sessionId: activeSession.sessionId,
+		})
+		const targetEntry = (pendingEntries ?? []).find((entry) => entry.id === trimmedPromptId)
+		if (targetEntry && isHostOwnedQueueEntry(targetEntry)) {
+			Logger.warn(
+				`[SdkController] cancelQueuedPrompt: refused — entry ${trimmedPromptId} is host-owned (background terminal wake or trusted runtime continuation)`,
+			)
 			return
 		}
 

@@ -430,7 +430,19 @@ export class PendingPromptService {
 			return { entry, prompts: snapshotPrompts(state) };
 		}
 		const parts = [entry.prompt];
-		const mergedPromptIds = [entry.id];
+		// ACT-CLINEMM-BJCC-05-C1 (Q3.1) — BATCH-PROVENANCE CONSERVATION.
+		//
+		// RED (reproduced by `src/sdk/__tests__/queue-recoalesced-retry.bjcc05c1
+		// .test.ts`): seeding this with `[entry.id]` substituted the AGGREGATE
+		// identity for the entries it stands for. After a rejected dispatch the
+		// aggregate entry is requeued and merged again, so `[A,B,C] + D` reported
+		// only `[aggregate, D]` and B/C stopped being individually identifiable
+		// even though their payloads were still present verbatim.
+		//
+		// An entry that already carries `coalescedPromptIds` keeps that original
+		// set; only an entry coalesced for the first time is seeded with its own
+		// id.
+		const mergedPromptIds = entry.coalescedPromptIds ? [...entry.coalescedPromptIds] : [entry.id];
 		let bytes = Buffer.byteLength(entry.prompt, "utf8");
 		while (state.pendingPrompts.length > 0) {
 			const next = state.pendingPrompts[0];

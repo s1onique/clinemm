@@ -131,7 +131,22 @@ describe("ACT-CLINEMM-BJCC-03-C2 / W3.1 — post-acknowledgement ownership", () 
 		else process.env.CLINEMM_EXPERIMENTAL_SANDBOX = originalSandbox
 	})
 
-	async function runPostAckArm(options: { observe: boolean }) {
+	async function runPostAckArm(options: {
+		observe: boolean
+		/**
+		 * ACT-CLINEMM-BJCC-05-C1 (Q3.4): which task is active when the
+		 * `command_status` observation runs. Default `TASK_B` (a NON-owner in
+		 * the same session); `TASK_A` makes the observation the OWNING task's
+		 * own post-acknowledgement reconciliation.
+		 */
+		observerTaskId?: string
+		/**
+		 * ACT-CLINEMM-BJCC-05-C1 (Q3.4): publish ONE additional queued wake that
+		 * belongs to a DIFFERENT task, so foreign-task preservation can be
+		 * asserted by EXACT queue-entry identity.
+		 */
+		foreignWakePrompt?: string
+	}) {
 		const queue = new HostPendingPromptQueue()
 		// THE MUTABLE ACTIVE OWNER: task A first, then task B — the real
 		// production task-switch shape (`resolveActiveOwner` is the host's
@@ -228,7 +243,17 @@ describe("ACT-CLINEMM-BJCC-03-C2 / W3.1 — post-acknowledgement ownership", () 
 			expect(entriesAfterAck).toEqual([{ id: landedEntry?.id, sessionId: SESSION_ID }])
 
 			// (4) task B becomes active in the SAME session.
-			activeTaskId = TASK_B
+			activeTaskId = options.observerTaskId ?? TASK_B
+
+			// (3b) Q3.4 — an ADDITIONAL queued wake belonging to a DIFFERENT task,
+			// published through the SAME host queue seam the coordinator uses, so
+			// foreign-task preservation is asserted by EXACT entry identity.
+			let foreignEntryId: string | undefined
+			if (options.foreignWakePrompt !== undefined) {
+				await queue.publish({ sessionId: SESSION_ID, prompt: options.foreignWakePrompt })
+				foreignEntryId = queue.entries[queue.entries.length - 1]?.id
+				expect(foreignEntryId).toBeDefined()
+			}
 			expect(coordinator.unconsumedOwnedTerminalJobIdsForOwner(SESSION_ID, TASK_B)).toEqual([])
 
 			// (5) task B observes A's terminal job through the canonical
@@ -264,6 +289,7 @@ describe("ACT-CLINEMM-BJCC-03-C2 / W3.1 — post-acknowledgement ownership", () 
 			expect(coordinator.diagnosticDeferredCanonicalObservationCount()).toBe(0)
 
 			return {
+				foreignEntryId,
 				landedEntryId: landedEntry?.id,
 				entriesAfterAck,
 				entriesAfterObservation,
@@ -294,6 +320,48 @@ describe("ACT-CLINEMM-BJCC-03-C2 / W3.1 — post-acknowledgement ownership", () 
 	 * conservation facts that make the removal an idempotent-consumer effect
 	 * rather than an unauthorized settlement.
 	 */
+	/**
+	 * ACT-CLINEMM-BJCC-05-C1 (Q3.4) — AUTHORIZED OWNING-TASK RECONCILIATION
+	 * WITH EXACT FOREIGN-TASK PRESERVATION.
+	 *
+	 * The incumbent arms cover a NON-owner observer (W3.1-A ablation, W3.1-B
+	 * observation). This arm keeps the OWNING task active, so the
+	 * `command_status` observation is the owning task's OWN post-acknowledgement
+	 * settlement — and it publishes ONE additional queued wake belonging to a
+	 * DIFFERENT task so foreign-task preservation is asserted by exact entry
+	 * identity rather than by a count.
+	 */
+	it("W3.1-C (Q3.4): the OWNING task's post-ack command_status observation reconciles only its own equivalent wake and preserves a foreign task's wake exactly", async () => {
+		const foreignPrompt = ["[background terminal]", "Job: cmd_postack_foreign_task_b", "State: exited"].join("\n")
+		const result = await runPostAckArm({
+			observe: true,
+			observerTaskId: TASK_A,
+			foreignWakePrompt: foreignPrompt,
+		})
+
+		// The committed handoff returned the EXACT terminal identity and a
+		// non-running state: the tool result really carried the settlement.
+		expect(result.observedJobId).toBe(result.jobId)
+		expect(typeof result.observedState).toBe("string")
+		expect(result.observedState).not.toBe("running")
+
+		// EXACT FOREIGN-TASK PRESERVATION: the other task's wake is still queued
+		// under its own identity.
+		expect(result.foreignEntryId).toBeDefined()
+		expect(result.entriesAfterObservation.map((entry) => entry.id)).toContain(result.foreignEntryId)
+
+		// AUTHORIZED OWNING-TASK RECONCILIATION: only the EQUIVALENT wake can be
+		// reconciled — the sole surviving non-foreign entry, if any, is the one
+		// this owner's own terminal fact landed.
+		const owned = result.entriesAfterObservation.filter((entry) => entry.id !== result.foreignEntryId)
+		expect(owned.length).toBeLessThanOrEqual(1)
+		if (owned.length === 1) {
+			expect(owned[0]?.id).toBe(result.landedEntryId)
+		}
+		// Nothing extra was created: at most the foreign wake plus one owned wake.
+		expect(result.entriesAfterObservation.length).toBeLessThanOrEqual(2)
+	})
+
 	it("W3.1-B: post-acknowledgement, the same-session observer supersedes only the EQUIVALENT queued wake", async () => {
 		const result = await runPostAckArm({ observe: true })
 		// The observed result carried the EXACT terminal identity and state, so
