@@ -40,6 +40,13 @@ import {
 	type TWLAuthorizedOracleIdentity,
 	type TWLLocalAssuranceRequirement,
 } from "./local-working-copy-qualification"
+import {
+	resolveVerificationCatalog,
+	type TWLVerificationCatalogResolution,
+	type TWLVerificationPackPredicate,
+	type TWLVerificationPackRuntime,
+} from "./verification-pack"
+import CLINEMM_VERIFICATION_PACK from "./verification-packs/clinemm.verification-pack.json"
 
 /** The contract the attach seam consumes. */
 export interface TWLLocalQualificationContractSetting {
@@ -82,9 +89,13 @@ export type TWLLocalQualificationCatalogCheckId = (typeof TWL_LOCAL_QUALIFICATIO
 
 interface TWLLocalQualificationCatalogEntry {
 	readonly checkId: TWLLocalQualificationCatalogCheckId
+	/** The proposition this identity declares (upstream pack `description`). */
+	readonly description: string
 	readonly requiredAssurance: TWLLocalAssuranceRequirement
 	/** Workspace-relative HOST artifacts that make this check applicable. */
 	readonly applicableArtifacts: readonly string[]
+	/** The HOST-RESOLVED runtime identity this predicate names (never a path). */
+	readonly runtime: TWLVerificationPackRuntime
 	readonly argv: readonly string[]
 	readonly cwdRelative: string
 	readonly executionDeadlineMs: number
@@ -115,143 +126,62 @@ interface TWLLocalQualificationCatalogEntry {
 }
 
 /**
- * The CLOSED catalog of host-declared local checks.
+ * ACT-CLINEMM-VP-01 (W3/W3.2) — THE BUILT-IN PACK IS THE ONE AUTHORITATIVE
+ * DEFINITION OF EACH MIGRATED PREDICATE.
+ *
+ * These entries used to be a hardcoded TypeScript literal. They are now a
+ * COMPATIBILITY ADAPTER over the declarative, strictly validated built-in pack
+ * (`./verification-packs/clinemm.verification-pack.json`), which is included in
+ * the trusted extension build. There is exactly ONE authoritative definition per
+ * predicate — the pack — and no second hardcoded production catalog survives.
+ *
+ * WHY A LOAD-TIME THROW. A built-in pack that cannot be validated is a defect in
+ * the trusted HOST BUILD, not an operator condition: degrading to an empty or a
+ * partial catalog would silently remove a mandatory capability, which is exactly
+ * the contraction the ACT forbids. The failure is therefore loud, at module load,
+ * and the permanent witness population proves the shipped pack is accepted.
+ */
+function toCatalogEntry(predicate: TWLVerificationPackPredicate): TWLLocalQualificationCatalogEntry {
+	// THE PACK IDENTITY IS THE CLOSED CATALOG IDENTITY. No pack namespace prefix
+	// is added, so every committed receipt, definition digest and durable
+	// authorization keeps exactly the identity it already had.
+	if (!TWL_LOCAL_QUALIFICATION_CATALOG_IDS.includes(predicate.id as TWLLocalQualificationCatalogCheckId)) {
+		throw new Error(`the trusted built-in verification pack declares "${predicate.id}", which is not a host catalog identity`)
+	}
+	return Object.freeze({
+		checkId: predicate.id as TWLLocalQualificationCatalogCheckId,
+		description: predicate.description,
+		requiredAssurance: predicate.requiredAssurance,
+		applicableArtifacts: predicate.applicableArtifacts,
+		runtime: predicate.runtime,
+		argv: predicate.argv,
+		cwdRelative: predicate.cwdRelative,
+		executionDeadlineMs: predicate.executionDeadlineMs,
+		successCriterion: predicate.successCriterion,
+		relevantPaths: predicate.relevantPaths,
+		oracleRelativePath: predicate.oracleRelativePath,
+		verificationPolicyFiles: predicate.verificationPolicyFiles,
+	})
+}
+
+/** The built-in pack population of THIS trusted host build (exactly one pack). */
+const BUILTIN_VERIFICATION_PACKS: readonly unknown[] = [CLINEMM_VERIFICATION_PACK]
+
+const BUILTIN_CATALOG: TWLVerificationCatalogResolution = resolveVerificationCatalog(BUILTIN_VERIFICATION_PACKS)
+
+if (BUILTIN_CATALOG.kind !== "resolved") {
+	throw new Error(`the trusted built-in verification pack was refused: ${BUILTIN_CATALOG.reason}: ${BUILTIN_CATALOG.detail}`)
+}
+
+/**
+ * The CLOSED catalog of host-declared local checks, in DECLARED PACK ORDER.
  *
  * Every field is host data. The operator's environment can only CHOOSE among
  * these entries — it can never supply an executable, an argv, a working
  * directory or a deadline.
  */
-export const TWL_LOCAL_QUALIFICATION_CATALOG: readonly TWLLocalQualificationCatalogEntry[] = [
-	{
-		checkId: TWL_LOCAL_QUALIFICATION_CHECK_SELECTOR,
-		requiredAssurance: "LOCAL_ENGINEERING_CHECK",
-		applicableArtifacts: [
-			"factory/scripts/repository-hygiene.test.ts",
-			"apps/vscode/src/sdk/task-work-ledger/activation-policy.ts",
-		],
-		argv: ["test", "./factory/scripts/repository-hygiene.test.ts"],
-		cwdRelative: "",
-		executionDeadlineMs: 180_000,
-		successCriterion: "exit_status_zero",
-		relevantPaths: ["factory/scripts"],
-		oracleRelativePath: "factory/scripts/repository-hygiene.test.ts",
-		// The hygiene check IS its own oracle file; no separate policy closure.
-		verificationPolicyFiles: ["factory/scripts/repository-hygiene.test.ts"],
-	},
-	/**
-	 * ACT-CLINEMM-DEV-02B-02 (W1.2/W1.3) — THE SECOND SUBSTANTIVE INDEPENDENT
-	 * TRUSTED PREDICATE.
-	 *
-	 * PROPOSITION: THE IDENTIFIED EXTENSION SUBJECT SATISFIES THE CANONICAL
-	 * TYPESCRIPT QUALIFICATION CONTRACT.
-	 *
-	 * WHY THIS AND NOT A NARROWER `tsc` CALL. The canonical contract is the
-	 * repository's own extension gate, `cd apps/vscode && bun run check-types`,
-	 * which is a COMPOSITION: `bun run protos` (regenerating the protobuf
-	 * artifacts the compile consumes), `tsc --noEmit` over the extension sources
-	 * with `apps/vscode/tsconfig.json`, `tsc --noEmit` over the VS Code
-	 * compatibility project, and `tsc --noEmit` over `webview-ui`. Invoking a bare `tsc`
-	 * instead would qualify a STRICTLY SMALLER subject while carrying this
-	 * proposition's name, which is exactly the substitution the ACT forbids. So
-	 * the authorized vector is the repository's own script and nothing else.
-	 *
-	 * CLASSIFICATION OF THE INPUTS (W1.4)
-	 * -----------------------------------
-	 *   ENGINEERING_SUBJECT_INPUTS — the TypeScript sources and the compiler
-	 *     projects that describe them (`tsconfig.json`, the compatibility
-	 *     project, the webview project). They are part of the OBSERVED SUBJECT:
-	 *     they are named in `relevantPaths`, so the producer binds their bytes
-	 *     into `subjectDigest` and evidence produced before a change cannot
-	 *     authorize work after it. They are NOT the oracle: editing them changes
-	 *     what is being qualified, it does not change what "passing" MEANS.
-	 *
-	 *   TRUSTED_VERIFICATION_ORACLE_INPUT — `apps/vscode/package.json`. It is the
-	 *     file that gives the authorized argument vector `["run","check-types"]`
-	 *     its meaning: the script text IS the dispatch. Replacing that script
-	 *     with something that always succeeds would silently redefine the
-	 *     proposition, so it is the ONE file the host pins by digest and
-	 *     re-verifies against the LIVE bytes immediately before every execution
-	 *     (`oracle_not_authorized` on mismatch, never a pass).
-	 *
-	 *   TOOLCHAIN_INPUTS — the Bun runtime (`resolveBunExecutable`) and the
-	 *     installed TypeScript compiler. They are host-resolved, never
-	 *     workspace-relative, and a missing runtime refuses provisioning
-	 *     (`no_executable_route`) rather than substituting a command.
-	 *
-	 *   GENERATED_DERIVATIVES — `apps/vscode/src/generated/**` and
-	 *     `apps/vscode/src/shared/proto/**`, which `bun run protos` rewrites.
-	 *     Both are git-ignored and are deliberately absent from `relevantPaths`,
-	 *     so the check's own side effects cannot make its subject look mutated:
-	 *     the generated bytes are DERIVED from the compiled `.proto` inputs, not
-	 *     an independent engineering input.
-	 *
-	 * KNOWN, REPORTED LIMITATION (W1.4). The incumbent producer conserves
-	 * EXACTLY ONE trusted oracle file. The compiler projects are therefore bound
-	 * by SUBJECT IDENTITY (a change invalidates prior evidence and forces a
-	 * fresh execution) rather than by oracle AUTHORIZATION (a change does not
-	 * revoke this session's admitted predicate). That is the honest boundary of
-	 * the incumbent contract, and it is narrower than "the whole dispatch
-	 * closure is oracle-pinned".
-	 *
-	 * APPLICABILITY IS THE EXTENSION ITSELF. The markers are the extension's own
-	 * package manifest and its base compiler project — two artifacts that exist
-	 * exactly where the extension lives. No `Makefile`, `package.json` at the
-	 * repository root, `test` directory or other generic layout signal
-	 * authorizes this command: a repository that merely looks testable gets NO
-	 * check and therefore NO requirement.
-	 */
-	{
-		checkId: TWL_LOCAL_QUALIFICATION_EXTENSION_TYPECHECK_SELECTOR,
-		requiredAssurance: "LOCAL_ENGINEERING_CHECK",
-		applicableArtifacts: ["apps/vscode/package.json", "apps/vscode/tsconfig.json"],
-		argv: ["run", "check-types"],
-		cwdRelative: "apps/vscode",
-		// The canonical gate runs three full non-emit compiles. The deadline is
-		// generous but BOUNDED: an unbounded check is not a qualification.
-		executionDeadlineMs: 900_000,
-		successCriterion: "exit_status_zero",
-		relevantPaths: [
-			"apps/vscode/package.json",
-			"apps/vscode/tsconfig.json",
-			"apps/vscode/tsconfig.vscode-compat.json",
-			"apps/vscode/webview-ui/tsconfig.json",
-			"apps/vscode/webview-ui/tsconfig.app.json",
-			"apps/vscode/webview-ui/tsconfig.node.json",
-		],
-		oracleRelativePath: "apps/vscode/package.json",
-		// ACT-CLINEMM-DEV-02C-02 (F94, W2.1/W2.3) — THE FULL POLICY CLOSURE.
-		//
-		// `check-types` is a COMPOSITION: the dispatch runs `tsc --noEmit` over
-		// `tsconfig.json`, then the VS Code compatibility project, then the webview
-		// project. Pinning only the dispatch left the compiler projects free to
-		// remove a diagnostic from the evaluated set while the dispatch and the
-		// erroneous implementation stayed byte-identical — measured at entry as a
-		// genuine `pass` under the PREVIOUS authorization. Every project the
-		// composition evaluates is therefore an authorized policy input.
-		//
-		// ACT-CLINEMM-DEV-02C-04 (F122/F116) — THE CORRECTED WEBVIEW CLOSURE.
-		//
-		// The webview step used to be `cd webview-ui && tsc --noEmit`, which reads
-		// `webview-ui/tsconfig.json`: a SOLUTION file (`"files": []` plus
-		// `references`) that a non-`-b` `tsc --noEmit` compiles as an EMPTY program.
-		// The step therefore always exited zero and evaluated no diagnostic at all
-		// — measured at entry as exit 0 with a genuine `TS2322` present in
-		// `webview-ui/src/main.tsx`. The corrected dispatch names the two intended
-		// leaf projects explicitly (`tsconfig.app.json`, `tsconfig.node.json`), so
-		// those two files are now the inputs that determine which diagnostics are
-		// evaluated and are bound as authorized policy inputs. `tsconfig.json` is
-		// retained in the closure: it still declares the project graph, and dropping
-		// a previously authorized input would widen what a stale receipt can cover.
-		verificationPolicyFiles: [
-			"apps/vscode/package.json",
-			"apps/vscode/tsconfig.json",
-			"apps/vscode/tsconfig.vscode-compat.json",
-			"apps/vscode/webview-ui/tsconfig.json",
-			"apps/vscode/webview-ui/tsconfig.app.json",
-			"apps/vscode/webview-ui/tsconfig.node.json",
-		],
-	},
-]
+export const TWL_LOCAL_QUALIFICATION_CATALOG: readonly TWLLocalQualificationCatalogEntry[] =
+	BUILTIN_CATALOG.predicates.map(toCatalogEntry)
 
 /** The Bun runtime this host can actually execute a repository gate with. */
 export function resolveBunExecutable(): string | null {
@@ -267,6 +197,24 @@ export function resolveBunExecutable(): string | null {
 		}
 	}
 	return null
+}
+
+/**
+ * ACT-CLINEMM-VP-01 (W2.4/W4) — THE HOST-SIDE RUNTIME RESOLVER.
+ *
+ * A pack NAMES a runtime identity; it never supplies an executable. This is the
+ * only place an identity becomes a path, and it is HOST code: the workspace, the
+ * environment and the pack cannot widen the set. `null` means the runtime this
+ * host was asked for is not available, which refuses the declaration (the
+ * truthful unproven state) rather than substituting another command.
+ */
+const VERIFICATION_RUNTIME_RESOLVERS: Readonly<Record<TWLVerificationPackRuntime, () => string | null>> = {
+	bun: resolveBunExecutable,
+}
+
+/** The executable path for one declared runtime identity, or `null` (refusal). */
+export function resolveVerificationRuntime(runtime: TWLVerificationPackRuntime): string | null {
+	return VERIFICATION_RUNTIME_RESOLVERS[runtime]()
 }
 
 /**
@@ -546,7 +494,7 @@ function declareContract(
 	entry: TWLLocalQualificationCatalogEntry,
 	workspaceRoot?: string,
 ): TWLLocalQualificationContractSetting | undefined {
-	const executable = resolveBunExecutable()
+	const executable = resolveVerificationRuntime(entry.runtime)
 	// NO BUN RUNTIME IS NOT A SUBSTITUTION OPPORTUNITY: the selected check cannot
 	// be declared, so no contract exists and the qualification stays unproven.
 	if (executable === null) return undefined

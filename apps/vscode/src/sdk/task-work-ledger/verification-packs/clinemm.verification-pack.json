@@ -1,0 +1,73 @@
+{
+	"schemaVersion": 1,
+	"packId": "clinemm",
+	"packVersion": "1.0.0",
+	"predicates": [
+		{
+			"id": "repository-hygiene",
+			"description": "THE IDENTIFIED REPOSITORY SUBJECT SATISFIES THE CANONICAL FACTORY REPOSITORY-HYGIENE CONTRACT.",
+			"requiredAssurance": "LOCAL_ENGINEERING_CHECK",
+			"applicability": {
+				"artifacts": [
+					"factory/scripts/repository-hygiene.test.ts",
+					"apps/vscode/src/sdk/task-work-ledger/activation-policy.ts"
+				]
+			},
+			"execution": {
+				"runtime": "bun",
+				"argv": [
+					"test",
+					"./factory/scripts/repository-hygiene.test.ts"
+				],
+				"cwdRelative": "",
+				"executionDeadlineMs": 180000
+			},
+			"successCriterion": "exit_status_zero",
+			"oracleRelativePath": "factory/scripts/repository-hygiene.test.ts",
+			"verificationPolicyFiles": [
+				"factory/scripts/repository-hygiene.test.ts"
+			],
+			"relevantPaths": [
+				"factory/scripts"
+			]
+		},
+		{
+			"id": "extension-typecheck",
+			"description": "THE IDENTIFIED EXTENSION SUBJECT SATISFIES THE CANONICAL TYPESCRIPT QUALIFICATION CONTRACT (`cd apps/vscode && bun run check-types`).",
+			"requiredAssurance": "LOCAL_ENGINEERING_CHECK",
+			"applicability": {
+				"artifacts": [
+					"apps/vscode/package.json",
+					"apps/vscode/tsconfig.json"
+				]
+			},
+			"execution": {
+				"runtime": "bun",
+				"argv": [
+					"run",
+					"check-types"
+				],
+				"cwdRelative": "apps/vscode",
+				"executionDeadlineMs": 900000
+			},
+			"successCriterion": "exit_status_zero",
+			"oracleRelativePath": "apps/vscode/package.json",
+			"verificationPolicyFiles": [
+				"apps/vscode/package.json",
+				"apps/vscode/tsconfig.json",
+				"apps/vscode/tsconfig.vscode-compat.json",
+				"apps/vscode/webview-ui/tsconfig.json",
+				"apps/vscode/webview-ui/tsconfig.app.json",
+				"apps/vscode/webview-ui/tsconfig.node.json"
+			],
+			"relevantPaths": [
+				"apps/vscode/package.json",
+				"apps/vscode/tsconfig.json",
+				"apps/vscode/tsconfig.vscode-compat.json",
+				"apps/vscode/webview-ui/tsconfig.json",
+				"apps/vscode/webview-ui/tsconfig.app.json",
+				"apps/vscode/webview-ui/tsconfig.node.json"
+			]
+		}
+	]
+}
