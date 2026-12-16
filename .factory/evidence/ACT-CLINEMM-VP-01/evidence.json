@@ -1,0 +1,65 @@
+{
+	"actId": "ACT-CLINEMM-VP-01",
+	"epicId": "EPIC-CLINEMM-VERIFICATION-PACKS-01",
+	"disposition": "D2_VERIFICATION_PACK_EXTRACTION_PARTIAL",
+	"entry": {
+		"branch": "main",
+		"head": "b705825a16677a4a831fc8846cc64e1047743e2c",
+		"tree": "6b0e04cba7dc8f7e8b1073d16524c5b559940c44",
+		"trackedWorktreeClean": true,
+		"stashes": ["stash@{0} On main: SEP01-baseline-vscode"],
+		"protectedStashNote": "the named protected stashes daf01-wip and durable-job-observation-01-correction-02 do not exist in this checkout; the only pre-existing stash was preserved and is still present"
+	},
+	"delivered": {
+		"builtinPackLocation": "apps/vscode/src/sdk/task-work-ledger/verification-packs/clinemm.verification-pack.json",
+		"builtinPackId": "clinemm",
+		"builtinPackVersion": "1.0.0",
+		"schemaVersion": 1,
+		"predicateIds": ["repository-hygiene", "extension-typecheck"],
+		"genericResolver": "apps/vscode/src/sdk/task-work-ledger/verification-pack.ts (validateVerificationPack, resolveVerificationCatalog, verificationPackIdentity, host runtime identity vocabulary)",
+		"compatibilityAdapter": "TWL_LOCAL_QUALIFICATION_CATALOG is derived from the validated built-in pack; the hardcoded literal was removed",
+		"hardcodedProjectDefinitionDuplication": 0,
+		"packNamespacePrefixAddedToLegacyIds": false,
+		"packMetadataInDefinitionDigest": false
+	},
+	"legacyConservation": {
+		"method": "ENTRY-vs-CURRENT identity probe driving the real production declaration path (resolveLocalQualificationActivation) over identical fixture workspaces, on the ENTRY tree materialised from git archive HEAD and on the modified tree",
+		"outputIdentical": true,
+		"predicateIdsConserved": true,
+		"individualDefinitionDigests": {
+			"repository-hygiene": "sha256:44b2e681980508a76bcafb642eae6053c6c24dab2de55dce0e4e8cbcbbec62d0",
+			"extension-typecheck": "sha256:aa7f47459a7f1ab05bd51d0201cb42fa37d8eb3d935bad9ee7cd031990b8fcc8"
+		},
+		"definitionDigestsConserved": true,
+		"authorizedOracleIdentitiesConserved": true,
+		"authorizedPolicyFileIdentitiesConserved": true,
+		"catalogOrderConserved": true,
+		"selectionClassificationsConserved": true,
+		"defaultsConserved": true
+	},
+	"selectionControls": {
+		"suite": "apps/vscode/src/sdk/__tests__/task-work-ledger.vp01.verification-packs.test.ts",
+		"tests": 27,
+		"failures": 0,
+		"covered": ["V01", "V02", "V03", "V04", "V05", "V06", "V07", "V08", "V09", "V10", "A01", "A02"]
+	},
+	"verification": {
+		"canonicalExtensionCheckTypes": "PASS (exit=0)",
+		"buildIntegration": "PASS via normal module import (resolveJsonModule:true, moduleResolution:Bundler); the pack is bundled, not read from the source repository at runtime",
+		"packagedRuntimeProperty": "not qualified (no VSIX packaged, as required)"
+	},
+	"notDelivered": {
+		"alternateNonClineMMPackProductJourney": "W6.3/W6.4 NOT ESTABLISHED — a trusted fixture pack over a disposable non-ClineMM git repository was not driven through real product admission, command execution, receipt binding, Elm settlement, task qualification and completion authority",
+		"adversarialControls": "A03 (policy weakening after authorization), A04 (committed authority restoration), A05 (receipt substitution), A06 (mandatory set conservation) NOT executed in this session; A01/A02 executed",
+		"existingJourneyReuse": "task-work-ledger.dev02c03.ordinary-completion.test.ts and task-work-ledger.dev02c04c5.single-session-failure-recovery.test.ts were NOT re-executed against the migrated catalog in this session"
+	},
+	"trustLimitations": [
+		"VP-01 conserves the incumbent trusted-host model; it does not make a host running agent-modifiable extension code tamper-proof",
+		"external pack trust, signing, revocation and workspace-pack activation are NOT implemented",
+		"schema validity is neither trust nor oracle adequacy"
+	],
+	"commands": {
+		"suite": "cd apps/vscode && bunx vitest run --config vitest.config.ts src/sdk/__tests__/task-work-ledger.vp01.verification-packs.test.ts",
+		"gate": "cd apps/vscode && bun run check-types"
+	}
+}
