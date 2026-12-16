@@ -6835,6 +6835,35 @@ export class BackgroundNotifyCoordinator {
 		if (marker && (marker.sessionId !== input.sessionId || marker.taskId !== input.taskId)) {
 			return { kind: "no_marker", jobId: input.jobId }
 		}
+		// ACT-CLINEMM-BJCC-03-C1 — OWNERSHIP AT THE ACTUAL MUTATION BOUNDARY.
+		//
+		// The live-marker guard above fences only the case where the marker is
+		// STILL present. Once Path A consumed it, the SURVIVING owner evidence
+		// is the reserved marker, the compact terminal receipt or the
+		// capacity-dropped disposition — the same incumbent evidence the
+		// delivered-record write below already trusts. The predecessor checked
+		// that evidence only for the coalescence RECORD, never before the
+		// mutations this method performs (obligation-credit settlement, the
+		// wake discard and the authority settle), so a DIFFERENT TASK in the
+		// SAME session could still discard the owner's queued wake: the discard
+		// adapter is keyed by `sessionId` alone.
+		//
+		// A caller whose owner triple CONTRADICTS that surviving evidence is a
+		// foreign observer and settles, records and discards NOTHING. Nothing is
+		// inferred from the absence of evidence: a job with no surviving record
+		// behaves exactly as before (fail-safe), so this gate can only ever
+		// WITHHOLD a mutation, never grant one.
+		const reservedMarkerForOwner = this.reservedMarkers.get(input.jobId)
+		const receiptForOwner = this.terminalReceipts.get(input.jobId)
+		const capacityDropForOwner = this.capacityDroppedReceipts.get(input.jobId)
+		for (const evidence of [reservedMarkerForOwner, receiptForOwner, capacityDropForOwner]) {
+			if (evidence === undefined) {
+				continue
+			}
+			if (evidence.sessionId !== input.sessionId || evidence.taskId !== input.taskId) {
+				return { kind: "no_marker", jobId: input.jobId }
+			}
+		}
 		// ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01 (TANC-01) /
 		// AMENDMENT A1 (A1.3): the "canonical observation has been DELIVERED"
 		// record is written ONLY by an observation that ACTUALLY SETTLED this

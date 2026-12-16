@@ -94,7 +94,30 @@ class HostPendingPromptQueue {
 	public readonly entries: QueueEntry[] = []
 	private nextId = 0
 	private holdGate: { promise: Promise<void>; release: () => void } | undefined
+	private ackGate: { promise: Promise<void>; release: () => void } | undefined
 	private landingWaiters: Array<() => void> = []
+
+	/**
+	 * ACT-CLINEMM-BJCC-03-C1: hold every subsequent ACKNOWLEDGEMENT at the
+	 * transport boundary. Unlike `holdPublication`, the prompt LANDS in the
+	 * queue and only the ack is withheld — the exact production shape in which
+	 * the owner's wake is QUEUED while the coordinator's acknowledged-settlement
+	 * boundary has not yet released the obligation's owner evidence.
+	 */
+	holdAcknowledgement(): void {
+		let release: () => void = () => undefined
+		const promise = new Promise<void>((resolve) => {
+			release = resolve
+		})
+		this.ackGate = { promise, release }
+	}
+
+	/** Release the held acknowledgement boundary. */
+	releaseAcknowledgement(): void {
+		const gate = this.ackGate
+		this.ackGate = undefined
+		gate?.release()
+	}
 
 	/** Hold every subsequent publication at the transport boundary. */
 	holdPublication(): void {
@@ -135,6 +158,10 @@ class HostPendingPromptQueue {
 		const waiters = this.landingWaiters
 		this.landingWaiters = []
 		for (const waiter of waiters) waiter()
+		// The entry has LANDED; only the acknowledgement may still be withheld.
+		if (this.ackGate) {
+			await this.ackGate.promise
+		}
 	}
 
 	/** `host.pendingPrompts("list", { sessionId })` — SYNCHRONOUS. */
@@ -185,9 +212,22 @@ function createHarness(options?: {
 	taskId?: string
 	/** Make the host transport reject the publication (lost wake). */
 	failPublication?: boolean
+	/**
+	 * ACT-CLINEMM-BJCC-03-C1: the task identity the `command_status` tool
+	 * RESOLVES as the active owner, when it must differ from the task that
+	 * OWNS the job (the same-session / different-task fence witness).
+	 */
+	observationTaskId?: string
+	/**
+	 * ACT-CLINEMM-BJCC-03-C1: wire the PRODUCTION deferred-settlement shape
+	 * (`deferCanonicalObservationSettlement`), so settlement waits for the
+	 * runtime's committed tool-result handoff.
+	 */
+	deferCanonicalObservationSettlement?: boolean
 }): Harness {
 	const sessionId = options?.sessionId ?? "sess-twsr01"
 	const taskId = options?.taskId ?? "task-twsr01"
+	const observationTaskId = options?.observationTaskId ?? taskId
 	const queue = new HostPendingPromptQueue()
 	const pendingAcks: Array<Promise<unknown>> = []
 	let dispatchCount = 0
@@ -250,7 +290,13 @@ function createHarness(options?: {
 
 	const statusTool = createCommandStatusTool(manager, {
 		backgroundNotifyCoordinator: coordinator,
-		resolveActiveOwner: () => ({ sessionId, taskId }),
+		// ACT-CLINEMM-BJCC-03-C1: the OBSERVING owner the tool resolves. The
+		// coordinator keeps the job's launch-time owner; this resolver models
+		// the host's active-session resolver, which can differ (a task switch),
+		// and the invoking-session identity is supplied per call via
+		// `commandStatusContext`.
+		resolveActiveOwner: () => ({ sessionId, taskId: observationTaskId }),
+		...(options?.deferCanonicalObservationSettlement ? { deferCanonicalObservationSettlement: true } : {}),
 	})
 
 	const waitForDispatch = async (): Promise<void> => {
@@ -336,8 +382,26 @@ async function startNotifyOwnedTerminalJob(h: Harness, options: { command: strin
 	return { jobId: start.jobId }
 }
 
-function commandStatusContext(sessionId: string): { sessionId: string; agentId: string; iteration: number } {
-	return { sessionId, agentId: "twsr01-agent", iteration: 1 }
+function commandStatusContext(
+	sessionId: string,
+	toolCallId?: string,
+): { sessionId: string; agentId: string; iteration: number; toolCallId?: string } {
+	return {
+		sessionId,
+		agentId: "twsr01-agent",
+		iteration: 1,
+		...(toolCallId === undefined ? {} : { toolCallId }),
+	}
+}
+
+/**
+ * ACT-CLINEMM-BJCC-03-C1: the EXACT queue-entry identity of every entry the
+ * host pending-prompt queue currently holds. Assertions compare this, not a
+ * per-session count, so a mutation that replaces or reorders an owner's entry
+ * cannot masquerade as conservation.
+ */
+function queueEntries(queue: HostPendingPromptQueue): Array<{ id: string; sessionId: string; prompt: string }> {
+	return queue.entries.map((entry) => ({ id: entry.id, sessionId: entry.sessionId, prompt: entry.prompt }))
 }
 
 async function observeCanonicalStatus(h: Harness, jobId: string): Promise<Record<string, unknown>> {
@@ -566,14 +630,19 @@ describe("ACT-CLINEMM-TERMINAL-WAKE-SETTLEMENT-RACE-01 (TWSR-01)", () => {
 		}
 	}, 30_000)
 
-	it("W8/R8: stale session -> no cross-session authority leakage", async () => {
+	it("W8/R8: a foreign-session observation conserves the owner's terminal wake and its delivery path", async () => {
 		const h = createHarness()
 		try {
-			const job = await startNotifyOwnedTerminalJob(h, { command: "/bin/sh -c 'sleep 0.4; exit 0'" })
+			const job = await startNotifyOwnedTerminalJob(h, { command: "/bin/sh -c 'sleep 0.4; echo OWNER; exit 0'" })
 			await h.waitForDispatch()
 			await h.queue.waitForLanding(1)
 			await h.waitForAck()
-			const before = h.queue.countForSession(h.sessionId)
+			// The EXACT owner queue entry, by identity.
+			const beforeEntries = queueEntries(h.queue)
+			expect(beforeEntries).toHaveLength(1)
+			expect(beforeEntries[0]?.sessionId).toBe(h.sessionId)
+			expect(beforeEntries[0]?.prompt).toContain(`Job: ${job.jobId}`)
+			const beforeObservation = h.coordinator.unconsumedTerminalCountForOwner(h.sessionId, h.taskId)
 
 			// A foreign session observes the canonical status of a job
 			// it does not own: no settlement, no discard.
@@ -584,16 +653,258 @@ describe("ACT-CLINEMM-TERMINAL-WAKE-SETTLEMENT-RACE-01 (TWSR-01)", () => {
 				resolution: "canonical_status_observed",
 			})
 			expect(foreign.kind).toBe("no_marker")
-			expect(h.queue.countForSession(h.sessionId)).toBe(before)
-			// A foreign command_status call must not release the
-			// owner's obligation either.
+			expect(queueEntries(h.queue)).toEqual(beforeEntries)
+
+			// A foreign command_status invocation is attributed to the
+			// OBSERVING session, so it settles nothing and discards nothing.
 			const foreignStatus = (await h.statusTool.execute(
 				{ jobId: job.jobId, waitMs: 0 },
 				commandStatusContext("sess-twsr01-foreign"),
 			)) as Array<Record<string, unknown>>
 			expect(foreignStatus).toHaveLength(1)
-			expect(h.queue.countForSession(h.sessionId)).toBe(before)
+			// The observation itself is truthful: the foreign caller sees
+			// the real terminal status. Only the SETTLEMENT is refused.
+			expect(foreignStatus[0]?.ok).toBe(true)
+			expect(foreignStatus[0]?.state).toBe("exited")
+			// EXACT queue conservation (identity, not a count).
+			expect(queueEntries(h.queue)).toEqual(beforeEntries)
+			// The owner's obligation is untouched.
+			expect(h.coordinator.unconsumedTerminalCountForOwner(h.sessionId, h.taskId)).toBe(beforeObservation)
+
+			// The preserved wake still reaches its LEGITIMATE delivery path:
+			// the pending-prompt drain hands the owner its own wake.
+			const drained = h.queue.drainNext(h.sessionId)
+			expect(drained).toBeDefined()
+			expect(drained?.id).toBe(beforeEntries[0]?.id)
+			expect(drained?.prompt).toContain(`Job: ${job.jobId}`)
+			expect(drained?.prompt).toContain("OWNER")
 		} finally {
+			await h.dispose()
+		}
+	}, 30_000)
+
+	it("W9: same session, different task -> incumbent task-ownership fence conserved", async () => {
+		// The authority resolves the SAME session but a DIFFERENT task (a task
+		// switch inside one session). The marker was registered for the
+		// launching task, so the incumbent owner guard must refuse.
+		//
+		// The acknowledgement is HELD so the owner evidence is still live when
+		// the foreign observation runs: that is the window in which the
+		// incumbent (sessionId, taskId) fence is authoritative. Once the
+		// acknowledged settlement has released that evidence, the obligation is
+		// already consumed and there is nothing left to fence.
+		const h = createHarness({ observationTaskId: "task-twsr01-other" })
+		try {
+			h.queue.holdAcknowledgement()
+			const job = await startNotifyOwnedTerminalJob(h, { command: "/bin/sh -c 'sleep 0.4; exit 0'" })
+			await h.waitForDispatch()
+			// The wake landed; only the ack is withheld.
+			await h.queue.waitForLanding(1)
+			const beforeEntries = queueEntries(h.queue)
+			expect(beforeEntries).toHaveLength(1)
+			// NOTE: `unconsumedTerminalCountForOwner` is legitimately 0 here —
+			// Path A already consumed the marker into `reservedMarkers` and
+			// dispatched the wake. The SURVIVING owner evidence for this
+			// obligation is the compact terminal receipt Path A recorded; that
+			// is the incumbent evidence the fence must consult.
+			const beforeEvidence = h.coordinator.diagnosticTerminalReceiptCount()
+			expect(beforeEvidence).toBeGreaterThan(0)
+
+			const observed = (await h.statusTool.execute(
+				{ jobId: job.jobId, waitMs: 0 },
+				commandStatusContext(h.sessionId),
+			)) as Array<Record<string, unknown>>
+			expect(observed[0]?.state).toBe("exited")
+			// The task half of the owner triple does not match the owner
+			// evidence, so the incumbent fence refuses the settlement.
+			expect(queueEntries(h.queue)).toEqual(beforeEntries)
+			expect(h.coordinator.diagnosticTerminalReceiptCount()).toBe(beforeEvidence)
+		} finally {
+			h.queue.releaseAcknowledgement()
+			await h.dispose()
+		}
+	}, 30_000)
+
+	it("W10: a foreign observer may retry without ever mutating the owner's wake", async () => {
+		const h = createHarness()
+		try {
+			const job = await startNotifyOwnedTerminalJob(h, { command: "/bin/sh -c 'sleep 0.4; exit 0'" })
+			await h.waitForDispatch()
+			await h.queue.waitForLanding(1)
+			await h.waitForAck()
+			const beforeEntries = queueEntries(h.queue)
+			for (let attempt = 0; attempt < 3; attempt += 1) {
+				const foreignStatus = (await h.statusTool.execute(
+					{ jobId: job.jobId, waitMs: 0 },
+					commandStatusContext("sess-twsr01-foreign"),
+				)) as Array<Record<string, unknown>>
+				expect(foreignStatus[0]?.state).toBe("exited")
+				expect(queueEntries(h.queue)).toEqual(beforeEntries)
+			}
+		} finally {
+			await h.dispose()
+		}
+	}, 30_000)
+
+	it("W11: an authorized observation AFTER foreign attempts still reconciles normally", async () => {
+		const h = createHarness()
+		try {
+			const job = await startNotifyOwnedTerminalJob(h, { command: "/bin/sh -c 'sleep 0.4; exit 0'" })
+			await h.waitForDispatch()
+			await h.queue.waitForLanding(1)
+			await h.waitForAck()
+			const beforeEntries = queueEntries(h.queue)
+
+			await h.statusTool.execute({ jobId: job.jobId, waitMs: 0 }, commandStatusContext("sess-twsr01-foreign"))
+			expect(queueEntries(h.queue)).toEqual(beforeEntries)
+
+			// The OWNER's own observation: the incumbent discard arbitration
+			// removes the equivalent wake and settles its authority.
+			const observed = (await h.statusTool.execute(
+				{ jobId: job.jobId, waitMs: 0 },
+				commandStatusContext(h.sessionId),
+			)) as Array<Record<string, unknown>>
+			expect(observed[0]?.state).toBe("exited")
+			expect(queueEntries(h.queue)).toEqual([])
+			expect(h.coordinator.isWakeAuthoritySettled(job.jobId)).toBe(true)
+		} finally {
+			await h.dispose()
+		}
+	}, 30_000)
+
+	it("W12: an unauthorized settlement attempt conserves both the wake and the observation", async () => {
+		// The acknowledgement is HELD so the owner's obligation (and its
+		// surviving owner evidence) is still LIVE when the unauthorized attempts
+		// run. That is the window in which a settlement would actually consume
+		// the owner's obligation.
+		const h = createHarness()
+		try {
+			h.queue.holdAcknowledgement()
+			const job = await startNotifyOwnedTerminalJob(h, { command: "/bin/sh -c 'sleep 0.4; exit 4'" })
+			await h.waitForDispatch()
+			await h.queue.waitForLanding(1)
+			const beforeEntries = queueEntries(h.queue)
+			// `unconsumedTerminalCountForOwner` is legitimately 0 once Path A
+			// consumed the marker and dispatched the wake; the SURVIVING owner
+			// evidence is the compact terminal receipt.
+			const beforeEvidence = h.coordinator.diagnosticTerminalReceiptCount()
+			expect(beforeEvidence).toBeGreaterThan(0)
+
+			// A foreign call carrying the owner's TASK but not its session
+			// (and the mirror case) must settle nothing.
+			expect(
+				h.coordinator.resolveObligation({
+					jobId: job.jobId,
+					sessionId: "sess-twsr01-foreign",
+					taskId: h.taskId,
+					resolution: "canonical_status_observed",
+				}).kind,
+			).toBe("no_marker")
+			expect(
+				h.coordinator.resolveObligation({
+					jobId: job.jobId,
+					sessionId: h.sessionId,
+					taskId: "task-twsr01-foreign",
+					resolution: "canonical_status_observed",
+				}).kind,
+			).toBe("no_marker")
+
+			// Both the wake (exact identity) and the observation are conserved.
+			expect(queueEntries(h.queue)).toEqual(beforeEntries)
+			expect(h.coordinator.diagnosticTerminalReceiptCount()).toBe(beforeEvidence)
+		} finally {
+			await h.dispose()
+		}
+	}, 30_000)
+
+	it("W13: deferred settlement mutates nothing before the runtime commits the result", async () => {
+		const h = createHarness({ deferCanonicalObservationSettlement: true })
+		try {
+			const job = await startNotifyOwnedTerminalJob(h, { command: "/bin/sh -c 'sleep 0.4; exit 6'" })
+			await h.waitForDispatch()
+			await h.queue.waitForLanding(1)
+			await h.waitForAck()
+			const beforeEntries = queueEntries(h.queue)
+
+			// A FOREIGN observation records nothing at all.
+			await h.statusTool.execute(
+				{ jobId: job.jobId, waitMs: 0 },
+				commandStatusContext("sess-twsr01-foreign", "call-foreign"),
+			)
+			expect(h.coordinator.diagnosticDeferredCanonicalObservationCount()).toBe(0)
+			expect(queueEntries(h.queue)).toEqual(beforeEntries)
+
+			// The OWNER's observation is RECORDED, not settled: the queue and
+			// the wake authority must both be untouched before commit.
+			await h.statusTool.execute({ jobId: job.jobId, waitMs: 0 }, commandStatusContext(h.sessionId, "call-owner"))
+			expect(h.coordinator.diagnosticDeferredCanonicalObservationCount()).toBe(1)
+			expect(queueEntries(h.queue)).toEqual(beforeEntries)
+			// The wake reached its DELIVERY sink (that is what settles wake
+			// authority at dispatch); the DEFERRED canonical observation has
+			// settled nothing — it is still parked awaiting the runtime commit.
+			expect(h.coordinator.wasWakeDelivered(job.jobId)).toBe(true)
+		} finally {
+			await h.dispose()
+		}
+	}, 30_000)
+
+	it("W14: a valid COMMITTED settlement reconciles the owner's wake exactly", async () => {
+		const h = createHarness({ deferCanonicalObservationSettlement: true })
+		try {
+			const job = await startNotifyOwnedTerminalJob(h, { command: "/bin/sh -c 'sleep 0.4; exit 6'" })
+			await h.waitForDispatch()
+			await h.queue.waitForLanding(1)
+			await h.waitForAck()
+			const beforeEntries = queueEntries(h.queue)
+
+			await h.statusTool.execute({ jobId: job.jobId, waitMs: 0 }, commandStatusContext(h.sessionId, "call-owner"))
+			expect(queueEntries(h.queue)).toEqual(beforeEntries)
+
+			// The runtime commits the observation into the conversation.
+			const settled = h.coordinator.commitDeferredCanonicalObservations({
+				toolCallId: "call-owner",
+				toolName: "command_status",
+				isError: false,
+				output: [{ ok: true, jobId: job.jobId, state: "exited", exitCode: 6 }],
+			})
+			expect(settled).toBe(1)
+			expect(queueEntries(h.queue)).toEqual([])
+			expect(h.coordinator.isWakeAuthoritySettled(job.jobId)).toBe(true)
+		} finally {
+			await h.dispose()
+		}
+	}, 30_000)
+
+	it("W15: a superseded task generation (stale epoch) mutates nothing", async () => {
+		// The notification marker carries no separate epoch field (N4): the
+		// reachable epoch fence is the owner triple's task half. An observation
+		// attributed to the SUPERSEDED task generation must therefore conserve
+		// the wake and the obligation exactly.
+		//
+		// The acknowledgement is HELD so the owner evidence is still LIVE — the
+		// window in which the fence is authoritative.
+		const h = createHarness()
+		try {
+			h.queue.holdAcknowledgement()
+			const job = await startNotifyOwnedTerminalJob(h, { command: "/bin/sh -c 'sleep 0.4; exit 0'" })
+			await h.waitForDispatch()
+			await h.queue.waitForLanding(1)
+			const beforeEntries = queueEntries(h.queue)
+			const beforeEvidence = h.coordinator.diagnosticTerminalReceiptCount()
+			expect(beforeEvidence).toBeGreaterThan(0)
+
+			expect(
+				h.coordinator.resolveObligation({
+					jobId: job.jobId,
+					sessionId: h.sessionId,
+					taskId: "task-twsr01-superseded",
+					resolution: "canonical_status_observed",
+				}).kind,
+			).toBe("no_marker")
+			expect(queueEntries(h.queue)).toEqual(beforeEntries)
+			expect(h.coordinator.diagnosticTerminalReceiptCount()).toBe(beforeEvidence)
+		} finally {
+			h.queue.releaseAcknowledgement()
 			await h.dispose()
 		}
 	}, 30_000)

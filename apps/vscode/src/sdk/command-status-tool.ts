@@ -429,6 +429,69 @@ export function createCommandStatusTool(manager: CommandJobManager, options: Cre
 		}
 	}
 
+	/**
+	 * ACT-CLINEMM-BJCC-03-C1 — THE OBSERVING IDENTITY.
+	 *
+	 * A canonical observation may SETTLE, DRAIN and (through
+	 * `resolveObligation`'s discard arbitration) DISCARD a terminal wake. The
+	 * authority for that mutation belongs to the invocation that actually made
+	 * the observation, and the incumbent settlement contract in
+	 * `BackgroundNotifyCoordinator` already fences it: every settlement path
+	 * compares the supplied `(sessionId, taskId)` triple against the owner the
+	 * obligation was registered for and answers `no_marker` / `owner_mismatch`
+	 * when it differs.
+	 *
+	 * The predecessor supplied that triple from `resolveActiveOwner()` ALONE —
+	 * the host's GLOBALLY ACTIVE session — so the authority was the session
+	 * that happened to be active, not the session that observed. When a
+	 * foreign session observed a job owned by another session while the owner
+	 * was the active one, the observation was attributed to the OWNER and the
+	 * owner's queued terminal wake was discarded by a session that never
+	 * received it.
+	 *
+	 * The legitimate authorization context is already present at this
+	 * boundary: the runtime stamps the INVOKING session on every tool
+	 * execution (`AgentToolContext.sessionId`, populated by
+	 * `agent-runtime.ts` at the `prepared.tool.execute(...)` call from the
+	 * host-owned session id). So:
+	 *
+	 *   - invoking identity ABSENT (a non-runtime caller): the incumbent
+	 *     attribution is conserved exactly — no identity is invented.
+	 *   - invoking identity EQUAL to the resolved owner session: the incumbent
+	 *     attribution and every downstream settlement behaviour are conserved.
+	 *   - invoking identity DIFFERENT from the resolved owner session: this
+	 *     invocation is a FOREIGN observer. No owner triple is supplied, so no
+	 *     settlement, drain or discard is offered and the owner's obligation
+	 *     and queued wake are conserved.
+	 *
+	 * Task and epoch fencing are untouched: the `taskId` half of the triple
+	 * still comes from the resolved owner, so a stale task continues to be
+	 * rejected by the coordinator's own owner guard.
+	 */
+	type ObservationOwnerDecision =
+		| { kind: "resolved"; owner: { sessionId: string; taskId: string | undefined } }
+		| { kind: "unavailable" }
+		| { kind: "foreign_observer"; invokingSessionId: string; activeSessionId: string }
+	const resolveObservationOwner = (invocation: { sessionId?: string } | undefined): ObservationOwnerDecision => {
+		const activeOwner = options.resolveActiveOwner?.()
+		if (!activeOwner) {
+			return { kind: "unavailable" }
+		}
+		const invokingSessionId = typeof invocation?.sessionId === "string" ? invocation.sessionId.trim() : ""
+		if (!invokingSessionId) {
+			// No runtime-supplied invocation identity: conserve the incumbent
+			// attribution rather than inventing one.
+			return { kind: "resolved", owner: activeOwner }
+		}
+		if (invokingSessionId !== activeOwner.sessionId) {
+			Logger.warn(
+				`[command_status] refusing canonical-observation settlement: invoking session=${invokingSessionId} is not the resolved owner session=${activeOwner.sessionId}`,
+			)
+			return { kind: "foreign_observer", invokingSessionId, activeSessionId: activeOwner.sessionId }
+		}
+		return { kind: "resolved", owner: activeOwner }
+	}
+
 	const tool: AgentTool = createTool({
 		name: "command_status",
 		description:
@@ -542,16 +605,24 @@ export function createCommandStatusTool(manager: CommandJobManager, options: Cre
 			// identities come from the receipt/observer authority, not a count.
 			const batchInput = (input ?? {}) as Record<string, unknown>
 			if (batchInput.allOutstanding === true) {
-				const owner = options.resolveActiveOwner?.()
+				// ACT-CLINEMM-BJCC-03-C1: the batch drains the EXACT outstanding
+				// owned terminal identities of the OBSERVING owner. A foreign
+				// observer enumerates and settles nothing, so it cannot reach
+				// another owner's obligations through the aggregate transport.
+				const decision = resolveObservationOwner(context)
 				const coord = options.backgroundNotifyCoordinator
-				if (!owner || !coord) {
+				if (decision.kind !== "resolved" || !coord) {
 					return [
 						{
 							ok: false,
-							error: "allOutstanding requires an active owner and the background notify coordinator",
+							error:
+								decision.kind === "foreign_observer"
+									? `allOutstanding refused: the invoking session is not the resolved owner (foreign observer)`
+									: "allOutstanding requires an active owner and the background notify coordinator",
 						} satisfies CommandStatusOutput,
 					]
 				}
+				const owner = decision.owner
 				const outstanding = coord.unconsumedOwnedTerminalJobIdsForOwner(owner.sessionId, owner.taskId)
 				const results: CommandStatusOutput[] = []
 				for (const jobId of outstanding) {
@@ -819,7 +890,12 @@ export function createCommandStatusTool(manager: CommandJobManager, options: Cre
 				// doesn't match, fall through to the truthful
 				// `unknown_job` response.
 				if (options.backgroundNotifyCoordinator && options.resolveActiveOwner) {
-					const activeOwner = options.resolveActiveOwner()
+					// ACT-CLINEMM-BJCC-03-C1: the receipt drain settles an
+					// obligation and is therefore offered ONLY to the OBSERVING
+					// owner. A foreign observer supplies no owner triple and
+					// falls through to the truthful `unknown_job` response.
+					const decision = resolveObservationOwner(context)
+					const activeOwner = decision.kind === "resolved" ? decision.owner : undefined
 					if (activeOwner) {
 						const receiptDecision = options.backgroundNotifyCoordinator.consumeTerminalReceipt({
 							jobId: typed.jobId,
@@ -1049,7 +1125,12 @@ export function createCommandStatusTool(manager: CommandJobManager, options: Cre
 				snap.state !== "running" &&
 				snap.state !== "containment_failed"
 			) {
-				const activeOwner = options.resolveActiveOwner()
+				// ACT-CLINEMM-BJCC-03-C1: Path B settles (and, through the
+				// coordinator's discard arbitration, REMOVES) the owner's
+				// terminal wake. The authority is the OBSERVING invocation, so a
+				// foreign observer supplies no owner triple and settles nothing.
+				const ownerDecision = resolveObservationOwner(context)
+				const activeOwner = ownerDecision.kind === "resolved" ? ownerDecision.owner : undefined
 				if (activeOwner) {
 					// ACT-CLINEMM-BACKGROUND-COMPLETION-BARRIER01-CORRECTION01 /
 					// ACT-CLINEMM-BACKGROUND-COMPLETION-BARRIER01-CORRECTION02:
@@ -1106,7 +1187,11 @@ export function createCommandStatusTool(manager: CommandJobManager, options: Cre
 			// `BackgroundNotifyCoordinator.consumeNonNotifyTerminalObservation`
 			// (same as Path C above).
 			if (options.backgroundNotifyCoordinator && options.resolveActiveOwner && snap.state === "containment_failed") {
-				const activeOwner = options.resolveActiveOwner()
+				// ACT-CLINEMM-BJCC-03-C1: Path C′ drains a non-notify terminal
+				// observation — a settlement. It is offered ONLY to the
+				// OBSERVING owner; a foreign observer supplies no owner triple.
+				const ownerDecision = resolveObservationOwner(context)
+				const activeOwner = ownerDecision.kind === "resolved" ? ownerDecision.owner : undefined
 				if (activeOwner) {
 					if (!options.backgroundNotifyCoordinator.hasActiveNotify(typed.jobId)) {
 						settleCanonicalObservation(
