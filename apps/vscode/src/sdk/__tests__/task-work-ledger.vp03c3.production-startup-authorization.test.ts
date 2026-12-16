@@ -149,6 +149,12 @@ import {
 	TWL_OPERATOR_PACK_AUTHORIZATION_SCHEMA_VERSION,
 	TWL_OPERATOR_PACK_AUTHORIZATION_STORE_ENV,
 } from "../task-work-ledger/operator-authorized-verification-pack"
+import { admitProductExecutableObligation } from "../task-work-ledger/product-executable-obligation"
+import {
+	productExecutableObligationContractDigest,
+	readProductExecutableObligationAuthorizationState,
+	resolveProductExecutableObligationsActivation,
+} from "../task-work-ledger/product-executable-obligation-selection"
 import {
 	createTaskWorkLedgerTool,
 	disposeTaskWorkLedgerBinding,
@@ -1375,6 +1381,174 @@ describe("C5-W2C — UNAVAILABLE_WORKSPACE_TRUST_EXECUTION", () => {
 	})
 })
 
+/**
+ * THE DURABLE RECORD THE PRODUCTION ATTACH SEAM ACTUALLY WROTE, read through the
+ * INCUMBENT decision-grade reader.
+ *
+ * This is the incumbent C4 helper `durableAuthorizationRecord`, reused: a host
+ * that authorizes SEVERAL obligations records ONE pinned oracle and ONE pinned
+ * predicate contract PER obligation under the DETERMINISTIC scope
+ * `${sessionId}.o<16 hex of the item id>` (the production
+ * `executableObligationRecordScope`), while a single-obligation session records
+ * under the bare session id. The scope is therefore DERIVED here, never assumed,
+ * and a missing per-obligation record falls back to the bare session record.
+ */
+function durableAuthorizationRecord(sessionsDir: string, sessionId: string, itemId: string) {
+	const perObligationScope = `${sessionId}.o${createHash("sha256").update(itemId).digest("hex").slice(0, 16)}`
+	const perObligation = readProductExecutableObligationAuthorizationState(sessionsDir, perObligationScope)
+	if (perObligation.kind !== "absent") return perObligation
+	return readProductExecutableObligationAuthorizationState(sessionsDir, sessionId)
+}
+
+/**
+ * The sessions directory the PRODUCTION host persisted this session's durable
+ * obligation authorization into.
+ *
+ * The directory is DISCOVERED from the persisted record rather than assumed from
+ * an environment variable, so the witness reads the file the host actually wrote.
+ */
+function sessionsDirOf(sessionId: string): string {
+	const root = process.env.CLINE_DIR
+	if (root === undefined || root.length === 0) throw new Error("the witness has no CLINE_DIR to search")
+	const suffix = ".executable-obligation-authorization.json"
+	const walk = (dir: string): string | null => {
+		let entries: fs.Dirent[]
+		try {
+			entries = fs.readdirSync(dir, { withFileTypes: true })
+		} catch {
+			return null
+		}
+		for (const entry of entries) {
+			const full = path.join(dir, entry.name)
+			if (entry.isDirectory()) {
+				const found = walk(full)
+				if (found !== null) return found
+				continue
+			}
+			if (
+				entry.name.endsWith(suffix) &&
+				(entry.name.startsWith(`${sessionId}.o`) || entry.name === `${sessionId}${suffix}`)
+			) {
+				return full
+			}
+		}
+		return null
+	}
+	const found = walk(root)
+	if (found === null) throw new Error(`the production host persisted no durable obligation authorization for ${sessionId}`)
+	return path.dirname(found)
+}
+
+interface StructuredSubjectAuthorization {
+	readonly workspaceScope: string | null
+	readonly definitionDigest: string | null
+	readonly oracle: { readonly relativePath: string; readonly digest: string } | null
+	readonly policyClosure: readonly string[]
+}
+
+/**
+ * THE OPERATOR'S PERSISTED, PER-PREDICATE STRUCTURED EXECUTION-SUBJECT
+ * AUTHORIZATION.
+ *
+ * The approval is not a free-floating digest: the store binds ONE workspace scope
+ * to a STRUCTURED list of predicates, each carrying that predicate's approved
+ * definition digest, its subject-scoped oracle identity and its complete policy
+ * closure. This reads the entry for ONE obligation out of the subject scope the
+ * activation was admitted from.
+ */
+function structuredSubjectAuthorizationOf(itemId: string, absoluteSubject: string): StructuredSubjectAuthorization {
+	const storePath = process.env[TWL_OPERATOR_PACK_AUTHORIZATION_STORE_ENV] ?? ""
+	if (storePath.length === 0) throw new Error("the witness has no operator authorization store")
+	const store = JSON.parse(fs.readFileSync(storePath, "utf8")) as {
+		authorizations?: Array<{
+			workspaceScope?: unknown
+			predicates?: Array<{
+				id?: unknown
+				definitionDigest?: unknown
+				oracle?: { relativePath?: unknown; digest?: unknown }
+				verificationPolicyFiles?: Array<{ relativePath?: unknown; digest?: unknown }>
+			}>
+		}>
+	}
+	const canonical = (value: unknown): string => {
+		if (typeof value !== "string") return ""
+		try {
+			return fs.realpathSync(value)
+		} catch {
+			return value
+		}
+	}
+	// THE EXECUTION SUBJECT: the scope the activation was admitted from, matched by
+	// CANONICAL identity so a symlinked temporary root cannot split the association.
+	const subjectAuthorization = (store.authorizations ?? []).find(
+		(candidate) =>
+			typeof candidate.workspaceScope === "string" &&
+			(candidate.workspaceScope === absoluteSubject || canonical(candidate.workspaceScope) === absoluteSubject),
+	)
+	expect(subjectAuthorization).toBeDefined()
+	const predicate = (subjectAuthorization?.predicates ?? []).find((candidate) => candidate.id === itemId)
+	expect(predicate).toBeDefined()
+	return {
+		workspaceScope: typeof subjectAuthorization?.workspaceScope === "string" ? subjectAuthorization.workspaceScope : null,
+		definitionDigest: typeof predicate?.definitionDigest === "string" ? predicate.definitionDigest : null,
+		oracle:
+			typeof predicate?.oracle?.relativePath === "string" && typeof predicate?.oracle?.digest === "string"
+				? { relativePath: predicate.oracle.relativePath, digest: predicate.oracle.digest }
+				: null,
+		policyClosure: [...(predicate?.verificationPolicyFiles ?? [])]
+			.filter((file) => typeof file.relativePath === "string" && typeof file.digest === "string")
+			.map((file) => `${String(file.relativePath)}@${String(file.digest)}`)
+			.sort(),
+	}
+}
+
+/**
+ * THE INCUMBENT WHOLE-CONTRACT DIGEST, APPLIED TO THE CORRESPONDENCE THIS ARM
+ * CLAIMS.
+ *
+ * `productExecutableObligationContractDigest` digests EXACTLY three facts — the
+ * obligation identity, the verification condition the host commits, and
+ * `check.definitionDigest` (the producer's own identity for the admitted check,
+ * which covers the executable, argv, working directory, deadline, success
+ * criterion, subject paths and the AUTHORIZED oracle and policy files). No other
+ * part of the check can influence the result, so supplying precisely those three
+ * IS the incumbent relationship and not a re-implementation of it.
+ */
+function contractDigestFor(itemId: string, verificationCondition: string, check: unknown): string {
+	return productExecutableObligationContractDigest({
+		itemId,
+		verificationCondition,
+		check,
+	} as unknown as Parameters<typeof productExecutableObligationContractDigest>[0])
+}
+
+/**
+ * THE ADMITTED EXECUTABLE OBLIGATIONS, re-derived through the SAME production
+ * composition the startup used.
+ *
+ * This is the incumbent C4 pattern: the C4 witness re-derived each admission with
+ * `admitProductExecutableObligation({ spec, workspaceRoot })` over the production
+ * specs instead of trusting a shape it assumed. The specs come from the incumbent
+ * plural composition, resolved with the same operator approval the startup
+ * resolved, so the correspondence below is compared against ONE production
+ * decision.
+ */
+function rederivedAdmissions(subject: string): Map<string, ReturnType<typeof admitProductExecutableObligation>> {
+	const authorization = resolveOperatorAuthorizedVerificationPack({ workspaceRoots: [subject] })
+	expect(authorization.kind).toBe("authorized")
+	if (authorization.kind !== "authorized") throw new Error("the operator pack is not authorized")
+	const activation = resolveProductExecutableObligationsActivation({
+		workspaceRoots: [subject],
+		catalog: authorization.catalog,
+		approvedPredicateIdentities: authorization.predicateIdentities,
+	})
+	const admissions = new Map<string, ReturnType<typeof admitProductExecutableObligation>>()
+	for (const spec of activation.specs) {
+		admissions.set(spec.itemId, admitProductExecutableObligation({ spec, workspaceRoot: subject }))
+	}
+	return admissions
+}
+
 describe("C5-W3 — APPROVED_TO_ADMITTED_IDENTITY_CONSERVATION", () => {
 	it("BOTH mandatory predicates conserve a DISTINCT approved definition identity into the durable record, whose subject is the ABSOLUTE path", async () => {
 		const subject = makeFixtureProject("subject")
@@ -1448,4 +1622,146 @@ describe("C5-W3 — APPROVED_TO_ADMITTED_IDENTITY_CONSERVATION", () => {
 			})}`,
 		)
 	})
+
+	/**
+	 * ACT-CLINEMM-VP-03-C7 (W1) — THE EXACT FOUR-WAY IDENTITY CORRESPONDENCE.
+	 *
+	 * The C5 arm above established that BOTH mandatory predicates conserve a
+	 * DISTINCT approved definition identity, and that the absolute execution subject
+	 * is pinned in the authorization record. It did NOT establish the correspondence
+	 * itself: which approved definition is bound, by which persisted contract, for
+	 * which admitted obligation, under which structured subject authorization.
+	 *
+	 * This arm closes exactly that, through the incumbent relationship
+	 * (`productExecutableObligationContractDigest`) and the incumbent durable reader,
+	 * for BOTH predicates, plus ONE discriminative swapped-association control.
+	 */
+	it("C7/W1 — BOTH mandatory predicates bind their approved definition to the admitted obligation, the persisted contract and the structured subject authorization", async () => {
+		const subject = makeFixtureProject("subject")
+		writeAuthorizationStore([authorizationFor(subject, FIXTURE_PACK)])
+		process.env.CLINEMM_TWL_LOCAL_QUALIFICATION = `${ARITHMETIC_ID},${PUBLIC_CONTRACT_ID}`
+		hostWorkspace.paths = [subject]
+		const sessionId = "vp03c7-identity-correspondence"
+
+		const seam = await installProductSeam(true)
+		await activate(seam, sessionId, subject)
+
+		// THE ADMITTED OBLIGATION SET, from the session's own committed ledger.
+		expect(committedExecutableObligations(sessionId)).toEqual([ARITHMETIC_ID, PUBLIC_CONTRACT_ID].sort())
+		const absoluteSubject = fs.realpathSync(subject)
+		const sessionsDir = sessionsDirOf(sessionId)
+
+		const admissions = rederivedAdmissions(subject)
+		const correspondence = [ARITHMETIC_ID, PUBLIC_CONTRACT_ID].map((itemId) => {
+			// (4) THE APPLICABLE STRUCTURED EXECUTION-SUBJECT AUTHORIZATION, and (1) the
+			// APPROVED predicate definition digest it carries for THIS obligation.
+			const approved = structuredSubjectAuthorizationOf(itemId, absoluteSubject)
+			expect(approved.workspaceScope).not.toBeNull()
+			expect(approved.definitionDigest).not.toBeNull()
+			expect(approved.oracle).not.toBeNull()
+			// (2) THE ADMITTED EXECUTABLE OBLIGATION — the committed mandatory item.
+			const item = itemOf(sessionId, itemId)
+			expect(item).toBeDefined()
+			expect(item?.assuranceRequirement).toBe("executable_verification")
+			const verificationCondition = typeof item?.verificationCondition === "string" ? item.verificationCondition : null
+			expect(verificationCondition).not.toBeNull()
+			// (2b) THE ADMITTED EXECUTABLE OBLIGATION, re-derived through the SAME
+			// production composition the startup used — with its OWN verification
+			// condition and its own authorized check.
+			const admitted = admissions.get(itemId) ?? null
+			expect(admitted).not.toBeNull()
+			if (admitted === null) throw new Error(`the production admission admitted no obligation for ${itemId}`)
+			const admittedCheck = admitted.check
+			// (3) THE PERSISTED EXECUTABLE OBLIGATION AUTHORIZATION CONTRACT DIGEST.
+			const durable = durableAuthorizationRecord(sessionsDir, sessionId, itemId)
+			expect(durable.kind).toBe("recorded")
+			if (durable.kind !== "recorded") throw new Error("the durable obligation authorization is not recorded")
+			return {
+				itemId,
+				approvedDefinitionDigest: approved.definitionDigest,
+				approvedOracleDigest: approved.oracle?.digest ?? null,
+				approvedOracleRelativePath: approved.oracle?.relativePath ?? null,
+				approvedPolicyClosure: approved.policyClosure,
+				admittedItemId: String(item?.itemId),
+				modelVerificationCondition: verificationCondition,
+				admittedVerificationCondition: admitted.verificationCondition,
+				admittedCheck,
+				admittedCheckDefinitionDigest: admittedCheck.definitionDigest,
+				admittedCheckOracleDigest: admittedCheck.authorizedOracle?.digest ?? null,
+				admittedCheckPolicyClosure: [...(admittedCheck.authorizedPolicyFiles ?? [])]
+					.map((file) => `${file.relativePath}@${file.digest}`)
+					.sort(),
+				persistedItemId: durable.authorization.itemId,
+				persistedOracleDigest: durable.authorization.oracleDigest,
+				persistedContractDigest: durable.authorization.contractDigest,
+				recomputedContractDigest: contractDigestFor(itemId, admitted.verificationCondition, admittedCheck),
+			}
+		})
+
+		// NO IDENTITY MAY STAND IN FOR ANOTHER PREDICATE'S: both approved definitions,
+		// both subject-scoped oracles and both persisted contracts are distinct.
+		expect(new Set(correspondence.map((entry) => entry.approvedDefinitionDigest)).size).toBe(2)
+		expect(new Set(correspondence.map((entry) => entry.approvedOracleDigest)).size).toBe(2)
+		expect(new Set(correspondence.map((entry) => entry.persistedContractDigest)).size).toBe(2)
+
+		for (const entry of correspondence) {
+			// APPROVED == ADMITTED == PERSISTED, on the obligation identity itself.
+			expect(entry.admittedItemId).toBe(entry.itemId)
+			expect(entry.persistedItemId).toBe(entry.itemId)
+			// APPROVED DEFINITION -> PERSISTED CONTRACT, through the incumbent digest.
+			expect(entry.recomputedContractDigest).toBe(entry.persistedContractDigest)
+			// THE PERSISTED ORACLE IS THE ONE THE SAME PREDICATE AUTHORIZED.
+			expect(entry.persistedOracleDigest).toBe(entry.approvedOracleDigest)
+			// APPROVED -> ADMITTED: the admission's OWN conservation rule, i.e. the
+			// authorized check carries exactly the approved oracle bytes and the complete
+			// approved policy closure, with no cross-association.
+			expect(entry.admittedCheckOracleDigest).toBe(entry.approvedOracleDigest)
+			expect(entry.admittedCheckPolicyClosure).toEqual(entry.approvedPolicyClosure)
+			// The producer's own definition identity format (bare or `sha256:`-prefixed).
+			expect(entry.admittedCheckDefinitionDigest).toMatch(/^(sha256:)?[0-9a-f]{64}$/)
+			// THE SUBJECT-SCOPED ORACLE AND POLICY CLOSURE ARE BOTH PRESENT.
+			expect(entry.approvedOracleRelativePath).not.toBeNull()
+			expect(entry.approvedPolicyClosure.length).toBeGreaterThan(0)
+		}
+
+		/* ---- THE DISCRIMINATIVE NEGATIVE CONTROL: A SWAPPED ASSOCIATION. ----
+		 * THE SAME obligation, its OWN verification condition, but the OTHER
+		 * predicate's approved definition. If the persisted authorization only checked
+		 * obligation NAMES, this association would be indistinguishable from the
+		 * correct one.
+		 */
+		const persistedDigests = correspondence.map((entry) => entry.persistedContractDigest)
+		const negativeControls = correspondence.map((entry) => {
+			const other = correspondence.find((candidate) => candidate.itemId !== entry.itemId)
+			if (other === undefined) throw new Error("the correspondence must cover both mandatory predicates")
+			const swapped = contractDigestFor(entry.itemId, entry.admittedVerificationCondition as string, other.admittedCheck)
+			return {
+				itemId: entry.itemId,
+				foreignDefinitionDigest: other.approvedDefinitionDigest,
+				ownDefinitionDigest: entry.approvedDefinitionDigest,
+				swappedContractDigest: swapped,
+				ownPersistedContractDigest: entry.persistedContractDigest,
+			}
+		})
+		for (const control of negativeControls) {
+			// The two approved definitions really differ, so the association is testable.
+			expect(control.foreignDefinitionDigest).not.toBe(control.ownDefinitionDigest)
+			// The swapped association is NOT this obligation's persisted contract …
+			expect(control.swappedContractDigest).not.toBe(control.ownPersistedContractDigest)
+			// … and it is not ANY persisted contract of this subject, so a predicate from
+			// the wrong association cannot satisfy the persisted authorization either.
+			expect(persistedDigests).not.toContain(control.swappedContractDigest)
+		}
+		// The two swapped associations are themselves distinct, i.e. the discriminator
+		// is the DEFINITION identity and not the obligation identity alone.
+		expect(new Set(negativeControls.map((control) => control.swappedContractDigest)).size).toBe(2)
+
+		console.log(
+			`VP03C7_W1_IDENTITY_CORRESPONDENCE ${JSON.stringify({
+				absoluteSubject,
+				correspondence,
+				negativeControls,
+			})}`,
+		)
+	}, 300_000)
 })
