@@ -90,12 +90,6 @@ import { subscribeRuntimeEventsThroughProxy } from "./runtime-events-proxy"
 import { resolveActiveWorkspaceRootsForSandbox } from "./sandbox-policy"
 import type { SdkForegroundCommandCoordinator } from "./sdk-foreground-command-coordinator"
 import type { SdkSessionHost } from "./session-host"
-import { resolveSessionExecutionPolicy } from "./task-work-ledger/activation-policy"
-import { TWL_QUALIFICATION_EXECUTABLE_REQUIRED } from "./task-work-ledger/contracts"
-import {
-	resolveDogfoodEngineeringScope,
-	resolveLocalQualificationActivation,
-} from "./task-work-ledger/local-qualification-selection"
 // ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04-C1-A1 (DEV-04-C1-A1, W2) —
 // THE ONE OPERATOR-AUTHORIZED PRODUCER of the host-owned executable obligation.
 // It composes the obligation SPEC from the operator's explicit mandate plus the
@@ -108,6 +102,19 @@ import {
 // obligation. The plural composition adds the operator's EXPLICIT capability-set
 // selection (`CLINEMM_TWL_LOCAL_QUALIFICATION=a,b`), which is the only way a
 // second mandatory capability becomes reachable from this real caller.
+import {
+	readExecutableQualificationEnvironmentOverride,
+	resolveSessionExecutionPolicy,
+} from "./task-work-ledger/activation-policy"
+import { TWL_QUALIFICATION_EXECUTABLE_REQUIRED } from "./task-work-ledger/contracts"
+import {
+	resolveDogfoodEngineeringScope,
+	resolveLocalQualificationActivation,
+} from "./task-work-ledger/local-qualification-selection"
+import {
+	assertOperatorAuthorizedPackProvisioning,
+	resolveOperatorAuthorizedVerificationPack,
+} from "./task-work-ledger/operator-authorized-verification-pack"
 import {
 	assertProductExecutableObligationsProvisioning,
 	resolveProductExecutableObligationsActivation,
@@ -612,11 +619,43 @@ export class VscodeSessionHost implements SdkSessionHost {
 				// and every member of it still goes through the incumbent
 				// `admitProductExecutableObligation` and the incumbent plural
 				// attach ingress (`executableObligations`).
-				const executableObligationsActivation = resolveProductExecutableObligationsActivation({
-					workspaceRoots: inputWithRemoteConfig.config.cwd ? [inputWithRemoteConfig.config.cwd] : undefined,
+				// ACT-CLINEMM-VP-03 (W3) — THE OPERATOR-AUTHORIZED ALTERNATE PACK.
+				//
+				// This IS the ordinary session-creation boundary: the independent
+				// project does not get a second, test-only startup path. The operator's
+				// own authorization store is resolved HERE, against the ACTUAL
+				// workspace, and its composed catalog is handed to the SAME plural
+				// composition the built-in catalog uses.
+				//
+				// `absent` (no store, or an authorization scoped to another workspace)
+				// leaves every incumbent composition byte-identical, so a legacy
+				// ClineMM caller is unaffected. A store this activation MATCHED but
+				// that cannot be admitted is an explicit non-success: silently falling
+				// back to the built-in catalog would treat a REJECTED authorization as
+				// if the operator had never acted.
+				const workspaceRootsForExecutableObligations = inputWithRemoteConfig.config.cwd
+					? [inputWithRemoteConfig.config.cwd]
+					: undefined
+				const operatorAuthorizedPack = resolveOperatorAuthorizedVerificationPack({
+					workspaceRoots: workspaceRootsForExecutableObligations,
 				})
-				// ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04 (DEV-04
-				// FINAL, F2) — MANDATORY WORK MUST NOT SILENTLY DISAPPEAR.
+				assertOperatorAuthorizedPackProvisioning(operatorAuthorizedPack)
+				const executableObligationsActivation = resolveProductExecutableObligationsActivation({
+					workspaceRoots: workspaceRootsForExecutableObligations,
+					...(operatorAuthorizedPack.kind === "authorized" ? { catalog: operatorAuthorizedPack.catalog } : {}),
+				})
+				// THE TASK-LEVEL REQUIREMENT OF AN ALTERNATE AUTHORIZED PACK.
+				//
+				// The built-in composition decides ITS requirement over the ClineMM
+				// catalog, where an alternate pack's identities do not exist, and its
+				// project-specific dogfood default must never be inherited implicitly
+				// by an independent project. For an alternate pack the requirement is
+				// therefore the OPERATOR's own explicit mandate, and nothing else.
+				const alternatePackRequirement =
+					operatorAuthorizedPack.kind === "authorized" &&
+					readExecutableQualificationEnvironmentOverride(process.env) === true
+						? TWL_QUALIFICATION_EXECUTABLE_REQUIRED
+						: undefined
 				//
 				// Omitting the obligation input is only lawful when NO obligation
 				// is required: no explicit mandate, or a repository the closed
@@ -679,7 +718,8 @@ export class VscodeSessionHost implements SdkSessionHost {
 					// established one; the local contract is bound only when the
 					// composition could declare it. Omitting both preserves every
 					// incumbent activation exactly.
-					...(localQualificationActivation.requirement === TWL_QUALIFICATION_EXECUTABLE_REQUIRED
+					...(localQualificationActivation.requirement === TWL_QUALIFICATION_EXECUTABLE_REQUIRED ||
+					alternatePackRequirement === TWL_QUALIFICATION_EXECUTABLE_REQUIRED
 						? { taskQualificationRequirement: TWL_QUALIFICATION_EXECUTABLE_REQUIRED }
 						: {}),
 					...(composedLocalQualificationContract === undefined
@@ -1416,6 +1456,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 	 */
 	pendingPrompts(action: "count", input: { sessionId: string }): PendingPromptCountRead
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	// biome-ignore lint/suspicious/noExplicitAny: the pending-prompt surface is structurally typed across hosts and predates this ACT; it is not touched here.
 	pendingPrompts(action: any, input: any): any {
 		switch (action) {
 			case "list":
