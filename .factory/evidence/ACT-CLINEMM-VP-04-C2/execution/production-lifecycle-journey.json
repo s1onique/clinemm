@@ -1,0 +1,267 @@
+{
+  "evidenceClass": "REAL_PRODUCTION_SEAM+REAL_EXTERNAL_ENGINEERING_SUBJECT",
+  "liveInstalledExtension": false,
+  "subject": "/tmp/vp04/keycloak-subject",
+  "pack": {
+    "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-04-C2/keycloak-round-c.verification-pack.v2.json",
+    "sha256": "6160ec6d0b1ecad368b00828aa6b412f68f6609e798592fb76a992d67abe83d7"
+  },
+  "oracleSha256": {
+    "p1": "df1fa6245bf881405c3c6f200e287308d93806369436035e36465ce820705a74",
+    "p2": "c08c3a6b8b4643c8045e7a7920ad897b72241d4ab2f96f8600f76fa28d6021af"
+  },
+  "workspace": "/tmp/vp04c2w2/journey/subject",
+  "sessionId": "vp04c2-mxpzu9gy",
+  "runtime": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+  "stageFailures": 0,
+  "results": {
+    "01-pack-schema": {
+      "ok": true,
+      "detail": {
+        "identities": [
+          "keycloak-java-test-population-executed",
+          "keycloak-bootstrap-admin-credential-absent"
+        ],
+        "packVersion": "2.0.0",
+        "packSha256": "6160ec6d0b1ecad368b00828aa6b412f68f6609e798592fb76a992d67abe83d7"
+      }
+    },
+    "02-admission-authorized": {
+      "ok": true,
+      "detail": {
+        "kind": "authorized",
+        "authorizedIdentities": [
+          "keycloak-java-test-population-executed",
+          "keycloak-bootstrap-admin-credential-absent"
+        ],
+        "authorizationStorePath": "/tmp/vp04c2w2/journey/operator/.cline/verification-packs/authorizations.json"
+      }
+    },
+    "03-two-mandatory-obligations-admitted": {
+      "ok": true,
+      "detail": {
+        "bindingCreated": true,
+        "activationSource": "operator_mandated_capability_set",
+        "specItemIds": [
+          "keycloak-bootstrap-admin-credential-absent",
+          "keycloak-java-test-population-executed"
+        ],
+        "admittedMandatoryExecutable": [
+          "keycloak-bootstrap-admin-credential-absent",
+          "keycloak-java-test-population-executed"
+        ],
+        "qualificationRequirement": "executable_qualification_required",
+        "operatingMode": {
+          "sandboxSelection": "off",
+          "executor": "CommandJobManager"
+        }
+      }
+    },
+    "04-legitimate-non-satisfaction": {
+      "ok": true,
+      "detail": {
+        "receipts": {
+          "keycloak-java-test-population-executed": {
+            "ok": null,
+            "verdict": "unverified",
+            "cause": "fail",
+            "receiptId": "executable-evidence:cmd_mxpzu9l97wj9eurx"
+          },
+          "keycloak-bootstrap-admin-credential-absent": {
+            "ok": null,
+            "verdict": "unverified",
+            "cause": "fail",
+            "receiptId": "executable-evidence:cmd_mxpzuc4sa70ywd28"
+          }
+        },
+        "settlement": {
+          "qualificationRequirement": "executable_qualification_required",
+          "qualificationAuthority": "unsatisfied",
+          "items": [
+            {
+              "itemId": "root",
+              "state": "in_progress",
+              "assuranceRequirement": "semantic_attestation",
+              "receipts": 0
+            },
+            {
+              "itemId": "keycloak-java-test-population-executed",
+              "state": "in_progress",
+              "assuranceRequirement": "executable_verification",
+              "receipts": 1
+            },
+            {
+              "itemId": "keycloak-bootstrap-admin-credential-absent",
+              "state": "in_progress",
+              "assuranceRequirement": "executable_verification",
+              "receipts": 1
+            }
+          ],
+          "mandatoryOutstanding": [
+            "root",
+            "keycloak-java-test-population-executed",
+            "keycloak-bootstrap-admin-credential-absent"
+          ],
+          "verifiedCount": 0,
+          "outcomeKind": "not_persisted",
+          "effectKind": null
+        }
+      }
+    },
+    "05-repair-without-oracle-change": {
+      "ok": true,
+      "detail": {
+        "repair": {
+          "dockerfileChanged": true,
+          "skipSwitchesRemoved": 2,
+          "rewrittenValues": [
+            ".helm/do/values.yaml",
+            ".helm/roz/values.yaml"
+          ],
+          "secretEntriesAdded": [
+            ".helm/do/templates/external-secrets-do.yaml",
+            ".helm/roz/templates/external-secrets-roz.yaml"
+          ],
+          "composeRewritten": [
+            "docker-compose.local.yml",
+            "docker-compose.do.local.yml"
+          ],
+          "note": "the R7 skip switches were removed and each literal administrator credential left VALUES/DATA position for the chart's own secret mechanism; no oracle and no verification-policy byte was touched"
+        },
+        "oraclesConserved": true,
+        "oracleDigestAlgorithm": "sha256",
+        "oracleFilesCompared": [
+          "verification/bootstrap-admin-credential.oracle.ts",
+          "verification/java-test-population.oracle.ts"
+        ],
+        "oraclesWithIdenticalBytes": 2,
+        "oracleBytesChanged": 0,
+        "subjectHeadBefore": "57f9db8210153f26697d1847953f7bfa6944837d",
+        "subjectHeadAfter": "6536773c54659b24fdd1aef6b49e37968a02f29d"
+      }
+    },
+    "06-authorization-conserved-after-repair": {
+      "ok": true,
+      "detail": {
+        "kind": "authorized"
+      }
+    },
+    "07-host-issued-receipts-and-verification": {
+      "ok": true,
+      "detail": {
+        "receipts": {
+          "keycloak-java-test-population-executed": {
+            "ok": null,
+            "verdict": "verified",
+            "cause": "executed_check",
+            "receiptId": "executable-evidence:cmd_mxpzuchck2r7dyml"
+          },
+          "keycloak-bootstrap-admin-credential-absent": {
+            "ok": null,
+            "verdict": "verified",
+            "cause": "executed_check",
+            "receiptId": "executable-evidence:cmd_mxpzuew396rz56ic"
+          }
+        },
+        "distinctReceiptIds": 2,
+        "settlement": {
+          "qualificationRequirement": "executable_qualification_required",
+          "qualificationAuthority": "unsatisfied",
+          "items": [
+            {
+              "itemId": "root",
+              "state": "in_progress",
+              "assuranceRequirement": "semantic_attestation",
+              "receipts": 0
+            },
+            {
+              "itemId": "keycloak-java-test-population-executed",
+              "state": "verified",
+              "assuranceRequirement": "executable_verification",
+              "receipts": 2
+            },
+            {
+              "itemId": "keycloak-bootstrap-admin-credential-absent",
+              "state": "verified",
+              "assuranceRequirement": "executable_verification",
+              "receipts": 2
+            }
+          ],
+          "mandatoryOutstanding": [
+            "root"
+          ],
+          "verifiedCount": 2,
+          "outcomeKind": "not_persisted",
+          "effectKind": null
+        }
+      }
+    },
+    "08-durable-settlement": {
+      "ok": true,
+      "detail": {
+        "before": {
+          "qualificationRequirement": "executable_qualification_required",
+          "qualificationAuthority": "unsatisfied",
+          "items": [
+            {
+              "itemId": "root",
+              "state": "in_progress",
+              "assuranceRequirement": "semantic_attestation",
+              "receipts": 0
+            },
+            {
+              "itemId": "keycloak-java-test-population-executed",
+              "state": "in_progress",
+              "assuranceRequirement": "executable_verification",
+              "receipts": 1
+            },
+            {
+              "itemId": "keycloak-bootstrap-admin-credential-absent",
+              "state": "in_progress",
+              "assuranceRequirement": "executable_verification",
+              "receipts": 1
+            }
+          ],
+          "mandatoryOutstanding": [
+            "root",
+            "keycloak-java-test-population-executed",
+            "keycloak-bootstrap-admin-credential-absent"
+          ],
+          "verifiedCount": 0,
+          "outcomeKind": "not_persisted",
+          "effectKind": null
+        },
+        "after": {
+          "qualificationRequirement": "executable_qualification_required",
+          "qualificationAuthority": "unsatisfied",
+          "items": [
+            {
+              "itemId": "root",
+              "state": "in_progress",
+              "assuranceRequirement": "semantic_attestation",
+              "receipts": 0
+            },
+            {
+              "itemId": "keycloak-java-test-population-executed",
+              "state": "verified",
+              "assuranceRequirement": "executable_verification",
+              "receipts": 2
+            },
+            {
+              "itemId": "keycloak-bootstrap-admin-credential-absent",
+              "state": "verified",
+              "assuranceRequirement": "executable_verification",
+              "receipts": 2
+            }
+          ],
+          "mandatoryOutstanding": [
+            "root"
+          ],
+          "verifiedCount": 2,
+          "outcomeKind": "not_persisted",
+          "effectKind": null
+        }
+      }
+    }
+  }
+}

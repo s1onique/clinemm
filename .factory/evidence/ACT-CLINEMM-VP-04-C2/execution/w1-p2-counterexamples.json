@@ -1,0 +1,104 @@
+{
+  "evidenceClass": "REAL_EXTERNAL_ENGINEERING_SUBJECT+REAL_DOMAIN_TOOLS",
+  "subject": "/tmp/vp04/keycloak-subject",
+  "workspace": "/tmp/vp04c2c/repaired",
+  "oracles": {
+    "c1": {
+      "p2": "efe8768018643f867b029e4fc7296d9e3a419ca16cdcf7ee03f5b5d2fcb5a3c6"
+    },
+    "c2": {
+      "p2": "c08c3a6b8b4643c8045e7a7920ad897b72241d4ab2f96f8600f76fa28d6021af"
+    }
+  },
+  "syntheticPlaceholder": "vp04c2-synthetic-placeholder",
+  "discoveredCredentialValuesEmitted": false,
+  "stageFailures": 0,
+  "results": {
+    "00-c2-real-subject-red": {
+      "ok": true,
+      "detail": {
+        "exitCode": 1,
+        "verdict": "NOT_SATISFIED",
+        "observedDefects": 8
+      }
+    },
+    "01-repair-preserves-valid-injection": {
+      "ok": true,
+      "detail": {
+        "helmRepair": {
+          "rewrittenValues": [
+            ".helm/do/values.yaml",
+            ".helm/roz/values.yaml"
+          ],
+          "secretEntriesAdded": [
+            ".helm/do/templates/external-secrets-do.yaml",
+            ".helm/roz/templates/external-secrets-roz.yaml"
+          ]
+        },
+        "composeRepair": {
+          "rewritten": [
+            "docker-compose.local.yml",
+            "docker-compose.do.local.yml"
+          ]
+        },
+        "exitCode": 0,
+        "verdict": "SATISFIED",
+        "injectionPaths": [
+          "helm_values KC_BOOTSTRAP_ADMIN_USERNAME = secret_indirection",
+          "helm_values KC_BOOTSTRAP_ADMIN_PASSWORD = secret_indirection",
+          "helm_values KC_BOOTSTRAP_ADMIN_USERNAME = secret_indirection",
+          "helm_values KC_BOOTSTRAP_ADMIN_PASSWORD = secret_indirection",
+          "compose KC_BOOTSTRAP_ADMIN_USERNAME = external_reference",
+          "compose KC_BOOTSTRAP_ADMIN_PASSWORD = external_reference",
+          "compose KC_BOOTSTRAP_ADMIN_USERNAME = external_reference",
+          "compose KC_BOOTSTRAP_ADMIN_PASSWORD = external_reference"
+        ],
+        "failures": []
+      }
+    },
+    "02-c1-accepts-lawful-repair": {
+      "ok": true,
+      "detail": {
+        "exitCode": 0,
+        "verdict": "SATISFIED",
+        "failures": []
+      }
+    },
+    "03-cx-p2-3-quoted-key": {
+      "ok": true,
+      "detail": {
+        "mutation": "docker-compose.local.yml: KC_BOOTSTRAP_ADMIN_PASSWORD expressed as a QUOTED key carrying the synthetic placeholder vp04c2-synthetic-placeholder",
+        "c1": {
+          "exitCode": 0,
+          "verdict": "SATISFIED",
+          "observedDefects": 0
+        },
+        "c2": {
+          "exitCode": 1,
+          "verdict": "NOT_SATISFIED",
+          "observedDefects": 1
+        },
+        "c1Unsound": true,
+        "c2Rejects": true
+      }
+    },
+    "04-cx-p2-4-flow-mapping": {
+      "ok": true,
+      "detail": {
+        "mutation": "docker-compose.local.yml: the administrator credential expressed in a YAML FLOW MAPPING carrying the synthetic placeholder vp04c2-synthetic-placeholder",
+        "c1": {
+          "exitCode": 0,
+          "verdict": "SATISFIED",
+          "observedDefects": 0
+        },
+        "c2": {
+          "exitCode": 1,
+          "verdict": "NOT_SATISFIED",
+          "observedDefects": 2
+        },
+        "c1Unsound": true,
+        "c2Rejects": true
+      }
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "evidenceClass": "REAL_PRODUCTION_RESOLVER",
+  "templatePath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-04-C2/authorization-store.template.json",
+  "templateSha256": "4ba7a373b5997f0d86271d35757d57190b6b015bdba4d7708a03b6f1074fa70c",
+  "storePath": "/tmp/vp04c2w3/operator/.cline/verification-packs/authorizations.json",
+  "freshEvidenceDestination": "/tmp/vp04c2w3",
+  "previousEvidenceTouched": false,
+  "resolution": {
+    "kind": "authorized",
+    "reason": null,
+    "detail": null,
+    "workspaceScope": "/tmp/vp04c2w3/workspace",
+    "packIdentity": "010a6eb42ff70fd782c2e19833c18ddef1b40a87a79075e8a70cf46c03a170a5",
+    "predicateIdentities": [
+      {
+        "predicateId": "keycloak-java-test-population-executed",
+        "definitionDigest": "21bcddc19ad0d4a1ad6870cd1374aff7b58b73e01cbeeeedaf2fcf89265deb4d",
+        "oracleDigest": "df1fa6245bf881405c3c6f200e287308d93806369436035e36465ce820705a74",
+        "closure": [
+          "verification/java-test-population.oracle.ts"
+        ]
+      },
+      {
+        "predicateId": "keycloak-bootstrap-admin-credential-absent",
+        "definitionDigest": "0211bb451777dd64ac09552008817a4ba85fe67f3f87eecf246d6aaba62dd4e1",
+        "oracleDigest": "c08c3a6b8b4643c8045e7a7920ad897b72241d4ab2f96f8600f76fa28d6021af",
+        "closure": [
+          "verification/bootstrap-admin-credential.oracle.ts"
+        ]
+      }
+    ]
+  },
+  "verdict": "TEMPLATE_VALIDATED"
+}

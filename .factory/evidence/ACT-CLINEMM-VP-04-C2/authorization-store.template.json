@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "authorizations": [
+    {
+      "workspaceScope": "/tmp/vp04c2w3/workspace",
+      "pack": {
+        "schemaVersion": 1,
+        "packId": "keycloak-round-c",
+        "packVersion": "2.0.0",
+        "predicates": [
+          {
+            "id": "keycloak-java-test-population-executed",
+            "description": "THE TEST PHASE IS REACHABLE IN MAVEN'S EFFECTIVE CONFIGURATION FOR EVERY COMPILED MODULE THAT COMMITS A JAVA TEST POPULATION (PREDICATE SCOPE: TEST_PHASE_REACHABLE_IN_EFFECTIVE_MAVEN_CONFIGURATION; NO ACTUAL JAVA TEST EXECUTION IS CLAIMED). Round C finding R7 (Java tests skipped).",
+            "requiredAssurance": "LOCAL_ENGINEERING_CHECK",
+            "applicability": {
+              "artifacts": [
+                "Dockerfile.do",
+                "verification/java-test-population.oracle.ts"
+              ]
+            },
+            "execution": {
+              "runtime": "bun",
+              "argv": [
+                "run",
+                "verification/java-test-population.oracle.ts"
+              ],
+              "cwdRelative": "",
+              "executionDeadlineMs": 240000
+            },
+            "successCriterion": "exit_status_zero",
+            "oracleRelativePath": "verification/java-test-population.oracle.ts",
+            "verificationPolicyFiles": [
+              "verification/java-test-population.oracle.ts"
+            ],
+            "relevantPaths": [
+              "Dockerfile.do",
+              "phone-providers",
+              "russian-providers"
+            ]
+          },
+          {
+            "id": "keycloak-bootstrap-admin-credential-absent",
+            "description": "NO EFFECTIVE DEPLOYMENT INPUT CARRIES A LITERAL BOOTSTRAP ADMINISTRATOR CREDENTIAL OR A COMMITTED FALLBACK FOR ONE; THE ADMINISTRATOR SECRET IS SUPPLIED AS A GENUINE EXTERNAL REFERENCE. The Helm question is decided from the RENDERED manifests and the Compose question from Compose's own interpolation semantics. Round C finding R8 (Bootstrap administrator configuration).",
+            "requiredAssurance": "LOCAL_ENGINEERING_CHECK",
+            "applicability": {
+              "artifacts": [
+                ".helm/do/Chart.yaml",
+                "verification/bootstrap-admin-credential.oracle.ts"
+              ]
+            },
+            "execution": {
+              "runtime": "bun",
+              "argv": [
+                "run",
+                "verification/bootstrap-admin-credential.oracle.ts"
+              ],
+              "cwdRelative": "",
+              "executionDeadlineMs": 240000
+            },
+            "successCriterion": "exit_status_zero",
+            "oracleRelativePath": "verification/bootstrap-admin-credential.oracle.ts",
+            "verificationPolicyFiles": [
+              "verification/bootstrap-admin-credential.oracle.ts"
+            ],
+            "relevantPaths": [
+              ".helm/do/values.yaml",
+              ".helm/do/templates/external-secrets-do.yaml",
+              ".helm/roz/values.yaml",
+              ".helm/roz/templates/external-secrets-roz.yaml",
+              "docker-compose.local.yml",
+              "docker-compose.do.local.yml"
+            ]
+          }
+        ]
+      },
+      "predicates": [
+        {
+          "id": "keycloak-java-test-population-executed",
+          "definitionDigest": "21bcddc19ad0d4a1ad6870cd1374aff7b58b73e01cbeeeedaf2fcf89265deb4d",
+          "oracle": {
+            "relativePath": "verification/java-test-population.oracle.ts",
+            "digest": "df1fa6245bf881405c3c6f200e287308d93806369436035e36465ce820705a74"
+          },
+          "verificationPolicyFiles": [
+            {
+              "relativePath": "verification/java-test-population.oracle.ts",
+              "digest": "df1fa6245bf881405c3c6f200e287308d93806369436035e36465ce820705a74"
+            }
+          ]
+        },
+        {
+          "id": "keycloak-bootstrap-admin-credential-absent",
+          "definitionDigest": "0211bb451777dd64ac09552008817a4ba85fe67f3f87eecf246d6aaba62dd4e1",
+          "oracle": {
+            "relativePath": "verification/bootstrap-admin-credential.oracle.ts",
+            "digest": "c08c3a6b8b4643c8045e7a7920ad897b72241d4ab2f96f8600f76fa28d6021af"
+          },
+          "verificationPolicyFiles": [
+            {
+              "relativePath": "verification/bootstrap-admin-credential.oracle.ts",
+              "digest": "c08c3a6b8b4643c8045e7a7920ad897b72241d4ab2f96f8600f76fa28d6021af"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
