@@ -1,0 +1,18 @@
+{
+  "act_id": "ACT-CLINEMM-VTK-01-TYPESCRIPT-FORMAL-VERIFICATION-FEASIBILITY",
+  "entry_head": "48d2d9651d05bfc302c80717158fd3bb2eba253f",
+  "entry_tree": "ad52d274dbb0420b427c9fe747ca349ff50dca99",
+  "subject_head": "c2c209379a7a94c93a827787b16b7470b618d44c",
+  "subject_tree": "d3ac2d2dc7b249046b89693e9e03ade65ff263fb",
+  "subject_scope": "evidence-only commit: the verified production source was never modified in this ACT, so SUBJECT production-source identity == ENTRY production-source identity",
+  "production_source_sha256": "d7aa82177847d9903c5b8751556a4d963dcb9765f26be695dfb0c0b168739cc9",
+  "production_source_unchanged_from_entry": true,
+  "final_head": "discovered after this evidence-only commit (see git log)",
+  "production_behavior_delta": 0,
+  "public_api_delta": 0,
+  "runtime_configuration_delta": 0,
+  "new_runtime_dependencies": 0,
+  "protected_state_delta": 0,
+  "temporary_mutations_remaining": 0,
+  "pushed": false
+}
