@@ -188,6 +188,18 @@
 		// alias requirement as PCRS02C01. Excluded from the base
 		// config; typechecked only under the bridge config.
 		"src/sdk/__tests__/completion-authority-run-identity-live-repair01.test.ts",
+		// ACT-CLINEMM-VP-03-C1-CONTINUATION-04-C5 (W1): the historical-read phase
+		// witness deliberately reads the completed session through the REAL
+		// production persistence class, which it reaches by deep relative import
+		// (`../../../../../sdk/packages/core/src/session/services/file-session-service`).
+		// That resolves the real class at runtime but lives outside apps/vscode's
+		// rootDir, so the base tsc project reports TS6059 for the whole SDK core
+		// source closure it pulls in. Excluded here for the same reason and by the
+		// same convention as the other deep-relative witnesses above: the phase
+		// runs under its own `vitest.config.vp03c5.ts`, and the BASE typecheck
+		// (`bun run check-types`), which the DEV-02C-03 / DEV-02C-04-C5 journeys
+		// execute as their own predicate, must stay green.
+		"src/sdk/__tests__/task-work-ledger.vp03c5.history-read-phase.test.ts",
 		// ACT-CLINEMM-COMPLETION-AUTHORITY-ELM-COMMIT-WHILE-RUN-ACTIVE-DISCRIMINATOR01:
 		// production-shape CWRA-01..06 discriminator. Real LocalRuntimeHost
 		// + real SdkSessionEventCoordinator + real CCARD capture seam.
