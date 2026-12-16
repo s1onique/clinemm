@@ -1,10 +1,10 @@
 {
   "phase": "restore",
   "mutation": "none",
-  "pid": 44100,
-  "sourceHead": "8515be272a6654955e6231adb19f5e09f2e2eb55",
+  "pid": 55713,
+  "sourceHead": "910c289f657b1dba3b6652351358f0b990622bb0",
   "sessionId": "vp03c4-restoration",
-  "workspaceRoot": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-SlxHP8/vp03c4-runtime-leskgM/run/subject",
+  "workspaceRoot": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-SqoQoC/vp03c4-runtime-VkUiLb/run/subject",
   "trust": true,
   "workspaceMode": "available",
   "failure": null,
@@ -37,10 +37,10 @@
   },
   "historicalReceipts": {
     "arithmetic-behavior": [
-      "executable-evidence:cmd_mxpsd330c91fx6y6"
+      "executable-evidence:cmd_mxpsffzl8sbyjnoo"
     ],
     "public-api-contract": [
-      "executable-evidence:cmd_mxpsd3ai4t8fkrn2"
+      "executable-evidence:cmd_mxpsfg9dqtg3ysbt"
     ]
   },
   "qualificationRequirement": "executable_qualification_required",
@@ -51,15 +51,15 @@
   },
   "restoredReceipts": {
     "arithmetic-behavior": [
-      "executable-evidence:cmd_mxpsd330c91fx6y6"
+      "executable-evidence:cmd_mxpsffzl8sbyjnoo"
     ],
     "public-api-contract": [
-      "executable-evidence:cmd_mxpsd3ai4t8fkrn2"
+      "executable-evidence:cmd_mxpsfg9dqtg3ysbt"
     ]
   },
   "restoredDurable": {
-    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-SlxHP8/vp03c4-runtime-leskgM/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
-    "sha256": "396792c5e2ed9db56497b49db71d75b1ca3e533de1d9a5d9ff8bd2fc0d31f72d"
+    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-SqoQoC/vp03c4-runtime-VkUiLb/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
+    "sha256": "62a824b577cbef3058898beb3ea2ebb19f3e7a2d3cb7b04829e4002dffa65c04"
   },
   "initialCompletionOutcomeKind": "not_persisted",
   "initialCompletionEffectKind": null,
@@ -136,7 +136,7 @@
     "verification": {
       "verdict": "verified",
       "cause": "executed_check",
-      "receiptId": "executable-evidence:cmd_mxpsd9f9jog68ago"
+      "receiptId": "executable-evidence:cmd_mxpsfnsh8ztjkced"
     }
   },
   "executionStartsDuringRequest": 1,
@@ -147,11 +147,11 @@
   },
   "restoreReceiptsAfterRequest": {
     "arithmetic-behavior": [
-      "executable-evidence:cmd_mxpsd330c91fx6y6",
-      "executable-evidence:cmd_mxpsd9f9jog68ago"
+      "executable-evidence:cmd_mxpsffzl8sbyjnoo",
+      "executable-evidence:cmd_mxpsfnsh8ztjkced"
     ],
     "public-api-contract": [
-      "executable-evidence:cmd_mxpsd3ai4t8fkrn2"
+      "executable-evidence:cmd_mxpsfg9dqtg3ysbt"
     ]
   },
   "completionGateAfterRequest": "[TASK WORK LEDGER] Completion is HELD (hold_parent_completion). The durable ledger still owes work: verified=2 attested=0 outstanding=2 blocked=0. Remaining mandatory work: root; public-api-contract. Do not claim completion. Continue with the smallest real step, or record an explicit authorized disposition.",
@@ -169,8 +169,8 @@
         "currentItem": null,
         "nextStep": "\"arithmetic-behavior\" is not eligible for request_verification in state \"verified\". Inspect the ledger and choose an eligible outstanding item.",
         "evidenceLocations": [
-          "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-SlxHP8/vp03c4-runtime-leskgM/run/subject",
-          "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-SlxHP8/vp03c4-runtime-leskgM/run/home/.cline/data/sessions/vp03c4-restoration.evidence"
+          "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-SqoQoC/vp03c4-runtime-VkUiLb/run/subject",
+          "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-SqoQoC/vp03c4-runtime-VkUiLb/run/home/.cline/data/sessions/vp03c4-restoration.evidence"
         ],
         "projection": {
           "activeObjective": "Establish the two mandatory executable propositions of this subject.",
@@ -194,7 +194,7 @@
         "verification": {
           "verdict": "verified",
           "cause": "executed_check",
-          "receiptId": "executable-evidence:cmd_mxpsd9f9jog68ago"
+          "receiptId": "executable-evidence:cmd_mxpsfnsh8ztjkced"
         }
       },
       "public-api-contract": {
@@ -248,7 +248,7 @@
         "verification": {
           "verdict": "verified",
           "cause": "executed_check",
-          "receiptId": "executable-evidence:cmd_mxpsd9q8kyxqi1su"
+          "receiptId": "executable-evidence:cmd_mxpsfo350jv2kpoy"
         }
       }
     },
@@ -259,12 +259,12 @@
     ],
     "receiptsAfterFreshVerification": {
       "arithmetic-behavior": [
-        "executable-evidence:cmd_mxpsd330c91fx6y6",
-        "executable-evidence:cmd_mxpsd9f9jog68ago"
+        "executable-evidence:cmd_mxpsffzl8sbyjnoo",
+        "executable-evidence:cmd_mxpsfnsh8ztjkced"
       ],
       "public-api-contract": [
-        "executable-evidence:cmd_mxpsd3ai4t8fkrn2",
-        "executable-evidence:cmd_mxpsd9q8kyxqi1su"
+        "executable-evidence:cmd_mxpsfg9dqtg3ysbt",
+        "executable-evidence:cmd_mxpsfo350jv2kpoy"
       ]
     },
     "itemStatesAfterFreshVerification": {
@@ -281,15 +281,15 @@
     },
     "attestedCountBeforeSettlement": 0,
     "inheritedReceiptIds": [
-      "executable-evidence:cmd_mxpsd330c91fx6y6",
-      "executable-evidence:cmd_mxpsd3ai4t8fkrn2",
-      "executable-evidence:cmd_mxpsd9f9jog68ago"
+      "executable-evidence:cmd_mxpsffzl8sbyjnoo",
+      "executable-evidence:cmd_mxpsfg9dqtg3ysbt",
+      "executable-evidence:cmd_mxpsfnsh8ztjkced"
     ],
     "producedReceiptIds": [
-      "executable-evidence:cmd_mxpsd9q8kyxqi1su"
+      "executable-evidence:cmd_mxpsfo350jv2kpoy"
     ],
     "attestationEvidenceRefs": [
-      "command-job:cmd_mxpsd9q8kyxqi1su"
+      "command-job:cmd_mxpsfo350jv2kpoy"
     ],
     "outstandingBeforeSettlement": [
       "root"
@@ -469,7 +469,7 @@
   ],
   "executionStartCount": 3,
   "durableSnapshot": {
-    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-SlxHP8/vp03c4-runtime-leskgM/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
-    "sha256": "60a898b2150079dbdb2945d23e7ab38445ddca80b689d44dd7861d21fa3913be"
+    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-SqoQoC/vp03c4-runtime-VkUiLb/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
+    "sha256": "9e99167ea6e32dce5bddc9d3f4a1ab6153e21abdfa5d57fd517660c8b1cabb65"
   }
 }

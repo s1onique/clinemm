@@ -35,6 +35,15 @@ const APPS_VSCODE = path.resolve(__dirname, "..")
 const REPO_ROOT = path.resolve(APPS_VSCODE, "../..")
 const PHASE_FILE = "src/sdk/__tests__/task-work-ledger.vp03c4.restoration-phase.test.ts"
 const SESSION_ID = "vp03c4-restoration"
+/**
+ * W1 — THE NEW SESSION the valid smaller pack legitimately activates.
+ *
+ * It must NOT be the durable original session: the contraction discriminator is
+ * "a valid smaller approval cannot contract a session that already committed a
+ * larger mandatory population", which is unobservable if the smaller pack is
+ * only ever tried against itself.
+ */
+const SMALLER_SESSION_ID = "vp03c4-contraction-smaller"
 
 /* ------------------------------------------------------------------ *
  * THE FIXTURE SUBJECT (created ONCE, in the shared root)
@@ -186,6 +195,10 @@ function runPhase(options: {
 	 * (`sdkHost.start`); `"seam"` is the previously exercised callback.
 	 */
 	readonly entry?: "seam" | "product-start"
+	/** W1 — a DISTINCT session id, for the new-session smaller-pack arm. */
+	readonly session?: string
+	/** W3 — reopen the completed task's history instead of driving verification. */
+	readonly historyRead?: boolean
 }): PhaseResult {
 	const home = path.join(options.root, "home")
 	fs.mkdirSync(home, { recursive: true })
@@ -214,7 +227,7 @@ function runPhase(options: {
 		CLINEMM_EXPERIMENTAL_SANDBOX: "off",
 		VP03C4_PHASE: options.phase,
 		VP03C4_ROOT: options.root,
-		VP03C4_SESSION: SESSION_ID,
+		VP03C4_SESSION: options.session ?? SESSION_ID,
 		VP03C4_OBSERVATIONS: observationsPath,
 		VP03C4_MUTATION: options.mutation,
 		VP03C4_TRUST: options.trust === false ? "false" : "true",
@@ -319,6 +332,13 @@ function receiptIdsOf(observations: Record<string, unknown>, key: string): strin
 }
 
 const BOTH = ["arithmetic-behavior", "public-api-contract"]
+/**
+ * W1 — the SINGLE identity the valid smaller pack authorizes.
+ *
+ * Declared here because the driver does not import the phase witness's fixture
+ * constants: the identity is the host catalog identity, not a test fixture name.
+ */
+const ARITHMETIC = BOTH[0] as string
 
 /**
  * THE DURABLE OBLIGATION POPULATION, PARSED (defect 4).
@@ -476,6 +496,7 @@ type ArmKind =
 	| "unchanged"
 	| "removed"
 	| "contracted"
+	| "contractionNewSession"
 	| "definition"
 	| "oracle"
 	| "policy"
@@ -538,6 +559,18 @@ interface Arm {
 	 * product resume calls; `"seam"` drives the start-input callback directly.
 	 */
 	readonly entry?: "seam" | "product-start"
+	/** Which phase this arm runs. Defaults to `restore`. */
+	readonly phase?: "produce" | "restore"
+	/** A DISTINCT session id, for a NEW session (never the durable original). */
+	readonly session?: string
+	/**
+	 * W1 — DO NOT reset the durable artifact before this arm.
+	 *
+	 * The chained-recovery arm must resume the SAME session from the durable
+	 * state the refusal ACTUALLY LEFT. Replacing the snapshot there would make
+	 * the recovery observation describe a state the refusal never produced.
+	 */
+	readonly preserveDurable?: boolean
 	/**
 	 * Whether this arm must end up with a restored binding. An arm whose
 	 * expected outcome is "the product refused before provisioning" must NOT be
@@ -582,12 +615,49 @@ const ARMS: readonly Arm[] = [
 		failurePolicy: "expected",
 		requiresBinding: false,
 	},
+	// W1 — THE VALID SMALLER PACK, ACTIVATED IN A SESSION OF ITS OWN.
+	//
+	// The contraction discriminator only means something if the smaller pack is
+	// VALID FOR ITS OWN POPULATION. This arm activates it legitimately in a NEW
+	// session and must reach a real binding carrying its OWN single mandatory
+	// obligation. Without this, "the product would not honour the smaller
+	// approval on the larger session" would be indistinguishable from "the
+	// smaller approval never worked at all".
+	{
+		label: "W1.5-contraction-new-session",
+		mutation: "mandatory-contracted",
+		kind: "contractionNewSession",
+		phase: "produce",
+		session: SMALLER_SESSION_ID,
+		failurePolicy: "none",
+		requiresBinding: true,
+	},
 	{
 		label: "W2.2-mandatory-contracted",
 		mutation: "mandatory-contracted",
 		kind: "contracted",
 		failurePolicy: "either",
 		requiresBinding: false,
+	},
+	// W1 — CHAINED AUTHORIZATION RECOVERY (steps 5-7 of W1).
+	//
+	// Runs IMMEDIATELY after the refusal and deliberately receives NO equivalent
+	// copy of the durable artifact (`preserveDurable`): it resumes the SAME
+	// session from the durable state the refusal ACTUALLY LEFT, with the
+	// ORIGINAL operator authorization restored (`mutation: "none"` rewrites the
+	// full two-predicate approval). Nothing is reset, replaced or recreated
+	// between the refusal and this arm.
+	//
+	// It reuses the INCUMBENT positive-recovery kind, so the same executed
+	// assertions that qualify W3 also qualify the chained path.
+	{
+		label: "W1.6-chained-recovery",
+		mutation: "none",
+		kind: "recovery",
+		preserveDurable: true,
+		recovery: true,
+		failurePolicy: "none",
+		requiresBinding: true,
 	},
 	{
 		label: "W2.3-definition-substituted",
@@ -1033,6 +1103,75 @@ function evaluateArmAuthority(arm: Arm, o: Record<string, unknown>, ctx: DriverC
 }
 
 /**
+ * W1 — THE VALID SMALLER PACK, ACTIVATED IN A SESSION OF ITS OWN.
+ *
+ * The contraction discriminator only means something if the smaller pack is
+ * VALID FOR ITS OWN POPULATION. This arm activates it legitimately in a NEW
+ * session and must reach a real binding carrying its OWN single mandatory
+ * executable obligation. Without this arm, "the product would not honour the
+ * smaller approval on the larger session" would be indistinguishable from "the
+ * smaller approval never worked at all".
+ */
+function evaluateSmallerPackNewSession(arm: Arm, result: PhaseResult, ctx: DriverContext): Assertion[] {
+	const out: Assertion[] = []
+	const push = makePush(out)
+	const o = asRecord(result.observations)
+	const prefix = arm.label
+
+	push(`${prefix}/observation-complete`, result.observations !== null, {
+		captured: result.observations !== null,
+	})
+	push(`${prefix}/process-succeeded`, result.exitCode === 0, {
+		exitCode: result.exitCode,
+		signal: result.signal,
+		stdoutTail: result.stdoutTail,
+	})
+	push(`${prefix}/source-identity-is-the-driver-subject`, o.sourceHead === ctx.sourceHead, {
+		reported: o.sourceHead ?? null,
+		driver: ctx.sourceHead,
+	})
+	push(`${prefix}/phase-identity`, o.phase === "produce" && o.mutation === arm.mutation, {
+		phase: o.phase ?? null,
+		mutation: o.mutation ?? null,
+	})
+	push(`${prefix}/session-is-not-the-durable-original`, o.sessionId !== SESSION_ID, {
+		sessionId: o.sessionId ?? null,
+		durableOriginal: SESSION_ID,
+	})
+	// NO PRODUCT REFUSAL: this is a LEGITIMATE activation, not a control.
+	push(`${prefix}/no-product-refusal`, "failure" in o && o.failure === null, o.failure ?? null)
+
+	// THE THREE POPULATIONS AGREE — read from what the arm itself recorded.
+	const selection = asArray(o.operatorSelection).map(String)
+	push(`${prefix}/operator-selection-is-the-smaller-population`, sortedEqual(selection, [ARITHMETIC]), {
+		selection,
+	})
+	const store = asRecord(o.operatorStore)
+	push(
+		`${prefix}/pack-and-approved-are-the-smaller-population`,
+		sortedEqual(asArray(store.packPredicates), [ARITHMETIC]) && sortedEqual(asArray(store.approvedPredicates), [ARITHMETIC]),
+		{
+			pack: store.packPredicates ?? null,
+			approved: store.approvedPredicates ?? null,
+		},
+	)
+
+	// THE ACTIVATION ITSELF SUCCEEDED, with its OWN obligation population.
+	push(`${prefix}/binding-attached`, o.bindingAttached === true, o.bindingAttached ?? null)
+	push(
+		`${prefix}/activated-its-own-mandatory-obligation`,
+		sortedEqual(asArray(o.mandatoryExecutable), [ARITHMETIC]),
+		asArray(o.mandatoryExecutable),
+	)
+	push(
+		`${prefix}/genuine-execution-produced-a-receipt`,
+		receiptIdsOf(o, "producerReceipts").length >= 1,
+		receiptIdsOf(o, "producerReceipts"),
+	)
+	return out
+}
+
+/**
  * THE NEGATIVE CONTROL (compact, using the SAME gate functions).
  *
  * An incomplete observation must not be able to produce a passing gate. Three
@@ -1219,19 +1358,31 @@ function main(): number {
 	for (const arm of ARMS) {
 		// EVERY arm starts from an EQUIVALENT copy of the producer's durable
 		// state, in its OWN fresh process: no arm can contaminate the next.
-		restoreArtifactFrom(SNAPSHOT_ROOT, RUN_ROOT)
+		//
+		// EXCEPT the chained-recovery arm. It must resume the durable state the
+		// preceding refusal ACTUALLY LEFT: W1 forbids resetting the runtime home,
+		// replacing the durable snapshot or recreating the session between the
+		// refusal and the recovery, so its observation describes the real
+		// post-refusal state rather than a fresh copy of it.
+		if (arm.preserveDurable !== true) {
+			restoreArtifactFrom(SNAPSHOT_ROOT, RUN_ROOT)
+		}
+		const phase = arm.phase ?? "restore"
 		const result = runPhase({
-			phase: "restore",
+			phase,
 			root: RUN_ROOT,
 			mutation: arm.mutation,
 			label: arm.label,
+			session: arm.session,
 			trust: arm.trust,
 			workspaceMode: arm.workspaceMode,
 			recovery: arm.recovery,
 			entry: arm.entry,
 		})
 		armRuns.push({ arm, result })
-		assertions.push(...evaluateRestorerArm(arm, result, ctx))
+		assertions.push(
+			...(phase === "produce" ? evaluateSmallerPackNewSession(arm, result, ctx) : evaluateRestorerArm(arm, result, ctx)),
+		)
 	}
 
 	/* ---------------- REPORT ---------------- */

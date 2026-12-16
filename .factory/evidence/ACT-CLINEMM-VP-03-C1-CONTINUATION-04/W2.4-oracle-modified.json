@@ -1,16 +1,16 @@
 {
   "phase": "restore",
   "mutation": "oracle-modified",
-  "pid": 45285,
-  "sourceHead": "8515be272a6654955e6231adb19f5e09f2e2eb55",
+  "pid": 57808,
+  "sourceHead": "910c289f657b1dba3b6652351358f0b990622bb0",
   "sessionId": "vp03c4-restoration",
-  "workspaceRoot": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-SlxHP8/vp03c4-runtime-leskgM/run/subject",
+  "workspaceRoot": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-SqoQoC/vp03c4-runtime-VkUiLb/run/subject",
   "trust": true,
   "workspaceMode": "available",
   "failure": "TWLOperatorPackProvisioningError: [twl-operator-pack-provisioning] the operator-authorized verification pack cannot be provisioned for this activation: oracle_digest_mismatch: the oracle \"verification/arithmetic.test.ts\" of \"arithmetic-behavior\" is not the authorized oracle bytes (authorized 198dacd0dfeae5c469d6503695e230e6c0eef21b244b687d12c9d5991884b516, found b1dd0efcade9b8333af21b3ca015b5723e7e72d76dbf3cdac64234d911f85cbe), so a pack approval cannot authorize newly discovered oracle content",
   "operatorStore": {
     "mutation": "oracle-modified",
-    "store": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-SlxHP8/vp03c4-runtime-leskgM/run/operator-store/authorizations.json",
+    "store": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-SqoQoC/vp03c4-runtime-VkUiLb/run/operator-store/authorizations.json",
     "approvedOracleDigest": "198dacd0dfeae5c469d6503695e230e6c0eef21b244b687d12c9d5991884b516",
     "currentOracleDigest": "b1dd0efcade9b8333af21b3ca015b5723e7e72d76dbf3cdac64234d911f85cbe"
   },
@@ -29,8 +29,8 @@
   "executionStarts": [],
   "executionStartCount": 0,
   "durableSnapshot": {
-    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-SlxHP8/vp03c4-runtime-leskgM/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
-    "sha256": "396792c5e2ed9db56497b49db71d75b1ca3e533de1d9a5d9ff8bd2fc0d31f72d"
+    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-SqoQoC/vp03c4-runtime-VkUiLb/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
+    "sha256": "62a824b577cbef3058898beb3ea2ebb19f3e7a2d3cb7b04829e4002dffa65c04"
   },
   "bindingAttached": false,
   "restored": null,

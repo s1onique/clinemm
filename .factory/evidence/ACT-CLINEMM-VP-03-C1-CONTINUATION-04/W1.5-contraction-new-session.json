@@ -1,0 +1,142 @@
+{
+  "phase": "produce",
+  "mutation": "mandatory-contracted",
+  "pid": 56464,
+  "sourceHead": "910c289f657b1dba3b6652351358f0b990622bb0",
+  "sessionId": "vp03c4-contraction-smaller",
+  "workspaceRoot": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-SqoQoC/vp03c4-runtime-VkUiLb/run/subject",
+  "trust": true,
+  "workspaceMode": "available",
+  "failure": null,
+  "operatorStore": {
+    "mutation": "mandatory-contracted",
+    "authorizations": 1,
+    "packPredicates": [
+      "arithmetic-behavior"
+    ],
+    "approvedPredicates": [
+      "arithmetic-behavior"
+    ],
+    "store": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-SqoQoC/vp03c4-runtime-VkUiLb/run/operator-store/authorizations.json"
+  },
+  "operatorSelection": [
+    "arithmetic-behavior"
+  ],
+  "entry": "seam",
+  "seamEquivalence": {
+    "entry": "seam",
+    "productStartAvailable": true,
+    "identicalSeamFunction": true,
+    "seamName": "prepareStartSessionInput",
+    "hostSeamName": "prepareStartSessionInput"
+  },
+  "bindingAttached": true,
+  "restored": false,
+  "mandatoryExecutable": [
+    "arithmetic-behavior"
+  ],
+  "itemStates": {
+    "root": "in_progress",
+    "arithmetic-behavior": "pending"
+  },
+  "historicalReceipts": {},
+  "qualificationRequirement": "executable_qualification_required",
+  "producerVerification": {
+    "arithmetic-behavior": {
+      "ok": true,
+      "operation": "request_verification",
+      "disposition": "committed",
+      "revision": 4,
+      "engineeringRevision": 4,
+      "effect": {
+        "kind": "persist_snapshot",
+        "revision": 4,
+        "transitionId": "vp03c4-contraction-smaller:4:consume_verification"
+      },
+      "projection": {
+        "activeObjective": "Establish the two mandatory executable propositions of this subject.",
+        "activeObjectiveChars": 68,
+        "activeObjectiveTruncated": false,
+        "verifiedCount": 1,
+        "attestedCount": 0,
+        "outstandingCount": 1,
+        "blockedCount": 0,
+        "completionPolicy": "semantic_attestation_authorized",
+        "currentItem": null,
+        "currentCheckpoint": null,
+        "suspended": false,
+        "terminal": null,
+        "mandatoryOutstanding": [
+          "root"
+        ],
+        "mandatoryOutstandingCount": 1
+      },
+      "settlementBefore": {
+        "activeObjective": "Establish the two mandatory executable propositions of this subject.",
+        "activeObjectiveChars": 68,
+        "activeObjectiveTruncated": false,
+        "verifiedCount": 0,
+        "attestedCount": 0,
+        "outstandingCount": 2,
+        "blockedCount": 0,
+        "completionPolicy": "semantic_attestation_authorized",
+        "currentItem": null,
+        "currentCheckpoint": null,
+        "suspended": false,
+        "terminal": null,
+        "mandatoryOutstanding": [
+          "root",
+          "arithmetic-behavior"
+        ],
+        "mandatoryOutstandingCount": 2
+      },
+      "verification": {
+        "verdict": "verified",
+        "cause": "executed_check",
+        "receiptId": "executable-evidence:cmd_mxpsftag3no19pys"
+      }
+    }
+  },
+  "producerReceipts": {
+    "arithmetic-behavior": [
+      "executable-evidence:cmd_mxpsftag3no19pys"
+    ]
+  },
+  "producerItemStates": {
+    "root": "in_progress",
+    "arithmetic-behavior": "verified"
+  },
+  "producerCompletionGate": "[TASK WORK LEDGER] Completion is HELD (hold_parent_completion). The durable ledger still owes work: verified=1 attested=0 outstanding=1 blocked=0. Remaining mandatory work: root. Every remaining obligation is SEMANTIC and the effective policy authorizes semantic attestation: use `task_work_ledger` with operation \"attest_completion\", a bounded completion account and the evidence references that actually support it. Do not demand a host verifier for a semantic claim. Do not claim completion. Continue with the smallest real step, or record an explicit authorized disposition.",
+  "executionStarts": [
+    {
+      "ordinal": 1,
+      "executable": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+      "argv": [
+        "test",
+        "./verification/arithmetic.test.ts"
+      ],
+      "shell": null,
+      "ownerSessionId": null
+    },
+    {
+      "ordinal": 2,
+      "executable": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+      "argv": [
+        "test",
+        "./verification/arithmetic.test.ts"
+      ],
+      "shell": null,
+      "ownerSessionId": null
+    }
+  ],
+  "executionStartCount": 2,
+  "durableSnapshot": {
+    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-SqoQoC/vp03c4-runtime-VkUiLb/run/home/.cline/data/sessions/vp03c4-contraction-smaller.work-ledger.json",
+    "sha256": "d453539737891fd5519a120c4f84ac463ca978a3e6afc11e4b234d4b6e4e819c"
+  },
+  "executionStartsDuringRequest": 0,
+  "qualificationStartsDuringGate": 0,
+  "completionAuthorizedAfterGate": false,
+  "qualifiedCompletionAuthorized": false,
+  "completionOutcomeKind": null
+}

@@ -1,14 +1,16 @@
 ACT-CLINEMM-VP-03-C1-CONTINUATION-04 — fresh-process restoration matrix
 subject HEAD=45298f6b5e77f2bf63f0a414721331934312330b TREE=139a9205ea1f46a73c92cc513d65b884cab79604
-session=vp03c4-restoration producerPid=43149 producerExit=0
-producer receipts=executable-evidence:cmd_mxpsd330c91fx6y6,executable-evidence:cmd_mxpsd3ai4t8fkrn2
-source HEAD=8515be272a6654955e6231adb19f5e09f2e2eb55 (driver + every phase must agree)
+session=vp03c4-restoration producerPid=54224 producerExit=0
+producer receipts=executable-evidence:cmd_mxpsffzl8sbyjnoo,executable-evidence:cmd_mxpsfg9dqtg3ysbt
+source HEAD=910c289f657b1dba3b6652351358f0b990622bb0 (driver + every phase must agree)
 
 arm                              exit  attached  mandatory                                      execTarget  authorized
 W1.3-unchanged                   0     true      ["arithmetic-behavior","public-api-contract"]  1           true
 W1.4-ordinary-resume             0     true      ["arithmetic-behavior","public-api-contract"]  1           true
 W2.1-authorization-removed       0     false     []                                             0           false
+W1.5-contraction-new-session     0     true      ["arithmetic-behavior"]                        0           false
 W2.2-mandatory-contracted        0     false     []                                             0           false
+W1.6-chained-recovery            0     true      ["arithmetic-behavior","public-api-contract"]  1           true
 W2.3-definition-substituted      0     false     []                                             0           false
 W2.4-oracle-modified             0     false     []                                             0           false
 W2.5-policy-modified             0     false     []                                             0           false
@@ -113,6 +115,17 @@ PASS  W2.1-authorization-removed/mandatory-verification-cardinality
 PASS  W2.1-authorization-removed/execution-cardinality-decomposed  
 PASS  W2.1-authorization-removed/zero-execution-without-binding  
 PASS  W2.1-authorization-removed/no-new-qualified-completion  
+PASS  W1.5-contraction-new-session/observation-complete  
+PASS  W1.5-contraction-new-session/process-succeeded  
+PASS  W1.5-contraction-new-session/source-identity-is-the-driver-subject  
+PASS  W1.5-contraction-new-session/phase-identity  
+PASS  W1.5-contraction-new-session/session-is-not-the-durable-original  
+PASS  W1.5-contraction-new-session/no-product-refusal  
+PASS  W1.5-contraction-new-session/operator-selection-is-the-smaller-population  
+PASS  W1.5-contraction-new-session/pack-and-approved-are-the-smaller-population  
+PASS  W1.5-contraction-new-session/binding-attached  
+PASS  W1.5-contraction-new-session/activated-its-own-mandatory-obligation  
+PASS  W1.5-contraction-new-session/genuine-execution-produced-a-receipt  
 PASS  W2.2-mandatory-contracted/observation-complete  
 PASS  W2.2-mandatory-contracted/process-succeeded  
 PASS  W2.2-mandatory-contracted/source-identity-is-the-driver-subject  
@@ -133,6 +146,35 @@ PASS  W2.2-mandatory-contracted/execution-cardinality-decomposed
 PASS  W2.2-mandatory-contracted/zero-execution-without-binding  
 PASS  W2.2-mandatory-contracted/no-silent-contraction-of-the-restored-session  
 PASS  W2.2-mandatory-contracted/no-new-qualified-completion  
+PASS  W1.6-chained-recovery/observation-complete  
+PASS  W1.6-chained-recovery/process-succeeded  
+PASS  W1.6-chained-recovery/source-identity-is-the-driver-subject  
+PASS  W1.6-chained-recovery/genuine-process-boundary  
+PASS  W1.6-chained-recovery/phase-identity  
+PASS  W1.6-chained-recovery/production-entry-is-the-declared-one  
+PASS  W1.6-chained-recovery/entry-shares-the-product-start-seam  
+PASS  W1.6-chained-recovery/no-product-refusal-expected  
+PASS  W1.6-chained-recovery/binding-outcome-measured  
+PASS  W1.6-chained-recovery/binding-present-as-required  
+PASS  W1.6-chained-recovery/durable-observation-captured  
+PASS  W1.6-chained-recovery/durable-snapshot-parseable  
+PASS  W1.6-chained-recovery/durable-mandatory-set-conserved  
+PASS  W1.6-chained-recovery/durable-definitions-conserved  
+PASS  W1.6-chained-recovery/execution-cardinality-measured  
+PASS  W1.6-chained-recovery/mandatory-verification-cardinality  
+PASS  W1.6-chained-recovery/execution-cardinality-decomposed  
+PASS  W1.6-chained-recovery/restored-mandatory-set-is-the-original  
+PASS  W1.6-chained-recovery/historical-receipts-conserved  
+PASS  W1.6-chained-recovery/no-completion-from-restored-historical-state  
+PASS  W1.6-chained-recovery/completion-gate-decision-recorded  
+PASS  W1.6-chained-recovery/recovery-attempted  
+PASS  W1.6-chained-recovery/recovery-fresh-verification-per-predicate  
+PASS  W1.6-chained-recovery/recovery-both-predicates-verified  
+PASS  W1.6-chained-recovery/recovery-obtained-genuine-new-receipts  
+PASS  W1.6-chained-recovery/semantic-root-settled  
+PASS  W1.6-chained-recovery/qualified-completion-authorized  
+PASS  W1.6-chained-recovery/completion-effect-is-authorize-parent-completion  
+PASS  W1.6-chained-recovery/completion-gate-released  
 PASS  W2.3-definition-substituted/observation-complete  
 PASS  W2.3-definition-substituted/process-succeeded  
 PASS  W2.3-definition-substituted/source-identity-is-the-driver-subject  
@@ -263,5 +305,5 @@ PASS  W3-legitimate-recovery/qualified-completion-authorized
 PASS  W3-legitimate-recovery/completion-effect-is-authorize-parent-completion  
 PASS  W3-legitimate-recovery/completion-gate-released  
 
-ASSERTIONS: 246/246 passed
+ASSERTIONS: 286/286 passed
 GATE: PASS
