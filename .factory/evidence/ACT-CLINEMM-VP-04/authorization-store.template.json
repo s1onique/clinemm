@@ -1,0 +1,112 @@
+{
+	"schemaVersion": 1,
+	"authorizations": [
+		{
+			"workspaceScope": "<ABSOLUTE PATH of the authorized Keycloak checkout>",
+			"pack": {
+				"schemaVersion": 1,
+				"packId": "keycloak-round-c",
+				"packVersion": "1.0.0",
+				"predicates": [
+					{
+						"id": "keycloak-java-test-population-executed",
+						"description": "THE EFFECTIVE PRODUCTION IMAGE BUILD EXECUTES THE COMMITTED JAVA TEST POPULATION OF EVERY MODULE IT COMPILES. Round C finding R7 (Java tests skipped).",
+						"requiredAssurance": "LOCAL_ENGINEERING_CHECK",
+						"applicability": {
+							"artifacts": ["Dockerfile.do", "verification/java-test-population.oracle.ts"]
+						},
+						"execution": {
+							"runtime": "bun",
+							"argv": ["run", "verification/java-test-population.oracle.ts"],
+							"cwdRelative": "",
+							"executionDeadlineMs": 120000
+						},
+						"successCriterion": "exit_status_zero",
+						"oracleRelativePath": "verification/java-test-population.oracle.ts",
+						"verificationPolicyFiles": ["verification/java-test-population.oracle.ts", "Dockerfile.do"],
+						"relevantPaths": ["Dockerfile.do", "phone-providers", "russian-providers"]
+					},
+					{
+						"id": "keycloak-bootstrap-admin-credential-absent",
+						"description": "NO EFFECTIVE DEPLOYMENT INPUT OF THIS REPOSITORY CARRIES A LITERAL BOOTSTRAP ADMINISTRATOR CREDENTIAL; THE ADMINISTRATOR SECRET IS SUPPLIED AS AN EXTERNAL REFERENCE. Round C finding R8 (Bootstrap administrator configuration).",
+						"requiredAssurance": "LOCAL_ENGINEERING_CHECK",
+						"applicability": {
+							"artifacts": [".helm/do/values.yaml", "verification/bootstrap-admin-credential.oracle.ts"]
+						},
+						"execution": {
+							"runtime": "bun",
+							"argv": ["run", "verification/bootstrap-admin-credential.oracle.ts"],
+							"cwdRelative": "",
+							"executionDeadlineMs": 120000
+						},
+						"successCriterion": "exit_status_zero",
+						"oracleRelativePath": "verification/bootstrap-admin-credential.oracle.ts",
+						"verificationPolicyFiles": [
+							"verification/bootstrap-admin-credential.oracle.ts",
+							".helm/do/values.yaml",
+							".helm/roz/values.yaml",
+							"docker-compose.local.yml",
+							"docker-compose.do.local.yml"
+						],
+						"relevantPaths": [
+							".helm/do/values.yaml",
+							".helm/roz/values.yaml",
+							"docker-compose.local.yml",
+							"docker-compose.do.local.yml"
+						]
+					}
+				]
+			},
+			"predicates": [
+				{
+					"id": "keycloak-java-test-population-executed",
+					"definitionDigest": "36a0e83e438bcaccbc54735c90a325a6f6dae8ddad726c01bd4b93179174faf7",
+					"oracle": {
+						"relativePath": "verification/java-test-population.oracle.ts",
+						"digest": "140b7c46d1639ce0812e327c6611ac47f4e9d00936e66433aecde3358afe47fe"
+					},
+					"verificationPolicyFiles": [
+						{
+							"relativePath": "verification/java-test-population.oracle.ts",
+							"digest": "140b7c46d1639ce0812e327c6611ac47f4e9d00936e66433aecde3358afe47fe"
+						},
+						{
+							"relativePath": "Dockerfile.do",
+							"digest": "b2beba6d4d6a336a9d75f059f7a9797b5a7ff9efe8c8bbd564b5afb3407ae7cb"
+						}
+					]
+				},
+				{
+					"id": "keycloak-bootstrap-admin-credential-absent",
+					"definitionDigest": "3713b84c1c4554e7dcf59498d19131bea919c74ab70509b82e29ce0d66728146",
+					"oracle": {
+						"relativePath": "verification/bootstrap-admin-credential.oracle.ts",
+						"digest": "811e4ddb755eb3163a6245d62effe3aa68ddcaeba8e13af88880dce06439da3e"
+					},
+					"verificationPolicyFiles": [
+						{
+							"relativePath": "verification/bootstrap-admin-credential.oracle.ts",
+							"digest": "811e4ddb755eb3163a6245d62effe3aa68ddcaeba8e13af88880dce06439da3e"
+						},
+						{
+							"relativePath": ".helm/do/values.yaml",
+							"digest": "b24325ad9090f49633ead4f9e7998c10d96fafb649b9cf86b68efbf44f25ce6d"
+						},
+						{
+							"relativePath": ".helm/roz/values.yaml",
+							"digest": "6f9af768c45e74cee446f6dd83110e826e869bb683443ed837d5316b9f4731f4"
+						},
+						{
+							"relativePath": "docker-compose.local.yml",
+							"digest": "f2efad7e994cf8514d06368ab2f487480940d281df1877bc135c984e1833f44d"
+						},
+						{
+							"relativePath": "docker-compose.do.local.yml",
+							"digest": "03ab5f5a4a519e8b1da9a600a5d318f2f73187eaf229fa1cf0ee07d31fb07b2e"
+						}
+					]
+				}
+			]
+		}
+	]
+}

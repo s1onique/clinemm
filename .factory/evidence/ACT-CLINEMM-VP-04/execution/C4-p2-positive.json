@@ -1,0 +1,56 @@
+{
+  "oracle": "keycloak-bootstrap-admin-credential-absent",
+  "deploymentInputsScanned": 9,
+  "administratorEntries": [
+    {
+      "file": ".helm/do/values.yaml",
+      "line": 116,
+      "key": "KC_BOOTSTRAP_ADMIN_USERNAME",
+      "valueClass": "external_reference"
+    },
+    {
+      "file": ".helm/do/values.yaml",
+      "line": 117,
+      "key": "KC_BOOTSTRAP_ADMIN_PASSWORD",
+      "valueClass": "external_reference"
+    },
+    {
+      "file": ".helm/roz/values.yaml",
+      "line": 185,
+      "key": "KC_BOOTSTRAP_ADMIN_USERNAME",
+      "valueClass": "external_reference"
+    },
+    {
+      "file": ".helm/roz/values.yaml",
+      "line": 186,
+      "key": "KC_BOOTSTRAP_ADMIN_PASSWORD",
+      "valueClass": "external_reference"
+    },
+    {
+      "file": "docker-compose.do.local.yml",
+      "line": 30,
+      "key": "KC_BOOTSTRAP_ADMIN_USERNAME",
+      "valueClass": "external_reference"
+    },
+    {
+      "file": "docker-compose.do.local.yml",
+      "line": 31,
+      "key": "KC_BOOTSTRAP_ADMIN_PASSWORD",
+      "valueClass": "external_reference"
+    },
+    {
+      "file": "docker-compose.local.yml",
+      "line": 40,
+      "key": "KC_BOOTSTRAP_ADMIN_USERNAME",
+      "valueClass": "external_reference"
+    },
+    {
+      "file": "docker-compose.local.yml",
+      "line": 41,
+      "key": "KC_BOOTSTRAP_ADMIN_PASSWORD",
+      "valueClass": "external_reference"
+    }
+  ],
+  "literalCredentialEntries": 0,
+  "verdict": "SATISFIED"
+}

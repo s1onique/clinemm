@@ -1,0 +1,90 @@
+{
+  "subject": "/tmp/vp04/keycloak-subject",
+  "pack": {
+    "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-04/keycloak-round-c.verification-pack.json",
+    "sha256": "b5c37a28dca09b8074735c1beefd560049426beaa941d4285d05a3420c0e986e",
+    "packId": "keycloak-round-c",
+    "packVersion": "1.0.0"
+  },
+  "stageFailures": 0,
+  "results": {
+    "01-external-pack-schema": {
+      "ok": true,
+      "detail": {
+        "packIds": [
+          "keycloak-round-c"
+        ],
+        "identities": [
+          "keycloak-java-test-population-executed",
+          "keycloak-bootstrap-admin-credential-absent"
+        ]
+      }
+    },
+    "02-definition-identities": {
+      "ok": true,
+      "detail": {
+        "digests": [
+          {
+            "id": "keycloak-java-test-population-executed",
+            "definitionDigest": "36a0e83e438bcaccbc54735c90a325a6f6dae8ddad726c01bd4b93179174faf7"
+          },
+          {
+            "id": "keycloak-bootstrap-admin-credential-absent",
+            "definitionDigest": "3713b84c1c4554e7dcf59498d19131bea919c74ab70509b82e29ce0d66728146"
+          }
+        ]
+      }
+    },
+    "03-operator-authorization-admitted": {
+      "ok": true,
+      "detail": {
+        "kind": "authorized",
+        "workspaceScope": "/tmp/vp04/keycloak-subject",
+        "authorizedIdentities": [
+          "keycloak-java-test-population-executed",
+          "keycloak-bootstrap-admin-credential-absent"
+        ]
+      }
+    },
+    "04-negative-control-oracle-digest": {
+      "ok": true,
+      "detail": {
+        "kind": "refused",
+        "reason": "oracle_digest_mismatch"
+      }
+    },
+    "05-negative-control-store-containment": {
+      "ok": true,
+      "detail": {
+        "kind": "refused",
+        "reason": "store_inside_workspace"
+      }
+    },
+    "06-execute-keycloak-java-test-population-executed": {
+      "ok": true,
+      "detail": {
+        "runtime": "bun",
+        "argv": [
+          "run",
+          "verification/java-test-population.oracle.ts"
+        ],
+        "exitCode": 1,
+        "verdict": "NOT_SATISFIED",
+        "satisfied": false
+      }
+    },
+    "06-execute-keycloak-bootstrap-admin-credential-absent": {
+      "ok": true,
+      "detail": {
+        "runtime": "bun",
+        "argv": [
+          "run",
+          "verification/bootstrap-admin-credential.oracle.ts"
+        ],
+        "exitCode": 1,
+        "verdict": "NOT_SATISFIED",
+        "satisfied": false
+      }
+    }
+  }
+}

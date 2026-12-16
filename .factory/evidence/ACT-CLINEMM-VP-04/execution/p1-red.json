@@ -1,0 +1,25 @@
+{
+  "oracle": "keycloak-java-test-population-executed",
+  "buildDefinition": "Dockerfile.do",
+  "compiledModules": [
+    "phone-providers",
+    "russian-providers"
+  ],
+  "effectiveInvocations": 2,
+  "testPopulation": {
+    "phone-providers": 37,
+    "russian-providers": 4
+  },
+  "totalTestSources": 41,
+  "failures": [
+    {
+      "moduleDir": "phone-providers",
+      "reason": "all 1 effective invocation(s) remove the test phase (-DskipTests)"
+    },
+    {
+      "moduleDir": "russian-providers",
+      "reason": "all 1 effective invocation(s) remove the test phase (-DskipTests)"
+    }
+  ],
+  "verdict": "NOT_SATISFIED"
+}

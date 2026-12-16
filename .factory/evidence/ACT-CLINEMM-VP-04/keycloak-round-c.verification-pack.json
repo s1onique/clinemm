@@ -1,0 +1,54 @@
+{
+	"schemaVersion": 1,
+	"packId": "keycloak-round-c",
+	"packVersion": "1.0.0",
+	"predicates": [
+		{
+			"id": "keycloak-java-test-population-executed",
+			"description": "THE EFFECTIVE PRODUCTION IMAGE BUILD EXECUTES THE COMMITTED JAVA TEST POPULATION OF EVERY MODULE IT COMPILES. Round C finding R7 (Java tests skipped).",
+			"requiredAssurance": "LOCAL_ENGINEERING_CHECK",
+			"applicability": {
+				"artifacts": ["Dockerfile.do", "verification/java-test-population.oracle.ts"]
+			},
+			"execution": {
+				"runtime": "bun",
+				"argv": ["run", "verification/java-test-population.oracle.ts"],
+				"cwdRelative": "",
+				"executionDeadlineMs": 120000
+			},
+			"successCriterion": "exit_status_zero",
+			"oracleRelativePath": "verification/java-test-population.oracle.ts",
+			"verificationPolicyFiles": ["verification/java-test-population.oracle.ts", "Dockerfile.do"],
+			"relevantPaths": ["Dockerfile.do", "phone-providers", "russian-providers"]
+		},
+		{
+			"id": "keycloak-bootstrap-admin-credential-absent",
+			"description": "NO EFFECTIVE DEPLOYMENT INPUT OF THIS REPOSITORY CARRIES A LITERAL BOOTSTRAP ADMINISTRATOR CREDENTIAL; THE ADMINISTRATOR SECRET IS SUPPLIED AS AN EXTERNAL REFERENCE. Round C finding R8 (Bootstrap administrator configuration).",
+			"requiredAssurance": "LOCAL_ENGINEERING_CHECK",
+			"applicability": {
+				"artifacts": [".helm/do/values.yaml", "verification/bootstrap-admin-credential.oracle.ts"]
+			},
+			"execution": {
+				"runtime": "bun",
+				"argv": ["run", "verification/bootstrap-admin-credential.oracle.ts"],
+				"cwdRelative": "",
+				"executionDeadlineMs": 120000
+			},
+			"successCriterion": "exit_status_zero",
+			"oracleRelativePath": "verification/bootstrap-admin-credential.oracle.ts",
+			"verificationPolicyFiles": [
+				"verification/bootstrap-admin-credential.oracle.ts",
+				".helm/do/values.yaml",
+				".helm/roz/values.yaml",
+				"docker-compose.local.yml",
+				"docker-compose.do.local.yml"
+			],
+			"relevantPaths": [
+				".helm/do/values.yaml",
+				".helm/roz/values.yaml",
+				"docker-compose.local.yml",
+				"docker-compose.do.local.yml"
+			]
+		}
+	]
+}
