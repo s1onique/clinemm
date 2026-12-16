@@ -1,0 +1,26 @@
+{
+  "evidence_classification": "REAL where stated; NOT_EXECUTED where stated (no defect manufactured)",
+  "RED01_PARSE_FAILURE_ACCEPTED": {
+    "status": "REPRODUCED_ON_REAL_COMMITTED_FIXTURES",
+    "detail": "Every committed m01-m10 fixture was structurally malformed (its RenewalDecisionFacts interface was split by an inserted function), so lsc generated a model whose facts datatype lacked classification/budgetExhausted/withinGrace. Real Dafny 4.11.0 returned EXIT=2 with \"29 resolution/type errors detected\" for ALL TEN. The incumbent predicate (vtk-qualify.ts:729 \"if (r.status !== 0 || p.errors !== 0) return EXPECTED_REJECTION_OBSERVED\") therefore qualified ten FRONTEND failures as semantic counterexamples.",
+    "consequence": "the predecessor claim of 13 relevant proof failures was in fact 10 resolution failures + 3 genuine budget proof failures"
+  },
+  "RED02_FAILED_AUDIT_ACCEPTED": {
+    "status": "REPRODUCED_BY_EXECUTED_TOOL_CONTROL",
+    "detail": "checkAssumptions never read the auditor exit status, and a measured Dafny 4.11 audit with an unapproved assume exits ZERO while printing \"Dafny auditor completed with 1 findings\". A failed audit invocation (exit 1, no completion line) therefore passed the incumbent text-only predicate."
+  },
+  "RED03_EMPTY_CAMPAIGN_ACCEPTED": {
+    "status": "REPRODUCED_BY_INSPECTION_OF_THE_INCUMBENT_PREDICATE",
+    "detail": "assertCampaignSettled([]) filtered an empty array to an empty unsettled list and threw nothing.",
+    "correction": "the corrected predicate rejects an empty population explicitly"
+  },
+  "RED04_INCOMPLETE_INTEGRITY_POPULATION": {
+    "status": "REPRODUCED",
+    "detail": "INTEGRITY_CHALLENGES declares 11 families; the incumbent runIntegrityChallenges executed 7 (missing CONTRADICTORY_PRECONDITION, STALE_MODEL, INVALID_NUMERIC_DOMAIN_FIXTURE, PANEL_SOURCE_SUBSTITUTION).",
+    "correction": "all 11 are now executed and the executed set is asserted equal to the declared set"
+  },
+  "RED05_ACCESSOR_EVALUATION_DIFFERENCE": {
+    "status": "NOT_EXECUTED",
+    "detail": "the accessor-vs-oracle evaluation-order witness was NOT executed in this ACT; the production normalization evaluation domain therefore remains UNRESOLVED, not disproved."
+  }
+}

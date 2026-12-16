@@ -1,0 +1,23 @@
+{
+  "BASE_PROOF_QUALIFICATION": "PASS (exit 0)",
+  "EXECUTABLE_QUALIFICATION": "PASS",
+  "ADVERSARIAL_QUALIFICATION": "PASS (exit 0)",
+  "populations": {
+    "budget_differential": "504/504 (504 unique keys)",
+    "classification_differential": "32/32 (32 unique keys)",
+    "decision_differential": "40/40 (40 unique keys)",
+    "composition_differential": "256/256 (256 unique keys)",
+    "ordinary_record_decision_conservation": "9000 comparisons, 0 mismatches",
+    "ordinary_record_classification_conservation": "9000 (same conservation witness)",
+    "semantic_mutations": "13 relevant proof failures + 1 expected acceptance",
+    "integrity_families": "11 executed, 11 correctly rejected",
+    "normalization_mutants": "3 executed, 3 rejected, 0 not rejected"
+  },
+  "formal_verification": {
+    "renewalBudget_ensures": "1 verified, 0 errors, 0 timeouts",
+    "classifyRenewalProgressCore_ensures": "1 verified, 0 errors",
+    "decideRenewalCore_ensures": "1 verified, 0 errors"
+  },
+  "assumption_audit": "dafny audit completed with 0 findings on both models; supplementary source scan clean",
+  "full_receipt_authorization": "FINAL_COMPOSED_QUALIFICATION PASS in adversarial mode (adversarial_settled=true)"
+}

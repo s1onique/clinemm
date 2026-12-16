@@ -1,0 +1,20 @@
+{
+  "declaration_closure_bound": true,
+  "closure_members": [
+    "ProgressSensitiveRenewalPolicy",
+    "TWLProgressClassification",
+    "TWLRenewalDecision",
+    "RenewalProgressFacts",
+    "RenewalDecisionFacts"
+  ],
+  "closure_method": "semantic-shape comparison (sorted identifier + string-literal multiset) of every export type/interface shared between production and overlay; formatting, comments and ;-vs-newline separators normalised away, substituted members still detected",
+  "source_substitution_rejected": true,
+  "stale_model_rejected": true,
+  "generated_body_substitution_rejected": true,
+  "frozen_contracts_conserved": true,
+  "model_identity": {
+    "vtk02": "3f1a9271ed8f7a9c",
+    "vtk03": "dddc5ac0f7b4bd75"
+  },
+  "note": "generated-model identity is established by deterministic double regeneration into fresh directories plus the generated-body discriminator; a full verified-vs-compiled byte identity receipt field was NOT added in this bounded cycle."
+}

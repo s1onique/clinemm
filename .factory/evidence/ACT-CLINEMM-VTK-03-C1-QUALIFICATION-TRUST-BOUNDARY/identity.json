@@ -1,0 +1,21 @@
+{
+  "act_id": "ACT-CLINEMM-VTK-03-C1-QUALIFICATION-TRUST-BOUNDARY",
+  "epic_id": "EPIC-CLINEMM-FORMAL-VERIFICATION-01",
+  "predecessor": "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE",
+  "entry_head": "ae311db343e2005008e7abbcb2765d08e04d7ce7",
+  "entry_tree": "973a71bade317d905e34aceae02171187142ce52",
+  "subject_head": "1461db8f2e661b294f7b2a374ffa4aecefdc3dce",
+  "subject_tree": "acf4eb5a7d4b644371d557322da58a5943df97b8",
+  "entry_worktree": "CLEAN",
+  "final_worktree": "0",
+  "protected_stashes": "stash@{0}: On main: daf01-wip\nstash@{1}: WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02: repair the cross-layer type dependency",
+  "vtk03_reported_final_head": "b97c0a7c12e36f5a09eb77d8f4452e8c3eb4399c",
+  "vtk03_final_head_is_ancestor_of_entry": "NO \u2014 disclosed as historical receipt-identity residue (QTB12), not a protected-state violation",
+  "toolchain": {
+    "dafny": "4.11.0",
+    "z3": "4.16.0 (/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3)",
+    "node": "22.22.3 (/nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node)",
+    "bun": "1.4.4 (host-resolved; BUN_HOST_RESOLUTION=DISCLOSED_NONBLOCKING_RESIDUE)",
+    "lemmascript": "0.6.21"
+  }
+}

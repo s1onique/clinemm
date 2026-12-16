@@ -1,0 +1,19 @@
+{
+  "subject_head": "1461db8f2e661b294f7b2a374ffa4aecefdc3dce",
+  "subject_tree": "acf4eb5a7d4b644371d557322da58a5943df97b8",
+  "run1_exit": 0,
+  "run2_exit": 0,
+  "run1_integrity_challenges_passed": 11,
+  "run2_integrity_challenges_passed": 11,
+  "run1_verdict": "PASS",
+  "run2_verdict": "PASS",
+  "source_identities_conserved": true,
+  "contract_identities_conserved": true,
+  "model_identities_conserved": true,
+  "expected_domain_identities_conserved": true,
+  "actual_case_populations_conserved": true,
+  "actual_mutation_dispositions_conserved": true,
+  "final_qualification_result_conserved": true,
+  "normalization_policy": "only run identifiers and transient work-directory paths were volatile; no proof result, source identity or mutation population was normalised away",
+  "note": "the identical invariant PASS output was observed on two consecutive full adversarial runs against the SAME committed subject"
+}

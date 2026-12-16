@@ -1,0 +1,57 @@
+{
+  "evidence_classification": "REAL (executed with the pinned Dafny 4.11.0 on controlled fixtures)",
+  "controls": [
+    {
+      "control": "valid proved lemma",
+      "exit": 0,
+      "summary": "finished with 1 verified, 0 errors",
+      "classification": "VERIFIED"
+    },
+    {
+      "control": "false postcondition",
+      "exit": 4,
+      "diagnostic": "a postcondition could not be proved on this return path",
+      "classification": "PROOF_FAILED"
+    },
+    {
+      "control": "syntactically invalid",
+      "exit": 2,
+      "diagnostic": "1 parse errors detected",
+      "classification": "PARSE_FAILED"
+    },
+    {
+      "control": "unresolved identifier",
+      "exit": 2,
+      "diagnostic": "1 resolution/type errors detected",
+      "classification": "RESOLUTION_FAILED"
+    },
+    {
+      "control": "invalid CLI argument",
+      "exit": 1,
+      "diagnostic": "CLI: Error: command-line argument ... is neither a recognized option",
+      "classification": "INVALID_INVOCATION"
+    },
+    {
+      "control": "clean audit",
+      "exit": 0,
+      "diagnostic": "Dafny auditor completed with 0 findings",
+      "classification": "AUDIT_CLEAN"
+    },
+    {
+      "control": "audit with an unapproved assume",
+      "exit": 0,
+      "diagnostic": "Dafny auditor completed with 1 findings",
+      "classification": "AUDIT_FINDINGS"
+    },
+    {
+      "control": "failed audit invocation",
+      "exit": 1,
+      "diagnostic": "no completion line",
+      "classification": "AUDIT_FAILED"
+    }
+  ],
+  "critical_measurements": [
+    "exit 2 is SHARED by parse and resolution failures \u2014 the diagnostic text, not the exit status, discriminates them",
+    "a positive audit finding exits ZERO \u2014 the finding count, not the exit status, qualifies cleanliness"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "semantic": {
+    "expected": 14,
+    "executed": 14,
+    "expected_rejections": 13,
+    "expected_acceptances": 1,
+    "observed": "B-CTRL-OVERALLOC-V1 EXPECTED_ACCEPTANCE_OBSERVED (1 verified, 0 errors); B01,B02,B03,M01-M10 all EXPECTED_REJECTION_OBSERVED with failures located INSIDE the expected declarations (renewalBudget_ensures / classifyRenewalProgressCore_ensures / decideRenewalCore_ensures)",
+    "missing_ids": [],
+    "duplicate_ids": [],
+    "unexpected_ids": [],
+    "wrong_rejection_boundaries": 0
+  },
+  "integrity": {
+    "expected": 11,
+    "executed": 11,
+    "correctly_rejected": 11,
+    "families": [
+      "ZERO_VERIFICATION",
+      "OMITTED_TARGET_DECLARATION",
+      "SAME_CARDINALITY_WEAKENING",
+      "UNJUSTIFIED_PRECONDITION",
+      "CONTRADICTORY_PRECONDITION",
+      "INJECTED_ASSUMPTION",
+      "MODIFIED_GENERATED_BODY",
+      "STALE_MODEL",
+      "MISSING_MANDATORY_MUTANT",
+      "INVALID_NUMERIC_DOMAIN_FIXTURE",
+      "PANEL_SOURCE_SUBSTITUTION"
+    ],
+    "note": "PANEL_SOURCE_SUBSTITUTION: no separate historical contract existed; it is realized as a source-substitution discriminator (an injected undeclared top-level function) protecting the SAME SOURCE_BINDING invariant. Old identity preserved, new meaning recorded."
+  },
+  "normalization": {
+    "expected": 3,
+    "executed": 3,
+    "rejected": 3,
+    "observed": "NORMALIZATION_CAMPAIGN mutants=3 rejected=3 not_rejected=0"
+  }
+}
