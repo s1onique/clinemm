@@ -1,8 +1,8 @@
 {
   "phase": "restore",
   "mutation": "none",
-  "pid": 5075,
-  "sourceHead": "a998f0b8881f96dea0fca5e3b976f0441429ce1a",
+  "pid": 11185,
+  "sourceHead": "2963cd445964408482cba95bd50abb786fedf8c7",
   "sessionId": "vp03c4-restoration",
   "workspaceRoot": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/subject",
   "trust": true,
@@ -25,10 +25,10 @@
   },
   "historicalReceipts": {
     "arithmetic-behavior": [
-      "executable-evidence:cmd_mxpqpytioy4zngbo"
+      "executable-evidence:cmd_mxpqr8yidpcefqwu"
     ],
     "public-api-contract": [
-      "executable-evidence:cmd_mxpqpz0fql7yxi3b"
+      "executable-evidence:cmd_mxpqr95pdqv1up4y"
     ]
   },
   "qualificationRequirement": "executable_qualification_required",
@@ -39,15 +39,15 @@
   },
   "restoredReceipts": {
     "arithmetic-behavior": [
-      "executable-evidence:cmd_mxpqpytioy4zngbo"
+      "executable-evidence:cmd_mxpqr8yidpcefqwu"
     ],
     "public-api-contract": [
-      "executable-evidence:cmd_mxpqpz0fql7yxi3b"
+      "executable-evidence:cmd_mxpqr95pdqv1up4y"
     ]
   },
   "restoredDurable": {
     "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
-    "sha256": "ccb0c2fee1423f221c6239bcb0c7c2c093994a5e86e292fa6ae96af5d729ee0b"
+    "sha256": "89334c335945672fdf7a72f9b520233f34df4614bf1058c9ef7da073b188a67d"
   },
   "initialCompletionOutcomeKind": "not_persisted",
   "initialCompletionEffectKind": null,
@@ -124,7 +124,7 @@
     "verification": {
       "verdict": "verified",
       "cause": "executed_check",
-      "receiptId": "executable-evidence:cmd_mxpqqq8nvy0i5rhb"
+      "receiptId": "executable-evidence:cmd_mxpqs7d1vapr8fn6"
     }
   },
   "executionStartsDuringRequest": 1,
@@ -135,11 +135,11 @@
   },
   "restoreReceiptsAfterRequest": {
     "arithmetic-behavior": [
-      "executable-evidence:cmd_mxpqpytioy4zngbo",
-      "executable-evidence:cmd_mxpqqq8nvy0i5rhb"
+      "executable-evidence:cmd_mxpqr8yidpcefqwu",
+      "executable-evidence:cmd_mxpqs7d1vapr8fn6"
     ],
     "public-api-contract": [
-      "executable-evidence:cmd_mxpqpz0fql7yxi3b"
+      "executable-evidence:cmd_mxpqr95pdqv1up4y"
     ]
   },
   "completionGateAfterRequest": "[TASK WORK LEDGER] Completion is HELD (hold_parent_completion). The durable ledger still owes work: verified=2 attested=0 outstanding=2 blocked=0. Remaining mandatory work: root; public-api-contract. Do not claim completion. Continue with the smallest real step, or record an explicit authorized disposition.",
@@ -182,7 +182,7 @@
         "verification": {
           "verdict": "verified",
           "cause": "executed_check",
-          "receiptId": "executable-evidence:cmd_mxpqqq8nvy0i5rhb"
+          "receiptId": "executable-evidence:cmd_mxpqs7d1vapr8fn6"
         }
       },
       "public-api-contract": {
@@ -236,7 +236,7 @@
         "verification": {
           "verdict": "verified",
           "cause": "executed_check",
-          "receiptId": "executable-evidence:cmd_mxpqqqmkxkui8av6"
+          "receiptId": "executable-evidence:cmd_mxpqs7s0aojmwwa4"
         }
       }
     },
@@ -247,12 +247,12 @@
     ],
     "receiptsAfterFreshVerification": {
       "arithmetic-behavior": [
-        "executable-evidence:cmd_mxpqpytioy4zngbo",
-        "executable-evidence:cmd_mxpqqq8nvy0i5rhb"
+        "executable-evidence:cmd_mxpqr8yidpcefqwu",
+        "executable-evidence:cmd_mxpqs7d1vapr8fn6"
       ],
       "public-api-contract": [
-        "executable-evidence:cmd_mxpqpz0fql7yxi3b",
-        "executable-evidence:cmd_mxpqqqmkxkui8av6"
+        "executable-evidence:cmd_mxpqr95pdqv1up4y",
+        "executable-evidence:cmd_mxpqs7s0aojmwwa4"
       ]
     },
     "itemStatesAfterFreshVerification": {
@@ -269,15 +269,15 @@
     },
     "attestedCountBeforeSettlement": 0,
     "inheritedReceiptIds": [
-      "executable-evidence:cmd_mxpqpytioy4zngbo",
-      "executable-evidence:cmd_mxpqpz0fql7yxi3b",
-      "executable-evidence:cmd_mxpqqq8nvy0i5rhb"
+      "executable-evidence:cmd_mxpqr8yidpcefqwu",
+      "executable-evidence:cmd_mxpqr95pdqv1up4y",
+      "executable-evidence:cmd_mxpqs7d1vapr8fn6"
     ],
     "producedReceiptIds": [
-      "executable-evidence:cmd_mxpqqqmkxkui8av6"
+      "executable-evidence:cmd_mxpqs7s0aojmwwa4"
     ],
     "attestationEvidenceRefs": [
-      "command-job:cmd_mxpqqqmkxkui8av6"
+      "command-job:cmd_mxpqs7s0aojmwwa4"
     ],
     "outstandingBeforeSettlement": [
       "root"
@@ -431,6 +431,6 @@
   "executionStartCount": 3,
   "durableSnapshot": {
     "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
-    "sha256": "0f81fc912e4e1bc3610f5571aa5ceb2c46318c7a3ae646973e4f6ba8c28b4cb9"
+    "sha256": "7a66a2338bd1d416b57ac892eea341b8fd7b2cc27ca51bc128735845d0cbccb3"
   }
 }

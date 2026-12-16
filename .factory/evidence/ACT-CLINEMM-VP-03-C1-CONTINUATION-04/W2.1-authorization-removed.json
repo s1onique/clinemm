@@ -1,8 +1,8 @@
 {
   "phase": "restore",
   "mutation": "authorization-removed",
-  "pid": 3134,
-  "sourceHead": "a998f0b8881f96dea0fca5e3b976f0441429ce1a",
+  "pid": 8537,
+  "sourceHead": "2963cd445964408482cba95bd50abb786fedf8c7",
   "sessionId": "vp03c4-restoration",
   "workspaceRoot": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/subject",
   "trust": true,
@@ -16,7 +16,7 @@
   "executionStartCount": 0,
   "durableSnapshot": {
     "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
-    "sha256": "ccb0c2fee1423f221c6239bcb0c7c2c093994a5e86e292fa6ae96af5d729ee0b"
+    "sha256": "89334c335945672fdf7a72f9b520233f34df4614bf1058c9ef7da073b188a67d"
   },
   "bindingAttached": false,
   "restored": null,
