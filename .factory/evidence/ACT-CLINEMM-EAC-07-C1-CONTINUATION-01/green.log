@@ -1,0 +1,24 @@
+== SDK writer witness (sdk/packages/core) ==
+bunx vitest run src/runtime/host/local-runtime-host.completion-provenance.eac07c1.test.ts
+  PASS  src/runtime/host/local-runtime-host.completion-provenance.eac07c1.test.ts (3 tests)
+  Test Files  1 passed (1)
+       Tests  3 passed (3)
+  T01 kind=unsupported and persist NOT called (F03 corrected)
+  T02 failed -> retried -> persisted, exactly 1 durable record (F02 corrected)
+  T03 already_persisted, exactly 1 durable write
+
+== extension reader witness (apps/vscode) ==
+bunx vitest run src/sdk/__tests__/completion-authority-provenance.eac07c1.reader.test.ts
+  PASS  src/sdk/__tests__/completion-authority-provenance.eac07c1.reader.test.ts (4 tests)
+  Test Files  1 passed (1)
+       Tests  4 passed (4)
+  T04/F01 delayed record for A does not demote committed B -> 1 authoritative (B)
+  T05/F04 held then committed for A -> 1 authoritative (A)
+  T06/F04 held A + committed B -> only B authoritative
+  R02-shape -> exactly 1 authoritative success
+
+== extension typecheck (bun -F clinemm check-types) ==
+  TYPECHECK_EXIT=0 (observed on job cmd_mxpphe9q6tuo5v4p), 0 matching TS errors
+
+== affected SDK build (bun run build in sdk/packages/core) ==
+  BUILD_EXIT=0 (observed on the core build job)

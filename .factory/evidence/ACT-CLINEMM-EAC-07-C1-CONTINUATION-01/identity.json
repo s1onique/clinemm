@@ -1,0 +1,39 @@
+{
+  "act": "ACT-CLINEMM-EAC-07-C1",
+  "continuation": "CONTINUATION-01",
+  "disposition": "DURABLE_COMPLETION_PROVENANCE_REPAIR_INCOMPLETE",
+  "repository": {
+    "entry_head": "caf7065f6ad58bd6312d5d360767b803fc014036",
+    "entry_tree": "79b09e6fef7fbf71f1540550084a18e7a9b086c7",
+    "entry_worktree_clean": true,
+    "expected_predecessor_anchor": "771614b92df7686e61ed549187d7583d16a55544",
+    "predecessor_relationship": "NOT_AN_ANCESTOR_OF_ENTRY_HEAD; git show of both commits is identical except the hash/author lines (same subject, same 7 files, +502 lines). caf7065f is the predecessor change rebased onto current main over VP-03-C1 commits f64f73590 and d1871bc03. No reset, rebase or force was performed.",
+    "implementation_subject_head": "5a1765dcd5852947efd3b934a037eeea1bbbf328",
+    "implementation_subject_tree": "1be19023a546367e96f42edace94cdc9756b1af3",
+    "final_head": "5a1765dcd5852947efd3b934a037eeea1bbbf328",
+    "final_tree": "1be19023a546367e96f42edace94cdc9756b1af3",
+    "protected_stashes_conserved": true,
+    "protected_stashes": [
+      "cb839fdfc7e47df720c924c98b9ec6a744b0226d",
+      "7e501263a5a52a1793458e4d273ab29f9622461d"
+    ],
+    "diff_scope": [
+      "sdk/packages/core/src/runtime/host/completion-authority-provenance.ts (ADDED)",
+      "sdk/packages/core/src/runtime/host/held-completion-provenance.ts (REMOVED, replaced)",
+      "sdk/packages/core/src/runtime/host/local-runtime-host.ts",
+      "sdk/packages/core/src/runtime/host/runtime-host.ts",
+      "sdk/packages/core/src/ClineCore.ts",
+      "sdk/packages/core/src/index.ts",
+      "apps/vscode/src/sdk/message-translator.ts",
+      "apps/vscode/src/test/cline-core-vitest-stub.ts",
+      "sdk/packages/core/src/runtime/host/local-runtime-host.completion-provenance.eac07c1.test.ts (ADDED)",
+      "apps/vscode/src/sdk/__tests__/completion-authority-provenance.eac07c1.reader.test.ts (ADDED)"
+    ]
+  },
+  "sdk_artifacts_unchanged": "dist/ is build output, not tracked. The core package was rebuilt locally so the extension typecheck resolves the new export; no generated protobuf source changed.",
+  "honesty_notes": [
+    "No live qualification was executed (operator-owned).",
+    "No VSIX was packaged or installed (operator-owned).",
+    "The production coordinator is NOT wired to the writer; see blockers."
+  ]
+}

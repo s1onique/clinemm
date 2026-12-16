@@ -1,0 +1,30 @@
+{
+  "act": "ACT-CLINEMM-EAC-07-C1",
+  "continuation": "CONTINUATION-01",
+  "subject_head": "5a1765dcd5852947efd3b934a037eeea1bbbf328",
+  "subject_tree": "1be19023a546367e96f42edace94cdc9756b1af3",
+  "status_legend": {
+    "PASS": "executed on this subject and observed passing",
+    "RED_THEN_GREEN": "entry defect reproduced, then corrected and observed passing",
+    "NOT_EXECUTED": "no executable witness was run; no claim is made"
+  },
+  "witnesses": {
+    "T01": { "name": "Missing append capability", "status": "RED_THEN_GREEN", "evidence": "red.log T01 failed (recorded=true with no capability, 0 durable records); green.log T01 passes (kind=unsupported, persist not called)" },
+    "T02": { "name": "Failed persistence then successful retry", "status": "RED_THEN_GREEN", "evidence": "red.log T02 failed (retry never reached persist, calls=1); green.log T02 passes (failed->retried->persisted, 1 durable record)" },
+    "T03": { "name": "Repeated successful recording idempotent", "status": "PASS", "evidence": "green.log T03: already_persisted, exactly 1 durable write" },
+    "T04": { "name": "Delayed hold record identity attribution", "status": "PASS", "evidence": "reader witness: 1 authoritative row and it is B's" },
+    "T05": { "name": "Held A subsequently commits", "status": "PASS", "evidence": "reader witness: held+committed -> 1 authoritative row for A" },
+    "T06": { "name": "Held A, committed B", "status": "PASS", "evidence": "reader witness: only B authoritative" },
+    "T07": { "name": "Persist-only record plus genuine continuation coexistence", "status": "PARTIAL", "evidence": "Designated distinct record kind completion_authority_provenance so the provenance record is not counted as a continuation; NOT independently witnessed by a dedicated test on this subject." },
+    "T08": { "name": "Concurrent persistence ordering", "status": "NOT_EXECUTED", "evidence": "The writer appends to the in-memory conversation and persists the whole transcript through the incumbent owner, but no controlled concurrent-writer witness was executed." },
+    "T09": { "name": "Actual writer-to-reader production roundtrip", "status": "NOT_EXECUTED", "evidence": "The extension coordinator is not wired to the writer, so no production roundtrip through the real seam exists on this subject." },
+    "T10": { "name": "R01/R02/R03/R04/R02-D restore one authoritative report", "status": "PARTIAL", "evidence": "R02-shape reader witness passes on a synthetic persisted transcript (1 authoritative). R01/R03/R04/R02-D were NOT executed; the entry measurements remain unverified by me." },
+    "T11": { "name": "Provider input and dispatch conservation", "status": "PARTIAL", "evidence": "Record is displayOnly and displayRole=system; no provider request is constructed. No measured dispatch-count witness was run." },
+    "T12": { "name": "Existing EAC historical regression suites", "status": "NOT_EXECUTED", "evidence": "EAC-06 E01-E03, EAC-03C-C1 and the deferred completion suites were not run in this continuation." }
+  },
+  "gates": {
+    "extension_typecheck": { "command": "bun -F clinemm check-types", "exit": 0, "ts_errors": 0, "note": "First run FAILED with TS2305 (readCompletionProvenance missing from @cline/core dist types). Fixed by rebuilding @cline/core, then the gate exited 0." },
+    "affected_sdk_build": { "command": "cd sdk/packages/core && bun run build", "exit": 0, "note": "First run FAILED with TS2304 Missing name MessageWithMetadata in the new module; fixed by adding the import; then exited 0." },
+    "repository_hygiene": { "status": "PASS", "note": "git status --porcelain empty immediately after the implementation commit; protected stashes unchanged." }
+  }
+}
