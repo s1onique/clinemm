@@ -643,6 +643,20 @@ export class VscodeSessionHost implements SdkSessionHost {
 				const executableObligationsActivation = resolveProductExecutableObligationsActivation({
 					workspaceRoots: workspaceRootsForExecutableObligations,
 					...(operatorAuthorizedPack.kind === "authorized" ? { catalog: operatorAuthorizedPack.catalog } : {}),
+					// ACT-CLINEMM-VP-03-C1 CONTINUATION-02 (Q3) — THE APPROVED
+					// IDENTITIES TRAVEL WITH THE CATALOG.
+					//
+					// The resolver established the operator's approval of the
+					// definition digests, the oracle bytes and the complete policy
+					// closure. Passing only `catalog` discarded them at the
+					// handoff, so admission re-hashed the LIVE working copy and an
+					// oracle edited after approval was authorized under its own new
+					// digest. The same population now reaches the specification and
+					// the admission decision, which compares current bytes with the
+					// APPROVED bytes and refuses a mismatch.
+					...(operatorAuthorizedPack.kind === "authorized"
+						? { approvedPredicateIdentities: operatorAuthorizedPack.predicateIdentities }
+						: {}),
 				})
 				// THE TASK-LEVEL REQUIREMENT OF AN ALTERNATE AUTHORIZED PACK.
 				//

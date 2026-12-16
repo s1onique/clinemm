@@ -49,15 +49,22 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
 import { CommandJobManager } from "../command-job-manager"
 import { TWL_QUALIFICATION_EXECUTABLE_REQUIRED } from "../task-work-ledger/contracts"
+import { declareAuthorizedLocalQualificationContractForCatalogEntry } from "../task-work-ledger/local-qualification-selection"
 import {
 	assertOperatorAuthorizedPackProvisioning,
 	predicateDefinitionDigest,
 	resolveOperatorAuthorizedVerificationPack,
 	TWL_OPERATOR_PACK_AUTHORIZATION_SCHEMA_VERSION,
 	TWL_OPERATOR_PACK_AUTHORIZATION_STORE_ENV,
+	type TWLOperatorAuthorizedPackResolution,
 	TWLOperatorPackProvisioningError,
 } from "../task-work-ledger/operator-authorized-verification-pack"
-import { resolveProductExecutableObligationsActivation } from "../task-work-ledger/product-executable-obligation-selection"
+import { admitProductExecutableObligation } from "../task-work-ledger/product-executable-obligation"
+import {
+	assertProductExecutableObligationsProvisioning,
+	resolveProductExecutableObligationsActivation,
+	TWLProductExecutableObligationProvisioningError,
+} from "../task-work-ledger/product-executable-obligation-selection"
 import { createRuntimeObservationAuthority } from "../task-work-ledger/runtime-evidence-authority"
 import {
 	attachTaskWorkLedgerForStartedSession,
@@ -305,6 +312,29 @@ interface AuthorizedSessionInput {
 	readonly sessionsDir: string
 	readonly selection?: string
 	readonly executor?: CommandJobManager
+	/**
+	 * ACT-CLINEMM-VP-03-C1 CONTINUATION-02 (Q3) — THE ALREADY-RESOLVED OPERATOR
+	 * AUTHORIZATION, when the arm needs to substitute bytes BETWEEN resolution and
+	 * the handoff. Omitting it resolves here, exactly as production does.
+	 */
+	readonly authorization?: TWLOperatorAuthorizedPackResolution
+}
+
+/**
+ * ACT-CLINEMM-VP-03-C1 CONTINUATION-02 (Q3) — A REAL `CommandJobManager` THAT
+ * COUNTS ITS OWN LAUNCHES.
+ *
+ * The adversarial arms must establish that NO unauthorized supervised launch
+ * happened, which is a fact about the incumbent execution authority — not about a
+ * receipt count. Counting at `start` observes the actual launch boundary, so an
+ * arm cannot claim "zero executions" merely because nothing settled.
+ */
+class CountingCommandJobManager extends CommandJobManager {
+	readonly launchCount = { value: 0 }
+	override async start(...args: Parameters<CommandJobManager["start"]>): ReturnType<CommandJobManager["start"]> {
+		this.launchCount.value += 1
+		return super.start(...args)
+	}
 }
 
 /**
@@ -317,13 +347,21 @@ async function attachAuthorizedSession(input: AuthorizedSessionInput) {
 	const env = selectionEnv(input.selection ?? FIXTURE_PREDICATE_IDS.join(","))
 	// THE PRODUCTION CALLER PASSES NO ENVIRONMENT: the operator store location
 	// comes from the process environment, exactly as it does at session start.
-	const authorization = resolveOperatorAuthorizedVerificationPack({ workspaceRoots: [input.workspace] })
-	assertOperatorAuthorizedPackProvisioning(authorization)
+	//
+	// Q3: an arm may hand in an ALREADY-RESOLVED authorization, which is how a
+	// substitution is placed BETWEEN the approval and the handoff.
+	const authorization = input.authorization ?? resolveOperatorAuthorizedVerificationPack({ workspaceRoots: [input.workspace] })
+	if (input.authorization === undefined) assertOperatorAuthorizedPackProvisioning(authorization)
 	const catalog = authorization.kind === "authorized" ? authorization.catalog : undefined
 	const activation = resolveProductExecutableObligationsActivation({
 		workspaceRoots: [input.workspace],
 		env,
 		...(catalog === undefined ? {} : { catalog }),
+		// ACT-CLINEMM-VP-03-C1 CONTINUATION-02 (Q3) — the PRODUCTION handoff: the
+		// resolver's own approved predicate identities reach the composition, so
+		// the specification (and therefore the admission decision) is bound to
+		// the operator's approval rather than to the live working copy.
+		...(authorization.kind === "authorized" ? { approvedPredicateIdentities: authorization.predicateIdentities } : {}),
 	})
 	const execution = input.executor ?? new CommandJobManager()
 	const binding = await attachTaskWorkLedgerForStartedSession({
@@ -992,6 +1030,176 @@ describe("ACT-CLINEMM-VP-03-C1 — Q1 oracle and policy identity binding (two di
 })
 
 /* ================================================================== *
+ * ACT-CLINEMM-VP-03-C1 CONTINUATION-02 — Q3
+ * APPROVED VERIFICATION IDENTITY CONSERVATION ACROSS THE HANDOFF.
+ *
+ * THE REPRODUCED DEFECT. Q1/Q2 qualify the RESOLVER: an approved definition,
+ * its oracle bytes and its complete policy closure are conserved *at the
+ * resolver boundary*. They say nothing about the HANDOFF. The production caller
+ * hands the composed `catalog` to `resolveProductExecutableObligationsActivation`
+ * and discards `predicateIdentities`; `admitProductExecutableObligation` then
+ * re-hashes the LIVE oracle bytes, so an oracle edited AFTER the operator
+ * authorized it is admitted under its NEW digest. The operator's approval is
+ * therefore not authoritative past the resolver.
+ *
+ * THE WITNESS BELOW IS THE DECISIVE RED. It composes the REAL resolver, the REAL
+ * plural activation and the REAL admission over the SAME two-policy fixture the
+ * Q1 arms use, changes the oracle AFTER resolution, and requires admission to
+ * REFUSE. At the entry implementation it instead ADMITS the modified bytes.
+ * ================================================================== */
+
+describe("ACT-CLINEMM-VP-03-C1 CONTINUATION-02 — Q3 approved identity conservation", () => {
+	/**
+	 * THE PRODUCTION HANDOFF, transcribed from `VscodeSessionHost.create()`:
+	 * the resolver's own authorized catalog and approved predicate identities are
+	 * handed to the incumbent plural composition, which the attach seam then
+	 * admits. It takes the ALREADY-RESOLVED authorization on purpose — the probe
+	 * resolves first, substitutes second, so the substitution lands between the
+	 * approval and the handoff rather than inside the resolver.
+	 */
+	function composeFromAuthorization(
+		workspace: string,
+		authorization: ReturnType<typeof resolveOperatorAuthorizedVerificationPack>,
+		env: NodeJS.ProcessEnv,
+	) {
+		const activation = resolveProductExecutableObligationsActivation({
+			workspaceRoots: [workspace],
+			env,
+			...(authorization.kind === "authorized" ? { catalog: authorization.catalog } : {}),
+			...(authorization.kind === "authorized" ? { approvedPredicateIdentities: authorization.predicateIdentities } : {}),
+		})
+		return activation
+	}
+
+	it("Q3/A — the operator's approved bytes are CONSERVED through execution and settlement", async () => {
+		const workspace = makeTwoPolicyFixtureProject()
+		writeAuthorizationStore([authorizationFor(workspace, TWO_POLICY_PACK)])
+		const authorization = resolveOperatorAuthorizedVerificationPack({ workspaceRoots: [workspace] })
+		expect(authorization.kind).toBe("authorized")
+		if (authorization.kind !== "authorized") return
+		const approvedById = new Map(authorization.predicateIdentities.map((identity) => [identity.predicateId, identity]))
+		const sessionsDir = path.join(tempDir("vp03c1-q3a-sessions-"), "sessions")
+		const sessionId = `vp03c1-q3a-${Date.now().toString(36)}`
+		const execution = new CountingCommandJobManager({ maxExecutionDeadlineMs: 180_000, maxWaitBudgetMs: 180_000 })
+		const { binding, activation } = await attachAuthorizedSession({
+			sessionId,
+			workspace,
+			sessionsDir,
+			executor: execution,
+			authorization,
+		})
+		expect(binding).not.toBeNull()
+		expect(activation.specs.map((spec) => spec.itemId).sort()).toEqual([...FIXTURE_PREDICATE_IDS].sort())
+
+		// THE EXACT APPROVED IDENTITIES ARE THE ADMITTED CONTRACT'S IDENTITIES.
+		for (const spec of activation.specs) {
+			const approved = approvedById.get(spec.itemId)
+			expect(approved).toBeDefined()
+			if (approved === undefined) continue
+			expect(spec.approvedIdentity?.predicateId).toBe(approved.predicateId)
+			expect(spec.approvedIdentity?.definitionDigest).toBe(approved.definitionDigest)
+			expect(spec.approvedIdentity?.oracle).toEqual(approved.oracle)
+			expect([...(spec.approvedIdentity?.verificationPolicyFiles ?? [])]).toEqual([...approved.verificationPolicyFiles])
+			// The closure really is TWO DISTINCT required policy files.
+			expect(new Set(approved.verificationPolicyFiles.map((file) => file.relativePath)).size).toBe(2)
+			const admission = admitProductExecutableObligation({ spec, workspaceRoot: workspace })
+			expect(admission).not.toBeNull()
+			expect(admission?.oracleDigest).toBe(approved.oracle.digest)
+			expect(admission?.check.authorizedOracle?.digest).toBe(approved.oracle.digest)
+			for (const policyFile of approved.verificationPolicyFiles) {
+				const declared = admission?.check.authorizedPolicyFiles?.find(
+					(file) => file.relativePath === policyFile.relativePath,
+				)
+				expect(declared?.digest).toBe(policyFile.digest)
+			}
+		}
+
+		// GENUINE SUPERVISED EXECUTION, NONEMPTY RECEIPTS AND VERIFIED SETTLEMENT.
+		const receipts: Record<string, { verdict?: string; cause?: string; receiptId?: string }> = {}
+		for (const itemId of FIXTURE_PREDICATE_IDS) {
+			const result = await requestVerification(sessionId, itemId)
+			const verification = (result.verification ?? {}) as { verdict?: string; cause?: string; receiptId?: string }
+			receipts[itemId] = verification
+			expect(result.ok).toBe(true)
+			expect(verification.verdict).toBe("verified")
+			expect(verification.cause).toBe("executed_check")
+			expect((verification.receiptId ?? "").length).toBeGreaterThan(0)
+		}
+		const launches: Array<{ itemId: string; jobId: string; state: string; exitCode: number | null }> = []
+		for (const itemId of FIXTURE_PREDICATE_IDS) {
+			const jobId = jobIdOf(String(receipts[itemId].receiptId))
+			expect(jobId.startsWith("cmd_")).toBe(true)
+			const status = await execution.status({ jobId, waitMs: 5_000 })
+			expect(status.ok).toBe(true)
+			if (!status.ok) continue
+			launches.push({
+				itemId,
+				jobId,
+				state: status.snapshot.state,
+				exitCode: typeof status.snapshot.exitCode === "number" ? status.snapshot.exitCode : null,
+			})
+			expect(status.snapshot.state).toBe("exited")
+			expect(status.snapshot.exitCode).toBe(0)
+		}
+		const after = await journeyCheckpoint(sessionId)
+		console.log(
+			`VP03C1_Q3_A ${JSON.stringify({
+				approvedIdentities: [...approvedById.values()].map((identity) => ({
+					predicateId: identity.predicateId,
+					definitionDigest: identity.definitionDigest,
+					oracleDigest: identity.oracle.digest,
+					policyDigests: identity.verificationPolicyFiles.map((file) => file.digest),
+				})),
+				receipts,
+				launches,
+				launchCount: execution.launchCount.value,
+				verifiedCount: after.verifiedCount,
+				qualification: after.qualification,
+				mandatoryOutstanding: after.mandatoryOutstanding,
+			})}`,
+		)
+		expect(after.verifiedCount).toBe(FIXTURE_PREDICATE_IDS.length)
+		expect(after.mandatoryOutstanding.filter((id) => id !== "root")).toEqual([])
+		// Verified settlement: both mandatory predicates settled from genuine receipts.
+		expect(after.states[ARITHMETIC_ID]).toBe("verified")
+		expect(after.states[PUBLIC_CONTRACT_ID]).toBe("verified")
+	}, 300_000)
+
+	it("Q3/RED — an oracle changed AFTER resolution must be REFUSED at admission", () => {
+		const workspace = makeTwoPolicyFixtureProject()
+		writeAuthorizationStore([authorizationFor(workspace, TWO_POLICY_PACK)])
+		const authorization = resolveOperatorAuthorizedVerificationPack({ workspaceRoots: [workspace] })
+		expect(authorization.kind).toBe("authorized")
+		if (authorization.kind !== "authorized") return
+		const approved = authorization.predicateIdentities.find((candidate) => candidate.predicateId === ARITHMETIC_ID)
+		expect(approved).toBeDefined()
+		if (approved === undefined) return
+		const approvedDigest = approved.oracle.digest
+
+		// THE SUBSTITUTION: after resolution, BEFORE activation and admission.
+		writeProjectFile(workspace, ORACLE_ARITHMETIC_PATH, `${ORACLE_ARITHMETIC}\ntest("weakened after resolution", () => {})\n`)
+		const modifiedDigest = digestOfFile(workspace, ORACLE_ARITHMETIC_PATH)
+
+		const activation = composeFromAuthorization(workspace, authorization, selectionEnv(FIXTURE_PREDICATE_IDS.join(",")))
+		const spec = activation.specs.find((candidate) => candidate.itemId === ARITHMETIC_ID)
+		expect(spec).toBeDefined()
+		if (spec === undefined) return
+
+		const admission = admitProductExecutableObligation({ spec, workspaceRoot: workspace })
+		console.log(
+			`VP03C1_Q3_RED ${JSON.stringify({
+				approvedDigest,
+				modifiedDigest,
+				admittedDigest: admission === null ? null : admission.oracleDigest,
+				ADMITTED_CHANGED_BYTES: admission !== null,
+				CONSERVED_AUTHORIZED: admission === null,
+			})}`,
+		)
+		expect(admission).toBeNull()
+	})
+})
+
+/* ================================================================== *
  * ACT-CLINEMM-VP-03-C1 CONTINUATION-01 — Q2
  * FILESYSTEM SCOPE OF THE OPERATOR STORE.
  *
@@ -1169,4 +1377,229 @@ describe("ACT-CLINEMM-VP-03-C1 — Q2 filesystem scope of the operator store", (
 		// A canonicalization error must not silently create authorization.
 		expect(resolution.kind).not.toBe("authorized")
 	})
+})
+
+/* ================================================================== *
+ * ACT-CLINEMM-VP-03-C1 CONTINUATION-02 — Q3 ADVERSARIAL ARMS (B–F)
+ *
+ * Every arm drives the REAL provisioning resolver, the REAL plural
+ * activation, the REAL attach/admission seam and the REAL CommandJobManager.
+ * A substitution is placed AFTER resolution and the arm asks whether the
+ * operator's approval still governs. Launches are counted at the execution
+ * boundary, so "no unauthorized execution" is an observed fact rather than an
+ * inference from an absent receipt.
+ * ================================================================== */
+
+const WEAKENED_ORACLE = `${ORACLE_ARITHMETIC}\ntest("weakened after approval", () => {})\n`
+const WEAKENED_POLICY = '{\n\t"rule": "weakened after approval"\n}\n'
+
+describe("ACT-CLINEMM-VP-03-C1 CONTINUATION-02 — Q3 adversarial arms", () => {
+	it("Q3/B — an oracle substituted AFTER resolution cannot be admitted or executed", async () => {
+		const workspace = makeTwoPolicyFixtureProject()
+		writeAuthorizationStore([authorizationFor(workspace, TWO_POLICY_PACK)])
+		const authorization = resolveOperatorAuthorizedVerificationPack({ workspaceRoots: [workspace] })
+		expect(authorization.kind).toBe("authorized")
+		if (authorization.kind !== "authorized") return
+		const approvedOracleDigest = authorization.predicateIdentities.find(
+			(candidate) => candidate.predicateId === ARITHMETIC_ID,
+		)?.oracle.digest
+		// THE SUBSTITUTION, WITH THE ORIGINAL AUTHORIZATION UNCHANGED.
+		writeProjectFile(workspace, ORACLE_ARITHMETIC_PATH, WEAKENED_ORACLE)
+		const sessionsDir = path.join(tempDir("vp03c1-q3b-sessions-"), "sessions")
+		const sessionId = `vp03c1-q3b-${Date.now().toString(36)}`
+		const execution = new CountingCommandJobManager({ maxExecutionDeadlineMs: 180_000, maxWaitBudgetMs: 180_000 })
+		const { binding, activation } = await attachAuthorizedSession({
+			sessionId,
+			workspace,
+			sessionsDir,
+			executor: execution,
+			authorization,
+		})
+		console.log(
+			`VP03C1_Q3_B ${JSON.stringify({
+				assemblySource: activation.source,
+				assembledSpecs: activation.specs.length,
+				approvedOracleDigest,
+				modifiedOracleDigest: digestOfFile(workspace, ORACLE_ARITHMETIC_PATH),
+				admittedBinding: binding === null ? null : "ADMITTED",
+				ledgerBound: getTaskWorkLedgerBinding(sessionId) !== undefined,
+				UNAUTHORIZED_EXECUTION_COUNT: execution.launchCount.value,
+			})}`,
+		)
+		// A spec is host data; the ADMISSION is the authorization boundary.
+		expect(activation.specs.length).toBe(FIXTURE_PREDICATE_IDS.length)
+		expect(binding).toBeNull()
+		expect(getTaskWorkLedgerBinding(sessionId)).toBeUndefined()
+		expect(execution.launchCount.value).toBe(0)
+	})
+
+	it("Q3/C — a required POLICY file substituted AFTER resolution cannot be admitted", async () => {
+		const workspace = makeTwoPolicyFixtureProject()
+		writeAuthorizationStore([authorizationFor(workspace, TWO_POLICY_PACK)])
+		const authorization = resolveOperatorAuthorizedVerificationPack({ workspaceRoots: [workspace] })
+		expect(authorization.kind).toBe("authorized")
+		if (authorization.kind !== "authorized") return
+		const approvedPolicyDigest = authorization.predicateIdentities
+			.find((candidate) => candidate.predicateId === ARITHMETIC_ID)
+			?.verificationPolicyFiles.find((file) => file.relativePath === POLICY_ARITHMETIC_PATH)?.digest
+		writeProjectFile(workspace, POLICY_ARITHMETIC_PATH, WEAKENED_POLICY)
+		const sessionsDir = path.join(tempDir("vp03c1-q3c-sessions-"), "sessions")
+		const sessionId = `vp03c1-q3c-${Date.now().toString(36)}`
+		const execution = new CountingCommandJobManager({ maxExecutionDeadlineMs: 180_000, maxWaitBudgetMs: 180_000 })
+		const { binding } = await attachAuthorizedSession({
+			sessionId,
+			workspace,
+			sessionsDir,
+			executor: execution,
+			authorization,
+		})
+		console.log(
+			`VP03C1_Q3_C ${JSON.stringify({
+				approvedPolicyDigest,
+				modifiedPolicyDigest: digestOfFile(workspace, POLICY_ARITHMETIC_PATH),
+				admittedBinding: binding === null ? null : "ADMITTED",
+				ledgerBound: getTaskWorkLedgerBinding(sessionId) !== undefined,
+				UNAUTHORIZED_EXECUTION_COUNT: execution.launchCount.value,
+			})}`,
+		)
+		expect(binding).toBeNull()
+		expect(getTaskWorkLedgerBinding(sessionId)).toBeUndefined()
+		expect(execution.launchCount.value).toBe(0)
+	})
+})
+
+describe("ACT-CLINEMM-VP-03-C1 CONTINUATION-02 — Q3 post-construction and handoff arms", () => {
+	it("Q3/D — bytes modified AFTER contract construction cannot obtain verification", async () => {
+		const workspace = makeTwoPolicyFixtureProject()
+		writeAuthorizationStore([authorizationFor(workspace, TWO_POLICY_PACK)])
+		const sessionsDir = path.join(tempDir("vp03c1-q3d-sessions-"), "sessions")
+		const sessionId = `vp03c1-q3d-${Date.now().toString(36)}`
+		const execution = new CountingCommandJobManager({ maxExecutionDeadlineMs: 180_000, maxWaitBudgetMs: 180_000 })
+		const { binding } = await attachAuthorizedSession({ sessionId, workspace, sessionsDir, executor: execution })
+		expect(binding).not.toBeNull()
+		const launchesAfterConstruction = execution.launchCount.value
+		// THE LEGITIMATE AUTHORIZED CONTRACT NOW EXISTS. Modify its oracle AFTERWARDS.
+		writeProjectFile(workspace, ORACLE_ARITHMETIC_PATH, WEAKENED_ORACLE)
+		const result = await requestVerification(sessionId, ARITHMETIC_ID)
+		const verification = (result.verification ?? {}) as { verdict?: string; cause?: string; receiptId?: string }
+		const checkpoint = await journeyCheckpoint(sessionId)
+		console.log(
+			`VP03C1_Q3_D ${JSON.stringify({
+				verdict: verification.verdict,
+				cause: verification.cause,
+				receiptId: verification.receiptId,
+				launchesAfterConstruction,
+				launchCount: execution.launchCount.value,
+				FALSE_VERIFICATION_ACCEPTED: verification.verdict === "verified",
+				verifiedCount: checkpoint.verifiedCount,
+				qualifiedCompletionAuthorized: checkpoint.qualifiedCompletionAuthorized,
+			})}`,
+		)
+		expect(verification.verdict).not.toBe("verified")
+		expect(receiptsOf(sessionId, ARITHMETIC_ID)).toEqual([])
+		expect(checkpoint.verifiedCount).toBe(0)
+		expect(checkpoint.qualifiedCompletionAuthorized).toBe(false)
+	}, 300_000)
+
+	it("Q3/E — a selected predicate WITHOUT its approved identity refuses the handoff", () => {
+		const workspace = makeTwoPolicyFixtureProject()
+		writeAuthorizationStore([authorizationFor(workspace, TWO_POLICY_PACK)])
+		const authorization = resolveOperatorAuthorizedVerificationPack({ workspaceRoots: [workspace] })
+		expect(authorization.kind).toBe("authorized")
+		if (authorization.kind !== "authorized") return
+		const env = selectionEnv(FIXTURE_PREDICATE_IDS.join(","))
+		// ONE OF THE TWO SELECTED PREDICATES LOSES ITS APPROVED IDENTITY.
+		const partial = authorization.predicateIdentities.filter((identity) => identity.predicateId !== PUBLIC_CONTRACT_ID)
+		const missing = resolveProductExecutableObligationsActivation({
+			workspaceRoots: [workspace],
+			env,
+			catalog: authorization.catalog,
+			approvedPredicateIdentities: partial,
+		})
+		const first = authorization.predicateIdentities[0]
+		const duplicated =
+			first === undefined
+				? undefined
+				: resolveProductExecutableObligationsActivation({
+						workspaceRoots: [workspace],
+						env,
+						catalog: authorization.catalog,
+						approvedPredicateIdentities: [first, first],
+					})
+		console.log(
+			`VP03C1_Q3_E ${JSON.stringify({
+				missingSource: missing.source,
+				missingSpecs: missing.specs.length,
+				duplicatedSource: duplicated?.source ?? null,
+				duplicatedSpecs: duplicated?.specs.length ?? null,
+				MANDATORY_SET_CONTRACTED: missing.specs.length > 0,
+			})}`,
+		)
+		expect(missing.source).toBe("approval_identity_missing")
+		expect(missing.specs).toEqual([])
+		expect(() => assertProductExecutableObligationsProvisioning(missing)).toThrow(
+			TWLProductExecutableObligationProvisioningError,
+		)
+		expect(duplicated?.source).toBe("approval_identity_unusable")
+		expect(duplicated?.specs).toEqual([])
+	})
+})
+
+describe("ACT-CLINEMM-VP-03-C1 CONTINUATION-02 — Q3 singular qualification arm", () => {
+	it("Q3/F — the singular task-level qualification conserves the approved identities", async () => {
+		const workspace = makeTwoPolicyFixtureProject()
+		writeAuthorizationStore([authorizationFor(workspace, TWO_POLICY_PACK)])
+		const authorization = resolveOperatorAuthorizedVerificationPack({ workspaceRoots: [workspace] })
+		expect(authorization.kind).toBe("authorized")
+		if (authorization.kind !== "authorized") return
+		const approved = authorization.predicateIdentities.find((candidate) => candidate.predicateId === ARITHMETIC_ID)
+		const entry = authorization.catalog.entryFor(ARITHMETIC_ID)
+		expect(approved).toBeDefined()
+		expect(entry).toBeDefined()
+		if (approved === undefined || entry === undefined) return
+
+		// THE SINGULAR DECLARATION, OVER THE APPROVED IDENTITY.
+		const contract = declareAuthorizedLocalQualificationContractForCatalogEntry(entry, [workspace], approved)
+		expect(contract).toBeDefined()
+		expect(contract?.check.authorizedOracle?.digest).toBe(approved.oracle.digest)
+		for (const file of approved.verificationPolicyFiles) {
+			const declared = contract?.check.authorizedPolicyFiles?.find(
+				(candidate) => candidate.relativePath === file.relativePath,
+			)
+			expect(declared?.digest).toBe(file.digest)
+		}
+
+		// THE SAME CONTROLLED SUBSTITUTION AFTER THE DECLARATION.
+		writeProjectFile(workspace, ORACLE_ARITHMETIC_PATH, WEAKENED_ORACLE)
+		const substituted = declareAuthorizedLocalQualificationContractForCatalogEntry(entry, [workspace], approved)
+
+		// AND THE REAL TASK-LEVEL EXECUTION PATH OF THE ALTERNATE PACK.
+		const sessionsDir = path.join(tempDir("vp03c1-q3f-sessions-"), "sessions")
+		const sessionId = `vp03c1-q3f-${Date.now().toString(36)}`
+		const execution = new CountingCommandJobManager({ maxExecutionDeadlineMs: 180_000, maxWaitBudgetMs: 180_000 })
+		const attached = await attachAuthorizedSession({
+			sessionId,
+			workspace,
+			sessionsDir,
+			executor: execution,
+			authorization: resolveOperatorAuthorizedVerificationPack({ workspaceRoots: [workspace] }),
+		})
+		const launchesAtAttach = execution.launchCount.value
+		await taskWorkLedgerCompletionGate(sessionId)
+		const model = modelOf(sessionId) as { qualificationAuthority?: { outcome?: string } | null }
+		const qualification = model.qualificationAuthority?.outcome ?? "unsatisfied"
+		console.log(
+			`VP03C1_Q3_F ${JSON.stringify({
+				declaredOracleDigest: contract?.check.authorizedOracle?.digest,
+				approvedOracleDigest: approved.oracle.digest,
+				substitutedContractDeclared: substituted !== undefined,
+				attachedBinding: attached.binding === null ? null : "attached",
+				SINGULAR_QUALIFICATION_UNAUTHORIZED_LAUNCHES: execution.launchCount.value - launchesAtAttach,
+				qualification,
+				SINGULAR_QUALIFICATION_FALSE_PASS: qualification === "pass",
+			})}`,
+		)
+		expect(substituted).toBeUndefined()
+		expect(qualification).not.toBe("pass")
+	}, 300_000)
 })

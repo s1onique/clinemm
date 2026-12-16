@@ -58,6 +58,7 @@ import {
 	type TWLAuthorizedLocalCheck,
 	type TWLLocalAssuranceRequirement,
 } from "./local-working-copy-qualification"
+import type { TWLOperatorAuthorizedPredicateIdentity } from "./operator-authorized-verification-pack"
 
 /** The only assurance class the local engineering check can establish. */
 const SUPPORTED_ASSURANCE: TWLLocalAssuranceRequirement = "LOCAL_ENGINEERING_CHECK"
@@ -99,6 +100,27 @@ export interface TWLProductExecutableObligationSpec {
 	 * class this profile can establish (`LOCAL_ENGINEERING_CHECK`).
 	 */
 	readonly requiredAssurance?: TWLLocalAssuranceRequirement
+	/**
+	 * ACT-CLINEMM-VP-03-C1 CONTINUATION-02 (Q3) — THE OPERATOR-APPROVED
+	 * IDENTITY OF THIS PREDICATE, THREADED THROUGH THE HANDOFF.
+	 *
+	 * THE DEFECT THIS CLOSES. `oracleDigest` used to be derived from the LIVE
+	 * working copy at admission, so an oracle edited AFTER the operator
+	 * authorized it was admitted under its NEW digest: the approval was
+	 * authoritative only up to the resolver, and the modifier's bytes were
+	 * independently authorized by hashing them.
+	 *
+	 * When this field is present, admission ASKS THE QUESTION THE APPROVAL
+	 * ANSWERS — "are the current bytes the approved bytes?" — instead of
+	 * "what are the current bytes?". The approved digest is the only value
+	 * that can be declared, so a mismatch REFUSES rather than reauthorizes.
+	 *
+	 * Omitted means the incumbent behaviour EXACTLY: a built-in caller without
+	 * an external authorization keeps deriving its identity from the working
+	 * copy it already admitted, and its recorded digest identities are
+	 * unchanged. It is populated only by the operator-authorized pack handoff.
+	 */
+	readonly approvedIdentity?: TWLOperatorAuthorizedPredicateIdentity | undefined
 }
 
 /** One admitted obligation and ITS OWN authorized predicate. */
@@ -154,21 +176,46 @@ export function admitProductExecutableObligation(input: {
 	const workspaceRoot = (input.workspaceRoot ?? "").trim()
 	if (workspaceRoot.length === 0) return null
 
-	const oraclePath = oraclePathInsideWorkspace(workspaceRoot, input.spec.oracleRelativePath)
+	const oracleRelativePath = input.spec.oracleRelativePath.replace(/\\/g, "/")
+	const approved = input.spec.approvedIdentity
+	// ACT-CLINEMM-VP-03-C1 CONTINUATION-02 (Q3) — AN APPROVED IDENTITY BINDS THE
+	// ADMISSION TO THE OPERATOR'S OWN PREDICATE, OR NOTHING IS ADMITTED.
+	//
+	// Three independent facts are required before the approved bytes can be
+	// DECLARED, and each one alone defeats a substitution:
+	//
+	//   1. the identity must name THIS obligation, so one predicate's approval
+	//      cannot stand in for another's;
+	//   2. the approved oracle must be the oracle this specification dispatches,
+	//      so approving a definition can never authorize a different file;
+	//   3. the approved bytes must BE the current bytes. This is the inversion the
+	//      defect turned on: the question is no longer "what do the current bytes
+	//      hash to?" (which reauthorizes a modified oracle) but "are the current
+	//      bytes the approved bytes?".
+	if (approved !== undefined && approved.predicateId.trim() !== itemId) return null
+
+	const oraclePath = oraclePathInsideWorkspace(workspaceRoot, oracleRelativePath)
 	if (oraclePath === null) return null
-	let oracleDigest: string
+	let liveOracleDigest: string
 	try {
 		// THE PRODUCER'S OWN IDENTITY FORMAT: the local engineering check
 		// re-hashes the LIVE oracle bytes with `digestWorkspaceFile`, which
 		// emits BARE HEX. Declaring a prefixed digest would never match, and
 		// every execution would be refused as `oracle_not_authorized`.
-		oracleDigest = createHash("sha256").update(readFileSync(oraclePath)).digest("hex")
+		liveOracleDigest = createHash("sha256").update(readFileSync(oraclePath)).digest("hex")
 	} catch {
 		// An expectation the host cannot read is not an authorization.
 		return null
 	}
+	// THE DECLARED IDENTITY IS THE APPROVED ONE WHEN AN APPROVAL EXISTS.
+	const oracleDigest = approved === undefined ? liveOracleDigest : approved.oracle.digest
+	if (approved !== undefined) {
+		if (approved.oracle.relativePath.replace(/\\/g, "/") !== oracleRelativePath) return null
+		// A MISMATCH REFUSES. The modifier's bytes are never reauthorized by
+		// hashing them into their own expectation.
+		if (liveOracleDigest !== approved.oracle.digest) return null
+	}
 
-	const oracleRelativePath = input.spec.oracleRelativePath.replace(/\\/g, "/")
 	const relevantPaths = input.spec.relevantPaths.includes(oracleRelativePath)
 		? [...input.spec.relevantPaths]
 		: [...input.spec.relevantPaths, oracleRelativePath]
@@ -180,18 +227,47 @@ export function admitProductExecutableObligation(input: {
 	// authorized working copy) is NOT an authorization: the whole admission is
 	// refused rather than silently declaring a narrower policy, because a
 	// narrower policy is a weaker proposition carrying this one's name.
+	//
+	// ACT-CLINEMM-VP-03-C1 CONTINUATION-02 (Q3) — WITH AN APPROVED IDENTITY THE
+	// CLOSURE IS CONSERVED EXACTLY, IN BOTH DIRECTIONS. A closure that OMITS an
+	// approved member would shrink the inputs the invocation is authorized to
+	// evaluate; one that ADDS an unapproved member would widen it; a DUPLICATE
+	// makes the identity ambiguous. All three refuse, and so does a member whose
+	// current bytes are not the approved bytes.
+	const declaredPolicyFiles = input.spec.verificationPolicyFiles ?? []
+	if (approved !== undefined) {
+		const approvedClosure = approved.verificationPolicyFiles.map((file) => file.relativePath.replace(/\\/g, "/"))
+		const declaredClosure = declaredPolicyFiles.map((file) => file.replace(/\\/g, "/"))
+		if (new Set(approvedClosure).size !== approvedClosure.length) return null
+		if (declaredClosure.length !== approvedClosure.length) return null
+		if (declaredClosure.some((file) => !approvedClosure.includes(file))) return null
+	}
+	const approvedPolicyDigests = new Map<string, string>()
+	for (const file of approved?.verificationPolicyFiles ?? []) {
+		approvedPolicyDigests.set(file.relativePath.replace(/\\/g, "/"), file.digest)
+	}
 	const authorizedPolicyFiles: { relativePath: string; digest: string }[] = []
-	for (const declared of input.spec.verificationPolicyFiles ?? []) {
+	for (const declared of declaredPolicyFiles) {
 		const policyRelativePath = declared.replace(/\\/g, "/")
 		const policyPath = oraclePathInsideWorkspace(workspaceRoot, policyRelativePath)
 		if (policyPath === null) return null
-		let policyDigest: string
+		let livePolicyDigest: string
 		try {
-			policyDigest = createHash("sha256").update(readFileSync(policyPath)).digest("hex")
+			livePolicyDigest = createHash("sha256").update(readFileSync(policyPath)).digest("hex")
 		} catch {
 			return null
 		}
-		authorizedPolicyFiles.push({ relativePath: policyRelativePath, digest: policyDigest })
+		const approvedPolicyDigest = approvedPolicyDigests.get(policyRelativePath)
+		if (approved !== undefined) {
+			// Every declared member must carry an approved identity, and the
+			// current bytes must be exactly those bytes.
+			if (approvedPolicyDigest === undefined) return null
+			if (livePolicyDigest !== approvedPolicyDigest) return null
+		}
+		authorizedPolicyFiles.push({
+			relativePath: policyRelativePath,
+			digest: approvedPolicyDigest ?? livePolicyDigest,
+		})
 		if (!relevantPaths.includes(policyRelativePath)) relevantPaths.push(policyRelativePath)
 	}
 

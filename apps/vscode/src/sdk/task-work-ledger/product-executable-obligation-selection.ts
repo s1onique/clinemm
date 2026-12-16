@@ -70,8 +70,9 @@ import {
 	resolveBunExecutable,
 	type TWLLocalQualificationContractSetting,
 } from "./local-qualification-selection"
+import { predicateDefinitionDigest, type TWLOperatorAuthorizedPredicateIdentity } from "./operator-authorized-verification-pack"
 import type { TWLAdmittedProductExecutableObligation, TWLProductExecutableObligationSpec } from "./product-executable-obligation"
-import type { TWLTrustedVerificationCatalog } from "./trusted-verification-catalog"
+import type { TWLTrustedVerificationCatalog, TWLTrustedVerificationCatalogEntry } from "./trusted-verification-catalog"
 
 /**
  * ACT-CLINEMM-VP-02 (W1.2) — THE SHAPE BOTH CATALOGS ACTUALLY SHARE.
@@ -142,6 +143,30 @@ export interface TWLProductExecutableObligationInput {
 	 * readable oracle and still goes through `admitProductExecutableObligation`.
 	 */
 	readonly catalog?: TWLTrustedVerificationCatalog | undefined
+	/**
+	 * ACT-CLINEMM-VP-03-C1 CONTINUATION-02 (Q3) — THE OPERATOR-APPROVED
+	 * PREDICATE IDENTITIES OF THAT SAME AUTHORIZED PACK.
+	 *
+	 * THE DEFECT THIS CLOSES. The production caller resolved the operator's
+	 * authorization into `{ catalog, predicateIdentities }` and then supplied
+	 * ONLY the catalog, so the approved definition digests, oracle bytes and
+	 * policy-closure bytes were discarded at the handoff. Admission then
+	 * re-hashed the LIVE working copy, which meant an oracle edited AFTER the
+	 * operator approved it was authorized under its own new digest.
+	 *
+	 * THIS IS THE SAME POPULATION, NOT A SECOND ONE: it is the resolver's own
+	 * `predicateIdentities`, and each spec receives its member verbatim so the
+	 * admission boundary compares current bytes against the APPROVED bytes.
+	 *
+	 * Omitting it preserves every incumbent caller exactly — including a
+	 * host-injected catalog whose caller has no external authorization (VP-02),
+	 * which keeps deriving identities from the working copy it admitted.
+	 * Supplying it for an ALTERNATE pack is mandatory: the composition REFUSES
+	 * a pack whose approval population is missing, partial, duplicated or
+	 * inconsistent, so an alternate pack can never silently fall back to the
+	 * legacy unpinned path.
+	 */
+	readonly approvedPredicateIdentities?: readonly TWLOperatorAuthorizedPredicateIdentity[] | undefined
 }
 
 /**
@@ -1670,6 +1695,28 @@ export type TWLProductExecutableObligationsSource =
 	| "selection_malformed"
 	/** A selected capability is not carried by this workspace. */
 	| "capability_not_applicable"
+	/**
+	 * ACT-CLINEMM-VP-03-C1 CONTINUATION-02 (Q3) — THE OPERATOR-APPROVED
+	 * IDENTITY POPULATION CANNOT BE CONSERVED (duplicated identity, or a
+	 * population supplied without the pack it describes). Refused, never
+	 * reduced.
+	 */
+	| "approval_identity_unusable"
+	/**
+	 * Q3 — A SELECTED PREDICATE CARRIES NO APPROVED IDENTITY.
+	 *
+	 * The operator authorized a pack, the pack declares this predicate, and no
+	 * approved identity of that predicate reached the handoff. Admitting it
+	 * would authorize the LIVE bytes independently of the approval, which is
+	 * the defect itself — so the whole selection refuses.
+	 */
+	| "approval_identity_missing"
+	/**
+	 * Q3 — AN APPROVED IDENTITY DISAGREES WITH THE AUTHORIZED DEFINITION
+	 * (definition digest, oracle path or policy closure). The approval and the
+	 * pack describe different predicates, so neither can bind the other.
+	 */
+	| "approval_identity_mismatch"
 
 /** The composed plural decision: the SPEC SET and its provenance travel together. */
 export interface TWLProductExecutableObligationsDecision {
@@ -1700,6 +1747,13 @@ export function resolveProductExecutableObligationsActivation(
 	input: TWLProductExecutableObligationInput = {},
 ): TWLProductExecutableObligationsDecision {
 	const env = input.env ?? process.env
+	// ACT-CLINEMM-VP-03-C1 CONTINUATION-02 (Q3) — THE APPROVED POPULATION IS READ
+	// ONCE, BEFORE ANY SELECTION, so a broken population refuses regardless of
+	// which branch the selection would have taken.
+	const approvedIdentityPopulation = readApprovedIdentityPopulation(input)
+	if (approvedIdentityPopulation.kind === "refused") {
+		return { specs: [], source: approvedIdentityPopulation.source, detail: approvedIdentityPopulation.detail }
+	}
 	// ACT-CLINEMM-VP-02 (W1.2) — THE SELECTION IS READ OVER THE ADMITTED CATALOG.
 	//
 	// With no injected catalog this is EXACTLY the incumbent reader over the
@@ -1718,6 +1772,22 @@ export function resolveProductExecutableObligationsActivation(
 	// 2. A malformed selection is a REFUSAL, never a reduction of the set.
 	if (selection.kind === "malformed") {
 		return { specs: [], source: "selection_malformed", detail: selection.detail }
+	}
+	// ACT-CLINEMM-VP-03-C1 CONTINUATION-02 (Q3) — AN ALTERNATE AUTHORIZED PACK
+	// CANNOT REACH THE UNPINNED SINGULAR PATH.
+	//
+	// Branch 3 below preserves the incumbent singular composition, which derives
+	// the predicate from the catalog and the oracle from the LIVE working copy.
+	// For a caller that supplied an operator approval that is exactly the
+	// unpinned fallback the defect consisted of: the pack would be admitted
+	// under whatever bytes happened to be on disk. Refused, not silently
+	// narrowed.
+	if (approvedIdentityPopulation.kind === "supplied" && selection.kind === "absent") {
+		return {
+			specs: [],
+			source: "approval_identity_missing",
+			detail: "the operator authorized this pack with an approved identity population, but no capability selection names the predicates it approves, so the unpinned singular composition cannot admit it",
+		}
 	}
 	// 3. NO explicit selection: the incumbent SINGULAR composition, verbatim.
 	//
@@ -1759,6 +1829,22 @@ export function resolveProductExecutableObligationsActivation(
 				detail: `the operator selected the host capability "${checkId}", which this workspace does not carry, so the trusted mandatory set cannot be conserved`,
 			}
 		}
+		// THE APPROVED IDENTITY TRAVELS WITH THIS SPEC. Supplying it flips the
+		// admission question from "what do the current bytes hash to?" to "are
+		// the current bytes the APPROVED bytes?", which is the whole repair.
+		let approvedIdentity: TWLOperatorAuthorizedPredicateIdentity | undefined
+		if (approvedIdentityPopulation.kind === "supplied") {
+			const binding = bindApprovedIdentity(
+				approvedIdentityPopulation.byPredicate.get(checkId),
+				checkId,
+				entry,
+				input.catalog?.entryFor(checkId),
+			)
+			if (binding.kind === "refused") {
+				return { specs: [], source: binding.source, detail: binding.detail }
+			}
+			approvedIdentity = binding.identity
+		}
 		if (!existsSync(path.join(oracleRoot, entry.oracleRelativePath))) {
 			return {
 				specs: [],
@@ -1793,6 +1879,12 @@ export function resolveProductExecutableObligationsActivation(
 				// the obligation the operator's selection commits.
 				verificationPolicyFiles: [...entry.verificationPolicyFiles],
 				requiredAssurance: entry.requiredAssurance as TWLProductExecutableObligationSpec["requiredAssurance"],
+				// ACT-CLINEMM-VP-03-C1 CONTINUATION-02 (Q3): the operator's own
+				// approved identity, verbatim. Present ONLY when an approval
+				// population reached this composition, so every incumbent caller
+				// (built-in catalog, VP-02 host-injected catalog without external
+				// authorization) keeps its incumbent digest identities exactly.
+				...(approvedIdentity === undefined ? {} : { approvedIdentity }),
 			}),
 		)
 	}
@@ -1813,7 +1905,19 @@ export function resolveProductExecutableObligationsActivation(
 	if (input.catalog !== undefined) {
 		for (const entry of input.catalog.entries) {
 			if (!selection.checkIds.includes(entry.checkId)) continue
-			localQualificationContract = declareAuthorizedLocalQualificationContractForCatalogEntry(entry, roots)
+			// ACT-CLINEMM-VP-03-C1 CONTINUATION-02 (Q3) — THE TASK-LEVEL CONTRACT
+			// OF THE SAME APPROVAL. The singular declaration hashes the working
+			// copy it is handed, so an approval population must reach it too;
+			// otherwise the obligation set would refuse substituted bytes while
+			// the task-level qualification still authorized them.
+			const approvedIdentity =
+				approvedIdentityPopulation.kind === "supplied"
+					? approvedIdentityPopulation.byPredicate.get(entry.checkId)
+					: undefined
+			localQualificationContract =
+				approvedIdentity === undefined
+					? declareAuthorizedLocalQualificationContractForCatalogEntry(entry, roots)
+					: declareAuthorizedLocalQualificationContractForCatalogEntry(entry, roots, approvedIdentity)
 			if (localQualificationContract !== undefined) break
 		}
 	}
@@ -1826,6 +1930,120 @@ export function resolveProductExecutableObligationsActivation(
 		detail: `${mandate.detail}, which promoted ${specs.length} explicitly selected host capability(ies) to ledger obligations`,
 		...(localQualificationContract === undefined ? {} : { localQualificationContract }),
 	}
+}
+
+/**
+ * ACT-CLINEMM-VP-03-C1 CONTINUATION-02 (Q3) — THE APPROVED POPULATION OF THIS
+ * COMPOSITION, OR A NAMED REFUSAL.
+ *
+ * ONE POPULATION, READ ONCE. It is the resolver's own `predicateIdentities`,
+ * keyed by predicate identity, and it is the ONLY trusted approval source the
+ * handoff consults. It is not a second catalog and not a second registry: it
+ * carries no definition, only the identities the operator approved.
+ *
+ * A population supplied WITHOUT the pack it describes is a broken handoff, and a
+ * duplicated identity makes one predicate's approval ambiguous. Both refuse.
+ */
+function readApprovedIdentityPopulation(
+	input: TWLProductExecutableObligationInput,
+):
+	| { readonly kind: "absent" }
+	| { readonly kind: "refused"; readonly source: TWLProductExecutableObligationsSource; readonly detail: string }
+	| { readonly kind: "supplied"; readonly byPredicate: ReadonlyMap<string, TWLOperatorAuthorizedPredicateIdentity> } {
+	const declared = input.approvedPredicateIdentities
+	if (declared === undefined) return { kind: "absent" }
+	if (input.catalog === undefined) {
+		return {
+			kind: "refused",
+			source: "approval_identity_unusable",
+			detail: "the operator-approved predicate identities were supplied without the authorized pack they describe, so no approval can bind this composition",
+		}
+	}
+	const byPredicate = new Map<string, TWLOperatorAuthorizedPredicateIdentity>()
+	for (const identity of declared) {
+		const key = identity.predicateId.trim()
+		if (key.length === 0) {
+			return {
+				kind: "refused",
+				source: "approval_identity_unusable",
+				detail: "an operator-approved predicate identity names no predicate",
+			}
+		}
+		if (byPredicate.has(key)) {
+			return {
+				kind: "refused",
+				source: "approval_identity_unusable",
+				detail: `the operator-approved predicate identities name "${key}" more than once, so that predicate's approval is ambiguous`,
+			}
+		}
+		byPredicate.set(key, identity)
+	}
+	return { kind: "supplied", byPredicate }
+}
+
+/**
+ * ACT-CLINEMM-VP-03-C1 CONTINUATION-02 (Q3) — BIND ONE APPROVED IDENTITY TO THE
+ * AUTHORIZED DEFINITION IT DESCRIBES.
+ *
+ * The approval and the catalog entry are two descriptions of ONE predicate, so
+ * they must agree on all three facts the approval pins: the definition digest,
+ * the oracle identity and the complete policy closure. A disagreement means the
+ * approval does not describe the predicate the host would execute, so the
+ * selection refuses rather than admitting a look-alike under an approval that
+ * never covered it.
+ */
+function bindApprovedIdentity(
+	approved: TWLOperatorAuthorizedPredicateIdentity | undefined,
+	checkId: string,
+	entry: TWLExecutableCatalogEntryShape,
+	catalogEntry: TWLTrustedVerificationCatalogEntry | undefined,
+):
+	| { readonly kind: "refused"; readonly source: TWLProductExecutableObligationsSource; readonly detail: string }
+	| { readonly kind: "bound"; readonly identity: TWLOperatorAuthorizedPredicateIdentity } {
+	if (approved === undefined) {
+		return {
+			kind: "refused",
+			source: "approval_identity_missing",
+			detail: `the operator authorized this pack but the selected predicate "${checkId}" carries no approved identity, so admitting it would authorize independently derived live bytes`,
+		}
+	}
+	if (catalogEntry === undefined) {
+		return {
+			kind: "refused",
+			source: "approval_identity_mismatch",
+			detail: `the approved predicate "${checkId}" has no authorized definition in this catalog, so there is nothing for the approval to bind`,
+		}
+	}
+	const recomputed = predicateDefinitionDigest(catalogEntry)
+	if (recomputed !== approved.definitionDigest) {
+		return {
+			kind: "refused",
+			source: "approval_identity_mismatch",
+			detail: `the approved definition digest of "${checkId}" (${approved.definitionDigest}) is not the authorized definition (${recomputed}), so the pack changed after it was approved`,
+		}
+	}
+	const approvedOracle = approved.oracle.relativePath.replace(/\\/g, "/")
+	const authorizedOracle = entry.oracleRelativePath.replace(/\\/g, "/")
+	if (approvedOracle !== authorizedOracle) {
+		return {
+			kind: "refused",
+			source: "approval_identity_mismatch",
+			detail: `the approved oracle of "${checkId}" is "${approvedOracle}" but the authorized definition dispatches "${authorizedOracle}", so the approved bytes are not the executed oracle`,
+		}
+	}
+	const approvedClosure = approved.verificationPolicyFiles.map((file) => file.relativePath.replace(/\\/g, "/"))
+	const authorizedClosure = entry.verificationPolicyFiles.map((file) => file.replace(/\\/g, "/"))
+	if (
+		approvedClosure.length !== authorizedClosure.length ||
+		approvedClosure.some((file) => !authorizedClosure.includes(file))
+	) {
+		return {
+			kind: "refused",
+			source: "approval_identity_mismatch",
+			detail: `the approved policy closure of "${checkId}" is [${approvedClosure.join(", ")}] but the authorized definition declares [${authorizedClosure.join(", ")}]`,
+		}
+	}
+	return { kind: "bound", identity: approved }
 }
 
 /**
@@ -1845,6 +2063,13 @@ export function assertProductExecutableObligationsProvisioning(decision: TWLProd
 		case "no_executable_route":
 		case "selection_malformed":
 		case "capability_not_applicable":
+		// ACT-CLINEMM-VP-03-C1 CONTINUATION-02 (Q3) — A BROKEN APPROVAL HANDOFF IS
+		// A REFUSAL, NOT AN ABSENCE. In every one of these the operator DID
+		// authorize mandatory work, and admitting without it would either contract
+		// the mandatory set or authorize independently derived bytes.
+		case "approval_identity_unusable":
+		case "approval_identity_missing":
+		case "approval_identity_mismatch":
 			break
 		default:
 			return

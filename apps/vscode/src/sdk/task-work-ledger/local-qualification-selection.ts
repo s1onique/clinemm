@@ -40,6 +40,7 @@ import {
 	type TWLAuthorizedOracleIdentity,
 	type TWLLocalAssuranceRequirement,
 } from "./local-working-copy-qualification"
+import type { TWLOperatorAuthorizedPredicateIdentity } from "./operator-authorized-verification-pack"
 import {
 	composeTrustedVerificationCatalog,
 	TWL_RESERVED_SELECTION_IDENTITIES,
@@ -380,10 +381,11 @@ export function applicableRootForCheckInCatalog(
 export function declareAuthorizedLocalQualificationContractForCatalogEntry(
 	entry: TWLTrustedVerificationCatalogEntry,
 	workspaceRoots: readonly string[] | undefined,
+	approvedIdentity?: TWLOperatorAuthorizedPredicateIdentity,
 ): TWLLocalQualificationContractSetting | undefined {
 	const root = applicableRootForCheckInCatalog(workspaceRoots, entry)
 	if (root === undefined) return undefined
-	return declareContract(entry, root)
+	return declareContract(entry, root, approvedIdentity)
 }
 
 /**
@@ -669,6 +671,7 @@ function applicableRootFor(
 function declareContract(
 	entry: TWLTrustedVerificationCatalogEntry,
 	workspaceRoot?: string,
+	approvedIdentity?: TWLOperatorAuthorizedPredicateIdentity,
 ): TWLLocalQualificationContractSetting | undefined {
 	const executable = resolveVerificationRuntime(entry.runtime)
 	// NO BUN RUNTIME IS NOT A SUBSTITUTION OPPORTUNITY: the selected check cannot
@@ -678,18 +681,55 @@ function declareContract(
 	let authorizedOracle: TWLAuthorizedOracleIdentity | undefined
 	let authorizedPolicyFiles: readonly TWLAuthorizedOracleIdentity[] | undefined
 	if (workspaceRoot !== undefined) {
-		const oracle = authorizedFileIdentity(workspaceRoot, entry.oracleRelativePath)
-		// An unreadable expectation is NOT an authorization, and declaring a
-		// narrower policy would be a weaker proposition carrying this one's name.
-		if (oracle === null) return undefined
-		authorizedOracle = oracle
-		const closure: TWLAuthorizedOracleIdentity[] = []
-		for (const declared of entry.verificationPolicyFiles) {
-			const identity = authorizedFileIdentity(workspaceRoot, declared)
-			if (identity === null) return undefined
-			closure.push(identity)
+		// ACT-CLINEMM-VP-03-C1 CONTINUATION-02 (Q3) — WITH AN OPERATOR APPROVAL
+		// THE DECLARED IDENTITY IS THE APPROVED ONE, AND ONLY IF THE CURRENT
+		// BYTES ARE THOSE BYTES.
+		//
+		// The incumbent read below answers "what do the current bytes hash to?",
+		// which is exactly what makes a substituted oracle or policy file
+		// self-authorizing on the TASK-LEVEL handoff. When an approval reached
+		// this declaration the question becomes "are the current bytes the
+		// approved bytes?", and any disagreement declares NOTHING so the
+		// qualification can never pass against substituted bytes.
+		if (approvedIdentity !== undefined) {
+			if (approvedIdentity.predicateId.trim() !== entry.checkId) return undefined
+			const approvedOracle = approvedIdentity.oracle.relativePath.replace(/\\/g, "/")
+			if (approvedOracle !== entry.oracleRelativePath.replace(/\\/g, "/")) return undefined
+			const liveOracle = authorizedFileIdentity(workspaceRoot, approvedOracle)
+			if (liveOracle === null || liveOracle.digest !== approvedIdentity.oracle.digest) return undefined
+			authorizedOracle = { relativePath: approvedOracle, digest: approvedIdentity.oracle.digest }
+			const approvedClosure = approvedIdentity.verificationPolicyFiles.map((file) => ({
+				relativePath: file.relativePath.replace(/\\/g, "/"),
+				digest: file.digest,
+			}))
+			const declaredClosure = entry.verificationPolicyFiles.map((file) => file.replace(/\\/g, "/"))
+			if (
+				approvedClosure.length !== declaredClosure.length ||
+				approvedClosure.some((file) => !declaredClosure.includes(file.relativePath))
+			) {
+				return undefined
+			}
+			const closure: TWLAuthorizedOracleIdentity[] = []
+			for (const file of approvedClosure) {
+				const live = authorizedFileIdentity(workspaceRoot, file.relativePath)
+				if (live === null || live.digest !== file.digest) return undefined
+				closure.push({ relativePath: file.relativePath, digest: file.digest })
+			}
+			authorizedPolicyFiles = closure
+		} else {
+			const oracle = authorizedFileIdentity(workspaceRoot, entry.oracleRelativePath)
+			// An unreadable expectation is NOT an authorization, and declaring a
+			// narrower policy would be a weaker proposition carrying this one's name.
+			if (oracle === null) return undefined
+			authorizedOracle = oracle
+			const closure: TWLAuthorizedOracleIdentity[] = []
+			for (const declared of entry.verificationPolicyFiles) {
+				const identity = authorizedFileIdentity(workspaceRoot, declared)
+				if (identity === null) return undefined
+				closure.push(identity)
+			}
+			authorizedPolicyFiles = closure
 		}
-		authorizedPolicyFiles = closure
 	}
 
 	return {
