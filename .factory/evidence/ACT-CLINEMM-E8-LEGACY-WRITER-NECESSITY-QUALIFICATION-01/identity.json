@@ -1,0 +1,75 @@
+{
+	"ACT_ID": "ACT-CLINEMM-E8-LEGACY-WRITER-NECESSITY-QUALIFICATION-01",
+	"SHORT_NAME": "E8-LWNQ-01",
+	"HISTORICAL_PARENT": "ACT-CLINEMM-ELM-ARCHITECTURE01 / E8",
+	"RECONNAISSANCE_PREDECESSOR": "ACT-CLINEMM-HRE-02",
+	"ARCHITECTURAL_PREDECESSOR": "ACT-CLINEMM-E9-DORMANT-EFFECT-ALGEBRA-RETIREMENT-01",
+	"TERMINAL_DISPOSITION": "D1_E8_LEGACY_WRITER_RETIREMENT_BOUNDARY_QUALIFIED",
+
+	"ENTRY_HEAD": "f20d69f3eb3f269976c25f427af6d9a2fb72630f",
+	"ENTRY_TREE": "bdeb04b82d2aaff270d9fe868740621797be41b4",
+	"ENTRY_BRANCH": "main",
+	"ENTRY_WORKTREE_STATUS": "clean (no tracked or untracked dirt at entry)",
+	"PROTECTED_STASH_IDENTITIES": [
+		{
+			"REF": "stash@{0}",
+			"SUBJECT": "On main: daf01-wip",
+			"COMMIT": "cb839fdfc7e47df720c924c98b9ec6a744b0226d",
+			"DISPOSITION": "CONSERVED_UNTOUCHED"
+		},
+		{
+			"REF": "stash@{1}",
+			"SUBJECT": "WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02: repair the cross-layer type dependency",
+			"COMMIT": "7e501263a5a52a1793458e4d273ab29f9622461d",
+			"DISPOSITION": "CONSERVED_UNTOUCHED"
+		}
+	],
+
+	"HISTORICAL_EVIDENCE_RECONCILED": {
+		".factory/evidence/ACT-CLINEMM-HRE-02/": {
+			"REQUIRED_RECORDS": [
+				"40-elmization-reconciliation.md",
+				"50-simplification-candidates.jsonl",
+				"51-necessity-matrix.csv",
+				"52-simplification-shortlist.md"
+			],
+			"AVAILABILITY": "ALL_PRESENT",
+			"41-legacy-writer-inventory.csv": {
+				"PRESENT": false,
+				"NOTE": "The filename requested by the ACT does not exist in the HRE-02 evidence directory. The actual inventory records present are 20-capability-family-inventory.jsonl, 30-authority-inventory.jsonl and 21-capability-survival.csv. Cannot be reproduced from the 34-site historical count, so writer-inventory.jsonl in THIS package was built from source at ENTRY_HEAD instead. Recorded as missing scope; reconnaissance continued from actual source per W0 exit rule."
+			}
+		},
+		".factory/evidence/ACT-CLINEMM-E9-DORMANT-EFFECT-ALGEBRA-RETIREMENT-01/": {
+			"AVAILABILITY": "PRESENT (00-identity, 01-consumer-inventory, 02-necessity-and-ablation, 03-retirement-decision, 04-executable-results, 05-conservation-summary, 06-terminal-report, manifest.sha256)",
+			"E9_RETIREMENT_CONSERVED": true
+		},
+		"HISTORICAL_MIGRATION_BOARD": {
+			"PATH": "docs/architecture/elm/task-state-migration-board.md",
+			"PRESENT": false,
+			"RECOVERED_VIA": "HRE-02 record 40-elmization-reconciliation.md, which quotes the board's E7/E8/E9 definitions and statuses",
+			"NOTE": "Not restored into the checkout. Historical prose is preserved in HRE-02 evidence; no artificial ancestry floor was established."
+		}
+	},
+
+	"HISTORICAL_E8_CONTRACT": {
+		"BOARD_DEFINITION": "Legacy `TurnStateTracker.set` removal",
+		"BOARD_STATUS": "NOT YET",
+		"HISTORICAL_OBSERVATION": "approximately 34 set()/setWithWriter() mutation sites in SdkController.ts",
+		"CURRENT_RELEVANCE": "Historical statuses are NOT current source truth. At ENTRY_HEAD the count and the structure differ and were re-measured from source (see writer-inventory.jsonl)."
+	},
+
+	"E9_RETIREMENT_VERIFIED": {
+		"SUBJECT_COMMIT": "9544a89696470d41c0d081b6938b526283a240e2",
+		"EVIDENCE_COMMIT": "3a7a293c1bdc1a6831ee9048c2c890fe3cb75f87",
+		"BOTH_RESOLVABLE_AS_COMMIT_OBJECTS": true,
+		"EFFECT_EXECUTION_ENABLED_IN_SOURCE": "ABSENT (the constant and effects.ts were retired)",
+		"E8_REINTRODUCED_EFFECT_INTERPRETER": false,
+		"NOTE": "E9 was not reopened and no effect channel was reintroduced."
+	},
+
+	"EXECUTION_ENVIRONMENT": {
+		"TOOLCHAIN": "bun 1.4.4 at ~/.bun/bin (not on the default PATH of this shell)",
+		"TEST_RUNNER": "vitest 4.1.10 via apps/vscode/vitest.config.ts",
+		"NOTE": "All reported commands were actually executed in this session; see executable-results.json."
+	}
+}

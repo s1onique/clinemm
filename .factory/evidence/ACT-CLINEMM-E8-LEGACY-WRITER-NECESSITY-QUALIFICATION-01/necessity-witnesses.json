@@ -1,0 +1,73 @@
+{
+	"ACT_ID": "ACT-CLINEMM-E8-LEGACY-WRITER-NECESSITY-QUALIFICATION-01",
+	"SELECTED_CANDIDATE": "S02-DUP-CLEARTASK-IDLE (WR-018)",
+	"CANDIDATE_SOURCE_SEAM": "apps/vscode/src/sdk/SdkController.ts:6482  this.turnStateTracker.set(\"idle\")  inside clearTask()",
+	"CANONICAL_SIBLING": "apps/vscode/src/sdk/SdkController.ts:6449  this.turnStateTracker.setWithWriter(\"idle\", undefined, this.writerIdentity(\"controller-clear-task\"))",
+	"INVARIANT_AT_RISK": "committed writer provenance + committed epoch of the task-termination idle publication",
+	"RANKED_CANDIDATES": [
+		{"RANK": 1, "ID": "S02-DUP-CLEARTASK-IDLE", "WHAT_IS_DUPLICATED": "a second idle publication for ONE clearTask event", "AUTHORITY_ALREADY_OWNS_THE_DECISION": "SdkController.clearTask line 6449 (controller-clear-task)", "INVARIANT_PROTECTED": "none of its own - it DESTROYS provenance", "TRIGGER_CAUSALLY_BOUND_TO_SAME_EVENT": "YES - same synchronous function body, no intervening write", "IF_WRITE_DISAPPEARS": "phase still idle; writer stays controller-clear-task; epoch stays 0; one seq instead of two", "CONSUMERS_OBSERVING": "subscribers (2nd delivery), provenance ring (unknown-legacy-writer record), currentWriterId", "EXISTING_TESTS_DISTINGUISH": "NO", "SMALLEST_ABLATION": "comment out line 6482", "READINESS": "READY_FOR_NECESSITY_ABLATION"},
+		{"RANK": 2, "ID": "S01-UNTAGGED-CLOUD-WIRING", "WHAT_IS_DUPLICATED": "not duplication - an untagged ADAPTER (WR-019) for real cloud transitions", "AUTHORITY_ALREADY_OWNS_THE_DECISION": "SdkCloudSessionCoordinator", "INVARIANT_PROTECTED": "cloud lifecycle publication", "TRIGGER_CAUSALLY_BOUND_TO_SAME_EVENT": "n/a", "IF_WRITE_DISAPPEARS": "cloud phases would never publish", "CONSUMERS_OBSERVING": "cloud footer", "EXISTING_TESTS_DISTINGUISH": "yes (cloud suites assert the transitions)", "SMALLEST_ABLATION": "n/a - removal is not the question", "READINESS": "REQUIRES_CAUSAL_CAPTURE"},
+		{"RANK": 3, "ID": "S01-UNTAGGED-ASKRESPONSE-ERROR", "WHAT_IS_DUPLICATED": "WR-020 - deliberate same-phase write that must advance seq (comment 6574-6576)", "AUTHORITY_ALREADY_OWNS_THE_DECISION": "SdkController.askResponse", "INVARIANT_PROTECTED": "seq advancement so the footer stops holding its Retry claim", "TRIGGER_CAUSALLY_BOUND_TO_SAME_EVENT": "n/a", "IF_WRITE_DISAPPEARS": "footer would keep a stale Retry claim", "CONSUMERS_OBSERVING": "footer", "EXISTING_TESTS_DISTINGUISH": "partly", "SMALLEST_ABLATION": "n/a", "READINESS": "REQUIRED_WRITER"},
+		{"RANK": 4, "ID": "S02-CANCEL-VS-BCB-RESUMABLE", "WHAT_IS_DUPLICATED": "superficially the SAME phase value (`resumable`) from several writers", "AUTHORITY_ALREADY_OWNS_THE_DECISION": "cancel / containment / BCB hold are DISTINCT authorities", "INVARIANT_PROTECTED": "writer-identity classification in the straggler guard", "TRIGGER_CAUSALLY_BOUND_TO_SAME_EVENT": "NO - different events", "IF_WRITE_DISAPPEARS": "B2PO01 regression: the guard could not distinguish cancel from hold", "CONSUMERS_OBSERVING": "sdk-session-event-coordinator:4726 and :5601", "EXISTING_TESTS_DISTINGUISH": "yes (bcb01-c*, b2po01*)", "SMALLEST_ABLATION": "n/a", "READINESS": "REQUIRED_WRITER"},
+		{"RANK": 5, "ID": "S05-SHADOW-RELATED-LEGACY-DEPENDENCY", "WHAT_IS_DUPLICATED": "none found - the shadow is observation-only and does not write the tracker", "AUTHORITY_ALREADY_OWNS_THE_DECISION": "n/a", "INVARIANT_PROTECTED": "shadow non-authority", "TRIGGER_CAUSALLY_BOUND_TO_SAME_EVENT": "n/a", "IF_WRITE_DISAPPEARS": "n/a", "CONSUMERS_OBSERVING": "n/a", "EXISTING_TESTS_DISTINGUISH": "n/a", "SMALLEST_ABLATION": "none justified", "READINESS": "STRUCTURAL_CANDIDATE_ONLY"}
+	],
+
+	"NECESSITY_WITNESS": {
+		"SCENARIO_ID": "E8-LWNQ01-CLEARTASK",
+		"SUBJECT": "SdkController.prototype.clearTask (real production method) with a REAL TurnStateTracker + REAL MessageIdMinter + the INCUMBENT provenance diagnostic",
+		"COMPOSITION_SEAM": "dependency-injected controller `this` shaped like the incumbent SdkController.test.ts harness; the tracker, minter and provenance ring are the REAL production instances, not test doubles",
+		"TRIGGER": "clearTask() invoked after the tracker was driven to `streaming` by a tagged writer",
+		"PRE_STATE": {"phase": "streaming", "writerId": "task-start-init-task", "seq": 2},
+		"NEW_INSTRUMENTATION_ADDED": "NONE (ACT C07 respected - the incumbent turn-state-writer-provenance diagnostic was used)",
+
+		"BASELINE_OBSERVED": {
+			"PUBLICATION_COUNT": 2,
+			"SEQUENCE": [
+				{"ORDER": 1, "REQUESTED_PHASE": "idle", "WRITER_ID": "controller-clear-task", "PREVIOUS_PHASE": "streaming", "COMMITTED_PHASE": "idle", "COMMITTED_SEQ": 3, "EPOCH": 0, "ANCHOR_TS": "undefined"},
+				{"ORDER": 2, "REQUESTED_PHASE": "idle", "WRITER_ID": "unknown-legacy-writer", "PREVIOUS_PHASE": "idle", "COMMITTED_PHASE": "idle", "COMMITTED_SEQ": 4, "EPOCH": "undefined (none supplied)", "ANCHOR_TS": "undefined"}
+			],
+			"FINAL_PHASE": "idle",
+			"FINAL_SEQ": 4,
+			"FINAL_COMMITTED_WRITER": "unknown-legacy-writer",
+			"FINAL_COMMITTED_EPOCH": null,
+			"SUBSCRIBER_DELIVERIES": [
+				{"phase": "idle", "epoch": 0, "seq": 3},
+				{"phase": "idle", "epoch": "undefined", "seq": 4}
+			],
+			"PROVENANCE_RING_RECORDS": 2
+		},
+
+		"ABLATION_A_OBSERVED": {
+			"ABLATION": "apps/vscode/src/sdk/SdkController.ts:6482 suppressed (the untagged legacy duplicate)",
+			"PUBLICATION_COUNT": 1,
+			"SEQUENCE": [
+				{"ORDER": 1, "REQUESTED_PHASE": "idle", "WRITER_ID": "controller-clear-task", "PREVIOUS_PHASE": "streaming", "COMMITTED_PHASE": "idle", "COMMITTED_SEQ": 3, "EPOCH": 0, "ANCHOR_TS": "undefined"}
+			],
+			"FINAL_PHASE": "idle",
+			"FINAL_SEQ": 3,
+			"FINAL_COMMITTED_WRITER": "controller-clear-task",
+			"FINAL_COMMITTED_EPOCH": 0,
+			"SUBSCRIBER_DELIVERIES": [{"phase": "idle", "epoch": 0, "seq": 3}],
+			"PROVENANCE_RING_RECORDS": 1
+		},
+
+		"CONSERVATION_DELTAS": {
+			"PHASE_CONSERVATION": "CONSERVED - final phase is `idle` in both runs",
+			"SEQUENCE_CONSERVATION": "AUTHORIZED_DELTA - one fewer mint (4 -> 3). Monotonicity preserved; the surviving seq 3 still strictly exceeds the pre-state seq 2; no downstream binding exists on the absolute value of a clearTask seq (publishedTaskState is invalidated in the same method and the next post re-establishes it)",
+			"WRITER_PROVENANCE_CONSERVATION": "IMPROVED - baseline committed writer was the unknown-legacy-writer SENTINEL (the diagnostic's own documented failure surface); ablated committed writer is the correct controller-clear-task",
+			"EPOCH_CONSERVATION": "IMPROVED - baseline ERASED the epoch (0 -> undefined), which also disabled the TaskTelemetryTracker stale-epoch gate for that write; ablated preserves epoch 0",
+			"OBSERVER_CONSERVATION": "IMPROVED - baseline delivered idle TWICE to every subscriber (double observeTurnPhase); ablated delivers the single authoritative transition",
+			"PUBLICATION_CONSERVATION": "CONSERVED - postStateToWebview is invoked once either way, after the writes; the state payload still carries phase idle"
+		},
+
+		"NEGATIVE_CONTROLS": [
+			"The baseline run IS the built-in negative control for the provenance property: the pre-ablation subject produces a committed unknown-legacy-writer record for a write whose correct writer is controller-clear-task. A witness that could not distinguish the two runs would be worthless; it distinguishes them on committed writer, epoch, seq and subscriber count simultaneously.",
+			"The incumbent WPROV06 test still proves set() is byte/semantically equivalent to setWithWriter with the sentinel, so the ablation removes only the DUPLICATE REQUEST, not the alias contract (the alias remains available and unchanged).",
+			"No intentionally failing test was left in the default suite."
+		],
+
+		"NECESSITY_DISPOSITION": "REMOVAL_CONSERVED",
+		"RETIREMENT_READINESS": "READY_FOR_BOUNDED_RETIREMENT",
+		"REACT_BOUNDARY": "NOT_CROSSED - the selected candidate is entirely host-side; no webview state path was touched, so no React forensic work was needed (LIVE_UNOBSERVABLE not required)"
+	}
+}

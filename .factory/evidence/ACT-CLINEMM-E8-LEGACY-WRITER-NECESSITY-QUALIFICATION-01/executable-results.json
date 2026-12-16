@@ -1,0 +1,87 @@
+{
+	"ACT_ID": "ACT-CLINEMM-E8-LEGACY-WRITER-NECESSITY-QUALIFICATION-01",
+	"SUBJECT_HEAD": "f20d69f3eb3f269976c25f427af6d9a2fb72630f",
+	"TOOLCHAIN_NOTE": "bun was NOT on the default PATH of this shell; every command below was run with PATH=$HOME/.bun/bin prepended (bun 1.4.4, vitest 4.1.10).",
+
+	"BASELINE_TEST_RESULT": {
+		"COMMAND": "cd apps/vscode && bunx vitest run --config vitest.config.ts src/sdk/SdkController.test.ts src/sdk/__tests__/turn-phase-contract01.tpc01.test.ts src/sdk/__tests__/turn-state-writer-provenance.wprov.test.ts src/sdk/__tests__/turn-state-writer-provenance.ctl01.test.ts src/sdk/__tests__/turn-state-writer-provenance.equiv01.test.ts src/sdk/__tests__/turn-state-writer-provenance.hotpath01.test.ts",
+		"EXECUTED": true,
+		"TEST_FILES": {"PASSED": 4, "FAILED": 2, "TOTAL": 6},
+		"TESTS": {"PASSED": 161, "FAILED": 3, "TOTAL": 164},
+		"FAILING_TEST_IDENTITIES": [
+			"src/sdk/SdkController.test.ts > SDK remote-config coordination > does not enter task startup until initial remote config is ready (SdkController.test.ts:424)",
+			"src/sdk/__tests__/turn-state-writer-provenance.wprov.test.ts > WPROV07.1: writerId union fully reconciles with production call sites (wprov.test.ts:465)",
+			"src/sdk/__tests__/turn-state-writer-provenance.wprov.test.ts > CMD02.1: registry declares both constants with the correct id-suffix (wprov.test.ts:552)"
+		]
+	},
+
+	"BASELINE_WITNESS_RESULT": {
+		"COMMAND": "cd apps/vscode && bunx vitest run --config vitest.config.ts src/sdk/__tests__/e8-lwnq01-clear-task-idle-necessity.probe.test.ts",
+		"EXECUTED": true,
+		"EXIT_STATUS": 0,
+		"OBSERVED_PUBLICATIONS": 2,
+		"OBSERVED_FINAL_WRITER": "unknown-legacy-writer",
+		"OBSERVED_FINAL_EPOCH": "undefined",
+		"OBSERVED_FINAL_SEQ": 4,
+		"OBSERVED_SUBSCRIBER_DELIVERIES": 2,
+		"NOTE": "The probe was a TEMPORARY artifact and has been removed; the observation it produced is recorded verbatim in necessity-witnesses.json."
+	},
+
+	"NECESSITY_WITNESS_RESULT": {
+		"COMMAND": "cd apps/vscode && bunx vitest run --config vitest.config.ts src/sdk/__tests__/e8-lwnq01-clear-task-idle-necessity.probe.test.ts  (same probe, run against the ABLATED subject: SdkController.ts:6482 commented out)",
+		"EXECUTED": true,
+		"EXIT_STATUS": 0,
+		"OBSERVED_PUBLICATIONS": 1,
+		"OBSERVED_FINAL_WRITER": "controller-clear-task",
+		"OBSERVED_FINAL_EPOCH": 0,
+		"OBSERVED_FINAL_SEQ": 3,
+		"OBSERVED_SUBSCRIBER_DELIVERIES": 1,
+		"DISPOSITION": "REMOVAL_CONSERVED"
+	},
+
+	"NEGATIVE_CONTROL_RESULT": {
+		"KIND": "differential (baseline vs ablation on the SAME probe)",
+		"EXECUTED": true,
+		"DISTINGUISHED_ON": ["committed writer identity", "committed epoch", "sequence number", "subscriber delivery count", "provenance ring cardinality"],
+		"RESULT": "The witness separates the two subjects on five independent observables; it is not a phase-equality-only check."
+	},
+
+	"PRE_EXISTING_FAILURE_ATTRIBUTION": {
+		"METHOD": "The identical test set was executed THREE times: (a) baseline with the probe present, (b) ablation applied with the probe present, (c) baseline with the probe file DELETED. The three failing identities were byte-identical in all three runs.",
+		"CONCLUSION": "PRE-EXISTING AND INDEPENDENT of this ACT's candidate. No incumbent failure was caused by the ablation.",
+		"NOT_REPAIRED_HERE": "Repairing them is outside this ACT's scope (W5.7 / C09); they are reported, not silently expanded into an unrelated repair."
+	},
+
+	"FINAL_TEST_RESULT": {
+		"COMMAND": "same six-file set as BASELINE_TEST_RESULT, on the RESTORED, probe-free, clean subject",
+		"EXECUTED": true,
+		"TESTS": {"PASSED": 161, "FAILED": 3, "TOTAL": 164},
+		"DELTA_VS_BASELINE": "IDENTICAL - 0 regressions, 0 new failures, no test removed"
+	},
+
+	"TYPECHECK_RESULT": {
+		"COMMAND": "cd apps/vscode && bunx tsc --noEmit",
+		"EXECUTED": true,
+		"EXIT_STATUS": 0,
+		"DIAGNOSTICS": "none"
+	},
+
+	"REPOSITORY_HYGIENE": {
+		"COMMAND": "bun run verify:repository-hygiene  (factory/scripts/check-repository-hygiene.ts)",
+		"EXECUTED": true,
+		"EXIT_STATUS": 0,
+		"RESULT": "repository-root hygiene gate PASS: 17940 tracked paths, 0 ephemeral root fixtures"
+	},
+
+	"NOT_EXECUTED": {
+		"VSIX_PACKAGING": "NOT_EXECUTED - operator-owned (L0). Not requested by this ACT.",
+		"LIVE_DOGFOOD": "NOT_EXECUTED - explicitly forbidden by W8.",
+		"AGENTS_PACKAGE_BUILD": "NOT_EXECUTED - no agents-package source was touched by this ACT; the inherited E9 residue remains a separate concern as instructed."
+	},
+
+	"ABLATION_RESTORATION": {
+		"RESTORED": true,
+		"EVIDENCE": "git status --short shows a clean tree after restoration (only the evidence directory remains, which is the ACT's own deliverable); SdkController.ts line 6482 is byte-identical to ENTRY_HEAD.",
+		"PROBE_FILE_REMOVED": true
+	}
+}

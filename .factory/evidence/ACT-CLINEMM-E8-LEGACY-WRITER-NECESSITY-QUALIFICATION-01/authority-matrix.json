@@ -1,0 +1,133 @@
+{
+	"ACT_ID": "ACT-CLINEMM-E8-LEGACY-WRITER-NECESSITY-QUALIFICATION-01",
+	"NOTE": "Runtime truth is separated from UI presentation deliberately. A component that owns whether a message MAY be published is not automatically competing with the component that owns task completion.",
+
+	"PHASE_ALGEBRA_DISCOVERED": {
+		"SOURCE": "apps/vscode/src/shared/ExtensionMessage.ts (TurnPhase)",
+		"OBSERVED_VALUES": ["idle", "streaming", "awaiting_approval", "awaiting_followup", "completed", "resumable", "error", "compacting"],
+		"NOTE": "'compacting' appears in source (sdk-compaction-coordinator.ts:488) and was NOT in the historical vocabulary of the ACT brief (idle/streaming/awaiting approval/completed/resumable/error). The brief's list was therefore NOT exhaustive, as the ACT anticipated."
+	},
+
+	"TRANSITION_FAMILIES": [
+		{
+			"FAMILY": "Task start",
+			"AUTHORITATIVE_INPUT": "operator prompt / extension API new-task request",
+			"LOGICAL_DECISION_OWNER": "SdkTaskStartCoordinator (after clearTask() and after startNewSession resolves)",
+			"TRANSITION_REQUEST_OWNER": "SdkTaskStartCoordinator",
+			"PHYSICAL_STATE_WRITER": "TurnStateTracker.setWithWriter (WR-001 via wiring WR-011)",
+			"PROVENANCE_OWNER": "SdkController.writerIdentity()",
+			"PUBLICATION_OWNER": "SdkController.postStateToWebview",
+			"OBSERVATION_CONSUMERS": "TaskTelemetryTracker (elapsed clock), webview footer",
+			"PERSISTENCE_OWNER": "none (TurnState is in-memory; seq is the ordering token)",
+			"POTENTIAL_COMPETING_DECISIONS": "NONE established - SdkController deliberately does not write streaming for this path (comments at 5534/5562/5827; sdk-task-start-coordinator.test.ts pins exactly-one-streaming)"
+		},
+		{
+			"FAMILY": "Model streaming (turn continuation)",
+			"AUTHORITATIVE_INPUT": "ask response / approval resolution / resume",
+			"LOGICAL_DECISION_OWNER": "SdkController.performCanonicalTurnStart and SdkInteractionCoordinator",
+			"TRANSITION_REQUEST_OWNER": "controller (WR-021) and interaction coordinator (WR-004)",
+			"PHYSICAL_STATE_WRITER": "WR-001",
+			"PROVENANCE_OWNER": "writerIdentity()",
+			"PUBLICATION_OWNER": "SdkController.postStateToWebview",
+			"OBSERVATION_CONSUMERS": "TaskTelemetryTracker; webview",
+			"PERSISTENCE_OWNER": "none",
+			"POTENTIAL_COMPETING_DECISIONS": "NONE - writers are distinguished by writer identity and occur at different lifecycle points"
+		},
+		{
+			"FAMILY": "Tool activity / approval",
+			"AUTHORITATIVE_INPUT": "SDK tool-approval ask",
+			"LOGICAL_DECISION_OWNER": "SdkInteractionCoordinator",
+			"TRANSITION_REQUEST_OWNER": "SdkInteractionCoordinator (10 sites)",
+			"PHYSICAL_STATE_WRITER": "WR-001 via wiring WR-004",
+			"PROVENANCE_OWNER": "writerIdentity()",
+			"PUBLICATION_OWNER": "SdkController.postStateToWebview",
+			"OBSERVATION_CONSUMERS": "webview approval buttons; TaskTelemetryTracker",
+			"PERSISTENCE_OWNER": "none",
+			"POTENTIAL_COMPETING_DECISIONS": "NONE - delivery-failure writers exist because upstream had an UNATTRIBUTED streaming write (FORK-UPSTREAM-MERGE01)"
+		},
+		{
+			"FAMILY": "Completion",
+			"AUTHORITATIVE_INPUT": "agent_event done + Elm completion-continuation-control / deferred-completion-barrier policy",
+			"LOGICAL_DECISION_OWNER": "SdkSessionEventCoordinator backed by the Elm policy kernels",
+			"TRANSITION_REQUEST_OWNER": "SdkSessionEventCoordinator (15 sites)",
+			"PHYSICAL_STATE_WRITER": "WR-001 via wiring WR-012",
+			"PROVENANCE_OWNER": "writerIdentity()",
+			"PUBLICATION_OWNER": "SdkController.postStateToWebview; the BCB release path is the only terminal writer for a held obligation",
+			"OBSERVATION_CONSUMERS": "TaskTelemetryTracker; webview terminal presentation",
+			"PERSISTENCE_OWNER": "session history (separate authority)",
+			"POTENTIAL_COMPETING_DECISIONS": "NONE established - the BCB hold publishes `resumable` and explicitly does NOT fabricate `completed`; the release path remains the sole terminal writer"
+		},
+		{
+			"FAMILY": "Cancellation",
+			"AUTHORITATIVE_INPUT": "operator Cancel",
+			"LOGICAL_DECISION_OWNER": "SdkController.cancelTask",
+			"TRANSITION_REQUEST_OWNER": "SdkController.cancelTask (WR-016); taskControl coordinator (WR-010)",
+			"PHYSICAL_STATE_WRITER": "WR-001",
+			"PROVENANCE_OWNER": "writerIdentity(\"controller-cancel-task\")",
+			"PUBLICATION_OWNER": "SdkController.postStateToWebview",
+			"OBSERVATION_CONSUMERS": "webview Resume affordance; the straggler guard reads currentWriterId",
+			"PERSISTENCE_OWNER": "none",
+			"POTENTIAL_COMPETING_DECISIONS": "RESOLVED HISTORICALLY - the coordinator-private `bcbHoldResumablePublished` flag was UNSOUND because the cancel path bypasses the coordinator; B2PO01 replaced it with the committed writer identity. Treat the committed writer as a CONTRACT."
+		},
+		{
+			"FAMILY": "Background settlement",
+			"AUTHORITATIVE_INPUT": "background command terminal state / BCB verdict",
+			"LOGICAL_DECISION_OWNER": "sdk-session-event-coordinator + deferred-completion-barrier-elm + background-notify-authority-elm",
+			"TRANSITION_REQUEST_OWNER": "SdkSessionEventCoordinator (resumable holds, blocked verdicts)",
+			"PHYSICAL_STATE_WRITER": "WR-001 via WR-012",
+			"PROVENANCE_OWNER": "writerIdentity()",
+			"PUBLICATION_OWNER": "SdkController.postStateToWebview",
+			"OBSERVATION_CONSUMERS": "webview; TaskTelemetryTracker",
+			"PERSISTENCE_OWNER": "background job records (separate authority)",
+			"POTENTIAL_COMPETING_DECISIONS": "NONE - settlement DECIDES the hold; it does not own the phase value produced"
+		},
+		{
+			"FAMILY": "Follow-up admission",
+			"AUTHORITATIVE_INPUT": "auto-continue authorization / resume / abandon",
+			"LOGICAL_DECISION_OWNER": "SdkFollowupCoordinator",
+			"TRANSITION_REQUEST_OWNER": "SdkFollowupCoordinator via controller callbacks (WR-006..WR-009)",
+			"PHYSICAL_STATE_WRITER": "WR-001",
+			"PROVENANCE_OWNER": "writerIdentity()",
+			"PUBLICATION_OWNER": "SdkController.postStateToWebview",
+			"OBSERVATION_CONSUMERS": "webview",
+			"PERSISTENCE_OWNER": "none",
+			"POTENTIAL_COMPETING_DECISIONS": "NONE - WR-009 is explicitly guarded on currentPhase==='streaming' && !isRunning"
+		},
+		{
+			"FAMILY": "Clear / reset",
+			"AUTHORITATIVE_INPUT": "New Task click / initTask prelude / controller reset",
+			"LOGICAL_DECISION_OWNER": "SdkController.clearTask",
+			"TRANSITION_REQUEST_OWNER": "SdkController.clearTask - TWO requests for ONE event (WR-017 tagged, WR-018 untagged)",
+			"PHYSICAL_STATE_WRITER": "WR-001 twice",
+			"PROVENANCE_OWNER": "writerIdentity() for WR-017; NONE for WR-018",
+			"PUBLICATION_OWNER": "SdkController.postStateToWebview (called once, after both writes)",
+			"OBSERVATION_CONSUMERS": "TaskTelemetryTracker (twice), webview (once per post), provenance ring",
+			"PERSISTENCE_OWNER": "none",
+			"POTENTIAL_COMPETING_DECISIONS": "ESTABLISHED REDUNDANCY: WR-018 competes with WR-017 for the SAME decision and LOSES information (writer identity and epoch overwritten with sentinel/undefined). THIS IS THE SELECTED CANDIDATE."
+		},
+		{
+			"FAMILY": "Checkpoint restore",
+			"AUTHORITATIVE_INPUT": "operator checkpoint restore",
+			"LOGICAL_DECISION_OWNER": "SdkController.restoreCheckpoint (WR-023); SdkCompactionCoordinator restore policy (WR-013)",
+			"TRANSITION_REQUEST_OWNER": "two distinct owners for two DISTINCT events (restore vs compaction-restore)",
+			"PHYSICAL_STATE_WRITER": "WR-001",
+			"PROVENANCE_OWNER": "writerIdentity()",
+			"PUBLICATION_OWNER": "SdkController.postStateToWebview",
+			"OBSERVATION_CONSUMERS": "webview",
+			"PERSISTENCE_OWNER": "checkpoint storage (separate authority)",
+			"POTENTIAL_COMPETING_DECISIONS": "NONE - same phase value, different events and different writers (C04 applies)"
+		},
+		{
+			"FAMILY": "Epoch reseed",
+			"AUTHORITATIVE_INPUT": "conversation/replica epoch transition",
+			"LOGICAL_DECISION_OWNER": "SdkController.resetMessageTranslatorAndFence",
+			"TRANSITION_REQUEST_OWNER": "WR-024",
+			"PHYSICAL_STATE_WRITER": "WR-001",
+			"PROVENANCE_OWNER": "writerIdentity() with the POST-bump epoch",
+			"PUBLICATION_OWNER": "SdkController.postStateToWebview",
+			"OBSERVATION_CONSUMERS": "TaskTelemetryTracker epoch gate; webview seq/epoch",
+			"PERSISTENCE_OWNER": "none",
+			"POTENTIAL_COMPETING_DECISIONS": "NONE - this writer EXISTS to preserve the phase across an epoch bump (Strategy-B)"
+		}
+	]
+}
