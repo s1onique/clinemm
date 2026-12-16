@@ -1,7 +1,7 @@
 import type { ClineFilesystemPermissionReport, ClineTerminalTelemetryReport } from "@shared/ExtensionMessage"
 import { EmptyRequest } from "@shared/proto/cline/common"
 import { GitCompareIcon } from "lucide-react"
-import { memo, useEffect, useState } from "react"
+import { memo, useEffect, useId, useState } from "react"
 import { CheckpointsServiceClient } from "@/services/grpc-client"
 import { CopyButton } from "../common/CopyButton"
 import SuccessButton from "../common/SuccessButton"
@@ -121,6 +121,14 @@ export const CompletionOutputRow = memo(
 		// persisted, and expanding a superseded report does not change its
 		// authority. Default is COLLAPSED (the required default presentation).
 		const [supersededExpanded, setSupersededExpanded] = useState(false)
+		// ACT-CLINEMM-EAC-08-C1-EPISODE-SCOPED-PRESENTATION-01 (F29): the controlled
+		// region must be addressed PER COMPONENT INSTANCE. A constant identifier made
+		// every disclosure on the transcript claim the SAME region, so `aria-controls`
+		// pointed at a different disclosure's content and assistive technology could
+		// not associate a trigger with its own panel. `useId()` is the incumbent React
+		// mechanism for an instance-stable identifier; it is presentation identity
+		// only and is NEVER used as a message identity or a React list key.
+		const disclosureId = useId()
 		// undefined = still checking; the button stays hidden until the host
 		// confirms the latest run actually changed files. A count of 0 also
 		// covers "no checkpoint to compare against" (non-git workspace, no
@@ -183,7 +191,7 @@ export const CompletionOutputRow = memo(
 		// <button> with `aria-expanded` and an `aria-controls` region, so it is
 		// keyboard operable without a mouse.
 		if (presentation === "superseded") {
-			const regionId = "superseded-completion-report"
+			const regionId = `superseded-completion-report-${disclosureId}`
 			return (
 				<div className="rounded-sm border border-foreground/15 overflow-visible bg-foreground/[0.03]">
 					<button

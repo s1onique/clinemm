@@ -3499,7 +3499,10 @@ export function sdkMessagesToClineMessages(
 	// `state` conserves the real HOLD → COMMIT lifecycle: a proposal observed
 	// `held` and later `committed` is authoritative; `held` alone is not. That is
 	// why a hold record is not a permanent tombstone.
-	const modernProvenanceByIdentity = new Map<string, { held: boolean; committed: boolean }>()
+	const modernProvenanceByIdentity = new Map<
+		string,
+		{ held: boolean; committed: boolean; heldEpisodes: Set<number>; committedEpisodes: Set<number> }
+	>()
 	// A modern record whose payload does not decode cannot name a proposal. It
 	// must never manufacture POSITIVE authority; it is retained so it can only
 	// WITHHOLD authority from the nearest eligible prior completion.
@@ -3519,9 +3522,16 @@ export function sdkMessagesToClineMessages(
 		const entry = modernProvenanceByIdentity.get(known.completionId) ?? {
 			held: false,
 			committed: false,
+			heldEpisodes: new Set<number>(),
+			committedEpisodes: new Set<number>(),
 		}
-		if (known.state === "held") entry.held = true
-		else entry.committed = true
+		if (known.state === "held") {
+			entry.held = true
+			entry.heldEpisodes.add(known.episodeEpoch)
+		} else {
+			entry.committed = true
+			entry.committedEpisodes.add(known.episodeEpoch)
+		}
 		modernProvenanceByIdentity.set(known.completionId, entry)
 	}
 	// ACT-CLINEMM-EAC-07-C1-CONTINUATION-03 (Q04): the SESSION-LEVEL modern-history
@@ -3634,6 +3644,8 @@ export function sdkMessagesToClineMessages(
 	// is folded into the same nearest-eligible-prior correlation the legacy
 	// vocabulary uses.
 	const withholdingProvenanceIndices = [...runtimeControlIndices, ...malformedModernProvenanceIndices]
+	/** Membership form of the same collection, used by the exclusion below. */
+	const withholdingProvenanceIndexSet = new Set<number>(withholdingProvenanceIndices)
 	const isCompletionToolHeld = (toolUseId: string): boolean => {
 		// F01 + F04: IDENTITY governs when durable modern provenance names this
 		// proposal. A `committed` record makes it authoritative; a `held` record
@@ -3685,37 +3697,79 @@ export function sdkMessagesToClineMessages(
 		return false
 	}
 
-	// ACT-CLINEMM-EAC-08-SUPERSEDED-COMPLETION-PRESENTATION-01.
+	// ACT-CLINEMM-EAC-08-C1-EPISODE-SCOPED-PRESENTATION-01 (F26 / F27).
 	//
-	// SUPERSESSION AT RESTORATION, from AUTHORITY LIFECYCLE only.
+	// SUPERSESSION AT RESTORATION, from AUTHORITY LIFECYCLE **WITHIN ONE
+	// QUALIFIED COMPLETION EPISODE**.
 	//
-	// A proposal is superseded iff BOTH hold:
+	// Non-authoritative does not mean superseded. A held proposal may be labelled
+	// superseded only when trusted evidence establishes that a DIFFERENT proposal
+	// committed INSIDE THE SAME completion episode:
 	//
-	//   1. its own authority lifecycle never committed it (it is HELD), and
-	//   2. its episode was settled by a DIFFERENT proposal id that DID commit.
+	//   KNOWN_HELD(A) AND COMMITTED(B) AND A != B AND SAME_EPISODE(A, B).
 	//
-	// Clause 2 is what makes this a supersession rather than a plain hold: a
-	// held proposal with NO committed successor keeps its truthful
-	// non-authoritative presentation (it is not relabelled), and a proposal
-	// that later commits is authoritative (never superseded) — the hold is not
-	// a tombstone. Distinct committed episodes therefore each stay fully
-	// presented, because a committed proposal never satisfies clause 1.
+	// The predecessor implementation searched the WHOLE transcript for any other
+	// committed proposal, so an episode-1 commit relabelled an episode-2 hold (and
+	// the reverse) as "superseded" — a presentation claim the lifecycle never
+	// made. It also relabelled a proposal whose modern authority record is MISSING
+	// (generic withholding, not a decision) whenever some other proposal committed
+	// elsewhere.
 	//
-	// Identity, ordering and text are NOT the evidence: proposal ids and the
-	// committed/held lifecycle are. Two identical report bodies with different
-	// ids are classified independently.
-	const committedCompletionProposalExists = (excludeId: string): boolean => {
-		for (const [id, lifecycle] of modernProvenanceByIdentity) {
-			if (id === excludeId) continue
-			if (lifecycle.committed) return true
+	// EPISODE IDENTITY comes from the incumbent qualified sources, never from
+	// chronology, text or adjacency:
+	//   - MODERN: `episodeEpoch`, the authority's own completion-episode boundary
+	//     written into the durable provenance record beside the proposal identity.
+	//   - LEGACY: the incumbent genuine-user-turn episode partition that
+	//     `isCompletionToolHeld` already uses. It is only comparable WITHIN a pure
+	//     legacy history (no modern record anywhere): a modern epoch and a legacy
+	//     episode are different identity vocabularies, so a mixed history reports
+	//     supersession as NOT_ESTABLISHED instead of inventing a relationship.
+	//
+	// Where supersession cannot be established the proposal keeps its ORIGINAL
+	// report body and its truthful non-authoritative presentation.
+	const legacyEpisodeOf = (sourceIndex: number): number => {
+		// A host runtime-control record is a SYNTHETIC prompt the host injected to
+		// defer one submission, not a user turn that opens an episode. It is
+		// excluded from the boundary set (it never widens authority: the hold
+		// correlation in `isCompletionToolHeld` is untouched).
+		let episode = 0
+		for (const userIdx of genuineUserTurnSourceIndices) {
+			if (userIdx >= sourceIndex) break
+			if (withholdingProvenanceIndexSet.has(userIdx)) continue
+			episode += 1
 		}
-		// Legacy history carries no per-proposal provenance; a legacy committed
-		// attempt is any completion proposal the nearest-eligible-prior
-		// correlation does NOT withhold. It is only consulted to answer "did
-		// this episode commit something else", never to grant authority.
+		return episode
+	}
+
+	const committedCompletionProposalInSameEpisode = (excludeId: string): boolean => {
+		const own = modernProvenanceByIdentity.get(excludeId)
+		if (own) {
+			// MODERN scope: the proposal's own episode(s), from its own record.
+			const ownEpisodes = own.heldEpisodes.size > 0 ? own.heldEpisodes : own.committedEpisodes
+			if (ownEpisodes.size === 0) return false
+			for (const [id, lifecycle] of modernProvenanceByIdentity) {
+				if (id === excludeId) continue
+				if (!lifecycle.committed) continue
+				for (const epoch of lifecycle.committedEpisodes) {
+					if (ownEpisodes.has(epoch)) return true
+				}
+			}
+			return false
+		}
+		// LEGACY scope: only a history that carries NO modern provenance record has
+		// a qualified legacy episode identity to compare against.
+		if (modernProvenanceByIdentity.size > 0) return false
+		const ownIndex = toolResultSourceIndex.get(excludeId)
+		if (ownIndex === undefined) return false
+		const ownEpisode = legacyEpisodeOf(ownIndex)
 		for (const id of completionProposalIds) {
 			if (id === excludeId) continue
-			if (!isCompletionToolHeld(id)) return true
+			// A withheld proposal never supersedes anything (clause 2).
+			if (isCompletionToolHeld(id)) continue
+			const idx = toolResultSourceIndex.get(id)
+			if (idx === undefined) continue
+			if (legacyEpisodeOf(idx) !== ownEpisode) continue
+			return true
 		}
 		return false
 	}
@@ -3933,13 +3987,15 @@ export function sdkMessagesToClineMessages(
 				block.is_error,
 				!isCompletionProposal || !isHeld,
 			)
-			// ACT-CLINEMM-EAC-08-SUPERSEDED-COMPLETION-PRESENTATION-01:
-			// a HELD proposal whose episode committed a DIFFERENT proposal id is
+			// ACT-CLINEMM-EAC-08-SUPERSEDED-COMPLETION-PRESENTATION-01, corrected by
+			// ACT-CLINEMM-EAC-08-C1-EPISODE-SCOPED-PRESENTATION-01: a HELD proposal
+			// whose SAME completion episode committed a DIFFERENT proposal id is
 			// SUPERSEDED: it keeps its complete report body and its position, and
 			// gains a PRESENTATION-ONLY classification the webview renders as a
 			// collapsed disclosure. Both conditions are authority-lifecycle facts
-			// keyed on proposal identity — never text or adjacency.
-			if (isHeld && committedCompletionProposalExists(toolUse.id)) {
+			// keyed on proposal identity and qualified episode — never text,
+			// adjacency or a transcript-wide search.
+			if (isHeld && committedCompletionProposalInSameEpisode(toolUse.id)) {
 				for (const emitted of emittedRows) {
 					if (emitted.say === "completion_result" && emitted.partial !== true) {
 						emitted.supersededCompletionReport = true
