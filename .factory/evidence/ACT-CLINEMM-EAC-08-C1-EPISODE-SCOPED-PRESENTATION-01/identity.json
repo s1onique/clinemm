@@ -1,0 +1,47 @@
+{
+	"act": "ACT-CLINEMM-EAC-08-C1-EPISODE-SCOPED-PRESENTATION-01",
+	"short_id": "EAC-08-C1",
+	"parent": "ACT-CLINEMM-EAC-08-SUPERSEDED-COMPLETION-PRESENTATION-01",
+	"epic": "EPIC-CLINEMM-EXECUTION-AUTHORITY-CONVERGENCE-01",
+	"date": "2026-12-16",
+	"priority": "P0",
+	"authorization": "GO_FOR_BOUNDED_CORRECTION",
+	"repository": {
+		"branch": "main",
+		"entry_head": "08af39dfe4c140d3230873dbee7896463f3ecc7f",
+		"entry_tree": "387027a6c18c6478774cec33fa8147075f5a450a",
+		"entry_head_equals_eac08_declared_final_head": true,
+		"entry_worktree_clean": true,
+		"implementation_head": "cf91281c10f8d66edc84c2b8844936f91f06d371",
+		"implementation_tree": "c4db29132f1d4ad0594fc147dee5394796f7062e",
+		"implementation_commit_subject": "ACT-CLINEMM-EAC-08-C1: episode-scoped completion presentation",
+		"protected_stashes_conserved": {
+			"cb839fdfc7e47df720c924c98b9ec6a744b0226d": "present (stash@{0} On main: daf01-wip)",
+			"7e501263a5a52a1793458e4d273ab29f9622461d": "present (stash@{1} WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02)"
+		},
+		"eac07_reopened": false,
+		"second_completion_authority_introduced": false,
+		"new_persistence_architecture_introduced": false
+	},
+	"production_delta": {
+		"reader": {
+			"file": "apps/vscode/src/sdk/message-translator.ts",
+			"change": "committedCompletionProposalExists (transcript-wide search) replaced by committedCompletionProposalInSameEpisode; modern provenance map now records heldEpisodes/committedEpisodes per proposal identity; legacyEpisodeOf partitions legacy history by genuine user turns excluding host runtime-control/malformed records",
+			"isCompletionToolHeld_modified": false,
+			"authority_classification_modified": false
+		},
+		"renderer": {
+			"file": "apps/vscode/webview-ui/src/components/chat/CompletionOutputRow.tsx",
+			"change": "constant regionId \"superseded-completion-report\" replaced by an instance-stable `superseded-completion-report-${useId()}` identifier"
+		}
+	},
+	"permanent_witnesses": [
+		"apps/vscode/src/sdk/__tests__/execution-authority-convergence08.c1.episode-scoped-presentation.test.ts",
+		"apps/vscode/src/sdk/__tests__/execution-authority-convergence08.c1.modern-provenance-roundtrip.test.ts",
+		"apps/vscode/webview-ui/src/components/chat/completionDisclosureConservation.eac08c1.test.tsx"
+	],
+	"entry_counters_discharged": {
+		"original_entry_red_measurement": "SOURCE_INSPECTION_NOT_EXECUTED_RED (predecessor claim, conserved as such)",
+		"discharge_path": "CAUSAL_ABLATION plus an executed reader-level RED"
+	}
+}

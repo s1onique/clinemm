@@ -1,0 +1,79 @@
+{
+	"act": "ACT-CLINEMM-EAC-08-C1-EPISODE-SCOPED-PRESENTATION-01",
+	"subject": {
+		"implementation_head": "cf91281c10f8d66edc84c2b8844936f91f06d371",
+		"implementation_tree": "c4db29132f1d4ad0594fc147dee5394796f7062e"
+	},
+	"c01_reader_red": {
+		"command": "cd apps/vscode && bun run vitest run src/sdk/__tests__/execution-authority-convergence08.c1.episode-scoped-presentation.test.ts",
+		"log": "red.log",
+		"exit_status": 1,
+		"result": "6 failed | 6 passed (12)",
+		"failing_witnesses": [
+			"C01.2 B{authoritative:false, superseded:true} — episode-1 commit falsely superseded an episode-2 hold",
+			"C01.3 A{authoritative:false, superseded:true} — an unrelated later commit falsely superseded an earlier hold",
+			"C01.5 A{superseded:true} — missing provenance manufactured a supersession claim",
+			"C01.8 modern{superseded:true}",
+			"C01.9 x.authoritative:true (malformed record placed before the proposal in the initial shape; corrected to follow it)",
+			"C01.LEGACY-ISOLATION a{superseded:true}"
+		],
+		"measured_by": "actual historical reader sdkMessagesToClineMessages emitted rows"
+	},
+	"c01_reader_green": {
+		"command": "cd apps/vscode && bun run vitest run src/sdk/__tests__/execution-authority-convergence08.c1.episode-scoped-presentation.test.ts",
+		"log": "red-green.log",
+		"exit_status": 0,
+		"result": "12 passed (12)",
+		"witnesses": {
+			"C01.1": "held superseded by its episode's commit; B authoritative",
+			"C01.2": "A authoritative; B pending and NOT superseded",
+			"C01.3": "A not falsely superseded; B authoritative",
+			"C01.4": "held-then-committed A authoritative, never superseded",
+			"C01.5": "incomplete provenance invents NO supersession",
+			"C01.6": "two holds superseded by their episode's commit; all 3 bodies retained",
+			"C01.7": "two committed episodes both authoritative",
+			"C01.8": "mixed legacy/modern conserves legitimate authority",
+			"C01.9": "malformed modern record withholds without granting or superseding",
+			"C01.10": "identical bodies attributed by identity, not text",
+			"C01.LEGACY": "legacy same-episode supersession preserved",
+			"C01.LEGACY-ISOLATION": "legacy cross-episode isolation enforced"
+		}
+	},
+	"c01_modern_provenance_roundtrip": {
+		"command": "cd apps/vscode && bun run vitest run src/sdk/__tests__/execution-authority-convergence08.c1.modern-provenance-roundtrip.test.ts",
+		"log": "red-green.log",
+		"exit_status": 0,
+		"result": "1 passed (1)",
+		"seams": "real Elm authority decisions -> real LocalRuntimeHost.recordCompletionProvenance -> real FileSessionService on disk -> fresh durable read -> actual historical reader",
+		"measured": {
+			"authority_commits_episode_1": 1,
+			"restored_completion_rows": 2,
+			"AUTHORITATIVE_PROPOSAL_IDENTITY": "tc_A (text exactly the original Report A)",
+			"SUPERSEDED_PROPOSAL_IDENTITIES": [],
+			"CROSS_EPISODE_FALSE_SUPERSESSIONS": 0,
+			"ORIGINAL_REPORT_CONTENTS_EXACT": true
+		},
+		"provenance_records_injected_by_test": 0
+	},
+	"c02_disclosure_and_lifecycle": {
+		"command": "cd apps/vscode/webview-ui && bun run vitest run src/components/chat/completionDisclosureConservation.eac08c1.test.tsx",
+		"log": "red-green.log",
+		"exit_status": 0,
+		"result": "5 passed (5)",
+		"measured": {
+			"SUPERSEDED_DISCLOSURES": 2,
+			"DEFAULT_EXPANDED_SUPERSEDED_REPORTS": 0,
+			"DEFAULT_EXPANDED_AUTHORITATIVE_REPORTS": 1,
+			"DISCLOSURE_IDENTIFIERS_DISTINCT": true,
+			"CONTROLLED_REGIONS_CORRECT": true,
+			"INDEPENDENT_EXPANSION": true,
+			"EXPANDED_REPORT_CONTENT_EXACT": "region textContent === original report string",
+			"SUPERSEDED_SUCCESS_FRAMING": 0,
+			"KEYBOARD_ACTIVATION": ["Enter", "Space"],
+			"SAME_PROPOSAL_LATER_COMMIT": "full authoritative report visible, disclosure removed",
+			"EXPANSION_STATE_CONSERVATION": "conserved across an unrelated appended row; new disclosure defaults collapsed",
+			"ORDINARY_ASSISTANT_PROSE_CONSERVATION": "unchanged"
+		},
+		"evidence_classification": "real component rendered in a controlled DOM (jsdom); real MarkdownRow executed; NOT a real browser accessibility test and NOT a live dogfood run"
+	}
+}

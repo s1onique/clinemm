@@ -1,0 +1,51 @@
+(node:6270) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:6291) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/execution-authority-convergence08.eac08.superseded-completion-presentation.test.ts > EAC-08 G01 — primary presentation RED/GREEN > G01: exactly one default-expanded authoritative report; the earlier proposal is a retained collapsed disclosure (live and restored)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+[EAC-08] G01 {"PROPOSALS":2,"AUTHORITY_COMMITS":1,"AUTHORITATIVE_CARDS":1,"SUPERSEDED_DISCLOSURES":1,"FULL_BODIES_BY_DEFAULT":1,"RETAINED_BODIES":2,"RESTORED_AUTHORITATIVE_CARDS":1,"RESTORED_SUPERSEDED_DISCLOSURES":0,"RESTORED_FULL_BODIES_BY_DEFAULT":2,"phase":"completed","restored":{"PROPOSALS":2,"AUTHORITY_COMMITS":1,"AUTHORITATIVE_CARDS":1,"SUPERSEDED_DISCLOSURES":1,"FULL_BODIES_BY_DEFAULT":1,"RETAINED_BODIES":2,"RESTORED_AUTHORITATIVE_CARDS":1,"RESTORED_SUPERSEDED_DISCLOSURES":0,"RESTORED_FULL_BODIES_BY_DEFAULT":2},"liveRows":[{"say":"text","marker":false,"superseded":true,"classification":"superseded","text":"Report A: the pu"},{"say":"completion_result","marker":true,"superseded":false,"classification":"authoritative","text":"Report B: the tw"}],"restoredRows":[{"say":"completion_result","marker":false,"superseded":false,"classification":"pending","text":"Report A: the pu"},{"say":"completion_result","marker":true,"superseded":false,"classification":"authoritative","text":"Report B: the tw"}]}
+[EAC-08] G03a {"PROPOSALS":2,"AUTHORITY_COMMITS":1,"AUTHORITATIVE_CARDS":1,"SUPERSEDED_DISCLOSURES":1,"FULL_BODIES_BY_DEFAULT":1,"RETAINED_BODIES":2,"RESTORED_AUTHORITATIVE_CARDS":1,"RESTORED_SUPERSEDED_DISCLOSURES":0,"RESTORED_FULL_BODIES_BY_DEFAULT":2,"rows":[{"superseded":true,"classification":"superseded"},{"superseded":false,"classification":"authoritative"}]}
+[EAC-08] G03b {"PROPOSALS":1,"AUTHORITY_COMMITS":1,"AUTHORITATIVE_CARDS":1,"SUPERSEDED_DISCLOSURES":0,"FULL_BODIES_BY_DEFAULT":1,"RETAINED_BODIES":1,"RESTORED_AUTHORITATIVE_CARDS":0,"RESTORED_SUPERSEDED_DISCLOSURES":0,"RESTORED_FULL_BODIES_BY_DEFAULT":0,"rows":[{"superseded":false,"classification":"authoritative"}]}
+[EAC-08] G03c {"PROPOSALS":1,"AUTHORITY_COMMITS":0,"AUTHORITATIVE_CARDS":0,"SUPERSEDED_DISCLOSURES":0,"FULL_BODIES_BY_DEFAULT":1,"RETAINED_BODIES":1,"RESTORED_AUTHORITATIVE_CARDS":0,"RESTORED_SUPERSEDED_DISCLOSURES":0,"RESTORED_FULL_BODIES_BY_DEFAULT":0,"live":[{"say":"completion_result","superseded":false,"marker":false}],"restored":[{"superseded":false,"classification":"pending"}]}
+ ❯ src/sdk/__tests__/execution-authority-convergence08.eac08.superseded-completion-presentation.test.ts (4 tests | 1 failed) 19ms
+     × G01: exactly one default-expanded authoritative report; the earlier proposal is a retained collapsed disclosure (live and restored) 14ms
+     ✓ G03a (P06): identical report text is classified by IDENTITY, never by text 2ms
+     ✓ G03b (P01/P07/P14): a singular normal completion produces no supersession claim 2ms
+     ✓ G03c (P05): a still-HELD proposal with no committed successor is NOT relabelled as superseded 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/execution-authority-convergence08.eac08.superseded-completion-presentation.test.ts > EAC-08 G01 — primary presentation RED/GREEN > G01: exactly one default-expanded authoritative report; the earlier proposal is a retained collapsed disclosure (live and restored)
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/sdk/__tests__/execution-authority-convergence08.eac08.superseded-completion-presentation.test.ts:410:59
+    408|   // --- RESTORED convergence (same settled episode) -----------------…
+    409|   expect(restoredMetrics.RESTORED_AUTHORITATIVE_CARDS).toBe(1)
+    410|   expect(restoredMetrics.RESTORED_SUPERSEDED_DISCLOSURES).toBe(1)
+       |                                                           ^
+    411|   expect(restoredMetrics.RESTORED_FULL_BODIES_BY_DEFAULT).toBe(1)
+    412|   expect(restore(h).some((r) => r.text === REPORT_A)).toBe(true)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  11:52:29
+   Duration  2.37s (transform 1.55s, setup 1.82s, import 491ms, tests 19ms, environment 0ms)
+
+[0m[31merror[0m[2m:[0m "[1mvitest[0m" exited with code 1

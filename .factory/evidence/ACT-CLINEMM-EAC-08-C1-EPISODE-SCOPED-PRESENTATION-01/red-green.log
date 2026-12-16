@@ -1,0 +1,34 @@
+# GREEN capture — subject cf91281c10f8d66edc84c2b8844936f91f06d371 (tree c4db29132f1d4ad0594fc147dee5394796f7062e)
+
+(Use `bun --trace-warnings ...` to show where the warning was created)
+[EAC-08-C1] C01.2 {"a":{"text":"Report A: the publication blocker is still open; this conclusion was withheld.","authoritative":true,"superseded":false},"b":{"text":"Report B: the background results corroborate the evidence; delivery is concluded.","authoritative":false,"superseded":false}}
+[EAC-08-C1] C01.3 {"a":{"text":"Report A: the publication blocker is still open; this conclusion was withheld.","authoritative":false,"superseded":false},"b":{"text":"Report B: the background results corroborate the evidence; delivery is concluded.","authoritative":true,"superseded":false}}
+[EAC-08-C1] C01.1 {"a":{"text":"Report A: the publication blocker is still open; this conclusion was withheld.","authoritative":false,"superseded":true},"b":{"text":"Report B: the background results corroborate the evidence; delivery is concluded.","authoritative":true,"superseded":false}}
+[EAC-08-C1] C01.4 {"a":{"text":"Report A: the publication blocker is still open; this conclusion was withheld.","authoritative":true,"superseded":false}}
+[EAC-08-C1] C01.5 {"a":{"text":"Report A: the publication blocker is still open; this conclusion was withheld.","authoritative":false,"superseded":false},"b":{"text":"Report B: the background results corroborate the evidence; delivery is concluded.","authoritative":true,"superseded":false}}
+[EAC-08-C1] C01.6 {"a":{"text":"Report A: the publication blocker is still open; this conclusion was withheld.","authoritative":false,"superseded":true},"b":{"text":"Report B: the background results corroborate the evidence; delivery is concluded.","authoritative":false,"superseded":true},"c":{"text":"Report C: delivery is concluded.","authoritative":true,"superseded":false}}
+[EAC-08-C1] C01.7 {"a":{"text":"Report A: the publication blocker is still open; this conclusion was withheld.","authoritative":true,"superseded":false},"b":{"text":"Report B: the background results corroborate the evidence; delivery is concluded.","authoritative":true,"superseded":false}}
+[EAC-08-C1] C01.8 {"legacy":{"text":"Report A: the publication blocker is still open; this conclusion was withheld.","authoritative":true,"superseded":false},"modern":{"text":"Report B: the background results corroborate the evidence; delivery is concluded.","authoritative":false,"superseded":false}}
+[EAC-08-C1] C01.9 {"x":{"text":"Report A: the publication blocker is still open; this conclusion was withheld.","authoritative":false,"superseded":false},"b":{"text":"Report B: the background results corroborate the evidence; delivery is concluded.","authoritative":true,"superseded":false}}
+[EAC-08-C1] C01.10 {"rows":[{"authoritative":false,"superseded":true,"text":"Report A"},{"authoritative":true,"superseded":false,"text":"Report A"}]}
+[EAC-08-C1] C01.LEGACY {"a":{"text":"Report A: the publication blocker is still open; this conclusion was withheld.","authoritative":false,"superseded":true},"b":{"text":"Report B: the background results corroborate the evidence; delivery is concluded.","authoritative":true,"superseded":false}}
+[EAC-08-C1] C01.LEGACY-ISOLATION {"a":{"text":"Report A: the publication blocker is still open; this conclusion was withheld.","authoritative":false,"superseded":false},"b":{"text":"Report B: the background results corroborate the evidence; delivery is concluded.","authoritative":true,"superseded":false}}
+ ✓ src/sdk/__tests__/execution-authority-convergence08.c1.episode-scoped-presentation.test.ts (12 tests) 6ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  11:52:53
+   Duration  1.91s (transform 1.26s, setup 1.69s, import 170ms, tests 6ms, environment 0ms)
+
+
+[EAC-08-C1-ROUNDTRIP] {"authority_commits_episode_1":1,"authority_commits_total":1,"restored_completion_rows":2,"authoritative_texts":["Proposal A: the ledger is terminal and delivery is concluded for episode one."],"superseded_texts":[],"retained_texts":["Proposal A: the ledger is terminal and delivery is concluded for episode one.","Proposal B: the follow-up request is withheld pending terminal verification."]}
+ ✓ src/sdk/__tests__/execution-authority-convergence08.c1.modern-provenance-roundtrip.test.ts (1 test) 191ms
+      Tests  1 passed (1)
+
+[EAC-08-C1-C02] C02.1 {"SUPERSEDED_DISCLOSURES":2,"DEFAULT_EXPANDED_SUPERSEDED_REPORTS":0,"DEFAULT_EXPANDED_AUTHORITATIVE_REPORTS":1,"DISCLOSURE_IDENTIFIERS_DISTINCT":true,"CONTROLLED_REGIONS_CORRECT":true,"SUPERSEDED_SUCCESS_FRAMING":0}
+[EAC-08-C1-C02] C02.2 {"keyboard":["Enter","Space"],"independent":true}
+[EAC-08-C1-C02] C02.3 {"PROMOTED_REPORT_VISIBLE":true,"DISCLOSURE_REMOVED":true}
+[EAC-08-C1-C02] C02.4 {"CONSERVED_EXPANSION":true,"NEW_DISCLOSURE_COLLAPSED":true}
+[EAC-08-C1-C02] C02.5 {"ORDINARY_PROSE_UNCHANGED":true,"DISCLOSURES":1}
+ ✓ src/components/chat/completionDisclosureConservation.eac08c1.test.tsx (5 tests) 95ms
+      Tests  5 passed (5)

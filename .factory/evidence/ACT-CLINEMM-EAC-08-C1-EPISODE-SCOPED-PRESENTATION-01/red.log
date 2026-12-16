@@ -1,0 +1,159 @@
+(node:83890) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:83906) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+[EAC-08-C1] C01.2 {"a":{"text":"Report A: the publication blocker is still open; this conclusion was withheld.","authoritative":true,"superseded":false},"b":{"text":"Report B: the background results corroborate the evidence; delivery is concluded.","authoritative":false,"superseded":true}}
+[EAC-08-C1] C01.3 {"a":{"text":"Report A: the publication blocker is still open; this conclusion was withheld.","authoritative":false,"superseded":true},"b":{"text":"Report B: the background results corroborate the evidence; delivery is concluded.","authoritative":true,"superseded":false}}
+[EAC-08-C1] C01.1 {"a":{"text":"Report A: the publication blocker is still open; this conclusion was withheld.","authoritative":false,"superseded":true},"b":{"text":"Report B: the background results corroborate the evidence; delivery is concluded.","authoritative":true,"superseded":false}}
+[EAC-08-C1] C01.4 {"a":{"text":"Report A: the publication blocker is still open; this conclusion was withheld.","authoritative":true,"superseded":false}}
+[EAC-08-C1] C01.5 {"a":{"text":"Report A: the publication blocker is still open; this conclusion was withheld.","authoritative":false,"superseded":true},"b":{"text":"Report B: the background results corroborate the evidence; delivery is concluded.","authoritative":true,"superseded":false}}
+[EAC-08-C1] C01.6 {"a":{"text":"Report A: the publication blocker is still open; this conclusion was withheld.","authoritative":false,"superseded":true},"b":{"text":"Report B: the background results corroborate the evidence; delivery is concluded.","authoritative":false,"superseded":true},"c":{"text":"Report C: delivery is concluded.","authoritative":true,"superseded":false}}
+[EAC-08-C1] C01.7 {"a":{"text":"Report A: the publication blocker is still open; this conclusion was withheld.","authoritative":true,"superseded":false},"b":{"text":"Report B: the background results corroborate the evidence; delivery is concluded.","authoritative":true,"superseded":false}}
+[EAC-08-C1] C01.8 {"legacy":{"text":"Report A: the publication blocker is still open; this conclusion was withheld.","authoritative":true,"superseded":false},"modern":{"text":"Report B: the background results corroborate the evidence; delivery is concluded.","authoritative":false,"superseded":true}}
+[EAC-08-C1] C01.9 {"x":{"text":"Report A: the publication blocker is still open; this conclusion was withheld.","authoritative":true,"superseded":false},"b":{"text":"Report B: the background results corroborate the evidence; delivery is concluded.","authoritative":true,"superseded":false}}
+[EAC-08-C1] C01.10 {"rows":[{"authoritative":false,"superseded":true,"text":"Report A"},{"authoritative":true,"superseded":false,"text":"Report A"}]}
+[EAC-08-C1] C01.LEGACY {"a":{"text":"Report A: the publication blocker is still open; this conclusion was withheld.","authoritative":false,"superseded":true},"b":{"text":"Report B: the background results corroborate the evidence; delivery is concluded.","authoritative":true,"superseded":false}}
+[EAC-08-C1] C01.LEGACY-ISOLATION {"a":{"text":"Report A: the publication blocker is still open; this conclusion was withheld.","authoritative":false,"superseded":true},"b":{"text":"Report B: the background results corroborate the evidence; delivery is concluded.","authoritative":true,"superseded":false}}
+ ❯ src/sdk/__tests__/execution-authority-convergence08.c1.episode-scoped-presentation.test.ts (12 tests | 6 failed) 11ms
+     × C01.2 (DISCRIMINATOR): a commit in episode 1 does NOT supersede a hold in episode 2 6ms
+     × C01.3 (DISCRIMINATOR): an unrelated commit in another episode does NOT supersede an earlier hold 1ms
+     ✓ C01.1: a hold superseded by a commit in the SAME episode is a collapsed disclosure 0ms
+     ✓ C01.4: a proposal that was held and LATER commits is authoritative, never superseded 0ms
+     × C01.5 (DISCRIMINATOR): missing authority provenance cannot invent supersession 0ms
+     ✓ C01.6: two holds are superseded by the episode's commit; the commit is authoritative 1ms
+     ✓ C01.7: two independently committed episodes both stay authoritative 0ms
+     × C01.8: mixed legacy and modern history conserves legitimate authority 0ms
+     × C01.9: a malformed modern record withholds authority but never manufactures supersession 0ms
+     ✓ C01.10: identical report bodies with distinct identities are attributed structurally 0ms
+     ✓ C01.LEGACY: a legacy hold superseded by a legacy commit in the SAME episode stays a supersession 0ms
+     × C01.LEGACY-ISOLATION: a legacy hold is not superseded by a commit in a LATER episode 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/execution-authority-convergence08.c1.episode-scoped-presentation.test.ts > EAC-08-C1 · C01 — episode-scoped historical presentation > C01.2 (DISCRIMINATOR): a commit in episode 1 does NOT supersede a hold in episode 2
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/sdk/__tests__/execution-authority-convergence08.c1.episode-scoped-presentation.test.ts:207:24
+    205|   expect(b.authoritative).toBe(false)
+    206|   // The hold belongs to a DIFFERENT episode than the commit: no super…
+    207|   expect(b.superseded).toBe(false)
+       |                        ^
+    208|  })
+    209|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/sdk/__tests__/execution-authority-convergence08.c1.episode-scoped-presentation.test.ts > EAC-08-C1 · C01 — episode-scoped historical presentation > C01.3 (DISCRIMINATOR): an unrelated commit in another episode does NOT supersede an earlier hold
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/sdk/__tests__/execution-authority-convergence08.c1.episode-scoped-presentation.test.ts:225:24
+    223|
+    224|   expect(a.authoritative).toBe(false)
+    225|   expect(a.superseded).toBe(false)
+       |                        ^
+    226|   expect(b.authoritative).toBe(true)
+    227|   expect(b.superseded).toBe(false)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/sdk/__tests__/execution-authority-convergence08.c1.episode-scoped-presentation.test.ts > EAC-08-C1 · C01 — episode-scoped historical presentation > C01.5 (DISCRIMINATOR): missing authority provenance cannot invent supersession
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/sdk/__tests__/execution-authority-convergence08.c1.episode-scoped-presentation.test.ts:285:24
+    283|   expect(a.authoritative).toBe(false)
+    284|   // Incomplete provenance is NOT positive supersession evidence.
+    285|   expect(a.superseded).toBe(false)
+       |                        ^
+    286|   expect(b.authoritative).toBe(true)
+    287|   expect(b.superseded).toBe(false)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/sdk/__tests__/execution-authority-convergence08.c1.episode-scoped-presentation.test.ts > EAC-08-C1 · C01 — episode-scoped historical presentation > C01.8: mixed legacy and modern history conserves legitimate authority
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/sdk/__tests__/execution-authority-convergence08.c1.episode-scoped-presentation.test.ts:352:29
+    350|   expect(legacy.superseded).toBe(false)
+    351|   expect(modern.authoritative).toBe(false)
+    352|   expect(modern.superseded).toBe(false)
+       |                             ^
+    353|  })
+    354|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/sdk/__tests__/execution-authority-convergence08.c1.episode-scoped-presentation.test.ts > EAC-08-C1 · C01 — episode-scoped historical presentation > C01.9: a malformed modern record withholds authority but never manufactures supersession
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/sdk/__tests__/execution-authority-convergence08.c1.episode-scoped-presentation.test.ts:369:27
+    367|   emit("C01.9", { x, b })
+    368|
+    369|   expect(x.authoritative).toBe(false)
+       |                           ^
+    370|   expect(x.superseded).toBe(false)
+    371|   expect(b.authoritative).toBe(true)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/sdk/__tests__/execution-authority-convergence08.c1.episode-scoped-presentation.test.ts > EAC-08-C1 · C01 — episode-scoped historical presentation > C01.LEGACY-ISOLATION: a legacy hold is not superseded by a commit in a LATER episode
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/sdk/__tests__/execution-authority-convergence08.c1.episode-scoped-presentation.test.ts:433:24
+    431|
+    432|   expect(a.authoritative).toBe(false)
+    433|   expect(a.superseded).toBe(false)
+       |                        ^
+    434|   expect(b.authoritative).toBe(true)
+    435|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 6 passed (12)
+   Start at  11:47:52
+   Duration  2.09s (transform 1.38s, setup 1.83s, import 199ms, tests 11ms, environment 0ms)
+
+[0m[31merror[0m[2m:[0m "[1mvitest[0m" exited with code 1
