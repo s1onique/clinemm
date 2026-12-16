@@ -1,0 +1,23 @@
+{
+  "id": "CX-P1-1",
+  "label": "P1: `mvn compile` without test execution",
+  "predicate": "P1",
+  "mutation": "both `mvn package -DskipTests` invocations replaced by `mvn compile` (no skip switch, no test phase)",
+  "subject": "/tmp/vp04c1/counterexamples/cx-p1-1",
+  "oracleSha256": "895f700b131bd0a0fe0c6ec78daef784d754e839595bb5c22ab4a2d9e565d27d",
+  "acceptedOracleSha256": "140b7c46d1639ce0812e327c6611ac47f4e9d00936e66433aecde3358afe47fe",
+  "accepted": {
+    "exitCode": 0,
+    "verdict": "SATISFIED",
+    "stdout": "{\n  \"oracle\": \"keycloak-java-test-population-executed\",\n  \"buildDefinition\": \"Dockerfile.do\",\n  \"compiledModules\": [\n    \"phone-providers\",\n    \"russian-providers\"\n  ],\n  \"effectiveInvocations\": 2,\n  \"testPopulation\": {\n    \"phone-providers\": 37,\n    \"russian-providers\": 4\n  },\n  \"totalTestSources\": 41,\n  \"failures\": [],\n  \"verdict\": \"SATISFIED\"\n}",
+    "stderr": ""
+  },
+  "corrected": {
+    "exitCode": 1,
+    "verdict": "NOT_SATISFIED",
+    "stdout": "{\n  \"oracle\": \"keycloak-java-test-population-executed\",\n  \"predicateScope\": \"TEST_PHASE_REACHABILITY_IN_DECLARED_BUILD_CONFIGURATION\",\n  \"claimsActualJavaTestExecution\": false,\n  \"buildDefinition\": \"Dockerfile.do\",\n  \"compiledModules\": [\n    \"phone-providers\",\n    \"russian-providers\"\n  ],\n  \"effectiveInvocations\": 2,\n  \"invocations\": [\n    {\n      \"moduleDir\": \"phone-providers\",\n      \"goals\": [\n        \"compile\"\n      ],\n      \"reachesTestPhase\": false,\n      \"skipSwitches\": []\n    },\n    {\n      \"moduleDir\": \"russian-providers\",\n      \"goals\": [\n        \"compile\"\n      ],\n      \"reachesTestPhase\": false,\n      \"skipSwitches\": []\n    }\n  ],\n  \"testPopulation\": {\n    \"phone-providers\": 37,\n    \"russian-providers\": 4\n  },\n  \"totalTestSources\": 41,\n  \"failures\": [\n    {\n      \"moduleDir\": \"phone-providers\",\n      \"reason\": \"none of 1 effective invocation(s) reaches the test phase (goals: compile), so the committed population can never execute\"\n    },\n    {\n      \"moduleDir\": \"russian-providers\",\n      \"reason\": \"none of 1 effective invocation(s) reaches the test phase (goals: compile), so the committed population can never execute\"\n    }\n  ],\n  \"verdict\": \"NOT_SATISFIED\"\n}",
+    "stderr": ""
+  },
+  "acceptedWasUnsound": true,
+  "correctedRejects": true
+}

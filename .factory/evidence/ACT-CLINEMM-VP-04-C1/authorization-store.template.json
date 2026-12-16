@@ -1,0 +1,87 @@
+{
+	"schemaVersion": 1,
+	"_comment": "ACT-CLINEMM-VP-04-C1 operator authorization template for the CORRECTED Keycloak Round C pack v1.1.0. Replace <ABSOLUTE_SUBJECT_ROOT> with the absolute path of the workspace to be verified, and place this file OUTSIDE every open workspace folder (host default: ~/.cline/verification-packs/authorizations.json). The verification-policy closure pins the ORACLE ALONE, so the mutable engineering-subject inputs (Dockerfile.do, helm values, compose files) may be repaired without invalidating this authorization.",
+	"authorizations": [
+		{
+			"workspaceScope": "<ABSOLUTE_SUBJECT_ROOT>",
+			"pack": {
+				"schemaVersion": 1,
+				"packId": "keycloak-round-c",
+				"packVersion": "1.1.0",
+				"predicates": [
+					{
+						"id": "keycloak-java-test-population-executed",
+						"description": "THE TEST PHASE OF THE EFFECTIVE PRODUCTION IMAGE BUILD IS REACHABLE FOR EVERY COMPILED MODULE THAT COMMITS A JAVA TEST POPULATION (PREDICATE SCOPE: TEST_PHASE_REACHABILITY_IN_DECLARED_BUILD_CONFIGURATION). Round C finding R7 (Java tests skipped).",
+						"requiredAssurance": "LOCAL_ENGINEERING_CHECK",
+						"applicability": {
+							"artifacts": ["Dockerfile.do", "verification/java-test-population.oracle.ts"]
+						},
+						"execution": {
+							"runtime": "bun",
+							"argv": ["run", "verification/java-test-population.oracle.ts"],
+							"cwdRelative": "",
+							"executionDeadlineMs": 120000
+						},
+						"successCriterion": "exit_status_zero",
+						"oracleRelativePath": "verification/java-test-population.oracle.ts",
+						"verificationPolicyFiles": ["verification/java-test-population.oracle.ts"],
+						"relevantPaths": ["Dockerfile.do", "phone-providers", "russian-providers"]
+					},
+					{
+						"id": "keycloak-bootstrap-admin-credential-absent",
+						"description": "NO EFFECTIVE DEPLOYMENT INPUT OF THIS REPOSITORY CARRIES A LITERAL BOOTSTRAP ADMINISTRATOR CREDENTIAL OR A COMMITTED FALLBACK FOR ONE; THE ADMINISTRATOR SECRET IS SUPPLIED AS A GENUINE EXTERNAL REFERENCE. Round C finding R8 (Bootstrap administrator configuration).",
+						"requiredAssurance": "LOCAL_ENGINEERING_CHECK",
+						"applicability": {
+							"artifacts": [".helm/do/values.yaml", "verification/bootstrap-admin-credential.oracle.ts"]
+						},
+						"execution": {
+							"runtime": "bun",
+							"argv": ["run", "verification/bootstrap-admin-credential.oracle.ts"],
+							"cwdRelative": "",
+							"executionDeadlineMs": 120000
+						},
+						"successCriterion": "exit_status_zero",
+						"oracleRelativePath": "verification/bootstrap-admin-credential.oracle.ts",
+						"verificationPolicyFiles": ["verification/bootstrap-admin-credential.oracle.ts"],
+						"relevantPaths": [
+							".helm/do/values.yaml",
+							".helm/roz/values.yaml",
+							"docker-compose.local.yml",
+							"docker-compose.do.local.yml"
+						]
+					}
+				]
+			},
+			"predicates": [
+				{
+					"id": "keycloak-java-test-population-executed",
+					"definitionDigest": "07b01fb63712f0b5f8fe7b74efe66c10586e38b4df27fa4d53064a01070b619b",
+					"oracle": {
+						"relativePath": "verification/java-test-population.oracle.ts",
+						"digest": "895f700b131bd0a0fe0c6ec78daef784d754e839595bb5c22ab4a2d9e565d27d"
+					},
+					"verificationPolicyFiles": [
+						{
+							"relativePath": "verification/java-test-population.oracle.ts",
+							"digest": "895f700b131bd0a0fe0c6ec78daef784d754e839595bb5c22ab4a2d9e565d27d"
+						}
+					]
+				},
+				{
+					"id": "keycloak-bootstrap-admin-credential-absent",
+					"definitionDigest": "cd17e01fb9e431e4d59b98b9facbb3b9586b9582634de7a3f92d18c8e6b940ae",
+					"oracle": {
+						"relativePath": "verification/bootstrap-admin-credential.oracle.ts",
+						"digest": "efe8768018643f867b029e4fc7296d9e3a419ca16cdcf7ee03f5b5d2fcb5a3c6"
+					},
+					"verificationPolicyFiles": [
+						{
+							"relativePath": "verification/bootstrap-admin-credential.oracle.ts",
+							"digest": "efe8768018643f867b029e4fc7296d9e3a419ca16cdcf7ee03f5b5d2fcb5a3c6"
+						}
+					]
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,18 @@
+{
+  "subject": "/tmp/vp04/keycloak-subject",
+  "runtime": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+  "note": "the accepted VP-04 oracles re-run on the UNMODIFIED real subject; the original RED result is conserved",
+  "p1": {
+    "exitCode": 1,
+    "verdict": "NOT_SATISFIED",
+    "stdout": "{\n  \"oracle\": \"keycloak-java-test-population-executed\",\n  \"buildDefinition\": \"Dockerfile.do\",\n  \"compiledModules\": [\n    \"phone-providers\",\n    \"russian-providers\"\n  ],\n  \"effectiveInvocations\": 2,\n  \"testPopulation\": {\n    \"phone-providers\": 37,\n    \"russian-providers\": 4\n  },\n  \"totalTestSources\": 41,\n  \"failures\": [\n    {\n      \"moduleDir\": \"phone-providers\",\n      \"reason\": \"all 1 effective invocation(s) remove the test phase (-DskipTests)\"\n    },\n    {\n      \"moduleDir\": \"russian-providers\",\n      \"reason\": \"all 1 effective invocation(s) remove the test phase (-DskipTests)\"\n    }\n  ],\n  \"verdict\": \"NOT_SATISFIED\"\n}",
+    "stderr": ""
+  },
+  "p2": {
+    "exitCode": 1,
+    "verdict": "NOT_SATISFIED",
+    "stdout": "{\n  \"oracle\": \"keycloak-bootstrap-admin-credential-absent\",\n  \"deploymentInputsScanned\": 9,\n  \"administratorEntries\": [\n    {\n      \"file\": \".helm/do/values.yaml\",\n      \"line\": 116,\n      \"key\": \"KC_BOOTSTRAP_ADMIN_USERNAME\",\n      \"valueClass\": \"literal\"\n    },\n    {\n      \"file\": \".helm/do/values.yaml\",\n      \"line\": 117,\n      \"key\": \"KC_BOOTSTRAP_ADMIN_PASSWORD\",\n      \"valueClass\": \"literal\"\n    },\n    {\n      \"file\": \".helm/roz/values.yaml\",\n      \"line\": 185,\n      \"key\": \"KC_BOOTSTRAP_ADMIN_USERNAME\",\n      \"valueClass\": \"literal\"\n    },\n    {\n      \"file\": \".helm/roz/values.yaml\",\n      \"line\": 186,\n      \"key\": \"KC_BOOTSTRAP_ADMIN_PASSWORD\",\n      \"valueClass\": \"literal\"\n    },\n    {\n      \"file\": \"docker-compose.do.local.yml\",\n      \"line\": 30,\n      \"key\": \"KC_BOOTSTRAP_ADMIN_USERNAME\",\n      \"valueClass\": \"literal\"\n    },\n    {\n      \"file\": \"docker-compose.do.local.yml\",\n      \"line\": 31,\n      \"key\": \"KC_BOOTSTRAP_ADMIN_PASSWORD\",\n      \"valueClass\": \"literal\"\n    },\n    {\n      \"file\": \"docker-compose.local.yml\",\n      \"line\": 40,\n      \"key\": \"KC_BOOTSTRAP_ADMIN_USERNAME\",\n      \"valueClass\": \"literal\"\n    },\n    {\n      \"file\": \"docker-compose.local.yml\",\n      \"line\": 41,\n      \"key\": \"KC_BOOTSTRAP_ADMIN_PASSWORD\",\n      \"valueClass\": \"literal\"\n    }\n  ],\n  \"literalCredentialEntries\": 8,\n  \"verdict\": \"NOT_SATISFIED\"\n}",
+    "stderr": ""
+  },
+  "preserved": true
+}

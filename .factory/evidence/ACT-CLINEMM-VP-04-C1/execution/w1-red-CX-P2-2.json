@@ -1,0 +1,23 @@
+{
+  "id": "CX-P2-2",
+  "label": "P2: literal credential expressed through Compose list syntax",
+  "predicate": "P2",
+  "mutation": "2 compose file(s) converted to list-syntax environment items; helm scalars set to ${VAR} references",
+  "subject": "/tmp/vp04c1/counterexamples/cx-p2-2",
+  "oracleSha256": "efe8768018643f867b029e4fc7296d9e3a419ca16cdcf7ee03f5b5d2fcb5a3c6",
+  "acceptedOracleSha256": "811e4ddb755eb3163a6245d62effe3aa68ddcaeba8e13af88880dce06439da3e",
+  "accepted": {
+    "exitCode": 0,
+    "verdict": "SATISFIED",
+    "stdout": "{\n  \"oracle\": \"keycloak-bootstrap-admin-credential-absent\",\n  \"deploymentInputsScanned\": 9,\n  \"administratorEntries\": [\n    {\n      \"file\": \".helm/do/values.yaml\",\n      \"line\": 116,\n      \"key\": \"KC_BOOTSTRAP_ADMIN_USERNAME\",\n      \"valueClass\": \"external_reference\"\n    },\n    {\n      \"file\": \".helm/do/values.yaml\",\n      \"line\": 117,\n      \"key\": \"KC_BOOTSTRAP_ADMIN_PASSWORD\",\n      \"valueClass\": \"external_reference\"\n    },\n    {\n      \"file\": \".helm/roz/values.yaml\",\n      \"line\": 185,\n      \"key\": \"KC_BOOTSTRAP_ADMIN_USERNAME\",\n      \"valueClass\": \"external_reference\"\n    },\n    {\n      \"file\": \".helm/roz/values.yaml\",\n      \"line\": 186,\n      \"key\": \"KC_BOOTSTRAP_ADMIN_PASSWORD\",\n      \"valueClass\": \"external_reference\"\n    }\n  ],\n  \"literalCredentialEntries\": 0,\n  \"verdict\": \"SATISFIED\"\n}",
+    "stderr": ""
+  },
+  "corrected": {
+    "exitCode": 1,
+    "verdict": "NOT_SATISFIED",
+    "stdout": "{\n  \"oracle\": \"keycloak-bootstrap-admin-credential-absent\",\n  \"deploymentInputsScanned\": 9,\n  \"administratorEntries\": [\n    {\n      \"file\": \".helm/do/values.yaml\",\n      \"line\": 116,\n      \"key\": \"KC_BOOTSTRAP_ADMIN_USERNAME\",\n      \"form\": \"mapping\",\n      \"valueClass\": \"external_reference\"\n    },\n    {\n      \"file\": \".helm/do/values.yaml\",\n      \"line\": 117,\n      \"key\": \"KC_BOOTSTRAP_ADMIN_PASSWORD\",\n      \"form\": \"mapping\",\n      \"valueClass\": \"external_reference\"\n    },\n    {\n      \"file\": \".helm/roz/values.yaml\",\n      \"line\": 185,\n      \"key\": \"KC_BOOTSTRAP_ADMIN_USERNAME\",\n      \"form\": \"mapping\",\n      \"valueClass\": \"external_reference\"\n    },\n    {\n      \"file\": \".helm/roz/values.yaml\",\n      \"line\": 186,\n      \"key\": \"KC_BOOTSTRAP_ADMIN_PASSWORD\",\n      \"form\": \"mapping\",\n      \"valueClass\": \"external_reference\"\n    },\n    {\n      \"file\": \"docker-compose.do.local.yml\",\n      \"line\": 30,\n      \"key\": \"KC_BOOTSTRAP_ADMIN_USERNAME\",\n      \"form\": \"sequence\",\n      \"valueClass\": \"literal\"\n    },\n    {\n      \"file\": \"docker-compose.do.local.yml\",\n      \"line\": 31,\n      \"key\": \"KC_BOOTSTRAP_ADMIN_PASSWORD\",\n      \"form\": \"sequence\",\n      \"valueClass\": \"literal\"\n    },\n    {\n      \"file\": \"docker-compose.local.yml\",\n      \"line\": 40,\n      \"key\": \"KC_BOOTSTRAP_ADMIN_USERNAME\",\n      \"form\": \"sequence\",\n      \"valueClass\": \"literal\"\n    },\n    {\n      \"file\": \"docker-compose.local.yml\",\n      \"line\": 41,\n      \"key\": \"KC_BOOTSTRAP_ADMIN_PASSWORD\",\n      \"form\": \"sequence\",\n      \"valueClass\": \"literal\"\n    }\n  ],\n  \"literalCredentialEntries\": 4,\n  \"defectiveEntries\": [\n    \"docker-compose.do.local.yml:30 KC_BOOTSTRAP_ADMIN_USERNAME (literal)\",\n    \"docker-compose.do.local.yml:31 KC_BOOTSTRAP_ADMIN_PASSWORD (literal)\",\n    \"docker-compose.local.yml:40 KC_BOOTSTRAP_ADMIN_USERNAME (literal)\",\n    \"docker-compose.local.yml:41 KC_BOOTSTRAP_ADMIN_PASSWORD (literal)\"\n  ],\n  \"verdict\": \"NOT_SATISFIED\"\n}",
+    "stderr": ""
+  },
+  "acceptedWasUnsound": true,
+  "correctedRejects": true
+}

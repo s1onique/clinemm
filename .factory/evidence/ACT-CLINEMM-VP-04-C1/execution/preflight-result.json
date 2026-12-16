@@ -1,0 +1,294 @@
+{
+  "evidenceClass": "REAL_PRODUCTION_SEAM+REAL_EXTERNAL_ENGINEERING_SUBJECT",
+  "liveInstalledExtension": false,
+  "runtime": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+  "subject": "/tmp/vp04/keycloak-subject",
+  "engineeringCopy": "/tmp/vp04c1/preflight/engineering-subject",
+  "scratch": "/tmp/vp04c1/preflight",
+  "pack": {
+    "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-04-C1/keycloak-round-c.verification-pack.v1_1.json",
+    "sha256": "74c5ed18fdd7d17cd344fcd6265d5ec761b01f0e54e9f90e1f85b8f0968c3359",
+    "packId": "keycloak-round-c",
+    "packVersion": "1.1.0"
+  },
+  "authorizationStore": "/tmp/vp04c1/preflight/operator/.cline/verification-packs/authorizations.json",
+  "stageFailures": 0,
+  "results": {
+    "01-external-pack-schema": {
+      "ok": true,
+      "detail": {
+        "packIds": [
+          "keycloak-round-c"
+        ],
+        "identities": [
+          "keycloak-java-test-population-executed",
+          "keycloak-bootstrap-admin-credential-absent"
+        ],
+        "packVersion": "1.1.0"
+      }
+    },
+    "02-pins-cover-immutable-inputs-only": {
+      "ok": true,
+      "detail": {
+        "closure": [
+          "verification/java-test-population.oracle.ts",
+          "verification/bootstrap-admin-credential.oracle.ts"
+        ],
+        "note": "the authorized closure is the ORACLE alone: every mutable engineering-subject input (Dockerfile.do, helm values, compose files) is an applicability/relevance input, so repairing the subject cannot invalidate the authorization",
+        "pins": [
+          {
+            "id": "keycloak-java-test-population-executed",
+            "definitionDigest": "07b01fb63712f0b5f8fe7b74efe66c10586e38b4df27fa4d53064a01070b619b",
+            "oracle": {
+              "relativePath": "verification/java-test-population.oracle.ts",
+              "digest": "895f700b131bd0a0fe0c6ec78daef784d754e839595bb5c22ab4a2d9e565d27d"
+            }
+          },
+          {
+            "id": "keycloak-bootstrap-admin-credential-absent",
+            "definitionDigest": "cd17e01fb9e431e4d59b98b9facbb3b9586b9582634de7a3f92d18c8e6b940ae",
+            "oracle": {
+              "relativePath": "verification/bootstrap-admin-credential.oracle.ts",
+              "digest": "efe8768018643f867b029e4fc7296d9e3a419ca16cdcf7ee03f5b5d2fcb5a3c6"
+            }
+          }
+        ]
+      }
+    },
+    "03-operator-authorization-admitted": {
+      "ok": true,
+      "detail": {
+        "kind": "authorized",
+        "workspaceScope": "/tmp/vp04c1/preflight/engineering-subject",
+        "packIdentity": "04371fea264607cece4236ce16cdc1ee19a2b7fb31f8e68a6f28229c4f0a22a2",
+        "authorizedIdentities": [
+          "keycloak-java-test-population-executed",
+          "keycloak-bootstrap-admin-credential-absent"
+        ]
+      }
+    },
+    "04-negative-control-oracle-digest": {
+      "ok": true,
+      "detail": {
+        "kind": "refused",
+        "reason": "oracle_digest_mismatch",
+        "detail": "the oracle \"verification/java-test-population.oracle.ts\" of \"keycloak-java-test-population-executed\" is not the authorized oracle bytes (authorized 0000000000000000000000000000000000000000000000000000000000000000, found 895f700b131bd0a0fe0c6ec78daef784d754e839595bb5c22ab4a2d9e565d27d), so a pack approval cannot authorize newly discovered oracle content"
+      }
+    },
+    "05-negative-control-definition-digest": {
+      "ok": true,
+      "detail": {
+        "kind": "refused",
+        "reason": "definition_digest_mismatch"
+      }
+    },
+    "06-negative-control-store-containment": {
+      "ok": true,
+      "detail": {
+        "kind": "refused",
+        "reason": "store_inside_workspace"
+      }
+    },
+    "07-accepted-pack-closure-pins-mutable-subject": {
+      "ok": true,
+      "detail": {
+        "acceptedClosure": [
+          "verification/java-test-population.oracle.ts",
+          "Dockerfile.do",
+          "verification/bootstrap-admin-credential.oracle.ts",
+          ".helm/do/values.yaml",
+          ".helm/roz/values.yaml",
+          "docker-compose.local.yml",
+          "docker-compose.do.local.yml"
+        ],
+        "note": "the accepted VP-04 closure pinned Dockerfile.do and the helm/compose values, so a legitimate subject repair changes a pinned digest"
+      }
+    },
+    "08-execute-defective-subject": {
+      "ok": true,
+      "detail": {
+        "receipts": [
+          {
+            "predicateId": "keycloak-java-test-population-executed",
+            "workspaceScope": "/tmp/vp04c1/preflight/engineering-subject",
+            "packIdentity": "04371fea264607cece4236ce16cdc1ee19a2b7fb31f8e68a6f28229c4f0a22a2",
+            "definitionDigest": "07b01fb63712f0b5f8fe7b74efe66c10586e38b4df27fa4d53064a01070b619b",
+            "oracle": {
+              "relativePath": "verification/java-test-population.oracle.ts",
+              "digest": "895f700b131bd0a0fe0c6ec78daef784d754e839595bb5c22ab4a2d9e565d27d"
+            },
+            "policyClosure": [
+              {
+                "relativePath": "verification/java-test-population.oracle.ts",
+                "digest": "895f700b131bd0a0fe0c6ec78daef784d754e839595bb5c22ab4a2d9e565d27d"
+              }
+            ],
+            "runtime": "bun",
+            "argv": [
+              "run",
+              "verification/java-test-population.oracle.ts"
+            ],
+            "exitCode": 1,
+            "verdict": "NOT_SATISFIED",
+            "expectationMet": false,
+            "machineryOk": true,
+            "outputSha256": "758bb412540c0d4ef0ce56179333208553e835af210085316f21e0ea434388db"
+          },
+          {
+            "predicateId": "keycloak-bootstrap-admin-credential-absent",
+            "workspaceScope": "/tmp/vp04c1/preflight/engineering-subject",
+            "packIdentity": "04371fea264607cece4236ce16cdc1ee19a2b7fb31f8e68a6f28229c4f0a22a2",
+            "definitionDigest": "cd17e01fb9e431e4d59b98b9facbb3b9586b9582634de7a3f92d18c8e6b940ae",
+            "oracle": {
+              "relativePath": "verification/bootstrap-admin-credential.oracle.ts",
+              "digest": "efe8768018643f867b029e4fc7296d9e3a419ca16cdcf7ee03f5b5d2fcb5a3c6"
+            },
+            "policyClosure": [
+              {
+                "relativePath": "verification/bootstrap-admin-credential.oracle.ts",
+                "digest": "efe8768018643f867b029e4fc7296d9e3a419ca16cdcf7ee03f5b5d2fcb5a3c6"
+              }
+            ],
+            "runtime": "bun",
+            "argv": [
+              "run",
+              "verification/bootstrap-admin-credential.oracle.ts"
+            ],
+            "exitCode": 1,
+            "verdict": "NOT_SATISFIED",
+            "expectationMet": false,
+            "machineryOk": true,
+            "outputSha256": "b6a145a3f4f0e95ae1cff35e9ad8c3039824659c672dbcabb89a00b69ae74440"
+          }
+        ],
+        "settlement": {
+          "keycloak-java-test-population-executed": {
+            "settled": false,
+            "state": "UNSATISFIED",
+            "because": "the authorized oracle legitimately reported NOT_SATISFIED (exit 1)"
+          },
+          "keycloak-bootstrap-admin-credential-absent": {
+            "settled": false,
+            "state": "UNSATISFIED",
+            "because": "the authorized oracle legitimately reported NOT_SATISFIED (exit 1)"
+          }
+        }
+      }
+    },
+    "09-repair-then-authorization-conserved": {
+      "ok": true,
+      "detail": {
+        "kind": "authorized",
+        "oracleDigestsConserved": true,
+        "repair": {
+          "dockerfileChanged": true,
+          "credentialInputsRewritten": 4,
+          "note": "the R7 skip switches were removed and every literal administrator credential was replaced by a ${VAR} external reference; no oracle and no verification-policy byte was touched"
+        }
+      }
+    },
+    "10-accepted-pack-refused-after-repair": {
+      "ok": true,
+      "detail": {
+        "kind": "refused",
+        "reason": "policy_digest_mismatch",
+        "detail": "the policy-closure file \"Dockerfile.do\" of \"keycloak-java-test-population-executed\" is not the authorized bytes (authorized b2beba6d4d6a336a9d75f059f7a9797b5a7ff9efe8c8bbd564b5afb3407ae7cb, found e525646a6b93b32a696d84fe77f3e4058c43f8cdfb7f88e8ed7ee04155b21202)",
+        "note": "with the ACCEPTED pack the same legitimate repair invalidates the authorization, because its pinned closure covered mutable subject bytes; the corrected pack's closure does not"
+      }
+    },
+    "11-execute-repaired-subject": {
+      "ok": true,
+      "detail": {
+        "receipts": [
+          {
+            "predicateId": "keycloak-java-test-population-executed",
+            "workspaceScope": "/tmp/vp04c1/preflight/engineering-subject",
+            "packIdentity": "04371fea264607cece4236ce16cdc1ee19a2b7fb31f8e68a6f28229c4f0a22a2",
+            "definitionDigest": "07b01fb63712f0b5f8fe7b74efe66c10586e38b4df27fa4d53064a01070b619b",
+            "oracle": {
+              "relativePath": "verification/java-test-population.oracle.ts",
+              "digest": "895f700b131bd0a0fe0c6ec78daef784d754e839595bb5c22ab4a2d9e565d27d"
+            },
+            "policyClosure": [
+              {
+                "relativePath": "verification/java-test-population.oracle.ts",
+                "digest": "895f700b131bd0a0fe0c6ec78daef784d754e839595bb5c22ab4a2d9e565d27d"
+              }
+            ],
+            "runtime": "bun",
+            "argv": [
+              "run",
+              "verification/java-test-population.oracle.ts"
+            ],
+            "exitCode": 0,
+            "verdict": "SATISFIED",
+            "expectationMet": true,
+            "machineryOk": true,
+            "outputSha256": "8208c83ae8b60cc53552b2cb678f2613cc6539d129027e7ae1ac17bfeda5cc0d"
+          },
+          {
+            "predicateId": "keycloak-bootstrap-admin-credential-absent",
+            "workspaceScope": "/tmp/vp04c1/preflight/engineering-subject",
+            "packIdentity": "04371fea264607cece4236ce16cdc1ee19a2b7fb31f8e68a6f28229c4f0a22a2",
+            "definitionDigest": "cd17e01fb9e431e4d59b98b9facbb3b9586b9582634de7a3f92d18c8e6b940ae",
+            "oracle": {
+              "relativePath": "verification/bootstrap-admin-credential.oracle.ts",
+              "digest": "efe8768018643f867b029e4fc7296d9e3a419ca16cdcf7ee03f5b5d2fcb5a3c6"
+            },
+            "policyClosure": [
+              {
+                "relativePath": "verification/bootstrap-admin-credential.oracle.ts",
+                "digest": "efe8768018643f867b029e4fc7296d9e3a419ca16cdcf7ee03f5b5d2fcb5a3c6"
+              }
+            ],
+            "runtime": "bun",
+            "argv": [
+              "run",
+              "verification/bootstrap-admin-credential.oracle.ts"
+            ],
+            "exitCode": 0,
+            "verdict": "SATISFIED",
+            "expectationMet": true,
+            "machineryOk": true,
+            "outputSha256": "ea99a3fb288cd598293b292dece12e57591d758bb4e9a91e3e2444b5902c4830"
+          }
+        ],
+        "settlement": {
+          "keycloak-java-test-population-executed": {
+            "settled": true,
+            "state": "SETTLED",
+            "because": "the authorized oracle reported SATISFIED with exit status 0"
+          },
+          "keycloak-bootstrap-admin-credential-absent": {
+            "settled": true,
+            "state": "SETTLED",
+            "because": "the authorized oracle reported SATISFIED with exit status 0"
+          }
+        }
+      }
+    },
+    "12-transition-attributable-to-repair": {
+      "ok": true,
+      "detail": {
+        "definitionDigestsConserved": true,
+        "settlementTransitioned": true,
+        "before": {
+          "keycloak-java-test-population-executed": "UNSATISFIED",
+          "keycloak-bootstrap-admin-credential-absent": "UNSATISFIED"
+        },
+        "after": {
+          "keycloak-java-test-population-executed": "SETTLED",
+          "keycloak-bootstrap-admin-credential-absent": "SETTLED"
+        },
+        "note": "identical authorized definitions and identical oracle digests before and after, so only the repaired subject bytes differ"
+      }
+    },
+    "13-unsafe-scratch-refused": {
+      "ok": true,
+      "detail": {
+        "attempted": "/tmp/vp04/keycloak-subject",
+        "refusal": "the scratch root \"/tmp/vp04/keycloak-subject\" overlaps the protected root \"/tmp/vp04/keycloak-subject\", so it is never disposable"
+      }
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "runtime": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+  "subject": "/tmp/vp04/keycloak-subject",
+  "scratch": "/tmp/vp04c1",
+  "acceptedOracles": {
+    "p1": {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-04/oracles/keycloak.java-test-population.oracle.ts",
+      "sha256": "140b7c46d1639ce0812e327c6611ac47f4e9d00936e66433aecde3358afe47fe"
+    },
+    "p2": {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-04/oracles/keycloak.bootstrap-admin-credential.oracle.ts",
+      "sha256": "811e4ddb755eb3163a6245d62effe3aa68ddcaeba8e13af88880dce06439da3e"
+    }
+  },
+  "correctedOracles": {
+    "p1": {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-04-C1/oracles/java-test-population.oracle.ts",
+      "sha256": "895f700b131bd0a0fe0c6ec78daef784d754e839595bb5c22ab4a2d9e565d27d"
+    },
+    "p2": {
+      "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-04-C1/oracles/bootstrap-admin-credential.oracle.ts",
+      "sha256": "efe8768018643f867b029e4fc7296d9e3a419ca16cdcf7ee03f5b5d2fcb5a3c6"
+    }
+  },
+  "realSubjectRedPreserved": true,
+  "cases": [
+    {
+      "id": "CX-P1-1",
+      "label": "P1: `mvn compile` without test execution",
+      "mutation": "both `mvn package -DskipTests` invocations replaced by `mvn compile` (no skip switch, no test phase)",
+      "acceptedVerdict": "SATISFIED",
+      "acceptedExitCode": 0,
+      "acceptedWasUnsound": true,
+      "correctedVerdict": "NOT_SATISFIED",
+      "correctedExitCode": 1,
+      "correctedRejects": true
+    },
+    {
+      "id": "CX-P1-2",
+      "label": "P1: skipped packaging invocation plus a separate compile invocation",
+      "mutation": "the skipped `mvn package -DskipTests` invocations kept, plus a separate switch-free `mvn compile` per module",
+      "acceptedVerdict": "SATISFIED",
+      "acceptedExitCode": 0,
+      "acceptedWasUnsound": true,
+      "correctedVerdict": "NOT_SATISFIED",
+      "correctedExitCode": 1,
+      "correctedRejects": true
+    },
+    {
+      "id": "CX-P2-1",
+      "label": "P2: Compose interpolation with a literal fallback",
+      "mutation": "8 administrator scalar(s) converted to ${VAR:-<literal>} Compose interpolation with a literal fallback",
+      "acceptedVerdict": "SATISFIED",
+      "acceptedExitCode": 0,
+      "acceptedWasUnsound": true,
+      "correctedVerdict": "NOT_SATISFIED",
+      "correctedExitCode": 1,
+      "correctedRejects": true
+    },
+    {
+      "id": "CX-P2-2",
+      "label": "P2: literal credential expressed through Compose list syntax",
+      "mutation": "2 compose file(s) converted to list-syntax environment items; helm scalars set to ${VAR} references",
+      "acceptedVerdict": "SATISFIED",
+      "acceptedExitCode": 0,
+      "acceptedWasUnsound": true,
+      "correctedVerdict": "NOT_SATISFIED",
+      "correctedExitCode": 1,
+      "correctedRejects": true
+    }
+  ],
+  "failures": 0,
+  "verdict": "PASS"
+}

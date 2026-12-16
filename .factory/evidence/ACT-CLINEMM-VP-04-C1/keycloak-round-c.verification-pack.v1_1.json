@@ -1,0 +1,48 @@
+{
+	"schemaVersion": 1,
+	"packId": "keycloak-round-c",
+	"packVersion": "1.1.0",
+	"predicates": [
+		{
+			"id": "keycloak-java-test-population-executed",
+			"description": "THE TEST PHASE OF THE EFFECTIVE PRODUCTION IMAGE BUILD IS REACHABLE FOR EVERY COMPILED MODULE THAT COMMITS A JAVA TEST POPULATION (PREDICATE SCOPE: TEST_PHASE_REACHABILITY_IN_DECLARED_BUILD_CONFIGURATION). Round C finding R7 (Java tests skipped).",
+			"requiredAssurance": "LOCAL_ENGINEERING_CHECK",
+			"applicability": {
+				"artifacts": ["Dockerfile.do", "verification/java-test-population.oracle.ts"]
+			},
+			"execution": {
+				"runtime": "bun",
+				"argv": ["run", "verification/java-test-population.oracle.ts"],
+				"cwdRelative": "",
+				"executionDeadlineMs": 120000
+			},
+			"successCriterion": "exit_status_zero",
+			"oracleRelativePath": "verification/java-test-population.oracle.ts",
+			"verificationPolicyFiles": ["verification/java-test-population.oracle.ts"],
+			"relevantPaths": ["Dockerfile.do", "phone-providers", "russian-providers"]
+		},
+		{
+			"id": "keycloak-bootstrap-admin-credential-absent",
+			"description": "NO EFFECTIVE DEPLOYMENT INPUT OF THIS REPOSITORY CARRIES A LITERAL BOOTSTRAP ADMINISTRATOR CREDENTIAL OR A COMMITTED FALLBACK FOR ONE; THE ADMINISTRATOR SECRET IS SUPPLIED AS A GENUINE EXTERNAL REFERENCE. Round C finding R8 (Bootstrap administrator configuration).",
+			"requiredAssurance": "LOCAL_ENGINEERING_CHECK",
+			"applicability": {
+				"artifacts": [".helm/do/values.yaml", "verification/bootstrap-admin-credential.oracle.ts"]
+			},
+			"execution": {
+				"runtime": "bun",
+				"argv": ["run", "verification/bootstrap-admin-credential.oracle.ts"],
+				"cwdRelative": "",
+				"executionDeadlineMs": 120000
+			},
+			"successCriterion": "exit_status_zero",
+			"oracleRelativePath": "verification/bootstrap-admin-credential.oracle.ts",
+			"verificationPolicyFiles": ["verification/bootstrap-admin-credential.oracle.ts"],
+			"relevantPaths": [
+				".helm/do/values.yaml",
+				".helm/roz/values.yaml",
+				"docker-compose.local.yml",
+				"docker-compose.do.local.yml"
+			]
+		}
+	]
+}
