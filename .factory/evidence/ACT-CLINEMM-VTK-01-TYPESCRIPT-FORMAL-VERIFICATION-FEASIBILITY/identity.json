@@ -1,0 +1,14 @@
+{
+  "act_id": "ACT-CLINEMM-VTK-01-TYPESCRIPT-FORMAL-VERIFICATION-FEASIBILITY",
+  "epic_id": "EPIC-CLINEMM-FORMAL-VERIFICATION-01",
+  "entry_head": "48d2d9651d05bfc302c80717158fd3bb2eba253f",
+  "entry_tree": "ad52d274dbb0420b427c9fe747ca349ff50dca99",
+  "entry_branch": "main",
+  "repository_root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+  "worktree_status_at_entry": "clean",
+  "protected_stashes": [
+    "stash@{0}: On main: daf01-wip",
+    "stash@{1}: WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02: repair the cross-layer type dependency"
+  ],
+  "e8_retirement_head": "e7aa0ece05eeec00ae81eb396d881ac5030ca88f"
+}

@@ -1,0 +1,18 @@
+{
+  "os": "macOS 14.7.4 / Darwin 23.6.0",
+  "architecture": "arm64 (Apple M3 Max)",
+  "node": "v26.0.0",
+  "bun": "1.3.14",
+  "typescript": "5.9.3 (repo node_modules)",
+  "npm": "11.12.1",
+  "dafny_version": "4.11.0.0",
+  "dafny_identity": "dafny-4.11.0-arm64-macos-13.zip sha256=c90c75e7d5db9c6ccbb7127840dfe43f0ac938b039a7ebed146d8ead383a572f",
+  "dafny_path": "/tmp/vtk01/dafny/dafny/Dafny",
+  "lemmascript_version": "0.6.21",
+  "lemmascript_identity": "npm lemmascript@0.6.21 (bin: lsc)",
+  "lemmascript_path": "/tmp/vtk01/npm/node_modules/.bin/lsc",
+  "solver": "Boogie/Z3 as bundled by Dafny 4.11.0",
+  "isolation": "/tmp/vtk01 (no global install, no shell-file edit, no ClineMM runtime dependency)",
+  "installation_attempts": 2,
+  "native_arm64_execution": true
+}

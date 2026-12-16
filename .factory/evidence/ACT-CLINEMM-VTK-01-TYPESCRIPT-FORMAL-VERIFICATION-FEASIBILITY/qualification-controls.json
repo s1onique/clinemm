@@ -1,0 +1,22 @@
+{
+  "positive": {
+    "gen_exit": 0,
+    "verify_exit": 0,
+    "audit_exit": 0,
+    "detail": "\nDafny program verifier finished with 2 verified, 0 errors\n",
+    "disposition": "VERIFIED"
+  },
+  "negative": {
+    "gen_exit": 0,
+    "verify_exit": 4,
+    "audit_exit": 0,
+    "detail": "may_complete.dfy(14,0): Error: a postcondition could not be proved on this return path\n   |\n14 | {\n   | ^\n\nmay_complete.dfy(12,63): Related location: this is the postcondition that could not be proved\n   |\n12 |   ensures (mayComplete(terminal, outstanding) ==> (outstanding == 0))\n   |                                                                ^^\n\n\nDafny program verifier finished with 1 verified, 1 error\n",
+    "disposition": "REJECTED"
+  },
+  "stale": {
+    "old_model_still_verifies_exit": 0,
+    "regenerated_check_exit": 1,
+    "preservation_warning": true,
+    "disposition": "STALE_BINDING_REJECTED"
+  }
+}

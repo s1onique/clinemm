@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "actId": "ACT-CLINEMM-VTK-01-TYPESCRIPT-FORMAL-VERIFICATION-FEASIBILITY",
+  "kernel": {
+    "id": "vtk01.renewal-budget",
+    "sourcePath": "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts",
+    "symbol": "renewalBudget",
+    "sourceSha256": "d7aa82177847d9903c5b8751556a4d963dcb9765f26be695dfb0c0b168739cc9",
+    "extractedSpanSha256": "58b597b71040da85e7c15503e900394c95b306ea7b5d82ed5f7fd3ed2d773a2f"
+  },
+  "contract": {
+    "sha256": "6b6c65bb7a71e850a237f5a87698a700ddf9c41bf54bf9163864945d07821dc2",
+    "propertiesProved": [
+      "P1_non_negative: \\result >= 0",
+      "P2_grace_floor: \\result >= max(0, graceRenewalsWithoutProgress)",
+      "P3_grace_plus_recovery: \\result >= max(0, grace) + max(0, recovery)",
+      "P4_nonpositive_credits_exact: receiptCredits <= 0 ==> \\result == max(0, grace) + max(0, recovery)",
+      "P5_positive_credits_double_recovery: receiptCredits >= 1 ==> \\result >= max(0, grace) + 2*max(0, recovery)"
+    ],
+    "preconditions": [],
+    "nonVacuityWitnesses": [
+      {
+        "id": "W1_legitimate_budget",
+        "grace": 1,
+        "recovery": 1,
+        "credits": 0,
+        "expected": 2,
+        "describes": "default policy at a consumed grace renewal still permits grace+recovery",
+        "observed": 2,
+        "admitted_by_declared_domain": true,
+        "agrees": true
+      },
+      {
+        "id": "W2_negative_credit_boundary",
+        "grace": 1,
+        "recovery": 1,
+        "credits": -1,
+        "expected": 2,
+        "describes": "negative credit count is clamped to the P4 equality boundary",
+        "observed": 2,
+        "admitted_by_declared_domain": true,
+        "agrees": true
+      },
+      {
+        "id": "W3_zero_edge",
+        "grace": 0,
+        "recovery": 0,
+        "credits": 0,
+        "expected": 0,
+        "describes": "all-zero edge yields a zero budget",
+        "observed": 0,
+        "admitted_by_declared_domain": true,
+        "agrees": true
+      },
+      {
+        "id": "W5_credit_enlargement",
+        "grace": 1,
+        "recovery": 1,
+        "credits": 3,
+        "expected": 5,
+        "describes": "recorded receipt credits enlarge the budget (P5)",
+        "observed": 5,
+        "admitted_by_declared_domain": true,
+        "agrees": true
+      }
+    ]
+  },
+  "translation": {
+    "tool": "LemmaScript",
+    "version": "0.6.21",
+    "generatedModelSha256": "d1cf7d7c2ec0418e574acfdf48054028d9aa07c39077b9ea126e57f7d957340d",
+    "semanticDomainSha256": "1969ebef0f23e490b6743666c0bffab2bafb524534b2ece50c865cf21970fb08"
+  },
+  "verification": {
+    "backend": "Dafny",
+    "version": "4.11.0.0",
+    "status": "VERIFIED",
+    "unapprovedAssumptions": 0,
+    "proofSha256": "d1cf7d7c2ec0418e574acfdf48054028d9aa07c39077b9ea126e57f7d957340d"
+  },
+  "correspondence": {
+    "classification": "MECHANICALLY_TRANSLATED_DOMAIN_UNQUALIFIED",
+    "translatorFormallyVerified": false,
+    "limitations": [
+      "the formal representation is NOT executable (LemmaScript emits ghost Dafny functions), so no model-vs-production differential could be executed; the limitation is recorded rather than substituted",
+      "Math.floor is elided because `number` maps to `int`; fractional and non-finite receipt credits lie outside the verified domain",
+      "LemmaScript is an explicitly trusted, unverified component (V3 does not require a verified translator)"
+    ]
+  },
+  "qualification": {
+    "semanticMutationsRejected": [
+      "M01",
+      "M02"
+    ],
+    "integrityMutationsRejected": [
+      "M03",
+      "M04",
+      "M05",
+      "M06",
+      "M07",
+      "M08",
+      "M09"
+    ],
+    "productionTests": "PASS"
+  },
+  "trustedComputingBase": [
+    "LemmaScript 0.6.21 extractor + Dafny emitter (unverified)",
+    "TypeScript parser and type checker used by LemmaScript",
+    "Dafny 4.11.0 verifier",
+    "Boogie and the bundled Z3 SMT solver",
+    "the Dafny integer model and the emitted MathMax library function",
+    "JavaScript number semantics as summarised in numeric_fidelity",
+    "the production callers that supply integer inputs",
+    "this ACT's prototype qualification gate and its frozen baseline"
+  ],
+  "assuranceLevel": "V3"
+}

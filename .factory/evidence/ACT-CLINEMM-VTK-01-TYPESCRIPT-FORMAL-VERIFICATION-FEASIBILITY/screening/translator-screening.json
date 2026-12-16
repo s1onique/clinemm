@@ -1,0 +1,23 @@
+[
+  {
+    "candidate": "A",
+    "path": "apps/vscode/src/sdk/task-work-ledger/before-tool-admission.ts",
+    "symbol": "probeTwlEligibleWork",
+    "gen_exit": 1,
+    "rejector": "ERROR: Unsupported statement at line 406: try {\n\t\t// The suspension state must be ESTABLISHED before anything else can be"
+  },
+  {
+    "candidate": "C",
+    "path": "apps/vscode/src/sdk/task-work-ledger/completion-hold-dead-end.ts",
+    "symbol": "decideCompletionHoldDeadEnd",
+    "gen_exit": 1,
+    "rejector": "ERROR: Unsupported statement at line 224: try {\n\t\tconst model = binding.coordinator.model() as unknown as Record<string, u"
+  },
+  {
+    "candidate": "A2",
+    "path": "apps/vscode/src/sdk/task-work-ledger/allocation-advisory.ts",
+    "symbol": "decideTwlAllocationAdvisory",
+    "gen_exit": 1,
+    "rejector": "ERROR: lambda rest/default bindings require a known callback argument list"
+  }
+]

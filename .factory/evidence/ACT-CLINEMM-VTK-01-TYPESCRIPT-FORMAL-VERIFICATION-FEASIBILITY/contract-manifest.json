@@ -1,0 +1,16 @@
+{
+  "contract_id": "vtk01.renewal-budget.v1",
+  "frozen_clause_set": "C4_strongest",
+  "formal_ensures": [
+    "((receiptCredits <= 0) ==> (renewalBudget(policy, receiptCredits) == (MathMax(0, policy.graceRenewalsWithoutProgress) + MathMax(0, policy.strategyRecoveryAttempts))))",
+    "((receiptCredits >= 1) ==> (renewalBudget(policy, receiptCredits) >= (MathMax(0, policy.graceRenewalsWithoutProgress) + (2 * MathMax(0, policy.strategyRecoveryAttempts)))))",
+    "(renewalBudget(policy, receiptCredits) >= (MathMax(0, policy.graceRenewalsWithoutProgress) + MathMax(0, policy.strategyRecoveryAttempts)))",
+    "(renewalBudget(policy, receiptCredits) >= 0)",
+    "(renewalBudget(policy, receiptCredits) >= MathMax(0, policy.graceRenewalsWithoutProgress))"
+  ],
+  "formal_requires": [],
+  "contract_sha256": "6b6c65bb7a71e850a237f5a87698a700ddf9c41bf54bf9163864945d07821dc2",
+  "source_clause_sha256": "a4d5af84a62a41912a1cf49c6c0aa37ff89f7bb38531a4f96e152eb9c7e4663c",
+  "freeze_note": "the clause set was authored in the annotated source before any verification run and was never edited afterwards; the digest is taken from the first GREEN model",
+  "non_vacuity_obligation": "at least one admissible input satisfies the (empty) precondition"
+}

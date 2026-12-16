@@ -1,0 +1,10 @@
+{
+  "change": "rename local variable `grace` -> `graceFloor` (behaviour-preserving)",
+  "regeneration_exit": 0,
+  "verification_exit": 0,
+  "verification_seconds": 0.85,
+  "audit_findings": "Dafny auditor completed with 0 findings",
+  "manual_proof_repair_required": false,
+  "generated_model_changed": true,
+  "differences": "Generated: /private/tmp/vtk01/maint/kernel.dfy.gen\n"
+}

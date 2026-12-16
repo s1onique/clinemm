@@ -1,0 +1,60 @@
+{
+  "verified_subset": [
+    "bool",
+    "bounded safe integer (Dafny int)",
+    "closed record (plain interface)",
+    "closed control flow",
+    "pure deterministic function",
+    "no external calls"
+  ],
+  "excluded_from_verification": [
+    "fractional numbers: LemmaScript maps `number` to `int` and ELIDES `Math.floor`",
+    "NaN / Infinity: unrepresentable in the integer model",
+    "ReadonlySet / Set.has: translator emission gap",
+    "Number.isFinite: translator emission gap",
+    "nullish coalescing in narrowing position",
+    "try/catch",
+    "lambdas with default parameters",
+    "dynamic property lookup (NodeJS.ProcessEnv indexing)",
+    "cross-file calls that are not extracted"
+  ],
+  "numeric_fidelity": {
+    "operand_domain": "policy.graceRenewalsWithoutProgress, policy.strategyRecoveryAttempts, receiptCredits",
+    "result_domain": "number (integer)",
+    "arithmetic_bound": "grace + recovery * (1 + credits); far below 2^53 for any reachable policy",
+    "javascript_semantics": "Math.max(0, Math.floor(x)); NaN propagates",
+    "formal_model_semantics": "MathMax(0, x) over Dafny int; Math.floor elided as identity",
+    "gap": "a FRACTIONAL or NaN input is outside the model: production floors 1.5 to 1 (observed 3) while the model cannot represent 1.5 at all",
+    "production_closure": "grace/recovery are the literals 1 from DEFAULT_PROGRESS_SENSITIVE_RENEWAL_POLICY; receiptCredits is a Set cardinality from countReceiptCredits - all integers"
+  },
+  "collection_fidelity": {
+    "used": false,
+    "note": "the selected kernel uses no collections"
+  },
+  "string_fidelity": {
+    "used": false,
+    "note": "the selected kernel uses no strings"
+  },
+  "dependency_fidelity": {
+    "external_calls": [],
+    "note": "CLOSED dependency closure: no cross-file call, no I/O, no allocation"
+  },
+  "precondition_evidence": {
+    "static_type_constraint": "policy: ProgressSensitiveRenewalPolicy; receiptCredits: number",
+    "existing_runtime_validation": "policy fields are never operator-supplied; only `enabled` is resolved from env",
+    "caller_invariant": "receiptCredits is produced by countReceiptCredits() as identities.size",
+    "unestablished": []
+  },
+  "trusted_computing_base": [
+    "LemmaScript 0.6.21 extractor + Dafny emitter (unverified)",
+    "TypeScript parser and type checker used by LemmaScript",
+    "Dafny 4.11.0 verifier",
+    "Boogie and the bundled Z3 SMT solver",
+    "the Dafny integer model and the emitted MathMax library function",
+    "JavaScript number semantics as summarised in numeric_fidelity",
+    "the production callers that supply integer inputs",
+    "this ACT's prototype qualification gate and its frozen baseline"
+  ],
+  "trusted_computing_base_verified_by_vtk01": false,
+  "sha256": "1969ebef0f23e490b6743666c0bffab2bafb524534b2ece50c865cf21970fb08"
+}

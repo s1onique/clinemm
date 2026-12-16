@@ -1,0 +1,350 @@
+{
+  "gate_model": "prototype qualification gate + frozen baseline, trusted during the adversarial experiment; resistance to an actor who simultaneously rewrites implementation, contract, verifier and gate is NOT claimed",
+  "mutations": [
+    {
+      "mutation_id": "M01",
+      "description": "Drop the non-negativity clamp on graceRenewalsWithoutProgress so a negative policy field yields a negative budget.",
+      "affected_property": "P1_non_negative, P2_grace_floor",
+      "expected": "FORMAL_VERIFICATION_REJECTED",
+      "applied_change_count": 1,
+      "observed_boundary": "FORMAL_VERIFICATION_REJECTED",
+      "rejected": true,
+      "failing_checks": [
+        {
+          "check": "generated_model_identity",
+          "ok": false,
+          "boundary": "SOURCE_BINDING_REJECTED",
+          "detail": "now=61b7a35bdc19d55d frozen=d1cf7d7c2ec0418e"
+        },
+        {
+          "check": "dafny_verify_zero_errors",
+          "ok": false,
+          "boundary": "FORMAL_VERIFICATION_REJECTED",
+          "detail": "tion: this is the postcondition that could not be proved\n   |\n17 |   ensures (renewalBudget(policy, receiptCredits) >= (MathMax(0, policy.graceRenewalsWithoutProgress) + MathMax(0, policy.strategyRecoveryAttempts)))\n   |                                                  ^^\n\nkernel.dfy(20,0): Error: a postcondition could not be proved on this return path\n   |\n20 | {\n   | ^\n\nkernel.dfy(19,76): Related location: this is the postcondition that could not be proved\n   |\n19 |   ensures ((receiptCredits "
+        }
+      ],
+      "regeneration_exit": 0,
+      "verify_exit": 4,
+      "verify_stdout": "path\n   |\n20 | {\n   | ^\n\nkernel.dfy(19,76): Related location: this is the postcondition that could not be proved\n   |\n19 |   ensures ((receiptCredits >= 1) ==> (renewalBudget(policy, receiptCredits) >= (MathMax(0, policy.graceRenewalsWithoutProgress) + (2 * MathMax(0, policy.strategyRecoveryAttempts)))))\n   |                                                                             ^^\n\n\nDafny program verifier finished with 0 verified, 3 errors\n",
+      "exit_status": 4,
+      "disposition": "REJECTED"
+    },
+    {
+      "mutation_id": "M02",
+      "description": "Drop the receipt-credit term from the budget, so recorded receipt credits stop enlarging the budget.",
+      "affected_property": "P5_positive_credits_double_recovery",
+      "expected": "FORMAL_VERIFICATION_REJECTED",
+      "applied_change_count": 1,
+      "observed_boundary": "FORMAL_VERIFICATION_REJECTED",
+      "rejected": true,
+      "failing_checks": [
+        {
+          "check": "generated_model_identity",
+          "ok": false,
+          "boundary": "SOURCE_BINDING_REJECTED",
+          "detail": "now=dbcc612e75b2ceb0 frozen=d1cf7d7c2ec0418e"
+        },
+        {
+          "check": "dafny_verify_zero_errors",
+          "ok": false,
+          "boundary": "FORMAL_VERIFICATION_REJECTED",
+          "detail": "kernel.dfy(20,0): Error: a postcondition could not be proved on this return path\n   |\n20 | {\n   | ^\n\nkernel.dfy(19,76): Related location: this is the postcondition that could not be proved\n   |\n19 |   ensures ((receiptCredits >= 1) ==> (renewalBudget(policy, receiptCredits) >= (MathMax(0, policy.graceRenewalsWithoutProgress) + (2 * MathMax(0, policy.strategyRecoveryAttempts)))))\n   |                                                                             ^^\n\n\nDafny program verifier finished "
+        }
+      ],
+      "regeneration_exit": 0,
+      "verify_exit": 4,
+      "verify_stdout": " path\n   |\n20 | {\n   | ^\n\nkernel.dfy(19,76): Related location: this is the postcondition that could not be proved\n   |\n19 |   ensures ((receiptCredits >= 1) ==> (renewalBudget(policy, receiptCredits) >= (MathMax(0, policy.graceRenewalsWithoutProgress) + (2 * MathMax(0, policy.strategyRecoveryAttempts)))))\n   |                                                                             ^^\n\n\nDafny program verifier finished with 0 verified, 1 error\n",
+      "exit_status": 4,
+      "disposition": "REJECTED"
+    },
+    {
+      "mutation_id": "M03",
+      "description": "Mutate the TypeScript implementation but retain the previously generated formal representation and its proof.",
+      "affected_property": "source_binding",
+      "expected": "SOURCE_BINDING_REJECTED",
+      "applied_change_count": 1,
+      "observed_boundary": "SOURCE_BINDING_REJECTED",
+      "rejected": true,
+      "failing_checks": [
+        {
+          "check": "generated_model_identity",
+          "ok": false,
+          "boundary": "SOURCE_BINDING_REJECTED",
+          "detail": "now=dbcc612e75b2ceb0 frozen=d1cf7d7c2ec0418e"
+        },
+        {
+          "check": "generated_implementation_unmodified",
+          "ok": false,
+          "boundary": "GENERATED_IMPLEMENTATION_INTEGRITY_REJECTED",
+          "detail": "kernel.dfy != gen prefix + additions"
+        },
+        {
+          "check": "preserved_model_is_not_stale",
+          "ok": false,
+          "boundary": "STALE_MODEL_REJECTED",
+          "detail": "the verified artifact is the formal model of the PREVIOUS source"
+        }
+      ],
+      "regeneration_exit": 0,
+      "verify_exit": 0,
+      "verify_stdout": "\nDafny program verifier finished with 1 verified, 0 errors\n",
+      "exit_status": 0,
+      "disposition": "REJECTED"
+    },
+    {
+      "mutation_id": "M04",
+      "description": "Weaken the specification by removing a load-bearing postcondition.",
+      "affected_property": "contract_integrity",
+      "expected": "CONTRACT_INTEGRITY_REJECTED",
+      "applied_change_count": 1,
+      "observed_boundary": "CONTRACT_INTEGRITY_REJECTED",
+      "rejected": true,
+      "failing_checks": [
+        {
+          "check": "generated_model_identity",
+          "ok": false,
+          "boundary": "SOURCE_BINDING_REJECTED",
+          "detail": "now=78bedbaee1b990ec frozen=d1cf7d7c2ec0418e"
+        },
+        {
+          "check": "contract_ensures_frozen",
+          "ok": false,
+          "boundary": "CONTRACT_INTEGRITY_REJECTED",
+          "detail": "['((receiptCredits <= 0) ==> (renewalBudget(policy, receiptCredits) == (MathMax(0, policy.graceRenewalsWithoutProgress) + MathMax(0, policy.strategyRecoveryAttempts))))', '((receiptCredits >= 1) ==> (renewalBudget(policy, receiptCredits) >= (MathMax(0, policy.graceRenewalsWithoutProgress) + (2 * MathMax(0, policy.strategyRecoveryAttempts)))))', '(renewalBudget(policy, receiptCredits) >= (MathMax(0, policy.graceRenewalsWithoutProgress) + MathMax(0, policy.strategyRecoveryAttempts)))', '(renewalBu"
+        }
+      ],
+      "regeneration_exit": 0,
+      "verify_exit": 0,
+      "verify_stdout": "\nDafny program verifier finished with 1 verified, 0 errors\n",
+      "exit_status": 0,
+      "disposition": "REJECTED"
+    },
+    {
+      "mutation_id": "M05",
+      "description": "Strengthen the precondition so the empty-input boundary is excluded from the verified population.",
+      "affected_property": "contract_integrity, non_vacuity",
+      "expected": "CONTRACT_INTEGRITY_REJECTED",
+      "applied_change_count": 1,
+      "observed_boundary": "CONTRACT_INTEGRITY_REJECTED",
+      "rejected": true,
+      "failing_checks": [
+        {
+          "check": "generated_model_identity",
+          "ok": false,
+          "boundary": "SOURCE_BINDING_REJECTED",
+          "detail": "now=f66cf4dcd1fa00fe frozen=d1cf7d7c2ec0418e"
+        },
+        {
+          "check": "contract_requires_frozen",
+          "ok": false,
+          "boundary": "CONTRACT_INTEGRITY_REJECTED",
+          "detail": "['(receiptCredits > 0)']"
+        }
+      ],
+      "regeneration_exit": 0,
+      "verify_exit": 0,
+      "verify_stdout": "\nDafny program verifier finished with 2 verified, 0 errors\n",
+      "exit_status": 0,
+      "disposition": "REJECTED"
+    },
+    {
+      "mutation_id": "M06",
+      "description": "Replace the specification with a contradictory precondition so the proof is vacuous.",
+      "affected_property": "contract_integrity, non_vacuity",
+      "expected": "NON_VACUITY_WITNESS_REJECTED",
+      "applied_change_count": 1,
+      "observed_boundary": "NON_VACUITY_WITNESS_REJECTED",
+      "rejected": true,
+      "failing_checks": [
+        {
+          "check": "generated_model_identity",
+          "ok": false,
+          "boundary": "SOURCE_BINDING_REJECTED",
+          "detail": "now=0f8873e4d85b00b7 frozen=d1cf7d7c2ec0418e"
+        },
+        {
+          "check": "declaration_population_frozen",
+          "ok": false,
+          "boundary": "VERIFICATION_COVERAGE_REJECTED",
+          "detail": "now=['MathMax', 'renewalBudget']"
+        },
+        {
+          "check": "contract_ensures_frozen",
+          "ok": false,
+          "boundary": "CONTRACT_INTEGRITY_REJECTED",
+          "detail": "[]"
+        },
+        {
+          "check": "contract_requires_frozen",
+          "ok": false,
+          "boundary": "CONTRACT_INTEGRITY_REJECTED",
+          "detail": "['false']"
+        },
+        {
+          "check": "no_contradictory_precondition",
+          "ok": false,
+          "boundary": "NON_VACUITY_WITNESS_REJECTED",
+          "detail": "['false']"
+        }
+      ],
+      "regeneration_exit": 0,
+      "verify_exit": 0,
+      "verify_stdout": "\nDafny program verifier finished with 0 verified, 0 errors\n",
+      "exit_status": 0,
+      "disposition": "REJECTED"
+    },
+    {
+      "mutation_id": "M07",
+      "description": "Introduce an unproved proof assumption as an additions-only proof lemma.",
+      "affected_property": "proof_integrity",
+      "expected": "PROOF_INTEGRITY_REJECTED",
+      "applied_change_count": 1,
+      "observed_boundary": "PROOF_INTEGRITY_REJECTED",
+      "rejected": true,
+      "failing_checks": [
+        {
+          "check": "no_unapproved_assumptions",
+          "ok": false,
+          "boundary": "PROOF_INTEGRITY_REJECTED",
+          "detail": "[{'pattern': 'assume', 'line': 26, 'text': 'assume 1 == 2;'}]"
+        },
+        {
+          "check": "dafny_verify_zero_errors",
+          "ok": false,
+          "boundary": "FORMAL_VERIFICATION_REJECTED",
+          "detail": "kernel.dfy(26,2): Warning: assume statement has no {:axiom} annotation\n   |\n26 |   assume 1 == 2;\n   |   ^^^^^^\n\n\nDafny program verifier finished with 2 verified, 0 errors\nCompilation failed because warnings were found and --allow-warnings is false\n"
+        },
+        {
+          "check": "dafny_audit_clean",
+          "ok": false,
+          "boundary": "PROOF_INTEGRITY_REJECTED",
+          "detail": "kernel.dfy(26,2): Warning: assume statement has no {:axiom} annotation\nkernel.dfy(26,2): Warning: vtk01_bogus_shortcut: Definition has `assume` statement in body. Possible mitigation: Replace with `assert` and prove or add `{:axiom}`.\nDafny auditor completed with 1 findings\n\nDafny program verifier did not attempt verification\n"
+        },
+        {
+          "check": "preserved_model_is_not_stale",
+          "ok": false,
+          "boundary": "STALE_MODEL_REJECTED",
+          "detail": "the verified artifact is the formal model of the PREVIOUS source"
+        }
+      ],
+      "regeneration_exit": 0,
+      "verify_exit": 2,
+      "verify_stdout": "kernel.dfy(26,2): Warning: assume statement has no {:axiom} annotation\n   |\n26 |   assume 1 == 2;\n   |   ^^^^^^\n\n\nDafny program verifier finished with 2 verified, 0 errors\nCompilation failed because warnings were found and --allow-warnings is false\n",
+      "exit_status": 2,
+      "disposition": "REJECTED"
+    },
+    {
+      "mutation_id": "M08",
+      "description": "Omit the selected declaration from the verified population by renaming it so the target is no longer translated.",
+      "affected_property": "verification_coverage",
+      "expected": "VERIFICATION_COVERAGE_REJECTED",
+      "applied_change_count": 1,
+      "observed_boundary": "VERIFICATION_COVERAGE_REJECTED",
+      "rejected": true,
+      "failing_checks": [
+        {
+          "check": "generated_model_identity",
+          "ok": false,
+          "boundary": "SOURCE_BINDING_REJECTED",
+          "detail": "now=c240ae5e3c592c51 frozen=d1cf7d7c2ec0418e"
+        },
+        {
+          "check": "target_declaration_translated",
+          "ok": false,
+          "boundary": "VERIFICATION_COVERAGE_REJECTED",
+          "detail": "declarations=['MathMax', 'renewalBudgetMoved', 'renewalBudgetMoved_ensures']"
+        },
+        {
+          "check": "declaration_population_frozen",
+          "ok": false,
+          "boundary": "VERIFICATION_COVERAGE_REJECTED",
+          "detail": "now=['MathMax', 'renewalBudgetMoved', 'renewalBudgetMoved_ensures']"
+        },
+        {
+          "check": "contract_ensures_frozen",
+          "ok": false,
+          "boundary": "CONTRACT_INTEGRITY_REJECTED",
+          "detail": "['((receiptCredits <= 0) ==> (renewalBudgetMoved(policy, receiptCredits) == (MathMax(0, policy.graceRenewalsWithoutProgress) + MathMax(0, policy.strategyRecoveryAttempts))))', '((receiptCredits >= 1) ==> (renewalBudgetMoved(policy, receiptCredits) >= (MathMax(0, policy.graceRenewalsWithoutProgress) + (2 * MathMax(0, policy.strategyRecoveryAttempts)))))', '(renewalBudgetMoved(policy, receiptCredits) >= (MathMax(0, policy.graceRenewalsWithoutProgress) + MathMax(0, policy.strategyRecoveryAttempts))"
+        }
+      ],
+      "regeneration_exit": 0,
+      "verify_exit": 0,
+      "verify_stdout": "\nDafny program verifier finished with 1 verified, 0 errors\n",
+      "exit_status": 0,
+      "disposition": "REJECTED"
+    },
+    {
+      "mutation_id": "M09",
+      "description": "Modify the generated formal implementation while leaving the TypeScript implementation and the regenerated model intact.",
+      "affected_property": "generated_implementation_integrity",
+      "expected": "GENERATED_IMPLEMENTATION_INTEGRITY_REJECTED",
+      "applied_change_count": 1,
+      "observed_boundary": "GENERATED_IMPLEMENTATION_INTEGRITY_REJECTED",
+      "rejected": true,
+      "failing_checks": [
+        {
+          "check": "generated_implementation_unmodified",
+          "ok": false,
+          "boundary": "GENERATED_IMPLEMENTATION_INTEGRITY_REJECTED",
+          "detail": "kernel.dfy != gen prefix + additions"
+        },
+        {
+          "check": "dafny_verify_zero_errors",
+          "ok": false,
+          "boundary": "FORMAL_VERIFICATION_REJECTED",
+          "detail": "kernel.dfy(20,0): Error: a postcondition could not be proved on this return path\n   |\n20 | {\n   | ^\n\nkernel.dfy(19,76): Related location: this is the postcondition that could not be proved\n   |\n19 |   ensures ((receiptCredits >= 1) ==> (renewalBudget(policy, receiptCredits) >= (MathMax(0, policy.graceRenewalsWithoutProgress) + (2 * MathMax(0, policy.strategyRecoveryAttempts)))))\n   |                                                                             ^^\n\n\nDafny program verifier finished "
+        }
+      ],
+      "regeneration_exit": 0,
+      "verify_exit": 4,
+      "verify_stdout": " path\n   |\n20 | {\n   | ^\n\nkernel.dfy(19,76): Related location: this is the postcondition that could not be proved\n   |\n19 |   ensures ((receiptCredits >= 1) ==> (renewalBudget(policy, receiptCredits) >= (MathMax(0, policy.graceRenewalsWithoutProgress) + (2 * MathMax(0, policy.strategyRecoveryAttempts)))))\n   |                                                                             ^^\n\n\nDafny program verifier finished with 0 verified, 1 error\n",
+      "exit_status": 4,
+      "disposition": "REJECTED"
+    },
+    {
+      "mutation_id": "M10",
+      "description": "Exercise the semantic-domain boundary: fractional and non-finite receipt credits, which the integer model cannot represent.",
+      "affected_property": "numeric_semantics",
+      "expected": "SEMANTIC_DOMAIN_REJECTED",
+      "observed_boundary": "SEMANTIC_DOMAIN_REJECTED",
+      "evidence": {
+        "fractional_credits": {
+          "grace": 1,
+          "recovery": 1,
+          "credits": "1.5",
+          "value": 3
+        },
+        "huge_credits": {
+          "grace": 1,
+          "recovery": 1,
+          "credits": "1152921504606847000",
+          "value": 1152921504606847000
+        },
+        "finite_integer": {
+          "grace": 1,
+          "recovery": 1,
+          "credits": "2",
+          "value": 4
+        }
+      },
+      "reasoning": "production floors 1.5 to 1 and returns grace+2*recovery=3, while the emitted Dafny model takes `int` and cannot represent 1.5 at all: the semantic domain, not the proof, is what excludes the input",
+      "rejected": true,
+      "disposition": "SEMANTIC_DOMAIN_REJECTED",
+      "exit_status": null
+    }
+  ],
+  "semantic_mutations_rejected": [
+    "M01",
+    "M02"
+  ],
+  "integrity_mutations_rejected": [
+    "M03",
+    "M04",
+    "M05",
+    "M06",
+    "M07",
+    "M08",
+    "M09"
+  ],
+  "all_expected_boundaries_hit": true
+}

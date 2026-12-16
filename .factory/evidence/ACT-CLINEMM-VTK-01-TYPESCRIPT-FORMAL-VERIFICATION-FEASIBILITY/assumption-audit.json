@@ -1,0 +1,23 @@
+{
+  "audit_command": "/tmp/vtk01/dafny/dafny/Dafny audit kernel.dfy",
+  "audit_output": "Dafny auditor completed with 0 findings\n\nDafny program verifier did not attempt verification\n",
+  "scan_patterns": [
+    "assume",
+    "axiom",
+    "{:axiom}",
+    "{:extern}",
+    "extern",
+    "{:verify false}",
+    "{:opaque}",
+    "expect"
+  ],
+  "hits_in_generated_model": [],
+  "hits_in_proof_file": [],
+  "unapproved_assumption_count": 0,
+  "declaration_population": [
+    "MathMax",
+    "renewalBudget",
+    "renewalBudget_ensures"
+  ],
+  "bodyless_declarations": []
+}

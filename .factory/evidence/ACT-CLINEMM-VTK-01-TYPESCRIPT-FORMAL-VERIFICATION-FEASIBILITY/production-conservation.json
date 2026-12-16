@@ -1,0 +1,22 @@
+{
+  "production_source_modified": false,
+  "production_annotations_retained": false,
+  "test_files": [
+    "task-work-ledger.progress-sensitive-renewal01-correction01.c1-coverage.test.ts",
+    "task-work-ledger.progress-sensitive-renewal01-correction01.c2-decomposition-budget.test.ts",
+    "task-work-ledger.progress-sensitive-renewal01-correction01.c3-successor.test.ts",
+    "task-work-ledger.progress-sensitive-renewal01-correction01.c4-serialization.test.ts",
+    "task-work-ledger.progress-sensitive-renewal01.test.ts"
+  ],
+  "production_tests": "PASS",
+  "production_test_exit": 0,
+  "production_test_seconds": 8.68,
+  "production_test_stdout": "ligations do NOT replenish the lineage's RENEWAL COUNT\nCompiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.\n\nstderr | src/sdk/__tests__/task-work-ledger.progress-sensitive-renewal01-correction01.c3-successor.test.ts > C3 \u2014 actual successor dispatch > C3.7 \u2014 the host-owned continuation re-targets the REFUSED item and is refused again\nCompiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.\n\nstderr | src/sdk/__tests__/task-work-ledger.progress-sensitive-renewal01.test.ts > W5 \u2014 the conservation matrix > P09 \u2014 an item with NO observation channel is never REFUSED a renewal\nCompiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.\n\nstderr | src/sdk/__tests__/task-work-ledger.progress-sensitive-renewal01.test.ts > W7 \u2014 the controlled deterministic comparison > bounds the expenditure on a stagnant strategy while conserving the obligation\nCompiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.\n\nstderr | src/sdk/__tests__/task-work-ledger.progress-sensitive-renewal01.test.ts > W7 \u2014 the controlled deterministic comparison > bounds the expenditure on a stagnant strategy while conserving the obligation\nCompiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.\n\n",
+  "production_behavior_delta": 0,
+  "act_owned_regressions": 0,
+  "new_runtime_dependencies": 0,
+  "new_runtime_authorities": 0,
+  "new_feature_flags": 0,
+  "vsix_built": false,
+  "dogfood_run": false
+}

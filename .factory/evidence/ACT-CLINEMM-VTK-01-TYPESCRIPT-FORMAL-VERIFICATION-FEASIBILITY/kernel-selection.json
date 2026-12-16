@@ -1,0 +1,25 @@
+{
+  "selected_kernel_id": "vtk01.renewal-budget",
+  "selected_source_path": "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts",
+  "selected_symbol": "renewalBudget",
+  "selected_source_blob_sha256": "d7aa82177847d9903c5b8751556a4d963dcb9765f26be695dfb0c0b168739cc9",
+  "extracted_span_sha256": "58b597b71040da85e7c15503e900394c95b306ea7b5d82ed5f7fd3ed2d773a2f",
+  "selected_source_lines": "353-357",
+  "production_caller_evidence": [
+    "apps/vscode/src/sdk/task-work-ledger/coordinator.ts:1119 calls decideTwlRenewal(...)",
+    "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts:416 calls renewalBudget(policy, input.receiptCredits) inside decideTwlRenewal"
+  ],
+  "selection_rationale": "Candidate A (execution obligation selection) and Candidate C (completion eligibility) were both rejected by the pinned translator, as was the allocation advisory. renewalBudget is the only consequential work-plane decision function whose executable body the pinned LemmaScript version translates: it is pure, deterministic, total, has a closed dependency closure, and its result bounds how many same-item renewals an agent may consume. A simpler authentic production kernel is preferable to a substantial invented algorithm, and no production source was rewritten.",
+  "rejected_candidates": [
+    "A",
+    "C",
+    "A2"
+  ],
+  "rejection_reasons": {
+    "A": "ERROR: Unsupported statement at line 406: try {\n\t\t// The suspension state must be ESTABLISHED before anything else can be",
+    "C": "ERROR: Unsupported statement at line 224: try {\n\t\tconst model = binding.coordinator.model() as unknown as Record<string, u",
+    "A2": "ERROR: lambda rest/default bindings require a known callback argument list"
+  },
+  "candidate_kernels_screened": 4,
+  "production_kernels_verified": 1
+}

@@ -1,0 +1,32 @@
+{
+  "command": "/tmp/vtk01/dafny/dafny/Dafny verify kernel.dfy",
+  "verifier_version": "4.11.0.0",
+  "solver_version": "Boogie/Z3 bundled with Dafny 4.11.0",
+  "declarations_selected": [
+    "MathMax",
+    "renewalBudget",
+    "renewalBudget_ensures"
+  ],
+  "declarations_verified": 3,
+  "proof_obligations_verified": "unavailable (Dafny does not expose a VC count for this input)",
+  "verification_errors": 0,
+  "timeouts": 0,
+  "inconclusive_obligations": 0,
+  "wall_clock_seconds": 0.94,
+  "exit_status": 0,
+  "stdout": "\nDafny program verifier finished with 1 verified, 0 errors\n",
+  "audit_stdout": "Dafny auditor completed with 0 findings\n\nDafny program verifier did not attempt verification\n",
+  "audit_exit": 0,
+  "status": "VERIFIED",
+  "generated_model_sha256": "d1cf7d7c2ec0418e574acfdf48054028d9aa07c39077b9ea126e57f7d957340d",
+  "proof_sha256": "d1cf7d7c2ec0418e574acfdf48054028d9aa07c39077b9ea126e57f7d957340d",
+  "properties_proved": [
+    "P1_non_negative: \\result >= 0",
+    "P2_grace_floor: \\result >= max(0, graceRenewalsWithoutProgress)",
+    "P3_grace_plus_recovery: \\result >= max(0, grace) + max(0, recovery)",
+    "P4_nonpositive_credits_exact: receiptCredits <= 0 ==> \\result == max(0, grace) + max(0, recovery)",
+    "P5_positive_credits_double_recovery: receiptCredits >= 1 ==> \\result >= max(0, grace) + 2*max(0, recovery)"
+  ],
+  "preconditions": [],
+  "floor_elision_note": "LemmaScript maps TS `number` to Dafny `int`, so `Math.floor` is the identity and was ELIDED from the emitted body: the model covers INTEGER inputs only"
+}

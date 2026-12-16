@@ -1,0 +1,65 @@
+{
+  "source_binding": "d1cf7d7c2ec0418e574acfdf48054028d9aa07c39077b9ea126e57f7d957340d",
+  "executable_ast_conservation": {
+    "method": "annotated source = production span + `//@` lines only; the body is recovered by deleting `//@` lines and compared byte-for-byte with the extracted production span",
+    "extracted_span_sha256": "58b597b71040da85e7c15503e900394c95b306ea7b5d82ed5f7fd3ed2d773a2f",
+    "recovered_executable_sha256": "58b597b71040da85e7c15503e900394c95b306ea7b5d82ed5f7fd3ed2d773a2f",
+    "conserved": true,
+    "executable_body_lines": 5,
+    "annotation_lines": 6
+  },
+  "generated_model_reproducibility": "lsc gen reproduces an identical kernel.dfy.gen digest on every run",
+  "non_vacuity_witnesses": [
+    {
+      "id": "W1_legitimate_budget",
+      "grace": 1,
+      "recovery": 1,
+      "credits": 0,
+      "expected": 2,
+      "describes": "default policy at a consumed grace renewal still permits grace+recovery",
+      "observed": 2,
+      "admitted_by_declared_domain": true,
+      "agrees": true
+    },
+    {
+      "id": "W2_negative_credit_boundary",
+      "grace": 1,
+      "recovery": 1,
+      "credits": -1,
+      "expected": 2,
+      "describes": "negative credit count is clamped to the P4 equality boundary",
+      "observed": 2,
+      "admitted_by_declared_domain": true,
+      "agrees": true
+    },
+    {
+      "id": "W3_zero_edge",
+      "grace": 0,
+      "recovery": 0,
+      "credits": 0,
+      "expected": 0,
+      "describes": "all-zero edge yields a zero budget",
+      "observed": 0,
+      "admitted_by_declared_domain": true,
+      "agrees": true
+    },
+    {
+      "id": "W5_credit_enlargement",
+      "grace": 1,
+      "recovery": 1,
+      "credits": 3,
+      "expected": 5,
+      "describes": "recorded receipt credits enlarge the budget (P5)",
+      "observed": 5,
+      "admitted_by_declared_domain": true,
+      "agrees": true
+    }
+  ],
+  "witness_run_exit": 0,
+  "classification": "MECHANICALLY_TRANSLATED_DOMAIN_UNQUALIFIED",
+  "limitations": [
+    "the formal representation is NOT executable (LemmaScript emits ghost Dafny functions), so no model-vs-production differential could be executed; the limitation is recorded rather than substituted",
+    "Math.floor is elided because `number` maps to `int`; fractional and non-finite receipt credits lie outside the verified domain",
+    "LemmaScript is an explicitly trusted, unverified component (V3 does not require a verified translator)"
+  ]
+}
