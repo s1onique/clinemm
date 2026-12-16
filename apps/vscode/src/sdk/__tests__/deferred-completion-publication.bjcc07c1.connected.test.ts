@@ -46,12 +46,14 @@
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import type { CoreSessionEvent } from "@cline/core"
+import type { MessageWithMetadata } from "@cline/shared"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import {
 	applyMessage,
 	createReplicaState,
 	type ReplicaState,
 } from "../../../webview-ui/src/components/chat/chat-view/messageReducer"
+import { resolveTerminalReportFraming } from "../../../webview-ui/src/components/chat/terminalReportFraming"
 import {
 	enqueueElmAuthorityRecord,
 	flushElmAuthorityForSession,
@@ -62,6 +64,7 @@ import {
 import { MessageIdMinter } from "../message-id-minter"
 import { MessageTranslatorState, translateSessionEvent } from "../message-translator"
 import { SdkSessionEventCoordinator, type SdkSessionEventCoordinatorOptions } from "../sdk-session-event-coordinator"
+import { sdkMessagesToDisplayClineMessages } from "../sdk-task-history"
 import { TurnStateTracker } from "../turn-state-tracker"
 
 vi.mock("@/shared/services/Logger", () => ({
@@ -114,7 +117,13 @@ interface TranscriptMessage {
 
 interface Metrics {
 	COMPLETION_SUBMISSIONS: number
-	PROVIDER_DISPATCHES: number
+	/**
+	 * REVIEW F4 CORRECTION: this counts SCRIPTED successor-dispatch events
+	 * driven through the production coordinator. It is NOT a measured provider
+	 * request: no model transport is invoked here, so this witness says nothing
+	 * about real provider cardinality. The field is named for what it measures.
+	 */
+	SCRIPTED_SUCCESSOR_DISPATCHES: number
 	COMPLETION_MESSAGE_CREATIONS: number
 	COMPLETION_MESSAGE_PUBLICATIONS: number
 	VISIBLE_TERMINAL_REPORTS: number
@@ -151,7 +160,7 @@ const isSuccessCard = (m: ClineMessage): boolean => isFinalizedCompletion(m) && 
 function newMetrics(): Metrics {
 	return {
 		COMPLETION_SUBMISSIONS: 0,
-		PROVIDER_DISPATCHES: 0,
+		SCRIPTED_SUCCESSOR_DISPATCHES: 0,
 		COMPLETION_MESSAGE_CREATIONS: 0,
 		COMPLETION_MESSAGE_PUBLICATIONS: 0,
 		VISIBLE_TERMINAL_REPORTS: 0,
@@ -290,10 +299,36 @@ async function submitCompletion(h: Harness, toolCallId: string, summary: string)
 	})
 }
 
-/** A successor provider dispatch — the model is asked again. */
-async function providerDispatch(h: Harness): Promise<void> {
-	h.metrics.PROVIDER_DISPATCHES += 1
+/**
+ * A SCRIPTED successor dispatch — the production coordinator is handed the same
+ * event shape it receives when the runtime re-asks the model, but NO provider
+ * transport is invoked and NO provider request is measured (review F4).
+ */
+async function scriptedSuccessorDispatch(h: Harness): Promise<void> {
+	h.metrics.SCRIPTED_SUCCESSOR_DISPATCHES += 1
 	await h.coordinator.handleSessionEvent(agentEvent(h.sessionId, { type: "content_start", contentType: "text", text: "" }))
+}
+
+/**
+ * The DURABLE record of the held submission: the runtime-control continuation
+ * user message production persists when a completion attempt is deferred. It is
+ * the marker the restoration reader consumes to classify attempt A as HELD
+ * (`completion_continuation_control`, `sdkMessagesToClineMessages`).
+ */
+function persistHeldCompletionControl(h: Harness): void {
+	h.transcript.push({
+		role: "user",
+		content: [
+			{
+				type: "text",
+				text: "[runtime-control: completion_continuation_control] observe the terminal verification job before re-issuing completion",
+			},
+		],
+	})
+	;(h.transcript[h.transcript.length - 1] as unknown as { metadata: Record<string, unknown> }).metadata = {
+		runtimeAuthority: "host_runtime_control",
+		kind: "completion_continuation_control",
+	}
 }
 
 /** Turn end: where the C10 completion commit is decided. */
@@ -360,7 +395,10 @@ describe("BJCC-07-C1 W2 — deferred completion report publication", () => {
 
 		// --- the pending prompt is admitted; a successor provider request runs
 		h.control.pendingPromptCount = 0
-		await providerDispatch(h)
+		// Production persists the held submission as the runtime-control
+		// continuation record; the restoration reader consumes it.
+		persistHeldCompletionControl(h)
+		await scriptedSuccessorDispatch(h)
 
 		// --- submit_and_exit #2 with the AMENDED report B --------------------
 		await submitCompletion(h, "tc-bjcc07c1-b", REPORT_B)
@@ -393,5 +431,68 @@ describe("BJCC-07-C1 W2 — deferred completion report publication", () => {
 		expect(m.VISIBLE_TERMINAL_REPORTS).toBe(1)
 		// THE CORRECTION IS CONSERVED: the surviving report is B, not A.
 		expect(visible[0]?.text).toBe(REPORT_B)
+
+		// --- REVIEW F2: the SUPERSEDED report is CONSERVED, not deleted ------
+		// Report A must still exist as ordinary assistant text with its ORIGINAL
+		// identity (`ts`) and its ORIGINAL, verbatim content.
+		const supersededRows = liveRows(h).filter((r) => r.text === REPORT_A)
+		expect(supersededRows).toHaveLength(1)
+		expect(supersededRows[0]?.say).toBe("text")
+		expect(supersededRows[0]?.partial).toBe(false)
+		expect(supersededRows[0]?.isAuthoritativelyCompletedResult).toBeUndefined()
+
+		// --- REVIEW F3: REOPEN the completed task through the REAL reader ----
+		// `sdkMessagesToDisplayClineMessages` is the exact production pairing
+		// `SdkTaskHistory.getClineMessages` uses to rebuild the chat surface from
+		// the persisted transcript. Restoration is an INDEPENDENT lifecycle
+		// boundary, so it is exercised here instead of merely claimed.
+		const restored = sdkMessagesToDisplayClineMessages(h.transcript as unknown as MessageWithMetadata[], undefined, {
+			finalTurnCompleted: true,
+			cwd: "/repo",
+		})
+		const restoredAuthoritative = restored.filter(
+			(m) => m.say === "completion_result" && m.partial !== true && m.isAuthoritativelyCompletedResult === true,
+		)
+		report("W2-restored", m, {
+			restoredAuthoritative: restoredAuthoritative.map((r) => (r.text ?? "").slice(0, 18)),
+			restoredCompletionRows: restored
+				.filter((r) => r.say === "completion_result" && r.partial !== true)
+				.map((r) => ({ ts: r.ts, marker: r.isAuthoritativelyCompletedResult, text: (r.text ?? "").slice(0, 14) })),
+			restoredTextsConserved: {
+				A: restored.some((r) => r.text === REPORT_A),
+				B: restored.some((r) => r.text === REPORT_B),
+			},
+			measuredProviderRequests: "NOT_EXECUTED",
+		})
+		// ONE authoritative completion report after reopening, and it is B.
+		expect(restoredAuthoritative).toHaveLength(1)
+		expect(restoredAuthoritative[0]?.text).toBe(REPORT_B)
+		// Both reports' TEXT survives restoration: the correction is conserved.
+		expect(restored.some((r) => r.text === REPORT_A)).toBe(true)
+		expect(restored.some((r) => r.text === REPORT_B)).toBe(true)
+		// THE RENDERED TERMINAL-REPORT AUTHORITY (the webview's own "Completed"
+		// framing predicate): exactly ONE restored row frames as a terminal
+		// completion, and it is B.
+		const framedRestored = restored.filter(
+			(m) =>
+				resolveTerminalReportFraming({
+					message: m as never,
+					turnState: { phase: "completed" } as never,
+					mode: "act" as never,
+				}) !== undefined,
+		)
+		expect(framedRestored).toHaveLength(1)
+		expect(framedRestored[0]?.text).toBe(REPORT_B)
+		// HONEST RESIDUAL (review F3, recorded not assumed): restoration rebuilds
+		// the SUPERSEDED attempt from the persisted transcript, where it is still
+		// the completion tool it was — it comes back as a NON-authoritative
+		// `completion_result` row (no marker, no "Completed" framing), and report
+		// A's text is conserved verbatim. The live demotion's `say:"text"` retype
+		// is therefore a presentation-layer effect that restoration re-derives
+		// from completion AUTHORITY rather than from message type. Reopening
+		// therefore cannot resurrect a second AUTHORITATIVE completion report.
+		const restoredCompletionRows = restored.filter((m) => m.say === "completion_result" && m.partial !== true)
+		expect(restoredCompletionRows).toHaveLength(2)
+		expect(restoredCompletionRows.filter((m) => m.isAuthoritativelyCompletedResult === true)).toHaveLength(1)
 	})
 })

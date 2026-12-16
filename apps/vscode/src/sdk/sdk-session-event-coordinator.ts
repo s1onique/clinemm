@@ -2283,16 +2283,29 @@ export class SdkSessionEventCoordinator {
 	 */
 	private demoteSupersededCompletionAuthorityRows(): void {
 		const superseded = this.supersededCompletionAuthorityRows
-		this.supersededCompletionAuthorityRows = []
+		if (superseded.length === 0) return
+		// The bookkeeping is released ONLY for the rows whose demotion was
+		// actually PUBLISHED. A demotion that could not be published keeps its
+		// entry, so the next successful promotion of the CURRENT turn retries
+		// it — a pending demotion is never silently dropped by this mechanism.
+		// The retained set is still turn-scoped (it is cleared with the
+		// promotion target at the turn boundary), so a failed publication can
+		// never reach back into a previous turn's row.
+		const retained: ClineMessage[] = []
 		for (const row of superseded) {
 			const demoted: ClineMessage = { ...row, say: "text", partial: false }
 			delete (demoted as { isAuthoritativelyCompletedResult?: boolean }).isAuthoritativelyCompletedResult
 			try {
 				this.options.messages.emitHookMessage?.(demoted)
 			} catch (err) {
-				Logger.error("[SdkController] Failed to demote a superseded completion row:", err)
+				Logger.error(
+					"[SdkController] Failed to demote a superseded completion row; the pending demotion is retained for the next successful promotion:",
+					err,
+				)
+				retained.push(row)
 			}
 		}
+		this.supersededCompletionAuthorityRows = retained
 	}
 
 	/**
