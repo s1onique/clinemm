@@ -1,10 +1,10 @@
 {
   "phase": "restore",
   "mutation": "definition-substituted",
-  "pid": 50520,
-  "sourceHead": "10b3e54bdb11a23ea6fbc8576bd77cfc8806e0e4",
+  "pid": 45082,
+  "sourceHead": "8515be272a6654955e6231adb19f5e09f2e2eb55",
   "sessionId": "vp03c4-restoration",
-  "workspaceRoot": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/subject",
+  "workspaceRoot": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-SlxHP8/vp03c4-runtime-leskgM/run/subject",
   "trust": true,
   "workspaceMode": "available",
   "failure": null,
@@ -14,6 +14,10 @@
     "originalDefinitionDigest": "0558732a11fdfe67243526db749663252d21eb7907fb91703a14f4d67633ee84",
     "substitutedDefinitionDigest": "c543f31a8cd09530dd0e5607c6968433fb6a87012577936b04b9f20729489876"
   },
+  "operatorSelection": [
+    "arithmetic-behavior",
+    "public-api-contract"
+  ],
   "entry": "seam",
   "seamEquivalence": {
     "entry": "seam",
@@ -31,8 +35,8 @@
   "restoredItemStates": {},
   "restoredReceipts": {},
   "restoredDurable": {
-    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
-    "sha256": "59f2c40f540b515d34e2b48d42a694fa927c07a52ac1300552a300c1a825d1d2"
+    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-SlxHP8/vp03c4-runtime-leskgM/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
+    "sha256": "396792c5e2ed9db56497b49db71d75b1ca3e533de1d9a5d9ff8bd2fc0d31f72d"
   },
   "initialCompletionOutcomeKind": null,
   "initialCompletionEffectKind": null,
@@ -53,7 +57,7 @@
   "executionStarts": [],
   "executionStartCount": 0,
   "durableSnapshot": {
-    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
-    "sha256": "59f2c40f540b515d34e2b48d42a694fa927c07a52ac1300552a300c1a825d1d2"
+    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-SlxHP8/vp03c4-runtime-leskgM/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
+    "sha256": "396792c5e2ed9db56497b49db71d75b1ca3e533de1d9a5d9ff8bd2fc0d31f72d"
   }
 }

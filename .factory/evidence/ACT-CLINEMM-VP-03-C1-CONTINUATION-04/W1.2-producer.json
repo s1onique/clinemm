@@ -1,10 +1,10 @@
 {
   "phase": "produce",
   "mutation": "none",
-  "pid": 48752,
-  "sourceHead": "10b3e54bdb11a23ea6fbc8576bd77cfc8806e0e4",
+  "pid": 43149,
+  "sourceHead": "8515be272a6654955e6231adb19f5e09f2e2eb55",
   "sessionId": "vp03c4-restoration",
-  "workspaceRoot": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/subject",
+  "workspaceRoot": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-SlxHP8/vp03c4-runtime-leskgM/run/subject",
   "trust": true,
   "workspaceMode": "available",
   "failure": null,
@@ -12,6 +12,10 @@
     "mutation": "none",
     "authorizations": 1
   },
+  "operatorSelection": [
+    "arithmetic-behavior",
+    "public-api-contract"
+  ],
   "entry": "seam",
   "seamEquivalence": {
     "entry": "seam",
@@ -87,7 +91,7 @@
       "verification": {
         "verdict": "verified",
         "cause": "executed_check",
-        "receiptId": "executable-evidence:cmd_mxproig094sfpbif"
+        "receiptId": "executable-evidence:cmd_mxpsd330c91fx6y6"
       }
     },
     "public-api-contract": {
@@ -141,16 +145,16 @@
       "verification": {
         "verdict": "verified",
         "cause": "executed_check",
-        "receiptId": "executable-evidence:cmd_mxproil0g4svaj47"
+        "receiptId": "executable-evidence:cmd_mxpsd3ai4t8fkrn2"
       }
     }
   },
   "producerReceipts": {
     "arithmetic-behavior": [
-      "executable-evidence:cmd_mxproig094sfpbif"
+      "executable-evidence:cmd_mxpsd330c91fx6y6"
     ],
     "public-api-contract": [
-      "executable-evidence:cmd_mxproil0g4svaj47"
+      "executable-evidence:cmd_mxpsd3ai4t8fkrn2"
     ]
   },
   "producerItemStates": {
@@ -193,8 +197,8 @@
   ],
   "executionStartCount": 3,
   "durableSnapshot": {
-    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
-    "sha256": "59f2c40f540b515d34e2b48d42a694fa927c07a52ac1300552a300c1a825d1d2"
+    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-SlxHP8/vp03c4-runtime-leskgM/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
+    "sha256": "396792c5e2ed9db56497b49db71d75b1ca3e533de1d9a5d9ff8bd2fc0d31f72d"
   },
   "executionStartsDuringRequest": 0,
   "qualificationStartsDuringGate": 0,

@@ -1,13 +1,13 @@
 {
   "phase": "restore",
   "mutation": "mandatory-contracted",
-  "pid": 50311,
-  "sourceHead": "10b3e54bdb11a23ea6fbc8576bd77cfc8806e0e4",
+  "pid": 44839,
+  "sourceHead": "8515be272a6654955e6231adb19f5e09f2e2eb55",
   "sessionId": "vp03c4-restoration",
-  "workspaceRoot": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/subject",
+  "workspaceRoot": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-SlxHP8/vp03c4-runtime-leskgM/run/subject",
   "trust": true,
   "workspaceMode": "available",
-  "failure": "TWLProductExecutableObligationProvisioningError: [twl-executable-obligation-provisioning] the operator authorized executable qualification and this activation cannot provision it: the capability selection names \"public-api-contract\", which is not an identity of the admitted verification catalog, so the trusted set cannot be authorized",
+  "failure": null,
   "operatorStore": {
     "mutation": "mandatory-contracted",
     "authorizations": 1,
@@ -17,8 +17,11 @@
     "approvedPredicates": [
       "arithmetic-behavior"
     ],
-    "store": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/operator-store/authorizations.json"
+    "store": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-SlxHP8/vp03c4-runtime-leskgM/run/operator-store/authorizations.json"
   },
+  "operatorSelection": [
+    "arithmetic-behavior"
+  ],
   "entry": "seam",
   "seamEquivalence": {
     "entry": "seam",
@@ -27,18 +30,38 @@
     "seamName": "prepareStartSessionInput",
     "hostSeamName": "prepareStartSessionInput"
   },
-  "executionStarts": [],
-  "executionStartCount": 0,
-  "durableSnapshot": {
-    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-L9fR05/vp03c4-runtime-ttAjHj/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
-    "sha256": "59f2c40f540b515d34e2b48d42a694fa927c07a52ac1300552a300c1a825d1d2"
-  },
   "bindingAttached": false,
   "restored": null,
   "mandatoryExecutable": [],
-  "executionStartsDuringRequest": 0,
+  "itemStates": {},
+  "historicalReceipts": {},
+  "qualificationRequirement": null,
+  "restoredItemStates": {},
+  "restoredReceipts": {},
+  "restoredDurable": {
+    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-SlxHP8/vp03c4-runtime-leskgM/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
+    "sha256": "396792c5e2ed9db56497b49db71d75b1ca3e533de1d9a5d9ff8bd2fc0d31f72d"
+  },
+  "initialCompletionOutcomeKind": null,
+  "initialCompletionEffectKind": null,
+  "initialCompletionAuthorized": false,
+  "completionGate": "[TASK WORK LEDGER] Completion is HELD: this session requires a work ledger (executable_qualification_requires_twl) but no ledger is attached. An absent ledger is not a disabled ledger. Restore the ledger before claiming completion.",
   "qualificationStartsDuringGate": 0,
+  "itemStatesAfterGate": {},
   "completionAuthorizedAfterGate": false,
+  "restoreRequestPopulation": 0,
+  "restoreRequestedPredicates": [],
+  "executionStartsDuringRequest": 0,
+  "restoreItemStatesAfterRequest": {},
+  "restoreReceiptsAfterRequest": {},
+  "completionGateAfterRequest": null,
   "qualifiedCompletionAuthorized": false,
-  "completionOutcomeKind": null
+  "completionOutcomeKind": null,
+  "completionEffectKind": null,
+  "executionStarts": [],
+  "executionStartCount": 0,
+  "durableSnapshot": {
+    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-SlxHP8/vp03c4-runtime-leskgM/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
+    "sha256": "396792c5e2ed9db56497b49db71d75b1ca3e533de1d9a5d9ff8bd2fc0d31f72d"
+  }
 }

@@ -926,7 +926,25 @@ describe.skipIf(!PHASE_PRESENT)("VP-03-C1-CONT04 — fresh-process restoration p
 			/* ---- the declared host workspace population ---- */
 			hostWorkspace.paths = [SUBJECT]
 			hostWorkspace.mode = WORKSPACE_MODE
-			process.env.CLINEMM_TWL_LOCAL_QUALIFICATION = `${ARITHMETIC_ID},${PUBLIC_CONTRACT_ID}`
+			/* ---- the operator's CAPABILITY SELECTION (the THIRD population) ----
+			 * W1 — THE THREE POPULATIONS MUST AGREE: PACK_PREDICATES,
+			 * APPROVED_PREDICATES and OPERATOR_SELECTION.
+			 *
+			 * The predecessor hard-coded BOTH identities here. Under the valid
+			 * smaller pack the selection therefore still named
+			 * `public-api-contract`, and the product refused with
+			 * `selection_names_unadmitted_identity` — a MISSING/UNSELECTED
+			 * IDENTITY refusal, which is explicitly NOT the contraction
+			 * discriminator. The selection is now DERIVED from the pack
+			 * population the mutation actually authorizes, so the three
+			 * populations cannot drift apart again.
+			 */
+			const selectionPack = MUTATION === "mandatory-contracted" ? contractedPack(ARITHMETIC_ID) : fixturePack()
+			const selectionTokens = (selectionPack.predicates as Array<Record<string, unknown>>).map((predicate) =>
+				String(predicate.id),
+			)
+			process.env.CLINEMM_TWL_LOCAL_QUALIFICATION = selectionTokens.join(",")
+			observations.operatorSelection = selectionTokens
 
 			/* ---- ORDINARY PRODUCTION STARTUP / RESTORATION ---- */
 			const seam = await installProductSeam(TRUST)
