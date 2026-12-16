@@ -27,6 +27,7 @@ Run:
 """
 from __future__ import annotations
 
+import errno
 import hashlib
 import json
 import os
@@ -424,11 +425,17 @@ def _run(h: _Harness, *, force=None):
 
 
 def _packaging_invocations(h: _Harness) -> list:
-    """Every reached packaging invocation (prepublish and vsce package)."""
+    """Every reached PACKAGING invocation (``vsce package`` only).
+
+    ``bun run vscode:prepublish`` is deliberately NOT counted: it is the
+    canonical source-delivery gate (generated-source preparation, typechecks,
+    webview build, extension bundle) and, in the corrected canonical
+    prerequisite order, it runs BEFORE the formal gate because the gate requires
+    its outputs. Treating it as packaging would assert the defective order — a
+    gate that must precede the very build it depends on.
+    """
     reached = []
     for kind, argv, cwd in h.trace:
-        if argv[:3] == ["bun", "run", "vscode:prepublish"]:
-            reached.append((argv, cwd))
         if argv[:1] == ["VSCE-PACKAGE"]:
             reached.append((argv, cwd))
     return reached
@@ -1037,26 +1044,55 @@ class TestB10ExistingBuildGatesConserved(unittest.TestCase):
     def test_vtk_ordering_relative_to_install_compilation_and_packaging(self):
         """ONE shared execution trace establishes the VTK ordering.
 
-        The trace is the single sequence the builder actually produced: the VTK
-        formal gate must follow dependency installation and precede both
-        compilation stages and packaging.
+        The trace is the single sequence the builder actually produced. The
+        formal gate genuinely REQUIRES the generated sources and the compiled
+        SDK modules, so the actual necessary dependency order is:
+
+            frozen dependency installation
+              -> generated-source preparation + SDK compilation
+              -> canonical source-delivery gates (``vscode:prepublish``)
+              -> complete canonical formal qualification
+              -> packaging
+
+        The prerequisites are supplied by the builder's own canonical helper,
+        exactly once each.
         """
         h = _Harness(gate_exit_code=0)
         h.receipt_factory = _receipt_factory(h)
         _run(h)
         self.assertIsNone(h.raised, msg=f"unexpected failure: {h.raised}")
+        labels = _shared_execution_labels(h)
         self.assertEqual(
-            _shared_execution_labels(h),
+            labels,
             [
                 "dependency-installation",
-                "vtk:formal-gate",
                 "compilation:build:sdk",
                 "compilation:prepublish",
+                "vtk:formal-gate",
                 "packaging",
             ],
-            msg="the shared execution trace must place the VTK gate after "
-            "dependency installation and before compilation and packaging",
+            msg="the shared execution trace must place the VTK gate AFTER "
+            "dependency installation, generated-source preparation and SDK "
+            "compilation, and before packaging",
         )
+        # Relational assertion on the SAME trace: every prerequisite the gate
+        # needs was produced before it ran, exactly once each.
+        for prerequisite in (
+            "dependency-installation",
+            "compilation:build:sdk",
+            "compilation:prepublish",
+        ):
+            self.assertEqual(
+                labels.count(prerequisite),
+                1,
+                msg=f"{prerequisite} must be executed exactly once",
+            )
+            self.assertLess(
+                labels.index(prerequisite),
+                labels.index("vtk:formal-gate"),
+                msg=f"{prerequisite} must precede the VTK gate",
+            )
+        self.assertLess(labels.index("vtk:formal-gate"), labels.index("packaging"))
 
     def test_vtk_dependency_preparation_precedes_the_gate(self):
         """The gate's isolated dependencies are prepared BEFORE the gate."""
@@ -1066,13 +1102,17 @@ class TestB10ExistingBuildGatesConserved(unittest.TestCase):
         self.assertIsNone(h.raised, msg=f"unexpected failure: {h.raised}")
         labels = _shared_execution_labels(h)
         self.assertEqual(
-            labels[:3],
+            labels,
             [
                 "dependency-installation",
+                "compilation:build:sdk",
+                "compilation:prepublish",
                 "vtk:dependency-preparation",
                 "vtk:formal-gate",
+                "packaging",
             ],
-            msg="the VTK dependency preparation must precede the VTK gate",
+            msg="the VTK dependency preparation must precede the VTK gate and "
+            "follow the canonical build it depends on",
         )
 
 
@@ -1213,6 +1253,130 @@ class TestB12PublicationConsistency(unittest.TestCase):
             b"previously qualified artifact",
             msg="a failed publication must not replace the pre-existing artifact",
         )
+
+
+class TestB13PublicationRollbackConservesPreviousPair(unittest.TestCase):
+    """RED witness — injected failure at the FINAL artifact replacement.
+
+    Scenario (against the REAL publication helper):
+
+      * an existing VSIX and its matching existing receipt are published;
+      * a new VSIX and a new gate receipt are staged;
+      * the receipt replacement SUCCEEDS;
+      * the final artifact replacement FAILS.
+
+    Before the correction the pre-existing artifact survived while its matching
+    receipt was DELETED — an advertised artifact with no evidence describing it,
+    i.e. the same pair invariant broken in the opposite direction. Ordinary
+    exception rollback must conserve BOTH halves of the previously published
+    pair. This is not a crash-atomicity claim.
+    """
+
+    OLD_ARTIFACT = b"previously published artifact bytes"
+    OLD_RECEIPT = b'{"previously": "published receipt"}'
+    NEW_VSIX = b"newly staged artifact bytes"
+    NEW_RECEIPT = b'{"newly": "qualified receipt"}'
+
+    def _seed(self, root: Path):
+        final_path = root / lib.default_dogfood_vsix_name("clinemm", DOGFOOD_VERSION)
+        receipt_path = root / (
+            final_path.name + lib.VTK_RECEIPT_PUBLICATION_SUFFIX
+        )
+        final_path.write_bytes(self.OLD_ARTIFACT)
+        receipt_path.write_bytes(self.OLD_RECEIPT)
+        staged_dir = root / "staged"
+        staged_dir.mkdir()
+        new_vsix = staged_dir / "new.vsix"
+        new_vsix.write_bytes(self.NEW_VSIX)
+        new_gate_receipt = staged_dir / "new-receipt.json"
+        new_gate_receipt.write_bytes(self.NEW_RECEIPT)
+        return final_path, receipt_path, new_vsix, new_gate_receipt
+
+    def test_artifact_replace_failure_conserves_previous_artifact_and_receipt(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            final_path, receipt_path, new_vsix, new_gate_receipt = self._seed(root)
+            real_final = final_path.resolve()
+            original_replace = lib.os.replace
+
+            def failing_replace(src, dst, *args, **kwargs):
+                if Path(dst).resolve() == real_final:
+                    raise OSError(
+                        errno.EIO,
+                        "injected failure at the final artifact replacement",
+                    )
+                return original_replace(src, dst, *args, **kwargs)
+
+            lib.os.replace = failing_replace
+            try:
+                with self.assertRaises(BuildError) as ctx:
+                    lib.publish_artifact_with_qualification(
+                        new_vsix, final_path, new_gate_receipt
+                    )
+            finally:
+                lib.os.replace = original_replace
+
+            message = str(ctx.exception)
+            self.assertIn("cannot finalize artifact", message)
+            # BUILD_SUCCESS=FALSE is the raised BuildError above.
+            # OLD_ARTIFACT_BYTES=UNCHANGED
+            self.assertEqual(
+                final_path.read_bytes(),
+                self.OLD_ARTIFACT,
+                msg="the previously published artifact must survive unchanged",
+            )
+            # OLD_RECEIPT_BYTES=UNCHANGED
+            self.assertEqual(
+                receipt_path.read_bytes(),
+                self.OLD_RECEIPT,
+                msg="the previously published receipt must be RESTORED, not "
+                "deleted, when artifact publication fails",
+            )
+            # NEW_ARTIFACT_PUBLISHED=FALSE — and no staging residue either.
+            self.assertEqual(
+                sorted(p.name for p in root.iterdir()),
+                sorted([final_path.name, receipt_path.name, "staged"]),
+                msg="no new artifact, receipt or temporary may be left behind",
+            )
+            self.assertEqual(
+                sorted(p.name for p in (root / "staged").iterdir()),
+                sorted([new_vsix.name, new_gate_receipt.name]),
+                msg="the staged inputs themselves are never consumed",
+            )
+
+    def test_successful_replacement_publishes_the_new_pair(self):
+        """CONSERVED: a successful publication replaces both halves."""
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            final_path, receipt_path, new_vsix, new_gate_receipt = self._seed(root)
+            returned = lib.publish_artifact_with_qualification(
+                new_vsix, final_path, new_gate_receipt
+            )
+            self.assertEqual(returned, receipt_path)
+            self.assertEqual(final_path.read_bytes(), self.NEW_VSIX)
+            self.assertEqual(receipt_path.read_bytes(), self.NEW_RECEIPT)
+            self.assertEqual(
+                sorted(p.name for p in root.iterdir()),
+                sorted([final_path.name, receipt_path.name, "staged"]),
+                msg="a successful publication leaves exactly the published pair",
+            )
+
+    def test_receipt_staging_failure_publishes_nothing_and_conserves_the_pair(self):
+        """CONSERVED: an unpublishable receipt still publishes no artifact."""
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            final_path, receipt_path, new_vsix, _new_gate_receipt = self._seed(root)
+            with self.assertRaises(BuildError) as ctx:
+                lib.publish_artifact_with_qualification(
+                    new_vsix, final_path, root / "staged" / "absent-receipt.json"
+                )
+            self.assertIn("HALT_VTK_RECEIPT_PUBLICATION_FAILED", str(ctx.exception))
+            self.assertEqual(final_path.read_bytes(), self.OLD_ARTIFACT)
+            self.assertEqual(receipt_path.read_bytes(), self.OLD_RECEIPT)
+            self.assertEqual(
+                sorted(p.name for p in root.iterdir()),
+                sorted([final_path.name, receipt_path.name, "staged"]),
+            )
 
 
 if __name__ == "__main__":

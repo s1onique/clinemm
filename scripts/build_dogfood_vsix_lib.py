@@ -2806,11 +2806,35 @@ def publish_artifact_with_qualification(
     receipt_out = final_path.parent / (final_path.name + VTK_RECEIPT_PUBLICATION_SUFFIX)
     receipt_tmp = receipt_out.with_name(receipt_out.name + ".tmp")
     artifact_tmp = final_path.with_name(final_path.name + ".tmp")
+    # ACT-CLINEMM-VTK-CANONICAL-VSIX-BUILDER-PREREQUISITE-CLOSURE-01
+    # (publication rollback): a publication failure must CONSERVE the previously
+    # published pair. Withdrawing the receipt on an artifact-replace failure left
+    # the OLD artifact advertised without its OLD receipt — the pair invariant
+    # broken in the opposite direction. The smallest correct seam keeps a
+    # byte-copy of the pre-existing receipt (only when one exists) so rollback
+    # RESTORES it instead of deleting it. This is ordinary exception rollback,
+    # not crash atomicity: a process kill between the two ``os.replace`` calls is
+    # still observable, and is not claimed to be otherwise.
+    previous_receipt = None
+    previous_receipt_backup = receipt_out.with_name(receipt_out.name + ".prev")
+    if receipt_out.exists():
+        try:
+            shutil.copyfile(receipt_out, previous_receipt_backup)
+        except OSError as exc:
+            _unlink_quietly(previous_receipt_backup)
+            raise BuildError(
+                "HALT_VTK_RECEIPT_PUBLICATION_FAILED: the existing qualification "
+                f"receipt {receipt_out.name} could not be conserved before "
+                f"publishing {final_path.name}: {exc}. No artifact is published "
+                "when the previously published pair cannot be restored."
+            ) from exc
+        previous_receipt = previous_receipt_backup
 
     try:
         shutil.copyfile(gate_receipt, receipt_tmp)
     except OSError as exc:
         _unlink_quietly(receipt_tmp)
+        _unlink_quietly(previous_receipt_backup)
         raise BuildError(
             "HALT_VTK_RECEIPT_PUBLICATION_FAILED: the qualification receipt "
             f"for {final_path.name} could not be published from {gate_receipt}: "
@@ -2822,6 +2846,7 @@ def publish_artifact_with_qualification(
     except OSError as exc:
         _unlink_quietly(receipt_tmp)
         _unlink_quietly(artifact_tmp)
+        _unlink_quietly(previous_receipt_backup)
         raise BuildError(f"cannot stage artifact {staged_vsix}: {exc}") from exc
 
     try:
@@ -2829,6 +2854,7 @@ def publish_artifact_with_qualification(
     except OSError as exc:
         _unlink_quietly(receipt_tmp)
         _unlink_quietly(artifact_tmp)
+        _unlink_quietly(previous_receipt_backup)
         raise BuildError(
             "HALT_VTK_RECEIPT_PUBLICATION_FAILED: the qualification receipt "
             f"for {final_path.name} could not be published: {exc}. No artifact "
@@ -2837,9 +2863,20 @@ def publish_artifact_with_qualification(
     try:
         os.replace(artifact_tmp, final_path)
     except OSError as exc:
-        _unlink_quietly(receipt_out)
         _unlink_quietly(artifact_tmp)
+        if previous_receipt is not None:
+            # Restore the receipt that was published with the surviving
+            # artifact; the pair stays exactly as it was before this attempt.
+            try:
+                os.replace(previous_receipt, receipt_out)
+            except OSError:
+                _unlink_quietly(previous_receipt)
+        else:
+            # No receipt was published before, so none may survive: nothing
+            # advertised the pre-existing artifact.
+            _unlink_quietly(receipt_out)
         raise BuildError(f"cannot finalize artifact {final_path}: {exc}") from exc
+    _unlink_quietly(previous_receipt_backup)
     return receipt_out
 
 
@@ -3001,13 +3038,38 @@ def build_dogfood_vsix(
     stage_apps = stage / "apps" / "vscode"
 
     try:
-        # ---- D05 DEPENDENCY PREPARATION ----------------------------------
-        # The mandatory formal qualification below executes the incumbent
-        # vitest production differential from this worktree, so the frozen
-        # dependency installation must precede it. Splitting it out keeps it
-        # performed exactly once while the VTK stage runs before the
-        # expensive build stages.
-        install_canonical_dependencies(stage, run_visible=run_visible)
+        # ---- D05 / D06 CANONICAL_BUILD ----------------------------------
+        # CORRECTION02: delegate to ``run_canonical_build`` rather than
+        # duplicate the three commands inline. The wrong-cwd defect for
+        # ``vscode:prepublish`` escaped precisely because the inline
+        # copy in this function diverged from the helper's source of
+        # truth. Pinning once, here, also pins the test surface (the
+        # helper is the unit-tested boundary).
+        #
+        # ACT-CLINEMM-VTK-CANONICAL-VSIX-BUILDER-PREREQUISITE-CLOSURE-01
+        # (canonical prerequisite order): the COMPLETE canonical source build
+        # runs FIRST, because the mandatory formal qualification genuinely
+        # requires the generated sources and the compiled SDK modules that this
+        # build produces. The previous ordering placed the formal gate between
+        # the frozen dependency installation and this build, i.e. it qualified
+        # a worktree that had neither generated sources nor built SDK modules —
+        # a subject the gate cannot qualify. The prerequisites are supplied
+        # exactly once, by the builder's own canonical helper
+        # (``install_canonical_dependencies`` via ``run_canonical_build``):
+        #
+        #     frozen dependency installation
+        #       -> generated-source preparation + SDK compilation
+        #       -> canonical source-delivery gates (``vscode:prepublish``)
+        #       -> complete canonical formal qualification (below)
+        #       -> packaging
+        #
+        # Nothing is prepared outside this sequence, and no prerequisite is
+        # executed twice.
+        run_canonical_build(
+            stage,
+            run_visible=run_visible,
+            package_version=dogfood_version,
+        )
 
         # ---- MANDATORY VTK FORMAL QUALIFICATION --------------------------
         # ACT-CLINEMM-VTK-CANONICAL-VSIX-BUILDER-INTEGRATION-01: every
@@ -3016,6 +3078,11 @@ def build_dogfood_vsix(
         # gate in its pinned Nix environment, inside the packaging worktree.
         # It is mandatory (no flag bypasses it), fail-closed, and publishes
         # nothing when it does not pass.
+        #
+        # The stage runs after the complete canonical source build above (its
+        # required generated sources and SDK modules then exist) and before any
+        # packaging step (the Elm kernel build, the provenance stamp and
+        # ``vsce package`` all follow it).
         #
         # ``vtk_qualifier`` is a TEST seam (like ``run_cmd``/``run_visible``):
         # the production default is the real stage, and the CLI exposes no
@@ -3029,20 +3096,6 @@ def build_dogfood_vsix(
             run_vtk=run_vtk,
             run_cmd=run_cmd,
             which=which,
-        )
-
-        # ---- D05 / D06 CANONICAL_BUILD ----------------------------------
-        # CORRECTION02: delegate to ``run_canonical_build`` rather than
-        # duplicate the three commands inline. The wrong-cwd defect for
-        # ``vscode:prepublish`` escaped precisely because the inline
-        # copy in this function diverged from the helper's source of
-        # truth. Pinning once, here, also pins the test surface (the
-        # helper is the unit-tested boundary).
-        run_canonical_build(
-            stage,
-            run_visible=run_visible,
-            package_version=dogfood_version,
-            dependencies_installed=True,
         )
 
         # ---- D03 SOURCE_IMMUTABILITY post-build assertions --------------
