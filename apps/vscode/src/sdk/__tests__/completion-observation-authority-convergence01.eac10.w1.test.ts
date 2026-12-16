@@ -84,13 +84,24 @@ describe("EAC-10 W1/W2 — completion observation authority convergence", () => 
 	})
 
 	/**
-	 * R01 — SINGULAR OBLIGATION (CONTROL).
+	 * R01 — SINGULAR OBLIGATION (AUTOMATIC DRAINAGE, NOT OBSERVATION SETTLEMENT).
 	 *
-	 * One owner, one notify-owned job. The obligation must be settleable by ONE
-	 * canonical observation, and the completion conjunct must reach zero.
+	 * MEASURED (rerun at 877dbbeaae05001183df8d9c020dbafb273e5dbb):
 	 *
-	 * This establishes that the harness drives the real settlement path, so a
-	 * failure in R04 is a genuine defect and not a harness artifact.
+	 *   heldBefore=[] decision={"kind":"no_marker"} heldAfter=[] countAfter=0
+	 *
+	 * The obligation was ALREADY GONE before `resolveObligation` ran: the
+	 * harness' `enqueueTerminalWake` acknowledges `delivered`, so Path A drains
+	 * the single marker and `runAcknowledgedSettlement` releases every
+	 * representation inside `consumeTerminal`. `resolveObligation` therefore
+	 * returns `no_marker`.
+	 *
+	 * So this arm is CONSERVED as an AUTOMATIC DRAINAGE witness (ordinary
+	 * notification delivery settles the obligation). It is NOT evidence that a
+	 * canonical observation settles anything, and it is not a control for the
+	 * commitment boundary. The load-bearing observation-commitment control is
+	 * `.eac10.w2.test.ts` (C01/C05), which retains the obligation until the
+	 * committed tool-result handoff.
 	 */
 	it("R01 CONTROL: one notify job terminalizes and one canonical observation settles it", async () => {
 		const h = makeHarness()
@@ -143,9 +154,20 @@ describe("EAC-10 W1/W2 — completion observation authority convergence", () => 
 	 * reaches zero WITHOUT any model observation.
 	 *
 	 * Therefore this witness does NOT reproduce the incident's permanent hold.
-	 * It is retained as a CONSERVATION witness for L02/L07 (an ordinary
-	 * three-obligation cohort converges), and it is the honest negative
-	 * evidence that the incident shape is not reachable through this sequence.
+	 * It is retained as a CONSERVATION witness (an ordinary three-obligation
+	 * cohort converges), and it is the honest negative evidence that the
+	 * incident shape is not reachable through this sequence.
+	 *
+	 * WHAT THIS WITNESS DOES NOT ESTABLISH (corrected — the predecessor
+	 * commentary overclaimed here):
+	 *   - The post-convergence `resolveObligation` results are all `no_marker`
+	 *     because no obligation EXISTS at that point. That is evidence of
+	 *     ABSENCE, not of re-observation idempotence: no settled obligation was
+	 *     re-observed and no duplicate consumption was exercised.
+	 *   - These markers were created by the harness in the same coordinator
+	 *     instance, so nothing here identifies the HISTORICAL marker identity
+	 *     of the retained incident capture. The incident's producer is not
+	 *     established by this arm.
 	 */
 	it("R04 CONSERVATION: a three-obligation in-flight cohort converges (does NOT reproduce the hold)", async () => {
 		const h = makeHarness()
