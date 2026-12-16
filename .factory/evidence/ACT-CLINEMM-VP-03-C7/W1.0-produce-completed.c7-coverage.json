@@ -1,0 +1,64 @@
+{
+  "act": "ACT-CLINEMM-VP-03-C7",
+  "witness": "W2-historical-observation-coverage",
+  "phase": "produce",
+  "mutation": "none",
+  "pid": 29114,
+  "sourceHead": "7be911848ce0bbee549ebb5a80f7ebd55ea6b3dd",
+  "sessionId": "vp03c5-historical-read",
+  "boundaryInstrumented": "CommandJobManager.prototype.start (calling through)",
+  "installedBeforeHostConstruction": true,
+  "prototypeStartCount": 3,
+  "prototypeStarts": [
+    {
+      "ordinal": 1,
+      "executable": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+      "argv": [
+        "test",
+        "./verification/arithmetic.test.ts"
+      ],
+      "shell": null,
+      "ownerSessionId": null,
+      "instanceIsPhaseHost": true,
+      "managerIdentity": "CommandJobManager"
+    },
+    {
+      "ordinal": 2,
+      "executable": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+      "argv": [
+        "test",
+        "./verification/public-contract.test.ts"
+      ],
+      "shell": null,
+      "ownerSessionId": null,
+      "instanceIsPhaseHost": true,
+      "managerIdentity": "CommandJobManager"
+    },
+    {
+      "ordinal": 3,
+      "executable": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+      "argv": [
+        "test",
+        "./verification/arithmetic.test.ts"
+      ],
+      "shell": null,
+      "ownerSessionId": null,
+      "instanceIsPhaseHost": true,
+      "managerIdentity": "CommandJobManager"
+    }
+  ],
+  "startsReceivedByPhaseHostManager": 3,
+  "readerAPrototypeStarts": null,
+  "readerBPrototypeStarts": null,
+  "readerAPrototypeStartDetail": null,
+  "readerBPrototypeStartDetail": null,
+  "historicalReceiptsBefore": null,
+  "historicalReceiptsAfter": null,
+  "historicalReceiptsConserved": false,
+  "authorityBytesBefore": null,
+  "authorityBytesAfter": null,
+  "authorityBytesConserved": null,
+  "authorizationRecordCount": null,
+  "readThrew": null,
+  "failure": null
+}

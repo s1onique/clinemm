@@ -1,0 +1,39 @@
+{
+  "act": "ACT-CLINEMM-VP-03-C7",
+  "witness": "W2-historical-observation-coverage",
+  "phase": "read",
+  "mutation": "authorization-removed",
+  "pid": 29790,
+  "sourceHead": "7be911848ce0bbee549ebb5a80f7ebd55ea6b3dd",
+  "sessionId": "vp03c5-historical-read",
+  "boundaryInstrumented": "CommandJobManager.prototype.start (calling through)",
+  "installedBeforeHostConstruction": true,
+  "prototypeStartCount": 0,
+  "prototypeStarts": [],
+  "startsReceivedByPhaseHostManager": 0,
+  "readerAPrototypeStarts": 0,
+  "readerBPrototypeStarts": 0,
+  "readerAPrototypeStartDetail": [],
+  "readerBPrototypeStartDetail": [],
+  "historicalReceiptsBefore": [
+    "executable-evidence:cmd_mxpvmbq0mvh3pm0k",
+    "executable-evidence:cmd_mxpvmbwdafsh2u05"
+  ],
+  "historicalReceiptsAfter": [
+    "executable-evidence:cmd_mxpvmbq0mvh3pm0k",
+    "executable-evidence:cmd_mxpvmbwdafsh2u05"
+  ],
+  "historicalReceiptsConserved": true,
+  "authorityBytesBefore": {
+    "durableLedger": "b9a9327be9e44233d830532e9f6bedf50fbadf43684cc82506a4ee3d4bd1c2a5",
+    "authorizationStore": "7a68162c143a85cab5ed52394af46828ecb1dd6961a58aa0500d1c94271ebe54"
+  },
+  "authorityBytesAfter": {
+    "durableLedger": "b9a9327be9e44233d830532e9f6bedf50fbadf43684cc82506a4ee3d4bd1c2a5",
+    "authorizationStore": "7a68162c143a85cab5ed52394af46828ecb1dd6961a58aa0500d1c94271ebe54"
+  },
+  "authorityBytesConserved": true,
+  "authorizationRecordCount": 4,
+  "readThrew": null,
+  "failure": null
+}

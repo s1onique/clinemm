@@ -1,0 +1,187 @@
+{
+  "phase": "read",
+  "mutation": "authorization-removed",
+  "pid": 29790,
+  "sourceHead": "7be911848ce0bbee549ebb5a80f7ebd55ea6b3dd",
+  "sessionId": "vp03c5-historical-read",
+  "workspaceRoot": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-XMla7Q/vp03c5-historical-read-kbinB4/subject",
+  "trust": true,
+  "workspaceMode": "available",
+  "failure": null,
+  "operatorStore": {
+    "mutation": "authorization-removed",
+    "authorizations": 0
+  },
+  "operatorSelection": [
+    "arithmetic-behavior",
+    "public-api-contract"
+  ],
+  "entry": "seam",
+  "seamEquivalence": {
+    "entry": "seam",
+    "productStartAvailable": true,
+    "identicalSeamFunction": true,
+    "seamName": "prepareStartSessionInput",
+    "hostSeamName": "prepareStartSessionInput"
+  },
+  "bindingAttached": false,
+  "restored": null,
+  "mandatoryExecutable": [],
+  "itemStates": {},
+  "historicalReceipts": {},
+  "qualificationRequirement": null,
+  "historyReadInput": {
+    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-XMla7Q/vp03c5-historical-read-kbinB4/home/.cline/data/sessions/vp03c5-historical-read.work-ledger.json",
+    "sha256": "b9a9327be9e44233d830532e9f6bedf50fbadf43684cc82506a4ee3d4bd1c2a5",
+    "terminalCompleted": true,
+    "ledgerStatus": {
+      "kind": "terminal",
+      "disposition": "completed"
+    },
+    "rootState": "attested",
+    "itemStates": {
+      "root": "attested",
+      "arithmetic-behavior": "verified",
+      "public-api-contract": "verified"
+    },
+    "mandatoryExecutable": [
+      "arithmetic-behavior",
+      "public-api-contract"
+    ],
+    "receipts": [
+      "executable-evidence:cmd_mxpvmbq0mvh3pm0k",
+      "executable-evidence:cmd_mxpvmbwdafsh2u05"
+    ],
+    "topLevelKeys": [
+      "activeItemId",
+      "allocationHistoryComplete",
+      "allocationTracking",
+      "completionPolicy",
+      "itemAuthorityCoverage",
+      "items",
+      "lastTransitionId",
+      "parent",
+      "qualificationAuthority",
+      "qualificationCoverage",
+      "qualificationEvidence",
+      "qualificationRequirement",
+      "quantum",
+      "revision",
+      "schemaVersion",
+      "sessionId",
+      "status",
+      "suspended",
+      "taskId",
+      "terminalReason"
+    ],
+    "authorityCollectionKeys": [
+      "itemAuthorityCoverage",
+      "qualificationAuthority",
+      "qualificationCoverage",
+      "qualificationEvidence"
+    ],
+    "authorizationRecordCount": 4,
+    "authorizationRecordDigests": [
+      "b3939fb7092a4430e9b50228ee9823e3e141292d22e2f864e3913593943365ca",
+      "b3939fb7092a4430e9b50228ee9823e3e141292d22e2f864e3913593943365ca",
+      "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
+      "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b"
+    ]
+  },
+  "historyRead": {
+    "threw": null,
+    "sessionStatus": "completed",
+    "messageCount": 3,
+    "completionRowCount": 1,
+    "lastRowAsk": "completion_result",
+    "lastRowSay": null,
+    "finalTurnPresentedAsCompletion": true,
+    "controlStatus": "cancelled",
+    "controlCompletionRowCount": 1,
+    "managerStartsDuringRead": 0,
+    "totalManagerStarts": 0,
+    "prototypeStartsBeforeRead": 0,
+    "readerAPrototypeStarts": 0,
+    "readerBPrototypeStarts": 0,
+    "readerAPrototypeStartDetail": [],
+    "readerBPrototypeStartDetail": [],
+    "authorityBefore": {
+      "durableLedger": "b9a9327be9e44233d830532e9f6bedf50fbadf43684cc82506a4ee3d4bd1c2a5",
+      "authorizationStore": "7a68162c143a85cab5ed52394af46828ecb1dd6961a58aa0500d1c94271ebe54"
+    },
+    "authorityAfter": {
+      "durableLedger": "b9a9327be9e44233d830532e9f6bedf50fbadf43684cc82506a4ee3d4bd1c2a5",
+      "authorizationStore": "7a68162c143a85cab5ed52394af46828ecb1dd6961a58aa0500d1c94271ebe54"
+    },
+    "authorityConserved": true
+  },
+  "historyReadAfter": {
+    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-XMla7Q/vp03c5-historical-read-kbinB4/home/.cline/data/sessions/vp03c5-historical-read.work-ledger.json",
+    "sha256": "b9a9327be9e44233d830532e9f6bedf50fbadf43684cc82506a4ee3d4bd1c2a5",
+    "terminalCompleted": true,
+    "ledgerStatus": {
+      "kind": "terminal",
+      "disposition": "completed"
+    },
+    "rootState": "attested",
+    "itemStates": {
+      "root": "attested",
+      "arithmetic-behavior": "verified",
+      "public-api-contract": "verified"
+    },
+    "mandatoryExecutable": [
+      "arithmetic-behavior",
+      "public-api-contract"
+    ],
+    "receipts": [
+      "executable-evidence:cmd_mxpvmbq0mvh3pm0k",
+      "executable-evidence:cmd_mxpvmbwdafsh2u05"
+    ],
+    "topLevelKeys": [
+      "activeItemId",
+      "allocationHistoryComplete",
+      "allocationTracking",
+      "completionPolicy",
+      "itemAuthorityCoverage",
+      "items",
+      "lastTransitionId",
+      "parent",
+      "qualificationAuthority",
+      "qualificationCoverage",
+      "qualificationEvidence",
+      "qualificationRequirement",
+      "quantum",
+      "revision",
+      "schemaVersion",
+      "sessionId",
+      "status",
+      "suspended",
+      "taskId",
+      "terminalReason"
+    ],
+    "authorityCollectionKeys": [
+      "itemAuthorityCoverage",
+      "qualificationAuthority",
+      "qualificationCoverage",
+      "qualificationEvidence"
+    ],
+    "authorizationRecordCount": 4,
+    "authorizationRecordDigests": [
+      "b3939fb7092a4430e9b50228ee9823e3e141292d22e2f864e3913593943365ca",
+      "b3939fb7092a4430e9b50228ee9823e3e141292d22e2f864e3913593943365ca",
+      "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
+      "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b"
+    ]
+  },
+  "executionStarts": [],
+  "executionStartCount": 0,
+  "durableSnapshot": {
+    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-XMla7Q/vp03c5-historical-read-kbinB4/home/.cline/data/sessions/vp03c5-historical-read.work-ledger.json",
+    "sha256": "b9a9327be9e44233d830532e9f6bedf50fbadf43684cc82506a4ee3d4bd1c2a5"
+  },
+  "executionStartsDuringRequest": 0,
+  "qualificationStartsDuringGate": 0,
+  "completionAuthorizedAfterGate": false,
+  "qualifiedCompletionAuthorized": false,
+  "completionOutcomeKind": null
+}

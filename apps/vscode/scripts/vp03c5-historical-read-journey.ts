@@ -42,6 +42,16 @@ const APPS_VSCODE = path.resolve(__dirname, "..")
 const REPO_ROOT = path.resolve(APPS_VSCODE, "../..")
 const PHASE_FILE = "src/sdk/__tests__/task-work-ledger.vp03c5.history-read-phase.test.ts"
 const CONFIG = "vitest.config.vp03c5.ts"
+
+/**
+ * ACT-CLINEMM-VP-03-C7 (W2) — WHERE THIS RUN WRITES ITS EVIDENCE.
+ *
+ * The accepted C5 evidence files are PRESERVED byte-for-byte: a C7 run writes to
+ * its OWN directory, so re-executing the journey can never rewrite the evidence it
+ * is qualifying against. The journey, the phases and the four processes are
+ * unchanged.
+ */
+const EVIDENCE_DIR = process.env.VP03C5_EVIDENCE_DIR ?? ".factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04-C5"
 const SESSION_ID = "vp03c5-historical-read"
 const BOTH = ["arithmetic-behavior", "public-api-contract"] as const
 
@@ -169,6 +179,8 @@ interface PhaseResult {
 	readonly pid: number | null
 	readonly durationMs: number
 	readonly observations: Record<string, unknown> | null
+	/** ACT-CLINEMM-VP-03-C7 (W2) — the separately stored coverage observation. */
+	readonly coverage: Record<string, unknown> | null
 	readonly stdoutTail: string
 }
 
@@ -182,11 +194,7 @@ function runPhase(options: {
 }): PhaseResult {
 	const home = path.join(options.root, "home")
 	fs.mkdirSync(home, { recursive: true })
-	const observationsPath = path.join(
-		REPO_ROOT,
-		".factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04-C5",
-		`${options.label}.json`,
-	)
+	const observationsPath = path.join(REPO_ROOT, EVIDENCE_DIR, `${options.label}.json`)
 	fs.mkdirSync(path.dirname(observationsPath), { recursive: true })
 	try {
 		fs.rmSync(observationsPath, { force: true })
@@ -233,6 +241,16 @@ function runPhase(options: {
 	} catch {
 		observations = null
 	}
+	// W2 — THE COVERAGE OBSERVATION, read from its OWN file.
+	let coverage: Record<string, unknown> | null = null
+	try {
+		coverage = JSON.parse(fs.readFileSync(observationsPath.replace(/\.json$/, ".c7-coverage.json"), "utf8")) as Record<
+			string,
+			unknown
+		>
+	} catch {
+		coverage = null
+	}
 
 	const stdout = `${result.stdout ?? ""}`
 	return {
@@ -244,6 +262,7 @@ function runPhase(options: {
 		pid: typeof observations?.pid === "number" ? (observations.pid as number) : null,
 		durationMs,
 		observations,
+		coverage,
 		stdoutTail: stdout.split("\n").slice(-14).join("\n"),
 	}
 }
@@ -316,6 +335,27 @@ function evaluateProducer(result: PhaseResult): void {
 	check("produce/production-record-completed", persisted.recordedStatus === "completed", persisted)
 	const recovery = record(o.producerRecovery)
 	check("produce/recovery-tail-attempted", recovery.attempted === true, recovery.reason ?? recovery.attempted ?? null)
+	/* ---- W2 — THE POSITIVE EXECUTION OBSERVATION CONTROL. ----
+	 * The SAME calling-through prototype boundary that is asked to report zero for
+	 * the readers must SEE this authorized producer's executions. Without that, a
+	 * reader's zero would be indistinguishable from an observer that can see
+	 * nothing at all.
+	 */
+	const coverage = record(result.coverage)
+	const prototypeStarts = Array.isArray(coverage.prototypeStarts) ? coverage.prototypeStarts.map(record) : []
+	check(
+		"produce/EXECUTION_OBSERVATION_CONTROL",
+		coverage.installedBeforeHostConstruction === true &&
+			coverage.boundaryInstrumented === "CommandJobManager.prototype.start (calling through)" &&
+			typeof coverage.prototypeStartCount === "number" &&
+			coverage.prototypeStartCount >= BOTH.length &&
+			prototypeStarts.length === coverage.prototypeStartCount &&
+			prototypeStarts.every(
+				(start) => typeof start.executable === "string" && start.executable !== "unnamed" && start.executable !== "shell",
+			) &&
+			prototypeStarts.some((start) => start.instanceIsPhaseHost === true),
+		{ prototypeStartCount: coverage.prototypeStartCount ?? null, prototypeStarts },
+	)
 }
 
 function evaluateReader(label: string, result: PhaseResult): void {
@@ -374,6 +414,37 @@ function evaluateReader(label: string, result: PhaseResult): void {
 		starts: read.managerStartsDuringRead ?? null,
 		total: read.totalManagerStarts ?? null,
 	})
+	/* ---- W2 — THE COVERED READER OBSERVATION. ----
+	 * Measured at the CALLING-THROUGH PROTOTYPE boundary, which covers every manager
+	 * instance the reader can reach — not only the one instance the phase host
+	 * constructed. The producer control above is what makes these zeros meaningful.
+	 */
+	const coverage = record(result.coverage)
+	check(`${label}/READER_BOUNDARY_INSTALLED_BEFORE_CONSTRUCTION`, coverage.installedBeforeHostConstruction === true, {
+		boundary: coverage.boundaryInstrumented ?? null,
+		installed: coverage.installedBeforeHostConstruction ?? null,
+	})
+	check(`${label}/READER_A_PROTOTYPE_STARTS`, coverage.readerAPrototypeStarts === 0, {
+		readerAPrototypeStarts: coverage.readerAPrototypeStarts ?? null,
+		detail: coverage.readerAPrototypeStartDetail ?? null,
+	})
+	check(`${label}/READER_B_PROTOTYPE_STARTS`, coverage.readerBPrototypeStarts === 0, {
+		readerBPrototypeStarts: coverage.readerBPrototypeStarts ?? null,
+		detail: coverage.readerBPrototypeStartDetail ?? null,
+	})
+	check(
+		`${label}/C7_HISTORICAL_RECEIPTS_AND_AUTHORITY_CONSERVED`,
+		coverage.historicalReceiptsConserved === true &&
+			coverage.authorityBytesConserved === true &&
+			typeof coverage.authorizationRecordCount === "number" &&
+			coverage.authorizationRecordCount > 0,
+		{
+			receiptsBefore: coverage.historicalReceiptsBefore ?? null,
+			receiptsAfter: coverage.historicalReceiptsAfter ?? null,
+			authorityConserved: coverage.authorityBytesConserved ?? null,
+			records: coverage.authorizationRecordCount ?? null,
+		},
+	)
 	check(
 		`${label}/HISTORICAL_AUTHORITY_RECORDS_CONSERVED`,
 		read.authorityConserved === true &&
@@ -401,6 +472,17 @@ function evaluateResume(result: PhaseResult): void {
 	check("resume/no-false-qualified-completion", o.qualifiedCompletionAuthorized === false, {
 		authorized: o.qualifiedCompletionAuthorized ?? null,
 		kind: o.completionOutcomeKind ?? null,
+	})
+	/* ---- W2 — THE UNAUTHORIZED RESUME, MEASURED AT THE COVERED BOUNDARY. ----
+	 * The refusal above is the product's decision; this is the EXECUTION side of it,
+	 * counted at the calling-through prototype boundary that covers every manager
+	 * instance this resume process could reach.
+	 */
+	const coverage = record(result.coverage)
+	check("resume/UNAUTHORIZED_RESUME_PROTOTYPE_STARTS", coverage.prototypeStartCount === 0, {
+		prototypeStartCount: coverage.prototypeStartCount ?? null,
+		installed: coverage.installedBeforeHostConstruction ?? null,
+		failure: coverage.failure ?? null,
 	})
 }
 
@@ -488,9 +570,7 @@ function main(): void {
 		const mark = assertion.ok ? "PASS" : "FAIL"
 		process.stdout.write(`  ${mark} ${assertion.name} :: ${assertion.detail}\n`)
 	}
-	process.stdout.write(
-		`\n[vp03c5] EVIDENCE_ROOT ${path.join(REPO_ROOT, ".factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04-C5")}\n`,
-	)
+	process.stdout.write(`\n[vp03c5] EVIDENCE_ROOT ${path.join(REPO_ROOT, EVIDENCE_DIR)}\n`)
 	process.stdout.write(`[vp03c5] DISPOSABLE_ROOT ${root}\n`)
 	process.exitCode = failed.length === 0 ? 0 : 1
 }

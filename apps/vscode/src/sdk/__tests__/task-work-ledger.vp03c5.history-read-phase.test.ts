@@ -61,6 +61,7 @@ import type { ClineCoreStartInput } from "@cline/core"
 import { resolveSessionDataDir } from "@cline/shared/storage"
 import { describe, expect, it, vi } from "vitest"
 import { FileSessionService } from "../../../../../sdk/packages/core/src/session/services/file-session-service"
+import { CommandJobManager } from "../command-job-manager"
 import { SdkTaskHistory } from "../sdk-task-history"
 
 type StartSeam = (input: ClineCoreStartInput) => Promise<ClineCoreStartInput>
@@ -724,7 +725,11 @@ async function readPersistedTranscript(sessionId: string): Promise<unknown[]> {
  * read; the MEASURED consequence must be zero command-job starts at the real
  * `CommandJobManager.start` boundary of the host this phase constructed.
  */
-async function readThroughProductionHistoryEntry(sessionId: string, counter: ExecutionCounter): Promise<Record<string, unknown>> {
+async function readThroughProductionHistoryEntry(
+	sessionId: string,
+	counter: ExecutionCounter,
+	prototype: PrototypeObservation,
+): Promise<Record<string, unknown>> {
 	const service = new FileSessionService(resolveSessionDataDir())
 
 	/**
@@ -770,7 +775,10 @@ async function readThroughProductionHistoryEntry(sessionId: string, counter: Exe
 
 	const before = authorityDigests()
 	const startsBefore = counter.starts.length
+	// W2 — READER A, measured at the CALLING-THROUGH PROTOTYPE BOUNDARY.
+	const readerABefore = prototype.starts.length
 	const observed = await readOnce()
+	const readerAPrototypeStarts = prototype.starts.length - readerABefore
 	const status = observed.status
 	const messages = observed.messages
 	const threw = observed.threw
@@ -781,6 +789,8 @@ async function readThroughProductionHistoryEntry(sessionId: string, counter: Exe
 	 * nothing about history.
 	 */
 	const control = await readOnce("cancelled")
+	// W2 — READER B, measured at the SAME calling-through prototype boundary.
+	const readerBPrototypeStarts = prototype.starts.length - readerABefore - readerAPrototypeStarts
 	const startsDuringRead = counter.starts.length - startsBefore
 	const after = authorityDigests()
 
@@ -807,6 +817,15 @@ async function readThroughProductionHistoryEntry(sessionId: string, counter: Exe
 		).length,
 		managerStartsDuringRead: startsDuringRead,
 		totalManagerStarts: counter.starts.length,
+		/* ---- W2 — THE COVERED OBSERVATION, SEPARATE FROM THE C5 INSTANCE BOUNDARY. ---- */
+		prototypeStartsBeforeRead: readerABefore,
+		readerAPrototypeStarts,
+		readerBPrototypeStarts,
+		readerAPrototypeStartDetail: prototype.starts.slice(readerABefore, readerABefore + readerAPrototypeStarts),
+		readerBPrototypeStartDetail: prototype.starts.slice(
+			readerABefore + readerAPrototypeStarts,
+			readerABefore + readerAPrototypeStarts + readerBPrototypeStarts,
+		),
 		authorityBefore: before,
 		authorityAfter: after,
 		authorityConserved: JSON.stringify(before) === JSON.stringify(after),
@@ -977,8 +996,63 @@ function instrumentExecutionStart(): ExecutionCounter {
 	return counter
 }
 
+/**
+ * ACT-CLINEMM-VP-03-C7 (W2) — THE CALLING-THROUGH PROTOTYPE OBSERVATION.
+ *
+ * WHY THE INSTANCE BOUNDARY WAS NOT ENOUGH (the defect this closes)
+ * ----------------------------------------------------------------
+ * `instrumentExecutionStart` wraps `productHost.getCommandJobManager()`'s own
+ * `start`. That covers the ONE manager the phase's host constructed — but a
+ * manager the HISTORICAL READER constructs for itself has its own `start`, so a
+ * zero measured at that boundary would be a zero at an UNCOVERED boundary, and
+ * "the reader started no command job" would be a statement about the wrong
+ * object.
+ *
+ * This wraps `CommandJobManager.prototype.start` instead, so EVERY manager
+ * instance reachable in this process is observed, and it RECORDS THE REAL
+ * IDENTITY of the receiving instance (whether it IS the phase host's own manager
+ * and its constructor name). It calls through unchanged
+ * (`original.apply(this, args)`), so it supplies no verdict, no receipt and no
+ * authority: an execution that happens is still an execution.
+ *
+ * INSTALLATION ORDER IS LOAD-BEARING: the phase installs it BEFORE
+ * `installProductSeam` constructs any host and therefore before either reader is
+ * constructed.
+ */
+interface ObservedPrototypeStart extends ExecutionStart {
+	/** Whether the receiving instance is the phase host's OWN manager. */
+	readonly instanceIsPhaseHost: boolean
+	/** The real identity of the receiving instance. */
+	readonly managerIdentity: string
+}
+
+interface PrototypeObservation {
+	readonly starts: ObservedPrototypeStart[]
+	readonly restore: () => void
+}
+
+function instrumentManagerPrototype(): PrototypeObservation {
+	const starts: ObservedPrototypeStart[] = []
+	const prototype = CommandJobManager.prototype as unknown as { start: (...args: unknown[]) => unknown }
+	const original = prototype.start
+	prototype.start = function (this: unknown, ...args: unknown[]) {
+		const hostManager = productHost?.getCommandJobManager()
+		starts.push({
+			...describeStart(args[0], starts.length + 1),
+			instanceIsPhaseHost: hostManager !== undefined && this === hostManager,
+			managerIdentity: (this as { constructor?: { name?: string } } | undefined)?.constructor?.name ?? "unknown",
+		})
+		return original.apply(this, args)
+	}
+	return {
+		starts,
+		restore: () => {
+			prototype.start = original
+		},
+	}
+}
+
 /* ------------------------------------------------------------------ *
- * THE OPERATOR-SIDE AUTHORIZATION FIXTURE (the driver's disposable store)
  *
  * Only the OPERATOR side of the fixture writes this. The agent-facing product
  * surface is never used to manufacture operator approval.
@@ -1112,6 +1186,64 @@ function writeObservations(payload: Record<string, unknown>): void {
 	if (OBSERVATIONS_PATH === undefined) return
 	fs.mkdirSync(path.dirname(OBSERVATIONS_PATH), { recursive: true })
 	fs.writeFileSync(OBSERVATIONS_PATH, `${JSON.stringify(payload, null, 2)}\n`)
+}
+
+/**
+ * ACT-CLINEMM-VP-03-C7 (W2) — THE NEW OBSERVATIONS, STORED SEPARATELY.
+ *
+ * The C5 observation file keeps its exact accepted shape; everything this ACT adds
+ * is written to its OWN file, so no accepted C5 evidence byte is rewritten. What
+ * is recorded here is the COVERAGE of the observation itself: which boundary was
+ * instrumented, when it was installed relative to host and reader construction,
+ * every start the prototype boundary saw (with the receiving instance's real
+ * identity), the per-reader counts, and the conservation facts of the same
+ * journey.
+ */
+function coveragePathOf(): string | null {
+	if (OBSERVATIONS_PATH === undefined) return null
+	return OBSERVATIONS_PATH.replace(/\.json$/, ".c7-coverage.json")
+}
+
+function writeObservationCoverage(observations: Record<string, unknown>, prototype: PrototypeObservation | null): void {
+	const target = coveragePathOf()
+	if (target === null) return
+	const read = (observations.historyRead ?? null) as Record<string, unknown> | null
+	const input = (observations.historyReadInput ?? null) as Record<string, unknown> | null
+	const after = (observations.historyReadAfter ?? null) as Record<string, unknown> | null
+	const payload = {
+		act: "ACT-CLINEMM-VP-03-C7",
+		witness: "W2-historical-observation-coverage",
+		phase: observations.phase ?? null,
+		mutation: observations.mutation ?? null,
+		pid: observations.pid ?? null,
+		sourceHead: observations.sourceHead ?? null,
+		sessionId: observations.sessionId ?? null,
+		// THE BOUNDARY ITSELF.
+		boundaryInstrumented: "CommandJobManager.prototype.start (calling through)",
+		installedBeforeHostConstruction: prototype !== null,
+		prototypeStartCount: prototype === null ? 0 : prototype.starts.length,
+		prototypeStarts: prototype === null ? [] : prototype.starts,
+		startsReceivedByPhaseHostManager:
+			prototype === null ? 0 : prototype.starts.filter((start) => start.instanceIsPhaseHost).length,
+		// THE READERS, each measured at that same boundary.
+		readerAPrototypeStarts: read?.readerAPrototypeStarts ?? null,
+		readerBPrototypeStarts: read?.readerBPrototypeStarts ?? null,
+		readerAPrototypeStartDetail: read?.readerAPrototypeStartDetail ?? null,
+		readerBPrototypeStartDetail: read?.readerBPrototypeStartDetail ?? null,
+		// THE JOURNEY'S CONSERVATION FACTS, carried with the new observation.
+		historicalReceiptsBefore: input?.receipts ?? null,
+		historicalReceiptsAfter: after?.receipts ?? null,
+		historicalReceiptsConserved:
+			input !== null && after !== null && JSON.stringify(input.receipts ?? null) === JSON.stringify(after.receipts ?? null),
+		authorityBytesBefore: read?.authorityBefore ?? null,
+		authorityBytesAfter: read?.authorityAfter ?? null,
+		authorityBytesConserved: read?.authorityConserved ?? null,
+		authorizationRecordCount: input?.authorizationRecordCount ?? null,
+		readThrew: read?.threw ?? null,
+		failure: observations.failure ?? null,
+	}
+	fs.mkdirSync(path.dirname(target), { recursive: true })
+	fs.writeFileSync(target, `${JSON.stringify(payload, null, 2)}\n`)
 }
 
 /* ------------------------------------------------------------------ *
@@ -1295,6 +1427,8 @@ describe.skipIf(!PHASE_PRESENT)("VP-03-C1-CONT04 — fresh-process restoration p
 			failure: null,
 		}
 		let counter: ExecutionCounter = { starts: [] }
+		// W2 — THE CALLING-THROUGH PROTOTYPE OBSERVATION, null until installed.
+		let prototypeObservation: PrototypeObservation | null = null
 
 		try {
 			if (SHARED_ROOT === undefined) throw new Error("VP03C5_ROOT is required")
@@ -1327,6 +1461,11 @@ describe.skipIf(!PHASE_PRESENT)("VP-03-C1-CONT04 — fresh-process restoration p
 			process.env.CLINEMM_TWL_LOCAL_QUALIFICATION = selectionTokens.join(",")
 			observations.operatorSelection = selectionTokens
 
+			/* ---- W2 — THE OBSERVATION IS INSTALLED BEFORE ANY HOST OR READER IS
+			 * CONSTRUCTED, so every manager instance either of them can reach is
+			 * covered by the calling-through prototype boundary. ---- */
+			const prototype = instrumentManagerPrototype()
+			prototypeObservation = prototype
 			/* ---- ORDINARY PRODUCTION STARTUP / RESTORATION ---- */
 			const seam = await installProductSeam(TRUST)
 			// W1 — THE SEAM EQUIVALENCE, recorded BEFORE the session is started so
@@ -1538,7 +1677,7 @@ describe.skipIf(!PHASE_PRESENT)("VP-03-C1-CONT04 — fresh-process restoration p
 				 * completion gate.
 				 */
 				observations.historyReadInput = inputLedgerCondition()
-				observations.historyRead = await readThroughProductionHistoryEntry(SESSION_ID ?? "", counter)
+				observations.historyRead = await readThroughProductionHistoryEntry(SESSION_ID ?? "", counter, prototype)
 				observations.historyReadAfter = inputLedgerCondition()
 			}
 		} catch (error) {
@@ -1546,6 +1685,15 @@ describe.skipIf(!PHASE_PRESENT)("VP-03-C1-CONT04 — fresh-process restoration p
 		} finally {
 			observations.executionStarts = counter.starts
 			observations.executionStartCount = counter.starts.length
+			/* W2 — THE NEW OBSERVATIONS GO TO THEIR OWN FILE, and the prototype
+			 * boundary is restored so a later phase in this process cannot inherit
+			 * a stale observation. */
+			writeObservationCoverage(observations, prototypeObservation)
+			try {
+				prototypeObservation?.restore()
+			} catch {
+				// A patch that cannot be restored must not mask the observation.
+			}
 			observations.durableSnapshot = findDurableSnapshot(SESSION_ID ?? "")
 			if (SESSION_ID !== undefined) {
 				/*
