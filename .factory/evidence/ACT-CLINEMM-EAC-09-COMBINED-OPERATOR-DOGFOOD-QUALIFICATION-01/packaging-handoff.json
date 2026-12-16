@@ -1,0 +1,48 @@
+{
+  "act": "ACT-CLINEMM-EAC-09-COMBINED-OPERATOR-DOGFOOD-QUALIFICATION-01",
+  "disposition": "EAC09_SOURCE_READY_OPERATOR_DOGFOOD_PENDING",
+  "operator_handoff": {
+    "source_head": "9f512a2e04da7994675292bb4c3fa23cab14c3f3",
+    "source_tree": "00f7285431c312841e18af14d73e124492ded3e4",
+    "source_version": "4.1.26",
+    "extension_id": "s1onique.clinemm",
+    "packaging_working_directory": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode",
+    "packaging_command": "mkdir -p ../../dist && PATH=/opt/homebrew/bin:$PATH bunx --bun @vscode/vsce package --no-dependencies --out ../../dist/clinemm-4.1.26-9f512a2e0.vsix",
+    "packaging_prerequisites": [
+      "bun on PATH (the repository toolchain; /opt/homebrew/bin/bun on this host)",
+      "apps/vscode dependencies installed (already present in this checkout)",
+      "the vsce package step triggers vscode:prepublish = bun run package (sync-parser-helper, lint, check-types, build:webview, esbuild --production), so the packaged bundle is rebuilt from the committed source"
+    ],
+    "expected_vsix_location": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/dist/clinemm-4.1.26-9f512a2e0.vsix",
+    "packaging_mechanism_source": "apps/vscode/package.json (vscode:prepublish -> bun run package) + incumbent operator runbooks that package with `vsce package --no-dependencies --out ../../dist/<name>.vsix` from apps/vscode; no bespoke packaging script exists in the repository",
+    "runtime_profile": "CLINEMM_RUNTIME_PROFILE=dogfood (ACTUAL_DOGFOOD_PROFILE; the operator's established dogfood launch mechanism must be preserved)",
+    "runtime_launch_command": "CLINEMM_RUNTIME_PROFILE=dogfood /Applications/VSCodium.app/Contents/Resources/app/bin/codium --user-data-dir /Volumes/UserData/Users/chistyakov/.vscodium-clinemm/user-data --extensions-dir /Volumes/UserData/Users/chistyakov/.vscodium-clinemm/extensions <disposable-workspace>",
+    "runtime_launch_command_source": ".factory/evidence/ACT-CLINEMM-BACKGROUND-COMPLETION-LIVE01/OPERATOR-RUNBOOK.md + dogfood profile directories discovered on this host",
+    "installation_command": "/Applications/VSCodium.app/Contents/Resources/app/bin/codium --user-data-dir /Volumes/UserData/Users/chistyakov/.vscodium-clinemm/user-data --extensions-dir /Volumes/UserData/Users/chistyakov/.vscodium-clinemm/extensions --install-extension /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/dist/clinemm-4.1.26-9f512a2e0.vsix --force",
+    "rollback_artifact": "the pre-existing dogfood install remains on disk: extensions/s1onique.clinemm-4.1.26-48d2d9651 and extensions/s1onique.clinemm-4.1.26-ae311db34 (the active one was NOT identified by the agent; rollback = reinstall the operator's previous VSIX)"
+  },
+  "runtime_configuration": {
+    "RUNTIME_PROFILE": "ACTUAL_DOGFOOD_PROFILE",
+    "COMPLETION_AUTHORITY_CONFIGURATION": "VERIFIED_AS_PRESERVED: the agent changed no completion-authority, work-ledger or dogfood feature gate; the correction only withholds a supersession claim in historical presentation",
+    "TASK_WORK_LEDGER_CONFIGURATION": "VERIFIED_AS_PRESERVED: no ledger or dogfood-profile change in this ACT",
+    "RELEVANT_FEATURE_GATES": {
+      "CLINEMM_RUNTIME_PROFILE": "dogfood",
+      "note": "no new environment variable is required by this ACT; the delivered behaviour is reachable in the ordinary dogfood profile"
+    },
+    "PROVIDER_IDENTITY": { "apiProvider": "openai", "source": "non-secret dogfood globalState (act/plan mode provider)" },
+    "MODEL_IDENTITY": { "modelId": "MiniMax-M3", "source": "non-secret dogfood globalState (act/plan mode model)" },
+    "secrets_read_or_persisted": false
+  },
+  "source_qualification": {
+    "worktree_clean": true,
+    "protected_stashes_conserved": true,
+    "w0_discriminator_settled": true,
+    "act_owned_diagnostics": 0,
+    "extension_typecheck": { "command": "bun run check-types", "exit_code": 0 },
+    "extension_lint": { "command": "bun run lint", "exit_code": 0 },
+    "webview_production_build": "NOT_EXECUTED_SEPARATELY; the operator packaging command runs build:webview as part of vscode:prepublish and therefore rebuilds it from the committed source"
+  },
+  "operator_action_required": "PACKAGE_INSTALL_AND_DOGFOOD",
+  "artifact_identity": "NOT_YET_PRODUCED (operator-owned)",
+  "live_qualification": "NOT_EXECUTED"
+}

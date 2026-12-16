@@ -1,0 +1,7 @@
+[EAC-08-C1] L01 {"a":{"text":"Report A: the publication blocker is still open; this conclusion was withheld.","authoritative":true,"superseded":false},"b":{"text":"Report B: the background results corroborate the evidence; delivery is concluded.","authoritative":false,"superseded":false}}
+[EAC-08-C1] L02 {"a":{"text":"Report A: the publication blocker is still open; this conclusion was withheld.","authoritative":true,"superseded":false},"b":{"text":"Report B: the background results corroborate the evidence; delivery is concluded.","authoritative":false,"superseded":false}}
+[EAC-08-C1] L03 {"a":{"text":"Report A: the publication blocker is still open; this conclusion was withheld.","authoritative":false,"superseded":false},"b":{"text":"Report B: the background results corroborate the evidence; delivery is concluded.","authoritative":true,"superseded":false}}
+[EAC-08-C1] L04 {"a":{"text":"Report A: the publication blocker is still open; this conclusion was withheld.","authoritative":false,"superseded":true},"b":{"text":"Report B: the background results corroborate the evidence; delivery is concluded.","authoritative":true,"superseded":false}}
+[EAC-08-C1] L05 {"a":{"text":"Report A: the publication blocker is still open; this conclusion was withheld.","authoritative":false,"superseded":true},"b":{"text":"Report B: the background results corroborate the evidence; delivery is concluded.","authoritative":true,"superseded":false}}
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
