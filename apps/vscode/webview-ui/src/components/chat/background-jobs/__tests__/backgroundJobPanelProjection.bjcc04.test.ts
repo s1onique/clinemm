@@ -169,7 +169,10 @@ describe("BJCC-04 / W1 — terminal presentation vocabulary", () => {
 		})
 		expect(withHostFacts.rows[0]?.exitCodeLabel).toBe("Exit code 7")
 		expect(withHostFacts.rows[0]?.elapsedLabel).toContain("2.5s")
-		expect(withHostFacts.rows[0]?.elapsedLabel).toContain("host-reported")
+		// BJCC-05 (W3.6): the host-reported value is explicitly NOT a final
+		// execution duration.
+		expect(withHostFacts.rows[0]?.elapsedLabel).toContain("measured at publication")
+		expect(withHostFacts.rows[0]?.elapsedLabel).toContain("not a final duration")
 	})
 
 	it("a RUNNING job never renders a live elapsed value (no polling, no fabricated clock)", () => {

@@ -118,7 +118,10 @@ describe("BJCC-04 / W4 — operator controls", () => {
 		// BJCC-04-C1 (W2): elapsed time now comes from the host's OWN reported
 		// `elapsedMs` in the structured command envelope, and says so. It is never
 		// computed from a timer and it is never fabricated.
-		expect(detail.textContent).toContain("host-reported at publication")
+		// BJCC-05 (W3.6): the value is labelled as measured AT PUBLICATION and is
+		// explicitly NOT a final execution duration.
+		expect(detail.textContent).toContain("measured at publication")
+		expect(detail.textContent).toContain("not a final duration")
 		// Inspection exposes NO consume/settle/complete affordance.
 		expect(screen.queryByRole("button", { name: /consume|settle|complete/i })).toBeNull()
 	})

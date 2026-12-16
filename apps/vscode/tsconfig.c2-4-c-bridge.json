@@ -54,6 +54,14 @@
 			"@cline-internal/core/runtime/turn-queue/host-runtime-control-brand": [
 				"../../sdk/packages/core/src/runtime/turn-queue/host-runtime-control-brand"
 			],
+			// ACT-CLINEMM-BJCC-05 (W0): the REAL pending-prompt queue service /
+			// controller. The NTSC01 scheduler-cardinality witness imports it and
+			// its dedicated vitest config (`vitest.config.ntsc01.ts`) already
+			// resolves this alias; the bridge typecheck domain did not, which is
+			// why the file could never be type-checked here.
+			"@cline-internal/core/runtime/turn-queue/pending-prompt-service": [
+				"../../sdk/packages/core/src/runtime/turn-queue/pending-prompt-service"
+			],
 			"@cline-internal/core/extensions/context/compaction": [
 				"../../sdk/packages/core/src/extensions/context/compaction"
 			],
@@ -288,7 +296,18 @@
 		// `@cline-internal/core/...` aliases that resolve under this bridge
 		// project only (the base project excludes it for the same reason as
 		// every other bridge witness).
-		"src/sdk/__tests__/terminal-continuation-liveness02.production-recovery.tclpc02.c24-c-bridge.test.ts"
+		"src/sdk/__tests__/terminal-continuation-liveness02.production-recovery.tclpc02.c24-c-bridge.test.ts",
+		// ACT-CLINEMM-BJCC-05 (W0): NTSC01 scheduler-cardinality witness.
+		// The base `tsconfig.json` excludes this file (it imports the REAL
+		// `LocalRuntimeHost` / `PendingPromptsController` through the
+		// `@cline-internal/core/...` aliases that only this dedicated bridge
+		// project declares) and its own exclusion comment asserts that it
+		// "continues to be typechecked and executed under its own dedicated
+		// bridge configuration". That assertion was FALSE: the file was never
+		// present in this include list, so it was only ever COMPILED BY
+		// VITEST and never type-checked. Closing the compilation-domain gap
+		// here makes the assertion true; no assertion is weakened.
+		"src/sdk/__tests__/terminal-notification-scheduler-cardinality01.ntsc01.test.ts"
 	],
 	"exclude": [
 		"node_modules",

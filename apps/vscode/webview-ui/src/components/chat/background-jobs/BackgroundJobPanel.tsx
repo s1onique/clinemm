@@ -81,16 +81,18 @@ function JobRow({
 					</span>
 					<span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
 						<StateChip row={row} />
-						{row.ownerScope === "unknown" && (
-							<>
-								<span aria-hidden="true" className="text-description">
-									·
-								</span>
-								<span className="text-[10px] text-description" data-testid="background-job-owner-unknown">
-									Owner not published by the host
-								</span>
-							</>
-						)}
+						<span aria-hidden="true" className="text-description">
+							·
+						</span>
+						<span
+							className={
+								row.provenance === "unknown_ownership"
+									? "text-[10px] text-editor-warning-foreground"
+									: "text-[10px] text-description"
+							}
+							data-testid="background-job-provenance">
+							{row.provenanceLabel}
+						</span>
 						<span aria-hidden="true" className="text-description">
 							·
 						</span>

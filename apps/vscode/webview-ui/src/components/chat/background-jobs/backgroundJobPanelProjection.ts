@@ -138,6 +138,14 @@ export interface BackgroundJobRowProjection {
 	 */
 	ownerScope: BackgroundJobOwnerScope
 	/**
+	 * ACT-CLINEMM-BJCC-05 (W3.1): why this row is presented. Distinguishes a
+	 * session-owned RUNNING command from a task-correlated TERMINAL command from
+	 * genuinely unknown ownership. Presentation only.
+	 */
+	provenance: BackgroundJobProvenance
+	/** Operator-facing provenance label (always present, never implicit). */
+	provenanceLabel: string
+	/**
 	 * Exit-code presentation. Populated ONLY from the host's own structured
 	 * command envelope when it published an `exitCode`; otherwise the honest
 	 * "unavailable" text — never a guessed 0.
@@ -164,6 +172,26 @@ export interface BackgroundJobRowProjection {
 
 /** The host's existing launch-time owner classification (BJCC-04-C1 W1). */
 export type BackgroundJobOwnerScope = "active_session" | "foreign" | "unknown"
+
+/**
+ * ACT-CLINEMM-BJCC-05 (W3.1) — the EXPLICIT provenance classification.
+ *
+ * `ownerScope` says WHO the host attributes the job to. This says WHY the row is
+ * in the panel at all, which is what the operator actually needs to tell apart:
+ *
+ *   "session_owned_running"     — a live command this SESSION launched. Its
+ *                                 liveness is host-owned and current.
+ *   "task_correlated_terminal"  — a terminal outcome correlated to THIS TASK
+ *                                 through its structured command envelope. It is
+ *                                 evidence about this task, not about any other
+ *                                 session's work.
+ *   "unknown_ownership"         — the host published neither an owner nor a task
+ *                                 correlation this build can rely on. Rendered as
+ *                                 explicitly unclassified; never promoted.
+ *
+ * It is presentation only and confers no authority.
+ */
+export type BackgroundJobProvenance = "session_owned_running" | "task_correlated_terminal" | "unknown_ownership"
 
 /** Primary runtime activity (W3). Presentation concepts, not host phases. */
 export type RuntimeActivityKind =
@@ -673,6 +701,21 @@ export function projectBackgroundJobPanel(input: BackgroundJobPanelInput): Backg
 		}
 		const exitCode = envelope?.exitCode
 		const elapsedMs = envelope?.elapsedMs
+		// BJCC-05 (W3.1): explicit provenance. A RUNNING row is presented because
+		// the host reports it live for an identity it does not attribute to another
+		// session; a TERMINAL row is presented because THIS task's transcript
+		// carries its structured envelope. Neither is promoted into the other.
+		const provenance: BackgroundJobProvenance = isRunning
+			? ownerScope === "active_session"
+				? "session_owned_running"
+				: "unknown_ownership"
+			: "task_correlated_terminal"
+		const provenanceLabel =
+			provenance === "session_owned_running"
+				? "Launched by this session (live)"
+				: provenance === "task_correlated_terminal"
+					? "Terminal result correlated to this task"
+					: "Ownership not published by the host"
 		rows.push({
 			jobId,
 			commandDescription: describeFromTranscript(taskMessages, jobId),
@@ -682,16 +725,20 @@ export function projectBackgroundJobPanel(input: BackgroundJobPanelInput): Backg
 			isTerminal,
 			isFailure: FAILURE_STATES.has(executionState),
 			ownerScope,
+			provenance,
+			provenanceLabel,
 			// EXACT terminal outcome from the host's own envelope when it
 			// published one; otherwise the explicit unavailable text.
 			exitCodeLabel: exitCode === undefined ? EXIT_CODE_UNAVAILABLE : `Exit code ${exitCode}`,
 			// Elapsed time comes from the host's own reported `elapsedMs`, and is
 			// rendered only for a job that is no longer running (a live elapsed
-			// value would require polling, which is forbidden).
+			// value would require polling, which is forbidden). BJCC-05 (W3.6):
+			// this is the value the host measured AT PUBLICATION — it is NOT a
+			// final execution duration and is never labelled as one.
 			elapsedLabel:
 				isRunning || elapsedMs === undefined
 					? undefined
-					: `${(elapsedMs / 1000).toFixed(1)}s elapsed (host-reported at publication)`,
+					: `${(elapsedMs / 1000).toFixed(1)}s measured at publication (not a final duration)`,
 			hasPendingTerminalWake: wakeJobIds.has(jobId),
 			// Cancellation is offered ONLY for a running job. `ownerScope` is
 			// already known NOT to be foreign here (the ownership fence above
@@ -752,7 +799,11 @@ export function formatCompactSummary(summary: BackgroundJobSummaryProjection): s
 		parts.push(`${summary.unknownStateCount} unknown state`)
 	}
 	if (summary.pendingTerminalWakeCount > 0) {
-		parts.push(`${summary.pendingTerminalWakeCount} pending delivery`)
+		// BJCC-05 (W3.2): this is QUEUE-ENTRY cardinality (one wake per queued
+		// delivery entry), not the number of unique terminal results.
+		parts.push(
+			`${summary.pendingTerminalWakeCount} pending delivery ${plural(summary.pendingTerminalWakeCount, "queue entry", "queue entries")}`,
+		)
 	}
 	// Jobs the host attributes to another session are excluded from the rows but
 	// the exclusion stays visible (never a silent drop).

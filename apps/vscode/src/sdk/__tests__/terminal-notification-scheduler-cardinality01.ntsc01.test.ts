@@ -37,6 +37,7 @@ import { LocalRuntimeHost } from "@cline-internal/core/runtime/host/local-runtim
 import {
 	COALESCED_TERMINAL_WAKE_MAX_BYTES,
 	type PendingPromptEntry,
+	type PendingPromptQueueState,
 	PendingPromptService,
 	PendingPromptsController,
 } from "@cline-internal/core/runtime/turn-queue/pending-prompt-service"
@@ -546,7 +547,7 @@ function createComposition(params: {
 			sampleDepth()
 		},
 		dispose: async () => {
-			await host.shutdown?.()
+			await host.dispose?.()
 			coordinator.dispose()
 		},
 	}

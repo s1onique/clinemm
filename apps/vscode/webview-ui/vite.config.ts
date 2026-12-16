@@ -52,6 +52,27 @@ export default defineConfig({
 		environment: "jsdom",
 		globals: true,
 		setupFiles: ["./src/setupTests.ts"],
+		// ACT-CLINEMM-BJCC-05 (W0): bounded test-harness prerequisite.
+		//
+		// Zod 4's package `exports` map is consumed here through Vite's CJS
+		// interop, which drops the named namespace export, so every webview
+		// module that does `import { z } from "zod"` (or an SDK/shared module
+		// it pulls in) fails at COLLECTION time with
+		// `TypeError: undefined is not an object (evaluating 'z.enum')` /
+		// `'z.object'`. This is a HARNESS defect, not a product defect: it
+		// reproduces on untouched pre-existing suites (e.g.
+		// `src/components/chat/ChatRow.options.test.ts`) exactly as it does on
+		// the BJCC command-card suite.
+		//
+		// Inlining zod makes Vitest transform it through the ESM entry, which
+		// restores the named export. This mirrors the incumbent
+		// `apps/vscode/vitest.config.ts` treatment (`optimizeDeps.include` +
+		// `ssr.noExternal: ["zod"]`); only the Vitest-3 spelling differs.
+		server: {
+			deps: {
+				inline: ["zod"],
+			},
+		},
 		coverage: {
 			provider: "v8",
 			reportOnFailure: true,
