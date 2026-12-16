@@ -38,9 +38,16 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
+import type { CompletionProvenance, CoreSessionEvent } from "@cline/core"
+import {
+	completionProvenanceKey,
+	FileSessionService,
+	LocalRuntimeHost,
+	readCompletionProvenance,
+	readCompletionProvenanceHistory,
+} from "@cline/core"
 import type { MessageWithMetadata } from "@cline/shared"
 import { setClineDir, setHomeDir } from "@cline/shared/storage"
-import type { CompletionProvenance, CoreSessionEvent } from "@cline/core"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import {
 	enqueueElmAuthorityRecord,
@@ -50,13 +57,6 @@ import {
 	setElmAuthorityProvider,
 } from "../completion-authority-elm-authority-runtime"
 import { MessageIdMinter } from "../message-id-minter"
-import {
-	completionProvenanceKey,
-	FileSessionService,
-	LocalRuntimeHost,
-	readCompletionProvenance,
-	readCompletionProvenanceHistory,
-} from "@cline/core"
 import { MessageTranslatorState, sdkMessagesToClineMessages, translateSessionEvent } from "../message-translator"
 import { SdkSessionEventCoordinator, type SdkSessionEventCoordinatorOptions } from "../sdk-session-event-coordinator"
 import { TurnStateTracker } from "../turn-state-tracker"
@@ -137,6 +137,12 @@ function makeHarness(opts: {
 	 * coordinator must behave identically without it.
 	 */
 	recorder?: (provenance: CompletionProvenance) => Promise<CompletionProvenanceWriteResultLike>
+	/**
+	 * Extra coordinator options (C04/C03 witnesses). Spread LAST so a witness can
+	 * configure PRODUCTION behaviour (e.g. the bounded recovery budget) without
+	 * replacing the coordinator's real decision path.
+	 */
+	coordinatorOptions?: Record<string, unknown>
 }): Harness {
 	const { sessionId, taskId, recorder } = opts
 	const minter = new MessageIdMinter()
@@ -219,6 +225,7 @@ function makeHarness(opts: {
 		hasActiveNotify: (jobId: string) => control.activeNotifyJobIds.has(jobId),
 		getLaunchedBackgroundJobIds: () => Array.from(control.activeNotifyJobIds),
 		liveTools: () => ["submit_and_exit", "read_files", "run_commands", "command_status"],
+		...(opts.coordinatorOptions ?? {}),
 	} as unknown as SdkSessionEventCoordinatorOptions)
 
 	return {
@@ -440,7 +447,17 @@ describe("EAC-07-C1-CONT03 Q01 — connected production storage roundtrip", () =
 		rmSync(isolatedHomeDir, { recursive: true, force: true })
 	})
 
-	async function startConnectedHost() {
+	async function startConnectedHost(
+		hooks: {
+			/**
+			 * C04: a DETERMINISTIC barrier at the REAL persistence boundary. It runs
+			 * inside the delegating spy, before the actual write, so a witness can
+			 * force an ordering (hold an older snapshot until a newer one has
+			 * completed) without sleeps and without replacing the implementation.
+			 */
+			beforePersist?: (messages: MessageWithMetadata[], callIndex: number) => Promise<void>
+		} = {},
+	) {
 		const sessionsDir = join(isolatedHomeDir, "sessions")
 
 		// --- REAL storage owner -------------------------------------------------
@@ -481,6 +498,10 @@ describe("EAC-07-C1-CONT03 Q01 — connected production storage roundtrip", () =
 			if (persistControl.failOn.has(persistObservation.calls)) {
 				throw new Error(`simulated durable write failure on pass ${persistObservation.calls}`)
 			}
+			// C04: deterministic ordering barrier INSIDE the real boundary.
+			if (hooks.beforePersist) {
+				await hooks.beforePersist(messages, persistObservation.calls)
+			}
 			return realPersist(sessionId, messages, systemPrompt)
 		}) as never)
 
@@ -504,7 +525,7 @@ describe("EAC-07-C1-CONT03 Q01 — connected production storage roundtrip", () =
 				enableAgentTeams: false,
 			} as never,
 		})
-		return { host, stub, messagesPath, persistObservation, persistControl }
+		return { host, sessionService, stub, messagesPath, persistObservation, persistControl }
 	}
 
 	it("Q01: the real coordinator's HOLD/COMMIT reaches actual storage, and a fresh read restores exactly the committed proposal", async () => {
@@ -672,7 +693,12 @@ describe("EAC-07-C1-CONT03 Q01 — connected production storage roundtrip", () =
 		expect(readCards(afterRetry.messages)).toHaveLength(0)
 	})
 
-	it("Q05: concurrent persistence conserves transcript messages and required provenance, with no provider dispatch", async () => {
+	// ACT-CLINEMM-EAC-07-C1-CONTINUATION-04 (C04): this witness AWAITS all of
+	// proposal A's writes before materializing B, so it establishes SEQUENTIAL
+	// conservation only — `PREDECESSOR_Q05=SEQUENTIAL_PERSISTENCE_CONSERVATION_PASS`,
+	// `PREDECESSOR_CONCURRENT_PERSISTENCE=NOT_EXECUTED`. The concurrency claim is
+	// carried by C04_STALE_WRITE_ORDER below, which forces real overlap.
+	it("Q05: SEQUENTIAL persistence conserves transcript messages and required provenance, with no provider dispatch", async () => {
 		const { host, stub, messagesPath } = await startConnectedHost()
 		const writes: Promise<CompletionProvenanceWriteResultLike>[] = []
 		const h = makeHarness({
@@ -725,10 +751,7 @@ describe("EAC-07-C1-CONT03 Q01 — connected production storage roundtrip", () =
 		expect(persisted.length).toBe(liveLength)
 		expect(persisted.length).toBeGreaterThan(staleSnapshotLength)
 		// LOST_REQUIRED_PROVENANCE = 0.
-		expect(provenance.map((p) => `${p.completionId}:${p.state}`)).toEqual([
-			"tc_q05_A:held",
-			"tc_q05_B:committed",
-		])
+		expect(provenance.map((p) => `${p.completionId}:${p.state}`)).toEqual(["tc_q05_A:held", "tc_q05_B:committed"])
 		// No additional provider dispatch caused by provenance recording.
 		expect((stub.agent.run as unknown as { mock: { calls: unknown[] } }).mock.calls).toHaveLength(0)
 		expect((stub.agent.continue as unknown as { mock: { calls: unknown[] } }).mock.calls).toHaveLength(0)
@@ -736,6 +759,408 @@ describe("EAC-07-C1-CONT03 Q01 — connected production storage roundtrip", () =
 		for (const message of persisted.filter((m) => readCompletionProvenance(m) !== undefined)) {
 			expect((message.metadata as { displayOnly?: boolean } | undefined)?.displayOnly).toBe(true)
 		}
+	})
+
+	// ========================================================================
+	// ACT-CLINEMM-EAC-07-C1-CONTINUATION-04 — C02 FIRST-PASS PERSISTENCE SAFETY
+	//
+	// The predecessor tested "discriminator pass SUCCEEDS, record pass FAILS".
+	// It never failed the DISCRIMINATOR's own pass, and never established that
+	// the proposal was already durable before that failure — so a run that
+	// simply lost every write could not discriminate anything.
+	//
+	// Here the proposal IS durable first (through the real store), and then the
+	// discriminator's own persistence pass FAILS. The invariant:
+	//
+	//   MODERN_WITHHELD_PROPOSAL + FAILED_DISCRIMINATOR_PERSISTENCE
+	//     must not become AUTHORITATIVELY_COMMITTED
+	//
+	// The discriminator is now established at ERA START, so it is durable no
+	// later than the proposal's own durable publication boundary. This witness
+	// MEASURES that placement instead of assuming it, and then shows it is the
+	// discriminator — not luck — that withholds the proposal.
+	// ========================================================================
+	it("C02: failure of the DISCRIMINATOR's own persistence pass cannot restore the withheld proposal as authoritative", async () => {
+		const { host, sessionService, stub, messagesPath, persistObservation, persistControl } = await startConnectedHost()
+		const pendingWrites: Promise<CompletionProvenanceWriteResultLike>[] = []
+		const h = makeHarness({
+			sessionId: CONNECTED_SESSION_ID,
+			taskId: CONNECTED_SESSION_ID,
+			recorder: (provenance) => {
+				const result = host.recordCompletionProvenance(provenance) as Promise<CompletionProvenanceWriteResultLike>
+				pendingWrites.push(result)
+				return result
+			},
+		})
+		const readCards = (messages: MessageWithMetadata[]) =>
+			(sdkMessagesToClineMessages(messages as never, new MessageIdMinter()) as unknown as ClineMessage[]).filter(
+				(m) => m.say === "completion_result" && m.partial !== true && m.isAuthoritativelyCompletedResult === true,
+			)
+
+		// --- 1. The PROPOSAL reaches the durable transcript FIRST -------------
+		await submitCompletion(h, "tc_c02_A", CONNECTED_REPORT_A)
+		appendConnectedAttempt(stub.messages, "tc_c02_A", CONNECTED_REPORT_A)
+		await sessionService.persistSessionMessages(CONNECTED_SESSION_ID, stub.messages, "test")
+
+		const durableBefore = JSON.parse(readFileSync(messagesPath, "utf8")) as { messages: MessageWithMetadata[] }
+		const proposalDurableBeforeFailure = durableBefore.messages.some((m) => JSON.stringify(m).includes("tc_c02_A"))
+		const markersDurableBeforeFailure = durableBefore.messages.filter(
+			(m) => readCompletionProvenanceHistory(m) !== undefined,
+		).length
+		// The discriminator is durable NO LATER than the proposal's publication
+		// boundary — it is already there, before any authority decision exists.
+		expect(proposalDurableBeforeFailure).toBe(true)
+		expect(markersDurableBeforeFailure).toBe(1)
+
+		// --- 2. The DISCRIMINATOR's own persistence pass FAILS ----------------
+		persistControl.failOn.add(persistObservation.calls + 1)
+
+		h.control.pendingPromptCount = 1
+		await endTurn(h, CONNECTED_REPORT_A)
+		h.control.pendingPromptCount = 0
+
+		const results = await Promise.all(pendingWrites)
+		// The required persistence was NOT established — reported truthfully, as
+		// retryable, and never as a durable success sitting on a missing
+		// discriminator.
+		expect(results.map((r) => r.kind)).toEqual(["failed"])
+		expect(results[0]).toEqual({ kind: "failed", retryable: true, reason: "history_marker_persist_failed" })
+
+		// --- 3. Dispose, then a FRESH STORAGE READ ----------------------------
+		persistControl.failOn.clear()
+		await host.dispose()
+
+		const after = JSON.parse(readFileSync(messagesPath, "utf8")) as { messages: MessageWithMetadata[] }
+		const recordsAfter = after.messages.filter((m) => readCompletionProvenance(m) !== undefined)
+		const cardsAfter = readCards(after.messages)
+
+		// --- 4. Causal control: the marker IS the discriminator ---------------
+		// The SAME durable transcript with the discriminator removed is what a
+		// legacy history looks like — and it DOES restore the proposal. That is
+		// the hazard the durable discriminator prevents here, so this witness
+		// discriminates rather than merely passing.
+		const withoutMarker = after.messages.filter((m) => readCompletionProvenanceHistory(m) === undefined)
+		const cardsWithoutMarker = readCards(withoutMarker)
+
+		process.stdout.write(
+			`[EAC-07-C1-CONT04-C02] ${JSON.stringify({
+				proposal_durable_before_failure: proposalDurableBeforeFailure,
+				discriminator_durable_before_failure: markersDurableBeforeFailure > 0,
+				discriminator_write_attempted: true,
+				discriminator_write_failed: results[0]?.kind === "failed",
+				authority_record_durable_after_failure: recordsAfter.length,
+				fresh_storage_read: true,
+				restored_authoritative_proposals: cardsAfter.map((m) => String(m.text ?? "").slice(0, 40)),
+				control_without_discriminator: cardsWithoutMarker.length,
+			})}\n`,
+		)
+
+		// NO FABRICATED COMPLETION.
+		expect(recordsAfter).toHaveLength(0)
+		expect(cardsAfter).toHaveLength(0)
+		// The control proves the discriminator is load-bearing on this subject.
+		expect(cardsWithoutMarker).toHaveLength(1)
+	})
+
+	it("C04_STALE_WRITE_ORDER: an older persistence attempt released AFTER a newer one must not lose durable messages", async () => {
+		// Deterministic barrier at the REAL persistence boundary: the OLDER
+		// snapshot's write call is held until the NEWER one has fully completed,
+		// then released. No sleeps, no probability — a forced ordering in which an
+		// older snapshot attempts to settle after a newer one.
+		let openGate: () => void = () => {}
+		const gate = new Promise<void>((resolve) => {
+			openGate = resolve
+		})
+		const barrierState: { olderLength?: number; held: boolean } = { held: false }
+		const { host, stub, messagesPath } = await startConnectedHost({
+			beforePersist: async (messages) => {
+				if (
+					!barrierState.held &&
+					barrierState.olderLength !== undefined &&
+					messages.length === barrierState.olderLength
+				) {
+					barrierState.held = true
+					await gate
+				}
+			},
+		})
+
+		const writes: Promise<CompletionProvenanceWriteResultLike>[] = []
+		const h = makeHarness({
+			sessionId: CONNECTED_SESSION_ID,
+			taskId: CONNECTED_SESSION_ID,
+			recorder: (provenance) => {
+				const result = host.recordCompletionProvenance(provenance) as Promise<CompletionProvenanceWriteResultLike>
+				writes.push(result)
+				return result
+			},
+		})
+
+		// --- Older proposal A -------------------------------------------------
+		await submitCompletion(h, "tc_c04_A", CONNECTED_REPORT_A)
+		appendConnectedAttempt(stub.messages, "tc_c04_A", CONNECTED_REPORT_A)
+		const olderSnapshotLength = stub.messages.length
+		const olderIdentityCount = olderSnapshotLength
+		barrierState.olderLength = olderSnapshotLength
+		h.control.pendingPromptCount = 1
+		await endTurn(h, CONNECTED_REPORT_A)
+		h.control.pendingPromptCount = 0
+
+		// --- Newer proposal B, while A's persistence is still gated -----------
+		await submitCompletion(h, "tc_c04_B", CONNECTED_REPORT_B)
+		appendConnectedAttempt(stub.messages, "tc_c04_B", CONNECTED_REPORT_B)
+		await endTurn(h, CONNECTED_REPORT_B)
+		const expectedMessageCount = stub.messages.length
+		const expectedProvenance = ["tc_c04_A:held", "tc_c04_B:committed"]
+
+		// Let every non-gated write settle, then release the older one LAST.
+		for (let i = 0; i < 6; i++) await new Promise((resolve) => setTimeout(resolve, 0))
+		openGate()
+		await Promise.all(writes)
+		for (let i = 0; i < 6; i++) await new Promise((resolve) => setTimeout(resolve, 0))
+		// The NEWEST complete live state, measured immediately before disposal.
+		const liveFinalCount = stub.messages.length
+		await host.dispose()
+
+		const persisted = (JSON.parse(readFileSync(messagesPath, "utf8")) as { messages: MessageWithMetadata[] }).messages
+		const persistedProvenance = persisted
+			.map((m) => readCompletionProvenance(m))
+			.filter((p): p is CompletionProvenance => p !== undefined)
+			.map((p) => `${p.completionId}:${p.state}`)
+		const persistedToolResults = persisted.filter((m) => JSON.stringify(m).includes("tool_result"))
+
+		process.stdout.write(
+			`[EAC-07-C1-CONT04-C04] ${JSON.stringify({
+				overlap_attempted: true,
+				older_snapshot_messages: olderIdentityCount,
+				newer_snapshot_messages: expectedMessageCount,
+				persisted_messages: persisted.length,
+				lost_messages: Math.max(0, expectedMessageCount - persisted.length),
+				persisted_tool_results: persistedToolResults.length,
+				persisted_provenance: persistedProvenance,
+				lost_provenance: expectedProvenance.filter((id) => !persistedProvenance.includes(id)),
+				duplicate_logical_provenance: persistedProvenance.length - new Set(persistedProvenance).size,
+			})}\n`,
+		)
+
+		// CONSERVATION: the durable transcript IS the newest complete live state —
+		// both proposals' tool results and both provenance identities, with no lost
+		// message, no lost provenance and no duplicated logical provenance.
+		expect(persisted.length).toBe(liveFinalCount)
+		expect(persistedToolResults).toHaveLength(2)
+		expect([...persistedProvenance].sort()).toEqual([...expectedProvenance].sort())
+	})
+})
+
+// ============================================================================
+// ACT-CLINEMM-EAC-07-C1-CONTINUATION-04 — C03 PRODUCTION-OWNED RECOVERY
+//
+// F10: the production caller only LOGGED a retryable persistence failure. The
+// predecessor's "retry" witness called `host.recordCompletionProvenance(...)`
+// a second time FROM THE TEST, which proved the SDK capability but never that
+// production initiates recovery.
+//
+// These witnesses never call the recorder themselves. They drive the REAL
+// coordinator's hold/commit decision and observe the PRODUCTION recovery loop
+// re-persisting the SAME immutable identity until it is acknowledged.
+// ============================================================================
+
+describe("EAC-07-C1-CONT04 C03 — production-owned recovery of a retryable provenance failure", () => {
+	const recoveryOptions = { completionProvenanceRecovery: { maxAttempts: 3, retryDelayMs: 0 } }
+	const drain = async () => {
+		for (let i = 0; i < 10; i++) await new Promise((resolve) => setTimeout(resolve, 0))
+	}
+	const identityOf = (recorded: { provenance: CompletionProvenance }[]) =>
+		recorded.map((entry) => `${entry.provenance.completionId}:${entry.provenance.state}`)
+
+	it("C03_TRANSIENT_HOLD_WRITE_FAILURE: production retries the SAME identity and the HOLD becomes durable", async () => {
+		const outcomes: string[] = []
+		const h = makeHarness({
+			sessionId: "c03_hold",
+			taskId: "c03_hold",
+			coordinatorOptions: recoveryOptions,
+			recorder: async () => {
+				// First attempt fails retryably; the production recovery loop must
+				// present the next identical observation itself.
+				if (outcomes.length === 0) {
+					outcomes.push("failed")
+					return { kind: "failed", retryable: true, reason: "persistence_failed" }
+				}
+				outcomes.push("persisted")
+				return { kind: "persisted" as const }
+			},
+		})
+
+		await submitCompletion(h, "tc_c03_hold", CONNECTED_REPORT_A)
+		h.control.pendingPromptCount = 1
+		await endTurn(h, CONNECTED_REPORT_A)
+		h.control.pendingPromptCount = 0
+		await drain()
+
+		const attempts = identityOf(h.recorded)
+		process.stdout.write(`[EAC-07-C1-CONT04-C03-HOLD] ${JSON.stringify({ attempts, outcomes, commits: h.commits })}\n`)
+
+		// The FIRST attempt failed and production retried — no manual retry.
+		expect(outcomes).toEqual(["failed", "persisted"])
+		// SAME proposal identity and SAME authority state on every attempt.
+		expect(attempts).toEqual(["tc_c03_hold:held", "tc_c03_hold:held"])
+		// No second authority decision: a held proposal commits nothing.
+		expect(h.commits).toBe(0)
+	})
+
+	it("C03_TRANSIENT_COMMIT_WRITE_FAILURE: production retries the same identity and the COMMIT becomes durable", async () => {
+		const outcomes: string[] = []
+		const h = makeHarness({
+			sessionId: "c03_commit",
+			taskId: "c03_commit",
+			coordinatorOptions: recoveryOptions,
+			recorder: async () => {
+				if (outcomes.length === 0) {
+					outcomes.push("failed")
+					return { kind: "failed", retryable: true, reason: "persistence_failed" }
+				}
+				outcomes.push("persisted")
+				return { kind: "persisted" as const }
+			},
+		})
+
+		await submitCompletion(h, "tc_c03_commit", CONNECTED_REPORT_B)
+		await endTurn(h, CONNECTED_REPORT_B)
+		await drain()
+
+		const attempts = identityOf(h.recorded)
+		process.stdout.write(`[EAC-07-C1-CONT04-C03-COMMIT] ${JSON.stringify({ attempts, outcomes, commits: h.commits })}\n`)
+
+		expect(outcomes).toEqual(["failed", "persisted"])
+		expect(attempts).toEqual(["tc_c03_commit:committed", "tc_c03_commit:committed"])
+		// The authority committed exactly once — recovery persisted that fact, it
+		// did not decide anything.
+		expect(h.commits).toBe(1)
+	})
+
+	it("C03_PERSISTENT_FAILURE: recovery is BOUNDED and stops truthfully (incomplete history, no fabricated success)", async () => {
+		const h = makeHarness({
+			sessionId: "c03_persistent",
+			taskId: "c03_persistent",
+			coordinatorOptions: recoveryOptions,
+			recorder: async () => ({ kind: "failed" as const, retryable: true, reason: "persistence_failed" }),
+		})
+
+		await submitCompletion(h, "tc_c03_persistent", CONNECTED_REPORT_A)
+		h.control.pendingPromptCount = 1
+		await endTurn(h, CONNECTED_REPORT_A)
+		h.control.pendingPromptCount = 0
+		await drain()
+
+		const attemptsAfterDrain = h.recorded.length
+		await drain()
+		process.stdout.write(
+			`[EAC-07-C1-CONT04-C03-PERSISTENT] ${JSON.stringify({
+				attempts: attemptsAfterDrain,
+				attempts_after_further_drain: h.recorded.length,
+			})}\n`,
+		)
+
+		// Exactly the configured budget: the first attempt plus two retries, never
+		// an unbounded loop.
+		expect(attemptsAfterDrain).toBe(3)
+		// The loop has TERMINATED: further time does not produce more attempts.
+		expect(h.recorded.length).toBe(3)
+		expect(h.commits).toBe(0)
+	})
+
+	it("C05_NO_WRONG_PROPOSAL_PROVENANCE: a deferred decision can never be attributed to a later proposal", async () => {
+		const h = makeHarness({
+			sessionId: "c05_deferred",
+			taskId: "c05_deferred",
+			recorder: async () => ({ kind: "persisted" as const }),
+		})
+
+		// A is DEFERRED: materialized, then withheld by a pending prompt.
+		await submitCompletion(h, "tc_c05_A", CONNECTED_REPORT_A)
+		h.control.pendingPromptCount = 1
+		await endTurn(h, CONNECTED_REPORT_A)
+		h.control.pendingPromptCount = 0
+
+		// B materializes and is authorized while A's obligation is still deferred.
+		await submitCompletion(h, "tc_c05_B", CONNECTED_REPORT_B)
+		await endTurn(h, CONNECTED_REPORT_B)
+		await new Promise((resolve) => setTimeout(resolve, 0))
+
+		const sequence = h.recorded.map((e) => `${e.provenance.completionId}:${e.provenance.state}`)
+		// A wrong-context write would attribute a decision to a proposal that did
+		// not make it: A's hold recorded against B, or B's commit against A.
+		const wrongProposalWrites = h.recorded.filter(
+			(e) =>
+				(e.provenance.completionId === "tc_c05_B" && e.provenance.state === "held") ||
+				(e.provenance.completionId === "tc_c05_A" && e.provenance.state === "committed"),
+		).length
+
+		process.stdout.write(
+			`[EAC-07-C1-CONT04-C05-DEFERRED] ${JSON.stringify({
+				sequence,
+				commits: h.commits,
+				wrong_proposal_provenance_writes: wrongProposalWrites,
+			})}\n`,
+		)
+
+		// A's own decision is attributed to A, B's to B.
+		expect(sequence).toContain("tc_c05_A:held")
+		expect(sequence).toContain("tc_c05_B:committed")
+		// WRONG_PROPOSAL_PROVENANCE_WRITES = 0.
+		expect(wrongProposalWrites).toBe(0)
+		// The authority committed exactly once (B) — recovery/recording added none.
+		expect(h.commits).toBe(1)
+	})
+
+	it("C05_EPISODE_ISOLATION: distinct completion episodes in one session are conserved with their own identities", async () => {
+		const h = makeHarness({
+			sessionId: "c05_episodes",
+			taskId: "c05_episodes",
+			recorder: async () => ({ kind: "persisted" as const }),
+		})
+
+		await submitCompletion(h, "tc_c05_first", CONNECTED_REPORT_A)
+		await endTurn(h, CONNECTED_REPORT_A)
+		await submitCompletion(h, "tc_c05_second", CONNECTED_REPORT_B)
+		await endTurn(h, CONNECTED_REPORT_B)
+
+		const committed = h.recorded.filter((e) => e.provenance.state === "committed")
+		const identities = committed.map((e) => e.provenance.completionId)
+		const distinctSorted = new Set(identities).size
+		process.stdout.write(
+			`[EAC-07-C1-CONT04-C05-EPISODES] ${JSON.stringify({
+				identities,
+				distinct_identities: distinctSorted,
+				commits: h.commits,
+			})}\n`,
+		)
+
+		// Both legitimate commitments survive, each under its OWN tool-call id.
+		expect(identities).toEqual(["tc_c05_first", "tc_c05_second"])
+		expect(distinctSorted).toBe(2)
+		// Distinct episodes never collide onto one completionId.
+		expect(new Set(committed.map((e) => `${e.provenance.completionId}`)).size).toBe(committed.length)
+	})
+
+	it("C03_UNSUPPORTED_HOST: an unsupported host is honest — one attempt, no retry, no fabricated durability", async () => {
+		const h = makeHarness({
+			sessionId: "c03_unsupported",
+			taskId: "c03_unsupported",
+			coordinatorOptions: recoveryOptions,
+			recorder: async () => ({ kind: "unsupported" as const, reason: "append_display_only_message_unavailable" }),
+		})
+
+		await submitCompletion(h, "tc_c03_unsupported", CONNECTED_REPORT_A)
+		h.control.pendingPromptCount = 1
+		await endTurn(h, CONNECTED_REPORT_A)
+		h.control.pendingPromptCount = 0
+		await drain()
+
+		process.stdout.write(`[EAC-07-C1-CONT04-C03-UNSUPPORTED] ${JSON.stringify({ attempts: h.recorded.length })}\n`)
+		// Retrying an UNSUPPORTED host would be meaningless: the capability is
+		// absent, and no amount of repetition makes it durable.
+		expect(h.recorded.length).toBe(1)
 	})
 })
 
@@ -854,7 +1279,3 @@ describe("EAC-07-C1-CONT03 Q02/Q03/Q06 — identity, episode isolation, real neg
 		expect(subject.recorded).toBeGreaterThan(0)
 	})
 })
-
-
-
-

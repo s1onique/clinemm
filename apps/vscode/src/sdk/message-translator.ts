@@ -3532,13 +3532,29 @@ export function sdkMessagesToClineMessages(
 	// host decided the completion, the durable record of WHAT it decided is
 	// missing, and the only honest classification is "unknown" — never positive
 	// authority. That is why the discriminator is not the record itself.
-	let modernAuthorityHistory = false
-	for (const message of messages) {
-		if (readCompletionProvenanceHistory(message) !== undefined) {
-			modernAuthorityHistory = true
-			break
+	//
+	// ACT-CLINEMM-EAC-07-C1-CONTINUATION-04 (C01 / F14): the discriminator is an
+	// ACTIVATION BOUNDARY, not a session-wide flag.
+	//
+	// Reading it as a single `boolean` withheld EVERY proposal in the transcript
+	// that carried no per-proposal record — including a LEGITIMATE LEGACY
+	// completion that predates the modern host entirely. That history is
+	// reachable: a session is durable and resumed across builds, so a completion
+	// persisted by a pre-provenance build stays in the transcript and the marker
+	// is written later, at the start of the modern era.
+	//
+	// The marker's OWN position is that boundary. The host establishes it at the
+	// START of the modern era (`LocalRuntimeHost.startResolvedSession`), so its
+	// index precedes every proposal the modern host can decide. A proposal whose
+	// result was published BEFORE the boundary is pre-activation and keeps the
+	// existing qualified historical behaviour; a proposal published AFTER it is
+	// modern, and MISSING_MODERN_PROVENANCE is then never positive authority.
+	const modernActivationIndex = (() => {
+		for (let i = 0; i < messages.length; i++) {
+			if (readCompletionProvenanceHistory(messages[i]) !== undefined) return i
 		}
-	}
+		return undefined
+	})()
 	// The index in the SOURCE transcript at which a given `tool_result`
 	// was found, used to compare against `runtimeControlIndices` for the
 	// held-vs-committed decision. The tool_result for tool_use T is the
@@ -3616,12 +3632,20 @@ export function sdkMessagesToClineMessages(
 		// with no later commit withholds it. Position is not consulted.
 		const modern = modernProvenanceByIdentity.get(toolUseId)
 		if (modern) return !modern.committed
-		// Q04 / Q03.4: a MODERN history (the host owns completion-authority
-		// provenance for this session) that carries NO record for this proposal
-		// is INCOMPLETE, not authoritative. MISSING_MODERN_PROVENANCE is never
-		// positive authority — a failed provenance write must not resurrect a
-		// withheld proposal as a success card.
-		if (modernAuthorityHistory) return true
+		// Q04 / Q03.4, scoped by the C01 activation boundary: a proposal whose
+		// durable result was published AT OR AFTER the modern activation boundary
+		// is MODERN, so carrying NO record for it is INCOMPLETE, not
+		// authoritative. MISSING_MODERN_PROVENANCE is never positive authority — a
+		// failed provenance write must not resurrect a withheld proposal as a
+		// success card.
+		//
+		// A proposal whose result was published BEFORE the boundary predates the
+		// modern host: it keeps the incumbent qualified historical behaviour below
+		// instead of being retroactively withheld (C01 / F14).
+		if (modernActivationIndex !== undefined) {
+			const modernResultIndex = toolResultSourceIndex.get(toolUseId)
+			if (modernResultIndex !== undefined && modernResultIndex > modernActivationIndex) return true
+		}
 		const trIdx = toolResultSourceIndex.get(toolUseId)
 		if (trIdx === undefined) return false
 		// Upper bound: source index of the next completion tool_use

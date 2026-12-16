@@ -287,6 +287,29 @@ export interface SdkSessionEventCoordinatorOptions {
 	 */
 	recordCompletionProvenance?: (provenance: CompletionProvenance) => Promise<CompletionProvenanceWriteResult>
 	/**
+	 * ACT-CLINEMM-EAC-07-C1-CONTINUATION-04 (C03 / F10): the PRODUCTION recovery
+	 * budget for a RETRYABLE provenance persistence failure.
+	 *
+	 * The predecessor observed the recorder's result and only logged it, so a
+	 * transient write failure left a required authority fact permanently
+	 * undurable as long as no further observation happened to arrive — and the
+	 * SDK's own "retry the same observation" contract was never exercised by
+	 * production control flow.
+	 *
+	 * Recovery here is BOUNDED by construction: at most `maxAttempts` total
+	 * attempts (the first attempt plus retries) at the SAME immutable proposal
+	 * identity, separated by `retryDelayMs`. It creates NO model request, NO
+	 * continuation prompt and NO second authority decision — it re-invokes only
+	 * the idempotent persistence of a decision the authority already made.
+	 *
+	 * Defaults are production values; a witness overrides them to observe the
+	 * production code path deterministically instead of sleeping.
+	 */
+	completionProvenanceRecovery?: {
+		readonly maxAttempts?: number
+		readonly retryDelayMs?: number
+	}
+	/**
 	 * ACT-CLINEMM-P0-POST-TERMINAL-WORKING-CANCEL-REPRO01-CORRECTION01-PROMPT-ORIGIN01
 	 * / B2PO01: the writer identity of the CURRENTLY COMMITTED phase.
 	 *
@@ -1141,10 +1164,7 @@ interface DeferredCompletionBarrier {
  * from whatever is ACTIVE when the write runs) is what makes a delayed record
  * for proposal A unable to be attributed to proposal B.
  */
-type CompletionProposalIdentity = Pick<
-	CompletionProvenance,
-	"sessionId" | "taskId" | "completionId" | "episodeEpoch"
->
+type CompletionProposalIdentity = Pick<CompletionProvenance, "sessionId" | "taskId" | "completionId" | "episodeEpoch">
 
 export class SdkSessionEventCoordinator {
 	private readonly translateSessionEvent: (event: CoreSessionEvent, state: MessageTranslatorState) => TranslationResult
@@ -1380,30 +1400,74 @@ export class SdkSessionEventCoordinator {
 		// never be attributed to a different proposal that became current later.
 		const proposal = this.completionProposalIdentity
 		if (!proposal) return
+		// ACT-CLINEMM-EAC-07-C1-CONTINUATION-04 (C05 / F09) — MEASURED RESULT.
+		//
+		// Binding the record to the DEFERRED BARRIER's proposal id was tried and
+		// REJECTED by execution: the barrier outlives the decision it defers, so
+		// every subsequent decision was re-attributed to the older proposal
+		// (observed sequence `A:held, A:committed, A:held` for a real A-held →
+		// B-committed lifecycle) and six previously green identity witnesses
+		// regressed. The barrier therefore carries the obligation's proposal id as
+		// CORRELATION evidence only.
+		//
+		// Attribution itself stays bound to the immutable identity captured at the
+		// proposal's OWN `content_end` seam: a decision can only be recorded
+		// against the proposal that was current when it was decided, and a delayed
+		// persistence write can never re-attribute it (see witness Q02).
 		const completionId = proposal.completionId
 		const provenance: CompletionProvenance = {
 			...proposal,
+			completionId,
 			state,
 			...(reason !== undefined ? { reason } : {}),
 		}
-		void recorder(provenance).then(
-			(result) => {
-				if (result.kind === "failed" || result.kind === "unsupported") {
+		// ACT-CLINEMM-EAC-07-C1-CONTINUATION-04 (C03 / F10): PRODUCTION-OWNED
+		// RECOVERY of a retryable persistence failure.
+		//
+		// The SDK writer's contract is "an unacknowledged write leaves durability
+		// pending; the next identical observation retries it". Historically
+		// production never presented that next observation — it only logged — so a
+		// transient failure could permanently lose a required authority fact.
+		//
+		// Recovery happens HERE, in production control flow, at the SAME immutable
+		// identity: it re-persists a decision the authority already made, so it
+		// cannot create an authority decision, a model request or a continuation
+		// prompt. The budget is bounded (no unbounded loop) and a persistent
+		// failure stops truthfully: the record stays absent, which the reader
+		// classifies as INCOMPLETE history — never as positive authority.
+		const maxAttempts = Math.max(1, this.options.completionProvenanceRecovery?.maxAttempts ?? 3)
+		const retryDelayMs = Math.max(0, this.options.completionProvenanceRecovery?.retryDelayMs ?? 250)
+		const attempt = (remaining: number): void => {
+			void recorder(provenance).then(
+				(result) => {
+					if (result.kind === "persisted" || result.kind === "already_persisted") return
+					const retryable = result.kind === "failed" && result.retryable
+					if (retryable && remaining > 1) {
+						Logger.warn(
+							`[SdkController] completion-authority provenance was NOT durably recorded (state=${state}, completionId=${completionId}, kind=failed, retryable=true); retrying the same observation (${remaining - 1} attempt(s) remaining)`,
+						)
+						// `unref` where available: a pending recovery timer must never
+						// keep the host process alive.
+						const timer = setTimeout(() => attempt(remaining - 1), retryDelayMs)
+						;(timer as { unref?: () => void }).unref?.()
+						return
+					}
 					Logger.warn(
 						`[SdkController] completion-authority provenance was NOT durably recorded (state=${state}, completionId=${completionId}, kind=${result.kind}${
 							result.kind === "failed" ? `, retryable=${String(result.retryable)}` : ""
-						}); the authority decision stands and durability stays pending`,
+						}); the authority decision stands and history is truthfully INCOMPLETE`,
 					)
-				}
-			},
-			(error) => {
-				Logger.warn(
-					`[SdkController] completion-authority provenance recorder rejected (state=${state}, completionId=${completionId}): ${
-						error instanceof Error ? error.message : String(error)
-					}`,
-				)
-			},
-		)
+				},
+				(error) => {
+					Logger.warn(
+						`[SdkController] completion-authority provenance recorder rejected (state=${state}, completionId=${completionId}): ${
+							error instanceof Error ? error.message : String(error)
+						}`,
+					)
+				},
+			)
+		}
+		attempt(maxAttempts)
 	}
 
 	/**

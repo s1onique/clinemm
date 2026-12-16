@@ -1037,6 +1037,11 @@ export {
 	readCompletionProvenance,
 	readCompletionProvenanceHistory,
 } from "./runtime/host/completion-authority-provenance";
+// ACT-CLINEMM-EAC-07-C1-CONTINUATION-04 (C04): the REAL model-facing message
+// construction — the codec that DROPS `displayOnly` records before a provider
+// prompt is built. Exported so a witness can establish provenance
+// prompt-leakage against the actual codec instead of asserting metadata shape.
+export { messageToAgentMessages } from "./runtime/config/agent-message-codec";
 export { createForkSessionMetadata } from "./session/fork-metadata";
 export { FileSessionService } from "./session/services/file-session-service";
 export {

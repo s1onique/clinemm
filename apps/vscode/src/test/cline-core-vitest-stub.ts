@@ -303,17 +303,26 @@ export {
 	type WorkspacePathAuthorityEvidence,
 	type WorkspacePathOperandEvidence,
 } from "../../../../sdk/packages/core/src/runtime/command-policy/path-authority-evidence-builder"
+// ACT-CLINEMM-EAC-07-C1-CONTINUATION-04 (C04): the REAL model-facing message
+// codec. A provenance prompt-leakage claim must be established by the codec the
+// provider prompt is actually built from, so witnesses consume it through the
+// same alias production uses instead of reaching into SDK source paths.
+export { messageToAgentMessages } from "../../../../sdk/packages/core/src/runtime/config/agent-message-codec"
 // ACT-CLINEMM-EAC-07-C1-CONTINUATION-01: the durable completion-authority
 // provenance reader. The restoration path consumes the persisted identity via
 // this helper, so witnesses must exercise the real implementation.
 export {
+	// ACT-CLINEMM-EAC-07-C1-CONTINUATION-04 (C01): the session-level
+	// modern-history discriminator builder. A mixed-history witness must
+	// materialize the marker exactly as the host writer does, so the witness
+	// consumes the REAL production builder rather than a hand-written object.
+	buildCompletionProvenanceHistoryMessage,
 	buildCompletionProvenanceMessage,
 	completionProvenanceKey,
 	readCompletionProvenance,
 	readCompletionProvenanceHistory,
 } from "../../../../sdk/packages/core/src/runtime/host/completion-authority-provenance"
 export { LocalRuntimeHost } from "../../../../sdk/packages/core/src/runtime/host/local-runtime-host"
-export { FileSessionService } from "../../../../sdk/packages/core/src/session/services/file-session-service"
 // Real rule selection re-exported from SDK source so standalone callers are
 // tested against the same pipeline a session's system prompt uses.
 export { loadRulesForSystemPromptFromRecords } from "../../../../sdk/packages/core/src/runtime/safety/rules"
@@ -365,6 +374,7 @@ export {
 // for witnesses that round-trip real persisted bytes instead of mocking them.
 export { buildMessagesFilePayload } from "../../../../sdk/packages/core/src/services/session-data"
 export { projectSessionMessagesForDisplay } from "../../../../sdk/packages/core/src/session/display-messages"
+export { FileSessionService } from "../../../../sdk/packages/core/src/session/services/file-session-service"
 // Real source-of-truth values re-exported so the extension is tested against the
 // same session-source tag and core version the SDK stamps on a session's requests.
 export { SessionSource } from "../../../../sdk/packages/core/src/types/common"

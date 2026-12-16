@@ -2128,6 +2128,38 @@ export class LocalRuntimeHost implements RuntimeHost {
 			},
 		};
 		const agent = this.createAgentInstance(agentConfig);
+		// ACT-CLINEMM-EAC-07-C1-CONTINUATION-04 (C01 / F14): establish the
+		// modern-history ACTIVATION BOUNDARY at the START of the modern era.
+		//
+		// The reader treats the session-level discriminator's OWN POSITION as the
+		// boundary between pre-activation (legacy) history and modern history:
+		// proposals whose durable result precedes it keep the qualified historical
+		// behaviour, proposals after it must carry their own provenance. For that
+		// boundary to be sound it must precede EVERY proposal this host can decide
+		// — including the first one. Materializing it here (rather than at the
+		// first authority decision, which is already too late for that proposal's
+		// own tool_result) is what makes the boundary real.
+		//
+		// APPEND-ONLY and INERT: the marker is `displayOnly` (never model-visible),
+		// it dispatches nothing, and it becomes durable through the same
+		// whole-transcript persistence pass the first provenance record performs
+		// (which still writes the discriminator in its own pass, before the
+		// per-proposal record, so C02's failure ordering is unchanged).
+		//
+		// A READ-ONLY resume does not mutate the session: opening a historical
+		// session for viewing must not rewrite it. A session that already carries
+		// a marker keeps its ORIGINAL boundary — the modern era does not restart.
+		if (!isReadOnlyResumeStart && typeof agent.appendDisplayOnlyMessage === "function") {
+			const alreadyActivated = agent
+				.getMessages()
+				.some((message) => readCompletionProvenanceHistory(message) !== undefined);
+			if (!alreadyActivated) {
+				agent.appendDisplayOnlyMessage(
+					buildCompletionProvenanceHistoryMessage({ sessionId, taskId: sessionId }),
+				);
+			}
+		}
+
 		if (agentConfig.onEvent) {
 			agent.subscribeEvents(agentConfig.onEvent);
 		}
