@@ -18,6 +18,7 @@ import {
 	compositionCaseKeys,
 	decisionCaseKeys,
 	editorAutoApprovalCaseKeys,
+	vtk05CorrespondenceCaseKeys,
 } from "./caseKeys"
 
 export interface OverlaySpec {
@@ -165,6 +166,131 @@ export const CONSERVATION_DRIVER = "tools/formal-verification/verification/vtk03
 
 /** Executable semantic-domain guard (incumbent, reused). */
 export const DOMAIN_DRIVER = "tools/formal-verification/verification/numeric-domain.ts"
+
+/**
+ * ACT-CLINEMM-VTK-05-C4-CONTINUATION-03 — THE CONTAINMENT-AUTHORITY
+ * CORRESPONDENCE QUALIFICATION, as DATA.
+ *
+ * WHY IT IS NOT AN `OVERLAYS` ENTRY. An overlay is the LemmaScript annotation
+ * of a *translated* production declaration: the gate regenerates a Dafny model
+ * from it and proves that model. The containment authority is the OTHER
+ * direction — a committed, hand-authored STATE MACHINE whose lemmas are
+ * verified directly, and whose EXECUTED functions are the verified functions.
+ * Registering it as an overlay would require inventing a translated model for
+ * it. It is therefore registered as its own bounded qualification step, reusing
+ * the incumbent mechanics: the same `classifyVerification` validator, the same
+ * fresh-artifact compilation discipline, the same exact-case-population
+ * comparison, and the incumbent fixture execution path.
+ *
+ * THE FAIL-CLOSED CONTRACT. In qualification mode every one of the following is
+ * a HARD FAILURE, never a skip: absent Dafny, an unsupported toolchain version,
+ * a reference compilation failure, an execution failure, a timeout, an
+ * unexecuted (skipped) production differential, and a differential that
+ * compares zero cases.
+ */
+export interface CorrespondenceSpec {
+	/** Stable identity used in receipts. */
+	readonly id: string
+	/** The committed VERIFIED containment model. */
+	readonly model: string
+	/** The EXECUTED reference harness that `include`s the model. */
+	readonly reference: string
+	/** The file name the reference `include`s (the model copy in the work dir). */
+	readonly referenceInclude: string
+	/** The incumbent test suite that executes the PRODUCTION side. */
+	readonly productionSuite: string
+	/** The single test identity that performs the case-by-case comparison. */
+	readonly productionTest: string
+	/** Exact expected case population. */
+	readonly cases: number
+	/** Exact comma-separated field count of the output half of a row. */
+	readonly outputFields: number
+	/** The output field value that authorizes a completion commit. */
+	readonly completionEligibleValue: string
+	/** The output field value that withholds it. */
+	readonly completionBlockedValue: string
+	/** The minimum Dafny MAJOR version the reference is qualified against. */
+	readonly dafnyMajor: number
+	/** The production sources whose identity the receipt binds. */
+	readonly productionSources: readonly string[]
+	/**
+	 * The DM01–DM03 containment controls (plus the identity / cardinality
+	 * contracts they depend on). Each must verify ON ITS OWN, so an unrelated
+	 * verified declaration cannot satisfy the control.
+	 */
+	readonly controls: readonly string[]
+	/**
+	 * The DECISION MUTATION controls (DM01–DM03). Each committed fixture carries
+	 * the EXACT frozen contract of `lemma` and alters ONE transition; the gate
+	 * requires a RECOGNIZED postcondition failure located INSIDE that lemma. A
+	 * control that verifies — or that fails somewhere else — does not settle.
+	 */
+	readonly decisionControls: ReadonlyArray<{
+		readonly id: string
+		readonly file: string
+		readonly lemma: string
+		readonly protectedProperty: string
+	}>
+	/** The exact case identities, constructed from the frozen domain ONLY. */
+	readonly expectedKeys: () => readonly string[]
+}
+
+export const CORRESPONDENCE: CorrespondenceSpec = {
+	id: "vtk05.containment-authority",
+	model: "tools/formal-verification/verification/vtk05.background-delivery-authority.dfy",
+	reference: "tools/formal-verification/verification/harness_vtk05_correspondence.dfy",
+	referenceInclude: "vtk05.background-delivery-authority.dfy",
+	productionSuite: "src/sdk/__tests__/containment-authority-integration.vtk05c4.test.ts",
+	productionTest: "C4-W5-A",
+	// 2 pgid recordings x 3 recovery evidence claims x 2 observation states.
+	cases: 12,
+	// containment, observation, verdict, completion, retirement cardinality.
+	outputFields: 5,
+	completionEligibleValue: "eligible",
+	completionBlockedValue: "blocked",
+	dafnyMajor: 4,
+	productionSources: [
+		"apps/vscode/src/sdk/background-notify-coordinator.ts",
+		"apps/vscode/src/sdk/command-job-manager.ts",
+		"apps/vscode/src/sdk/SdkController.ts",
+		"apps/vscode/src/sdk/sdk-session-event-coordinator.ts",
+	],
+	controls: [
+		// DM01 — observation settlement does not erase containment.
+		"ObservationSettlementPreservesContainment",
+		"ObservationSettlementAloneIsNotCompletion",
+		// DM02 — only matching evidence of the ORIGINAL owned pgid retires.
+		"MatchingRecoveryResolves",
+		"StaleRecoveryIsRejected",
+		"InsufficientEvidenceIsRejected",
+		"DuplicateRecoveryIsNoop",
+		// Identity conservation and effect cardinality.
+		"ResolvedRequiresMatchingIdentity",
+		// DM03 — completion ignores no unresolved containment.
+		"CompletionRequiresResolvedContainment",
+	],
+	decisionControls: [
+		{
+			id: "DM01-SETTLEMENT-ERASES-CONTAINMENT",
+			file: "tools/formal-verification/verification/mutants/dm01.settlement_erases_containment.dfy",
+			lemma: "ObservationSettlementPreservesContainment",
+			protectedProperty: "DM01 — observation settlement must not erase the containment requirement",
+		},
+		{
+			id: "DM02-STALE-EVIDENCE-RESOLVES",
+			file: "tools/formal-verification/verification/mutants/dm02.stale_evidence_resolves.dfy",
+			lemma: "StaleRecoveryIsRejected",
+			protectedProperty: "DM02 — evidence for a different process group must not retire the requirement",
+		},
+		{
+			id: "DM03-COMPLETION-IGNORES-CONTAINMENT",
+			file: "tools/formal-verification/verification/mutants/dm03.completion_ignores_containment.dfy",
+			lemma: "CompletionRequiresResolvedContainment",
+			protectedProperty: "DM03 — completion must not ignore an unresolved containment requirement",
+		},
+	],
+	expectedKeys: vtk05CorrespondenceCaseKeys,
+}
 
 /** Executable PRODUCTION-ADAPTER normalization mutation campaign (W7). */
 export const NORMALIZATION_DRIVER = "tools/formal-verification/verification/vtk03.normalization-mutants.ts"

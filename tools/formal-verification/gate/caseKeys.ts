@@ -118,3 +118,35 @@ export function editorAutoApprovalCaseKeys(): readonly string[] {
 	return keys
 }
 
+/**
+ * ACT-CLINEMM-VTK-05-C4-CONTINUATION-03 — the CONTAINMENT-AUTHORITY finite
+ * domain, constructed from the frozen domain definition ONLY.
+ *
+ *   pgid recording       2   (`recorded` at 4242 | `absent` = the `pgid_unset`
+ *                             verdict, where no process identity is recordable)
+ *   recovery evidence    3   (names no pgid (-1) | the recorded 4242 | a
+ *                             different 4243)
+ *   observation settled  2   (outstanding | settled)
+ *                         = 12 admissible cases
+ *
+ * `-1` is the evidence's NAMED PGID as an int, exactly as
+ * `EvidencePgid`/`EvidenceOf` in the committed model print it: two claims of the
+ * same class (matching vs stale) must not share a case key.
+ *
+ * This is NOT read from either execution stream: substituting one case identity
+ * identically in both streams keeps the row count and the output agreement
+ * intact and is detectable only because these identities are built here,
+ * independently, from the closed domain.
+ */
+export const VTK05_PGID_RECORDINGS: readonly string[] = ["recorded", "absent"]
+/** The named PGIDs the recovery evidence can carry (`-1` = names none). */
+export const VTK05_EVIDENCE_PGIDS: readonly number[] = [-1, 4242, 4243]
+
+export function vtk05CorrespondenceCaseKeys(): readonly string[] {
+	const keys: string[] = []
+	for (const recording of VTK05_PGID_RECORDINGS)
+		for (const evidencePgid of VTK05_EVIDENCE_PGIDS)
+			for (const settle of BOOLS) keys.push(`${recording},${evidencePgid},${settle}`)
+	return keys
+}
+

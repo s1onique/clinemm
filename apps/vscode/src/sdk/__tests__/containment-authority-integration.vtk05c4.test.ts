@@ -53,7 +53,7 @@
  */
 
 import { execFileSync } from "node:child_process"
-import { existsSync } from "node:fs"
+import { existsSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { type CoreSessionEvent } from "@cline/core"
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
@@ -87,6 +87,35 @@ vi.mock("@/core/storage/StateManager", () => ({
 const SESSION = "session-vtk05c4"
 const TASK = "task-vtk05c4"
 const PGID = 4242
+
+/**
+ * ACT-CLINEMM-VTK-05-C4-CONTINUATION-03 — ORDINARY DEVELOPMENT versus EXPLICIT
+ * FORMAL QUALIFICATION.
+ *
+ * ORDINARY DEVELOPMENT (`VTK_QUALIFICATION` unset): Dafny is optional. The
+ * formal toolchain is deliberately NOT a prerequisite for building or releasing
+ * ClineMM, so the executed-correspondence block SKIPS explicitly when the
+ * toolchain is absent.
+ *
+ * EXPLICIT FORMAL QUALIFICATION (`VTK_QUALIFICATION=1`, set by the incumbent
+ * gate at `tools/formal-verification/gate/vtk-qualify.ts`): every missing
+ * prerequisite is a FAILURE. A missing toolchain, a reference compilation
+ * failure, an execution failure or a timeout is asserted against — never
+ * skipped — and the observed case stream is emitted for the gate to compare.
+ */
+const QUALIFICATION_MODE = process.env.VTK_QUALIFICATION === "1"
+const CORRESPONDENCE_OUT = process.env.VTK_CORRESPONDENCE_OUT
+
+/**
+ * Emit the OBSERVED correspondence stream (`inputs|outputs` per case) for the
+ * qualification gate. It is written BEFORE any assertion, so a genuine
+ * production defect is visible to the gate as a MISMATCH rather than as an
+ * unexecuted differential.
+ */
+function emitObservedCorrespondence(rows: ReadonlyArray<{ key: string; outputs: string }>): void {
+	if (!CORRESPONDENCE_OUT) return
+	writeFileSync(CORRESPONDENCE_OUT, `${rows.map((r) => `${r.key}|${r.outputs}`).join("\n")}\n`, "utf8")
+}
 
 // The Seatbelt sandbox is secure-by-default on darwin; the scripted
 // supervisor stand-in cannot run under `sandbox-exec`, so the classic
@@ -186,8 +215,16 @@ function scriptedProbe(
 	}
 }
 
+/**
+ * The sentinel for "this supervisor exposed NO numeric process group".
+ *
+ * A DEFAULT PARAMETER of `undefined` would be replaced by the default value, so
+ * absence is modelled explicitly rather than by passing `undefined`.
+ */
+const PGID_ABSENT = "absent" as const
+
 /** The in-process supervisor stand-in (the real `SupervisableShellProcess` shape). */
-function standInSupervisor(): (config: { command: string }) => unknown {
+function standInSupervisor(pgid: number | typeof PGID_ABSENT = PGID): (config: { command: string }) => unknown {
 	return (config: { command: string }) => {
 		let resolveExit: (r: { exitCode: number | null; signal: NodeJS.Signals | null }) => void = () => {}
 		const exit = new Promise<{ exitCode: number | null; signal: NodeJS.Signals | null }>((r) => {
@@ -197,7 +234,10 @@ function standInSupervisor(): (config: { command: string }) => unknown {
 		const emptySnapshot = () => ({ text: "", totalChars: 0, dropped: false })
 		return {
 			pid: 9999,
-			pgid: PGID,
+			// ACT-CLINEMM-VTK-05-C4-C3 — `undefined` models a supervisor that
+			// exposed NO numeric process group, which is the PRODUCER contract for
+			// the `pgid_unset` containment verdict (`readPgidFromSupervisor`).
+			pgid: pgid === PGID_ABSENT ? undefined : pgid,
 			exit,
 			killTree: async () => {},
 			terminateTree: async () => ({ treeTerminated: true, escalated: false, epermDetected: false }),
@@ -263,6 +303,13 @@ function spyResolveContainment(bcb: BackgroundNotifyCoordinator): {
 interface HarnessOverrides {
 	readonly probe?: (pgid: number) => ProbeResult
 	readonly policy?: { readonly maxAttempts: number; readonly horizonMs: number; readonly intervalMs: number }
+	/**
+	 * ACT-CLINEMM-VTK-05-C4-C3 — the SUPERVISOR FACTORY. The default stand-in
+	 * exposes a numeric process group; the `pgid_unset` witness needs a producer
+	 * that exposes NONE, so the REAL manager's `pgid_unset` contract can be
+	 * exercised instead of a hand-built consumer label.
+	 */
+	readonly spawn?: (config: { command: string }) => unknown
 }
 
 interface WitnessHarness {
@@ -296,7 +343,7 @@ function makeHarness(script: ProbeScript, overrides?: HarnessOverrides): Witness
 		// Deterministic bounded reconciliation schedule: the tick is
 		// awaited by EVENT IDENTITY below, never by a fixed sleep.
 		containmentReconciliation: overrides?.policy ?? { maxAttempts: 4, horizonMs: 5_000, intervalMs: 5 },
-		spawnFactory: standInSupervisor() as never,
+		spawnFactory: (overrides?.spawn ?? standInSupervisor()) as never,
 	})
 	return { bcb, controller, events, manager }
 }
@@ -781,29 +828,43 @@ async function terminalizeJob(
  * The LATER authoritative recovery, driven through BOTH real seams: the
  * receipt consumer (which calls `resolveContainmentRequirement`) and the
  * controller publication (which rewrites the projection).
+ *
+ * ONE PAYLOAD, TWO SEAMS (VTK-05-C4-C3). The recovery fields the two seams
+ * compare are taken from the SAME event object, so a discrepancy between the
+ * receipt's verdict and the publication's decision can only come from
+ * production, never from two independently written literals in this harness.
  */
-async function recoverContainment(h: CompletionHarness, jobId: string): Promise<void> {
-	const receipt = recordTerminalReceiptFromLifecycle(h.bcb, {
-		event: "command_job_containment_reconciled",
+const RECOVERY_COORDINATES = {
+	event: "command_job_containment_reconciled" as const,
+	containmentFailed: "substrate_alive" as const,
+	jobState: "exited" as const,
+}
+
+async function recoverContainment(
+	h: CompletionHarness,
+	jobId: string,
+	recovery: { readonly ownerSessionId?: string; readonly pgid?: number } = { ownerSessionId: SESSION, pgid: PGID },
+): Promise<void> {
+	const event = {
+		...RECOVERY_COORDINATES,
 		jobId,
-		ownerSessionId: SESSION,
-		ownerTaskId: TASK,
-		pgid: PGID,
-		containmentFailed: "substrate_alive",
-		jobState: "exited",
-	})
+		ownerSessionId: recovery.ownerSessionId,
+		ownerTaskId: undefined,
+		...(recovery.pgid === undefined ? {} : { pgid: recovery.pgid }),
+	}
+	const receipt = recordTerminalReceiptFromLifecycle(h.bcb, event)
 	publishReconciliation(
 		h.controller,
 		{
-			event: "command_job_containment_reconciled",
-			jobId,
-			ownerSessionId: SESSION,
-			pgid: PGID,
+			event: event.event,
+			jobId: event.jobId,
+			ownerSessionId: event.ownerSessionId,
+			pgid: recovery.pgid === undefined ? PGID : recovery.pgid,
 			reconciledState: "exited",
-			containmentFailed: "substrate_alive",
+			containmentFailed: event.containmentFailed,
 			osErrorCode: "ESRCH",
 			attempt: 1,
-			jobState: "exited",
+			jobState: event.jobState,
 			tsMs: Date.now(),
 			activeCommandJobs: 0,
 		},
@@ -1249,6 +1310,191 @@ describe("VTK-05-C4 W4 — rejected recovery is non-publishing and non-completin
  * absent. The skip is explicit, never a silent pass — the acceptance evidence
  * for this ACT is the executed run recorded against the exact subject.
  */
+/**
+ * VTK-05-C4-C2/C3 — THE CONTAINMENT COMPOSITION BOUNDARY.
+ *
+ * The committed matrix (I01–I04) and the correspondence domain each contain ONE
+ * job. The boundary this block closes is the COMPOSITION one: a REAL owner with
+ * TWO independent containment requirements, driven through the REAL receipt
+ * seam, the REAL controller publication and the REAL deferred-completion
+ * barrier. Every read is production state; no local predicate is copied.
+ */
+describe("VTK-05-C4 C2 — containment composition over two independent jobs", () => {
+	const JOB_A = "job-vtk05c4-compose-a"
+	const JOB_B = "job-vtk05c4-compose-b"
+
+	async function waitForProjection(h: CompletionHarness, jobId: string, expected: string): Promise<string | undefined> {
+		const deadline = Date.now() + 2_000
+		for (;;) {
+			const actual = h.controller.backgroundCommandJobStates[jobId]
+			if (actual === expected) return actual
+			if (Date.now() > deadline) return actual
+			await new Promise((r) => setTimeout(r, 2))
+		}
+	}
+
+	/**
+	 * BOTH jobs are held by the deferred completion marker, terminalize as
+	 * `containment_failed`, and have their OBSERVATION settled — so containment is
+	 * the ONLY remaining gate for EITHER of them.
+	 */
+	async function twoJobArm(recover: "none" | "a" | "both"): Promise<CompletionHarness> {
+		const h = makeCompletionHarness()
+		h.runningJobs.add(JOB_A)
+		h.runningJobs.add(JOB_B)
+		await emitSubmitAndExit(h)
+		h.runningJobs.delete(JOB_A)
+		h.runningJobs.delete(JOB_B)
+		expect(h.completionCommits()).toBe(0)
+		await terminalizeJob(h, JOB_A, { containmentFailed: true, observationSettled: true })
+		await terminalizeJob(h, JOB_B, { containmentFailed: true, observationSettled: true })
+		expect(h.bcb.unconsumedTerminalCountForOwner(SESSION, TASK)).toBe(0)
+		expect(h.bcb.terminalDispositionFor(JOB_A)?.kind).toBe("containment_failed")
+		expect(h.bcb.terminalDispositionFor(JOB_B)?.kind).toBe("containment_failed")
+		if (recover === "a" || recover === "both") await recoverContainment(h, JOB_A)
+		if (recover === "both") await recoverContainment(h, JOB_B)
+		await h.coordinator.reevaluateDeferredCompletionBarrier()
+		return h
+	}
+
+	it("C4-C2-A: recovering ONE of two unresolved requirements cannot permit completion", async () => {
+		const h = await twoJobArm("a")
+		// The recovered job is retired AND republished...
+		expect(h.bcb.terminalDispositionFor(JOB_A)).toBeUndefined()
+		expect(await waitForProjection(h, JOB_A, "exited")).toBe("exited")
+		// ...while the SECOND job keeps ITS OWN unresolved requirement, so the
+		// production barrier must not commit the held completion.
+		expect(h.bcb.terminalDispositionFor(JOB_B)?.kind).toBe("containment_failed")
+		expect(h.controller.backgroundCommandJobStates[JOB_B]).toBe("containment_failed")
+		expect(h.controller.reconciledBackgroundCommandJobs.has(JOB_B)).toBe(false)
+		expect(h.completionCommits()).toBe(0)
+	})
+
+	it("C4-C2-B: recovering BOTH after observation settlement permits legitimate completion", async () => {
+		const h = await twoJobArm("both")
+		expect(h.bcb.terminalDispositionFor(JOB_A)).toBeUndefined()
+		expect(h.bcb.terminalDispositionFor(JOB_B)).toBeUndefined()
+		expect(await waitForProjection(h, JOB_A, "exited")).toBe("exited")
+		expect(await waitForProjection(h, JOB_B, "exited")).toBe("exited")
+		// EXACT completed-phase commitment cardinality: the production barrier
+		// commits the held completion ONCE — not zero times, and not once per job.
+		expect(h.completionCommits()).toBe(1)
+	})
+})
+
+/**
+ * VTK-05-C4-C3 — THE ACTUAL PRODUCER CONTRACTS.
+ *
+ * These two witnesses close the gaps the committed suite could only approximate:
+ * the `pgid_unset` verdict is produced by the REAL manager (a supervisor that
+ * exposes no numeric process group), not injected as a label into the consumer;
+ * and the TASK-ownership case is exercised where the retained requirement
+ * genuinely carries a task identity.
+ */
+describe("VTK-05-C4 C3 — producer contracts for pgid_unset and task ownership", () => {
+	it("C4-C3-A: the REAL producer's `pgid_unset` retains a requirement with no recorded PGID", async () => {
+		const harness = makeHarness({ initial: "alive", later: "alive" }, { spawn: standInSupervisor(PGID_ABSENT) })
+		const resolveCalls = spyResolveContainment(harness.bcb)
+		const { jobId, terminalState } = await startAndSettle(harness, "echo vtk05c4-pgid-unset")
+		expect(terminalState).toBe("containment_failed")
+
+		// THE PRODUCER CONTRACT: no numeric process group was resolvable, so the
+		// verdict is `pgid_unset` and the event carries NO `pgid` at all.
+		const event = await waitForEvent(harness, (e) => e.event === "command_job_containment_failed" && e.jobId === jobId)
+		expect((event as { containmentFailed?: string }).containmentFailed).toBe("pgid_unset")
+		expect((event as { pgid?: number }).pgid).toBeUndefined()
+
+		// The requirement EXISTS and BLOCKS; only the process identity is absent.
+		const disposition = harness.bcb.terminalDispositionFor(jobId)
+		expect(disposition?.kind).toBe("containment_failed")
+		expect(disposition?.kind === "containment_failed" ? disposition.containmentFailed : undefined).toBe("pgid_unset")
+		expect(disposition?.kind === "containment_failed" ? disposition.pgid : "recorded").toBeUndefined()
+		expect(unresolvedContainment(harness.bcb, [jobId])).toEqual([jobId])
+
+		// `pgid_unset` is NOT reconcilable: the manager registers NO bounded
+		// reconciliation for a malformed process identity, so the producer never
+		// emits an authoritative recovery for this job.
+		await new Promise((r) => setTimeout(r, 60))
+		expect(harness.events.some((e) => e.event === "command_job_containment_reconciled")).toBe(false)
+		await harness.manager.dispose("vtk05c4_test_dispose")
+		expect(unresolvedContainment(harness.bcb, [jobId])).toEqual([jobId])
+
+		// ONE-SIDED CONSERVATION: with no recorded identity to conserve, the
+		// PRODUCTION authority still retires the requirement. The recovery CLAIM is
+		// this test's (the producer never makes one); the AUTHORITY is production's.
+		recordTerminalReceiptFromLifecycle(harness.bcb, {
+			...RECOVERY_COORDINATES,
+			jobId,
+			ownerSessionId: SESSION,
+			ownerTaskId: undefined,
+			pgid: PGID,
+		})
+		expect(resolveCalls.calls).toHaveLength(1)
+		expect(resolveCalls.calls[0]!.result).toEqual({ kind: "resolved", jobId })
+		expect(harness.bcb.terminalDispositionFor(jobId)).toBeUndefined()
+	})
+
+	it("C4-C3-B: a task-owned requirement resolves on the real recovery contract and refuses a conflict", async () => {
+		const harness = makeHarness({ initial: "alive", later: "alive" })
+		const resolveCalls = spyResolveContainment(harness.bcb)
+		const jobId = "job-vtk05c4-task-owned"
+
+		// RETENTION WITH TASK OWNERSHIP, through the production receipt seam (the
+		// terminal events the host records carry `ownerTaskId`).
+		recordTerminalReceiptFromLifecycle(harness.bcb, {
+			event: "command_job_containment_failed",
+			jobId,
+			ownerSessionId: SESSION,
+			ownerTaskId: TASK,
+			jobState: "containment_failed",
+			containmentFailed: "substrate_alive",
+			pgid: PGID,
+		})
+		const owned = harness.bcb.terminalDispositionFor(jobId)
+		expect(owned?.kind).toBe("containment_failed")
+		// The retained requirement REALLY has task ownership.
+		expect(owned?.kind === "containment_failed" ? owned.taskId : "unset").toBe(TASK)
+
+		// MISSING TASK IDENTITY on the recovery, where the retained requirement HAS
+		// task ownership. This is the ACTUAL producer contract: the manager's
+		// `command_job_containment_reconciled` event carries the launch-time session
+		// identity and the ORIGINAL owned PGID, and NO task identity. An absent task
+		// is therefore TRUSTED-EQUIVALENT (not a conflict) — otherwise no real
+		// recovery could ever retire a task-owned requirement.
+		recordTerminalReceiptFromLifecycle(harness.bcb, {
+			...RECOVERY_COORDINATES,
+			jobId,
+			ownerSessionId: SESSION,
+			ownerTaskId: undefined,
+			pgid: PGID,
+		})
+		expect(resolveCalls.calls[0]!.result).toEqual({ kind: "resolved", jobId })
+		expect(harness.bcb.terminalDispositionFor(jobId)).toBeUndefined()
+
+		// A CONFLICTING task identity is still refused: the requirement is
+		// re-retained with task ownership and a recovery naming a DIFFERENT task
+		// cannot release it.
+		recordTerminalReceiptFromLifecycle(harness.bcb, {
+			event: "command_job_containment_failed",
+			jobId,
+			ownerSessionId: SESSION,
+			ownerTaskId: TASK,
+			jobState: "containment_failed",
+			containmentFailed: "substrate_alive",
+			pgid: PGID,
+		})
+		recordTerminalReceiptFromLifecycle(harness.bcb, {
+			...RECOVERY_COORDINATES,
+			jobId,
+			ownerSessionId: SESSION,
+			ownerTaskId: "task-vtk05c4-conflicting",
+			pgid: PGID,
+		})
+		expect(resolveCalls.calls[1]!.result).toEqual({ kind: "owner_mismatch", jobId, recordedSessionId: SESSION })
+		expect(harness.bcb.terminalDispositionFor(jobId)?.kind).toBe("containment_failed")
+	})
+})
+
 const DAFNY_HARNESS_RELATIVE = "tools/formal-verification/verification/harness_vtk05_correspondence.dfy"
 
 function findRepoRoot(): string | undefined {
@@ -1288,12 +1534,24 @@ const DAFNY_REFERENCE_LINES = executedDafnyReference()
  * RUN ONE CORRESPONDENCE CASE THROUGH PRODUCTION and report the SAME five
  * observables the reference prints. No local re-implementation: every state
  * read and every decision is production's.
+ *
+ * TWO EVIDENCE CLASSES (VTK-05-C4-C3), kept distinct:
+ *
+ *   OBSERVED          containment state, observation state, the authority's
+ *                     verdict and the ACTUAL completed-phase commit COUNT —
+ *                     each read from production state.
+ *   LOGICAL_DECISION  the retirement cardinality. It is DERIVED from the
+ *                     authority's own verdict (`resolved` ⇒ exactly one
+ *                     retirement effect), because the coordinator does not
+ *                     expose a per-job retirement ledger. It is therefore a
+ *                     logical-decision observation, NOT an independently
+ *                     measured count, and it is never presented as one.
  */
 async function productionCorrespondenceCase(
 	recording: "recorded" | "absent",
 	evidencePgid: number,
 	settle: boolean,
-): Promise<{ key: string; outputs: string }> {
+): Promise<{ key: string; outputs: string; commitCount: number }> {
 	const h = makeCompletionHarness()
 	const jobId = "job-vtk05c4-correspondence"
 	// The deferred completion marker is held while the job runs (the production
@@ -1332,40 +1590,27 @@ async function productionCorrespondenceCase(
 	// (3) OPTIONALLY settle the observation obligation.
 	if (settle) h.bcb.consumeNonNotifyTerminalObservation({ jobId, sessionId: SESSION, taskId: TASK })
 
-	// (4) ONE recovery claim, through BOTH production seams.
-	const receipt = recordTerminalReceiptFromLifecycle(
-		h.bcb,
-		evidencePgid === -1
-			? {
-					event: "command_job_containment_reconciled",
-					jobId,
-					ownerSessionId: SESSION,
-					ownerTaskId: undefined,
-					containmentFailed: "substrate_alive",
-					jobState: "exited",
-				}
-			: {
-					event: "command_job_containment_reconciled",
-					jobId,
-					ownerSessionId: SESSION,
-					ownerTaskId: undefined,
-					pgid: evidencePgid,
-					containmentFailed: "substrate_alive",
-					jobState: "exited",
-				},
-	)
+	// (4) ONE recovery claim, through BOTH production seams with ONE payload.
+	const recoveryEvent = {
+		...RECOVERY_COORDINATES,
+		jobId,
+		ownerSessionId: SESSION,
+		ownerTaskId: undefined,
+		...(evidencePgid === -1 ? {} : { pgid: evidencePgid }),
+	}
+	const receipt = recordTerminalReceiptFromLifecycle(h.bcb, recoveryEvent)
 	publishReconciliation(
 		h.controller,
 		{
-			event: "command_job_containment_reconciled",
-			jobId,
-			ownerSessionId: SESSION,
+			event: recoveryEvent.event,
+			jobId: recoveryEvent.jobId,
+			ownerSessionId: recoveryEvent.ownerSessionId,
 			pgid: evidencePgid === -1 ? PGID : evidencePgid,
 			reconciledState: "exited",
-			containmentFailed: "substrate_alive",
+			containmentFailed: recoveryEvent.containmentFailed,
 			osErrorCode: "ESRCH",
 			attempt: 1,
-			jobState: "exited",
+			jobState: recoveryEvent.jobState,
 			tsMs: Date.now(),
 			activeCommandJobs: 0,
 		},
@@ -1381,23 +1626,33 @@ async function productionCorrespondenceCase(
 
 	const containment = h.bcb.terminalDispositionFor(jobId)?.kind === "containment_failed" ? "unresolved" : "resolved"
 	const observation = h.bcb.unconsumedTerminalCountForOwner(SESSION, TASK) === 0 ? "settled" : "outstanding"
-	// EFFECT CARDINALITY: the authority's own verdict is the retirement event.
+	// LOGICAL DECISION EVIDENCE: derived from the authority's own verdict.
 	const retirements = verdict === "resolved" ? 1 : 0
 
-	// (5) the ACTUAL completion authority decides.
+	// (5) the ACTUAL completion authority decides; the EXACT commit count is read.
 	await h.coordinator.reevaluateDeferredCompletionBarrier()
-	const completion = h.completionCommits() > 0 ? "eligible" : "blocked"
+	const commitCount = h.completionCommits()
+	const completion = commitCount > 0 ? "eligible" : "blocked"
 
 	return {
 		key: `${recording},${evidencePgid},${settle}`,
 		outputs: `${containment},${observation},${verdict},${completion},${retirements}`,
+		commitCount,
 	}
 }
 
-describe.skipIf(DAFNY_REFERENCE_LINES === undefined)(
+describe.skipIf(DAFNY_REFERENCE_LINES === undefined && !QUALIFICATION_MODE)(
 	"VTK-05-C4 W5 — executed production correspondence against the verified Dafny reference",
 	() => {
 		it("C4-W5-A: production authority states and decisions correspond case-by-case (I01–I04 domain)", async () => {
+			// FAIL CLOSED IN QUALIFICATION MODE: a missing toolchain, a reference
+			// compilation failure, an execution failure or a timeout is NEVER a skip.
+			if (QUALIFICATION_MODE) {
+				expect(
+					DAFNY_REFERENCE_LINES,
+					"the executed Dafny reference MUST run under formal qualification (a skip is not evidence)",
+				).toBeDefined()
+			}
 			const lines = DAFNY_REFERENCE_LINES ?? []
 			const reference = new Map<string, string>()
 			for (const line of lines) {
@@ -1407,7 +1662,7 @@ describe.skipIf(DAFNY_REFERENCE_LINES === undefined)(
 			}
 			expect(reference.size).toBe(12)
 
-			const observed: Array<{ key: string; outputs: string }> = []
+			const observed: Array<{ key: string; outputs: string; commitCount: number }> = []
 			const mismatches: string[] = []
 			for (const recording of ["recorded", "absent"] as const) {
 				for (const evidencePgid of [-1, PGID, PGID + 1]) {
@@ -1417,12 +1672,29 @@ describe.skipIf(DAFNY_REFERENCE_LINES === undefined)(
 						const expected = reference.get(result.key)
 						if (expected === undefined) {
 							mismatches.push(`${result.key}: no reference case`)
-						} else if (expected !== result.outputs) {
+							continue
+						}
+						if (expected !== result.outputs) {
 							mismatches.push(`${result.key}: reference=${expected} production=${result.outputs}`)
+							continue
+						}
+						// EXACT COMPLETED-PHASE COMMITMENT CARDINALITY, per case: the
+						// reference's completion decision is compared against the ACTUAL
+						// number of `setTurnPhase("completed", …)` commitments the
+						// production barrier performed — 0 or 1, never a Boolean.
+						const expectedCommits = expected.split(",")[3] === "eligible" ? 1 : 0
+						if (result.commitCount !== expectedCommits) {
+							mismatches.push(
+								`${result.key}: commitment cardinality reference=${expectedCommits} production=${result.commitCount}`,
+							)
 						}
 					}
 				}
 			}
+
+			// The OBSERVED stream is emitted for the qualification gate BEFORE the
+			// assertions, so a defect surfaces as a MISMATCH, never as silence.
+			emitObservedCorrespondence(observed)
 
 			// EXECUTED CORRESPONDENCE: every case compared, no mismatch retained.
 			expect(observed).toHaveLength(12)
