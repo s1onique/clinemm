@@ -1130,6 +1130,22 @@ interface DeferredCompletionBarrier {
 	readonly reason?: DeferredCompletionBarrierReason
 }
 
+/**
+ * ACT-CLINEMM-EAC-07-C1-CONTINUATION-03 (F09 / F01a): the IMMUTABLE identity of
+ * ONE completion proposal — the session, task, proposal id (the completion
+ * tool-call id) and completion episode it belongs to, captured together.
+ *
+ * Derived from the durable provenance payload so the two can never drift apart:
+ * the identity the coordinator carries is exactly the identity the recorder
+ * stores. Capturing it as ONE value (rather than re-deriving the session/task
+ * from whatever is ACTIVE when the write runs) is what makes a delayed record
+ * for proposal A unable to be attributed to proposal B.
+ */
+type CompletionProposalIdentity = Pick<
+	CompletionProvenance,
+	"sessionId" | "taskId" | "completionId" | "episodeEpoch"
+>
+
 export class SdkSessionEventCoordinator {
 	private readonly translateSessionEvent: (event: CoreSessionEvent, state: MessageTranslatorState) => TranslationResult
 	/**
@@ -1313,39 +1329,29 @@ export class SdkSessionEventCoordinator {
 	private pendingCompletionAuthorityRow: ClineMessage | undefined
 
 	/**
-	 * ACT-CLINEMM-EAC-07-C1-CONTINUATION-02 (W1): the ACTUAL completion tool-call
-	 * identity of the most recent completion proposal observed in the agent
-	 * stream, together with the episode epoch it was observed in.
+	 * ACT-CLINEMM-EAC-07-C1-CONTINUATION-03 (F09 / F01a): the IMMUTABLE identity
+	 * of the completion proposal currently eligible for an authority decision.
 	 *
-	 * WHY A TRACKED IDENTITY IS REQUIRED.
-	 *
-	 *   The provenance record must name the PROPOSAL's own identity — the
-	 *   completion tool-call id — because the historical reader attributes a
-	 *   hold/commit by IDENTITY, never by message position. The completion
-	 *   `content_end` event carries `toolCallId`, but the HOLD and COMMIT
-	 *   decisions fire on LATER events (`turn_complete` / `agent_turn_done`)
-	 *   that do not. The id is therefore captured at the `content_end` seam and
-	 *   held here until the authority decision consumes it.
-	 *
-	 * INVARIANT. `completionProposalId` is only ever set from a completion TOOL
-	 * call (`isCompletionTool`), never from `content_end`, report text, a tool
-	 * result or ordinary assistant-message termination. It is monotonic within
-	 * an epoch: a newer completion proposal replaces the older id, so a delayed
-	 * record for proposal A can never be attributed to proposal B.
+	 * The predecessor held the proposal id and its episode in two MUTABLE fields
+	 * and re-derived the session/task from the ACTIVE session at RECORD time, so
+	 * a record could in principle be attributed to whichever proposal happened to
+	 * be current when the write ran. The identity is therefore captured ONCE, at
+	 * the proposal's own `content_end` seam, as a single immutable value: the
+	 * session, task, proposal id and episode epoch travel together and are never
+	 * re-derived later.
 	 */
-	private completionProposalId: string | undefined
-	/** The episode epoch `completionProposalId` was observed in. */
-	private completionProposalEpoch: number | undefined
-
-	/**
-	 * Record the completion tool-call identity observed at the completion
-	 * `content_end` seam. Called ONLY when the tool is a completion tool.
-	 */
+	private completionProposalIdentity: CompletionProposalIdentity | undefined
 	private observeCompletionProposal(toolCallId: string | undefined): void {
 		if (!toolCallId) return
-		if (this.completionProposalId === toolCallId) return
-		this.completionProposalId = toolCallId
-		this.completionProposalEpoch = this.options.messageTranslatorState.getMinter().epoch
+		if (this.completionProposalIdentity?.completionId === toolCallId) return
+		const sessionId = this.options.sessions.getActiveSession()?.sessionId
+		if (!sessionId) return
+		this.completionProposalIdentity = {
+			sessionId,
+			taskId: this.options.getTask?.()?.taskId ?? sessionId,
+			completionId: toolCallId,
+			episodeEpoch: this.options.messageTranslatorState.getMinter().epoch,
+		}
 	}
 
 	/**
@@ -1368,14 +1374,15 @@ export class SdkSessionEventCoordinator {
 	private recordCompletionAuthorityProvenance(state: CompletionProvenance["state"], reason?: string): void {
 		const recorder = this.options.recordCompletionProvenance
 		if (!recorder) return
-		const sessionId = this.options.sessions.getActiveSession()?.sessionId
-		const completionId = this.completionProposalId
-		if (!sessionId || !completionId) return
+		// F09 / F01a: the identity was captured ONCE at the proposal's own
+		// `content_end` seam (see `observeCompletionProposal`). Nothing here is
+		// re-derived from the CURRENT session, task or episode, so a record can
+		// never be attributed to a different proposal that became current later.
+		const proposal = this.completionProposalIdentity
+		if (!proposal) return
+		const completionId = proposal.completionId
 		const provenance: CompletionProvenance = {
-			sessionId,
-			taskId: this.options.getTask?.()?.taskId ?? sessionId,
-			completionId,
-			episodeEpoch: this.completionProposalEpoch ?? this.options.messageTranslatorState.getMinter().epoch,
+			...proposal,
 			state,
 			...(reason !== undefined ? { reason } : {}),
 		}

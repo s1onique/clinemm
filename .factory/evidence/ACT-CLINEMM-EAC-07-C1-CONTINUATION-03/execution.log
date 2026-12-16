@@ -1,0 +1,243 @@
+### Q01-Q06: completion-authority-provenance.eac07c1.production-connection.test.ts
+Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+      at warnOnDeactivatedColors (internal:tty:33:24)
+      at getColorDepth (internal:tty:42:39)
+      at shouldColorize (internal:util/colors:14:109)
+      at refresh (internal:util/colors:18:31)
+      at internal:util/colors (internal:util/colors:24:16)
+      at internal:assert/assertion_error (internal:assert/assertion_error:2:187)
+      at loadAssertionError (node:assert:28:96)
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+      at warnOnDeactivatedColors (internal:tty:33:24)
+      at getColorDepth (internal:tty:42:39)
+      at shouldColorize (internal:util/colors:14:109)
+      at refresh (internal:util/colors:18:31)
+      at internal:util/colors (internal:util/colors:24:16)
+      at internal:assert/assertion_error (internal:assert/assertion_error:2:187)
+      at loadAssertionError (node:assert:28:96)
+
+stderr | src/sdk/__tests__/completion-authority-provenance.eac07c1.production-connection.test.ts > EAC-07-C1-CONT02 W1 — production coordinator invokes the provenance recorder > W1: Proposal A is recorded HELD and Proposal B is recorded COMMITTED, each with its own tool-call identity
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+[EAC-07-C1-CONT02-W1] {"recorded":[{"id":"tc_A","state":"held"},{"id":"tc_B","state":"committed"}],"commits":1}
+[EAC-07-C1-CONT03-Q01] {"authority_commits":1,"persist_calls":3,"live_cards":1,"persisted_provenance":[{"id":"tc_A","state":"held","key":"q01-connected\u0000q01-connected\u0000tc_A\u00000\u0000held\u00000"},{"id":"tc_B","state":"committed","key":"q01-connected\u0000q01-connected\u0000tc_B\u00000\u0000committed\u00000"}],"restored_cards":1,"restored_text":["Proposal B: the background results corroborate the recorded evidence and the led"],"messages_path_exists":true}
+[EAC-07-C1-CONT03-Q04] {"records_before_retry":0,"markers_before_retry":1,"cards_before_retry":0,"records_after_retry":["tc_q04_A:held"],"cards_after_retry":0}
+[EAC-07-C1-CONT03-Q05] {"persisted_messages":8,"live_messages":8,"stale_snapshot":5,"provenance":["tc_q05_A:held","tc_q05_B:committed"],"run_calls":0,"continue_calls":0}
+[EAC-07-C1-CONT03-Q06] {"control":{"decisions":["authorize:no_hold_reasons"],"commits":1,"phase":"completed","recorded":0},"subject":{"decisions":["authorize:no_hold_reasons"],"commits":1,"phase":"completed","recorded":2}}
+ ✓ src/sdk/__tests__/completion-authority-provenance.eac07c1.production-connection.test.ts (8 tests) 322ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  09:27:14
+   Duration  3.37s (transform 2.15s, setup 2.05s, import 932ms, tests 322ms, environment 0ms)
+
+### Q07: execution-authority-convergence02a.eac02a
+Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+      at warnOnDeactivatedColors (internal:tty:33:24)
+      at getColorDepth (internal:tty:42:39)
+      at shouldColorize (internal:util/colors:14:109)
+      at refresh (internal:util/colors:18:31)
+      at internal:util/colors (internal:util/colors:24:16)
+      at internal:assert/assertion_error (internal:assert/assertion_error:2:187)
+      at loadAssertionError (node:assert:28:96)
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+      at warnOnDeactivatedColors (internal:tty:33:24)
+      at getColorDepth (internal:tty:42:39)
+      at shouldColorize (internal:util/colors:14:109)
+      at refresh (internal:util/colors:18:31)
+      at internal:util/colors (internal:util/colors:24:16)
+      at internal:assert/assertion_error (internal:assert/assertion_error:2:187)
+      at loadAssertionError (node:assert:28:96)
+
+stderr | src/sdk/__tests__/execution-authority-convergence02a.eac02a.completion-publication-cardinality.test.ts > R01 — ordinary completion > R01: one attempt, one authorize → one completion row, one success card live and on reopen
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+[EAC-02A] R01 {"COMPLETION_ATTEMPTS":1,"HELD_COMPLETION_ATTEMPTS":0,"REJECTED_COMPLETION_ATTEMPTS":0,"AUTHORIZATION_DECISIONS":["authorize"],"AUTHORIZED_COMPLETION_EFFECTS":1,"TERMINAL_PHASE_COMMITS":["completed/session-event-turn-complete-completed"],"COMPLETION_MESSAGE_CREATIONS":1,"PERSISTED_COMPLETION_MESSAGES":1,"PUBLISHED_COMPLETION_MESSAGES":1,"RECEIVED_COMPLETION_MESSAGES":1,"COMMITTED_UI_MESSAGES":1,"RENDERED_SUCCESS_CARDS":1,"HYDRATED_SUCCESS_CARDS":1,"PUBLISHED_RUNTIME_CONTROLS":0,"phase":"completed","decisionReasons":["authorize:no_hold_reasons"],"persistedTs":[1]}
+[EAC-02A] R02 {"COMPLETION_ATTEMPTS":2,"HELD_COMPLETION_ATTEMPTS":1,"REJECTED_COMPLETION_ATTEMPTS":0,"AUTHORIZATION_DECISIONS":["hold","authorize"],"AUTHORIZED_COMPLETION_EFFECTS":1,"TERMINAL_PHASE_COMMITS":["completed/session-event-turn-complete-completed"],"COMPLETION_MESSAGE_CREATIONS":2,"PERSISTED_COMPLETION_MESSAGES":1,"PUBLISHED_COMPLETION_MESSAGES":2,"RECEIVED_COMPLETION_MESSAGES":1,"COMMITTED_UI_MESSAGES":1,"RENDERED_SUCCESS_CARDS":1,"HYDRATED_SUCCESS_CARDS":1,"PUBLISHED_RUNTIME_CONTROLS":0,"phase":"completed","liveRows":[{"ts":2,"marker":true,"text":"AUTHORIZED summary"}],"hydrated":[{"marker":false,"text":"HELD summary"},{"marker":true,"text":"AUTHORIZED summary"}]}
+[EAC-02A] R03 {"COMPLETION_ATTEMPTS":3,"HELD_COMPLETION_ATTEMPTS":2,"REJECTED_COMPLETION_ATTEMPTS":0,"AUTHORIZATION_DECISIONS":["hold","hold","authorize"],"AUTHORIZED_COMPLETION_EFFECTS":1,"TERMINAL_PHASE_COMMITS":["completed/session-event-turn-complete-completed"],"COMPLETION_MESSAGE_CREATIONS":3,"PERSISTED_COMPLETION_MESSAGES":1,"PUBLISHED_COMPLETION_MESSAGES":3,"RECEIVED_COMPLETION_MESSAGES":1,"COMMITTED_UI_MESSAGES":1,"RENDERED_SUCCESS_CARDS":1,"HYDRATED_SUCCESS_CARDS":1,"PUBLISHED_RUNTIME_CONTROLS":0,"phase":"completed","decisions":["hold","hold","authorize"],"liveRows":[{"ts":3,"marker":true,"text":"AUTHORIZED"}],"hydrated":[{"marker":false,"text":"HELD one"},{"marker":false,"text":"HELD two"},{"marker":true,"text":"AUTHORIZED"}]}
+[EAC-02A] R04 {"COMPLETION_ATTEMPTS":2,"HELD_COMPLETION_ATTEMPTS":1,"REJECTED_COMPLETION_ATTEMPTS":0,"AUTHORIZATION_DECISIONS":["hold","authorize"],"AUTHORIZED_COMPLETION_EFFECTS":1,"TERMINAL_PHASE_COMMITS":["completed/session-event-turn-complete-completed"],"COMPLETION_MESSAGE_CREATIONS":2,"PERSISTED_COMPLETION_MESSAGES":1,"PUBLISHED_COMPLETION_MESSAGES":2,"RECEIVED_COMPLETION_MESSAGES":1,"COMMITTED_UI_MESSAGES":1,"RENDERED_SUCCESS_CARDS":1,"HYDRATED_SUCCESS_CARDS":1,"PUBLISHED_RUNTIME_CONTROLS":0,"liveSuccessTexts":["AUTHORIZED"],"hydratedSuccessTexts":["AUTHORIZED"],"publishedRuntimeControls":0}
+[EAC-02A] R02-D {"COMPLETION_ATTEMPTS":2,"HELD_COMPLETION_ATTEMPTS":1,"REJECTED_COMPLETION_ATTEMPTS":0,"AUTHORIZATION_DECISIONS":["hold","authorize"],"AUTHORIZED_COMPLETION_EFFECTS":1,"TERMINAL_PHASE_COMMITS":["completed/session-event-turn-complete-completed"],"COMPLETION_MESSAGE_CREATIONS":2,"PERSISTED_COMPLETION_MESSAGES":1,"PUBLISHED_COMPLETION_MESSAGES":2,"RECEIVED_COMPLETION_MESSAGES":1,"COMMITTED_UI_MESSAGES":1,"RENDERED_SUCCESS_CARDS":1,"HYDRATED_SUCCESS_CARDS":1,"PUBLISHED_RUNTIME_CONTROLS":0,"liveSuccessTexts":["AUTHORIZED summary"],"hydratedSuccessTexts":["AUTHORIZED summary"]}
+[EAC-02A] R06 {"phase":"completed","source":"legacy","seq":93}
+ ✓ src/sdk/__tests__/execution-authority-convergence02a.eac02a.completion-publication-cardinality.test.ts (7 tests) 36ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  09:27:18
+   Duration  2.56s (transform 1.75s, setup 1.88s, import 584ms, tests 36ms, environment 0ms)
+
+### Q08: predecessor regression suites
+Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+      at warnOnDeactivatedColors (internal:tty:33:24)
+      at getColorDepth (internal:tty:42:39)
+      at shouldColorize (internal:util/colors:14:109)
+      at refresh (internal:util/colors:18:31)
+      at internal:util/colors (internal:util/colors:24:16)
+      at internal:assert/assertion_error (internal:assert/assertion_error:2:187)
+      at loadAssertionError (node:assert:28:96)
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+      at warnOnDeactivatedColors (internal:tty:33:24)
+      at getColorDepth (internal:tty:42:39)
+      at shouldColorize (internal:util/colors:14:109)
+      at refresh (internal:util/colors:18:31)
+      at internal:util/colors (internal:util/colors:24:16)
+      at internal:assert/assertion_error (internal:assert/assertion_error:2:187)
+      at loadAssertionError (node:assert:28:96)
+
+Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+      at warnOnDeactivatedColors (internal:tty:33:24)
+      at getColorDepth (internal:tty:42:39)
+      at shouldColorize (internal:util/colors:14:109)
+      at refresh (internal:util/colors:18:31)
+      at internal:util/colors (internal:util/colors:24:16)
+      at internal:assert/assertion_error (internal:assert/assertion_error:2:187)
+      at loadAssertionError (node:assert:28:96)
+
+Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+      at warnOnDeactivatedColors (internal:tty:33:24)
+      at getColorDepth (internal:tty:42:39)
+      at shouldColorize (internal:util/colors:14:109)
+      at refresh (internal:util/colors:18:31)
+      at internal:util/colors (internal:util/colors:24:16)
+      at internal:assert/assertion_error (internal:assert/assertion_error:2:187)
+      at loadAssertionError (node:assert:28:96)
+
+Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+      at warnOnDeactivatedColors (internal:tty:33:24)
+      at getColorDepth (internal:tty:42:39)
+      at shouldColorize (internal:util/colors:14:109)
+      at refresh (internal:util/colors:18:31)
+      at internal:util/colors (internal:util/colors:24:16)
+      at internal:assert/assertion_error (internal:assert/assertion_error:2:187)
+      at loadAssertionError (node:assert:28:96)
+
+Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+      at warnOnDeactivatedColors (internal:tty:33:24)
+      at getColorDepth (internal:tty:42:39)
+      at shouldColorize (internal:util/colors:14:109)
+      at refresh (internal:util/colors:18:31)
+      at internal:util/colors (internal:util/colors:24:16)
+      at internal:assert/assertion_error (internal:assert/assertion_error:2:187)
+      at loadAssertionError (node:assert:28:96)
+
+Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+      at warnOnDeactivatedColors (internal:tty:33:24)
+      at getColorDepth (internal:tty:42:39)
+      at shouldColorize (internal:util/colors:14:109)
+      at refresh (internal:util/colors:18:31)
+      at internal:util/colors (internal:util/colors:24:16)
+      at internal:assert/assertion_error (internal:assert/assertion_error:2:187)
+      at loadAssertionError (node:assert:28:96)
+
+Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+      at warnOnDeactivatedColors (internal:tty:33:24)
+      at getColorDepth (internal:tty:42:39)
+      at shouldColorize (internal:util/colors:14:109)
+      at refresh (internal:util/colors:18:31)
+      at internal:util/colors (internal:util/colors:24:16)
+      at internal:assert/assertion_error (internal:assert/assertion_error:2:187)
+      at loadAssertionError (node:assert:28:96)
+
+Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+      at warnOnDeactivatedColors (internal:tty:33:24)
+      at getColorDepth (internal:tty:42:39)
+      at shouldColorize (internal:util/colors:14:109)
+      at refresh (internal:util/colors:18:31)
+      at internal:util/colors (internal:util/colors:24:16)
+      at internal:assert/assertion_error (internal:assert/assertion_error:2:187)
+      at loadAssertionError (node:assert:28:96)
+
+Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+      at warnOnDeactivatedColors (internal:tty:33:24)
+      at getColorDepth (internal:tty:42:39)
+      at shouldColorize (internal:util/colors:14:109)
+      at refresh (internal:util/colors:18:31)
+      at internal:util/colors (internal:util/colors:24:16)
+      at internal:assert/assertion_error (internal:assert/assertion_error:2:187)
+      at loadAssertionError (node:assert:28:96)
+
+stderr | src/sdk/__tests__/deferred-completion-barrier-elm-settlement-and-dupes.dcbsd01.test.ts > DCBSD01 - SEAM08.2 first gate: settlement + duplicate-ID safety > DCBSD-01: a real-kernel consult resolves within the settlement guarantee
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/deferred-completion-barrier-elm-settlement-and-dupes.dcbsd01.test.ts > DCBSD01 - SEAM08.2 first gate: settlement + duplicate-ID safety > DCBSD-02: an explicit requestId is honored in the consult flow
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/deferred-completion-barrier-elm-settlement-and-dupes.dcbsd01.test.ts (8 tests) 170ms
+ ✓ src/sdk/message-translator.test.ts (189 tests) 46ms
+ ✓ src/sdk/__tests__/execution-authority-convergence03c.eac03c.historical-completion-compatibility.test.ts (23 tests) 17ms
+ ✓ src/sdk/sdk-task-history.test.ts (43 tests) 35ms
+stderr | src/sdk/__tests__/deferred-completion-barrier-elm-coordinator-qualification.dcbr01.test.ts > DCBR01 — real-coordinator E3.1 cutover qualification > P0 #1: real coordinator supersession > DCBR01-01: a stale `PermitEnqueue` (marker advanced to B/epoch=8) is REJECTED with `request_superseded`; no enqueue, no marker mutation, no dedupe mutation, no completion commit
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/deferred-completion-publication.bjcc07c1.connected.test.ts > BJCC-07-C1 W2 — deferred completion report publication > one logical task completion yields ONE authoritative visible completion report
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/execution-authority-convergence06.eac06.terminal-publication-conservation.test.ts > E01 — incident shape: held proposal then authorized completion > E01: two proposals, one authority commit, one authoritative terminal report live and after reopen
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+[BJCC-07-C1] W2 {"COMPLETION_SUBMISSIONS":2,"SCRIPTED_SUCCESSOR_DISPATCHES":1,"COMPLETION_MESSAGE_CREATIONS":2,"COMPLETION_MESSAGE_PUBLICATIONS":2,"VISIBLE_TERMINAL_REPORTS":1,"AUTHORITATIVE_COMPLETION_COMMITMENTS":1,"phase":"completed","decisionReasons":["authorize:no_hold_reasons"],"visibleTexts":["Report B (amended): the "],"successCardTs":[3],"rows":[{"ts":3,"partial":false,"marker":true,"text":"Report B (amen"}],"pendingPromptDisposition":"admitted"}
+[EAC-06] E01 {"COMPLETION_PROPOSALS":2,"AUTHORITY_DECISIONS":["authorize"],"AUTHORITY_COMMITS":1,"COMPLETION_PUBLICATIONS":2,"AUTHORITATIVE_VISIBLE_REPORTS":1,"HYDRATED_AUTHORITATIVE_REPORTS":1,"HYDRATED_FRAMED_REPORTS":1,"phase":"completed","decisionReasons":["authorize:no_hold_reasons"],"visibleCompletionRows":[{"ts":2,"marker":true,"text":"Report B (final co"}],"supersededConserved":true,"hydratedRows":[{"marker":false,"text":"Report A (terminal"},{"marker":true,"text":"Report B (final co"}],"measuredProviderRequests":"NOT_EXECUTED"}
+[BJCC-07-C1] W2-restored {"COMPLETION_SUBMISSIONS":2,"SCRIPTED_SUCCESSOR_DISPATCHES":1,"COMPLETION_MESSAGE_CREATIONS":2,"COMPLETION_MESSAGE_PUBLICATIONS":2,"VISIBLE_TERMINAL_REPORTS":1,"AUTHORITATIVE_COMPLETION_COMMITMENTS":1,"restoredAuthoritative":["Report B (amended)"],"restoredCompletionRows":[{"ts":2,"text":"Report A (prov"},{"ts":4,"marker":true,"text":"Report B (amen"}],"restoredTextsConserved":{"A":true,"B":true},"measuredProviderRequests":"NOT_EXECUTED"}
+ ✓ src/sdk/__tests__/deferred-completion-publication.bjcc07c1.connected.test.ts (1 test) 19ms
+[EAC-06] E02 {"COMPLETION_PROPOSALS":2,"AUTHORITY_DECISIONS":["authorize"],"AUTHORITY_COMMITS":1,"COMPLETION_PUBLICATIONS":2,"AUTHORITATIVE_VISIBLE_REPORTS":1,"HYDRATED_AUTHORITATIVE_REPORTS":1,"HYDRATED_FRAMED_REPORTS":1,"phase":"completed","decisionReasons":["authorize:no_hold_reasons"],"identicalText":true}
+[EAC-06] E03 {"COMPLETION_PROPOSALS":2,"AUTHORITY_DECISIONS":["authorize"],"AUTHORITY_COMMITS":1,"COMPLETION_PUBLICATIONS":2,"AUTHORITATIVE_VISIBLE_REPORTS":1,"HYDRATED_AUTHORITATIVE_REPORTS":1,"HYDRATED_FRAMED_REPORTS":1,"second":{"AUTHORITY_COMMITS":1,"AUTHORITATIVE_VISIBLE_REPORTS":1,"HYDRATED_AUTHORITATIVE_REPORTS":1}}
+ ✓ src/sdk/__tests__/execution-authority-convergence06.eac06.terminal-publication-conservation.test.ts (3 tests) 25ms
+ ✓ src/sdk/__tests__/completion-presentation-contract01.cpc01.test.ts (41 tests) 25ms
+ ✓ src/sdk/__tests__/deferred-completion-amplification01.dca01.test.ts (6 tests) 61ms
+ ✓ src/sdk/__tests__/deferred-completion-barrier-elm-coordinator-qualification.dcbr01.test.ts (15 tests) 5037ms
+       ✓ DCBR01-09: a custom invoke that NEVER resolves is settled by the public-boundary timer (the harness's enqueue completes within the 5s default)  5003ms
+
+ Test Files  9 passed (9)
+      Tests  329 passed (329)
+   Start at  09:27:21
+   Duration  9.01s (transform 19.52s, setup 26.10s, import 6.82s, tests 5.44s, environment 1ms)
+
+### Q08: CONT01 SDK writer acknowledgement algebra
+Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+      at warnOnDeactivatedColors (internal:tty:33:24)
+      at getColorDepth (internal:tty:42:39)
+      at shouldColorize (internal:util/colors:14:109)
+      at refresh (internal:util/colors:18:31)
+      at internal:util/colors (internal:util/colors:24:16)
+      at internal:assert/assertion_error (internal:assert/assertion_error:2:187)
+      at loadAssertionError (node:assert:28:96)
+
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/core
+
+Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+      at warnOnDeactivatedColors (internal:tty:33:24)
+      at getColorDepth (internal:tty:42:39)
+      at shouldColorize (internal:util/colors:14:109)
+      at refresh (internal:util/colors:18:31)
+      at internal:util/colors (internal:util/colors:24:16)
+      at internal:assert/assertion_error (internal:assert/assertion_error:2:187)
+      at loadAssertionError (node:assert:28:96)
+
+ ✓ src/runtime/host/local-runtime-host.completion-provenance.eac07c1.test.ts (3 tests) 285ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  09:27:30
+   Duration  2.94s (transform 2.02s, setup 0ms, import 2.60s, tests 285ms, environment 0ms)
+

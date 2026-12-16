@@ -38,7 +38,7 @@
 
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
-import type { CoreSessionEvent } from "@cline/core"
+import type { CompletionProvenance, CoreSessionEvent } from "@cline/core"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import {
 	applyMessage,
@@ -52,6 +52,7 @@ import {
 	resetElmAuthorityForTests,
 	setElmAuthorityProvider,
 } from "../completion-authority-elm-authority-runtime"
+import { buildCompletionProvenanceMessage } from "@cline/core"
 import { MessageIdMinter } from "../message-id-minter"
 import { MessageTranslatorState, sdkMessagesToClineMessages, translateSessionEvent } from "../message-translator"
 import { SdkSessionEventCoordinator, type SdkSessionEventCoordinatorOptions } from "../sdk-session-event-coordinator"
@@ -239,6 +240,20 @@ function makeHarness(opts: { sessionId?: string; taskId?: string } = {}): Harnes
 		}) as NonNullable<SdkSessionEventCoordinatorOptions["setTurnPhase"]>,
 		getTurnPhase: () => tracker.currentPhase,
 		translateSessionEvent,
+		// ACT-CLINEMM-EAC-07-C1-CONTINUATION-03 (Q07): THE PRODUCTION RECORDER
+		// CONNECTION.
+		//
+		// The coordinator observes the HOLD/COMMIT decision IT just made and the
+		// production record constructor makes that decision durable in the
+		// persisted transcript — which is exactly where production puts it
+		// (`LocalRuntimeHost.recordCompletionProvenance` appends the same record
+		// to the transcript it persists). Nothing here is hand-injected: the
+		// proposal identity and the authority state come from the REAL decision,
+		// and the record shape comes from the REAL production writer.
+		recordCompletionProvenance: (provenance: CompletionProvenance) => {
+			transcript.push(buildCompletionProvenanceMessage(provenance) as never)
+			return Promise.resolve({ kind: "persisted" as const })
+		},
 		getElmCompletionAuthorityDecision: (sid?: string) => {
 			const decision = getElmAuthorityCompletionDecision(sid ?? sessionId)
 			lastDecision = decision.kind
@@ -433,12 +448,18 @@ describe("R02 — held then authorized completion", () => {
 		// Exactly ONE authoritative completion effect.
 		expect(m.AUTHORIZED_COMPLETION_EFFECTS).toBe(1)
 		expect(m.RENDERED_SUCCESS_CARDS).toBe(1)
-		// CURRENT DEFECT (RED at this HEAD, PINNED — not approved): the HELD
-		// attempt is classified as an authoritative completion by the
-		// RESTORATION path, so the reopened history shows TWO success cards for
-		// ONE authorized effect. Live shows one.
-		expect(m.HYDRATED_SUCCESS_CARDS).toBe(2)
-		expect(m.HYDRATED_SUCCESS_CARDS).not.toBe(m.RENDERED_SUCCESS_CARDS)
+		// CORRECTED INVARIANT (ACT-CLINEMM-EAC-07-C1-CONTINUATION-03, Q07).
+		//
+		// ENTRY (RED, preserved in .factory/evidence/.../qualification.json):
+		// HYDRATED_SUCCESS_CARDS was 2, because a hold that dispatched no
+		// continuation left NO durable trace and the withheld attempt was
+		// restored as an authoritative completion.
+		//
+		// With the production recorder connected, the HOLD is durable and keyed
+		// by the proposal's own identity, so the restoration conserves the
+		// authority: A(e) = L(e) = H(e) = 1.
+		expect(m.HYDRATED_SUCCESS_CARDS).toBe(1)
+		expect(m.HYDRATED_SUCCESS_CARDS).toBe(m.RENDERED_SUCCESS_CARDS)
 		// The held attempt left no runtime-control marker in the persisted
 		// transcript, which is the classification input the restoration path
 		// reads (see R02-D for the isolated ablation).
@@ -480,11 +501,11 @@ describe("R03 — repeated completion attempts", () => {
 		expect(m.HELD_COMPLETION_ATTEMPTS).toBe(2)
 		// One authorized effect → one live success card.
 		expect(m.RENDERED_SUCCESS_CARDS).toBe(1)
-		// CURRENT DEFECT (PINNED, not approved): repeated HELD attempts each
-		// become their own success card after reopen — three cards for one
-		// authorized effect. This is the EAC-02 incident shape (two terminal
-		// accounts for four settled obligations).
-		expect(m.HYDRATED_SUCCESS_CARDS).toBe(3)
+		// CORRECTED INVARIANT (EAC-07-C1-CONT03 Q07). ENTRY (RED, preserved in
+		// evidence): three hydrated cards for one authorized effect — the
+		// EAC-02 incident shape. Each held attempt now carries its own durable,
+		// identity-bound hold provenance, so repeated holds stay withheld.
+		expect(m.HYDRATED_SUCCESS_CARDS).toBe(1)
 	})
 })
 
@@ -518,10 +539,12 @@ describe("R04 — live versus reopened history", () => {
 		})
 
 		expect(liveSet).toEqual(["AUTHORIZED"])
-		// CURRENT DEFECT (PINNED, not approved): reopening the SAME committed
-		// history exposes the incomplete attempt as an additional success card.
-		expect(hydratedSet).toEqual(["AUTHORIZED", "HELD"])
-		expect(hydratedSet).not.toEqual(liveSet)
+		// CORRECTED INVARIANT (EAC-07-C1-CONT03 Q07). ENTRY (RED, preserved in
+		// evidence): reopened history exposed ["AUTHORIZED","HELD"] for the SAME
+		// committed history. The held attempt's durable provenance now withholds
+		// it, so the reopened card inventory EQUALS the live inventory.
+		expect(hydratedSet).toEqual(["AUTHORIZED"])
+		expect(hydratedSet).toEqual(liveSet)
 	})
 })
 
@@ -564,7 +587,12 @@ describe("R02-D — classification-input discriminator", () => {
 				.map((r) => String(r.text)),
 		})
 
-		// INCUMBENT (R02) = 2 hydrated cards. ISOLATED PERTURBATION = 1.
+		// ACT-CLINEMM-EAC-07-C1-CONTINUATION-03: the baseline is now 1 because the
+		// REAL hold decision is durably recorded by the production writer. The
+		// isolated perturbation still holds (the LEGACY runtime-control vocabulary
+		// withholds too), so both classification inputs agree — no regression of
+		// the historical compatibility path. ENTRY (RED, preserved in evidence):
+		// the unperturbed baseline was 2.
 		expect(m.RENDERED_SUCCESS_CARDS).toBe(1)
 		expect(m.HYDRATED_SUCCESS_CARDS).toBe(1)
 	})

@@ -160,28 +160,37 @@ describe("EAC-07-C1-CONT01 — durable completion provenance is acknowledged tru
 	it("T02 — a failed persist leaves durability PENDING and the retry reaches persistence (F02)", async () => {
 		const { host, sessionService, stub, persistSpy } = await startHost(true);
 		try {
+			// ACT-CLINEMM-EAC-07-C1-CONTINUATION-03 (Q04): the durable write is now
+			// TWO passes — the session-level modern-history discriminator FIRST,
+			// then the per-proposal record. This test is about the RECORD pass, so
+			// the discriminator pass succeeds and only the record pass fails.
+			persistSpy.mockResolvedValueOnce(undefined as never);
 			persistSpy.mockRejectedValueOnce(new Error("simulated durable write failure"));
 
 			const first = await host.recordCompletionProvenance(PROVENANCE);
-			expect(persistSpy.mock.calls.length).toBe(1);
+			expect(persistSpy.mock.calls.length).toBe(2);
 			expect(first).toEqual({ kind: "failed", retryable: true, reason: "persistence_failed" });
 
 			// The record IS materialized in memory — that must never be mistaken
-			// for durability.
-			expect(stub.messages).toHaveLength(1);
-			expect(readCompletionProvenance(stub.messages[0])).toBeDefined();
+			// for durability. (Two messages: the history marker + the record.)
+			expect(stub.messages).toHaveLength(2);
+			expect(stub.messages.some((message) => readCompletionProvenance(message) !== undefined)).toBe(true);
+			// NOTE: the ATTEMPTED payload carries the record, but the write failed.
+			// Durability is proven by the ACKNOWLEDGED result, never by the payload
+			// handed to the storage layer — which is exactly why the result above is
+			// `failed` and stays retryable.
 
 			// Retry the same logical observation.
 			const second = await host.recordCompletionProvenance(PROVENANCE);
 
 			// The retry MUST reach the persistence boundary again.
-			expect(persistSpy.mock.calls.length).toBe(2);
+			expect(persistSpy.mock.calls.length).toBe(3);
 			// And it now truthfully acknowledges durability.
 			expect(second).toEqual({ kind: "persisted" });
 			expect(durableProvenanceCount(sessionService)).toBe(1);
 			// Reusing the already materialized in-memory record is correct; a
 			// duplicate record is not.
-			expect(stub.messages).toHaveLength(1);
+			expect(stub.messages).toHaveLength(2);
 		} finally {
 			await host.dispose();
 		}
@@ -192,15 +201,18 @@ describe("EAC-07-C1-CONT01 — durable completion provenance is acknowledged tru
 		try {
 			const first = await host.recordCompletionProvenance(PROVENANCE);
 			expect(first).toEqual({ kind: "persisted" });
-			expect(persistSpy.mock.calls.length).toBe(1);
+			// ACT-CLINEMM-EAC-07-C1-CONTINUATION-03 (Q04): two durable passes on the
+			// first observation — the session-level discriminator, then the record.
+			expect(persistSpy.mock.calls.length).toBe(2);
 
 			const second = await host.recordCompletionProvenance(PROVENANCE);
 			expect(second).toEqual({ kind: "already_persisted" });
 			// An idempotent no-op performs no additional durable write.
-			expect(persistSpy.mock.calls.length).toBe(1);
+			expect(persistSpy.mock.calls.length).toBe(2);
 
-			// Exactly one durable record for one logical observation.
-			expect(stub.messages).toHaveLength(1);
+			// Exactly one durable record for one logical observation (plus the one
+			// session-level discriminator, which is not a per-proposal record).
+			expect(stub.messages).toHaveLength(2);
 			expect(durableProvenanceCount(sessionService)).toBe(1);
 			const durable = stub.messages
 				.map((m) => readCompletionProvenance(m))

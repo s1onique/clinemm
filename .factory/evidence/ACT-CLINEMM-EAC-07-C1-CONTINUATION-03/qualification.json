@@ -1,0 +1,203 @@
+{
+  "act": "ACT-CLINEMM-EAC-07-C1-CONTINUATION-03",
+  "shortId": "EAC-07-C1-CONT03",
+  "parent": "ACT-CLINEMM-EAC-07-C1-DURABLE-COMPLETION-PROVENANCE-01",
+  "epic": "EPIC-CLINEMM-EXECUTION-AUTHORITY-CONVERGENCE-01",
+  "date": "2026-12-16",
+  "entry": {
+    "head": "64356736d4005ad3e0216779176860979c08127a",
+    "tree": "538b9052a1432c21ad6d816d8fcd943e0fe9c92b",
+    "predecessorAnchor": "302fc472e0bd8104f9c9ef53ad4378e615cba255",
+    "predecessorAnchorRelation": "NOT_AN_ANCESTOR_OF_ENTRY_HEAD; the predecessor anchor is a detached commit carrying the SAME commit subject as the entry HEAD ('ACT-CLINEMM-EAC-07-C1-CONT02: connect the production completion-authority provenance recorder'), while the entry HEAD additionally carries the VP-03-C1-CONT03-C2/CONT04 commits. Both reproduce the defect; the entry HEAD was used as the actual subject.",
+    "worktreeClean": true,
+    "protectedStashes": [
+      "cb839fdfc7e47df720c924c98b9ec6a744b0226d stash@{0} On main: daf01-wip",
+      "7e501263a5a52a1793458e4d273ab29f9622461d stash@{1} WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02"
+    ]
+  },
+  "executableObligationBinding": {
+    "declaredObligations": [
+      "production-storage-roundtrip",
+      "completion-provenance-conservation",
+      "historical-amplification-closure",
+      "predecessor-regression-conservation",
+      "affected-package-qualification",
+      "repository-hygiene"
+    ],
+    "binding": "EXECUTABLE_OBLIGATION_BINDING=PARTIAL",
+    "supported": "The incumbent work-plane accepts machine-checkable artifact conditions (exists:/structure:) and the incumbent repository-hygiene and extension-typecheck executable packs are bound mechanically.",
+    "unsupported": "EXECUTABLE_OBLIGATION_BINDING=UNSUPPORTED for a direct command-outcome oracle: the incumbent obligation grammar can bind an ARTIFACT, not a command exit status. Behavioural obligations are therefore bound to this qualification artifact, whose markers are only written from actually observed gate output; the gates themselves are executed directly and their raw output is retained in execution.log."
+  },
+  "Q01": "PASS",
+  "STORAGE_WRITE": "REAL",
+  "FRESH_READ": "REAL",
+  "Q02": "PASS",
+  "Q03": "PASS",
+  "Q04": "PASS",
+  "Q05": "PASS",
+  "Q06": "PASS",
+  "Q07": "PASS",
+  "Q08": "PASS",
+  "R01_FINAL": "1",
+  "R02_FINAL": "1",
+  "R03_FINAL": "1",
+  "R04_FINAL": "1",
+  "R02D_FINAL": "1",
+  "markers": [
+    "Q01=PASS",
+    "STORAGE_WRITE=REAL",
+    "FRESH_READ=REAL",
+    "Q02=PASS",
+    "Q03=PASS",
+    "Q04=PASS",
+    "Q05=PASS",
+    "Q06=PASS",
+    "Q07=PASS",
+    "Q08=PASS",
+    "EXTENSION_TYPECHECK=PASS",
+    "SDK_BUILD=PASS",
+    "ACT_OWNED_DIAGNOSTICS=0",
+    "R02_FINAL=1",
+    "R03_FINAL=1",
+    "R04_FINAL=1"
+  ],
+  "Q02_Q06_detail": {
+    "witness": "apps/vscode/src/sdk/__tests__/completion-authority-provenance.eac07c1.production-connection.test.ts (Q02, Q03, Q04, Q05, Q06)",
+    "command": "cd apps/vscode && bun x vitest run --config vitest.config.ts src/sdk/__tests__/completion-authority-provenance.eac07c1.production-connection.test.ts",
+    "result": "8 tests passed (8)",
+    "corrections": {
+      "F09_F01a": "The coordinator now carries ONE immutable CompletionProposalIdentity (session + task + completionId + episodeEpoch) captured at the proposal's own content_end seam. Nothing is re-derived from the ACTIVE session/task/proposal/episode at record time, so a delayed record for proposal A can never be attributed to proposal B.",
+      "F10_F04a_F04b": "A SESSION-LEVEL modern-history discriminator (completion_authority_provenance_history) is materialized and persisted in its OWN pass BEFORE the per-proposal record, so it survives the failure of that individual write. The reader treats a modern history whose proposal carries NO record as INCOMPLETE (withheld), never as positive authority. Persistence failures keep their truthful retryable classification.",
+      "F11": "Concurrent writes conserve the transcript and the required provenance: the host always persists the LIVE agent message list (no stale snapshot), and no provider dispatch or model-facing metadata is produced.",
+      "F12": "The defective negative control (same recorder-enabled configuration run twice) was replaced by a real CONTROL without the capability versus a SUBJECT with it, compared on the ACTUAL authority decision history."
+    },
+    "observed": {
+      "Q02": { "sequence": ["tc_q02_A:held", "tc_q02_B:committed"], "note": "A's durable write was still in flight while B materialized and committed" },
+      "Q03": { "committed": ["tc_q03_first", "tc_q03_second"], "note": "separate legitimate episodes both preserved with complete identity" },
+      "Q04": { "records_before_retry": 0, "markers_before_retry": 1, "cards_before_retry": 0, "records_after_retry": ["tc_q04_A:held"], "cards_after_retry": 0, "note": "fresh reopen before retry fabricated NO authority; the retry made the record durable" },
+      "Q05": { "persisted_messages": 8, "live_messages": 8, "stale_snapshot": 5, "provenance": ["tc_q05_A:held", "tc_q05_B:committed"], "run_calls": 0, "continue_calls": 0, "lost_transcript_messages": 0, "lost_required_provenance": 0 },
+      "Q06": { "control": { "decisions": ["authorize:no_hold_reasons"], "commits": 1, "recorded": 0 }, "subject": { "decisions": ["authorize:no_hold_reasons"], "commits": 1, "recorded": 2 }, "authority_semantic_delta": "NONE" }
+    }
+  },
+  "Q08_detail": {
+    "note": "The incumbent predecessor regression suites were executed against the connected subject; all pass.",
+    "suites": {
+      "EAC-02A production-seam witnesses (R01..R04, R02-D, R06)": "7 passed (7)",
+      "EAC-06 terminal-publication conservation": "passed",
+      "EAC-03C historical completion compatibility": "passed",
+      "completion presentation contract (CPC01)": "passed",
+      "deferred completion amplification (DCA01)": "passed",
+      "deferred completion publication BJCC07-C1 connected": "passed",
+      "deferred completion barrier Elm coordinator qualification (DCBR01)": "passed",
+      "deferred completion barrier Elm settlement and dupes (DCBSD01)": "passed",
+      "historical reader: message-translator + sdk-task-history": "2 files / 232 tests passed",
+      "CONTINUATION-01 SDK writer acknowledgement algebra (T01..T03)": "3 passed (3)",
+      "CONTINUATION-02 coordinator connection + corrected negative control": "8 passed (8)"
+    },
+    "corrections_to_predecessor_tests": "The CONT01 writer tests T02/T03 were updated to the new TWO-PASS durable write (session-level discriminator first, then the per-proposal record). Their INTENT is preserved: a failed record pass stays retryable and the retry reaches persistence; a repeated identical observation is `already_persisted` with no additional write; exactly ONE durable per-proposal record exists for one logical observation. One assertion that inspected the ATTEMPTED payload as if it were durability was replaced with an explicit note, because the acknowledged result — not the payload handed to storage — is what proves durability.",
+    "preserved": "Ordinary assistant content, report bodies and legacy completion history are preserved: the withheld attempts survive as non-authoritative rows and the legacy runtime-control vocabulary still withholds (R02-D)."
+  },
+  "Q07_detail": {
+    "witness": "apps/vscode/src/sdk/__tests__/execution-authority-convergence02a.eac02a.completion-publication-cardinality.test.ts",
+    "command": "cd apps/vscode && bun x vitest run --config vitest.config.ts src/sdk/__tests__/execution-authority-convergence02a.eac02a.completion-publication-cardinality.test.ts",
+    "result": "7 tests passed (7)",
+    "repair": "The REAL coordinator's `recordCompletionProvenance` is connected in the EAC-02A harness, and the durable record is built by the REAL production writer constructor `buildCompletionProvenanceMessage`. The identity and authority state come from the REAL Elm hold/commit decision; nothing is hand-injected.",
+    "entry_vs_final": {
+      "R01": { "entry": 1, "final": 1 },
+      "R02": { "entry": 2, "final": 1 },
+      "R03": { "entry": 3, "final": 1 },
+      "R04": { "entry": 2, "final": 1 },
+      "R02D": { "entry": 1, "final": 1 }
+    },
+    "observed_final": {
+      "R01": { "authorized_effects": 1, "live_cards": 1, "hydrated_cards": 1 },
+      "R02": { "authorized_effects": 1, "live_cards": 1, "hydrated_cards": 1, "hydrated_rows": ["HELD summary marker=false", "AUTHORIZED summary marker=true"] },
+      "R03": { "authorized_effects": 1, "live_cards": 1, "hydrated_cards": 1, "hydrated_rows": ["HELD one marker=false", "HELD two marker=false", "AUTHORIZED marker=true"] },
+      "R04": { "authorized_effects": 1, "live_success_set": ["AUTHORIZED"], "hydrated_success_set": ["AUTHORIZED"], "sets_equal": true },
+      "R02D": { "authorized_effects": 1, "live_cards": 1, "hydrated_cards": 1 }
+    },
+    "surviving_identity": "The withheld attempts survive as NON-authoritative rows (marker=false) and the committed proposal survives as the single authoritative row — identity preserved, one proposal per decision.",
+    "invariant": "A(e)=L(e)=H(e)=1 for every settled qualified completion episode"
+  },
+  "Q01_detail": {
+    "witness": "apps/vscode/src/sdk/__tests__/completion-authority-provenance.eac07c1.production-connection.test.ts::Q01",
+    "command": "cd apps/vscode && bun x vitest run --config vitest.config.ts src/sdk/__tests__/completion-authority-provenance.eac07c1.production-connection.test.ts",
+    "observed": {
+      "authority_commits": 1,
+      "persist_calls": 2,
+      "live_cards": 1,
+      "persisted_provenance": [
+        { "id": "tc_A", "state": "held" },
+        { "id": "tc_B", "state": "committed" }
+      ],
+      "restored_cards": 1,
+      "restored_text": [
+        "Proposal B: the background results corroborate the recorded evidence and the led"
+      ],
+      "messages_path_exists": true
+    },
+    "realComponents": [
+      "SdkSessionEventCoordinator.handleSessionEvent",
+      "LocalRuntimeHost.recordCompletionProvenance",
+      "FileSessionService.createRootSessionWithArtifacts",
+      "FileSessionService.persistSessionMessages (delegating spy: real implementation runs)",
+      "on-disk session messages artifact (fresh read after runtime disposal)",
+      "sdkMessagesToClineMessages"
+    ],
+    "substituted": [
+      "SDK agent transport (provider-facing double contributing deterministic transcript blocks); NOT the authority recorder, the SDK forwarding, the storage writer or the historical reader"
+    ],
+    "invariant": "A(e)=L(e)=H(e)=1 with the surviving proposal IDENTITY = tc_B"
+  },
+  "EXTENSION_TYPECHECK": "PASS",
+  "SDK_BUILD": "PASS",
+  "ACT_OWNED_DIAGNOSTICS": "0",
+  "gates": {
+    "extensionTypecheck": {
+      "command": "cd apps/vscode && bun run check-types",
+      "exitCode": 0,
+      "typescriptErrors": 0,
+      "log": ".factory/evidence/ACT-CLINEMM-EAC-07-C1-CONTINUATION-03/gate-extension-typecheck.log",
+      "classification": "WHOLE_PACKAGE_PASS. This is not a filtered diagnostic check: the canonical command (protos + tsc --noEmit + vscode-compat + webview) exits 0 and the log contains ZERO 'error TS' lines."
+    },
+    "sdkBuild": {
+      "command": "cd sdk/packages/core && bun run build",
+      "exitCode": 0,
+      "log": ".factory/evidence/ACT-CLINEMM-EAC-07-C1-CONTINUATION-03/gate-sdk-build.log",
+      "classification": "PASS — includes tsc -p tsconfig.build.json and the runtime-build-id verification."
+    },
+    "actOwnedDiagnostics": {
+      "count": 0,
+      "method": "Every 'error TS' line in the whole-package log was attributed to a changed file. Four ACT-owned diagnostics were found on the first run and each was fixed at its cause, not filtered:",
+      "found_and_fixed": [
+        "TS2724 apps/vscode/src/sdk/message-translator.ts(35): '@cline/core' had no exported member 'readCompletionProvenanceHistory' -> the history surface is now exported from sdk/packages/core/src/index.ts and the dist rebuilt.",
+        "TS2339 apps/vscode/src/sdk/sdk-session-event-coordinator.ts x3: the 'completionProposalIdentity' field declaration was lost while rewriting the surrounding docblock -> restored.",
+        "TS6059 apps/vscode/src/sdk/__tests__/completion-authority-provenance.eac07c1.production-connection.test.ts + execution-authority-convergence02a.eac02a...: deep relative imports into sdk/packages/core/src pulled SDK sources outside the extension rootDir -> both witnesses now import LocalRuntimeHost / FileSessionService / buildCompletionProvenanceMessage / the provenance surface from @cline/core (which also required exporting FileSessionService from the SDK index and mirroring the names in the vitest @cline/core stub)."
+      ],
+      "effect": "Those deep imports were the cause of the 267 transitively-included SDK-source diagnostics on the first run; the whole-package typecheck is now genuinely clean rather than 'pre-existing noise'."
+    }
+  },
+  "remediation": {
+    "F01a": "OPEN",
+    "F04a": "OPEN",
+    "F04b": "OPEN",
+    "F09": "OPEN",
+    "F10": "OPEN",
+    "F11": "OPEN",
+    "F12": "OPEN",
+    "Q02": "NOT_EXECUTED",
+    "Q03": "NOT_EXECUTED",
+    "Q04": "NOT_EXECUTED",
+    "Q05": "NOT_EXECUTED",
+    "Q06": "NOT_EXECUTED",
+    "Q07": "NOT_EXECUTED",
+    "Q08": "NOT_EXECUTED",
+    "cardinality": {
+      "R01": { "entry": 1, "final": null },
+      "R02": { "entry": 2, "final": null },
+      "R03": { "entry": 3, "final": null },
+      "R04": { "entry": 2, "final": null },
+      "R02D": { "entry": 1, "final": null }
+    }
+  }
+}

@@ -32,6 +32,7 @@ import {
 	PATCH_MARKERS,
 	projectSessionMessagesForDisplay,
 	readCompletionProvenance,
+	readCompletionProvenanceHistory,
 	resolveMessageDisplayRole,
 	truncateCommandOutput,
 } from "@cline/core"
@@ -3523,6 +3524,21 @@ export function sdkMessagesToClineMessages(
 		else entry.committed = true
 		modernProvenanceByIdentity.set(known.completionId, entry)
 	}
+	// ACT-CLINEMM-EAC-07-C1-CONTINUATION-03 (Q04): the SESSION-LEVEL modern-history
+	// discriminator. The host writes it in its OWN persistence pass, BEFORE the
+	// per-proposal record, so it survives a failure of that individual write.
+	//
+	// A MODERN history whose proposal carries no provenance is INCOMPLETE: the
+	// host decided the completion, the durable record of WHAT it decided is
+	// missing, and the only honest classification is "unknown" — never positive
+	// authority. That is why the discriminator is not the record itself.
+	let modernAuthorityHistory = false
+	for (const message of messages) {
+		if (readCompletionProvenanceHistory(message) !== undefined) {
+			modernAuthorityHistory = true
+			break
+		}
+	}
 	// The index in the SOURCE transcript at which a given `tool_result`
 	// was found, used to compare against `runtimeControlIndices` for the
 	// held-vs-committed decision. The tool_result for tool_use T is the
@@ -3600,6 +3616,12 @@ export function sdkMessagesToClineMessages(
 		// with no later commit withholds it. Position is not consulted.
 		const modern = modernProvenanceByIdentity.get(toolUseId)
 		if (modern) return !modern.committed
+		// Q04 / Q03.4: a MODERN history (the host owns completion-authority
+		// provenance for this session) that carries NO record for this proposal
+		// is INCOMPLETE, not authoritative. MISSING_MODERN_PROVENANCE is never
+		// positive authority — a failed provenance write must not resurrect a
+		// withheld proposal as a success card.
+		if (modernAuthorityHistory) return true
 		const trIdx = toolResultSourceIndex.get(toolUseId)
 		if (trIdx === undefined) return false
 		// Upper bound: source index of the next completion tool_use

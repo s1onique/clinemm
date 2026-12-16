@@ -66,6 +66,89 @@ export const COMPLETION_PROVENANCE_AUTHORITY = "host_runtime_control" as const;
 export const COMPLETION_PROVENANCE_METADATA_KEY = "completionAuthorityProvenance" as const;
 
 /**
+ * ACT-CLINEMM-EAC-07-C1-CONTINUATION-03 (Q04): the SESSION-LEVEL history
+ * discriminator.
+ *
+ * The per-proposal record above cannot be the only evidence that a history is
+ * MODERN: if that individual write fails, the reopened transcript would look
+ * exactly like a legacy history and the reader would fall back to positional
+ * inference and fabricate authority.
+ *
+ * This marker is therefore written in its OWN persistence pass, BEFORE the
+ * per-proposal record. It states only that the host OWNS completion-authority
+ * provenance for this session — never that any specific proposal was decided.
+ * With the marker present, a completion proposal that carries no provenance is
+ * INCOMPLETE/UNKNOWN, which is never positive authority.
+ */
+export const COMPLETION_PROVENANCE_HISTORY_KIND = "completion_authority_provenance_history" as const;
+
+/** Metadata key carrying the bounded session-level discriminator payload. */
+export const COMPLETION_PROVENANCE_HISTORY_METADATA_KEY = "completionAuthorityProvenanceHistory" as const;
+
+/** The payload of the session-level history discriminator. */
+export interface CompletionProvenanceHistory {
+	/** Session whose history the host owns completion-authority provenance for. */
+	sessionId: string;
+	/** Task that owns the session (may equal the session id). */
+	taskId: string;
+}
+
+/** True when `value` is a well-formed history discriminator payload. */
+export function isCompletionProvenanceHistory(value: unknown): value is CompletionProvenanceHistory {
+	if (!value || typeof value !== "object") return false;
+	const candidate = value as Record<string, unknown>;
+	return (
+		typeof candidate.sessionId === "string" &&
+		candidate.sessionId.length > 0 &&
+		typeof candidate.taskId === "string"
+	);
+}
+
+/**
+ * Extract the history discriminator from a persisted message, if it carries one.
+ * Structural — never text-based, and never satisfied by a per-proposal record.
+ */
+export function readCompletionProvenanceHistory(message: unknown): CompletionProvenanceHistory | undefined {
+	if (!message || typeof message !== "object") return undefined;
+	const metadata = (message as { metadata?: Record<string, unknown> }).metadata;
+	if (!metadata) return undefined;
+	if (metadata.runtimeAuthority !== COMPLETION_PROVENANCE_AUTHORITY) return undefined;
+	if (metadata.kind !== COMPLETION_PROVENANCE_HISTORY_KIND) return undefined;
+	const payload = metadata[COMPLETION_PROVENANCE_HISTORY_METADATA_KEY];
+	return isCompletionProvenanceHistory(payload) ? payload : undefined;
+}
+
+/**
+ * Build the durable, host-owned, display-only SESSION-LEVEL history marker.
+ *
+ * Like the per-proposal record it is `displayOnly` (never model-visible) and
+ * carries the host-authority trust boundary the reader requires.
+ */
+export function buildCompletionProvenanceHistoryMessage(
+	history: CompletionProvenanceHistory,
+	now: number = Date.now(),
+): MessageWithMetadata {
+	return {
+		id: `completion-provenance-history-${history.sessionId}`,
+		role: "user",
+		content: [
+			{
+				type: "text",
+				text: `[runtime-control: ${COMPLETION_PROVENANCE_HISTORY_KIND}] completion-authority provenance is host-owned for this session`,
+			},
+		],
+		ts: now,
+		metadata: {
+			displayOnly: true,
+			displayRole: "system",
+			runtimeAuthority: COMPLETION_PROVENANCE_AUTHORITY,
+			kind: COMPLETION_PROVENANCE_HISTORY_KIND,
+			[COMPLETION_PROVENANCE_HISTORY_METADATA_KEY]: history,
+		},
+	} as MessageWithMetadata;
+}
+
+/**
  * The lifecycle state the authority actually reached for one proposal.
  * `held` = withheld; `committed` = authorized. They are distinct durable facts
  * about the SAME `completionId`, never two proposals.

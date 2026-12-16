@@ -1023,15 +1023,22 @@ export {
 	type CompletionProvenance,
 	type CompletionProvenanceState,
 	type CompletionProvenanceWriteResult,
+	type CompletionProvenanceHistory,
 	COMPLETION_PROVENANCE_AUTHORITY,
 	COMPLETION_PROVENANCE_KIND,
 	COMPLETION_PROVENANCE_METADATA_KEY,
+	COMPLETION_PROVENANCE_HISTORY_KIND,
+	COMPLETION_PROVENANCE_HISTORY_METADATA_KEY,
 	buildCompletionProvenanceMessage,
+	buildCompletionProvenanceHistoryMessage,
 	completionProvenanceKey,
 	isCompletionProvenance,
+	isCompletionProvenanceHistory,
 	readCompletionProvenance,
+	readCompletionProvenanceHistory,
 } from "./runtime/host/completion-authority-provenance";
 export { createForkSessionMetadata } from "./session/fork-metadata";
+export { FileSessionService } from "./session/services/file-session-service";
 export {
 	deriveSubsessionStatus,
 	makeSubSessionId,

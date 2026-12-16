@@ -156,6 +156,8 @@ import {
 	completionProvenanceKey,
 	isCompletionProvenance,
 	readCompletionProvenance,
+	buildCompletionProvenanceHistoryMessage,
+	readCompletionProvenanceHistory,
 } from "./completion-authority-provenance";
 import type { SessionRecord } from "../../types/sessions";
 import type { RuntimeCapabilities } from "../capabilities";
@@ -2617,6 +2619,47 @@ export class LocalRuntimeHost implements RuntimeHost {
 		// persisting an unchanged transcript.
 		if (typeof agent.appendDisplayOnlyMessage !== "function") {
 			return { kind: "unsupported", reason: "append_display_only_message_unavailable" }
+		}
+
+		// ACT-CLINEMM-EAC-07-C1-CONTINUATION-03 (Q04): the SESSION-LEVEL
+		// modern-history discriminator is materialized and persisted in its OWN
+		// pass FIRST, so it SURVIVES the failure of the individual per-proposal
+		// write below. Without it, a failed record write would leave a reopened
+		// transcript indistinguishable from a legacy history and the reader would
+		// fabricate authority from position — the exact defect under repair.
+		const historyKey = `history:${provenance.sessionId}`
+		const hasHistoryMarker = () =>
+			agent.getMessages().some((message) => readCompletionProvenanceHistory(message) !== undefined)
+		if (!hasHistoryMarker()) {
+			agent.appendDisplayOnlyMessage(
+				buildCompletionProvenanceHistoryMessage({
+					sessionId: provenance.sessionId,
+					taskId: provenance.taskId,
+				}),
+			)
+		}
+		if (!hasHistoryMarker()) {
+			return { kind: "failed", retryable: true, reason: "history_marker_not_materialized" }
+		}
+		if (!this.acknowledgedCompletionProvenance.has(historyKey)) {
+			try {
+				await this.invoke<void>(
+					"persistSessionMessages",
+					provenance.sessionId,
+					agent.getMessages(),
+					session.config.systemPrompt,
+				)
+			} catch (error) {
+				session.config.logger?.error?.("Failed to persist completion-provenance history marker", {
+					sessionId: provenance.sessionId,
+					error,
+				})
+				// Truthful: the discriminator is NOT durable, so it must not be
+				// claimed as one, and the record write must not be reported as a
+				// durable success on top of a missing discriminator.
+				return { kind: "failed", retryable: true, reason: "history_marker_persist_failed" }
+			}
+			this.acknowledgedCompletionProvenance.add(historyKey)
 		}
 
 		const key = completionProvenanceKey(provenance)
