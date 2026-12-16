@@ -1810,6 +1810,35 @@ export interface ClineMessage {
 	 */
 	isAuthoritativelyCompletedResult?: boolean
 	/**
+	 * ACT-CLINEMM-EAC-08-SUPERSEDED-COMPLETION-PRESENTATION-01:
+	 * PRESENTATION-ONLY. Set on a terminal completion PROPOSAL that the
+	 * existing completion authority did NOT commit and whose episode was
+	 * subsequently settled by a DIFFERENT committed proposal.
+	 *
+	 * It is a projection of an authority fact that already exists — it is
+	 * never an authority of its own:
+	 *
+	 *   - the live value is stamped at the coordinator's completion-authority
+	 *     commit seam (`demoteSupersededCompletionAuthorityRows`), using the
+	 *     coordinator's own per-turn supersession bookkeeping, only AFTER the
+	 *     C10 commit authorized the surviving row;
+	 *   - the restored value is derived from the EAC-07 durable provenance
+	 *     identity (a `held`-only proposal whose episode later committed a
+	 *     DIFFERENT proposal id), never from text, timestamps or adjacency.
+	 *
+	 * Supersession is therefore established by proposal identity + episode
+	 * identity + authority lifecycle. Nothing here may be set because two
+	 * reports merely LOOK alike, sit next to each other, or share a task id.
+	 *
+	 * NOT a permanent tombstone: a proposal that later becomes committed is
+	 * presented authoritatively, and the flag is not stamped on it.
+	 *
+	 * ABSENT means "not classified as superseded" — which covers streaming,
+	 * pending, held-current, incomplete-provenance and ordinary content alike.
+	 * The row's `text` is always the complete original report.
+	 */
+	supersededCompletionReport?: boolean
+	/**
 	 * ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01 (W2): the HOST-GENERATED terminal
 	 * telemetry footer for this closing report.
 	 *

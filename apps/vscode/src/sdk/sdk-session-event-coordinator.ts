@@ -2500,7 +2500,31 @@ export class SdkSessionEventCoordinator {
 		// never reach back into a previous turn's row.
 		const retained: ClineMessage[] = []
 		for (const row of superseded) {
-			const demoted: ClineMessage = { ...row, say: "text", partial: false }
+			// ACT-CLINEMM-EAC-08-SUPERSEDED-COMPLETION-PRESENTATION-01:
+			//
+			// The row keeps its COMPLETE original report text and its `ts`, so
+			// the store and the webview reducer upsert it IN PLACE and the
+			// chronological position is unchanged. What changes is only the
+			// PRESENTATION identity:
+			//
+			//   - it stops presenting as an authoritative terminal completion
+			//     (the authority marker is removed — this part is EAC-06's and
+			//     EAC-07's qualified behaviour, unchanged);
+			//   - it is explicitly classified as a SUPERSEDED completion
+			//     PROPOSAL (`supersededCompletionReport`), which the webview
+			//     renders as a compact, collapsed, expandable disclosure instead
+			//     of a second full-length report body.
+			//
+			// The supersession fact comes from the coordinator's own per-turn
+			// bookkeeping at the authority commit seam — a DIFFERENT row was
+			// promoted by the C10 commit — never from report text, similarity,
+			// adjacency or the task id.
+			const demoted: ClineMessage = {
+				...row,
+				say: "text",
+				partial: false,
+				supersededCompletionReport: true,
+			}
 			delete (demoted as { isAuthoritativelyCompletedResult?: boolean }).isAuthoritativelyCompletedResult
 			try {
 				this.options.messages.emitHookMessage?.(demoted)

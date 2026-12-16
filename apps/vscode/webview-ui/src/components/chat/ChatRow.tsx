@@ -65,7 +65,7 @@ import SearchResultsDisplay from "./SearchResultsDisplay"
 import SubagentStatusRow from "./SubagentStatusRow"
 import { TerminalTelemetryFooter } from "./TerminalTelemetryFooter"
 import { ThinkingRow } from "./ThinkingRow"
-import { resolveTerminalReportFraming } from "./terminalReportFraming"
+import { resolveCompletionReportPresentation, resolveTerminalReportFraming } from "./terminalReportFraming"
 import UserMessage from "./UserMessage"
 
 const HEADER_CLASSNAMES = "flex items-center gap-2.5 mb-3"
@@ -1017,6 +1017,32 @@ export const ChatRowContent = memo(
 							</div>
 						)
 					case "text": {
+						// ACT-CLINEMM-EAC-08-SUPERSEDED-COMPLETION-PRESENTATION-01:
+						//
+						// A SUPERSEDED completion proposal is still a completion PROPOSAL
+						// in the presenter's model: the completion authority's commit seam
+						// demotes it off the authoritative completion identity (EAC-06 /
+						// EAC-07 behaviour, conserved) but stamps the PRESENTATION-ONLY
+						// `supersededCompletionReport` classification on it. The operator
+						// keeps access to the earlier reasoning without a second
+						// full-length terminal report.
+						//
+						// That flag is the trusted structural association with a specific
+						// completion proposal — it is only ever stamped by the authority
+						// commit seam or by the EAC-07 provenance reader — so this is a
+						// bounded presentation grouping, never text-based suppression.
+						// Rows without the flag keep the ordinary prose presentation
+						// verbatim, and the report body itself is preserved untouched.
+						if (message.supersededCompletionReport === true) {
+							return (
+								<CompletionOutputRow
+									handleQuoteClick={handleQuoteClick}
+									presentation="superseded"
+									quoteButtonState={quoteButtonState}
+									text={message.text || ""}
+								/>
+							)
+						}
 						const hasText = !!message.text?.trim()
 						return (
 							<WithCopyButton
@@ -1156,12 +1182,25 @@ export const ChatRowContent = memo(
 						// turn phase + message shape. See `terminalReportFraming.ts`
 						// for the decision matrix.
 						const framing = resolveTerminalReportFraming({ message, turnState, mode })
+						// ACT-CLINEMM-EAC-08-SUPERSEDED-COMPLETION-PRESENTATION-01:
+						// the SHARED presentation classification. On the historical path a
+						// superseded proposal arrives as a `completion_result` row carrying
+						// the presentation-only flag, so the SAME predicate as the live
+						// path decides the collapsed disclosure — live and restored
+						// therefore converge on one default presentation.
+						const presentation = resolveCompletionReportPresentation({
+							message,
+							turnState,
+							mode,
+							supersededCompletionReport: message.supersededCompletionReport,
+						})
 
 						return (
 							<CompletionOutputRow
 								filesystemPermissionReport={message.filesystemPermissionReport}
 								framing={framing}
 								handleQuoteClick={handleQuoteClick}
+								presentation={presentation}
 								quoteButtonState={quoteButtonState}
 								showViewChanges={isLast && message.partial !== true && enableCheckpointsSetting}
 								// ACT-CLINEMM-SANDBOX-TOOLCHAIN-ERGONOMICS-01: the

@@ -3581,6 +3581,10 @@ export function sdkMessagesToClineMessages(
 	// search interval. The list is sorted by source index because the
 	// scan is in source order.
 	const completionToolUseSourceIndices: number[] = []
+	// ACT-CLINEMM-EAC-08-SUPERSEDED-COMPLETION-PRESENTATION-01: the completion
+	// PROPOSAL ids in source order. This is the identity set the supersession
+	// classifier enumerates — never report text.
+	const completionProposalIds: string[] = []
 	for (let i = 0; i < messages.length; i++) {
 		const m = messages[i]
 		if (m.role !== "assistant") continue
@@ -3594,6 +3598,10 @@ export function sdkMessagesToClineMessages(
 				isCompletionTool((block as { name?: unknown }).name as string)
 			) {
 				completionToolUseSourceIndices.push(i)
+				const completionProposalId = (block as { id?: unknown }).id
+				if (typeof completionProposalId === "string" && completionProposalId.length > 0) {
+					completionProposalIds.push(completionProposalId)
+				}
 				break // one completion tool_use per assistant message is enough
 			}
 		}
@@ -3673,6 +3681,41 @@ export function sdkMessagesToClineMessages(
 				}
 			}
 			if (!newEpisode) return true
+		}
+		return false
+	}
+
+	// ACT-CLINEMM-EAC-08-SUPERSEDED-COMPLETION-PRESENTATION-01.
+	//
+	// SUPERSESSION AT RESTORATION, from AUTHORITY LIFECYCLE only.
+	//
+	// A proposal is superseded iff BOTH hold:
+	//
+	//   1. its own authority lifecycle never committed it (it is HELD), and
+	//   2. its episode was settled by a DIFFERENT proposal id that DID commit.
+	//
+	// Clause 2 is what makes this a supersession rather than a plain hold: a
+	// held proposal with NO committed successor keeps its truthful
+	// non-authoritative presentation (it is not relabelled), and a proposal
+	// that later commits is authoritative (never superseded) — the hold is not
+	// a tombstone. Distinct committed episodes therefore each stay fully
+	// presented, because a committed proposal never satisfies clause 1.
+	//
+	// Identity, ordering and text are NOT the evidence: proposal ids and the
+	// committed/held lifecycle are. Two identical report bodies with different
+	// ids are classified independently.
+	const committedCompletionProposalExists = (excludeId: string): boolean => {
+		for (const [id, lifecycle] of modernProvenanceByIdentity) {
+			if (id === excludeId) continue
+			if (lifecycle.committed) return true
+		}
+		// Legacy history carries no per-proposal provenance; a legacy committed
+		// attempt is any completion proposal the nearest-eligible-prior
+		// correlation does NOT withhold. It is only consulted to answer "did
+		// this episode commit something else", never to grant authority.
+		for (const id of completionProposalIds) {
+			if (id === excludeId) continue
+			if (!isCompletionToolHeld(id)) return true
 		}
 		return false
 	}
@@ -3881,15 +3924,29 @@ export function sdkMessagesToClineMessages(
 			// the `isAuthoritativelyCompletedResult:true` marker on this
 			// row, so the per-row terminalReportFraming primary-marker path
 			// renders the held summary without the "Completed" badge.
-			clineMessages.push(
-				...finalizePersistedToolUse(
-					toolUse,
-					state,
-					block.content,
-					block.is_error,
-					!isCompletionTool(toolUse.name) || !isCompletionToolHeld(block.tool_use_id),
-				),
+			const isCompletionProposal = isCompletionTool(toolUse.name)
+			const isHeld = isCompletionProposal && isCompletionToolHeld(block.tool_use_id)
+			const emittedRows = finalizePersistedToolUse(
+				toolUse,
+				state,
+				block.content,
+				block.is_error,
+				!isCompletionProposal || !isHeld,
 			)
+			// ACT-CLINEMM-EAC-08-SUPERSEDED-COMPLETION-PRESENTATION-01:
+			// a HELD proposal whose episode committed a DIFFERENT proposal id is
+			// SUPERSEDED: it keeps its complete report body and its position, and
+			// gains a PRESENTATION-ONLY classification the webview renders as a
+			// collapsed disclosure. Both conditions are authority-lifecycle facts
+			// keyed on proposal identity — never text or adjacency.
+			if (isHeld && committedCompletionProposalExists(toolUse.id)) {
+				for (const emitted of emittedRows) {
+					if (emitted.say === "completion_result" && emitted.partial !== true) {
+						emitted.supersededCompletionReport = true
+					}
+				}
+			}
+			clineMessages.push(...emittedRows)
 		}
 	}
 

@@ -10,12 +10,29 @@ import { FilesystemPermissionFooter } from "./FilesystemPermissionFooter"
 import { MarkdownRow } from "./MarkdownRow"
 import QuoteButton from "./QuoteButton"
 import { TerminalTelemetryFooter } from "./TerminalTelemetryFooter"
-import { TerminalReportFraming } from "./terminalReportFraming"
+import { type CompletionReportPresentation, TerminalReportFraming } from "./terminalReportFraming"
 
 interface CompletionOutputRowProps {
 	text: string
 	quoteButtonState: QuoteButtonState
 	handleQuoteClick: () => void
+	/**
+	 * ACT-CLINEMM-EAC-08-SUPERSEDED-COMPLETION-PRESENTATION-01:
+	 *
+	 * The shared presentation classification for this completion report. It is a
+	 * PROJECTION of authority facts that already exist — it never grants or
+	 * revokes authority.
+	 *
+	 *   - "authoritative" / "pending" / "streaming" → the incumbent card, with
+	 *     the "Completed" badge still gated on `framing` exactly as before;
+	 *   - "superseded" → a COMPACT, DEFAULT-COLLAPSED disclosure. The complete
+	 *     original report is rendered verbatim when expanded, retains its
+	 *     chronological position, and carries NO success indicator.
+	 *
+	 * Defaults to the pre-EAC-08 presentation so every existing caller is
+	 * unchanged.
+	 */
+	presentation?: CompletionReportPresentation
 	/**
 	 * Allows the "View Changes" action inside the card, which opens a
 	 * multi-file diff of everything that changed between the latest checkpoint
@@ -95,8 +112,15 @@ export const CompletionOutputRow = memo(
 		framing,
 		telemetryReport,
 		filesystemPermissionReport,
+		presentation,
 	}: CompletionOutputRowProps) => {
 		const [viewChangesPending, setViewChangesPending] = useState(false)
+		// ACT-CLINEMM-EAC-08-SUPERSEDED-COMPLETION-PRESENTATION-01: local,
+		// EPHEMERAL disclosure state for a superseded report. It is presentation
+		// state only — it never touches completion authority, it is not
+		// persisted, and expanding a superseded report does not change its
+		// authority. Default is COLLAPSED (the required default presentation).
+		const [supersededExpanded, setSupersededExpanded] = useState(false)
 		// undefined = still checking; the button stays hidden until the host
 		// confirms the latest run actually changed files. A count of 0 also
 		// covers "no checkpoint to compare against" (non-git workspace, no
@@ -143,6 +167,51 @@ export const CompletionOutputRow = memo(
 		const textToCopyWithPermissions = filesystemPermissionReport?.markdown
 			? `${textToCopy}\n\n${filesystemPermissionReport.markdown}`
 			: textToCopy
+
+		// ACT-CLINEMM-EAC-08-SUPERSEDED-COMPLETION-PRESENTATION-01.
+		//
+		// A SUPERSEDED completion proposal is presented as a compact disclosure:
+		// collapsed by default, visually subordinate, and with NO success
+		// indicator (no ✓ Completed badge, no success tint). The complete
+		// original report is still rendered — verbatim — as soon as the operator
+		// expands it, in its original chronological position. Expanding changes
+		// only this local presentation state; the report's authority is untouched
+		// and stays non-authoritative.
+		//
+		// The trigger is an accessible disclosure button (the incumbent
+		// accordion/chevron idiom already used in this file family): a real
+		// <button> with `aria-expanded` and an `aria-controls` region, so it is
+		// keyboard operable without a mouse.
+		if (presentation === "superseded") {
+			const regionId = "superseded-completion-report"
+			return (
+				<div className="rounded-sm border border-foreground/15 overflow-visible bg-foreground/[0.03]">
+					<button
+						aria-controls={regionId}
+						aria-expanded={supersededExpanded}
+						className="flex w-full items-center gap-1.5 px-2 py-1.5 text-left text-[12px] text-foreground/70 hover:text-foreground/90 bg-transparent border-0 cursor-pointer"
+						data-testid="superseded-completion-disclosure"
+						onClick={() => setSupersededExpanded((prev) => !prev)}
+						type="button">
+						<span className="truncate">Earlier completion proposal</span>
+						<span className="shrink-0 text-[11px] uppercase tracking-wider text-foreground/45">Superseded</span>
+						<span className="ml-auto shrink-0 text-[11px] text-foreground/45">
+							{supersededExpanded ? "Hide" : "Expand to inspect"}
+						</span>
+					</button>
+					{supersededExpanded && (
+						<div
+							className="completion-output-content relative p-2 w-full [&_hr]:opacity-20 [&_p:last-child]:mb-0 rounded-sm"
+							id={regionId}>
+							<MarkdownRow markdown={text} />
+							{quoteButtonState.visible && (
+								<QuoteButton left={quoteButtonState.left} onClick={handleQuoteClick} top={quoteButtonState.top} />
+							)}
+						</div>
+					)}
+				</div>
+			)
+		}
 
 		return (
 			<div className="rounded-sm border border-success/20 overflow-visible bg-success/10">

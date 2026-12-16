@@ -155,3 +155,61 @@ export function resolveTerminalReportFraming(input: TerminalReportFramingInput):
 
 	return COMPLETED
 }
+/**
+ * ACT-CLINEMM-EAC-08-SUPERSEDED-COMPLETION-PRESENTATION-01
+ *
+ * The presentation classification of a completion report. It is a PROJECTION of
+ * authority facts that already exist, never an authority of its own: this module
+ * decides only HOW a report is presented, never whether a completion was
+ * authorized. It cannot grant, revoke, delay or reorder an execution decision.
+ *
+ * Source of each classification (all pre-existing):
+ *
+ *   - "streaming"    the row is still partial (`partial === true`);
+ *   - "superseded"   the row carries the presentation-only
+ *                    `supersededCompletionReport` flag, which the completion
+ *                    authority's own commit seam (live) or the EAC-07 durable
+ *                    provenance lifecycle (restored) stamps on a proposal that
+ *                    was NOT committed while a DIFFERENT proposal id was;
+ *   - "authoritative" the existing `resolveTerminalReportFraming` decision says
+ *                    this row IS a terminal completion (marker / legacy gate);
+ *   - "pending"      a finalized completion-shaped row that is neither
+ *                    authoritative nor superseded — held-current, or a proposal
+ *                    whose provenance is incomplete. Presented truthfully as
+ *                    non-authoritative; never framed as success.
+ *
+ * Ordinary assistant content is NOT classified here: a row without any
+ * completion identity is simply not a completion report.
+ */
+export type CompletionReportPresentation = "streaming" | "pending" | "superseded" | "authoritative"
+
+export interface CompletionReportPresentationInput extends TerminalReportFramingInput {
+	/** The row's own presentation class, when it carries one. */
+	readonly supersededCompletionReport?: boolean
+}
+
+/**
+ * Deterministic and shared: the LIVE path and the HISTORICAL path both call
+ * exactly this function, so a settled episode converges on one presentation.
+ *
+ * Precedence is deliberate and fails closed:
+ *
+ *   1. a superseded proposal is NEVER presented as authoritative, even if a
+ *      stale authority marker is still present on the row (defence in depth —
+ *      supersession is strictly later information than any marker);
+ *   2. streaming/badge decisions then reuse the incumbent framing predicate
+ *      unchanged, so no existing presentation behaviour is re-implemented here.
+ */
+export function resolveCompletionReportPresentation(input: CompletionReportPresentationInput): CompletionReportPresentation {
+	const framing = resolveTerminalReportFraming(input)
+	if (input.supersededCompletionReport === true) {
+		return "superseded"
+	}
+	if (input.message.partial === true) {
+		return "streaming"
+	}
+	if (framing?.kind === "completed") {
+		return "authoritative"
+	}
+	return "pending"
+}
