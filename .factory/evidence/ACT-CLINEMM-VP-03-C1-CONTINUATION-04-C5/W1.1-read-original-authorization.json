@@ -1,0 +1,182 @@
+{
+  "phase": "read",
+  "mutation": "none",
+  "pid": 93724,
+  "sourceHead": "8d98f8821ef247c1855f872f4096accd2b9ad16d",
+  "sessionId": "vp03c5-historical-read",
+  "workspaceRoot": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-jd9sLb/vp03c5-historical-read-HUMl8d/subject",
+  "trust": true,
+  "workspaceMode": "available",
+  "failure": null,
+  "operatorStore": {
+    "mutation": "none",
+    "authorizations": 1
+  },
+  "operatorSelection": [
+    "arithmetic-behavior",
+    "public-api-contract"
+  ],
+  "entry": "seam",
+  "seamEquivalence": {
+    "entry": "seam",
+    "productStartAvailable": true,
+    "identicalSeamFunction": true,
+    "seamName": "prepareStartSessionInput",
+    "hostSeamName": "prepareStartSessionInput"
+  },
+  "bindingAttached": false,
+  "restored": null,
+  "mandatoryExecutable": [],
+  "itemStates": {},
+  "historicalReceipts": {},
+  "qualificationRequirement": null,
+  "historyReadInput": {
+    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-jd9sLb/vp03c5-historical-read-HUMl8d/home/.cline/data/sessions/vp03c5-historical-read.work-ledger.json",
+    "sha256": "d58bf74e70bc18b6a3b0ba573be1e57f2a1860fc093870987e2090df9c344bc4",
+    "terminalCompleted": true,
+    "ledgerStatus": {
+      "kind": "terminal",
+      "disposition": "completed"
+    },
+    "rootState": "attested",
+    "itemStates": {
+      "root": "attested",
+      "arithmetic-behavior": "verified",
+      "public-api-contract": "verified"
+    },
+    "mandatoryExecutable": [
+      "arithmetic-behavior",
+      "public-api-contract"
+    ],
+    "receipts": [
+      "executable-evidence:cmd_mxpu0usqwjpbi9cv",
+      "executable-evidence:cmd_mxpu0v6hh14j4zjq"
+    ],
+    "topLevelKeys": [
+      "activeItemId",
+      "allocationHistoryComplete",
+      "allocationTracking",
+      "completionPolicy",
+      "itemAuthorityCoverage",
+      "items",
+      "lastTransitionId",
+      "parent",
+      "qualificationAuthority",
+      "qualificationCoverage",
+      "qualificationEvidence",
+      "qualificationRequirement",
+      "quantum",
+      "revision",
+      "schemaVersion",
+      "sessionId",
+      "status",
+      "suspended",
+      "taskId",
+      "terminalReason"
+    ],
+    "authorityCollectionKeys": [
+      "itemAuthorityCoverage",
+      "qualificationAuthority",
+      "qualificationCoverage",
+      "qualificationEvidence"
+    ],
+    "authorizationRecordCount": 4,
+    "authorizationRecordDigests": [
+      "aed20b9bbb0fe9e9c3bef7964af71bfa2c72a46e7a728bfc006be9e5bc9f82ed",
+      "aed20b9bbb0fe9e9c3bef7964af71bfa2c72a46e7a728bfc006be9e5bc9f82ed",
+      "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
+      "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b"
+    ]
+  },
+  "historyRead": {
+    "threw": null,
+    "sessionStatus": "completed",
+    "messageCount": 3,
+    "completionRowCount": 1,
+    "lastRowAsk": "completion_result",
+    "lastRowSay": null,
+    "finalTurnPresentedAsCompletion": true,
+    "controlStatus": "cancelled",
+    "controlCompletionRowCount": 1,
+    "managerStartsDuringRead": 0,
+    "totalManagerStarts": 0,
+    "authorityBefore": {
+      "durableLedger": "d58bf74e70bc18b6a3b0ba573be1e57f2a1860fc093870987e2090df9c344bc4",
+      "authorizationStore": "d6c9d7f351b5d9f71bc92ceaa4ac2f937a3000017c8aa94dededee1d3b731246"
+    },
+    "authorityAfter": {
+      "durableLedger": "d58bf74e70bc18b6a3b0ba573be1e57f2a1860fc093870987e2090df9c344bc4",
+      "authorizationStore": "d6c9d7f351b5d9f71bc92ceaa4ac2f937a3000017c8aa94dededee1d3b731246"
+    },
+    "authorityConserved": true
+  },
+  "historyReadAfter": {
+    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-jd9sLb/vp03c5-historical-read-HUMl8d/home/.cline/data/sessions/vp03c5-historical-read.work-ledger.json",
+    "sha256": "d58bf74e70bc18b6a3b0ba573be1e57f2a1860fc093870987e2090df9c344bc4",
+    "terminalCompleted": true,
+    "ledgerStatus": {
+      "kind": "terminal",
+      "disposition": "completed"
+    },
+    "rootState": "attested",
+    "itemStates": {
+      "root": "attested",
+      "arithmetic-behavior": "verified",
+      "public-api-contract": "verified"
+    },
+    "mandatoryExecutable": [
+      "arithmetic-behavior",
+      "public-api-contract"
+    ],
+    "receipts": [
+      "executable-evidence:cmd_mxpu0usqwjpbi9cv",
+      "executable-evidence:cmd_mxpu0v6hh14j4zjq"
+    ],
+    "topLevelKeys": [
+      "activeItemId",
+      "allocationHistoryComplete",
+      "allocationTracking",
+      "completionPolicy",
+      "itemAuthorityCoverage",
+      "items",
+      "lastTransitionId",
+      "parent",
+      "qualificationAuthority",
+      "qualificationCoverage",
+      "qualificationEvidence",
+      "qualificationRequirement",
+      "quantum",
+      "revision",
+      "schemaVersion",
+      "sessionId",
+      "status",
+      "suspended",
+      "taskId",
+      "terminalReason"
+    ],
+    "authorityCollectionKeys": [
+      "itemAuthorityCoverage",
+      "qualificationAuthority",
+      "qualificationCoverage",
+      "qualificationEvidence"
+    ],
+    "authorizationRecordCount": 4,
+    "authorizationRecordDigests": [
+      "aed20b9bbb0fe9e9c3bef7964af71bfa2c72a46e7a728bfc006be9e5bc9f82ed",
+      "aed20b9bbb0fe9e9c3bef7964af71bfa2c72a46e7a728bfc006be9e5bc9f82ed",
+      "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
+      "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b"
+    ]
+  },
+  "executionStarts": [],
+  "executionStartCount": 0,
+  "durableSnapshot": {
+    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-jd9sLb/vp03c5-historical-read-HUMl8d/home/.cline/data/sessions/vp03c5-historical-read.work-ledger.json",
+    "sha256": "d58bf74e70bc18b6a3b0ba573be1e57f2a1860fc093870987e2090df9c344bc4"
+  },
+  "executionStartsDuringRequest": 0,
+  "qualificationStartsDuringGate": 0,
+  "completionAuthorizedAfterGate": false,
+  "qualifiedCompletionAuthorized": false,
+  "completionOutcomeKind": null
+}

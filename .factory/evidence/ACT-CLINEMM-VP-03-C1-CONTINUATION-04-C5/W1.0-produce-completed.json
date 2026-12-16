@@ -1,0 +1,474 @@
+{
+  "phase": "produce",
+  "mutation": "none",
+  "pid": 92357,
+  "sourceHead": "8d98f8821ef247c1855f872f4096accd2b9ad16d",
+  "sessionId": "vp03c5-historical-read",
+  "workspaceRoot": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-jd9sLb/vp03c5-historical-read-HUMl8d/subject",
+  "trust": true,
+  "workspaceMode": "available",
+  "failure": null,
+  "operatorStore": {
+    "mutation": "none",
+    "authorizations": 1
+  },
+  "operatorSelection": [
+    "arithmetic-behavior",
+    "public-api-contract"
+  ],
+  "entry": "seam",
+  "seamEquivalence": {
+    "entry": "seam",
+    "productStartAvailable": true,
+    "identicalSeamFunction": true,
+    "seamName": "prepareStartSessionInput",
+    "hostSeamName": "prepareStartSessionInput"
+  },
+  "bindingAttached": true,
+  "restored": false,
+  "mandatoryExecutable": [
+    "arithmetic-behavior",
+    "public-api-contract"
+  ],
+  "itemStates": {
+    "root": "in_progress",
+    "arithmetic-behavior": "pending",
+    "public-api-contract": "pending"
+  },
+  "historicalReceipts": {},
+  "qualificationRequirement": "executable_qualification_required",
+  "producerVerification": {
+    "arithmetic-behavior": {
+      "ok": true,
+      "operation": "request_verification",
+      "disposition": "committed",
+      "revision": 5,
+      "engineeringRevision": 5,
+      "effect": {
+        "kind": "persist_snapshot",
+        "revision": 5,
+        "transitionId": "vp03c5-historical-read:5:consume_verification"
+      },
+      "projection": {
+        "activeObjective": "Establish the two mandatory executable propositions of this subject.",
+        "activeObjectiveChars": 68,
+        "activeObjectiveTruncated": false,
+        "verifiedCount": 1,
+        "attestedCount": 0,
+        "outstandingCount": 2,
+        "blockedCount": 0,
+        "completionPolicy": "semantic_attestation_authorized",
+        "currentItem": null,
+        "currentCheckpoint": null,
+        "suspended": false,
+        "terminal": null,
+        "mandatoryOutstanding": [
+          "root",
+          "public-api-contract"
+        ],
+        "mandatoryOutstandingCount": 2
+      },
+      "settlementBefore": {
+        "activeObjective": "Establish the two mandatory executable propositions of this subject.",
+        "activeObjectiveChars": 68,
+        "activeObjectiveTruncated": false,
+        "verifiedCount": 0,
+        "attestedCount": 0,
+        "outstandingCount": 3,
+        "blockedCount": 0,
+        "completionPolicy": "semantic_attestation_authorized",
+        "currentItem": null,
+        "currentCheckpoint": null,
+        "suspended": false,
+        "terminal": null,
+        "mandatoryOutstanding": [
+          "root",
+          "arithmetic-behavior",
+          "public-api-contract"
+        ],
+        "mandatoryOutstandingCount": 3
+      },
+      "verification": {
+        "verdict": "verified",
+        "cause": "executed_check",
+        "receiptId": "executable-evidence:cmd_mxpu0usqwjpbi9cv"
+      }
+    },
+    "public-api-contract": {
+      "ok": true,
+      "operation": "request_verification",
+      "disposition": "committed",
+      "revision": 7,
+      "engineeringRevision": 7,
+      "effect": {
+        "kind": "persist_snapshot",
+        "revision": 7,
+        "transitionId": "vp03c5-historical-read:7:consume_verification"
+      },
+      "projection": {
+        "activeObjective": "Establish the two mandatory executable propositions of this subject.",
+        "activeObjectiveChars": 68,
+        "activeObjectiveTruncated": false,
+        "verifiedCount": 2,
+        "attestedCount": 0,
+        "outstandingCount": 1,
+        "blockedCount": 0,
+        "completionPolicy": "semantic_attestation_authorized",
+        "currentItem": null,
+        "currentCheckpoint": null,
+        "suspended": false,
+        "terminal": null,
+        "mandatoryOutstanding": [
+          "root"
+        ],
+        "mandatoryOutstandingCount": 1
+      },
+      "settlementBefore": {
+        "activeObjective": "Establish the two mandatory executable propositions of this subject.",
+        "activeObjectiveChars": 68,
+        "activeObjectiveTruncated": false,
+        "verifiedCount": 1,
+        "attestedCount": 0,
+        "outstandingCount": 2,
+        "blockedCount": 0,
+        "completionPolicy": "semantic_attestation_authorized",
+        "currentItem": null,
+        "currentCheckpoint": null,
+        "suspended": false,
+        "terminal": null,
+        "mandatoryOutstanding": [
+          "root",
+          "public-api-contract"
+        ],
+        "mandatoryOutstandingCount": 2
+      },
+      "verification": {
+        "verdict": "verified",
+        "cause": "executed_check",
+        "receiptId": "executable-evidence:cmd_mxpu0v6hh14j4zjq"
+      }
+    }
+  },
+  "producerReceipts": {
+    "arithmetic-behavior": [
+      "executable-evidence:cmd_mxpu0usqwjpbi9cv"
+    ],
+    "public-api-contract": [
+      "executable-evidence:cmd_mxpu0v6hh14j4zjq"
+    ]
+  },
+  "producerItemStates": {
+    "root": "attested",
+    "arithmetic-behavior": "verified",
+    "public-api-contract": "verified"
+  },
+  "producerRecovery": {
+    "attempted": true,
+    "freshVerification": {
+      "arithmetic-behavior": {
+        "ok": false,
+        "operation": "request_verification",
+        "disposition": "refused",
+        "reason": "item_not_eligible:arithmetic-behavior",
+        "revision": 7,
+        "engineeringRevision": 7,
+        "itemId": "arithmetic-behavior",
+        "currentItem": null,
+        "nextStep": "\"arithmetic-behavior\" is not eligible for request_verification in state \"verified\", and no other item is eligible either, so no allocation can be established. Every recorded obligation is settled: do not select, renew or reopen a settled obligation. Conclude the run through the existing completion authority (submit_and_exit) using the evidence already gathered.",
+        "evidenceLocations": [
+          "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-jd9sLb/vp03c5-historical-read-HUMl8d/subject",
+          "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-jd9sLb/vp03c5-historical-read-HUMl8d/home/.cline/data/sessions/vp03c5-historical-read.evidence"
+        ],
+        "projection": {
+          "activeObjective": "Establish the two mandatory executable propositions of this subject.",
+          "activeObjectiveChars": 68,
+          "activeObjectiveTruncated": false,
+          "verifiedCount": 2,
+          "attestedCount": 0,
+          "outstandingCount": 1,
+          "blockedCount": 0,
+          "completionPolicy": "semantic_attestation_authorized",
+          "currentItem": null,
+          "currentCheckpoint": null,
+          "suspended": false,
+          "terminal": null,
+          "mandatoryOutstanding": [
+            "root"
+          ],
+          "mandatoryOutstandingCount": 1
+        }
+      },
+      "public-api-contract": {
+        "ok": false,
+        "operation": "request_verification",
+        "disposition": "refused",
+        "reason": "item_not_eligible:public-api-contract",
+        "revision": 7,
+        "engineeringRevision": 7,
+        "itemId": "public-api-contract",
+        "currentItem": null,
+        "nextStep": "\"public-api-contract\" is not eligible for request_verification in state \"verified\", and no other item is eligible either, so no allocation can be established. Every recorded obligation is settled: do not select, renew or reopen a settled obligation. Conclude the run through the existing completion authority (submit_and_exit) using the evidence already gathered.",
+        "evidenceLocations": [
+          "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-jd9sLb/vp03c5-historical-read-HUMl8d/subject",
+          "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-jd9sLb/vp03c5-historical-read-HUMl8d/home/.cline/data/sessions/vp03c5-historical-read.evidence"
+        ],
+        "projection": {
+          "activeObjective": "Establish the two mandatory executable propositions of this subject.",
+          "activeObjectiveChars": 68,
+          "activeObjectiveTruncated": false,
+          "verifiedCount": 2,
+          "attestedCount": 0,
+          "outstandingCount": 1,
+          "blockedCount": 0,
+          "completionPolicy": "semantic_attestation_authorized",
+          "currentItem": null,
+          "currentCheckpoint": null,
+          "suspended": false,
+          "terminal": null,
+          "mandatoryOutstanding": [
+            "root"
+          ],
+          "mandatoryOutstandingCount": 1
+        },
+        "verification": {
+          "verdict": "verified",
+          "cause": "executed_check",
+          "receiptId": "executable-evidence:cmd_mxpu0v6hh14j4zjq"
+        }
+      }
+    },
+    "freshVerificationStarts": 0,
+    "mandatoryPopulation": [
+      "arithmetic-behavior",
+      "public-api-contract"
+    ],
+    "receiptsAfterFreshVerification": {
+      "arithmetic-behavior": [
+        "executable-evidence:cmd_mxpu0usqwjpbi9cv"
+      ],
+      "public-api-contract": [
+        "executable-evidence:cmd_mxpu0v6hh14j4zjq"
+      ]
+    },
+    "itemStatesAfterFreshVerification": {
+      "root": "in_progress",
+      "arithmetic-behavior": "verified",
+      "public-api-contract": "verified"
+    },
+    "verifiedCountAfterFreshVerification": 2,
+    "gateAfterFreshVerification": "[TASK WORK LEDGER] Completion is HELD (hold_parent_completion). The durable ledger still owes work: verified=2 attested=0 outstanding=1 blocked=0. Remaining mandatory work: root. Every remaining obligation is SEMANTIC and the effective policy authorizes semantic attestation: use `task_work_ledger` with operation \"attest_completion\", a bounded completion account and the evidence references that actually support it. Do not demand a host verifier for a semantic claim. Do not claim completion. Continue with the smallest real step, or record an explicit authorized disposition.",
+    "itemStatesAfterFreshGate": {
+      "root": "in_progress",
+      "arithmetic-behavior": "verified",
+      "public-api-contract": "verified"
+    },
+    "attestedCountBeforeSettlement": 0,
+    "inheritedReceiptIds": [
+      "executable-evidence:cmd_mxpu0usqwjpbi9cv",
+      "executable-evidence:cmd_mxpu0v6hh14j4zjq"
+    ],
+    "producedReceiptIds": [],
+    "attestationEvidenceRefs": [
+      "command-job:cmd_mxpu0usqwjpbi9cv",
+      "command-job:cmd_mxpu0v6hh14j4zjq"
+    ],
+    "outstandingBeforeSettlement": [
+      "root"
+    ],
+    "attestationAttempts": [
+      {
+        "ok": true,
+        "operation": "attest_completion",
+        "disposition": "committed",
+        "revision": 11,
+        "engineeringRevision": 11,
+        "effect": {
+          "kind": "persist_snapshot",
+          "revision": 11,
+          "transitionId": "vp03c5-historical-read:11:attest_completion"
+        },
+        "projection": {
+          "activeObjective": "Establish the two mandatory executable propositions of this subject.",
+          "activeObjectiveChars": 68,
+          "activeObjectiveTruncated": false,
+          "verifiedCount": 2,
+          "attestedCount": 1,
+          "outstandingCount": 0,
+          "blockedCount": 0,
+          "completionPolicy": "semantic_attestation_authorized",
+          "currentItem": null,
+          "currentCheckpoint": null,
+          "suspended": false,
+          "terminal": null,
+          "mandatoryOutstanding": [],
+          "mandatoryOutstandingCount": 0
+        },
+        "settlementBefore": {
+          "activeObjective": "Establish the two mandatory executable propositions of this subject.",
+          "activeObjectiveChars": 68,
+          "activeObjectiveTruncated": false,
+          "verifiedCount": 2,
+          "attestedCount": 0,
+          "outstandingCount": 1,
+          "blockedCount": 0,
+          "completionPolicy": "semantic_attestation_authorized",
+          "currentItem": null,
+          "currentCheckpoint": null,
+          "suspended": false,
+          "terminal": null,
+          "mandatoryOutstanding": [
+            "root"
+          ],
+          "mandatoryOutstandingCount": 1
+        },
+        "steps": [
+          {
+            "operation": "request_verification",
+            "itemId": "root",
+            "disposition": "committed"
+          },
+          {
+            "operation": "attest_completion",
+            "itemId": "root",
+            "disposition": "committed"
+          }
+        ]
+      }
+    ],
+    "attestation": {
+      "ok": true,
+      "operation": "attest_completion",
+      "disposition": "committed",
+      "revision": 11,
+      "engineeringRevision": 11,
+      "effect": {
+        "kind": "persist_snapshot",
+        "revision": 11,
+        "transitionId": "vp03c5-historical-read:11:attest_completion"
+      },
+      "projection": {
+        "activeObjective": "Establish the two mandatory executable propositions of this subject.",
+        "activeObjectiveChars": 68,
+        "activeObjectiveTruncated": false,
+        "verifiedCount": 2,
+        "attestedCount": 1,
+        "outstandingCount": 0,
+        "blockedCount": 0,
+        "completionPolicy": "semantic_attestation_authorized",
+        "currentItem": null,
+        "currentCheckpoint": null,
+        "suspended": false,
+        "terminal": null,
+        "mandatoryOutstanding": [],
+        "mandatoryOutstandingCount": 0
+      },
+      "settlementBefore": {
+        "activeObjective": "Establish the two mandatory executable propositions of this subject.",
+        "activeObjectiveChars": 68,
+        "activeObjectiveTruncated": false,
+        "verifiedCount": 2,
+        "attestedCount": 0,
+        "outstandingCount": 1,
+        "blockedCount": 0,
+        "completionPolicy": "semantic_attestation_authorized",
+        "currentItem": null,
+        "currentCheckpoint": null,
+        "suspended": false,
+        "terminal": null,
+        "mandatoryOutstanding": [
+          "root"
+        ],
+        "mandatoryOutstandingCount": 1
+      },
+      "steps": [
+        {
+          "operation": "request_verification",
+          "itemId": "root",
+          "disposition": "committed"
+        },
+        {
+          "operation": "attest_completion",
+          "itemId": "root",
+          "disposition": "committed"
+        }
+      ]
+    },
+    "itemStatesAfterAttestation": {
+      "root": "attested",
+      "arithmetic-behavior": "verified",
+      "public-api-contract": "verified"
+    },
+    "finalCompletionOutcomeKind": "committed",
+    "finalCompletionEffect": "authorize_parent_completion",
+    "finalCompletionAuthorized": true,
+    "finalMandatoryOutstanding": [],
+    "finalVerifiedCount": 2,
+    "finalAttestedCount": 1,
+    "finalCompletionGateInvoked": true,
+    "finalCompletionGate": "",
+    "itemStatesAtEnd": {
+      "root": "attested",
+      "arithmetic-behavior": "verified",
+      "public-api-contract": "verified"
+    },
+    "totalExecutionStartsAtEnd": 3
+  },
+  "producerProjection": {
+    "mandatoryOutstanding": [],
+    "verifiedCount": 2,
+    "attestedCount": 1,
+    "terminal": "completed"
+  },
+  "producerRootSettled": true,
+  "producerCompletionOutcomeKind": "committed",
+  "producerCompletionAuthorized": true,
+  "producerCompletionGate": "",
+  "producerPersisted": {
+    "messagesPath": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-jd9sLb/vp03c5-historical-read-HUMl8d/home/.cline/data/sessions/vp03c5-historical-read/vp03c5-historical-read.messages.json",
+    "manifestPath": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-jd9sLb/vp03c5-historical-read-HUMl8d/home/.cline/data/sessions/vp03c5-historical-read/vp03c5-historical-read.json",
+    "compactionPath": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-jd9sLb/vp03c5-historical-read-HUMl8d/home/.cline/data/sessions/vp03c5-historical-read/vp03c5-historical-read.compaction.json",
+    "recordedStatus": "completed"
+  },
+  "executionStarts": [
+    {
+      "ordinal": 1,
+      "executable": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+      "argv": [
+        "test",
+        "./verification/arithmetic.test.ts"
+      ],
+      "shell": null,
+      "ownerSessionId": null
+    },
+    {
+      "ordinal": 2,
+      "executable": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+      "argv": [
+        "test",
+        "./verification/public-contract.test.ts"
+      ],
+      "shell": null,
+      "ownerSessionId": null
+    },
+    {
+      "ordinal": 3,
+      "executable": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+      "argv": [
+        "test",
+        "./verification/arithmetic.test.ts"
+      ],
+      "shell": null,
+      "ownerSessionId": null
+    }
+  ],
+  "executionStartCount": 3,
+  "durableSnapshot": {
+    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-jd9sLb/vp03c5-historical-read-HUMl8d/home/.cline/data/sessions/vp03c5-historical-read.work-ledger.json",
+    "sha256": "d58bf74e70bc18b6a3b0ba573be1e57f2a1860fc093870987e2090df9c344bc4"
+  },
+  "executionStartsDuringRequest": 0,
+  "qualificationStartsDuringGate": 0,
+  "completionAuthorizedAfterGate": false,
+  "qualifiedCompletionAuthorized": false,
+  "completionOutcomeKind": null
+}
