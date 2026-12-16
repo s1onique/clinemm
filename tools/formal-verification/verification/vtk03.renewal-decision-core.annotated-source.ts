@@ -51,6 +51,7 @@ export interface RenewalDecisionFacts {
 	readonly budgetExhausted: boolean
 	readonly withinGrace: boolean
 }
+
 export function classifyRenewalProgressCore(facts: RenewalProgressFacts): TWLProgressClassification {
 	//@ verify
 	//@ ensures (\result === "owned_wait") === facts.ownedWait
@@ -77,19 +78,15 @@ export function decideRenewalCore(facts: RenewalDecisionFacts): TWLRenewalDecisi
 	//@ ensures ((\result.kind === "grace_renewal" && \result.reason === "first_covered_no_observation_interval") === (facts.policyEnabled && facts.classification === "no_observation_recorded" && !facts.budgetExhausted && facts.withinGrace))
 	//@ ensures ((\result.kind === "recovery_renewal" && \result.reason === "bounded_recovery_renewal") === (facts.policyEnabled && facts.classification === "no_observation_recorded" && !facts.budgetExhausted && !facts.withinGrace))
 	const classification = facts.classification
-	if (!facts.policyEnabled)
-		return { kind: "policy_disabled", classification, reason: "progress_sensitive_renewal_disabled" }
-	if (classification === "owned_wait")
-		return { kind: "ordinary_renewal", classification, reason: "owned_wait_preserved" }
+	if (!facts.policyEnabled) return { kind: "policy_disabled", classification, reason: "progress_sensitive_renewal_disabled" }
+	if (classification === "owned_wait") return { kind: "ordinary_renewal", classification, reason: "owned_wait_preserved" }
 	if (classification === "external_blocker")
 		return { kind: "ordinary_renewal", classification, reason: "external_blocker_preserved" }
 	if (classification === "observation_unknown")
 		return { kind: "ordinary_renewal", classification, reason: "observation_unknown_preserved" }
-	if (facts.budgetExhausted)
-		return { kind: "stagnation_exhausted", classification, reason: "stagnation_budget_exhausted" }
+	if (facts.budgetExhausted) return { kind: "stagnation_exhausted", classification, reason: "stagnation_budget_exhausted" }
 	if (classification === "observation_recorded")
 		return { kind: "ordinary_renewal", classification, reason: "qualifying_receipt_credit_recorded" }
-	if (facts.withinGrace)
-		return { kind: "grace_renewal", classification, reason: "first_covered_no_observation_interval" }
+	if (facts.withinGrace) return { kind: "grace_renewal", classification, reason: "first_covered_no_observation_interval" }
 	return { kind: "recovery_renewal", classification, reason: "bounded_recovery_renewal" }
 }

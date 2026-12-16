@@ -754,6 +754,15 @@ interface ChallengeResult {
 	readonly detail: string
 }
 
+/**
+ * Normalize VOLATILE path metadata so two executions against identical inputs
+ * produce byte-identical receipts. ONLY the transient work directory is
+ * removed; every diagnostic the gate reports is otherwise preserved verbatim.
+ */
+export function stableDetail(text: string): string {
+	return text.replace(/(?:\/[^\s():|,]+)*\/vtk03-gate-[A-Za-z0-9]+/g, "<work>")
+}
+
 function expectRejection(id: string, boundary: string, body: () => void): ChallengeResult {
 	try {
 		body()
@@ -764,7 +773,7 @@ function expectRejection(id: string, boundary: string, body: () => void): Challe
 			id,
 			boundary: failure.boundary ?? "UNKNOWN",
 			rejected: failure.boundary === boundary,
-			detail: failure.detail ?? String(error),
+			detail: stableDetail(failure.detail ?? String(error)),
 		}
 	}
 }

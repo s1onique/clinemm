@@ -1,0 +1,4 @@
+{
+  "reproducibility": "two consecutive executions of the corrected gate --adversarial against identical inputs produced BYTE-IDENTICAL, path-normalized receipts, with RUN1_EXIT=0 and RUN2_EXIT=0 and QUALIFICATION_VERDICT=PASS in both",
+  "normalization": "only the transient vtk03-gate-<id> work directory is removed from challenge diagnostics (stableDetail); every other field is preserved verbatim"
+}

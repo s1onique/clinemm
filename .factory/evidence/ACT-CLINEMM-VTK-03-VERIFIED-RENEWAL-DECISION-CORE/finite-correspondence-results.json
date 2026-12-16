@@ -20,5 +20,13 @@
       "sha": "84a5e3b02f94643f234bc3718294ac897685d3a3f6f6dfeb6a6761c7aaaf9805"
     }
   ],
+  "budget_sections": [
+    {
+      "section": null,
+      "cases": 504,
+      "keys": 504,
+      "sha": "2b40cbc275ff448a1992caf746da806e8002106229f3925afa940828fde4036a"
+    }
+  ],
   "note": "32 + 40 + 256 observations are abstract points of the declared finite domains, NOT 328 independently reachable production states."
 }

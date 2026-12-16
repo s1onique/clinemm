@@ -4,7 +4,7 @@
     "verdict": "PASS",
     "act_id": "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE",
     "production_source": "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts",
-    "production_source_sha256": "5129a8c549928aebc546b767c517d1a574c7afb056e0b66dd4e9f01f6f69ee59",
+    "production_source_sha256": "320bfed14a4ac6d05db13a8074807c4f8225d6fb866d5e28e6d4780a071f01b2",
     "generated_by": "tools/formal-verification/gate/vtk-qualify.ts",
     "dafny": "4.11.0",
     "z3_path": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
@@ -30,7 +30,7 @@
         ]
       },
       "vtk03.renewal-decision-core": {
-        "overlay_sha256": "cfef72f34b52cc983f8d2e3594b6aad71df72306473cb56a3ffd5a13bbb4618b",
+        "overlay_sha256": "33ed9a1839d81c109a5e0be53677576a217204ce5a968366491cc93367429c1a",
         "formal_model_sha256": "dddc5ac0f7b4bd75ccec76f5c2f4d893756981deb1e131c33d7b61a36d05924b",
         "frozen_contract": "tools/formal-verification/verification/contracts/vtk03.contracts.frozen.txt",
         "frozen_contract_sha256": "ca69165458070c360ced9343ef2737b558743432fc4c78e0b5b031e54438d007",
@@ -57,7 +57,7 @@
     "verdict": "PASS",
     "act_id": "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE",
     "production_source": "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts",
-    "production_source_sha256": "5129a8c549928aebc546b767c517d1a574c7afb056e0b66dd4e9f01f6f69ee59",
+    "production_source_sha256": "320bfed14a4ac6d05db13a8074807c4f8225d6fb866d5e28e6d4780a071f01b2",
     "generated_by": "tools/formal-verification/gate/vtk-qualify.ts",
     "dafny": "4.11.0",
     "z3_path": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
@@ -107,7 +107,7 @@
     "verdict": "PASS",
     "act_id": "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE",
     "production_source": "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts",
-    "production_source_sha256": "5129a8c549928aebc546b767c517d1a574c7afb056e0b66dd4e9f01f6f69ee59",
+    "production_source_sha256": "320bfed14a4ac6d05db13a8074807c4f8225d6fb866d5e28e6d4780a071f01b2",
     "generated_by": "tools/formal-verification/gate/vtk-qualify.ts",
     "dafny": "4.11.0",
     "z3_path": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
@@ -244,7 +244,7 @@
         "id": "INJECTED_ASSUMPTION",
         "boundary": "PROOF_INTEGRITY",
         "rejected": true,
-        "detail": "dafny audit reported unapproved findings: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-xv3DTa/nix-shell.0e3D20/vtk03-gate-V7RJ8O/chg-asm/model.dfy(77,17): Warning: assume statement has no {:axiom} annotation | /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-xv3DTa/nix-shell.0e3D20/vtk03-gate-V7RJ8O/chg-asm/model.dfy(77,17): Warning: sneaky: Definition has `assume` statement in body. Possible mitigation: Replace with `assert` and prove or add `{:axiom}`. | Dafny auditor completed with 1 findings | Dafny program verifier did not attempt verification"
+        "detail": "dafny audit reported unapproved findings: <work>/chg-asm/model.dfy(77,17): Warning: assume statement has no {:axiom} annotation | <work>/chg-asm/model.dfy(77,17): Warning: sneaky: Definition has `assume` statement in body. Possible mitigation: Replace with `assert` and prove or add `{:axiom}`. | Dafny auditor completed with 1 findings | Dafny program verifier did not attempt verification"
       },
       {
         "id": "MODIFIED_GENERATED_BODY",
@@ -267,7 +267,7 @@
     "verdict": "PASS",
     "act_id": "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE",
     "production_source": "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts",
-    "production_source_sha256": "5129a8c549928aebc546b767c517d1a574c7afb056e0b66dd4e9f01f6f69ee59",
+    "production_source_sha256": "320bfed14a4ac6d05db13a8074807c4f8225d6fb866d5e28e6d4780a071f01b2",
     "generated_by": "tools/formal-verification/gate/vtk-qualify.ts",
     "dafny": "4.11.0",
     "z3_path": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
@@ -293,7 +293,7 @@
         ]
       },
       "vtk03.renewal-decision-core": {
-        "overlay_sha256": "cfef72f34b52cc983f8d2e3594b6aad71df72306473cb56a3ffd5a13bbb4618b",
+        "overlay_sha256": "33ed9a1839d81c109a5e0be53677576a217204ce5a968366491cc93367429c1a",
         "formal_model_sha256": "dddc5ac0f7b4bd75ccec76f5c2f4d893756981deb1e131c33d7b61a36d05924b",
         "frozen_contract": "tools/formal-verification/verification/contracts/vtk03.contracts.frozen.txt",
         "frozen_contract_sha256": "ca69165458070c360ced9343ef2737b558743432fc4c78e0b5b031e54438d007",
