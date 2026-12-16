@@ -315,8 +315,16 @@ describe("V01 — the shipped built-in pack is accepted and conserves the ENTRY 
 		// The removed literal identified each entry by a hardcoded `checkId:` field.
 		expect(source).not.toContain("checkId: TWL_LOCAL_QUALIFICATION_CHECK_SELECTOR")
 		expect(source).not.toContain("checkId: TWL_LOCAL_QUALIFICATION_EXTENSION_TYPECHECK_SELECTOR")
-		// The declarative population is the authority.
-		expect(source).toContain("resolveVerificationCatalog(")
+		// THE DECLARATIVE POPULATION IS STILL THE AUTHORITY.
+		//
+		// ACT-CLINEMM-VP-02 (W1.2) moved the COMPOSITION into the host-owned
+		// trusted-catalog boundary, so the shipped pack is now resolved through
+		// `composeTrustedVerificationCatalog` rather than `resolveVerificationCatalog`
+		// directly. The proposition this witness states is unchanged — the pack is
+		// the one authoritative definition and no second production literal exists —
+		// so the symbol it names is updated to the boundary that now carries it.
+		expect(source).toContain("composeTrustedVerificationCatalog(")
+		expect(source).toContain("BUILTIN_VERIFICATION_PACKS")
 	})
 })
 

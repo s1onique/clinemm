@@ -61,13 +61,34 @@ import path from "node:path"
 
 import { resolveExecutableQualificationMandate } from "./activation-policy"
 import {
+	findApplicableChecksInCatalog,
 	findApplicableLocalQualificationCheck,
 	findApplicableLocalQualificationChecks,
+	readCapabilitySelectionInCatalog,
 	readLocalQualificationCapabilitySelection,
 	resolveBunExecutable,
-	type TWLLocalQualificationCatalogCheckId,
 } from "./local-qualification-selection"
 import type { TWLAdmittedProductExecutableObligation, TWLProductExecutableObligationSpec } from "./product-executable-obligation"
+import type { TWLTrustedVerificationCatalog } from "./trusted-verification-catalog"
+
+/**
+ * ACT-CLINEMM-VP-02 (W1.2) — THE SHAPE BOTH CATALOGS ACTUALLY SHARE.
+ *
+ * The built-in entry and the generic trusted-catalog entry carry the SAME
+ * executable-definition fields; they differ only in how narrowly `checkId` is
+ * typed. The composition therefore reads them BY DATA SHAPE, which is why one
+ * loop serves both catalogs instead of a second parallel composition.
+ */
+type TWLExecutableCatalogEntryShape = {
+	readonly checkId: string
+	readonly argv: readonly string[]
+	readonly cwdRelative: string
+	readonly executionDeadlineMs: number
+	readonly relevantPaths: readonly string[]
+	readonly oracleRelativePath: string
+	readonly verificationPolicyFiles: readonly string[]
+	readonly requiredAssurance: TWLProductExecutableObligationSpec["requiredAssurance"]
+}
 
 /** Why the composition produced (or did not produce) an obligation spec. */
 export type TWLProductExecutableObligationSource =
@@ -105,6 +126,20 @@ export interface TWLProductExecutableObligationInput {
 	readonly workspaceRoots?: readonly string[] | undefined
 	/** The environment to read; `process.env` when omitted. */
 	readonly env?: NodeJS.ProcessEnv | undefined
+	/**
+	 * ACT-CLINEMM-VP-02 (W1.2) — THE HOST-INJECTED TRUSTED CATALOG.
+	 *
+	 * When OMITTED every incumbent caller gets the built-in ClineMM composition
+	 * EXACTLY as before: the same closed identities, the same selection reader and
+	 * the same applicability probe. Supplying it composes the obligation set over
+	 * a DIFFERENT admitted catalog, which is what makes the composition
+	 * project-independent.
+	 *
+	 * It carries no new authority: an entry still has to be selected by the
+	 * operator, still has to be applicable to this workspace, still has to name a
+	 * readable oracle and still goes through `admitProductExecutableObligation`.
+	 */
+	readonly catalog?: TWLTrustedVerificationCatalog | undefined
 }
 
 /**
@@ -1650,7 +1685,16 @@ export function resolveProductExecutableObligationsActivation(
 	input: TWLProductExecutableObligationInput = {},
 ): TWLProductExecutableObligationsDecision {
 	const env = input.env ?? process.env
-	const selection = readLocalQualificationCapabilitySelection(env)
+	// ACT-CLINEMM-VP-02 (W1.2) — THE SELECTION IS READ OVER THE ADMITTED CATALOG.
+	//
+	// With no injected catalog this is EXACTLY the incumbent reader over the
+	// built-in identities. With one, the SAME product selection path addresses the
+	// admitted identities — there is no second selection mechanism and no
+	// fixture-only route into it.
+	const selection =
+		input.catalog === undefined
+			? readLocalQualificationCapabilitySelection(env)
+			: readCapabilitySelectionInCatalog(input.catalog, env)
 
 	// 1. An explicit operator opt-out is an operator act: nothing is imposed.
 	if (selection.kind === "explicit_opt_out") {
@@ -1685,10 +1729,14 @@ export function resolveProductExecutableObligationsActivation(
 	}
 	const roots = input.workspaceRoots
 	const oracleRoot = (roots ?? [])[0]
-	const applicable = findApplicableLocalQualificationChecks(roots)
+	// THE APPLICABILITY PROBE IS THE SAME READ OVER THE SAME CATALOG.
+	const applicableEntries: readonly TWLExecutableCatalogEntryShape[] =
+		input.catalog === undefined
+			? findApplicableLocalQualificationChecks(roots)
+			: findApplicableChecksInCatalog(input.catalog, roots)
 	const specs: TWLProductExecutableObligationSpec[] = []
 	for (const checkId of selection.checkIds) {
-		const entry = applicable.find((candidate) => candidate.checkId === checkId)
+		const entry = applicableEntries.find((candidate) => candidate.checkId === checkId)
 		if (entry === undefined || oracleRoot === undefined) {
 			return {
 				specs: [],
@@ -1713,7 +1761,11 @@ export function resolveProductExecutableObligationsActivation(
 		}
 		specs.push(
 			Object.freeze({
-				itemId: entry.checkId satisfies TWLLocalQualificationCatalogCheckId,
+				// ACT-CLINEMM-VP-02 (W1.2) — THE IDENTITY IS THE ADMITTED CATALOG'S
+				// OWN. For the built-in catalog this is byte-identical to the
+				// incumbent closed identity, so every committed obligation, receipt
+				// and durable authorization record is unchanged.
+				itemId: entry.checkId,
 				title: `The authorized ${entry.checkId} check passes on the committed subject`,
 				verificationCondition: `the host-authorized ${entry.checkId} check exits zero on the committed working copy`,
 				executable,
@@ -1725,7 +1777,7 @@ export function resolveProductExecutableObligationsActivation(
 				// ACT-CLINEMM-DEV-02C-02 (F94, W2.3): the POLICY CLOSURE is part of
 				// the obligation the operator's selection commits.
 				verificationPolicyFiles: [...entry.verificationPolicyFiles],
-				requiredAssurance: entry.requiredAssurance,
+				requiredAssurance: entry.requiredAssurance as TWLProductExecutableObligationSpec["requiredAssurance"],
 			}),
 		)
 	}

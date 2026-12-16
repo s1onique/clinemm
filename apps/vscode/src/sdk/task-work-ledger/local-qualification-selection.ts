@@ -41,11 +41,12 @@ import {
 	type TWLLocalAssuranceRequirement,
 } from "./local-working-copy-qualification"
 import {
-	resolveVerificationCatalog,
-	type TWLVerificationCatalogResolution,
-	type TWLVerificationPackPredicate,
-	type TWLVerificationPackRuntime,
-} from "./verification-pack"
+	composeTrustedVerificationCatalog,
+	TWL_RESERVED_SELECTION_IDENTITIES,
+	type TWLTrustedVerificationCatalog,
+	type TWLTrustedVerificationCatalogEntry,
+} from "./trusted-verification-catalog"
+import type { TWLVerificationPackRuntime } from "./verification-pack"
 import CLINEMM_VERIFICATION_PACK from "./verification-packs/clinemm.verification-pack.json"
 
 /** The contract the attach seam consumes. */
@@ -141,15 +142,22 @@ interface TWLLocalQualificationCatalogEntry {
  * the contraction the ACT forbids. The failure is therefore loud, at module load,
  * and the permanent witness population proves the shipped pack is accepted.
  */
-function toCatalogEntry(predicate: TWLVerificationPackPredicate): TWLLocalQualificationCatalogEntry {
+function toCatalogEntry(predicate: TWLTrustedVerificationCatalogEntry): TWLLocalQualificationCatalogEntry {
 	// THE PACK IDENTITY IS THE CLOSED CATALOG IDENTITY. No pack namespace prefix
 	// is added, so every committed receipt, definition digest and durable
 	// authorization keeps exactly the identity it already had.
-	if (!TWL_LOCAL_QUALIFICATION_CATALOG_IDS.includes(predicate.id as TWLLocalQualificationCatalogCheckId)) {
-		throw new Error(`the trusted built-in verification pack declares "${predicate.id}", which is not a host catalog identity`)
+	//
+	// ACT-CLINEMM-VP-02 (W1.2) — THIS IS NOW UNREACHABLE BY CONSTRUCTION. The
+	// built-in composition declares the closed union as its ADMITTED IDENTITIES,
+	// so an identity outside it refuses the WHOLE composition before this mapping
+	// runs. The check is retained as a defensive invariant for the narrow type.
+	if (!TWL_LOCAL_QUALIFICATION_CATALOG_IDS.includes(predicate.checkId as TWLLocalQualificationCatalogCheckId)) {
+		throw new Error(
+			`the trusted built-in verification pack declares "${predicate.checkId}", which is not a host catalog identity`,
+		)
 	}
 	return Object.freeze({
-		checkId: predicate.id as TWLLocalQualificationCatalogCheckId,
+		checkId: predicate.checkId as TWLLocalQualificationCatalogCheckId,
 		description: predicate.description,
 		requiredAssurance: predicate.requiredAssurance,
 		applicableArtifacts: predicate.applicableArtifacts,
@@ -167,11 +175,38 @@ function toCatalogEntry(predicate: TWLVerificationPackPredicate): TWLLocalQualif
 /** The built-in pack population of THIS trusted host build (exactly one pack). */
 const BUILTIN_VERIFICATION_PACKS: readonly unknown[] = [CLINEMM_VERIFICATION_PACK]
 
-const BUILTIN_CATALOG: TWLVerificationCatalogResolution = resolveVerificationCatalog(BUILTIN_VERIFICATION_PACKS)
+/**
+ * ACT-CLINEMM-VP-02 (W1.2) — THE BUILT-IN CLINEMM COMPOSITION.
+ *
+ * Three facts are declared HERE, by the host build, and by nothing else:
+ *
+ *   INJECTED POPULATION  — the trusted pack VALUES of this build;
+ *   ADMITTED IDENTITIES  — the closed union, so the incumbent identities are
+ *                          still the only ones an incumbent caller can observe;
+ *   REQUIRED IDENTITIES  — the SAME closed union. A shipped pack that is
+ *                          individually valid but OMITS an incumbent identity
+ *                          (say `extension-typecheck`) is now REFUSED instead of
+ *                          silently shrinking the mandatory capability set.
+ *                          This obligation exists ONLY here: an independent
+ *                          catalog is never required to carry a ClineMM identity.
+ */
+const BUILTIN_CATALOG_COMPOSITION = composeTrustedVerificationCatalog({
+	packs: BUILTIN_VERIFICATION_PACKS,
+	admittedIdentities: TWL_LOCAL_QUALIFICATION_CATALOG_IDS,
+	requiredIdentities: TWL_LOCAL_QUALIFICATION_CATALOG_IDS,
+})
 
-if (BUILTIN_CATALOG.kind !== "resolved") {
-	throw new Error(`the trusted built-in verification pack was refused: ${BUILTIN_CATALOG.reason}: ${BUILTIN_CATALOG.detail}`)
+if (BUILTIN_CATALOG_COMPOSITION.kind !== "composed") {
+	throw new Error(
+		`the trusted built-in verification pack was refused: ${BUILTIN_CATALOG_COMPOSITION.reason}: ${BUILTIN_CATALOG_COMPOSITION.detail}`,
+	)
 }
+
+/**
+ * The built-in composed catalog, exposed so a witness can read the SAME object
+ * the production adapter consumes.
+ */
+export const TWL_BUILTIN_TRUSTED_VERIFICATION_CATALOG: TWLTrustedVerificationCatalog = BUILTIN_CATALOG_COMPOSITION.catalog
 
 /**
  * The CLOSED catalog of host-declared local checks, in DECLARED PACK ORDER.
@@ -181,7 +216,7 @@ if (BUILTIN_CATALOG.kind !== "resolved") {
  * directory or a deadline.
  */
 export const TWL_LOCAL_QUALIFICATION_CATALOG: readonly TWLLocalQualificationCatalogEntry[] =
-	BUILTIN_CATALOG.predicates.map(toCatalogEntry)
+	TWL_BUILTIN_TRUSTED_VERIFICATION_CATALOG.entries.map(toCatalogEntry)
 
 /** The Bun runtime this host can actually execute a repository gate with. */
 export function resolveBunExecutable(): string | null {
@@ -234,6 +269,22 @@ function repositoryCarriesEntry(root: string | undefined, entry: TWLLocalQualifi
 	return true
 }
 
+/**
+ * ACT-CLINEMM-VP-02 (W1.2) — the SAME applicability read over a GENERIC entry.
+ *
+ * Both entry shapes declare `applicableArtifacts`, so the rule is identical by
+ * data shape rather than duplicated by identity: no marker, no check.
+ */
+function repositoryCarriesTrustedEntry(root: string | undefined, entry: TWLTrustedVerificationCatalogEntry): boolean {
+	if (typeof root !== "string") return false
+	const trimmed = root.trim()
+	if (trimmed.length === 0) return false
+	for (const artifact of entry.applicableArtifacts) {
+		if (!existsSync(path.join(trimmed, artifact))) return false
+	}
+	return true
+}
+
 /** The catalog entry applicable to the ACTUAL workspace, if any. */
 export function findApplicableLocalQualificationCheck(
 	workspaceRoots: readonly string[] | undefined,
@@ -275,6 +326,39 @@ export function findApplicableLocalQualificationChecks(
 }
 
 /**
+ * ACT-CLINEMM-VP-02 (W1.2) — THE GENERIC APPLICABILITY READ.
+ *
+ * The incumbent reader above is bound to the built-in catalog by construction;
+ * this one answers the SAME question over a catalog the HOST injected. It is a
+ * pure read and authorizes nothing, exactly like its incumbent sibling.
+ *
+ * A workspace with no marker, or any root missing ANY declared artifact, is not
+ * applicable — the fail-closed direction is unchanged.
+ */
+export function findApplicableChecksInCatalog(
+	catalog: TWLTrustedVerificationCatalog,
+	workspaceRoots: readonly string[] | undefined,
+): readonly TWLTrustedVerificationCatalogEntry[] {
+	if (workspaceRoots === undefined || workspaceRoots.length === 0) return []
+	const applicable: TWLTrustedVerificationCatalogEntry[] = []
+	for (const entry of catalog.entries) {
+		if (workspaceRoots.some((root) => repositoryCarriesTrustedEntry(root, entry))) applicable.push(entry)
+	}
+	return applicable
+}
+
+/** The root that actually carries one injected-catalog entry, if any. */
+export function applicableRootForCheckInCatalog(
+	workspaceRoots: readonly string[] | undefined,
+	entry: TWLTrustedVerificationCatalogEntry,
+): string | undefined {
+	for (const root of workspaceRoots ?? []) {
+		if (repositoryCarriesTrustedEntry(root, entry)) return root
+	}
+	return undefined
+}
+
+/**
  * ACT-CLINEMM-DEV-02B-02 (W3.2/W3.3) — WHAT THE OPERATOR'S SELECTION ACTUALLY
  * SAYS, as one of FOUR distinct facts.
  *
@@ -309,8 +393,14 @@ export type TWLLocalQualificationCapabilitySelection =
 	| { readonly kind: "malformed"; readonly detail: string }
 	| { readonly kind: "selected"; readonly checkIds: readonly TWLLocalQualificationCatalogCheckId[] }
 
-/** The falsy tokens the incumbent feature vocabulary already uses. */
-const SELECTION_FALSY_TOKENS: ReadonlySet<string> = new Set(["0", "off", "false"])
+/**
+ * The falsy tokens the incumbent feature vocabulary already uses.
+ *
+ * ACT-CLINEMM-VP-02 (W1.3) — SINGLE-SOURCED. This is the SAME set the trusted
+ * catalog composition uses to refuse an unaddressable predicate identity, so the
+ * reader and the composer can never disagree about which identities exist.
+ */
+const SELECTION_FALSY_TOKENS: ReadonlySet<string> = new Set<string>(TWL_RESERVED_SELECTION_IDENTITIES)
 
 /** Read the operator's capability SET selection, classified (never guessed). */
 export function readLocalQualificationCapabilitySelection(
@@ -351,6 +441,64 @@ export function readLocalQualificationCapabilitySelection(
 	// identities must resolve to the same committed authorization set.
 	const checkIds = TWL_LOCAL_QUALIFICATION_CATALOG_IDS.filter((id) => seen.has(id))
 	return { kind: "selected", checkIds }
+}
+
+/**
+ * ACT-CLINEMM-VP-02 (W1.2) — THE GENERIC CAPABILITY-SET READER.
+ *
+ * SAME classification, SAME normalization, SAME canonical ordering as the
+ * incumbent reader above — the only difference is WHICH identities exist. It
+ * answers over the ADMITTED CATALOG the host injected, so a fixture pack's own
+ * identities are selectable through the real product selection path.
+ *
+ * This is where SELECTION_IDENTITY_UNAMBIGUITY is enforced: an identity is
+ * compared AFTER the incumbent normalization, and the reserved selector values
+ * (`0`, `off`, `false`) are classified as the incumbent OPT-OUT before any
+ * identity is even considered — so an identity cannot shadow an opt-out.
+ */
+export type TWLTrustedCapabilitySelection =
+	| { readonly kind: "absent" }
+	| { readonly kind: "explicit_opt_out"; readonly detail: string }
+	| { readonly kind: "malformed"; readonly detail: string }
+	| { readonly kind: "selected"; readonly checkIds: readonly string[] }
+
+/** Read the operator's capability SET selection over an INJECTED catalog. */
+export function readCapabilitySelectionInCatalog(
+	catalog: TWLTrustedVerificationCatalog,
+	env: NodeJS.ProcessEnv = process.env,
+): TWLTrustedCapabilitySelection {
+	const raw = env.CLINEMM_TWL_LOCAL_QUALIFICATION
+	if (typeof raw !== "string") return { kind: "absent" }
+	const value = raw.trim().toLowerCase()
+	if (value.length === 0) return { kind: "absent" }
+	if (SELECTION_FALSY_TOKENS.has(value)) {
+		return { kind: "explicit_opt_out", detail: "the operator explicitly opted out of a local qualification check" }
+	}
+	const declared = value.split(",").map((token) => token.trim())
+	if (declared.some((token) => token.length === 0)) {
+		return {
+			kind: "malformed",
+			detail: `the capability selection "${value}" carries an empty member, so the trusted set cannot be conserved`,
+		}
+	}
+	const admitted = new Set(catalog.identities)
+	const seen = new Set<string>()
+	for (const token of declared) {
+		if (!admitted.has(token)) {
+			return {
+				kind: "malformed",
+				detail: `the capability selection names "${token}", which is not an identity of the admitted verification catalog, so the trusted set cannot be authorized`,
+			}
+		}
+		if (seen.has(token)) {
+			return {
+				kind: "malformed",
+				detail: `the capability selection names "${token}" more than once, so the trusted set is ambiguous`,
+			}
+		}
+		seen.add(token)
+	}
+	return { kind: "selected", checkIds: catalog.identities.filter((id) => seen.has(id)) }
 }
 
 /**
@@ -491,7 +639,7 @@ function applicableRootFor(
  * every incumbent digest is unchanged.
  */
 function declareContract(
-	entry: TWLLocalQualificationCatalogEntry,
+	entry: TWLTrustedVerificationCatalogEntry,
 	workspaceRoot?: string,
 ): TWLLocalQualificationContractSetting | undefined {
 	const executable = resolveVerificationRuntime(entry.runtime)
