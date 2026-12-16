@@ -44,6 +44,18 @@ Committed capture source (three commits on top of the accepted EAC-10 delivery
 Fill these in at packaging time. They are intentionally left UNBOUND so no
 predicted value is ever recorded as observed.
 
+**What source qualification DOES establish** (so the operator is not asked for
+it): the diagnostic profile *contract*. The BJLA ring is armed if and only if
+the dogfood runtime profile is in force
+(`applyBackgroundJobLivenessAuthorityDiagnosticProfile(isDogfood)` →
+`isDogfood === true` ⇒ ARMED, `false` ⇒ DISARMED). That gate is committed
+source at `97ceec1a`, not an operator decision.
+
+**What only the live run can establish**: the *effective* values — which
+runtime profile the installed build actually ran under and whether the ring
+reported `armed: true` for that subject. Those are observations, not
+predictions, which is why they are left blank above.
+
 ```text
 VSIX_PATH=<operator: absolute path of the packaged VSIX>
 VSIX_BYTE_SIZE=<operator: stat -f%z "$VSIX_PATH">
