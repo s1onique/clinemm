@@ -1,0 +1,12 @@
+# ACT-CLINEMM-EAC-08 — primary presentation witness (production seam)
+# command: cd apps/vscode && bunx vitest run src/sdk/__tests__/execution-authority-convergence08.eac08.superseded-completion-presentation.test.ts
+# exit_code: 0
+# subject_head: 0e1d7786dea13256c3ec76015c6b48716edb22a8
+
+[EAC-08] G01 {"PROPOSALS":2,"AUTHORITY_COMMITS":1,"AUTHORITATIVE_CARDS":1,"SUPERSEDED_DISCLOSURES":1,"FULL_BODIES_BY_DEFAULT":1,"RETAINED_BODIES":2,"RESTORED_AUTHORITATIVE_CARDS":1,"RESTORED_SUPERSEDED_DISCLOSURES":1,"RESTORED_FULL_BODIES_BY_DEFAULT":1,"phase":"completed","liveRows":[{"say":"text","marker":false,"superseded":true,"classification":"superseded","text":"Report A: the pu"},{"say":"completion_result","marker":true,"superseded":false,"classification":"authoritative","text":"Report B: the tw"}],"restoredRows":[{"say":"completion_result","marker":false,"superseded":true,"classification":"superseded","text":"Report A: the pu"},{"say":"completion_result","marker":true,"superseded":false,"classification":"authoritative","text":"Report B: the tw"}]}
+[EAC-08] G03a {"PROPOSALS":2,"AUTHORITY_COMMITS":1,"AUTHORITATIVE_CARDS":1,"SUPERSEDED_DISCLOSURES":1,"FULL_BODIES_BY_DEFAULT":1,"RETAINED_BODIES":2,"rows":[{"superseded":true,"classification":"superseded"},{"superseded":false,"classification":"authoritative"}]}
+[EAC-08] G03b {"PROPOSALS":1,"AUTHORITY_COMMITS":1,"AUTHORITATIVE_CARDS":1,"SUPERSEDED_DISCLOSURES":0,"FULL_BODIES_BY_DEFAULT":1,"RETAINED_BODIES":1,"rows":[{"superseded":false,"classification":"authoritative"}]}
+[EAC-08] G03c {"PROPOSALS":1,"AUTHORITY_COMMITS":0,"AUTHORITATIVE_CARDS":0,"SUPERSEDED_DISCLOSURES":0,"FULL_BODIES_BY_DEFAULT":1,"live":[{"say":"completion_result","superseded":false,"marker":false}],"restored":[{"superseded":false,"classification":"pending"}]}
+
+# Test Files  1 passed (1)
+# Tests  4 passed (4)

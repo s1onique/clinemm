@@ -1,0 +1,21 @@
+{
+  "act": "ACT-CLINEMM-EAC-08-SUPERSEDED-COMPLETION-PRESENTATION-01",
+  "predecessor": { "act": "ACT-CLINEMM-EAC-07-C1", "qualified_head": "f8806ed9f86405b71c3b7cb381811c12c1aae9ae" },
+  "repository": {
+    "branch": "main",
+    "entry_head": "20550fad5c03bdb91e70faa5cd0fccc6ee7e5534",
+    "entry_tree": "7a39404de72e894d90c26b0b6803e4de9ba21427",
+    "implementation_head": "0e1d7786dea13256c3ec76015c6b48716edb22a8",
+    "implementation_tree": "03b80bedb0c1662570ea7f02598e503978ca8f40",
+    "worktree_clean_at_implementation": true,
+    "protected_stashes": ["cb839fdfc7e47df720c924c98b9ec6a744b0226d", "7e501263a5a52a1793458e4d273ab29f9622461"],
+    "protected_stashes_conserved": true
+  },
+  "actual_presentation_boundary": {
+    "live_publication": "apps/vscode/src/sdk/message-translator.ts — completion tool content_end emits say:\"completion_result\" partial:false with NO isAuthoritativelyCompletedResult marker",
+    "authority_projection": "apps/vscode/src/sdk/sdk-session-event-coordinator.ts — promoteCompletionAuthorityMarker re-publishes the SAME ts with the marker after the C10 commit, then demoteSupersededCompletionAuthorityRows",
+    "render_owner": "apps/vscode/webview-ui/src/components/chat/ChatRow.tsx case \"completion_result\" -> CompletionOutputRow (always rendered the full MarkdownRow body; only the badge varied)",
+    "restored_projection": "apps/vscode/src/sdk/message-translator.ts sdkMessagesToClineMessages / finalizePersistedToolUse (EAC-07 provenance held-vs-committed)",
+    "entry_defect": "a non-authoritative completion proposal rendered a full expanded report body, so one completion episode showed two full report bodies by default (authoritative cards 1, default-expanded report bodies 2)"
+  }
+}

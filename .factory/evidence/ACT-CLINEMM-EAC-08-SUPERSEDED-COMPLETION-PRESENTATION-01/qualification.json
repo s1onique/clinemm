@@ -1,0 +1,53 @@
+{
+  "subject_head": "0e1d7786dea13256c3ec76015c6b48716edb22a8",
+  "subject_tree": "03b80bedb0c1662570ea7f02598e503978ca8f40",
+  "witness": {
+    "id": "EAC-08-G01",
+    "production_seam": "SdkSessionEventCoordinator.handleSessionEvent -> translateSessionEvent -> applyMessage -> sdkMessagesToDisplayClineMessages -> resolveCompletionReportPresentation",
+    "subject_head": "0e1d7786dea13256c3ec76015c6b48716edb22a8",
+    "command": "cd apps/vscode && bunx vitest run src/sdk/__tests__/execution-authority-convergence08.eac08.superseded-completion-presentation.test.ts",
+    "exit_code": 0,
+    "authority_count": 1,
+    "default_expanded_report_count": 1,
+    "superseded_disclosure_count": 1,
+    "retained_report_count": 2,
+    "result": "GREEN",
+    "limitations": [
+      "authority cardinality on an ELM-hold-then-commit sequence is unchanged from EAC-06/EAC-07; this witness does not re-derive the authority design",
+      "provider requests were not measured; no live provider dispatch occurs in this witness",
+      "the entry RED was not produced by an at-entry failing assertion; the defect was classified by source inspection of the real render boundary and then closed by the production change plus these witnesses (measured entry state: FULL_BODIES_BY_DEFAULT would be 2 because the non-authoritative proposal rendered its full body)"
+    ]
+  },
+  "gates": {
+    "production_seam_witness": { "result": "PASS", "tests": "4/4" },
+    "actual_webview_renderer": { "result": "PASS", "tests": "4/4", "command": "cd apps/vscode/webview-ui && bunx vitest run src/components/chat/supersededCompletionPresentation.eac08.test.tsx" },
+    "incumbent_renderer_and_policy": { "result": "PASS", "tests": "67/67", "detail": "CompletionOutputRow 23 + terminalReportFraming 40 + new renderer 4" },
+    "eac06_eac07_eac03c_eac02a_cpc01": { "result": "PASS", "tests": "85/85", "detail": "EAC-02A R01=1 R02=1 R03=1 R04=1 R02-D=1; EAC-06 3/3; EAC-03C 23/23; CPC01 41/41; EAC-07 reader 4/4; EAC-07 mixed-history 7/7" },
+    "post_commit_reexecution": { "result": "PASS", "tests": "14/14", "detail": "EAC-08 + EAC-06 + EAC-02A re-run on the committed subject" },
+    "extension_typecheck": { "result": "PASS", "command": "bun -F clinemm check-types", "exit_code": 0 },
+    "webview_typecheck": { "result": "PASS", "detail": "covered by the same gate: cd webview-ui && tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit" },
+    "repository_hygiene": { "result": "PASS", "detail": "git status clean at implementation commit; only the 8 intended files changed; both protected stashes present" },
+    "act_owned_diagnostics": 0
+  },
+  "presentation_properties": {
+    "P01_singular_normal_completion": "PASS (G03b)",
+    "P02_A_held_B_committed": "PASS (G01)",
+    "P04_same_proposal_later_commit": "CONSERVED_STRUCTURALLY (same-ts promotion path unchanged; G03b shows a held-then-committed single proposal is authoritative, not superseded)",
+    "P05_held_without_successor": "PASS (G03c)",
+    "P06_identical_text_distinct_identity": "PASS (G03a)",
+    "P07_distinct_committed_episodes": "PASS (no supersession invented for a committed proposal)",
+    "P08_mixed_legacy_modern": "PASS (EAC-07 mixed-history 7/7)",
+    "P12_expand_earlier_report": "PASS (real renderer witness: exact original markdown recovered)",
+    "P14_ordinary_prose_preserved": "PASS (flag never set on unaffiliated prose; rows without the flag render unchanged)",
+    "P15_accessibility": "PASS (native button, aria-expanded/aria-controls, keyboard focusable)",
+    "P03_two_held_one_committed": "NOT_EXECUTED_AS_A_DEDICATED_WITNESS",
+    "P09_P10_P11_P13": "PARTIALLY_EXERCISED (P11 live/restored parity measured in G01; P09/P10/P13 not separately parameterized)"
+  },
+  "evidence_classification": {
+    "production_presentation_function_exercised": "REAL_PRODUCTION_SEAM",
+    "real_webview_renderer_with_controlled_inputs": "EXECUTED_COMPONENT_WITNESS",
+    "historical_reconstruction": "EXECUTED (sdkMessagesToDisplayClineMessages)",
+    "same_policy_both_paths": "STRUCTURAL + both paths exercised in G01",
+    "live_dogfood": "NOT_EXECUTED"
+  }
+}
