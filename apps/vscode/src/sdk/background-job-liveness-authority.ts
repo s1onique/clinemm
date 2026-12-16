@@ -142,6 +142,14 @@ export type BackgroundJobLivenessAuthorityRecord =
 	| BackgroundJobLivenessAuthorityContainmentFailureClassifiedRecord
 	| BackgroundJobLivenessAuthorityContainmentLedgerBlockingSetRecord
 	| BackgroundJobLivenessAuthorityContainmentTerminalStatePublishedRecord
+	// ACT-CLINEMM-EAC-11 (W2): terminal-observation causal capture.
+	// These three variants make the publication -> held-obligation ->
+	// observation -> commitment -> settlement -> reevaluation chain
+	// joinable on `jobId` / `invocationId`. They are additive: every
+	// incumbent variant and every incumbent consumer is unchanged.
+	| BackgroundJobLivenessAuthorityTerminalObservationPublicationRecord
+	| BackgroundJobLivenessAuthorityTerminalObservationDeferredRecord
+	| BackgroundJobLivenessAuthorityTerminalObservationCommitmentRecord
 
 export interface BackgroundJobLivenessAuthorityManagerConstructedRecord {
 	readonly event: "manager_constructed"
@@ -552,6 +560,220 @@ export interface BackgroundJobLivenessAuthorityContainmentTerminalStatePublished
 	 * boolean form of the predicate the C10 classifier applies.
 	 */
 	readonly isContainmentFailure: boolean
+}
+
+// -----------------------------------------------------------------------------
+// ACT-CLINEMM-EAC-11 (W2) — TERMINAL OBSERVATION CAUSAL CAPTURE
+//
+// Trust binding (identical to the rest of this ring):
+//   - Default off. `captureEnabled` starts false and every capture call is a
+//     complete no-op while it is false, so the disabled state has ZERO
+//     semantic delta on production.
+//   - One opt-in. The incumbent dogfood diagnostic profile resolver
+//     (dogfood-diagnostic-profile.ts) arms this ring at activation. NO new
+//     environment variable, NO new workspace toggle, NO new webview surface.
+//   - Bounded. These records share the incumbent FIFO ring and its eviction
+//     accounting, so a truncated capture stays distinguishable from a
+//     legitimate absence.
+//   - Privacy-safe. Semantic ALLOWLISTS only. No command text, no tool
+//     arguments, no terminal output, no provider payload, no task text, no
+//     secret and — load-bearing — NO raw `reason` string is ever exported.
+//     The coordinator's free-form `reason` is mapped to a bounded
+//     classification at the capture boundary and the raw value is dropped.
+//   - Read-only. No production settlement, notification or completion
+//     outcome is consulted or altered; nothing here is awaited.
+//
+// REMOVAL_TRIGGER (ACT-CLINEMM-EAC-11 W6): the first of
+//   (1) the required causal evidence is acquired and the root cause isolated,
+//   (2) the capture is established insufficient,
+//   (3) successor evidence supersedes this instrumentation.
+// -----------------------------------------------------------------------------
+
+/**
+ * The bounded, allowlisted classification of a publication decision.
+ *
+ * The coordinator's `NotifyDecisionRecord.decision` is a wide union that
+ * mixes producer classes. It is projected onto this closed set so an
+ * incident can discriminate a RETENTION from a RESTORATION from a
+ * capacity refusal without exporting the free-form `reason`.
+ */
+export type TerminalObservationDecisionClass =
+	| "delivered"
+	| "retained"
+	| "restored"
+	| "settled"
+	| "capacity_refused"
+	| "evidence_unavailable"
+	| "coalesced"
+	| "superseded_at_delivery"
+	| "unclassified"
+
+/**
+ * The active-owner relation at the publication boundary.
+ *
+ * `unavailable` is the ONLY value used when the identity could not be read
+ * at the boundary itself. It is never derived from a later callback, and no
+ * ownership schema is introduced.
+ */
+export type TerminalObservationOwnerRelation = "matching" | "mismatching" | "absent" | "unavailable"
+
+/**
+ * Publication of one terminal-observation decision, captured AT the
+ * publication boundary (the coordinator's `recordNotifyDecision` sink). This
+ * is the head of the causal chain.
+ */
+export interface BackgroundJobLivenessAuthorityTerminalObservationPublicationRecord {
+	readonly event: "terminal_observation_publication"
+	readonly capturedAt: number
+	/** The existing opaque job identity — the primary join key. */
+	readonly jobId: string
+	/** The owner the decision was published for. */
+	readonly ownerSessionId: string | null
+	readonly ownerTaskId: string | null
+	/** The bounded allowlisted classification (never the raw reason). */
+	readonly decisionClass: TerminalObservationDecisionClass
+	/** The active-owner relation as observed AT the boundary. */
+	readonly ownerRelation: TerminalObservationOwnerRelation
+	/**
+	 * The relevant execution epoch, only where it is authoritative.
+	 * `null` means NO authoritative epoch exists at this boundary — the
+	 * capture never synthesises one.
+	 */
+	readonly executionEpoch: string | null
+	/** The coordinator's held-obligation count at publication time. */
+	readonly heldCount: number
+	/** The coordinator's active notification count at publication time. */
+	readonly activeNotifyCount: number
+}
+
+/**
+ * A deferred canonical observation lifecycle transition.
+ *
+ * `registered` creates the `invocationId` -> `jobId` bond that later hops
+ * depend on. The three `released_*` phases are the SILENT paths that
+ * previously destroyed a deferred observation with no trace: an incident
+ * could not tell "never registered" apart from "registered, then evicted".
+ */
+export interface BackgroundJobLivenessAuthorityTerminalObservationDeferredRecord {
+	readonly event: "terminal_observation_deferred"
+	readonly capturedAt: number
+	readonly phase: "registered" | "released_owner_change" | "released_bounded_eviction" | "released_owner_discard"
+	/** The runtime invocation identity the observation was recorded for. */
+	readonly invocationId: string
+	/** The existing opaque job identity — the primary join key. */
+	readonly jobId: string
+	readonly ownerSessionId: string | null
+	readonly ownerTaskId: string | null
+	/** The incumbent resolution reason captured at observation time. */
+	readonly resolution: string | null
+	/** How many deferred observations this transition affected. */
+	readonly affectedCount: number
+}
+
+/**
+ * The commitment / settlement / reevaluation outcome for one deferred
+ * observation.
+ *
+ * `commitDeferredCanonicalObservations` previously returned only a COUNT and
+ * `continue`d silently on every rejection, so a rejection, an absence and a
+ * successful settlement were indistinguishable in the incident archive. Each
+ * phase below is a DISTINCT outcome and they are never treated as
+ * interchangeable.
+ */
+export interface BackgroundJobLivenessAuthorityTerminalObservationCommitmentRecord {
+	readonly event: "terminal_observation_commitment"
+	readonly capturedAt: number
+	readonly phase: "no_pending" | "rejected_error" | "rejected_tool_mismatch" | "rejected_result_mismatch" | "settled"
+	/** The runtime invocation identity — the observation->commitment hop. */
+	readonly invocationId: string
+	/** The existing opaque job identity — the primary join key. */
+	readonly jobId: string
+	readonly ownerSessionId: string | null
+	readonly ownerTaskId: string | null
+	/**
+	 * The incumbent `ResolveObligationDecision` classification, recorded at
+	 * the settlement boundary rather than re-derived later. `null` when no
+	 * settlement was attempted.
+	 */
+	readonly settlementOutcome: "resolved" | "no_marker" | null
+	/** The incumbent resolution reason for a `resolved` outcome. */
+	readonly resolution: string | null
+	/**
+	 * Whether the completion barrier still held this exact obligation when it
+	 * was next reevaluated. `null` when the barrier was not consulted at this
+	 * transition, so an unobserved reevaluation is never reported as "not
+	 * held".
+	 */
+	readonly stillHeldAtReevaluation: boolean | null
+}
+
+/**
+ * Project the coordinator's wide `NotifyDecisionKind` + free-form `reason`
+ * onto the bounded allowlist.
+ *
+ * LOAD-BEARING PRIVACY GATE: the raw `reason` is INSPECTED here and then
+ * DROPPED. It is never stored on a record and never reaches the export. Only
+ * a member of `TerminalObservationDecisionClass` survives.
+ *
+ * An unrecognised decision or reason becomes `unclassified` — never a guess,
+ * and never the raw text.
+ */
+export function classifyTerminalObservationDecision(
+	decision: string,
+	reason: string | undefined,
+): TerminalObservationDecisionClass {
+	if (typeof reason === "string" && reason.length > 0) {
+		if (reason.startsWith("terminal_receipts_secondary_at_capacity")) return "capacity_refused"
+		if (reason.startsWith("terminal_receipts_at_capacity")) return "capacity_refused"
+		if (reason.startsWith("durable_evidence_unavailable_uncommitted")) return "retained"
+		if (reason.startsWith("durable_evidence_unavailable")) return "evidence_unavailable"
+		if (reason.startsWith("durable_containment_guard_retained")) return "evidence_unavailable"
+		if (reason.startsWith("durable_commit_failed")) return "retained"
+		if (reason.startsWith("orphaned_observation_authority")) return "evidence_unavailable"
+	}
+	switch (decision) {
+		case "drained":
+		case "wake_dispatch_delivered":
+			return "delivered"
+		case "held":
+		case "containment_no_wake":
+		case "owner_mismatch":
+			return "retained"
+		case "wake_dispatch_rejected":
+		case "wake_dispatch_session_gone":
+		case "wake_dispatch_sync_throw":
+		case "wake_dispatch_promise_rejected":
+		case "wake_dispatch_settlement_threw":
+		case "durable_delivery_tracking_failed":
+			return "retained"
+		case "wake_coalesced_canonical_observation_delivered":
+			return "coalesced"
+		case "wake_superseded_at_delivery":
+			return "superseded_at_delivery"
+		default:
+			return "unclassified"
+	}
+}
+
+/**
+ * Derive the active-owner relation from identities read AT the publication
+ * boundary. Pure: it never consults later state and introduces no new
+ * ownership schema — it compares the owner triple the coordinator already
+ * carries against the owner triple the decision was published for.
+ */
+export function classifyTerminalObservationOwnerRelation(input: {
+	readonly publishedSessionId: string | null
+	readonly publishedTaskId: string | null
+	readonly activeSessionId: string | null
+	readonly activeTaskId: string | null
+	readonly activeOwnerAvailable: boolean
+}): TerminalObservationOwnerRelation {
+	if (!input.activeOwnerAvailable) return "unavailable"
+	if (!input.activeSessionId && !input.publishedSessionId) return "absent"
+	if (!input.activeSessionId || !input.publishedSessionId) return "absent"
+	if (input.activeSessionId !== input.publishedSessionId) return "mismatching"
+	if ((input.activeTaskId ?? null) !== (input.publishedTaskId ?? null)) return "mismatching"
+	return "matching"
 }
 
 // -----------------------------------------------------------------------------

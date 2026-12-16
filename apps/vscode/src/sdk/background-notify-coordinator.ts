@@ -43,6 +43,10 @@
 
 import type { AgentRuntimeControlCondition } from "@cline/shared"
 import {
+	captureBackgroundJobLivenessAuthorityRecord,
+	isBackgroundJobLivenessAuthorityCaptureEnabled,
+} from "./background-job-liveness-authority"
+import {
 	type ConsumeTerminalAuthorityFn,
 	invokeElmForConsumeDecision,
 	mapCommandJobStateToElmTerminalState,
@@ -50,6 +54,32 @@ import {
 import type { CommandJobState } from "./command-job-manager"
 import type { ContinuationDirective } from "./completion-continuation-control-elm"
 import { captureContinuationCardinalityAuthorityRecord } from "./continuation-cardinality-authority"
+
+/**
+ * ACT-CLINEMM-EAC-11 (W2) — capture one ACT-owned terminal-observation
+ * record into the INCUMBENT bounded ring.
+ *
+ * LOAD-BEARING PROPERTIES:
+ *   - The record is only CONSTRUCTED when the ring is armed, so the disabled
+ *     state performs no allocation and has zero semantic delta on the
+ *     production control path.
+ *   - Any thrown error is swallowed: a diagnostic failure must never change a
+ *     settlement, notification or completion outcome.
+ *   - Nothing here is awaited and nothing is returned to the caller.
+ */
+function captureTerminalObservationDiagnostic(
+	build: () => Parameters<typeof captureBackgroundJobLivenessAuthorityRecord>[0],
+): void {
+	if (!isBackgroundJobLivenessAuthorityCaptureEnabled()) {
+		return
+	}
+	try {
+		captureBackgroundJobLivenessAuthorityRecord(build())
+	} catch {
+		// Diagnostic capture is observational only.
+	}
+}
+
 import type { DurableContainmentVerdict, DurableJobLifecycleStore } from "./durable-job-lifecycle-store"
 
 /** Maximum bytes (UTF-8) for a generated wake prompt. */
@@ -6682,9 +6712,38 @@ export class BackgroundNotifyCoordinator {
 			if (oldest === undefined) {
 				break
 			}
+			// ACT-CLINEMM-EAC-11 (W2): the bounded-eviction release was
+			// previously SILENT, so an incident could not distinguish
+			// "never registered" from "registered, then evicted".
+			const evicted = this.pendingCanonicalObservations.get(oldest)
+			const evictedFirst = evicted?.[0]
 			this.pendingCanonicalObservations.delete(oldest)
+			captureTerminalObservationDiagnostic(() => ({
+				event: "terminal_observation_deferred" as const,
+				capturedAt: this.options.now(),
+				phase: "released_bounded_eviction" as const,
+				invocationId: oldest,
+				jobId: evictedFirst?.jobId ?? "",
+				ownerSessionId: evictedFirst?.sessionId ?? null,
+				ownerTaskId: evictedFirst?.taskId ?? null,
+				resolution: evictedFirst?.resolution ?? null,
+				affectedCount: evicted?.length ?? 0,
+			}))
 		}
 		this.pendingCanonicalObservations.set(invocationId, [observation])
+		// ACT-CLINEMM-EAC-11 (W2): registration CREATES the
+		// `invocationId` -> `jobId` bond every later hop joins on.
+		captureTerminalObservationDiagnostic(() => ({
+			event: "terminal_observation_deferred" as const,
+			capturedAt: this.options.now(),
+			phase: "registered" as const,
+			invocationId,
+			jobId: observation.jobId,
+			ownerSessionId: observation.sessionId,
+			ownerTaskId: observation.taskId ?? null,
+			resolution: observation.resolution,
+			affectedCount: 1,
+		}))
 	}
 
 	/**
@@ -6734,6 +6793,18 @@ export class BackgroundNotifyCoordinator {
 			}
 			this.pendingCanonicalObservations.delete(invocationId)
 			released += records.length
+			// ACT-CLINEMM-EAC-11 (W2): the owner-change release was SILENT.
+			captureTerminalObservationDiagnostic(() => ({
+				event: "terminal_observation_deferred" as const,
+				capturedAt: this.options.now(),
+				phase: "released_owner_change" as const,
+				invocationId,
+				jobId: first.jobId,
+				ownerSessionId: first.sessionId ?? null,
+				ownerTaskId: first.taskId ?? null,
+				resolution: first.resolution ?? null,
+				affectedCount: records.length,
+			}))
 		}
 		return released
 	}
@@ -6774,27 +6845,78 @@ export class BackgroundNotifyCoordinator {
 		}
 		const pending = this.pendingCanonicalObservations.get(handoff.toolCallId)
 		if (!pending || pending.length === 0) {
+			// ACT-CLINEMM-EAC-11 (W2): an ABSENT registration is a distinct
+			// outcome from a rejected commit. Without this record the archive
+			// could not tell "never registered" apart from "registered but
+			// not authenticated".
+			captureTerminalObservationDiagnostic(() => ({
+				event: "terminal_observation_commitment" as const,
+				capturedAt: this.options.now(),
+				phase: "no_pending" as const,
+				invocationId: handoff.toolCallId,
+				jobId: "",
+				ownerSessionId: null,
+				ownerTaskId: null,
+				settlementOutcome: null,
+				resolution: null,
+				stillHeldAtReevaluation: null,
+			}))
 			return 0
 		}
 		this.pendingCanonicalObservations.delete(handoff.toolCallId)
 		let settled = 0
 		for (const observation of pending) {
+			// ACT-CLINEMM-EAC-11 (W2): every rejection below was previously a
+			// SILENT `continue`, so a rejection, an absence and a successful
+			// settlement were indistinguishable. Each branch now records its
+			// own bounded class and the classes are never interchangeable.
+			const captureCommitment = (
+				phase: string,
+				settlementOutcome: "resolved" | "no_marker" | null,
+				resolution: string | null,
+			) =>
+				captureTerminalObservationDiagnostic(() => ({
+					event: "terminal_observation_commitment" as const,
+					capturedAt: this.options.now(),
+					phase: phase as
+						| "no_pending"
+						| "rejected_error"
+						| "rejected_tool_mismatch"
+						| "rejected_result_mismatch"
+						| "settled",
+					invocationId: handoff.toolCallId,
+					jobId: observation.jobId,
+					ownerSessionId: observation.sessionId ?? null,
+					ownerTaskId: observation.taskId ?? null,
+					settlementOutcome,
+					resolution,
+					stillHeldAtReevaluation: this.holdsObservationObligation(observation.jobId),
+				}))
 			if (handoff.isError) {
+				captureCommitment("rejected_error", null, null)
 				continue
 			}
 			if (observation.toolName !== handoff.toolName) {
+				captureCommitment("rejected_tool_mismatch", null, null)
 				continue
 			}
 			if (!committedResultCarriesObservation(handoff.output, observation.jobId, observation.committedJobState)) {
+				captureCommitment("rejected_result_mismatch", null, null)
 				continue
 			}
+			let settlementOutcome: "resolved" | "no_marker" | null = null
+			let settlementResolution: string | null = null
 			if (observation.resolveNotifyObligation) {
-				this.resolveObligation({
+				// The incumbent classification is read AT the settlement
+				// boundary and recorded verbatim — never re-derived later.
+				const resolutionDecision = this.resolveObligation({
 					jobId: observation.jobId,
 					sessionId: observation.sessionId,
 					taskId: observation.taskId,
 					resolution: observation.resolution,
 				})
+				settlementOutcome = resolutionDecision.kind
+				settlementResolution = resolutionDecision.kind === "resolved" ? resolutionDecision.resolution : null
 			}
 			// TANC-01-C1-A2 (F04): the Path C gate is evaluated HERE — at the
 			// incumbent position, immediately AFTER Path B settlement — when the
@@ -6811,9 +6933,26 @@ export class BackgroundNotifyCoordinator {
 					taskId: observation.taskId,
 				})
 			}
+			captureCommitment("settled", settlementOutcome, settlementResolution)
 			settled += 1
 		}
 		return settled
+	}
+
+	/**
+	 * ACT-CLINEMM-EAC-11 (W2): does the coordinator STILL hold an
+	 * observation obligation for this job?
+	 *
+	 * This is a DIRECT read of the incumbent held sets, so it is an
+	 * authoritative membership observation at the transition — it is never
+	 * inferred from a timestamp, a count or sequence proximity.
+	 */
+	private holdsObservationObligation(jobId: string): boolean {
+		return (
+			this.notificationMarkers.has(jobId) ||
+			this.reservedMarkers.has(jobId) ||
+			this.nonNotifyTerminalObservations.has(jobId)
+		)
 	}
 
 	/**

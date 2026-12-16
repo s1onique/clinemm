@@ -132,7 +132,12 @@ import { persistAutomaticIncident } from "./automatic-incident-persistence"
 // retained a `containment_failed` terminal projection and WHICH
 // owner session it was filed under, so the C10 blocker can be joined
 // back to the manager's per-job root-cause record.
-import { captureBackgroundJobLivenessAuthorityRecord } from "./background-job-liveness-authority"
+import {
+	captureBackgroundJobLivenessAuthorityRecord,
+	classifyTerminalObservationDecision,
+	classifyTerminalObservationOwnerRelation,
+	isBackgroundJobLivenessAuthorityCaptureEnabled,
+} from "./background-job-liveness-authority"
 import {
 	admitDeliveredTerminalFacts,
 	BACKGROUND_TERMINAL_WAKE_PROMPT_PREFIX,
@@ -2373,6 +2378,65 @@ export class Controller {
 			// wired unconditionally through `onToolResultCommitted` →
 			// `commitDeferredCanonicalObservations`, and every incumbent
 			// settlement / discard authority stays in force in either state.
+			// ACT-CLINEMM-EAC-11 (W2) — TERMINAL OBSERVATION CAUSAL CAPTURE.
+			//
+			// The coordinator's optional `recordNotifyDecision` sink had NO
+			// production subscriber (re-verified on this HEAD): the publication
+			// boundary was therefore invisible in every incident archive, and the
+			// next live completion hold could only be shown to still exist — never
+			// WHY a legitimate terminal observation failed to become a settled
+			// obligation.
+			//
+			// This subscribes the sink to the INCUMBENT bounded diagnostic ring
+			// (`background-job-liveness-authority`), which the incumbent dogfood
+			// diagnostic profile already arms at activation. Properties:
+			//   - DEFAULT_OFF / EXPLICIT_OPT_IN: the ring's own `captureEnabled`
+			//     seam is the only switch. No new environment variable, no new
+			//     workspace setting, no new export member.
+			//   - ZERO_DISABLED_STATE_SEMANTIC_DELTA: when the ring is disarmed
+			//     this callback returns immediately and allocates nothing, so the
+			//     production control path is bit-for-bit unchanged.
+			//   - PRIVACY_SAFE: the free-form `reason` is projected onto a bounded
+			//     allowlist by `classifyTerminalObservationDecision` and the raw
+			//     string is DROPPED. No commands, tool arguments, terminal output,
+			//     provider payloads, task text or secrets are exported.
+			//   - NO AWAITED WORK: entirely synchronous and error-isolated, so a
+			//     diagnostic failure cannot alter a settlement, notification or
+			//     completion outcome.
+			//   - NO NEW OWNERSHIP SCHEMA: the owner relation is derived from the
+			//     identities read AT this boundary and the coordinator's existing
+			//     owner triple. The execution epoch is recorded as null because no
+			//     authoritative epoch exists here — it is never synthesised.
+			recordNotifyDecision: (record) => {
+				if (!isBackgroundJobLivenessAuthorityCaptureEnabled()) {
+					return
+				}
+				try {
+					const active = this.sessions?.getActiveSession()
+					const publishedSessionId = record.sessionId.length > 0 ? record.sessionId : null
+					const publishedTaskId = record.taskId ?? null
+					captureBackgroundJobLivenessAuthorityRecord({
+						event: "terminal_observation_publication",
+						capturedAt: record.capturedAtMs,
+						jobId: record.jobId,
+						ownerSessionId: publishedSessionId,
+						ownerTaskId: publishedTaskId,
+						decisionClass: classifyTerminalObservationDecision(record.decision, record.reason),
+						ownerRelation: classifyTerminalObservationOwnerRelation({
+							publishedSessionId,
+							publishedTaskId,
+							activeSessionId: active?.sessionId ?? null,
+							activeTaskId: this.task?.taskId ?? null,
+							activeOwnerAvailable: active !== undefined,
+						}),
+						executionEpoch: null,
+						heldCount: record.heldCount,
+						activeNotifyCount: record.activeNotifyCount,
+					})
+				} catch {
+					// Diagnostic capture is observational only.
+				}
+			},
 			coalesceCommittedCanonicalObservations: resolveCommittedObservationCoalescenceEnabled(),
 		})
 		// ACT-CLINEMM-TERMINAL-COMPLETION-DRAIN-01 (W1) — REGISTER THE
