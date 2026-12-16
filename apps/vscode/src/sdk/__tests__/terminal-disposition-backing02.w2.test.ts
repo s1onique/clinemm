@@ -183,8 +183,26 @@ describe("HCE-04 / W2 — terminal-disposition backing conservation", () => {
 		// The settled job's disposition is released, so it no longer
 		// occupies the bounded store and can no longer displace a LIVE
 		// outstanding obligation's backing.
-		expect(coordinator.terminalDispositionFor("job-settled")).toBeUndefined()
+		// ACT-CLINEMM-VTK-05-C3 (W1.2) — BOUNDED CAUSAL REPAIR. The
+		// observation settlement does NOT resolve CONTAINMENT: a
+		// `containment_failed` disposition is the job-specific
+		// containment authority, not a representation of the observation
+		// obligation. The pre-repair oracle asserted the disposition was
+		// released here, which encoded precisely the coupling this ACT
+		// repairs (observation bookkeeping deciding containment safety).
+		expect(coordinator.terminalDispositionFor("job-settled")).toBeDefined()
 		expect(coordinator.unconsumedOwnedTerminalJobIdsForOwner(SESSION_ID, TASK_ID)).not.toContain("job-settled")
+
+		// RESOLVED authority IS reclaimable — but RESOLUTION is the
+		// AUTHORITATIVE containment recovery, not observation settlement.
+		expect(
+			coordinator.resolveContainmentRequirement({
+				jobId: "job-settled",
+				sessionId: SESSION_ID,
+				taskId: TASK_ID,
+			}).kind,
+		).toBe("resolved")
+		expect(coordinator.terminalDispositionFor("job-settled")).toBeUndefined()
 	})
 
 	it("W2-04: an UNOWNED lifecycle event cannot displace owned outstanding authority", () => {

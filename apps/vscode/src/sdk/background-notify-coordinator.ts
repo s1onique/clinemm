@@ -3321,7 +3321,28 @@ export class BackgroundNotifyCoordinator {
 		// The disposition is deleted here (NOT consumed into some other
 		// structure): the settlement is the authoritative event that
 		// ends the obligation's need for the failure disposition.
-		this.terminalDispositions.delete(jobId)
+		//
+		// ACT-CLINEMM-VTK-05-C3-CONTAINMENT-AUTHORITY-REPAIR-AND-EXECUTED-
+		// CORRESPONDENCE-01 (W1.1/W1.2) — BOUNDED CAUSAL REPAIR.
+		//
+		// A `containment_failed` disposition is NOT a representation of
+		// the observation obligation: it is the job-specific CONTAINMENT
+		// AUTHORITY (the owned process group's postcondition was never
+		// proven `gone`). Deleting it here made observation bookkeeping
+		// decide containment safety — an observation settlement (Path C
+		// `command_status`, or any other credit release that funnels
+		// through this single authoritative settlement path) fabricated
+		// containment recovery the evidence does not support.
+		//
+		// The disposition now survives the observation settlement and is
+		// retired ONLY by its own established lifecycle: an authoritative
+		// matching `command_job_containment_reconciled` fact
+		// (`resolveContainmentRequirement`), or the bounded reclamation in
+		// `evictReclaimableTerminalDispositions`. Every OTHER disposition
+		// kind keeps the incumbent delete-on-settle semantics.
+		if (this.terminalDispositions.get(jobId)?.kind !== "containment_failed") {
+			this.terminalDispositions.delete(jobId)
+		}
 		if (this.outstandingObligationIdentities().size < before) {
 			this.capacityProgressRevision += 1
 		}
@@ -5581,6 +5602,28 @@ export class BackgroundNotifyCoordinator {
 			if (outstanding.has(`job:${jobId}`)) {
 				continue
 			}
+			// ACT-CLINEMM-VTK-05-C3-CONTAINMENT-AUTHORITY-REPAIR-AND-
+			// EXECUTED-CORRESPONDENCE-01 (W1.5) — MANDATORY CONTAINMENT IS
+			// NOT RECLAIMABLE.
+			//
+			// A `containment_failed` disposition is the job-specific
+			// CONTAINMENT AUTHORITY, not a representation of an
+			// observation obligation. Once observation settlement stopped
+			// deleting it, an UNSETTLED containment requirement would
+			// otherwise become "reclaimable" the moment its observation
+			// settled — so a bounded-store pressure event would silently
+			// discard mandatory containment safety. That would replace the
+			// repaired coupling with a capacity-dependent one.
+			//
+			// It is retired ONLY by its own lifecycle: an authoritative
+			// matching reconciliation (`resolveContainmentRequirement`).
+			// Boundedness: the protected population is exactly the owner's
+			// UNRESOLVED containment requirements, each of which needs a
+			// real terminalization verdict, and each of which leaves this
+			// set as soon as authoritative recovery resolves it.
+			if (this.terminalDispositions.get(jobId)?.kind === "containment_failed") {
+				continue
+			}
 			this.terminalDispositions.delete(jobId)
 		}
 	}
@@ -5603,6 +5646,87 @@ export class BackgroundNotifyCoordinator {
 			return undefined
 		}
 		return this.terminalDispositions.get(jobId)
+	}
+
+	/**
+	 * ACT-CLINEMM-VTK-05-C3-CONTAINMENT-AUTHORITY-REPAIR-AND-EXECUTED-
+	 * CORRESPONDENCE-01 (W1.3) — AUTHORITATIVE CONTAINMENT RECOVERY.
+	 *
+	 * Retire the job-specific CONTAINMENT requirement of `jobId` because a
+	 * LATER, AUTHORITATIVE production fact proved the ORIGINAL owned PGID
+	 * `gone` (`CommandJobManager.applyContainmentReconciliation` after a
+	 * fresh postcondition probe, published as
+	 * `command_job_containment_reconciled`).
+	 *
+	 * THIS IS THE ONLY AUTHORITY THAT RESOLVES A CONTAINMENT REQUIREMENT.
+	 * Observation settlement does not (`settleObligationCredit` now
+	 * preserves the disposition), a terminal-looking snapshot does not, a
+	 * cancelled state does not, and a repeated `command_status` does not.
+	 *
+	 * OWNERSHIP AND EXECUTION IDENTITY ARE CONSERVED:
+	 *   - the ORIGINAL launch-time `sessionId` must match the recorded
+	 *     disposition owner, so a FOREIGN recovery cannot release this
+	 *     owner's requirement;
+	 *   - when the event carries the task identity it must match too;
+	 *   - when BOTH the disposition and the recovery carry the ORIGINAL
+	 *     owned `pgid`, it must match — a STALE recovery for a reused
+	 *     job identity is non-mutating.
+	 *
+	 * IDEMPOTENT: the matching disposition is deleted, so a REPEATED
+	 * matching recovery finds nothing to retire and has no further
+	 * logical effect (no second effect occurrence, no resurrected
+	 * requirement).
+	 *
+	 * The observation obligation is NOT touched: recovery must not consume
+	 * an unobserved terminal result.
+	 */
+	resolveContainmentRequirement(input: {
+		jobId: string
+		sessionId: string
+		taskId: string | undefined
+		/** The ORIGINAL owned PGID the authoritative probe proved `gone`. */
+		pgid?: number
+	}):
+		| { kind: "resolved"; jobId: string }
+		| { kind: "no_matching_requirement"; jobId: string }
+		| { kind: "owner_mismatch"; jobId: string; recordedSessionId: string }
+		| { kind: "stale_evidence"; jobId: string; recordedPgid: number; evidencePgid: number } {
+		if (this.disposed) {
+			return { kind: "no_matching_requirement", jobId: input.jobId }
+		}
+		if (!input.jobId || typeof input.jobId !== "string") {
+			return { kind: "no_matching_requirement", jobId: input.jobId }
+		}
+		const disposition = this.terminalDispositions.get(input.jobId)
+		if (disposition?.kind !== "containment_failed") {
+			// Nothing to retire: an ordinary job has no containment
+			// requirement, and an ALREADY reconciled job has none either.
+			return { kind: "no_matching_requirement", jobId: input.jobId }
+		}
+		if (disposition.sessionId !== input.sessionId) {
+			return {
+				kind: "owner_mismatch",
+				jobId: input.jobId,
+				recordedSessionId: disposition.sessionId,
+			}
+		}
+		if (input.taskId !== undefined && disposition.taskId !== input.taskId) {
+			return {
+				kind: "owner_mismatch",
+				jobId: input.jobId,
+				recordedSessionId: disposition.sessionId,
+			}
+		}
+		if (disposition.pgid !== undefined && input.pgid !== undefined && disposition.pgid !== input.pgid) {
+			return {
+				kind: "stale_evidence",
+				jobId: input.jobId,
+				recordedPgid: disposition.pgid,
+				evidencePgid: input.pgid,
+			}
+		}
+		this.terminalDispositions.delete(input.jobId)
+		return { kind: "resolved", jobId: input.jobId }
 	}
 
 	/**
@@ -7803,6 +7927,40 @@ export function recordTerminalReceiptFromLifecycle(
 		return { kind: "ignored" }
 	}
 	if (event.event !== "command_job_terminal_committed") {
+		if (event.event === "command_job_containment_reconciled") {
+			// ACT-CLINEMM-VTK-05-C3-CONTAINMENT-AUTHORITY-REPAIR-AND-
+			// EXECUTED-CORRESPONDENCE-01 (W1.3) — AUTHORITATIVE RECOVERY
+			// RECONCILED AT THE RECEIPT SEAM.
+			//
+			// THE DEFECT THIS REPAIRS. This function ignored every event
+			// other than `command_job_containment_failed` and
+			// `command_job_terminal_committed`, so the LATER, AUTHORITATIVE
+			// reconciliation never reached the coordinator: a containment
+			// requirement stayed blocking FOREVER, and the run could never
+			// complete legitimately even after the owned process group was
+			// proven `gone`.
+			//
+			// WHAT THIS ACCEPTS, AND WHAT IT REFUSES. The event is NOT
+			// trusted because its name contains "reconciled". The
+			// coordinator validates the recorded OWNERSHIP (launch-time
+			// session, and task when carried) and the ORIGINAL owned PGID
+			// against the retained disposition. A FOREIGN or STALE recovery
+			// is non-mutating.
+			//
+			// The observation obligation is deliberately NOT touched:
+			// containment recovery must not consume an unobserved terminal
+			// result.
+			if (!coordinator) {
+				return { kind: "no_obligation" }
+			}
+			coordinator.resolveContainmentRequirement({
+				jobId: event.jobId,
+				sessionId: event.ownerSessionId ?? "",
+				taskId: event.ownerTaskId ?? undefined,
+				pgid: event.pgid,
+			})
+			return { kind: "ignored" }
+		}
 		return { kind: "ignored" }
 	}
 	if (!coordinator) {
