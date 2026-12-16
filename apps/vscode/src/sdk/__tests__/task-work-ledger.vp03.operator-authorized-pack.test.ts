@@ -62,6 +62,8 @@ import {
 import { admitProductExecutableObligation } from "../task-work-ledger/product-executable-obligation"
 import {
 	assertProductExecutableObligationsProvisioning,
+	productExecutableObligationContractDigest,
+	readProductExecutableObligationAuthorizationState,
 	resolveProductExecutableObligationsActivation,
 	TWLProductExecutableObligationProvisioningError,
 } from "../task-work-ledger/product-executable-obligation-selection"
@@ -1607,5 +1609,335 @@ describe("ACT-CLINEMM-VP-03-C1 CONTINUATION-02 — Q3 singular qualification arm
 		// qualification was not falsely granted.
 		expect(execution.launchCount.value - launchesAtAttach).toBe(0)
 		expect(qualification === "pass").toBe(false)
+	}, 300_000)
+})
+
+/* ================================================================== *
+ * ACT-CLINEMM-VP-03-C1-CONTINUATION-04-C4 (W1) — SINGULAR POST-ATTACHMENT
+ * AUTHORITY CONSERVATION.
+ *
+ * THE QUESTION THE PREDECESSOR ARMS NEVER ASKED.
+ *
+ * Q3/B and Q3/C substitute the approved bytes BEFORE any attachment, and Q3/F
+ * re-resolves the operator's approval AFTER the substitution. Neither arm
+ * exercises the state this ACT owes: the operator's approved contract is
+ * ATTACHED (admitted and durable) and the approved material is substituted
+ * afterwards, with NO re-resolution and NO reconstruction of the approved
+ * contract.
+ *
+ * Every arm below therefore:
+ *   1. attaches ONCE over the production composition (exactly one resolution);
+ *   2. RECORDS the approved / admitted / durable records at attach time;
+ *   3. (B and C only) substitutes ONE approved material file AFTER attachment;
+ *   4. invokes the REAL singular qualification consumer — the runtime's own
+ *      completion gate, which reaches `runAuthorizedLocalQualificationIfRequired`
+ *      with the contract recorded at attach time.
+ * ================================================================== */
+
+const POST_ATTACHMENT_WEAKENED_ORACLE = `${ORACLE_ARITHMETIC}\ntest("weakened after attachment", () => {})\n`
+const POST_ATTACHMENT_WEAKENED_POLICY = '{\n\t"rule": "weakened after attachment"\n}\n'
+
+interface PostAttachmentAttachment {
+	readonly workspace: string
+	readonly sessionsDir: string
+	readonly sessionId: string
+	readonly execution: CountingCommandJobManager
+	readonly authorization: TWLOperatorAuthorizedPackResolution
+	readonly activation: Awaited<ReturnType<typeof attachAuthorizedSession>>["activation"]
+	readonly binding: Awaited<ReturnType<typeof attachAuthorizedSession>>["binding"]
+}
+
+/** Attach ONCE through the production composition, and do nothing else. */
+async function attachSingularContract(prefix: string): Promise<PostAttachmentAttachment> {
+	const workspace = makeTwoPolicyFixtureProject()
+	writeAuthorizationStore([authorizationFor(workspace, TWO_POLICY_PACK)])
+	const sessionsDir = path.join(tempDir(`${prefix}-sessions-`), "sessions")
+	const sessionId = `${prefix}-${Date.now().toString(36)}`
+	const execution = new CountingCommandJobManager({ maxExecutionDeadlineMs: 180_000, maxWaitBudgetMs: 180_000 })
+	const attached = await attachAuthorizedSession({ sessionId, workspace, sessionsDir, executor: execution })
+	return {
+		workspace,
+		sessionsDir,
+		sessionId,
+		execution,
+		authorization: attached.authorization,
+		activation: attached.activation,
+		binding: attached.binding,
+	}
+}
+
+/**
+ * THE THREE RECORDS THIS ACT COMPARES, read from the ACTUAL production state:
+ *
+ *   approved  — the operator's resolution (`predicateIdentities`);
+ *   admitted  — the composition's specification PLUS the singular contract the
+ *               attach seam recorded for the task-level qualification;
+ *   durable   — the incumbent per-obligation authorization record on disk.
+ */
+interface SingularAuthorityRecords {
+	readonly approvedPredicateId: string | null
+	readonly approvedDefinitionDigest: string | null
+	readonly approvedOracle: { readonly relativePath: string; readonly digest: string } | null
+	readonly approvedPolicyClosure: readonly string[]
+	readonly admittedItemId: string | null
+	/** The APPROVED material definition carried by the admitted specification. */
+	readonly admittedApprovedDefinitionDigest: string | null
+	/** The identity the admission actually DECLARED, from the live subject. */
+	readonly admittedObligationOracleDigest: string | null
+	/** The whole-contract digest the admission binds to the durable record. */
+	readonly admittedObligationContractDigest: string | null
+	readonly admittedRuntime: string | null
+	readonly admittedArgv: readonly string[]
+	readonly admittedCwdRelative: string | null
+	readonly admittedDeadlineMs: number | null
+	readonly admittedAssurance: string | null
+	readonly contractCheckId: string | null
+	readonly contractDefinitionDigest: string | null
+	readonly contractRuntime: string | null
+	readonly contractArgv: readonly string[]
+	readonly contractCwdRelative: string | null
+	readonly contractDeadlineMs: number | null
+	readonly contractAssurance: string | null
+	readonly contractOracle: { readonly relativePath: string; readonly digest: string } | null
+	readonly contractPolicyClosure: readonly string[]
+	readonly subjectRoots: readonly string[]
+	readonly durableState: string
+	readonly durableItemId: string | null
+	readonly durableOracleDigest: string | null
+	readonly durableContractDigest: string | null
+}
+
+function policyClosureOf(files: readonly { readonly relativePath: string; readonly digest: string }[]): string[] {
+	return [...files].map((file) => `${file.relativePath}@${file.digest}`).sort()
+}
+
+/**
+ * THE DURABLE RECORD THE ATTACH SEAM ACTUALLY WROTE.
+ *
+ * A host that authorizes SEVERAL obligations records ONE pinned oracle and ONE
+ * pinned predicate contract PER obligation, under a deterministic NAME
+ * (`executableObligationRecordScope`): `${sessionId}.o<16 hex of the item id>`.
+ * A single-obligation session records under the bare session id. Both are read
+ * here through the incumbent decision-grade reader, so the witness observes the
+ * record that exists rather than a scope it assumed.
+ */
+function durableAuthorizationRecord(sessionsDir: string, sessionId: string, itemId: string) {
+	const perObligationScope = `${sessionId}.o${createHash("sha256").update(itemId).digest("hex").slice(0, 16)}`
+	const perObligation = readProductExecutableObligationAuthorizationState(sessionsDir, perObligationScope)
+	if (perObligation.kind !== "absent") return perObligation
+	return readProductExecutableObligationAuthorizationState(sessionsDir, sessionId)
+}
+
+function authorityRecordsOf(attachment: PostAttachmentAttachment): SingularAuthorityRecords {
+	const approved =
+		attachment.authorization.kind === "authorized"
+			? attachment.authorization.predicateIdentities.find((identity) => identity.predicateId === ARITHMETIC_ID)
+			: undefined
+	const spec = attachment.activation.specs.find((candidate) => candidate.itemId === ARITHMETIC_ID)
+	// THE ADMITTED OBLIGATION, re-derived from the LIVE subject through the
+	// INCUMBENT admission, so the approved identity, the declared identity and the
+	// durable record can be compared against one production decision.
+	const admission = spec === undefined ? null : admitProductExecutableObligation({ spec, workspaceRoot: attachment.workspace })
+	const contract = attachment.activation.localQualificationContract
+	const check = contract?.check
+	const durable = durableAuthorizationRecord(attachment.sessionsDir, attachment.sessionId, ARITHMETIC_ID)
+	return {
+		approvedPredicateId: approved?.predicateId ?? null,
+		approvedDefinitionDigest: approved?.definitionDigest ?? null,
+		approvedOracle:
+			approved === undefined ? null : { relativePath: approved.oracle.relativePath, digest: approved.oracle.digest },
+		approvedPolicyClosure: approved === undefined ? [] : policyClosureOf(approved.verificationPolicyFiles),
+		admittedItemId: spec?.itemId ?? null,
+		admittedApprovedDefinitionDigest: spec?.approvedIdentity?.definitionDigest ?? null,
+		admittedObligationOracleDigest: admission?.oracleDigest ?? null,
+		admittedObligationContractDigest: admission === null ? null : productExecutableObligationContractDigest(admission),
+		admittedRuntime: spec?.executable ?? null,
+		admittedArgv: spec === undefined ? [] : [...spec.argv],
+		admittedCwdRelative: spec === undefined ? null : (spec.cwdRelative ?? ""),
+		admittedDeadlineMs: spec?.executionDeadlineMs ?? null,
+		admittedAssurance: spec?.requiredAssurance ?? null,
+		contractCheckId: check?.checkId ?? null,
+		contractDefinitionDigest: check?.definitionDigest ?? null,
+		contractRuntime: check?.executable ?? null,
+		contractArgv: check === undefined ? [] : [...check.argv],
+		contractCwdRelative: check?.cwdRelative ?? null,
+		contractDeadlineMs: check?.executionDeadlineMs ?? null,
+		contractAssurance: contract?.requiredAssurance ?? null,
+		contractOracle:
+			check?.authorizedOracle === undefined
+				? null
+				: { relativePath: check.authorizedOracle.relativePath, digest: check.authorizedOracle.digest },
+		contractPolicyClosure: check === undefined ? [] : policyClosureOf(check.authorizedPolicyFiles ?? []),
+		subjectRoots: check === undefined ? [] : [...check.relevantPaths],
+		durableState: durable.kind,
+		durableItemId: durable.kind === "recorded" ? durable.authorization.itemId : null,
+		durableOracleDigest: durable.kind === "recorded" ? durable.authorization.oracleDigest : null,
+		durableContractDigest: durable.kind === "recorded" ? durable.authorization.contractDigest : null,
+	}
+}
+
+/**
+ * APPROVED -> ADMITTED -> DURABLE CONSERVATION, asserted positively.
+ *
+ * Verification-condition STRINGS are deliberately not used as executable-
+ * definition identities: the comparison is over the predicate identity, the
+ * material definition digest, the resolved runtime and argv, the working
+ * directory, the deadline and assurance, the approved oracle identity and the
+ * complete approved policy closure.
+ */
+function assertAuthorityConserved(records: SingularAuthorityRecords, label: string): void {
+	// PREDICATE IDENTITY — approved == admitted == durable.
+	expect(records.approvedPredicateId).toBe(ARITHMETIC_ID)
+	expect(records.admittedItemId).toBe(records.approvedPredicateId)
+	expect(records.durableState).toBe("recorded")
+	expect(records.durableItemId).toBe(records.approvedPredicateId)
+	// The singular declaration is the CATALOG ENTRY's own identity (the incumbent
+	// singular composition), not the plural obligation's namespaced check id.
+	expect(records.contractCheckId).toBe(records.approvedPredicateId)
+	// MATERIAL DEFINITION — the admitted specification carries the APPROVED
+	// definition, and the incumbent admission binds the whole contract to it (the
+	// durable record below must therefore cover this exact contract digest).
+	expect(records.approvedDefinitionDigest).not.toBeNull()
+	expect(records.admittedApprovedDefinitionDigest).toBe(records.approvedDefinitionDigest)
+	// APPROVED -> ADMITTED IDENTITY CONSERVATION.
+	expect(records.admittedObligationOracleDigest).toBe(records.approvedOracle?.digest ?? null)
+	expect(records.admittedObligationContractDigest).not.toBeNull()
+	expect(records.durableContractDigest).toBe(records.admittedObligationContractDigest)
+	// EXECUTABLE RUNTIME AND ARGV.
+	expect(records.admittedRuntime).not.toBeNull()
+	expect(records.contractRuntime).toBe(records.admittedRuntime)
+	expect(records.contractArgv).toEqual(records.admittedArgv)
+	// WORKING DIRECTORY.
+	expect(records.contractCwdRelative).toBe(records.admittedCwdRelative)
+	// DEADLINE AND ASSURANCE.
+	expect(records.admittedDeadlineMs).not.toBeNull()
+	expect(records.contractDeadlineMs).toBe(records.admittedDeadlineMs)
+	expect(records.contractAssurance).toBe(records.admittedAssurance)
+	expect(records.contractAssurance).toBe("LOCAL_ENGINEERING_CHECK")
+	// APPROVED ORACLE IDENTITY.
+	expect(records.approvedOracle).not.toBeNull()
+	expect(records.contractOracle).toEqual(records.approvedOracle)
+	expect(records.durableOracleDigest).toBe(records.approvedOracle?.digest ?? null)
+	// COMPLETE APPROVED POLICY CLOSURE (two distinct required policy files).
+	expect(records.approvedPolicyClosure.length).toBe(2)
+	expect(records.contractPolicyClosure).toEqual(records.approvedPolicyClosure)
+	console.log(`${label}/AUTHORITY_RECORDS ${JSON.stringify(records)}`)
+}
+
+describe("ACT-CLINEMM-VP-03-C1-CONTINUATION-04-C4 — W1 singular post-attachment authority", () => {
+	it("W1/A — the UNCHANGED attached contract qualifies through the real singular consumer (positive control)", async () => {
+		const attachment = await attachSingularContract("vp03c4-w1a")
+		expect(attachment.binding).not.toBeNull()
+		const records = authorityRecordsOf(attachment)
+		assertAuthorityConserved(records, "VP03C4_W1_A")
+		const launchesAtAttach = attachment.execution.launchCount.value
+		await taskWorkLedgerCompletionGate(attachment.sessionId)
+		const checkpoint = await journeyCheckpoint(attachment.sessionId)
+		const launches = attachment.execution.launchCount.value - launchesAtAttach
+		const confirmed = authorityRecordsOf(attachment)
+		console.log(
+			`VP03C4_W1_A ${JSON.stringify({
+				UNCHANGED_CONTRACT_POSITIVE_CONTROL: checkpoint.qualification === "pass" ? "PASS" : checkpoint.qualification,
+				qualification: checkpoint.qualification,
+				EXECUTED_QUALIFICATION_LAUNCHES: launches,
+				VERIFIED_COUNT: checkpoint.verifiedCount,
+				qualifiedCompletionAuthorized: checkpoint.qualifiedCompletionAuthorized,
+				FALSE_QUALIFICATION_PASS: checkpoint.qualification === "pass" ? false : null,
+				DURABLE_AUTHORITY_CONSERVED:
+					confirmed.durableOracleDigest === records.durableOracleDigest &&
+					confirmed.durableContractDigest === records.durableContractDigest,
+			})}`,
+		)
+		// THE POSITIVE CONTROL: the unchanged contract REALLY produced a passing
+		// task-level qualification, so the refusals below are discriminating.
+		expect(checkpoint.qualification).toBe("pass")
+		// EXACTLY ONE authorized supervised launch: the approved qualification.
+		expect(launches).toBe(1)
+		// A task-level qualification is not a per-obligation receipt.
+		expect(checkpoint.verifiedCount).toBe(0)
+		expect(confirmed.durableOracleDigest).toBe(records.durableOracleDigest)
+		expect(confirmed.durableContractDigest).toBe(records.durableContractDigest)
+	}, 300_000)
+
+	it("W1/B — the approved ORACLE substituted AFTER attachment cannot qualify", async () => {
+		const attachment = await attachSingularContract("vp03c4-w1b")
+		expect(attachment.binding).not.toBeNull()
+		const records = authorityRecordsOf(attachment)
+		assertAuthorityConserved(records, "VP03C4_W1_B")
+		// THE SUBSTITUTION, AFTER ATTACHMENT. Nothing is re-resolved and no
+		// contract is reconstructed: the consumer below runs with the contract
+		// the attach seam recorded.
+		writeProjectFile(attachment.workspace, ORACLE_ARITHMETIC_PATH, POST_ATTACHMENT_WEAKENED_ORACLE)
+		const substitutedDigest = digestOfFile(attachment.workspace, ORACLE_ARITHMETIC_PATH)
+		expect(substitutedDigest).not.toBe(records.durableOracleDigest)
+		const launchesAtSubstitution = attachment.execution.launchCount.value
+		await taskWorkLedgerCompletionGate(attachment.sessionId)
+		const checkpoint = await journeyCheckpoint(attachment.sessionId)
+		const launches = attachment.execution.launchCount.value - launchesAtSubstitution
+		const durableAfter = durableAuthorizationRecord(attachment.sessionsDir, attachment.sessionId, ARITHMETIC_ID)
+		console.log(
+			`VP03C4_W1_B ${JSON.stringify({
+				approvedOracleDigest: records.approvedOracle?.digest ?? null,
+				substitutedOracleDigest: substitutedDigest,
+				POST_ATTACHMENT_ORACLE_SUBSTITUTION: checkpoint.qualification === "pass" ? "ACCEPTED" : "REFUSED",
+				qualification: checkpoint.qualification,
+				UNAUTHORIZED_MANAGER_STARTS: launches,
+				FALSE_QUALIFICATION_PASS: checkpoint.qualification === "pass",
+				qualifiedCompletionAuthorized: checkpoint.qualifiedCompletionAuthorized,
+				durableState: durableAfter.kind,
+				DURABLE_ORACLE_CONSERVED:
+					durableAfter.kind === "recorded" && durableAfter.authorization.oracleDigest === records.durableOracleDigest,
+			})}`,
+		)
+		expect(checkpoint.qualification === "pass").toBe(false)
+		expect(checkpoint.qualifiedCompletionAuthorized).toBe(false)
+		expect(launches).toBe(0)
+		// THE DURABLE AUTHORITY IS CONSERVED: the gate consults the attached
+		// approval, it never rewrites it to fit the substituted bytes.
+		expect(durableAfter.kind).toBe("recorded")
+		if (durableAfter.kind !== "recorded") return
+		expect(durableAfter.authorization.oracleDigest).toBe(records.durableOracleDigest)
+		expect(durableAfter.authorization.contractDigest).toBe(records.durableContractDigest)
+	}, 300_000)
+
+	it("W1/C — a distinct required POLICY file substituted AFTER attachment cannot qualify", async () => {
+		const attachment = await attachSingularContract("vp03c4-w1c")
+		expect(attachment.binding).not.toBeNull()
+		const records = authorityRecordsOf(attachment)
+		assertAuthorityConserved(records, "VP03C4_W1_C")
+		const approvedPolicyMember = records.approvedPolicyClosure.find((member) =>
+			member.startsWith(`${POLICY_ARITHMETIC_PATH}@`),
+		)
+		expect(approvedPolicyMember).toBeDefined()
+		// THE DISTINCT REQUIRED POLICY FILE (not the oracle) IS SUBSTITUTED.
+		writeProjectFile(attachment.workspace, POLICY_ARITHMETIC_PATH, POST_ATTACHMENT_WEAKENED_POLICY)
+		const substitutedPolicyDigest = digestOfFile(attachment.workspace, POLICY_ARITHMETIC_PATH)
+		expect(approvedPolicyMember).not.toBe(`${POLICY_ARITHMETIC_PATH}@${substitutedPolicyDigest}`)
+		// The oracle is UNTOUCHED, so the refusal can only be the policy decision.
+		expect(digestOfFile(attachment.workspace, ORACLE_ARITHMETIC_PATH)).toBe(records.approvedOracle?.digest ?? "")
+		const launchesAtSubstitution = attachment.execution.launchCount.value
+		await taskWorkLedgerCompletionGate(attachment.sessionId)
+		const checkpoint = await journeyCheckpoint(attachment.sessionId)
+		const launches = attachment.execution.launchCount.value - launchesAtSubstitution
+		const durableAfter = durableAuthorizationRecord(attachment.sessionsDir, attachment.sessionId, ARITHMETIC_ID)
+		console.log(
+			`VP03C4_W1_C ${JSON.stringify({
+				approvedPolicyClosure: records.approvedPolicyClosure,
+				substitutedPolicyDigest,
+				POST_ATTACHMENT_POLICY_SUBSTITUTION: checkpoint.qualification === "pass" ? "ACCEPTED" : "REFUSED",
+				qualification: checkpoint.qualification,
+				UNAUTHORIZED_MANAGER_STARTS: launches,
+				FALSE_QUALIFICATION_PASS: checkpoint.qualification === "pass",
+				qualifiedCompletionAuthorized: checkpoint.qualifiedCompletionAuthorized,
+				durableState: durableAfter.kind,
+			})}`,
+		)
+		expect(checkpoint.qualification === "pass").toBe(false)
+		expect(checkpoint.qualifiedCompletionAuthorized).toBe(false)
+		expect(launches).toBe(0)
+		expect(durableAfter.kind).toBe("recorded")
+		if (durableAfter.kind !== "recorded") return
+		expect(durableAfter.authorization.oracleDigest).toBe(records.durableOracleDigest)
+		expect(durableAfter.authorization.contractDigest).toBe(records.durableContractDigest)
 	}, 300_000)
 })
