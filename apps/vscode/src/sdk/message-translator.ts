@@ -1674,6 +1674,61 @@ function extractCommandText(input: unknown): string {
  * webview needs to render "Backgrounded" + keep the Cancel
  * affordance.
  */
+/**
+ * ACT-CLINEMM-BJCC-06 (W2/W3) — the MULTI-RESULT counterpart of
+ * `isBackgroundedCommandOutput`.
+ *
+ * `run_commands` accepts SEVERAL commands in ONE tool call and the runtime
+ * publishes one `ToolOperationResult` per command. `extractToolOutputText`
+ * flattens that array into a single newline-joined string, after which the
+ * whole-string envelope test can no longer recognise the ONE entry that is
+ * still running — the joined text starts with the earlier command's output.
+ * The live incident (ACT-CLINEMM-VP-01, ts 1797387848798) is exactly this
+ * shape: a terminal `git commit` result followed by the running envelope for
+ * `cmd_mxpib4jjdz1jzrpr`, presented as "Completed" while the managed job kept
+ * running.
+ *
+ * The decision is therefore taken on the DATA SHAPE of every individual
+ * result — a bare string entry directly, a `ToolOperationResult` entry on its
+ * own `result` payload — never on the flattened text and never on provider or
+ * tool naming. Conservative and cheap: a malformed entry contributes nothing.
+ *
+ * Returns the host job identity when one is found, so the caller never
+ * re-parses.
+ */
+export function findBackgroundedCommandJob(output: unknown): string | undefined {
+	const fromPayload = (payload: unknown): string | undefined => {
+		if (typeof payload !== "string" || !isBackgroundedCommandOutput(payload)) {
+			return undefined
+		}
+		const match = payload.match(/"jobId"\s*:\s*"([^"]+)"/)
+		return match?.[1]
+	}
+	const direct = fromPayload(output)
+	if (direct !== undefined) {
+		return direct
+	}
+	if (!Array.isArray(output)) {
+		return undefined
+	}
+	for (const item of output) {
+		if (typeof item === "string") {
+			const id = fromPayload(item)
+			if (id !== undefined) {
+				return id
+			}
+			continue
+		}
+		if (typeof item === "object" && item !== null) {
+			const id = fromPayload((item as Record<string, unknown>).result)
+			if (id !== undefined) {
+				return id
+			}
+		}
+	}
+	return undefined
+}
+
 export function isBackgroundedCommandOutput(outputStr: string): boolean {
 	if (!outputStr || typeof outputStr !== "string") {
 		return false
@@ -2459,7 +2514,15 @@ function translateAgentEvent(
 						// card would falsely claim "Completed" and the user
 						// would lose Cancel control over a still-running
 						// process.
-						const isBackgroundedEnvelope = isBackgroundedCommandOutput(outputStr)
+						// ACT-CLINEMM-BJCC-06 (W2/W3): the envelope is detected on
+						// the DATA SHAPE of every individual operation result, not
+						// only on the flattened text. A multi-command tool call
+						// whose LAST command is still running published a joined
+						// string that the whole-string test could not recognise,
+						// so the row was stamped terminal ("Completed") while the
+						// managed job was still alive.
+						const isBackgroundedEnvelope =
+							isBackgroundedCommandOutput(outputStr) || findBackgroundedCommandJob(event.output) !== undefined
 						// ACT-CLINEMM-REJECTED-COMMAND-PRESENTATION-TRUTH01:
 						// Preserve the runtime's lifecycle disposition verbatim.
 						// The webview (ChatRow / CommandOutputRow) reads this

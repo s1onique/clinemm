@@ -161,6 +161,7 @@ export const CommandOutputRow = memo(
 			| "spawn_failed"
 			| "containment_failed"
 			| "terminal"
+			| "unknown"
 		isBackgroundExec?: boolean
 		onCancelCommand?: (jobId?: string) => void
 		icon?: JSX.Element | null
@@ -344,9 +345,14 @@ const CommandStatusMap = {
 	// `commandExecutionDisposition === "backgrounded"` projection
 	// from the message-translator) must NOT show "Completed" (the
 	// row is non-terminal). The operator-visible pill must read
-	// "Backgrounded" so the user retains Cancel control over the
-	// still-running process.
-	backgrounded: "Backgrounded",
+	// "Running in background" so the user retains Cancel control
+	// over the still-running process.
+	//
+	// ACT-CLINEMM-BJCC-06 (W3): the required presentation contract
+	// names the MANAGED execution state, not the launch. "Backgrounded"
+	// alone did not say whether the command was still running, so a
+	// terminal row and a live row could read identically.
+	backgrounded: "Running in background",
 	// ACT-CLINEMM-REJECTED-COMMAND-PRESENTATION-TRUTH01: §20 status-pill
 	// truth — a row that never executed must NOT show "Completed"
 	// (which reads as successful execution).
@@ -363,9 +369,25 @@ const CommandStatusMap = {
 	// CommandStatusMap.completed.
 	cancelled: "Cancelled",
 	deadline_exceeded: "Deadline exceeded",
-	spawn_failed: "Spawn failed",
-	containment_failed: "Run failed",
-	exited: "Completed",
+	// ACT-CLINEMM-BJCC-06 (W3): the required contract names the
+	// managed EXECUTION outcome. "Spawn failed" reads as a launch
+	// detail; "Failed to start" states the outcome the operator
+	// needs. No successful execution is ever inferred.
+	spawn_failed: "Failed to start",
+	// ACT-CLINEMM-BJCC-06 (W3): containment failure is its own
+	// managed outcome — the process group's shutdown was never
+	// confirmed. "Run failed" obscured which boundary failed.
+	containment_failed: "Containment failed",
+	// ACT-CLINEMM-BJCC-06 (W3): a terminal managed command MUST NOT
+	// read as success. The host publishes the terminal STATE per job
+	// but no exit code, so the exact code is genuinely unavailable to
+	// the card and is reported as such rather than inferred as 0.
+	exited: "Exited — exit code unavailable",
+	// ACT-CLINEMM-BJCC-06 (W3): an unrecognised host state stays
+	// visibly unknown. It is never folded into "Completed" and never
+	// presented as a success.
+	unknown: "Execution status unavailable",
+	terminal: "Terminated — outcome unavailable",
 }
 
 /**
@@ -394,7 +416,8 @@ function getCommandStatusText(
 		| "deadline_exceeded"
 		| "spawn_failed"
 		| "containment_failed"
-		| "terminal",
+		| "terminal"
+		| "unknown",
 ): string {
 	// Lifecycle dominates completion: a row stamped as rejected before
 	// execution is finalized at the request boundary, not execution.

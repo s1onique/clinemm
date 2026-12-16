@@ -1,7 +1,7 @@
 /**
  * ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — BCTCP01
  *
- * RED witness: the chat card continues to render "Backgrounded" +
+ * RED witness: the chat card continues to render "Running in background" +
  * a Cancel affordance after the underlying CommandJob has reached
  * a terminal state, because the production render path reads ONLY
  * the immutable historical `commandExecutionDisposition` flag
@@ -11,7 +11,7 @@
  * Pre-repair contract (frozen here):
  *
  *   BCTCP-RED-01   historical backgrounded + live terminal projection
- *                  → row STILL shows "Backgrounded" + Cancel
+ *                  → row STILL shows "Running in background" + Cancel
  *                  (the live projection is ignored)
  *
  * Post-repair contract (the GREEN this ACT ships):
@@ -106,7 +106,7 @@ describe("ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREE
 		liveJobStates = { [jobId]: "terminal" }
 		render(<ChatRowContent {...makeProps(message, vi.fn())} />)
 		// Post-repair expectation (this is what fails RED today):
-		expect(screen.queryByText("Backgrounded")).toBeNull()
+		expect(screen.queryByText("Running in background")).toBeNull()
 		expect(screen.queryByRole("button", { name: /cancel/i })).toBeNull()
 		// The historical tool result remains immutable (CPJ-CTL-01).
 		expect(message.commandExecutionDisposition).toBe("backgrounded")
@@ -121,7 +121,7 @@ describe("ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREE
 		const message = runningCommandRow(jobId)
 		liveJobStates = { [jobId]: "running" }
 		render(<ChatRowContent {...makeProps(message, vi.fn())} />)
-		expect(screen.getByText("Backgrounded")).toBeInTheDocument()
+		expect(screen.getByText("Running in background")).toBeInTheDocument()
 		expect(screen.getByRole("button", { name: /cancel/i })).toBeInTheDocument()
 	})
 
@@ -133,7 +133,7 @@ describe("ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREE
 		const message = runningCommandRow(jobId)
 		liveJobStates = { [jobId]: "terminal" }
 		render(<ChatRowContent {...makeProps(message, vi.fn())} />)
-		expect(screen.queryByText("Backgrounded")).toBeNull()
+		expect(screen.queryByText("Running in background")).toBeNull()
 		expect(screen.queryByRole("button", { name: /cancel/i })).toBeNull()
 	})
 
@@ -145,7 +145,7 @@ describe("ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREE
 		const message = runningCommandRow(jobId)
 		liveJobStates = { [jobId]: "terminal" }
 		render(<ChatRowContent {...makeProps(message, vi.fn())} />)
-		expect(screen.queryByText("Backgrounded")).toBeNull()
+		expect(screen.queryByText("Running in background")).toBeNull()
 		expect(screen.queryByRole("button", { name: /cancel/i })).toBeNull()
 	})
 
@@ -157,7 +157,7 @@ describe("ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREE
 		const message = runningCommandRow(jobId)
 		liveJobStates = { [jobId]: "terminal" }
 		render(<ChatRowContent {...makeProps(message, vi.fn())} />)
-		expect(screen.queryByText("Backgrounded")).toBeNull()
+		expect(screen.queryByText("Running in background")).toBeNull()
 		expect(screen.queryByRole("button", { name: /cancel/i })).toBeNull()
 	})
 
@@ -173,7 +173,7 @@ describe("ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREE
 		// published (or was already forgotten).
 		liveJobStates = { cmd_otherjob: "terminal" }
 		render(<ChatRowContent {...makeProps(message, vi.fn())} />)
-		expect(screen.getByText("Backgrounded")).toBeInTheDocument()
+		expect(screen.getByText("Running in background")).toBeInTheDocument()
 		expect(screen.getByRole("button", { name: /cancel/i })).toBeInTheDocument()
 	})
 
@@ -188,10 +188,10 @@ describe("ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREE
 		const messageB = runningCommandRow(jobB)
 		liveJobStates = { [jobA]: "terminal", [jobB]: "running" }
 		const { rerender } = render(<ChatRowContent {...makeProps(messageA, vi.fn())} />)
-		expect(screen.queryByText("Backgrounded")).toBeNull()
+		expect(screen.queryByText("Running in background")).toBeNull()
 		expect(screen.queryByRole("button", { name: /cancel/i })).toBeNull()
 		rerender(<ChatRowContent {...makeProps(messageB, vi.fn())} />)
-		expect(screen.getByText("Backgrounded")).toBeInTheDocument()
+		expect(screen.getByText("Running in background")).toBeInTheDocument()
 		expect(screen.getByRole("button", { name: /cancel/i })).toBeInTheDocument()
 	})
 
@@ -219,10 +219,10 @@ describe("ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREE
 		const message = runningCommandRow(jobId)
 		liveJobStates = { [jobId]: "terminal" }
 		const { rerender } = render(<ChatRowContent {...makeProps(message, vi.fn())} />)
-		expect(screen.queryByText("Backgrounded")).toBeNull()
+		expect(screen.queryByText("Running in background")).toBeNull()
 		// re-publish (e.g. background refetch); same effect
 		rerender(<ChatRowContent {...makeProps(message, vi.fn())} />)
-		expect(screen.queryByText("Backgrounded")).toBeNull()
+		expect(screen.queryByText("Running in background")).toBeNull()
 		expect(screen.queryByRole("button", { name: /cancel/i })).toBeNull()
 	})
 
@@ -251,7 +251,7 @@ describe("ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREE
 		liveJobStates = { [jobId]: "cancelled" }
 		render(<ChatRowContent {...makeProps(message, vi.fn())} />)
 		expect(screen.getByText("Cancelled")).toBeInTheDocument()
-		expect(screen.queryByText("Backgrounded")).toBeNull()
+		expect(screen.queryByText("Running in background")).toBeNull()
 		expect(screen.queryByText("Completed")).toBeNull()
 		expect(screen.queryByRole("button", { name: /cancel/i })).toBeNull()
 	})
@@ -262,20 +262,22 @@ describe("ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01 — RED/GREE
 		liveJobStates = { [jobId]: "deadline_exceeded" }
 		render(<ChatRowContent {...makeProps(message, vi.fn())} />)
 		expect(screen.getByText("Deadline exceeded")).toBeInTheDocument()
-		expect(screen.queryByText("Backgrounded")).toBeNull()
+		expect(screen.queryByText("Running in background")).toBeNull()
 		expect(screen.queryByText("Completed")).toBeNull()
 	})
 
-	it("BCTCP-12 exited projection surfaces 'Completed' pill", () => {
+	it("BCTCP-12 exited projection surfaces the unavailable-exit-code label", () => {
 		const jobId = "cmd_exited"
 		const message = runningCommandRow(jobId)
 		liveJobStates = { [jobId]: "exited" }
 		render(<ChatRowContent {...makeProps(message, vi.fn())} />)
-		// `exited` maps to CommandStatusMap.completed
-		// ("Completed"). A row that exited with code 0 reads
-		// "Completed"; the model-facing terminal enumeration
-		// and the user-facing pill text diverge by design.
-		expect(screen.getByText("Completed")).toBeInTheDocument()
-		expect(screen.queryByText("Backgrounded")).toBeNull()
+		// ACT-CLINEMM-BJCC-06 (W3): a terminal managed command must NOT
+		// read as success. The host publishes the terminal STATE per job
+		// but no exit code for it, so the exact code is genuinely
+		// unavailable to the card and is reported as such — never
+		// inferred as 0.
+		expect(screen.getByText("Exited — exit code unavailable")).toBeInTheDocument()
+		expect(screen.queryByText("Running in background")).toBeNull()
+		expect(screen.queryByText("Completed")).toBeNull()
 	})
 })

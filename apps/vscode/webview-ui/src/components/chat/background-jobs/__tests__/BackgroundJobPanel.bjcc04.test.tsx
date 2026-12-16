@@ -61,8 +61,8 @@ describe("BJCC-04 / W1 — panel rendering", () => {
 		queuedPrompts = [wake("cmd_b")]
 		render(<BackgroundJobPanel messages={[commandRow("cmd_a"), commandRow("cmd_b")]} />)
 		const toggle = screen.getByTestId("background-job-panel-toggle")
-		expect(toggle.textContent).toContain("1 running")
-		expect(toggle.textContent).toContain("1 finished in this task")
+		expect(toggle.textContent).toContain("1 running command in this session")
+		expect(toggle.textContent).toContain("1 finished command in this task")
 		expect(toggle.textContent).toContain("1 pending delivery")
 	})
 

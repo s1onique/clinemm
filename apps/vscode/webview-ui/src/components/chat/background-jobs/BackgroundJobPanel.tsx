@@ -202,7 +202,18 @@ export function BackgroundJobPanel({ messages, onCancelCommand }: BackgroundJobP
 				title={expanded ? "Collapse background commands" : "Expand background commands"}
 				type="button">
 				<span aria-hidden="true" className="codicon codicon-terminal text-[12px]" />
-				<span className="min-w-0 flex-1 truncate">{formatCompactSummary(summary)}</span>
+				{/* ACT-CLINEMM-BJCC-06 (W6): a PERSISTENT heading names the surface.
+				    The compact summary sits beside it and never impersonates a
+				    comprehensive execution history. */}
+				<span className="shrink-0 text-foreground" data-testid="background-job-panel-heading">
+					Background commands
+				</span>
+				<span aria-hidden="true" className="text-description">
+					·
+				</span>
+				<span className="min-w-0 flex-1 truncate" data-testid="background-job-panel-summary">
+					{formatCompactSummary(summary)}
+				</span>
 				<span aria-hidden="true" className={`codicon codicon-chevron-${expanded ? "up" : "down"} text-[12px]`} />
 			</button>
 

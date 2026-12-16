@@ -341,11 +341,15 @@ const FAILURE_STATES: ReadonlySet<BackgroundJobExecutionState> = new Set([
 const EXIT_CODE_UNAVAILABLE = "Exit code unavailable"
 
 /** Canonicalise an arbitrary host string into the closed vocabulary. */
-function canonicalizeState(raw: string | undefined): BackgroundJobExecutionState {
+export function canonicalizeJobExecutionState(raw: string | undefined): BackgroundJobExecutionState {
 	if (raw === undefined) {
 		return "unknown"
 	}
 	return (HOST_JOB_STATES as readonly string[]).includes(raw) ? (raw as BackgroundJobExecutionState) : "unknown"
+}
+
+function canonicalizeState(raw: string | undefined): BackgroundJobExecutionState {
+	return canonicalizeJobExecutionState(raw)
 }
 
 /**
@@ -787,22 +791,32 @@ export function projectBackgroundJobPanel(input: BackgroundJobPanelInput): Backg
  */
 export function formatCompactSummary(summary: BackgroundJobSummaryProjection): string {
 	const parts: string[] = []
+	// ACT-CLINEMM-BJCC-06 (W5/W6): every clause is COMMAND terminology with an
+	// explicit scope. The heading above this line is the persistent
+	// "Background commands", so the clauses never repeat "background", never
+	// present a partial projection as a comprehensive execution history, and
+	// never let a finished command read as a successful one.
 	if (summary.runningCount > 0) {
-		parts.push(`${summary.runningCount} running`)
+		parts.push(`${summary.runningCount} running ${plural(summary.runningCount, "command", "commands")} in this session`)
 	}
 	if (summary.terminalCount > 0) {
-		parts.push(`${summary.terminalCount} finished in this task`)
+		// "finished" states the boundary, not the outcome: exit code 0 and a
+		// non-zero exit are both finished, and neither is claimed here.
+		parts.push(`${summary.terminalCount} finished ${plural(summary.terminalCount, "command", "commands")} in this task`)
 	}
 	// An unrecognised host state is neither running nor finished: it is surfaced
 	// as its own honest clause so it is never silently folded into either.
 	if (summary.unknownStateCount > 0) {
-		parts.push(`${summary.unknownStateCount} unknown state`)
+		parts.push(
+			`${summary.unknownStateCount} ${plural(summary.unknownStateCount, "command", "commands")} with unknown outcome`,
+		)
 	}
 	if (summary.pendingTerminalWakeCount > 0) {
 		// BJCC-05 (W3.2): this is QUEUE-ENTRY cardinality (one wake per queued
-		// delivery entry), not the number of unique terminal results.
+		// delivery entry), not the number of unique terminal results, and it is
+		// never presented as a running command.
 		parts.push(
-			`${summary.pendingTerminalWakeCount} pending delivery ${plural(summary.pendingTerminalWakeCount, "queue entry", "queue entries")}`,
+			`${summary.pendingTerminalWakeCount} pending delivery ${plural(summary.pendingTerminalWakeCount, "entry", "entries")}`,
 		)
 	}
 	// Jobs the host attributes to another session are excluded from the rows but
@@ -811,7 +825,11 @@ export function formatCompactSummary(summary: BackgroundJobSummaryProjection): s
 		parts.push(`${summary.foreignJobCount} from another session`)
 	}
 	if (parts.length === 0) {
-		return "No background commands"
+		return "No background commands in this task"
 	}
+	// ACT-CLINEMM-BJCC-06 (W5): the task/session scope of this projection is
+	// EXPLICIT. The counts are the rows this panel currently projects — they are
+	// not a comprehensive history of every command the host has ever run.
+	parts.push("(this task's transcript)")
 	return parts.join(" · ")
 }

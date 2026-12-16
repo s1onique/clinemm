@@ -337,7 +337,7 @@ describe("BJCC-04 / W1 — compact summary and missing-field fallback", () => {
 			runtimeContinuationCount: 0,
 		})
 		expect(text).toContain("2 running")
-		expect(text).toContain("3 finished in this task")
+		expect(text).toContain("3 finished commands in this task")
 		expect(text).toContain("9 pending delivery")
 	})
 

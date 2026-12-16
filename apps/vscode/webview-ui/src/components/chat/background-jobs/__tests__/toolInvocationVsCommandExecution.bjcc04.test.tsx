@@ -88,7 +88,7 @@ describe("ACT-CLINEMM-BJCC-04 / W2 — invocation outcome vs command execution s
 		// says the launched job is STILL RUNNING. Presenting "Completed" would be
 		// the original incident.
 		expect(screen.queryByText("Completed")).toBeNull()
-		expect(screen.getByText("Backgrounded")).toBeTruthy()
+		expect(screen.getByText("Running in background")).toBeTruthy()
 	})
 
 	it("W2-02 the running command keeps its Cancel affordance while the invocation is complete", () => {
@@ -105,7 +105,7 @@ describe("ACT-CLINEMM-BJCC-04 / W2 — invocation outcome vs command execution s
 		// The exact terminal reason is presented, and the row is no longer
 		// presented as a live/background command.
 		expect(screen.getByText("Cancelled")).toBeTruthy()
-		expect(screen.queryByText("Backgrounded")).toBeNull()
+		expect(screen.queryByText("Running in background")).toBeNull()
 		expect(screen.queryByRole("button", { name: /cancel/i })).toBeNull()
 	})
 

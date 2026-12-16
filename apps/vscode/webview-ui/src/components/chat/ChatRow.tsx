@@ -47,6 +47,7 @@ import { cn } from "@/lib/utils"
 import { FileServiceClient, UiServiceClient } from "@/services/grpc-client"
 import { findMatchingResourceOrTemplate } from "@/utils/mcp"
 import CodeAccordian, { cleanPathPrefix } from "../common/CodeAccordian"
+import { canonicalizeJobExecutionState } from "./background-jobs/backgroundJobPanelProjection"
 import { CommandOutputContent, CommandOutputRow } from "./CommandOutputRow"
 import CompactionRow from "./CompactionRow"
 import { CompletionOutputRow } from "./CompletionOutputRow"
@@ -310,14 +311,21 @@ export const ChatRowContent = memo(
 		// still in flight; EVERY OTHER value (including the
 		// legacy `"terminal"`) means the job has settled.
 		const liveProjectionValue = backgroundedJobId !== undefined ? backgroundCommandJobStates?.[backgroundedJobId] : undefined
-		const liveProjectionTerminal = liveProjectionValue !== undefined && liveProjectionValue !== "running"
+		// ACT-CLINEMM-BJCC-06 (W3): the host state is CANONICALISED into the same
+		// closed vocabulary the background panel uses. A state this webview build
+		// does not recognise must stay visibly unknown — without this, the raw
+		// string had no CommandStatusMap entry and the row fell through to the
+		// "Completed" default, presenting an unknown execution outcome as success.
+		const liveProjectionState =
+			liveProjectionValue !== undefined ? canonicalizeJobExecutionState(liveProjectionValue) : undefined
+		const liveProjectionTerminal = liveProjectionState !== undefined && liveProjectionState !== "running"
 		// Pass through the exact terminal reason for the renderer
 		// to surface on the pill (Cancelled / Deadline exceeded /
 		// Spawn failed / Containment failed / Completed / etc.).
 		// Only forward when the row is actually terminal — the
 		// renderer treats the prop as authoritative, so a
 		// stray "running" value must NOT leak through.
-		const liveProjectionTerminalValue = liveProjectionTerminal ? liveProjectionValue : undefined
+		const liveProjectionTerminalValue = liveProjectionTerminal ? liveProjectionState : undefined
 		const isCommandBackgrounded = historicalIsCommandBackgrounded && !liveProjectionTerminal
 		// A command is executing if it has output but hasn't completed yet
 		// ACT-CLINEMM-BACKGROUND-COMMAND-TERMINAL-CARD-PROJECTION01:
