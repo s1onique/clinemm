@@ -29,9 +29,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import shutil
 import sys
 import tempfile
+import time
 import unittest
 import zipfile
 from pathlib import Path
@@ -90,6 +92,44 @@ def _seed_vtk_subject(stage: Path, *, with_translator: bool = True) -> None:
         translator.write_text("#!/usr/bin/env node\n")
 
 
+def _vtk_correspondence_summary(**overrides) -> dict:
+    """The executed-correspondence summary the INCUMBENT gate reports.
+
+    Shape taken from ``checkFormalCorrespondence()`` in
+    ``tools/formal-verification/gate/vtk-qualify.ts``: the population counts and
+    the compared-output digest are produced only after the reference AND the
+    production differential both ran and every declared case was compared on
+    both sides.
+    """
+    summary = {
+        "id": "containment-authority",
+        "cases": 12,
+        "keys": 12,
+        "outputsSha": "c" * 64,
+        "modelSha256": "d" * 64,
+        "referenceSha256": "e" * 64,
+    }
+    summary.update(overrides)
+    return summary
+
+
+def _vtk_toolchain_identity(**overrides) -> dict:
+    """The complete toolchain identity the INCUMBENT gate records per receipt."""
+    identity = {
+        "dafny": "Dafny 4.11.0",
+        "z3_path": "/nix/store/z3/bin/z3",
+        "node": "v22.22.3",
+        "bun": "1.4.2",
+        "lemmascript": "0.6.21",
+        "lockfile_sha256": "b" * 64,
+    }
+    identity.update(overrides)
+    return identity
+
+
+_CORRESPONDENCE_UNSET = object()
+
+
 def _vtk_receipt(stage: Path, **overrides) -> list:
     """A receipt list shaped exactly like the incumbent gate's RECEIPT_OUT."""
     production_sources = overrides.pop(
@@ -103,10 +143,14 @@ def _vtk_receipt(stage: Path, **overrides) -> list:
     adversarial_settled = overrides.pop("adversarial_settled", True)
     with_correspondence = overrides.pop("with_correspondence", True)
     failing_scope = overrides.pop("failing_scope", None)
+    correspondence = overrides.pop("correspondence", _CORRESPONDENCE_UNSET)
+    toolchain_identity = overrides.pop("toolchain_identity", None)
 
     executables = {"conservation": 9000, "normalization_campaign": 3}
-    if with_correspondence:
-        executables[CORRESPONDENCE_KEY] = {"cases": 12, "keys": 12}
+    if correspondence is not _CORRESPONDENCE_UNSET:
+        executables[CORRESPONDENCE_KEY] = correspondence
+    elif with_correspondence:
+        executables[CORRESPONDENCE_KEY] = _vtk_correspondence_summary()
 
     receipts = []
     for scope in lib.VTK_REQUIRED_QUALIFICATION_SCOPES:
@@ -121,13 +165,12 @@ def _vtk_receipt(stage: Path, **overrides) -> list:
                     "executables": executables,
                     "production_sources": production_sources,
                     "production_source_sha256": "a" * 64,
-                    "dafny": "Dafny 4.11.0",
-                    "z3_path": "/nix/store/z3/bin/z3",
-                    "node": "v22.22.3",
-                    "bun": "1.4.2",
-                    "lemmascript": "0.6.21",
-                    "lockfile_sha256": "b" * 64,
                 }
+            )
+            entry.update(
+                _vtk_toolchain_identity()
+                if toolchain_identity is None
+                else toolchain_identity
             )
         receipts.append(entry)
     return receipts
@@ -218,7 +261,13 @@ class _Harness:
         production_sources_override=None,
     ):
         self.trace = []
+        # ONE shared execution trace: every seam (capturing commands, streaming
+        # commands and the formal toolchain) appends here in EXECUTION order, so
+        # ordering claims are made against a single sequence instead of against
+        # two traces silently assumed to be comparable.
+        self.execution = []
         self.vtk_calls = []
+        self.vtk_qualifier = None
         self.force = force
         self.existing_artifact = existing_artifact
         self.seed_subject = seed_subject
@@ -238,6 +287,7 @@ class _Harness:
     def run_cmd(self, argv, cwd):
         argv = list(argv)
         self.trace.append(("cmd", argv, Path(cwd)))
+        self.execution.append(("cmd", argv))
         if argv[:2] == ["git", "status"]:
             return ""
         if argv[:2] == ["git", "rev-parse"] and "--short=9" in argv:
@@ -257,6 +307,7 @@ class _Harness:
     def run_visible(self, argv, cwd):
         argv = list(argv)
         self.trace.append(("visible", argv, Path(cwd)))
+        self.execution.append(("visible", argv))
         if argv[:3] == ["git", "worktree", "add"]:
             stage = Path(argv[4])
             self.stage = stage
@@ -273,8 +324,13 @@ class _Harness:
         factory = self.receipt_factory
 
         def runner(argv, cwd, env):
+            self.execution.append(("vtk", list(argv)))
             if self.gate_raises:
                 self.vtk_calls.append({"argv": list(argv), "cwd": Path(cwd)})
+                if self.gate_raises == "timeout":
+                    # The formal gate DID start and DID NOT conclude within its
+                    # bounded budget: a timeout, not an unstartable command.
+                    raise lib.subprocess.TimeoutExpired(cmd=list(argv), timeout=1)
                 raise OSError("simulated interruption of the pinned shell")
             gate = _gate_runner(
                 self.vtk_calls, factory, exit_code=self.gate_exit_code
@@ -340,6 +396,7 @@ def _run(h: _Harness, *, force=None):
         h.trace.append(
             ("visible", ["VSCE-PACKAGE", str(staged_vsix_out)], Path(stage_apps))
         )
+        h.execution.append(("visible", ["VSCE-PACKAGE", str(staged_vsix_out)]))
         _staged_vsix(Path(staged_vsix_out))
 
     lib.build_elm_kernel, lib.vsce_package = elm_build, vsce
@@ -352,6 +409,7 @@ def _run(h: _Harness, *, force=None):
             run_cmd=h.run_cmd,
             run_visible=h.run_visible,
             run_vtk=h.vtk_runner(),
+            vtk_qualifier=h.vtk_qualifier,
             which=h.which,
         )
     except BuildError as exc:
@@ -391,6 +449,55 @@ def _receipt_factory(h: _Harness):
         return _vtk_receipt(stage, production_sources=sources)
 
     return factory
+
+
+def _shared_execution_labels(h: _Harness) -> list:
+    """Label the harness's ONE shared execution trace, in EXECUTION order.
+
+    Every seam appends to ``h.execution``, so this sequence is the actual order
+    in which the builder produced its effects — not a comparison between two
+    independently collected traces assumed to be comparable.
+    """
+    labels = []
+    for kind, argv in h.execution:
+        if kind in ("cmd", "visible"):
+            if argv[:3] == ["bun", "install", "--frozen-lockfile"]:
+                labels.append("dependency-installation")
+            elif argv[:3] == ["bun", "run", "build:sdk"]:
+                labels.append("compilation:build:sdk")
+            elif argv[:3] == ["bun", "run", "vscode:prepublish"]:
+                labels.append("compilation:prepublish")
+            elif argv[:1] == ["VSCE-PACKAGE"]:
+                labels.append("packaging")
+        elif kind == "vtk":
+            if "npm" in argv:
+                labels.append("vtk:dependency-preparation")
+            elif any(str(part).endswith("qualify.sh") for part in argv):
+                labels.append("vtk:formal-gate")
+    return labels
+
+
+def _qualification_result(stage: Path, receipt_path: Path) -> dict:
+    """A PASS result shaped exactly like ``run_vtk_formal_qualification``'s."""
+    receipt_path = Path(receipt_path)
+    return {
+        "stage": lib.VTK_FORMAL_QUALIFICATION_STAGE,
+        "status": "PASS",
+        "command": "nix develop path:./tools/formal-verification --command bash "
+        "tools/formal-verification/qualify.sh --adversarial",
+        "exit_code": 0,
+        "duration_ms": 1,
+        "toolchain_identity": _vtk_toolchain_identity(),
+        "receipt_path": str(receipt_path),
+        "receipt_sha256": (
+            compute_sha256(receipt_path) if receipt_path.is_file() else "0" * 64
+        ),
+        "scopes": sorted(lib.VTK_REQUIRED_QUALIFICATION_SCOPES),
+        "production_source_sha256": "a" * 64,
+        "dependency_preparation": None,
+        "source_head": HEAD,
+        "source_tree": TREE,
+    }
 
 
 # =============================================================================
@@ -834,11 +941,48 @@ class TestB09InterruptedGatePublishesNothing(unittest.TestCase):
         )
 
     def test_gate_timeout_is_classified_and_publishes_nothing(self):
-        h = _Harness(gate_exit_code=0)
-        h.receipt_factory = _receipt_factory(h)
+        """The TIMEOUT path EXECUTES and is asserted to fail closed.
 
-        def timing_out(argv, cwd, env):
-            raise lib.subprocess.TimeoutExpired(cmd=argv, timeout=1)
+        The gate started inside the pinned shell and did not conclude within its
+        bounded budget. That is a timeout — not an unstartable command — and it
+        must publish nothing.
+        """
+        h = _Harness(gate_exit_code=0, gate_raises="timeout")
+        h.receipt_factory = _receipt_factory(h)
+        _run(h)
+        self.assertIsNotNone(h.raised)
+        self.assertIn("HALT_VTK_QUALIFICATION_TIMEOUT", str(h.raised))
+        self.assertEqual(_packaging_invocations(h), [])
+        self.assertEqual(
+            sorted(p.name for p in (h.tmp_path / "out").iterdir()),
+            [],
+            msg="a timed-out formal gate must publish nothing",
+        )
+
+    def test_default_runner_timeout_actually_executes(self):
+        """The REAL timeout branch of the default runner runs and fails closed.
+
+        A bounded subprocess that genuinely overruns its budget must be killed
+        and classified, not reported as a success or as an unstartable command.
+        """
+        started = time.monotonic()
+        with self.assertRaises(BuildError) as ctx:
+            lib._default_run_vtk(
+                [sys.executable, "-c", "import time; time.sleep(30)"],
+                Path(tempfile.gettempdir()),
+                dict(os.environ),
+                timeout_seconds=1,
+            )
+        elapsed = time.monotonic() - started
+        self.assertIn("HALT_VTK_QUALIFICATION_TIMEOUT", str(ctx.exception))
+        self.assertGreaterEqual(
+            elapsed, 0.9, msg="the bounded budget must actually elapse"
+        )
+        self.assertLess(
+            elapsed,
+            25.0,
+            msg="the overrunning child must actually be terminated",
+        )
 
 
 
@@ -890,35 +1034,184 @@ class TestB10ExistingBuildGatesConserved(unittest.TestCase):
             len(install), 1, msg="dependency installation must not be duplicated"
         )
 
-    def test_the_gate_runs_after_dependency_preparation_before_compilation(self):
+    def test_vtk_ordering_relative_to_install_compilation_and_packaging(self):
+        """ONE shared execution trace establishes the VTK ordering.
+
+        The trace is the single sequence the builder actually produced: the VTK
+        formal gate must follow dependency installation and precede both
+        compilation stages and packaging.
+        """
         h = _Harness(gate_exit_code=0)
         h.receipt_factory = _receipt_factory(h)
         _run(h)
-        self.assertIsNone(h.raised)
-        order = []
-        for kind, argv, _cwd in h.trace:
-            if argv[:3] == ["bun", "install", "--frozen-lockfile"]:
-                order.append("install")
-            if argv[:3] == ["bun", "run", "build:sdk"]:
-                order.append("build:sdk")
-            if argv[:3] == ["bun", "run", "vscode:prepublish"]:
-                order.append("prepublish")
-            if argv[:1] == ["VSCE-PACKAGE"]:
-                order.append("package")
-        gate_index = next(
-            i
-            for i, call in enumerate(h.vtk_calls)
-            if _is_gate_call(call)
+        self.assertIsNone(h.raised, msg=f"unexpected failure: {h.raised}")
+        self.assertEqual(
+            _shared_execution_labels(h),
+            [
+                "dependency-installation",
+                "vtk:formal-gate",
+                "compilation:build:sdk",
+                "compilation:prepublish",
+                "packaging",
+            ],
+            msg="the shared execution trace must place the VTK gate after "
+            "dependency installation and before compilation and packaging",
+        )
+
+    def test_vtk_dependency_preparation_precedes_the_gate(self):
+        """The gate's isolated dependencies are prepared BEFORE the gate."""
+        h = _Harness(gate_exit_code=0, with_translator=False)
+        h.receipt_factory = _receipt_factory(h)
+        _run(h)
+        self.assertIsNone(h.raised, msg=f"unexpected failure: {h.raised}")
+        labels = _shared_execution_labels(h)
+        self.assertEqual(
+            labels[:3],
+            [
+                "dependency-installation",
+                "vtk:dependency-preparation",
+                "vtk:formal-gate",
+            ],
+            msg="the VTK dependency preparation must precede the VTK gate",
+        )
+
+
+# =============================================================================
+# B11 — an invalid receipt that LOOKS complete is refused (RED / GREEN)
+# =============================================================================
+
+
+class TestB11InvalidReceiptIsRefused(unittest.TestCase):
+    """Every required scope is PASS and every production-source digest matches
+    the staged worktree, yet the receipt carries NO executed correspondence and
+    NO toolchain identity.
+
+    Before this correction the stage returned PASS for exactly this shape: it
+    asserted only the PRESENCE of the correspondence key and never read the
+    toolchain identity. These witnesses lock the corrected contract.
+    """
+
+    def _refusal(self, **overrides):
+        with tempfile.TemporaryDirectory() as td:
+            stage = _subject(td)
+            receipts = _vtk_receipt(stage, **overrides)
+            with self.assertRaises(BuildError) as ctx:
+                verify_vtk_qualification_receipt(_write(stage, receipts))
+        return str(ctx.exception)
+
+    def test_null_correspondence_is_refused(self):
+        message = self._refusal(correspondence=None)
+        self.assertIn("HALT_VTK_QUALIFICATION_EVIDENCE_INVALID", message)
+        self.assertIn("correspondence", message)
+
+    def test_zero_correspondence_population_is_refused(self):
+        message = self._refusal(
+            correspondence=_vtk_correspondence_summary(cases=0, keys=0)
+        )
+        self.assertIn("population", message)
+
+    def test_correspondence_without_compared_output_digest_is_refused(self):
+        message = self._refusal(
+            correspondence=_vtk_correspondence_summary(outputsSha=None)
+        )
+        self.assertIn("compared-output", message)
+
+    def test_missing_toolchain_identity_is_refused(self):
+        message = self._refusal(toolchain_identity={})
+        self.assertIn("toolchain", message)
+
+    def test_placeholder_toolchain_identity_is_refused(self):
+        message = self._refusal(
+            toolchain_identity=_vtk_toolchain_identity(z3_path="unresolved")
+        )
+        self.assertIn("toolchain", message)
+
+    def test_malformed_production_source_digest_is_refused(self):
+        message = self._refusal(
+            production_sources={"apps/vscode/package.json": "not-a-sha256-digest"}
+        )
+        self.assertIn("HALT_VTK_QUALIFICATION_EVIDENCE_INVALID", message)
+        self.assertIn("readable digest", message)
+
+    def test_a_complete_receipt_with_matching_sources_still_passes(self):
+        with tempfile.TemporaryDirectory() as td:
+            stage = _subject(td)
+            validated = verify_vtk_qualification_receipt(
+                _write(stage, _vtk_receipt(stage))
+            )
+        self.assertEqual(
+            validated["scopes"], sorted(lib.VTK_REQUIRED_QUALIFICATION_SCOPES)
+        )
+        self.assertEqual(validated["toolchain_identity"]["dafny"], "Dafny 4.11.0")
+
+    def test_production_never_packages_from_a_null_correspondence(self):
+        h = _Harness(gate_exit_code=0)
+
+        def factory():
+            if h.stage is None:
+                return None
+            return _vtk_receipt(h.stage, correspondence=None)
+
+        h.receipt_factory = factory
+        _run(h)
+        self.assertIsNotNone(h.raised)
+        self.assertIn("HALT_VTK_QUALIFICATION_EVIDENCE_INVALID", str(h.raised))
+        self.assertEqual(_packaging_invocations(h), [])
+        self.assertEqual(sorted(p.name for p in (h.tmp_path / "out").iterdir()), [])
+
+
+# =============================================================================
+# B12 — artifact and qualification receipt are published as ONE pair
+# =============================================================================
+
+
+class TestB12PublicationConsistency(unittest.TestCase):
+    def test_artifact_and_receipt_are_published_together(self):
+        h = _Harness(gate_exit_code=0)
+        h.receipt_factory = _receipt_factory(h)
+        _run(h)
+        self.assertIsNone(h.raised, msg=f"unexpected failure: {h.raised}")
+        name = lib.default_dogfood_vsix_name("clinemm", DOGFOOD_VERSION)
+        self.assertEqual(
+            sorted(p.name for p in (h.tmp_path / "out").iterdir()),
+            sorted([name, name + lib.VTK_RECEIPT_PUBLICATION_SUFFIX]),
+            msg="a published artifact must never lack its qualification receipt",
+        )
+
+    def test_unpublishable_receipt_publishes_no_artifact(self):
+        h = _Harness(gate_exit_code=0)
+        h.vtk_qualifier = lambda stage, *, receipt_path, **_kw: (
+            _qualification_result(Path(stage), Path(stage) / "absent-receipt.json")
+        )
+        _run(h)
+        self.assertIsNotNone(h.raised)
+        self.assertIn("HALT_VTK_RECEIPT_PUBLICATION_FAILED", str(h.raised))
+        self.assertEqual(
+            sorted(p.name for p in (h.tmp_path / "out").iterdir()),
+            [],
+            msg="an artifact whose qualification receipt cannot be published "
+            "must not be published at all",
+        )
+
+    def test_unpublishable_receipt_conserves_existing_artifact_under_force(self):
+        h = _Harness(existing_artifact=True, force=True, gate_exit_code=0)
+        h.vtk_qualifier = lambda stage, *, receipt_path, **_kw: (
+            _qualification_result(Path(stage), Path(stage) / "absent-receipt.json")
+        )
+        _run(h, force=True)
+        self.assertIsNotNone(h.raised)
+        self.assertIn("HALT_VTK_RECEIPT_PUBLICATION_FAILED", str(h.raised))
+        out = h.tmp_path / "out"
+        name = lib.default_dogfood_vsix_name("clinemm", DOGFOOD_VERSION)
+        self.assertEqual(
+            sorted(p.name for p in out.iterdir()),
+            [name],
+            msg="the pre-existing artifact must survive and no receipt may appear",
         )
         self.assertEqual(
-            order,
-            ["install", "build:sdk", "prepublish", "package"],
-            msg="the existing canonical gates must still run, in order",
-        )
-        self.assertEqual(
-            gate_index,
-            len(h.vtk_calls) - 1,
-            msg="the formal gate must be the last formal-toolchain command",
+            (out / name).read_bytes(),
+            b"previously qualified artifact",
+            msg="a failed publication must not replace the pre-existing artifact",
         )
 
 
