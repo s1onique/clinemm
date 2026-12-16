@@ -17,6 +17,7 @@ import {
 	classifierCaseKeys,
 	compositionCaseKeys,
 	decisionCaseKeys,
+	editorAutoApprovalCaseKeys,
 } from "./caseKeys"
 
 export interface OverlaySpec {
@@ -34,6 +35,19 @@ export interface OverlaySpec {
 	readonly differentialMode: string | null
 	/** Repository-relative committed frozen contract reference. */
 	readonly frozenContract: string
+	/**
+	 * ACT-CLINEMM-VTK-04 — the PRODUCTION SOURCE this overlay's executable spans
+	 * and declaration closure are bound against.
+	 *
+	 * WHY IT IS PER OVERLAY. Until VTK-04 the gate carried ONE module-level
+	 * `PRODUCTION_SOURCE`, so the qualified kernel population could only ever be
+	 * a single production module. A second, INDEPENDENT production decision
+	 * family therefore could not be registered at all. Making the source a
+	 * manifest field is a REGISTRATION-capability correction, not a policy
+	 * change: the incumbent overlays carry the incumbent path verbatim, so their
+	 * binding behaviour is byte-identically conserved.
+	 */
+	readonly productionSource: string
 	/**
 	 * The COMPLETE expected case population. For a sectioned harness each entry
 	 * is one section; the population is asserted exactly, so a shrunk domain
@@ -86,6 +100,66 @@ export const PRODUCTION_SOURCE = "apps/vscode/src/sdk/task-work-ledger/renewal-p
 /** The production consumer that must reach the verified decision core. */
 export const PRODUCTION_CONSUMER = "apps/vscode/src/sdk/task-work-ledger/coordinator.ts"
 
+/**
+ * ACT-CLINEMM-VTK-04 — the SECOND, INDEPENDENT production decision family: the
+ * host execution-policy authority for editor / apply_patch auto-approval.
+ */
+export const EDITOR_AUTO_APPROVAL_SOURCE = "apps/vscode/src/sdk/editor-auto-approval-policy.ts"
+
+/** The production consumer of the editor auto-approval decision. */
+export const EDITOR_AUTO_APPROVAL_ADAPTER = "apps/vscode/src/sdk/editor-path-authority.ts"
+
+/** The request-level production caller that turns the decision into a disposition. */
+export const EDITOR_AUTO_APPROVAL_CONSUMER = "apps/vscode/src/sdk/sdk-interaction-coordinator.ts"
+
+/**
+ * ACT-CLINEMM-VTK-04 — the PRODUCTION-AUTHORITY WITNESS, as DATA.
+ *
+ * One entry per production source, so registering a kernel from a different
+ * production family does not require a new gate branch. Each entry asserts the
+ * actual relationship the ACT must establish:
+ *
+ *   - `delegations`: an exported entry point in `source` must CONSUME the
+ *     verified core (the verified function is the code production runs);
+ *   - `consumers`: the named production consumer must MENTION the entry point
+ *     that carries the decision (the decision is actually consumed);
+ *   - `forbidVerificationSelector`: no verification selector may exist in the
+ *     production source.
+ *
+ * The renewal entry is byte-identical in meaning to the incumbent hardcoded
+ * check, so its qualified behaviour is conserved.
+ */
+export interface ProductionAuthoritySpec {
+	readonly source: string
+	readonly delegations: ReadonlyArray<{ readonly symbol: string; readonly consumes: readonly string[] }>
+	readonly consumers: ReadonlyArray<{ readonly path: string; readonly mentions: readonly string[] }>
+	readonly forbidVerificationSelector: boolean
+}
+
+export const PRODUCTION_AUTHORITY: ReadonlyArray<ProductionAuthoritySpec> = [
+	{
+		source: PRODUCTION_SOURCE,
+		delegations: [
+			{ symbol: "classifyRenewalProgress", consumes: ["classifyRenewalProgressCore("] },
+			{ symbol: "decideTwlRenewal", consumes: ["decideRenewalCore(", "classifyRenewalProgress("] },
+		],
+		consumers: [{ path: PRODUCTION_CONSUMER, mentions: ["decideTwlRenewal("] }],
+		forbidVerificationSelector: true,
+	},
+	{
+		// VTK-04. `evaluateEditAutoApproval` is itself the production decision: it
+		// delegates to no extracted core, so the witness is the REACHABILITY of the
+		// decision by its production adapter and request-level consumer.
+		source: EDITOR_AUTO_APPROVAL_SOURCE,
+		delegations: [],
+		consumers: [
+			{ path: EDITOR_AUTO_APPROVAL_ADAPTER, mentions: ["evaluateEditAutoApproval("] },
+			{ path: EDITOR_AUTO_APPROVAL_CONSUMER, mentions: ["evaluateEditAutoApprovalForRequest("] },
+		],
+		forbidVerificationSelector: true,
+	},
+]
+
 /** Executable conservation witness: frozen oracle versus the new production. */
 export const CONSERVATION_DRIVER = "tools/formal-verification/verification/vtk03.conservation.ts"
 
@@ -104,6 +178,7 @@ export const OVERLAYS: ReadonlyArray<OverlaySpec> = [
 		differential: "tools/formal-verification/verification/differential.ts",
 		differentialMode: null,
 		frozenContract: "tools/formal-verification/verification/contracts/vtk02.contracts.frozen.txt",
+		productionSource: PRODUCTION_SOURCE,
 		populations: [{ section: null, cases: 504, expectedKeys: budgetCaseKeys, inputFields: 4 }],
 		expectedDeclarations: ["ProgressSensitiveRenewalPolicy"],
 	},
@@ -115,6 +190,7 @@ export const OVERLAYS: ReadonlyArray<OverlaySpec> = [
 		differential: "tools/formal-verification/verification/vtk03.differential.ts",
 		differentialMode: null,
 		frozenContract: "tools/formal-verification/verification/contracts/vtk03.contracts.frozen.txt",
+		productionSource: PRODUCTION_SOURCE,
 		populations: [
 			{ section: "#CLASSIFY", cases: 32, expectedKeys: classifierCaseKeys, inputFields: null },
 			{ section: "#DECISION", cases: 40, expectedKeys: decisionCaseKeys, inputFields: null },
@@ -126,6 +202,32 @@ export const OVERLAYS: ReadonlyArray<OverlaySpec> = [
 			"RenewalProgressFacts",
 			"RenewalDecisionFacts",
 		],
+	},
+	{
+		/**
+		 * ACT-CLINEMM-VTK-04 — the HOST EXECUTION-POLICY kernel.
+		 *
+		 * An INDEPENDENT, consequential production decision family: whether a
+		 * write-shaped tool call (editor / apply_patch) EXECUTES WITHOUT explicit
+		 * operator approval ("allow") or is DEFERRED to an explicit approval
+		 * request ("ask"). Its production consumer is the real approval path
+		 * (`evaluateEditAutoApprovalForRequest` -> `SdkInteractionCoordinator`).
+		 */
+		id: "vtk04.editor-auto-approval",
+		path: "tools/formal-verification/verification/vtk04.editor-auto-approval.annotated-source.ts",
+		harness: "tools/formal-verification/verification/harness_editor_approval.dfy",
+		harnessInclude: "kernel.dfy",
+		differential: "tools/formal-verification/verification/vtk04.differential.ts",
+		differentialMode: null,
+		frozenContract: "tools/formal-verification/verification/contracts/vtk04.contracts.frozen.txt",
+		productionSource: EDITOR_AUTO_APPROVAL_SOURCE,
+		// 2 (editFiles) x 2 (editFilesExternally) x 3 (classification) = 12.
+		// `inputFields: null` because the stream is `inputs|outputs`: the case KEY is
+		// the part before the bar, NEVER the first N comma-separated fields — the
+		// output half contains no comma here, so a comma-based key would fuse the
+		// key with the output (the VTK-04 RED this registration produced).
+		populations: [{ section: null, cases: 12, expectedKeys: editorAutoApprovalCaseKeys, inputFields: null }],
+		expectedDeclarations: ["EditTargetClassification", "EditApprovalContext", "EditApprovalDecision"],
 	},
 ]
 
@@ -154,6 +256,15 @@ export const KERNELS: ReadonlyArray<KernelSpec> = [
 		overlay: "vtk03.renewal-decision-core",
 		expectedEnsures: 9,
 		scope: "RENEWAL_DECISION_PROOF_RECEIPT",
+	},
+	{
+		// ACT-CLINEMM-VTK-04 — the host execution-policy kernel.
+		kernelId: "editor-auto-approval",
+		symbol: "evaluateEditAutoApproval",
+		proofLemma: "evaluateEditAutoApproval_ensures",
+		overlay: "vtk04.editor-auto-approval",
+		expectedEnsures: 4,
+		scope: "EDITOR_AUTO_APPROVAL_PROOF_RECEIPT",
 	},
 ]
 
@@ -305,6 +416,44 @@ export const SEMANTIC_MUTATIONS: ReadonlyArray<SemanticMutationSpec> = [
 		expectation: "REJECT",
 		expectedDeclaration: "decideRenewalCore_ensures",
 		overlay: "vtk03.renewal-decision-core",
+	},
+	// ------------------------------------------------------------------------
+	// ACT-CLINEMM-VTK-04 — the INDEPENDENT host execution-policy campaign.
+	// Each mutant is mechanically translated from a fixture that carries the
+	// EXACT frozen contract of `vtk04.editor-auto-approval`; only its executable
+	// behaviour is altered, so the property it violates is the FROZEN one.
+	// ------------------------------------------------------------------------
+	{
+		id: "E01-UNAVAILABLE-NOT-FAIL-CLOSED",
+		file: "tools/formal-verification/verification/mutants/e01.unavailable_not_fail_closed.ts",
+		protectedProperty: "HP04 unavailable evidence must not authorize (fail closed)",
+		expectation: "REJECT",
+		expectedDeclaration: "evaluateEditAutoApproval_ensures",
+		overlay: "vtk04.editor-auto-approval",
+	},
+	{
+		id: "E02-EDIT-TOGGLE-IGNORED",
+		file: "tools/formal-verification/verification/mutants/e02.edit_toggle_ignored.ts",
+		protectedProperty: "HP01 disabled-policy precedence (editFiles toggle)",
+		expectation: "REJECT",
+		expectedDeclaration: "evaluateEditAutoApproval_ensures",
+		overlay: "vtk04.editor-auto-approval",
+	},
+	{
+		id: "E03-EXTERNAL-AUTHORITY-INVERTED",
+		file: "tools/formal-verification/verification/mutants/e03.external_authority_inverted.ts",
+		protectedProperty: "HP05 approval authority must not exceed its scope",
+		expectation: "REJECT",
+		expectedDeclaration: "evaluateEditAutoApproval_ensures",
+		overlay: "vtk04.editor-auto-approval",
+	},
+	{
+		id: "E04-WRONG-DENIAL-REASON",
+		file: "tools/formal-verification/verification/mutants/e04.wrong_denial_reason.ts",
+		protectedProperty: "HP08 exact reason payload conservation",
+		expectation: "REJECT",
+		expectedDeclaration: "evaluateEditAutoApproval_ensures",
+		overlay: "vtk04.editor-auto-approval",
 	},
 ]
 

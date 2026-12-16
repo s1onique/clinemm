@@ -27,12 +27,21 @@ import {
 	assertCampaignSettled,
 	assertDomainGuardDiscriminating,
 	assertExactCasePopulation,
+	checkContractIntegrity,
 	checkDeclarationClosure,
+	checkProductionAuthority,
+	checkSourceBinding,
 	classifyDomainGuard,
 	type CampaignEntry,
 } from "./vtk-qualify"
-import { budgetCaseKeys, classifierCaseKeys, compositionCaseKeys, decisionCaseKeys } from "./caseKeys"
-import { DOMAIN_EXPECTED_REJECTIONS, type OverlaySpec } from "./kernels"
+import {
+	budgetCaseKeys,
+	classifierCaseKeys,
+	compositionCaseKeys,
+	decisionCaseKeys,
+	editorAutoApprovalCaseKeys,
+} from "./caseKeys"
+import { DOMAIN_EXPECTED_REJECTIONS, OVERLAYS, PRODUCTION_AUTHORITY, type OverlaySpec } from "./kernels"
 
 const GATE_DIR = dirname(new URL(import.meta.url).pathname)
 const ROOT = resolve(GATE_DIR, "../../..")
@@ -224,5 +233,51 @@ describe("RED05 — the finite-domain differential rejects a same-cardinality su
 		expect(new Set(compositionCaseKeys()).size).toBe(256)
 	})
 })
+/**
+ * ACT-CLINEMM-VTK-04 — PERMANENT REGRESSION WITNESS FOR THE DEMONSTRATED
+ * REGISTRATION DEFECT.
+ *
+ * RED07. Until VTK-04 the gate carried ONE module-level `PRODUCTION_SOURCE` and
+ * ONE hardcoded production-authority witness (the renewal adapter/coordinator
+ * strings). A kernel belonging to an INDEPENDENT production module therefore
+ * could not be registered at all: `checkSourceBinding` would bind its overlay
+ * against the WRONG file, and `checkProductionAuthority` would assert the renewal
+ * relationship against it.
+ *
+ * These witnesses drive the SAME shared validators the qualification run uses.
+ * The first case is DISCRIMINATING: the renewal overlay pointed at the editor
+ * policy source must be REFUSED, which can only happen if the binding follows
+ * the overlay's OWN declared source rather than a single global path.
+ */
+describe("RED07 — a kernel from an INDEPENDENT production source is registerable", () => {
+	const RENEWAL_OVERLAY = OVERLAYS.find((o) => o.id === "vtk03.renewal-decision-core")!
+	const EDITOR_OVERLAY = OVERLAYS.find((o) => o.id === "vtk04.editor-auto-approval")!
+
+	it("refuses an overlay bound against a production source that does not declare its symbol", () => {
+		const misbound: OverlaySpec = { ...RENEWAL_OVERLAY, productionSource: EDITOR_OVERLAY.productionSource }
+		expect(boundaryOf(() => checkSourceBinding(misbound, undefined, false))).toBe("SOURCE_BINDING")
+	})
+
+	it("binds the second, INDEPENDENT production family against its own source", () => {
+		expect(boundaryOf(() => checkSourceBinding(EDITOR_OVERLAY, undefined, false))).toBeNull()
+		expect(boundaryOf(() => checkContractIntegrity(EDITOR_OVERLAY, undefined, false))).toBeNull()
+	})
+
+	it("witnesses the production authority of EVERY registered production source", () => {
+		const sources = [...new Set(OVERLAYS.map((o) => o.productionSource))].sort()
+		expect(PRODUCTION_AUTHORITY.map((s) => s.source).sort()).toEqual(sources)
+		expect(boundaryOf(() => checkProductionAuthority())).toBeNull()
+	})
+
+	it("constructs the frozen 12-case host-policy population independently", () => {
+		const keys = editorAutoApprovalCaseKeys()
+		expect(keys).toHaveLength(12)
+		expect(new Set(keys).size).toBe(12)
+		// Each identity is `<editFiles>,<editFilesExternally>,<classification>`.
+		expect(keys).toContain("false,false,inside")
+		expect(keys).toContain("true,true,unavailable")
+	})
+})
+
 
 

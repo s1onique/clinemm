@@ -87,3 +87,34 @@ export function compositionCaseKeys(): readonly string[] {
 									)
 	return keys
 }
+
+/**
+ * ACT-CLINEMM-VTK-04 — the HOST EXECUTION-POLICY finite domain of
+ * `evaluateEditAutoApproval`, constructed from the frozen domain definition ONLY.
+ *
+ *   editFiles          2   (Boolean auto-approval toggle)
+ *   editFilesExternally 2  (Boolean external-workspace authority)
+ *   classification     3   (inside | outside | unavailable)
+ *                       = 12 admissible inputs
+ *
+ * This is NOT read from either execution stream: a substitution applied
+ * identically to both streams keeps the row count and the output agreement
+ * intact and is detectable only because these identities are built here,
+ * independently, from the closed type declarations.
+ *
+ * The identity strings are exactly what both streams print for the input half
+ * of a row (`<editFiles>,<editFilesExternally>,<classification>`): Dafny prints a
+ * `bool` as `false`/`true` and JavaScript's template interpolation prints the
+ * same, so the comparison is over IDENTITIES, never over row counts.
+ */
+export const EDIT_TARGET_CLASSIFICATIONS: readonly string[] = ["inside", "outside", "unavailable"]
+
+export function editorAutoApprovalCaseKeys(): readonly string[] {
+	const keys: string[] = []
+	for (const editFiles of BOOLS)
+		for (const editFilesExternally of BOOLS)
+			for (const classification of EDIT_TARGET_CLASSIFICATIONS)
+				keys.push(`${editFiles},${editFilesExternally},${classification}`)
+	return keys
+}
+

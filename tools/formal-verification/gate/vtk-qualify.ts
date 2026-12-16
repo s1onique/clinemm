@@ -35,8 +35,7 @@ import {
 	NORMALIZATION_DRIVER,
 	NORMALIZATION_MUTATIONS,
 	OVERLAYS,
-	PRODUCTION_CONSUMER,
-	PRODUCTION_SOURCE,
+	PRODUCTION_AUTHORITY,
 	SEMANTIC_MUTATIONS,
 	type KernelSpec,
 	type OverlaySpec,
@@ -202,9 +201,14 @@ function activeOverlays(): ReadonlyArray<OverlaySpec> {
  * the manifest.
  */
 export function checkSourceBinding(overlay: OverlaySpec, overlayTextOverride?: string, announce = true): void {
-	const prodPath = join(ROOT, PRODUCTION_SOURCE)
+	// ACT-CLINEMM-VTK-04 — the production source is PER OVERLAY (`overlay.productionSource`)
+	// instead of the former single module-level constant, so a kernel registered
+	// from an INDEPENDENT production module is bound against ITS OWN source. The
+	// incumbent overlays carry the incumbent path verbatim, so their binding
+	// behaviour is unchanged.
+	const prodPath = join(ROOT, overlay.productionSource)
 	const ovlPath = join(ROOT, overlay.path)
-	if (!existsSync(prodPath)) throw new GateFailure("SOURCE_BINDING", `production source missing: ${PRODUCTION_SOURCE}`)
+	if (!existsSync(prodPath)) throw new GateFailure("SOURCE_BINDING", `production source missing: ${overlay.productionSource}`)
 	// ACT-CLINEMM-VTK-03-C1 (QTB06): an adversarial challenge submits its
 	// ALTERED overlay TEXT to this SAME function, so the mutated input and the
 	// ordinary input are judged by one implementation. The referenced TYPE and
@@ -446,7 +450,9 @@ export function regenerateModel(work: string, overlay: OverlaySpec): ModelHandle
  */
 export function checkGeneratedIntegrity(model: ModelHandle, overlay: OverlaySpec): void {
 	const text = read(model.modelPath)
-	const prod = read(join(ROOT, PRODUCTION_SOURCE))
+	// ACT-CLINEMM-VTK-04 — the mechanical-image comparison reads the overlay's OWN
+	// production source, not a single global module.
+	const prod = read(join(ROOT, overlay.productionSource))
 	for (const kernel of kernelsOfOverlay(overlay.id)) {
 		const start = text.indexOf(`function ${kernel.symbol}(`)
 		if (start < 0) throw new GateFailure("GENERATED_CODE_INTEGRITY", `generated declaration '${kernel.symbol}' absent`)
@@ -928,31 +934,52 @@ export function checkDomain(): number {
 // -------------------------------------------------- [10] PRODUCTION AUTHORITY
 
 /**
- * W3.5 — the verified core must be the code PRODUCTION executes. Both exported
- * entry points must DELEGATE to it, and the coordinator must reach the decision
- * through the existing public entry point. A verified copy that production does
- * not run is not acceptable.
+ * W3.5 — the verified core must be the code PRODUCTION executes.
+ *
+ * ACT-CLINEMM-VTK-04. The incumbent hardcoded ONE production family (the renewal
+ * adapter delegating to `classifyRenewalProgressCore` / `decideRenewalCore` and
+ * the coordinator consuming `decideTwlRenewal`). That made the authority witness
+ * a property of the GATE rather than of the registered kernel population, so a
+ * second, independent production source could not be qualified at all.
+ *
+ * The witness is now DATA (`PRODUCTION_AUTHORITY`, one entry per production
+ * source). The renewal entry encodes exactly the incumbent assertions, so its
+ * qualified behaviour is conserved; the VTK-04 entry asserts that the verified
+ * host execution-policy decision is REACHED by its production adapter and
+ * request-level consumer.
  */
 export function checkProductionAuthority(): void {
-	const prod = read(join(ROOT, PRODUCTION_SOURCE))
-	const consumer = read(join(ROOT, PRODUCTION_CONSUMER))
-	if (!extractSpan(prod, "classifyRenewalProgress").includes("classifyRenewalProgressCore(")) {
-		throw new GateFailure("PRODUCTION_AUTHORITY", "the exported classifyRenewalProgress does not consume the verified classification core")
+	const witnessed: string[] = []
+	for (const spec of PRODUCTION_AUTHORITY) {
+		const prod = read(join(ROOT, spec.source))
+		for (const delegation of spec.delegations) {
+			const span = extractSpan(prod, delegation.symbol)
+			for (const consumed of delegation.consumes) {
+				if (!span.includes(consumed)) {
+					throw new GateFailure(
+						"PRODUCTION_AUTHORITY",
+						`${delegation.symbol} in ${spec.source} does not consume the verified core (missing '${consumed}')`,
+					)
+				}
+			}
+		}
+		for (const consumer of spec.consumers) {
+			const consumerText = read(join(ROOT, consumer.path))
+			for (const mention of consumer.mentions) {
+				if (!consumerText.includes(mention)) {
+					throw new GateFailure(
+						"PRODUCTION_AUTHORITY",
+						`the production consumer ${consumer.path} does not reach the decision (missing '${mention}')`,
+					)
+				}
+			}
+		}
+		if (spec.forbidVerificationSelector && /process\.env\.[A-Z_]*VTK/.test(prod)) {
+			throw new GateFailure("PRODUCTION_AUTHORITY", `production source carries a verification selector: ${spec.source}`)
+		}
+		witnessed.push(`${spec.source}(${spec.delegations.length} delegation(s), ${spec.consumers.length} consumer(s))`)
 	}
-	const decision = extractSpan(prod, "decideTwlRenewal")
-	if (!decision.includes("decideRenewalCore(")) {
-		throw new GateFailure("PRODUCTION_AUTHORITY", "the exported decideTwlRenewal does not consume the verified decision core")
-	}
-	if (!decision.includes("classifyRenewalProgress(")) {
-		throw new GateFailure("PRODUCTION_AUTHORITY", "the adapter no longer routes through the exported classifier")
-	}
-	if (!consumer.includes("decideTwlRenewal(")) {
-		throw new GateFailure("PRODUCTION_AUTHORITY", "the coordinator does not consume the renewal decision through decideTwlRenewal")
-	}
-	if (/process\.env\.[A-Z_]*VTK/.test(prod)) {
-		throw new GateFailure("PRODUCTION_AUTHORITY", "production source carries a verification selector")
-	}
-	pass("10.authority", "production entry points delegate to the verified cores; the coordinator consumes decideTwlRenewal")
+	pass("10.authority", `production authority witnessed: ${witnessed.join(" ")}`)
 }
 
 // ------------------------------------------------------- [11] CONSERVATION
@@ -1488,7 +1515,14 @@ function toolVersion(cmd: string[]): string {
 }
 
 function baseReceipt(scope: string, verdict: "PASS" | "FAIL", extra: Record<string, unknown>): Receipt {
-	const prodPath = join(ROOT, PRODUCTION_SOURCE)
+	// ACT-CLINEMM-VTK-04 — the receipt binds EVERY registered production source,
+	// not one global path, so a receipt covering two independent decision families
+	// cannot misreport which source it qualified.
+	const productionSources = [...new Set(OVERLAYS.map((o) => o.productionSource))].sort()
+	const productionSizes: Record<string, string> = {}
+	for (const p of productionSources) {
+		productionSizes[p] = existsSync(join(ROOT, p)) ? sha256(read(join(ROOT, p))) : "unavailable"
+	}
 	let bunVersion = "unavailable"
 	try {
 		bunVersion = toolVersion([bunBin(), "--version"])
@@ -1505,9 +1539,11 @@ function baseReceipt(scope: string, verdict: "PASS" | "FAIL", extra: Record<stri
 	return {
 		scope,
 		verdict,
-		act_id: "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE",
-		production_source: PRODUCTION_SOURCE,
-		production_source_sha256: existsSync(prodPath) ? sha256(read(prodPath)) : "unavailable",
+		act_id:
+			"ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE+ACT-CLINEMM-VTK-04-HOST-EXECUTION-POLICY-FORMAL-QUALIFICATION-01",
+		production_source: productionSources.join(","),
+		production_source_sha256: sha256(productionSources.map((p) => `${p}:${productionSizes[p]}`).join("\n")),
+		production_sources: productionSizes,
 		generated_by: "tools/formal-verification/gate/vtk-qualify.ts",
 		dafny: toolVersion(["dafny", "--version"]),
 		z3_path: process.env.VTK_Z3_PATH ?? "unresolved",
