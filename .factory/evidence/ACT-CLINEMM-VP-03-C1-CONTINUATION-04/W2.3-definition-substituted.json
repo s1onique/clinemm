@@ -1,10 +1,10 @@
 {
   "phase": "restore",
   "mutation": "definition-substituted",
-  "pid": 9235,
-  "sourceHead": "2963cd445964408482cba95bd50abb786fedf8c7",
+  "pid": 45151,
+  "sourceHead": "43116253529df554e43e2a7f5efc6ab11c5804f6",
   "sessionId": "vp03c4-restoration",
-  "workspaceRoot": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/subject",
+  "workspaceRoot": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/subject",
   "trust": true,
   "workspaceMode": "available",
   "failure": null,
@@ -13,6 +13,14 @@
     "authorizations": 1,
     "originalDefinitionDigest": "0558732a11fdfe67243526db749663252d21eb7907fb91703a14f4d67633ee84",
     "substitutedDefinitionDigest": "c543f31a8cd09530dd0e5607c6968433fb6a87012577936b04b9f20729489876"
+  },
+  "entry": "seam",
+  "seamEquivalence": {
+    "entry": "seam",
+    "productStartAvailable": true,
+    "identicalSeamFunction": true,
+    "seamName": "prepareStartSessionInput",
+    "hostSeamName": "prepareStartSessionInput"
   },
   "bindingAttached": false,
   "restored": null,
@@ -23,8 +31,8 @@
   "restoredItemStates": {},
   "restoredReceipts": {},
   "restoredDurable": {
-    "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
-    "sha256": "89334c335945672fdf7a72f9b520233f34df4614bf1058c9ef7da073b188a67d"
+    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
+    "sha256": "b2c52ab9e38127f389800b755022c037648a692065cf50cb8c87ffc41f288566"
   },
   "initialCompletionOutcomeKind": null,
   "initialCompletionEffectKind": null,
@@ -45,7 +53,7 @@
   "executionStarts": [],
   "executionStartCount": 0,
   "durableSnapshot": {
-    "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
-    "sha256": "89334c335945672fdf7a72f9b520233f34df4614bf1058c9ef7da073b188a67d"
+    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
+    "sha256": "b2c52ab9e38127f389800b755022c037648a692065cf50cb8c87ffc41f288566"
   }
 }

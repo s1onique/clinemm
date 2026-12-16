@@ -1,16 +1,24 @@
 {
   "phase": "restore",
   "mutation": "none",
-  "pid": 11185,
-  "sourceHead": "2963cd445964408482cba95bd50abb786fedf8c7",
+  "pid": 46119,
+  "sourceHead": "43116253529df554e43e2a7f5efc6ab11c5804f6",
   "sessionId": "vp03c4-restoration",
-  "workspaceRoot": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/subject",
+  "workspaceRoot": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/subject",
   "trust": true,
   "workspaceMode": "available",
   "failure": null,
   "operatorStore": {
     "mutation": "none",
     "authorizations": 1
+  },
+  "entry": "seam",
+  "seamEquivalence": {
+    "entry": "seam",
+    "productStartAvailable": true,
+    "identicalSeamFunction": true,
+    "seamName": "prepareStartSessionInput",
+    "hostSeamName": "prepareStartSessionInput"
   },
   "bindingAttached": true,
   "restored": true,
@@ -25,10 +33,10 @@
   },
   "historicalReceipts": {
     "arithmetic-behavior": [
-      "executable-evidence:cmd_mxpqr8yidpcefqwu"
+      "executable-evidence:cmd_mxprn96e8wa4dfh7"
     ],
     "public-api-contract": [
-      "executable-evidence:cmd_mxpqr95pdqv1up4y"
+      "executable-evidence:cmd_mxprn9cy3sovtq0x"
     ]
   },
   "qualificationRequirement": "executable_qualification_required",
@@ -39,15 +47,15 @@
   },
   "restoredReceipts": {
     "arithmetic-behavior": [
-      "executable-evidence:cmd_mxpqr8yidpcefqwu"
+      "executable-evidence:cmd_mxprn96e8wa4dfh7"
     ],
     "public-api-contract": [
-      "executable-evidence:cmd_mxpqr95pdqv1up4y"
+      "executable-evidence:cmd_mxprn9cy3sovtq0x"
     ]
   },
   "restoredDurable": {
-    "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
-    "sha256": "89334c335945672fdf7a72f9b520233f34df4614bf1058c9ef7da073b188a67d"
+    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
+    "sha256": "b2c52ab9e38127f389800b755022c037648a692065cf50cb8c87ffc41f288566"
   },
   "initialCompletionOutcomeKind": "not_persisted",
   "initialCompletionEffectKind": null,
@@ -124,7 +132,7 @@
     "verification": {
       "verdict": "verified",
       "cause": "executed_check",
-      "receiptId": "executable-evidence:cmd_mxpqs7d1vapr8fn6"
+      "receiptId": "executable-evidence:cmd_mxprnv9pxgenjlzk"
     }
   },
   "executionStartsDuringRequest": 1,
@@ -135,11 +143,11 @@
   },
   "restoreReceiptsAfterRequest": {
     "arithmetic-behavior": [
-      "executable-evidence:cmd_mxpqr8yidpcefqwu",
-      "executable-evidence:cmd_mxpqs7d1vapr8fn6"
+      "executable-evidence:cmd_mxprn96e8wa4dfh7",
+      "executable-evidence:cmd_mxprnv9pxgenjlzk"
     ],
     "public-api-contract": [
-      "executable-evidence:cmd_mxpqr95pdqv1up4y"
+      "executable-evidence:cmd_mxprn9cy3sovtq0x"
     ]
   },
   "completionGateAfterRequest": "[TASK WORK LEDGER] Completion is HELD (hold_parent_completion). The durable ledger still owes work: verified=2 attested=0 outstanding=2 blocked=0. Remaining mandatory work: root; public-api-contract. Do not claim completion. Continue with the smallest real step, or record an explicit authorized disposition.",
@@ -157,8 +165,8 @@
         "currentItem": null,
         "nextStep": "\"arithmetic-behavior\" is not eligible for request_verification in state \"verified\". Inspect the ledger and choose an eligible outstanding item.",
         "evidenceLocations": [
-          "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/subject",
-          "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/home/.cline/data/sessions/vp03c4-restoration.evidence"
+          "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/subject",
+          "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/home/.cline/data/sessions/vp03c4-restoration.evidence"
         ],
         "projection": {
           "activeObjective": "Establish the two mandatory executable propositions of this subject.",
@@ -182,7 +190,7 @@
         "verification": {
           "verdict": "verified",
           "cause": "executed_check",
-          "receiptId": "executable-evidence:cmd_mxpqs7d1vapr8fn6"
+          "receiptId": "executable-evidence:cmd_mxprnv9pxgenjlzk"
         }
       },
       "public-api-contract": {
@@ -236,7 +244,7 @@
         "verification": {
           "verdict": "verified",
           "cause": "executed_check",
-          "receiptId": "executable-evidence:cmd_mxpqs7s0aojmwwa4"
+          "receiptId": "executable-evidence:cmd_mxprnvjr3d4jtu8a"
         }
       }
     },
@@ -247,12 +255,12 @@
     ],
     "receiptsAfterFreshVerification": {
       "arithmetic-behavior": [
-        "executable-evidence:cmd_mxpqr8yidpcefqwu",
-        "executable-evidence:cmd_mxpqs7d1vapr8fn6"
+        "executable-evidence:cmd_mxprn96e8wa4dfh7",
+        "executable-evidence:cmd_mxprnv9pxgenjlzk"
       ],
       "public-api-contract": [
-        "executable-evidence:cmd_mxpqr95pdqv1up4y",
-        "executable-evidence:cmd_mxpqs7s0aojmwwa4"
+        "executable-evidence:cmd_mxprn9cy3sovtq0x",
+        "executable-evidence:cmd_mxprnvjr3d4jtu8a"
       ]
     },
     "itemStatesAfterFreshVerification": {
@@ -269,15 +277,15 @@
     },
     "attestedCountBeforeSettlement": 0,
     "inheritedReceiptIds": [
-      "executable-evidence:cmd_mxpqr8yidpcefqwu",
-      "executable-evidence:cmd_mxpqr95pdqv1up4y",
-      "executable-evidence:cmd_mxpqs7d1vapr8fn6"
+      "executable-evidence:cmd_mxprn96e8wa4dfh7",
+      "executable-evidence:cmd_mxprn9cy3sovtq0x",
+      "executable-evidence:cmd_mxprnv9pxgenjlzk"
     ],
     "producedReceiptIds": [
-      "executable-evidence:cmd_mxpqs7s0aojmwwa4"
+      "executable-evidence:cmd_mxprnvjr3d4jtu8a"
     ],
     "attestationEvidenceRefs": [
-      "command-job:cmd_mxpqs7s0aojmwwa4"
+      "command-job:cmd_mxprnvjr3d4jtu8a"
     ],
     "outstandingBeforeSettlement": [
       "root"
@@ -424,13 +432,40 @@
   "completionOutcomeKind": "committed",
   "completionEffectKind": "authorize_parent_completion",
   "executionStarts": [
-    "[object Object]",
-    "[object Object]",
-    "[object Object]"
+    {
+      "ordinal": 1,
+      "executable": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+      "argv": [
+        "test",
+        "./verification/arithmetic.test.ts"
+      ],
+      "shell": null,
+      "ownerSessionId": null
+    },
+    {
+      "ordinal": 2,
+      "executable": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+      "argv": [
+        "test",
+        "./verification/arithmetic.test.ts"
+      ],
+      "shell": null,
+      "ownerSessionId": null
+    },
+    {
+      "ordinal": 3,
+      "executable": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+      "argv": [
+        "test",
+        "./verification/public-contract.test.ts"
+      ],
+      "shell": null,
+      "ownerSessionId": null
+    }
   ],
   "executionStartCount": 3,
   "durableSnapshot": {
-    "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
-    "sha256": "7a66a2338bd1d416b57ac892eea341b8fd7b2cc27ca51bc128735845d0cbccb3"
+    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
+    "sha256": "fe973d04f2f8565b8896d05976b38a28057fd2070cb6d8baa7279dc24163dbbd"
   }
 }

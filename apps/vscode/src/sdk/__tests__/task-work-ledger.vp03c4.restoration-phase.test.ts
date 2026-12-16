@@ -331,6 +331,36 @@ const WORKSPACE_MODE = (process.env.VP03C4_WORKSPACE_MODE ?? "available") as
  */
 const RECOVERY_TAIL = process.env.VP03C4_RECOVERY === "1"
 
+/**
+ * W1 — WHICH ENTRY THE SESSION IS STARTED THROUGH.
+ *
+ * `"seam"`         the start-input preparation callback is invoked directly.
+ * `"product-start"` the ORDINARY PRODUCT ENTRY: `VscodeSessionHost.start()`,
+ *                  which is the method the production resume path actually
+ *                  calls.
+ *
+ * WHY THIS EXISTS. The production resume composition is
+ *
+ *   SdkFollowupCoordinator.resumeSessionFromTask            (the caller)
+ *     -> prepareTaskResumeStartInput                        (resume input)
+ *     -> SdkSessionLifecycle.startNewSession
+ *       -> sdkHost.start(input)                             <-- THIS method
+ *         -> this.prepareStartSessionInput(input)           <-- THE seam
+ *
+ * `VscodeSessionHost.create` installs that SAME `prepareStartSessionInput`
+ * reference both as the constructor's `prepareStartSessionInput` field
+ * (`vscode-session-host.ts:411`) and as
+ * `bootstrap.applyToStartSessionInput` (`vscode-session-host.ts:1169`). So the
+ * callback this witness previously exercised directly and the callback the
+ * ordinary product start invokes are ONE function object, and entering through
+ * `productHost.start()` is the production composition rather than a
+ * re-implementation of it.
+ *
+ * The entry is NOT a second restoration framework: it changes only which
+ * production method is called. Everything after the seam is identical.
+ */
+const ENTRY = process.env.VP03C4_ENTRY === "product-start" ? "product-start" : "seam"
+
 const SUBJECT = SHARED_ROOT === undefined ? "" : path.join(SHARED_ROOT, "subject")
 const PRISTINE = SHARED_ROOT === undefined ? "" : path.join(SHARED_ROOT, "pristine")
 const STORE_DIR = SHARED_ROOT === undefined ? "" : path.join(SHARED_ROOT, "operator-store")
@@ -363,9 +393,21 @@ async function installProductSeam(trust: boolean): Promise<StartSeam> {
  * In the RESTORER this call is the ordinary production restore: the durable
  * sidecar and the per-obligation durable authorization records already exist, so
  * `openTaskWorkLedgerBinding` restores instead of initializing.
+ *
+ * TWO ENTRIES, ONE COMPOSITION (W1). Both call the SAME
+ * `prepareStartSessionInput` function object installed by `VscodeSessionHost.create`:
+ *
+ *   ENTRY=seam           bootstrap.applyToStartSessionInput(input)
+ *   ENTRY=product-start  productHost.start(input)
+ *                          -> this.prepareStartSessionInput(toClineCoreStartInput(input))
+ *
+ * The second is the method `SdkSessionLifecycle.startNewSession` calls, i.e. the
+ * ordinary product resume entry. The first was the previously exercised
+ * callback. `prepareSeamEquivalence` below records, executably, that they are
+ * the same function.
  */
 async function activate(seam: StartSeam, sessionId: string, cwd: string): Promise<ClineCoreStartInput> {
-	return (await seam({
+	const input = {
 		prompt: "Establish the two mandatory executable propositions of this subject.",
 		config: {
 			sessionId,
@@ -373,7 +415,53 @@ async function activate(seam: StartSeam, sessionId: string, cwd: string): Promis
 			providerId: "anthropic",
 			modelId: "claude-sonnet-4-6",
 		},
-	} as unknown as ClineCoreStartInput)) as ClineCoreStartInput
+	} as unknown as ClineCoreStartInput
+	if (ENTRY === "product-start") {
+		if (productHost === undefined) throw new Error("no product host was created")
+		const result = (await productHost.start(input)) as unknown as { sessionId?: string }
+		return { ...input, sessionId: result?.sessionId ?? sessionId } as unknown as ClineCoreStartInput
+	}
+	return (await seam(input)) as ClineCoreStartInput
+}
+
+/**
+ * THE EXECUTABLE EQUIVALENCE PROOF (W1).
+ *
+ * The claim under test is narrow and checkable: the callback the previously
+ * exercised entry invokes and the callback the ordinary product `start()`
+ * invokes are THE SAME FUNCTION OBJECT, so entering through the product method
+ * exercises the same preparation/restoration composition rather than a parallel
+ * one.
+ *
+ * The assertion is DIRECT FUNCTION IDENTITY, read off the real host instance:
+ * `VscodeSessionHost.create` hands one `prepareStartSessionInput` reference to
+ * (a) the bootstrap as `applyToStartSessionInput` and (b) the constructor, which
+ * stores it as `this.prepareStartSessionInput` and calls it on every `start()`.
+ * Comparing those two references on the live object is the executable form of
+ * "same seam"; it is not a re-implementation and it invents nothing.
+ */
+interface SeamEquivalence {
+	readonly entry: string
+	/** The product host exists, so the product entry is exercisable. */
+	readonly productStartAvailable: boolean
+	/** `bootstrap.applyToStartSessionInput === productHost.prepareStartSessionInput`. */
+	readonly identicalSeamFunction: boolean
+	readonly seamName: string | null
+	readonly hostSeamName: string | null
+}
+
+function prepareSeamEquivalence(seam: StartSeam): SeamEquivalence {
+	const host = productHost as unknown as { prepareStartSessionInput?: unknown } | undefined
+	const hostSeam = host?.prepareStartSessionInput
+	const seamFn = seam as unknown as { name?: unknown }
+	const hostFn = hostSeam as { name?: unknown } | undefined
+	return {
+		entry: ENTRY,
+		productStartAvailable: typeof hostSeam === "function",
+		identicalSeamFunction: hostSeam === (seam as unknown),
+		seamName: typeof seamFn?.name === "string" ? seamFn.name : null,
+		hostSeamName: typeof hostFn?.name === "string" ? hostFn.name : null,
+	}
 }
 
 /* ------------------------------------------------------------------ *
@@ -444,8 +532,62 @@ async function requestVerification(sessionId: string, itemId: string): Promise<R
  * verdict, no receipt and no authority.
  * ------------------------------------------------------------------ */
 
+/**
+ * ONE OBSERVED EXECUTION START, STRUCTURED.
+ *
+ * The predecessor recorded `String(first.command ?? ...)`. `command` is either a
+ * shell string OR a structured `{ command, args }` record, so every structured
+ * invocation collapsed to the literal text `"[object Object]"` and the evidence
+ * could not name WHICH executable was started, let alone which predicate it
+ * belonged to. That made the execution-cardinality baseline unusable as a
+ * baseline: it counted starts it could not attribute.
+ *
+ * The capture below keeps identity as STRUCTURE. Nothing is interpreted: the
+ * invocation is recorded exactly as the caller supplied it, plus the ORDINAL at
+ * this boundary, so a start is always nameable (never `[object Object]`) and two
+ * starts can always be told apart.
+ */
+interface ExecutionStart {
+	/** 1-based ordinal at this execution-start boundary. */
+	readonly ordinal: number
+	/** The executable (`shell` for a string command, else the structured command). */
+	readonly executable: string
+	/** The argv the invocation actually carries. */
+	readonly argv: readonly string[]
+	/** The shell a string command is run through, when the caller supplied one. */
+	readonly shell: string | null
+	/** The declaring predicate identity when the caller attributed the job. */
+	readonly ownerSessionId: string | null
+}
+
 interface ExecutionCounter {
-	readonly starts: string[]
+	readonly starts: ExecutionStart[]
+}
+
+function describeStart(options: unknown, ordinal: number): ExecutionStart {
+	const record = (options ?? {}) as {
+		command?: unknown
+		shell?: unknown
+		ownerSessionId?: unknown
+	}
+	const command = record.command
+	let executable = "unnamed"
+	let argv: readonly string[] = []
+	if (typeof command === "string") {
+		executable = "shell"
+		argv = [command]
+	} else if (command !== null && typeof command === "object") {
+		const structured = command as { command?: unknown; args?: unknown }
+		if (typeof structured.command === "string") executable = structured.command
+		if (Array.isArray(structured.args)) argv = structured.args.map(String)
+	}
+	return {
+		ordinal,
+		executable,
+		argv,
+		shell: typeof record.shell === "string" ? record.shell : null,
+		ownerSessionId: typeof record.ownerSessionId === "string" ? record.ownerSessionId : null,
+	}
 }
 
 function instrumentExecutionStart(): ExecutionCounter {
@@ -456,8 +598,7 @@ function instrumentExecutionStart(): ExecutionCounter {
 	const target = manager as any
 	const original = target.start
 	target.start = async (...args: unknown[]) => {
-		const first = (args[0] ?? {}) as { command?: unknown; jobId?: unknown; id?: unknown }
-		counter.starts.push(String(first.command ?? first.jobId ?? first.id ?? "unnamed"))
+		counter.starts.push(describeStart(args[0], counter.starts.length + 1))
 		return original.apply(target, args)
 	}
 	return counter
@@ -789,6 +930,10 @@ describe.skipIf(!PHASE_PRESENT)("VP-03-C1-CONT04 — fresh-process restoration p
 
 			/* ---- ORDINARY PRODUCTION STARTUP / RESTORATION ---- */
 			const seam = await installProductSeam(TRUST)
+			// W1 — THE SEAM EQUIVALENCE, recorded BEFORE the session is started so
+			// it describes the composition rather than its outcome.
+			observations.entry = ENTRY
+			observations.seamEquivalence = prepareSeamEquivalence(seam)
 			counter = instrumentExecutionStart()
 			await activate(seam, SESSION_ID, SUBJECT)
 

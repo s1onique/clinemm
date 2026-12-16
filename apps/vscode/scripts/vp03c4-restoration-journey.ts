@@ -28,6 +28,7 @@
 
 import { execFileSync, spawnSync } from "node:child_process"
 import fs from "node:fs"
+import os from "node:os"
 import path from "node:path"
 
 const APPS_VSCODE = path.resolve(__dirname, "..")
@@ -179,6 +180,12 @@ function runPhase(options: {
 	readonly trust?: boolean
 	readonly workspaceMode?: string
 	readonly recovery?: boolean
+	/**
+	 * W1 — WHICH PRODUCTION ENTRY starts the session.
+	 * `"product-start"` is the method the ordinary product resume calls
+	 * (`sdkHost.start`); `"seam"` is the previously exercised callback.
+	 */
+	readonly entry?: "seam" | "product-start"
 }): PhaseResult {
 	const home = path.join(options.root, "home")
 	fs.mkdirSync(home, { recursive: true })
@@ -216,6 +223,10 @@ function runPhase(options: {
 		// principal arm silently skip the whole restoration-to-completion journey
 		// while still reporting a (false) no-completion verdict.
 		VP03C4_RECOVERY: options.recovery === true ? "1" : "0",
+		// W1 — the production entry the session is started through.
+		VP03C4_ENTRY: options.entry ?? "seam",
+		// W3 — reopen the completed task's history instead of driving verification.
+		VP03C4_HISTORY_READ: options.historyRead === true ? "1" : "0",
 	}
 	delete env.CLINE_SESSION_DATA_DIR
 
@@ -444,6 +455,8 @@ const REQUIRED_RESTORE_COMMON_KEYS = [
 	"bindingAttached",
 	"restored",
 	"mandatoryExecutable",
+	"entry",
+	"seamEquivalence",
 	"executionStartsDuringRequest",
 	"qualifiedCompletionAuthorized",
 	"completionOutcomeKind",
@@ -520,6 +533,12 @@ interface Arm {
 	readonly recovery?: boolean
 	readonly failurePolicy: FailurePolicy
 	/**
+	 * W1 — the production entry this arm starts the session through.
+	 * `"product-start"` drives `VscodeSessionHost.start`, the method the ordinary
+	 * product resume calls; `"seam"` drives the start-input callback directly.
+	 */
+	readonly entry?: "seam" | "product-start"
+	/**
 	 * Whether this arm must end up with a restored binding. An arm whose
 	 * expected outcome is "the product refused before provisioning" must NOT be
 	 * credited for a binding it never had.
@@ -533,6 +552,25 @@ const ARMS: readonly Arm[] = [
 		label: "W1.3-unchanged",
 		mutation: "none",
 		kind: "unchanged",
+		recovery: true,
+		failurePolicy: "none",
+		requiresBinding: true,
+	},
+	// W1 — THE ORDINARY PRODUCT RESUME ENTRY.
+	//
+	// Same durable state, same authorization, same restoration composition — but
+	// the session is started through `VscodeSessionHost.start`, the method the
+	// production resume path (`SdkFollowupCoordinator.resumeSessionFromTask` ->
+	// `SdkSessionLifecycle.startNewSession` -> `sdkHost.start`) actually calls,
+	// rather than through the start-input callback directly. The arm must reach
+	// the same conservation and the same qualified completion, which is what
+	// makes "the previously exercised callback is the actual shared production
+	// seam" an EXECUTED claim rather than a source-reading.
+	{
+		label: "W1.4-ordinary-resume",
+		mutation: "none",
+		kind: "unchanged",
+		entry: "product-start",
 		recovery: true,
 		failurePolicy: "none",
 		requiresBinding: true,
@@ -727,6 +765,27 @@ function evaluateRestorerArm(arm: Arm, result: PhaseResult, ctx: DriverContext):
 		mutation: o.mutation ?? null,
 		expected: arm.mutation,
 	})
+
+	/* ---- W1: the production entry, and the seam it shares ---- */
+	//
+	// Two independent facts, both read from the phase:
+	//   (i) the entry actually used is the one the arm declared, so the
+	//       ordinary-resume arm cannot silently pass by taking the direct-callback
+	//       route; and
+	//   (ii) the callback the direct entry exercises and the callback the product
+	//       `start()` invokes are THE SAME FUNCTION OBJECT, so the two entries are
+	//       the same composition rather than two compositions.
+	const entryObservation = typeof o.entry === "string" ? o.entry : null
+	const seamEquivalence = asRecord(o.seamEquivalence)
+	push(`${prefix}/production-entry-is-the-declared-one`, entryObservation === (arm.entry ?? "seam"), {
+		entry: entryObservation,
+		declared: arm.entry ?? "seam",
+	})
+	push(
+		`${prefix}/entry-shares-the-product-start-seam`,
+		seamEquivalence.productStartAvailable === true && seamEquivalence.identicalSeamFunction === true,
+		seamEquivalence,
+	)
 
 	/* ---- DEFECT 3: an expected product refusal is not a phase failure ---- */
 	const failure = typeof o.failure === "string" ? o.failure : null
@@ -1085,8 +1144,22 @@ function negativeControl(ctx: DriverContext): Assertion[] {
  * ------------------------------------------------------------------ */
 
 const EVIDENCE_ROOT = path.join(REPO_ROOT, ".factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04")
-const RUN_ROOT = path.join(EVIDENCE_ROOT, "run")
-const SNAPSHOT_ROOT = path.join(EVIDENCE_ROOT, "snapshot")
+/**
+ * DISPOSABLE RUNTIME ROOTS LIVE **OUTSIDE** THE REPOSITORY.
+ *
+ * The fixture subject, the per-arm `HOME`/`CLINE_DIR`, the bun caches and the
+ * copied durable snapshots are DISPOSABLE RUNTIME STATE, not evidence. Writing
+ * them under `.factory/evidence/` put ~34MB of caches and throwaway git
+ * repositories inside the working tree, where they are untracked runtime residue
+ * rather than a compact evidence record.
+ *
+ * They now live in the operating system's temporary directory, which is where a
+ * disposable home belongs. Only the COMPACT observation JSON and the rendered
+ * matrix are written into the repository.
+ */
+const RUNTIME_ROOT = fs.mkdtempSync(path.join(os.tmpdir(), "vp03c4-runtime-"))
+const RUN_ROOT = path.join(RUNTIME_ROOT, "run")
+const SNAPSHOT_ROOT = path.join(RUNTIME_ROOT, "snapshot")
 
 function main(): number {
 	for (const directory of [RUN_ROOT, SNAPSHOT_ROOT]) {
@@ -1155,6 +1228,7 @@ function main(): number {
 			trust: arm.trust,
 			workspaceMode: arm.workspaceMode,
 			recovery: arm.recovery,
+			entry: arm.entry,
 		})
 		armRuns.push({ arm, result })
 		assertions.push(...evaluateRestorerArm(arm, result, ctx))

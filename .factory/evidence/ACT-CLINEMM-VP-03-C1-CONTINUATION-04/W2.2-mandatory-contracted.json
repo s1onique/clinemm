@@ -1,10 +1,10 @@
 {
   "phase": "restore",
   "mutation": "mandatory-contracted",
-  "pid": 8893,
-  "sourceHead": "2963cd445964408482cba95bd50abb786fedf8c7",
+  "pid": 44940,
+  "sourceHead": "43116253529df554e43e2a7f5efc6ab11c5804f6",
   "sessionId": "vp03c4-restoration",
-  "workspaceRoot": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/subject",
+  "workspaceRoot": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/subject",
   "trust": true,
   "workspaceMode": "available",
   "failure": "TWLProductExecutableObligationProvisioningError: [twl-executable-obligation-provisioning] the operator authorized executable qualification and this activation cannot provision it: the capability selection names \"public-api-contract\", which is not an identity of the admitted verification catalog, so the trusted set cannot be authorized",
@@ -17,13 +17,21 @@
     "approvedPredicates": [
       "arithmetic-behavior"
     ],
-    "store": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/operator-store/authorizations.json"
+    "store": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/operator-store/authorizations.json"
+  },
+  "entry": "seam",
+  "seamEquivalence": {
+    "entry": "seam",
+    "productStartAvailable": true,
+    "identicalSeamFunction": true,
+    "seamName": "prepareStartSessionInput",
+    "hostSeamName": "prepareStartSessionInput"
   },
   "executionStarts": [],
   "executionStartCount": 0,
   "durableSnapshot": {
-    "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VP-03-C1-CONTINUATION-04/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
-    "sha256": "89334c335945672fdf7a72f9b520233f34df4614bf1058c9ef7da073b188a67d"
+    "path": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-GoTSCp/vp03c4-runtime-xjgIeE/run/home/.cline/data/sessions/vp03c4-restoration.work-ledger.json",
+    "sha256": "b2c52ab9e38127f389800b755022c037648a692065cf50cb8c87ffc41f288566"
   },
   "bindingAttached": false,
   "restored": null,

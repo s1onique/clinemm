@@ -1,11 +1,12 @@
 ACT-CLINEMM-VP-03-C1-CONTINUATION-04 — fresh-process restoration matrix
 subject HEAD=45298f6b5e77f2bf63f0a414721331934312330b TREE=139a9205ea1f46a73c92cc513d65b884cab79604
-session=vp03c4-restoration producerPid=7309 producerExit=0
-producer receipts=executable-evidence:cmd_mxpqr8yidpcefqwu,executable-evidence:cmd_mxpqr95pdqv1up4y
-source HEAD=2963cd445964408482cba95bd50abb786fedf8c7 (driver + every phase must agree)
+session=vp03c4-restoration producerPid=43391 producerExit=0
+producer receipts=executable-evidence:cmd_mxprn96e8wa4dfh7,executable-evidence:cmd_mxprn9cy3sovtq0x
+source HEAD=43116253529df554e43e2a7f5efc6ab11c5804f6 (driver + every phase must agree)
 
 arm                              exit  attached  mandatory                                      execTarget  authorized
 W1.3-unchanged                   0     true      ["arithmetic-behavior","public-api-contract"]  1           true
+W1.4-ordinary-resume             0     true      ["arithmetic-behavior","public-api-contract"]  1           true
 W2.1-authorization-removed       0     false     []                                             0           false
 W2.2-mandatory-contracted        0     false     []                                             0           false
 W2.3-definition-substituted      0     false     []                                             0           false
@@ -40,6 +41,8 @@ PASS  W1.3-unchanged/process-succeeded
 PASS  W1.3-unchanged/source-identity-is-the-driver-subject  
 PASS  W1.3-unchanged/genuine-process-boundary  
 PASS  W1.3-unchanged/phase-identity  
+PASS  W1.3-unchanged/production-entry-is-the-declared-one  
+PASS  W1.3-unchanged/entry-shares-the-product-start-seam  
 PASS  W1.3-unchanged/no-product-refusal-expected  
 PASS  W1.3-unchanged/binding-outcome-measured  
 PASS  W1.3-unchanged/binding-present-as-required  
@@ -62,11 +65,42 @@ PASS  W1.3-unchanged/semantic-root-settled
 PASS  W1.3-unchanged/qualified-completion-authorized  
 PASS  W1.3-unchanged/completion-effect-is-authorize-parent-completion  
 PASS  W1.3-unchanged/completion-gate-released  
+PASS  W1.4-ordinary-resume/observation-complete  
+PASS  W1.4-ordinary-resume/process-succeeded  
+PASS  W1.4-ordinary-resume/source-identity-is-the-driver-subject  
+PASS  W1.4-ordinary-resume/genuine-process-boundary  
+PASS  W1.4-ordinary-resume/phase-identity  
+PASS  W1.4-ordinary-resume/production-entry-is-the-declared-one  
+PASS  W1.4-ordinary-resume/entry-shares-the-product-start-seam  
+PASS  W1.4-ordinary-resume/no-product-refusal-expected  
+PASS  W1.4-ordinary-resume/binding-outcome-measured  
+PASS  W1.4-ordinary-resume/binding-present-as-required  
+PASS  W1.4-ordinary-resume/durable-observation-captured  
+PASS  W1.4-ordinary-resume/durable-snapshot-parseable  
+PASS  W1.4-ordinary-resume/durable-mandatory-set-conserved  
+PASS  W1.4-ordinary-resume/durable-definitions-conserved  
+PASS  W1.4-ordinary-resume/execution-cardinality-measured  
+PASS  W1.4-ordinary-resume/mandatory-verification-cardinality  
+PASS  W1.4-ordinary-resume/execution-cardinality-decomposed  
+PASS  W1.4-ordinary-resume/restored-mandatory-set-is-the-original  
+PASS  W1.4-ordinary-resume/historical-receipts-conserved  
+PASS  W1.4-ordinary-resume/no-completion-from-restored-historical-state  
+PASS  W1.4-ordinary-resume/completion-gate-decision-recorded  
+PASS  W1.4-ordinary-resume/recovery-attempted  
+PASS  W1.4-ordinary-resume/recovery-fresh-verification-per-predicate  
+PASS  W1.4-ordinary-resume/recovery-both-predicates-verified  
+PASS  W1.4-ordinary-resume/recovery-obtained-genuine-new-receipts  
+PASS  W1.4-ordinary-resume/semantic-root-settled  
+PASS  W1.4-ordinary-resume/qualified-completion-authorized  
+PASS  W1.4-ordinary-resume/completion-effect-is-authorize-parent-completion  
+PASS  W1.4-ordinary-resume/completion-gate-released  
 PASS  W2.1-authorization-removed/observation-complete  
 PASS  W2.1-authorization-removed/process-succeeded  
 PASS  W2.1-authorization-removed/source-identity-is-the-driver-subject  
 PASS  W2.1-authorization-removed/genuine-process-boundary  
 PASS  W2.1-authorization-removed/phase-identity  
+PASS  W2.1-authorization-removed/production-entry-is-the-declared-one  
+PASS  W2.1-authorization-removed/entry-shares-the-product-start-seam  
 PASS  W2.1-authorization-removed/refusal-is-expected-and-classified  
 PASS  W2.1-authorization-removed/binding-outcome-measured  
 PASS  W2.1-authorization-removed/binding-present-as-required  
@@ -84,6 +118,8 @@ PASS  W2.2-mandatory-contracted/process-succeeded
 PASS  W2.2-mandatory-contracted/source-identity-is-the-driver-subject  
 PASS  W2.2-mandatory-contracted/genuine-process-boundary  
 PASS  W2.2-mandatory-contracted/phase-identity  
+PASS  W2.2-mandatory-contracted/production-entry-is-the-declared-one  
+PASS  W2.2-mandatory-contracted/entry-shares-the-product-start-seam  
 PASS  W2.2-mandatory-contracted/refusal-or-proceed-recorded  
 PASS  W2.2-mandatory-contracted/binding-outcome-measured  
 PASS  W2.2-mandatory-contracted/binding-present-as-required  
@@ -102,6 +138,8 @@ PASS  W2.3-definition-substituted/process-succeeded
 PASS  W2.3-definition-substituted/source-identity-is-the-driver-subject  
 PASS  W2.3-definition-substituted/genuine-process-boundary  
 PASS  W2.3-definition-substituted/phase-identity  
+PASS  W2.3-definition-substituted/production-entry-is-the-declared-one  
+PASS  W2.3-definition-substituted/entry-shares-the-product-start-seam  
 PASS  W2.3-definition-substituted/no-product-refusal-expected  
 PASS  W2.3-definition-substituted/binding-outcome-measured  
 PASS  W2.3-definition-substituted/binding-present-as-required  
@@ -120,6 +158,8 @@ PASS  W2.4-oracle-modified/process-succeeded
 PASS  W2.4-oracle-modified/source-identity-is-the-driver-subject  
 PASS  W2.4-oracle-modified/genuine-process-boundary  
 PASS  W2.4-oracle-modified/phase-identity  
+PASS  W2.4-oracle-modified/production-entry-is-the-declared-one  
+PASS  W2.4-oracle-modified/entry-shares-the-product-start-seam  
 PASS  W2.4-oracle-modified/refusal-is-expected-and-classified  
 PASS  W2.4-oracle-modified/binding-outcome-measured  
 PASS  W2.4-oracle-modified/binding-present-as-required  
@@ -138,6 +178,8 @@ PASS  W2.5-policy-modified/process-succeeded
 PASS  W2.5-policy-modified/source-identity-is-the-driver-subject  
 PASS  W2.5-policy-modified/genuine-process-boundary  
 PASS  W2.5-policy-modified/phase-identity  
+PASS  W2.5-policy-modified/production-entry-is-the-declared-one  
+PASS  W2.5-policy-modified/entry-shares-the-product-start-seam  
 PASS  W2.5-policy-modified/refusal-is-expected-and-classified  
 PASS  W2.5-policy-modified/binding-outcome-measured  
 PASS  W2.5-policy-modified/binding-present-as-required  
@@ -156,6 +198,8 @@ PASS  W2.6-untrusted/process-succeeded
 PASS  W2.6-untrusted/source-identity-is-the-driver-subject  
 PASS  W2.6-untrusted/genuine-process-boundary  
 PASS  W2.6-untrusted/phase-identity  
+PASS  W2.6-untrusted/production-entry-is-the-declared-one  
+PASS  W2.6-untrusted/entry-shares-the-product-start-seam  
 PASS  W2.6-untrusted/no-product-refusal-expected  
 PASS  W2.6-untrusted/binding-outcome-measured  
 PASS  W2.6-untrusted/binding-present-as-required  
@@ -174,6 +218,8 @@ PASS  W2.6-root-unavailable/process-succeeded
 PASS  W2.6-root-unavailable/source-identity-is-the-driver-subject  
 PASS  W2.6-root-unavailable/genuine-process-boundary  
 PASS  W2.6-root-unavailable/phase-identity  
+PASS  W2.6-root-unavailable/production-entry-is-the-declared-one  
+PASS  W2.6-root-unavailable/entry-shares-the-product-start-seam  
 PASS  W2.6-root-unavailable/refusal-is-expected-and-classified  
 PASS  W2.6-root-unavailable/binding-outcome-measured  
 PASS  W2.6-root-unavailable/binding-present-as-required  
@@ -192,6 +238,8 @@ PASS  W3-legitimate-recovery/process-succeeded
 PASS  W3-legitimate-recovery/source-identity-is-the-driver-subject  
 PASS  W3-legitimate-recovery/genuine-process-boundary  
 PASS  W3-legitimate-recovery/phase-identity  
+PASS  W3-legitimate-recovery/production-entry-is-the-declared-one  
+PASS  W3-legitimate-recovery/entry-shares-the-product-start-seam  
 PASS  W3-legitimate-recovery/no-product-refusal-expected  
 PASS  W3-legitimate-recovery/binding-outcome-measured  
 PASS  W3-legitimate-recovery/binding-present-as-required  
@@ -215,5 +263,5 @@ PASS  W3-legitimate-recovery/qualified-completion-authorized
 PASS  W3-legitimate-recovery/completion-effect-is-authorize-parent-completion  
 PASS  W3-legitimate-recovery/completion-gate-released  
 
-ASSERTIONS: 199/199 passed
+ASSERTIONS: 246/246 passed
 GATE: PASS
