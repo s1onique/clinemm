@@ -33,6 +33,7 @@
  */
 
 import { Logger } from "@/shared/services/Logger"
+import type { CommandJobState } from "./command-job-manager"
 
 // ---------------------------------------------------------------------------
 // Public typed surface (the contract every caller must respect)
@@ -48,6 +49,88 @@ import { Logger } from "@/shared/services/Logger"
 export type ConsumeTerminalAuthorityFn = (
 	input: BackgroundNotifyAuthorityFactsInput,
 ) => Promise<BackgroundNotifyAuthorityElmAudit>
+
+/**
+ * ACT-CLINEMM-BJCC-03-C4 — the exhaustive `CommandJobState` ->
+ * Elm `TerminalState` adapter.
+ *
+ * THE DEFECT THIS REPAIRS (reproduced at the compiled kernel):
+ *
+ *   The producer (`CommandJobState`) and the consumer (the Elm
+ *   `Domain.TerminalState` wire vocabulary) are DIFFERENT closed
+ *   sets. The producer has six members
+ *   (`running|exited|deadline_exceeded|cancelled|spawn_failed|
+ *   containment_failed`); the Elm wire vocabulary has six OTHER
+ *   members (`exited|failed|aborted|killed|containment_failed|
+ *   unknown`). Before this ACT the coordinator forwarded the raw
+ *   producer value through an unchecked TypeScript cast
+ *   (`background-notify-coordinator.ts` `elmFacts.terminalState`),
+ *   so a legitimate `cancelled` / `deadline_exceeded` /
+ *   `spawn_failed` terminal reached `Codec.decodeTerminalState`,
+ *   which fail-closed with
+ *   `unknown terminalState tag: <state>`. The coordinator then took
+ *   the classified-failure branch and SUPPRESSED the wake.
+ *
+ * This function is the single, exhaustive, compiler-enforced
+ * mapping. It is deliberately a TOTAL function over the terminal
+ * producer states: adding a new terminal `CommandJobState` member
+ * makes the `switch` non-exhaustive and breaks the build (the
+ * `never` default), so a future producer state cannot silently
+ * fall through to a decoder rejection.
+ *
+ * The mapping is SEMANTIC, not a coerced synonym: each producer
+ * state maps to the Elm classification that carries the same
+ * meaning for the kernel's policy surface.
+ *
+ *   - `exited`             -> `exited`   (natural process exit)
+ *   - `cancelled`          -> `aborted`  (host-ordered cancellation)
+ *   - `deadline_exceeded`  -> `killed`   (host-enforced execution deadline)
+ *   - `spawn_failed`       -> `failed`   (the process never started)
+ *   - `containment_failed` -> `containment_failed` (postcondition unproven)
+ *
+ * The ORIGINAL terminal facts are NOT lost: the coordinator keeps
+ * the raw `CommandJobState` on the held/terminal receipt and the
+ * wake formatter (`formatTerminalWakePrompt`) renders the raw
+ * state, so the model still sees `cancelled` / `deadline_exceeded`
+ * / `spawn_failed` verbatim. This adapter only decides which Elm
+ * policy classification the kernel consults.
+ *
+ * NONTERMINAL states are NOT representable as terminal facts and
+ * are rejected here (`running` has no terminal mapping). Unknown
+ * inputs are likewise rejected — this preserves the
+ * "unknown/malformed boundary inputs stay explicitly rejected"
+ * invariant instead of collapsing them into `unknown`.
+ */
+export type ElmTerminalStateTag = "exited" | "failed" | "aborted" | "killed" | "containment_failed" | "unknown"
+
+export type CommandJobStateToElmResult =
+	| { readonly ok: true; readonly terminalState: ElmTerminalStateTag }
+	| { readonly ok: false; readonly reason: "nonterminal_state" | "unknown_terminal_state"; readonly raw: string }
+
+export function mapCommandJobStateToElmTerminalState(state: CommandJobState): CommandJobStateToElmResult {
+	switch (state) {
+		case "exited":
+			return { ok: true, terminalState: "exited" }
+		case "cancelled":
+			return { ok: true, terminalState: "aborted" }
+		case "deadline_exceeded":
+			return { ok: true, terminalState: "killed" }
+		case "spawn_failed":
+			return { ok: true, terminalState: "failed" }
+		case "containment_failed":
+			return { ok: true, terminalState: "containment_failed" }
+		case "running":
+			// Nonterminal: a running job is not a terminal fact and
+			// MUST NOT be presented to the terminal authority as one.
+			return { ok: false, reason: "nonterminal_state", raw: state }
+		default: {
+			// Compiler-enforced exhaustiveness: a new terminal
+			// CommandJobState member breaks this assignment.
+			const exhaustive: never = state
+			return { ok: false, reason: "unknown_terminal_state", raw: String(exhaustive) }
+		}
+	}
+}
 
 /**
  * Host-side facts about one terminal event. Mirrors the Elm

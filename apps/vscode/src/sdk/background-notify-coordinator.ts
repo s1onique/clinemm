@@ -42,7 +42,11 @@
  */
 
 import type { AgentRuntimeControlCondition } from "@cline/shared"
-import { type ConsumeTerminalAuthorityFn, invokeElmForConsumeDecision } from "./background-notify-authority-elm"
+import {
+	type ConsumeTerminalAuthorityFn,
+	invokeElmForConsumeDecision,
+	mapCommandJobStateToElmTerminalState,
+} from "./background-notify-authority-elm"
 import type { CommandJobState } from "./command-job-manager"
 import type { ContinuationDirective } from "./completion-continuation-control-elm"
 import { captureContinuationCardinalityAuthorityRecord } from "./continuation-cardinality-authority"
@@ -6307,9 +6311,41 @@ export class BackgroundNotifyCoordinator {
 		const remainingNotifyForOwner = activeOwnerAtEntry
 			? this.activeNotifyCountForOwner(activeOwnerAtEntry.sessionId, activeOwnerAtEntry.taskId)
 			: 0
+		// ACT-CLINEMM-BJCC-03-C4: the producer (`CommandJobState`)
+		// and the consumer (the Elm `Domain.TerminalState` wire
+		// vocabulary) are DIFFERENT closed sets. The raw producer
+		// value MUST NOT be forwarded as if it were a consumer tag:
+		// `cancelled` / `deadline_exceeded` / `spawn_failed` are not
+		// Elm tags, so the kernel's `Codec.decodeTerminalState`
+		// fail-closes with `unknown terminalState tag: <state>` and
+		// the wake is SUPPRESSED (RED reproduced at the compiled
+		// kernel). Map through the single exhaustive adapter
+		// instead. The ORIGINAL producer state stays on the terminal
+		// receipt and in the wake formatter, so exact terminal facts
+		// are conserved.
+		//
+		// A nonterminal or unknown producer state is NOT a terminal
+		// fact: reject it on the classified-failure path so the
+		// obligation stays drainable through Path B
+		// (`command_status`) rather than being decoded into a
+		// suppressed wake.
+		const terminalMapping = mapCommandJobStateToElmTerminalState(input.terminalState)
+		if (!terminalMapping.ok) {
+			this.notificationMarkers.set(input.jobId, marker)
+			this.reservedMarkers.delete(input.jobId)
+			this.recordDecision(
+				input.jobId,
+				"no_marker",
+				`terminal_state_rejected:${terminalMapping.reason}:${terminalMapping.raw}`,
+				0,
+				0,
+			)
+			return { kind: "no_marker" }
+		}
+
 		const elmFacts = {
 			jobId: input.jobId,
-			terminalState: input.terminalState as "exited" | "failed" | "aborted" | "killed" | "containment_failed" | "unknown",
+			terminalState: terminalMapping.terminalState,
 			isContainmentFailed: input.isContainmentFailed,
 			exitCode: input.exitCode ?? null,
 			reason: input.reason,
