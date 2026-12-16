@@ -70,7 +70,11 @@ import {
 	resolveBunExecutable,
 	type TWLLocalQualificationContractSetting,
 } from "./local-qualification-selection"
-import { predicateDefinitionDigest, type TWLOperatorAuthorizedPredicateIdentity } from "./operator-authorized-verification-pack"
+import {
+	policyClosureConservedExactly,
+	predicateDefinitionDigest,
+	type TWLOperatorAuthorizedPredicateIdentity,
+} from "./operator-authorized-verification-pack"
 import type { TWLAdmittedProductExecutableObligation, TWLProductExecutableObligationSpec } from "./product-executable-obligation"
 import type { TWLTrustedVerificationCatalog, TWLTrustedVerificationCatalogEntry } from "./trusted-verification-catalog"
 
@@ -1717,6 +1721,17 @@ export type TWLProductExecutableObligationsSource =
 	 * pack describe different predicates, so neither can bind the other.
 	 */
 	| "approval_identity_mismatch"
+	/**
+	 * ACT-CLINEMM-VP-03-C1-CONTINUATION-03 (W3) — THE OPERATOR AUTHORIZED THIS
+	 * PACK, BUT THIS WORKSPACE IS NOT TRUSTED.
+	 *
+	 * A LAWFUL ABSENCE FOR EXECUTION, NOT FOR THE REQUIREMENT. No executable
+	 * obligation may be admitted (admission is what makes verification run in a
+	 * Restricted window), and no task-level contract may be declared. The
+	 * operator's REQUIREMENT stays in force, so completion is withheld rather
+	 * than being authorised by a weaker contract.
+	 */
+	| "workspace_trust_unavailable"
 
 /** The composed plural decision: the SPEC SET and its provenance travel together. */
 export interface TWLProductExecutableObligationsDecision {
@@ -1978,6 +1993,53 @@ function readApprovedIdentityPopulation(
 		}
 		byPredicate.set(key, identity)
 	}
+	// ACT-CLINEMM-VP-03-C1-CONTINUATION-03 (W1.1) — THE POPULATION MUST DESCRIBE
+	// EXACTLY THE AUTHORIZED CATALOG POPULATION.
+	//
+	// A population that is merely SUFFICIENT for the members the selection
+	// happened to name is not an approval of the pack: an UNKNOWN identity would
+	// travel beside the authorized ones, and a catalog identity with no approved
+	// entry would be admitted through the unpinned live-derivation path the moment
+	// the selection named it. Both are handoff defects, not legitimate subsets —
+	// the SELECTION may choose a subset, the APPROVAL may not.
+	//
+	// This is not a second approval registry: it is the same population compared
+	// with the same authorized catalog the selection is read over. Three facts are
+	// required, in the fail-closed order:
+	//   1. every approved identity is carried by the authorized catalog;
+	//   2. every authorized catalog identity carries an approved identity;
+	//   3. each approved identity agrees with the authorized definition it names.
+	const authorizedIdentities = input.catalog.identities
+	for (const key of byPredicate.keys()) {
+		if (authorizedIdentities.includes(key)) continue
+		return {
+			kind: "refused",
+			source: "approval_identity_unusable",
+			detail: `the operator-approved predicate identities name "${key}", which the authorized catalog does not declare, so the approval population describes a different pack`,
+		}
+	}
+	for (const checkId of authorizedIdentities) {
+		if (byPredicate.has(checkId)) continue
+		return {
+			kind: "refused",
+			source: "approval_identity_missing",
+			detail: `the operator-approved predicate identities carry no entry for the authorized predicate "${checkId}", so the approval population does not describe the authorized pack completely`,
+		}
+	}
+	for (const [checkId, identity] of byPredicate) {
+		const catalogEntry = input.catalog.entryFor(checkId)
+		if (catalogEntry === undefined) {
+			return {
+				kind: "refused",
+				source: "approval_identity_mismatch",
+				detail: `the approved predicate "${checkId}" has no authorized definition in this catalog, so there is nothing for the approval to bind`,
+			}
+		}
+		const binding = bindApprovedIdentity(identity, checkId, catalogEntry, catalogEntry)
+		if (binding.kind === "refused") {
+			return { kind: "refused", source: binding.source, detail: binding.detail }
+		}
+	}
 	return { kind: "supplied", byPredicate }
 }
 
@@ -2033,10 +2095,10 @@ function bindApprovedIdentity(
 	}
 	const approvedClosure = approved.verificationPolicyFiles.map((file) => file.relativePath.replace(/\\/g, "/"))
 	const authorizedClosure = entry.verificationPolicyFiles.map((file) => file.replace(/\\/g, "/"))
-	if (
-		approvedClosure.length !== authorizedClosure.length ||
-		approvedClosure.some((file) => !authorizedClosure.includes(file))
-	) {
+	// ACT-CLINEMM-VP-03-C1-CONTINUATION-03 (W1.2) — THE SAME CONSERVATION RULE THE
+	// RESOLVER USES. Capacity and membership alone let a closure that lost a
+	// required member and gained a duplicate pass, so the duplicate is decided too.
+	if (!policyClosureConservedExactly(approved.verificationPolicyFiles, entry.verificationPolicyFiles)) {
 		return {
 			kind: "refused",
 			source: "approval_identity_mismatch",

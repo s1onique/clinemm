@@ -40,7 +40,10 @@ import {
 	type TWLAuthorizedOracleIdentity,
 	type TWLLocalAssuranceRequirement,
 } from "./local-working-copy-qualification"
-import type { TWLOperatorAuthorizedPredicateIdentity } from "./operator-authorized-verification-pack"
+import {
+	policyClosureConservedExactly,
+	type TWLOperatorAuthorizedPredicateIdentity,
+} from "./operator-authorized-verification-pack"
 import {
 	composeTrustedVerificationCatalog,
 	TWL_RESERVED_SELECTION_IDENTITIES,
@@ -703,10 +706,13 @@ function declareContract(
 				digest: file.digest,
 			}))
 			const declaredClosure = entry.verificationPolicyFiles.map((file) => file.replace(/\\/g, "/"))
-			if (
-				approvedClosure.length !== declaredClosure.length ||
-				approvedClosure.some((file) => !declaredClosure.includes(file.relativePath))
-			) {
+			// ACT-CLINEMM-VP-03-C1-CONTINUATION-03 (W1.2) — THE SINGULAR TASK-LEVEL
+			// DECLARATION USES THE SAME CONSERVATION RULE as the resolver and the
+			// plural obligation composition. Capacity and membership alone let an
+			// approved closure that lost a required member and gained a duplicate
+			// declare this contract, which is exactly the weaker proposition
+			// carrying the authorized one's name.
+			if (!policyClosureConservedExactly(approvedIdentity.verificationPolicyFiles, entry.verificationPolicyFiles)) {
 				return undefined
 			}
 			const closure: TWLAuthorizedOracleIdentity[] = []

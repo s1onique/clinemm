@@ -87,7 +87,7 @@ import {
 	observeRoundcCaptureIdentity,
 } from "./roundc-latency-trace-runtime"
 import { subscribeRuntimeEventsThroughProxy } from "./runtime-events-proxy"
-import { resolveActiveWorkspaceRootsForSandbox } from "./sandbox-policy"
+import { resolveActiveWorkspaceRootsForSandbox, resolveCompleteWorkspaceRootPopulation } from "./sandbox-policy"
 import type { SdkForegroundCommandCoordinator } from "./sdk-foreground-command-coordinator"
 import type { SdkSessionHost } from "./session-host"
 // ACT-CLINEMM-DETERMINISTIC-EXECUTION-VERIFICATION-04-C1-A1 (DEV-04-C1-A1, W2) —
@@ -118,6 +118,7 @@ import {
 import {
 	assertProductExecutableObligationsProvisioning,
 	resolveProductExecutableObligationsActivation,
+	type TWLProductExecutableObligationsDecision,
 } from "./task-work-ledger/product-executable-obligation-selection"
 import { createRuntimeObservationAuthority } from "./task-work-ledger/runtime-evidence-authority"
 import { attachTaskWorkLedgerForStartedSession } from "./task-work-ledger/session-host"
@@ -328,6 +329,23 @@ export interface VscodeSessionHostOptions {
 	 * `backgroundNotifyCoordinator` / `resolveActiveOwner`).
 	 */
 	recordLaunchedBackgroundJob?: (jobId: string) => void
+	/**
+	 * ACT-CLINEMM-VP-03-C1-CONTINUATION-03 (W3) — THE HOST-ESTABLISHED WORKSPACE
+	 * TRUST STATE of this activation.
+	 *
+	 * Verification executes CODE, so an operator-authorized alternate pack is
+	 * reachable only when the HOST establishes that this window may execute
+	 * verification at all. An absent, throwing or `undefined` answer is NOT
+	 * assumed: it is treated exactly like an untrusted workspace, so the absence
+	 * of a trust decision can never authorize execution.
+	 *
+	 * It is an INJECTED READ, not a new authority: the host already owns
+	 * `vscode.workspace.isTrusted`, and this option is how that incumbent fact
+	 * reaches the session-start composition. The built-in ClineMM composition is
+	 * deliberately NOT gated by it, because that is the incumbent behaviour this
+	 * ACT must conserve.
+	 */
+	resolveWorkspaceTrust?: () => boolean | undefined
 }
 
 /**
@@ -633,31 +651,93 @@ export class VscodeSessionHost implements SdkSessionHost {
 				// that cannot be admitted is an explicit non-success: silently falling
 				// back to the built-in catalog would treat a REJECTED authorization as
 				// if the operator had never acted.
-				const workspaceRootsForExecutableObligations = inputWithRemoteConfig.config.cwd
-					? [inputWithRemoteConfig.config.cwd]
-					: undefined
+				// ACT-CLINEMM-VP-03-C1-CONTINUATION-03 (W2.1) — TWO ROOT POPULATIONS,
+				// TWO DIFFERENT QUESTIONS.
+				//
+				// THE DEFECT. The predecessor passed `[config.cwd]` as though it were
+				// the whole workspace population. That one array then answered two
+				// unrelated questions:
+				//
+				//   WORKSPACE_SECURITY_ROOTS  — which folders are repository content,
+				//                               i.e. the containment boundary an
+				//                               operator store must be OUTSIDE of.
+				//   VERIFICATION_SUBJECT_ROOT — which repository's predicates are
+				//                               authorized, hashed and executed.
+				//
+				// With one root in a two-folder window, an authorization store
+				// committed in the OTHER folder was treated as operator-owned, and an
+				// authorization scoped to that other folder could be read while this
+				// session executed in a repository the operator never approved.
+				//
+				// THEY ARE NOT INTERCHANGEABLE, AND THE SUBJECT IS NOT WIDENED: the
+				// security population answers CONTAINMENT ONLY, while applicability,
+				// oracle hashing, policy hashing and the execution cwd stay bound to the
+				// SUBJECT root. The population comes from the incumbent workspace-root
+				// authority (`resolveCompleteWorkspaceRootPopulation` over
+				// `HostProvider.workspace.getWorkspacePaths`), not a second registry.
+				const verificationSubjectRoot = inputWithRemoteConfig.config.cwd
+				const verificationSubjectRoots = verificationSubjectRoot ? [verificationSubjectRoot] : undefined
+				const completeWorkspaceRoots = await resolveCompleteWorkspaceRootPopulation()
+				// An unresolvable host is NOT an empty workspace: fall back to the
+				// subject so containment is still decided against something real.
+				const workspaceSecurityRoots =
+					completeWorkspaceRoots.length > 0 ? completeWorkspaceRoots : verificationSubjectRoots
+				// ACT-CLINEMM-VP-03-C1-CONTINUATION-03 (W3) — OPERATOR AUTHORIZATION IS
+				// NECESSARY BUT INSUFFICIENT IN A RESTRICTED WORKSPACE.
+				//
+				// Verification executes CODE, and the incumbent trust contract decides
+				// whether this window may do that at all. The ALTERNATE pack authority
+				// this caller introduces is therefore reachable ONLY when the host has
+				// ESTABLISHED trust. An unresolved trust answer is never assumed: it is
+				// treated exactly like an untrusted workspace, so absence of an answer
+				// can never authorize execution.
+				//
+				// The BUILT-IN composition below is deliberately NOT gated: it is the
+				// incumbent behaviour this ACT must conserve (W5), and this gate exists
+				// to stop an EXTERNAL authorization from widening it.
+				const workspaceTrusted = options.resolveWorkspaceTrust?.() === true
 				const operatorAuthorizedPack = resolveOperatorAuthorizedVerificationPack({
-					workspaceRoots: workspaceRootsForExecutableObligations,
+					workspaceRoots: verificationSubjectRoots,
+					securityRoots: workspaceSecurityRoots,
 				})
 				assertOperatorAuthorizedPackProvisioning(operatorAuthorizedPack)
-				const executableObligationsActivation = resolveProductExecutableObligationsActivation({
-					workspaceRoots: workspaceRootsForExecutableObligations,
-					...(operatorAuthorizedPack.kind === "authorized" ? { catalog: operatorAuthorizedPack.catalog } : {}),
-					// ACT-CLINEMM-VP-03-C1 CONTINUATION-02 (Q3) — THE APPROVED
-					// IDENTITIES TRAVEL WITH THE CATALOG.
-					//
-					// The resolver established the operator's approval of the
-					// definition digests, the oracle bytes and the complete policy
-					// closure. Passing only `catalog` discarded them at the
-					// handoff, so admission re-hashed the LIVE working copy and an
-					// oracle edited after approval was authorized under its own new
-					// digest. The same population now reaches the specification and
-					// the admission decision, which compares current bytes with the
-					// APPROVED bytes and refuses a mismatch.
-					...(operatorAuthorizedPack.kind === "authorized"
-						? { approvedPredicateIdentities: operatorAuthorizedPack.predicateIdentities }
-						: {}),
-				})
+				// A pack the operator AUTHORIZED but the trust contract forbids EXECUTING.
+				//
+				// The authorization is read (a read is not an execution), so the session
+				// knows the operator required verification. What it must not do is ADMIT
+				// the executable obligations, because admission is what makes verification
+				// run — and it must not silently downgrade the qualification contract
+				// either, or an untrusted window would authorise qualified completion with
+				// no verification at all (the weaker contract W4.4 forbids). The truthful
+				// composition is therefore: NO admitted obligations, the operator's
+				// REQUIREMENT still committed, and no task-level contract. Completion is
+				// then unqualified, and every non-executing capability is preserved.
+				const alternatePackAuthorized = operatorAuthorizedPack.kind === "authorized"
+				const executionProhibitedByTrust = alternatePackAuthorized && !workspaceTrusted
+				const executableObligationsActivation: TWLProductExecutableObligationsDecision = executionProhibitedByTrust
+					? {
+							specs: [],
+							source: "workspace_trust_unavailable",
+							detail: "the operator authorized this verification pack, but this workspace is not trusted, so no executable obligation may be admitted and no task-level contract may be declared",
+						}
+					: resolveProductExecutableObligationsActivation({
+							workspaceRoots: verificationSubjectRoots,
+							...(operatorAuthorizedPack.kind === "authorized" ? { catalog: operatorAuthorizedPack.catalog } : {}),
+							// ACT-CLINEMM-VP-03-C1 CONTINUATION-02 (Q3) — THE APPROVED
+							// IDENTITIES TRAVEL WITH THE CATALOG.
+							//
+							// The resolver established the operator's approval of the
+							// definition digests, the oracle bytes and the complete policy
+							// closure. Passing only `catalog` discarded them at the
+							// handoff, so admission re-hashed the LIVE working copy and an
+							// oracle edited after approval was authorized under its own new
+							// digest. The same population now reaches the specification and
+							// the admission decision, which compares current bytes with the
+							// APPROVED bytes and refuses a mismatch.
+							...(operatorAuthorizedPack.kind === "authorized"
+								? { approvedPredicateIdentities: operatorAuthorizedPack.predicateIdentities }
+								: {}),
+						})
 				// THE TASK-LEVEL REQUIREMENT OF AN ALTERNATE AUTHORIZED PACK.
 				//
 				// The built-in composition decides ITS requirement over the ClineMM
@@ -694,8 +774,30 @@ export class VscodeSessionHost implements SdkSessionHost {
 				// incumbent contract (an injected independent catalog) can supply one
 				// here, and it is still the incumbent contract shape declared by the
 				// incumbent declaration over host-authorized catalog data.
-				const composedLocalQualificationContract =
-					localQualificationActivation.contract ?? executableObligationsActivation.localQualificationContract
+				// ACT-CLINEMM-VP-03-C1-CONTINUATION-03 (W4.5) — AN ALTERNATE AUTHORIZED
+				// PACK MUST NOT INHERIT THE BUILT-IN SINGULAR CONTRACT.
+
+				// THE DEFECT. The legacy precedence below prefers
+				// `localQualificationActivation.contract` — which the BUILT-IN
+				// composition derives from the ClineMM closed catalog over the same
+				// working copy. For an ordinary ClineMM repository that is exactly
+				// right. For a session whose MANDATORY SET came from an operator's
+				// alternate pack it is a MISMATCH: the completion gate would execute a
+				// ClineMM check that is not in the mandatory set (and, in a repository
+				// that carries both, could satisfy task qualification with unrelated
+				// work).
+				//
+				// THE RULE. The singular contract must describe the SAME authorized
+				// activation as the mandatory set. So:
+				//   - an ALTERNATE authorized pack supplies its OWN contract, and the
+				//     built-in one is never inherited (`undefined` when the alternate
+				//     composition could not declare one — which leaves completion
+				//     unqualified, the truthful outcome, rather than qualified by an
+				//     unrelated check);
+				//   - every other caller keeps the incumbent precedence EXACTLY.
+				const composedLocalQualificationContract = alternatePackAuthorized
+					? executableObligationsActivation.localQualificationContract
+					: (localQualificationActivation.contract ?? executableObligationsActivation.localQualificationContract)
 				await attachTaskWorkLedgerForStartedSession({
 					sessionId: sessionIdForMcp,
 					objective: inputWithRemoteConfig.prompt ?? null,

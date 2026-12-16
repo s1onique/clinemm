@@ -568,6 +568,37 @@ export async function resolveActiveWorkspaceRootsForSandbox(): Promise<readonly 
 }
 
 /**
+ * ACT-CLINEMM-VP-03-C1-CONTINUATION-03 (W2.1) — THE COMPLETE WORKSPACE ROOT
+ * POPULATION OF THIS ACTIVATION.
+ *
+ * WHY THIS IS A SEPARATE READ FROM `resolveActiveWorkspaceRootsForSandbox()`.
+ * The sandbox read answers "which roots may a child WRITE", so it deliberately
+ * drops `$HOME`, `$HOME`'s parent and `/`. A CONTAINMENT question cannot use that
+ * answer: dropping a root from the security population would silently declare a
+ * workspace-contained authorization store to be outside every workspace. The
+ * security boundary must see EVERY root the editor has open.
+ *
+ * It is the SAME incumbent authority (`HostProvider.workspace.getWorkspacePaths`)
+ * — not a second workspace registry — and it deliberately applies no filtering.
+ * An unresolvable host yields `[]`, and the caller then falls back to its
+ * subject-derived population, so no containment decision is ever skipped.
+ */
+export async function resolveCompleteWorkspaceRootPopulation(): Promise<readonly string[]> {
+	try {
+		const mod = await import("@/hosts/host-provider")
+		if (typeof mod.HostProvider?.isInitialized === "function" && !mod.HostProvider.isInitialized()) {
+			return []
+		}
+		const workspaceClient = mod.HostProvider?.workspace
+		if (!workspaceClient) return []
+		const { paths } = await workspaceClient.getWorkspacePaths({})
+		return (paths ?? []).filter((candidate): candidate is string => typeof candidate === "string")
+	} catch {
+		return []
+	}
+}
+
+/**
  * ACT-CLINEMM-SAFE-YOLO-SENSITIVE-READ-CONFINEMENT01
  * ACT-CLINEMM-SAFE-YOLO-SENSITIVE-READ-CONFINEMENT01-CORRECTION01
  *

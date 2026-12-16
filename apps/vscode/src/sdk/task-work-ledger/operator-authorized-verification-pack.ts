@@ -303,6 +303,38 @@ export function predicateDefinitionDigest(entry: TWLTrustedVerificationCatalogEn
 }
 
 /**
+ * ACT-CLINEMM-VP-03-C1-CONTINUATION-03 (W1.2) — THE ONE POLICY-CLOSURE
+ * CONSERVATION RULE.
+ *
+ * THE DEFECT THIS CLOSES. Three boundaries compare an approved policy closure
+ * with the authorized one — this resolver, the plural obligation composition and
+ * the singular task-level declaration. The resolver has always rejected a
+ * duplicated member, but the two DOWNSTREAM boundaries compared only LENGTH and
+ * MEMBERSHIP, so an approval pinning `[a, a]` satisfied a definition declaring
+ * `[a, b]`: the same length, and every pinned member is a member of the
+ * authorized set. A closure that has lost a required member and gained a
+ * duplicate is not that closure, so it must never be conserved.
+ *
+ * ONE RULE, THREE CALLERS. Exact multiset equality, decided component-wise:
+ * equal cardinality, no duplicated member on EITHER side, and every pinned
+ * member present in the authorized set. Reusing the single rule is what stops
+ * the boundaries from drifting apart again.
+ */
+export function policyClosureConservedExactly(
+	approved: readonly { readonly relativePath: string }[],
+	authorized: readonly string[],
+): boolean {
+	const approvedPaths = approved.map((file) => file.relativePath.replace(/\\/g, "/"))
+	const authorizedPaths = authorized.map((file) => file.replace(/\\/g, "/"))
+	if (approvedPaths.length !== authorizedPaths.length) return false
+	// A duplicate makes the closure identity ambiguous on EITHER side: two
+	// different closures would then satisfy the same expectation.
+	if (new Set(approvedPaths).size !== approvedPaths.length) return false
+	if (new Set(authorizedPaths).size !== authorizedPaths.length) return false
+	return approvedPaths.every((file) => authorizedPaths.includes(file))
+}
+
+/**
  * The live identity of one authorized file, read from the ACTUAL working copy.
  *
  * `null` is a refusal, never an empty identity: an inaccessible file is not an
@@ -325,8 +357,30 @@ function liveFileDigest(workspaceRoot: string, relativePath: string): string | n
 
 /** The trusted host inputs of one authorization resolution. */
 export interface TWLOperatorAuthorizedPackInput {
-	/** The ACTUAL workspace roots of this activation. */
+	/**
+	 * The VERIFICATION SUBJECT roots of this activation — the engineering subject
+	 * whose predicates are authorized and executed.
+	 *
+	 * ACT-CLINEMM-VP-03-C1-CONTINUATION-03 (W2.1): this is the population the
+	 * authorization SCOPE is matched against and the root the oracle and policy
+	 * bytes are hashed beneath. It is deliberately NOT the whole workspace
+	 * population: applicability, hashing and execution must all name the SAME
+	 * repository, so a second workspace folder can never become the subject of an
+	 * authorization that was written for the first.
+	 */
 	readonly workspaceRoots?: readonly string[] | undefined
+	/**
+	 * ACT-CLINEMM-VP-03-C1-CONTINUATION-03 (W2.1) — THE COMPLETE WORKSPACE
+	 * SECURITY-ROOT POPULATION OF THIS ACTIVATION.
+	 *
+	 * Containment of the operator store is a different question from subject
+	 * identity. A store inside ANY open workspace folder is repository content,
+	 * so it cannot confer trust — even when that folder is not the folder being
+	 * verified. When supplied, this population (and only this population) decides
+	 * containment; when omitted, `workspaceRoots` is used, which is exactly the
+	 * predecessor behaviour for every caller that has one population.
+	 */
+	readonly securityRoots?: readonly string[] | undefined
 	/** The environment to read; `process.env` when omitted. */
 	readonly env?: NodeJS.ProcessEnv | undefined
 }
@@ -405,6 +459,16 @@ export function resolveOperatorAuthorizedVerificationPack(
 ): TWLOperatorAuthorizedPackResolution {
 	const env = input.env ?? process.env
 	const roots = normalizedRoots(input.workspaceRoots)
+	// ACT-CLINEMM-VP-03-C1-CONTINUATION-03 (W2.1) — CONTAINMENT IS DECIDED OVER THE
+	// COMPLETE WORKSPACE POPULATION, subject identity over the SUBJECT roots.
+	//
+	// A store inside ANY open workspace folder is repository content: an editor
+	// window with two folders makes a `.cline/` directory in the SECOND folder just
+	// as model-writable as one in the first. Deciding containment over the subject
+	// alone therefore authorized a workspace-contained store whenever it happened
+	// to live beside — rather than inside — the folder being verified.
+	const containmentRoots =
+		input.securityRoots === undefined ? roots : [...new Set([...roots, ...normalizedRoots(input.securityRoots)])]
 	// ACT-CLINEMM-VP-03-C1 (W2) — A RELATIVE CONFIGURED STORE IS REFUSED.
 	//
 	// `path.resolve` would silently anchor a relative value to the process working
@@ -422,7 +486,7 @@ export function resolveOperatorAuthorizedVerificationPack(
 	// 1. A trust decision that lives INSIDE the workspace is not a trust decision.
 	// A workspace-relative setting, a committed `.vscode/` entry or a model-written
 	// file therefore cannot grant anything: it is refused before it is read.
-	if (isInsideAnyRoot(storePath, roots)) {
+	if (isInsideAnyRoot(storePath, containmentRoots)) {
 		return refusedResolution(
 			"store_inside_workspace",
 			`the operator authorization store "${storePath}" resolves inside a workspace root, so it cannot confer trust`,
@@ -622,16 +686,17 @@ function resolveAuthorizedEntry(
 		// because a duplicate makes the closure identity ambiguous.
 		const authorizedClosure = [...catalogEntry.verificationPolicyFiles]
 		const pinnedClosure = identity.verificationPolicyFiles.map((file) => file.relativePath)
-		if (new Set(pinnedClosure).size !== pinnedClosure.length) {
-			return refusedResolution(
-				"policy_closure_mismatch",
-				`the authorization for "${identity.predicateId}" pins the same policy-closure file more than once`,
-			)
-		}
-		if (
-			pinnedClosure.length !== authorizedClosure.length ||
-			pinnedClosure.some((file) => !authorizedClosure.includes(file))
-		) {
+		// ACT-CLINEMM-VP-03-C1-CONTINUATION-03 (W1.2) — THE SAME RULE THE
+		// DOWNSTREAM BOUNDARIES NOW USE. Capacity, duplication on either side and
+		// exact membership are one decision, so a closure cannot satisfy the
+		// expectation because its length and membership happened to agree.
+		if (!policyClosureConservedExactly(identity.verificationPolicyFiles, authorizedClosure)) {
+			if (new Set(pinnedClosure).size !== pinnedClosure.length) {
+				return refusedResolution(
+					"policy_closure_mismatch",
+					`the authorization for "${identity.predicateId}" pins the same policy-closure file more than once`,
+				)
+			}
 			return refusedResolution(
 				"policy_closure_mismatch",
 				`the authorization for "${identity.predicateId}" pins the policy closure [${pinnedClosure.join(", ")}] but the authorized definition declares [${authorizedClosure.join(", ")}]`,

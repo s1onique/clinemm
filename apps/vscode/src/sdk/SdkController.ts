@@ -448,6 +448,32 @@ interface CloudTarget {
  */
 let sdkControllerParserHelper: MvdanShHelper | null = null
 
+/**
+ * ACT-CLINEMM-VP-03-C1-CONTINUATION-03 (W3) — THE EDITOR'S OWN WORKSPACE TRUST
+ * DECISION, read for the session-start composition.
+ *
+ * This is NOT a new trust authority. `vscode.workspace.isTrusted` is the fact the
+ * editor already governs through Workspace Trust, and the session-start
+ * composition needs it to decide whether an operator-authorized verification pack
+ * may EXECUTE at all. It is a lazy read, exactly like `resolveExtensionRoot`
+ * below, so module-level evaluation does not require the `vscode` module.
+ *
+ * `undefined` is the honest answer when the fact cannot be observed (the module
+ * is unavailable, or the editor does not expose it). The consumer treats
+ * `undefined` exactly like an UNTRUSTED workspace: absence of a trust decision
+ * never authorizes execution.
+ */
+export function resolveEditorWorkspaceTrust(): boolean | undefined {
+	try {
+		// eslint-disable-next-line @typescript-eslint/no-require-imports
+		const vscode = require("vscode") as typeof import("vscode")
+		const trusted = vscode?.workspace?.isTrusted
+		return typeof trusted === "boolean" ? trusted : undefined
+	} catch {
+		return undefined
+	}
+}
+
 function resolveExtensionRoot(): string | undefined {
 	try {
 		// Lazy-require `vscode` so module-level evaluation does not
@@ -4532,6 +4558,17 @@ export class Controller {
 			currentEpoch: () => this.messageTranslatorState.getMinter().epoch,
 			beforeStartSession: () => this.ensureRemoteConfigForSessionStart(),
 			getRemoteConfigIntegration: () => this.remoteConfigCoreIntegration,
+			// ACT-CLINEMM-VP-03-C1-CONTINUATION-03 (W3) — THE INCUMBENT TRUST FACT,
+			// HANDED TO THE SESSION-START COMPOSITION.
+			//
+			// `vscode.workspace.isTrusted` is the editor's own Workspace Trust
+			// decision. Nothing here creates a trust authority; it is the SAME fact
+			// the editor already governs, read lazily (the SDK adapter must not
+			// depend on the `vscode` module at compile time). An unresolved or
+			// throwing read yields `undefined`, which the session-start composition
+			// treats exactly like an UNTRUSTED workspace — absence of an answer never
+			// authorizes executing an operator-authorized verification pack.
+			resolveWorkspaceTrust: () => resolveEditorWorkspaceTrust(),
 			safeYoloCapabilitySource: () => ({
 				network: this.stateManager.getGlobalSettingsKey("clinemmSafeYoloAllowNetwork"),
 				sshAgent: this.stateManager.getGlobalSettingsKey("clinemmSafeYoloAllowSshAgent"),
