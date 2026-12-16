@@ -3756,9 +3756,29 @@ export function sdkMessagesToClineMessages(
 			}
 			return false
 		}
-		// LEGACY scope: only a history that carries NO modern provenance record has
-		// a qualified legacy episode identity to compare against.
+		// LEGACY scope: only a history that carries NO modern authority evidence at
+		// all has a qualified legacy episode identity to compare against.
 		if (modernProvenanceByIdentity.size > 0) return false
+		// ACT-CLINEMM-EAC-09 (§W0) — the residual legacy fallback.
+		//
+		// An EMPTY map of DECODED per-proposal records does NOT establish a purely
+		// legacy transcript (this is the pre-repair guard's assumption). The same
+		// empty map also describes:
+		//   - a modern activation boundary whose proposal records are MISSING
+		//     (an individual persistence write failed);
+		//   - a history carrying only UNDECODABLE modern records;
+		//   - an interrupted modern persistence pass.
+		// In each case the host OWNS completion authority for this session, so a
+		// recordless proposal's authority is UNKNOWN — and unknown carries no
+		// lifecycle relationship. It must keep its original report and its truthful
+		// non-authoritative presentation instead of inheriting a legacy
+		// "superseded" stamp from positional (different-vocabulary) inference.
+		//
+		// Both markers below are durable, host-written evidence of the modern era;
+		// neither can widen authority (this function only ever WITHHOLDS the
+		// supersession claim), and the incumbent execution-authority
+		// classification in `isCompletionToolHeld` is untouched.
+		if (modernActivationIndex !== undefined || malformedModernProvenanceIndices.length > 0) return false
 		const ownIndex = toolResultSourceIndex.get(excludeId)
 		if (ownIndex === undefined) return false
 		const ownEpisode = legacyEpisodeOf(ownIndex)

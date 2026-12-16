@@ -435,3 +435,175 @@ describe("EAC-08-C1 · C01 — episode-scoped historical presentation", () => {
 		expect(b.authoritative).toBe(true)
 	})
 })
+
+/**
+ * ACT-CLINEMM-EAC-09-COMBINED-OPERATOR-DOGFOOD-QUALIFICATION-01 · W0
+ *
+ * THE RESIDUAL LEGACY-FALLBACK CONCERN (source-derived; no live defect claimed).
+ *
+ * The supersession classifier's LEGACY branch is guarded by
+ *
+ *     if (modernProvenanceByIdentity.size > 0) return false
+ *
+ * i.e. "no DECODED per-proposal modern record exists, therefore this is a purely
+ * legacy transcript". An empty decoded map does not establish that. It may also
+ * mean a modern activation boundary followed by a MISSING proposal record, or
+ * undecodable modern records only, or an interrupted modern persistence pass.
+ * In those histories the legacy positional episode identity is a DIFFERENT
+ * vocabulary from the modern one, so a recordless proposal could be labelled
+ * "superseded" by a commitment the durable evidence never established.
+ *
+ * L01..L05 discriminate exactly that. L01 and L02 differ ONLY in the genuine
+ * user-turn partition: L01 can be satisfied by the episode partition alone, so
+ * L02 is the witness that isolates the fallback condition. L04 and L05 are the
+ * positive controls: the legitimate same-episode supersession must be conserved
+ * in both the legacy and the modern vocabulary.
+ *
+ * EVIDENCE LEVEL: REAL_PRODUCTION_SEAM (controlled historical reader fixtures),
+ * not live incidents.
+ */
+describe("EAC-09 · W0 — residual legacy-fallback entry discriminator", () => {
+	/**
+	 * FIXTURE VALIDITY: the population of DECODABLE per-proposal modern records.
+	 * Structural, so a "malformed only" fixture is proven to carry no valid
+	 * record before its absence is interpreted as a legacy history.
+	 */
+	const decodedProvenanceRecords = (t: Transcript): TranscriptMessage[] =>
+		t.filter((m) => {
+			if (m.metadata?.kind !== "completion_authority_provenance") return false
+			const payload = m.metadata?.completionAuthorityProvenance as { episodeEpoch?: unknown } | undefined
+			return payload !== undefined && payload.episodeEpoch !== undefined
+		})
+
+	it("L01: legacy commitment + modern activation + recordless proposal in a LATER episode → no supersession", () => {
+		const t: Transcript = []
+		userTurn(t, "episode one request")
+		proposal(t, "tc_a", REPORT_A)
+		// The modern era opens AFTER A's durable result, so A is pre-activation and
+		// keeps the incumbent qualified legacy classification.
+		provenanceHistory(t)
+		// A genuine user turn partitions B into its own episode.
+		userTurn(t, "episode two request")
+		// B is a MODERN proposal whose per-proposal record is MISSING.
+		proposal(t, "tc_b", REPORT_B)
+
+		expect(decodedProvenanceRecords(t)).toHaveLength(0)
+
+		const rows = read(t)
+		const a = facts(rows, REPORT_A)
+		const b = facts(rows, REPORT_B)
+		emit("L01", { a, b })
+
+		// The rows must exist before an absent marker is read as `false`.
+		expect(rowForText(rows, REPORT_A)).toBeDefined()
+		expect(rowForText(rows, REPORT_B)).toBeDefined()
+
+		expect(a.authoritative).toBe(true)
+		expect(a.superseded).toBe(false)
+		expect(b.authoritative).toBe(false)
+		expect(b.superseded).toBe(false)
+	})
+
+	it("L02 (DISCRIMINATOR): same history WITHOUT a user-turn partition → no invented supersession", () => {
+		const t: Transcript = []
+		userTurn(t, "the modern era request")
+		proposal(t, "tc_a", REPORT_A)
+		provenanceHistory(t)
+		// No genuine user turn here: nothing but the fallback condition stands
+		// between A and B, so this witness isolates it.
+		proposal(t, "tc_b", REPORT_B)
+
+		expect(decodedProvenanceRecords(t)).toHaveLength(0)
+
+		const rows = read(t)
+		const a = facts(rows, REPORT_A)
+		const b = facts(rows, REPORT_B)
+		emit("L02", { a, b })
+
+		expect(rowForText(rows, REPORT_A)).toBeDefined()
+		expect(rowForText(rows, REPORT_B)).toBeDefined()
+
+		expect(a.authoritative).toBe(true)
+		expect(a.superseded).toBe(false)
+		expect(b.authoritative).toBe(false)
+		// B's authority is UNKNOWN (missing modern provenance). Unknown is not a
+		// lifecycle relationship, so it cannot be reported as superseded.
+		expect(b.superseded).toBe(false)
+	})
+
+	it("L03 (DISCRIMINATOR): malformed modern record only → no positive authority, no invented supersession", () => {
+		const t: Transcript = []
+		userTurn(t, "the modern era request")
+		proposal(t, "tc_a", REPORT_A)
+		// An undecodable record: the host-ownership trust boundary is present, the
+		// payload cannot name a proposal. It may only WITHHOLD A.
+		malformedProvenance(t, "tc_a")
+		// B carries no authority fact at all — yet the legacy default would read it
+		// as a qualified commitment and label A "superseded".
+		proposal(t, "tc_b", REPORT_B)
+
+		expect(decodedProvenanceRecords(t)).toHaveLength(0)
+
+		const rows = read(t)
+		const a = facts(rows, REPORT_A)
+		const b = facts(rows, REPORT_B)
+		emit("L03", { a, b })
+
+		expect(rowForText(rows, REPORT_A)).toBeDefined()
+		expect(rowForText(rows, REPORT_B)).toBeDefined()
+
+		expect(a.authoritative).toBe(false)
+		expect(a.superseded).toBe(false)
+		// Report content is never deleted, whether or not supersession is claimed.
+		expect(rowForText(rows, REPORT_A)?.text).toBe(REPORT_A)
+	})
+
+	it("L04 (POSITIVE CONTROL): pure legacy hold + same-episode commitment → supersession conserved", () => {
+		const t: Transcript = []
+		userTurn(t, "single legacy episode request")
+		proposal(t, "tc_a", REPORT_A)
+		legacyHold(t)
+		proposal(t, "tc_b", REPORT_B)
+
+		expect(decodedProvenanceRecords(t)).toHaveLength(0)
+
+		const rows = read(t)
+		const a = facts(rows, REPORT_A)
+		const b = facts(rows, REPORT_B)
+		emit("L04", { a, b })
+
+		expect(rowForText(rows, REPORT_A)).toBeDefined()
+		expect(rowForText(rows, REPORT_B)).toBeDefined()
+
+		expect(a.authoritative).toBe(false)
+		expect(a.superseded).toBe(true)
+		expect(b.authoritative).toBe(true)
+		expect(b.superseded).toBe(false)
+		expect(rowForText(rows, REPORT_A)?.text).toBe(REPORT_A)
+	})
+
+	it("L05 (POSITIVE CONTROL): known modern hold + same-episode commit → supersession conserved", () => {
+		const t: Transcript = []
+		userTurn(t, "single modern episode request")
+		proposal(t, "tc_a", REPORT_A)
+		provenance(t, "tc_a", 1, "held")
+		proposal(t, "tc_b", REPORT_B)
+		provenance(t, "tc_b", 1, "committed")
+
+		expect(decodedProvenanceRecords(t)).toHaveLength(2)
+
+		const rows = read(t)
+		const a = facts(rows, REPORT_A)
+		const b = facts(rows, REPORT_B)
+		emit("L05", { a, b })
+
+		expect(rowForText(rows, REPORT_A)).toBeDefined()
+		expect(rowForText(rows, REPORT_B)).toBeDefined()
+
+		expect(a.authoritative).toBe(false)
+		expect(a.superseded).toBe(true)
+		expect(b.authoritative).toBe(true)
+		expect(b.superseded).toBe(false)
+		expect(rowForText(rows, REPORT_A)?.text).toBe(REPORT_A)
+	})
+})
