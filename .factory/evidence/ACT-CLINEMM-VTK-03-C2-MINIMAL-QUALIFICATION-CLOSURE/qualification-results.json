@@ -1,0 +1,125 @@
+{
+  "actId": "ACT-CLINEMM-VTK-03-C2-MINIMAL-QUALIFICATION-CLOSURE",
+  "epicId": "EPIC-CLINEMM-FORMAL-VERIFICATION-01",
+  "terminalDisposition": "VTK_CORE_V3_AUTHORIZED_COMPOSITION_PARTIAL",
+  "identities": {
+    "entryHead": "c924fea3392637d57be882decf21297649077bf8",
+    "subjectHead": "0c65266c139a81b1f58655fbbbc4f938fecbacfd",
+    "subjectTree": "e34c5638a973a0326973f655a691774f03ce81f8"
+  },
+  "regressionSuite": {
+    "path": "tools/formal-verification/gate/vtk-qualify.test.ts",
+    "pass": 15,
+    "fail": 0,
+    "expects": 33,
+    "redsReproduced": ["RED01", "RED02", "RED03", "RED04", "RED05", "RED06"]
+  },
+  "runs": [
+    {
+      "run": 1,
+      "mode": "--adversarial",
+      "exit": 0,
+      "verdict": "PASS",
+      "passLines": 51,
+      "logSha256": "run1.log"
+    },
+    {
+      "run": 2,
+      "mode": "--adversarial",
+      "exit": 0,
+      "verdict": "PASS",
+      "passLines": 51,
+      "logSha256": "run2.log"
+    }
+  ],
+  "reproducibility": {
+    "sourceAndDeclarationIdentities": "IDENTICAL",
+    "regenerationShas": "IDENTICAL",
+    "differentialShas": "IDENTICAL",
+    "conservationCounts": "IDENTICAL",
+    "normalizationCounts": "IDENTICAL",
+    "dispositions": "IDENTICAL"
+  },
+  "declarationClosure": {
+    "renewalBudget": "58b597b71040da85",
+    "ProgressSensitiveRenewalPolicy": "fdf1daf5014300c1",
+    "classifyRenewalProgressCore": "1c6e3b7571b88254",
+    "decideRenewalCore": "990bbf229ab00ff7",
+    "RenewalDecisionFacts": "7cd9e3f2e85e7468",
+    "RenewalProgressFacts": "71bb2e4b84f852ef",
+    "TWLProgressClassification": "50bb67e29fe81024",
+    "TWLRenewalDecision": "29e546ff78be8e22"
+  },
+  "modelArtifacts": {
+    "vtk02.renewal-budget": "3f1a9271ed8f7a9c",
+    "vtk03.renewal-decision-core": "dddc5ac0f7b4bd75"
+  },
+  "differentials": {
+    "budget": { "cases": 504, "matched": 504, "sha": "2b40cbc275ff" },
+    "classifier": { "cases": 32, "matched": 32, "sha": "393aa2bcd20e" },
+    "decision": { "cases": 40, "matched": 40, "sha": "90f12252a9d8" },
+    "composition": { "cases": 256, "matched": 256, "sha": "84a5e3b02f94" }
+  },
+  "campaigns": {
+    "semantic": {
+      "expected": 14,
+      "rejections": 13,
+      "acceptances": 1,
+      "acceptanceId": "B-CTRL-OVERALLOC-V1",
+      "wrongDispositions": 0,
+      "duplicates": 0,
+      "unexpected": 0
+    },
+    "integrity": { "expected": 11, "discriminatingRejections": 11 },
+    "normalization": { "expected": 3, "rejected": 3, "notRejected": 0 }
+  },
+  "conservation": { "cases": 9000, "classifications": 9000, "mismatches": 0 },
+  "numericDomainChallenge": {
+    "intendedRejections": 7,
+    "guard": "classifyDomainGuard -> DRIVER_EXECUTION_FAILED | INVALID_FIXTURE_ACCEPTED | INVALID_FIXTURE_REJECTED",
+    "adversarialDisposition": "SEMANTIC_DOMAIN/INVALID_FIXTURE_ACCEPTED for a pass-through certifier"
+  },
+  "accessorWitness": {
+    "inputDomain": "accessor-bearing object literal",
+    "oracleClassify": "owned_wait",
+    "oracleDecide": "ordinary_renewal/owned_wait_preserved",
+    "productionClassify": "THREW unexpected read",
+    "productionDecide": "THREW unexpected read",
+    "classification": "EVALUATION_ORDER_DIFFERENCE_OBSERVED_NOT_PRODUCTION_REACHABLE",
+    "productionConsumer": {
+      "site": "apps/vscode/src/sdk/task-work-ledger/coordinator.ts:1119",
+      "constructs": "ordinary inert object literal",
+      "accessorBearingSupported": false,
+      "witness": "apps/vscode/src/sdk/__tests__/task-work-ledger.allocation-execution-coupling01.test.ts",
+      "witnessPass": 4,
+      "witnessFail": 0,
+      "witnessExpects": 53
+    }
+  },
+  "assurance": {
+    "renewalBudget": "V2",
+    "classificationCore": "V3",
+    "renewalDecisionCore": "V3",
+    "productionNormalizationDomain": "CONSERVED_3_OF_3",
+    "productionConsumerQualification": "PARTIAL_ACCESSOR_BEARING_NOT_REACHABLE"
+  },
+  "acceptedLimitations": [
+    "GENERAL_TRANSLATOR_SOUNDNESS=NOT_ESTABLISHED",
+    "UNRESTRICTED_JS_NUMERIC_EQUIVALENCE=NOT_ESTABLISHED",
+    "UNRESTRICTED_JS_EVALUATION_EQUIVALENCE=NOT_ESTABLISHED",
+    "LIVE_QUALIFICATION=NOT_EXECUTED",
+    "V4_IMPLEMENTATION_REFINEMENT=NOT_ESTABLISHED",
+    "V5_SYSTEM_COMPOSITION=NOT_ESTABLISHED"
+  ],
+  "gates": {
+    "typecheck": { "package": "clinemm", "command": "bun run check-types", "exit": 0 },
+    "repositoryHygiene": { "cleanTree": true, "protectedStashes": 2 }
+  },
+  "deltas": {
+    "productionAlgorithmDelta": 0,
+    "frozenContractDelta": 0,
+    "newRuntimeAuthorities": 0,
+    "newProductionKernels": 0,
+    "newVerificationFrameworks": 0
+  }
+}
