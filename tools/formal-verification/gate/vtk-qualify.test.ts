@@ -1,0 +1,228 @@
+/**
+ * ACT-CLINEMM-VTK-03-C2 — PERMANENT GATE REGRESSION SUITE (C209).
+ *
+ * Every test below exercises the ACTUAL shared validator the qualification gate
+ * uses. There is NO test-only copy of an acceptance condition: the RED witnesses
+ * reproduced during C2 are submitted to the same functions the ordinary run and
+ * the adversarial campaign call.
+ *
+ *   RED01  the numeric-domain challenge threw SEMANTIC_DOMAIN in BOTH branches,
+ *          so a failed driver and a driver that admitted every invalid fixture
+ *          were indistinguishable from a genuine rejection.
+ *   RED02  the sorted-token multiset accepted `a: boolean; b: number` as
+ *          `a: number; b: boolean`.
+ *   RED03  the same multiset dropped `?`, so `a?: boolean` matched `a: boolean`.
+ *   RED04  the closure SKIPPED a production declaration the overlay omitted.
+ *   RED05  the differential compared the two streams only to EACH OTHER, so a
+ *          substitution applied to both was invisible.
+ *   RED06  campaign settlement did not require the expected population.
+ *
+ * Run with: bun test tools/formal-verification/gate/vtk-qualify.test.ts
+ */
+import { describe, expect, it } from "bun:test"
+import { readFileSync } from "node:fs"
+import { dirname, join, resolve } from "node:path"
+import {
+	GateFailure,
+	assertCampaignSettled,
+	assertDomainGuardDiscriminating,
+	assertExactCasePopulation,
+	checkDeclarationClosure,
+	classifyDomainGuard,
+	type CampaignEntry,
+} from "./vtk-qualify"
+import { budgetCaseKeys, classifierCaseKeys, compositionCaseKeys, decisionCaseKeys } from "./caseKeys"
+import { DOMAIN_EXPECTED_REJECTIONS, type OverlaySpec } from "./kernels"
+
+const GATE_DIR = dirname(new URL(import.meta.url).pathname)
+const ROOT = resolve(GATE_DIR, "../../..")
+const PRODUCTION = join(ROOT, "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts")
+const OVERLAY_VTK03 = join(ROOT, "tools/formal-verification/verification/vtk03.renewal-decision-core.annotated-source.ts")
+
+/** A minimal OverlaySpec carrying only what the declaration binder reads. */
+function overlayWith(expectedDeclarations: string[]): OverlaySpec {
+	return { expectedDeclarations } as unknown as OverlaySpec
+}
+
+const VTK03_CLOSURE = [
+	"TWLProgressClassification",
+	"TWLRenewalDecision",
+	"RenewalProgressFacts",
+	"RenewalDecisionFacts",
+]
+
+/** Capture the boundary a validator throws at, or null when it ACCEPTED. */
+function boundaryOf(body: () => void): string | null {
+	try {
+		body()
+		return null
+	} catch (error) {
+		return (error as GateFailure).boundary ?? "UNKNOWN"
+	}
+}
+
+describe("RED01 — the numeric-domain challenge is DISCRIMINATING", () => {
+	it("classifies a FAILED driver process as DRIVER_EXECUTION_FAILED", () => {
+		const verdict = classifyDomainGuard({ status: 1, signal: null, spawnFailed: false, out: "counterexample failed" })
+		expect(verdict.disposition).toBe("DRIVER_EXECUTION_FAILED")
+		expect(boundaryOf(() => assertDomainGuardDiscriminating(verdict))).toBe("SEMANTIC_DOMAIN")
+	})
+
+	it("classifies a driver that rejected NOTHING as INVALID_FIXTURE_ACCEPTED", () => {
+		const verdict = classifyDomainGuard({
+			status: 0,
+			signal: null,
+			spawnFailed: false,
+			out: "gate_ok=true counterexamples_ok=true",
+		})
+		expect(verdict.disposition).toBe("INVALID_FIXTURE_ACCEPTED")
+		expect(boundaryOf(() => assertDomainGuardDiscriminating(verdict))).toBe("SEMANTIC_DOMAIN")
+	})
+
+	it("classifies a driver that rejected a SUBSET as INVALID_FIXTURE_ACCEPTED", () => {
+		const partial = DOMAIN_EXPECTED_REJECTIONS.slice(1)
+			.map((id) => `REJECTED (${id}): invalid`)
+			.join("\n")
+		const verdict = classifyDomainGuard({ status: 0, signal: null, spawnFailed: false, out: partial })
+		expect(verdict.disposition).toBe("INVALID_FIXTURE_ACCEPTED")
+		expect(verdict.missing).toEqual([DOMAIN_EXPECTED_REJECTIONS[0]!])
+	})
+
+	it("classifies a genuine rejection of EVERY intended fixture as INVALID_FIXTURE_REJECTED", () => {
+		const full = DOMAIN_EXPECTED_REJECTIONS.map((id) => `REJECTED (${id}): invalid`).join("\n")
+		const verdict = classifyDomainGuard({ status: 0, signal: null, spawnFailed: false, out: full })
+		expect(verdict.disposition).toBe("INVALID_FIXTURE_REJECTED")
+		expect(boundaryOf(() => assertDomainGuardDiscriminating(verdict))).toBeNull()
+		expect(assertDomainGuardDiscriminating(verdict)).toBe(DOMAIN_EXPECTED_REJECTIONS.length)
+	})
+})
+
+describe("RED02/RED03/RED04 — the AST declaration binder refuses substitutions", () => {
+	const prod = readFileSync(PRODUCTION, "utf8")
+	const overlay = readFileSync(OVERLAY_VTK03, "utf8")
+
+	it("binds the UNALTERED overlay (positive control)", () => {
+		const entries = checkDeclarationClosure(overlayWith(VTK03_CLOSURE), prod, overlay)
+		expect(entries.map((e) => e.name).sort()).toEqual([...VTK03_CLOSURE].sort())
+	})
+
+	it("RED02 — rejects a MEMBER TYPE substitution that keeps the token multiset", () => {
+		const tampered = overlay.replace("readonly policyEnabled: boolean", "readonly policyEnabled: string")
+		expect(tampered).not.toBe(overlay)
+		expect(boundaryOf(() => checkDeclarationClosure(overlayWith(VTK03_CLOSURE), prod, tampered))).toBe("SOURCE_BINDING")
+	})
+
+	it("RED03 — rejects an OPTIONALITY substitution", () => {
+		const tampered = overlay.replace("readonly withinGrace: boolean", "readonly withinGrace?: boolean")
+		expect(tampered).not.toBe(overlay)
+		expect(boundaryOf(() => checkDeclarationClosure(overlayWith(VTK03_CLOSURE), prod, tampered))).toBe("SOURCE_BINDING")
+	})
+
+	it("RED04 — rejects a MISSING required declaration", () => {
+		const start = overlay.indexOf("export interface RenewalDecisionFacts {")
+		const end = overlay.indexOf("}", overlay.indexOf("readonly withinGrace: boolean")) + 1
+		expect(start).toBeGreaterThan(0)
+		const tampered = `${overlay.slice(0, start)}${overlay.slice(end)}`
+		expect(tampered).not.toContain("export interface RenewalDecisionFacts")
+		expect(boundaryOf(() => checkDeclarationClosure(overlayWith(VTK03_CLOSURE), prod, tampered))).toBe("SOURCE_BINDING")
+	})
+
+	it("rejects a DUPLICATE declaration", () => {
+		const tampered = `${overlay}\nexport interface RenewalDecisionFacts { readonly extra: boolean }\n`
+		expect(boundaryOf(() => checkDeclarationClosure(overlayWith(VTK03_CLOSURE), prod, tampered))).toBe("SOURCE_BINDING")
+	})
+
+	it("rejects an UNEXPECTED declaration inside the selected closure", () => {
+		const tampered = `${overlay}\nexport interface UnselectedDeclaration { readonly x: boolean }\n`
+		expect(boundaryOf(() => checkDeclarationClosure(overlayWith(VTK03_CLOSURE), prod, tampered))).toBe("SOURCE_BINDING")
+	})
+})
+
+describe("RED05 — the finite-domain differential rejects a same-cardinality substitution", () => {
+	const expected = classifierCaseKeys()
+	const rows = expected.map((key) => `${key}|observation_recorded`)
+
+	it("accepts the exact population (positive control)", () => {
+		const checked = assertExactCasePopulation({
+			label: "#CLASSIFY",
+			cases: expected.length,
+			inputFields: null,
+			expected,
+			modelRows: rows,
+			prodRows: rows,
+		})
+		expect(checked.keys).toBe(expected.length)
+	})
+
+	it("rejects a substitution applied IDENTICALLY to both streams", () => {
+		// Substitute ONE identity in BOTH streams: row counts and output agreement
+		// are preserved, so only the INDEPENDENT expected set can detect it.
+		// The substitute is OUT OF DOMAIN (the guarded case is not a Boolean), so
+		// the identity set stays cardinality-exact and duplicate-free.
+		const victim = expected[0]!
+		const outOfDomain = "guarded,false,false,false,false"
+		expect(expected).not.toContain(outOfDomain)
+		const substituted = [outOfDomain, ...expected.slice(1)]
+		expect(substituted).toHaveLength(expected.length)
+		expect(new Set(substituted).size).toBe(expected.length)
+		expect(substituted).not.toContain(victim)
+		const substitutedRows = substituted.map((key) => `${key}|observation_recorded`)
+		expect(
+			boundaryOf(() =>
+				assertExactCasePopulation({
+					label: "#CLASSIFY",
+					cases: expected.length,
+					inputFields: null,
+					expected,
+					modelRows: substitutedRows,
+					prodRows: substitutedRows,
+				}),
+			),
+		).toBe("DIFFERENTIAL")
+	})
+
+	it("rejects a DUPLICATE case identity", () => {
+		const duplicated = [...expected.slice(0, -1), expected[0]!]
+		const duplicatedRows = duplicated.map((key) => `${key}|observation_recorded`)
+		expect(
+			boundaryOf(() =>
+				assertExactCasePopulation({
+					label: "#CLASSIFY",
+					cases: expected.length,
+					inputFields: null,
+					expected,
+					modelRows: duplicatedRows,
+					prodRows: duplicatedRows,
+				}),
+			),
+		).toBe("DIFFERENTIAL")
+	})
+
+	it("rejects a swallowed OUTPUT mismatch", () => {
+		const drifted = rows.map((row, i) => (i === 0 ? `${expected[0]!}|owned_wait` : row))
+		expect(
+			boundaryOf(() =>
+				assertExactCasePopulation({
+					label: "#CLASSIFY",
+					cases: expected.length,
+					inputFields: null,
+					expected,
+					modelRows: drifted,
+					prodRows: rows,
+				}),
+			),
+		).toBe("DIFFERENTIAL")
+	})
+
+	it("constructs the frozen 504/32/40/256 populations independently", () => {
+		expect(budgetCaseKeys()).toHaveLength(504)
+		expect(classifierCaseKeys()).toHaveLength(32)
+		expect(decisionCaseKeys()).toHaveLength(40)
+		expect(compositionCaseKeys()).toHaveLength(256)
+		// Independence: the expected sets are distinct from one another.
+		expect(new Set(classifierCaseKeys()).size).toBe(32)
+		expect(new Set(compositionCaseKeys()).size).toBe(256)
+	})
+})
+
+

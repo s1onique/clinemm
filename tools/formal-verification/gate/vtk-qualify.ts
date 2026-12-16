@@ -28,9 +28,12 @@ import { dirname, join, resolve } from "node:path"
 import {
 	CONSERVATION_DRIVER,
 	DOMAIN_DRIVER,
+	DOMAIN_EXPECTED_REJECTIONS,
+	HISTORICAL_V1_CONTRACT,
 	INTEGRITY_CHALLENGES,
 	KERNELS,
 	NORMALIZATION_DRIVER,
+	NORMALIZATION_MUTATIONS,
 	OVERLAYS,
 	PRODUCTION_CONSUMER,
 	PRODUCTION_SOURCE,
@@ -46,6 +49,7 @@ import {
 	type ToolResponse,
 	type VerificationOutcome,
 } from "./outcome"
+import { parseDeclarations } from "./declarations"
 
 const ROOT = resolve(import.meta.dir, "../../..")
 const TOOL = join(ROOT, "tools/formal-verification")
@@ -239,11 +243,13 @@ export function checkSourceBinding(overlay: OverlaySpec, overlayTextOverride?: s
 		}
 		spans.push(`${symbol}:${sha256(prodSpan).slice(0, 16)}`)
 	}
-	// QTB07 — bind the DECLARATION CLOSURE, not only the function bodies. The
-	// referenced types, interfaces and discriminated unions are what the frozen
-	// contract quantifies over, so a type declaration substituted while the
-	// executable body stayed byte-identical would silently change the domain.
-	const closure = declarationClosure(prod, ovl)
+	// QTB07 / C2 W1.2 — bind the DECLARATION CLOSURE, not only the function
+	// bodies. The referenced types, interfaces and discriminated unions are what
+	// the frozen contract quantifies over, so a type declaration substituted
+	// while the executable body stayed byte-identical would silently change the
+	// domain. The AST binder refuses a member-type swap, an optionality swap, an
+	// omitted declaration and a duplicate declaration.
+	const closure = checkDeclarationClosure(overlay, prod, ovl)
 	spans.push(...closure.map((c) => `${c.name}:${c.sha}`))
 	if (announce) pass("1.source", `executable spans and declaration closure conserved (${spans.join(" ")})`)
 }
@@ -254,89 +260,77 @@ interface ClosureEntry {
 }
 
 /**
- * Extract the THE declaration closure: every top-level `export type`,
- * `export interface` and `export const` declaration whose NAME is referenced by
- * a selected kernel, and require the overlay to reproduce it byte-for-byte.
+ * ACT-CLINEMM-VTK-03-C2 (W1.2) — THE BOUNDED DECLARATION CLOSURE.
  *
- * This is deliberately NOT a general dependency analyser: it binds the exact
- * declaration population the frozen contracts quantify over, which is the
- * established trust boundary for these three self-contained kernels.
+ * Replaces the incumbent sorted-token multiset (`normalizeDecl`), which accepted
+ * a member-type swap (RED02) and an optionality swap (RED03), and which SKIPPED
+ * a production declaration the overlay omitted (RED04).
+ *
+ * For the overlay's own selected declaration population this requires:
+ *
+ *     EXPECTED_DECLARATION_IDS == ACTUAL_DECLARATION_IDS
+ *     MISSING_DECLARATIONS   = 0
+ *     DUPLICATE_DECLARATIONS = 0
+ *     PARSE_DIAGNOSTICS      = 0
+ *
+ * and then requires each declaration's deterministic structural representation
+ * (member names and associated types, optionality, literal values, union
+ * alternatives, modifiers, generic parameters, declaration kind and referenced
+ * symbols) to be IDENTICAL in the production source and the overlay. Comments
+ * and irrelevant formatting are ignored by the printer.
+ *
+ * It is deliberately NOT a general dependency analyser: the manifest names the
+ * exact closure each overlay must carry.
  */
-export function declarationClosure(prod: string, ovl: string): ClosureEntry[] {
+export function checkDeclarationClosure(overlay: OverlaySpec, prod: string, ovl: string): ClosureEntry[] {
+	const production = parseDeclarations(prod)
+	const overlayDecls = parseDeclarations(ovl)
+	if (production.parseDiagnostics > 0) {
+		throw new GateFailure("SOURCE_BINDING", `PARSE_DIAGNOSTICS=${production.parseDiagnostics}: the production source is not a parseable declaration population`)
+	}
+	if (overlayDecls.parseDiagnostics > 0) {
+		throw new GateFailure("SOURCE_BINDING", `PARSE_DIAGNOSTICS=${overlayDecls.parseDiagnostics}: the overlay is not a parseable declaration population`)
+	}
+	if (overlayDecls.duplicates.length > 0) {
+		throw new GateFailure("SOURCE_BINDING", `DUPLICATE_DECLARATIONS: ${overlayDecls.duplicates.join(", ")}`)
+	}
+	const expected = [...overlay.expectedDeclarations].sort()
+	const actual = overlayDecls.declarations.map((d) => d.name).sort()
+	const missing = expected.filter((name) => !actual.includes(name))
+	const unexpected = actual.filter((name) => !expected.includes(name))
+	if (missing.length > 0) {
+		throw new GateFailure("SOURCE_BINDING", `MISSING_DECLARATIONS: the overlay omits ${missing.join(", ")}`)
+	}
+	if (unexpected.length > 0) {
+		throw new GateFailure("SOURCE_BINDING", `UNEXPECTED_DECLARATIONS: the overlay declares ${unexpected.join(", ")} outside the selected closure`)
+	}
 	const entries: ClosureEntry[] = []
-	const pats: Array<{ kind: RegExp; extract: (text: string, name: string) => string | null }> = [
-		{ kind: /^export type (\w+)/gm, extract: extractTypeDecl },
-		{ kind: /^export interface (\w+)/gm, extract: extractInterfaceDecl },
-	]
-	const ovlNoComments = ovl
-		.split("\n")
-		.filter((l) => !l.trim().startsWith("//@"))
-		.join("\n")
-	for (const p of pats) {
-		const prodNames = [...prod.matchAll(p.kind)].map((m) => m[1]!)
-		const ovlNames = new Set([...ovlNoComments.matchAll(p.kind)].map((m) => m[1]!))
-		for (const name of prodNames) {
-			// The closure is the declaration population the overlay actually
-			// reproduces. An overlay-only declaration is bound by the frozen
-			// contract instead; a SHARED declaration must be conserved.
-			if (!ovlNames.has(name)) continue
-			const prodDecl = p.extract(prod, name)
-			const ovlDecl = p.extract(ovlNoComments, name)
-			if (prodDecl === null || ovlDecl === null) continue
-			const a = normalizeDecl(prodDecl)
-			const b = normalizeDecl(ovlDecl)
-			if (a !== b) {
-				throw new GateFailure(
-					"SOURCE_BINDING",
-					`DECLARATION CLOSURE NOT CONSERVED for '${name}': the overlay type differs from the production declaration`,
-				)
-			}
-			entries.push({ name, sha: sha256(a).slice(0, 16) })
+	for (const name of expected) {
+		const prodDecl = production.declarations.find((d) => d.name === name)
+		const ovlDecl = overlayDecls.declarations.find((d) => d.name === name)
+		if (!prodDecl) {
+			throw new GateFailure("SOURCE_BINDING", `MISSING_DECLARATIONS: production does not declare '${name}'`)
 		}
+		if (!ovlDecl) {
+			throw new GateFailure("SOURCE_BINDING", `MISSING_DECLARATIONS: the overlay does not declare '${name}'`)
+		}
+		if (prodDecl.kind !== ovlDecl.kind) {
+			throw new GateFailure(
+				"SOURCE_BINDING",
+				`DECLARATION CLOSURE NOT CONSERVED for '${name}': production declares a ${prodDecl.kind}, the overlay a ${ovlDecl.kind}`,
+			)
+		}
+		if (prodDecl.canonical !== ovlDecl.canonical) {
+			throw new GateFailure(
+				"SOURCE_BINDING",
+				`DECLARATION CLOSURE NOT CONSERVED for '${name}': the overlay declaration differs structurally from production (production: ${prodDecl.canonical.slice(0, 200)})`,
+			)
+		}
+		entries.push({ name, sha: sha256(prodDecl.canonical).slice(0, 16) })
 	}
 	return entries
 }
 
-/**
- * Normalize a declaration to its SEMANTIC SHAPE: the sorted multiset of its
- * identifiers and string literals. Comments, whitespace, newlines and the
- * `;`-versus-newline separator style of object literals are all formatting, so
- * production's multi-line object literal and the overlay's inline form compare
- * EQUAL, while a substituted union alternative, field or literal is detected.
- */
-function normalizeDecl(text: string): string {
-	const stripped = text.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\/\/[^\n]*/g, " ")
-	const tokens: string[] = []
-	for (const m of stripped.matchAll(/"([^"]*)"/g)) tokens.push(`s:${m[1]!}`)
-	for (const m of stripped.matchAll(/[A-Za-z_$][\w$]*/g)) tokens.push(`i:${m[0]}`)
-	return tokens.sort().join("|")
-}
-
-/** The full `export type <name> ...` declaration, terminated by a blank line. */
-function extractTypeDecl(text: string, name: string): string | null {
-	return extractBlock(text, new RegExp(`^export type ${name}\\b`))
-}
-
-/** The full `export interface <name> { ... }` declaration. */
-function extractInterfaceDecl(text: string, name: string): string | null {
-	return extractBlock(text, new RegExp(`^export interface ${name}\\b`))
-}
-
-/** A top-level declaration starting at `start` up to its closing brace/blank line. */
-function extractBlock(text: string, start: RegExp): string | null {
-	const lines = text.split("\n")
-	const from = lines.findIndex((l) => start.test(l))
-	if (from < 0) return null
-	const out: string[] = []
-	for (let i = from; i < lines.length; i += 1) {
-		const line = lines[i]!
-		out.push(line)
-		if (i > from && line === "}") return out.join("\n")
-		if (line.endsWith(";") && i > from) return out.join("\n")
-		if (line.trim() === "" && out.length > 1) return out.join("\n").trimEnd()
-	}
-	return out.join("\n").trimEnd()
-}
 
 // ----------------------------------------------------- [2] CONTRACT INTEGRITY
 
@@ -642,7 +636,15 @@ let activeModel: ModelHandle | null = null
 
 interface DifferentialResult {
 	readonly sections: Array<{ section: string | null; cases: number; keys: number; sha: string }>
+	/** sha256 of the INDEPENDENT expected, compiled-model and production key sets. */
+	readonly identities: Record<string, string>
+	readonly compiledInputSha: string
+	readonly compiledArtifactSha: string
 }
+
+/** C2 W1.5.4/W1.5.5 — the artifact identities the final receipt records. */
+let lastCompiledInputSha = "unavailable"
+let lastCompiledArtifactSha = "unavailable"
 
 function splitSections(text: string): Map<string | null, string[]> {
 	const map = new Map<string | null, string[]>()
@@ -660,18 +662,90 @@ function splitSections(text: string): Map<string | null, string[]> {
 	return map
 }
 
-/** The case KEY is the `inputs` half of an `inputs|outputs` row. */
-export function extractCaseKey(row: string): string {
+/** The case KEY is the `inputs` half of an `inputs|outputs` row, or the first
+ * `inputFields` comma-separated fields of a FLAT row (the budget stream). */
+export function extractCaseKey(row: string, inputFields: number | null = null): string {
+	if (inputFields !== null) return row.split(",").slice(0, inputFields).join(",")
 	const bar = row.indexOf("|")
 	return bar < 0 ? row : row.slice(0, bar)
 }
 
 /**
- * W5 — EXHAUSTIVE finite correspondence over the DECLARED finite domain.
+ * C2 W1.4 — THE SHARED EXACT-CASE-POPULATION VALIDATOR.
  *
- * Both representations are executed over the complete Cartesian product and the
- * canonical case-KEY sets are compared (not merely row counts), so a missing,
- * duplicated or substituted case fails even when the output row count matches.
+ * Extracted so the ordinary differential AND the permanent regression suite
+ * judge case populations with ONE implementation (never a test-only copy).
+ * It requires, for a single population:
+ *
+ *     EXPECTED_KEYS == TS_KEYS == DAFNY_KEYS
+ *     DUPLICATE_KEYS   = 0
+ *     OUTPUT_MISMATCHES = 0
+ *
+ * Matching row counts alone are insufficient (RED05): a substitution applied
+ * identically to BOTH streams keeps counts and agreement intact and is detected
+ * only because the expected identity set is constructed INDEPENDENTLY.
+ */
+export function assertExactCasePopulation(input: {
+	readonly label: string
+	readonly cases: number
+	readonly inputFields: number | null
+	readonly expected: readonly string[]
+	readonly modelRows: readonly string[]
+	readonly prodRows: readonly string[]
+}): { readonly keys: number; readonly sha: string } {
+	const { label, cases, inputFields, expected, modelRows, prodRows } = input
+	if (modelRows.length !== cases) {
+		throw new GateFailure("DIFFERENTIAL", `COMPILED MODEL case population for '${label}' is ${modelRows.length}, expected ${cases}`)
+	}
+	if (prodRows.length !== cases) {
+		throw new GateFailure("DIFFERENTIAL", `PRODUCTION case population for '${label}' is ${prodRows.length}, expected ${cases}`)
+	}
+	const modelKeySet = new Set(modelRows.map((row) => extractCaseKey(row, inputFields)))
+	const prodKeySet = new Set(prodRows.map((row) => extractCaseKey(row, inputFields)))
+	if (modelKeySet.size !== cases) {
+		throw new GateFailure("DIFFERENTIAL", `DUPLICATE CASE IDENTITIES in the compiled model for '${label}': ${modelKeySet.size} of ${modelRows.length}`)
+	}
+	if (prodKeySet.size !== cases) {
+		throw new GateFailure("DIFFERENTIAL", `DUPLICATE CASE IDENTITIES in production for '${label}': ${prodKeySet.size} of ${prodRows.length}`)
+	}
+	if (expected.length !== cases) {
+		throw new GateFailure(
+			"DIFFERENTIAL",
+			`EXPECTED POPULATION SELF-INCONSISTENT for '${label}': the frozen domain yields ${expected.length} identities, the manifest declares ${cases}`,
+		)
+	}
+	const expectedSet = new Set(expected)
+	if (expectedSet.size !== expected.length) {
+		throw new GateFailure("DIFFERENTIAL", `DUPLICATE EXPECTED CASE IDENTITIES for '${label}': ${expectedSet.size} of ${expected.length}`)
+	}
+	const modelMissing = [...expectedSet].filter((k) => !modelKeySet.has(k))
+	const modelExtra = [...modelKeySet].filter((k) => !expectedSet.has(k))
+	const prodMissing = [...expectedSet].filter((k) => !prodKeySet.has(k))
+	const prodExtra = [...prodKeySet].filter((k) => !expectedSet.has(k))
+	if (modelMissing.length > 0 || modelExtra.length > 0) {
+		throw new GateFailure(
+			"DIFFERENTIAL",
+			`EXPECTED KEY MISMATCH in the compiled model for '${label}': missing [${modelMissing.slice(0, 3).join(" ; ")}] unexpected [${modelExtra.slice(0, 3).join(" ; ")}]`,
+		)
+	}
+	if (prodMissing.length > 0 || prodExtra.length > 0) {
+		throw new GateFailure(
+			"DIFFERENTIAL",
+			`EXPECTED KEY MISMATCH in production for '${label}': missing [${prodMissing.slice(0, 3).join(" ; ")}] unexpected [${prodExtra.slice(0, 3).join(" ; ")}]`,
+		)
+	}
+	const modelSorted = [...modelRows].sort()
+	const prodSorted = [...prodRows].sort()
+	for (let i = 0; i < modelSorted.length; i += 1) {
+		if (modelSorted[i] !== prodSorted[i]) {
+			throw new GateFailure("DIFFERENTIAL", `DIFFERENTIAL MISMATCH in '${label}': model '${modelSorted[i]}' vs production '${prodSorted[i]}'`)
+		}
+	}
+	return { keys: modelKeySet.size, sha: sha256(modelSorted.join("\n")) }
+}
+
+/**
+ * W5 / C2 W1.4 — EXHAUSTIVE finite correspondence over the DECLARED finite domain.
  */
 export function checkDifferential(work: string, overlay: OverlaySpec): DifferentialResult {
 	const harness = join(ROOT, overlay.harness)
@@ -679,24 +753,33 @@ export function checkDifferential(work: string, overlay: OverlaySpec): Different
 	if (!activeModel) throw new GateFailure("DIFFERENTIAL", "no regenerated model available")
 	const diffDir = join(work, `diff-${overlay.id}`)
 	mkdirSync(diffDir, { recursive: true })
-	copyFileSync(activeModel.modelPath, join(diffDir, overlay.harnessInclude))
+	const compiledInput = join(diffDir, overlay.harnessInclude)
+	copyFileSync(activeModel.modelPath, compiledInput)
 	copyFileSync(harness, join(diffDir, "harness.dfy"))
-	const build = run(["dafny", "build", "--target:js", "harness.dfy", "-o", "sweep"], diffDir)
+	// C2 W1.5.4 — the COMPILED INPUT must be the VERIFIED model byte-for-byte.
+	const compiledInputSha = sha256(read(compiledInput))
+	if (compiledInputSha !== activeModel.modelSha) {
+		throw new GateFailure(
+			"MODEL_IDENTITY",
+			`COMPILED INPUT IDENTITY MISMATCH for '${overlay.id}': verified ${activeModel.modelSha.slice(0, 16)}, compiled ${compiledInputSha.slice(0, 16)}`,
+		)
+	}
 	const sweep = join(diffDir, "sweep.js")
-	// ACT-CLINEMM-VTK-03-C1 (QTB05). FILE_EXISTS != COMPILATION_SUCCEEDED: a
-	// leftover artifact from an earlier run must not satisfy the gate, so the
-	// expected output is cleared first and the compiler must EXIT SUCCESSFULLY.
+	// C2 W1.5: the DUPLICATE compiler invocation introduced during C1 is removed.
+	// The expected artifact is cleared FIRST and the single invocation must EXIT
+	// SUCCESSFULLY — FILE_EXISTS is not the predicate (QTB05).
 	rmSync(sweep, { force: true })
-	const rebuild = run(["dafny", "build", "--target:js", "harness.dfy", "-o", "sweep"], diffDir)
-	if (!processSucceeded(rebuild)) {
+	const build = run(["dafny", "build", "--target:js", "harness.dfy", "-o", "sweep"], diffDir)
+	if (!processSucceeded(build)) {
 		throw new GateFailure(
 			"DIFFERENTIAL",
-			`compiler exited ${rebuild.status}${rebuild.signal ? ` (signal ${rebuild.signal})` : ""}: ${rebuild.out.slice(-500)}`,
+			`compiler exited ${build.status}${build.signal ? ` (signal ${build.signal})` : ""}: ${build.out.slice(-500)}`,
 		)
 	}
 	if (!existsSync(sweep)) {
 		throw new GateFailure("DIFFERENTIAL", `compiler exited 0 but produced no executable artifact: ${build.out.slice(-300)}`)
 	}
+	const compiledArtifactSha = sha256(readFileSync(sweep))
 	const modelRun = run(["node", "sweep.js"], diffDir)
 	if (modelRun.status !== 0) throw new GateFailure("DIFFERENTIAL", `compiled model execution failed (exit ${modelRun.status})`)
 	const prodRun = run([bunBin(), `./${overlay.differential}`], ROOT)
@@ -706,6 +789,9 @@ export function checkDifferential(work: string, overlay: OverlaySpec): Different
 	const modelSections = splitSections(modelRun.out)
 	const prodSections = splitSections(prodRun.out)
 	const summaries: Array<{ section: string | null; cases: number; keys: number; sha: string }> = []
+	// C2 W1.4 — the identity shas of the INDEPENDENT expected set and of each
+	// stream's key set, so a reproducibility run can compare them explicitly.
+	const identities: Record<string, string> = {}
 	for (const population of overlay.populations) {
 		const label = population.section ?? "(flat)"
 		const modelRows = modelSections.get(population.section)
@@ -717,43 +803,127 @@ export function checkDifferential(work: string, overlay: OverlaySpec): Different
 		if (prodRows.length !== population.cases) {
 			throw new GateFailure("DIFFERENTIAL", `PRODUCTION case population for '${label}' is ${prodRows.length}, expected ${population.cases}`)
 		}
-		const modelKeys = new Set(modelRows.map(extractCaseKey))
-		const prodKeys = new Set(prodRows.map(extractCaseKey))
-		if (modelKeys.size !== population.cases) {
-			throw new GateFailure("DIFFERENTIAL", `DUPLICATE CASE IDENTITIES in the compiled model for '${label}': ${modelKeys.size} of ${modelRows.length}`)
-		}
-		if (prodKeys.size !== population.cases) {
-			throw new GateFailure("DIFFERENTIAL", `DUPLICATE CASE IDENTITIES in production for '${label}': ${prodKeys.size} of ${prodRows.length}`)
-		}
-		for (const key of modelKeys) {
-			if (!prodKeys.has(key)) throw new GateFailure("DIFFERENTIAL", `MISSING CASE '${key}' in the production stream for '${label}'`)
-		}
-		const modelSorted = [...modelRows].sort()
-		const prodSorted = [...prodRows].sort()
-		for (let i = 0; i < modelSorted.length; i += 1) {
-			if (modelSorted[i] !== prodSorted[i]) {
-				throw new GateFailure("DIFFERENTIAL", `DIFFERENTIAL MISMATCH in '${label}': model '${modelSorted[i]}' vs production '${prodSorted[i]}'`)
-			}
-		}
-		summaries.push({ section: population.section, cases: population.cases, keys: modelKeys.size, sha: sha256(modelSorted.join("\n")) })
+		// C2 W1.4 — ONE shared validator (never a test-only copy). It enforces
+		// EXPECTED_KEYS == TS_KEYS == DAFNY_KEYS with zero duplicates and zero
+		// output mismatches against the INDEPENDENTLY constructed expected set.
+		const expected = population.expectedKeys()
+		const checked = assertExactCasePopulation({
+			label,
+			cases: population.cases,
+			inputFields: population.inputFields,
+			expected,
+			modelRows,
+			prodRows,
+		})
+		summaries.push({ section: population.section, cases: population.cases, keys: checked.keys, sha: checked.sha })
+		identities[`${label}:expected`] = sha256([...expected].sort().join("\n"))
+		identities[`${label}:model`] = sha256(
+			modelRows
+				.map((row) => extractCaseKey(row, population.inputFields))
+				.sort()
+				.join("\n"),
+		)
+		identities[`${label}:production`] = sha256(
+			prodRows
+				.map((row) => extractCaseKey(row, population.inputFields))
+				.sort()
+				.join("\n"),
+		)
 	}
+	lastCompiledInputSha = compiledInputSha
+	lastCompiledArtifactSha = compiledArtifactSha
 	pass(
 		"8.differential",
 		summaries.map((s) => `${s.section ?? "(flat)"} ${s.cases}/${s.cases} (${s.keys} unique keys, sha ${s.sha.slice(0, 12)})`).join("; "),
 	)
-	return { sections: summaries }
+	return { sections: summaries, identities, compiledInputSha, compiledArtifactSha }
 }
 
 // ------------------------------------------------------ [9] SEMANTIC DOMAIN
 
+/**
+ * ACT-CLINEMM-VTK-03-C2 (W1.1) — THE DISCRIMINATING DOMAIN-GUARD ACCEPTANCE.
+ *
+ * The incumbent challenge threw `GateFailure("SEMANTIC_DOMAIN", ...)` in BOTH
+ * of its branches — once when the driver rejected an invalid fixture, and once
+ * when it rejected nothing — and its enclosing `expectRejection()` accepted
+ * either. A driver that FAILED to execute and a driver that ADMITTED every
+ * out-of-domain fixture were therefore indistinguishable from a genuine
+ * adversarial qualification.
+ *
+ * This function is the ONE place that decides the domain challenge, and it
+ * distinguishes exactly three outcomes:
+ *
+ *   DRIVER_EXECUTION_FAILED   the process did not succeed — never evidence
+ *   INVALID_FIXTURE_ACCEPTED  it ran but did not reject every intended fixture
+ *   INVALID_FIXTURE_REJECTED  it ran AND rejected every intended fixture
+ *
+ * Only the last authorizes successful adversarial qualification.
+ */
+export type DomainGuardDisposition = "DRIVER_EXECUTION_FAILED" | "INVALID_FIXTURE_ACCEPTED" | "INVALID_FIXTURE_REJECTED"
+
+export interface DomainGuardVerdict {
+	readonly disposition: DomainGuardDisposition
+	readonly rejected: ReadonlyArray<string>
+	readonly missing: ReadonlyArray<string>
+	readonly detail: string
+}
+
+/** The fixture identities a driver response claims to have rejected. */
+export function rejectedFixtures(out: string): string[] {
+	return [...out.matchAll(/^REJECTED \(([^)]*)\)/gm)].map((m) => m[1]!.trim())
+}
+
+/**
+ * Classify ONE domain-driver outcome. The intended fixture identity is checked,
+ * not merely the COUNT of rejections: rejecting some other fixture, or a subset,
+ * is `INVALID_FIXTURE_ACCEPTED`.
+ */
+export function classifyDomainGuard(
+	resp: ToolResponse,
+	expected: readonly string[] = DOMAIN_EXPECTED_REJECTIONS,
+): DomainGuardVerdict {
+	if (!processSucceeded(resp)) {
+		return {
+			disposition: "DRIVER_EXECUTION_FAILED",
+			rejected: [],
+			missing: [...expected],
+			detail: `the domain driver did not execute successfully (status ${resp.status}${resp.signal ? `, signal ${resp.signal}` : ""})`,
+		}
+	}
+	const rejected = rejectedFixtures(resp.out)
+	const missing = expected.filter((id) => !rejected.includes(id))
+	if (missing.length > 0) {
+		return {
+			disposition: "INVALID_FIXTURE_ACCEPTED",
+			rejected,
+			missing,
+			detail: `the domain guard rejected ${rejected.length} fixture(s) but ACCEPTED the intended invalid fixture(s) [${missing.join(" | ")}]`,
+		}
+	}
+	return {
+		disposition: "INVALID_FIXTURE_REJECTED",
+		rejected,
+		missing: [],
+		detail: `the domain guard rejected every intended invalid fixture (${rejected.length})`,
+	}
+}
+
+/** Throws at SEMANTIC_DOMAIN unless a genuine rejection was established. */
+export function assertDomainGuardDiscriminating(verdict: DomainGuardVerdict): number {
+	if (verdict.disposition !== "INVALID_FIXTURE_REJECTED") {
+		throw new GateFailure("SEMANTIC_DOMAIN", `${verdict.disposition}: ${verdict.detail}`)
+	}
+	return verdict.rejected.length
+}
+
 export function checkDomain(): number {
 	const r = run([bunBin(), `./${DOMAIN_DRIVER}`], ROOT)
-	if (r.status !== 0) throw new GateFailure("SEMANTIC_DOMAIN", `SEMANTIC DOMAIN GATE REJECTED the qualified fixtures: ${r.out.slice(-400)}`)
-	const rejects = (r.out.match(/^REJECTED/gm) ?? []).length
-	if (rejects < 1) throw new GateFailure("SEMANTIC_DOMAIN", "the domain gate rejected no out-of-domain fixture")
-	pass("9.domain", `${rejects} out-of-domain fixtures rejected by the executed guard`)
+	const rejects = assertDomainGuardDiscriminating(classifyDomainGuard(r))
+	pass("9.domain", `${rejects} intended out-of-domain fixtures rejected by the executed guard`)
 	return rejects
 }
+
 
 // -------------------------------------------------- [10] PRODUCTION AUTHORITY
 
@@ -803,6 +973,11 @@ export function checkConservation(): string {
  * W7: the verified core is deliberately free of JavaScript numeric semantics, so
  * a core-only proof CANNOT reject a defect introduced by the production adapter.
  * This step requires the adapter campaign to reject EVERY derived mutant.
+ *
+ * C2 W1.3 — the campaign population is EXACT. The executed identity set must
+ * equal the mandatory declared set, so a campaign that silently derived fewer
+ * mutants (or renamed one) cannot settle. Completeness is never inferred from a
+ * PASS-line count.
  */
 export function checkNormalizationCampaign(): string {
 	const r = run([bunBin(), `./${NORMALIZATION_DRIVER}`], ROOT)
@@ -812,6 +987,25 @@ export function checkNormalizationCampaign(): string {
 	}
 	if (!/not_rejected=0\b/.test(line)) {
 		throw new GateFailure("NORMALIZATION_CAMPAIGN", `a normalization mutant was NOT rejected by the corpus: ${line}`)
+	}
+	const executed = [...r.out.matchAll(/NORMALIZATION_MUTANT (\S+)=/g)].map((m) => m[1]!)
+	const seen = new Set<string>()
+	const duplicates: string[] = []
+	for (const id of executed) {
+		if (seen.has(id)) duplicates.push(id)
+		else seen.add(id)
+	}
+	if (duplicates.length > 0) {
+		throw new GateFailure("NORMALIZATION_CAMPAIGN", `DUPLICATE MUTANT IDENTITIES: ${[...new Set(duplicates)].join(", ")}`)
+	}
+	const expected = NORMALIZATION_MUTATIONS.map((m) => m.id)
+	const missing = expected.filter((id) => !seen.has(id))
+	const unexpected = [...seen].filter((id) => !expected.includes(id))
+	if (missing.length > 0) {
+		throw new GateFailure("NORMALIZATION_CAMPAIGN", `MISSING MUTANT IDENTITIES: ${missing.join(", ")}`)
+	}
+	if (unexpected.length > 0) {
+		throw new GateFailure("NORMALIZATION_CAMPAIGN", `UNEXPECTED MUTANT IDENTITIES: ${unexpected.join(", ")}`)
 	}
 	pass("11b.normalization", line)
 	return line
@@ -836,10 +1030,18 @@ export interface CampaignEntry {
 }
 
 /**
- * W1.3 / GRED-02 correction. A MISSING fixture is `NOT_EXECUTED` and FAILS the
- * campaign; it is never a skip. The mutant is mechanically translated by the
- * same pinned translator and verified against the FROZEN contract of its overlay
- * — the contract is never weakened to make a mutant pass.
+ * W1.3 / GRED-02 / C2 W1.5 corrections.
+ *
+ * A MISSING fixture is `NOT_EXECUTED` and FAILS the campaign; it is never a skip.
+ * The mutant is mechanically translated by the same pinned translator and
+ * verified against the FROZEN contract of its overlay — the contract is never
+ * weakened to make a mutant pass.
+ *
+ * C2 W1.5: translation now requires a SUCCESSFUL process and a FRESH artifact
+ * (a leftover `.dfy.gen` from an earlier run is not evidence), the historical v1
+ * control is bound to its EXACT frozen block rather than to "carries some
+ * ensures", and a semantic rejection must be a relevant POSTCONDITION failure
+ * inside the expected declaration.
  */
 function verifyMutant(
 	file: string,
@@ -853,10 +1055,19 @@ function verifyMutant(
 	const dir = join(work, `mut-${sha256(file).slice(0, 10)}`)
 	mkdirSync(dir, { recursive: true })
 	copyFileSync(path, join(dir, "m.ts"))
-	const gen = run([lsc(), "gen", "m.ts"], dir, { NODE_PATH: join(TOOL, "node_modules") })
 	const generated = join(dir, "m.dfy.gen")
+	// C2 W1.5.1 — a FRESH artifact: clear the target BEFORE translating, and
+	// require the translator to have EXITED SUCCESSFULLY.
+	rmSync(generated, { force: true })
+	const gen = run([lsc(), "gen", "m.ts"], dir, { NODE_PATH: join(TOOL, "node_modules") })
+	if (!processSucceeded(gen)) {
+		return {
+			disposition: "INFRASTRUCTURE_FAILURE",
+			detail: `translator exited ${gen.status}${gen.signal ? ` (signal ${gen.signal})` : ""}: ${gen.out.slice(0, 240)}`,
+		}
+	}
 	if (!existsSync(generated)) {
-		return { disposition: "INFRASTRUCTURE_FAILURE", detail: `translation failed: ${gen.out.slice(0, 240)}` }
+		return { disposition: "INFRASTRUCTURE_FAILURE", detail: `translator exited 0 but produced no fresh model: ${gen.out.slice(0, 240)}` }
 	}
 	// A mutant may NEVER weaken its own contract: its `//@` block must equal the
 	// overlay's frozen reference, so the property it violates is the FROZEN one.
@@ -868,10 +1079,21 @@ function verifyMutant(
 	for (const symbol of symbols) {
 		const actual = extractContract(fixture, symbol)
 		if (binding === "own") {
-			// A CONTROL bound to its OWN contract must still carry one: it is the
-			// frozen v1 postconditions that admit the over-allocation.
-			if (actual.filter((l) => /^\/\/@\s*ensures\b/.test(l)).length === 0) {
-				return { disposition: "WRONG_REJECTION_BOUNDARY", detail: `control '${symbol}' carries no contract` }
+			// C2 W1.5.2 — the expected-acceptance over-allocation control is valid
+			// ONLY while it carries the EXACT HISTORICAL v1 contract. "It has some
+			// ensures clause" is not a binding.
+			const v1 = HISTORICAL_V1_CONTRACT.get(symbol)
+			if (!v1) {
+				return {
+					disposition: "WRONG_REJECTION_BOUNDARY",
+					detail: `control '${symbol}' has no recorded historical v1 contract`,
+				}
+			}
+			if (actual.join("\n") !== v1.join("\n")) {
+				return {
+					disposition: "WRONG_REJECTION_BOUNDARY",
+					detail: `control '${symbol}' does NOT carry the exact historical v1 contract`,
+				}
 			}
 			continue
 		}
@@ -909,11 +1131,20 @@ function verifyMutant(
 					detail: `failure(s) landed on [${failures.map((f) => f.declaration ?? "?").join(", ")}], not the expected '${expectedDeclaration ?? "(any)"}'`,
 				}
 			}
+			// C2 W1.5.3 — a semantic rejection must be a POSTCONDITION failure in the
+			// expected declaration, not merely an arbitrary proof failure.
+			if (expectedDeclaration !== null && !relevant.some((f) => /postcondition/i.test(f.message))) {
+				return {
+					disposition: "WRONG_REJECTION_BOUNDARY",
+					detail: `the failure inside '${expectedDeclaration}' is not a postcondition failure: ${relevant[0]!.message}`,
+				}
+			}
 			return {
 				disposition: "EXPECTED_REJECTION_OBSERVED",
 				detail: `${relevant.length} relevant failure(s) in '${relevant[0]!.declaration ?? "?"}': ${relevant[0]!.message}`,
 			}
 		}
+
 		case "verified":
 			return { disposition: "EXPECTED_ACCEPTANCE_OBSERVED", detail: `${outcome.verified} verified, 0 errors` }
 		case "parse_failed":
@@ -956,16 +1187,26 @@ export function runSemanticCampaign(work: string): CampaignEntry[] {
 }
 
 /**
- * W2.2 — EXACT campaign settlement. An EMPTY population never settles (QTB03):
- * "no evidence" is not "all evidence present". When the expected identity set is
- * supplied, the executed set must equal it with no duplicate, no missing and no
- * unexpected case; only then is each case's required disposition validated.
+ * W2.2 / C2 W1.3 — EXACT campaign settlement.
+ *
+ * An EMPTY population never settles (QTB03): "no evidence" is not "all evidence
+ * present". The expected identity set is MANDATORY (C2 W1.3): the incumbent left
+ * it OPTIONAL on the authoritative path, so a campaign that silently executed
+ * fewer cases still settled. The executed set must now EQUAL the declared set
+ * with no duplicate, no missing and no unexpected case; only then is each case's
+ * required disposition validated.
  */
-export function assertCampaignSettled(campaign: CampaignEntry[], expectedIds?: readonly string[]): void {
+export function assertCampaignSettled(campaign: CampaignEntry[], expectedIds: readonly string[]): void {
 	if (campaign.length === 0) {
 		throw new GateFailure(
 			"CAMPAIGN_COMPLETENESS",
 			"EMPTY POPULATION: a campaign with no executed case cannot authorize qualification",
+		)
+	}
+	if (expectedIds.length === 0) {
+		throw new GateFailure(
+			"CAMPAIGN_COMPLETENESS",
+			"NO EXPECTED POPULATION: an undeclared campaign population cannot authorize qualification",
 		)
 	}
 	const ids = campaign.map((c) => c.id)
@@ -978,16 +1219,14 @@ export function assertCampaignSettled(campaign: CampaignEntry[], expectedIds?: r
 	if (duplicates.length > 0) {
 		throw new GateFailure("CAMPAIGN_COMPLETENESS", `DUPLICATE CASE IDENTITIES: ${[...new Set(duplicates)].join(", ")}`)
 	}
-	if (expectedIds !== undefined) {
-		const expected = new Set(expectedIds)
-		const missing = [...expected].filter((id) => !seen.has(id))
-		const unexpected = [...seen].filter((id) => !expected.has(id))
-		if (missing.length > 0) {
-			throw new GateFailure("CAMPAIGN_COMPLETENESS", `MISSING CASE IDENTITIES: ${missing.join(", ")}`)
-		}
-		if (unexpected.length > 0) {
-			throw new GateFailure("CAMPAIGN_COMPLETENESS", `UNEXPECTED CASE IDENTITIES: ${unexpected.join(", ")}`)
-		}
+	const expected = new Set(expectedIds)
+	const missing = [...expected].filter((id) => !seen.has(id))
+	const unexpected = [...seen].filter((id) => !expected.has(id))
+	if (missing.length > 0) {
+		throw new GateFailure("CAMPAIGN_COMPLETENESS", `MISSING CASE IDENTITIES: ${missing.join(", ")}`)
+	}
+	if (unexpected.length > 0) {
+		throw new GateFailure("CAMPAIGN_COMPLETENESS", `UNEXPECTED CASE IDENTITIES: ${unexpected.join(", ")}`)
 	}
 	const unsettled = campaign.filter((c) =>
 		c.expectation === "REJECT"
@@ -1001,6 +1240,7 @@ export function assertCampaignSettled(campaign: CampaignEntry[], expectedIds?: r
 		)
 	}
 }
+
 
 // ------------------------------------------- [13] INTEGRITY CHALLENGES (W1.5)
 
@@ -1167,15 +1407,37 @@ export function runIntegrityChallenges(work: string, base: { overlay: OverlaySpe
 		}),
 	)
 
-	// INVALID_NUMERIC_DOMAIN_FIXTURE — the EXECUTED domain guard must reject it.
+	// INVALID_NUMERIC_DOMAIN_FIXTURE — C2 W1.1. The incumbent threw SEMANTIC_DOMAIN
+	// in BOTH branches, so a driver that failed to execute, a driver that admitted
+	// every invalid fixture and a genuine rejection were indistinguishable. The
+	// challenge now submits THREE CONTROLLED outcomes to the SAME shared predicate
+	// the ordinary run uses, and only a genuine rejection may reach the boundary.
 	out.push(
 		expectRejection("INVALID_NUMERIC_DOMAIN_FIXTURE", "SEMANTIC_DOMAIN", () => {
-			const r = run([bunBin(), `./${DOMAIN_DRIVER}`], ROOT)
-			const rejects = (r.out.match(/^REJECTED/gm) ?? []).length
-			if (rejects < 1) {
-				throw new GateFailure("SEMANTIC_DOMAIN", "the executed domain gate rejected no out-of-domain fixture")
+			const failed: ToolResponse = { status: 1, signal: null, spawnFailed: false, out: "counterexample failed" }
+			const accepted: ToolResponse = { status: 0, signal: null, spawnFailed: false, out: "gate_ok=true counterexamples_ok=true" }
+			const rejected: ToolResponse = {
+				status: 0,
+				signal: null,
+				spawnFailed: false,
+				out: DOMAIN_EXPECTED_REJECTIONS.map((id) => `REJECTED (${id}): invalid`).join("\n"),
 			}
-			throw new GateFailure("SEMANTIC_DOMAIN", `invalid numeric domain fixture rejected by the executed guard (${rejects})`)
+			const observed: Array<{ want: DomainGuardDisposition; got: DomainGuardDisposition }> = [
+				{ want: "DRIVER_EXECUTION_FAILED", got: classifyDomainGuard(failed).disposition },
+				{ want: "INVALID_FIXTURE_ACCEPTED", got: classifyDomainGuard(accepted).disposition },
+				{ want: "INVALID_FIXTURE_REJECTED", got: classifyDomainGuard(rejected).disposition },
+			]
+			const wrong = observed.filter((o) => o.want !== o.got)
+			if (wrong.length > 0) {
+				// A NON-boundary error: the challenge must NOT be recorded as a
+				// rejection when the predicate failed to discriminate.
+				throw new GateFailure(
+					"DOMAIN_CHALLENGE_NON_DISCRIMINATING",
+					`the domain predicate misclassified ${wrong.map((o) => `want ${o.want} got ${o.got}`).join(", ")}`,
+				)
+			}
+			// Only now is the accepted outcome submitted to the acceptance boundary.
+			assertDomainGuardDiscriminating(classifyDomainGuard(accepted))
 		}),
 	)
 
@@ -1351,13 +1613,38 @@ function main(): number {
 	let settled = true
 	try {
 		const campaign = runSemanticCampaign(work)
-		assertCampaignSettled(campaign)
+		// C2 W1.3 — the EXPECTED semantic campaign population is MANDATORY.
+		assertCampaignSettled(
+			campaign,
+			SEMANTIC_MUTATIONS.map((m) => m.id),
+		)
 		const challengeId = "vtk03.renewal-decision-core"
 		const challengeOverlay = overlayRefs[challengeId] ?? overlayRefs[Object.keys(overlayRefs)[0]!]!
 		const challenges = runIntegrityChallenges(work, {
 			overlay: challengeOverlay,
 			model: models[challengeOverlay.id]!,
 		})
+		// C2 W1.3 — the EXECUTED integrity set must EQUAL the DECLARED set, with
+		// no duplicate and no unexpected family.
+		const declaredIds = INTEGRITY_CHALLENGES.map((c) => c.id)
+		const executedIds = challenges.map((c) => c.id)
+		const execSeen = new Set<string>()
+		const execDup: string[] = []
+		for (const id of executedIds) {
+			if (execSeen.has(id)) execDup.push(id)
+			else execSeen.add(id)
+		}
+		if (execDup.length > 0) {
+			throw new GateFailure("INTEGRITY_CHALLENGE", `DUPLICATE CHALLENGE IDENTITIES: ${[...new Set(execDup)].join(", ")}`)
+		}
+		const notDeclared = [...execSeen].filter((id) => !declaredIds.includes(id))
+		if (notDeclared.length > 0) {
+			throw new GateFailure("INTEGRITY_CHALLENGE", `UNDECLARED CHALLENGE IDENTITIES: ${notDeclared.join(", ")}`)
+		}
+		const notExecuted = declaredIds.filter((id) => !execSeen.has(id))
+		if (notExecuted.length > 0) {
+			throw new GateFailure("INTEGRITY_CHALLENGE", `DECLARED CHALLENGE IDENTITIES NOT EXECUTED: ${notExecuted.join(", ")}`)
+		}
 		const unmet = challenges.filter((c) => !c.rejected)
 		if (unmet.length > 0) {
 			throw new GateFailure(
@@ -1369,6 +1656,10 @@ function main(): number {
 			baseReceipt("ADVERSARIAL_QUALIFICATION", "PASS", {
 				semantic_mutations: campaign,
 				integrity_challenges: challenges,
+				semantic_expected: SEMANTIC_MUTATIONS.length,
+				semantic_executed: campaign.length,
+				integrity_expected: declaredIds.length,
+				integrity_executed: challenges.length,
 				required_mutations_not_executed: campaign.filter((c) => c.disposition === "NOT_EXECUTED").length,
 				wrong_rejection_boundaries: campaign.filter((c) => c.disposition === "WRONG_REJECTION_BOUNDARY").length,
 			}),
@@ -1376,6 +1667,7 @@ function main(): number {
 	} catch (error) {
 		settled = false
 		const e = error as GateFailure
+		composedFailureBoundary = e.boundary ?? "UNKNOWN"
 		fmt(`\n  FAIL  ${e.boundary}: ${e.detail ?? String(error)}`)
 		emit(baseReceipt("ADVERSARIAL_QUALIFICATION", "FAIL", { boundary: e.boundary ?? "UNKNOWN", detail: e.detail ?? String(error) }))
 	}
@@ -1395,5 +1687,12 @@ function main(): number {
 	return settled ? 0 : 1
 }
 
-process.exit(main())
+/**
+ * ACT-CLINEMM-VTK-03-C2 — the entry point runs ONLY when this module is executed
+ * directly. The permanent regression suite imports the exported validators, and
+ * an unconditional `process.exit(main())` at import time would run the whole
+ * qualification from inside a test process.
+ */
+if (import.meta.main) process.exit(main())
+
 

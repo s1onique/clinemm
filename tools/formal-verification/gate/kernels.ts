@@ -12,6 +12,13 @@
  * weakening therefore fails, because the clause TEXT differs.
  */
 
+import {
+	budgetCaseKeys,
+	classifierCaseKeys,
+	compositionCaseKeys,
+	decisionCaseKeys,
+} from "./caseKeys"
+
 export interface OverlaySpec {
 	/** Stable overlay identity used in receipts. */
 	readonly id: string
@@ -31,8 +38,31 @@ export interface OverlaySpec {
 	 * The COMPLETE expected case population. For a sectioned harness each entry
 	 * is one section; the population is asserted exactly, so a shrunk domain
 	 * cannot pass by producing fewer rows.
+	 *
+	 * ACT-CLINEMM-VTK-03-C2 (W1.4): `inputFields` names how many comma-separated
+	 * fields of a row form the CASE KEY for a FLAT stream (one that carries no
+	 * `inputs|outputs` bar). The expected key set is constructed INDEPENDENTLY
+	 * from the frozen domain below, so substituting one case identity while
+	 * keeping the row count and the output agreement is detected.
 	 */
-	readonly populations: ReadonlyArray<{ readonly section: string | null; readonly cases: number }>
+	readonly populations: ReadonlyArray<{
+		readonly section: string | null
+		readonly cases: number
+		/**
+		 * The complete expected case identities, constructed from the frozen
+		 * finite domain in `caseKeys.ts`. This is NOT read from either stream.
+		 */
+		readonly expectedKeys: () => readonly string[]
+		/** Field count of a FLAT row's key half; `null` means "split on `|`". */
+		readonly inputFields: number | null
+	}>
+	/**
+	 * ACT-CLINEMM-VTK-03-C2 (W1.2): the EXACT declaration population the overlay
+	 * must reproduce. Bound by deterministic TypeScript-AST comparison, so a
+	 * member type swap, a `?` optionality swap or an OMITTED declaration is
+	 * refused at SOURCE_BINDING.
+	 */
+	readonly expectedDeclarations: readonly string[]
 }
 
 export interface KernelSpec {
@@ -74,7 +104,8 @@ export const OVERLAYS: ReadonlyArray<OverlaySpec> = [
 		differential: "tools/formal-verification/verification/differential.ts",
 		differentialMode: null,
 		frozenContract: "tools/formal-verification/verification/contracts/vtk02.contracts.frozen.txt",
-		populations: [{ section: null, cases: 504 }],
+		populations: [{ section: null, cases: 504, expectedKeys: budgetCaseKeys, inputFields: 4 }],
+		expectedDeclarations: ["ProgressSensitiveRenewalPolicy"],
 	},
 	{
 		id: "vtk03.renewal-decision-core",
@@ -85,12 +116,19 @@ export const OVERLAYS: ReadonlyArray<OverlaySpec> = [
 		differentialMode: null,
 		frozenContract: "tools/formal-verification/verification/contracts/vtk03.contracts.frozen.txt",
 		populations: [
-			{ section: "#CLASSIFY", cases: 32 },
-			{ section: "#DECISION", cases: 40 },
-			{ section: "#COMPOSE", cases: 256 },
+			{ section: "#CLASSIFY", cases: 32, expectedKeys: classifierCaseKeys, inputFields: null },
+			{ section: "#DECISION", cases: 40, expectedKeys: decisionCaseKeys, inputFields: null },
+			{ section: "#COMPOSE", cases: 256, expectedKeys: compositionCaseKeys, inputFields: null },
+		],
+		expectedDeclarations: [
+			"TWLProgressClassification",
+			"TWLRenewalDecision",
+			"RenewalProgressFacts",
+			"RenewalDecisionFacts",
 		],
 	},
 ]
+
 
 export const KERNELS: ReadonlyArray<KernelSpec> = [
 	{
@@ -294,4 +332,57 @@ export const INTEGRITY_CHALLENGES: ReadonlyArray<IntegrityChallengeSpec> = [
 	{ id: "INVALID_NUMERIC_DOMAIN_FIXTURE", boundary: "SEMANTIC_DOMAIN" },
 	{ id: "PANEL_SOURCE_SUBSTITUTION", boundary: "SOURCE_BINDING" },
 ]
+
+/**
+ * ACT-CLINEMM-VTK-03-C2 (W1.1) — THE INTENDED OUT-OF-DOMAIN FIXTURES.
+ *
+ * These are the EXACT fixture identities the executed numeric-domain guard must
+ * reject. The acceptance predicate requires EVERY identity below to appear in
+ * the driver's `REJECTED (...)` stream, so "the driver rejected something" and
+ * "the driver rejected the intended fixture" are no longer the same claim.
+ */
+export const DOMAIN_EXPECTED_REJECTIONS: readonly string[] = [
+	"1,1,1.5",
+	"1,1,9007199254740991",
+	"1,0,Infinity",
+	"NaN,1,0",
+	"1,1,-Infinity",
+	"1.9,1,0",
+	"9007199254740991,2,1",
+]
+
+/**
+ * ACT-CLINEMM-VTK-03-C2 (W1.3) — the MANDATORY normalization campaign population.
+ * The acceptance predicate requires the executed identity set to EQUAL this set,
+ * so a campaign that silently executes fewer mutants cannot settle.
+ */
+export const NORMALIZATION_MUTATIONS: ReadonlyArray<{ readonly id: string }> = [
+	{ id: "N01-COMMITTED-RENEWALS-ALWAYS-ZERO" },
+	{ id: "N02-EXHAUSTION-COMPARISON-REVERSED" },
+	{ id: "N03-GRACE-BOUNDARY-INCLUSIVE" },
+]
+
+/**
+ * ACT-CLINEMM-VTK-03-C2 (W1.5.2) — the HISTORICAL v1 frozen contract.
+ *
+ * The over-allocation control (`overallocation.v1.ts`) exists ONLY to demonstrate
+ * that the v1 INEQUALITY contract admits a million-renewal over-allocation. Its
+ * expected acceptance is therefore evidence about CONTRACT STRENGTH, and it is
+ * valid only while the control carries EXACTLY this historical v1 block. Bound
+ * here as data so the control cannot silently drift to a different contract.
+ */
+export const HISTORICAL_V1_CONTRACT: ReadonlyMap<string, readonly string[]> = new Map([
+	[
+		"renewalBudget",
+		[
+			"//@ verify",
+			"//@ ensures \\result >= 0",
+			"//@ ensures \\result >= Math.max(0, Math.floor(policy.graceRenewalsWithoutProgress))",
+			"//@ ensures \\result >= Math.max(0, Math.floor(policy.graceRenewalsWithoutProgress)) + Math.max(0, Math.floor(policy.strategyRecoveryAttempts))",
+			"//@ ensures receiptCredits <= 0 ==> \\result === Math.max(0, Math.floor(policy.graceRenewalsWithoutProgress)) + Math.max(0, Math.floor(policy.strategyRecoveryAttempts))",
+			"//@ ensures receiptCredits >= 1 ==> \\result >= Math.max(0, Math.floor(policy.graceRenewalsWithoutProgress)) + 2 * Math.max(0, Math.floor(policy.strategyRecoveryAttempts))",
+		],
+	],
+])
+
 
