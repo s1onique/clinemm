@@ -58,6 +58,8 @@ export function createProductionPendingPromptCapture(): {
 		delivery: "queue" | "steer" | undefined
 		jobId?: string
 		promptId: string
+		/** ACT-CLINEMM-BJCC-08: present only for a multi-entry coalescing drain. */
+		retiredPromptIds?: readonly string[]
 	}) => void
 	onRunTurnStarted: (input: { sessionId: string; delivery: "queue" | "steer" | undefined; jobId?: string }) => void
 	onAgentTurnDone: (input: {
@@ -95,7 +97,22 @@ export function createProductionPendingPromptCapture(): {
 				promptId: input.promptId,
 				...(input.jobId !== undefined ? { jobId: input.jobId } : {}),
 			})
-			setHeldContinuationPromptForSession(input.sessionId, input.promptId)
+			// ACT-CLINEMM-BJCC-08 (W4) — COALESCED-BATCH RETIREMENT.
+			//
+			// ONE coalescing drain retires SEVERAL queue entries and dispatches
+			// them as ONE turn, so EVERY retired entry is started by the run that
+			// is about to begin. Holding only the aggregate entry left the other
+			// entries un-joined, un-started and un-consumed in the completion
+			// authority (`PromptQueued` forever) — a permanent `pending_prompt`
+			// hold with an EMPTY host queue, which is the incident.
+			//
+			// The observation cardinality is unchanged (one
+			// `continuation_scheduled` per drain); only the held batch carries the
+			// full retired set, which the canonical `run-started` join then binds
+			// to this run. A single-entry shift holds exactly its own id.
+			for (const retiredPromptId of input.retiredPromptIds ?? [input.promptId]) {
+				setHeldContinuationPromptForSession(input.sessionId, retiredPromptId)
+			}
 		},
 		onRunTurnStarted: (input) => {
 			recordRunStart(input)

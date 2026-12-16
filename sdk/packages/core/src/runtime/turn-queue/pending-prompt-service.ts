@@ -193,6 +193,21 @@ export interface PendingPromptsControllerDeps {
 		delivery: PendingPromptDelivery;
 		jobId?: string;
 		/**
+		 * ACT-CLINEMM-BJCC-08 (W4) — BATCH PROVENANCE AT DISPATCH.
+		 *
+		 * Present ONLY when `shiftCoalescedTerminalWakes` retired MORE THAN ONE
+		 * queued entry with this single drain. It carries exactly the retired
+		 * queue-entry identities (the aggregate entry's id first) — the same set
+		 * `PendingPromptEntry.coalescedPromptIds` carries.
+		 *
+		 * It exists because the OBSERVATION cardinality must stay ONE per drain
+		 * (C5/C6 are per-shift seams and the accepted NTSC01 scheduler
+		 * cardinality is defined on them), while the completion authority must
+		 * still learn that EVERY retired entry is being started by this one run.
+		 * A consumer that ignores this field keeps the incumbent behaviour.
+		 */
+		retiredPromptIds?: readonly string[];
+		/**
 		 * ACT-CLINEMM-P0-COMPLETION-CONTINUATION-CONTROL-AUTHORITY01-CORRECTION01-STRUCTURAL-BOUNDARY:
 		 * Surfaces the entry's structural authority at C6 (the
 		 * load-bearing seam before `deps.send` actually fires).
@@ -695,6 +710,15 @@ export class PendingPromptsController {
 			// exactly once per shift. The diagnostic can therefore
 			// observe "C6=2 with C5=1" as a duplicate-dispatch
 			// fingerprint.
+			// ACT-CLINEMM-BJCC-08 (W4): the retired-entry set travels on the SAME
+			// single C6 observation. `shiftCoalescedTerminalWakes` may retire
+			// SEVERAL queued entries with THIS one shift; the completion
+			// authority must learn that every one of them is started by this
+			// run, otherwise the members stay `PromptQueued` forever and
+			// withhold the authoritative completed phase on `pending_prompt`
+			// with an EMPTY host queue (ACT-CLINEMM-BJCC-08 RED). The
+			// observation CARDINALITY stays one per shift, which is what the
+			// accepted scheduler cardinality is defined on.
 			if (this.deps.onBeforeDispatch) {
 				this.deps.onBeforeDispatch({
 					sessionId,
@@ -707,6 +731,11 @@ export class PendingPromptsController {
 					// actually fires).
 					...(next.runtimeControlKind !== undefined
 						? { runtimeControlKind: next.runtimeControlKind }
+						: {}),
+					// Present ONLY for a genuine multi-entry shift, so a single
+					// shift keeps the incumbent payload byte-for-byte.
+					...(next.coalescedPromptIds !== undefined && next.coalescedPromptIds.length > 1
+						? { retiredPromptIds: next.coalescedPromptIds }
 						: {}),
 				});
 			}

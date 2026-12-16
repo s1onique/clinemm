@@ -431,6 +431,12 @@ export default defineConfig({
 			// keep the base config's @cline/core stub alias in scope.
 			// Mirrors the OCRRD01 sibling exclusion just above.
 			"src/sdk/__tests__/pending-prompt-lifecycle-discriminator01.ocrrd01.c24-c-bridge.test.ts",
+			// ACT-CLINEMM-BJCC-08 (W1): the pending-prompt FINALIZATION LIVENESS
+			// witness drives the REAL host turn queue and the REAL Elm completion
+			// authority through `@cline-internal/core/...` aliases. It runs under
+			// `vitest.config.c2-4-c-bridge.ts`. Excluded here so the base config's
+			// `@cline/core` stub alias stays out of its resolution domain.
+			"src/sdk/__tests__/pending-prompt-coalescence-finalization-liveness.bjcc08.c24-c-bridge.test.ts",
 			// ACT-CLINEMM-PROVIDER-INSTANCE-IDENTITY-IMPLEMENTATION01 / R3-R5
 			// (persistence phase): the instance-store + typed-projector
 			// tests run under the dedicated

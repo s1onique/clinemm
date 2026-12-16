@@ -27,6 +27,11 @@ const sdkCoreRoot = path.resolve(repoRoot, "sdk/packages/core/src")
 const sdkCoreHost = path.resolve(sdkCoreRoot, "runtime/host/local-runtime-host")
 const sdkCoreSessionService = path.resolve(sdkCoreRoot, "session/services/file-session-service")
 const sdkCoreTypesEvents = path.resolve(sdkCoreRoot, "types/events")
+// ACT-CLINEMM-BJCC-08 (W1): the REAL `PendingPromptsController` +
+// `PendingPromptService` (including the incumbent coalescing
+// `shiftCoalescedTerminalWakes`). The finalization-liveness witness drives the
+// HOST'S OWN turn queue rather than a re-implementation of it.
+const sdkCoreTurnQueue = path.resolve(sdkCoreRoot, "runtime/turn-queue/pending-prompt-service")
 const sdkCoreAgentMessageCodec = path.resolve(sdkCoreRoot, "runtime/config/agent-message-codec")
 const sdkCoreSessionRuntimeOrchestrator = path.resolve(sdkCoreRoot, "runtime/orchestration/session-runtime-orchestrator")
 // ACT-CLINEMM-TERMINAL-CONTINUATION-LIVENESS-02-PRODUCTION-RECOVERY
@@ -614,7 +619,10 @@ export default defineConfig({
 			// queue lifecycle (C4 -> C5 -> C6 -> C7 -> C8) and
 			// observing the Elm `pending_prompt` hold transition.
 			"src/sdk/__tests__/pending-prompt-lifecycle-discriminator01.ocrrd01.c24-c-bridge.test.ts",
-			// ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-01 (AMENDMENT-01):
+			// ACT-CLINEMM-BJCC-08 (W1): the pending-prompt FINALIZATION LIVENESS
+			// witness. Drives the REAL host turn queue (coalescing drain) through
+			// the production capture seam into the REAL Elm completion authority.
+			"src/sdk/__tests__/pending-prompt-coalescence-finalization-liveness.bjcc08.c24-c-bridge.test.ts",
 			// production REACHABILITY of the R1 execution-stagnation recovery.
 			// Drives the REAL `buildSessionConfig()` producer (ACT vs PLAN),
 			// the REAL `LocalRuntimeHost` AgentConfig forwarding seam, and the
@@ -769,6 +777,10 @@ export default defineConfig({
 			"@cline-internal/core/runtime/observability/sdk-abort-cause-retention": sdkCoreSdkAbortCauseRetention,
 			// ACT-CLINEMM-P0-COMPLETION-CONTINUATION-CONTROL-AUTHORITY01-CORRECTION03-PROVIDER-BOUNDARY:
 			"@cline-internal/core/runtime/turn-queue/host-runtime-control-brand": sdkCoreHostRuntimeControlBrand,
+			// ACT-CLINEMM-BJCC-08 (W1): the REAL host turn queue
+			// (`PendingPromptsController` + `PendingPromptService`, including
+			// the incumbent coalescing `shiftCoalescedTerminalWakes`).
+			"@cline-internal/core/runtime/turn-queue/pending-prompt-service": sdkCoreTurnQueue,
 			// ACT-CLINEMM-FACTORIZE-F1-WORKING-CONTEXT-CARRIER-AUTHORITY01
 			// (seventy-seventh-pass, CORRECTION02 real-producer-witness):
 			// real `createContextCompactionPrepareTurn` factory,

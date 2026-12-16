@@ -104,22 +104,31 @@ export function subscribeCanonicalRuntimeEventsToShadow(
 					sessionId,
 					runId,
 				})
-				// Join the held continuation prompt with
-				// this run, ONLY when a factual prompt is
+				// Join the held continuation prompt(s) with
+				// this run, ONLY when factual prompt(s) are
 				// held for THIS session. Consume exactly
-				// once. Adversarial: a held prompt for
-				// session S1 + a run-started for S2
-				// produces NO continuation_started.
-				const heldPromptId = heldContinuationPromptsBySessionId.get(sessionId)
-				if (typeof heldPromptId === "string" && heldPromptId.length > 0) {
+				// once. Adversarial: held prompts for
+				// session S1 + a run-started for S2 produce
+				// NO continuation_started.
+				//
+				// ACT-CLINEMM-BJCC-08 (W4): a coalescing drain
+				// retires N queue entries with ONE dispatch, so
+				// the held batch may contain MORE than one
+				// prompt identity. EVERY held prompt is joined
+				// to this run, because the run is what retires
+				// them; the batch is consumed exactly once.
+				const heldPromptIds = heldContinuationPromptsBySessionId.get(sessionId)
+				if (heldPromptIds && heldPromptIds.length > 0) {
 					heldContinuationPromptsBySessionId.delete(sessionId)
-					captureContinuationCardinalityAuthorityRecord({
-						stage: "continuation_started",
-						origin: "pending_prompt_drain",
-						sessionId,
-						promptId: heldPromptId,
-						runId,
-					})
+					for (const heldPromptId of heldPromptIds) {
+						captureContinuationCardinalityAuthorityRecord({
+							stage: "continuation_started",
+							origin: "pending_prompt_drain",
+							sessionId,
+							promptId: heldPromptId,
+							runId,
+						})
+					}
 				}
 			}
 		}
@@ -190,19 +199,33 @@ export function subscribeCanonicalRuntimeEventsToShadow(
  * when the capture seam is OFF. Zero behavioral impact when capture
  * is disabled.
  */
-const heldContinuationPromptsBySessionId = new Map<string, string>()
+const heldContinuationPromptsBySessionId = new Map<string, string[]>()
 
 /**
- * Set the held continuation prompt for `sessionId`. Called from the
- * `onBeforeDispatch` hook (C6 / continuation_scheduled) so a
- * subsequent `run-started` for the same session can join them.
- * Replaces any prior held prompt for the same session (one held
- * prompt per session at a time).
+ * ACT-CLINEMM-BJCC-08 (W4) — COALESCED-BATCH CONSERVATION.
+ *
+ * A single coalescing drain retires N queued terminal-wake entries with ONE
+ * dispatch (`PendingPromptService.shiftCoalescedTerminalWakes`), and the queue
+ * controller now reports every retired entry identity at C5/C6. A single-slot
+ * hold would let the LAST reported entry replace the earlier ones, so the
+ * earlier prompts would never receive `continuation_started` and would stay
+ * `PromptScheduled` in the Elm completion authority — a permanent
+ * `pending_prompt` hold with an EMPTY host queue (ACT-CLINEMM-BJCC-08 RED).
+ *
+ * The hold is therefore PER SESSION and holds EVERY prompt the host has
+ * scheduled for that session's next run. Nothing else changes: one held batch
+ * per session, consumed exactly once by the first `run-started`, and a
+ * `run-started` for a DIFFERENT session still joins nothing.
  */
 export function setHeldContinuationPromptForSession(sessionId: string, promptId: string): void {
 	if (typeof sessionId !== "string" || sessionId.length === 0) return
 	if (typeof promptId !== "string" || promptId.length === 0) return
-	heldContinuationPromptsBySessionId.set(sessionId, promptId)
+	const held = heldContinuationPromptsBySessionId.get(sessionId)
+	if (!held) {
+		heldContinuationPromptsBySessionId.set(sessionId, [promptId])
+		return
+	}
+	if (!held.includes(promptId)) held.push(promptId)
 }
 
 /**
@@ -219,9 +242,14 @@ export function clearHeldContinuationPromptForSession(sessionId: string): void {
  * Test-only: inspect the held-prompt map. Production code MUST NOT
  * read from this — the state is diagnostic-only and observable
  * solely through the CCARD ring buffer.
+ *
+ * ACT-CLINEMM-BJCC-08: the held batch may carry SEVERAL prompt identities for a
+ * coalescing drain, so this inspector returns the FIRST held identity and keeps
+ * its original `string | undefined` shape. The full batch is observable through
+ * the CCARD ring's `continuation_started` records.
  */
 export function getHeldContinuationPromptForSession(sessionId: string): string | undefined {
-	return heldContinuationPromptsBySessionId.get(sessionId)
+	return heldContinuationPromptsBySessionId.get(sessionId)?.[0]
 }
 
 /**

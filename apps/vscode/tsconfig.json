@@ -349,6 +349,14 @@
 		// the base config's @cline/core stub alias in scope. Mirrors
 		// the OCRRD01 sibling exclusion just above.
 		"src/sdk/__tests__/pending-prompt-lifecycle-discriminator01.ocrrd01.c24-c-bridge.test.ts",
+		// ACT-CLINEMM-BJCC-08 (W1): the pending-prompt FINALIZATION LIVENESS
+		// witness drives the REAL `PendingPromptsController` through the
+		// `@cline-internal/core/runtime/turn-queue/pending-prompt-service` alias,
+		// which is declared ONLY in `tsconfig.c2-4-c-bridge.json`. Excluding it
+		// here follows the INCUMBENT bridge-witness policy (see the NTSC01 and
+		// OCRRD01 exclusions above) and avoids spurious TS2307/TS7006
+		// diagnostics from the base project.
+		"src/sdk/__tests__/pending-prompt-coalescence-finalization-liveness.bjcc08.c24-c-bridge.test.ts",
 		// ACT-CLINEMM-FACTORIZE-F1-WORKING-CONTEXT-CARRIER-AUTHORITY01
 		// (seventy-seventh-pass, CORRECTION02 real-producer-witness):
 		// full-composition witness — REAL factory + REAL
