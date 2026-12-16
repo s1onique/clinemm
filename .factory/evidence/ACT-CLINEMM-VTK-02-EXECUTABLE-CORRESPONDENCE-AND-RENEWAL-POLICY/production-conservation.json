@@ -1,0 +1,42 @@
+{
+  "w7_production_conservation": {
+    "production_algorithm_delta": 0,
+    "production_configuration_delta": 0,
+    "public_api_delta": 0,
+    "new_runtime_dependencies": 0,
+    "new_runtime_authorities": 0,
+    "new_feature_flags": 0,
+    "act_owned_regressions": 0,
+    "production_source_files_modified": []
+  },
+  "evidence_executed": {
+    "progress_sensitive_renewal_suites": {
+      "files": [
+        "task-work-ledger.progress-sensitive-renewal01.test.ts",
+        "task-work-ledger.progress-sensitive-renewal01-correction01.c1-coverage.test.ts",
+        "task-work-ledger.progress-sensitive-renewal01-correction01.c2-decomposition-budget.test.ts",
+        "task-work-ledger.progress-sensitive-renewal01-correction01.c3-successor.test.ts",
+        "task-work-ledger.progress-sensitive-renewal01-correction01.c4-serialization.test.ts"
+      ],
+      "result": "5 files passed, 25 tests passed, 0 failed",
+      "command": "bun run test:vitest -- <the five suites>",
+      "exit": 0
+    },
+    "repository_hygiene": {
+      "command": "bun run verify:repository-hygiene",
+      "result": "repository-root hygiene gate PASS: 17976 tracked paths, 0 ephemeral root fixtures",
+      "exit": 0
+    },
+    "extension_typecheck": {
+      "command": "cd apps/vscode && bunx tsc --noEmit",
+      "result": "TSC_EXIT=0, 0 TypeScript errors",
+      "exit": 0
+    }
+  },
+  "not_performed": {
+    "vsix_built": false,
+    "dogfood_launched": false,
+    "reason": "formal proof is not live qualification; VSIX packaging and dogfood launch require a separate explicit operator instruction"
+  },
+  "pre_existing_failures_preserved": "none encountered in the executed checks"
+}

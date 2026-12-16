@@ -1,0 +1,37 @@
+{
+  "w4_contract_v2_verification": {
+    "status": "VERIFIED",
+    "generated_model_sha256": "3f1a9271ed8f7a9c2b4e9914c6290cd43401c07bb187578c92cc99bc7f9f8daa",
+    "dafny_result": "1 verified, 0 errors",
+    "verification_errors": 0,
+    "verification_timeouts": 0,
+    "unapproved_load_bearing_assumptions": 0,
+    "preconditions": 0,
+    "regeneration": "lsc gen from the annotation overlay; two consecutive runs byte-identical",
+    "generated_function_body_modified_by_hand": false,
+    "handwritten_dafny_algorithm": false
+  },
+  "w4_properties": [
+    { "id": "RB01", "kind": "direct", "statement": "\result == max(0,grace) + max(0,recovery) * (1 + max(0,credits))", "status": "VERIFIED" },
+    { "id": "RB02", "kind": "direct", "statement": "\result >= 0", "status": "VERIFIED" },
+    { "id": "RB03", "kind": "direct", "statement": "credits <= 0 ==> \result == max(0,grace) + max(0,recovery)", "status": "VERIFIED" },
+    { "id": "RB06", "kind": "direct", "statement": "recovery == 0 ==> \result == max(0,grace)", "status": "VERIFIED" },
+    { "id": "RB04", "kind": "derived", "statement": "monotonicity in credits", "status": "DERIVED_FROM_RB01", "derivation": "max(0,c) is monotone and max(0,r) >= 0, so B is non-decreasing in c" },
+    { "id": "RB05", "kind": "derived", "statement": "c >= 0 ==> B(c+1) - B(c) == max(0,r)", "status": "DERIVED_FROM_RB01", "derivation": "B(c+1)-B(c) = max(0,r)*((1+(c+1))-(1+c)) = max(0,r)" }
+  ],
+  "w4_overallocation_discriminator": {
+    "mutant_source": "const ordinaryBudget = grace + recovery * (1 + Math.max(0, Math.floor(receiptCredits))); return ordinaryBudget + (receiptCredits > 0 ? 1000000 : 0)",
+    "mechanically_translated": "lsc gen emits (ordinaryBudget + (if (receiptCredits > 0) then 1000000 else 0))",
+    "VTK01_CONTRACT": "VERIFIED_DESPITE_OVERALLOCATION",
+    "VTK01_DETAIL": "1 verified, 0 errors — every v1 clause is a lower bound",
+    "VTK02_CONTRACT": "FORMAL_VERIFICATION_REJECTED",
+    "VTK02_DETAIL": "0 verified, 1 error; the failing postcondition is the RB01 exact-budget clause",
+    "executed_not_analytical": true,
+    "overallocation_mutant": "REJECTED"
+  },
+  "w45_reused_semantic_mutants_under_v2": [
+    { "mutant": "non-negativity clamp removed", "result": "0 verified, 2 errors", "boundary": "FORMAL_VERIFICATION_REJECTED" },
+    { "mutant": "receipt-credit multiplier removed", "result": "0 verified, 1 error", "boundary": "FORMAL_VERIFICATION_REJECTED" }
+  ],
+  "renewal_budget_v2_formal_proof": "VERIFIED"
+}

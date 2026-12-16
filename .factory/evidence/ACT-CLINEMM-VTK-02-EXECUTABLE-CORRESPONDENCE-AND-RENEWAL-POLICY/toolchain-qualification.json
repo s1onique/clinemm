@@ -1,0 +1,20 @@
+{
+  "toolchain_persistent": true,
+  "persistent_location": "tools/formal-verification/",
+  "nixpkgs_revision": "8c91a71d13451abc40eb9dae8910f972f979852f",
+  "nix_flake_lock_narhash": "sha256-fnzKKPvS+BoieI/pTzotA5tkoM47EB1NpaBcgk4R97hE=",
+  "dafny_version": "4.11.0",
+  "dafny_executable_path": "/run/current-system/sw/bin/dafny -> /nix/store/hjbzcay8rlj69la10j51x1yz37cipgnv-Dafny-4.11.0/bin/Dafny",
+  "dafny_nix_store_identity": "/nix/store/hjbzcay8rlj69la10j51x1yz37cipgnv-Dafny-4.11.0",
+  "effective_solver_path": "/nix/store/3zr28jvx0x53785am0q4v7xj6y09rprj-z3-4.16.0/bin/z3",
+  "effective_solver_version": "Z3 version 4.16.0 - 64 bit",
+  "effective_solver_discovery_method": "wrapper inspection: /nix/store/...-Dafny-4.11.0/bin/Dafny is a bash wrapper that prepends the z3 store path; the release version alone would NOT have revealed the 4.16.0 solver",
+  "solver_delta_vs_vtk01": "VTK-01 used the upstream bundled solver; VTK-02 uses Z3 4.16.0 from the Nix build. Operator disposition: SOLVER_VERSION_DELTA=EXPECTED, requalification REQUIRED, no downgrade, no custom overlay.",
+  "node_version": "v22.23.2 (/nix/store/plv99x81wj3jyknnfdl7vyb0g74c27qy-nodejs-22.23.2)",
+  "bun_version": "1.4.4",
+  "lemmascript_version": "0.6.21",
+  "bignumber_js_version": "9.3.1",
+  "npm_lockfile_sha256": "2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e",
+  "nix_develop_shell_status": "flake locked and evaluated; store-path download exceeded one bounded host window on first build. The system Nix profile already supplies the SAME Dafny 4.11.0 + Z3 4.16.0, so verification was not blocked. The flake remains the pinned reproducibility contract.",
+  "production_runtime_dependency": false
+}

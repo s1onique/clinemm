@@ -1,0 +1,24 @@
+{
+  "gate_model": "tools/formal-verification/qualify.sh + its frozen contract + its reference mutants are part of the trusted computing base. Protection is NOT claimed against an actor who can simultaneously rewrite the gate, the production source, the frozen contract and the verifier.",
+  "mode": "qualify.sh --adversarial",
+  "exit": 0,
+  "rules_applied": [
+    "a hash mismatch is NEVER counted as a proof failure",
+    "an explanatory out-of-domain example is NEVER counted as an executed gate rejection"
+  ],
+  "mutations": [
+    { "mutation": "over-allocation", "required_discriminator": "formal proof failure", "observed": "FORMAL_VERIFICATION_REJECTED", "detail": "0 verified, 1 error (RB01)", "rejected": true },
+    { "mutation": "removed clamp", "required_discriminator": "formal proof failure", "observed": "FORMAL_VERIFICATION_REJECTED", "detail": "0 verified, 2 errors", "rejected": true },
+    { "mutation": "removed multiplier", "required_discriminator": "formal proof failure", "observed": "FORMAL_VERIFICATION_REJECTED", "detail": "0 verified, 1 error", "rejected": true },
+    { "mutation": "over-allocation under v1 (control)", "required_discriminator": "must VERIFY under the weaker contract", "observed": "VERIFIED_DESPITE_OVERALLOCATION", "detail": "1 verified, 0 errors", "rejected": true },
+    { "mutation": "stale generated model", "required_discriminator": "source-binding rejection", "observed": "SOURCE_BINDING_REJECTED", "rejected": true },
+    { "mutation": "weakened contract", "required_discriminator": "contract-integrity rejection", "observed": "CONTRACT_INTEGRITY_REJECTED", "detail": "3 < 4 clauses", "rejected": true },
+    { "mutation": "unjustified precondition", "required_discriminator": "contract-integrity rejection", "observed": "CONTRACT_INTEGRITY_REJECTED", "rejected": true },
+    { "mutation": "injected assumption", "required_discriminator": "proof-integrity rejection", "observed": "PROOF_INTEGRITY_REJECTED", "rejected": true },
+    { "mutation": "omitted target declaration", "required_discriminator": "coverage rejection", "observed": "VERIFICATION_COVERAGE_REJECTED", "rejected": true },
+    { "mutation": "modified generated algorithm", "required_discriminator": "generated-implementation rejection", "observed": "GENERATED_IMPLEMENTATION_REJECTED", "rejected": true },
+    { "mutation": "unsafe numeric input", "required_discriminator": "executed semantic-domain rejection", "observed": "EXECUTED_SEMANTIC_DOMAIN_REJECTION", "rejected": true }
+  ],
+  "all_ten_required_challenges_rejected": true,
+  "failing_boundaries": 0
+}

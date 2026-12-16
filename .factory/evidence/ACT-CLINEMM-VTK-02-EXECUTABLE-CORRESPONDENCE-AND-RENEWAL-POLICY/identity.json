@@ -1,0 +1,29 @@
+{
+  "act_id": "ACT-CLINEMM-VTK-02-EXECUTABLE-CORRESPONDENCE-AND-RENEWAL-POLICY",
+  "epic_id": "EPIC-CLINEMM-FORMAL-VERIFICATION-01",
+  "predecessor_act_id": "ACT-CLINEMM-VTK-01-TYPESCRIPT-FORMAL-VERIFICATION-FEASIBILITY",
+  "entry_head": "76427f1559e26c8ff2e912165ea5783d76472fbe",
+  "entry_tree": "75356ba68362888b272880c592f1aa962b15b5dd",
+  "entry_branch": "main",
+  "worktree_status_at_entry": "clean",
+  "protected_stashes": [
+    "stash@{0}: On main: daf01-wip",
+    "stash@{1}: WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02: repair the cross-layer type dependency"
+  ],
+  "predecessor_identities": {
+    "vtk01_entry_head": "48d2d9651d05bfc302c80717158fd3bb2eba253f",
+    "vtk01_subject_head": "c2c209379a7a94c93a827787b16b7470b618d44c",
+    "vtk01_final_head": "87d148030bccee51a455a2c43045bdaad589bc07",
+    "vtk01_manifest_verification": "PASS (20/20 artifacts verified with shasum -a 256 -c manifest.sha256 executed inside the evidence directory)",
+    "vtk01_proof_model_sha256": "d1cf7d7c2ec0418e574acfdf48054028d9aa07c39077b9ea126e57f7d957340d"
+  },
+  "source_identities_at_entry": {
+    "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts": "d7aa82177847d9903c5b8751556a4d963dcb9765f26be695dfb0c0b168739cc9",
+    "renewalBudget": "renewal-policy.ts:353-357",
+    "classifyRenewalProgress": "renewal-policy.ts:373-380",
+    "decideTwlRenewal": "renewal-policy.ts:392-430",
+    "countReceiptCredits": "renewal-policy.ts:339-346",
+    "renewalCoverageForItem": "renewal-policy.ts:111-122",
+    "coordinator_consumer": "coordinator.ts:1119 decideRenewalFor -> decideTwlRenewal; receiptCredits summed across the lineage at coordinator.ts:1125"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "w2_numeric_semantics": {
+    "correspondence_formula": "B = max(0,grace) + max(0,recovery) * (1 + max(0,credits))",
+    "sufficient_domain": [
+      "all original numeric inputs are finite safe integers",
+      "1 + C is exactly representable",
+      "R * (1 + C) is exactly representable",
+      "G + R * (1 + C) is exactly representable"
+    ],
+    "bound_used": "Number.MAX_SAFE_INTEGER, evaluated with BigInt arithmetic so the gate never uses the rounding it detects",
+    "not_claimed": "these are sufficient, not mathematically necessary, conditions for every exactly representable JavaScript calculation"
+  },
+  "counterexamples_executed_on_actual_production": [
+    { "id": "N01_fractional_credits", "grace": 1, "recovery": 1, "credits": 1.5, "observed": "3", "expected": "3", "agrees": true, "domain": "OUT(fractional:credits=1.5)", "note": "the integer model cannot represent 1.5 at all; production floors it" },
+    { "id": "N02_safe_inputs_unsafe_intermediate", "grace": 1, "recovery": 1, "credits": 9007199254740991, "observed": "9007199254740992", "expected": "9007199254740992", "exact_mathematical_result": "9007199254740993", "agrees": true, "domain": "OUT(unsafe_intermediate:1+credits=9007199254740992)" },
+    { "id": "N03_non_finite_input", "grace": 1, "recovery": 0, "credits": "Infinity", "observed": "NaN", "expected": "NaN", "agrees": true, "domain": "OUT(non_finite:credits=Infinity)" },
+    { "id": "N04_nan_policy_field", "grace": "NaN", "recovery": 1, "credits": 0, "observed": "NaN", "expected": "NaN", "agrees": true, "domain": "OUT(non_finite:grace=NaN)" },
+    { "id": "N05_negative_infinity_credits", "grace": 1, "recovery": 1, "credits": "-Infinity", "observed": "2", "expected": "2", "agrees": true, "domain": "OUT(non_finite:credits=-Infinity)" },
+    { "id": "N06_fractional_policy_parameter", "grace": 1.9, "recovery": 1, "credits": 0, "observed": "2", "expected": "2", "agrees": true, "domain": "OUT(fractional:grace=1.9)" }
+  ],
+  "w2_executable_domain_gate": {
+    "implementation": "tools/formal-verification/verification/numeric-domain.ts",
+    "executed": true,
+    "gate_ok": true,
+    "admits": "in-domain safe-integer fixtures",
+    "rejections_observed": 7,
+    "rejection_kinds": ["fractional", "unsafe_intermediate", "non_finite", "unsafe_input", "unsafe_result"],
+    "sample_rejections": [
+      "(1,1,1.5) -> fractional:credits=1.5",
+      "(1,1,9007199254740991) -> unsafe_intermediate:1+credits=9007199254740992",
+      "(1,0,Infinity) -> non_finite:credits=Infinity",
+      "(NaN,1,0) -> non_finite:grace=NaN",
+      "(1.9,1,0) -> fractional:grace=1.9",
+      "(9007199254740991,2,1) -> unsafe_result:budget=9007199254740995"
+    ],
+    "added_to_production_runtime": false,
+    "limitation": "a harness guard does NOT establish that production callers satisfy it"
+  },
+  "w2_production_input_chain": {
+    "DEFAULT_PROGRESS_SENSITIVE_RENEWAL_POLICY": "{ enabled: false, graceRenewalsWithoutProgress: 1, strategyRecoveryAttempts: 1 } — grace/recovery are compile-time LITERALS and are never operator-supplied",
+    "resolveProgressSensitiveRenewalPolicy": "only `enabled` varies (env override CLINEMM_TWL_PROGRESS_SENSITIVE_RENEWAL, then dogfood profile, then the disabled default). Parameters are unchanged by the wiring.",
+    "countReceiptCredits": "identities.size of a Set — a non-negative integer",
+    "renewalScopeOf_and_decideRenewalFor": "coordinator.ts:1125 sums countReceiptCredits over the lineage: receiptCredits is a SUM of cardinalities, so the domain argument accounts for the accumulated result, not one set",
+    "committedRenewals": "scope.reduce over member.renewalCount — a non-negative integer",
+    "test_only_paths": "tests construct policies directly; they are not production construction paths",
+    "persisted_or_external_policy_inputs": "none found: no persisted or externally supplied policy object exists"
+  },
+  "w2_production_domain_decision": {
+    "RESTRICTED_INTEGER_DOMAIN": "QUALIFIED",
+    "NORMAL_PRODUCTION_CALLER_DOMAIN": "ESTABLISHED (grace/recovery are the literals 1; receiptCredits is a sum of Set cardinalities; committedRenewals is a sum of kernel counters)",
+    "EXPORTED_FUNCTION_UNRESTRICTED_DOMAIN": "NOT_EQUIVALENT (fractional, NaN and Infinity inputs are outside the model; production floors/clamps them, and N02 shows a real precision divergence at the safe-integer boundary)",
+    "ledger_limit_bound_for_lineage": "NOT ESTABLISHED — no maximum lineage length or receipt count is invented; the cumulative sum is bounded only by the number of durable receipts the kernel can commit, which this ACT did not establish. The correspondence result is therefore CONDITIONAL on the declared safe-integer domain."
+  }
+}

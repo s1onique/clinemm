@@ -1,0 +1,22 @@
+{
+  "generated_by": "tools/formal-verification/qualify.sh",
+  "mode": "qualify",
+  "verdict": "PASS",
+  "symbol": "renewalBudget",
+  "source_path": "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts",
+  "source_sha256": "d7aa82177847d9903c5b8751556a4d963dcb9765f26be695dfb0c0b168739cc9",
+  "executable_span_sha256": "60c1606571837014ab0aa48f51e9108457b8889d7e8887531060a481995ecff6",
+  "overlay_sha256": "dccabd06b8b09d54e8df8f7e0f6b235bd31f80aaf4d105b621dbd3c92371a5c0",
+  "formal_model_sha256": "3f1a9271ed8f7a9c2b4e9914c6290cd43401c07bb187578c92cc99bc7f9f8daa",
+  "compiled_artifact_sha256": "5796afc225bf2011ca7b0d59468f833ddf608ba745c66e209a9ef634d4dd7618",
+  "differential_case_population": 504,
+  "differential_digest": "74d237e333e8df5c0f48e5527c438041af33ef616a8100f505ad3f593df735f4",
+  "verified_declarations": 1,
+  "verification_errors": "0",
+  "domain_out_of_domain_rejections": 7,
+  "dafny_version": "4.11.0",
+  "solver": "Z3 version 4.16.0 - 64 bit",
+  "node_version": "v22.23.2",
+  "contract_version": "vtk02.renewal-budget.v2",
+  "trusted_computing_base": "this gate, its frozen contract and reference mutations, the lsc translator, Dafny, Boogie and the effective SMT solver"
+}

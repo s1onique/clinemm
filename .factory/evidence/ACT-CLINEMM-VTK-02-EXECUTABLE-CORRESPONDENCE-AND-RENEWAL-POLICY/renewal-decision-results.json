@@ -1,0 +1,38 @@
+{
+  "w5_target": {
+    "path": "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts",
+    "target_function": "decideTwlRenewal (lines 392-430)",
+    "dependency_closure": ["classifyRenewalProgress (373-380)", "renewalBudget (353-357)"],
+    "annotation_overlay": "tools/formal-verification/verification/vtk02.renewal-decision.annotated-source.ts",
+    "annotations_only": true,
+    "authority_scope": "decideTwlRenewal is consulted by the coordinator for SAME-ITEM renewal decisions only. It does not replace general allocation authority, obligation eligibility, the Elm ledger kernel, or completion publication authority. Nothing here claims correctness of the complete execution scheduler."
+  },
+  "w5_translation_attempt": {
+    "classification_translation": "UNSUPPORTED",
+    "decision_translation": "UNSUPPORTED",
+    "translator": "lemmascript 0.6.21 (pinned)",
+    "translator_diagnostic": "ERROR: Dafny emission failed for 'classifyRenewalProgress' in dec.ts: Unsupported Dafny method call: .isFinite() on unknown",
+    "source_symbol": "classifyRenewalProgress (and decideTwlRenewal transitively)",
+    "unsupported_construct": "Number.isFinite()",
+    "minimal_reproducer": "export function probe(x: number): boolean { return Number.isFinite(x) }",
+    "minimal_reproducer_diagnostic": "ERROR: Dafny emission failed for 'probe' in mini.ts: Unsupported Dafny method call: .isFinite() on unknown",
+    "required_semantic_support": "a TRUSTED finite-number predicate in the emitted model; replacing it with `true` is forbidden because it removes reachable non-finite handling",
+    "bounded_probe": {
+      "what": "the decision core WITHOUT the isFinite guard was translated to establish whether the guard is the ONLY obstacle",
+      "result": "dec2.dfy.gen generated; dafny verify -> '0 verified, 0 errors'",
+      "interpretation": "translation alone proves NOTHING; zero properties were stated, so the artefact is a translation probe, not a verification result"
+    },
+    "proposed_bounded_extraction": {
+      "freeze_only": true,
+      "implemented_in_this_act": false,
+      "proposal": "Extract a pure `classifyCoveredRenewalProgress` over an already-finite integer receiptCredits, and keep the Number.isFinite admission decision in a thin production wrapper OUTSIDE the verified core. That is a production adapter/refactor and is therefore DEFERRED, per C02 and W5.5."
+    }
+  },
+  "w5_verified_properties": [],
+  "w5_semantic_mutations_rejected": [],
+  "w5_unsupported_constructs": ["Number.isFinite()"],
+  "RENEWAL_DECISION_FORMAL_VERIFICATION": "UNSUPPORTED",
+  "DECISION_ASSURANCE_LEVEL": "none (no decision property was formally established)",
+  "translator_stop_rule_applied": true,
+  "translator_development_undertaken": false
+}

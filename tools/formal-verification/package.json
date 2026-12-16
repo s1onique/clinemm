@@ -1,0 +1,10 @@
+{
+  "name": "clinemm-formal-verification-toolchain",
+  "version": "0.0.0",
+  "private": true,
+  "description": "ISOLATED development-only tool dependencies for the ClineMM formal-verification gate. NOT part of the ClineMM runtime dependency graph: this manifest is never installed by the root workspace, never referenced by production code, and must not become a prerequisite for running or building ClineMM.",
+  "dependencies": {
+    "lemmascript": "0.6.21",
+    "bignumber.js": "9.3.1"
+  }
+}

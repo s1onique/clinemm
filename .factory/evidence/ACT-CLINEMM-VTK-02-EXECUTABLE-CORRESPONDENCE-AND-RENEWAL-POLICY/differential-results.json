@@ -1,0 +1,26 @@
+{
+  "w3_executable_differential": {
+    "production_side": "bun tools/formal-verification/verification/differential.ts — DIRECT import of apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts, no overlay, no handwritten reproduction",
+    "model_side": "dafny build --target:js over the GENERATED model (sha256 3f1a9271ed8f7a9c2b4e9914c6290cd43401c07bb187578c92cc99bc7f9f8daa) plus tools/formal-verification/verification/harness_sweep.dfy, executed with Node v22.23.2",
+    "finite_subset_spec": { "enabled": [false, true], "grace": [-2,-1,0,1,2,3], "recovery": [-2,-1,0,1,2,3], "credits": [-2,-1,0,1,2,3,4] },
+    "FINITE_SUBSET_CASES": 504,
+    "unique_case_identities": 504,
+    "ACTUAL_TS_EXECUTIONS": 504,
+    "COMPILED_MODEL_EXECUTIONS": 504,
+    "MATCHES": 504,
+    "MISMATCHES": 0,
+    "OUT_OF_DOMAIN_REJECTIONS": 0,
+    "comparison_method": "ordinary `diff` of the two CSV streams; exit 0",
+    "production_stream_sha256": "74d237e333e8df5c0f48e5527c438041af33ef616a8100f505ad3f593df735f4",
+    "model_stream_sha256": "74d237e333e8df5c0f48e5527c438041af33ef616a8100f505ad3f593df735f4",
+    "byte_identical": true,
+    "exact_integer_preservation": "Dafny `int` prints as an exact decimal string (BigNumber-backed); values are never coerced into a JavaScript number before comparison",
+    "artifacts_bound": {
+      "formal_model_sha256": "3f1a9271ed8f7a9c2b4e9914c6290cd43401c07bb187578c92cc99bc7f9f8daa",
+      "compiled_artifact_sha256": "5796afc225bf2011ca7b0d59468f833ddf608ba745c66e209a9ef634d4dd7618",
+      "verifier_toolchain": "Dafny 4.11.0 + Z3 4.16.0",
+      "compiler_toolchain": "dafny --target:js + Node v22.23.2 + bignumber.js 9.3.1"
+    },
+    "promotion_warning": "finite differential agreement is NOT a universal theorem; it is a witness over a finite subset"
+  }
+}

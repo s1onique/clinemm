@@ -1,0 +1,32 @@
+{
+  "w1_exact_predecessor_model": {
+    "source_artifact": ".factory/evidence/ACT-CLINEMM-VTK-01-.../proof/vtk01.renewal-budget.dfy.gen",
+    "sha256_expected": "d1cf7d7c2ec0418e574acfdf48054028d9aa07c39077b9ea126e57f7d957340d",
+    "sha256_observed": "d1cf7d7c2ec0418e574acfdf48054028d9aa07c39077b9ea126e57f7d957340d",
+    "identity_verified": true
+  },
+  "ghost_only_claim_challenged": {
+    "claim_under_test": "the delivered model is ghost-only and therefore not executable",
+    "observed": "REFUTED",
+    "translate_js_exit": 0,
+    "translate_js_diagnostic": "Dafny program verifier finished with 1 verified, 0 errors",
+    "emitted_js_bytes": 2695,
+    "emitted_js_carries_real_function": "static renewalBudget(policy, receiptCredits) { let _0_grace = _module.__default.MathMax(_dafny.ZERO, (policy).dtor_graceRenewalsWithoutProgress); ... return (_0_grace).plus((_1_recovery).multipliedBy((_dafny.ONE).plus(_module.__default.MathMax(_dafny.ZERO, receiptCredits)))); }"
+  },
+  "harness_execution": {
+    "harness": "include \"kernel.dfy\"; method Main() { print renewalBudget(Policy(true,1,1),0) ... } — separate harness, generated algorithm unmodified",
+    "build_target": "js",
+    "build_exit": 0,
+    "build_diagnostics": "Dafny program verifier finished with 0 verified, 0 errors for an including harness (harness carries no properties); the SELECTED MODEL ITSELF was separately verified at 1 verified, 0 errors",
+    "runtime": "Node v22.23.2",
+    "stdout": "2\n3\n5\n",
+    "exit": 0,
+    "matches_contract": true
+  },
+  "classification": {
+    "EXISTING_GENERATED_DAFNY_COMPILABLE": "YES",
+    "GENERATED_MODEL_EXECUTABLE": "YES",
+    "TRANSLATOR_MODIFICATION_REQUIRED": "NO"
+  },
+  "environment_limitation_recorded": "`dafny build --target:js` requires `node` on PATH for its post-build step; without it the build still emits the JS and exits 0 with 'Error: Unable to start node.js'. This is an environment limitation, NOT evidence of ghost-only code."
+}
