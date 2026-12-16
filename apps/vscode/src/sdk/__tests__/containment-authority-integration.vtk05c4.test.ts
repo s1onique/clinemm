@@ -52,10 +52,34 @@
  * observational and asserted separately where relevant.
  */
 
-import { afterAll, beforeAll, describe, expect, it } from "vitest"
-import { BackgroundNotifyCoordinator, recordTerminalReceiptFromLifecycle } from "../background-notify-coordinator"
+import { type CoreSessionEvent } from "@cline/core"
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
+import {
+	BackgroundNotifyCoordinator,
+	legacyConsumeTerminalPolicy,
+	recordTerminalReceiptFromLifecycle,
+} from "../background-notify-coordinator"
 import { type CommandJobLifecycleEvent, CommandJobManager, type TerminalPostcondition } from "../command-job-manager"
+import { MessageIdMinter } from "../message-id-minter"
+import { MessageTranslatorState } from "../message-translator"
 import { Controller as SdkController } from "../SdkController"
+import { SdkSessionEventCoordinator, type SdkSessionEventCoordinatorOptions } from "../sdk-session-event-coordinator"
+import { TurnStateTracker } from "../turn-state-tracker"
+import { legacyHarnessElmProvider } from "./completion-authority-elm-test-provider.h03"
+
+vi.mock("@/shared/services/Logger", () => ({
+	Logger: { error: vi.fn(), log: vi.fn(), warn: vi.fn(), debug: vi.fn(), info: vi.fn() },
+}))
+
+vi.mock("@/core/storage/StateManager", () => ({
+	StateManager: {
+		get: () => ({
+			getGlobalSettingsKey: () => "default",
+			getGlobalStateKey: () => undefined,
+			setGlobalState: vi.fn(),
+		}),
+	},
+}))
 
 const SESSION = "session-vtk05c4"
 const TASK = "task-vtk05c4"
@@ -181,6 +205,63 @@ function standInSupervisor(): (config: { command: string }) => unknown {
 	}
 }
 
+type ProbeResult = { postcondition: TerminalPostcondition; osErrorCode: string | null }
+
+/**
+ * A probe whose POST-`finalize()` verdicts stay `alive` until `arm()` is
+ * called. This is the explicit ordering control for the positive witness:
+ * the recovery verdict is only observable `gone` once the test has
+ * captured the pre-recovery retained state, so "before" and "after" are
+ * sequenced by the test rather than by a sleep.
+ */
+function gatedProbe(): { probe: (pgid: number) => ProbeResult; arm: () => void; calls: () => number } {
+	let call = 0
+	let armed = false
+	return {
+		probe: () => {
+			call += 1
+			const verdict: TerminalPostcondition = call === 1 ? "alive" : armed ? "gone" : "alive"
+			return { postcondition: verdict, osErrorCode: verdict === "gone" ? "ESRCH" : null }
+		},
+		arm: () => {
+			armed = true
+		},
+		calls: () => call,
+	}
+}
+
+type ResolveInput = {
+	jobId: string
+	sessionId: string
+	taskId: string | undefined
+	pgid?: number
+}
+type ResolveResult = ReturnType<BackgroundNotifyCoordinator["resolveContainmentRequirement"]>
+
+/**
+ * SCOPED CALL-THROUGH spy. It shadows the instance method, records the
+ * exact arguments and the exact returned value, and delegates to the REAL
+ * production implementation. Production behavior is never replaced and no
+ * permanent instrumentation is added.
+ */
+function spyResolveContainment(bcb: BackgroundNotifyCoordinator): {
+	readonly calls: Array<{ input: ResolveInput; result: ResolveResult }>
+} {
+	const calls: Array<{ input: ResolveInput; result: ResolveResult }> = []
+	const original = bcb.resolveContainmentRequirement.bind(bcb)
+	bcb.resolveContainmentRequirement = ((input: ResolveInput) => {
+		const result = original(input)
+		calls.push({ input: { ...input }, result })
+		return result
+	}) as BackgroundNotifyCoordinator["resolveContainmentRequirement"]
+	return { calls }
+}
+
+interface HarnessOverrides {
+	readonly probe?: (pgid: number) => ProbeResult
+	readonly policy?: { readonly maxAttempts: number; readonly horizonMs: number; readonly intervalMs: number }
+}
+
 interface WitnessHarness {
 	readonly bcb: BackgroundNotifyCoordinator
 	readonly controller: ControllerStub
@@ -188,7 +269,7 @@ interface WitnessHarness {
 	readonly manager: CommandJobManager
 }
 
-function makeHarness(script: ProbeScript): WitnessHarness {
+function makeHarness(script: ProbeScript, overrides?: HarnessOverrides): WitnessHarness {
 	const bcb = makeBcb()
 	const controller = makeControllerStub(bcb)
 	const events: CommandJobLifecycleEvent[] = []
@@ -205,10 +286,10 @@ function makeHarness(script: ProbeScript): WitnessHarness {
 				publishReconciliation(controller, event)
 			}
 		},
-		terminalPostconditionProbe: scriptedProbe(script),
+		terminalPostconditionProbe: overrides?.probe ?? scriptedProbe(script),
 		// Deterministic bounded reconciliation schedule: the tick is
 		// awaited by EVENT IDENTITY below, never by a fixed sleep.
-		containmentReconciliation: { maxAttempts: 4, horizonMs: 5_000, intervalMs: 5 },
+		containmentReconciliation: overrides?.policy ?? { maxAttempts: 4, horizonMs: 5_000, intervalMs: 5 },
 		spawnFactory: standInSupervisor() as never,
 	})
 	return { bcb, controller, events, manager }
@@ -351,6 +432,24 @@ describe("VTK-05-C4 W0 — real producer, routing and coordinator conservation",
 
 		await harness.manager.dispose("vtk05c4_test_dispose")
 	}, 20_000)
+	/**
+	 * Bounded poll on the REAL controller projection (used only to await an
+	 * already-issued asynchronous publication; it never drives behavior).
+	 */
+	async function waitForControllerState(
+		harness: WitnessHarness,
+		jobId: string,
+		expected: string,
+		timeoutMs = 2_000,
+	): Promise<string | undefined> {
+		const deadline = Date.now() + timeoutMs
+		for (;;) {
+			const actual = harness.controller.backgroundCommandJobStates[jobId]
+			if (actual === expected) return actual
+			if (Date.now() > deadline) return actual
+			await new Promise((r) => setTimeout(r, 2))
+		}
+	}
 
 	/**
 	 * ESTABLISHED PRODUCTION FACT (GREEN, executed) — IDENTITY
@@ -378,4 +477,483 @@ describe("VTK-05-C4 W0 — real producer, routing and coordinator conservation",
 
 		await harness.manager.dispose("vtk05c4_test_dispose")
 	}, 20_000)
+
+	/**
+	 * POSITIVE RECOVERY WITNESS — the transition the committed suite did not
+	 * contain: `initial: "alive"`, `later: "gone"`.
+	 *
+	 *   1. the SYNCHRONOUS finalize probe reports `alive`, so the job
+	 *      terminalizes `containment_failed` and the receipt consumer retains
+	 *      a job-specific containment requirement (C unresolved);
+	 *   2. a LATER bounded reconciliation tick probes the ORIGINAL owned PGID
+	 *      fresh and reports `gone`;
+	 *   3. `applyContainmentReconciliation` emits
+	 *      `command_job_containment_reconciled`;
+	 *   4. the REAL receipt consumer forwards it to
+	 *      `resolveContainmentRequirement` with the launch-time owner identity
+	 *      and the ORIGINAL owned PGID;
+	 *   5. the requirement is RESOLVED and the retained disposition is gone;
+	 *   6. no later disposition is recreated, and the outstanding OBSERVATION
+	 *      obligation is NOT consumed by recovery.
+	 *
+	 * ORDERING CONTROL: the recovery verdict is armed only after the
+	 * pre-recovery state has been captured, so "before" and "after" are
+	 * sequenced by the test, not by a sleep.
+	 */
+	it("C4-W1-A: (alive -> gone) authoritative recovery resolves the retained containment requirement", async () => {
+		const gate = gatedProbe()
+		const harness = makeHarness(
+			{ initial: "alive", later: "alive" },
+			{ probe: gate.probe, policy: { maxAttempts: 200, horizonMs: 20_000, intervalMs: 10 } },
+		)
+		const resolveCalls = spyResolveContainment(harness.bcb)
+
+		const { jobId, terminalState } = await startAndSettle(harness, "echo vtk05c4-w1a")
+
+		// ---- 1. ACTUAL LAUNCH IDENTITY -------------------------------------
+		const containmentEvent = await waitForEvent(
+			harness,
+			(e) => e.event === "command_job_containment_failed" && e.jobId === jobId,
+		)
+		const launchIdentity = {
+			jobId: (containmentEvent as { jobId: string }).jobId,
+			ownerSessionId: (containmentEvent as { ownerSessionId?: string }).ownerSessionId,
+			ownerTaskId: (containmentEvent as { ownerTaskId?: string }).ownerTaskId,
+			pgid: (containmentEvent as { pgid?: number }).pgid,
+		}
+		expect(terminalState).toBe("containment_failed")
+		// PRODUCTION-DEFINITIONAL facts only: the event's own identity and the
+		// ORIGINAL owned PGID. Whether the event CARRIES an owner identity is
+		// itself an OBSERVATION (recorded in `launchIdentity`), never an
+		// assumption — the retention seam records `event.ownerSessionId ?? ""`.
+		expect(launchIdentity.jobId).toBe(jobId)
+		expect(launchIdentity.pgid).toBe(PGID)
+
+		// ---- 2. RETAINED DISPOSITION BEFORE RECOVERY -----------------------
+		const beforeRecovery = harness.bcb.terminalDispositionFor(jobId)
+		expect(beforeRecovery?.kind).toBe("containment_failed")
+		const beforePgid = beforeRecovery?.kind === "containment_failed" ? beforeRecovery.pgid : undefined
+		const beforeContainmentFailed =
+			beforeRecovery?.kind === "containment_failed" ? beforeRecovery.containmentFailed : undefined
+		expect(beforePgid).toBe(PGID)
+		// Observation obligation (O) is OUTSTANDING and independent of C.
+		expect(harness.bcb.unconsumedTerminalCountForOwner(SESSION, TASK)).toBe(1)
+		// The recovery authority has NOT been consulted yet.
+		expect(resolveCalls.calls).toHaveLength(0)
+
+		// ---- 3. ARM RECOVERY: the next tick probes the ORIGINAL PGID `gone` -
+		gate.arm()
+		const reconciled = await waitForEvent(
+			harness,
+			(e) => e.event === "command_job_containment_reconciled" && e.jobId === jobId,
+		)
+		const reconciledEvent = reconciled as Extract<CommandJobLifecycleEvent, { event: "command_job_containment_reconciled" }>
+		expect(reconciledEvent.pgid).toBe(PGID)
+		expect(reconciledEvent.reconciledState).toBe("exited")
+		expect(reconciledEvent.containmentFailed).toBe(beforeContainmentFailed)
+		expect(reconciledEvent.attempt).toBeGreaterThanOrEqual(1)
+
+		// ---- 4. ACTUAL resolveContainmentRequirement ARGUMENTS + RESULT ----
+		expect(resolveCalls.calls).toHaveLength(1)
+		const resolution = resolveCalls.calls[0]
+		// THE CONTRACT UNDER TEST: the later authoritative recovery must
+		// retire the retained requirement it belongs to.
+		expect(resolution.result).toEqual({ kind: "resolved", jobId })
+		// The EXACT arguments the REAL receipt consumer passed: the launch-time
+		// owner identity (now conserved end-to-end) and the ORIGINAL owned PGID.
+		expect(resolution.input).toEqual({ jobId, sessionId: SESSION, taskId: undefined, pgid: PGID })
+
+		// ---- 5. RETAINED DISPOSITION AFTER RECOVERY ------------------------
+		expect(harness.bcb.terminalDispositionFor(jobId)).toBeUndefined()
+		expect(harness.bcb.diagnosticTerminalDispositionCount()).toBe(0)
+
+		// The reconciliation reached the REAL controller projection path
+		// (`publishContainmentReconciliation` -> `updateBackgroundCommandState`)
+		// and the job is latched against a stale `containment_failed` overwrite.
+		expect(harness.controller.reconciledBackgroundCommandJobs.has(jobId)).toBe(true)
+		expect(await waitForControllerState(harness, jobId, "exited")).toBe("exited")
+
+		// The OBSERVATION obligation is NOT consumed by containment recovery.
+		expect(harness.bcb.unconsumedTerminalCountForOwner(SESSION, TASK)).toBe(1)
+
+		// ---- 6. NO SUBSEQUENT DISPOSITION RECREATION -----------------------
+		const containmentEventsAfterRecovery = harness.events.filter(
+			(e) => e.event === "command_job_containment_failed" && e.jobId === jobId,
+		).length
+		// Several further ticks would run if a pending entry still existed.
+		await new Promise((r) => setTimeout(r, 80))
+		expect(harness.bcb.terminalDispositionFor(jobId)).toBeUndefined()
+		expect(harness.bcb.diagnosticTerminalDispositionCount()).toBe(0)
+		expect(harness.bcb.unconsumedTerminalCountForOwner(SESSION, TASK)).toBe(1)
+		expect(harness.events.filter((e) => e.event === "command_job_containment_failed" && e.jobId === jobId).length).toBe(
+			containmentEventsAfterRecovery,
+		)
+		// Idempotence: exactly one reconciliation, one resolution attempt, and
+		// no resurrected requirement.
+		expect(harness.events.filter((e) => e.event === "command_job_containment_reconciled" && e.jobId === jobId).length).toBe(1)
+		expect(resolveCalls.calls).toHaveLength(1)
+
+		await harness.manager.dispose("vtk05c4_test_dispose")
+	}, 30_000)
+})
+
+/**
+ * ACTUAL COMPLETION AUTHORITY — the real `SdkSessionEventCoordinator`
+ * whose `reevaluateDeferredCompletionBarrier()` owns the deferred
+ * completion commit.
+ *
+ * EVERY provider the barrier consults is wired to a REAL production
+ * authority: the completion/containment projection maps are the ones the
+ * real `SdkController.prototype.updateBackgroundCommandState` /
+ * `publishContainmentReconciliation` write, and the observation/contaime
+ * providers are the real `BackgroundNotifyCoordinator` accessors.
+ *
+ * The completion callback is the real production seam: the commit is
+ * observed through `setTurnPhase("completed", …)`. It is NOT a no-op and it
+ * is NOT a copied predicate — the production barrier decides, and this
+ * harness only records that the production decision fired.
+ *
+ * HONEST LIMITATION: the marker is registered through the production
+ * `submit_and_exit` path (`handleSessionEvent`, reason `completed`) while the
+ * job is still RUNNING, exactly as the incumbent BCB01-C4 harness does.
+ * `settleOwnedTerminalObservations` is wired to a no-settlement provider, so
+ * the held-obligation branch of the barrier remains the discriminating gate
+ * (host-owned settlement is out of scope for this matrix).
+ */
+interface CompletionHarness {
+	readonly bcb: BackgroundNotifyCoordinator
+	readonly controller: ControllerStub
+	readonly coordinator: SdkSessionEventCoordinator
+	readonly translatorState: MessageTranslatorState
+	readonly runningJobs: Set<string>
+	readonly completionCommits: () => number
+}
+
+function makeCompletionHarness(): CompletionHarness {
+	const minter = new MessageIdMinter()
+	const tracker = new TurnStateTracker(minter)
+	const translatorState = new MessageTranslatorState(minter)
+	let now = 0
+	const bcb = new BackgroundNotifyCoordinator({
+		resolveActiveOwner: () => ({ sessionId: SESSION, taskId: TASK }),
+		enqueueTerminalWake: () => Promise.resolve({ kind: "delivered" as const }),
+		discardQueuedWake: () => ({ kind: "not_found" as const, jobId: "" }),
+		now: () => {
+			now += 1
+			return now
+		},
+		consumeTerminalAuthority: legacyConsumeTerminalPolicy,
+	})
+	const controller = makeControllerStub(bcb)
+	const runningJobs = new Set<string>()
+	let completionCommits = 0
+	const coordinator = new SdkSessionEventCoordinator({
+		messageTranslatorState: translatorState,
+		sessions: {
+			getActiveSession: () => ({
+				sessionId: SESSION,
+				sdkHost: { send: () => Promise.resolve() },
+				unsubscribe: () => {},
+				startResult: { sessionId: SESSION },
+				isRunning: false,
+			}),
+			setRunning: () => {},
+		},
+		messages: { appendAndEmit: () => {} },
+		taskHistory: { updateTaskUsage: () => {} },
+		getTask: () => ({ taskId: TASK }) as never,
+		postStateToWebview: () => Promise.resolve(),
+		setTurnPhase: ((phase: string) => {
+			if (phase === "completed") completionCommits += 1
+			tracker.setWithWriter(phase as never, undefined, { writerId: "vtk05c4" as never })
+		}) as never,
+		pendingPromptsController: {
+			enqueue: () => ({ id: "vtk05c4-prompt" }),
+			getPendingPromptCountRead: () => ({ available: true as const, count: 0 }),
+			hasPendingPrompts: () => false,
+			discardByPredicate: () => true,
+		},
+		pendingPromptAuthorityAvailable: true,
+		getPendingPromptCount: () => ({ available: true as const, count: 0 }),
+		getActiveNotifyCount: () => 0,
+		hasRunningBackgroundJobForOwner: () => runningJobs.size > 0,
+		getUnconsumedOwnedTerminalResultCount: (ownerSessionId: string | undefined) =>
+			ownerSessionId === SESSION ? bcb.unconsumedTerminalCountForOwner(SESSION, TASK) : 0,
+		getUnconsumedOwnedTerminalJobIds: (sessionId: string, taskId: string | undefined) =>
+			sessionId === SESSION ? bcb.unconsumedOwnedTerminalJobIdsForOwner(SESSION, taskId) : [],
+		hasActiveNotify: () => false,
+		wasWakeDelivered: () => false,
+		wasWakeDispatchRequested: () => false,
+		wasWakeDispatchFailed: () => false,
+		isWakeAuthoritySettled: () => false,
+		getElmCompletionAuthorityDecision: legacyHarnessElmProvider(),
+		getBackgroundCommandJobStates: () => controller.backgroundCommandJobStates,
+		getBackgroundCommandJobOwners: () => controller.backgroundCommandJobOwners,
+		settleOwnedTerminalObservations: () => [],
+		liveTools: () => ["command_status", "submit_and_exit"],
+		getLaunchedBackgroundJobIds: () => [],
+		enqueueCompletionContinuation: () => Promise.resolve({ kind: "no_held_job_ids" as const }),
+	} as unknown as SdkSessionEventCoordinatorOptions)
+	return { bcb, controller, coordinator, translatorState, runningJobs, completionCommits: () => completionCommits }
+}
+
+/** The production `submit_and_exit` done event (registers the deferred marker). */
+async function emitSubmitAndExit(h: CompletionHarness): Promise<void> {
+	h.translatorState.setAttemptCompletionSeen()
+	h.translatorState.setTerminalResponseCommittedThisTurn()
+	const doneEvent = {
+		type: "agent_event",
+		payload: {
+			sessionId: SESSION,
+			event: { type: "done", reason: "completed", text: "Task completed.", iterations: 1 } as never,
+		},
+	} as CoreSessionEvent
+	await h.coordinator.handleSessionEvent(doneEvent)
+}
+
+/** The REAL controller projection write for a terminal job reason. */
+async function publishJobState(h: CompletionHarness, jobId: string, state: string): Promise<void> {
+	await (
+		SdkController.prototype as unknown as {
+			updateBackgroundCommandState: (
+				running: boolean,
+				jobId: string,
+				state: string,
+				taskId: string | undefined,
+				ownerSessionId: string | undefined,
+			) => Promise<void>
+		}
+	).updateBackgroundCommandState.call(h.controller as never, false, jobId, state, undefined, SESSION)
+}
+
+/**
+ * Drive the job through the REAL terminalization seams:
+ * observation admission, the receipt consumer, and the controller projection.
+ */
+async function terminalizeJob(
+	h: CompletionHarness,
+	jobId: string,
+	opts: { readonly containmentFailed: boolean; readonly observationSettled: boolean },
+): Promise<void> {
+	h.bcb.recordNonNotifyTerminalObservation({ jobId, sessionId: SESSION, taskId: TASK })
+	if (opts.containmentFailed) {
+		recordTerminalReceiptFromLifecycle(h.bcb, {
+			event: "command_job_containment_failed",
+			jobId,
+			ownerSessionId: SESSION,
+			ownerTaskId: TASK,
+			jobState: "containment_failed",
+			containmentFailed: "substrate_alive",
+			pgid: PGID,
+		})
+		await publishJobState(h, jobId, "containment_failed")
+	} else {
+		recordTerminalReceiptFromLifecycle(h.bcb, {
+			event: "command_job_terminal_committed",
+			jobId,
+			ownerSessionId: SESSION,
+			ownerTaskId: TASK,
+			jobState: "exited",
+			exitCode: 0,
+			signal: null,
+		})
+		await publishJobState(h, jobId, "exited")
+	}
+	if (opts.observationSettled) {
+		h.bcb.consumeNonNotifyTerminalObservation({ jobId, sessionId: SESSION, taskId: TASK })
+	}
+}
+
+/**
+ * The LATER authoritative recovery, driven through BOTH real seams: the
+ * receipt consumer (which calls `resolveContainmentRequirement`) and the
+ * controller publication (which rewrites the projection).
+ */
+async function recoverContainment(h: CompletionHarness, jobId: string): Promise<void> {
+	recordTerminalReceiptFromLifecycle(h.bcb, {
+		event: "command_job_containment_reconciled",
+		jobId,
+		ownerSessionId: SESSION,
+		ownerTaskId: TASK,
+		pgid: PGID,
+		containmentFailed: "substrate_alive",
+		jobState: "exited",
+	})
+	publishReconciliation(h.controller, {
+		event: "command_job_containment_reconciled",
+		jobId,
+		ownerSessionId: SESSION,
+		pgid: PGID,
+		reconciledState: "exited",
+		containmentFailed: "substrate_alive",
+		osErrorCode: "ESRCH",
+		attempt: 1,
+		jobState: "exited",
+		tsMs: Date.now(),
+		activeCommandJobs: 0,
+	})
+}
+
+/**
+ * I01–I04 — the ACTUAL completion authority.
+ *
+ * Containment (unresolved / resolved) × Observation (outstanding / settled)
+ * driven through `SdkSessionEventCoordinator.reevaluateDeferredCompletionBarrier`.
+ * The completion commit is observed on the REAL `setTurnPhase("completed", …)`
+ * seam. No copied predicate: the production barrier decides.
+ */
+describe("VTK-05-C4 W2 — ACTUAL completion authority matrix (I01–I04)", () => {
+	const JOB = "job-vtk05c4-matrix"
+
+	async function runArm(opts: { readonly containmentResolved: boolean; readonly observationSettled: boolean }) {
+		const h = makeCompletionHarness()
+		// The job is RUNNING at submit time: the production C10 path holds the
+		// completion instead of committing it.
+		h.runningJobs.add(JOB)
+		await emitSubmitAndExit(h)
+		h.runningJobs.delete(JOB)
+		expect(h.completionCommits()).toBe(0)
+
+		await terminalizeJob(h, JOB, { containmentFailed: true, observationSettled: opts.observationSettled })
+		if (opts.containmentResolved) {
+			await recoverContainment(h, JOB)
+			for (let i = 0; i < 100 && h.controller.backgroundCommandJobStates[JOB] !== "exited"; i += 1) {
+				await new Promise((r) => setTimeout(r, 2))
+			}
+			expect(h.controller.backgroundCommandJobStates[JOB]).toBe("exited")
+			expect(h.bcb.terminalDispositionFor(JOB)).toBeUndefined()
+		}
+
+		await h.coordinator.reevaluateDeferredCompletionBarrier()
+		return h
+	}
+
+	it("I01 — unresolved containment + outstanding observation → BLOCKED", async () => {
+		const h = await runArm({ containmentResolved: false, observationSettled: false })
+		expect(h.controller.backgroundCommandJobStates[JOB]).toBe("containment_failed")
+		expect(h.bcb.unconsumedTerminalCountForOwner(SESSION, TASK)).toBe(1)
+		// The production deferred marker is still held.
+		expect(h.coordinator.isDeferredCompletionBarrierOutstandingForTesting()).toBe(true)
+		expect(h.completionCommits()).toBe(0)
+	})
+
+	it("I02 — unresolved containment + settled observation → BLOCKED", async () => {
+		const h = await runArm({ containmentResolved: false, observationSettled: true })
+		expect(h.controller.backgroundCommandJobStates[JOB]).toBe("containment_failed")
+		expect(h.bcb.unconsumedTerminalCountForOwner(SESSION, TASK)).toBe(0)
+		// Observation settlement alone does not release unproven containment.
+		expect(h.coordinator.isDeferredCompletionBarrierOutstandingForTesting()).toBe(true)
+		expect(h.completionCommits()).toBe(0)
+	})
+
+	it("I03 — resolved containment + outstanding observation → BLOCKED", async () => {
+		const h = await runArm({ containmentResolved: true, observationSettled: false })
+		expect(h.controller.backgroundCommandJobStates[JOB]).toBe("exited")
+		expect(h.bcb.unconsumedTerminalCountForOwner(SESSION, TASK)).toBe(1)
+		expect(h.completionCommits()).toBe(0)
+	})
+
+	it("I04 — resolved containment + settled observation → ELIGIBLE", async () => {
+		const h = await runArm({ containmentResolved: true, observationSettled: true })
+		expect(h.controller.backgroundCommandJobStates[JOB]).toBe("exited")
+		expect(h.bcb.unconsumedTerminalCountForOwner(SESSION, TASK)).toBe(0)
+		expect(h.bcb.unconsumedOwnedTerminalJobIdsForOwner(SESSION, TASK)).toEqual([])
+		// The production barrier committed the held completion exactly once.
+		expect(h.completionCommits()).toBe(1)
+	})
+})
+
+/**
+ * STEP 4 — REQUIRED RECOVERY IDENTITY CONTROLS.
+ *
+ * The authoritative recovery is the ONLY authority that retires a
+ * containment requirement, so a FOREIGN or STALE recovery must be
+ * NON-MUTATING, and a repeated matching recovery must be idempotent.
+ * These are the adversarial counterparts of C4-W1-A.
+ */
+describe("VTK-05-C4 W3 — required recovery identity controls", () => {
+	it("C4-W3-A: a FOREIGN session's recovery cannot release this owner's requirement", async () => {
+		const harness = makeHarness({ initial: "alive", later: "alive" })
+		const resolveCalls = spyResolveContainment(harness.bcb)
+		const { jobId } = await startAndSettle(harness, "echo vtk05c4-w3a")
+		// Stop the bounded reconciliation so the state is isolated.
+		await harness.manager.dispose("vtk05c4_test_dispose")
+		expect(unresolvedContainment(harness.bcb, [jobId])).toEqual([jobId])
+
+		recordTerminalReceiptFromLifecycle(harness.bcb, {
+			event: "command_job_containment_reconciled",
+			jobId,
+			ownerSessionId: "session-vtk05c4-foreign",
+			ownerTaskId: undefined,
+			pgid: PGID,
+			containmentFailed: "substrate_alive",
+			jobState: "exited",
+		})
+
+		// The foreign recovery was REFUSED by the ownership check.
+		expect(resolveCalls.calls).toHaveLength(1)
+		expect(resolveCalls.calls[0].result).toEqual({
+			kind: "owner_mismatch",
+			jobId,
+			recordedSessionId: SESSION,
+		})
+		expect(unresolvedContainment(harness.bcb, [jobId])).toEqual([jobId])
+	})
+
+	it("C4-W3-B: a STALE recovery for a reused job identity cannot release the requirement", async () => {
+		const harness = makeHarness({ initial: "alive", later: "alive" })
+		const resolveCalls = spyResolveContainment(harness.bcb)
+		const { jobId } = await startAndSettle(harness, "echo vtk05c4-w3b")
+		await harness.manager.dispose("vtk05c4_test_dispose")
+		expect(unresolvedContainment(harness.bcb, [jobId])).toEqual([jobId])
+
+		recordTerminalReceiptFromLifecycle(harness.bcb, {
+			event: "command_job_containment_reconciled",
+			jobId,
+			ownerSessionId: SESSION,
+			ownerTaskId: undefined,
+			// A DIFFERENT process group: the evidence does not belong to this job.
+			pgid: PGID + 1,
+			containmentFailed: "substrate_alive",
+			jobState: "exited",
+		})
+
+		expect(resolveCalls.calls[0].result).toEqual({
+			kind: "stale_evidence",
+			jobId,
+			recordedPgid: PGID,
+			evidencePgid: PGID + 1,
+		})
+		expect(unresolvedContainment(harness.bcb, [jobId])).toEqual([jobId])
+	})
+
+	it("C4-W3-C: a matching recovery is idempotent and does not resurrect the requirement", async () => {
+		const harness = makeHarness({ initial: "alive", later: "alive" })
+		const resolveCalls = spyResolveContainment(harness.bcb)
+		const { jobId } = await startAndSettle(harness, "echo vtk05c4-w3c")
+		await harness.manager.dispose("vtk05c4_test_dispose")
+		expect(unresolvedContainment(harness.bcb, [jobId])).toEqual([jobId])
+
+		const recovery = {
+			event: "command_job_containment_reconciled" as const,
+			jobId,
+			ownerSessionId: SESSION,
+			ownerTaskId: undefined,
+			pgid: PGID,
+			containmentFailed: "substrate_alive" as const,
+			jobState: "exited" as const,
+		}
+		recordTerminalReceiptFromLifecycle(harness.bcb, recovery)
+		expect(resolveCalls.calls[0].result).toEqual({ kind: "resolved", jobId })
+		expect(harness.bcb.terminalDispositionFor(jobId)).toBeUndefined()
+
+		// A REPEATED matching recovery finds nothing to retire.
+		recordTerminalReceiptFromLifecycle(harness.bcb, recovery)
+		expect(resolveCalls.calls).toHaveLength(2)
+		expect(resolveCalls.calls[1].result).toEqual({ kind: "no_matching_requirement", jobId })
+		expect(harness.bcb.terminalDispositionFor(jobId)).toBeUndefined()
+		expect(harness.bcb.diagnosticTerminalDispositionCount()).toBe(0)
+		// Recovery never consumes the outstanding OBSERVATION obligation.
+		expect(harness.bcb.unconsumedTerminalCountForOwner(SESSION, TASK)).toBe(1)
+	})
 })
