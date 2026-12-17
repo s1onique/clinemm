@@ -1,0 +1,25 @@
+ACT-CLINEMM-VTK-BWA-02-C2 implementation subject identity
+
+ENTRY_HEAD   = bcf46c5d82bc865317fa2761f84ca2b15a19911a
+ENTRY_TREE   = 22dc2c4885d8249beffaf0e2a63b1b737adcf9e9
+C1 impl anchor   = ad237001fdaa55f97278d38d396997020658cc0b (byte-equivalent, not ancestor of HEAD)
+C1 evidence anchor = 8758852fce1c4f9aff8227d7e790177c43f59d43 (byte-equivalent, not ancestor of HEAD)
+
+QUALIFICATION_SUBJECT_HEAD = ba33b4d0308a7ce614e47fdd3b1e341902203c93
+QUALIFICATION_SUBJECT_TREE = 0332235bf1407a11c58624cef483d6b080e43a98
+
+W1 commit (source+proof+correspondence+gate+receipts): ba33b4d03
+Branch: main
+Protected stash: stash@{0}: On main: SEP01-baseline-vscode (untouched)
+
+W1 subject blob identities (git rev-parse HEAD:<path>):
+40acfa8e183adfe28643785a86230b465301f11c  apps/vscode/src/sdk/structured-command-join-policy.ts
+7c8f089a3fe4bc2ba16c5e369b73c776db31a438  tools/formal-verification/verification/bwa02.structured-join-authority.dfy
+f5bc1eea4f1f14553a85d73af822d0be70d757c2  tools/formal-verification/verification/harness_bwa02_correspondence.dfy
+520bd32c606ed343c7d6ae208cc1a05956cadea4  apps/vscode/src/sdk/__tests__/structured-command-join01.bwa02c2.correspondence.test.ts
+
+Note: the canonical gate receipt vtk-gate-w1-bwa-target.log was produced against the
+same working-tree bytes that were then committed unmodified as ba33b4d03; hygiene,
+extension-typecheck and dogfood-feature-conservation receipts were produced on the
+committed HEAD ba33b4d03. This evidence commit (following ba33b4d03) does not alter
+source/test/gate inputs; no new qualification is claimed for it.
