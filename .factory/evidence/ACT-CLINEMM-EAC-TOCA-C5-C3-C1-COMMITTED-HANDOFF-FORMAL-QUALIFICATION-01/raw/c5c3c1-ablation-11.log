@@ -1,0 +1,24 @@
+(node:88131) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.c5c3c1.ts:18:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:88157) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (R01-C) > C01-C07: same-run composed witness — commit delivers the handoff, discharges J and admits exactly one completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (R01-C) > C01-C07: same-run composed witness — commit delivers the handoff, discharges J and admits exactly one completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts (2 tests) 428ms
+     ✓ C01-C07: same-run composed witness — commit delivers the handoff, discharges J and admits exactly one completion  314ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  20:58:46
+   Duration  3.88s (transform 2.25s, setup 0ms, import 3.39s, tests 428ms, environment 0ms)
+

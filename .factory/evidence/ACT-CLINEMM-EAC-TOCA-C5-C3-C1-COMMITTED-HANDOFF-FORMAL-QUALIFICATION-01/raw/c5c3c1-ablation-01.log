@@ -1,0 +1,59 @@
+(node:88832) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.c5c3c1.ts:18:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:88847) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (R01-C) > C01-C07: same-run composed witness — commit delivers the handoff, discharges J and admits exactly one completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (R01-C) > C01-C07: same-run composed witness — commit delivers the handoff, discharges J and admits exactly one completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts (2 tests | 2 failed) 360ms
+     × C01-C07: same-run composed witness — commit delivers the handoff, discharges J and admits exactly one completion 293ms
+     × incident-shaped continuation: hold -> delivered continuation -> status commit -> settlement -> one completion 65ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (R01-C) > C01-C07: same-run composed witness — commit delivers the handoff, discharges J and admits exactly one completion
+AssertionError: expected undefined to be defined
+ ❯ src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts:611:27
+    609|   // The per-boundary identity: host AgentConfig -> builder -> runtime…
+    610|   expect(f.seam.agentConfig).toBeDefined()
+    611|   expect(f.seam.hostHook).toBeDefined()
+       |                           ^
+    612|   expect(f.seam.runtimeHook).toBe(f.seam.hostHook)
+    613|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (R01-C) > incident-shaped continuation: hold -> delivered continuation -> status commit -> settlement -> one completion
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts:732:30
+    730|   f.armCommandStatus(started.jobId, "call-c5c3c1-continuation", 0)
+    731|   await f.host.runTurn({ sessionId: SESSION_ID, prompt: delivered[0]?.…
+    732|   expect(f.observedHandoffs).toHaveLength(1)
+       |                              ^
+    733|   expect(f.observedHandoffs[0]?.toolName).toBe("command_status")
+    734|   expect(f.observedHandoffs[0]?.toolCallId).toBe("call-c5c3c1-continua…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  20:58:55
+   Duration  3.89s (transform 2.41s, setup 0ms, import 3.48s, tests 360ms, environment 0ms)
+

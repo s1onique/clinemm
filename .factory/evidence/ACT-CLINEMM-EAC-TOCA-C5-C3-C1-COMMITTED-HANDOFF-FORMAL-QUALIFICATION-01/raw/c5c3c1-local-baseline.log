@@ -1,0 +1,13 @@
+(node:97035) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/sdk/packages/core
+
+ ✓ src/runtime/config/agent-runtime-config-builder.test.ts (16 tests) 4ms
+ ✓ src/runtime/host/deferred-terminal-settlement-commit-handoff.c5c3.probe.test.ts (4 tests) 289ms
+
+ Test Files  2 passed (2)
+      Tests  20 passed (20)
+   Start at  21:00:32
+   Duration  3.28s (transform 2.22s, setup 0ms, import 2.97s, tests 294ms, environment 0ms)
+

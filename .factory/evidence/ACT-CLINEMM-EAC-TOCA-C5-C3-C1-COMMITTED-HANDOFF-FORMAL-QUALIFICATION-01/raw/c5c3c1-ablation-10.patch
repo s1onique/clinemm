@@ -1,0 +1,12 @@
+diff --git a/sdk/packages/core/src/runtime/config/agent-runtime-config-builder.ts b/sdk/packages/core/src/runtime/config/agent-runtime-config-builder.ts
+index 098baf7c1..71019af9f 100644
+--- a/sdk/packages/core/src/runtime/config/agent-runtime-config-builder.ts
++++ b/sdk/packages/core/src/runtime/config/agent-runtime-config-builder.ts
+@@ -157,7 +157,6 @@ export function createAgentRuntimeConfig(
+ 		//
+ 		// Forwarded VERBATIM: the hook is the host's own settlement boundary
+ 		// and the runtime neither decides nor observes an outcome.
+-		onToolResultCommitted: agentConfig.onToolResultCommitted,
+ 		runEndTelemetryProperties: input.runEndTelemetryProperties,
+ 		initialMessages: input.initialMessages,
+ 		completionPolicy:

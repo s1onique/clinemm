@@ -1,0 +1,24 @@
+diff --git a/sdk/packages/core/src/runtime/config/agent-runtime-config-builder.ts b/sdk/packages/core/src/runtime/config/agent-runtime-config-builder.ts
+index 098baf7c1..71019af9f 100644
+--- a/sdk/packages/core/src/runtime/config/agent-runtime-config-builder.ts
++++ b/sdk/packages/core/src/runtime/config/agent-runtime-config-builder.ts
+@@ -157,7 +157,6 @@ export function createAgentRuntimeConfig(
+ 		//
+ 		// Forwarded VERBATIM: the hook is the host's own settlement boundary
+ 		// and the runtime neither decides nor observes an outcome.
+-		onToolResultCommitted: agentConfig.onToolResultCommitted,
+ 		runEndTelemetryProperties: input.runEndTelemetryProperties,
+ 		initialMessages: input.initialMessages,
+ 		completionPolicy:
+diff --git a/sdk/packages/core/src/runtime/host/local-runtime-host.ts b/sdk/packages/core/src/runtime/host/local-runtime-host.ts
+index 54164ece3..30ae5e783 100644
+--- a/sdk/packages/core/src/runtime/host/local-runtime-host.ts
++++ b/sdk/packages/core/src/runtime/host/local-runtime-host.ts
+@@ -1914,7 +1914,6 @@ export class LocalRuntimeHost implements RuntimeHost {
+ 			//
+ 			// It is forwarded VERBATIM. The hook does not decide anything in
+ 			// the runtime: the host owns the settlement authority it advances.
+-			onToolResultCommitted: configWithProvider.onToolResultCommitted,
+ 			thinking: configWithProvider.thinking,
+ 			reasoningEffort:
+ 				configWithProvider.reasoningEffort ?? providerConfig.reasoningEffort,

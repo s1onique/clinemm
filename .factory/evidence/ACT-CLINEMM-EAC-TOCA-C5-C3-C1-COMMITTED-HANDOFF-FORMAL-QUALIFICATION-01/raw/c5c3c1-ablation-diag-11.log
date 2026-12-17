@@ -1,0 +1,27 @@
+(node:93755) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.c5c3c1.ts:18:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:93781) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (R01-C) > ABLATION_DIAGNOSTIC (temporary): capture downstream state without assertions
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (R01-C) > ABLATION_DIAGNOSTIC (temporary): capture downstream state without assertions
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (R01-C) > ABLATION_DIAGNOSTIC (temporary): capture downstream state without assertions
+ABLATION_DIAGNOSTIC {"hostHookPresent":true,"runtimeHookPresent":true,"observedHandoffs":1,"deferredObservationsAfterRun":0,"outstandingAfterRun":[],"heldAfterSubmit":["cmd_mxrv6qyvyux8y7ow"],"commitsAfterSubmit":0,"completionCommitsAfterSecondSubmit":1,"phaseAfterSecondSubmit":"completed"}
+
+ ✓ src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts (3 tests | 2 skipped) 357ms
+     ✓ ABLATION_DIAGNOSTIC (temporary): capture downstream state without assertions  355ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 2 skipped (3)
+   Start at  20:59:51
+   Duration  5.21s (transform 3.25s, setup 0ms, import 4.78s, tests 357ms, environment 0ms)
+

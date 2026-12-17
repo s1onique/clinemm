@@ -1,0 +1,16 @@
+(node:1033) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+
+added 215 packages, and audited 216 packages in 3s
+
+12 packages are looking for funding
+  run `npm fund` for details
+
+5 moderate severity vulnerabilities
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+EXIT=0
