@@ -53,6 +53,14 @@ export default defineConfig({
 				sdkCoreRoot,
 				"runtime/config/agent-message-codec",
 			),
+			// ACT-CLINEMM-EAC-TOCA-C5-C3-C5-CORRECTION01: the REAL production
+			// `SessionRuntime` orchestrator (`ActiveSession.agent`), so the
+			// lifecycle witness drives the production activeRuntime
+			// set/clear boundary instead of the retained-runtime adapter.
+			"@cline-internal/core/runtime/orchestration/session-runtime-orchestrator": path.resolve(
+				sdkCoreRoot,
+				"runtime/orchestration/session-runtime-orchestrator",
+			),
 			vscode: path.resolve(appsVscodeRoot, "src/test/vscode-vitest-stub.ts"),
 			"@": path.resolve(appsVscodeRoot, "src"),
 			"@api": path.resolve(appsVscodeRoot, "src/core/api"),

@@ -1,0 +1,30 @@
+(node:42490) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.c5c3c1.ts:18:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:42514) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (R01-C) > C01-C07: same-run composed witness — commit delivers the handoff, discharges J and admits exactly one completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (R01-C) > C01-C07: same-run composed witness — commit delivers the handoff, discharges J and admits exactly one completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts (11 tests) 13867ms
+     ✓ C01-C07: same-run composed witness — commit delivers the handoff, discharges J and admits exactly one completion  320ms
+     ✓ L05/R06: bounded no-progress exhaustion — the real production recovery authority spends its budget over redundant terminal observations, reaches its bounded exhaustion condition and publishes no completion  604ms
+     ✓ L05/L06/R05: authorized operator intervention after bounded recovery exhaustion — exhaustion preserves the owed obligation, redundant internal events change nothing, an ordinary autonomous continuation is REFUSED with zero dispatches and conserved recovery authority (converted counterexample), and the real operator Resume boundary re-establishes fresh recovery authority and permitted dispatch  466ms
+     ✓ L05/L06/R05-queued: an autonomous continuation QUEUED BEFORE exhaustion and replayed by the host's own drain AFTER exhaustion is refused at admission with zero provider dispatches and conserved recovery authority  344ms
+     ✓ W1/W3 REAL SessionRuntime lifecycle: exhaustion stays authoritative after activeRuntime release — autonomous continuations yield zero provider dispatches, queued replay is refused, repeated refusals conserve authority, operator Resume and authorized activation remain functional  6075ms
+     ✓ W1/W3 REAL SessionRuntime queued-before-exhaustion replay: a continuation queued before exhaustion and replayed by the host drain after activeRuntime release is refused with zero provider dispatches and conserved recovery authority  5429ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  01:15:33
+   Duration  17.87s (transform 3.10s, setup 0ms, import 3.94s, tests 13.87s, environment 0ms)
+
+EXIT=0

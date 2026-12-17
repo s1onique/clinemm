@@ -1,0 +1,19 @@
+(node:49191) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.c5c3c1.ts:18:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:49208) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts (11 tests | 9 skipped) 12074ms
+     ✓ W1/W3 REAL SessionRuntime lifecycle: exhaustion stays authoritative after activeRuntime release — autonomous continuations yield zero provider dispatches, queued replay is refused, repeated refusals conserve authority, operator Resume and authorized activation remain functional  6658ms
+     ✓ W1/W3 REAL SessionRuntime queued-before-exhaustion replay: a continuation queued before exhaustion and replayed by the host drain after activeRuntime release is refused with zero provider dispatches and conserved recovery authority  5415ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 9 skipped (11)
+   Start at  01:16:57
+   Duration  14.80s (transform 2.09s, setup 0ms, import 2.69s, tests 12.07s, environment 0ms)
+

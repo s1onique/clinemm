@@ -31,6 +31,9 @@
 			],
 			"@cline-internal/core/runtime/config/agent-runtime-config-builder": [
 				"../../sdk/packages/core/src/runtime/config/agent-runtime-config-builder"
+			],
+			"@cline-internal/core/runtime/orchestration/session-runtime-orchestrator": [
+				"../../sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator"
 			]
 		}
 	},

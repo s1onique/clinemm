@@ -1,0 +1,69 @@
+(node:40880) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.c5c3c1.ts:18:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:40896) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ❯ src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts (11 tests | 2 failed | 9 skipped) 11075ms
+     ↓ C01-C07: same-run composed witness — commit delivers the handoff, discharges J and admits exactly one completion
+     ↓ incident-shaped continuation: hold -> delivered continuation -> status commit -> settlement -> one completion
+     ↓ C08-C12: negative handoff authentication — wrong tool/error/foreign payload cannot discharge J; a re-observed valid commit settles J exactly once
+     ↓ L04/R01: authorized successor run settles the predecessor-owned terminal job J while a stale predecessor commitment cannot, and exactly one authoritative completion is published
+     ↓ L02/R04: bounded deferred-invocation eviction releases exactly the oldest registration without consuming J, and a real re-observation under a new invocation settles J exactly once
+     ↓ L05/R06: bounded no-progress exhaustion — the real production recovery authority spends its budget over redundant terminal observations, reaches its bounded exhaustion condition and publishes no completion
+     ↓ L05/R06-late: an authentic terminal-fact handoff retained at bounded recovery exhaustion is settled late through the real production commit boundary exactly once, without replenishing recovery authority or restarting autonomous provider dispatch
+     ↓ L05/L06/R05: authorized operator intervention after bounded recovery exhaustion — exhaustion preserves the owed obligation, redundant internal events change nothing, an ordinary autonomous continuation is REFUSED with zero dispatches and conserved recovery authority (converted counterexample), and the real operator Resume boundary re-establishes fresh recovery authority and permitted dispatch
+     ↓ L05/L06/R05-queued: an autonomous continuation QUEUED BEFORE exhaustion and replayed by the host's own drain AFTER exhaustion is refused at admission with zero provider dispatches and conserved recovery authority
+     × W1/W3 REAL SessionRuntime lifecycle: exhaustion stays authoritative after activeRuntime release — autonomous continuations yield zero provider dispatches, queued replay is refused, repeated refusals conserve authority, operator Resume and authorized activation remain functional 5956ms
+     × W1/W3 REAL SessionRuntime queued-before-exhaustion replay: a continuation queued before exhaustion and replayed by the host drain after activeRuntime release is refused with zero provider dispatches and conserved recovery authority 5118ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (R01-C) > W1/W3 REAL SessionRuntime lifecycle: exhaustion stays authoritative after activeRuntime release — autonomous continuations yield zero provider dispatches, queued replay is refused, repeated refusals conserve authority, operator Resume and authorized activation remain functional
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts:2955:34
+    2953|    300,
+    2954|   )
+    2955|   expect(dispatchedAfterRelease).toBe(false)
+       |                                  ^
+    2956|   expect(model.requests.length).toBe(dispatchesAtExhaustion)
+    2957|   expect(autonomousAfterRelease).toBeUndefined()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (R01-C) > W1/W3 REAL SessionRuntime queued-before-exhaustion replay: a continuation queued before exhaustion and replayed by the host drain after activeRuntime release is refused with zero provider dispatches and conserved recovery authority
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts:3307:83
+    3305|   // provenance (`runtimeControlKind`) intact, and is REFUSED: no prov…
+    3306|   // request is issued.
+    3307|   expect(await settleUntil(() => model.requests.length > EXHAUSTION_RO…
+       |                                                                                   ^
+    3308|   expect(model.requests.length).toBe(EXHAUSTION_ROUNDS)
+    3309|   expect(f.runtime()?.snapshot().runId).toBe(runIdAtExhaustion)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 9 skipped (11)
+   Start at  01:15:12
+   Duration  13.74s (transform 2.17s, setup 0ms, import 2.62s, tests 11.08s, environment 0ms)
+

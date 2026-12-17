@@ -48,6 +48,9 @@ import {
 	EDIT_OBSERVATION_SINK_METADATA_KEY,
 	EDIT_OBSERVATION_WORKSPACE_METADATA_KEY,
 	type ExecutionStagnationDecisionSnapshot,
+	// ACT-CLINEMM-EAC-TOCA-C5-C3-C5-CORRECTION01: the runtime's own terminal
+	// recovery evaluation, carried by the session-level disposition below.
+	type ExecutionStagnationTerminalEvaluation,
 	type InstructionCompositionProvenance,
 	type InstructionDocumentProvenance,
 	type ITelemetryService,
@@ -517,6 +520,57 @@ export interface SessionRuntimeOrchestratorDeps {
 /** Connection overrides applied via `updateConnection`. */
 export type ConnectionOverrides = ConnectionUpdate;
 
+/**
+ * ACT-CLINEMM-EAC-TOCA-C5-C3-C5-CORRECTION01 — THE SESSION-LEVEL TERMINAL
+ * RECOVERY DISPOSITION.
+ *
+ * WHY THIS EXISTS
+ * ---------------
+ * The runtime's terminal recovery observation lives on the ACTIVE
+ * `AgentRuntime` (`snapshot().lastError`). The production `SessionRuntime`
+ * creates that runtime per run and CLEARS it on teardown
+ * (`this.activeRuntime = null`), so the observation becomes UNAVAILABLE the
+ * moment the run ends — before any subsequent host admission decision. A
+ * host that only reads the live snapshot therefore loses the exhaustion fact
+ * across the teardown boundary.
+ *
+ * WHAT IT IS — AND IS NOT
+ * -----------------------
+ * It is NOT a cached runtime snapshot and NOT a second recovery policy, budget
+ * counter or authority. It is the runtime's OWN terminal decision, DERIVED
+ * from the runtime's own decision history at the boundary where the run's
+ * terminal disposition was actually committed (`terminal_application` with
+ * `terminalOutcome: "applied"`), and RETAINED at session scope — scoped to
+ * the execution ACTIVATION it belongs to.
+ *
+ * LIFECYCLE
+ * ---------
+ *   - ESTABLISHED when a run ends with an APPLIED terminal recovery decision.
+ *   - ABSENT when the run ends without one (an ordinary completion, an
+ *     operator cancel, a provider error — incumbent behaviour is unchanged).
+ *   - SUPERSEDED (cleared) when a NEW execution activation begins: reaching
+ *     that boundary IS the legitimate, explicitly authorized authority
+ *     transition. An autonomous continuation that would renew an exhausted
+ *     recovery authority is refused BEFORE that boundary by host admission.
+ */
+export interface SessionTerminalRecoveryDisposition {
+	/**
+	 * The runtime's own canonical, bounded terminal stop reason: the value its
+	 * terminal authority concluded when it stopped the run.
+	 */
+	readonly stopReason: string;
+	/**
+	 * The runtime's own terminal evaluation that concluded the stop, when the
+	 * runtime reported one. Never inferred or synthesized here.
+	 */
+	readonly terminalEvaluation?: ExecutionStagnationTerminalEvaluation;
+	/**
+	 * The runtime's own run identity (the execution activation) the
+	 * disposition belongs to, when the runtime reported one.
+	 */
+	readonly runId?: string;
+}
+
 // =============================================================================
 // SessionRuntime orchestrator
 // =============================================================================
@@ -732,6 +786,20 @@ export class SessionRuntime {
 	private abortReason: string | undefined;
 	/** Reference to the current run's `AgentRuntime` so `abort` can forward. */
 	private activeRuntime: AgentRuntime | null = null;
+	/**
+	 * ACT-CLINEMM-EAC-TOCA-C5-C3-C5-CORRECTION01: the session-level terminal
+	 * recovery disposition of the most recently ACTIVATED execution.
+	 *
+	 * It exists because the runtime's own terminal observation lives on
+	 * `activeRuntime` — which is cleared on teardown. It is DERIVED from the
+	 * runtime's actual terminal decision at the boundary where that decision
+	 * was committed, it is SCOPED to the activation it belongs to, and it is
+	 * SUPERSEDED only by a new execution activation. It never retains the
+	 * `AgentRuntime` and it is not a copy of the runtime snapshot.
+	 */
+	private currentTerminalRecoveryDisposition:
+		| SessionTerminalRecoveryDisposition
+		| undefined;
 	/** Promise returned from the current run so shutdown can await its drain. */
 	private activeRunPromise: Promise<AgentResult> | null = null;
 	/** Per-run `Agent → AgentEvent` adapter; `reset()` each run. */
@@ -1157,6 +1225,81 @@ export class SessionRuntime {
 		| undefined {
 		return this.activeRuntime?.executionStagnationDecisionSnapshot?.();
 	}
+
+	/**
+	 * ACT-CLINEMM-EAC-TOCA-C5-C3-C5-CORRECTION01 — THE SESSION-LEVEL
+	 * TERMINAL RECOVERY DISPOSITION READ.
+	 *
+	 * Returns the terminal recovery disposition of the most recently
+	 * ACTIVATED execution, when that execution ended with an APPLIED terminal
+	 * recovery decision. It is READ-ONLY and `?.()`-only exactly like
+	 * `snapshot()` / `executionStagnationDecisionSnapshot()`: a session that
+	 * holds no such disposition reports `undefined`, and absence is never
+	 * rendered as an exhausted authority.
+	 *
+	 * Unlike `snapshot()`, the read REMAINS AVAILABLE between runs and after
+	 * the run's `activeRuntime` was cleared — because the disposition is
+	 * session-scoped and derived from the runtime's actual terminal decision
+	 * at the moment that decision was committed. A new execution activation
+	 * supersedes it; an autonomous continuation that could renew an exhausted
+	 * recovery authority never reaches that activation (host admission
+	 * refuses it).
+	 */
+	terminalRecoveryDisposition():
+		| SessionTerminalRecoveryDisposition
+		| undefined {
+		return this.currentTerminalRecoveryDisposition;
+	}
+
+	/**
+	 * ACT-CLINEMM-EAC-TOCA-C5-C3-C5-CORRECTION01 — DERIVE THE DISPOSITION FROM
+	 * THE RUNTIME'S OWN TERMINAL DECISION.
+	 *
+	 * The runtime's decision history records the terminal disposition at the
+	 * boundary that actually committed it (`terminal_application` with
+	 * `terminalOutcome: "applied"` and the canonical bounded `stopReason`).
+	 * That record — not a cached snapshot, not the free-form error text and not
+	 * a policy this orchestrator re-evaluates — is the authority.
+	 *
+	 * ABSENCE IS ABSENCE: no policy, no decision history, a disabled policy, a
+	 * capture failure or a run that ended without an APPLIED terminal recovery
+	 * decision all yield `undefined`. Nothing is inferred from the mere
+	 * presence of a policy or from the terminal status.
+	 */
+	private deriveTerminalRecoveryDisposition(
+		runtime: AgentRuntime,
+	): SessionTerminalRecoveryDisposition | undefined {
+		try {
+			const snapshot = runtime.executionStagnationDecisionSnapshot?.();
+			if (!snapshot || snapshot.availability === "capture_failed") {
+				return undefined;
+			}
+			const records = snapshot.records ?? [];
+			for (let index = records.length - 1; index >= 0; index -= 1) {
+				const record = records[index];
+				if (
+					record?.kind !== "terminal_application" ||
+					record.terminalOutcome !== "applied" ||
+					typeof record.stopReason !== "string" ||
+					record.stopReason.length === 0
+				) {
+					continue;
+				}
+				return {
+					stopReason: record.stopReason,
+					...(record.terminalEvaluation !== undefined
+						? { terminalEvaluation: record.terminalEvaluation }
+						: {}),
+					...(snapshot.runId !== undefined ? { runId: snapshot.runId } : {}),
+				};
+			}
+			return undefined;
+		} catch {
+			// A failure to derive the disposition must never interrupt the run
+			// teardown. It leaves the disposition ABSENT — never fabricated.
+			return undefined;
+		}
+	}
 	notifyPendingUserMessage(): void {
 		this.activeRuntime?.notifyPendingUserMessage();
 	}
@@ -1559,6 +1702,14 @@ export class SessionRuntime {
 		this.running = true;
 		this.abortRequested = false;
 		this.abortReason = undefined;
+		// ACT-CLINEMM-EAC-TOCA-C5-C3-C5-CORRECTION01: a NEW execution
+		// activation SUPERSEDES the previous activation's terminal recovery
+		// disposition. Reaching this boundary IS the legitimate, explicitly
+		// authorized authority transition: every autonomous continuation that
+		// could renew an exhausted recovery authority is refused BEFORE this
+		// boundary at host admission, and the disposition is re-derived from
+		// THIS activation's own terminal decision when it ends.
+		this.currentTerminalRecoveryDisposition = undefined;
 		this.activeRunId = `run_${Date.now()}_${Math.random()
 			.toString(36)
 			.slice(2, 8)}`;
@@ -1870,6 +2021,14 @@ export class SessionRuntime {
 					{ agentId: this.agentId, error },
 				);
 			}
+			// ACT-CLINEMM-EAC-TOCA-C5-C3-C5-CORRECTION01: capture the runtime's
+			// OWN terminal recovery decision BEFORE the runtime becomes
+			// unavailable (the `activeRuntime` release below). The disposition
+			// is derived from the runtime's decision history at the boundary
+			// where the terminal disposition was committed — never from a
+			// cached snapshot, and never by retaining the runtime.
+			this.currentTerminalRecoveryDisposition =
+				this.deriveTerminalRecoveryDisposition(runtime);
 			this.activeRuntime = null;
 			this.running = false;
 			this.abortRequested = false;

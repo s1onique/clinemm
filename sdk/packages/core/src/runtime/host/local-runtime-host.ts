@@ -2483,7 +2483,20 @@ export class LocalRuntimeHost implements RuntimeHost {
 	): boolean {
 		if (input.runtimeControlKind === undefined) return false;
 		const snapshot = session.agent.snapshot?.();
-		return snapshot?.lastError === EXECUTION_STAGNATION_TERMINATION_REASON;
+		if (snapshot?.lastError === EXECUTION_STAGNATION_TERMINATION_REASON) {
+			return true;
+		}
+		// ACT-CLINEMM-EAC-TOCA-C5-C3-C5-CORRECTION01: the live runtime's
+		// snapshot is UNAVAILABLE once the run has ended — the production
+		// `SessionRuntime` creates the runtime per run and clears
+		// `activeRuntime` on teardown. The session's OWN terminal recovery
+		// disposition conserves the runtime's actual terminal decision across
+		// that teardown, and is superseded only by a new execution activation
+		// (a legitimate, explicitly authorized authority transition). It is
+		// the runtime's own decision, not a cached snapshot: no recovery
+		// policy, counter or second authority is introduced here.
+		const disposition = session.agent.terminalRecoveryDisposition?.();
+		return disposition?.stopReason === EXECUTION_STAGNATION_TERMINATION_REASON;
 	}
 
 	async runTurn(input: SendSessionInput): Promise<AgentResult | undefined> {
