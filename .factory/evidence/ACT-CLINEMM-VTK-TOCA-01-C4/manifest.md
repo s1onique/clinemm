@@ -11,6 +11,10 @@ Disposition: **D2 (partial)**. New evidence root:
 - `w1-c01-run1/c01.log` — raw vitest output of the C01 stale-generation paired
   witness on subject `7cea001` (EXIT=0, `Tests 1 passed (1)`, identical
   `TOCA_C4_C01_RESULT` model/prod rows).
+- `w1-c03-run1/c03.log` — raw vitest output of the C03 canonical
+  intervention-identity/dedupe paired witness (EXIT=0, `Tests 2 passed (2)`,
+  identical `TOCA_C4_C03_RESULT` model/prod rows for
+  `SCN_C03_INTERVENTION_PUBLICATION` and `SCN_C03_NEW_EPISODE_ADMITS`).
 - `SHA-256SUMS` — SHA-256 of the above files (manifest included; SHA-256SUMS
   itself is the sum list and excluded by construction).
 

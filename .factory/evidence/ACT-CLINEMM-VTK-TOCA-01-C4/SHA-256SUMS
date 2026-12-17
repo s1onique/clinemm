@@ -1,5 +1,6 @@
-586508a876a0917a93411db7c08cb7b5bc6197fb18828f52aac2f90ea8318130  ./gates-check-types.log
-72757faa5149241d42fa144e9f93c082b2fe4848ef69dc8268d094c99aaffa6e  ./gates-repository-hygiene.log
-d47b3413e0fbde9addf3fb3de3a621a45061f6e69b899f82cda638fce1c663fe  ./manifest.md
-8772b7a3fbb7673b64fe52b2786ac0588092bebcd8b16b1a3f6aa373b6b08e7b  ./terminal-report.md
+97e29e11dfd2f87db84b65de3aac2aaa55154b0d76cda6b5ce263bc07822dcf9  ./gates-check-types.log
+d980fb63623e7368158574a58a0b9a9afbf99143bdfea55622853fa2e4c13eed  ./gates-repository-hygiene.log
+1dd0f90a1ce43d4773ec1922aacb249669be81fd3a0fa78b2e74f08accfbcda2  ./manifest.md
+17c8a72b60a358dae8d24143a112df79e840801e68c1498cdd4630e256de64d7  ./terminal-report.md
 935d16a61719e8fd762450d271b8a00d57427c29990599124827e509e85314d6  ./w1-c01-run1/c01.log
+76fc28205b6ac87392804d67fbad33ea8ec812dec5dc57b3c33a3b76ca86eb3e  ./w1-c03-run1/c03.log

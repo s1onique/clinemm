@@ -1,0 +1,31 @@
+(node:13582) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.toca-correspondence.ts:19:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:13602) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/vtk-toca-correspondence.c4.c03.intervention-publication.bridge.test.ts > ACT-CLINEMM-VTK-TOCA-01-C4 C03 — canonical intervention identity + dedupe at publication boundary > SCN_C03_INTERVENTION_PUBLICATION — one effective publication per canonical key; duplicate/stale/foreign refused
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk-toca-correspondence.c4.c03.intervention-publication.bridge.test.ts > ACT-CLINEMM-VTK-TOCA-01-C4 C03 — canonical intervention identity + dedupe at publication boundary > SCN_C03_INTERVENTION_PUBLICATION — one effective publication per canonical key; duplicate/stale/foreign refused
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/vtk-toca-correspondence.c4.c03.intervention-publication.bridge.test.ts > ACT-CLINEMM-VTK-TOCA-01-C4 C03 — canonical intervention identity + dedupe at publication boundary > SCN_C03_INTERVENTION_PUBLICATION — one effective publication per canonical key; duplicate/stale/foreign refused
+TOCA_C4_C03_RESULT {"scenario":"SCN_C03_INTERVENTION_PUBLICATION","model":["s0|gen=0|phase=Idle|writer=0|publishes=0|reason=0","s1|gen=1|phase=Streaming|writer=1|publishes=0|reason=0","s2|gen=1|phase=Stalled|writer=7|publishes=1|reason=1","s3|gen=1|phase=Stalled|writer=7|publishes=1|reason=1","s4|gen=1|phase=Stalled|writer=7|publishes=1|reason=1","s5|gen=1|phase=Stalled|writer=7|publishes=1|reason=1"],"prod":["s0|gen=0|phase=Idle|writer=0|publishes=0|reason=0","s1|gen=1|phase=Streaming|writer=1|publishes=0|reason=0","s2|gen=1|phase=Stalled|writer=7|publishes=1|reason=1","s3|gen=1|phase=Stalled|writer=7|publishes=1|reason=1","s4|gen=1|phase=Stalled|writer=7|publishes=1|reason=1","s5|gen=1|phase=Stalled|writer=7|publishes=1|reason=1"],"prodEvidence":[{"step":"s0","evidence":"INDEPENDENT_POSITIVE"},{"step":"s1","evidence":"INDEPENDENT_POSITIVE"},{"step":"s2","evidence":"INDEPENDENT_POSITIVE"},{"step":"s3","evidence":"INDEPENDENT_POSITIVE"},{"step":"s4","evidence":"INDEPENDENT_POSITIVE"},{"step":"s5","evidence":"INDEPENDENT_POSITIVE"}],"evidenceClass":"REAL_PRODUCTION_SEAM","modelSha256":"fab72cc5eeb1a21fac1c310cc5d62ed06370f54867cedf1597bce9787896cc1f","bridgeSha256":"6311c0a19a279aa954c9c51de6719b9e65f2d7ddb02e8df6e4a5c0f9dcd799cd"}
+
+stdout | src/sdk/__tests__/vtk-toca-correspondence.c4.c03.intervention-publication.bridge.test.ts > ACT-CLINEMM-VTK-TOCA-01-C4 C03 — canonical intervention identity + dedupe at publication boundary > SCN_C03_NEW_EPISODE_ADMITS — a genuinely new episode (epoch advance) admits a fresh canonical publication
+TOCA_C4_C03_RESULT {"scenario":"SCN_C03_NEW_EPISODE_ADMITS","model":["s0|gen=0|phase=Idle|writer=0|publishes=0|reason=0","s1|gen=1|phase=Streaming|writer=1|publishes=0|reason=0","s2|gen=1|phase=Streaming|writer=1|publishes=0|reason=0","s3|gen=1|phase=Stalled|writer=7|publishes=1|reason=1"],"prod":["s0|gen=0|phase=Idle|writer=0|publishes=0|reason=0","s1|gen=1|phase=Streaming|writer=1|publishes=0|reason=0","s2|gen=1|phase=Streaming|writer=1|publishes=0|reason=0","s3|gen=1|phase=Stalled|writer=7|publishes=1|reason=1"],"prodEvidence":[{"step":"s0","evidence":"INDEPENDENT_POSITIVE"},{"step":"s1","evidence":"INDEPENDENT_POSITIVE"},{"step":"s2","evidence":"INDEPENDENT_POSITIVE"},{"step":"s3","evidence":"INDEPENDENT_POSITIVE"}],"evidenceClass":"REAL_PRODUCTION_SEAM","modelSha256":"fab72cc5eeb1a21fac1c310cc5d62ed06370f54867cedf1597bce9787896cc1f","bridgeSha256":"6311c0a19a279aa954c9c51de6719b9e65f2d7ddb02e8df6e4a5c0f9dcd799cd"}
+
+ ✓ src/sdk/__tests__/vtk-toca-correspondence.c4.c03.intervention-publication.bridge.test.ts (2 tests) 2097ms
+     ✓ SCN_C03_INTERVENTION_PUBLICATION — one effective publication per canonical key; duplicate/stale/foreign refused  1918ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  20:43:37
+   Duration  5.57s (transform 2.38s, setup 2.62s, import 740ms, tests 2.10s, environment 0ms)
+

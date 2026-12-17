@@ -70,6 +70,40 @@ Executed rows (model == production, exact):
 - `apps/vscode/vitest.config.toca-correspondence.ts` include extended to add the
   C01 bridge (the C2 bridge remains).
 
+## W2 — C03 canonical intervention identity + dedupe at publication boundary (EXECUTED, GREEN)
+
+New bridge:
+`apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c03.intervention-publication.bridge.test.ts`
+
+- Drives the ACTUAL `SdkSessionEventCoordinator` publication choke point
+  `applyBlockedCompletionContinuationOutcome` (stalled_no_progress), its real
+  deferred-completion-barrier marker (`getCurrentDeferredCompletionBarrier`),
+  the real production publication counter
+  (`getCompletionContinuationUpstreamCounters().blockedOutcomeStalledNoProgress`),
+  the real `TurnStateTracker` phase/writer, the real `PendingPromptsController`
+  admission path and the real `BackgroundNotifyCoordinator`
+  (`recordNonNotifyTerminalObservation`, `recordTerminalReceiptFromLifecycle`,
+  `consumeTerminalReceipt`) — scripted transport, REAL_PRODUCTION_SEAM.
+- Compiles the byte-conserved model once from a generated driver; strict row
+  parse rejects unknown/malformed/out-of-order model rows (never drops them).
+- Row vocabulary: `step|gen=<n>|phase=<Phase>|writer=<tok>|publishes=<n>|reason=<n>`.
+- `SCN_C03_INTERVENTION_PUBLICATION` (6 steps): one effective publication per
+  canonical key (counter 1, marker reason stamped, `error` / blocked-stalled
+  writer); duplicate same-key publication refused (dedupe); stale captured
+  generation refused (generation fence); foreign-owner control refused
+  (identity guard). Rows:
+  `s0 gen0 Idle w0 p0 r0; s1 gen1 Streaming w1 p0 r0; s2..s5 gen1 Stalled w7 p1 r1`.
+- `SCN_C03_NEW_EPISODE_ADMITS` (4 steps): after the REAL receipt consume
+  (`consumeTerminalReceipt`) of one held obligation and the episode epoch
+  advance (`minter.bumpEpoch()`), the NEW canonical key is admitted — counter 1,
+  reason stamped, phase written. Rows:
+  `s0 gen0 Idle w0 p0 r0; s1 gen1 Streaming w1 p0 r0; s2 same; s3 gen1 Stalled w7 p1 r1`.
+- Both scenarios: model == production EXACT ordered rows.
+- `apps/vscode/vitest.config.toca-correspondence.ts` include extended with the
+  C03 bridge; `apps/vscode/tsconfig.json` excludes the C03 bridge from the base
+  compile for the same deep-relative `sdk/packages/core` (TS6059) reason as C01.
+- Evidence: `w1-c03-run1/c03.log` (EXIT=0; `Tests 2 passed (2)`).
+
 ## Mandatory gates on committed subject `5bc14ea76`
 
 | Gate | Command | Result |

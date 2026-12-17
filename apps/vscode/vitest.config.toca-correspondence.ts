@@ -28,6 +28,7 @@ export default {
 		include: [
 			"src/sdk/__tests__/vtk-toca-correspondence.c2.bridge.test.ts",
 			"src/sdk/__tests__/vtk-toca-correspondence.c4.c01.generation-fence.bridge.test.ts",
+			"src/sdk/__tests__/vtk-toca-correspondence.c4.c03.intervention-publication.bridge.test.ts",
 		],
 		exclude: [],
 		testTimeout: 120_000,
