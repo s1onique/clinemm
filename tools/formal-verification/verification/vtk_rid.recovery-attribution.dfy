@@ -54,9 +54,34 @@ function AllTR(bs: seq<Block>): bool
   else IsTR(bs[0]) && AllTR(bs[1..])
 }
 
-// JS trim().length > 0 over the ASCII whitespace set (documented abstraction).
+// ACT-CLINEMM-VTK-RID-C1 (F03) — EXACT ECMAScript WhiteSpace ∪ LineTerminator.
+//
+// The predecessor abstraction recognized only four ASCII characters. The
+// ACTUAL production helper `runtimeOwnedAttributionMetadata` decides marker
+// eligibility with `attemptRef.trim().length > 0`, and the pinned JavaScript
+// runtime's `String.prototype.trim` removes EXACTLY the 25 code points of
+// ECMA-262 WhiteSpace ∪ LineTerminator (empirically witnessed: 0x000B, 0x000C,
+// 0x00A0, 0x1680, 0x2000..0x200A, 0x2028, 0x2029, 0x202F, 0x205F, 0x3000,
+// 0xFEFF all trim to empty, while 0x0085, 0x180E, 0x200B do not).
+//
+// REPRESENTATION. Dafny `char` is a Unicode SCALAR VALUE (not a UTF-16 code
+// unit), so every supplementary character is ONE char and, being outside this
+// set, is nonblank. The 25 code points above are all BMP and none is a
+// surrogate, so for well-formed Unicode strings the predicate agrees with the
+// JS code-unit predicate. ILL-FORMED (unpaired-surrogate) strings are outside
+// the declared domain; the adapter reports them rather than normalizing.
 function IsWS(c: char): bool {
-  c == ' ' || c == '\t' || c == '\n' || c == '\r'
+  0x0009 <= c as int <= 0x000D ||
+  c as int == 0x0020 ||
+  c as int == 0x00A0 ||
+  c as int == 0x1680 ||
+  (0x2000 <= c as int <= 0x200A) ||
+  c as int == 0x2028 ||
+  c as int == 0x2029 ||
+  c as int == 0x202F ||
+  c as int == 0x205F ||
+  c as int == 0x3000 ||
+  c as int == 0xFEFF
 }
 
 function NonBlank(r: string): bool
@@ -258,6 +283,298 @@ function Restore(S: seq<Occurrence>, Q: seq<PMessage>): Restored {
 }
 
 // ---------------------------------------------------------------------------
+// ACT-CLINEMM-VTK-RID-C1 (F01) — VERIFIED OPERATIONAL IMPLEMENTATION.
+//
+// `Restore` above is the DECLARATIVE reference: it decides success by calling
+// `ValidMapB`. `RestoreOperational` below is a SEPARATELY VERIFIED EXECUTABLE
+// algorithm whose control/data flow corresponds to the ACTUAL production checker
+// `providerMessagesForModelRequest` (sdk/packages/core/src/runtime/config/
+// agent-message-codec.ts):
+//
+//   * a TARGET GROUP CURSOR `g` walks the candidate projection entries,
+//   * a SOURCE MEMBER CURSOR walks the group's ordered source occurrences,
+//   * a BLOCK CURSOR `c` consumes the candidate entry's block span in source
+//     order and requires EXACT EXHAUSTION of the candidate entry,
+//   * a group whose non-head member carries a shape-valid recovery marker is an
+//     AMBIGUOUS origin and fails closed,
+//   * no orphan target group and no missing group is accepted,
+//   * ATTRIBUTION IS PUBLISHED ONLY AFTER ALL CHECKS PASS; any failure returns
+//     the candidate Q UNCHANGED with NO markers.
+//
+// It DOES NOT call `ValidMapB`, `Restore` or `ContentMatch` to decide success,
+// and has NO precondition asserting the validity of the candidate it checks.
+// It is verified to agree with `Restore` and with `ValidMapB` on arbitrary
+// finite inputs (including invalid Q).
+// ---------------------------------------------------------------------------
+
+// Ordered member-span consumption with an explicit block cursor. Returns true
+// iff EACH member (in source order) consumes the NEXT contiguous block span
+// equal to that member's own blocks, and the candidate entry is EXHAUSTED
+// exactly at the end (cursor == |blocks|). There is no fixed group bound.
+function OpConsumeExact(S: seq<Occurrence>, blocks: seq<Block>, hi: nat, j: nat, c: nat): bool
+  decreases if hi > j then hi - j else 0
+{
+  if j >= hi then
+    c == |blocks|
+  else if j >= |S| then
+    false
+  else if c + |S[j].blocks| > |blocks| then
+    false
+  else
+    blocks[c .. c + |S[j].blocks|] == S[j].blocks &&
+    OpConsumeExact(S, blocks, hi, j + 1, c + |S[j].blocks|)
+}
+
+// Target-group-cursor walk over the ordered origin interval map M.
+function OpWalkFrom(S: seq<Occurrence>, Q: seq<PMessage>, M: seq<Interval>, g: nat): bool
+  decreases |M|
+{
+  if |M| == 0 then
+    g == |Q|
+  else if g >= |Q| then
+    false
+  else
+    var iv := M[0];
+    iv.lo < iv.hi && iv.hi <= |S| &&
+    Q[g].role == Fold(S[iv.lo].role) &&
+    OpConsumeExact(S, Q[g].blocks, iv.hi, iv.lo, 0) &&
+    !GroupAmbiguous(S, iv.lo, iv.hi, iv.lo + 1) &&
+    OpWalkFrom(S, Q, M[1..], g + 1)
+}
+
+// The operational checker on candidate Q over source S. Its span map is the
+// canonical grouping of S (what the production codec derives); the algorithm
+// CONSUMES its spans and DECIDES success.
+function RestoreOperational(S: seq<Occurrence>, Q: seq<PMessage>): Restored {
+  var M := Groups(S);
+  if OpWalkFrom(S, Q, M, 0) then
+    Restored(Q, HeadAttrs(S, M), true)
+  else
+    Restored(Q, NoAttrs(|Q|), false)
+}
+
+// Supporting slice lemma.
+lemma SliceConcatBlocks(a: seq<Block>, lo: nat, mid: nat, hi: nat)
+  requires 0 <= lo <= mid <= hi <= |a|
+  ensures a[lo .. mid] + a[mid .. hi] == a[lo .. hi]
+{
+  assert |a[lo .. mid] + a[mid .. hi]| == |a[lo .. hi]|;
+  forall k | 0 <= k < |a[lo .. hi]|
+    ensures (a[lo .. mid] + a[mid .. hi])[k] == a[lo .. hi][k]
+  {
+    if k < mid - lo {
+      assert (a[lo .. mid] + a[mid .. hi])[k] == a[lo .. mid][k];
+      assert a[lo .. mid][k] == a[lo + k];
+      assert a[lo .. hi][k] == a[lo + k];
+    } else {
+      assert (a[lo .. mid] + a[mid .. hi])[k] == a[mid .. hi][k - (mid - lo)];
+      assert a[mid .. hi][k - (mid - lo)] == a[lo + k];
+      assert a[lo .. hi][k] == a[lo + k];
+    }
+  }
+}
+
+// OpConsumeExact <-> exact ordered concatenation of the members' blocks.
+lemma OpConsumeExactConcat(S: seq<Occurrence>, blocks: seq<Block>, j: nat, hi: nat, c: nat)
+  requires j <= hi <= |S|
+  requires c <= |blocks|
+  ensures OpConsumeExact(S, blocks, hi, j, c) <==>
+    (c + |ConcatBlocks(S, j, hi)| == |blocks| &&
+     blocks[c .. c + |ConcatBlocks(S, j, hi)|] == ConcatBlocks(S, j, hi))
+  decreases hi - j
+{
+  if j >= hi {
+    assert ConcatBlocks(S, j, hi) == [];
+    assert blocks[c .. c] == [];
+  } else {
+    var n := |S[j].blocks|;
+    var rest := ConcatBlocks(S, j + 1, hi);
+    assert ConcatBlocks(S, j, hi) == S[j].blocks + rest;
+    assert |ConcatBlocks(S, j, hi)| == n + |rest|;
+    if c + n > |blocks| {
+      assert !OpConsumeExact(S, blocks, hi, j, c);
+      assert !(c + |ConcatBlocks(S, j, hi)| == |blocks|);
+    } else {
+      OpConsumeExactConcat(S, blocks, j + 1, hi, c + n);
+      // LHS expansion
+      assert OpConsumeExact(S, blocks, hi, j, c) <==>
+        (blocks[c .. c + n] == S[j].blocks && OpConsumeExact(S, blocks, hi, j + 1, c + n));
+      // RHS expansion: use the IH and (when in bounds) the slice split.
+      if c + n + |rest| <= |blocks| {
+        SliceConcatBlocks(blocks, c, c + n, c + n + |rest|);
+        assert blocks[c .. c + n + |rest|] == blocks[c .. c + n] + blocks[c + n .. c + n + |rest|];
+        if blocks[c .. c + n + |rest|] == S[j].blocks + rest {
+          // prefix/suffix cancellation
+          assert |blocks[c .. c + n]| == n;
+          assert |blocks[c + n .. c + n + |rest|]| == |rest|;
+          forall k | 0 <= k < n
+            ensures blocks[c .. c + n][k] == S[j].blocks[k]
+          {
+            assert blocks[c .. c + n + |rest|][k] == blocks[c + k];
+            assert (S[j].blocks + rest)[k] == S[j].blocks[k];
+            assert blocks[c .. c + n][k] == blocks[c + k];
+          }
+          assert blocks[c .. c + n] == S[j].blocks;
+          forall k | 0 <= k < |rest|
+            ensures blocks[c + n .. c + n + |rest|][k] == rest[k]
+          {
+            assert blocks[c .. c + n + |rest|][n + k] == blocks[c + n + k];
+            assert (S[j].blocks + rest)[n + k] == rest[k];
+            assert blocks[c + n .. c + n + |rest|][k] == blocks[c + n + k];
+          }
+          assert blocks[c + n .. c + n + |rest|] == rest;
+        }
+        if blocks[c .. c + n] == S[j].blocks && blocks[c + n .. c + n + |rest|] == rest {
+          assert blocks[c .. c + n + |rest|] == S[j].blocks + rest;
+        }
+        assert blocks[c .. c + |ConcatBlocks(S, j, hi)|] == S[j].blocks + rest <==>
+          (blocks[c .. c + n] == S[j].blocks && blocks[c + n .. c + n + |rest|] == rest);
+      } else {
+        // Out of bounds: the candidate entry cannot be exhausted.
+        assert c + |ConcatBlocks(S, j, hi)| > |blocks|;
+        assert c + n + |rest| != |blocks|;
+      }
+      // Combine.
+      assert (c + |ConcatBlocks(S, j, hi)| == |blocks|) == (c + n + |rest| == |blocks|);
+    }
+  }
+}
+
+// The target-group cursor walk is exactly (g + |M| == |Q|) plus ContentMatch
+// over the shifted candidate, plus absence of ambiguous non-head markers.
+lemma OpWalkFromEq(S: seq<Occurrence>, Q: seq<PMessage>, M: seq<Interval>, g: nat)
+  requires g <= |Q|
+  requires forall k :: 0 <= k < |M| ==> M[k].lo < M[k].hi && M[k].hi <= |S|
+  ensures OpWalkFrom(S, Q, M, g) <==>
+    (g + |M| == |Q| && ContentMatch(S, Q[g..], M) && !HasAmbiguous(S, M))
+  decreases |M|
+{
+  if |M| == 0 {
+    assert |Q[g..]| == |Q| - g;
+    assert ContentMatch(S, Q[g..], []) == (|Q[g..]| == 0);
+  } else if g >= |Q| {
+    assert !OpWalkFrom(S, Q, M, g);
+    assert g + |M| != |Q|;
+  } else {
+    var iv := M[0];
+    var rest := M[1..];
+    assert g + 1 <= |Q|;
+    assert forall k :: 0 <= k < |rest| ==> rest[k].lo < rest[k].hi && rest[k].hi <= |S|;
+    OpWalkFromEq(S, Q, rest, g + 1);
+    assert |Q[g..]| >= 1;
+    assert Q[g..][0] == Q[g];
+    assert Q[g..][1..] == Q[g + 1..];
+    assert |Q[g..]| == |Q| - g;
+    assert (g + 1) + |rest| == |Q| <==> g + |M| == |Q|;
+    assert iv.lo < |S|;
+    OpConsumeExactConcat(S, Q[g].blocks, iv.lo, iv.hi, 0);
+    assert Q[g].blocks[0 .. |Q[g].blocks|] == Q[g].blocks;
+    assert OpConsumeExact(S, Q[g].blocks, iv.hi, iv.lo, 0) <==>
+           Q[g].blocks == ConcatBlocks(S, iv.lo, iv.hi);
+    assert HasAmbiguous(S, M) ==
+      (GroupAmbiguous(S, iv.lo, iv.hi, iv.lo + 1) || HasAmbiguous(S, rest));
+    assert ContentMatch(S, Q[g..], M) ==
+      (Q[g].role == Fold(S[iv.lo].role) &&
+       Q[g].blocks == ConcatBlocks(S, iv.lo, iv.hi) &&
+       ContentMatch(S, Q[g + 1..], rest));
+    assert OpWalkFrom(S, Q, M, g) ==
+      (iv.lo < iv.hi && iv.hi <= |S| &&
+       Q[g].role == Fold(S[iv.lo].role) &&
+       OpConsumeExact(S, Q[g].blocks, iv.hi, iv.lo, 0) &&
+       !GroupAmbiguous(S, iv.lo, iv.hi, iv.lo + 1) &&
+       OpWalkFrom(S, Q, rest, g + 1));
+  }
+}
+
+// All group intervals of the canonical grouping are in-bounds and non-empty.
+lemma GroupsBounds(S: seq<Occurrence>)
+  ensures forall k :: 0 <= k < |Groups(S)| ==>
+    Groups(S)[k].lo < Groups(S)[k].hi && Groups(S)[k].hi <= |S|
+{
+  GroupsFromPartition(S, 0);
+  forall k | 0 <= k < |Groups(S)|
+    ensures Groups(S)[k].lo < Groups(S)[k].hi && Groups(S)[k].hi <= |S|
+  {
+    PartitionBounds(S, Groups(S), 0, k);
+  }
+}
+
+// Operational acceptance <-> the declarative ValidMapB + no ambiguity.
+lemma OpWalkValidMap(S: seq<Occurrence>, Q: seq<PMessage>)
+  ensures OpWalkFrom(S, Q, Groups(S), 0) <==>
+    (ValidMapB(S, Q, Groups(S)) && !HasAmbiguous(S, Groups(S)))
+{
+  GroupsBounds(S);
+  GroupsFromPartition(S, 0);
+  GroupsRuleLemma(S, 0, 0, false);
+  OpWalkFromEq(S, Q, Groups(S), 0);
+  assert Q[0..] == Q;
+  assert |Q[0..]| == |Q|;
+  assert IsPartitionB(S, Groups(S), 0);
+  assert GroupsRuleB(S, Groups(S), 0, false);
+}
+
+// F01 — refinement to the declarative reference implementation.
+lemma F01_OperationalRefinesReference(S: seq<Occurrence>, Q: seq<PMessage>)
+  ensures RestoreOperational(S, Q) == Restore(S, Q)
+{
+  OpWalkValidMap(S, Q);
+  var M := Groups(S);
+  assert OpWalkFrom(S, Q, M, 0) ==
+    (ValidMapB(S, Q, M) && !HasAmbiguous(S, M));
+}
+
+// F01 — operational success implies the independent declarative relation.
+lemma F01_OperationalSuccessImpliesValidMap(S: seq<Occurrence>, Q: seq<PMessage>)
+  ensures RestoreOperational(S, Q).ok ==>
+    (ValidMapB(S, Q, Groups(S)) && !HasAmbiguous(S, Groups(S)))
+{
+  OpWalkValidMap(S, Q);
+}
+
+// F01 — operational completeness on a supported canonical correspondence.
+lemma F01_OperationalCompleteCanonical(S: seq<Occurrence>)
+  requires RecoveryShape(S)
+  ensures RestoreOperational(S, Canonical(S)).ok
+{
+  ValidMapCanonical(S);
+  NoAmbiguousShape(S);
+  OpWalkValidMap(S, Canonical(S));
+}
+
+// F01 — fail-closed: failure returns the candidate unchanged and unmarked.
+lemma F01_OperationalFailClosed(S: seq<Occurrence>, Q: seq<PMessage>)
+  ensures !RestoreOperational(S, Q).ok ==>
+    (RestoreOperational(S, Q).attr == NoAttrs(|Q|) && RestoreOperational(S, Q).out == Q)
+{
+}
+
+// F01 — content conservation of the operational implementation.
+lemma F01_OperationalContent(S: seq<Occurrence>, Q: seq<PMessage>)
+  ensures RestoreOperational(S, Q).out == Q
+{
+}
+
+// F01 — operational fail-closed under ambiguity (a shape-valid non-head marker).
+lemma F01_OperationalAmbiguousRejected(S: seq<Occurrence>, Q: seq<PMessage>)
+  requires HasAmbiguous(S, Groups(S))
+  ensures !RestoreOperational(S, Q).ok
+  ensures RestoreOperational(S, Q).out == Q
+  ensures forall k :: 0 <= k < |RestoreOperational(S, Q).attr| ==>
+    RestoreOperational(S, Q).attr[k] == NoRef
+{
+  OpWalkValidMap(S, Q);
+  assert !OpWalkFrom(S, Q, Groups(S), 0);
+  assert RestoreOperational(S, Q) == Restored(Q, NoAttrs(|Q|), false);
+  NoAttrsLen(|Q|);
+  forall k | 0 <= k < |RestoreOperational(S, Q).attr|
+    ensures RestoreOperational(S, Q).attr[k] == NoRef
+  {
+    NoAttrsAt(|Q|, k);
+  }
+}
+
+// ---------------------------------------------------------------------------
 // ATTRIBUTION VIEWS A(S) / A(Restore)
 // ---------------------------------------------------------------------------
 function RefList(origin: nat, theRef: OptRef, content: seq<Block>): seq<Attributed> {
@@ -282,6 +599,125 @@ function ASourceFrom(S: seq<Occurrence>, M: seq<Interval>): seq<Attributed>
 
 function ASource(S: seq<Occurrence>): seq<Attributed> {
   ASourceFrom(S, Groups(S))
+}
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-VTK-RID-C1 (F02) — INDEPENDENT SOURCE-OCCURRENCE ORACLE.
+//
+// `ASource` above reads its order/spans from `Groups(S)`, which is the SAME
+// derived authority the restoration path uses, so it cannot by itself expose a
+// grouping defect. `ASourceIndependent` scans the ORIGINAL occurrences in
+// increasing source index and derives the eligible recovery shape from the
+// INPUT marker alone. It does NOT call Groups, Canonical, Restore, HeadAttrs,
+// ValidMapB or any output-derived map. Each eligible occurrence contributes
+// exactly one (origin_index, exact_ref, original_normalized_recovery_blocks)
+// tuple, preserving sequence ORDER and MULTIPLICITY (repeated text, repeated
+// refs and stale refs are all preserved as-is).
+// ---------------------------------------------------------------------------
+
+// A supported valid recovery occurrence: narrow recovery marker, user-role,
+// non-empty, and NOT an all-tool_result block sequence (i.e. a recovery
+// INSTRUCTION, not a tool-result payload).
+predicate EligibleRecovery(occ: Occurrence) {
+  EligibleAttr(occ.attr) && Fold(occ.role) == User &&
+  |occ.blocks| > 0 && !AllTR(occ.blocks)
+}
+
+function ASourceIndependentFrom(S: seq<Occurrence>, j: nat): seq<Attributed>
+  decreases |S| - j
+{
+  if j >= |S| then []
+  else if EligibleRecovery(S[j]) then
+    RefList(j, AttrRef(S[j].attr), S[j].blocks) + ASourceIndependentFrom(S, j + 1)
+  else ASourceIndependentFrom(S, j + 1)
+}
+
+function ASourceIndependent(S: seq<Occurrence>): seq<Attributed> {
+  ASourceIndependentFrom(S, 0)
+}
+
+// Supporting facts for the independent oracle.
+lemma AttrRefNoRefWhenIneligible(m: RawAttr)
+  ensures !EligibleAttr(m) ==> AttrRef(m) == NoRef
+{
+  AttrRefWhenEligible(m);
+}
+
+lemma ASourceIndepSkip(S: seq<Occurrence>, lo: nat, hi: nat)
+  requires lo <= hi <= |S|
+  requires forall j :: lo <= j < hi ==> !EligibleRecovery(S[j])
+  ensures ASourceIndependentFrom(S, lo) == ASourceIndependentFrom(S, hi)
+  decreases hi - lo
+{
+  if lo >= hi {
+  } else {
+    assert !EligibleRecovery(S[lo]);
+    assert ASourceIndependentFrom(S, lo) == ASourceIndependentFrom(S, lo + 1);
+    ASourceIndepSkip(S, lo + 1, hi);
+  }
+}
+
+// Under RecoveryShape, the derived-group oracle `ASource` and the independent
+// source scan agree (order, multiplicity and content).
+lemma ASourceFromIndep(S: seq<Occurrence>, lo: nat)
+  requires RecoveryShape(S)
+  requires lo <= |S|
+  ensures ASourceFrom(S, GroupsFrom(S, lo)) == ASourceIndependentFrom(S, lo)
+  decreases |S| - lo
+{
+  if lo >= |S| {
+    assert GroupsFrom(S, lo) == [];
+    assert ASourceFrom(S, GroupsFrom(S, lo)) == [];
+    assert ASourceIndependentFrom(S, lo) == [];
+  } else {
+    var hi := GroupEnd(S, lo, lo + 1);
+    assert hi > lo;
+    assert hi <= |S|;
+    assert GroupsFrom(S, lo) == [Interval(lo, hi)] + GroupsFrom(S, hi);
+    ASourceFromIndep(S, hi);
+    // Contribution of this group.
+    if EligibleAttr(S[lo].attr) {
+      assert EligibleRecovery(S[lo]);
+      EligibleSingletonHead(S, lo);
+      assert hi == lo + 1;
+      ConcatBlocksOne(S, lo);
+      assert AttrRef(S[lo].attr).Ref?;
+      assert RefList(lo, AttrRef(S[lo].attr), S[lo].blocks) ==
+             [Attributed(lo, AttrRef(S[lo].attr).r, S[lo].blocks)];
+      assert ASourceIndependentFrom(S, lo) ==
+             [Attributed(lo, AttrRef(S[lo].attr).r, S[lo].blocks)] + ASourceIndependentFrom(S, lo + 1);
+      assert ASourceFrom(S, GroupsFrom(S, lo)) ==
+             RefList(lo, AttrRef(S[lo].attr), ConcatBlocks(S, lo, hi)) +
+             ASourceFrom(S, GroupsFrom(S, hi));
+    } else {
+      AttrRefNoRefWhenIneligible(S[lo].attr);
+      assert RefList(lo, AttrRef(S[lo].attr), ConcatBlocks(S, lo, hi)) == [];
+      // Every member of the group is ineligible (RecoveryShape + merge).
+      GroupEndMerges(S, lo, lo + 1);
+      forall j | lo <= j < hi
+        ensures !EligibleRecovery(S[j])
+      {
+        if j == lo {
+          assert !EligibleAttr(S[j].attr);
+        } else {
+          assert Mergeable(S, lo, j);
+          MergeNoEligible(S, lo, j);
+          assert !EligibleAttr(S[j].attr);
+        }
+      }
+      ASourceIndepSkip(S, lo, hi);
+      assert ASourceIndependentFrom(S, lo) == ASourceIndependentFrom(S, hi);
+      assert ASourceFrom(S, GroupsFrom(S, lo)) ==
+             ASourceFrom(S, GroupsFrom(S, hi));
+    }
+  }
+}
+
+lemma ASourceEqualsIndependent(S: seq<Occurrence>)
+  requires RecoveryShape(S)
+  ensures ASource(S) == ASourceIndependent(S)
+{
+  ASourceFromIndep(S, 0);
 }
 
 // A(Restore): recover origin through the VERIFIED map M (never by equal text).
@@ -850,6 +1286,93 @@ lemma FV05_AttemptIsolation(S: seq<Occurrence>)
   FV04_AttributionCompleteness(S);
 }
 
+// ACT-CLINEMM-VTK-RID-C1 (F02) — strengthened FV-04/FV-05 that refer to the
+// INDEPENDENT source-occurrence oracle (not the derived grouping). The old
+// statement above is retained as a corollary.
+lemma FV04_AttributionCompletenessIndependent(S: seq<Occurrence>)
+  requires RecoveryShape(S)
+  ensures ARestoredCanonical(S) == ASourceIndependent(S)
+{
+  FV04_AttributionCompleteness(S);
+  ASourceEqualsIndependent(S);
+  assert ASource(S) == ASourceIndependent(S);
+}
+
+lemma FV05_AttemptIsolationIndependent(S: seq<Occurrence>)
+  requires RecoveryShape(S)
+  ensures ARestoredCanonical(S) == ASourceIndependent(S)
+{
+  FV04_AttributionCompletenessIndependent(S);
+}
+
+// ACT-CLINEMM-VTK-RID-C1 (F02) — the eligible-occurrence structural facts:
+// under RecoveryShape every eligible valid recovery occurrence is exactly one
+// SINGLETON canonical group, that group has the same source occurrence and
+// blocks, and every eligible index occurs exactly once in the partition.
+lemma F02_EligibleSingletonGroup(S: seq<Occurrence>, j: nat)
+  requires RecoveryShape(S)
+  requires j < |S|
+  requires EligibleAttr(S[j].attr)
+  ensures GroupEnd(S, j, j + 1) == j + 1
+  ensures forall k :: 0 <= k < |Groups(S)| ==>
+    (Groups(S)[k].lo == j ==> Groups(S)[k].hi == j + 1)
+{
+  EligibleSingletonHead(S, j);
+  // Every group whose lo == j has hi == GroupEnd(S, j, j+1) (GroupsHi).
+  forall k | 0 <= k < |Groups(S)|
+    ensures Groups(S)[k].lo == j ==> Groups(S)[k].hi == j + 1
+  {
+    GroupsHi(S, 0, k);
+    if Groups(S)[k].lo == j {
+      assert Groups(S)[k].hi == GroupEnd(S, j, j + 1);
+    }
+  }
+}
+
+// The independent oracle NEVER invents attribution: every element it reports
+// comes from an eligible original occurrence and carries that occurrence's
+// EXACT reference and the occurrence's own blocks.
+lemma F02_IndependentOracleSound(S: seq<Occurrence>, j: nat)
+  requires j <= |S|
+  ensures forall a :: a in ASourceIndependentFrom(S, j) ==>
+    (a.origin < |S| &&
+     EligibleAttr(S[a.origin].attr) &&
+     EligibleRecovery(S[a.origin]) &&
+     AttrRef(S[a.origin].attr) == Ref(a.ref) &&
+     a.content == S[a.origin].blocks &&
+     j <= a.origin)
+  decreases |S| - j
+{
+  if j >= |S| {
+  } else if EligibleRecovery(S[j]) {
+    F02_IndependentOracleSound(S, j + 1);
+    AttrRefWhenEligible(S[j].attr);
+    assert ASourceIndependentFrom(S, j) ==
+      RefList(j, AttrRef(S[j].attr), S[j].blocks) + ASourceIndependentFrom(S, j + 1);
+    forall a | a in ASourceIndependentFrom(S, j)
+      ensures (a.origin < |S| &&
+        EligibleAttr(S[a.origin].attr) &&
+        EligibleRecovery(S[a.origin]) &&
+        AttrRef(S[a.origin].attr) == Ref(a.ref) &&
+        a.content == S[a.origin].blocks &&
+        j <= a.origin)
+    {
+      if a in RefList(j, AttrRef(S[j].attr), S[j].blocks) {
+        assert a == Attributed(j, AttrRef(S[j].attr).r, S[j].blocks);
+        assert a.origin == j;
+        assert a.ref == AttrRef(S[j].attr).r;
+        assert AttrRef(S[j].attr) == Ref(a.ref);
+        assert a.content == S[j].blocks;
+      } else {
+        assert a in ASourceIndependentFrom(S, j + 1);
+      }
+    }
+  } else {
+    F02_IndependentOracleSound(S, j + 1);
+    assert ASourceIndependentFrom(S, j) == ASourceIndependentFrom(S, j + 1);
+  }
+}
+
 // ---------------------------------------------------------------------------
 // RID-FV-07 — HOST COMPOSITION (Build / builder isolation)
 // ---------------------------------------------------------------------------
@@ -1294,6 +1817,116 @@ lemma Witness_FV08()
 {
   FV08_WireRetirement(Host(WRec()));
   assert |Host(WRec())| == 2;
+}
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-VTK-RID-C1 — F01/F02 NONVACUITY WITNESSES
+// ---------------------------------------------------------------------------
+function WRecBeforeAfter(): seq<Occurrence> {
+  [Occurrence(User, [TextBlock("rec")], Attr("execution_stagnation_recovery", "att-pre")),
+   Occurrence(Tool, [ToolResult("id1", "r1")], NoAttr),
+   Occurrence(Tool, [ToolResult("id2", "r2")], NoAttr),
+   Occurrence(Tool, [ToolResult("id3", "r3")], NoAttr),
+   Occurrence(User, [TextBlock("rec")], Attr("execution_stagnation_recovery", "att-post"))]
+}
+
+lemma Witness_F01_OperationalGroup3Positive()
+  ensures RestoreOperational(WGroup3(), Canonical(WGroup3())).ok
+  ensures RestoreOperational(WGroup3(), Canonical(WGroup3())).out == Canonical(WGroup3())
+{
+  OpWalkValidMap(WGroup3(), Canonical(WGroup3()));
+  ValidMapCanonical(WGroup3());
+  NoAmbiguousShape(WGroup3());
+  assert |Canonical(WGroup3())| == 1;
+}
+
+// The historical head-plus-tail shape: three distinct tool results, recovery
+// before AND after. The operational cursor must consume every ordered span.
+lemma Witness_F01_OperationalRecoveryBeforeAfter()
+  ensures RestoreOperational(WRecBeforeAfter(), Canonical(WRecBeforeAfter())).ok
+  ensures ARestoredCanonical(WRecBeforeAfter()) == ASourceIndependent(WRecBeforeAfter())
+  ensures |ASourceIndependent(WRecBeforeAfter())| == 2
+{
+  RecoveryShapeWRecBeforeAfter();
+  F01_OperationalCompleteCanonical(WRecBeforeAfter());
+  FV04_AttributionCompletenessIndependent(WRecBeforeAfter());
+  assert |ASourceIndependent(WRecBeforeAfter())| == 2;
+}
+
+lemma RecoveryShapeWRecBeforeAfter()
+  ensures RecoveryShape(WRecBeforeAfter())
+{
+  forall j | 0 <= j < |WRecBeforeAfter()|
+    ensures EligibleAttr(WRecBeforeAfter()[j].attr) ==>
+      (Fold(WRecBeforeAfter()[j].role) == User &&
+       |WRecBeforeAfter()[j].blocks| > 0 &&
+       !AllTR(WRecBeforeAfter()[j].blocks))
+  {
+    assert !AllTR([TextBlock("rec")]);
+  }
+}
+
+// Exact-exhaustion discriminator (M03): a candidate whose single projected entry
+// carries an EXTRA unconsumed block must be rejected by the operational checker
+// (and the reference), even though every consumed prefix span matches.
+function WOrdExtraBlockQ(): seq<PMessage> {
+  [PMessage(User, [TextBlock("a"), TextBlock("EXTRA")])]
+}
+
+lemma Witness_F01_ExactExhaustionRejects()
+  ensures !RestoreOperational(WOrd(), WOrdExtraBlockQ()).ok
+  ensures !Restore(WOrd(), WOrdExtraBlockQ()).ok
+  ensures RestoreOperational(WOrd(), WOrdExtraBlockQ()).attr == NoAttrs(1)
+{
+  OpWalkValidMap(WOrd(), WOrdExtraBlockQ());
+  assert !ValidMapB(WOrd(), WOrdExtraBlockQ(), Groups(WOrd()));
+  assert !OpWalkFrom(WOrd(), WOrdExtraBlockQ(), Groups(WOrd()), 0);
+}
+
+// Orphan target group (M03 second arm): a candidate with an entry no source
+// group maps to must be rejected.
+function WOrdOrphanQ(): seq<PMessage> {
+  [PMessage(User, [TextBlock("a")]), PMessage(User, [TextBlock("orphan")])]
+}
+
+lemma Witness_F01_OrphanTargetRejected()
+  ensures !RestoreOperational(WOrd(), WOrdOrphanQ()).ok
+  ensures !Restore(WOrd(), WOrdOrphanQ()).ok
+{
+  OpWalkValidMap(WOrd(), WOrdOrphanQ());
+  assert !ValidMapB(WOrd(), WOrdOrphanQ(), Groups(WOrd()));
+}
+
+// Same-text / different-ref multiplicity: the independent oracle reports BOTH
+// recoveries with their own origins and exact refs (no collapse, no re-stamp).
+function WRecEqualTextDistinctRef(): seq<Occurrence> {
+  [Occurrence(User, [TextBlock("rec")], Attr("execution_stagnation_recovery", "att-old")),
+   Occurrence(User, [TextBlock("rec")], Attr("execution_stagnation_recovery", "att-new"))]
+}
+
+lemma RecoveryShapeWRecEqualTextDistinctRef()
+  ensures RecoveryShape(WRecEqualTextDistinctRef())
+{
+  assert !AllTR([TextBlock("rec")]);
+}
+
+lemma Witness_F02_SameTextDistinctRef()
+  ensures |ASourceIndependent(WRecEqualTextDistinctRef())| == 2
+  ensures ASourceIndependent(WRecEqualTextDistinctRef())[0] ==
+    Attributed(0, "att-old", [TextBlock("rec")])
+  ensures ASourceIndependent(WRecEqualTextDistinctRef())[1] ==
+    Attributed(1, "att-new", [TextBlock("rec")])
+{
+  assert ASourceIndependentFrom(WRecEqualTextDistinctRef(), 0) ==
+    [Attributed(0, "att-old", [TextBlock("rec")])] +
+    ASourceIndependentFrom(WRecEqualTextDistinctRef(), 1);
+  assert ASourceIndependentFrom(WRecEqualTextDistinctRef(), 1) ==
+    [Attributed(1, "att-new", [TextBlock("rec")])] +
+    ASourceIndependentFrom(WRecEqualTextDistinctRef(), 2);
+  assert ASourceIndependentFrom(WRecEqualTextDistinctRef(), 2) == [];
+  assert ASourceIndependent(WRecEqualTextDistinctRef()) ==
+    [Attributed(0, "att-old", [TextBlock("rec")]),
+     Attributed(1, "att-new", [TextBlock("rec")])];
 }
 
 // RID-FV-03 — ATTRIBUTION SOUNDNESS.
