@@ -353,21 +353,26 @@ were invoked with that directory prepended. No repo script was changed for this.
 
 | ID | Status |
 | --- | --- |
-| C01 | **Executed (GREEN)** — see above. |
-| C02, C03, C08, C09 | **Not executed.** |
-| C06 | **Executed (GREEN)** — see W6 above. |
-| C10 | **Executed (GREEN)** — see W7 above. |
+| C01 | **Executed (GREEN)** — W1 stale-generation paired witness (see above). |
+| C02 | **Executed (GREEN)** via W4 (C08/C02 recovery-allowance witness: actual 2/4 bounds, exhaustion, continuation vs independent run) — see W4 above. |
+| C03 | **Executed (GREEN)** — W2 canonical intervention identity/dedupe at the publication boundary — see W2 above. |
+| C08 | **Executed (GREEN)** — W4 genuine progress after exhaustion renews only the episode — see W4 above. |
+| C09 | **PARTIAL** — W3 executed the actual Elm hold reasons (simultaneous jobs/prompts, no-hold positive) with `getElmAuthorityCompletionDecision`; the authorization-to-commit change and no-duplicate-effective-completion remainder is **NOT executed**. |
+| C06 | **Executed (GREEN)** — W6 observation-capacity pressure/reservations — see W6 above. |
+| C10 | **Executed (GREEN)** — W7 composed multi-obligation/generation/scope trace — see W7 above. |
 | C04 | **Conserved from C3 (historical)** — stale receipt and correct evidence/target mismatch mapping NOT added. |
 | C05 | **Conserved from C3 (historical)** — bounded eviction scenario NOT extended. |
-| C07 | **Executed (GREEN)** — see W5 above. |
-| C11 | **Executed (GREEN)** — see W8 above. |
-| C12 | **Executed (GREEN)** — see W9 above. |
+| C07 | **Executed (GREEN)** — W5 containment reconciliation — see W5 above. |
+| C11 | **Executed (GREEN)** — W8 canonical ownership resolver — see W8 above. |
+| C12 | **Executed (GREEN)** — W9 no autonomous evidence restoration producer — see W9 above. |
 | C13, C14 | **Not executed** (no ablation; including-config typecheck only proven by repo check-types exit 0 / explicit vitest include). |
 
-Bounded P1 fixes from the ACT (wrong-evidence mapping, `admitSettlement`
-generalization, per-step authority facts, base-config discovery, pinned
-compiler version, malformed-row rejection, roster/source binding) are **NOT**
-performed in this increment.
+Bounded P1 fixes from the ACT: the NEW bridges W5–W9 each pin the model SHA,
+reject malformed/unknown/out-of-order model rows (strict parse) and record real
+per-step authority facts with outcome assertions. Still **NOT** performed:
+wrong-evidence mapping, `admitSettlement` generalization, base-config discovery
+proof, pinned correspondence compiler version, exact roster/source binding with
+child invocation correlation.
 
 ## Mutation / Q-gate status
 
@@ -390,10 +395,25 @@ performed in this increment.
 
 ## Concrete reason stopping execution
 
-The work is genuinely incomplete: implementing the remaining paired witnesses
-(C02/C03/C08/C09/C06/C10/C07/C11/C12 and C04/C05 extensions), the bounded P1
-fixes, C13/C14, the fresh M01–M13 campaign and the canonical TOCA
-registration/gate adoption remains. The next missing step is continued
-implementation of those production-seam correspondence witnesses on top of
-`7cea001` (same pattern as C01), then registration + Q01–Q15 on the frozen
-subject.
+The work is genuinely incomplete. Executed and committed on this subject line:
+C01, C03, C08/C02, C09 (hold reasons — PARTIAL), C06, C07, C10, C11, C12 (see
+W1–W9). Still missing:
+
+1. C09 remainder — authorization-to-commit change and no-duplicate-effective-
+   completion at the real coordinator commit seam (requires driving the
+   `SdkSessionEventCoordinator` turn-complete commit path with the Elm
+   decision); plus the recorded `pending_prompt_removed` kernel-decoder seam gap
+   in the limitations register.
+2. C04/C05 extensions (stale receipt, correct evidence/target mismatch mapping;
+   snapshot path, bounded eviction, correlated handoff).
+3. C13 repair ablation in a disposable checkout; C14 replay (D08/K11/F03/K12/
+   D02-C/D03/D05/K10) with explicit including-config typecheck.
+4. Fresh M01–M13 mutation campaign.
+5. Canonical TOCA registration in `tools/formal-verification/gate/kernels.ts`
+   and dispatch in `vtk-qualify.ts` (fail-closed on missing/partial/stale).
+6. Freeze HEAD/TREE and run Q01–Q15 on the clean subject (evidence-only closure
+   commit, clean, no push).
+
+The next missing step is the C09 commit-seam witness, then C13/C14, the fresh
+mutation campaign, canonical registration, and the Q01–Q15 freeze on top of the
+current head of the W1–W9 commit line.
