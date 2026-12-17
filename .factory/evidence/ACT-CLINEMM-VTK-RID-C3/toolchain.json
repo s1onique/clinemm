@@ -1,0 +1,35 @@
+{
+  "nix_develop_command": "XDG_CACHE_HOME=/tmp/nix-cache-probe nix develop path:./tools/formal-verification --command bash -c ...",
+  "nix_develop_note": "default nix fetcher cache (/Volumes/UserData/Users/chistyakov/.cache/nix/fetcher-cache-v4.sqlite) is readonly in this sandbox; XDG_CACHE_HOME pointed to a writable temp dir, no lockfile or package changes made",
+  "resolved_in_pinned_shell": {
+    "dafny": "4.11.0",
+    "z3": "Z3 version 4.16.0 - 64 bit",
+    "node": "v22.22.3",
+    "node_path": "/nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node",
+    "npm": "10.9.8",
+    "bun": "1.4.4",
+    "bun_path": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+    "nix": "nix (Nix) 2.34.8+1"
+  },
+  "host_path_probe": {
+    "bun": "MISSING on PATH (present at $HOME/.bun/bin/bun)",
+    "node": "MISSING on PATH",
+    "dafny": "/run/current-system/sw/bin/dafny (4.11.0)",
+    "z3": "MISSING on PATH"
+  },
+  "lockfiles": {
+    "tools/formal-verification/flake.lock": "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8",
+    "tools/formal-verification/package-lock.json": "2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e"
+  },
+  "gate_unit_tests": {
+    "command": "$HOME/.bun/bin/bun test tools/formal-verification/gate/vtk-qualify.test.ts",
+    "result": "28 pass, 0 fail (77 expect() calls)",
+    "note": "run on integrated base cb1c66e5921482dfd6e2614bb8ecde8b6c9fca90 with bun 1.4.4"
+  },
+  "selection_probes": {
+    "log": ".factory/evidence/ACT-CLINEMM-VTK-RID-C3/selection-probes.log",
+    "unknown_target_exit": 1,
+    "missing_target_exit": 1,
+    "unknown_kernel_exit": 1
+  }
+}

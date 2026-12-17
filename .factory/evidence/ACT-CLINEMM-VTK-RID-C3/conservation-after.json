@@ -1,0 +1,20 @@
+{
+  "admitted_upstream": "0d40dd9f40e0e9dc3daee14a961f2c33c92699ad",
+  "admitted_local": "3578bd4e55a7501856ba3a3174d204fcb7ebc506",
+  "integrated": "cb1c66e5921482dfd6e2614bb8ecde8b6c9fca90",
+  "upstream_owned_paths_equal_after": {
+    ".factory/evidence/ACT-CLINEMM-RID-02": true,
+    ".factory/evidence/ACT-CLINEMM-RID-02-C1": true,
+    ".factory/evidence/ACT-CLINEMM-VTK-RID": true,
+    ".factory/evidence/ACT-CLINEMM-VTK-RID-C1": true,
+    ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01": true,
+    ".factory/evidence/ACT-CLINEMM-EAC-TERMINAL-OBSERVATION-AND-CONTINUATION-AUTHORITY-CONSERVATION-01": true,
+    "apps/vscode/src/sdk/sdk-session-event-coordinator.ts": true,
+    "apps/vscode/src/sdk/__tests__/execution-authority-convergence-terminal-observation-continuation-authority.eac-toca.test.ts": true,
+    "tools/formal-verification/gate/vtk-qualify.test.ts": true,
+    "tools/formal-verification/verification/vtk_rid.recovery-attribution.dfy": true
+  },
+  "c2_owned_paths_present_after": {
+    ".factory/evidence/ACT-CLINEMM-VTK-RID-C2": 26
+  }
+}

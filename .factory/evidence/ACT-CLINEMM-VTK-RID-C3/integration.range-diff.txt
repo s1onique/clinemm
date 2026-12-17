@@ -1,0 +1,19 @@
+1:  251e859d2 = 1:  c4c521a1f ACT-CLINEMM-VTK-RID-C2: fail-closed formal-verify gate (pinned dafny verify 230/0 + dafny audit 0 findings + compiled verified-model execution vs independent expected map) + test-only execution harness + receipts
+2:  5aa6d0f24 = 2:  ad2c7d8f7 ACT-CLINEMM-VTK-RID-C2: F04 strict verification-diagnostic classifier (RED 9-fail -> GREEN 20-pass) + F05 M02-B historical head-then-full-tail arm + 8-ID/9-arm campaign (positive before/after clean) + receipts
+3:  39abdda11 = 3:  b1a06b949 ACT-CLINEMM-VTK-RID-C2: executable production-correspondence gate (compiled verified model vs real codec/projection vs independent reference; CP01-CP10, F03 68-case Unicode matrix, seam bridges) + receipt
+4:  0fee8ab6b ! 4:  273e52852 ACT-CLINEMM-VTK-RID-C2: register VTK-RID target in incumbent VTK selector/registry (kernels.ts VTK_RID_TARGET, vtk-qualify.ts --target scoped qualification + adversarial controls) + canonical receipts
+    @@ .factory/evidence/ACT-CLINEMM-VTK-RID-C2/unscoped-canonical-positive.receipt.jso
+      \ No newline at end of file
+     
+      ## tools/formal-verification/gate/kernels.ts ##
+    -@@ tools/formal-verification/gate/kernels.ts: export const COMPOSITION_THEOREM_CONTRACTS = [
+    - ] as const
+    - export const COMPOSITION_COMPOSED_DECISION = "function ComposedDecision(editFiles: bool, editFilesExternally: bool, cs: seq<EditTargetClassification>): EditApprovalDecision\n{\n  evaluateEditAutoApproval(EditApprovalContext(editFiles, editFilesExternally, aggregateClassifications(cs)))\n}"
+    +@@ tools/formal-verification/gate/kernels.ts: export const EXECUTABLE_EVIDENCE: ReadonlyArray<ExecutableEvidenceSuiteSpec> = [
+    + 	},
+    + ]
+      
+     +// ---------------------------------------------------------------------------
+     +// ACT-CLINEMM-VTK-RID-C2 — VTK-RID TARGET REGISTRATION (recovery attribution).
+5:  ffc328723 = 5:  62d508959 ACT-CLINEMM-VTK-RID-C2: normalize C2-owned trailing whitespace (EOF blank lines in gate scripts, trailing spaces in captured F04 log) for git diff --check
+6:  3578bd4e5 = 6:  cb1c66e59 ACT-CLINEMM-VTK-RID-C2: final report (G01-G09, honest D2 disposition) + closure evidence

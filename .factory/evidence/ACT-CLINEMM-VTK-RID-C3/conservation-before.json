@@ -1,0 +1,827 @@
+{
+  "frozen_paths": [
+    ".factory/evidence/ACT-CLINEMM-RID-02",
+    ".factory/evidence/ACT-CLINEMM-RID-02-C1",
+    ".factory/evidence/ACT-CLINEMM-VTK-RID",
+    ".factory/evidence/ACT-CLINEMM-VTK-RID-C1",
+    ".factory/evidence/ACT-CLINEMM-VTK-RID-C2",
+    ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01",
+    ".factory/evidence/ACT-CLINEMM-EAC-TERMINAL-OBSERVATION-AND-CONTINUATION-AUTHORITY-CONSERVATION-01",
+    "apps/vscode/src/sdk/sdk-session-event-coordinator.ts",
+    "apps/vscode/src/sdk/__tests__/execution-authority-convergence-terminal-observation-continuation-authority.eac-toca.test.ts",
+    "tools/formal-verification/gate/vtk-qualify.test.ts",
+    "tools/formal-verification/verification/vtk_rid.recovery-attribution.dfy"
+  ],
+  "before": {
+    "admitted_upstream": "0d40dd9f40e0e9dc3daee14a961f2c33c92699ad",
+    "admitted_local": "3578bd4e55a7501856ba3a3174d204fcb7ebc506"
+  },
+  "before_upstream": {
+    ".factory/evidence/ACT-CLINEMM-RID-02": {
+      "file_count": 2,
+      "files": {
+        ".factory/evidence/ACT-CLINEMM-RID-02/gates.json": {
+          "blob": "3b4c66331c02341e94c4660d2aa5ecba291ac177",
+          "sha256": "4edcd62041ecfdf6fe437de02981ac73d1cec357bbddbf196ea909eba46edfaf",
+          "bytes": 2804
+        },
+        ".factory/evidence/ACT-CLINEMM-RID-02/report.md": {
+          "blob": "1d2bcea7e6e68e7c29ef55b1a00afc86e950187b",
+          "sha256": "482c8d36a962937e5c4f4b44b6921d0f7ad215002f33805651d65c7650a0e949",
+          "bytes": 7721
+        }
+      }
+    },
+    ".factory/evidence/ACT-CLINEMM-RID-02-C1": {
+      "file_count": 6,
+      "files": {
+        ".factory/evidence/ACT-CLINEMM-RID-02-C1/authority-map.md": {
+          "blob": "3f7df49ac441b969ee0fd5da9b5bc3cac81b293a",
+          "sha256": "8fe50909aac44496adaf00b9f9220d5b4055158ee3292abfb2f7b1f789ac6c75",
+          "bytes": 1420
+        },
+        ".factory/evidence/ACT-CLINEMM-RID-02-C1/baseline-diagnostics.md": {
+          "blob": "e0da81871607e338e9893576680c9a22903c5f92",
+          "sha256": "5185b5d611f890d768d328f4b8b7f41ebfbb48d3c5431659c634a898530dcf97",
+          "bytes": 608
+        },
+        ".factory/evidence/ACT-CLINEMM-RID-02-C1/case-matrix.md": {
+          "blob": "d0f04072525ea94e8ce48b4434f2714a8a0ffe30",
+          "sha256": "dc92addb149a5f6f5a55c109bc16ddc1a0e7dd404c2031d985a03adaefde13e5",
+          "bytes": 2410
+        },
+        ".factory/evidence/ACT-CLINEMM-RID-02-C1/final-identities.md": {
+          "blob": "c7ed7c58471d2c4e905f79b2571db76e614e328e",
+          "sha256": "946674bb979ffaa9117dd1d1976c73fd04c2d69120f69f8c605a2802e8ea5aaa",
+          "bytes": 794
+        },
+        ".factory/evidence/ACT-CLINEMM-RID-02-C1/gate-receipts.md": {
+          "blob": "213366771ef2a48a3f93c10093fd6fbbd0303b1e",
+          "sha256": "a8811280b463931e668fabb9a7e1933b1c78b52d847c004a0f401c49c580cbb3",
+          "bytes": 862
+        },
+        ".factory/evidence/ACT-CLINEMM-RID-02-C1/report.md": {
+          "blob": "efa544091a36ef232e7411626a13e5ee3dd3f5c8",
+          "sha256": "e86441b28a9edf6df390609753584450cba3ccd03878c27629a0bf317807668c",
+          "bytes": 6255
+        }
+      }
+    },
+    ".factory/evidence/ACT-CLINEMM-VTK-RID": {
+      "file_count": 1,
+      "files": {
+        ".factory/evidence/ACT-CLINEMM-VTK-RID/report.md": {
+          "blob": "5128a6bf7c860b1c5d44d5f11854e870b6b19ab3",
+          "sha256": "6fc4824d03dc6da43fea571c7dfe865e3c1e649530670afee83111dbadc45177",
+          "bytes": 3796
+        }
+      }
+    },
+    ".factory/evidence/ACT-CLINEMM-VTK-RID-C1": {
+      "file_count": 2,
+      "files": {
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C1/mutation_campaign.log": {
+          "blob": "b35ccb647919747c8856378a3b8daf25bbfb563d",
+          "sha256": "488c3c01ee847faa128eca1e916870fd4f69e6a56b5001915123a57d876af111",
+          "bytes": 8126
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C1/report.md": {
+          "blob": "69e0177ea4ac36ca86e6bc09214bba1aa0d7b9b6",
+          "sha256": "739f537972bd33e41c036f8ee2e9a769b36178fbd0a1a4dce8d9dcd3540d142e",
+          "bytes": 10904
+        }
+      }
+    },
+    ".factory/evidence/ACT-CLINEMM-VTK-RID-C2": {
+      "file_count": 0,
+      "files": {}
+    },
+    ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01": {
+      "file_count": 15,
+      "files": {
+        ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/manifest.sha256": {
+          "blob": "fb87212ec687073a0accc511ff85e31c9a09aac5",
+          "sha256": "df4fb41ffb35cc9f59d640e3cff3944f15067d0a7cbca0c6be2729c5b8389c0d",
+          "bytes": 1369
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/R01-red-baseline-ed820c568-receipt.json": {
+          "blob": "d91e49b31b492a15455f8f9b013b27d43da902a0",
+          "sha256": "4a31629445c29c90e59e8e1aa99823bd2bf201c8b6777dcbe23a8797fa241ead",
+          "bytes": 36334
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/R01-red-baseline-ed820c568.log": {
+          "blob": "242a40347a476e7d708806fcedf53f9e604a518c",
+          "sha256": "051e48d67af48e98e791cecd50743462c07a0b95e2ceb3777935250a00b05da0",
+          "bytes": 7362
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-adversarial-receipt.json": {
+          "blob": "2e83871b5a5cee9e67cb285f4b91a7812ac33d18",
+          "sha256": "340222ee79dbb20a90843ff1fc7e62cd894c49334ac1075516b08c8f36a9ae73",
+          "bytes": 63793
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-adversarial.log": {
+          "blob": "53aada6728441e383b29379fa317fcf08836138d",
+          "sha256": "5dd6b869c8b9c42cb0da2194a37020ee1985e2c1cff529ed2a3d7f88f14ccb1a",
+          "bytes": 15748
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal-receipt.json": {
+          "blob": "876e243728a215f81cd9d626b12ccebe5e8c59ba",
+          "sha256": "d1c5d07367bdf5f3733f272460e9c122b166c62da418a9f9b493d3f00c2aebb2",
+          "bytes": 47082
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal.log": {
+          "blob": "4dcbc2d1ebc4bb616fd40fe7c9f84e527aaa6ae6",
+          "sha256": "1fa8caf76ce4fecd44abe7d07fd1f8a57609f94e149cec7a27c8e0401f4ad46a",
+          "bytes": 7504
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/check-types.log": {
+          "blob": "8eaf6d0c013ebba9cb1da7e668731dd28b7a7564",
+          "sha256": "e09ed593de8e880b62045ab34a827a4ca4217ad673b7c6d753477ce8f176a2a4",
+          "bytes": 1646
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/editor-regression-suite.log": {
+          "blob": "0ed7ba02f19dbc0bbef876fd015dfabdd4db6fe3",
+          "sha256": "eee8c6f296e9d9b688b1664330e5ac5d7a20249d2429fdab922a4e2e859e52d1",
+          "bytes": 3947
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/gate-unit-tests.log": {
+          "blob": "7bcf51cb8f146fdeea621eb8b50db8ebd539b215",
+          "sha256": "08859fdf789c8dd2a206547268341064d38f705e8a670ace8a8c746726499739",
+          "bytes": 6213
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/repository-hygiene.log": {
+          "blob": "d6b53b320123cfe611f2b26ad372a097d87413ed",
+          "sha256": "ceca59f8a5069b723f881ba81c4897f22b114c130dca17b1fb4c64e14fa39c9f",
+          "bytes": 1188
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/scoped-kernel-editor-receipt.json": {
+          "blob": "c66e99c91e9af50526671d88d34522cc9ec2ea73",
+          "sha256": "9909f41838f682d7391a5ccc9efd18d3319c3b26d09d63a319a98aa17b6e63f5",
+          "bytes": 14048
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/scoped-kernel-editor.log": {
+          "blob": "01cd5990129001300f26ba5f119adca094e7a216",
+          "sha256": "1fe39c7dee2af86e404c60c7dbfc6d93257eccd293646b06a766be0f0bde9731",
+          "bytes": 2197
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/roster-identity.json": {
+          "blob": "7557b5444c9420beb464128e5fc731c9eecf2b00",
+          "sha256": "64623aaad3110cca36e7870419a9da9d7c962330d52f16077dd162a7688c897c",
+          "bytes": 5229
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/terminal-report.md": {
+          "blob": "0dcaf98850b2dc34852cf284551b08ccd7703101",
+          "sha256": "b178ee82de72a6814cedaf6348c58b197f738835af9fa754e0efecb2541612cd",
+          "bytes": 11457
+        }
+      }
+    },
+    ".factory/evidence/ACT-CLINEMM-EAC-TERMINAL-OBSERVATION-AND-CONTINUATION-AUTHORITY-CONSERVATION-01": {
+      "file_count": 1,
+      "files": {
+        ".factory/evidence/ACT-CLINEMM-EAC-TERMINAL-OBSERVATION-AND-CONTINUATION-AUTHORITY-CONSERVATION-01/terminal-report.md": {
+          "blob": "c261c74dd79b9d1e294f9bb05c9701508b07d5a6",
+          "sha256": "2e265f20e520ad6dda00dec5994c082fc41e20e9a30d571179f38cac4e8c6051",
+          "bytes": 3627
+        }
+      }
+    },
+    "apps/vscode/src/sdk/sdk-session-event-coordinator.ts": {
+      "file_count": 1,
+      "files": {
+        "apps/vscode/src/sdk/sdk-session-event-coordinator.ts": {
+          "blob": "36d121627dcf07f1b198a4e66f877e1803936ca1",
+          "sha256": "e427c9193c64e931a161c0b50851c109d185bc5b586a4ddc29c49f65796ab444",
+          "bytes": 376007
+        }
+      }
+    },
+    "apps/vscode/src/sdk/__tests__/execution-authority-convergence-terminal-observation-continuation-authority.eac-toca.test.ts": {
+      "file_count": 1,
+      "files": {
+        "apps/vscode/src/sdk/__tests__/execution-authority-convergence-terminal-observation-continuation-authority.eac-toca.test.ts": {
+          "blob": "24977a431e11a0234025941e68c1c45c86d92db1",
+          "sha256": "4143db8a02f8a91f370330172c56bb5d2cdcba19ca2cebbfa1e116a92db48f3b",
+          "bytes": 13963
+        }
+      }
+    },
+    "tools/formal-verification/gate/vtk-qualify.test.ts": {
+      "file_count": 1,
+      "files": {
+        "tools/formal-verification/gate/vtk-qualify.test.ts": {
+          "blob": "e598b1b3908342ac3b4c668cf02bcb05a2b5458d",
+          "sha256": "93b8cad9d7b67183eeb639190be6f2c2cedee11ade07cc08eefdb7c89ed681a5",
+          "bytes": 21822
+        }
+      }
+    },
+    "tools/formal-verification/verification/vtk_rid.recovery-attribution.dfy": {
+      "file_count": 1,
+      "files": {
+        "tools/formal-verification/verification/vtk_rid.recovery-attribution.dfy": {
+          "blob": "5895457e6bbd5552a55a91d9e8dec7b08f49dace",
+          "sha256": "ef09bed8c72dddae7a4c36455b718bf4a335d084d4cb581bb076c5f888c769d6",
+          "bytes": 99512
+        }
+      }
+    }
+  },
+  "before_local": {
+    ".factory/evidence/ACT-CLINEMM-RID-02": {
+      "file_count": 2,
+      "files": {
+        ".factory/evidence/ACT-CLINEMM-RID-02/gates.json": {
+          "blob": "3b4c66331c02341e94c4660d2aa5ecba291ac177",
+          "sha256": "4edcd62041ecfdf6fe437de02981ac73d1cec357bbddbf196ea909eba46edfaf",
+          "bytes": 2804
+        },
+        ".factory/evidence/ACT-CLINEMM-RID-02/report.md": {
+          "blob": "1d2bcea7e6e68e7c29ef55b1a00afc86e950187b",
+          "sha256": "482c8d36a962937e5c4f4b44b6921d0f7ad215002f33805651d65c7650a0e949",
+          "bytes": 7721
+        }
+      }
+    },
+    ".factory/evidence/ACT-CLINEMM-RID-02-C1": {
+      "file_count": 6,
+      "files": {
+        ".factory/evidence/ACT-CLINEMM-RID-02-C1/authority-map.md": {
+          "blob": "3f7df49ac441b969ee0fd5da9b5bc3cac81b293a",
+          "sha256": "8fe50909aac44496adaf00b9f9220d5b4055158ee3292abfb2f7b1f789ac6c75",
+          "bytes": 1420
+        },
+        ".factory/evidence/ACT-CLINEMM-RID-02-C1/baseline-diagnostics.md": {
+          "blob": "e0da81871607e338e9893576680c9a22903c5f92",
+          "sha256": "5185b5d611f890d768d328f4b8b7f41ebfbb48d3c5431659c634a898530dcf97",
+          "bytes": 608
+        },
+        ".factory/evidence/ACT-CLINEMM-RID-02-C1/case-matrix.md": {
+          "blob": "d0f04072525ea94e8ce48b4434f2714a8a0ffe30",
+          "sha256": "dc92addb149a5f6f5a55c109bc16ddc1a0e7dd404c2031d985a03adaefde13e5",
+          "bytes": 2410
+        },
+        ".factory/evidence/ACT-CLINEMM-RID-02-C1/final-identities.md": {
+          "blob": "c7ed7c58471d2c4e905f79b2571db76e614e328e",
+          "sha256": "946674bb979ffaa9117dd1d1976c73fd04c2d69120f69f8c605a2802e8ea5aaa",
+          "bytes": 794
+        },
+        ".factory/evidence/ACT-CLINEMM-RID-02-C1/gate-receipts.md": {
+          "blob": "213366771ef2a48a3f93c10093fd6fbbd0303b1e",
+          "sha256": "a8811280b463931e668fabb9a7e1933b1c78b52d847c004a0f401c49c580cbb3",
+          "bytes": 862
+        },
+        ".factory/evidence/ACT-CLINEMM-RID-02-C1/report.md": {
+          "blob": "efa544091a36ef232e7411626a13e5ee3dd3f5c8",
+          "sha256": "e86441b28a9edf6df390609753584450cba3ccd03878c27629a0bf317807668c",
+          "bytes": 6255
+        }
+      }
+    },
+    ".factory/evidence/ACT-CLINEMM-VTK-RID": {
+      "file_count": 1,
+      "files": {
+        ".factory/evidence/ACT-CLINEMM-VTK-RID/report.md": {
+          "blob": "5128a6bf7c860b1c5d44d5f11854e870b6b19ab3",
+          "sha256": "6fc4824d03dc6da43fea571c7dfe865e3c1e649530670afee83111dbadc45177",
+          "bytes": 3796
+        }
+      }
+    },
+    ".factory/evidence/ACT-CLINEMM-VTK-RID-C1": {
+      "file_count": 2,
+      "files": {
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C1/mutation_campaign.log": {
+          "blob": "b35ccb647919747c8856378a3b8daf25bbfb563d",
+          "sha256": "488c3c01ee847faa128eca1e916870fd4f69e6a56b5001915123a57d876af111",
+          "bytes": 8126
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C1/report.md": {
+          "blob": "69e0177ea4ac36ca86e6bc09214bba1aa0d7b9b6",
+          "sha256": "739f537972bd33e41c036f8ee2e9a769b36178fbd0a1a4dce8d9dcd3540d142e",
+          "bytes": 10904
+        }
+      }
+    },
+    ".factory/evidence/ACT-CLINEMM-VTK-RID-C2": {
+      "file_count": 26,
+      "files": {
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/baseline-verify.log": {
+          "blob": "b41915b2765e8b7ea45b3294cf439c89b54213bb",
+          "sha256": "3e1265443fa5eabb8e60798f1c870b405185c0b696b97184fa0b7d50d5fa9b48",
+          "bytes": 68
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/canonical-qualification-positive.txt": {
+          "blob": "a9aa975abbb6c3ae98d056bd48c251474a679b64",
+          "sha256": "78c0c17d9c11a27799250d87790071973c952a6a425a72e1b1e04656c604ced1",
+          "bytes": 1312
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/canonical-qualification-receipt.txt": {
+          "blob": "4fbca52ade3ea47115f991c21ebbe52f93635394",
+          "sha256": "cff7d1154fa4f69c22dc74e2ad814b1a25bd6e993e1a20966cba507becfda283",
+          "bytes": 1511
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/correspondence-receipt.txt": {
+          "blob": "c733036bc07598cc59aa842c87e99ad7a62a274f",
+          "sha256": "33f93e712b00912753723ca09700361f856869addb7da207b50192606eff347d",
+          "bytes": 1214
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/correspondence.log": {
+          "blob": "6242ec188affc7ab8164fcc01ac574fc2017a501",
+          "sha256": "ea8d3bab2c575d105560aa7077fa7bdb955d69dbc4d65847361a02d0d8b58a7f",
+          "bytes": 6089
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/f04-classifier-green.log": {
+          "blob": "eac00e7d7c1a67cba29be90e28228a47a85a7c7a",
+          "sha256": "057fc1414171ad8abc9d7124647d35693d6e48ff07cab1937cc9f05108072d08",
+          "bytes": 4174
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/f04-classifier-red.log": {
+          "blob": "861b8d2ae78ec2b1a982fc4f3f7f9b6f534e0aff",
+          "sha256": "03ed04e9078da332ee33da41279275f05d393024b5edb87ad4ac68ca60dffd58",
+          "bytes": 14016
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/fixtures/live-m01-verify.out": {
+          "blob": "ff699f3546e08d17f05e81aed5de92fd65b19d65",
+          "sha256": "e748546fa7b82d2a485d826e995448542e468cca53d1499b13a509be382e327b",
+          "bytes": 712
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/formal-verify-receipt.txt": {
+          "blob": "6452c06934b2c0f87a95f1f51ad1793b3c071aaa",
+          "sha256": "48fa1b4c1f70b91ca59ee7782b89be2ac48089d662e7d9e686a486389d71d50c",
+          "bytes": 549
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/formal-verify.log": {
+          "blob": "249c2929cff149c7d66d7c1ad7df159a459be96d",
+          "sha256": "6ba1e075ee0c46b1d573d205b61e18ff0f38092dba9f31061f9e6e1f9525ee10",
+          "bytes": 2868
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/mutation-campaign-receipt.txt": {
+          "blob": "ef604c4f5afc6bfacc5b27695947ba3fd50efa41",
+          "sha256": "fadcbd1bb546a0cd048939ecefdbc07ece31595dd9a710dde996d12aec72ba6e",
+          "bytes": 417
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/mutation-campaign.log": {
+          "blob": "e5a18b11260eb17ff6c7305a2a1d847eb40c919f",
+          "sha256": "ea722b74854f453897f1c85f07d1cb1d53e5e3df2ccf32050938bd6055d20d01",
+          "bytes": 19683
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/mutation-raw/M01.verify.log": {
+          "blob": "396a5cbb93f5759290bf67d728f351be7d31eb30",
+          "sha256": "56da2c09d953fbc4a60dde9d0595958ee48758ea5aa69e3b88922d2d17713bf8",
+          "bytes": 664
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/mutation-raw/M02-A.verify.log": {
+          "blob": "522ab5cf4d3b9e209de65a2411a29362387f0720",
+          "sha256": "8989cbed8de00206bbb0f0eeb676196b1770b6d5fa322b61a1fd8b41f751b713",
+          "bytes": 410
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/mutation-raw/M02-B.verify.log": {
+          "blob": "d5879c6c814e9846346b1d31f1fee749c551d1c5",
+          "sha256": "d7d96c9982d79f8088f78f85f8cead7d520ce5ece3fd89aaf7b94927d88751b7",
+          "bytes": 238
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/mutation-raw/M03.verify.log": {
+          "blob": "db9c3e5f503065adaeea53e24594bcb21528eb84",
+          "sha256": "9fd67b5e7eb51d1a0439c1f65968f9376beaa139a662a84ecb9755e098fe85de",
+          "bytes": 396
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/mutation-raw/M04.verify.log": {
+          "blob": "1d589ad2b8e98836f0f31b12c48615332940ce49",
+          "sha256": "3b97d073b9f3f66e01131a7dfc6ced781cd65177549e83c12e6aa2d0236a5ac3",
+          "bytes": 356
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/mutation-raw/M05.verify.log": {
+          "blob": "267074431d61eba06b89fedbca67e63510d12dcd",
+          "sha256": "50454adcf79f82d3f9625668a86c1eee63fd9cfd3c9302c1145068d03a19aa3b",
+          "bytes": 356
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/mutation-raw/M06.verify.log": {
+          "blob": "26e11cdb96e463fe9bd6050858e18ebd3de09c92",
+          "sha256": "6b55ae00e55afc707046976310ded435635c1f4a2863062ac2242732cc8c8de1",
+          "bytes": 177
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/mutation-raw/M07.verify.log": {
+          "blob": "0381e37059c01972edee26c402671b0de1c781df",
+          "sha256": "bc3436f576e6ad463347ef5b7e9cc69cd3a4c8e98d64b430cd79c406b84caa49",
+          "bytes": 211
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/mutation-raw/M08.verify.log": {
+          "blob": "00ff37d816a37f83c11a5d35cdd306080429bc8b",
+          "sha256": "27c0179dfbd2480f2bca3a40ce052947cc31c9f8cef1a5d9978b967931b1628f",
+          "bytes": 1105
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/mutation-raw/positive-after.verify.log": {
+          "blob": "c3a1ecea957810bea68bcaabde7af2bb245043f3",
+          "sha256": "e614a95b15e70d4c33b5c28768e4afb99485b7699339b202b702eff190ec0f6d",
+          "bytes": 61
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/mutation-raw/positive-before.verify.log": {
+          "blob": "c3a1ecea957810bea68bcaabde7af2bb245043f3",
+          "sha256": "e614a95b15e70d4c33b5c28768e4afb99485b7699339b202b702eff190ec0f6d",
+          "bytes": 61
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/report.md": {
+          "blob": "7ed2c993fbb82067974062c7365540f666e4d81f",
+          "sha256": "5302a97991a4dd50e0bc7e9f6bafd7c0e088b5b2458eab29bc3d93fef43a8fce",
+          "bytes": 15937
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/unscoped-canonical-positive.log": {
+          "blob": "0bd6a4102e708a43190fd75d8a9a9214f47b5f5b",
+          "sha256": "e03ab14445a5ae0c8f850c831f82d8d4fbe692fce360da236799fe3d00b885fd",
+          "bytes": 655
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/unscoped-canonical-positive.receipt.json": {
+          "blob": "ddfd011ff6ff9a226e94dd2b11bd162ee2d9f853",
+          "sha256": "b0e20c361327914239b91b126e2861e5812775d0218cf33479dfd1b4674973a5",
+          "bytes": 1549
+        }
+      }
+    },
+    ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01": {
+      "file_count": 0,
+      "files": {}
+    },
+    ".factory/evidence/ACT-CLINEMM-EAC-TERMINAL-OBSERVATION-AND-CONTINUATION-AUTHORITY-CONSERVATION-01": {
+      "file_count": 0,
+      "files": {}
+    },
+    "apps/vscode/src/sdk/sdk-session-event-coordinator.ts": {
+      "file_count": 1,
+      "files": {
+        "apps/vscode/src/sdk/sdk-session-event-coordinator.ts": {
+          "blob": "b2e112389421ade9c32138170210e193e5b573ff",
+          "sha256": "b1052eb792e2c398f31312e75d0651b465a5d0190b654959b27a7a8e64886d28",
+          "bytes": 372607
+        }
+      }
+    },
+    "apps/vscode/src/sdk/__tests__/execution-authority-convergence-terminal-observation-continuation-authority.eac-toca.test.ts": {
+      "file_count": 0,
+      "files": {}
+    },
+    "tools/formal-verification/gate/vtk-qualify.test.ts": {
+      "file_count": 1,
+      "files": {
+        "tools/formal-verification/gate/vtk-qualify.test.ts": {
+          "blob": "947fe3ff3cd83725ce76fe3e38c34b71a932f033",
+          "sha256": "a68bce1da13d0f0e35319180ef1f06fc9e4a9a59d847cdf4083a65baf6b2d667",
+          "bytes": 15065
+        }
+      }
+    },
+    "tools/formal-verification/verification/vtk_rid.recovery-attribution.dfy": {
+      "file_count": 1,
+      "files": {
+        "tools/formal-verification/verification/vtk_rid.recovery-attribution.dfy": {
+          "blob": "5895457e6bbd5552a55a91d9e8dec7b08f49dace",
+          "sha256": "ef09bed8c72dddae7a4c36455b718bf4a335d084d4cb581bb076c5f888c769d6",
+          "bytes": 99512
+        }
+      }
+    }
+  },
+  "after_commit": "cb1c66e5921482dfd6e2614bb8ecde8b6c9fca90",
+  "after": {
+    ".factory/evidence/ACT-CLINEMM-RID-02": {
+      "file_count": 2,
+      "files": {
+        ".factory/evidence/ACT-CLINEMM-RID-02/gates.json": {
+          "blob": "3b4c66331c02341e94c4660d2aa5ecba291ac177",
+          "sha256": "4edcd62041ecfdf6fe437de02981ac73d1cec357bbddbf196ea909eba46edfaf",
+          "bytes": 2804
+        },
+        ".factory/evidence/ACT-CLINEMM-RID-02/report.md": {
+          "blob": "1d2bcea7e6e68e7c29ef55b1a00afc86e950187b",
+          "sha256": "482c8d36a962937e5c4f4b44b6921d0f7ad215002f33805651d65c7650a0e949",
+          "bytes": 7721
+        }
+      }
+    },
+    ".factory/evidence/ACT-CLINEMM-RID-02-C1": {
+      "file_count": 6,
+      "files": {
+        ".factory/evidence/ACT-CLINEMM-RID-02-C1/authority-map.md": {
+          "blob": "3f7df49ac441b969ee0fd5da9b5bc3cac81b293a",
+          "sha256": "8fe50909aac44496adaf00b9f9220d5b4055158ee3292abfb2f7b1f789ac6c75",
+          "bytes": 1420
+        },
+        ".factory/evidence/ACT-CLINEMM-RID-02-C1/baseline-diagnostics.md": {
+          "blob": "e0da81871607e338e9893576680c9a22903c5f92",
+          "sha256": "5185b5d611f890d768d328f4b8b7f41ebfbb48d3c5431659c634a898530dcf97",
+          "bytes": 608
+        },
+        ".factory/evidence/ACT-CLINEMM-RID-02-C1/case-matrix.md": {
+          "blob": "d0f04072525ea94e8ce48b4434f2714a8a0ffe30",
+          "sha256": "dc92addb149a5f6f5a55c109bc16ddc1a0e7dd404c2031d985a03adaefde13e5",
+          "bytes": 2410
+        },
+        ".factory/evidence/ACT-CLINEMM-RID-02-C1/final-identities.md": {
+          "blob": "c7ed7c58471d2c4e905f79b2571db76e614e328e",
+          "sha256": "946674bb979ffaa9117dd1d1976c73fd04c2d69120f69f8c605a2802e8ea5aaa",
+          "bytes": 794
+        },
+        ".factory/evidence/ACT-CLINEMM-RID-02-C1/gate-receipts.md": {
+          "blob": "213366771ef2a48a3f93c10093fd6fbbd0303b1e",
+          "sha256": "a8811280b463931e668fabb9a7e1933b1c78b52d847c004a0f401c49c580cbb3",
+          "bytes": 862
+        },
+        ".factory/evidence/ACT-CLINEMM-RID-02-C1/report.md": {
+          "blob": "efa544091a36ef232e7411626a13e5ee3dd3f5c8",
+          "sha256": "e86441b28a9edf6df390609753584450cba3ccd03878c27629a0bf317807668c",
+          "bytes": 6255
+        }
+      }
+    },
+    ".factory/evidence/ACT-CLINEMM-VTK-RID": {
+      "file_count": 1,
+      "files": {
+        ".factory/evidence/ACT-CLINEMM-VTK-RID/report.md": {
+          "blob": "5128a6bf7c860b1c5d44d5f11854e870b6b19ab3",
+          "sha256": "6fc4824d03dc6da43fea571c7dfe865e3c1e649530670afee83111dbadc45177",
+          "bytes": 3796
+        }
+      }
+    },
+    ".factory/evidence/ACT-CLINEMM-VTK-RID-C1": {
+      "file_count": 2,
+      "files": {
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C1/mutation_campaign.log": {
+          "blob": "b35ccb647919747c8856378a3b8daf25bbfb563d",
+          "sha256": "488c3c01ee847faa128eca1e916870fd4f69e6a56b5001915123a57d876af111",
+          "bytes": 8126
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C1/report.md": {
+          "blob": "69e0177ea4ac36ca86e6bc09214bba1aa0d7b9b6",
+          "sha256": "739f537972bd33e41c036f8ee2e9a769b36178fbd0a1a4dce8d9dcd3540d142e",
+          "bytes": 10904
+        }
+      }
+    },
+    ".factory/evidence/ACT-CLINEMM-VTK-RID-C2": {
+      "file_count": 26,
+      "files": {
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/baseline-verify.log": {
+          "blob": "b41915b2765e8b7ea45b3294cf439c89b54213bb",
+          "sha256": "3e1265443fa5eabb8e60798f1c870b405185c0b696b97184fa0b7d50d5fa9b48",
+          "bytes": 68
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/canonical-qualification-positive.txt": {
+          "blob": "a9aa975abbb6c3ae98d056bd48c251474a679b64",
+          "sha256": "78c0c17d9c11a27799250d87790071973c952a6a425a72e1b1e04656c604ced1",
+          "bytes": 1312
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/canonical-qualification-receipt.txt": {
+          "blob": "4fbca52ade3ea47115f991c21ebbe52f93635394",
+          "sha256": "cff7d1154fa4f69c22dc74e2ad814b1a25bd6e993e1a20966cba507becfda283",
+          "bytes": 1511
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/correspondence-receipt.txt": {
+          "blob": "c733036bc07598cc59aa842c87e99ad7a62a274f",
+          "sha256": "33f93e712b00912753723ca09700361f856869addb7da207b50192606eff347d",
+          "bytes": 1214
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/correspondence.log": {
+          "blob": "6242ec188affc7ab8164fcc01ac574fc2017a501",
+          "sha256": "ea8d3bab2c575d105560aa7077fa7bdb955d69dbc4d65847361a02d0d8b58a7f",
+          "bytes": 6089
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/f04-classifier-green.log": {
+          "blob": "eac00e7d7c1a67cba29be90e28228a47a85a7c7a",
+          "sha256": "057fc1414171ad8abc9d7124647d35693d6e48ff07cab1937cc9f05108072d08",
+          "bytes": 4174
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/f04-classifier-red.log": {
+          "blob": "861b8d2ae78ec2b1a982fc4f3f7f9b6f534e0aff",
+          "sha256": "03ed04e9078da332ee33da41279275f05d393024b5edb87ad4ac68ca60dffd58",
+          "bytes": 14016
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/fixtures/live-m01-verify.out": {
+          "blob": "ff699f3546e08d17f05e81aed5de92fd65b19d65",
+          "sha256": "e748546fa7b82d2a485d826e995448542e468cca53d1499b13a509be382e327b",
+          "bytes": 712
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/formal-verify-receipt.txt": {
+          "blob": "6452c06934b2c0f87a95f1f51ad1793b3c071aaa",
+          "sha256": "48fa1b4c1f70b91ca59ee7782b89be2ac48089d662e7d9e686a486389d71d50c",
+          "bytes": 549
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/formal-verify.log": {
+          "blob": "249c2929cff149c7d66d7c1ad7df159a459be96d",
+          "sha256": "6ba1e075ee0c46b1d573d205b61e18ff0f38092dba9f31061f9e6e1f9525ee10",
+          "bytes": 2868
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/mutation-campaign-receipt.txt": {
+          "blob": "ef604c4f5afc6bfacc5b27695947ba3fd50efa41",
+          "sha256": "fadcbd1bb546a0cd048939ecefdbc07ece31595dd9a710dde996d12aec72ba6e",
+          "bytes": 417
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/mutation-campaign.log": {
+          "blob": "e5a18b11260eb17ff6c7305a2a1d847eb40c919f",
+          "sha256": "ea722b74854f453897f1c85f07d1cb1d53e5e3df2ccf32050938bd6055d20d01",
+          "bytes": 19683
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/mutation-raw/M01.verify.log": {
+          "blob": "396a5cbb93f5759290bf67d728f351be7d31eb30",
+          "sha256": "56da2c09d953fbc4a60dde9d0595958ee48758ea5aa69e3b88922d2d17713bf8",
+          "bytes": 664
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/mutation-raw/M02-A.verify.log": {
+          "blob": "522ab5cf4d3b9e209de65a2411a29362387f0720",
+          "sha256": "8989cbed8de00206bbb0f0eeb676196b1770b6d5fa322b61a1fd8b41f751b713",
+          "bytes": 410
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/mutation-raw/M02-B.verify.log": {
+          "blob": "d5879c6c814e9846346b1d31f1fee749c551d1c5",
+          "sha256": "d7d96c9982d79f8088f78f85f8cead7d520ce5ece3fd89aaf7b94927d88751b7",
+          "bytes": 238
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/mutation-raw/M03.verify.log": {
+          "blob": "db9c3e5f503065adaeea53e24594bcb21528eb84",
+          "sha256": "9fd67b5e7eb51d1a0439c1f65968f9376beaa139a662a84ecb9755e098fe85de",
+          "bytes": 396
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/mutation-raw/M04.verify.log": {
+          "blob": "1d589ad2b8e98836f0f31b12c48615332940ce49",
+          "sha256": "3b97d073b9f3f66e01131a7dfc6ced781cd65177549e83c12e6aa2d0236a5ac3",
+          "bytes": 356
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/mutation-raw/M05.verify.log": {
+          "blob": "267074431d61eba06b89fedbca67e63510d12dcd",
+          "sha256": "50454adcf79f82d3f9625668a86c1eee63fd9cfd3c9302c1145068d03a19aa3b",
+          "bytes": 356
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/mutation-raw/M06.verify.log": {
+          "blob": "26e11cdb96e463fe9bd6050858e18ebd3de09c92",
+          "sha256": "6b55ae00e55afc707046976310ded435635c1f4a2863062ac2242732cc8c8de1",
+          "bytes": 177
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/mutation-raw/M07.verify.log": {
+          "blob": "0381e37059c01972edee26c402671b0de1c781df",
+          "sha256": "bc3436f576e6ad463347ef5b7e9cc69cd3a4c8e98d64b430cd79c406b84caa49",
+          "bytes": 211
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/mutation-raw/M08.verify.log": {
+          "blob": "00ff37d816a37f83c11a5d35cdd306080429bc8b",
+          "sha256": "27c0179dfbd2480f2bca3a40ce052947cc31c9f8cef1a5d9978b967931b1628f",
+          "bytes": 1105
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/mutation-raw/positive-after.verify.log": {
+          "blob": "c3a1ecea957810bea68bcaabde7af2bb245043f3",
+          "sha256": "e614a95b15e70d4c33b5c28768e4afb99485b7699339b202b702eff190ec0f6d",
+          "bytes": 61
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/mutation-raw/positive-before.verify.log": {
+          "blob": "c3a1ecea957810bea68bcaabde7af2bb245043f3",
+          "sha256": "e614a95b15e70d4c33b5c28768e4afb99485b7699339b202b702eff190ec0f6d",
+          "bytes": 61
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/report.md": {
+          "blob": "7ed2c993fbb82067974062c7365540f666e4d81f",
+          "sha256": "5302a97991a4dd50e0bc7e9f6bafd7c0e088b5b2458eab29bc3d93fef43a8fce",
+          "bytes": 15937
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/unscoped-canonical-positive.log": {
+          "blob": "0bd6a4102e708a43190fd75d8a9a9214f47b5f5b",
+          "sha256": "e03ab14445a5ae0c8f850c831f82d8d4fbe692fce360da236799fe3d00b885fd",
+          "bytes": 655
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/unscoped-canonical-positive.receipt.json": {
+          "blob": "ddfd011ff6ff9a226e94dd2b11bd162ee2d9f853",
+          "sha256": "b0e20c361327914239b91b126e2861e5812775d0218cf33479dfd1b4674973a5",
+          "bytes": 1549
+        }
+      }
+    },
+    ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01": {
+      "file_count": 15,
+      "files": {
+        ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/manifest.sha256": {
+          "blob": "fb87212ec687073a0accc511ff85e31c9a09aac5",
+          "sha256": "df4fb41ffb35cc9f59d640e3cff3944f15067d0a7cbca0c6be2729c5b8389c0d",
+          "bytes": 1369
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/R01-red-baseline-ed820c568-receipt.json": {
+          "blob": "d91e49b31b492a15455f8f9b013b27d43da902a0",
+          "sha256": "4a31629445c29c90e59e8e1aa99823bd2bf201c8b6777dcbe23a8797fa241ead",
+          "bytes": 36334
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/R01-red-baseline-ed820c568.log": {
+          "blob": "242a40347a476e7d708806fcedf53f9e604a518c",
+          "sha256": "051e48d67af48e98e791cecd50743462c07a0b95e2ceb3777935250a00b05da0",
+          "bytes": 7362
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-adversarial-receipt.json": {
+          "blob": "2e83871b5a5cee9e67cb285f4b91a7812ac33d18",
+          "sha256": "340222ee79dbb20a90843ff1fc7e62cd894c49334ac1075516b08c8f36a9ae73",
+          "bytes": 63793
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-adversarial.log": {
+          "blob": "53aada6728441e383b29379fa317fcf08836138d",
+          "sha256": "5dd6b869c8b9c42cb0da2194a37020ee1985e2c1cff529ed2a3d7f88f14ccb1a",
+          "bytes": 15748
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal-receipt.json": {
+          "blob": "876e243728a215f81cd9d626b12ccebe5e8c59ba",
+          "sha256": "d1c5d07367bdf5f3733f272460e9c122b166c62da418a9f9b493d3f00c2aebb2",
+          "bytes": 47082
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/canonical-normal.log": {
+          "blob": "4dcbc2d1ebc4bb616fd40fe7c9f84e527aaa6ae6",
+          "sha256": "1fa8caf76ce4fecd44abe7d07fd1f8a57609f94e149cec7a27c8e0401f4ad46a",
+          "bytes": 7504
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/check-types.log": {
+          "blob": "8eaf6d0c013ebba9cb1da7e668731dd28b7a7564",
+          "sha256": "e09ed593de8e880b62045ab34a827a4ca4217ad673b7c6d753477ce8f176a2a4",
+          "bytes": 1646
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/editor-regression-suite.log": {
+          "blob": "0ed7ba02f19dbc0bbef876fd015dfabdd4db6fe3",
+          "sha256": "eee8c6f296e9d9b688b1664330e5ac5d7a20249d2429fdab922a4e2e859e52d1",
+          "bytes": 3947
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/gate-unit-tests.log": {
+          "blob": "7bcf51cb8f146fdeea621eb8b50db8ebd539b215",
+          "sha256": "08859fdf789c8dd2a206547268341064d38f705e8a670ace8a8c746726499739",
+          "bytes": 6213
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/repository-hygiene.log": {
+          "blob": "d6b53b320123cfe611f2b26ad372a097d87413ed",
+          "sha256": "ceca59f8a5069b723f881ba81c4897f22b114c130dca17b1fb4c64e14fa39c9f",
+          "bytes": 1188
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/scoped-kernel-editor-receipt.json": {
+          "blob": "c66e99c91e9af50526671d88d34522cc9ec2ea73",
+          "sha256": "9909f41838f682d7391a5ccc9efd18d3319c3b26d09d63a319a98aa17b6e63f5",
+          "bytes": 14048
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/raw/scoped-kernel-editor.log": {
+          "blob": "01cd5990129001300f26ba5f119adca094e7a216",
+          "sha256": "1fe39c7dee2af86e404c60c7dbfc6d93257eccd293646b06a766be0f0bde9731",
+          "bytes": 2197
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/roster-identity.json": {
+          "blob": "7557b5444c9420beb464128e5fc731c9eecf2b00",
+          "sha256": "64623aaad3110cca36e7870419a9da9d7c962330d52f16077dd162a7688c897c",
+          "bytes": 5229
+        },
+        ".factory/evidence/ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01/terminal-report.md": {
+          "blob": "0dcaf98850b2dc34852cf284551b08ccd7703101",
+          "sha256": "b178ee82de72a6814cedaf6348c58b197f738835af9fa754e0efecb2541612cd",
+          "bytes": 11457
+        }
+      }
+    },
+    ".factory/evidence/ACT-CLINEMM-EAC-TERMINAL-OBSERVATION-AND-CONTINUATION-AUTHORITY-CONSERVATION-01": {
+      "file_count": 1,
+      "files": {
+        ".factory/evidence/ACT-CLINEMM-EAC-TERMINAL-OBSERVATION-AND-CONTINUATION-AUTHORITY-CONSERVATION-01/terminal-report.md": {
+          "blob": "c261c74dd79b9d1e294f9bb05c9701508b07d5a6",
+          "sha256": "2e265f20e520ad6dda00dec5994c082fc41e20e9a30d571179f38cac4e8c6051",
+          "bytes": 3627
+        }
+      }
+    },
+    "apps/vscode/src/sdk/sdk-session-event-coordinator.ts": {
+      "file_count": 1,
+      "files": {
+        "apps/vscode/src/sdk/sdk-session-event-coordinator.ts": {
+          "blob": "36d121627dcf07f1b198a4e66f877e1803936ca1",
+          "sha256": "e427c9193c64e931a161c0b50851c109d185bc5b586a4ddc29c49f65796ab444",
+          "bytes": 376007
+        }
+      }
+    },
+    "apps/vscode/src/sdk/__tests__/execution-authority-convergence-terminal-observation-continuation-authority.eac-toca.test.ts": {
+      "file_count": 1,
+      "files": {
+        "apps/vscode/src/sdk/__tests__/execution-authority-convergence-terminal-observation-continuation-authority.eac-toca.test.ts": {
+          "blob": "24977a431e11a0234025941e68c1c45c86d92db1",
+          "sha256": "4143db8a02f8a91f370330172c56bb5d2cdcba19ca2cebbfa1e116a92db48f3b",
+          "bytes": 13963
+        }
+      }
+    },
+    "tools/formal-verification/gate/vtk-qualify.test.ts": {
+      "file_count": 1,
+      "files": {
+        "tools/formal-verification/gate/vtk-qualify.test.ts": {
+          "blob": "e598b1b3908342ac3b4c668cf02bcb05a2b5458d",
+          "sha256": "93b8cad9d7b67183eeb639190be6f2c2cedee11ade07cc08eefdb7c89ed681a5",
+          "bytes": 21822
+        }
+      }
+    },
+    "tools/formal-verification/verification/vtk_rid.recovery-attribution.dfy": {
+      "file_count": 1,
+      "files": {
+        "tools/formal-verification/verification/vtk_rid.recovery-attribution.dfy": {
+          "blob": "5895457e6bbd5552a55a91d9e8dec7b08f49dace",
+          "sha256": "ef09bed8c72dddae7a4c36455b718bf4a335d084d4cb581bb076c5f888c769d6",
+          "bytes": 99512
+        }
+      }
+    }
+  }
+}

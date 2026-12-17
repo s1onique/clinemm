@@ -1,0 +1,35 @@
+{
+  "act_id": "ACT-CLINEMM-VTK-RID-C3-CANONICAL-INTEGRATION-AND-EVIDENCE-AUTHORITY-CONVERGENCE-01",
+  "branch": "main",
+  "entry_head": "3578bd4e55a7501856ba3a3174d204fcb7ebc506",
+  "entry_tree": "9a9a4400469daabefe4c6231769d4a81209b67ec",
+  "admitted_local_head": "3578bd4e55a7501856ba3a3174d204fcb7ebc506",
+  "rescue_ref": "refs/heads/rescue/vtk-rid-c2-3578bd4e",
+  "rescue_object": "3578bd4e55a7501856ba3a3174d204fcb7ebc506",
+  "rescue_tree": "9a9a4400469daabefe4c6231769d4a81209b67ec",
+  "admitted_upstream_head": "0d40dd9f40e0e9dc3daee14a961f2c33c92699ad",
+  "admitted_upstream_tree": "b42faedcaa3c6f76e6e89c4b21b3da8759355dee",
+  "common_base": "40a831d5e377729317afd8cac6fa734e85d95ffe",
+  "integrated_base_head": "cb1c66e5921482dfd6e2614bb8ecde8b6c9fca90",
+  "integrated_base_tree": "8208c88342f71b69af4f223e733aebd0fe577291",
+  "model_sha256": "ef09bed8c72dddae7a4c36455b718bf4a335d084d4cb581bb076c5f888c769d6",
+  "model_blob": "5895457e6bbd5552a55a91d9e8dec7b08f49dace",
+  "flake_lock_sha256": "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8",
+  "package_lock_sha256": "2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e",
+  "protected_stashes": [
+    "cb839fdfc7e47df720c924c98b9ec6a744b0226d stash@{0} On main: daf01-wip",
+    "7e501263a5a52a1793458e4d273ab29f9622461d stash@{1} WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02: repair the cross-layer type dependency"
+  ],
+  "worktrees": [
+    "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm cb1c66e59 [main]",
+    "/private/tmp/c2-baseline                                   5ad8d0a23 (detached HEAD)",
+    "/private/tmp/c3c5-hist                                     9135d8cc2 (detached HEAD)",
+    "/private/tmp/eac07cont05-entry                             9156bf424 (detached HEAD)",
+    "/private/tmp/psc04-base                                    b0d55fec8 (detached HEAD)",
+    "/private/tmp/psc04-red                                     b0d55fec8 (detached HEAD)",
+    "/private/tmp/psc04c2-subj                                  a52dc40c5 (detached HEAD)",
+    "/private/tmp/vtk06-c3-baseline                             2f20eb334 (detached HEAD)",
+    "/private/tmp/vtk06-c3-head                                 696b6c129 (detached HEAD)"
+  ],
+  "fetch_note": "git fetch origin main failed: git@github.com: Permission denied (publickey); local tracking ref origin/main already at observed anchor 0d40dd9f40e0e9dc3daee14a961f2c33c92699ad"
+}
