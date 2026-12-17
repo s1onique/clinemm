@@ -52,7 +52,7 @@ const BRIDGES: readonly BridgeSpec[] = [
 	{ id: "C07", file: "src/sdk/__tests__/vtk-toca-correspondence.c4.c07.containment-reconciliation.bridge.test.ts", tests: 1 },
 	{ id: "C08", file: "src/sdk/__tests__/vtk-toca-correspondence.c4.c08.recovery-allowance.bridge.test.ts", tests: 1 },
 	{ id: "C09_COMMIT", file: "src/sdk/__tests__/vtk-toca-correspondence.c4.c09.commit-authorization.bridge.test.ts", tests: 2 },
-	{ id: "C09_ELM", file: "src/sdk/__tests__/vtk-toca-correspondence.c4.c09.elm-hold-reasons.bridge.test.ts", tests: 2 },
+	{ id: "C09_ELM", file: "src/sdk/__tests__/vtk-toca-correspondence.c4.c09.elm-hold-reasons.bridge.test.ts", tests: 3 },
 	{ id: "C10", file: "src/sdk/__tests__/vtk-toca-correspondence.c4.c10.composed-trace.bridge.test.ts", tests: 1 },
 	{ id: "C11", file: "src/sdk/__tests__/vtk-toca-correspondence.c4.c11.canonical-ownership.bridge.test.ts", tests: 1 },
 	{ id: "C12", file: "src/sdk/__tests__/vtk-toca-correspondence.c4.c12.no-autonomous-restoration.bridge.test.ts", tests: 1 },
@@ -191,6 +191,18 @@ const SCENARIO_SPECS: readonly ScenarioSpec[] = [
 	},
 	{
 		categories: ["C09"], bridgeId: "C09_ELM", prefix: "TOCA_C4_C09_RESULT", scenario: "SCN_C09_NO_HOLD_POSITIVE", steps: range(5),
+		fields: [
+			{ name: "decision", check: oneOf(["authorize", "hold"]) },
+			{ name: "holds", check: holdsList },
+		],
+		evidence: "prodEvidence",
+	},
+	{
+		// ACT-CLINEMM-VTK-TOCA-01-C5 W2-resume A2: the REAL queue-retirement
+		// producer (PendingPromptsController.delete -> production capture
+		// onRetire -> pending_prompt_removed) against the real compiled Elm
+		// authority kernel, paired with the model's PromptConsumed rows.
+		categories: ["C09"], bridgeId: "C09_ELM", prefix: "TOCA_C4_C09_RESULT", scenario: "SCN_C09_PROMPT_RETIREMENT", steps: range(7),
 		fields: [
 			{ name: "decision", check: oneOf(["authorize", "hold"]) },
 			{ name: "holds", check: holdsList },

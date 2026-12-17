@@ -59,6 +59,9 @@ import {
 	resetElmAuthorityForTests,
 	setElmAuthorityProvider,
 } from "@/sdk/completion-authority-elm-authority-runtime"
+import { setContinuationCardinalityAuthorityCaptureEnabled } from "@/sdk/continuation-cardinality-authority"
+import { createProductionPendingPromptCapture } from "@/sdk/continuation-cardinality-authority.session-host-capture"
+import { PendingPromptsController } from "../../../../../sdk/packages/core/src/runtime/turn-queue/pending-prompt-service"
 
 vi.mock("@/shared/services/Logger", () => ({
 	Logger: { error: vi.fn(), log: vi.fn(), warn: vi.fn(), debug: vi.fn(), info: vi.fn() },
@@ -110,15 +113,19 @@ interface AuthorityBlock {
 }
 const SCENARIO_HOLDS = "SCN_C09_ELM_HOLD_REASONS"
 const SCENARIO_NO_HOLD = "SCN_C09_NO_HOLD_POSITIVE"
+const SCENARIO_RETIREMENT = "SCN_C09_PROMPT_RETIREMENT"
 const HOLDS_STEPS = ["s0", "s1", "s2", "s3", "s4", "s5"] as const
 const NO_HOLD_STEPS = ["s0", "s1", "s2", "s3", "s4"] as const
+const RETIREMENT_STEPS = ["s0", "s1", "s2", "s3", "s4", "s5", "s6"] as const
 const ALL_STEPS: Readonly<Record<string, readonly string[]>> = {
 	[SCENARIO_HOLDS]: HOLDS_STEPS,
 	[SCENARIO_NO_HOLD]: NO_HOLD_STEPS,
+	[SCENARIO_RETIREMENT]: RETIREMENT_STEPS,
 }
 const SESSIONS: Readonly<Record<string, string>> = {
 	[SCENARIO_HOLDS]: "sess-toca-c4-c09-a",
 	[SCENARIO_NO_HOLD]: "sess-toca-c4-c09-b",
+	[SCENARIO_RETIREMENT]: "sess-toca-c4-c09-c",
 }
 
 const hexOf = (buf: Buffer | string): string => createHash("sha256").update(buf).digest("hex")
@@ -146,6 +153,15 @@ function modelDriverSource(): string {
 	const a5 = `[${admit}, ${job}, PromptEnqueued(${OWNER_TOKEN}), RunEnd(1, ${OWNER_TOKEN}), RecordReceipt(${JOB_A_TOKEN}), Observe(${OWNER_TOKEN}, ${JOB_A_TOKEN}, ${JOB_A_TOKEN}), BackgroundJobEnded(${OWNER_TOKEN})]`
 	const b3 = `[${admit}, ${job}, RunEnd(1, ${OWNER_TOKEN})]`
 	const b4 = `[${admit}, ${job}, RunEnd(1, ${OWNER_TOKEN}), RecordReceipt(${JOB_A_TOKEN}), Observe(${OWNER_TOKEN}, ${JOB_A_TOKEN}, ${JOB_A_TOKEN}), BackgroundJobEnded(${OWNER_TOKEN})]`
+	// ACT-CLINEMM-VTK-TOCA-01-C5 W2-resume A2 (prompt retirement): the model
+	// side of the REAL queue-retirement producer. PromptConsumed(1) is the
+	// model's retirement event (pendingPrompt := false).
+	const c1 = `[${admit}]`
+	const c2 = `[${admit}, ${job}]`
+	const c3 = `[${admit}, ${job}, PromptEnqueued(${OWNER_TOKEN})]`
+	const c4 = `[${admit}, ${job}, PromptEnqueued(${OWNER_TOKEN}), PromptConsumed(${OWNER_TOKEN})]`
+	const c5 = `[${admit}, ${job}, PromptEnqueued(${OWNER_TOKEN}), PromptConsumed(${OWNER_TOKEN}), RunEnd(1, ${OWNER_TOKEN})]`
+	const c6 = `[${admit}, ${job}, PromptEnqueued(${OWNER_TOKEN}), PromptConsumed(${OWNER_TOKEN}), RunEnd(1, ${OWNER_TOKEN}), RecordReceipt(${JOB_A_TOKEN}), Observe(${OWNER_TOKEN}, ${JOB_A_TOKEN}, ${JOB_A_TOKEN}), BackgroundJobEnded(${OWNER_TOKEN})]`
 	return [
 		`include "vtk_toca.terminal-authority.dfy"`,
 		`method G(sc: string, id: string, st: State) {`,
@@ -171,6 +187,13 @@ function modelDriverSource(): string {
 		`  G("${SCENARIO_NO_HOLD}", "s2", Run(Init(), ${a2}));`,
 		`  G("${SCENARIO_NO_HOLD}", "s3", Run(Init(), ${b3}));`,
 		`  G("${SCENARIO_NO_HOLD}", "s4", Run(Init(), ${b4}));`,
+		`  G("${SCENARIO_RETIREMENT}", "s0", Init());`,
+		`  G("${SCENARIO_RETIREMENT}", "s1", Run(Init(), ${c1}));`,
+		`  G("${SCENARIO_RETIREMENT}", "s2", Run(Init(), ${c2}));`,
+		`  G("${SCENARIO_RETIREMENT}", "s3", Run(Init(), ${c3}));`,
+		`  G("${SCENARIO_RETIREMENT}", "s4", Run(Init(), ${c4}));`,
+		`  G("${SCENARIO_RETIREMENT}", "s5", Run(Init(), ${c5}));`,
+		`  G("${SCENARIO_RETIREMENT}", "s6", Run(Init(), ${c6}));`,
 		`}`,
 		``,
 	].join("\n")
@@ -226,7 +249,7 @@ function runModelDriver(): AuthorityBlock[] {
 			blockRows.push({ step, decision: d[1] as HoldRow["decision"], holds: canonicalHolds(rawHolds) })
 		}
 		const result: AuthorityBlock[] = []
-		for (const scenario of [SCENARIO_HOLDS, SCENARIO_NO_HOLD]) {
+		for (const scenario of [SCENARIO_HOLDS, SCENARIO_NO_HOLD, SCENARIO_RETIREMENT]) {
 			const rows = blocks[scenario]
 			const steps = ALL_STEPS[scenario]!
 			if (rows === undefined) throw new Error(`model driver produced no rows for ${scenario}`)
@@ -271,6 +294,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C09 — actual Elm hold reasons paired witn
 
 	afterEach(() => {
 		resetElmAuthorityForTests()
+		setContinuationCardinalityAuthorityCaptureEnabled(false)
 	})
 
 	it("SCN_C09_ELM_HOLD_REASONS — simultaneous jobs/prompts: actual Elm holdReasons match model HoldReasons", async () => {
@@ -419,6 +443,126 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C09 — actual Elm hold reasons paired witn
 		console.log(
 			`TOCA_C4_C09_RESULT ${JSON.stringify({
 				scenario: SCENARIO_NO_HOLD,
+				model: model.rows.map(canonicalRow),
+				prod: rows.map(canonicalRow),
+				prodEvidence: evidence,
+				evidenceClass: "REAL_PRODUCTION_SEAM",
+				modelSha256: hexOf(readFileSync(MODEL)),
+				bridgeSha256: hexOf(readFileSync(fileURLToPath(import.meta.url))),
+			})}`,
+		)
+	}, 120_000)
+
+	it("SCN_C09_PROMPT_RETIREMENT — real queue retirement producer clears pending_prompt (model == prod)", async () => {
+		const model = runModelDriver()[2]!
+		const sessionId = SESSIONS[SCENARIO_RETIREMENT]!
+		const rows: HoldRow[] = []
+		const evidence: Array<{ step: string; evidence: string }> = []
+		const push = (step: string, note: string): void => {
+			const r = actualHoldRow(sessionId, step)
+			rows.push(r)
+			evidence.push({ step, evidence: `${note};decision=${r.decision};holds=${r.holds.join(",")}` })
+		}
+
+		await emitAuthorityRecord(sessionId, { stage: "task_started", sessionId, taskId: TASK_ID })
+		expect(actualHoldRow(sessionId, "s0").decision).toBe("authorize")
+		push("s0", "producer=task_started")
+
+		await emitAuthorityRecord(sessionId, {
+			stage: "run_turn_started",
+			sessionId,
+			runId: "run-toca-c4-c09-c1",
+			origin: "explicit_user",
+		})
+		expect(actualHoldRow(sessionId, "s1").holds).toEqual(["active_run"])
+		push("s1", "producer=run_turn_started")
+
+		await emitAuthorityRecord(sessionId, {
+			stage: "terminal_committed",
+			sessionId,
+			jobId: "job-toca-c4-c09-c10",
+			ownerId: "owner-toca-c4-c09-c",
+			terminalKind: "owned",
+		})
+		expect(actualHoldRow(sessionId, "s2").holds).toEqual([
+			"active_run",
+			"unconsumed_terminal_observation",
+			"running_background_job",
+		])
+		push("s2", "producer=terminal_committed")
+
+		// THE REAL REACHABLE RETIREMENT PRODUCER (no synthetic record):
+		//   PendingPromptsController.enqueue -> production capture onEnqueue
+		//   PendingPromptsController.delete  -> production capture onRetire
+		//   -> captureContinuationCardinalityAuthorityRecord(pending_prompt_removed)
+		//   -> enqueueElmAuthorityRecord -> REAL compiled Elm authority kernel.
+		// The production capture gate is OFF by default (the dogfood diagnostic
+		// profile flips it at extension activation); enable it here exactly as
+		// that profile does so the capture callbacks are live.
+		setContinuationCardinalityAuthorityCaptureEnabled(true)
+		const capture = createProductionPendingPromptCapture()
+		const queue = {
+			sessionId,
+			pendingPrompts: [] as unknown[],
+			aborting: false,
+			drainingPendingPrompts: false,
+			replayingQueuedPrompt: false,
+			status: "running",
+			agent: { canStartRun: () => false, notifyPendingUserMessage: () => {} },
+		}
+		const controller = new PendingPromptsController({
+			getSession: (id: string) => (id === sessionId ? (queue as never) : undefined),
+			emit: () => {},
+			send: () => Promise.resolve({ finishReason: "stop" }),
+			onEnqueue: capture.onEnqueue,
+			onBeforeDrain: capture.onBeforeDrain,
+			onBeforeDispatch: capture.onBeforeDispatch,
+			onRetire: capture.onRetire,
+		} as never)
+
+		controller.enqueue(sessionId, { prompt: "queued prompt to retire", delivery: "queue" })
+		const queued = controller.list(sessionId)
+		expect(queued).toHaveLength(1)
+		const promptId = queued[0]!.id
+		await flushElmAuthorityForSession(sessionId)
+		expect(actualHoldRow(sessionId, "s3").holds).toEqual([
+			"active_run",
+			"pending_prompt",
+			"unconsumed_terminal_observation",
+			"running_background_job",
+		])
+		push("s3", `producer=pending_prompt_enqueued;promptId=${promptId}`)
+
+		const deleted = controller.delete({ sessionId, promptId })
+		expect(deleted.removed).toBe(true)
+		await flushElmAuthorityForSession(sessionId)
+		expect(actualHoldRow(sessionId, "s4").holds).toEqual([
+			"active_run",
+			"unconsumed_terminal_observation",
+			"running_background_job",
+		])
+		push("s4", `producer=pending_prompt_removed;promptId=${promptId}`)
+
+		await emitAuthorityRecord(sessionId, { stage: "agent_turn_done", sessionId, runId: "run-toca-c4-c09-c1" })
+		expect(actualHoldRow(sessionId, "s5").holds).toEqual(["unconsumed_terminal_observation", "running_background_job"])
+		push("s5", "producer=agent_turn_done")
+
+		await emitAuthorityRecord(sessionId, {
+			stage: "notify_consume_enter",
+			sessionId,
+			jobId: "job-toca-c4-c09-c10",
+		})
+		expect(actualHoldRow(sessionId, "s6").decision).toBe("authorize")
+		expect(actualHoldRow(sessionId, "s6").holds).toEqual([])
+		push("s6", "producer=notify_consume_enter")
+
+		expect(rows.map(canonicalRow)).toEqual(model.rows.map(canonicalRow))
+		expect([...new Set(rows.map(canonicalRow))].length).toBe(rows.length)
+
+		// eslint-disable-next-line no-console
+		console.log(
+			`TOCA_C4_C09_RESULT ${JSON.stringify({
+				scenario: SCENARIO_RETIREMENT,
 				model: model.rows.map(canonicalRow),
 				prod: rows.map(canonicalRow),
 				prodEvidence: evidence,
