@@ -51,7 +51,7 @@ const BRIDGES: readonly BridgeSpec[] = [
 	{ id: "C06", file: "src/sdk/__tests__/vtk-toca-correspondence.c4.c06.observation-pressure.bridge.test.ts", tests: 1 },
 	{ id: "C07", file: "src/sdk/__tests__/vtk-toca-correspondence.c4.c07.containment-reconciliation.bridge.test.ts", tests: 1 },
 	{ id: "C08", file: "src/sdk/__tests__/vtk-toca-correspondence.c4.c08.recovery-allowance.bridge.test.ts", tests: 1 },
-	{ id: "C09_COMMIT", file: "src/sdk/__tests__/vtk-toca-correspondence.c4.c09.commit-authorization.bridge.test.ts", tests: 1 },
+	{ id: "C09_COMMIT", file: "src/sdk/__tests__/vtk-toca-correspondence.c4.c09.commit-authorization.bridge.test.ts", tests: 2 },
 	{ id: "C09_ELM", file: "src/sdk/__tests__/vtk-toca-correspondence.c4.c09.elm-hold-reasons.bridge.test.ts", tests: 2 },
 	{ id: "C10", file: "src/sdk/__tests__/vtk-toca-correspondence.c4.c10.composed-trace.bridge.test.ts", tests: 1 },
 	{ id: "C11", file: "src/sdk/__tests__/vtk-toca-correspondence.c4.c11.canonical-ownership.bridge.test.ts", tests: 1 },
@@ -205,6 +205,15 @@ const SCENARIO_SPECS: readonly ScenarioSpec[] = [
 			{ name: "commits", check: nat },
 		],
 		evidence: "commitEvidence",
+	},
+	{
+		categories: ["C09"], bridgeId: "C09_COMMIT", prefix: "TOCA_C4_C09_COMMIT_RESULT", scenario: "SCN_C09_PUBLICATION_AUTHORITY", steps: range(15),
+		fields: [
+			{ name: "holds", check: nat },
+			{ name: "auth", check: natIn([0, 1]) },
+			{ name: "pubs", check: nat },
+		],
+		evidence: "prodEvidence",
 	},
 	{
 		categories: ["C10"], bridgeId: "C10", prefix: "TOCA_C4_C10_RESULT", scenario: "SCN_C10_COMPOSED_TRACE", steps: range(15),

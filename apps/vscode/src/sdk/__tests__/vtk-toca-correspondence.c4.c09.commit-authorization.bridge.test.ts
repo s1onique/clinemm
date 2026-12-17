@@ -132,6 +132,8 @@ const RUN_ENV: NodeJS.ProcessEnv = {
 }
 const SCENARIO = "SCN_C09_COMMIT_AUTHORIZATION"
 const STEPS = ["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13"] as const
+const PUB_SCENARIO = "SCN_C09_PUBLICATION_AUTHORITY"
+const PUB_STEPS = Array.from({ length: 15 }, (_, i) => `s${i}`) as readonly string[]
 
 interface CommitRow {
 	readonly step: string
@@ -237,6 +239,92 @@ function runModelDriver(): CommitRow[] {
 	}
 }
 
+let cachedPubModelRows: string[] | null = null
+
+/** Canonical model row `step|holds=<n>|auth=<0|1>|pubs=<n>` (pubs == model `commits`). */
+function publicationModelDriverSource(): string {
+	return [
+		`include "vtk_toca.terminal-authority.dfy"`,
+		`method G(sc: string, id: string, st: State) {`,
+		`  print sc, "|", id, "|holds=", |HoldReasons(st)|, "|auth=", (if CompletionAuthorized(st) then 1 else 0), "|pubs=", st.commits, "\\n";`,
+		`}`,
+		`method Main() {`,
+		`  var e1 := [Admit(1)];`,
+		`  var e2 := e1 + [RunEnd(1, 1)];`,
+		`  var e3 := e2 + [Authorize(1)];`,
+		`  var e4 := e3 + [RegisterObligation(10, 5), BackgroundJobStarted(1)];`,
+		`  var e5 := e4 + [Commit(1, 1)];`,
+		`  var e6 := e5 + [RecordReceipt(10), Observe(1, 10, 10), BackgroundJobEnded(1)];`,
+		`  var e7 := e6 + [Commit(1, 1)];`,
+		`  var e8 := e7 + [Commit(1, 1)];`,
+		`  var e9 := e8 + [Admit(2)];`,
+		`  var e10 := e9 + [RunEnd(2, 2)];`,
+		`  var e11 := e10 + [Authorize(2)];`,
+		`  var e12 := e11 + [Commit(2, 2)];`,
+		`  var e13 := e12 + [Commit(1, 1)];`,
+		`  var e14 := e13 + [Commit(2, 2)];`,
+		`  G("${PUB_SCENARIO}", "s0", Init());`,
+		`  G("${PUB_SCENARIO}", "s1", Run(Init(), e1));`,
+		`  G("${PUB_SCENARIO}", "s2", Run(Init(), e2));`,
+		`  G("${PUB_SCENARIO}", "s3", Run(Init(), e3));`,
+		`  G("${PUB_SCENARIO}", "s4", Run(Init(), e4));`,
+		`  G("${PUB_SCENARIO}", "s5", Run(Init(), e5));`,
+		`  G("${PUB_SCENARIO}", "s6", Run(Init(), e6));`,
+		`  G("${PUB_SCENARIO}", "s7", Run(Init(), e7));`,
+		`  G("${PUB_SCENARIO}", "s8", Run(Init(), e8));`,
+		`  G("${PUB_SCENARIO}", "s9", Run(Init(), e9));`,
+		`  G("${PUB_SCENARIO}", "s10", Run(Init(), e10));`,
+		`  G("${PUB_SCENARIO}", "s11", Run(Init(), e11));`,
+		`  G("${PUB_SCENARIO}", "s12", Run(Init(), e12));`,
+		`  G("${PUB_SCENARIO}", "s13", Run(Init(), e13));`,
+		`  G("${PUB_SCENARIO}", "s14", Run(Init(), e14));`,
+		`}`,
+		``,
+	].join("\n")
+}
+
+function runPublicationModelDriver(): string[] {
+	if (cachedPubModelRows !== null) return cachedPubModelRows
+	expect(hexOf(readFileSync(MODEL))).toBe(MODEL_SHA256)
+	const work = mkdtempSync(join(tmpdir(), "toca-c5-pub-model-"))
+	try {
+		copyFileSync(MODEL, join(work, "vtk_toca.terminal-authority.dfy"))
+		writeFileSync(join(work, "toca-c5-pub-driver.dfy"), publicationModelDriverSource())
+		const build = spawnSync(DAFNY, ["build", "--target:js", "toca-c5-pub-driver.dfy", "-o", "tocac5pub"], {
+			cwd: work,
+			encoding: "utf8",
+			env: RUN_ENV,
+			maxBuffer: 64 * 1024 * 1024,
+		})
+		if (build.status !== 0) throw new Error(`publication model build failed: ${build.stdout ?? ""}${build.stderr ?? ""}`)
+		const exec = spawnSync(process.execPath, ["tocac5pub.js"], {
+			cwd: work,
+			encoding: "utf8",
+			env: RUN_ENV,
+			maxBuffer: 64 * 1024 * 1024,
+		})
+		if (exec.status !== 0) throw new Error(`publication model run failed: ${exec.stdout ?? ""}${exec.stderr ?? ""}`)
+		const rows: string[] = []
+		for (const rawLine of (exec.stdout ?? "").split(/\r?\n/)) {
+			const line = rawLine.trim()
+			if (line === "") continue
+			const parts = line.split("|")
+			if (parts.length !== 5) throw new Error(`publication model row malformed: ${line}`)
+			const [scenario, step] = parts as [string, string, string, string, string]
+			if (scenario !== PUB_SCENARIO) throw new Error(`publication model row unknown scenario: ${line}`)
+			if (step !== PUB_STEPS[rows.length]) throw new Error(`publication model row step out of order: ${line}`)
+			rows.push(`${step}|${parts[2]}|${parts[3]}|${parts[4]}`)
+		}
+		if (rows.length !== PUB_STEPS.length) {
+			throw new Error(`publication model produced ${rows.length} rows, expected ${PUB_STEPS.length}`)
+		}
+		cachedPubModelRows = rows
+		return rows
+	} finally {
+		rmSync(work, { recursive: true, force: true })
+	}
+}
+
 const COMPLETED_WRITER = "session-event-turn-complete-completed"
 const SCOPE_A = { sessionId: "session-toca-c4-c09commit-a", taskId: "task-toca-c4-c09commit-a" }
 const SCOPE_B = { sessionId: "session-toca-c4-c09commit-b", taskId: "task-toca-c4-c09commit-b" }
@@ -245,6 +333,30 @@ const TASK_ID = SCOPE_A.taskId
 
 interface CompletionCounter {
 	effectiveCompleted: number
+}
+
+/**
+ * ACT-CLINEMM-VTK-TOCA-01-C5 W2-resume A1 — ACTUAL PUBLICATION OBSERVATION.
+ *
+ * The C4 commit-authorization scenario measured `commits` at the effective
+ * `setTurnPhase("completed")` edge (a phase write). C5 A1 requires the ACTUAL
+ * authoritative publication: `messages.emitHookMessage` receiving the promoted
+ * row carrying `isAuthoritativelyCompletedResult === true`, with identity and
+ * cardinality. The two channels are kept SEPARATE:
+ *
+ *   - `appends`      = completion_result rows emitted via `appendAndEmit`
+ *                      (the initial publication/emission of the completion
+ *                      proposal — NOT authoritative), and
+ *   - `publications` = rows emitted via `emitHookMessage` while carrying the
+ *                      authoritative marker.
+ *
+ * A phase write / effective completion edge is NOT a publication. Connection
+ * of these rows to any consumer beyond the `emitHookMessage` seam (webview
+ * delivery) is explicitly unestablished by this witness.
+ */
+interface PublicationSink {
+	appends: Array<{ ts: number; say: string; partial: boolean; text: string; marker: boolean }>
+	publications: Array<{ ts: number; say: string; text: string; marker: boolean }>
 }
 
 interface QueueEntry {
@@ -275,8 +387,13 @@ async function emitAuthorityRecord(sessionId: string, record: Record<string, unk
 	await flushElmAuthorityForSession(sessionId)
 }
 
-async function createHarness(scope: { sessionId: string; taskId: string }, counter: CompletionCounter): Promise<C09Harness> {
-	const minter = new MessageIdMinter()
+async function createHarness(
+	scope: { sessionId: string; taskId: string },
+	counter: CompletionCounter,
+	sink?: PublicationSink,
+	sharedMinter?: MessageIdMinter,
+): Promise<C09Harness> {
+	const minter = sharedMinter ?? new MessageIdMinter()
 	const tracker = new TurnStateTracker(minter)
 	const translatorState = new MessageTranslatorState(minter)
 	const phaseWrites: C09Harness["phaseWrites"] = []
@@ -323,7 +440,32 @@ async function createHarness(scope: { sessionId: string; taskId: string }, count
 			setRunning: () => undefined,
 			setQueuedPromptCount: () => undefined,
 		},
-		messages: { appendAndEmit: () => undefined },
+		messages: {
+			appendAndEmit: (messages: unknown) => {
+				if (!sink || !Array.isArray(messages)) return
+				for (const raw of messages as Array<Record<string, unknown>>) {
+					if (raw.say !== "completion_result") continue
+					sink.appends.push({
+						ts: Number(raw.ts),
+						say: String(raw.say),
+						partial: raw.partial === true,
+						text: String(raw.text ?? ""),
+						marker: raw.isAuthoritativelyCompletedResult === true,
+					})
+				}
+			},
+			emitHookMessage: (message: unknown) => {
+				if (!sink) return
+				const raw = (message ?? {}) as Record<string, unknown>
+				if (raw.say !== "completion_result") return
+				sink.publications.push({
+					ts: Number(raw.ts),
+					say: String(raw.say),
+					text: String(raw.text ?? ""),
+					marker: raw.isAuthoritativelyCompletedResult === true,
+				})
+			},
+		},
 		taskHistory: { updateTaskUsage: () => undefined },
 		getTask: () => ({ taskId: scope.taskId }) as never,
 		postStateToWebview: async () => undefined,
@@ -573,6 +715,247 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C09 remainder — authorization-to-commit c
 				scenario: SCENARIO,
 				model: model.map(canonicalRow),
 				prod: rows.map(canonicalRow),
+				prodEvidence: evidence,
+				evidenceClass: "REAL_PRODUCTION_SEAM",
+				modelSha256: hexOf(readFileSync(MODEL)),
+				bridgeSha256: hexOf(readFileSync(fileURLToPath(import.meta.url))),
+			})}`,
+		)
+	}, 120_000)
+})
+
+describe("ACT-CLINEMM-VTK-TOCA-01-C5 C09 — actual authoritative publication authority", () => {
+	const sink: PublicationSink = { appends: [], publications: [] }
+	const counter: CompletionCounter = { effectiveCompleted: 0 }
+	// Production uses ONE process-wide MessageIdMinter; a per-harness minter would
+	// fork `ts` identity across scopes. Share one so publication identity is real.
+	let sharedMinter: MessageIdMinter
+	let h: C09Harness
+
+	beforeEach(async () => {
+		resetCompletionContinuationUpstreamForTests()
+		applyCompletionContinuationUpstreamDiagnosticProfile(true)
+		resetElmAuthorityForTests()
+		setElmAuthorityProvider(REAL_COMPLETION_KERNEL_PATH)
+		expect(isElmAuthorityAvailable()).toBe(true)
+		sink.appends.length = 0
+		sink.publications.length = 0
+		counter.effectiveCompleted = 0
+		sharedMinter = new MessageIdMinter()
+		h = await createHarness(SCOPE_A, counter, sink, sharedMinter)
+	})
+
+	afterEach(() => {
+		resetCompletionContinuationUpstreamForTests()
+		resetElmAuthorityForTests()
+	})
+
+	/** Model row: step|holds=<n>|auth=<0|1>|pubs=<n> (model pubs == st.commits). */
+	const pubRow = (step: string): string => {
+		const decision = getElmAuthorityCompletionDecision(h.sessionId)
+		if (decision.kind === "failure") {
+			throw new Error(`UNEXPECTED_ELM_DECISION_FAILURE at ${step}: ${String((decision as { reason?: string }).reason)}`)
+		}
+		const holds = decision.kind === "hold" ? decision.holdReasons.length : 0
+		const auth = decision.kind === "authorize" ? 1 : 0
+		const pubs = sink.publications.filter((p) => p.marker).length
+		return `${step}|holds=${holds}|auth=${auth}|pubs=${pubs}`
+	}
+
+	let proposalCount = 0
+	async function proposeCompletion(summary: string): Promise<void> {
+		const toolCallId = `tc-pub-${++proposalCount}`
+		h.translatorState.setStreamingToolContext("submit_and_exit", { summary })
+		await h.sessionEvents.handleSessionEvent({
+			type: "agent_event",
+			payload: {
+				sessionId: h.sessionId,
+				event: {
+					type: "content_start",
+					contentType: "tool",
+					toolName: "submit_and_exit",
+					toolCallId,
+					input: { summary },
+				},
+			},
+		} as unknown as CoreSessionEvent)
+		await h.sessionEvents.handleSessionEvent({
+			type: "agent_event",
+			payload: {
+				sessionId: h.sessionId,
+				event: { type: "content_end", contentType: "tool", toolName: "submit_and_exit", toolCallId, input: { summary } },
+			},
+		} as unknown as CoreSessionEvent)
+		await flush()
+	}
+
+	async function sendDone(): Promise<void> {
+		await h.sessionEvents.handleSessionEvent({
+			type: "agent_event",
+			payload: {
+				sessionId: h.sessionId,
+				event: { type: "done", reason: "completed", text: "Task completed.", iterations: 1 } as never,
+			},
+		} as unknown as CoreSessionEvent)
+		await flush()
+	}
+
+	it("SCN_C09_PUBLICATION_AUTHORITY — held-after-authorization refusal, one authoritative publication per authorized commit, replay and next-generation", async () => {
+		const model = runPublicationModelDriver()
+		const rows: string[] = []
+		const evidence: Array<{ step: string; evidence: string }> = []
+		const push = (step: string): void => {
+			const row = pubRow(step)
+			rows.push(row)
+			evidence.push({
+				step,
+				evidence: `row=${row};appends=${sink.appends.length};publications=${sink.publications.length};pubsTs=${sink.publications.map((p) => p.ts).join(",")}`,
+			})
+		}
+
+		// s0 — task_started: no holds, authorize, no publication.
+		await emitAuthorityRecord(SESSION_ID, { stage: "task_started", sessionId: SESSION_ID, taskId: TASK_ID })
+		expect(sink.publications).toHaveLength(0)
+		push("s0")
+
+		// s1 — Admit(1): active run → active_run hold.
+		await emitAuthorityRecord(SESSION_ID, {
+			stage: "run_turn_started",
+			sessionId: SESSION_ID,
+			runId: "run-toca-c5-pub-1",
+			origin: "explicit_user",
+		})
+		expect(pubRow("s1")).toContain("holds=1")
+		push("s1")
+
+		// s2 — RunEnd(1,1): agent_turn_done → authorize.
+		await emitAuthorityRecord(SESSION_ID, { stage: "agent_turn_done", sessionId: SESSION_ID, runId: "run-toca-c5-pub-1" })
+		push("s2")
+
+		// s3 — Authorize(1): no state change.
+		push("s3")
+
+		// s4 — RegisterObligation(10,5) + BackgroundJobStarted(1): terminal_committed
+		// owned → unconsumed_terminal_observation + running_background_job.
+		await emitAuthorityRecord(SESSION_ID, {
+			stage: "terminal_committed",
+			sessionId: SESSION_ID,
+			jobId: "job-toca-c5-pub-10",
+			ownerId: "owner-toca-c5-pub",
+			terminalKind: "owned",
+		})
+		expect(pubRow("s4")).toContain("holds=2")
+		push("s4")
+
+		// s5 — Commit(1,1) WITH the hold present: a real completion proposal is
+		// emitted (appendAndEmit, non-authoritative) and the turn-complete is
+		// REFUSED by the Elm authority → NO authoritative publication.
+		await proposeCompletion("held-after-authorization attempt")
+		await sendDone()
+		expect(sink.publications.filter((p) => p.marker)).toHaveLength(0)
+		expect(h.completedCommits()).toBe(0)
+		push("s5")
+
+		// s6 — Observe(1,10,10) + BackgroundJobEnded(1): notify_consume_enter → holds cleared.
+		await emitAuthorityRecord(SESSION_ID, {
+			stage: "notify_consume_enter",
+			sessionId: SESSION_ID,
+			jobId: "job-toca-c5-pub-10",
+		})
+		expect(pubRow("s6")).toContain("holds=0")
+		push("s6")
+
+		// s7 — Commit(1,1): authorized → the REAL commit promotes the accepted
+		// completion row in place and emits EXACTLY ONE authoritative publication.
+		await sendDone()
+		expect(sink.publications).toHaveLength(1)
+		const firstPublication = sink.publications[0]!
+		expect(firstPublication.marker).toBe(true)
+		expect(firstPublication.say).toBe("completion_result")
+		const acceptedAppend = [...sink.appends].reverse().find((a) => a.partial === false)!
+		expect(firstPublication.ts).toBe(acceptedAppend.ts)
+		expect(firstPublication.text).toBe(acceptedAppend.text)
+		push("s7")
+
+		// s8 — same-owner/session replay BEFORE successor admission: the promotion
+		// target was consumed at s7, so NO second authoritative publication.
+		await sendDone()
+		expect(sink.publications).toHaveLength(1)
+		push("s8")
+
+		// s9 — Admit(2): second owner scope admitted (fresh coordinator harness).
+		h = await createHarness(SCOPE_B, counter, sink, sharedMinter)
+		await emitAuthorityRecord(SCOPE_B.sessionId, {
+			stage: "task_started",
+			sessionId: SCOPE_B.sessionId,
+			taskId: SCOPE_B.taskId,
+		})
+		await emitAuthorityRecord(SCOPE_B.sessionId, {
+			stage: "run_turn_started",
+			sessionId: SCOPE_B.sessionId,
+			runId: "run-toca-c5-pub-b1",
+			origin: "explicit_user",
+		})
+		expect(pubRow("s9")).toContain("holds=1")
+		push("s9")
+
+		// s10 — RunEnd(2,2): authorize.
+		await emitAuthorityRecord(SCOPE_B.sessionId, {
+			stage: "agent_turn_done",
+			sessionId: SCOPE_B.sessionId,
+			runId: "run-toca-c5-pub-b1",
+		})
+		push("s10")
+
+		// s11 — Authorize(2).
+		push("s11")
+
+		// s12 — Commit(2,2): successor generation proposes and commits → exactly
+		// one NEW authoritative publication with a distinct ts.
+		await proposeCompletion("successor generation completion")
+		await sendDone()
+		expect(sink.publications).toHaveLength(2)
+		const secondPublication = sink.publications[1]!
+		expect(secondPublication.marker).toBe(true)
+		expect(secondPublication.ts).not.toBe(firstPublication.ts)
+		push("s12")
+
+		// s13 — Commit(1,1) after successor admission: replay of the SUPERSEDED
+		// owner/session scope → no new publication.
+		const staleScope = await createHarness(SCOPE_A, { effectiveCompleted: 0 }, sink, sharedMinter)
+		await staleScope.sessionEvents.handleSessionEvent({
+			type: "agent_event",
+			payload: {
+				sessionId: staleScope.sessionId,
+				event: { type: "done", reason: "completed", text: "Task completed.", iterations: 1 } as never,
+			},
+		} as unknown as CoreSessionEvent)
+		await flush()
+		expect(sink.publications).toHaveLength(2)
+		push("s13")
+
+		// s14 — duplicate Commit(2,2): no third publication.
+		await sendDone()
+		expect(sink.publications).toHaveLength(2)
+		push("s14")
+
+		// Exact paired comparison against the byte-conserved formal model.
+		expect(rows).toEqual(model)
+
+		// Explicit discriminations retained.
+		expect(rows[5]).toContain("pubs=0") // refused while held — no publication
+		expect(rows[7]).toContain("pubs=1") // authorized commit publishes exactly once
+		expect(rows[8]).toContain("pubs=1") // replay does not republish
+		expect(rows[12]).toContain("pubs=2") // successor generation publishes once
+		expect(rows[13]).toContain("pubs=2") // stale-owner replay does not publish
+		expect(rows[14]).toContain("pubs=2") // duplicate does not publish
+
+		// eslint-disable-next-line no-console
+		console.log(
+			`TOCA_C4_C09_COMMIT_RESULT ${JSON.stringify({
+				scenario: PUB_SCENARIO,
+				model,
+				prod: rows,
 				prodEvidence: evidence,
 				evidenceClass: "REAL_PRODUCTION_SEAM",
 				modelSha256: hexOf(readFileSync(MODEL)),
