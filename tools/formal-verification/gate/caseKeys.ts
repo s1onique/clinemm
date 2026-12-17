@@ -483,3 +483,30 @@ export function vtk06ObservedSubjectCaseKeys(): readonly string[] {
 	return keys
 }
 
+
+/**
+ * ACT-CLINEMM-VTK-BWA-02-C2 — the STRUCTURED JOIN finite decision domain,
+ * constructed from the frozen domain definition ONLY.
+ *
+ *   mode          2  (yield | join)
+ *   notify        2  (explicit detached invocation flag)
+ *   startRunning  2  (start.state === "running" at the join seam)
+ *   awaitOutcome  4  (ok | unknown_job | await_interrupted | await_bound_exceeded)
+ *                  = 32 admissible cases
+ */
+export const BWA02_MODES: readonly string[] = ["yield", "join"]
+export const BWA02_AWAIT_OUTCOMES: readonly string[] = [
+	"ok",
+	"unknown_job",
+	"await_interrupted",
+	"await_bound_exceeded",
+]
+
+export function bwa02CorrespondenceCaseKeys(): readonly string[] {
+	const keys: string[] = []
+	for (const mode of BWA02_MODES)
+		for (const notify of BOOLS)
+			for (const startRunning of BOOLS)
+				for (const awaitOutcome of BWA02_AWAIT_OUTCOMES) keys.push(`${mode},${notify},${startRunning},${awaitOutcome}`)
+	return keys
+}

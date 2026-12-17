@@ -63,6 +63,7 @@ import {
 } from "./filesystem-permission-observation-runtime"
 import { abbreviateHomePath } from "./filesystem-permission-report"
 import type { SdkForegroundCommandCoordinator } from "./sdk-foreground-command-coordinator"
+import { isStructuredJoinAdmitted, resolveStructuredJoinDisposition } from "./structured-command-join-policy"
 import { isStandaloneHost } from "./vscode-terminal-execution-mode"
 
 // ---------------------------------------------------------------------------
@@ -1387,7 +1388,13 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 				// command through the manager's incumbent abort listener.
 				// An explicit detached invocation (`notifyOnCompletion: true`)
 				// keeps the incumbent running-envelope semantics.
-				if (options.backgroundJoinMode === "join" && !notifyRequested && start.state === "running") {
+				if (
+					isStructuredJoinAdmitted({
+						mode: options.backgroundJoinMode ?? "yield",
+						notify: notifyRequested,
+						startRunning: start.state === "running",
+					})
+				) {
 					// ACT-CLINEMM-VTK-BWA-02-C1 (C03/SJ03/SJ07): explicit
 					// await-failure disposition. The host authorized this
 					// invocation as an admitted JOIN; a non-OK await result
@@ -1420,7 +1427,16 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 					// cancellation, synthesizes a successful terminal result
 					// or invents a job state.
 					const awaited = await manager.awaitTerminal({ jobId: start.jobId })
-					if (awaited.ok) {
+					// ACT-CLINEMM-VTK-BWA-02-C2: the join disposition is decided by the
+					// extracted deterministic policy (the same policy the verified Dafny
+					// model and the correspondence differential are bound to).
+					const joinDisposition = resolveStructuredJoinDisposition({
+						mode: options.backgroundJoinMode ?? "yield",
+						notify: notifyRequested,
+						startRunning: start.state === "running",
+						awaitOutcome: awaited.ok ? "ok" : awaited.code,
+					})
+					if (joinDisposition === "join_terminal" && awaited.ok) {
 						const snapshot = awaited.snapshot
 						// Terminal projection of the SAME authoritative job
 						// identity; the incumbent terminal-result path below
@@ -1436,13 +1452,20 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 							elapsedMs: snapshot.elapsedMs,
 							deadlineRemainingMs: snapshot.deadlineRemainingMs,
 						}
-					} else if (awaited.code === "unknown_job") {
-						throw new Error(
-							`[Structured command join outcome unavailable: the host command manager no longer retains a record for job ${start.jobId} (unknown_job). The invocation was launched once and is NOT detached; no success is claimed and no terminal state is guessed. The command's own deadline authority was not modified.]`,
-						)
-					} else {
+					} else if (joinDisposition === "join_unavailable" && !awaited.ok) {
+						if (awaited.code === "unknown_job") {
+							throw new Error(
+								`[Structured command join outcome unavailable: the host command manager no longer retains a record for job ${start.jobId} (unknown_job). The invocation was launched once and is NOT detached; no success is claimed and no terminal state is guessed. The command's own deadline authority was not modified.]`,
+							)
+						}
 						throw new Error(
 							`[Structured command join wait ended without a terminal outcome (${awaited.code}) for job ${start.jobId}. The invocation is NOT detached (retained join ownership), no success is claimed and no terminal state is guessed.]`,
+						)
+					} else {
+						// Structurally unreachable: the disposition is a pure function of the
+						// admission and await outcome. Fail closed without guessing state.
+						throw new Error(
+							`[Structured command join internal invariant violated: disposition ${joinDisposition} did not match the await outcome (ok=${awaited.ok}) for job ${start.jobId}.]`,
 						)
 					}
 				}

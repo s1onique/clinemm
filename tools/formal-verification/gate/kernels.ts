@@ -19,6 +19,7 @@ import {
 	decisionCaseKeys,
 	editorAutoApprovalCaseKeys,
 	vtk05CorrespondenceCaseKeys,
+	bwa02CorrespondenceCaseKeys,
 	vtk06ObservedSubjectCaseKeys,
 	vtk06ReceiptGateCaseKeys,
 	vtk07ExhaustiveCaseKeys,
@@ -353,6 +354,107 @@ export const CORRESPONDENCE: CorrespondenceSpec = {
 		},
 	],
 	expectedKeys: vtk05CorrespondenceCaseKeys,
+}
+
+/**
+ * ACT-CLINEMM-VTK-BWA-02-C2 — THE STRUCTURED MANAGED-COMMAND JOIN
+ * CORRESPONDENCE QUALIFICATION, as DATA.
+ *
+ * A committed, hand-authored deterministic STATE MACHINE (the structured join
+ * authority) whose SJ01–SJ09 lemmas are verified directly, and whose EXECUTED
+ * functions are the verified functions. Registered as a bounded correspondence
+ * qualification reusing the incumbent mechanics (classifyVerification, the
+ * fresh-artifact reference compilation, the exact-case-population comparison,
+ * and the incumbent fixture execution path).
+ *
+ * Domain: mode (2) x notify (2) x startRunning (2) x awaitOutcome (4) = 32.
+ * The 7 decision controls are the inherited adversarial controls: implicit
+ * yield, premature provider continuation, non-OK -> detach, wrong/stale
+ * identity acceptance, deadline renewal, cross-invocation suppression and
+ * double publication. Each must be REJECTED at the named lemma.
+ */
+export const BWA_CORRESPONDENCE: CorrespondenceSpec = {
+	id: "bwa02.structured-join-authority",
+	model: "tools/formal-verification/verification/bwa02.structured-join-authority.dfy",
+	reference: "tools/formal-verification/verification/harness_bwa02_correspondence.dfy",
+	referenceInclude: "bwa02.structured-join-authority.dfy",
+	productionSuite: "src/sdk/__tests__/structured-command-join01.bwa02c2.correspondence.test.ts",
+	productionTest: "BWA02-C2-CORRESPONDENCE",
+	cases: 32,
+	outputFields: 4,
+	completionEligibleValue: "eligible",
+	completionBlockedValue: "blocked",
+	dafnyMajor: 4,
+	productionSources: [
+		"apps/vscode/src/sdk/structured-command-join-policy.ts",
+		"apps/vscode/src/sdk/vscode-run-commands-tool.ts",
+	],
+	controls: [
+		"SJ01_ModeAndIdentityConserved",
+		"SJ01_TraceConserved",
+		"SJ02_PendingExcludesContinuation",
+		"SJ03_SoftThresholdNoDetach",
+		"SJ03_NonOkAwaitNoDetach",
+		"SJ04_DetachRequiresGuard",
+		"SJ04_YieldPathConserved",
+		"SJ05_ForeignIdentityInert",
+		"SJ06_PublicationSingular",
+		"SJ06_ContinuationSingular",
+		"SJ06_TerminalAbsorptionRequiresIdentity",
+		"SJ07_DeadlineNonExtension",
+		"SJ07_TruthfulDispositionSplit",
+		"SJ08_UnrelatedAuthorityConserved",
+		"SJ08_CompactionPreservesIdentityAndMode",
+		"SJ09_TerminalEnablesContinuation",
+		"SJ09_InterruptionEnablesContinuation",
+		"StepPreservesInvariant",
+		"TracesPreserveInvariant",
+	],
+	decisionControls: [
+		{
+			id: "BWA-DM01-IMPLICIT-YIELD",
+			file: "tools/formal-verification/verification/mutants/bwa02_m01.implicit_yield.dfy",
+			lemma: "SJ03_SoftThresholdNoDetach",
+			protectedProperty: "SJ03 — the soft wait threshold must not grant implicit detachment",
+		},
+		{
+			id: "BWA-DM02-NONOK-DETACH",
+			file: "tools/formal-verification/verification/mutants/bwa02_m02.nonok_detach.dfy",
+			lemma: "SJ03_NonOkAwaitNoDetach",
+			protectedProperty: "SJ03/SJ07 — a non-OK await must be a truthful unavailable disposition, not detachment/success",
+		},
+		{
+			id: "BWA-DM03-PREMATURE-CONTINUATION",
+			file: "tools/formal-verification/verification/mutants/bwa02_m03.premature_continuation.dfy",
+			lemma: "SJ02_PendingExcludesContinuation",
+			protectedProperty: "SJ02 — a pending admitted join must exclude continuation of that invocation",
+		},
+		{
+			id: "BWA-DM04-WRONG-IDENTITY",
+			file: "tools/formal-verification/verification/mutants/bwa02_m04.wrong_identity.dfy",
+			lemma: "SJ05_ForeignIdentityInert",
+			protectedProperty: "SJ05 — a wrong/stale identity must not settle the join",
+		},
+		{
+			id: "BWA-DM05-DEADLINE-RENEWAL",
+			file: "tools/formal-verification/verification/mutants/bwa02_m05.deadline_renewal.dfy",
+			lemma: "SJ07_DeadlineNonExtension",
+			protectedProperty: "SJ07 — no transition may extend the original execution deadline",
+		},
+		{
+			id: "BWA-DM06-CROSS-INVOCATION-SUPPRESSION",
+			file: "tools/formal-verification/verification/mutants/bwa02_m06.cross_invocation_suppression.dfy",
+			lemma: "SJ08_UnrelatedAuthorityConserved",
+			protectedProperty: "SJ08 — a transition must not disturb an unrelated invocation's authority",
+		},
+		{
+			id: "BWA-DM07-DOUBLE-PUBLICATION",
+			file: "tools/formal-verification/verification/mutants/bwa02_m07.double_publication.dfy",
+			lemma: "SJ06_PublicationSingular",
+			protectedProperty: "SJ06 — publication/resume authority must be singular",
+		},
+	],
+	expectedKeys: bwa02CorrespondenceCaseKeys,
 }
 
 /** Executable PRODUCTION-ADAPTER normalization mutation campaign (W7). */

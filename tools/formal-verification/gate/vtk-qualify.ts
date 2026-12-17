@@ -31,6 +31,7 @@ import {
 	COMPOSITION_COMPOSED_DECISION,
 	COMPOSITION_THEOREM_CONTRACTS,
 	CONSERVATION_DRIVER,
+	BWA_CORRESPONDENCE,
 	CORRESPONDENCE,
 	DOMAIN_DRIVER,
 	DOMAIN_EXPECTED_REJECTIONS,
@@ -4026,6 +4027,9 @@ function main(): number {
 		// part of qualification, never an optional extra, so no PASS receipt can be
 		// composed while it has not settled.
 		executables["correspondence"] = checkFormalCorrespondence(work)
+		// ACT-CLINEMM-VTK-BWA-02-C2 — the structured managed-command join
+		// correspondence. Mandatory in BOTH qualification modes; fail-closed.
+		executables["bwa_correspondence"] = checkFormalCorrespondence(work, BWA_CORRESPONDENCE)
 		// ACT-CLINEMM-VTK-07-C1 — the target-specific composition proof over the
 		// REGENERATED member models. It is part of qualification in BOTH modes.
 		//
