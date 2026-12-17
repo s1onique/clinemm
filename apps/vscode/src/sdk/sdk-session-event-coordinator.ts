@@ -1151,6 +1151,19 @@ interface DeferredCompletionBarrier {
 	readonly epoch: number
 	readonly deferredAt: number
 	readonly reason?: DeferredCompletionBarrierReason
+	// ACT-CLINEMM-VCC-03I-R: the held completion AUTHORITY TARGET — the exact
+	// accepted `completion_result` payload this barrier owns while the
+	// completion is deferred (TODC-01-C1-A1 §W4: an authorized deferred commit
+	// finalizes and publishes the exact payload the model submitted).
+	//
+	// The candidate's LIFETIME is the BARRIER's lifetime: it is carried by the
+	// identity-fenced marker `{sessionId, taskId, epoch}` that owns the held
+	// completion, so it cannot outlive that ownership (a marker cleared by an
+	// owner / task / epoch mismatch takes the candidate with it) and it survives
+	// the intervening continuation turn that the marker legitimately spans.
+	// Absent for the legitimate candidate-less barrier branches: the marker
+	// type is never forced to carry a candidate that never existed.
+	readonly completionAuthorityRow?: ClineMessage
 }
 
 /**
@@ -2331,7 +2344,7 @@ export class SdkSessionEventCoordinator {
 	 *   "update a message" channel (see below), so the event is used
 	 *   for LOGGING CONTEXT only.
 	 */
-	private promoteCompletionAuthorityMarker(event: CoreSessionEvent): void {
+	private promoteCompletionAuthorityMarker(event: CoreSessionEvent, heldCompletionAuthorityRow?: ClineMessage): void {
 		// ACT-CLINEMM-EAC-07-C1-CONTINUATION-02 (W1): THE COMMIT SEAM.
 		//
 		// This method is the single publication seam a SUCCESSFUL completion
@@ -2342,7 +2355,18 @@ export class SdkSessionEventCoordinator {
 		// identity. The record is written whether or not a presentation row is
 		// pending, because the COMMIT is the authority the record conserves.
 		this.recordCompletionAuthorityProvenance("committed")
-		const published = this.pendingCompletionAuthorityRow
+		// ACT-CLINEMM-VCC-03I-R: the promotion target of an AUTHORIZED deferred
+		// commit is the current turn's promotion target when the turn produced
+		// one, and otherwise the exact accepted candidate the releasing deferred
+		// barrier marker OWNED (the continue-across-a-continuation-turn case:
+		// the turn-scoped promotion target of the originating turn was released
+		// at the turn boundary, while the marker — which legitimately spans the
+		// continuation — still owns the held candidate). No candidate is ever
+		// synthesized here: both sources are authoritative references the
+		// coordinator itself recorded, and the caller supplies the marker's
+		// candidate ONLY from a marker that passed the identity checks and whose
+		// release this commit IS.
+		const published = this.pendingCompletionAuthorityRow ?? heldCompletionAuthorityRow
 		if (!published) {
 			// No completion row was published for this turn. Either the
 			// message-layer completion filter removed the row (the BCB
@@ -2552,7 +2576,45 @@ export class SdkSessionEventCoordinator {
 		if (previous && previous.ts !== row.ts) {
 			this.supersededCompletionAuthorityRows.push(previous)
 		}
+		// ACT-CLINEMM-VCC-03I-R: SUPERSESSION CONSERVATION FOR A HELD CANDIDATE.
+		//
+		// A held candidate lives on the deferred barrier marker (its lifetime is
+		// the barrier's). A NEWER authorized completion candidate retained for
+		// this turn is the incumbent SUPERSESSION authority: the marker's older
+		// candidate stops being the promotion target and becomes a superseded
+		// provisional row, exactly like a row displaced from
+		// `pendingCompletionAuthorityRow` (same `ts` is the SAME attempt being
+		// finalized in place — never a supersession). The marker keeps its
+		// identity; only the candidate ownership moves. This is why a fresh
+		// submission in a continuation turn wins and the older held row is
+		// demoted instead of both presenting as authoritative.
+		const barrier = this.deferredCompletionBarrier
+		if (barrier?.completionAuthorityRow && barrier.completionAuthorityRow.ts !== row.ts) {
+			this.supersededCompletionAuthorityRows.push(barrier.completionAuthorityRow)
+			this.deferredCompletionBarrier = this.withoutCompletionAuthorityRow(barrier)
+		}
 		this.pendingCompletionAuthorityRow = row
+	}
+
+	/**
+	 * ACT-CLINEMM-VCC-03I-R: the owner-association field a deferred barrier
+	 * marker carries when a completion candidate is being held by it.
+	 *
+	 * The CURRENT turn's promotion target is preferred; a candidate the LIVE
+	 * marker already owns is the fallback (a repeated hold of the SAME held
+	 * completion keeps its candidate across re-registrations). Returns an empty
+	 * object when there is no candidate, so a legitimate candidate-less barrier
+	 * branch never acquires one.
+	 */
+	private heldCompletionAuthorityRowField(fallback?: ClineMessage): { completionAuthorityRow?: ClineMessage } {
+		const row = this.pendingCompletionAuthorityRow ?? fallback
+		return row ? { completionAuthorityRow: row } : {}
+	}
+
+	/** The same barrier identity and reason, without the held candidate. */
+	private withoutCompletionAuthorityRow(barrier: DeferredCompletionBarrier): DeferredCompletionBarrier {
+		const { completionAuthorityRow: _released, ...identityOnly } = barrier
+		return identityOnly
 	}
 
 	/**
@@ -3835,6 +3897,10 @@ export class SdkSessionEventCoordinator {
 				taskId: this.options.getTask?.()?.taskId,
 				epoch: this.options.messageTranslatorState.getMinter().epoch,
 				deferredAt: Date.now(),
+				// ACT-CLINEMM-VCC-03I-R: the re-registered barrier KEEPS the held
+				// candidate it owns (same identity triple) — an Elm withhold must
+				// not destroy the only promotion target.
+				...this.heldCompletionAuthorityRowField(marker.completionAuthorityRow),
 			}
 			return
 		}
@@ -3867,6 +3933,9 @@ export class SdkSessionEventCoordinator {
 				taskId: this.options.getTask?.()?.taskId,
 				epoch: this.options.messageTranslatorState.getMinter().epoch,
 				deferredAt: Date.now(),
+				// ACT-CLINEMM-VCC-03I-R: the re-registered barrier KEEPS the held
+				// candidate it owns (same identity triple).
+				...this.heldCompletionAuthorityRowField(marker.completionAuthorityRow),
 			}
 			return
 		}
@@ -3971,9 +4040,16 @@ export class SdkSessionEventCoordinator {
 		// P1 repair: the old retraction-only design removed the marker
 		// and never restored it, so a deferred completion that later
 		// AUTHORIZEd ended up badge-less.
-		this.promoteCompletionAuthorityMarker({
-			type: "agent_turn_done",
-		} as unknown as CoreSessionEvent)
+		this.promoteCompletionAuthorityMarker(
+			{
+				type: "agent_turn_done",
+			} as unknown as CoreSessionEvent,
+			// ACT-CLINEMM-VCC-03I-R: this deferred commit IS the release of the
+			// barrier that passed the identity checks above, so the exact
+			// accepted candidate IT owns is the promotion target when the
+			// current turn produced none (the continuation-turn case).
+			marker.completionAuthorityRow,
+		)
 		// ACT-CLINEMM-COMPLETION-AUTHORITY-EFFECT-DISCRIMINATOR01:
 		// mirror the Site-B C10 capture (line ~1872) so the deferred
 		// reevaluation path emits the factual `task_completion_committed`
@@ -6344,6 +6420,17 @@ export class SdkSessionEventCoordinator {
 									epoch: _bcbCurrentEpoch,
 									deferredAt: Date.now(),
 									...(preservedReason ? { reason: preservedReason } : {}),
+									// ACT-CLINEMM-VCC-03I-R: THE HOLD BOUNDARY OWNS THE
+									// PROMOTION TARGET. The held completion's exact accepted
+									// payload is associated with the identity-fenced barrier
+									// that defers it, so its lifetime is the barrier's
+									// lifetime: it survives the continuation turn the marker
+									// legitimately spans and is discarded with the marker.
+									// A previous marker's candidate is inherited ONLY when its
+									// identity triple matches this obligation.
+									...this.heldCompletionAuthorityRowField(
+										_bcbSameIdentity ? _bcbPreviousMarker.completionAuthorityRow : undefined,
+									),
 								}
 
 								// ACT-CLINEMM-BCB-CAUSAL-FLIGHT-RECORDER01:
@@ -6874,6 +6961,13 @@ export class SdkSessionEventCoordinator {
 										taskId: this.options.getTask?.()?.taskId,
 										epoch: this.options.messageTranslatorState.getMinter().epoch,
 										deferredAt: Date.now(),
+										// ACT-CLINEMM-VCC-03I-R: the held completion's exact
+										// accepted payload is owned by the barrier that
+										// defers it (same identity triple; inherited only
+										// when the previous marker matches).
+										...this.heldCompletionAuthorityRowField(
+											this.deferredCompletionBarrier?.completionAuthorityRow,
+										),
 									}
 									// ACT-CLINEMM-P0-C9-C10-STATECHART-CAUSAL-REPAIR01-CORRECTION01
 									// (C9C10CDAP01): the completion commit was NOT
@@ -6949,6 +7043,12 @@ export class SdkSessionEventCoordinator {
 										taskId: this.options.getTask?.()?.taskId,
 										epoch: this.options.messageTranslatorState.getMinter().epoch,
 										deferredAt: Date.now(),
+										// ACT-CLINEMM-VCC-03I-R: the held completion's exact
+										// accepted payload is owned by the barrier that
+										// defers it.
+										...this.heldCompletionAuthorityRowField(
+											this.deferredCompletionBarrier?.completionAuthorityRow,
+										),
 									}
 									return
 								}
@@ -6962,6 +7062,12 @@ export class SdkSessionEventCoordinator {
 										taskId: this.options.getTask?.()?.taskId,
 										epoch: this.options.messageTranslatorState.getMinter().epoch,
 										deferredAt: Date.now(),
+										// ACT-CLINEMM-VCC-03I-R: the held completion's exact
+										// accepted payload is owned by the barrier that
+										// defers it.
+										...this.heldCompletionAuthorityRowField(
+											this.deferredCompletionBarrier?.completionAuthorityRow,
+										),
 									}
 									return
 								}
