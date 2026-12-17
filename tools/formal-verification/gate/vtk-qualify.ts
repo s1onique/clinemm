@@ -2963,6 +2963,8 @@ export function runCompositionChallenges(
 		}),
 	)
 
+	const executed = new Set(out.map((c) => c.id))
+	const declared = COMPOSITION_CHALLENGES.map((c) => c.id)
 	const missingDeclared = declared.filter((id) => !executed.has(id))
 	if (missingDeclared.length > 0) {
 		throw new GateFailure(
