@@ -166,12 +166,45 @@ New bridge:
   Observe = genuine productive round resolving the episode).
 - Evidence: `w1-c08-run1/c08.log` (EXIT=0; `Tests 1 passed (1)`).
 
+## W5 — C07 containment reconciliation (EXECUTED, GREEN)
+
+New bridge:
+`apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c07.containment-reconciliation.bridge.test.ts`
+
+- Drives the REAL containment authority of `BackgroundNotifyCoordinator`
+  (`recordTerminalReceiptFromLifecycle` for `command_job_containment_failed`
+  and `command_job_containment_reconciled` -> `resolveContainmentRequirement`,
+  `terminalDispositionFor`, the real held predicate
+  `unconsumedTerminalCountForOwner`, and `consumeTerminalReceipt`).
+  Row: `step|pending=<0|1>|held=<n>|settlements=<n>`.
+- `SCN_C07_CONTAINMENT_RECONCILIATION` (10 steps), model == prod EXACT:
+  `0/0/0, 0/1/0, 1/1/0, 1/1/0, 1/1/0, 1/1/0, 1/1/0, 0/1/0, 0/0/1, 0/0/1`
+  (`pending/held/settlements`).
+  - s2: `command_job_containment_failed` retains the job-specific
+    `containment_failed` disposition with the ORIGINAL owner + PGID 5.
+  - s3: FOREIGN owner session -> `owner_mismatch` (non-mutating).
+  - s4: evidence naming NO PGID -> `insufficient_evidence` (fail closed).
+  - s5: different PGID -> `stale_evidence` (non-mutating).
+  - s6: observation attempt answers the typed `observation_unavailable`
+    ground; obligation stays HELD (debt conserved, no fabricated settlement).
+  - s7: ORIGINAL owner + ORIGINAL PGID -> `resolved`; disposition retired;
+    observation obligation NOT touched (held still 1).
+  - s8: `gone` terminal fact (`command_job_terminal_committed`) backs the same
+    obligation and `consumeTerminalReceipt` settles it: ONE settlement.
+  - s9: repeated reconciliation -> `no_matching_requirement` (idempotent).
+- Declared mapping of model events to production microsteps is in the file
+  header (`RecordReceipt(10)` is realized by the retained containment
+  disposition because production never issues a receipt for a
+  `containment_failed` job; model evidence PGID 0 is production ABSENT pgid).
+- Evidence: `w1-c07-run1/c07.log` (EXIT=0; `Tests 1 passed (1)`) and
+  `w1-c07-run1/model-rows.txt` (10 raw model rows).
+
 ## Mandatory gates on committed subject `5bc14ea76`
 
 | Gate | Command | Result |
 | --- | --- | --- |
-| Q12 repository hygiene | `bun run verify:repository-hygiene` | exit 0 — PASS 18785 tracked paths, 0 ephemeral root fixtures |
-| Q11 extension typecheck | `cd apps/vscode && bun run check-types` | exit 0 (see correction below) |
+| Q12 repository hygiene | `bun run verify:repository-hygiene` | exit 0 — PASS 18792 tracked paths, 0 ephemeral root fixtures (W5 subject) |
+| Q11 extension typecheck | `cd apps/vscode && bun run check-types` | exit 0 on the W5 subject (0 `error TS`, see correction below) |
 
 Correction: on the `7cea001` code commit, `check-types` actually returned exit 2
 with `TS6059` errors (the C01 bridge imports `sdk/packages/core`, outside
@@ -194,7 +227,8 @@ were invoked with that directory prepended. No repo script was changed for this.
 | C06, C10 | **Not executed.** |
 | C04 | **Conserved from C3 (historical)** — stale receipt and correct evidence/target mismatch mapping NOT added. |
 | C05 | **Conserved from C3 (historical)** — bounded eviction scenario NOT extended. |
-| C07, C11, C12 | **Not executed.** |
+| C07 | **Executed (GREEN)** — see W5 above. |
+| C11, C12 | **Not executed.** |
 | C13, C14 | **Not executed** (no ablation; including-config typecheck only proven by repo check-types exit 0 / explicit vitest include). |
 
 Bounded P1 fixes from the ACT (wrong-evidence mapping, `admitSettlement`

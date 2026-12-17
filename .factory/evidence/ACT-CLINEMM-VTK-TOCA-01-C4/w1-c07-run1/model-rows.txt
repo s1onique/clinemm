@@ -1,0 +1,10 @@
+SCN_C07_CONTAINMENT_RECONCILIATION|s0|pending=0|held=0|settlements=0
+SCN_C07_CONTAINMENT_RECONCILIATION|s1|pending=0|held=1|settlements=0
+SCN_C07_CONTAINMENT_RECONCILIATION|s2|pending=1|held=1|settlements=0
+SCN_C07_CONTAINMENT_RECONCILIATION|s3|pending=1|held=1|settlements=0
+SCN_C07_CONTAINMENT_RECONCILIATION|s4|pending=1|held=1|settlements=0
+SCN_C07_CONTAINMENT_RECONCILIATION|s5|pending=1|held=1|settlements=0
+SCN_C07_CONTAINMENT_RECONCILIATION|s6|pending=1|held=1|settlements=0
+SCN_C07_CONTAINMENT_RECONCILIATION|s7|pending=0|held=1|settlements=0
+SCN_C07_CONTAINMENT_RECONCILIATION|s8|pending=0|held=0|settlements=1
+SCN_C07_CONTAINMENT_RECONCILIATION|s9|pending=0|held=0|settlements=1

@@ -27,6 +27,16 @@ Disposition: **D2 (partial)**. New evidence root:
   model/prod rows for `SCN_C08_RECOVERY_ALLOWANCE`: 2/4 bounds, episode
   exhaustion, non-qualifying rounds do not renew, genuine progress renews the
   episode only while conserving the run ceiling).
+- `w1-c07-run1/c07.log` — raw vitest output of the C07 containment-
+  reconciliation paired witness (EXIT=0, `Tests 1 passed (1)`, identical
+  `SCN_C07_CONTAINMENT_RECONCILIATION` model/prod rows: foreign/stale/
+  insufficient reconciliation rejected, observation debt conserved,
+  authoritative (owner, original PGID) reconciliation resolves, later
+  legitimate discharge settles exactly once, repeated reconciliation is
+  idempotent).
+- `w1-c07-run1/model-rows.txt` — the 10 raw model-driver rows
+  `s0..s9|pending=..|held=..|settlements=..` printed by the compiled Dafny
+  driver on the byte-conserved model.
 - `SHA-256SUMS` — SHA-256 of the above files (manifest included; SHA-256SUMS
   itself is the sum list and excluded by construction).
 
