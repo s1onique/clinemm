@@ -35,6 +35,7 @@ export default {
 			"src/sdk/__tests__/vtk-toca-correspondence.c4.c06.observation-pressure.bridge.test.ts",
 			"src/sdk/__tests__/vtk-toca-correspondence.c4.c10.composed-trace.bridge.test.ts",
 			"src/sdk/__tests__/vtk-toca-correspondence.c4.c11.canonical-ownership.bridge.test.ts",
+			"src/sdk/__tests__/vtk-toca-correspondence.c4.c12.no-autonomous-restoration.bridge.test.ts",
 		],
 		exclude: [],
 		testTimeout: 120_000,

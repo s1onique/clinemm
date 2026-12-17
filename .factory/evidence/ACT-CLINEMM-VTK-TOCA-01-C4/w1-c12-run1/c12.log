@@ -1,0 +1,19 @@
+(node:18986) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.toca-correspondence.ts:19:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:19035) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/vtk-toca-correspondence.c4.c12.no-autonomous-restoration.bridge.test.ts (1 test) 1988ms
+     ✓ SCN_C12_NO_AUTONOMOUS_RESTORATION — unbacked obligation never settles autonomously; only the real correlated producer enables settlement  1987ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  21:04:41
+   Duration  6.72s (transform 3.17s, setup 4.43s, import 107ms, tests 1.99s, environment 0ms)
+

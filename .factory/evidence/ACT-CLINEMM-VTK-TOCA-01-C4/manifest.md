@@ -58,6 +58,15 @@ Disposition: **D2 (partial)**. New evidence root:
   owner settles, unowned record refused).
 - `w1-c11-run1/model-rows.txt` — the 9 raw model-driver rows
   `s0..s8|own10=..|own11=..|held=..|sett=..`.
+- `w1-c12-run1/c12.log` — raw vitest output of the C12 no-autonomous-evidence-
+  restoration paired witness (EXIT=0, `Tests 1 passed (1)`, identical
+  `SCN_C12_NO_AUTONOMOUS_RESTORATION` model/prod rows: unbacked obligation
+  answers truthful `not_present` with no fabricated receipt / no settlement /
+  no progress revision; repeated attempts unchanged; the REAL correlated
+  producer (`command_job_terminal_committed` receipt) is what enables
+  settlement).
+- `w1-c12-run1/model-rows.txt` — the 9 raw model-driver rows
+  `s0..s8|held=..|receipts=..|secondary=..|disp=..|sett=..`.
 - `SHA-256SUMS` — SHA-256 of the above files (manifest included; SHA-256SUMS
   itself is the sum list and excluded by construction).
 

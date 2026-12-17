@@ -304,6 +304,32 @@ New bridge:
 - Evidence: `w1-c11-run1/c11.log` (EXIT=0; `Tests 1 passed (1)`) and
   `w1-c11-run1/model-rows.txt`.
 
+## W9 — C12 no autonomous evidence restoration producer (EXECUTED, GREEN)
+
+New bridge:
+`apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c12.no-autonomous-restoration.bridge.test.ts`
+
+- Drives the REAL observation/evidence paths of `BackgroundNotifyCoordinator`:
+  unbacked obligation (`recordNonNotifyTerminalObservation`),
+  `consumeTerminalReceipt` (truthful `not_present` when no terminal fact
+  exists), the REAL correlated producer
+  `recordTerminalReceiptFromLifecycle` (`command_job_terminal_committed`), and
+  the real diagnostics (`diagnosticTerminalReceiptCount`,
+  `diagnosticCapacityDroppedReceiptCount`,
+  `diagnosticTerminalDispositionCount`,
+  `observationCapacityProgressRevision`).
+  Row: `step|held=<n>|receipts=<n>|secondary=<n>|disp=<n>|sett=<n>`.
+- `SCN_C12_NO_AUTONOMOUS_RESTORATION` (9 steps), model == prod EXACT:
+  `0/0/0/0/0, 0/0/0/0/0, 1/0/0/0/0, 1/0/0/0/0, 1/0/0/0/0, 2/1/0/0/0,
+  1/0/0/0/1, 1/1/0/0/1, 0/0/0/0/2` (`held/receipts/secondary/disp/sett`).
+  - s2: job 10 registered with NO terminal fact (no backing).
+  - s3/s4: repeated observation attempts answer truthful `not_present`, fabricate
+    NO receipt, do NOT settle, and do NOT advance the capacity progress revision.
+  - s5/s6: job 11 backed by the REAL correlated producer settles once.
+  - s7/s8: the same real producer backs job 10, which then settles.
+- Evidence: `w1-c12-run1/c12.log` (EXIT=0; `Tests 1 passed (1)`) and
+  `w1-c12-run1/model-rows.txt`.
+
 ## Mandatory gates on committed subject `5bc14ea76`
 
 | Gate | Command | Result |
@@ -335,7 +361,7 @@ were invoked with that directory prepended. No repo script was changed for this.
 | C05 | **Conserved from C3 (historical)** — bounded eviction scenario NOT extended. |
 | C07 | **Executed (GREEN)** — see W5 above. |
 | C11 | **Executed (GREEN)** — see W8 above. |
-| C12 | **Not executed.** |
+| C12 | **Executed (GREEN)** — see W9 above. |
 | C13, C14 | **Not executed** (no ablation; including-config typecheck only proven by repo check-types exit 0 / explicit vitest include). |
 
 Bounded P1 fixes from the ACT (wrong-evidence mapping, `admitSettlement`

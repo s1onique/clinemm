@@ -1,0 +1,9 @@
+SCN_C12_NO_AUTONOMOUS_RESTORATION|s0|held=0|receipts=0|secondary=0|disp=0|sett=0
+SCN_C12_NO_AUTONOMOUS_RESTORATION|s1|held=0|receipts=0|secondary=0|disp=0|sett=0
+SCN_C12_NO_AUTONOMOUS_RESTORATION|s2|held=1|receipts=0|secondary=0|disp=0|sett=0
+SCN_C12_NO_AUTONOMOUS_RESTORATION|s3|held=1|receipts=0|secondary=0|disp=0|sett=0
+SCN_C12_NO_AUTONOMOUS_RESTORATION|s4|held=1|receipts=0|secondary=0|disp=0|sett=0
+SCN_C12_NO_AUTONOMOUS_RESTORATION|s5|held=2|receipts=1|secondary=0|disp=0|sett=0
+SCN_C12_NO_AUTONOMOUS_RESTORATION|s6|held=1|receipts=0|secondary=0|disp=0|sett=1
+SCN_C12_NO_AUTONOMOUS_RESTORATION|s7|held=1|receipts=1|secondary=0|disp=0|sett=1
+SCN_C12_NO_AUTONOMOUS_RESTORATION|s8|held=0|receipts=0|secondary=0|disp=0|sett=2
