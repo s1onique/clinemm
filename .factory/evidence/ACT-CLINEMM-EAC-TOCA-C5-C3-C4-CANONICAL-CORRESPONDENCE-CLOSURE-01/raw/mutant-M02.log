@@ -1,0 +1,47 @@
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-aO942N/toca-handoff-mutants-e5df8d15231dbde29f426c795dbd81a7-owSok9/mutant-M02.dfy(372,0): Error: a postcondition could not be proved on this return path
+    |
+372 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-aO942N/toca-handoff-mutants-e5df8d15231dbde29f426c795dbd81a7-owSok9/mutant-M02.dfy(371,27): Related location: this is the postcondition that could not be proved
+    |
+371 |   ensures DeliveredHook(c) == c.configured
+    |                            ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-aO942N/toca-handoff-mutants-e5df8d15231dbde29f426c795dbd81a7-owSok9/mutant-M02.dfy(915,2): Error: assertion might not hold
+    |
+915 |   assert 7 in CommitStep(s1, hSucc).settled;
+    |   ^^^^^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-aO942N/toca-handoff-mutants-e5df8d15231dbde29f426c795dbd81a7-owSok9/mutant-M02.dfy(934,0): Error: a postcondition could not be proved on this return path
+    |
+934 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-aO942N/toca-handoff-mutants-e5df8d15231dbde29f426c795dbd81a7-owSok9/mutant-M02.dfy(921,10): Related location: this is the postcondition that could not be proved
+    |
+921 |   ensures exists o: Owner, f: Owner ::
+    |           ^^^^^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-aO942N/toca-handoff-mutants-e5df8d15231dbde29f426c795dbd81a7-owSok9/mutant-M02.dfy(942,25): Error: assertion might not hold
+    |
+942 |   assert s2.publications == 1 && s2.phase == PhaseCompleted;
+    |                          ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-aO942N/toca-handoff-mutants-e5df8d15231dbde29f426c795dbd81a7-owSok9/mutant-M02.dfy(942,42): Error: assertion might not hold
+    |
+942 |   assert s2.publications == 1 && s2.phase == PhaseCompleted;
+    |                                           ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-aO942N/toca-handoff-mutants-e5df8d15231dbde29f426c795dbd81a7-owSok9/mutant-M02.dfy(974,11): Error: assertion might not hold
+    |
+974 |   assert 7 in s1.settled && 8 in s1.owed;
+    |            ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-aO942N/toca-handoff-mutants-e5df8d15231dbde29f426c795dbd81a7-owSok9/mutant-M02.dfy(1191,2): Error: assertion might not hold
+     |
+1191 |   assert 7 in s2.settled;
+     |   ^^^^^^
+
+
+Dafny program verifier finished with 118 verified, 7 errors

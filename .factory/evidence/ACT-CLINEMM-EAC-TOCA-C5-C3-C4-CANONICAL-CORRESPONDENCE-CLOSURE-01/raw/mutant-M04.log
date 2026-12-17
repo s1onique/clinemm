@@ -1,0 +1,22 @@
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-aO942N/toca-handoff-mutants-e5df8d15231dbde29f426c795dbd81a7-owSok9/mutant-M04.dfy(537,0): Error: a postcondition could not be proved on this return path
+    |
+537 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-aO942N/toca-handoff-mutants-e5df8d15231dbde29f426c795dbd81a7-owSok9/mutant-M04.dfy(536,34): Related location: this is the postcondition that could not be proved
+    |
+536 |   ensures EvictOldestStep(s).owed == s.owed
+    |                                   ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-aO942N/toca-handoff-mutants-e5df8d15231dbde29f426c795dbd81a7-owSok9/mutant-M04.dfy(545,0): Error: a postcondition could not be proved on this return path
+    |
+545 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-aO942N/toca-handoff-mutants-e5df8d15231dbde29f426c795dbd81a7-owSok9/mutant-M04.dfy(543,14): Related location: this is the postcondition that could not be proved
+    |
+543 |   ensures job in EvictOldestStep(s).owed
+    |               ^^
+
+
+Dafny program verifier finished with 121 verified, 2 errors

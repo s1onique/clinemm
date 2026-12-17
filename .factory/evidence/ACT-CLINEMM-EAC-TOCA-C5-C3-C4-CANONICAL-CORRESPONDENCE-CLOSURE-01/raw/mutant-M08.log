@@ -1,0 +1,52 @@
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-aO942N/toca-handoff-mutants-e5df8d15231dbde29f426c795dbd81a7-owSok9/mutant-M08.dfy(833,0): Error: a postcondition could not be proved on this return path
+    |
+833 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-aO942N/toca-handoff-mutants-e5df8d15231dbde29f426c795dbd81a7-owSok9/mutant-M08.dfy(832,46): Related location: this is the postcondition that could not be proved
+    |
+832 |   ensures PublishStep(s, ep, id).publications <= 1
+    |                                               ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-aO942N/toca-handoff-mutants-e5df8d15231dbde29f426c795dbd81a7-owSok9/mutant-M08.dfy(857,0): Error: a postcondition could not be proved on this return path
+    |
+857 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-aO942N/toca-handoff-mutants-e5df8d15231dbde29f426c795dbd81a7-owSok9/mutant-M08.dfy(856,67): Related location: this is the postcondition that could not be proved
+    |
+856 |   ensures PublishStep(PublishStep(s, ep, id), ep, id).publications == PublishStep(s, ep, id).publications
+    |                                                                    ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-aO942N/toca-handoff-mutants-e5df8d15231dbde29f426c795dbd81a7-owSok9/mutant-M08.dfy(933,0): Error: a postcondition could not be proved on this return path
+    |
+933 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-aO942N/toca-handoff-mutants-e5df8d15231dbde29f426c795dbd81a7-owSok9/mutant-M08.dfy(920,10): Related location: this is the postcondition that could not be proved
+    |
+920 |   ensures exists o: Owner, f: Owner ::
+    |           ^^^^^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-aO942N/toca-handoff-mutants-e5df8d15231dbde29f426c795dbd81a7-owSok9/mutant-M08.dfy(1214,2): Error: assertion might not hold
+     |
+1214 |   assert PublishStep(s1, 0, 6).publications == 1;
+     |   ^^^^^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-aO942N/toca-handoff-mutants-e5df8d15231dbde29f426c795dbd81a7-owSok9/mutant-M08.dfy(1296,31): Error: a postcondition could not be proved on this return path
+     |
+1296 |   } else if s.publications > 0 {
+     |                                ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-aO942N/toca-handoff-mutants-e5df8d15231dbde29f426c795dbd81a7-owSok9/mutant-M08.dfy(1291,29): Related location: this is the postcondition that could not be proved
+     |
+1291 |   ensures PublicationsBounded(PublishStep(s, ep, id))
+     |                              ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-aO942N/toca-handoff-mutants-e5df8d15231dbde29f426c795dbd81a7-owSok9/mutant-M08.dfy(346,17): Related location: this proposition could not be proved
+    |
+346 |   s.publications <= 1
+    |                  ^^
+
+
+Dafny program verifier finished with 118 verified, 5 errors

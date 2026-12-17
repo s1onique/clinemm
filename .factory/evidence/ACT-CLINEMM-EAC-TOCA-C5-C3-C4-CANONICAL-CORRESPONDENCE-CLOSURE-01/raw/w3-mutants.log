@@ -1,0 +1,20 @@
+GATE=tools/formal-verification/verification/vtk_toca.committed-handoff.mutants.ts
+INVOCATION_NONCE=e5df8d15231dbde29f426c795dbd81a7
+EVIDENCE_DIR=/tmp/toca-mut3
+MODEL_SHA256=36a1f97b3dcf75e57ba2a47492124fdc2902e8f145571f647db4c26ba03ad147
+GATE_SHA256=c2a18649570e7b9108b659556d0e474813d4ca577f8ab92dff0ba643aed4776c
+POSITIVE_CONTROL kind=verified
+POSITIVE_CONTROL_VERIFIED=123
+MUTANT M01 KILLED (proof_failed, 7 error(s)): host forwarding stage always drops the configured identity (L01 violation)
+MUTANT M02 KILLED (proof_failed, 7 error(s)): builder forwarding stage replaces the configured identity (L01 violation)
+MUTANT M03 KILLED (proof_failed, 2 error(s)): an error payload authenticates and discharges (L03/L08 violation)
+MUTANT M04 KILLED (proof_failed, 2 error(s)): eviction erases owed obligations instead of conserving them (L02 violation)
+MUTANT M05 KILLED (proof_failed, 3 error(s)): stale predecessor run authority can govern the successor (L04 violation)
+MUTANT M06 KILLED (proof_failed, 3 error(s)): ordinary pause erases the exhaustion reason (L05 violation)
+MUTANT M07 KILLED (proof_failed, 2 error(s)): redundant registration replenishes the autonomous recovery budget (L06) 
+MUTANT M08 KILLED (proof_failed, 5 error(s)): duplicate publication while already published (L07 violation)
+GATE_CONTROL G01_OMITTED_TARGET_OR_THEOREM=DETECTED :: a receipt with one required row REMOVED is rejected at TOCA_HANDOFF_REQUIRED_ROW_ROSTER (and the unmutated receipt is accepted)
+GATE_CONTROL G02_STALE_SOURCE_MODEL_RECEIPT=DETECTED :: a receipt bound to a different model sha is rejected
+GATE_CONTROL G03_MISSING_CASE_OR_EMPTY_VERIFICATION=DETECTED :: 0 verified is classified unrecognized_output and a receipt missing a required marker is rejected
+GATE_CONTROL G04_WEAKENED_CONTRACT_OR_FAILING_PRODUCER=DETECTED :: a nonzero-exit producer is rejected despite a PASS string, and a receipt with a stale bridge digest is rejected
+RESULT=PASS

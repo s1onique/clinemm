@@ -1,0 +1,5 @@
+VTK_CANONICAL_QUALIFICATION=FAIL
+FAILURE=TOCA_HANDOFF_EXTERNAL_GATE_EXECUTION: gate 'correspondence' exited 1; a child PASS string cannot override a failed exit: on-seam case establishes this row[0m
+[0m[31mFAILURE=REQUIRED_ROW_NOT_ESTABLISHED: R01 — NOT_EXECUTED_IN_THIS_BRIDGE: no production-seam case establishes this row[0m
+[0m[31mFAILURE=REQUIRED_ROW_NOT_ESTABLISHED: R04 — NOT_EXECUTED_IN_THIS_BRIDGE: no production-seam case establishes this row[0m
+

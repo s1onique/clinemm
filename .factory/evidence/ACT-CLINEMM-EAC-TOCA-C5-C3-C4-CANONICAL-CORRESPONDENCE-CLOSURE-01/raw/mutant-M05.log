@@ -1,0 +1,32 @@
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-aO942N/toca-handoff-mutants-e5df8d15231dbde29f426c795dbd81a7-owSok9/mutant-M05.dfy(613,0): Error: a postcondition could not be proved on this return path
+    |
+613 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-aO942N/toca-handoff-mutants-e5df8d15231dbde29f426c795dbd81a7-owSok9/mutant-M05.dfy(612,27): Related location: this is the postcondition that could not be proved
+    |
+612 |   ensures CommitStep(s, h) == s
+    |                            ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-aO942N/toca-handoff-mutants-e5df8d15231dbde29f426c795dbd81a7-owSok9/mutant-M05.dfy(914,2): Error: assertion might not hold
+    |
+914 |   assert CommitStep(s1, hStale) == s1;
+    |   ^^^^^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-aO942N/toca-handoff-mutants-e5df8d15231dbde29f426c795dbd81a7-owSok9/mutant-M05.dfy(1249,49): Error: a postcondition could not be proved on this return path
+     |
+1249 |   } else if h.owner != s.owner || h.run != s.run {
+     |                                                  ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-aO942N/toca-handoff-mutants-e5df8d15231dbde29f426c795dbd81a7-owSok9/mutant-M05.dfy(1246,24): Related location: this is the postcondition that could not be proved
+     |
+1246 |   ensures PendingBounded(CommitStep(s, h))
+     |                         ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-aO942N/toca-handoff-mutants-e5df8d15231dbde29f426c795dbd81a7-owSok9/mutant-M05.dfy(337,14): Related location: this proposition could not be proved
+    |
+337 |   |s.pending| <= MAX_DEFERRED_INVOCATIONS
+    |               ^^
+
+
+Dafny program verifier finished with 120 verified, 3 errors

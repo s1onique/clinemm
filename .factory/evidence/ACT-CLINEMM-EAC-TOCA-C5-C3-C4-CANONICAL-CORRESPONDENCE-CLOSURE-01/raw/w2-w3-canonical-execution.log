@@ -1,0 +1,12 @@
+VTK-TOCA committed-handoff qualification  mode=qualify  target=toca.committed-handoff-settlement
+  run dir: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-6arc9y/vtk-toca-handoff-run-VZh027
+  PASS  [TOCA_HANDOFF_MODEL_IDENTITY] sha256=36a1f97b3dcf75e57ba2a47492124fdc2902e8f145571f647db4c26ba03ad147
+  PASS  [TOCA_HANDOFF_PROOF_AUDIT] static no-bypass scan clean
+  PASS  [TOCA_HANDOFF_PROOF_AUDIT] dafny audit clean
+  PASS  [TOCA_HANDOFF_PROOF_VERIFICATION] verified=123 (budget 120s)
+  PASS  [TOCA_HANDOFF_EXTERNAL_GATE] formal-verify executed fresh exit=0 receipt=e2ce5a52c6efc1a6
+
+  FAIL  TOCA_HANDOFF_EXTERNAL_GATE_EXECUTION: gate 'correspondence' exited 1; a child PASS string cannot override a failed exit: on-seam case establishes this row[0m
+[0m[31mFAILURE=REQUIRED_ROW_NOT_ESTABLISHED: R01 — NOT_EXECUTED_IN_THIS_BRIDGE: no production-seam case establishes this row[0m
+[0m[31mFAILURE=REQUIRED_ROW_NOT_ESTABLISHED: R04 — NOT_EXECUTED_IN_THIS_BRIDGE: no production-seam case establishes this row[0m
+

@@ -293,7 +293,7 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
 		else process.env.CLINEMM_EXPERIMENTAL_SANDBOX = originalSandbox
 	})
 
-	async function composeFixture(model: ScriptedModel): Promise<ComposedFixture> {
+	async function composeFixture(model: ScriptedModel, options?: { autoCommit?: boolean }): Promise<ComposedFixture> {
 		const minter = new MessageIdMinter()
 		const tracker = new TurnStateTracker(minter)
 		const translatorState = new MessageTranslatorState(minter)
@@ -337,7 +337,9 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
 					(part) => part.type === "tool-result" && part.toolCallId === handoff.toolCallId,
 				),
 			)
-			notify.commitDeferredCanonicalObservations(handoff)
+			if (options?.autoCommit !== false) {
+				notify.commitDeferredCanonicalObservations(handoff)
+			}
 		}
 
 		const host = new LocalRuntimeHost({
@@ -744,6 +746,103 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
 		await f.events.reevaluateDeferredCompletionBarrier()
 		await drainContinuationTrigger()
 		expect(f.completionCommits()).toBe(1)
+	})
+
+	it("C08-C12: negative handoff authentication — wrong tool/error/foreign payload cannot discharge J; a re-observed valid commit settles J exactly once", async () => {
+		const model = new ScriptedModel()
+		const f = await composeFixture(model, { autoCommit: false })
+		fixture = f
+
+		// Real owned terminal J + retained obligation; unrelated foreign K.
+		const started = await f.manager.start(
+			{
+				command: "printf 'c5c3c1-negative\\n'",
+				cwd: workdir,
+				waitBudgetMs: 5_000,
+				executionDeadlineMs: 10_000,
+			},
+			{ sessionId: SESSION_ID } as never,
+		)
+		f.translatorState.recordLaunchedBackgroundJob(started.jobId)
+		await started.terminalPromise
+		const status = await f.manager.status({ jobId: started.jobId, waitMs: 0 })
+		if (!status.ok) throw new Error("fixture requires a readable terminal snapshot")
+		expect(
+			f.notify.recordNonNotifyTerminalObservation({
+				jobId: started.jobId,
+				sessionId: SESSION_ID,
+				taskId: TASK_ID,
+			}).kind,
+		).toBe("recorded")
+		expect(
+			recordTerminalReceiptFromLifecycle(f.notify, {
+				event: "command_job_terminal_committed",
+				jobId: started.jobId,
+				ownerSessionId: SESSION_ID,
+				ownerTaskId: TASK_ID,
+				jobState: status.snapshot.state,
+				exitCode: status.snapshot.exitCode,
+			}).kind,
+		).toBe("recorded")
+		expect(
+			f.notify.recordNonNotifyTerminalObservation({
+				jobId: FOREIGN_JOB_ID,
+				sessionId: FOREIGN_SESSION_ID,
+				taskId: FOREIGN_TASK_ID,
+			}).kind,
+		).toBe("recorded")
+		expect(f.ownedOutstanding()).toEqual([started.jobId])
+
+		const commit = (handoff: CommitHandoff): number => f.notify.commitDeferredCanonicalObservations(handoff)
+
+		// C08: wrong toolName is rejected by the REAL authority; J is not discharged.
+		f.armCommandStatus(started.jobId, "call-c5c3c1-neg-1", 0)
+		await f.host.runTurn({ sessionId: SESSION_ID, prompt: "observe 1" })
+		expect(f.observedHandoffs).toHaveLength(1)
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(1)
+		expect(commit({ ...f.observedHandoffs[0]!, toolName: "run_commands" })).toBe(0)
+		expect(f.ownedOutstanding()).toEqual([started.jobId])
+
+		// C09: isError payload is rejected; J is not discharged.
+		f.armCommandStatus(started.jobId, "call-c5c3c1-neg-2", 2)
+		await f.host.runTurn({ sessionId: SESSION_ID, prompt: "observe 2" })
+		expect(f.observedHandoffs).toHaveLength(2)
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(1)
+		expect(commit({ ...f.observedHandoffs[1]!, isError: true })).toBe(0)
+		expect(f.ownedOutstanding()).toEqual([started.jobId])
+
+		// C10: a payload carrying a FOREIGN/other job identity is rejected.
+		f.armCommandStatus(started.jobId, "call-c5c3c1-neg-3", 4)
+		await f.host.runTurn({ sessionId: SESSION_ID, prompt: "observe 3" })
+		expect(f.observedHandoffs).toHaveLength(3)
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(1)
+		const h3 = f.observedHandoffs[2]!
+		const records3 = (Array.isArray(h3.output) ? h3.output : [h3.output]) as Array<Record<string, unknown>>
+		expect(commit({ ...h3, output: [{ ...records3[0], jobId: FOREIGN_JOB_ID }] })).toBe(0)
+		expect(f.ownedOutstanding()).toEqual([started.jobId])
+		expect(f.notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID)).toEqual([
+			FOREIGN_JOB_ID,
+		])
+
+		// C11: re-observation registers, and the valid committed payload settles J ONCE.
+		f.armCommandStatus(started.jobId, "call-c5c3c1-neg-4", 6)
+		await f.host.runTurn({ sessionId: SESSION_ID, prompt: "observe 4" })
+		expect(f.observedHandoffs).toHaveLength(4)
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(1)
+		const valid = f.observedHandoffs[3]!
+		expect(valid.toolName).toBe("command_status")
+		expect(valid.isError).toBe(false)
+		expect(commit(valid)).toBe(1)
+		expect(f.ownedOutstanding()).toEqual([])
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(0)
+
+		// C12: a duplicate commit of the same identity cannot discharge twice.
+		expect(commit(valid)).toBe(0)
+		expect(f.ownedOutstanding()).toEqual([])
+		// The unrelated foreign obligation is conserved (never discharged by this owner).
+		expect(f.notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID)).toEqual([
+			FOREIGN_JOB_ID,
+		])
 	})
 })
 
