@@ -1,0 +1,58 @@
+GATE=tools/formal-verification/verification/vtk_toca.formal-verify.ts
+INVOCATION_NONCE=e172a29bdc6e6c796c3fbe18c5baf5d1
+EVIDENCE_DIR=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/evidence/ACT-CLINEMM-VTK-TOCA-01-C1/w2-gate-run1
+MODEL=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/vtk_toca.terminal-authority.dfy
+MODEL_SHA256=fab72cc5eeb1a21fac1c310cc5d62ed06370f54867cedf1597bce9787896cc1f
+HARNESS=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/vtk_toca.execution-harness.dfy
+HARNESS_SHA256=0619be4c3f4249ea202f9f81164f0758e42366e8a8ca1fac9884402d710b12ad
+GATE_SHA256=9f7ddfc61d9c7f93b9b5092c340b5109a0d00495b60d6af47c5406871847d831
+[VERSION exit=0 signal=null error=null]
+4.11.0
+DAFNY_VERSION=4.11.0
+NODE_PROBE exit=0 signal=null error=null version=v22.22.3
+EXECUTION_RUNTIME=/Volumes/UserData/Users/chistyakov/.bun/bin/bun
+[AUDIT exit=0 signal=null error=null]
+Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification
+AUDIT_FINDINGS=0
+NO_BYPASS_STATIC_SCAN=CLEAN
+[VERIFY exit=0 signal=null error=null]
+Dafny program verifier finished with 130 verified, 0 errors
+VERIFIED=130
+ERRORS=0
+TIMEOUTS=0
+[BUILD exit=3 signal=null error=null]
+Dafny program verifier finished with 3 verified, 0 errors
+node:internal/modules/cjs/loader:1433
+  throw err;
+  ^
+
+Error: Cannot find module 'bignumber.js'
+Require stack:
+- /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-JinPTO/toca-gate-e172a29bdc6e6c796c3fbe18c5baf5d1-mXRpwf/[stdin]
+[90m    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)[39m
+[90m    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)[39m
+[90m    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)[39m
+[90m    at Function._load (node:internal/modules/cjs/loader:1216:25)[39m
+[90m    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)[39m
+[90m    at Module.require (node:internal/modules/cjs/loader:1527:12)[39m
+[90m    at require (node:internal/modules/helpers:147:16)[39m
+    at [stdin]:5:19
+[90m    at runScriptInThisContext (node:internal/vm:209:10)[39m
+[90m    at node:internal/process/execution:446:12[39m {
+  code: [32m'MODULE_NOT_FOUND'[39m,
+  requireStack: [
+    [32m'/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-JinPTO/toca-gate-e172a29bdc6e6c796c3fbe18c5baf5d1-mXRpwf/[stdin]'[39m
+  ]
+}
+
+Node.js v22.22.3
+CONTROL nonzero_audit_status_detected=OK
+CONTROL nonzero_build_status_detected=OK
+CONTROL spawn_error_detected=OK
+CONTROL wrong_version_rejected=OK
+CONTROL stale_receipt_directory_rejected=OK
+CONTROL unchanged_semantic_outputs_detected=OK
+CONTROL comparator_wrong_intermediate_transition_detected=FAILED
+RESULT=FAIL

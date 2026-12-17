@@ -1,20 +1,5 @@
-// ACT-CLINEMM-VTK-TOCA-01 — TEST-ONLY EXECUTION HARNESS over the verified model.
-//
-// It PROVES NOTHING: it `include`s the unchanged verified model
-// (vtk_toca.terminal-authority.dfy, byte-for-byte conserved), executes the
-// model's own executable functions on a deterministic roster and prints
-// machine-readable rows. There is no hand-written clone of the transition
-// system here and no theorem family is added; every value printed is computed
-// by the compiled verified model.
-//
-// The gate `vtk_toca.formal-verify.ts` copies model + harness into a disposable
-// directory, builds with `dafny build --target:js`, executes the artifact and
-// compares the rows against an INDEPENDENT expected map held in the gate.
+// ACT-CLINEMM-VTK-TOCA-01-C1 corrected-model execution harness (test-only).
 include "vtk_toca.terminal-authority.dfy"
-
-function Flag(m: map<nat, bool>, id: nat): bool {
-  if id in m then m[id] else false
-}
 
 function FillReceipts(st: State, k: nat): State
   decreases k
@@ -23,155 +8,128 @@ function FillReceipts(st: State, k: nat): State
   else FillReceipts(Next(st, RecordReceipt(k - 1)), k - 1)
 }
 
+function PhaseName(p: Phase): string {
+  if p == Idle then "Idle" else if p == Streaming then "Streaming" else "Stalled"
+}
+
+function Flag(m: map<nat, Reservation>, id: nat): bool {
+  if id in m then m[id].isProtected else false
+}
+
 method Row(id: string, st: State) {
   print id,
     "|safe=", Safety(st),
+    "|gen=", st.gen,
+    "|owner=", st.owner,
+    "|phase=", PhaseName(st.phase),
+    "|writer=", st.writer,
     "|held=", |st.held|,
     "|observed=", |st.observed|,
     "|settlements=", st.settlements,
     "|publishes=", st.publishes,
-    "|gen=", st.gen,
-    "|owner=", st.owner,
     "|epoch=", st.epoch,
     "|episode=", st.episodeConsumed,
     "|total=", st.totalConsumed,
     "|authorized=", st.authorized,
-    "|completed=", st.completed,
+    "|completedScopes=", |st.completedScopes|,
     "|commits=", st.commits,
-    "|containment=", |st.containment|,
+    "|containment=", |st.containmentReq|,
     "|reservations=", |st.reservations|,
-    "|unretained=", |st.unretained|,
-    "|refused=", |st.refused|,
+    "|dispositions=", |st.dispositions|,
     "|receipts=", |st.receipts|,
     "|secondary=", |st.secondary|,
+    "|deferrals=", |st.deferrals|,
+    "|holds=", |HoldReasons(st)|,
+    "|activeRun=", st.activeRun,
+    "|pendingPrompt=", st.pendingPrompt,
+    "|schedCont=", st.scheduledContinuation,
+    "|runningBg=", st.runningBackgroundJob,
+    "|heldSet=", st.held,
+    "|observedSet=", st.observed,
+    "|containmentSet=", st.containmentReq.Keys,
+    "|dispositionsMap=", st.dispositions,
+    "|deferralsSet=", st.deferrals,
+    "|completedSet=", st.completedScopes,
+    "|obOwnerMap=", st.obOwner,
+    "|obPgidMap=", st.obPgid,
+    "|publishedKeys=", st.publishedKeys,
     "\n";
 }
 
 method Main() {
-  Row("H01-init", Init());
-
-  // T01 — stale predecessor refused; duplicate publication idempotent
-  Row("H02-valid-intervention", Run(Init(), [
+  Row("C01-init", Init());
+  Row("C02-stale-phase-after-successor", Run(Init(), [Admit(1), Admit(1), PhaseWrite(1, 7, 1, Stalled)]));
+  Row("C03-stale-runend-after-successor", Run(Init(), [Admit(1), Admit(1), RunEnd(1, 1)]));
+  Row("C04-valid-phase-write", Run(Init(), [Admit(1), PhaseWrite(1, 7, 1, Stalled)]));
+  Row("C05-valid-run-end", Run(Init(), [Admit(1), RunEnd(1, 1)]));
+  Row("C06-intervention-idempotent", Run(Init(), [
+    Admit(1), PublishIntervention(1, 1, 0, 1), PublishIntervention(1, 1, 0, 1)]));
+  Row("C07-handoff-settles", Run(Init(), [
+    Admit(1), RegisterObligation(10, 5), SnapshotObserve(1, 10, 3), CommitHandoff(3, 10, 1)]));
+  Row("C08-handoff-no-snapshot-refused", Run(Init(), [
+    Admit(1), RegisterObligation(10, 5), CommitHandoff(3, 10, 1)]));
+  Row("C09-handoff-foreign-owner-refused", Run(Init(), [
+    Admit(1), RegisterObligation(10, 5), SnapshotObserve(1, 10, 3), CommitHandoff(3, 10, 2)]));
+  Row("C10-containment-blocks-observe", Run(Init(), [
+    Admit(1), RegisterObligation(20, 5), RecordReceipt(20), ContainmentFail(20), Observe(1, 20, 20)]));
+  Row("C11-containment-blocks-completion", Run(Init(), [
+    Admit(1), RegisterObligation(20, 5), RecordReceipt(20), ContainmentFail(20), Observe(1, 20, 20),
+    RunEnd(1, 1), Authorize(1), Commit(1, 1)]));
+  Row("C12-reconcile-then-discharge", Run(Init(), [
+    Admit(1), RegisterObligation(20, 5), RecordReceipt(20), ContainmentFail(20),
+    Reconcile(20, 1, 5), Observe(1, 20, 20)]));
+  Row("C13-reconcile-forged-owner-refused", Run(Init(), [
+    Admit(1), RegisterObligation(20, 5), ContainmentFail(20), Reconcile(20, 99, 5)]));
+  Row("C14-reconcile-stale-pgid-refused", Run(Init(), [
+    Admit(1), RegisterObligation(20, 5), ContainmentFail(20), Reconcile(20, 1, 7)]));
+  Row("C15-distinct-scope-no-transfer", Run(Init(), [
+    Admit(1), RegisterObligation(10, 5), RecordReceipt(10), Admit(2), Observe(2, 10, 10)]));
+  Row("C16-same-owner-successor-settles", Run(Init(), [
+    Admit(1), RegisterObligation(10, 5), RecordReceipt(10), Admit(1), Observe(1, 10, 10)]));
+  Row("C17-old-auth-cannot-commit-new-gen", Run(Init(), [
+    Admit(1), RunEnd(1, 1), Authorize(1), Admit(2), RunEnd(2, 2), Commit(2, 2)]));
+  Row("C18-new-scope-completes", Run(Init(), [
+    Admit(1), RunEnd(1, 1), Authorize(1), Commit(1, 1),
+    Admit(2), RunEnd(2, 2), Authorize(2), Commit(2, 2)]));
+  Row("C19-hold-activeRun", Run(Init(), [Admit(1)]));
+  Row("C20-hold-pendingPrompt", Run(Init(), [Admit(1), RunEnd(1, 1), PromptEnqueued(1)]));
+  Row("C21-hold-scheduledContinuation", Run(Init(), [Admit(1), RunEnd(1, 1), ContinuationScheduled(1)]));
+  Row("C22-hold-backgroundJob", Run(Init(), [Admit(1), RunEnd(1, 1), BackgroundJobStarted(1)]));
+  Row("C23-hold-terminalObservation", Run(Init(), [Admit(1), RunEnd(1, 1), RegisterObligation(10, 5)]));
+  Row("C24-recovery-no-eligibility", Run(Init(), [Admit(1), RecoveryInstruction(1)]));
+  Row("C25-recovery-eligible", Run(Init(), [Admit(1), StagnationDetected(1), RecoveryInstruction(1)]));
+  Row("C26-new-run-budget", Run(Init(), [
+    Admit(1), StagnationDetected(1), RecoveryInstruction(1), RecoveryInstruction(1),
+    Admit(2), StagnationDetected(2), RecoveryInstruction(2)]));
+  var fill := FillReceipts(Run(Init(), [Admit(1)]), 256);
+  Row("C27-both-at-cap", fill);
+  Row("C28-refused-disposition", Next(fill, RecordReceipt(501)));
+  Row("C29-single-kind-disposition", Run(Init(), [
+    Admit(1), RegisterObligation(502, 9), RecordReceipt(502), RetainUnretained(502)]));
+  var pres := Run(Init(), [Reserve(9, 1, true), Reserve(9, 2, false), PressureEvict(1), PressureEvict(2)]);
+  Row("C30-protected-pressure", pres);
+  print "C30-flags|prot1=", Flag(pres.reservations, 1), "|has1=", (1 in pres.reservations),
+        "|has2=", (2 in pres.reservations), "\n";
+  Row("C31-release-wrong-owner", Run(Init(), [Reserve(1, 1, true), ReleaseAuthorized(2, 1)]));
+  Row("C32-release-owner", Run(Init(), [Reserve(1, 1, true), ReleaseAuthorized(1, 1)]));
+  Row("C33-multi-obligation-partial", Run(Init(), [
+    Admit(1), RegisterObligation(10, 5), RegisterObligation(11, 6), RegisterObligation(12, 7),
+    RecordReceipt(10), RecordReceipt(12), Observe(1, 10, 10)]));
+  Row("C34-composed-trace", Run(Init(), [
     Admit(1),
-    PublishIntervention(7, 1, 1, 0, 1),
-    PublishIntervention(7, 1, 1, 0, 1)
-  ]));
-  Row("H03-stale-after-successor", Run(Init(), [
-    Admit(1),
-    PublishIntervention(7, 1, 1, 0, 1),
-    Admit(2),
-    PublishIntervention(8, 1, 1, 0, 1)
-  ]));
-  Row("H04-foreign-phase-write", Run(Init(), [
-    Admit(1),
-    PhaseWrite(9, 1, Stalled),
-    PhaseWrite(9, 2, Stalled)
-  ]));
-
-  // T02 / T08 — bounded recovery and fresh entitlement after genuine progress
-  Row("H05-recovery-bounded", Run(Init(), [
-    Admit(1),
-    RecoveryInstruction(1),
-    RecoveryInstruction(1),
-    RecoveryInstruction(1),
-    RecoveryInstruction(1),
-    RecoveryInstruction(1)
-  ]));
-  Row("H06-fresh-entitlement", Run(Init(), [
-    Admit(1), RegisterObligation(10), RecordReceipt(10),
-    RecoveryInstruction(1), RecoveryInstruction(1),
-    Observe(1, 10, 10),
-    RecoveryInstruction(1)
-  ]));
-
-  // T04 / T05 — settlement conservation, missing/unretained evidence, snapshot deferral
-  Row("H07-missing-evidence", Run(Init(), [
-    Admit(1), RegisterObligation(10), Observe(1, 10, 10)
-  ]));
-  Row("H08-multi-obligation-partial", Run(Init(), [
-    Admit(1), RegisterObligation(10), RegisterObligation(11), RegisterObligation(12),
-    RecordReceipt(10), RecordReceipt(12),
-    Observe(1, 10, 10)
-  ]));
-  Row("H09-foreign-settlement", Run(Init(), [
-    Admit(1), RegisterObligation(10), RecordReceipt(10),
-    Observe(2, 10, 10),
-    Observe(1, 10, 10)
-  ]));
-  Row("H10-snapshot-deferred", Run(Init(), [
-    Admit(1), RegisterObligation(10),
-    SnapshotObserve(1, 10, 3),
-    CommitHandoff(3, 10),
-    CommitHandoff(3, 10)
-  ]));
-
-  // bounded stores: 128 primary -> 128 secondary -> refused
-  var fullPrimary := FillReceipts(Init(), 128);
-  Row("H11-primary-at-cap", Next(fullPrimary, RecordReceipt(500)));
-  var bothFull := FillReceipts(Init(), 256);
-  Row("H12-both-at-cap", bothFull);
-  Row("H13-refused", Next(bothFull, RecordReceipt(501)));
-
-  // T06 — protected reservation survives pressure
-  var res := Run(Init(), [
-    Reserve(1, true), Reserve(2, false),
-    PressureEvict(1), PressureEvict(2)
-  ]);
-  Row("H14-reservations", res);
-  print "H14-flags|prot1=", Flag(res.reservations, 1), "|has1=", (1 in res.reservations),
-        "|has2=", (2 in res.reservations), "\n";
-
-  // T07 — containment disposition / reconciliation / later discharge
-  Row("H15-containment-reconciled", Run(Init(), [
-    Admit(1), RegisterObligation(20), RecordReceipt(20),
-    ContainmentFail(20),
-    Reconcile(20, 1, 1, 5, 5),
-    Observe(1, 20, 20)
-  ]));
-  Row("H16-containment-foreign-owner", Run(Init(), [
-    Admit(1), RegisterObligation(20),
-    ContainmentFail(20),
-    Reconcile(20, 2, 1, 5, 5)
-  ]));
-  Row("H17-containment-stale-pgid", Run(Init(), [
-    Admit(1), RegisterObligation(20),
-    ContainmentFail(20),
-    Reconcile(20, 1, 1, 7, 5)
-  ]));
-
-  // T09 — completion authorization and commit handoff
-  Row("H18-completion-authorized", Run(Init(), [
-    Admit(1), RunEnd(1),
-    Authorize(1), Commit(1, 1)
-  ]));
-  Row("H19-completion-blocked-by-hold", Run(Init(), [
-    Admit(1), RegisterObligation(30), RunEnd(1),
-    Authorize(1), Commit(1, 1)
-  ]));
-  Row("H20-completion-blocked-by-run", Run(Init(), [
-    Admit(1), Authorize(1), Commit(1, 1)
-  ]));
-  Row("H21-stale-commit-refused", Run(Init(), [
-    Admit(1), RunEnd(1), Authorize(1),
-    Commit(1, 0)
-  ]));
-
-  // composed trace — owner change, pressure, receipt, containment, recovery,
-  // duplicate and reordered events (T10 non-vacuity)
-  Row("H22-composed-trace", Run(Init(), [
-    Admit(1),
-    RegisterObligation(40), RegisterObligation(41),
-    Reserve(9, true),
+    RegisterObligation(40, 5), RegisterObligation(41, 6),
+    Reserve(9, 9, true),
     RecordReceipt(40),
     ContainmentFail(41),
     PressureEvict(9),
+    StagnationDetected(1),
     RecoveryInstruction(1),
-    PublishIntervention(70, 1, 1, 0, 1),
+    PublishIntervention(1, 1, 0, 1),
     Admit(2),
-    PublishIntervention(71, 1, 1, 0, 1),
+    PublishIntervention(1, 1, 0, 1),
     Observe(2, 40, 40),
-    RunEnd(2),
+    RunEnd(2, 2),
     Authorize(2),
-    Commit(2, 2)
-  ]));
+    Commit(2, 2)]));
 }
+// END-HARNESS

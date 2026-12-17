@@ -1,0 +1,5 @@
+COMMAND=dafny audit tools/formal-verification/verification/vtk_toca.terminal-authority.dfy
+Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification
+EXIT=0

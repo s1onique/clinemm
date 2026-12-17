@@ -1,0 +1,4 @@
+COMMAND=dafny verify tools/formal-verification/verification/vtk_toca.terminal-authority.dfy
+
+Dafny program verifier finished with 130 verified, 0 errors
+EXIT=0
