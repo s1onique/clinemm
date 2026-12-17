@@ -293,6 +293,15 @@
 		// `@cline/core` stub alias in scope — the same rationale as the TWQC01
 		// entry directly above (the RBE01 invariant).
 		"src/sdk/__tests__/terminal-await-notification-coalescence01-c1.w2-host-continuation.test.ts",
+		// ACT-CLINEMM-EAC-TOCA-C5-C3-C1-COMMITTED-HANDOFF-FORMAL-QUALIFICATION-01
+		// / W1: THE COMPOSED PRODUCTION WITNESS. It composes the REAL
+		// `LocalRuntimeHost` + `splitCoreSessionConfig` +
+		// `createAgentRuntimeConfig` through the `@cline-internal/core/...`
+		// aliases supplied only by `vitest.config.c5c3c1.ts` (mirroring the
+		// TWQC01/TANC01C1-W2 bridge configs). Excluded here so the base
+		// compile stays free of TS2307 for a bridge-only import surface; the
+		// witness IS statically typechecked by the dedicated
+		// `tsconfig.c5c3c1.json` project (Q11 inclusion receipt).
 		// ACT-CLINEMM-VCC-03N: the pending-prompt completion convergence
 		// discriminator. It composes the SAME real `LocalRuntimeHost` /
 		// `PendingPromptsController` boundary as the TANC-01-C1 W2 sibling

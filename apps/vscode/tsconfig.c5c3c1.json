@@ -1,0 +1,39 @@
+{
+	// ACT-CLINEMM-EAC-TOCA-C5-C3-C1-COMMITTED-HANDOFF-FORMAL-QUALIFICATION-01 / Q11
+	// Narrow static-typecheck project for the ACT-owned composed production
+	// witness. It resolves the SAME `@cline-internal/core/...` aliases as
+	// `vitest.config.c5c3c1.ts` so the witness is actually part of a
+	// TypeScript program (not only Vitest-transpiled). The base
+	// `apps/vscode/tsconfig.json` excludes this bridge-only file so the base
+	// compile stays free of TS2307; this project is the compatible
+	// test-typecheck target for it.
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"noEmit": true,
+		"rootDir": "../..",
+		"baseUrl": ".",
+		"paths": {
+			"@/*": ["./src/*"],
+			"@api/*": ["./src/core/api/*"],
+			"@core/*": ["./src/core/*"],
+			"@generated/*": ["./src/generated/*"],
+			"@hosts/*": ["./src/hosts/*"],
+			"@integrations/*": ["./src/integrations/*"],
+			"@packages/*": ["./src/packages/*"],
+			"@services/*": ["./src/services/*"],
+			"@shared/*": ["./src/shared/*"],
+			"@utils/*": ["./src/utils/*"],
+			"@cline-internal/core/runtime/host/local-runtime-host": [
+				"../../sdk/packages/core/src/runtime/host/local-runtime-host"
+			],
+			"@cline-internal/core/runtime/host/runtime-host": [
+				"../../sdk/packages/core/src/runtime/host/runtime-host"
+			],
+			"@cline-internal/core/runtime/config/agent-runtime-config-builder": [
+				"../../sdk/packages/core/src/runtime/config/agent-runtime-config-builder"
+			]
+		}
+	},
+	"include": ["src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts"],
+	"exclude": []
+}
