@@ -62,6 +62,7 @@ import {
 } from "./outcome"
 import { parseDeclarations } from "./declarations"
 import { vtk07CompositionCampaign } from "./caseKeys"
+import { resolveFreshRidDir } from "../verification/vtk_rid.evidence-out"
 
 const ROOT = resolve(import.meta.dir, "../../..")
 const TOOL = join(ROOT, "tools/formal-verification")
