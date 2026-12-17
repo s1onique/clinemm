@@ -11,12 +11,21 @@
 // in the destination is removed before the run, so a failed invocation cannot
 // leave a consumable earlier PASS receipt behind.
 import { spawnSync } from "node:child_process"
-import { createHash, randomBytes } from "node:crypto"
+import { randomBytes } from "node:crypto"
 import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { resolveTocaEvidenceOut } from "./vtk_toca.evidence-out"
+import {
+	compareRows,
+	distinctSemanticCount,
+	pairFailures,
+	sha256,
+	statusFailures,
+	versionMatches,
+	type RunResult,
+} from "./vtk_toca.comparator"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO = resolve(HERE, "../../..")
@@ -60,13 +69,6 @@ const SEMANTIC_PAIRS: readonly (readonly [string, string])[] = [
 	["C31-release-wrong-owner", "C32-release-owner"],
 ]
 
-interface RunResult {
-	readonly status: number | null
-	readonly signal: NodeJS.Signals | null
-	readonly error: string | null
-	readonly out: string
-}
-
 function run(argv: readonly string[], cwd: string): RunResult {
 	const r = spawnSync(argv[0], argv.slice(1), {
 		cwd,
@@ -80,72 +82,6 @@ function run(argv: readonly string[], cwd: string): RunResult {
 		error: r.error ? r.error.message : null,
 		out: `${r.stdout ?? ""}${r.stderr ?? ""}`,
 	}
-}
-
-function statusFailures(name: string, r: RunResult): string[] {
-	const f: string[] = []
-	if (r.error !== null) f.push(`${name}: spawn error: ${r.error}`)
-	if (r.signal !== null) f.push(`${name}: terminated by signal ${r.signal}`)
-	if (r.status !== 0) f.push(`${name}: non-zero exit status ${String(r.status)}`)
-	return f
-}
-
-function sha256(value: Buffer | string): string {
-	return createHash("sha256").update(value).digest("hex")
-}
-
-function versionMatches(actual: string): boolean {
-	return actual === EXPECTED_DAFNY_VERSION
-}
-
-function semanticPayload(row: string): string {
-	const i = row.indexOf("|")
-	return i >= 0 ? row.slice(i) : row
-}
-
-function compareRows(actual: readonly string[], expected: readonly string[]): string[] {
-	const failures: string[] = []
-	const unique = new Set(actual).size
-	if (unique !== actual.length) failures.push(`COMPARE: duplicate harness rows (${actual.length} rows, ${unique} unique)`)
-	if (actual.length !== expected.length) {
-		failures.push(`COMPARE: row count ${actual.length} != expected ${expected.length}`)
-	}
-	const expById = new Map<string, string>()
-	for (const r of expected) expById.set(r.slice(0, r.indexOf("|")), r)
-	const seen = new Set<string>()
-	for (const row of actual) {
-		const id = row.slice(0, row.indexOf("|"))
-		seen.add(id)
-		const exp = expById.get(id)
-		if (exp === undefined) {
-			failures.push(`COMPARE: unexpected harness row ${id}`)
-			continue
-		}
-		if (row !== exp) failures.push(`COMPARE: row mismatch ${id}: got [${row}] expected [${exp}]`)
-	}
-	for (const id of expById.keys()) {
-		if (!seen.has(id)) failures.push(`COMPARE: missing expected harness row ${id}`)
-	}
-	return failures
-}
-
-function pairFailures(rows: readonly string[], pairs: readonly (readonly [string, string])[]): string[] {
-	const byId = new Map<string, string>()
-	for (const r of rows) {
-		const i = r.indexOf("|")
-		if (i > 0) byId.set(r.slice(0, i), semanticPayload(r))
-	}
-	const failures: string[] = []
-	for (const [a, b] of pairs) {
-		const pa = byId.get(a)
-		const pb = byId.get(b)
-		if (pa === undefined || pb === undefined) {
-			failures.push(`INPUT_SENSITIVITY: pair member missing (${a} / ${b})`)
-			continue
-		}
-		if (pa === pb) failures.push(`INPUT_SENSITIVITY: unchanged semantic output for ${a} vs ${b}`)
-	}
-	return failures
 }
 
 // ---- invocation-owned evidence destination (fresh, non-stale) -------------
@@ -199,7 +135,7 @@ note(versionRes.out.trim())
 failures.push(...statusFailures("VERSION", versionRes))
 const dafnyVersion = (versionRes.out.trim().split(/\r?\n/)[0] ?? "").trim()
 note(`DAFNY_VERSION=${dafnyVersion}`)
-if (!versionMatches(dafnyVersion)) {
+if (!versionMatches(dafnyVersion, EXPECTED_DAFNY_VERSION)) {
 	failures.push(`VERSION: dafny version "${dafnyVersion}" != pinned "${EXPECTED_DAFNY_VERSION}"`)
 }
 const nodeProbe = run(["node", "--version"], REPO)
@@ -301,7 +237,7 @@ try {
 		const pairs = pairFailures(executedRows, SEMANTIC_PAIRS)
 		failures.push(...pairs)
 		if (pairs.length === 0) note("SEMANTIC_PAIR_SENSITIVITY=ALL_DIFFER")
-		distinctSemantic = new Set(executedRows.map((r) => semanticPayload(r))).size
+		distinctSemantic = distinctSemanticCount(executedRows)
 		note(`INPUT_SENSITIVITY_DISTINCT_SEMANTIC=${distinctSemantic}`)
 		if (distinctSemantic < 20) {
 			failures.push(`INPUT_SENSITIVITY: only ${distinctSemantic} distinct semantic outputs`)
@@ -358,7 +294,7 @@ const controls: readonly { name: string; ok: boolean; receipt: string }[] = [
 	},
 	{
 		name: "wrong_version_rejected",
-		ok: !versionMatches("4.10.0"),
+		ok: !versionMatches("4.10.0", EXPECTED_DAFNY_VERSION),
 		receipt: "CONTROL_WRONG_VERSION=REJECTED",
 	},
 	{
