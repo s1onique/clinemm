@@ -274,6 +274,36 @@ New bridge:
 - Evidence: `w1-c10-run1/c10.log` (EXIT=0; `Tests 1 passed (1)`) and
   `w1-c10-run1/model-rows.txt`.
 
+## W8 — C11 canonical ownership resolver (EXECUTED, GREEN)
+
+New bridge:
+`apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c11.canonical-ownership.bridge.test.ts`
+
+- Drives the REAL canonical ownership resolution of
+  `BackgroundNotifyCoordinator`: launch-time owner triple recorded with the
+  held obligation (`recordNonNotifyTerminalObservation`), state-backed
+  resolution in `recordTerminalReceipt` (caller fallback ignored when a held
+  record exists), the real ownership lists
+  `unconsumedOwnedTerminalJobIdsForOwner`, and `consumeTerminalReceipt`.
+  Row: `step|own10=<n>|own11=<n>|held=<n>|sett=<n>`.
+- `SCN_C11_CANONICAL_OWNERSHIP` (9 steps), model == prod EXACT:
+  `0/0/0/0, 0/0/0/0, 1/0/1/0, 1/2/2/0, 1/2/2/0, 1/2/2/0, 0/2/1/1,
+  0/2/1/1, 0/0/0/2` (`own10/own11/held/sett`).
+  - s2: job 10 registered under scope A -> canonical owner 1.
+  - s3: scope B registers job 11 while job 10 stays owned by A.
+  - s4: `command_job_terminal_committed` with a DELIBERATELY FOREIGN fallback
+    triple -> the state-backed resolver keeps owner A (fallback ignored).
+  - s5: NEGATIVE — foreign owner consume -> `owner_mismatch`.
+  - s6: POSITIVE — canonical owner A settles job 10 (`resolved`).
+  - s7: a job with no held obligation -> `no_obligation` (the resolver never
+    invents an owner; state-identity).
+  - s8: canonical owner B settles job 11 (`resolved`).
+- Trust assumptions recorded in the file header: the held-obligation record is
+  the authority, the caller fallback triple is untrusted, the owner identity
+  is a launch-time capture, and no owner is invented for an unknown job.
+- Evidence: `w1-c11-run1/c11.log` (EXIT=0; `Tests 1 passed (1)`) and
+  `w1-c11-run1/model-rows.txt`.
+
 ## Mandatory gates on committed subject `5bc14ea76`
 
 | Gate | Command | Result |
@@ -304,7 +334,8 @@ were invoked with that directory prepended. No repo script was changed for this.
 | C04 | **Conserved from C3 (historical)** — stale receipt and correct evidence/target mismatch mapping NOT added. |
 | C05 | **Conserved from C3 (historical)** — bounded eviction scenario NOT extended. |
 | C07 | **Executed (GREEN)** — see W5 above. |
-| C11, C12 | **Not executed.** |
+| C11 | **Executed (GREEN)** — see W8 above. |
+| C12 | **Not executed.** |
 | C13, C14 | **Not executed** (no ablation; including-config typecheck only proven by repo check-types exit 0 / explicit vitest include). |
 
 Bounded P1 fixes from the ACT (wrong-evidence mapping, `admitSettlement`

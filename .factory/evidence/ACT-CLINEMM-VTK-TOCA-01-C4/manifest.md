@@ -51,6 +51,13 @@ Disposition: **D2 (partial)**. New evidence root:
   seams).
 - `w1-c10-run1/model-rows.txt` — the 15 raw model-driver rows
   `s0..s14|gen=..|owner=..|held=..|contain=..|res=..|rec=..|sett=..`.
+- `w1-c11-run1/c11.log` — raw vitest output of the C11 canonical-ownership
+  resolver paired witness (EXIT=0, `Tests 1 passed (1)`, identical
+  `SCN_C11_CANONICAL_OWNERSHIP` model/prod rows: state-backed owner
+  resolution, foreign fallback ignored, foreign consume refused, canonical
+  owner settles, unowned record refused).
+- `w1-c11-run1/model-rows.txt` — the 9 raw model-driver rows
+  `s0..s8|own10=..|own11=..|held=..|sett=..`.
 - `SHA-256SUMS` — SHA-256 of the above files (manifest included; SHA-256SUMS
   itself is the sum list and excluded by construction).
 
