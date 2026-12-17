@@ -106,6 +106,7 @@ import {
 	agentMessagesToMessagesWithMetadata,
 	attachAcquisitionsToAgentMessages,
 	messagesToAgentMessages,
+	providerMessagesForModelRequest,
 } from "../config/agent-message-codec";
 import {
 	buildModelOptions,
@@ -2224,8 +2225,19 @@ export class SessionRuntime {
 	private async prepareMessagesForModelRequest(
 		messages: readonly AgentMessage[],
 	): Promise<AgentMessage[]> {
+		// ACT-CLINEMM-RID-02 (W3): the provider-visible projection is
+		// CONTENT-shaped (it drops the agent-message envelope). Using the
+		// bare projection here erased the runtime's OWN attribution
+		// metadata from the request it inspects after the hook, so a
+		// delivered recovery instruction was recorded as
+		// `prepared_transcript_not_delivered`. `providerMessagesForModelRequest`
+		// performs the SAME canonical content projection and restores ONLY
+		// verified runtime-owned attribution metadata (fail-closed on any
+		// unverified correspondence). Restored metadata is never
+		// provider-visible: dispatch re-projects through
+		// `toProviderVisibleMessages`.
 		const providerMessages = await this.prepareProviderMessagesForApi(
-			agentMessagesToMessages(messages),
+			providerMessagesForModelRequest(messages),
 		);
 		return messagesToAgentMessages(providerMessages);
 	}

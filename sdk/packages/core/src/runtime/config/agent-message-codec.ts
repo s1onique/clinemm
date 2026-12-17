@@ -220,6 +220,180 @@ export function toPersistedAcquisition(
 	};
 }
 
+/**
+ * ACT-CLINEMM-RID-02 (W3) — RECOVERY DELIVERY AUTHORITY.
+ *
+ * `toProviderVisibleMessages` is CONTENT-shaped by contract: it DROPS the
+ * agent-message envelope (`id`, `createdAt`, `metadata`, ...) because no
+ * provider sees it. That is correct for the WIRE. It is NOT correct for the
+ * host's `beforeModel` request preparation, which hands the prepared
+ * messages back to the agent runtime as the request's CANONICAL messages.
+ * The runtime observes its OWN attribution on that envelope
+ * (`metadata.runtimeAuthority` +
+ * `metadata.executionStagnationRecoveryAttemptRef`), so a bare round-trip
+ * erased its provenance: instruction CONTENT reached the request while the
+ * attribution did not, and a delivered instruction was recorded as
+ * `prepared_transcript_not_delivered` (incident
+ * manual-incident-mxrakgva-1-fjhzt0: content 1, metadata 0, refs 0).
+ *
+ * This helper performs the SAME canonical content projection and restores
+ * ONLY the runtime-owned authority metadata, ONLY where the correspondence
+ * is VERIFIED: a non-merged source message maps 1:1 onto the projected
+ * entry byte-identical to its isolated projection; a source message may be
+ * skipped only when it was merged into the previous entry by the
+ * projection's consecutive-tool-result merge (verified by containment).
+ * Any other discrepancy FAILS CLOSED (no attribution restored anywhere).
+ *
+ * WIRE SAFETY: restored metadata is never provider-visible — dispatch
+ * re-projects through `toProviderVisibleMessages`.
+ */
+export function providerMessagesForModelRequest(
+	messages: readonly AgentMessage[],
+): MessageWithMetadata[] {
+	const projected = toProviderVisibleMessages(messages);
+	const plain: MessageWithMetadata[] = projected.map((message) => ({
+		...message,
+	}));
+	const attribution = new Map<number, Record<string, unknown>>();
+	let cursor = 0;
+	for (const message of messages) {
+		const isolated = toProviderVisibleMessages([message])[0];
+		if (!isolated) {
+			return plain;
+		}
+		const current = projected[cursor];
+		if (
+			current !== undefined &&
+			(sameProjectedMessage(current, isolated) ||
+				headsToolResultMergeGroup(current, isolated))
+		) {
+			const metadata = runtimeOwnedAttributionMetadata(message);
+			if (metadata !== undefined) {
+				attribution.set(cursor, metadata);
+			}
+			cursor += 1;
+			continue;
+		}
+		if (!mergedIntoToolResultProjection(projected[cursor - 1], isolated)) {
+			// Unverified correspondence: fail closed.
+			return plain;
+		}
+	}
+	if (cursor !== projected.length) {
+		return plain;
+	}
+	for (const [index, metadata] of attribution) {
+		const entry = plain[index];
+		if (entry) {
+			plain[index] = { ...entry, metadata };
+		}
+	}
+	return plain;
+}
+
+/** Deep structural equality for provider-visible messages. */
+function sameProjectedMessage(left: Message, right: Message): boolean {
+	if (left.role !== right.role) {
+		return false;
+	}
+	return (
+		JSON.stringify(left.content ?? null) ===
+		JSON.stringify(right.content ?? null)
+	);
+}
+
+/**
+ * Whether `current` is the merge-group HEAD produced by the projection from
+ * `isolated` plus one or more following tool-result messages: both are
+ * user messages of tool results, and `current` STARTS WITH exactly the
+ * isolated blocks followed only by further tool-result blocks.
+ */
+function headsToolResultMergeGroup(
+	current: Message,
+	isolated: Message,
+): boolean {
+	if (current.role !== "user" || isolated.role !== "user") {
+		return false;
+	}
+	const currentContent = Array.isArray(current.content)
+		? current.content
+		: undefined;
+	const isolatedContent = Array.isArray(isolated.content)
+		? isolated.content
+		: undefined;
+	if (
+		!currentContent ||
+		!isolatedContent ||
+		isolatedContent.length === 0 ||
+		currentContent.length <= isolatedContent.length
+	) {
+		return false;
+	}
+	const allToolResults = (blocks: readonly unknown[]): boolean =>
+		blocks.every(
+			(block) =>
+				!!block &&
+				typeof block === "object" &&
+				(block as { type?: unknown }).type === "tool_result",
+		);
+	if (!allToolResults(currentContent) || !allToolResults(isolatedContent)) {
+		return false;
+	}
+	const head = currentContent.slice(0, isolatedContent.length);
+	return JSON.stringify(head) === JSON.stringify(isolatedContent);
+}
+
+/**
+ * Whether `isolated` was MERGED into `previous` by the projection's
+ * consecutive-tool-result merge: both user messages of tool results, and
+ * `previous` must END with exactly the isolated blocks.
+ */
+function mergedIntoToolResultProjection(
+	previous: Message | undefined,
+	isolated: Message,
+): boolean {
+	if (!previous || previous.role !== "user" || isolated.role !== "user") {
+		return false;
+	}
+	const previousContent = Array.isArray(previous.content)
+		? previous.content
+		: undefined;
+	const isolatedContent = Array.isArray(isolated.content)
+		? isolated.content
+		: undefined;
+	if (!previousContent || !isolatedContent || isolatedContent.length === 0) {
+		return false;
+	}
+	const allToolResults = (blocks: readonly unknown[]): boolean =>
+		blocks.every(
+			(block) =>
+				!!block &&
+				typeof block === "object" &&
+				(block as { type?: unknown }).type === "tool_result",
+		);
+	if (!allToolResults(isolatedContent) || !allToolResults(previousContent)) {
+		return false;
+	}
+	const tail = previousContent.slice(-isolatedContent.length);
+	return JSON.stringify(tail) === JSON.stringify(isolatedContent);
+}
+
+/**
+ * The runtime-owned attribution envelope, if this message carries one.
+ * Only a `runtimeAuthority`-stamped message has its metadata restored;
+ * ordinary user/assistant metadata is deliberately NOT restored, keeping
+ * the repair scoped to the runtime's own provenance surface.
+ */
+function runtimeOwnedAttributionMetadata(
+	message: AgentMessage,
+): Record<string, unknown> | undefined {
+	const metadata = message.metadata as Record<string, unknown> | undefined;
+	if (!metadata || typeof metadata.runtimeAuthority !== "string") {
+		return undefined;
+	}
+	return metadata;
+}
+
 export function agentMessagesToMessages(
 	messages: readonly AgentMessage[],
 ): Message[] {
