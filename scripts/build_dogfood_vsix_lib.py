@@ -3071,6 +3071,19 @@ def build_dogfood_vsix(
             package_version=dogfood_version,
         )
 
+        # ---- DOGFOOD-KERNEL: build the Elm kernels BEFORE qualification --
+        # The mandatory formal qualification executes the TOCA correspondence
+        # gate, whose bridges drive the REAL compiled Elm completion-authority
+        # kernel at apps/vscode/elm/completion-authority/vendor/
+        # completion-authority.js. Those generated kernels are gitignored and
+        # are NOT carried by ``git worktree add --detach``, so they must be
+        # built in the packaging worktree from the tracked Elm sources BEFORE
+        # the gate runs. Building them after the gate left the qualified
+        # subject unable to load the kernel (KERNEL_LOAD_FAIL). Only touches
+        # the detached worktree; the canonical worktree is never modified
+        # (DOGFOOD03 / DOGFOOD03b invariants still hold).
+        elm_compiler = build_elm_kernel(stage_apps, run_visible=run_visible)
+
         # ---- MANDATORY VTK FORMAL QUALIFICATION --------------------------
         # ACT-CLINEMM-VTK-CANONICAL-VSIX-BUILDER-INTEGRATION-01: every
         # canonical VSIX build is preceded by successful formal qualification
@@ -3139,29 +3152,19 @@ def build_dogfood_vsix(
         stage_out = stage_apps / "dist" / final_path.name
         disable_vscode_prepublish_hook(stage_apps / "package.json")
 
-        # ---- DOGFOOD-KERNEL: build + stage the Elm runtime asset -------
-        # ACT-CLINEMM-COMPLETION-AUTHORITY-ELM-SHADOW02-CORRECTION04
-        # (WORKTREE-KERNEL-BUILD) adds the build step; CORRECTION03
-        # (PACKAGING-DISCOVERY) added the stage step. The kernel lives
-        # at apps/vscode/elm/completion-authority/vendor/ which is
-        # gitignored by the nested .gitignore AND is NOT carried by a
-        # ``git worktree add --detach`` (a linked worktree is a
-        # checkout of the chosen commit, not a copy of arbitrary
-        # generated / ignored files from the main working tree). So
-        # we must (a) build the kernel IN the staged worktree from the
-        # tracked Elm sources via build-elm.sh, then (b) copy it into
-        # the package-owned, non-gitignored runtime-assets/ directory
-        # immediately before vsce package so the staged copy is what
-        # ends up in the VSIX. Only touches the detached worktree;
-        # the canonical worktree is never modified (DOGFOOD03 /
-        # DOGFOOD03b invariants still hold).
-        #
-        # ACT-CLINEMM-ELMIZE-P1-TOOLCHAIN-RESOLVER01: the compiler is
-        # resolved on the build host by `resolve_elm_compiler` and
-        # passed into each kernel's `build-elm.sh` via the `${ELM_BIN}`
-        # env var. We capture the identity dict here so it can be
-        # stamped into the artifact metadata.
-        elm_compiler = build_elm_kernel(stage_apps, run_visible=run_visible)
+        # ---- DOGFOOD-KERNEL: stage the already-built Elm runtime asset --
+        # ACT-CLINEMM-COMPLETION-AUTHORITY-ELM-SHADOW02-CORRECTION03
+        # (PACKAGING-DISCOVERY) added the stage step; CORRECTION04
+        # (WORKTREE-KERNEL-BUILD) added the build step, which now runs
+        # BEFORE the mandatory formal qualification so the qualified
+        # subject carries the generated kernels the TOCA correspondence
+        # gate drives. The build writes the gitignored
+        # apps/vscode/elm/<kernel>/vendor/*.js in the staged worktree;
+        # staging copies them into the package-owned, non-gitignored
+        # runtime-assets/ directory immediately before vsce package so
+        # the staged copy is what ends up in the VSIX. Only touches the
+        # detached worktree; the canonical worktree is never modified
+        # (DOGFOOD03 / DOGFOOD03b invariants still hold).
         stage_elm_kernel_runtime_asset(stage_apps)
 
         # ACT-CLINEMM-DOGFOOD-VERSION-PROVENANCE-CORRECTION01:
