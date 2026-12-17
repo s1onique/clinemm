@@ -1,0 +1,23 @@
+(node:32238) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:32265) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | src/sdk/__tests__/structured-command-join01.bwa02c4.q13.test.ts > ACT-CLINEMM-VTK-BWA-02-C4 — C4-04/Q13 dispatch vs monitoring execution vs real ledger debit > Q13 JOIN: the joined path charges exactly TWO real logical debits (initial + one terminal continuation) with ZERO monitoring executions and ZERO denials
+BWA02C4_Q13_JOIN {"provider_dispatches":2,"admitted_ledger_debits":2,"denied_debits":0,"monitoring_executions":0}
+
+stdout | src/sdk/__tests__/structured-command-join01.bwa02c4.q13.test.ts > ACT-CLINEMM-VTK-BWA-02-C4 — C4-04/Q13 dispatch vs monitoring execution vs real ledger debit > Q13 YIELD CONTROL: the running envelope admits the monitoring proposal while running, so the monitoring execution costs a THIRD real debit
+BWA02C4_Q13_YIELD {"provider_dispatches":3,"admitted_ledger_debits":3,"denied_debits":0,"monitoring_executions":1}
+
+ ✓ src/sdk/__tests__/structured-command-join01.bwa02c4.q13.test.ts (2 tests) 191ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  20:07:30
+   Duration  3.40s (transform 2.16s, setup 2.62s, import 476ms, tests 191ms, environment 0ms)
+

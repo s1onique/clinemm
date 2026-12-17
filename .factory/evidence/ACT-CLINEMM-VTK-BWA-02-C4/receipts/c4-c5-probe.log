@@ -1,0 +1,25 @@
+(node:34623) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:34652) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/terminal-recovery-and-intervention-c5.probe.test.ts > ACT-CLINEMM-EAC-TOCA-C5 — D05/K10 actual repeated-unavailable recovery through the real BCB consumers > D05-A: repeated unavailable observation is bounded by the production policy, publishes one intervention, retains the obligation and stops autonomous readmission
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-recovery-and-intervention-c5.probe.test.ts > ACT-CLINEMM-EAC-TOCA-C5 — D05/K10 actual repeated-unavailable recovery through the real BCB consumers > D05-A: repeated unavailable observation is bounded by the production policy, publishes one intervention, retains the obligation and stops autonomous readmission
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/terminal-recovery-and-intervention-c5.probe.test.ts (5 tests) 2343ms
+     ✓ D05-B: duplicate reevaluations and duplicate delivery attempts over unchanged unavailable evidence grant no extra entitlement and publish no duplicate intervention  838ms
+     ✓ D05-D: exact below/at/above-bound decisions and an already-enqueued continuation drained after intervention admits no new successor  1118ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  20:08:00
+   Duration  5.71s (transform 2.26s, setup 2.39s, import 870ms, tests 2.34s, environment 0ms)
+
