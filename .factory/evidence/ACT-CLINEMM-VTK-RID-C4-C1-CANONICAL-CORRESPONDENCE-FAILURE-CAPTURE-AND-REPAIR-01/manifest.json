@@ -1,0 +1,70 @@
+{
+  "act_id": "ACT-CLINEMM-VTK-RID-C4-C1-CANONICAL-CORRESPONDENCE-FAILURE-CAPTURE-AND-REPAIR-01",
+  "capture_limitations": [
+    "No canonical (operator) build was executed in this session; no raw failure bundle exists yet.",
+    "E01-E04 controls are synthetic and do not establish the incident RED.",
+    "Pre-existing test_build_dogfood_vsix.py failures exist on pristine HEAD too (ELM kernel fixtures); not introduced by this change.",
+    "Raw local bundle destination is operator-supplied and private (0700 dirs / 0600 files); only reviewed safe artifacts are committed here."
+  ],
+  "commands": [
+    {
+      "command": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun test tools/formal-verification/verification/vtk_rid.seam-bridge.test.ts",
+      "exit": 0,
+      "summary": "9 pass, 0 fail, 36 expect() calls"
+    },
+    {
+      "command": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun test tools/formal-verification/gate/vtk-qualify.test.ts",
+      "exit": 0,
+      "summary": "40 pass, 0 fail, 130 expect() calls"
+    },
+    {
+      "command": "python3 -m unittest scripts.tests.test_build_dogfood_vsix_vtk_gate",
+      "exit": 0,
+      "summary": "Ran 45 tests, OK"
+    },
+    {
+      "command": "bun run verify:repository-hygiene",
+      "exit": 0,
+      "summary": "repository-root hygiene gate PASS: 18573 tracked paths, 0 ephemeral root fixtures"
+    },
+    {
+      "command": "cd apps/vscode && bun run check-types",
+      "exit": 0,
+      "summary": "protos + tsc --noEmit + check-types:compat + check-types:webview exited 0"
+    }
+  ],
+  "context_differences": [
+    "Capture ON only: child gate environment gains VTK_FAILURE_CAPTURE_DIR; no qualification predicate reads it.",
+    "Capture OFF (default): environment/argv/cwd/ordering/predicates/receipts/exit decisions unchanged.",
+    "Capture write failure is reported to stderr and never changes a verdict."
+  ],
+  "diagnostic_subject_head": "6254a7d1ed635b767033c01b2a57795fdc8b8c19",
+  "diagnostic_subject_tree": "d56f299f857d2bf1d46d927848f92604aad5458a",
+  "entry_head": "dc27c0632ba6fdd4dc9914fd562d576bbabcd643",
+  "entry_tree": "f60a427e9d8cbfecc7acb060c54d36715fdde53c",
+  "evidence_files_sha256": {
+    "controls.json": "628ff35307d32ba7f4a9a05e48dfc0deaf292564c6bdcc23d70f5e2d53636d88",
+    "report.md": "153ab1558a2bf13d7cd4e343b601aa1ca615ebdb42b4e715d7286c21ea202585"
+  },
+  "frozen_evidence": "untouched",
+  "generated_at_epoch": 1797513421,
+  "historical_failed_subject_head": "UNKNOWN",
+  "packaging_authority": "HALTED",
+  "protected_stashes": [
+    "cb839fdfc7e47df720c924c98b9ec6a744b0226d",
+    "7e501263a5a52a1793458e4d273ab29f9622461d"
+  ],
+  "source_files_sha256": {
+    "scripts/build-dogfood-vsix.py": "3ca9ac38cdc56fbd3b5151ef8ff16a8d31a507363ace8306a1410c9a2034f085",
+    "scripts/build_dogfood_vsix_lib.py": "dddf526844238eeed35d51d05ffe44582798c50d5c84bd5c9285047a8a193a1b",
+    "scripts/tests/test_build_dogfood_vsix_vtk_gate.py": "d82571aa964252fd97f01918cd5c3570c8d7406c3fd63609307b97e4238c3c1b",
+    "tools/formal-verification/gate/outcome.ts": "c0261b190898aab04514b514db15dcbeaaf49d3fcfd384e45f2d73b3ed12fe73",
+    "tools/formal-verification/gate/vtk-qualify.test.ts": "58cd447d5b375d74e3af4f165c01e674d397bf473ffbcdb26955e89bb3888b6b",
+    "tools/formal-verification/gate/vtk-qualify.ts": "b146ecf43b56cd229863a907b5ab2a3122222c40e3a51d8ad4a19798a5193b26",
+    "tools/formal-verification/verification/vtk_rid.correspondence.ts": "1c2d640c7b806377dbe7cce6f946642c33bd54b579ab48915ef4495684d7b4de",
+    "tools/formal-verification/verification/vtk_rid.seam-bridge.test.ts": "4cb5b3ad6535666747e3f106c3dba21d05022c5ea0d6a4d31eaaf1566c51c1c9",
+    "tools/formal-verification/verification/vtk_rid.seam-bridge.ts": "5549c0ca533b0afd7431bd65f60d81a49aeef272239c41baaacde3590624c8c7"
+  },
+  "terminal_disposition": "D2 RID_CANONICAL_FAILURE_CAPTURE_READY_OPERATOR_PENDING",
+  "witness_roster": "controls.json#/witness_roster"
+}

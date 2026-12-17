@@ -1,0 +1,101 @@
+{
+  "act_id": "ACT-CLINEMM-VTK-RID-C4-C1-CANONICAL-CORRESPONDENCE-FAILURE-CAPTURE-AND-REPAIR-01",
+  "diagnostic_subject_head": "6254a7d1ed635b767033c01b2a57795fdc8b8c19",
+  "diagnostic_subject_tree": "d56f299f857d2bf1d46d927848f92604aad5458a",
+  "controls_are_synthetic": true,
+  "controls_do_not_prove_incident_red": true,
+  "controls": {
+    "E01": {
+      "description": "success: exit 0 + valid evidence accepted identically with capture OFF and ON",
+      "witnesses": [
+        "tools/formal-verification/gate/vtk-qualify.test.ts :: E01 capture ON/OFF equivalence (status/receiptSha256/gateId equal)",
+        "scripts/tests/test_build_dogfood_vsix_vtk_gate.py :: TestFailureCaptureControls.test_e01_capture_off_on_is_semantically_equivalent"
+      ],
+      "result": "PASS"
+    },
+    "E02": {
+      "description": "failure: child emits PASS text but exits 1 -> rejected; full streams and actual status preserved beyond console-tail boundary",
+      "witnesses": [
+        "tools/formal-verification/verification/vtk_rid.seam-bridge.test.ts :: E02 nonzero exit with perfect summary rejected; signal + separate raw streams preserved",
+        "tools/formal-verification/gate/vtk-qualify.test.ts :: E02 child PASS text with nonzero exit rejected; full stdout/stderr/metadata captured (>1200 chars, status 1, boundary RID_EXTERNAL_GATE_EXECUTION)"
+      ],
+      "result": "PASS"
+    },
+    "E03": {
+      "description": "earlier seam failure with later passing summary: first failing predicate remains visible and attributed",
+      "witnesses": [
+        "tools/formal-verification/verification/vtk_rid.seam-bridge.test.ts :: E03 CP06 count mismatch remains attributed while CP09 2/2 8/8 passes"
+      ],
+      "result": "PASS"
+    },
+    "E04": {
+      "description": "evidence survives actual cleanup; capture failure cannot authorize success; no secret-env dump",
+      "witnesses": [
+        "tools/formal-verification/verification/vtk_rid.seam-bridge.test.ts :: E04 private 0700/0600 writes; write failure returns false without changing verdict; allowlist excludes tokens/keys; capture OFF default",
+        "tools/formal-verification/gate/vtk-qualify.test.ts :: E04 capture OFF writes nothing; unwritable capture dir cannot turn failure into pass",
+        "scripts/tests/test_build_dogfood_vsix_vtk_gate.py :: TestFailureCaptureControls.test_e04_evidence_survives_cleanup_and_no_secret_dump"
+      ],
+      "result": "PASS"
+    }
+  },
+  "commands": [
+    {
+      "command": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun test tools/formal-verification/verification/vtk_rid.seam-bridge.test.ts",
+      "exit": 0,
+      "summary": "9 pass, 0 fail, 36 expect() calls"
+    },
+    {
+      "command": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun test tools/formal-verification/gate/vtk-qualify.test.ts",
+      "exit": 0,
+      "summary": "40 pass, 0 fail, 130 expect() calls"
+    },
+    {
+      "command": "python3 -m unittest scripts.tests.test_build_dogfood_vsix_vtk_gate",
+      "exit": 0,
+      "summary": "Ran 45 tests, OK"
+    },
+    {
+      "command": "bun run verify:repository-hygiene",
+      "exit": 0,
+      "summary": "repository-root hygiene gate PASS: 18573 tracked paths, 0 ephemeral root fixtures"
+    },
+    {
+      "command": "cd apps/vscode && bun run check-types",
+      "exit": 0,
+      "summary": "protos + tsc --noEmit + check-types:compat + check-types:webview exited 0"
+    }
+  ],
+  "witness_roster": {
+    "vtk_rid.seam-bridge.test.ts": [
+      "E01 accepts a zero-exit complete suite and produces no failure entry",
+      "E02 rejects a nonzero exit even with a perfect summary and keeps exit status",
+      "E02 rejects a signalled child and preserves signal + separate raw streams",
+      "E02 rejects a zero exit whose summary counts are missing",
+      "E03 keeps the FIRST failing predicate attributed while the later seam passes",
+      "E04 writes private 0600 files into a 0700 directory and survives a cleanup of a sibling",
+      "E04 returns false (never throws) when capture cannot be written, leaving the verdict unchanged",
+      "E04 never dumps secrets: allowlist excludes tokens/keys and keeps only safe context",
+      "E04 capture is OFF by default: failureCaptureDir is null when env unset"
+    ],
+    "vtk-qualify.test.ts (new)": [
+      "E01 capture ON/OFF equivalence: a valid gate is accepted identically",
+      "E02 child PASS text with nonzero exit is rejected and FULL streams survive beyond the 300-char tail",
+      "E04 capture OFF writes nothing; capture write failure cannot authorize success"
+    ],
+    "test_build_dogfood_vsix_vtk_gate.py (new)": [
+      "TestFailureCaptureControls.test_e01_capture_off_on_is_semantically_equivalent",
+      "TestFailureCaptureControls.test_e04_evidence_survives_cleanup_and_no_secret_dump"
+    ]
+  },
+  "context_differences": [
+    "Capture ON only: the child gate environment gains VTK_FAILURE_CAPTURE_DIR; no qualification predicate reads it.",
+    "Capture OFF (default): environment, argv, cwd, ordering, predicates, receipts and exit decisions are unchanged.",
+    "Capture failures are reported to stderr and never change a verdict."
+  ],
+  "capture_limitations": [
+    "No canonical (operator) build was executed in this session; no raw failure bundle exists yet.",
+    "All E01-E04 controls are synthetic; they do not establish the historical incident RED.",
+    "Builder stage records rely on the default subprocess runners; test seams substitute runners, so stages.jsonl is only produced on real builds.",
+    "The qualification receipt is copied out of the disposable worktree only when it exists at cleanup time."
+  ]
+}
