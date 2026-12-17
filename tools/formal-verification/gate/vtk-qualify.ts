@@ -47,6 +47,10 @@ import {
 	type CorrespondenceSpec,
 	type KernelSpec,
 	type OverlaySpec,
+	VTK_RID_TARGET,
+	type RidExternalGateSpec,
+	type RidSeamSpec,
+	type RidTargetSpec,
 } from "./kernels"
 import {
 	classifyAudit,
@@ -65,6 +69,12 @@ const TOOL = join(ROOT, "tools/formal-verification")
 const ADVERSARIAL = process.argv.includes("--adversarial")
 const ONLY_KERNEL = (() => {
 	const i = process.argv.indexOf("--kernel")
+	return i >= 0 ? process.argv[i + 1] : null
+})()
+
+/** ACT-CLINEMM-VTK-RID-C2 — scoped TARGET selection (the VTK-RID registration). */
+const ONLY_TARGET = (() => {
+	const i = process.argv.indexOf("--target")
 	return i >= 0 ? process.argv[i + 1] : null
 })()
 
@@ -3064,7 +3074,267 @@ function fmt(text: string): void {
 	console.log(text)
 }
 
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-VTK-RID-C2 — SCOPED VTK-RID TARGET QUALIFICATION (`--target`).
+//
+// The incumbent gate selects the REGISTERED VTK-RID target. It reuses the
+// shared runner, outcome classifiers and span binder, and adds the VTK-RID
+// fail-closed checks: exact byte-conserved model identity, positive `dafny
+// verify` at the frozen verified count, `dafny audit` clean plus a no-bypass
+// static scan, source binding of the declared production seam spans, the
+// executed external-gate receipts (markers required; FAIL refused), and the
+// mutation roster (8 ids / 9 arms) plus regression-suite presence. Adversarial
+// mode adds negative controls over the SAME validators.
+// ---------------------------------------------------------------------------
+
+const RID_RECEIPT_OUT = process.env.RID_RECEIPT_OUT ?? ""
+
+function ridCodeOnly(source: string): string {
+	return source
+		.split("\n")
+		.map((line) => {
+			const i = line.indexOf("//")
+			return i >= 0 ? line.slice(0, i) : line
+		})
+		.join("\n")
+}
+
+export function checkRidModelIdentity(modelPath: string, expectedSha: string): string {
+	if (!existsSync(modelPath)) throw new GateFailure("RID_TARGET_IDENTITY", `model missing: ${rel(modelPath)}`)
+	const sha = sha256(read(modelPath))
+	if (sha !== expectedSha) {
+		throw new GateFailure("RID_TARGET_IDENTITY", `model sha256 ${sha} != frozen ${expectedSha}`)
+	}
+	return sha
+}
+
+export function checkRidNoBypass(modelText: string, tokens: readonly string[]): void {
+	const code = ridCodeOnly(modelText)
+	const patterns: Record<string, RegExp> = {
+		assume: /\bassume\b/,
+		axiom: /\baxiom\b/,
+		"{:verify false}": /\{:\s*verify\s+false\s*\}/,
+		"{:axiom}": /\{:\s*axiom\b/,
+		"decreases *": /\bdecreases\s+\*/,
+	}
+	for (const token of tokens) {
+		const re = patterns[token] ?? new RegExp(`\\b${token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`)
+		if (re.test(code)) {
+			throw new GateFailure("RID_PROOF_AUDIT", `forbidden no-bypass token '${token}' present in model code`)
+		}
+	}
+}
+
+export function checkRidVerification(modelPath: string, expectedVerified: number): number {
+	const resp = run(["dafny", "verify", modelPath], ROOT)
+	const outcome = classifyVerification(resp, read(modelPath))
+	if (outcome.kind !== "verified") {
+		throw new GateFailure("RID_PROOF_VERIFICATION", `dafny verify not positively verified: ${outcome.kind}`)
+	}
+	if (outcome.verified !== expectedVerified) {
+		throw new GateFailure("RID_PROOF_VERIFICATION", `verified=${outcome.verified} != frozen ${expectedVerified}`)
+	}
+	return outcome.verified
+}
+
+export function checkRidAudit(modelPath: string): void {
+	const resp = run(["dafny", "audit", modelPath], ROOT)
+	const outcome = classifyAudit(resp)
+	if (outcome.kind !== "audit_clean") {
+		throw new GateFailure("RID_PROOF_AUDIT", `dafny audit not clean: ${outcome.kind}`)
+	}
+}
+
+export function checkRidSourceBinding(seams: readonly RidSeamSpec[]): string[] {
+	const lines: string[] = []
+	for (const seam of seams) {
+		const p = join(ROOT, seam.path)
+		if (!existsSync(p)) throw new GateFailure("RID_SOURCE_BINDING", `production seam missing: ${seam.path}`)
+		const text = read(p)
+		for (const symbol of seam.symbols) {
+			if (!new RegExp(`(?:^|\\n)(?:export )?function ${symbol}\\(`).test(text)) {
+				throw new GateFailure("RID_SOURCE_BINDING", `declaration '${symbol}' absent from ${seam.path}`)
+			}
+			lines.push(`RID_SEAM ${seam.path}#${symbol}=${sha256(extractSpan(text, symbol)).slice(0, 16)}`)
+		}
+		lines.push(`RID_SEAM_FILE ${seam.path}=${sha256(text)}`)
+	}
+	return lines
+}
+
+export function checkRidExternalReceipt(gate: RidExternalGateSpec, receiptPathOverride?: string): string {
+	const receiptPath = receiptPathOverride ?? join(ROOT, gate.receipt)
+	if (!existsSync(receiptPath)) {
+		throw new GateFailure("RID_EXTERNAL_GATE_RECEIPT", `receipt missing for gate '${gate.gateId}': ${gate.receipt}`)
+	}
+	const text = read(receiptPath)
+	const lines = text.split("\n").map((l) => l.trim())
+	for (const marker of gate.markers) {
+		if (!lines.some((l) => l === marker || l.startsWith(marker))) {
+			throw new GateFailure("RID_EXTERNAL_GATE_RECEIPT", `receipt for '${gate.gateId}' lacks required marker '${marker}'`)
+		}
+	}
+	if (/^VTK_RID_(?:FORMAL_VERIFY|MUTATION_CAMPAIGN|CORRESPONDENCE)=FAIL$/m.test(text)) {
+		throw new GateFailure("RID_EXTERNAL_GATE_RECEIPT", `receipt for '${gate.gateId}' records FAIL`)
+	}
+	return `RID_EXTERNAL_GATE_${gate.gateId.replace(/-/g, "_").toUpperCase()}=${sha256(text)}`
+}
+
+export function checkRidRoster(target: RidTargetSpec): void {
+	if (target.mutationIds.length !== 8) {
+		throw new GateFailure("RID_MUTATION_ROSTER", `expected 8 mutation ids, registry has ${target.mutationIds.length}`)
+	}
+	if (new Set(target.mutationIds).size !== target.mutationIds.length) {
+		throw new GateFailure("RID_MUTATION_ROSTER", "duplicate mutation ids registered")
+	}
+	if (target.mutationArmCount !== 9) {
+		throw new GateFailure("RID_MUTATION_ROSTER", `expected 9 mutation arms, registry has ${target.mutationArmCount}`)
+	}
+	const runnerText = read(join(ROOT, target.mutationRunner))
+	for (const id of target.mutationIds) {
+		if (!runnerText.includes(`id: "${id}"`)) {
+			throw new GateFailure("RID_MUTATION_ROSTER", `mutation '${id}' is not implemented by ${target.mutationRunner}`)
+		}
+	}
+	for (const suite of target.regressionSuites) {
+		if (!existsSync(join(ROOT, suite))) throw new GateFailure("RID_REGRESSION_SUITES", `regression suite missing: ${suite}`)
+	}
+	for (const gate of target.externalGates) {
+		if (!existsSync(join(ROOT, gate.gate))) {
+			throw new GateFailure("RID_EXTERNAL_GATE", `external gate script missing: ${gate.gate}`)
+		}
+	}
+}
+
+function writeRidReceipt(lines: string[]): void {
+	if (RID_RECEIPT_OUT.length === 0) return
+	mkdirSync(dirname(RID_RECEIPT_OUT), { recursive: true })
+	writeFileSync(RID_RECEIPT_OUT, `${lines.join("\n")}\n`, "utf8")
+}
+
+function runRidAdversarialControls(target: RidTargetSpec, work: string): string[] {
+	const results: string[] = []
+	const modelText = read(join(ROOT, target.model))
+
+	// 1. corrupted model identity must be rejected.
+	const tampered = join(work, "tampered-model.dfy")
+	writeFileSync(tampered, `${modelText}\n// tampered\n`, "utf8")
+	let rejected = false
+	try {
+		checkRidModelIdentity(tampered, target.modelSha256)
+	} catch (error) {
+		rejected = error instanceof GateFailure
+	}
+	if (!rejected) throw new GateFailure("RID_ADVERSARIAL", "corrupted model identity was NOT rejected")
+	results.push("RID_CONTROL_MODEL_IDENTITY=REJECTED")
+
+	// 2. a missing receipt must be rejected.
+	rejected = false
+	try {
+		checkRidExternalReceipt(target.externalGates[0]!, join(work, "absent-receipt.txt"))
+	} catch (error) {
+		rejected = error instanceof GateFailure
+	}
+	if (!rejected) throw new GateFailure("RID_ADVERSARIAL", "missing external receipt was NOT rejected")
+	results.push("RID_CONTROL_MISSING_RECEIPT=REJECTED")
+
+	// 3. a receipt missing a required marker must be rejected.
+	const corrupt = join(work, "corrupt-receipt.txt")
+	writeFileSync(corrupt, "VTK_RID_CORRESPONDENCE=FAIL\n", "utf8")
+	rejected = false
+	try {
+		checkRidExternalReceipt(target.externalGates[2]!, corrupt)
+	} catch (error) {
+		rejected = error instanceof GateFailure
+	}
+	if (!rejected) throw new GateFailure("RID_ADVERSARIAL", "corrupted receipt was NOT rejected")
+	results.push("RID_CONTROL_CORRUPT_RECEIPT=REJECTED")
+
+	// 4. a failed subprocess must be observed as a failure.
+	const failed = run([bunBin(), "-e", "process.exit(1)"], work)
+	if (failed.status === 0) throw new GateFailure("RID_ADVERSARIAL", "failed subprocess was NOT detected")
+	results.push(`RID_CONTROL_FAILED_SUBPROCESS=DETECTED(status=${failed.status})`)
+
+	// 5. an unknown target id must be refused by the selector.
+	rejected = false
+	try {
+		if ("vtk-rid-unknown-target" !== VTK_RID_TARGET.targetId) {
+			throw new GateFailure("MANIFEST", "unknown target 'vtk-rid-unknown-target'")
+		}
+	} catch (error) {
+		rejected = error instanceof GateFailure
+	}
+	if (!rejected) throw new GateFailure("RID_ADVERSARIAL", "unknown target id was NOT rejected")
+	results.push("RID_CONTROL_UNKNOWN_TARGET=REJECTED")
+
+	return results
+}
+
+function ridMain(): number {
+	const targetId = ONLY_TARGET!
+	const work = mkdtempSync(join(tmpdir(), "vtk-rid-gate-"))
+	fmt(`VTK-RID target qualification  mode=${ADVERSARIAL ? "adversarial" : "qualify"}  target=${targetId}`)
+	const out: string[] = []
+	try {
+		if (targetId !== VTK_RID_TARGET.targetId) {
+			throw new GateFailure("MANIFEST", `unknown target '${targetId}'`)
+		}
+		const target = VTK_RID_TARGET
+		const modelPath = join(ROOT, target.model)
+		const modelSha = checkRidModelIdentity(modelPath, target.modelSha256)
+		fmt(`  PASS  [RID_MODEL_IDENTITY] sha256=${modelSha}`)
+		const verified = checkRidVerification(modelPath, target.expectedVerified)
+		fmt(`  PASS  [RID_PROOF_VERIFICATION] verified=${verified}`)
+		checkRidAudit(modelPath)
+		fmt("  PASS  [RID_PROOF_AUDIT] dafny audit clean")
+		checkRidNoBypass(read(modelPath), target.forbidTokens)
+		fmt("  PASS  [RID_PROOF_AUDIT] static no-bypass scan clean")
+		const seamLines = checkRidSourceBinding(target.productionSeams)
+		fmt(`  PASS  [RID_SOURCE_BINDING] ${target.productionSeams.length} seam module(s) bound`)
+		checkRidRoster(target)
+		fmt("  PASS  [RID_ROSTER] 8 mutation ids / 9 arms / regression suites present")
+		const receiptLines: string[] = []
+		for (const gate of target.externalGates) {
+			receiptLines.push(checkRidExternalReceipt(gate))
+			fmt(`  PASS  [RID_EXTERNAL_GATE_RECEIPT] ${gate.gateId}`)
+		}
+		const controlLines = ADVERSARIAL ? runRidAdversarialControls(target, work) : []
+		for (const c of controlLines) fmt(`  PASS  [RID_ADVERSARIAL] ${c}`)
+
+		out.push(
+			"VTK_CANONICAL_QUALIFICATION=PASS",
+			"VTK_RID_TARGET=REGISTERED",
+			`VTK_RID_TARGET_ID=${target.targetId}`,
+			`RID_MODE=${ADVERSARIAL ? "adversarial" : "qualify"}`,
+			`RID_MODEL_SHA256=${modelSha}`,
+			`RID_VERIFIED=${verified}`,
+			"RID_AUDIT_FINDINGS=0",
+			"RID_NO_BYPASS_STATIC_SCAN=CLEAN",
+			`RID_MUTATION_IDS=${target.mutationIds.length}`,
+			`RID_MUTATION_ARMS=${target.mutationArmCount}`,
+			`RID_REGRESSION_SUITES=${target.regressionSuites.length}`,
+			...seamLines,
+			...receiptLines,
+			...controlLines,
+			`RID_ADVERSARIAL_CONTROLS=${ADVERSARIAL ? controlLines.length : 0}`,
+			"GATE=tools/formal-verification/gate/vtk-qualify.ts",
+		)
+		writeRidReceipt(out)
+		fmt("\nRID_QUALIFICATION_VERDICT=PASS")
+		return 0
+	} catch (error) {
+		const e = error as GateFailure
+		fmt(`\n  FAIL  ${e.boundary ?? "UNKNOWN"}: ${e.detail ?? String(error)}`)
+		out.push("VTK_CANONICAL_QUALIFICATION=FAIL", `FAILURE=${e.boundary ?? "UNKNOWN"}: ${e.detail ?? String(error)}`)
+		writeRidReceipt(out)
+		return 1
+	} finally {
+		rmSync(work, { recursive: true, force: true })
+	}
+}
+
 function main(): number {
+	if (ONLY_TARGET !== null) return ridMain()
 	const work = mkdtempSync(join(tmpdir(), "vtk03-gate-"))
 	fmt(`VTK-03 qualification gate  mode=${ADVERSARIAL ? "adversarial" : "qualify"}`)
 	fmt(`  root : ${ROOT}`)

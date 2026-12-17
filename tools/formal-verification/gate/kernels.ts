@@ -1080,3 +1080,106 @@ export const EXECUTABLE_EVIDENCE: ReadonlyArray<ExecutableEvidenceSuiteSpec> = [
 	},
 ]
 
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-VTK-RID-C2 — VTK-RID TARGET REGISTRATION (recovery attribution).
+//
+// VTK-RID is not an `lsc`-translated TypeScript overlay: its verified artifact
+// is a hand-written Dafny model (byte-conserved, 230 verified) whose executable
+// correspondence to the REAL TypeScript production seams is established by
+// three EXTERNAL gates, each of which owns its own generated receipt. The
+// incumbent gate registers the target here so the selector can resolve it,
+// binds the exact model / production-seam identities, and requires the
+// executed receipts of the external gates (fail-closed when absent or stale).
+// ---------------------------------------------------------------------------
+
+export interface RidSeamSpec {
+	readonly path: string
+	readonly symbols: readonly string[]
+}
+
+export interface RidExternalGateSpec {
+	readonly gateId: string
+	readonly gate: string
+	readonly receipt: string
+	/** EXACT marker lines (matched at line start) that must be present. */
+	readonly markers: readonly string[]
+}
+
+export interface RidTargetSpec {
+	readonly targetId: string
+	readonly model: string
+	readonly modelSha256: string
+	readonly expectedVerified: number
+	readonly forbidTokens: readonly string[]
+	readonly productionSeams: readonly RidSeamSpec[]
+	readonly externalGates: readonly RidExternalGateSpec[]
+	readonly mutationIds: readonly string[]
+	readonly mutationArmCount: number
+	readonly mutationRunner: string
+	readonly regressionSuites: readonly string[]
+}
+
+export const VTK_RID_TARGET: RidTargetSpec = {
+	targetId: "vtk-rid-recovery-attribution",
+	model: "tools/formal-verification/verification/vtk_rid.recovery-attribution.dfy",
+	modelSha256: "ef09bed8c72dddae7a4c36455b718bf4a335d084d4cb581bb076c5f888c769d6",
+	expectedVerified: 230,
+	forbidTokens: ["assume", "axiom", "{:verify false}", "{:axiom}", "decreases *", "extern"],
+	productionSeams: [
+		{
+			path: "sdk/packages/core/src/runtime/config/agent-message-codec.ts",
+			symbols: ["providerMessagesForModelRequest", "runtimeOwnedAttributionMetadata"],
+		},
+		{
+			path: "sdk/packages/shared/src/llms/request-budget.ts",
+			symbols: ["toProviderVisibleMessages"],
+		},
+	],
+	externalGates: [
+		{
+			gateId: "formal-verify",
+			gate: "tools/formal-verification/verification/vtk_rid.formal-verify.ts",
+			receipt: ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/formal-verify-receipt.txt",
+			markers: ["VTK_RID_FORMAL_VERIFY=PASS"],
+		},
+		{
+			gateId: "mutation-campaign",
+			gate: "tools/formal-verification/verification/vtk_rid.mutants.ts",
+			receipt: ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/mutation-campaign-receipt.txt",
+			markers: [
+				"VTK_RID_MUTATION_CAMPAIGN=PASS",
+				"MUTATION_ID_COUNT=8/8",
+				"MUTATION_ARM_COUNT=9/9",
+				"M02A_ARM=EXPECTED_SEMANTIC_REJECTION",
+				"M02B_HISTORICAL_ARM=EXPECTED_SEMANTIC_REJECTION",
+			],
+		},
+		{
+			gateId: "correspondence",
+			gate: "tools/formal-verification/verification/vtk_rid.correspondence.ts",
+			receipt: ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/correspondence-receipt.txt",
+			markers: [
+				"VTK_RID_CORRESPONDENCE=PASS",
+				"F03_UNICODE_MATRIX=PASS",
+				"CP06_CP09_CODEC_HOST_RUNTIME=exit:0",
+				"CP07_RETENTION_COMPACTION=exit:0",
+				"CP09_OBSERVER_ATTEMPT_IDENTITY=exit:0",
+			],
+		},
+	],
+	mutationIds: ["M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08"],
+	mutationArmCount: 9,
+	mutationRunner: "tools/formal-verification/verification/vtk_rid.mutants.ts",
+	regressionSuites: [
+		"sdk/packages/core/src/runtime/orchestration/recovery-delivery-authority.rid02.test.ts",
+		"sdk/packages/core/src/runtime/orchestration/recovery-delivery-authority.rid02.c1.test.ts",
+		"sdk/packages/core/src/runtime/orchestration/recovery-delivery-authority.rid02.c1.host.test.ts",
+		"sdk/packages/core/src/runtime/orchestration/recovery-delivery-authority.rid02.c1.matrix.test.ts",
+		"sdk/packages/core/src/runtime/orchestration/recovery-delivery-authority.rid02.c1.runtime.test.ts",
+		"sdk/packages/core/src/extensions/context/compaction.execution-stagnation-delivery01.test.ts",
+		"sdk/packages/agents/src/agent-runtime.stagnation-recovery-attempt-identity.sra01c1.test.ts",
+		"sdk/packages/agents/src/agent-runtime.stagnation-recovery-accounting.sra01c1.test.ts",
+	],
+}
+
+

@@ -1,0 +1,24 @@
+[
+  {
+    "scope": "BASE_PROOF_QUALIFICATION",
+    "verdict": "FAIL",
+    "act_id": "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE+ACT-CLINEMM-VTK-04-HOST-EXECUTION-POLICY-FORMAL-QUALIFICATION-01",
+    "production_source": "apps/vscode/src/sdk/editor-auto-approval-policy.ts,apps/vscode/src/sdk/editor-path-authority.ts,apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts,apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts",
+    "production_source_sha256": "d2afdc69899ca59d303e1c311b05d3bfe6bfc41a0ddca2baffeea67540f29aed",
+    "production_sources": {
+      "apps/vscode/src/sdk/editor-auto-approval-policy.ts": "fc11e73126684f26bdc846d65b017beb0b8bb0b9c6b2b6562f975515c95d810d",
+      "apps/vscode/src/sdk/editor-path-authority.ts": "41dd3a468a74e66e9ca3b6f4491d869585a40326fba0b97237b36c5c08703452",
+      "apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts": "982320e46984deeb9edac57bc39c0a2b50367acfb1f26a7d64a5805fdb804856",
+      "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts": "320bfed14a4ac6d05db13a8074807c4f8225d6fb866d5e28e6d4780a071f01b2"
+    },
+    "generated_by": "tools/formal-verification/gate/vtk-qualify.ts",
+    "dafny": "4.11.0",
+    "z3_path": "unresolved",
+    "node": "unavailable",
+    "bun": "1.4.4",
+    "lemmascript": "0.6.21",
+    "lockfile_sha256": "2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e",
+    "boundary": "TRANSLATION",
+    "detail": "translator exited 127 for 'vtk02.renewal-budget': env: node: No such file or directory\n"
+  }
+]

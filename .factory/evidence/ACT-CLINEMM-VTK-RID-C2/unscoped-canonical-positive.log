@@ -1,0 +1,12 @@
+VTK-03 qualification gate  mode=qualify
+  root : /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm
+  PASS  [1.source] executable spans and declaration closure conserved (renewalBudget:58b597b71040da85 ProgressSensitiveRenewalPolicy:fdf1daf5014300c1)
+  PASS  [2.contract] complete frozen contract bound for renewalBudget (reference tools/formal-verification/verification/contracts/vtk02.contracts.frozen.txt)
+
+  FAIL  TRANSLATION: translator exited 127 for 'vtk02.renewal-budget': env: node: No such file or directory
+
+QUALIFICATION_VERDICT=FAIL
+  boundary=TRANSLATION
+--- receipt BASE_PROOF_QUALIFICATION FAIL ---
+RESULT=FAIL
+UNSCOPED_POS_EXIT=1
