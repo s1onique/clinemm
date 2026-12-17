@@ -352,7 +352,7 @@ def _gate_calls(h: _Harness) -> list:
     return [call for call in h.vtk_calls if _is_gate_call(call)]
 
 
-def _run(h: _Harness, *, force=None, failure_capture_dir=None):
+def _run(h: _Harness, *, force=None):
     """Drive the real orchestrator; return the harness after the attempt."""
     tmp_path = Path(tempfile.mkdtemp(prefix="clinemm-vtk-contract-"))
     h.tmp_path = tmp_path
@@ -412,7 +412,6 @@ def _run(h: _Harness, *, force=None, failure_capture_dir=None):
             run_vtk=h.vtk_runner(),
             vtk_qualifier=h.vtk_qualifier,
             which=h.which,
-            failure_capture_dir=failure_capture_dir,
         )
     except BuildError as exc:
         h.raised = exc
@@ -1378,73 +1377,6 @@ class TestB13PublicationRollbackConservesPreviousPair(unittest.TestCase):
                 sorted(p.name for p in root.iterdir()),
                 sorted([final_path.name, receipt_path.name, "staged"]),
             )
-
-
-class TestFailureCaptureControls(unittest.TestCase):
-    """ACT-CLINEMM-VTK-RID-C4-C1 — E01/E04 builder capture controls (synthetic).
-
-    SYNTHETIC controls over the real orchestrator with mocked subprocess
-    execution. They do NOT prove the historical incident RED.
-    """
-
-    def test_e01_capture_off_on_is_semantically_equivalent(self):
-        h_off = _Harness()
-        h_off.receipt_factory = _receipt_factory(h_off)
-        _run(h_off)
-        self.assertIsNone(h_off.raised, msg=f"unexpected failure: {h_off.raised}")
-
-        capture_dir = Path(tempfile.mkdtemp(prefix="clinemm-capture-on-")) / "capture"
-        h_on = _Harness()
-        h_on.receipt_factory = _receipt_factory(h_on)
-        _run(h_on, failure_capture_dir=capture_dir)
-        self.assertIsNone(h_on.raised, msg=f"unexpected failure: {h_on.raised}")
-
-        self.assertEqual(h_on.result["source_head"], h_off.result["source_head"])
-        self.assertEqual(h_on.result["source_tree"], h_off.result["source_tree"])
-        self.assertEqual(h_on.result["dogfood_version"], h_off.result["dogfood_version"])
-        self.assertTrue((capture_dir / "builder" / "manifest.json").is_file())
-        summary = json.loads((capture_dir / "builder" / "summary.json").read_text())
-        self.assertTrue(summary["succeeded"])
-
-    def test_e04_evidence_survives_cleanup_and_no_secret_dump(self):
-        os.environ["GITHUB_TOKEN"] = "ghp_super_secret_value_e04"
-        try:
-            capture_root = Path(tempfile.mkdtemp(prefix="clinemm-capture-fail-"))
-            capture_dir = capture_root / "capture"
-            h = _Harness(gate_exit_code=1)
-            h.receipt_factory = _receipt_factory(h)
-            _run(h, failure_capture_dir=capture_dir)
-            self.assertIsNotNone(h.raised)
-            self.assertIn("HALT_VTK_QUALIFICATION_FAILED", str(h.raised))
-            # Actual cleanup removed the disposable worktree.
-            self.assertIsNotNone(h.stage)
-            self.assertFalse(h.stage.exists(), msg="worktree must be cleaned up")
-            # Evidence written OUTSIDE the worktree survives cleanup.
-            for name in (
-                "manifest.json",
-                "context.json",
-                "tool-identity.json",
-                "summary.json",
-                "qualification-receipt.json",
-                "file-hashes.json",
-            ):
-                self.assertTrue(
-                    (capture_dir / "builder" / name).is_file(),
-                    msg=f"missing captured builder/{name}",
-                )
-            summary = json.loads((capture_dir / "builder" / "summary.json").read_text())
-            self.assertFalse(summary["succeeded"])
-            # No secret env dump in any captured file.
-            for path in capture_dir.rglob("*"):
-                if path.is_file():
-                    self.assertNotIn(
-                        "ghp_super_secret_value_e04",
-                        path.read_text(encoding="utf-8", errors="replace"),
-                        msg=f"secret leaked into {path}",
-                    )
-                    self.assertEqual(path.stat().st_mode & 0o777, 0o600)
-        finally:
-            os.environ.pop("GITHUB_TOKEN", None)
 
 
 if __name__ == "__main__":

@@ -25,12 +25,7 @@ import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { resolveRidEvidenceOut } from "./vtk_rid.evidence-out"
-import {
-	captureContext,
-	evaluateSeamBridge,
-	failureCaptureDir,
-	writeCaptureFile,
-} from "./vtk_rid.seam-bridge"
+import { evaluateSeamBridge } from "./vtk_rid.seam-bridge"
 import { toProviderVisibleMessages } from "../../../sdk/packages/shared/src/llms/request-budget.ts"
 import {
 	providerMessagesForModelRequest,
@@ -89,11 +84,6 @@ function run(cmd: string[], cwd: string): ToolResult {
 		stderr,
 	}
 }
-
-// ACT-CLINEMM-VTK-RID-C4-C1 — OPT-IN FAILURE CAPTURE (default off).
-// When `VTK_FAILURE_CAPTURE_DIR` is unset/empty this is null and NO file is
-// written; every predicate and receipt below is unchanged.
-const CAPTURE_DIR = failureCaptureDir()
 
 const log: string[] = []
 function note(line: string): void {
@@ -924,26 +914,6 @@ try {
 	}
 	const build = run([DAFNY, "build", "--target:js", "vtk_rid.correspondence-driver.dfy", "-o", "vtkridcorr"], work)
 	compileOut = build.out
-	if (CAPTURE_DIR !== null) {
-		writeCaptureFile(CAPTURE_DIR, "correspondence/model-build.stdout.log", build.stdout)
-		writeCaptureFile(CAPTURE_DIR, "correspondence/model-build.stderr.log", build.stderr)
-		writeCaptureFile(
-			CAPTURE_DIR,
-			"correspondence/model-build.meta.json",
-			`${JSON.stringify(
-				{
-					argv: [DAFNY, "build", "--target:js", "vtk_rid.correspondence-driver.dfy", "-o", "vtkridcorr"],
-					cwd: work,
-					status: build.status,
-					signal: build.signal,
-					error: build.error,
-					modelSha,
-				},
-				null,
-				2,
-			)}\n`,
-		)
-	}
 	const artifact = join(work, "vtkridcorr.js")
 	if (!existsSync(artifact)) {
 		failures.push(`EXECUTION: compiler produced no artifact: ${build.out.slice(-400)}`)
@@ -951,26 +921,6 @@ try {
 		artifactSha = sha256(readFileSync(artifact))
 		const execute = run([BUN, "vtkridcorr.js"], work)
 		execOut = execute.out
-		if (CAPTURE_DIR !== null) {
-			writeCaptureFile(CAPTURE_DIR, "correspondence/model-exec.stdout.log", execute.stdout)
-			writeCaptureFile(CAPTURE_DIR, "correspondence/model-exec.stderr.log", execute.stderr)
-			writeCaptureFile(
-				CAPTURE_DIR,
-				"correspondence/model-exec.meta.json",
-				`${JSON.stringify(
-					{
-						argv: [BUN, "vtkridcorr.js"],
-						cwd: work,
-						status: execute.status,
-						signal: execute.signal,
-						error: execute.error,
-						artifactSha256: artifactSha,
-					},
-					null,
-					2,
-				)}\n`,
-			)
-		}
 		note(`EXECUTE_EXIT=${execute.status} ARTIFACT_SHA256=${artifactSha}`)
 		if (execute.error) failures.push(`EXECUTION: run spawn error: ${execute.error}`)
 		if (execute.signal) failures.push(`EXECUTION: signalled (${execute.signal})`)
@@ -1205,8 +1155,6 @@ const SEAM_SUITES: readonly SeamSuite[] = [
 	},
 ]
 const seamResults: string[] = []
-// ACT-CLINEMM-VTK-RID-C4-C1 — complete per-seam evidence for opt-in capture.
-const seamCaptures: Array<Record<string, unknown>> = []
 for (const suite of SEAM_SUITES) {
 	const argv = [BUN, "x", "vitest", "run", ...suite.files, "--config", "vitest.config.ts"]
 	const res = run(argv, suite.cwd)
@@ -1214,47 +1162,6 @@ for (const suite of SEAM_SUITES) {
 	seamResults.push(evaluated.summary)
 	note(`SEAM_BRIDGE ${evaluated.summary}`)
 	if (!evaluated.ok && evaluated.failure !== null) failures.push(evaluated.failure)
-	if (CAPTURE_DIR !== null) {
-		// Raw streams captured SEPARATELY, BEFORE any 300-char tail truncation.
-		writeCaptureFile(CAPTURE_DIR, `correspondence/seams/${suite.id}.stdout.log`, res.stdout)
-		writeCaptureFile(CAPTURE_DIR, `correspondence/seams/${suite.id}.stderr.log`, res.stderr)
-		writeCaptureFile(
-			CAPTURE_DIR,
-			`correspondence/seams/${suite.id}.meta.json`,
-			`${JSON.stringify(
-				{
-					id: suite.id,
-					argv,
-					cwd: suite.cwd,
-					status: res.status,
-					signal: res.signal,
-					error: res.error,
-					expected: evaluated.expected,
-					regex: evaluated.regex,
-					predicate: evaluated.predicate,
-					ok: evaluated.ok,
-					summary: evaluated.summary,
-					failure: evaluated.failure,
-				},
-				null,
-				2,
-			)}\n`,
-		)
-		seamCaptures.push({
-			id: suite.id,
-			argv,
-			cwd: suite.cwd,
-			status: res.status,
-			signal: res.signal,
-			error: res.error,
-			expected: evaluated.expected,
-			regex: evaluated.regex,
-			predicate: evaluated.predicate,
-			ok: evaluated.ok,
-			summary: evaluated.summary,
-			failure: evaluated.failure,
-		})
-	}
 }
 
 // Comparator negative control: a tampered observation MUST be detected.
@@ -1332,44 +1239,4 @@ const logLines = [
 	...receiptLines,
 ]
 writeFileSync(LOGFILE, `${logLines.join("\n")}\n`)
-// ACT-CLINEMM-VTK-RID-C4-C1 — opt-in COMPLETE failure capture (default off):
-// full failures/mismatches (never the receipt's 40-mismatch/300-char truncation
-// or the log's compile/exec tails), per-seam attribution, verdict and exit.
-if (CAPTURE_DIR !== null) {
-	writeCaptureFile(CAPTURE_DIR, "correspondence/failures.txt", `${failures.join("\n")}\n`)
-	writeCaptureFile(CAPTURE_DIR, "correspondence/mismatches.txt", `${mismatches.join("\n")}\n`)
-	writeCaptureFile(CAPTURE_DIR, "correspondence/compile-output.log", compileOut)
-	writeCaptureFile(CAPTURE_DIR, "correspondence/exec-output.log", execOut)
-	writeCaptureFile(
-		CAPTURE_DIR,
-		"correspondence/summary.json",
-		`${JSON.stringify(
-			{
-				verdict: pass ? "PASS" : "FAIL",
-				exit: pass ? 0 : 1,
-				failureCount: failures.length,
-				mismatchCount: mismatches.length,
-				failures,
-				mismatches,
-				modelSha256: modelSha,
-				compiledArtifactSha256: artifactSha,
-				seamResults,
-				seams: seamCaptures,
-				comparatorNegativeControl,
-				inputSensitivityDistinct: canonValues.size,
-				groupCounters: Object.fromEntries(counters),
-				receiptLines,
-				context: captureContext({
-					evidenceDir: EVIDENCE,
-					receiptPath: RECEIPT,
-					logPath: LOGFILE,
-					dafnyBin: DAFNY,
-					bunBin: BUN,
-				}),
-			},
-			null,
-			2,
-		)}\n`,
-	)
-}
 process.exit(pass ? 0 : 1)

@@ -36,15 +36,7 @@ export interface ToolResponse {
 	readonly signal: string | null
 	/** True when the process could not be started at all. */
 	readonly spawnFailed: boolean
-	/** Merged stream (stdout + stderr), unchanged incumbent predicate input. */
 	readonly out: string
-	/**
-	 * ACT-CLINEMM-VTK-RID-C4-C1 — raw streams captured SEPARATELY for opt-in
-	 * failure evidence. Additive only: `out` remains the merged text every
-	 * existing predicate consumes.
-	 */
-	readonly stdout?: string
-	readonly stderr?: string
 }
 
 /** The classified meaning of a `dafny verify` invocation. */

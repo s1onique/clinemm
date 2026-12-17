@@ -20,7 +20,7 @@
  * Run with: bun test tools/formal-verification/gate/vtk-qualify.test.ts
  */
 import { describe, expect, it } from "bun:test"
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import {
@@ -670,90 +670,6 @@ describe("VTK-RID-C3 — fresh execution authority, strict receipts and selector
 				validateRidGateReceipt(mutationGate, target, goodMut.replace("MUTATION_ARM_COUNT=9/9", "MUTATION_ARM_COUNT=8/9")),
 			),
 		).toBe("RID_EXTERNAL_GATE_RECEIPT")
-	})
-
-	it("E01 — capture ON/OFF equivalence: a valid gate is accepted identically", () => {
-		const previous = process.env.VTK_FAILURE_CAPTURE_DIR
-		try {
-			delete process.env.VTK_FAILURE_CAPTURE_DIR
-			const off = executeRidExternalGate(target, formalGate, mkDir(), writeRunner(syntheticRidGateReceipt(formalGate, target)))
-			const captureDir = mkDir()
-			process.env.VTK_FAILURE_CAPTURE_DIR = captureDir
-			const on = executeRidExternalGate(target, formalGate, mkDir(), writeRunner(syntheticRidGateReceipt(formalGate, target)))
-			expect(on.status).toBe(off.status)
-			expect(on.receiptSha256).toBe(off.receiptSha256)
-			expect(on.gateId).toBe(off.gateId)
-			const meta = JSON.parse(readFileSync(join(captureDir, "rid-gates", "formal-verify.meta.json"), "utf8"))
-			expect(meta.failureBoundary).toBeNull()
-			expect(meta.status).toBe(0)
-		} finally {
-			if (previous === undefined) delete process.env.VTK_FAILURE_CAPTURE_DIR
-			else process.env.VTK_FAILURE_CAPTURE_DIR = previous
-		}
-	})
-
-	it("E02 — child PASS text with nonzero exit is rejected and FULL streams survive beyond the 300-char tail", () => {
-		const previous = process.env.VTK_FAILURE_CAPTURE_DIR
-		const captureDir = mkDir()
-		process.env.VTK_FAILURE_CAPTURE_DIR = captureDir
-		try {
-			const head = "EARLIER-FAILURE-MARKER:" + "A".repeat(1200)
-			const passLooking: RidGateRunner = (g, dir) => {
-				writeFileSync(join(dir, g.receiptName), syntheticRidGateReceipt(g, target), "utf8")
-				return {
-					status: 1,
-					signal: null,
-					spawnFailed: false,
-					out: head + " VTK_RID_CORRESPONDENCE=PASS",
-					stdout: head + " VTK_RID_CORRESPONDENCE=PASS",
-					stderr: "STDERR-DETAIL-MARKER",
-					argv: ["bun", g.gate],
-					cwd: "/repo",
-				}
-			}
-			expect(boundaryOf(() => executeRidExternalGate(target, formalGate, mkDir(), passLooking))).toBe(
-				"RID_EXTERNAL_GATE_EXECUTION",
-			)
-			const base = join(captureDir, "rid-gates", "formal-verify")
-			expect(readFileSync(base + ".stdout.log", "utf8")).toContain("EARLIER-FAILURE-MARKER")
-			expect(readFileSync(base + ".stdout.log", "utf8").length).toBeGreaterThan(1200)
-			expect(readFileSync(base + ".stderr.log", "utf8")).toBe("STDERR-DETAIL-MARKER")
-			const meta = JSON.parse(readFileSync(base + ".meta.json", "utf8"))
-			expect(meta.status).toBe(1)
-			expect(meta.failureBoundary).toBe("RID_EXTERNAL_GATE_EXECUTION")
-			expect(meta.argv).toEqual(["bun", formalGate.gate])
-			expect(meta.cwd).toBe("/repo")
-		} finally {
-			if (previous === undefined) delete process.env.VTK_FAILURE_CAPTURE_DIR
-			else process.env.VTK_FAILURE_CAPTURE_DIR = previous
-		}
-	})
-
-	it("E04 — capture OFF writes nothing; capture write failure cannot authorize success", () => {
-		const previous = process.env.VTK_FAILURE_CAPTURE_DIR
-		try {
-			const dir = mkDir()
-			delete process.env.VTK_FAILURE_CAPTURE_DIR
-			executeRidExternalGate(target, formalGate, mkDir(), writeRunner(syntheticRidGateReceipt(formalGate, target)))
-			expect(readdirSync(dir)).toEqual([])
-			// A capture destination that cannot be written must not turn a
-			// failing gate into a pass.
-			const blockedRoot = mkDir()
-			const blocked = join(blockedRoot, "blocked-file")
-			writeFileSync(blocked, "x")
-			process.env.VTK_FAILURE_CAPTURE_DIR = blocked
-			const failing: RidGateRunner = (g, dir2) => {
-				writeFileSync(join(dir2, g.receiptName), syntheticRidGateReceipt(g, target), "utf8")
-				return { status: 1, signal: null, spawnFailed: false, out: "PASS" }
-			}
-			expect(boundaryOf(() => executeRidExternalGate(target, formalGate, mkDir(), failing))).toBe(
-				"RID_EXTERNAL_GATE_EXECUTION",
-			)
-			expect(existsSync(blocked)).toBe(true)
-		} finally {
-			if (previous === undefined) delete process.env.VTK_FAILURE_CAPTURE_DIR
-			else process.env.VTK_FAILURE_CAPTURE_DIR = previous
-		}
 	})
 })
 

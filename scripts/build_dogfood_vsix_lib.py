@@ -287,176 +287,6 @@ LIVE_RUNTIME_QUALIFICATION_SCOPE = "LIVE_RUNTIME_QUALIFICATION"
 VTK_QUALIFICATION_TIMEOUT_SECONDS = 3_600
 VTK_DEPENDENCY_TIMEOUT_SECONDS = 1_800
 
-# ACT-CLINEMM-VTK-RID-C4-C1 — OPT-IN FAILURE CAPTURE (default OFF).
-# When an explicit absolute capture directory is supplied, the builder writes
-# its own manifest/context/stage records there and propagates the destination
-# to the qualification gate + correspondence gate, which write raw per-seam and
-# outer-gate evidence OUTSIDE the disposable worktree (so it survives cleanup).
-# When no directory is supplied this is inert: no file, env var, argument, cwd
-# or exit decision changes.
-VTK_FAILURE_CAPTURE_ENV_VAR = "VTK_FAILURE_CAPTURE_DIR"
-_FAILURE_CAPTURE_STAGE_LEDGER: Optional[Path] = None
-_FAILURE_CAPTURE_ENV_ALLOWLIST: tuple[str, ...] = (
-    "CI",
-    "NO_COLOR",
-    "FORCE_COLOR",
-    "CLICOLOR",
-    "CLICOLOR_FORCE",
-    "COLORTERM",
-    "TERM",
-    "GITHUB_ACTIONS",
-    "PATH",
-    "NODE_PATH",
-    "SHELL",
-    "LANG",
-    "LC_ALL",
-    "TMPDIR",
-    "VTK_FAILURE_CAPTURE_DIR",
-    "RID_RUN_OUT",
-    "RID_EVIDENCE_OUT",
-)
-
-
-def _capture_write(capture_dir: Optional[Path], relative_path: str, content: str) -> None:
-    """Write one private capture file (0600 in 0700 dir). NEVER raises: a
-    capture failure is reported but must never change a build decision."""
-    if capture_dir is None:
-        return
-    try:
-        target = capture_dir / relative_path
-        target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-        target.write_text(content, encoding="utf-8")
-        try:
-            os.chmod(target, 0o600)
-        except OSError:
-            pass
-    except OSError as exc:
-        print(
-            f"WARNING: failure capture write failed ({relative_path}): {exc}",
-            file=sys.stderr,
-        )
-
-
-def _capture_record_stage(
-    argv: Sequence[str],
-    cwd: Path,
-    exit_code: Optional[int],
-    started: float,
-    error: Optional[str] = None,
-) -> None:
-    """Append one stage record when capture is active (module-level opt-in)."""
-    if _FAILURE_CAPTURE_STAGE_LEDGER is None:
-        return
-    record = {
-        "argv": list(argv),
-        "cwd": str(cwd),
-        "exit": exit_code,
-        "duration_ms": int((time.monotonic() - started) * 1000),
-        "error": error,
-    }
-    _capture_write(
-        _FAILURE_CAPTURE_STAGE_LEDGER,
-        "builder/stages.jsonl",
-        json.dumps(record) + "\n",
-    )
-
-
-def _capture_append_stage(
-    argv: Sequence[str],
-    cwd: Path,
-    exit_code: Optional[int],
-    started: float,
-    error: Optional[str] = None,
-) -> None:
-    if _FAILURE_CAPTURE_STAGE_LEDGER is None:
-        return
-    try:
-        target = _FAILURE_CAPTURE_STAGE_LEDGER / "builder" / "stages.jsonl"
-        target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-        line = json.dumps(
-            {
-                "argv": list(argv),
-                "cwd": str(cwd),
-                "exit": exit_code,
-                "duration_ms": int((time.monotonic() - started) * 1000),
-                "error": error,
-            }
-        )
-        with target.open("a", encoding="utf-8") as handle:
-            handle.write(line + "\n")
-        try:
-            os.chmod(target, 0o600)
-        except OSError:
-            pass
-    except OSError as exc:
-        print(f"WARNING: failure capture stage record failed: {exc}", file=sys.stderr)
-
-
-def _capture_tool_identity() -> dict:
-    """Resolved executables + tool versions (non-secret host context)."""
-    tools = ["git", "nix", "bun", "node", "npm", "dafny", "python3"]
-    resolved = {name: shutil.which(name) for name in tools}
-    versions: dict = {}
-    for name in tools:
-        exe = resolved.get(name)
-        if not exe:
-            versions[name] = "unavailable"
-            continue
-        try:
-            probe = subprocess.run(
-                [exe, "--version"],
-                stdout=subprocess.PIPE,
-                stderr=subprocess.STDOUT,
-                text=True,
-                timeout=10,
-            )
-            versions[name] = (probe.stdout or "").strip().splitlines()[0] if probe.stdout else "unavailable"
-        except (OSError, subprocess.SubprocessError) as exc:
-            versions[name] = f"probe_failed:{exc}"
-    return {"resolved_executables": resolved, "versions": versions}
-
-
-def _capture_allowlisted_env() -> dict:
-    return {
-        key: os.environ[key]
-        for key in _FAILURE_CAPTURE_ENV_ALLOWLIST
-        if key in os.environ
-    }
-
-
-def _capture_context() -> dict:
-    return {
-        "platform": sys.platform,
-        "python": sys.version,
-        "python_executable": sys.executable,
-        "argv": list(sys.argv),
-        "cwd": os.getcwd(),
-        "stdout_isatty": bool(getattr(sys.stdout, "isatty", lambda: False)()),
-        "stderr_isatty": bool(getattr(sys.stderr, "isatty", lambda: False)()),
-        "cpu_count": os.cpu_count(),
-        "env": _capture_allowlisted_env(),
-    }
-
-
-def _write_capture_manifest(capture_dir: Path) -> None:
-    """Write SHA-256 hashes of EVERY captured file (best effort, never raises)."""
-    try:
-        entries: dict = {}
-        for path in sorted(capture_dir.rglob("*")):
-            if not path.is_file():
-                continue
-            try:
-                entries[str(path.relative_to(capture_dir))] = compute_sha256(path)
-            except OSError:
-                continue
-        _capture_write(
-            capture_dir,
-            "builder/file-hashes.json",
-            json.dumps(entries, indent=2, sort_keys=True) + "\n",
-        )
-    except OSError as exc:
-        print(f"WARNING: failure capture manifest failed: {exc}", file=sys.stderr)
-
 
 def vtk_qualification_command() -> list[str]:
     """The INCUMBENT canonical formal-qualification invocation.
@@ -518,7 +348,6 @@ def _default_run_vtk(
     command is a hard failure — never a smaller-looking success.
     """
     print("+", " ".join(argv), "(cwd=" + str(cwd) + ")", file=sys.stderr)
-    _started = time.monotonic()
     try:
         completed = subprocess.run(
             list(argv),
@@ -528,18 +357,15 @@ def _default_run_vtk(
             timeout=timeout_seconds,
         )
     except subprocess.TimeoutExpired as exc:
-        _capture_append_stage(argv, cwd, None, _started, error="timeout")
         raise BuildError(
             "HALT_VTK_QUALIFICATION_TIMEOUT: the mandatory formal qualification "
             f"stage did not conclude within {timeout_seconds}s: {' '.join(argv)}"
         ) from exc
     except OSError as exc:
-        _capture_append_stage(argv, cwd, None, _started, error=str(exc))
         raise BuildError(
             "HALT_VTK_GATE_NOT_EXECUTABLE: cannot start the mandatory formal "
             f"qualification command {' '.join(argv)}: {exc}"
         ) from exc
-    _capture_append_stage(argv, cwd, completed.returncode, _started)
     return completed.returncode
 
 
@@ -866,7 +692,6 @@ def run_vtk_formal_qualification(
     run_cmd: Optional[Callable[[Sequence[str], Path], str]] = None,
     which: Optional[Callable[[str], Optional[str]]] = None,
     timeout_seconds: int = VTK_QUALIFICATION_TIMEOUT_SECONDS,
-    failure_capture_dir: Optional[Path] = None,
 ) -> dict:
     """THE MANDATORY STAGE: formally qualify the exact packaging subject.
 
@@ -907,10 +732,6 @@ def run_vtk_formal_qualification(
         pass
     env = dict(os.environ)
     env[VTK_RECEIPT_ENV_VAR] = str(receipt_path)
-    # ACT-CLINEMM-VTK-RID-C4-C1: opt-in failure capture propagates to the gate
-    # and correspondence child. Absent capture dir => environment UNCHANGED.
-    if failure_capture_dir is not None:
-        env[VTK_FAILURE_CAPTURE_ENV_VAR] = str(failure_capture_dir)
 
     started = time.monotonic()
     exit_code = _execute_vtk(
@@ -2346,7 +2167,6 @@ def _default_run(argv: Sequence[str], cwd: Path, *, capture: bool = True) -> str
     running build has a readable trace), then either captures stdout
     or streams it; on non-zero exit, raises :class:`BuildError`."""
     print("+", " ".join(argv), file=sys.stderr)
-    _started = time.monotonic()
     p = subprocess.run(
         list(argv),
         cwd=cwd,
@@ -2354,7 +2174,6 @@ def _default_run(argv: Sequence[str], cwd: Path, *, capture: bool = True) -> str
         stdout=subprocess.PIPE if capture else None,
         stderr=subprocess.PIPE if capture else None,
     )
-    _capture_append_stage(argv, cwd, p.returncode, _started)
     if p.returncode != 0:
         if capture:
             if p.stdout:
@@ -3124,7 +2943,6 @@ def build_dogfood_vsix(
     extension_ns_name: str = "s1onique.clinemm",
     force: bool = False,
     extension_short_name: str = "clinemm",
-    failure_capture_dir: Optional[Path] = None,
     # Test seams:
     run_cmd: Optional[Callable[[Sequence[str], Path], str]] = None,
     run_visible: Optional[Callable[[Sequence[str], Path], None]] = None,
@@ -3182,12 +3000,6 @@ def build_dogfood_vsix(
     if run_visible is None:
         run_visible = lambda argv, cwd: _default_run(argv, cwd, capture=False)
 
-    # ACT-CLINEMM-VTK-RID-C4-C1 — opt-in failure capture is set up inside the
-    # build try/finally so the module-level stage ledger is always cleared.
-    global _FAILURE_CAPTURE_STAGE_LEDGER
-    capture_dir: Optional[Path] = None
-    build_succeeded = False
-
     # ---- D02 CLEAN_SOURCE_ONLY (DOGFOOD01) ------------------------------
     status_output = run_cmd(
         ["git", "status", "--porcelain=v1", "--untracked-files=all"], repo
@@ -3226,56 +3038,6 @@ def build_dogfood_vsix(
     stage_apps = stage / "apps" / "vscode"
 
     try:
-        # ---- OPT-IN FAILURE CAPTURE SETUP (default OFF) ------------------
-        if failure_capture_dir is not None:
-            raw_capture = Path(failure_capture_dir)
-            if not raw_capture.is_absolute():
-                raise BuildError(
-                    "HALT_FAILURE_CAPTURE_CONFIG: failure capture directory must "
-                    f"be an absolute path: {failure_capture_dir}"
-                )
-            capture_dir = raw_capture.resolve()
-            if capture_dir == stage or stage in capture_dir.parents:
-                raise BuildError(
-                    "HALT_FAILURE_CAPTURE_CONFIG: failure capture directory must "
-                    f"be outside the disposable worktree: {capture_dir}"
-                )
-            try:
-                capture_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
-            except OSError as exc:
-                raise BuildError(
-                    "HALT_FAILURE_CAPTURE_CONFIG: cannot create failure capture "
-                    f"directory {capture_dir}: {exc}"
-                ) from exc
-            _FAILURE_CAPTURE_STAGE_LEDGER = capture_dir
-            _capture_write(
-                capture_dir,
-                "builder/context.json",
-                json.dumps(_capture_context(), indent=2) + "\n",
-            )
-            _capture_write(
-                capture_dir,
-                "builder/tool-identity.json",
-                json.dumps(_capture_tool_identity(), indent=2) + "\n",
-            )
-            _capture_write(
-                capture_dir,
-                "builder/manifest.json",
-                json.dumps(
-                    {
-                        "run_id": f"{head[:9]}-{int(time.time())}-{os.getpid()}",
-                        "source_head": head,
-                        "source_tree": source_tree,
-                        "tracked_state": status_output,
-                        "worktree_path": str(stage),
-                        "repo": str(repo),
-                        "dogfood_version": dogfood_version,
-                    },
-                    indent=2,
-                )
-                + "\n",
-            )
-
         # ---- D05 / D06 CANONICAL_BUILD ----------------------------------
         # CORRECTION02: delegate to ``run_canonical_build`` rather than
         # duplicate the three commands inline. The wrong-cwd defect for
@@ -3334,7 +3096,6 @@ def build_dogfood_vsix(
             run_vtk=run_vtk,
             run_cmd=run_cmd,
             which=which,
-            failure_capture_dir=failure_capture_dir,
         )
 
         # ---- D03 SOURCE_IMMUTABILITY post-build assertions --------------
@@ -3512,51 +3273,13 @@ def build_dogfood_vsix(
             )
             result["installed"] = f"{extension_ns_name}@{dogfood_version}"
 
-        build_succeeded = True
         return result
     finally:
         # ---- D12 CLEANUP (DOGFOOD09) ------------------------------------
         # Single finally; ``create_detached_worktree()`` already cleans
         # its own tempdir on creation failure, so no separate outer
         # ``except`` block is needed to catch that case.
-        try:
-            # ACT-CLINEMM-VTK-RID-C4-C1 — preserve evidence OUTSIDE the
-            # disposable worktree BEFORE cleanup. The capture dir was supplied
-            # by the operator and sits outside ``temp``; the qualification
-            # receipt is copied out of the worktree so it survives teardown.
-            # A capture failure never changes the build outcome.
-            if capture_dir is not None:
-                try:
-                    receipt_src = stage / VTK_QUALIFICATION_RECEIPT_FILENAME
-                    if receipt_src.is_file():
-                        _capture_write(
-                            capture_dir,
-                            "builder/qualification-receipt.json",
-                            receipt_src.read_text(encoding="utf-8"),
-                        )
-                    _capture_write(
-                        capture_dir,
-                        "builder/summary.json",
-                        json.dumps(
-                            {
-                                "succeeded": build_succeeded,
-                                "source_head": head,
-                                "source_tree": source_tree,
-                                "worktree_path": str(stage),
-                            },
-                            indent=2,
-                        )
-                        + "\n",
-                    )
-                    _write_capture_manifest(capture_dir)
-                except OSError as exc:
-                    print(
-                        f"WARNING: failure capture finalization failed: {exc}",
-                        file=sys.stderr,
-                    )
-        finally:
-            _FAILURE_CAPTURE_STAGE_LEDGER = None
-            finalize_worktree(repo, stage, temp, run_visible=run_visible)
+        finalize_worktree(repo, stage, temp, run_visible=run_visible)
 
 
 __all__ = [
