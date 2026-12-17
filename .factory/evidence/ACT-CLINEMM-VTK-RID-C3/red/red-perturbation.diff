@@ -1,0 +1,13 @@
+diff --git a/tools/formal-verification/verification/vtk_rid.formal-verify.ts b/tools/formal-verification/verification/vtk_rid.formal-verify.ts
+index 348da7932..7e63b06f8 100644
+--- a/tools/formal-verification/verification/vtk_rid.formal-verify.ts
++++ b/tools/formal-verification/verification/vtk_rid.formal-verify.ts
+@@ -99,7 +99,7 @@ const NO_BYPASS_TOKENS: ReadonlyArray<{ readonly name: string; readonly re: RegE
+ 
+ /** EXACT rows the independently-specified smoke roster must produce. */
+ const EXPECTED_ROWS: readonly string[] = [
+-	"C1-empty-groups|0",
++	"C1-empty-groups|9",  // C3 F06 RED perturbation: altered independent expectation
+ 	"C1-empty-restore|ok=true|same=true|out=(none)|attr=(none)",
+ 	"C1-empty-restore-canonical|(none)",
+ 	"C2-ordinary-groups|1",
