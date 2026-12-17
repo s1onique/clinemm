@@ -1,0 +1,63 @@
+[0m[2m[35m$[0m [2m[1mvitest run --config vitest.config.ts "src/sdk/__tests__/bcb-blocked-terminal-liveness01.bctl01.test.ts" "src/sdk/__tests__/bcb-blocked-terminal-liveness01-c1.delayed-verdict-ownership.test.ts" src/sdk/__tests__/execution-authority-convergence-terminal-observation-continuation-authority.eac-toca.test.ts "src/sdk/__tests__/execution-authority-convergence02.eac02.blocked-terminal-discriminator.test.ts"[0m
+(node:62506) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:62527) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:62528) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:62526) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:62529) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/execution-authority-convergence02.eac02.blocked-terminal-discriminator.test.ts > ACT-CLINEMM-EXECUTION-AUTHORITY-CONVERGENCE-02 — blocked-terminal settlement discriminator > R01: a repeated same-episode observation_unavailable verdict commits exactly one terminal transition
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/bcb-blocked-terminal-liveness01.bctl01.test.ts > ACT-CLINEMM-BCB-BLOCKED-TERMINAL-LIVENESS-01 > C01: a second held completion with no remaining progress driver must reach a truthful non-working disposition
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/bcb-blocked-terminal-liveness01-c1.delayed-verdict-ownership.test.ts > ACT-CLINEMM-BCB-BLOCKED-TERMINAL-LIVENESS-01-C1 — delayed-verdict ownership > DV-01: a delayed stalled verdict must not override operator cancellation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/execution-authority-convergence-terminal-observation-continuation-authority.eac-toca.test.ts > ACT-CLINEMM-EAC-TOCA — RED-B: stale stalled verdict vs admitted successor > RED-B-01: a stale stalled verdict must not overwrite an admitted successor's committed streaming phase
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/bcb-blocked-terminal-liveness01.bctl01.test.ts > ACT-CLINEMM-BCB-BLOCKED-TERMINAL-LIVENESS-01 > C01: a second held completion with no remaining progress driver must reach a truthful non-working disposition
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/bcb-blocked-terminal-liveness01-c1.delayed-verdict-ownership.test.ts > ACT-CLINEMM-BCB-BLOCKED-TERMINAL-LIVENESS-01-C1 — delayed-verdict ownership > DV-01: a delayed stalled verdict must not override operator cancellation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/execution-authority-convergence-terminal-observation-continuation-authority.eac-toca.test.ts > ACT-CLINEMM-EAC-TOCA — RED-B: stale stalled verdict vs admitted successor > RED-B-01: a stale stalled verdict must not overwrite an admitted successor's committed streaming phase
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/execution-authority-convergence02.eac02.blocked-terminal-discriminator.test.ts > ACT-CLINEMM-EXECUTION-AUTHORITY-CONVERGENCE-02 — blocked-terminal settlement discriminator > R02: a current owned stalled verdict settles even when the marker already preserves observation_unavailable
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/execution-authority-convergence02.eac02.blocked-terminal-discriminator.test.ts > ACT-CLINEMM-EXECUTION-AUTHORITY-CONVERGENCE-02 — blocked-terminal settlement discriminator > R02: a current owned stalled verdict settles even when the marker already preserves observation_unavailable
+[EAC-02][R02] epoch=0 phaseBefore=error phaseAfter=error writer=session-event-bcb-blocked-stalled-no-progress settledTransitions=[{"phase":"streaming","writerId":"session-event-pending-prompt-submitted"},{"phase":"error","writerId":"session-event-bcb-blocked-stalled-no-progress"}]
+
+stdout | src/sdk/__tests__/execution-authority-convergence02.eac02.blocked-terminal-discriminator.test.ts > ACT-CLINEMM-EXECUTION-AUTHORITY-CONVERGENCE-02 — blocked-terminal settlement discriminator > R03: the equivalent current stalled verdict without a prior preserved reason settles identically
+[EAC-02][R03] phaseAfter=error writer=session-event-bcb-blocked-stalled-no-progress settledTransitions=[{"phase":"streaming","writerId":"session-event-pending-prompt-submitted"},{"phase":"resumable","writerId":"session-event-bcb-hold-resumable"},{"phase":"error","writerId":"session-event-bcb-blocked-stalled-no-progress"}]
+
+ ✓ src/sdk/__tests__/execution-authority-convergence-terminal-observation-continuation-authority.eac-toca.test.ts (2 tests) 164ms
+ ✓ src/sdk/__tests__/bcb-blocked-terminal-liveness01-c1.delayed-verdict-ownership.test.ts (4 tests) 261ms
+stdout | src/sdk/__tests__/execution-authority-convergence02.eac02.blocked-terminal-discriminator.test.ts > ACT-CLINEMM-EXECUTION-AUTHORITY-CONVERGENCE-02 — blocked-terminal settlement discriminator > X01: a new obligation episode does not inherit the previous episode's observation_unavailable reason
+[EAC-02][X01] firstEpoch=0 bumpedEpoch=1 secondReason=observation_unavailable secondEpoch=1
+
+ ✓ src/sdk/__tests__/execution-authority-convergence02.eac02.blocked-terminal-discriminator.test.ts (7 tests) 369ms
+ ✓ src/sdk/__tests__/bcb-blocked-terminal-liveness01.bctl01.test.ts (13 tests) 7395ms
+     ✓ C08b: a disappeared session clears the obligation without any cross-session phase write  2281ms
+     ✓ C11: operator cancellation during a held completion is not overridden by a late re-evaluation  2322ms
+     ✓ C12: a successor session identity is not mutated by the previous session's obligation  2288ms
+
+ Test Files  4 passed (4)
+      Tests  26 passed (26)
+   Start at  18:09:30
+   Duration  12.50s (transform 13.00s, setup 15.78s, import 4.37s, tests 8.19s, environment 1ms)
+

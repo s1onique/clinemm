@@ -1,0 +1,56 @@
+[0m[2m[35m$[0m [2m[1mvitest run --config vitest.config.ts "src/sdk/__tests__/terminal-recovery-authority-c5c1.d08.probe.test.ts"[0m
+(node:98164) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:98187) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/terminal-recovery-authority-c5c1.d08.probe.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C1 — D08 actual pending-prompt queue drainage and successor authority > D08-A: a continuation stays QUEUED before drainage; the intervention publishes once and no new successor is admitted
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-recovery-authority-c5c1.d08.probe.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C1 — D08 actual pending-prompt queue drainage and successor authority > D08-A: a continuation stays QUEUED before drainage; the intervention publishes once and no new successor is admitted
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/terminal-recovery-authority-c5c1.d08.probe.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C1 — D08 actual pending-prompt queue drainage and successor authority > D08-A: a continuation stays QUEUED before drainage; the intervention publishes once and no new successor is admitted
+D08-A_EVIDENCE {"heldJobId":"cmd_c5c1_d08_a","enqueued":1,"stalledInterventions":1,"errorPhaseWrites":1,"completedPhaseWrites":0,"drains":1,"dispatches":1,"sends":1,"queuedAfterDrain":0}
+
+stdout | src/sdk/__tests__/terminal-recovery-authority-c5c1.d08.probe.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C1 — D08 actual pending-prompt queue drainage and successor authority > D08-B: after the successor admission a late predecessor verdict neither re-enqueues nor revokes; successor authority conserved
+D08-B_EVIDENCE {"heldJobId":"cmd_c5c1_d08_b","admittedPromptId":"pending_1797519518562_NaWaM","admittedJobId":"cmd_c5c1_d08_b","enqueued":1,"drains":1,"sends":1,"queuedAfterLateVerdict":0,"streamingWrites":2,"completedWrites":0,"errorWrites":1,"stalledInterventions":1}
+
+stdout | src/sdk/__tests__/terminal-recovery-authority-c5c1.d08.probe.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C1 — D08 actual pending-prompt queue drainage and successor authority > D08-C: duplicate enqueue dedupes, a stale predecessor callback after successor commit grants nothing, foreign owner gets no credit
+D08-C_EVIDENCE {"heldJobId":"cmd_c5c1_d08_c","foreignJobId":"cmd_c5c1_d08_foreign","enqueueHookFires":2,"queueAfterDuplicate":1,"drains":1,"dispatches":1,"sends":1,"ownedOutstanding":["cmd_c5c1_d08_c"],"foreignDisposition":null,"completedWrites":0}
+
+stdout | src/sdk/__tests__/terminal-recovery-authority-c5c1.d08.probe.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C1 — D08 actual pending-prompt queue drainage and successor authority > D08-D: after a stalled episode an independent user prompt admits normally and a held-set contraction grants a fresh continuation entitlement that is admitted
+D08-D_OBSERVATION {"ok":true,"jobId":"cmd_c5c1_d08_d_a","state":"exited","elapsedMs":0,"deadlineRemainingMs":0,"stdout":"","stderr":"","outputTruncated":false,"exitCode":0,"outputRetained":false,"observation":"evicted_receipt"}
+
+stdout | src/sdk/__tests__/terminal-recovery-authority-c5c1.d08.probe.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C1 — D08 actual pending-prompt queue drainage and successor authority > D08-D: after a stalled episode an independent user prompt admits normally and a held-set contraction grants a fresh continuation entitlement that is admitted
+D08-D_EVIDENCE {"heldA":"cmd_c5c1_d08_d_a","heldB":"cmd_c5c1_d08_d_b","observationRoster":[{"jobId":"cmd_c5c1_d08_d_a","observation":"evicted_receipt","ok":true}],"ownedOutstandingAfterContraction":["cmd_c5c1_d08_d_b"],"stalledInterventions":1,"enqueuedBeforeContraction":2,"enqueuedAfterContraction":3,"drains":3,"sends":[{"prompt":"continuation:cmd_c5c1_d08_d_a,cm","jobId":"cmd_c5c1_d08_d_a","runtimeControlKind":"completion_continuation_control"},{"prompt":"user follow-up","jobId":null,"runtimeControlKind":null},{"prompt":"continuation:cmd_c5c1_d08_d_b","jobId":"cmd_c5c1_d08_d_b","runtimeControlKind":"completion_continuation_control"}],"queuedAtEnd":0,"completedWrites":0,"elmDecisionKinds":[]}
+
+stdout | src/sdk/__tests__/terminal-recovery-authority-c5c1.d08.probe.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C1 — D08 actual pending-prompt queue drainage and successor authority > D08-B2-A: predecessor verdict captured before a real successor admission is fenced; successor phase, writer and generation conserved
+D08-B2-A_EVIDENCE {"heldJobId":"cmd_c5c1_d08_b2a","predecessorCapturedGeneration":1,"successorAdmissionGeneration":2,"admittedPromptId":"pending_1797519519771_s43T9","sends":1,"transitionsAfterRelease":[{"from":"idle","to":"streaming","writerId":"session-event-pending-prompt-submitted"},{"from":"streaming","to":"resumable","writerId":"session-event-bcb-hold-resumable"},{"from":"resumable","to":"streaming","writerId":"session-event-pending-prompt-submitted"}],"errorWrites":0,"completedWrites":0,"stalledDecisions":1,"blockedPublications":0,"refusalLogged":true}
+
+stdout | src/sdk/__tests__/terminal-recovery-authority-c5c1.d08.probe.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C1 — D08 actual pending-prompt queue drainage and successor authority > D08-B2-C: same-generation genuinely stalled episode publishes once and holds the obligation
+D08-B2-C_EVIDENCE {"heldJobId":"cmd_c5c1_d08_b2c","generation":1,"errorWrites":1,"completedWrites":0,"stalledInterventions":1,"markerReason":"stalled_no_progress","heldAfter":["cmd_c5c1_d08_b2c"]}
+
+stdout | src/sdk/__tests__/terminal-recovery-authority-c5c1.d08.probe.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C1 — D08 actual pending-prompt queue drainage and successor authority > D08-B2-D: authentic successor progress (real observation contraction) yields exactly one new admission
+D08-B2-D_EVIDENCE {"heldA":"cmd_c5c1_d08_b2d_a","heldB":"cmd_c5c1_d08_b2d_b","observation":{"ok":true,"observation":"evicted_receipt"},"drains":2,"sends":2,"enqueued":2,"generation":3,"heldAfterContraction":["cmd_c5c1_d08_b2d_b"],"transitions":[{"from":"idle","to":"streaming","writerId":"session-event-pending-prompt-submitted"},{"from":"streaming","to":"resumable","writerId":"session-event-bcb-hold-resumable"},{"from":"resumable","to":"streaming","writerId":"session-event-pending-prompt-submitted"},{"from":"streaming","to":"resumable","writerId":"session-event-bcb-hold-resumable"},{"from":"resumable","to":"streaming","writerId":"session-event-pending-prompt-submitted"}]}
+
+stdout | src/sdk/__tests__/terminal-recovery-authority-c5c1.d08.probe.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C1 — D08 actual pending-prompt queue drainage and successor authority > D08-B2-B: the same captured predecessor result repeated before and after the successor observation neither re-admits, credits nor overwrites
+D08-B2-B_EVIDENCE {"heldJobId":"cmd_c5c1_d08_b2b","unrelatedJobId":"cmd_c5c2_b2b_unrelated","predecessorCapturedGeneration":1,"successorAdmissionGeneration":2,"observation":{"ok":true,"observation":"evicted_receipt"},"errorWrites":0,"completedWrites":0,"enqueued":1,"sends":1,"ownedAfter":[],"unrelatedAfter":["cmd_c5c2_b2b_unrelated"]}
+
+ ✓ src/sdk/__tests__/terminal-recovery-authority-c5c1.d08.probe.test.ts (8 tests) 2552ms
+     ✓ D08-B: after the successor admission a late predecessor verdict neither re-enqueues nor revokes; successor authority conserved  327ms
+     ✓ D08-C: duplicate enqueue dedupes, a stale predecessor callback after successor commit grants nothing, foreign owner gets no credit  442ms
+     ✓ D08-D: after a stalled episode an independent user prompt admits normally and a held-set contraction grants a fresh continuation entitlement that is admitted  435ms
+     ✓ D08-B2-D: authentic successor progress (real observation contraction) yields exactly one new admission  391ms
+     ✓ D08-B2-B: the same captured predecessor result repeated before and after the successor observation neither re-admits, credits nor overwrites  326ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  17:58:35
+   Duration  5.30s (transform 1.91s, setup 2.04s, import 653ms, tests 2.55s, environment 0ms)
+

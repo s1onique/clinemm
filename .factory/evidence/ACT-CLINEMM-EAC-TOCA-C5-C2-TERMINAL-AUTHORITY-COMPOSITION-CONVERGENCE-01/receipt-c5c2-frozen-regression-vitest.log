@@ -1,0 +1,195 @@
+# C5-C2 frozen-subject regression receipt (C2/C3/C4/C5 + CHRJ/BJCC/EAC10)
+# subject_head=448ee6f2eb9ab08f75b41d4be51de1c501afe5d8
+# subject_tree=420a0e71a8f79bed203e46f204e52c582dd29713
+[0m[2m[35m$[0m [2m[1mvitest run --config vitest.config.ts "src/sdk/__tests__/terminal-observation-discharge-c2.probe.test.ts" "src/sdk/__tests__/terminal-observation-evidence-availability-c3.probe.test.ts" "src/sdk/__tests__/terminal-disposition-recovery-c4.composition.probe.test.ts" "src/sdk/__tests__/terminal-recovery-and-intervention-c5.probe.test.ts" "src/sdk/__tests__/completion-hold-reclaimed-job-reconciliation01.chrj01.test.ts" "src/sdk/__tests__/completion-observation-authority-convergence01.eac10.w1.test.ts" "src/sdk/__tests__/completion-observation-authority-convergence01.eac10.w2.test.ts" "src/sdk/__tests__/completion-observation-authority-convergence01.eac10.w3.test.ts" "src/sdk/__tests__/terminal-observation-authority-contract.bjcc02c1.c24-c-bridge.test.ts" "src/sdk/__tests__/terminal-observation-batch-envelope.bjcc02c1.c24-c-bridge.test.ts" "src/sdk/__tests__/terminal-observation-completion-release.bjcc02c1.c24-c-bridge.test.ts" "src/sdk/__tests__/terminal-observation-settlement-bjcc02.c24-c-bridge.test.ts" "src/sdk/__tests__/terminal-observation-isolated-progress.bjcc03c2.c24-c-bridge.test.ts" "src/sdk/__tests__/terminal-wake-post-ack-ownership.bjcc03c2.c24-c-bridge.test.ts" "src/sdk/__tests__/background-job-cancel-authorization.bjcc05.test.ts" "src/sdk/__tests__/completion-gate-unavailable-authority.bjcc05c1.test.ts" "src/sdk/__tests__/connected-projection-host-producer.bjcc05c1.test.ts" "src/sdk/__tests__/queue-mutation-authorization.bjcc05c1.test.ts" "src/sdk/__tests__/queue-recoalesced-retry.bjcc05c1.test.ts" "src/sdk/__tests__/queue-task-transition.bjcc05c1.test.ts" "src/sdk/__tests__/pending-prompt-coalescence-finalization-liveness.bjcc08.c24-c-bridge.test.ts" "src/sdk/__tests__/post-settlement-completion-liveness.bjcc07.c24-c-bridge.test.ts" "src/sdk/__tests__/deferred-completion-publication.bjcc07c1.connected.test.ts" "src/sdk/__tests__/command-card-execution-state.bjcc06.test.ts" "src/sdk/__tests__/background-notify-terminal-state-contract.bjcc03c4.test.ts"[0m
+(node:66833) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+stderr | src/sdk/__tests__/background-notify-terminal-state-contract.bjcc03c4.test.ts > BJCC03C4-W1: compiled-kernel ablation (adapter is causally necessary) > raw 'cancelled' is rejected by the kernel while the mapped 'aborted' is accepted
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/background-notify-terminal-state-contract.bjcc03c4.test.ts (20 tests) 22ms
+stderr | src/sdk/__tests__/completion-observation-authority-convergence01.eac10.w2.test.ts > EAC-10 CONTINUATION-01 / W2 — deferred canonical observation commitment > C02: an uncommitted observation retains the obligation and the fallback
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/terminal-observation-batch-envelope.bjcc02c1.c24-c-bridge.test.ts (11 tests) 94ms
+ ✓ src/sdk/__tests__/completion-observation-authority-convergence01.eac10.w2.test.ts (5 tests) 275ms
+(node:66877) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:66878) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/terminal-observation-settlement-bjcc02.c24-c-bridge.test.ts (8 tests) 712ms
+     ✓ BJCC02-W6 (N=100): one batch drainage settles every unique observation exactly once  597ms
+ ✓ src/sdk/__tests__/terminal-observation-evidence-availability-c3.probe.test.ts (6 tests) 713ms
+     ✓ RED-U (forced no-evidence): both stores exhausted yields the EXACT typed observation_unavailable outcome  640ms
+stderr | src/sdk/__tests__/completion-gate-unavailable-authority.bjcc05c1.test.ts > ACT-CLINEMM-BJCC-05-C3 Q3 — registered unavailable observation authority > REPEATED HOLD / NO AUTHORIZATION / CONTINUED HOLD ON DEBT / RELEASE after valid settle
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-observation-authority-contract.bjcc02c1.c24-c-bridge.test.ts > ACT-CLINEMM-BJCC-02-C1 / W1+W3 — the model-facing observation-authority contract > W1-1: a throwing provider discloses no exception text (synthetic credential marker)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-observation-authority-contract.bjcc02c1.c24-c-bridge.test.ts > ACT-CLINEMM-BJCC-02-C1 / W1+W3 — the model-facing observation-authority contract > W1-2: a non-Error thrown value discloses no secret (synthetic secret marker)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-observation-completion-release.bjcc02c1.c24-c-bridge.test.ts > ACT-CLINEMM-BJCC-02-C1 / W4 — connected completion release > W4-1: the production batch drain WITHOUT a commit handoff does not settle and keeps the hold
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+(node:66874) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/completion-gate-unavailable-authority.bjcc05c1.test.ts (2 tests) 78ms
+stderr | src/sdk/__tests__/post-settlement-completion-liveness.bjcc07.c24-c-bridge.test.ts > ACT-CLINEMM-BJCC-07 — post-settlement completion liveness > A: a CLEANLY cancelled job with substantial deadline remaining settles and releases completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-observation-authority-contract.bjcc02c1.c24-c-bridge.test.ts > ACT-CLINEMM-BJCC-02-C1 / W1+W3 — the model-facing observation-authority contract > W1-3: a malformed provider response discloses no payload (synthetic markers)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+(node:66881) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/terminal-observation-authority-contract.bjcc02c1.c24-c-bridge.test.ts > ACT-CLINEMM-BJCC-02-C1 / W1+W3 — the model-facing observation-authority contract > W1-control: a valid provider keeps the incumbent hold wording
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-observation-authority-contract.bjcc02c1.c24-c-bridge.test.ts > ACT-CLINEMM-BJCC-02-C1 / W1+W3 — the model-facing observation-authority contract > W3-1: PROVIDER_ABSENT releases the hold (incumbent compatibility)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-observation-authority-contract.bjcc02c1.c24-c-bridge.test.ts > ACT-CLINEMM-BJCC-02-C1 / W1+W3 — the model-facing observation-authority contract > W3-2: PROVIDER_READABLE_EMPTY releases the hold
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-observation-authority-contract.bjcc02c1.c24-c-bridge.test.ts > ACT-CLINEMM-BJCC-02-C1 / W1+W3 — the model-facing observation-authority contract > W3-3: PROVIDER_READABLE_NONEMPTY holds and names the required identity
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-observation-authority-contract.bjcc02c1.c24-c-bridge.test.ts > ACT-CLINEMM-BJCC-02-C1 / W1+W3 — the model-facing observation-authority contract > W3-4: PROVIDER_UNAVAILABLE holds with the approved classification
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-observation-completion-release.bjcc02c1.c24-c-bridge.test.ts > ACT-CLINEMM-BJCC-02-C1 / W4 — connected completion release > W4-2: the actual committed-result handoff settles, conserves identities and RELEASES completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-observation-authority-contract.bjcc02c1.c24-c-bridge.test.ts > ACT-CLINEMM-BJCC-02-C1 / W1+W3 — the model-facing observation-authority contract > W3-5 (non-array object): a malformed identity array HOLDS instead of releasing
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/terminal-observation-completion-release.bjcc02c1.c24-c-bridge.test.ts (2 tests) 220ms
+stderr | src/sdk/__tests__/terminal-observation-authority-contract.bjcc02c1.c24-c-bridge.test.ts > ACT-CLINEMM-BJCC-02-C1 / W1+W3 — the model-facing observation-authority contract > W3-5 (non-array string): a malformed identity array HOLDS instead of releasing
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/post-settlement-completion-liveness.bjcc07.c24-c-bridge.test.ts > ACT-CLINEMM-BJCC-07 — post-settlement completion liveness > A2: the incident's containment_failed class settles at the committed handoff with the deadline still open
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-observation-authority-contract.bjcc02c1.c24-c-bridge.test.ts > ACT-CLINEMM-BJCC-02-C1 / W1+W3 — the model-facing observation-authority contract > W3-5 (numeric element only): a malformed identity array HOLDS instead of releasing
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-observation-authority-contract.bjcc02c1.c24-c-bridge.test.ts > ACT-CLINEMM-BJCC-02-C1 / W1+W3 — the model-facing observation-authority contract > W3-5 (mixed valid and null): a malformed identity array HOLDS instead of releasing
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-observation-authority-contract.bjcc02c1.c24-c-bridge.test.ts > ACT-CLINEMM-BJCC-02-C1 / W1+W3 — the model-facing observation-authority contract > W3-5 (mixed valid and numeric): a malformed identity array HOLDS instead of releasing
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-observation-authority-contract.bjcc02c1.c24-c-bridge.test.ts > ACT-CLINEMM-BJCC-02-C1 / W1+W3 — the model-facing observation-authority contract > W3-5 (empty-string element): a malformed identity array HOLDS instead of releasing
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-observation-authority-contract.bjcc02c1.c24-c-bridge.test.ts > ACT-CLINEMM-BJCC-02-C1 / W1+W3 — the model-facing observation-authority contract > W3-5 (sparse array hole): a malformed identity array HOLDS instead of releasing
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-observation-authority-contract.bjcc02c1.c24-c-bridge.test.ts > ACT-CLINEMM-BJCC-02-C1 / W1+W3 — the model-facing observation-authority contract > W3-6: a throwing authority recovers to HOLD and then RELEASE once the obligation is settled
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/terminal-observation-authority-contract.bjcc02c1.c24-c-bridge.test.ts (16 tests) 394ms
+stderr | src/sdk/__tests__/post-settlement-completion-liveness.bjcc07.c24-c-bridge.test.ts > ACT-CLINEMM-BJCC-07 — post-settlement completion liveness > B: the same chain settles when the original deadline has already expired
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/completion-observation-authority-convergence01.eac10.w3.test.ts > EAC-10 CONTINUATION-02 / W3 — restoration and lifecycle > W3.1a: an absent-active-owner publication restores the live obligation (historical shape)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/post-settlement-completion-liveness.bjcc07.c24-c-bridge.test.ts > ACT-CLINEMM-BJCC-07 — post-settlement completion liveness > E: a disposition recorded as containment_failed whose job later reconciles to cancelled still settles
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/completion-observation-authority-convergence01.eac10.w3.test.ts > EAC-10 CONTINUATION-02 / W3 — restoration and lifecycle > W3.1a: an absent-active-owner publication restores the live obligation (historical shape)
+[EAC10-W3.1a] decisions=["owner_mismatch","owner_mismatch","owner_mismatch"] activeOwner=absent registeredOwner={"sessionId":"sess-eac10-w3","taskId":"task-eac10-w3"} shape={"notificationMarkers":3,"reservedMarkers":0,"heldTerminalResults":0,"nonNotifyObservations":0,"primaryReceipts":3,"secondaryReceipts":0} outstanding=["cmd_mxrp4v1cdsdkpq2t","cmd_mxrp4v1n9ry04jtl","cmd_mxrp4v27nq46hwwx"] count=3 activeNotify=3
+
+stderr | src/sdk/__tests__/post-settlement-completion-liveness.bjcc07.c24-c-bridge.test.ts > ACT-CLINEMM-BJCC-07 — post-settlement completion liveness > C: a returned-but-uncommitted observation does NOT settle the debt and does NOT release completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/completion-observation-authority-convergence01.eac10.w3.test.ts > EAC-10 CONTINUATION-02 / W3 — restoration and lifecycle > W3.1b: a classified authority failure restores the live obligation (owner active)
+[EAC10-W3.1b] decisions=["no_marker","no_marker","no_marker"] activeOwner=sess-eac10-w3/task-eac10-w3 shape={"notificationMarkers":3,"reservedMarkers":0,"heldTerminalResults":0,"nonNotifyObservations":0,"primaryReceipts":3,"secondaryReceipts":0} count=3 activeNotify=3 outstanding=["cmd_mxrp4v4h2h9d4k1h","cmd_mxrp4v4v2kithqb9","cmd_mxrp4v558y688s11"]
+
+stdout | src/sdk/__tests__/completion-observation-authority-convergence01.eac10.w3.test.ts > EAC-10 CONTINUATION-02 / W3 — restoration and lifecycle > W3.2: a mismatched commitment followed by a non-drained publication is settled by a fresh observation
+[EAC10-W3.2] afterMismatchedCommit=["cmd_mxrp4v8ko8r985xt"] publication=owner_mismatch shape={"notificationMarkers":1,"reservedMarkers":0,"heldTerminalResults":0,"nonNotifyObservations":0,"primaryReceipts":1,"secondaryReceipts":0} count=1 activeNotify=1
+
+stderr | src/sdk/__tests__/post-settlement-completion-liveness.bjcc07.c24-c-bridge.test.ts > ACT-CLINEMM-BJCC-07 — post-settlement completion liveness > D: settlement releases only the settled identity; remaining owned debt still withholds and foreign owners are preserved
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/post-settlement-completion-liveness.bjcc07.c24-c-bridge.test.ts (6 tests) 833ms
+(node:66873) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/terminal-recovery-and-intervention-c5.probe.test.ts > ACT-CLINEMM-EAC-TOCA-C5 — D05/K10 actual repeated-unavailable recovery through the real BCB consumers > D05-A: repeated unavailable observation is bounded by the production policy, publishes one intervention, retains the obligation and stops autonomous readmission
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/completion-observation-authority-convergence01.eac10.w3.test.ts > EAC-10 CONTINUATION-02 / W3 — restoration and lifecycle > W3.3: the completion is admitted only after the restored obligation is settled
+[EAC10-W3.3] held outstanding=["cmd_mxrp4vc2is7rnlp8"] completionCommits=0 shape={"notificationMarkers":1,"reservedMarkers":0,"heldTerminalResults":0,"nonNotifyObservations":0,"primaryReceipts":1,"secondaryReceipts":0}
+
+stderr | src/sdk/__tests__/terminal-recovery-and-intervention-c5.probe.test.ts > ACT-CLINEMM-EAC-TOCA-C5 — D05/K10 actual repeated-unavailable recovery through the real BCB consumers > D05-A: repeated unavailable observation is bounded by the production policy, publishes one intervention, retains the obligation and stops autonomous readmission
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/completion-observation-authority-convergence01.eac10.w3.test.ts > EAC-10 CONTINUATION-02 / W3 — restoration and lifecycle > W3.3: the completion is admitted only after the restored obligation is settled
+[EAC10-W3.3] settled outstanding=[] completionCommits=1
+
+stdout | src/sdk/__tests__/completion-observation-authority-convergence01.eac10.w3.test.ts > EAC-10 CONTINUATION-02 / W3 — restoration and lifecycle > W4: the advertised reconciliation operation is admitted, committed, settled and completed
+[EAC10-W4] control=HELD/observe_then_submit heldJobIds=["cmd_mxrp4vjasp8o69yk"] unadmitted=CANNOT_CONTINUE settledOutstanding=[] completionCommits=1
+
+ ✓ src/sdk/__tests__/completion-observation-authority-convergence01.eac10.w3.test.ts (5 tests) 887ms
+ ✓ src/sdk/__tests__/terminal-disposition-recovery-c4.composition.probe.test.ts (3 tests) 118ms
+(node:66876) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/terminal-observation-isolated-progress.bjcc03c2.c24-c-bridge.test.ts > ACT-CLINEMM-BJCC-03-C2 / W1 — isolated terminal observation progress > W1-A: ONE isolated terminal job settles through the single-job transport and RELEASES completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-observation-isolated-progress.bjcc03c2.c24-c-bridge.test.ts > ACT-CLINEMM-BJCC-03-C2 / W1 — isolated terminal observation progress > W1-B: the same chain with ONE unrelated terminal notification preserves the same progress
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/terminal-observation-isolated-progress.bjcc03c2.c24-c-bridge.test.ts (2 tests) 195ms
+ ✓ src/sdk/__tests__/terminal-observation-discharge-c2.probe.test.ts (7 tests) 146ms
+ ✓ src/sdk/__tests__/queue-task-transition.bjcc05c1.test.ts (4 tests) 8ms
+ ✓ src/sdk/__tests__/queue-recoalesced-retry.bjcc05c1.test.ts (1 test) 7ms
+(node:67613) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:67631) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/command-card-execution-state.bjcc06.test.ts (6 tests) 7ms
+(node:67650) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stdout | src/sdk/__tests__/completion-observation-authority-convergence01.eac10.w1.test.ts > EAC-10 W1/W2 — completion observation authority convergence > R01 CONTROL: one notify job terminalizes and one canonical observation settles it
+[EAC10-R01] heldBefore=[] decision={"kind":"no_marker","jobId":"job-r01"} heldAfter=[] countAfter=0
+
+stdout | src/sdk/__tests__/completion-observation-authority-convergence01.eac10.w1.test.ts > EAC-10 W1/W2 — completion observation authority convergence > R04 CONSERVATION: a three-obligation in-flight cohort converges (does NOT reproduce the hold)
+[EAC10-R04] REACHED_SHAPE? countAtHold=0 activeNotifyAtHold=0 heldAtHold=[] snapshot={"capacity":{"limit":256,"used":0,"distinctOutstandingObligations":0},"reservations":{"unattached":0,"attached":0},"representations":{"notificationMarkers":0,"reservedMarkers":0,"heldTerminalResults":0,"nonNotifyObservations":0,"primaryReceipts":0,"secondaryReceipts":0},"recovery":{"state":"idle","reason":null,"progressRevision":3,"recoveryRevision":6}}
+[EAC10-R04] decisions=[{"kind":"no_marker","jobId":"job-r04-a"},{"kind":"no_marker","jobId":"job-r04-b"},{"kind":"no_marker","jobId":"job-r04-c"}] countAfter=0
+
+ ✓ src/sdk/__tests__/completion-observation-authority-convergence01.eac10.w1.test.ts (2 tests) 8ms
+stderr | src/sdk/__tests__/deferred-completion-publication.bjcc07c1.connected.test.ts > BJCC-07-C1 W2 — deferred completion report publication > one logical task completion yields ONE authoritative visible completion report
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+[BJCC-07-C1] W2 {"COMPLETION_SUBMISSIONS":2,"SCRIPTED_SUCCESSOR_DISPATCHES":1,"COMPLETION_MESSAGE_CREATIONS":2,"COMPLETION_MESSAGE_PUBLICATIONS":2,"VISIBLE_TERMINAL_REPORTS":1,"AUTHORITATIVE_COMPLETION_COMMITMENTS":1,"phase":"completed","decisionReasons":["authorize:no_hold_reasons"],"visibleTexts":["Report B (amended): the "],"successCardTs":[3],"rows":[{"ts":3,"partial":false,"marker":true,"text":"Report B (amen"}],"pendingPromptDisposition":"admitted"}
+[BJCC-07-C1] W2-restored {"COMPLETION_SUBMISSIONS":2,"SCRIPTED_SUCCESSOR_DISPATCHES":1,"COMPLETION_MESSAGE_CREATIONS":2,"COMPLETION_MESSAGE_PUBLICATIONS":2,"VISIBLE_TERMINAL_REPORTS":1,"AUTHORITATIVE_COMPLETION_COMMITMENTS":1,"restoredAuthoritative":["Report B (amended)"],"restoredCompletionRows":[{"ts":2,"text":"Report A (prov"},{"ts":4,"marker":true,"text":"Report B (amen"}],"restoredTextsConserved":{"A":true,"B":true},"measuredProviderRequests":"NOT_EXECUTED"}
+ ✓ src/sdk/__tests__/deferred-completion-publication.bjcc07c1.connected.test.ts (1 test) 23ms
+ ✓ src/sdk/__tests__/terminal-recovery-and-intervention-c5.probe.test.ts (5 tests) 2636ms
+     ✓ D05-B: duplicate reevaluations and duplicate delivery attempts over unchanged unavailable evidence grant no extra entitlement and publish no duplicate intervention  1127ms
+     ✓ D05-D: exact below/at/above-bound decisions and an already-enqueued continuation drained after intervention admits no new successor  1063ms
+ ✓ src/sdk/__tests__/queue-mutation-authorization.bjcc05c1.test.ts (5 tests) 6ms
+ ✓ src/sdk/__tests__/background-job-cancel-authorization.bjcc05.test.ts (6 tests) 170ms
+ ✓ src/sdk/__tests__/connected-projection-host-producer.bjcc05c1.test.ts (1 test) 526ms
+     ✓ publishes the real wire artifact for the four required snapshots  525ms
+ ✓ src/sdk/__tests__/completion-hold-reclaimed-job-reconciliation01.chrj01.test.ts (12 tests) 548ms
+ ✓ src/sdk/__tests__/terminal-wake-post-ack-ownership.bjcc03c2.c24-c-bridge.test.ts (3 tests) 1278ms
+     ✓ W3.1-A (ablation): without the task-B observation the queued wake is conserved  433ms
+     ✓ W3.1-C (Q3.4): the OWNING task's post-ack command_status observation reconciles only its own equivalent wake and preserves a foreign task's wake exactly  422ms
+     ✓ W3.1-B: post-acknowledgement, the same-session observer supersedes only the EQUIVALENT queued wake  421ms
+
+ Test Files  24 passed (24)
+      Tests  139 passed (139)
+   Start at  18:10:23
+   Duration  13.13s (transform 57.41s, setup 110.52s, import 37.17s, tests 9.90s, environment 6ms)
+
+REGRESSION_EXIT=0

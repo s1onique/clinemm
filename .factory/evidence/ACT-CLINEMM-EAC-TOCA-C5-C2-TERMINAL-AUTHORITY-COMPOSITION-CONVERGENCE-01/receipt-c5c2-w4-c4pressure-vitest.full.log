@@ -1,0 +1,22 @@
+[0m[2m[35m$[0m [2m[1mvitest run --config vitest.config.ts "src/sdk/__tests__/terminal-disposition-pressure-c4.probe.test.ts"[0m
+(node:52125) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+stdout | src/sdk/__tests__/terminal-disposition-pressure-c4.probe.test.ts > ACT-CLINEMM-EAC-TOCA-C4 — terminal disposition pressure (D01/D02) > D02-C2 / F02: reservation-backed pending handoff conserves identity and disposition across pressure before obligation registration; unprotected victim is evicted
+F02_EVIDENCE {"victimId":"cmd_mxrp11cx5t7yev8e","permitId":"permit-1","duplicateRegistrationKind":"recorded","conservedDispositionKind":"terminal_fact_unretained","conservedOwner":{"sessionId":"1797501697529_ayfke","taskId":"1797501697529_ayfke"},"evictedUnprotected":true,"observation":{"ok":false,"observation":"observation_unavailable"},"heldAfterObserve":true}
+
+stdout | src/sdk/__tests__/terminal-disposition-pressure-c4.probe.test.ts > ACT-CLINEMM-EAC-TOCA-C4 — terminal disposition pressure (D01/D02) > D03 / F06: containment_failed conserves exact PGID, reason and owner; weaker/repeated/foreign/wrong-PGID facts conserve it; valid reconciliation retires containment but never discharges observation
+F06_EVIDENCE {"jc":{"jobId":"cmd_mxrp11dlbrbvaze0","pgid":4321,"reason":"substrate_alive","reconciled":"resolved","dispositionAfterReconcile":null,"heldAfterReconcile":true,"observationAfterReconcile":null},"jr":{"jobId":"cmd_mxrp11dspqh7kdkn","pgid":4323,"reason":"substrate_eperm","owner":{"sessionId":"1797501697529_ayfke","taskId":"1797501697529_ayfke"}},"foreignReconcile":{"kind":"owner_mismatch","jobId":"cmd_mxrp11dlbrbvaze0","recordedSessionId":"1797501697529_ayfke"},"wrongPgid":{"kind":"stale_evidence","jobId":"cmd_mxrp11dlbrbvaze0","recordedPgid":4321,"evidencePgid":9999},"missingPgid":{"kind":"insufficient_evidence","jobId":"cmd_mxrp11dlbrbvaze0","recordedPgid":4321}}
+
+ ✓ src/sdk/__tests__/terminal-disposition-pressure-c4.probe.test.ts (8 tests) 150ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  18:07:27
+   Duration  5.21s (transform 3.26s, setup 4.82s, import 166ms, tests 150ms, environment 0ms)
+

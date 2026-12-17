@@ -1,0 +1,48 @@
+[0m[2m[35m$[0m [2m[1mvitest run --config vitest.config.ts "src/sdk/__tests__/terminal-recovery-authority-c5c1.k11.probe.test.ts"[0m
+(node:13673) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:13689) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stdout | src/sdk/__tests__/terminal-recovery-authority-c5c1.k11.probe.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C1 — K11 availability feasibility and same-job recovery (DEFAULT authority) > K11-A: terminal_fact_unretained commits as observation_unavailable, stays held, and is idempotent
+K11-A_EVIDENCE {"jobId":"cmd_mxrotlxwayuslvy1","lossClass":"terminal_fact_unretained","heldCount":129,"heldContainsJ":true,"firstAnswer":{"ok":false,"observation":"observation_unavailable"},"secondAnswer":{"ok":false,"observation":"observation_unavailable"},"dispositionAfterRepeats":"terminal_fact_unretained","outstandingAfterRepeats":129}
+
+stderr | src/sdk/__tests__/terminal-recovery-authority-c5c1.k11.probe.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C1 — K11 availability feasibility and same-job recovery (DEFAULT authority) > K11-B: re-delivered terminal lifecycle fact for the SAME job J restores primary availability and settles exactly once
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-recovery-authority-c5c1.k11.probe.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C1 — K11 availability feasibility and same-job recovery (DEFAULT authority) > K11-B: re-delivered terminal lifecycle fact for the SAME job J restores primary availability and settles exactly once
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/terminal-recovery-authority-c5c1.k11.probe.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C1 — K11 availability feasibility and same-job recovery (DEFAULT authority) > K11-B: re-delivered terminal lifecycle fact for the SAME job J restores primary availability and settles exactly once
+K11-B_EVIDENCE {"jobId":"cmd_mxrotlyasd49a9xn","lossClass":"terminal_fact_unretained","freedBackedIdentity":"cmd_c5c1_k11_k11b-fill_0","redeliveryKind":"recorded","restoredAnswer":{"ok":true,"observation":"evicted_receipt","state":"exited"},"duplicateAnswer":{"ok":false,"observation":null},"outstandingAfterSettlement":127,"stillHeld":false,"dispositionAfterSettlement":null,"elmDecisionKinds":[],"completedPhaseWrites":0}
+
+stdout | src/sdk/__tests__/terminal-recovery-authority-c5c1.k11.probe.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C1 — K11 availability feasibility and same-job recovery (DEFAULT authority) > K11-C: a foreign recovery fact for J does not restore or settle anything, and post-settlement duplicates grant no extra credit
+K11-C_EVIDENCE {"jobId":"cmd_mxrotlzhkld7gh9e","foreignIngestionKind":"at_capacity","heldBeforeForeign":129,"heldAfterForeign":129,"foreignAnswer":{"ok":true,"observation":"capacity_drop"},"foreignObserver":{"ok":false,"observation":null,"error":"unknown_job: cmd_mxrotlzhkld7gh9e"}}
+
+stdout | src/sdk/__tests__/terminal-recovery-authority-c5c1.k11.probe.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C1 — K11 availability feasibility and same-job recovery (DEFAULT authority) > K11-D: containment_failed stays held; reconciliation validates identity and never consumes the observation obligation
+K11-D_EVIDENCE {"jobId":"cmd_mxrotlzu0b5nsnya","containmentDisposition":"containment_failed","answer":{"ok":false,"observation":"observation_unavailable"},"foreignReconcile":{"kind":"ignored","containmentResolution":{"kind":"owner_mismatch","jobId":"cmd_mxrotlzu0b5nsnya","recordedSessionId":"sess-c5c1-k11"}},"wrongPgidReconcile":{"kind":"ignored","containmentResolution":{"kind":"stale_evidence","jobId":"cmd_mxrotlzu0b5nsnya","recordedPgid":4242,"evidencePgid":9999}},"heldAfterReconciliation":true}
+
+stdout | src/sdk/__tests__/terminal-recovery-authority-c5c1.k11.probe.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C1 — K11 availability feasibility and same-job recovery (DEFAULT authority) > K11-C2-A: baseline terminal_fact_unretained conserves held set, disposition, credit and recovery epoch
+K11-C2-A_EVIDENCE {"jobId":"cmd_mxrotm05c20p6wzh","before":{"heldCount":129,"used":129,"recoveryRevision":128},"afterFirst":{"heldCount":129,"used":129,"recoveryRevision":128,"observation":"observation_unavailable"},"afterSecond":{"heldCount":129,"used":129,"recoveryRevision":128,"observation":"observation_unavailable"},"dispositionAfter":"terminal_fact_unretained","completedWrites":0}
+
+stdout | src/sdk/__tests__/terminal-recovery-authority-c5c1.k11.probe.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C1 — K11 availability feasibility and same-job recovery (DEFAULT authority) > K11-C2-B: lifecycle fact naming another owner for J is canonically attributed; held sets, disposition, credit and settlement asserted at each boundary
+K11-C2-B_EVIDENCE {"jobId":"cmd_mxrotm0g68lmm2sc","foreignOwnedJobId":"cmd_c5c2_c2b_foreign_only","ingestionKind":"at_capacity","foreignOwnedIngestKind":"no_obligation","before":{"heldCount":129,"used":129,"recoveryRevision":128},"afterIngestion":{"heldCount":129,"secondary":1,"recoveryRevision":129},"foreignBefore":{"ok":false,"error":"unknown_job: cmd_mxrotm0g68lmm2sc"},"ownerAnswer":{"ok":true,"observation":"capacity_drop","state":"exited"},"afterOwner":{"heldCount":128,"consumedCount":128,"used":128,"recoveryRevision":130},"foreignAfter":{"ok":false,"error":"unknown_job: cmd_mxrotm0g68lmm2sc"},"ownerProbeForeignJob":{"ok":false,"error":"unknown_job: cmd_c5c2_c2b_foreign_only"},"afterForeignJob":{"heldCount":128,"consumedCount":128},"completedWrites":0,"elmDecisionKinds":[]}
+
+stdout | src/sdk/__tests__/terminal-recovery-authority-c5c1.k11.probe.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C1 — K11 availability feasibility and same-job recovery (DEFAULT authority) > K11-C2-C: freed-slot foreign-named ingestion, wrong owner/task/session observers and repeated fact grant no credit and no restoration
+K11-C2-C_EVIDENCE {"jobId":"cmd_mxrotm1jt8ske945","receiptBackedId":"cmd_c5c1_k11_c2c-fill_0","afterFree":{"heldCount":128,"primary":127},"wrongTask":{"ok":false,"error":"unknown_job: cmd_mxrotm1jt8ske945"},"wrongSession":{"ok":false,"error":"unknown_job: cmd_mxrotm1jt8ske945"},"conflictingKind":"recorded","ownerSettlement":{"ok":true,"observation":"evicted_receipt","state":"failed"},"afterSettlement":{"heldCount":127,"recoveryRevision":131},"duplicate":{"ok":false,"error":"unknown_job: cmd_mxrotm1jt8ske945"},"repeatedKind":"no_obligation","repeatedObserve":{"ok":false,"error":"unknown_job: cmd_mxrotm1jt8ske945"},"completedWrites":0}
+
+stdout | src/sdk/__tests__/terminal-recovery-authority-c5c1.k11.probe.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C1 — K11 availability feasibility and same-job recovery (DEFAULT authority) > K11-C2-D: authoritative same-job lifecycle fact after capacity release settles exactly once, cleans up, rearms and preserves containment precedence
+K11-C2-D_EVIDENCE {"jobId":"cmd_mxrotm2tjbdkm2jw","sentinelJobId":"cmd_mxrotm2kk166wqj7","receiptBackedId":"cmd_c5c1_k11_c2d-fill_0","before":{"heldCount":130,"consumedCount":130,"used":130},"matchedKind":"recorded","settled":{"ok":true,"observation":"evicted_receipt","state":"exited"},"afterSettlement":{"heldCount":128,"consumedCount":128,"used":128,"recoveryRevision":131},"dispositionAfterSettlement":null,"duplicate":{"ok":false,"error":"unknown_job: cmd_mxrotm2tjbdkm2jw"},"rearm":{"ok":true,"observation":"evicted_receipt"},"sentinelDisposition":"containment_failed","sentinelAnswer":{"ok":false,"observation":"observation_unavailable"},"completedWrites":0}
+
+ ✓ src/sdk/__tests__/terminal-recovery-authority-c5c1.k11.probe.test.ts (8 tests) 218ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  18:01:42
+   Duration  3.48s (transform 2.25s, setup 2.67s, import 550ms, tests 218ms, environment 0ms)
+
