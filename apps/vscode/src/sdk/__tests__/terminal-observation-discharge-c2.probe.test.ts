@@ -420,13 +420,17 @@ describe("ACT-CLINEMM-EAC-TOCA-C2 — terminal observation discharge (A01)", () 
 		const output = (await tool.execute({ jobId: job.jobId, waitMs: 0 }, { toolCallId: invocationId } as never)) as Array<
 			Record<string, unknown>
 		>
-		// The agent gets NO terminal result (no fabricated success) and — because
-		// the retained receipt was refused at cap — NOT the truthful
-		// `observation_unavailable` disposition either: it falls through to the
-		// plain `unknown_job` answer for an obligation the BCB still owns.
+		// EVOLVED AT ACT-CLINEMM-EAC-TOCA-C3 (Branch A′ bounded repair): the
+		// fact-before-obligation capacity refusal now records a job-specific
+		// truthful disposition, so the outstanding OWNED obligation yields the
+		// EXISTING typed `observation_unavailable` containment outcome instead
+		// of masquerading as a plain `unknown_job`. Still NO fabricated terminal
+		// result (no state, no exit code) and NO fabricated settlement.
 		expect(output[0]?.ok).toBe(false)
-		expect(output[0]?.observation).toBeUndefined()
-		expect(String(output[0]?.error)).toContain("unknown_job")
+		expect(output[0]?.observation).toBe("observation_unavailable")
+		expect(output[0]?.state).toBeUndefined()
+		expect(output[0]?.exitCode).toBeUndefined()
+		expect(String(output[0]?.error)).toContain("observation_unavailable")
 
 		const settled = coordinator.commitDeferredCanonicalObservations({
 			toolCallId: invocationId,
@@ -435,7 +439,7 @@ describe("ACT-CLINEMM-EAC-TOCA-C2 — terminal observation discharge (A01)", () 
 			output,
 		})
 		expect(settled).toBe(0)
-		// The obligation is STILL outstanding — nothing can discharge it.
+		// The obligation is STILL outstanding — containment, not success.
 		expect(ownedOutstanding()).toContain(job.jobId)
 	})
 

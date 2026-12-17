@@ -424,6 +424,27 @@ export type TerminalDisposition =
 			readonly taskId: string | undefined
 			readonly recordedAtMs: number
 	  }
+	/**
+	 * ACT-CLINEMM-EAC-TOCA-C3 — TRUTHFUL EVIDENCE UNAVAILABILITY.
+	 *
+	 * The host OBSERVED a terminal fact for this job, but the fact could not
+	 * be RETAINED within the bounded receipt stores:
+	 *   - capacity refusal at the fact-before-obligation boundary (primary
+	 *     store full of protected facts), or
+	 *   - reclamation of a pending-handoff fact under capacity pressure.
+	 *
+	 * The obligation for this identity is real and owned, but its terminal
+	 * evidence is unavailable through every path. A later observation yields
+	 * the existing typed `observation_unavailable` containment outcome —
+	 * NEVER a fabricated success and NEVER a plain `unknown_job`.
+	 */
+	| {
+			readonly kind: "terminal_fact_unretained"
+			readonly jobId: string
+			readonly sessionId: string
+			readonly taskId: string | undefined
+			readonly recordedAtMs: number
+	  }
 
 /** Result of a consumeTerminal call. Used by tests + diagnostic capture. */
 export type ConsumeTerminalDecision =
@@ -4102,6 +4123,22 @@ export class BackgroundNotifyCoordinator {
 		// Insertion order == age order, so the oldest reclaimable fact goes first.
 		for (const [jobId, receipt] of this.terminalReceipts) {
 			if (this.ownsOutstandingObligation(jobId, receipt.sessionId, receipt.taskId)) continue
+			// ACT-CLINEMM-EAC-TOCA-C3: this pending-handoff fact is being
+			// reclaimed under capacity pressure. Record a job-specific TRUTHFUL
+			// disposition BEFORE deleting its receipt, so a LATER-registered
+			// obligation for this identity yields the existing typed
+			// `observation_unavailable` containment outcome rather than a plain
+			// `unknown_job` once its snapshot is evicted. The reclamation policy
+			// itself is UNCHANGED (the bounded store still reclaims the oldest
+			// unbacked fact); only the evidence-loss is now represented honestly
+			// through the existing authority instead of stranding the obligation.
+			this.recordTerminalDisposition({
+				kind: "terminal_fact_unretained",
+				jobId,
+				sessionId: receipt.sessionId,
+				taskId: receipt.taskId,
+				recordedAtMs: this.options.now(),
+			})
 			this.terminalReceipts.delete(jobId)
 			this.retainedUnbackedFactJobIds.delete(jobId)
 			return true
@@ -4174,7 +4211,24 @@ export class BackgroundNotifyCoordinator {
 			// nothing could ever drain it (C03).
 			return
 		}
-		if (this.terminalReceipts.size >= MAX_TERMINAL_RECEIPTS) return
+		if (this.terminalReceipts.size >= MAX_TERMINAL_RECEIPTS) {
+			// ACT-CLINEMM-EAC-TOCA-C3: the primary receipt store is full of
+			// PROTECTED facts (obligation-backed and/or pending-handoff). This
+			// fact-before-obligation terminal fact CANNOT be retained within the
+			// bounded stores. Record a job-specific TRUTHFUL disposition so a
+			// later-registered obligation for this identity yields the existing
+			// typed `observation_unavailable` containment outcome — never a
+			// plain `unknown_job` once the manager's bounded FIFO evicts the
+			// heavy snapshot. The fact is not fabricated and nothing is settled.
+			this.recordTerminalDisposition({
+				kind: "terminal_fact_unretained",
+				jobId: input.jobId,
+				sessionId: input.sessionId,
+				taskId: input.taskId,
+				recordedAtMs: this.options.now(),
+			})
+			return
+		}
 		this.rememberRetainedFact(input.jobId)
 		this.terminalReceipts.set(input.jobId, {
 			jobId: input.jobId,
@@ -5626,6 +5680,25 @@ export class BackgroundNotifyCoordinator {
 			// later — the outstanding authority is never erased merely
 			// because the store is no longer full.
 			return undefined
+		}
+		if (disposition.kind === "terminal_fact_unretained") {
+			// ACT-CLINEMM-EAC-TOCA-C3: the terminal fact was OBSERVED by the
+			// host but could not be RETAINED within the bounded receipt stores
+			// (capacity refusal at fact-before-obligation, or reclaim of a
+			// pending-handoff fact). The obligation is owned and real, its
+			// evidence is unavailable through every path, and the job is not
+			// proven containable. Return the EXISTING typed
+			// `observation_unavailable` containment ground — never a fabricated
+			// success and never a plain `unknown_job`. The disposition is NOT
+			// consumed, so the answer is idempotent across repeated
+			// observations and the obligation stays held (completion barrier
+			// intact; no fabricated settlement).
+			return {
+				kind: "observation_unavailable",
+				jobId,
+				ownerSessionId: owner.sessionId,
+				ownerTaskId: owner.taskId,
+			}
 		}
 		// `containment_failed`: the job terminalized with an UNPROVEN
 		// containment postcondition and its terminal fact was never
