@@ -16,7 +16,7 @@
  */
 
 import { execFileSync } from "node:child_process"
-import { chmodSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
+import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { afterAll, afterEach, beforeEach, describe, expect, test } from "vitest"
@@ -517,5 +517,183 @@ describe("VTK-06 C2 — production entry adapter conservation (real receipts)", 
 		} finally {
 			rmSync(target, { force: true })
 		}
+	})
+})
+
+// --------------------------------------------------------------- PART 3 (C3)
+// ACT-CLINEMM-VTK-06-C3 — ORDERED ADAPTER CONSERVATION WITNESSES.
+//
+// The pre-C2 production entry refused on the assurance ceiling and on the
+// unauthenticated-receipt guard BEFORE reading any receipt field, and it only
+// probed the authorized-check capability AFTER the definition-digest identity
+// comparison matched. The C2 adapter built its facts object EAGERLY, so those
+// ordered guards no longer suppressed the later reads/probes. These witnesses
+// discriminate the two shapes on the exported production entry:
+//
+//   - hostile (unauthenticated) accessors are used ONLY as a BOUNDARY
+//     ROBUSTNESS observation of read suppression; they are never claimed as
+//     production reachability, and no host capability is manufactured;
+//   - the trusted arm uses REAL capability-bearing receipts minted by
+//     `runLocalWorkingCopyQualification`;
+//   - live-observation suppression/identity is observed on the ACTUAL git
+//     invocation through a PATH shim that logs argv and execs the real git.
+
+const C3_CHECK_ID = "vtk06-c3-check"
+
+function recordingReceiptProxy(): { receipt: TWLLocalQualificationReceipt; reads: string[] } {
+	const reads: string[] = []
+	const values: Record<string, unknown> = {
+		scheme: "hostile-scheme",
+		producerIdentity: "hostile-producer",
+		taskId: TASK,
+		sessionId: SESSION,
+		workspaceRoot: "/hostile-workspace",
+		checkId: C3_CHECK_ID,
+		checkDefinitionDigest: "sha256:hostile",
+		outcome: "pass",
+		source: "hostile-source",
+		postSource: "hostile-post-source",
+	}
+	const receipt = new Proxy({} as Record<string, unknown>, {
+		get(_target, property) {
+			reads.push(String(property))
+			return values[String(property)]
+		},
+	}) as unknown as TWLLocalQualificationReceipt
+	return { receipt, reads }
+}
+
+function recordingCheckProxy(real: ReturnType<typeof declareAuthorizedLocalCheck>): {
+	check: ReturnType<typeof declareAuthorizedLocalCheck>
+	reads: string[]
+} {
+	const reads: string[] = []
+	const check = new Proxy(real as unknown as Record<string, unknown>, {
+		get(target, property) {
+			reads.push(String(property))
+			return Reflect.get(target, property)
+		},
+	}) as unknown as ReturnType<typeof declareAuthorizedLocalCheck>
+	return { check, reads }
+}
+
+/**
+ * Observe ACTUAL `git status` invocations of a disposable fixture repository
+ * through git's own `core.fsmonitor` hook. The hook is configured on the
+ * fixture ONLY and is removed in `finally`; it is not a production hook, a
+ * PATH shim (which the Bun test runtime does not propagate) or a test hook in
+ * production code. `observeLocalSourceSubject` is the ONLY path in the consumer
+ * that runs `git status`, so each observed hook line is one live observation.
+ */
+function withGitStatusObservation<T>(root: string, body: (observations: () => number) => T): T {
+	const dir = mkdtempSync(path.join(tmpdir(), "vtk06-git-probe-"))
+	const logPath = path.join(dir, "observations.log")
+	const hook = path.join(dir, "fsmonitor-hook.sh")
+	writeFileSync(
+		hook,
+		`#!/bin/sh\nps -o args= -p $PPID >> "${logPath}" 2>/dev/null || echo "ps-failed" >> "${logPath}"\nexit 0\n`,
+		{ mode: 0o755 },
+	)
+	gitIn(root, ["config", "core.fsmonitor", hook])
+	try {
+		return body(() =>
+			existsSync(logPath)
+				? readFileSync(logPath, "utf8")
+						.split("\n")
+						.filter((line) => line.startsWith("git status ")).length
+				: 0,
+		)
+	} finally {
+		gitIn(root, ["config", "--unset", "core.fsmonitor"])
+		rmSync(dir, { recursive: true, force: true })
+	}
+}
+
+describe("VTK-06 C3 — ordered adapter conservation (boundary robustness + effect ordering)", () => {
+	test("C3-D1: absent receipt capability refuses BEFORE any receipt field is read", () => {
+		const { receipt, reads } = recordingReceiptProxy()
+		const result = consumeLocalWorkingCopyQualification({
+			receipt,
+			taskId: TASK,
+			sessionId: SESSION,
+			workspaceRoot: "/hostile-workspace",
+			check: checkFor(C3_CHECK_ID, "check.js"),
+		})
+		expect(result).toEqual({ accepted: false, reason: "receipt_unverified" })
+		expect(reads).toEqual([])
+	})
+
+	test("C3-D2: demanded stronger assurance refuses BEFORE receipt or check evaluation", () => {
+		const { receipt, reads: receiptReads } = recordingReceiptProxy()
+		const { check, reads: checkReads } = recordingCheckProxy(checkFor(C3_CHECK_ID, "check.js"))
+		const result = consumeLocalWorkingCopyQualification({
+			receipt,
+			taskId: TASK,
+			sessionId: SESSION,
+			workspaceRoot: "/hostile-workspace",
+			check,
+			requiredAssurance: "ISOLATED_COMMITTED_SUBJECT",
+		})
+		expect(result).toEqual({
+			accepted: false,
+			reason: "assurance_downgrade_refused",
+			detail: "ISOLATED_COMMITTED_SUBJECT",
+		})
+		expect(receiptReads).toEqual([])
+		expect(checkReads).toEqual([])
+	})
+
+	test("C3-D3: an earlier identity failure suppresses later check evaluation", async () => {
+		const root = makeRepo({ "check.js": PASS_SCRIPT, "subject.txt": "subject-v1\n" })
+		const { check: realCheck, receipt } = await produce(root, "check.js")
+		const { check, reads } = recordingCheckProxy(realCheck)
+		const result = consumeLocalWorkingCopyQualification({
+			receipt,
+			taskId: "other-task",
+			sessionId: SESSION,
+			workspaceRoot: root,
+			check,
+		})
+		expect(result).toEqual({ accepted: false, reason: "task_mismatch", detail: TASK })
+		expect(reads).toEqual([])
+	})
+
+	test("C3-D3n: an earlier identity failure does not dereference an absent check", async () => {
+		const root = makeRepo({ "check.js": PASS_SCRIPT, "subject.txt": "subject-v1\n" })
+		const { receipt } = await produce(root, "check.js")
+		const result = consumeLocalWorkingCopyQualification({
+			receipt,
+			taskId: "other-task",
+			sessionId: SESSION,
+			workspaceRoot: root,
+			check: undefined as unknown as ReturnType<typeof declareAuthorizedLocalCheck>,
+		})
+		expect(result).toEqual({ accepted: false, reason: "task_mismatch", detail: TASK })
+	})
+
+	test("C3-O1: an early refusal performs NO git invocation; an admitted input performs exactly ONE live source observation", async () => {
+		const root = makeRepo({ "check.js": PASS_SCRIPT, "subject.txt": "subject-v1\n" })
+		const { check, receipt } = await produce(root, "check.js")
+		withGitStatusObservation(root, (observations) => {
+			expect(
+				consumeLocalWorkingCopyQualification({
+					receipt,
+					taskId: "other-task",
+					sessionId: SESSION,
+					workspaceRoot: root,
+					check,
+				}),
+			).toEqual({ accepted: false, reason: "task_mismatch", detail: TASK })
+			expect(observations()).toBe(0)
+			// Positive control: the SAME fixture and observer DO see the admitted path.
+			expect(
+				consumeLocalWorkingCopyQualification({ receipt, taskId: TASK, sessionId: SESSION, workspaceRoot: root, check }),
+			).toEqual({
+				accepted: true,
+				scope: "LOCAL_ENGINEERING_CHECK",
+				qualificationStatus: "satisfied",
+			})
+			expect(observations()).toBe(1)
+		})
 	})
 })

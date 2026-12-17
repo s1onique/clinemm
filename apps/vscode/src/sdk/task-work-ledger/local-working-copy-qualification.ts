@@ -1424,33 +1424,78 @@ export function consumeLocalWorkingCopyQualification(
 	input: TWLLocalQualificationConsumptionInput,
 ): TWLLocalQualificationConsumption {
 	const required = input.requiredAssurance ?? "LOCAL_ENGINEERING_CHECK"
-	const receipt = input.receipt
 
 	// NO ASSURANCE DOWNGRADE, AUTHENTICITY, IDENTITY, AUTHORIZED DEFINITION,
 	// OUTCOME AND SOURCE PRESENCE are decided by the pure extracted gate. The
 	// host capability lookups stay here, in their original owner.
+	//
+	// ACT-CLINEMM-VTK-06-C3 — THE FACTS ARE SUPPLIED LAZILY. The gate's own
+	// access order (which is the incumbent ordered-guard order) decides what is
+	// read and when: an assurance refusal or an unauthenticated receipt is
+	// decided BEFORE any receipt field is read, the authorized-check capability
+	// is probed ONLY once the definition-digest identity comparison matched, and
+	// `postSource` is consulted ONLY when `source` is present. Eagerly building
+	// the facts object inverted that suppression; the `get` accessors restore
+	// it without changing the pure kernel or its contract.
+	let resolvedReceipt: TWLLocalQualificationReceipt | null = null
+	const receiptOf = (): TWLLocalQualificationReceipt => {
+		resolvedReceipt ??= input.receipt
+		return resolvedReceipt
+	}
 	const gate = classifyLocalReceiptGate({
-		requiredAssurance: required,
-		receiptCapable: hasLocalQualificationCapability(receipt),
-		receiptScheme: receipt.scheme,
+		get requiredAssurance() {
+			return required
+		},
+		get receiptCapable() {
+			return hasLocalQualificationCapability(receiptOf())
+		},
+		get receiptScheme() {
+			return receiptOf().scheme
+		},
 		expectedScheme: TWL_LOCAL_QUALIFICATION_SCHEME,
-		receiptProducerIdentity: receipt.producerIdentity,
+		get receiptProducerIdentity() {
+			return receiptOf().producerIdentity
+		},
 		expectedProducerIdentity: TWL_LOCAL_QUALIFICATION_PRODUCER_IDENTITY,
-		receiptTaskId: receipt.taskId,
+		get receiptTaskId() {
+			return receiptOf().taskId
+		},
 		taskId: input.taskId,
-		receiptSessionId: receipt.sessionId,
+		get receiptSessionId() {
+			return receiptOf().sessionId
+		},
 		sessionId: input.sessionId,
-		receiptWorkspaceRoot: receipt.workspaceRoot,
+		get receiptWorkspaceRoot() {
+			return receiptOf().workspaceRoot
+		},
 		workspaceRoot: input.workspaceRoot,
-		receiptCheckId: receipt.checkId,
-		checkId: input.check.checkId,
-		receiptCheckDefinitionDigest: receipt.checkDefinitionDigest,
-		checkDefinitionDigest: input.check.definitionDigest,
-		checkCapable: hasAuthorizedLocalCheckCapability(input.check),
-		receiptOutcome: receipt.outcome,
-		receiptRefusalReason: receipt.refusalReason ?? "outcome_not_pass",
-		receiptSourcePresent: receipt.source !== null,
-		receiptPostSourcePresent: receipt.postSource !== null,
+		get receiptCheckId() {
+			return receiptOf().checkId
+		},
+		get checkId() {
+			return input.check.checkId
+		},
+		get receiptCheckDefinitionDigest() {
+			return receiptOf().checkDefinitionDigest
+		},
+		get checkDefinitionDigest() {
+			return input.check.definitionDigest
+		},
+		get checkCapable() {
+			return hasAuthorizedLocalCheckCapability(input.check)
+		},
+		get receiptOutcome() {
+			return receiptOf().outcome
+		},
+		get receiptRefusalReason() {
+			return receiptOf().refusalReason ?? "outcome_not_pass"
+		},
+		get receiptSourcePresent() {
+			return receiptOf().source !== null
+		},
+		get receiptPostSourcePresent() {
+			return receiptOf().postSource !== null
+		},
 	})
 	if (gate.kind === "assurance_downgrade_refused") {
 		return { accepted: false, reason: "assurance_downgrade_refused", detail: gate.detail }
@@ -1491,15 +1536,35 @@ export function consumeLocalWorkingCopyQualification(
 	// the ONLY live observation in the consumption path, and it happens only
 	// after every pre-observation condition held.
 	const current = observeLocalSourceSubject(input.workspaceRoot, input.check.relevantPaths)
+	// The observed facts are ALSO supplied lazily, so the post-observation gate's
+	// own order is the incumbent one: `current.head` is read only on a digest
+	// mismatch, and no field of a null observation is dereferenced.
 	const observed = classifyObservedLocalSubject({
-		sourceAvailable: current !== null,
-		unsupportedIndexStatePresent: current !== null && current.unsupportedIndexState !== null,
-		unsupportedIndexState: current !== null && current.unsupportedIndexState !== null ? current.unsupportedIndexState : "",
-		unreadableRelevantPathsPresent: current !== null && current.unreadableRelevantPaths.length > 0,
-		unsupportedRelevantPathsPresent: current !== null && current.unsupportedRelevantPaths.length > 0,
-		currentSubjectDigest: current !== null ? current.subjectDigest : "",
-		postSourceSubjectDigest: receipt.postSource !== null ? receipt.postSource.subjectDigest : "",
-		currentHead: current !== null ? current.head : "",
+		get sourceAvailable() {
+			return current !== null
+		},
+		get unsupportedIndexStatePresent() {
+			return current !== null && current.unsupportedIndexState !== null
+		},
+		get unsupportedIndexState() {
+			return current !== null ? (current.unsupportedIndexState ?? "") : ""
+		},
+		get unreadableRelevantPathsPresent() {
+			return current !== null && current.unreadableRelevantPaths.length > 0
+		},
+		get unsupportedRelevantPathsPresent() {
+			return current !== null && current.unsupportedRelevantPaths.length > 0
+		},
+		get currentSubjectDigest() {
+			return current !== null ? current.subjectDigest : ""
+		},
+		get postSourceSubjectDigest() {
+			const postSource = receiptOf().postSource
+			return postSource !== null ? postSource.subjectDigest : ""
+		},
+		get currentHead() {
+			return current !== null ? current.head : ""
+		},
 	})
 	if (observed.kind === "source_unavailable") {
 		return { accepted: false, reason: "source_unavailable" }
