@@ -817,6 +817,10 @@ describe("ACT-CLINEMM-EAC-TOCA-C4 — terminal disposition pressure (D01/D02)", 
 
 		fillBackedReceipts(MAX_TERMINAL_RECEIPTS)
 
+		// Narrow the disposition union to its containment_failed member.
+		const containmentView = (d: ReturnType<BackgroundNotifyCoordinator["terminalDispositionFor"]>) =>
+			d?.kind === "containment_failed" ? d : undefined
+
 		// Containment authority with exact fields (strongest kind).
 		const jc = await startRealTerminalJob("f06-jc")
 		const containment = recordTerminalReceiptFromLifecycle(coordinator, {
@@ -829,7 +833,7 @@ describe("ACT-CLINEMM-EAC-TOCA-C4 — terminal disposition pressure (D01/D02)", 
 			pgid: 4321,
 		})
 		expect(containment.kind).toBe("ignored")
-		const initial = coordinator.terminalDispositionFor(jc.jobId)
+		const initial = containmentView(coordinator.terminalDispositionFor(jc.jobId))
 		expect(initial?.kind).toBe("containment_failed")
 		expect(initial?.sessionId).toBe(SESSION_ID)
 		expect(initial?.taskId).toBe(TASK_ID)
@@ -846,7 +850,7 @@ describe("ACT-CLINEMM-EAC-TOCA-C4 — terminal disposition pressure (D01/D02)", 
 			exitCode: jc.exitCode,
 		})
 		expect(weaker.kind).toBe("no_obligation")
-		const afterWeaker = coordinator.terminalDispositionFor(jc.jobId)
+		const afterWeaker = containmentView(coordinator.terminalDispositionFor(jc.jobId))
 		expect(afterWeaker?.kind).toBe("containment_failed")
 		expect(afterWeaker?.containmentFailed).toBe("substrate_alive")
 		expect(afterWeaker?.pgid).toBe(4321)
@@ -908,7 +912,7 @@ describe("ACT-CLINEMM-EAC-TOCA-C4 — terminal disposition pressure (D01/D02)", 
 			"insufficient_evidence",
 		)
 		expect(coordinator.terminalDispositionFor(jc.jobId)?.kind).toBe("containment_failed")
-		expect(coordinator.terminalDispositionFor(jc.jobId)?.pgid).toBe(4321)
+		expect(containmentView(coordinator.terminalDispositionFor(jc.jobId))?.pgid).toBe(4321)
 		expect(ownedOutstanding()).toContain(jc.jobId)
 
 		// Stronger-after-weaker: containment_failed arriving after a loss marker wins.
@@ -933,7 +937,7 @@ describe("ACT-CLINEMM-EAC-TOCA-C4 — terminal disposition pressure (D01/D02)", 
 			containmentFailed: "substrate_unknown",
 			pgid: 4322,
 		})
-		const jrDisp = coordinator.terminalDispositionFor(jr.jobId)
+		const jrDisp = containmentView(coordinator.terminalDispositionFor(jr.jobId))
 		expect(jrDisp?.kind).toBe("containment_failed")
 		expect(jrDisp?.containmentFailed).toBe("substrate_unknown")
 		expect(jrDisp?.pgid).toBe(4322)
@@ -957,7 +961,7 @@ describe("ACT-CLINEMM-EAC-TOCA-C4 — terminal disposition pressure (D01/D02)", 
 			containmentFailed: "substrate_eperm",
 			pgid: 4323,
 		})
-		const jrAfterClaim = coordinator.terminalDispositionFor(jr.jobId)
+		const jrAfterClaim = containmentView(coordinator.terminalDispositionFor(jr.jobId))
 		expect(jrAfterClaim?.sessionId).toBe(SESSION_ID)
 		expect(jrAfterClaim?.taskId).toBe(TASK_ID)
 
