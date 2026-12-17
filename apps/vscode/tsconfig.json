@@ -293,6 +293,13 @@
 		// `@cline/core` stub alias in scope — the same rationale as the TWQC01
 		// entry directly above (the RBE01 invariant).
 		"src/sdk/__tests__/terminal-await-notification-coalescence01-c1.w2-host-continuation.test.ts",
+		// ACT-CLINEMM-VCC-03N: the pending-prompt completion convergence
+		// discriminator. It composes the SAME real `LocalRuntimeHost` /
+		// `PendingPromptsController` boundary as the TANC-01-C1 W2 sibling
+		// directly above through the same `@cline-internal/core/...` aliases,
+		// supplied only by `vitest.config.vcc03n.ts`. Excluded here for the
+		// same reason (bridge-only import surface; the RBE01 invariant).
+		"src/sdk/__tests__/pending-prompt-completion-convergence-vcc03n.witness.test.ts",
 		// ACT-CLINEMM-ASYNC-TERMINAL-WAKE-RECONCILIATION-01 / ATWR-01:
 		// the decisive async-terminal-wake discriminator. It exercises the
 		// REAL `LocalRuntimeHost` / `PendingPromptsController` through the
