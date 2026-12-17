@@ -1,0 +1,130 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+tools/formal-verification/gate/vtk-qualify.test.ts:
+[0m[32m✓[0m [0mRED01 — the numeric-domain challenge is DISCRIMINATING[2m >[0m[1m classifies a FAILED driver process as DRIVER_EXECUTION_FAILED[0m [0m[2m[0.11ms[0m[2m][0m
+[0m[32m✓[0m [0mRED01 — the numeric-domain challenge is DISCRIMINATING[2m >[0m[1m classifies a driver that rejected NOTHING as INVALID_FIXTURE_ACCEPTED[0m [0m[2m[0.10ms[0m[2m][0m
+[0m[32m✓[0m [0mRED01 — the numeric-domain challenge is DISCRIMINATING[2m >[0m[1m classifies a driver that rejected a SUBSET as INVALID_FIXTURE_ACCEPTED[0m [0m[2m[0.06ms[0m[2m][0m
+[0m[32m✓[0m [0mRED01 — the numeric-domain challenge is DISCRIMINATING[2m >[0m[1m classifies a genuine rejection of EVERY intended fixture as INVALID_FIXTURE_REJECTED[0m [0m[2m[0.04ms[0m[2m][0m
+[0m[32m✓[0m [0mRED02/RED03/RED04 — the AST declaration binder refuses substitutions[2m >[0m[1m binds the UNALTERED overlay (positive control)[0m [0m[2m[[1m14.84ms[0m[2m][0m
+[0m[32m✓[0m [0mRED02/RED03/RED04 — the AST declaration binder refuses substitutions[2m >[0m[1m RED02 — rejects a MEMBER TYPE substitution that keeps the token multiset[0m [0m[2m[2.54ms[0m[2m][0m
+[0m[32m✓[0m [0mRED02/RED03/RED04 — the AST declaration binder refuses substitutions[2m >[0m[1m RED03 — rejects an OPTIONALITY substitution[0m [0m[2m[1.81ms[0m[2m][0m
+[0m[32m✓[0m [0mRED02/RED03/RED04 — the AST declaration binder refuses substitutions[2m >[0m[1m RED04 — rejects a MISSING required declaration[0m [0m[2m[1.56ms[0m[2m][0m
+[0m[32m✓[0m [0mRED02/RED03/RED04 — the AST declaration binder refuses substitutions[2m >[0m[1m rejects a DUPLICATE declaration[0m [0m[2m[1.56ms[0m[2m][0m
+[0m[32m✓[0m [0mRED02/RED03/RED04 — the AST declaration binder refuses substitutions[2m >[0m[1m rejects an UNEXPECTED declaration inside the selected closure[0m [0m[2m[1.53ms[0m[2m][0m
+[0m[32m✓[0m [0mRED05 — the finite-domain differential rejects a same-cardinality substitution[2m >[0m[1m accepts the exact population (positive control)[0m [0m[2m[0.19ms[0m[2m][0m
+[0m[32m✓[0m [0mRED05 — the finite-domain differential rejects a same-cardinality substitution[2m >[0m[1m rejects a substitution applied IDENTICALLY to both streams[0m [0m[2m[0.12ms[0m[2m][0m
+[0m[32m✓[0m [0mRED05 — the finite-domain differential rejects a same-cardinality substitution[2m >[0m[1m rejects a DUPLICATE case identity[0m [0m[2m[0.04ms[0m[2m][0m
+[0m[32m✓[0m [0mRED05 — the finite-domain differential rejects a same-cardinality substitution[2m >[0m[1m rejects a swallowed OUTPUT mismatch[0m [0m[2m[0.05ms[0m[2m][0m
+[0m[32m✓[0m [0mRED05 — the finite-domain differential rejects a same-cardinality substitution[2m >[0m[1m constructs the frozen 504/32/40/256 populations independently[0m [0m[2m[0.33ms[0m[2m][0m
+[0m[32m✓[0m [0mRED07 — a kernel from an INDEPENDENT production source is registerable[2m >[0m[1m refuses an overlay bound against a production source that does not declare its symbol[0m [0m[2m[0.40ms[0m[2m][0m
+[0m[32m✓[0m [0mRED07 — a kernel from an INDEPENDENT production source is registerable[2m >[0m[1m binds the second, INDEPENDENT production family against its own source[0m [0m[2m[1.86ms[0m[2m][0m
+  PASS  [10.authority] production authority witnessed: apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts(2 delegation(s), 1 consumer(s)) apps/vscode/src/sdk/editor-auto-approval-policy.ts(0 delegation(s), 2 consumer(s)) apps/vscode/src/sdk/editor-path-authority.ts(0 delegation(s), 2 consumer(s)) apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts(1 delegation(s), 2 consumer(s))
+[0m[32m✓[0m [0mRED07 — a kernel from an INDEPENDENT production source is registerable[2m >[0m[1m witnesses the production authority of EVERY registered production source[0m [0m[2m[0.60ms[0m[2m][0m
+[0m[32m✓[0m [0mRED07 — a kernel from an INDEPENDENT production source is registerable[2m >[0m[1m constructs the frozen 12-case host-policy population independently[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[32m✓[0m [0mRED08 — scoped --kernel selection preserves composition semantics[2m >[0m[1m UNSCOPED canonical run requires composition and fails closed on a missing member[0m [0m[2m[0.05ms[0m[2m][0m
+[0m[32m✓[0m [0mRED08 — scoped --kernel selection preserves composition semantics[2m >[0m[1m SCOPED selection that EXCLUDES a member does not require it and does NOT claim qualification[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mRED08 — scoped --kernel selection preserves composition semantics[2m >[0m[1m SCOPED selection that INCLUDES both members runs the composition proof[0m [0m[2m[0.01ms[0m[2m][0m
+[0m[32m✓[0m [0mRED09 — mandatory Q06/Q07 executable evidence is fail-closed[2m >[0m[1m admits the frozen 12(Q06)+8(Q07) roster (positive control)[0m [0m[2m[0.22ms[0m[2m][0m
+[0m[32m✓[0m [0mRED09 — mandatory Q06/Q07 executable evidence is fail-closed[2m >[0m[1m REFUSES a missing Q06 suite / truncated P identity[0m [0m[2m[0.08ms[0m[2m][0m
+[0m[32m✓[0m [0mRED09 — mandatory Q06/Q07 executable evidence is fail-closed[2m >[0m[1m REFUSES a missing Q07 suite / one boundary identity[0m [0m[2m[0.05ms[0m[2m][0m
+[0m[32m✓[0m [0mRED09 — mandatory Q06/Q07 executable evidence is fail-closed[2m >[0m[1m REFUSES a duplicate identity, skipped status, malformed or empty report[0m [0m[2m[0.12ms[0m[2m][0m
+[0m[32m✓[0m [0mRED09 — mandatory Q06/Q07 executable evidence is fail-closed[2m >[0m[1m REFUSES stale output and a wrong suite identity[0m [0m[2m[0.05ms[0m[2m][0m
+[0m[32m✓[0m [0mRED09 — mandatory Q06/Q07 executable evidence is fail-closed[2m >[0m[1m REQUIRES all Q04–Q07 at canonical final acceptance and never claims on scoped[0m [0m[2m[0.07ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-RID-C3 — fresh execution authority, strict receipts and selector contract[2m >[0m[1m parseRidReceiptStrict rejects duplicates, malformed keys and empty values; accepts exact KEY=VALUE[0m [0m[2m[0.08ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-RID-C3 — fresh execution authority, strict receipts and selector contract[2m >[0m[1m validateRidGateReceipt admits the exact receipt and rejects every spoof/corruption arm[0m [0m[2m[0.22ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-RID-C3 — fresh execution authority, strict receipts and selector contract[2m >[0m[1m validateRidGateReceipt enforces THE EXACT correspondence roster and arithmetic (A08/A09)[0m [0m[2m[0.32ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-RID-C3 — fresh execution authority, strict receipts and selector contract[2m >[0m[1m executeRidExternalGate FAILS on nonzero exit, signal, spawn failure and missing receipt (A05)[0m [0m[2m[0.79ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-RID-C3 — fresh execution authority, strict receipts and selector contract[2m >[0m[1m executeRidExternalGate ACCEPTS a correct fresh receipt and binds the invocation-owned destination[0m [0m[2m[0.23ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-RID-C3 — fresh execution authority, strict receipts and selector contract[2m >[0m[1m a stale historical receipt cannot authorize a gate whose fresh execution did not run (A01/A02)[0m [0m[2m[0.23ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-RID-C3 — fresh execution authority, strict receipts and selector contract[2m >[0m[1m ridScopeSelection includes RID in default dispatch and excludes it under a scoped kernel[0m [0m[2m[0.01ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-RID-C3 — fresh execution authority, strict receipts and selector contract[2m >[0m[1m assertRidSelectorConsistency rejects conflicting and incomplete selectors, accepts valid scoped target[0m [0m[2m[0.04ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-RID-C3 — fresh execution authority, strict receipts and selector contract[2m >[0m[1m the mutation roster admits the exact 8-id / 9-arm shape and rejects a mutated arm count[0m [0m[2m[0.04ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-TOCA-C4 — registered target, strict receipts and fresh gate execution[2m >[0m[1m VTK_TOCA_TARGET is registered exactly once with the frozen model/harness identity and 20-scenario roster[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-TOCA-C4 — registered target, strict receipts and fresh gate execution[2m >[0m[1m validateTocaGateReceipt admits the exact receipts and rejects spoof/corruption arms[0m [0m[2m[0.29ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-TOCA-C4 — registered target, strict receipts and fresh gate execution[2m >[0m[1m executeTocaExternalGate FAILS on nonzero exit, signal, spawn failure and missing receipt[0m [0m[2m[0.86ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-TOCA-C4 — registered target, strict receipts and fresh gate execution[2m >[0m[1m tocaScopeSelection includes TOCA in the unscoped default and excludes it under a scoped kernel[0m [0m[2m[0.01ms[0m[2m][0m
+[0m[32m✓[0m [0mTOCA-C5-C5 — the correspondence acceptance authority enforces the COMPLETE required row roster[2m >[0m[1m positive control: a receipt establishing the COMPLETE contract roster is ACCEPTED[0m [0m[2m[0.34ms[0m[2m][0m
+[0m[1m937 |[0m 					gate,
+[0m[1m938 |[0m 					target,
+[0m[1m939 |[0m 					receipt({ established: [], notEstablished: CORRESPONDENCE_CONTRACT_ROWS[0m[3m[1m.join[0m([0m[32m","[0m) }),
+[0m[1m940 |[0m 				),
+[0m[1m941 |[0m 			),
+[0m[1m942 |[0m 		)[0m[3m[1m.toBe[0m([0m[32m"TOCA_HANDOFF_CORRESPONDENCE_ROW_ROSTER"[0m)
+          [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: [0m[32m"TOCA_HANDOFF_[0m[32mCORRESPONDENCE_ROW_ROSTER[0m[32m"[0m
+Received: [0m[31m"TOCA_HANDOFF_[0m[31mEXTERNAL_GATE_RECEIPT[0m[31m"[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/[0m[36mtools/formal-verification/gate/vtk-qualify.test.ts[0m[2m:[0m[33m942[0m[2m:[33m5[0m[2m)[0m
+[0m[31m✗[0m [0mTOCA-C5-C5 — the correspondence acceptance authority enforces the COMPLETE required row roster[2m >[0m[1m P0 RED: a receipt carrying every marker but ZERO established rows is REJECTED[0m [0m[2m[0.28ms[0m[2m][0m
+[0m[1m955 |[0m 		[0m[35mconst[0m subset = CORRESPONDENCE_CONTRACT_ROWS[0m[3m[1m.filter[0m((r) => r !== [0m[32m"L04"[0m && r !== [0m[32m"R01"[0m && r !== [0m[32m"R04"[0m)
+[0m[1m956 |[0m 		expect(
+[0m[1m957 |[0m 			boundaryOf(() =>
+[0m[1m958 |[0m 				validateTocaHandoffGateReceipt(gate, target, receipt({ established: subset, notEstablished: [0m[32m"L04,R01,R04"[0m })),
+[0m[1m959 |[0m 			),
+[0m[1m960 |[0m 		)[0m[3m[1m.toBe[0m([0m[32m"TOCA_HANDOFF_CORRESPONDENCE_ROW_ROSTER"[0m)
+          [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: [32m"TOCA_HANDOFF_CORRESPONDENCE_ROW_ROSTER"[0m
+Received: [31mnull[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/[0m[36mtools/formal-verification/gate/vtk-qualify.test.ts[0m[2m:[0m[33m960[0m[2m:[33m5[0m[2m)[0m
+[0m[31m✗[0m [0mTOCA-C5-C5 — the correspondence acceptance authority enforces the COMPLETE required row roster[2m >[0m[1m P0 RED: a STRICT SUBSET of the required roster is REJECTED[0m [0m[2m[0.26ms[0m[2m][0m
+[0m[1m963 |[0m 	it([0m[32m"rejects an UNEXPECTED row, a DUPLICATE row and a PARTIAL verdict"[0m, () => {
+[0m[1m964 |[0m 		expect(
+[0m[1m965 |[0m 			boundaryOf(() =>
+[0m[1m966 |[0m 				validateTocaHandoffGateReceipt(gate, target, receipt({ established: [...CORRESPONDENCE_CONTRACT_ROWS, [0m[32m"Z99"[0m] })),
+[0m[1m967 |[0m 			),
+[0m[1m968 |[0m 		)[0m[3m[1m.toBe[0m([0m[32m"TOCA_HANDOFF_CORRESPONDENCE_ROW_ROSTER"[0m)
+          [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: [32m"TOCA_HANDOFF_CORRESPONDENCE_ROW_ROSTER"[0m
+Received: [31mnull[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/[0m[36mtools/formal-verification/gate/vtk-qualify.test.ts[0m[2m:[0m[33m968[0m[2m:[33m5[0m[2m)[0m
+[0m[31m✗[0m [0mTOCA-C5-C5 — the correspondence acceptance authority enforces the COMPLETE required row roster[2m >[0m[1m rejects an UNEXPECTED row, a DUPLICATE row and a PARTIAL verdict[0m [0m[2m[0.20ms[0m[2m][0m
+[0m[1m991 |[0m 					gate,
+[0m[1m992 |[0m 					target,
+[0m[1m993 |[0m 					receipt({ established: CORRESPONDENCE_CONTRACT_ROWS, notEstablished: [0m[32m"D06"[0m }),
+[0m[1m994 |[0m 				),
+[0m[1m995 |[0m 			),
+[0m[1m996 |[0m 		)[0m[3m[1m.toBe[0m([0m[32m"TOCA_HANDOFF_CORRESPONDENCE_ROW_ROSTER"[0m)
+          [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: [32m"TOCA_HANDOFF_CORRESPONDENCE_ROW_ROSTER"[0m
+Received: [31mnull[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/[0m[36mtools/formal-verification/gate/vtk-qualify.test.ts[0m[2m:[0m[33m996[0m[2m:[33m5[0m[2m)[0m
+[0m[31m✗[0m [0mTOCA-C5-C5 — the correspondence acceptance authority enforces the COMPLETE required row roster[2m >[0m[1m rejects a contradictory NOT_ESTABLISHED roster and a FAIL marker beside PASS[0m [0m[2m[0.19ms[0m[2m][0m
+[0m[1m1012 |[0m 					gate,
+[0m[1m1013 |[0m 					target,
+[0m[1m1014 |[0m 					receipt({ established: CORRESPONDENCE_CONTRACT_ROWS, override: { GATE_SHA256: [0m[32m"0"[0m[0m[3m[1m.repeat[0m([0m[33m64[0m) } }),
+[0m[1m1015 |[0m 				),
+[0m[1m1016 |[0m 			),
+[0m[1m1017 |[0m 		)[0m[3m[1m.toBe[0m([0m[32m"TOCA_HANDOFF_EXTERNAL_GATE_RECEIPT"[0m)
+           [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: [32m"TOCA_HANDOFF_EXTERNAL_GATE_RECEIPT"[0m
+Received: [31mnull[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/[0m[36mtools/formal-verification/gate/vtk-qualify.test.ts[0m[2m:[0m[33m1017[0m[2m:[33m5[0m[2m)[0m
+[0m[31m✗[0m [0mTOCA-C5-C5 — the correspondence acceptance authority enforces the COMPLETE required row roster[2m >[0m[1m rejects a STALE producer / typecheck-project / bridge-config digest and a missing nonce[0m [0m[2m[0.20ms[0m[2m][0m
+[0m[32m✓[0m [0mTOCA-C5-C5 — the correspondence acceptance authority enforces the COMPLETE required row roster[2m >[0m[1m a nonzero producing child cannot be admitted even with a PASS receipt[0m [0m[2m[0.53ms[0m[2m][0m
+
+[0m[2m5 tests failed:[0m
+[0m[31m✗[0m [0mTOCA-C5-C5 — the correspondence acceptance authority enforces the COMPLETE required row roster[2m >[0m[1m P0 RED: a receipt carrying every marker but ZERO established rows is REJECTED[0m [0m[2m[0.28ms[0m[2m][0m
+[0m[31m✗[0m [0mTOCA-C5-C5 — the correspondence acceptance authority enforces the COMPLETE required row roster[2m >[0m[1m P0 RED: a STRICT SUBSET of the required roster is REJECTED[0m [0m[2m[0.26ms[0m[2m][0m
+[0m[31m✗[0m [0mTOCA-C5-C5 — the correspondence acceptance authority enforces the COMPLETE required row roster[2m >[0m[1m rejects an UNEXPECTED row, a DUPLICATE row and a PARTIAL verdict[0m [0m[2m[0.20ms[0m[2m][0m
+[0m[31m✗[0m [0mTOCA-C5-C5 — the correspondence acceptance authority enforces the COMPLETE required row roster[2m >[0m[1m rejects a contradictory NOT_ESTABLISHED roster and a FAIL marker beside PASS[0m [0m[2m[0.19ms[0m[2m][0m
+[0m[31m✗[0m [0mTOCA-C5-C5 — the correspondence acceptance authority enforces the COMPLETE required row roster[2m >[0m[1m rejects a STALE producer / typecheck-project / bridge-config digest and a missing nonce[0m [0m[2m[0.20ms[0m[2m][0m
+
+[0m[32m 43 pass[0m
+[0m[31m 5 fail[0m
+ 147 expect() calls
+Ran 48 tests across 1 file. [0m[2m[[1m155.00ms[0m[2m][0m
+EXIT=1

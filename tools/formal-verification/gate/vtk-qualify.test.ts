@@ -20,6 +20,7 @@
  * Run with: bun test tools/formal-verification/gate/vtk-qualify.test.ts
  */
 import { describe, expect, it } from "bun:test"
+import { createHash } from "node:crypto"
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
@@ -45,8 +46,10 @@ import {
 	validateRidCorrespondenceRoster,
 	validateRidGateReceipt,
 	executeTocaExternalGate,
+	executeTocaHandoffExternalGate,
 	tocaScopeSelection,
 	validateTocaGateReceipt,
+	validateTocaHandoffGateReceipt,
 	type CampaignEntry,
 	type CompositionScopeSelection,
 	type ModelHandle,
@@ -65,6 +68,11 @@ import {
 	EXECUTABLE_EVIDENCE,
 	OVERLAYS,
 	PRODUCTION_AUTHORITY,
+	TOCA_COMMITTED_HANDOFF_TARGET,
+	TOCA_HANDOFF_BRIDGE,
+	TOCA_HANDOFF_BRIDGE_CONFIG,
+	TOCA_HANDOFF_MODEL_SHA,
+	TOCA_HANDOFF_TYPECHECK_PROJECT,
 	VTK_RID_TARGET,
 	VTK_TOCA_TARGET,
 	type OverlaySpec,
@@ -826,6 +834,223 @@ describe("VTK-TOCA-C4 — registered target, strict receipts and fresh gate exec
 	it("tocaScopeSelection includes TOCA in the unscoped default and excludes it under a scoped kernel", () => {
 		expect(tocaScopeSelection(null).run).toBe(true)
 		expect(tocaScopeSelection("vtk04.editor-auto-approval").run).toBe(false)
+	})
+})
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-EAC-TOCA-C5-C3-C5 — CORRESPONDENCE ACCEPTANCE AUTHORITY (W1).
+//
+// `validateTocaHandoffGateReceipt` is the ACCEPTANCE AUTHORITY of the canonical
+// committed-handoff target. A producer's `=PASS` string is NOT acceptance.
+//
+// P0 (reproduced here): the `correspondence` branch bound the model / bridge /
+// bridge-config digests and the generic markers, but NEVER checked the
+// correspondence ROW ROSTER. A receipt that established NO rows — or a strict
+// subset — was accepted as a PASS.
+//
+// The roster expectation below is written from the ACT contract
+// (L01–L08, R01–R07, D01–D09, Q03/Q04–Q08) and is deliberately NOT derived
+// from the registry, so the test is not a tautology.
+// ---------------------------------------------------------------------------
+
+const CORRESPONDENCE_CONTRACT_ROWS = [
+	"L01",
+	"L02",
+	"L03",
+	"L04",
+	"L05",
+	"L06",
+	"L07",
+	"L08",
+	"R01",
+	"R02",
+	"R03",
+	"R04",
+	"R05",
+	"R06",
+	"R07",
+	"D01",
+	"D02",
+	"D03",
+	"D04",
+	"D05",
+	"D06",
+	"D07",
+	"D08",
+	"D09",
+	"Q03",
+	"Q04",
+	"Q05",
+	"Q06",
+	"Q07",
+	"Q08",
+] as const
+
+describe("TOCA-C5-C5 — the correspondence acceptance authority enforces the COMPLETE required row roster", () => {
+	const target = TOCA_COMMITTED_HANDOFF_TARGET
+	const gate = target.externalGates.find((g) => g.gateId === "correspondence")!
+	const sha256Of = (rel: string): string => createHash("sha256").update(readFileSync(join(ROOT, rel))).digest("hex")
+
+	const receipt = (opts: {
+		established?: readonly string[]
+		notEstablished?: string
+		dropRowsEstablished?: boolean
+		dropRowsNotEstablished?: boolean
+		extra?: readonly string[]
+		override?: Record<string, string>
+	} = {}): string => {
+		const fields: Array<[string, string]> = [
+			["VTK_TOCA_HANDOFF_CORRESPONDENCE", "PASS"],
+			["MODEL_SHA256", TOCA_HANDOFF_MODEL_SHA],
+			["BRIDGE_SHA256", sha256Of(TOCA_HANDOFF_BRIDGE)],
+			["BRIDGE_CONFIG_SHA256", sha256Of(TOCA_HANDOFF_BRIDGE_CONFIG)],
+			["TYPECHECK_PROJECT_SHA256", sha256Of(TOCA_HANDOFF_TYPECHECK_PROJECT)],
+			["GATE_SHA256", sha256Of(gate.gate)],
+			["INVOCATION_NONCE", "0123456789abcdef0123456789abcdef"],
+			["BRIDGE_EXIT", "0"],
+			["TYPECHECK_EXIT", "0"],
+			["WITNESS_IN_PROGRAM", "YES"],
+			["EVIDENCE_CLASS", "REAL_PRODUCTION_SEAM"],
+			["ROWS_ESTABLISHED", (opts.established ?? []).join(",")],
+			["ROWS_NOT_ESTABLISHED", opts.notEstablished ?? "NONE"],
+			["GATE", gate.gate],
+		]
+		const lines = fields
+			.filter(([k]) => !(opts.dropRowsEstablished === true && k === "ROWS_ESTABLISHED"))
+			.filter(([k]) => !(opts.dropRowsNotEstablished === true && k === "ROWS_NOT_ESTABLISHED"))
+			.map(([k, v]) => `${k}=${opts.override?.[k] ?? v}`)
+		return [...lines, ...(opts.extra ?? [])].join("\n")
+	}
+
+	it("positive control: a receipt establishing the COMPLETE contract roster is ACCEPTED", () => {
+		expect(
+			boundaryOf(() =>
+				validateTocaHandoffGateReceipt(gate, target, receipt({ established: CORRESPONDENCE_CONTRACT_ROWS })),
+			),
+		).toBeNull()
+	})
+
+	it("P0 RED: a receipt carrying every marker but ZERO established rows is REJECTED", () => {
+		expect(
+			boundaryOf(() =>
+				validateTocaHandoffGateReceipt(
+					gate,
+					target,
+					receipt({ established: [], notEstablished: CORRESPONDENCE_CONTRACT_ROWS.join(",") }),
+				),
+			),
+		).toBe("TOCA_HANDOFF_CORRESPONDENCE_ROW_ROSTER")
+		expect(
+			boundaryOf(() =>
+				validateTocaHandoffGateReceipt(
+					gate,
+					target,
+					receipt({ dropRowsEstablished: true, dropRowsNotEstablished: true }),
+				),
+			),
+		).toBe("TOCA_HANDOFF_CORRESPONDENCE_ROW_ROSTER")
+	})
+
+	it("P0 RED: a STRICT SUBSET of the required roster is REJECTED", () => {
+		const subset = CORRESPONDENCE_CONTRACT_ROWS.filter((r) => r !== "L04" && r !== "R01" && r !== "R04")
+		expect(
+			boundaryOf(() =>
+				validateTocaHandoffGateReceipt(gate, target, receipt({ established: subset, notEstablished: "L04,R01,R04" })),
+			),
+		).toBe("TOCA_HANDOFF_CORRESPONDENCE_ROW_ROSTER")
+	})
+
+	it("rejects an UNEXPECTED row, a DUPLICATE row and a PARTIAL verdict", () => {
+		expect(
+			boundaryOf(() =>
+				validateTocaHandoffGateReceipt(gate, target, receipt({ established: [...CORRESPONDENCE_CONTRACT_ROWS, "Z99"] })),
+			),
+		).toBe("TOCA_HANDOFF_CORRESPONDENCE_ROW_ROSTER")
+		expect(
+			boundaryOf(() =>
+				validateTocaHandoffGateReceipt(gate, target, receipt({ established: [...CORRESPONDENCE_CONTRACT_ROWS, "L01"] })),
+			),
+		).toBe("TOCA_HANDOFF_CORRESPONDENCE_ROW_ROSTER")
+		expect(
+			boundaryOf(() =>
+				validateTocaHandoffGateReceipt(
+					gate,
+					target,
+					receipt({
+						established: CORRESPONDENCE_CONTRACT_ROWS.map((r) => (r === "D06" ? "D06=PARTIAL" : r)),
+					}),
+				),
+			),
+		).toBe("TOCA_HANDOFF_CORRESPONDENCE_ROW_ROSTER")
+	})
+
+	it("rejects a contradictory NOT_ESTABLISHED roster and a FAIL marker beside PASS", () => {
+		expect(
+			boundaryOf(() =>
+				validateTocaHandoffGateReceipt(
+					gate,
+					target,
+					receipt({ established: CORRESPONDENCE_CONTRACT_ROWS, notEstablished: "D06" }),
+				),
+			),
+		).toBe("TOCA_HANDOFF_CORRESPONDENCE_ROW_ROSTER")
+		expect(
+			boundaryOf(() =>
+				validateTocaHandoffGateReceipt(
+					gate,
+					target,
+					receipt({ established: CORRESPONDENCE_CONTRACT_ROWS, extra: ["ROW_FAILED=L06"] }),
+				),
+			),
+		).toBe("TOCA_HANDOFF_EXTERNAL_GATE_RECEIPT")
+	})
+
+	it("rejects a STALE producer / typecheck-project / bridge-config digest and a missing nonce", () => {
+		expect(
+			boundaryOf(() =>
+				validateTocaHandoffGateReceipt(
+					gate,
+					target,
+					receipt({ established: CORRESPONDENCE_CONTRACT_ROWS, override: { GATE_SHA256: "0".repeat(64) } }),
+				),
+			),
+		).toBe("TOCA_HANDOFF_EXTERNAL_GATE_RECEIPT")
+		expect(
+			boundaryOf(() =>
+				validateTocaHandoffGateReceipt(
+					gate,
+					target,
+					receipt({
+						established: CORRESPONDENCE_CONTRACT_ROWS,
+						override: { TYPECHECK_PROJECT_SHA256: "1".repeat(64) },
+					}),
+				),
+			),
+		).toBe("TOCA_HANDOFF_EXTERNAL_GATE_RECEIPT")
+		expect(
+			boundaryOf(() =>
+				validateTocaHandoffGateReceipt(
+					gate,
+					target,
+					receipt({ established: CORRESPONDENCE_CONTRACT_ROWS, override: { BRIDGE_CONFIG_SHA256: "2".repeat(64) } }),
+				),
+			),
+		).toBe("TOCA_HANDOFF_EXTERNAL_GATE_RECEIPT")
+		const noNonce = receipt({ established: CORRESPONDENCE_CONTRACT_ROWS }).replace(/^INVOCATION_NONCE=.*\n/m, "")
+		expect(boundaryOf(() => validateTocaHandoffGateReceipt(gate, target, noNonce))).toBe(
+			"TOCA_HANDOFF_EXTERNAL_GATE_RECEIPT",
+		)
+	})
+
+	it("a nonzero producing child cannot be admitted even with a PASS receipt", () => {
+		const dir = mkdtempSync(join(tmpdir(), "toca-c5c5-"))
+		const runner = (g: { receiptName: string }, outDir: string) => {
+			writeFileSync(join(outDir, g.receiptName), receipt({ established: CORRESPONDENCE_CONTRACT_ROWS }), "utf8")
+			return { status: 3, signal: null, spawnFailed: false, out: "VTK_TOCA_HANDOFF_CORRESPONDENCE=PASS" }
+		}
+		expect(boundaryOf(() => executeTocaHandoffExternalGate(target, gate, dir, runner))).toBe(
+			"TOCA_HANDOFF_EXTERNAL_GATE_EXECUTION",
+		)
 	})
 })
 
