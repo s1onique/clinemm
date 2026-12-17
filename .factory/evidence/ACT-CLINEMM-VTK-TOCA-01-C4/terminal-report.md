@@ -234,6 +234,46 @@ New bridge:
 - Evidence: `w1-c06-run1/c06.log` (EXIT=0; `Tests 1 passed (1)`) and
   `w1-c06-run1/model-rows.txt`.
 
+## W7 — C10 composed multi-obligation/generation/scope trace (EXECUTED, GREEN)
+
+New bridge:
+`apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c10.composed-trace.bridge.test.ts`
+
+- ONE real `BackgroundNotifyCoordinator` with REAL `maxObservationCapacity: 3`,
+  the real `MessageIdMinter` admission fence (advanced only at admissions, used
+  as `gen`), the real `@cline/shared` execution-stagnation authority with the
+  REAL `PRODUCTION_EXECUTION_STAGNATION_POLICY`, and the real
+  `recordTerminalReceiptFromLifecycle` / `consumeTerminalReceipt` paths — two
+  owner scopes A and B, three obligations (10, 11, 12).
+  Row: `step|gen=<n>|owner=<n>|held=<n>|contain=<n>|res=<n>|rec=<n>|sett=<n>`.
+- `SCN_C10_COMPOSED_TRACE` (15 steps), model == prod EXACT:
+  `0/0/0/0/0/0/0, 1/1/0/0/0/0/0, 1/1/1/0/1/0/0, 1/1/2/0/2/0/0, 1/1/2/1/2/0/0,
+  1/1/2/1/2/1/0, 1/1/2/1/2/1/0, 2/2/2/1/2/0/0, 2/2/3/1/3/0/0,
+  2/2/3/0/3/0/0, 2/2/2/0/2/0/1, 2/2/2/0/2/0/1, 2/2/1/0/1/0/2,
+  2/2/1/0/1/1/2, 2/2/0/0/0/0/3` (`gen/owner/held/contain/res/rec/sett`).
+  - s1/s7: two admissions (generation 1→2, scope A→B), per-run stagnation
+    accounting reset each admission.
+  - s2/s3/s8: three protected reservations + owner-bound obligations; capacity
+    reaches the real threshold 3/3.
+  - s4: job 10 retains the containment disposition (owner A, PGID 5).
+  - s5/s13: REAL stagnation authority charges one run-scoped instruction in
+    each admitted run (rec 1, then reset by admission to 0, then 1).
+  - s6: foreign + stale reconciliation rejected (no mutation), DUPLICATE
+    terminal receipt is a no-op.
+  - s9: above-threshold probe -> `at_capacity` (state-identity in the model);
+    authoritative reconciliation (owner A, PGID 5) resolves job 10.
+  - s10: job 10 settled by scope A -> settlement 1, obligation AND permit
+    released (res 3→2).
+  - s11: DUPLICATE settle (`not_present`) + FOREIGN-owner settle
+    (`owner_mismatch`) — no settlement, no state change.
+  - s12: reordered settle of job 11 by its own scope (settlement 2, res→1).
+  - s14: final settlement of job 12 under scope B (settlement 3, res→0).
+- Declared omission: the settlement-driven model `epoch` is not in this row
+  (the single production fence is used as `gen`); the settlement epoch is
+  witnessed in C01/C03/C07.
+- Evidence: `w1-c10-run1/c10.log` (EXIT=0; `Tests 1 passed (1)`) and
+  `w1-c10-run1/model-rows.txt`.
+
 ## Mandatory gates on committed subject `5bc14ea76`
 
 | Gate | Command | Result |
@@ -260,7 +300,7 @@ were invoked with that directory prepended. No repo script was changed for this.
 | C01 | **Executed (GREEN)** — see above. |
 | C02, C03, C08, C09 | **Not executed.** |
 | C06 | **Executed (GREEN)** — see W6 above. |
-| C10 | **Not executed.** |
+| C10 | **Executed (GREEN)** — see W7 above. |
 | C04 | **Conserved from C3 (historical)** — stale receipt and correct evidence/target mismatch mapping NOT added. |
 | C05 | **Conserved from C3 (historical)** — bounded eviction scenario NOT extended. |
 | C07 | **Executed (GREEN)** — see W5 above. |

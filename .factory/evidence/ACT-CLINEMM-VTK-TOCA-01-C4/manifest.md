@@ -44,6 +44,13 @@ Disposition: **D2 (partial)**. New evidence root:
   protected reservations, credit freed and re-admitted).
 - `w1-c06-run1/model-rows.txt` — the 9 raw model-driver rows
   `s0..s8|reservations=..|protected=..|used=..`.
+- `w1-c10-run1/c10.log` — raw vitest output of the C10 composed
+  multi-obligation/multi-generation/multi-scope paired witness (EXIT=0,
+  `Tests 1 passed (1)`, identical `SCN_C10_COMPOSED_TRACE` model/prod rows:
+  pressure, containment, recovery, duplicates/reordering at the interacting
+  seams).
+- `w1-c10-run1/model-rows.txt` — the 15 raw model-driver rows
+  `s0..s14|gen=..|owner=..|held=..|contain=..|res=..|rec=..|sett=..`.
 - `SHA-256SUMS` — SHA-256 of the above files (manifest included; SHA-256SUMS
   itself is the sum list and excluded by construction).
 

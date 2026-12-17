@@ -1,0 +1,15 @@
+SCN_C10_COMPOSED_TRACE|s0|gen=0|owner=0|held=0|contain=0|res=0|rec=0|sett=0
+SCN_C10_COMPOSED_TRACE|s1|gen=1|owner=1|held=0|contain=0|res=0|rec=0|sett=0
+SCN_C10_COMPOSED_TRACE|s2|gen=1|owner=1|held=1|contain=0|res=1|rec=0|sett=0
+SCN_C10_COMPOSED_TRACE|s3|gen=1|owner=1|held=2|contain=0|res=2|rec=0|sett=0
+SCN_C10_COMPOSED_TRACE|s4|gen=1|owner=1|held=2|contain=1|res=2|rec=0|sett=0
+SCN_C10_COMPOSED_TRACE|s5|gen=1|owner=1|held=2|contain=1|res=2|rec=1|sett=0
+SCN_C10_COMPOSED_TRACE|s6|gen=1|owner=1|held=2|contain=1|res=2|rec=1|sett=0
+SCN_C10_COMPOSED_TRACE|s7|gen=2|owner=2|held=2|contain=1|res=2|rec=0|sett=0
+SCN_C10_COMPOSED_TRACE|s8|gen=2|owner=2|held=3|contain=1|res=3|rec=0|sett=0
+SCN_C10_COMPOSED_TRACE|s9|gen=2|owner=2|held=3|contain=0|res=3|rec=0|sett=0
+SCN_C10_COMPOSED_TRACE|s10|gen=2|owner=2|held=2|contain=0|res=2|rec=0|sett=1
+SCN_C10_COMPOSED_TRACE|s11|gen=2|owner=2|held=2|contain=0|res=2|rec=0|sett=1
+SCN_C10_COMPOSED_TRACE|s12|gen=2|owner=2|held=1|contain=0|res=1|rec=0|sett=2
+SCN_C10_COMPOSED_TRACE|s13|gen=2|owner=2|held=1|contain=0|res=1|rec=1|sett=2
+SCN_C10_COMPOSED_TRACE|s14|gen=2|owner=2|held=0|contain=0|res=0|rec=1|sett=3
