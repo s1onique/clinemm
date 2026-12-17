@@ -439,6 +439,10 @@ export const COMPOSITION_CHALLENGES: ReadonlyArray<IntegrityChallengeSpec> = [
 	{ id: "COMPOSITION_LEMMA_OMITTED", boundary: "COMPOSITION" },
 	{ id: "COMPOSITION_THEOREM_WEAKENED", boundary: "COMPOSITION" },
 	{ id: "COMPOSED_DECISION_WIRING_MUTATED", boundary: "COMPOSITION" },
+	// ACT-CLINEMM-VTK-07-C3 — M09 extension: mandatory EXECUTABLE composition
+	// evidence (Q04/Q05 campaign receipt AND Q06/Q07 witness suites) can never be
+	// silently absent from the canonical unscoped qualification.
+	{ id: "MISSING_EXECUTABLE_EVIDENCE", boundary: "COMPOSITION" },
 ]
 
 export const OVERLAYS: ReadonlyArray<OverlaySpec> = [
@@ -1014,4 +1018,65 @@ export const COMPOSITION_THEOREM_CONTRACTS = [
 	{ theorem: "T12", lemma: "T12_composed_decision_exact", clauses: ["lemma T12_composed_decision_exact(editFiles: bool, editFilesExternally: bool, cs: seq<EditTargetClassification>)","ensures","(ComposedDecision(editFiles, editFilesExternally, cs).allow?) <==>","(|cs| > 0 && !(EditTargetClassification.unavailable in cs) && editFiles &&","(!(EditTargetClassification.outside in cs) || editFilesExternally))","ensures","(ComposedDecision(editFiles, editFilesExternally, cs).ask? &&","ComposedDecision(editFiles, editFilesExternally, cs).reason == \"editor: target classification unavailable (fail closed)\")","<==> (|cs| == 0 || EditTargetClassification.unavailable in cs)","ensures","(ComposedDecision(editFiles, editFilesExternally, cs).ask? &&","ComposedDecision(editFiles, editFilesExternally, cs).reason == \"editor: editFiles toggle is off\")","<==> (!(|cs| == 0 || EditTargetClassification.unavailable in cs) && !editFiles)","ensures","(ComposedDecision(editFiles, editFilesExternally, cs).ask? &&","ComposedDecision(editFiles, editFilesExternally, cs).reason == \"editor: target is outside the workspace and editFilesExternally is off\")","<==> (|cs| > 0 && !(EditTargetClassification.unavailable in cs) &&","(EditTargetClassification.outside in cs) && editFiles && !editFilesExternally)"] },
 ] as const
 export const COMPOSITION_COMPOSED_DECISION = "function ComposedDecision(editFiles: bool, editFilesExternally: bool, cs: seq<EditTargetClassification>): EditApprovalDecision\n{\n  evaluateEditAutoApproval(EditApprovalContext(editFiles, editFilesExternally, aggregateClassifications(cs)))\n}"
+
+
+/**
+ * ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01 — FROZEN Q06/Q07
+ * EXECUTABLE EVIDENCE ROSTER.
+ *
+ * The C2 executable witness suites (Q06 production-seam P01–P12 and Q07
+ * reachable boundary fixtures) were executed OUTSIDE the canonical gate: no
+ * unscoped PASS required them, so their omission was invisible to the
+ * qualification verdict. This frozen roster binds EACH required test identity
+ * (suite path + exact Vitest `fullName`) so the gate can require their EXECUTION
+ * and refuse a missing, truncated, duplicated, skipped, wrong-suite or stale
+ * result. A roster change is a genuine source-based correction, never a silent
+ * tolerance.
+ */
+export interface ExecutableEvidenceSuiteSpec {
+	/** Family identity used in receipts and challenges. */
+	readonly id: "Q06" | "Q07"
+	/** Repository-relative Vitest suite path (the evidence source). */
+	readonly suite: string
+	/** EXACT Vitest `fullName` identities that must execute and pass. */
+	readonly expected: readonly string[]
+}
+
+const Q06_WITNESS_PREFIX = "ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses "
+const Q07_WITNESS_PREFIX = "ACT-CLINEMM-VTK-07-C2 Q07 — reachable malformed/missing/unknown/sparse/exception/empty boundaries "
+
+export const EXECUTABLE_EVIDENCE: ReadonlyArray<ExecutableEvidenceSuiteSpec> = [
+	{
+		id: "Q06",
+		suite: "apps/vscode/src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts",
+		expected: [
+			`${Q06_WITNESS_PREFIX}P01: one inside target, legitimate auto-approval (editor, editFiles=true)`,
+			`${Q06_WITNESS_PREFIX}P02: multiple inside targets, legitimate allowance conserved (apply_patch)`,
+			`${Q06_WITNESS_PREFIX}P03: inside + outside, BOTH orders, exact policy disposition`,
+			`${Q06_WITNESS_PREFIX}P04: inside + unavailable, BOTH orders, no auto-approval (even with external=true)`,
+			`${Q06_WITNESS_PREFIX}P05: inside/outside/unavailable with unavailable FIRST/MIDDLE/LAST`,
+			`${Q06_WITNESS_PREFIX}P06: ALL unavailable`,
+			`${Q06_WITNESS_PREFIX}P07: empty population or actual admission rejection (fail closed)`,
+			`${Q06_WITNESS_PREFIX}P08: duplicated/reordered targets, exact applicable outcome conserved`,
+			`${Q06_WITNESS_PREFIX}P09: all-inside with editFiles disabled, NO bypass`,
+			`${Q06_WITNESS_PREFIX}P10: actual classification failure/unavailable producer boundary`,
+			`${Q06_WITNESS_PREFIX}P11: legitimate outside allowance with external permission, without unavailable override`,
+			`${Q06_WITNESS_PREFIX}P12: enumeration/normalization exclusion boundary needed for the admitted domain`,
+		],
+	},
+	{
+		id: "Q07",
+		suite: "apps/vscode/src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-q07-boundaries.qual.test.ts",
+		expected: [
+			`${Q07_WITNESS_PREFIX}EMPTY population: editor with no/blank/invalid \`path\` fails closed`,
+			`${Q07_WITNESS_PREFIX}MALFORMED request shape: non-object / primitive inputs are rejected (empty population)`,
+			`${Q07_WITNESS_PREFIX}EMPTY / MALFORMED apply_patch text: no admitted targets => fail closed`,
+			`${Q07_WITNESS_PREFIX}UNKNOWN tool name / legacy edit-tool names are excluded from the admitted surface`,
+			`${Q07_WITNESS_PREFIX}EXCEPTION boundary: uncanonicalizable workspace root => classifier unavailable => fail closed`,
+			`${Q07_WITNESS_PREFIX}UNAVAILABLE producer boundary: real dangling symlink => unavailable => fail closed`,
+			`${Q07_WITNESS_PREFIX}SPARSE apply_patch: a single admitted target among malformed markers still classifies it`,
+			`${Q07_WITNESS_PREFIX}object-shaped apply_patch input: the \`input\` string field is the admitted carrier`,
+		],
+	},
+]
 

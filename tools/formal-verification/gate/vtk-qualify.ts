@@ -34,6 +34,8 @@ import {
 	CORRESPONDENCE,
 	DOMAIN_DRIVER,
 	DOMAIN_EXPECTED_REJECTIONS,
+	EXECUTABLE_EVIDENCE,
+	type ExecutableEvidenceSuiteSpec,
 	HISTORICAL_V1_CONTRACT,
 	INTEGRITY_CHALLENGES,
 	KERNELS,
@@ -2187,6 +2189,304 @@ export function checkCompositionCampaigns(work: string): CompositionCampaignResu
 	return result
 }
 
+// ------------------------------------------- [12c] EXECUTABLE EVIDENCE (Q06/Q07)
+
+/**
+ * ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01 — Q06/Q07 EXECUTABLE
+ * WITNESS ADMISSION.
+ *
+ * C2 executed the Q06 production-seam witnesses (P01–P12) and the Q07 reachable
+ * boundary fixtures OUTSIDE the canonical gate, so an unscoped PASS could be
+ * emitted while they were never executed (R01). These functions make their
+ * EXECUTION and EXACT IDENTITY a mandatory, fail-closed condition of the
+ * canonical unscoped qualification (and of a scope that explicitly includes both
+ * composition members). A missing executable, timeout, nonzero exit, missing or
+ * malformed report, zero collected tests, wrong suite, missing/duplicate/skipped
+ * identity or stale/substituted output is refused at the COMPOSITION boundary.
+ *
+ * The acceptance predicate is the SAME `admitExecutableEvidence` the ordinary
+ * run and the adversarial negative controls submit to; there is no test-only
+ * replica.
+ */
+export interface ExecutableEvidenceAdmission {
+	readonly reportText: string
+	readonly expected: ReadonlyArray<ExecutableEvidenceSuiteSpec>
+	/** Timestamp (ms) the gate run began; the report must not predate it. */
+	readonly startedAtMs: number
+}
+
+export interface ExecutableEvidenceSummary {
+	readonly rows: number
+	readonly suites: Record<string, { suite: string; cases: number; sha: string }>
+	readonly identities: string[]
+	readonly reportSha256: string
+	readonly reportStartTime: number
+}
+
+function numericField(value: unknown): number | null {
+	return typeof value === "number" && Number.isFinite(value) ? value : null
+}
+
+export function admitExecutableEvidence(input: ExecutableEvidenceAdmission): ExecutableEvidenceSummary {
+	const { reportText, expected, startedAtMs } = input
+	let report: Record<string, unknown>
+	try {
+		report = JSON.parse(reportText) as Record<string, unknown>
+	} catch (error) {
+		throw new GateFailure("COMPOSITION", `MALFORMED_EXECUTABLE_EVIDENCE: the Vitest JSON report could not be parsed: ${String(error)}`)
+	}
+	if (report === null || typeof report !== "object" || Array.isArray(report)) {
+		throw new GateFailure("COMPOSITION", "MALFORMED_EXECUTABLE_EVIDENCE: the Vitest JSON report is not a JSON object")
+	}
+	const startTime = numericField(report.startTime)
+	if (startTime === null) {
+		throw new GateFailure("COMPOSITION", "STALE_EXECUTABLE_EVIDENCE: the report carries no usable numeric startTime")
+	}
+	if (startTime < startedAtMs - 1000) {
+		throw new GateFailure(
+			"COMPOSITION",
+			`STALE_EXECUTABLE_EVIDENCE: report startTime ${startTime} predates this gate run (${startedAtMs}); refusing substituted/stale output`,
+		)
+	}
+	if (report.success !== true) {
+		throw new GateFailure("COMPOSITION", "EXECUTABLE_EVIDENCE_FAILED: the report success flag is not true")
+	}
+	const failed = numericField(report.numFailedTests)
+	const pending = numericField(report.numPendingTests)
+	const todo = numericField(report.numTodoTests)
+	if (failed !== 0) throw new GateFailure("COMPOSITION", `EXECUTABLE_EVIDENCE_FAILED: ${failed ?? "unknown"} failing test(s) reported`)
+	if (pending !== 0) throw new GateFailure("COMPOSITION", `EXECUTABLE_EVIDENCE_SKIPPED: ${pending ?? "unknown"} pending/skipped test(s) reported`)
+	if (todo !== 0) throw new GateFailure("COMPOSITION", `EXECUTABLE_EVIDENCE_SKIPPED: ${todo ?? "unknown"} todo test(s) reported`)
+	const expectedTotal = expected.reduce((n, spec) => n + spec.expected.length, 0)
+	const totalTests = numericField(report.numTotalTests)
+	if (totalTests !== expectedTotal) {
+		throw new GateFailure(
+			"COMPOSITION",
+			`WRONG_EXECUTABLE_EVIDENCE_POPULATION: report collected ${totalTests ?? "unknown"} test(s), expected exactly ${expectedTotal}`,
+		)
+	}
+	const testResults = Array.isArray(report.testResults) ? (report.testResults as unknown[]) : []
+	if (testResults.length === 0) {
+		throw new GateFailure("COMPOSITION", "MISSING_EXECUTABLE_EVIDENCE: the report collected ZERO test suites")
+	}
+	if (testResults.length !== expected.length) {
+		throw new GateFailure(
+			"COMPOSITION",
+			`WRONG_SUITE_IDENTITY: report carries ${testResults.length} suite(s), expected exactly ${expected.length}`,
+		)
+	}
+	const norm = (p: unknown): string => String(p ?? "").replace(/\\/g, "/")
+	const suites: Record<string, { suite: string; cases: number; sha: string }> = {}
+	const identities: string[] = []
+	let rows = 0
+	for (const spec of expected) {
+		const hits = testResults
+			.map((tr) => tr as Record<string, unknown>)
+			.filter((tr) => norm(tr.name).endsWith(spec.suite))
+		if (hits.length === 0) {
+			throw new GateFailure("COMPOSITION", `WRONG_SUITE_IDENTITY: required suite '${spec.suite}' is absent from the report`)
+		}
+		if (hits.length > 1) {
+			throw new GateFailure("COMPOSITION", `DUPLICATE_SUITE_IDENTITY: required suite '${spec.suite}' appears ${hits.length} times in the report`)
+		}
+		const suite = hits[0]!
+		if (suite.status !== "passed") {
+			throw new GateFailure("COMPOSITION", `EXECUTABLE_EVIDENCE_FAILED: suite '${spec.id}' (${spec.suite}) status is '${String(suite.status)}'`)
+		}
+		const assertions = Array.isArray(suite.assertionResults) ? (suite.assertionResults as Array<Record<string, unknown>>) : []
+		const observed = assertions.map((a) => String(a.fullName ?? ""))
+		const counts = new Map<string, number>()
+		for (const name of observed) counts.set(name, (counts.get(name) ?? 0) + 1)
+		for (const want of spec.expected) {
+			const c = counts.get(want) ?? 0
+			if (c === 0) {
+				throw new GateFailure("COMPOSITION", `MISSING_EXECUTABLE_EVIDENCE: required identity absent from suite '${spec.id}' (${spec.suite}): ${want}`)
+			}
+			if (c > 1) {
+				throw new GateFailure(
+					"COMPOSITION",
+					`DUPLICATE_REQUIRED_IDENTITY: required identity appears ${c} times in suite '${spec.id}' (${spec.suite}): ${want}`,
+				)
+			}
+		}
+		for (const name of observed) {
+			if (!spec.expected.includes(name)) {
+				throw new GateFailure("COMPOSITION", `UNEXPECTED_EXECUTABLE_EVIDENCE: unexpected identity in suite '${spec.id}' (${spec.suite}): ${name}`)
+			}
+		}
+		for (const a of assertions) {
+			const st = String(a.status ?? "")
+			if (st !== "passed") {
+				throw new GateFailure(
+					"COMPOSITION",
+					`REQUIRED_EXECUTABLE_EVIDENCE_NOT_PASSED: identity '${String(a.fullName ?? "")}' has status '${st}'`,
+				)
+			}
+		}
+		const sortedObserved = [...observed].sort()
+		suites[spec.id] = { suite: spec.suite, cases: spec.expected.length, sha: sha256(sortedObserved.join("\n")) }
+		rows += spec.expected.length
+		identities.push(...observed)
+	}
+	return {
+		rows,
+		suites,
+		identities,
+		reportSha256: sha256(reportText),
+		reportStartTime: startTime,
+	}
+}
+
+
+
+
+/**
+ * Build a SYNTHETIC report matching the frozen roster. Used ONLY by the
+ * adversarial negative controls (never as qualification evidence) so a missing
+ * or mutated identity can be submitted to the SAME `admitExecutableEvidence`
+ * predicate the ordinary run uses, without rerunning the whole gate.
+ */
+export function syntheticExecutableEvidenceReport(startTime: number): string {
+	const testResults = EXECUTABLE_EVIDENCE.map((spec) => ({
+		name: `/repo/${spec.suite}`,
+		status: "passed",
+		assertionResults: spec.expected.map((fullName) => ({ fullName, status: "passed" })),
+	}))
+	const total = EXECUTABLE_EVIDENCE.reduce((n, spec) => n + spec.expected.length, 0)
+	return JSON.stringify({
+		numTotalTests: total,
+		numPassedTests: total,
+		numFailedTests: 0,
+		numPendingTests: 0,
+		numTodoTests: 0,
+		success: true,
+		startTime,
+		testResults,
+	})
+}
+
+export interface ExecutableEvidenceResult extends ExecutableEvidenceSummary {
+	readonly qualified: true
+	readonly command: string[]
+	readonly cwd: string
+	readonly toolchain: { vitest: string; node: string; bun: string }
+	readonly suite_source_sha256: Record<string, string>
+	readonly run_started_at_ms: number
+}
+
+/**
+ * ACT-CLINEMM-VTK-07-C3 — FINAL COMPOSITION ACCEPTANCE PREDICATE.
+ *
+ * Requires all of Q04 (composition proof), Q04/Q05 (executable composition
+ * campaigns) and Q06/Q07 (executable witnesses) to be present and qualified
+ * before a canonical composed PASS may be emitted — not merely an OPTIONAL
+ * summary property. A scoped selection that EXCLUDED a composition member must
+ * NOT claim any of them qualified. This is the same predicate the negative
+ * controls C302/C303/C304 submit to.
+ */
+export function assertCompositionEvidenceComplete(
+	executables: Record<string, unknown>,
+	selection: CompositionScopeSelection,
+): void {
+	const keys = ["composition", "composition_campaigns", "executable_evidence"] as const
+	if (!selection.required) {
+		for (const key of keys) {
+			const rec = executables[key] as Record<string, unknown> | undefined
+			if (rec && rec.qualified === true) {
+				throw new GateFailure(
+					"COMPOSITION",
+					`SCOPED_RUN_CLAIMED_COMPOSITION_QUALIFICATION: '${key}' claims qualified on a scoped selection that excluded a composition member`,
+				)
+			}
+		}
+		return
+	}
+	for (const key of keys) {
+		const rec = executables[key] as Record<string, unknown> | undefined
+		if (rec === undefined || rec === null || typeof rec !== "object") {
+			throw new GateFailure(
+				"COMPOSITION",
+				`MISSING_EXECUTABLE_COMPOSITION_EVIDENCE: mandatory '${key}' is absent from the canonical composed qualification`,
+			)
+		}
+		if (rec.skipped === true || rec.qualified === false) {
+			throw new GateFailure("COMPOSITION", `MISSING_EXECUTABLE_COMPOSITION_EVIDENCE: mandatory '${key}' is not qualified`)
+		}
+	}
+	const ev = executables["executable_evidence"] as Record<string, unknown>
+	if (ev.qualified !== true) {
+		throw new GateFailure("COMPOSITION", "MISSING_EXECUTABLE_COMPOSITION_EVIDENCE: mandatory Q06/Q07 'executable_evidence' is not qualified")
+	}
+}
+
+
+
+export function checkExecutableEvidence(work: string): ExecutableEvidenceResult {
+	const suiteDir = join(ROOT, "apps/vscode")
+	const vitestBin = join(suiteDir, "node_modules/.bin/vitest")
+	if (!existsSync(vitestBin)) {
+		throw new GateFailure("COMPOSITION", "MISSING_EXECUTABLE_EVIDENCE: the local pinned Vitest executable is absent: apps/vscode/node_modules/.bin/vitest")
+	}
+	const suiteSourceSha256: Record<string, string> = {}
+	for (const spec of EXECUTABLE_EVIDENCE) {
+		const abs = join(ROOT, spec.suite)
+		if (!existsSync(abs)) {
+			throw new GateFailure("COMPOSITION", `MISSING_EXECUTABLE_EVIDENCE: required evidence suite source is absent: ${spec.suite}`)
+		}
+		suiteSourceSha256[spec.suite] = sha256(readFileSync(abs))
+	}
+	let vitestVersion = "unavailable"
+	try {
+		const parsed = JSON.parse(read(join(suiteDir, "node_modules/vitest/package.json"))) as { version?: string }
+		vitestVersion = String(parsed.version ?? "unavailable")
+	} catch {
+		vitestVersion = "unavailable"
+	}
+	const dir = join(work, "executable-evidence")
+	mkdirSync(dir, { recursive: true })
+	const reportPath = join(dir, "qualification-result.json")
+	rmSync(reportPath, { force: true })
+	const files = EXECUTABLE_EVIDENCE.map((s) => s.suite.replace(/^apps\/vscode\//, ""))
+	const args = [bunBin(), "x", "--no-install", "vitest", "run", "--config", "vitest.config.ts", ...files, "--reporter=json", `--outputFile=${reportPath}`]
+	const started = Date.now()
+	const timeoutMs = 600_000
+	const result = run(args, suiteDir, undefined, timeoutMs)
+	if (result.spawnFailed) {
+		throw new GateFailure("COMPOSITION", `EXECUTABLE_EVIDENCE_EXECUTION could not start: ${result.out.slice(0, 300)}`)
+	}
+	if (result.signal !== null) {
+		throw new GateFailure(
+			"COMPOSITION",
+			`EXECUTABLE_EVIDENCE_EXECUTION DID NOT CONCLUDE: killed by signal ${result.signal} (bounded budget ${timeoutMs}ms)`,
+		)
+	}
+	if (result.status !== 0) {
+		throw new GateFailure("COMPOSITION", `EXECUTABLE_EVIDENCE_EXECUTION FAILED (exit ${result.status}): ${result.out.slice(-500)}`)
+	}
+	if (!existsSync(reportPath)) {
+		throw new GateFailure("COMPOSITION", "MISSING_EXECUTABLE_EVIDENCE: the Vitest JSON report was not produced despite a zero exit")
+	}
+	const reportText = read(reportPath)
+	const admitted = admitExecutableEvidence({ reportText, expected: EXECUTABLE_EVIDENCE, startedAtMs: started })
+	pass(
+		"12c.executable_evidence",
+		`Q06/Q07 executable witnesses: ${admitted.rows} required tests passed (${Object.entries(admitted.suites)
+			.map(([id, s]) => `${id} ${s.cases}`)
+			.join(", ")}); report sha256 ${admitted.reportSha256.slice(0, 16)}…`,
+	)
+	return {
+		qualified: true,
+		...admitted,
+		command: args,
+		cwd: "apps/vscode",
+		toolchain: { vitest: vitestVersion, node: toolVersion(["node", "--version"]), bun: toolVersion([bunBin(), "--version"]) },
+		suite_source_sha256: suiteSourceSha256,
+		run_started_at_ms: started,
+	}
+}
+
+
+
 // ------------------------------------------- [13] INTEGRITY CHALLENGES (W1.5)
 
 interface ChallengeResult {
@@ -2497,8 +2797,148 @@ export function runCompositionChallenges(
 		}),
 	)
 
-	const executed = new Set(out.map((c) => c.id))
-	const declared = COMPOSITION_CHALLENGES.map((c) => c.id)
+	// ACT-CLINEMM-VTK-07-C3 — MANDATORY EXECUTABLE EVIDENCE OMISSION (M09
+	// extension). Submitted to the SAME admission / final-composition predicates
+	// the ordinary run uses, with a small focused fixture (no Dafny rerun). Every
+	// subcase that SURVIVES (is accepted) throws a NON-boundary error so the
+	// challenge is NOT recorded as rejected; only a refusal at the COMPOSITION
+	// boundary counts.
+	out.push(
+		expectRejection("MISSING_EXECUTABLE_EVIDENCE", "COMPOSITION", () => {
+			const now = Date.now()
+			const base = syntheticExecutableEvidenceReport(now)
+			const expected = EXECUTABLE_EVIDENCE
+			const startedAt = now - 5
+			// Positive control within the fixture: the unaltered roster is admitted.
+			admitExecutableEvidence({ reportText: base, expected, startedAtMs: startedAt })
+			const mutate = (fn: (doc: Record<string, unknown>) => void): string => {
+				const doc = JSON.parse(base) as Record<string, unknown>
+				fn(doc)
+				return JSON.stringify(doc)
+			}
+			const suiteOf = (doc: Record<string, unknown>, index: number): Array<Record<string, unknown>> =>
+				(doc.testResults as Array<Record<string, unknown>>).filter((tr) =>
+					String(tr.name).endsWith(EXECUTABLE_EVIDENCE[index]!.suite),
+				)
+			const mustReject = (label: string, body: () => void): void => {
+				let caught: unknown = null
+				try {
+					body()
+				} catch (error) {
+					caught = error
+				}
+				if (caught === null) {
+					throw new Error(`subcase '${label}' SURVIVED (was ACCEPTED) — the executable-evidence validator is not fail-closed`)
+				}
+				if (!(caught instanceof GateFailure) || caught.boundary !== "COMPOSITION") {
+					throw new Error(
+						`subcase '${label}' rejected at wrong boundary: ${caught instanceof GateFailure ? caught.boundary : String(caught)}`,
+					)
+				}
+			}
+			const completeSelection: CompositionScopeSelection = {
+				run: true,
+				required: true,
+				missingMembers: [],
+				reason: "UNSCOPED_CANONICAL_RUN_REQUIRES_COMPOSITION",
+			}
+			const dropSuite = (index: number): string =>
+				mutate((d) => {
+					d.testResults = (d.testResults as Array<Record<string, unknown>>).filter(
+						(tr) => !String(tr.name).endsWith(EXECUTABLE_EVIDENCE[index]!.suite),
+					)
+					d.numTotalTests = (d.numTotalTests as number) - EXECUTABLE_EVIDENCE[index]!.expected.length
+				})
+			const dropLastIdentity = (index: number): string =>
+				mutate((d) => {
+					const tr = suiteOf(d, index)[0]!
+					;(tr.assertionResults as Array<Record<string, unknown>>).pop()
+					d.numTotalTests = (d.numTotalTests as number) - 1
+				})
+			// C302 — Q04/Q05 campaign receipt omitted at final acceptance + missing section.
+			mustReject("omit Q04/Q05 campaign receipt", () =>
+				assertCompositionEvidenceComplete({ composition: { verified: 26 }, executable_evidence: { qualified: true } }, completeSelection),
+			)
+			mustReject("omit mandatory Q04/Q05 section", () => compareCompositionCampaigns("", ""))
+			// C303 — omit Q06 suite / truncate one P identity.
+			mustReject("omit Q06 suite", () =>
+				admitExecutableEvidence({ reportText: dropSuite(0), expected, startedAtMs: startedAt }),
+			)
+			mustReject("truncate one Q06 identity", () =>
+				admitExecutableEvidence({ reportText: dropLastIdentity(0), expected, startedAtMs: startedAt }),
+			)
+			// C304 — omit Q07 suite / omit one boundary identity.
+			mustReject("omit Q07 suite", () =>
+				admitExecutableEvidence({ reportText: dropSuite(1), expected, startedAtMs: startedAt }),
+			)
+			mustReject("omit one Q07 boundary identity", () =>
+				admitExecutableEvidence({ reportText: dropLastIdentity(1), expected, startedAtMs: startedAt }),
+			)
+			// C305 — duplicate identity / skipped status / malformed / empty report.
+			mustReject("duplicate required identity", () =>
+				admitExecutableEvidence({
+					reportText: mutate((d) => {
+						const tr = suiteOf(d, 0)[0]!
+						const arr = tr.assertionResults as Array<Record<string, unknown>>
+						arr[arr.length - 1]!.fullName = arr[0]!.fullName
+					}),
+					expected,
+					startedAtMs: startedAt,
+				}),
+			)
+			mustReject("skipped required identity", () =>
+				admitExecutableEvidence({
+					reportText: mutate((d) => {
+						const tr = suiteOf(d, 0)[0]!
+						;(tr.assertionResults as Array<Record<string, unknown>>)[0]!.status = "pending"
+					}),
+					expected,
+					startedAtMs: startedAt,
+				}),
+			)
+			mustReject("malformed report", () => admitExecutableEvidence({ reportText: "not-json", expected, startedAtMs: startedAt }))
+			mustReject("zero collected tests", () =>
+				admitExecutableEvidence({
+					reportText: JSON.stringify({
+						success: true,
+						startTime: now,
+						numTotalTests: 0,
+						numFailedTests: 0,
+						numPendingTests: 0,
+						numTodoTests: 0,
+						testResults: [],
+					}),
+					expected,
+					startedAtMs: startedAt,
+				}),
+			)
+			// C306 — stale report / wrong suite identity.
+			mustReject("stale report", () =>
+				admitExecutableEvidence({ reportText: syntheticExecutableEvidenceReport(now - 600_000), expected, startedAtMs: startedAt }),
+			)
+			mustReject("wrong suite identity", () =>
+				admitExecutableEvidence({
+					reportText: mutate((d) => {
+						;(d.testResults as Array<Record<string, unknown>>)[0]!.name = "/repo/apps/vscode/src/sdk/__tests__/WRONG.qual.test.ts"
+					}),
+					expected,
+					startedAtMs: startedAt,
+				}),
+			)
+			// C302/C303 — final-composition predicate refuses a missing
+			// executable_evidence key on a required canonical run.
+			mustReject("omit Q06/Q07 executable evidence key", () =>
+				assertCompositionEvidenceComplete(
+					{ composition: { verified: 26 }, composition_campaigns: { rows: 146 } },
+					completeSelection,
+				),
+			)
+			// Final submission to the SAME admission boundary: a Q06-omitted report
+			// must be refused at COMPOSITION.
+			admitExecutableEvidence({ reportText: dropSuite(0), expected, startedAtMs: startedAt })
+		}),
+	)
+
 	const missingDeclared = declared.filter((id) => !executed.has(id))
 	if (missingDeclared.length > 0) {
 		throw new GateFailure(
@@ -2664,6 +3104,10 @@ function main(): number {
 			// ACT-CLINEMM-VTK-07-C2 — Q04/Q05 EXECUTABLE composition campaigns over
 			// the composed model THIS run just verified.
 			executables["composition_campaigns"] = checkCompositionCampaigns(work)
+			// ACT-CLINEMM-VTK-07-C3 — Q06/Q07 EXECUTABLE witnesses (12 P01–P12 +
+			// 8 Q07 boundary fixtures), identity-checked and mandatory so no
+			// canonical PASS can be emitted while they were never executed (R01).
+			executables["executable_evidence"] = checkExecutableEvidence(work)
 		} else {
 			executables["composition"] = {
 				qualified: false,
@@ -2676,7 +3120,16 @@ function main(): number {
 				skipped: true,
 				reason: compositionSelection.reason,
 			}
+			executables["executable_evidence"] = {
+				qualified: false,
+				skipped: true,
+				reason: compositionSelection.reason,
+			}
 		}
+		// ACT-CLINEMM-VTK-07-C3 — FINAL COMPOSITION ACCEPTANCE: all Q04–Q07 must
+		// be present and qualified before any composed PASS may be emitted; a
+		// scoped selection that excluded a composition member must not claim it.
+		assertCompositionEvidenceComplete(executables, compositionSelection)
 	} catch (error) {
 		return fail("EXECUTABLE_QUALIFICATION", error, work)
 	}

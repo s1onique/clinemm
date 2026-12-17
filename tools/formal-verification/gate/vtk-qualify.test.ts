@@ -24,7 +24,9 @@ import { readFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import {
 	GateFailure,
+	admitExecutableEvidence,
 	assertCampaignSettled,
+	assertCompositionEvidenceComplete,
 	assertDomainGuardDiscriminating,
 	assertExactCasePopulation,
 	checkContractIntegrity,
@@ -33,7 +35,9 @@ import {
 	checkSourceBinding,
 	classifyDomainGuard,
 	compositionScopeSelection,
+	syntheticExecutableEvidenceReport,
 	type CampaignEntry,
+	type CompositionScopeSelection,
 	type ModelHandle,
 } from "./vtk-qualify"
 import {
@@ -43,7 +47,7 @@ import {
 	decisionCaseKeys,
 	editorAutoApprovalCaseKeys,
 } from "./caseKeys"
-import { DOMAIN_EXPECTED_REJECTIONS, OVERLAYS, PRODUCTION_AUTHORITY, type OverlaySpec } from "./kernels"
+import { DOMAIN_EXPECTED_REJECTIONS, EXECUTABLE_EVIDENCE, OVERLAYS, PRODUCTION_AUTHORITY, type OverlaySpec } from "./kernels"
 
 const GATE_DIR = dirname(new URL(import.meta.url).pathname)
 const ROOT = resolve(GATE_DIR, "../../..")
@@ -349,4 +353,151 @@ describe("RED08 — scoped --kernel selection preserves composition semantics", 
 })
 
 
+
+
+/**
+ * ACT-CLINEMM-VTK-07-C3-CANONICAL-EVIDENCE-INTEGRATION-01 — RED09.
+ *
+ * R01: the C2 executable witnesses (Q06 P01–P12 and Q07 boundary fixtures) were
+ * executed OUTSIDE the canonical gate, so an unscoped PASS was emitted while
+ * their evidence was never required (the executed full unscoped gate receipt
+ * carried NO executable_evidence key). These witnesses drive the SAME admission
+ * and final-composition predicates the ordinary gate run uses — there is no
+ * test-only replica — and discriminate:
+ *   - a complete 12/12 + 8/8 roster is ADMITTED (positive control);
+ *   - a missing, truncated, duplicated, skipped, malformed, stale or wrong-suite
+ *     evidence is REFUSED at the COMPOSITION boundary;
+ *   - the final-composition predicate refuses a canonical run that omits any of
+ *     Q04/Q05/Q06/Q07, and refuses a scoped run claiming qualification.
+ */
+describe("RED09 — mandatory Q06/Q07 executable evidence is fail-closed", () => {
+	const expected = EXECUTABLE_EVIDENCE
+	const now = Date.now()
+	const base = syntheticExecutableEvidenceReport(now)
+	const startedAt = now - 5
+	const mutate = (fn: (doc: Record<string, unknown>) => void): string => {
+		const doc = JSON.parse(base) as Record<string, unknown>
+		fn(doc)
+		return JSON.stringify(doc)
+	}
+	const suiteOf = (doc: Record<string, unknown>, index: number): Array<Record<string, unknown>> =>
+		(doc.testResults as Array<Record<string, unknown>>).filter((tr) => String(tr.name).endsWith(expected[index]!.suite))
+	const complete: CompositionScopeSelection = {
+		run: true,
+		required: true,
+		missingMembers: [],
+		reason: "UNSCOPED_CANONICAL_RUN_REQUIRES_COMPOSITION",
+	}
+
+	it("admits the frozen 12(Q06)+8(Q07) roster (positive control)", () => {
+		const admitted = admitExecutableEvidence({ reportText: base, expected, startedAtMs: startedAt })
+		expect(admitted.rows).toBe(20)
+		expect(admitted.suites["Q06"]!.cases).toBe(12)
+		expect(admitted.suites["Q07"]!.cases).toBe(8)
+		expect(new Set(admitted.identities).size).toBe(20)
+	})
+
+	it("REFUSES a missing Q06 suite / truncated P identity", () => {
+		const withoutQ06 = mutate((d) => {
+			d.testResults = (d.testResults as Array<Record<string, unknown>>).filter((tr) => !String(tr.name).endsWith(expected[0]!.suite))
+			d.numTotalTests = (d.numTotalTests as number) - expected[0]!.expected.length
+		})
+		expect(boundaryOf(() => admitExecutableEvidence({ reportText: withoutQ06, expected, startedAtMs: startedAt }))).toBe("COMPOSITION")
+		const truncated = mutate((d) => {
+			const tr = suiteOf(d, 0)[0]!
+			;(tr.assertionResults as Array<Record<string, unknown>>).pop()
+			d.numTotalTests = (d.numTotalTests as number) - 1
+		})
+		expect(boundaryOf(() => admitExecutableEvidence({ reportText: truncated, expected, startedAtMs: startedAt }))).toBe("COMPOSITION")
+	})
+
+	it("REFUSES a missing Q07 suite / one boundary identity", () => {
+		const withoutQ07 = mutate((d) => {
+			d.testResults = (d.testResults as Array<Record<string, unknown>>).filter((tr) => !String(tr.name).endsWith(expected[1]!.suite))
+			d.numTotalTests = (d.numTotalTests as number) - expected[1]!.expected.length
+		})
+		expect(boundaryOf(() => admitExecutableEvidence({ reportText: withoutQ07, expected, startedAtMs: startedAt }))).toBe("COMPOSITION")
+		const truncated = mutate((d) => {
+			const tr = suiteOf(d, 1)[0]!
+			;(tr.assertionResults as Array<Record<string, unknown>>).pop()
+			d.numTotalTests = (d.numTotalTests as number) - 1
+		})
+		expect(boundaryOf(() => admitExecutableEvidence({ reportText: truncated, expected, startedAtMs: startedAt }))).toBe("COMPOSITION")
+	})
+
+
+	it("REFUSES a duplicate identity, skipped status, malformed or empty report", () => {
+		const dup = mutate((d) => {
+			const arr = suiteOf(d, 0)[0]!.assertionResults as Array<Record<string, unknown>>
+			arr[arr.length - 1]!.fullName = arr[0]!.fullName
+		})
+		expect(boundaryOf(() => admitExecutableEvidence({ reportText: dup, expected, startedAtMs: startedAt }))).toBe("COMPOSITION")
+		const skipped = mutate((d) => {
+			;(suiteOf(d, 0)[0]!.assertionResults as Array<Record<string, unknown>>)[0]!.status = "pending"
+		})
+		expect(boundaryOf(() => admitExecutableEvidence({ reportText: skipped, expected, startedAtMs: startedAt }))).toBe("COMPOSITION")
+		expect(boundaryOf(() => admitExecutableEvidence({ reportText: "not-json", expected, startedAtMs: startedAt }))).toBe("COMPOSITION")
+		const empty = JSON.stringify({
+			success: true,
+			startTime: now,
+			numTotalTests: 0,
+			numFailedTests: 0,
+			numPendingTests: 0,
+			numTodoTests: 0,
+			testResults: [],
+		})
+		expect(boundaryOf(() => admitExecutableEvidence({ reportText: empty, expected, startedAtMs: startedAt }))).toBe("COMPOSITION")
+	})
+
+	it("REFUSES stale output and a wrong suite identity", () => {
+		const stale = syntheticExecutableEvidenceReport(now - 600_000)
+		expect(boundaryOf(() => admitExecutableEvidence({ reportText: stale, expected, startedAtMs: startedAt }))).toBe("COMPOSITION")
+		const wrongSuite = mutate((d) => {
+			;(d.testResults as Array<Record<string, unknown>>)[0]!.name = "/repo/apps/vscode/src/sdk/__tests__/WRONG.qual.test.ts"
+		})
+		expect(boundaryOf(() => admitExecutableEvidence({ reportText: wrongSuite, expected, startedAtMs: startedAt }))).toBe("COMPOSITION")
+	})
+
+	it("REQUIRES all Q04–Q07 at canonical final acceptance and never claims on scoped", () => {
+		expect(
+			boundaryOf(() =>
+				assertCompositionEvidenceComplete(
+					{ composition: { verified: 26 }, composition_campaigns: { rows: 146 }, executable_evidence: { qualified: true } },
+					complete,
+				),
+			),
+		).toBeNull()
+		expect(
+			boundaryOf(() =>
+				assertCompositionEvidenceComplete({ composition: { verified: 26 }, executable_evidence: { qualified: true } }, complete),
+			),
+		).toBe("COMPOSITION")
+		expect(
+			boundaryOf(() =>
+				assertCompositionEvidenceComplete({ composition: { verified: 26 }, composition_campaigns: { rows: 146 } }, complete),
+			),
+		).toBe("COMPOSITION")
+		const scoped: CompositionScopeSelection = {
+			run: false,
+			required: false,
+			missingMembers: ["vtk07.multi-target-authorization"],
+			reason: "SCOPED_SELECTION_EXCLUDES_COMPOSITION_MEMBERS",
+		}
+		expect(
+			boundaryOf(() =>
+				assertCompositionEvidenceComplete(
+					{
+						composition: { qualified: false, skipped: true },
+						composition_campaigns: { qualified: false, skipped: true },
+						executable_evidence: { qualified: false, skipped: true },
+					},
+					scoped,
+				),
+			),
+		).toBeNull()
+		expect(boundaryOf(() => assertCompositionEvidenceComplete({ composition: { qualified: true } }, scoped))).toBe(
+			"COMPOSITION",
+		)
+	})
+})
 
