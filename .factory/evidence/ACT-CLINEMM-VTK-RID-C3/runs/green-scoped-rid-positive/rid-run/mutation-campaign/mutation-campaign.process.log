@@ -1,0 +1,17 @@
+SUBJECT_MODEL_SHA256=ef09bed8c72dddae7a4c36455b718bf4a335d084d4cb581bb076c5f888c769d6
+EXPECTED_MODEL_SHA256=ef09bed8c72dddae7a4c36455b718bf4a335d084d4cb581bb076c5f888c769d6
+DAFNY=dafny BUN=/Volumes/UserData/Users/chistyakov/.bun/bin/bun CWD=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm
+ARMS=9 IDS=8
+POSITIVE_BEFORE ok=true exit=0 verified=230 errors=0 timeouts=0
+EXPECTED_SEMANTIC_REJECTION M01 id=M01 exit=4 expected=HeadAttrsAt reason=semantic failure at expected 'HeadAttrsAt' (with 1 collateral timeout/resource/inconclusive diagnostic(s)) failed=[HeadAttrsAt,Witness_F01_OperationalRecoveryBeforeAfter] mutant_sha256=cd63d8da058d5fdb0b8c7fda9b725e05c127745658a28344e751f354c5d38923
+EXPECTED_SEMANTIC_REJECTION M02-A id=M02 exit=4 expected=Witness_M02_HeadPlusTailRejected reason=semantic failure at expected 'Witness_M02_HeadPlusTailRejected' failed=[OpConsumeExactConcat,Witness_M02_HeadPlusTailRejected] mutant_sha256=12cb7c54b662a4b75e5a2131e3317ab45aa1632a40dc63e3fc4320bb96f19b24
+EXPECTED_BINDING_MATCHED M02-B frozen_roster=[Witness_F01_OperationalRecoveryBeforeAfter,Witness_F01_OperationalGroup3Positive,OpConsumeExactConcat] matched=OpConsumeExactConcat
+EXPECTED_SEMANTIC_REJECTION M02-B id=M02 exit=4 expected=Witness_F01_OperationalRecoveryBeforeAfter reason=semantic failure at expected 'OpConsumeExactConcat' failed=[OpConsumeExactConcat] mutant_sha256=43b4750d255fcb2e22d065dbd157d6ee12f4e3963dfeb4e7d70b4064f8bf65fe
+EXPECTED_SEMANTIC_REJECTION M03 id=M03 exit=4 expected=OpConsumeExactConcat reason=semantic failure at expected 'OpConsumeExactConcat' failed=[OpConsumeExactConcat] mutant_sha256=811d03c665c2886f1ccfeb1e538720d562a7b661d30812014cc0e9bf26d4ff51
+EXPECTED_SEMANTIC_REJECTION M04 id=M04 exit=4 expected=HeadAttrsAt reason=semantic failure at expected 'HeadAttrsAt' failed=[HeadAttrsAt] mutant_sha256=9b994512f70cca3725887391bab721aac0a54be82bb500fd4ff2cb714839d37d
+EXPECTED_SEMANTIC_REJECTION M05 id=M05 exit=4 expected=HeadAttrsAt reason=semantic failure at expected 'HeadAttrsAt' failed=[HeadAttrsAt] mutant_sha256=85a95d84872efdb0619b4e543ea5c5599431b48815361d4cc6e05eb4714670d8
+EXPECTED_SEMANTIC_REJECTION M06 id=M06 exit=4 expected=BuildFoldA reason=semantic failure at expected 'BuildFoldA' failed=[BuildFoldA] mutant_sha256=dd592b4aef8c37b413e9b9c34b440b8774785e480834c43fe6d09ab9d614c75f
+EXPECTED_SEMANTIC_REJECTION M07 id=M07 exit=4 expected=FV08_EmittedEnvelopeConforms reason=semantic failure at expected 'FV08_EmittedEnvelopeConforms' failed=[FV08_EmittedEnvelopeConforms] mutant_sha256=b6e4ea937a67cb4592fa2e71ba23b6eabb130d077212ac9fd8a12dd2b0f1c460
+EXPECTED_SEMANTIC_REJECTION M08 id=M08 exit=4 expected=F01_OperationalRefinesReference reason=semantic failure at expected 'F01_OperationalRefinesReference' failed=[F01_OperationalRefinesReference,RestoreOkEquiv,RestoreAttrLen] mutant_sha256=fa3a5062d0a3c49c04ac725fce352e28077e7d87b499cd75890fb61fa817b1ed
+POSITIVE_AFTER ok=true exit=0 verified=230 errors=0 timeouts=0
+--- VTK_RID_MUTATION_CAMPAIGN --- PASS ids=8/8 arms=9/9 failures=0

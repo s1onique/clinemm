@@ -1,0 +1,19 @@
+clinemm formal-verification shell
+  dafny: /nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny (4.11.0)
+  z3   : /nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3 (Z3 version 4.16.0 - 64 bit)
+  node : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node (v22.22.3)
+  npm  : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/npm (10.9.8)
+VTK-RID target qualification  mode=qualify  target=vtk-rid-recovery-attribution
+  run dir: /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/evidence/ACT-CLINEMM-VTK-RID-C3/runs/green-scoped-rid-positive/rid-run
+  PASS  [RID_MODEL_IDENTITY] sha256=ef09bed8c72dddae7a4c36455b718bf4a335d084d4cb581bb076c5f888c769d6
+  PASS  [RID_PROOF_VERIFICATION] verified=230
+  PASS  [RID_PROOF_AUDIT] dafny audit clean
+  PASS  [RID_PROOF_AUDIT] static no-bypass scan clean
+  PASS  [RID_SOURCE_BINDING] 2 seam module(s) bound
+  PASS  [RID_ROSTER] 8 mutation ids / 9 arms / regression suites present
+  PASS  [RID_EXTERNAL_GATE] formal-verify executed fresh exit=0 receipt=48fa1b4c1f70b91c
+  PASS  [RID_EXTERNAL_GATE] mutation-campaign executed fresh exit=0 receipt=fadcbd1bb546a0cd
+  PASS  [RID_EXTERNAL_GATE] correspondence executed fresh exit=0 receipt=33f93e712b009127
+
+RID_QUALIFICATION_VERDICT=PASS
+EXIT=0

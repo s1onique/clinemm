@@ -1,0 +1,10 @@
+MODEL=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/vtk_rid.recovery-attribution.dfy
+MODEL_SHA256=ef09bed8c72dddae7a4c36455b718bf4a335d084d4cb581bb076c5f888c769d6
+AUDIT_EXIT=0 AUDIT_FINDINGS=0 AUDIT_OUT=Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification
+VERIFY_EXIT=0 VERIFIED=230 ERRORS=0
+DAFNY_VERSION=4.11.0
+EXECUTE_EXIT=0 ARTIFACT_SHA256=fd8d5a633d016867cfff806f03a6c01dfea912000e6b6311fc73d05d0576db3d OUTPUT_ROWS=29
+HARNESS_EXPECTED_EQUALITY=EXACT NEGATIVE_CONTROL=DETECTED DISTINCT_OUTPUTS=5
+--- VTK_RID_FORMAL_VERIFY --- PASS failures=0

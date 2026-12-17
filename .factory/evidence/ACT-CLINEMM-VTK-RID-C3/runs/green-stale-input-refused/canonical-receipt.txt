@@ -1,0 +1,6 @@
+VTK_CANONICAL_QUALIFICATION=FAIL
+FAILURE=RID_EXTERNAL_GATE_EXECUTION: gate 'formal-verify' exited 1; a child PASS string cannot override a failed exit: ea912000e6b6311fc73d05d0576db3d OUTPUT_ROWS=29
+HARNESS_EXPECTED_EQUALITY=MISMATCH NEGATIVE_CONTROL=DETECTED DISTINCT_OUTPUTS=5
+--- VTK_RID_FORMAL_VERIFY --- FAIL failures=1
+FAILURE EXECUTION: independent expected map mismatch (missing=1 extra=1) missing=[C1-empty-groups|9] extra=[C1-empty-groups|0]
+

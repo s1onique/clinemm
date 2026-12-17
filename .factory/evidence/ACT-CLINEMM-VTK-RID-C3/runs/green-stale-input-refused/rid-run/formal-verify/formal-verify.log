@@ -1,0 +1,47 @@
+# ACT-CLINEMM-VTK-RID-C2 formal-verify gate log
+MODEL=/private/tmp/c3-green-wt/tools/formal-verification/verification/vtk_rid.recovery-attribution.dfy
+MODEL_SHA256=ef09bed8c72dddae7a4c36455b718bf4a335d084d4cb581bb076c5f888c769d6
+AUDIT_EXIT=0 AUDIT_FINDINGS=0 AUDIT_OUT=Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification
+VERIFY_EXIT=0 VERIFIED=230 ERRORS=0
+DAFNY_VERSION=4.11.0
+EXECUTE_EXIT=0 ARTIFACT_SHA256=fd8d5a633d016867cfff806f03a6c01dfea912000e6b6311fc73d05d0576db3d OUTPUT_ROWS=29
+HARNESS_EXPECTED_EQUALITY=MISMATCH NEGATIVE_CONTROL=DETECTED DISTINCT_OUTPUTS=5
+--- VTK_RID_FORMAL_VERIFY --- FAIL failures=1
+FAILURE EXECUTION: independent expected map mismatch (missing=1 extra=1) missing=[C1-empty-groups|9] extra=[C1-empty-groups|0]
+# RAW COMPILE OUTPUT (tail)
+Dafny program verifier finished with 6 verified, 0 errors
+# RAW EXECUTION OUTPUT
+C1-empty-groups|0
+C1-empty-restore|ok=true|same=true|out=(none)|attr=(none)
+C1-empty-restore-canonical|(none)
+C2-ordinary-groups|1
+C2-ordinary-restore|ok=true|same=true|out=Assistant:T[hi]|attr=-
+C2-ordinary-restore-canonical|Assistant:T[hi]
+C3-recovery-groups|1
+C3-recovery-restore|ok=true|same=true|out=User:T[recover now]|attr=ref=ref-A
+C3-recovery-restore-canonical|User:T[recover now]
+C4-group3-groups|1
+C4-group3-restore|ok=true|same=true|out=User:TR[t1=r1];TR[t2=r2];TR[t3=r3]|attr=-
+C4-group3-restore-canonical|User:TR[t1=r1];TR[t2=r2];TR[t3=r3]
+C5-before-after-groups|3
+C5-before-after-restore|ok=true|same=true|out=User:T[recover before]||User:TR[t1=r1];TR[t2=r2];TR[t3=r3]||User:T[recover after]|attr=ref=ref-before;-;ref=ref-after
+C5-before-after-restore-canonical|User:T[recover before]||User:TR[t1=r1];TR[t2=r2];TR[t3=r3]||User:T[recover after]
+C5-host|User:T[recover before]@ref=ref-before||User:TR[t1=r1];TR[t2=r2];TR[t3=r3]@-||User:T[recover after]@ref=ref-after
+C5-emit|2,2,2
+C5-wire|User:T[recover before]||User:TR[t1=r1];TR[t2=r2];TR[t3=r3]||User:T[recover after]
+W1-vt|false
+W2-nel|true
+W3-nbsp|false
+W4-zwsp|true
+W5-padded|true
+W6-blank|false
+W7-empty|false
+F1-foldtool|User
+F2-foldassistant|Assistant
+F3-eligible|true
+F4-ineligible-auth|false
+# RECEIPT
+VTK_RID_FORMAL_VERIFY=FAIL
+FAILURE=EXECUTION: independent expected map mismatch (missing=1 extra=1) missing=[C1-empty-groups|9] extra=[C1-empty-groups|0]
