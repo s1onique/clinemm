@@ -1,0 +1,43 @@
+== Q14 guard necessity ==
+started_at_utc=2026-12-17T16:28:45Z
+policy=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/sdk/structured-command-join-policy.ts
+test=src/sdk/__tests__/structured-command-join01.bwa02c3.q14.test.ts
+orig_sha256=29632d0bd5c2f631fe4397cfeb8923bc7c8e6ecb62f6a9cbcff97ed9e2d8a080
+---- baseline run ----
+baseline_exit=0
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  19:28:46
+   Duration  3.50s (transform 2.04s, setup 2.78s, import 180ms, tests 422ms, environment 0ms)
+
+mutated_sha256=1e72e79ae99aaca4e3d78bb63418bc510d0c320ff74b195c95c68021eaed21cb
+---- bypass run (expect targeted failure) ----
+bypass_exit=1
+     × TARGET — a YIELD-mode running invocation must take the incumbent running envelope, not join (guard is necessary) 214ms
+     × TARGET — an explicit detached (notifyOnCompletion) invocation must keep the running envelope, not join (guard is necessary) 207ms
+     ✓ CONTROL — an ordinary admitted join with a fast terminal start still returns the terminal output (unaffected by guard bypass) 2ms
+ FAIL  src/sdk/__tests__/structured-command-join01.bwa02c3.q14.test.ts > ACT-CLINEMM-VTK-BWA-02-C3 — Q14 production join guard necessity > TARGET — a YIELD-mode running invocation must take the incumbent running envelope, not join (guard is necessary)
+ FAIL  src/sdk/__tests__/structured-command-join01.bwa02c3.q14.test.ts > ACT-CLINEMM-VTK-BWA-02-C3 — Q14 production join guard necessity > TARGET — an explicit detached (notifyOnCompletion) invocation must keep the running envelope, not join (guard is necessary)
+       |                                                                                                   ^
+    168|   const raw = rawOf(await invocation)
+    169|   expect(raw, "explicit detach keeps the running envelope").toContain(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  19:28:50
+   Duration  3.23s (transform 1.89s, setup 2.51s, import 187ms, tests 423ms, environment 0ms)
+
+restored_sha256=29632d0bd5c2f631fe4397cfeb8923bc7c8e6ecb62f6a9cbcff97ed9e2d8a080
+---- post-restore run ----
+postrestore_exit=0
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  19:28:53
+   Duration  3.20s (transform 1.87s, setup 2.50s, import 174ms, tests 421ms, environment 0ms)
+
+RESULT=Q14_NECESSITY_ESTABLISHED

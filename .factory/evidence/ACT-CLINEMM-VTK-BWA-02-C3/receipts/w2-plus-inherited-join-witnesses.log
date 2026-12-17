@@ -1,0 +1,27 @@
+(node:42580) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:42613) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42617) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42616) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42614) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/structured-command-join01.bwa02c1.c02.test.ts (2 tests) 278ms
+ ✓ src/sdk/__tests__/structured-command-join01.bwa02c3.w2.test.ts (2 tests) 558ms
+     ✓ Q01/Q03: YIELD admits a monitoring tool proposal while the command is still running; JOIN cannot dispatch it before terminal  344ms
+ ✓ src/sdk/__tests__/structured-command-join01.bwa02c3.u01.test.ts (3 tests) 624ms
+ ✓ src/sdk/__tests__/structured-command-join01.bwa02c1.w1.test.ts (7 tests) 1018ms
+
+ Test Files  4 passed (4)
+      Tests  14 passed (14)
+   Start at  19:27:45
+   Duration  6.15s (transform 11.61s, setup 17.26s, import 1.47s, tests 2.48s, environment 0ms)
+
