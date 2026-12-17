@@ -38,6 +38,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import {
 	BackgroundNotifyCoordinator,
 	legacyConsumeTerminalPolicy,
+	MAX_DEFERRED_CANONICAL_INVOCATIONS,
 	recordTerminalReceiptFromLifecycle,
 } from "../background-notify-coordinator"
 import { CommandJobManager } from "../command-job-manager"
@@ -1039,6 +1040,247 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
 			FOREIGN_JOB_ID,
 		])
 	})
-})
 
+	/**
+	 * L02 / R04 — BOUNDED DEFERRED-INVOCATION CAPACITY, EVICTION AND
+	 * RE-OBSERVATION (production correspondence).
+	 *
+	 * Model rows established (tools/formal-verification/verification/
+	 * vtk_toca.committed-handoff-settlement.dfy):
+	 *   L02_EvictNeverDischarges / L02_EvictConservesObligation — bounded
+	 *   eviction of a pending invocation settles NOTHING and conserves the owed
+	 *   obligation; L02_RegisterAtCapacityEvictsOldest — at/above the real
+	 *   capacity a NEW distinct invocation evicts EXACTLY the OLDEST one and
+	 *   keeps the retained invocation set bounded; R04_CapacityEvictsOldestAnd-
+	 *   ReobservationSettles — the evicted identity can no longer authenticate a
+	 *   commitment, while a LATER valid re-observation of the evicted job under
+	 *   a new invocation settles it.
+	 *
+	 * DECLARED MODEL -> PRODUCTION MAPPING (REAL_PRODUCTION_SEAM):
+	 *   MAX_DEFERRED_INVOCATIONS -> `MAX_DEFERRED_CANONICAL_INVOCATIONS` (12),
+	 *                    the real bound `recordDeferredCanonicalObservation`
+	 *                    enforces.
+	 *   RegisterStep    -> one REAL `command_status` tool call executed by the
+	 *                    REAL runtime; the REAL tool records the deferred
+	 *                    canonical observation
+	 *                    (`deferCanonicalObservationSettlement`) and the REAL
+	 *                    coordinator registers it under the runtime's own
+	 *                    invocation identity (`toolCallId`).
+	 *   inv / Deferred  -> the invocation identity the registration is keyed by
+	 *                    and the observation record the tool produced.
+	 *   EvictOldestStep -> the coordinator's OWN bounded-eviction branch inside
+	 *                    `recordDeferredCanonicalObservation` (no test-side
+	 *                    eviction, no clock manipulation, no direct map access).
+	 *   owed / settled  -> `unconsumedOwnedTerminalJobIdsForOwner` (owner-scoped
+	 *                    unconsumed terminal obligation projection) and
+	 *                    `commitDeferredCanonicalObservations` return value.
+	 *   publications    -> the real SdkSessionEventCoordinator authoritative
+	 *                    completion publication (`isAuthoritativelyCompletedResult`).
+	 *
+	 * SUBSTITUTED LIFECYCLE / SCHEDULING BOUNDARY (disclosed): the provider
+	 * transport is the incumbent scripted `AgentModel`; each DISTINCT invocation
+	 * is produced by ONE separate real `LocalRuntimeHost.runTurn` over the REAL
+	 * `command_status` tool, and commitment is delivered EXPLICITLY through the
+	 * real `commitDeferredCanonicalObservations` authority (`autoCommit: false`,
+	 * the same controlled delivery the incumbent L04/R01 witness uses) instead
+	 * of being triggered from inside the turn callback. No settlement,
+	 * admission, eviction or publication decision is stubbed or reimplemented.
+	 */
+	it("L02/R04: bounded deferred-invocation eviction releases exactly the oldest registration without consuming J, and a real re-observation under a new invocation settles J exactly once", async () => {
+		const model = new ScriptedModel()
+		// autoCommit OFF: each commitment is delivered through the REAL
+		// settlement authority explicitly, so eviction/staleness are controlled.
+		const f = await composeFixture(model, { autoCommit: false })
+		fixture = f
+
+		const INVOCATION_A = "call-c5c3c1-capacity-a"
+		const INVOCATION_B = "call-c5c3c1-capacity-b"
+		const EVICTING_INVOCATION = "call-c5c3c1-capacity-filler-12"
+		// The capacity under test is the REAL production bound (12).
+		expect(MAX_DEFERRED_CANONICAL_INVOCATIONS).toBe(12)
+		expect(MAX_DEFERRED_CANONICAL_INVOCATIONS).toBe(12)
+
+		// ---- 1: the real owned terminal job J + its retained obligation -----
+		const started = await f.manager.start(
+			{
+				command: "printf 'c5c3c1-capacity\\\\n'",
+				cwd: workdir,
+				waitBudgetMs: 5_000,
+				executionDeadlineMs: 10_000,
+			},
+			{ sessionId: SESSION_ID } as never,
+		)
+		f.translatorState.recordLaunchedBackgroundJob(started.jobId)
+		await started.terminalPromise
+		const status = await f.manager.status({ jobId: started.jobId, waitMs: 0 })
+		expect(status.ok).toBe(true)
+		if (!status.ok) throw new Error("fixture requires a readable terminal snapshot")
+		expect(status.snapshot.state).toBe("exited")
+		expect(status.snapshot.exitCode).toBe(0)
+		expect(f.manager.observeTerminalJob(started.jobId)?.ownerSessionId).toBe(SESSION_ID)
+		expect(
+			f.notify.recordNonNotifyTerminalObservation({
+				jobId: started.jobId,
+				sessionId: SESSION_ID,
+				taskId: TASK_ID,
+			}).kind,
+		).toBe("recorded")
+		expect(
+			recordTerminalReceiptFromLifecycle(f.notify, {
+				event: "command_job_terminal_committed",
+				jobId: started.jobId,
+				ownerSessionId: SESSION_ID,
+				ownerTaskId: TASK_ID,
+				jobState: status.snapshot.state,
+				exitCode: status.snapshot.exitCode,
+			}).kind,
+		).toBe("recorded")
+		// Unrelated foreign obligation for conservation assertions.
+		expect(
+			f.notify.recordNonNotifyTerminalObservation({
+				jobId: FOREIGN_JOB_ID,
+				sessionId: FOREIGN_SESSION_ID,
+				taskId: FOREIGN_TASK_ID,
+			}).kind,
+		).toBe("recorded")
+		expect(f.ownedOutstanding()).toEqual([started.jobId])
+
+		// A completion request while J is owed is HELD (request is not progress).
+		await f.emitSubmitAndExit()
+		expect(f.completionCommits()).toBe(0)
+		expect(f.currentPhase()).not.toBe("completed")
+		expect(f.ownedOutstanding()).toEqual([started.jobId])
+
+		const commit = (handoff: CommitHandoff): number => f.notify.commitDeferredCanonicalObservations(handoff)
+
+		/**
+		 * One REAL registration: a distinct `command_status` invocation executed
+		 * by the REAL runtime against the REAL manager, producing the runtime's
+		 * own committed handoff (proved authentic here) and the REAL tool's
+		 * deferred canonical observation registered under that invocation id.
+		 */
+		const observeThroughRealTool = async (toolCallId: string): Promise<CommitHandoff> => {
+			const before = f.observedHandoffs.length
+			f.armCommandStatus(started.jobId, toolCallId, model.requests.length)
+			await f.host.runTurn({ sessionId: SESSION_ID, prompt: `observe J under ${toolCallId}` })
+			expect(f.observedHandoffs).toHaveLength(before + 1)
+			const handoff = f.observedHandoffs[before]
+			if (!handoff) throw new Error(`invocation ${toolCallId} must deliver its committed handoff`)
+			expect(handoff.toolCallId).toBe(toolCallId)
+			expect(handoff.toolName).toBe("command_status")
+			expect(handoff.isError).toBe(false)
+			const records = (Array.isArray(handoff.output) ? handoff.output : [handoff.output]) as Array<
+				Record<string, unknown>
+			>
+			expect(records[0]?.ok).toBe(true)
+			expect(records[0]?.jobId).toBe(started.jobId)
+			expect(records[0]?.state).toBe(status.snapshot.state)
+			return handoff
+		}
+
+		// ---- 2: invocation A — authentic deferred canonical observation -----
+		const handoffA = await observeThroughRealTool(INVOCATION_A)
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(1)
+		// Registration alone NEVER consumes J (L04/L02 conservation).
+		expect(f.ownedOutstanding()).toEqual([started.jobId])
+		expect(f.completionCommits()).toBe(0)
+
+		// ---- 3: distinct valid registrations REACH the actual capacity ------
+		const fillerHandoffs: CommitHandoff[] = []
+		for (let i = 1; i < MAX_DEFERRED_CANONICAL_INVOCATIONS; i += 1) {
+			const id = `call-c5c3c1-capacity-filler-${String(i).padStart(2, "0")}`
+			fillerHandoffs.push(await observeThroughRealTool(id))
+			// Cardinality grows by exactly one per distinct invocation.
+			expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(i + 1)
+		}
+		expect(fillerHandoffs).toHaveLength(MAX_DEFERRED_CANONICAL_INVOCATIONS - 1)
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(MAX_DEFERRED_CANONICAL_INVOCATIONS)
+		expect(f.ownedOutstanding()).toEqual([started.jobId])
+		expect(f.completionCommits()).toBe(0)
+
+		// ---- 4/5: EXCEED capacity — bounded eviction releases EXACTLY A -----
+		// A is the OLDEST owned invocation; registering the 13th distinct
+		// invocation must release it and hold the retained set at the capacity.
+		const evictingHandoff = await observeThroughRealTool(EVICTING_INVOCATION)
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(MAX_DEFERRED_CANONICAL_INVOCATIONS)
+		// Eviction never discharges (L02_EvictNeverDischarges): J is conserved.
+		expect(f.ownedOutstanding()).toEqual([started.jobId])
+		expect(f.completionCommits()).toBe(0)
+		expect(f.currentPhase()).not.toBe("completed")
+		// The AUTHENTIC evicted commitment cannot settle J
+		// (L02_EvictConservesObligation): A's registration is gone.
+		expect(commit(handoffA)).toBe(0)
+		expect(f.ownedOutstanding()).toEqual([started.jobId])
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(MAX_DEFERRED_CANONICAL_INVOCATIONS)
+
+		// ---- 6: J is RE-OBSERVED through the real tool under invocation B ---
+		const handoffB = await observeThroughRealTool(INVOCATION_B)
+		// B entered AT capacity: the oldest RETAINED invocation (filler-01) is
+		// released, so the retained set stays bounded at exactly the capacity.
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(MAX_DEFERRED_CANONICAL_INVOCATIONS)
+		// ---- 7: registration alone does not consume J -----------------------
+		expect(f.ownedOutstanding()).toEqual([started.jobId])
+		expect(f.completionCommits()).toBe(0)
+		expect(f.currentPhase()).not.toBe("completed")
+
+		// ---- 8: B's authentic committed handoff settles J EXACTLY ONCE -----
+		expect(commit(handoffB)).toBe(1)
+		expect(f.ownedOutstanding()).toEqual([])
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(MAX_DEFERRED_CANONICAL_INVOCATIONS - 1)
+
+		// ---- 9: duplicate B and late A commitments settle NOTHING -----------
+		expect(commit(handoffB)).toBe(0)
+		expect(commit(handoffA)).toBe(0)
+		expect(f.ownedOutstanding()).toEqual([])
+		// ---- 10: unrelated obligations remain conserved ---------------------
+		expect(f.notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID)).toEqual([
+			FOREIGN_JOB_ID,
+		])
+
+		// ---- 11: exactly ONE authoritative completion is published ----------
+		await f.emitSubmitAndExit()
+		expect(f.completionCommits()).toBe(1)
+		expect(f.completedPhaseWrites()).toBe(1)
+		expect(f.authoritativePublications).toHaveLength(1)
+		expect(f.currentPhase()).toBe("completed")
+		// A late duplicate `done` + a repeated barrier re-evaluation publish
+		// nothing more: the publication cardinality stays exactly one.
+		await f.events.handleSessionEvent(
+			agentEvent(SESSION_ID, { type: "done", reason: "completed", text: "Task completed.", iterations: 1 }),
+		)
+		await f.events.reevaluateDeferredCompletionBarrier()
+		await drainContinuationTrigger()
+		expect(f.completionCommits()).toBe(1)
+		expect(f.authoritativePublications).toHaveLength(1)
+		expect(f.currentPhase()).toBe("completed")
+
+		// ---- EXACT evicted / retained identity -------------------------------
+		// J is consumed, so an authenticated commitment can no longer settle it
+		// but STILL reports 1 iff its invocation is registered. This discriminates
+		// membership exactly: A (evicted at the capacity boundary) and filler-01
+		// (evicted by B's registration) report 0; the eleven retained
+		// registrations report 1; then the retained set is empty.
+		expect(commit(fillerHandoffs[0]!)).toBe(0)
+		for (const retained of fillerHandoffs.slice(1)) {
+			expect(commit(retained)).toBe(1)
+		}
+		expect(commit(evictingHandoff)).toBe(1)
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(0)
+		expect(commit(handoffA)).toBe(0)
+		expect(commit(handoffB)).toBe(0)
+
+		// The obligation set and the unrelated foreign obligation are untouched.
+		expect(f.ownedOutstanding()).toEqual([])
+		expect(f.notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID)).toEqual([
+			FOREIGN_JOB_ID,
+		])
+		expect(f.completionCommits()).toBe(1)
+		expect(f.authoritativePublications).toHaveLength(1)
+		// 14 distinct invocations (A + the 12 fillers that exceed the capacity +
+		// B), each one real provider turn (tool call + closing dispatch): no
+		// extra provider work was substituted.
+		expect(model.requests.length).toBe(28)
+		expect(f.manager.hasRunningBackgroundJobForOwner(SESSION_ID)).toBe(false)
+	})
+})
 
