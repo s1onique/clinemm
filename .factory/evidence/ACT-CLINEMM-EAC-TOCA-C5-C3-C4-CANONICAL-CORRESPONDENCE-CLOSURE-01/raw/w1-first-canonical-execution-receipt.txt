@@ -1,0 +1,2 @@
+VTK_CANONICAL_QUALIFICATION=FAIL
+FAILURE=TOCA_HANDOFF_REQUIRED_GATE_MISSING: mandatory external gate 'correspondence' has no producer at tools/formal-verification/verification/vtk_toca.committed-handoff.correspondence.ts; outstanding required rows: L01,L03,L04,L07,L08,R01,R02,R03,R04,D02,D06,Q03

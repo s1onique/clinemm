@@ -1,0 +1,9 @@
+VTK-TOCA committed-handoff qualification  mode=qualify  target=toca.committed-handoff-settlement
+  run dir: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-8qQTCU/vtk-toca-handoff-run-lKOVLU
+  PASS  [TOCA_HANDOFF_MODEL_IDENTITY] sha256=36a1f97b3dcf75e57ba2a47492124fdc2902e8f145571f647db4c26ba03ad147
+  PASS  [TOCA_HANDOFF_PROOF_AUDIT] static no-bypass scan clean
+  PASS  [TOCA_HANDOFF_PROOF_AUDIT] dafny audit clean
+  PASS  [TOCA_HANDOFF_PROOF_VERIFICATION] verified=123 (budget 120s)
+  PASS  [TOCA_HANDOFF_EXTERNAL_GATE] formal-verify executed fresh exit=0 receipt=345a3bfed2ec7113
+
+  FAIL  TOCA_HANDOFF_REQUIRED_GATE_MISSING: mandatory external gate 'correspondence' has no producer at tools/formal-verification/verification/vtk_toca.committed-handoff.correspondence.ts; outstanding required rows: L01,L03,L04,L07,L08,R01,R02,R03,R04,D02,D06,Q03

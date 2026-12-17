@@ -1535,3 +1535,275 @@ export const VTK_TOCA_TARGET: TocaTargetSpec = {
 	gateControlsDetected: "7/7",
 	expectedTestsPassed: 16,
 }
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-EAC-TOCA-C5-C3-C4 — CANONICAL REGISTRATION of the COMMITTED-HANDOFF
+// SETTLEMENT target (`toca.committed-handoff-settlement`).
+//
+// The verified artifact is the REFINED V2 hand-written Dafny state-machine model
+// `vtk_toca.committed-handoff-settlement.dfy` (123 verified, 0 errors). It is NOT
+// an `lsc`-translated TypeScript overlay and it has NO compiled execution
+// harness: its production correspondence is established by an independent
+// correspondence producer over the REAL composed production seam (the C1
+// committed-handoff witness), and its negative controls by the mutation
+// campaign. Registration is fail-closed: the target declares the EXACT required
+// L/R row roster, the model identity, the required external gates, and the
+// binding files; a missing required gate producer or a receipt that does not
+// carry the exact markers is a failure, never a skip.
+// ---------------------------------------------------------------------------
+
+export interface TocaHandoffRequiredRowSpec {
+	readonly rowId: string
+	readonly declarations: readonly string[]
+}
+
+export interface TocaHandoffExternalGateSpec {
+	readonly gateId: "formal-verify" | "correspondence" | "mutation-campaign"
+	readonly gate: string
+	readonly receiptName: string
+	/** EXACT `KEY=VALUE` lines that must be present, parsed as exact key/value. */
+	readonly markers: readonly string[]
+	/** Exact keys that must NEVER appear in a PASS receipt. */
+	readonly forbiddenKeys?: readonly string[]
+	/** The mandatory rows this gate is the SOLE executable evidence for. */
+	readonly carriesRows: readonly string[]
+}
+
+export interface TocaCommittedHandoffTargetSpec {
+	readonly targetId: string
+	readonly model: string
+	readonly modelSha256: string
+	readonly expectedVerified: number
+	readonly forbidTokens: readonly string[]
+	readonly requiredRows: readonly TocaHandoffRequiredRowSpec[]
+	readonly externalGates: readonly TocaHandoffExternalGateSpec[]
+	readonly requiredExternalGateIds: readonly string[]
+	readonly mutationIds: readonly string[]
+	readonly mutationRunner: string
+	readonly correspondenceDriver: string
+	readonly bridge: string
+	readonly bridgeConfig: string
+	readonly witnessTypecheckProject: string
+	readonly bindingFiles: readonly string[]
+}
+
+/** Frozen V2 model identity (verified in C5-C3-C3). */
+export const TOCA_HANDOFF_MODEL_SHA = "36a1f97b3dcf75e57ba2a47492124fdc2902e8f145571f647db4c26ba03ad147"
+export const TOCA_HANDOFF_VERIFIED = 123
+export const TOCA_HANDOFF_MODEL = "tools/formal-verification/verification/vtk_toca.committed-handoff-settlement.dfy"
+export const TOCA_HANDOFF_FORMAL_GATE = "tools/formal-verification/verification/vtk_toca.committed-handoff.formal-verify.ts"
+export const TOCA_HANDOFF_CORRESPONDENCE_GATE =
+	"tools/formal-verification/verification/vtk_toca.committed-handoff.correspondence.ts"
+export const TOCA_HANDOFF_MUTANTS_GATE = "tools/formal-verification/verification/vtk_toca.committed-handoff.mutants.ts"
+export const TOCA_HANDOFF_BRIDGE = "apps/vscode/src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts"
+export const TOCA_HANDOFF_BRIDGE_CONFIG = "apps/vscode/vitest.config.c5c3c1.ts"
+export const TOCA_HANDOFF_TYPECHECK_PROJECT = "apps/vscode/tsconfig.c5c3c1.json"
+
+/**
+ * The EXACT frozen required-row declaration roster. Every named declaration must
+ * be present ONCE in the model and the file must positively verify. The gate
+ * binds the receipt's per-row counts against THIS roster; the producer imports
+ * it, so registry and producer cannot drift.
+ */
+export const TOCA_HANDOFF_REQUIRED_ROWS: readonly TocaHandoffRequiredRowSpec[] = [
+	{
+		rowId: "L01",
+		declarations: [
+			"L01_DeliveredIdentityConserved",
+			"L01_NoInventedHook",
+			"L01_ForwardingDropDeliversAbsent",
+			"L01_AbsentDeliveryBlocksDischarge",
+			"L01_DropStageBehavesAsDropout",
+			"L01_EligibleHandoffDischarges",
+		],
+	},
+	{
+		rowId: "L02",
+		declarations: [
+			"L02_EvictNeverDischarges",
+			"L02_EvictConservesObligation",
+			"L02_RegisterAtCapacityEvictsOldest",
+			"L02_DuplicateRegistrationAccumulates",
+		],
+	},
+	{
+		rowId: "L03",
+		declarations: [
+			"L03_ConsumptionIdempotent",
+			"L03_ForeignOwnerNotAuthenticated",
+			"L03_StaleRunNotAuthenticated",
+			"L03_DischargedIdentityPreserved",
+		],
+	},
+	{
+		rowId: "L04",
+		declarations: [
+			"L04_RunChangeMonotonic",
+			"L04_SuccessorRunChangeConserves",
+			"L04_OwnerChangeFencesPredecessor",
+			"L04_StalePredecessorCannotDischarge",
+			"L04_StalePredecessorCommitDoesNotDischarge",
+			"L04_RequestIsNotProgress",
+			"L04_RegistrationNeverDischarges",
+		],
+	},
+	{
+		rowId: "L05",
+		declarations: [
+			"L05_RegisterConservesExhaustion",
+			"L05_CommitConservesExhaustion",
+			"L05_EvictConservesExhaustion",
+			"L05_RunChangeConservesExhaustion",
+			"L05_OwnerChangeConservesExhaustion",
+			"L05_PauseConservesExhaustion",
+			"L05_HoldConservesExhaustion",
+			"L05_ErrorConservesExhaustion",
+			"L05_RequestConservesExhaustion",
+			"L05_PublishConservesExhaustion",
+			"L05_NoProgressNeverErasesExhaustion",
+			"L05_DispatchConservesExhaustion",
+			"L05_NewEpisodeConservesExhaustion",
+			"L05_OnlyAuthorizedInterventionClearsExhaustion",
+			"L05_AuthorizedInterventionSupersedes",
+			"L05_PauseRetainsExhaustionAndNoFalseSuccess",
+			"L05_BlockedPublishNotFalseComplete",
+		],
+	},
+	{
+		rowId: "L06",
+		declarations: [
+			"L06_NoProgressDecreasesBudget",
+			"L06_BudgetZeroBecomesExhausted",
+			"L06_RegistrationDoesNotReplenishBudget",
+			"L06_AutonomousStepNeverIncreasesBudget",
+			"L06_DispatchRequiresAdmission",
+			"L06_ExhaustedStopsAutonomy",
+			"L06_BoundedAutonomousNoProgress",
+		],
+	},
+	{
+		rowId: "L07",
+		declarations: [
+			"L07_AtMostOnePublication",
+			"L07_NoInventionWithoutRequest",
+			"L07_BlockedByOwnerScopedObligation",
+			"L07_StaleEpisodeCannotPublish",
+			"L07_PublishIdempotent",
+			"L07_PublishRespectsRequestAndBarrier",
+			"L07_ForeignObligationDoesNotBlock",
+		],
+	},
+	{
+		rowId: "L08",
+		declarations: [
+			"L08_ErrorNotAuthenticated",
+			"L08_MissingFactNotAuthenticated",
+			"L08_ToolMismatchNotAuthenticated",
+			"L08_WrongJobPayloadNotAuthenticated",
+			"L08_NotOwedNotAuthenticated",
+			"L08_ForeignObligationOwnerNotAuthenticated",
+			"L08_UnrelatedObligationConserved",
+			"L08_ForeignObligationConservedOnCommit",
+			"L08_DischargeRequiresOwnedObligation",
+		],
+	},
+	{ rowId: "R01", declarations: ["R01_SuccessorSettlesStalePredecessorRejected"] },
+	{ rowId: "R02", declarations: ["R02_ForeignKConservedLocalPublishesOnce"] },
+	{ rowId: "R03", declarations: ["R03_WrongPayloadCannotDischarge"] },
+	{ rowId: "R04", declarations: ["R04_CapacityEvictsOldestAndReobservationSettles"] },
+	{ rowId: "R05", declarations: ["R05_AutonomyExhaustsNoResetAuthorizedIntervention"] },
+	{ rowId: "R06", declarations: ["R06_PauseRetainsExhaustionLateFactAndIntervention"] },
+	{ rowId: "R07", declarations: ["R07_DuplicateImpossibleStaleRejectedNewEpisodeIdentity"] },
+]
+
+/** The EXACT ordered required-row identity roster (derived from the roster itself). */
+export const REQUIRED_ROW_IDS: readonly string[] = TOCA_HANDOFF_REQUIRED_ROWS.map((r) => r.rowId)
+/** The EXACT required declaration count of the roster. */
+export const REQUIRED_DECLARATION_COUNT: number = TOCA_HANDOFF_REQUIRED_ROWS.reduce((n, r) => n + r.declarations.length, 0)
+/** The EXACT model-mutation roster (W3: M01–M08). */
+export const TOCA_HANDOFF_MUTANT_IDS: readonly string[] = ["M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08"]
+/** The EXACT gate negative-control roster (W3: G01–G04). */
+export const TOCA_HANDOFF_GATE_CONTROLS: readonly string[] = [
+	"G01_OMITTED_TARGET_OR_THEOREM",
+	"G02_STALE_SOURCE_MODEL_RECEIPT",
+	"G03_MISSING_CASE_OR_EMPTY_VERIFICATION",
+	"G04_WEAKENED_CONTRACT_OR_FAILING_PRODUCER",
+]
+
+export const TOCA_COMMITTED_HANDOFF_TARGET: TocaCommittedHandoffTargetSpec = {
+	targetId: "toca.committed-handoff-settlement",
+	model: TOCA_HANDOFF_MODEL,
+	modelSha256: TOCA_HANDOFF_MODEL_SHA,
+	expectedVerified: TOCA_HANDOFF_VERIFIED,
+	forbidTokens: ["assume", "axiom", "{:verify false}", "{:axiom}", "decreases *"],
+	requiredRows: TOCA_HANDOFF_REQUIRED_ROWS,
+	externalGates: [
+		{
+			gateId: "formal-verify",
+			gate: TOCA_HANDOFF_FORMAL_GATE,
+			receiptName: "formal-verify-receipt.txt",
+			carriesRows: REQUIRED_ROW_IDS,
+			markers: [
+				"VTK_TOCA_HANDOFF_FORMAL_VERIFY=PASS",
+				"ERRORS=0",
+				"TIMEOUTS=0",
+				"AUDIT_FINDINGS=0",
+				"NO_BYPASS_STATIC_SCAN=CLEAN",
+				"DAFNY_VERSION=4.11.0",
+				`MODEL_SHA256=${TOCA_HANDOFF_MODEL_SHA}`,
+				`VERIFIED=${TOCA_HANDOFF_VERIFIED}`,
+				`REQUIRED_DECLARATIONS=${REQUIRED_DECLARATION_COUNT}`,
+				"REQUIRED_ROWS_L01_L08=8/8",
+				"REQUIRED_ROWS_R01_R07=7/7",
+				"CONTROL_OMITTED_REQUIRED_DECLARATION=DETECTED",
+				`GATE=${TOCA_HANDOFF_FORMAL_GATE}`,
+			],
+			forbiddenKeys: ["FAILURE"],
+		},
+		{
+			gateId: "correspondence",
+			gate: TOCA_HANDOFF_CORRESPONDENCE_GATE,
+			receiptName: "correspondence-receipt.txt",
+			carriesRows: ["L01", "L03", "L04", "L07", "L08", "R01", "R02", "R03", "R04", "D02", "D06", "Q03"],
+			markers: [
+				"VTK_TOCA_HANDOFF_CORRESPONDENCE=PASS",
+				`MODEL_SHA256=${TOCA_HANDOFF_MODEL_SHA}`,
+				"BRIDGE_EXIT=0",
+				"EVIDENCE_CLASS=REAL_PRODUCTION_SEAM",
+				`GATE=${TOCA_HANDOFF_CORRESPONDENCE_GATE}`,
+			],
+			forbiddenKeys: ["FAILURE"],
+		},
+		{
+			gateId: "mutation-campaign",
+			gate: TOCA_HANDOFF_MUTANTS_GATE,
+			receiptName: "mutants-receipt.txt",
+			carriesRows: ["M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "G01", "G02", "G03", "G04"],
+			markers: [
+				"VTK_TOCA_HANDOFF_MUTANTS=PASS",
+				`MODEL_SHA256=${TOCA_HANDOFF_MODEL_SHA}`,
+				`MUTANT_IDS=${TOCA_HANDOFF_MUTANT_IDS.join(",")}`,
+				"MUTANTS_KILLED=8/8",
+				`GATE_CONTROLS_DETECTED=${TOCA_HANDOFF_GATE_CONTROLS.length}/4`,
+				`GATE=${TOCA_HANDOFF_MUTANTS_GATE}`,
+			],
+			forbiddenKeys: ["FAILURE"],
+		},
+	],
+	requiredExternalGateIds: ["formal-verify", "correspondence", "mutation-campaign"],
+	mutationIds: [...TOCA_HANDOFF_MUTANT_IDS],
+	mutationRunner: TOCA_HANDOFF_MUTANTS_GATE,
+	correspondenceDriver: TOCA_HANDOFF_CORRESPONDENCE_GATE,
+	bridge: TOCA_HANDOFF_BRIDGE,
+	bridgeConfig: TOCA_HANDOFF_BRIDGE_CONFIG,
+	witnessTypecheckProject: TOCA_HANDOFF_TYPECHECK_PROJECT,
+	bindingFiles: [
+		TOCA_HANDOFF_MODEL,
+		TOCA_HANDOFF_FORMAL_GATE,
+		TOCA_HANDOFF_BRIDGE,
+		TOCA_HANDOFF_BRIDGE_CONFIG,
+		TOCA_HANDOFF_TYPECHECK_PROJECT,
+		"tools/formal-verification/gate/vtk-qualify.ts",
+		"tools/formal-verification/gate/kernels.ts",
+	],
+}

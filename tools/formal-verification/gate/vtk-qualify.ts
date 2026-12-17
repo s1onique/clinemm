@@ -50,10 +50,16 @@ import {
 	type OverlaySpec,
 	VTK_RID_TARGET,
 	VTK_TOCA_TARGET,
+	TOCA_COMMITTED_HANDOFF_TARGET,
+	TOCA_HANDOFF_BRIDGE,
+	TOCA_HANDOFF_BRIDGE_CONFIG,
+	TOCA_HANDOFF_REQUIRED_ROWS,
 	VTK_TOCA_SCENARIO_IDS,
 	type RidExternalGateSpec,
 	type TocaExternalGateSpec,
 	type TocaTargetSpec,
+	type TocaHandoffExternalGateSpec,
+	type TocaCommittedHandoffTargetSpec,
 	type RidSeamSpec,
 	type RidTargetSpec,
 } from "./kernels"
@@ -4269,6 +4275,342 @@ function tocaMain(): number {
 	}
 }
 
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-EAC-TOCA-C5-C3-C4 — SCOPED COMMITTED-HANDOFF SETTLEMENT TARGET
+// QUALIFICATION (`--target toca.committed-handoff-settlement`).
+//
+// The target is registered in `kernels.ts` with its frozen V2 model identity,
+// the EXACT L01–L08 / R01–R07 required-row roster and three REQUIRED external
+// producers (formal proof, production correspondence, mutation campaign). This
+// dispatcher binds the input identity BEFORE execution, requires every required
+// producer to EXIST and run fresh into the invocation-owned run directory,
+// validates each receipt strictly (exact KEY=VALUE markers, forbidden keys
+// rejected, model sha bound, per-row counts bound to the registered roster), and
+// rejects identity drift afterwards. A required producer that is absent or
+// unimplemented is a FAIL-CLOSED failure that NAMES the outstanding rows — it
+// is never treated as a skip or a pass.
+// ---------------------------------------------------------------------------
+
+const TOCA_HANDOFF_RECEIPT_OUT = process.env.TOCA_HANDOFF_RECEIPT_OUT ?? ""
+
+function writeTocaHandoffReceipt(lines: string[]): void {
+	if (TOCA_HANDOFF_RECEIPT_OUT.length === 0) return
+	mkdirSync(dirname(TOCA_HANDOFF_RECEIPT_OUT), { recursive: true })
+	writeFileSync(TOCA_HANDOFF_RECEIPT_OUT, `${lines.join("\n")}\n`, "utf8")
+}
+
+export function tocaHandoffIdentityPaths(target: TocaCommittedHandoffTargetSpec): string[] {
+	return [...new Set([target.model, ...target.bindingFiles])].sort()
+}
+
+export function tocaHandoffIdentitySnapshot(target: TocaCommittedHandoffTargetSpec): Record<string, string> {
+	const snap: Record<string, string> = {}
+	for (const path of tocaHandoffIdentityPaths(target)) {
+		const p = join(ROOT, path)
+		if (!existsSync(p)) throw new GateFailure("TOCA_HANDOFF_IDENTITY_BINDING", `bound input is missing: ${path}`)
+		snap[path] = sha256(read(p))
+	}
+	return snap
+}
+
+export function assertTocaHandoffIdentityUnchanged(
+	before: Record<string, string>,
+	after: Record<string, string>,
+	label: string,
+): void {
+	const changed = Object.keys(before).filter((k) => before[k] !== after[k])
+	if (changed.length > 0) {
+		throw new GateFailure(
+			"TOCA_HANDOFF_IDENTITY_DRIFT",
+			`${label}: bound identity changed during execution: ${changed.join(", ")}`,
+		)
+	}
+}
+
+function tocaHandoffRequireExact(map: Map<string, string>, gateId: string, key: string, want: string): void {
+	const got = map.get(key)
+	if (got === undefined) {
+		throw new GateFailure("TOCA_HANDOFF_EXTERNAL_GATE_RECEIPT", `receipt for '${gateId}' lacks required key '${key}'`)
+	}
+	if (got !== want) {
+		throw new GateFailure(
+			"TOCA_HANDOFF_EXTERNAL_GATE_RECEIPT",
+			`receipt for '${gateId}': ${key}=${got} != required ${want}`,
+		)
+	}
+}
+
+/** Validate one freshly produced committed-handoff gate receipt against its exact markers. */
+export function validateTocaHandoffGateReceipt(
+	gate: TocaHandoffExternalGateSpec,
+	target: TocaCommittedHandoffTargetSpec,
+	text: string,
+): string {
+	let map: Map<string, string>
+	try {
+		map = parseRidReceiptStrict(text)
+	} catch (error) {
+		throw new GateFailure("TOCA_HANDOFF_EXTERNAL_GATE_RECEIPT", error instanceof Error ? error.message : String(error))
+	}
+	for (const marker of gate.markers) {
+		const eq = marker.indexOf("=")
+		if (eq <= 0) throw new GateFailure("TOCA_HANDOFF_EXTERNAL_GATE_RECEIPT", `registry marker is malformed: ${marker}`)
+		const key = marker.slice(0, eq)
+		const want = marker.slice(eq + 1)
+		tocaHandoffRequireExact(map, gate.gateId, key, want)
+	}
+	for (const key of gate.forbiddenKeys ?? []) {
+		if (map.has(key)) {
+			throw new GateFailure(
+				"TOCA_HANDOFF_EXTERNAL_GATE_RECEIPT",
+				`receipt for '${gate.gateId}' carries forbidden key '${key}'`,
+			)
+		}
+	}
+	for (const [key, value] of map) {
+		if (value === "FAIL" || value.startsWith("FAIL:")) {
+			throw new GateFailure(
+				"TOCA_HANDOFF_EXTERNAL_GATE_RECEIPT",
+				`receipt for '${gate.gateId}' records a failure value: ${key}=${value}`,
+			)
+		}
+	}
+	if (gate.gateId === "formal-verify") {
+		tocaHandoffRequireExact(map, gate.gateId, "MODEL_SHA256", target.modelSha256)
+		tocaHandoffRequireExact(map, gate.gateId, "VERIFIED", String(target.expectedVerified))
+		// The receipt's per-row counts must EQUAL the registered roster, in order.
+		const rowCounts = (map.get("REQUIRED_ROW_COUNTS") ?? "").split(",")
+		if (rowCounts.length !== TOCA_HANDOFF_REQUIRED_ROWS.length) {
+			throw new GateFailure(
+				"TOCA_HANDOFF_REQUIRED_ROW_ROSTER",
+				`REQUIRED_ROW_COUNTS carries ${rowCounts.length} rows; registered roster has ${TOCA_HANDOFF_REQUIRED_ROWS.length}`,
+			)
+		}
+		for (let i = 0; i < TOCA_HANDOFF_REQUIRED_ROWS.length; i += 1) {
+			const row = TOCA_HANDOFF_REQUIRED_ROWS[i]!
+			const want = `${row.rowId}=${row.declarations.length}/${row.declarations.length}`
+			if (rowCounts[i] !== want) {
+				throw new GateFailure(
+					"TOCA_HANDOFF_REQUIRED_ROW_ROSTER",
+					`required row ${row.rowId} reports [${rowCounts[i]}] != registered [${want}]`,
+				)
+			}
+		}
+	}
+	if (gate.gateId === "correspondence") {
+		tocaHandoffRequireExact(map, gate.gateId, "MODEL_SHA256", target.modelSha256)
+		// DYNAMIC identity binding: the recorded bridge/config digests must equal
+		// the CURRENT subject bytes (a stale receipt cannot pass).
+		tocaHandoffRequireExact(map, gate.gateId, "BRIDGE_SHA256", sha256(read(join(ROOT, TOCA_HANDOFF_BRIDGE))))
+		tocaHandoffRequireExact(
+			map,
+			gate.gateId,
+			"BRIDGE_CONFIG_SHA256",
+			sha256(read(join(ROOT, TOCA_HANDOFF_BRIDGE_CONFIG))),
+		)
+	}
+	if (gate.gateId === "mutation-campaign") {
+		tocaHandoffRequireExact(map, gate.gateId, "MODEL_SHA256", target.modelSha256)
+		const ids = (map.get("MUTANT_IDS") ?? "").split(",")
+		if (ids.length !== target.mutationIds.length || ids.some((id, i) => id !== target.mutationIds[i])) {
+			throw new GateFailure(
+				"TOCA_HANDOFF_MUTATION_ROSTER",
+				`MUTANT_IDS roster does not equal the registered ${target.mutationIds.length}-mutant roster`,
+			)
+		}
+	}
+	return sha256(text)
+}
+
+export interface TocaHandoffGateExecution {
+	readonly gateId: string
+	readonly gate: string
+	readonly outDir: string
+	readonly status: number | null
+	readonly receiptPath: string
+	readonly receiptSha256: string
+	readonly stdoutPath: string
+}
+
+export type TocaHandoffGateRunner = (
+	gate: TocaHandoffExternalGateSpec,
+	outDir: string,
+) => TocaGateProcessOutcome
+
+export function executeTocaHandoffExternalGate(
+	target: TocaCommittedHandoffTargetSpec,
+	gate: TocaHandoffExternalGateSpec,
+	outDir: string,
+	runner?: TocaHandoffGateRunner,
+): TocaHandoffGateExecution {
+	if (!existsSync(join(ROOT, gate.gate))) {
+		throw new GateFailure(
+			"TOCA_HANDOFF_REQUIRED_GATE_MISSING",
+			`mandatory external gate '${gate.gateId}' has no producer at ${gate.gate}; outstanding required rows: ${gate.carriesRows.join(",")}`,
+		)
+	}
+	const actual: TocaHandoffGateRunner =
+		runner ??
+		((g, dir) => {
+			const r = run([bunBin(), g.gate], ROOT, { TOCA_EVIDENCE_OUT: dir }, 1_800_000)
+			return { status: r.status, signal: r.signal, spawnFailed: r.spawnFailed, out: r.out }
+		})
+	const outcome = actual(gate, outDir)
+	const stdoutPath = join(outDir, `${gate.gateId}.process.log`)
+	writeFileSync(stdoutPath, outcome.out ?? "", "utf8")
+	if (outcome.spawnFailed) {
+		throw new GateFailure(
+			"TOCA_HANDOFF_EXTERNAL_GATE_EXECUTION",
+			`gate '${gate.gateId}' could not be spawned: ${(outcome.out ?? "").slice(-300)}`,
+		)
+	}
+	if (outcome.signal !== null) {
+		throw new GateFailure(
+			"TOCA_HANDOFF_EXTERNAL_GATE_EXECUTION",
+			`gate '${gate.gateId}' was signalled (${outcome.signal}); a killed child is not a pass`,
+		)
+	}
+	if (outcome.status !== 0) {
+		throw new GateFailure(
+			"TOCA_HANDOFF_EXTERNAL_GATE_EXECUTION",
+			`gate '${gate.gateId}' exited ${String(outcome.status)}; a child PASS string cannot override a failed exit: ${(outcome.out ?? "").slice(-300)}`,
+		)
+	}
+	const receiptPath = join(outDir, gate.receiptName)
+	if (!existsSync(receiptPath)) {
+		throw new GateFailure(
+			"TOCA_HANDOFF_EXTERNAL_GATE_RECEIPT",
+			`gate '${gate.gateId}' exited 0 but wrote no fresh receipt at ${receiptPath}`,
+		)
+	}
+	const receiptSha256 = validateTocaHandoffGateReceipt(gate, target, read(receiptPath))
+	return { gateId: gate.gateId, gate: gate.gate, outDir, status: outcome.status, receiptPath, receiptSha256, stdoutPath }
+}
+
+export interface TocaHandoffQualificationSummary {
+	readonly modelSha: string
+	readonly verified: number
+	readonly identityLines: string[]
+	readonly gateLines: string[]
+	readonly gateIds: string[]
+	readonly runDir: string
+}
+
+function checkTocaHandoffVerification(modelPath: string, expectedVerified: number): number {
+	const resp = run(["dafny", "verify", "--verification-time-limit:120", modelPath], ROOT, undefined, 1_800_000)
+	const outcome = classifyVerification(resp, read(modelPath))
+	if (outcome.kind !== "verified") {
+		throw new GateFailure("TOCA_HANDOFF_PROOF_VERIFICATION", `dafny verify not positively verified: ${outcome.kind}`)
+	}
+	if (outcome.verified !== expectedVerified) {
+		throw new GateFailure(
+			"TOCA_HANDOFF_PROOF_VERIFICATION",
+			`verified=${outcome.verified} != frozen ${expectedVerified}`,
+		)
+	}
+	return outcome.verified
+}
+
+export function tocaHandoffScopeSelection(kernelSelector: string | null): RidScopeSelection {
+	if (kernelSelector === null) return { run: true, reason: "UNSCOPED_CANONICAL_RUN_INCLUDES_TOCA_HANDOFF_TARGET" }
+	return { run: false, reason: `SCOPED_KERNEL_SELECTION_EXCLUDES_TOCA_HANDOFF:${kernelSelector}` }
+}
+
+function qualifyTocaCommittedHandoffTarget(runDir: string): TocaHandoffQualificationSummary {
+	const target = TOCA_COMMITTED_HANDOFF_TARGET
+	const beforeIdentity = tocaHandoffIdentitySnapshot(target)
+	const modelPath = join(ROOT, target.model)
+	const modelSha = checkRidModelIdentity(modelPath, target.modelSha256)
+	fmt(`  PASS  [TOCA_HANDOFF_MODEL_IDENTITY] sha256=${modelSha}`)
+	checkRidNoBypass(read(modelPath), target.forbidTokens)
+	fmt("  PASS  [TOCA_HANDOFF_PROOF_AUDIT] static no-bypass scan clean")
+	checkRidAudit(modelPath)
+	fmt("  PASS  [TOCA_HANDOFF_PROOF_AUDIT] dafny audit clean")
+	const verified = checkTocaHandoffVerification(modelPath, target.expectedVerified)
+	fmt(`  PASS  [TOCA_HANDOFF_PROOF_VERIFICATION] verified=${verified} (budget 120s)`)
+	// Every required external gate id must be REGISTERED (no obligation removal).
+	for (const requiredId of target.requiredExternalGateIds) {
+		if (!target.externalGates.some((g) => g.gateId === requiredId)) {
+			throw new GateFailure(
+				"TOCA_HANDOFF_REQUIRED_GATE_MISSING",
+				`required external gate '${requiredId}' is not registered on target ${target.targetId}`,
+			)
+		}
+	}
+	const identityLines = Object.entries(beforeIdentity).map(([p, s]) => `TOCA_HANDOFF_BIND ${p}=${s}`)
+	const gateLines: string[] = []
+	const gateIds: string[] = []
+	for (const gate of target.externalGates) {
+		const gateOut = join(runDir, gate.gateId)
+		mkdirSync(gateOut, { recursive: true })
+		const executed = executeTocaHandoffExternalGate(target, gate, gateOut)
+		const tag = gate.gateId.replace(/-/g, "_").toUpperCase()
+		gateIds.push(gate.gateId)
+		gateLines.push(
+			`TOCA_HANDOFF_EXTERNAL_GATE_${tag}=EXECUTED`,
+			`TOCA_HANDOFF_EXTERNAL_GATE_${tag}_EXIT=${executed.status}`,
+			`TOCA_HANDOFF_EXTERNAL_GATE_${tag}_RECEIPT_SHA256=${executed.receiptSha256}`,
+			`TOCA_HANDOFF_EXTERNAL_GATE_${tag}_OUT=${executed.outDir}`,
+		)
+		fmt(`  PASS  [TOCA_HANDOFF_EXTERNAL_GATE] ${gate.gateId} executed fresh exit=0 receipt=${executed.receiptSha256.slice(0, 16)}`)
+	}
+	assertTocaHandoffIdentityUnchanged(beforeIdentity, tocaHandoffIdentitySnapshot(target), "canonical committed-handoff gates")
+	return { modelSha, verified, identityLines, gateLines, gateIds, runDir }
+}
+
+function tocaHandoffRunDirOrFail(): string {
+	const raw = (process.env.TOCA_HANDOFF_RUN_OUT ?? "").trim()
+	if (raw === "") return mkdtempSync(join(tmpdir(), "vtk-toca-handoff-run-"))
+	try {
+		return resolveFreshRidDir(ROOT, "TOCA_HANDOFF_RUN_OUT")
+	} catch (error) {
+		throw new GateFailure(
+			"TOCA_HANDOFF_EVIDENCE_DESTINATION",
+			error instanceof Error ? error.message : String(error),
+		)
+	}
+}
+
+function tocaHandoffMain(): number {
+	const targetId = ONLY_TARGET!
+	writeTocaHandoffReceipt([])
+	fmt(`VTK-TOCA committed-handoff qualification  mode=${ADVERSARIAL ? "adversarial" : "qualify"}  target=${targetId}`)
+	const out: string[] = []
+	try {
+		if (targetId !== TOCA_COMMITTED_HANDOFF_TARGET.targetId) {
+			throw new GateFailure("MANIFEST", `unknown target '${targetId}'`)
+		}
+		const target = TOCA_COMMITTED_HANDOFF_TARGET
+		const runDir = tocaHandoffRunDirOrFail()
+		fmt(`  run dir: ${runDir}`)
+		const q = qualifyTocaCommittedHandoffTarget(runDir)
+		out.push(
+			"VTK_CANONICAL_QUALIFICATION=PASS",
+			"VTK_TOCA_HANDOFF_TARGET=REGISTERED",
+			`VTK_TOCA_HANDOFF_TARGET_ID=${target.targetId}`,
+			`TOCA_HANDOFF_MODE=${ADVERSARIAL ? "adversarial" : "qualify"}`,
+			`TOCA_HANDOFF_RUN_DIR=${q.runDir}`,
+			`TOCA_HANDOFF_EXTERNAL_GATE_ROSTER=${q.gateIds.join(",")}`,
+			`TOCA_HANDOFF_MODEL_SHA256=${q.modelSha}`,
+			`TOCA_HANDOFF_VERIFIED=${q.verified}`,
+			`TOCA_HANDOFF_REQUIRED_ROWS=${TOCA_HANDOFF_REQUIRED_ROWS.map((r) => r.rowId).join(",")}`,
+			`TOCA_HANDOFF_MUTATION_IDS=${target.mutationIds.join(",")}`,
+			...q.identityLines,
+			...q.gateLines,
+			"GATE=tools/formal-verification/gate/vtk-qualify.ts",
+		)
+		writeTocaHandoffReceipt(out)
+		fmt("\nTOCA_HANDOFF_QUALIFICATION_VERDICT=PASS")
+		return 0
+	} catch (error) {
+		const e = error as GateFailure
+		fmt(`\n  FAIL  ${e.boundary ?? "UNKNOWN"}: ${e.detail ?? String(error)}`)
+		out.push("VTK_CANONICAL_QUALIFICATION=FAIL", `FAILURE=${e.boundary ?? "UNKNOWN"}: ${e.detail ?? String(error)}`)
+		writeTocaHandoffReceipt(out)
+		return 1
+	}
+}
+
 function main(): number {
 	try {
 		assertRidSelectorConsistency(process.argv)
@@ -4279,6 +4621,7 @@ function main(): number {
 		return 1
 	}
 	if (ONLY_TARGET !== null) {
+		if (ONLY_TARGET === TOCA_COMMITTED_HANDOFF_TARGET.targetId) return tocaHandoffMain()
 		if (ONLY_TARGET === VTK_TOCA_TARGET.targetId) return tocaMain()
 		return ridMain()
 	}
@@ -4397,6 +4740,25 @@ function main(): number {
 			executables["toca_target"] = { qualified: true, run_dir: tocaRunDir, ...qualifyTocaTarget(tocaRunDir) }
 		} else {
 			executables["toca_target"] = { qualified: false, skipped: true, reason: tocaSelection.reason }
+		}
+		// ACT-CLINEMM-EAC-TOCA-C5-C3-C4 — the DEFAULT (unscoped) canonical
+		// qualification includes the registered COMMITTED-HANDOFF target exactly
+		// once, executing its three REQUIRED external producers FRESH. A scoped
+		// kernel selection keeps the incumbent semantics and does NOT claim it.
+		const tocaHandoffSelection = tocaHandoffScopeSelection(ONLY_KERNEL)
+		if (tocaHandoffSelection.run) {
+			const tocaHandoffRunDir = tocaHandoffRunDirOrFail()
+			executables["toca_committed_handoff_target"] = {
+				qualified: true,
+				run_dir: tocaHandoffRunDir,
+				...qualifyTocaCommittedHandoffTarget(tocaHandoffRunDir),
+			}
+		} else {
+			executables["toca_committed_handoff_target"] = {
+				qualified: false,
+				skipped: true,
+				reason: tocaHandoffSelection.reason,
+			}
 		}
 	} catch (error) {
 		return fail("EXECUTABLE_QUALIFICATION", error, work)
