@@ -1,0 +1,56 @@
+{
+	"act": "ACT-CLINEMM-RID-02",
+	"sourceSubjectHead": "ac9142ad4aa9dae709a5c155d2281ccfbac64e5d",
+	"sourceSubjectTree": "c3340f5329de7bef251f4743c0fa9000d1a66ff6",
+	"workingTreeAtGate": "clean at source subject (git status --short empty) except this evidence directory added afterwards",
+	"evidenceClass": "SYNTHETIC_REAL",
+	"gates": [
+		{
+			"gate": "rid02-witness",
+			"command": "cd sdk/packages/core && ~/.bun/bin/bun run vitest run src/runtime/orchestration/recovery-delivery-authority.rid02.test.ts",
+			"exitCode": 0,
+			"result": "PASS",
+			"detail": "11 tests passed: R01 GREEN, ABLATION RED-restored, R02, R03 omission, CONTROL identity, R04/R05/Q09 codec-level contract arms"
+		},
+		{
+			"gate": "core-codec-orchestrator-suites",
+			"command": "cd sdk/packages/core && ~/.bun/bin/bun run vitest run src/runtime/orchestration/recovery-delivery-authority.rid02.test.ts src/runtime/config/agent-message-codec.test.ts src/runtime/orchestration/session-runtime-orchestrator.test.ts",
+			"exitCode": 0,
+			"result": "PASS",
+			"detail": "3 files, 101 tests passed"
+		},
+		{
+			"gate": "agents-stagnation-recovery-suites",
+			"command": "cd sdk/packages/agents && ~/.bun/bin/bun run vitest run src/agent-runtime.execution-stagnation-recovery01.test.ts src/agent-runtime.execution-stagnation-progress-controls01.test.ts src/agent-runtime.execution-stagnation-false-positive01.test.ts src/agent-runtime.recovery-instruction-delivery.rid01.test.ts src/agent-runtime.recovery-870-shape.test.ts",
+			"exitCode": 0,
+			"result": "PASS",
+			"detail": "5 files, 47 tests passed"
+		},
+		{
+			"gate": "core-typecheck",
+			"command": "cd sdk/packages/core && ~/.bun/bin/bun run typecheck",
+			"exitCode": 2,
+			"result": "BASELINE_PRE_EXISTING_ERRORS_UNRELATED_FILES",
+			"diagnostics": "0 errors in changed/new files (agent-message-codec.ts, session-runtime-orchestrator.ts, recovery-delivery-authority.rid02.test.ts); remaining errors are in unmodified pre-existing test files"
+		},
+		{
+			"gate": "extension-typecheck",
+			"command": "~/.bun/bin/bun --cwd apps/vscode run check-types",
+			"exitCode": 0,
+			"result": "PASS"
+		},
+		{
+			"gate": "biome-check-changed-files",
+			"command": "~/.bun/bin/bunx --bun @biomejs/biome check --diagnostic-level=error sdk/packages/core/src/runtime/config/agent-message-codec.ts sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts sdk/packages/core/src/runtime/orchestration/recovery-delivery-authority.rid02.test.ts",
+			"exitCode": 0,
+			"result": "PASS (after formatting one file with --write)"
+		},
+		{
+			"gate": "repository-hygiene",
+			"command": "~/.bun/bin/bun run verify:repository-hygiene",
+			"exitCode": 0,
+			"result": "PASS",
+			"detail": "repository-root hygiene gate PASS: 18309 tracked paths, 0 ephemeral root fixtures"
+		}
+	]
+}
