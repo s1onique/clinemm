@@ -1,0 +1,12 @@
+D08-A_EVIDENCE {"heldJobId":"cmd_c5c1_d08_a","enqueued":1,"stalledInterventions":1,"errorPhaseWrites":1,"completedPhaseWrites":0,"drains":1,"dispatches":1,"sends":1,"queuedAfterDrain":0}
+D08-B_EVIDENCE {"heldJobId":"cmd_c5c1_d08_b","admittedPromptId":"pending_1797518353907_ynlmJ","admittedJobId":"cmd_c5c1_d08_b","enqueued":1,"drains":1,"sends":1,"queuedAfterLateVerdict":0,"streamingWrites":2,"completedWrites":0,"errorWrites":1,"stalledInterventions":1}
+D08-C_EVIDENCE {"heldJobId":"cmd_c5c1_d08_c","foreignJobId":"cmd_c5c1_d08_foreign","enqueueHookFires":2,"queueAfterDuplicate":1,"drains":1,"dispatches":1,"sends":1,"ownedOutstanding":["cmd_c5c1_d08_c"],"foreignDisposition":null,"completedWrites":0}
+D08-D_OBSERVATION {"ok":true,"jobId":"cmd_c5c1_d08_d_a","state":"exited","elapsedMs":0,"deadlineRemainingMs":0,"stdout":"","stderr":"","outputTruncated":false,"exitCode":0,"outputRetained":false,"observation":"evicted_receipt"}
+D08-D_EVIDENCE {"heldA":"cmd_c5c1_d08_d_a","heldB":"cmd_c5c1_d08_d_b","observationRoster":[{"jobId":"cmd_c5c1_d08_d_a","observation":"evicted_receipt","ok":true}],"ownedOutstandingAfterContraction":["cmd_c5c1_d08_d_b"],"stalledInterventions":1,"enqueuedBeforeContraction":2,"enqueuedAfterContraction":3,"drains":3,"sends":[{"prompt":"continuation:cmd_c5c1_d08_d_a,cm","jobId":"cmd_c5c1_d08_d_a","runtimeControlKind":"completion_continuation_control"},{"prompt":"user follow-up","jobId":null,"runtimeControlKind":null},{"prompt":"continuation:cmd_c5c1_d08_d_b","jobId":"cmd_c5c1_d08_d_b","runtimeControlKind":"completion_continuation_control"}],"queuedAtEnd":0,"completedWrites":0,"elmDecisionKinds":[]}
+ ✓ src/sdk/__tests__/terminal-recovery-authority-c5c1.d08.probe.test.ts (4 tests) 1590ms
+     ✓ D08-B: after the successor admission a late predecessor verdict neither re-enqueues nor revokes; successor authority conserved  349ms
+     ✓ D08-C: duplicate enqueue dedupes, a stale predecessor callback after successor commit grants nothing, foreign owner gets no credit  491ms
+     ✓ D08-D: after a stalled episode an independent user prompt admits normally and a held-set contraction grants a fresh continuation entitlement that is admitted  486ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Duration  5.47s (transform 2.84s, setup 3.05s, import 760ms, tests 1.59s, environment 0ms)
