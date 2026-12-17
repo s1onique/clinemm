@@ -1,0 +1,7 @@
+6f019132ebae47fc809ef05a0284fcd13de060a98b9a5a78eb35147734eb6cd6  ./gates/check-types.log
+d25e27fc73fc88e4670874c6945a39fc4c135285c676b97e5e953af58746ba23  ./gates/repository-hygiene.log
+8e444cf2b6baa9e92f0da236ee4fb269e261423aeca359ad8850d578e67b4bdb  ./terminal-report.md
+ed48f4ba400695eb37cd375b758d851f84b4922058acb26fe651cd54d9bc1175  ./w0-corr-run1/corr/correspondence-receipt.txt
+c795dd16a507120b2a9021f6f064b037c07d123d93a1eae1fc7309d6a463a86b  ./w0-corr-run1/corr/correspondence.log
+93009cac89877e18be3c2094c171ca273fd115f3dd1fee140bb13c5855da587f  ./w1-a-run1/corr/correspondence-receipt.txt
+a7339d167a65363a6a06841fbbf97e4918c24d126d0e375dfd188711bcc84bf7  ./w1-a-run1/corr/correspondence.log
