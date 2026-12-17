@@ -78,9 +78,22 @@ import {
 	TOCA_HANDOFF_MODEL_SHA,
 	TOCA_HANDOFF_TYPECHECK_PROJECT,
 	VTK_RID_TARGET,
+	VTK_TOCA_BRIDGE_FILES,
 	VTK_TOCA_TARGET,
 	type OverlaySpec,
 } from "./kernels"
+import {
+	BRIDGES as CORRESPONDENCE_BRIDGES,
+	EXPECTED_FILES as CORRESPONDENCE_EXPECTED_FILES,
+	EXPECTED_TESTS as CORRESPONDENCE_EXPECTED_TESTS,
+	SCENARIO_IDS as CORRESPONDENCE_SCENARIO_IDS,
+	TOTAL_STEPS as CORRESPONDENCE_STEP_COUNT,
+} from "../verification/vtk_toca.correspondence.roster"
+import {
+	admitVitestRun,
+	colorDisabledVitestEnvironment,
+	normalizeVitestOutput,
+} from "../verification/vtk_toca.correspondence.vitest"
 
 const GATE_DIR = dirname(new URL(import.meta.url).pathname)
 const ROOT = resolve(GATE_DIR, "../../..")
@@ -735,18 +748,19 @@ describe("VTK-TOCA-C4 — registered target, strict receipts and fresh gate exec
 			"GATE_CONTROLS_DETECTED=7/7",
 			"VITEST_EXIT=0",
 			`BRIDGE_COUNT=${target.bindingFiles.filter((f) => f.includes("vtk-toca-correspondence.")).length}`,
-			"TEST_FILES_PASSED=11",
-			"TESTS_PASSED=16",
+			`TEST_FILES_PASSED=${target.bindingFiles.filter((f) => f.includes("vtk-toca-correspondence.")).length}`,
+			`TESTS_PASSED=${target.expectedTestsPassed}`,
 			"EVIDENCE_CLASS=REAL_PRODUCTION_SEAM",
 			`GATE=${corrGate.gate}`,
 		].join("\n")
 
-	it("VTK_TOCA_TARGET is registered exactly once with the frozen model/harness identity and 20-scenario roster", () => {
+	it("VTK_TOCA_TARGET is registered exactly once with the frozen model/harness identity and 22-scenario roster", () => {
 		expect(target.targetId).toBe("vtk-toca-terminal-authority")
 		expect(target.modelSha256).toMatch(/^[0-9a-f]{64}$/)
 		expect(target.harnessSha256).toMatch(/^[0-9a-f]{64}$/)
-		expect(target.scenarioIds.length).toBe(20)
-		expect(target.stepCount).toBe(140)
+		expect(target.scenarioIds.length).toBe(22)
+		expect(target.stepCount).toBe(162)
+		expect(target.expectedTestsPassed).toBe(18)
 		expect(target.mutationIds.length).toBe(13)
 		expect(target.externalGates.map((g) => g.gateId)).toEqual(["formal-verify", "mutation-campaign", "correspondence"])
 	})
@@ -838,6 +852,152 @@ describe("VTK-TOCA-C4 — registered target, strict receipts and fresh gate exec
 	it("tocaScopeSelection includes TOCA in the unscoped default and excludes it under a scoped kernel", () => {
 		expect(tocaScopeSelection(null).run).toBe(true)
 		expect(tocaScopeSelection("vtk04.editor-auto-approval").run).toBe(false)
+	})
+})
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-VTK-TOCA-01-C5 — PACKAGING QUALIFICATION REPRODUCIBILITY CONTROLS.
+//
+// Executable regression controls for the two established defects:
+//   1. ANSI-colored Vitest output caused 39 admission failures at EXIT=0.
+//   2. The canonical registry stayed stale at 20 scenarios / 140 steps / 16 tests.
+// Every control exercises the REAL production helpers the gate runs.
+// ---------------------------------------------------------------------------
+
+const ANSI_GREEN = (text: string): string => `\u001b[32m${text}\u001b[39m`
+const ANSI_BOLD = (text: string): string => `\u001b[1m${text}\u001b[22m`
+const ANSI_DIM = (text: string): string => `\u001b[2m${text}\u001b[22m`
+
+interface ColoredVitestFixtureOptions {
+	readonly omitFile?: string
+	readonly failFile?: string
+	readonly testsPassed?: number
+	readonly testsTotal?: number
+}
+
+function coloredVitestOutput(opts: ColoredVitestFixtureOptions = {}): string {
+	const totalFiles = CORRESPONDENCE_EXPECTED_FILES
+	const totalTests = opts.testsTotal ?? CORRESPONDENCE_EXPECTED_TESTS
+	const passedTests = opts.testsPassed ?? totalTests
+	const lines: string[] = [ANSI_BOLD(" RUN ") + " v4.1.10 /controlled"]
+	for (const bridge of CORRESPONDENCE_BRIDGES) {
+		if (bridge.file === opts.omitFile) continue
+		const mark = bridge.file === opts.failFile ? ANSI_GREEN("×") : ANSI_GREEN("✓")
+		lines.push(` ${mark} ${bridge.file} ${ANSI_DIM(`(${bridge.tests} tests)`)} 12ms`)
+	}
+	lines.push("")
+	lines.push(` ${ANSI_BOLD("Test Files")}  ${ANSI_GREEN(`${totalFiles} passed`)} ${ANSI_DIM(`(${totalFiles})`)}`)
+	lines.push(` ${ANSI_BOLD("Tests")}  ${ANSI_GREEN(`${passedTests} passed`)} ${ANSI_DIM(`(${totalTests})`)}`)
+	return lines.join("\n")
+}
+
+const exitZeroRun = (out: string) => ({ status: 0, signal: null, error: null, out })
+
+describe("VTK-TOCA-C5 — packaging qualification reproducibility controls", () => {
+	const target = VTK_TOCA_TARGET
+	const corrGate = target.externalGates.find((g) => g.gateId === "correspondence")!
+	const corrReceipt = (overrides: { ids?: readonly string[]; count?: number; steps?: number; tests?: number } = {}): string => {
+		const ids = overrides.ids ?? target.scenarioIds
+		return [
+			"VTK_TOCA_CORRESPONDENCE=PASS",
+			"INVOCATION_NONCE=0123456789abcdef0123456789abcdef",
+			`MODEL_SHA256=${target.modelSha256}`,
+			`SCENARIO_COUNT=${overrides.count ?? ids.length}`,
+			`SCENARIO_IDS=${ids.join(",")}`,
+			`STEP_COUNT=${overrides.steps ?? target.stepCount}`,
+			"EXACT_ORDERED_EQUALITY=EXACT",
+			`SCENARIOS_VERIFIED=${ids.length}`,
+			"CONTROLS_DETECTED=7/7",
+			"GATE_CONTROLS_DETECTED=7/7",
+			"VITEST_EXIT=0",
+			`BRIDGE_COUNT=${CORRESPONDENCE_EXPECTED_FILES}`,
+			`TEST_FILES_PASSED=${CORRESPONDENCE_EXPECTED_FILES}`,
+			`TESTS_PASSED=${overrides.tests ?? target.expectedTestsPassed}`,
+			"EVIDENCE_CLASS=REAL_PRODUCTION_SEAM",
+			`GATE=${corrGate.gate}`,
+		].join("\n")
+	}
+
+	it("colored VALID Vitest output is admitted with zero failures (raw preserved, parser normalized)", () => {
+		const colored = coloredVitestOutput()
+		expect(colored).toMatch(/\u001b\[/)
+		// Normalization is applied to a LOCAL view; the raw string is untouched.
+		expect(normalizeVitestOutput(colored)).not.toBe(colored)
+		expect(normalizeVitestOutput(colored)).not.toMatch(/\u001b\[/)
+		const admission = admitVitestRun(exitZeroRun(colored), CORRESPONDENCE_BRIDGES)
+		expect(admission.failures).toEqual([])
+		expect(admission.filesPassed).toBe(CORRESPONDENCE_EXPECTED_FILES)
+		expect(admission.testsPassed).toBe(CORRESPONDENCE_EXPECTED_TESTS)
+		expect(admission.passedByFile.size).toBe(CORRESPONDENCE_EXPECTED_FILES)
+		expect(admission.parserView).toBe(normalizeVitestOutput(colored))
+	})
+
+	it("colored CORRUPTED Vitest output is still rejected", () => {
+		const missing = admitVitestRun(
+			exitZeroRun(coloredVitestOutput({ omitFile: CORRESPONDENCE_BRIDGES[0]!.file })),
+			CORRESPONDENCE_BRIDGES,
+		)
+		expect(missing.failures.some((f) => f.includes("missing from passing roster"))).toBe(true)
+		const failed = admitVitestRun(
+			exitZeroRun(coloredVitestOutput({ failFile: CORRESPONDENCE_BRIDGES[0]!.file })),
+			CORRESPONDENCE_BRIDGES,
+		)
+		expect(failed.failures.some((f) => f.includes("failed file result present"))).toBe(true)
+		const wrongCount = admitVitestRun(
+			exitZeroRun(coloredVitestOutput({ testsPassed: CORRESPONDENCE_EXPECTED_TESTS - 1 })),
+			CORRESPONDENCE_BRIDGES,
+		)
+		expect(wrongCount.failures.some((f) => f.includes("passed test count"))).toBe(true)
+	})
+
+	it("a MISSING scenario in the correspondence receipt is rejected", () => {
+		const omitted = CORRESPONDENCE_SCENARIO_IDS.filter((id) => id !== "SCN_C09_PROMPT_RETIREMENT")
+		expect(boundaryOf(() => validateTocaGateReceipt(corrGate, target, corrReceipt({ ids: omitted })))).toBe(
+			"TOCA_EXTERNAL_GATE_RECEIPT",
+		)
+	})
+
+	it("a NONZERO subprocess exit is rejected even with valid colored output", () => {
+		const colored = coloredVitestOutput()
+		const admission = admitVitestRun({ status: 1, signal: null, error: null, out: colored }, CORRESPONDENCE_BRIDGES)
+		expect(admission.failures).toContain("VITEST: non-zero exit status 1")
+		const signalled = admitVitestRun({ status: null, signal: "SIGKILL", error: null, out: colored }, CORRESPONDENCE_BRIDGES)
+		expect(signalled.failures).toContain("VITEST: terminated by signal SIGKILL")
+	})
+
+	it("a STALE registry roster is refused and the registry equals the live correspondence roster", () => {
+		// The canonical registry must equal the exact ordered producer roster.
+		expect(target.scenarioIds).toEqual(CORRESPONDENCE_SCENARIO_IDS)
+		expect(target.scenarioIds.length).toBe(22)
+		expect(target.stepCount).toBe(CORRESPONDENCE_STEP_COUNT)
+		expect(target.stepCount).toBe(162)
+		expect(target.expectedTestsPassed).toBe(CORRESPONDENCE_EXPECTED_TESTS)
+		expect(target.expectedTestsPassed).toBe(18)
+		expect(VTK_TOCA_BRIDGE_FILES).toEqual(CORRESPONDENCE_BRIDGES.map((b) => `apps/vscode/${b.file}`))
+		// The two newly added scenarios are explicit members of the ordered roster.
+		expect(target.scenarioIds).toContain("SCN_C09_PROMPT_RETIREMENT")
+		expect(target.scenarioIds).toContain("SCN_C09_PUBLICATION_AUTHORITY")
+		// A STALE 20-scenario receipt (the predecessor registry) is rejected.
+		const staleIds = target.scenarioIds.filter(
+			(id) => id !== "SCN_C09_PROMPT_RETIREMENT" && id !== "SCN_C09_PUBLICATION_AUTHORITY",
+		)
+		expect(staleIds.length).toBe(20)
+		const staleReceipt = corrReceipt({ ids: staleIds, count: 20, steps: 140, tests: 16 })
+		expect(boundaryOf(() => validateTocaGateReceipt(corrGate, target, staleReceipt))).toBe(
+			"TOCA_EXTERNAL_GATE_RECEIPT",
+		)
+		// The current receipt is admitted.
+		expect(validateTocaGateReceipt(corrGate, target, corrReceipt())).toMatch(/^[0-9a-f]{64}$/)
+	})
+
+	it("the child Vitest environment explicitly disables color and strips inherited FORCE_COLOR", () => {
+		const env = colorDisabledVitestEnvironment({ ...process.env, FORCE_COLOR: "1", CLICOLOR_FORCE: "1" })
+		expect(env.FORCE_COLOR).toBeUndefined()
+		expect(env.CLICOLOR_FORCE).toBeUndefined()
+		expect(env.NO_COLOR).toBe("1")
+		expect(env.NODE_DISABLE_COLORS).toBe("1")
+		expect(env.CLICOLOR).toBe("0")
+		expect(env.TERM).toBe("dumb")
 	})
 })
 

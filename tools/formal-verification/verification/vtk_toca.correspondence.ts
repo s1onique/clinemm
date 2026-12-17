@@ -17,12 +17,30 @@ import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { resolveTocaEvidenceOut } from "./vtk_toca.evidence-out"
 import {
-	statusFailures,
 	sha256,
 	validateScenarioResultBlock,
 	type RunResult,
 	type ScenarioResultBlock,
 } from "./vtk_toca.comparator"
+import {
+	BRIDGES,
+	C2_ROSTER,
+	C2_STEPS,
+	C2_TOKENS,
+	C4_PREFIXES,
+	EXPECTED_CONTROLS,
+	EXPECTED_FILES,
+	KNOWN_PREFIXES,
+	PREFIX_C2,
+	SCENARIO_IDS,
+	SPECS_BY_PREFIX,
+	TOTAL_STEPS,
+	type ScenarioSpec,
+} from "./vtk_toca.correspondence.roster"
+import {
+	admitVitestRun,
+	colorDisabledVitestEnvironment,
+} from "./vtk_toca.correspondence.vitest"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO = resolve(HERE, "../../..")
@@ -31,255 +49,17 @@ const BRIDGE_CONFIG = "vitest.config.toca-correspondence.ts"
 const GATE = fileURLToPath(import.meta.url)
 const COMPARATOR = join(HERE, "vtk_toca.comparator.ts")
 const EVIDENCE_OUT = join(HERE, "vtk_toca.evidence-out.ts")
+const ROSTER = join(HERE, "vtk_toca.correspondence.roster.ts")
+const VITEST_ADMISSION = join(HERE, "vtk_toca.correspondence.vitest.ts")
 const EXPECTED_MODEL_SHA256 = "fab72cc5eeb1a21fac1c310cc5d62ed06370f54867cedf1597bce9787896cc1f"
 const MODEL = join(HERE, "vtk_toca.terminal-authority.dfy")
 const BUN = process.env.BUN_BIN ?? process.execPath
 const INVOCATION_NONCE = randomBytes(16).toString("hex")
 
 // ---------------------------------------------------------------------------
-// 1. AUTHORITATIVE BRIDGE ROSTER (11 files, 16 tests)
+// 1. AUTHORITATIVE ROSTER (11 bridge files, 22 scenarios, 162 steps, 18 tests)
+//    lives in the pure module `vtk_toca.correspondence.roster.ts`.
 // ---------------------------------------------------------------------------
-interface BridgeSpec {
-	readonly id: string
-	readonly file: string
-	readonly tests: number
-}
-const BRIDGES: readonly BridgeSpec[] = [
-	{ id: "C2", file: "src/sdk/__tests__/vtk-toca-correspondence.c2.bridge.test.ts", tests: 4 },
-	{ id: "C01", file: "src/sdk/__tests__/vtk-toca-correspondence.c4.c01.generation-fence.bridge.test.ts", tests: 1 },
-	{ id: "C03", file: "src/sdk/__tests__/vtk-toca-correspondence.c4.c03.intervention-publication.bridge.test.ts", tests: 2 },
-	{ id: "C06", file: "src/sdk/__tests__/vtk-toca-correspondence.c4.c06.observation-pressure.bridge.test.ts", tests: 1 },
-	{ id: "C07", file: "src/sdk/__tests__/vtk-toca-correspondence.c4.c07.containment-reconciliation.bridge.test.ts", tests: 1 },
-	{ id: "C08", file: "src/sdk/__tests__/vtk-toca-correspondence.c4.c08.recovery-allowance.bridge.test.ts", tests: 1 },
-	{ id: "C09_COMMIT", file: "src/sdk/__tests__/vtk-toca-correspondence.c4.c09.commit-authorization.bridge.test.ts", tests: 2 },
-	{ id: "C09_ELM", file: "src/sdk/__tests__/vtk-toca-correspondence.c4.c09.elm-hold-reasons.bridge.test.ts", tests: 3 },
-	{ id: "C10", file: "src/sdk/__tests__/vtk-toca-correspondence.c4.c10.composed-trace.bridge.test.ts", tests: 1 },
-	{ id: "C11", file: "src/sdk/__tests__/vtk-toca-correspondence.c4.c11.canonical-ownership.bridge.test.ts", tests: 1 },
-	{ id: "C12", file: "src/sdk/__tests__/vtk-toca-correspondence.c4.c12.no-autonomous-restoration.bridge.test.ts", tests: 1 },
-]
-const BRIDGE_BY_ID = new Map(BRIDGES.map((b) => [b.id, b]))
-const EXPECTED_TESTS = BRIDGES.reduce((n, b) => n + b.tests, 0)
-const EXPECTED_FILES = BRIDGES.length
-
-// ---------------------------------------------------------------------------
-// 2. AUTHORITATIVE SCENARIO / STEP / FIELD / IDENTITY ROSTER (20 scenarios,
-//    140 steps). One explicit table — no generic DSL, no replacement gate.
-// ---------------------------------------------------------------------------
-const PHASES = ["Idle", "Streaming", "Stalled"] as const
-const WRITER_TOKENS = [0, 1, 7] as const
-const HOLD_NAMES = [
-	"active_run",
-	"pending_prompt",
-	"scheduled_continuation",
-	"unconsumed_terminal_observation",
-	"running_background_job",
-] as const
-const OWNER_TOKENS = [0, 1, 2] as const
-
-const nat = (v: string): boolean => /^[0-9]+$/.test(v)
-const natIn = (allowed: readonly number[]) => (v: string): boolean => nat(v) && allowed.includes(Number(v))
-const oneOf = (allowed: readonly string[]) => (v: string): boolean => allowed.includes(v)
-const holdsList = (v: string): boolean => {
-	if (v === "") return true
-	const body = v.endsWith(",") ? v.slice(0, -1) : v
-	if (body === "") return false
-	let prev = -1
-	for (const t of body.split(",")) {
-		const idx = (HOLD_NAMES as readonly string[]).indexOf(t)
-		if (idx < 0 || idx <= prev) return false
-		prev = idx
-	}
-	return true
-}
-interface FieldRule {
-	readonly name: string
-	readonly check: (v: string) => boolean
-}
-const natFields = (...names: string[]): FieldRule[] => names.map((name) => ({ name, check: nat }))
-
-interface ScenarioSpec {
-	readonly categories: readonly string[]
-	readonly bridgeId: string
-	readonly prefix: string
-	readonly scenario: string
-	readonly steps: readonly string[]
-	/** null means the C2 structured comparator (held-token grammar) governs rows. */
-	readonly fields: readonly FieldRule[] | null
-	readonly c2Tokens?: readonly number[]
-	readonly evidence: "c2" | "prodEvidence" | "commitEvidence" | "outcomes" | "decisions"
-}
-const range = (n: number): string[] => Array.from({ length: n }, (_, i) => `s${i}`)
-const PREFIX_C2 = "TOCA_C3_BRIDGE_RESULT"
-const C2_ROSTER: ReadonlyArray<{ readonly scenario: string; readonly steps: readonly string[]; readonly tokens: readonly number[] }> = [
-	{ scenario: "SCN_RECEIPT_PATH", steps: range(4), tokens: [10] },
-	{ scenario: "SCN_SNAPSHOT_PATH", steps: range(4), tokens: [10] },
-	{ scenario: "SCN_RECEIPT_FOREIGN", steps: range(4), tokens: [10] },
-	{ scenario: "SCN_RECEIPT_WRONG_EVIDENCE", steps: range(4), tokens: [10] },
-	{ scenario: "SCN_RECEIPT_DUPLICATE", steps: range(5), tokens: [10] },
-	{ scenario: "SCN_UNRELATED_DEBT_CONSERVED", steps: range(4), tokens: [10, 11] },
-	{ scenario: "SCN_RECEIPT_STALE_RECEIPT", steps: range(5), tokens: [10, 11] },
-	{ scenario: "SCN_RECEIPT_EVIDENCE_MISMATCH", steps: range(5), tokens: [10, 11] },
-]
-const SCENARIO_SPECS: readonly ScenarioSpec[] = [
-	...C2_ROSTER.map((s) => ({
-		categories: ["C04/C05"],
-		bridgeId: "C2",
-		prefix: PREFIX_C2,
-		scenario: s.scenario,
-		steps: s.steps,
-		fields: null,
-		c2Tokens: s.tokens,
-		evidence: "c2" as const,
-	})),
-	{
-		categories: ["C01"], bridgeId: "C01", prefix: "TOCA_C4_C01_RESULT", scenario: "SCN_C01_GENERATION_FENCE", steps: range(6),
-		fields: [
-			{ name: "gen", check: nat },
-			{ name: "phase", check: oneOf([...PHASES]) },
-			{ name: "writer", check: natIn([...WRITER_TOKENS]) },
-		],
-		evidence: "prodEvidence",
-	},
-	{
-		categories: ["C03"], bridgeId: "C03", prefix: "TOCA_C4_C03_RESULT", scenario: "SCN_C03_INTERVENTION_PUBLICATION", steps: range(6),
-		fields: [
-			{ name: "gen", check: nat },
-			{ name: "phase", check: oneOf([...PHASES]) },
-			{ name: "writer", check: natIn([...WRITER_TOKENS]) },
-			{ name: "publishes", check: nat },
-			{ name: "reason", check: natIn([0, 1]) },
-		],
-		evidence: "prodEvidence",
-	},
-	{
-		categories: ["C03"], bridgeId: "C03", prefix: "TOCA_C4_C03_RESULT", scenario: "SCN_C03_NEW_EPISODE_ADMITS", steps: range(4),
-		fields: [
-			{ name: "gen", check: nat },
-			{ name: "phase", check: oneOf([...PHASES]) },
-			{ name: "writer", check: natIn([...WRITER_TOKENS]) },
-			{ name: "publishes", check: nat },
-			{ name: "reason", check: natIn([0, 1]) },
-		],
-		evidence: "prodEvidence",
-	},
-	{
-		categories: ["C06"], bridgeId: "C06", prefix: "TOCA_C4_C06_RESULT", scenario: "SCN_C06_PRESSURE_RESERVATIONS", steps: range(9),
-		fields: natFields("reservations", "protected", "used"),
-		evidence: "outcomes",
-	},
-	{
-		categories: ["C07"], bridgeId: "C07", prefix: "TOCA_C4_C07_RESULT", scenario: "SCN_C07_CONTAINMENT_RECONCILIATION", steps: range(10),
-		fields: [
-			{ name: "pending", check: natIn([0, 1]) },
-			{ name: "held", check: nat },
-			{ name: "settlements", check: nat },
-		],
-		evidence: "outcomes",
-	},
-	{
-		categories: ["C02", "C08"], bridgeId: "C08", prefix: "TOCA_C4_C08_RESULT", scenario: "SCN_C08_RECOVERY_ALLOWANCE", steps: range(12),
-		fields: natFields("episode", "total"),
-		evidence: "decisions",
-	},
-	{
-		categories: ["C09"], bridgeId: "C09_ELM", prefix: "TOCA_C4_C09_RESULT", scenario: "SCN_C09_ELM_HOLD_REASONS", steps: range(6),
-		fields: [
-			{ name: "decision", check: oneOf(["authorize", "hold"]) },
-			{ name: "holds", check: holdsList },
-		],
-		evidence: "prodEvidence",
-	},
-	{
-		categories: ["C09"], bridgeId: "C09_ELM", prefix: "TOCA_C4_C09_RESULT", scenario: "SCN_C09_NO_HOLD_POSITIVE", steps: range(5),
-		fields: [
-			{ name: "decision", check: oneOf(["authorize", "hold"]) },
-			{ name: "holds", check: holdsList },
-		],
-		evidence: "prodEvidence",
-	},
-	{
-		// ACT-CLINEMM-VTK-TOCA-01-C5 W2-resume A2: the REAL queue-retirement
-		// producer (PendingPromptsController.delete -> production capture
-		// onRetire -> pending_prompt_removed) against the real compiled Elm
-		// authority kernel, paired with the model's PromptConsumed rows.
-		categories: ["C09"], bridgeId: "C09_ELM", prefix: "TOCA_C4_C09_RESULT", scenario: "SCN_C09_PROMPT_RETIREMENT", steps: range(7),
-		fields: [
-			{ name: "decision", check: oneOf(["authorize", "hold"]) },
-			{ name: "holds", check: holdsList },
-		],
-		evidence: "prodEvidence",
-	},
-	{
-		categories: ["C09"], bridgeId: "C09_COMMIT", prefix: "TOCA_C4_C09_COMMIT_RESULT", scenario: "SCN_C09_COMMIT_AUTHORIZATION", steps: range(14),
-		fields: [
-			{ name: "holds", check: nat },
-			{ name: "auth", check: natIn([0, 1]) },
-			{ name: "commits", check: nat },
-		],
-		evidence: "commitEvidence",
-	},
-	{
-		categories: ["C09"], bridgeId: "C09_COMMIT", prefix: "TOCA_C4_C09_COMMIT_RESULT", scenario: "SCN_C09_PUBLICATION_AUTHORITY", steps: range(15),
-		fields: [
-			{ name: "holds", check: nat },
-			{ name: "auth", check: natIn([0, 1]) },
-			{ name: "pubs", check: nat },
-		],
-		evidence: "prodEvidence",
-	},
-	{
-		categories: ["C10"], bridgeId: "C10", prefix: "TOCA_C4_C10_RESULT", scenario: "SCN_C10_COMPOSED_TRACE", steps: range(15),
-		fields: [
-			{ name: "gen", check: nat },
-			{ name: "owner", check: natIn([...OWNER_TOKENS]) },
-			{ name: "held", check: nat },
-			{ name: "contain", check: nat },
-			{ name: "res", check: nat },
-			{ name: "rec", check: nat },
-			{ name: "sett", check: nat },
-		],
-		evidence: "outcomes",
-	},
-	{
-		categories: ["C11"], bridgeId: "C11", prefix: "TOCA_C4_C11_RESULT", scenario: "SCN_C11_CANONICAL_OWNERSHIP", steps: range(9),
-		fields: [
-			{ name: "own10", check: natIn([...OWNER_TOKENS]) },
-			{ name: "own11", check: natIn([...OWNER_TOKENS]) },
-			{ name: "held", check: nat },
-			{ name: "sett", check: nat },
-		],
-		evidence: "outcomes",
-	},
-	{
-		categories: ["C12"], bridgeId: "C12", prefix: "TOCA_C4_C12_RESULT", scenario: "SCN_C12_NO_AUTONOMOUS_RESTORATION", steps: range(9),
-		fields: natFields("held", "receipts", "secondary", "disp", "sett"),
-		evidence: "outcomes",
-	},
-]
-const SCENARIO_IDS = SCENARIO_SPECS.map((s) => s.scenario)
-const TOTAL_STEPS = SCENARIO_SPECS.reduce((n, s) => n + s.steps.length, 0)
-const C4_SPECS = SCENARIO_SPECS.filter((s) => s.prefix !== PREFIX_C2)
-const SPECS_BY_PREFIX = new Map<string, ScenarioSpec[]>()
-for (const spec of C4_SPECS) {
-	const list = SPECS_BY_PREFIX.get(spec.prefix) ?? []
-	list.push(spec)
-	SPECS_BY_PREFIX.set(spec.prefix, list)
-}
-const C4_PREFIXES = [...SPECS_BY_PREFIX.keys()]
-const KNOWN_PREFIXES = [PREFIX_C2, "TOCA_C3_BRIDGE_CONTROLS", "TOCA_C3_BRIDGE_META", ...C4_PREFIXES] as const
-const EXPECTED_CONTROLS = [
-	"WRONG_JOB_DOES_NOT_SETTLE",
-	"WRONG_OWNER_DOES_NOT_SETTLE",
-	"DUPLICATE_CONSUME_DOES_NOT_DOUBLE_SETTLE",
-	"DISAPPEARANCE_WITHOUT_POSITIVE_EVIDENCE_REJECTED",
-	"CORRUPTED_SAME_CARDINALITY_WRONG_IDENTITY_REJECTED",
-	"WRONG_RESULT_CLASS_NOT_ADMITTED_AS_SETTLEMENT",
-	"MISPLACED_HANDOFF_OR_OBSERVATION_FAILS",
-] as const
-const C2_STEPS: Record<string, readonly string[]> = Object.fromEntries(C2_ROSTER.map((s) => [s.scenario, s.steps]))
-const C2_TOKENS: Record<string, ReadonlySet<number>> = Object.fromEntries(
-	C2_ROSTER.map((s) => [s.scenario, new Set(s.tokens)] as const),
-)
 
 // ---------------------------------------------------------------------------
 // 3. EVIDENCE DESTINATION (fresh, invocation-owned, frozen predecessors)
@@ -315,6 +95,8 @@ const IDENTITY_FILES: readonly string[] = [
 	GATE,
 	COMPARATOR,
 	EVIDENCE_OUT,
+	ROSTER,
+	VITEST_ADMISSION,
 	join(APPS, BRIDGE_CONFIG),
 	...BRIDGES.map((b) => join(APPS, b.file)),
 ]
@@ -355,7 +137,9 @@ function run(argv: readonly string[], cwd: string): RunResult {
 	const r = spawnSync(argv[0], argv.slice(1), {
 		cwd,
 		encoding: "utf8",
-		env: { ...process.env },
+		// Colors are EXPLICITLY disabled; any inherited FORCE_COLOR/CLICOLOR_FORCE
+		// is removed so presentation can never change the admission verdict.
+		env: colorDisabledVitestEnvironment(process.env),
 		maxBuffer: 64 * 1024 * 1024,
 	})
 	return {
@@ -366,61 +150,24 @@ function run(argv: readonly string[], cwd: string): RunResult {
 	}
 }
 
-const res = run([BUN, "x", "vitest", "run", "--config", BRIDGE_CONFIG], APPS)
+const res = run([BUN, "x", "vitest", "run", "--no-color", "--config", BRIDGE_CONFIG], APPS)
 note(`[VITEST exit=${String(res.status)} signal=${String(res.signal)} error=${String(res.error)}]`)
+// Preserve the ORIGINAL raw stream verbatim for diagnostics.
 note(res.out)
-failures.push(...statusFailures("VITEST", res))
+const admission = admitVitestRun(res, BRIDGES)
+failures.push(...admission.failures)
+note(`VITEST_OUTPUT_NORMALIZED=${admission.parserView === res.out ? "NO_ANSI" : "ANSI_STRIPPED"}`)
+note(`VITEST_RAW_OUTPUT_PRESERVED=YES`)
 
-// Per-file roster from the real Vitest verbose output.
-const passedByFile = new Map<string, number>()
-const failedFiles: string[] = []
-for (const line of res.out.split(/\r?\n/)) {
-	const ok = /✓\s+(\S+\.test\.ts)\s+\((\d+)\s+tests?\)/.exec(line)
-	if (ok) {
-		const file = ok[1]!
-		const tests = Number(ok[2])
-		if (passedByFile.has(file)) failures.push(`VITEST: duplicate file result ${file}`)
-		passedByFile.set(file, tests)
-	}
-	if (/(?:×|✗|FAIL)\s+\S+\.test\.ts/.test(line)) {
-		failedFiles.push(line.trim())
-	}
-}
-for (const b of BRIDGES) {
-	const passed = passedByFile.get(b.file)
-	if (passed === undefined) failures.push(`VITEST: bridge file missing from passing roster: ${b.file}`)
-	else if (passed !== b.tests) failures.push(`VITEST: ${b.file} passed ${passed} tests != expected ${b.tests}`)
-}
-for (const file of passedByFile.keys()) {
-	if (!BRIDGES.some((b) => b.file === file)) failures.push(`VITEST: unexpected passing bridge file ${file}`)
-}
-if (failedFiles.length > 0) failures.push(`VITEST: failed file result present: ${failedFiles.join(" | ")}`)
-const filesSummary = /Test Files\s+(\d+)\s+passed\s+\((\d+)\)/.exec(res.out)
-const testsSummary = /Tests\s+(\d+)\s+passed\s+\((\d+)\)/.exec(res.out)
-const filesPassed = filesSummary ? Number(filesSummary[1]) : null
-const filesTotal = filesSummary ? Number(filesSummary[2]) : null
-const testsPassed = testsSummary ? Number(testsSummary[1]) : null
-const testsTotal = testsSummary ? Number(testsSummary[2]) : null
+// Per-file roster / summaries read ONLY the ANSI-normalized parser view.
+const { passedByFile, failedFiles, filesPassed, filesTotal, testsPassed, testsTotal } = admission
 note(`TEST_FILES_PASSED=${String(filesPassed)} TEST_FILES_TOTAL=${String(filesTotal)}`)
 note(`TESTS_PASSED=${String(testsPassed)} TESTS_TOTAL=${String(testsTotal)}`)
-if (filesPassed === null || filesTotal === null) failures.push("VITEST: test file summary line missing")
-else {
-	if (filesPassed !== filesTotal) failures.push(`VITEST: skipped/failing files (${filesPassed}/${filesTotal})`)
-	if (filesPassed !== EXPECTED_FILES) failures.push(`VITEST: passed file count ${filesPassed} != expected ${EXPECTED_FILES}`)
-}
-if (testsPassed === null || testsTotal === null) failures.push("VITEST: test summary line missing")
-else {
-	if (testsPassed !== testsTotal) failures.push(`VITEST: skipped/failing tests (${testsPassed}/${testsTotal})`)
-	if (testsPassed !== EXPECTED_TESTS) failures.push(`VITEST: passed test count ${testsPassed} != expected ${EXPECTED_TESTS}`)
-}
-if (/Test Files[^\n]*\(\d+\)[^\n]*skipped|Tests[^\n]*skipped/.test(res.out)) {
-	failures.push("VITEST: skipped tests reported")
-}
 
 // ---------------------------------------------------------------------------
 // 6. STRICT PROTOCOL-BLOCK EXTRACTION
 // ---------------------------------------------------------------------------
-const outLines = res.out.split(/\r?\n/)
+const outLines = admission.parserView.split(/\r?\n/)
 const blockLines = (prefix: string): string[] =>
 	outLines.filter((l) => l.startsWith(`${prefix} `)).map((l) => l.slice(prefix.length + 1).trim())
 for (const line of outLines) {
