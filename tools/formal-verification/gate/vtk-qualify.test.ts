@@ -19,7 +19,9 @@
  *
  * Run with: bun test tools/formal-verification/gate/vtk-qualify.test.ts
  */
+import { buildCaseIndex } from "../verification/vtk_toca.committed-handoff.case-index"
 import { describe, expect, it } from "bun:test"
+import { spawnSync } from "node:child_process"
 import { createHash } from "node:crypto"
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
@@ -71,6 +73,8 @@ import {
 	TOCA_COMMITTED_HANDOFF_TARGET,
 	TOCA_HANDOFF_BRIDGE,
 	TOCA_HANDOFF_BRIDGE_CONFIG,
+	TOCA_HANDOFF_CORRESPONDENCE_ROW_IDS,
+	TOCA_HANDOFF_CORRESPONDENCE_ROWS,
 	TOCA_HANDOFF_MODEL_SHA,
 	TOCA_HANDOFF_TYPECHECK_PROJECT,
 	VTK_RID_TARGET,
@@ -931,6 +935,8 @@ describe("TOCA-C5-C5 — the correspondence acceptance authority enforces the CO
 	})
 
 	it("P0 RED: a receipt carrying every marker but ZERO established rows is REJECTED", () => {
+		// An EMPTY `ROWS_ESTABLISHED=` value is a receipt-grammar violation (the
+		// strict parser refuses an empty value) …
 		expect(
 			boundaryOf(() =>
 				validateTocaHandoffGateReceipt(
@@ -939,7 +945,9 @@ describe("TOCA-C5-C5 — the correspondence acceptance authority enforces the CO
 					receipt({ established: [], notEstablished: CORRESPONDENCE_CONTRACT_ROWS.join(",") }),
 				),
 			),
-		).toBe("TOCA_HANDOFF_CORRESPONDENCE_ROW_ROSTER")
+		).toBe("TOCA_HANDOFF_EXTERNAL_GATE_RECEIPT")
+		// … and a receipt that OMITS the row keys altogether is rejected by the
+		// correspondence ROW ROSTER acceptance authority itself.
 		expect(
 			boundaryOf(() =>
 				validateTocaHandoffGateReceipt(
@@ -1040,6 +1048,90 @@ describe("TOCA-C5-C5 — the correspondence acceptance authority enforces the CO
 		expect(boundaryOf(() => validateTocaHandoffGateReceipt(gate, target, noNonce))).toBe(
 			"TOCA_HANDOFF_EXTERNAL_GATE_RECEIPT",
 		)
+	})
+
+	it("the REGISTERED correspondence roster equals the ACT contract roster (independent expectation)", () => {
+		// Independent expectation declared above from the ACT contract text.
+		expect([...TOCA_HANDOFF_CORRESPONDENCE_ROW_IDS]).toEqual([...CORRESPONDENCE_CONTRACT_ROWS])
+		expect([...gate.carriesRows]).toEqual([...CORRESPONDENCE_CONTRACT_ROWS])
+		// Every row declares an obligation; a PARTIAL/COMPLETE row MUST name at
+		// least one witness case identity, an UNWITNESSED row MUST name none.
+		const bridgeSource = readFileSync(join(ROOT, TOCA_HANDOFF_BRIDGE), "utf8")
+		for (const row of TOCA_HANDOFF_CORRESPONDENCE_ROWS) {
+			expect(row.obligation.length).toBeGreaterThan(0)
+			if (row.scope === "UNWITNESSED") {
+				expect(row.cases.length).toBe(0)
+			} else {
+				expect(row.cases.length).toBeGreaterThan(0)
+			}
+			for (const c of row.cases) {
+				// the declared case identity must ACTUALLY EXIST as a test title
+				// in the canonical composed-witness bridge source
+				expect(bridgeSource.includes(c)).toBe(true)
+			}
+		}
+	})
+
+	it("PRODUCER CONTROL: case identity index rejects wrong-file same-title, duplicate, skipped and missing cases", () => {
+		const canonical = join(ROOT, TOCA_HANDOFF_BRIDGE)
+		const title = TOCA_HANDOFF_CORRESPONDENCE_ROWS[0]!.cases[0]!
+		const good = [{ title, fullName: `ACT-C5 — composed > ${title}`, status: "passed" }]
+
+		// positive control: canonical file + exact title in fullName + passed
+		const ok = buildCaseIndex([{ name: canonical, assertions: good }], canonical)
+		expect(ok.passed.has(title)).toBe(true)
+		expect(ok.nonCanonicalFiles).toHaveLength(0)
+		expect(ok.duplicates).toHaveLength(0)
+
+		// wrong file with the SAME title is NOT evidence
+		const other = buildCaseIndex([{ name: "/tmp/other.test.ts", assertions: good }], canonical)
+		expect(other.passed.has(title)).toBe(false)
+		expect(other.nonCanonicalFiles).toEqual(["/tmp/other.test.ts"])
+
+		// duplicate identity in the canonical bridge is reported
+		const dup = buildCaseIndex([{ name: canonical, assertions: [...good, ...good] }], canonical)
+		expect(dup.duplicates).toContain(title)
+
+		// skipped and failed assertions do not establish a row
+		const skipped = buildCaseIndex(
+			[{ name: canonical, assertions: [{ title, fullName: `x > ${title}`, status: "skipped" }] }],
+			canonical,
+		)
+		expect(skipped.passed.has(title)).toBe(false)
+		const failed = buildCaseIndex(
+			[{ name: canonical, assertions: [{ title, fullName: `x > ${title}`, status: "failed" }] }],
+			canonical,
+		)
+		expect(failed.passed.has(title)).toBe(false)
+
+		// a full name that does not carry the exact title is not the identity
+		const wrongFull = buildCaseIndex(
+			[{ name: canonical, assertions: [{ title, fullName: "x > some-other-case", status: "passed" }] }],
+			canonical,
+		)
+		expect(wrongFull.passed.has(title)).toBe(false)
+
+		// missing case: no assertions reported at all
+		const missing = buildCaseIndex([{ name: canonical, assertions: [] }], canonical)
+		expect(missing.passed.size).toBe(0)
+	})
+
+	it("CONTROL: a disposable SEMANTIC type error fails real checking while listing alone succeeds", () => {
+		// TypeScript documents that `--listFilesOnly` STOPS processing; it can
+		// therefore list a broken file without reporting its diagnostics. This
+		// proves the two-run typecheck contract the producer depends on.
+		const dir = mkdtempSync(join(tmpdir(), "toca-c5c5-tsc-"))
+		writeFileSync(join(dir, "tsconfig.json"), JSON.stringify({ compilerOptions: { strict: true, noEmit: true }, include: ["bad.ts"] }), "utf8")
+		writeFileSync(join(dir, "bad.ts"), "export const n: number = \"not-a-number\"\n", "utf8")
+		const tsc = join(ROOT, "node_modules/typescript/bin/tsc")
+		const real = spawnSync(process.execPath, [tsc, "-p", join(dir, "tsconfig.json"), "--noEmit"], { encoding: "utf8" })
+		const list = spawnSync(process.execPath, [tsc, "-p", join(dir, "tsconfig.json"), "--noEmit", "--listFilesOnly"], {
+			encoding: "utf8",
+		})
+		expect(real.status).not.toBe(0)
+		expect(`${real.stdout}${real.stderr}`).toContain("TS2322")
+		expect(list.status).toBe(0)
+		expect(`${list.stdout}${list.stderr}`).not.toContain("TS2322")
 	})
 
 	it("a nonzero producing child cannot be admitted even with a PASS receipt", () => {

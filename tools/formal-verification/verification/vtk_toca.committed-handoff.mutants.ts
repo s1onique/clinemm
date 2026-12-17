@@ -212,9 +212,25 @@ function runGateControls(note: (l: string) => void): { detected: string[]; faile
 		"a receipt with one required row REMOVED is rejected at TOCA_HANDOFF_REQUIRED_ROW_ROSTER (and the unmutated receipt is accepted)",
 	)
 	// Positive control for the same validator (a broken validator must not pass by rejecting everything).
-	if (rejectedWith(() => validateTocaHandoffGateReceipt(formalGate, target, goodReceipt), "never")) {
+	// ACT-CLINEMM-EAC-TOCA-C5-C3-C5: the previous control used
+	// `rejectedWith(..., "never")`, which silently PASSED whenever the validator
+	// threw any error whose message did not contain "never" — a rejected valid
+	// receipt was therefore recorded as an accepted one. The control is now a
+	// normal successful-RETURN assertion: the validator must RETURN the receipt
+	// digest, and ANY throw fails the control by name.
+	let positiveAccepted = false
+	try {
+		const digest = validateTocaHandoffGateReceipt(formalGate, target, goodReceipt)
+		positiveAccepted = typeof digest === "string" && /^[0-9a-f]{64}$/.test(digest)
+	} catch (error) {
+		positiveAccepted = false
+		note(
+			`GATE_CONTROL G01_POSITIVE_CONTROL=THREW :: ${error instanceof Error ? error.message : String(error)}`,
+		)
+	}
+	if (!positiveAccepted) {
 		failed.push("G01_POSITIVE_CONTROL_REJECTED_VALID_RECEIPT")
-		note("GATE_CONTROL G01_POSITIVE_CONTROL=FAILED :: the unmutated valid receipt was rejected")
+		note("GATE_CONTROL G01_POSITIVE_CONTROL=FAILED :: the unmutated valid receipt was NOT accepted")
 	}
 
 	// G02 — stale model identity in the receipt is rejected; stale evidence dir rejected.

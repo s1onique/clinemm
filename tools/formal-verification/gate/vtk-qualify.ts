@@ -54,6 +54,8 @@ import {
 	TOCA_HANDOFF_BRIDGE,
 	TOCA_HANDOFF_BRIDGE_CONFIG,
 	TOCA_HANDOFF_REQUIRED_ROWS,
+	TOCA_HANDOFF_CORRESPONDENCE_ROW_IDS,
+	TOCA_HANDOFF_TYPECHECK_PROJECT,
 	VTK_TOCA_SCENARIO_IDS,
 	type RidExternalGateSpec,
 	type TocaExternalGateSpec,
@@ -4340,6 +4342,116 @@ function tocaHandoffRequireExact(map: Map<string, string>, gateId: string, key: 
 	}
 }
 
+/** The ONLY keys a correspondence PASS receipt may carry (besides CASE_*). */
+const TOCA_HANDOFF_CORRESPONDENCE_RECEIPT_KEYS: ReadonlySet<string> = new Set([
+	"VTK_TOCA_HANDOFF_CORRESPONDENCE",
+	"MODEL_SHA256",
+	"BRIDGE_SHA256",
+	"BRIDGE_CONFIG_SHA256",
+	"TYPECHECK_PROJECT_SHA256",
+	"GATE_SHA256",
+	"INVOCATION_NONCE",
+	"BRIDGE_EXIT",
+	"TYPECHECK_EXIT",
+	"BRIDGE_TESTS_PASSED",
+	"WITNESS_IN_PROGRAM",
+	"EVIDENCE_CLASS",
+	"ROWS_ESTABLISHED",
+	"ROWS_NOT_ESTABLISHED",
+	"GATE",
+])
+
+/**
+ * ACT-CLINEMM-EAC-TOCA-C5-C3-C5 — CORRESPONDENCE ROW-ROSTER ACCEPTANCE.
+ *
+ * The acceptance authority must NOT trust a producer's `=PASS` text: it binds
+ * the receipt's `ROWS_ESTABLISHED` against the AUTHORITATIVE required roster of
+ * the producer (one row per original contract obligation). Rejects:
+ *   - an absent or empty roster;
+ *   - a row carrying a qualified/partial verdict token (`ID=PARTIAL`);
+ *   - an unexpected row;
+ *   - a duplicate row;
+ *   - a missing required row;
+ *   - a roster whose identity/order differs from the registered roster.
+ * Returns the admitted row identity list.
+ */
+export function validateTocaHandoffCorrespondenceRoster(
+	gate: TocaHandoffExternalGateSpec,
+	map: Map<string, string>,
+): string[] {
+	const registered = TOCA_HANDOFF_CORRESPONDENCE_ROW_IDS
+	if (registered.length === 0) {
+		throw new GateFailure("TOCA_HANDOFF_CORRESPONDENCE_ROW_ROSTER", "the registered correspondence roster is empty")
+	}
+	if (gate.carriesRows.length !== registered.length || gate.carriesRows.some((r, i) => r !== registered[i])) {
+		throw new GateFailure(
+			"TOCA_HANDOFF_CORRESPONDENCE_ROW_ROSTER",
+			`gate '${gate.gateId}' carriesRows drifted from the authoritative correspondence roster`,
+		)
+	}
+	// A PASS receipt may carry ONLY the producer's declared identity/verdict keys
+	// and its per-case bindings: a contradictory marker beside PASS is rejected.
+	for (const key of map.keys()) {
+		if (!TOCA_HANDOFF_CORRESPONDENCE_RECEIPT_KEYS.has(key) && !/^CASE_[A-Z0-9_]+$/.test(key)) {
+			throw new GateFailure(
+				"TOCA_HANDOFF_EXTERNAL_GATE_RECEIPT",
+				`receipt for '${gate.gateId}' carries an unexpected key '${key}'`,
+			)
+		}
+	}
+	const notEstablished = map.get("ROWS_NOT_ESTABLISHED")
+	if (notEstablished !== "NONE") {
+		throw new GateFailure(
+			"TOCA_HANDOFF_CORRESPONDENCE_ROW_ROSTER",
+			`ROWS_NOT_ESTABLISHED=${String(notEstablished)} — every required correspondence row must be established`,
+		)
+	}
+	const raw = map.get("ROWS_ESTABLISHED")
+	if (raw === undefined || raw.length === 0) {
+		throw new GateFailure(
+			"TOCA_HANDOFF_CORRESPONDENCE_ROW_ROSTER",
+			`receipt for '${gate.gateId}' establishes NO correspondence rows; required ${registered.length} rows: ${registered.join(",")}`,
+		)
+	}
+	const tokens = raw.split(",")
+	const seen = new Set<string>()
+	for (const token of tokens) {
+		if (token.length === 0) {
+			throw new GateFailure("TOCA_HANDOFF_CORRESPONDENCE_ROW_ROSTER", "empty row identity in ROWS_ESTABLISHED")
+		}
+		if (token.includes("=")) {
+			throw new GateFailure(
+				"TOCA_HANDOFF_CORRESPONDENCE_ROW_ROSTER",
+				`row '${token}' carries a PARTIAL/qualified verdict; only a fully established row may be admitted`,
+			)
+		}
+		if (!registered.includes(token)) {
+			throw new GateFailure(
+				"TOCA_HANDOFF_CORRESPONDENCE_ROW_ROSTER",
+				`unexpected correspondence row '${token}' (not in the authoritative roster)`,
+			)
+		}
+		if (seen.has(token)) {
+			throw new GateFailure("TOCA_HANDOFF_CORRESPONDENCE_ROW_ROSTER", `duplicate correspondence row '${token}'`)
+		}
+		seen.add(token)
+	}
+	const missing = registered.filter((r) => !seen.has(r))
+	if (missing.length > 0) {
+		throw new GateFailure(
+			"TOCA_HANDOFF_CORRESPONDENCE_ROW_ROSTER",
+			`${missing.length} required correspondence row(s) NOT established: ${missing.join(",")} (established ${tokens.length}/${registered.length})`,
+		)
+	}
+	if (tokens.join(",") !== registered.join(",")) {
+		throw new GateFailure(
+			"TOCA_HANDOFF_CORRESPONDENCE_ROW_ROSTER",
+			`ROWS_ESTABLISHED identity sequence does not equal the registered roster`,
+		)
+	}
+	return tokens
+}
+
 /** Validate one freshly produced committed-handoff gate receipt against its exact markers. */
 export function validateTocaHandoffGateReceipt(
 	gate: TocaHandoffExternalGateSpec,
@@ -4408,6 +4520,25 @@ export function validateTocaHandoffGateReceipt(
 			"BRIDGE_CONFIG_SHA256",
 			sha256(read(join(ROOT, TOCA_HANDOFF_BRIDGE_CONFIG))),
 		)
+		// ACT-CLINEMM-EAC-TOCA-C5-C3-C5: the producer's own bytes, the witness
+		// typecheck project and a per-invocation nonce are bound as well, so a
+		// stale producer/config/subject receipt cannot be replayed.
+		tocaHandoffRequireExact(
+			map,
+			gate.gateId,
+			"TYPECHECK_PROJECT_SHA256",
+			sha256(read(join(ROOT, TOCA_HANDOFF_TYPECHECK_PROJECT))),
+		)
+		tocaHandoffRequireExact(map, gate.gateId, "GATE_SHA256", sha256(read(join(ROOT, gate.gate))))
+		const nonce = map.get("INVOCATION_NONCE") ?? ""
+		if (!/^[0-9a-f]{32}$/.test(nonce)) {
+			throw new GateFailure(
+				"TOCA_HANDOFF_EXTERNAL_GATE_RECEIPT",
+				`receipt for '${gate.gateId}' lacks a well-formed per-invocation INVOCATION_NONCE`,
+			)
+		}
+		// THE P0 ACCEPTANCE AUTHORITY: the COMPLETE required row roster.
+		validateTocaHandoffCorrespondenceRoster(gate, map)
 	}
 	if (gate.gateId === "mutation-campaign") {
 		tocaHandoffRequireExact(map, gate.gateId, "MODEL_SHA256", target.modelSha256)

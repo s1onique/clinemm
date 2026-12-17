@@ -1730,6 +1730,90 @@ export const TOCA_HANDOFF_GATE_CONTROLS: readonly string[] = [
 	"G04_WEAKENED_CONTRACT_OR_FAILING_PRODUCER",
 ]
 
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-EAC-TOCA-C5-C3-C5 — THE AUTHORITATIVE CORRESPONDENCE ROW ROSTER.
+//
+// ONE mandatory production-correspondence row per original contract obligation
+// (L01–L08, R01–R07, D01–D09, Q03/Q04–Q08). The roster is the ACCEPTANCE
+// CONTRACT of the `correspondence` producer: the parent validator binds the
+// receipt's `ROWS_ESTABLISHED` against THIS roster, and the producer derives
+// every verdict from FRESH executed witness results (never a static string).
+//
+// `cases` names the EXACT composed-witness test identities whose ASSERTIONS are
+// the evidence for the row. An EMPTY `cases` list means no production witness
+// exists for that obligation yet: the producer reports the row NOT_ESTABLISHED
+// and the gate fails closed by name. `scope: "PARTIAL"` admits that the named
+// cases exercise only PART of the obligation; a PARTIAL row can never be
+// admitted as a final target PASS.
+// ---------------------------------------------------------------------------
+
+export interface TocaHandoffCorrespondenceRowSpec {
+	readonly rowId: string
+	readonly obligation: string
+	readonly cases: readonly string[]
+	readonly scope: "COMPLETE" | "PARTIAL" | "UNWITNESSED"
+}
+
+/** EXACT composed-witness test identities (must match the executed Vitest titles). */
+export const TOCA_HANDOFF_CASE_SAME_RUN =
+	"C01-C07: same-run composed witness — commit delivers the handoff, discharges J and admits exactly one completion"
+export const TOCA_HANDOFF_CASE_CONTINUATION =
+	"incident-shaped continuation: hold -> delivered continuation -> status commit -> settlement -> one completion"
+export const TOCA_HANDOFF_CASE_NEGATIVE =
+	"C08-C12: negative handoff authentication — wrong tool/error/foreign payload cannot discharge J; a re-observed valid commit settles J exactly once"
+
+const SAME_RUN = TOCA_HANDOFF_CASE_SAME_RUN
+const CONTINUATION = TOCA_HANDOFF_CASE_CONTINUATION
+const NEGATIVE = TOCA_HANDOFF_CASE_NEGATIVE
+
+export const TOCA_HANDOFF_CORRESPONDENCE_ROWS: readonly TocaHandoffCorrespondenceRowSpec[] = [
+	{ rowId: "L01", obligation: "transport + conditional settlement of a delivered handoff", cases: [SAME_RUN], scope: "COMPLETE" },
+	{ rowId: "L02", obligation: "eviction conservation and reachability", cases: [], scope: "UNWITNESSED" },
+	{ rowId: "L03", obligation: "identity + idempotent consumption", cases: [NEGATIVE], scope: "COMPLETE" },
+	{ rowId: "L04", obligation: "successor fencing and progress", cases: [], scope: "UNWITNESSED" },
+	{ rowId: "L05", obligation: "exhaustion truthfulness", cases: [], scope: "UNWITNESSED" },
+	{ rowId: "L06", obligation: "bounded autonomous no-progress under explicit premises", cases: [], scope: "UNWITNESSED" },
+	{ rowId: "L07", obligation: "singular reachable eligible publication", cases: [SAME_RUN, CONTINUATION], scope: "COMPLETE" },
+	{ rowId: "L08", obligation: "fail-closed invalid evidence + unrelated obligations conserved", cases: [NEGATIVE], scope: "COMPLETE" },
+	{ rowId: "R01", obligation: "authorized successor settles J; stale predecessor rejected", cases: [], scope: "UNWITNESSED" },
+	{ rowId: "R02", obligation: "foreign obligation K conserved while local J settles", cases: [SAME_RUN], scope: "COMPLETE" },
+	{ rowId: "R03", obligation: "wrong job payload cannot settle the owed job", cases: [NEGATIVE], scope: "COMPLETE" },
+	{ rowId: "R04", obligation: "capacity eviction, re-observation and exactly-one settlement", cases: [], scope: "UNWITNESSED" },
+	{ rowId: "R05", obligation: "bounded autonomy, no budget reset, authorized intervention", cases: [], scope: "UNWITNESSED" },
+	{ rowId: "R06", obligation: "pause retains exhaustion, late fact and intervention", cases: [], scope: "UNWITNESSED" },
+	{ rowId: "R07", obligation: "duplicate impossible, stale rejected, new episode identity", cases: [], scope: "UNWITNESSED" },
+	{ rowId: "D01", obligation: "owned terminal vs running/unknown/unretained, nonzero and cancelled", cases: [], scope: "UNWITNESSED" },
+	{ rowId: "D02", obligation: "registered/not committed vs valid handoff", cases: [SAME_RUN], scope: "COMPLETE" },
+	{
+		rowId: "D03",
+		obligation: "dropped callback (admitted ablation) + C08-C12 negative cases + missing fact/wrong invocation/aborted",
+		cases: [NEGATIVE],
+		scope: "PARTIAL",
+	},
+	{ rowId: "D04", obligation: "same-run and successor authority, stale predecessor stop/fencing", cases: [], scope: "UNWITNESSED" },
+	{ rowId: "D05", obligation: "capacity, duplicates, mixed jobs, eviction/re-observation", cases: [], scope: "UNWITNESSED" },
+	{
+		rowId: "D06",
+		obligation: "sequential status->completion admitted; parallel/batch ordering remaining",
+		cases: [SAME_RUN, CONTINUATION],
+		scope: "PARTIAL",
+	},
+	{ rowId: "D07", obligation: "actual progress vs redundant registration; exhaustion, late fact, budget, final phase", cases: [], scope: "UNWITNESSED" },
+	{ rowId: "D08", obligation: "owner/session/task/epoch/job/invocation, stale/duplicate events, exact affected set", cases: [], scope: "UNWITNESSED" },
+	{ rowId: "D09", obligation: "autonomous re-entry vs authorized intervention/new episode", cases: [], scope: "UNWITNESSED" },
+	{ rowId: "Q03", obligation: "actual held completion, real commit/discharge and one authoritative publication", cases: [SAME_RUN, CONTINUATION, NEGATIVE], scope: "COMPLETE" },
+	{ rowId: "Q04", obligation: "L01-L03 formal + production, callback identity, idempotency, bounded eviction/re-observation", cases: [], scope: "UNWITNESSED" },
+	{ rowId: "Q05", obligation: "L04-L06 formal + production, successor fencing, truthful exhaustion, independent intervention authority", cases: [], scope: "UNWITNESSED" },
+	{ rowId: "Q06", obligation: "L07-L08 formal + production, singular publication and fail-closed invalid evidence", cases: [], scope: "UNWITNESSED" },
+	{ rowId: "Q07", obligation: "actual multi-job/mixed owner and parallel-batch conservation; no foreign discharge or relaunch", cases: [], scope: "UNWITNESSED" },
+	{ rowId: "Q08", obligation: "truthful terminal success/nonzero/cancel/running/unknown/unretained; notify, outstanding, unknown, containment predicates", cases: [], scope: "UNWITNESSED" },
+] as const
+
+/** EXACT ordered required correspondence row identity roster (derived from the roster). */
+export const TOCA_HANDOFF_CORRESPONDENCE_ROW_IDS: readonly string[] = TOCA_HANDOFF_CORRESPONDENCE_ROWS.map(
+	(r) => r.rowId,
+)
+
 export const TOCA_COMMITTED_HANDOFF_TARGET: TocaCommittedHandoffTargetSpec = {
 	targetId: "toca.committed-handoff-settlement",
 	model: TOCA_HANDOFF_MODEL,
@@ -1764,11 +1848,13 @@ export const TOCA_COMMITTED_HANDOFF_TARGET: TocaCommittedHandoffTargetSpec = {
 			gateId: "correspondence",
 			gate: TOCA_HANDOFF_CORRESPONDENCE_GATE,
 			receiptName: "correspondence-receipt.txt",
-			carriesRows: ["L01", "L03", "L04", "L07", "L08", "R01", "R02", "R03", "R04", "D02", "D06", "Q03"],
+			carriesRows: TOCA_HANDOFF_CORRESPONDENCE_ROW_IDS,
 			markers: [
 				"VTK_TOCA_HANDOFF_CORRESPONDENCE=PASS",
 				`MODEL_SHA256=${TOCA_HANDOFF_MODEL_SHA}`,
 				"BRIDGE_EXIT=0",
+				"TYPECHECK_EXIT=0",
+				"WITNESS_IN_PROGRAM=YES",
 				"EVIDENCE_CLASS=REAL_PRODUCTION_SEAM",
 				`GATE=${TOCA_HANDOFF_CORRESPONDENCE_GATE}`,
 			],
