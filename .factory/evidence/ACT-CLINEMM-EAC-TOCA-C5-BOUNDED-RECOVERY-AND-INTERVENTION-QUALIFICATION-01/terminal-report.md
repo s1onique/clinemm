@@ -98,34 +98,52 @@ terminate any assertion above: every arm terminated from a production decision
 
 No production source change was made: the production policy satisfies D05.
 
-## 4. Machine-readable decision block (current)
+## 4. Qualification subject, gates (W5)
+
+Qualification subject: HEAD `c485651f9e54341f41c8116095b592883d078c48` / tree
+`6916c54fb4133fb903fd599dab110869d5657d14` (C5 delta = witness test + receipts only;
+no production source change in C5).
+
+| Gate | Result | Receipt |
+| --- | --- | --- |
+| C5 probes (D05 A–D + D07) | 5/5 PASS, exit 0 | receipt-c5-probes-vitest.log |
+| Incumbent conservation (C2/C3/C4 probes, eac10.w2, ooa01, bjcc03c2, bjcc02, chrj01, eac-toca) | 55/55 PASS, exit 0 | receipt-c5-conservation-vitest.log |
+| Extension typecheck | exit 0 | receipt-c5-typecheck.log |
+| Repository hygiene | PASS exit 0 (18579 tracked paths) | receipt-c5-repo-hygiene.log |
+
+Absent predecessor/C5 obligations stated honestly: K11, D08, corrected D02-C,
+extended D03 containment fields, K12 default host authority, C1 Branch B 26/26
+re-run, hbop01 baseline re-run, C3 necessity ablation. D07 corrected mixed batch
+EXECUTED PASS. No C5 production repair ⇒ no C5 repair ablation.
+
+## 5. Machine-readable decision block
 
 ```
 ACT_ID=ACT-CLINEMM-EAC-TOCA-C5-BOUNDED-RECOVERY-AND-INTERVENTION-QUALIFICATION-01
 ENTRY_HEAD=b5aaed65878527a45645ffc21e5b3a4a1fa21f0a
 ENTRY_TREE=a661dbd2fcfdcec5a8d6e7a6387da132e26e2c75
-QUALIFICATION_SUBJECT_HEAD=NOT_ESTABLISHED
-QUALIFICATION_SUBJECT_TREE=NOT_ESTABLISHED
-FINAL_HEAD=NOT_ESTABLISHED
-FINAL_TREE=NOT_ESTABLISHED
-D05_K10=PASS (arms A-D executed GREEN on subject b2b8b7db5a9ee6b39437dfa5c9fbedf5e06fa829)
+QUALIFICATION_SUBJECT_HEAD=c485651f9e54341f41c8116095b592883d078c48
+QUALIFICATION_SUBJECT_TREE=6916c54fb4133fb903fd599dab110869d5657d14
+FINAL_HEAD=FINAL_PLACEHOLDER
+FINAL_TREE=FINAL_TREE_PLACEHOLDER
+D05_K10=PASS (arms A-D executed GREEN on real BCB consumers; subject c485651f9)
 D05_TERMINATION_AUTHORITY=Elm completion-continuation-control Policy.classifyHeldSetProgress + Policy.decide P2 (FailClosed StalledNoProgress); bound = 1 admitted no-progress continuation per unchanged held-set snapshot per (session,task,epoch) episode
-D05_LEDGER_RECEIPT=TWL d05-k10-bounded-recovery item + receipt-c5-d05-vitest.log
+D05_LEDGER_RECEIPT=TWL d05-k10-bounded-recovery item (attested) + receipt-c5-probes-vitest.log
 K11=NOT_EXECUTED
 D08=NOT_EXECUTED
-D07_MIXED_BATCH=NOT_EXECUTED (prior D07 relabelled SEQUENTIAL_MIXED_ELIGIBILITY_PASS)
+D07_MIXED_BATCH=PASS (single allOutstanding invocation, 128 eligible + U, final set [U])
 D02C_PENDING_HANDOFF=NOT_EXECUTED
 D03_CONTAINMENT_FIELDS=NOT_EXECUTED
 K12_DEFAULT_HOST_AUTHORITY=NOT_EXECUTED
-CONSERVATION=PENDING
-EXACT_SUBJECT_GATES=PENDING
+CONSERVATION=PASS (55/55 incumbent + C2/C3/C4 probes, exit 0)
+EXACT_SUBJECT_GATES=PASS (typecheck exit 0; repository hygiene PASS exit 0)
 PROTECTED_EVIDENCE=VERIFIED (C1-C4 SHA-256SUMS all OK; stashes untouched)
 HISTORICAL_RED_A=NOT_EXECUTED
 HISTORICAL_CAUSALITY=UNESTABLISHED
 FORMAL_COMPOSITION=DEFERRED (not in C5 scope)
 CANONICAL_VTK=DEFERRED (not in C5 scope)
 OPERATOR_DOGFOOD=NOT_AUTHORIZED
-TERMINAL_DISPOSITION=IN_PROGRESS (interim D2 C5_RECOVERY_COMPOSITION_PARTIAL)
+TERMINAL_DISPOSITION=D2 C5_RECOVERY_COMPOSITION_PARTIAL
 PARENT_D1=NOT_CLOSED
-REOPEN_CONDITION=K11, D08, corrected D07/D02-C/D03, K12 and W5 conservation/gates not yet executed
+REOPEN_CONDITION=K11, D08, corrected D02-C/D03, K12 default host authority and remaining predecessor ablations not executed
 ```

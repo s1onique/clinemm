@@ -1,0 +1,4 @@
+# C5 extension typecheck receipt
+# subject_head=c485651f9e54341f41c8116095b592883d078c48
+# command=./node_modules/.bin/tsc --noEmit (apps/vscode)
+C5_TYPECHECK_EXIT=0

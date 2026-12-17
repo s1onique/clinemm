@@ -1,0 +1,63 @@
+# C5 conservation: C2/C3/C4 probes + incumbent recovery suites
+# subject_head=c485651f9e54341f41c8116095b592883d078c48
+(node:78028) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:78057) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78058) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78052) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78062) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78056) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78059) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78054) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78061) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78060) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78055) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/terminal-observation-discharge-c2.probe.test.ts (7 tests) 54ms
+ ✓ src/sdk/__tests__/terminal-disposition-recovery-c4.composition.probe.test.ts (3 tests) 56ms
+stderr | src/sdk/__tests__/completion-observation-authority-convergence01.eac10.w2.test.ts > EAC-10 CONTINUATION-01 / W2 — deferred canonical observation commitment > C02: an uncommitted observation retains the obligation and the fallback
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/terminal-disposition-pressure-c4.probe.test.ts (6 tests) 95ms
+ ✓ src/sdk/__tests__/completion-observation-authority-convergence01.eac10.w2.test.ts (5 tests) 236ms
+ ✓ src/sdk/__tests__/orphaned-observation-authority01.ooa01.test.ts (4 tests) 318ms
+ ✓ src/sdk/__tests__/terminal-observation-settlement-bjcc02.c24-c-bridge.test.ts (8 tests) 359ms
+stderr | src/sdk/__tests__/terminal-observation-isolated-progress.bjcc03c2.c24-c-bridge.test.ts > ACT-CLINEMM-BJCC-03-C2 / W1 — isolated terminal observation progress > W1-A: ONE isolated terminal job settles through the single-job transport and RELEASES completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-observation-isolated-progress.bjcc03c2.c24-c-bridge.test.ts > ACT-CLINEMM-BJCC-03-C2 / W1 — isolated terminal observation progress > W1-B: the same chain with ONE unrelated terminal notification preserves the same progress
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/terminal-observation-isolated-progress.bjcc03c2.c24-c-bridge.test.ts (2 tests) 111ms
+ ✓ src/sdk/__tests__/terminal-observation-evidence-availability-c3.probe.test.ts (6 tests) 686ms
+     ✓ RED-U (forced no-evidence): both stores exhausted yields the EXACT typed observation_unavailable outcome  642ms
+stderr | src/sdk/__tests__/execution-authority-convergence-terminal-observation-continuation-authority.eac-toca.test.ts > ACT-CLINEMM-EAC-TOCA — RED-B: stale stalled verdict vs admitted successor > RED-B-01: a stale stalled verdict must not overwrite an admitted successor's committed streaming phase
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/execution-authority-convergence-terminal-observation-continuation-authority.eac-toca.test.ts > ACT-CLINEMM-EAC-TOCA — RED-B: stale stalled verdict vs admitted successor > RED-B-01: a stale stalled verdict must not overwrite an admitted successor's committed streaming phase
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/execution-authority-convergence-terminal-observation-continuation-authority.eac-toca.test.ts (2 tests) 132ms
+ ✓ src/sdk/__tests__/completion-hold-reclaimed-job-reconciliation01.chrj01.test.ts (12 tests) 549ms
+
+ Test Files  10 passed (10)
+      Tests  55 passed (55)
+   Start at  17:17:40
+   Duration  7.35s (transform 25.44s, setup 32.34s, import 7.16s, tests 2.60s, environment 1ms)
+
+C5_CONSERVATION_EXIT=0
