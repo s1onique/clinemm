@@ -119,6 +119,8 @@ const SCENARIO_RECEIPT_FOREIGN = "SCN_RECEIPT_FOREIGN"
 const SCENARIO_RECEIPT_WRONG_EVIDENCE = "SCN_RECEIPT_WRONG_EVIDENCE"
 const SCENARIO_RECEIPT_DUPLICATE = "SCN_RECEIPT_DUPLICATE"
 const SCENARIO_UNRELATED_DEBT = "SCN_UNRELATED_DEBT_CONSERVED"
+const SCENARIO_RECEIPT_STALE = "SCN_RECEIPT_STALE_RECEIPT"
+const SCENARIO_RECEIPT_EVIDENCE_MISMATCH = "SCN_RECEIPT_EVIDENCE_MISMATCH"
 /** Declared ordered scenario roster + per-scenario declared step roster. */
 const SCENARIO_ROSTER: ReadonlyArray<{ readonly id: string; readonly steps: readonly string[] }> = [
 	{ id: SCENARIO_RECEIPT, steps: ["s0", "s1", "s2", "s3"] },
@@ -127,6 +129,8 @@ const SCENARIO_ROSTER: ReadonlyArray<{ readonly id: string; readonly steps: read
 	{ id: SCENARIO_RECEIPT_WRONG_EVIDENCE, steps: ["s0", "s1", "s2", "s3"] },
 	{ id: SCENARIO_RECEIPT_DUPLICATE, steps: ["s0", "s1", "s2", "s3", "s4"] },
 	{ id: SCENARIO_UNRELATED_DEBT, steps: ["s0", "s1", "s2", "s3"] },
+	{ id: SCENARIO_RECEIPT_STALE, steps: ["s0", "s1", "s2", "s3", "s4"] },
+	{ id: SCENARIO_RECEIPT_EVIDENCE_MISMATCH, steps: ["s0", "s1", "s2", "s3", "s4"] },
 ]
 
 const hexOf = (buf: Buffer | string): string => createHash("sha256").update(buf).digest("hex")
@@ -212,6 +216,16 @@ function modelDriverSource(): string {
 		`  R("${SCENARIO_UNRELATED_DEBT}", "s1", Run(Init(), [Admit(${OWNER_TOKEN}), RegisterObligation(${JOB_TOKEN}, 5), RegisterObligation(${JOB2_TOKEN}, 6)]));`,
 		`  R("${SCENARIO_UNRELATED_DEBT}", "s2", Run(Init(), [Admit(${OWNER_TOKEN}), RegisterObligation(${JOB_TOKEN}, 5), RegisterObligation(${JOB2_TOKEN}, 6), RecordReceipt(${JOB_TOKEN})]));`,
 		`  R("${SCENARIO_UNRELATED_DEBT}", "s3", Run(Init(), [Admit(${OWNER_TOKEN}), RegisterObligation(${JOB_TOKEN}, 5), RegisterObligation(${JOB2_TOKEN}, 6), RecordReceipt(${JOB_TOKEN}), Observe(${OWNER_TOKEN}, ${JOB_TOKEN}, ${JOB_TOKEN})]));`,
+		`  R("${SCENARIO_RECEIPT_STALE}", "s0", Init());`,
+		`  R("${SCENARIO_RECEIPT_STALE}", "s1", Run(Init(), [Admit(${OWNER_TOKEN}), RegisterObligation(${JOB_TOKEN}, 5), RegisterObligation(${JOB2_TOKEN}, 6)]));`,
+		`  R("${SCENARIO_RECEIPT_STALE}", "s2", Run(Init(), [Admit(${OWNER_TOKEN}), RegisterObligation(${JOB_TOKEN}, 5), RegisterObligation(${JOB2_TOKEN}, 6), RecordReceipt(${JOB_TOKEN})]));`,
+		`  R("${SCENARIO_RECEIPT_STALE}", "s3", Run(Init(), [Admit(${OWNER_TOKEN}), RegisterObligation(${JOB_TOKEN}, 5), RegisterObligation(${JOB2_TOKEN}, 6), RecordReceipt(${JOB_TOKEN}), Observe(${OWNER_TOKEN}, ${JOB2_TOKEN}, ${JOB2_TOKEN})]));`,
+		`  R("${SCENARIO_RECEIPT_STALE}", "s4", Run(Init(), [Admit(${OWNER_TOKEN}), RegisterObligation(${JOB_TOKEN}, 5), RegisterObligation(${JOB2_TOKEN}, 6), RecordReceipt(${JOB_TOKEN}), Observe(${OWNER_TOKEN}, ${JOB2_TOKEN}, ${JOB2_TOKEN}), Observe(${OWNER_TOKEN}, ${JOB_TOKEN}, ${JOB_TOKEN})]));`,
+		`  R("${SCENARIO_RECEIPT_EVIDENCE_MISMATCH}", "s0", Init());`,
+		`  R("${SCENARIO_RECEIPT_EVIDENCE_MISMATCH}", "s1", Run(Init(), [Admit(${OWNER_TOKEN}), RegisterObligation(${JOB_TOKEN}, 5), RegisterObligation(${JOB2_TOKEN}, 6)]));`,
+		`  R("${SCENARIO_RECEIPT_EVIDENCE_MISMATCH}", "s2", Run(Init(), [Admit(${OWNER_TOKEN}), RegisterObligation(${JOB_TOKEN}, 5), RegisterObligation(${JOB2_TOKEN}, 6), RecordReceipt(${JOB2_TOKEN})]));`,
+		`  R("${SCENARIO_RECEIPT_EVIDENCE_MISMATCH}", "s3", Run(Init(), [Admit(${OWNER_TOKEN}), RegisterObligation(${JOB_TOKEN}, 5), RegisterObligation(${JOB2_TOKEN}, 6), RecordReceipt(${JOB2_TOKEN}), Observe(${OWNER_TOKEN}, ${JOB_TOKEN}, ${JOB2_TOKEN})]));`,
+		`  R("${SCENARIO_RECEIPT_EVIDENCE_MISMATCH}", "s4", Run(Init(), [Admit(${OWNER_TOKEN}), RegisterObligation(${JOB_TOKEN}, 5), RegisterObligation(${JOB2_TOKEN}, 6), RecordReceipt(${JOB2_TOKEN}), Observe(${OWNER_TOKEN}, ${JOB_TOKEN}, ${JOB2_TOKEN}), Observe(${OWNER_TOKEN}, ${JOB2_TOKEN}, ${JOB2_TOKEN})]));`,
 	]
 	return [
 		`include "vtk_toca.terminal-authority.dfy"`,
@@ -878,6 +892,93 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C3 W0 — corrected paired actual-production/m
 					return { rows, resultClass: decision.kind }
 				},
 			},
+			{
+				// C04 stale receipt: a receipt owned by another job (10) is NOT
+				// transferable evidence for target 11 → not_present; the target's
+				// own receipt settles 10 once and the unrelated debt 11 is conserved.
+				id: SCENARIO_RECEIPT_STALE,
+				run: async () => {
+					const rows: SemanticRow[] = []
+					snap(rows, "s0", 0, twoJobs)
+					expect(
+						fixture.notify.recordNonNotifyTerminalObservation({
+							jobId: JOB_ID,
+							sessionId: SESSION_ID,
+							taskId: TASK_ID,
+						}).kind,
+					).toBe("recorded")
+					expect(
+						fixture.notify.recordNonNotifyTerminalObservation({
+							jobId: JOB2_ID,
+							sessionId: SESSION_ID,
+							taskId: TASK_ID,
+						}).kind,
+					).toBe("recorded")
+					snap(rows, "s1", 0, twoJobs)
+					expect(committed(JOB_ID).kind).toBe("recorded")
+					snap(rows, "s2", 0, twoJobs)
+					const stale = fixture.notify.consumeTerminalReceipt({
+						jobId: JOB2_ID,
+						sessionId: SESSION_ID,
+						taskId: TASK_ID,
+					})
+					expect(stale.kind).toBe("not_present")
+					snap(rows, "s3", 0, twoJobs)
+					const own = fixture.notify.consumeTerminalReceipt({
+						jobId: JOB_ID,
+						sessionId: SESSION_ID,
+						taskId: TASK_ID,
+					})
+					expect(own.kind).toBe("resolved")
+					snap(rows, "s4", 1, twoJobs)
+					return { rows, resultClass: `${stale.kind}/${own.kind}` }
+				},
+			},
+			{
+				// C04 evidence/target mismatch mapping (CORRECT): the production
+				// consume is keyed strictly by the TARGET job (10); evidence held by
+				// another job (11) is structurally unrepresentable as evidence for
+				// target 10 → the target-10 query answers not_present (model
+				// Observe(1,10,11) is a no-op), and job 11 then settles on its own
+				// receipt once.
+				id: SCENARIO_RECEIPT_EVIDENCE_MISMATCH,
+				run: async () => {
+					const rows: SemanticRow[] = []
+					snap(rows, "s0", 0, twoJobs)
+					expect(
+						fixture.notify.recordNonNotifyTerminalObservation({
+							jobId: JOB_ID,
+							sessionId: SESSION_ID,
+							taskId: TASK_ID,
+						}).kind,
+					).toBe("recorded")
+					expect(
+						fixture.notify.recordNonNotifyTerminalObservation({
+							jobId: JOB2_ID,
+							sessionId: SESSION_ID,
+							taskId: TASK_ID,
+						}).kind,
+					).toBe("recorded")
+					snap(rows, "s1", 0, twoJobs)
+					expect(committed(JOB2_ID).kind).toBe("recorded")
+					snap(rows, "s2", 0, twoJobs)
+					const mismatch = fixture.notify.consumeTerminalReceipt({
+						jobId: JOB_ID,
+						sessionId: SESSION_ID,
+						taskId: TASK_ID,
+					})
+					expect(mismatch.kind).toBe("not_present")
+					snap(rows, "s3", 0, twoJobs)
+					const own = fixture.notify.consumeTerminalReceipt({
+						jobId: JOB2_ID,
+						sessionId: SESSION_ID,
+						taskId: TASK_ID,
+					})
+					expect(own.kind).toBe("resolved")
+					snap(rows, "s4", 1, twoJobs)
+					return { rows, resultClass: `${mismatch.kind}/${own.kind}` }
+				},
+			},
 		]
 		const modelById = new Map(modelBlocks.map((b) => [b.scenario, b]))
 		let emissions = 0
@@ -900,7 +1001,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C3 W0 — corrected paired actual-production/m
 			)
 			emissions += 1
 		}
-		expect(emissions).toBe(4)
+		expect(emissions).toBe(6)
 	}, 120_000)
 
 	// -------------------------------------------------------------------

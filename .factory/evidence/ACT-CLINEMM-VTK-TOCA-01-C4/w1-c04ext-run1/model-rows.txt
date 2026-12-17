@@ -1,0 +1,14 @@
+SCN_RECEIPT_STALE_RECEIPT
+  s0|held=|settlements=0|deferrals=0|receipts=0
+  s1|held=10,11|settlements=0|deferrals=0|receipts=0
+  s2|held=10,11|settlements=0|deferrals=0|receipts=1
+  s3|held=10,11|settlements=0|deferrals=0|receipts=1
+  s4|held=11|settlements=1|deferrals=0|receipts=0
+  prod==model: True resultClass=not_present/resolved
+SCN_RECEIPT_EVIDENCE_MISMATCH
+  s0|held=|settlements=0|deferrals=0|receipts=0
+  s1|held=10,11|settlements=0|deferrals=0|receipts=0
+  s2|held=10,11|settlements=0|deferrals=0|receipts=1
+  s3|held=10,11|settlements=0|deferrals=0|receipts=1
+  s4|held=10|settlements=1|deferrals=0|receipts=0
+  prod==model: True resultClass=not_present/resolved

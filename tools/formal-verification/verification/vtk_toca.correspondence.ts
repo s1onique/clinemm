@@ -54,6 +54,8 @@ const SCENARIOS = [
 	"SCN_RECEIPT_WRONG_EVIDENCE",
 	"SCN_RECEIPT_DUPLICATE",
 	"SCN_UNRELATED_DEBT_CONSERVED",
+	"SCN_RECEIPT_STALE_RECEIPT",
+	"SCN_RECEIPT_EVIDENCE_MISMATCH",
 ] as const
 /** Declared per-scenario ordered step roster. */
 const SCENARIO_STEPS: Record<string, readonly string[]> = {
@@ -63,6 +65,8 @@ const SCENARIO_STEPS: Record<string, readonly string[]> = {
 	SCN_RECEIPT_WRONG_EVIDENCE: ["s0", "s1", "s2", "s3"],
 	SCN_RECEIPT_DUPLICATE: ["s0", "s1", "s2", "s3", "s4"],
 	SCN_UNRELATED_DEBT_CONSERVED: ["s0", "s1", "s2", "s3"],
+	SCN_RECEIPT_STALE_RECEIPT: ["s0", "s1", "s2", "s3", "s4"],
+	SCN_RECEIPT_EVIDENCE_MISMATCH: ["s0", "s1", "s2", "s3", "s4"],
 }
 /** Declared per-scenario identity map: only these held tokens are known IDs. */
 const SCENARIO_TOKENS: Record<string, ReadonlySet<number>> = {
@@ -72,6 +76,8 @@ const SCENARIO_TOKENS: Record<string, ReadonlySet<number>> = {
 	SCN_RECEIPT_WRONG_EVIDENCE: new Set([10]),
 	SCN_RECEIPT_DUPLICATE: new Set([10]),
 	SCN_UNRELATED_DEBT_CONSERVED: new Set([10, 11]),
+	SCN_RECEIPT_STALE_RECEIPT: new Set([10, 11]),
+	SCN_RECEIPT_EVIDENCE_MISMATCH: new Set([10, 11]),
 }
 const EXPECTED_CONTROLS = [
 	"WRONG_JOB_DOES_NOT_SETTLE",

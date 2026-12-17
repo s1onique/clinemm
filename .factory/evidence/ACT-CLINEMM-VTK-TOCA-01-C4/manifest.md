@@ -81,6 +81,31 @@ Disposition: **D2 (partial)**. New evidence root:
   `s0..s13|holds=..|auth=..|commits=..`.
 - `w1-c09commit-run1/result.json` — the witness's own JSON result
   (`model==prod`, `bridgeSha256`, `modelSha256`, per-step evidence).
+- `w1-c04ext-run1/c2bridge.log` — raw vitest output of the C04 extension batch
+  (W11) on the corrected C2/C3 bridge: the two NEW scenarios
+  `SCN_RECEIPT_STALE_RECEIPT` and `SCN_RECEIPT_EVIDENCE_MISMATCH` added to the
+  existing C3 receipt-boundary test (EXIT=0, `Tests 4 passed (4)`,
+  `TOCA_C3_BRIDGE_META` reports 8 scenarios / 35 steps, model==prod exact for
+  every row, 7/7 controls DETECTED).
+- `w1-c04ext-run1/model-rows.txt` — the raw model rows for the two new
+  scenarios:
+  - `SCN_RECEIPT_STALE_RECEIPT`: job 11's stale receipt does NOT settle job 10
+    (`s2` → `s3` unchanged `held=10,11 … receipts=1`); job 10's own receipt
+    settles it once (`s4 held=11 settlements=1`).
+  - `SCN_RECEIPT_EVIDENCE_MISMATCH`: evidence held for job 11 is NOT
+    transferable to target job 10 (structural exclusion: production
+    `consumeTerminalReceipt` is keyed strictly by the TARGET jobId; a query on
+    target 10 answers `not_present`; model `Observe(1,10,11)` is the
+    mismatched-evidence no-op) — `s2` → `s3` unchanged; job 11 then settles on
+    its own receipt once (`s4 held=10 settlements=1`).
+- `w1-c04ext-gate1/correspondence-receipt.txt` — the correspondence gate's own
+  receipt for the extended 8-scenario/35-step roster:
+  `VTK_TOCA_CORRESPONDENCE=PASS`, `SCENARIO_COUNT=8`, `SCENARIO_IDS=…`,
+  `STEP_COUNT=35`, `EXACT_ORDERED_EQUALITY=EXACT`, `VITEST_EXIT=0`,
+  `TESTS_PASSED=4`, `GATE_CONTROLS_DETECTED=8/8`, `BRIDGE_SHA256=fcd21760…`,
+  `GATE_SHA256=75fb9486…`, `MODEL_SHA256=fab72cc5…`.
+- `w1-c04ext-gate1/correspondence.log` — the gate's raw per-scenario
+  comparison log (all 8 scenarios, model rows vs prod rows, all controls).
 - `SHA-256SUMS` — SHA-256 of the above files (manifest included; SHA-256SUMS
   itself is the sum list and excluded by construction).
 

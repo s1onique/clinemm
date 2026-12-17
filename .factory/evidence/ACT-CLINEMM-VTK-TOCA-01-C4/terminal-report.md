@@ -379,6 +379,39 @@ New bridge:
   and excluded from the base compile in `apps/vscode/tsconfig.json` for the same
   deep-`PendingPromptsController` import reason as the C01/C03 bridges.
 
+## W11 — C04 receipt-boundary extension: stale receipt + evidence/target mismatch mapping (EXECUTED, GREEN)
+
+Extends the C3 corrected paired bridge
+`apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c2.bridge.test.ts` (and
+the correspondence gate roster in
+`tools/formal-verification/verification/vtk_toca.correspondence.ts`) with two
+NEW scenarios; the existing six scenarios are conserved byte-for-byte.
+
+- `SCN_RECEIPT_STALE_RECEIPT` (5 steps): two held obligations (10, 11); a
+  receipt retained for job 10 is a STALE receipt for target job 11 →
+  `consumeTerminalReceipt({jobId: JOB2_ID})` answers `not_present` (no
+  settlement, no mutation); the target's own receipt still settles job 10 once
+  and the unrelated debt 11 is conserved.
+  Rows: `s0 held=… ; s1 10,11 ; s2 10,11 receipts=1 ; s3 10,11 receipts=1 ;
+  s4 held=11 settlements=1` — model == production EXACT.
+- `SCN_RECEIPT_EVIDENCE_MISMATCH` (5 steps): EVIDENCE/TARGET MISMATCH mapping
+  (the C3 P1 correction). Evidence held for job 11 is NOT transferable to
+  target job 10 — production `consumeTerminalReceipt` is keyed strictly by the
+  TARGET `jobId`, so a target-10 query answers `not_present` (the prediction
+  is structurally unrepresentable at this seam and the production structural
+  exclusion is demonstrated); the model `Observe(1,10,11)` is the exact
+  mismatched-evidence no-op. Job 11 then settles on its own receipt once.
+  Rows: `s0 held=… ; s1 10,11 ; s2 10,11 receipts=1 ; s3 10,11 receipts=1 ;
+  s4 held=10 settlements=1` — model == production EXACT.
+- The C3 `SCN_RECEIPT_WRONG_EVIDENCE` (wrong-target negative, `Observe(1,10,11)`
+  vs a consume query on a different job) is PRESERVED unchanged.
+- Correspondence gate extended to the exact roster of 8 scenarios / 35 steps
+  (`SCENARIO_COUNT=8`, `STEP_COUNT=35`, `TESTS_PASSED=4`, `GATE_CONTROLS_DETECTED=8/8`,
+  `VITEST_EXIT=0`, `VTK_TOCA_CORRESPONDENCE=PASS`).
+- Evidence: `w1-c04ext-run1/c2bridge.log` (EXIT=0; `Tests 4 passed (4)`),
+  `w1-c04ext-run1/model-rows.txt`, `w1-c04ext-gate1/correspondence-receipt.txt`,
+  `w1-c04ext-gate1/correspondence.log`.
+
 ## Mandatory gates on committed subject `5bc14ea76`
 
 | Gate | Command | Result |
@@ -409,8 +442,8 @@ were invoked with that directory prepended. No repo script was changed for this.
 | C09 | **Executed (GREEN)** — W3 actual Elm hold reasons (simultaneous jobs/prompts, no-hold positive) + W10 authorization-to-commit change and no duplicate effective completion at the real coordinator commit seam — see W3/W10 above. |
 | C06 | **Executed (GREEN)** — W6 observation-capacity pressure/reservations — see W6 above. |
 | C10 | **Executed (GREEN)** — W7 composed multi-obligation/generation/scope trace — see W7 above. |
-| C04 | **Conserved from C3 (historical)** — stale receipt and correct evidence/target mismatch mapping NOT added. |
-| C05 | **Conserved from C3 (historical)** — bounded eviction scenario NOT extended. |
+| C04 | **Executed (GREEN) — W11 extension**: C3 receipt/foreign/duplicate/unrelated-debt tests conserved; stale receipt (`SCN_RECEIPT_STALE_RECEIPT`) and correct evidence/target mismatch mapping (`SCN_RECEIPT_EVIDENCE_MISMATCH`) added, 8 scenarios / 35 steps, gate PASS. |
+| C05 | **Conserved from C3 (historical)** — snapshot path (SCN_SNAPSHOT_PATH) preserved in the 8-scenario gate roster; bounded-eviction extension not separately added. |
 | C07 | **Executed (GREEN)** — W5 containment reconciliation — see W5 above. |
 | C11 | **Executed (GREEN)** — W8 canonical ownership resolver — see W8 above. |
 | C12 | **Executed (GREEN)** — W9 no autonomous evidence restoration producer — see W9 above. |
