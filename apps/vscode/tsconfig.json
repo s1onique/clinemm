@@ -657,6 +657,14 @@
 		// pending-prompt-service`), whose source tree lives outside this
 		// project's `rootDir` → TS6059 in the base compile. Same exclusion as
 		// the D08 probe and the C01 witness above.
-		"src/sdk/__tests__/vtk-toca-correspondence.c4.c03.intervention-publication.bridge.test.ts"
+		"src/sdk/__tests__/vtk-toca-correspondence.c4.c03.intervention-publication.bridge.test.ts",
+		// ACT-CLINEMM-VTK-TOCA-01-C4 C09 REMAINDER: the commit-authorization
+		// paired witness reuses the same D08 coordinator harness and the same
+		// deep-relative import of the REAL `PendingPromptsController`
+		// (`../../../../../sdk/packages/core/src/runtime/turn-queue/
+		// pending-prompt-service`), whose source tree lives outside this
+		// project's `rootDir` → TS6059 in the base compile. Same exclusion as
+		// the D08 probe, the C01 witness and the C03 witness above.
+		"src/sdk/__tests__/vtk-toca-correspondence.c4.c09.commit-authorization.bridge.test.ts"
 	]
 }

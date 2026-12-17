@@ -30,6 +30,7 @@ export default {
 			"src/sdk/__tests__/vtk-toca-correspondence.c4.c01.generation-fence.bridge.test.ts",
 			"src/sdk/__tests__/vtk-toca-correspondence.c4.c03.intervention-publication.bridge.test.ts",
 			"src/sdk/__tests__/vtk-toca-correspondence.c4.c09.elm-hold-reasons.bridge.test.ts",
+			"src/sdk/__tests__/vtk-toca-correspondence.c4.c09.commit-authorization.bridge.test.ts",
 			"src/sdk/__tests__/vtk-toca-correspondence.c4.c08.recovery-allowance.bridge.test.ts",
 			"src/sdk/__tests__/vtk-toca-correspondence.c4.c07.containment-reconciliation.bridge.test.ts",
 			"src/sdk/__tests__/vtk-toca-correspondence.c4.c06.observation-pressure.bridge.test.ts",

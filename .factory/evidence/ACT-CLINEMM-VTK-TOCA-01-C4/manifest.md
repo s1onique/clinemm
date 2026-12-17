@@ -67,6 +67,20 @@ Disposition: **D2 (partial)**. New evidence root:
   settlement).
 - `w1-c12-run1/model-rows.txt` — the 9 raw model-driver rows
   `s0..s8|held=..|receipts=..|secondary=..|disp=..|sett=..`.
+- `w1-c09commit-run1/c09commit.log` — raw vitest output of the C09 remainder
+  authorization-to-commit paired witness (EXIT=0, `Tests 1 passed (1)`,
+  identical `SCN_C09_COMMIT_AUTHORIZATION` model/prod rows: real Elm
+  `authorize`/hold decision + real D08 `SdkSessionEventCoordinator`
+  turn-complete commit seam: authorize → hold appears → commit attempt REFUSED
+  (no completed phase write) → hold discharged → commit once (writer
+  `session-event-turn-complete-completed`) → replay produces NO second effective
+  completion → second owner scope enters (`active_run` hold) → authorize →
+  commit once → replay refused; effective completions conserved = 2 across
+  scopes).
+- `w1-c09commit-run1/model-rows.txt` — the 14 raw model-driver rows
+  `s0..s13|holds=..|auth=..|commits=..`.
+- `w1-c09commit-run1/result.json` — the witness's own JSON result
+  (`model==prod`, `bridgeSha256`, `modelSha256`, per-step evidence).
 - `SHA-256SUMS` — SHA-256 of the above files (manifest included; SHA-256SUMS
   itself is the sum list and excluded by construction).
 

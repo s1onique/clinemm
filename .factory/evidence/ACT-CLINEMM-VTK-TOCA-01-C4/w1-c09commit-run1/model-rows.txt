@@ -1,0 +1,14 @@
+s0|holds=0|auth=1|commits=0
+s1|holds=1|auth=0|commits=0
+s2|holds=0|auth=1|commits=0
+s3|holds=0|auth=1|commits=0
+s4|holds=2|auth=0|commits=0
+s5|holds=2|auth=0|commits=0
+s6|holds=0|auth=1|commits=0
+s7|holds=0|auth=1|commits=1
+s8|holds=0|auth=1|commits=1
+s9|holds=1|auth=0|commits=1
+s10|holds=0|auth=1|commits=1
+s11|holds=0|auth=1|commits=1
+s12|holds=0|auth=1|commits=2
+s13|holds=0|auth=1|commits=2

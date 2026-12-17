@@ -330,6 +330,55 @@ New bridge:
 - Evidence: `w1-c12-run1/c12.log` (EXIT=0; `Tests 1 passed (1)`) and
   `w1-c12-run1/model-rows.txt`.
 
+## W10 — C09 remainder: authorization-to-commit change and no duplicate effective completion (EXECUTED, GREEN)
+
+New bridge:
+`apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c09.commit-authorization.bridge.test.ts`
+
+- Drives the REAL D08 `SdkSessionEventCoordinator.handleSessionEvent`
+  turn-complete commit seam (the `agent_event` `done` handling →
+  `checkElmCompletionAuthority("session-event-turn-complete-completed")` →
+  `setTurnPhase("completed", …, "session-event-turn-complete-completed")`
+  + `promoteCompletionAuthorityMarker`) together with the REAL Elm completion
+  authority (`getElmAuthorityCompletionDecision` driven by the real kernel via
+  `enqueueElmAuthorityRecord`/`flushElmAuthorityForSession`), the real
+  `TurnStateTracker` / `MessageTranslatorState` / phase-write sink.
+  Row: `step|holds=<n>|auth=<0|1>|commits=<n>`.
+- `SCN_C09_COMMIT_AUTHORIZATION` (14 steps), model == prod EXACT:
+  `0/1/0, 1/0/0, 0/1/0, 0/1/0, 2/0/0, 2/0/0, 0/1/0, 0/1/1, 0/1/1, 1/0/1,
+  0/1/1, 0/1/1, 0/1/2, 0/1/2` (`holds/auth/commits`).
+  - s0: `task_started` only → real Elm decision `authorize`, no commit.
+  - s1: `run_turn_started` → real Elm hold `active_run` (holds=1), not authorized.
+  - s2: `agent_turn_done` → holds cleared → authorized.
+  - s3: Authorize(1) — the real Elm decision is `authorize`.
+  - s4: `terminal_committed` → holds = `unconsumed_terminal_observation` +
+    `running_background_job` (2).
+  - s5: commit attempt WHILE HELD → **refused** (Elm decision hold; NO completed
+    phase write at all).
+  - s6: `notify_consume_enter` → holds cleared, authorized.
+  - s7: commit attempt → **one effective completion** (writer
+    `session-event-turn-complete-completed`).
+  - s8: replay of the same-scope `done` → the sink re-writes `completed`
+    (idempotent second write) but produces **no second effective completion**.
+  - s9/s10: SECOND OWNER SCOPE (a second real D08 harness with a fresh phase
+    state; model scope = (owner, gen), production owner = session) enters via
+    `task_started` + `run_turn_started` → `active_run` hold; then
+    `agent_turn_done` clears it.
+  - s11: authorize. s12: commit → effective completions observed = 2.
+  - s13: replay → still 2 effective completions.
+- Declared abstraction gap (in the bridge header): the model Commit is
+  once-per-scope (`completedScopes`); the production phase-write sink is not
+  keyed by scope, so a same-scope replay re-writes `completed` (state-idempotent).
+  "No duplicate EFFECTIVE completion" is therefore measured at the production
+  effective transition (non-`completed` → `completed`), an identity with the
+  model `commits` counter; the redundant write is recorded in the evidence
+  `completedWriters` field.
+- Evidence: `w1-c09commit-run1/c09commit.log` (EXIT=0; `Tests 1 passed (1)`),
+  `w1-c09commit-run1/model-rows.txt`, `w1-c09commit-run1/result.json`.
+- Also wired into `apps/vscode/vitest.config.toca-correspondence.ts` (include)
+  and excluded from the base compile in `apps/vscode/tsconfig.json` for the same
+  deep-`PendingPromptsController` import reason as the C01/C03 bridges.
+
 ## Mandatory gates on committed subject `5bc14ea76`
 
 | Gate | Command | Result |
@@ -357,7 +406,7 @@ were invoked with that directory prepended. No repo script was changed for this.
 | C02 | **Executed (GREEN)** via W4 (C08/C02 recovery-allowance witness: actual 2/4 bounds, exhaustion, continuation vs independent run) — see W4 above. |
 | C03 | **Executed (GREEN)** — W2 canonical intervention identity/dedupe at the publication boundary — see W2 above. |
 | C08 | **Executed (GREEN)** — W4 genuine progress after exhaustion renews only the episode — see W4 above. |
-| C09 | **PARTIAL** — W3 executed the actual Elm hold reasons (simultaneous jobs/prompts, no-hold positive) with `getElmAuthorityCompletionDecision`; the authorization-to-commit change and no-duplicate-effective-completion remainder is **NOT executed**. |
+| C09 | **Executed (GREEN)** — W3 actual Elm hold reasons (simultaneous jobs/prompts, no-hold positive) + W10 authorization-to-commit change and no duplicate effective completion at the real coordinator commit seam — see W3/W10 above. |
 | C06 | **Executed (GREEN)** — W6 observation-capacity pressure/reservations — see W6 above. |
 | C10 | **Executed (GREEN)** — W7 composed multi-obligation/generation/scope trace — see W7 above. |
 | C04 | **Conserved from C3 (historical)** — stale receipt and correct evidence/target mismatch mapping NOT added. |
@@ -399,12 +448,7 @@ The work is genuinely incomplete. Executed and committed on this subject line:
 C01, C03, C08/C02, C09 (hold reasons — PARTIAL), C06, C07, C10, C11, C12 (see
 W1–W9). Still missing:
 
-1. C09 remainder — authorization-to-commit change and no-duplicate-effective-
-   completion at the real coordinator commit seam (requires driving the
-   `SdkSessionEventCoordinator` turn-complete commit path with the Elm
-   decision); plus the recorded `pending_prompt_removed` kernel-decoder seam gap
-   in the limitations register.
-2. C04/C05 extensions (stale receipt, correct evidence/target mismatch mapping;
+1. C04/C05 extensions (stale receipt, correct evidence/target mismatch mapping;
    snapshot path, bounded eviction, correlated handoff).
 3. C13 repair ablation in a disposable checkout; C14 replay (D08/K11/F03/K12/
    D02-C/D03/D05/K10) with explicit including-config typecheck.
