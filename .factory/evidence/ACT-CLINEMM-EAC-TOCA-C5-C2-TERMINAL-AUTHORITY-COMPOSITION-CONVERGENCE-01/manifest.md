@@ -10,6 +10,8 @@ Evidence root: `.factory/evidence/ACT-CLINEMM-EAC-TOCA-C5-C2-TERMINAL-AUTHORITY-
 - QUALIFICATION_SUBJECT_HEAD: `448ee6f2eb9ab08f75b41d4be51de1c501afe5d8`
 - QUALIFICATION_SUBJECT_TREE: `420a0e71a8f79bed203e46f204e52c582dd29713`
 - Protected stashes (preserved, untouched): `cb839fdfc7e47df720c924c98b9ec6a744b0226d`, `7e501263a5a52a1793458e4d273ab29f9622461d`
+- Evidence-only closure commit (no source/test/config delta vs `448ee6f2`): FINAL_HEAD `8d9a94826887b9172451f39765a67c2e6e229386` / FINAL_TREE `9513a8ed7abe5868fb48dd12222edd3a04798771`
+- Documented identity update commit: evidence-only delta (this manifest + `SHA-256SUMS`) on top of `8d9a94826887b9172451f39765a67c2e6e229386`
 
 ## Files
 
