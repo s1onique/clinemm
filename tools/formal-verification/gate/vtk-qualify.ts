@@ -26,6 +26,8 @@ import { createHash } from "node:crypto"
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import {
+	COMPOSITION,
+	COMPOSITION_CHALLENGES,
 	CONSERVATION_DRIVER,
 	CORRESPONDENCE,
 	DOMAIN_DRIVER,
@@ -1761,6 +1763,145 @@ export function assertCampaignSettled(campaign: CampaignEntry[], expectedIds: re
 }
 
 
+// ------------------------------------------- [12c] COMPOSITION PROOF (VTK-07-C1)
+
+/**
+ * ACT-CLINEMM-VTK-07-C1-COMPOSITION-CLOSURE-01 — THE TARGET-SPECIFIC COMPOSITION
+ * PROOF.
+ *
+ * It CONSUMES the two already-verified generated models of THIS run (VTK-04 host
+ * execution policy and VTK-07 multi-target aggregation) and appends the committed
+ * target-specific lemma file. It never re-implements either authority and never
+ * reads a committed `.dfy` artifact: the inputs are the regenerated models.
+ *
+ * FAIL CLOSED. A missing member model, a drifted shared declaration, a missing
+ * lemma or declaration, an unclean audit and an unverified lemma are each a
+ * HARD FAILURE at the `COMPOSITION` boundary.
+ */
+export interface CompositionSummary {
+	readonly modelSha256: string
+	readonly sharedDeclaration: string
+	readonly lemmas: Record<string, number>
+	readonly theorems: Record<string, string[]>
+	readonly verified: number
+}
+
+/**
+ * Assemble the composed Dafny text. The SINGLE shared declaration
+ * (`datatype EditTargetClassification`) must be IDENTICAL in every member model;
+ * the duplicate is elided for the composed text. A drift is refused here, BEFORE
+ * any theorem is attempted.
+ */
+export function assembleComposition(
+	members: ReadonlyArray<{ readonly id: string; readonly text: string }>,
+	spec: { readonly sharedDeclarationPattern: string },
+	lemmaText: string,
+): { readonly text: string; readonly sharedDeclaration: string } {
+	if (members.length < 2) {
+		throw new GateFailure("COMPOSITION", "COMPOSITION GROUP INCOMPLETE: fewer than two member models")
+	}
+	const re = new RegExp(spec.sharedDeclarationPattern, "m")
+	const declarations = members.map((m) => {
+		const found = m.text.match(re)
+		if (!found) {
+			throw new GateFailure("COMPOSITION", `SHARED DECLARATION ABSENT from member '${m.id}': ${spec.sharedDeclarationPattern}`)
+		}
+		return found[0]
+	})
+	const shared = declarations[0]!
+	for (const [i, decl] of declarations.entries()) {
+		if (decl !== shared) {
+			throw new GateFailure(
+				"COMPOSITION",
+				`SHARED DECLARATION DRIFT between '${members[0]!.id}' and '${members[i]!.id}': '${shared}' vs '${decl}'`,
+			)
+		}
+	}
+	const parts = members.map((m, i) => {
+		// LITERAL string removal (a RegExp would read the `|` alternatives of the
+		// datatype declaration as alternation and silently leave the duplicate in).
+		const text = i === 0 ? m.text : m.text.split(`${shared}\n`).join("")
+		return text.replace(/\s+$/, "")
+	})
+	const composed = `${parts.join("\n\n")}\n\n${lemmaText}`
+	return { text: composed, sharedDeclaration: shared }
+}
+
+/** The composed model must carry the two VERIFIED authorities and every theorem lemma. */
+export function assertCompositionDeclarations(text: string): void {
+	for (const decl of COMPOSITION.requiredDeclarations) {
+		const present =
+			new RegExp(`^(?:function|lemma|method) ${decl}\\(`, "m").test(text) ||
+			new RegExp(`^datatype ${decl}\\b`, "m").test(text)
+		if (!present) {
+			throw new GateFailure("COMPOSITION", `REQUIRED DECLARATION '${decl}' absent from the composed model`)
+		}
+	}
+	for (const { theorem, lemma } of COMPOSITION.theorems) {
+		if (!new RegExp(`^lemma ${lemma}\\(`, "m").test(text)) {
+			throw new GateFailure("COMPOSITION", `REQUIRED THEOREM LEMMA '${lemma}' (${theorem}) absent from the composed model`)
+		}
+	}
+}
+
+export function checkComposition(work: string, models: Record<string, ModelHandle>): CompositionSummary {
+	const spec = COMPOSITION
+	const members: Array<{ id: string; text: string }> = []
+	for (const id of spec.members) {
+		const handle = models[id]
+		if (!handle) {
+			throw new GateFailure("COMPOSITION", `MISSING MEMBER MODEL '${id}': the composition cannot be qualified without it`)
+		}
+		members.push({ id, text: read(handle.modelPath) })
+	}
+	const lemmaPath = join(ROOT, spec.lemmasFile)
+	if (!existsSync(lemmaPath)) {
+		throw new GateFailure("COMPOSITION", `MISSING_COMPOSITION_EVIDENCE: lemma file absent: ${spec.lemmasFile}`)
+	}
+	const lemmaText = read(lemmaPath)
+	const assembled = assembleComposition(members, spec, lemmaText)
+	assertCompositionDeclarations(assembled.text)
+	const dir = join(work, "composition")
+	mkdirSync(dir, { recursive: true })
+	const composedPath = join(dir, "composed.dfy")
+	writeFileSync(composedPath, assembled.text, "utf8")
+	const modelSha256 = sha256(assembled.text)
+	// AUDIT the composed closure: no assume/axiom/extern may enter the proof.
+	const audit = classifyAudit(run(["dafny", "audit", composedPath], ROOT))
+	if (audit.kind === "audit_failed") {
+		throw new GateFailure("COMPOSITION", `COMPOSED AUDIT DID NOT COMPLETE: ${audit.detail}`)
+	}
+	if (audit.kind === "audit_findings") {
+		throw new GateFailure("COMPOSITION", `COMPOSED CLOSURE carries ${audit.findings} unapproved finding(s): ${audit.detail}`)
+	}
+	const whole = run(["dafny", "verify", composedPath], ROOT)
+	const outcome = classifyVerification(whole, assembled.text)
+	assertVerificationAccepted(outcome)
+	// EVERY theorem lemma verified ON ITS OWN, so no lemma can ride on a helper.
+	const lemmas: Record<string, number> = {}
+	for (const { lemma } of spec.theorems) {
+		const one = run(["dafny", "verify", composedPath, `--filter-symbol=${lemma}.`], ROOT)
+		const p = classifyVerification(one, assembled.text)
+		if (p.kind !== "verified") {
+			throw new GateFailure(
+				"COMPOSITION",
+				`COMPOSITION LEMMA '${lemma}' was NOT verified (${p.kind}${"detail" in p ? `: ${p.detail}` : ""})`,
+			)
+		}
+		lemmas[lemma] = p.verified
+	}
+	const theorems: Record<string, string[]> = {}
+	for (const { theorem, lemma } of spec.theorems) {
+		;(theorems[theorem] ??= []).push(lemma)
+	}
+	const verified = outcome.kind === "verified" ? outcome.verified : 0
+	pass(
+		"12.composition",
+		`composed model verified (${verified} verified, 0 errors, 0 timeouts); shared type '${assembled.sharedDeclaration}' conserved; ${spec.theorems.length} theorem lemmas verified individually (${Object.keys(theorems).join(", ")})`,
+	)
+	return { modelSha256, sharedDeclaration: assembled.sharedDeclaration, lemmas, theorems, verified }
+}
+
 // ------------------------------------------- [13] INTEGRITY CHALLENGES (W1.5)
 
 interface ChallengeResult {
@@ -1977,6 +2118,85 @@ export function runIntegrityChallenges(work: string, base: { overlay: OverlaySpe
 	return out
 }
 
+/**
+ * ACT-CLINEMM-VTK-07-C1 — the COMPOSITION negative controls.
+ *
+ * Each is submitted to the SAME composition validators the ordinary run uses.
+ * Missing / incomplete composition evidence and shared-declaration drift must be
+ * refused at the `COMPOSITION` boundary, so a positive standalone aggregation
+ * proof (or VTK-04 proof) cannot substitute for composition evidence.
+ */
+export function runCompositionChallenges(
+	work: string,
+	models: Record<string, ModelHandle>,
+): ChallengeResult[] {
+	const out: ChallengeResult[] = []
+
+	// Missing VTK-07 member evidence — a disposable subject with that model absent.
+	out.push(
+		expectRejection("MISSING_COMPOSITION_EVIDENCE", "COMPOSITION", () => {
+			const omitted: Record<string, ModelHandle> = { ...models }
+			delete omitted["vtk07.multi-target-authorization"]
+			checkComposition(work, omitted)
+		}),
+	)
+
+	// Shared sibling classification union DRIFT, executable aggregation body unchanged.
+	out.push(
+		expectRejection("SHARED_DECLARATION_DRIFT", "COMPOSITION", () => {
+			const v07 = models["vtk07.multi-target-authorization"]!
+			const v04 = models["vtk04.editor-auto-approval"]!
+			const drifted = read(v07.modelPath).replace(
+				"datatype EditTargetClassification = inside | outside | unavailable",
+				"datatype EditTargetClassification = inside | outside | unavailable | unknown",
+			)
+			if (drifted === read(v07.modelPath)) throw new Error("control could not drift the shared declaration")
+			assembleComposition(
+				[
+					{ id: "vtk04.editor-auto-approval", text: read(v04.modelPath) },
+					{ id: "vtk07.multi-target-authorization", text: drifted },
+				],
+				COMPOSITION,
+				read(join(ROOT, COMPOSITION.lemmasFile)),
+			)
+		}),
+	)
+
+	// A theorem lemma omitted from the composition evidence.
+	out.push(
+		expectRejection("COMPOSITION_LEMMA_OMITTED", "COMPOSITION", () => {
+			const v04 = read(models["vtk04.editor-auto-approval"]!.modelPath)
+			const v07 = read(models["vtk07.multi-target-authorization"]!.modelPath)
+			const lemmas = read(join(ROOT, COMPOSITION.lemmasFile))
+			const omitted = lemmas.replace("lemma T12_composed_decision_exact(", "lemma renamed_composed_decision_exact(")
+			if (omitted === lemmas) throw new Error("control could not omit the theorem lemma")
+			const assembled = assembleComposition(
+				[
+					{ id: "vtk04.editor-auto-approval", text: v04 },
+					{ id: "vtk07.multi-target-authorization", text: v07 },
+				],
+				COMPOSITION,
+				omitted,
+			)
+			assertCompositionDeclarations(assembled.text)
+		}),
+	)
+
+	const executed = new Set(out.map((c) => c.id))
+	const declared = COMPOSITION_CHALLENGES.map((c) => c.id)
+	const missingDeclared = declared.filter((id) => !executed.has(id))
+	if (missingDeclared.length > 0) {
+		throw new GateFailure(
+			"COMPOSITION",
+			`DECLARED COMPOSITION CHALLENGE FAMILIES NOT EXECUTED: ${missingDeclared.join(", ")}`,
+		)
+	}
+	for (const r of out) {
+		console.log(`  ${r.rejected ? "PASS" : "FAIL"}  CHALLENGE ${r.id} -> ${r.boundary} (${r.detail.slice(0, 150)})`)
+	}
+	return out
+}
+
 function tempModel(work: string, name: string, text: string): string {
 	const dir = join(work, name)
 	mkdirSync(dir, { recursive: true })
@@ -2116,6 +2336,9 @@ function main(): number {
 		// part of qualification, never an optional extra, so no PASS receipt can be
 		// composed while it has not settled.
 		executables["correspondence"] = checkFormalCorrespondence(work)
+		// ACT-CLINEMM-VTK-07-C1 — the target-specific composition proof over the
+		// REGENERATED member models. It is part of qualification in BOTH modes.
+		executables["composition"] = checkComposition(work, models)
 	} catch (error) {
 		return fail("EXECUTABLE_QUALIFICATION", error, work)
 	}
@@ -2157,6 +2380,10 @@ function main(): number {
 			overlay: challengeOverlay,
 			model: models[challengeOverlay.id]!,
 		})
+		// ACT-CLINEMM-VTK-07-C1 — the composition negative controls over the
+		// REGENERATED member models of this run.
+		const compositionChallenges = runCompositionChallenges(work, models)
+		challenges.push(...compositionChallenges)
 		// C2 W1.3 — the EXECUTED integrity set must EQUAL the DECLARED set, with
 		// no duplicate and no unexpected family.
 		const declaredIds = INTEGRITY_CHALLENGES.map((c) => c.id)

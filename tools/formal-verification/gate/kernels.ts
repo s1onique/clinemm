@@ -358,6 +358,87 @@ export const CORRESPONDENCE: CorrespondenceSpec = {
 /** Executable PRODUCTION-ADAPTER normalization mutation campaign (W7). */
 export const NORMALIZATION_DRIVER = "tools/formal-verification/verification/vtk03.normalization-mutants.ts"
 
+/**
+ * ACT-CLINEMM-VTK-07-C1-COMPOSITION-CLOSURE-01 — THE TARGET-SPECIFIC COMPOSITION
+ * PROOF, as DATA.
+ *
+ * WHY IT IS NOT AN `OVERLAYS` ENTRY. An overlay is the LemmaScript annotation of
+ * ONE translated production declaration; the gate regenerates that model and
+ * verifies it. The composition proof is a different thing: it CONSUMES the two
+ * already-verified generated models (the VTK-04 host execution-policy decision
+ * and the VTK-07 multi-target aggregation reduction) and appends SHORT PROOF
+ * LEMMAS the theorems T05–T09, T11, T12 are about. Registering it as an overlay
+ * would mean inventing a third translated implementation, which the ACT
+ * explicitly forbids.
+ *
+ * THE EXPLICIT SHARED-TYPE MAPPING. Both generated models declare
+ * `datatype EditTargetClassification` with the SAME alternatives. The assembly
+ * requires the two declarations to be BYTE-IDENTICAL and elides the duplicate
+ * for the composed model, so a drift in either sibling declaration is refused
+ * before any theorem is attempted.
+ *
+ * SOURCE IDENTITY. The member models are the REGENERATED models of this run
+ * (`models[memberId]`), never a committed `.dfy` artifact.
+ */
+export interface CompositionSpec {
+	/** Stable identity used in receipts. */
+	readonly id: string
+	/** Member overlays (by id) whose regenerated models are composed. */
+	readonly members: readonly string[]
+	/** The single shared Dafny declaration that must be byte-identical in both members. */
+	readonly sharedDeclarationPattern: string
+	/** Repository-relative committed lemma file appended to the composed model. */
+	readonly lemmasFile: string
+	/**
+	 * theorem ID -> the named lemmas that discharge it. EVERY lemma is verified
+	 * ON ITS OWN with `--filter-symbol=<lemma>.`, so no lemma can ride on an
+	 * unrelated helper and every expected theorem must have a verified lemma.
+	 */
+	readonly theorems: ReadonlyArray<{ readonly theorem: string; readonly lemma: string }>
+	/**
+	 * The target declarations the composed model must carry: the two VERIFIED
+	 * authorities and the composed decision. A composition over a copied or
+	 * independently implemented authority is refused because the declarations
+	 * are the two mechanically generated ones.
+	 */
+	readonly requiredDeclarations: readonly string[]
+}
+
+export const COMPOSITION: CompositionSpec = {
+	id: "vtk07.composition",
+	members: ["vtk04.editor-auto-approval", "vtk07.multi-target-authorization"],
+	sharedDeclarationPattern: "^datatype EditTargetClassification = .*$",
+	lemmasFile: "tools/formal-verification/verification/vtk07.composition-lemmas.dfy",
+	theorems: [
+		{ theorem: "T05", lemma: "T05_join_associative" },
+		{ theorem: "T05", lemma: "T05_join_commutative" },
+		{ theorem: "T05", lemma: "T05_join_idempotent" },
+		{ theorem: "T06", lemma: "T06_concat_nonempty" },
+		{ theorem: "T06", lemma: "T06_concat_empty_left" },
+		{ theorem: "T06", lemma: "T06_concat_empty_right" },
+		{ theorem: "T07", lemma: "T07_multiset_equal" },
+		{ theorem: "T08", lemma: "T08_insert_existing" },
+		{ theorem: "T08", lemma: "T08_repeat_sequence" },
+		{ theorem: "T09", lemma: "T09_append_nonempty" },
+		{ theorem: "T09", lemma: "T09_replace_greater" },
+		{ theorem: "T11", lemma: "T11_empty_or_unavailable_asks" },
+		{ theorem: "T12", lemma: "T12_composed_decision_exact" },
+	],
+	requiredDeclarations: ["aggregateClassifications", "evaluateEditAutoApproval", "ComposedDecision"],
+}
+
+/**
+ * ACT-CLINEMM-VTK-07-C1 — the composition NEGATIVE controls. Each is submitted to
+ * the SAME composition validators the ordinary run uses and must be rejected at
+ * the named boundary, so missing or drifted composition evidence can never pass
+ * because the standalone aggregation and VTK-04 proofs still verify.
+ */
+export const COMPOSITION_CHALLENGES: ReadonlyArray<IntegrityChallengeSpec> = [
+	{ id: "MISSING_COMPOSITION_EVIDENCE", boundary: "COMPOSITION" },
+	{ id: "SHARED_DECLARATION_DRIFT", boundary: "COMPOSITION" },
+	{ id: "COMPOSITION_LEMMA_OMITTED", boundary: "COMPOSITION" },
+]
+
 export const OVERLAYS: ReadonlyArray<OverlaySpec> = [
 	{
 		id: "vtk02.renewal-budget",
