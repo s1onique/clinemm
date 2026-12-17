@@ -139,6 +139,33 @@ New bridge:
 - Gates on the working tree: check-types EXIT=0 (0 TS6059),
   repository-hygiene EXIT=0 (18787 tracked paths).
 
+## W4 — C08/C02 recovery allowance 2/4 (EXECUTED, GREEN)
+
+New bridge:
+`apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c08.recovery-allowance.bridge.test.ts`
+
+- Drives the REAL production execution-stagnation authority (`@cline/shared`:
+  `foldExecutionRound`, `decideExecutionStagnation`,
+  `applyExecutionStagnationDecision`) with the REAL production policy
+  (`PRODUCTION_EXECUTION_STAGNATION_POLICY`: threshold 5, episode 2, total 4).
+  Row: `step|episode=<n>|total=<n>` from the ACTUAL returned accounting
+  (`instructionsInjected` / `runInstructionsInjected`).
+- `SCN_C08_RECOVERY_ALLOWANCE` (12 steps), model == prod EXACT:
+  `0/0, 0/0, 0/0, 1/1, 2/2, 2/2, 2/2, 0/2, 1/3, 2/4, 0/4, 0/4`.
+  - s3/s4 = inject charges episode then 2/2 (episode bound).
+  - s5 = episode allowance exhausted → `allowance_exhausted`, unchanged (2/2).
+  - s6 = stale/unchanged/presentation-only rounds do NOT renew (still 2/2,
+    decision `allowance_exhausted`).
+  - s7 = GENUINE progress (edited round) resolves the episode (episode → 0)
+    while CONSERVING the run ceiling (total stays 2).
+  - s9 = total reaches 4; s10 genuine progress → 0/4; s11 the ABSOLUTE ceiling
+    blocks injection → `allowance_exhausted` (0/4).
+- Declared mapping of model events to production microsteps is in the file
+  header (Admit = active run context; StagnationDetected = streak reaches the
+  production threshold; RecoveryInstruction = decide+apply when inject;
+  Observe = genuine productive round resolving the episode).
+- Evidence: `w1-c08-run1/c08.log` (EXIT=0; `Tests 1 passed (1)`).
+
 ## Mandatory gates on committed subject `5bc14ea76`
 
 | Gate | Command | Result |

@@ -22,6 +22,11 @@ Disposition: **D2 (partial)**. New evidence root:
 - `w1-c09-run1/c01-c03-after-elm-kernel-path-fix.log` — re-run of the C01/C03
   bridges after the kernel-path fix (EXIT=0, `Tests 3 passed (3)`, rows
   unchanged; Elm authority now genuinely loaded).
+- `w1-c08-run1/c08.log` — raw vitest output of the C08/C02 recovery-allowance
+  paired witness (EXIT=0, `Tests 1 passed (1)`, identical `TOCA_C4_C08_RESULT`
+  model/prod rows for `SCN_C08_RECOVERY_ALLOWANCE`: 2/4 bounds, episode
+  exhaustion, non-qualifying rounds do not renew, genuine progress renews the
+  episode only while conserving the run ceiling).
 - `SHA-256SUMS` — SHA-256 of the above files (manifest included; SHA-256SUMS
   itself is the sum list and excluded by construction).
 
