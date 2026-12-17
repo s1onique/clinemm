@@ -1354,3 +1354,157 @@ export const VTK_RID_TARGET: RidTargetSpec = {
 		"CP09_OBSERVER_ATTEMPT_IDENTITY",
 	],
 }
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-VTK-TOCA-01-C4 — VTK-TOCA TARGET REGISTRATION (terminal authority
+// composition). VTK-TOCA is not an `lsc`-translated TypeScript overlay: its
+// verified artifact is a hand-written Dafny model (byte-conserved, 130
+// verified) whose executable correspondence to the REAL production terminal-
+// authority seams is established by three EXTERNAL gates, each of which owns
+// its own fresh, invocation-owned receipt. The incumbent gate registers the
+// target here so the selector can resolve it, binds the exact model / harness /
+// bridge identities, and requires the FRESH executed receipts of the external
+// gates (fail-closed when absent, partial, stale or identity-mismatched).
+// ---------------------------------------------------------------------------
+
+export interface TocaExternalGateSpec {
+	readonly gateId: "formal-verify" | "mutation-campaign" | "correspondence"
+	readonly gate: string
+	readonly receiptName: string
+	/** EXACT `KEY=VALUE` lines that must be present, parsed as exact key/value. */
+	readonly markers: readonly string[]
+	/** Exact keys that must NEVER appear in a PASS receipt. */
+	readonly forbiddenKeys?: readonly string[]
+}
+
+export interface TocaTargetSpec {
+	readonly targetId: string
+	readonly model: string
+	readonly modelSha256: string
+	readonly harness: string
+	readonly harnessSha256: string
+	readonly expectedVerified: number
+	readonly expectedRows: number
+	readonly forbidTokens: readonly string[]
+	readonly externalGates: readonly TocaExternalGateSpec[]
+	readonly mutationIds: readonly string[]
+	readonly mutationRunner: string
+	readonly bridge: string
+	readonly bridgeConfig: string
+	readonly bindingFiles: readonly string[]
+	readonly scenarioIds: readonly string[]
+	readonly stepCount: number
+	readonly controlsDetected: string
+	readonly gateControlsDetected: string
+	readonly expectedTestsPassed: number
+}
+
+// The frozen VTK-TOCA identities. Declared ONCE so the markers below and the
+// target record cannot drift apart.
+const VTK_TOCA_TARGET_MODEL_SHA = "fab72cc5eeb1a21fac1c310cc5d62ed06370f54867cedf1597bce9787896cc1f"
+const VTK_TOCA_TARGET_HARNESS_SHA = "0619be4c3f4249ea202f9f81164f0758e42366e8a8ca1fac9884402d710b12ad"
+const VTK_TOCA_TARGET_VERIFIED = 130
+const VTK_TOCA_TARGET_ROWS = 35
+/** The EXACT ordered VTK-TOCA correspondence scenario roster. */
+export const VTK_TOCA_SCENARIO_IDS: readonly string[] = [
+	"SCN_RECEIPT_PATH",
+	"SCN_SNAPSHOT_PATH",
+	"SCN_RECEIPT_FOREIGN",
+	"SCN_RECEIPT_WRONG_EVIDENCE",
+	"SCN_RECEIPT_DUPLICATE",
+	"SCN_UNRELATED_DEBT_CONSERVED",
+	"SCN_RECEIPT_STALE_RECEIPT",
+	"SCN_RECEIPT_EVIDENCE_MISMATCH",
+]
+const VTK_TOCA_STEP_COUNT = 35
+
+export const VTK_TOCA_TARGET: TocaTargetSpec = {
+	targetId: "vtk-toca-terminal-authority",
+	model: "tools/formal-verification/verification/vtk_toca.terminal-authority.dfy",
+	modelSha256: VTK_TOCA_TARGET_MODEL_SHA,
+	harness: "tools/formal-verification/verification/vtk_toca.execution-harness.dfy",
+	harnessSha256: VTK_TOCA_TARGET_HARNESS_SHA,
+	expectedVerified: VTK_TOCA_TARGET_VERIFIED,
+	expectedRows: VTK_TOCA_TARGET_ROWS,
+	forbidTokens: ["assume", "axiom", "{:verify false}", "{:axiom}", "decreases *"],
+	externalGates: [
+		{
+			gateId: "formal-verify",
+			gate: "tools/formal-verification/verification/vtk_toca.formal-verify.ts",
+			receiptName: "formal-verify-receipt.txt",
+			markers: [
+				"VTK_TOCA_FORMAL_VERIFY=PASS",
+				"ERRORS=0",
+				"TIMEOUTS=0",
+				"AUDIT_FINDINGS=0",
+				"NO_BYPASS_STATIC_SCAN=CLEAN",
+				"HARNESS_EXPECTED_EQUALITY=EXACT",
+				"SEMANTIC_PAIR_SENSITIVITY=ALL_DIFFER",
+				"DAFNY_VERSION=4.11.0",
+				`MODEL_SHA256=${VTK_TOCA_TARGET_MODEL_SHA}`,
+				`HARNESS_SHA256=${VTK_TOCA_TARGET_HARNESS_SHA}`,
+				`VERIFIED=${VTK_TOCA_TARGET_VERIFIED}`,
+				`EXECUTED_ROWS=${VTK_TOCA_TARGET_ROWS}`,
+				"GATE=tools/formal-verification/verification/vtk_toca.formal-verify.ts",
+			],
+			forbiddenKeys: ["FAILURE"],
+		},
+		{
+			gateId: "mutation-campaign",
+			gate: "tools/formal-verification/verification/vtk_toca.mutants.ts",
+			receiptName: "mutants-receipt.txt",
+			markers: [
+				"VTK_TOCA_MUTANTS=PASS",
+				"MODEL_MUTANTS_KILLED=10/10",
+				"M11_PROJECTION_COMPARATOR=DETECTED",
+				"M12_NON_VACUITY=DETECTED",
+				"M13_STALE_MISMATCHED_RECEIPT=REJECTED",
+				`MODEL_SHA256=${VTK_TOCA_TARGET_MODEL_SHA}`,
+			],
+			forbiddenKeys: ["FAILURE"],
+		},
+		{
+			gateId: "correspondence",
+			gate: "tools/formal-verification/verification/vtk_toca.correspondence.ts",
+			receiptName: "correspondence-receipt.txt",
+			markers: [
+				"VTK_TOCA_CORRESPONDENCE=PASS",
+				`MODEL_SHA256=${VTK_TOCA_TARGET_MODEL_SHA}`,
+				`SCENARIO_COUNT=${VTK_TOCA_SCENARIO_IDS.length}`,
+				`SCENARIO_IDS=${VTK_TOCA_SCENARIO_IDS.join(",")}`,
+				`STEP_COUNT=${VTK_TOCA_STEP_COUNT}`,
+				"EXACT_ORDERED_EQUALITY=EXACT",
+				`SCENARIOS_VERIFIED=${VTK_TOCA_SCENARIO_IDS.length}`,
+				"CONTROLS_DETECTED=7/7",
+				"GATE_CONTROLS_DETECTED=8/8",
+				"VITEST_EXIT=0",
+				"TESTS_PASSED=4",
+				"EVIDENCE_CLASS=REAL_PRODUCTION_SEAM",
+				"GATE=tools/formal-verification/verification/vtk_toca.correspondence.ts",
+			],
+			forbiddenKeys: ["FAILURE"],
+		},
+	],
+	mutationIds: ["M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "M09", "M10", "M11", "M12", "M13"],
+	mutationRunner: "tools/formal-verification/verification/vtk_toca.mutants.ts",
+	bridge: "apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c2.bridge.test.ts",
+	bridgeConfig: "apps/vscode/vitest.config.toca-correspondence.ts",
+	bindingFiles: [
+		"tools/formal-verification/verification/vtk_toca.terminal-authority.dfy",
+		"tools/formal-verification/verification/vtk_toca.execution-harness.dfy",
+		"tools/formal-verification/verification/vtk_toca.comparator.ts",
+		"tools/formal-verification/verification/vtk_toca.evidence-out.ts",
+		"tools/formal-verification/verification/vtk_toca.formal-verify.ts",
+		"tools/formal-verification/verification/vtk_toca.mutants.ts",
+		"tools/formal-verification/verification/vtk_toca.correspondence.ts",
+		"apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c2.bridge.test.ts",
+		"apps/vscode/vitest.config.toca-correspondence.ts",
+		"tools/formal-verification/gate/vtk-qualify.ts",
+		"tools/formal-verification/gate/kernels.ts",
+	],
+	scenarioIds: VTK_TOCA_SCENARIO_IDS,
+	stepCount: VTK_TOCA_STEP_COUNT,
+	controlsDetected: "7/7",
+	gateControlsDetected: "8/8",
+	expectedTestsPassed: 4,
+}

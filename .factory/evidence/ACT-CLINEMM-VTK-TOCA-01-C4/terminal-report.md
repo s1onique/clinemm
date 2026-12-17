@@ -427,6 +427,33 @@ NEW scenarios; the existing six scenarios are conserved byte-for-byte.
   `M13_STALE_MISMATCHED_RECEIPT=REJECTED`, `BASELINE_ROWS=35`,
   `BASELINE_DISTINCT_SEMANTIC=30`.
 
+## W13 — Canonical TOCA registration in kernels.ts + vtk-qualify.ts dispatch (EXECUTED)
+
+- `tools/formal-verification/gate/kernels.ts`: adds `VTK_TOCA_TARGET` (target id
+  `vtk-toca-terminal-authority`) exactly once, plus `TocaTargetSpec`,
+  `TocaExternalGateSpec`, `VTK_TOCA_SCENARIO_IDS` (8-scenario roster) and the
+  frozen model sha `fab72cc5…`, harness sha `0619be4c…`, `expectedVerified=130`,
+  `expectedRows=35`, 13 mutation ids, and three external gates with EXACT
+  `KEY=VALUE` marker rosters (formal-verify / mutation-campaign / correspondence)
+  and `forbiddenKeys: ["FAILURE"]`.
+- `tools/formal-verification/gate/vtk-qualify.ts`: imports the registered target
+  and dispatches `--target vtk-toca-terminal-authority` to `tocaMain()` (fresh
+  `dafny verify` at the pinned 120s budget, `dafny audit`, no-bypass static scan,
+  mutation-roster check, then FRESH execution of the three external gates into
+  the invocation-owned run dir with `TOCA_EVIDENCE_OUT`, strict receipt
+  validation, and before/after bound-identity snapshot). Unscoped default run
+  includes `toca_target` exactly once (`tocaScopeSelection`); a scoped kernel
+  selection keeps incumbent semantics and does not claim it. RID and the other
+  targets are unchanged.
+- `tools/formal-verification/gate/vtk-qualify.test.ts`: adds the TOCA regression
+  block (positive exact receipts, PASS_EXTRA spoof, wrong model sha, FAILURE
+  key, wrong gate path, partial mutation kill count, missing/reordered scenario
+  roster, duplicate/malformed receipt lines; executeTocaExternalGate nonzero
+  exit / signal / spawn failure / missing receipt; tocaScopeSelection). Gate
+  suite result: `41 pass / 0 fail` (140 expect calls).
+- Gates on the W13 working tree: `check-types` EXIT=0;
+  `verify:repository-hygiene` PASS 18819 tracked paths, EXIT=0.
+
 ## Mandatory gates on committed subject `5bc14ea76`
 
 | Gate | Command | Result |

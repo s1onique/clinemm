@@ -44,10 +44,14 @@ import {
 	syntheticRidGateReceipt,
 	validateRidCorrespondenceRoster,
 	validateRidGateReceipt,
+	executeTocaExternalGate,
+	tocaScopeSelection,
+	validateTocaGateReceipt,
 	type CampaignEntry,
 	type CompositionScopeSelection,
 	type ModelHandle,
 	type RidGateRunner,
+	type TocaGateRunner,
 } from "./vtk-qualify"
 import {
 	budgetCaseKeys,
@@ -62,6 +66,7 @@ import {
 	OVERLAYS,
 	PRODUCTION_AUTHORITY,
 	VTK_RID_TARGET,
+	VTK_TOCA_TARGET,
 	type OverlaySpec,
 } from "./kernels"
 
@@ -670,6 +675,154 @@ describe("VTK-RID-C3 — fresh execution authority, strict receipts and selector
 				validateRidGateReceipt(mutationGate, target, goodMut.replace("MUTATION_ARM_COUNT=9/9", "MUTATION_ARM_COUNT=8/9")),
 			),
 		).toBe("RID_EXTERNAL_GATE_RECEIPT")
+	})
+})
+
+describe("VTK-TOCA-C4 — registered target, strict receipts and fresh gate execution", () => {
+	const target = VTK_TOCA_TARGET
+	const formalGate = target.externalGates.find((g) => g.gateId === "formal-verify")!
+	const mutationGate = target.externalGates.find((g) => g.gateId === "mutation-campaign")!
+	const corrGate = target.externalGates.find((g) => g.gateId === "correspondence")!
+
+	const tocaFormalReceipt = (): string =>
+		[
+			"VTK_TOCA_FORMAL_VERIFY=PASS",
+			`MODEL_SHA256=${target.modelSha256}`,
+			`HARNESS_SHA256=${target.harnessSha256}`,
+			`VERIFIED=${target.expectedVerified}`,
+			`EXECUTED_ROWS=${target.expectedRows}`,
+			"ERRORS=0",
+			"TIMEOUTS=0",
+			"AUDIT_FINDINGS=0",
+			"NO_BYPASS_STATIC_SCAN=CLEAN",
+			"HARNESS_EXPECTED_EQUALITY=EXACT",
+			"SEMANTIC_PAIR_SENSITIVITY=ALL_DIFFER",
+			"DAFNY_VERSION=4.11.0",
+			`GATE=${formalGate.gate}`,
+		].join("\n")
+	const tocaMutationReceipt = (): string =>
+		[
+			"VTK_TOCA_MUTANTS=PASS",
+			`MODEL_SHA256=${target.modelSha256}`,
+			"MODEL_MUTANTS_KILLED=10/10",
+			"M11_PROJECTION_COMPARATOR=DETECTED",
+			"M12_NON_VACUITY=DETECTED",
+			"M13_STALE_MISMATCHED_RECEIPT=REJECTED",
+		].join("\n")
+	const tocaCorrReceipt = (): string =>
+		[
+			"VTK_TOCA_CORRESPONDENCE=PASS",
+			`MODEL_SHA256=${target.modelSha256}`,
+			`SCENARIO_COUNT=${target.scenarioIds.length}`,
+			`SCENARIO_IDS=${target.scenarioIds.join(",")}`,
+			`STEP_COUNT=${target.stepCount}`,
+			"EXACT_ORDERED_EQUALITY=EXACT",
+			`SCENARIOS_VERIFIED=${target.scenarioIds.length}`,
+			"CONTROLS_DETECTED=7/7",
+			"GATE_CONTROLS_DETECTED=8/8",
+			"VITEST_EXIT=0",
+			"TESTS_PASSED=4",
+			"EVIDENCE_CLASS=REAL_PRODUCTION_SEAM",
+			`GATE=${corrGate.gate}`,
+		].join("\n")
+
+	it("VTK_TOCA_TARGET is registered exactly once with the frozen model/harness identity and 8-scenario roster", () => {
+		expect(target.targetId).toBe("vtk-toca-terminal-authority")
+		expect(target.modelSha256).toMatch(/^[0-9a-f]{64}$/)
+		expect(target.harnessSha256).toMatch(/^[0-9a-f]{64}$/)
+		expect(target.scenarioIds.length).toBe(8)
+		expect(target.stepCount).toBe(35)
+		expect(target.mutationIds.length).toBe(13)
+		expect(target.externalGates.map((g) => g.gateId)).toEqual(["formal-verify", "mutation-campaign", "correspondence"])
+	})
+
+	it("validateTocaGateReceipt admits the exact receipts and rejects spoof/corruption arms", () => {
+		expect(validateTocaGateReceipt(formalGate, target, tocaFormalReceipt())).toMatch(/^[0-9a-f]{64}$/)
+		expect(validateTocaGateReceipt(mutationGate, target, tocaMutationReceipt())).toMatch(/^[0-9a-f]{64}$/)
+		expect(validateTocaGateReceipt(corrGate, target, tocaCorrReceipt())).toMatch(/^[0-9a-f]{64}$/)
+		expect(
+			boundaryOf(() =>
+				validateTocaGateReceipt(
+					formalGate,
+					target,
+					tocaFormalReceipt().replace("VTK_TOCA_FORMAL_VERIFY=PASS", "VTK_TOCA_FORMAL_VERIFY=PASS_EXTRA"),
+				),
+			),
+		).toBe("TOCA_EXTERNAL_GATE_RECEIPT")
+		// Wrong model sha.
+		expect(
+			boundaryOf(() => validateTocaGateReceipt(formalGate, target, tocaFormalReceipt().replace(target.modelSha256, "0".repeat(64)))),
+		).toBe("TOCA_EXTERNAL_GATE_RECEIPT")
+		// Forbidden FAILURE key present.
+		expect(boundaryOf(() => validateTocaGateReceipt(formalGate, target, `${tocaFormalReceipt()}\nFAILURE=x`))).toBe(
+			"TOCA_EXTERNAL_GATE_RECEIPT",
+		)
+		// Wrong gate path.
+		expect(
+			boundaryOf(() => validateTocaGateReceipt(formalGate, target, tocaFormalReceipt().replace(formalGate.gate, "other.ts"))),
+		).toBe("TOCA_EXTERNAL_GATE_RECEIPT")
+		// Mutation campaign partial: killed fewer than 10/10.
+		expect(
+			boundaryOf(() =>
+				validateTocaGateReceipt(
+					mutationGate,
+					target,
+					tocaMutationReceipt().replace("MODEL_MUTANTS_KILLED=10/10", "MODEL_MUTANTS_KILLED=9/10"),
+				),
+			),
+		).toBe("TOCA_EXTERNAL_GATE_RECEIPT")
+		// Correspondence roster: a missing scenario id is refused.
+		expect(
+			boundaryOf(() =>
+				validateTocaGateReceipt(
+					corrGate,
+					target,
+					tocaCorrReceipt().replace(
+						`SCENARIO_IDS=${target.scenarioIds.join(",")}`,
+						`SCENARIO_IDS=${target.scenarioIds.slice(0, 7).join(",")}`,
+					),
+				),
+			),
+		).toBe("TOCA_EXTERNAL_GATE_RECEIPT")
+		// Duplicate key / malformed line.
+		expect(boundaryOf(() => validateTocaGateReceipt(formalGate, target, `${tocaFormalReceipt()}\nERRORS=0`))).toBe(
+			"TOCA_EXTERNAL_GATE_RECEIPT",
+		)
+		expect(boundaryOf(() => validateTocaGateReceipt(formalGate, target, tocaFormalReceipt().replace("ERRORS=0", "not-a-line")))).toBe(
+			"TOCA_EXTERNAL_GATE_RECEIPT",
+		)
+	})
+
+	it("executeTocaExternalGate FAILS on nonzero exit, signal, spawn failure and missing receipt", () => {
+		const mkDir = (): string => mkdtempSync(join(tmpdir(), "vtk-toca-test-"))
+		const passLooking: TocaGateRunner = (g, dir) => {
+			writeFileSync(join(dir, g.receiptName), tocaFormalReceipt(), "utf8")
+			return { status: 2, signal: null, spawnFailed: false, out: "VTK_TOCA_FORMAL_VERIFY=PASS" }
+		}
+		expect(boundaryOf(() => executeTocaExternalGate(target, formalGate, mkDir(), passLooking))).toBe("TOCA_EXTERNAL_GATE_EXECUTION")
+		const signalled: TocaGateRunner = (g, dir) => {
+			writeFileSync(join(dir, g.receiptName), tocaFormalReceipt(), "utf8")
+			return { status: null, signal: "SIGKILL", spawnFailed: false, out: "VTK_TOCA_FORMAL_VERIFY=PASS" }
+		}
+		expect(boundaryOf(() => executeTocaExternalGate(target, formalGate, mkDir(), signalled))).toBe("TOCA_EXTERNAL_GATE_EXECUTION")
+		const spawnFailed: TocaGateRunner = () => ({ status: null, signal: null, spawnFailed: true, out: "" })
+		expect(boundaryOf(() => executeTocaExternalGate(target, formalGate, mkDir(), spawnFailed))).toBe("TOCA_EXTERNAL_GATE_EXECUTION")
+		const silent: TocaGateRunner = () => ({ status: 0, signal: null, spawnFailed: false, out: "ok" })
+		expect(boundaryOf(() => executeTocaExternalGate(target, formalGate, mkDir(), silent))).toBe("TOCA_EXTERNAL_GATE_RECEIPT")
+		// A correct fresh receipt is ACCEPTED and binds a fresh stdout log in the invocation-owned dir.
+		const dir = mkDir()
+		const writeRunner: TocaGateRunner = (g, d) => {
+			writeFileSync(join(d, g.receiptName), tocaFormalReceipt(), "utf8")
+			return { status: 0, signal: null, spawnFailed: false, out: "controlled" }
+		}
+		const executed = executeTocaExternalGate(target, formalGate, dir, writeRunner)
+		expect(executed.receiptSha256).toMatch(/^[0-9a-f]{64}$/)
+		expect(readFileSync(executed.stdoutPath, "utf8")).toBe("controlled")
+	})
+
+	it("tocaScopeSelection includes TOCA in the unscoped default and excludes it under a scoped kernel", () => {
+		expect(tocaScopeSelection(null).run).toBe(true)
+		expect(tocaScopeSelection("vtk04.editor-auto-approval").run).toBe(false)
 	})
 })
 

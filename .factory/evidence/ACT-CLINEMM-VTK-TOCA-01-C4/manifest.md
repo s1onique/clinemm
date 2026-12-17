@@ -124,6 +124,11 @@ Disposition: **D2 (partial)**. New evidence root:
 - `w12-mutants-run1/mutants.log` — the campaign's raw per-mutant log (each
   M01–M10 shows exit=4 proof_failed with a diagnostic inside the expected
   lemma and the expected scenario row discriminated).
+- `w13-adoption-gate1/check-types.log` — `cd apps/vscode && bun run check-types`
+  on the W13 subject: `EXIT=0`.
+- `w13-adoption-gate1/repository-hygiene.log` — `bun run verify:repository-hygiene`
+  on the W13 subject: `PASS: 18819 tracked paths, 0 ephemeral root fixtures`,
+  `EXIT=0`.
 - `SHA-256SUMS` — SHA-256 of the above files (manifest included; SHA-256SUMS
   itself is the sum list and excluded by construction).
 

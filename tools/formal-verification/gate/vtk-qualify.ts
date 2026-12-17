@@ -49,7 +49,11 @@ import {
 	type KernelSpec,
 	type OverlaySpec,
 	VTK_RID_TARGET,
+	VTK_TOCA_TARGET,
+	VTK_TOCA_SCENARIO_IDS,
 	type RidExternalGateSpec,
+	type TocaExternalGateSpec,
+	type TocaTargetSpec,
 	type RidSeamSpec,
 	type RidTargetSpec,
 } from "./kernels"
@@ -3965,6 +3969,295 @@ function ridMain(): number {
 	}
 }
 
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-VTK-TOCA-01-C4 — SCOPED VTK-TOCA TARGET QUALIFICATION (`--target`).
+//
+// VTK-TOCA is registered in `kernels.ts` with its frozen model/harness/bridge
+// identities and three EXTERNAL gates (fresh proof, fresh mutation campaign,
+// fresh correspondence). This block is the fail-closed dispatcher: it binds the
+// input identity BEFORE execution, executes the three gates FRESH into the
+// invocation-owned run directory (TOCA_EVIDENCE_OUT per gate), validates each
+// receipt strictly (exact KEY=VALUE markers, forbidden keys rejected, model
+// sha bound), and rejects identity drift afterwards.
+// ---------------------------------------------------------------------------
+
+const TOCA_RECEIPT_OUT = process.env.TOCA_RECEIPT_OUT ?? ""
+
+function writeTocaReceipt(lines: string[]): void {
+	if (TOCA_RECEIPT_OUT.length === 0) return
+	mkdirSync(dirname(TOCA_RECEIPT_OUT), { recursive: true })
+	writeFileSync(TOCA_RECEIPT_OUT, `${lines.join("\n")}\n`, "utf8")
+}
+
+export function tocaIdentityPaths(target: TocaTargetSpec): string[] {
+	return [...new Set([target.model, target.harness, ...target.bindingFiles])].sort()
+}
+
+export function tocaIdentitySnapshot(target: TocaTargetSpec): Record<string, string> {
+	const snap: Record<string, string> = {}
+	for (const path of tocaIdentityPaths(target)) {
+		const p = join(ROOT, path)
+		if (!existsSync(p)) throw new GateFailure("TOCA_IDENTITY_BINDING", `bound input is missing: ${path}`)
+		snap[path] = sha256(read(p))
+	}
+	return snap
+}
+
+export function assertTocaIdentityUnchanged(
+	before: Record<string, string>,
+	after: Record<string, string>,
+	label: string,
+): void {
+	const changed = Object.keys(before).filter((k) => before[k] !== after[k])
+	if (changed.length > 0) {
+		throw new GateFailure("TOCA_IDENTITY_DRIFT", `${label}: bound identity changed during execution: ${changed.join(", ")}`)
+	}
+}
+
+function tocaRequireExact(map: Map<string, string>, gateId: string, key: string, want: string): void {
+	const got = map.get(key)
+	if (got === undefined) {
+		throw new GateFailure("TOCA_EXTERNAL_GATE_RECEIPT", `receipt for '${gateId}' lacks required key '${key}'`)
+	}
+	if (got !== want) {
+		throw new GateFailure("TOCA_EXTERNAL_GATE_RECEIPT", `receipt for '${gateId}': ${key}=${got} != required ${want}`)
+	}
+}
+
+/** Validate one freshly produced VTK-TOCA gate receipt against its exact markers. */
+export function validateTocaGateReceipt(gate: TocaExternalGateSpec, target: TocaTargetSpec, text: string): string {
+	let map: Map<string, string>
+	try {
+		map = parseRidReceiptStrict(text)
+	} catch (error) {
+		throw new GateFailure("TOCA_EXTERNAL_GATE_RECEIPT", error instanceof Error ? error.message : String(error))
+	}
+	for (const marker of gate.markers) {
+		const eq = marker.indexOf("=")
+		if (eq <= 0) throw new GateFailure("TOCA_EXTERNAL_GATE_RECEIPT", `registry marker is malformed: ${marker}`)
+		const key = marker.slice(0, eq)
+		const want = marker.slice(eq + 1)
+		tocaRequireExact(map, gate.gateId, key, want)
+	}
+	for (const key of gate.forbiddenKeys ?? []) {
+		if (map.has(key)) {
+			throw new GateFailure("TOCA_EXTERNAL_GATE_RECEIPT", `receipt for '${gate.gateId}' carries forbidden key '${key}'`)
+		}
+	}
+	for (const [key, value] of map) {
+		if (value === "FAIL" || value.startsWith("FAIL:")) {
+			throw new GateFailure("TOCA_EXTERNAL_GATE_RECEIPT", `receipt for '${gate.gateId}' records a failure value: ${key}=${value}`)
+		}
+	}
+	if (gate.gateId !== "mutation-campaign") {
+		tocaRequireExact(map, gate.gateId, "GATE", gate.gate)
+	}
+	if (gate.gateId === "formal-verify") {
+		tocaRequireExact(map, gate.gateId, "MODEL_SHA256", target.modelSha256)
+		tocaRequireExact(map, gate.gateId, "HARNESS_SHA256", target.harnessSha256)
+		tocaRequireExact(map, gate.gateId, "VERIFIED", String(target.expectedVerified))
+		tocaRequireExact(map, gate.gateId, "EXECUTED_ROWS", String(target.expectedRows))
+	}
+	if (gate.gateId === "mutation-campaign") {
+		tocaRequireExact(map, gate.gateId, "MODEL_SHA256", target.modelSha256)
+	}
+	if (gate.gateId === "correspondence") {
+		tocaRequireExact(map, gate.gateId, "MODEL_SHA256", target.modelSha256)
+		const ids = (map.get("SCENARIO_IDS") ?? "").split(",")
+		if (ids.length !== target.scenarioIds.length || ids.some((id, i) => id !== target.scenarioIds[i])) {
+			throw new GateFailure("TOCA_CORRESPONDENCE_ROSTER", `SCENARIO_IDS roster does not equal the registered ${target.scenarioIds.length}-scenario roster`)
+		}
+	}
+	return sha256(text)
+}
+
+export interface TocaGateProcessOutcome {
+	readonly status: number | null
+	readonly signal: string | null
+	readonly spawnFailed: boolean
+	readonly out: string
+}
+
+export type TocaGateRunner = (gate: TocaExternalGateSpec, outDir: string) => TocaGateProcessOutcome
+
+export interface TocaGateExecution {
+	readonly gateId: string
+	readonly gate: string
+	readonly outDir: string
+	readonly startedAtMs: number
+	readonly finishedAtMs: number
+	readonly status: number | null
+	readonly receiptPath: string
+	readonly receiptSha256: string
+	readonly stdoutPath: string
+}
+
+export function executeTocaExternalGate(
+	target: TocaTargetSpec,
+	gate: TocaExternalGateSpec,
+	outDir: string,
+	runner?: TocaGateRunner,
+): TocaGateExecution {
+	const startedAtMs = Date.now()
+	const actual: TocaGateRunner =
+		runner ??
+		((g, dir) => {
+			const r = run([bunBin(), g.gate], ROOT, { TOCA_EVIDENCE_OUT: dir }, 1_800_000)
+			return { status: r.status, signal: r.signal, spawnFailed: r.spawnFailed, out: r.out }
+		})
+	const outcome = actual(gate, outDir)
+	const finishedAtMs = Date.now()
+	const stdoutPath = join(outDir, `${gate.gateId}.process.log`)
+	writeFileSync(stdoutPath, outcome.out ?? "", "utf8")
+	if (outcome.spawnFailed) {
+		throw new GateFailure("TOCA_EXTERNAL_GATE_EXECUTION", `gate '${gate.gateId}' could not be spawned: ${(outcome.out ?? "").slice(-300)}`)
+	}
+	if (outcome.signal !== null) {
+		throw new GateFailure("TOCA_EXTERNAL_GATE_EXECUTION", `gate '${gate.gateId}' was signalled (${outcome.signal}); a killed child is not a pass`)
+	}
+	if (outcome.status !== 0) {
+		throw new GateFailure(
+			"TOCA_EXTERNAL_GATE_EXECUTION",
+			`gate '${gate.gateId}' exited ${String(outcome.status)}; a child PASS string cannot override a failed exit: ${(outcome.out ?? "").slice(-300)}`,
+		)
+	}
+	const receiptPath = join(outDir, gate.receiptName)
+	if (!existsSync(receiptPath)) {
+		throw new GateFailure("TOCA_EXTERNAL_GATE_RECEIPT", `gate '${gate.gateId}' exited 0 but wrote no fresh receipt at ${receiptPath}`)
+	}
+	const receiptSha256 = validateTocaGateReceipt(gate, target, read(receiptPath))
+	return { gateId: gate.gateId, gate: gate.gate, outDir, startedAtMs, finishedAtMs, status: outcome.status, receiptPath, receiptSha256, stdoutPath }
+}
+
+export interface TocaQualificationSummary {
+	readonly modelSha: string
+	readonly harnessSha: string
+	readonly verified: number
+	readonly identityLines: string[]
+	readonly gateLines: string[]
+	readonly gateIds: string[]
+	readonly runDir: string
+}
+
+function checkTocaVerification(modelPath: string, expectedVerified: number): number {
+	const resp = run(["dafny", "verify", "--verification-time-limit:120", modelPath], ROOT, undefined, 1_800_000)
+	const outcome = classifyVerification(resp, read(modelPath))
+	if (outcome.kind !== "verified") {
+		throw new GateFailure("TOCA_PROOF_VERIFICATION", `dafny verify not positively verified: ${outcome.kind}`)
+	}
+	if (outcome.verified !== expectedVerified) {
+		throw new GateFailure("TOCA_PROOF_VERIFICATION", `verified=${outcome.verified} != frozen ${expectedVerified}`)
+	}
+	return outcome.verified
+}
+
+export function tocaScopeSelection(kernelSelector: string | null): RidScopeSelection {
+	if (kernelSelector === null) return { run: true, reason: "UNSCOPED_CANONICAL_RUN_INCLUDES_TOCA_TARGET" }
+	return { run: false, reason: `SCOPED_KERNEL_SELECTION_EXCLUDES_TOCA:${kernelSelector}` }
+}
+
+function tocaRunDirOrFail(): string {
+	const raw = (process.env.TOCA_RUN_OUT ?? "").trim()
+	if (raw === "") return mkdtempSync(join(tmpdir(), "vtk-toca-run-"))
+	try {
+		return resolveFreshRidDir(ROOT, "TOCA_RUN_OUT")
+	} catch (error) {
+		throw new GateFailure("TOCA_EVIDENCE_DESTINATION", error instanceof Error ? error.message : String(error))
+	}
+}
+
+function qualifyTocaTarget(runDir: string): TocaQualificationSummary {
+	const target = VTK_TOCA_TARGET
+	const beforeIdentity = tocaIdentitySnapshot(target)
+	const modelPath = join(ROOT, target.model)
+	const modelSha = checkRidModelIdentity(modelPath, target.modelSha256)
+	fmt(`  PASS  [TOCA_MODEL_IDENTITY] sha256=${modelSha}`)
+	const harnessSha = sha256(read(join(ROOT, target.harness)))
+	if (harnessSha !== target.harnessSha256) {
+		throw new GateFailure("TOCA_IDENTITY_BINDING", `harness sha256 ${harnessSha} != frozen ${target.harnessSha256}`)
+	}
+	fmt(`  PASS  [TOCA_HARNESS_IDENTITY] sha256=${harnessSha}`)
+	checkRidNoBypass(read(modelPath), target.forbidTokens)
+	fmt("  PASS  [TOCA_PROOF_AUDIT] static no-bypass scan clean")
+	checkRidAudit(modelPath)
+	fmt("  PASS  [TOCA_PROOF_AUDIT] dafny audit clean")
+	const verified = checkTocaVerification(modelPath, target.expectedVerified)
+	fmt(`  PASS  [TOCA_PROOF_VERIFICATION] verified=${verified} (budget 120s)`)
+	const runnerText = read(join(ROOT, target.mutationRunner))
+	for (const id of target.mutationIds) {
+		if (!runnerText.includes(`id: "${id}"`)) {
+			throw new GateFailure("TOCA_MUTATION_ROSTER", `mutation '${id}' is not implemented by ${target.mutationRunner}`)
+		}
+	}
+	fmt(`  PASS  [TOCA_MUTATION_ROSTER] ${target.mutationIds.length} mutation ids present in the runner`)
+	const identityLines = Object.entries(beforeIdentity).map(([p, s]) => `TOCA_BIND ${p}=${s}`)
+	const gateLines: string[] = []
+	const gateIds: string[] = []
+	for (const gate of target.externalGates) {
+		const gateOut = join(runDir, gate.gateId)
+		mkdirSync(gateOut, { recursive: true })
+		const executed = executeTocaExternalGate(target, gate, gateOut)
+		const tag = gate.gateId.replace(/-/g, "_").toUpperCase()
+		gateIds.push(gate.gateId)
+		gateLines.push(
+			`TOCA_EXTERNAL_GATE_${tag}=EXECUTED`,
+			`TOCA_EXTERNAL_GATE_${tag}_EXIT=${executed.status}`,
+			`TOCA_EXTERNAL_GATE_${tag}_RECEIPT_SHA256=${executed.receiptSha256}`,
+			`TOCA_EXTERNAL_GATE_${tag}_OUT=${executed.outDir}`,
+			`TOCA_EXTERNAL_GATE_${tag}_MS=${executed.finishedAtMs - executed.startedAtMs}`,
+		)
+		fmt(`  PASS  [TOCA_EXTERNAL_GATE] ${gate.gateId} executed fresh exit=0 receipt=${executed.receiptSha256.slice(0, 16)}`)
+	}
+	assertTocaIdentityUnchanged(beforeIdentity, tocaIdentitySnapshot(target), "canonical TOCA gates")
+	return { modelSha, harnessSha, verified, identityLines, gateLines, gateIds, runDir }
+}
+
+function tocaMain(): number {
+	const targetId = ONLY_TARGET!
+	const work = mkdtempSync(join(tmpdir(), "vtk-toca-gate-"))
+	fmt(`VTK-TOCA target qualification  mode=${ADVERSARIAL ? "adversarial" : "qualify"}  target=${targetId}`)
+	const out: string[] = []
+	try {
+		if (targetId !== VTK_TOCA_TARGET.targetId) {
+			throw new GateFailure("MANIFEST", `unknown target '${targetId}'`)
+		}
+		const target = VTK_TOCA_TARGET
+		const runDir = tocaRunDirOrFail()
+		fmt(`  run dir: ${runDir}`)
+		const q = qualifyTocaTarget(runDir)
+		out.push(
+			"VTK_CANONICAL_QUALIFICATION=PASS",
+			"VTK_TOCA_TARGET=REGISTERED",
+			`VTK_TOCA_TARGET_ID=${target.targetId}`,
+			`TOCA_MODE=${ADVERSARIAL ? "adversarial" : "qualify"}`,
+			`TOCA_RUN_DIR=${q.runDir}`,
+			`TOCA_EXTERNAL_GATE_ROSTER=${q.gateIds.join(",")}`,
+			`TOCA_MODEL_SHA256=${q.modelSha}`,
+			`TOCA_HARNESS_SHA256=${q.harnessSha}`,
+			`TOCA_VERIFIED=${q.verified}`,
+			"TOCA_AUDIT_FINDINGS=0",
+			"TOCA_NO_BYPASS_STATIC_SCAN=CLEAN",
+			`TOCA_MUTATION_IDS=${target.mutationIds.length}`,
+			`TOCA_SCENARIO_IDS=${VTK_TOCA_SCENARIO_IDS.join(",")}`,
+			`TOCA_STEP_COUNT=${target.stepCount}`,
+			...q.identityLines,
+			...q.gateLines,
+			"GATE=tools/formal-verification/gate/vtk-qualify.ts",
+		)
+		writeTocaReceipt(out)
+		fmt("\nTOCA_QUALIFICATION_VERDICT=PASS")
+		return 0
+	} catch (error) {
+		const e = error as GateFailure
+		fmt(`\n  FAIL  ${e.boundary ?? "UNKNOWN"}: ${e.detail ?? String(error)}`)
+		out.push("VTK_CANONICAL_QUALIFICATION=FAIL", `FAILURE=${e.boundary ?? "UNKNOWN"}: ${e.detail ?? String(error)}`)
+		writeTocaReceipt(out)
+		return 1
+	} finally {
+		rmSync(work, { recursive: true, force: true })
+	}
+}
+
 function main(): number {
 	try {
 		assertRidSelectorConsistency(process.argv)
@@ -3974,7 +4267,10 @@ function main(): number {
 		fmt("QUALIFICATION_VERDICT=FAIL\nRESULT=FAIL")
 		return 1
 	}
-	if (ONLY_TARGET !== null) return ridMain()
+	if (ONLY_TARGET !== null) {
+		if (ONLY_TARGET === VTK_TOCA_TARGET.targetId) return tocaMain()
+		return ridMain()
+	}
 	const work = mkdtempSync(join(tmpdir(), "vtk03-gate-"))
 	fmt(`VTK-03 qualification gate  mode=${ADVERSARIAL ? "adversarial" : "qualify"}`)
 	fmt(`  root : ${ROOT}`)
@@ -4079,6 +4375,17 @@ function main(): number {
 			executables["rid_target"] = { qualified: true, run_dir: ridRunDir, ...qualifyRidTarget(work, false, ridRunDir) }
 		} else {
 			executables["rid_target"] = { qualified: false, skipped: true, reason: ridSelection.reason }
+		}
+		// ACT-CLINEMM-VTK-TOCA-01-C4 — the DEFAULT (unscoped) canonical
+		// qualification includes the registered VTK-TOCA target exactly once,
+		// executing its three external gates FRESH. A scoped kernel selection
+		// keeps the incumbent semantics and does NOT claim the TOCA target.
+		const tocaSelection = tocaScopeSelection(ONLY_KERNEL)
+		if (tocaSelection.run) {
+			const tocaRunDir = tocaRunDirOrFail()
+			executables["toca_target"] = { qualified: true, run_dir: tocaRunDir, ...qualifyTocaTarget(tocaRunDir) }
+		} else {
+			executables["toca_target"] = { qualified: false, skipped: true, reason: tocaSelection.reason }
 		}
 	} catch (error) {
 		return fail("EXECUTABLE_QUALIFICATION", error, work)
