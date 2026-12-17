@@ -1,0 +1,42 @@
+# ACT-CLINEMM-VTK-TOCA-01-C4 — Evidence Manifest
+
+Disposition: **D2 (partial)**. New evidence root:
+`.factory/evidence/ACT-CLINEMM-VTK-TOCA-01-C4/`.
+
+## Files
+
+- `terminal-report.md` — terminal report (identity, C01 witness rows, gate
+  results, roster/Q status, limitations, concrete stopping reason).
+- `manifest.md` — this manifest.
+- `w1-c01-run1/c01.log` — raw vitest output of the C01 stale-generation paired
+  witness on subject `7cea001` (EXIT=0, `Tests 1 passed (1)`, identical
+  `TOCA_C4_C01_RESULT` model/prod rows).
+- `SHA-256SUMS` — SHA-256 of the above files (manifest included; SHA-256SUMS
+  itself is the sum list and excluded by construction).
+
+## Subject binding
+
+- Code subject HEAD: `7cea00106839261c78679be646e0a77e09b5e745`
+- ENTRY_HEAD: `985efeb0b28ba2ef7b17e9d6fe563038431f97db`
+- Model SHA-256: `fab72cc5eeb1a21fac1c310cc5d62ed06370f54867cedf1597bce9787896cc1f`
+- Bridge SHA-256 (c01, at subject): `1122f25b1ca4f4cc1657605aeb615ce9f473cf7ac50956d2b3662023065a2ae8`
+  (matches the `bridgeSha256` reported by the executed witness).
+
+## Gates
+
+- `bun run verify:repository-hygiene` → exit 0 (PASS 18780 tracked paths, 0
+  ephemeral root fixtures).
+- `cd apps/vscode && bun run check-types` → **exit 0 on the committed subject**
+  (`gates-check-types.log`, 0 `TS6059`).
+  Correction: on the earlier `7cea001` code commit the check-types command had
+  returned exit 2 with `TS6059` errors because the C01 bridge imports
+  `sdk/packages/core` (outside `apps/vscode` `rootDir`). The earlier "exit 0"
+  reading was a shell `PIPESTATUS`/`tail` artifact and was false. The fix
+  (`apps/vscode/tsconfig.json`: exclude the bridge from the base compile,
+  identical to the D08 probe) makes the gate genuinely pass; the failing log was
+  replaced by the passing receipt.
+
+## Preservation
+
+Predecessor evidence roots (ACT-CLINEMM-VTK-TOCA-01, -C1, -C2, -C3) were not
+modified. Protected stashes `cb839fdf…` and `7e501263…` unchanged. No push.

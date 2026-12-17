@@ -1,0 +1,131 @@
+# ACT-CLINEMM-VTK-TOCA-01-C4 — Terminal Report (PARTIAL, D2)
+
+Date: 2026-12-17. Branch `main`. **Disposition: D2 (partial) — NOT full
+qualification.** No D1 claim. Only the first required correspondence increment
+(C01) is executed; the remaining mandatory roster, mutations, inherited
+necessity and canonical adoption are outstanding.
+
+## Identity
+
+- ENTRY_HEAD: `985efeb0b28ba2ef7b17e9d6fe563038431f97db`
+  (C3 evidence-only closure commit; tree `658e8a0858c56d4d79e0bb2e32f55e005b4fd8c4`).
+  Reported C3 closure `e5b53a24…` / `36a6dac1…` is the historical C3 report
+  identity; the actual working HEAD was the clean C3 closure descendant above.
+  Last C3 code subject was `8dcdbfb0a`; tools/tests unchanged since then.
+- SUBJECT (code) HEAD: `7cea00106839261c78679be646e0a77e09b5e745`
+- FINAL HEAD: the evidence-only closure commit on top of `7cea001`.
+- Working tree clean before and after; no push.
+- Model SHA-256 conserved byte-for-byte:
+  `fab72cc5eeb1a21fac1c310cc5d62ed06370f54867cedf1597bce9787896cc1f`.
+  35-row formal harness (`vtk_toca.execution-harness.dfy`) not modified.
+- Protected stashes preserved: `cb839fdfc7e47df720c924c98b9ec6a744b0226d`,
+  `7e501263a5a52a1793458e4d273ab29f9622461d`.
+- Predecessor evidence roots (ACT-CLINEMM-VTK-TOCA-01, -C1, -C2, -C3) untouched
+  byte-for-byte.
+
+## W1 — C01 stale-generation paired witness (EXECUTED, COMMITTED)
+
+New bridge:
+`apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c01.generation-fence.bridge.test.ts`
+
+- Drives the real D08 `SdkSessionEventCoordinator` + real
+  `PendingPromptsController` queue + real `TurnStateTracker` phase/writer +
+  real `BackgroundNotifyCoordinator` (scripted transport, REAL_PRODUCTION_SEAM).
+- Compiles the byte-conserved model once (`dafny build --target:js`) from a
+  generated driver `include`ing the unchanged model; compares EXACT ordered
+  authority rows. Row vocabulary: `step|gen=<n>|phase=<Phase>|writer=<token>`.
+- Captures the ACTUAL `bcbSuccessorAdmissionGeneration` and the ACTUAL committed
+  `TurnStateTracker` phase+writer (declared injective writer-token map and
+  declared phase map) — not fixture constants.
+- Declared abstract-event -> production-microstep mapping (in file header):
+  `Admit(1)` <-> `pending_prompt_submitted` admission (generation +1, streaming);
+  `PhaseWrite(gen,7,1,Stalled)` <-> stalled-verdict publication at captured
+  generation `gen` for owner 1 (error phase, blocked-stalled writer);
+  `PhaseWrite(gen,7,2,Stalled)` <-> same verdict with FOREIGN captured owner
+  (identity guard refuses).
+
+Executed rows (model == production, exact):
+
+| step | gen | phase | writer |
+| --- | --- | --- | --- |
+| s0 | 0 | Idle | 0 |
+| s1 | 1 | Streaming | 1 |
+| s2 | 1 | Stalled | 7 |
+| s3 | 2 | Streaming | 1 |
+| s4 | 2 | Streaming | 1 |
+| s5 | 2 | Streaming | 1 |
+
+- s2 = positive CURRENT callback publishes once (`blockedOutcomeStalledNoProgress`
+  == 1).
+- s4 = same-owner STALE generation callback after successor FENCED (refusal
+  logged), phase/writer/generation conserved.
+- s5 = foreign-owner control refused (generation/phase/writer conserved).
+- Evidence: `w1-c01-run1/c01.log` (EXIT=0; `Tests 1 passed (1)`;
+  `TOCA_C4_C01_RESULT` model/prod identical).
+- `apps/vscode/vitest.config.toca-correspondence.ts` include extended to add the
+  C01 bridge (the C2 bridge remains).
+
+## Mandatory gates on committed subject `7cea001`
+
+| Gate | Command | Result |
+| --- | --- | --- |
+| Q12 repository hygiene | `bun run verify:repository-hygiene` | exit 0 — PASS 18780 tracked paths, 0 ephemeral root fixtures |
+| Q11 extension typecheck | `cd apps/vscode && bun run check-types` | exit 0 (see correction below) |
+
+Correction: on the `7cea001` code commit, `check-types` actually returned exit 2
+with `TS6059` errors (the C01 bridge imports `sdk/packages/core`, outside
+`apps/vscode` `rootDir`); the earlier "exit 0" reading was a shell
+`PIPESTATUS`/`tail` artifact. The fix excludes the bridge from the base compile
+in `apps/vscode/tsconfig.json` (identical to the D08 probe exclusion) and the
+gate now genuinely exits 0. The stale failing log was replaced by the passing
+receipt `gates-check-types.log` (0 `TS6059`).
+
+Note: the Dafny JS backend requires `node` on PATH
+(`/opt/homebrew/opt/node/bin`); the harness's own PATH lacked `node`, so runs
+were invoked with that directory prepended. No repo script was changed for this.
+
+## Correspondence roster (honest)
+
+| ID | Status |
+| --- | --- |
+| C01 | **Executed (GREEN)** — see above. |
+| C02, C03, C08, C09 | **Not executed.** |
+| C06, C10 | **Not executed.** |
+| C04 | **Conserved from C3 (historical)** — stale receipt and correct evidence/target mismatch mapping NOT added. |
+| C05 | **Conserved from C3 (historical)** — bounded eviction scenario NOT extended. |
+| C07, C11, C12 | **Not executed.** |
+| C13, C14 | **Not executed** (no ablation; including-config typecheck only proven by repo check-types exit 0 / explicit vitest include). |
+
+Bounded P1 fixes from the ACT (wrong-evidence mapping, `admitSettlement`
+generalization, per-step authority facts, base-config discovery, pinned
+compiler version, malformed-row rejection, roster/source binding) are **NOT**
+performed in this increment.
+
+## Mutation / Q-gate status
+
+- M01–M13: **NOT executed fresh** on this subject. No mutation receipt.
+- Q01–Q15: **NOT met** except Q11 (check-types exit 0), Q12 (hygiene exit 0),
+  and the entry/evidence preservation items above. Q02 (fresh Dafny proof),
+  Q03 (T01–T10 roster), Q04 register, Q06 full roster, Q07, Q08, Q09/Q10
+  canonical gate (TOCA not registered), Q13 regression suites, Q14 full
+  manifest/ancestry are outstanding.
+- Canonical adoption: TOCA is **not registered** in
+  `tools/formal-verification/gate/kernels.ts` and not dispatched in
+  `vtk-qualify.ts`.
+
+## Limitations
+
+- All stimuli are scripted (`REAL_PRODUCTION_SEAM`, not LIVE). No live evidence.
+- No universal refinement, liveness or live historical causality claim.
+- No D1 claim: the correspondence roster is not complete, no fresh mutations,
+  no canonical adoption.
+
+## Concrete reason stopping execution
+
+The work is genuinely incomplete: implementing the remaining paired witnesses
+(C02/C03/C08/C09/C06/C10/C07/C11/C12 and C04/C05 extensions), the bounded P1
+fixes, C13/C14, the fresh M01–M13 campaign and the canonical TOCA
+registration/gate adoption remains. The next missing step is continued
+implementation of those production-seam correspondence witnesses on top of
+`7cea001` (same pattern as C01), then registration + Q01–Q15 on the frozen
+subject.

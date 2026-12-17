@@ -640,6 +640,15 @@
 		// Same exclusion as every other witness with this import shape (the
 		// BJCC-05-C1 deep-relative-path entries above); the base vitest
 		// config resolves the import without any alias and runs it green.
-		"src/sdk/__tests__/terminal-recovery-authority-c5c1.d08.probe.test.ts"
+		"src/sdk/__tests__/terminal-recovery-authority-c5c1.d08.probe.test.ts",
+		// ACT-CLINEMM-VTK-TOCA-01-C4 C01: the stale-generation paired witness
+		// reuses the D08 harness and imports the REAL `PendingPromptsController`
+		// by the SAME deep relative path (`../../../../../sdk/packages/core/src/
+		// runtime/turn-queue/pending-prompt-service`) so the queue authority it
+		// drives is the production one, not the base config's `@cline/core`
+		// stub. That source tree lives outside this project's `rootDir`, so the
+		// base compile would report TS6059. Same exclusion as the D08 probe and
+		// every other witness with this import shape.
+		"src/sdk/__tests__/vtk-toca-correspondence.c4.c01.generation-fence.bridge.test.ts"
 	]
 }
