@@ -2421,6 +2421,30 @@ export function assertCompositionEvidenceComplete(
 
 
 
+/**
+ * ACT-CLINEMM-VTK-07-C3 — C305 CHILD-EXECUTION OUTCOME REJECTION.
+ *
+ * The evidence run is MORE than its exit status: a nonzero exit, an unstartable
+ * process or a signalled/timeout termination is refused here, and the report is
+ * then validated identity-by-identity. A zero exit NEVER authorises acceptance on
+ * its own. This predicate is submitted to by the counter control and by the
+ * ordinary run (the SAME code).
+ */
+export function assertExecutableEvidenceExecution(result: ToolResponse, timeoutMs: number): void {
+	if (result.spawnFailed) {
+		throw new GateFailure("COMPOSITION", `EXECUTABLE_EVIDENCE_EXECUTION could not start: ${result.out.slice(0, 300)}`)
+	}
+	if (result.signal !== null) {
+		throw new GateFailure(
+			"COMPOSITION",
+			`EXECUTABLE_EVIDENCE_EXECUTION DID NOT CONCLUDE: killed by signal ${result.signal} (bounded budget ${timeoutMs}ms)`,
+		)
+	}
+	if (result.status !== 0) {
+		throw new GateFailure("COMPOSITION", `EXECUTABLE_EVIDENCE_EXECUTION FAILED (exit ${result.status}): ${result.out.slice(-500)}`)
+	}
+}
+
 export function checkExecutableEvidence(work: string): ExecutableEvidenceResult {
 	const suiteDir = join(ROOT, "apps/vscode")
 	const vitestBin = join(suiteDir, "node_modules/.bin/vitest")
@@ -2451,18 +2475,7 @@ export function checkExecutableEvidence(work: string): ExecutableEvidenceResult 
 	const started = Date.now()
 	const timeoutMs = 600_000
 	const result = run(args, suiteDir, undefined, timeoutMs)
-	if (result.spawnFailed) {
-		throw new GateFailure("COMPOSITION", `EXECUTABLE_EVIDENCE_EXECUTION could not start: ${result.out.slice(0, 300)}`)
-	}
-	if (result.signal !== null) {
-		throw new GateFailure(
-			"COMPOSITION",
-			`EXECUTABLE_EVIDENCE_EXECUTION DID NOT CONCLUDE: killed by signal ${result.signal} (bounded budget ${timeoutMs}ms)`,
-		)
-	}
-	if (result.status !== 0) {
-		throw new GateFailure("COMPOSITION", `EXECUTABLE_EVIDENCE_EXECUTION FAILED (exit ${result.status}): ${result.out.slice(-500)}`)
-	}
+	assertExecutableEvidenceExecution(result, timeoutMs)
 	if (!existsSync(reportPath)) {
 		throw new GateFailure("COMPOSITION", "MISSING_EXECUTABLE_EVIDENCE: the Vitest JSON report was not produced despite a zero exit")
 	}
@@ -2911,6 +2924,17 @@ export function runCompositionChallenges(
 					expected,
 					startedAtMs: startedAt,
 				}),
+			)
+			// C305 — nonzero child exit / unstartable / timeout through the SAME
+			// execution-outcome predicate the ordinary run uses.
+			mustReject("nonzero child exit", () =>
+				assertExecutableEvidenceExecution({ status: 1, signal: null, spawnFailed: false, out: "some tests failed" }, 600_000),
+			)
+			mustReject("child could not start", () =>
+				assertExecutableEvidenceExecution({ status: -1, signal: null, spawnFailed: true, out: "ENOENT" }, 600_000),
+			)
+			mustReject("child timeout/signal", () =>
+				assertExecutableEvidenceExecution({ status: -1, signal: "SIGTERM", spawnFailed: false, out: "" }, 600_000),
 			)
 			// C306 — stale report / wrong suite identity.
 			mustReject("stale report", () =>
