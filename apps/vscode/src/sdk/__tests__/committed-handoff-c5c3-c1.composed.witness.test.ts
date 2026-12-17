@@ -48,6 +48,7 @@ import { CommandJobManager } from "../command-job-manager"
 import { createCommandStatusTool } from "../command-status-tool"
 import { MessageIdMinter } from "../message-id-minter"
 import { MessageTranslatorState } from "../message-translator"
+import { SdkFollowupCoordinator } from "../sdk-followup-coordinator"
 import { SdkSessionEventCoordinator, type SdkSessionEventCoordinatorOptions } from "../sdk-session-event-coordinator"
 import { TurnStateTracker } from "../turn-state-tracker"
 import { legacyHarnessElmProvider } from "./completion-authority-elm-test-provider.h03"
@@ -225,7 +226,9 @@ function makeHostAgent(runtime: AgentRuntime) {
 	}
 	return {
 		run,
-		continue: async () => run(""),
+		// L05/L06/R05: the host supplies the operator's prompt to `continue`;
+		// forward it so the resumed run's provider request carries it.
+		continue: async (input?: unknown) => run(typeof input === "string" ? input : ""),
 		canStartRun: () => !running,
 		abort: () => {},
 		subscribeEvents: () => () => {},
@@ -2045,6 +2048,497 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
 		expect(f.authoritativePublications).toHaveLength(1)
 		expect(f.currentPhase()).toBe("completed")
 		expect(model.requests.length).toBe(EXHAUSTION_ROUNDS)
+		expect(f.notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID)).toEqual([
+			FOREIGN_JOB_ID,
+		])
+	})
+
+	/**
+	 * L05 / L06 / R05 — AUTHORIZED OPERATOR INTERVENTION AFTER BOUNDED
+	 * RECOVERY EXHAUSTION (production correspondence).
+	 *
+	 * Model rows (tools/formal-verification/verification/
+	 * vtk_toca.committed-handoff-settlement.dfy): L05 (bounded recovery
+	 * exhaustion with J conserved and no completion published), L06 (the
+	 * exhaustion retains its real reason; redundant events replenish
+	 * nothing), R05 (recovery authority is re-established at an authentic
+	 * authorized operator intervention without fabricating settlement or
+	 * completion).
+	 *
+	 * PRODUCTION BOUNDARIES EXERCISED (all real, none stubbed):
+	 *   - the ACT recovery policy from `buildSessionConfig({ mode: "act" })`,
+	 *     forwarded verbatim session config -> host AgentConfig -> runtime;
+	 *   - AgentRuntime stagnation accounting, its read-only decision snapshot
+	 *     and its terminal evaluation;
+	 *   - the REAL host turn queue (`LocalRuntimeHost.runTurn` with
+	 *     `delivery: "queue"` plus the structural `runtimeControlKind:
+	 *     "completion_continuation_control"` discriminator the production
+	 *     continuation factory stamps) — the ORDINARY AUTONOMOUS CONTINUATION;
+	 *   - the REAL operator Resume boundary: `SdkFollowupCoordinator
+	 *     .askResponse` -> `continueIdleSession` ->
+	 *     `establishResumedActivationBaseline` -> `fireAndForgetSend` ->
+	 *     `sdkHost.send` -> `LocalRuntimeHost.runTurn`.
+	 *
+	 * DISCLOSED SUBSTITUTIONS / LIMITS:
+	 *   - the provider transport is the incumbent scripted AgentModel;
+	 *   - the coordinator's host-facing callbacks are thin adapters over the
+	 *     real LocalRuntimeHost; its UI/transcript ports are inert no-ops.
+	 *     `establishResumedActivationBaseline` is the REAL production function
+	 *     but returns early here (the fixture installs no TWL registry
+	 *     binding), so no ledger-side effect of that function is claimed;
+	 *   - commitment delivery is withheld during the bursts (`autoCommit:
+	 *     false`, the incumbent controlled delivery).
+	 *
+	 * HONEST OUTCOME: the ordinary autonomous continuation is NOT refused
+	 * after recovery exhaustion. The counterexample is PRESERVED (phase 5)
+	 * and the first failed authoritative boundary is named: host turn
+	 * admission (`LocalRuntimeHost.runTurn` -> pending-prompt drain ->
+	 * `AgentRuntime.execute`) carries no exhaustion gate, and
+	 * `AgentRuntime.execute` unconditionally re-creates the run-scoped
+	 * stagnation accounting at run start. The authorized operator resume
+	 * boundary (phase 7) is shown to re-establish fresh recovery authority —
+	 * but it is NOT the only production path that does.
+	 *
+	 * Evidence class: SYNTHETIC_REAL / REAL_PRODUCTION_SEAM (not LIVE).
+	 */
+	it("L05/L06/R05: authorized operator intervention after bounded recovery exhaustion — exhaustion preserves the owed obligation, redundant internal events change nothing, an ordinary autonomous continuation DOES clear exhaustion (preserved counterexample), and the real operator Resume boundary re-establishes fresh recovery authority and permitted dispatch", async () => {
+		const model = new ScriptedModel()
+		// THE REAL PRODUCTION RECOVERY POLICY (same producer the incumbent
+		// L05/R06 witnesses use; never re-stated in the test).
+		const { buildSessionConfig } = await import("../cline-session-factory")
+		const productionConfig = await buildSessionConfig({
+			cwd: join(workdir, "workspace"),
+			mode: "act",
+		})
+		const productionPolicy = productionConfig.executionStagnationPolicy
+		expect(productionPolicy).toBeDefined()
+		if (!productionPolicy) {
+			throw new Error("the production session producer must supply the ACT recovery policy")
+		}
+		expect(productionPolicy.unproductiveRoundThreshold).toBe(5)
+		expect(productionPolicy.maxRecoveryInstructions).toBe(2)
+		expect(productionPolicy.maxTotalRecoveryInstructions).toBe(4)
+		expect(productionPolicy.enabled).toBe(true)
+
+		const f = await composeFixture(model, {
+			autoCommit: false,
+			executionStagnationPolicy: productionPolicy,
+		})
+		fixture = f
+		expect(f.seam.agentConfig?.executionStagnationPolicy).toBe(productionPolicy)
+		expect(f.seam.runtimeStagnationPolicy).toBe(productionPolicy)
+		// ---- 1: a REAL owned terminal job J remains an owed obligation ------
+		const started = await f.manager.start(
+			{
+				command: "printf 'c5c3c1-l05r05\\n'",
+				cwd: workdir,
+				waitBudgetMs: 5_000,
+				executionDeadlineMs: 10_000,
+			},
+			{ sessionId: SESSION_ID } as never,
+		)
+		f.translatorState.recordLaunchedBackgroundJob(started.jobId)
+		await started.terminalPromise
+		const status = await f.manager.status({ jobId: started.jobId, waitMs: 0 })
+		expect(status.ok).toBe(true)
+		if (!status.ok) throw new Error("fixture requires a readable terminal snapshot")
+		expect(status.snapshot.state).toBe("exited")
+		expect(status.snapshot.exitCode).toBe(0)
+		expect(f.manager.observeTerminalJob(started.jobId)?.ownerSessionId).toBe(SESSION_ID)
+		expect(
+			f.notify.recordNonNotifyTerminalObservation({
+				jobId: started.jobId,
+				sessionId: SESSION_ID,
+				taskId: TASK_ID,
+			}).kind,
+		).toBe("recorded")
+		expect(
+			recordTerminalReceiptFromLifecycle(f.notify, {
+				event: "command_job_terminal_committed",
+				jobId: started.jobId,
+				ownerSessionId: SESSION_ID,
+				ownerTaskId: TASK_ID,
+				jobState: status.snapshot.state,
+				exitCode: status.snapshot.exitCode,
+			}).kind,
+		).toBe("recorded")
+		// Unrelated foreign obligation for conservation assertions.
+		expect(
+			f.notify.recordNonNotifyTerminalObservation({
+				jobId: FOREIGN_JOB_ID,
+				sessionId: FOREIGN_SESSION_ID,
+				taskId: FOREIGN_TASK_ID,
+			}).kind,
+		).toBe("recorded")
+		expect(f.ownedOutstanding()).toEqual([started.jobId])
+
+		// ---- 2: completion is REQUESTED but HELD because J is owed ----------
+		await f.emitSubmitAndExit()
+		expect(f.completionCommits()).toBe(0)
+		expect(f.completedPhaseWrites()).toBe(0)
+		expect(f.authoritativePublications).toHaveLength(0)
+		expect(f.currentPhase()).not.toBe("completed")
+		expect(f.ownedOutstanding()).toEqual([started.jobId])
+		expect(f.currentPhase()).toBe("resumable")
+		expect(f.currentWriter()).toBe("session-event-bcb-hold-resumable")
+
+		// Local projections of the runtime's OWN read-only outputs.
+		const requestTexts = (request: AgentModelRequest | undefined): string[] => {
+			const texts: string[] = []
+			for (const message of request?.messages ?? []) {
+				if (typeof message.content === "string") {
+					texts.push(message.content)
+					continue
+				}
+				if (Array.isArray(message.content)) {
+					for (const part of message.content) {
+						if (
+							part &&
+							typeof part === "object" &&
+							"text" in part &&
+							typeof (part as { text: unknown }).text === "string"
+						) {
+							texts.push((part as { text: string }).text)
+						}
+					}
+				}
+			}
+			return texts
+		}
+		const stagnationInstructionCount = (request: AgentModelRequest | undefined): number =>
+			requestTexts(request).filter((text) => text.startsWith("[SYSTEM] Execution has stalled:")).length
+		const stagnationNotices = (): string[] =>
+			f.runtimeEvents
+				.filter(
+					(event) =>
+						event.type === "status-notice" &&
+						String(event.message).includes("execution stagnation detected"),
+				)
+				.map((event) => String(event.message))
+		const settleUntil = async (predicate: () => boolean, timeoutMs = 5_000): Promise<boolean> => {
+			const deadline = Date.now() + timeoutMs
+			while (Date.now() < deadline) {
+				if (predicate()) return true
+				await new Promise((resolve) => setTimeout(resolve, 10))
+			}
+			return predicate()
+		}
+
+		// ---- 3: bounded no-progress burst -> REAL recovery exhaustion -------
+		// The numbers are DERIVED from the real production policy.
+		const unproductiveThreshold = productionPolicy.unproductiveRoundThreshold
+		const episodeAllowance = productionPolicy.maxRecoveryInstructions
+		const absoluteCeiling = productionPolicy.maxTotalRecoveryInstructions
+		const EXHAUSTION_ROUNDS = unproductiveThreshold * (episodeAllowance + 1)
+		const BURST_PREFIX = "call-c5c3c1-l05r05"
+		model.commandStatusBurst = {
+			firstDispatchIndex: 0,
+			rounds: EXHAUSTION_ROUNDS + 5,
+			jobId: started.jobId,
+			toolCallIdPrefix: BURST_PREFIX,
+		}
+		const exhaustedRunResult = (await f.host.runTurn({
+			sessionId: SESSION_ID,
+			prompt: "observe the finished job until the recovery authority is exhausted",
+		})) as Record<string, unknown> | undefined
+
+		expect(model.requests.length).toBe(EXHAUSTION_ROUNDS)
+		expect(exhaustedRunResult?.status).toBe("aborted")
+		expect(f.runtime()?.snapshot().status).toBe("aborted")
+		expect(f.runtime()?.snapshot().lastError).toBe(EXECUTION_STAGNATION_TERMINATION_REASON)
+		const runIdAtExhaustion = f.runtime()?.snapshot().runId
+
+		// 2: exhaustion RETAINS its real production reason, no false
+		// completion is published, and J is still owed.
+		const snapshotAtExhaustion = f.runtime()?.executionStagnationDecisionSnapshot()
+		expect(snapshotAtExhaustion).toBeDefined()
+		if (!snapshotAtExhaustion) {
+			throw new Error("the runtime must publish its stagnation decision snapshot")
+		}
+		expect(snapshotAtExhaustion.effectiveUnproductiveRoundThreshold).toBe(unproductiveThreshold)
+		expect(snapshotAtExhaustion.effectiveMaxRecoveryInstructions).toBe(episodeAllowance)
+		expect(snapshotAtExhaustion.effectiveMaxTotalRecoveryInstructions).toBe(absoluteCeiling)
+		// The episode-local allowance was spent; the run-scoped ceiling was NOT.
+		expect(snapshotAtExhaustion.episodeRecoveryInstructions).toBe(episodeAllowance)
+		expect(snapshotAtExhaustion.runRecoveryInstructions).toBe(episodeAllowance)
+		const exhaustionRecords = (snapshotAtExhaustion.records ?? []) as unknown as Array<
+			Record<string, unknown>
+		>
+		expect(exhaustionRecords.some((record) => record.evaluationReason === "episode_allowance_exhausted")).toBe(true)
+		expect(
+			exhaustionRecords.some(
+				(record) =>
+					record.terminalEvaluation === "recovery_exhausted" &&
+					record.stopReason === EXECUTION_STAGNATION_TERMINATION_REASON,
+			),
+		).toBe(true)
+		const noticesAtExhaustion = stagnationNotices()
+		expect(noticesAtExhaustion).toHaveLength(episodeAllowance)
+		expect(noticesAtExhaustion[0]).toContain(`(attempt 1/${episodeAllowance})`)
+		expect(noticesAtExhaustion[1]).toContain(`(attempt ${episodeAllowance}/${episodeAllowance})`)
+		expect(f.ownedOutstanding()).toEqual([started.jobId])
+		expect(f.completionCommits()).toBe(0)
+		expect(f.completedPhaseWrites()).toBe(0)
+		expect(f.authoritativePublications).toHaveLength(0)
+		expect(f.currentPhase()).not.toBe("completed")
+
+		// ---- 4: redundant internal events cannot clear exhaustion -----------
+		await f.emitSubmitAndExit()
+		await f.events.reevaluateDeferredCompletionBarrier()
+		await drainContinuationTrigger()
+		await f.events.handleSessionEvent(
+			agentEvent(SESSION_ID, {
+				type: "done",
+				reason: "completed",
+				text: "Task completed.",
+				iterations: 1,
+			}),
+		)
+		await drainContinuationTrigger()
+		expect(model.requests.length).toBe(EXHAUSTION_ROUNDS)
+		expect(f.runtime()?.snapshot().status).toBe("aborted")
+		expect(f.runtime()?.snapshot().lastError).toBe(EXECUTION_STAGNATION_TERMINATION_REASON)
+		expect(f.runtime()?.snapshot().runId).toBe(runIdAtExhaustion)
+		expect(stagnationNotices()).toEqual(noticesAtExhaustion)
+		expect(f.completionCommits()).toBe(0)
+		expect(f.authoritativePublications).toHaveLength(0)
+		expect(f.ownedOutstanding()).toEqual([started.jobId])
+
+		// ---- 5: ORDINARY AUTONOMOUS CONTINUATION — PRESERVED COUNTEREXAMPLE --
+		// The exact send the production continuation factory makes: queue
+		// delivery plus the structural `runtimeControlKind` discriminator.
+		model.commandStatusBurst = undefined
+		const queuedContinuation = await f.host.runTurn({
+			sessionId: SESSION_ID,
+			prompt: "Continue: observe the held jobIds and finish.",
+			delivery: "queue",
+			runtimeControlKind: "completion_continuation_control",
+		})
+		// The host ADMITTED the queued continuation (queue delivery returns no
+		// result; the host's own pending-prompt drain dispatches it).
+		expect(queuedContinuation).toBeUndefined()
+		await settleUntil(() => model.requests.length > EXHAUSTION_ROUNDS)
+		await settleUntil(() => f.runtime()?.snapshot().status !== "running")
+		// COUNTEREXAMPLE OBSERVED: the autonomous continuation produced EXACTLY
+		// one NEW provider dispatch, re-created the run-scoped stagnation
+		// accounting from zero and cleared the exhaustion. First failed
+		// authoritative boundary: host turn admission has no exhaustion gate
+		// and `AgentRuntime.execute` re-creates the accounting at run start.
+		expect(model.requests.length).toBe(EXHAUSTION_ROUNDS + 1)
+		expect(f.runtime()?.snapshot().runId).not.toBe(runIdAtExhaustion)
+		expect(f.runtime()?.snapshot().status).toBe("completed")
+		expect(f.runtime()?.snapshot().lastError).toBeUndefined()
+		const snapshotAfterAutonomous = f.runtime()?.executionStagnationDecisionSnapshot()
+		expect(snapshotAfterAutonomous?.episodeRecoveryInstructions).toBe(0)
+		expect(snapshotAfterAutonomous?.runRecoveryInstructions).toBe(0)
+		// The counterexample fabricates NOTHING: J is still owed, no completion
+		// was published, and the foreign obligation is conserved.
+		expect(f.ownedOutstanding()).toEqual([started.jobId])
+		expect(f.completionCommits()).toBe(0)
+		expect(f.authoritativePublications).toHaveLength(0)
+		expect(f.notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID)).toEqual([
+			FOREIGN_JOB_ID,
+		])
+
+		// ---- 6: re-exhaust from the post-counterexample dispatch index -------
+		const RE_EXHAUSTION_START = model.requests.length
+		expect(RE_EXHAUSTION_START).toBe(EXHAUSTION_ROUNDS + 1)
+		model.commandStatusBurst = {
+			firstDispatchIndex: RE_EXHAUSTION_START,
+			rounds: EXHAUSTION_ROUNDS + 5,
+			jobId: started.jobId,
+			toolCallIdPrefix: "call-c5c3c1-l05r05-re",
+		}
+		const reExhaustedResult = (await f.host.runTurn({
+			sessionId: SESSION_ID,
+			prompt: "observe the finished job until the recovery authority is exhausted again",
+		})) as Record<string, unknown> | undefined
+		const DISPATCHES_AT_RE_EXHAUSTION = RE_EXHAUSTION_START + EXHAUSTION_ROUNDS
+		expect(model.requests.length).toBe(DISPATCHES_AT_RE_EXHAUSTION)
+		expect(reExhaustedResult?.status).toBe("aborted")
+		expect(f.runtime()?.snapshot().status).toBe("aborted")
+		expect(f.runtime()?.snapshot().lastError).toBe(EXECUTION_STAGNATION_TERMINATION_REASON)
+		const runIdAtReExhaustion = f.runtime()?.snapshot().runId
+		const snapshotAtReExhaustion = f.runtime()?.executionStagnationDecisionSnapshot()
+		expect(snapshotAtReExhaustion?.episodeRecoveryInstructions).toBe(episodeAllowance)
+		expect(snapshotAtReExhaustion?.runRecoveryInstructions).toBe(episodeAllowance)
+		expect(stagnationNotices()).toHaveLength(episodeAllowance * 2)
+		expect(f.ownedOutstanding()).toEqual([started.jobId])
+		expect(f.completionCommits()).toBe(0)
+		expect(f.authoritativePublications).toHaveLength(0)
+
+		// ---- 7: THE REAL AUTHORIZED OPERATOR RESUME BOUNDARY -----------------
+		// `SdkFollowupCoordinator.askResponse` is the production entry point of
+		// the operator Resume gesture; it continues the live IDLE session in
+		// place (`continueIdleSession` -> `establishResumedActivationBaseline`
+		// -> `fireAndForgetSend` -> `sdkHost.send` -> the real
+		// `LocalRuntimeHost.runTurn`). Nothing in this path is a test-side
+		// `runTurn` call: the resume authority dispatches it.
+		const OPERATOR_PROMPT = "Operator resume: observe the finished job and complete the task."
+		let resumedSendPromise: Promise<unknown> | undefined
+		const resumedHost = {
+			send: (input: never): Promise<unknown> => f.host.runTurn(input) as Promise<unknown>,
+		}
+		const operatorResume = new SdkFollowupCoordinator({
+			stateManager: {} as never,
+			interactions: {
+				resolvePendingToolApproval: () => false,
+				resolvePendingAskQuestion: () => false,
+			} as never,
+			sessions: {
+				getActiveSession: () => ({
+					sessionId: SESSION_ID,
+					sdkHost: resumedHost,
+					isRunning: false,
+					unsubscribe: () => {},
+				}),
+				setRunning: () => {},
+				fireAndForgetSend: (
+					sdkHost: { send: (input: never) => Promise<unknown> },
+					sessionId: string,
+					prompt: string,
+				) => {
+					resumedSendPromise = sdkHost.send({ sessionId, prompt } as never)
+				},
+			} as never,
+			messages: { appendAndEmit: () => {}, emitSessionEvents: () => {} } as never,
+			taskHistory: { findHistoryItem: async () => undefined } as never,
+			sessionConfigBuilder: {} as never,
+			getTask: () => undefined,
+			createTempSessionHost: async () => {
+				throw new Error("the operator resume boundary must continue the live idle session")
+			},
+			getWorkspaceRoot: async () => workdir,
+			loadInitialMessages: async () => undefined,
+			buildStartSessionInput: () => {
+				throw new Error("the operator resume boundary must not build a new session")
+			},
+			resolveContextMentions: async (text: string) => text,
+			isClineManagedProviderActive: () => false,
+			emitClineAuthError: () => {},
+			resetMessageTranslator: () => {},
+			postStateToWebview: async () => {},
+			runExclusive: async (operation: () => Promise<void>) => {
+				await operation()
+			},
+			onResumeFailed: () => {},
+			onFollowUpAbandoned: () => {},
+		} as never)
+
+		// The resumed run's own bounded probe: 5 no-progress rounds, then a
+		// plain closing turn. The probe is what DISCRIMINATES the recovered
+		// allowance from a carried-over one.
+		const OPERATOR_BURST_PREFIX = "call-c5c3c1-l05r05-op"
+		model.commandStatusBurst = {
+			firstDispatchIndex: DISPATCHES_AT_RE_EXHAUSTION,
+			rounds: unproductiveThreshold,
+			jobId: started.jobId,
+			toolCallIdPrefix: OPERATOR_BURST_PREFIX,
+		}
+		const noticesBeforeResume = stagnationNotices()
+		const dispatchesBeforeResume = model.requests.length
+		expect(dispatchesBeforeResume).toBe(DISPATCHES_AT_RE_EXHAUSTION)
+
+		await operatorResume.askResponse(OPERATOR_PROMPT)
+		expect(resumedSendPromise).toBeDefined()
+		if (!resumedSendPromise) {
+			throw new Error("the operator resume boundary must dispatch a send to the host")
+		}
+		await resumedSendPromise
+
+		// ---- 7 (outcome): what the AUTHORIZED intervention actually did ------
+		// Provider-dispatch cardinality, exactly: ONE resumed run of
+		// (unproductiveThreshold + 1) dispatches — its bounded probe rounds plus
+		// its plain closing turn.
+		const RESUMED_RUN_DISPATCHES = unproductiveThreshold + 1
+		expect(model.requests.length).toBe(dispatchesBeforeResume + RESUMED_RUN_DISPATCHES)
+		expect(f.runtime()?.snapshot().runId).not.toBe(runIdAtReExhaustion)
+		expect(f.runtime()?.snapshot().status).toBe("completed")
+		expect(f.runtime()?.snapshot().lastError).toBeUndefined()
+		// The resumed run's FIRST request carries the operator's own prompt.
+		expect(requestTexts(model.requests[dispatchesBeforeResume]).join("\n")).toContain(OPERATOR_PROMPT)
+		// FRESH RECOVERY AUTHORITY: the episode allowance was re-established —
+		// a NEW corrective instruction (attempt 1/2) was injected after the
+		// resumed run's own unproductive streak.
+		const noticesAfterResume = stagnationNotices()
+		expect(noticesAfterResume).toHaveLength(noticesBeforeResume.length + 1)
+		expect(noticesAfterResume[noticesAfterResume.length - 1]).toContain(
+			`after ${unproductiveThreshold} unproductive round(s)`,
+		)
+		expect(noticesAfterResume[noticesAfterResume.length - 1]).toContain(`(attempt 1/${episodeAllowance})`)
+		// HONEST CARDINALITY: the runtime's transcript PERSISTS across runs, so
+		// the corrective instructions inherited from the two exhausted runs are
+		// still present in the resumed run's requests (2 per exhausted run).
+		// The resumed run's OWN fresh authority is visible as an INCREMENT: its
+		// requests up to and including its fifth unproductive round carry the
+		// inherited baseline, and its NEXT dispatched request carries exactly
+		// ONE more.
+		const inheritedInstructions = stagnationInstructionCount(model.requests[dispatchesBeforeResume - 1])
+		expect(inheritedInstructions).toBe(episodeAllowance * 2)
+		expect(stagnationInstructionCount(model.requests[dispatchesBeforeResume])).toBe(inheritedInstructions)
+		expect(
+			stagnationInstructionCount(model.requests[dispatchesBeforeResume + unproductiveThreshold - 1]),
+		).toBe(inheritedInstructions)
+		expect(stagnationInstructionCount(model.requests[dispatchesBeforeResume + unproductiveThreshold])).toBe(
+			inheritedInstructions + 1,
+		)
+		// DISCRIMINATION (episode-local allowance vs run-scoped ceiling): BOTH
+		// counters of the resumed run restarted at ZERO. After its own single
+		// instruction they read 1/2 and 1/4 — not 2/2 (a carried-over episode
+		// allowance) and not 3/4 (a carried-over run ceiling).
+		const snapshotAfterResume = f.runtime()?.executionStagnationDecisionSnapshot()
+		expect(snapshotAfterResume).toBeDefined()
+		expect(snapshotAfterResume?.effectiveUnproductiveRoundThreshold).toBe(unproductiveThreshold)
+		expect(snapshotAfterResume?.effectiveMaxRecoveryInstructions).toBe(episodeAllowance)
+		expect(snapshotAfterResume?.effectiveMaxTotalRecoveryInstructions).toBe(absoluteCeiling)
+		expect(snapshotAfterResume?.episodeRecoveryInstructions).toBe(1)
+		expect(snapshotAfterResume?.runRecoveryInstructions).toBe(1)
+
+		// ---- 8: the intervention alone publishes NO false completion ---------
+		expect(f.ownedOutstanding()).toEqual([started.jobId])
+		expect(f.completionCommits()).toBe(0)
+		expect(f.completedPhaseWrites()).toBe(0)
+		expect(f.authoritativePublications).toHaveLength(0)
+		expect(f.currentPhase()).not.toBe("completed")
+		const dispatchesAfterIntervention = model.requests.length
+
+		// ---- 9: an AUTHENTIC commitment of J discharges it exactly once ------
+		const handoffsBeforeSettlement = f.observedHandoffs.length
+		expect(handoffsBeforeSettlement).toBe(EXHAUSTION_ROUNDS * 2 + unproductiveThreshold)
+		const settlementHandoff = f.observedHandoffs[handoffsBeforeSettlement - 1]
+		if (!settlementHandoff) throw new Error("the resumed run must have committed authentic handoffs")
+		expect(settlementHandoff.toolCallId).toBe(`${OPERATOR_BURST_PREFIX}-04`)
+		expect(settlementHandoff.toolName).toBe("command_status")
+		expect(settlementHandoff.isError).toBe(false)
+		expect(f.commitSettledCounts).toHaveLength(0)
+		f.setAutoCommit(true)
+		f.deliverCommittedHandoffThroughProductionHook(settlementHandoff)
+		expect(f.preCommit.outstandingBeforeCommit).toEqual([started.jobId])
+		expect(f.commitSettledCounts).toEqual([1])
+		expect(f.ownedOutstanding()).toEqual([])
+		// A duplicate commitment of the SAME identity changes nothing.
+		f.deliverCommittedHandoffThroughProductionHook(settlementHandoff)
+		expect(f.commitSettledCounts).toEqual([1, 0])
+		expect(f.ownedOutstanding()).toEqual([])
+		expect(f.authoritativePublications).toHaveLength(0)
+		expect(f.completionCommits()).toBe(0)
+
+		// ---- 10: the completion is admitted exactly once, with NO new dispatch
+		await f.emitSubmitAndExit()
+		expect(f.completionCommits()).toBe(1)
+		expect(f.authoritativePublications).toHaveLength(1)
+		expect(f.currentPhase()).toBe("completed")
+		expect(model.requests.length).toBe(dispatchesAfterIntervention)
+		// The unrelated foreign obligation is CONSERVED throughout.
+		expect(f.notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID)).toEqual([
+			FOREIGN_JOB_ID,
+		])
+		// A repeated barrier re-evaluation publishes no second completion.
+		await f.events.reevaluateDeferredCompletionBarrier()
+		await drainContinuationTrigger()
+		expect(f.completionCommits()).toBe(1)
+		expect(f.authoritativePublications).toHaveLength(1)
+		expect(model.requests.length).toBe(dispatchesAfterIntervention)
 		expect(f.notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID)).toEqual([
 			FOREIGN_JOB_ID,
 		])
