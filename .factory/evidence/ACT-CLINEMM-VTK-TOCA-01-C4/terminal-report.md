@@ -12,8 +12,13 @@ necessity and canonical adoption are outstanding.
   Reported C3 closure `e5b53a24…` / `36a6dac1…` is the historical C3 report
   identity; the actual working HEAD was the clean C3 closure descendant above.
   Last C3 code subject was `8dcdbfb0a`; tools/tests unchanged since then.
-- SUBJECT (code) HEAD: `7cea00106839261c78679be646e0a77e09b5e745`
-- FINAL HEAD: the evidence-only closure commit on top of `7cea001`.
+- SUBJECT (code) HEAD: `7cea00106839261c78679be646e0a77e09b5e745` (W1 C01
+  witness commit). Follow-up commits: `b26ab2e12` (exclude C01 bridge from base
+  typecheck; first gate receipts), `afd157f39` (SHA-256SUMS fix after a parallel
+  hygiene-log rewrite), `5bc14ea76` (refresh hygiene log to 18785 tracked paths
+  and SHA-256SUMS).
+- FINAL HEAD (at `5bc14ea76`): tree `23a1c7e2835069f60a3acf3aec868809e275b834`.
+  FINAL HEAD: the evidence-only closure commit on top of `5bc14ea76`.
 - Working tree clean before and after; no push.
 - Model SHA-256 conserved byte-for-byte:
   `fab72cc5eeb1a21fac1c310cc5d62ed06370f54867cedf1597bce9787896cc1f`.
@@ -65,11 +70,11 @@ Executed rows (model == production, exact):
 - `apps/vscode/vitest.config.toca-correspondence.ts` include extended to add the
   C01 bridge (the C2 bridge remains).
 
-## Mandatory gates on committed subject `7cea001`
+## Mandatory gates on committed subject `5bc14ea76`
 
 | Gate | Command | Result |
 | --- | --- | --- |
-| Q12 repository hygiene | `bun run verify:repository-hygiene` | exit 0 — PASS 18780 tracked paths, 0 ephemeral root fixtures |
+| Q12 repository hygiene | `bun run verify:repository-hygiene` | exit 0 — PASS 18785 tracked paths, 0 ephemeral root fixtures |
 | Q11 extension typecheck | `cd apps/vscode && bun run check-types` | exit 0 (see correction below) |
 
 Correction: on the `7cea001` code commit, `check-types` actually returned exit 2

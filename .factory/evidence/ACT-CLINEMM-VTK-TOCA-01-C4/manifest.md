@@ -16,7 +16,12 @@ Disposition: **D2 (partial)**. New evidence root:
 
 ## Subject binding
 
-- Code subject HEAD: `7cea00106839261c78679be646e0a77e09b5e745`
+- Code subject HEAD: `7cea00106839261c78679be646e0a77e09b5e745` (W1 C01 witness).
+- Follow-up commits: `b26ab2e12` (exclude C01 bridge from base typecheck; gate
+  receipts), `afd157f39` (SHA-256SUMS fix), `5bc14ea76` (refresh hygiene log to
+  18785 tracked paths + SHA-256SUMS).
+- FINAL HEAD (at `5bc14ea76`): `5bc14ea76f8259403de105288a1730c3d5fe7efe`;
+  tree `23a1c7e2835069f60a3acf3aec868809e275b834`.
 - ENTRY_HEAD: `985efeb0b28ba2ef7b17e9d6fe563038431f97db`
 - Model SHA-256: `fab72cc5eeb1a21fac1c310cc5d62ed06370f54867cedf1597bce9787896cc1f`
 - Bridge SHA-256 (c01, at subject): `1122f25b1ca4f4cc1657605aeb615ce9f473cf7ac50956d2b3662023065a2ae8`
@@ -24,7 +29,7 @@ Disposition: **D2 (partial)**. New evidence root:
 
 ## Gates
 
-- `bun run verify:repository-hygiene` → exit 0 (PASS 18780 tracked paths, 0
+- `bun run verify:repository-hygiene` → exit 0 (PASS 18785 tracked paths, 0
   ephemeral root fixtures).
 - `cd apps/vscode && bun run check-types` → **exit 0 on the committed subject**
   (`gates-check-types.log`, 0 `TS6059`).
