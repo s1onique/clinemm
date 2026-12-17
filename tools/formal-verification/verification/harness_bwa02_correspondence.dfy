@@ -24,25 +24,48 @@ function OutcomeName(o: AwaitOutcome): string {
   case AwaitBoundExceeded => "await_bound_exceeded"
 }
 
-function PhaseName(p: Phase): string {
-  match p
-  case Pending => "Pending"
-  case Running => "Running"
-  case Terminal => "Terminal"
-  case Interrupted => "Interrupted"
-  case Unavailable => "Unavailable"
-  case Detached => "Detached"
-}
+// ACT-CLINEMM-VTK-BWA-02-C3 (U02) BOUNDED PROJECTION CORRECTION.
+//
+// The C2 projection printed `yield_running`/`Running` for EVERY non-admitted
+// case, which wrongly claimed a running envelope for a fast-terminal start
+// (`startRunning == false`, where the join branch is not entered and the
+// incumbent path returns the terminal output). The clock of fields is now:
+//
+//   field 0  path_class   : join_terminal | join_unavailable |
+//                           incumbent_fast_terminal | incumbent_detached |
+//                           incumbent_yield_running
+//   field 1  phase_class  : Terminal | Unavailable | Incumbent
+//                           (Running is projected to the neutral "Incumbent";
+//                            not a claim of a running envelope)
+//   field 2  settled      : the model predicate `IsSettled(phase)` (replaces the
+//                           literal `conserved`, which measured nothing)
+//   field 3  local_continuation : the model predicate `EnablesContinuation(phase)`
+//                           (LOCAL continuation eligibility — NOT runtime
+//                            completion eligibility)
+//
+// The domain is UNCHANGED: mode (2) x notify (2) x startRunning (2) x
+// awaitOutcome (4) = 32 keys.
 
-function DispositionOf(p: Phase): string {
-  if p == Running then "yield_running"
-  else if p == Terminal then "join_terminal"
+function PathClassOf(notify: bool, startRunning: bool, p: Phase): string {
+  if p == Terminal then "join_terminal"
   else if p == Unavailable then "join_unavailable"
-  else "unexpected"
+  else if !startRunning then "incumbent_fast_terminal"
+  else if notify then "incumbent_detached"
+  else "incumbent_yield_running"
 }
 
-function CompletionAuthority(p: Phase): string {
-  if EnablesContinuation(p) then "eligible" else "blocked"
+function PhaseClassOf(p: Phase): string {
+  if p == Terminal then "Terminal"
+  else if p == Unavailable then "Unavailable"
+  else "Incumbent"
+}
+
+function SettledOf(p: Phase): string {
+  if IsSettled(p) then "settled" else "unsettled"
+}
+
+function LocalContinuationOf(p: Phase): string {
+  if EnablesContinuation(p) then "enabled" else "blocked"
 }
 
 function EvaluatePhase(mode: JoinMode, notify: bool, startRunning: bool, o: AwaitOutcome): Phase {
@@ -58,7 +81,7 @@ function EvaluatePhase(mode: JoinMode, notify: bool, startRunning: bool, o: Awai
 method PrintCase(mode: JoinMode, notify: bool, startRunning: bool, o: AwaitOutcome) {
   var ph := EvaluatePhase(mode, notify, startRunning, o);
   print ModeName(mode), ",", notify, ",", startRunning, ",", OutcomeName(o), "|",
-        DispositionOf(ph), ",", PhaseName(ph), ",", "conserved", ",", CompletionAuthority(ph), "\n";
+        PathClassOf(notify, startRunning, ph), ",", PhaseClassOf(ph), ",", SettledOf(ph), ",", LocalContinuationOf(ph), "\n";
 }
 
 method Main() {

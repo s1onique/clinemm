@@ -1,0 +1,25 @@
+  PASS  [14.correspondence] 32/32 cases compared (32 unique keys, outputs sha 6e7c987ee2f0); controls 19 verified; DM01–DM03 7 rejected; model 2da75493dff1 reference bef24600eec6
+BWA_CORRESPONDENCE_SUMMARY={
+  "id": "bwa02.structured-join-authority",
+  "cases": 32,
+  "keys": 32,
+  "outputsSha": "6e7c987ee2f0309c6303db205571069fd506e83f1d4737f8f664286f780195bf",
+  "controls": 19,
+  "decisionControls": [
+    "BWA-DM01-IMPLICIT-YIELD:REJECTED",
+    "BWA-DM02-NONOK-DETACH:REJECTED",
+    "BWA-DM03-PREMATURE-CONTINUATION:REJECTED",
+    "BWA-DM04-WRONG-IDENTITY:REJECTED",
+    "BWA-DM05-DEADLINE-RENEWAL:REJECTED",
+    "BWA-DM06-CROSS-INVOCATION-SUPPRESSION:REJECTED",
+    "BWA-DM07-DOUBLE-PUBLICATION:REJECTED"
+  ],
+  "modelSha256": "2da75493dff1debeed7b698a136a3a8e8ca1d30b9ba907a956b9a049c7a4a304",
+  "referenceSha256": "bef24600eec614a09a706281d30093dacac721b372cc546266a71c0ab6983dd5",
+  "productionSources": {
+    "apps/vscode/src/sdk/structured-command-join-policy.ts": "29632d0bd5c2f631fe4397cfeb8923bc7c8e6ecb62f6a9cbcff97ed9e2d8a080",
+    "apps/vscode/src/sdk/vscode-run-commands-tool.ts": "16077f86a364615a0a3a3f0871c60b124fe4d1cd41875ec078692eb212d513b1"
+  },
+  "dafny": "4.11.0"
+}
+BWA_CORRESPONDENCE_EXIT=0

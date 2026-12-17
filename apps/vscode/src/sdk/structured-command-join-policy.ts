@@ -36,9 +36,16 @@ export interface StructuredJoinDecisionInput {
 /**
  * The STABLE observable disposition class the join decision produces. These
  * three classes are exactly the ones the verified Dafny model distinguishes
- * (`yield_running`, `join_terminal`, `join_unavailable`).
+ * (`not_joined`, `join_terminal`, `join_unavailable`).
+ *
+ * ACT-CLINEMM-VTK-BWA-02-C3 (U02): `not_joined` is a NEUTRAL incumbent-path
+ * label. It replaced the old `yield_running` label, which wrongly claimed a
+ * RUNNING ENVELOPE for a `start.state !== "running"` fast-terminal start (the
+ * join branch is simply not entered; the incumbent path returns the terminal
+ * output). The decision below is a decision-CLASS only — it does not itself
+ * establish runtime completion or identity conservation.
  */
-export type StructuredJoinDisposition = "yield_running" | "join_terminal" | "join_unavailable"
+export type StructuredJoinDisposition = "not_joined" | "join_terminal" | "join_unavailable"
 
 /**
  * Whether the join branch is ENTERED: an admitted join requires the host to
@@ -59,8 +66,8 @@ export function isStructuredJoinAdmitted(input: {
 /**
  * The full normalized disposition of the join decision:
  *
- *   - an invocation that is NOT an admitted join keeps the incumbent running
- *     envelope (`yield_running`);
+ *   - an invocation that is NOT an admitted join takes the neutral incumbent
+ *     path (`not_joined`) — NOT a claim of a running envelope;
  *   - an admitted join whose `awaitTerminal` returned `ok` absorbs the terminal
  *     snapshot (`join_terminal`);
  *   - an admitted join whose `awaitTerminal` returned a non-OK result is a
@@ -69,7 +76,7 @@ export function isStructuredJoinAdmitted(input: {
  */
 export function resolveStructuredJoinDisposition(input: StructuredJoinDecisionInput): StructuredJoinDisposition {
 	if (!isStructuredJoinAdmitted({ mode: input.mode, notify: input.notify, startRunning: input.startRunning })) {
-		return "yield_running"
+		return "not_joined"
 	}
 	return input.awaitOutcome === "ok" ? "join_terminal" : "join_unavailable"
 }

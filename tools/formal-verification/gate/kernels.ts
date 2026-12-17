@@ -381,8 +381,11 @@ export const BWA_CORRESPONDENCE: CorrespondenceSpec = {
 	productionSuite: "src/sdk/__tests__/structured-command-join01.bwa02c2.correspondence.test.ts",
 	productionTest: "BWA02-C2-CORRESPONDENCE",
 	cases: 32,
+	// ACT-CLINEMM-VTK-BWA-02-C3 (U02): field 3 is LOCAL continuation eligibility
+	// (the model's EnablesContinuation), NOT runtime completion eligibility.
+	// The inherited gate contract only requires BOTH values to be exercised.
 	outputFields: 4,
-	completionEligibleValue: "eligible",
+	completionEligibleValue: "enabled",
 	completionBlockedValue: "blocked",
 	dafnyMajor: 4,
 	productionSources: [
