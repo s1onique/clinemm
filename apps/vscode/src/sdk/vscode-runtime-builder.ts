@@ -115,6 +115,13 @@ export interface VscodeExtraToolsOptions {
 	getTerminalManager?: () => VscodeTerminalManager
 	/** Current VS Code terminal execution mode, captured when the session tools are built. */
 	vscodeTerminalExecutionMode?: "vscodeTerminal" | "backgroundExec"
+	/**
+	 * ACT-CLINEMM-VTK-BWA-02 (BWA-02): host-authorized scoped foreground join
+	 * mode for the managed background path. Omitted / `"yield"` preserves the
+	 * incumbent policy; `"join"` joins an ordinary invocation's own terminal
+	 * outcome across the soft wait budget via the incumbent HOBA machinery.
+	 */
+	backgroundJoinMode?: "yield" | "join"
 	/** Registry of in-flight foreground executions for "Proceed While Running". */
 	foregroundCommands?: SdkForegroundCommandCoordinator
 	/**
@@ -245,16 +252,26 @@ export async function createVscodeExtraTools(mcpHub: McpHub, options?: VscodeExt
 	// tool executor capabilities in VscodeSessionHost.
 	if (options?.getTerminalManager) {
 		const executionMode = options.vscodeTerminalExecutionMode ?? "vscodeTerminal"
+		const backgroundJoinMode = options.backgroundJoinMode ?? "yield"
+		// ACT-CLINEMM-VTK-BWA-02 (BWA-02): a joined wait in the managed path can
+		// legitimately outlast the SDK shell-wrapper 30 s default. The wrapper
+		// ceiling must cover the command's own execution deadline (as the
+		// foreground path supplies 1 h and `command_status` supplies deadline +
+		// 60 s). This changes nothing for the incumbent "yield" policy, where
+		// the tool returns at the soft wait budget.
+		const backgroundBashTimeoutMs = backgroundJoinMode === "join" ? DEFAULT_EXECUTION_DEADLINE_MS + 60_000 : undefined
 		tools.push(
 			createVscodeRunCommandsTool({
 				cwd: options.cwd ?? process.cwd(),
 				getTerminalManager: options.getTerminalManager,
-				bashTimeoutMs: executionMode === "vscodeTerminal" ? VSCODE_FOREGROUND_RUN_COMMANDS_TIMEOUT_MS : undefined,
+				bashTimeoutMs:
+					executionMode === "vscodeTerminal" ? VSCODE_FOREGROUND_RUN_COMMANDS_TIMEOUT_MS : backgroundBashTimeoutMs,
 				vscodeTerminalExecutionMode: executionMode,
 				foregroundCommands: options.foregroundCommands,
 				commandJobManager: options.commandJobManager,
 				backgroundWaitBudgetMs: DEFAULT_WAIT_BUDGET_MS,
 				backgroundExecutionDeadlineMs: DEFAULT_EXECUTION_DEADLINE_MS,
+				backgroundJoinMode,
 				// ACT-CLINEMM-RUNTIME-TASK-PROGRESSION01: pass-through to the
 				// run_commands tool so the background state callback fires
 				// when the tool returns RUNNING / reaches a terminal state.

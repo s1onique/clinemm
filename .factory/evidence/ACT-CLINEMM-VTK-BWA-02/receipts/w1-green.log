@@ -1,0 +1,15 @@
+(node:89046) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+ ✓ src/sdk/__tests__/structured-command-wait-authority02.bwa02.w1.test.ts (6 tests) 553ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  17:56:43
+   Duration  3.45s (transform 1.88s, setup 2.61s, import 228ms, tests 553ms, environment 0ms)
+

@@ -245,6 +245,22 @@ export interface VscodeRunCommandsToolOptions {
 	/** Execution deadline for the background path. Defaults to DEFAULT_EXECUTION_DEADLINE_MS. */
 	backgroundExecutionDeadlineMs?: number
 	/**
+	 * ACT-CLINEMM-VTK-BWA-02 (BWA-02): host-authorized scoped foreground join
+	 * mode for the managed background path.
+	 *
+	 * `"yield"` (default) preserves the incumbent policy: an invocation that is
+	 * still running at the soft wait budget returns the running envelope.
+	 * `"join"` authorizes an ordinary invocation (`notifyOnCompletion !== true`)
+	 * to join its OWN job's terminal outcome across the soft wait budget using
+	 * the incumbent HOBA terminal machinery (`CommandJobManager.awaitTerminal`
+	 * / `terminalTransitionPromise`) and return the terminal result inline.
+	 * The wait is bounded by the job's original execution deadline (no
+	 * extension, no relaunch). An explicit detached invocation
+	 * (`notifyOnCompletion: true`) keeps the incumbent running-envelope and
+	 * notification semantics. No shell-text heuristics select the mode.
+	 */
+	backgroundJoinMode?: "yield" | "join"
+	/**
 	 * ACT-CLINEMM-RUNTIME-TASK-PROGRESSION01: lifecycle callback for the
 	 * background execution path. Fires when the tool returns RUNNING
 	 * (with the active jobId) and again when the command reaches a terminal
@@ -1357,6 +1373,40 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 					},
 					context,
 				)
+				// ACT-CLINEMM-VTK-BWA-02 (BWA-02): host-authorized scoped
+				// foreground join. When the host authorized the "join" mode
+				// and this is an ordinary (non-notify) invocation that is
+				// still running at the soft wait budget, join THIS job's own
+				// terminal outcome via the incumbent HOBA terminal machinery
+				// instead of returning a running envelope. One identity
+				// (`start.jobId`), no relaunch, no deadline extension: the
+				// wait is bounded by the manager's own execution deadline
+				// watchdog, which finalizes the job and settles the deferred.
+				// Abort ownership is deliberately NOT released (unlike the
+				// running handoff), so a caller abort cancels the running
+				// command through the manager's incumbent abort listener.
+				// An explicit detached invocation (`notifyOnCompletion: true`)
+				// keeps the incumbent running-envelope semantics.
+				if (options.backgroundJoinMode === "join" && !notifyRequested && start.state === "running") {
+					const awaited = await manager.awaitTerminal({ jobId: start.jobId })
+					if (awaited.ok) {
+						const snapshot = awaited.snapshot
+						// Terminal projection of the SAME authoritative job
+						// identity; the incumbent terminal-result path below
+						// consumes it exactly like a fast-path terminal start.
+						start = {
+							...start,
+							state: snapshot.state,
+							stdout: snapshot.stdout,
+							stderr: snapshot.stderr,
+							exitCode: snapshot.exitCode,
+							signal: snapshot.signal,
+							outputTruncated: snapshot.outputTruncated,
+							elapsedMs: snapshot.elapsedMs,
+							deadlineRemainingMs: snapshot.deadlineRemainingMs,
+						}
+					}
+				}
 				// ACT-CLINEMM-FORK-UPSTREAM-MERGE01: the telemetry label must
 				// name the ACTUAL host (`standalone` vs `vscode`), not a
 				// hard-coded `"vscode"`. Upstream emits the resolved

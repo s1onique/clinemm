@@ -1,0 +1,62 @@
+(node:87288) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+ ❯ src/sdk/__tests__/structured-command-wait-authority02.bwa02.w1.test.ts (6 tests | 2 failed) 549ms
+     × BWA02-R01 (RED): a host-authorized joined ordinary invocation returns no running envelope before its terminal outcome 169ms
+     ✓ BWA02-R02: explicit detached invocation (notifyOnCompletion:true) keeps the running envelope and identity 83ms
+     ✓ BWA02-R03: explicit command_status(awaitTerminal:true) remains a single host-owned terminal await 127ms
+     ✓ BWA02-R04: an invocation terminalizing before the soft threshold returns the inline terminal result 2ms
+     × BWA02-R05: cancellation across the join threshold yields a truthful cancelled outcome without duplicate publication 164ms
+     ✓ BWA02-R06: independent invocations keep distinct identities and concurrent terminal behavior 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/structured-command-wait-authority02.bwa02.w1.test.ts > ACT-CLINEMM-VTK-BWA-02 — structured command wait authority (W1) > BWA02-R01 (RED): a host-authorized joined ordinary invocation returns no running envelope before its terminal outcome
+AssertionError: the invocation must stay pending across the soft wait budget: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/sdk/__tests__/structured-command-wait-authority02.bwa02.w1.test.ts:250:94
+    248|   handle.resolveExit(0)
+    249|   const { entry, raw } = await invocation
+    250|   expect(settledAtThreshold, "the invocation must stay pending across …
+       |                                                                                              ^
+    251|   expect(raw).not.toContain('"status":"running"')
+    252|   expect(raw).toContain("joined-bwa02-done")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/sdk/__tests__/structured-command-wait-authority02.bwa02.w1.test.ts > ACT-CLINEMM-VTK-BWA-02 — structured command wait authority (W1) > BWA02-R05: cancellation across the join threshold yields a truthful cancelled outcome without duplicate publication
+AssertionError: still pending at the soft threshold: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/sdk/__tests__/structured-command-wait-authority02.bwa02.w1.test.ts:317:63
+    315|   await waitForSpawned(h)
+    316|   await sleep(160)
+    317|   expect(settledCount, "still pending at the soft threshold").toBe(0)
+       |                                                               ^
+    318|   const jobId = h.manager.getActiveJobIds()[0]
+    319|   expect(typeof jobId).toBe("string")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+   Start at  17:56:20
+   Duration  3.26s (transform 1.77s, setup 2.49s, import 162ms, tests 549ms, environment 0ms)
+
