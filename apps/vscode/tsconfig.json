@@ -618,6 +618,18 @@
 		// which would make the base compile report TS6059 errors for files
 		// this project does not own. The same exclusion is applied to every
 		// other witness with this import shape.
-		"src/sdk/__tests__/interactive-tool-coexistence01.itc01.test.ts"
+		"src/sdk/__tests__/interactive-tool-coexistence01.itc01.test.ts",
+		// ACT-CLINEMM-EAC-TOCA-C5-C1 W3/D08: the pending-prompt queue drainage
+		// and successor-authority witness imports the REAL
+		// `PendingPromptsController` by DEEP RELATIVE PATH
+		// (`../../../../../sdk/packages/core/src/runtime/turn-queue/
+		// pending-prompt-service`) so the queue authority it drives is the
+		// production one, not the base config's `@cline/core` stub. That
+		// source tree lives outside this project's `rootDir`, so the base
+		// compile would report TS6059 for files this project does not own.
+		// Same exclusion as every other witness with this import shape (the
+		// BJCC-05-C1 deep-relative-path entries above); the base vitest
+		// config resolves the import without any alias and runs it green.
+		"src/sdk/__tests__/terminal-recovery-authority-c5c1.d08.probe.test.ts"
 	]
 }
