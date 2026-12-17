@@ -1899,6 +1899,22 @@ export class LocalRuntimeHost implements RuntimeHost {
 			// observation — and it is undefined when the operator has tracing
 			// OFF, so the default path is unchanged.
 			modelBehaviorTraceSink: configWithProvider.modelBehaviorTraceSink,
+			// ACT-CLINEMM-EAC-TOCA-C5-C3-DEFERRED-TERMINAL-SETTLEMENT-LIVENESS-01:
+			// forward the host-configured COMMITTED TOOL-RESULT HANDOFF hook
+			// into the `AgentConfig` the runtime actually receives.
+			//
+			// Without this forwarding the hook stopped at the session config:
+			// `AgentRuntime.config.onToolResultCommitted` was always undefined,
+			// so `notifyToolResultCommitted` returned early and the deferred
+			// canonical observation registered by `command_status` was never
+			// committed — the obligation stayed unconsumed and the completion
+			// barrier held forever (the live incident's repeated
+			// `terminal_observation_deferred phase=registered` with ZERO
+			// `terminal_observation_commitment` records).
+			//
+			// It is forwarded VERBATIM. The hook does not decide anything in
+			// the runtime: the host owns the settlement authority it advances.
+			onToolResultCommitted: configWithProvider.onToolResultCommitted,
 			thinking: configWithProvider.thinking,
 			reasoningEffort:
 				configWithProvider.reasoningEffort ?? providerConfig.reasoningEffort,

@@ -906,6 +906,25 @@ export interface AgentConfig {
 	 */
 	modelBehaviorTraceSink?: import("../runtime/model-behavior-trace").ModelBehaviorTraceSink;
 	/**
+	 * ACT-CLINEMM-EAC-TOCA-C5-C3-DEFERRED-TERMINAL-SETTLEMENT-LIVENESS-01:
+	 * the COMMITTED TOOL-RESULT HANDOFF notification the host configures.
+	 *
+	 * The host (`vscode-session-host.ts`) configures it to advance the
+	 * deferred canonical-observation settlement whose prerequisite is the
+	 * committed tool-result handoff (`commitDeferredCanonicalObservations`).
+	 * It is forwarded verbatim to `AgentRuntimeConfig`; the runtime neither
+	 * decides nor observes an outcome — the host owns the settlement.
+	 *
+	 * When absent (the default) the runtime pays a single null check per
+	 * tool result and behaves bit-identically to a build without it.
+	 */
+	onToolResultCommitted?: (input: {
+		toolCallId: string;
+		toolName: string;
+		isError: boolean;
+		output: unknown;
+	}) => void;
+	/**
 	 * ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W3): optional read-only
 	 * observation sink for the compaction SHADOW.
 	 *

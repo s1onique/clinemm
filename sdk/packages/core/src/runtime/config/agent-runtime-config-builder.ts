@@ -143,6 +143,21 @@ export function createAgentRuntimeConfig(
 		// decision.
 		modelBehaviorTraceSink:
 			input.modelBehaviorTraceSink ?? agentConfig.modelBehaviorTraceSink,
+		// ACT-CLINEMM-EAC-TOCA-C5-C3-DEFERRED-TERMINAL-SETTLEMENT-LIVENESS-01:
+		// forward the host-configured COMMITTED TOOL-RESULT HANDOFF hook into
+		// the `AgentRuntimeConfig` the runtime actually receives.
+		//
+		// This builder constructs the runtime config FIELD-BY-FIELD, so a
+		// field not listed here is SILENTLY DROPPED. `onToolResultCommitted`
+		// was missing, so `AgentRuntime.config.onToolResultCommitted` was
+		// always `undefined` in production: `notifyToolResultCommitted`
+		// returned early and the deferred canonical observation registered by
+		// `command_status` was never committed — the obligation stayed
+		// unconsumed and the completion barrier held forever.
+		//
+		// Forwarded VERBATIM: the hook is the host's own settlement boundary
+		// and the runtime neither decides nor observes an outcome.
+		onToolResultCommitted: agentConfig.onToolResultCommitted,
 		runEndTelemetryProperties: input.runEndTelemetryProperties,
 		initialMessages: input.initialMessages,
 		completionPolicy:
