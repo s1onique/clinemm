@@ -1,0 +1,18 @@
+$ bun run protos && bunx tsc --noEmit && bun run check-types:compat && bun run check-types:webview
+$ node scripts/build-proto.mjs
+Compiling Protocol Buffers...
+Processing 25 proto files from /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/proto
+Generated ProtoBus files at:
+- /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/services/grpc-client.ts
+- /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/vscode/protobus-service-types.ts
+- /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/vscode/protobus-services.ts
+- /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/standalone/protobus-server-setup.ts
+Generated Host Bridge client files at:
+- /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/host-bridge-client-types.ts
+- /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/standalone/host-bridge-clients.ts
+- /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/generated/hosts/vscode/hostbridge-grpc-service-config.ts
+$ biome format --config-path ./biome.jsonc src/shared/proto src/core/controller src/hosts/ webview-ui/src/services src/generated --write --no-errors-on-unmatched
+Formatted 344 files in 143ms. Fixed 1 file.
+$ bunx tsc --project tsconfig.vscode-compat.json --noEmit
+$ cd webview-ui && bunx tsc -p tsconfig.app.json --noEmit && bunx tsc -p tsconfig.node.json --noEmit
+CHECK_TYPES_EXIT=0

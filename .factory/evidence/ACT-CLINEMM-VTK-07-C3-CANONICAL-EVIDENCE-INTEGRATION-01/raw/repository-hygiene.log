@@ -1,0 +1,18 @@
+bun test v1.4.4 (38afee6c8)
+
+factory/scripts/repository-hygiene.test.ts:
+(pass) repository root hygiene — findRootFixtureViolations > reports the 30 historically leaked fixtures [0.24ms]
+(pass) repository root hygiene — findRootFixtureViolations > does not report ordinary tracked paths [0.04ms]
+(pass) repository root hygiene — findRootFixtureViolations > does not report a root-level FILE that starts with the prefix [0.01ms]
+(pass) repository root hygiene — findRootFixtureViolations > normalizes Windows-style separators [0.02ms]
+(pass) repository root hygiene — findRootFixtureViolations > ignores empty path entries
+(pass) repository root hygiene — findRootFixtureViolations > exposes the documented prefix list
+(pass) repository root hygiene — formatRootFixtureViolations > mentions every offending path and the remediation [0.07ms]
+(pass) repository root hygiene — live repository state > has no ephemeral root fixture tracked by git [24.87ms]
+(pass) repository root hygiene — live repository state > has an ignore rule that keeps leaked fixtures out of the index [14.43ms]
+
+ 9 pass
+ 0 fail
+ 17 expect() calls
+Ran 9 tests across 1 file. [47.00ms]
+HYGIENE_EXIT=0

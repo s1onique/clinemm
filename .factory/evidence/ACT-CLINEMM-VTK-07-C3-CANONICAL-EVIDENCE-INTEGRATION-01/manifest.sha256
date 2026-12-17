@@ -1,0 +1,14 @@
+4a31629445c29c90e59e8e1aa99823bd2bf201c8b6777dcbe23a8797fa241ead  ./raw/R01-red-baseline-ed820c568-receipt.json
+051e48d67af48e98e791cecd50743462c07a0b95e2ceb3777935250a00b05da0  ./raw/R01-red-baseline-ed820c568.log
+340222ee79dbb20a90843ff1fc7e62cd894c49334ac1075516b08c8f36a9ae73  ./raw/canonical-adversarial-receipt.json
+5dd6b869c8b9c42cb0da2194a37020ee1985e2c1cff529ed2a3d7f88f14ccb1a  ./raw/canonical-adversarial.log
+d1c5d07367bdf5f3733f272460e9c122b166c62da418a9f9b493d3f00c2aebb2  ./raw/canonical-normal-receipt.json
+1fa8caf76ce4fecd44abe7d07fd1f8a57609f94e149cec7a27c8e0401f4ad46a  ./raw/canonical-normal.log
+e09ed593de8e880b62045ab34a827a4ca4217ad673b7c6d753477ce8f176a2a4  ./raw/check-types.log
+eee8c6f296e9d9b688b1664330e5ac5d7a20249d2429fdab922a4e2e859e52d1  ./raw/editor-regression-suite.log
+08859fdf789c8dd2a206547268341064d38f705e8a670ace8a8c746726499739  ./raw/gate-unit-tests.log
+ceca59f8a5069b723f881ba81c4897f22b114c130dca17b1fb4c64e14fa39c9f  ./raw/repository-hygiene.log
+9909f41838f682d7391a5ccc9efd18d3319c3b26d09d63a319a98aa17b6e63f5  ./raw/scoped-kernel-editor-receipt.json
+1fe39c7dee2af86e404c60c7dbfc6d93257eccd293646b06a766be0f0bde9731  ./raw/scoped-kernel-editor.log
+64623aaad3110cca36e7870419a9da9d7c962330d52f16077dd162a7688c897c  ./roster-identity.json
+b178ee82de72a6814cedaf6348c58b197f738835af9fa754e0efecb2541612cd  ./terminal-report.md
