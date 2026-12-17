@@ -57,6 +57,7 @@ failures stay NOT_QUALIFIED; Q14/Q01/Q03 are reused C3 evidence (unchanged sourc
 - `nix develop path:./tools/formal-verification` failed in this environment (read-only nix fetcher cache); the gate entry point was executed directly with `dafny` from the system profile and a `node` binary from the nix store on `PATH` — same entry point, same fail-closed logic.
 - The exempt untracked directory `tools/formal-verification/verification/harness_vtk05_correspondence-py/` appeared in the worktree and was left untouched/untracked.
 - The reported external stray file was not read or modified.
+- **Branch-advance disclosure (correction)**: ENTRY_HEAD `d84c5b08a` was observed at entry (`git rev-parse HEAD`), but during the session the branch advanced to `0121f93eef56960a4b4e1a4b0fe6f2af835a67be` (an external VTK-TOCA C3-W4 variant commit, 52 files: `.factory/evidence/ACT-CLINEMM-VTK-TOCA-01*`, `tools/formal-verification/verification/*`, and one added test `vtk-toca-correspondence.c2.bridge.test.ts`; no production source change under `apps/vscode/src` other than that test). SUBJECT_HEAD `4f46a10f0` has `0121f93ee` as its parent. All gates and witnesses reported above were executed AFTER that advance (20:08–20:15) against exactly the content committed as SUBJECT_HEAD, so the PASS evidence corresponds to SUBJECT_HEAD, not to the superseded C3-evidence-insertion tree. C3's frozen evidence directory was not modified (its `SHA256SUMS` verified at entry and is untouched).
 
 ## Operator next action
 
