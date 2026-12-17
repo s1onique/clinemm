@@ -68,6 +68,8 @@ interface CapturedEnqueueIdentity {
 	readonly sessionId: string
 	readonly taskId: string | undefined
 	readonly enqueueEpoch: number
+	/** ACT-CLINEMM-EAC-TOCA-C1 — causal successor-admission generation. */
+	readonly successorAdmissionGeneration?: number
 }
 
 interface Harness {
@@ -272,10 +274,7 @@ async function emitCompletionAttempt(
 function applyDelayedVerdict(h: Harness, captured: CapturedEnqueueIdentity): void {
 	;(
 		h.coordinator as unknown as {
-			applyBlockedCompletionContinuationOutcome: (
-				c: CapturedEnqueueIdentity,
-				o: { kind: "stalled_no_progress" },
-			) => void
+			applyBlockedCompletionContinuationOutcome: (c: CapturedEnqueueIdentity, o: { kind: "stalled_no_progress" }) => void
 		}
 	).applyBlockedCompletionContinuationOutcome(captured, { kind: "stalled_no_progress" })
 }
@@ -285,6 +284,8 @@ function captureIdentity(h: Harness): CapturedEnqueueIdentity {
 		sessionId: h.sessionId,
 		taskId: h.taskId,
 		enqueueEpoch: h.translatorState.getMinter().epoch,
+		successorAdmissionGeneration: (h.coordinator as unknown as { bcbSuccessorAdmissionGeneration: number })
+			.bcbSuccessorAdmissionGeneration,
 	}
 }
 
@@ -344,6 +345,54 @@ describe("ACT-CLINEMM-EAC-TOCA — RED-B: stale stalled verdict vs admitted succ
 		// THE CONTRACT: the admitted successor's authority is conserved.
 		expect(h.tracker.currentPhase).toBe(successorPhaseBefore)
 		expect(h.tracker.currentWriterId).toBe(successorWriterBefore)
+		expect(h.tracker.currentPhase).not.toBe("error")
+		expect(getCompletionContinuationUpstreamCounters().blockedOutcomeStalledNoProgress ?? 0).toBe(0)
+	})
+
+	/**
+	 * B07 — INDEPENDENT USER PROMPT supersedes the held episode.
+	 *
+	 * The predecessor's authority-presence Boolean was cleared by an INDEPENDENT
+	 * prompt write (the `else` branch of the pending-prompt-submitted handler),
+	 * re-opening the stale-revocation hole: after a host-owned successor owned
+	 * `streaming`, an independent user prompt took `streaming` (causal admission
+	 * advanced) and then the stale A verdict committed `error` over the ACTIVE
+	 * independent prompt.
+	 *
+	 * The committed phase + writer are IDENTICAL to the B03 / eac02 R02 state
+	 * (current verdict applied while committed phase is `streaming`), so phase
+	 * identity alone cannot discriminate. The causal successor-admission
+	 * generation does: a verdict decided BEFORE the independent admission is
+	 * obsolete and refused.
+	 */
+	it("B07: a stale stalled verdict must not revoke an active independent-prompt successor", async () => {
+		const h = makeHarness()
+		// `capturedA` is decided at episode A (successor-admission generation = 1).
+		const capturedA = await establishEpisode(h)
+		expect(capturedA.successorAdmissionGeneration).toBe(1)
+
+		// Host-owned successor B admitted under the live barrier (generation = 2).
+		await h.coordinator.handleSessionEvent(pendingPromptSubmittedContinuation(h.sessionId))
+		await drain()
+		expect(h.tracker.currentPhase).toBe("streaming")
+		expect(h.tracker.currentWriterId).toBe("session-event-pending-prompt-submitted")
+
+		// An INDEPENDENT user prompt takes `streaming` (generation = 3). This is a
+		// LEGITIMATE active run that the stale A verdict must not revoke.
+		await h.coordinator.handleSessionEvent(pendingPromptSubmitted(h.sessionId))
+		await drain()
+		const independentPhaseBefore = h.tracker.currentPhase
+		const independentWriterBefore = h.tracker.currentWriterId
+		expect(independentPhaseBefore).toBe("streaming")
+		expect(independentWriterBefore).toBe("session-event-pending-prompt-submitted")
+
+		// THE OBSOLETE DISPOSITION ARRIVES (captured before the successor admissions).
+		applyDelayedVerdict(h, capturedA)
+		await drain()
+
+		// THE CONTRACT: the independent successor's authority is conserved.
+		expect(h.tracker.currentPhase).toBe(independentPhaseBefore)
+		expect(h.tracker.currentWriterId).toBe(independentWriterBefore)
 		expect(h.tracker.currentPhase).not.toBe("error")
 		expect(getCompletionContinuationUpstreamCounters().blockedOutcomeStalledNoProgress ?? 0).toBe(0)
 	})

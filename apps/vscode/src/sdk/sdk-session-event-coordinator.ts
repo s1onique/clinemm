@@ -1226,34 +1226,41 @@ export class SdkSessionEventCoordinator {
 	private bcbHoldResumablePublished = false
 
 	/**
-	 * ACT-CLINEMM-EAC-TERMINAL-OBSERVATION-AND-CONTINUATION-AUTHORITY-CONSERVATION-01
-	 * (EAC-TOCA, RED-B): whether a HOST-OWNED continuation successor was
-	 * ADMITTED under the live BCB barrier and still owns the committed
-	 * `streaming` phase.
+	 * ACT-CLINEMM-EAC-TOCA-C1 — CAUSAL-IDENTITY SUCCESSOR-ADMISSION GENERATION.
 	 *
-	 * The LIVE incident (2026-12-17) committed `resumable` (BCB hold), then the
-	 * host-owned continuation drained under the live barrier -> committed
-	 * `streaming` (writer `session-event-pending-prompt-submitted`, a successor
-	 * run is now ADMITTED under the same epoch), and then a stale
-	 * `stalled_no_progress` disposition committed `streaming -> error`
-	 * (`session-event-bcb-blocked-stalled-no-progress`), exposing an actionable
-	 * Retry while the successor executed.
+	 * Monotonic coordinator-private counter that advances every time a
+	 * successor ACTIVE run is ADMITTED into the `streaming` phase by the
+	 * `pending_prompt_submitted` writer — whether the host-owned BCB
+	 * continuation OR an independent user prompt (both write `streaming`
+	 * under `session-event-pending-prompt-submitted`).
 	 *
-	 * The stalled-verdict ownership fence (L5125) only refused when the
-	 * committed `resumable` was NOT the BCB hold (the operator-cancel case).
-	 * When a successor continuation has advanced the committed phase to
-	 * `streaming`, the fence's `=== "resumable"` predicate is false, so the
-	 * obsolete disposition overwrote the successor's phase.
+	 * WHY THIS EXISTS (causal identity, not authority presence).
+	 * `applyBlockedCompletionContinuationOutcome` runs in the `.then` of an
+	 * ASYNCHRONOUS enqueue decision. The verdict it carries was decided for
+	 * the held episode that was current AT DECISION TIME; between the
+	 * decision and its application a successor run may legitimately be
+	 * ADMITTED. Once a successor is admitted, that earlier verdict has LOST
+	 * causal authority and must not revoke the successor.
 	 *
-	 * This signal is the admission fact the source already holds at the
-	 * host-owned continuation admission branch (a host-owned continuation vs an
-	 * independent user prompt share the same committed writer id, so the writer
-	 * identity alone cannot distinguish them). It is set ONLY by that admission
-	 * branch and cleared by any supersession (marker clearance) or an
-	 * independent prompt's streaming write, so it can never outlive the
-	 * successor's streaming phase it describes.
+	 * A Boolean "successor admitted" presence flag cannot express this: it
+	 * is also true for an INDEPENDENT prompt, and it cannot tell a STALE
+	 * verdict (decided before the admission) from a CURRENT verdict (decided
+	 * AFTER it) that happens to be applied while the committed phase is
+	 * `streaming` because the BCB hold legitimately suppressed `resumable`
+	 * (preserved `observation_unavailable` reason; eac02 R02). The committed
+	 * phase/writer/epoch alone are identical in those two witnessed states.
+	 *
+	 * The generation is a CAUSAL counter, not epoch/writer/chronology: the
+	 * verdict captures the value at decision time (alongside the captured
+	 * session/task/epoch identity triple) and the apply boundary refuses
+	 * whenever the live generation has advanced since the capture.
+	 *
+	 * LIFETIME: this is an ever-increasing count scoped to the coordinator
+	 * instance. It is never reset to 0 (a reset would let an old capture
+	 * match a future admission); correctness relies only on inequality, so
+	 * the counter cannot leak authority across episodes.
 	 */
-	private bcbContinuationSuccessorAdmitted = false
+	private bcbSuccessorAdmissionGeneration = 0
 
 	/**
 	 * ACT-CLINEMM-COMPLETION-AUTHORITY-SESSION-LIFECYCLE01-CORRECTION03-MCP-TOOL-RESTART-CAUSAL-REPRODUCTION:
@@ -3603,6 +3610,10 @@ export class SdkSessionEventCoordinator {
 			const capturedSessionId = activeSession.sessionId
 			const capturedTaskId = taskId
 			const capturedEnqueueEpoch = this.options.messageTranslatorState.getMinter().epoch
+			// ACT-CLINEMM-EAC-TOCA-C1 — capture the successor-admission generation
+			// at the decision boundary so a successor admitted before the verdict
+			// is applied makes this verdict causally obsolete.
+			const capturedSuccessorAdmissionGeneration = this.bcbSuccessorAdmissionGeneration
 			void this.enqueueCompletionContinuationIfHeld(capturedSessionId, unconsumedOwnedTerminalResultCount, capturedTaskId)
 				.then((outcome) => {
 					if (outcome.kind === "delivered") {
@@ -3626,7 +3637,12 @@ export class SdkSessionEventCoordinator {
 					// publication to a marker of the same epoch
 					// (no fabrication, no cross-epoch stamp).
 					this.applyBlockedCompletionContinuationOutcome(
-						{ sessionId: capturedSessionId, taskId: capturedTaskId, enqueueEpoch: capturedEnqueueEpoch },
+						{
+							sessionId: capturedSessionId,
+							taskId: capturedTaskId,
+							enqueueEpoch: capturedEnqueueEpoch,
+							successorAdmissionGeneration: capturedSuccessorAdmissionGeneration,
+						},
 						outcome,
 					)
 				})
@@ -4178,6 +4194,9 @@ export class SdkSessionEventCoordinator {
 		if (!heldObligation) return
 		const capturedSessionId = activeSession.sessionId
 		const capturedEnqueueEpoch = this.options.messageTranslatorState.getMinter().epoch
+		// ACT-CLINEMM-EAC-TOCA-C1 — capture the successor-admission generation
+		// at the decision boundary (same frame as the epoch capture).
+		const capturedSuccessorAdmissionGeneration = this.bcbSuccessorAdmissionGeneration
 		// The settlement is AWAITED here, unlike the fire-and-forget trigger
 		// inside the re-evaluation's own path. The re-evaluation must not
 		// return before the host has decided whether the required result
@@ -4192,7 +4211,12 @@ export class SdkSessionEventCoordinator {
 					)
 				}
 				this.applyBlockedCompletionContinuationOutcome(
-					{ sessionId: capturedSessionId, taskId, enqueueEpoch: capturedEnqueueEpoch },
+					{
+						sessionId: capturedSessionId,
+						taskId,
+						enqueueEpoch: capturedEnqueueEpoch,
+						successorAdmissionGeneration: capturedSuccessorAdmissionGeneration,
+					},
 					outcome,
 				)
 			})
@@ -4966,6 +4990,20 @@ export class SdkSessionEventCoordinator {
 			 * cross-epoch stamp).
 			 */
 			readonly enqueueEpoch: number
+			/**
+			 * ACT-CLINEMM-EAC-TOCA-C1 — CAUSAL IDENTITY.
+			 *
+			 * The `bcbSuccessorAdmissionGeneration` value captured at the
+			 * decision boundary, in the SAME synchronous frame as the
+			 * `enqueueEpoch` capture. A `stalled_no_progress` verdict is
+			 * causally OBSOLETE and refused whenever the live generation
+			 * has advanced since this capture (a successor run was admitted
+			 * after the verdict was decided). Optional for backward
+			 * compatibility with callers/tests that predate the generation —
+			 * when absent the generation fence is inert (no successor
+			 * admission can be attributed to the gap).
+			 */
+			readonly successorAdmissionGeneration?: number
 		},
 		outcome:
 			| { kind: "delivered"; heldJobIds: readonly string[]; continuationSessionEpoch: string }
@@ -5164,21 +5202,44 @@ export class SdkSessionEventCoordinator {
 				)
 				return
 			}
-			// ACT-CLINEMM-EAC-TOCA (RED-B): SUCCESSOR AUTHORITY CONSERVATION.
-			// A host-owned continuation successor was ADMITTED under the live
-			// barrier and owns the committed `streaming` phase (writer
-			// `session-event-pending-prompt-submitted`). The stalled disposition
-			// was decided for the earlier held episode and has LOST authority; it
-			// must not revoke the admitted successor by committing
-			// `streaming -> error`. Fenced at the commit boundary (effect, not
-			// entry), using the admission fact the coordinator holds.
-			const committedPhase = this.options.getTurnPhase?.()
-			const committedPhaseIsSuccessorStreaming =
-				committedPhase === "streaming" &&
-				(committedWriterId === undefined || committedWriterId === "session-event-pending-prompt-submitted")
-			if (this.bcbContinuationSuccessorAdmitted && committedPhaseIsSuccessorStreaming) {
+			// ACT-CLINEMM-EAC-TOCA (RED-B) / C1 causal identity: SUCCESSOR
+			// AUTHORITY CONSERVATION.
+			//
+			// A successor run ADMITTED before this verdict is applied has LOST
+			// authority over the episode the verdict was decided for; the stale
+			// disposition must not revoke the admitted successor by committing
+			// `streaming -> error`.
+			//
+			// The discriminator is the CAUSAL SUCCESSOR-ADMISSION GENERATION,
+			// NOT a presence flag and NOT the committed phase alone:
+			//   - the verdict captures `successorAdmissionGeneration` at its
+			//     decision boundary (same frame as the session/task/epoch triple);
+			//   - the pending-prompt-submitted admission writer advances the live
+			//     generation whenever it admits an ACTIVE run — host-owned
+			//     continuation OR independent prompt (both write `streaming`);
+			//   - if the live generation has ADVANCED since the capture, a
+			//     successor was admitted AFTER the verdict was decided, so the
+			//     disposition is causally obsolete and refused.
+			//
+			// Why the committed phase/writer cannot carry this identity: a
+			// legitimate CURRENT stalled verdict can be applied while the
+			// committed phase is STILL `streaming`, because the BCB hold
+			// legitimately suppresses its `resumable` re-publication when the
+			// marker preserves an `observation_unavailable` reason (eac02 R02).
+			// That state is phase/writer/epoch-identical to a stale verdict over
+			// an admitted successor (C1 B07), and only the causal generation
+			// separates them. A presence Boolean cannot either: it is true for
+			// an independent prompt and cannot tell pre-admission from
+			// post-admission decisions.
+			//
+			// When the captured generation is absent (legacy callers/tests) the
+			// fence is inert; production capture sites always supply it.
+			if (
+				captured.successorAdmissionGeneration !== undefined &&
+				this.bcbSuccessorAdmissionGeneration !== captured.successorAdmissionGeneration
+			) {
 				Logger.warn(
-					"[SdkController] delayed stalled_no_progress verdict refused: an admitted host-owned continuation successor owns the committed streaming phase, so the obsolete disposition cannot revoke successor authority",
+					"[SdkController] delayed stalled_no_progress verdict refused: a successor run was admitted after this verdict was decided, so the obsolete disposition cannot revoke successor authority",
 				)
 				return
 			}
@@ -5619,6 +5680,14 @@ export class SdkSessionEventCoordinator {
 				//   all UNTOUCHED.
 				const barrierHoldsThisTurn = this.isDeferredCompletionBarrierLiveFor(activeSession.sessionId)
 				const promptIsHostOwnedContinuation = event.payload.runtimeControlKind === "completion_continuation_control"
+				// ACT-CLINEMM-EAC-TOCA-C1 — CAUSAL IDENTITY: a `pending_prompt_submitted`
+				// activation write below admits an ACTIVE run into `streaming` (the
+				// host-owned BCB continuation OR an independent prompt). Advance the
+				// successor-admission generation so any stalled disposition decided
+				// for an EARLIER held episode is causally obsolete and fenced at
+				// `applyBlockedCompletionContinuationOutcome`, while a verdict decided
+				// AFTER this admission (a legitimate CURRENT failure) still commits.
+				this.bcbSuccessorAdmissionGeneration += 1
 				if (barrierHoldsThisTurn && promptIsHostOwnedContinuation) {
 					// The held obligation is still outstanding AND the
 					// drained prompt is the BCB's OWN continuation.
@@ -5644,12 +5713,6 @@ export class SdkSessionEventCoordinator {
 						"session-event-pending-prompt-submitted",
 					)
 					this.bcbHoldResumablePublished = false
-					// ACT-CLINEMM-EAC-TOCA (RED-B): the host-owned continuation
-					// successor is now ADMITTED under the live barrier and owns the
-					// committed streaming phase. Record the admission so the
-					// stalled-verdict ownership fence refuses an obsolete disposition
-					// that has lost authority for the earlier held episode.
-					this.bcbContinuationSuccessorAdmitted = true
 				} else {
 					// EITHER the barrier does not hold this turn's
 					// completion, OR the drained prompt is NOT the
@@ -5666,10 +5729,6 @@ export class SdkSessionEventCoordinator {
 						"session-event-pending-prompt-submitted",
 					)
 					this.bcbHoldResumablePublished = false
-					// ACT-CLINEMM-EAC-TOCA (RED-B): an INDEPENDENT user prompt opened
-					// this streaming phase (not the host-owned continuation), so the
-					// successor-continuation admission no longer describes it.
-					this.bcbContinuationSuccessorAdmitted = false
 				}
 			}
 			const zeroCostPromise = this.zeroCostForFreeClineModel(result)
@@ -6846,12 +6905,14 @@ export class SdkSessionEventCoordinator {
 										const capturedSessionId = activeSession.sessionId
 										const capturedTaskId = this.options.getTask?.()?.taskId
 										const capturedEnqueueEpoch = this.options.messageTranslatorState.getMinter().epoch
+										const capturedSuccessorAdmissionGeneration = this.bcbSuccessorAdmissionGeneration
 										if (!sameObligationAlreadyObservationUnavailable) {
 											this.applyBlockedCompletionContinuationOutcome(
 												{
 													sessionId: capturedSessionId,
 													taskId: capturedTaskId,
 													enqueueEpoch: capturedEnqueueEpoch,
+													successorAdmissionGeneration: capturedSuccessorAdmissionGeneration,
 												},
 												{
 													kind: "fail_closed" as const,
@@ -6910,6 +6971,7 @@ export class SdkSessionEventCoordinator {
 										const capturedSessionId = activeSession.sessionId
 										const capturedTaskId = this.options.getTask?.()?.taskId
 										const capturedEnqueueEpoch = this.options.messageTranslatorState.getMinter().epoch
+										const capturedSuccessorAdmissionGeneration = this.bcbSuccessorAdmissionGeneration
 										void this.enqueueCompletionContinuationIfHeld(
 											capturedSessionId,
 											unconsumedOwnedTerminalResultsForC10,
@@ -6934,6 +6996,7 @@ export class SdkSessionEventCoordinator {
 														sessionId: capturedSessionId,
 														taskId: capturedTaskId,
 														enqueueEpoch: capturedEnqueueEpoch,
+														successorAdmissionGeneration: capturedSuccessorAdmissionGeneration,
 													},
 													outcome,
 												)

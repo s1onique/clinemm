@@ -96,6 +96,8 @@ interface CapturedEnqueueIdentity {
 	readonly sessionId: string
 	readonly taskId: string | undefined
 	readonly enqueueEpoch: number
+	/** ACT-CLINEMM-EAC-TOCA-C1 — causal successor-admission generation. */
+	readonly successorAdmissionGeneration?: number
 }
 
 /** One COMMITTED lifecycle transition: a change of the (phase, writerId) pair. */
@@ -321,6 +323,8 @@ function captureIdentity(h: Harness): CapturedEnqueueIdentity {
 		sessionId: h.sessionId,
 		taskId: h.taskId,
 		enqueueEpoch: h.translatorState.getMinter().epoch,
+		successorAdmissionGeneration: (h.coordinator as unknown as { bcbSuccessorAdmissionGeneration: number })
+			.bcbSuccessorAdmissionGeneration,
 	}
 }
 
