@@ -199,6 +199,41 @@ New bridge:
 - Evidence: `w1-c07-run1/c07.log` (EXIT=0; `Tests 1 passed (1)`) and
   `w1-c07-run1/model-rows.txt` (10 raw model rows).
 
+## W6 — C06 observation-capacity pressure / reservations (EXECUTED, GREEN)
+
+New bridge:
+`apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c06.observation-pressure.bridge.test.ts`
+
+- Drives the REAL observation-capacity admission contract of
+  `BackgroundNotifyCoordinator`: `tryReserveObservationCapacity`,
+  `attachReservationToJob`, `recordNonNotifyTerminalObservation({permitId})`,
+  `releaseReservation`, `consumeNonNotifyTerminalObservation` (settlement
+  releasing the attached permit), `computeObservationUsed` and
+  `diagnosticObservationCapacitySnapshot`. REAL threshold:
+  `maxObservationCapacity: 2`.
+  Row: `step|reservations=<n>|protected=<n>|used=<n>`.
+- `SCN_C06_PRESSURE_RESERVATIONS` (9 steps), model == prod EXACT:
+  `0/0/0, 1/1/1, 2/1/2, 2/1/2, 2/1/2, 1/1/1, 2/1/2, 1/0/1, 2/1/2`
+  (`reservations/protected/used`).
+  - s1: PROTECTED (attached obligation-backed) reservation admitted BELOW the
+    threshold (1/2).
+  - s2: ORDINARY (unattached) permit admitted to the threshold (2/2).
+  - s3: above-threshold admission -> `at_capacity` (model state-identity: the
+    model reservation store has no capacity bound — declared abstraction).
+  - s4: pressure attempt at the threshold refused; the PROTECTED reservation
+    and its held obligation survive (model `PressureEvict(10)` no-op).
+  - s5: LEGITIMATE release of the ordinary permit -> `released`, capacity
+    progress revision advances, credit freed.
+  - s6: admission succeeds again below the threshold.
+  - s7: LEGITIMATE release of the protected reservation via authoritative
+    settlement (obligation settled, attached permit released).
+  - s8: a new PROTECTED reservation is admitted.
+- Declared observation gap: production has NO producer that evicts an ordinary
+  (unattached) permit under pressure, so `PressureEvict` is exercised only on
+  the protected reservation (where both sides are identity/no-op).
+- Evidence: `w1-c06-run1/c06.log` (EXIT=0; `Tests 1 passed (1)`) and
+  `w1-c06-run1/model-rows.txt`.
+
 ## Mandatory gates on committed subject `5bc14ea76`
 
 | Gate | Command | Result |
@@ -224,7 +259,8 @@ were invoked with that directory prepended. No repo script was changed for this.
 | --- | --- |
 | C01 | **Executed (GREEN)** — see above. |
 | C02, C03, C08, C09 | **Not executed.** |
-| C06, C10 | **Not executed.** |
+| C06 | **Executed (GREEN)** — see W6 above. |
+| C10 | **Not executed.** |
 | C04 | **Conserved from C3 (historical)** — stale receipt and correct evidence/target mismatch mapping NOT added. |
 | C05 | **Conserved from C3 (historical)** — bounded eviction scenario NOT extended. |
 | C07 | **Executed (GREEN)** — see W5 above. |

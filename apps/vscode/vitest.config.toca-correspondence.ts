@@ -32,6 +32,7 @@ export default {
 			"src/sdk/__tests__/vtk-toca-correspondence.c4.c09.elm-hold-reasons.bridge.test.ts",
 			"src/sdk/__tests__/vtk-toca-correspondence.c4.c08.recovery-allowance.bridge.test.ts",
 			"src/sdk/__tests__/vtk-toca-correspondence.c4.c07.containment-reconciliation.bridge.test.ts",
+			"src/sdk/__tests__/vtk-toca-correspondence.c4.c06.observation-pressure.bridge.test.ts",
 		],
 		exclude: [],
 		testTimeout: 120_000,

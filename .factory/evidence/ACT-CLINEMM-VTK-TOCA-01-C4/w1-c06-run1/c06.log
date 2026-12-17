@@ -1,0 +1,19 @@
+(node:84291) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.toca-correspondence.ts:19:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:84309) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/vtk-toca-correspondence.c4.c06.observation-pressure.bridge.test.ts (1 test) 2351ms
+     ✓ SCN_C06_PRESSURE_RESERVATIONS — below/at/above threshold, protected survives pressure, legitimate release frees credit  2350ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  20:57:59
+   Duration  5.84s (transform 2.38s, setup 3.23s, import 149ms, tests 2.35s, environment 0ms)
+

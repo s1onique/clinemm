@@ -37,6 +37,13 @@ Disposition: **D2 (partial)**. New evidence root:
 - `w1-c07-run1/model-rows.txt` — the 10 raw model-driver rows
   `s0..s9|pending=..|held=..|settlements=..` printed by the compiled Dafny
   driver on the byte-conserved model.
+- `w1-c06-run1/c06.log` — raw vitest output of the C06 observation-capacity
+  pressure/reservation paired witness (EXIT=0, `Tests 1 passed (1)`, identical
+  `SCN_C06_PRESSURE_RESERVATIONS` model/prod rows: below/at/above threshold,
+  protected reservation survives pressure, legitimate release of ordinary and
+  protected reservations, credit freed and re-admitted).
+- `w1-c06-run1/model-rows.txt` — the 9 raw model-driver rows
+  `s0..s8|reservations=..|protected=..|used=..`.
 - `SHA-256SUMS` — SHA-256 of the above files (manifest included; SHA-256SUMS
   itself is the sum list and excluded by construction).
 

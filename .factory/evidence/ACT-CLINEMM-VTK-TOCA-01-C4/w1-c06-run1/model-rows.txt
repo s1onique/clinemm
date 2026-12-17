@@ -1,0 +1,9 @@
+SCN|s0|reservations=0|protected=0|used=0
+SCN|s1|reservations=1|protected=1|used=1
+SCN|s2|reservations=2|protected=1|used=2
+SCN|s3|reservations=2|protected=1|used=2
+SCN|s4|reservations=2|protected=1|used=2
+SCN|s5|reservations=1|protected=1|used=1
+SCN|s6|reservations=2|protected=1|used=2
+SCN|s7|reservations=1|protected=0|used=1
+SCN|s8|reservations=2|protected=1|used=2
