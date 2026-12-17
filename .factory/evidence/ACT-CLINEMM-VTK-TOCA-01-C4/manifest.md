@@ -146,6 +146,11 @@ Disposition: **D2 (partial)**. New evidence root:
   three external gates executed by the canonical target: `formal-verify` (exit 0,
   receipt sha `39a38b21…`), `mutation-campaign` (exit 0, receipt sha
   `d365f8a4…`), `correspondence` (exit 0, receipt sha `b5626157…`).
+- `w15-final-gates/check-types.log` — `cd apps/vscode && bun run check-types` on
+  the final committed subject (HEAD `38f5d5419`, tree `6eee830ab`): `EXIT=0`.
+- `w15-final-gates/repository-hygiene.log` — `bun run verify:repository-hygiene`
+  on the final committed subject: `PASS: 18832 tracked paths, 0 ephemeral root
+  fixtures`, `EXIT=0`.
 - `SHA-256SUMS` — SHA-256 of the above files (manifest included; SHA-256SUMS
   itself is the sum list and excluded by construction).
 

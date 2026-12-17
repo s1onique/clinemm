@@ -1,6 +1,6 @@
 4507d4095adef5f0173915d5f415ded6aa25a93e3c7449bc6fd05d5cd36e8e99  ./gates-check-types.log
 fe5dd11c348ebbbfc6989f05d85029cbb4dea0ec26d9230d4ff4136f0807d49c  ./gates-repository-hygiene.log
-55aca08624cb5b8b7eee09f88af7d268e49ed13c31b3f49bdfb5a97bd4ef955f  ./manifest.md
+01de6e2ab0d33aaa279a0a8b2bfbdbf7f5c698c578a387bfd96d8b8e173c9b4f  ./manifest.md
 a1e5f387744f688ab7c14620fbf3d08d1ba4487938538a6e2c14ff76afa83d02  ./terminal-report.md
 935d16a61719e8fd762450d271b8a00d57427c29990599124827e509e85314d6  ./w1-c01-run1/c01.log
 76fc28205b6ac87392804d67fbad33ea8ec812dec5dc57b3c33a3b76ca86eb3e  ./w1-c03-run1/c03.log
@@ -41,3 +41,5 @@ d365f8a462802103ca37a28b3d2213670a164801e7a6d11555bc7247837a0574  ./w14-canonica
 13713426a9fcf3ca4f6ff1cf853b89ca61659897176b92b4f8043eb08e172500  ./w14-canonical-toca-target-gate2/run/mutation-campaign/mutants.log
 a703d0ad416aac08f1b2580fc704935f2074e9dcf6860106aba99c36955ccd33  ./w14-canonical-toca-target-gate2/run/mutation-campaign/mutation-campaign.process.log
 8cf70f4d8f0f09339ae1774707907e4bd06c8fd98c5ed297c3edee0a6d90171c  ./w14-canonical-toca-target-gate2/toca-qualify-receipt.txt
+b11148ec85a00a2aaef4bb259af3243c8f4ccdfe02b37fef01c7662d833ad91e  ./w15-final-gates/check-types.log
+234c3f6f017dd95abb55a41b848abeb64a0bd8d2abe4603956a64d5047dab5f8  ./w15-final-gates/repository-hygiene.log
