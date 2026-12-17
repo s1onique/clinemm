@@ -106,6 +106,24 @@ Disposition: **D2 (partial)**. New evidence root:
   `GATE_SHA256=75fb9486…`, `MODEL_SHA256=fab72cc5…`.
 - `w1-c04ext-gate1/correspondence.log` — the gate's raw per-scenario
   comparison log (all 8 scenarios, model rows vs prod rows, all controls).
+- `w12-fv-run1/formal-verify-receipt.txt` — FRESH formal verification receipt
+  (invocation nonce `72d902122468f586f023e903413605d9`):
+  `VTK_TOCA_FORMAL_VERIFY=PASS`, `MODEL_SHA256=fab72cc5…`,
+  `HARNESS_SHA256=0619be4c…`, `DAFNY_VERSION=4.11.0`, `VERIFIED=130`,
+  `ERRORS=0`, `TIMEOUTS=0`, `AUDIT_FINDINGS=0`,
+  `NO_BYPASS_STATIC_SCAN=CLEAN`, `EXECUTED_ROWS=35`,
+  `HARNESS_EXPECTED_EQUALITY=EXACT`, `SEMANTIC_PAIRS=9`,
+  `SEMANTIC_PAIR_SENSITIVITY=ALL_DIFFER`, `INPUT_SENSITIVITY_DISTINCT_SEMANTIC=30`,
+  and all seven negative controls DETECTED/REJECTED.
+- `w12-fv-run1/formal-verify.log` — the gate's raw log.
+- `w12-mutants-run1/mutants-receipt.txt` — FRESH M01–M13 mutation campaign
+  receipt: `VTK_TOCA_MUTANTS=PASS`, `MODEL_SHA256=fab72cc5…`,
+  `MODEL_MUTANTS_KILLED=10/10`, `M11_PROJECTION_COMPARATOR=DETECTED`,
+  `M12_NON_VACUITY=DETECTED`, `M13_STALE_MISMATCHED_RECEIPT=REJECTED`,
+  `BASELINE_ROWS=35`, `BASELINE_DISTINCT_SEMANTIC=30`.
+- `w12-mutants-run1/mutants.log` — the campaign's raw per-mutant log (each
+  M01–M10 shows exit=4 proof_failed with a diagnostic inside the expected
+  lemma and the expected scenario row discriminated).
 - `SHA-256SUMS` — SHA-256 of the above files (manifest included; SHA-256SUMS
   itself is the sum list and excluded by construction).
 

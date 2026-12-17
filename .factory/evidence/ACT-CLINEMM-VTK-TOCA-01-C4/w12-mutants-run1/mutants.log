@@ -1,0 +1,160 @@
+MUTANTS_RUNNER=tools/formal-verification/verification/vtk_toca.mutants.ts
+MODEL_SHA256_EXPECTED=fab72cc5eeb1a21fac1c310cc5d62ed06370f54867cedf1597bce9787896cc1f
+MODEL_SHA256_ACTUAL=fab72cc5eeb1a21fac1c310cc5d62ed06370f54867cedf1597bce9787896cc1f
+BASELINE_ROWS=35
+BASELINE_DISTINCT_SEMANTIC=30
+--- M01 generation fence ---
+MUTATION_DESCRIPTION=RunEnd ignores capturedGen (stale same-owner RunEnd mutates successor)
+MUTATION_OLD="    if capturedGen == st.gen && actor == st.owner then st.(activeRun := false) else st"
+MUTATION_NEW="    if actor == st.owner then st.(activeRun := false) else st"
+M01_MUTANT_SHA256=bf063ef49b5d34d08fae519f8ae61028faa0f73d3500a4541198a8cc3fc5d7cd
+M01_EXPECTED_LEMMA=T01_StaleRunEndIsFrame span=336-342
+M01_VERIFY exit=4 kind=proof_failed verified=129 errors=1
+M01_DIAG line=340 text=a postcondition could not be proved on this return path
+M01_PROOF_FAILURE_INSIDE_LEMMA=true count=1
+M01_EXPECTED_SCENARIO=C03-stale-runend-after-successor
+M01_CHANGED_SCENARIOS=C03-stale-runend-after-successor
+M01_OBSERVED_SCENARIO_ROW=C03-stale-runend-after-successor|safe=true|gen=2|owner=1|phase=Streaming|writer=1|held=0|observed=0|settlements=0|publishes=0|epoch=0|episode=0|total=0|authorized=false|completedScopes=0|commits=0|containment=0|reservations=0|dispositions=0|receipts=0|secondary=0|deferrals=0|holds=0|activeRun=false|pendingPrompt=false|schedCont=false|runningBg=false|heldSet={}|observedSet={}|containmentSet={}|dispositionsMap=map[]|deferralsSet={}|completedSet={}|obOwnerMap=map[]|obPgidMap=map[]|publishedKeys={}
+M01_SCENARIO_DISCRIMINATED=true
+M01_RESULT=KILLED
+--- M02 no-progress renewal ---
+MUTATION_DESCRIPTION=RecoveryInstruction ignores stagnation eligibility
+MUTATION_OLD="    if actor == st.owner && st.stagnationEligible &&\n       st.episodeConsumed < EPISODE_RECOVERY_ALLOWANCE &&\n       st.totalConsumed < ABSOLUTE_RECOVERY_CEILING then"
+MUTATION_NEW="    if actor == st.owner &&\n       st.episodeConsumed < EPISODE_RECOVERY_ALLOWANCE &&\n       st.totalConsumed < ABSOLUTE_RECOVERY_CEILING then"
+M02_MUTANT_SHA256=7989051803f7bd0507255afb4cecf32a693f866bf59ace6e2f9dc67e79b827e3
+M02_EXPECTED_LEMMA=T02_RecoveryRequiresEligibility span=411-421
+M02_VERIFY exit=4 kind=proof_failed verified=129 errors=1
+M02_DIAG line=415 text=a postcondition could not be proved on this return path
+M02_PROOF_FAILURE_INSIDE_LEMMA=true count=1
+M02_EXPECTED_SCENARIO=C24-recovery-no-eligibility
+M02_CHANGED_SCENARIOS=C24-recovery-no-eligibility
+M02_OBSERVED_SCENARIO_ROW=C24-recovery-no-eligibility|safe=true|gen=1|owner=1|phase=Streaming|writer=1|held=0|observed=0|settlements=0|publishes=0|epoch=0|episode=1|total=1|authorized=false|completedScopes=0|commits=0|containment=0|reservations=0|dispositions=0|receipts=0|secondary=0|deferrals=0|holds=1|activeRun=true|pendingPrompt=false|schedCont=false|runningBg=false|heldSet={}|observedSet={}|containmentSet={}|dispositionsMap=map[]|deferralsSet={}|completedSet={}|obOwnerMap=map[]|obPgidMap=map[]|publishedKeys={}
+M02_SCENARIO_DISCRIMINATED=true
+M02_RESULT=KILLED
+--- M03 dedupe ---
+MUTATION_DESCRIPTION=PublishIntervention ignores publishedKeys canonical dedupe
+MUTATION_OLD="      if CanonicalKey(o, e, r) in st.publishedKeys then\n        st\n      else\n        st.(publishedKeys := st.publishedKeys + {CanonicalKey(o, e, r)},\n           publishes := st.publishes + 1,\n           markerReason := r,\n           phase := Stalled,\n           writer := st.owner)"
+MUTATION_NEW="      st.(publishedKeys := st.publishedKeys + {CanonicalKey(o, e, r)},\n         publishes := st.publishes + 1,\n         markerReason := r,\n         phase := Stalled,\n         writer := st.owner)"
+M03_MUTANT_SHA256=701c87da6b978d2959c26bb728cf1abb77eb4a82bd9c15203193e494295d91ca
+M03_EXPECTED_LEMMA=T03_PublishIdempotent span=419-425
+M03_VERIFY exit=4 kind=proof_failed verified=127 errors=3
+M03_DIAG line=423 text=a postcondition could not be proved on this return path
+M03_DIAG line=699 text=a postcondition could not be proved on this return path
+M03_DIAG line=1038 text=a postcondition could not be proved on this return path
+M03_PROOF_FAILURE_INSIDE_LEMMA=true count=1
+M03_EXPECTED_SCENARIO=C06-intervention-idempotent
+M03_CHANGED_SCENARIOS=C06-intervention-idempotent
+M03_OBSERVED_SCENARIO_ROW=C06-intervention-idempotent|safe=false|gen=1|owner=1|phase=Stalled|writer=1|held=0|observed=0|settlements=0|publishes=2|epoch=0|episode=0|total=0|authorized=false|completedScopes=0|commits=0|containment=0|reservations=0|dispositions=0|receipts=0|secondary=0|deferrals=0|holds=1|activeRun=true|pendingPrompt=false|schedCont=false|runningBg=false|heldSet={}|observedSet={}|containmentSet={}|dispositionsMap=map[]|deferralsSet={}|completedSet={}|obOwnerMap=map[]|obPgidMap=map[]|publishedKeys={InterventionKey.InterventionKey(1, 0, 1)}
+M03_SCENARIO_DISCRIMINATED=true
+M03_RESULT=KILLED
+--- M04 foreign correlation ---
+MUTATION_DESCRIPTION=Observe ignores observer == recorded obligation owner
+MUTATION_OLD="    if job in st.held && job in st.obOwner && observer == st.obOwner[job] && evidenceFor == job &&"
+MUTATION_NEW="    if job in st.held && job in st.obOwner && evidenceFor == job &&"
+M04_MUTANT_SHA256=f03392aee5a86ec3c246189f63c60a34843b0935700473e780000d2e72a075ac
+M04_EXPECTED_LEMMA=T04_ForeignOrUncorrelatedSettlementRefused span=456-467
+M04_VERIFY exit=4 kind=proof_failed verified=126 errors=4
+M04_DIAG line=401 text=a postcondition could not be proved on this return path
+M04_DIAG line=461 text=a postcondition could not be proved on this return path
+M04_DIAG line=988 text=a postcondition could not be proved on this return path
+M04_DIAG line=1129 text=a postcondition could not be proved on this return path
+M04_PROOF_FAILURE_INSIDE_LEMMA=true count=1
+M04_EXPECTED_SCENARIO=C15-distinct-scope-no-transfer
+M04_CHANGED_SCENARIOS=C15-distinct-scope-no-transfer,C34-composed-trace
+M04_OBSERVED_SCENARIO_ROW=C15-distinct-scope-no-transfer|safe=true|gen=2|owner=2|phase=Streaming|writer=2|held=0|observed=1|settlements=1|publishes=0|epoch=1|episode=0|total=0|authorized=false|completedScopes=0|commits=0|containment=0|reservations=0|dispositions=0|receipts=0|secondary=0|deferrals=0|holds=1|activeRun=true|pendingPrompt=false|schedCont=false|runningBg=false|heldSet={}|observedSet={10}|containmentSet={}|dispositionsMap=map[]|deferralsSet={}|completedSet={}|obOwnerMap=map[10 := 1]|obPgidMap=map[10 := 5]|publishedKeys={}
+M04_SCENARIO_DISCRIMINATED=true
+M04_RESULT=KILLED
+--- M05 fabricated evidence ---
+MUTATION_DESCRIPTION=Observe ignores retained-receipt requirement (missing evidence can settle)
+MUTATION_OLD="       (job in st.receipts || job in st.secondary) && !(job in st.containmentReq) then"
+MUTATION_NEW="       !(job in st.containmentReq) then"
+M05_MUTANT_SHA256=8575ce8071449a9e39b46e69a2d055675c8ca857de6d1830e5c1a404facfb069
+M05_EXPECTED_LEMMA=T05_MissingEvidenceCannotFabricate span=476-482
+M05_VERIFY exit=4 kind=proof_failed verified=127 errors=3
+M05_DIAG line=401 text=a postcondition could not be proved on this return path
+M05_DIAG line=473 text=a postcondition could not be proved on this return path
+M05_DIAG line=480 text=a postcondition could not be proved on this return path
+M05_PROOF_FAILURE_INSIDE_LEMMA=true count=1
+M05_SEAM_DISCRIMINATOR=predecessor actual-seam probes (recorded separately)
+M05_SCENARIO_DISCRIMINATED=true
+M05_RESULT=KILLED
+--- M06 protected pressure eviction ---
+MUTATION_DESCRIPTION=PressureEvict ignores the protected flag
+MUTATION_OLD="    if id in st.reservations && !st.reservations[id].isProtected then"
+MUTATION_NEW="    if id in st.reservations then"
+M06_MUTANT_SHA256=0b83110b9d9ccdf2a0e53ec7a2ca6641ab225c90560c3933b1ae1199f539e485
+M06_EXPECTED_LEMMA=T06_ProtectedNotEvictedByPressure span=509-516
+M06_VERIFY exit=4 kind=proof_failed verified=127 errors=3
+M06_DIAG line=514 text=a postcondition could not be proved on this return path
+M06_DIAG line=523 text=a postcondition could not be proved on this return path
+M06_DIAG line=1074 text=a postcondition could not be proved on this return path
+M06_PROOF_FAILURE_INSIDE_LEMMA=true count=1
+M06_EXPECTED_SCENARIO=C30-protected-pressure
+M06_CHANGED_SCENARIOS=C30-protected-pressure,C30-flags,C34-composed-trace
+M06_OBSERVED_SCENARIO_ROW=C30-protected-pressure|safe=true|gen=0|owner=0|phase=Idle|writer=0|held=0|observed=0|settlements=0|publishes=0|epoch=0|episode=0|total=0|authorized=false|completedScopes=0|commits=0|containment=0|reservations=0|dispositions=0|receipts=0|secondary=0|deferrals=0|holds=0|activeRun=false|pendingPrompt=false|schedCont=false|runningBg=false|heldSet={}|observedSet={}|containmentSet={}|dispositionsMap=map[]|deferralsSet={}|completedSet={}|obOwnerMap=map[]|obPgidMap=map[]|publishedKeys={}
+M06_SCENARIO_DISCRIMINATED=true
+M06_RESULT=KILLED
+--- M07 containment discharges debt ---
+MUTATION_DESCRIPTION=Observe ignores containment requirement
+MUTATION_OLD="       (job in st.receipts || job in st.secondary) && !(job in st.containmentReq) then"
+MUTATION_NEW="       (job in st.receipts || job in st.secondary) then"
+M07_MUTANT_SHA256=15be9f5426de830e1a209f0006efaaa06c6b04e2d01a571653e874002df41e1b
+M07_EXPECTED_LEMMA=T07_ContainmentBlocksPositiveSettlement span=561-567
+M07_VERIFY exit=4 kind=proof_failed verified=127 errors=3
+M07_DIAG line=401 text=a postcondition could not be proved on this return path
+M07_DIAG line=565 text=a postcondition could not be proved on this return path
+M07_DIAG line=808 text=a postcondition could not be proved on this return path
+M07_PROOF_FAILURE_INSIDE_LEMMA=true count=1
+M07_EXPECTED_SCENARIO=C10-containment-blocks-observe
+M07_CHANGED_SCENARIOS=C10-containment-blocks-observe,C11-containment-blocks-completion
+M07_OBSERVED_SCENARIO_ROW=C10-containment-blocks-observe|safe=false|gen=1|owner=1|phase=Streaming|writer=1|held=0|observed=1|settlements=1|publishes=0|epoch=1|episode=0|total=0|authorized=false|completedScopes=0|commits=0|containment=1|reservations=0|dispositions=0|receipts=0|secondary=0|deferrals=0|holds=1|activeRun=true|pendingPrompt=false|schedCont=false|runningBg=false|heldSet={}|observedSet={20}|containmentSet={20}|dispositionsMap=map[]|deferralsSet={}|completedSet={}|obOwnerMap=map[20 := 1]|obPgidMap=map[20 := 5]|publishedKeys={}
+M07_SCENARIO_DISCRIMINATED=true
+M07_RESULT=KILLED
+--- M08 denied valid progress renewal ---
+MUTATION_DESCRIPTION=Observation progress no longer resets episodeConsumed
+MUTATION_OLD="         epoch := st.epoch + 1,\n         episodeConsumed := 0,\n         stagnationEligible := false)\n    else st\n  case StagnationDetected(actor) =>"
+MUTATION_NEW="         epoch := st.epoch + 1,\n         stagnationEligible := false)\n    else st\n  case StagnationDetected(actor) =>"
+M08_MUTANT_SHA256=b706900d40e12108e6a683d7ab45673da678b9cb75e47f2600632ac6358a6254
+M08_EXPECTED_LEMMA=T08_ProgressResetsEpisode span=606-616
+M08_VERIFY exit=4 kind=proof_failed verified=128 errors=2
+M08_DIAG line=614 text=a postcondition could not be proved on this return path
+M08_DIAG line=1030 text=a postcondition could not be proved on this return path
+M08_PROOF_FAILURE_INSIDE_LEMMA=true count=1
+M08_SEAM_DISCRIMINATOR=predecessor actual-seam probes (recorded separately)
+M08_SCENARIO_DISCRIMINATED=true
+M08_RESULT=KILLED
+--- M09 completion under hold ---
+MUTATION_DESCRIPTION=Authorize ignores CompletionAuthorized (empty hold reasons)
+MUTATION_OLD="    if actor == st.owner && !st.authorized &&\n       !(Scope(actor, st.gen) in st.completedScopes) &&\n       CompletionAuthorized(st) then"
+MUTATION_NEW="    if actor == st.owner && !st.authorized &&\n       !(Scope(actor, st.gen) in st.completedScopes) then"
+M09_MUTANT_SHA256=81a38cab74c0e745790a2aecb7449efce2ca85a5f3961ef709d7e43b5d21ba2e
+M09_EXPECTED_LEMMA=T09_AuthorizationRequiresEmptyHolds span=632-638
+M09_VERIFY exit=4 kind=proof_failed verified=127 errors=2
+M09_DIAG line=636 text=a postcondition could not be proved on this return path
+M09_DIAG line=901 text=a postcondition could not be proved on this return path
+M09_DIAG line=1060 text=Verification of 'Reach_NewScopeCompletesAfterPreviousScope' timed out after 120 seconds. (the limit can be increased using --verification-time-limit)
+M09_PROOF_FAILURE_INSIDE_LEMMA=true count=1
+M09_EXPECTED_SCENARIO=C34-composed-trace
+M09_CHANGED_SCENARIOS=C11-containment-blocks-completion,C34-composed-trace
+M09_OBSERVED_SCENARIO_ROW=C34-composed-trace|safe=false|gen=2|owner=2|phase=Streaming|writer=2|held=2|observed=0|settlements=0|publishes=1|epoch=0|episode=0|total=0|authorized=true|completedScopes=0|commits=0|containment=1|reservations=1|dispositions=0|receipts=1|secondary=0|deferrals=0|holds=1|activeRun=false|pendingPrompt=false|schedCont=false|runningBg=false|heldSet={40, 41}|observedSet={}|containmentSet={41}|dispositionsMap=map[]|deferralsSet={}|completedSet={}|obOwnerMap=map[40 := 1, 41 := 1]|obPgidMap=map[40 := 5, 41 := 6]|publishedKeys={InterventionKey.InterventionKey(1, 0, 1)}
+M09_SCENARIO_DISCRIMINATED=true
+M09_RESULT=KILLED
+--- M10 delayed event guard ---
+MUTATION_DESCRIPTION=Reconcile accepts any containment request without the owner/PGID verdict
+MUTATION_OLD="  case Reconcile(job, reqOwner, evidencePgid) =>\n    if job in st.containmentReq &&\n       ReconcileVerdict(reqOwner, st.containmentReq[job].owner, evidencePgid, st.containmentReq[job].pgid) == Resolved then\n      st.(containmentReq := st.containmentReq - {job})\n    else st"
+MUTATION_NEW="  case Reconcile(job, reqOwner, evidencePgid) =>\n    if job in st.containmentReq then\n      st.(containmentReq := st.containmentReq - {job})\n    else st"
+M10_MUTANT_SHA256=62f077625401af151d13f335cff9ab3bab381459b6839a178ca2856976776971
+M10_EXPECTED_LEMMA=T07_ReconcileRefusesNonResolved span=584-591
+M10_VERIFY exit=4 kind=proof_failed verified=129 errors=1
+M10_DIAG line=589 text=a postcondition could not be proved on this return path
+M10_PROOF_FAILURE_INSIDE_LEMMA=true count=1
+M10_EXPECTED_SCENARIO=C13-reconcile-forged-owner-refused
+M10_CHANGED_SCENARIOS=C13-reconcile-forged-owner-refused,C14-reconcile-stale-pgid-refused
+M10_OBSERVED_SCENARIO_ROW=C13-reconcile-forged-owner-refused|safe=true|gen=1|owner=1|phase=Streaming|writer=1|held=1|observed=0|settlements=0|publishes=0|epoch=0|episode=0|total=0|authorized=false|completedScopes=0|commits=0|containment=0|reservations=0|dispositions=0|receipts=0|secondary=0|deferrals=0|holds=2|activeRun=true|pendingPrompt=false|schedCont=false|runningBg=false|heldSet={20}|observedSet={}|containmentSet={}|dispositionsMap=map[]|deferralsSet={}|completedSet={}|obOwnerMap=map[20 := 1]|obPgidMap=map[20 := 5]|publishedKeys={}
+M10_SCENARIO_DISCRIMINATED=true
+M10_RESULT=KILLED
+M11_PROJECTION_COMPARATOR=DETECTED tamperChanged=true
+M12_NON_VACUITY=DETECTED empty=true samePair=true distinctOne=true baseline=true
+M13_STALE_MISMATCHED_RECEIPT=REJECTED stale=true frozen=true identity=true
+MODEL_MUTANTS_KILLED=10/10
+RESULT=PASS

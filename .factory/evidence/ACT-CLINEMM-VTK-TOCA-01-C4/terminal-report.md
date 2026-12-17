@@ -412,6 +412,21 @@ NEW scenarios; the existing six scenarios are conserved byte-for-byte.
   `w1-c04ext-run1/model-rows.txt`, `w1-c04ext-gate1/correspondence-receipt.txt`,
   `w1-c04ext-gate1/correspondence.log`.
 
+## W12 — fresh formal verification + fresh M01–M13 mutation campaign (EXECUTED, GREEN)
+
+- Fresh `vtk_toca.formal-verify.ts` (evidence `w12-fv-run1/`): PASS —
+  `VERIFIED=130`, `ERRORS=0`, `TIMEOUTS=0`, `AUDIT_FINDINGS=0`,
+  `NO_BYPASS_STATIC_SCAN=CLEAN`, `EXECUTED_ROWS=35`,
+  `HARNESS_EXPECTED_EQUALITY=EXACT`, `DAFNY_VERSION=4.11.0`, model sha
+  `fab72cc5…` conserved, invocation nonce
+  `72d902122468f586f023e903413605d9`.
+- Fresh `vtk_toca.mutants.ts` (evidence `w12-mutants-run1/`): PASS —
+  `MODEL_MUTANTS_KILLED=10/10` (each M01–M10 exit=4 semantic proof_failed
+  inside the expected lemma with the expected scenario row discriminated),
+  `M11_PROJECTION_COMPARATOR=DETECTED`, `M12_NON_VACUITY=DETECTED`,
+  `M13_STALE_MISMATCHED_RECEIPT=REJECTED`, `BASELINE_ROWS=35`,
+  `BASELINE_DISTINCT_SEMANTIC=30`.
+
 ## Mandatory gates on committed subject `5bc14ea76`
 
 | Gate | Command | Result |
