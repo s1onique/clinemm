@@ -362,6 +362,30 @@ lemma InitSatisfiesInvariant(o: Owner, c: HookConfig)
 {
 }
 
+// A GENERALIZED LEGITIMATE INITIAL STATE. Every field carries its initial
+// value — no pending invocation, nothing settled or consumed, the full
+// recovery budget, no publication, running phase — and only the owner-scoped
+// OWED obligation map is a parameter. It is needed because the production
+// obligation store is MULTI-OWNER: an UNRELATED FOREIGN obligation can already
+// be retained when the local episode begins (the production witness records the
+// local job J and the unrelated foreign job K in the same store). `Init` is the
+// single-owned-obligation member of this family, proven equal below, so no
+// incumbent initial-state contract is changed.
+function InitWithObligations(o: Owner, c: HookConfig, owed: map<nat, Obligation>): State
+{
+  State(c, o, 0, 0, [], owed, {}, {}, NoExhaustion, RECOVERY_BUDGET, false, 0, PhaseRunning)
+}
+
+lemma InitWithObligationsSatisfiesInvariant(o: Owner, c: HookConfig, owed: map<nat, Obligation>)
+  ensures Invariant(InitWithObligations(o, c, owed))
+{
+}
+
+lemma InitIsInitWithObligations(o: Owner, c: HookConfig)
+  ensures Init(o, c) == InitWithObligations(o, c, map[7 := Obligation(o, 3)])
+{
+}
+
 // ===========================================================================
 // L01 — TRANSPORT / SETTLEMENT CORE (conserved identity + conditional progress)
 // ===========================================================================
@@ -985,116 +1009,625 @@ lemma R03_WrongPayloadCannotDischarge()
 
 // R04 — at/above real capacity, duplicate/mixed jobs; oldest identity evicted;
 // bounded retained set; later valid re-observation settles evicted J.
-function BuildPending(o: Owner, from: nat, count: nat): seq<Invocation>
-  decreases count
+//
+// EXACT PENDING-LIST SHAPE OF DISTINCT REGISTRATIONS.
+//
+// `InvRange(from, n, d)` is n DISTINCT invocations from, from+1, ..., each
+// carrying the SAME deferred observation record `d`: the production shape of n
+// re-observations of ONE owed job under n distinct invocation identities.
+// `RegisterDistinct` applies the model's own `RegisterStep` n times, so the
+// transition sequence is the model's real transition sequence, never a
+// hand-built pending list.
+function InvRange(from: nat, n: nat, d: Deferred): seq<Invocation>
+  decreases n
 {
-  if count == 0 then []
-  else [Invocation(from, [Deferred(o, from, 3)])] + BuildPending(o, from + 1, count - 1)
+  if n == 0 then []
+  else [Invocation(from, [d])] + InvRange(from + 1, n - 1, d)
 }
 
-lemma BuildPendingLen(o: Owner, from: nat, count: nat)
-  ensures |BuildPending(o, from, count)| == count
-  decreases count
+function RegisterDistinct(s: State, from: nat, n: nat, d: Deferred): State
+  decreases n
 {
-  if count == 0 {
+  if n == 0 then s
+  else RegisterDistinct(RegisterStep(s, from, s.run, d), from + 1, n - 1, d)
+}
+
+lemma InvRangeLen(from: nat, n: nat, d: Deferred)
+  ensures |InvRange(from, n, d)| == n
+  decreases n
+{
+  if n == 0 {
   } else {
-    BuildPendingLen(o, from + 1, count - 1);
+    InvRangeLen(from + 1, n - 1, d);
   }
 }
 
-lemma BuildPendingHas(o: Owner, from: nat, count: nat, x: nat)
-  ensures HasInvocation(BuildPending(o, from, count), x) <==> (from <= x && x < from + count)
-  decreases count
+lemma InvRangeHas(from: nat, n: nat, d: Deferred, x: nat)
+  ensures HasInvocation(InvRange(from, n, d), x) <==> (from <= x && x < from + n)
+  decreases n
 {
-  if count == 0 {
-    assert BuildPending(o, from, 0) == [];
+  if n == 0 {
+    assert InvRange(from, 0, d) == [];
   } else {
-    assert BuildPending(o, from, count) == [Invocation(from, [Deferred(o, from, 3)])] + BuildPending(o, from + 1, count - 1);
-    BuildPendingHas(o, from + 1, count - 1, x);
+    var tail := InvRange(from + 1, n - 1, d);
+    assert InvRange(from, n, d) == [Invocation(from, [d])] + tail;
+    assert ([Invocation(from, [d])] + tail)[0] == Invocation(from, [d]);
+    assert ([Invocation(from, [d])] + tail)[1..] == tail;
+    InvRangeHas(from + 1, n - 1, d, x);
+    if x == from {
+      assert HasInvocation(InvRange(from, n, d), x);
+    } else {
+      assert HasInvocation(InvRange(from, n, d), x) == HasInvocation(tail, x);
+    }
   }
 }
 
-lemma BuildPendingTail(o: Owner, from: nat, count: nat)
-  requires count > 0
-  ensures BuildPending(o, from, count)[1..] == BuildPending(o, from + 1, count - 1)
+// Membership after appending ONE invocation (exact, both directions).
+lemma HasInvocationAppendExact(ps: seq<Invocation>, inv: nat, recs: seq<Deferred>, x: nat)
+  ensures HasInvocation(ps + [Invocation(inv, recs)], x) <==> (HasInvocation(ps, x) || x == inv)
+  decreases ps
+{
+  var t := Invocation(inv, recs);
+  if |ps| == 0 {
+    assert ps + [t] == [t];
+  } else {
+    assert (ps + [t])[0] == ps[0];
+    assert (ps + [t])[1..] == ps[1..] + [t];
+    if ps[0].inv == x {
+      assert HasInvocation(ps, x);
+      assert HasInvocation(ps + [t], x);
+    } else {
+      assert HasInvocation(ps, x) == HasInvocation(ps[1..], x);
+      assert HasInvocation(ps + [t], x) == HasInvocation(ps[1..] + [t], x);
+      HasInvocationAppendExact(ps[1..], inv, recs, x);
+    }
+  }
+}
+
+// A lookup of an invocation that is not registered returns no records.
+lemma FindInvAbsentEmpty(ps: seq<Invocation>, inv: nat)
+  requires !HasInvocation(ps, inv)
+  ensures FindInv(ps, inv) == []
+  decreases ps
+{
+  if |ps| == 0 {
+  } else {
+    assert ps[0].inv != inv;
+    FindInvAbsentEmpty(ps[1..], inv);
+  }
+}
+
+// A lookup of the TRAILING registered invocation returns exactly its records.
+lemma FindInvAppendLast(ps: seq<Invocation>, inv: nat, recs: seq<Deferred>)
+  requires !HasInvocation(ps, inv)
+  ensures FindInv(ps + [Invocation(inv, recs)], inv) == recs
+  decreases ps
+{
+  if |ps| == 0 {
+    assert ps + [Invocation(inv, recs)] == [Invocation(inv, recs)];
+  } else {
+    assert ps[0].inv != inv;
+    assert (ps + [Invocation(inv, recs)])[0] == ps[0];
+    assert (ps + [Invocation(inv, recs)])[1..] == ps[1..] + [Invocation(inv, recs)];
+    FindInvAppendLast(ps[1..], inv, recs);
+  }
+}
+
+// The tail of a one-element prefix concatenation is the suffix.
+lemma AppendSingletonTail(x: Invocation, rest: seq<Invocation>)
+  ensures ([x] + rest)[1..] == rest
+{
+  assert |[x]| == 1;
+  assert ([x] + rest)[|[x]|..] == rest;
+}
+
+// Removing an invocation that is not registered leaves the list unchanged.
+lemma RemoveInvocationAppendLast(ps: seq<Invocation>, inv: nat, recs: seq<Deferred>)
+  requires !HasInvocation(ps, inv)
+  ensures RemoveInvocation(ps + [Invocation(inv, recs)], inv) == ps
+  decreases ps
+{
+  if |ps| == 0 {
+    assert ps + [Invocation(inv, recs)] == [Invocation(inv, recs)];
+  } else {
+    assert ps[0].inv != inv;
+    assert (ps + [Invocation(inv, recs)])[0] == ps[0];
+    assert (ps + [Invocation(inv, recs)])[1..] == ps[1..] + [Invocation(inv, recs)];
+    RemoveInvocationAppendLast(ps[1..], inv, recs);
+  }
+}
+
+// THE COMMITMENT TRANSITION AT A TRAILING REGISTRATION.
+//
+// For a state whose pending list ends with the INVOCATION `inv`, carrying the
+// single deferred record `drec`, and where `inv` occurs nowhere earlier, the
+// model's ACTUAL commitment transition removes exactly that invocation and
+// discharges exactly that record's job — and nothing else.
+lemma CommitAtTrailingRegistration(
+    s: State, h: Handoff, inv: nat, drec: Deferred, rest: seq<Invocation>)
+  requires s.pending == rest + [Invocation(inv, [drec])]
+  requires !HasInvocation(rest, inv)
+  requires h.inv == inv
+  requires h.owner == s.owner && h.run == s.run
+  requires DeliveredHook(s.hook).Present?
+  requires inv !in s.consumed
+  requires Authenticates(s, h, drec)
+  ensures CommitStep(s, h).pending == rest
+  ensures CommitStep(s, h).consumed == s.consumed + {inv}
+  ensures CommitStep(s, h).settled == s.settled + {drec.job}
+  ensures CommitStep(s, h).owed == s.owed - {drec.job}
+  ensures CommitStep(s, h).hook == s.hook
+  ensures CommitStep(s, h).owner == s.owner
+  ensures CommitStep(s, h).run == s.run
+{
+  HasInvocationAppendExact(rest, inv, [drec], inv);
+  assert HasInvocation(s.pending, h.inv);
+  FindInvAppendLast(rest, inv, [drec]);
+  assert EntriesFor(s, h.inv) == [drec];
+  assert DischargedIn(s, h) == {drec.job};
+  RemoveInvocationAppendLast(rest, inv, [drec]);
+}
+
+// A CONSUMED invocation cannot commit again: the transition is a no-op, so a
+// duplicate commitment of an already-consumed invocation settles nothing new.
+lemma CommitAtConsumedInvocationIsNoop(s: State, h: Handoff)
+  requires h.inv in s.consumed
+  ensures CommitStep(s, h) == s
 {
 }
 
+// An EVICTED registration authenticates nothing: the invocation is absent from
+// the pending list, so it has no deferred entries, discharges nothing and the
+// commitment transition is a no-op.
+lemma EvictedRegistrationBlocksCommit(s: State, h: Handoff)
+  requires !HasInvocation(s.pending, h.inv)
+  ensures EntriesFor(s, h.inv) == []
+  ensures DischargedIn(s, h) == {}
+  ensures CommitStep(s, h) == s
+{
+  FindInvAbsentEmpty(s.pending, h.inv);
+}
+
+// DISTINCT REGISTRATIONS BELOW CAPACITY: n applications of the real
+// registration transition append exactly `InvRange(from, n, d)` and conserve the
+// obligations, the settled identities and the consumed set.
+lemma RegisterDistinctBelowCapacity(s: State, from: nat, n: nat, d: Deferred)
+  requires d.owner == s.owner
+  requires d.job in s.owed && s.owed[d.job].owner == s.owner
+  requires |s.pending| + n <= MAX_DEFERRED_INVOCATIONS
+  requires forall x :: from <= x < from + n ==> (x !in s.consumed && !HasInvocation(s.pending, x))
+  ensures RegisterDistinct(s, from, n, d).pending == s.pending + InvRange(from, n, d)
+  ensures |RegisterDistinct(s, from, n, d).pending| == |s.pending| + n
+  ensures RegisterDistinct(s, from, n, d).owed == s.owed
+  ensures RegisterDistinct(s, from, n, d).settled == s.settled
+  ensures RegisterDistinct(s, from, n, d).consumed == s.consumed
+  ensures RegisterDistinct(s, from, n, d).owner == s.owner
+  ensures RegisterDistinct(s, from, n, d).run == s.run
+  decreases n
+{
+  if n == 0 {
+    assert InvRange(from, 0, d) == [];
+  } else {
+    var t := Invocation(from, [d]);
+    assert from !in s.consumed;
+    assert !HasInvocation(s.pending, from);
+    assert |s.pending| < MAX_DEFERRED_INVOCATIONS;
+    var s1 := RegisterStep(s, from, s.run, d);
+    assert s1.pending == s.pending + [t];
+    assert s1.owed == s.owed && s1.settled == s.settled && s1.consumed == s.consumed;
+    assert s1.owner == s.owner && s1.run == s.run;
+    assert |s1.pending| + (n - 1) <= MAX_DEFERRED_INVOCATIONS;
+    forall x | from + 1 <= x < from + n
+      ensures x !in s1.consumed && !HasInvocation(s1.pending, x)
+    {
+      assert x !in s.consumed;
+      assert x != from;
+      HasInvocationAppendExact(s.pending, from, [d], x);
+      assert !HasInvocation(s1.pending, x);
+    }
+    RegisterDistinctBelowCapacity(s1, from + 1, n - 1, d);
+    assert RegisterDistinct(s, from, n, d) == RegisterDistinct(s1, from + 1, n - 1, d);
+    assert InvRange(from, n, d) == [t] + InvRange(from + 1, n - 1, d);
+    assert s1.pending + InvRange(from + 1, n - 1, d) == s.pending + InvRange(from, n, d);
+  }
+}
+// R04 — CAPACITY EVICTION, RE-OBSERVATION AND EXACTLY-ONE SETTLEMENT, PROVEN
+// REACHABLE FROM THE LEGITIMATE INITIAL STATE.
+//
+// ONE consistent identity set is used throughout:
+//   owner o = Owner(1, 2, 0); owed terminal job J = 7 (tool 3);
+//   unrelated foreign job K = 8 (tool 4, foreign owner f = Owner(9, 9, 0));
+//   invocation A = 1; the eleven distinct filler invocations 2..12;
+//   the capacity-exceeding invocation 13; the fresh re-observation B = 14.
+// Every state is produced by the MODEL'S OWN transition functions from an
+// initial state — no intermediate state is constructed:
+//   s0   initial: J owned and K owed by the foreign owner, no registration
+//   s1   = RegisterStep(s0, A)          A registers for J (no discharge)
+//   sCap = RegisterDistinct(s1, 2, 11)  distinct registrations reach capacity
+//   sEv  = RegisterStep(sCap, 13)       capacity exceeded: EXACTLY A evicted
+//   sB   = RegisterStep(sEv, B)         fresh invocation B registered for J
+//   sS   = CommitStep(sB, hB)           the actual commitment transition for B
+//   sPub = PublishStep(RequestCompletionStep(sS), 0, 5)
+//
+// PRODUCTION CORRESPONDENCE (REAL_PRODUCTION_SEAM witness committed at
+// 042bb735d781dd096f3c1bbd8f7c43b02d2eea5d, "L02/R04: bounded deferred-
+// invocation eviction releases exactly the oldest registration ..."): the
+// production witness drives the SAME sequence — invocation A, eleven further
+// distinct invocations to the real bound MAX_DEFERRED_CANONICAL_INVOCATIONS
+// (12), a thirteenth that evicts exactly A, the authentic evicted commitment
+// settling nothing, a real re-observation under B settling J exactly once,
+// duplicate B and late A settling nothing, the foreign obligation conserved and
+// exactly one authoritative completion published.
 lemma R04_CapacityEvictsOldestAndReobservationSettles()
   ensures exists o: Owner ::
     (var c := GoodHook();
-     var s0 := State(c, o, 0, 0, BuildPending(o, 1, MAX_DEFERRED_INVOCATIONS),
-                     map[101 := Obligation(o, 3), 113 := Obligation(o, 3)], {}, {}, NoExhaustion, RECOVERY_BUDGET, false, 0, PhaseRunning);
-     var s1 := RegisterStep(s0, 13, 0, Deferred(o, 113, 3));
-     |s1.pending| == MAX_DEFERRED_INVOCATIONS &&
-     !HasInvocation(s1.pending, 1) && HasInvocation(s1.pending, 13) &&
-     s1.owed == s0.owed && s1.settled == s0.settled &&
-     (var s2 := RegisterStep(s1, 14, 0, Deferred(o, 101, 3));
-      HasInvocation(s2.pending, 14)))
+     var f := Owner(9, 9, 0);
+     var d := Deferred(o, 7, 3);
+     var s0 := InitWithObligations(o, c, map[7 := Obligation(o, 3), 8 := Obligation(f, 4)]);
+     var s1 := RegisterStep(s0, 1, 0, d);
+     var sCap := RegisterDistinct(s1, 2, MAX_DEFERRED_INVOCATIONS - 1, d);
+     var sEv := RegisterStep(sCap, 13, 0, d);
+     var hA := Handoff(1, o, 0, 3, 7, TerminalCompleted, false);
+     var sB := RegisterStep(sEv, 14, 0, d);
+     var hB := Handoff(14, o, 0, 3, 7, TerminalCompleted, false);
+     var sS := CommitStep(sB, hB);
+     var sReq := RequestCompletionStep(sS);
+     var sPub := PublishStep(sReq, 0, 5);
+     // 1/2  A registered for J; distinct registrations reach the capacity
+     HasInvocation(s1.pending, 1) && s1.owed == s0.owed && s1.settled == {} &&
+     |sCap.pending| == MAX_DEFERRED_INVOCATIONS &&
+     HasInvocation(sCap.pending, 1) && HasInvocation(sCap.pending, 12) &&
+     sCap.owed == s0.owed && sCap.settled == {} &&
+     // 3  capacity exceeded: EXACTLY A evicted, nothing discharged
+     |sEv.pending| == MAX_DEFERRED_INVOCATIONS &&
+     !HasInvocation(sEv.pending, 1) && HasInvocation(sEv.pending, 13) &&
+     HasInvocation(sEv.pending, 2) && HasInvocation(sEv.pending, 12) &&
+     sEv.owed == s0.owed && sEv.settled == {} &&
+     // 4  J remains owed; the authentic late A commitment discharges nothing
+     Authenticates(sCap, hA, d) && DischargedIn(sEv, hA) == {} &&
+     CommitStep(sEv, hA) == sEv && 7 in sEv.owed &&
+     // 5  fresh B registered for the SAME J
+     HasInvocation(sB.pending, 14) && !HasInvocation(sB.pending, 2) &&
+     |sB.pending| == MAX_DEFERRED_INVOCATIONS && 7 in sB.owed && sB.settled == {} &&
+     // 6/7  the actual commitment transition for B discharges J EXACTLY ONCE
+     sS == CommitStep(sB, hB) && sS.settled == {7} && 7 !in sS.owed &&
+     sS.consumed == {14} && sS.owed == map[8 := Obligation(f, 4)] &&
+     // 8  duplicate B and late A commitments discharge NOTHING further
+     CommitStep(sS, hB) == sS && CommitStep(sS, hA) == sS &&
+     CommitStep(CommitStep(sS, hB), hA) == sS &&
+     // 9  the unrelated FOREIGN obligation is conserved
+     8 in sS.owed && sS.owed[8] == Obligation(f, 4) &&
+     8 in CommitStep(sS, hA).owed &&
+     CommitStep(sS, hA).owed[8] == Obligation(f, 4) &&
+     // 10 exactly ONE completion publication once owner-scoped eligibility holds
+     PublishStep(RequestCompletionStep(sEv), 0, 5).publications == 0 &&
+     PublishStep(RequestCompletionStep(sB), 0, 5).publications == 0 &&
+     sReq.completionRequested && |Blocking(sReq)| == 0 &&
+     sPub.publications == 1 && sPub.phase == PhaseCompleted &&
+     PublishStep(sPub, 0, 6).publications == 1 &&
+     8 in sPub.owed && sPub.owed[8] == Obligation(f, 4))
 {
   var o := Owner(1, 2, 0);
+  var f := Owner(9, 9, 0);
   var c := GoodHook();
-  var s0 := State(c, o, 0, 0, BuildPending(o, 1, MAX_DEFERRED_INVOCATIONS),
-                  map[101 := Obligation(o, 3), 113 := Obligation(o, 3)], {}, {}, NoExhaustion, RECOVERY_BUDGET, false, 0, PhaseRunning);
-  BuildPendingLen(o, 1, MAX_DEFERRED_INVOCATIONS);
-  BuildPendingHas(o, 1, MAX_DEFERRED_INVOCATIONS, 13);
-  assert |s0.pending| == MAX_DEFERRED_INVOCATIONS;
-  assert !HasInvocation(s0.pending, 13);
-  var s1 := RegisterStep(s0, 13, 0, Deferred(o, 113, 3));
-  assert s1.pending == s0.pending[1..] + [Invocation(13, [Deferred(o, 113, 3)])];
-  assert |s1.pending| == MAX_DEFERRED_INVOCATIONS;
-  BuildPendingTail(o, 1, MAX_DEFERRED_INVOCATIONS);
-  BuildPendingHas(o, 2, MAX_DEFERRED_INVOCATIONS - 1, 1);
-  assert s0.pending[1..] == BuildPending(o, 2, MAX_DEFERRED_INVOCATIONS - 1);
-  assert !HasInvocation(s0.pending[1..], 1);
-  NoInvocationAppendAbsent(s0.pending[1..], Invocation(13, [Deferred(o, 113, 3)]), 1);
-  HasInvocationAppendLast(s0.pending[1..], 13, [Deferred(o, 113, 3)]);
-  assert !HasInvocation(s1.pending, 1);
-  assert HasInvocation(s1.pending, 13);
-  assert s1.owed == s0.owed && s1.settled == s0.settled;
-  BuildPendingHas(o, 2, MAX_DEFERRED_INVOCATIONS - 1, 14);
-  assert !HasInvocation(s0.pending[1..], 14);
-  NoInvocationAppendAbsent(s0.pending[1..], Invocation(13, [Deferred(o, 113, 3)]), 14);
-  assert !HasInvocation(s1.pending, 14);
-  var s2 := RegisterStep(s1, 14, 0, Deferred(o, 101, 3));
-  assert |s1.pending| == MAX_DEFERRED_INVOCATIONS;
-  assert s2.pending == s1.pending[1..] + [Invocation(14, [Deferred(o, 101, 3)])];
-  HasInvocationAppendLast(s1.pending[1..], 14, [Deferred(o, 101, 3)]);
-  assert HasInvocation(s2.pending, 14);
+  var d := Deferred(o, 7, 3);
+  var owed0 := map[7 := Obligation(o, 3), 8 := Obligation(f, 4)];
+  var s0 := InitWithObligations(o, c, owed0);
+  InitWithObligationsSatisfiesInvariant(o, c, owed0);
+  InitWithObligationsFacts(o, c, owed0);
+  assert s0.pending == [] && s0.settled == {} && s0.consumed == {};
+  assert s0.owner == o && s0.run == 0 && s0.episode == 0 && s0.hook == c;
+  assert 7 in s0.owed && 8 in s0.owed;
+
+  // ---- 1: register invocation A for the owed terminal job J ------------
+  var s1 := RegisterStep(s0, 1, 0, d);
+  RegisterStepConservesFrames(s0, 1, 0, d);
+  assert Step(s0, Register(1, 0, d)) == s1;
+  assert s1.pending == [Invocation(1, [d])];
+  assert HasInvocation(s1.pending, 1);
+  assert s1.owed == s0.owed && s1.settled == {} && s1.consumed == {};
+  assert s1.owner == o && s1.run == 0 && s1.hook == c && s1.episode == 0;
+
+  // ---- 2: distinct registrations reach the deferred capacity -----------
+  var sCap := RegisterDistinct(s1, 2, MAX_DEFERRED_INVOCATIONS - 1, d);
+  RegisterDistinctConservesFrames(s1, 2, MAX_DEFERRED_INVOCATIONS - 1, d);
+  assert |s1.pending| == 1 && s1.owner == o && s1.consumed == {};
+  assert !HasInvocation(s1.pending, 2);
+  RegisterDistinctBelowCapacity(s1, 2, MAX_DEFERRED_INVOCATIONS - 1, d);
+  assert sCap.pending == [Invocation(1, [d])] + InvRange(2, MAX_DEFERRED_INVOCATIONS - 1, d);
+  assert sCap.pending == InvRange(1, MAX_DEFERRED_INVOCATIONS, d);
+  InvRangeLen(1, MAX_DEFERRED_INVOCATIONS, d);
+  assert |sCap.pending| == MAX_DEFERRED_INVOCATIONS;
+  InvRangeHas(1, MAX_DEFERRED_INVOCATIONS, d, 1);
+  InvRangeHas(1, MAX_DEFERRED_INVOCATIONS, d, 12);
+  assert HasInvocation(sCap.pending, 1);
+  assert HasInvocation(sCap.pending, 12);
+  assert sCap.owed == s0.owed && sCap.settled == {};
+
+  // ---- 3: exceed the capacity — EXACTLY invocation A is evicted --------
+  assert |sCap.pending| >= MAX_DEFERRED_INVOCATIONS;
+  assert sCap.pending == [Invocation(1, [d])] + InvRange(2, MAX_DEFERRED_INVOCATIONS - 1, d);
+  AppendSingletonTail(Invocation(1, [d]), InvRange(2, MAX_DEFERRED_INVOCATIONS - 1, d));
+  assert sCap.pending[1..] == InvRange(2, MAX_DEFERRED_INVOCATIONS - 1, d);
+  InvRangeHas(1, MAX_DEFERRED_INVOCATIONS, d, 13);
+  assert !HasInvocation(sCap.pending, 13);
+  assert d.owner == sCap.owner && d.job in sCap.owed;
+  assert sCap.owed[d.job].owner == sCap.owner && 13 !in sCap.consumed;
+  assert sCap.owner == o && sCap.run == 0;
+  var sEv := RegisterStep(sCap, 13, 0, d);
+  RegisterStepConservesFrames(sCap, 13, 0, d);
+  assert Step(sCap, Register(13, 0, d)) == sEv;
+  assert sEv.pending == sCap.pending[1..] + [Invocation(13, [d])];
+  assert sEv.pending == InvRange(2, MAX_DEFERRED_INVOCATIONS - 1, d) + [Invocation(13, [d])];
+  InvRangeHas(2, MAX_DEFERRED_INVOCATIONS - 1, d, 1);
+  HasInvocationAppendExact(InvRange(2, MAX_DEFERRED_INVOCATIONS - 1, d), 13, [d], 1);
+  assert !HasInvocation(sEv.pending, 1);
+  InvRangeHas(2, MAX_DEFERRED_INVOCATIONS - 1, d, 13);
+  HasInvocationAppendExact(InvRange(2, MAX_DEFERRED_INVOCATIONS - 1, d), 13, [d], 13);
+  assert HasInvocation(sEv.pending, 13);
+  InvRangeHas(2, MAX_DEFERRED_INVOCATIONS - 1, d, 2);
+  InvRangeHas(2, MAX_DEFERRED_INVOCATIONS - 1, d, 12);
+  HasInvocationAppendExact(InvRange(2, MAX_DEFERRED_INVOCATIONS - 1, d), 13, [d], 2);
+  HasInvocationAppendExact(InvRange(2, MAX_DEFERRED_INVOCATIONS - 1, d), 13, [d], 12);
+  assert HasInvocation(sEv.pending, 2) && HasInvocation(sEv.pending, 12);
+  assert |sEv.pending| == MAX_DEFERRED_INVOCATIONS;
+  assert sEv.owed == s0.owed && sEv.settled == {} && sEv.consumed == {};
+
+  // ---- 4: J remains owed; the authentic late A commitment cannot settle -
+  var hA := Handoff(1, o, 0, 3, 7, TerminalCompleted, false);
+  assert 7 in sEv.owed;
+  assert Authenticates(sCap, hA, d);
+  EvictedRegistrationBlocksCommit(sEv, hA);
+  assert EntriesFor(sEv, 1) == [];
+  assert DischargedIn(sEv, hA) == {};
+  assert CommitStep(sEv, hA) == sEv;
+  assert 7 in CommitStep(sEv, hA).owed;
+
+  // ---- 5: register a fresh invocation B for the SAME terminal job J -----
+  assert d.owner == sEv.owner && d.job in sEv.owed && sEv.owed[d.job].owner == sEv.owner;
+  assert 14 !in sEv.consumed;
+  InvRangeHas(2, MAX_DEFERRED_INVOCATIONS - 1, d, 14);
+  HasInvocationAppendExact(InvRange(2, MAX_DEFERRED_INVOCATIONS - 1, d), 13, [d], 14);
+  assert !HasInvocation(sEv.pending, 14);
+  var rest := InvRange(3, MAX_DEFERRED_INVOCATIONS - 2, d) + [Invocation(13, [d])];
+  assert InvRange(2, MAX_DEFERRED_INVOCATIONS - 1, d)
+    == [Invocation(2, [d])] + InvRange(3, MAX_DEFERRED_INVOCATIONS - 2, d);
+  assert sEv.pending == [Invocation(2, [d])] + rest;
+  AppendSingletonTail(Invocation(2, [d]), rest);
+  assert sEv.pending[1..] == rest;
+  var sB := RegisterStep(sEv, 14, 0, d);
+  RegisterStepConservesFrames(sEv, 14, 0, d);
+  assert sB.pending == sEv.pending[1..] + [Invocation(14, [d])];
+  assert sB.pending == rest + [Invocation(14, [d])];
+  assert |sB.pending| == MAX_DEFERRED_INVOCATIONS;
+  // EXACT retained membership: the oldest retained invocation (2) is evicted
+  // by B's registration, A (1) is still gone, and B (14) is registered.
+  InvRangeHas(3, MAX_DEFERRED_INVOCATIONS - 2, d, 2);
+  HasInvocationAppendExact(InvRange(3, MAX_DEFERRED_INVOCATIONS - 2, d), 13, [d], 2);
+  HasInvocationAppendExact(rest, 14, [d], 2);
+  assert !HasInvocation(sB.pending, 2);
+  InvRangeHas(3, MAX_DEFERRED_INVOCATIONS - 2, d, 1);
+  HasInvocationAppendExact(InvRange(3, MAX_DEFERRED_INVOCATIONS - 2, d), 13, [d], 1);
+  HasInvocationAppendExact(rest, 14, [d], 1);
+  assert !HasInvocation(sB.pending, 1);
+  InvRangeHas(3, MAX_DEFERRED_INVOCATIONS - 2, d, 14);
+  HasInvocationAppendExact(InvRange(3, MAX_DEFERRED_INVOCATIONS - 2, d), 13, [d], 14);
+  HasInvocationAppendExact(rest, 14, [d], 14);
+  assert HasInvocation(sB.pending, 14);
+  assert 7 in sB.owed && sB.settled == {} && sB.consumed == {};
+
+  // ---- 6/7: the ACTUAL model commitment transition for B settles J ------
+  var hB := Handoff(14, o, 0, 3, 7, TerminalCompleted, false);
+  FindInvAppendLast(rest, 14, [d]);
+  assert EntriesFor(sB, 14) == [d];
+  assert Authenticates(sB, hB, d);
+  // the delivered hook identity is conserved along the whole trace
+  assert s1.hook == c && sCap.hook == c && sEv.hook == c && sB.hook == c;
+  GoodHookDeliversPresent();
+  assert DeliveredHook(sB.hook) == Present(99);
+  assert DeliveredHook(sB.hook).Present?;
+  assert sB.owner == o && sB.run == 0 && 14 !in sB.consumed;
+  CommitAtTrailingRegistration(sB, hB, 14, d, rest);
+  var sS := CommitStep(sB, hB);
+  assert Step(sB, Commit(hB)) == sS;
+  assert sS.pending == rest;
+  assert sS.settled == {7};
+  assert 7 !in sS.owed;
+  assert sS.consumed == {14};
+  assert sS.owed == map[8 := Obligation(f, 4)];
+  assert sS.owed == owed0 - {7};
+
+  // ---- 8: duplicate B and late A commitments discharge nothing further --
+  assert 14 in sS.consumed;
+  CommitAtConsumedInvocationIsNoop(sS, hB);
+  assert CommitStep(sS, hB) == sS;
+  assert !HasInvocation(sS.pending, 1);
+  EvictedRegistrationBlocksCommit(sS, hA);
+  assert CommitStep(sS, hA) == sS;
+  assert CommitStep(CommitStep(sS, hB), hA) == sS;
+  assert CommitStep(CommitStep(sS, hB), hA).settled == {7};
+  assert CommitStep(CommitStep(sS, hB), hA).owed == map[8 := Obligation(f, 4)];
+
+  // ---- 9: the unrelated FOREIGN obligation is conserved -----------------
+  assert 8 in sS.owed && sS.owed[8] == Obligation(f, 4);
+  assert 8 in CommitStep(sS, hA).owed;
+  assert CommitStep(sS, hA).owed[8] == Obligation(f, 4);
+  assert 8 in CommitStep(sS, hB).owed;
+
+  // ---- 10: exactly ONE completion publication once the OWNER-SCOPED
+  // eligibility conditions are satisfied -------------------------------
+  assert s1.episode == 0 && sCap.episode == 0 && sEv.episode == 0 && sB.episode == 0;
+  assert s1.publications == 0 && sCap.publications == 0;
+  assert sEv.publications == 0 && sB.publications == 0;
+  // While the owned J is still owed, the owner-scoped barrier blocks it.
+  RequestCompletionFacts(sEv);
+  var sReqEv := RequestCompletionStep(sEv);
+  assert sReqEv.completionRequested && sReqEv.publications == 0;
+  assert sReqEv.episode == 0 && sReqEv.owner == o && sReqEv.owed == owed0;
+  BlockingOwnedJobBlocksPublication(sReqEv, 7, 0, 5);
+  assert PublishStep(sReqEv, 0, 5).publications == 0;
+  RequestCompletionFacts(sB);
+  var sReqB := RequestCompletionStep(sB);
+  assert sReqB.completionRequested && sReqB.publications == 0;
+  assert sReqB.episode == 0 && sReqB.owner == o && sReqB.owed == owed0;
+  BlockingOwnedJobBlocksPublication(sReqB, 7, 0, 5);
+  assert PublishStep(sReqB, 0, 5).publications == 0;
+  // After the settlement the owner-scoped blocking projection is EMPTY: the
+  // retained obligation 8 belongs to the FOREIGN owner f, not to this owner.
+  CommitStepConservesFrames(sB, hB);
+  RequestCompletionFacts(sS);
+  var sReq := RequestCompletionStep(sS);
+  assert sReq.owed == map[8 := Obligation(f, 4)] && sReq.owner == o;
+  assert sReq.episode == 0 && sReq.publications == 0;
+  assert f != o && Obligation(f, 4).owner == f;
+  assert forall j :: j in sReq.owed ==> sReq.owed[j].owner != sReq.owner;
+  PublishWhenOwnerScopedBarrierEmpty(sReq, 0, 5);
+  var sPub := PublishStep(sReq, 0, 5);
+  assert sPub.publications == 1 && sPub.phase == PhaseCompleted;
+  assert Blocking(sReq) == {};
+  PublishAfterPublicationIsNoop(sPub, 0, 6);
+  assert PublishStep(sPub, 0, 6).publications == 1;
+  assert 8 in sPub.owed && sPub.owed[8] == Obligation(f, 4);
 }
 
-// Helper lemmas for the R04 membership reasoning.
-lemma HasInvocationAppendLast(ps: seq<Invocation>, inv: nat, recs: seq<Deferred>)
-  ensures HasInvocation(ps + [Invocation(inv, recs)], inv)
-  decreases ps
+
+// ---------------------------------------------------------------------------
+// R04 frame / single-step lemmas
+//
+// WHY THEY EXIST. The trace below is a chain of real transitions over one
+// concrete identity set. Projecting a frame field through that chain (or
+// discharging one publication step) is a SMALL, LOCAL fact; proving it by
+// unfolding the whole chain inside the trace lemma makes the solver enumerate
+// the recursive pending-list shape instead. Each fact is therefore established
+// once, generically, in its own small context and then instantiated.
+// ---------------------------------------------------------------------------
+
+// Every field of the generalized initial state (only `owed` is a parameter).
+lemma InitWithObligationsFacts(o: Owner, c: HookConfig, owed: map<nat, Obligation>)
+  ensures InitWithObligations(o, c, owed).hook == c
+  ensures InitWithObligations(o, c, owed).owner == o
+  ensures InitWithObligations(o, c, owed).run == 0
+  ensures InitWithObligations(o, c, owed).episode == 0
+  ensures InitWithObligations(o, c, owed).pending == []
+  ensures InitWithObligations(o, c, owed).owed == owed
+  ensures InitWithObligations(o, c, owed).settled == {}
+  ensures InitWithObligations(o, c, owed).consumed == {}
+  ensures InitWithObligations(o, c, owed).exhaustion == NoExhaustion
+  ensures InitWithObligations(o, c, owed).recoveryBudget == RECOVERY_BUDGET
+  ensures !InitWithObligations(o, c, owed).completionRequested
+  ensures InitWithObligations(o, c, owed).publications == 0
+  ensures InitWithObligations(o, c, owed).phase == PhaseRunning
 {
-  var x := Invocation(inv, recs);
-  if |ps| == 0 {
-    assert ps + [x] == [x];
-  } else if ps[0].inv == inv {
-    assert (ps + [x])[0] == ps[0];
+}
+
+// The good hook delivers its configured identity.
+lemma GoodHookDeliversPresent()
+  ensures DeliveredHook(GoodHook()) == Present(99)
+  ensures DeliveredHook(GoodHook()).Present?
+{
+}
+
+// RegisterStep changes ONLY the pending list: every frame field is conserved.
+lemma RegisterStepConservesFrames(s: State, inv: nat, run: nat, d: Deferred)
+  ensures RegisterStep(s, inv, run, d).hook == s.hook
+  ensures RegisterStep(s, inv, run, d).owner == s.owner
+  ensures RegisterStep(s, inv, run, d).run == s.run
+  ensures RegisterStep(s, inv, run, d).episode == s.episode
+  ensures RegisterStep(s, inv, run, d).owed == s.owed
+  ensures RegisterStep(s, inv, run, d).settled == s.settled
+  ensures RegisterStep(s, inv, run, d).consumed == s.consumed
+  ensures RegisterStep(s, inv, run, d).exhaustion == s.exhaustion
+  ensures RegisterStep(s, inv, run, d).recoveryBudget == s.recoveryBudget
+  ensures RegisterStep(s, inv, run, d).completionRequested == s.completionRequested
+  ensures RegisterStep(s, inv, run, d).publications == s.publications
+  ensures RegisterStep(s, inv, run, d).phase == s.phase
+{
+}
+
+// RegisterDistinct conserves the same frames across every one of its steps.
+lemma RegisterDistinctConservesFrames(s: State, from: nat, n: nat, d: Deferred)
+  ensures RegisterDistinct(s, from, n, d).hook == s.hook
+  ensures RegisterDistinct(s, from, n, d).owner == s.owner
+  ensures RegisterDistinct(s, from, n, d).run == s.run
+  ensures RegisterDistinct(s, from, n, d).episode == s.episode
+  ensures RegisterDistinct(s, from, n, d).owed == s.owed
+  ensures RegisterDistinct(s, from, n, d).settled == s.settled
+  ensures RegisterDistinct(s, from, n, d).consumed == s.consumed
+  ensures RegisterDistinct(s, from, n, d).publications == s.publications
+  ensures RegisterDistinct(s, from, n, d).phase == s.phase
+  decreases n
+{
+  if n == 0 {
   } else {
-    assert (ps + [x])[0] == ps[0];
-    assert (ps + [x])[1..] == ps[1..] + [x];
-    HasInvocationAppendLast(ps[1..], inv, recs);
+    RegisterStepConservesFrames(s, from, s.run, d);
+    RegisterDistinctConservesFrames(RegisterStep(s, from, s.run, d), from + 1, n - 1, d);
   }
 }
 
-lemma NoInvocationAppendAbsent(ps: seq<Invocation>, tail: Invocation, inv: nat)
-  requires !HasInvocation(ps, inv)
-  requires tail.inv != inv
-  ensures !HasInvocation(ps + [tail], inv)
-  decreases ps
+// CommitStep conserves every frame field (it changes pending / owed / settled
+// / consumed ONLY).
+lemma CommitStepConservesFrames(s: State, h: Handoff)
+  ensures CommitStep(s, h).hook == s.hook
+  ensures CommitStep(s, h).owner == s.owner
+  ensures CommitStep(s, h).run == s.run
+  ensures CommitStep(s, h).episode == s.episode
+  ensures CommitStep(s, h).exhaustion == s.exhaustion
+  ensures CommitStep(s, h).recoveryBudget == s.recoveryBudget
+  ensures CommitStep(s, h).completionRequested == s.completionRequested
+  ensures CommitStep(s, h).publications == s.publications
+  ensures CommitStep(s, h).phase == s.phase
 {
-  if |ps| == 0 {
-    assert ps + [tail] == [tail];
-  } else {
-    assert (ps + [tail])[0] == ps[0];
-    assert ps[0].inv != inv;
-    assert (ps + [tail])[1..] == ps[1..] + [tail];
-    assert !HasInvocation(ps[1..], inv);
-    NoInvocationAppendAbsent(ps[1..], tail, inv);
+}
+
+// A completion REQUEST flips only `completionRequested` (L04: a request is not
+// progress and is not a publication).
+lemma RequestCompletionFacts(s: State)
+  ensures RequestCompletionStep(s).completionRequested
+  ensures RequestCompletionStep(s).publications == s.publications
+  ensures RequestCompletionStep(s).owed == s.owed
+  ensures RequestCompletionStep(s).pending == s.pending
+  ensures RequestCompletionStep(s).settled == s.settled
+  ensures RequestCompletionStep(s).owner == s.owner
+  ensures RequestCompletionStep(s).episode == s.episode
+  ensures RequestCompletionStep(s).phase == s.phase
+{
+}
+
+// An OWNED owed job blocks publication: it is IN the owner-scoped blocking
+// projection, so the publication transition is inert.
+lemma BlockingOwnedJobBlocksPublication(s: State, job: nat, ep: nat, id: nat)
+  requires job in s.owed && s.owed[job].owner == s.owner
+  requires ep == s.episode
+  requires s.completionRequested
+  ensures job in Blocking(s)
+  ensures PublishStep(s, ep, id).publications == s.publications
+  ensures PublishStep(s, ep, id).phase == s.phase
+{
+  L05_BlockedPublishNotFalseComplete(s, ep, id);
+}
+
+// With NO owner-scoped blocking obligation the requested publication happens
+// exactly once and completes the phase.
+lemma PublishWhenOwnerScopedBarrierEmpty(s: State, ep: nat, id: nat)
+  requires ep == s.episode && s.completionRequested && s.publications == 0
+  requires forall j :: j in s.owed ==> s.owed[j].owner != s.owner
+  ensures Blocking(s) == {}
+  ensures PublishStep(s, ep, id).publications == 1
+  ensures PublishStep(s, ep, id).phase == PhaseCompleted
+{
+  forall j | j in Blocking(s)
+    ensures false
+  {
   }
+  assert Blocking(s) == {};
+  L07_PublishRespectsRequestAndBarrier(s, ep, id);
+}
+
+// A second publication attempt after an already-published episode is inert.
+lemma PublishAfterPublicationIsNoop(s: State, ep: nat, id: nat)
+  requires s.publications > 0
+  ensures PublishStep(s, ep, id) == s
+{
 }
 
 // Helper: once exhausted, autonomous no-progress is stable and budget fixed.
