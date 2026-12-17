@@ -32,7 +32,9 @@ import {
 	checkProductionAuthority,
 	checkSourceBinding,
 	classifyDomainGuard,
+	compositionScopeSelection,
 	type CampaignEntry,
+	type ModelHandle,
 } from "./vtk-qualify"
 import {
 	budgetCaseKeys,
@@ -276,6 +278,73 @@ describe("RED07 — a kernel from an INDEPENDENT production source is registerab
 		// Each identity is `<editFiles>,<editFilesExternally>,<classification>`.
 		expect(keys).toContain("false,false,inside")
 		expect(keys).toContain("true,true,unavailable")
+	})
+})
+
+/**
+ * ACT-CLINEMM-VTK-07-C2-EXECUTABLE-COMPOSITION-QUALIFICATION-01 — RED08.
+ *
+ * The C1 composition step was invoked UNCONDITIONALLY, while a `--kernel <id>`
+ * selection filters the model map to ONE overlay. A previously working positive
+ * scoped invocation (`qualify.sh --kernel editor-auto-approval`) therefore
+ * FAILED at the COMPOSITION boundary with `MISSING MEMBER MODEL`.
+ *
+ * These witnesses drive the SAME selection rule the gate's driver uses. They
+ * discriminate the three selection states and can only pass if:
+ *   - the unscoped canonical run ALWAYS requires composition (so a missing
+ *     member is still a hard failure at COMPOSITION);
+ *   - a scoped selection that includes BOTH members runs composition;
+ *   - a scoped selection that excluded a member does not require the absent
+ *     member AND does not claim composition qualification.
+ */
+describe("RED08 — scoped --kernel selection preserves composition semantics", () => {
+	const MEMBER_A = "vtk04.editor-auto-approval"
+	const MEMBER_B = "vtk07.multi-target-authorization"
+	const stubModel = (id: string): ModelHandle => ({
+		dir: `/nonexistent/${id}`,
+		modelPath: `/nonexistent/${id}/model.dfy`,
+		modelSha: "00",
+		overlaySha: "00",
+	})
+
+	it("UNSCOPED canonical run requires composition and fails closed on a missing member", () => {
+		const onlyOne: Record<string, ModelHandle> = { [MEMBER_A]: stubModel(MEMBER_A) }
+		const selection = compositionScopeSelection(onlyOne, null)
+		expect(selection.run).toBe(true)
+		expect(selection.required).toBe(true)
+		expect(selection.missingMembers).toEqual([MEMBER_B])
+		expect(selection.reason).toBe("UNSCOPED_CANONICAL_RUN_REQUIRES_COMPOSITION")
+		// With both members present the unscoped run still runs composition.
+		const both: Record<string, ModelHandle> = {
+			[MEMBER_A]: stubModel(MEMBER_A),
+			[MEMBER_B]: stubModel(MEMBER_B),
+		}
+		const full = compositionScopeSelection(both, null)
+		expect(full.run).toBe(true)
+		expect(full.required).toBe(true)
+		expect(full.missingMembers).toEqual([])
+	})
+
+	it("SCOPED selection that EXCLUDES a member does not require it and does NOT claim qualification", () => {
+		const onlyOne: Record<string, ModelHandle> = { [MEMBER_A]: stubModel(MEMBER_A) }
+		const selection = compositionScopeSelection(onlyOne, "editor-auto-approval")
+		expect(selection.run).toBe(false)
+		expect(selection.required).toBe(false)
+		expect(selection.missingMembers).toEqual([MEMBER_B])
+		expect(selection.reason).toContain("SCOPED_SELECTION_EXCLUDES_COMPOSITION_MEMBERS")
+		expect(selection.reason).toContain("NOT QUALIFIED")
+	})
+
+	it("SCOPED selection that INCLUDES both members runs the composition proof", () => {
+		const both: Record<string, ModelHandle> = {
+			[MEMBER_A]: stubModel(MEMBER_A),
+			[MEMBER_B]: stubModel(MEMBER_B),
+		}
+		const selection = compositionScopeSelection(both, "multi-target-aggregation")
+		expect(selection.run).toBe(true)
+		expect(selection.required).toBe(true)
+		expect(selection.missingMembers).toEqual([])
+		expect(selection.reason).toBe("SCOPED_SELECTION_INCLUDES_BOTH_COMPOSITION_MEMBERS")
 	})
 })
 

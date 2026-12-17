@@ -1844,6 +1844,71 @@ export function assertCompositionDeclarations(text: string): void {
 	}
 }
 
+/**
+ * ACT-CLINEMM-VTK-07-C2-EXECUTABLE-COMPOSITION-QUALIFICATION-01 — SCOPED
+ * SELECTION SEMANTICS FOR THE COMPOSITION STEP.
+ *
+ * C1 invoked `checkComposition(work, models)` UNCONDITIONALLY inside the
+ * executable-qualification block, while `activeOverlays()` filters `models` to
+ * the SINGLE overlay a `--kernel <id>` selection names. The result was a
+ * REGRESSION: a previously working supported positive scoped invocation
+ * (`qualify.sh --kernel editor-auto-approval`) failed at the COMPOSITION
+ * boundary with `MISSING MEMBER MODEL 'vtk07.multi-target-authorization'`.
+ *
+ * The selection rule preserved here is narrow:
+ *
+ *   - the UNSCOPED canonical run (`onlyKernel === null`) ALWAYS requires the
+ *     composition proof: `run` is true, so a missing member model still fails
+ *     closed at the COMPOSITION boundary;
+ *   - a SCOPED run whose selection includes BOTH member models runs the
+ *     composition proof normally;
+ *   - a SCOPED run that DELIBERATELY excluded a member model simply does NOT
+ *     require the absent member — and it must NOT claim composition
+ *     qualification: the step is recorded as `qualified: false`.
+ *
+ * No third state is introduced: there is no way to obtain a composition-qualified
+ * claim without both regenerated member models in THIS run.
+ */
+export interface CompositionScopeSelection {
+	/** Whether the composition proof must be executed for this selection. */
+	readonly run: boolean
+	/** Whether an absent member is a hard failure (unscoped canonical run). */
+	readonly required: boolean
+	/** Member ids absent from the selected model map, in manifest order. */
+	readonly missingMembers: string[]
+	/** Stable, receipt-carrying explanation of the selection decision. */
+	readonly reason: string
+}
+
+export function compositionScopeSelection(
+	models: Record<string, ModelHandle>,
+	onlyKernel: string | null,
+): CompositionScopeSelection {
+	const missingMembers = COMPOSITION.members.filter((id) => !models[id])
+	if (onlyKernel === null) {
+		return {
+			run: true,
+			required: true,
+			missingMembers,
+			reason: "UNSCOPED_CANONICAL_RUN_REQUIRES_COMPOSITION",
+		}
+	}
+	if (missingMembers.length === 0) {
+		return {
+			run: true,
+			required: true,
+			missingMembers,
+			reason: "SCOPED_SELECTION_INCLUDES_BOTH_COMPOSITION_MEMBERS",
+		}
+	}
+	return {
+		run: false,
+		required: false,
+		missingMembers,
+		reason: `SCOPED_SELECTION_EXCLUDES_COMPOSITION_MEMBERS: kernel '${onlyKernel}' does not include ${missingMembers.join(", ")}; composition is NOT QUALIFIED by this scoped run`,
+	}
+}
+
 export function checkComposition(work: string, models: Record<string, ModelHandle>): CompositionSummary {
 	const spec = COMPOSITION
 	const members: Array<{ id: string; text: string }> = []
@@ -2338,7 +2403,22 @@ function main(): number {
 		executables["correspondence"] = checkFormalCorrespondence(work)
 		// ACT-CLINEMM-VTK-07-C1 — the target-specific composition proof over the
 		// REGENERATED member models. It is part of qualification in BOTH modes.
-		executables["composition"] = checkComposition(work, models)
+		//
+		// ACT-CLINEMM-VTK-07-C2 — SCOPED SELECTION PRESERVATION. The step is
+		// required for the unscoped canonical run and for a scope that includes
+		// BOTH members; a scope that excluded a member does not require the
+		// absent member and MUST NOT claim composition qualification.
+		const compositionSelection = compositionScopeSelection(models, ONLY_KERNEL)
+		if (compositionSelection.run) {
+			executables["composition"] = checkComposition(work, models)
+		} else {
+			executables["composition"] = {
+				qualified: false,
+				skipped: true,
+				reason: compositionSelection.reason,
+				missing_members: compositionSelection.missingMembers,
+			}
+		}
 	} catch (error) {
 		return fail("EXECUTABLE_QUALIFICATION", error, work)
 	}
@@ -2382,11 +2462,20 @@ function main(): number {
 		})
 		// ACT-CLINEMM-VTK-07-C1 — the composition negative controls over the
 		// REGENERATED member models of this run.
-		const compositionChallenges = runCompositionChallenges(work, models)
+		//
+		// ACT-CLINEMM-VTK-07-C2 — scoped selection: a scope that excluded a
+		// composition member has no member models to challenge, so the
+		// composition challenge families are not claimed as executed for that
+		// scope (and composition is NOT qualified there).
+		const adversarialComposition = compositionScopeSelection(models, ONLY_KERNEL)
+		const compositionChallenges = adversarialComposition.run ? runCompositionChallenges(work, models) : []
 		challenges.push(...compositionChallenges)
 		// C2 W1.3 — the EXECUTED integrity set must EQUAL the DECLARED set, with
 		// no duplicate and no unexpected family.
-		const declaredIds = [...INTEGRITY_CHALLENGES.map((c) => c.id), ...COMPOSITION_CHALLENGES.map((c) => c.id)]
+		const declaredIds = [
+			...INTEGRITY_CHALLENGES.map((c) => c.id),
+			...(adversarialComposition.run ? COMPOSITION_CHALLENGES.map((c) => c.id) : []),
+		]
 		const executedIds = challenges.map((c) => c.id)
 		const execSeen = new Set<string>()
 		const execDup: string[] = []
