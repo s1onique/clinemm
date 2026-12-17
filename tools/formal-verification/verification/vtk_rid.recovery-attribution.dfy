@@ -1644,6 +1644,505 @@ lemma FV07_HostComposition(S: seq<Occurrence>)
 }
 
 // ---------------------------------------------------------------------------
+// ACT-CLINEMM-VTK-RID-C1 (FV-07) — NONIDENTITY RETENTION COMPOSITION (K)
+//
+// K is a retention relation over ORIGINAL source indices. It is applied to the
+// original occurrence sequence with the ORIGINAL origin index preserved — the
+// retained subsequence is NOT renumbered. `ARetainedIndependent` derives the
+// expected attribution from the INPUT S and K alone (never from the host's
+// final attribution). Reconstructed content with no original origin (a summary
+// or carry-forward notice) carries NoAttr and can never acquire an old marker.
+// ---------------------------------------------------------------------------
+datatype Retained = Retained(origin: nat, occ: Occurrence)
+
+function OccsOf(R: seq<Retained>): seq<Occurrence>
+  decreases |R|
+{
+  if |R| == 0 then [] else [R[0].occ] + OccsOf(R[1..])
+}
+
+// Keep original index j iff K[j]. Original origin is preserved in `origin`.
+function RetainFrom(S: seq<Occurrence>, K: seq<bool>, j: nat): seq<Retained>
+  requires |K| == |S|
+  decreases |S| - j
+{
+  if j >= |S| then []
+  else if K[j] then [Retained(j, S[j])] + RetainFrom(S, K, j + 1)
+  else RetainFrom(S, K, j + 1)
+}
+
+function RetainOriginsFrom(S: seq<Occurrence>, K: seq<bool>, j: nat): seq<nat>
+  requires |K| == |S|
+  decreases |S| - j
+{
+  if j >= |S| then []
+  else if K[j] then [j] + RetainOriginsFrom(S, K, j + 1)
+  else RetainOriginsFrom(S, K, j + 1)
+}
+
+function ARetainedFrom(S: seq<Occurrence>, K: seq<bool>, j: nat): seq<Attributed>
+  requires |K| == |S|
+  decreases |S| - j
+{
+  if j >= |S| then []
+  else if K[j] && EligibleRecovery(S[j]) then
+    RefList(j, AttrRef(S[j].attr), S[j].blocks) + ARetainedFrom(S, K, j + 1)
+  else ARetainedFrom(S, K, j + 1)
+}
+
+function ARetainedIndependent(S: seq<Occurrence>, K: seq<bool>): seq<Attributed>
+  requires |K| == |S|
+{
+  ARetainedFrom(S, K, 0)
+}
+
+function MapOrigins(v: seq<Attributed>, O: seq<nat>): seq<Attributed>
+  decreases |v|
+{
+  if |v| == 0 then []
+  else
+    [Attributed((if v[0].origin < |O| then O[v[0].origin] else v[0].origin),
+                v[0].ref, v[0].content)] + MapOrigins(v[1..], O)
+}
+
+function RemapH(ms: seq<HMsg>, O: seq<nat>): seq<HMsg>
+  decreases |ms|
+{
+  if |ms| == 0 then []
+  else
+    [HMsg((if ms[0].origin < |O| then O[ms[0].origin] else ms[0].origin),
+          ms[0].role, ms[0].blocks, ms[0].attr)] + RemapH(ms[1..], O)
+}
+
+// The retained host: run the incumbent host pipeline over the retained
+// occurrences, then restore the ORIGINAL origin indices.
+function HostRetained(S: seq<Occurrence>, K: seq<bool>): seq<HMsg>
+  requires |K| == |S|
+{
+  RemapH(Host(OccsOf(RetainFrom(S, K, 0))), RetainOriginsFrom(S, K, 0))
+}
+
+function AllTrue(n: nat): seq<bool>
+  decreases n
+{
+  if n == 0 then [] else [true] + AllTrue(n - 1)
+}
+
+// Number of kept ORIGINAL indices strictly before j (= retained index of j).
+function KeptBefore(S: seq<Occurrence>, K: seq<bool>, j: nat): nat
+  requires |K| == |S|
+  requires j <= |S|
+  decreases j
+{
+  if j == 0 then 0
+  else if K[j - 1] then KeptBefore(S, K, j - 1) + 1
+  else KeptBefore(S, K, j - 1)
+}
+
+// --- FV-07 RETENTION PROOF LAYER -------------------------------------------
+
+lemma OccsOfLen(R: seq<Retained>)
+  ensures |OccsOf(R)| == |R|
+  decreases |R|
+{
+  if |R| > 0 {
+    OccsOfLen(R[1..]);
+  }
+}
+
+lemma RetainLen(S: seq<Occurrence>, K: seq<bool>, j: nat)
+  requires |K| == |S|
+  ensures |RetainFrom(S, K, j)| == |RetainOriginsFrom(S, K, j)|
+  ensures |OccsOf(RetainFrom(S, K, j))| == |RetainOriginsFrom(S, K, j)|
+  decreases |S| - j
+{
+  if j >= |S| {
+  } else if K[j] {
+    RetainLen(S, K, j + 1);
+    OccsOfLen(RetainFrom(S, K, j));
+  } else {
+    RetainLen(S, K, j + 1);
+    OccsOfLen(RetainFrom(S, K, j));
+  }
+}
+
+lemma OccsOfAt(R: seq<Retained>, i: nat)
+  requires 0 <= i < |R|
+  ensures |OccsOf(R)| == |R| && OccsOf(R)[i] == R[i].occ
+  decreases i
+{
+  OccsOfLen(R);
+  if i == 0 {
+  } else {
+    OccsOfAt(R[1..], i - 1);
+  }
+}
+
+// Every retained horizon is correctly re-mapped: original origin preserved.
+lemma RetainCorrespond(S: seq<Occurrence>, K: seq<bool>, j: nat)
+  requires |K| == |S|
+  requires j <= |S|
+  ensures forall i :: 0 <= i < |RetainOriginsFrom(S, K, j)| ==>
+    (|RetainFrom(S, K, j)| == |RetainOriginsFrom(S, K, j)| &&
+     |OccsOf(RetainFrom(S, K, j))| == |RetainOriginsFrom(S, K, j)| &&
+     RetainOriginsFrom(S, K, j)[i] >= j &&
+     RetainOriginsFrom(S, K, j)[i] < |S| &&
+     RetainFrom(S, K, j)[i].origin == RetainOriginsFrom(S, K, j)[i] &&
+     OccsOf(RetainFrom(S, K, j))[i] == S[RetainOriginsFrom(S, K, j)[i]])
+  decreases |S| - j
+{
+  RetainLen(S, K, j);
+  if j >= |S| {
+  } else if K[j] {
+    RetainLen(S, K, j + 1);
+    RetainCorrespond(S, K, j + 1);
+    assert RetainFrom(S, K, j) == [Retained(j, S[j])] + RetainFrom(S, K, j + 1);
+    assert RetainOriginsFrom(S, K, j) == [j] + RetainOriginsFrom(S, K, j + 1);
+    assert OccsOf(RetainFrom(S, K, j)) == [S[j]] + OccsOf(RetainFrom(S, K, j + 1));
+    forall i | 0 <= i < |RetainOriginsFrom(S, K, j)|
+      ensures (|RetainFrom(S, K, j)| == |RetainOriginsFrom(S, K, j)| &&
+        |OccsOf(RetainFrom(S, K, j))| == |RetainOriginsFrom(S, K, j)| &&
+        RetainOriginsFrom(S, K, j)[i] >= j &&
+        RetainOriginsFrom(S, K, j)[i] < |S| &&
+        RetainFrom(S, K, j)[i].origin == RetainOriginsFrom(S, K, j)[i] &&
+        OccsOf(RetainFrom(S, K, j))[i] == S[RetainOriginsFrom(S, K, j)[i]])
+    {
+      if i == 0 {
+        assert RetainOriginsFrom(S, K, j)[0] == j;
+        assert RetainFrom(S, K, j)[0] == Retained(j, S[j]);
+        assert OccsOf(RetainFrom(S, K, j))[0] == S[j];
+      } else {
+        assert RetainOriginsFrom(S, K, j)[i] == RetainOriginsFrom(S, K, j + 1)[i - 1];
+        assert RetainFrom(S, K, j)[i] == RetainFrom(S, K, j + 1)[i - 1];
+        assert OccsOf(RetainFrom(S, K, j))[i] == OccsOf(RetainFrom(S, K, j + 1))[i - 1];
+        assert 0 <= i - 1 < |RetainOriginsFrom(S, K, j + 1)|;
+      }
+    }
+  } else {
+    RetainCorrespond(S, K, j + 1);
+    assert RetainFrom(S, K, j) == RetainFrom(S, K, j + 1);
+    assert RetainOriginsFrom(S, K, j) == RetainOriginsFrom(S, K, j + 1);
+    assert OccsOf(RetainFrom(S, K, j)) == OccsOf(RetainFrom(S, K, j + 1));
+    forall i | 0 <= i < |RetainOriginsFrom(S, K, j)|
+      ensures (|RetainFrom(S, K, j)| == |RetainOriginsFrom(S, K, j)| &&
+        |OccsOf(RetainFrom(S, K, j))| == |RetainOriginsFrom(S, K, j)| &&
+        RetainOriginsFrom(S, K, j)[i] >= j &&
+        RetainOriginsFrom(S, K, j)[i] < |S| &&
+        RetainFrom(S, K, j)[i].origin == RetainOriginsFrom(S, K, j)[i] &&
+        OccsOf(RetainFrom(S, K, j))[i] == S[RetainOriginsFrom(S, K, j)[i]])
+    {
+      assert 0 <= i < |RetainOriginsFrom(S, K, j + 1)|;
+      assert RetainFrom(S, K, j)[i] == RetainFrom(S, K, j + 1)[i];
+    }
+  }
+}
+
+lemma AllTrueLen(n: nat)
+  ensures |AllTrue(n)| == n
+  decreases n
+{
+  if n > 0 {
+    AllTrueLen(n - 1);
+  }
+}
+
+lemma AllTrueAt(n: nat, j: nat)
+  requires j < |AllTrue(n)|
+  ensures AllTrue(n)[j]
+  decreases n
+{
+  if j == 0 {
+  } else {
+    AllTrueAt(n - 1, j - 1);
+  }
+}
+
+// Attribution-array length of `Restore` on the canonical candidate: always
+// |Groups(S)|, in both the success and the fail-closed branch.
+lemma RestoreAttrLen(S: seq<Occurrence>)
+  ensures |Restore(S, Canonical(S)).attr| == |Groups(S)|
+{
+  var M := Groups(S);
+  var Q := Canonical(S);
+  CanonicalLen(S, 0);
+  if ValidMapB(S, Q, M) && !HasAmbiguous(S, M) {
+    HeadAttrsLen(S, M);
+  } else {
+    NoAttrsLen(|Q|);
+  }
+}
+
+// Every prepared host message carries an origin index inside the source.
+lemma PrepareOriginsBound(S: seq<Occurrence>)
+  ensures forall i :: 0 <= i < |Prepare(S)| ==> Prepare(S)[i].origin < |S|
+{
+  var M := Groups(S);
+  var Q := Canonical(S);
+  var attrs := Restore(S, Q).attr;
+  RestoreAttrLen(S);
+  CanonicalLen(S, 0);
+  GroupsFromPartition(S, 0);
+  assert Prepare(S) == PrepareFrom(M, Q, attrs);
+  PrepareFromLen(M, Q, attrs);
+  forall i | 0 <= i < |Prepare(S)|
+    ensures Prepare(S)[i].origin < |S|
+  {
+    assert 0 <= i < |attrs|;
+    PrepareFromAt(M, Q, attrs, i);
+    PartitionBounds(S, M, 0, i);
+    assert Prepare(S)[i] == HMsg(M[i].lo, Q[i].role, Q[i].blocks, attrs[i]);
+  }
+}
+
+lemma BuildFoldOriginsBound(acc: seq<HMsg>, rest: seq<HMsg>, bs: nat)
+  requires forall i :: 0 <= i < |acc| ==> acc[i].origin < bs
+  requires forall i :: 0 <= i < |rest| ==> rest[i].origin < bs
+  ensures forall i :: 0 <= i < |BuildFold(acc, rest)| ==> BuildFold(acc, rest)[i].origin < bs
+  decreases |rest|
+{
+  if |rest| == 0 {
+  } else {
+    var next := rest[0];
+    var tail := rest[1..];
+    assert forall i :: 0 <= i < |tail| ==> tail[i].origin < bs;
+    if |acc| > 0 && BuilderMerges(acc[|acc| - 1], next) {
+      var prev := acc[|acc| - 1];
+      var merged := HMsg(prev.origin, prev.role, prev.blocks + next.blocks, prev.attr);
+      var accPre := acc[..|acc| - 1];
+      var ms1 := accPre + [merged];
+      assert acc == accPre + [prev];
+      assert forall i :: 0 <= i < |ms1| ==> ms1[i].origin < bs;
+      assert merged.origin == prev.origin;
+      assert prev.origin < bs;
+      BuildFoldOriginsBound(ms1, tail, bs);
+    } else {
+      var ms1 := acc + [next];
+      assert forall i :: 0 <= i < |ms1| ==> ms1[i].origin < bs;
+      BuildFoldOriginsBound(ms1, tail, bs);
+    }
+  }
+}
+
+lemma HostOriginsBound(S: seq<Occurrence>)
+  ensures forall i :: 0 <= i < |Host(S)| ==> Host(S)[i].origin < |S|
+{
+  PrepareOriginsBound(S);
+  assert Host(S) == BuildFold([], Prepare(S));
+  BuildFoldOriginsBound([], Prepare(S), |S|);
+}
+
+// --- origin remapping helpers ----------------------------------------------
+
+lemma MapOriginsConcat(a: seq<Attributed>, b: seq<Attributed>, O: seq<nat>)
+  ensures MapOrigins(a + b, O) == MapOrigins(a, O) + MapOrigins(b, O)
+  decreases |a|
+{
+  if |a| == 0 {
+    assert a + b == b;
+  } else {
+    assert (a + b)[0] == a[0];
+    assert (a + b)[1..] == a[1..] + b;
+    MapOriginsConcat(a[1..], b, O);
+  }
+}
+
+lemma AOfHRemapH(ms: seq<HMsg>, O: seq<nat>)
+  ensures AOfH(RemapH(ms, O)) == MapOrigins(AOfH(ms), O)
+  decreases |ms|
+{
+  if |ms| == 0 {
+    assert RemapH(ms, O) == [];
+    assert AOfH(ms) == [];
+    assert MapOrigins([], O) == [];
+  } else {
+    var h := ms[0];
+    assert RemapH(ms, O) ==
+      [HMsg(if h.origin < |O| then O[h.origin] else h.origin, h.role, h.blocks, h.attr)] +
+      RemapH(ms[1..], O);
+    if h.attr == NoRef {
+      assert AOfH(ms) == AOfH(ms[1..]);
+      assert AOfH(RemapH(ms, O)) == AOfH(RemapH(ms[1..], O));
+    } else {
+      assert AOfH(ms) ==
+        [Attributed(h.origin, h.attr.r, h.blocks)] + AOfH(ms[1..]);
+      assert AOfH(RemapH(ms, O)) ==
+        [Attributed(if h.origin < |O| then O[h.origin] else h.origin, h.attr.r, h.blocks)] +
+        AOfH(RemapH(ms[1..], O));
+      assert MapOrigins(AOfH(ms), O) ==
+        [Attributed(if h.origin < |O| then O[h.origin] else h.origin, h.attr.r, h.blocks)] +
+        MapOrigins(AOfH(ms[1..]), O);
+    }
+    AOfHRemapH(ms[1..], O);
+  }
+}
+
+// Shifting the index by one for the prefix-appended retained occurrence.
+lemma ASourceIndepShiftPrefix(x: Occurrence, T: seq<Occurrence>, y: nat, O: seq<nat>, i: nat)
+  requires |O| == |T|
+  requires i <= |T|
+  ensures MapOrigins(ASourceIndependentFrom([x] + T, i + 1), [y] + O) ==
+          MapOrigins(ASourceIndependentFrom(T, i), O)
+  decreases |T| - i
+{
+  if i >= |T| {
+    assert ASourceIndependentFrom(T, i) == [];
+    assert i + 1 >= |[x] + T|;
+    assert ASourceIndependentFrom([x] + T, i + 1) == [];
+  } else {
+    assert ([x] + T)[i + 1] == T[i];
+    assert ([y] + O)[i + 1] == O[i];
+    assert |[y] + O| == 1 + |O|;
+    assert ASourceIndependentFrom(T, i) ==
+      (if EligibleRecovery(T[i]) then RefList(i, AttrRef(T[i].attr), T[i].blocks) else []) +
+      ASourceIndependentFrom(T, i + 1);
+    assert ASourceIndependentFrom([x] + T, i + 1) ==
+      (if EligibleRecovery(T[i]) then RefList(i + 1, AttrRef(T[i].attr), T[i].blocks) else []) +
+      ASourceIndependentFrom([x] + T, i + 2);
+    if EligibleRecovery(T[i]) {
+      if AttrRef(T[i].attr).Ref? {
+        assert RefList(i, AttrRef(T[i].attr), T[i].blocks) ==
+               [Attributed(i, AttrRef(T[i].attr).r, T[i].blocks)];
+        assert RefList(i + 1, AttrRef(T[i].attr), T[i].blocks) ==
+               [Attributed(i + 1, AttrRef(T[i].attr).r, T[i].blocks)];
+        assert i < |O|;
+        assert MapOrigins([Attributed(i, AttrRef(T[i].attr).r, T[i].blocks)], O) ==
+               [Attributed(O[i], AttrRef(T[i].attr).r, T[i].blocks)];
+        assert MapOrigins([Attributed(i + 1, AttrRef(T[i].attr).r, T[i].blocks)], [y] + O) ==
+               [Attributed(([y] + O)[i + 1], AttrRef(T[i].attr).r, T[i].blocks)];
+        assert ([y] + O)[i + 1] == O[i];
+      } else {
+        assert RefList(i, AttrRef(T[i].attr), T[i].blocks) == [];
+        assert RefList(i + 1, AttrRef(T[i].attr), T[i].blocks) == [];
+      }
+    }
+    ASourceIndepShiftPrefix(x, T, y, O, i + 1);
+    assert MapOrigins(
+      (if EligibleRecovery(T[i]) then RefList(i, AttrRef(T[i].attr), T[i].blocks) else []) +
+        ASourceIndependentFrom(T, i + 1), O) ==
+      MapOrigins((if EligibleRecovery(T[i]) then RefList(i, AttrRef(T[i].attr), T[i].blocks) else []), O) +
+      MapOrigins(ASourceIndependentFrom(T, i + 1), O);
+    assert MapOrigins(
+      (if EligibleRecovery(T[i]) then RefList(i + 1, AttrRef(T[i].attr), T[i].blocks) else []) +
+        ASourceIndependentFrom([x] + T, i + 2), [y] + O) ==
+      MapOrigins((if EligibleRecovery(T[i]) then RefList(i + 1, AttrRef(T[i].attr), T[i].blocks) else []), [y] + O) +
+      MapOrigins(ASourceIndependentFrom([x] + T, i + 2), [y] + O);
+  }
+}
+
+// The independent retained oracle equals the origin-remapped scan over the
+// retained subsequence: the retained index i corresponds to original O[i].
+lemma RetainScan(S: seq<Occurrence>, K: seq<bool>, j: nat)
+  requires |K| == |S|
+  requires j <= |S|
+  ensures MapOrigins(ASourceIndependentFrom(OccsOf(RetainFrom(S, K, j)), 0), RetainOriginsFrom(S, K, j)) ==
+          ARetainedFrom(S, K, j)
+  decreases |S| - j
+{
+  if j >= |S| {
+    assert RetainFrom(S, K, j) == [];
+    assert OccsOf(RetainFrom(S, K, j)) == [];
+    assert RetainOriginsFrom(S, K, j) == [];
+    assert ARetainedFrom(S, K, j) == [];
+    assert ASourceIndependentFrom(OccsOf(RetainFrom(S, K, j)), 0) == [];
+    assert MapOrigins(ASourceIndependentFrom(OccsOf(RetainFrom(S, K, j)), 0), RetainOriginsFrom(S, K, j)) == [];
+  } else if K[j] {
+    var T := OccsOf(RetainFrom(S, K, j + 1));
+    var O := RetainOriginsFrom(S, K, j + 1);
+    RetainLen(S, K, j + 1);
+    assert |O| == |T|;
+    assert RetainFrom(S, K, j) == [Retained(j, S[j])] + RetainFrom(S, K, j + 1);
+    assert OccsOf(RetainFrom(S, K, j)) == [S[j]] + T;
+    assert RetainOriginsFrom(S, K, j) == [j] + O;
+    RetainScan(S, K, j + 1);
+    ASourceIndepShiftPrefix(S[j], T, j, O, 0);
+    assert MapOrigins(ASourceIndependentFrom([S[j]] + T, 1), [j] + O) ==
+           MapOrigins(ASourceIndependentFrom(T, 0), O);
+    if EligibleRecovery(S[j]) {
+      AttrRefWhenEligible(S[j].attr);
+      assert AttrRef(S[j].attr).Ref?;
+      assert ASourceIndependentFrom([S[j]] + T, 0) ==
+        RefList(0, AttrRef(S[j].attr), S[j].blocks) + ASourceIndependentFrom([S[j]] + T, 1);
+      assert RefList(0, AttrRef(S[j].attr), S[j].blocks) ==
+        [Attributed(0, AttrRef(S[j].attr).r, S[j].blocks)];
+      assert MapOrigins([Attributed(0, AttrRef(S[j].attr).r, S[j].blocks)], [j] + O) ==
+        [Attributed(j, AttrRef(S[j].attr).r, S[j].blocks)];
+      MapOriginsConcat(RefList(0, AttrRef(S[j].attr), S[j].blocks),
+                       ASourceIndependentFrom([S[j]] + T, 1), [j] + O);
+      assert MapOrigins(ASourceIndependentFrom([S[j]] + T, 0), [j] + O) ==
+        [Attributed(j, AttrRef(S[j].attr).r, S[j].blocks)] +
+        MapOrigins(ASourceIndependentFrom(T, 0), O);
+      assert ARetainedFrom(S, K, j) ==
+        RefList(j, AttrRef(S[j].attr), S[j].blocks) + ARetainedFrom(S, K, j + 1);
+      assert RefList(j, AttrRef(S[j].attr), S[j].blocks) ==
+        [Attributed(j, AttrRef(S[j].attr).r, S[j].blocks)];
+    } else {
+      assert ASourceIndependentFrom([S[j]] + T, 0) == ASourceIndependentFrom([S[j]] + T, 1);
+      assert ARetainedFrom(S, K, j) == ARetainedFrom(S, K, j + 1);
+    }
+  } else {
+    assert RetainFrom(S, K, j) == RetainFrom(S, K, j + 1);
+    assert OccsOf(RetainFrom(S, K, j)) == OccsOf(RetainFrom(S, K, j + 1));
+    assert RetainOriginsFrom(S, K, j) == RetainOriginsFrom(S, K, j + 1);
+    assert ARetainedFrom(S, K, j) == ARetainedFrom(S, K, j + 1);
+    RetainScan(S, K, j + 1);
+  }
+}
+
+// Retention preserves the supported recovery shape.
+lemma RecoveryShapeRetained(S: seq<Occurrence>, K: seq<bool>)
+  requires |K| == |S|
+  requires RecoveryShape(S)
+  ensures RecoveryShape(OccsOf(RetainFrom(S, K, 0)))
+{
+  RetainLen(S, K, 0);
+  RetainCorrespond(S, K, 0);
+  assert |OccsOf(RetainFrom(S, K, 0))| == |RetainOriginsFrom(S, K, 0)|;
+  forall i | 0 <= i < |OccsOf(RetainFrom(S, K, 0))|
+    ensures EligibleAttr(OccsOf(RetainFrom(S, K, 0))[i].attr) ==>
+      (Fold(OccsOf(RetainFrom(S, K, 0))[i].role) == User &&
+       |OccsOf(RetainFrom(S, K, 0))[i].blocks| > 0 &&
+       !AllTR(OccsOf(RetainFrom(S, K, 0))[i].blocks))
+  {
+    assert i < |RetainOriginsFrom(S, K, 0)|;
+    var idx := RetainOriginsFrom(S, K, 0)[i];
+    assert OccsOf(RetainFrom(S, K, 0))[i] == S[idx];
+    assert idx < |S|;
+    if EligibleAttr(OccsOf(RetainFrom(S, K, 0))[i].attr) {
+      assert EligibleAttr(S[idx].attr);
+      assert Fold(S[idx].role) == User;
+    }
+  }
+}
+
+// ACT-CLINEMM-VTK-RID-C1 (FV-07) — RETENTION COMPOSITION THEOREM.
+// For any declared retention K over the ORIGINAL indices, the host pipeline
+// restricted to the retained occurrences (with original origins restored)
+// yields exactly the independent retained attribution oracle.
+lemma FV07_RetentionComposition(S: seq<Occurrence>, K: seq<bool>)
+  requires |K| == |S|
+  requires RecoveryShape(S)
+  ensures AOfH(HostRetained(S, K)) == ARetainedIndependent(S, K)
+{
+  var S2 := OccsOf(RetainFrom(S, K, 0));
+  var O := RetainOriginsFrom(S, K, 0);
+  RetainLen(S, K, 0);
+  assert |S2| == |O|;
+  RecoveryShapeRetained(S, K);
+  FV07_HostComposition(S2);
+  ASourceEqualsIndependent(S2);
+  AOfHRemapH(Host(S2), O);
+  RetainScan(S, K, 0);
+  assert HostRetained(S, K) == RemapH(Host(S2), O);
+  assert AOfH(HostRetained(S, K)) == AOfH(RemapH(Host(S2), O));
+  assert AOfH(RemapH(Host(S2), O)) == MapOrigins(AOfH(Host(S2)), O);
+  assert AOfH(Host(S2)) == ASource(S2);
+  assert ASource(S2) == ASourceIndependent(S2);
+  assert ASourceIndependent(S2) == ASourceIndependentFrom(S2, 0);
+  assert MapOrigins(ASourceIndependentFrom(S2, 0), O) == ARetainedFrom(S, K, 0);
+  assert ARetainedFrom(S, K, 0) == ARetainedIndependent(S, K);
+}
+
+// ---------------------------------------------------------------------------
 // RID-FV-08 — WIRE RETIREMENT / NON-LEAKAGE
 // ---------------------------------------------------------------------------
 lemma WireLen(ms: seq<HMsg>)
@@ -1701,6 +2200,160 @@ lemma FV08_AuthorityDoesNotChangeWire(ms1: seq<HMsg>, ms2: seq<HMsg>)
   ensures Wire(ms1) == Wire(ms2)
 {
   WireIgnoresAttr(ms1, ms2);
+}
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-VTK-RID-C1 (FV-08) — REPRESENTABLE FORBIDDEN WIRE ENVELOPE
+//
+// The predecessor wire model used PMessage(role, blocks) alone: the type could
+// NOT represent a forbidden field, so it was a schema, not a discriminating
+// executable result. This envelope type CAN represent the forbidden
+// authority/ref fields, and the executable emitter emits ONLY the allowed
+// role/content keys. A well-typed mutant that inserts a forbidden field must
+// fail the independent WireSpec postcondition (M07).
+// ---------------------------------------------------------------------------
+datatype WireField =
+  | WFRole(r: Role)
+  | WFBlocks(bs: seq<Block>)
+  | WFAuthority(a: string)
+  | WFRecoveryRef(refValue: string)
+
+datatype WireMsg = WireMsg(fields: seq<WireField>)
+
+// The exact allowed top-level key roster of a provider-facing envelope.
+function EmitFields(m: HMsg): seq<WireField> {
+  [WFRole(m.role), WFBlocks(m.blocks)]
+}
+
+function EmitWireMsg(m: HMsg): WireMsg {
+  WireMsg(EmitFields(m))
+}
+
+function EmitEnvelope(ms: seq<HMsg>): seq<WireMsg>
+  decreases |ms|
+{
+  if |ms| == 0 then [] else [EmitWireMsg(ms[0])] + EmitEnvelope(ms[1..])
+}
+
+function HasRoleField(w: WireMsg): bool {
+  |w.fields| >= 1 && w.fields[0].WFRole?
+}
+
+function HasBlocksField(w: WireMsg): bool {
+  |w.fields| >= 2 && w.fields[1].WFBlocks?
+}
+
+function HasForbiddenField(w: WireMsg): bool
+  decreases |w.fields|
+{
+  if |w.fields| == 0 then false
+  else if w.fields[0].WFAuthority? || w.fields[0].WFRecoveryRef? then true
+  else HasForbiddenField(WireMsg(w.fields[1..]))
+}
+
+// INDEPENDENT SPECIFICATION of an emitted envelope for prepared message m:
+// exactly the two allowed keys, role/content EQUAL to the prepared message, and
+// no forbidden authority/recovery-metadata field anywhere.
+predicate WireSpec(m: HMsg, w: WireMsg) {
+  |w.fields| == 2 &&
+  HasRoleField(w) && HasBlocksField(w) &&
+  !HasForbiddenField(w) &&
+  w.fields[0].r == m.role &&
+  w.fields[1].bs == m.blocks
+}
+
+lemma EmitEnvelopeLen(ms: seq<HMsg>)
+  ensures |EmitEnvelope(ms)| == |ms|
+  decreases |ms|
+{
+  if |ms| > 0 {
+    EmitEnvelopeLen(ms[1..]);
+  }
+}
+
+lemma EmitEnvelopeAt(ms: seq<HMsg>, k: nat)
+  requires 0 <= k < |ms|
+  ensures |EmitEnvelope(ms)| == |ms| && EmitEnvelope(ms)[k] == EmitWireMsg(ms[k])
+  decreases k
+{
+  EmitEnvelopeLen(ms);
+  if k == 0 {
+  } else {
+    EmitEnvelopeAt(ms[1..], k - 1);
+  }
+}
+
+lemma FV08_EmittedEnvelopeConforms(ms: seq<HMsg>)
+  ensures |EmitEnvelope(ms)| == |ms|
+  ensures forall k :: 0 <= k < |ms| ==> WireSpec(ms[k], EmitEnvelope(ms)[k])
+{
+  EmitEnvelopeLen(ms);
+  forall k | 0 <= k < |ms|
+    ensures WireSpec(ms[k], EmitEnvelope(ms)[k])
+  {
+    EmitEnvelopeAt(ms, k);
+    var w := EmitWireMsg(ms[k]);
+    assert w.fields == [WFRole(ms[k].role), WFBlocks(ms[k].blocks)];
+    assert HasRoleField(w) && HasBlocksField(w);
+    // Unfold HasForbiddenField over the two allowed fields.
+    assert w.fields[0] == WFRole(ms[k].role);
+    assert !(w.fields[0].WFAuthority? || w.fields[0].WFRecoveryRef?);
+    assert w.fields[1..] == [WFBlocks(ms[k].blocks)];
+    assert !(w.fields[1..][0].WFAuthority? || w.fields[1..][0].WFRecoveryRef?);
+    assert w.fields[1..][1..] == [];
+    assert !HasForbiddenField(WireMsg([]));
+    assert !HasForbiddenField(WireMsg(w.fields[1..]));
+    assert !HasForbiddenField(w);
+    assert WireSpec(ms[k], w);
+  }
+}
+
+lemma EmitEnvelopeIgnoresAttr(ms1: seq<HMsg>, ms2: seq<HMsg>)
+  requires |ms1| == |ms2|
+  requires forall k :: 0 <= k < |ms1| ==> ms1[k].role == ms2[k].role && ms1[k].blocks == ms2[k].blocks
+  ensures EmitEnvelope(ms1) == EmitEnvelope(ms2)
+  decreases |ms1|
+{
+  if |ms1| == 0 {
+  } else {
+    assert EmitWireMsg(ms1[0]) == EmitWireMsg(ms2[0]);
+    EmitEnvelopeIgnoresAttr(ms1[1..], ms2[1..]);
+  }
+}
+
+lemma FV08_EnvelopeNonInterference(ms1: seq<HMsg>, ms2: seq<HMsg>)
+  requires |ms1| == |ms2|
+  requires forall k :: 0 <= k < |ms1| ==> ms1[k].role == ms2[k].role && ms1[k].blocks == ms2[k].blocks
+  ensures EmitEnvelope(ms1) == EmitEnvelope(ms2)
+{
+  EmitEnvelopeIgnoresAttr(ms1, ms2);
+}
+
+// M07 DISCRIMINATOR: a WELL-TYPED envelope that inserts a forbidden authority
+// field MUST fail the independent WireSpec postcondition. This is a real
+// semantic rejection, not an impossible constructor.
+function LeakAuthorityMsg(m: HMsg): WireMsg {
+  WireMsg([WFRole(m.role), WFBlocks(m.blocks), WFAuthority("execution_stagnation_recovery")])
+}
+
+lemma FV08_ForbiddenAuthorityRejected(m: HMsg)
+  ensures HasForbiddenField(LeakAuthorityMsg(m))
+  ensures !WireSpec(m, LeakAuthorityMsg(m))
+{
+  assert LeakAuthorityMsg(m).fields[2].WFAuthority?;
+  assert HasForbiddenField(LeakAuthorityMsg(m));
+  assert !WireSpec(m, LeakAuthorityMsg(m));
+}
+
+function LeakRefMsg(m: HMsg, r: string): WireMsg {
+  WireMsg([WFRole(m.role), WFBlocks(m.blocks), WFRecoveryRef(r)])
+}
+
+lemma FV08_ForbiddenRefRejected(m: HMsg, r: string)
+  ensures HasForbiddenField(LeakRefMsg(m, r))
+  ensures !WireSpec(m, LeakRefMsg(m, r))
+{
+  assert LeakRefMsg(m, r).fields[2].WFRecoveryRef?;
 }
 
 // ===========================================================================
@@ -1817,6 +2470,79 @@ lemma Witness_FV08()
 {
   FV08_WireRetirement(Host(WRec()));
   assert |Host(WRec())| == 2;
+}
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-VTK-RID-C1 — FV-07 NONVACUITY WITNESSES
+// ---------------------------------------------------------------------------
+lemma ARetainedAllTrueTail(S: seq<Occurrence>, j: nat)
+  requires j <= |S|
+  requires |AllTrue(|S|)| == |S|
+  requires forall k :: j <= k < |S| ==> AllTrue(|S|)[k]
+  ensures ARetainedFrom(S, AllTrue(|S|), j) == ASourceIndependentFrom(S, j)
+  decreases |S| - j
+{
+  if j >= |S| {
+    assert ARetainedFrom(S, AllTrue(|S|), j) == [];
+    assert ASourceIndependentFrom(S, j) == [];
+  } else {
+    ARetainedAllTrueTail(S, j + 1);
+  }
+}
+
+// ARetainedAllTrue: all-true retention is exactly the independent source oracle.
+lemma ARetainedAllTrue(S: seq<Occurrence>)
+  requires |AllTrue(|S|)| == |S|
+  requires forall k :: 0 <= k < |S| ==> AllTrue(|S|)[k]
+  ensures ARetainedIndependent(S, AllTrue(|S|)) == ASourceIndependent(S)
+{
+  assert ARetainedIndependent(S, AllTrue(|S|)) == ARetainedFrom(S, AllTrue(|S|), 0);
+  assert ASourceIndependent(S) == ASourceIndependentFrom(S, 0);
+  ARetainedAllTrueTail(S, 0);
+}
+
+lemma FV07_Witness_IdentityRetention(S: seq<Occurrence>)
+  requires RecoveryShape(S)
+  requires |AllTrue(|S|)| == |S|
+  requires forall k :: 0 <= k < |S| ==> AllTrue(|S|)[k]
+  ensures AOfH(HostRetained(S, AllTrue(|S|))) == ASourceIndependent(S)
+{
+  FV07_RetentionComposition(S, AllTrue(|S|));
+  ARetainedAllTrue(S);
+}
+
+// Retain only the second of two equal-text distinct-ref recoveries; the
+// retained oracle reports ONLY ref "att-new".
+lemma FV07_Witness_RetainOneOfTwo()
+  ensures ARetainedIndependent(WRecEqualTextDistinctRef(), [false, true]) ==
+    [Attributed(1, "att-new", [TextBlock("rec")])]
+  ensures |ARetainedIndependent(WRecEqualTextDistinctRef(), [false, true])| == 1
+{
+  assert WRecEqualTextDistinctRef() ==
+    [Occurrence(User, [TextBlock("rec")], Attr("execution_stagnation_recovery", "att-old")),
+     Occurrence(User, [TextBlock("rec")], Attr("execution_stagnation_recovery", "att-new"))];
+  assert ARetainedFrom(WRecEqualTextDistinctRef(), [false, true], 0) ==
+    ARetainedFrom(WRecEqualTextDistinctRef(), [false, true], 1);
+  assert ARetainedFrom(WRecEqualTextDistinctRef(), [false, true], 1) ==
+    [Attributed(1, "att-new", [TextBlock("rec")])] +
+    ARetainedFrom(WRecEqualTextDistinctRef(), [false, true], 2);
+  assert ARetainedFrom(WRecEqualTextDistinctRef(), [false, true], 2) == [];
+}
+
+// Reconstructed unmarked notice (summary/carry-forward) NEVER acquires a marker.
+function WSummaryNotice(): seq<Occurrence> {
+  [Occurrence(User, [TextBlock("summary of the previous conversation")], NoAttr)]
+}
+
+lemma FV07_Witness_ReconstructedNoticeHasNoMarker()
+  ensures ASourceIndependent(WSummaryNotice()) == []
+  ensures ARetainedIndependent(WSummaryNotice(), [true]) == []
+{
+  assert WSummaryNotice()[0].attr == NoAttr;
+  assert !EligibleRecovery(WSummaryNotice()[0]);
+  assert ARetainedFrom(WSummaryNotice(), [true], 0) ==
+    ARetainedFrom(WSummaryNotice(), [true], 1);
+  assert ARetainedFrom(WSummaryNotice(), [true], 1) == [];
 }
 
 // ---------------------------------------------------------------------------
