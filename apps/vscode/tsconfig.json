@@ -302,6 +302,7 @@
 		// compile stays free of TS2307 for a bridge-only import surface; the
 		// witness IS statically typechecked by the dedicated
 		// `tsconfig.c5c3c1.json` project (Q11 inclusion receipt).
+		"src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts",
 		// ACT-CLINEMM-VCC-03N: the pending-prompt completion convergence
 		// discriminator. It composes the SAME real `LocalRuntimeHost` /
 		// `PendingPromptsController` boundary as the TANC-01-C1 W2 sibling
