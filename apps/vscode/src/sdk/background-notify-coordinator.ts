@@ -2778,6 +2778,28 @@ export class BackgroundNotifyCoordinator {
 	 */
 	private readonly terminalReceipts = new Map<string, CompactTerminalReceipt>()
 	/**
+	 * ACT-CLINEMM-VCC-02-C1 (W2) — IDENTITIES WHOSE RETAINED FACT BACKS NO
+	 * OBLIGATION.
+	 *
+	 * A fact retained by `retainTerminalFactForLaterObligation` exists for an
+	 * obligation that is registered LATER, so at retention time it backs
+	 * nothing. Two conservation properties depend on remembering that:
+	 *
+	 *   1. Such a slot is RECLAIMABLE PROPERTY. When the bounded primary store
+	 *      is full and a genuinely ADMITTED obligation needs a slot, the oldest
+	 *      retained-unbacked fact is reclaimed rather than degrading the
+	 *      admitted obligation to `capacity_drop`
+	 *      (`reclaimRetainedUnbackedFact`).
+	 *   2. Retention happens AT MOST ONCE per identity. A later terminal fact
+	 *      published after that identity's obligation was settled must not
+	 *      resurrect an orphan receipt that nothing can ever drain.
+	 *
+	 * MEMORY IS BOUNDED: at most `2 * MAX_TERMINAL_RECEIPTS` identities are
+	 * remembered (FIFO drop of the oldest). The coordinator stays
+	 * process-ephemeral and the set is cleared by `dispose()`.
+	 */
+	private readonly retainedUnbackedFactJobIds = new Set<string>()
+	/**
 	 * ACT-CLINEMM-P0-HELD-TERMINAL-EVICTION-CONSERVATION01 / CORR03
 	 * (HTEC01-CORR02 / HALT_CAPACITY_DROP_LRU_RECREATES_ORIGINAL_DEFECT):
 	 *
@@ -4047,6 +4069,44 @@ export class BackgroundNotifyCoordinator {
 	}
 
 	/**
+	 * ACT-CLINEMM-VCC-02-C1 (W2) — RECLAIM A RETAINED, UNBACKED TERMINAL FACT.
+	 *
+	 * A retained fact backs NO obligation, so its slot is RECLAIMABLE PROPERTY.
+	 * When the bounded primary store is full and a genuinely ADMITTED obligation
+	 * needs a slot, the oldest retained-unbacked fact is reclaimed instead of
+	 * degrading that obligation to the `capacity_drop` disposition.
+	 *
+	 * A fact that backs a LIVE obligation is never reclaimed
+	 * (`ownsOutstandingObligation`), so the incumbent HTEC-01 conservation rule —
+	 * an admitted obligation's backing is never evicted — is preserved exactly.
+	 */
+	private reclaimRetainedUnbackedFact(): boolean {
+		if (this.disposed) return false
+		for (const jobId of this.retainedUnbackedFactJobIds) {
+			const receipt = this.terminalReceipts.get(jobId)
+			if (!receipt) continue
+			if (this.ownsOutstandingObligation(jobId, receipt.sessionId, receipt.taskId)) continue
+			this.terminalReceipts.delete(jobId)
+			this.retainedUnbackedFactJobIds.delete(jobId)
+			return true
+		}
+		return false
+	}
+
+	/**
+	 * Remember that this identity's retained fact backs no obligation. Bounded
+	 * by `2 * MAX_TERMINAL_RECEIPTS` identities (FIFO drop of the oldest), so the
+	 * memory cannot grow without limit in a long-lived session.
+	 */
+	private rememberRetainedFact(jobId: string): void {
+		if (this.retainedUnbackedFactJobIds.size >= MAX_TERMINAL_RECEIPTS * 2) {
+			const oldest = this.retainedUnbackedFactJobIds.values().next()
+			if (!oldest.done) this.retainedUnbackedFactJobIds.delete(oldest.value)
+		}
+		this.retainedUnbackedFactJobIds.add(jobId)
+	}
+
+	/**
 	 * ACT-CLINEMM-VCC-02 (W2) — RETAIN A TERMINAL FACT FOR A LATER
 	 * OBLIGATION instead of discarding it.
 	 *
@@ -4091,7 +4151,15 @@ export class BackgroundNotifyCoordinator {
 		if (this.terminalReceipts.has(input.jobId) || this.capacityDroppedReceipts.has(input.jobId)) {
 			return
 		}
+		if (this.retainedUnbackedFactJobIds.has(input.jobId)) {
+			// A fact for this identity was ALREADY retained once. Retaining it
+			// AGAIN would resurrect an orphan receipt for an identity whose
+			// obligation was already discharged and whose slot was reclaimed —
+			// nothing could ever drain it (C03).
+			return
+		}
 		if (this.terminalReceipts.size >= MAX_TERMINAL_RECEIPTS) return
+		this.rememberRetainedFact(input.jobId)
 		this.terminalReceipts.set(input.jobId, {
 			jobId: input.jobId,
 			sessionId: input.sessionId,
@@ -4354,7 +4422,17 @@ export class BackgroundNotifyCoordinator {
 			return { kind: "recorded" }
 		}
 		// Resource cap enforcement.
-		if (this.terminalReceipts.size >= MAX_TERMINAL_RECEIPTS && !this.terminalReceipts.has(input.jobId)) {
+		//
+		// ACT-CLINEMM-VCC-02-C1 (W2) — NON-INTERFERENCE. A retained fact that
+		// backs NO obligation is reclaimable property, so an ADMITTED obligation
+		// never loses its backing to one. Reclaiming is attempted FIRST; only
+		// when every slot genuinely backs a live obligation does the incumbent
+		// `at_capacity` / `capacity_drop` disposition apply unchanged.
+		if (
+			this.terminalReceipts.size >= MAX_TERMINAL_RECEIPTS &&
+			!this.terminalReceipts.has(input.jobId) &&
+			!this.reclaimRetainedUnbackedFact()
+		) {
 			// Cap reached AND this is a new receipt (not a
 			// replacement). HTEC01-CORR01 / P0: refuse to
 			// record the receipt (memory bounded) but record
@@ -7733,6 +7811,10 @@ export class BackgroundNotifyCoordinator {
 		// gone, so the capacity-drop dispositions go with
 		// it.
 		this.capacityDroppedReceipts.clear()
+		// ACT-CLINEMM-VCC-02-C1 (W2): the retained-unbacked-fact memory is
+		// process-ephemeral too — on dispose the whole held set is gone, so the
+		// identities it remembered go with it.
+		this.retainedUnbackedFactJobIds.clear()
 	}
 
 	diagnosticMarkerCount(): number {
