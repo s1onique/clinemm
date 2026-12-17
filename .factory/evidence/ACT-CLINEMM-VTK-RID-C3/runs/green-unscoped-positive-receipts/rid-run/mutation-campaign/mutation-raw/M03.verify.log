@@ -1,0 +1,12 @@
+/tmp/nix-shell.QiS6at/vtk-rid-mutants-nl3fQ4/M03.dfy(386,13): Error: a postcondition could not be proved on this return path
+    |
+386 |   if j >= hi {
+    |              ^
+
+/tmp/nix-shell.QiS6at/vtk-rid-mutants-nl3fQ4/M03.dfy(381,46): Related location: this is the postcondition that could not be proved
+    |
+381 |   ensures OpConsumeExact(S, blocks, hi, j, c) <==>
+    |                                               ^^^^
+
+
+Dafny program verifier finished with 229 verified, 1 error

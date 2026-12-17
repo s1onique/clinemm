@@ -1,0 +1,7 @@
+M06.dfy(1581,6): Error: assertion might not hold
+     |
+1581 |       assert next.attr == NoRef;
+     |       ^^^^^^
+
+
+Dafny program verifier finished with 229 verified, 1 error

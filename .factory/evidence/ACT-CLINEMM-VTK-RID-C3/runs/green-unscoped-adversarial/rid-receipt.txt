@@ -1,0 +1,2 @@
+VTK_CANONICAL_QUALIFICATION=FAIL
+FAILURE=MANIFEST: unknown target 'vtk-rid-unknown-target'

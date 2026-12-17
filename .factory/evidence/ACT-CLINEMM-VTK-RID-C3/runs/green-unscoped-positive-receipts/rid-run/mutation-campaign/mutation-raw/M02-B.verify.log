@@ -1,0 +1,7 @@
+/tmp/nix-shell.QiS6at/vtk-rid-mutants-nl3fQ4/M02-B.dfy(403,49): Error: assertion might not hold
+    |
+403 |       assert OpConsumeExact(S, blocks, hi, j, c) <==>
+    |                                                  ^^^^
+
+
+Dafny program verifier finished with 229 verified, 1 error

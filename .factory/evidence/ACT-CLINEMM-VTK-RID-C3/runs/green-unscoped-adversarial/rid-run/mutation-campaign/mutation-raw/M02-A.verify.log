@@ -1,0 +1,12 @@
+M02-A.dfy(402,49): Error: assertion might not hold
+    |
+402 |       assert OpConsumeExact(S, blocks, hi, j, c) <==>
+    |                                                  ^^^^
+
+M02-A.dfy(2718,20): Error: assertion might not hold
+     |
+2718 |   assert !OpWalkFrom(WGroup3(), WGroup3HeadTailQ(), Groups(WGroup3()), 0);
+     |                     ^
+
+
+Dafny program verifier finished with 228 verified, 2 errors
