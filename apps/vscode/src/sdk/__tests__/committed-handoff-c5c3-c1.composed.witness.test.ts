@@ -192,6 +192,57 @@ function makeLoggerStub(): BasicLogger {
 	return { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn(), log: vi.fn() } as unknown as BasicLogger
 }
 
+/**
+ * ACT-CLINEMM-EAC-TOCA-C5-C3-C5-CORRECTION01 / L07/R07 bounded discriminator.
+ *
+ * Faults ONLY the runtime's diagnostic observation-collection READ at its real
+ * capture boundary. The runtime itself is the REAL `AgentRuntime` produced by
+ * the production factory; its run, its terminal recovery decision and its
+ * applied outcome are the REAL production behaviour. The faulted read is the
+ * exact condition the discriminator names:
+ *
+ *   - "unavailable"    → the read returns `undefined` (no observation to
+ *                        collect);
+ *   - "capture_failed" → the read returns the runtime's own fail-closed
+ *                        `capture_failed` snapshot;
+ *   - "throws"         → the read throws.
+ *
+ * Nothing else on the runtime is replaced.
+ */
+function applyDecisionSnapshotReadFault(
+	runtime: AgentRuntime,
+	fault: "unavailable" | "capture_failed" | "throws" | undefined,
+	onCall?: () => void,
+): void {
+	if (fault === undefined) return
+	const target = runtime as unknown as {
+		executionStagnationDecisionSnapshot: () => unknown
+	}
+	const intactRead = target.executionStagnationDecisionSnapshot.bind(runtime)
+	// Identity observation: assert that the REAL read is intact before faulting
+	// it, so the witness cannot pass against a runtime that never had one.
+	if (typeof intactRead !== "function") {
+		throw new Error("the REAL AgentRuntime must publish its decision-snapshot read")
+	}
+	target.executionStagnationDecisionSnapshot = () => {
+		onCall?.()
+		if (fault === "throws") {
+			throw new Error("observation collection failed at the diagnostic capture boundary")
+		}
+		if (fault === "unavailable") {
+			return undefined
+		}
+		return {
+			availability: "capture_failed",
+			observedAt: new Date().toISOString(),
+			records: [],
+			retainedCount: 0,
+			maxRecords: 0,
+			maxBytes: 0,
+		}
+	}
+}
+
 function makeSessionServiceMock() {
 	return {
 		ensureSessionsDir: vi.fn().mockReturnValue("/tmp/sessions"),
@@ -348,6 +399,12 @@ interface ComposedFixture {
 	armCommandStatus: (jobId: string, toolCallId: string, dispatchIndex: number) => void
 	emitSubmitAndExit: () => Promise<void>
 	ownedOutstanding: () => string[]
+	/**
+	 * L07/R07 bounded discriminator: how many times the (possibly faulted)
+	 * diagnostic observation-collection READ was invoked. Proves the fault was
+	 * genuinely exercised at its real capture boundary.
+	 */
+	readonly decisionSnapshotReadFaultCalls: () => number
 }
 
 describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (R01-C)", () => {
@@ -418,6 +475,17 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
 			 * inject the scripted provider transport.
 			 */
 			realSessionRuntime?: boolean
+			/**
+			 * ACT-CLINEMM-EAC-TOCA-C5-C3-C5-CORRECTION01 / L07/R07 bounded
+			 * discriminator: fault ONLY the runtime's diagnostic
+			 * observation-collection READ at its real capture boundary
+			 * (`AgentRuntime.executionStagnationDecisionSnapshot`). The run,
+			 * its terminal decision and everything else on the runtime are
+			 * the REAL production behaviour; the faulted read is the exact
+			 * condition named by the discriminator (unavailable,
+			 * capture_failed, throws).
+			 */
+			decisionSnapshotReadFault?: "unavailable" | "capture_failed" | "throws"
 		},
 	): Promise<ComposedFixture> {
 		const minter = new MessageIdMinter()
@@ -447,6 +515,7 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
 			runtimeStagnationPolicy: undefined,
 		}
 		let runtimeRef: AgentRuntime | undefined
+		let decisionSnapshotReadFaultCalls = 0
 		const runtimeEvents: Array<Record<string, unknown>> = []
 		const observedHandoffs: CommitHandoff[] = []
 		const commitSettledCounts: number[] = []
@@ -511,6 +580,13 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
 								...(runtimeConfig as unknown as Record<string, unknown>),
 								model,
 							} as never)
+							applyDecisionSnapshotReadFault(
+								runtime,
+								options?.decisionSnapshotReadFault,
+								() => {
+									decisionSnapshotReadFaultCalls += 1
+								},
+							)
 							runtimeRef = runtime
 							// Identity observation only: the runtime's OWN emitted events.
 							runtime.subscribe((event) => {
@@ -756,6 +832,7 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
 				)
 			},
 			ownedOutstanding: () => notify.unconsumedOwnedTerminalJobIdsForOwner(SESSION_ID, TASK_ID),
+			decisionSnapshotReadFaultCalls: () => decisionSnapshotReadFaultCalls,
 		}
 	}
 
@@ -3323,5 +3400,707 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
 			f.notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID),
 		).toEqual([FOREIGN_JOB_ID])
 	})
+
+	/**
+	 * ACT-CLINEMM-EAC-TOCA-C5-C3-C5-CORRECTION01 / L07-R07 PRODUCTION
+	 * LIFETIME-ISOLATION QUALIFICATION.
+	 *
+	 * ONE composed production fixture (the REAL `SessionRuntime` lifecycle
+	 * fixture, the REAL production recovery policy, a REAL owned running job,
+	 * the REAL owner-scoped obligation / deferred-registration authorities)
+	 * establishes, across the exercised lifetime boundaries:
+	 *
+	 *   1. retained exhaustion SURVIVES runtime teardown and repeated
+	 *      autonomous admission attempts within the SAME task activation;
+	 *   2. an AUTHORIZED successor activation legitimately supersedes the
+	 *      retained exhaustion disposition;
+	 *   3. an UNRELATED session on the SAME host cannot inherit the exhausted
+	 *      recovery authority (and its own activation does not renew it);
+	 *   5. owner-scoped terminal obligations and deferred registrations remain
+	 *      ISOLATED across those lifetime boundaries;
+	 *   6. LATE STALE events fabricate neither settlement nor authoritative
+	 *      completion.
+	 *
+	 * Condition 4 (a stale continuation of an OLDER activation) is qualified by
+	 * the companion witness that follows this one.
+	 *
+	 * Evidence class: SYNTHETIC_REAL / REAL_PRODUCTION_SEAM (not LIVE).
+	 */
+	it("L07/R07 lifetime isolation: retained exhaustion survives teardown and repeated autonomous admission attempts, is superseded only by an authorized successor activation, is NOT inherited by an unrelated session on the same host, owner-scoped obligations and deferred registrations stay isolated, and late stale events fabricate neither settlement nor completion", async () => {
+		const model = new ScriptedModel()
+		const { buildSessionConfig } = await import("../cline-session-factory")
+		const productionConfig = await buildSessionConfig({
+			cwd: join(workdir, "workspace"),
+			mode: "act",
+		})
+		const productionPolicy = productionConfig.executionStagnationPolicy
+		expect(productionPolicy).toBeDefined()
+		if (!productionPolicy) {
+			throw new Error("the production session producer must supply the ACT recovery policy")
+		}
+		const f = await composeFixture(model, {
+			autoCommit: false,
+			executionStagnationPolicy: productionPolicy,
+			realSessionRuntime: true,
+		})
+		fixture = f
+		// The primary session's EXACT production `onToolResultCommitted`
+		// closure. Captured BEFORE the unrelated SECONDARY session is started
+		// on the same host (which installs its own closure), so the late stale
+		// handoffs below reach the primary session's own authority.
+		const primaryCommittedHook = f.seam.hostHook as (handoff: CommitHandoff) => void
+		expect(typeof primaryCommittedHook).toBe("function")
+
+		const settleUntil = async (predicate: () => boolean, timeoutMs = 5_000): Promise<boolean> => {
+			const deadline = Date.now() + timeoutMs
+			while (Date.now() < deadline) {
+				if (predicate()) return true
+				await new Promise((resolve) => setTimeout(resolve, 10))
+			}
+			return predicate()
+		}
+		const requestTexts = (request: AgentModelRequest | undefined): string[] => {
+			const texts: string[] = []
+			for (const message of request?.messages ?? []) {
+				if (typeof message.content === "string") {
+					texts.push(message.content)
+					continue
+				}
+				if (Array.isArray(message.content)) {
+					for (const part of message.content) {
+						if (
+							part &&
+							typeof part === "object" &&
+							"text" in part &&
+							typeof (part as { text: unknown }).text === "string"
+						) {
+							texts.push((part as { text: string }).text)
+						}
+					}
+				}
+			}
+			return texts
+		}
+		// ---- 1: a REAL owned, RUNNING job J and a FOREIGN owner's obligation --
+		const started = await f.manager.start(
+			{
+				command: "sleep 8",
+				cwd: workdir,
+				waitBudgetMs: 5_000,
+				executionDeadlineMs: 30_000,
+			},
+			{ sessionId: SESSION_ID } as never,
+		)
+		f.translatorState.recordLaunchedBackgroundJob(started.jobId)
+		expect(f.manager.isAuthorizedBoundedObservationTarget(started.jobId, SESSION_ID)).toBe(true)
+		expect(
+			f.notify.recordNonNotifyTerminalObservation({
+				jobId: FOREIGN_JOB_ID,
+				sessionId: FOREIGN_SESSION_ID,
+				taskId: FOREIGN_TASK_ID,
+			}).kind,
+		).toBe("recorded")
+		const foreignObligation = (): string[] =>
+			f.notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID)
+		expect(foreignObligation()).toEqual([FOREIGN_JOB_ID])
+		// A FOREIGN owner's deferred registration is made through the REAL
+		// owner-scoped registration authority.
+		f.notify.recordDeferredCanonicalObservation("inv-l07r07-foreign-0", {
+			jobId: FOREIGN_JOB_ID,
+			sessionId: FOREIGN_SESSION_ID,
+			taskId: FOREIGN_TASK_ID,
+			resolution: "terminal_observed",
+			toolName: "command_status",
+			committedJobState: "exited",
+			resolveNotifyObligation: false,
+			drainNonNotifyObservation: true,
+		} as never)
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(1)
+		// The PRIMARY owner's own deferred registration. The incumbent
+		// owner-change rule releases the FOREIGN registration (its turn is
+		// over), so exactly the primary's registration is retained from here on.
+		f.notify.recordDeferredCanonicalObservation("inv-l07r07-primary-0", {
+			jobId: started.jobId,
+			sessionId: SESSION_ID,
+			taskId: TASK_ID,
+			resolution: "terminal_observed",
+			toolName: "command_status",
+			committedJobState: "running",
+			resolveNotifyObligation: false,
+			drainNonNotifyObservation: true,
+		} as never)
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(1)
+
+		// ---- 2: the bounded no-progress burst exhausts the REAL authority ---
+		const unproductiveThreshold = productionPolicy.unproductiveRoundThreshold
+		const episodeAllowance = productionPolicy.maxRecoveryInstructions
+		const EXHAUSTION_ROUNDS = unproductiveThreshold * (episodeAllowance + 1)
+		model.commandStatusBurst = {
+			firstDispatchIndex: 0,
+			rounds: EXHAUSTION_ROUNDS + 5,
+			jobId: started.jobId,
+			toolCallIdPrefix: "call-c5c3c1-l07r07",
+			input: { jobId: started.jobId, waitMs: 0 },
+		}
+		const exhaustedRunResult = (await f.host.runTurn({
+			sessionId: SESSION_ID,
+			prompt: "observe the running job until the recovery authority is exhausted",
+		})) as Record<string, unknown> | undefined
+		const primaryRuntime = f.runtime()
+		expect(model.requests.length).toBe(EXHAUSTION_ROUNDS)
+		expect(exhaustedRunResult?.finishReason).toBe("aborted")
+		expect(f.seam.agentConfig?.executionStagnationPolicy).toBe(productionPolicy)
+		expect(primaryRuntime?.snapshot().status).toBe("aborted")
+		expect(primaryRuntime?.snapshot().lastError).toBe(EXECUTION_STAGNATION_TERMINATION_REASON)
+		const runIdAtExhaustion = primaryRuntime?.snapshot().runId
+
+		// ---- 3: CONDITION 1 — teardown; exhaustion survives -----------------
+		expect(f.host.getActiveRuntimeSnapshot(SESSION_ID)).toBeUndefined()
+		expect(f.host.getActiveRuntimeDecisionSnapshot(SESSION_ID)).toBeUndefined()
+		const dispatchesAtExhaustion = model.requests.length
+		model.commandStatusBurst = undefined
+		const autonomousAttempts: Array<Record<string, unknown> | undefined> = []
+		for (let attempt = 0; attempt < 4; attempt += 1) {
+			autonomousAttempts.push(
+				(await f.host.runTurn({
+					sessionId: SESSION_ID,
+					prompt: "Continue: observe the held jobIds and finish.",
+					delivery: "queue",
+					runtimeControlKind: "completion_continuation_control",
+				})) as Record<string, unknown> | undefined,
+			)
+		}
+		expect(autonomousAttempts.every((attempt) => attempt === undefined)).toBe(true)
+		expect(await settleUntil(() => model.requests.length > dispatchesAtExhaustion, 250)).toBe(false)
+		expect(model.requests.length).toBe(dispatchesAtExhaustion)
+		expect(primaryRuntime?.snapshot().runId).toBe(runIdAtExhaustion)
+		expect(primaryRuntime?.snapshot().status).toBe("aborted")
+		expect(primaryRuntime?.snapshot().lastError).toBe(EXECUTION_STAGNATION_TERMINATION_REASON)
+		const snapshotAfterRefusals = primaryRuntime?.executionStagnationDecisionSnapshot()
+		expect(snapshotAfterRefusals?.episodeRecoveryInstructions).toBe(episodeAllowance)
+		expect(snapshotAfterRefusals?.runRecoveryInstructions).toBe(episodeAllowance)
+		// ---- CONDITION 5 (I): owner-scoped obligations + deferred registrations
+		// The primary owner's deferred registrations survive the exhaustion and
+		// the teardown, and an UNRELATED owner's discard/settlement attempt
+		// touches none of them and settles nothing.
+		const deferredAfterExhaustion = f.notify.diagnosticDeferredCanonicalObservationCount()
+		expect(deferredAfterExhaustion).toBeGreaterThan(0)
+		expect(
+			f.notify.discardDeferredCanonicalObservationsForOwner({
+				sessionId: FOREIGN_SESSION_ID,
+				taskId: FOREIGN_TASK_ID,
+			}),
+		).toBe(0)
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(deferredAfterExhaustion)
+		expect(
+			f.notify.commitDeferredCanonicalObservations({
+				toolCallId: "call-c5c3c1-l07r07-stale-foreign",
+				toolName: "command_status",
+				isError: false,
+				output: { ok: true, jobId: started.jobId, state: "running" },
+			}),
+		).toBe(0)
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(deferredAfterExhaustion)
+		expect(f.manager.hasRunningBackgroundJobForOwner(SESSION_ID)).toBe(true)
+		expect(foreignObligation()).toEqual([FOREIGN_JOB_ID])
+		expect(f.completionCommits()).toBe(0)
+		expect(f.completedPhaseWrites()).toBe(0)
+		expect(f.authoritativePublications).toHaveLength(0)
+		expect(f.currentPhase()).not.toBe("completed")
+		// ---- CONDITION 3: an UNRELATED session on the SAME host --------------
+		// The exhaustion authority is retained by the SESSION's own
+		// `SessionRuntime`. A second, unrelated session started on the SAME host
+		// has no exhausted authority of its own: its autonomous continuation is
+		// admitted, and its activity does NOT renew the primary session's
+		// exhausted authority.
+		const SECONDARY_SESSION_ID = "sess-c5c3c1-l07r07-secondary"
+		const secondarySplit = splitCoreSessionConfig({
+			sessionId: SECONDARY_SESSION_ID,
+			providerId: "mock-provider",
+			modelId: "mock-model",
+			cwd: workdir,
+			workspaceRoot: workdir,
+			systemPrompt: "test",
+			mode: "act",
+			enableTools: true,
+			enableSpawnAgent: false,
+			enableAgentTeams: false,
+			onToolResultCommitted: () => {},
+			executionStagnationPolicy: productionPolicy,
+		} as never)
+		await f.host.startSession({
+			source: "vscode",
+			interactive: true,
+			config: secondarySplit.config,
+			...(secondarySplit.localRuntime ? { localRuntime: secondarySplit.localRuntime } : {}),
+		} as never)
+		expect(f.host.getActiveRuntimeSnapshot(SECONDARY_SESSION_ID)).toBeUndefined()
+		const dispatchesBeforeSecondary = model.requests.length
+		await f.host.runTurn({
+			sessionId: SECONDARY_SESSION_ID,
+			prompt: "Continue: unrelated session autonomous continuation.",
+			delivery: "queue",
+			runtimeControlKind: "completion_continuation_control",
+		})
+		expect(await settleUntil(() => model.requests.length > dispatchesBeforeSecondary, 1_000)).toBe(
+			true,
+		)
+		expect(model.requests.length).toBe(dispatchesBeforeSecondary + 1)
+		expect(requestTexts(model.requests[dispatchesBeforeSecondary]).join("\n")).toContain(
+			"unrelated session autonomous continuation",
+		)
+		// The primary session's exhausted authority is untouched by the
+		// unrelated session's admitted autonomous turn.
+		expect(primaryRuntime?.snapshot().runId).toBe(runIdAtExhaustion)
+		expect(primaryRuntime?.snapshot().status).toBe("aborted")
+		expect(primaryRuntime?.snapshot().lastError).toBe(EXECUTION_STAGNATION_TERMINATION_REASON)
+		const dispatchesBeforePrimaryRecheck = model.requests.length
+		await f.host.runTurn({
+			sessionId: SESSION_ID,
+			prompt: "Continue: observe the held jobIds and finish.",
+			delivery: "queue",
+			runtimeControlKind: "completion_continuation_control",
+		})
+		expect(
+			await settleUntil(() => model.requests.length > dispatchesBeforePrimaryRecheck, 300),
+		).toBe(false)
+		expect(model.requests.length).toBe(dispatchesBeforePrimaryRecheck)
+		// ---- CONDITION 2: an AUTHORIZED successor activation supersedes -----
+		const dispatchesBeforeActivation = model.requests.length
+		const activatedResult = (await f.host.runTurn({
+			sessionId: SESSION_ID,
+			prompt: "Operator activation: continue the task.",
+		})) as Record<string, unknown> | undefined
+		expect(model.requests.length).toBe(dispatchesBeforeActivation + 1)
+		expect(activatedResult?.finishReason).toBe("completed")
+		const primaryRuntimeAfterActivation = f.runtime()
+		expect(primaryRuntimeAfterActivation).toBeDefined()
+		expect(primaryRuntimeAfterActivation?.snapshot().runId).not.toBe(runIdAtExhaustion)
+		expect(primaryRuntimeAfterActivation?.snapshot().status).toBe("completed")
+		expect(primaryRuntimeAfterActivation?.snapshot().lastError).toBeUndefined()
+		// The successor activation legitimately supersedes the retained
+		// exhaustion disposition: the new activation holds a FRESH, unspent
+		// recovery authority of its own.
+		expect(
+			primaryRuntimeAfterActivation?.executionStagnationDecisionSnapshot()
+				?.episodeRecoveryInstructions,
+		).toBe(0)
+		// Owner-scoped obligations/deferred registrations survive the authorized
+		// activation unchanged.
+		expect(foreignObligation()).toEqual([FOREIGN_JOB_ID])
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(deferredAfterExhaustion)
+
+		// ---- Owner-scoped TERMINAL obligation for the PRIMARY owner ----------
+		// The job reaches its terminal state and the primary owner's terminal
+		// obligation is established through the REAL production lifecycle
+		// writers, so both owners hold a live owner-scoped obligation across the
+		// late-stale-event boundary.
+		await started.terminalPromise
+		const terminalStatus = await f.manager.status({ jobId: started.jobId, waitMs: 0 })
+		expect(terminalStatus.ok).toBe(true)
+		if (!terminalStatus.ok) throw new Error("fixture requires a readable terminal snapshot")
+		expect(terminalStatus.snapshot.state).toBe("exited")
+		expect(
+			f.notify.recordNonNotifyTerminalObservation({
+				jobId: started.jobId,
+				sessionId: SESSION_ID,
+				taskId: TASK_ID,
+			}).kind,
+		).toBe("recorded")
+		expect(
+			recordTerminalReceiptFromLifecycle(f.notify, {
+				event: "command_job_terminal_committed",
+				jobId: started.jobId,
+				ownerSessionId: SESSION_ID,
+				ownerTaskId: TASK_ID,
+				jobState: terminalStatus.snapshot.state,
+				exitCode: terminalStatus.snapshot.exitCode,
+			}).kind,
+		).toBe("recorded")
+		expect(f.ownedOutstanding()).toEqual([started.jobId])
+		expect(foreignObligation()).toEqual([FOREIGN_JOB_ID])
+
+		// ---- CONDITION 6: late stale events fabricate nothing ----------------
+		f.setAutoCommit(true)
+		const settledCountsBeforeStale = f.commitSettledCounts.length
+		const publicationsBeforeStale = f.authoritativePublications.length
+		primaryCommittedHook({
+			toolCallId: "call-c5c3c1-l07r07-stale-old-activation",
+			toolName: "command_status",
+			isError: false,
+			output: { ok: true, jobId: started.jobId, state: "running" },
+		})
+		primaryCommittedHook({
+			toolCallId: "call-c5c3c1-l07r07-stale-old-activation",
+			toolName: "command_status",
+			isError: true,
+			output: { message: "stale failure" },
+		})
+		expect(f.commitSettledCounts.slice(settledCountsBeforeStale)).toEqual([0, 0])
+		expect(f.authoritativePublications).toHaveLength(publicationsBeforeStale)
+		expect(f.completionCommits()).toBe(0)
+		expect(f.ownedOutstanding()).toEqual([started.jobId])
+		await f.events.reevaluateDeferredCompletionBarrier()
+		await drainContinuationTrigger()
+		expect(f.completionCommits()).toBe(0)
+		expect(f.authoritativePublications).toHaveLength(0)
+		expect(f.currentPhase()).not.toBe("completed")
+		expect(foreignObligation()).toEqual([FOREIGN_JOB_ID])
+		expect(f.notify.unconsumedOwnedTerminalJobIdsForOwner(SESSION_ID, TASK_ID)).toEqual([
+			started.jobId,
+		])
+		// ---- CONDITION 5 (II): owner-scoped discard isolation, BOTH ways -----
+		// A FOREIGN owner's new deferred registration releases the primary's
+		// record (the incumbent owner-change rule) without touching either
+		// owner's terminal obligation.
+		f.notify.recordDeferredCanonicalObservation("inv-l07r07-foreign-1", {
+			jobId: FOREIGN_JOB_ID,
+			sessionId: FOREIGN_SESSION_ID,
+			taskId: FOREIGN_TASK_ID,
+			resolution: "terminal_observed",
+			toolName: "command_status",
+			committedJobState: "exited",
+			resolveNotifyObligation: false,
+			drainNonNotifyObservation: true,
+		} as never)
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(1)
+		// The PRIMARY owner's discard cannot touch the FOREIGN owner's record.
+		expect(
+			f.notify.discardDeferredCanonicalObservationsForOwner({
+				sessionId: SESSION_ID,
+				taskId: TASK_ID,
+			}),
+		).toBe(0)
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(1)
+		// The FOREIGN owner's discard releases exactly its own record.
+		expect(
+			f.notify.discardDeferredCanonicalObservationsForOwner({
+				sessionId: FOREIGN_SESSION_ID,
+				taskId: FOREIGN_TASK_ID,
+			}),
+		).toBe(1)
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(0)
+		// Neither owner's terminal obligation was settled, consumed or fabricated.
+		expect(foreignObligation()).toEqual([FOREIGN_JOB_ID])
+		expect(f.notify.unconsumedOwnedTerminalJobIdsForOwner(SESSION_ID, TASK_ID)).toEqual([
+			started.jobId,
+		])
+		expect(f.completionCommits()).toBe(0)
+		expect(f.authoritativePublications).toHaveLength(0)
+	})
+
+	/**
+	 * ACT-CLINEMM-EAC-TOCA-C5-C3-C5-CORRECTION01 / L07-R07 CONDITION 4.
+	 *
+	 * A STALE CONTINUATION associated with an OLDER activation (a continuation
+	 * request built at activation A's exhaustion boundary, and a copy of it
+	 * queued while the AUTHORIZED successor activation B was in flight) can
+	 * neither renew recovery authority nor acquire the successor activation's
+	 * authorization:
+	 *
+	 *   - before B, the stale continuation of A is refused (zero dispatches);
+	 *   - B is a legitimate, explicitly authorized successor activation with its
+	 *     own FRESH recovery authority, which it spends on its OWN bounded
+	 *     no-progress episode and exhausts;
+	 *   - the stale A-continuation queued during B is replayed by the host's own
+	 *     drain AFTER B released `activeRuntime` and is REFUSED;
+	 *   - re-submitting the stale A-continuation after B's exhaustion is
+	 *     REFUSED again, with B's exhaustion, B's run identity and B's spent
+	 *     recovery accounting conserved.
+	 *
+	 * Evidence class: SYNTHETIC_REAL / REAL_PRODUCTION_SEAM (not LIVE).
+	 */
+	it("L07/R07 stale continuation of an older activation: a stale A-continuation cannot renew B's exhausted recovery authority or acquire B's authorization — queued-during-B replay and post-B resubmission are both refused with zero provider dispatches and conserved accounting", async () => {
+		const model = new ScriptedModel()
+		const { buildSessionConfig } = await import("../cline-session-factory")
+		const productionConfig = await buildSessionConfig({
+			cwd: join(workdir, "workspace"),
+			mode: "act",
+		})
+		const productionPolicy = productionConfig.executionStagnationPolicy
+		expect(productionPolicy).toBeDefined()
+		if (!productionPolicy) {
+			throw new Error("the production session producer must supply the ACT recovery policy")
+		}
+		const f = await composeFixture(model, {
+			autoCommit: false,
+			executionStagnationPolicy: productionPolicy,
+			realSessionRuntime: true,
+		})
+		fixture = f
+		const settleUntil = async (predicate: () => boolean, timeoutMs = 5_000): Promise<boolean> => {
+			const deadline = Date.now() + timeoutMs
+			while (Date.now() < deadline) {
+				if (predicate()) return true
+				await new Promise((resolve) => setTimeout(resolve, 10))
+			}
+			return predicate()
+		}
+		const unproductiveThreshold = productionPolicy.unproductiveRoundThreshold
+		const episodeAllowance = productionPolicy.maxRecoveryInstructions
+		const EXHAUSTION_ROUNDS = unproductiveThreshold * (episodeAllowance + 1)
+		// ---- Activation A: the production recovery authority exhausts ------
+		const jobA = await f.manager.start(
+			{
+				command: "sleep 8",
+				cwd: workdir,
+				waitBudgetMs: 5_000,
+				executionDeadlineMs: 30_000,
+			},
+			{ sessionId: SESSION_ID } as never,
+		)
+		f.translatorState.recordLaunchedBackgroundJob(jobA.jobId)
+		expect(f.manager.isAuthorizedBoundedObservationTarget(jobA.jobId, SESSION_ID)).toBe(true)
+		model.commandStatusBurst = {
+			firstDispatchIndex: 0,
+			rounds: EXHAUSTION_ROUNDS + 5,
+			jobId: jobA.jobId,
+			toolCallIdPrefix: "call-c5c3c1-l07r07b-a",
+			input: { jobId: jobA.jobId, waitMs: 0 },
+		}
+		await f.host.runTurn({
+			sessionId: SESSION_ID,
+			prompt: "observe the running job until activation A is exhausted",
+		})
+		const runtimeA = f.runtime()
+		expect(model.requests.length).toBe(EXHAUSTION_ROUNDS)
+		expect(runtimeA?.snapshot().status).toBe("aborted")
+		expect(runtimeA?.snapshot().lastError).toBe(EXECUTION_STAGNATION_TERMINATION_REASON)
+		const runIdA = runtimeA?.snapshot().runId
+		expect(f.host.getActiveRuntimeSnapshot(SESSION_ID)).toBeUndefined()
+		model.commandStatusBurst = undefined
+
+		// ---- The STALE continuation built at activation A's exhaustion ------
+		const staleContinuationFromA = {
+			sessionId: SESSION_ID,
+			prompt: "Continue: observe the held jobIds and finish.",
+			delivery: "queue" as const,
+			runtimeControlKind: "completion_continuation_control" as const,
+		}
+		const dispatchesAfterA = model.requests.length
+		expect(await f.host.runTurn(staleContinuationFromA)).toBeUndefined()
+		expect(await settleUntil(() => model.requests.length > dispatchesAfterA, 250)).toBe(false)
+		expect(model.requests.length).toBe(dispatchesAfterA)
+		expect(runtimeA?.snapshot().runId).toBe(runIdA)
+		expect(runtimeA?.snapshot().status).toBe("aborted")
+
+		// ---- Activation B: an AUTHORIZED successor activation ----------------
+		// Its own fresh recovery authority is spent on its OWN bounded
+		// no-progress episode and exhausted. A copy of the STALE A-continuation
+		// is queued while B is in flight (BEFORE B is exhausted).
+		const jobB = await f.manager.start(
+			{
+				command: "sleep 8",
+				cwd: workdir,
+				waitBudgetMs: 5_000,
+				executionDeadlineMs: 30_000,
+			},
+			{ sessionId: SESSION_ID } as never,
+		)
+		f.translatorState.recordLaunchedBackgroundJob(jobB.jobId)
+		const dispatchesBeforeB = model.requests.length
+		model.commandStatusBurst = {
+			firstDispatchIndex: dispatchesBeforeB,
+			rounds: EXHAUSTION_ROUNDS + 5,
+			jobId: jobB.jobId,
+			toolCallIdPrefix: "call-c5c3c1-l07r07b-b",
+			input: { jobId: jobB.jobId, waitMs: 0 },
+		}
+		let staleQueuedPromise: Promise<unknown> | undefined
+		let lastErrorAtStaleQueueTime: string | undefined
+		model.onDispatch = (dispatchIndex) => {
+			if (dispatchIndex !== dispatchesBeforeB + 2) return
+			lastErrorAtStaleQueueTime = f.runtime()?.snapshot().lastError
+			staleQueuedPromise = f.host.runTurn(staleContinuationFromA)
+		}
+		const activatedB = (await f.host.runTurn({
+			sessionId: SESSION_ID,
+			prompt: "Operator activation B: continue the task.",
+		})) as Record<string, unknown> | undefined
+		model.onDispatch = undefined
+		expect(lastErrorAtStaleQueueTime).toBeUndefined()
+		expect(staleQueuedPromise).toBeDefined()
+		if (staleQueuedPromise) await staleQueuedPromise
+		const runtimeB = f.runtime()
+		expect(model.requests.length).toBe(dispatchesBeforeB + EXHAUSTION_ROUNDS)
+		expect(activatedB?.finishReason).toBe("aborted")
+		expect(runtimeB?.snapshot().runId).not.toBe(runIdA)
+		expect(runtimeB?.snapshot().status).toBe("aborted")
+		expect(runtimeB?.snapshot().lastError).toBe(EXECUTION_STAGNATION_TERMINATION_REASON)
+		const runIdB = runtimeB?.snapshot().runId
+		// ---- B released activeRuntime; the host's own drain replays the
+		// STALE A-continuation queued during B — and it is REFUSED.
+		expect(f.host.getActiveRuntimeSnapshot(SESSION_ID)).toBeUndefined()
+		const dispatchesAtBExhaustion = model.requests.length
+		expect(
+			await settleUntil(() => model.requests.length > dispatchesAtBExhaustion, 300),
+		).toBe(false)
+		expect(model.requests.length).toBe(dispatchesAtBExhaustion)
+		const snapshotAfterStaleReplay = runtimeB?.executionStagnationDecisionSnapshot()
+		expect(snapshotAfterStaleReplay?.episodeRecoveryInstructions).toBe(episodeAllowance)
+		expect(snapshotAfterStaleReplay?.runRecoveryInstructions).toBe(episodeAllowance)
+
+		// ---- The stale A-continuation resubmitted AFTER B's exhaustion -------
+		// It neither renews B's exhausted recovery authority nor acquires B's
+		// authorization: zero dispatches, B's run identity, status, exhaustion
+		// reason and spent accounting are all CONSERVED.
+		const repeatedStaleAttempts: Array<Record<string, unknown> | undefined> = []
+		for (let attempt = 0; attempt < 2; attempt += 1) {
+			repeatedStaleAttempts.push(
+				(await f.host.runTurn(staleContinuationFromA)) as
+					| Record<string, unknown>
+					| undefined,
+			)
+		}
+		expect(repeatedStaleAttempts.every((attempt) => attempt === undefined)).toBe(true)
+		expect(
+			await settleUntil(() => model.requests.length > dispatchesAtBExhaustion, 250),
+		).toBe(false)
+		expect(model.requests.length).toBe(dispatchesAtBExhaustion)
+		expect(runtimeB?.snapshot().runId).toBe(runIdB)
+		expect(runtimeB?.snapshot().status).toBe("aborted")
+		expect(runtimeB?.snapshot().lastError).toBe(EXECUTION_STAGNATION_TERMINATION_REASON)
+		const snapshotAfterStaleResubmission = runtimeB?.executionStagnationDecisionSnapshot()
+		expect(snapshotAfterStaleResubmission?.episodeRecoveryInstructions).toBe(episodeAllowance)
+		expect(snapshotAfterStaleResubmission?.runRecoveryInstructions).toBe(episodeAllowance)
+		expect(snapshotAfterStaleResubmission?.runId).toBe(runIdB)
+
+		// ---- Nothing fabricated, obligations conserved -----------------------
+		expect(f.ownedOutstanding()).toEqual([])
+		expect(f.completionCommits()).toBe(0)
+		expect(f.completedPhaseWrites()).toBe(0)
+		expect(f.authoritativePublications).toHaveLength(0)
+		expect(f.currentPhase()).not.toBe("completed")
+	})
+
+	/**
+	 * ACT-CLINEMM-EAC-TOCA-C5-C3-C5-CORRECTION01 / L07-R07 BOUNDED
+	 * DISCRIMINATOR — THE CAPTURE BOUNDARY.
+	 *
+	 * QUESTION: can the runtime GENUINELY APPLY a terminal exhaustion decision
+	 * while `executionStagnationDecisionSnapshot()` is unavailable,
+	 * `capture_failed` or throws — and if so, is the applied exhaustion LOST
+	 * solely because observation collection failed?
+	 *
+	 * WHAT IS EXERCISED. The REAL `AgentRuntime` produced by the production
+	 * factory runs the REAL bounded no-progress exhaustion sequence and reaches
+	 * the REAL terminal decision. ONLY the diagnostic observation-collection
+	 * READ is faulted at its real capture boundary
+	 * (`applyDecisionSnapshotReadFault`), in each of the three named classes.
+	 * Nothing that decides exhaustion, admission or conservation is replaced.
+	 *
+	 * THE AUTHORITATIVE TERMINAL OUTCOME (the runtime's own applied terminal
+	 * state) is asserted FIRST, so the witness cannot be satisfied by a run
+	 * that never exhausted. The conservation expectation is then asserted
+	 * ACROSS the teardown: APPLIED exhaustion must not be lost because
+	 * observation collection failed.
+	 *
+	 * Evidence class: SYNTHETIC_REAL / REAL_PRODUCTION_SEAM (not LIVE).
+	 */
+	it.each(["unavailable", "capture_failed", "throws"] as const)(
+		"L07/R07 capture boundary (%s): an APPLIED terminal exhaustion decision stays conserved across runtime teardown even when executionStagnationDecisionSnapshot() is unavailable / capture_failed / throws",
+		async (fault) => {
+			const model = new ScriptedModel()
+			const { buildSessionConfig } = await import("../cline-session-factory")
+			const productionConfig = await buildSessionConfig({
+				cwd: join(workdir, "workspace"),
+				mode: "act",
+			})
+			const productionPolicy = productionConfig.executionStagnationPolicy
+			expect(productionPolicy).toBeDefined()
+			if (!productionPolicy) {
+				throw new Error("the production session producer must supply the ACT recovery policy")
+			}
+			const f = await composeFixture(model, {
+				autoCommit: false,
+				executionStagnationPolicy: productionPolicy,
+				realSessionRuntime: true,
+				decisionSnapshotReadFault: fault,
+			})
+			fixture = f
+			const settleUntil = async (
+				predicate: () => boolean,
+				timeoutMs = 5_000,
+			): Promise<boolean> => {
+				const deadline = Date.now() + timeoutMs
+				while (Date.now() < deadline) {
+					if (predicate()) return true
+					await new Promise((resolve) => setTimeout(resolve, 10))
+				}
+				return predicate()
+			}
+
+			// ---- a REAL owned, RUNNING job + the REAL exhaustion sequence ----
+			const started = await f.manager.start(
+				{
+					command: "sleep 8",
+					cwd: workdir,
+					waitBudgetMs: 5_000,
+					executionDeadlineMs: 30_000,
+				},
+				{ sessionId: SESSION_ID } as never,
+			)
+			f.translatorState.recordLaunchedBackgroundJob(started.jobId)
+			expect(f.manager.isAuthorizedBoundedObservationTarget(started.jobId, SESSION_ID)).toBe(
+				true,
+			)
+			const unproductiveThreshold = productionPolicy.unproductiveRoundThreshold
+			const episodeAllowance = productionPolicy.maxRecoveryInstructions
+			const EXHAUSTION_ROUNDS = unproductiveThreshold * (episodeAllowance + 1)
+			model.commandStatusBurst = {
+				firstDispatchIndex: 0,
+				rounds: EXHAUSTION_ROUNDS + 5,
+				jobId: started.jobId,
+				toolCallIdPrefix: "call-c5c3c1-l07r07cap",
+				input: { jobId: started.jobId, waitMs: 0 },
+			}
+			const exhaustedRunResult = (await f.host.runTurn({
+				sessionId: SESSION_ID,
+				prompt: "observe the running job until the recovery authority is exhausted",
+			})) as Record<string, unknown> | undefined
+			const runtime = f.runtime()
+
+			// ---- THE AUTHORITATIVE TERMINAL OUTCOME IS APPLIED ---------------
+			expect(model.requests.length).toBe(EXHAUSTION_ROUNDS)
+			expect(exhaustedRunResult?.finishReason).toBe("aborted")
+			expect(runtime?.snapshot().status).toBe("aborted")
+			expect(runtime?.snapshot().lastError).toBe(EXECUTION_STAGNATION_TERMINATION_REASON)
+			const runIdAtExhaustion = runtime?.snapshot().runId
+
+			// ---- THE FAULT IS GENUINELY IN EFFECT AT THE CAPTURE BOUNDARY ----
+			// The REAL teardown boundary invoked the faulted diagnostic read at
+			// least once (the disposition derivation at the runtime release).
+			expect(f.decisionSnapshotReadFaultCalls()).toBeGreaterThan(0)
+			if (fault === "throws") {
+				expect(() => runtime?.executionStagnationDecisionSnapshot()).toThrow()
+			} else if (fault === "unavailable") {
+				expect(runtime?.executionStagnationDecisionSnapshot()).toBeUndefined()
+			} else {
+				expect(runtime?.executionStagnationDecisionSnapshot()?.availability).toBe(
+					"capture_failed",
+				)
+			}
+
+			// ---- TEARDOWN + AUTONOMOUS CONTINUATION --------------------------
+			expect(f.host.getActiveRuntimeSnapshot(SESSION_ID)).toBeUndefined()
+			const dispatchesAtExhaustion = model.requests.length
+			model.commandStatusBurst = undefined
+			await f.host.runTurn({
+				sessionId: SESSION_ID,
+				prompt: "Continue: observe the held jobIds and finish.",
+				delivery: "queue",
+				runtimeControlKind: "completion_continuation_control",
+			})
+			expect(
+				await settleUntil(() => model.requests.length > dispatchesAtExhaustion, 300),
+			).toBe(false)
+			expect(model.requests.length).toBe(dispatchesAtExhaustion)
+			expect(runtime?.snapshot().runId).toBe(runIdAtExhaustion)
+			expect(runtime?.snapshot().status).toBe("aborted")
+			expect(runtime?.snapshot().lastError).toBe(EXECUTION_STAGNATION_TERMINATION_REASON)
+			expect(f.completionCommits()).toBe(0)
+			expect(f.authoritativePublications).toHaveLength(0)
+		},
+	)
 
 })

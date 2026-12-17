@@ -47,6 +47,12 @@ import {
 	createContributionRegistry,
 	EDIT_OBSERVATION_SINK_METADATA_KEY,
 	EDIT_OBSERVATION_WORKSPACE_METADATA_KEY,
+	// ACT-CLINEMM-EAC-TOCA-C5-C3-C5-CORRECTION01 / L07-R07 CAPTURE-BOUNDARY
+	// REPAIR: the PRODUCTION canonical exhaustion stop reason the runtime's
+	// own terminal authority publishes. Used ONLY to READ BACK the runtime's
+	// own authoritative terminal outcome when the diagnostic decision-snapshot
+	// capture is unavailable — never to re-evaluate a policy.
+	EXECUTION_STAGNATION_TERMINATION_REASON,
 	type ExecutionStagnationDecisionSnapshot,
 	// ACT-CLINEMM-EAC-TOCA-C5-C3-C5-CORRECTION01: the runtime's own terminal
 	// recovery evaluation, carried by the session-level disposition below.
@@ -1261,12 +1267,43 @@ export class SessionRuntime {
 	 * That record — not a cached snapshot, not the free-form error text and not
 	 * a policy this orchestrator re-evaluates — is the authority.
 	 *
+	 * L07/R07 CAPTURE-BOUNDARY REPAIR (P0 AUTHORITY CONSERVATION): the
+	 * diagnostic decision-snapshot read is EVIDENCE COLLECTION, not the only
+	 * record of an APPLIED decision. When that read is unavailable,
+	 * `capture_failed` or throws, the runtime's OWN AUTHORITATIVE TERMINAL
+	 * OUTCOME (the run's terminal result + the runtime's own terminal state at
+	 * this teardown boundary) still holds the applied decision. Losing an
+	 * applied exhaustion solely because observation collection failed would
+	 * renew an exhausted recovery authority at host admission, so the
+	 * disposition is derived from that authoritative outcome instead. No
+	 * policy is re-evaluated, no counter is invented and nothing is inferred
+	 * from a status alone: the fallback requires BOTH the run's own terminal
+	 * result being `aborted` AND the runtime's own terminal state publishing
+	 * the canonical `EXECUTION_STAGNATION_TERMINATION_REASON`.
+	 *
 	 * ABSENCE IS ABSENCE: no policy, no decision history, a disabled policy, a
-	 * capture failure or a run that ended without an APPLIED terminal recovery
-	 * decision all yield `undefined`. Nothing is inferred from the mere
-	 * presence of a policy or from the terminal status.
+	 * capture failure WITH no applied exhaustion terminal outcome, or a run
+	 * that ended without an APPLIED terminal recovery decision all yield
+	 * `undefined`. Nothing is inferred from the mere presence of a policy or
+	 * from the terminal status.
 	 */
 	private deriveTerminalRecoveryDisposition(
+		runtime: AgentRuntime,
+		terminalOutcome?: { readonly status?: string },
+	): SessionTerminalRecoveryDisposition | undefined {
+		const fromDecisionEvidence = this.deriveDispositionFromDecisionEvidence(runtime);
+		if (fromDecisionEvidence !== undefined) {
+			return fromDecisionEvidence;
+		}
+		return this.deriveDispositionFromAuthoritativeTerminalOutcome(runtime, terminalOutcome);
+	}
+
+	/**
+	 * The diagnostic decision-evidence derivation (the incumbent FIRST source).
+	 * It returns `undefined` whenever the evidence is absent, `capture_failed`
+	 * or the read throws — never a fabricated disposition.
+	 */
+	private deriveDispositionFromDecisionEvidence(
 		runtime: AgentRuntime,
 	): SessionTerminalRecoveryDisposition | undefined {
 		try {
@@ -1295,8 +1332,52 @@ export class SessionRuntime {
 			}
 			return undefined;
 		} catch {
-			// A failure to derive the disposition must never interrupt the run
-			// teardown. It leaves the disposition ABSENT — never fabricated.
+			// A failure to read the diagnostic evidence must never interrupt the
+			// run teardown. It falls through to the authoritative terminal
+			// outcome below, and leaves the disposition ABSENT when that outcome
+			// is not an applied exhaustion either — never fabricated.
+			return undefined;
+		}
+	}
+
+	/**
+	 * ACT-CLINEMM-EAC-TOCA-C5-C3-C5-CORRECTION01 / L07-R07 CAPTURE-BOUNDARY
+	 * REPAIR — THE AUTHORITATIVE TERMINAL OUTCOME DERIVATION.
+	 *
+	 * This is the FALLBACK source the diagnostic capture must not be able to
+	 * silently erase. It READS BACK what the runtime's own terminal authority
+	 * already committed for THIS activation:
+	 *
+	 *   - the run's own terminal result (`status: "aborted"`), AND
+	 *   - the runtime's own terminal state at this teardown boundary
+	 *     (`snapshot().lastError`), which the runtime's terminal authority set
+	 *     to the canonical, bounded `EXECUTION_STAGNATION_TERMINATION_REASON`.
+	 *
+	 * Both must hold: a status alone is never enough, and no policy, threshold
+	 * or recovery counter is evaluated here. When either is absent the result
+	 * is `undefined` — ordinary completions, operator cancellations and
+	 * provider failures keep the incumbent absence.
+	 */
+	private deriveDispositionFromAuthoritativeTerminalOutcome(
+		runtime: AgentRuntime,
+		terminalOutcome?: { readonly status?: string },
+	): SessionTerminalRecoveryDisposition | undefined {
+		try {
+			const live = runtime.snapshot?.();
+			const status = terminalOutcome?.status ?? live?.status;
+			if (status !== "aborted") {
+				return undefined;
+			}
+			if (live?.lastError !== EXECUTION_STAGNATION_TERMINATION_REASON) {
+				return undefined;
+			}
+			return {
+				stopReason: EXECUTION_STAGNATION_TERMINATION_REASON,
+				...(live?.runId !== undefined ? { runId: live.runId } : {}),
+			};
+		} catch {
+			// A failure to read the runtime's terminal state must never
+			// interrupt the run teardown, and never fabricates a disposition.
 			return undefined;
 		}
 	}
@@ -2027,8 +2108,13 @@ export class SessionRuntime {
 			// is derived from the runtime's decision history at the boundary
 			// where the terminal disposition was committed — never from a
 			// cached snapshot, and never by retaining the runtime.
+			//
+			// ACT-CLINEMM-EAC-TOCA-C5-C3-C5-CORRECTION01 / L07-R07
+			// CAPTURE-BOUNDARY REPAIR: the run's OWN terminal result is passed
+			// so an APPLIED exhaustion decision that the diagnostic read cannot
+			// report is still derived from the authoritative terminal outcome.
 			this.currentTerminalRecoveryDisposition =
-				this.deriveTerminalRecoveryDisposition(runtime);
+				this.deriveTerminalRecoveryDisposition(runtime, runResult);
 			this.activeRuntime = null;
 			this.running = false;
 			this.abortRequested = false;
