@@ -1,0 +1,22 @@
+VTK-03 qualification gate  mode=qualify
+  root : /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm
+  PASS  [1.source] executable spans and declaration closure conserved (classifyLocalReceiptGate:32e7d1379e7ce1ca classifyObservedLocalSubject:c3780f46f3f95f49 TWLLocalObservedSubjectDecision:2bd9ddca02b62d26 TWLLocalObservedSubjectFacts:29b3366858b88cb5 TWLLocalReceiptGateDecision:60f9ec48b048a3ff TWLLocalReceiptGateFacts:2678ef8d981635ee)
+  PASS  [2.contract] complete frozen contract bound for classifyLocalReceiptGate, classifyObservedLocalSubject (reference tools/formal-verification/verification/contracts/vtk06.contracts.frozen.txt)
+  PASS  [3.regenerate] model regenerated deterministically for 'vtk06.local-receipt-consumption' (sha256 0326bdb6cee03a90)
+  PASS  [4.generated] generated bodies are the mechanical image of the conserved spans (classifyLocalReceiptGate, classifyObservedLocalSubject)
+  PASS  [5.coverage] target + proof declarations present (classifyLocalReceiptGate/classifyLocalReceiptGate_ensures, classifyObservedLocalSubject/classifyObservedLocalSubject_ensures)
+  PASS  [6.audit] dafny audit completed with 0 findings (exit 0); no assume/axiom/verify-false/extern in the closure
+  PASS  [7.verify] 4 verified / 0 errors, 0 timeouts; per-declaration classifyLocalReceiptGate_ensures=2 classifyObservedLocalSubject_ensures=2
+  PASS  [8.differential] #RECEIPT_GATE 16384/16384 (16384 unique keys, sha d5e26867db80); #OBSERVED_SUBJECT 64/64 (64 unique keys, sha 592d0fe72ab4)
+  PASS  [9.domain] 7 intended out-of-domain fixtures rejected by the executed guard
+  PASS  [10.authority] production authority witnessed: apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts(2 delegation(s), 1 consumer(s)) apps/vscode/src/sdk/editor-auto-approval-policy.ts(0 delegation(s), 2 consumer(s)) apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts(1 delegation(s), 2 consumer(s))
+  PASS  [11.conservation] CONSERVATION cases=9000 classifications=9000 mismatches=0
+  PASS  [11b.normalization] NORMALIZATION_CAMPAIGN mutants=3 rejected=3 not_rejected=0
+  PASS  [14.correspondence] 12/12 cases compared (12 unique keys, outputs sha e19d4862127d); controls 8 verified; DM01–DM03 3 rejected; model 0f059ca89bff reference 8b95a0c4f641
+--- receipt BASE_PROOF_QUALIFICATION PASS ---
+--- receipt EXECUTABLE_QUALIFICATION PASS ---
+--- receipt FINAL_COMPOSED_QUALIFICATION PASS ---
+
+QUALIFICATION_VERDICT=PASS
+RESULT=PASS
+EXIT=0

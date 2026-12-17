@@ -820,6 +820,24 @@ export type CommandJobLifecycleEventInput =
 			readonly pgid?: number
 			readonly containmentFailed: "pgid_unset" | "substrate_alive" | "substrate_eperm" | "substrate_unknown"
 			readonly jobState: "containment_failed"
+			/**
+			 * ACT-CLINEMM-VTK-05-C4 — the LAUNCH-TIME owner session id.
+			 *
+			 * REQUIRED for containment authority coherence: the receipt seam
+			 * retains the requirement as `event.ownerSessionId ?? ""`, and the
+			 * LATER authoritative recovery
+			 * (`command_job_containment_reconciled`) carries the SAME
+			 * `job.ownerSessionId`. Before this field was threaded, retention
+			 * recorded `""` while recovery carried the real launch owner, so
+			 * `resolveContainmentRequirement` answered `owner_mismatch` and NO
+			 * retained containment requirement could ever be retired.
+			 *
+			 * It also makes foreign-ownership isolation MEANINGFUL for this
+			 * event class: a recovery from a different session is refused by
+			 * identity rather than by an empty-string accident.
+			 */
+			readonly ownerSessionId?: string
+
 			readonly tsMs: number
 	  }
 	| {
@@ -1034,6 +1052,13 @@ export type CommandJobLifecycleEvent =
 			readonly pgid?: number
 			readonly containmentFailed: "pgid_unset" | "substrate_alive" | "substrate_eperm" | "substrate_unknown"
 			readonly jobState: "containment_failed"
+			/**
+			 * ACT-CLINEMM-VTK-05-C4 — the LAUNCH-TIME owner session id,
+			 * mirrored from `CommandJobLifecycleEvent` so the receipt seam can
+			 * retain the containment requirement under the SAME identity the
+			 * authoritative recovery carries.
+			 */
+			readonly ownerSessionId?: string
 			readonly tsMs: number
 			readonly activeCommandJobs: number
 	  }
@@ -3526,6 +3551,18 @@ export class CommandJobManager {
 				pgid: typeof savedPgid === "number" ? savedPgid : undefined,
 				containmentFailed: job.terminationFailed,
 				jobState: "containment_failed",
+				// ACT-CLINEMM-VTK-05-C4 — IDENTITY CONSERVATION AT THE
+				// RETAINED-REQUIREMENT SEAM.
+				//
+				// The receipt seam retains the containment requirement as
+				// `event.ownerSessionId ?? ""` and the LATER authoritative
+				// recovery (`command_job_containment_reconciled`) carries
+				// `pending.ownerSessionId`, which is THIS `job.ownerSessionId`.
+				// Omitting the owner here recorded `""`, so every recovery was
+				// answered `owner_mismatch` and no requirement could ever be
+				// retired. Threading the launch-time owner makes retention and
+				// recovery agree by construction.
+				ownerSessionId: job.ownerSessionId,
 				tsMs: Date.now(),
 			})
 		}

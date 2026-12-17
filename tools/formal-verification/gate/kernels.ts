@@ -17,6 +17,10 @@ import {
 	classifierCaseKeys,
 	compositionCaseKeys,
 	decisionCaseKeys,
+	editorAutoApprovalCaseKeys,
+	vtk05CorrespondenceCaseKeys,
+	vtk06ObservedSubjectCaseKeys,
+	vtk06ReceiptGateCaseKeys,
 } from "./caseKeys"
 
 export interface OverlaySpec {
@@ -34,6 +38,19 @@ export interface OverlaySpec {
 	readonly differentialMode: string | null
 	/** Repository-relative committed frozen contract reference. */
 	readonly frozenContract: string
+	/**
+	 * ACT-CLINEMM-VTK-04 — the PRODUCTION SOURCE this overlay's executable spans
+	 * and declaration closure are bound against.
+	 *
+	 * WHY IT IS PER OVERLAY. Until VTK-04 the gate carried ONE module-level
+	 * `PRODUCTION_SOURCE`, so the qualified kernel population could only ever be
+	 * a single production module. A second, INDEPENDENT production decision
+	 * family therefore could not be registered at all. Making the source a
+	 * manifest field is a REGISTRATION-capability correction, not a policy
+	 * change: the incumbent overlays carry the incumbent path verbatim, so their
+	 * binding behaviour is byte-identically conserved.
+	 */
+	readonly productionSource: string
 	/**
 	 * The COMPLETE expected case population. For a sectioned harness each entry
 	 * is one section; the population is asserted exactly, so a shrunk domain
@@ -86,11 +103,219 @@ export const PRODUCTION_SOURCE = "apps/vscode/src/sdk/task-work-ledger/renewal-p
 /** The production consumer that must reach the verified decision core. */
 export const PRODUCTION_CONSUMER = "apps/vscode/src/sdk/task-work-ledger/coordinator.ts"
 
+/**
+ * ACT-CLINEMM-VTK-04 — the SECOND, INDEPENDENT production decision family: the
+ * host execution-policy authority for editor / apply_patch auto-approval.
+ */
+export const EDITOR_AUTO_APPROVAL_SOURCE = "apps/vscode/src/sdk/editor-auto-approval-policy.ts"
+
+/** The production consumer of the editor auto-approval decision. */
+export const EDITOR_AUTO_APPROVAL_ADAPTER = "apps/vscode/src/sdk/editor-path-authority.ts"
+
+/** The request-level production caller that turns the decision into a disposition. */
+export const EDITOR_AUTO_APPROVAL_CONSUMER = "apps/vscode/src/sdk/sdk-interaction-coordinator.ts"
+
+/**
+ * ACT-CLINEMM-VTK-04 — the PRODUCTION-AUTHORITY WITNESS, as DATA.
+ *
+ * One entry per production source, so registering a kernel from a different
+ * production family does not require a new gate branch. Each entry asserts the
+ * actual relationship the ACT must establish:
+ *
+ *   - `delegations`: an exported entry point in `source` must CONSUME the
+ *     verified core (the verified function is the code production runs);
+ *   - `consumers`: the named production consumer must MENTION the entry point
+ *     that carries the decision (the decision is actually consumed);
+ *   - `forbidVerificationSelector`: no verification selector may exist in the
+ *     production source.
+ *
+ * The renewal entry is byte-identical in meaning to the incumbent hardcoded
+ * check, so its qualified behaviour is conserved.
+ */
+export interface ProductionAuthoritySpec {
+	readonly source: string
+	readonly delegations: ReadonlyArray<{ readonly symbol: string; readonly consumes: readonly string[] }>
+	readonly consumers: ReadonlyArray<{ readonly path: string; readonly mentions: readonly string[] }>
+	readonly forbidVerificationSelector: boolean
+}
+
+export const PRODUCTION_AUTHORITY: ReadonlyArray<ProductionAuthoritySpec> = [
+	{
+		source: PRODUCTION_SOURCE,
+		delegations: [
+			{ symbol: "classifyRenewalProgress", consumes: ["classifyRenewalProgressCore("] },
+			{ symbol: "decideTwlRenewal", consumes: ["decideRenewalCore(", "classifyRenewalProgress("] },
+		],
+		consumers: [{ path: PRODUCTION_CONSUMER, mentions: ["decideTwlRenewal("] }],
+		forbidVerificationSelector: true,
+	},
+	{
+		// VTK-04. `evaluateEditAutoApproval` is itself the production decision: it
+		// delegates to no extracted core, so the witness is the REACHABILITY of the
+		// decision by its production adapter and request-level consumer.
+		source: EDITOR_AUTO_APPROVAL_SOURCE,
+		delegations: [],
+		consumers: [
+			{ path: EDITOR_AUTO_APPROVAL_ADAPTER, mentions: ["evaluateEditAutoApproval("] },
+			{ path: EDITOR_AUTO_APPROVAL_CONSUMER, mentions: ["evaluateEditAutoApprovalForRequest("] },
+		],
+		forbidVerificationSelector: true,
+	},
+	{
+		// VTK-06 C2. The production adapter `consumeLocalWorkingCopyQualification`
+		// DELEGATES the decision to the two extracted pure kernels, and the real
+		// consumers reach the adapter.
+		source: "apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts",
+		delegations: [
+			{
+				symbol: "consumeLocalWorkingCopyQualification",
+				consumes: ["classifyLocalReceiptGate(", "classifyObservedLocalSubject("],
+			},
+		],
+		consumers: [
+			{
+				path: "apps/vscode/src/sdk/task-work-ledger/local-qualification-authority.ts",
+				mentions: ["consumeLocalWorkingCopyQualification("],
+			},
+			{
+				path: "apps/vscode/src/sdk/task-work-ledger/obligation-verification-settlement.ts",
+				mentions: ["consumeLocalWorkingCopyQualification("],
+			},
+		],
+		forbidVerificationSelector: true,
+	},
+]
+
 /** Executable conservation witness: frozen oracle versus the new production. */
 export const CONSERVATION_DRIVER = "tools/formal-verification/verification/vtk03.conservation.ts"
 
 /** Executable semantic-domain guard (incumbent, reused). */
 export const DOMAIN_DRIVER = "tools/formal-verification/verification/numeric-domain.ts"
+
+/**
+ * ACT-CLINEMM-VTK-05-C4-CONTINUATION-03 — THE CONTAINMENT-AUTHORITY
+ * CORRESPONDENCE QUALIFICATION, as DATA.
+ *
+ * WHY IT IS NOT AN `OVERLAYS` ENTRY. An overlay is the LemmaScript annotation
+ * of a *translated* production declaration: the gate regenerates a Dafny model
+ * from it and proves that model. The containment authority is the OTHER
+ * direction — a committed, hand-authored STATE MACHINE whose lemmas are
+ * verified directly, and whose EXECUTED functions are the verified functions.
+ * Registering it as an overlay would require inventing a translated model for
+ * it. It is therefore registered as its own bounded qualification step, reusing
+ * the incumbent mechanics: the same `classifyVerification` validator, the same
+ * fresh-artifact compilation discipline, the same exact-case-population
+ * comparison, and the incumbent fixture execution path.
+ *
+ * THE FAIL-CLOSED CONTRACT. In qualification mode every one of the following is
+ * a HARD FAILURE, never a skip: absent Dafny, an unsupported toolchain version,
+ * a reference compilation failure, an execution failure, a timeout, an
+ * unexecuted (skipped) production differential, and a differential that
+ * compares zero cases.
+ */
+export interface CorrespondenceSpec {
+	/** Stable identity used in receipts. */
+	readonly id: string
+	/** The committed VERIFIED containment model. */
+	readonly model: string
+	/** The EXECUTED reference harness that `include`s the model. */
+	readonly reference: string
+	/** The file name the reference `include`s (the model copy in the work dir). */
+	readonly referenceInclude: string
+	/** The incumbent test suite that executes the PRODUCTION side. */
+	readonly productionSuite: string
+	/** The single test identity that performs the case-by-case comparison. */
+	readonly productionTest: string
+	/** Exact expected case population. */
+	readonly cases: number
+	/** Exact comma-separated field count of the output half of a row. */
+	readonly outputFields: number
+	/** The output field value that authorizes a completion commit. */
+	readonly completionEligibleValue: string
+	/** The output field value that withholds it. */
+	readonly completionBlockedValue: string
+	/** The minimum Dafny MAJOR version the reference is qualified against. */
+	readonly dafnyMajor: number
+	/** The production sources whose identity the receipt binds. */
+	readonly productionSources: readonly string[]
+	/**
+	 * The DM01–DM03 containment controls (plus the identity / cardinality
+	 * contracts they depend on). Each must verify ON ITS OWN, so an unrelated
+	 * verified declaration cannot satisfy the control.
+	 */
+	readonly controls: readonly string[]
+	/**
+	 * The DECISION MUTATION controls (DM01–DM03). Each committed fixture carries
+	 * the EXACT frozen contract of `lemma` and alters ONE transition; the gate
+	 * requires a RECOGNIZED postcondition failure located INSIDE that lemma. A
+	 * control that verifies — or that fails somewhere else — does not settle.
+	 */
+	readonly decisionControls: ReadonlyArray<{
+		readonly id: string
+		readonly file: string
+		readonly lemma: string
+		readonly protectedProperty: string
+	}>
+	/** The exact case identities, constructed from the frozen domain ONLY. */
+	readonly expectedKeys: () => readonly string[]
+}
+
+export const CORRESPONDENCE: CorrespondenceSpec = {
+	id: "vtk05.containment-authority",
+	model: "tools/formal-verification/verification/vtk05.background-delivery-authority.dfy",
+	reference: "tools/formal-verification/verification/harness_vtk05_correspondence.dfy",
+	referenceInclude: "vtk05.background-delivery-authority.dfy",
+	productionSuite: "src/sdk/__tests__/containment-authority-integration.vtk05c4.test.ts",
+	productionTest: "C4-W5-A",
+	// 2 pgid recordings x 3 recovery evidence claims x 2 observation states.
+	cases: 12,
+	// containment, observation, verdict, completion, retirement cardinality.
+	outputFields: 5,
+	completionEligibleValue: "eligible",
+	completionBlockedValue: "blocked",
+	dafnyMajor: 4,
+	productionSources: [
+		"apps/vscode/src/sdk/background-notify-coordinator.ts",
+		"apps/vscode/src/sdk/command-job-manager.ts",
+		"apps/vscode/src/sdk/SdkController.ts",
+		"apps/vscode/src/sdk/sdk-session-event-coordinator.ts",
+	],
+	controls: [
+		// DM01 — observation settlement does not erase containment.
+		"ObservationSettlementPreservesContainment",
+		"ObservationSettlementAloneIsNotCompletion",
+		// DM02 — only matching evidence of the ORIGINAL owned pgid retires.
+		"MatchingRecoveryResolves",
+		"StaleRecoveryIsRejected",
+		"InsufficientEvidenceIsRejected",
+		"DuplicateRecoveryIsNoop",
+		// Identity conservation and effect cardinality.
+		"ResolvedRequiresMatchingIdentity",
+		// DM03 — completion ignores no unresolved containment.
+		"CompletionRequiresResolvedContainment",
+	],
+	decisionControls: [
+		{
+			id: "DM01-SETTLEMENT-ERASES-CONTAINMENT",
+			file: "tools/formal-verification/verification/mutants/dm01.settlement_erases_containment.dfy",
+			lemma: "ObservationSettlementPreservesContainment",
+			protectedProperty: "DM01 — observation settlement must not erase the containment requirement",
+		},
+		{
+			id: "DM02-STALE-EVIDENCE-RESOLVES",
+			file: "tools/formal-verification/verification/mutants/dm02.stale_evidence_resolves.dfy",
+			lemma: "StaleRecoveryIsRejected",
+			protectedProperty: "DM02 — evidence for a different process group must not retire the requirement",
+		},
+		{
+			id: "DM03-COMPLETION-IGNORES-CONTAINMENT",
+			file: "tools/formal-verification/verification/mutants/dm03.completion_ignores_containment.dfy",
+			lemma: "CompletionRequiresResolvedContainment",
+			protectedProperty: "DM03 — completion must not ignore an unresolved containment requirement",
+		},
+	],
+	expectedKeys: vtk05CorrespondenceCaseKeys,
+}
 
 /** Executable PRODUCTION-ADAPTER normalization mutation campaign (W7). */
 export const NORMALIZATION_DRIVER = "tools/formal-verification/verification/vtk03.normalization-mutants.ts"
@@ -104,6 +329,7 @@ export const OVERLAYS: ReadonlyArray<OverlaySpec> = [
 		differential: "tools/formal-verification/verification/differential.ts",
 		differentialMode: null,
 		frozenContract: "tools/formal-verification/verification/contracts/vtk02.contracts.frozen.txt",
+		productionSource: PRODUCTION_SOURCE,
 		populations: [{ section: null, cases: 504, expectedKeys: budgetCaseKeys, inputFields: 4 }],
 		expectedDeclarations: ["ProgressSensitiveRenewalPolicy"],
 	},
@@ -115,6 +341,7 @@ export const OVERLAYS: ReadonlyArray<OverlaySpec> = [
 		differential: "tools/formal-verification/verification/vtk03.differential.ts",
 		differentialMode: null,
 		frozenContract: "tools/formal-verification/verification/contracts/vtk03.contracts.frozen.txt",
+		productionSource: PRODUCTION_SOURCE,
 		populations: [
 			{ section: "#CLASSIFY", cases: 32, expectedKeys: classifierCaseKeys, inputFields: null },
 			{ section: "#DECISION", cases: 40, expectedKeys: decisionCaseKeys, inputFields: null },
@@ -125,6 +352,62 @@ export const OVERLAYS: ReadonlyArray<OverlaySpec> = [
 			"TWLRenewalDecision",
 			"RenewalProgressFacts",
 			"RenewalDecisionFacts",
+		],
+	},
+	{
+		/**
+		 * ACT-CLINEMM-VTK-04 — the HOST EXECUTION-POLICY kernel.
+		 *
+		 * An INDEPENDENT, consequential production decision family: whether a
+		 * write-shaped tool call (editor / apply_patch) EXECUTES WITHOUT explicit
+		 * operator approval ("allow") or is DEFERRED to an explicit approval
+		 * request ("ask"). Its production consumer is the real approval path
+		 * (`evaluateEditAutoApprovalForRequest` -> `SdkInteractionCoordinator`).
+		 */
+		id: "vtk04.editor-auto-approval",
+		path: "tools/formal-verification/verification/vtk04.editor-auto-approval.annotated-source.ts",
+		harness: "tools/formal-verification/verification/harness_editor_approval.dfy",
+		harnessInclude: "kernel.dfy",
+		differential: "tools/formal-verification/verification/vtk04.differential.ts",
+		differentialMode: null,
+		frozenContract: "tools/formal-verification/verification/contracts/vtk04.contracts.frozen.txt",
+		productionSource: EDITOR_AUTO_APPROVAL_SOURCE,
+		// 2 (editFiles) x 2 (editFilesExternally) x 3 (classification) = 12.
+		// `inputFields: null` because the stream is `inputs|outputs`: the case KEY is
+		// the part before the bar, NEVER the first N comma-separated fields — the
+		// output half contains no comma here, so a comma-based key would fuse the
+		// key with the output (the VTK-04 RED this registration produced).
+		populations: [{ section: null, cases: 12, expectedKeys: editorAutoApprovalCaseKeys, inputFields: null }],
+		expectedDeclarations: ["EditTargetClassification", "EditApprovalContext", "EditApprovalDecision"],
+	},
+	{
+		/**
+		 * ACT-CLINEMM-VTK-06-C2 — the LOCAL RECEIPT CONSUMPTION decision core.
+		 *
+		 * The pure consequential decision(s) EXTRACTED from
+		 * `consumeLocalWorkingCopyQualification`: the pre-observation receipt
+		 * gate and the post-observation subject gate. The live source
+		 * observation and the host capability lookups remain in the production
+		 * adapter (`consumeLocalWorkingCopyQualification`), which delegates the
+		 * decision to these kernels.
+		 */
+		id: "vtk06.local-receipt-consumption",
+		path: "tools/formal-verification/verification/vtk06.local-receipt-consumption.annotated-source.ts",
+		harness: "tools/formal-verification/verification/harness_vtk06.dfy",
+		harnessInclude: "kernel.dfy",
+		differential: "tools/formal-verification/verification/vtk06.differential.ts",
+		differentialMode: null,
+		frozenContract: "tools/formal-verification/verification/contracts/vtk06.contracts.frozen.txt",
+		productionSource: "apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts",
+		populations: [
+			{ section: "#RECEIPT_GATE", cases: 16384, expectedKeys: vtk06ReceiptGateCaseKeys, inputFields: null },
+			{ section: "#OBSERVED_SUBJECT", cases: 64, expectedKeys: vtk06ObservedSubjectCaseKeys, inputFields: null },
+		],
+		expectedDeclarations: [
+			"TWLLocalReceiptGateFacts",
+			"TWLLocalReceiptGateDecision",
+			"TWLLocalObservedSubjectFacts",
+			"TWLLocalObservedSubjectDecision",
 		],
 	},
 ]
@@ -154,6 +437,33 @@ export const KERNELS: ReadonlyArray<KernelSpec> = [
 		overlay: "vtk03.renewal-decision-core",
 		expectedEnsures: 9,
 		scope: "RENEWAL_DECISION_PROOF_RECEIPT",
+	},
+	{
+		// ACT-CLINEMM-VTK-04 — the host execution-policy kernel.
+		kernelId: "editor-auto-approval",
+		symbol: "evaluateEditAutoApproval",
+		proofLemma: "evaluateEditAutoApproval_ensures",
+		overlay: "vtk04.editor-auto-approval",
+		expectedEnsures: 4,
+		scope: "EDITOR_AUTO_APPROVAL_PROOF_RECEIPT",
+	},
+	{
+		// ACT-CLINEMM-VTK-06-C2 — the PRE-OBSERVATION local receipt gate.
+		kernelId: "local-receipt-gate",
+		symbol: "classifyLocalReceiptGate",
+		proofLemma: "classifyLocalReceiptGate_ensures",
+		overlay: "vtk06.local-receipt-consumption",
+		expectedEnsures: 12,
+		scope: "LOCAL_RECEIPT_GATE_PROOF_RECEIPT",
+	},
+	{
+		// ACT-CLINEMM-VTK-06-C2 — the POST-OBSERVATION subject gate.
+		kernelId: "local-observed-subject",
+		symbol: "classifyObservedLocalSubject",
+		proofLemma: "classifyObservedLocalSubject_ensures",
+		overlay: "vtk06.local-receipt-consumption",
+		expectedEnsures: 6,
+		scope: "LOCAL_OBSERVED_SUBJECT_PROOF_RECEIPT",
 	},
 ]
 
@@ -305,6 +615,90 @@ export const SEMANTIC_MUTATIONS: ReadonlyArray<SemanticMutationSpec> = [
 		expectation: "REJECT",
 		expectedDeclaration: "decideRenewalCore_ensures",
 		overlay: "vtk03.renewal-decision-core",
+	},
+	// ------------------------------------------------------------------------
+	// ACT-CLINEMM-VTK-04 — the INDEPENDENT host execution-policy campaign.
+	// Each mutant is mechanically translated from a fixture that carries the
+	// EXACT frozen contract of `vtk04.editor-auto-approval`; only its executable
+	// behaviour is altered, so the property it violates is the FROZEN one.
+	// ------------------------------------------------------------------------
+	{
+		id: "E01-UNAVAILABLE-NOT-FAIL-CLOSED",
+		file: "tools/formal-verification/verification/mutants/e01.unavailable_not_fail_closed.ts",
+		protectedProperty: "HP04 unavailable evidence must not authorize (fail closed)",
+		expectation: "REJECT",
+		expectedDeclaration: "evaluateEditAutoApproval_ensures",
+		overlay: "vtk04.editor-auto-approval",
+	},
+	{
+		id: "E02-EDIT-TOGGLE-IGNORED",
+		file: "tools/formal-verification/verification/mutants/e02.edit_toggle_ignored.ts",
+		protectedProperty: "HP01 disabled-policy precedence (editFiles toggle)",
+		expectation: "REJECT",
+		expectedDeclaration: "evaluateEditAutoApproval_ensures",
+		overlay: "vtk04.editor-auto-approval",
+	},
+	{
+		id: "E03-EXTERNAL-AUTHORITY-INVERTED",
+		file: "tools/formal-verification/verification/mutants/e03.external_authority_inverted.ts",
+		protectedProperty: "HP05 approval authority must not exceed its scope",
+		expectation: "REJECT",
+		expectedDeclaration: "evaluateEditAutoApproval_ensures",
+		overlay: "vtk04.editor-auto-approval",
+	},
+	{
+		id: "E04-WRONG-DENIAL-REASON",
+		file: "tools/formal-verification/verification/mutants/e04.wrong_denial_reason.ts",
+		protectedProperty: "HP08 exact reason payload conservation",
+		expectation: "REJECT",
+		expectedDeclaration: "evaluateEditAutoApproval_ensures",
+		overlay: "vtk04.editor-auto-approval",
+	},
+	// ------------------------------------------------------------------------
+	// ACT-CLINEMM-VTK-06-C2 — the LOCAL RECEIPT CONSUMPTION mutation campaign.
+	// Each fixture carries the EXACT frozen contract of the affected symbol and
+	// alters ONE semantic condition; a REJECT must land as a postcondition
+	// failure inside that symbol's `_ensures` lemma.
+	// ------------------------------------------------------------------------
+	{
+		id: "M01-IGNORE-SUBJECT-MISMATCH",
+		file: "tools/formal-verification/verification/mutants/vtk06_m01.ignore_subject_mismatch.ts",
+		protectedProperty: "P02 mismatched current subjectDigest must not authorize (stale_source)",
+		expectation: "REJECT",
+		expectedDeclaration: "classifyObservedLocalSubject_ensures",
+		overlay: "vtk06.local-receipt-consumption",
+	},
+	{
+		id: "M02-IGNORE-DEFINITION-MISMATCH",
+		file: "tools/formal-verification/verification/mutants/vtk06_m02.ignore_definition_mismatch.ts",
+		protectedProperty: "P03 mismatched authorized definition identity must not authorize",
+		expectation: "REJECT",
+		expectedDeclaration: "classifyLocalReceiptGate_ensures",
+		overlay: "vtk06.local-receipt-consumption",
+	},
+	{
+		id: "M03-FAIL-OPEN-CAPABILITY",
+		file: "tools/formal-verification/verification/mutants/vtk06_m03.fail_open_capability.ts",
+		protectedProperty: "P03 missing required receipt capability must be denied (fail closed)",
+		expectation: "REJECT",
+		expectedDeclaration: "classifyLocalReceiptGate_ensures",
+		overlay: "vtk06.local-receipt-consumption",
+	},
+	{
+		id: "M04-REJECT-ALL",
+		file: "tools/formal-verification/verification/mutants/vtk06_m04.reject_all.ts",
+		protectedProperty: "P04 qualifying observable evidence must be accepted (non-vacuity)",
+		expectation: "REJECT",
+		expectedDeclaration: "classifyLocalReceiptGate_ensures",
+		overlay: "vtk06.local-receipt-consumption",
+	},
+	{
+		id: "M05-FIRST-FAILURE-PRECEDENCE",
+		file: "tools/formal-verification/verification/mutants/vtk06_m05.wrong_precedence.ts",
+		protectedProperty: "P01 first-failure precedence (capability before identity)",
+		expectation: "REJECT",
+		expectedDeclaration: "classifyLocalReceiptGate_ensures",
+		overlay: "vtk06.local-receipt-consumption",
 	},
 ]
 

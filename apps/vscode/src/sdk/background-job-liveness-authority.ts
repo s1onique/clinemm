@@ -618,6 +618,25 @@ export type TerminalObservationDecisionClass =
 export type TerminalObservationOwnerRelation = "matching" | "mismatching" | "absent" | "unavailable"
 
 /**
+ * ACT-CLINEMM-EAC-11-C1 (W1) — REEVALUATION-TIME MEMBERSHIP.
+ *
+ * `unavailable` is the ONLY value this capture can produce, and that is the
+ * point: the commitment boundary is not the C10/BCB reevaluation boundary, so
+ * reevaluation membership cannot be OBSERVED here. Inferring it from
+ * commitment-time membership would manufacture a causal claim the capture never
+ * made.
+ *
+ * The ACTUAL reevaluation evidence is the incumbent completion-barrier
+ * provenance, captured by its own owner AT the reevaluation boundary:
+ * `containment_ledger_blocking_set` carries `boundary`
+ * (`c10_completion_attempt` / `deferred_c10_reevaluation`) plus the exact
+ * `blockingJobIds`, so it joins to a job identity directly. It names only
+ * CONTAINMENT blockers, so for an ordinary observation the reevaluation answer
+ * stays `unavailable` rather than being invented.
+ */
+export type TerminalObservationReevaluationMembership = "unavailable"
+
+/**
  * Publication of one terminal-observation decision, captured AT the
  * publication boundary (the coordinator's `recordNotifyDecision` sink). This
  * is the head of the causal chain.
@@ -666,7 +685,14 @@ export interface BackgroundJobLivenessAuthorityTerminalObservationDeferredRecord
 	readonly ownerTaskId: string | null
 	/** The incumbent resolution reason captured at observation time. */
 	readonly resolution: string | null
-	/** How many deferred observations this transition affected. */
+	/**
+	 * How many deferred observations this transition affected.
+	 *
+	 * ACT-CLINEMM-EAC-11-C1 (W3): a release transition now emits ONE RECORD PER
+	 * AFFECTED OBSERVATION, each naming its own `jobId`, so nothing is lost when
+	 * an invocation carried several identities. `affectedCount` stays the
+	 * transition-level count and must never be summed across those records.
+	 */
 	readonly affectedCount: number
 }
 
@@ -699,12 +725,34 @@ export interface BackgroundJobLivenessAuthorityTerminalObservationCommitmentReco
 	/** The incumbent resolution reason for a `resolved` outcome. */
 	readonly resolution: string | null
 	/**
-	 * Whether the completion barrier still held this exact obligation when it
-	 * was next reevaluated. `null` when the barrier was not consulted at this
-	 * transition, so an unobserved reevaluation is never reported as "not
-	 * held".
+	 * ACT-CLINEMM-EAC-11-C1 (W1) — MEMBERSHIP AT THE COMMITMENT BOUNDARY.
+	 *
+	 * Whether the incumbent OWNER-SCOPED unconsumed-terminal projection
+	 * (`unconsumedOwnedTerminalJobIdsForOwner`) still named this exact job when
+	 * this boundary was evaluated — i.e. after this boundary's own settlement
+	 * work. `null` when no authoritative membership read exists at this
+	 * transition (the `no_pending` phase carries no job identity at all), so an
+	 * UNAVAILABLE membership is never reported as "not held".
+	 *
+	 * The field is NAMED for the boundary it is actually read at. It is NOT a
+	 * reevaluation observation: the C10/BCB reevaluation runs at a DIFFERENT
+	 * boundary, and its membership can never be inferred from this value.
+	 *
+	 * Superseded name: `stillHeldAtReevaluation`. The rename is the correction:
+	 * the old name asserted a reevaluation observation that was never made,
+	 * because this record is produced inside
+	 * `commitDeferredCanonicalObservations` and never at a reevaluation seam.
 	 */
-	readonly stillHeldAtReevaluation: boolean | null
+	readonly heldAtCommitmentBoundary: boolean | null
+	/**
+	 * ACT-CLINEMM-EAC-11-C1 (W1) — REEVALUATION-TIME MEMBERSHIP.
+	 *
+	 * The commitment boundary CANNOT observe the C10/BCB reevaluation, so this
+	 * field carries the only honest value available here: `unavailable`. It is
+	 * never derived from `heldAtCommitmentBoundary` (see
+	 * `TerminalObservationReevaluationMembership`).
+	 */
+	readonly reevaluationMembership: TerminalObservationReevaluationMembership
 }
 
 /**
@@ -774,6 +822,125 @@ export function classifyTerminalObservationOwnerRelation(input: {
 	if (input.activeSessionId !== input.publishedSessionId) return "mismatching"
 	if ((input.activeTaskId ?? null) !== (input.publishedTaskId ?? null)) return "mismatching"
 	return "matching"
+}
+
+/**
+ * ACT-CLINEMM-EAC-11-C1 (W2) — THE PUBLICATION DECISION INPUTS.
+ *
+ * Structural (not nominal) on purpose: the coordinator's `NotifyDecisionRecord`
+ * is the producer type and this module is imported BY the coordinator, so a
+ * nominal dependency here would invert the module direction. Every field below
+ * is exactly a field the coordinator's own sink already carries, so the
+ * production closure passes its record through unchanged.
+ *
+ * The raw `reason` is accepted ONLY so the classifier can read it. It is
+ * inspected and then dropped — see `projectTerminalObservationPublication`.
+ */
+export interface TerminalObservationPublicationDecisionInput {
+	readonly jobId: string
+	readonly sessionId: string
+	readonly taskId: string | undefined
+	readonly decision: string
+	readonly reason: string | undefined
+	readonly heldCount: number
+	readonly activeNotifyCount: number
+	readonly capturedAtMs: number
+}
+
+/**
+ * The active owner as read AT the publication boundary.
+ *
+ * `activeOwnerAvailable: false` means the host could not answer at all, which
+ * is explicitly DIFFERENT from a known-absent owner.
+ */
+export interface TerminalObservationActiveOwnerView {
+	readonly activeOwnerAvailable: boolean
+	readonly activeSessionId: string | null
+	readonly activeTaskId: string | null
+}
+
+/**
+ * Derive the active-owner view from the host's SESSION AUTHORITY.
+ *
+ * ACT-CLINEMM-EAC-11-C1 (W2) — `activeOwnerAvailable` means the session
+ * authority ANSWERED, not that a session is currently live. The two are
+ * different observations and the predecessor conflated them: reporting an
+ * answered "there is no active session" as `unavailable` destroys the
+ * distinction between a KNOWN ABSENCE (the owner-lifecycle restoration class)
+ * and an UNREADABLE owner. Both the production closure and the publication
+ * witness derive the view here, so the rule has exactly one implementation.
+ */
+export function terminalObservationActiveOwnerView(input: {
+	readonly sessionAuthorityAvailable: boolean
+	readonly activeSessionId: string | null | undefined
+	readonly activeTaskId: string | null | undefined
+}): TerminalObservationActiveOwnerView {
+	return {
+		activeOwnerAvailable: input.sessionAuthorityAvailable,
+		activeSessionId: input.activeSessionId ?? null,
+		activeTaskId: input.activeTaskId ?? null,
+	}
+}
+
+/**
+ * ACT-CLINEMM-EAC-11-C1 (W2) — THE ONE PUBLICATION PROJECTION.
+ *
+ * Pure. This is the adapter used by BOTH the production closure
+ * (`SdkController`'s `recordNotifyDecision` subscriber) and the executable
+ * witness that drives real EAC-10 W3.1a/W3.1b `NotifyDecisionRecord`
+ * emissions, so the witness can never qualify a classifier that production
+ * does not actually run.
+ *
+ * PRIVACY GATE: the raw `reason` reaches `classifyTerminalObservationDecision`
+ * and is DROPPED. No reason, command, argument, output or payload is stored on
+ * the record.
+ */
+export function projectTerminalObservationPublication(
+	record: TerminalObservationPublicationDecisionInput,
+	activeOwner: TerminalObservationActiveOwnerView,
+): BackgroundJobLivenessAuthorityTerminalObservationPublicationRecord {
+	const publishedSessionId = record.sessionId.length > 0 ? record.sessionId : null
+	const publishedTaskId = record.taskId ?? null
+	return {
+		event: "terminal_observation_publication",
+		capturedAt: record.capturedAtMs,
+		jobId: record.jobId,
+		ownerSessionId: publishedSessionId,
+		ownerTaskId: publishedTaskId,
+		decisionClass: classifyTerminalObservationDecision(record.decision, record.reason),
+		ownerRelation: classifyTerminalObservationOwnerRelation({
+			publishedSessionId,
+			publishedTaskId,
+			activeSessionId: activeOwner.activeSessionId,
+			activeTaskId: activeOwner.activeTaskId,
+			activeOwnerAvailable: activeOwner.activeOwnerAvailable,
+		}),
+		executionEpoch: null,
+		heldCount: record.heldCount,
+		activeNotifyCount: record.activeNotifyCount,
+	}
+}
+
+/**
+ * Capture one publication decision through the shared projection.
+ *
+ * Returns false when the capture ring is disarmed (the disabled state is
+ * SEMANTICALLY INERT: nothing is projected, nothing is appended) or when the
+ * projection failed, so a diagnostic failure can never alter a notification,
+ * settlement or completion outcome.
+ */
+export function captureTerminalObservationPublication(
+	record: TerminalObservationPublicationDecisionInput,
+	activeOwner: TerminalObservationActiveOwnerView,
+): boolean {
+	if (!captureEnabled) return false
+	try {
+		captureBackgroundJobLivenessAuthorityRecord(projectTerminalObservationPublication(record, activeOwner))
+		return true
+	} catch {
+		// Diagnostic capture is observational only.
+		return false
+	}
 }
 
 // -----------------------------------------------------------------------------

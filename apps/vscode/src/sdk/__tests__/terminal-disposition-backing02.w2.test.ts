@@ -183,8 +183,38 @@ describe("HCE-04 / W2 — terminal-disposition backing conservation", () => {
 		// The settled job's disposition is released, so it no longer
 		// occupies the bounded store and can no longer displace a LIVE
 		// outstanding obligation's backing.
-		expect(coordinator.terminalDispositionFor("job-settled")).toBeUndefined()
+		// ACT-CLINEMM-VTK-05-C3 (W1.2) — BOUNDED CAUSAL REPAIR. The
+		// observation settlement does NOT resolve CONTAINMENT: a
+		// `containment_failed` disposition is the job-specific
+		// containment authority, not a representation of the observation
+		// obligation. The pre-repair oracle asserted the disposition was
+		// released here, which encoded precisely the coupling this ACT
+		// repairs (observation bookkeeping deciding containment safety).
+		expect(coordinator.terminalDispositionFor("job-settled")).toBeDefined()
 		expect(coordinator.unconsumedOwnedTerminalJobIdsForOwner(SESSION_ID, TASK_ID)).not.toContain("job-settled")
+
+		// RESOLVED authority IS reclaimable — but RESOLUTION is the
+		// AUTHORITATIVE containment recovery, not observation settlement.
+		//
+		// VTK-05-C4 (W3.1) — SUPERSEDED EXPECTED-FAILURE RECONCILED. This
+		// witness previously supplied NO PGID while the retained disposition
+		// named the ORIGINAL owned PGID (4242, recorded by
+		// `emitContainmentFailed` above) and still expected `resolved`. That
+		// expectation encoded the fail-open this ACT repairs: evidence that
+		// identifies no process group cannot be the proof that THIS group is
+		// `gone`. The production `command_job_containment_reconciled` event
+		// carries the ORIGINAL owned PGID as a REQUIRED field, so an
+		// authoritative recovery always supplies it — the property under test
+		// (resolved authority is reclaimable) is unchanged.
+		expect(
+			coordinator.resolveContainmentRequirement({
+				jobId: "job-settled",
+				sessionId: SESSION_ID,
+				taskId: TASK_ID,
+				pgid: 4242,
+			}).kind,
+		).toBe("resolved")
+		expect(coordinator.terminalDispositionFor("job-settled")).toBeUndefined()
 	})
 
 	it("W2-04: an UNOWNED lifecycle event cannot displace owned outstanding authority", () => {

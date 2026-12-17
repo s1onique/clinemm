@@ -104,9 +104,10 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import zipfile
 from pathlib import Path
-from typing import Callable, Iterable, Optional, Sequence
+from typing import Callable, Iterable, Mapping, Optional, Sequence
 
 
 # =============================================================================
@@ -165,8 +166,665 @@ CANONICAL_SOURCE_DELIVERY_CHECKS: tuple[str, ...] = (
 
 
 # =============================================================================
+# Mandatory VTK formal qualification stage
+#   ACT-CLINEMM-VTK-CANONICAL-VSIX-BUILDER-INTEGRATION-01
+# =============================================================================
+#
+# Every canonical dogfood VSIX build must be PRECEDED by successful formal
+# qualification of its EXACT source subject. The operator does not invoke the
+# formal gate separately: the existing builder does it, through the INCUMBENT
+# canonical wrapper (``tools/formal-verification/qualify.sh``) inside the
+# INCUMBENT pinned Nix development shell (``tools/formal-verification/flake.nix``).
+#
+# WHY THE WORKTREE, AND WHY THE SHELL SELECTOR IS RELATIVE. ``qualify.sh``
+# derives its root from its own location and the gate derives ``ROOT`` from
+# ``import.meta.dir``. Running the canonical command with ``cwd=<packaging
+# worktree>`` therefore makes the PACKAGING WORKTREE the gate's root: the gate
+# qualifies the bytes that are about to be packaged, not some other checkout.
+#
+# WHY NO ``--skip-vtk``. There is no bypass. The stage is mandatory for every
+# delivered artifact, ``--force`` does not affect it, and an existing artifact
+# or a cache hit cannot short-circuit it. A failed qualification publishes
+# nothing.
+#
+# WHAT THIS STAGE IS *NOT*. It is not a new qualification framework: the gate,
+# its pinned toolchain, its receipts and its exit codes are the incumbent ones.
+# This module only (a) resolves the incumbent invocation, (b) refuses to
+# proceed when any of its preconditions is unsatisfied, and (c) validates the
+# receipt the gate itself emits through its own ``RECEIPT_OUT`` contract.
+
+#: The stage identity recorded in the build receipt.
+VTK_FORMAL_QUALIFICATION_STAGE = "vtk-formal-qualification"
+
+#: The INCUMBENT pinned development shell, resolved relative to the packaging
+#: worktree root (``nix develop path:./tools/formal-verification ...``).
+VTK_FLAKE_REFERENCE = "path:./tools/formal-verification"
+
+#: The INCUMBENT canonical gate entry point, relative to the worktree root.
+VTK_GATE_SCRIPT = "tools/formal-verification/qualify.sh"
+
+#: The pinned shell's own declaration, relative to the worktree root. Its
+#: presence is what makes the environment pinned rather than ambient.
+VTK_FLAKE_MANIFEST = "tools/formal-verification/flake.nix"
+
+#: The gate's isolated Node dependency manifest/lockfile (git-ignored
+#: ``node_modules`` is not carried by a detached worktree, so it is prepared
+#: here, from the COMMITTED lockfile, inside the pinned shell).
+VTK_DEPENDENCY_MANIFEST = "tools/formal-verification/package.json"
+VTK_DEPENDENCY_LOCKFILE = "tools/formal-verification/package-lock.json"
+
+#: The pinned translator the gate needs (``lsc``). Its absence is the honest
+#: signal that the isolated dependency preparation has not happened yet.
+VTK_TRANSLATOR = "tools/formal-verification/node_modules/.bin/lsc"
+
+#: The gate's own durable-receipt contract (``RECEIPT_OUT``).
+VTK_RECEIPT_ENV_VAR = "RECEIPT_OUT"
+
+#: Where the gate writes its receipt INSIDE the packaging worktree. The receipt
+#: is republished next to the artifact only once the artifact is finalized, so a
+#: failed build publishes nothing.
+VTK_QUALIFICATION_RECEIPT_FILENAME = ".vtk-qualification-receipt.json"
+
+#: Suffix of the DURABLE republished receipt that sits next to a published
+#: artifact. The artifact is advertised only together with this file.
+VTK_RECEIPT_PUBLICATION_SUFFIX = ".vtk-receipt.json"
+
+#: The complete canonical qualification runs the adversarial campaign too: the
+#: required negative controls and the containment correspondence are part of
+#: qualification, never an optional extra.
+VTK_GATE_ARGUMENTS: tuple[str, ...] = ("--adversarial",)
+
+#: The receipt scopes the complete canonical qualification must produce. This is
+#: a set of REQUIRED EVIDENCE, not a step count: future mandatory gate steps are
+#: covered automatically because the composed verdict can only be PASS when the
+#: gate itself settled everything it required.
+VTK_REQUIRED_QUALIFICATION_SCOPES: tuple[str, ...] = (
+    "BASE_PROOF_QUALIFICATION",
+    "EXECUTABLE_QUALIFICATION",
+    "ADVERSARIAL_QUALIFICATION",
+    "FINAL_COMPOSED_QUALIFICATION",
+)
+VTK_COMPOSED_SCOPE = "FINAL_COMPOSED_QUALIFICATION"
+VTK_CORRESPONDENCE_EVIDENCE_KEY = "correspondence"
+
+#: The toolchain identity fields the gate records in every receipt.
+VTK_TOOLCHAIN_IDENTITY_FIELDS: tuple[str, ...] = (
+    "dafny",
+    "z3_path",
+    "node",
+    "bun",
+    "lemmascript",
+    "lockfile_sha256",
+)
+
+#: Placeholder values the incumbent gate emits when a toolchain probe could not
+#: be answered (``vtk-qualify.ts`` ``toolVersion()`` / ``lockfile_sha256``).
+#: They identify an UNRESOLVED toolchain, never a qualified one.
+VTK_TOOLCHAIN_PLACEHOLDERS: frozenset = frozenset(
+    {"unavailable", "unresolved", "unknown", "none", "null", ""}
+)
+
+#: The executed-correspondence population the incumbent gate's
+#: ``checkFormalCorrespondence()`` reports. ``cases``/``keys`` are the compared
+#: case population and ``outputsSha`` is the digest of the compared outputs
+#: computed ONLY after every case was compared on BOTH sides, so a receipt
+#: carrying them witnesses an executed differential rather than a skipped one.
+VTK_CORRESPONDENCE_POPULATION_FIELDS: tuple[str, ...] = ("cases", "keys")
+VTK_CORRESPONDENCE_DIGEST_FIELD = "outputsSha"
+
+#: A production-source digest is a SHA-256 hex string. ``unavailable`` is the
+#: gate's signal that it could NOT read the source.
+_VTK_SHA256_RE = re.compile(r"\A[0-9a-f]{64}\Z")
+
+#: The three qualification scopes a build receipt must keep DISTINCT. Successful
+#: packaging never establishes live qualification.
+VTK_SOURCE_QUALIFICATION_SCOPE = "VTK_SOURCE_QUALIFICATION"
+VSIX_ARTIFACT_IDENTITY_SCOPE = "VSIX_ARTIFACT_IDENTITY"
+LIVE_RUNTIME_QUALIFICATION_SCOPE = "LIVE_RUNTIME_QUALIFICATION"
+
+#: Bounded execution budgets. A gate that does not conclude is a FAILURE, never
+#: a smaller-looking success.
+VTK_QUALIFICATION_TIMEOUT_SECONDS = 3_600
+VTK_DEPENDENCY_TIMEOUT_SECONDS = 1_800
+
+
+def vtk_qualification_command() -> list[str]:
+    """The INCUMBENT canonical formal-qualification invocation.
+
+    Shape (as documented by ``tools/formal-verification/README.md``):
+
+        nix develop path:./tools/formal-verification \\
+          --command bash tools/formal-verification/qualify.sh --adversarial
+
+    ``--adversarial`` is passed because the canonical packaging gate is the
+    COMPLETE qualification: the required negative controls are part of it.
+    """
+    return [
+        "nix",
+        "develop",
+        VTK_FLAKE_REFERENCE,
+        "--command",
+        "bash",
+        VTK_GATE_SCRIPT,
+        *VTK_GATE_ARGUMENTS,
+    ]
+
+
+def vtk_dependency_command() -> list[str]:
+    """Prepare the gate's isolated Node dependencies from its COMMITTED lockfile.
+
+    ``tools/formal-verification/node_modules`` is git-ignored and therefore
+    absent from a detached packaging worktree, while the gate requires the
+    pinned ``lsc`` translator. ``npm ci`` (not ``npm install``) keeps the
+    preparation lockfile-authoritative, mirroring the builder's own
+    ``bun install --frozen-lockfile`` discipline. ``npm`` comes from the pinned
+    shell, never from an ambient installation.
+    """
+    return [
+        "nix",
+        "develop",
+        VTK_FLAKE_REFERENCE,
+        "--command",
+        "npm",
+        "ci",
+        "--no-audit",
+        "--no-fund",
+        "--prefix",
+        "tools/formal-verification",
+    ]
+
+
+def _default_run_vtk(
+    argv: Sequence[str],
+    cwd: Path,
+    env: Mapping[str, str],
+    *,
+    timeout_seconds: int,
+) -> int:
+    """Run one formal-toolchain command in the caller's environment.
+
+    The child inherits stdout/stderr so the gate's RAW output stays in the build
+    log through the existing logging mechanism. A timeout or an unstartable
+    command is a hard failure — never a smaller-looking success.
+    """
+    print("+", " ".join(argv), "(cwd=" + str(cwd) + ")", file=sys.stderr)
+    try:
+        completed = subprocess.run(
+            list(argv),
+            cwd=cwd,
+            env=dict(env),
+            text=True,
+            timeout=timeout_seconds,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise BuildError(
+            "HALT_VTK_QUALIFICATION_TIMEOUT: the mandatory formal qualification "
+            f"stage did not conclude within {timeout_seconds}s: {' '.join(argv)}"
+        ) from exc
+    except OSError as exc:
+        raise BuildError(
+            "HALT_VTK_GATE_NOT_EXECUTABLE: cannot start the mandatory formal "
+            f"qualification command {' '.join(argv)}: {exc}"
+        ) from exc
+    return completed.returncode
+
+
+def _execute_vtk(
+    argv: Sequence[str],
+    cwd: Path,
+    env: Mapping[str, str],
+    *,
+    runner: Optional[Callable[[Sequence[str], Path, Mapping[str, str]], int]],
+    timeout_seconds: int,
+) -> int:
+    """Execute one formal-toolchain command through the injected seam or the host.
+
+    The seam replaces ONLY subprocess execution: every precondition, every
+    receipt validation and every source-identity check below still runs.
+    """
+    if runner is not None:
+        try:
+            return int(runner(argv, cwd, env))
+        except subprocess.TimeoutExpired as exc:
+            # A gate that does not CONCLUDE is a timeout, never an
+            # unstartable command: the two are distinct dispositions and the
+            # classification must not conflate them.
+            raise BuildError(
+                "HALT_VTK_QUALIFICATION_TIMEOUT: the mandatory formal "
+                f"qualification stage did not conclude ({' '.join(argv)}): {exc}"
+            ) from exc
+        except (subprocess.SubprocessError, OSError) as exc:
+            raise BuildError(
+                "HALT_VTK_GATE_NOT_EXECUTABLE: the mandatory formal "
+                f"qualification command {' '.join(argv)} did not conclude: {exc}"
+            ) from exc
+    return _default_run_vtk(argv, cwd, env, timeout_seconds=timeout_seconds)
+
+
+def _vtk_is_placeholder(value) -> bool:
+    """True when a recorded toolchain field identifies NO resolved toolchain."""
+    if not isinstance(value, str):
+        return True
+    return value.strip().lower() in VTK_TOOLCHAIN_PLACEHOLDERS
+
+
+def _vtk_assert_executed_correspondence(executables: dict, where: str) -> None:
+    """Require the receipt's correspondence to witness EXECUTION.
+
+    The incumbent gate reports the summary produced by
+    ``checkFormalCorrespondence()`` only after the reference AND the production
+    differential both ran and every declared case was compared on BOTH sides. A
+    receipt carrying ``null``, an empty mapping, a zero population or no
+    compared-output digest therefore describes a SKIPPED correspondence, which
+    must never gate packaging. This validates the INCUMBENT contract; it does
+    not re-implement the qualification.
+    """
+    if VTK_CORRESPONDENCE_EVIDENCE_KEY not in executables:
+        raise BuildError(
+            "HALT_VTK_QUALIFICATION_EVIDENCE_INVALID: the formal containment "
+            "correspondence did not run (its evidence is absent from the "
+            f"{where} receipt); a skipped correspondence step must not gate "
+            "packaging."
+        )
+    correspondence = executables.get(VTK_CORRESPONDENCE_EVIDENCE_KEY)
+    if not isinstance(correspondence, dict) or not correspondence:
+        raise BuildError(
+            "HALT_VTK_QUALIFICATION_EVIDENCE_INVALID: the formal containment "
+            f"correspondence evidence in the {where} receipt is "
+            f"{correspondence!r} — not an executed-correspondence population. A "
+            "correspondence that produced no executed case population is not "
+            "evidence."
+        )
+    for field in VTK_CORRESPONDENCE_POPULATION_FIELDS:
+        count = correspondence.get(field)
+        if not isinstance(count, int) or isinstance(count, bool) or count <= 0:
+            raise BuildError(
+                "HALT_VTK_QUALIFICATION_EVIDENCE_INVALID: the formal containment "
+                f"correspondence in the {where} receipt reports {field}={count!r}; "
+                "an executed correspondence must compare a positive case "
+                "population on both sides."
+            )
+    digest = correspondence.get(VTK_CORRESPONDENCE_DIGEST_FIELD)
+    if not isinstance(digest, str) or not _VTK_SHA256_RE.match(digest):
+        raise BuildError(
+            "HALT_VTK_QUALIFICATION_EVIDENCE_INVALID: the formal containment "
+            f"correspondence in the {where} receipt carries no compared-output "
+            f"digest ({VTK_CORRESPONDENCE_DIGEST_FIELD}={digest!r}); without it "
+            "the correspondence is not bound to the outputs it compared."
+        )
+
+
+def _vtk_assert_complete_identity(composed: dict, receipt_path: Path) -> None:
+    """Require COMPLETE toolchain and source identity on the composed receipt.
+
+    A verdict is only meaningful when the receipt names the toolchain that
+    produced it and the exact production source it qualified. The gate's own
+    ``unavailable`` / ``unresolved`` placeholders and absent fields identify an
+    unresolved subject, so they are refused exactly like a missing receipt.
+    """
+    unresolved = [
+        field
+        for field in VTK_TOOLCHAIN_IDENTITY_FIELDS
+        if _vtk_is_placeholder(composed.get(field))
+    ]
+    if unresolved:
+        raise BuildError(
+            "HALT_VTK_QUALIFICATION_EVIDENCE_INVALID: the composed formal "
+            f"qualification receipt at {receipt_path} does not identify the "
+            "toolchain that qualified the subject (unresolved: "
+            f"{', '.join(unresolved)}). An unidentified toolchain must not gate "
+            "packaging."
+        )
+    lockfile_digest = composed.get("lockfile_sha256")
+    if not isinstance(lockfile_digest, str) or not _VTK_SHA256_RE.match(
+        lockfile_digest
+    ):
+        raise BuildError(
+            "HALT_VTK_QUALIFICATION_EVIDENCE_INVALID: the composed formal "
+            f"qualification receipt at {receipt_path} records no pinned "
+            f"lockfile digest (lockfile_sha256={lockfile_digest!r})."
+        )
+    source_digest = composed.get("production_source_sha256")
+    if not isinstance(source_digest, str) or not _VTK_SHA256_RE.match(source_digest):
+        raise BuildError(
+            "HALT_VTK_QUALIFICATION_EVIDENCE_INVALID: the composed formal "
+            f"qualification receipt at {receipt_path} does not bind any "
+            f"production source (production_source_sha256={source_digest!r})."
+        )
+    production_sources = composed.get("production_sources")
+    if not isinstance(production_sources, dict) or not production_sources:
+        raise BuildError(
+            "HALT_VTK_QUALIFICATION_EVIDENCE_INVALID: the composed formal "
+            f"qualification receipt at {receipt_path} enumerates no production "
+            "sources, so the qualified subject is unidentified."
+        )
+    unidentified = [
+        relative
+        for relative, digest in production_sources.items()
+        if not isinstance(relative, str)
+        or not isinstance(digest, str)
+        or (
+            # The gate's own ``unavailable`` marker is a REAL refusal, but it is
+            # classified more precisely by the exact-subject binding in
+            # ``run_vtk_formal_qualification`` ("the qualification could not read
+            # this source, so the subject is unbound"). Everything else that is
+            # not a SHA-256 digest is a malformed receipt and is refused here.
+            digest != "unavailable"
+            and not _VTK_SHA256_RE.match(digest)
+        )
+    ]
+    if unidentified:
+        raise BuildError(
+            "HALT_VTK_QUALIFICATION_EVIDENCE_INVALID: the composed formal "
+            f"qualification receipt at {receipt_path} records production "
+            "source(s) without a readable digest: "
+            f"{', '.join(str(s) for s in unidentified[:3])}."
+        )
+
+
+
+def verify_vtk_qualification_receipt(receipt_path: Path) -> dict:
+    """Validate the receipt the INCUMBENT gate emitted through ``RECEIPT_OUT``.
+
+    Fail-closed on: a missing receipt, a malformed receipt, ANY non-PASS
+    verdict, a missing required scope, a composed verdict that does not claim
+    the adversarial campaign, a composed verdict without MEANINGFUL EXECUTED
+    containment correspondence evidence, a composed verdict with an INCOMPLETE
+    toolchain identity or an unidentified production source, and a receipt that
+    binds no production source.
+
+    The required-scope set is EVIDENCE presence, not a step count: a future
+    mandatory gate step is automatically covered because the gate itself can
+    only compose a PASS after every check it requires has settled.
+
+    This validates the INCUMBENT receipt contract (``vtk-qualify.ts``); it never
+    re-implements the qualification and never repairs a receipt.
+    """
+    if not receipt_path.is_file():
+        raise BuildError(
+            "HALT_VTK_QUALIFICATION_EVIDENCE_MISSING: the mandatory formal "
+            f"qualification produced no receipt at {receipt_path}. A build "
+            "without formal qualification evidence must not proceed."
+        )
+    try:
+        receipts = json.loads(receipt_path.read_text())
+    except (OSError, ValueError) as exc:
+        raise BuildError(
+            "HALT_VTK_QUALIFICATION_EVIDENCE_INVALID: the formal qualification "
+            f"receipt at {receipt_path} is unreadable or malformed: {exc}"
+        ) from exc
+    if not isinstance(receipts, list) or not receipts:
+        raise BuildError(
+            "HALT_VTK_QUALIFICATION_EVIDENCE_INVALID: the formal qualification "
+            f"receipt at {receipt_path} is not a non-empty receipt list."
+        )
+
+    by_scope: dict = {}
+    for entry in receipts:
+        if not isinstance(entry, dict):
+            raise BuildError(
+                "HALT_VTK_QUALIFICATION_EVIDENCE_INVALID: the formal "
+                f"qualification receipt at {receipt_path} contains a "
+                "non-object entry."
+            )
+        scope = entry.get("scope")
+        verdict = entry.get("verdict")
+        if not isinstance(scope, str) or not scope:
+            raise BuildError(
+                "HALT_VTK_QUALIFICATION_EVIDENCE_INVALID: the formal "
+                f"qualification receipt at {receipt_path} has an entry with no "
+                "scope identity."
+            )
+        if verdict != "PASS":
+            boundary = entry.get("boundary")
+            raise BuildError(
+                "HALT_VTK_QUALIFICATION_FAILED: the mandatory formal "
+                f"qualification did not pass ({scope} verdict={verdict!r}"
+                + (f", boundary={boundary}" if boundary else "")
+                + "). No artifact may be published from unqualified source."
+            )
+        if scope in by_scope:
+            raise BuildError(
+                "HALT_VTK_QUALIFICATION_EVIDENCE_INVALID: the formal "
+                f"qualification receipt at {receipt_path} reports scope {scope} "
+                "more than once."
+            )
+        by_scope[scope] = entry
+
+    missing = [s for s in VTK_REQUIRED_QUALIFICATION_SCOPES if s not in by_scope]
+    if missing:
+        raise BuildError(
+            "HALT_VTK_QUALIFICATION_EVIDENCE_INVALID: the mandatory formal "
+            f"qualification did not settle {', '.join(missing)} "
+            "(complete canonical qualification is required)."
+        )
+
+    composed = by_scope[VTK_COMPOSED_SCOPE]
+    if composed.get("adversarial_settled") is not True:
+        raise BuildError(
+            "HALT_VTK_QUALIFICATION_EVIDENCE_INVALID: the composed formal "
+            "qualification receipt does not claim the mandatory adversarial "
+            "campaign; a partial qualification must not gate packaging."
+        )
+    executables = composed.get("executables")
+    if not isinstance(executables, dict):
+        raise BuildError(
+            "HALT_VTK_QUALIFICATION_EVIDENCE_INVALID: the composed formal "
+            "qualification receipt carries no executable qualification "
+            "population."
+        )
+    _vtk_assert_executed_correspondence(executables, "composed")
+    _vtk_assert_complete_identity(composed, receipt_path)
+    return {
+        "scopes": sorted(by_scope),
+        "toolchain_identity": {
+            field: composed.get(field) for field in VTK_TOOLCHAIN_IDENTITY_FIELDS
+        },
+        "production_source_sha256": composed["production_source_sha256"],
+        "production_sources": composed["production_sources"],
+        "generated_by": composed.get("generated_by"),
+    }
+
+def _assert_vtk_subject_present(stage: Path) -> None:
+    """Fail closed unless the packaging worktree carries the pinned shell+gate."""
+    for relative in (VTK_FLAKE_MANIFEST, VTK_GATE_SCRIPT):
+        candidate = stage / relative
+        if not candidate.is_file():
+            raise BuildError(
+                "HALT_VTK_SUBJECT_INCOMPLETE: the packaging worktree being "
+                f"qualified does not carry {relative}. The mandatory formal "
+                "qualification cannot run against an incomplete subject."
+            )
+
+
+def prepare_vtk_toolchain_dependencies(
+    stage: Path,
+    *,
+    run_vtk: Optional[Callable[[Sequence[str], Path, Mapping[str, str]], int]] = None,
+    timeout_seconds: int = VTK_DEPENDENCY_TIMEOUT_SECONDS,
+) -> Optional[dict]:
+    """Prepare the gate's isolated Node dependencies inside the pinned shell.
+
+    Runs ONLY when the pinned translator is absent, and always from the
+    COMMITTED lockfile. A preparation failure is a hard failure: the builder
+    never falls back to an ambient translator and never silently updates the
+    pinned toolchain.
+    """
+    if (stage / VTK_TRANSLATOR).exists():
+        return None
+    for relative in (VTK_DEPENDENCY_MANIFEST, VTK_DEPENDENCY_LOCKFILE):
+        if not (stage / relative).is_file():
+            raise BuildError(
+                "HALT_VTK_DEPENDENCY_PREPARATION_FAILED: the packaging worktree "
+                f"does not carry {relative}, so the formal gate's isolated "
+                "toolchain dependencies cannot be prepared."
+            )
+    argv = vtk_dependency_command()
+    exit_code = _execute_vtk(
+        argv,
+        stage,
+        dict(os.environ),
+        runner=run_vtk,
+        timeout_seconds=timeout_seconds,
+    )
+    if exit_code != 0:
+        raise BuildError(
+            "HALT_VTK_DEPENDENCY_PREPARATION_FAILED: preparing the formal "
+            f"gate's isolated toolchain dependencies failed (exit {exit_code}): "
+            f"{' '.join(argv)}"
+        )
+    if not (stage / VTK_TRANSLATOR).exists():
+        raise BuildError(
+            "HALT_VTK_TOOLCHAIN_UNAVAILABLE: the pinned formal translator "
+            f"{VTK_TRANSLATOR} is still absent after dependency preparation; "
+            "the gate must not run against an ambient toolchain."
+        )
+    return {"command": " ".join(argv), "status": "PASS"}
+
+
+def run_vtk_formal_qualification(
+    stage: Path,
+    *,
+    source_head: str,
+    source_tree: str,
+    receipt_path: Path,
+    run_vtk: Optional[Callable[[Sequence[str], Path, Mapping[str, str]], int]] = None,
+    run_cmd: Optional[Callable[[Sequence[str], Path], str]] = None,
+    which: Optional[Callable[[str], Optional[str]]] = None,
+    timeout_seconds: int = VTK_QUALIFICATION_TIMEOUT_SECONDS,
+) -> dict:
+    """THE MANDATORY STAGE: formally qualify the exact packaging subject.
+
+    Invoked inside the packaging worktree, after the dependency preparation the
+    gate genuinely requires and before any packaging or artifact publication.
+
+    Fail-closed on: Nix unavailable, a worktree without the pinned shell+gate, an
+    unstartable gate, a non-zero gate exit, a missing/invalid receipt, a
+    composed verdict that is not PASS, a skipped correspondence step, a missing
+    adversarial campaign, a source-identity mismatch between the qualified
+    subject and the packaging subject, and a gate production-source digest that
+    disagrees with the worktree being packaged.
+
+    Never falls back to an ambient Dafny/Bun/Node/solver installation and never
+    updates the pinned toolchain.
+    """
+    resolver = which or shutil.which
+    if not resolver("nix"):
+        raise BuildError(
+            "HALT_VTK_TOOLCHAIN_UNAVAILABLE: `nix` is not available, so the "
+            "pinned formal-qualification environment cannot be instantiated. "
+            "Canonical packaging requires the pinned toolchain; there is no "
+            "ambient fallback."
+        )
+
+    _assert_vtk_subject_present(stage)
+
+    dependency_preparation = prepare_vtk_toolchain_dependencies(
+        stage,
+        run_vtk=run_vtk,
+    )
+
+    argv = vtk_qualification_command()
+    receipt_path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        receipt_path.unlink()
+    except FileNotFoundError:
+        pass
+    env = dict(os.environ)
+    env[VTK_RECEIPT_ENV_VAR] = str(receipt_path)
+
+    started = time.monotonic()
+    exit_code = _execute_vtk(
+        argv,
+        stage,
+        env,
+        runner=run_vtk,
+        timeout_seconds=timeout_seconds,
+    )
+    duration_ms = int((time.monotonic() - started) * 1000)
+    if exit_code != 0:
+        raise BuildError(
+            "HALT_VTK_QUALIFICATION_FAILED: the mandatory formal qualification "
+            f"of the packaging subject failed (exit {exit_code}): "
+            f"{' '.join(argv)}"
+        )
+
+    validated = verify_vtk_qualification_receipt(receipt_path)
+
+    # EXACT-SUBJECT BINDING (1/2): the worktree that was qualified is still the
+    # worktree being packaged.
+    capturing = run_cmd or _default_run
+    staged_head = capturing(["git", "rev-parse", "HEAD"], stage)
+    if staged_head != source_head:
+        raise BuildError(
+            "HALT_VTK_QUALIFICATION_SOURCE_MISMATCH: the formally qualified "
+            f"source identity ({staged_head}) differs from the packaging "
+            f"subject identity ({source_head})."
+        )
+    staged_tree = capturing(["git", "rev-parse", "HEAD^{tree}"], stage)
+    if staged_tree != source_tree:
+        raise BuildError(
+            "HALT_VTK_QUALIFICATION_SOURCE_MISMATCH: the formally qualified "
+            f"source tree ({staged_tree}) differs from the packaging subject "
+            f"tree ({source_tree})."
+        )
+
+    # EXACT-SUBJECT BINDING (2/2): every production source the gate reports
+    # having qualified digests to the bytes present in the packaging subject.
+    # The gate enumerates the paths it actually read; a disagreement means the
+    # qualification does not describe these bytes.
+    for relative, digest in validated["production_sources"].items():
+        if not isinstance(relative, str) or not isinstance(digest, str):
+            raise BuildError(
+                "HALT_VTK_QUALIFICATION_EVIDENCE_INVALID: the formal "
+                "qualification receipt names a malformed production source "
+                f"entry: {relative!r} -> {digest!r}"
+            )
+        if digest == "unavailable":
+            raise BuildError(
+                "HALT_VTK_QUALIFICATION_SUBJECT_UNBOUND: the formal "
+                f"qualification could not read production source {relative}, "
+                "so the qualified subject is not bound to these bytes."
+            )
+        staged_source = stage / relative
+        if not staged_source.is_file():
+            raise BuildError(
+                "HALT_VTK_QUALIFICATION_SOURCE_MISMATCH: the formally "
+                f"qualified production source {relative} is absent from the "
+                "packaging subject."
+            )
+        current = compute_sha256(staged_source)
+        if current != digest:
+            raise BuildError(
+                "HALT_VTK_QUALIFICATION_SOURCE_MISMATCH: the formally "
+                f"qualified production source {relative} does not match the "
+                f"packaging subject (qualified={digest[:12]}... "
+                f"packaged={current[:12]}...)."
+            )
+
+    return {
+        "stage": VTK_FORMAL_QUALIFICATION_STAGE,
+        "status": "PASS",
+        "command": " ".join(argv),
+        "exit_code": exit_code,
+        "duration_ms": duration_ms,
+        "toolchain_identity": validated["toolchain_identity"],
+        "receipt_path": str(receipt_path),
+        "receipt_sha256": compute_sha256(receipt_path),
+        "scopes": validated["scopes"],
+        "production_source_sha256": validated["production_source_sha256"],
+        "dependency_preparation": dependency_preparation,
+        "source_head": source_head,
+        "source_tree": source_tree,
+    }
+
+
+# =============================================================================
 # Pure helpers (DOGFOOD-testable without Bun / VSCE side-effects)
 # =============================================================================
+
+
+
 
 
 def derive_dogfood_version(source_version: str, short_sha: str) -> str:
@@ -191,6 +849,7 @@ def write_build_provenance(
     source_package_bytes: int,
     bundled_extension_sha256: str,
     source_tree: str,
+    vtk_qualification: Optional[dict] = None,
 ) -> Path:
     """Write the existing build-provenance artifact into the staged extension.
 
@@ -212,6 +871,14 @@ def write_build_provenance(
     unconditional. The writer is only ever reached from the orchestrator
     AFTER ``run_canonical_build`` returned successfully, so the required
     argument is always available there.
+
+    ACT-CLINEMM-VTK-CANONICAL-VSIX-BUILDER-INTEGRATION-01: the provenance also
+    records the FORMAL qualification of the same source subject -- the VTK
+    stage the canonical builder now runs before packaging. The three
+    qualification scopes stay DISTINCT: ``qualificationScopes`` names
+    VTK_SOURCE_QUALIFICATION (established here, from the gate's own receipt),
+    VSIX_ARTIFACT_IDENTITY (bound by the CLI build receipt once the bytes
+    exist) and LIVE_RUNTIME_QUALIFICATION (NEVER claimed by packaging).
     """
     provenance = {
         "schemaVersion": 1,
@@ -230,7 +897,32 @@ def write_build_provenance(
         # the source tree is unconditionally bound, so a qualified artifact
         # can never omit the identity of the tree that was qualified.
         "sourceTree": source_tree,
+        # ACT-CLINEMM-VTK-CANONICAL-VSIX-BUILDER-INTEGRATION-01:
+        # the formal qualification of the SAME source subject.
+        "qualificationScopes": {
+            VTK_SOURCE_QUALIFICATION_SCOPE: (
+                "PASS" if vtk_qualification else "ABSENT"
+            ),
+            VSIX_ARTIFACT_IDENTITY_SCOPE: "BOUND_BY_BUILD_RECEIPT",
+            LIVE_RUNTIME_QUALIFICATION_SCOPE: "NOT_CLAIMED",
+        },
     }
+    if vtk_qualification is not None:
+        provenance["vtkQualification"] = {
+            "stage": vtk_qualification.get("stage"),
+            "status": vtk_qualification.get("status"),
+            "command": vtk_qualification.get("command"),
+            "exitCode": vtk_qualification.get("exit_code"),
+            "durationMs": vtk_qualification.get("duration_ms"),
+            "toolchainIdentity": vtk_qualification.get("toolchain_identity"),
+            "gateReceiptSha256": vtk_qualification.get("receipt_sha256"),
+            "gateReceiptScopes": vtk_qualification.get("scopes"),
+            "productionSourceSha256": vtk_qualification.get(
+                "production_source_sha256"
+            ),
+            "qualifiedSourceHead": vtk_qualification.get("source_head"),
+            "qualifiedSourceTree": vtk_qualification.get("source_tree"),
+        }
     output = stage_apps_vscode / "build-provenance.json"
     output.write_text(json.dumps(provenance, indent=2) + "\n")
     return output
@@ -1818,11 +2510,30 @@ def find_vsce_binary(stage_apps_vscode: Path) -> str:
 # =============================================================================
 
 
+def install_canonical_dependencies(
+    stage: Path,
+    *,
+    run_visible: Optional[Callable[[Sequence[str], Path], None]] = None,
+) -> None:
+    """Dependency preparation (D05): ``bun install --frozen-lockfile``.
+
+    Split out of :func:`run_canonical_build` so the mandatory formal
+    qualification can run AFTER the dependency preparation it genuinely needs
+    (the gate executes the incumbent ``vitest`` production differential from
+    the workspace) and BEFORE the expensive build stages.
+
+    ACT-CLINEMM-VTK-CANONICAL-VSIX-BUILDER-INTEGRATION-01.
+    """
+    runner = run_visible or (lambda argv, cwd: _default_run(argv, cwd, capture=False))
+    runner(["bun", "install", "--frozen-lockfile"], stage)
+
+
 def run_canonical_build(
     stage: Path,
     *,
     run_visible: Optional[Callable[[Sequence[str], Path], None]] = None,
     package_version: Optional[str] = None,
+    dependencies_installed: bool = False,
 ) -> None:
     """Run the repo's canonical build pipeline:
 
@@ -1887,9 +2598,15 @@ def run_canonical_build(
     exactly how the wrong-cwd defect escaped the test suite.
 
     ``run_visible`` is a test seam; the default streams stdout/stderr.
+
+    ``dependencies_installed`` is set by the orchestrator after it ran
+    :func:`install_canonical_dependencies` itself, so the frozen dependency
+    installation is performed exactly once even though the mandatory formal
+    qualification stage now sits between installation and compilation.
     """
     runner = run_visible or (lambda argv, cwd: _default_run(argv, cwd, capture=False))
-    runner(["bun", "install", "--frozen-lockfile"], stage)
+    if not dependencies_installed:
+        install_canonical_dependencies(stage, run_visible=runner)
     runner(["bun", "run", "build:sdk"], stage)
     if package_version is not None:
         # ACT-CLINEMM-DOGFOOD-VERSION-PROVENANCE-CORRECTION01:
@@ -2056,6 +2773,114 @@ def finalize_artifact(staged_vsix: Path, final_path: Path) -> None:
                 pass
         raise BuildError(f"cannot finalize artifact {final_path}: {exc}")
 
+def _unlink_quietly(path: Path) -> None:
+    """Remove ``path`` when it exists; never mask the caller's own failure."""
+    try:
+        os.unlink(path)
+    except OSError:
+        pass
+
+
+def publish_artifact_with_qualification(
+    staged_vsix: Path,
+    final_path: Path,
+    gate_receipt: Path,
+) -> Path:
+    """Publish a finalized artifact TOGETHER with its qualification receipt. D10.
+
+    ACT-CLINEMM-VTK-CANONICAL-VSIX-BUILDER-INTEGRATION-01 (publication
+    consistency). An advertised successful artifact may NEVER exist without the
+    qualification evidence that describes it, so the pair is staged first and
+    published receipt-first:
+
+      1. both files are STAGED as siblings (nothing visible yet). If EITHER
+         staging step fails, nothing is published at all — a pre-existing
+         artifact (``--force``) survives byte-identical and unadvertised;
+      2. the receipt is published (``os.replace``), then the artifact is
+         published. If the artifact publication fails, the receipt published in
+         step 2 is withdrawn so the invariant holds in both directions.
+
+    Returns the durable receipt path next to the artifact.
+    """
+    final_path.parent.mkdir(parents=True, exist_ok=True)
+    receipt_out = final_path.parent / (final_path.name + VTK_RECEIPT_PUBLICATION_SUFFIX)
+    receipt_tmp = receipt_out.with_name(receipt_out.name + ".tmp")
+    artifact_tmp = final_path.with_name(final_path.name + ".tmp")
+    # ACT-CLINEMM-VTK-CANONICAL-VSIX-BUILDER-PREREQUISITE-CLOSURE-01
+    # (publication rollback): a publication failure must CONSERVE the previously
+    # published pair. Withdrawing the receipt on an artifact-replace failure left
+    # the OLD artifact advertised without its OLD receipt — the pair invariant
+    # broken in the opposite direction. The smallest correct seam keeps a
+    # byte-copy of the pre-existing receipt (only when one exists) so rollback
+    # RESTORES it instead of deleting it. This is ordinary exception rollback,
+    # not crash atomicity: a process kill between the two ``os.replace`` calls is
+    # still observable, and is not claimed to be otherwise.
+    previous_receipt = None
+    previous_receipt_backup = receipt_out.with_name(receipt_out.name + ".prev")
+    if receipt_out.exists():
+        try:
+            shutil.copyfile(receipt_out, previous_receipt_backup)
+        except OSError as exc:
+            _unlink_quietly(previous_receipt_backup)
+            raise BuildError(
+                "HALT_VTK_RECEIPT_PUBLICATION_FAILED: the existing qualification "
+                f"receipt {receipt_out.name} could not be conserved before "
+                f"publishing {final_path.name}: {exc}. No artifact is published "
+                "when the previously published pair cannot be restored."
+            ) from exc
+        previous_receipt = previous_receipt_backup
+
+    try:
+        shutil.copyfile(gate_receipt, receipt_tmp)
+    except OSError as exc:
+        _unlink_quietly(receipt_tmp)
+        _unlink_quietly(previous_receipt_backup)
+        raise BuildError(
+            "HALT_VTK_RECEIPT_PUBLICATION_FAILED: the qualification receipt "
+            f"for {final_path.name} could not be published from {gate_receipt}: "
+            f"{exc}. No artifact is published without its matching "
+            "qualification evidence."
+        ) from exc
+    try:
+        shutil.copy2(staged_vsix, artifact_tmp)
+    except OSError as exc:
+        _unlink_quietly(receipt_tmp)
+        _unlink_quietly(artifact_tmp)
+        _unlink_quietly(previous_receipt_backup)
+        raise BuildError(f"cannot stage artifact {staged_vsix}: {exc}") from exc
+
+    try:
+        os.replace(receipt_tmp, receipt_out)
+    except OSError as exc:
+        _unlink_quietly(receipt_tmp)
+        _unlink_quietly(artifact_tmp)
+        _unlink_quietly(previous_receipt_backup)
+        raise BuildError(
+            "HALT_VTK_RECEIPT_PUBLICATION_FAILED: the qualification receipt "
+            f"for {final_path.name} could not be published: {exc}. No artifact "
+            "is published without its matching qualification evidence."
+        ) from exc
+    try:
+        os.replace(artifact_tmp, final_path)
+    except OSError as exc:
+        _unlink_quietly(artifact_tmp)
+        if previous_receipt is not None:
+            # Restore the receipt that was published with the surviving
+            # artifact; the pair stays exactly as it was before this attempt.
+            try:
+                os.replace(previous_receipt, receipt_out)
+            except OSError:
+                _unlink_quietly(previous_receipt)
+        else:
+            # No receipt was published before, so none may survive: nothing
+            # advertised the pre-existing artifact.
+            _unlink_quietly(receipt_out)
+        raise BuildError(f"cannot finalize artifact {final_path}: {exc}") from exc
+    _unlink_quietly(previous_receipt_backup)
+    return receipt_out
+
+
+
 
 def compute_sha256(path: Path) -> str:
     """SHA-256 of a file's content. D10 — the artifact digest printed
@@ -2121,6 +2946,11 @@ def build_dogfood_vsix(
     # Test seams:
     run_cmd: Optional[Callable[[Sequence[str], Path], str]] = None,
     run_visible: Optional[Callable[[Sequence[str], Path], None]] = None,
+    run_vtk: Optional[
+        Callable[[Sequence[str], Path, Mapping[str, str]], int]
+    ] = None,
+    vtk_qualifier: Optional[Callable[..., dict]] = None,
+    which: Optional[Callable[[str], Optional[str]]] = None,
 ) -> dict:
     """Compose D01..D12. Returns the result dict (also printed by the
     CLI). Raises :class:`BuildError` on any invariant violation.
@@ -2215,10 +3045,57 @@ def build_dogfood_vsix(
         # copy in this function diverged from the helper's source of
         # truth. Pinning once, here, also pins the test surface (the
         # helper is the unit-tested boundary).
+        #
+        # ACT-CLINEMM-VTK-CANONICAL-VSIX-BUILDER-PREREQUISITE-CLOSURE-01
+        # (canonical prerequisite order): the COMPLETE canonical source build
+        # runs FIRST, because the mandatory formal qualification genuinely
+        # requires the generated sources and the compiled SDK modules that this
+        # build produces. The previous ordering placed the formal gate between
+        # the frozen dependency installation and this build, i.e. it qualified
+        # a worktree that had neither generated sources nor built SDK modules —
+        # a subject the gate cannot qualify. The prerequisites are supplied
+        # exactly once, by the builder's own canonical helper
+        # (``install_canonical_dependencies`` via ``run_canonical_build``):
+        #
+        #     frozen dependency installation
+        #       -> generated-source preparation + SDK compilation
+        #       -> canonical source-delivery gates (``vscode:prepublish``)
+        #       -> complete canonical formal qualification (below)
+        #       -> packaging
+        #
+        # Nothing is prepared outside this sequence, and no prerequisite is
+        # executed twice.
         run_canonical_build(
             stage,
             run_visible=run_visible,
             package_version=dogfood_version,
+        )
+
+        # ---- MANDATORY VTK FORMAL QUALIFICATION --------------------------
+        # ACT-CLINEMM-VTK-CANONICAL-VSIX-BUILDER-INTEGRATION-01: every
+        # canonical VSIX build is preceded by successful formal qualification
+        # of its EXACT source subject, run through the incumbent canonical
+        # gate in its pinned Nix environment, inside the packaging worktree.
+        # It is mandatory (no flag bypasses it), fail-closed, and publishes
+        # nothing when it does not pass.
+        #
+        # The stage runs after the complete canonical source build above (its
+        # required generated sources and SDK modules then exist) and before any
+        # packaging step (the Elm kernel build, the provenance stamp and
+        # ``vsce package`` all follow it).
+        #
+        # ``vtk_qualifier`` is a TEST seam (like ``run_cmd``/``run_visible``):
+        # the production default is the real stage, and the CLI exposes no
+        # way to replace it.
+        qualifier = vtk_qualifier or run_vtk_formal_qualification
+        vtk_qualification = qualifier(
+            stage,
+            source_head=head,
+            source_tree=source_tree,
+            receipt_path=stage / VTK_QUALIFICATION_RECEIPT_FILENAME,
+            run_vtk=run_vtk,
+            run_cmd=run_cmd,
+            which=which,
         )
 
         # ---- D03 SOURCE_IMMUTABILITY post-build assertions --------------
@@ -2304,6 +3181,7 @@ def build_dogfood_vsix(
             source_package_bytes=source_pkg.stat().st_size,
             bundled_extension_sha256=compute_sha256(compiled_bundle),
             source_tree=source_tree,
+            vtk_qualification=vtk_qualification,
         )
 
         vsce_package(stage_apps, stage_out, run_visible=run_visible)
@@ -2325,9 +3203,19 @@ def build_dogfood_vsix(
         verify_vsix_payload(read_vsix_names(stage_out))
 
         # ---- D10 ARTIFACT_IDENTITY --------------------------------------
-        finalize_artifact(stage_out, final_path)
+        # ACT-CLINEMM-VTK-CANONICAL-VSIX-BUILDER-INTEGRATION-01 (W2): the
+        # artifact and the gate's OWN receipt are published as ONE pair, so no
+        # newly advertised successful artifact can ever lack its matching
+        # qualification evidence. A pre-existing artifact (``--force``) is left
+        # untouched when the pair cannot be published.
+        vtk_receipt_out = publish_artifact_with_qualification(
+            stage_out,
+            final_path,
+            Path(vtk_qualification["receipt_path"]),
+        )
         result = {
             "source_head": head,
+            "source_tree": source_tree,
             "source_version": source_version,
             "dogfood_version": dogfood_version,
             "artifact": str(final_path),
@@ -2340,6 +3228,29 @@ def build_dogfood_vsix(
             # on the exact staged source.
             "source_delivery_gate": "bun run vscode:prepublish",
             "source_qualified": True,
+            # ACT-CLINEMM-VTK-CANONICAL-VSIX-BUILDER-INTEGRATION-01 (W2):
+            # the build receipt records the FORMAL qualification of the same
+            # source subject, and the artifact's own identity separately.
+            "vtk_qualification_status": vtk_qualification["status"],
+            "vtk_qualification_command": vtk_qualification["command"],
+            "vtk_qualification_exit_code": vtk_qualification["exit_code"],
+            "vtk_qualification_duration_ms": vtk_qualification["duration_ms"],
+            "vtk_toolchain_identity": vtk_qualification["toolchain_identity"],
+            "vtk_gate_receipt_path": str(vtk_receipt_out),
+            "vtk_gate_receipt_sha256": vtk_qualification["receipt_sha256"],
+            "vtk_qualification_source_head": vtk_qualification["source_head"],
+            "vtk_qualification_source_tree": vtk_qualification["source_tree"],
+            "vsix_version": dogfood_version,
+            "vsix_path": str(final_path),
+            "vsix_byte_size": final_path.stat().st_size,
+            "vsix_sha256": compute_sha256(final_path),
+            # The three qualification scopes stay DISTINCT. Successful
+            # packaging never establishes live qualification.
+            "qualification_scopes": {
+                VTK_SOURCE_QUALIFICATION_SCOPE: "PASS",
+                VSIX_ARTIFACT_IDENTITY_SCOPE: "BOUND",
+                LIVE_RUNTIME_QUALIFICATION_SCOPE: "NOT_CLAIMED",
+            },
         }
 
         # ACT-CLINEMM-ELMIZE-P1-TOOLCHAIN-RESOLVER01: record the Elm

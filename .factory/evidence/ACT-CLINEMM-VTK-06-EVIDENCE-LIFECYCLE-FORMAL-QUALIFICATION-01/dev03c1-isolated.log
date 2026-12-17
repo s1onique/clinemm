@@ -1,0 +1,63 @@
+(node:12597) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:12620) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-admission.test.ts > DEV-03-C1 W2 — ordinary-work admission after prerequisite invalidation > OBSERVED: an ORDINARY task restored through the production seam is decided by the INCUMBENT ownerless rule
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-admission.test.ts > DEV-03-C1 W2 — ordinary-work admission after prerequisite invalidation > OBSERVED: an ORDINARY task restored through the production seam is decided by the INCUMBENT ownerless rule
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-admission.test.ts > DEV-03-C1 W2 — ordinary-work admission after prerequisite invalidation > STALE: the same selected dependent is DENIED ordinary work once the prerequisite is withdrawn
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-admission.test.ts > DEV-03-C1 W2 — ordinary-work admission after prerequisite invalidation > RECOVERY: the scoped repair route stays available while the prerequisite is stale
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-admission.test.ts (3 tests | 2 failed) 749ms
+     ✓ OBSERVED: an ORDINARY task restored through the production seam is decided by the INCUMBENT ownerless rule 122ms
+     × STALE: the same selected dependent is DENIED ordinary work once the prerequisite is withdrawn 321ms
+     × RECOVERY: the scoped repair route stays available while the prerequisite is stale 306ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-admission.test.ts > DEV-03-C1 W2 — ordinary-work admission after prerequisite invalidation > STALE: the same selected dependent is DENIED ordinary work once the prerequisite is withdrawn
+AssertionError: expected null not to be null
+ ❯ restoreThroughProductionRegistration src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-admission.test.ts:240:23
+    238|   workspaceRoots: [workspace],
+    239|  })
+    240|  expect(restored).not.toBeNull()
+       |                       ^
+    241|  const binding = restored as TaskWorkLedgerSessionBinding
+    242|  openedSessions.add(binding.taskId)
+ ❯ selectedDependentThenRestored src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-admission.test.ts:283:18
+ ❯ src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-admission.test.ts:363:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-admission.test.ts > DEV-03-C1 W2 — ordinary-work admission after prerequisite invalidation > RECOVERY: the scoped repair route stays available while the prerequisite is stale
+AssertionError: expected null not to be null
+ ❯ restoreThroughProductionRegistration src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-admission.test.ts:240:23
+    238|   workspaceRoots: [workspace],
+    239|  })
+    240|  expect(restored).not.toBeNull()
+       |                       ^
+    241|  const binding = restored as TaskWorkLedgerSessionBinding
+    242|  openedSessions.add(binding.taskId)
+ ❯ selectedDependentThenRestored src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-admission.test.ts:283:18
+ ❯ src/sdk/__tests__/task-work-ledger.applicability-authority-closure.dev03c1.w2-admission.test.ts:380:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  20:12:39
+   Duration  3.87s (transform 2.16s, setup 2.64s, import 396ms, tests 749ms, environment 0ms)
+

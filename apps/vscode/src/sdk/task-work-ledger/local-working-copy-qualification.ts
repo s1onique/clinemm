@@ -1263,11 +1263,156 @@ export type TWLLocalQualificationConsumption =
 	| { readonly accepted: false; readonly reason: TWLLocalRefusalReason; readonly detail?: string }
 
 /**
+ * VTK-06 C2 — THE PURE PRE-OBSERVATION GATE of local receipt consumption.
+ *
+ * This is the pure, consequential decision EXTRACTED from the incumbent
+ * `consumeLocalWorkingCopyQualification` body. It receives ONLY facts the host
+ * has already observed (the two capability facts are host WeakSet lookups) and
+ * performs no IO: it decides whether the receipt is refused BEFORE the live
+ * source is observed, with the exact incumbent precedence and the exact detail
+ * payload each branch carries.
+ *
+ * `observe` is NOT an acceptance: it means every pre-observation condition
+ * held, so the caller must perform the live source observation and then ask
+ * `classifyObservedLocalSubject`. The live observation and the capability
+ * checks stay in their original owner.
+ */
+export interface TWLLocalReceiptGateFacts {
+	readonly requiredAssurance: string
+	readonly receiptCapable: boolean
+	readonly receiptScheme: string
+	readonly expectedScheme: string
+	readonly receiptProducerIdentity: string
+	readonly expectedProducerIdentity: string
+	readonly receiptTaskId: string
+	readonly taskId: string
+	readonly receiptSessionId: string
+	readonly sessionId: string
+	readonly receiptWorkspaceRoot: string
+	readonly workspaceRoot: string
+	readonly receiptCheckId: string
+	readonly checkId: string
+	readonly receiptCheckDefinitionDigest: string
+	readonly checkDefinitionDigest: string
+	readonly checkCapable: boolean
+	readonly receiptOutcome: string
+	readonly receiptRefusalReason: string
+	readonly receiptSourcePresent: boolean
+	readonly receiptPostSourcePresent: boolean
+}
+
+/** The exact decision of the pre-observation gate. */
+export type TWLLocalReceiptGateDecision =
+	| { readonly kind: "assurance_downgrade_refused"; readonly detail: string }
+	| { readonly kind: "receipt_capability_unverified" }
+	| { readonly kind: "receipt_scheme_unverified"; readonly detail: string }
+	| { readonly kind: "receipt_producer_unverified"; readonly detail: string }
+	| { readonly kind: "task_mismatch"; readonly detail: string }
+	| { readonly kind: "session_mismatch"; readonly detail: string }
+	| { readonly kind: "workspace_mismatch"; readonly detail: string }
+	| { readonly kind: "check_mismatch"; readonly detail: string }
+	| { readonly kind: "definition_mismatch" }
+	| { readonly kind: "outcome_not_pass"; readonly reason: string; readonly detail: string }
+	| { readonly kind: "stale_source" }
+	| { readonly kind: "observe" }
+
+export function classifyLocalReceiptGate(facts: TWLLocalReceiptGateFacts): TWLLocalReceiptGateDecision {
+	if (facts.requiredAssurance !== "LOCAL_ENGINEERING_CHECK") {
+		return { kind: "assurance_downgrade_refused", detail: facts.requiredAssurance }
+	}
+	if (!facts.receiptCapable) {
+		return { kind: "receipt_capability_unverified" }
+	}
+	if (facts.receiptScheme !== facts.expectedScheme) {
+		return { kind: "receipt_scheme_unverified", detail: facts.receiptScheme }
+	}
+	if (facts.receiptProducerIdentity !== facts.expectedProducerIdentity) {
+		return { kind: "receipt_producer_unverified", detail: facts.receiptProducerIdentity }
+	}
+	if (facts.receiptTaskId !== facts.taskId) {
+		return { kind: "task_mismatch", detail: facts.receiptTaskId }
+	}
+	if (facts.receiptSessionId !== facts.sessionId) {
+		return { kind: "session_mismatch", detail: facts.receiptSessionId }
+	}
+	if (facts.receiptWorkspaceRoot !== facts.workspaceRoot) {
+		return { kind: "workspace_mismatch", detail: facts.receiptWorkspaceRoot }
+	}
+	if (facts.receiptCheckId !== facts.checkId) {
+		return { kind: "check_mismatch", detail: facts.receiptCheckId }
+	}
+	if (facts.receiptCheckDefinitionDigest !== facts.checkDefinitionDigest || !facts.checkCapable) {
+		return { kind: "definition_mismatch" }
+	}
+	if (facts.receiptOutcome !== "pass") {
+		return { kind: "outcome_not_pass", reason: facts.receiptRefusalReason, detail: facts.receiptOutcome }
+	}
+	if (!facts.receiptSourcePresent || !facts.receiptPostSourcePresent) {
+		return { kind: "stale_source" }
+	}
+	return { kind: "observe" }
+}
+
+/**
+ * VTK-06 C2 — THE PURE POST-OBSERVATION GATE of local receipt consumption.
+ *
+ * `sourceAvailable`, the index state, relevant-path readability and the subject
+ * digest identity are the facts the live observation produced. This decision
+ * owns steps 12-16 of the incumbent relation plus the positive acceptance:
+ * `stale_source` carries `current.head` as its detail, and freshness is exact
+ * `subjectDigest` equality (never Git HEAD equality).
+ */
+export interface TWLLocalObservedSubjectFacts {
+	readonly sourceAvailable: boolean
+	readonly unsupportedIndexStatePresent: boolean
+	readonly unsupportedIndexState: string
+	readonly unreadableRelevantPathsPresent: boolean
+	readonly unsupportedRelevantPathsPresent: boolean
+	readonly currentSubjectDigest: string
+	readonly postSourceSubjectDigest: string
+	readonly currentHead: string
+}
+
+/** The exact decision of the post-observation gate. */
+export type TWLLocalObservedSubjectDecision =
+	| { readonly kind: "source_unavailable" }
+	| { readonly kind: "unsupported_index_state"; readonly detail: string }
+	| { readonly kind: "relevant_source_unreadable" }
+	| { readonly kind: "relevant_source_unsupported" }
+	| { readonly kind: "stale_source"; readonly detail: string }
+	| { readonly kind: "accepted" }
+
+export function classifyObservedLocalSubject(facts: TWLLocalObservedSubjectFacts): TWLLocalObservedSubjectDecision {
+	if (!facts.sourceAvailable) {
+		return { kind: "source_unavailable" }
+	}
+	if (facts.unsupportedIndexStatePresent) {
+		return { kind: "unsupported_index_state", detail: facts.unsupportedIndexState }
+	}
+	if (facts.unreadableRelevantPathsPresent) {
+		return { kind: "relevant_source_unreadable" }
+	}
+	if (facts.unsupportedRelevantPathsPresent) {
+		return { kind: "relevant_source_unsupported" }
+	}
+	if (facts.currentSubjectDigest !== facts.postSourceSubjectDigest) {
+		return { kind: "stale_source", detail: facts.currentHead }
+	}
+	return { kind: "accepted" }
+}
+
+/**
  * Consume one local receipt.
  *
  * Every check can only REMOVE authority. The order is load bearing: the
  * assurance ceiling first (no downgrade), then authenticity, then identity,
  * then outcome, then freshness against the LIVE source.
+ *
+ * The DECISION is the extracted pure relation (`classifyLocalReceiptGate` /
+ * `classifyObservedLocalSubject`); this function is the ADAPTER that obtains
+ * the host capability facts, performs the live source observation at its
+ * original boundary and projects the exact decision into the incumbent result
+ * shape.
  *
  * The accepted result is deliberately RUN-SCOPED. It does not write the Elm
  * kernel's qualification requirement, and it grants no authoritative credit:
@@ -1280,76 +1425,161 @@ export function consumeLocalWorkingCopyQualification(
 ): TWLLocalQualificationConsumption {
 	const required = input.requiredAssurance ?? "LOCAL_ENGINEERING_CHECK"
 
-	// NO ASSURANCE DOWNGRADE. A contract that requires isolated
-	// committed-subject execution cannot be satisfied by local evidence, and
-	// this refusal is what keeps the two assurance classes distinguishable.
-	if (required !== "LOCAL_ENGINEERING_CHECK") {
-		return { accepted: false, reason: "assurance_downgrade_refused", detail: required }
+	// NO ASSURANCE DOWNGRADE, AUTHENTICITY, IDENTITY, AUTHORIZED DEFINITION,
+	// OUTCOME AND SOURCE PRESENCE are decided by the pure extracted gate. The
+	// host capability lookups stay here, in their original owner.
+	//
+	// ACT-CLINEMM-VTK-06-C3 — THE FACTS ARE SUPPLIED LAZILY. The gate's own
+	// access order (which is the incumbent ordered-guard order) decides what is
+	// read and when: an assurance refusal or an unauthenticated receipt is
+	// decided BEFORE any receipt field is read, the authorized-check capability
+	// is probed ONLY once the definition-digest identity comparison matched, and
+	// `postSource` is consulted ONLY when `source` is present. Eagerly building
+	// the facts object inverted that suppression; the `get` accessors restore
+	// it without changing the pure kernel or its contract.
+	let resolvedReceipt: TWLLocalQualificationReceipt | null = null
+	const receiptOf = (): TWLLocalQualificationReceipt => {
+		resolvedReceipt ??= input.receipt
+		return resolvedReceipt
 	}
-
-	const receipt = input.receipt
-
-	// AUTHENTICITY: object identity, not receipt shape. A fabricated,
-	// hand-built or restored look-alike carries no capability.
-	if (!hasLocalQualificationCapability(receipt)) {
+	const gate = classifyLocalReceiptGate({
+		get requiredAssurance() {
+			return required
+		},
+		get receiptCapable() {
+			return hasLocalQualificationCapability(receiptOf())
+		},
+		get receiptScheme() {
+			return receiptOf().scheme
+		},
+		expectedScheme: TWL_LOCAL_QUALIFICATION_SCHEME,
+		get receiptProducerIdentity() {
+			return receiptOf().producerIdentity
+		},
+		expectedProducerIdentity: TWL_LOCAL_QUALIFICATION_PRODUCER_IDENTITY,
+		get receiptTaskId() {
+			return receiptOf().taskId
+		},
+		taskId: input.taskId,
+		get receiptSessionId() {
+			return receiptOf().sessionId
+		},
+		sessionId: input.sessionId,
+		get receiptWorkspaceRoot() {
+			return receiptOf().workspaceRoot
+		},
+		workspaceRoot: input.workspaceRoot,
+		get receiptCheckId() {
+			return receiptOf().checkId
+		},
+		get checkId() {
+			return input.check.checkId
+		},
+		get receiptCheckDefinitionDigest() {
+			return receiptOf().checkDefinitionDigest
+		},
+		get checkDefinitionDigest() {
+			return input.check.definitionDigest
+		},
+		get checkCapable() {
+			return hasAuthorizedLocalCheckCapability(input.check)
+		},
+		get receiptOutcome() {
+			return receiptOf().outcome
+		},
+		get receiptRefusalReason() {
+			return receiptOf().refusalReason ?? "outcome_not_pass"
+		},
+		get receiptSourcePresent() {
+			return receiptOf().source !== null
+		},
+		get receiptPostSourcePresent() {
+			return receiptOf().postSource !== null
+		},
+	})
+	if (gate.kind === "assurance_downgrade_refused") {
+		return { accepted: false, reason: "assurance_downgrade_refused", detail: gate.detail }
+	}
+	if (gate.kind === "receipt_capability_unverified") {
 		return { accepted: false, reason: "receipt_unverified" }
 	}
-	if (receipt.scheme !== TWL_LOCAL_QUALIFICATION_SCHEME) {
-		return { accepted: false, reason: "receipt_unverified", detail: receipt.scheme }
+	if (gate.kind === "receipt_scheme_unverified") {
+		return { accepted: false, reason: "receipt_unverified", detail: gate.detail }
 	}
-	if (receipt.producerIdentity !== TWL_LOCAL_QUALIFICATION_PRODUCER_IDENTITY) {
-		return { accepted: false, reason: "receipt_unverified", detail: receipt.producerIdentity }
+	if (gate.kind === "receipt_producer_unverified") {
+		return { accepted: false, reason: "receipt_unverified", detail: gate.detail }
 	}
-
-	if (receipt.taskId !== input.taskId) {
-		return { accepted: false, reason: "task_mismatch", detail: receipt.taskId }
+	if (gate.kind === "task_mismatch") {
+		return { accepted: false, reason: "task_mismatch", detail: gate.detail }
 	}
-	if (receipt.sessionId !== input.sessionId) {
-		return { accepted: false, reason: "session_mismatch", detail: receipt.sessionId }
+	if (gate.kind === "session_mismatch") {
+		return { accepted: false, reason: "session_mismatch", detail: gate.detail }
 	}
-	if (receipt.workspaceRoot !== input.workspaceRoot) {
-		return { accepted: false, reason: "workspace_mismatch", detail: receipt.workspaceRoot }
+	if (gate.kind === "workspace_mismatch") {
+		return { accepted: false, reason: "workspace_mismatch", detail: gate.detail }
 	}
-	if (receipt.checkId !== input.check.checkId) {
-		return { accepted: false, reason: "check_mismatch", detail: receipt.checkId }
+	if (gate.kind === "check_mismatch") {
+		return { accepted: false, reason: "check_mismatch", detail: gate.detail }
 	}
-	// THE AUTHORIZED DEFINITION must be the one that actually ran. A check that
-	// merely shares an id is a different check once its argv or deadline moves.
-	if (receipt.checkDefinitionDigest !== input.check.definitionDigest || !hasAuthorizedLocalCheckCapability(input.check)) {
+	if (gate.kind === "definition_mismatch") {
 		return { accepted: false, reason: "definition_mismatch" }
 	}
-
-	if (receipt.outcome !== "pass") {
-		return {
-			accepted: false,
-			reason: receipt.refusalReason ?? "outcome_not_pass",
-			detail: receipt.outcome,
-		}
+	if (gate.kind === "outcome_not_pass") {
+		return { accepted: false, reason: gate.reason as TWLLocalRefusalReason, detail: gate.detail }
 	}
-	if (receipt.source === null || receipt.postSource === null) {
+	if (gate.kind === "stale_source") {
 		return { accepted: false, reason: "stale_source" }
 	}
 
 	// FRESHNESS: the subject under qualification NOW must be the subject the
-	// pass applied to. A later edit or commit invalidates the evidence.
+	// pass applied to. A later edit or commit invalidates the evidence. This is
+	// the ONLY live observation in the consumption path, and it happens only
+	// after every pre-observation condition held.
 	const current = observeLocalSourceSubject(input.workspaceRoot, input.check.relevantPaths)
-	if (current === null) {
+	// The observed facts are ALSO supplied lazily, so the post-observation gate's
+	// own order is the incumbent one: `current.head` is read only on a digest
+	// mismatch, and no field of a null observation is dereferenced.
+	const observed = classifyObservedLocalSubject({
+		get sourceAvailable() {
+			return current !== null
+		},
+		get unsupportedIndexStatePresent() {
+			return current !== null && current.unsupportedIndexState !== null
+		},
+		get unsupportedIndexState() {
+			return current !== null ? (current.unsupportedIndexState ?? "") : ""
+		},
+		get unreadableRelevantPathsPresent() {
+			return current !== null && current.unreadableRelevantPaths.length > 0
+		},
+		get unsupportedRelevantPathsPresent() {
+			return current !== null && current.unsupportedRelevantPaths.length > 0
+		},
+		get currentSubjectDigest() {
+			return current !== null ? current.subjectDigest : ""
+		},
+		get postSourceSubjectDigest() {
+			const postSource = receiptOf().postSource
+			return postSource !== null ? postSource.subjectDigest : ""
+		},
+		get currentHead() {
+			return current !== null ? current.head : ""
+		},
+	})
+	if (observed.kind === "source_unavailable") {
 		return { accepted: false, reason: "source_unavailable" }
 	}
-	// The LIVE subject must still be qualifiable: an index that can hide
-	// modifications, or an unreadable relevant input, refuses the receipt even
-	// though the pass itself was produced earlier.
-	if (current.unsupportedIndexState !== null) {
-		return { accepted: false, reason: "unsupported_index_state", detail: current.unsupportedIndexState }
+	if (observed.kind === "unsupported_index_state") {
+		return { accepted: false, reason: "unsupported_index_state", detail: observed.detail }
 	}
-	if (current.unreadableRelevantPaths.length > 0) {
+	if (observed.kind === "relevant_source_unreadable") {
 		return { accepted: false, reason: "relevant_source_unreadable" }
 	}
-	if (current.unsupportedRelevantPaths.length > 0) {
+	if (observed.kind === "relevant_source_unsupported") {
 		return { accepted: false, reason: "relevant_source_unsupported" }
 	}
-	if (current.subjectDigest !== receipt.postSource.subjectDigest) {
-		return { accepted: false, reason: "stale_source", detail: current.head }
+	if (observed.kind === "stale_source") {
+		return { accepted: false, reason: "stale_source", detail: observed.detail }
 	}
 
 	return { accepted: true, scope: "LOCAL_ENGINEERING_CHECK", qualificationStatus: "satisfied" }

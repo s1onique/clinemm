@@ -1,0 +1,23 @@
+(node:95393) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+stderr | src/sdk/__tests__/task-work-ledger.evidence-invalidation03.dev03.w1-red.test.ts > DEV-03 W1 / RED-1 — a historical settlement must not authorize progression on a moved subject > RED-1/AC-02,AC-03: implementation B invalidates the current qualification and dependent selection is refused
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.evidence-invalidation03.dev03.w1-red.test.ts > DEV-03 W1 / RED-2 — a pass must be measured against the AUTHORIZED oracle, not the newest one > RED-2/AC-08,AC-09: rewriting the oracle to an unconditional success cannot requalify
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.evidence-invalidation03.dev03.w1-red.test.ts (2 tests) 1496ms
+     ✓ RED-1/AC-02,AC-03: implementation B invalidates the current qualification and dependent selection is refused  890ms
+     ✓ RED-2/AC-08,AC-09: rewriting the oracle to an unconditional success cannot requalify  604ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  20:11:28
+   Duration  3.98s (transform 1.61s, setup 2.13s, import 304ms, tests 1.50s, environment 0ms)
+

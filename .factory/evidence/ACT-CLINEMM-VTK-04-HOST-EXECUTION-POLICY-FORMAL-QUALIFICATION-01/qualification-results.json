@@ -1,0 +1,1126 @@
+{
+  "act_id": "ACT-CLINEMM-VTK-04-HOST-EXECUTION-POLICY-FORMAL-QUALIFICATION-01",
+  "terminal_disposition": "D2_VTK04_HOST_POLICY_CORE_V3_COMPOSITION_PARTIAL",
+  "reuse_disposition": "REUSE_WITH_BOUNDED_ADAPTATION",
+  "entry_head": "591df59d5e17e00ce034ef3b6feb6f2d0c3300e3",
+  "subject_head": "07d99995dc2342dfce06ccfcd996daa914c7dbb8",
+  "subject_tree": "e0fdd1ee0a03443f3ff24f534bf7d978885e0b80",
+  "kernel": "editor-auto-approval",
+  "receipts_run1": [
+    {
+      "scope": "BASE_PROOF_QUALIFICATION",
+      "verdict": "PASS"
+    },
+    {
+      "scope": "EXECUTABLE_QUALIFICATION",
+      "verdict": "PASS"
+    },
+    {
+      "scope": "ADVERSARIAL_QUALIFICATION",
+      "verdict": "PASS"
+    },
+    {
+      "scope": "FINAL_COMPOSED_QUALIFICATION",
+      "verdict": "PASS"
+    }
+  ],
+  "receipts_run2": [
+    {
+      "scope": "BASE_PROOF_QUALIFICATION",
+      "verdict": "PASS"
+    },
+    {
+      "scope": "EXECUTABLE_QUALIFICATION",
+      "verdict": "PASS"
+    },
+    {
+      "scope": "ADVERSARIAL_QUALIFICATION",
+      "verdict": "PASS"
+    },
+    {
+      "scope": "FINAL_COMPOSED_QUALIFICATION",
+      "verdict": "PASS"
+    }
+  ],
+  "run1": [
+    {
+      "scope": "BASE_PROOF_QUALIFICATION",
+      "verdict": "PASS",
+      "act_id": "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE+ACT-CLINEMM-VTK-04-HOST-EXECUTION-POLICY-FORMAL-QUALIFICATION-01",
+      "production_source": "apps/vscode/src/sdk/editor-auto-approval-policy.ts,apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts",
+      "production_source_sha256": "979cc8ae22cd292c740b5fdc2306c649125471a33ee1ec6f2fb3fb878e7689f6",
+      "production_sources": {
+        "apps/vscode/src/sdk/editor-auto-approval-policy.ts": "fc11e73126684f26bdc846d65b017beb0b8bb0b9c6b2b6562f975515c95d810d",
+        "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts": "320bfed14a4ac6d05db13a8074807c4f8225d6fb866d5e28e6d4780a071f01b2"
+      },
+      "generated_by": "tools/formal-verification/gate/vtk-qualify.ts",
+      "dafny": "4.11.0",
+      "z3_path": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
+      "node": "v22.22.3",
+      "bun": "1.4.4",
+      "lemmascript": "0.6.21",
+      "lockfile_sha256": "2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e",
+      "kernels": {
+        "vtk02.renewal-budget": {
+          "overlay_sha256": "dccabd06b8b09d54e8df8f7e0f6b235bd31f80aaf4d105b621dbd3c92371a5c0",
+          "formal_model_sha256": "3f1a9271ed8f7a9c2b4e9914c6290cd43401c07bb187578c92cc99bc7f9f8daa",
+          "frozen_contract": "tools/formal-verification/verification/contracts/vtk02.contracts.frozen.txt",
+          "frozen_contract_sha256": "76780be3e4288f3e4f9d8f7b3d58361649925d090a631bf040a8edc7ff38ffe5",
+          "verified_declarations": 1,
+          "verification_errors": 0,
+          "verification_timeouts": 0,
+          "per_declaration": [
+            {
+              "symbol": "renewalBudget",
+              "lemma": "renewalBudget_ensures",
+              "verified": 1
+            }
+          ]
+        },
+        "vtk03.renewal-decision-core": {
+          "overlay_sha256": "33ed9a1839d81c109a5e0be53677576a217204ce5a968366491cc93367429c1a",
+          "formal_model_sha256": "dddc5ac0f7b4bd75ccec76f5c2f4d893756981deb1e131c33d7b61a36d05924b",
+          "frozen_contract": "tools/formal-verification/verification/contracts/vtk03.contracts.frozen.txt",
+          "frozen_contract_sha256": "ca69165458070c360ced9343ef2737b558743432fc4c78e0b5b031e54438d007",
+          "verified_declarations": 2,
+          "verification_errors": 0,
+          "verification_timeouts": 0,
+          "per_declaration": [
+            {
+              "symbol": "classifyRenewalProgressCore",
+              "lemma": "classifyRenewalProgressCore_ensures",
+              "verified": 1
+            },
+            {
+              "symbol": "decideRenewalCore",
+              "lemma": "decideRenewalCore_ensures",
+              "verified": 1
+            }
+          ]
+        },
+        "vtk04.editor-auto-approval": {
+          "overlay_sha256": "eeaeb5441a6078cd00f9bdbe7268b8c254aaff81d560028ae0f2d5fde2135490",
+          "formal_model_sha256": "f000313fad91103ad5cb9a91c68d9c484bf044b49c1fbb699a96d346edcd8790",
+          "frozen_contract": "tools/formal-verification/verification/contracts/vtk04.contracts.frozen.txt",
+          "frozen_contract_sha256": "c92650f86f195b5911a9a4dc991f421b34a45054e24f5b52047c1558815d552b",
+          "verified_declarations": 2,
+          "verification_errors": 0,
+          "verification_timeouts": 0,
+          "per_declaration": [
+            {
+              "symbol": "evaluateEditAutoApproval",
+              "lemma": "evaluateEditAutoApproval_ensures",
+              "verified": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "scope": "EXECUTABLE_QUALIFICATION",
+      "verdict": "PASS",
+      "act_id": "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE+ACT-CLINEMM-VTK-04-HOST-EXECUTION-POLICY-FORMAL-QUALIFICATION-01",
+      "production_source": "apps/vscode/src/sdk/editor-auto-approval-policy.ts,apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts",
+      "production_source_sha256": "979cc8ae22cd292c740b5fdc2306c649125471a33ee1ec6f2fb3fb878e7689f6",
+      "production_sources": {
+        "apps/vscode/src/sdk/editor-auto-approval-policy.ts": "fc11e73126684f26bdc846d65b017beb0b8bb0b9c6b2b6562f975515c95d810d",
+        "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts": "320bfed14a4ac6d05db13a8074807c4f8225d6fb866d5e28e6d4780a071f01b2"
+      },
+      "generated_by": "tools/formal-verification/gate/vtk-qualify.ts",
+      "dafny": "4.11.0",
+      "z3_path": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
+      "node": "v22.22.3",
+      "bun": "1.4.4",
+      "lemmascript": "0.6.21",
+      "lockfile_sha256": "2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e",
+      "executables": {
+        "differential:vtk02.renewal-budget": {
+          "sections": [
+            {
+              "section": null,
+              "cases": 504,
+              "keys": 504,
+              "sha": "2b40cbc275ff448a1992caf746da806e8002106229f3925afa940828fde4036a"
+            }
+          ],
+          "identities": {
+            "(flat):expected": "e6354da03b9bb07e529eeed0022101dcf03f3eceb1bfe24187dc64347603cc18",
+            "(flat):model": "e6354da03b9bb07e529eeed0022101dcf03f3eceb1bfe24187dc64347603cc18",
+            "(flat):production": "e6354da03b9bb07e529eeed0022101dcf03f3eceb1bfe24187dc64347603cc18"
+          },
+          "compiledInputSha": "3f1a9271ed8f7a9c2b4e9914c6290cd43401c07bb187578c92cc99bc7f9f8daa",
+          "compiledArtifactSha": "e17479dd22e7ec2ce2ebd086993278e39e753fed0765310e3e72e7bed0f770f4"
+        },
+        "differential:vtk03.renewal-decision-core": {
+          "sections": [
+            {
+              "section": "#CLASSIFY",
+              "cases": 32,
+              "keys": 32,
+              "sha": "393aa2bcd20e6c160def75e09f4a5deb7c86a7b77d74e8fd56ebfc601ec1e4c4"
+            },
+            {
+              "section": "#DECISION",
+              "cases": 40,
+              "keys": 40,
+              "sha": "90f12252a9d8becb80ce988a2ef318771d76b62efca1ef01ab2397a829a4b955"
+            },
+            {
+              "section": "#COMPOSE",
+              "cases": 256,
+              "keys": 256,
+              "sha": "84a5e3b02f94643f234bc3718294ac897685d3a3f6f6dfeb6a6761c7aaaf9805"
+            }
+          ],
+          "identities": {
+            "#CLASSIFY:expected": "7e5f9c4d8644bc6120e825c68ff516e7c4beef28671566fa7999b397dc6b835d",
+            "#CLASSIFY:model": "7e5f9c4d8644bc6120e825c68ff516e7c4beef28671566fa7999b397dc6b835d",
+            "#CLASSIFY:production": "7e5f9c4d8644bc6120e825c68ff516e7c4beef28671566fa7999b397dc6b835d",
+            "#DECISION:expected": "67657e4e5c1687908bd4874aea9739309b6b026b5f4d3efbf163384362899ae2",
+            "#DECISION:model": "67657e4e5c1687908bd4874aea9739309b6b026b5f4d3efbf163384362899ae2",
+            "#DECISION:production": "67657e4e5c1687908bd4874aea9739309b6b026b5f4d3efbf163384362899ae2",
+            "#COMPOSE:expected": "98b877199886086bfde131a346652f3d5dc13ebb4da21eaa01d623d82161884f",
+            "#COMPOSE:model": "98b877199886086bfde131a346652f3d5dc13ebb4da21eaa01d623d82161884f",
+            "#COMPOSE:production": "98b877199886086bfde131a346652f3d5dc13ebb4da21eaa01d623d82161884f"
+          },
+          "compiledInputSha": "dddc5ac0f7b4bd75ccec76f5c2f4d893756981deb1e131c33d7b61a36d05924b",
+          "compiledArtifactSha": "c701cc9c6846db18b68d944b044f4be77178a31f85cb14127098737d14278dc5"
+        },
+        "differential:vtk04.editor-auto-approval": {
+          "sections": [
+            {
+              "section": null,
+              "cases": 12,
+              "keys": 12,
+              "sha": "fbfe1c2d8621a1422f370414f93306d564212c9591b96181112560cda44bb50b"
+            }
+          ],
+          "identities": {
+            "(flat):expected": "b7ab1490a43483435ee0673318d25d735668900a2777182de67ad849b8d5368c",
+            "(flat):model": "b7ab1490a43483435ee0673318d25d735668900a2777182de67ad849b8d5368c",
+            "(flat):production": "b7ab1490a43483435ee0673318d25d735668900a2777182de67ad849b8d5368c"
+          },
+          "compiledInputSha": "f000313fad91103ad5cb9a91c68d9c484bf044b49c1fbb699a96d346edcd8790",
+          "compiledArtifactSha": "417dc5bb45e28e54d445ba0b7e3b239810afaa4925e09750adf8a0ecb1dcb2af"
+        },
+        "domain_rejections": 7,
+        "conservation": "CONSERVATION cases=9000 classifications=9000 mismatches=0",
+        "normalization_campaign": "NORMALIZATION_CAMPAIGN mutants=3 rejected=3 not_rejected=0"
+      }
+    },
+    {
+      "scope": "ADVERSARIAL_QUALIFICATION",
+      "verdict": "PASS",
+      "act_id": "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE+ACT-CLINEMM-VTK-04-HOST-EXECUTION-POLICY-FORMAL-QUALIFICATION-01",
+      "production_source": "apps/vscode/src/sdk/editor-auto-approval-policy.ts,apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts",
+      "production_source_sha256": "979cc8ae22cd292c740b5fdc2306c649125471a33ee1ec6f2fb3fb878e7689f6",
+      "production_sources": {
+        "apps/vscode/src/sdk/editor-auto-approval-policy.ts": "fc11e73126684f26bdc846d65b017beb0b8bb0b9c6b2b6562f975515c95d810d",
+        "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts": "320bfed14a4ac6d05db13a8074807c4f8225d6fb866d5e28e6d4780a071f01b2"
+      },
+      "generated_by": "tools/formal-verification/gate/vtk-qualify.ts",
+      "dafny": "4.11.0",
+      "z3_path": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
+      "node": "v22.22.3",
+      "bun": "1.4.4",
+      "lemmascript": "0.6.21",
+      "lockfile_sha256": "2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e",
+      "semantic_mutations": [
+        {
+          "id": "B-CTRL-OVERALLOC-V1",
+          "disposition": "EXPECTED_ACCEPTANCE_OBSERVED",
+          "detail": "1 verified, 0 errors",
+          "expectation": "ACCEPT",
+          "protectedProperty": "RB01 control (v1 lower-bound contract)"
+        },
+        {
+          "id": "B01-CLAMP-REMOVED",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "4 relevant failure(s) in 'renewalBudget_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "RB02 non-negativity clamp"
+        },
+        {
+          "id": "B02-MULTIPLIER-REMOVED",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "2 relevant failure(s) in 'renewalBudget_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "RB01 receipt-credit multiplier"
+        },
+        {
+          "id": "B03-OVERALLOC-V2",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "2 relevant failure(s) in 'renewalBudget_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "RB01 exact budget"
+        },
+        {
+          "id": "M01-BLOCKER-OVERRIDES-OWNED-WAIT",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "2 relevant failure(s) in 'classifyRenewalProgressCore_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "RC01/RC02 precedence"
+        },
+        {
+          "id": "M02-CREDITS-OVERRIDE-UNKNOWN",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "2 relevant failure(s) in 'classifyRenewalProgressCore_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "RC03 unknown coverage"
+        },
+        {
+          "id": "M03-NONFINITE-RECORDED",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "2 relevant failure(s) in 'classifyRenewalProgressCore_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "RC03/RC04 non-finite credits"
+        },
+        {
+          "id": "M04-DISABLED-NOT-FIRST",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "2 relevant failure(s) in 'decideRenewalCore_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "RD01 disabled precedence"
+        },
+        {
+          "id": "M05-OWNED-WAIT-EXHAUSTED",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "2 relevant failure(s) in 'decideRenewalCore_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "RD02 owned-wait preservation"
+        },
+        {
+          "id": "M06-UNKNOWN-EXHAUSTED",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "2 relevant failure(s) in 'decideRenewalCore_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "RD04 unknown-observation preservation"
+        },
+        {
+          "id": "M07-RECORDED-BYPASSES-EXHAUSTION",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "2 relevant failure(s) in 'decideRenewalCore_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "RD05/RD06 exhaustion precedence"
+        },
+        {
+          "id": "M08-GRACE-BECOMES-RECOVERY",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "2 relevant failure(s) in 'decideRenewalCore_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "RD07 grace boundary"
+        },
+        {
+          "id": "M09-WRONG-REASON",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "2 relevant failure(s) in 'decideRenewalCore_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "RD10 exact reason"
+        },
+        {
+          "id": "M10-WRONG-CLASSIFICATION",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "2 relevant failure(s) in 'decideRenewalCore_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "RD09 classification conservation"
+        },
+        {
+          "id": "E01-UNAVAILABLE-NOT-FAIL-CLOSED",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "2 relevant failure(s) in 'evaluateEditAutoApproval_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "HP04 unavailable evidence must not authorize (fail closed)"
+        },
+        {
+          "id": "E02-EDIT-TOGGLE-IGNORED",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "2 relevant failure(s) in 'evaluateEditAutoApproval_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "HP01 disabled-policy precedence (editFiles toggle)"
+        },
+        {
+          "id": "E03-EXTERNAL-AUTHORITY-INVERTED",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "2 relevant failure(s) in 'evaluateEditAutoApproval_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "HP05 approval authority must not exceed its scope"
+        },
+        {
+          "id": "E04-WRONG-DENIAL-REASON",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "2 relevant failure(s) in 'evaluateEditAutoApproval_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "HP08 exact reason payload conservation"
+        }
+      ],
+      "integrity_challenges": [
+        {
+          "id": "ZERO_VERIFICATION",
+          "boundary": "VERIFICATION_COVERAGE",
+          "rejected": true,
+          "detail": "ZERO_VERIFIED_OR_UNRECOGNIZED: exit 0 with 0 verified declarations \u2014 a zero-verification response is not evidence"
+        },
+        {
+          "id": "OMITTED_TARGET_DECLARATION",
+          "boundary": "VERIFICATION_COVERAGE",
+          "rejected": true,
+          "detail": "proof declaration 'decideRenewalCore_ensures' absent from the model"
+        },
+        {
+          "id": "SAME_CARDINALITY_WEAKENING",
+          "boundary": "CONTRACT_INTEGRITY",
+          "rejected": true,
+          "detail": "FROZEN CONTRACT WEAKENED OR ALTERED for 'classifyRenewalProgressCore': first diverging clause is //@ ensures facts.ownedWait === facts.ownedWait"
+        },
+        {
+          "id": "UNJUSTIFIED_PRECONDITION",
+          "boundary": "CONTRACT_INTEGRITY",
+          "rejected": true,
+          "detail": "unjustified precondition: 'decideRenewalCore' carries 1 //@ requires clause(s)"
+        },
+        {
+          "id": "CONTRADICTORY_PRECONDITION",
+          "boundary": "CONTRACT_INTEGRITY",
+          "rejected": true,
+          "detail": "unjustified precondition: 'decideRenewalCore' carries 1 //@ requires clause(s)"
+        },
+        {
+          "id": "INJECTED_ASSUMPTION",
+          "boundary": "PROOF_INTEGRITY",
+          "rejected": true,
+          "detail": "dafny audit reported 1 unapproved finding(s): 1 finding(s)"
+        },
+        {
+          "id": "MODIFIED_GENERATED_BODY",
+          "boundary": "GENERATED_CODE_INTEGRITY",
+          "rejected": true,
+          "detail": "GENERATED IMPLEMENTATION ALTERED for 'decideRenewalCore': a decision was replaced by a constant"
+        },
+        {
+          "id": "STALE_MODEL",
+          "boundary": "SOURCE_BINDING",
+          "rejected": true,
+          "detail": "EXECUTABLE SPAN NOT CONSERVED for 'classifyRenewalProgressCore': overlay body differs from the production declaration"
+        },
+        {
+          "id": "PANEL_SOURCE_SUBSTITUTION",
+          "boundary": "SOURCE_BINDING",
+          "rejected": true,
+          "detail": "overlay carries undeclared executable declaration(s): injectedHelper \u2014 a parallel implementation is not authorized"
+        },
+        {
+          "id": "MISSING_MANDATORY_MUTANT",
+          "boundary": "CAMPAIGN_COMPLETENESS",
+          "rejected": true,
+          "detail": "MISSING CASE IDENTITIES: B-CTRL-OVERALLOC-V1, B01-CLAMP-REMOVED, B02-MULTIPLIER-REMOVED, B03-OVERALLOC-V2, M01-BLOCKER-OVERRIDES-OWNED-WAIT, M02-CREDITS-OVERRIDE-UNKNOWN, M03-NONFINITE-RECORDED, M04-DISABLED-NOT-FIRST, M05-OWNED-WAIT-EXHAUSTED, M06-UNKNOWN-EXHAUSTED, M07-RECORDED-BYPASSES-EXHAUSTION, M08-GRACE-BECOMES-RECOVERY, M09-WRONG-REASON, M10-WRONG-CLASSIFICATION, E01-UNAVAILABLE-NOT-FAIL-CLOSED, E02-EDIT-TOGGLE-IGNORED, E03-EXTERNAL-AUTHORITY-INVERTED, E04-WRONG-DENIAL-REASON"
+        },
+        {
+          "id": "INVALID_NUMERIC_DOMAIN_FIXTURE",
+          "boundary": "SEMANTIC_DOMAIN",
+          "rejected": true,
+          "detail": "INVALID_FIXTURE_ACCEPTED: the domain guard rejected 0 fixture(s) but ACCEPTED the intended invalid fixture(s) [1,1,1.5 | 1,1,9007199254740991 | 1,0,Infinity | NaN,1,0 | 1,1,-Infinity | 1.9,1,0 | 9007199254740991,2,1]"
+        }
+      ],
+      "semantic_expected": 18,
+      "semantic_executed": 18,
+      "integrity_expected": 11,
+      "integrity_executed": 11,
+      "required_mutations_not_executed": 0,
+      "wrong_rejection_boundaries": 0
+    },
+    {
+      "scope": "FINAL_COMPOSED_QUALIFICATION",
+      "verdict": "PASS",
+      "act_id": "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE+ACT-CLINEMM-VTK-04-HOST-EXECUTION-POLICY-FORMAL-QUALIFICATION-01",
+      "production_source": "apps/vscode/src/sdk/editor-auto-approval-policy.ts,apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts",
+      "production_source_sha256": "979cc8ae22cd292c740b5fdc2306c649125471a33ee1ec6f2fb3fb878e7689f6",
+      "production_sources": {
+        "apps/vscode/src/sdk/editor-auto-approval-policy.ts": "fc11e73126684f26bdc846d65b017beb0b8bb0b9c6b2b6562f975515c95d810d",
+        "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts": "320bfed14a4ac6d05db13a8074807c4f8225d6fb866d5e28e6d4780a071f01b2"
+      },
+      "generated_by": "tools/formal-verification/gate/vtk-qualify.ts",
+      "dafny": "4.11.0",
+      "z3_path": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
+      "node": "v22.22.3",
+      "bun": "1.4.4",
+      "lemmascript": "0.6.21",
+      "lockfile_sha256": "2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e",
+      "kernels": {
+        "vtk02.renewal-budget": {
+          "overlay_sha256": "dccabd06b8b09d54e8df8f7e0f6b235bd31f80aaf4d105b621dbd3c92371a5c0",
+          "formal_model_sha256": "3f1a9271ed8f7a9c2b4e9914c6290cd43401c07bb187578c92cc99bc7f9f8daa",
+          "frozen_contract": "tools/formal-verification/verification/contracts/vtk02.contracts.frozen.txt",
+          "frozen_contract_sha256": "76780be3e4288f3e4f9d8f7b3d58361649925d090a631bf040a8edc7ff38ffe5",
+          "verified_declarations": 1,
+          "verification_errors": 0,
+          "verification_timeouts": 0,
+          "per_declaration": [
+            {
+              "symbol": "renewalBudget",
+              "lemma": "renewalBudget_ensures",
+              "verified": 1
+            }
+          ]
+        },
+        "vtk03.renewal-decision-core": {
+          "overlay_sha256": "33ed9a1839d81c109a5e0be53677576a217204ce5a968366491cc93367429c1a",
+          "formal_model_sha256": "dddc5ac0f7b4bd75ccec76f5c2f4d893756981deb1e131c33d7b61a36d05924b",
+          "frozen_contract": "tools/formal-verification/verification/contracts/vtk03.contracts.frozen.txt",
+          "frozen_contract_sha256": "ca69165458070c360ced9343ef2737b558743432fc4c78e0b5b031e54438d007",
+          "verified_declarations": 2,
+          "verification_errors": 0,
+          "verification_timeouts": 0,
+          "per_declaration": [
+            {
+              "symbol": "classifyRenewalProgressCore",
+              "lemma": "classifyRenewalProgressCore_ensures",
+              "verified": 1
+            },
+            {
+              "symbol": "decideRenewalCore",
+              "lemma": "decideRenewalCore_ensures",
+              "verified": 1
+            }
+          ]
+        },
+        "vtk04.editor-auto-approval": {
+          "overlay_sha256": "eeaeb5441a6078cd00f9bdbe7268b8c254aaff81d560028ae0f2d5fde2135490",
+          "formal_model_sha256": "f000313fad91103ad5cb9a91c68d9c484bf044b49c1fbb699a96d346edcd8790",
+          "frozen_contract": "tools/formal-verification/verification/contracts/vtk04.contracts.frozen.txt",
+          "frozen_contract_sha256": "c92650f86f195b5911a9a4dc991f421b34a45054e24f5b52047c1558815d552b",
+          "verified_declarations": 2,
+          "verification_errors": 0,
+          "verification_timeouts": 0,
+          "per_declaration": [
+            {
+              "symbol": "evaluateEditAutoApproval",
+              "lemma": "evaluateEditAutoApproval_ensures",
+              "verified": 2
+            }
+          ]
+        }
+      },
+      "executables": {
+        "differential:vtk02.renewal-budget": {
+          "sections": [
+            {
+              "section": null,
+              "cases": 504,
+              "keys": 504,
+              "sha": "2b40cbc275ff448a1992caf746da806e8002106229f3925afa940828fde4036a"
+            }
+          ],
+          "identities": {
+            "(flat):expected": "e6354da03b9bb07e529eeed0022101dcf03f3eceb1bfe24187dc64347603cc18",
+            "(flat):model": "e6354da03b9bb07e529eeed0022101dcf03f3eceb1bfe24187dc64347603cc18",
+            "(flat):production": "e6354da03b9bb07e529eeed0022101dcf03f3eceb1bfe24187dc64347603cc18"
+          },
+          "compiledInputSha": "3f1a9271ed8f7a9c2b4e9914c6290cd43401c07bb187578c92cc99bc7f9f8daa",
+          "compiledArtifactSha": "e17479dd22e7ec2ce2ebd086993278e39e753fed0765310e3e72e7bed0f770f4"
+        },
+        "differential:vtk03.renewal-decision-core": {
+          "sections": [
+            {
+              "section": "#CLASSIFY",
+              "cases": 32,
+              "keys": 32,
+              "sha": "393aa2bcd20e6c160def75e09f4a5deb7c86a7b77d74e8fd56ebfc601ec1e4c4"
+            },
+            {
+              "section": "#DECISION",
+              "cases": 40,
+              "keys": 40,
+              "sha": "90f12252a9d8becb80ce988a2ef318771d76b62efca1ef01ab2397a829a4b955"
+            },
+            {
+              "section": "#COMPOSE",
+              "cases": 256,
+              "keys": 256,
+              "sha": "84a5e3b02f94643f234bc3718294ac897685d3a3f6f6dfeb6a6761c7aaaf9805"
+            }
+          ],
+          "identities": {
+            "#CLASSIFY:expected": "7e5f9c4d8644bc6120e825c68ff516e7c4beef28671566fa7999b397dc6b835d",
+            "#CLASSIFY:model": "7e5f9c4d8644bc6120e825c68ff516e7c4beef28671566fa7999b397dc6b835d",
+            "#CLASSIFY:production": "7e5f9c4d8644bc6120e825c68ff516e7c4beef28671566fa7999b397dc6b835d",
+            "#DECISION:expected": "67657e4e5c1687908bd4874aea9739309b6b026b5f4d3efbf163384362899ae2",
+            "#DECISION:model": "67657e4e5c1687908bd4874aea9739309b6b026b5f4d3efbf163384362899ae2",
+            "#DECISION:production": "67657e4e5c1687908bd4874aea9739309b6b026b5f4d3efbf163384362899ae2",
+            "#COMPOSE:expected": "98b877199886086bfde131a346652f3d5dc13ebb4da21eaa01d623d82161884f",
+            "#COMPOSE:model": "98b877199886086bfde131a346652f3d5dc13ebb4da21eaa01d623d82161884f",
+            "#COMPOSE:production": "98b877199886086bfde131a346652f3d5dc13ebb4da21eaa01d623d82161884f"
+          },
+          "compiledInputSha": "dddc5ac0f7b4bd75ccec76f5c2f4d893756981deb1e131c33d7b61a36d05924b",
+          "compiledArtifactSha": "c701cc9c6846db18b68d944b044f4be77178a31f85cb14127098737d14278dc5"
+        },
+        "differential:vtk04.editor-auto-approval": {
+          "sections": [
+            {
+              "section": null,
+              "cases": 12,
+              "keys": 12,
+              "sha": "fbfe1c2d8621a1422f370414f93306d564212c9591b96181112560cda44bb50b"
+            }
+          ],
+          "identities": {
+            "(flat):expected": "b7ab1490a43483435ee0673318d25d735668900a2777182de67ad849b8d5368c",
+            "(flat):model": "b7ab1490a43483435ee0673318d25d735668900a2777182de67ad849b8d5368c",
+            "(flat):production": "b7ab1490a43483435ee0673318d25d735668900a2777182de67ad849b8d5368c"
+          },
+          "compiledInputSha": "f000313fad91103ad5cb9a91c68d9c484bf044b49c1fbb699a96d346edcd8790",
+          "compiledArtifactSha": "417dc5bb45e28e54d445ba0b7e3b239810afaa4925e09750adf8a0ecb1dcb2af"
+        },
+        "domain_rejections": 7,
+        "conservation": "CONSERVATION cases=9000 classifications=9000 mismatches=0",
+        "normalization_campaign": "NORMALIZATION_CAMPAIGN mutants=3 rejected=3 not_rejected=0"
+      },
+      "adversarial_settled": true
+    }
+  ],
+  "run2": [
+    {
+      "scope": "BASE_PROOF_QUALIFICATION",
+      "verdict": "PASS",
+      "act_id": "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE+ACT-CLINEMM-VTK-04-HOST-EXECUTION-POLICY-FORMAL-QUALIFICATION-01",
+      "production_source": "apps/vscode/src/sdk/editor-auto-approval-policy.ts,apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts",
+      "production_source_sha256": "979cc8ae22cd292c740b5fdc2306c649125471a33ee1ec6f2fb3fb878e7689f6",
+      "production_sources": {
+        "apps/vscode/src/sdk/editor-auto-approval-policy.ts": "fc11e73126684f26bdc846d65b017beb0b8bb0b9c6b2b6562f975515c95d810d",
+        "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts": "320bfed14a4ac6d05db13a8074807c4f8225d6fb866d5e28e6d4780a071f01b2"
+      },
+      "generated_by": "tools/formal-verification/gate/vtk-qualify.ts",
+      "dafny": "4.11.0",
+      "z3_path": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
+      "node": "v22.22.3",
+      "bun": "1.4.4",
+      "lemmascript": "0.6.21",
+      "lockfile_sha256": "2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e",
+      "kernels": {
+        "vtk02.renewal-budget": {
+          "overlay_sha256": "dccabd06b8b09d54e8df8f7e0f6b235bd31f80aaf4d105b621dbd3c92371a5c0",
+          "formal_model_sha256": "3f1a9271ed8f7a9c2b4e9914c6290cd43401c07bb187578c92cc99bc7f9f8daa",
+          "frozen_contract": "tools/formal-verification/verification/contracts/vtk02.contracts.frozen.txt",
+          "frozen_contract_sha256": "76780be3e4288f3e4f9d8f7b3d58361649925d090a631bf040a8edc7ff38ffe5",
+          "verified_declarations": 1,
+          "verification_errors": 0,
+          "verification_timeouts": 0,
+          "per_declaration": [
+            {
+              "symbol": "renewalBudget",
+              "lemma": "renewalBudget_ensures",
+              "verified": 1
+            }
+          ]
+        },
+        "vtk03.renewal-decision-core": {
+          "overlay_sha256": "33ed9a1839d81c109a5e0be53677576a217204ce5a968366491cc93367429c1a",
+          "formal_model_sha256": "dddc5ac0f7b4bd75ccec76f5c2f4d893756981deb1e131c33d7b61a36d05924b",
+          "frozen_contract": "tools/formal-verification/verification/contracts/vtk03.contracts.frozen.txt",
+          "frozen_contract_sha256": "ca69165458070c360ced9343ef2737b558743432fc4c78e0b5b031e54438d007",
+          "verified_declarations": 2,
+          "verification_errors": 0,
+          "verification_timeouts": 0,
+          "per_declaration": [
+            {
+              "symbol": "classifyRenewalProgressCore",
+              "lemma": "classifyRenewalProgressCore_ensures",
+              "verified": 1
+            },
+            {
+              "symbol": "decideRenewalCore",
+              "lemma": "decideRenewalCore_ensures",
+              "verified": 1
+            }
+          ]
+        },
+        "vtk04.editor-auto-approval": {
+          "overlay_sha256": "eeaeb5441a6078cd00f9bdbe7268b8c254aaff81d560028ae0f2d5fde2135490",
+          "formal_model_sha256": "f000313fad91103ad5cb9a91c68d9c484bf044b49c1fbb699a96d346edcd8790",
+          "frozen_contract": "tools/formal-verification/verification/contracts/vtk04.contracts.frozen.txt",
+          "frozen_contract_sha256": "c92650f86f195b5911a9a4dc991f421b34a45054e24f5b52047c1558815d552b",
+          "verified_declarations": 2,
+          "verification_errors": 0,
+          "verification_timeouts": 0,
+          "per_declaration": [
+            {
+              "symbol": "evaluateEditAutoApproval",
+              "lemma": "evaluateEditAutoApproval_ensures",
+              "verified": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "scope": "EXECUTABLE_QUALIFICATION",
+      "verdict": "PASS",
+      "act_id": "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE+ACT-CLINEMM-VTK-04-HOST-EXECUTION-POLICY-FORMAL-QUALIFICATION-01",
+      "production_source": "apps/vscode/src/sdk/editor-auto-approval-policy.ts,apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts",
+      "production_source_sha256": "979cc8ae22cd292c740b5fdc2306c649125471a33ee1ec6f2fb3fb878e7689f6",
+      "production_sources": {
+        "apps/vscode/src/sdk/editor-auto-approval-policy.ts": "fc11e73126684f26bdc846d65b017beb0b8bb0b9c6b2b6562f975515c95d810d",
+        "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts": "320bfed14a4ac6d05db13a8074807c4f8225d6fb866d5e28e6d4780a071f01b2"
+      },
+      "generated_by": "tools/formal-verification/gate/vtk-qualify.ts",
+      "dafny": "4.11.0",
+      "z3_path": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
+      "node": "v22.22.3",
+      "bun": "1.4.4",
+      "lemmascript": "0.6.21",
+      "lockfile_sha256": "2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e",
+      "executables": {
+        "differential:vtk02.renewal-budget": {
+          "sections": [
+            {
+              "section": null,
+              "cases": 504,
+              "keys": 504,
+              "sha": "2b40cbc275ff448a1992caf746da806e8002106229f3925afa940828fde4036a"
+            }
+          ],
+          "identities": {
+            "(flat):expected": "e6354da03b9bb07e529eeed0022101dcf03f3eceb1bfe24187dc64347603cc18",
+            "(flat):model": "e6354da03b9bb07e529eeed0022101dcf03f3eceb1bfe24187dc64347603cc18",
+            "(flat):production": "e6354da03b9bb07e529eeed0022101dcf03f3eceb1bfe24187dc64347603cc18"
+          },
+          "compiledInputSha": "3f1a9271ed8f7a9c2b4e9914c6290cd43401c07bb187578c92cc99bc7f9f8daa",
+          "compiledArtifactSha": "e17479dd22e7ec2ce2ebd086993278e39e753fed0765310e3e72e7bed0f770f4"
+        },
+        "differential:vtk03.renewal-decision-core": {
+          "sections": [
+            {
+              "section": "#CLASSIFY",
+              "cases": 32,
+              "keys": 32,
+              "sha": "393aa2bcd20e6c160def75e09f4a5deb7c86a7b77d74e8fd56ebfc601ec1e4c4"
+            },
+            {
+              "section": "#DECISION",
+              "cases": 40,
+              "keys": 40,
+              "sha": "90f12252a9d8becb80ce988a2ef318771d76b62efca1ef01ab2397a829a4b955"
+            },
+            {
+              "section": "#COMPOSE",
+              "cases": 256,
+              "keys": 256,
+              "sha": "84a5e3b02f94643f234bc3718294ac897685d3a3f6f6dfeb6a6761c7aaaf9805"
+            }
+          ],
+          "identities": {
+            "#CLASSIFY:expected": "7e5f9c4d8644bc6120e825c68ff516e7c4beef28671566fa7999b397dc6b835d",
+            "#CLASSIFY:model": "7e5f9c4d8644bc6120e825c68ff516e7c4beef28671566fa7999b397dc6b835d",
+            "#CLASSIFY:production": "7e5f9c4d8644bc6120e825c68ff516e7c4beef28671566fa7999b397dc6b835d",
+            "#DECISION:expected": "67657e4e5c1687908bd4874aea9739309b6b026b5f4d3efbf163384362899ae2",
+            "#DECISION:model": "67657e4e5c1687908bd4874aea9739309b6b026b5f4d3efbf163384362899ae2",
+            "#DECISION:production": "67657e4e5c1687908bd4874aea9739309b6b026b5f4d3efbf163384362899ae2",
+            "#COMPOSE:expected": "98b877199886086bfde131a346652f3d5dc13ebb4da21eaa01d623d82161884f",
+            "#COMPOSE:model": "98b877199886086bfde131a346652f3d5dc13ebb4da21eaa01d623d82161884f",
+            "#COMPOSE:production": "98b877199886086bfde131a346652f3d5dc13ebb4da21eaa01d623d82161884f"
+          },
+          "compiledInputSha": "dddc5ac0f7b4bd75ccec76f5c2f4d893756981deb1e131c33d7b61a36d05924b",
+          "compiledArtifactSha": "c701cc9c6846db18b68d944b044f4be77178a31f85cb14127098737d14278dc5"
+        },
+        "differential:vtk04.editor-auto-approval": {
+          "sections": [
+            {
+              "section": null,
+              "cases": 12,
+              "keys": 12,
+              "sha": "fbfe1c2d8621a1422f370414f93306d564212c9591b96181112560cda44bb50b"
+            }
+          ],
+          "identities": {
+            "(flat):expected": "b7ab1490a43483435ee0673318d25d735668900a2777182de67ad849b8d5368c",
+            "(flat):model": "b7ab1490a43483435ee0673318d25d735668900a2777182de67ad849b8d5368c",
+            "(flat):production": "b7ab1490a43483435ee0673318d25d735668900a2777182de67ad849b8d5368c"
+          },
+          "compiledInputSha": "f000313fad91103ad5cb9a91c68d9c484bf044b49c1fbb699a96d346edcd8790",
+          "compiledArtifactSha": "417dc5bb45e28e54d445ba0b7e3b239810afaa4925e09750adf8a0ecb1dcb2af"
+        },
+        "domain_rejections": 7,
+        "conservation": "CONSERVATION cases=9000 classifications=9000 mismatches=0",
+        "normalization_campaign": "NORMALIZATION_CAMPAIGN mutants=3 rejected=3 not_rejected=0"
+      }
+    },
+    {
+      "scope": "ADVERSARIAL_QUALIFICATION",
+      "verdict": "PASS",
+      "act_id": "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE+ACT-CLINEMM-VTK-04-HOST-EXECUTION-POLICY-FORMAL-QUALIFICATION-01",
+      "production_source": "apps/vscode/src/sdk/editor-auto-approval-policy.ts,apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts",
+      "production_source_sha256": "979cc8ae22cd292c740b5fdc2306c649125471a33ee1ec6f2fb3fb878e7689f6",
+      "production_sources": {
+        "apps/vscode/src/sdk/editor-auto-approval-policy.ts": "fc11e73126684f26bdc846d65b017beb0b8bb0b9c6b2b6562f975515c95d810d",
+        "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts": "320bfed14a4ac6d05db13a8074807c4f8225d6fb866d5e28e6d4780a071f01b2"
+      },
+      "generated_by": "tools/formal-verification/gate/vtk-qualify.ts",
+      "dafny": "4.11.0",
+      "z3_path": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
+      "node": "v22.22.3",
+      "bun": "1.4.4",
+      "lemmascript": "0.6.21",
+      "lockfile_sha256": "2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e",
+      "semantic_mutations": [
+        {
+          "id": "B-CTRL-OVERALLOC-V1",
+          "disposition": "EXPECTED_ACCEPTANCE_OBSERVED",
+          "detail": "1 verified, 0 errors",
+          "expectation": "ACCEPT",
+          "protectedProperty": "RB01 control (v1 lower-bound contract)"
+        },
+        {
+          "id": "B01-CLAMP-REMOVED",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "4 relevant failure(s) in 'renewalBudget_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "RB02 non-negativity clamp"
+        },
+        {
+          "id": "B02-MULTIPLIER-REMOVED",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "2 relevant failure(s) in 'renewalBudget_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "RB01 receipt-credit multiplier"
+        },
+        {
+          "id": "B03-OVERALLOC-V2",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "2 relevant failure(s) in 'renewalBudget_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "RB01 exact budget"
+        },
+        {
+          "id": "M01-BLOCKER-OVERRIDES-OWNED-WAIT",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "2 relevant failure(s) in 'classifyRenewalProgressCore_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "RC01/RC02 precedence"
+        },
+        {
+          "id": "M02-CREDITS-OVERRIDE-UNKNOWN",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "2 relevant failure(s) in 'classifyRenewalProgressCore_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "RC03 unknown coverage"
+        },
+        {
+          "id": "M03-NONFINITE-RECORDED",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "2 relevant failure(s) in 'classifyRenewalProgressCore_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "RC03/RC04 non-finite credits"
+        },
+        {
+          "id": "M04-DISABLED-NOT-FIRST",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "2 relevant failure(s) in 'decideRenewalCore_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "RD01 disabled precedence"
+        },
+        {
+          "id": "M05-OWNED-WAIT-EXHAUSTED",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "2 relevant failure(s) in 'decideRenewalCore_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "RD02 owned-wait preservation"
+        },
+        {
+          "id": "M06-UNKNOWN-EXHAUSTED",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "2 relevant failure(s) in 'decideRenewalCore_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "RD04 unknown-observation preservation"
+        },
+        {
+          "id": "M07-RECORDED-BYPASSES-EXHAUSTION",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "2 relevant failure(s) in 'decideRenewalCore_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "RD05/RD06 exhaustion precedence"
+        },
+        {
+          "id": "M08-GRACE-BECOMES-RECOVERY",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "2 relevant failure(s) in 'decideRenewalCore_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "RD07 grace boundary"
+        },
+        {
+          "id": "M09-WRONG-REASON",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "2 relevant failure(s) in 'decideRenewalCore_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "RD10 exact reason"
+        },
+        {
+          "id": "M10-WRONG-CLASSIFICATION",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "2 relevant failure(s) in 'decideRenewalCore_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "RD09 classification conservation"
+        },
+        {
+          "id": "E01-UNAVAILABLE-NOT-FAIL-CLOSED",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "2 relevant failure(s) in 'evaluateEditAutoApproval_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "HP04 unavailable evidence must not authorize (fail closed)"
+        },
+        {
+          "id": "E02-EDIT-TOGGLE-IGNORED",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "2 relevant failure(s) in 'evaluateEditAutoApproval_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "HP01 disabled-policy precedence (editFiles toggle)"
+        },
+        {
+          "id": "E03-EXTERNAL-AUTHORITY-INVERTED",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "2 relevant failure(s) in 'evaluateEditAutoApproval_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "HP05 approval authority must not exceed its scope"
+        },
+        {
+          "id": "E04-WRONG-DENIAL-REASON",
+          "disposition": "EXPECTED_REJECTION_OBSERVED",
+          "detail": "2 relevant failure(s) in 'evaluateEditAutoApproval_ensures': Error: a postcondition could not be proved on this return path",
+          "expectation": "REJECT",
+          "protectedProperty": "HP08 exact reason payload conservation"
+        }
+      ],
+      "integrity_challenges": [
+        {
+          "id": "ZERO_VERIFICATION",
+          "boundary": "VERIFICATION_COVERAGE",
+          "rejected": true,
+          "detail": "ZERO_VERIFIED_OR_UNRECOGNIZED: exit 0 with 0 verified declarations \u2014 a zero-verification response is not evidence"
+        },
+        {
+          "id": "OMITTED_TARGET_DECLARATION",
+          "boundary": "VERIFICATION_COVERAGE",
+          "rejected": true,
+          "detail": "proof declaration 'decideRenewalCore_ensures' absent from the model"
+        },
+        {
+          "id": "SAME_CARDINALITY_WEAKENING",
+          "boundary": "CONTRACT_INTEGRITY",
+          "rejected": true,
+          "detail": "FROZEN CONTRACT WEAKENED OR ALTERED for 'classifyRenewalProgressCore': first diverging clause is //@ ensures facts.ownedWait === facts.ownedWait"
+        },
+        {
+          "id": "UNJUSTIFIED_PRECONDITION",
+          "boundary": "CONTRACT_INTEGRITY",
+          "rejected": true,
+          "detail": "unjustified precondition: 'decideRenewalCore' carries 1 //@ requires clause(s)"
+        },
+        {
+          "id": "CONTRADICTORY_PRECONDITION",
+          "boundary": "CONTRACT_INTEGRITY",
+          "rejected": true,
+          "detail": "unjustified precondition: 'decideRenewalCore' carries 1 //@ requires clause(s)"
+        },
+        {
+          "id": "INJECTED_ASSUMPTION",
+          "boundary": "PROOF_INTEGRITY",
+          "rejected": true,
+          "detail": "dafny audit reported 1 unapproved finding(s): 1 finding(s)"
+        },
+        {
+          "id": "MODIFIED_GENERATED_BODY",
+          "boundary": "GENERATED_CODE_INTEGRITY",
+          "rejected": true,
+          "detail": "GENERATED IMPLEMENTATION ALTERED for 'decideRenewalCore': a decision was replaced by a constant"
+        },
+        {
+          "id": "STALE_MODEL",
+          "boundary": "SOURCE_BINDING",
+          "rejected": true,
+          "detail": "EXECUTABLE SPAN NOT CONSERVED for 'classifyRenewalProgressCore': overlay body differs from the production declaration"
+        },
+        {
+          "id": "PANEL_SOURCE_SUBSTITUTION",
+          "boundary": "SOURCE_BINDING",
+          "rejected": true,
+          "detail": "overlay carries undeclared executable declaration(s): injectedHelper \u2014 a parallel implementation is not authorized"
+        },
+        {
+          "id": "MISSING_MANDATORY_MUTANT",
+          "boundary": "CAMPAIGN_COMPLETENESS",
+          "rejected": true,
+          "detail": "MISSING CASE IDENTITIES: B-CTRL-OVERALLOC-V1, B01-CLAMP-REMOVED, B02-MULTIPLIER-REMOVED, B03-OVERALLOC-V2, M01-BLOCKER-OVERRIDES-OWNED-WAIT, M02-CREDITS-OVERRIDE-UNKNOWN, M03-NONFINITE-RECORDED, M04-DISABLED-NOT-FIRST, M05-OWNED-WAIT-EXHAUSTED, M06-UNKNOWN-EXHAUSTED, M07-RECORDED-BYPASSES-EXHAUSTION, M08-GRACE-BECOMES-RECOVERY, M09-WRONG-REASON, M10-WRONG-CLASSIFICATION, E01-UNAVAILABLE-NOT-FAIL-CLOSED, E02-EDIT-TOGGLE-IGNORED, E03-EXTERNAL-AUTHORITY-INVERTED, E04-WRONG-DENIAL-REASON"
+        },
+        {
+          "id": "INVALID_NUMERIC_DOMAIN_FIXTURE",
+          "boundary": "SEMANTIC_DOMAIN",
+          "rejected": true,
+          "detail": "INVALID_FIXTURE_ACCEPTED: the domain guard rejected 0 fixture(s) but ACCEPTED the intended invalid fixture(s) [1,1,1.5 | 1,1,9007199254740991 | 1,0,Infinity | NaN,1,0 | 1,1,-Infinity | 1.9,1,0 | 9007199254740991,2,1]"
+        }
+      ],
+      "semantic_expected": 18,
+      "semantic_executed": 18,
+      "integrity_expected": 11,
+      "integrity_executed": 11,
+      "required_mutations_not_executed": 0,
+      "wrong_rejection_boundaries": 0
+    },
+    {
+      "scope": "FINAL_COMPOSED_QUALIFICATION",
+      "verdict": "PASS",
+      "act_id": "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE+ACT-CLINEMM-VTK-04-HOST-EXECUTION-POLICY-FORMAL-QUALIFICATION-01",
+      "production_source": "apps/vscode/src/sdk/editor-auto-approval-policy.ts,apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts",
+      "production_source_sha256": "979cc8ae22cd292c740b5fdc2306c649125471a33ee1ec6f2fb3fb878e7689f6",
+      "production_sources": {
+        "apps/vscode/src/sdk/editor-auto-approval-policy.ts": "fc11e73126684f26bdc846d65b017beb0b8bb0b9c6b2b6562f975515c95d810d",
+        "apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts": "320bfed14a4ac6d05db13a8074807c4f8225d6fb866d5e28e6d4780a071f01b2"
+      },
+      "generated_by": "tools/formal-verification/gate/vtk-qualify.ts",
+      "dafny": "4.11.0",
+      "z3_path": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
+      "node": "v22.22.3",
+      "bun": "1.4.4",
+      "lemmascript": "0.6.21",
+      "lockfile_sha256": "2cff087794adce98b917143c84d034c36b2802dc755dbf624f27ce0317dbbf7e",
+      "kernels": {
+        "vtk02.renewal-budget": {
+          "overlay_sha256": "dccabd06b8b09d54e8df8f7e0f6b235bd31f80aaf4d105b621dbd3c92371a5c0",
+          "formal_model_sha256": "3f1a9271ed8f7a9c2b4e9914c6290cd43401c07bb187578c92cc99bc7f9f8daa",
+          "frozen_contract": "tools/formal-verification/verification/contracts/vtk02.contracts.frozen.txt",
+          "frozen_contract_sha256": "76780be3e4288f3e4f9d8f7b3d58361649925d090a631bf040a8edc7ff38ffe5",
+          "verified_declarations": 1,
+          "verification_errors": 0,
+          "verification_timeouts": 0,
+          "per_declaration": [
+            {
+              "symbol": "renewalBudget",
+              "lemma": "renewalBudget_ensures",
+              "verified": 1
+            }
+          ]
+        },
+        "vtk03.renewal-decision-core": {
+          "overlay_sha256": "33ed9a1839d81c109a5e0be53677576a217204ce5a968366491cc93367429c1a",
+          "formal_model_sha256": "dddc5ac0f7b4bd75ccec76f5c2f4d893756981deb1e131c33d7b61a36d05924b",
+          "frozen_contract": "tools/formal-verification/verification/contracts/vtk03.contracts.frozen.txt",
+          "frozen_contract_sha256": "ca69165458070c360ced9343ef2737b558743432fc4c78e0b5b031e54438d007",
+          "verified_declarations": 2,
+          "verification_errors": 0,
+          "verification_timeouts": 0,
+          "per_declaration": [
+            {
+              "symbol": "classifyRenewalProgressCore",
+              "lemma": "classifyRenewalProgressCore_ensures",
+              "verified": 1
+            },
+            {
+              "symbol": "decideRenewalCore",
+              "lemma": "decideRenewalCore_ensures",
+              "verified": 1
+            }
+          ]
+        },
+        "vtk04.editor-auto-approval": {
+          "overlay_sha256": "eeaeb5441a6078cd00f9bdbe7268b8c254aaff81d560028ae0f2d5fde2135490",
+          "formal_model_sha256": "f000313fad91103ad5cb9a91c68d9c484bf044b49c1fbb699a96d346edcd8790",
+          "frozen_contract": "tools/formal-verification/verification/contracts/vtk04.contracts.frozen.txt",
+          "frozen_contract_sha256": "c92650f86f195b5911a9a4dc991f421b34a45054e24f5b52047c1558815d552b",
+          "verified_declarations": 2,
+          "verification_errors": 0,
+          "verification_timeouts": 0,
+          "per_declaration": [
+            {
+              "symbol": "evaluateEditAutoApproval",
+              "lemma": "evaluateEditAutoApproval_ensures",
+              "verified": 2
+            }
+          ]
+        }
+      },
+      "executables": {
+        "differential:vtk02.renewal-budget": {
+          "sections": [
+            {
+              "section": null,
+              "cases": 504,
+              "keys": 504,
+              "sha": "2b40cbc275ff448a1992caf746da806e8002106229f3925afa940828fde4036a"
+            }
+          ],
+          "identities": {
+            "(flat):expected": "e6354da03b9bb07e529eeed0022101dcf03f3eceb1bfe24187dc64347603cc18",
+            "(flat):model": "e6354da03b9bb07e529eeed0022101dcf03f3eceb1bfe24187dc64347603cc18",
+            "(flat):production": "e6354da03b9bb07e529eeed0022101dcf03f3eceb1bfe24187dc64347603cc18"
+          },
+          "compiledInputSha": "3f1a9271ed8f7a9c2b4e9914c6290cd43401c07bb187578c92cc99bc7f9f8daa",
+          "compiledArtifactSha": "e17479dd22e7ec2ce2ebd086993278e39e753fed0765310e3e72e7bed0f770f4"
+        },
+        "differential:vtk03.renewal-decision-core": {
+          "sections": [
+            {
+              "section": "#CLASSIFY",
+              "cases": 32,
+              "keys": 32,
+              "sha": "393aa2bcd20e6c160def75e09f4a5deb7c86a7b77d74e8fd56ebfc601ec1e4c4"
+            },
+            {
+              "section": "#DECISION",
+              "cases": 40,
+              "keys": 40,
+              "sha": "90f12252a9d8becb80ce988a2ef318771d76b62efca1ef01ab2397a829a4b955"
+            },
+            {
+              "section": "#COMPOSE",
+              "cases": 256,
+              "keys": 256,
+              "sha": "84a5e3b02f94643f234bc3718294ac897685d3a3f6f6dfeb6a6761c7aaaf9805"
+            }
+          ],
+          "identities": {
+            "#CLASSIFY:expected": "7e5f9c4d8644bc6120e825c68ff516e7c4beef28671566fa7999b397dc6b835d",
+            "#CLASSIFY:model": "7e5f9c4d8644bc6120e825c68ff516e7c4beef28671566fa7999b397dc6b835d",
+            "#CLASSIFY:production": "7e5f9c4d8644bc6120e825c68ff516e7c4beef28671566fa7999b397dc6b835d",
+            "#DECISION:expected": "67657e4e5c1687908bd4874aea9739309b6b026b5f4d3efbf163384362899ae2",
+            "#DECISION:model": "67657e4e5c1687908bd4874aea9739309b6b026b5f4d3efbf163384362899ae2",
+            "#DECISION:production": "67657e4e5c1687908bd4874aea9739309b6b026b5f4d3efbf163384362899ae2",
+            "#COMPOSE:expected": "98b877199886086bfde131a346652f3d5dc13ebb4da21eaa01d623d82161884f",
+            "#COMPOSE:model": "98b877199886086bfde131a346652f3d5dc13ebb4da21eaa01d623d82161884f",
+            "#COMPOSE:production": "98b877199886086bfde131a346652f3d5dc13ebb4da21eaa01d623d82161884f"
+          },
+          "compiledInputSha": "dddc5ac0f7b4bd75ccec76f5c2f4d893756981deb1e131c33d7b61a36d05924b",
+          "compiledArtifactSha": "c701cc9c6846db18b68d944b044f4be77178a31f85cb14127098737d14278dc5"
+        },
+        "differential:vtk04.editor-auto-approval": {
+          "sections": [
+            {
+              "section": null,
+              "cases": 12,
+              "keys": 12,
+              "sha": "fbfe1c2d8621a1422f370414f93306d564212c9591b96181112560cda44bb50b"
+            }
+          ],
+          "identities": {
+            "(flat):expected": "b7ab1490a43483435ee0673318d25d735668900a2777182de67ad849b8d5368c",
+            "(flat):model": "b7ab1490a43483435ee0673318d25d735668900a2777182de67ad849b8d5368c",
+            "(flat):production": "b7ab1490a43483435ee0673318d25d735668900a2777182de67ad849b8d5368c"
+          },
+          "compiledInputSha": "f000313fad91103ad5cb9a91c68d9c484bf044b49c1fbb699a96d346edcd8790",
+          "compiledArtifactSha": "417dc5bb45e28e54d445ba0b7e3b239810afaa4925e09750adf8a0ecb1dcb2af"
+        },
+        "domain_rejections": 7,
+        "conservation": "CONSERVATION cases=9000 classifications=9000 mismatches=0",
+        "normalization_campaign": "NORMALIZATION_CAMPAIGN mutants=3 rejected=3 not_rejected=0"
+      },
+      "adversarial_settled": true
+    }
+  ],
+  "reproducibility": {
+    "run1_pass_lines": 57,
+    "run2_pass_lines": 57,
+    "pass_lines_identical": true,
+    "mutant_dispositions_identical": true,
+    "expected_mutants": 18,
+    "executed_mutants": 18,
+    "integrity_expected": 11,
+    "integrity_executed": 11,
+    "verdict_identical": true
+  }
+}

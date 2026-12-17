@@ -27,6 +27,7 @@ import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import {
 	CONSERVATION_DRIVER,
+	CORRESPONDENCE,
 	DOMAIN_DRIVER,
 	DOMAIN_EXPECTED_REJECTIONS,
 	HISTORICAL_V1_CONTRACT,
@@ -35,9 +36,9 @@ import {
 	NORMALIZATION_DRIVER,
 	NORMALIZATION_MUTATIONS,
 	OVERLAYS,
-	PRODUCTION_CONSUMER,
-	PRODUCTION_SOURCE,
+	PRODUCTION_AUTHORITY,
 	SEMANTIC_MUTATIONS,
+	type CorrespondenceSpec,
 	type KernelSpec,
 	type OverlaySpec,
 } from "./kernels"
@@ -90,16 +91,20 @@ function read(p: string): string {
 	return readFileSync(p, "utf8")
 }
 
-function run(cmd: string[], cwd: string, env?: Record<string, string>): ToolResponse {
+function run(cmd: string[], cwd: string, env?: Record<string, string>, timeoutMs?: number): ToolResponse {
 	// NODE_PATH is exported for EVERY child so the Dafny-compiled JavaScript can
 	// resolve its own runtime dependencies (bignumber.js) from the pinned
 	// toolchain's isolated node_modules. This mirrors the incumbent gate.
+	// ACT-CLINEMM-VTK-05-C4-CONTINUATION-03: `timeoutMs` is an EXPLICIT bounded
+	// execution budget. A child that exceeds it is killed by the platform and
+	// classified as a timeout by its SIGNAL — never read as a small exit code.
 	try {
 		const proc = Bun.spawnSync(cmd, {
 			cwd,
 			env: { ...process.env, NODE_PATH: join(TOOL, "node_modules"), ...(env ?? {}) },
 			stdout: "pipe",
 			stderr: "pipe",
+			...(timeoutMs === undefined ? {} : { timeout: timeoutMs }),
 		})
 		return {
 			status: proc.exitCode ?? -1,
@@ -202,9 +207,14 @@ function activeOverlays(): ReadonlyArray<OverlaySpec> {
  * the manifest.
  */
 export function checkSourceBinding(overlay: OverlaySpec, overlayTextOverride?: string, announce = true): void {
-	const prodPath = join(ROOT, PRODUCTION_SOURCE)
+	// ACT-CLINEMM-VTK-04 — the production source is PER OVERLAY (`overlay.productionSource`)
+	// instead of the former single module-level constant, so a kernel registered
+	// from an INDEPENDENT production module is bound against ITS OWN source. The
+	// incumbent overlays carry the incumbent path verbatim, so their binding
+	// behaviour is unchanged.
+	const prodPath = join(ROOT, overlay.productionSource)
 	const ovlPath = join(ROOT, overlay.path)
-	if (!existsSync(prodPath)) throw new GateFailure("SOURCE_BINDING", `production source missing: ${PRODUCTION_SOURCE}`)
+	if (!existsSync(prodPath)) throw new GateFailure("SOURCE_BINDING", `production source missing: ${overlay.productionSource}`)
 	// ACT-CLINEMM-VTK-03-C1 (QTB06): an adversarial challenge submits its
 	// ALTERED overlay TEXT to this SAME function, so the mutated input and the
 	// ordinary input are judged by one implementation. The referenced TYPE and
@@ -446,7 +456,9 @@ export function regenerateModel(work: string, overlay: OverlaySpec): ModelHandle
  */
 export function checkGeneratedIntegrity(model: ModelHandle, overlay: OverlaySpec): void {
 	const text = read(model.modelPath)
-	const prod = read(join(ROOT, PRODUCTION_SOURCE))
+	// ACT-CLINEMM-VTK-04 — the mechanical-image comparison reads the overlay's OWN
+	// production source, not a single global module.
+	const prod = read(join(ROOT, overlay.productionSource))
 	for (const kernel of kernelsOfOverlay(overlay.id)) {
 		const start = text.indexOf(`function ${kernel.symbol}(`)
 		if (start < 0) throw new GateFailure("GENERATED_CODE_INTEGRITY", `generated declaration '${kernel.symbol}' absent`)
@@ -928,31 +940,52 @@ export function checkDomain(): number {
 // -------------------------------------------------- [10] PRODUCTION AUTHORITY
 
 /**
- * W3.5 — the verified core must be the code PRODUCTION executes. Both exported
- * entry points must DELEGATE to it, and the coordinator must reach the decision
- * through the existing public entry point. A verified copy that production does
- * not run is not acceptable.
+ * W3.5 — the verified core must be the code PRODUCTION executes.
+ *
+ * ACT-CLINEMM-VTK-04. The incumbent hardcoded ONE production family (the renewal
+ * adapter delegating to `classifyRenewalProgressCore` / `decideRenewalCore` and
+ * the coordinator consuming `decideTwlRenewal`). That made the authority witness
+ * a property of the GATE rather than of the registered kernel population, so a
+ * second, independent production source could not be qualified at all.
+ *
+ * The witness is now DATA (`PRODUCTION_AUTHORITY`, one entry per production
+ * source). The renewal entry encodes exactly the incumbent assertions, so its
+ * qualified behaviour is conserved; the VTK-04 entry asserts that the verified
+ * host execution-policy decision is REACHED by its production adapter and
+ * request-level consumer.
  */
 export function checkProductionAuthority(): void {
-	const prod = read(join(ROOT, PRODUCTION_SOURCE))
-	const consumer = read(join(ROOT, PRODUCTION_CONSUMER))
-	if (!extractSpan(prod, "classifyRenewalProgress").includes("classifyRenewalProgressCore(")) {
-		throw new GateFailure("PRODUCTION_AUTHORITY", "the exported classifyRenewalProgress does not consume the verified classification core")
+	const witnessed: string[] = []
+	for (const spec of PRODUCTION_AUTHORITY) {
+		const prod = read(join(ROOT, spec.source))
+		for (const delegation of spec.delegations) {
+			const span = extractSpan(prod, delegation.symbol)
+			for (const consumed of delegation.consumes) {
+				if (!span.includes(consumed)) {
+					throw new GateFailure(
+						"PRODUCTION_AUTHORITY",
+						`${delegation.symbol} in ${spec.source} does not consume the verified core (missing '${consumed}')`,
+					)
+				}
+			}
+		}
+		for (const consumer of spec.consumers) {
+			const consumerText = read(join(ROOT, consumer.path))
+			for (const mention of consumer.mentions) {
+				if (!consumerText.includes(mention)) {
+					throw new GateFailure(
+						"PRODUCTION_AUTHORITY",
+						`the production consumer ${consumer.path} does not reach the decision (missing '${mention}')`,
+					)
+				}
+			}
+		}
+		if (spec.forbidVerificationSelector && /process\.env\.[A-Z_]*VTK/.test(prod)) {
+			throw new GateFailure("PRODUCTION_AUTHORITY", `production source carries a verification selector: ${spec.source}`)
+		}
+		witnessed.push(`${spec.source}(${spec.delegations.length} delegation(s), ${spec.consumers.length} consumer(s))`)
 	}
-	const decision = extractSpan(prod, "decideTwlRenewal")
-	if (!decision.includes("decideRenewalCore(")) {
-		throw new GateFailure("PRODUCTION_AUTHORITY", "the exported decideTwlRenewal does not consume the verified decision core")
-	}
-	if (!decision.includes("classifyRenewalProgress(")) {
-		throw new GateFailure("PRODUCTION_AUTHORITY", "the adapter no longer routes through the exported classifier")
-	}
-	if (!consumer.includes("decideTwlRenewal(")) {
-		throw new GateFailure("PRODUCTION_AUTHORITY", "the coordinator does not consume the renewal decision through decideTwlRenewal")
-	}
-	if (/process\.env\.[A-Z_]*VTK/.test(prod)) {
-		throw new GateFailure("PRODUCTION_AUTHORITY", "production source carries a verification selector")
-	}
-	pass("10.authority", "production entry points delegate to the verified cores; the coordinator consumes decideTwlRenewal")
+	pass("10.authority", `production authority witnessed: ${witnessed.join(" ")}`)
 }
 
 // ------------------------------------------------------- [11] CONSERVATION
@@ -1009,6 +1042,481 @@ export function checkNormalizationCampaign(): string {
 	}
 	pass("11b.normalization", line)
 	return line
+}
+
+// ------------------------------------- [14] CONTAINMENT CORRESPONDENCE
+
+/**
+ * ACT-CLINEMM-VTK-05-C4-CONTINUATION-03 — THE FAIL-CLOSED FORMAL QUALIFICATION
+ * OF THE CONTAINMENT AUTHORITY.
+ *
+ * ORDINARY DEVELOPMENT versus EXPLICIT FORMAL QUALIFICATION.
+ *
+ *   ORDINARY DEVELOPMENT. Dafny is OPTIONAL. A developer running the vitest
+ *   suite without the pinned toolchain gets an explicit SKIP of the executed
+ *   correspondence block (`describe.skipIf`), because the formal toolchain is
+ *   deliberately NOT a prerequisite for building, running or releasing ClineMM.
+ *
+ *   EXPLICIT FORMAL QUALIFICATION. This function. Here EVERY missing
+ *   prerequisite is a HARD FAILURE at a NAMED boundary:
+ *
+ *       TOOLCHAIN       dafny absent, unusable, or an unsupported version
+ *       CORRESPONDENCE  the model or the executed reference is missing
+ *       CORRESPONDENCE  a containment control (DM01–DM03) does not verify
+ *       CORRESPONDENCE  REFERENCE COMPILATION FAILED
+ *       CORRESPONDENCE  REFERENCE EXECUTION FAILED / TIMED OUT
+ *       CORRESPONDENCE  ZERO_COMPARISONS (an empty stream is not evidence)
+ *       CORRESPONDENCE  UNEXECUTED_DIFFERENTIAL (a skipped production
+ *                       differential is not evidence)
+ *       CORRESPONDENCE  an exact-population or output mismatch
+ *       CORRESPONDENCE  a DM01–DM03 decision control was NOT rejected
+ *
+ * SAME ACTUAL SOURCE IDENTITY. The controls are verified against ONE copy of
+ * the model and the compiled reference EXECUTES that same copy; its digest is
+ * captured before verification and re-captured after execution, so a model that
+ * changed underneath the campaign cannot be reported as qualified.
+ *
+ * NO NEW VERIFICATION FRAMEWORK. It reuses the incumbent classifier
+ * (`classifyVerification` / `proofFailures`), the incumbent fresh-artifact
+ * compilation discipline, the incumbent exact-case-population comparison shape,
+ * and the incumbent production suite (through the project's own test runner) as
+ * the production-side executor.
+ */
+export interface CorrespondenceSummary {
+	readonly id: string
+	readonly cases: number
+	readonly keys: number
+	readonly outputsSha: string
+	readonly controls: Record<string, number>
+	readonly decisionControls: ReadonlyArray<{ readonly id: string; readonly disposition: string; readonly detail: string }>
+	readonly modelSha256: string
+	readonly referenceSha256: string
+	readonly productionSources: Record<string, string>
+	readonly dafny: string
+}
+
+/**
+ * The MAJOR version of an observed Dafny version string, or `null` when the
+ * string is not a recognized version. An unreadable version is NEVER assumed to
+ * be the qualified one.
+ *
+ * MEASURED: the pinned Dafny prints `Dafny 4.11.0` from `dafny --version`, while
+ * some distributions print the bare `4.11.0`. BOTH are accepted; anything else
+ * fails closed.
+ */
+export function parseDafnyMajor(text: string): number | null {
+	const prefixed = text.match(/\bDafny\s+(\d+)\.(\d+)\.(\d+)/i)
+	const bare = prefixed ?? text.trim().match(/^(\d+)\.(\d+)\.(\d+)\b/m)
+	if (!bare) return null
+	const major = Number(bare[1])
+	return Number.isFinite(major) ? major : null
+}
+
+/**
+ * THE FAIL-CLOSED TOOLCHAIN GATE. A `probe` may be supplied so an integrity
+ * challenge submits a SIMULATED response to this SAME predicate.
+ */
+export function assertToolchainQualified(spec: CorrespondenceSpec, probe?: ToolResponse): string {
+	const response = probe ?? run(["dafny", "--version"], ROOT)
+	const shape = `status ${response.status}${response.signal ? `, signal ${response.signal}` : ""}${response.spawnFailed ? ", spawn failed" : ""}`
+	if (!processSucceeded(response)) {
+		throw new GateFailure(
+			"TOOLCHAIN",
+			`dafny is not usable for FORMAL QUALIFICATION (${shape}): ${response.out.trim().slice(0, 200) || "(no output)"}. Ordinary development may skip the formal block; qualification may not.`,
+		)
+	}
+	const first = response.out.trim().split("\n")[0]?.trim() ?? ""
+	const major = parseDafnyMajor(response.out)
+	if (major === null) {
+		throw new GateFailure("TOOLCHAIN", `unrecognized Dafny version string: ${first || "(empty)"}`)
+	}
+	if (major < spec.dafnyMajor) {
+		throw new GateFailure(
+			"TOOLCHAIN",
+			`INCORRECT TOOLCHAIN VERSION: ${first} is older than the qualified major version ${spec.dafnyMajor}`,
+		)
+	}
+	return first
+}
+
+/**
+ * The `requires`/`ensures` clause block of a NAMED Dafny lemma, normalized to
+ * trimmed lines. This is the CONTRACT BINDING for a decision control: the
+ * fixture's block must be byte-identical to the committed model's, so a control
+ * can never weaken the property its rejection is supposed to demonstrate.
+ */
+export function extractDafnyLemmaContract(text: string, lemma: string): string[] {
+	const lines = text.split("\n")
+	const start = lines.findIndex((l) => l.startsWith(`lemma ${lemma}(`))
+	if (start < 0) throw new GateFailure("CORRESPONDENCE", `lemma '${lemma}' is absent from the contract source`)
+	const out: string[] = []
+	for (let i = start + 1; i < lines.length; i += 1) {
+		const trimmed = lines[i]!.trim()
+		if (trimmed.length === 0) continue
+		if (trimmed.startsWith("{")) break
+		if (trimmed.startsWith("requires ") || trimmed.startsWith("ensures ")) out.push(trimmed)
+		else break
+	}
+	return out
+}
+
+interface DecisionControlResult {
+	readonly id: string
+	readonly disposition: "REJECTED" | "NOT_REJECTED"
+	readonly detail: string
+}
+
+/**
+ * Execute ONE DM01–DM03 decision control against the SAME classifier the
+ * ordinary proof steps use. A control settles only when the verifier reports a
+ * RECOGNIZED PROOF-OBLIGATION failure located INSIDE the named lemma — an
+ * accepted mutant, a parse/resolution failure or a failure elsewhere does not.
+ */
+export function runDecisionControl(
+	work: string,
+	spec: CorrespondenceSpec,
+	control: CorrespondenceSpec["decisionControls"][number],
+): DecisionControlResult {
+	const path = join(ROOT, control.file)
+	if (!existsSync(path)) return { id: control.id, disposition: "NOT_REJECTED", detail: `fixture missing: ${control.file}` }
+	const fixture = read(path)
+	const modelText = read(join(ROOT, spec.model))
+	// CONTRACT BINDING — the control must carry the EXACT frozen clause block.
+	const expectedBlock = extractDafnyLemmaContract(modelText, control.lemma)
+	const actualBlock = extractDafnyLemmaContract(fixture, control.lemma)
+	if (expectedBlock.join("\n") !== actualBlock.join("\n")) {
+		return {
+			id: control.id,
+			disposition: "NOT_REJECTED",
+			detail: `the control does not carry the exact frozen contract of '${control.lemma}' (${actualBlock.length} clause(s) found, ${expectedBlock.length} required)`,
+		}
+	}
+	const dir = join(work, `dm-${control.id}`)
+	mkdirSync(dir, { recursive: true })
+	copyFileSync(path, join(dir, "control.dfy"))
+	const r = run(["dafny", "verify", "control.dfy"], dir, undefined, 120_000)
+	const outcome = classifyVerification(r, fixture)
+	if (outcome.kind !== "proof_failed") {
+		return {
+			id: control.id,
+			disposition: "NOT_REJECTED",
+			detail: `the verifier did not reach a proof-obligation failure (${outcome.kind}${"detail" in outcome ? `: ${outcome.detail}` : ""})`,
+		}
+	}
+	const failures = proofFailures(r, fixture)
+	const relevant = failures.filter((f) => f.declaration === control.lemma)
+	if (relevant.length === 0) {
+		const where = failures.map((f) => f.declaration ?? "?").join(", ") || "(none)"
+		return { id: control.id, disposition: "NOT_REJECTED", detail: `failure(s) landed on [${where}], not on '${control.lemma}'` }
+	}
+	if (!relevant.some((f) => /postcondition/i.test(f.message))) {
+		return {
+			id: control.id,
+			disposition: "NOT_REJECTED",
+			detail: `the failure inside '${control.lemma}' is not a postcondition failure: ${relevant[0]!.message}`,
+		}
+	}
+	return { id: control.id, disposition: "REJECTED", detail: relevant[0]!.message }
+}
+
+export interface ReferenceExecution {
+	readonly rows: readonly string[]
+	readonly modelSha256: string
+	readonly referenceSha256: string
+	readonly controls: Record<string, number>
+}
+
+/**
+ * VERIFY THE CONTAINMENT CONTROLS, then COMPILE AND EXECUTE the committed
+ * reference — all against ONE copy of the model, whose digest is captured
+ * before verification and re-checked after execution.
+ *
+ * FAIL-CLOSED: a missing model/reference, an unverified control, a compilation
+ * failure, an execution failure, a killed (timed-out) execution and an empty
+ * result stream are each a HARD FAILURE. None of them is a skip.
+ */
+export function executeReference(work: string, spec: CorrespondenceSpec, timeoutMs = 120_000): ReferenceExecution {
+	const modelPath = join(ROOT, spec.model)
+	const referencePath = join(ROOT, spec.reference)
+	if (!existsSync(modelPath)) throw new GateFailure("CORRESPONDENCE", `containment model missing: ${spec.model}`)
+	if (!existsSync(referencePath)) throw new GateFailure("CORRESPONDENCE", `executed reference missing: ${spec.reference}`)
+	const dir = join(work, `corr-${spec.id}`)
+	mkdirSync(dir, { recursive: true })
+	const modelCopy = join(dir, spec.referenceInclude)
+	const referenceCopy = join(dir, "harness.dfy")
+	copyFileSync(modelPath, modelCopy)
+	copyFileSync(referencePath, referenceCopy)
+	// THE ACTUAL SOURCE IDENTITY the whole step is bound to.
+	const modelSha256 = sha256(read(modelCopy))
+	const referenceSha256 = sha256(read(referenceCopy))
+	const modelText = read(modelCopy)
+
+	// ---- CONTROLS: DM01–DM03 verify ON THEIR OWN, against THIS copy --------
+	const controls: Record<string, number> = {}
+	for (const control of spec.controls) {
+		const r = run(["dafny", "verify", spec.referenceInclude, `--filter-symbol=${control}.`], dir, undefined, timeoutMs)
+		const outcome = classifyVerification(r, modelText)
+		if (outcome.kind !== "verified") {
+			throw new GateFailure(
+				"CORRESPONDENCE",
+				`containment control '${control}' is NOT verified (${outcome.kind}${"detail" in outcome ? `: ${outcome.detail}` : ""})`,
+			)
+		}
+		if (outcome.verified < 1) {
+			throw new GateFailure("CORRESPONDENCE", `containment control '${control}' reported no positively verified declaration`)
+		}
+		controls[control] = outcome.verified
+	}
+
+	// ---- COMPILE the executed reference ------------------------------------
+	const artifact = join(dir, "corr.js")
+	rmSync(artifact, { force: true })
+	const build = run(["dafny", "build", "--target:js", "harness.dfy", "-o", "corr"], dir, undefined, timeoutMs)
+	if (!processSucceeded(build)) {
+		throw new GateFailure(
+			"CORRESPONDENCE",
+			`REFERENCE COMPILATION FAILED (exit ${build.status}${build.signal ? `, signal ${build.signal}` : ""}): ${build.out.slice(-500)}`,
+		)
+	}
+	if (!existsSync(artifact)) {
+		throw new GateFailure("CORRESPONDENCE", `the compiler exited 0 but produced no reference artifact: ${build.out.slice(-300)}`)
+	}
+
+	// ---- EXECUTE it under an explicit bounded budget -----------------------
+	// The compiled reference is executed with the REPOSITORY RUNTIME (bun,
+	// already a hard requirement of this gate), so the step does not depend on a
+	// second JavaScript runtime being present.
+	const exec = run([bunBin(), "corr.js"], dir, undefined, timeoutMs)
+	if (exec.spawnFailed) throw new GateFailure("CORRESPONDENCE", `REFERENCE EXECUTION could not start: ${exec.out.slice(0, 300)}`)
+	if (exec.signal !== null) {
+		throw new GateFailure(
+			"CORRESPONDENCE",
+			`REFERENCE EXECUTION DID NOT CONCLUDE: killed by signal ${exec.signal} (bounded budget ${timeoutMs}ms)`,
+		)
+	}
+	if (exec.status !== 0) {
+		throw new GateFailure("CORRESPONDENCE", `REFERENCE EXECUTION FAILED (exit ${exec.status}): ${exec.out.slice(-500)}`)
+	}
+	const rows = exec.out
+		.split("\n")
+		.map((l) => l.trim())
+		.filter((l) => l.includes("|"))
+
+	// ---- RE-READ the identity the campaign actually executed ---------------
+	if (sha256(read(modelCopy)) !== modelSha256) {
+		throw new GateFailure("CORRESPONDENCE", `MODEL IDENTITY CHANGED during qualification for '${spec.id}'`)
+	}
+	if (sha256(read(referenceCopy)) !== referenceSha256) {
+		throw new GateFailure("CORRESPONDENCE", `REFERENCE IDENTITY CHANGED during qualification for '${spec.id}'`)
+	}
+	return { rows, modelSha256, referenceSha256, controls }
+}
+
+export interface PopulationCheck {
+	readonly keys: number
+	readonly comparisons: number
+	readonly outputsSha: string
+}
+
+/**
+ * THE EXACT CORRESPONDENCE POPULATION.
+ *
+ * Requires, for BOTH streams:
+ *
+ *     CASE_COUNT == manifest cases
+ *     UNIQUE_KEYS == CASE_COUNT
+ *     KEY_SET == the INDEPENDENTLY constructed expected set
+ *     OUTPUT_FIELD_COUNT == manifest outputFields
+ *     OUTPUT_MISMATCHES == 0
+ *
+ * and additionally requires the reference to EXERCISE both completion outcomes,
+ * so a degenerate stream (one repeated answer) cannot qualify. An EMPTY stream
+ * is `ZERO_COMPARISONS` / `UNEXECUTED_DIFFERENTIAL` — never a pass.
+ */
+export function assertCorrespondencePopulation(input: {
+	readonly spec: CorrespondenceSpec
+	readonly referenceRows: readonly string[]
+	readonly productionRows: readonly string[]
+}): PopulationCheck {
+	const { spec, referenceRows, productionRows } = input
+	if (referenceRows.length === 0) {
+		throw new GateFailure("CORRESPONDENCE", "ZERO_COMPARISONS: the executed reference produced no correspondence case")
+	}
+	if (productionRows.length === 0) {
+		throw new GateFailure(
+			"CORRESPONDENCE",
+			"UNEXECUTED_DIFFERENTIAL: the production side produced no correspondence case — a skipped differential is not evidence",
+		)
+	}
+	const expected = spec.expectedKeys()
+	if (expected.length !== spec.cases) {
+		throw new GateFailure(
+			"CORRESPONDENCE",
+			`MANIFEST SELF-INCONSISTENT: the frozen domain yields ${expected.length} identities, the manifest declares ${spec.cases}`,
+		)
+	}
+	const expectedSet = new Set(expected)
+	if (expectedSet.size !== expected.length) {
+		throw new GateFailure("CORRESPONDENCE", `DUPLICATE EXPECTED CASE IDENTITIES: ${expectedSet.size} of ${expected.length}`)
+	}
+	const parse = (row: string): { key: string; outputs: string } => {
+		const bar = row.indexOf("|")
+		if (bar < 0) throw new GateFailure("CORRESPONDENCE", `MALFORMED ROW (no output half): ${row}`)
+		return { key: row.slice(0, bar).trim(), outputs: row.slice(bar + 1).trim() }
+	}
+	const side = (label: string, rows: readonly string[]): Map<string, string> => {
+		const map = new Map<string, string>()
+		for (const row of rows) {
+			const { key, outputs } = parse(row)
+			if (map.has(key)) throw new GateFailure("CORRESPONDENCE", `DUPLICATE CASE IDENTITY in ${label}: ${key}`)
+			const fields = outputs.split(",").length
+			if (fields !== spec.outputFields) {
+				throw new GateFailure(
+					"CORRESPONDENCE",
+					`OUTPUT FIELD COUNT for '${key}' in ${label} is ${fields}, the manifest declares ${spec.outputFields}`,
+				)
+			}
+			map.set(key, outputs)
+		}
+		const missing = [...expectedSet].filter((k) => !map.has(k))
+		const unexpected = [...map.keys()].filter((k) => !expectedSet.has(k))
+		if (missing.length > 0) {
+			throw new GateFailure("CORRESPONDENCE", `EXPECTED KEY MISMATCH in ${label}: missing [${missing.slice(0, 3).join(" ; ")}]`)
+		}
+		if (unexpected.length > 0) {
+			throw new GateFailure("CORRESPONDENCE", `EXPECTED KEY MISMATCH in ${label}: unexpected [${unexpected.slice(0, 3).join(" ; ")}]`)
+		}
+		return map
+	}
+	const reference = side("the executed reference", referenceRows)
+	const production = side("production", productionRows)
+	const completion = (outputs: string): string => outputs.split(",")[3] ?? ""
+	const eligible = [...reference.values()].filter((o) => completion(o) === spec.completionEligibleValue).length
+	const blocked = [...reference.values()].filter((o) => completion(o) === spec.completionBlockedValue).length
+	if (eligible === 0 || blocked === 0) {
+		throw new GateFailure(
+			"CORRESPONDENCE",
+			`DEGENERATE REFERENCE DOMAIN: ${eligible} eligible / ${blocked} blocked — both completion outcomes must be exercised`,
+		)
+	}
+	const mismatches: string[] = []
+	for (const key of [...expectedSet].sort()) {
+		const want = reference.get(key)!
+		const got = production.get(key)!
+		if (want !== got) mismatches.push(`${key}: reference=${want} production=${got}`)
+	}
+	if (mismatches.length > 0) {
+		throw new GateFailure(
+			"CORRESPONDENCE",
+			`CORRESPONDENCE MISMATCH (${mismatches.length} of ${spec.cases}): ${mismatches.slice(0, 3).join(" ; ")}`,
+		)
+	}
+	const canonical = [...expectedSet].sort().map((key) => `${key}|${production.get(key)}`)
+	return { keys: production.size, comparisons: canonical.length, outputsSha: sha256(canonical.join("\n")) }
+}
+
+export interface ProductionDifferentialExecution {
+	readonly rows: readonly string[]
+	readonly exit: number
+}
+
+/**
+ * EXECUTE THE PRODUCTION SIDE of the correspondence.
+ *
+ * WHY THROUGH THE PROJECT'S TEST RUNNER. The production decision path is the
+ * real `SdkController` publication + `BackgroundNotifyCoordinator` authority +
+ * the real deferred-completion barrier, which require the host module surface
+ * the incumbent vitest suite already mocks. The suite is therefore the
+ * executor, and it is driven in QUALIFICATION mode: it must actually RUN, it
+ * must emit its observed case stream to `VTK_CORRESPONDENCE_OUT`, and a skipped
+ * or filtered-away block leaves no stream at all — which the population check
+ * refuses as `UNEXECUTED_DIFFERENTIAL`.
+ */
+export function executeProductionDifferential(work: string, spec: CorrespondenceSpec, timeoutMs = 600_000): ProductionDifferentialExecution {
+	const outPath = join(work, `production-${spec.id}.jsonl`)
+	rmSync(outPath, { force: true })
+	const suiteDir = join(ROOT, "apps/vscode")
+	if (!existsSync(join(suiteDir, spec.productionSuite))) {
+		throw new GateFailure("CORRESPONDENCE", `production suite missing: apps/vscode/${spec.productionSuite}`)
+	}
+	const result = run(
+		[bunBin(), "x", "vitest", "run", "--config", "vitest.config.ts", spec.productionSuite, "-t", spec.productionTest, "--reporter=dot"],
+		suiteDir,
+		{ VTK_QUALIFICATION: "1", VTK_CORRESPONDENCE_OUT: outPath },
+		timeoutMs,
+	)
+	if (result.spawnFailed) {
+		throw new GateFailure("CORRESPONDENCE", `the production differential could not be started: ${result.out.slice(0, 300)}`)
+	}
+	if (result.signal !== null) {
+		throw new GateFailure(
+			"CORRESPONDENCE",
+			`the production differential DID NOT CONCLUDE: killed by signal ${result.signal} (bounded budget ${timeoutMs}ms)`,
+		)
+	}
+	if (result.status !== 0) {
+		throw new GateFailure(
+			"CORRESPONDENCE",
+			`the production differential FAILED (exit ${result.status}): ${result.out.split("\n").slice(-12).join(" | ").slice(-700)}`,
+		)
+	}
+	if (!existsSync(outPath)) {
+		throw new GateFailure(
+			"CORRESPONDENCE",
+			"UNEXECUTED_DIFFERENTIAL: the production suite exited 0 but emitted no observed case stream (the correspondence block did not run)",
+		)
+	}
+	const rows = read(outPath)
+		.split("\n")
+		.map((l) => l.trim())
+		.filter((l) => l.length > 0 && l.includes("|"))
+	return { rows, exit: result.status }
+}
+
+/**
+ * THE FAIL-CLOSED CORRESPONDENCE QUALIFICATION — the whole step.
+ */
+export function checkFormalCorrespondence(work: string, spec: CorrespondenceSpec = CORRESPONDENCE): CorrespondenceSummary {
+	const dafny = assertToolchainQualified(spec)
+	const reference = executeReference(work, spec)
+	const decisionControls = spec.decisionControls.map((control) => runDecisionControl(work, spec, control))
+	const notRejected = decisionControls.filter((c) => c.disposition !== "REJECTED")
+	const production = executeProductionDifferential(work, spec)
+	const population = assertCorrespondencePopulation({
+		spec,
+		referenceRows: reference.rows,
+		productionRows: production.rows,
+	})
+	// A decision control that is not rejected fails the qualification AFTER the
+	// correspondence itself settled, so the receipt always carries both.
+	if (notRejected.length > 0) {
+		throw new GateFailure(
+			"CORRESPONDENCE",
+			`DECISION CONTROL NOT REJECTED: ${notRejected.map((c) => `${c.id} (${c.detail})`).join(" ; ")}`,
+		)
+	}
+	const productionSources: Record<string, string> = {}
+	for (const source of spec.productionSources) {
+		productionSources[source] = existsSync(join(ROOT, source)) ? sha256(read(join(ROOT, source))) : "unavailable"
+	}
+	pass(
+		"14.correspondence",
+		`${population.comparisons}/${spec.cases} cases compared (${population.keys} unique keys, outputs sha ${population.outputsSha.slice(0, 12)}); controls ${Object.keys(
+			reference.controls,
+		).length} verified; DM01–DM03 ${decisionControls.length} rejected; model ${reference.modelSha256.slice(0, 12)} reference ${reference.referenceSha256.slice(0, 12)}`,
+	)
+	return {
+		id: spec.id,
+		cases: spec.cases,
+		keys: population.keys,
+		outputsSha: population.outputsSha,
+		controls: reference.controls,
+		decisionControls: decisionControls.map((c) => ({ id: c.id, disposition: c.disposition, detail: c.detail })),
+		modelSha256: reference.modelSha256,
+		referenceSha256: reference.referenceSha256,
+		productionSources,
+		dafny,
+	}
 }
 
 // ------------------------------------------------------ [12] ADVERSARIAL MODE
@@ -1488,7 +1996,14 @@ function toolVersion(cmd: string[]): string {
 }
 
 function baseReceipt(scope: string, verdict: "PASS" | "FAIL", extra: Record<string, unknown>): Receipt {
-	const prodPath = join(ROOT, PRODUCTION_SOURCE)
+	// ACT-CLINEMM-VTK-04 — the receipt binds EVERY registered production source,
+	// not one global path, so a receipt covering two independent decision families
+	// cannot misreport which source it qualified.
+	const productionSources = [...new Set(OVERLAYS.map((o) => o.productionSource))].sort()
+	const productionSizes: Record<string, string> = {}
+	for (const p of productionSources) {
+		productionSizes[p] = existsSync(join(ROOT, p)) ? sha256(read(join(ROOT, p))) : "unavailable"
+	}
 	let bunVersion = "unavailable"
 	try {
 		bunVersion = toolVersion([bunBin(), "--version"])
@@ -1505,9 +2020,11 @@ function baseReceipt(scope: string, verdict: "PASS" | "FAIL", extra: Record<stri
 	return {
 		scope,
 		verdict,
-		act_id: "ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE",
-		production_source: PRODUCTION_SOURCE,
-		production_source_sha256: existsSync(prodPath) ? sha256(read(prodPath)) : "unavailable",
+		act_id:
+			"ACT-CLINEMM-VTK-03-VERIFIED-RENEWAL-DECISION-CORE+ACT-CLINEMM-VTK-04-HOST-EXECUTION-POLICY-FORMAL-QUALIFICATION-01",
+		production_source: productionSources.join(","),
+		production_source_sha256: sha256(productionSources.map((p) => `${p}:${productionSizes[p]}`).join("\n")),
+		production_sources: productionSizes,
 		generated_by: "tools/formal-verification/gate/vtk-qualify.ts",
 		dafny: toolVersion(["dafny", "--version"]),
 		z3_path: process.env.VTK_Z3_PATH ?? "unresolved",
@@ -1583,6 +2100,11 @@ function main(): number {
 		checkProductionAuthority()
 		executables["conservation"] = checkConservation()
 		executables["normalization_campaign"] = checkNormalizationCampaign()
+		// ACT-CLINEMM-VTK-05-C4-CONTINUATION-03 — the EXPLICIT FORMAL
+		// QUALIFICATION of the containment authority. It runs in BOTH modes: it is
+		// part of qualification, never an optional extra, so no PASS receipt can be
+		// composed while it has not settled.
+		executables["correspondence"] = checkFormalCorrespondence(work)
 	} catch (error) {
 		return fail("EXECUTABLE_QUALIFICATION", error, work)
 	}

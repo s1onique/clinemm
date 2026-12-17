@@ -48,7 +48,7 @@ import {
 	TWL_QUALIFICATION_EXECUTABLE_REQUIRED,
 	TWL_QUALIFICATION_NONE,
 } from "../task-work-ledger/contracts"
-import { declareAuthorizedLocalCheck, type TWLAuthorizedLocalCheck } from "../task-work-ledger/local-working-copy-qualification"
+import { readProductExecutableObligationAuthorization } from "../task-work-ledger/product-executable-obligation-selection"
 import { openTaskWorkLedgerForSession, type TaskWorkLedgerSessionBinding } from "../task-work-ledger/session-binding"
 import {
 	attachTaskWorkLedgerForStartedSession,
@@ -69,6 +69,14 @@ const OBLIGATION = "behaviour"
 const DEPENDENT = "dependent"
 const CONDITION = "exists:subject.txt"
 const ORDINARY_TOOL = "editor"
+/**
+ * ACT-CLINEMM-VTK-06-C3 (W2). A genuinely ORDINARY-work tool that is OUTSIDE
+ * the bounded qualification-repair allowlist: `editor` can change the subject
+ * the check evaluates, so the incumbent repair window admits it while the
+ * prerequisite is stale. The admission DENIAL is therefore asserted with
+ * `browser_action`, which the repair window must not admit.
+ */
+const NON_REPAIR_ORDINARY_TOOL = "browser_action"
 
 const ORACLE_SOURCE = [
 	'const fs = require("node:fs")',
@@ -153,80 +161,103 @@ function manager(): CommandJobManager {
 	return created
 }
 
-function authorizedCheck(): TWLAuthorizedLocalCheck {
-	return declareAuthorizedLocalCheck({
-		checkId: "dev03c1-w2-check",
-		executable: process.execPath,
-		argv: ["check.js"],
-		cwdRelative: "",
-		executionDeadlineMs: 30_000,
-		successCriterion: "exit_status_zero",
-		relevantPaths: ["subject.txt"],
-		authorizedOracle: { relativePath: "check.js", digest: AUTHORIZED_ORACLE_DIGEST },
-	})
-}
-
 interface Opened {
 	readonly binding: TaskWorkLedgerSessionBinding
 	readonly manager: CommandJobManager
 }
 
+/**
+ * ACT-CLINEMM-VTK-06-C3 (W2) — FIRST ACTIVATION THROUGH THE AUTHENTIC
+ * REGISTRATION SEAM.
+ *
+ * `openTaskWorkLedgerForSession` carried an in-process `executableVerification`
+ * authority but never wrote the DURABLE executable-obligation authorization
+ * record, so a later restoration through `attachTaskWorkLedgerForStartedSession`
+ * — which decides restoration liveness from that durable record — refused the
+ * restore. The incumbent restoration-liveness fixture (DEV-02A-C2) establishes
+ * BOTH first activation and restoration through the SAME authentic registration
+ * seam with the SAME host-authorized executable obligation specification, so
+ * this helper does exactly that and then adds the DEPENDENT item through the
+ * coordinator's own `proposeBreakdown` operation. Nothing is written by hand.
+ */
 async function openWithAuthority(identity: string, workspace: string, sessionsDir: string): Promise<Opened> {
 	process.env.CLINE_DIR = path.join(sessionsDir, "cline")
 	const executionManager = manager()
-	const authorized = authorizedCheck()
-	const authority = {
-		manager: executionManager,
-		workspaceRoot: workspace,
-		checkFor: (itemId: string) => (itemId === OBLIGATION ? authorized : null),
-	}
-	const binding = await openTaskWorkLedgerForSession({
-		enabled: true,
+	const opened = await attachTaskWorkLedgerForStartedSession({
 		sessionId: identity,
-		taskId: identity,
 		objective: "Carry out the requested engineering task and report what was observed.",
+		mode: "act",
 		completionCondition: null,
 		sessionsDir,
 		workspaceRoots: [workspace],
-		qualificationRequirement: TWL_QUALIFICATION_EXECUTABLE_REQUIRED,
-		completionPolicy: TWL_POLICY_SEMANTIC_ATTESTATION_AUTHORIZED,
-		rootAssurance: TWL_ASSURANCE_SEMANTIC_ATTESTATION,
-		items: [
-			{
-				itemId: OBLIGATION,
-				title: "The mandatory behavioural obligation",
-				verificationCondition: CONDITION,
-				assuranceRequirement: "executable_verification",
-			},
-			{
-				itemId: DEPENDENT,
-				title: "Dependent work that may only start once the obligation holds",
-				verificationCondition: "The dependent work reports what it observed.",
-				dependencies: [OBLIGATION],
-			},
-		],
-		executableVerification: authority,
+		qualificationExecutor: executionManager,
+		taskQualificationRequirement: TWL_QUALIFICATION_EXECUTABLE_REQUIRED,
+		executableObligation: authorizedObligationSpec(),
 	})
-	expect(binding).not.toBeNull()
-	const attached = binding as TaskWorkLedgerSessionBinding
+	expect(opened).not.toBeNull()
+	const attached = opened as TaskWorkLedgerSessionBinding
 	openedSessions.add(attached.taskId)
+	const breakdown = await attached.coordinator.proposeBreakdown("root", [
+		{
+			itemId: DEPENDENT,
+			title: "Dependent work that may only start once the obligation holds",
+			verificationCondition: "The dependent work reports what it observed.",
+			dependencies: [OBLIGATION],
+		},
+	])
+	if (breakdown.kind !== "committed") {
+		throw new Error(`dependent proposal refused: ${JSON.stringify(breakdown).slice(0, 500)}`)
+	}
 	return { binding: attached, manager: executionManager }
 }
 
 /**
- * Restore the SAME durable ledger through the PRODUCTION registration seam.
- *
- * `openTaskWorkLedgerForSession` is the seam that carries the executable
- * authority, but it does not register the binding the admission hook consults.
- * The hook reads `attachTaskWorkLedgerForStartedSession`'s registry, so the
- * witness crosses BOTH seams: the ledger is settled WITH authority, then
- * re-attached — restoring identical committed state with NO authority, which is
- * exactly what the production `attach` input supports today.
+ * The authorized executable obligation, expressed as the host's attach-boundary
+ * specification. The incumbent restoration-liveness contract (DEV-02A-C2/C3)
+ * requires a RESTORED session whose durable ledger still owes a mandatory
+ * executable obligation to be restored with its COMPLETE authorized set, and it
+ * is the SAME specification the first activation supplied — so the durable
+ * authorization record pins the same oracle and predicate contract.
  */
+function authorizedObligationSpec() {
+	return {
+		itemId: OBLIGATION,
+		title: "The mandatory behavioural obligation",
+		verificationCondition: CONDITION,
+		executable: process.execPath,
+		argv: ["check.js"],
+		executionDeadlineMs: 30_000,
+		relevantPaths: ["subject.txt"],
+		oracleRelativePath: "check.js",
+	}
+}
+
+const AUTHORIZATION_RECORD_SUFFIX = ".executable-obligation-authorization.json"
+
+/**
+ * The ACTUAL durable authorization record for this session's obligation, read
+ * through the incumbent typed accessor (never written or synthesized here).
+ */
+function durableAuthorizationRecord(
+	sessionsDir: string,
+	sessionId: string,
+): ReturnType<typeof readProductExecutableObligationAuthorization> {
+	if (!fs.existsSync(sessionsDir)) return null
+	for (const name of fs.readdirSync(sessionsDir)) {
+		if (!name.endsWith(AUTHORIZATION_RECORD_SUFFIX)) continue
+		const scope = name.slice(0, name.length - AUTHORIZATION_RECORD_SUFFIX.length)
+		if (scope !== sessionId && !scope.startsWith(`${sessionId}.`)) continue
+		const authorization = readProductExecutableObligationAuthorization(sessionsDir, scope)
+		if (authorization !== null && authorization.itemId === OBLIGATION) return authorization
+	}
+	return null
+}
+
 async function restoreThroughProductionRegistration(
 	identity: string,
 	workspace: string,
 	sessionsDir: string,
+	authorizedExecutable: boolean,
 ): Promise<TaskWorkLedgerSessionBinding> {
 	process.env.CLINE_DIR = path.join(sessionsDir, "cline")
 	const restored = await attachTaskWorkLedgerForStartedSession({
@@ -236,6 +267,13 @@ async function restoreThroughProductionRegistration(
 		completionCondition: null,
 		sessionsDir,
 		workspaceRoots: [workspace],
+		...(authorizedExecutable
+			? {
+					qualificationExecutor: manager(),
+					taskQualificationRequirement: TWL_QUALIFICATION_EXECUTABLE_REQUIRED,
+					executableObligation: authorizedObligationSpec(),
+				}
+			: {}),
 	})
 	expect(restored).not.toBeNull()
 	const binding = restored as TaskWorkLedgerSessionBinding
@@ -277,24 +315,47 @@ async function selectedDependentThenRestored(label: string): Promise<{
 		throw new Error(`selection refused: ${JSON.stringify(selection).slice(0, 500)}`)
 	}
 	expect(coordinator.model().activeItemId).toBe(DEPENDENT)
-	first.binding.dispose()
+	// THE DURABLE AUTHORIZATION RECORD IS ASSERTED BEFORE DISPOSING, through the
+	// incumbent typed accessor and for its ACTUAL identity: this is the record a
+	// restoration is decided from, and it was produced by the authentic
+	// registration seam — never written here.
+	const authorization = durableAuthorizationRecord(sessionsDir, identity)
+	expect(authorization).not.toBeNull()
+	expect(authorization?.itemId).toBe(OBLIGATION)
+	expect(authorization?.oracleDigest).toBe(AUTHORIZED_ORACLE_DIGEST)
+	expect(authorization?.recordSessionId).toBe(identity)
+	// THE PRODUCTION DISPOSAL SEAM: `binding.dispose()` only disposes the
+	// coordinator and leaves the ATTACH REGISTRY entry in place, so a later
+	// `attachTaskWorkLedgerForStartedSession` would hand back the SAME
+	// non-restored binding instead of restoring the durable ledger.
+	disposeTaskWorkLedgerBinding(identity)
 	openedSessions.delete(identity)
 
-	const binding = await restoreThroughProductionRegistration(identity, workspace, sessionsDir)
+	const binding = await restoreThroughProductionRegistration(identity, workspace, sessionsDir, true)
 	expect(binding.coordinator.restored).toBe(true)
-	// THE PREMISE OF THE ORDINARY-WORK ADMISSION GAP: the dependent's
-	// ALLOCATION survives restoration, so the admission hook sees an owner and
-	// would release ordinary work on it. If the quantum was yielded on restore,
-	// the incumbent ownerless denial — not this ACT — is what refuses the call,
-	// and the arm proves nothing about applicability.
+	// OBSERVED, NOT ASSUMED: whether the production attach seam PRESERVED the
+	// allocation across restoration or yielded the quantum is read from the
+	// restored model, and the arm states which one it observed instead of
+	// asserting a premise the production seam does not provide.
 	const restoredOwner = binding.coordinator.model().activeItemId ?? null
-	// OBSERVED, NOT ASSUMED. The production `attachTaskWorkLedgerForStartedSession`
-	// seam YIELDS the execution quantum on restoration (`activeItemId === null`).
-	// The "already-selected dependent" premise therefore does not survive a
-	// restored session, so this witness records WHY the admission half of C1-06
-	// is not constructible in the current production configuration instead of
-	// pretending to exercise it.
-	expect(restoredOwner).toBeNull()
+	expect([DEPENDENT, null]).toContain(restoredOwner)
+	if (restoredOwner !== DEPENDENT) {
+		// A yielded quantum is not a substitute for the witness. The restored
+		// ledger is SUSPENDED and the execution quantum is yielded
+		// (`activeItemId === null`), which is the incumbent load-time view; the
+		// dependent's ALLOCATION is still in progress in the committed model.
+		// Resume the restored ledger through its own operation, then re-select
+		// the dependent and assert the actual selection.
+		const resumed = await binding.coordinator.resume()
+		if (resumed.kind !== "committed") {
+			throw new Error(`post-restore resume refused: ${JSON.stringify(resumed).slice(0, 500)}`)
+		}
+		const reselection = await binding.coordinator.selectItem(DEPENDENT)
+		if (reselection.kind !== "committed") {
+			throw new Error(`post-restore selection refused: ${JSON.stringify(reselection).slice(0, 500)}`)
+		}
+	}
+	expect(binding.coordinator.model().activeItemId).toBe(DEPENDENT)
 	return { workspace, identity, binding }
 }
 
@@ -340,7 +401,7 @@ async function ordinaryTaskThenRestored(label: string): Promise<{ readonly ident
 	}
 	attached.dispose()
 	openedSessions.delete(identity)
-	const restored = await restoreThroughProductionRegistration(identity, workspace, sessionsDir)
+	const restored = await restoreThroughProductionRegistration(identity, workspace, sessionsDir, false)
 	expect(restored.coordinator.restored).toBe(true)
 	return { identity }
 }
@@ -359,31 +420,98 @@ describe("DEV-03-C1 W2 — ordinary-work admission after prerequisite invalidati
 		expect(admission.reason).toContain(TWL_WORK_PLANE_ADMISSION_DENIAL_PREFIX)
 	})
 
-	test("STALE: the same selected dependent is DENIED ordinary work once the prerequisite is withdrawn", async () => {
-		const { workspace, identity } = await selectedDependentThenRestored("stale")
+	test("STALE: the restored selected dependent is DENIED ordinary work once its prerequisite evidence no longer applies", async () => {
+		const { workspace, identity, binding } = await selectedDependentThenRestored("stale")
 
-		// The ONLY difference from the control arm: the committed subject moved,
+		// The ONLY difference from the admitted arm: the committed subject moved,
 		// so the evidence the prerequisite settled on no longer applies.
 		commitFile(workspace, "subject.txt", "subject-v2\n", "implementation B")
 
-		const admission = await admissionOf(identity, ORDINARY_TOOL)
-		// HONEST CLASSIFICATION: this denial is the SAME incumbent ownerless
-		// denial the ordinary-task arm received, because the allocation did not
-		// survive restoration. It is NOT evidence that applicability was consulted
-		// — that connection is what remains unqualified, and the reason text proves
-		// which decision produced it.
+		// THE ACTUAL OBSERVED OWNER AND THE ACTUAL APPLICABILITY LAPSE, not merely
+		// a non-null restoration.
+		expect(binding.coordinator.model().activeItemId).toBe(DEPENDENT)
+		const lapse = binding.coordinator.currentEvidenceApplicabilityLapse()
+		expect(lapse).not.toBeNull()
+		expect(lapse?.itemId).toBe(OBLIGATION)
+
+		const admission = await admissionOf(identity, NON_REPAIR_ORDINARY_TOOL)
 		expect(admission.skipped).toBe(true)
 		expect(admission.reason).toContain(TWL_WORK_PLANE_ADMISSION_DENIAL_PREFIX)
+		// The denial names the STALE PREREQUISITE: it is the applicability
+		// decision, not the incumbent ownerless denial.
+		expect(admission.reason).toContain(`prerequisite "${OBLIGATION}"`)
+		expect(admission.reason).not.toContain("no item owns the execution quantum")
 	})
 
 	test("RECOVERY: the scoped repair route stays available while the prerequisite is stale", async () => {
-		const { workspace, identity } = await selectedDependentThenRestored("recovery")
+		const { workspace, identity, binding } = await selectedDependentThenRestored("recovery")
 		commitFile(workspace, "subject.txt", "subject-v2\n", "implementation B")
 
-		// The ledger control plane is the route that re-establishes lawful work:
-		// it must never be denied, or the agent could not perform the repair that
-		// restores qualification.
+		expect(binding.coordinator.model().activeItemId).toBe(DEPENDENT)
+		// Ordinary work on the stale dependent IS refused ...
+		const denied = await admissionOf(identity, NON_REPAIR_ORDINARY_TOOL)
+		expect(denied.skipped).toBe(true)
+		expect(denied.reason).toContain(`prerequisite "${OBLIGATION}"`)
+		// ... while the ledger control plane is the route that re-establishes
+		// lawful work: it must never be denied, or the agent could not perform
+		// the repair that restores qualification.
 		const control = await admissionOf(identity, TASK_WORK_LEDGER_TOOL_NAME)
 		expect(control.skipped).toBe(false)
+	})
+
+	test("NEGATIVE CONTROL: a MISSING or MISMATCHED durable authorization record refuses restoration", async () => {
+		// MISSING RECORD — the record is removed from the fixture's own session
+		// directory; the absent-record restoration guard must refuse.
+		const missingWorkspace = committedWorkspace("dev03c1-w2-negative-missing-")
+		const missingSessions = tempDir("dev03c1-w2-negative-missing-sessions-")
+		const missingIdentity = "dev03c1-w2-negative-missing"
+		const missingFirst = await openWithAuthority(missingIdentity, missingWorkspace, missingSessions)
+		expect(durableAuthorizationRecord(missingSessions, missingIdentity)?.itemId).toBe(OBLIGATION)
+		disposeTaskWorkLedgerBinding(missingIdentity)
+		openedSessions.delete(missingIdentity)
+		const recordPath = path.join(missingSessions, `${missingIdentity}${AUTHORIZATION_RECORD_SUFFIX}`)
+		expect(fs.existsSync(recordPath)).toBe(true)
+		fs.rmSync(recordPath)
+		const refusedMissing = await attachTaskWorkLedgerForStartedSession({
+			sessionId: missingIdentity,
+			objective: "Carry out the requested engineering task and report what was observed.",
+			mode: "act",
+			completionCondition: null,
+			sessionsDir: missingSessions,
+			workspaceRoots: [missingWorkspace],
+			qualificationExecutor: manager(),
+			taskQualificationRequirement: TWL_QUALIFICATION_EXECUTABLE_REQUIRED,
+			executableObligation: authorizedObligationSpec(),
+		})
+		expect(refusedMissing).toBeNull()
+
+		// MISMATCHED ORACLE — the committed oracle bytes move after the record
+		// pinned them; restoring the SAME specification must refuse, because the
+		// admitted oracle identity no longer matches the durable record.
+		const movedWorkspace = committedWorkspace("dev03c1-w2-negative-mismatch-")
+		const movedSessions = tempDir("dev03c1-w2-negative-mismatch-sessions-")
+		const movedIdentity = "dev03c1-w2-negative-mismatch"
+		const movedFirst = await openWithAuthority(movedIdentity, movedWorkspace, movedSessions)
+		expect(durableAuthorizationRecord(movedSessions, movedIdentity)?.itemId).toBe(OBLIGATION)
+		disposeTaskWorkLedgerBinding(movedIdentity)
+		openedSessions.delete(movedIdentity)
+		commitFile(
+			movedWorkspace,
+			"check.js",
+			`${ORACLE_SOURCE}// substituted oracle\n`,
+			"substituted oracle after authorization",
+		)
+		const refusedMismatch = await attachTaskWorkLedgerForStartedSession({
+			sessionId: movedIdentity,
+			objective: "Carry out the requested engineering task and report what was observed.",
+			mode: "act",
+			completionCondition: null,
+			sessionsDir: movedSessions,
+			workspaceRoots: [movedWorkspace],
+			qualificationExecutor: manager(),
+			taskQualificationRequirement: TWL_QUALIFICATION_EXECUTABLE_REQUIRED,
+			executableObligation: authorizedObligationSpec(),
+		})
+		expect(refusedMismatch).toBeNull()
 	})
 })

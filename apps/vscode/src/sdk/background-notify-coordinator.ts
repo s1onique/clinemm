@@ -2778,6 +2778,28 @@ export class BackgroundNotifyCoordinator {
 	 */
 	private readonly terminalReceipts = new Map<string, CompactTerminalReceipt>()
 	/**
+	 * ACT-CLINEMM-VCC-02-C1 (W2) — IDENTITIES WHOSE RETAINED FACT BACKS NO
+	 * OBLIGATION.
+	 *
+	 * A fact retained by `retainTerminalFactForLaterObligation` exists for an
+	 * obligation that is registered LATER, so at retention time it backs
+	 * nothing. Two conservation properties depend on remembering that:
+	 *
+	 *   1. Such a slot is RECLAIMABLE PROPERTY. When the bounded primary store
+	 *      is full and a genuinely ADMITTED obligation needs a slot, the oldest
+	 *      retained-unbacked fact is reclaimed rather than degrading the
+	 *      admitted obligation to `capacity_drop`
+	 *      (`reclaimRetainedUnbackedFact`).
+	 *   2. Retention happens AT MOST ONCE per identity. A later terminal fact
+	 *      published after that identity's obligation was settled must not
+	 *      resurrect an orphan receipt that nothing can ever drain.
+	 *
+	 * MEMORY IS BOUNDED: at most `2 * MAX_TERMINAL_RECEIPTS` identities are
+	 * remembered (FIFO drop of the oldest). The coordinator stays
+	 * process-ephemeral and the set is cleared by `dispose()`.
+	 */
+	private readonly retainedUnbackedFactJobIds = new Set<string>()
+	/**
 	 * ACT-CLINEMM-P0-HELD-TERMINAL-EVICTION-CONSERVATION01 / CORR03
 	 * (HTEC01-CORR02 / HALT_CAPACITY_DROP_LRU_RECREATES_ORIGINAL_DEFECT):
 	 *
@@ -3321,7 +3343,28 @@ export class BackgroundNotifyCoordinator {
 		// The disposition is deleted here (NOT consumed into some other
 		// structure): the settlement is the authoritative event that
 		// ends the obligation's need for the failure disposition.
-		this.terminalDispositions.delete(jobId)
+		//
+		// ACT-CLINEMM-VTK-05-C3-CONTAINMENT-AUTHORITY-REPAIR-AND-EXECUTED-
+		// CORRESPONDENCE-01 (W1.1/W1.2) — BOUNDED CAUSAL REPAIR.
+		//
+		// A `containment_failed` disposition is NOT a representation of
+		// the observation obligation: it is the job-specific CONTAINMENT
+		// AUTHORITY (the owned process group's postcondition was never
+		// proven `gone`). Deleting it here made observation bookkeeping
+		// decide containment safety — an observation settlement (Path C
+		// `command_status`, or any other credit release that funnels
+		// through this single authoritative settlement path) fabricated
+		// containment recovery the evidence does not support.
+		//
+		// The disposition now survives the observation settlement and is
+		// retired ONLY by its own established lifecycle: an authoritative
+		// matching `command_job_containment_reconciled` fact
+		// (`resolveContainmentRequirement`), or the bounded reclamation in
+		// `evictReclaimableTerminalDispositions`. Every OTHER disposition
+		// kind keeps the incumbent delete-on-settle semantics.
+		if (this.terminalDispositions.get(jobId)?.kind !== "containment_failed") {
+			this.terminalDispositions.delete(jobId)
+		}
 		if (this.outstandingObligationIdentities().size < before) {
 			this.capacityProgressRevision += 1
 		}
@@ -4026,6 +4069,127 @@ export class BackgroundNotifyCoordinator {
 	}
 
 	/**
+	 * ACT-CLINEMM-VCC-02-C1 (W2) — RECLAIM A RETAINED, UNBACKED TERMINAL FACT.
+	 *
+	 * A retained fact backs NO obligation, so its slot is RECLAIMABLE PROPERTY.
+	 * When the bounded primary store is full and a genuinely ADMITTED obligation
+	 * needs a slot, the oldest retained-unbacked fact is reclaimed instead of
+	 * degrading that obligation to the `capacity_drop` disposition.
+	 *
+	 * A fact that backs a LIVE obligation is never reclaimed
+	 * (`ownsOutstandingObligation`), so the incumbent HTEC-01 conservation rule —
+	 * an admitted obligation's backing is never evicted — is preserved exactly.
+	 *
+	 * ACT-CLINEMM-VCC-03 (W2) — DISCOVERABILITY MUST NOT DEPEND ON THE BOUNDED
+	 * DUPLICATE HISTORY. This scan used to iterate ONLY
+	 * `retainedUnbackedFactJobIds`, which is FIFO-bounded at
+	 * `2 * MAX_TERMINAL_RECEIPTS` by `rememberRetainedFact`. That set is a
+	 * DUPLICATE-SUPPRESSION memory; reusing it as the reclamation index made a
+	 * slot's reclaimability a finite-horizon property of that memory. Once an
+	 * identity's index entry aged out while its receipt still occupied a primary
+	 * slot, the slot held NO obligation yet could not yield to admitted work, so
+	 * a legitimate receipt degraded to the `capacity_drop` disposition (C08).
+	 *
+	 * The live receipts themselves are the authoritative resource set, and
+	 * `ownsOutstandingObligation` is the single ownership predicate that
+	 * settlement and barrier membership already share. Scanning the STORE
+	 * therefore makes every live reclaimable receipt discoverable regardless of
+	 * how far the duplicate history has rotated, and the incumbent conservation
+	 * rule is preserved because an owned obligation is still never touched.
+	 */
+	private reclaimRetainedUnbackedFact(): boolean {
+		if (this.disposed) return false
+		// Insertion order == age order, so the oldest reclaimable fact goes first.
+		for (const [jobId, receipt] of this.terminalReceipts) {
+			if (this.ownsOutstandingObligation(jobId, receipt.sessionId, receipt.taskId)) continue
+			this.terminalReceipts.delete(jobId)
+			this.retainedUnbackedFactJobIds.delete(jobId)
+			return true
+		}
+		return false
+	}
+
+	/**
+	 * Remember that this identity's retained fact backs no obligation. Bounded
+	 * by `2 * MAX_TERMINAL_RECEIPTS` identities (FIFO drop of the oldest), so the
+	 * memory cannot grow without limit in a long-lived session.
+	 */
+	private rememberRetainedFact(jobId: string): void {
+		if (this.retainedUnbackedFactJobIds.size >= MAX_TERMINAL_RECEIPTS * 2) {
+			const oldest = this.retainedUnbackedFactJobIds.values().next()
+			if (!oldest.done) this.retainedUnbackedFactJobIds.delete(oldest.value)
+		}
+		this.retainedUnbackedFactJobIds.add(jobId)
+	}
+
+	/**
+	 * ACT-CLINEMM-VCC-02 (W2) — RETAIN A TERMINAL FACT FOR A LATER
+	 * OBLIGATION instead of discarding it.
+	 *
+	 * `recordTerminalReceipt` is a WRITER-TIME decision: it kept a fact only
+	 * for an obligation the BCB ALREADY held. The required non-notify
+	 * observation is registered at a DIFFERENT time (the RUNNING handoff),
+	 * so a terminal event processed while no obligation was held DISCARDED
+	 * the fact. An obligation registered afterwards then had NO receipt:
+	 * `pendingNonNotifyDeliveriesForOwner` could never emit it
+	 * (`if (!receipt) continue`), so the HOJO-01 host-owned delivery
+	 * fallback was structurally unreachable, and `settleTerminalObservation`
+	 * refused (no receipt AND no `containment_failed` disposition). Both
+	 * legal discharge transports were dead while the obligation kept the
+	 * completion barrier held.
+	 *
+	 * The fact is therefore RETAINED in the EXISTING bounded receipt store
+	 * under the caller's authoritative owner identity, so a non-notify
+	 * obligation registered for that identity stays deliverable and
+	 * settleable through the incumbent transports, which keep their own
+	 * owner, running-state and containment checks.
+	 *
+	 * Retention is NOT settlement: the caller's `no_obligation` result is
+	 * preserved, so nothing can mistake a retained fact for a discharged
+	 * obligation. Fail closed: an unattributed fact (no owner session), a
+	 * containment-failed classification (that class has its own guard
+	 * path), a `running` state (not terminal), an existing slot for the
+	 * same job, or a full store is never retained.
+	 */
+	private retainTerminalFactForLaterObligation(input: {
+		jobId: string
+		sessionId: string
+		taskId: string | undefined
+		terminalState: CommandJobState
+		exitCode: number | undefined
+		reason: string | undefined
+		isContainmentFailed: boolean
+	}): void {
+		if (this.disposed) return
+		if (!input.sessionId) return
+		if (input.isContainmentFailed) return
+		if (input.terminalState === "running") return
+		if (this.terminalReceipts.has(input.jobId) || this.capacityDroppedReceipts.has(input.jobId)) {
+			return
+		}
+		if (this.retainedUnbackedFactJobIds.has(input.jobId)) {
+			// A fact for this identity was ALREADY retained once. Retaining it
+			// AGAIN would resurrect an orphan receipt for an identity whose
+			// obligation was already discharged and whose slot was reclaimed —
+			// nothing could ever drain it (C03).
+			return
+		}
+		if (this.terminalReceipts.size >= MAX_TERMINAL_RECEIPTS) return
+		this.rememberRetainedFact(input.jobId)
+		this.terminalReceipts.set(input.jobId, {
+			jobId: input.jobId,
+			sessionId: input.sessionId,
+			taskId: input.taskId,
+			terminalState: input.terminalState,
+			exitCode: input.exitCode,
+			reason: input.reason,
+			isContainmentFailed: false,
+			outputRetained: false,
+			recordedAtMs: this.options.now(),
+		})
+	}
+
+	/**
 	 * ACT-CLINEMM-BACKGROUND-COMPLETION-BARRIER01-CORRECTION02:
 	 * Consume a non-notify terminal observation. Called by the
 	 * owning turn when it observes the terminal fact (the canonical
@@ -4210,6 +4374,21 @@ export class BackgroundNotifyCoordinator {
 		const hasReserved = this.reservedMarkers.has(input.jobId)
 		const hasNonNotify = !!nonNotifyOwner
 		if (!hasMarker && !hasReserved && !hasNonNotify) {
+			// ACT-CLINEMM-VCC-02 — TERMINAL OBSERVATION SETTLEMENT REPAIR.
+			//
+			// No obligation is held for this job at the terminal event, so
+			// nothing is settled here and the incumbent `no_obligation`
+			// result is preserved verbatim. The FACT, however, must not be
+			// DISCARDED: the required non-notify observation is registered at
+			// the RUNNING handoff, so an obligation for this identity can be
+			// registered after this event. Without the retained fact such an
+			// obligation has no receipt, which makes the HOJO-01 delivery
+			// fallback unreachable (`pendingNonNotifyDeliveriesForOwner`
+			// begins `if (!receipt) continue`) and makes
+			// `settleTerminalObservation` refuse — leaving the obligation
+			// with no authorized settlement transport at all while the
+			// completion barrier keeps holding on it.
+			this.retainTerminalFactForLaterObligation(input)
 			return { kind: "no_obligation" }
 		}
 		// Resolve owner from the held-obligation record. The
@@ -4259,7 +4438,17 @@ export class BackgroundNotifyCoordinator {
 			return { kind: "recorded" }
 		}
 		// Resource cap enforcement.
-		if (this.terminalReceipts.size >= MAX_TERMINAL_RECEIPTS && !this.terminalReceipts.has(input.jobId)) {
+		//
+		// ACT-CLINEMM-VCC-02-C1 (W2) — NON-INTERFERENCE. A retained fact that
+		// backs NO obligation is reclaimable property, so an ADMITTED obligation
+		// never loses its backing to one. Reclaiming is attempted FIRST; only
+		// when every slot genuinely backs a live obligation does the incumbent
+		// `at_capacity` / `capacity_drop` disposition apply unchanged.
+		if (
+			this.terminalReceipts.size >= MAX_TERMINAL_RECEIPTS &&
+			!this.terminalReceipts.has(input.jobId) &&
+			!this.reclaimRetainedUnbackedFact()
+		) {
 			// Cap reached AND this is a new receipt (not a
 			// replacement). HTEC01-CORR01 / P0: refuse to
 			// record the receipt (memory bounded) but record
@@ -4892,6 +5081,28 @@ export class BackgroundNotifyCoordinator {
 			return { kind: "capacity_drop", receipt: capacityDrop.receipt }
 		}
 		const receipt = this.terminalReceipts.get(input.jobId)
+		// ACT-CLINEMM-VCC-02 — A RETAINED FACT IS BACKING, NOT A SETTLEMENT.
+		//
+		// A terminal fact retained for a LATER obligation (see
+		// `retainTerminalFactForLaterObligation`) exists so that an obligation
+		// registered afterwards — the required non-notify observation is
+		// registered at the RUNNING handoff, not at terminalization — still
+		// has deliverable, settleable backing. It is NOT itself an obligation.
+		//
+		// Draining it while this owner holds NO outstanding obligation would
+		// settle nothing and manufacture a settlement for a job the host never
+		// admitted. The incumbent contract is explicit: observation is
+		// REGISTERED at launch, never inferred at terminalization. The retained
+		// fact becomes drainable exactly when the obligation is registered,
+		// which is what the normal path below does.
+		if (
+			receipt &&
+			receipt.sessionId === input.sessionId &&
+			receipt.taskId === input.taskId &&
+			!this.ownsOutstandingObligation(input.jobId, input.sessionId, input.taskId)
+		) {
+			return { kind: "not_present" }
+		}
 		if (!receipt) {
 			// ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-04 /
 			// OOA-01) — ORPHANED OBSERVATION AUTHORITY.
@@ -5581,6 +5792,28 @@ export class BackgroundNotifyCoordinator {
 			if (outstanding.has(`job:${jobId}`)) {
 				continue
 			}
+			// ACT-CLINEMM-VTK-05-C3-CONTAINMENT-AUTHORITY-REPAIR-AND-
+			// EXECUTED-CORRESPONDENCE-01 (W1.5) — MANDATORY CONTAINMENT IS
+			// NOT RECLAIMABLE.
+			//
+			// A `containment_failed` disposition is the job-specific
+			// CONTAINMENT AUTHORITY, not a representation of an
+			// observation obligation. Once observation settlement stopped
+			// deleting it, an UNSETTLED containment requirement would
+			// otherwise become "reclaimable" the moment its observation
+			// settled — so a bounded-store pressure event would silently
+			// discard mandatory containment safety. That would replace the
+			// repaired coupling with a capacity-dependent one.
+			//
+			// It is retired ONLY by its own lifecycle: an authoritative
+			// matching reconciliation (`resolveContainmentRequirement`).
+			// Boundedness: the protected population is exactly the owner's
+			// UNRESOLVED containment requirements, each of which needs a
+			// real terminalization verdict, and each of which leaves this
+			// set as soon as authoritative recovery resolves it.
+			if (this.terminalDispositions.get(jobId)?.kind === "containment_failed") {
+				continue
+			}
 			this.terminalDispositions.delete(jobId)
 		}
 	}
@@ -5603,6 +5836,102 @@ export class BackgroundNotifyCoordinator {
 			return undefined
 		}
 		return this.terminalDispositions.get(jobId)
+	}
+
+	/**
+	 * ACT-CLINEMM-VTK-05-C3-CONTAINMENT-AUTHORITY-REPAIR-AND-EXECUTED-
+	 * CORRESPONDENCE-01 (W1.3) — AUTHORITATIVE CONTAINMENT RECOVERY.
+	 *
+	 * Retire the job-specific CONTAINMENT requirement of `jobId` because a
+	 * LATER, AUTHORITATIVE production fact proved the ORIGINAL owned PGID
+	 * `gone` (`CommandJobManager.applyContainmentReconciliation` after a
+	 * fresh postcondition probe, published as
+	 * `command_job_containment_reconciled`).
+	 *
+	 * THIS IS THE ONLY AUTHORITY THAT RESOLVES A CONTAINMENT REQUIREMENT.
+	 * Observation settlement does not (`settleObligationCredit` now
+	 * preserves the disposition), a terminal-looking snapshot does not, a
+	 * cancelled state does not, and a repeated `command_status` does not.
+	 *
+	 * OWNERSHIP AND EXECUTION IDENTITY ARE CONSERVED:
+	 *   - the ORIGINAL launch-time `sessionId` must match the recorded
+	 *     disposition owner, so a FOREIGN recovery cannot release this
+	 *     owner's requirement;
+	 *   - when the event carries the task identity it must match too;
+	 *   - when BOTH the disposition and the recovery carry the ORIGINAL
+	 *     owned `pgid`, it must match — a STALE recovery for a reused
+	 *     job identity is non-mutating.
+	 *
+	 * IDEMPOTENT: the matching disposition is deleted, so a REPEATED
+	 * matching recovery finds nothing to retire and has no further
+	 * logical effect (no second effect occurrence, no resurrected
+	 * requirement).
+	 *
+	 * The observation obligation is NOT touched: recovery must not consume
+	 * an unobserved terminal result.
+	 */
+	resolveContainmentRequirement(input: {
+		jobId: string
+		sessionId: string
+		taskId: string | undefined
+		/** The ORIGINAL owned PGID the authoritative probe proved `gone`. */
+		pgid?: number
+	}): ContainmentResolution {
+		if (this.disposed) {
+			return { kind: "no_matching_requirement", jobId: input.jobId }
+		}
+		if (!input.jobId || typeof input.jobId !== "string") {
+			return { kind: "no_matching_requirement", jobId: input.jobId }
+		}
+		const disposition = this.terminalDispositions.get(input.jobId)
+		if (disposition?.kind !== "containment_failed") {
+			// Nothing to retire: an ordinary job has no containment
+			// requirement, and an ALREADY reconciled job has none either.
+			return { kind: "no_matching_requirement", jobId: input.jobId }
+		}
+		if (disposition.sessionId !== input.sessionId) {
+			return {
+				kind: "owner_mismatch",
+				jobId: input.jobId,
+				recordedSessionId: disposition.sessionId,
+			}
+		}
+		if (input.taskId !== undefined && disposition.taskId !== input.taskId) {
+			return {
+				kind: "owner_mismatch",
+				jobId: input.jobId,
+				recordedSessionId: disposition.sessionId,
+			}
+		}
+		// VTK-05-C4 (W3.1) — INSUFFICIENT EVIDENCE IS NOT RECOVERY.
+		//
+		// The retained disposition names the ORIGINAL owned PGID, and the
+		// documented authority retires containment ONLY because a LATER
+		// authoritative fact proved THAT group `gone`. Evidence that names
+		// no process group at all cannot be that proof, so it must not
+		// retire the requirement (fail closed).
+		//
+		// The requirement is deliberately ONE-SIDED: when the disposition
+		// recorded no PGID there is no identity to conserve, and the
+		// requirement stays resolvable by the recorded owner identity
+		// alone. This adds no new identity field and no new authority.
+		if (disposition.pgid !== undefined && input.pgid === undefined) {
+			return {
+				kind: "insufficient_evidence",
+				jobId: input.jobId,
+				recordedPgid: disposition.pgid,
+			}
+		}
+		if (disposition.pgid !== undefined && input.pgid !== undefined && disposition.pgid !== input.pgid) {
+			return {
+				kind: "stale_evidence",
+				jobId: input.jobId,
+				recordedPgid: disposition.pgid,
+				evidencePgid: input.pgid,
+			}
+		}
+		this.terminalDispositions.delete(input.jobId)
+		return { kind: "resolved", jobId: input.jobId }
 	}
 
 	/**
@@ -6690,6 +7019,23 @@ export class BackgroundNotifyCoordinator {
 		const existing = this.pendingCanonicalObservations.get(invocationId)
 		if (existing) {
 			existing.push(observation)
+			// ACT-CLINEMM-EAC-11-C1 (W3): REGISTRATION INTO AN EXISTING
+			// INVOCATION was silent, so the second and later identities of one
+			// invocation (the `allOutstanding` batch) had no registration record
+			// and could not be attributed to their invocation in the export. One
+			// record per appended observation keeps every jobId joinable without
+			// a second ledger or ring.
+			captureTerminalObservationDiagnostic(() => ({
+				event: "terminal_observation_deferred" as const,
+				capturedAt: this.options.now(),
+				phase: "registered" as const,
+				invocationId,
+				jobId: observation.jobId,
+				ownerSessionId: observation.sessionId,
+				ownerTaskId: observation.taskId ?? null,
+				resolution: observation.resolution,
+				affectedCount: 1,
+			}))
 			return
 		}
 		// Bounded retention: a single owner can owe at most
@@ -6716,19 +7062,23 @@ export class BackgroundNotifyCoordinator {
 			// previously SILENT, so an incident could not distinguish
 			// "never registered" from "registered, then evicted".
 			const evicted = this.pendingCanonicalObservations.get(oldest)
-			const evictedFirst = evicted?.[0]
 			this.pendingCanonicalObservations.delete(oldest)
-			captureTerminalObservationDiagnostic(() => ({
-				event: "terminal_observation_deferred" as const,
-				capturedAt: this.options.now(),
-				phase: "released_bounded_eviction" as const,
-				invocationId: oldest,
-				jobId: evictedFirst?.jobId ?? "",
-				ownerSessionId: evictedFirst?.sessionId ?? null,
-				ownerTaskId: evictedFirst?.taskId ?? null,
-				resolution: evictedFirst?.resolution ?? null,
-				affectedCount: evicted?.length ?? 0,
-			}))
+			// ACT-CLINEMM-EAC-11-C1 (W3): one record PER EVICTED OBSERVATION.
+			// A single record named only the first jobId, so the other identities
+			// of a multi-observation invocation disappeared from the archive.
+			for (const evictedObservation of evicted ?? []) {
+				captureTerminalObservationDiagnostic(() => ({
+					event: "terminal_observation_deferred" as const,
+					capturedAt: this.options.now(),
+					phase: "released_bounded_eviction" as const,
+					invocationId: oldest,
+					jobId: evictedObservation.jobId,
+					ownerSessionId: evictedObservation.sessionId ?? null,
+					ownerTaskId: evictedObservation.taskId ?? null,
+					resolution: evictedObservation.resolution ?? null,
+					affectedCount: evicted?.length ?? 0,
+				}))
+			}
 		}
 		this.pendingCanonicalObservations.set(invocationId, [observation])
 		// ACT-CLINEMM-EAC-11 (W2): registration CREATES the
@@ -6773,6 +7123,22 @@ export class BackgroundNotifyCoordinator {
 			}
 			this.pendingCanonicalObservations.delete(invocationId)
 			released += records.length
+			// ACT-CLINEMM-EAC-11-C1 (W3): the owner-scoped abort discard was the
+			// same silent release as the invocation-scoped one. One record per
+			// discarded observation keeps every jobId attributable.
+			for (const discarded of records) {
+				captureTerminalObservationDiagnostic(() => ({
+					event: "terminal_observation_deferred" as const,
+					capturedAt: this.options.now(),
+					phase: "released_owner_discard" as const,
+					invocationId,
+					jobId: discarded.jobId,
+					ownerSessionId: discarded.sessionId ?? null,
+					ownerTaskId: discarded.taskId ?? null,
+					resolution: discarded.resolution ?? null,
+					affectedCount: records.length,
+				}))
+			}
 		}
 		return released
 	}
@@ -6794,17 +7160,23 @@ export class BackgroundNotifyCoordinator {
 			this.pendingCanonicalObservations.delete(invocationId)
 			released += records.length
 			// ACT-CLINEMM-EAC-11 (W2): the owner-change release was SILENT.
-			captureTerminalObservationDiagnostic(() => ({
-				event: "terminal_observation_deferred" as const,
-				capturedAt: this.options.now(),
-				phase: "released_owner_change" as const,
-				invocationId,
-				jobId: first.jobId,
-				ownerSessionId: first.sessionId ?? null,
-				ownerTaskId: first.taskId ?? null,
-				resolution: first.resolution ?? null,
-				affectedCount: records.length,
-			}))
+			// ACT-CLINEMM-EAC-11-C1 (W3): one record PER AFFECTED OBSERVATION,
+			// so every released jobId stays attributable to its invocation.
+			// `affectedCount` remains the transition-level count and must never
+			// be summed across these records.
+			for (const releasedObservation of records) {
+				captureTerminalObservationDiagnostic(() => ({
+					event: "terminal_observation_deferred" as const,
+					capturedAt: this.options.now(),
+					phase: "released_owner_change" as const,
+					invocationId,
+					jobId: releasedObservation.jobId,
+					ownerSessionId: releasedObservation.sessionId ?? null,
+					ownerTaskId: releasedObservation.taskId ?? null,
+					resolution: releasedObservation.resolution ?? null,
+					affectedCount: records.length,
+				}))
+			}
 		}
 		return released
 	}
@@ -6859,7 +7231,8 @@ export class BackgroundNotifyCoordinator {
 				ownerTaskId: null,
 				settlementOutcome: null,
 				resolution: null,
-				stillHeldAtReevaluation: null,
+				heldAtCommitmentBoundary: null,
+				reevaluationMembership: "unavailable" as const,
 			}))
 			return 0
 		}
@@ -6890,7 +7263,20 @@ export class BackgroundNotifyCoordinator {
 					ownerTaskId: observation.taskId ?? null,
 					settlementOutcome,
 					resolution,
-					stillHeldAtReevaluation: this.holdsObservationObligation(observation.jobId),
+					// ACT-CLINEMM-EAC-11-C1 (W1): the incumbent OWNER-SCOPED
+					// unconsumed-terminal projection is the authoritative
+					// membership authority the completion barrier itself
+					// consults — held-terminal results included, in-flight
+					// reservations excluded. It is read AT this boundary, after
+					// this boundary's own settlement work.
+					heldAtCommitmentBoundary: this.unconsumedOwnedTerminalJobIdsForOwner(
+						observation.sessionId,
+						observation.taskId,
+					).includes(observation.jobId),
+					// The C10/BCB reevaluation is NOT observed here, so its
+					// membership is reported as unavailable and is never
+					// inferred from the value above.
+					reevaluationMembership: "unavailable" as const,
 				}))
 			if (handoff.isError) {
 				captureCommitment("rejected_error", null, null)
@@ -6940,20 +7326,22 @@ export class BackgroundNotifyCoordinator {
 	}
 
 	/**
-	 * ACT-CLINEMM-EAC-11 (W2): does the coordinator STILL hold an
-	 * observation obligation for this job?
+	 * ACT-CLINEMM-EAC-11 (W2) / ACT-CLINEMM-EAC-11-C1 (W1): the membership
+	 * authority used at the commitment boundary is the incumbent OWNER-SCOPED
+	 * unconsumed-terminal projection
+	 * (`unconsumedOwnedTerminalJobIdsForOwner`, the exact provider the
+	 * completion barrier's BCB/C10 conjunct consults).
 	 *
-	 * This is a DIRECT read of the incumbent held sets, so it is an
-	 * authoritative membership observation at the transition — it is never
-	 * inferred from a timestamp, a count or sequence proximity.
+	 * The predecessor private helper `holdsObservationObligation` was REMOVED:
+	 * it read `notificationMarkers` / `reservedMarkers` /
+	 * `nonNotifyTerminalObservations` by BARE job id, so it (a) omitted
+	 * `heldTerminalResults` — a legitimate held-terminal representation — from
+	 * membership, (b) counted `reservedMarkers`, which the authoritative
+	 * unconsumed projection deliberately excludes, and (c) was not owner-scoped,
+	 * so a foreign owner's marker could be reported as this obligation's. It
+	 * therefore did not approximate authoritative completion membership and must
+	 * not be reintroduced.
 	 */
-	private holdsObservationObligation(jobId: string): boolean {
-		return (
-			this.notificationMarkers.has(jobId) ||
-			this.reservedMarkers.has(jobId) ||
-			this.nonNotifyTerminalObservations.has(jobId)
-		)
-	}
 
 	/**
 	 * ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01-C1 (AMENDMENT A1)
@@ -6973,6 +7361,24 @@ export class BackgroundNotifyCoordinator {
 			return 0
 		}
 		this.pendingCanonicalObservations.delete(invocationId)
+		// ACT-CLINEMM-EAC-11-C1 (W3): the EXPLICIT OWNER DISCARD was the last
+		// silent release path — the record type declared
+		// `released_owner_discard` but nothing emitted it, so a discarded
+		// observation was indistinguishable from one that was never registered.
+		// One record per discarded observation keeps every jobId attributable.
+		for (const discarded of pending) {
+			captureTerminalObservationDiagnostic(() => ({
+				event: "terminal_observation_deferred" as const,
+				capturedAt: this.options.now(),
+				phase: "released_owner_discard" as const,
+				invocationId,
+				jobId: discarded.jobId,
+				ownerSessionId: discarded.sessionId ?? null,
+				ownerTaskId: discarded.taskId ?? null,
+				resolution: discarded.resolution ?? null,
+				affectedCount: pending.length,
+			}))
+		}
 		return pending.length
 	}
 
@@ -7421,6 +7827,10 @@ export class BackgroundNotifyCoordinator {
 		// gone, so the capacity-drop dispositions go with
 		// it.
 		this.capacityDroppedReceipts.clear()
+		// ACT-CLINEMM-VCC-02-C1 (W2): the retained-unbacked-fact memory is
+		// process-ephemeral too — on dispose the whole held set is gone, so the
+		// identities it remembered go with it.
+		this.retainedUnbackedFactJobIds.clear()
 	}
 
 	diagnosticMarkerCount(): number {
@@ -7623,6 +8033,26 @@ export const legacyConsumeTerminalPolicy: ConsumeTerminalAuthorityFn = async (in
  * via `console.warn` in production; the BCB's `recordTerminalReceipt`
  * is itself error-safe).
  */
+/**
+ * VTK-05-C4 — THE CONTAINMENT AUTHORITY'S VERDICT, AS A VALUE.
+ *
+ * `resolveContainmentRequirement` is the ONLY authority that retires a
+ * job-specific containment requirement. Its verdict is a first-class value so
+ * the receipt seam can RETURN it and the controller publication can be gated by
+ * the SAME decision — without a second authority, a parallel identity check, or
+ * any new state.
+ *
+ * `insufficient_evidence` (VTK-05-C4 W3.1) is the fail-closed case: the
+ * retained disposition names the ORIGINAL owned PGID and the recovery evidence
+ * names none, so the evidence cannot be the proof that THIS group is `gone`.
+ */
+export type ContainmentResolution =
+	| { kind: "resolved"; jobId: string }
+	| { kind: "no_matching_requirement"; jobId: string }
+	| { kind: "owner_mismatch"; jobId: string; recordedSessionId: string }
+	| { kind: "stale_evidence"; jobId: string; recordedPgid: number; evidencePgid: number }
+	| { kind: "insufficient_evidence"; jobId: string; recordedPgid: number }
+
 export function recordTerminalReceiptFromLifecycle(
 	coordinator: BackgroundNotifyCoordinator | undefined,
 	event: {
@@ -7644,7 +8074,11 @@ export function recordTerminalReceiptFromLifecycle(
 		containmentFailed?: "pgid_unset" | "substrate_alive" | "substrate_eperm" | "substrate_unknown"
 		pgid?: number
 	},
-): { kind: "recorded" } | { kind: "no_obligation" } | { kind: "at_capacity"; cap: number } | { kind: "ignored" } {
+):
+	| { kind: "recorded" }
+	| { kind: "no_obligation" }
+	| { kind: "at_capacity"; cap: number }
+	| { kind: "ignored"; containmentResolution?: ContainmentResolution } {
 	if (event.event === "command_job_containment_failed") {
 		// ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-04 / OOA-01)
 		// — CORRECTION-01: retain the JOB-SPECIFIC containment-failure
@@ -7726,6 +8160,43 @@ export function recordTerminalReceiptFromLifecycle(
 		return { kind: "ignored" }
 	}
 	if (event.event !== "command_job_terminal_committed") {
+		if (event.event === "command_job_containment_reconciled") {
+			// ACT-CLINEMM-VTK-05-C3-CONTAINMENT-AUTHORITY-REPAIR-AND-
+			// EXECUTED-CORRESPONDENCE-01 (W1.3) — AUTHORITATIVE RECOVERY
+			// RECONCILED AT THE RECEIPT SEAM.
+			//
+			// THE DEFECT THIS REPAIRS. This function ignored every event
+			// other than `command_job_containment_failed` and
+			// `command_job_terminal_committed`, so the LATER, AUTHORITATIVE
+			// reconciliation never reached the coordinator: a containment
+			// requirement stayed blocking FOREVER, and the run could never
+			// complete legitimately even after the owned process group was
+			// proven `gone`.
+			//
+			// WHAT THIS ACCEPTS, AND WHAT IT REFUSES. The event is NOT
+			// trusted because its name contains "reconciled". The
+			// coordinator validates the recorded OWNERSHIP (launch-time
+			// session, and task when carried) and the ORIGINAL owned PGID
+			// against the retained disposition. A FOREIGN or STALE recovery
+			// is non-mutating.
+			//
+			// The observation obligation is deliberately NOT touched:
+			// containment recovery must not consume an unobserved terminal
+			// result.
+			if (!coordinator) {
+				return { kind: "no_obligation" }
+			}
+			// VTK-05-C4 (W2.1): the authority's verdict is RETURNED, so the
+			// caller (the controller publication) can gate on the SAME
+			// decision instead of re-deriving one.
+			const containmentResolution = coordinator.resolveContainmentRequirement({
+				jobId: event.jobId,
+				sessionId: event.ownerSessionId ?? "",
+				taskId: event.ownerTaskId ?? undefined,
+				pgid: event.pgid,
+			})
+			return { kind: "ignored", containmentResolution }
+		}
 		return { kind: "ignored" }
 	}
 	if (!coordinator) {

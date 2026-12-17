@@ -134,9 +134,8 @@ import { persistAutomaticIncident } from "./automatic-incident-persistence"
 // back to the manager's per-job root-cause record.
 import {
 	captureBackgroundJobLivenessAuthorityRecord,
-	classifyTerminalObservationDecision,
-	classifyTerminalObservationOwnerRelation,
-	isBackgroundJobLivenessAuthorityCaptureEnabled,
+	captureTerminalObservationPublication,
+	terminalObservationActiveOwnerView,
 } from "./background-job-liveness-authority"
 import {
 	admitDeliveredTerminalFacts,
@@ -2407,35 +2406,29 @@ export class Controller {
 			//     identities read AT this boundary and the coordinator's existing
 			//     owner triple. The execution epoch is recorded as null because no
 			//     authoritative epoch exists here — it is never synthesised.
+			// ACT-CLINEMM-EAC-11-C1 (W2): the projection itself moved OUT of this
+			// closure into the shared adapter
+			// `captureTerminalObservationPublication`, which is the SAME
+			// projection the executable publication witness drives real EAC-10
+			// W3.1a/W3.1b `NotifyDecisionRecord` emissions through. One
+			// implementation, so a witness can never qualify a classifier
+			// production does not actually run.
 			recordNotifyDecision: (record) => {
-				if (!isBackgroundJobLivenessAuthorityCaptureEnabled()) {
-					return
-				}
-				try {
-					const active = this.sessions?.getActiveSession()
-					const publishedSessionId = record.sessionId.length > 0 ? record.sessionId : null
-					const publishedTaskId = record.taskId ?? null
-					captureBackgroundJobLivenessAuthorityRecord({
-						event: "terminal_observation_publication",
-						capturedAt: record.capturedAtMs,
-						jobId: record.jobId,
-						ownerSessionId: publishedSessionId,
-						ownerTaskId: publishedTaskId,
-						decisionClass: classifyTerminalObservationDecision(record.decision, record.reason),
-						ownerRelation: classifyTerminalObservationOwnerRelation({
-							publishedSessionId,
-							publishedTaskId,
-							activeSessionId: active?.sessionId ?? null,
-							activeTaskId: this.task?.taskId ?? null,
-							activeOwnerAvailable: active !== undefined,
-						}),
-						executionEpoch: null,
-						heldCount: record.heldCount,
-						activeNotifyCount: record.activeNotifyCount,
-					})
-				} catch {
-					// Diagnostic capture is observational only.
-				}
+				const sessionAuthority = this.sessions
+				const active = sessionAuthority?.getActiveSession()
+				captureTerminalObservationPublication(
+					record,
+					terminalObservationActiveOwnerView({
+						// ACT-CLINEMM-EAC-11-C1 (W2): availability is whether the
+						// SESSION AUTHORITY answered, not whether a session is live.
+						// An answered "no active session" is a KNOWN ABSENCE (the
+						// owner-lifecycle restoration class); only an unwired host is
+						// `unavailable`.
+						sessionAuthorityAvailable: sessionAuthority !== undefined,
+						activeSessionId: active?.sessionId ?? null,
+						activeTaskId: this.task?.taskId ?? null,
+					}),
+				)
 			},
 			coalesceCommittedCanonicalObservations: resolveCommittedObservationCoalescenceEnabled(),
 		})
@@ -8535,7 +8528,15 @@ export class Controller {
 			// (`htec01.test.ts:PRD-01/02`) can exercise the EXACT
 			// same code path the SdkController uses, without
 			// reaching into the private SdkController class.
-			recordTerminalReceiptFromLifecycle(this.backgroundNotifyCoordinator, event)
+			// VTK-05-C4 (W2.1) — THE RECEIPT SEAM RETURNS THE VERDICT.
+			//
+			// `recordTerminalReceiptFromLifecycle` is the production
+			// consumer that consults the ONLY authority allowed to retire
+			// a containment requirement (`resolveContainmentRequirement`).
+			// Its verdict is captured here so the projection publication
+			// below is gated by the SAME decision — a REFUSED recovery
+			// must not rewrite the controller projection either.
+			const receipt = recordTerminalReceiptFromLifecycle(this.backgroundNotifyCoordinator, event)
 			// ACT-CLINEMM-EXECUTION-OWNERSHIP-CONTINUITY-02-CORRECTION-01
 			// (EOC02-C01): the AUTHORITATIVE terminal-settlement
 			// re-drive. The manager's terminal fact is the only signal
@@ -8549,7 +8550,7 @@ export class Controller {
 			// ACT-CLINEMM-TRANSIENT-CONTAINMENT-RECONCILIATION-REPAIR01
 			// (TCRR01): the LATER, AUTHORITATIVE reconciliation.
 			if (event.event === "command_job_containment_reconciled") {
-				this.publishContainmentReconciliation(event)
+				this.publishContainmentReconciliation(event, receipt)
 			}
 		} catch (e) {
 			Logger.warn(
@@ -8584,7 +8585,33 @@ export class Controller {
 	 */
 	private publishContainmentReconciliation(
 		event: Extract<CommandJobLifecycleEvent, { event: "command_job_containment_reconciled" }>,
+		receipt: ReturnType<typeof recordTerminalReceiptFromLifecycle>,
 	): void {
+		// VTK-05-C4 (W2.1) — A REFUSED RECOVERY MUST NOT REACH THE PROJECTION.
+		//
+		// THE DEFECT THIS REPAIRS. The receipt consumer validated the
+		// recovery against the retained containment authority and REFUSED a
+		// foreign / stale / insufficient one (non-mutating, requirement
+		// retained) — but this publication ran unconditionally, so the SAME
+		// refused event still rewrote the controller projection to the
+		// reconciled state and latched the job against the legitimate
+		// `containment_failed` projection. The completion barrier reads that
+		// projection, so a REFUSED recovery could make a job eligible for
+		// completion while its containment requirement was still
+		// UNRESOLVED: the two authorities disagreeing is exactly the
+		// fail-open VTK-05 forbids.
+		//
+		// The gate reuses the verdict the receipt seam already produced. It
+		// introduces no second authority, no parallel identity check and no
+		// new state: publication happens iff the containment authority
+		// actually RESOLVED the requirement.
+		const resolution = receipt.kind === "ignored" ? receipt.containmentResolution : undefined
+		if (resolution?.kind !== "resolved") {
+			Logger.warn(
+				`[SdkController] Refused containment reconciliation publication for job ${event.jobId}: ${resolution?.kind ?? "no_authority_verdict"}`,
+			)
+			return
+		}
 		this.reconciledBackgroundCommandJobs?.add(event.jobId)
 		// ACT-CLINEMM-AUTOMATIC-INCIDENT-CAPTURE-AND-EXPORT01-CORRECTION01
 		// (P0-1 — PUBLICATION ORDERING):

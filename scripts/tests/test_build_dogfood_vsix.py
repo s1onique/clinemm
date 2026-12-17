@@ -191,6 +191,49 @@ def _seed_staged_prepublish_hook(apps_dir: Path) -> Path:
     return path
 
 
+def _stub_vtk_qualification(stage, *, source_head, source_tree, receipt_path, **_kwargs):
+    """Test stub for the MANDATORY formal qualification stage.
+
+    ACT-CLINEMM-VTK-CANONICAL-VSIX-BUILDER-INTEGRATION-01. The stage itself
+    (pinned Nix shell, incumbent gate invocation, receipt validation and
+    exact-subject binding) is exercised by
+    ``scripts/tests/test_build_dogfood_vsix_vtk_gate.py``. The orchestration
+    tests in THIS module inject it so they keep asserting the ordering and
+    failure propagation of the OTHER canonical gates, which the formal stage
+    neither replaces nor weakens.
+
+    Injection is a TEST seam only: the library default is the real stage and
+    the CLI exposes no way to replace it.
+    """
+    receipt_path.parent.mkdir(parents=True, exist_ok=True)
+    receipt_path.write_text(
+        json.dumps(
+            [
+                {
+                    "scope": "FINAL_COMPOSED_QUALIFICATION",
+                    "verdict": "PASS",
+                }
+            ]
+        )
+        + "\n"
+    )
+    return {
+        "stage": "vtk-formal-qualification",
+        "status": "PASS",
+        "command": "stubbed canonical formal qualification",
+        "exit_code": 0,
+        "duration_ms": 0,
+        "toolchain_identity": {},
+        "receipt_path": str(receipt_path),
+        "receipt_sha256": "0" * 64,
+        "scopes": ["FINAL_COMPOSED_QUALIFICATION"],
+        "production_source_sha256": "0" * 64,
+        "dependency_preparation": None,
+        "source_head": source_head,
+        "source_tree": source_tree,
+    }
+
+
 # =============================================================================
 # DOGFOOD01 — dirty worktree is rejected before any build step runs
 # =============================================================================
@@ -256,6 +299,7 @@ class TestDogfood01CleanSourceOnly(unittest.TestCase):
                     output_dir=Path(tmp) / "out",
                     run_cmd=fake_run,
                     run_visible=fake_visible,
+                    vtk_qualifier=_stub_vtk_qualification,
                 )
         self.assertIn("dirty", str(ctx.exception))
         self.assertEqual(
@@ -866,6 +910,7 @@ class TestDogfood05cOrchestratorUsesCanonicalBuildHelper(unittest.TestCase):
                     output_dir=out,
                     run_cmd=fake_cmd,
                     run_visible=fake_visible,
+                    vtk_qualifier=_stub_vtk_qualification,
                 )
             except BuildError:
                 # BuildError at later steps is fine for this trace
@@ -917,8 +962,14 @@ class TestDogfood05cOrchestratorUsesCanonicalBuildHelper(unittest.TestCase):
         start = marker_re.search(source)
         if start is None:
             self.fail("could not locate build_dogfood_vsix")
-        # Take 6 KB of source from the def -- past the function end.
-        body = source[start.start(): start.start() + 6_000]
+        # ACT-CLINEMM-VTK-CANONICAL-VSIX-BUILDER-INTEGRATION-01: the body is
+        # delimited by the NEXT top-level definition rather than by a fixed
+        # byte window. The mandatory formal qualification stage lengthened the
+        # function, and a fixed window would silently stop covering its tail.
+        next_def = _re.compile(r"^def ", _re.MULTILINE).search(
+            source, start.end()
+        )
+        body = source[start.start(): (next_def.start() if next_def else len(source))]
 
         banned = (
             'run_visible(["bun", "install", "--frozen-lockfile"], stage)',
@@ -948,14 +999,44 @@ class TestDogfood05cOrchestratorUsesCanonicalBuildHelper(unittest.TestCase):
                 "run_visible=run_visible, package_version=dogfood_version)."
             ),
         )
+        # The BYPASS must not reappear. Historical prose in the staged-hook
+        # comment legitimately names the retired flag, so the guard is on
+        # BEHAVIOUR: no argument, no branch.
         self.assertNotIn(
-            "skip_typecheck",
+            "skip_typecheck=",
             body,
             msg=(
                 "ACT-CLINEMM-SOURCE-QUALIFICATION-CLOSURE-01: the "
                 "skip_typecheck bypass must not reappear in the "
                 "orchestrator — every delivered artifact must pass the "
                 "canonical source-delivery gate."
+            ),
+        )
+        self.assertIsNone(
+            _re.search(r"\bif\s+skip_typecheck\b", body),
+            msg=(
+                "ACT-CLINEMM-SOURCE-QUALIFICATION-CLOSURE-01: the "
+                "orchestrator must not branch on skip_typecheck — the "
+                "canonical source-delivery gate has no bypass."
+            ),
+        )
+        # ACT-CLINEMM-VTK-CANONICAL-VSIX-BUILDER-INTEGRATION-01: the
+        # mandatory formal qualification is invoked on the SAME path, and no
+        # bypass of it exists either.
+        self.assertIn(
+            "run_vtk_formal_qualification",
+            body,
+            msg=(
+                "build_dogfood_vsix must invoke the mandatory formal "
+                "qualification stage; it has no bypass."
+            ),
+        )
+        self.assertNotIn(
+            "skip_vtk",
+            body,
+            msg=(
+                "ACT-CLINEMM-VTK-CANONICAL-VSIX-BUILDER-INTEGRATION-01: the "
+                "orchestrator must not offer a formal-qualification bypass."
             ),
         )
 
@@ -1246,6 +1327,7 @@ class TestCorrection06OrchestratorUnconditionalNeuter(unittest.TestCase):
                         output_dir=out,
                         run_cmd=fake_cmd,
                         run_visible=fake_visible,
+                        vtk_qualifier=_stub_vtk_qualification,
                     )
                 except BuildError:
                     pass
@@ -1382,7 +1464,7 @@ class TestCorrection06OrchestratorUnconditionalNeuter(unittest.TestCase):
         start = marker_re.search(source)
         if start is None:
             self.fail("could not locate build_dogfood_vsix")
-        body = source[start.start(): start.start() + 8_000]
+        body = source[start.start(): start.start() + 20_000]
 
         self.assertIn(
             "disable_vscode_prepublish_hook(stage_apps / \"package.json\")",
@@ -2050,6 +2132,7 @@ class TestDogfoodKernel05BuildElmKernel(unittest.TestCase):
                         output_dir=out,
                         run_cmd=fake_cmd,
                         run_visible=fake_visible,
+                        vtk_qualifier=_stub_vtk_qualification,
                     )
             finally:
                 lib.build_elm_kernel = original
@@ -2149,6 +2232,7 @@ class TestDogfoodKernel05BuildElmKernel(unittest.TestCase):
                             output_dir=out,
                             run_cmd=fake_cmd,
                             run_visible=fake_visible,
+                            vtk_qualifier=_stub_vtk_qualification,
                         )
                     except BuildError:
                         pass
@@ -2595,6 +2679,7 @@ class TestDogfood09CleanupOnFailure(unittest.TestCase):
                     output_dir=tmp / "out",
                     run_cmd=fake_run,
                     run_visible=fake_visible,
+                    vtk_qualifier=_stub_vtk_qualification,
                 )
             self.assertIn(
                 "simulated vscode:prepublish failure", str(ctx.exception)
@@ -2716,6 +2801,7 @@ class TestDogfood10ExistingArtifactRequiresForce(unittest.TestCase):
                     force=True,
                     run_cmd=fake_run,
                     run_visible=fake_visible,
+                    vtk_qualifier=_stub_vtk_qualification,
                 )
             except BuildError as exc:
                 raised = exc
