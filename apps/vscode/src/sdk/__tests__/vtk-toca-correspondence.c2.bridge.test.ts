@@ -885,7 +885,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C3 W0 — corrected paired actual-production/m
 			await disposeFixture(fixture)
 			fixture = makeFixture()
 			const model = modelById.get(def.id)!
-			const result = await def.run(fixture)
+			const result = await def.run()
 			expect(result.rows.map(canonicalRow), def.id).toEqual(model.rows.map(canonicalRow))
 			// eslint-disable-next-line no-console
 			console.log(
