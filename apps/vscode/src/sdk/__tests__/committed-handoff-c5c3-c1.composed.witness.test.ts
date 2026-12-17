@@ -3997,9 +3997,25 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
 	 *
 	 * Evidence class: SYNTHETIC_REAL / REAL_PRODUCTION_SEAM (not LIVE).
 	 */
-	it.each(["unavailable", "capture_failed", "throws"] as const)(
-		"L07/R07 capture boundary (%s): an APPLIED terminal exhaustion decision stays conserved across runtime teardown even when executionStagnationDecisionSnapshot() is unavailable / capture_failed / throws",
-		async (fault) => {
+	const CAPTURE_BOUNDARY_CASES: ReadonlyArray<{
+		readonly fault: "unavailable" | "capture_failed" | "throws"
+		readonly title: string
+	}> = [
+		{
+			fault: "unavailable",
+			title: "L07/R07 capture boundary (unavailable): an APPLIED terminal exhaustion decision stays conserved across runtime teardown even when executionStagnationDecisionSnapshot() is unavailable / capture_failed / throws",
+		},
+		{
+			fault: "capture_failed",
+			title: "L07/R07 capture boundary (capture_failed): an APPLIED terminal exhaustion decision stays conserved across runtime teardown even when executionStagnationDecisionSnapshot() is unavailable / capture_failed / throws",
+		},
+		{
+			fault: "throws",
+			title: "L07/R07 capture boundary (throws): an APPLIED terminal exhaustion decision stays conserved across runtime teardown even when executionStagnationDecisionSnapshot() is unavailable / capture_failed / throws",
+		},
+	]
+	for (const { fault, title } of CAPTURE_BOUNDARY_CASES) {
+		it(title, async () => {
 			const model = new ScriptedModel()
 			const { buildSessionConfig } = await import("../cline-session-factory")
 			const productionConfig = await buildSessionConfig({
@@ -4100,7 +4116,6 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
 			expect(runtime?.snapshot().lastError).toBe(EXECUTION_STAGNATION_TERMINATION_REASON)
 			expect(f.completionCommits()).toBe(0)
 			expect(f.authoritativePublications).toHaveLength(0)
-		},
-	)
-
+		})
+	}
 })

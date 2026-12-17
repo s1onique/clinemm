@@ -1767,27 +1767,137 @@ export const TOCA_HANDOFF_CASE_CONTINUATION =
 export const TOCA_HANDOFF_CASE_NEGATIVE =
 	"C08-C12: negative handoff authentication — wrong tool/error/foreign payload cannot discharge J; a re-observed valid commit settles J exactly once"
 
+/**
+ * ACT-CLINEMM-EAC-TOCA-C5-C3-C6 — the NEWLY EXECUTED composed-witness identities.
+ *
+ * Every identity below is the EXACT `title` reported by the canonical composed
+ * witness (`committed-handoff-c5c3-c1.composed.witness.test.ts`) in a FRESH
+ * Vitest JSON report, and is present VERBATIM in the bridge source (the gate's
+ * `bridgeSource.includes(case)` control). A title that is only produced by
+ * `%s` interpolation is NOT a bindable identity here: the canonical producer
+ * matches on the executed title, so the witness declares the capture-boundary
+ * cases with LITERAL titles.
+ */
+export const TOCA_HANDOFF_CASE_L04_R01 =
+	"L04/R01: authorized successor run settles the predecessor-owned terminal job J while a stale predecessor commitment cannot, and exactly one authoritative completion is published"
+export const TOCA_HANDOFF_CASE_L02_R04 =
+	"L02/R04: bounded deferred-invocation eviction releases exactly the oldest registration without consuming J, and a real re-observation under a new invocation settles J exactly once"
+export const TOCA_HANDOFF_CASE_L05_R06 =
+	"L05/R06: bounded no-progress exhaustion — the real production recovery authority spends its budget over redundant terminal observations, reaches its bounded exhaustion condition and publishes no completion"
+export const TOCA_HANDOFF_CASE_L05_R06_LATE =
+	"L05/R06-late: an authentic terminal-fact handoff retained at bounded recovery exhaustion is settled late through the real production commit boundary exactly once, without replenishing recovery authority or restarting autonomous provider dispatch"
+export const TOCA_HANDOFF_CASE_L05_L06_R05 =
+	"L05/L06/R05: authorized operator intervention after bounded recovery exhaustion — exhaustion preserves the owed obligation, redundant internal events change nothing, an ordinary autonomous continuation is REFUSED with zero dispatches and conserved recovery authority (converted counterexample), and the real operator Resume boundary re-establishes fresh recovery authority and permitted dispatch"
+export const TOCA_HANDOFF_CASE_L05_L06_R05_QUEUED =
+	"L05/L06/R05-queued: an autonomous continuation QUEUED BEFORE exhaustion and replayed by the host's own drain AFTER exhaustion is refused at admission with zero provider dispatches and conserved recovery authority"
+export const TOCA_HANDOFF_CASE_SESSION_RUNTIME_LIFECYCLE =
+	"W1/W3 REAL SessionRuntime lifecycle: exhaustion stays authoritative after activeRuntime release — autonomous continuations yield zero provider dispatches, queued replay is refused, repeated refusals conserve authority, operator Resume and authorized activation remain functional"
+export const TOCA_HANDOFF_CASE_SESSION_RUNTIME_QUEUED =
+	"W1/W3 REAL SessionRuntime queued-before-exhaustion replay: a continuation queued before exhaustion and replayed by the host drain after activeRuntime release is refused with zero provider dispatches and conserved recovery authority"
+export const TOCA_HANDOFF_CASE_L07_R07_ISOLATION =
+	"L07/R07 lifetime isolation: retained exhaustion survives teardown and repeated autonomous admission attempts, is superseded only by an authorized successor activation, is NOT inherited by an unrelated session on the same host, owner-scoped obligations and deferred registrations stay isolated, and late stale events fabricate neither settlement nor completion"
+export const TOCA_HANDOFF_CASE_L07_R07_STALE_ACTIVATION =
+	"L07/R07 stale continuation of an older activation: a stale A-continuation cannot renew B's exhausted recovery authority or acquire B's authorization — queued-during-B replay and post-B resubmission are both refused with zero provider dispatches and conserved accounting"
+export const TOCA_HANDOFF_CASE_CAPTURE_BOUNDARY_UNAVAILABLE =
+	"L07/R07 capture boundary (unavailable): an APPLIED terminal exhaustion decision stays conserved across runtime teardown even when executionStagnationDecisionSnapshot() is unavailable / capture_failed / throws"
+export const TOCA_HANDOFF_CASE_CAPTURE_BOUNDARY_CAPTURE_FAILED =
+	"L07/R07 capture boundary (capture_failed): an APPLIED terminal exhaustion decision stays conserved across runtime teardown even when executionStagnationDecisionSnapshot() is unavailable / capture_failed / throws"
+export const TOCA_HANDOFF_CASE_CAPTURE_BOUNDARY_THROWS =
+	"L07/R07 capture boundary (throws): an APPLIED terminal exhaustion decision stays conserved across runtime teardown even when executionStagnationDecisionSnapshot() is unavailable / capture_failed / throws"
+
 const SAME_RUN = TOCA_HANDOFF_CASE_SAME_RUN
 const CONTINUATION = TOCA_HANDOFF_CASE_CONTINUATION
 const NEGATIVE = TOCA_HANDOFF_CASE_NEGATIVE
+const L04_R01 = TOCA_HANDOFF_CASE_L04_R01
+const L02_R04 = TOCA_HANDOFF_CASE_L02_R04
+const L05_R06 = TOCA_HANDOFF_CASE_L05_R06
+const L05_R06_LATE = TOCA_HANDOFF_CASE_L05_R06_LATE
+const L05_L06_R05 = TOCA_HANDOFF_CASE_L05_L06_R05
+const L05_L06_R05_QUEUED = TOCA_HANDOFF_CASE_L05_L06_R05_QUEUED
+const SR_LIFECYCLE = TOCA_HANDOFF_CASE_SESSION_RUNTIME_LIFECYCLE
+const SR_QUEUED = TOCA_HANDOFF_CASE_SESSION_RUNTIME_QUEUED
+const L07_R07_ISOLATION = TOCA_HANDOFF_CASE_L07_R07_ISOLATION
+const L07_R07_STALE = TOCA_HANDOFF_CASE_L07_R07_STALE_ACTIVATION
+const CAPTURE_UNAVAILABLE = TOCA_HANDOFF_CASE_CAPTURE_BOUNDARY_UNAVAILABLE
+const CAPTURE_CAPTURE_FAILED = TOCA_HANDOFF_CASE_CAPTURE_BOUNDARY_CAPTURE_FAILED
+const CAPTURE_THROWS = TOCA_HANDOFF_CASE_CAPTURE_BOUNDARY_THROWS
 
 export const TOCA_HANDOFF_CORRESPONDENCE_ROWS: readonly TocaHandoffCorrespondenceRowSpec[] = [
 	{ rowId: "L01", obligation: "transport + conditional settlement of a delivered handoff", cases: [SAME_RUN], scope: "COMPLETE" },
-	{ rowId: "L02", obligation: "eviction conservation and reachability", cases: [], scope: "UNWITNESSED" },
-	{ rowId: "L03", obligation: "identity + idempotent consumption", cases: [NEGATIVE], scope: "COMPLETE" },
-	{ rowId: "L04", obligation: "successor fencing and progress", cases: [], scope: "UNWITNESSED" },
-	{ rowId: "L05", obligation: "exhaustion truthfulness", cases: [], scope: "UNWITNESSED" },
-	{ rowId: "L06", obligation: "bounded autonomous no-progress under explicit premises", cases: [], scope: "UNWITNESSED" },
-	{ rowId: "L07", obligation: "singular reachable eligible publication", cases: [SAME_RUN, CONTINUATION], scope: "COMPLETE" },
-	{ rowId: "L08", obligation: "fail-closed invalid evidence + unrelated obligations conserved", cases: [NEGATIVE], scope: "COMPLETE" },
-	{ rowId: "R01", obligation: "authorized successor settles J; stale predecessor rejected", cases: [], scope: "UNWITNESSED" },
-	{ rowId: "R02", obligation: "foreign obligation K conserved while local J settles", cases: [SAME_RUN], scope: "COMPLETE" },
+	{ rowId: "L02", obligation: "eviction conservation and reachability", cases: [L02_R04], scope: "COMPLETE" },
+	{ rowId: "L03", obligation: "identity + idempotent consumption", cases: [NEGATIVE, L02_R04], scope: "COMPLETE" },
+	{ rowId: "L04", obligation: "successor fencing and progress", cases: [L04_R01], scope: "COMPLETE" },
+	{
+		rowId: "L05",
+		obligation: "exhaustion truthfulness",
+		cases: [
+			L05_R06,
+			L05_R06_LATE,
+			L05_L06_R05,
+			SR_LIFECYCLE,
+			L07_R07_ISOLATION,
+			CAPTURE_UNAVAILABLE,
+			CAPTURE_CAPTURE_FAILED,
+			CAPTURE_THROWS,
+		],
+		scope: "COMPLETE",
+	},
+	{
+		rowId: "L06",
+		obligation: "bounded autonomous no-progress under explicit premises",
+		cases: [L05_R06, L05_L06_R05, L05_L06_R05_QUEUED, SR_LIFECYCLE, SR_QUEUED],
+		scope: "COMPLETE",
+	},
+	{
+		rowId: "L07",
+		obligation: "singular reachable eligible publication",
+		cases: [SAME_RUN, CONTINUATION, L05_R06_LATE],
+		scope: "COMPLETE",
+	},
+	{
+		rowId: "L08",
+		obligation: "fail-closed invalid evidence + unrelated obligations conserved",
+		cases: [NEGATIVE, L02_R04, L04_R01],
+		scope: "COMPLETE",
+	},
+	{ rowId: "R01", obligation: "authorized successor settles J; stale predecessor rejected", cases: [L04_R01], scope: "COMPLETE" },
+	{
+		rowId: "R02",
+		obligation: "foreign obligation K conserved while local J settles",
+		cases: [SAME_RUN, L02_R04, L04_R01],
+		scope: "COMPLETE",
+	},
 	{ rowId: "R03", obligation: "wrong job payload cannot settle the owed job", cases: [NEGATIVE], scope: "COMPLETE" },
-	{ rowId: "R04", obligation: "capacity eviction, re-observation and exactly-one settlement", cases: [], scope: "UNWITNESSED" },
-	{ rowId: "R05", obligation: "bounded autonomy, no budget reset, authorized intervention", cases: [], scope: "UNWITNESSED" },
-	{ rowId: "R06", obligation: "pause retains exhaustion, late fact and intervention", cases: [], scope: "UNWITNESSED" },
-	{ rowId: "R07", obligation: "duplicate impossible, stale rejected, new episode identity", cases: [], scope: "UNWITNESSED" },
-	{ rowId: "D01", obligation: "owned terminal vs running/unknown/unretained, nonzero and cancelled", cases: [], scope: "UNWITNESSED" },
+	{
+		rowId: "R04",
+		obligation: "capacity eviction, re-observation and exactly-one settlement",
+		cases: [L02_R04],
+		scope: "COMPLETE",
+	},
+	{
+		rowId: "R05",
+		obligation: "bounded autonomy, no budget reset, authorized intervention",
+		cases: [L05_R06, L05_L06_R05, L05_L06_R05_QUEUED, SR_LIFECYCLE, SR_QUEUED],
+		scope: "COMPLETE",
+	},
+	{
+		rowId: "R06",
+		obligation: "pause retains exhaustion, late fact and intervention",
+		cases: [L05_R06_LATE, L05_L06_R05],
+		scope: "PARTIAL",
+	},
+	{
+		rowId: "R07",
+		obligation: "duplicate impossible, stale rejected, new episode identity",
+		cases: [L07_R07_ISOLATION, L07_R07_STALE, L05_R06_LATE],
+		scope: "COMPLETE",
+	},
+	{
+		rowId: "D01",
+		obligation: "owned terminal vs running/unknown/unretained, nonzero and cancelled",
+		cases: [SAME_RUN, SR_LIFECYCLE],
+		scope: "PARTIAL",
+	},
 	{ rowId: "D02", obligation: "registered/not committed vs valid handoff", cases: [SAME_RUN], scope: "COMPLETE" },
 	{
 		rowId: "D03",
@@ -1795,23 +1905,78 @@ export const TOCA_HANDOFF_CORRESPONDENCE_ROWS: readonly TocaHandoffCorrespondenc
 		cases: [NEGATIVE],
 		scope: "PARTIAL",
 	},
-	{ rowId: "D04", obligation: "same-run and successor authority, stale predecessor stop/fencing", cases: [], scope: "UNWITNESSED" },
-	{ rowId: "D05", obligation: "capacity, duplicates, mixed jobs, eviction/re-observation", cases: [], scope: "UNWITNESSED" },
+	{
+		rowId: "D04",
+		obligation: "same-run and successor authority, stale predecessor stop/fencing",
+		cases: [SAME_RUN, L04_R01],
+		scope: "COMPLETE",
+	},
+	{
+		rowId: "D05",
+		obligation: "capacity, duplicates, mixed jobs, eviction/re-observation",
+		cases: [L02_R04, NEGATIVE],
+		scope: "PARTIAL",
+	},
 	{
 		rowId: "D06",
 		obligation: "sequential status->completion admitted; parallel/batch ordering remaining",
 		cases: [SAME_RUN, CONTINUATION],
 		scope: "PARTIAL",
 	},
-	{ rowId: "D07", obligation: "actual progress vs redundant registration; exhaustion, late fact, budget, final phase", cases: [], scope: "UNWITNESSED" },
-	{ rowId: "D08", obligation: "owner/session/task/epoch/job/invocation, stale/duplicate events, exact affected set", cases: [], scope: "UNWITNESSED" },
-	{ rowId: "D09", obligation: "autonomous re-entry vs authorized intervention/new episode", cases: [], scope: "UNWITNESSED" },
-	{ rowId: "Q03", obligation: "actual held completion, real commit/discharge and one authoritative publication", cases: [SAME_RUN, CONTINUATION, NEGATIVE], scope: "COMPLETE" },
-	{ rowId: "Q04", obligation: "L01-L03 formal + production, callback identity, idempotency, bounded eviction/re-observation", cases: [], scope: "UNWITNESSED" },
-	{ rowId: "Q05", obligation: "L04-L06 formal + production, successor fencing, truthful exhaustion, independent intervention authority", cases: [], scope: "UNWITNESSED" },
-	{ rowId: "Q06", obligation: "L07-L08 formal + production, singular publication and fail-closed invalid evidence", cases: [], scope: "UNWITNESSED" },
-	{ rowId: "Q07", obligation: "actual multi-job/mixed owner and parallel-batch conservation; no foreign discharge or relaunch", cases: [], scope: "UNWITNESSED" },
-	{ rowId: "Q08", obligation: "truthful terminal success/nonzero/cancel/running/unknown/unretained; notify, outstanding, unknown, containment predicates", cases: [], scope: "UNWITNESSED" },
+	{
+		rowId: "D07",
+		obligation: "actual progress vs redundant registration; exhaustion, late fact, budget, final phase",
+		cases: [L05_R06, L05_R06_LATE, L05_L06_R05, SR_LIFECYCLE],
+		scope: "COMPLETE",
+	},
+	{
+		rowId: "D08",
+		obligation: "owner/session/task/epoch/job/invocation, stale/duplicate events, exact affected set",
+		cases: [L07_R07_ISOLATION, L07_R07_STALE],
+		scope: "COMPLETE",
+	},
+	{
+		rowId: "D09",
+		obligation: "autonomous re-entry vs authorized intervention/new episode",
+		cases: [SR_LIFECYCLE, SR_QUEUED, L05_L06_R05, L05_L06_R05_QUEUED, L07_R07_STALE],
+		scope: "COMPLETE",
+	},
+	{
+		rowId: "Q03",
+		obligation: "actual held completion, real commit/discharge and one authoritative publication",
+		cases: [SAME_RUN, CONTINUATION, NEGATIVE, L05_R06_LATE],
+		scope: "COMPLETE",
+	},
+	{
+		rowId: "Q04",
+		obligation: "L01-L03 formal + production, callback identity, idempotency, bounded eviction/re-observation",
+		cases: [SAME_RUN, NEGATIVE, L02_R04],
+		scope: "COMPLETE",
+	},
+	{
+		rowId: "Q05",
+		obligation: "L04-L06 formal + production, successor fencing, truthful exhaustion, independent intervention authority",
+		cases: [L04_R01, L05_R06, L05_L06_R05, SR_LIFECYCLE],
+		scope: "COMPLETE",
+	},
+	{
+		rowId: "Q06",
+		obligation: "L07-L08 formal + production, singular publication and fail-closed invalid evidence",
+		cases: [SAME_RUN, NEGATIVE, L05_R06_LATE, L07_R07_ISOLATION],
+		scope: "COMPLETE",
+	},
+	{
+		rowId: "Q07",
+		obligation: "actual multi-job/mixed owner and parallel-batch conservation; no foreign discharge or relaunch",
+		cases: [NEGATIVE, L02_R04, L07_R07_ISOLATION],
+		scope: "PARTIAL",
+	},
+	{
+		rowId: "Q08",
+		obligation: "truthful terminal success/nonzero/cancel/running/unknown/unretained; notify, outstanding, unknown, containment predicates",
+		cases: [SAME_RUN, SR_LIFECYCLE],
+		scope: "PARTIAL",
+	},
 ] as const
 
 /** EXACT ordered required correspondence row identity roster (derived from the roster). */

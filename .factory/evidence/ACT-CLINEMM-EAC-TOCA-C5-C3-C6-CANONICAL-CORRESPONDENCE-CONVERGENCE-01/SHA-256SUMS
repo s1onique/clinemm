@@ -1,0 +1,14 @@
+b760cd9c657e715223e04b0cf0fa5275bbba72cddc8771779283385bdf956fc1  ./correspondence-run/bridge-vitest.json
+e655cde8077fa3f6ad4fa939670f5fba85ca0a0145338cdd831f40f86007e45d  ./correspondence-run/bridge-vitest.log
+a411ecac0d24321cf20bfccf5cc434e8e822a018ad0fcb5ad5ff0b8ac689b74c  ./correspondence-run/correspondence-receipt.txt
+c44e9973a055ded9b669e523e8f08ac0843d4bef298dc6d8f5640fd2808a3196  ./correspondence-run/correspondence.log
+737cd1ae416f6970fedfc725dd8904651d75cca882cd4130b0bd278f25f8d14f  ./correspondence-run/witness-inclusion.log
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./correspondence-run/witness-typecheck.log
+dd5908a8e14c7609b9e10c054696278a86bbd77b79a748cf78b916031431eefb  ./raw/bridge-vitest-pre-change.json
+a5ef3cba085e6e1b892f2fba667b071be1430e80cf5e87d792578d39c8c8953d  ./raw/correspondence-producer.log
+014c630a6c2e1b4e1f05808aaec25b930e343975e7ed60f50a86a35bdf557b15  ./raw/dafny-verify.log
+ea1697eac2c4f9d0daa60a5bc08be3bfef6792f377e429d339f91ac46a89cd3f  ./raw/extension-typecheck.log
+5f388ccc39c7fa4e9a2b8c6b2318ce4c460cd65ef6bb67ee8d206cb14f9bd910  ./raw/gate-suite.log
+973778bba09197879f5d2925779d84c002acebace1f505236f1072654368d14e  ./raw/repository-hygiene.log
+4658b5c0c6e7b70f6456409065fe967b613f4b312d6ba8e6aefc721f36d740a9  ./terminal-report.md
+08beefaaf0eebab6dadaaf6a3c6022fb677719558a36ba388c6d220ec53e882f  ./w1-row-accounting.md
