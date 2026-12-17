@@ -20,6 +20,7 @@
 
 import { chmodSync, mkdirSync, writeFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
+import { stripVTControlCharacters } from "node:util"
 
 /** Opt-in capture destination env var. Absent/empty => capture disabled. */
 export const VTK_FAILURE_CAPTURE_ENV = "VTK_FAILURE_CAPTURE_DIR"
@@ -86,8 +87,15 @@ export interface SeamBridgeResult {
  * and passed == total for files AND tests.
  */
 export function evaluateSeamBridge(id: string, res: SeamBridgeRun): SeamBridgeResult {
-	const filesMatch = /Test Files\s+(\d+)\s+passed\s+\((\d+)\)/.exec(res.out)
-	const testsMatch = /Tests\s+(\d+)\s+passed\s+\((\d+)\)/.exec(res.out)
+	// ACT-CLINEMM-VTK-RID-C4-C2 — ANSI-INVARIANT SUMMARY PARSING.
+	// Vitest may colorize its summary (e.g. `\u001b[1m\u001b[32m5 passed\u001b[39m`),
+	// which the incumbent regexes cannot see. Normalize a LOCAL parser view of
+	// the merged stream ONCE (Node util.stripVTControlCharacters) so presentation
+	// no longer changes the verdict. The raw `res.out` (and streams) are retained
+	// untouched for diagnostics; only this local view drives the two regexes.
+	const parserView = stripVTControlCharacters(res.out)
+	const filesMatch = /Test Files\s+(\d+)\s+passed\s+\((\d+)\)/.exec(parserView)
+	const testsMatch = /Tests\s+(\d+)\s+passed\s+\((\d+)\)/.exec(parserView)
 	const statusZero = res.status === 0
 	const filesComplete = filesMatch !== null && filesMatch[1] === filesMatch[2]
 	const testsComplete = testsMatch !== null && testsMatch[1] === testsMatch[2]
