@@ -35,6 +35,7 @@ import {
 	assertExactCasePopulation,
 	checkContractIntegrity,
 	checkDeclarationClosure,
+	checkRidModelIdentity,
 	checkProductionAuthority,
 	checkSourceBinding,
 	classifyDomainGuard,
@@ -75,6 +76,7 @@ import {
 	TOCA_HANDOFF_BRIDGE_CONFIG,
 	TOCA_HANDOFF_CORRESPONDENCE_ROW_IDS,
 	TOCA_HANDOFF_CORRESPONDENCE_ROWS,
+	TOCA_HANDOFF_MODEL,
 	TOCA_HANDOFF_MODEL_SHA,
 	TOCA_HANDOFF_TYPECHECK_PROJECT,
 	VTK_RID_TARGET,
@@ -1303,6 +1305,28 @@ describe("TOCA-C5-C5 — the correspondence acceptance authority enforces the CO
 		expect(boundaryOf(() => executeTocaHandoffExternalGate(target, gate, dir, runner))).toBe(
 			"TOCA_HANDOFF_EXTERNAL_GATE_EXECUTION",
 		)
+	})
+})
+
+describe("TOCA-C5-C3-C5 correction — model identity diagnostic is target-scoped", () => {
+	const modelPath = join(ROOT, TOCA_HANDOFF_MODEL)
+
+	it("the frozen committed-handoff identity matches the current model bytes", () => {
+		expect(TOCA_HANDOFF_MODEL_SHA).toMatch(/^[0-9a-f]{64}$/)
+		expect(checkRidModelIdentity(modelPath, TOCA_HANDOFF_MODEL_SHA, "TOCA_HANDOFF_MODEL_IDENTITY")).toBe(
+			TOCA_HANDOFF_MODEL_SHA,
+		)
+	})
+
+	it("a committed-handoff identity mismatch reports the committed-handoff boundary, not RID_TARGET_IDENTITY", () => {
+		const dir = mkdtempSync(join(tmpdir(), "toca-identity-"))
+		const tampered = join(dir, "tampered-model.dfy")
+		writeFileSync(tampered, `${readFileSync(modelPath, "utf8")}\n// tampered\n`, "utf8")
+		expect(
+			boundaryOf(() => checkRidModelIdentity(tampered, TOCA_HANDOFF_MODEL_SHA, "TOCA_HANDOFF_MODEL_IDENTITY")),
+		).toBe("TOCA_HANDOFF_MODEL_IDENTITY")
+		// The incumbent RID target keeps its own boundary token by default.
+		expect(boundaryOf(() => checkRidModelIdentity(tampered, VTK_RID_TARGET.modelSha256))).toBe("RID_TARGET_IDENTITY")
 	})
 })
 

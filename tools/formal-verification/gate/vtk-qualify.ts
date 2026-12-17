@@ -3113,11 +3113,15 @@ function ridCodeOnly(source: string): string {
 		.join("\n")
 }
 
-export function checkRidModelIdentity(modelPath: string, expectedSha: string): string {
-	if (!existsSync(modelPath)) throw new GateFailure("RID_TARGET_IDENTITY", `model missing: ${rel(modelPath)}`)
+export function checkRidModelIdentity(
+	modelPath: string,
+	expectedSha: string,
+	boundary = "RID_TARGET_IDENTITY",
+): string {
+	if (!existsSync(modelPath)) throw new GateFailure(boundary, `model missing: ${rel(modelPath)}`)
 	const sha = sha256(read(modelPath))
 	if (sha !== expectedSha) {
-		throw new GateFailure("RID_TARGET_IDENTITY", `model sha256 ${sha} != frozen ${expectedSha}`)
+		throw new GateFailure(boundary, `model sha256 ${sha} != frozen ${expectedSha}`)
 	}
 	return sha
 }
@@ -4184,7 +4188,7 @@ function qualifyTocaTarget(runDir: string): TocaQualificationSummary {
 	const target = VTK_TOCA_TARGET
 	const beforeIdentity = tocaIdentitySnapshot(target)
 	const modelPath = join(ROOT, target.model)
-	const modelSha = checkRidModelIdentity(modelPath, target.modelSha256)
+	const modelSha = checkRidModelIdentity(modelPath, target.modelSha256, "TOCA_MODEL_IDENTITY")
 	fmt(`  PASS  [TOCA_MODEL_IDENTITY] sha256=${modelSha}`)
 	const harnessSha = sha256(read(join(ROOT, target.harness)))
 	if (harnessSha !== target.harnessSha256) {
@@ -4651,7 +4655,7 @@ function qualifyTocaCommittedHandoffTarget(runDir: string): TocaHandoffQualifica
 	const target = TOCA_COMMITTED_HANDOFF_TARGET
 	const beforeIdentity = tocaHandoffIdentitySnapshot(target)
 	const modelPath = join(ROOT, target.model)
-	const modelSha = checkRidModelIdentity(modelPath, target.modelSha256)
+	const modelSha = checkRidModelIdentity(modelPath, target.modelSha256, "TOCA_HANDOFF_MODEL_IDENTITY")
 	fmt(`  PASS  [TOCA_HANDOFF_MODEL_IDENTITY] sha256=${modelSha}`)
 	checkRidNoBypass(read(modelPath), target.forbidTokens)
 	fmt("  PASS  [TOCA_HANDOFF_PROOF_AUDIT] static no-bypass scan clean")

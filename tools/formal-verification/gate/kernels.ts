@@ -1546,7 +1546,7 @@ export const VTK_TOCA_TARGET: TocaTargetSpec = {
 // SETTLEMENT target (`toca.committed-handoff-settlement`).
 //
 // The verified artifact is the REFINED V2 hand-written Dafny state-machine model
-// `vtk_toca.committed-handoff-settlement.dfy` (123 verified, 0 errors). It is NOT
+// `vtk_toca.committed-handoff-settlement.dfy` (147 verified, 0 errors). It is NOT
 // an `lsc`-translated TypeScript overlay and it has NO compiled execution
 // harness: its production correspondence is established by an independent
 // correspondence producer over the REAL composed production seam (the C1
@@ -1592,9 +1592,9 @@ export interface TocaCommittedHandoffTargetSpec {
 	readonly bindingFiles: readonly string[]
 }
 
-/** Frozen V2 model identity (verified in C5-C3-C3). */
-export const TOCA_HANDOFF_MODEL_SHA = "36a1f97b3dcf75e57ba2a47492124fdc2902e8f145571f647db4c26ba03ad147"
-export const TOCA_HANDOFF_VERIFIED = 123
+/** Frozen V2 model identity — synchronized with the accepted R04 model correction at c7e68b88e. */
+export const TOCA_HANDOFF_MODEL_SHA = "c9b8ec06fdb4a19551278ac799b94d03df8f32ad2fc5196b91a282c7198dd17d"
+export const TOCA_HANDOFF_VERIFIED = 147
 export const TOCA_HANDOFF_MODEL = "tools/formal-verification/verification/vtk_toca.committed-handoff-settlement.dfy"
 export const TOCA_HANDOFF_FORMAL_GATE = "tools/formal-verification/verification/vtk_toca.committed-handoff.formal-verify.ts"
 export const TOCA_HANDOFF_CORRESPONDENCE_GATE =
