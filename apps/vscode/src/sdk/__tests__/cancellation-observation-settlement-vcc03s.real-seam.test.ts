@@ -434,6 +434,16 @@ describe("ACT-CLINEMM-VCC-03S — cancellation observation settlement discrimina
 			expect(arm.commitReturn).toEqual([1])
 			// The containment guard survives the observation settlement.
 			expect(h.coordinator.terminalDispositionFor(jobId)?.kind).toBe("containment_failed")
+			// ACT-CLINEMM-VCC-03L (W0 strengthening): the OBSERVATION STATE is
+			// asserted INDEPENDENTLY of the containment guard. The guarded
+			// settlement drained the owned non-notify observation while the
+			// containment requirement is still held — the two states are not
+			// the same state.
+			expect(blockers(h)).toEqual([])
+			expect(h.coordinator.diagnosticNonNotifyTerminalObservationCount()).toBe(0)
+			expect(h.coordinator.diagnosticTerminalReceiptCount()).toBe(0)
+			expect(h.coordinator.pendingNonNotifyDeliveriesForOwner(SESSION_ID, TASK_ID)).toEqual([])
+			expect(h.coordinator.diagnosticDeferredCanonicalObservationCount()).toBe(0)
 
 			// ---- S04 reconciliation (continuation of S03) ------------------
 			verdict = "gone"
@@ -445,6 +455,12 @@ describe("ACT-CLINEMM-VCC-03S — cancellation observation settlement discrimina
 			const reconciled = await h.manager.status({ jobId, waitMs: 0 })
 			expect(reconciled.ok).toBe(true)
 			if (reconciled.ok) expect(reconciled.snapshot.state).toBe("cancelled")
+			// Reconciliation retires ONLY the containment requirement: it does
+			// not record a terminal receipt and does not resurrect observation
+			// debt that was already settled.
+			expect(h.coordinator.diagnosticTerminalReceiptCount()).toBe(0)
+			expect(blockers(h)).toEqual([])
+			expect(h.coordinator.diagnosticNonNotifyTerminalObservationCount()).toBe(0)
 		} finally {
 			await h.dispose()
 		}
@@ -571,14 +587,18 @@ describe("ACT-CLINEMM-VCC-03S — secondary abrupt-batch arm", () => {
 		else process.env.CLINEMM_EXPERIMENTAL_SANDBOX = originalSandbox
 	})
 
-	it("SECONDARY abrupt-batch arm: a production afterTool stop-control after an earlier sibling produced a result escapes executeToolCalls — commit absent; contained-failed job's fallback is unavailable", async () => {
-		const verdict: ProbeVerdict = "alive"
+	it("S05/S06 abrupt-batch arm → authentic reconciliation: stop-control leaves the observation outstanding; reconciliation retires containment only; the debt is settled by a later legitimate canonical status request", async () => {
+		// ACT-CLINEMM-VCC-03L (S06): the mutable external probe. `alive` at the
+		// cancellation seam produces the S05 precondition; flipping it to `gone`
+		// lets the AUTHENTIC manager reconciliation (S04 mechanism) run.
+		let verdict: ProbeVerdict = "alive"
 		const h = makeHarness({
 			workdir,
 			probe: () => verdict,
 			reconciliation: { enabled: true, intervalMs: 1000, maxAttempts: 50, horizonMs: 120_000 },
 		})
 		try {
+			// ---- S05 precondition (same exact job throughout) --------------
 			const launched = await launch(h, "/bin/sh -c 'sleep 30'")
 			expect(launched.status).toBe("running")
 			const jobId = launched.jobId as string
@@ -613,6 +633,47 @@ describe("ACT-CLINEMM-VCC-03S — secondary abrupt-batch arm", () => {
 			expect(blockers(h)).toEqual([jobId])
 			expect(h.coordinator.pendingNonNotifyDeliveriesForOwner(SESSION_ID, TASK_ID).map((f) => f.jobId)).toEqual([])
 			expect(h.coordinator.terminalDispositionFor(jobId)?.kind).toBe("containment_failed")
+			// Deferred roots recorded by both executors remain pending: the
+			// invocation was stopped before its committed handoff.
+			expect(h.coordinator.diagnosticDeferredCanonicalObservationCount()).toBe(2)
+			expect(h.coordinator.diagnosticNonNotifyTerminalObservationCount()).toBe(1)
+			expect(h.coordinator.diagnosticTerminalReceiptCount()).toBe(0)
+
+			// ---- S06.2 authentic reconciliation ----------------------------
+			// Change ONLY the external postcondition probe alive → gone.
+			verdict = "gone"
+			await h.waitForLifecycle(
+				(e) => e.event === "command_job_containment_reconciled" && e.jobId === jobId,
+				"S06 command_job_containment_reconciled",
+			)
+			const reconciled = await h.manager.status({ jobId, waitMs: 0 })
+			expect(reconciled.ok).toBe(true)
+			if (reconciled.ok) expect(reconciled.snapshot.state).toBe("cancelled")
+			// Containment guard retired by the authoritative reconciliation.
+			expect(h.coordinator.terminalDispositionFor(jobId)).toBeUndefined()
+			// Reconciliation does NOT settle the observation obligation and
+			// does NOT produce a terminal receipt.
+			expect(blockers(h)).toEqual([jobId])
+			expect(h.coordinator.diagnosticNonNotifyTerminalObservationCount()).toBe(1)
+			expect(h.coordinator.diagnosticTerminalReceiptCount()).toBe(0)
+			// The HOJO fallback remains ineligible: no compact receipt backs it.
+			expect(h.coordinator.pendingNonNotifyDeliveriesForOwner(SESSION_ID, TASK_ID).map((f) => f.jobId)).toEqual([])
+			// The stopped batch's deferred roots are still pending (no commit
+			// callback ever fired for those invocation ids).
+			expect(h.coordinator.diagnosticDeferredCanonicalObservationCount()).toBe(2)
+
+			// ---- S06.4 one later legitimate canonical status request ------
+			const toolCallId = "call-vcc03s-s06"
+			const later = await runStatusArm(h, { jobId, toolCallId })
+			expect(later.resultState).toBe("cancelled")
+			expect(later.deferredBeforeCommit).toEqual([3])
+			expect(later.commitCallbacks).toEqual([toolCallId])
+			expect(later.handoffIsError).toEqual([false])
+			expect(later.commitReturn).toEqual([1])
+			expect(later.appends).toBe(1)
+			// The authorised later observation settles the outstanding debt.
+			expect(blockers(h)).toEqual([])
+			expect(h.coordinator.diagnosticNonNotifyTerminalObservationCount()).toBe(0)
 		} finally {
 			await h.dispose()
 		}
