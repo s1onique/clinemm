@@ -13,6 +13,7 @@ import {
 	type BasicLogger,
 	captureSdkError,
 	createSessionId,
+	EXECUTION_STAGNATION_TERMINATION_REASON,
 	type ExecutionStagnationDecisionSnapshot,
 	// ACT-CLINEMM-STAGNATION-POLICY-MIGRATION-01-CORRECTION-01 (SPM-01-C1):
 	// the SINGLE place migration eligibility is established. This host is the
@@ -2449,6 +2450,42 @@ export class LocalRuntimeHost implements RuntimeHost {
 		});
 	}
 
+	/**
+	 * ACT-CLINEMM-EAC-TOCA-C5-C3-C5-CORRECTION01 — EXHAUSTION CONSERVATION.
+	 *
+	 * Does THIS admission request renew an EXHAUSTED recovery authority?
+	 *
+	 * Both conditions are POSITIVE and READ-ONLY:
+	 *
+	 *   1. STRUCTURAL autonomous-continuation provenance. The request carries
+	 *      the trusted host's own runtime-control discriminator
+	 *      (`runtimeControlKind`) — the closed vocabulary the host stamps ONLY
+	 *      on the continuations it owns. An operator prompt (Resume, a new
+	 *      task, an ordinary follow-up) never carries it, and its absence is
+	 *      NOT treated as authorization: absence simply means this refusal is
+	 *      not about that request.
+	 *
+	 *   2. The runtime's OWN terminal exhaustion authority. The session's
+	 *      runtime publishes `EXECUTION_STAGNATION_TERMINATION_REASON` as its
+	 *      terminal stop reason — the value its terminal authority concluded
+	 *      when the bounded recovery budget was spent. The refusal reads that
+	 *      published fact; it invents no second recovery authority, no counter
+	 *      and no state field.
+	 *
+	 * The read is `?.()`-only, exactly like `getActiveRuntimeSnapshot` /
+	 * `getActiveRuntimeDecisionSnapshot`: a session whose agent cannot publish
+	 * a snapshot (an unavailable observation) never fabricates an exhausted
+	 * one, so ordinary behaviour is preserved.
+	 */
+	private refusesExhaustedRecoveryContinuation(
+		session: ActiveSession,
+		input: SendSessionInput,
+	): boolean {
+		if (input.runtimeControlKind === undefined) return false;
+		const snapshot = session.agent.snapshot?.();
+		return snapshot?.lastError === EXECUTION_STAGNATION_TERMINATION_REASON;
+	}
+
 	async runTurn(input: SendSessionInput): Promise<AgentResult | undefined> {
 		const session = this.getSessionOrThrow(input.sessionId);
 		// ACT-CLINEMM-LONG-HORIZON-CONTINUATION-CARDINALITY-AUTHORITY01
@@ -2470,6 +2507,39 @@ export class LocalRuntimeHost implements RuntimeHost {
 		// other input during a queued run is fresh user input.
 		const replayingQueuedPrompt = session.replayingQueuedPrompt === true;
 		session.replayingQueuedPrompt = false;
+		// ACT-CLINEMM-EAC-TOCA-C5-C3-C5-CORRECTION01 — EXHAUSTION CONSERVATION
+		// AT THE HOST ADMISSION BOUNDARY.
+		//
+		// An EXHAUSTED runtime must not renew its recovery authority through an
+		// AUTONOMOUS continuation: the host-owned runtime-control continuation
+		// (`runtimeControlKind`) is refused at admission, BEFORE it is queued or
+		// dispatched. Nothing is enqueued, no run is started, no provider request
+		// is issued, and the runtime's OWN exhaustion reason and recovery
+		// accounting are conserved untouched.
+		//
+		// WHAT IS DELIBERATELY NOT DONE HERE:
+		//   - operator authorization is NEVER inferred from prompt text, from the
+		//     ABSENCE of `runtimeControlKind`, or from the mere fact that a new
+		//     run would start;
+		//   - no new recovery authority, counter or protocol field is introduced:
+		//     the refusal reads the runtime's own published terminal reason
+		//     (`EXECUTION_STAGNATION_TERMINATION_REASON`) already carried by
+		//     `ActiveSession.agent.snapshot()`;
+		//   - new runs and legitimate task activation are NOT globally prohibited:
+		//     only a POSITIVELY IDENTIFIED autonomous host-runtime-control
+		//     continuation is refused, and only while the recovery authority is
+		//     exhausted.
+		if (this.refusesExhaustedRecoveryContinuation(session, input)) {
+			session.config.logger?.log?.(
+				"Refused autonomous runtime-control continuation: the recovery authority is exhausted",
+				{
+					severity: "warn",
+					sessionId: input.sessionId,
+					runtimeControlKind: input.runtimeControlKind,
+				},
+			);
+			return undefined;
+		}
 		const canStartRun = session.agent.canStartRun();
 		const resolvedDelivery =
 			input.delivery ??
