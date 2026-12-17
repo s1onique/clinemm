@@ -57,6 +57,17 @@ def main() -> int:
     )
     ap.add_argument("--force", action="store_true", help="overwrite an existing artifact")
     ap.add_argument(
+        "--failure-capture-dir",
+        default=None,
+        help=(
+            "OPT-IN diagnostic (default OFF): absolute path OUTSIDE the disposable "
+            "worktree where complete failure evidence (builder manifest, stage "
+            "argv/cwd/exit, raw per-seam stdout/stderr, outer-gate streams, "
+            "correspondence failures/mismatches) is preserved before cleanup. "
+            "Zero qualification-semantic delta."
+        ),
+    )
+    ap.add_argument(
         "--skip-typecheck",
         action="store_true",
         help=(
@@ -102,6 +113,9 @@ def main() -> int:
             install_cli=args.install_cli,
             extension_ns_name=args.ns_name,
             force=args.force,
+            failure_capture_dir=(
+                Path(args.failure_capture_dir) if args.failure_capture_dir else None
+            ),
         )
     except BuildError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)

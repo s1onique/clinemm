@@ -63,6 +63,11 @@ import {
 import { parseDeclarations } from "./declarations"
 import { vtk07CompositionCampaign } from "./caseKeys"
 import { resolveFreshRidDir } from "../verification/vtk_rid.evidence-out"
+import {
+	captureContext,
+	failureCaptureDir,
+	writeCaptureFile,
+} from "../verification/vtk_rid.seam-bridge"
 
 const ROOT = resolve(import.meta.dir, "../../..")
 const TOOL = join(ROOT, "tools/formal-verification")
@@ -124,16 +129,22 @@ function run(cmd: string[], cwd: string, env?: Record<string, string>, timeoutMs
 			stderr: "pipe",
 			...(timeoutMs === undefined ? {} : { timeout: timeoutMs }),
 		})
+		const stdout = proc.stdout.toString()
+		const stderr = proc.stderr.toString()
 		return {
 			status: proc.exitCode ?? -1,
 			// A signalled process has no exit code; recording the signal keeps
 			// "killed" distinguishable from "ran and failed" (C03).
 			signal: proc.signalCode ?? null,
 			spawnFailed: false,
-			out: `${proc.stdout.toString()}${proc.stderr.toString()}`,
+			// ACT-CLINEMM-VTK-RID-C4-C1: `out` is byte-identical to the incumbent
+			// merged predicate input; raw streams are retained SEPARATELY.
+			out: `${stdout}${stderr}`,
+			stdout,
+			stderr,
 		}
 	} catch (error) {
-		return { status: -1, signal: null, spawnFailed: true, out: String(error) }
+		return { status: -1, signal: null, spawnFailed: true, out: String(error), stdout: "", stderr: String(error) }
 	}
 }
 
@@ -3395,7 +3406,13 @@ export interface RidGateProcessOutcome {
 	readonly status: number | null
 	readonly signal: string | null
 	readonly spawnFailed: boolean
+	/** Merged stream — the EXACT text the incumbent predicates consume. */
 	readonly out: string
+	/** ACT-CLINEMM-VTK-RID-C4-C1: raw streams captured SEPARATELY (optional). */
+	readonly stdout?: string
+	readonly stderr?: string
+	readonly argv?: readonly string[]
+	readonly cwd?: string
 }
 
 export type RidGateRunner = (gate: RidExternalGateSpec, outDir: string) => RidGateProcessOutcome
@@ -3422,30 +3439,85 @@ export function executeRidExternalGate(
 	const actual: RidGateRunner =
 		runner ??
 		((g, dir) => {
-			const r = run([bunBin(), g.gate], ROOT, { RID_EVIDENCE_OUT: dir }, 1_800_000)
-			return { status: r.status, signal: r.signal, spawnFailed: r.spawnFailed, out: r.out }
+			const argv = [bunBin(), g.gate]
+			const r = run(argv, ROOT, { RID_EVIDENCE_OUT: dir }, 1_800_000)
+			return {
+				status: r.status,
+				signal: r.signal,
+				spawnFailed: r.spawnFailed,
+				out: r.out,
+				stdout: r.stdout,
+				stderr: r.stderr,
+				argv,
+				cwd: ROOT,
+			}
 		})
 	const outcome = actual(gate, outDir)
 	const finishedAtMs = Date.now()
 	const stdoutPath = join(outDir, `${gate.gateId}.process.log`)
 	writeFileSync(stdoutPath, outcome.out ?? "", "utf8")
+	// ACT-CLINEMM-VTK-RID-C4-C1 — OPT-IN outer-gate failure capture (default
+	// off). Written BEFORE any 300-char console-tail truncation or throw; a
+	// capture write failure never changes the qualification decision.
+	const captureDir = failureCaptureDir()
+	const capture = (failureBoundary: string | null, failureDetail: string | null): void => {
+		if (captureDir === null) return
+		const base = `rid-gates/${gate.gateId}`
+		writeCaptureFile(captureDir, `${base}.stdout.log`, outcome.stdout ?? outcome.out ?? "")
+		writeCaptureFile(captureDir, `${base}.stderr.log`, outcome.stderr ?? "")
+		writeCaptureFile(captureDir, `${base}.process.log`, outcome.out ?? "")
+		writeCaptureFile(
+			captureDir,
+			`${base}.meta.json`,
+			`${JSON.stringify(
+				{
+					gateId: gate.gateId,
+					gate: gate.gate,
+					argv: outcome.argv ?? [bunBin(), gate.gate],
+					cwd: outcome.cwd ?? ROOT,
+					outDir,
+					receiptPath: join(outDir, gate.receiptName),
+					startedAtMs,
+					finishedAtMs,
+					durationMs: finishedAtMs - startedAtMs,
+					status: outcome.status,
+					signal: outcome.signal,
+					spawnFailed: outcome.spawnFailed,
+					failureBoundary,
+					failureDetail,
+					context: captureContext(),
+				},
+				null,
+				2,
+			)}\n`,
+		)
+		if (existsSync(join(outDir, gate.receiptName))) {
+			writeCaptureFile(captureDir, `${base}.receipt.txt`, read(join(outDir, gate.receiptName)))
+		}
+	}
 	if (outcome.spawnFailed) {
-		throw new GateFailure("RID_EXTERNAL_GATE_EXECUTION", `gate '${gate.gateId}' could not be spawned: ${(outcome.out ?? "").slice(-300)}`)
+		const detail = `gate '${gate.gateId}' could not be spawned: ${(outcome.out ?? "").slice(-300)}`
+		capture("RID_EXTERNAL_GATE_EXECUTION", detail)
+		throw new GateFailure("RID_EXTERNAL_GATE_EXECUTION", detail)
 	}
 	if (outcome.signal !== null) {
-		throw new GateFailure("RID_EXTERNAL_GATE_EXECUTION", `gate '${gate.gateId}' was signalled (${outcome.signal}); a killed child is not a pass`)
+		const detail = `gate '${gate.gateId}' was signalled (${outcome.signal}); a killed child is not a pass`
+		capture("RID_EXTERNAL_GATE_EXECUTION", detail)
+		throw new GateFailure("RID_EXTERNAL_GATE_EXECUTION", detail)
 	}
 	if (outcome.status !== 0) {
-		throw new GateFailure(
-			"RID_EXTERNAL_GATE_EXECUTION",
-			`gate '${gate.gateId}' exited ${String(outcome.status)}; a child PASS string cannot override a failed exit: ${(outcome.out ?? "").slice(-300)}`,
-		)
+		const detail = `gate '${gate.gateId}' exited ${String(outcome.status)}; a child PASS string cannot override a failed exit: ${(outcome.out ?? "").slice(-300)}`
+		capture("RID_EXTERNAL_GATE_EXECUTION", detail)
+		throw new GateFailure("RID_EXTERNAL_GATE_EXECUTION", detail)
 	}
 	const receiptPath = join(outDir, gate.receiptName)
 	if (!existsSync(receiptPath)) {
-		throw new GateFailure("RID_EXTERNAL_GATE_RECEIPT", `gate '${gate.gateId}' exited 0 but wrote no fresh receipt at ${receiptPath}`)
+		const detail = `gate '${gate.gateId}' exited 0 but wrote no fresh receipt at ${receiptPath}`
+		capture("RID_EXTERNAL_GATE_RECEIPT", detail)
+		throw new GateFailure("RID_EXTERNAL_GATE_RECEIPT", detail)
 	}
 	const receiptSha256 = validateRidGateReceipt(gate, target, read(receiptPath))
+	capture(null, null)
 	return { gateId: gate.gateId, gate: gate.gate, outDir, startedAtMs, finishedAtMs, status: outcome.status, receiptPath, receiptSha256, stdoutPath }
 }
 
