@@ -4047,6 +4047,65 @@ export class BackgroundNotifyCoordinator {
 	}
 
 	/**
+	 * ACT-CLINEMM-VCC-02 (W2) — RETAIN A TERMINAL FACT FOR A LATER
+	 * OBLIGATION instead of discarding it.
+	 *
+	 * `recordTerminalReceipt` is a WRITER-TIME decision: it kept a fact only
+	 * for an obligation the BCB ALREADY held. The required non-notify
+	 * observation is registered at a DIFFERENT time (the RUNNING handoff),
+	 * so a terminal event processed while no obligation was held DISCARDED
+	 * the fact. An obligation registered afterwards then had NO receipt:
+	 * `pendingNonNotifyDeliveriesForOwner` could never emit it
+	 * (`if (!receipt) continue`), so the HOJO-01 host-owned delivery
+	 * fallback was structurally unreachable, and `settleTerminalObservation`
+	 * refused (no receipt AND no `containment_failed` disposition). Both
+	 * legal discharge transports were dead while the obligation kept the
+	 * completion barrier held.
+	 *
+	 * The fact is therefore RETAINED in the EXISTING bounded receipt store
+	 * under the caller's authoritative owner identity, so a non-notify
+	 * obligation registered for that identity stays deliverable and
+	 * settleable through the incumbent transports, which keep their own
+	 * owner, running-state and containment checks.
+	 *
+	 * Retention is NOT settlement: the caller's `no_obligation` result is
+	 * preserved, so nothing can mistake a retained fact for a discharged
+	 * obligation. Fail closed: an unattributed fact (no owner session), a
+	 * containment-failed classification (that class has its own guard
+	 * path), a `running` state (not terminal), an existing slot for the
+	 * same job, or a full store is never retained.
+	 */
+	private retainTerminalFactForLaterObligation(input: {
+		jobId: string
+		sessionId: string
+		taskId: string | undefined
+		terminalState: CommandJobState
+		exitCode: number | undefined
+		reason: string | undefined
+		isContainmentFailed: boolean
+	}): void {
+		if (this.disposed) return
+		if (!input.sessionId) return
+		if (input.isContainmentFailed) return
+		if (input.terminalState === "running") return
+		if (this.terminalReceipts.has(input.jobId) || this.capacityDroppedReceipts.has(input.jobId)) {
+			return
+		}
+		if (this.terminalReceipts.size >= MAX_TERMINAL_RECEIPTS) return
+		this.terminalReceipts.set(input.jobId, {
+			jobId: input.jobId,
+			sessionId: input.sessionId,
+			taskId: input.taskId,
+			terminalState: input.terminalState,
+			exitCode: input.exitCode,
+			reason: input.reason,
+			isContainmentFailed: false,
+			outputRetained: false,
+			recordedAtMs: this.options.now(),
+		})
+	}
+
+	/**
 	 * ACT-CLINEMM-BACKGROUND-COMPLETION-BARRIER01-CORRECTION02:
 	 * Consume a non-notify terminal observation. Called by the
 	 * owning turn when it observes the terminal fact (the canonical
@@ -4231,6 +4290,21 @@ export class BackgroundNotifyCoordinator {
 		const hasReserved = this.reservedMarkers.has(input.jobId)
 		const hasNonNotify = !!nonNotifyOwner
 		if (!hasMarker && !hasReserved && !hasNonNotify) {
+			// ACT-CLINEMM-VCC-02 — TERMINAL OBSERVATION SETTLEMENT REPAIR.
+			//
+			// No obligation is held for this job at the terminal event, so
+			// nothing is settled here and the incumbent `no_obligation`
+			// result is preserved verbatim. The FACT, however, must not be
+			// DISCARDED: the required non-notify observation is registered at
+			// the RUNNING handoff, so an obligation for this identity can be
+			// registered after this event. Without the retained fact such an
+			// obligation has no receipt, which makes the HOJO-01 delivery
+			// fallback unreachable (`pendingNonNotifyDeliveriesForOwner`
+			// begins `if (!receipt) continue`) and makes
+			// `settleTerminalObservation` refuse — leaving the obligation
+			// with no authorized settlement transport at all while the
+			// completion barrier keeps holding on it.
+			this.retainTerminalFactForLaterObligation(input)
 			return { kind: "no_obligation" }
 		}
 		// Resolve owner from the held-obligation record. The
@@ -4913,6 +4987,28 @@ export class BackgroundNotifyCoordinator {
 			return { kind: "capacity_drop", receipt: capacityDrop.receipt }
 		}
 		const receipt = this.terminalReceipts.get(input.jobId)
+		// ACT-CLINEMM-VCC-02 — A RETAINED FACT IS BACKING, NOT A SETTLEMENT.
+		//
+		// A terminal fact retained for a LATER obligation (see
+		// `retainTerminalFactForLaterObligation`) exists so that an obligation
+		// registered afterwards — the required non-notify observation is
+		// registered at the RUNNING handoff, not at terminalization — still
+		// has deliverable, settleable backing. It is NOT itself an obligation.
+		//
+		// Draining it while this owner holds NO outstanding obligation would
+		// settle nothing and manufacture a settlement for a job the host never
+		// admitted. The incumbent contract is explicit: observation is
+		// REGISTERED at launch, never inferred at terminalization. The retained
+		// fact becomes drainable exactly when the obligation is registered,
+		// which is what the normal path below does.
+		if (
+			receipt &&
+			receipt.sessionId === input.sessionId &&
+			receipt.taskId === input.taskId &&
+			!this.ownsOutstandingObligation(input.jobId, input.sessionId, input.taskId)
+		) {
+			return { kind: "not_present" }
+		}
 		if (!receipt) {
 			// ACT-CLINEMM-HARNESS-CONVERGENCE-EFFICIENCY-01 (HCE-04 /
 			// OOA-01) — ORPHANED OBSERVATION AUTHORITY.
