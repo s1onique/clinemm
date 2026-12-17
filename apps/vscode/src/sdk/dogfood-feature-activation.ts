@@ -113,6 +113,24 @@ export const RECOVERY_OBSERVER_BOUNDARY_CAPTURE_FEATURE_ID = "recovery-observer-
 export const TANC_COMMITTED_OBSERVATION_COALESCENCE_FEATURE_ID = "tanc-committed-observation-coalescence"
 
 /**
+ * ACT-CLINEMM-VTK-BWA-02-C1 — the feature identity of the DELIVERED bounded
+ * structured command join capability.
+ *
+ * The capability is host-authoritative: when enabled, an ordinary managed
+ * `backgroundExec` invocation (`notifyOnCompletion !== true`) JOINS its own
+ * job's terminal outcome across the soft wait budget via the incumbent HOBA
+ * terminal-await machinery (`CommandJobManager.awaitTerminal`) instead of
+ * returning a running envelope. Explicit detached invocations
+ * (`notifyOnCompletion: true`) and the stable profile keep the incumbent
+ * running-envelope semantics unchanged.
+ *
+ * The profile changes REACHABILITY only: the capability's own qualified
+ * operating mode (one identity, no relaunch, original deadline, retained
+ * abort ownership, explicit await-failure disposition) is untouched.
+ */
+export const STRUCTURED_COMMAND_JOIN_FEATURE_ID = "structured-command-join"
+
+/**
  * The activation decisions the registry produced.
  *
  * `armed` is the EFFECTIVE activation decision: true when the shadow is to
@@ -181,6 +199,18 @@ export interface DogfoodFeatureActivationState {
 	 * discard authority stay enabled independently of it.
 	 */
 	readonly committedObservationCoalescence: boolean
+	/**
+	 * ACT-CLINEMM-VTK-BWA-02-C1 — the EFFECTIVE activation bit of the
+	 * DELIVERED bounded structured command join capability, per the resolved
+	 * registry.
+	 *
+	 * REACHABILITY only: when true, the host-authorized "join" mode is wired
+	 * to the `run_commands` tool in the admitted `backgroundExec` mode. The
+	 * capability's own qualified operating mode (one identity, no relaunch,
+	 * original deadline, retained abort ownership, explicit await-failure
+	 * disposition, explicit detach preserved) is untouched by this bit.
+	 */
+	readonly structuredCommandJoin: boolean
 	/** The active profile the decisions were resolved against. */
 	readonly profile: FeatureProfile
 	/** The environment variables that would arm each shadow. */
@@ -260,6 +290,12 @@ export function applyDogfoodFeatureActivationProfile(env: NodeJS.ProcessEnv = pr
 		// environment variable of its own while an explicit operator override —
 		// including an explicit disable during dogfood — still wins.
 		committedObservationCoalescence: isDogfoodFeatureEnabled(TANC_COMMITTED_OBSERVATION_COALESCENCE_FEATURE_ID, env, profile),
+		// ACT-CLINEMM-VTK-BWA-02-C1: the bounded structured command join is
+		// resolved through the SAME registry, so the dogfood profile makes it
+		// REACHABLE with no environment variable of its own while the stable
+		// profile leaves it OFF and an explicit operator override wins in
+		// either direction.
+		structuredCommandJoin: isDogfoodFeatureEnabled(STRUCTURED_COMMAND_JOIN_FEATURE_ID, env, profile),
 		profile,
 		overrideEnvVars: {
 			hepCompactionShadow: HEP_COMPACTION_SHADOW_ENV_VAR,
@@ -268,6 +304,40 @@ export function applyDogfoodFeatureActivationProfile(env: NodeJS.ProcessEnv = pr
 	}
 	activationState = state
 	return state
+}
+
+/**
+ * ACT-CLINEMM-VTK-BWA-02-C1 — the EFFECTIVE activation bit of the bounded
+ * structured command join capability, per the resolved registry.
+ *
+ * FAIL-CLOSED WHEN THE REGISTRY HAS NOT SPOKEN: before extension activation
+ * (or in a caller that runs before it) there is no resolved state, and this
+ * returns `false` — the same answer the stable profile gives, so the disabled
+ * path is semantically identical to the incumbent `"yield"` policy (an
+ * ordinary invocation returns the running envelope at the soft wait budget).
+ * An explicit operator override still wins inside the registry (in either
+ * direction, including an explicit disable during dogfood).
+ */
+export function resolveStructuredCommandJoinEnabled(): boolean {
+	return activationState?.structuredCommandJoin === true
+}
+
+/**
+ * ACT-CLINEMM-VTK-BWA-02-C1 — the PRODUCTION COMPOSITION of the structured
+ * command join activation.
+ *
+ * The join mode is wired ONLY in the admitted `backgroundExec` mode (the
+ * managed-job path that owns `CommandJobManager` job identities and the HOBA
+ * terminal-await machinery). The `vscodeTerminal` foreground path keeps its
+ * own distinct 300-second auto-proceed contract unchanged.
+ *
+ * Returns the literal `"yield"` whenever the profile feature is OFF, the seam
+ * has not spoken, or the effective terminal mode is `vscodeTerminal`. That is
+ * the SAME answer the stable profile gives, so the disabled path is
+ * byte-for-byte the incumbent policy.
+ */
+export function resolveStructuredCommandJoinMode(effectiveTerminalExecutionMode: string): "yield" | "join" {
+	return effectiveTerminalExecutionMode === "backgroundExec" && resolveStructuredCommandJoinEnabled() ? "join" : "yield"
 }
 
 /**

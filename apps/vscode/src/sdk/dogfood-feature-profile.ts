@@ -885,6 +885,41 @@ export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 		// UNKNOWN_PROFILE_DEFAULT is OFF without a second rule.
 		dogfoodOnly: false,
 	},
+	{
+		// ACT-CLINEMM-VTK-BWA-02-C1 — bounded structured command join.
+		//
+		// THE CAPABILITY: when the host wires `backgroundJoinMode: "join"`, an
+		// ordinary managed `backgroundExec` invocation
+		// (`notifyOnCompletion !== true`) JOINS its own job's terminal outcome
+		// across the soft wait budget via the incumbent HOBA terminal-await
+		// machinery (`CommandJobManager.awaitTerminal`) and returns the
+		// terminal result inline instead of returning a running envelope.
+		//
+		// WHY `DOGFOOD_DEFAULT_ON_QUALIFIED`: it is BEHAVIOUR-CHANGING (an
+		// ordinary invocation no longer yields at the soft wait budget) and it
+		// is authority-bearing (the host decides when a command's terminal
+		// outcome is joined). Its OWN qualified operating mode is preserved
+		// verbatim: one authoritative job identity, no relaunch, the command's
+		// OWN original execution deadline (no extension), retained abort
+		// ownership, an explicit await-failure disposition that never falls
+		// through into the running envelope, and explicit detached invocations
+		// (`notifyOnCompletion: true`) keep the incumbent running-envelope
+		// semantics. The profile changes REACHABILITY, never authority.
+		//
+		// STABLE DEFAULT OFF: the public install keeps the incumbent `"yield"`
+		// policy byte-for-byte, so non-dogfood behaviour is conserved exactly.
+		// DOGFOOD DEFAULT ON: the operator-authorized dogfood launch reaches
+		// the join with NO environment variable of its own.
+		id: "structured-command-join",
+		label: "Structured command join (behaviour-changing, qualified)",
+		classification: "DOGFOOD_DEFAULT_ON_QUALIFIED",
+		behaviour: "CHANGES",
+		authorityImpact: "SECURITY_OR_AUTHORITY",
+		overrideEnvVar: "CLINEMM_STRUCTURED_COMMAND_JOIN",
+		stableDefault: false,
+		dogfoodDefault: true,
+		dogfoodOnly: false,
+	},
 ] as const
 
 /**

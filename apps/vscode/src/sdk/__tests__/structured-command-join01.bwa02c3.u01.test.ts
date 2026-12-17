@@ -116,12 +116,10 @@ function runCommandsStep(input: Record<string, unknown>): () => AgentModelEvent[
 	]
 }
 
-function recoveryStep(): () => AgentModelEvent[] {
-	return () => [
-		{ type: "text-delta", text: "observed-unavailable" },
-		{ type: "finish", reason: "stop" },
-	]
-}
+const recoveryStep: () => AgentModelEvent[] = () => [
+	{ type: "text-delta", text: "observed-unavailable" },
+	{ type: "finish", reason: "stop" },
+]
 
 const MANAGERS: CommandJobManager[] = []
 afterEach(async () => {

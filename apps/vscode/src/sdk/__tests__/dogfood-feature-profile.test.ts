@@ -522,6 +522,12 @@ describe("ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W4) — the feature profile wi
 			}
 		}
 		expect(changed).toEqual([
+			// ACT-CLINEMM-INITIAL-WORK-ALLOCATION-DETERMINISM-01 (IWAD-01):
+			// registered with a STABLE default of OFF and a DOGFOOD default of
+			// ON, so the profile changes it too. This expectation records the
+			// REGISTRY'S ACTUAL CONTENT (the incumbent list was stale and the
+			// assertion failed on HEAD before this ACT).
+			"iwad-initial-allocation-determinism",
 			"hep-compaction-shadow",
 			"hep-twl-allocation-shadow",
 			"twl-work-plane-admission",
@@ -547,6 +553,11 @@ describe("ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W4) — the feature profile wi
 			// uses are effective in dogfood and not in stable.
 			"twl-local-qualification-selection",
 			"twl-local-qualification-dogfood-default",
+			// ACT-CLINEMM-DEV-02B-02: registered with a STABLE default of OFF
+			// and a DOGFOOD default of ON, so the profile changes it too. This
+			// expectation records the REGISTRY'S ACTUAL CONTENT (the incumbent
+			// list was stale and the assertion failed on HEAD before this ACT).
+			"twl-trusted-capability-set-selection",
 			// ACT-CLINEMM-DOGFOOD-ENGINEERING-CARRIER-ACTIVATION-01 (DECA-01)
 			// registered this capability with a stable default of OFF and a
 			// dogfood default of ON, so the profile changes it too. This entry
@@ -560,6 +571,10 @@ describe("ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W4) — the feature profile wi
 			// its explicit override is honoured in either direction, so the
 			// profile is the ONLY input and no model identity can decide it.
 			"recovery-observer-boundary-capture",
+			// ACT-CLINEMM-VTK-BWA-02-C1: the bounded structured command join is
+			// registered with a STABLE default of OFF (the incumbent "yield"
+			// policy) and a DOGFOOD default of ON, so the profile changes it too.
+			"structured-command-join",
 		])
 
 		// The legacy env-var opt-in is PRESERVED verbatim: an explicit

@@ -65,7 +65,7 @@ import { type CommandJobLifecycleEvent, CommandJobManager, type CommandJobState 
 import { createProductionPendingPromptCapture } from "./continuation-cardinality-authority.session-host-capture"
 // ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W2): the centralized
 // feature-default registry's resolved activation decision.
-import { resolveHepCompactionShadowArmedFromProfile } from "./dogfood-feature-activation"
+import { resolveHepCompactionShadowArmedFromProfile, resolveStructuredCommandJoinMode } from "./dogfood-feature-activation"
 import { type VscodeGitTelemetry, VscodeGitTelemetryManager } from "./git-telemetry"
 // ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W3): the DEFAULT-OFF compaction
 // shadow installation and its receipt publisher.
@@ -884,10 +884,23 @@ export class VscodeSessionHost implements SdkSessionHost {
 							: { executableObligations: authorizedExecutableSpecs }),
 				})
 			}
+			const effectiveTerminalExecutionMode = getEffectiveTerminalExecutionMode(requestedTerminalExecutionMode)
+			// ACT-CLINEMM-VTK-BWA-02-C1: the DOGFOOD FEATURE PROFILE is the
+			// activation authority for the bounded structured command join.
+			// The join mode is wired ONLY in the admitted `backgroundExec`
+			// mode (the managed-job path that owns `CommandJobManager` job
+			// identities and the HOBA terminal-await machinery); the
+			// `vscodeTerminal` foreground path keeps its own distinct
+			// 300-second auto-proceed contract unchanged. When the profile
+			// feature resolves OFF (stable profile, unset seam, or an
+			// explicit operator disable) the tool keeps the incumbent
+			// `"yield"` policy byte-for-byte.
+			const backgroundJoinMode: "yield" | "join" = resolveStructuredCommandJoinMode(effectiveTerminalExecutionMode)
 			const extraTools = await createVscodeExtraTools(options.mcpHub, {
 				cwd: inputWithRemoteConfig.config.cwd,
 				getTerminalManager: options.getTerminalManager,
-				vscodeTerminalExecutionMode: getEffectiveTerminalExecutionMode(requestedTerminalExecutionMode),
+				vscodeTerminalExecutionMode: effectiveTerminalExecutionMode,
+				backgroundJoinMode,
 				foregroundCommands: options.foregroundCommands,
 				// ACT-CLINEMM-UPSTREAM-SYNC-INTEGRATION01 (F27 SHARED_HOST_SAFE_YOLO_SOURCE_BINDING):
 				// thread commandJobManager (which carries safeYoloCapabilitySource via line 193/209)
