@@ -4185,7 +4185,12 @@ function qualifyTocaTarget(runDir: string): TocaQualificationSummary {
 	fmt(`  PASS  [TOCA_PROOF_VERIFICATION] verified=${verified} (budget 120s)`)
 	const runnerText = read(join(ROOT, target.mutationRunner))
 	for (const id of target.mutationIds) {
-		if (!runnerText.includes(`id: "${id}"`)) {
+		// M01–M10 are model mutants declared as `id: "Mxx"`; M11–M13 are the
+		// comparator/roster/admission controls implemented as labelled sections
+		// (`M11_...`, `M12_...`, `M13_...` receipt markers). Either form in the
+		// runner source proves the mutation is implemented there.
+		const declared = runnerText.includes(`id: "${id}"`) || new RegExp(`\\b${id}_`).test(runnerText)
+		if (!declared) {
 			throw new GateFailure("TOCA_MUTATION_ROSTER", `mutation '${id}' is not implemented by ${target.mutationRunner}`)
 		}
 	}

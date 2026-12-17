@@ -1,7 +1,7 @@
 4507d4095adef5f0173915d5f415ded6aa25a93e3c7449bc6fd05d5cd36e8e99  ./gates-check-types.log
 fe5dd11c348ebbbfc6989f05d85029cbb4dea0ec26d9230d4ff4136f0807d49c  ./gates-repository-hygiene.log
-6730abd361ffa14725e550016d5cb014eed4274d2ca9f98d5bd0a39000fa1f3a  ./manifest.md
-88bb0ec915d861ae0f87d36712e81c8f76a712d62df68fc64a7d27a3d37c0bfa  ./terminal-report.md
+55aca08624cb5b8b7eee09f88af7d268e49ed13c31b3f49bdfb5a97bd4ef955f  ./manifest.md
+a1e5f387744f688ab7c14620fbf3d08d1ba4487938538a6e2c14ff76afa83d02  ./terminal-report.md
 935d16a61719e8fd762450d271b8a00d57427c29990599124827e509e85314d6  ./w1-c01-run1/c01.log
 76fc28205b6ac87392804d67fbad33ea8ec812dec5dc57b3c33a3b76ca86eb3e  ./w1-c03-run1/c03.log
 8d86f3bcb6f3f327618e78dd53bb6ee16beabc4f7b9d0b0fa075bd1fbed0db7c  ./w1-c04ext-gate1/correspondence-receipt.txt
@@ -30,3 +30,14 @@ d365f8a462802103ca37a28b3d2213670a164801e7a6d11555bc7247837a0574  ./w12-mutants-
 13713426a9fcf3ca4f6ff1cf853b89ca61659897176b92b4f8043eb08e172500  ./w12-mutants-run1/mutants.log
 24ce7ec7d9074cb3b73ea44a16e6c5d53666d235c82d6ef221723394af9c2be8  ./w13-adoption-gate1/check-types.log
 5cc4c85ec047c9bc9395658a03b3329bdaa53eec64a6da68916fbdc1a62c0b20  ./w13-adoption-gate1/repository-hygiene.log
+4972fedb84e0da1c92853a5234b493e58aaee91dd5fca1dda45e4c39f630be2f  ./w14-canonical-toca-target-gate1/toca-qualify-receipt.txt
+b5626157dd31d6ee3b1afa10629d0817349024c83387effc29d95877fff6ec3f  ./w14-canonical-toca-target-gate2/run/correspondence/correspondence-receipt.txt
+7866c84a7dc835db7b7381cf1ae097a7c56ab2e7cf368c6741095912c53a2c63  ./w14-canonical-toca-target-gate2/run/correspondence/correspondence.log
+5f2f58a746e083304974c6e94ab329378cf184b03f7247646bea35c8341764a4  ./w14-canonical-toca-target-gate2/run/correspondence/correspondence.process.log
+39a38b21975877df68b4a6ac8fa736d33043562be1e01b3609b738517fc6b112  ./w14-canonical-toca-target-gate2/run/formal-verify/formal-verify-receipt.txt
+001c1785d7c03432d87359a807b462599f9053101d4064a7cc9b71e5b69d272f  ./w14-canonical-toca-target-gate2/run/formal-verify/formal-verify.log
+532b28089db5fd9c06f60f8be9052a2028e55b7b1a5c94932796e88fe7e202be  ./w14-canonical-toca-target-gate2/run/formal-verify/formal-verify.process.log
+d365f8a462802103ca37a28b3d2213670a164801e7a6d11555bc7247837a0574  ./w14-canonical-toca-target-gate2/run/mutation-campaign/mutants-receipt.txt
+13713426a9fcf3ca4f6ff1cf853b89ca61659897176b92b4f8043eb08e172500  ./w14-canonical-toca-target-gate2/run/mutation-campaign/mutants.log
+a703d0ad416aac08f1b2580fc704935f2074e9dcf6860106aba99c36955ccd33  ./w14-canonical-toca-target-gate2/run/mutation-campaign/mutation-campaign.process.log
+8cf70f4d8f0f09339ae1774707907e4bd06c8fd98c5ed297c3edee0a6d90171c  ./w14-canonical-toca-target-gate2/toca-qualify-receipt.txt

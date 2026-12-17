@@ -129,6 +129,23 @@ Disposition: **D2 (partial)**. New evidence root:
 - `w13-adoption-gate1/repository-hygiene.log` — `bun run verify:repository-hygiene`
   on the W13 subject: `PASS: 18819 tracked paths, 0 ephemeral root fixtures`,
   `EXIT=0`.
+- `w14-canonical-toca-target-gate1/` — the FIRST scoped canonical TOCA target
+  gate invocation: FAILED at the mutation-roster check (`M11` not matched by
+  the `id: "Mxx"` textual probe; M11–M13 are comparator/roster/admission
+  sections, not `MODEL_MUTANTS` entries). Kept as the honest failed attempt.
+- `w14-canonical-toca-target-gate2/toca-qualify-receipt.txt` — the scoped
+  canonical TOCA target gate receipt after the roster-check fix:
+  `VTK_CANONICAL_QUALIFICATION=PASS`, `VTK_TOCA_TARGET=REGISTERED`,
+  `TOCA_MODE=qualify`, `TOCA_EXTERNAL_GATE_ROSTER=formal-verify,mutation-campaign,correspondence`,
+  `TOCA_MODEL_SHA256=fab72cc5…`, `TOCA_VERIFIED=130`,
+  `TOCA_AUDIT_FINDINGS=0`, `TOCA_NO_BYPASS_STATIC_SCAN=CLEAN`,
+  `TOCA_MUTATION_IDS=13`, 8-scenario roster, `TOCA_STEP_COUNT=35`, a `TOCA_BIND`
+  line per bound input, and three `TOCA_EXTERNAL_GATE_*` blocks (fresh exit=0,
+  receipt sha256, out dir, ms).
+- `w14-canonical-toca-target-gate2/run/` — the fresh receipts and logs of the
+  three external gates executed by the canonical target: `formal-verify` (exit 0,
+  receipt sha `39a38b21…`), `mutation-campaign` (exit 0, receipt sha
+  `d365f8a4…`), `correspondence` (exit 0, receipt sha `b5626157…`).
 - `SHA-256SUMS` — SHA-256 of the above files (manifest included; SHA-256SUMS
   itself is the sum list and excluded by construction).
 

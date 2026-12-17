@@ -454,6 +454,26 @@ NEW scenarios; the existing six scenarios are conserved byte-for-byte.
 - Gates on the W13 working tree: `check-types` EXIT=0;
   `verify:repository-hygiene` PASS 18819 tracked paths, EXIT=0.
 
+## W14 — Scoped canonical TOCA target gate execution (EXECUTED, PASS)
+
+- First attempt (`w14-canonical-toca-target-gate1/`): FAILED at the
+  `TOCA_MUTATION_ROSTER` check because M11–M13 are comparator/roster/admission
+  sections (`M11_…`, `M12_…`, `M13_…` markers) rather than `id: "Mxx"`
+  `MODEL_MUTANTS` entries. Fixed the roster probe to accept either form
+  (bounded fix; kept the failed attempt as honest evidence).
+- Second attempt (`w14-canonical-toca-target-gate2/`): PASS —
+  `VTK_CANONICAL_QUALIFICATION=PASS`, `VTK_TOCA_TARGET=REGISTERED`,
+  `VTK_TOCA_TARGET_ID=vtk-toca-terminal-authority`, `TOCA_MODE=qualify`,
+  `TOCA_VERIFIED=130` (fresh `dafny verify` at the pinned 120s budget),
+  `TOCA_AUDIT_FINDINGS=0`, `TOCA_NO_BYPASS_STATIC_SCAN=CLEAN`,
+  `TOCA_MUTATION_IDS=13`, `TOCA_STEP_COUNT=35`, 8-scenario roster as registered,
+  a `TOCA_BIND` line for every bound input (model, harness, comparator,
+  evidence-out, all three gates, bridge, bridge config, vtk-qualify.ts,
+  kernels.ts), and three FRESH external gates executed into the
+  invocation-owned run dir: `formal-verify` exit 0 (receipt sha `39a38b21…`,
+  26276ms), `mutation-campaign` exit 0 (receipt sha `d365f8a4…`, 432092ms),
+  `correspondence` exit 0 (receipt sha `b5626157…`, 10478ms).
+
 ## Mandatory gates on committed subject `5bc14ea76`
 
 | Gate | Command | Result |
