@@ -1226,6 +1226,36 @@ export class SdkSessionEventCoordinator {
 	private bcbHoldResumablePublished = false
 
 	/**
+	 * ACT-CLINEMM-EAC-TERMINAL-OBSERVATION-AND-CONTINUATION-AUTHORITY-CONSERVATION-01
+	 * (EAC-TOCA, RED-B): whether a HOST-OWNED continuation successor was
+	 * ADMITTED under the live BCB barrier and still owns the committed
+	 * `streaming` phase.
+	 *
+	 * The LIVE incident (2026-12-17) committed `resumable` (BCB hold), then the
+	 * host-owned continuation drained under the live barrier -> committed
+	 * `streaming` (writer `session-event-pending-prompt-submitted`, a successor
+	 * run is now ADMITTED under the same epoch), and then a stale
+	 * `stalled_no_progress` disposition committed `streaming -> error`
+	 * (`session-event-bcb-blocked-stalled-no-progress`), exposing an actionable
+	 * Retry while the successor executed.
+	 *
+	 * The stalled-verdict ownership fence (L5125) only refused when the
+	 * committed `resumable` was NOT the BCB hold (the operator-cancel case).
+	 * When a successor continuation has advanced the committed phase to
+	 * `streaming`, the fence's `=== "resumable"` predicate is false, so the
+	 * obsolete disposition overwrote the successor's phase.
+	 *
+	 * This signal is the admission fact the source already holds at the
+	 * host-owned continuation admission branch (a host-owned continuation vs an
+	 * independent user prompt share the same committed writer id, so the writer
+	 * identity alone cannot distinguish them). It is set ONLY by that admission
+	 * branch and cleared by any supersession (marker clearance) or an
+	 * independent prompt's streaming write, so it can never outlive the
+	 * successor's streaming phase it describes.
+	 */
+	private bcbContinuationSuccessorAdmitted = false
+
+	/**
 	 * ACT-CLINEMM-COMPLETION-AUTHORITY-SESSION-LIFECYCLE01-CORRECTION03-MCP-TOOL-RESTART-CAUSAL-REPRODUCTION:
 	 *
 	 * Test-only accessor exposing the marker state. Production wiring in
@@ -5134,6 +5164,24 @@ export class SdkSessionEventCoordinator {
 				)
 				return
 			}
+			// ACT-CLINEMM-EAC-TOCA (RED-B): SUCCESSOR AUTHORITY CONSERVATION.
+			// A host-owned continuation successor was ADMITTED under the live
+			// barrier and owns the committed `streaming` phase (writer
+			// `session-event-pending-prompt-submitted`). The stalled disposition
+			// was decided for the earlier held episode and has LOST authority; it
+			// must not revoke the admitted successor by committing
+			// `streaming -> error`. Fenced at the commit boundary (effect, not
+			// entry), using the admission fact the coordinator holds.
+			const committedPhase = this.options.getTurnPhase?.()
+			const committedPhaseIsSuccessorStreaming =
+				committedPhase === "streaming" &&
+				(committedWriterId === undefined || committedWriterId === "session-event-pending-prompt-submitted")
+			if (this.bcbContinuationSuccessorAdmitted && committedPhaseIsSuccessorStreaming) {
+				Logger.warn(
+					"[SdkController] delayed stalled_no_progress verdict refused: an admitted host-owned continuation successor owns the committed streaming phase, so the obsolete disposition cannot revoke successor authority",
+				)
+				return
+			}
 		}
 		// ACT-CLINEMM-P0-BLOCKED-COMPLETION-LIFECYCLE-MAPPING01 / MAPPING01-CORRECTION01-CARDINALITY:
 		// IDEMPOTENCE. The marker is at-most-one per
@@ -5596,6 +5644,12 @@ export class SdkSessionEventCoordinator {
 						"session-event-pending-prompt-submitted",
 					)
 					this.bcbHoldResumablePublished = false
+					// ACT-CLINEMM-EAC-TOCA (RED-B): the host-owned continuation
+					// successor is now ADMITTED under the live barrier and owns the
+					// committed streaming phase. Record the admission so the
+					// stalled-verdict ownership fence refuses an obsolete disposition
+					// that has lost authority for the earlier held episode.
+					this.bcbContinuationSuccessorAdmitted = true
 				} else {
 					// EITHER the barrier does not hold this turn's
 					// completion, OR the drained prompt is NOT the
@@ -5612,6 +5666,10 @@ export class SdkSessionEventCoordinator {
 						"session-event-pending-prompt-submitted",
 					)
 					this.bcbHoldResumablePublished = false
+					// ACT-CLINEMM-EAC-TOCA (RED-B): an INDEPENDENT user prompt opened
+					// this streaming phase (not the host-owned continuation), so the
+					// successor-continuation admission no longer describes it.
+					this.bcbContinuationSuccessorAdmitted = false
 				}
 			}
 			const zeroCostPromise = this.zeroCostForFreeClineModel(result)
