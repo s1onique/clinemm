@@ -1,0 +1,19 @@
+# C5-C1 W1/K12-F03 receipt (DEFAULT production authority)
+# entry_head=8e2254e87113af305187fe99913a07ed0bb8af0b
+# entry_tree=75af5d5b615950a1006c88cf9aa01a348b522e18
+# subject_head=working-tree (F03 test added, committed in the next commit)
+# command=cd apps/vscode && bun run test:vitest -- src/sdk/__tests__/terminal-recovery-authority-c5c1.f03.probe.test.ts
+# executed_at_utc=2026-12-17T17:41Z
+# resolved_consume_authority=default Elm (invokeElmForConsumeDecision; no legacyConsumeTerminalPolicy injected)
+# completion_authority=real Elm kernel (getElmAuthorityCompletionDecision + flushElmAuthorityForSession)
+# evidence_class=REAL_PRODUCTION_SEAM (scripted transport; NOT live)
+# exit=0
+
+ ✓ src/sdk/__tests__/terminal-recovery-authority-c5c1.f03.probe.test.ts (8 tests) 528ms
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  17:31:42
+   Duration  6.72s (transform 4.36s, setup 4.70s, import 1.31s, tests 528ms, environment 0ms)
+
+F03-A_EVIDENCE {"observedOutstandingBefore":129,"unavailableId":"cmd_mxrnr2r6t69rvtxw","resultsRoster":129,"outstandingPreCommit":["cmd_mxrnr2r6t69rvtxw"],"deferredAfterTool":0,"outstandingPostCompletionAttempt":["cmd_mxrnr2r6t69rvtxw"],"completedPhaseWrites":0,"elmDecisionKinds":[],"phaseWriterIds":["session-event-pending-prompt-submitted","session-event-bcb-hold-resumable"]}
+F03-B_EVIDENCE {"eligibleCount":128,"outstandingPreCommit":[],"deferredAfterTool":0,"completedPhaseWritesAfterAttempt":0,"elmDecisionKinds":["hold"],"elmDecisionReasons":["active_run"],"phaseWriterIds":["session-event-pending-prompt-submitted"],"committedByHandoffAfterWithheldCommit":0}
