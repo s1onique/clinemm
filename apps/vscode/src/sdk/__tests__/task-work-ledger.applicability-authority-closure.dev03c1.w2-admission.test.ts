@@ -223,10 +223,32 @@ async function openWithAuthority(identity: string, workspace: string, sessionsDi
  * re-attached — restoring identical committed state with NO authority, which is
  * exactly what the production `attach` input supports today.
  */
+/**
+ * The authorized executable obligation matching `authorizedCheck()`, expressed
+ * as the host's attach-boundary specification. The incumbent restoration-liveness
+ * contract (C3-C3) requires a RESTORED session whose durable ledger still owes a
+ * mandatory executable obligation to be restored with its COMPLETE authorized
+ * set; restoring it with no executable predicate at all is refused, so every
+ * executable-obligation arm restores the same authorized set it opened with.
+ */
+function authorizedObligationSpec() {
+	return {
+		itemId: OBLIGATION,
+		title: "The mandatory behavioural obligation",
+		verificationCondition: CONDITION,
+		executable: process.execPath,
+		argv: ["check.js"],
+		executionDeadlineMs: 30_000,
+		relevantPaths: ["subject.txt"],
+		oracleRelativePath: "check.js",
+	}
+}
+
 async function restoreThroughProductionRegistration(
 	identity: string,
 	workspace: string,
 	sessionsDir: string,
+	authorizedExecutable: boolean,
 ): Promise<TaskWorkLedgerSessionBinding> {
 	process.env.CLINE_DIR = path.join(sessionsDir, "cline")
 	const restored = await attachTaskWorkLedgerForStartedSession({
@@ -236,6 +258,13 @@ async function restoreThroughProductionRegistration(
 		completionCondition: null,
 		sessionsDir,
 		workspaceRoots: [workspace],
+		...(authorizedExecutable
+			? {
+					qualificationExecutor: manager(),
+					taskQualificationRequirement: TWL_QUALIFICATION_EXECUTABLE_REQUIRED,
+					executableObligation: authorizedObligationSpec(),
+				}
+			: {}),
 	})
 	expect(restored).not.toBeNull()
 	const binding = restored as TaskWorkLedgerSessionBinding
@@ -280,7 +309,7 @@ async function selectedDependentThenRestored(label: string): Promise<{
 	first.binding.dispose()
 	openedSessions.delete(identity)
 
-	const binding = await restoreThroughProductionRegistration(identity, workspace, sessionsDir)
+	const binding = await restoreThroughProductionRegistration(identity, workspace, sessionsDir, true)
 	expect(binding.coordinator.restored).toBe(true)
 	// THE PREMISE OF THE ORDINARY-WORK ADMISSION GAP: the dependent's
 	// ALLOCATION survives restoration, so the admission hook sees an owner and
@@ -340,7 +369,7 @@ async function ordinaryTaskThenRestored(label: string): Promise<{ readonly ident
 	}
 	attached.dispose()
 	openedSessions.delete(identity)
-	const restored = await restoreThroughProductionRegistration(identity, workspace, sessionsDir)
+	const restored = await restoreThroughProductionRegistration(identity, workspace, sessionsDir, false)
 	expect(restored.coordinator.restored).toBe(true)
 	return { identity }
 }

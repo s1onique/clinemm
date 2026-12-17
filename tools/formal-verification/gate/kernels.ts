@@ -19,6 +19,8 @@ import {
 	decisionCaseKeys,
 	editorAutoApprovalCaseKeys,
 	vtk05CorrespondenceCaseKeys,
+	vtk06ObservedSubjectCaseKeys,
+	vtk06ReceiptGateCaseKeys,
 } from "./caseKeys"
 
 export interface OverlaySpec {
@@ -156,6 +158,29 @@ export const PRODUCTION_AUTHORITY: ReadonlyArray<ProductionAuthoritySpec> = [
 		consumers: [
 			{ path: EDITOR_AUTO_APPROVAL_ADAPTER, mentions: ["evaluateEditAutoApproval("] },
 			{ path: EDITOR_AUTO_APPROVAL_CONSUMER, mentions: ["evaluateEditAutoApprovalForRequest("] },
+		],
+		forbidVerificationSelector: true,
+	},
+	{
+		// VTK-06 C2. The production adapter `consumeLocalWorkingCopyQualification`
+		// DELEGATES the decision to the two extracted pure kernels, and the real
+		// consumers reach the adapter.
+		source: "apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts",
+		delegations: [
+			{
+				symbol: "consumeLocalWorkingCopyQualification",
+				consumes: ["classifyLocalReceiptGate(", "classifyObservedLocalSubject("],
+			},
+		],
+		consumers: [
+			{
+				path: "apps/vscode/src/sdk/task-work-ledger/local-qualification-authority.ts",
+				mentions: ["consumeLocalWorkingCopyQualification("],
+			},
+			{
+				path: "apps/vscode/src/sdk/task-work-ledger/obligation-verification-settlement.ts",
+				mentions: ["consumeLocalWorkingCopyQualification("],
+			},
 		],
 		forbidVerificationSelector: true,
 	},
@@ -355,6 +380,36 @@ export const OVERLAYS: ReadonlyArray<OverlaySpec> = [
 		populations: [{ section: null, cases: 12, expectedKeys: editorAutoApprovalCaseKeys, inputFields: null }],
 		expectedDeclarations: ["EditTargetClassification", "EditApprovalContext", "EditApprovalDecision"],
 	},
+	{
+		/**
+		 * ACT-CLINEMM-VTK-06-C2 — the LOCAL RECEIPT CONSUMPTION decision core.
+		 *
+		 * The pure consequential decision(s) EXTRACTED from
+		 * `consumeLocalWorkingCopyQualification`: the pre-observation receipt
+		 * gate and the post-observation subject gate. The live source
+		 * observation and the host capability lookups remain in the production
+		 * adapter (`consumeLocalWorkingCopyQualification`), which delegates the
+		 * decision to these kernels.
+		 */
+		id: "vtk06.local-receipt-consumption",
+		path: "tools/formal-verification/verification/vtk06.local-receipt-consumption.annotated-source.ts",
+		harness: "tools/formal-verification/verification/harness_vtk06.dfy",
+		harnessInclude: "kernel.dfy",
+		differential: "tools/formal-verification/verification/vtk06.differential.ts",
+		differentialMode: null,
+		frozenContract: "tools/formal-verification/verification/contracts/vtk06.contracts.frozen.txt",
+		productionSource: "apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts",
+		populations: [
+			{ section: "#RECEIPT_GATE", cases: 16384, expectedKeys: vtk06ReceiptGateCaseKeys, inputFields: null },
+			{ section: "#OBSERVED_SUBJECT", cases: 64, expectedKeys: vtk06ObservedSubjectCaseKeys, inputFields: null },
+		],
+		expectedDeclarations: [
+			"TWLLocalReceiptGateFacts",
+			"TWLLocalReceiptGateDecision",
+			"TWLLocalObservedSubjectFacts",
+			"TWLLocalObservedSubjectDecision",
+		],
+	},
 ]
 
 
@@ -391,6 +446,24 @@ export const KERNELS: ReadonlyArray<KernelSpec> = [
 		overlay: "vtk04.editor-auto-approval",
 		expectedEnsures: 4,
 		scope: "EDITOR_AUTO_APPROVAL_PROOF_RECEIPT",
+	},
+	{
+		// ACT-CLINEMM-VTK-06-C2 — the PRE-OBSERVATION local receipt gate.
+		kernelId: "local-receipt-gate",
+		symbol: "classifyLocalReceiptGate",
+		proofLemma: "classifyLocalReceiptGate_ensures",
+		overlay: "vtk06.local-receipt-consumption",
+		expectedEnsures: 12,
+		scope: "LOCAL_RECEIPT_GATE_PROOF_RECEIPT",
+	},
+	{
+		// ACT-CLINEMM-VTK-06-C2 — the POST-OBSERVATION subject gate.
+		kernelId: "local-observed-subject",
+		symbol: "classifyObservedLocalSubject",
+		proofLemma: "classifyObservedLocalSubject_ensures",
+		overlay: "vtk06.local-receipt-consumption",
+		expectedEnsures: 6,
+		scope: "LOCAL_OBSERVED_SUBJECT_PROOF_RECEIPT",
 	},
 ]
 
@@ -580,6 +653,52 @@ export const SEMANTIC_MUTATIONS: ReadonlyArray<SemanticMutationSpec> = [
 		expectation: "REJECT",
 		expectedDeclaration: "evaluateEditAutoApproval_ensures",
 		overlay: "vtk04.editor-auto-approval",
+	},
+	// ------------------------------------------------------------------------
+	// ACT-CLINEMM-VTK-06-C2 — the LOCAL RECEIPT CONSUMPTION mutation campaign.
+	// Each fixture carries the EXACT frozen contract of the affected symbol and
+	// alters ONE semantic condition; a REJECT must land as a postcondition
+	// failure inside that symbol's `_ensures` lemma.
+	// ------------------------------------------------------------------------
+	{
+		id: "M01-IGNORE-SUBJECT-MISMATCH",
+		file: "tools/formal-verification/verification/mutants/vtk06_m01.ignore_subject_mismatch.ts",
+		protectedProperty: "P02 mismatched current subjectDigest must not authorize (stale_source)",
+		expectation: "REJECT",
+		expectedDeclaration: "classifyObservedLocalSubject_ensures",
+		overlay: "vtk06.local-receipt-consumption",
+	},
+	{
+		id: "M02-IGNORE-DEFINITION-MISMATCH",
+		file: "tools/formal-verification/verification/mutants/vtk06_m02.ignore_definition_mismatch.ts",
+		protectedProperty: "P03 mismatched authorized definition identity must not authorize",
+		expectation: "REJECT",
+		expectedDeclaration: "classifyLocalReceiptGate_ensures",
+		overlay: "vtk06.local-receipt-consumption",
+	},
+	{
+		id: "M03-FAIL-OPEN-CAPABILITY",
+		file: "tools/formal-verification/verification/mutants/vtk06_m03.fail_open_capability.ts",
+		protectedProperty: "P03 missing required receipt capability must be denied (fail closed)",
+		expectation: "REJECT",
+		expectedDeclaration: "classifyLocalReceiptGate_ensures",
+		overlay: "vtk06.local-receipt-consumption",
+	},
+	{
+		id: "M04-REJECT-ALL",
+		file: "tools/formal-verification/verification/mutants/vtk06_m04.reject_all.ts",
+		protectedProperty: "P04 qualifying observable evidence must be accepted (non-vacuity)",
+		expectation: "REJECT",
+		expectedDeclaration: "classifyLocalReceiptGate_ensures",
+		overlay: "vtk06.local-receipt-consumption",
+	},
+	{
+		id: "M05-FIRST-FAILURE-PRECEDENCE",
+		file: "tools/formal-verification/verification/mutants/vtk06_m05.wrong_precedence.ts",
+		protectedProperty: "P01 first-failure precedence (capability before identity)",
+		expectation: "REJECT",
+		expectedDeclaration: "classifyLocalReceiptGate_ensures",
+		overlay: "vtk06.local-receipt-consumption",
 	},
 ]
 

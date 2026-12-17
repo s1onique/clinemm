@@ -150,3 +150,66 @@ export function vtk05CorrespondenceCaseKeys(): readonly string[] {
 	return keys
 }
 
+/**
+ * ACT-CLINEMM-VTK-06-C2 — the LOCAL RECEIPT CONSUMPTION finite domains,
+ * constructed from the frozen domain definition ONLY.
+ *
+ * The pre-observation receipt gate enumerates, for each of the two assurance
+ * requirements, every equality partition of the receipt identity facts and of
+ * the authorized-definition facts, both capability facts, the outcome, the
+ * resolved refusal reason, and source presence:
+ *
+ *   assuranceOk 2 x receiptCapable 2 x schemeOk 2 x producerOk 2 x taskOk 2
+ *   x sessionOk 2 x workspaceOk 2 x checkOk 2 x digestOk 2 x checkCapable 2
+ *   x outcomeOk 2 x refusalReason 2 x sourcePresent 2 x postSourcePresent 2
+ *   = 2^14 = 16384 admissible cases
+ *
+ * The post-observation gate enumerates the live-observation facts:
+ *
+ *   sourceAvailable 2 x unsupportedIndexState 2 x unreadable 2
+ *   x unsupportedPaths 2 x digestMatch 2 x currentHead 2 = 2^6 = 64 cases
+ *
+ * These are NOT read from either execution stream: substituting one case
+ * identity identically in both streams keeps the row count and the output
+ * agreement intact and is detectable only because these identities are built
+ * here, independently, from the closed domain.
+ */
+export const VTK06_REFUSAL_REASONS: readonly string[] = ["outcome_not_pass", "oracle_not_authorized"]
+export const VTK06_HEADS: readonly string[] = ["head-1", "head-2"]
+
+export function vtk06ReceiptGateCaseKeys(): readonly string[] {
+	const keys: string[] = []
+	for (const assuranceOk of BOOLS)
+		for (const receiptCapable of BOOLS)
+			for (const schemeOk of BOOLS)
+				for (const producerOk of BOOLS)
+					for (const taskOk of BOOLS)
+						for (const sessionOk of BOOLS)
+							for (const workspaceOk of BOOLS)
+								for (const checkOk of BOOLS)
+									for (const digestOk of BOOLS)
+										for (const checkCapable of BOOLS)
+											for (const outcomeOk of BOOLS)
+												for (const refusal of VTK06_REFUSAL_REASONS)
+													for (const sourcePresent of BOOLS)
+														for (const postSourcePresent of BOOLS)
+															keys.push(
+																`${assuranceOk},${receiptCapable},${schemeOk},${producerOk},${taskOk},${sessionOk},${workspaceOk},${checkOk},${digestOk},${checkCapable},${outcomeOk},${refusal},${sourcePresent},${postSourcePresent}`,
+															)
+	return keys
+}
+
+export function vtk06ObservedSubjectCaseKeys(): readonly string[] {
+	const keys: string[] = []
+	for (const sourceAvailable of BOOLS)
+		for (const unsupportedIndexStatePresent of BOOLS)
+			for (const unreadableRelevantPathsPresent of BOOLS)
+				for (const unsupportedRelevantPathsPresent of BOOLS)
+					for (const digestOk of BOOLS)
+						for (const head of VTK06_HEADS)
+							keys.push(
+								`${sourceAvailable},${unsupportedIndexStatePresent},${unreadableRelevantPathsPresent},${unsupportedRelevantPathsPresent},${digestOk},${head}`,
+							)
+	return keys
+}
+
