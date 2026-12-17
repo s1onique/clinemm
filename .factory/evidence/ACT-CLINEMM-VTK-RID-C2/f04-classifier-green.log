@@ -1,0 +1,28 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+tools/formal-verification/verification/vtk_rid.mutation-classifier.test.ts:
+[0m[32m✓[0m [0mF04 classifier control matrix — semantic rejection[2m >[0m[1m expected assertion/postcondition failure + error exit + completed parse => EXPECTED_SEMANTIC_REJECTION[0m [0m[2m[0.52ms[0m[2m][0m
+[0m[32m✓[0m [0mF04 classifier control matrix — semantic rejection[2m >[0m[1m C1 M01 (expected semantic failure + unrelated timeout) => expected semantic rejection, timeout retained separately[0m [0m[2m[0.05ms[0m[2m][0m
+[0m[32m✓[0m [0mF04 classifier control matrix — semantic rejection[2m >[0m[1m expected-declaration timeout + unrelated semantic error => NOT_EXPECTED_REJECTION (no timeout kill)[0m [0m[2m[0.05ms[0m[2m][0m
+[0m[32m✓[0m [0mF04 classifier control matrix — semantic rejection[2m >[0m[1m expected-declaration out-of-resource only => NOT_EXPECTED_REJECTION[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mF04 classifier control matrix — semantic rejection[2m >[0m[1m expected-declaration inconclusive only => NOT_EXPECTED_REJECTION[0m [0m[2m[0.01ms[0m[2m][0m
+[0m[32m✓[0m [0mF04 classifier control matrix — semantic rejection[2m >[0m[1m semantic failure at another declaration only => UNEXPECTED_SEMANTIC_REJECTION[0m [0m[2m[0.01ms[0m[2m][0m
+[0m[32m✓[0m [0mF04 classifier control matrix — not semantic kills, survived, fail closed[2m >[0m[1m syntax/parse error => NOT_SEMANTIC_KILL[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[32m✓[0m [0mF04 classifier control matrix — not semantic kills, survived, fail closed[2m >[0m[1m resolution/type error => NOT_SEMANTIC_KILL[0m [0m[2m[0.01ms[0m[2m][0m
+[0m[32m✓[0m [0mF04 classifier control matrix — not semantic kills, survived, fail closed[2m >[0m[1m spawn error => NOT_SEMANTIC_KILL[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mF04 classifier control matrix — not semantic kills, survived, fail closed[2m >[0m[1m signalled termination => NOT_SEMANTIC_KILL[0m
+[0m[32m✓[0m [0mF04 classifier control matrix — not semantic kills, survived, fail closed[2m >[0m[1m platform process timeout => NOT_SEMANTIC_KILL[0m
+[0m[32m✓[0m [0mF04 classifier control matrix — not semantic kills, survived, fail closed[2m >[0m[1m absent/truncated summary => NOT_SEMANTIC_KILL[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[32m✓[0m [0mF04 classifier control matrix — not semantic kills, survived, fail closed[2m >[0m[1m timeout elsewhere only (missing expected diagnostic) => NOT_SEMANTIC_KILL[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mF04 classifier control matrix — not semantic kills, survived, fail closed[2m >[0m[1m zero exit, no errors, no diagnostics => SURVIVED[0m
+[0m[32m✓[0m [0mF04 classifier control matrix — not semantic kills, survived, fail closed[2m >[0m[1m unrecognized diagnostic kind => INCONCLUSIVE (fail closed)[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mF04 classifier control matrix — not semantic kills, survived, fail closed[2m >[0m[1m inconsistent exit/summary (exit 0 with an error) => INCONCLUSIVE[0m [0m[2m[0.01ms[0m[2m][0m
+[0m[32m✓[0m [0mF04 classifier control matrix — not semantic kills, survived, fail closed[2m >[0m[1m inconsistent exit/summary (exit 4 with zero errors) => INCONCLUSIVE[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mF04 classifier control matrix — not semantic kills, survived, fail closed[2m >[0m[1m duplicate diagnostic identity => INCONCLUSIVE[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mF04 classifier control matrix — not semantic kills, survived, fail closed[2m >[0m[1m foreign file identity => INCONCLUSIVE[0m [0m[2m[0.01ms[0m[2m][0m
+[0m[32m✓[0m [0mF04 classifier control matrix — not semantic kills, survived, fail closed[2m >[0m[1m no-op or ambiguous mutation anchor => InvalidMutation, fail closed before verification[0m [0m[2m[0.11ms[0m[2m][0m
+
+[0m[32m 20 pass[0m
+[0m[2m 0 fail[0m
+ 35 expect() calls
+Ran 20 tests across 1 file. [0m[2m[[1m47.00ms[0m[2m][0m

@@ -1,0 +1,32 @@
+M08.dfy(520,0): Error: a postcondition could not be proved on this return path
+    |
+520 | {
+    | ^
+
+M08.dfy(519,35): Related location: this is the postcondition that could not be proved
+    |
+519 |   ensures RestoreOperational(S, Q) == Restore(S, Q)
+    |                                    ^^
+
+M08.dfy(1021,0): Error: a postcondition could not be proved on this return path
+     |
+1021 | {
+     | ^
+
+M08.dfy(1020,27): Related location: this is the postcondition that could not be proved
+     |
+1020 |   ensures Restore(S, Q).ok == (ValidMapB(S, Q, Groups(S)) && !HasAmbiguous(S, Groups(S)))
+     |                            ^^
+
+M08.dfy(1868,47): Error: a postcondition could not be proved on this return path
+     |
+1868 |   if ValidMapB(S, Q, M) && !HasAmbiguous(S, M) {
+     |                                                ^
+
+M08.dfy(1863,42): Related location: this is the postcondition that could not be proved
+     |
+1863 |   ensures |Restore(S, Canonical(S)).attr| == |Groups(S)|
+     |                                           ^^
+
+
+Dafny program verifier finished with 227 verified, 3 errors

@@ -1,0 +1,12 @@
+M05.dfy(995,12): Error: a postcondition could not be proved on this return path
+    |
+995 |   if k == 0 {
+    |             ^
+
+M05.dfy(991,29): Related location: this is the postcondition that could not be proved
+    |
+991 |   ensures HeadAttrs(S, M)[k] ==
+    |                              ^^
+
+
+Dafny program verifier finished with 230 verified, 1 error

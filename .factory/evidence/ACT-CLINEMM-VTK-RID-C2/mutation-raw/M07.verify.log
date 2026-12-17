@@ -1,0 +1,7 @@
+M07.dfy(2298,4): Error: assertion might not hold
+     |
+2298 |     assert w.fields == [WFRole(ms[k].role), WFBlocks(ms[k].blocks)];
+     |     ^^^^^^
+
+
+Dafny program verifier finished with 229 verified, 1 error

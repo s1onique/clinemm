@@ -1,0 +1,145 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+tools/formal-verification/verification/vtk_rid.mutation-classifier.test.ts:
+[0m[32m✓[0m [0mF04 classifier control matrix — semantic rejection[2m >[0m[1m expected assertion/postcondition failure + error exit + completed parse => EXPECTED_SEMANTIC_REJECTION[0m [0m[2m[0.69ms[0m[2m][0m
+[0m[32m✓[0m [0mF04 classifier control matrix — semantic rejection[2m >[0m[1m C1 M01 (expected semantic failure + unrelated timeout) => expected semantic rejection, timeout retained separately[0m [0m[2m[0.08ms[0m[2m][0m
+[0m[1m116 |[0m 		expect(c.related)[0m[3m[1m.toHaveLength[0m([0m[33m1[0m)
+[0m[1m117 |[0m 	})
+[0m[1m118 |[0m 
+[0m[1m119 |[0m 	it([0m[32m"expected-declaration timeout + unrelated semantic error => NOT_EXPECTED_REJECTION (no timeout kill)"[0m, () => {
+[0m[1m120 |[0m 		[0m[35mconst[0m c = classify(OUT_EXPECTED_TIMEOUT_PLUS_OTHER_SEMANTIC, [0m[32m"Target"[0m)
+[0m[1m121 |[0m 		expect(c.verdict)[0m[3m[1m.toBe[0m([0m[32m"NOT_EXPECTED_REJECTION"[0m)
+                          [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: [0m[32m"[0m[32mNOT_[0m[32mEXPECTED_[0m[32mREJECTION"[0m
+Received: [0m[31m"[0m[31mEXPECTED_[0m[31mSEMANTIC_[0m[31mREJECTION"[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/[0m[36mtools/formal-verification/verification/vtk_rid.mutation-classifier.test.ts[0m[2m:[0m[33m121[0m[2m:[33m21[0m[2m)[0m
+[0m[31m✗[0m [0mF04 classifier control matrix — semantic rejection[2m >[0m[1m expected-declaration timeout + unrelated semantic error => NOT_EXPECTED_REJECTION (no timeout kill)[0m [0m[2m[0.23ms[0m[2m][0m
+[0m[1m123 |[0m 		expect(c.otherSemantic)[0m[3m[1m.toHaveLength[0m([0m[33m1[0m)
+[0m[1m124 |[0m 	})
+[0m[1m125 |[0m 
+[0m[1m126 |[0m 	it([0m[32m"expected-declaration out-of-resource only => NOT_EXPECTED_REJECTION"[0m, () => {
+[0m[1m127 |[0m 		[0m[35mconst[0m c = classify(OUT_EXPECTED_RESOURCE_ONLY, [0m[32m"Target"[0m)
+[0m[1m128 |[0m 		expect(c.verdict)[0m[3m[1m.toBe[0m([0m[32m"NOT_EXPECTED_REJECTION"[0m)
+                          [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: [0m[32m"[0m[32mNOT_[0m[32mEXPECTED_[0m[32mREJECTION"[0m
+Received: [0m[31m"[0m[31mEXPECTED_[0m[31mSEMANTIC_[0m[31mREJECTION"[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/[0m[36mtools/formal-verification/verification/vtk_rid.mutation-classifier.test.ts[0m[2m:[0m[33m128[0m[2m:[33m21[0m[2m)[0m
+[0m[31m✗[0m [0mF04 classifier control matrix — semantic rejection[2m >[0m[1m expected-declaration out-of-resource only => NOT_EXPECTED_REJECTION[0m [0m[2m[0.68ms[0m[2m][0m
+[0m[1m129 |[0m 		expect(c.resources)[0m[3m[1m.toHaveLength[0m([0m[33m1[0m)
+[0m[1m130 |[0m 	})
+[0m[1m131 |[0m 
+[0m[1m132 |[0m 	it([0m[32m"expected-declaration inconclusive only => NOT_EXPECTED_REJECTION"[0m, () => {
+[0m[1m133 |[0m 		[0m[35mconst[0m c = classify(OUT_EXPECTED_INCONCLUSIVE_ONLY, [0m[32m"Target"[0m)
+[0m[1m134 |[0m 		expect(c.verdict)[0m[3m[1m.toBe[0m([0m[32m"NOT_EXPECTED_REJECTION"[0m)
+                          [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: [0m[32m"[0m[32mNOT_[0m[32mEXPECTED_[0m[32mREJECTION"[0m
+Received: [0m[31m"[0m[31mEXPECTED_[0m[31mSEMANTIC_[0m[31mREJECTION"[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/[0m[36mtools/formal-verification/verification/vtk_rid.mutation-classifier.test.ts[0m[2m:[0m[33m134[0m[2m:[33m21[0m[2m)[0m
+[0m[31m✗[0m [0mF04 classifier control matrix — semantic rejection[2m >[0m[1m expected-declaration inconclusive only => NOT_EXPECTED_REJECTION[0m [0m[2m[0.08ms[0m[2m][0m
+[0m[32m✓[0m [0mF04 classifier control matrix — semantic rejection[2m >[0m[1m semantic failure at another declaration only => UNEXPECTED_SEMANTIC_REJECTION[0m [0m[2m[0.11ms[0m[2m][0m
+[0m[32m✓[0m [0mF04 classifier control matrix — not semantic kills, survived, fail closed[2m >[0m[1m syntax/parse error => NOT_SEMANTIC_KILL[0m [0m[2m[0.05ms[0m[2m][0m
+[0m[32m✓[0m [0mF04 classifier control matrix — not semantic kills, survived, fail closed[2m >[0m[1m resolution/type error => NOT_SEMANTIC_KILL[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mF04 classifier control matrix — not semantic kills, survived, fail closed[2m >[0m[1m spawn error => NOT_SEMANTIC_KILL[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mF04 classifier control matrix — not semantic kills, survived, fail closed[2m >[0m[1m signalled termination => NOT_SEMANTIC_KILL[0m
+[0m[32m✓[0m [0mF04 classifier control matrix — not semantic kills, survived, fail closed[2m >[0m[1m platform process timeout => NOT_SEMANTIC_KILL[0m [0m[2m[0.04ms[0m[2m][0m
+[0m[32m✓[0m [0mF04 classifier control matrix — not semantic kills, survived, fail closed[2m >[0m[1m absent/truncated summary => NOT_SEMANTIC_KILL[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[1m173 |[0m 	it([0m[32m"timeout elsewhere only (missing expected diagnostic) => NOT_SEMANTIC_KILL"[0m, () => {
+[0m[1m174 |[0m 		[0m[35mconst[0m out = [
+[0m[1m175 |[0m 			[0m[32m`[0m${MUT}[0m[32m(6,6): Error: Verification of 'Other' timed out after 30 seconds. (the limit can be increased using --verification-time-limit)`[0m,
+[0m[1m176 |[0m 			[0m[32m"Dafny program verifier finished with 8 verified, 1 error, 1 time out"[0m,
+[0m[1m177 |[0m 		][0m[3m[1m.join[0m([0m[32m"\n"[0m)
+[0m[1m178 |[0m 		expect(classify(out, [0m[32m"Target"[0m).verdict)[0m[3m[1m.toBe[0m([0m[32m"NOT_SEMANTIC_KILL"[0m)
+                                                [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: [0m[32m"[0m[32mNOT[0m[32m_SEMANTIC_[0m[32mKILL[0m[32m"[0m
+Received: [0m[31m"[0m[31mUNEXPECTED[0m[31m_SEMANTIC_[0m[31mREJECTION[0m[31m"[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/[0m[36mtools/formal-verification/verification/vtk_rid.mutation-classifier.test.ts[0m[2m:[0m[33m178[0m[2m:[33m43[0m[2m)[0m
+[0m[31m✗[0m [0mF04 classifier control matrix — not semantic kills, survived, fail closed[2m >[0m[1m timeout elsewhere only (missing expected diagnostic) => NOT_SEMANTIC_KILL[0m [0m[2m[0.06ms[0m[2m][0m
+[0m[32m✓[0m [0mF04 classifier control matrix — not semantic kills, survived, fail closed[2m >[0m[1m zero exit, no errors, no diagnostics => SURVIVED[0m
+[0m[1m186 |[0m 	it([0m[32m"unrecognized diagnostic kind => INCONCLUSIVE (fail closed)"[0m, () => {
+[0m[1m187 |[0m 		[0m[35mconst[0m out = [
+[0m[1m188 |[0m 			[0m[32m`[0m${MUT}[0m[32m(3,10): Error: this is a brand new diagnostic kind`[0m,
+[0m[1m189 |[0m 			[0m[32m"Dafny program verifier finished with 9 verified, 1 error"[0m,
+[0m[1m190 |[0m 		][0m[3m[1m.join[0m([0m[32m"\n"[0m)
+[0m[1m191 |[0m 		expect(classify(out, [0m[32m"Target"[0m).verdict)[0m[3m[1m.toBe[0m([0m[32m"INCONCLUSIVE"[0m)
+                                                [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: [0m[32m"INCONCLUSIVE"[0m
+Received: [0m[31m"EXPECTED_SEMANTIC_REJECTION"[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/[0m[36mtools/formal-verification/verification/vtk_rid.mutation-classifier.test.ts[0m[2m:[0m[33m191[0m[2m:[33m43[0m[2m)[0m
+[0m[31m✗[0m [0mF04 classifier control matrix — not semantic kills, survived, fail closed[2m >[0m[1m unrecognized diagnostic kind => INCONCLUSIVE (fail closed)[0m [0m[2m[0.05ms[0m[2m][0m
+[0m[1m190 |[0m 		][0m[3m[1m.join[0m([0m[32m"\n"[0m)
+[0m[1m191 |[0m 		expect(classify(out, [0m[32m"Target"[0m).verdict)[0m[3m[1m.toBe[0m([0m[32m"INCONCLUSIVE"[0m)
+[0m[1m192 |[0m 	})
+[0m[1m193 |[0m 
+[0m[1m194 |[0m 	it([0m[32m"inconsistent exit/summary (exit 0 with an error) => INCONCLUSIVE"[0m, () => {
+[0m[1m195 |[0m 		expect(classify(OUT_SEMANTIC_AT_EXPECTED, [0m[32m"Target"[0m, [0m[33m0[0m).verdict)[0m[3m[1m.toBe[0m([0m[32m"INCONCLUSIVE"[0m)
+                                                                        [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: [0m[32m"[0m[32mINCONCLUS[0m[32mIVE[0m[32m"[0m
+Received: [0m[31m"[0m[31mSURV[0m[31mIVE[0m[31mD[0m[31m"[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/[0m[36mtools/formal-verification/verification/vtk_rid.mutation-classifier.test.ts[0m[2m:[0m[33m195[0m[2m:[33m67[0m[2m)[0m
+[0m[31m✗[0m [0mF04 classifier control matrix — not semantic kills, survived, fail closed[2m >[0m[1m inconsistent exit/summary (exit 0 with an error) => INCONCLUSIVE[0m [0m[2m[0.04ms[0m[2m][0m
+[0m[1m195 |[0m 		expect(classify(OUT_SEMANTIC_AT_EXPECTED, [0m[32m"Target"[0m, [0m[33m0[0m).verdict)[0m[3m[1m.toBe[0m([0m[32m"INCONCLUSIVE"[0m)
+[0m[1m196 |[0m 	})
+[0m[1m197 |[0m 
+[0m[1m198 |[0m 	it([0m[32m"inconsistent exit/summary (exit 4 with zero errors) => INCONCLUSIVE"[0m, () => {
+[0m[1m199 |[0m 		[0m[35mconst[0m out = [0m[32m"Dafny program verifier finished with 230 verified, 0 errors"[0m
+[0m[1m200 |[0m 		expect(classify(out, [0m[32m"Target"[0m, [0m[33m4[0m).verdict)[0m[3m[1m.toBe[0m([0m[32m"INCONCLUSIVE"[0m)
+                                                   [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: [0m[32m"[0m[32mINCONCLUS[0m[32mIVE[0m[32m"[0m
+Received: [0m[31m"[0m[31mSURV[0m[31mIVE[0m[31mD[0m[31m"[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/[0m[36mtools/formal-verification/verification/vtk_rid.mutation-classifier.test.ts[0m[2m:[0m[33m200[0m[2m:[33m46[0m[2m)[0m
+[0m[31m✗[0m [0mF04 classifier control matrix — not semantic kills, survived, fail closed[2m >[0m[1m inconsistent exit/summary (exit 4 with zero errors) => INCONCLUSIVE[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[1m204 |[0m 		[0m[35mconst[0m out = [
+[0m[1m205 |[0m 			[0m[32m`[0m${MUT}[0m[32m(3,10): Error: an assertion might not hold`[0m,
+[0m[1m206 |[0m 			[0m[32m`[0m${MUT}[0m[32m(3,10): Error: an assertion might not hold`[0m,
+[0m[1m207 |[0m 			[0m[32m"Dafny program verifier finished with 8 verified, 2 errors"[0m,
+[0m[1m208 |[0m 		][0m[3m[1m.join[0m([0m[32m"\n"[0m)
+[0m[1m209 |[0m 		expect(classify(out, [0m[32m"Target"[0m).verdict)[0m[3m[1m.toBe[0m([0m[32m"INCONCLUSIVE"[0m)
+                                                [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: [0m[32m"INCONCLUSIVE"[0m
+Received: [0m[31m"EXPECTED_SEMANTIC_REJECTION"[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/[0m[36mtools/formal-verification/verification/vtk_rid.mutation-classifier.test.ts[0m[2m:[0m[33m209[0m[2m:[33m43[0m[2m)[0m
+[0m[31m✗[0m [0mF04 classifier control matrix — not semantic kills, survived, fail closed[2m >[0m[1m duplicate diagnostic identity => INCONCLUSIVE[0m [0m[2m[0.05ms[0m[2m][0m
+[0m[1m213 |[0m 		[0m[35mconst[0m out = [
+[0m[1m214 |[0m 			[0m[32m`[0m${MUT}[0m[32m(3,10): Error: an assertion might not hold`[0m,
+[0m[1m215 |[0m 			[0m[32m`/tmp/vtk-rid-test/work/other.dfy(4,10): Error: an assertion might not hold`[0m,
+[0m[1m216 |[0m 			[0m[32m"Dafny program verifier finished with 8 verified, 2 errors"[0m,
+[0m[1m217 |[0m 		][0m[3m[1m.join[0m([0m[32m"\n"[0m)
+[0m[1m218 |[0m 		expect(classify(out, [0m[32m"Target"[0m).verdict)[0m[3m[1m.toBe[0m([0m[32m"INCONCLUSIVE"[0m)
+                                                [31m[1m^[0m
+[0m[31merror[0m[2m:[0m [1m[2mexpect([0m[31mreceived[0m[2m).[0mtoBe[2m([0m[32mexpected[0m[2m)[0m
+
+Expected: [0m[32m"INCONCLUSIVE"[0m
+Received: [0m[31m"EXPECTED_SEMANTIC_REJECTION"[0m
+[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/[0m[36mtools/formal-verification/verification/vtk_rid.mutation-classifier.test.ts[0m[2m:[0m[33m218[0m[2m:[33m43[0m[2m)[0m
+[0m[31m✗[0m [0mF04 classifier control matrix — not semantic kills, survived, fail closed[2m >[0m[1m foreign file identity => INCONCLUSIVE[0m [0m[2m[0.08ms[0m[2m][0m
+[0m[32m✓[0m [0mF04 classifier control matrix — not semantic kills, survived, fail closed[2m >[0m[1m no-op or ambiguous mutation anchor => InvalidMutation, fail closed before verification[0m [0m[2m[0.10ms[0m[2m][0m
+
+[0m[32m 11 pass[0m
+[0m[31m 9 fail[0m
+ 31 expect() calls
+Ran 20 tests across 1 file. [0m[2m[[1m107.00ms[0m[2m][0m

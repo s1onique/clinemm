@@ -1,0 +1,17 @@
+/tmp/vtkrid-mut/m01.dfy(980,12): Error: a postcondition could not be proved on this return path
+    |
+980 |   if k == 0 {
+    |             ^
+
+/tmp/vtkrid-mut/m01.dfy(976,29): Related location: this is the postcondition that could not be proved
+    |
+976 |   ensures HeadAttrs(S, M)[k] ==
+    |                              ^^
+
+/tmp/vtkrid-mut/m01.dfy(2668,6): Error: Verification of 'Witness_F01_OperationalRecoveryBeforeAfter' timed out after 30 seconds. (the limit can be increased using --verification-time-limit)
+     |
+2668 | lemma Witness_F01_OperationalRecoveryBeforeAfter()
+     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+
+Dafny program verifier finished with 228 verified, 1 error, 1 time out
