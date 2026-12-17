@@ -1,0 +1,524 @@
+// ============================================================================
+// ACT-CLINEMM-VCC-03I — COMPLETION-INTENT CONSERVATION DISCRIMINATOR (I01/I02)
+//
+// QUESTION (test-only causal discriminator; ZERO production semantic delta):
+//
+//   When a valid first `submit_and_exit` completion candidate is temporarily
+//   HELD for a legitimate background continuation (BCB/ELM `pending_prompt`),
+//   is that candidate CONSERVED and REVALIDATED once the continuation ends —
+//   or is it lost / invalidated / made unusable so that a SECOND model-generated
+//   completion submission becomes necessary?
+//
+// THE MATCHED PAIR:
+//
+//   I01  one real `submit_and_exit`, no pending prompts, no autonomous work
+//        -> one authoritative commitment + one visible terminal report.
+//   I02  the SAME substantive candidate, one real `submit_and_exit`, held by
+//        the real BCB/ELM hold path for a genuine background notification; the
+//        notification is drained and the naturally admitted continuation runs
+//        and ends normally WITHOUT a second submission.
+//
+// WHAT IS REAL (the completion authority itself — no substitution):
+//   - the REAL Elm completion-authority kernel (`completion-authority.js`),
+//     whose hold/authorize directives are the decisions under test;
+//   - the REAL `SdkSessionEventCoordinator.handleSessionEvent` — the message
+//     producer, the C9/C10 completion capture, the deferred barrier marker,
+//     `reevaluateDeferredCompletionBarrier`, the `completed` phase commit and
+//     `promoteCompletionAuthorityMarker`;
+//   - the REAL `translateSessionEvent` / `MessageTranslatorState` (the
+//     materialization of the `submit_and_exit` candidate row);
+//   - the REAL `TurnStateTracker` (the authoritative phase);
+//   - the REAL webview reducer `applyMessage` (what the UI actually commits).
+//
+// WHAT IS CONTROLLED (reported explicitly): the notify / pending-prompt
+// boundary that production reads through the coordinator's option bag — the
+// SAME predicates production reads — and the precondition inputs
+// (`hasRunningBackgroundJobForOwner`, unconsumed terminal observations).
+// No model transport is invoked: a "submission" here is the incumbent
+// BJCC-07-C1 representation of one `submit_and_exit` tool invocation.
+//
+// OBSERVED RESULT (VCC-03I witness, current source):
+//
+//   I01  1 submission -> authorize:no_hold_reasons -> phase `completed`
+//        -> 1 authoritative commit -> the ORIGINAL candidate row (ts=1)
+//        carries `isAuthoritativelyCompletedResult: true`.
+//
+//   I02  1 submission -> BCB hold (phase `resumable`, barrier marker live)
+//        -> continuation turn (`pending_prompt_submitted`) -> the continuation
+//        ends normally WITHOUT a second submission -> `notifyAgentTurnDone`
+//        -> ELM `authorize:no_hold_reasons` -> phase `completed`
+//        -> 1 authoritative commit, 0 extra submissions ...
+//        ... BUT the original candidate row is NOT promoted: it carries NO
+//        `isAuthoritativelyCompletedResult`. The commit happened; the accepted
+//        candidate was made unavailable for authoritative publication.
+//
+//   I02-R (rescue arm) the same stimuli plus ONE fresh genuine
+//        `submit_and_exit` in the continuation turn -> the FRESH row (ts=3) is
+//        the one promoted to authoritative; the ORIGINAL row (ts=1) is not.
+//
+// FIRST FAILED / UNAVAILABLE TRANSITION:
+//   `pending_prompt_submitted` (the legitimate continuation's turn start)
+//   clears `pendingCompletionAuthorityRow` (sdk-session-event-coordinator.ts
+//   L5384-5394, C9C10CDAP01 turn-scoped clearing) while the deferred barrier
+//   marker — which carries NO candidate payload — survives. The later deferred
+//   commit's `promoteCompletionAuthorityMarker` (L2345-2352) therefore finds
+//   `published === undefined` and returns without promoting: the authorized
+//   completion publishes no authoritative terminal report, and a fresh
+//   submission is what produces the "Completed" presentation.
+// ============================================================================
+
+import { dirname, join } from "node:path"
+import { fileURLToPath } from "node:url"
+import type { CoreSessionEvent } from "@cline/core"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { applyMessage, createReplicaState, type ReplicaState } from "../../../webview-ui/src/components/chat/chat-view/messageReducer"
+import {
+	enqueueElmAuthorityRecord,
+	flushElmAuthorityForSession,
+	getElmAuthorityCompletionDecision,
+	resetElmAuthorityForTests,
+	setElmAuthorityProvider,
+} from "../completion-authority-elm-authority-runtime"
+import { MessageIdMinter } from "../message-id-minter"
+import { MessageTranslatorState, translateSessionEvent } from "../message-translator"
+import { SdkSessionEventCoordinator, type SdkSessionEventCoordinatorOptions } from "../sdk-session-event-coordinator"
+import { TurnStateTracker } from "../turn-state-tracker"
+
+vi.mock("@/shared/services/Logger", () => ({
+	Logger: { error: vi.fn(), log: vi.fn(), warn: vi.fn(), debug: vi.fn(), info: vi.fn() },
+}))
+
+vi.mock("@/core/storage/StateManager", () => ({
+	StateManager: {
+		get: () => ({
+			getGlobalSettingsKey: () => "default",
+			getGlobalStateKey: () => undefined,
+			setGlobalState: vi.fn(),
+		}),
+	},
+}))
+
+vi.mock("@services/telemetry", () => ({
+	TerminalUserInterventionAction: { PROCESS_WHILE_RUNNING: "process_while_running" },
+	telemetryService: { captureTerminalUserIntervention: () => {}, captureTerminalExecution: () => {} },
+}))
+
+const HERE = dirname(fileURLToPath(import.meta.url))
+const REAL_KERNEL_PATH = join(HERE, "..", "..", "..", "elm", "completion-authority", "vendor", "completion-authority.js")
+
+interface ClineMessage {
+	ts: number
+	type: "say" | "ask"
+	say?: string
+	ask?: string
+	text?: string
+	partial?: boolean
+	isAuthoritativelyCompletedResult?: boolean
+	epoch?: number
+	seq?: number
+}
+
+interface Metrics {
+	COMPLETION_SUBMISSIONS: number
+	CONTINUATION_DISPATCHES: number
+	COMPLETION_MESSAGE_PUBLICATIONS: number
+	VISIBLE_TERMINAL_REPORTS: number
+	AUTHORITATIVE_COMPLETION_COMMITMENTS: number
+}
+
+interface Harness {
+	coordinator: SdkSessionEventCoordinator
+	tracker: TurnStateTracker
+	translatorState: MessageTranslatorState
+	sessionId: string
+	taskId: string
+	store: ClineMessage[]
+	uiState: () => ReplicaState
+	metrics: Metrics
+	/** The incident's live notify / pending-prompt boundary (test-wire adapter). */
+	control: { activeNotifyJobIds: Set<string>; pendingPromptCount: number }
+	decisionReasons: string[]
+	unconsumedTerminalJobIds: string[]
+	/** Every `setTurnPhase` effect as production requested it (writer included). */
+	phaseHistory: Array<{ phase: string; writer: string }>
+}
+
+
+const agentEvent = (sessionId: string, event: Record<string, unknown>): CoreSessionEvent =>
+	({ type: "agent_event", payload: { sessionId, event: event as never } }) as CoreSessionEvent
+
+const isFinalizedCompletion = (m: ClineMessage): boolean => m.say === "completion_result" && m.partial !== true
+
+function makeHarness(opts: { sessionId: string; taskId: string }): Harness {
+	const { sessionId, taskId } = opts
+	const minter = new MessageIdMinter()
+	const tracker = new TurnStateTracker(minter)
+	const translatorState = new MessageTranslatorState(minter)
+	const metrics: Metrics = {
+		COMPLETION_SUBMISSIONS: 0,
+		CONTINUATION_DISPATCHES: 0,
+		COMPLETION_MESSAGE_PUBLICATIONS: 0,
+		VISIBLE_TERMINAL_REPORTS: 0,
+		AUTHORITATIVE_COMPLETION_COMMITMENTS: 0,
+	}
+	const store: ClineMessage[] = []
+	let uiState: ReplicaState = createReplicaState()
+	const decisionReasons: string[] = []
+	const control = { activeNotifyJobIds: new Set<string>(), pendingPromptCount: 0 }
+	const unconsumedTerminalJobIds: string[] = []
+	const phaseHistory: Array<{ phase: string; writer: string }> = []
+
+	enqueueElmAuthorityRecord({ stage: "task_started", sessionId, taskId })
+
+	const ingest = (m: ClineMessage) => {
+		const idx = store.findIndex((r) => r.ts === m.ts)
+		if (idx >= 0) store[idx] = m
+		else store.push(m)
+		uiState = applyMessage(uiState, m as never)
+	}
+
+	const coordinator = new SdkSessionEventCoordinator({
+		messageTranslatorState: translatorState,
+		sessions: {
+			getActiveSession: () => ({
+				sessionId,
+				sdkHost: {} as never,
+				unsubscribe: vi.fn(),
+				startResult: { sessionId },
+				isRunning: false,
+			}),
+			setRunning: vi.fn(),
+		},
+		messages: {
+			appendAndEmit: ((msgs: ClineMessage[]) => {
+				for (const m of msgs) {
+					if (isFinalizedCompletion(m)) metrics.COMPLETION_MESSAGE_PUBLICATIONS += 1
+					ingest(m)
+				}
+			}) as never,
+			emitHookMessage: ((m: ClineMessage) => {
+				ingest(m)
+			}) as never,
+		},
+		taskHistory: { updateTaskUsage: vi.fn() },
+		getTask: () => ({ taskId }) as never,
+		postStateToWebview: vi.fn().mockResolvedValue(undefined),
+		setTurnPhase: ((phase: string, anchorTs: number, writerId?: string) => {
+			const writer = String(writerId ?? "unknown-legacy-writer")
+			phaseHistory.push({ phase, writer })
+			const previousPhase = tracker.currentPhase
+			tracker.setWithWriter(phase as never, anchorTs, { writerId: writer as never })
+			if (tracker.currentPhase !== previousPhase && tracker.currentPhase === "completed") {
+				metrics.AUTHORITATIVE_COMPLETION_COMMITMENTS += 1
+			}
+		}) as NonNullable<SdkSessionEventCoordinatorOptions["setTurnPhase"]>,
+		getTurnPhase: () => tracker.currentPhase,
+		translateSessionEvent,
+		getElmCompletionAuthorityDecision: (sid?: string) => {
+			const decision = getElmAuthorityCompletionDecision(sid ?? sessionId)
+			decisionReasons.push(`${decision.kind}:${(decision as { reason?: string }).reason ?? ""}`)
+			return decision
+		},
+		flushElmAuthorityForSession: (sid: string) => flushElmAuthorityForSession(sid),
+		hasRunningBackgroundJobForOwner: () => false,
+		getUnconsumedOwnedTerminalResultCount: () => unconsumedTerminalJobIds.length,
+		getUnconsumedOwnedTerminalJobIds: () => unconsumedTerminalJobIds.slice(),
+		getPendingPromptCount: () => ({ available: true as const, count: control.pendingPromptCount }),
+		getActiveNotifyCount: () => control.activeNotifyJobIds.size,
+		hasActiveNotify: (jobId: string) => control.activeNotifyJobIds.has(jobId),
+		getLaunchedBackgroundJobIds: () => Array.from(control.activeNotifyJobIds),
+		liveTools: () => ["submit_and_exit", "read_files", "run_commands", "command_status"],
+	} as unknown as SdkSessionEventCoordinatorOptions)
+
+	return {
+		coordinator,
+		tracker,
+		translatorState,
+		sessionId,
+		taskId,
+		store,
+		uiState: () => uiState,
+		metrics,
+		control,
+		decisionReasons,
+		unconsumedTerminalJobIds,
+		phaseHistory,
+	}
+}
+
+
+const isCompletionShaped = (r: ClineMessage): boolean =>
+	r.say === "completion_result" || r.ask === "completion_result"
+
+/**
+ * ONE real completion SUBMISSION (the incumbent BJCC-07-C1 representation).
+ * Returns the row THIS submission materialized (identity by `ts`, computed as
+ * the completion-shaped row that did not exist before the call), so a second
+ * submission with identical text is still individually identifiable.
+ */
+async function submitCompletion(h: Harness, toolCallId: string, summary: string): Promise<ClineMessage | undefined> {
+	h.metrics.COMPLETION_SUBMISSIONS += 1
+	const before = new Set(h.store.filter(isCompletionShaped).map((r) => r.ts))
+	h.translatorState.setStreamingToolContext("submit_and_exit", { summary })
+	await h.coordinator.handleSessionEvent(
+		agentEvent(h.sessionId, {
+			type: "content_start",
+			contentType: "tool",
+			toolName: "submit_and_exit",
+			toolCallId,
+			input: { summary },
+		}),
+	)
+	await h.coordinator.handleSessionEvent(
+		agentEvent(h.sessionId, {
+			type: "content_end",
+			contentType: "tool",
+			toolName: "submit_and_exit",
+			toolCallId,
+			input: { summary },
+		}),
+	)
+	// The candidate row as materialized by the REAL translator, captured by its
+	// ORIGINAL identity (`ts`) so a later observation can be joined causally.
+	// Identity is the row THIS submission created (not a text match), so an
+	// identical-text second submission still has its own identity.
+	const created = h.store.filter((r) => isCompletionShaped(r) && !before.has(r.ts))
+	return created.length > 0 ? created[created.length - 1] : undefined
+}
+
+/** The REAL production turn-start event a drained pending prompt emits. */
+const pendingPromptSubmittedEvent = (sessionId: string): CoreSessionEvent =>
+	({ type: "pending_prompt_submitted", payload: { sessionId } }) as unknown as CoreSessionEvent
+
+/** The naturally admitted continuation run: text-only, no completion tool. */
+async function continuationTurn(h: Harness, text: string): Promise<void> {
+	h.metrics.CONTINUATION_DISPATCHES += 1
+	await h.coordinator.handleSessionEvent(pendingPromptSubmittedEvent(h.sessionId))
+	await h.coordinator.handleSessionEvent(agentEvent(h.sessionId, { type: "content_start", contentType: "text", text: "" }))
+	await h.coordinator.handleSessionEvent(agentEvent(h.sessionId, { type: "content_end", contentType: "text", text }))
+}
+
+async function endTurn(h: Harness, text: string): Promise<void> {
+	await h.coordinator.handleSessionEvent(agentEvent(h.sessionId, { type: "done", reason: "completed", text, iterations: 1 }))
+}
+
+function liveRows(h: Harness): ClineMessage[] {
+	return h.uiState().messages as unknown as ClineMessage[]
+}
+
+function measure(h: Harness): Metrics {
+	h.metrics.VISIBLE_TERMINAL_REPORTS = liveRows(h).filter(isFinalizedCompletion).length
+	return h.metrics
+}
+
+function completionRows(h: Harness): Array<Record<string, unknown>> {
+	return liveRows(h).map((r) => ({
+		ts: r.ts,
+		say: r.say,
+		partial: r.partial,
+		authoritative: r.isAuthoritativelyCompletedResult,
+		text: (r.text ?? "").slice(0, 24),
+	}))
+}
+
+/** Read-only introspection (test-wire adapter): is the deferred barrier marker live? */
+function markerLive(h: Harness): boolean {
+	return (h.coordinator as unknown as { deferredCompletionBarrier?: unknown }).deferredCompletionBarrier !== undefined
+}
+
+function report(name: string, payload: Record<string, unknown>): void {
+	process.stdout.write(`[VCC-03I] ${name} ${JSON.stringify(payload)}\n`)
+}
+
+const originalSandbox = process.env.CLINEMM_EXPERIMENTAL_SANDBOX
+beforeEach(() => {
+	process.env.CLINEMM_EXPERIMENTAL_SANDBOX = "off"
+	resetElmAuthorityForTests()
+	setElmAuthorityProvider(REAL_KERNEL_PATH)
+})
+afterEach(() => {
+	if (originalSandbox === undefined) delete process.env.CLINEMM_EXPERIMENTAL_SANDBOX
+	else process.env.CLINEMM_EXPERIMENTAL_SANDBOX = originalSandbox
+	resetElmAuthorityForTests()
+})
+
+const REPORT =
+	"Report (VCC-03I): the task is complete; the queued background notification reports no new work and changes no prerequisite of this report."
+const NOTIFY_JOB_ID = "cmd_vcc03i_bg_notify"
+
+
+describe("VCC-03I — completion-intent conservation discriminator", () => {
+	it("I01 — normal completion control: one real submit_and_exit, no hold -> one commit + one terminal publication", async () => {
+		const h = makeHarness({ sessionId: "sess-vcc03i-i01", taskId: "task-vcc03i-i01" })
+
+		const candidate = await submitCompletion(h, "tc-vcc03i-i01-a", REPORT)
+		await endTurn(h, REPORT)
+
+		const m = measure(h)
+		const visible = liveRows(h).filter(isFinalizedCompletion)
+		report("I01", {
+			metrics: m,
+			phase: h.tracker.currentPhase,
+			decisionReasons: h.decisionReasons,
+			candidateIdentity: candidate?.ts,
+			visible: visible.map((r) => ({ ts: r.ts, authoritative: r.isAuthoritativelyCompletedResult, text: r.text })),
+			rows: completionRows(h),
+		})
+
+		expect(m.COMPLETION_SUBMISSIONS).toBe(1)
+		expect(h.tracker.currentPhase).toBe("completed")
+		expect(m.AUTHORITATIVE_COMPLETION_COMMITMENTS).toBe(1)
+		expect(m.VISIBLE_TERMINAL_REPORTS).toBe(1)
+		expect(visible[0]?.text).toBe(REPORT)
+		expect(visible[0]?.isAuthoritativelyCompletedResult).toBe(true)
+		// The committed row IS the originally materialized candidate (identity join).
+		expect(visible[0]?.ts).toBe(candidate?.ts)
+	})
+
+	it("I02 — temporarily withheld completion + genuine notification delivery: what becomes of the ORIGINAL candidate", async () => {
+		const h = makeHarness({ sessionId: "sess-vcc03i-i02", taskId: "task-vcc03i-i02" })
+
+		// The genuine background notification is outstanding (unobserved) at the
+		// first submission: the job's notify marker is still active.
+		h.control.activeNotifyJobIds.add(NOTIFY_JOB_ID)
+
+		// --- the ONE real submit_and_exit -------------------------------------
+		const candidate = await submitCompletion(h, "tc-vcc03i-i02-a", REPORT)
+		const candidateIdentity = candidate?.ts
+		const afterSubmit = {
+			phase: h.tracker.currentPhase,
+			markerLive: markerLive(h),
+			decisionReasons: h.decisionReasons.slice(),
+			candidateRow: liveRows(h).find((r) => r.ts === candidateIdentity) ?? null,
+		}
+
+		// The notification is delivered: the notify marker retires and a pending
+		// prompt is admitted through the production queue.
+		h.control.activeNotifyJobIds.delete(NOTIFY_JOB_ID)
+		h.control.pendingPromptCount = 1
+		await endTurn(h, REPORT)
+
+		const afterHold = {
+			phase: h.tracker.currentPhase,
+			markerLive: markerLive(h),
+			decisionReasons: h.decisionReasons.slice(),
+			candidateRow: liveRows(h).find((r) => r.ts === candidateIdentity) ?? null,
+		}
+
+		// --- the notification is drained and the continuation runs naturally ---
+		// The continuation processes the notification and ends normally WITHOUT
+		// submitting another completion.
+		h.control.pendingPromptCount = 0
+		await continuationTurn(h, "Continuation: the background notification reported no new work; nothing further to do.")
+		await endTurn(h, "Continuation: the background notification reported no new work; nothing further to do.")
+		const afterContinuation = {
+			phase: h.tracker.currentPhase,
+			markerLive: markerLive(h),
+			decisionReasons: h.decisionReasons.slice(),
+			candidateRow: liveRows(h).find((r) => r.ts === candidateIdentity) ?? null,
+		}
+
+		// --- the incumbent completion re-evaluation: the PRODUCTION entry point
+		//     the SdkController calls after `LocalRuntimeHost.runTurn` resolves
+		//     (`notifyAgentTurnDone` -> flush Elm authority -> re-run the full TS
+		//     conservation chain -> deferred barrier release). No artificial
+		//     yield, no mocked decision. ---
+		await h.coordinator.notifyAgentTurnDone(h.sessionId)
+		const afterReevaluation = {
+			phase: h.tracker.currentPhase,
+			markerLive: markerLive(h),
+			decisionReasons: h.decisionReasons.slice(),
+			candidateRow: liveRows(h).find((r) => r.ts === candidateIdentity) ?? null,
+		}
+
+		const m = measure(h)
+		const visible = liveRows(h).filter(isFinalizedCompletion)
+		report("I02", {
+			metrics: m,
+			phase: h.tracker.currentPhase,
+			decisionReasons: h.decisionReasons,
+			candidateIdentity,
+			afterSubmit: {
+				phase: afterSubmit.phase,
+				markerLive: afterSubmit.markerLive,
+				decisionReasons: afterSubmit.decisionReasons,
+				candidateRow: afterSubmit.candidateRow,
+			},
+			afterHold: {
+				phase: afterHold.phase,
+				markerLive: afterHold.markerLive,
+				decisionReasons: afterHold.decisionReasons,
+				candidateRow: afterHold.candidateRow,
+			},
+			afterContinuation: {
+				phase: afterContinuation.phase,
+				markerLive: afterContinuation.markerLive,
+				decisionReasons: afterContinuation.decisionReasons,
+				candidateRow: afterContinuation.candidateRow,
+			},
+			afterReevaluation: {
+				phase: afterReevaluation.phase,
+				markerLive: afterReevaluation.markerLive,
+				decisionReasons: afterReevaluation.decisionReasons,
+				candidateRow: afterReevaluation.candidateRow,
+			},
+			phaseHistory: h.phaseHistory,
+			visible: visible.map((r) => ({ ts: r.ts, authoritative: r.isAuthoritativelyCompletedResult, text: r.text })),
+			rows: completionRows(h),
+			candidateRowAfter: liveRows(h).find((r) => r.ts === candidateIdentity) ?? null,
+		})
+
+		// Characterisation-safe assertions (hold for either outcome):
+		// exactly ONE real submission was ever issued.
+		expect(m.COMPLETION_SUBMISSIONS).toBe(1)
+		// cardinality invariants can never be exceeded by one submission.
+		expect(m.AUTHORITATIVE_COMPLETION_COMMITMENTS).toBeLessThanOrEqual(1)
+		expect(m.VISIBLE_TERMINAL_REPORTS).toBeLessThanOrEqual(1)
+		// if any terminal report was published it is the ORIGINAL candidate.
+		if (visible.length > 0) {
+			expect(visible[0]?.text).toBe(REPORT)
+			expect(visible[0]?.ts).toBe(candidateIdentity)
+		}
+		expect(candidateIdentity).toBeDefined()
+	})
+
+	it("I02-R — rescue arm: one fresh genuine submit_and_exit after the SAME intervening notification and identical valid work", async () => {
+		const h = makeHarness({ sessionId: "sess-vcc03i-i02r", taskId: "task-vcc03i-i02r" })
+
+		// Identical stimuli to I02 up to and including the continuation turn.
+		h.control.activeNotifyJobIds.add(NOTIFY_JOB_ID)
+		const first = await submitCompletion(h, "tc-vcc03i-i02r-a", REPORT)
+		const firstIdentity = first?.ts
+		h.control.activeNotifyJobIds.delete(NOTIFY_JOB_ID)
+		h.control.pendingPromptCount = 1
+		await endTurn(h, REPORT)
+		h.control.pendingPromptCount = 0
+		await continuationTurn(h, "Continuation: the background notification reported no new work; nothing further to do.")
+
+		// THE RESCUE: the continuation turn issues a fresh genuine
+		// `submit_and_exit` with IDENTICAL substantive content (a new tool call
+		// in the continuation run — the incident's second submission shape).
+		const fresh = await submitCompletion(h, "tc-vcc03i-i02r-b", REPORT)
+		const freshIdentity = fresh?.ts
+		await endTurn(h, REPORT)
+		await h.coordinator.notifyAgentTurnDone(h.sessionId)
+
+		const m = measure(h)
+		const visible = liveRows(h).filter(isFinalizedCompletion)
+		report("I02-R", {
+			metrics: m,
+			phase: h.tracker.currentPhase,
+			decisionReasons: h.decisionReasons,
+			firstIdentity,
+			freshIdentity,
+			visible: visible.map((r) => ({ ts: r.ts, authoritative: r.isAuthoritativelyCompletedResult, text: r.text })),
+			rows: completionRows(h),
+			phaseHistory: h.phaseHistory,
+		})
+
+		expect(m.COMPLETION_SUBMISSIONS).toBe(2)
+		expect(m.AUTHORITATIVE_COMPLETION_COMMITMENTS).toBeLessThanOrEqual(1)
+		expect(h.tracker.currentPhase).toBe("completed")
+	})
+})
+
