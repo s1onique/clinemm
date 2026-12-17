@@ -1,0 +1,22 @@
+VTK-03 qualification gate  mode=qualify
+  root : /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth
+  PASS  [1.source] executable spans and declaration closure conserved (evaluateEditAutoApproval:63e2cef6a389091f EditApprovalContext:f84db5ba8ce73495 EditApprovalDecision:648a2f32821766ac EditTargetClassification:b9e904d72051ac8c)
+  PASS  [2.contract] complete frozen contract bound for evaluateEditAutoApproval (reference tools/formal-verification/verification/contracts/vtk04.contracts.frozen.txt)
+  PASS  [3.regenerate] model regenerated deterministically for 'vtk04.editor-auto-approval' (sha256 f000313fad91103a)
+  PASS  [4.generated] generated bodies are the mechanical image of the conserved spans (evaluateEditAutoApproval)
+  PASS  [5.coverage] target + proof declarations present (evaluateEditAutoApproval/evaluateEditAutoApproval_ensures)
+  PASS  [6.audit] dafny audit completed with 0 findings (exit 0); no assume/axiom/verify-false/extern in the closure
+  PASS  [7.verify] 2 verified / 0 errors, 0 timeouts; per-declaration evaluateEditAutoApproval_ensures=2
+  PASS  [8.differential] (flat) 12/12 (12 unique keys, sha fbfe1c2d8621)
+  PASS  [9.domain] 7 intended out-of-domain fixtures rejected by the executed guard
+  PASS  [10.authority] production authority witnessed: apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts(2 delegation(s), 1 consumer(s)) apps/vscode/src/sdk/editor-auto-approval-policy.ts(0 delegation(s), 2 consumer(s)) apps/vscode/src/sdk/editor-path-authority.ts(0 delegation(s), 2 consumer(s)) apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts(1 delegation(s), 2 consumer(s))
+  PASS  [11.conservation] CONSERVATION cases=9000 classifications=9000 mismatches=0
+  PASS  [11b.normalization] NORMALIZATION_CAMPAIGN mutants=3 rejected=3 not_rejected=0
+  PASS  [14.correspondence] 12/12 cases compared (12 unique keys, outputs sha e19d4862127d); controls 8 verified; DM01–DM03 3 rejected; model 0f059ca89bff reference 8b95a0c4f641
+
+  FAIL  COMPOSITION: MISSING MEMBER MODEL 'vtk07.multi-target-authorization': the composition cannot be qualified without it
+QUALIFICATION_VERDICT=FAIL
+  boundary=COMPOSITION
+--- receipt EXECUTABLE_QUALIFICATION FAIL ---
+RESULT=FAIL
+EXIT=1

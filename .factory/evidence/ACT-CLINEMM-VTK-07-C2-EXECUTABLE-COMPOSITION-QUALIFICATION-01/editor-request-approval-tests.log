@@ -1,0 +1,45 @@
+(node:86673) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+ ✓ src/sdk/__tests__/editor-effective-destination-approval.correction01-apply-patch-matrix.red.test.ts (10 tests) 5ms
+ ✓ src/sdk/__tests__/editor-auto-approval-policy.r2-lattice.test.ts (8 tests) 4ms
+ ✓ src/sdk/__tests__/editor-effective-destination-approval.r4-necessity-ablation.qual.test.ts (3 tests) 5ms
+ ✓ src/sdk/__tests__/editor-path-authority.r1-classifier.test.ts (6 tests) 7ms
+ ✓ src/sdk/__tests__/editor-effective-destination-approval.correction03-dangling-symlink.red.test.ts (4 tests) 10ms
+ ✓ src/sdk/__tests__/editor-effective-destination-approval.correction01-relative-paths.red.test.ts (5 tests) 10ms
+ ✓ src/sdk/__tests__/editor-effective-destination-approval.r0p0-multi-target-dominance.red.test.ts (8 tests) 7ms
+ ✓ src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-q07-boundaries.qual.test.ts (8 tests) 12ms
+(node:86705) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:86708) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:86706) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:86711) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:86710) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:86709) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:86707) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/editor-effective-destination-approval.r3-composed-movepath.qual.test.ts (3 tests) 116ms
+ ✓ src/sdk/__tests__/editor-effective-destination-approval.r0-green.test.ts (4 tests) 116ms
+ ✓ src/sdk/__tests__/editor-effective-destination-approval.correction01-fallback-fails-closed.red.test.ts (3 tests) 115ms
+ ✓ src/sdk/__tests__/editor-effective-destination-approval.correction02-policy-precedence.red.test.ts (7 tests) 118ms
+ ✓ src/sdk/__tests__/editor-authorized-external-edit-contract01.test.ts (5 tests) 121ms
+ ✓ src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts (12 tests) 1666ms
+     ✓ P08: duplicated/reordered targets, exact applicable outcome conserved  309ms
+ ✓ src/sdk/sdk-interaction-coordinator.test.ts (56 tests) 1784ms
+
+ Test Files  15 passed (15)
+      Tests  142 passed (142)
+   Start at  13:11:48
+   Duration  7.75s (transform 37.19s, setup 70.17s, import 9.06s, tests 4.10s, environment 2ms)
+
+EXIT=0 ELAPSED_S=8

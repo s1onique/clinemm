@@ -1,0 +1,254 @@
+(node:84300) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:84314) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ❯ src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts (12 tests | 10 failed) 959ms
+     ✓ P01: one inside target, legitimate auto-approval (editor, editFiles=true) 53ms
+     × P02: multiple inside targets, legitimate allowance conserved (apply_patch) 54ms
+     × P03: inside + outside, BOTH orders, exact policy disposition 52ms
+     × P04: inside + unavailable, BOTH orders, no auto-approval (even with external=true) 53ms
+     × P05: inside/outside/unavailable with unavailable FIRST/MIDDLE/LAST 53ms
+     × P06: ALL unavailable 55ms
+     ✓ P07: empty population or actual admission rejection (fail closed) 157ms
+     × P08: duplicated/reordered targets, exact applicable outcome conserved 54ms
+     × P09: all-inside with editFiles disabled, NO bypass 105ms
+     × P10: actual classification failure/unavailable producer boundary 53ms
+     × P11: legitimate outside allowance with external permission, without unavailable override 105ms
+     × P12: enumeration/normalization exclusion boundary needed for the admitted domain 158ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts > ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses > P02: multiple inside targets, legitimate allowance conserved (apply_patch)
+AssertionError: expected [ 'inside' ] to deeply equal [ 'inside', 'inside' ]
+
+- Expected
++ Received
+
+  [
+    "inside",
+-   "inside",
+  ]
+
+ ❯ assertWitness src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts:330:59
+    328|  const decision = oracleDecision(expected.settings, expected.cs)
+    329|
+    330|  expect(observed.population.map((t) => t.classification)).toEqual([...…
+       |                                                           ^
+    331|  if (expected.paths) expect(observed.population.map((t) => t.path)).to…
+    332|  expect(observed.aggregate).toBe(aggregate)
+ ❯ src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts:369:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts > ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses > P03: inside + outside, BOTH orders, exact policy disposition
+AssertionError: expected [ 'inside' ] to deeply equal [ 'inside', 'outside' ]
+
+- Expected
++ Received
+
+  [
+    "inside",
+-   "outside",
+  ]
+
+ ❯ assertWitness src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts:330:59
+    328|  const decision = oracleDecision(expected.settings, expected.cs)
+    329|
+    330|  expect(observed.population.map((t) => t.classification)).toEqual([...…
+       |                                                           ^
+    331|  if (expected.paths) expect(observed.population.map((t) => t.path)).to…
+    332|  expect(observed.aggregate).toBe(aggregate)
+ ❯ src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts:387:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts > ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses > P04: inside + unavailable, BOTH orders, no auto-approval (even with external=true)
+AssertionError: expected [ 'inside' ] to deeply equal [ 'inside', 'unavailable' ]
+
+- Expected
++ Received
+
+  [
+    "inside",
+-   "unavailable",
+  ]
+
+ ❯ assertWitness src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts:330:59
+    328|  const decision = oracleDecision(expected.settings, expected.cs)
+    329|
+    330|  expect(observed.population.map((t) => t.classification)).toEqual([...…
+       |                                                           ^
+    331|  if (expected.paths) expect(observed.population.map((t) => t.path)).to…
+    332|  expect(observed.aggregate).toBe(aggregate)
+ ❯ src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts:416:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts > ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses > P05: inside/outside/unavailable with unavailable FIRST/MIDDLE/LAST
+AssertionError: expected [ 'unavailable' ] to deeply equal [ 'unavailable', 'inside', 'outside' ]
+
+- Expected
++ Received
+
+  [
+    "unavailable",
+-   "inside",
+-   "outside",
+  ]
+
+ ❯ assertWitness src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts:330:59
+    328|  const decision = oracleDecision(expected.settings, expected.cs)
+    329|
+    330|  expect(observed.population.map((t) => t.classification)).toEqual([...…
+       |                                                           ^
+    331|  if (expected.paths) expect(observed.population.map((t) => t.path)).to…
+    332|  expect(observed.aggregate).toBe(aggregate)
+ ❯ src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts:443:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts > ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses > P06: ALL unavailable
+AssertionError: expected [ 'unavailable' ] to deeply equal [ 'unavailable', 'unavailable', …(1) ]
+
+- Expected
++ Received
+
+  [
+    "unavailable",
+-   "unavailable",
+-   "unavailable",
+  ]
+
+ ❯ assertWitness src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts:330:59
+    328|  const decision = oracleDecision(expected.settings, expected.cs)
+    329|
+    330|  expect(observed.population.map((t) => t.classification)).toEqual([...…
+       |                                                           ^
+    331|  if (expected.paths) expect(observed.population.map((t) => t.path)).to…
+    332|  expect(observed.aggregate).toBe(aggregate)
+ ❯ src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts:475:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts > ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses > P08: duplicated/reordered targets, exact applicable outcome conserved
+AssertionError: expected [ 'inside' ] to deeply equal [ 'inside', 'inside' ]
+
+- Expected
++ Received
+
+  [
+    "inside",
+-   "inside",
+  ]
+
+ ❯ assertWitness src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts:330:59
+    328|  const decision = oracleDecision(expected.settings, expected.cs)
+    329|
+    330|  expect(observed.population.map((t) => t.classification)).toEqual([...…
+       |                                                           ^
+    331|  if (expected.paths) expect(observed.population.map((t) => t.path)).to…
+    332|  expect(observed.aggregate).toBe(aggregate)
+ ❯ src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts:529:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts > ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses > P09: all-inside with editFiles disabled, NO bypass
+AssertionError: expected [ 'inside' ] to deeply equal [ 'inside', 'inside' ]
+
+- Expected
++ Received
+
+  [
+    "inside",
+-   "inside",
+  ]
+
+ ❯ assertWitness src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts:330:59
+    328|  const decision = oracleDecision(expected.settings, expected.cs)
+    329|
+    330|  expect(observed.population.map((t) => t.classification)).toEqual([...…
+       |                                                           ^
+    331|  if (expected.paths) expect(observed.population.map((t) => t.path)).to…
+    332|  expect(observed.aggregate).toBe(aggregate)
+ ❯ src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts:618:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts > ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses > P10: actual classification failure/unavailable producer boundary
+AssertionError: expected [ 'inside' ] to deeply equal [ 'inside', 'unavailable' ]
+
+- Expected
++ Received
+
+  [
+    "inside",
+-   "unavailable",
+  ]
+
+ ❯ assertWitness src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts:330:59
+    328|  const decision = oracleDecision(expected.settings, expected.cs)
+    329|
+    330|  expect(observed.population.map((t) => t.classification)).toEqual([...…
+       |                                                           ^
+    331|  if (expected.paths) expect(observed.population.map((t) => t.path)).to…
+    332|  expect(observed.aggregate).toBe(aggregate)
+ ❯ src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts:647:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts > ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses > P11: legitimate outside allowance with external permission, without unavailable override
+AssertionError: expected [ 'outside' ] to deeply equal [ 'outside', 'outside' ]
+
+- Expected
++ Received
+
+  [
+    "outside",
+-   "outside",
+  ]
+
+ ❯ assertWitness src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts:330:59
+    328|  const decision = oracleDecision(expected.settings, expected.cs)
+    329|
+    330|  expect(observed.population.map((t) => t.classification)).toEqual([...…
+       |                                                           ^
+    331|  if (expected.paths) expect(observed.population.map((t) => t.path)).to…
+    332|  expect(observed.aggregate).toBe(aggregate)
+ ❯ src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts:676:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts > ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses > P12: enumeration/normalization exclusion boundary needed for the admitted domain
+AssertionError: expected [ 'inside' ] to deeply equal [ 'inside', 'outside' ]
+
+- Expected
++ Received
+
+  [
+    "inside",
+-   "outside",
+  ]
+
+ ❯ assertWitness src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts:330:59
+    328|  const decision = oracleDecision(expected.settings, expected.cs)
+    329|
+    330|  expect(observed.population.map((t) => t.classification)).toEqual([...…
+       |                                                           ^
+    331|  if (expected.paths) expect(observed.population.map((t) => t.path)).to…
+    332|  expect(observed.aggregate).toBe(aggregate)
+ ❯ src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts:702:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  10 failed | 2 passed (12)
+   Start at  13:11:20
+   Duration  3.40s (transform 1.57s, setup 1.73s, import 661ms, tests 959ms, environment 0ms)
+

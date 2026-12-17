@@ -1,0 +1,40 @@
+ ❯ assertWitness src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts:333:28
+    331|  if (expected.paths) expect(observed.population.map((t) => t.path)).to…
+    332|  expect(observed.aggregate).toBe(aggregate)
+    333|  expect(observed.decision).toEqual(decision)
+       |                            ^
+    334|
+    335|  if (decision.kind === "allow") {
+ ❯ src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts:647:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts > ACT-CLINEMM-VTK-07-C2 Q06 — P01..P12 production-seam witnesses > P12: enumeration/normalization exclusion boundary needed for the admitted domain
+AssertionError: expected { kind: 'allow' } to deeply equal { kind: 'ask', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "kind": "ask",
+-   "reason": "editor: target is outside the workspace and editFilesExternally is off",
++   "kind": "allow",
+  }
+
+ ❯ assertWitness src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts:333:28
+    331|  if (expected.paths) expect(observed.population.map((t) => t.path)).to…
+    332|  expect(observed.aggregate).toBe(aggregate)
+    333|  expect(observed.decision).toEqual(decision)
+       |                            ^
+    334|
+    335|  if (decision.kind === "allow") {
+ ❯ src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts:702:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed | 4 passed (12)
+   Start at  13:11:13
+   Duration  3.52s (transform 1.61s, setup 1.78s, import 655ms, tests 1.03s, environment 0ms)
+

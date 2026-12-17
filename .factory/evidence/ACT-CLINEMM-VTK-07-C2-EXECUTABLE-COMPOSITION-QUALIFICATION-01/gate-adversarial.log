@@ -1,0 +1,103 @@
+VTK-03 qualification gate  mode=adversarial
+  root : /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth
+  PASS  [1.source] executable spans and declaration closure conserved (renewalBudget:58b597b71040da85 ProgressSensitiveRenewalPolicy:fdf1daf5014300c1)
+  PASS  [2.contract] complete frozen contract bound for renewalBudget (reference tools/formal-verification/verification/contracts/vtk02.contracts.frozen.txt)
+  PASS  [3.regenerate] model regenerated deterministically for 'vtk02.renewal-budget' (sha256 3f1a9271ed8f7a9c)
+  PASS  [4.generated] generated bodies are the mechanical image of the conserved spans (renewalBudget)
+  PASS  [5.coverage] target + proof declarations present (renewalBudget/renewalBudget_ensures)
+  PASS  [6.audit] dafny audit completed with 0 findings (exit 0); no assume/axiom/verify-false/extern in the closure
+  PASS  [7.verify] 1 verified / 0 errors, 0 timeouts; per-declaration renewalBudget_ensures=1
+  PASS  [1.source] executable spans and declaration closure conserved (classifyRenewalProgressCore:1c6e3b7571b88254 decideRenewalCore:990bbf229ab00ff7 RenewalDecisionFacts:7cd9e3f2e85e7468 RenewalProgressFacts:71bb2e4b84f852ef TWLProgressClassification:50bb67e29fe81024 TWLRenewalDecision:29e546ff78be8e22)
+  PASS  [2.contract] complete frozen contract bound for classifyRenewalProgressCore, decideRenewalCore (reference tools/formal-verification/verification/contracts/vtk03.contracts.frozen.txt)
+  PASS  [3.regenerate] model regenerated deterministically for 'vtk03.renewal-decision-core' (sha256 dddc5ac0f7b4bd75)
+  PASS  [4.generated] generated bodies are the mechanical image of the conserved spans (classifyRenewalProgressCore, decideRenewalCore)
+  PASS  [5.coverage] target + proof declarations present (classifyRenewalProgressCore/classifyRenewalProgressCore_ensures, decideRenewalCore/decideRenewalCore_ensures)
+  PASS  [6.audit] dafny audit completed with 0 findings (exit 0); no assume/axiom/verify-false/extern in the closure
+  PASS  [7.verify] 2 verified / 0 errors, 0 timeouts; per-declaration classifyRenewalProgressCore_ensures=1 decideRenewalCore_ensures=1
+  PASS  [1.source] executable spans and declaration closure conserved (evaluateEditAutoApproval:63e2cef6a389091f EditApprovalContext:f84db5ba8ce73495 EditApprovalDecision:648a2f32821766ac EditTargetClassification:b9e904d72051ac8c)
+  PASS  [2.contract] complete frozen contract bound for evaluateEditAutoApproval (reference tools/formal-verification/verification/contracts/vtk04.contracts.frozen.txt)
+  PASS  [3.regenerate] model regenerated deterministically for 'vtk04.editor-auto-approval' (sha256 f000313fad91103a)
+  PASS  [4.generated] generated bodies are the mechanical image of the conserved spans (evaluateEditAutoApproval)
+  PASS  [5.coverage] target + proof declarations present (evaluateEditAutoApproval/evaluateEditAutoApproval_ensures)
+  PASS  [6.audit] dafny audit completed with 0 findings (exit 0); no assume/axiom/verify-false/extern in the closure
+  PASS  [7.verify] 2 verified / 0 errors, 0 timeouts; per-declaration evaluateEditAutoApproval_ensures=2
+  PASS  [1.source] executable spans and declaration closure conserved (aggregateClassifications:9a89e5b984ad899b EditTargetClassification:b9e904d72051ac8c)
+  PASS  [2.contract] complete frozen contract bound for aggregateClassifications (reference tools/formal-verification/verification/contracts/vtk07.contracts.frozen.txt)
+  PASS  [3.regenerate] model regenerated deterministically for 'vtk07.multi-target-authorization' (sha256 37319b861bd678e0)
+  PASS  [4.generated] generated bodies are the mechanical image of the conserved spans (aggregateClassifications)
+  PASS  [5.coverage] target + proof declarations present (aggregateClassifications/aggregateClassifications_ensures)
+  PASS  [6.audit] dafny audit completed with 0 findings (exit 0); no assume/axiom/verify-false/extern in the closure
+  PASS  [7.verify] 1 verified / 0 errors, 0 timeouts; per-declaration aggregateClassifications_ensures=1
+  PASS  [1.source] executable spans and declaration closure conserved (classifyLocalReceiptGate:32e7d1379e7ce1ca classifyObservedLocalSubject:c3780f46f3f95f49 TWLLocalObservedSubjectDecision:2bd9ddca02b62d26 TWLLocalObservedSubjectFacts:29b3366858b88cb5 TWLLocalReceiptGateDecision:60f9ec48b048a3ff TWLLocalReceiptGateFacts:2678ef8d981635ee)
+  PASS  [2.contract] complete frozen contract bound for classifyLocalReceiptGate, classifyObservedLocalSubject (reference tools/formal-verification/verification/contracts/vtk06.contracts.frozen.txt)
+  PASS  [3.regenerate] model regenerated deterministically for 'vtk06.local-receipt-consumption' (sha256 0326bdb6cee03a90)
+  PASS  [4.generated] generated bodies are the mechanical image of the conserved spans (classifyLocalReceiptGate, classifyObservedLocalSubject)
+  PASS  [5.coverage] target + proof declarations present (classifyLocalReceiptGate/classifyLocalReceiptGate_ensures, classifyObservedLocalSubject/classifyObservedLocalSubject_ensures)
+  PASS  [6.audit] dafny audit completed with 0 findings (exit 0); no assume/axiom/verify-false/extern in the closure
+  PASS  [7.verify] 4 verified / 0 errors, 0 timeouts; per-declaration classifyLocalReceiptGate_ensures=2 classifyObservedLocalSubject_ensures=2
+  PASS  [8.differential] (flat) 504/504 (504 unique keys, sha 2b40cbc275ff)
+  PASS  [8.differential] #CLASSIFY 32/32 (32 unique keys, sha 393aa2bcd20e); #DECISION 40/40 (40 unique keys, sha 90f12252a9d8); #COMPOSE 256/256 (256 unique keys, sha 84a5e3b02f94)
+  PASS  [8.differential] (flat) 12/12 (12 unique keys, sha fbfe1c2d8621)
+  PASS  [8.differential] #PAIRS_TRIPLES 36/36 (36 unique keys, sha ab9ebeb1d001); #EXHAUSTIVE 9841/9841 (9841 unique keys, sha a350a06a6c4d); #LONG 54/54 (54 unique keys, sha a7d92d50bb51)
+  PASS  [8.differential] #RECEIPT_GATE 16384/16384 (16384 unique keys, sha d5e26867db80); #OBSERVED_SUBJECT 64/64 (64 unique keys, sha 592d0fe72ab4)
+  PASS  [9.domain] 7 intended out-of-domain fixtures rejected by the executed guard
+  PASS  [10.authority] production authority witnessed: apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts(2 delegation(s), 1 consumer(s)) apps/vscode/src/sdk/editor-auto-approval-policy.ts(0 delegation(s), 2 consumer(s)) apps/vscode/src/sdk/editor-path-authority.ts(0 delegation(s), 2 consumer(s)) apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts(1 delegation(s), 2 consumer(s))
+  PASS  [11.conservation] CONSERVATION cases=9000 classifications=9000 mismatches=0
+  PASS  [11b.normalization] NORMALIZATION_CAMPAIGN mutants=3 rejected=3 not_rejected=0
+  PASS  [14.correspondence] 12/12 cases compared (12 unique keys, outputs sha e19d4862127d); controls 8 verified; DM01–DM03 3 rejected; model 0f059ca89bff reference 8b95a0c4f641
+  PASS  [12.composition] composed model verified (26 verified, 0 errors, 0 timeouts); shared type 'datatype EditTargetClassification = inside | outside | unavailable' conserved; 13 theorem lemmas verified individually (T05, T06, T07, T08, T09, T11, T12)
+  PASS  [12b.composition_campaigns] executable composition campaigns: 146 rows across 9 sections; compiled composed model == production == independent oracle
+--- receipt BASE_PROOF_QUALIFICATION PASS ---
+--- receipt EXECUTABLE_QUALIFICATION PASS ---
+
+=== adversarial mode ===
+  PASS  ADV B-CTRL-OVERALLOC-V1=EXPECTED_ACCEPTANCE_OBSERVED (1 verified, 0 errors)
+  PASS  ADV B01-CLAMP-REMOVED=EXPECTED_REJECTION_OBSERVED (4 relevant failure(s) in 'renewalBudget_ensures': Error: a postcondition could not be proved on this return path)
+  PASS  ADV B02-MULTIPLIER-REMOVED=EXPECTED_REJECTION_OBSERVED (2 relevant failure(s) in 'renewalBudget_ensures': Error: a postcondition could not be proved on this return path)
+  PASS  ADV B03-OVERALLOC-V2=EXPECTED_REJECTION_OBSERVED (2 relevant failure(s) in 'renewalBudget_ensures': Error: a postcondition could not be proved on this return path)
+  PASS  ADV M01-BLOCKER-OVERRIDES-OWNED-WAIT=EXPECTED_REJECTION_OBSERVED (2 relevant failure(s) in 'classifyRenewalProgressCore_ensures': Error: a postcondition could not be proved on this return path)
+  PASS  ADV M02-CREDITS-OVERRIDE-UNKNOWN=EXPECTED_REJECTION_OBSERVED (2 relevant failure(s) in 'classifyRenewalProgressCore_ensures': Error: a postcondition could not be proved on this return path)
+  PASS  ADV M03-NONFINITE-RECORDED=EXPECTED_REJECTION_OBSERVED (2 relevant failure(s) in 'classifyRenewalProgressCore_ensures': Error: a postcondition could not be proved on this return path)
+  PASS  ADV M04-DISABLED-NOT-FIRST=EXPECTED_REJECTION_OBSERVED (2 relevant failure(s) in 'decideRenewalCore_ensures': Error: a postcondition could not be proved on this return path)
+  PASS  ADV M05-OWNED-WAIT-EXHAUSTED=EXPECTED_REJECTION_OBSERVED (2 relevant failure(s) in 'decideRenewalCore_ensures': Error: a postcondition could not be proved on this return path)
+  PASS  ADV M06-UNKNOWN-EXHAUSTED=EXPECTED_REJECTION_OBSERVED (2 relevant failure(s) in 'decideRenewalCore_ensures': Error: a postcondition could not be proved on this return path)
+  PASS  ADV M07-RECORDED-BYPASSES-EXHAUSTION=EXPECTED_REJECTION_OBSERVED (2 relevant failure(s) in 'decideRenewalCore_ensures': Error: a postcondition could not be proved on this return path)
+  PASS  ADV M08-GRACE-BECOMES-RECOVERY=EXPECTED_REJECTION_OBSERVED (2 relevant failure(s) in 'decideRenewalCore_ensures': Error: a postcondition could not be proved on this return path)
+  PASS  ADV M09-WRONG-REASON=EXPECTED_REJECTION_OBSERVED (2 relevant failure(s) in 'decideRenewalCore_ensures': Error: a postcondition could not be proved on this return path)
+  PASS  ADV M10-WRONG-CLASSIFICATION=EXPECTED_REJECTION_OBSERVED (2 relevant failure(s) in 'decideRenewalCore_ensures': Error: a postcondition could not be proved on this return path)
+  PASS  ADV E01-UNAVAILABLE-NOT-FAIL-CLOSED=EXPECTED_REJECTION_OBSERVED (2 relevant failure(s) in 'evaluateEditAutoApproval_ensures': Error: a postcondition could not be proved on this return path)
+  PASS  ADV E02-EDIT-TOGGLE-IGNORED=EXPECTED_REJECTION_OBSERVED (2 relevant failure(s) in 'evaluateEditAutoApproval_ensures': Error: a postcondition could not be proved on this return path)
+  PASS  ADV E03-EXTERNAL-AUTHORITY-INVERTED=EXPECTED_REJECTION_OBSERVED (2 relevant failure(s) in 'evaluateEditAutoApproval_ensures': Error: a postcondition could not be proved on this return path)
+  PASS  ADV E04-WRONG-DENIAL-REASON=EXPECTED_REJECTION_OBSERVED (2 relevant failure(s) in 'evaluateEditAutoApproval_ensures': Error: a postcondition could not be proved on this return path)
+  PASS  ADV M01-IGNORE-SUBJECT-MISMATCH=EXPECTED_REJECTION_OBSERVED (2 relevant failure(s) in 'classifyObservedLocalSubject_ensures': Error: a postcondition could not be proved on this return path)
+  PASS  ADV M02-IGNORE-DEFINITION-MISMATCH=EXPECTED_REJECTION_OBSERVED (2 relevant failure(s) in 'classifyLocalReceiptGate_ensures': Error: a postcondition could not be proved on this return path)
+  PASS  ADV M03-FAIL-OPEN-CAPABILITY=EXPECTED_REJECTION_OBSERVED (2 relevant failure(s) in 'classifyLocalReceiptGate_ensures': Error: a postcondition could not be proved on this return path)
+  PASS  ADV M04-REJECT-ALL=EXPECTED_REJECTION_OBSERVED (10 relevant failure(s) in 'classifyLocalReceiptGate_ensures': Error: a postcondition could not be proved on this return path)
+  PASS  ADV M05-FIRST-FAILURE-PRECEDENCE=EXPECTED_REJECTION_OBSERVED (6 relevant failure(s) in 'classifyLocalReceiptGate_ensures': Error: a postcondition could not be proved on this return path)
+  PASS  ADV VTK07-M01-UNAVAILABLE-DOWNGRADED=EXPECTED_REJECTION_OBSERVED (2 relevant failure(s) in 'aggregateClassifications_ensures': Error: a postcondition could not be proved on this return path)
+  PASS  ADV VTK07-M02-OUTSIDE-DOMINATED-BY-INSIDE=EXPECTED_REJECTION_OBSERVED (2 relevant failure(s) in 'aggregateClassifications_ensures': Error: a postcondition could not be proved on this return path)
+  PASS  ADV VTK07-M03-EARLY-OUTSIDE-HIDES-UNAVAILABLE=EXPECTED_REJECTION_OBSERVED (2 relevant failure(s) in 'aggregateClassifications_ensures': Error: a postcondition could not be proved on this return path)
+  PASS  ADV VTK07-M04-UNSAFE-EMPTY-FALLBACK=EXPECTED_REJECTION_OBSERVED (2 relevant failure(s) in 'aggregateClassifications_ensures': Error: a postcondition could not be proved on this return path)
+  PASS  ADV VTK07-M05-ALWAYS-UNAVAILABLE=EXPECTED_REJECTION_OBSERVED (2 relevant failure(s) in 'aggregateClassifications_ensures': Error: a postcondition could not be proved on this return path)
+  PASS  CHALLENGE ZERO_VERIFICATION -> VERIFICATION_COVERAGE (ZERO_VERIFIED_OR_UNRECOGNIZED: exit 0 with 0 verified declarations — a zero-verification response is not evidence)
+  PASS  CHALLENGE OMITTED_TARGET_DECLARATION -> VERIFICATION_COVERAGE (proof declaration 'decideRenewalCore_ensures' absent from the model)
+  PASS  CHALLENGE SAME_CARDINALITY_WEAKENING -> CONTRACT_INTEGRITY (FROZEN CONTRACT WEAKENED OR ALTERED for 'classifyRenewalProgressCore': first diverging clause is //@ ensures facts.ownedWait === facts.ownedWait)
+  PASS  CHALLENGE UNJUSTIFIED_PRECONDITION -> CONTRACT_INTEGRITY (unjustified precondition: 'decideRenewalCore' carries 1 //@ requires clause(s))
+  PASS  CHALLENGE CONTRADICTORY_PRECONDITION -> CONTRACT_INTEGRITY (unjustified precondition: 'decideRenewalCore' carries 1 //@ requires clause(s))
+  PASS  CHALLENGE INJECTED_ASSUMPTION -> PROOF_INTEGRITY (dafny audit reported 1 unapproved finding(s): 1 finding(s))
+  PASS  CHALLENGE MODIFIED_GENERATED_BODY -> GENERATED_CODE_INTEGRITY (GENERATED IMPLEMENTATION ALTERED for 'decideRenewalCore': a decision was replaced by a constant)
+  PASS  CHALLENGE STALE_MODEL -> SOURCE_BINDING (EXECUTABLE SPAN NOT CONSERVED for 'classifyRenewalProgressCore': overlay body differs from the production declaration)
+  PASS  CHALLENGE PANEL_SOURCE_SUBSTITUTION -> SOURCE_BINDING (overlay carries undeclared executable declaration(s): injectedHelper — a parallel implementation is not authorized)
+  PASS  CHALLENGE MISSING_MANDATORY_MUTANT -> CAMPAIGN_COMPLETENESS (MISSING CASE IDENTITIES: B-CTRL-OVERALLOC-V1, B01-CLAMP-REMOVED, B02-MULTIPLIER-REMOVED, B03-OVERALLOC-V2, M01-BLOCKER-OVERRIDES-OWNED-WAIT, M02-CREDI)
+  PASS  CHALLENGE INVALID_NUMERIC_DOMAIN_FIXTURE -> SEMANTIC_DOMAIN (INVALID_FIXTURE_ACCEPTED: the domain guard rejected 0 fixture(s) but ACCEPTED the intended invalid fixture(s) [1,1,1.5 | 1,1,9007199254740991 | 1,0,In)
+  PASS  CHALLENGE MISSING_COMPOSITION_EVIDENCE -> COMPOSITION (MISSING MEMBER MODEL 'vtk07.multi-target-authorization': the composition cannot be qualified without it)
+  PASS  CHALLENGE SHARED_DECLARATION_DRIFT -> COMPOSITION (SHARED DECLARATION DRIFT between 'vtk04.editor-auto-approval' and 'vtk07.multi-target-authorization': 'datatype EditTargetClassification = inside | ou)
+  PASS  CHALLENGE COMPOSITION_LEMMA_OMITTED -> COMPOSITION (REQUIRED THEOREM LEMMA 'T12_composed_decision_exact' (T12) absent from the composed model)
+  PASS  CHALLENGE COMPOSITION_THEOREM_WEAKENED -> COMPOSITION (THEOREM CONTRACT DRIFT for 'T11_empty_or_unavailable_asks' (T11): the frozen requires/ensures strength is not conserved (expected 5 clause line(s)))
+  PASS  CHALLENGE COMPOSED_DECISION_WIRING_MUTATED -> COMPOSITION (COMPOSED DECISION DEFINITION DRIFT: 'ComposedDecision' is not the frozen wiring)
+--- receipt ADVERSARIAL_QUALIFICATION PASS ---
+--- receipt FINAL_COMPOSED_QUALIFICATION PASS ---
+
+QUALIFICATION_VERDICT=PASS
+RESULT=PASS
+EXIT=0 ELAPSED_S=106

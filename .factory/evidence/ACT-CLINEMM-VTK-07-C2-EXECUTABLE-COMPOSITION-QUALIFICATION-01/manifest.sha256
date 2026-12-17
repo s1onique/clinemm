@@ -1,0 +1,36 @@
+# ACT-CLINEMM-VTK-07-C2-EXECUTABLE-COMPOSITION-QUALIFICATION-01 manifest
+# QUALIFICATION_SUBJECT_HEAD=bde4e917c924747cadef9ceb7b2da0036faf40b2
+# QUALIFICATION_SUBJECT_TREE=258a4f0fa58ebbed9109463f67b8e4750e7b353a
+# ENTRY_HEAD=ef23ef975bb64a19f30a5495445f34913e660d55
+# ENTRY_TREE=23a85936a6be28a06b771f7ecf98f5faa4f8162c
+# FINAL_HEAD=recorded by the evidence-only closure commit
+# TOOLCHAIN: DAFNY=4.11.0 NODE=v22.22.3 BUN=1.4.4
+
+2da8c35b6713dcf56616be19228cc8a8092c735b0cf8298373ff6885ad5d683c  .factory/evidence/ACT-CLINEMM-VTK-07-C2-EXECUTABLE-COMPOSITION-QUALIFICATION-01/terminal-report.md
+39d27a49685f873b69b40280f568c7217749dd582cd5892a933c237a9f81d071  .factory/evidence/ACT-CLINEMM-VTK-07-C2-EXECUTABLE-COMPOSITION-QUALIFICATION-01/check-types.log
+6fb96450f5a2f2dc27192cd412b6798983bf816b10383b83cc22b6c29e08e3d7  .factory/evidence/ACT-CLINEMM-VTK-07-C2-EXECUTABLE-COMPOSITION-QUALIFICATION-01/composed-semantic-negative-control.log
+ec35343e4051d558cd3b85cbdaf103288869ce151c13c49badb026679181a8f9  .factory/evidence/ACT-CLINEMM-VTK-07-C2-EXECUTABLE-COMPOSITION-QUALIFICATION-01/editor-request-approval-tests.log
+f269778162bded144803d36ed46ab1ac8fb1824206a6a6aace3c85e9bb4aeba0  .factory/evidence/ACT-CLINEMM-VTK-07-C2-EXECUTABLE-COMPOSITION-QUALIFICATION-01/gate-adversarial.log
+ce1083c97c2c5c492a1c0162f4bd37a504933409d4552bba93eac6182fbf90ba  .factory/evidence/ACT-CLINEMM-VTK-07-C2-EXECUTABLE-COMPOSITION-QUALIFICATION-01/m04-request-seam-q06-failure.log
+bf81420641fe32878639ce9951956dfeb0a141b8baf56ee5d830badd34a65451  .factory/evidence/ACT-CLINEMM-VTK-07-C2-EXECUTABLE-COMPOSITION-QUALIFICATION-01/m07-request-seam-q06-failure.log
+69f8a83b566247fb5e3a49059932419a57ebca8a6d51967be1a15e70dc5923f5  .factory/evidence/ACT-CLINEMM-VTK-07-C2-EXECUTABLE-COMPOSITION-QUALIFICATION-01/q06-production-seam-witnesses.log
+b080a748097d6e61b72b879e487142f066bafec42a8baa4cfd02351f258d8035  .factory/evidence/ACT-CLINEMM-VTK-07-C2-EXECUTABLE-COMPOSITION-QUALIFICATION-01/q07-boundary-fixtures.log
+c88aa7b9b27f2ee13744c69a31b81412b9555816521d9a639148924f8fe940c3  .factory/evidence/ACT-CLINEMM-VTK-07-C2-EXECUTABLE-COMPOSITION-QUALIFICATION-01/repository-hygiene.log
+950e64fc35d16de5999ef4f245a6db95dda48f702c6e8dc1beff596bae31dff9  .factory/evidence/ACT-CLINEMM-VTK-07-C2-EXECUTABLE-COMPOSITION-QUALIFICATION-01/scoped-kernel-editor-after.log
+f942f2e3c92f5c3d507594bb0950839b461a761373381481ef7da3b63d8f085c  .factory/evidence/ACT-CLINEMM-VTK-07-C2-EXECUTABLE-COMPOSITION-QUALIFICATION-01/scoped-kernel-editor-before.log
+f62ab3ca2ffb3ba77d09d1d3b782aa71db8dc9de42c77ca8082032177a52dcd1  .factory/evidence/ACT-CLINEMM-VTK-07-C2-EXECUTABLE-COMPOSITION-QUALIFICATION-01/unscoped-gate-with-campaigns.log
+7782bec94931c4d4cdc19c03a98c0224b5d58dd23881acb4cee85998dc4235e3  .factory/evidence/ACT-CLINEMM-VTK-07-C2-EXECUTABLE-COMPOSITION-QUALIFICATION-01/m04-request-seam-mutation.diff
+3a3ffc88e57349eff61d23ad6c4361ee32bdc04a04199e8e84405fa4ed7ce86f  .factory/evidence/ACT-CLINEMM-VTK-07-C2-EXECUTABLE-COMPOSITION-QUALIFICATION-01/m07-request-seam-mutation.diff
+41dd3a468a74e66e9ca3b6f4491d869585a40326fba0b97237b36c5c08703452  apps/vscode/src/sdk/editor-path-authority.ts
+fc11e73126684f26bdc846d65b017beb0b8bb0b9c6b2b6562f975515c95d810d  apps/vscode/src/sdk/editor-auto-approval-policy.ts
+5930411a4311e8bb703f239f77fcbce55088cc1845aa2092fcb83bf521b302e2  apps/vscode/src/sdk/sdk-interaction-coordinator.ts
+c7a9e11c01edd62c5160744156b4eae0864217bac14ed44d9d4bb9b2d1a8a1e6  apps/vscode/src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts
+1f4a64f8e3f566530f6379dbc1ac12ad77c8b538f36dc45ac06d1711fc3d89ea  apps/vscode/src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-q07-boundaries.qual.test.ts
+5559ea4a9961f1ff18aec70310c5fa664dbb80195a53a88b3ae95f12aa02e306  tools/formal-verification/gate/caseKeys.ts
+4ef44dfe5ce02cf216e0a171e73249923e27a94d8c35340b695296f89e80eb8a  tools/formal-verification/gate/kernels.ts
+5e1bb077455ed8e0df675c28427363cf38599898926c4f91dc1fe08a521987e5  tools/formal-verification/gate/vtk-qualify.ts
+05c09b41fca9a69b4b7a65ca05f02740a2fadaea58bffefbb1b0e0e6381d51b3  tools/formal-verification/verification/harness_vtk07_composition.dfy
+0e9e248dacd6d1d673da934898c133a7c5338f3eaa8661fcabfa69712ff8d2d0  tools/formal-verification/verification/vtk07.composition.differential.ts
+cd478625a4e9a0ff075effb9e4b3332f83047e8937026b30edb4c1a45907191d  tools/formal-verification/verification/vtk07.composition-lemmas.dfy
+c92650f86f195b5911a9a4dc991f421b34a45054e24f5b52047c1558815d552b  tools/formal-verification/verification/contracts/vtk04.contracts.frozen.txt
+e2d685c5aea8b84c7f8509c28832bb964a1f4d2ca7395d6b93aac0bd08c75377  tools/formal-verification/verification/contracts/vtk07.contracts.frozen.txt

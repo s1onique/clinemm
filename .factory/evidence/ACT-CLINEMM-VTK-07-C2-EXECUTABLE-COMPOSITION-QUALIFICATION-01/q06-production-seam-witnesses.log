@@ -1,0 +1,19 @@
+(node:57247) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:57265) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/editor-effective-destination-approval.vtk07-c2-production-seam.qual.test.ts (12 tests) 1711ms
+     ✓ P08: duplicated/reordered targets, exact applicable outcome conserved  314ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  13:05:50
+   Duration  5.34s (transform 2.16s, setup 2.61s, import 956ms, tests 1.71s, environment 0ms)
+
+EXIT=0

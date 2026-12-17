@@ -1,0 +1,13 @@
+diff --git a/apps/vscode/src/sdk/editor-path-authority.ts b/apps/vscode/src/sdk/editor-path-authority.ts
+index c4655719a..94b11b0aa 100644
+--- a/apps/vscode/src/sdk/editor-path-authority.ts
++++ b/apps/vscode/src/sdk/editor-path-authority.ts
+@@ -333,7 +333,7 @@ export async function evaluateEditAutoApprovalForRequest(
+ 	}
+ 	const perTarget: { path: string; classification: EditTargetClassification }[] = []
+ 	const classifications: EditTargetClassification[] = []
+-	for (const t of targets) {
++	for (const t of targets.slice(0, 1)) {
+ 		const c = await classifier(t, workspaceRoot)
+ 		perTarget.push({ path: t, classification: c })
+ 		classifications.push(c)
