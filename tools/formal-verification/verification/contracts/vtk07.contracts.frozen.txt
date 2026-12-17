@@ -1,0 +1,5 @@
+SYMBOL aggregateClassifications
+//@ verify
+//@ ensures ((\result === "unavailable") === (classifications.length === 0 || classifications.includes("unavailable")))
+//@ ensures ((\result === "outside") === (classifications.length > 0 && !classifications.includes("unavailable") && classifications.includes("outside")))
+//@ ensures ((\result === "inside") === (classifications.length > 0 && !classifications.includes("unavailable") && !classifications.includes("outside")))

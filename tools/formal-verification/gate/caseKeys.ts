@@ -119,6 +119,72 @@ export function editorAutoApprovalCaseKeys(): readonly string[] {
 }
 
 /**
+ * ACT-CLINEMM-VTK-07 — the MULTI-TARGET AGGREGATION correspondence rosters,
+ * constructed from the FROZEN ROSTER DEFINITION ONLY.
+ *
+ * The domain is the finite sequences over the three classification facts
+ * {inside, outside, unavailable}. Three populations are frozen:
+ *
+ *   #PAIRS_TRIPLES  all sequences of length 2 and 3          = 9 + 27 = 36
+ *   #EXHAUSTIVE     all sequences of length 0 through 8      = 9,841
+ *   #LONG           deterministic long roster: 6 lengths x 9 patterns = 54
+ *
+ * The long roster enumerates one sequence per (length, pattern):
+ *   0 homogeneous inside, 1 homogeneous outside, 2 homogeneous unavailable,
+ *   3 mixed inside/outside alternation, 4 unavailable first,
+ *   5 unavailable middle, 6 unavailable last, 7 repeated [inside, outside,
+ *   unavailable] block, 8 fixed-seed permutation of the repeated block.
+ *
+ * These identities are NOT read from either execution stream and NOT derived
+ * from the harness or the production driver: a substitution applied identically
+ * to both streams keeps the row count and the output agreement intact and is
+ * detectable only because the expected identities are built here, independently.
+ */
+
+export const VTK07_CLASSIFICATIONS: readonly string[] = ["inside", "outside", "unavailable"]
+
+/** `EMPTY` is the canonical identity of the empty sequence; it is NOT `inside`. */
+export function vtk07SeqKey(cs: readonly string[]): string {
+	return cs.length === 0 ? "EMPTY" : cs.join(",")
+}
+
+function vtk07AllSeqs(length: number): string[] {
+	const out: string[] = []
+	const digits = new Array<number>(length).fill(0)
+	const total = 3 ** length
+	for (let idx = 0; idx < total; idx += 1) {
+		let rest = idx
+		for (let i = length - 1; i >= 0; i -= 1) {
+			digits[i] = rest % 3
+			rest = Math.floor(rest / 3)
+		}
+		out.push(vtk07SeqKey(digits.map((d) => VTK07_CLASSIFICATIONS[d]!)))
+	}
+	return out
+}
+
+export function vtk07PairsTriplesCaseKeys(): readonly string[] {
+	return [...vtk07AllSeqs(2), ...vtk07AllSeqs(3)]
+}
+
+export function vtk07ExhaustiveCaseKeys(): readonly string[] {
+	const keys: string[] = []
+	for (let n = 0; n <= 8; n += 1) keys.push(...vtk07AllSeqs(n))
+	return keys
+}
+
+export const VTK07_LONG_LENGTHS: readonly number[] = [9, 16, 64, 256, 1024, 4096]
+export const VTK07_LONG_KINDS = 9
+
+export function vtk07LongCaseKeys(): readonly string[] {
+	const keys: string[] = []
+	for (const L of VTK07_LONG_LENGTHS) {
+		for (let kind = 0; kind < VTK07_LONG_KINDS; kind += 1) keys.push(`L${L}-K${kind}`)
+	}
+	return keys
+}
+
+/**
  * ACT-CLINEMM-VTK-05-C4-CONTINUATION-03 — the CONTAINMENT-AUTHORITY finite
  * domain, constructed from the frozen domain definition ONLY.
  *

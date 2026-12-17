@@ -221,6 +221,17 @@ export function checkSourceBinding(overlay: OverlaySpec, overlayTextOverride?: s
 	// INTERFACE declarations are bound too (QTB07), so replacing a type while
 	// leaving the executable body untouched is refused.
 	const prod = read(prodPath)
+	// ACT-CLINEMM-VTK-07 — the DECLARATION closure may legitimately span more
+	// than one production module (a referenced type can be declared in a
+	// sibling module and merely re-exported from `productionSource`). The
+	// declaration texts are concatenated for the EXISTING binder; the
+	// executable-span comparison below still reads `productionSource` alone.
+	// Absent `declarationSources`, this is exactly `prod` (byte-identical
+	// incumbent behaviour).
+	const declarationText =
+		overlay.declarationSources && overlay.declarationSources.length > 0
+			? [prod, ...overlay.declarationSources.map((p) => read(join(ROOT, p)))].join("\n")
+			: prod
 	let ovl: string
 	if (overlayTextOverride !== undefined) {
 		ovl = overlayTextOverride
@@ -259,7 +270,7 @@ export function checkSourceBinding(overlay: OverlaySpec, overlayTextOverride?: s
 	// while the executable body stayed byte-identical would silently change the
 	// domain. The AST binder refuses a member-type swap, an optionality swap, an
 	// omitted declaration and a duplicate declaration.
-	const closure = checkDeclarationClosure(overlay, prod, ovl)
+	const closure = checkDeclarationClosure(overlay, declarationText, ovl)
 	spans.push(...closure.map((c) => `${c.name}:${c.sha}`))
 	if (announce) pass("1.source", `executable spans and declaration closure conserved (${spans.join(" ")})`)
 }

@@ -21,6 +21,9 @@ import {
 	vtk05CorrespondenceCaseKeys,
 	vtk06ObservedSubjectCaseKeys,
 	vtk06ReceiptGateCaseKeys,
+	vtk07ExhaustiveCaseKeys,
+	vtk07LongCaseKeys,
+	vtk07PairsTriplesCaseKeys,
 } from "./caseKeys"
 
 export interface OverlaySpec {
@@ -51,6 +54,27 @@ export interface OverlaySpec {
 	 * binding behaviour is byte-identically conserved.
 	 */
 	readonly productionSource: string
+	/**
+	 * ACT-CLINEMM-VTK-07 — ADDITIONAL PRODUCTION MODULES whose top-level
+	 * declarations participate in this overlay's declaration closure.
+	 *
+	 * WHY IT EXISTS. `aggregateClassifications` (editor-path-authority.ts)
+	 * references `EditTargetClassification`, which is DECLARED in the sibling
+	 * production module `editor-auto-approval-policy.ts` (re-exported, not
+	 * re-declared, by editor-path-authority.ts). The overlay must declare the
+	 * type for the mechanical translation to produce the closed
+	 * `datatype EditTargetClassification`, and the closure binder must bind
+	 * that declaration STRUCTURALLY against the production declaration it
+	 * reproduces. The alternative — silently not binding the referenced type —
+	 * is exactly the fail-open direction the binder exists to refuse: a type
+	 * whose alternatives changed would silently change the verified domain.
+	 *
+	 * CONSERVATION. `declarationSources` is OPTIONAL and absent on every
+	 * incumbent overlay, so their closure binding is byte-identical to the
+	 * incumbent behaviour. The executable-span byte comparison still reads ONE
+	 * source (`productionSource`).
+	 */
+	readonly declarationSources?: readonly string[]
 	/**
 	 * The COMPLETE expected case population. For a sectioned harness each entry
 	 * is one section; the population is asserted exactly, so a shrunk domain
@@ -158,6 +182,20 @@ export const PRODUCTION_AUTHORITY: ReadonlyArray<ProductionAuthoritySpec> = [
 		consumers: [
 			{ path: EDITOR_AUTO_APPROVAL_ADAPTER, mentions: ["evaluateEditAutoApproval("] },
 			{ path: EDITOR_AUTO_APPROVAL_CONSUMER, mentions: ["evaluateEditAutoApprovalForRequest("] },
+		],
+		forbidVerificationSelector: true,
+	},
+	{
+		// ACT-CLINEMM-VTK-07. `aggregateClassifications` is the verified
+		// multi-target reduction; `evaluateEditAutoApprovalForRequest` (same
+		// module) is the production composition entry that calls it and feeds
+		// the aggregate to the VTK-04 policy decision. The consumer witness
+		// records that the real coordinator consumes that request-level entry.
+		source: "apps/vscode/src/sdk/editor-path-authority.ts",
+		delegations: [],
+		consumers: [
+			{ path: "apps/vscode/src/sdk/editor-path-authority.ts", mentions: ["aggregateClassifications(", "evaluateEditAutoApproval("] },
+			{ path: "apps/vscode/src/sdk/sdk-interaction-coordinator.ts", mentions: ["evaluateEditAutoApprovalForRequest("] },
 		],
 		forbidVerificationSelector: true,
 	},
@@ -382,6 +420,37 @@ export const OVERLAYS: ReadonlyArray<OverlaySpec> = [
 	},
 	{
 		/**
+		 * ACT-CLINEMM-VTK-07 — the MULTI-TARGET AGGREGATION authority.
+		 *
+		 * `aggregateClassifications` reduces the per-target classification facts
+		 * of an editor / apply_patch request to the single aggregate consumed by
+		 * `evaluateEditAutoApproval`. The verified model is a Dafny
+		 * `seq<EditTargetClassification>` reduction, so the contract holds for
+		 * ARBITRARY finite sequences (no length bound).
+		 *
+		 * `declarationSources` names the SIBLING production module that declares
+		 * the referenced `EditTargetClassification` union; editor-path-authority.ts
+		 * only re-exports it. The closure binder binds the type structurally
+		 * against that production declaration.
+		 */
+		id: "vtk07.multi-target-authorization",
+		path: "tools/formal-verification/verification/vtk07.multi-target-authorization.annotated-source.ts",
+		harness: "tools/formal-verification/verification/harness_vtk07.dfy",
+		harnessInclude: "kernel.dfy",
+		differential: "tools/formal-verification/verification/vtk07.differential.ts",
+		differentialMode: null,
+		frozenContract: "tools/formal-verification/verification/contracts/vtk07.contracts.frozen.txt",
+		productionSource: "apps/vscode/src/sdk/editor-path-authority.ts",
+		declarationSources: ["apps/vscode/src/sdk/editor-auto-approval-policy.ts"],
+		populations: [
+			{ section: "#PAIRS_TRIPLES", cases: 36, expectedKeys: vtk07PairsTriplesCaseKeys, inputFields: null },
+			{ section: "#EXHAUSTIVE", cases: 9841, expectedKeys: vtk07ExhaustiveCaseKeys, inputFields: null },
+			{ section: "#LONG", cases: 54, expectedKeys: vtk07LongCaseKeys, inputFields: null },
+		],
+		expectedDeclarations: ["EditTargetClassification"],
+	},
+	{
+		/**
 		 * ACT-CLINEMM-VTK-06-C2 — the LOCAL RECEIPT CONSUMPTION decision core.
 		 *
 		 * The pure consequential decision(s) EXTRACTED from
@@ -446,6 +515,15 @@ export const KERNELS: ReadonlyArray<KernelSpec> = [
 		overlay: "vtk04.editor-auto-approval",
 		expectedEnsures: 4,
 		scope: "EDITOR_AUTO_APPROVAL_PROOF_RECEIPT",
+	},
+		// ACT-CLINEMM-VTK-07 — the MULTI-TARGET AGGREGATION authority.
+	{
+		kernelId: "multi-target-aggregation",
+		symbol: "aggregateClassifications",
+		proofLemma: "aggregateClassifications_ensures",
+		overlay: "vtk07.multi-target-authorization",
+		expectedEnsures: 3,
+		scope: "MULTI_TARGET_AGGREGATION_PROOF_RECEIPT",
 	},
 	{
 		// ACT-CLINEMM-VTK-06-C2 — the PRE-OBSERVATION local receipt gate.
@@ -699,6 +777,52 @@ export const SEMANTIC_MUTATIONS: ReadonlyArray<SemanticMutationSpec> = [
 		expectation: "REJECT",
 		expectedDeclaration: "classifyLocalReceiptGate_ensures",
 		overlay: "vtk06.local-receipt-consumption",
+	},
+	// ------------------------------------------------------------------------
+	// ACT-CLINEMM-VTK-07 — the MULTI-TARGET AGGREGATION mutation campaign.
+	// Each fixture carries the EXACT frozen contract of
+	// `aggregateClassifications` and alters ONE semantic condition; a REJECT
+	// must land as a postcondition failure inside its `_ensures` lemma.
+	// ------------------------------------------------------------------------
+	{
+		id: "VTK07-M01-UNAVAILABLE-DOWNGRADED",
+		file: "tools/formal-verification/verification/mutants/vtk07_m01.unavailable_downgraded.ts",
+		protectedProperty: "T02 unavailable dominance (fail closed)",
+		expectation: "REJECT",
+		expectedDeclaration: "aggregateClassifications_ensures",
+		overlay: "vtk07.multi-target-authorization",
+	},
+	{
+		id: "VTK07-M02-OUTSIDE-DOMINATED-BY-INSIDE",
+		file: "tools/formal-verification/verification/mutants/vtk07_m02.outside_dominated_by_inside.ts",
+		protectedProperty: "T03 outside dominance over inside",
+		expectation: "REJECT",
+		expectedDeclaration: "aggregateClassifications_ensures",
+		overlay: "vtk07.multi-target-authorization",
+	},
+	{
+		id: "VTK07-M03-EARLY-OUTSIDE-HIDES-UNAVAILABLE",
+		file: "tools/formal-verification/verification/mutants/vtk07_m03.early_outside_hides_unavailable.ts",
+		protectedProperty: "T02/T07 order-independent dominance (no early exit hides unavailable)",
+		expectation: "REJECT",
+		expectedDeclaration: "aggregateClassifications_ensures",
+		overlay: "vtk07.multi-target-authorization",
+	},
+	{
+		id: "VTK07-M04-UNSAFE-EMPTY-FALLBACK",
+		file: "tools/formal-verification/verification/mutants/vtk07_m04.unsafe_empty_fallback.ts",
+		protectedProperty: "T10 empty population fails closed",
+		expectation: "REJECT",
+		expectedDeclaration: "aggregateClassifications_ensures",
+		overlay: "vtk07.multi-target-authorization",
+	},
+	{
+		id: "VTK07-M05-ALWAYS-UNAVAILABLE",
+		file: "tools/formal-verification/verification/mutants/vtk07_m05.always_unavailable.ts",
+		protectedProperty: "T04/T12 legitimate allowance (non-vacuity)",
+		expectation: "REJECT",
+		expectedDeclaration: "aggregateClassifications_ensures",
+		overlay: "vtk07.multi-target-authorization",
 	},
 ]
 
