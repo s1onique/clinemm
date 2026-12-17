@@ -1388,6 +1388,37 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 				// An explicit detached invocation (`notifyOnCompletion: true`)
 				// keeps the incumbent running-envelope semantics.
 				if (options.backgroundJoinMode === "join" && !notifyRequested && start.state === "running") {
+					// ACT-CLINEMM-VTK-BWA-02-C1 (C03/SJ03/SJ07): explicit
+					// await-failure disposition. The host authorized this
+					// invocation as an admitted JOIN; a non-OK await result
+					// MUST NOT silently fall through into the ordinary
+					// running envelope (that would be an implicit detach),
+					// MUST NOT claim success, and MUST NOT guess a terminal
+					// job state. Discriminate the ACTUAL return reason:
+					//
+					//   "unknown_job" — the manager no longer retains a record
+					//   for this job id (terminal FIFO eviction / disposal
+					//   race). The terminal outcome is UNAVAILABLE; fail
+					//   closed with a truthful unavailable error.
+					//
+					//   "await_interrupted" — STRUCTURALLY UNREACHABLE from
+					//   this call: no caller `signal` is supplied (abort
+					//   ownership is RETAINED, so a caller abort cancels the
+					//   command through the manager's incumbent abort
+					//   listener and the terminal deferred resolves with the
+					//   truthful `cancelled` state). Guarded explicitly so a
+					//   future call-site change cannot turn it into an
+					//   implicit detach.
+					//
+					//   "await_bound_exceeded" — STRUCTURALLY UNREACHABLE
+					//   from this call: no `maxWaitMs` bound is supplied, so
+					//   the wait is bounded only by the command's OWN
+					//   original execution deadline (no extension). Guarded
+					//   explicitly for the same reason.
+					//
+					// No branch here launches a second command, fabricates a
+					// cancellation, synthesizes a successful terminal result
+					// or invents a job state.
 					const awaited = await manager.awaitTerminal({ jobId: start.jobId })
 					if (awaited.ok) {
 						const snapshot = awaited.snapshot
@@ -1405,6 +1436,14 @@ function createVscodeShellExecutor(options: VscodeRunCommandsToolOptions, state:
 							elapsedMs: snapshot.elapsedMs,
 							deadlineRemainingMs: snapshot.deadlineRemainingMs,
 						}
+					} else if (awaited.code === "unknown_job") {
+						throw new Error(
+							`[Structured command join outcome unavailable: the host command manager no longer retains a record for job ${start.jobId} (unknown_job). The invocation was launched once and is NOT detached; no success is claimed and no terminal state is guessed. The command's own deadline authority was not modified.]`,
+						)
+					} else {
+						throw new Error(
+							`[Structured command join wait ended without a terminal outcome (${awaited.code}) for job ${start.jobId}. The invocation is NOT detached (retained join ownership), no success is claimed and no terminal state is guessed.]`,
+						)
 					}
 				}
 				// ACT-CLINEMM-FORK-UPSTREAM-MERGE01: the telemetry label must
