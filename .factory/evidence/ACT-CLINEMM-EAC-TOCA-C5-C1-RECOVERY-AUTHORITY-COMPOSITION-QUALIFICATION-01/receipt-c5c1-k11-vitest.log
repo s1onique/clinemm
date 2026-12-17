@@ -1,0 +1,14 @@
+# C5-C1 W2/K11 receipt (DEFAULT production authority)
+# subject_head=c0c80161511b3f94ac86ffad1b4a4790f8952b2f
+# subject_tree=fec29695d247b545aa913b2a134ec2c338bc87cb
+# command=cd apps/vscode && bun run test:vitest -- src/sdk/__tests__/terminal-recovery-authority-c5c1.k11.probe.test.ts
+# executed_at_utc=2026-12-17T18:10Z
+# resolved_consume_authority=default Elm (no legacyConsumeTerminalPolicy injected)
+# evidence_class=REAL_PRODUCTION_SEAM (scripted transport; NOT live)
+# exit=0
+K11-A_EVIDENCE {"jobId":"cmd_mxrnv25smtdsqky9","lossClass":"terminal_fact_unretained","heldCount":129,"heldContainsJ":true,"firstAnswer":{"ok":false,"observation":"observation_unavailable"},"secondAnswer":{"ok":false,"observation":"observation_unavailable"},"dispositionAfterRepeats":"terminal_fact_unretained","outstandingAfterRepeats":129}
+K11-B_EVIDENCE {"jobId":"cmd_mxrnv26askfnvu08","lossClass":"terminal_fact_unretained","freedBackedIdentity":"cmd_c5c1_k11_k11b-fill_0","redeliveryKind":"recorded","restoredAnswer":{"ok":true,"observation":"evicted_receipt","state":"exited"},"duplicateAnswer":{"ok":false,"observation":null},"outstandingAfterSettlement":127,"stillHeld":false,"dispositionAfterSettlement":null,"elmDecisionKinds":[],"completedPhaseWrites":0}
+K11-C_EVIDENCE {"jobId":"cmd_mxrnv27gzadfauvd","foreignIngestionKind":"at_capacity","heldBeforeForeign":129,"heldAfterForeign":129,"foreignAnswer":{"ok":true,"observation":"capacity_drop"},"foreignObserver":{"ok":false,"observation":null,"error":"unknown_job: cmd_mxrnv27gzadfauvd"}}
+K11-D_EVIDENCE {"jobId":"cmd_mxrnv27t42v6oiy0","containmentDisposition":"containment_failed","answer":{"ok":false,"observation":"observation_unavailable"},"foreignReconcile":{"kind":"ignored","containmentResolution":{"kind":"owner_mismatch","jobId":"cmd_mxrnv27t42v6oiy0","recordedSessionId":"sess-c5c1-k11"}},"wrongPgidReconcile":{"kind":"ignored","containmentResolution":{"kind":"stale_evidence","jobId":"cmd_mxrnv27t42v6oiy0","recordedPgid":4242,"evidencePgid":9999}},"heldAfterReconciliation":true}
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
