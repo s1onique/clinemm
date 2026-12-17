@@ -1,0 +1,101 @@
+(node:33394) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:33424) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ src/sdk/__tests__/terminal-observation-evidence-availability-c3.probe.test.ts (5 tests | 4 failed) 782ms
+     × RED-U: all-backed primary exhaustion at fact-before-obligation yields an honest outcome, never plain unknown_job 31ms
+     × RED-U (forced no-evidence): both stores exhausted yields the EXACT typed observation_unavailable outcome 726ms
+     × RED-R: inverse ordering into an UNBACKED-full store still gives J an honest outcome 9ms
+     × RED-X: a pending-handoff fact V reclaimed under pressure is not silently moved into an unknown_job defect 8ms
+     ✓ control (below cap): fact-before-obligation is retained and the obligation discharges 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/terminal-observation-evidence-availability-c3.probe.test.ts > ACT-CLINEMM-EAC-TOCA-C3 — terminal evidence availability (Branch A′ desired contract) > RED-U: all-backed primary exhaustion at fact-before-obligation yields an honest outcome, never plain unknown_job
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/sdk/__tests__/terminal-observation-evidence-availability-c3.probe.test.ts:217:37
+    215|
+    216|   // DESIRED CONTRACT: a known owned blocker NEVER returns a plain unk…
+    217|   expect(isPlainUnknownJob(record)).toBe(false)
+       |                                     ^
+    218|   const isUnavailable = record.observation === "observation_unavailabl…
+    219|   const isRealEvidence = record.ok === true && record.state === job.st…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/sdk/__tests__/terminal-observation-evidence-availability-c3.probe.test.ts > ACT-CLINEMM-EAC-TOCA-C3 — terminal evidence availability (Branch A′ desired contract) > RED-U (forced no-evidence): both stores exhausted yields the EXACT typed observation_unavailable outcome
+AssertionError: expected undefined to be 'observation_unavailable' // Object.is equality
+
+- Expected:
+"observation_unavailable"
+
++ Received:
+undefined
+
+ ❯ src/sdk/__tests__/terminal-observation-evidence-availability-c3.probe.test.ts:277:30
+    275|
+    276|   // EXACT typed outcome, not a disjunction.
+    277|   expect(record.observation).toBe("observation_unavailable")
+       |                              ^
+    278|   expect(record.ok).toBe(false)
+    279|   expect(record.state).toBeUndefined()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/sdk/__tests__/terminal-observation-evidence-availability-c3.probe.test.ts > ACT-CLINEMM-EAC-TOCA-C3 — terminal evidence availability (Branch A′ desired contract) > RED-R: inverse ordering into an UNBACKED-full store still gives J an honest outcome
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/sdk/__tests__/terminal-observation-evidence-availability-c3.probe.test.ts:338:37
+    336|
+    337|   const { record } = await observe(job.jobId, "inv-c3-red-r")
+    338|   expect(isPlainUnknownJob(record)).toBe(false)
+       |                                     ^
+    339|   expect(record.observation === "observation_unavailable" || record.ok…
+    340|   if (record.observation === "observation_unavailable") {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/sdk/__tests__/terminal-observation-evidence-availability-c3.probe.test.ts > ACT-CLINEMM-EAC-TOCA-C3 — terminal evidence availability (Branch A′ desired contract) > RED-X: a pending-handoff fact V reclaimed under pressure is not silently moved into an unknown_job defect
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/sdk/__tests__/terminal-observation-evidence-availability-c3.probe.test.ts:410:37
+    408|   // DESIRED CONTRACT: V is not silently moved into a plain unknown_job
+    409|   // defect. It gets retained evidence or the explicit typed unavailab…
+    410|   expect(isPlainUnknownJob(record)).toBe(false)
+       |                                     ^
+    411|   expect(record.observation === "observation_unavailable" || record.ok…
+    412|   if (record.observation === "observation_unavailable") {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 1 passed (5)
+   Start at  15:02:37
+   Duration  5.00s (transform 2.89s, setup 3.86s, import 210ms, tests 782ms, environment 0ms)
+
