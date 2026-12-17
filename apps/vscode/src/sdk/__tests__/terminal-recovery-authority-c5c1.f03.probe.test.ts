@@ -56,7 +56,9 @@ import { mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { AgentRuntime, ResourceAdmissionEnvelope } from "@cline/agents"
 import { type CoreSessionEvent } from "@cline/core"
+import type { AgentModel, AgentModelEvent, AgentModelRequest } from "@cline/shared"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import {
 	BackgroundNotifyCoordinator,
@@ -142,7 +144,7 @@ interface F03Harness {
 	readonly deliveries: Array<{ prompt: string; sessionId: string; taskId?: string }>
 	readonly phaseWrites: Array<{ phase: string; writerId: string }>
 	readonly runtimeErrors: Array<{ source: string; correlationId: string }>
-	readonly elmDecisions: Array<{ kind: string; reason: string | undefined }>
+	readonly elmDecisions: Array<{ kind: string; reason: string | undefined; holdReasons: readonly string[] }>
 }
 
 const agentEvent = (sessionId: string, event: Record<string, unknown>): CoreSessionEvent =>
@@ -183,7 +185,7 @@ async function createHarness(maxTerminalJobs = 2): Promise<F03Harness> {
 	const deliveries: Array<{ prompt: string; sessionId: string; taskId?: string }> = []
 	const phaseWrites: Array<{ phase: string; writerId: string }> = []
 	const runtimeErrors: Array<{ source: string; correlationId: string }> = []
-	const elmDecisions: Array<{ kind: string; reason: string | undefined }> = []
+	const elmDecisions: Array<{ kind: string; reason: string | undefined; holdReasons: readonly string[] }> = []
 
 	const sessionEvents = new SdkSessionEventCoordinator({
 		messageTranslatorState: translatorState,
@@ -226,6 +228,7 @@ async function createHarness(maxTerminalJobs = 2): Promise<F03Harness> {
 			elmDecisions.push({
 				kind: decision.kind,
 				reason: (decision as { reason?: string }).reason,
+				holdReasons: (decision as { holdReasons?: readonly string[] }).holdReasons ?? [],
 			})
 			return decision
 		},
@@ -468,6 +471,45 @@ async function attemptCompletion(h: F03Harness): Promise<void> {
 async function reevaluateOnce(h: F03Harness): Promise<void> {
 	await h.sessionEvents.reevaluateDeferredCompletionBarrier()
 	await new Promise((r) => setTimeout(r, 20))
+}
+
+/**
+ * Close the run seeded by the harness with its OWN paired `agent_turn_done`
+ * lifecycle fact (the production `recordAgentTurnDone` → C8 stage, paired to
+ * the `run_turn_started { runId: "run-c5c1-f03" }` the harness seeded) and flush
+ * so the Elm completion authority observes the run end before the next consult.
+ */
+async function closeSeededRun(h: F03Harness): Promise<void> {
+	enqueueElmAuthorityRecord({
+		stage: "agent_turn_done",
+		sessionId: SESSION_ID,
+		runId: "run-c5c1-f03",
+		origin: "explicit_user",
+	})
+	await flushElmAuthorityForSession(SESSION_ID)
+}
+
+/** Scripted transport issuing a deterministic SEQUENCE of `command_status` calls. */
+class MultiCommandStatusModel implements AgentModel {
+	readonly requests: AgentModelRequest[] = []
+	constructor(private readonly calls: ReadonlyArray<{ toolCallId: string; input: Record<string, unknown> }>) {}
+	async stream(request: AgentModelRequest): Promise<AsyncIterable<AgentModelEvent>> {
+		const index = this.requests.length
+		this.requests.push(request)
+		const call = this.calls[index]
+		const events: AgentModelEvent[] = call
+			? [
+					{ type: "tool-call-delta", toolCallId: call.toolCallId, toolName: "command_status", input: call.input },
+					{ type: "finish", reason: "tool-calls" },
+				]
+			: [
+					{ type: "text-delta", text: "done" },
+					{ type: "finish", reason: "stop" },
+				]
+		return (async function* () {
+			for (const event of events) yield event
+		})()
+	}
 }
 
 describe("ACT-CLINEMM-EAC-TOCA-C5-C1 — F03 settlement timing under the DEFAULT production authority", () => {
@@ -960,4 +1002,493 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C1 — F03 settlement timing under the DEFAULT
 		expect(ownedOutstanding(h)).toEqual([U])
 		expect(getCompletionContinuationUpstreamCounters().stalledNoProgress).toBeGreaterThanOrEqual(0)
 	}, 120_000)
+
+	/**
+	 * F03-B2-A — small ALL-ELIGIBLE receipt-backed batch with the result commit
+	 * PAUSED (the supported pre-commit boundary: the routed
+	 * `onToolResultCommitted` callback has not fired). The decisive completion
+	 * boundary is advanced along the REAL lifecycle: the run seeded by the
+	 * harness is closed with its OWN paired `agent_turn_done` fact, then a
+	 * completion attempt is made. Unconditional assertion: the completion write
+	 * must agree with the REAL Elm decision, and neither `active_run` nor
+	 * `unconsumed_terminal_observation` may mask the decisive boundary.
+	 */
+	it("F03-B2-A: receipt-backed batch, commit withheld — decisive completion attempt after the paired run end", async () => {
+		const eligible = [makeReceiptBackedEligible(h, "f03b2a-0"), makeReceiptBackedEligible(h, "f03b2a-1")]
+		expect(ownedOutstanding(h)).toEqual(eligible.slice().sort())
+
+		await h.sessionEvents.handleSessionEvent(pendingPromptSubmitted(SESSION_ID))
+		await flush()
+
+		const { output, outstandingAfterTool } = await observePreCommit(h, { allOutstanding: true }, "c5c2-f03b2a-batch")
+		const results = (output[0].results ?? []) as Array<Record<string, unknown>>
+		expect(results).toHaveLength(2)
+		expect(results.every((r) => r.observation === "evicted_receipt")).toBe(true)
+		// Pre-commit observed state: receipt class credit released at observation.
+		expect(outstandingAfterTool).toEqual([])
+		expect(h.notify.diagnosticDeferredCanonicalObservationCount()).toBe(0)
+		expect(h.notify.unconsumedTerminalCountForOwner(SESSION_ID, TASK_ID)).toBe(0)
+
+		// Close the seeded run with its OWN paired lifecycle fact, then flush so
+		// the authority observes the run end before the completion attempt.
+		enqueueElmAuthorityRecord({
+			stage: "agent_turn_done",
+			sessionId: SESSION_ID,
+			runId: "run-c5c1-f03",
+			origin: "explicit_user",
+		})
+		await flushElmAuthorityForSession(SESSION_ID)
+
+		h.elmDecisions.length = 0
+		const completedBefore = h.phaseWrites.filter((w) => w.phase === "completed").length
+		await attemptCompletion(h)
+		const completedAfter = h.phaseWrites.filter((w) => w.phase === "completed").length
+		const decision = getElmAuthorityCompletionDecision(SESSION_ID)
+		const holdReasons = (decision as { holdReasons?: readonly string[] }).holdReasons ?? []
+
+		// Unconditional correspondence: the completion write MUST follow the
+		// real Elm decision (no vacuous `if (!authorized)` guard).
+		if (decision.kind === "authorize") {
+			expect(holdReasons).toEqual([])
+			expect(completedAfter).toBe(1)
+		} else {
+			expect(decision.kind).toBe("hold")
+			expect(holdReasons.length).toBeGreaterThan(0)
+			expect(completedAfter).toBe(0)
+		}
+		// The decisive boundary must not be masked by an unrelated hold cause.
+		expect(holdReasons).not.toContain("active_run")
+		expect(holdReasons).not.toContain("unconsumed_terminal_observation")
+
+		console.log(
+			`F03-B2-A_EVIDENCE ${JSON.stringify({
+				eligible,
+				resultsRoster: results.map((r) => ({ jobId: r.jobId, observation: r.observation ?? null })),
+				outstandingAfterTool,
+				deferredAfterTool: h.notify.diagnosticDeferredCanonicalObservationCount(),
+				completedBefore,
+				completedAfter,
+				elmDecisionKind: decision.kind,
+				holdReasons,
+				recordedDecisions: h.elmDecisions.map((d) => ({
+					kind: d.kind,
+					reason: d.reason ?? null,
+					holdReasons: d.holdReasons,
+				})),
+				phaseWriterIds: h.phaseWrites.map((w) => w.writerId),
+			})}`,
+		)
+	}, 60_000)
+
+	/**
+	 * F03-B2-B — release the AUTHENTIC committed handoff after the permitted
+	 * pre-commit completion. The routed callback must be inert (nothing was
+	 * deferred for the receipt class), must not re-settle or double-complete,
+	 * and a duplicate / wrong-invocation callback must also settle nothing.
+	 */
+	it("F03-B2-B: authentic committed handoff after permitted completion is inert; completion stays exactly once", async () => {
+		const eligible = makeReceiptBackedEligible(h, "f03b2b-0")
+		await h.sessionEvents.handleSessionEvent(pendingPromptSubmitted(SESSION_ID))
+		await flush()
+
+		const { output, outstandingAfterTool } = await observePreCommit(h, { allOutstanding: true }, "c5c2-f03b2b-batch")
+		expect(outstandingAfterTool).toEqual([])
+		expect(h.notify.diagnosticDeferredCanonicalObservationCount()).toBe(0)
+
+		await closeSeededRun(h)
+		h.elmDecisions.length = 0
+		await attemptCompletion(h)
+		const completedAfterAttempt = h.phaseWrites.filter((w) => w.phase === "completed").length
+		expect(completedAfterAttempt).toBe(1)
+
+		const handoff: Handoff = {
+			toolCallId: "c5c2-f03b2b-batch",
+			toolName: "command_status",
+			isError: false,
+			output,
+		}
+		// The authentic routed callback: inert for the receipt class.
+		expect(commitHandoff(h, handoff)).toBe(0)
+		// Duplicate and wrong-invocation callbacks: also inert.
+		expect(commitHandoff(h, handoff)).toBe(0)
+		expect(commitHandoff(h, { ...handoff, toolCallId: "c5c2-f03b2b-wrong" })).toBe(0)
+		expect(ownedOutstanding(h)).toEqual([])
+		expect(h.notify.diagnosticDeferredCanonicalObservationCount()).toBe(0)
+
+		// Completion stayed exactly once across the callbacks: the committed
+		// handoff never writes a completion of its own.
+		const completedAfterCallbacks = h.phaseWrites.filter((w) => w.phase === "completed").length
+		expect(completedAfterCallbacks).toBe(1)
+		expect(eligible.length).toBeGreaterThan(0)
+
+		console.log(
+			`F03-B2-B_EVIDENCE ${JSON.stringify({
+				eligible,
+				completedAfterAttempt,
+				completedAfterCallbacks,
+				deferredAfterTool: h.notify.diagnosticDeferredCanonicalObservationCount(),
+				handoffCommittedCounts: [0, 0, 0],
+				ownedOutstandingAfter: ownedOutstanding(h),
+				elmDecisionKinds: h.elmDecisions.map((d) => d.kind),
+				elmHoldReasons: h.elmDecisions.map((d) => d.holdReasons),
+			})}`,
+		)
+	}, 60_000)
+
+	/**
+	 * F03-B2-C — snapshot-backed counterpart with the commit withheld. Wrong
+	 * invocation, wrong tool, wrong result content and foreign-observer controls
+	 * settle nothing; a cross-call handoff settles no other obligation; the
+	 * authentic callback releases exactly the observation it belongs to.
+	 */
+	it("F03-B2-C: snapshot-backed obligation is deferred; wrong controls settle nothing; the authentic callback releases exactly its own obligation", async () => {
+		const jobA = await makeSnapshotBackedEligible(h, "f03b2c-a")
+		const jobB = await makeSnapshotBackedEligible(h, "f03b2c-b")
+		expect(ownedOutstanding(h)).toEqual([jobA, jobB].slice().sort())
+
+		await h.sessionEvents.handleSessionEvent(pendingPromptSubmitted(SESSION_ID))
+		await flush()
+
+		const execute = async (jobId: string, toolCallId: string) => {
+			const tool = makeStatusTool(h)
+			return (await (tool.execute as never as (i: unknown, c: unknown) => Promise<unknown>)(
+				{ jobId, waitMs: 0 },
+				{ toolCallId },
+			)) as Array<Record<string, unknown>>
+		}
+
+		const outputA = await execute(jobA, "c5c2-f03b2c-call-a")
+		expect(outputA[0].ok).toBe(true)
+		expect(outputA[0].state).toBe("exited")
+		expect(ownedOutstanding(h)).toEqual([jobA, jobB].slice().sort())
+		expect(h.notify.diagnosticDeferredCanonicalObservationCount()).toBe(1)
+
+		// Wrong invocation identity → nothing settles, record stays pending.
+		expect(
+			commitHandoff(h, {
+				toolCallId: "c5c2-f03b2c-other",
+				toolName: "command_status",
+				isError: false,
+				output: outputA,
+			}),
+		).toBe(0)
+		expect(ownedOutstanding(h)).toEqual([jobA, jobB].slice().sort())
+		expect(h.notify.diagnosticDeferredCanonicalObservationCount()).toBe(1)
+
+		// Wrong tool name for the REAL invocation → rejected, record released,
+		// obligation conserved.
+		expect(
+			commitHandoff(h, {
+				toolCallId: "c5c2-f03b2c-call-a",
+				toolName: "run_commands",
+				isError: false,
+				output: outputA,
+			}),
+		).toBe(0)
+		expect(ownedOutstanding(h)).toEqual([jobA, jobB].slice().sort())
+		expect(h.notify.diagnosticDeferredCanonicalObservationCount()).toBe(0)
+
+		// Fresh genuine observation + wrong result content → rejected.
+		const outputA2 = await execute(jobA, "c5c2-f03b2c-call-a2")
+		expect(h.notify.diagnosticDeferredCanonicalObservationCount()).toBe(1)
+		const tampered = outputA2.map((entry) =>
+			entry && typeof entry === "object" ? { ...(entry as Record<string, unknown>), state: "cancelled" } : entry,
+		)
+		expect(
+			commitHandoff(h, {
+				toolCallId: "c5c2-f03b2c-call-a2",
+				toolName: "command_status",
+				isError: false,
+				output: tampered,
+			}),
+		).toBe(0)
+		expect(ownedOutstanding(h)).toEqual([jobA, jobB].slice().sort())
+		expect(h.notify.diagnosticDeferredCanonicalObservationCount()).toBe(0)
+
+		// Fresh genuine observation + authentic commit: settles ONLY A.
+		const outputA3 = await execute(jobA, "c5c2-f03b2c-call-a3")
+		expect(h.notify.diagnosticDeferredCanonicalObservationCount()).toBe(1)
+		const handoffA: Handoff = {
+			toolCallId: "c5c2-f03b2c-call-a3",
+			toolName: "command_status",
+			isError: false,
+			output: outputA3,
+		}
+		expect(commitHandoff(h, handoffA)).toBe(1)
+		expect(ownedOutstanding(h)).toEqual([jobB])
+		expect(h.notify.diagnosticDeferredCanonicalObservationCount()).toBe(0)
+		// Duplicate authentic handoff: inert.
+		expect(commitHandoff(h, handoffA)).toBe(0)
+		expect(ownedOutstanding(h)).toEqual([jobB])
+
+		// Foreign observer refused; B stays held.
+		const foreignTool = createCommandStatusTool(h.manager, {
+			backgroundNotifyCoordinator: h.notify,
+			resolveActiveOwner: () => ({ sessionId: "foreign-session", taskId: "foreign-task" }),
+			deferCanonicalObservationSettlement: true,
+		})
+		const foreignOut = (await (foreignTool.execute as never as (i: unknown, c: unknown) => Promise<unknown>)(
+			{ allOutstanding: true },
+			{ toolCallId: "c5c2-f03b2c-foreign", sessionId: SESSION_ID },
+		)) as Array<Record<string, unknown>>
+		expect(foreignOut[0].ok).toBe(false)
+		expect(ownedOutstanding(h)).toEqual([jobB])
+
+		// B observed; a handoff naming A's consumed invocation settles NOTHING;
+		// B's authentic callback settles B exactly once.
+		const outputB = await execute(jobB, "c5c2-f03b2c-call-b")
+		expect(h.notify.diagnosticDeferredCanonicalObservationCount()).toBe(1)
+		expect(
+			commitHandoff(h, {
+				toolCallId: "c5c2-f03b2c-call-a3",
+				toolName: "command_status",
+				isError: false,
+				output: outputB,
+			}),
+		).toBe(0)
+		expect(ownedOutstanding(h)).toEqual([jobB])
+		const handoffB: Handoff = {
+			toolCallId: "c5c2-f03b2c-call-b",
+			toolName: "command_status",
+			isError: false,
+			output: outputB,
+		}
+		expect(commitHandoff(h, handoffB)).toBe(1)
+		expect(ownedOutstanding(h)).toEqual([])
+		expect(h.notify.diagnosticDeferredCanonicalObservationCount()).toBe(0)
+		expect(commitHandoff(h, handoffB)).toBe(0)
+
+		console.log(
+			`F03-B2-C_EVIDENCE ${JSON.stringify({
+				jobA,
+				jobB,
+				settledByAuthenticA: 1,
+				settledByAuthenticB: 1,
+				foreignObserver: { ok: foreignOut[0].ok, error: foreignOut[0].error ?? null },
+				ownedOutstandingAfter: ownedOutstanding(h),
+			})}`,
+		)
+	}, 60_000)
+
+	/**
+	 * F03-B2-D — paired reachability control. While a run is ACTIVE the real Elm
+	 * authority holds with `active_run` (authorization unreachable inside the
+	 * run). After the paired run-end lifecycle fact the SAME commit-withheld
+	 * state is authorized and the completion write happens exactly once.
+	 */
+	it("F03-B2-D: paired reachability — active run holds; the same commit-withheld state authorizes exactly once after the paired run end", async () => {
+		makeReceiptBackedEligible(h, "f03b2d-0")
+		await h.sessionEvents.handleSessionEvent(pendingPromptSubmitted(SESSION_ID))
+		await flush()
+		const { output, outstandingAfterTool } = await observePreCommit(h, { allOutstanding: true }, "c5c2-f03b2d-batch")
+		expect(outstandingAfterTool).toEqual([])
+		expect(h.notify.diagnosticDeferredCanonicalObservationCount()).toBe(0)
+
+		// Negative control: the run is active → the real Elm authority holds.
+		h.elmDecisions.length = 0
+		await attemptCompletion(h)
+		const activeDecision = getElmAuthorityCompletionDecision(SESSION_ID)
+		const activeReasons = (activeDecision as { holdReasons?: readonly string[] }).holdReasons ?? []
+		expect(activeDecision.kind).toBe("hold")
+		expect(activeReasons).toContain("active_run")
+		expect(h.phaseWrites.filter((w) => w.phase === "completed")).toHaveLength(0)
+
+		// Positive control: same withheld-commit state, after the paired run end.
+		await closeSeededRun(h)
+		h.elmDecisions.length = 0
+		await attemptCompletion(h)
+		const postDecision = getElmAuthorityCompletionDecision(SESSION_ID)
+		const postReasons = (postDecision as { holdReasons?: readonly string[] }).holdReasons ?? []
+		expect(postDecision.kind).toBe("authorize")
+		expect(postReasons).toEqual([])
+		const completed = h.phaseWrites.filter((w) => w.phase === "completed").length
+		expect(completed).toBe(1)
+
+		// The result commit was never released in either arm; its callback is inert.
+		expect(
+			commitHandoff(h, {
+				toolCallId: "c5c2-f03b2d-batch",
+				toolName: "command_status",
+				isError: false,
+				output,
+			}),
+		).toBe(0)
+		expect(h.phaseWrites.filter((w) => w.phase === "completed")).toHaveLength(1)
+
+		console.log(
+			`F03-B2-D_EVIDENCE ${JSON.stringify({
+				activeRunDecision: { kind: activeDecision.kind, holdReasons: activeReasons },
+				postRunEndDecision: { kind: postDecision.kind, holdReasons: postReasons },
+				completedWrites: completed,
+				commitWithheldThroughout: true,
+				recordedDecisions: h.elmDecisions.map((d) => ({ kind: d.kind, holdReasons: d.holdReasons })),
+			})}`,
+		)
+	}, 60_000)
+
+	/**
+	 * K12 residual — five snapshot-backed obligations discharged per AUTHENTIC
+	 * runtime committed-result callback under the DEFAULT host authority (no
+	 * legacy consume policy), then one completion through the real Elm
+	 * authority. The callback is the production wiring
+	 * (`vscode-session-host.ts:1096-1103`) driven by the REAL `AgentRuntime`
+	 * (never a direct coordinator call), and the deferral condition is the
+	 * production one (`vscode-runtime-builder.ts:343`).
+	 */
+	it("K12: five snapshot-backed obligations discharge per real runtime committed-result callback under default authority, then complete once", async () => {
+		// Rebuild the harness with room for five retained terminal snapshots.
+		try {
+			h.notify.dispose()
+		} catch {
+			// best effort
+		}
+		try {
+			await h.manager.dispose()
+		} catch {
+			// best effort
+		}
+		if (h.workdir.length > 0) rmSync(h.workdir, { recursive: true, force: true })
+		resetElmAuthorityForTests()
+		setElmAuthorityProvider(REAL_COMPLETION_KERNEL_PATH)
+		h = await createHarness(6)
+
+		const jobs: string[] = []
+		for (let i = 0; i < 5; i += 1) jobs.push(await makeSnapshotBackedEligible(h, `k12-5-${i}`))
+		const expected = jobs.slice().sort()
+		expect(ownedOutstanding(h)).toEqual(expected)
+
+		await h.sessionEvents.handleSessionEvent(pendingPromptSubmitted(SESSION_ID))
+		await flush()
+
+		const handoffs: Handoff[] = []
+		const settledPerCallback: number[] = []
+		const outstandingAfterCallback: string[][] = []
+		const model = new MultiCommandStatusModel(
+			jobs.map((jobId, i) => ({ toolCallId: `c5c2-k12-job-${i}`, input: { jobId, waitMs: 0 } })),
+		)
+		const agent = new AgentRuntime({
+			model,
+			tools: [makeStatusTool(h)],
+			maxIterations: 12,
+			resourceBudget: new ResourceAdmissionEnvelope({ maxLogicalRequests: 60 }),
+			messageModelInfo: { id: "mock-model", provider: "mock-provider" },
+			onToolResultCommitted: (handoff: Handoff) => {
+				handoffs.push(handoff)
+				settledPerCallback.push(h.notify.commitDeferredCanonicalObservations(handoff))
+				outstandingAfterCallback.push(ownedOutstanding(h))
+			},
+		} as never)
+		await (agent.run as never as (p: string) => Promise<unknown>)("observe five owned terminal results")
+
+		expect(handoffs).toHaveLength(5)
+		expect(handoffs.map((c) => c.toolName)).toEqual([
+			"command_status",
+			"command_status",
+			"command_status",
+			"command_status",
+			"command_status",
+		])
+		expect(handoffs.every((c) => c.isError === false)).toBe(true)
+		// Per-callback settlement: each authentic callback settles exactly one
+		// obligation (its own) and no collateral credit is taken.
+		expect(settledPerCallback).toEqual([1, 1, 1, 1, 1])
+		expect(outstandingAfterCallback.map((set) => set.length)).toEqual([4, 3, 2, 1, 0])
+		for (let i = 0; i < jobs.length; i += 1) {
+			expect(outstandingAfterCallback[i]).not.toContain(jobs[i])
+			for (let j = i + 1; j < jobs.length; j += 1) {
+				expect(outstandingAfterCallback[i]).toContain(jobs[j])
+			}
+		}
+		expect(ownedOutstanding(h)).toEqual([])
+		expect(h.notify.diagnosticDeferredCanonicalObservationCount()).toBe(0)
+		expect(h.notify.unconsumedTerminalCountForOwner(SESSION_ID, TASK_ID)).toBe(0)
+
+		// Duplicate callback is inert; the drained set stays empty.
+		expect(h.notify.commitDeferredCanonicalObservations(handoffs[0] as Handoff)).toBe(0)
+		expect(ownedOutstanding(h)).toEqual([])
+
+		// Completion once through the real authority after the paired run end.
+		await closeSeededRun(h)
+		h.elmDecisions.length = 0
+		await attemptCompletion(h)
+		const decision = getElmAuthorityCompletionDecision(SESSION_ID)
+		expect(decision.kind).toBe("authorize")
+		const completed = h.phaseWrites.filter((w) => w.phase === "completed").length
+		expect(completed).toBe(1)
+
+		console.log(
+			`K12_EVIDENCE ${JSON.stringify({
+				jobs,
+				handoffToolCallIds: handoffs.map((c) => c.toolCallId),
+				settledPerCallback,
+				heldCountAfterCallback: outstandingAfterCallback.map((set) => set.length),
+				ownedOutstandingAfter: ownedOutstanding(h),
+				deferredAfterRun: h.notify.diagnosticDeferredCanonicalObservationCount(),
+				elmDecision: {
+					kind: decision.kind,
+					holdReasons: (decision as { holdReasons?: readonly string[] }).holdReasons ?? [],
+				},
+				completedWrites: completed,
+			})}`,
+		)
+	}, 120_000)
+
+	/**
+	 * HOST-WIRING — the ACTUAL default host tool construction:
+	 * `createVscodeExtraTools` (`vscode-runtime-builder.ts:331-343`) with a wired
+	 * `backgroundNotifyCoordinator` must build `command_status` with the
+	 * production deferral selection active, so a snapshot-backed observation
+	 * stays deferred until the routed committed-result handoff
+	 * (`vscode-session-host.ts:1096-1103`) releases it.
+	 */
+	it("HOST-WIRING: createVscodeExtraTools builds command_status with the production deferral selection active", async () => {
+		const { createVscodeExtraTools } = await import("../vscode-runtime-builder")
+		const job = await makeSnapshotBackedEligible(h, "hostwiring")
+		await h.sessionEvents.handleSessionEvent(pendingPromptSubmitted(SESSION_ID))
+		await flush()
+
+		const tools = await createVscodeExtraTools({ getServers: () => [] } as never, {
+			cwd: h.workdir,
+			getTerminalManager: () => ({}) as never,
+			vscodeTerminalExecutionMode: "vscodeTerminal",
+			commandJobManager: h.manager,
+			backgroundNotifyCoordinator: h.notify,
+			resolveActiveOwner: () => ({ sessionId: SESSION_ID, taskId: TASK_ID }),
+		})
+		const status = tools.find((t) => t.name === "command_status")
+		expect(status).toBeDefined()
+		const output = (await (status!.execute as never as (i: unknown, c: unknown) => Promise<unknown>)(
+			{ jobId: job, waitMs: 0 },
+			{ toolCallId: "c5c2-host-wiring" },
+		)) as Array<Record<string, unknown>>
+		expect(output[0].ok).toBe(true)
+		expect(output[0].state).toBe("exited")
+
+		// The builder's deferral selection is ACTIVE for the host-built tool.
+		expect(ownedOutstanding(h)).toEqual([job])
+		expect(h.notify.diagnosticDeferredCanonicalObservationCount()).toBe(1)
+
+		// The routed committed-result handoff releases exactly this obligation.
+		expect(
+			commitHandoff(h, {
+				toolCallId: "c5c2-host-wiring",
+				toolName: "command_status",
+				isError: false,
+				output,
+			}),
+		).toBe(1)
+		expect(ownedOutstanding(h)).toEqual([])
+		expect(h.notify.diagnosticDeferredCanonicalObservationCount()).toBe(0)
+
+		console.log(
+			`HOST-WIRING_EVIDENCE ${JSON.stringify({
+				toolNames: tools
+					.map((t) => t.name)
+					.filter((n) => n === "command_status" || n === "cancel_command" || n === "run_commands"),
+				deferredAfterObservation: 1,
+				settledByCommittedHandoff: 1,
+				ownedOutstandingAfter: ownedOutstanding(h),
+			})}`,
+		)
+	}, 60_000)
 })

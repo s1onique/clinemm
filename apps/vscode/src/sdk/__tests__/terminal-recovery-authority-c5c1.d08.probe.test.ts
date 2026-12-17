@@ -39,8 +39,12 @@ import {
 	resetElmAuthorityForTests,
 	setElmAuthorityProvider,
 } from "@/sdk/completion-authority-elm-authority-runtime"
+import { Logger } from "@/shared/services/Logger"
 import { PendingPromptsController } from "../../../../../sdk/packages/core/src/runtime/turn-queue/pending-prompt-service"
-import { resetCompletionContinuationUpstreamForTests } from "../completion-continuation-upstream-runtime"
+import {
+	getCompletionContinuationUpstreamCounters,
+	resetCompletionContinuationUpstreamForTests,
+} from "../completion-continuation-upstream-runtime"
 import { applyCompletionContinuationUpstreamDiagnosticProfile } from "../dogfood-diagnostic-profile"
 import { MessageIdMinter } from "../message-id-minter"
 import { MessageTranslatorState, translateSessionEvent } from "../message-translator"
@@ -101,6 +105,8 @@ interface D08Harness {
 	readonly sessionEvents: SdkSessionEventCoordinator
 	readonly controller: PendingPromptsController
 	readonly translatorState: MessageTranslatorState
+	/** Real TurnStateTracker committed phase / writer projection. */
+	readonly tracker: TurnStateTracker
 	readonly queue: {
 		sessionId: string
 		pendingPrompts: QueueEntry[]
@@ -115,8 +121,12 @@ interface D08Harness {
 	readonly sends: Array<{ sessionId: string; prompt: string; jobId?: string; runtimeControlKind?: string }>
 	readonly emitted: Array<{ type: string; runtimeControlKind?: string; sessionId?: string }>
 	readonly phaseWrites: Array<{ phase: string; writerId: string }>
+	/** Ordered accepted phase transitions (previous committed phase -> new). */
+	readonly transitions: Array<{ from: string; to: string; writerId: string }>
 	readonly runtimeErrors: Array<{ source: string; correlationId: string }>
 	readonly elmDecisions: Array<{ kind: string; reason: string | undefined }>
+	/** Live causal successor-admission generation (coordinator-private counter). */
+	readonly generation: () => number
 	setCanStartRun: (value: boolean) => void
 }
 
@@ -154,6 +164,7 @@ async function createHarness(): Promise<D08Harness> {
 	const tracker = new TurnStateTracker(minter)
 	const translatorState = new MessageTranslatorState(minter)
 	const phaseWrites: Array<{ phase: string; writerId: string }> = []
+	const transitions: Array<{ from: string; to: string; writerId: string }> = []
 	const runtimeErrors: Array<{ source: string; correlationId: string }> = []
 	const elmDecisions: Array<{ kind: string; reason: string | undefined }> = []
 	const enqueued: D08Harness["enqueued"] = []
@@ -248,7 +259,9 @@ async function createHarness(): Promise<D08Harness> {
 		getTask: () => ({ taskId: TASK_ID }) as never,
 		postStateToWebview: async () => undefined,
 		setTurnPhase: ((phase, anchorTs, writerId) => {
+			const from = tracker.currentPhase
 			phaseWrites.push({ phase, writerId: writerId ?? "unknown-legacy-writer" })
+			transitions.push({ from, to: phase, writerId: writerId ?? "unknown-legacy-writer" })
 			tracker.setWithWriter(phase, anchorTs, {
 				writerId: (writerId ?? "unknown-legacy-writer") as never,
 			})
@@ -314,6 +327,7 @@ async function createHarness(): Promise<D08Harness> {
 		sessionEvents,
 		controller,
 		translatorState,
+		tracker,
 		queue,
 		enqueued,
 		drains,
@@ -321,8 +335,11 @@ async function createHarness(): Promise<D08Harness> {
 		sends,
 		emitted,
 		phaseWrites,
+		transitions,
 		runtimeErrors,
 		elmDecisions,
+		generation: () =>
+			(sessionEvents as unknown as { bcbSuccessorAdmissionGeneration: number }).bcbSuccessorAdmissionGeneration,
 		setCanStartRun: (value: boolean) => {
 			canStartRun = value
 		},
@@ -665,12 +682,14 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C1 — D08 actual pending-prompt queue drainag
 		expect(h.notify.unconsumedOwnedTerminalJobIdsForOwner(SESSION_ID, TASK_ID)).toEqual([heldB])
 
 		// The contraction is REAL progress → the continuation entitlement is
-		// granted again: one new continuation enqueued, drained and admitted.
+		// granted again: EXACTLY ONE new continuation enqueued, drained and
+		// admitted (C5-C2: exact +1 cardinality, not "> previous").
 		await attemptCompletionWithBarrier(h)
 		await flush()
 		const enqueuedAfterContraction = h.enqueued.length
-		expect(enqueuedAfterContraction).toBeGreaterThan(enqueuedBeforeContraction)
-		expect(h.sends.length).toBeGreaterThan(2)
+		expect(enqueuedAfterContraction).toBe(enqueuedBeforeContraction + 1)
+		expect(h.sends.length).toBe(3)
+		expect(h.drains).toHaveLength(3)
 		const lastSend = h.sends[h.sends.length - 1]
 		expect(lastSend.runtimeControlKind).toBe("completion_continuation_control")
 		expect(h.queue.pendingPrompts).toHaveLength(0)
@@ -705,4 +724,331 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C1 — D08 actual pending-prompt queue drainag
 			})}`,
 		)
 	}, 60_000)
+
+	/**
+	 * D08-B2-A — GENUINE PREDECESSOR / SUCCESSOR GENERATION FENCING.
+	 *
+	 * P is a REAL decision of the production `reevaluateDeferredCompletionBarrier`:
+	 * its decision boundary synchronously captures `bcbSuccessorAdmissionGeneration`
+	 * (L3616) and then suspends at the REAL Elm kernel round-trip await inside
+	 * `pickContinuationDirectiveForPublication`. While P is suspended, S is
+	 * admitted through the REAL PendingPromptsController queue (drain ->
+	 * pending_prompt_submitted -> generation advance L5690 + streaming write).
+	 * P's later verdict application must therefore be fenced.
+	 */
+	it("D08-B2-A: predecessor verdict captured before a real successor admission is fenced; successor phase, writer and generation conserved", async () => {
+		const held = makeReceiptBackedHeld(h.notify, "b2a")
+		h.setCanStartRun(false)
+		await submitDrainPrompt(h)
+		await attemptCompletionWithBarrier(h)
+		expect(h.enqueued).toHaveLength(1)
+		expect(h.queue.pendingPrompts).toHaveLength(1)
+		expect(h.sends).toHaveLength(0)
+		expect(h.drains).toHaveLength(0)
+
+		const genBeforeP = h.generation()
+		const stalledBefore = getCompletionContinuationUpstreamCounters().stalledNoProgress ?? 0
+
+		// P: start the predecessor decision WITHOUT awaiting. Synchronous prefix
+		// captures the generation, then suspends at the Elm kernel round-trip.
+		const pDecision = h.sessionEvents.reevaluateDeferredCompletionBarrier()
+		const pCapturedGeneration = h.generation()
+		expect(pCapturedGeneration).toBe(genBeforeP)
+
+		// S: admit the successor through the REAL queue in the same synchronous
+		// turn, before the suspended P verdict can be applied.
+		h.setCanStartRun(true)
+		const drainPromise = h.controller.drain(SESSION_ID)
+		const sAdmissionGeneration = h.generation()
+		expect(sAdmissionGeneration).toBe(pCapturedGeneration + 1)
+		expect(h.drains).toHaveLength(1)
+		expect(h.drains[0].promptId).toBeTruthy()
+		expect(h.drains[0].jobId).toBe(held)
+		const phaseAtSAdmission = h.tracker.currentPhase
+		const writerAtSAdmission = h.tracker.currentWriterId
+		expect(phaseAtSAdmission).toBe("streaming")
+		expect(writerAtSAdmission).toBe("session-event-pending-prompt-submitted")
+
+		await drainPromise
+		await pDecision
+		await waitFor(() => refusalLogged())
+		await flush()
+
+		const transitionsAfterRelease = [...h.transitions]
+		// P really WAS a stalled verdict decision (Elm fail_closed) — the absence
+		// of a publication is a causal fence, not a missing decision.
+		expect(getCompletionContinuationUpstreamCounters().stalledNoProgress ?? 0).toBe(stalledBefore + 1)
+		expect(getCompletionContinuationUpstreamCounters().blockedOutcomeStalledNoProgress ?? 0).toBe(0)
+		expect(h.runtimeErrors.filter((e) => e.source === "completion-continuation-stalled")).toHaveLength(0)
+		expect(h.phaseWrites.filter((w) => w.phase === "error")).toHaveLength(0)
+		expect(h.phaseWrites.filter((w) => w.phase === "completed")).toHaveLength(0)
+		expect(h.tracker.currentPhase).toBe(phaseAtSAdmission)
+		expect(h.tracker.currentWriterId).toBe(writerAtSAdmission)
+		expect(h.generation()).toBe(sAdmissionGeneration)
+		expect(h.sessionEvents.getCurrentDeferredCompletionBarrier()?.reason).toBeUndefined()
+		expect(h.enqueued).toHaveLength(1)
+		expect(h.drains).toHaveLength(1)
+		expect(h.dispatches).toHaveLength(1)
+		expect(h.sends).toHaveLength(1)
+		expect(h.queue.pendingPrompts).toHaveLength(0)
+
+		console.log(
+			`D08-B2-A_EVIDENCE ${JSON.stringify({
+				heldJobId: held,
+				predecessorCapturedGeneration: pCapturedGeneration,
+				successorAdmissionGeneration: sAdmissionGeneration,
+				admittedPromptId: h.drains[0].promptId,
+				sends: h.sends.length,
+				transitionsAfterRelease,
+				errorWrites: h.phaseWrites.filter((w) => w.phase === "error").length,
+				completedWrites: h.phaseWrites.filter((w) => w.phase === "completed").length,
+				stalledDecisions: getCompletionContinuationUpstreamCounters().stalledNoProgress ?? 0,
+				blockedPublications: getCompletionContinuationUpstreamCounters().blockedOutcomeStalledNoProgress ?? 0,
+				refusalLogged: refusalLogged(),
+			})}`,
+		)
+	}, 60_000)
+
+	/**
+	 * D08-B2-C — POSITIVE CONTROL (same-generation genuinely stalled episode).
+	 * With no successor admitted after the decision boundary, the correct
+	 * intervention still publishes EXACTLY ONCE and the unresolved obligation
+	 * stays held. No blanket suppression of error writes.
+	 */
+	it("D08-B2-C: same-generation genuinely stalled episode publishes once and holds the obligation", async () => {
+		const held = makeReceiptBackedHeld(h.notify, "b2c")
+		h.setCanStartRun(false)
+		await submitDrainPrompt(h)
+		await attemptCompletionWithBarrier(h)
+		expect(h.enqueued).toHaveLength(1)
+		const gen = h.generation()
+
+		await reevaluate(h)
+
+		expect(h.generation()).toBe(gen)
+		expect(h.phaseWrites.filter((w) => w.phase === "error")).toHaveLength(1)
+		expect(h.tracker.currentPhase).toBe("error")
+		expect(h.tracker.currentWriterId).toBe("session-event-bcb-blocked-stalled-no-progress")
+		expect(h.runtimeErrors.filter((e) => e.source === "completion-continuation-stalled")).toHaveLength(1)
+		expect(getCompletionContinuationUpstreamCounters().blockedOutcomeStalledNoProgress ?? 0).toBe(1)
+		expect(h.sessionEvents.getCurrentDeferredCompletionBarrier()?.reason).toBe("stalled_no_progress")
+		expect(h.notify.unconsumedOwnedTerminalJobIdsForOwner(SESSION_ID, TASK_ID)).toEqual([held])
+		expect(h.enqueued).toHaveLength(1)
+		expect(h.phaseWrites.filter((w) => w.phase === "completed")).toHaveLength(0)
+
+		// Repeat in the same generation: publication is idempotent.
+		await reevaluate(h)
+		expect(h.phaseWrites.filter((w) => w.phase === "error")).toHaveLength(1)
+		expect(getCompletionContinuationUpstreamCounters().blockedOutcomeStalledNoProgress ?? 0).toBe(1)
+		expect(h.notify.unconsumedOwnedTerminalJobIdsForOwner(SESSION_ID, TASK_ID)).toEqual([held])
+
+		console.log(
+			`D08-B2-C_EVIDENCE ${JSON.stringify({
+				heldJobId: held,
+				generation: h.generation(),
+				errorWrites: h.phaseWrites.filter((w) => w.phase === "error").length,
+				completedWrites: h.phaseWrites.filter((w) => w.phase === "completed").length,
+				stalledInterventions: h.runtimeErrors.filter((e) => e.source === "completion-continuation-stalled").length,
+				markerReason: h.sessionEvents.getCurrentDeferredCompletionBarrier()?.reason ?? null,
+				heldAfter: h.notify.unconsumedOwnedTerminalJobIdsForOwner(SESSION_ID, TASK_ID),
+			})}`,
+		)
+	}, 60_000)
+
+	/**
+	 * D08-B2-D — LEGITIMATE SUCCESSOR PROGRESS AND COMPLETION.
+	 * A genuine held-set contraction (real production command_status
+	 * observation) is real progress: the entitlement is granted again,
+	 * exactly ONE new continuation is enqueued and admitted (exact +1
+	 * cardinality, exact generation +1), with no stale authority and no
+	 * disabled recovery.
+	 */
+	it("D08-B2-D: authentic successor progress (real observation contraction) yields exactly one new admission", async () => {
+		const heldA = makeReceiptBackedHeld(h.notify, "b2d_a")
+		const heldB = makeReceiptBackedHeld(h.notify, "b2d_b")
+		h.setCanStartRun(false)
+		await submitDrainPrompt(h)
+		await attemptCompletionWithBarrier(h)
+		expect(h.enqueued).toHaveLength(1)
+		const genAfterFirstEnqueue = h.generation()
+
+		h.setCanStartRun(true)
+		await h.controller.drain(SESSION_ID)
+		await flush()
+		expect(h.drains).toHaveLength(1)
+		expect(h.sends).toHaveLength(1)
+		expect(h.sends[0].jobId).toBe(heldA)
+		expect(h.generation()).toBe(genAfterFirstEnqueue + 1)
+		expect(h.tracker.currentPhase).toBe("streaming")
+		expect(h.tracker.currentWriterId).toBe("session-event-pending-prompt-submitted")
+
+		const output = await observeJobs(h, { jobId: heldA }, "c5c2-b2d-observation")
+		const observation = (output[0] ?? {}) as Record<string, unknown>
+		await flush()
+		expect(observation.ok).toBe(true)
+		expect(h.notify.unconsumedOwnedTerminalJobIdsForOwner(SESSION_ID, TASK_ID)).toEqual([heldB])
+
+		await attemptCompletionWithBarrier(h)
+		await flush()
+		expect(h.enqueued).toHaveLength(2)
+		await h.controller.drain(SESSION_ID)
+		await flush()
+		expect(h.drains).toHaveLength(2)
+		expect(h.sends).toHaveLength(2)
+		expect(h.sends[1].runtimeControlKind).toBe("completion_continuation_control")
+		expect(h.sends[1].jobId).toBe(heldB)
+		expect(h.generation()).toBe(genAfterFirstEnqueue + 2)
+		expect(h.queue.pendingPrompts).toHaveLength(0)
+		expect(h.phaseWrites.filter((w) => w.phase === "completed")).toHaveLength(0)
+		expect(h.elmDecisions.every((d) => d.kind !== "authorize")).toBe(true)
+
+		console.log(
+			`D08-B2-D_EVIDENCE ${JSON.stringify({
+				heldA,
+				heldB,
+				observation: { ok: observation.ok, observation: observation.observation ?? null },
+				drains: h.drains.length,
+				sends: h.sends.length,
+				enqueued: h.enqueued.length,
+				generation: h.generation(),
+				heldAfterContraction: h.notify.unconsumedOwnedTerminalJobIdsForOwner(SESSION_ID, TASK_ID),
+				transitions: h.transitions,
+			})}`,
+		)
+	}, 60_000)
+
+	/**
+	 * D08-B2-B — REPEAT / REORDER THE SAME CAUSALLY IDENTIFIED PREDECESSOR RESULT
+	 * BEFORE AND AFTER THE SUCCESSOR OBSERVATION/SETTLEMENT.
+	 *
+	 * The predecessor identity token is the one CAPTURED BY THE REAL PRODUCER at
+	 * the decision boundary (generation read at the boundary + epoch). The same
+	 * captured result is delivered (a) after S admission and BEFORE S observes,
+	 * and (b) after S's authentic observation/settlement. Both deliveries must
+	 * be fenced: no extra admission, no cross-generation credit, no stale
+	 * overwrite; the valid settlement happens exactly once; an unrelated owner
+	 * is preserved.
+	 */
+	it("D08-B2-B: the same captured predecessor result repeated before and after the successor observation neither re-admits, credits nor overwrites", async () => {
+		const held = makeReceiptBackedHeld(h.notify, "b2b")
+		const unrelatedJobId = "cmd_c5c2_b2b_unrelated"
+		expect(
+			h.notify.recordNonNotifyTerminalObservation({
+				jobId: unrelatedJobId,
+				sessionId: "sess-c5c2-unrelated",
+				taskId: "task-c5c2-unrelated",
+			}).kind,
+		).toBe("recorded")
+
+		h.setCanStartRun(false)
+		await submitDrainPrompt(h)
+		await attemptCompletionWithBarrier(h)
+		expect(h.enqueued).toHaveLength(1)
+
+		const genBeforeP = h.generation()
+		const capturedEpoch = h.translatorState.getMinter().epoch
+		const pDecision = h.sessionEvents.reevaluateDeferredCompletionBarrier()
+		const pCapturedGeneration = h.generation()
+		expect(pCapturedGeneration).toBe(genBeforeP)
+
+		h.setCanStartRun(true)
+		const drainPromise = h.controller.drain(SESSION_ID)
+		const sAdmissionGeneration = h.generation()
+		expect(sAdmissionGeneration).toBe(pCapturedGeneration + 1)
+		await drainPromise
+		await pDecision
+		await waitFor(() => refusalLogged())
+		await flush()
+
+		const predecessorIdentity = {
+			sessionId: SESSION_ID,
+			taskId: TASK_ID,
+			enqueueEpoch: capturedEpoch,
+			successorAdmissionGeneration: pCapturedGeneration,
+		}
+		const replayCapturedPredecessorVerdict = (): void => {
+			;(
+				h.sessionEvents as unknown as {
+					applyBlockedCompletionContinuationOutcome: (
+						c: typeof predecessorIdentity,
+						o: { kind: "stalled_no_progress" },
+					) => void
+				}
+			).applyBlockedCompletionContinuationOutcome(predecessorIdentity, { kind: "stalled_no_progress" })
+		}
+
+		// (a) BEFORE S observation: repeat the captured predecessor result.
+		replayCapturedPredecessorVerdict()
+		await flush()
+		expect(h.phaseWrites.filter((w) => w.phase === "error")).toHaveLength(0)
+		expect(h.phaseWrites.filter((w) => w.phase === "completed")).toHaveLength(0)
+		expect(h.tracker.currentPhase).toBe("streaming")
+		expect(h.tracker.currentWriterId).toBe("session-event-pending-prompt-submitted")
+		expect(h.generation()).toBe(sAdmissionGeneration)
+		expect(h.enqueued).toHaveLength(1)
+		expect(h.drains).toHaveLength(1)
+		expect(h.sends).toHaveLength(1)
+
+		// S observes the held identity through the REAL production tool.
+		const obs = await observeJobs(h, { jobId: held }, "c5c2-b2b-observation")
+		const observation = (obs[0] ?? {}) as Record<string, unknown>
+		await flush()
+		expect(observation.ok).toBe(true)
+		expect(h.notify.unconsumedOwnedTerminalJobIdsForOwner(SESSION_ID, TASK_ID)).toEqual([])
+		expect(h.notify.unconsumedTerminalCountForOwner(SESSION_ID, TASK_ID)).toBe(0)
+		expect(h.notify.unconsumedOwnedTerminalJobIdsForOwner("sess-c5c2-unrelated", "task-c5c2-unrelated")).toEqual([
+			unrelatedJobId,
+		])
+
+		// (b) AFTER S observation/settlement: repeat the SAME captured result.
+		replayCapturedPredecessorVerdict()
+		await flush()
+		expect(h.phaseWrites.filter((w) => w.phase === "error")).toHaveLength(0)
+		expect(h.phaseWrites.filter((w) => w.phase === "completed")).toHaveLength(0)
+		expect(h.tracker.currentPhase).toBe("streaming")
+		expect(h.generation()).toBe(sAdmissionGeneration)
+		expect(h.enqueued).toHaveLength(1)
+		expect(h.drains).toHaveLength(1)
+		expect(h.sends).toHaveLength(1)
+		expect(h.notify.unconsumedOwnedTerminalJobIdsForOwner(SESSION_ID, TASK_ID)).toEqual([])
+		expect(h.notify.unconsumedTerminalCountForOwner(SESSION_ID, TASK_ID)).toBe(0)
+		expect(h.notify.unconsumedOwnedTerminalJobIdsForOwner("sess-c5c2-unrelated", "task-c5c2-unrelated")).toEqual([
+			unrelatedJobId,
+		])
+		expect(h.notify.terminalDispositionFor(unrelatedJobId)).toBeUndefined()
+
+		console.log(
+			`D08-B2-B_EVIDENCE ${JSON.stringify({
+				heldJobId: held,
+				unrelatedJobId,
+				predecessorCapturedGeneration: pCapturedGeneration,
+				successorAdmissionGeneration: sAdmissionGeneration,
+				observation: { ok: observation.ok, observation: observation.observation ?? null },
+				errorWrites: h.phaseWrites.filter((w) => w.phase === "error").length,
+				completedWrites: h.phaseWrites.filter((w) => w.phase === "completed").length,
+				enqueued: h.enqueued.length,
+				sends: h.sends.length,
+				ownedAfter: h.notify.unconsumedOwnedTerminalJobIdsForOwner(SESSION_ID, TASK_ID),
+				unrelatedAfter: h.notify.unconsumedOwnedTerminalJobIdsForOwner("sess-c5c2-unrelated", "task-c5c2-unrelated"),
+			})}`,
+		)
+	}, 60_000)
 })
+
+function refusalLogged(): boolean {
+	const warn = Logger.warn as unknown as { mock?: { calls?: unknown[][] } }
+	const calls = warn.mock?.calls ?? []
+	return calls.some(
+		(args) =>
+			typeof args[0] === "string" &&
+			args[0].includes("delayed stalled_no_progress verdict refused") &&
+			args[0].includes("successor run was admitted"),
+	)
+}
+
+async function waitFor(predicate: () => boolean, maxTicks = 200): Promise<void> {
+	for (let i = 0; i < maxTicks; i += 1) {
+		if (predicate()) return
+		await new Promise((r) => setTimeout(r, 1))
+	}
+}

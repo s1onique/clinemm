@@ -640,4 +640,369 @@ describe("ACT-CLINEMM-EAC-TOCA-C4 — terminal disposition pressure (D01/D02)", 
 		// it must not linger and pin a bounded slot, and it must not resurrect.
 		expect(coordinator.terminalDispositionFor(job.jobId)).toBeUndefined()
 	})
+
+	// ---------------------------------------------------------------------
+	// D02-C2 / F02 — pending-handoff ordering conservation with disposition
+	// pressure BEFORE the observation obligation is registered.
+	// ---------------------------------------------------------------------
+	it("D02-C2 / F02: reservation-backed pending handoff conserves identity and disposition across pressure before obligation registration; unprotected victim is evicted", async () => {
+		await manager.dispose()
+		manager = new CommandJobManager({ maxTerminalJobs: 1 })
+
+		fillBackedReceipts(MAX_TERMINAL_RECEIPTS)
+
+		// Negative reservation control: invalid owner.
+		expect(coordinator.tryReserveObservationCapacity({ owner: { sessionId: "", taskId: TASK_ID } }).kind).toBe(
+			"invalid_owner",
+		)
+
+		// 1. Pre-launch reservation (real admission contract).
+		const reserved = coordinator.tryReserveObservationCapacity({
+			owner: { sessionId: SESSION_ID, taskId: TASK_ID },
+		})
+		expect(reserved.kind).toBe("reserved")
+		if (reserved.kind !== "reserved") return
+		const permitId = reserved.permitId
+		// Idempotent reuse of the same permitId does not double-charge.
+		expect(
+			coordinator.tryReserveObservationCapacity({ owner: { sessionId: SESSION_ID, taskId: TASK_ID }, permitId }).kind,
+		).toBe("reserved")
+
+		// 2. Real job V.
+		const victim = await startRealTerminalJob("f02-v")
+
+		// Negative attachment controls: foreign owner, unknown permit.
+		expect(
+			coordinator.attachReservationToJob({
+				permitId,
+				jobId: victim.jobId,
+				owner: { sessionId: FOREIGN_SESSION, taskId: FOREIGN_TASK },
+			}).kind,
+		).toBe("owner_mismatch")
+		expect(coordinator.attachReservationToJob({ permitId: "permit-does-not-exist", jobId: victim.jobId }).kind).toBe(
+			"invalid_permit",
+		)
+
+		// 3. Attach the permit, then ingest V's terminal lifecycle fact.
+		expect(
+			coordinator.attachReservationToJob({
+				permitId,
+				jobId: victim.jobId,
+				owner: { sessionId: SESSION_ID, taskId: TASK_ID },
+			}).kind,
+		).toBe("attached")
+		expect(
+			coordinator.attachReservationToJob({
+				permitId,
+				jobId: victim.jobId,
+				owner: { sessionId: SESSION_ID, taskId: TASK_ID },
+			}).kind,
+		).toBe("already_attached")
+		// Single-use permit: cannot be attached to another job.
+		expect(
+			coordinator.attachReservationToJob({
+				permitId,
+				jobId: "cmd_f02_other_job",
+				owner: { sessionId: SESSION_ID, taskId: TASK_ID },
+			}).kind,
+		).toBe("invalid_permit")
+
+		const lifecycle = recordTerminalReceiptFromLifecycle(coordinator, {
+			event: "command_job_terminal_committed",
+			jobId: victim.jobId,
+			ownerSessionId: SESSION_ID,
+			ownerTaskId: TASK_ID,
+			jobState: victim.state,
+			exitCode: victim.exitCode,
+		})
+		expect(lifecycle.kind).toBe("no_obligation")
+		const initial = coordinator.terminalDispositionFor(victim.jobId)
+		expect(initial?.kind).toBe("terminal_fact_unretained")
+		expect(initial?.sessionId).toBe(SESSION_ID)
+		expect(initial?.taskId).toBe(TASK_ID)
+
+		// THE PRESSURE WINDOW: V holds NO observation obligation yet.
+		expect(ownedOutstanding()).not.toContain(victim.jobId)
+		expect(coordinator.unconsumedTerminalCountForOwner(SESSION_ID, TASK_ID)).toBe(MAX_TERMINAL_RECEIPTS)
+
+		// Pressure BELOW cap.
+		pressureRefusalLoss("cmd_f02_p", 10)
+		expect(coordinator.diagnosticTerminalDispositionCount()).toBe(11)
+		expect(coordinator.terminalDispositionFor(victim.jobId)?.kind).toBe("terminal_fact_unretained")
+		expect(coordinator.terminalDispositionFor(victim.jobId)?.sessionId).toBe(SESSION_ID)
+		expect(coordinator.terminalDispositionFor(victim.jobId)?.taskId).toBe(TASK_ID)
+		expect(ownedOutstanding()).not.toContain(victim.jobId)
+
+		// Pressure AT cap.
+		pressureRefusalLoss("cmd_f02_q", MAX_TERMINAL_DISPOSITIONS - 11)
+		expect(coordinator.diagnosticTerminalDispositionCount()).toBe(MAX_TERMINAL_DISPOSITIONS)
+		expect(coordinator.terminalDispositionFor(victim.jobId)?.kind).toBe("terminal_fact_unretained")
+		expect(coordinator.terminalDispositionFor("cmd_f02_p_0")?.kind).toBe("terminal_fact_unretained")
+		expect(ownedOutstanding()).not.toContain(victim.jobId)
+
+		// Pressure ABOVE cap: more than two full turnovers. An unprotected victim
+		// (an unbacked pressure marker) IS evicted; the reservation-backed
+		// pending handoff is conserved with exact identity.
+		const turnover = MAX_TERMINAL_DISPOSITIONS * 2 + 6
+		pressureRefusalLoss("cmd_f02_r", turnover)
+		expect(coordinator.diagnosticTerminalDispositionCount()).toBe(MAX_TERMINAL_DISPOSITIONS)
+		expect(coordinator.terminalDispositionFor("cmd_f02_p_0")).toBeUndefined()
+		expect(coordinator.terminalDispositionFor("cmd_f02_q_0")).toBeUndefined()
+		expect(coordinator.terminalDispositionFor(`cmd_f02_r_${turnover - 1}`)?.kind).toBe("terminal_fact_unretained")
+		const conserved = coordinator.terminalDispositionFor(victim.jobId)
+		expect(conserved?.kind).toBe("terminal_fact_unretained")
+		expect(conserved?.sessionId).toBe(SESSION_ID)
+		expect(conserved?.taskId).toBe(TASK_ID)
+		expect(ownedOutstanding()).not.toContain(victim.jobId)
+
+		// 4. Register the observation obligation with the SAME permit.
+		const recorded = coordinator.recordNonNotifyTerminalObservation({
+			jobId: victim.jobId,
+			sessionId: SESSION_ID,
+			taskId: TASK_ID,
+			permitId,
+		})
+		expect(recorded.kind).toBe("recorded")
+		expect(ownedOutstanding()).toContain(victim.jobId)
+		// Duplicate registration grants no extra credit.
+		const duplicateRecord = coordinator.recordNonNotifyTerminalObservation({
+			jobId: victim.jobId,
+			sessionId: SESSION_ID,
+			taskId: TASK_ID,
+			permitId,
+		})
+		expect(ownedOutstanding().filter((id) => id === victim.jobId)).toHaveLength(1)
+
+		// 5. Evict V's readable snapshot with the bounded FIFO.
+		await startRealTerminalJob("f02-evictor")
+		expect((await manager.status({ jobId: victim.jobId, waitMs: 0 })).ok).toBe(false)
+
+		// 6. Observe: truthful typed unavailable, zero settlement, obligation held.
+		const { record, output } = await observe(victim.jobId, "inv-c4-f02")
+		expect(record.ok).toBe(false)
+		expect(record.observation).toBe("observation_unavailable")
+		expect(record.state).toBeUndefined()
+		expect(settle("inv-c4-f02", output)).toBe(0)
+		expect(ownedOutstanding()).toContain(victim.jobId)
+
+		// Foreign observer control.
+		const foreignTool = buildProductionTool({ sessionId: FOREIGN_SESSION, taskId: FOREIGN_TASK })
+		const foreignOutput = (await foreignTool.execute({ jobId: victim.jobId, waitMs: 0 }, {
+			toolCallId: "inv-c4-f02-foreign",
+		} as never)) as Array<Record<string, unknown>>
+		expect(foreignOutput[0]?.observation).not.toBe("observation_unavailable")
+		expect(isPlainUnknownJob(foreignOutput[0] ?? {})).toBe(true)
+		expect(ownedOutstanding()).toContain(victim.jobId)
+
+		console.log(
+			`F02_EVIDENCE ${JSON.stringify({
+				victimId: victim.jobId,
+				permitId,
+				duplicateRegistrationKind: duplicateRecord.kind,
+				conservedDispositionKind: conserved?.kind ?? null,
+				conservedOwner: { sessionId: conserved?.sessionId ?? null, taskId: conserved?.taskId ?? null },
+				evictedUnprotected: coordinator.terminalDispositionFor("cmd_f02_p_0") === undefined,
+				observation: { ok: record.ok, observation: record.observation ?? null },
+				heldAfterObserve: ownedOutstanding().includes(victim.jobId),
+			})}`,
+		)
+	}, 60_000)
+
+	// ---------------------------------------------------------------------
+	// D03 / F06 — containment field and reconciliation conservation.
+	// ---------------------------------------------------------------------
+	it("D03 / F06: containment_failed conserves exact PGID, reason and owner; weaker/repeated/foreign/wrong-PGID facts conserve it; valid reconciliation retires containment but never discharges observation", async () => {
+		await manager.dispose()
+		manager = new CommandJobManager({ maxTerminalJobs: 1 })
+
+		fillBackedReceipts(MAX_TERMINAL_RECEIPTS)
+
+		// Containment authority with exact fields (strongest kind).
+		const jc = await startRealTerminalJob("f06-jc")
+		const containment = recordTerminalReceiptFromLifecycle(coordinator, {
+			event: "command_job_containment_failed",
+			jobId: jc.jobId,
+			ownerSessionId: SESSION_ID,
+			ownerTaskId: TASK_ID,
+			jobState: "containment_failed",
+			containmentFailed: "substrate_alive",
+			pgid: 4321,
+		})
+		expect(containment.kind).toBe("ignored")
+		const initial = coordinator.terminalDispositionFor(jc.jobId)
+		expect(initial?.kind).toBe("containment_failed")
+		expect(initial?.sessionId).toBe(SESSION_ID)
+		expect(initial?.taskId).toBe(TASK_ID)
+		expect(initial?.containmentFailed).toBe("substrate_alive")
+		expect(initial?.pgid).toBe(4321)
+
+		// Weaker-after-stronger: an evidence-loss write must not downgrade it.
+		const weaker = recordTerminalReceiptFromLifecycle(coordinator, {
+			event: "command_job_terminal_committed",
+			jobId: jc.jobId,
+			ownerSessionId: SESSION_ID,
+			ownerTaskId: TASK_ID,
+			jobState: jc.state,
+			exitCode: jc.exitCode,
+		})
+		expect(weaker.kind).toBe("no_obligation")
+		const afterWeaker = coordinator.terminalDispositionFor(jc.jobId)
+		expect(afterWeaker?.kind).toBe("containment_failed")
+		expect(afterWeaker?.containmentFailed).toBe("substrate_alive")
+		expect(afterWeaker?.pgid).toBe(4321)
+		expect(afterWeaker?.sessionId).toBe(SESSION_ID)
+		expect(afterWeaker?.taskId).toBe(TASK_ID)
+
+		// Repeated fact conserves the authority.
+		recordTerminalReceiptFromLifecycle(coordinator, {
+			event: "command_job_containment_failed",
+			jobId: jc.jobId,
+			ownerSessionId: SESSION_ID,
+			ownerTaskId: TASK_ID,
+			jobState: "containment_failed",
+			containmentFailed: "substrate_alive",
+			pgid: 4321,
+		})
+		expect(coordinator.terminalDispositionFor(jc.jobId)?.kind).toBe("containment_failed")
+
+		// Register the observation obligation: irrecoverable, held.
+		expect(
+			coordinator.recordNonNotifyTerminalObservation({
+				jobId: jc.jobId,
+				sessionId: SESSION_ID,
+				taskId: TASK_ID,
+			}).kind,
+		).toBe("recorded")
+		expect(coordinator.irrecoverableObservationJobIdsForOwner(SESSION_ID, TASK_ID)).toContain(jc.jobId)
+		expect(ownedOutstanding()).toContain(jc.jobId)
+
+		// Foreign / wrong-PGID / missing-PGID reconciliation: validated, non-mutating.
+		const foreignReconcile = recordTerminalReceiptFromLifecycle(coordinator, {
+			event: "command_job_containment_reconciled",
+			jobId: jc.jobId,
+			ownerSessionId: FOREIGN_SESSION,
+			ownerTaskId: FOREIGN_TASK,
+			jobState: "exited",
+			pgid: 4321,
+		})
+		expect((foreignReconcile as { containmentResolution?: { kind: string } }).containmentResolution?.kind).toBe(
+			"owner_mismatch",
+		)
+		const wrongPgid = recordTerminalReceiptFromLifecycle(coordinator, {
+			event: "command_job_containment_reconciled",
+			jobId: jc.jobId,
+			ownerSessionId: SESSION_ID,
+			ownerTaskId: TASK_ID,
+			jobState: "exited",
+			pgid: 9999,
+		})
+		expect((wrongPgid as { containmentResolution?: { kind: string } }).containmentResolution?.kind).toBe("stale_evidence")
+		const missingPgid = recordTerminalReceiptFromLifecycle(coordinator, {
+			event: "command_job_containment_reconciled",
+			jobId: jc.jobId,
+			ownerSessionId: SESSION_ID,
+			ownerTaskId: TASK_ID,
+			jobState: "exited",
+		})
+		expect((missingPgid as { containmentResolution?: { kind: string } }).containmentResolution?.kind).toBe(
+			"insufficient_evidence",
+		)
+		expect(coordinator.terminalDispositionFor(jc.jobId)?.kind).toBe("containment_failed")
+		expect(coordinator.terminalDispositionFor(jc.jobId)?.pgid).toBe(4321)
+		expect(ownedOutstanding()).toContain(jc.jobId)
+
+		// Stronger-after-weaker: containment_failed arriving after a loss marker wins.
+		const jr = await startRealTerminalJob("f06-jr")
+		expect(
+			recordTerminalReceiptFromLifecycle(coordinator, {
+				event: "command_job_terminal_committed",
+				jobId: jr.jobId,
+				ownerSessionId: SESSION_ID,
+				ownerTaskId: TASK_ID,
+				jobState: jr.state,
+				exitCode: jr.exitCode,
+			}).kind,
+		).toBe("no_obligation")
+		expect(coordinator.terminalDispositionFor(jr.jobId)?.kind).toBe("terminal_fact_unretained")
+		recordTerminalReceiptFromLifecycle(coordinator, {
+			event: "command_job_containment_failed",
+			jobId: jr.jobId,
+			ownerSessionId: SESSION_ID,
+			ownerTaskId: TASK_ID,
+			jobState: "containment_failed",
+			containmentFailed: "substrate_unknown",
+			pgid: 4322,
+		})
+		const jrDisp = coordinator.terminalDispositionFor(jr.jobId)
+		expect(jrDisp?.kind).toBe("containment_failed")
+		expect(jrDisp?.containmentFailed).toBe("substrate_unknown")
+		expect(jrDisp?.pgid).toBe(4322)
+		expect(jrDisp?.sessionId).toBe(SESSION_ID)
+		expect(jrDisp?.taskId).toBe(TASK_ID)
+
+		// Owner identity is resolved from the held obligation, never the caller claim.
+		expect(
+			coordinator.recordNonNotifyTerminalObservation({
+				jobId: jr.jobId,
+				sessionId: SESSION_ID,
+				taskId: TASK_ID,
+			}).kind,
+		).toBe("recorded")
+		recordTerminalReceiptFromLifecycle(coordinator, {
+			event: "command_job_containment_failed",
+			jobId: jr.jobId,
+			ownerSessionId: FOREIGN_SESSION,
+			ownerTaskId: FOREIGN_TASK,
+			jobState: "containment_failed",
+			containmentFailed: "substrate_eperm",
+			pgid: 4323,
+		})
+		const jrAfterClaim = coordinator.terminalDispositionFor(jr.jobId)
+		expect(jrAfterClaim?.sessionId).toBe(SESSION_ID)
+		expect(jrAfterClaim?.taskId).toBe(TASK_ID)
+
+		// Valid same-owner/original-PGID reconciliation: retires containment ONLY.
+		const resolved = recordTerminalReceiptFromLifecycle(coordinator, {
+			event: "command_job_containment_reconciled",
+			jobId: jc.jobId,
+			ownerSessionId: SESSION_ID,
+			ownerTaskId: TASK_ID,
+			jobState: "exited",
+			pgid: 4321,
+		})
+		expect((resolved as { containmentResolution?: { kind: string } }).containmentResolution?.kind).toBe("resolved")
+		expect(coordinator.terminalDispositionFor(jc.jobId)).toBeUndefined()
+		expect(coordinator.irrecoverableObservationJobIdsForOwner(SESSION_ID, TASK_ID)).not.toContain(jc.jobId)
+		// The observation obligation is DISTINCT and still held.
+		expect(ownedOutstanding()).toContain(jc.jobId)
+
+		// No fabricated settlement after reconciliation.
+		const afterReconcile = await observe(jc.jobId, "inv-c4-f06")
+		expect(afterReconcile.record.ok).toBe(false)
+		expect(settle("inv-c4-f06", afterReconcile.output)).toBe(0)
+		expect(ownedOutstanding()).toContain(jc.jobId)
+
+		console.log(
+			`F06_EVIDENCE ${JSON.stringify({
+				jc: {
+					jobId: jc.jobId,
+					pgid: 4321,
+					reason: "substrate_alive",
+					reconciled: (resolved as { containmentResolution?: { kind: string } }).containmentResolution?.kind,
+					dispositionAfterReconcile: coordinator.terminalDispositionFor(jc.jobId)?.kind ?? null,
+					heldAfterReconcile: ownedOutstanding().includes(jc.jobId),
+					observationAfterReconcile: afterReconcile.record.observation ?? null,
+				},
+				jr: {
+					jobId: jr.jobId,
+					pgid: jrAfterClaim?.pgid ?? null,
+					reason: jrAfterClaim?.containmentFailed ?? null,
+					owner: { sessionId: jrAfterClaim?.sessionId ?? null, taskId: jrAfterClaim?.taskId ?? null },
+				},
+				foreignReconcile: (foreignReconcile as { containmentResolution?: unknown }).containmentResolution,
+				wrongPgid: (wrongPgid as { containmentResolution?: unknown }).containmentResolution,
+				missingPgid: (missingPgid as { containmentResolution?: unknown }).containmentResolution,
+			})}`,
+		)
+	}, 60_000)
 })
