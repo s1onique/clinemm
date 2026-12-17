@@ -2545,6 +2545,107 @@ lemma FV07_Witness_ReconstructedNoticeHasNoMarker()
   assert ARetainedFrom(WSummaryNotice(), [true], 1) == [];
 }
 
+// M04 discriminator shape: an ORDINARY (unattributed) user message whose text
+// equals a later attributed recovery instruction. Attribution must come from the
+// source OCCURRENCE/SPAN, never from equal text: only the eligible occurrence is
+// attributed.
+function WOrdinarySameText(): seq<Occurrence> {
+  [Occurrence(User, [TextBlock("rec")], NoAttr),
+   Occurrence(User, [TextBlock("rec")], Attr("execution_stagnation_recovery", "att-1"))]
+}
+
+lemma RecoveryShapeWOrdinarySameText()
+  ensures RecoveryShape(WOrdinarySameText())
+{
+  assert !EligibleAttr(WOrdinarySameText()[0].attr);
+  assert !AllTR([TextBlock("rec")]);
+}
+
+lemma Witness_M04_OrdinaryEqualTextNotAttributed()
+  ensures ASourceIndependent(WOrdinarySameText()) ==
+    [Attributed(1, "att-1", [TextBlock("rec")])]
+  ensures ARestoredCanonical(WOrdinarySameText()) == ASourceIndependent(WOrdinarySameText())
+{
+  RecoveryShapeWOrdinarySameText();
+  FV04_AttributionCompletenessIndependent(WOrdinarySameText());
+  assert ASourceIndependentFrom(WOrdinarySameText(), 0) ==
+    ASourceIndependentFrom(WOrdinarySameText(), 1);
+  assert ASourceIndependentFrom(WOrdinarySameText(), 1) ==
+    [Attributed(1, "att-1", [TextBlock("rec")])] +
+    ASourceIndependentFrom(WOrdinarySameText(), 2);
+  assert ASourceIndependentFrom(WOrdinarySameText(), 2) == [];
+}
+
+// M05 discriminator shape: an exact STALE reference followed by a later CURRENT
+// reference with different content. The stale ref must be preserved verbatim,
+// never re-stamped to the latest/current ref.
+function WStaleThenCurrent(): seq<Occurrence> {
+  [Occurrence(User, [TextBlock("rec")], Attr("execution_stagnation_recovery", "att-stale")),
+   Occurrence(User, [TextBlock("later")], Attr("execution_stagnation_recovery", "att-current"))]
+}
+
+lemma RecoveryShapeWStaleThenCurrent()
+  ensures RecoveryShape(WStaleThenCurrent())
+{
+  assert !AllTR([TextBlock("rec")]);
+  assert !AllTR([TextBlock("later")]);
+}
+
+lemma Witness_M05_StaleNotRestamped()
+  ensures ASourceIndependent(WStaleThenCurrent()) ==
+    [Attributed(0, "att-stale", [TextBlock("rec")]),
+     Attributed(1, "att-current", [TextBlock("later")])]
+  ensures ARestoredCanonical(WStaleThenCurrent()) == ASourceIndependent(WStaleThenCurrent())
+{
+  RecoveryShapeWStaleThenCurrent();
+  FV04_AttributionCompletenessIndependent(WStaleThenCurrent());
+  assert ASourceIndependentFrom(WStaleThenCurrent(), 0) ==
+    [Attributed(0, "att-stale", [TextBlock("rec")])] +
+    ASourceIndependentFrom(WStaleThenCurrent(), 1);
+  assert ASourceIndependentFrom(WStaleThenCurrent(), 1) ==
+    [Attributed(1, "att-current", [TextBlock("later")])] +
+    ASourceIndependentFrom(WStaleThenCurrent(), 2);
+  assert ASourceIndependentFrom(WStaleThenCurrent(), 2) == [];
+}
+
+// M06 discriminator shape: a result-only user message immediately followed by an
+// attributed recovery instruction. The builder MUST NOT merge the recovery into
+// the result-only message (that would erase the incoming marker).
+function WToolThenRecovery(): seq<Occurrence> {
+  [Occurrence(User, [ToolResult("id1", "r1")], NoAttr),
+   Occurrence(User, [TextBlock("rec")], Attr("execution_stagnation_recovery", "att-1"))]
+}
+
+lemma RecoveryShapeWToolThenRecovery()
+  ensures RecoveryShape(WToolThenRecovery())
+{
+  assert !EligibleAttr(WToolThenRecovery()[0].attr);
+  assert !AllTR([TextBlock("rec")]);
+}
+
+lemma Witness_M06_BuilderDoesNotMergeRecovery()
+  ensures AOfH(Host(WToolThenRecovery())) ==
+    [Attributed(1, "att-1", [TextBlock("rec")])]
+  ensures ASourceIndependent(WToolThenRecovery()) ==
+    [Attributed(1, "att-1", [TextBlock("rec")])]
+  ensures |Host(WToolThenRecovery())| == 2
+{
+  RecoveryShapeWToolThenRecovery();
+  FV07_HostComposition(WToolThenRecovery());
+  ASourceEqualsIndependent(WToolThenRecovery());
+  assert AOfH(Host(WToolThenRecovery())) == ASource(WToolThenRecovery());
+  assert ASource(WToolThenRecovery()) == ASourceIndependent(WToolThenRecovery());
+  assert ASourceIndependentFrom(WToolThenRecovery(), 0) ==
+    ASourceIndependentFrom(WToolThenRecovery(), 1);
+  assert ASourceIndependentFrom(WToolThenRecovery(), 1) ==
+    [Attributed(1, "att-1", [TextBlock("rec")])] +
+    ASourceIndependentFrom(WToolThenRecovery(), 2);
+  assert ASourceIndependentFrom(WToolThenRecovery(), 2) == [];
+}
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-VTK-RID-C1 — F01/F02 NONVACUITY WITNESSES
+// ---------------------------------------------------------------------------
 // ---------------------------------------------------------------------------
 // ACT-CLINEMM-VTK-RID-C1 — F01/F02 NONVACUITY WITNESSES
 // ---------------------------------------------------------------------------
@@ -2590,6 +2691,29 @@ lemma RecoveryShapeWRecBeforeAfter()
   {
     assert !AllTR([TextBlock("rec")]);
   }
+}
+
+// M02 discriminator: the historical HEAD-PLUS-TAIL comparison. A candidate whose
+// single projected entry drops the MIDDLE member's blocks (head + tail only) is
+// rejected by the real ordered cursor and the reference, while a head-plus-tail
+// implementation would accept it.
+function WGroup3HeadTailQ(): seq<PMessage> {
+  [PMessage(User, [ToolResult("id1", "r1"), ToolResult("id3", "r3")])]
+}
+
+lemma Witness_M02_HeadPlusTailRejected()
+  ensures |Groups(WGroup3())| == 1
+  ensures Groups(WGroup3())[0] == Interval(0, 3)
+  ensures !RestoreOperational(WGroup3(), WGroup3HeadTailQ()).ok
+  ensures !Restore(WGroup3(), WGroup3HeadTailQ()).ok
+  ensures RestoreOperational(WGroup3(), WGroup3HeadTailQ()).attr == NoAttrs(1)
+{
+  assert WGroup3() ==
+    [Occurrence(Tool, [ToolResult("id1", "r1")], NoAttr),
+     Occurrence(Tool, [ToolResult("id2", "r2")], NoAttr),
+     Occurrence(Tool, [ToolResult("id3", "r3")], NoAttr)];
+  assert !ValidMapB(WGroup3(), WGroup3HeadTailQ(), Groups(WGroup3()));
+  assert !OpWalkFrom(WGroup3(), WGroup3HeadTailQ(), Groups(WGroup3()), 0);
 }
 
 // Exact-exhaustion discriminator (M03): a candidate whose single projected entry

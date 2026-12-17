@@ -1,0 +1,183 @@
+REJECTED M01-CONTENT-ONLY-CODEC-STRIPS-ATTRIBUTION exit=4 verified=228 errors=1 expected=HeadAttrsAt failed=[HeadAttrsAt,Witness_F01_OperationalRecoveryBeforeAfter]
+REJECTED M02-HEAD-PLUS-TAIL-COMPARISON exit=4 verified=228 errors=2 expected=Witness_M02_HeadPlusTailRejected failed=[OpConsumeExactConcat,Witness_M02_HeadPlusTailRejected]
+REJECTED M03-EXACT-EXHAUSTION-REMOVED exit=4 verified=229 errors=1 expected=OpConsumeExactConcat failed=[OpConsumeExactConcat]
+REJECTED M04-ATTRIBUTE-BY-EQUAL-CONTENT exit=4 verified=230 errors=1 expected=HeadAttrsAt failed=[HeadAttrsAt]
+REJECTED M05-RESTAMP-REF-TO-LATEST exit=4 verified=230 errors=1 expected=HeadAttrsAt failed=[HeadAttrsAt]
+REJECTED M06-UNCONDITIONAL-USER-AFTER-TOOL-MERGE exit=4 verified=229 errors=1 expected=BuildFoldA failed=[BuildFoldA]
+REJECTED M07-WIRE-LEAKS-RECOVERY-METADATA exit=4 verified=229 errors=1 expected=FV08_EmittedEnvelopeConforms failed=[FV08_EmittedEnvelopeConforms]
+REJECTED M08-ALWAYS-PLAIN-FALLBACK exit=4 verified=227 errors=3 expected=F01_OperationalRefinesReference failed=[F01_OperationalRefinesReference,RestoreOkEquiv,RestoreAttrLen]
+--- VTK_RID_MUTATION_CAMPAIGN --- mutants=8 rejected=8 expected_rejected=8 subject_sha256=ef09bed8c72dddae7a4c36455b718bf4a335d084d4cb581bb076c5f888c769d6
+{
+  "subjectSha256": "ef09bed8c72dddae7a4c36455b718bf4a335d084d4cb581bb076c5f888c769d6",
+  "results": [
+    {
+      "id": "M01-CONTENT-ONLY-CODEC-STRIPS-ATTRIBUTION",
+      "property": "FV-04/FV-07 — historical content-only codec keeps content but drops the narrow authority/ref attribution",
+      "expected": "HeadAttrsAt",
+      "mutantSha256": "cd63d8da058d5fdb0b8c7fda9b725e05c127745658a28344e751f354c5d38923",
+      "subjectSha256": "ef09bed8c72dddae7a4c36455b718bf4a335d084d4cb581bb076c5f888c769d6",
+      "exit": 4,
+      "verified": 228,
+      "errors": 1,
+      "setupFailure": false,
+      "rejected": true,
+      "expectedRejected": true,
+      "failedDeclarationCount": 2,
+      "failedDeclarations": [
+        "HeadAttrsAt",
+        "Witness_F01_OperationalRecoveryBeforeAfter"
+      ],
+      "diagnostics": [
+        "(980,*): Error: a postcondition could not be proved on this return path",
+        "(2668,*): Error: Verification of 'Witness_F01_OperationalRecoveryBeforeAfter' timed out after 30 seconds. (the limit can be increased using --verification-time-limit)"
+      ]
+    },
+    {
+      "id": "M02-HEAD-PLUS-TAIL-COMPARISON",
+      "property": "FV-02/FV-04 — historical head-plus-tail comparison: interior members of a 3-member group are skipped instead of consumed in source order",
+      "expected": "Witness_M02_HeadPlusTailRejected",
+      "mutantSha256": "12cb7c54b662a4b75e5a2131e3317ab45aa1632a40dc63e3fc4320bb96f19b24",
+      "subjectSha256": "ef09bed8c72dddae7a4c36455b718bf4a335d084d4cb581bb076c5f888c769d6",
+      "exit": 4,
+      "verified": 228,
+      "errors": 2,
+      "setupFailure": false,
+      "rejected": true,
+      "expectedRejected": true,
+      "failedDeclarationCount": 2,
+      "failedDeclarations": [
+        "OpConsumeExactConcat",
+        "Witness_M02_HeadPlusTailRejected"
+      ],
+      "diagnostics": [
+        "(402,*): Error: assertion might not hold",
+        "(2718,*): Error: assertion might not hold"
+      ]
+    },
+    {
+      "id": "M03-EXACT-EXHAUSTION-REMOVED",
+      "property": "FV-02/FV-06 — exact exhaustion no longer enforced: extra unconsumed blocks are accepted",
+      "expected": "OpConsumeExactConcat",
+      "mutantSha256": "811d03c665c2886f1ccfeb1e538720d562a7b661d30812014cc0e9bf26d4ff51",
+      "subjectSha256": "ef09bed8c72dddae7a4c36455b718bf4a335d084d4cb581bb076c5f888c769d6",
+      "exit": 4,
+      "verified": 229,
+      "errors": 1,
+      "setupFailure": false,
+      "rejected": true,
+      "expectedRejected": true,
+      "failedDeclarationCount": 1,
+      "failedDeclarations": [
+        "OpConsumeExactConcat"
+      ],
+      "diagnostics": [
+        "(386,*): Error: a postcondition could not be proved on this return path"
+      ]
+    },
+    {
+      "id": "M04-ATTRIBUTE-BY-EQUAL-CONTENT",
+      "property": "FV-03/FV-05 — attribution is matched by equal content/text across the source instead of the group's own origin/span",
+      "expected": "HeadAttrsAt",
+      "mutantSha256": "9b994512f70cca3725887391bab721aac0a54be82bb500fd4ff2cb714839d37d",
+      "subjectSha256": "ef09bed8c72dddae7a4c36455b718bf4a335d084d4cb581bb076c5f888c769d6",
+      "exit": 4,
+      "verified": 230,
+      "errors": 1,
+      "setupFailure": false,
+      "rejected": true,
+      "expectedRejected": true,
+      "failedDeclarationCount": 1,
+      "failedDeclarations": [
+        "HeadAttrsAt"
+      ],
+      "diagnostics": [
+        "(991,*): Error: a postcondition could not be proved on this return path"
+      ]
+    },
+    {
+      "id": "M05-RESTAMP-REF-TO-LATEST",
+      "property": "FV-05 — every attributed entry is re-stamped to the latest/current eligible reference instead of preserving the exact stale ref",
+      "expected": "HeadAttrsAt",
+      "mutantSha256": "85a95d84872efdb0619b4e543ea5c5599431b48815361d4cc6e05eb4714670d8",
+      "subjectSha256": "ef09bed8c72dddae7a4c36455b718bf4a335d084d4cb581bb076c5f888c769d6",
+      "exit": 4,
+      "verified": 230,
+      "errors": 1,
+      "setupFailure": false,
+      "rejected": true,
+      "expectedRejected": true,
+      "failedDeclarationCount": 1,
+      "failedDeclarations": [
+        "HeadAttrsAt"
+      ],
+      "diagnostics": [
+        "(995,*): Error: a postcondition could not be proved on this return path"
+      ]
+    },
+    {
+      "id": "M06-UNCONDITIONAL-USER-AFTER-TOOL-MERGE",
+      "property": "FV-07/FV-04 — builder guard removed: a result-only user message unconditionally merges the following attributed recovery instruction and loses its marker",
+      "expected": "BuildFoldA",
+      "mutantSha256": "dd592b4aef8c37b413e9b9c34b440b8774785e480834c43fe6d09ab9d614c75f",
+      "subjectSha256": "ef09bed8c72dddae7a4c36455b718bf4a335d084d4cb581bb076c5f888c769d6",
+      "exit": 4,
+      "verified": 229,
+      "errors": 1,
+      "setupFailure": false,
+      "rejected": true,
+      "expectedRejected": true,
+      "failedDeclarationCount": 1,
+      "failedDeclarations": [
+        "BuildFoldA"
+      ],
+      "diagnostics": [
+        "(1581,*): Error: assertion might not hold"
+      ]
+    },
+    {
+      "id": "M07-WIRE-LEAKS-RECOVERY-METADATA",
+      "property": "FV-08 — the well-typed emitter leaks the recovery authority/ref metadata into the observable provider envelope",
+      "expected": "FV08_EmittedEnvelopeConforms",
+      "mutantSha256": "b6e4ea937a67cb4592fa2e71ba23b6eabb130d077212ac9fd8a12dd2b0f1c460",
+      "subjectSha256": "ef09bed8c72dddae7a4c36455b718bf4a335d084d4cb581bb076c5f888c769d6",
+      "exit": 4,
+      "verified": 229,
+      "errors": 1,
+      "setupFailure": false,
+      "rejected": true,
+      "expectedRejected": true,
+      "failedDeclarationCount": 1,
+      "failedDeclarations": [
+        "FV08_EmittedEnvelopeConforms"
+      ],
+      "diagnostics": [
+        "(2298,*): Error: assertion might not hold"
+      ]
+    },
+    {
+      "id": "M08-ALWAYS-PLAIN-FALLBACK",
+      "property": "FV-04/FV-07 — restoration always returns the plain projection with no attribution, even for valid supported input",
+      "expected": "F01_OperationalRefinesReference",
+      "mutantSha256": "fa3a5062d0a3c49c04ac725fce352e28077e7d87b499cd75890fb61fa817b1ed",
+      "subjectSha256": "ef09bed8c72dddae7a4c36455b718bf4a335d084d4cb581bb076c5f888c769d6",
+      "exit": 4,
+      "verified": 227,
+      "errors": 3,
+      "setupFailure": false,
+      "rejected": true,
+      "expectedRejected": true,
+      "failedDeclarationCount": 3,
+      "failedDeclarations": [
+        "F01_OperationalRefinesReference",
+        "RestoreOkEquiv",
+        "RestoreAttrLen"
+      ],
+      "diagnostics": [
+        "(520,*): Error: a postcondition could not be proved on this return path",
+        "(1021,*): Error: a postcondition could not be proved on this return path",
+        "(1868,*): Error: a postcondition could not be proved on this return path"
+      ]
+    }
+  ]
+}
+EXIT=0
