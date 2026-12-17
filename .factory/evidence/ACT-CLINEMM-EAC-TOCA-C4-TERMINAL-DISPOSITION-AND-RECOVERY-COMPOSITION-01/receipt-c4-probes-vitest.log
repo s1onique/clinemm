@@ -1,0 +1,28 @@
+(node:43073) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:43106) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:43103) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:43105) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:43104) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/terminal-observation-discharge-c2.probe.test.ts (7 tests) 74ms
+ ✓ src/sdk/__tests__/terminal-disposition-recovery-c4.composition.probe.test.ts (3 tests) 75ms
+ ✓ src/sdk/__tests__/terminal-disposition-pressure-c4.probe.test.ts (6 tests) 128ms
+ ✓ src/sdk/__tests__/terminal-observation-evidence-availability-c3.probe.test.ts (6 tests) 833ms
+     ✓ RED-U (forced no-evidence): both stores exhausted yields the EXACT typed observation_unavailable outcome  773ms
+
+ Test Files  4 passed (4)
+      Tests  22 passed (22)
+   Start at  15:24:24
+   Duration  4.82s (transform 10.27s, setup 14.50s, import 858ms, tests 1.11s, environment 0ms)
+
+PROBES_EXIT=0

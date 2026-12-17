@@ -1,0 +1,194 @@
+(node:41620) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:41656) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:41658) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:41657) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:41655) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:41659) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:41654) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/completion-observation-authority-convergence01.eac10.w2.test.ts > EAC-10 CONTINUATION-01 / W2 — deferred canonical observation commitment > C02: an uncommitted observation retains the obligation and the fallback
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/completion-observation-authority-convergence01.eac10.w2.test.ts (5 tests) 243ms
+ ✓ src/sdk/__tests__/orphaned-observation-authority01.ooa01.test.ts (4 tests) 322ms
+stderr | src/sdk/__tests__/terminal-observation-isolated-progress.bjcc03c2.c24-c-bridge.test.ts > ACT-CLINEMM-BJCC-03-C2 / W1 — isolated terminal observation progress > W1-A: ONE isolated terminal job settles through the single-job transport and RELEASES completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-observation-completion-release.bjcc02c1.c24-c-bridge.test.ts > ACT-CLINEMM-BJCC-02-C1 / W4 — connected completion release > W4-1: the production batch drain WITHOUT a commit handoff does not settle and keeps the hold
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-observation-isolated-progress.bjcc03c2.c24-c-bridge.test.ts > ACT-CLINEMM-BJCC-03-C2 / W1 — isolated terminal observation progress > W1-B: the same chain with ONE unrelated terminal notification preserves the same progress
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-observation-completion-release.bjcc02c1.c24-c-bridge.test.ts > ACT-CLINEMM-BJCC-02-C1 / W4 — connected completion release > W4-2: the actual committed-result handoff settles, conserves identities and RELEASES completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/terminal-observation-isolated-progress.bjcc03c2.c24-c-bridge.test.ts (2 tests) 163ms
+ ✓ src/sdk/__tests__/terminal-observation-completion-release.bjcc02c1.c24-c-bridge.test.ts (2 tests) 172ms
+stderr | src/sdk/__tests__/host-blocked-outcome-publication01.hbop01.test.ts > ACT-CLINEMM-P0-HOST-BLOCKED-OUTCOME-PUBLICATION01 — HBOP01 > RED#1 — stalled_no_progress reaches a typed host publication > HBOP-01: first K delivers; K+1 stalls; marker carries reason='stalled_no_progress'
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/host-blocked-outcome-publication01.hbop01.test.ts (12 tests | 8 failed) 1135ms
+       × HBOP-01: first K delivers; K+1 stalls; marker carries reason='stalled_no_progress' 62ms
+       × HBOP-02: stalled outcome is idempotent — same held set, multiple stalls, one typed publication 52ms
+       ✓ HBOP-03: completion is NOT fabricated while held > 0 + stall publishes 152ms
+       × HBOP-10: a delivered outcome does not stamp a blocked reason on the marker 102ms
+       × HBOP-11: a `rejected` callback outcome publishes reason='delivery_rejected' 103ms
+       × HBOP-20: T1 stalled outcome does NOT publish onto a T2 replacement task 52ms
+       × HBOP-30: a successful stalled publication increments the production dogfood counter 153ms
+       × HBOP-31: a successful delivery_rejected publication increments the parallel production counter 102ms
+       ✓ HBOP-32: a non-blocked outcome does NOT increment either production counter 101ms
+       ✓ HBOP-40: K fired at epoch 10, marker advances to 11, K resolves at 11 — NO stamp 101ms
+       ✓ HBOP-50: a blocked verdict resolves when no matching marker exists — NO fresh marker is created 0ms
+       × HBOP-60: the disc verdict comes from the TS stall discriminator, not from a re-derived Elm consult 153ms
+ ✓ src/sdk/__tests__/completion-hold-reclaimed-job-reconciliation01.chrj01.test.ts (12 tests) 554ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/host-blocked-outcome-publication01.hbop01.test.ts > ACT-CLINEMM-P0-HOST-BLOCKED-OUTCOME-PUBLICATION01 — HBOP01 > RED#1 — stalled_no_progress reaches a typed host publication > HBOP-01: first K delivers; K+1 stalls; marker carries reason='stalled_no_progress'
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/sdk/__tests__/host-blocked-outcome-publication01.hbop01.test.ts:274:29
+    272|    // continuation delivered, STALL snapshot pinned.
+    273|    await emitCompletionTurn(h.coordinator, translatorState, h.sessionI…
+    274|    expect(h.sendLog.length).toBe(1)
+       |                             ^
+    275|
+    276|    // K+1: real submit_and_exit → BCB re-registration runs →
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  src/sdk/__tests__/host-blocked-outcome-publication01.hbop01.test.ts > ACT-CLINEMM-P0-HOST-BLOCKED-OUTCOME-PUBLICATION01 — HBOP01 > RED#1 — stalled_no_progress reaches a typed host publication > HBOP-02: stalled outcome is idempotent — same held set, multiple stalls, one typed publication
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/sdk/__tests__/host-blocked-outcome-publication01.hbop01.test.ts:299:29
+    297|
+    298|    await emitCompletionTurn(h.coordinator, translatorState, h.sessionI…
+    299|    expect(h.sendLog.length).toBe(1)
+       |                             ^
+    300|
+    301|    for (let i = 0; i < 3; i++) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  src/sdk/__tests__/host-blocked-outcome-publication01.hbop01.test.ts > ACT-CLINEMM-P0-HOST-BLOCKED-OUTCOME-PUBLICATION01 — HBOP01 > RED#2 — non-blocked outcomes do NOT publish a blocked reason > HBOP-10: a delivered outcome does not stamp a blocked reason on the marker
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/sdk/__tests__/host-blocked-outcome-publication01.hbop01.test.ts:344:29
+    342|    await emitCompletionTurn(h.coordinator, translatorState, h.sessionI…
+    343|    await new Promise<void>((r) => setTimeout(r, 50))
+    344|    expect(h.sendLog.length).toBe(1)
+       |                             ^
+    345|
+    346|    const barrier = h.coordinator.getDeferredCompletionBarrierForTestin…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  src/sdk/__tests__/host-blocked-outcome-publication01.hbop01.test.ts > ACT-CLINEMM-P0-HOST-BLOCKED-OUTCOME-PUBLICATION01 — HBOP01 > RED#2 — non-blocked outcomes do NOT publish a blocked reason > HBOP-11: a `rejected` callback outcome publishes reason='delivery_rejected'
+AssertionError: expected 'observation_unavailable' to be 'delivery_rejected' // Object.is equality
+
+Expected: "delivery_rejected"
+Received: "observation_unavailable"
+
+ ❯ src/sdk/__tests__/host-blocked-outcome-publication01.hbop01.test.ts:364:28
+    362|    const barrier = h.coordinator.getDeferredCompletionBarrierForTestin…
+    363|    expect(barrier).toBeDefined()
+    364|    expect(barrier?.reason).toBe("delivery_rejected")
+       |                            ^
+    365|   })
+    366|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  src/sdk/__tests__/host-blocked-outcome-publication01.hbop01.test.ts > ACT-CLINEMM-P0-HOST-BLOCKED-OUTCOME-PUBLICATION01 — HBOP01 > RED#3 — task replacement (C4 adversarial) does not leak > HBOP-20: T1 stalled outcome does NOT publish onto a T2 replacement task
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/sdk/__tests__/host-blocked-outcome-publication01.hbop01.test.ts:397:29
+    395|    // the harness constructor.
+    396|    await emitCompletionTurn(h.coordinator, translatorState, h.sessionI…
+    397|    expect(h.sendLog.length).toBe(1)
+       |                             ^
+    398|
+    399|    // Simulate the T1 → T2 task replacement. The BCB
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  src/sdk/__tests__/host-blocked-outcome-publication01.hbop01.test.ts > ACT-CLINEMM-P0-HOST-BLOCKED-OUTCOME-PUBLICATION01 — HBOP01 > RED#4 — CORRECTION01: production consumer (no test-accessor-only claim) > HBOP-30: a successful stalled publication increments the production dogfood counter
+AssertionError: expected 0 to be greater than 0
+ ❯ src/sdk/__tests__/host-blocked-outcome-publication01.hbop01.test.ts:474:18
+    472|    // The K+1 stalled verdict was published onto the
+    473|    // marker AND the production counter incremented.
+    474|    expect(after).toBeGreaterThan(before)
+       |                  ^
+    475|    expect(after - before).toBe(1)
+    476|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  src/sdk/__tests__/host-blocked-outcome-publication01.hbop01.test.ts > ACT-CLINEMM-P0-HOST-BLOCKED-OUTCOME-PUBLICATION01 — HBOP01 > RED#4 — CORRECTION01: production consumer (no test-accessor-only claim) > HBOP-31: a successful delivery_rejected publication increments the parallel production counter
+AssertionError: expected 0 to be greater than 0
+ ❯ src/sdk/__tests__/host-blocked-outcome-publication01.hbop01.test.ts:494:18
+    492|
+    493|    const after = getCompletionContinuationUpstreamCounters().blockedOu…
+    494|    expect(after).toBeGreaterThan(before)
+       |                  ^
+    495|    expect(after - before).toBe(1)
+    496|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  src/sdk/__tests__/host-blocked-outcome-publication01.hbop01.test.ts > ACT-CLINEMM-P0-HOST-BLOCKED-OUTCOME-PUBLICATION01 — HBOP01 > RED#7 — Elm authority conservation (C15) > HBOP-60: the disc verdict comes from the TS stall discriminator, not from a re-derived Elm consult
+AssertionError: expected 0 to be greater than or equal to 1
+ ❯ src/sdk/__tests__/host-blocked-outcome-publication01.hbop01.test.ts:645:40
+    643|    // the counter is observable.)
+    644|    const snap = getCompletionContinuationUpstreamCounters()
+    645|    expect(snap.stalledNoProgress ?? 0).toBeGreaterThanOrEqual(1)
+       |                                        ^
+    646|    expect(snap.blockedOutcomeStalledNoProgress ?? 0).toBeGreaterThanOr…
+    647|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  1 failed | 5 passed (6)
+      Tests  8 failed | 29 passed (37)
+   Start at  15:24:07
+   Duration  8.25s (transform 18.68s, setup 22.31s, import 7.37s, tests 2.59s, environment 0ms)
+
+INCUMBENT_EXIT=1
