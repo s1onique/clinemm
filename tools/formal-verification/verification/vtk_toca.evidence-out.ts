@@ -13,6 +13,10 @@ export const TOCA_FROZEN_PREDECESSOR_DIRS: readonly string[] = [
 	// ACT-CLINEMM-VTK-TOCA-01-C2: the C1 predecessor evidence root is frozen
 	// byte-for-byte too (its receipts/evidence are historical authority only).
 	".factory/evidence/ACT-CLINEMM-VTK-TOCA-01-C1",
+	// ACT-CLINEMM-VTK-TOCA-01-C3: the C2 predecessor evidence root is frozen
+	// byte-for-byte too (C2 receipts are historical authority only; fresh C3
+	// evidence is written under ACT-CLINEMM-VTK-TOCA-01-C3/).
+	".factory/evidence/ACT-CLINEMM-VTK-TOCA-01-C2",
 ]
 
 export class TocaDestinationError extends Error {

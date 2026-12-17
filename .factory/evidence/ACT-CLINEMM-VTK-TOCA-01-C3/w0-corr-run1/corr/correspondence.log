@@ -1,0 +1,57 @@
+GATE=tools/formal-verification/verification/vtk_toca.correspondence.ts
+INVOCATION_NONCE=46fb2b95e7154424ec1c0efeca2b1d5d
+BRIDGE=src/sdk/__tests__/vtk-toca-correspondence.c2.bridge.test.ts
+BRIDGE_CONFIG=vitest.config.toca-correspondence.ts
+EVIDENCE_DIR=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/evidence/ACT-CLINEMM-VTK-TOCA-01-C3/w0-corr-run1/corr
+MODEL_SHA256=fab72cc5eeb1a21fac1c310cc5d62ed06370f54867cedf1597bce9787896cc1f
+BRIDGE_SHA256=faa0f30ec8f4cadc2814f455983d640d311d51fcca92abe72dcd6a01cb59f54b
+GATE_SHA256=a47e9aea512e55243288fa1a8466835ba153eb00083ec20f6fd831dd685eab03
+[VITEST exit=0 signal=null error=null]
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+stdout | src/sdk/__tests__/vtk-toca-correspondence.c2.bridge.test.ts > ACT-CLINEMM-VTK-TOCA-01-C3 W0 — corrected paired actual-production/model correspondence > SCN_RECEIPT_PATH — settlement independently evidenced; handoff does not repeat discharge
+TOCA_C3_BRIDGE_RESULT {"scenario":"SCN_RECEIPT_PATH","model":["s0|held=|settlements=0|deferrals=0|receipts=0","s1|held=10|settlements=0|deferrals=0|receipts=0","s2|held=10|settlements=0|deferrals=0|receipts=1","s3|held=|settlements=1|deferrals=0|receipts=0"],"prod":["s0|held=|settlements=0|deferrals=0|receipts=0","s1|held=10|settlements=0|deferrals=0|receipts=0","s2|held=10|settlements=0|deferrals=0|receipts=1","s3|held=|settlements=1|deferrals=0|receipts=0"],"prodEvidence":[{"step":"s0","evidence":"INDEPENDENT_POSITIVE"},{"step":"s1","evidence":"INDEPENDENT_POSITIVE"},{"step":"s2","evidence":"INDEPENDENT_POSITIVE"},{"step":"s3","evidence":"INDEPENDENT_POSITIVE"}],"resultClass":"evicted_receipt","deferredSettlementReturn":0}
+
+stdout | src/sdk/__tests__/vtk-toca-correspondence.c2.bridge.test.ts > ACT-CLINEMM-VTK-TOCA-01-C3 W0 — corrected paired actual-production/model correspondence > SCN_SNAPSHOT_PATH — debt remains until correlated committed handoff, then settles once
+TOCA_C3_BRIDGE_RESULT {"scenario":"SCN_SNAPSHOT_PATH","model":["s0|held=|settlements=0|deferrals=0|receipts=0","s1|held=10|settlements=0|deferrals=0|receipts=0","s2|held=10|settlements=0|deferrals=1|receipts=0","s3|held=|settlements=1|deferrals=0|receipts=0"],"prod":["s0|held=|settlements=0|deferrals=0|receipts=0","s1|held=10|settlements=0|deferrals=0|receipts=0","s2|held=10|settlements=0|deferrals=1|receipts=0","s3|held=|settlements=1|deferrals=0|receipts=0"],"prodEvidence":[{"step":"s0","evidence":"INDEPENDENT_POSITIVE"},{"step":"s1","evidence":"INDEPENDENT_POSITIVE"},{"step":"s2","evidence":"INDEPENDENT_POSITIVE"},{"step":"s3","evidence":"INDEPENDENT_POSITIVE"}],"deferredSettlementReturn":1}
+
+stdout | src/sdk/__tests__/vtk-toca-correspondence.c2.bridge.test.ts > ACT-CLINEMM-VTK-TOCA-01-C3 W0 — corrected paired actual-production/model correspondence > executes every negative discriminator against the actual seam and rejects
+TOCA_C3_BRIDGE_CONTROLS [{"name":"WRONG_JOB_DOES_NOT_SETTLE","detected":true},{"name":"WRONG_OWNER_DOES_NOT_SETTLE","detected":true},{"name":"DUPLICATE_CONSUME_DOES_NOT_DOUBLE_SETTLE","detected":true},{"name":"DISAPPEARANCE_WITHOUT_POSITIVE_EVIDENCE_REJECTED","detected":true},{"name":"CORRUPTED_SAME_CARDINALITY_WRONG_IDENTITY_REJECTED","detected":true},{"name":"WRONG_RESULT_CLASS_NOT_ADMITTED_AS_SETTLEMENT","detected":true},{"name":"MISPLACED_HANDOFF_OR_OBSERVATION_FAILS","detected":true}]
+TOCA_C3_BRIDGE_META {"evidenceClass":"REAL_PRODUCTION_SEAM","scenarios":["SCN_RECEIPT_PATH","SCN_SNAPSHOT_PATH"],"stepsPerScenario":4,"bridgeSha256":"faa0f30ec8f4cadc2814f455983d640d311d51fcca92abe72dcd6a01cb59f54b","modelSha256":"fab72cc5eeb1a21fac1c310cc5d62ed06370f54867cedf1597bce9787896cc1f","controls":7}
+
+ ✓ src/sdk/__tests__/vtk-toca-correspondence.c2.bridge.test.ts (3 tests) 3302ms
+     ✓ SCN_RECEIPT_PATH — settlement independently evidenced; handoff does not repeat discharge  1629ms
+     ✓ SCN_SNAPSHOT_PATH — debt remains until correlated committed handoff, then settles once  1670ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  20:11:46
+   Duration  6.38s (transform 2.05s, setup 2.83s, import 131ms, tests 3.30s, environment 0ms)
+
+(node:53168) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.toca-correspondence.ts:19:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+(node:53188) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+TESTS_PASSED=3 TESTS_TOTAL=3
+SCENARIO=SCN_RECEIPT_PATH MODEL_ROWS=["s0|held=|settlements=0|deferrals=0|receipts=0","s1|held=10|settlements=0|deferrals=0|receipts=0","s2|held=10|settlements=0|deferrals=0|receipts=1","s3|held=|settlements=1|deferrals=0|receipts=0"]
+SCENARIO=SCN_RECEIPT_PATH PROD_ROWS=["s0|held=|settlements=0|deferrals=0|receipts=0","s1|held=10|settlements=0|deferrals=0|receipts=0","s2|held=10|settlements=0|deferrals=0|receipts=1","s3|held=|settlements=1|deferrals=0|receipts=0"]
+SCENARIO=SCN_RECEIPT_PATH PROD_EVIDENCE=[{"step":"s0","evidence":"INDEPENDENT_POSITIVE"},{"step":"s1","evidence":"INDEPENDENT_POSITIVE"},{"step":"s2","evidence":"INDEPENDENT_POSITIVE"},{"step":"s3","evidence":"INDEPENDENT_POSITIVE"}]
+SCENARIO=SCN_SNAPSHOT_PATH MODEL_ROWS=["s0|held=|settlements=0|deferrals=0|receipts=0","s1|held=10|settlements=0|deferrals=0|receipts=0","s2|held=10|settlements=0|deferrals=1|receipts=0","s3|held=|settlements=1|deferrals=0|receipts=0"]
+SCENARIO=SCN_SNAPSHOT_PATH PROD_ROWS=["s0|held=|settlements=0|deferrals=0|receipts=0","s1|held=10|settlements=0|deferrals=0|receipts=0","s2|held=10|settlements=0|deferrals=1|receipts=0","s3|held=|settlements=1|deferrals=0|receipts=0"]
+SCENARIO=SCN_SNAPSHOT_PATH PROD_EVIDENCE=[{"step":"s0","evidence":"INDEPENDENT_POSITIVE"},{"step":"s1","evidence":"INDEPENDENT_POSITIVE"},{"step":"s2","evidence":"INDEPENDENT_POSITIVE"},{"step":"s3","evidence":"INDEPENDENT_POSITIVE"}]
+EXACT_ORDERED_EQUALITY=EXACT
+GATE_CONTROL COUNT_PRESERVING_WRONG_IDENTITY_REJECTED=DETECTED
+GATE_CONTROL UNKNOWN_NEGATIVE_ID_TOKEN_REJECTED=DETECTED
+GATE_CONTROL MALFORMED_EMPTY_FIELD_REJECTED=DETECTED
+GATE_CONTROL NAN_FIELD_REJECTED=DETECTED
+GATE_CONTROL OUT_OF_ORDER_STEP_REJECTED=DETECTED
+GATE_CONTROL DUPLICATE_HELD_TOKEN_REJECTED=DETECTED
+GATE_CONTROL SETTLEMENT_INCREASE_WITHOUT_POSITIVE_EVIDENCE_REJECTED=DETECTED
+GATE_CONTROL MISSING_SCENARIO_OR_ROW_REJECTED=DETECTED
+RESULT=PASS
