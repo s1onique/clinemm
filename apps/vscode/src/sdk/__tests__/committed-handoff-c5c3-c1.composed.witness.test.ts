@@ -30,6 +30,9 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { AgentRuntime } from "@cline/agents"
 import type { AgentConfig, AgentModel, AgentModelEvent, AgentModelRequest, BasicLogger } from "@cline/shared"
+// L05/R06: the PRODUCTION canonical exhausted-recovery stop reason (the value
+// the production terminal authority concludes).
+import { EXECUTION_STAGNATION_TERMINATION_REASON } from "@cline/shared"
 import { setClineDir, setHomeDir } from "@cline/shared/storage"
 import { createAgentRuntimeConfig } from "@cline-internal/core/runtime/config/agent-runtime-config-builder"
 import { LocalRuntimeHost } from "@cline-internal/core/runtime/host/local-runtime-host"
@@ -56,7 +59,22 @@ vi.mock("@/shared/services/Logger", () => ({
 vi.mock("@/core/storage/StateManager", () => ({
 	StateManager: {
 		get: () => ({
-			getGlobalSettingsKey: () => "default",
+			// L05/R06: the REAL production session-config producer
+			// (`buildSessionConfig`) reads the provider/model selection from
+			// the host state; the mock supplies the same stub provider/model
+			// the fixture session already declares.
+			getApiConfiguration: () => ({
+				actModeApiProvider: "mock-provider",
+				actModeApiModelId: "mock-model",
+				planModeApiProvider: "mock-provider",
+				planModeApiModelId: "mock-model",
+			}),
+			// L05/R06: the REAL production session-config producer reads the
+			// persisted auto-approval settings; an ABSENT value is a valid
+			// production state (the host simply does not enable the terminal
+			// completion tool). Every other global setting keeps the incumbent
+			// stub value.
+			getGlobalSettingsKey: (key: string) => (key === "autoApprovalSettings" ? undefined : "default"),
 			getGlobalStateKey: () => undefined,
 			setGlobalState: vi.fn(),
 		}),
@@ -91,26 +109,45 @@ interface ContinuationSend {
 class ScriptedModel implements AgentModel {
 	readonly requests: AgentModelRequest[] = []
 	commandStatusToolCall: { dispatchIndex: number; toolCallId: string; jobId: string } | undefined
+	/**
+	 * L05/R06 NO-PROGRESS BURST: every dispatch in the CONTIGUOUS range
+	 * [firstDispatchIndex, firstDispatchIndex + rounds) emits ONE authentic
+	 * `command_status` observation of the SAME job J. Every dispatch outside
+	 * the range is the incumbent plain terminal text turn. The script decides
+	 * neither settlement, admission, stagnation accounting nor termination: it
+	 * only supplies the tool call the model elected to make.
+	 */
+	commandStatusBurst:
+		| { firstDispatchIndex: number; rounds: number; jobId: string; toolCallIdPrefix: string }
+		| undefined
 
 	async stream(request: AgentModelRequest): Promise<AsyncIterable<AgentModelEvent>> {
 		const dispatchIndex = this.requests.length
 		this.requests.push(request)
 		const armed = this.commandStatusToolCall
+		const burst = this.commandStatusBurst
+		const burstOffset = burst ? dispatchIndex - burst.firstDispatchIndex : -1
+		const toolCallFor = (toolCallId: string, jobId: string): AgentModelEvent[] => [
+			{
+				type: "tool-call-delta",
+				toolCallId,
+				toolName: "command_status",
+				input: { jobId, awaitTerminal: true },
+			},
+			{ type: "finish", reason: "tool-calls" },
+		]
 		const events: AgentModelEvent[] =
 			armed && armed.dispatchIndex === dispatchIndex
-				? [
-						{
-							type: "tool-call-delta",
-							toolCallId: armed.toolCallId,
-							toolName: "command_status",
-							input: { jobId: armed.jobId, awaitTerminal: true },
-						},
-						{ type: "finish", reason: "tool-calls" },
-					]
-				: [
-						{ type: "text-delta", text: "turn complete" },
-						{ type: "finish", reason: "stop" },
-					]
+				? toolCallFor(armed.toolCallId, armed.jobId)
+				: burst && burstOffset >= 0 && burstOffset < burst.rounds
+					? toolCallFor(
+							`${burst.toolCallIdPrefix}-${String(burstOffset).padStart(2, "0")}`,
+							burst.jobId,
+						)
+					: [
+							{ type: "text-delta", text: "turn complete" },
+							{ type: "finish", reason: "stop" },
+						]
 		return (async function* () {
 			for (const event of events) yield event
 		})()
@@ -231,7 +268,14 @@ interface ComposedFixture {
 	readonly model: ScriptedModel
 	readonly translatorState: MessageTranslatorState
 	readonly tracker: TurnStateTracker
-	readonly seam: { hostHook: unknown; runtimeHook: unknown; agentConfig: AgentConfig | undefined }
+	readonly seam: {
+		hostHook: unknown
+		runtimeHook: unknown
+		agentConfig: AgentConfig | undefined
+		runtimeStagnationPolicy: unknown
+	}
+	readonly runtimeEvents: Array<Record<string, unknown>>
+	readonly runtime: () => AgentRuntime | undefined
 	readonly observedHandoffs: CommitHandoff[]
 	readonly preCommit: PreCommitObservation
 	readonly continuationSends: ContinuationSend[]
@@ -294,7 +338,19 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
 		else process.env.CLINEMM_EXPERIMENTAL_SANDBOX = originalSandbox
 	})
 
-	async function composeFixture(model: ScriptedModel, options?: { autoCommit?: boolean }): Promise<ComposedFixture> {
+	async function composeFixture(
+		model: ScriptedModel,
+		options?: {
+			autoCommit?: boolean
+			/**
+			 * L05/R06: the REAL production execution-stagnation policy object
+			 * (the exact object the host installs on the session config for
+			 * ACT mode), forwarded VERBATIM at the session-config seam. The
+			 * fixture never constructs, relaxes or substitutes a policy.
+			 */
+			executionStagnationPolicy?: unknown
+		},
+	): Promise<ComposedFixture> {
 		const minter = new MessageIdMinter()
 		const tracker = new TurnStateTracker(minter)
 		const translatorState = new MessageTranslatorState(minter)
@@ -315,8 +371,14 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
 			deferCanonicalObservationSettlement: true,
 		})
 
-		const seam: ComposedFixture["seam"] = { hostHook: undefined, runtimeHook: undefined, agentConfig: undefined }
+		const seam: ComposedFixture["seam"] = {
+			hostHook: undefined,
+			runtimeHook: undefined,
+			agentConfig: undefined,
+			runtimeStagnationPolicy: undefined,
+		}
 		let runtimeRef: AgentRuntime | undefined
+		const runtimeEvents: Array<Record<string, unknown>> = []
 		const observedHandoffs: CommitHandoff[] = []
 		const preCommit: PreCommitObservation = {
 			outstandingBeforeCommit: undefined,
@@ -364,8 +426,15 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
 					tools: ((agentConfig as unknown as { tools?: unknown[] }).tools ?? []) as never,
 				})
 				seam.runtimeHook = (runtimeConfig as unknown as Record<string, unknown>).onToolResultCommitted
+				seam.runtimeStagnationPolicy = (
+					runtimeConfig as unknown as Record<string, unknown>
+				).executionStagnationPolicy
 				const runtime = new AgentRuntime(runtimeConfig)
 				runtimeRef = runtime
+				// Identity observation only: the runtime's OWN emitted events.
+				runtime.subscribe((event) => {
+					runtimeEvents.push(event as unknown as Record<string, unknown>)
+				})
 				return makeHostAgent(runtime) as never
 			}) as never,
 			logger: makeLoggerStub(),
@@ -484,6 +553,12 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
 			enableSpawnAgent: false,
 			enableAgentTeams: false,
 			onToolResultCommitted: configuredHook,
+			// L05/R06: the REAL production recovery policy object, forwarded
+			// VERBATIM at the session-config seam (the same field the host
+			// installs for ACT mode).
+			...(options?.executionStagnationPolicy !== undefined
+				? { executionStagnationPolicy: options.executionStagnationPolicy }
+				: {}),
 		} as never)
 		await host.startSession({
 			source: "vscode",
@@ -501,6 +576,8 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
 			translatorState,
 			tracker,
 			seam,
+			runtimeEvents,
+			runtime: () => runtimeRef,
 			observedHandoffs,
 			preCommit,
 			continuationSends,
@@ -1281,6 +1358,309 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
 		// extra provider work was substituted.
 		expect(model.requests.length).toBe(28)
 		expect(f.manager.hasRunningBackgroundJobForOwner(SESSION_ID)).toBe(false)
+	})
+
+	/**
+	 * L05 / R06 — BOUNDED NO-PROGRESS EXHAUSTION (production correspondence).
+	 *
+	 * Model rows established (tools/formal-verification/verification/
+	 * vtk_toca.committed-handoff-settlement.dfy, admitted at commit c7e68b88e):
+	 *   L05_RegisterConservesExhaustion / L05_CommitConservesExhaustion /
+	 *   L05_EvictConservesExhaustion / L05_NoProgressNeverErasesExhaustion /
+	 *   L05_OnlyAuthorizedInterventionClearsExhaustion — the exhaustion reason
+	 *   is CONSERVED by every production step; ONLY an authorized intervention
+	 *   clears it.
+	 *   L06_NoProgressDecreasesBudget / L06_BudgetZeroBecomesExhausted /
+	 *   L06_RegistrationDoesNotReplenishBudget /
+	 *   L06_AutonomousStepNeverIncreasesBudget / L06_ExhaustedStopsAutonomy /
+	 *   L06_BoundedAutonomousNoProgress — the no-progress budget is FINITE and
+	 *   only ever decreases.
+	 *   R05_AutonomyExhaustsNoResetAuthorizedIntervention /
+	 *   R06_PauseRetainsExhaustionLateFactAndIntervention — autonomy exhausts
+	 *   with no reset; further no-progress cycles are no-ops; the owed
+	 *   obligation J is conserved; no false completion is published.
+	 *
+	 * DECLARED MODEL -> PRODUCTION MAPPING (REAL_PRODUCTION_SEAM):
+	 *   RECOVERY_BUDGET     -> the REAL production policy object the host
+	 *                          installs for ACT mode, taken from the REAL
+	 *                          producer `buildSessionConfig({ mode: "act" })`:
+	 *                          threshold 5, `maxRecoveryInstructions` 2 (the
+	 *                          RECOVERY_BUDGET counterpart), run ceiling 4 —
+	 *                          with the production host progress classifier and
+	 *                          the production terminal-authority hook attached.
+	 *                          Forwarded VERBATIM at the session-config seam.
+	 *   NoProgressCycle     -> ONE real provider round whose tool call is the
+	 *                          REAL `command_status` observation of terminal
+	 *                          job J. The runtime's own round classification is
+	 *                          `inspected` (no edit, no executed command, no new
+	 *                          observation identity), so the round is charged to
+	 *                          the consecutive unproductive streak.
+	 *   RecoveryInstruction -> the runtime's OWN `decideExecutionStagnation` +
+	 *                          `applyExecutionStagnationDecision` boundary: the
+	 *                          instruction is injected into the NEXT dispatched
+	 *                          request and announced by a runtime status-notice.
+	 *   Budget exhaustion   -> the runtime's OWN `allowance_exhausted`
+	 *                          evaluation; the production terminal-authority
+	 *                          hook then concludes the bounded stop.
+	 *   DispatchAdmitted    -> the runtime's next model request; AFTER the stop
+	 *                          no further provider request is dispatched.
+	 *   owed / settled      -> `unconsumedOwnedTerminalJobIdsForOwner` and the
+	 *                          registered-but-undelivered deferred canonical
+	 *                          observations (`commitDeferredCanonicalObservations`
+	 *                          is never called by this witness).
+	 *   publications        -> the SdkSessionEventCoordinator authoritative
+	 *                          completion publication
+	 *                          (`isAuthoritativelyCompletedResult`).
+	 *
+	 * COUNT DISTINCTIONS: provider requests = `ScriptedModel.requests.length`
+	 * (one per `stream()` dispatch); scheduler rounds = the runtime's own
+	 * iteration/round boundary (one logical-round fold per iteration);
+	 * recovery-authority decisions = the runtime's own `status-notice`
+	 * injections and the terminal stop.
+	 *
+	 * SUBSTITUTED BOUNDARY (disclosed): the provider transport is the incumbent
+	 * scripted `AgentModel`; commitment delivery is EXPLICITLY withheld
+	 * (`autoCommit: false`, the same controlled delivery the incumbent L04/R01
+	 * and L02/R04 witnesses use). No stagnation accounting, recovery decision,
+	 * settlement, admission, eviction or publication decision is stubbed,
+	 * re-implemented or synthesized by the test.
+	 */
+	it("L05/R06: bounded no-progress exhaustion — the real production recovery authority spends its budget over redundant terminal observations, reaches its bounded exhaustion condition and publishes no completion", async () => {
+		const model = new ScriptedModel()
+		// THE REAL PRODUCTION RECOVERY POLICY: the exact object the VS Code host
+		// installs on the session config for ACT mode, produced by the REAL
+		// production producer (never re-stated in the test).
+		const { buildSessionConfig } = await import("../cline-session-factory")
+		const productionConfig = await buildSessionConfig({
+			cwd: join(workdir, "workspace"),
+			mode: "act",
+		})
+		const productionPolicy = productionConfig.executionStagnationPolicy
+		expect(productionPolicy).toBeDefined()
+		if (!productionPolicy) {
+			throw new Error("the production session producer must supply the ACT recovery policy")
+		}
+		// THE ACTUAL PRODUCTION RECOVERY BOUND AND ITS THRESHOLD.
+		expect(productionPolicy.unproductiveRoundThreshold).toBe(5)
+		expect(productionPolicy.maxRecoveryInstructions).toBe(2)
+		expect(productionPolicy.maxTotalRecoveryInstructions).toBe(4)
+		expect(productionPolicy.enabled).toBe(true)
+		// The production-selected host progress classifier and the production
+		// terminal authority are part of the SAME object.
+		expect(typeof productionPolicy.classifyToolCall).toBe("function")
+		expect(typeof productionPolicy.terminalAuthority).toBe("function")
+
+		const f = await composeFixture(model, {
+			// Commitment delivery is WITHHELD: every observation registers and
+			// registers only. The recovery authority must exhaust on
+			// REGISTRATION alone.
+			autoCommit: false,
+			executionStagnationPolicy: productionPolicy,
+		})
+		fixture = f
+
+		// The policy reached the runtime VERBATIM through the real forwarding
+		// seam: session config -> host AgentConfig -> runtime config.
+		expect(f.seam.agentConfig?.executionStagnationPolicy).toBe(productionPolicy)
+		expect(f.seam.runtimeStagnationPolicy).toBe(productionPolicy)
+
+		// ---- 1: a REAL owned terminal job J remains an outstanding obligation
+		const started = await f.manager.start(
+			{
+				command: "printf 'c5c3c1-l05r06\\n'",
+				cwd: workdir,
+				waitBudgetMs: 5_000,
+				executionDeadlineMs: 10_000,
+			},
+			{ sessionId: SESSION_ID } as never,
+		)
+		f.translatorState.recordLaunchedBackgroundJob(started.jobId)
+		await started.terminalPromise
+		const status = await f.manager.status({ jobId: started.jobId, waitMs: 0 })
+		expect(status.ok).toBe(true)
+		if (!status.ok) throw new Error("fixture requires a readable terminal snapshot")
+		expect(status.snapshot.state).toBe("exited")
+		expect(status.snapshot.exitCode).toBe(0)
+		expect(f.manager.observeTerminalJob(started.jobId)?.ownerSessionId).toBe(SESSION_ID)
+		expect(
+			f.notify.recordNonNotifyTerminalObservation({
+				jobId: started.jobId,
+				sessionId: SESSION_ID,
+				taskId: TASK_ID,
+			}).kind,
+		).toBe("recorded")
+		expect(
+			recordTerminalReceiptFromLifecycle(f.notify, {
+				event: "command_job_terminal_committed",
+				jobId: started.jobId,
+				ownerSessionId: SESSION_ID,
+				ownerTaskId: TASK_ID,
+				jobState: status.snapshot.state,
+				exitCode: status.snapshot.exitCode,
+			}).kind,
+		).toBe("recorded")
+		// Unrelated foreign obligation for conservation assertions.
+		expect(
+			f.notify.recordNonNotifyTerminalObservation({
+				jobId: FOREIGN_JOB_ID,
+				sessionId: FOREIGN_SESSION_ID,
+				taskId: FOREIGN_TASK_ID,
+			}).kind,
+		).toBe("recorded")
+		expect(f.ownedOutstanding()).toEqual([started.jobId])
+
+		// ---- 2: completion is REQUESTED but HELD because J is outstanding ----
+		await f.emitSubmitAndExit()
+		expect(f.completionCommits()).toBe(0)
+		expect(f.completedPhaseWrites()).toBe(0)
+		expect(f.authoritativePublications).toHaveLength(0)
+		expect(f.currentPhase()).not.toBe("completed")
+		expect(f.ownedOutstanding()).toEqual([started.jobId])
+
+		// ---- 3-6: the bounded no-progress burst ------------------------------
+		// The numbers are DERIVED from the real production policy, never
+		// hard-coded: the runtime spends the episode allowance of corrective
+		// instructions (one full unproductive streak each), and then reaches the
+		// SAME threshold once more with the allowance spent — the exhaustion
+		// boundary.
+		const unproductiveThreshold = productionPolicy.unproductiveRoundThreshold
+		const episodeAllowance = productionPolicy.maxRecoveryInstructions
+		const EXHAUSTION_ROUNDS = unproductiveThreshold * (episodeAllowance + 1)
+		// The script OFFERS more no-progress rounds than the authority can ever
+		// admit: the surplus is itself the bound's evidence (they are never
+		// dispatched).
+		const SCRIPTED_ROUNDS = EXHAUSTION_ROUNDS + 5
+		model.commandStatusBurst = {
+			firstDispatchIndex: 0,
+			rounds: SCRIPTED_ROUNDS,
+			jobId: started.jobId,
+			toolCallIdPrefix: "call-c5c3c1-l05r06",
+		}
+
+		const runResult = (await f.host.runTurn({
+			sessionId: SESSION_ID,
+			prompt: "observe the finished job until the recovery authority is exhausted",
+		})) as Record<string, unknown> | undefined
+
+		// ---- 3: every authentic observation registered, NONE delivered ------
+		expect(f.observedHandoffs).toHaveLength(EXHAUSTION_ROUNDS)
+		for (const [index, handoff] of f.observedHandoffs.entries()) {
+			expect(handoff.toolName).toBe("command_status")
+			expect(handoff.toolCallId).toBe(`call-c5c3c1-l05r06-${String(index).padStart(2, "0")}`)
+			expect(handoff.isError).toBe(false)
+			const records = (
+				Array.isArray(handoff.output) ? handoff.output : [handoff.output]
+			) as Array<Record<string, unknown>>
+			expect(records[0]?.ok).toBe(true)
+			expect(records[0]?.jobId).toBe(started.jobId)
+			expect(records[0]?.state).toBe(status.snapshot.state)
+		}
+		// The deferred canonical observations were REGISTERED (bounded by the
+		// incumbent capacity) and their commitments were NEVER delivered here.
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(
+			Math.min(EXHAUSTION_ROUNDS, MAX_DEFERRED_CANONICAL_INVOCATIONS),
+		)
+
+		// ---- 4: redundant observations neither discharge J nor count as progress
+		expect(f.ownedOutstanding()).toEqual([started.jobId])
+		// The rounds WERE charged to the consecutive unproductive streak: the
+		// runtime's own status-notices name the REAL unproductive round count.
+		const injections = f.runtimeEvents
+			.filter(
+				(event) =>
+					event.type === "status-notice" &&
+					String(event.message).includes("execution stagnation detected"),
+			)
+			.map((event) => String(event.message))
+		expect(injections).toHaveLength(episodeAllowance)
+		expect(injections[0]).toContain(`after ${unproductiveThreshold} unproductive round(s)`)
+		expect(injections[0]).toContain(`(attempt 1/${episodeAllowance})`)
+		expect(injections[1]).toContain(`after ${unproductiveThreshold} unproductive round(s)`)
+		expect(injections[1]).toContain(`(attempt ${episodeAllowance}/${episodeAllowance})`)
+
+		// The corrective instruction reached the NEXT dispatched provider request
+		// (the runtime's own injection boundary), and NEVER an earlier one.
+		const requestTexts = (request: AgentModelRequest | undefined): string[] => {
+			const texts: string[] = []
+			for (const message of request?.messages ?? []) {
+				if (typeof message.content === "string") {
+					texts.push(message.content)
+					continue
+				}
+				if (Array.isArray(message.content)) {
+					for (const part of message.content) {
+						if (
+							part &&
+							typeof part === "object" &&
+							"text" in part &&
+							typeof (part as { text: unknown }).text === "string"
+						) {
+							texts.push((part as { text: string }).text)
+						}
+					}
+				}
+			}
+			return texts
+		}
+		const stagnationInstructionCount = (request: AgentModelRequest | undefined): number =>
+			requestTexts(request).filter((text) => text.startsWith("[SYSTEM] Execution has stalled:")).length
+		expect(stagnationInstructionCount(model.requests[0])).toBe(0)
+		expect(stagnationInstructionCount(model.requests[unproductiveThreshold - 1])).toBe(0)
+		expect(model.requests[unproductiveThreshold]?.messages.length).toBeGreaterThan(0)
+		expect(stagnationInstructionCount(model.requests[unproductiveThreshold])).toBe(1)
+		expect(stagnationInstructionCount(model.requests[unproductiveThreshold * 2])).toBe(2)
+		// NO third instruction is EVER injected: the real budget was never replenished.
+		for (const request of model.requests.slice(unproductiveThreshold * 2)) {
+			expect(stagnationInstructionCount(request)).toBe(2)
+		}
+
+		// ---- 5/6: the budget decreased and the REAL bounded exhaustion condition
+		// was reached: the production terminal authority concluded the stop.
+		// Provider requests and runtime iterations are DISTINCT but agree by
+		// construction here (one dispatch per logical round).
+		expect(model.requests.length).toBe(EXHAUSTION_ROUNDS)
+		expect(runResult?.status).toBe("aborted")
+		expect(runResult?.iterations).toBe(EXHAUSTION_ROUNDS)
+		expect(f.runtime()?.snapshot().status).toBe("aborted")
+		expect(f.runtime()?.snapshot().lastError).toBe(EXECUTION_STAGNATION_TERMINATION_REASON)
+
+		// ---- 7: further no-progress offers neither replenish nor restart -----
+		// The script offered SCRIPTED_ROUNDS - EXHAUSTION_ROUNDS further
+		// no-progress rounds; the authority dispatched NONE of them.
+		expect(SCRIPTED_ROUNDS).toBeGreaterThan(EXHAUSTION_ROUNDS)
+		expect(model.requests.length).toBe(EXHAUSTION_ROUNDS)
+		// Another completion request is STILL held (J is still owed) and no
+		// authoritative completion is published.
+		await f.emitSubmitAndExit()
+		await f.events.reevaluateDeferredCompletionBarrier()
+		await drainContinuationTrigger()
+		expect(f.completionCommits()).toBe(0)
+		expect(f.authoritativePublications).toHaveLength(0)
+		expect(f.currentPhase()).not.toBe("completed")
+		expect(model.requests.length).toBe(EXHAUSTION_ROUNDS)
+		expect(
+			f.runtimeEvents.filter(
+				(event) =>
+					event.type === "status-notice" &&
+					String(event.message).includes("execution stagnation detected"),
+			),
+		).toHaveLength(episodeAllowance)
+
+		// ---- 8: J remains owed; the unrelated foreign obligation is conserved
+		expect(f.ownedOutstanding()).toEqual([started.jobId])
+		expect(f.notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID)).toEqual([
+			FOREIGN_JOB_ID,
+		])
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(
+			Math.min(EXHAUSTION_ROUNDS, MAX_DEFERRED_CANONICAL_INVOCATIONS),
+		)
+		expect(f.manager.hasRunningBackgroundJobForOwner(SESSION_ID)).toBe(false)
+
+		// ---- 9: NO authoritative completion is published ---------------------
+		expect(f.completionCommits()).toBe(0)
+		expect(f.completedPhaseWrites()).toBe(0)
+		expect(f.authoritativePublications).toHaveLength(0)
+		expect(f.currentPhase()).not.toBe("completed")
 	})
 })
 
