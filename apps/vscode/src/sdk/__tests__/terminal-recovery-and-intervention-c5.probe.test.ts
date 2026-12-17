@@ -695,5 +695,88 @@ describe("ACT-CLINEMM-EAC-TOCA-C5 — D05/K10 actual repeated-unavailable recove
 		expect(h.runtimeErrors).toHaveLength(1) // no duplicate intervention for the same epoch
 		expect(ownedOutstanding(h)).toEqual(outstandingBefore)
 	})
+
+	/**
+	 * D07 / F03 (corrected) — ONE `command_status({ allOutstanding: true })`
+	 * invocation, ONE actual result batch and ONE committed handoff containing
+	 * BOTH an eligible identity E and the unavailable identity U. With initial
+	 * outstanding set S, the final set is exactly S minus the legitimately
+	 * settled eligible identities; U and unrelated identities remain. A
+	 * duplicate batch is idempotent; a foreign observer is refused.
+	 */
+	it("D07: one allOutstanding invocation returns eligible identities and the unavailable U in the SAME batch; only the eligible set settles", async () => {
+		const unavailableId = await makeUnavailableOutstanding(h, "d07-u")
+		const outstandingBefore = ownedOutstanding(h)
+		expect(outstandingBefore).toHaveLength(MAX_TERMINAL_RECEIPTS + 1)
+		expect(outstandingBefore).toContain(unavailableId)
+		const eligible = outstandingBefore.filter((id) => id !== unavailableId)
+		expect(eligible).toHaveLength(MAX_TERMINAL_RECEIPTS)
+
+		const tool = createCommandStatusTool(h.manager, {
+			backgroundNotifyCoordinator: h.notify,
+			resolveActiveOwner: () => ({ sessionId: SESSION_ID, taskId: TASK_ID }),
+			deferCanonicalObservationSettlement: true,
+		})
+		const output = (await tool.execute(
+			{ allOutstanding: true },
+			{ toolCallId: "c5-d07-batch" } as never,
+		)) as Array<Record<string, unknown>>
+		// ONE invocation, ONE aggregate result batch.
+		expect(output).toHaveLength(1)
+		const aggregate = output[0]
+		expect(aggregate.ok).toBe(true)
+		expect(aggregate.allOutstanding).toBe(true)
+		const results = aggregate.results as Array<Record<string, unknown>>
+		// BOTH members were returned by THAT invocation, with exact identities.
+		expect(results).toHaveLength(outstandingBefore.length)
+		expect(results.map((r) => r.jobId).slice().sort()).toEqual(outstandingBefore)
+		const unavailableEntry = results.find((r) => r.jobId === unavailableId)
+		expect(unavailableEntry?.observation).toBe("observation_unavailable")
+		expect(unavailableEntry?.ok).toBe(false)
+		expect(unavailableEntry?.state).toBeUndefined()
+		const eligibleEntries = results.filter((r) => r.jobId !== unavailableId)
+		expect(eligibleEntries.every((r) => r.ok === true)).toBe(true)
+		// The eligible identities were settled by the SAME invocation (the
+		// receipt-backed observation path settles through its own authorized
+		// credit release), so the outstanding set is already exactly S minus the
+		// legitimately settled eligible identities.
+		expect(ownedOutstanding(h)).toEqual([unavailableId])
+
+		// ONE committed handoff of that batch is idempotent: nothing further to
+		// settle, U and the unrelated identities remain held.
+		const settled = h.notify.commitDeferredCanonicalObservations({
+			toolCallId: "c5-d07-batch",
+			toolName: "command_status",
+			isError: false,
+			output,
+		})
+		expect(settled).toBe(0)
+		expect(ownedOutstanding(h)).toEqual([unavailableId])
+
+		// Duplicate batch commit is idempotent.
+		const duplicate = h.notify.commitDeferredCanonicalObservations({
+			toolCallId: "c5-d07-batch",
+			toolName: "command_status",
+			isError: false,
+			output,
+		})
+		expect(duplicate).toBe(0)
+		expect(ownedOutstanding(h)).toEqual([unavailableId])
+
+		// Foreign observer control: the invoking session is not the resolved
+		// owner → refused, enumerates and settles nothing.
+		const foreignTool = createCommandStatusTool(h.manager, {
+			backgroundNotifyCoordinator: h.notify,
+			resolveActiveOwner: () => ({ sessionId: "foreign-session", taskId: "foreign-task" }),
+			deferCanonicalObservationSettlement: true,
+		})
+		const foreignOut = (await foreignTool.execute(
+			{ allOutstanding: true },
+			{ toolCallId: "c5-d07-foreign", sessionId: SESSION_ID } as never,
+		)) as Array<Record<string, unknown>>
+		expect(foreignOut[0].ok).toBe(false)
+		expect(String(foreignOut[0].error)).toContain("allOutstanding refused")
+		expect(ownedOutstanding(h)).toEqual([unavailableId])
+	})
 })
 
