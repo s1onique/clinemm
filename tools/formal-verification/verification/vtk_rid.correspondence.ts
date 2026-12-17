@@ -1228,10 +1228,3 @@ const logLines = [
 ]
 writeFileSync(LOGFILE, `${logLines.join("\n")}\n`)
 process.exit(pass ? 0 : 1)
-
-
-
-
-
-
-

@@ -5,7 +5,7 @@ tools/formal-verification/verification/vtk_rid.mutation-classifier.test.ts:
 [0m[32m✓[0m [0mF04 classifier control matrix — semantic rejection[2m >[0m[1m C1 M01 (expected semantic failure + unrelated timeout) => expected semantic rejection, timeout retained separately[0m [0m[2m[0.08ms[0m[2m][0m
 [0m[1m116 |[0m 		expect(c.related)[0m[3m[1m.toHaveLength[0m([0m[33m1[0m)
 [0m[1m117 |[0m 	})
-[0m[1m118 |[0m 
+[0m[1m118 |[0m
 [0m[1m119 |[0m 	it([0m[32m"expected-declaration timeout + unrelated semantic error => NOT_EXPECTED_REJECTION (no timeout kill)"[0m, () => {
 [0m[1m120 |[0m 		[0m[35mconst[0m c = classify(OUT_EXPECTED_TIMEOUT_PLUS_OTHER_SEMANTIC, [0m[32m"Target"[0m)
 [0m[1m121 |[0m 		expect(c.verdict)[0m[3m[1m.toBe[0m([0m[32m"NOT_EXPECTED_REJECTION"[0m)
@@ -19,7 +19,7 @@ Received: [0m[31m"[0m[31mEXPECTED_[0m[31mSEMANTIC_[0m[31mREJECTION"[0m
 [0m[31m✗[0m [0mF04 classifier control matrix — semantic rejection[2m >[0m[1m expected-declaration timeout + unrelated semantic error => NOT_EXPECTED_REJECTION (no timeout kill)[0m [0m[2m[0.23ms[0m[2m][0m
 [0m[1m123 |[0m 		expect(c.otherSemantic)[0m[3m[1m.toHaveLength[0m([0m[33m1[0m)
 [0m[1m124 |[0m 	})
-[0m[1m125 |[0m 
+[0m[1m125 |[0m
 [0m[1m126 |[0m 	it([0m[32m"expected-declaration out-of-resource only => NOT_EXPECTED_REJECTION"[0m, () => {
 [0m[1m127 |[0m 		[0m[35mconst[0m c = classify(OUT_EXPECTED_RESOURCE_ONLY, [0m[32m"Target"[0m)
 [0m[1m128 |[0m 		expect(c.verdict)[0m[3m[1m.toBe[0m([0m[32m"NOT_EXPECTED_REJECTION"[0m)
@@ -33,7 +33,7 @@ Received: [0m[31m"[0m[31mEXPECTED_[0m[31mSEMANTIC_[0m[31mREJECTION"[0m
 [0m[31m✗[0m [0mF04 classifier control matrix — semantic rejection[2m >[0m[1m expected-declaration out-of-resource only => NOT_EXPECTED_REJECTION[0m [0m[2m[0.68ms[0m[2m][0m
 [0m[1m129 |[0m 		expect(c.resources)[0m[3m[1m.toHaveLength[0m([0m[33m1[0m)
 [0m[1m130 |[0m 	})
-[0m[1m131 |[0m 
+[0m[1m131 |[0m
 [0m[1m132 |[0m 	it([0m[32m"expected-declaration inconclusive only => NOT_EXPECTED_REJECTION"[0m, () => {
 [0m[1m133 |[0m 		[0m[35mconst[0m c = classify(OUT_EXPECTED_INCONCLUSIVE_ONLY, [0m[32m"Target"[0m)
 [0m[1m134 |[0m 		expect(c.verdict)[0m[3m[1m.toBe[0m([0m[32m"NOT_EXPECTED_REJECTION"[0m)
@@ -84,7 +84,7 @@ Received: [0m[31m"EXPECTED_SEMANTIC_REJECTION"[0m
 [0m[1m190 |[0m 		][0m[3m[1m.join[0m([0m[32m"\n"[0m)
 [0m[1m191 |[0m 		expect(classify(out, [0m[32m"Target"[0m).verdict)[0m[3m[1m.toBe[0m([0m[32m"INCONCLUSIVE"[0m)
 [0m[1m192 |[0m 	})
-[0m[1m193 |[0m 
+[0m[1m193 |[0m
 [0m[1m194 |[0m 	it([0m[32m"inconsistent exit/summary (exit 0 with an error) => INCONCLUSIVE"[0m, () => {
 [0m[1m195 |[0m 		expect(classify(OUT_SEMANTIC_AT_EXPECTED, [0m[32m"Target"[0m, [0m[33m0[0m).verdict)[0m[3m[1m.toBe[0m([0m[32m"INCONCLUSIVE"[0m)
                                                                         [31m[1m^[0m
@@ -97,7 +97,7 @@ Received: [0m[31m"[0m[31mSURV[0m[31mIVE[0m[31mD[0m[31m"[0m
 [0m[31m✗[0m [0mF04 classifier control matrix — not semantic kills, survived, fail closed[2m >[0m[1m inconsistent exit/summary (exit 0 with an error) => INCONCLUSIVE[0m [0m[2m[0.04ms[0m[2m][0m
 [0m[1m195 |[0m 		expect(classify(OUT_SEMANTIC_AT_EXPECTED, [0m[32m"Target"[0m, [0m[33m0[0m).verdict)[0m[3m[1m.toBe[0m([0m[32m"INCONCLUSIVE"[0m)
 [0m[1m196 |[0m 	})
-[0m[1m197 |[0m 
+[0m[1m197 |[0m
 [0m[1m198 |[0m 	it([0m[32m"inconsistent exit/summary (exit 4 with zero errors) => INCONCLUSIVE"[0m, () => {
 [0m[1m199 |[0m 		[0m[35mconst[0m out = [0m[32m"Dafny program verifier finished with 230 verified, 0 errors"[0m
 [0m[1m200 |[0m 		expect(classify(out, [0m[32m"Target"[0m, [0m[33m4[0m).verdict)[0m[3m[1m.toBe[0m([0m[32m"INCONCLUSIVE"[0m)
