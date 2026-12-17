@@ -1,0 +1,146 @@
+{
+ "schemaVersion": 1,
+ "act": "ACT-CLINEMM-EAC-TOCA-C5-C3-DEFERRED-TERMINAL-SETTLEMENT-LIVENESS-01",
+ "captures": [
+  {
+   "id": "I1-retry",
+   "archive": "clinemm-incident-manual-incident-mxrpae84-2-zp9h2o.zip",
+   "archiveSha256": "8871990cc033bdb28468d6d9e6c510288100ba2680b0e05342b2cca6a10a1a2d",
+   "buildIdentity": {
+    "sourceHead": "b5aaed65878527a45645ffc21e5b3a4a1fa21f0a",
+    "sourceTree": "a661dbd2fcfdcec5a8d6e7a6387da132e26e2c75",
+    "extensionVersion": "4.1.26-b5aaed658",
+    "bundledExtensionSha256": "0b25899de7cc28f780b441159a6ebb7f9d07981652206acd932b680814afaf18",
+    "runtimeInstanceId": "extension-host-44641-mxrmzv70"
+   },
+   "job": "cmd_mxrp24zi3p4w9n26",
+   "terminalObservationDeferred": {
+    "total": 12,
+    "registeredForJ": 10,
+    "releasedBoundedEvictionForJ": 0,
+    "distinctInvocationIdsForJ": 10
+   },
+   "terminalObservationCommitment": {
+    "total": 0
+   },
+   "capacitySnapshotFirstLine": {
+    "capacity": {
+     "limit": 256,
+     "used": 1,
+     "distinctOutstandingObligations": 1
+    },
+    "reservations": {
+     "unattached": 0,
+     "attached": 1
+    },
+    "representations": {
+     "notificationMarkers": 0,
+     "reservedMarkers": 0,
+     "heldTerminalResults": 0,
+     "nonNotifyObservations": 1,
+     "primaryReceipts": 128,
+     "secondaryReceipts": 0
+    },
+    "recovery": {
+     "state": "idle",
+     "reason": null,
+     "progressRevision": 385,
+     "recoveryRevision": 14
+    }
+   },
+   "heldAttemptsWithOneUnconsumedOwnedTerminalJob": [
+    {
+     "eventSeq": 51148,
+     "timestamp": "2026-12-17T15:13:59.771Z",
+     "stage": "completion_attempt",
+     "outcome": "held",
+     "unconsumedOwnedTerminalJobIdsCount": 1,
+     "outstandingAutonomousWork": false,
+     "pendingPromptAuthorityUnknown": false,
+     "perJobOutstandingNotifyWork": false,
+     "unresolvedContainmentFailureCount": 0,
+     "activeNotifyCount": 0
+    }
+   ]
+  },
+  {
+   "id": "I2-paused",
+   "archive": "clinemm-incident-manual-incident-mxrpccvk-3-zl1yzl.zip",
+   "archiveSha256": "51867e12478b59725682e7e460e26a8319b3004d6bf389db22090ee34b4d4df2",
+   "buildIdentity": {
+    "sourceHead": "b5aaed65878527a45645ffc21e5b3a4a1fa21f0a",
+    "sourceTree": "a661dbd2fcfdcec5a8d6e7a6387da132e26e2c75",
+    "extensionVersion": "4.1.26-b5aaed658",
+    "bundledExtensionSha256": "0b25899de7cc28f780b441159a6ebb7f9d07981652206acd932b680814afaf18",
+    "runtimeInstanceId": "extension-host-44641-mxrmzv70"
+   },
+   "job": "cmd_mxrp24zi3p4w9n26",
+   "terminalObservationDeferred": {
+    "total": 16,
+    "registeredForJ": 12,
+    "releasedBoundedEvictionForJ": 1,
+    "distinctInvocationIdsForJ": 12
+   },
+   "terminalObservationCommitment": {
+    "total": 0
+   },
+   "capacitySnapshotFirstLine": {
+    "capacity": {
+     "limit": 256,
+     "used": 1,
+     "distinctOutstandingObligations": 1
+    },
+    "reservations": {
+     "unattached": 0,
+     "attached": 1
+    },
+    "representations": {
+     "notificationMarkers": 0,
+     "reservedMarkers": 0,
+     "heldTerminalResults": 0,
+     "nonNotifyObservations": 1,
+     "primaryReceipts": 128,
+     "secondaryReceipts": 0
+    },
+    "recovery": {
+     "state": "idle",
+     "reason": null,
+     "progressRevision": 385,
+     "recoveryRevision": 14
+    }
+   },
+   "heldAttemptsWithOneUnconsumedOwnedTerminalJob": [
+    {
+     "eventSeq": 51148,
+     "timestamp": "2026-12-17T15:13:59.771Z",
+     "stage": "completion_attempt",
+     "outcome": "held",
+     "unconsumedOwnedTerminalJobIdsCount": 1,
+     "outstandingAutonomousWork": false,
+     "pendingPromptAuthorityUnknown": false,
+     "perJobOutstandingNotifyWork": false,
+     "unresolvedContainmentFailureCount": 0,
+     "activeNotifyCount": 0
+    },
+    {
+     "eventSeq": 51171,
+     "timestamp": "2026-12-17T15:15:10.360Z",
+     "stage": "completion_attempt",
+     "outcome": "held",
+     "unconsumedOwnedTerminalJobIdsCount": 1,
+     "outstandingAutonomousWork": false,
+     "pendingPromptAuthorityUnknown": false,
+     "perJobOutstandingNotifyWork": false,
+     "unresolvedContainmentFailureCount": 0,
+     "activeNotifyCount": 0
+    }
+   ]
+  }
+ ],
+ "limits": [
+  "captures are lossy (record_loss established in both archives)",
+  "absence of terminal_observation_commitment is corroborated, not proven complete",
+  "raw archives are NOT committed (may contain sensitive provider data)",
+  "synthetic reconstruction avoided; only sanitized extract derived"
+ ]
+}
