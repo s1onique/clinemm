@@ -1,0 +1,8 @@
+# baseline F01/F02 discriminators against UNMODIFIED C2 model
+C2_MODEL_SHA256=6b390851b24a7e6a6d9090da3e0989c327039881674b40e8d3fd3320710ae983
+INCLUDED_C2_SHA256=6b390851b24a7e6a6d9090da3e0989c327039881674b40e8d3fd3320710ae983
+DISCRIMINATOR_SHA256=349a55bd2f6d6961e61ee0973271efc0aa1feebf2247533f437f3fa1ffa457b4
+COMMAND=dafny verify baseline_f01_f02_discriminators.dfy
+
+Dafny program verifier finished with 6 verified, 0 errors
+DAFNY_VERIFY_EXIT=0

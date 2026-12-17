@@ -1,0 +1,10 @@
+# dafny verify — refined V2 model
+SUBJECT=tools/formal-verification/verification/vtk_toca.committed-handoff-settlement.dfy
+SUBJECT_SHA256=36a1f97b3dcf75e57ba2a47492124fdc2902e8f145571f647db4c26ba03ad147
+DAFNY=/run/current-system/sw/bin/dafny
+DAFNY_VERSION=4.11.0
+CWD=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review
+COMMAND=dafny verify tools/formal-verification/verification/vtk_toca.committed-handoff-settlement.dfy
+
+Dafny program verifier finished with 123 verified, 0 errors
+DAFNY_VERIFY_EXIT=0

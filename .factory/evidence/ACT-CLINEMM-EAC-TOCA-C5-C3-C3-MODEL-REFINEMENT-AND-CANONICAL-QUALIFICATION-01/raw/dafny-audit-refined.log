@@ -1,0 +1,8 @@
+# dafny audit — refined V2 model
+SUBJECT=tools/formal-verification/verification/vtk_toca.committed-handoff-settlement.dfy
+SUBJECT_SHA256=36a1f97b3dcf75e57ba2a47492124fdc2902e8f145571f647db4c26ba03ad147
+COMMAND=dafny audit tools/formal-verification/verification/vtk_toca.committed-handoff-settlement.dfy
+Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification
+DAFNY_AUDIT_EXIT=0
