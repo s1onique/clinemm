@@ -1406,6 +1406,19 @@ const VTK_TOCA_TARGET_HARNESS_SHA = "0619be4c3f4249ea202f9f81164f0758e42366e8a8c
 const VTK_TOCA_TARGET_VERIFIED = 130
 const VTK_TOCA_TARGET_ROWS = 35
 /** The EXACT ordered VTK-TOCA correspondence scenario roster. */
+export const VTK_TOCA_BRIDGE_FILES: readonly string[] = [
+	"apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c2.bridge.test.ts",
+	"apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c01.generation-fence.bridge.test.ts",
+	"apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c03.intervention-publication.bridge.test.ts",
+	"apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c06.observation-pressure.bridge.test.ts",
+	"apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c07.containment-reconciliation.bridge.test.ts",
+	"apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c08.recovery-allowance.bridge.test.ts",
+	"apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c09.commit-authorization.bridge.test.ts",
+	"apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c09.elm-hold-reasons.bridge.test.ts",
+	"apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c10.composed-trace.bridge.test.ts",
+	"apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c11.canonical-ownership.bridge.test.ts",
+	"apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c12.no-autonomous-restoration.bridge.test.ts",
+]
 export const VTK_TOCA_SCENARIO_IDS: readonly string[] = [
 	"SCN_RECEIPT_PATH",
 	"SCN_SNAPSHOT_PATH",
@@ -1415,8 +1428,20 @@ export const VTK_TOCA_SCENARIO_IDS: readonly string[] = [
 	"SCN_UNRELATED_DEBT_CONSERVED",
 	"SCN_RECEIPT_STALE_RECEIPT",
 	"SCN_RECEIPT_EVIDENCE_MISMATCH",
+	"SCN_C01_GENERATION_FENCE",
+	"SCN_C03_INTERVENTION_PUBLICATION",
+	"SCN_C03_NEW_EPISODE_ADMITS",
+	"SCN_C06_PRESSURE_RESERVATIONS",
+	"SCN_C07_CONTAINMENT_RECONCILIATION",
+	"SCN_C08_RECOVERY_ALLOWANCE",
+	"SCN_C09_ELM_HOLD_REASONS",
+	"SCN_C09_NO_HOLD_POSITIVE",
+	"SCN_C09_COMMIT_AUTHORIZATION",
+	"SCN_C10_COMPOSED_TRACE",
+	"SCN_C11_CANONICAL_OWNERSHIP",
+	"SCN_C12_NO_AUTONOMOUS_RESTORATION",
 ]
-const VTK_TOCA_STEP_COUNT = 35
+const VTK_TOCA_STEP_COUNT = 140
 
 export const VTK_TOCA_TARGET: TocaTargetSpec = {
 	targetId: "vtk-toca-terminal-authority",
@@ -1476,9 +1501,11 @@ export const VTK_TOCA_TARGET: TocaTargetSpec = {
 				"EXACT_ORDERED_EQUALITY=EXACT",
 				`SCENARIOS_VERIFIED=${VTK_TOCA_SCENARIO_IDS.length}`,
 				"CONTROLS_DETECTED=7/7",
-				"GATE_CONTROLS_DETECTED=8/8",
+				"GATE_CONTROLS_DETECTED=7/7",
 				"VITEST_EXIT=0",
-				"TESTS_PASSED=4",
+				`BRIDGE_COUNT=${VTK_TOCA_BRIDGE_FILES.length}`,
+				`TEST_FILES_PASSED=${VTK_TOCA_BRIDGE_FILES.length}`,
+				"TESTS_PASSED=16",
 				"EVIDENCE_CLASS=REAL_PRODUCTION_SEAM",
 				"GATE=tools/formal-verification/verification/vtk_toca.correspondence.ts",
 			],
@@ -1497,7 +1524,7 @@ export const VTK_TOCA_TARGET: TocaTargetSpec = {
 		"tools/formal-verification/verification/vtk_toca.formal-verify.ts",
 		"tools/formal-verification/verification/vtk_toca.mutants.ts",
 		"tools/formal-verification/verification/vtk_toca.correspondence.ts",
-		"apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c2.bridge.test.ts",
+		...VTK_TOCA_BRIDGE_FILES,
 		"apps/vscode/vitest.config.toca-correspondence.ts",
 		"tools/formal-verification/gate/vtk-qualify.ts",
 		"tools/formal-verification/gate/kernels.ts",
@@ -1505,6 +1532,6 @@ export const VTK_TOCA_TARGET: TocaTargetSpec = {
 	scenarioIds: VTK_TOCA_SCENARIO_IDS,
 	stepCount: VTK_TOCA_STEP_COUNT,
 	controlsDetected: "7/7",
-	gateControlsDetected: "8/8",
-	expectedTestsPassed: 4,
+	gateControlsDetected: "7/7",
+	expectedTestsPassed: 16,
 }

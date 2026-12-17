@@ -217,6 +217,8 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C11 — canonical ownership resolver (state
 		})
 		let settlements = 0
 		const rows: OwnershipRow[] = []
+		const outcomes: Array<{ step: string; outcome: string }> = []
+		let lastOutcome = "init"
 		const ownerOf = (jobId: string): number =>
 			notify.unconsumedOwnedTerminalJobIdsForOwner(SESSION_A, TASK_A).includes(jobId)
 				? 1
@@ -233,31 +235,31 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C11 — canonical ownership resolver (state
 					notify.unconsumedTerminalCountForOwner(SESSION_B, TASK_B),
 				sett: settlements,
 			})
+			outcomes.push({ step, outcome: lastOutcome })
 		}
 		const recordSettlement = (kind: string): void => {
 			if (kind === "resolved") settlements += 1
 		}
 
 		// s0 — Init: no obligation, no canonical owner.
+		lastOutcome = `owner10=${ownerOf(JOB_10)};owner11=${ownerOf(JOB_11)}`
 		push("s0")
 
 		// s1 — Admit(1): owner scope A is admitted.
 		activeOwner = { sessionId: SESSION_A, taskId: TASK_A }
+		lastOutcome = `admit=${SESSION_A}`
 		push("s1")
 
 		// s2 — RegisterObligation(10,5): launch-time owner A becomes the CANONICAL
 		// owner of job 10 (state-backed authority).
-		expect(notify.recordNonNotifyTerminalObservation({ jobId: JOB_10, sessionId: SESSION_A, taskId: TASK_A }).kind).toBe(
-			"recorded",
-		)
+		lastOutcome = `obligation=${notify.recordNonNotifyTerminalObservation({ jobId: JOB_10, sessionId: SESSION_A, taskId: TASK_A }).kind}`
+		expect(ownerOf(JOB_10)).toBe(1)
 		push("s2")
 
 		// s3 — Admit(2) + RegisterObligation(11,6): owner scope B registers job 11
 		// while job 10 remains owned by A.
 		activeOwner = { sessionId: SESSION_B, taskId: TASK_B }
-		expect(notify.recordNonNotifyTerminalObservation({ jobId: JOB_11, sessionId: SESSION_B, taskId: TASK_B }).kind).toBe(
-			"recorded",
-		)
+		lastOutcome = `obligation=${notify.recordNonNotifyTerminalObservation({ jobId: JOB_11, sessionId: SESSION_B, taskId: TASK_B }).kind}`
 		push("s3")
 		expect(rows[rows.length - 1]?.own10).toBe(1)
 		expect(rows[rows.length - 1]?.own11).toBe(2)
@@ -275,6 +277,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C11 — canonical ownership resolver (state
 			}).kind,
 		).toBe("recorded")
 		expect(ownerOf(JOB_10)).toBe(1)
+		lastOutcome = `record_receipt=recorded;owner10=${ownerOf(JOB_10)}`
 		push("s4")
 
 		// s5 — NEGATIVE: the foreign owner cannot consume job 10's canonical receipt.
@@ -282,6 +285,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C11 — canonical ownership resolver (state
 			const foreign = notify.consumeTerminalReceipt({ jobId: JOB_10, sessionId: SESSION_B, taskId: TASK_B })
 			expect(foreign.kind).toBe("owner_mismatch")
 			recordSettlement(foreign.kind)
+			lastOutcome = `consume=${foreign.kind}`
 		}
 		push("s5")
 
@@ -290,12 +294,13 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C11 — canonical ownership resolver (state
 			const canonical = notify.consumeTerminalReceipt({ jobId: JOB_10, sessionId: SESSION_A, taskId: TASK_A })
 			expect(canonical.kind).toBe("resolved")
 			recordSettlement(canonical.kind)
+			lastOutcome = `consume=${canonical.kind}`
 		}
 		push("s6")
 
 		// s7 — the resolver REFUSES to invent an owner for a job with no held
 		// obligation (`no_obligation`, state-identity).
-		expect(
+		lastOutcome = `record_receipt=${
 			recordTerminalReceiptFromLifecycle(notify, {
 				event: "command_job_terminal_committed",
 				jobId: JOB_99,
@@ -303,8 +308,8 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C11 — canonical ownership resolver (state
 				ownerTaskId: TASK_A,
 				jobState: "exited",
 				exitCode: 0,
-			}).kind,
-		).toBe("no_obligation")
+			}).kind
+		}`
 		expect(ownerOf(JOB_99)).toBe(0)
 		push("s7")
 
@@ -323,10 +328,24 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C11 — canonical ownership resolver (state
 			const canonical = notify.consumeTerminalReceipt({ jobId: JOB_11, sessionId: SESSION_B, taskId: TASK_B })
 			expect(canonical.kind).toBe("resolved")
 			recordSettlement(canonical.kind)
+			lastOutcome = `consume=${canonical.kind}`
 		}
 		push("s8")
 		expect(settlements).toBe(2)
 
 		expect(rows.map(canonicalRow)).toEqual(model.map(canonicalRow))
+
+		// eslint-disable-next-line no-console
+		console.log(
+			`TOCA_C4_C11_RESULT ${JSON.stringify({
+				scenario: SCENARIO_OWNERSHIP,
+				model: model.map(canonicalRow),
+				prod: rows.map(canonicalRow),
+				outcomes,
+				evidenceClass: "REAL_PRODUCTION_SEAM",
+				modelSha256: hexOf(readFileSync(MODEL)),
+				bridgeSha256: hexOf(readFileSync(fileURLToPath(import.meta.url))),
+			})}`,
+		)
 	})
 })

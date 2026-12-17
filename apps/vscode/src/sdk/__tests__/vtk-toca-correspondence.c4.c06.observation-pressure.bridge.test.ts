@@ -207,7 +207,9 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C06 — observation capacity pressure and r
 		const model = runModelDriver()
 		const notify = makeCoordinator()
 		const rows: PressureRow[] = []
+		const outcomes: Array<{ step: string; outcome: string }> = []
 		let attachedSeen = 0
+		let lastOutcome = "init"
 
 		const snapshot = () => notify.diagnosticObservationCapacitySnapshot()
 
@@ -220,11 +222,13 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C06 — observation capacity pressure and r
 				protected: snap.reservations.attached,
 				used: notify.computeObservationUsed(),
 			})
+			outcomes.push({ step, outcome: lastOutcome })
 		}
 
 		// s0 — Init: empty reservation state, REAL threshold = maxObservationCapacity.
 		expect(snapshot().capacity.limit).toBe(CAPACITY_LIMIT)
 		expect(notify.computeObservationUsed()).toBe(0)
+		lastOutcome = `capacity_limit=${snapshot().capacity.limit};used=0`
 		push("s0")
 
 		// s1 — Reserve(1,10,true): PROTECTED (obligation-backed) reservation, 1/2 used.
@@ -232,6 +236,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C06 — observation capacity pressure and r
 			const r = notify.tryReserveObservationCapacity({ owner: OWNER, permitId: "p10" })
 			expect(r.kind).toBe("reserved")
 			if (r.kind === "reserved") expect(r.capacity).toEqual({ used: 1, total: CAPACITY_LIMIT })
+			lastOutcome = `${r.kind}:${r.kind === "reserved" ? `${r.capacity.used}/${r.capacity.total}` : "n/a"}`
 			expect(notify.attachReservationToJob({ permitId: "p10", jobId: JOB_ID_10, owner: OWNER }).kind).toBe("attached")
 			expect(
 				notify.recordNonNotifyTerminalObservation({
@@ -250,6 +255,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C06 — observation capacity pressure and r
 			const r = notify.tryReserveObservationCapacity({ owner: OWNER, permitId: "p11" })
 			expect(r.kind).toBe("reserved")
 			if (r.kind === "reserved") expect(r.capacity).toEqual({ used: 2, total: CAPACITY_LIMIT })
+			lastOutcome = `${r.kind}:${r.kind === "reserved" ? `${r.capacity.used}/${r.capacity.total}` : "n/a"}`
 		}
 		push("s2")
 
@@ -258,6 +264,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C06 — observation capacity pressure and r
 			const r = notify.tryReserveObservationCapacity({ owner: OWNER, permitId: "p12" })
 			expect(r.kind).toBe("at_capacity")
 			if (r.kind === "at_capacity") expect(r.capacity).toEqual({ used: 2, total: CAPACITY_LIMIT })
+			lastOutcome = `${r.kind}:${r.kind === "at_capacity" ? `${r.capacity.used}/${r.capacity.total}` : "n/a"}`
 		}
 		push("s3")
 
@@ -266,6 +273,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C06 — observation capacity pressure and r
 		{
 			const r = notify.tryReserveObservationCapacity({ owner: OWNER, permitId: "p13" })
 			expect(r.kind).toBe("at_capacity")
+			lastOutcome = `${r.kind}:protected_survives_held=${notify.unconsumedTerminalCountForOwner(SESSION_ID, TASK_ID)}`
 			expect(notify.unconsumedTerminalCountForOwner(SESSION_ID, TASK_ID)).toBe(1)
 		}
 		push("s4")
@@ -274,8 +282,10 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C06 — observation capacity pressure and r
 		// a credit and advances the capacity progress revision.
 		{
 			const revisionBefore = notify.observationCapacityProgressRevision
-			expect(notify.releaseReservation("p11").kind).toBe("released")
+			const rel = notify.releaseReservation("p11")
+			expect(rel.kind).toBe("released")
 			expect(notify.observationCapacityProgressRevision).toBe(revisionBefore + 1)
+			lastOutcome = `${rel.kind};revision=${notify.observationCapacityProgressRevision}`
 		}
 		push("s5")
 
@@ -284,6 +294,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C06 — observation capacity pressure and r
 			const r = notify.tryReserveObservationCapacity({ owner: OWNER, permitId: "p12" })
 			expect(r.kind).toBe("reserved")
 			if (r.kind === "reserved") expect(r.capacity).toEqual({ used: 2, total: CAPACITY_LIMIT })
+			lastOutcome = `${r.kind}:${r.kind === "reserved" ? `${r.capacity.used}/${r.capacity.total}` : "n/a"}`
 		}
 		push("s6")
 
@@ -291,6 +302,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C06 — observation capacity pressure and r
 		// through authoritative settlement (releases obligation AND attached permit).
 		notify.consumeNonNotifyTerminalObservation({ jobId: JOB_ID_10, sessionId: SESSION_ID, taskId: TASK_ID })
 		expect(notify.unconsumedTerminalCountForOwner(SESSION_ID, TASK_ID)).toBe(0)
+		lastOutcome = `settled;held=${notify.unconsumedTerminalCountForOwner(SESSION_ID, TASK_ID)}`
 		push("s7")
 		expect(attachedSeen).toBe(0)
 
@@ -299,6 +311,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C06 — observation capacity pressure and r
 			const r = notify.tryReserveObservationCapacity({ owner: OWNER, permitId: "p13" })
 			expect(r.kind).toBe("reserved")
 			if (r.kind === "reserved") expect(r.capacity).toEqual({ used: 2, total: CAPACITY_LIMIT })
+			lastOutcome = `${r.kind}:${r.kind === "reserved" ? `${r.capacity.used}/${r.capacity.total}` : "n/a"}`
 			expect(notify.attachReservationToJob({ permitId: "p13", jobId: JOB_ID_13, owner: OWNER }).kind).toBe("attached")
 			expect(
 				notify.recordNonNotifyTerminalObservation({
@@ -313,5 +326,18 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C06 — observation capacity pressure and r
 		expect(attachedSeen).toBe(1)
 
 		expect(rows.map(canonicalRow)).toEqual(model.map(canonicalRow))
+
+		// eslint-disable-next-line no-console
+		console.log(
+			`TOCA_C4_C06_RESULT ${JSON.stringify({
+				scenario: SCENARIO_PRESSURE,
+				model: model.map(canonicalRow),
+				prod: rows.map(canonicalRow),
+				outcomes,
+				evidenceClass: "REAL_PRODUCTION_SEAM",
+				modelSha256: hexOf(readFileSync(MODEL)),
+				bridgeSha256: hexOf(readFileSync(fileURLToPath(import.meta.url))),
+			})}`,
+		)
 	})
 })

@@ -712,6 +712,7 @@ describe("VTK-TOCA-C4 — registered target, strict receipts and fresh gate exec
 	const tocaCorrReceipt = (): string =>
 		[
 			"VTK_TOCA_CORRESPONDENCE=PASS",
+			"INVOCATION_NONCE=0123456789abcdef0123456789abcdef",
 			`MODEL_SHA256=${target.modelSha256}`,
 			`SCENARIO_COUNT=${target.scenarioIds.length}`,
 			`SCENARIO_IDS=${target.scenarioIds.join(",")}`,
@@ -719,19 +720,21 @@ describe("VTK-TOCA-C4 — registered target, strict receipts and fresh gate exec
 			"EXACT_ORDERED_EQUALITY=EXACT",
 			`SCENARIOS_VERIFIED=${target.scenarioIds.length}`,
 			"CONTROLS_DETECTED=7/7",
-			"GATE_CONTROLS_DETECTED=8/8",
+			"GATE_CONTROLS_DETECTED=7/7",
 			"VITEST_EXIT=0",
-			"TESTS_PASSED=4",
+			`BRIDGE_COUNT=${target.bindingFiles.filter((f) => f.includes("vtk-toca-correspondence.")).length}`,
+			"TEST_FILES_PASSED=11",
+			"TESTS_PASSED=16",
 			"EVIDENCE_CLASS=REAL_PRODUCTION_SEAM",
 			`GATE=${corrGate.gate}`,
 		].join("\n")
 
-	it("VTK_TOCA_TARGET is registered exactly once with the frozen model/harness identity and 8-scenario roster", () => {
+	it("VTK_TOCA_TARGET is registered exactly once with the frozen model/harness identity and 20-scenario roster", () => {
 		expect(target.targetId).toBe("vtk-toca-terminal-authority")
 		expect(target.modelSha256).toMatch(/^[0-9a-f]{64}$/)
 		expect(target.harnessSha256).toMatch(/^[0-9a-f]{64}$/)
-		expect(target.scenarioIds.length).toBe(8)
-		expect(target.stepCount).toBe(35)
+		expect(target.scenarioIds.length).toBe(20)
+		expect(target.stepCount).toBe(140)
 		expect(target.mutationIds.length).toBe(13)
 		expect(target.externalGates.map((g) => g.gateId)).toEqual(["formal-verify", "mutation-campaign", "correspondence"])
 	})

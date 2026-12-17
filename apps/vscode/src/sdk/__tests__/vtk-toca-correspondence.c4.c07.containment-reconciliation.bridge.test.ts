@@ -222,17 +222,20 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C07 — containment reconciliation", () => 
 			settlements,
 		})
 		const rows: ContainmentRow[] = []
+		const outcomes: Array<{ step: string; outcome: string }> = []
+		let lastOutcome = "init"
 		const push = (step: string): void => {
 			rows.push(row(step))
+			outcomes.push({ step, outcome: lastOutcome })
 		}
 
 		// s0 — Init(): no obligation, no disposition, no receipt.
+		lastOutcome = `disposition=${notify.terminalDispositionFor(JOB_ID)?.kind ?? "none"}`
 		push("s0")
 
 		// s1 — Admit(1) + RegisterObligation(10,5): owner-bound observation obligation.
-		expect(notify.recordNonNotifyTerminalObservation({ jobId: JOB_ID, sessionId: SESSION_ID, taskId: TASK_ID }).kind).toBe(
-			"recorded",
-		)
+		lastOutcome = `obligation=${notify.recordNonNotifyTerminalObservation({ jobId: JOB_ID, sessionId: SESSION_ID, taskId: TASK_ID }).kind}`
+		expect(notify.unconsumedTerminalCountForOwner(SESSION_ID, TASK_ID)).toBe(1)
 		push("s1")
 
 		// s2 — RecordReceipt(10) + ContainmentFail(10): the retained, job-specific
@@ -251,6 +254,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C07 — containment reconciliation", () => 
 		expect(disposition?.kind).toBe("containment_failed")
 		expect(disposition?.sessionId).toBe(SESSION_ID)
 		expect(disposition?.kind === "containment_failed" ? disposition.pgid : undefined).toBe(PGID)
+		lastOutcome = `disposition=${disposition?.kind}`
 		push("s2")
 
 		// s3 — Reconcile(10, 2, 5): FOREIGN owner session cannot release.
@@ -265,6 +269,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C07 — containment reconciliation", () => 
 			})
 			expect(r.kind).toBe("ignored")
 			expect(r.kind === "ignored" ? r.containmentResolution?.kind : undefined).toBe("owner_mismatch")
+			lastOutcome = `resolution=${r.kind === "ignored" ? r.containmentResolution?.kind : "n/a"}`
 		}
 		push("s3")
 
@@ -278,6 +283,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C07 — containment reconciliation", () => 
 				jobState: "exited",
 			})
 			expect(r.kind === "ignored" ? r.containmentResolution?.kind : undefined).toBe("insufficient_evidence")
+			lastOutcome = `resolution=${r.kind === "ignored" ? r.containmentResolution?.kind : "n/a"}`
 		}
 		push("s4")
 
@@ -292,6 +298,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C07 — containment reconciliation", () => 
 				pgid: PGID + 1,
 			})
 			expect(r.kind === "ignored" ? r.containmentResolution?.kind : undefined).toBe("stale_evidence")
+			lastOutcome = `resolution=${r.kind === "ignored" ? r.containmentResolution?.kind : "n/a"}`
 		}
 		push("s5")
 
@@ -301,6 +308,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C07 — containment reconciliation", () => 
 			const consumed = notify.consumeTerminalReceipt({ jobId: JOB_ID, sessionId: SESSION_ID, taskId: TASK_ID })
 			expect(consumed.kind).toBe("observation_unavailable")
 			expect(consumed.kind === "observation_unavailable" ? consumed.ownerSessionId : undefined).toBe(SESSION_ID)
+			lastOutcome = `consume=${consumed.kind}`
 		}
 		push("s6")
 
@@ -317,6 +325,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C07 — containment reconciliation", () => 
 			})
 			expect(r.kind === "ignored" ? r.containmentResolution?.kind : undefined).toBe("resolved")
 			expect(notify.terminalDispositionFor(JOB_ID)).toBeUndefined()
+			lastOutcome = `resolution=${r.kind === "ignored" ? r.containmentResolution?.kind : "n/a"}`
 		}
 		push("s7")
 
@@ -336,6 +345,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C07 — containment reconciliation", () => 
 			const consumed = notify.consumeTerminalReceipt({ jobId: JOB_ID, sessionId: SESSION_ID, taskId: TASK_ID })
 			expect(consumed.kind).toBe("resolved")
 			if (consumed.kind === "resolved") settlements += 1
+			lastOutcome = `consume=${consumed.kind}`
 		}
 		push("s8")
 
@@ -350,9 +360,23 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C07 — containment reconciliation", () => 
 				pgid: PGID,
 			})
 			expect(r.kind === "ignored" ? r.containmentResolution?.kind : undefined).toBe("no_matching_requirement")
+			lastOutcome = `resolution=${r.kind === "ignored" ? r.containmentResolution?.kind : "n/a"}`
 		}
 		push("s9")
 
 		expect(rows.map(canonicalRow)).toEqual(model.map(canonicalRow))
+
+		// eslint-disable-next-line no-console
+		console.log(
+			`TOCA_C4_C07_RESULT ${JSON.stringify({
+				scenario: SCENARIO_CONTAINMENT,
+				model: model.map(canonicalRow),
+				prod: rows.map(canonicalRow),
+				outcomes,
+				evidenceClass: "REAL_PRODUCTION_SEAM",
+				modelSha256: hexOf(readFileSync(MODEL)),
+				bridgeSha256: hexOf(readFileSync(fileURLToPath(import.meta.url))),
+			})}`,
+		)
 	})
 })

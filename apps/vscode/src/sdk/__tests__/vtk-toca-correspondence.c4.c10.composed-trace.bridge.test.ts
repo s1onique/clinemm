@@ -298,6 +298,8 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C10 — composed multi-obligation/generatio
 		let acc: Accounting = createExecutionStagnationAccounting()
 		let settlements = 0
 		const rows: ComposedRow[] = []
+		const outcomes: Array<{ step: string; outcome: string }> = []
+		let lastOutcome = "init"
 		const push = (step: string): void => {
 			const snap = notify.diagnosticObservationCapacitySnapshot()
 			rows.push({
@@ -312,6 +314,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C10 — composed multi-obligation/generatio
 				rec: acc.runInstructionsInjected,
 				sett: settlements,
 			})
+			outcomes.push({ step, outcome: lastOutcome })
 		}
 		const recordSettlement = (kind: string): void => {
 			if (kind === "resolved") settlements += 1
@@ -320,6 +323,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C10 — composed multi-obligation/generatio
 		// s0 — Init: nothing admitted, nothing held, capacity threshold = 3.
 		expect(notify.diagnosticObservationCapacitySnapshot().capacity.limit).toBe(CAPACITY_LIMIT)
 		expect(minter.epoch).toBe(0)
+		lastOutcome = `capacity_limit=${notify.diagnosticObservationCapacitySnapshot().capacity.limit};epoch=${minter.epoch}`
 		push("s0")
 
 		// s1 — Admit(1): admission fence advances, owner scope A, fresh run accounting.
@@ -327,6 +331,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C10 — composed multi-obligation/generatio
 		ownerToken = 1
 		activeOwner = OWNER_A
 		acc = createExecutionStagnationAccounting()
+		lastOutcome = `admit:epoch=${minter.epoch};owner=${ownerToken}`
 		push("s1")
 
 		// s2 — Reserve(1,10,true) + RegisterObligation(10,5): protected reservation +
@@ -335,6 +340,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C10 — composed multi-obligation/generatio
 			const r = notify.tryReserveObservationCapacity({ owner: OWNER_A, permitId: "p10" })
 			expect(r.kind).toBe("reserved")
 			if (r.kind === "reserved") expect(r.capacity).toEqual({ used: 1, total: CAPACITY_LIMIT })
+			lastOutcome = `reserve=${r.kind}:${r.kind === "reserved" ? `${r.capacity.used}/${r.capacity.total}` : "n/a"}`
 			expect(notify.attachReservationToJob({ permitId: "p10", jobId: JOB_10, owner: OWNER_A }).kind).toBe("attached")
 			expect(
 				notify.recordNonNotifyTerminalObservation({
@@ -352,6 +358,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C10 — composed multi-obligation/generatio
 			const r = notify.tryReserveObservationCapacity({ owner: OWNER_A, permitId: "p11" })
 			expect(r.kind).toBe("reserved")
 			if (r.kind === "reserved") expect(r.capacity).toEqual({ used: 2, total: CAPACITY_LIMIT })
+			lastOutcome = `reserve=${r.kind}:${r.kind === "reserved" ? `${r.capacity.used}/${r.capacity.total}` : "n/a"}`
 			expect(notify.attachReservationToJob({ permitId: "p11", jobId: JOB_11, owner: OWNER_A }).kind).toBe("attached")
 			expect(
 				notify.recordNonNotifyTerminalObservation({
@@ -388,12 +395,14 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C10 — composed multi-obligation/generatio
 			}).kind,
 		).toBe("ignored")
 		expect(notify.terminalDispositionFor(JOB_10)?.kind).toBe("containment_failed")
+		lastOutcome = `disposition=${notify.terminalDispositionFor(JOB_10)?.kind}`
 		push("s4")
 
 		// s5 — StagnationDetected(1) + RecoveryInstruction(1): REAL stagnation authority
 		// charges ONE run-scoped instruction (rec 0 -> 1).
 		acc = chargeOneRecoveryInstruction(acc)
 		expect(acc.runInstructionsInjected).toBe(1)
+		lastOutcome = `recovery_charge=${acc.runInstructionsInjected}`
 		push("s5")
 
 		// s6 — foreign + stale reconcile rejected; DUPLICATE RecordReceipt(11) is a no-op.
@@ -416,6 +425,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C10 — composed multi-obligation/generatio
 				pgid: 6,
 			})
 			expect(stale.kind === "ignored" ? stale.containmentResolution?.kind : undefined).toBe("stale_evidence")
+			lastOutcome = `reconcile=${foreign.kind === "ignored" ? foreign.containmentResolution?.kind : "n/a"}/${stale.kind === "ignored" ? stale.containmentResolution?.kind : "n/a"}`
 			recordTerminalReceiptFromLifecycle(notify, {
 				event: "command_job_terminal_committed",
 				jobId: JOB_11,
@@ -432,6 +442,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C10 — composed multi-obligation/generatio
 		ownerToken = 2
 		activeOwner = OWNER_B
 		acc = createExecutionStagnationAccounting()
+		lastOutcome = `admit:epoch=${minter.epoch};owner=${ownerToken}`
 		push("s7")
 
 		// s8 — third obligation under scope B: protected reservation (3/3, at threshold).
@@ -439,6 +450,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C10 — composed multi-obligation/generatio
 			const r = notify.tryReserveObservationCapacity({ owner: OWNER_B, permitId: "p12" })
 			expect(r.kind).toBe("reserved")
 			if (r.kind === "reserved") expect(r.capacity).toEqual({ used: 3, total: CAPACITY_LIMIT })
+			lastOutcome = `reserve=${r.kind}:${r.kind === "reserved" ? `${r.capacity.used}/${r.capacity.total}` : "n/a"}`
 			expect(notify.attachReservationToJob({ permitId: "p12", jobId: JOB_12, owner: OWNER_B }).kind).toBe("attached")
 			expect(
 				notify.recordNonNotifyTerminalObservation({
@@ -467,6 +479,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C10 — composed multi-obligation/generatio
 			})
 			expect(resolved.kind === "ignored" ? resolved.containmentResolution?.kind : undefined).toBe("resolved")
 			expect(notify.terminalDispositionFor(JOB_10)).toBeUndefined()
+			lastOutcome = `probe=${probe.kind};reconcile=${resolved.kind === "ignored" ? resolved.containmentResolution?.kind : "n/a"}`
 		}
 		push("s9")
 
@@ -486,6 +499,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C10 — composed multi-obligation/generatio
 			const consumed = notify.consumeTerminalReceipt({ jobId: JOB_10, sessionId: SESSION_A, taskId: TASK_A })
 			expect(consumed.kind).toBe("resolved")
 			recordSettlement(consumed.kind)
+			lastOutcome = `consume=${consumed.kind}`
 		}
 		push("s10")
 
@@ -502,6 +516,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C10 — composed multi-obligation/generatio
 			})
 			expect(foreignConsume.kind).toBe("owner_mismatch")
 			recordSettlement(foreignConsume.kind)
+			lastOutcome = `consume=${duplicate.kind}/${foreignConsume.kind}`
 		}
 		push("s11")
 
@@ -510,6 +525,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C10 — composed multi-obligation/generatio
 			const consumed = notify.consumeTerminalReceipt({ jobId: JOB_11, sessionId: SESSION_A, taskId: TASK_A })
 			expect(consumed.kind).toBe("resolved")
 			recordSettlement(consumed.kind)
+			lastOutcome = `consume=${consumed.kind}`
 		}
 		push("s12")
 
@@ -517,6 +533,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C10 — composed multi-obligation/generatio
 		// charge under scope B (rec 0 -> 1).
 		acc = chargeOneRecoveryInstruction(acc)
 		expect(acc.runInstructionsInjected).toBe(1)
+		lastOutcome = `recovery_charge=${acc.runInstructionsInjected}`
 		push("s13")
 
 		// s14 — Observe(2,12,12) + ReleaseAuthorized(2,12): final settlement under scope B.
@@ -534,10 +551,24 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C10 — composed multi-obligation/generatio
 			const consumed = notify.consumeTerminalReceipt({ jobId: JOB_12, sessionId: SESSION_B, taskId: TASK_B })
 			expect(consumed.kind).toBe("resolved")
 			recordSettlement(consumed.kind)
+			lastOutcome = `consume=${consumed.kind}`
 		}
 		push("s14")
 		expect(settlements).toBe(3)
 
 		expect(rows.map(canonicalRow)).toEqual(model.map(canonicalRow))
+
+		// eslint-disable-next-line no-console
+		console.log(
+			`TOCA_C4_C10_RESULT ${JSON.stringify({
+				scenario: SCENARIO_COMPOSED,
+				model: model.map(canonicalRow),
+				prod: rows.map(canonicalRow),
+				outcomes,
+				evidenceClass: "REAL_PRODUCTION_SEAM",
+				modelSha256: hexOf(readFileSync(MODEL)),
+				bridgeSha256: hexOf(readFileSync(fileURLToPath(import.meta.url))),
+			})}`,
+		)
 	})
 })

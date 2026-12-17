@@ -1,0 +1,17 @@
+(node:20598) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.toca-correspondence.ts:19:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+src/sdk/__tests__/vtk-toca-correspondence.c2.bridge.test.ts
+src/sdk/__tests__/vtk-toca-correspondence.c4.c01.generation-fence.bridge.test.ts
+src/sdk/__tests__/vtk-toca-correspondence.c4.c03.intervention-publication.bridge.test.ts
+src/sdk/__tests__/vtk-toca-correspondence.c4.c06.observation-pressure.bridge.test.ts
+src/sdk/__tests__/vtk-toca-correspondence.c4.c07.containment-reconciliation.bridge.test.ts
+src/sdk/__tests__/vtk-toca-correspondence.c4.c08.recovery-allowance.bridge.test.ts
+src/sdk/__tests__/vtk-toca-correspondence.c4.c09.commit-authorization.bridge.test.ts
+src/sdk/__tests__/vtk-toca-correspondence.c4.c09.elm-hold-reasons.bridge.test.ts
+src/sdk/__tests__/vtk-toca-correspondence.c4.c10.composed-trace.bridge.test.ts
+src/sdk/__tests__/vtk-toca-correspondence.c4.c11.canonical-ownership.bridge.test.ts
+src/sdk/__tests__/vtk-toca-correspondence.c4.c12.no-autonomous-restoration.bridge.test.ts

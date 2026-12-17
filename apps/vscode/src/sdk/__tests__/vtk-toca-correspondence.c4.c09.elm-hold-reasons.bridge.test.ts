@@ -365,8 +365,11 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C09 — actual Elm hold reasons paired witn
 		const model = runModelDriver()[1]!
 		const sessionId = SESSIONS[SCENARIO_NO_HOLD]!
 		const rows: HoldRow[] = []
+		const evidence: Array<{ step: string; evidence: string }> = []
 		const push = (step: string): void => {
-			rows.push(actualHoldRow(sessionId, step))
+			const r = actualHoldRow(sessionId, step)
+			rows.push(r)
+			evidence.push({ step, evidence: `decision=${r.decision};holds=${r.holds.join(",")}` })
 		}
 
 		await emitAuthorityRecord(sessionId, { stage: "task_started", sessionId, taskId: TASK_ID })
@@ -418,6 +421,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C09 — actual Elm hold reasons paired witn
 				scenario: SCENARIO_NO_HOLD,
 				model: model.rows.map(canonicalRow),
 				prod: rows.map(canonicalRow),
+				prodEvidence: evidence,
 				evidenceClass: "REAL_PRODUCTION_SEAM",
 				modelSha256: hexOf(readFileSync(MODEL)),
 				bridgeSha256: hexOf(readFileSync(fileURLToPath(import.meta.url))),

@@ -4063,6 +4063,12 @@ export function validateTocaGateReceipt(gate: TocaExternalGateSpec, target: Toca
 	}
 	if (gate.gateId === "correspondence") {
 		tocaRequireExact(map, gate.gateId, "MODEL_SHA256", target.modelSha256)
+		// Fresh invocation nonce must be present and well-formed (a stale or
+		// wrong child receipt is refused).
+		const nonce = map.get("INVOCATION_NONCE") ?? ""
+		if (!/^[0-9a-f]{32}$/.test(nonce)) {
+			throw new GateFailure("TOCA_EXTERNAL_GATE_RECEIPT", `receipt for '${gate.gateId}' carries no valid fresh INVOCATION_NONCE`)
+		}
 		const ids = (map.get("SCENARIO_IDS") ?? "").split(",")
 		if (ids.length !== target.scenarioIds.length || ids.some((id, i) => id !== target.scenarioIds[i])) {
 			throw new GateFailure("TOCA_CORRESPONDENCE_ROSTER", `SCENARIO_IDS roster does not equal the registered ${target.scenarioIds.length}-scenario roster`)

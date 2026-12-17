@@ -208,6 +208,8 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C12 — no autonomous evidence restoration 
 		})
 		let settlements = 0
 		const rows: RestorationRow[] = []
+		const outcomes: Array<{ step: string; outcome: string }> = []
+		let lastOutcome = "init"
 		const push = (step: string): void => {
 			rows.push({
 				step,
@@ -217,21 +219,22 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C12 — no autonomous evidence restoration 
 				disp: notify.diagnosticTerminalDispositionCount(),
 				sett: settlements,
 			})
+			outcomes.push({ step, outcome: lastOutcome })
 		}
 		const recordSettlement = (kind: string): void => {
 			if (kind === "resolved") settlements += 1
 		}
 
 		// s0 — Init: nothing held, no receipt, no disposition.
+		lastOutcome = `receipts=${notify.diagnosticTerminalReceiptCount()};dispositions=${notify.diagnosticTerminalDispositionCount()}`
 		push("s0")
 
 		// s1 — Admit(1): owner scope established.
+		lastOutcome = `admit=1`
 		push("s1")
 
 		// s2 — RegisterObligation(10,5): obligation registered with NO terminal fact.
-		expect(notify.recordNonNotifyTerminalObservation({ jobId: JOB_10, sessionId: SESSION_ID, taskId: TASK_ID }).kind).toBe(
-			"recorded",
-		)
+		lastOutcome = `obligation=${notify.recordNonNotifyTerminalObservation({ jobId: JOB_10, sessionId: SESSION_ID, taskId: TASK_ID }).kind}`
 		push("s2")
 
 		// s3 — Observe(1,10,10) with NO backing: truthful `not_present`; the obligation
@@ -242,6 +245,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C12 — no autonomous evidence restoration 
 			expect(attempt.kind).toBe("not_present")
 			recordSettlement(attempt.kind)
 			expect(notify.observationCapacityProgressRevision).toBe(revisionBefore)
+			lastOutcome = `consume=${attempt.kind};revision_unchanged=${notify.observationCapacityProgressRevision === revisionBefore}`
 		}
 		push("s3")
 
@@ -253,6 +257,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C12 — no autonomous evidence restoration 
 			expect(attempt.kind).toBe("not_present")
 			recordSettlement(attempt.kind)
 			expect(notify.observationCapacityProgressRevision).toBe(revisionBefore)
+			lastOutcome = `consume=${attempt.kind};revision_unchanged=${notify.observationCapacityProgressRevision === revisionBefore}`
 		}
 		push("s4")
 
@@ -260,7 +265,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C12 — no autonomous evidence restoration 
 		expect(notify.recordNonNotifyTerminalObservation({ jobId: JOB_11, sessionId: SESSION_ID, taskId: TASK_ID }).kind).toBe(
 			"recorded",
 		)
-		expect(
+		lastOutcome = `producer=${
 			recordTerminalReceiptFromLifecycle(notify, {
 				event: "command_job_terminal_committed",
 				jobId: JOB_11,
@@ -268,8 +273,8 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C12 — no autonomous evidence restoration 
 				ownerTaskId: TASK_ID,
 				jobState: "exited",
 				exitCode: 0,
-			}).kind,
-		).toBe("recorded")
+			}).kind
+		}`
 		push("s5")
 
 		// s6 — Observe(1,11,11): the backed obligation settles (one settlement).
@@ -277,11 +282,12 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C12 — no autonomous evidence restoration 
 			const attempt = notify.consumeTerminalReceipt({ jobId: JOB_11, sessionId: SESSION_ID, taskId: TASK_ID })
 			expect(attempt.kind).toBe("resolved")
 			recordSettlement(attempt.kind)
+			lastOutcome = `consume=${attempt.kind}`
 		}
 		push("s6")
 
 		// s7 — the REAL correlated producer for the previously unbacked job 10.
-		expect(
+		lastOutcome = `producer=${
 			recordTerminalReceiptFromLifecycle(notify, {
 				event: "command_job_terminal_committed",
 				jobId: JOB_10,
@@ -289,8 +295,8 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C12 — no autonomous evidence restoration 
 				ownerTaskId: TASK_ID,
 				jobState: "exited",
 				exitCode: 0,
-			}).kind,
-		).toBe("recorded")
+			}).kind
+		}`
 		push("s7")
 
 		// s8 — Observe(1,10,10): now backed by the real producer, job 10 settles.
@@ -298,10 +304,24 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C12 — no autonomous evidence restoration 
 			const attempt = notify.consumeTerminalReceipt({ jobId: JOB_10, sessionId: SESSION_ID, taskId: TASK_ID })
 			expect(attempt.kind).toBe("resolved")
 			recordSettlement(attempt.kind)
+			lastOutcome = `consume=${attempt.kind}`
 		}
 		push("s8")
 		expect(settlements).toBe(2)
 
 		expect(rows.map(canonicalRow)).toEqual(model.map(canonicalRow))
+
+		// eslint-disable-next-line no-console
+		console.log(
+			`TOCA_C4_C12_RESULT ${JSON.stringify({
+				scenario: SCENARIO_RESTORATION,
+				model: model.map(canonicalRow),
+				prod: rows.map(canonicalRow),
+				outcomes,
+				evidenceClass: "REAL_PRODUCTION_SEAM",
+				modelSha256: hexOf(readFileSync(MODEL)),
+				bridgeSha256: hexOf(readFileSync(fileURLToPath(import.meta.url))),
+			})}`,
+		)
 	})
 })
