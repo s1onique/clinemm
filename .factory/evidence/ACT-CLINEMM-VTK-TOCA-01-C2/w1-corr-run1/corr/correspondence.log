@@ -1,0 +1,33 @@
+GATE=tools/formal-verification/verification/vtk_toca.correspondence.ts
+BRIDGE=src/sdk/__tests__/vtk-toca-correspondence.c2.bridge.test.ts
+EVIDENCE_DIR=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/evidence/ACT-CLINEMM-VTK-TOCA-01-C2/w1-corr-run1/corr
+MODEL_SHA256=fab72cc5eeb1a21fac1c310cc5d62ed06370f54867cedf1597bce9787896cc1f
+[VITEST exit=0 signal=null error=null]
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+stdout | src/sdk/__tests__/vtk-toca-correspondence.c2.bridge.test.ts > ACT-CLINEMM-VTK-TOCA-01-C2 W0 — paired actual-production/model trace (receipt discharge) > same ordered trace produces identical canonical semantic rows (model vs production seam)
+TOCA_C2_BRIDGE_MODEL ["s0|held=|settlements=0","s1|held=10|settlements=0","s2|held=10|settlements=0","s3|held=|settlements=1"]
+TOCA_C2_BRIDGE_PROD ["s0|held=|settlements=0","s1|held=10|settlements=0","s2|held=10|settlements=0","s3|held=|settlements=1"]
+TOCA_C2_BRIDGE_RESULT {"resultClass":[{"step":"s3","resultClass":"evicted_receipt"}],"deferredSettlementReturn":0}
+
+ ✓ src/sdk/__tests__/vtk-toca-correspondence.c2.bridge.test.ts (1 test) 2129ms
+     ✓ same ordered trace produces identical canonical semantic rows (model vs production seam)  2128ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  19:39:31
+   Duration  6.40s (transform 2.97s, setup 4.01s, import 161ms, tests 2.13s, environment 0ms)
+
+(node:99743) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+(node:99780) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+TESTS_PASSED=1 TESTS_TOTAL=1
+MODEL_ROWS=["s0|held=|settlements=0","s1|held=10|settlements=0","s2|held=10|settlements=0","s3|held=|settlements=1"]
+PROD_ROWS=["s0|held=|settlements=0","s1|held=10|settlements=0","s2|held=10|settlements=0","s3|held=|settlements=1"]
+EXACT_ORDERED_EQUALITY=EXACT

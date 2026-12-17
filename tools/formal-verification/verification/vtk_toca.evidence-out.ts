@@ -10,6 +10,9 @@ import { dirname, isAbsolute, join, relative, resolve } from "node:path"
 
 export const TOCA_FROZEN_PREDECESSOR_DIRS: readonly string[] = [
 	".factory/evidence/ACT-CLINEMM-VTK-TOCA-01",
+	// ACT-CLINEMM-VTK-TOCA-01-C2: the C1 predecessor evidence root is frozen
+	// byte-for-byte too (its receipts/evidence are historical authority only).
+	".factory/evidence/ACT-CLINEMM-VTK-TOCA-01-C1",
 ]
 
 export class TocaDestinationError extends Error {
