@@ -102,7 +102,6 @@ import {
 } from "../../session/services/tool-result-cache";
 import { ConversationStore } from "../../session/stores/conversation-store";
 import {
-	agentMessagesToMessages,
 	agentMessagesToMessagesWithMetadata,
 	attachAcquisitionsToAgentMessages,
 	messagesToAgentMessages,
