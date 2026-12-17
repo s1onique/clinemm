@@ -8,7 +8,11 @@
  *     -> createVscodeExtraTools(...)  (the REAL production builder)
  *     -> run_commands tool (join mode wired by the builder)
  *     -> REAL CommandJobManager (controlled supervisor + controlled soft budget)
- *     -> REAL BackgroundNotifyCoordinator (terminal-fact consumption + wake transport)
+ *     -> REAL BackgroundNotifyCoordinator with the PRODUCTION-SELECTED terminal-fact
+ *        consumption authority (NO `consumeTerminalAuthority` override: the default
+ *        compiled Elm `background-notify-authority` kernel reached through
+ *        `defaultElmAuthority`) and the PRODUCTION continuation consumer
+ *        (`buildSdkControllerEnqueueTerminalWake` -> active session `sdkHost.send`)
  *     -> REAL AgentRuntime + scripted model transport (each stream() = one dispatch)
  *
  * Two independent managed jobs are admitted through the SAME production tool:
@@ -32,13 +36,15 @@ import type { SupervisableShellProcess } from "@cline/core"
 import type { AgentModel, AgentModelEvent, AgentModelRequest, AgentTool } from "@cline/shared"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { BackgroundNotifyCoordinator, legacyConsumeTerminalPolicy } from "../background-notify-coordinator"
+import { BackgroundNotifyCoordinator, type NotifyDecisionRecord } from "../background-notify-coordinator"
+import type { ActiveSession } from "../cline-session-factory"
 import { CommandJobManager } from "../command-job-manager"
 import {
 	applyDogfoodFeatureActivationProfile,
 	resetDogfoodFeatureActivationProfile,
 	resolveStructuredCommandJoinMode,
 } from "../dogfood-feature-activation"
+import { buildSdkControllerEnqueueTerminalWake } from "../SdkController"
 import { createVscodeExtraTools } from "../vscode-runtime-builder"
 
 vi.mock("@/shared/services/Logger", () => ({
@@ -196,6 +202,21 @@ function jobIdOf(raw: string): string | undefined {
 	return match?.[1]
 }
 
+/**
+ * The coordinator's terminal-fact CONSUME decision vocabulary
+ * (`ConsumeTerminalDecision["kind"]`). A record in this class is emitted by
+ * `consumeTerminal` for an authority decision; wake-dispatch records
+ * (`WakeDispatchDecision`) are excluded so the counters below measure
+ * consumption-authority decisions only.
+ */
+const CONSUME_DECISION_KINDS: ReadonlySet<string> = new Set([
+	"drained",
+	"held",
+	"no_marker",
+	"owner_mismatch",
+	"containment_no_wake",
+])
+
 interface ComposedArm {
 	manager: CommandJobManager
 	coordinator: BackgroundNotifyCoordinator
@@ -203,10 +224,29 @@ interface ComposedArm {
 	scripted: ScriptedModel
 	spawned: FakeHandle[]
 	runObservations: string[]
-	/** Real terminal-fact consumption events fed to the consumption authority. */
-	consumptionAuthorityEvents: Array<{ jobId: string; terminalState: string }>
-	/** Real wake events handed to the host wake transport. */
-	wakeTransportEvents: Array<{ jobId: string | undefined; serialized: string }>
+	/**
+	 * REAL terminal-fact consumption decisions from the PRODUCTION-SELECTED
+	 * consumption authority. The coordinator's `consumeTerminalAuthority`
+	 * option is NOT overridden, so the authority that runs is the production
+	 * default — the compiled Elm `background-notify-authority` kernel reached
+	 * through `defaultElmAuthority` (`invokeElmForConsumeDecision`). These
+	 * records are read from the coordinator's own `recordNotifyDecision`
+	 * audit sink (the same sink production wires).
+	 */
+	consumptionAuthorityEvents: Array<{ jobId: string; decision: string; reason: string | undefined }>
+	/**
+	 * REAL wakes accepted by the PRODUCTION continuation consumer
+	 * (`buildSdkControllerEnqueueTerminalWake`): the wake the production
+	 * closure hands to the active session's `sdkHost.send({ delivery:
+	 * "queue" })` transport. The transport double stands at the session-host
+	 * boundary and only RECORDS the input; it decides nothing about the wake.
+	 */
+	wakeTransportEvents: Array<{
+		sessionId: string
+		prompt: string
+		jobId: string | undefined
+		delivery: string | undefined
+	}>
 	runPromise: Promise<unknown>
 }
 
@@ -239,21 +279,52 @@ async function makeComposedArm(steps: Array<() => AgentModelEvent[]>): Promise<C
 
 	const consumptionAuthorityEvents: ComposedArm["consumptionAuthorityEvents"] = []
 	const wakeTransportEvents: ComposedArm["wakeTransportEvents"] = []
+
+	// THE PRODUCTION CONTINUATION CONSUMER. `enqueueTerminalWake` is the exact
+	// factory the production `SdkController` constructor calls: it resolves the
+	// active session and forwards the wake to the session host's queued-prompt
+	// transport (`sdkHost.send({ delivery: "queue", jobId })`), returning the
+	// ack the coordinator's wake-authority tracker consumes. The `sdkHost`
+	// double stands at the session-host boundary and only RECORDS the transport
+	// input — the closure itself produces the delivery verdict from the send's
+	// settlement, and a `sessionId` mismatch would return `session_gone`
+	// instead (the production ownership contract).
+	const activeSession = {
+		sessionId: OWNER.sessionId,
+		sdkHost: {
+			send: async (input: { sessionId: string; prompt: string; delivery?: string; jobId?: string }): Promise<undefined> => {
+				wakeTransportEvents.push({
+					sessionId: input.sessionId,
+					prompt: input.prompt,
+					jobId: input.jobId,
+					delivery: input.delivery,
+				})
+				return undefined
+			},
+		},
+	} as unknown as ActiveSession
+
 	const coordinator = new BackgroundNotifyCoordinator({
 		resolveActiveOwner: () => OWNER,
-		enqueueTerminalWake: async (input: unknown) => {
-			const serialized = JSON.stringify(input)
-			let jobId = (input as { jobId?: string }).jobId
-			if (jobId === undefined) {
-				jobId = serialized.match(/cmd_[A-Za-z0-9_]+/)?.[0]
-			}
-			wakeTransportEvents.push({ jobId, serialized })
-			return { kind: "delivered" as const }
-		},
+		enqueueTerminalWake: buildSdkControllerEnqueueTerminalWake({
+			getActiveSession: () => activeSession,
+			logger: { warn: () => {} },
+		}),
 		now: () => Date.now(),
-		consumeTerminalAuthority: async (facts) => {
-			consumptionAuthorityEvents.push({ jobId: facts.jobId, terminalState: String(facts.terminalState) })
-			return legacyConsumeTerminalPolicy(facts)
+		// NO `consumeTerminalAuthority` override: the PRODUCTION-SELECTED
+		// consumption authority — the compiled Elm `background-notify-authority`
+		// kernel reached through `defaultElmAuthority`
+		// (`invokeElmForConsumeDecision`) — decides every terminal fact. The
+		// `recordNotifyDecision` sink is the production audit seam; it only
+		// observes what that authority decided.
+		recordNotifyDecision: (record: NotifyDecisionRecord) => {
+			if (CONSUME_DECISION_KINDS.has(record.decision)) {
+				consumptionAuthorityEvents.push({
+					jobId: record.jobId,
+					decision: record.decision,
+					reason: record.reason,
+				})
+			}
 		},
 	})
 	COORDINATORS.push(coordinator)
