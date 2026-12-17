@@ -1,0 +1,23 @@
+(node:92908) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:92930) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | src/sdk/__tests__/vtk-toca-correspondence.c2.bridge.test.ts > ACT-CLINEMM-VTK-TOCA-01-C2 W0 — paired actual-production/model trace (receipt discharge) > same ordered trace produces identical canonical semantic rows (model vs production seam)
+TOCA_C2_BRIDGE_MODEL ["s0|held=|settlements=0","s1|held=10|settlements=0","s2|held=10|settlements=0","s3|held=|settlements=1"]
+TOCA_C2_BRIDGE_PROD ["s0|held=|settlements=0","s1|held=10|settlements=0","s2|held=10|settlements=0","s3|held=|settlements=1"]
+TOCA_C2_BRIDGE_RESULT {"resultClass":[{"step":"s3","resultClass":"evicted_receipt"}],"deferredSettlementReturn":0}
+
+ ✓ src/sdk/__tests__/vtk-toca-correspondence.c2.bridge.test.ts (1 test) 1949ms
+     ✓ same ordered trace produces identical canonical semantic rows (model vs production seam)  1948ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  19:38:13
+   Duration  5.45s (transform 2.36s, setup 3.27s, import 162ms, tests 1.95s, environment 0ms)
+

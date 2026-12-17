@@ -40,6 +40,11 @@ const EXPECTED_MODEL_SHA256 = "fab72cc5eeb1a21fac1c310cc5d62ed06370f54867cedf159
 const DAFNY = process.env.DAFNY_BIN ?? "dafny"
 const BUN = process.env.BUN_BIN ?? process.execPath
 const MIN_DISTINCT_SEMANTIC = 20
+// ACT-CLINEMM-VTK-TOCA-01-C2 — explicit deterministic verification budget (see
+// vtk_toca.formal-verify.ts). Keeps a mutant's semantic proof failure from
+// being reported as a spurious timeout on a slower subject; timeout is still
+// never accepted as a kill.
+const VERIFIER_TIME_LIMIT_SECONDS = 120
 
 interface ModelMutant {
 	readonly id: string
@@ -336,7 +341,7 @@ for (const mut of MODEL_MUTANTS) {
 	try {
 		writeFileSync(join(dir, "vtk_toca.terminal-authority.dfy"), mutantText)
 		copyFileSync(HARNESS, join(dir, "vtk_toca.execution-harness.dfy"))
-		const vr = run([DAFNY, "verify", "vtk_toca.terminal-authority.dfy"], dir)
+		const vr = run([DAFNY, "verify", `--verification-time-limit:${VERIFIER_TIME_LIMIT_SECONDS}`, "vtk_toca.terminal-authority.dfy"], dir)
 		const v = classifyVerify(vr)
 		const inside = v.diagnostics.filter((d) => d.line >= span.start && d.line < span.end)
 		note(

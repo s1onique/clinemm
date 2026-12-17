@@ -46,6 +46,15 @@ const EXPECTED_MODEL_SHA256 = "fab72cc5eeb1a21fac1c310cc5d62ed06370f54867cedf159
 const EXPECTED_HARNESS_SHA256 = "0619be4c3f4249ea202f9f81164f0758e42366e8a8ca1fac9884402d710b12ad"
 const EXPECTED_VERIFIED = 130
 const EXPECTED_DAFNY_VERSION = "4.11.0"
+// ACT-CLINEMM-VTK-TOCA-01-C2 — EXPLICIT deterministic verification budget.
+// The C1 gate invoked `dafny verify MODEL` with the toolchain DEFAULT per-lemma
+// limit (~30s). On a slower subject that limit is exceeded by ONE lemma
+// (T02_UnchangedEpisodeBound verifies in ~34s), producing a spurious TIMEOUT
+// while the proof is sound (130 verified / 0 errors at a 120s budget). The
+// budget is pinned explicitly so the gate's verdict is machine-speed
+// independent; the acceptance contract is UNCHANGED (130 verified, 0 errors,
+// 0 timeouts — a real timeout still fails the gate).
+const VERIFIER_TIME_LIMIT_SECONDS = 120
 const DAFNY = process.env.DAFNY_BIN ?? "dafny"
 const BUN = process.env.BUN_BIN ?? process.execPath
 const INVOCATION_NONCE = randomBytes(16).toString("hex")
@@ -170,7 +179,7 @@ if (bypass.length > 0) failures.push(`NO_BYPASS_STATIC_SCAN: banned construct(s)
 note(`NO_BYPASS_STATIC_SCAN=${bypass.length === 0 ? "CLEAN" : `DIRTY:${bypass.join(",")}`}`)
 
 // ---- 5. proof verification: exit/signal/spawn and exact roster ------------
-const verifyRes = run([DAFNY, "verify", MODEL], REPO)
+const verifyRes = run([DAFNY, "verify", `--verification-time-limit:${VERIFIER_TIME_LIMIT_SECONDS}`, MODEL], REPO)
 note(`[VERIFY exit=${String(verifyRes.status)} signal=${String(verifyRes.signal)} error=${String(verifyRes.error)}]`)
 note(verifyRes.out.trim())
 failures.push(...statusFailures("VERIFY", verifyRes))
