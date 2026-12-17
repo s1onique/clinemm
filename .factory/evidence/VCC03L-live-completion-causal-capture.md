@@ -191,10 +191,10 @@ ACT_ID=ACT-CLINEMM-VCC-03L-LIVE-COMPLETION-CAUSAL-CAPTURE-01
 TERMINAL_DISPOSITION=D2 VCC03L_CAPTURE_SOURCE_QUALIFIED_OPERATOR_PENDING
 ENTRY_HEAD=60cfe14bd6274462df619c50d87e9fd2f14a17c9
 ENTRY_TREE=5295a994c8ea805478930d648ace7b3473fcb823
-SUBJECT_HEAD=SEE_COMMIT_BINDING_BELOW
-SUBJECT_TREE=SEE_COMMIT_BINDING_BELOW
-FINAL_HEAD=SEE_COMMIT_BINDING_BELOW
-FINAL_TREE=SEE_COMMIT_BINDING_BELOW
+SUBJECT_HEAD=bfa26bcd1c7b2ece6818dd4754f434f06c49687a
+SUBJECT_TREE=380e5c0ffd13a78d866f1bde71dcd3cc9585b1d8
+FINAL_HEAD=the commit carrying this bound record; reported in the ACT terminal account
+FINAL_TREE=the tree of the commit carrying this bound record; reported in the ACT terminal account
 PROTECTED_STASHES_CONSERVED=YES (cb839fdfc7e47df720c924c98b9ec6a744b0226d, 7e501263a5a52a1793458e4d273ab29f9622461d)
 PRODUCTION_SEMANTIC_DELTA=ZERO
 DIAGNOSTIC_SOURCE_DELTA=NONE
@@ -222,9 +222,9 @@ FIRST_FAILED_OR_UNAVAILABLE_TRANSITION=none established (S06 ordinary recovery)
 RED / NECESSITY=NONE / NOT ESTABLISHED
 DIAGNOSTIC_ACTIVATION=dogfood runtime profile (CLINEMM_RUNTIME_PROFILE=dogfood) via extension.ts:643; no new env var
 REMOVAL_TRIGGER=first of causal isolation / capture insufficient / successor evidence supersedes; disable immediately after session
-DOGFOOD_SOURCE_HEAD=SEE_COMMIT_BINDING_BELOW
-DOGFOOD_SOURCE_TREE=SEE_COMMIT_BINDING_BELOW
-DOGFOOD_VERSION=SEE_COMMIT_BINDING_BELOW
+DOGFOOD_SOURCE_HEAD=bfa26bcd1c7b2ece6818dd4754f434f06c49687a
+DOGFOOD_SOURCE_TREE=380e5c0ffd13a78d866f1bde71dcd3cc9585b1d8
+DOGFOOD_VERSION=4.1.26
 VSIX_PATH / BYTES / SHA256 / BUILD_RECEIPT=<operator-supplied; unbound>
 INSTALLED_VERSION / BUNDLE_IDENTITY / RUNTIME_INSTANCE=<operator-supplied; unbound>
 LIVE_ARCHIVE_PATH / SHA256 / EVIDENCE_CLASS=<not acquired in this ACT; operator-owned>
@@ -240,8 +240,8 @@ OPERATOR_ACTION=build dogfood VSIX from the committed subject, install/reload, r
 
 ### Commit binding
 
-- Subject commit (test + evidence): `<<SUBJECT_HEAD>>` / tree `<<SUBJECT_TREE>>`
-- Final commit (binding record): `<<FINAL_HEAD>>` / tree `<<FINAL_TREE>>`
+- Subject commit (S06 witness + evidence record): `bfa26bcd1c7b2ece6818dd4754f434f06c49687a` / tree `380e5c0ffd13a78d866f1bde71dcd3cc9585b1d8`
+- Final commit (this binding record): the commit that carries this line; exact HEAD/TREE reported in the ACT terminal account.
 
 
 
