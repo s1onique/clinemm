@@ -4079,12 +4079,28 @@ export class BackgroundNotifyCoordinator {
 	 * A fact that backs a LIVE obligation is never reclaimed
 	 * (`ownsOutstandingObligation`), so the incumbent HTEC-01 conservation rule —
 	 * an admitted obligation's backing is never evicted — is preserved exactly.
+	 *
+	 * ACT-CLINEMM-VCC-03 (W2) — DISCOVERABILITY MUST NOT DEPEND ON THE BOUNDED
+	 * DUPLICATE HISTORY. This scan used to iterate ONLY
+	 * `retainedUnbackedFactJobIds`, which is FIFO-bounded at
+	 * `2 * MAX_TERMINAL_RECEIPTS` by `rememberRetainedFact`. That set is a
+	 * DUPLICATE-SUPPRESSION memory; reusing it as the reclamation index made a
+	 * slot's reclaimability a finite-horizon property of that memory. Once an
+	 * identity's index entry aged out while its receipt still occupied a primary
+	 * slot, the slot held NO obligation yet could not yield to admitted work, so
+	 * a legitimate receipt degraded to the `capacity_drop` disposition (C08).
+	 *
+	 * The live receipts themselves are the authoritative resource set, and
+	 * `ownsOutstandingObligation` is the single ownership predicate that
+	 * settlement and barrier membership already share. Scanning the STORE
+	 * therefore makes every live reclaimable receipt discoverable regardless of
+	 * how far the duplicate history has rotated, and the incumbent conservation
+	 * rule is preserved because an owned obligation is still never touched.
 	 */
 	private reclaimRetainedUnbackedFact(): boolean {
 		if (this.disposed) return false
-		for (const jobId of this.retainedUnbackedFactJobIds) {
-			const receipt = this.terminalReceipts.get(jobId)
-			if (!receipt) continue
+		// Insertion order == age order, so the oldest reclaimable fact goes first.
+		for (const [jobId, receipt] of this.terminalReceipts) {
 			if (this.ownsOutstandingObligation(jobId, receipt.sessionId, receipt.taskId)) continue
 			this.terminalReceipts.delete(jobId)
 			this.retainedUnbackedFactJobIds.delete(jobId)
