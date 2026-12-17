@@ -1,0 +1,60 @@
+(node:68835) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.c5c3c1.ts:18:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /private/tmp/clinemm-c5-c13-ablation/apps/vscode
+
+(node:68852) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts (2 tests | 2 failed) 87ms
+     × C01-C07: same-run composed witness — commit delivers the handoff, discharges J and admits exactly one completion 50ms
+     × incident-shaped continuation: hold -> delivered continuation -> status commit -> settlement -> one completion 37ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (R01-C) > C01-C07: same-run composed witness — commit delivers the handoff, discharges J and admits exactly one completion
+AssertionError: expected undefined to be [Function configuredHook] // Object.is equality
+
+- Expected:
+[Function configuredHook]
+
++ Received:
+undefined
+
+ ❯ src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts:612:30
+    610|   expect(f.seam.agentConfig).toBeDefined()
+    611|   expect(f.seam.hostHook).toBeDefined()
+    612|   expect(f.seam.runtimeHook).toBe(f.seam.hostHook)
+       |                              ^
+    613|
+    614|   // One real provider turn with one tool call + one closing dispatch.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (R01-C) > incident-shaped continuation: hold -> delivered continuation -> status commit -> settlement -> one completion
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts:723:28
+    721|   await drainContinuationTrigger()
+    722|   const delivered = f.continuationSends.filter((send) => send.delivery…
+    723|   expect(delivered.length).toBe(1)
+       |                            ^
+    724|   expect(delivered[0]?.prompt).toContain(started.jobId)
+    725|   expect(f.completionCommits()).toBe(0)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  21:55:36
+   Duration  4.15s (transform 2.78s, setup 0ms, import 3.96s, tests 87ms, environment 0ms)
+

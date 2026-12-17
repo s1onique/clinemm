@@ -1,0 +1,41 @@
+(node:70402) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.c5c3c1.ts:18:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /private/tmp/clinemm-c5-c13-ablation/apps/vscode
+
+(node:70423) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts (2 tests | 1 failed) 333ms
+     ✓ C01-C07: same-run composed witness — commit delivers the handoff, discharges J and admits exactly one completion 254ms
+     × incident-shaped continuation: hold -> delivered continuation -> status commit -> settlement -> one completion 79ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts > ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (R01-C) > incident-shaped continuation: hold -> delivered continuation -> status commit -> settlement -> one completion
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/sdk/__tests__/committed-handoff-c5c3-c1.composed.witness.test.ts:723:28
+    721|   await drainContinuationTrigger()
+    722|   const delivered = f.continuationSends.filter((send) => send.delivery…
+    723|   expect(delivered.length).toBe(1)
+       |                            ^
+    724|   expect(delivered[0]?.prompt).toContain(started.jobId)
+    725|   expect(f.completionCommits()).toBe(0)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  21:55:53
+   Duration  4.73s (transform 3.14s, setup 0ms, import 4.29s, tests 333ms, environment 0ms)
+

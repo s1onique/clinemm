@@ -1,0 +1,80 @@
+{
+	// ACT-CLINEMM-VTK-TOCA-01-C5 / C14 — EXPLICIT INCLUDING-CONFIG TYPECHECK.
+	//
+	// The base `apps/vscode/tsconfig.json` excludes the D08 probe and the three
+	// bridge files that import the REAL `PendingPromptsController` through the
+	// deep-relative SDK path (C01/C03/C09_COMMIT) because that source tree lives
+	// outside the base project's rootDir (TS6059). This isolated project covers
+	// D08 + ALL 11 TOCA correspondence bridges so every ACT-owned source is
+	// actually part of a TypeScript program. It mirrors the base aliasing and
+	// the incumbent `tsconfig.c5c3c1.json` rootDir/alias shape; NO skipLibCheck
+	// change and NO `any` widening are introduced here.
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"noEmit": true,
+		"rootDir": "../..",
+		"baseUrl": ".",
+		"paths": {
+			"@/*": [
+				"./src/*"
+			],
+			"@api/*": [
+				"./src/core/api/*"
+			],
+			"@core/*": [
+				"./src/core/*"
+			],
+			"@generated/*": [
+				"./src/generated/*"
+			],
+			"@hosts/*": [
+				"./src/hosts/*"
+			],
+			"@integrations/*": [
+				"./src/integrations/*"
+			],
+			"@packages/*": [
+				"./src/packages/*"
+			],
+			"@services/*": [
+				"./src/services/*"
+			],
+			"@shared/*": [
+				"./src/shared/*"
+			],
+			"@utils/*": [
+				"./src/utils/*"
+			],
+			"@cline-internal/core/runtime/host/local-runtime-host": [
+				"../../sdk/packages/core/src/runtime/host/local-runtime-host"
+			],
+			"@cline-internal/core/runtime/host/runtime-host": [
+				"../../sdk/packages/core/src/runtime/host/runtime-host"
+			],
+			"@cline-internal/core/runtime/config/agent-runtime-config-builder": [
+				"../../sdk/packages/core/src/runtime/config/agent-runtime-config-builder"
+			],
+			"@cline/shared": [
+				"../../sdk/packages/shared/src/index.ts"
+			],
+			"@cline/shared/*": [
+				"../../sdk/packages/shared/src/*"
+			]
+		}
+	},
+	"include": [
+		"src/sdk/__tests__/terminal-recovery-authority-c5c1.d08.probe.test.ts",
+		"src/sdk/__tests__/vtk-toca-correspondence.c2.bridge.test.ts",
+		"src/sdk/__tests__/vtk-toca-correspondence.c4.c01.generation-fence.bridge.test.ts",
+		"src/sdk/__tests__/vtk-toca-correspondence.c4.c03.intervention-publication.bridge.test.ts",
+		"src/sdk/__tests__/vtk-toca-correspondence.c4.c06.observation-pressure.bridge.test.ts",
+		"src/sdk/__tests__/vtk-toca-correspondence.c4.c07.containment-reconciliation.bridge.test.ts",
+		"src/sdk/__tests__/vtk-toca-correspondence.c4.c08.recovery-allowance.bridge.test.ts",
+		"src/sdk/__tests__/vtk-toca-correspondence.c4.c09.commit-authorization.bridge.test.ts",
+		"src/sdk/__tests__/vtk-toca-correspondence.c4.c09.elm-hold-reasons.bridge.test.ts",
+		"src/sdk/__tests__/vtk-toca-correspondence.c4.c10.composed-trace.bridge.test.ts",
+		"src/sdk/__tests__/vtk-toca-correspondence.c4.c11.canonical-ownership.bridge.test.ts",
+		"src/sdk/__tests__/vtk-toca-correspondence.c4.c12.no-autonomous-restoration.bridge.test.ts"
+	],
+	"exclude": []
+}

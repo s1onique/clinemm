@@ -1,0 +1,14 @@
+VTK-TOCA target qualification  mode=qualify  target=vtk-toca-terminal-authority
+  run dir: /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/evidence/ACT-CLINEMM-VTK-TOCA-01-C5/w4-canonical/run
+  PASS  [TOCA_MODEL_IDENTITY] sha256=fab72cc5eeb1a21fac1c310cc5d62ed06370f54867cedf1597bce9787896cc1f
+  PASS  [TOCA_HARNESS_IDENTITY] sha256=0619be4c3f4249ea202f9f81164f0758e42366e8a8ca1fac9884402d710b12ad
+  PASS  [TOCA_PROOF_AUDIT] static no-bypass scan clean
+  PASS  [TOCA_PROOF_AUDIT] dafny audit clean
+  PASS  [TOCA_PROOF_VERIFICATION] verified=130 (budget 120s)
+  PASS  [TOCA_MUTATION_ROSTER] 13 mutation ids present in the runner
+  PASS  [TOCA_EXTERNAL_GATE] formal-verify executed fresh exit=0 receipt=b619a144041c7a4b
+  PASS  [TOCA_EXTERNAL_GATE] mutation-campaign executed fresh exit=0 receipt=d365f8a462802103
+  PASS  [TOCA_EXTERNAL_GATE] correspondence executed fresh exit=0 receipt=a3981b4b41b50c77
+
+TOCA_QUALIFICATION_VERDICT=PASS
+EXIT=0
