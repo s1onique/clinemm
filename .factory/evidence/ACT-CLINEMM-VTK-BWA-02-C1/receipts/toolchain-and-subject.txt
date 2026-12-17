@@ -1,0 +1,7 @@
+HEAD=1168bbad4c99d998fbb90e66c814984773ed24b4
+TREE=ba8037b40d42e03da29fa17aa970a9b088d74219
+BUN=1.4.4
+DAFNY=4.11.0
+NODE=v26.0.0
+NODE_PATH=/opt/homebrew/bin/node
+STASH=stash@{0}: On main: SEP01-baseline-vscode

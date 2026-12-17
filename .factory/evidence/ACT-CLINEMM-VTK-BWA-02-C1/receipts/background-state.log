@@ -1,0 +1,103 @@
+(node:44993) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+ ❯ src/sdk/vscode-run-commands-tool.background-state.test.ts (6 tests | 6 failed) 32ms
+     × emits onBackgroundStateChange(true, jobId) when the tool returns RUNNING 24ms
+     × emits onBackgroundStateChange(false, undefined) when the command completes before the wait budget 3ms
+     × RTP-LONG01: console-sh background job survives after the tool call returns and completes naturally (no cancel, no deadline) 1ms
+     × RTP-ASYNC01: when the tool returns RUNNING, the callback fires again with (false, undefined) after the process completes asynchronously 1ms
+     × RTP-MULTI01: projection stays true while at least one background job is still active (terminal-cardinality-safe) 1ms
+     × RTP-MULTI02: projection fires (true, jobId) when jobs start concurrently (0->N race-safe) 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/vscode-run-commands-tool.background-state.test.ts > createVscodeRunCommandsTool — background state callback (ACT-CLINEMM-RUNTIME-TASK-PROGRESSION01) > emits onBackgroundStateChange(true, jobId) when the tool returns RUNNING
+SyntaxError: JSON Parse error: Unexpected EOF
+ ❯ src/sdk/vscode-run-commands-tool.background-state.test.ts:129:24
+    127|     { agentId: "agent-1", conversationId: "conversation-1", iteration:…
+    128|    )
+    129|    const parsed = JSON.parse(result[0].result)
+       |                        ^
+    130|    expect(parsed.status).toBe("running")
+    131|    expect(parsed.jobId).toBeTruthy()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/sdk/vscode-run-commands-tool.background-state.test.ts > createVscodeRunCommandsTool — background state callback (ACT-CLINEMM-RUNTIME-TASK-PROGRESSION01) > emits onBackgroundStateChange(false, undefined) when the command completes before the wait budget
+AssertionError: expected '' to contain 'fast-ok'
+
+- Expected
++ Received
+
+- fast-ok
+
+ ❯ src/sdk/vscode-run-commands-tool.background-state.test.ts:167:29
+    165|     { agentId: "agent-1", conversationId: "conversation-1", iteration:…
+    166|    )
+    167|    expect(result[0].result).toContain("fast-ok")
+       |                             ^
+    168|
+    169|    // ACT-CLINEMM-RUNTIME-TASK-PROGRESSION01-CORRECTION03: the
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/sdk/vscode-run-commands-tool.background-state.test.ts > createVscodeRunCommandsTool — background state callback (ACT-CLINEMM-RUNTIME-TASK-PROGRESSION01) > RTP-LONG01: console-sh background job survives after the tool call returns and completes naturally (no cancel, no deadline)
+SyntaxError: JSON Parse error: Unexpected EOF
+ ❯ src/sdk/vscode-run-commands-tool.background-state.test.ts:207:24
+    205|     { agentId: "agent-1", conversationId: "conversation-1", iteration:…
+    206|    )
+    207|    const parsed = JSON.parse(result[0].result)
+       |                        ^
+    208|    expect(parsed.status).toBe("running")
+    209|    expect(parsed.jobId).toBeTruthy()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/sdk/vscode-run-commands-tool.background-state.test.ts > createVscodeRunCommandsTool — background state callback (ACT-CLINEMM-RUNTIME-TASK-PROGRESSION01) > RTP-ASYNC01: when the tool returns RUNNING, the callback fires again with (false, undefined) after the process completes asynchronously
+SyntaxError: JSON Parse error: Unexpected EOF
+ ❯ src/sdk/vscode-run-commands-tool.background-state.test.ts:253:24
+    251|     { agentId: "agent-1", conversationId: "conversation-1", iteration:…
+    252|    )
+    253|    const parsed = JSON.parse(result[0].result)
+       |                        ^
+    254|    expect(parsed.status).toBe("running")
+    255|    expect(parsed.jobId).toBeTruthy()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/sdk/vscode-run-commands-tool.background-state.test.ts > createVscodeRunCommandsTool — background state callback (ACT-CLINEMM-RUNTIME-TASK-PROGRESSION01) > RTP-MULTI01: projection stays true while at least one background job is still active (terminal-cardinality-safe)
+SyntaxError: JSON Parse error: Unexpected EOF
+ ❯ src/sdk/vscode-run-commands-tool.background-state.test.ts:309:25
+    307|     { agentId: "agent-1", conversationId: "conversation-1", iteration:…
+    308|    )
+    309|    const parsedA = JSON.parse(resultA[0].result)
+       |                         ^
+    310|    expect(parsedA.status).toBe("running")
+    311|    const jobIdA = parsedA.jobId
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/sdk/vscode-run-commands-tool.background-state.test.ts > createVscodeRunCommandsTool — background state callback (ACT-CLINEMM-RUNTIME-TASK-PROGRESSION01) > RTP-MULTI02: projection fires (true, jobId) when jobs start concurrently (0->N race-safe)
+SyntaxError: JSON Parse error: Unexpected EOF
+ ❯ src/sdk/vscode-run-commands-tool.background-state.test.ts:413:25
+    411|    ])
+    412|
+    413|    const parsedA = JSON.parse(resultA[0].result)
+       |                         ^
+    414|    const parsedB = JSON.parse(resultB[0].result)
+    415|    expect(parsedA.status).toBe("running")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed (6)
+   Start at  18:26:20
+   Duration  5.35s (transform 3.60s, setup 4.90s, import 298ms, tests 32ms, environment 1ms)
+
+EXIT=1
