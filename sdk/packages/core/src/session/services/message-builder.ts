@@ -25,6 +25,7 @@ import {
 	type ToolResultContent,
 	validateAndReserveImageMedia,
 } from "@cline/shared";
+import { runtimeOwnedAttributionMetadata } from "../../runtime/config/agent-message-codec";
 import { prepareToolResultPreview } from "./tool-result-cache";
 
 export const DEFAULT_MAX_TOOL_RESULT_CHARS = 8_000;
@@ -1066,6 +1067,14 @@ export class MessageBuilder {
 		previous: Message | undefined,
 		next: Message,
 	): previous is Message & { content: ToolResultContent[] } {
+		// A runtime-owned recovery instruction carries narrow recovery
+		// attribution that must stay with its own message; merging it into the
+		// preceding tool-result message would drop that attribution across the
+		// installed host preparation path (ACT-CLINEMM-RID-02-C1, F02). The
+		// canonical provider-visible projection also keeps it separate.
+		if (runtimeOwnedAttributionMetadata(next) !== undefined) {
+			return false;
+		}
 		return (
 			previous?.role === "user" &&
 			next.role === "user" &&

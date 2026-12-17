@@ -254,32 +254,127 @@ export function providerMessagesForModelRequest(
 	const plain: MessageWithMetadata[] = projected.map((message) => ({
 		...message,
 	}));
-	const attribution = new Map<number, Record<string, unknown>>();
-	let cursor = 0;
+	if (messages.length === 0) {
+		return plain;
+	}
+
+	// Isolate each source message's own canonical projection. The single
+	// message projection is the message's contribution to the request BEFORE
+	// the canonical consecutive-tool-result merge.
+	const isolatedMessages: Message[] = [];
 	for (const message of messages) {
 		const isolated = toProviderVisibleMessages([message])[0];
 		if (!isolated) {
+			// No projection: fail closed.
 			return plain;
 		}
-		const current = projected[cursor];
-		if (
-			current !== undefined &&
-			(sameProjectedMessage(current, isolated) ||
-				headsToolResultMergeGroup(current, isolated))
-		) {
-			const metadata = runtimeOwnedAttributionMetadata(message);
-			if (metadata !== undefined) {
-				attribution.set(cursor, metadata);
-			}
-			cursor += 1;
-			continue;
+		isolatedMessages.push(isolated);
+	}
+
+	// Derive the canonical GROUPING from the SAME rule the canonical
+	// projection uses: a user-role message whose own content is non-empty and
+	// entirely tool_result blocks merges into the preceding projected entry
+	// when that entry is a user-role all-tool_result message. `groupIndex[i]`
+	// is the projected entry that source message i belongs to. This makes the
+	// correspondence cardinality-general: a group of N results is one projected
+	// entry that consumes N ordered spans, not a head plus N-1 tail checks.
+	const groupIndex: number[] = [];
+	let group = -1;
+	for (let index = 0; index < messages.length; index += 1) {
+		const isolated = isolatedMessages[index];
+		const content = Array.isArray(isolated.content) ? isolated.content : [];
+		const messageIsToolResultUser =
+			isolated.role === "user" &&
+			content.length > 0 &&
+			content.every(isToolResultBlock);
+		const previous = group >= 0 ? projected[group] : undefined;
+		const previousIsToolResultUser =
+			previous !== undefined &&
+			previous.role === "user" &&
+			Array.isArray(previous.content) &&
+			previous.content.every(isToolResultBlock);
+		if (messageIsToolResultUser && previousIsToolResultUser) {
+			groupIndex.push(group);
+		} else {
+			group += 1;
+			groupIndex.push(group);
 		}
-		if (!mergedIntoToolResultProjection(projected[cursor - 1], isolated)) {
+	}
+
+	const attribution = new Map<number, Record<string, unknown>>();
+	let cursorGroup = -1;
+	let blockCursor = 0;
+	let groupHead = -1;
+	for (let index = 0; index < messages.length; index += 1) {
+		const target = groupIndex[index];
+		const isolated = isolatedMessages[index];
+		const entry = projected[target];
+		const entryContent =
+			entry && Array.isArray(entry.content) ? entry.content : undefined;
+		const isolatedContent = Array.isArray(isolated.content)
+			? isolated.content
+			: undefined;
+		if (
+			!entry ||
+			!entryContent ||
+			!isolatedContent ||
+			entry.role !== isolated.role
+		) {
 			// Unverified correspondence: fail closed.
 			return plain;
 		}
+		if (target !== cursorGroup) {
+			// Close the previous group ONLY when it was exhausted exactly.
+			if (cursorGroup >= 0) {
+				const previousEntry = projected[cursorGroup];
+				if (
+					!previousEntry ||
+					!Array.isArray(previousEntry.content) ||
+					blockCursor !== previousEntry.content.length
+				) {
+					return plain;
+				}
+			}
+			cursorGroup = target;
+			blockCursor = 0;
+			groupHead = index;
+		}
+		// Each source member must consume the NEXT contiguous span of the
+		// projected entry, in source order and cardinality.
+		const span = entryContent.slice(
+			blockCursor,
+			blockCursor + isolatedContent.length,
+		);
+		if (
+			span.length !== isolatedContent.length ||
+			!sameBlocks(span, isolatedContent)
+		) {
+			return plain;
+		}
+		const metadata = runtimeOwnedAttributionMetadata(messages[index]);
+		if (metadata !== undefined) {
+			if (index !== groupHead) {
+				// A NON-HEAD source member of a merged group carrying runtime
+				// attribution is an ambiguous origin: the projected entry is a
+				// union of several source messages. Do NOT synthesize a union or
+				// arbitrarily choose one — fail closed.
+				return plain;
+			}
+			attribution.set(target, metadata);
+		}
+		blockCursor += isolatedContent.length;
 	}
-	if (cursor !== projected.length) {
+	// The last group must be exhausted exactly and the projection must not
+	// contain entries no source message mapped to.
+	if (cursorGroup !== projected.length - 1) {
+		return plain;
+	}
+	const lastEntry = projected[cursorGroup];
+	if (
+		!lastEntry ||
+		!Array.isArray(lastEntry.content) ||
+		blockCursor !== lastEntry.content.length
+	) {
 		return plain;
 	}
 	for (const [index, metadata] of attribution) {
@@ -291,107 +386,74 @@ export function providerMessagesForModelRequest(
 	return plain;
 }
 
-/** Deep structural equality for provider-visible messages. */
-function sameProjectedMessage(left: Message, right: Message): boolean {
-	if (left.role !== right.role) {
-		return false;
-	}
+/** Whether a projected content block is a tool result. */
+function isToolResultBlock(block: unknown): boolean {
 	return (
-		JSON.stringify(left.content ?? null) ===
-		JSON.stringify(right.content ?? null)
+		!!block &&
+		typeof block === "object" &&
+		(block as { type?: unknown }).type === "tool_result"
 	);
 }
 
-/**
- * Whether `current` is the merge-group HEAD produced by the projection from
- * `isolated` plus one or more following tool-result messages: both are
- * user messages of tool results, and `current` STARTS WITH exactly the
- * isolated blocks followed only by further tool-result blocks.
- */
-function headsToolResultMergeGroup(
-	current: Message,
-	isolated: Message,
+/** Deep structural equality for two content-block spans. */
+function sameBlocks(
+	left: readonly unknown[],
+	right: readonly unknown[],
 ): boolean {
-	if (current.role !== "user" || isolated.role !== "user") {
-		return false;
-	}
-	const currentContent = Array.isArray(current.content)
-		? current.content
-		: undefined;
-	const isolatedContent = Array.isArray(isolated.content)
-		? isolated.content
-		: undefined;
-	if (
-		!currentContent ||
-		!isolatedContent ||
-		isolatedContent.length === 0 ||
-		currentContent.length <= isolatedContent.length
-	) {
-		return false;
-	}
-	const allToolResults = (blocks: readonly unknown[]): boolean =>
-		blocks.every(
-			(block) =>
-				!!block &&
-				typeof block === "object" &&
-				(block as { type?: unknown }).type === "tool_result",
-		);
-	if (!allToolResults(currentContent) || !allToolResults(isolatedContent)) {
-		return false;
-	}
-	const head = currentContent.slice(0, isolatedContent.length);
-	return JSON.stringify(head) === JSON.stringify(isolatedContent);
+	return JSON.stringify(left) === JSON.stringify(right);
 }
 
-/**
- * Whether `isolated` was MERGED into `previous` by the projection's
- * consecutive-tool-result merge: both user messages of tool results, and
- * `previous` must END with exactly the isolated blocks.
- */
-function mergedIntoToolResultProjection(
-	previous: Message | undefined,
-	isolated: Message,
-): boolean {
-	if (!previous || previous.role !== "user" || isolated.role !== "user") {
-		return false;
-	}
-	const previousContent = Array.isArray(previous.content)
-		? previous.content
-		: undefined;
-	const isolatedContent = Array.isArray(isolated.content)
-		? isolated.content
-		: undefined;
-	if (!previousContent || !isolatedContent || isolatedContent.length === 0) {
-		return false;
-	}
-	const allToolResults = (blocks: readonly unknown[]): boolean =>
-		blocks.every(
-			(block) =>
-				!!block &&
-				typeof block === "object" &&
-				(block as { type?: unknown }).type === "tool_result",
-		);
-	if (!allToolResults(isolatedContent) || !allToolResults(previousContent)) {
-		return false;
-	}
-	const tail = previousContent.slice(-isolatedContent.length);
-	return JSON.stringify(tail) === JSON.stringify(isolatedContent);
-}
+/** The ONLY runtime authority whose provenance RID-02 restores. */
+const RECOVERY_ATTRIBUTION_AUTHORITY = "execution_stagnation_recovery";
 
 /**
- * The runtime-owned attribution envelope, if this message carries one.
- * Only a `runtimeAuthority`-stamped message has its metadata restored;
- * ordinary user/assistant metadata is deliberately NOT restored, keeping
- * the repair scoped to the runtime's own provenance surface.
+ * The NARROW runtime-owned recovery attribution envelope, if this message
+ * carries one.
+ *
+ * ACT-CLINEMM-RID-02-C1 (F04) — SCOPE NARROWING.
+ *
+ * The predecessor helper returned the ENTIRE metadata object for any
+ * `runtimeAuthority` STRING, so an unrelated message bearing an arbitrary
+ * authority string (or arbitrary extra fields) had all of that metadata
+ * restored to the provider-bound request. A string marker alone is not proof
+ * of trust, and broader preservation is not an established safe contract.
+ *
+ * The runtime observer (`AgentRuntime.observeExecutionStagnationInjection`)
+ * reads EXACTLY two fields on a recovery instruction:
+ *   - `metadata.runtimeAuthority === "execution_stagnation_recovery"`
+ *   - `metadata.executionStagnationRecoveryAttemptRef === <attempt ref>`
+ * (and the observed content digest reads the message TEXT only).
+ *
+ * So this returns ONLY the validated recovery authority plus a valid,
+ * non-empty attempt ref — and ONLY for the exact recovery authority. Every
+ * other message, and every unrelated metadata field, is left unrestored.
+ * A stale ref is preserved AS IS (never re-stamped); an absent/invalid ref
+ * yields undefined (fail closed, never fabricated).
+ *
+ * TRUST-BOUNDARY LIMITATION: the source representation is an in-memory
+ * `AgentMessage.metadata` bag; it cannot cryptographically authenticate the
+ * origin. This function validates SHAPE and the exact authority/ref contract
+ * only, and never grants authority to unrelated text or metadata.
  */
-function runtimeOwnedAttributionMetadata(
-	message: AgentMessage,
+export function runtimeOwnedAttributionMetadata(
+	message: unknown,
 ): Record<string, unknown> | undefined {
-	const metadata = message.metadata as Record<string, unknown> | undefined;
-	if (!metadata || typeof metadata.runtimeAuthority !== "string") {
+	const metadata = (message as { metadata?: unknown } | null | undefined)
+		?.metadata as Record<string, unknown> | undefined;
+	if (!metadata) {
 		return undefined;
 	}
-	return metadata;
+	if (metadata.runtimeAuthority !== RECOVERY_ATTRIBUTION_AUTHORITY) {
+		return undefined;
+	}
+	const attemptRef = metadata.executionStagnationRecoveryAttemptRef;
+	if (typeof attemptRef !== "string" || attemptRef.trim().length === 0) {
+		return undefined;
+	}
+	return {
+		runtimeAuthority: RECOVERY_ATTRIBUTION_AUTHORITY,
+		executionStagnationRecoveryAttemptRef: attemptRef,
+	};
 }
 
 export function agentMessagesToMessages(
