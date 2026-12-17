@@ -47,10 +47,32 @@ const MODEL = join(HERE, "vtk_toca.terminal-authority.dfy")
 const BUN = process.env.BUN_BIN ?? process.execPath
 const INVOCATION_NONCE = randomBytes(16).toString("hex")
 
-const SCENARIOS = ["SCN_RECEIPT_PATH", "SCN_SNAPSHOT_PATH"] as const
-const EXPECTED_STEPS = ["s0", "s1", "s2", "s3"] as const
-/** Declared scenario identity map: only JOB_TOKEN (10) is a valid held token. */
-const ALLOWED_HELD_TOKENS: ReadonlySet<number> = new Set([10])
+const SCENARIOS = [
+	"SCN_RECEIPT_PATH",
+	"SCN_SNAPSHOT_PATH",
+	"SCN_RECEIPT_FOREIGN",
+	"SCN_RECEIPT_WRONG_EVIDENCE",
+	"SCN_RECEIPT_DUPLICATE",
+	"SCN_UNRELATED_DEBT_CONSERVED",
+] as const
+/** Declared per-scenario ordered step roster. */
+const SCENARIO_STEPS: Record<string, readonly string[]> = {
+	SCN_RECEIPT_PATH: ["s0", "s1", "s2", "s3"],
+	SCN_SNAPSHOT_PATH: ["s0", "s1", "s2", "s3"],
+	SCN_RECEIPT_FOREIGN: ["s0", "s1", "s2", "s3"],
+	SCN_RECEIPT_WRONG_EVIDENCE: ["s0", "s1", "s2", "s3"],
+	SCN_RECEIPT_DUPLICATE: ["s0", "s1", "s2", "s3", "s4"],
+	SCN_UNRELATED_DEBT_CONSERVED: ["s0", "s1", "s2", "s3"],
+}
+/** Declared per-scenario identity map: only these held tokens are known IDs. */
+const SCENARIO_TOKENS: Record<string, ReadonlySet<number>> = {
+	SCN_RECEIPT_PATH: new Set([10]),
+	SCN_SNAPSHOT_PATH: new Set([10]),
+	SCN_RECEIPT_FOREIGN: new Set([10]),
+	SCN_RECEIPT_WRONG_EVIDENCE: new Set([10]),
+	SCN_RECEIPT_DUPLICATE: new Set([10]),
+	SCN_UNRELATED_DEBT_CONSERVED: new Set([10, 11]),
+}
 const EXPECTED_CONTROLS = [
 	"WRONG_JOB_DOES_NOT_SETTLE",
 	"WRONG_OWNER_DOES_NOT_SETTLE",
@@ -60,7 +82,8 @@ const EXPECTED_CONTROLS = [
 	"WRONG_RESULT_CLASS_NOT_ADMITTED_AS_SETTLEMENT",
 	"MISPLACED_HANDOFF_OR_OBSERVATION_FAILS",
 ] as const
-const EXPECTED_TESTS_PASSED = 3
+const EXPECTED_TESTS_PASSED = 4
+const GATE_HELD_TOKENS: ReadonlySet<number> = new Set([10, 11])
 
 let evidenceDir: string
 try {
@@ -226,7 +249,13 @@ if (resultBlocksRaw !== null) {
 	for (const scenario of SCENARIOS) {
 		const block = blocks.find((b) => b.scenario === scenario)
 		if (!block) continue
-		const validation = validateScenarioResultBlock(block, EXPECTED_STEPS, ALLOWED_HELD_TOKENS)
+		const steps = SCENARIO_STEPS[scenario]
+		const tokens = SCENARIO_TOKENS[scenario]
+		if (!steps || !tokens) {
+			failures.push(`ROSTER: no declared steps/identity map for ${scenario}`)
+			continue
+		}
+		const validation = validateScenarioResultBlock(block, steps, tokens)
 		failures.push(...validation.failures)
 		note(`SCENARIO=${scenario} MODEL_ROWS=${JSON.stringify(block.model)}`)
 		note(`SCENARIO=${scenario} PROD_ROWS=${JSON.stringify(block.prod)}`)
@@ -291,8 +320,11 @@ if (metaRaw !== null) {
 		if (JSON.stringify(meta.scenarios) !== JSON.stringify(SCENARIOS)) {
 			failures.push(`META: scenario roster ${JSON.stringify(meta.scenarios)} != expected ${JSON.stringify(SCENARIOS)}`)
 		}
-		if (meta.stepsPerScenario !== EXPECTED_STEPS.length) {
-			failures.push(`META: stepsPerScenario ${String(meta.stepsPerScenario)} != ${EXPECTED_STEPS.length}`)
+		const expectedStepsMap: Record<string, number> = Object.fromEntries(
+			SCENARIOS.map((s) => [s, SCENARIO_STEPS[s]!.length]),
+		)
+		if (JSON.stringify(meta.scenarioSteps) !== JSON.stringify(expectedStepsMap)) {
+			failures.push(`META: scenarioSteps ${JSON.stringify(meta.scenarioSteps)} != ${JSON.stringify(expectedStepsMap)}`)
 		}
 		if (meta.controls !== EXPECTED_CONTROLS.length) {
 			failures.push(`META: controls ${String(meta.controls)} != ${EXPECTED_CONTROLS.length}`)
@@ -313,7 +345,7 @@ const badSyntheticBlock = (mutate: (rows: string[]) => void): boolean => {
 			{ step: "s1", evidence: "INDEPENDENT_POSITIVE" },
 		],
 	}
-	return validateScenarioResultBlock(block, ["s0", "s1"], ALLOWED_HELD_TOKENS).failures.length > 0
+	return validateScenarioResultBlock(block, ["s0", "s1"], GATE_HELD_TOKENS).failures.length > 0
 }
 const gateControls: readonly { name: string; ok: boolean }[] = [
 	{
@@ -364,7 +396,7 @@ const gateControls: readonly { name: string; ok: boolean }[] = [
 					{ step: "s1", evidence: "UNOBSERVABLE_AT_SEAM" },
 				],
 			}
-			return validateScenarioResultBlock(block, ["s0", "s1"], ALLOWED_HELD_TOKENS).failures.length > 0
+			return validateScenarioResultBlock(block, ["s0", "s1"], GATE_HELD_TOKENS).failures.length > 0
 		})(),
 	},
 	{
@@ -376,7 +408,7 @@ const gateControls: readonly { name: string; ok: boolean }[] = [
 				prod: ["s0|held=|settlements=0|deferrals=0|receipts=0"],
 				prodEvidence: [{ step: "s0", evidence: "INDEPENDENT_POSITIVE" }],
 			}
-			return validateScenarioResultBlock(block, ["s0", "s1"], ALLOWED_HELD_TOKENS).failures.length > 0
+			return validateScenarioResultBlock(block, ["s0", "s1"], GATE_HELD_TOKENS).failures.length > 0
 		})(),
 	},
 ]
@@ -399,7 +431,7 @@ const receiptLines = pass
 			`BRIDGE_CONFIG=${BRIDGE_CONFIG}`,
 			`SCENARIO_COUNT=${SCENARIOS.length}`,
 			`SCENARIO_IDS=${SCENARIOS.join(",")}`,
-			`STEP_COUNT=${EXPECTED_STEPS.length}`,
+			`STEP_COUNT=${SCENARIOS.reduce((n, s) => n + (SCENARIO_STEPS[s]?.length ?? 0), 0)}`,
 			"EXACT_ORDERED_EQUALITY=EXACT",
 			`SCENARIOS_VERIFIED=${blocks.length}`,
 			`CONTROLS_DETECTED=${controlsDetected}/${EXPECTED_CONTROLS.length}`,
