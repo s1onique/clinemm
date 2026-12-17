@@ -25,7 +25,10 @@ export default {
 	...base,
 	test: {
 		...baseTest,
-		include: ["src/sdk/__tests__/vtk-toca-correspondence.c2.bridge.test.ts"],
+		include: [
+			"src/sdk/__tests__/vtk-toca-correspondence.c2.bridge.test.ts",
+			"src/sdk/__tests__/vtk-toca-correspondence.c4.c01.generation-fence.bridge.test.ts",
+		],
 		exclude: [],
 		testTimeout: 120_000,
 		passWithNoTests: false,
