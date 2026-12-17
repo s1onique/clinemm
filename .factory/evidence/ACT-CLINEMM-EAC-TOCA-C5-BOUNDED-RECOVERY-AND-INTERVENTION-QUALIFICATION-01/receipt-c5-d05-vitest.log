@@ -1,0 +1,32 @@
+# ACT-CLINEMM-EAC-TOCA-C5 D05/K10 receipt
+# subject_head=b5aaed65878527a45645ffc21e5b3a4a1fa21f0a
+# subject_tree=a661dbd2fcfdcec5a8d6e7a6387da132e26e2c75
+# command=vitest run --config vitest.config.ts src/sdk/__tests__/terminal-recovery-and-intervention-c5.probe.test.ts
+# executed_at_utc=2026-12-17T14:14:35Z
+(node:63457) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:63475) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/terminal-recovery-and-intervention-c5.probe.test.ts > ACT-CLINEMM-EAC-TOCA-C5 — D05/K10 actual repeated-unavailable recovery through the real BCB consumers > D05-A: repeated unavailable observation is bounded by the production policy, publishes one intervention, retains the obligation and stops autonomous readmission
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/terminal-recovery-and-intervention-c5.probe.test.ts > ACT-CLINEMM-EAC-TOCA-C5 — D05/K10 actual repeated-unavailable recovery through the real BCB consumers > D05-A: repeated unavailable observation is bounded by the production policy, publishes one intervention, retains the obligation and stops autonomous readmission
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/terminal-recovery-and-intervention-c5.probe.test.ts (4 tests) 2445ms
+     ✓ D05-B: duplicate reevaluations and duplicate delivery attempts over unchanged unavailable evidence grant no extra entitlement and publish no duplicate intervention  875ms
+     ✓ D05-C: eligible terminal evidence settles through the same BCB path and releases completion without any false intervention  309ms
+     ✓ D05-D: exact below/at/above-bound decisions and an already-enqueued continuation drained after intervention admits no new successor  1205ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  17:14:36
+   Duration  5.77s (transform 2.31s, setup 2.52s, import 703ms, tests 2.44s, environment 0ms)
+
+D05_VITEST_EXIT=0
