@@ -118,6 +118,210 @@ export function editorAutoApprovalCaseKeys(): readonly string[] {
 	return keys
 }
 
+// ============================================================================
+// ACT-CLINEMM-VTK-07-C2-EXECUTABLE-COMPOSITION-QUALIFICATION-01
+// Q04 / Q05 INDEPENDENT EXPECTED IDENTITIES AND OUTPUTS.
+//
+// Derived ONLY from the FROZEN contract:
+//   - vtk07 frozen postconditions (aggregate relation)
+//   - vtk04 frozen postconditions (decision relation + exact reasons)
+//   - the composition's own restricted algebra (Join = max on I < O < U)
+// NEVER read from either execution stream and NEVER derived from a candidate.
+// ============================================================================
+
+export type Vtk07Class = "inside" | "outside" | "unavailable"
+
+/** The 7 frozen representative Q04 sequences. */
+export const VTK07_Q04_SEQUENCES: readonly (readonly Vtk07Class[])[] = [
+	["inside"],
+	["outside"],
+	["unavailable"],
+	["inside", "outside"],
+	["inside", "unavailable"],
+	["outside", "unavailable"],
+	["inside", "outside", "unavailable"],
+]
+
+/** The 8 frozen Q05 populations: EMPTY + 3 single + 3 mixed + the triple. */
+export const VTK07_Q05_POPULATIONS: readonly (readonly Vtk07Class[])[] = [
+	[],
+	["inside"],
+	["outside"],
+	["unavailable"],
+	["inside", "outside"],
+	["inside", "unavailable"],
+	["outside", "unavailable"],
+	["inside", "outside", "unavailable"],
+]
+
+function vtk07SeqKey(cs: readonly Vtk07Class[]): string {
+	return cs.length === 0 ? "EMPTY" : cs.join(",")
+}
+
+/** Frozen aggregation relation (vtk07 contract). */
+function vtk07Aggregate(cs: readonly Vtk07Class[]): Vtk07Class {
+	if (cs.length === 0) return "unavailable"
+	if (cs.includes("unavailable")) return "unavailable"
+	if (cs.includes("outside")) return "outside"
+	return "inside"
+}
+
+/** The composition algebra (C1 T05): join = max on I < O < U. */
+function vtk07Join(a: Vtk07Class, b: Vtk07Class): Vtk07Class {
+	if (a === "unavailable" || b === "unavailable") return "unavailable"
+	if (a === "outside" || b === "outside") return "outside"
+	return "inside"
+}
+
+/** The composition algebra (C1 T05): severity rank. */
+function vtk07Rank(c: Vtk07Class): number {
+	return c === "unavailable" ? 2 : c === "outside" ? 1 : 0
+}
+
+const VTK07_ASK_UNAVAILABLE = "editor: target classification unavailable (fail closed)"
+const VTK07_ASK_TOGGLE_OFF = "editor: editFiles toggle is off"
+const VTK07_ASK_OUTSIDE = "editor: target is outside the workspace and editFilesExternally is off"
+
+/** Frozen composite decision relation (vtk04 over the vtk07 aggregate). */
+function vtk07DecisionName(editFiles: boolean, editFilesExternally: boolean, cs: readonly Vtk07Class[]): string {
+	const aggregate = vtk07Aggregate(cs)
+	if (aggregate === "unavailable") return `ask:${VTK07_ASK_UNAVAILABLE}`
+	if (!editFiles) return `ask:${VTK07_ASK_TOGGLE_OFF}`
+	if (aggregate === "inside") return "allow"
+	if (editFilesExternally) return "allow"
+	return `ask:${VTK07_ASK_OUTSIDE}`
+}
+
+export interface Vtk07CompositionSection {
+	readonly label: string
+	readonly cases: number
+	/** key -> INDEPENDENT expected output. */
+	readonly expected: ReadonlyMap<string, string>
+}
+
+function vtk07Section(label: string, entries: ReadonlyArray<readonly [string, string]>): Vtk07CompositionSection {
+	const map = new Map<string, string>()
+	for (const [k, v] of entries) map.set(k, v)
+	if (map.size !== entries.length) throw new Error(`duplicate expected key in frozen section ${label}`)
+	return { label, cases: entries.length, expected: map }
+}
+
+/** Q04 metamorphic law + Q05 policy roster with INDEPENDENT expected outputs. */
+export function vtk07CompositionCampaign(): readonly Vtk07CompositionSection[] {
+	const sections: Vtk07CompositionSection[] = []
+
+	// ---- Q04 concat (both nonempty): agg(a ++ b)
+	const concatNonEmpty: Array<readonly [string, string]> = []
+	for (const a of VTK07_Q04_SEQUENCES)
+		for (const b of VTK07_Q04_SEQUENCES)
+			concatNonEmpty.push([
+				`CONCAT_NONEMPTY:${vtk07SeqKey(a)};${vtk07SeqKey(b)}`,
+				vtk07Aggregate([...a, ...b]),
+			])
+	sections.push(vtk07Section("#Q04_CONCAT_NONEMPTY", concatNonEmpty))
+
+	// ---- Q04 concat (empty left / empty right / both empty)
+	const concatEmpty: Array<readonly [string, string]> = []
+	for (const b of VTK07_Q04_SEQUENCES)
+		concatEmpty.push([`CONCAT_EMPTY_LEFT:${vtk07SeqKey(b)}`, vtk07Aggregate(b)])
+	for (const a of VTK07_Q04_SEQUENCES)
+		concatEmpty.push([`CONCAT_EMPTY_RIGHT:${vtk07SeqKey(a)}`, vtk07Aggregate(a)])
+	concatEmpty.push(["CONCAT_EMPTY_BOTH", vtk07Aggregate([])])
+	sections.push(vtk07Section("#Q04_CONCAT_EMPTY", concatEmpty))
+
+	// ---- Q04 permutation: reverse of every sequence of length >= 2
+	const permutation: Array<readonly [string, string]> = []
+	for (const s of VTK07_Q04_SEQUENCES.slice(3))
+		permutation.push([`PERMUTATION:${vtk07SeqKey(s)}`, vtk07Aggregate([...s].reverse())])
+	sections.push(vtk07Section("#Q04_PERMUTATION", permutation))
+
+	// ---- Q04 insertion of an EXISTING class (first element, prepended)
+	const insert: Array<readonly [string, string]> = []
+	for (const s of VTK07_Q04_SEQUENCES) {
+		const c = s[0]!
+		insert.push([`INSERT_EXISTING:${vtk07SeqKey(s)};${c}`, vtk07Aggregate([c, ...s])])
+	}
+	sections.push(vtk07Section("#Q04_INSERT_EXISTING", insert))
+
+	// ---- Q04 duplication / repeat
+	const repeat: Array<readonly [string, string]> = []
+	for (const s of VTK07_Q04_SEQUENCES)
+		repeat.push([`REPEAT:${vtk07SeqKey(s)}`, vtk07Aggregate([...s, ...s])])
+	sections.push(vtk07Section("#Q04_REPEAT", repeat))
+
+	// ---- Q04 append to a NONEMPTY sequence
+	const append: Array<readonly [string, string]> = []
+	for (const s of VTK07_Q04_SEQUENCES)
+		for (const c of ["inside", "outside", "unavailable"] as const)
+			append.push([`APPEND_NONEMPTY:${vtk07SeqKey(s)};${c}`, vtk07Aggregate([...s, c])])
+	sections.push(vtk07Section("#Q04_APPEND_NONEMPTY", append))
+
+	// ---- Q04 greater replacement
+	const replacements: ReadonlyArray<{
+		base: readonly Vtk07Class[]
+		index: number
+		replacement: Vtk07Class
+	}> = [
+		{ base: ["inside"], index: 0, replacement: "outside" },
+		{ base: ["inside"], index: 0, replacement: "unavailable" },
+		{ base: ["outside"], index: 0, replacement: "unavailable" },
+		{ base: ["inside", "outside"], index: 0, replacement: "outside" },
+		{ base: ["inside", "outside"], index: 0, replacement: "unavailable" },
+		{ base: ["inside", "outside", "unavailable"], index: 1, replacement: "unavailable" },
+	]
+	const replace: Array<readonly [string, string]> = []
+	for (const rc of replacements) {
+		// The frozen precondition: the replacement is STRICTLY GREATER in rank.
+		if (!(vtk07Rank(rc.replacement) > vtk07Rank(rc.base[rc.index]!))) {
+			throw new Error("frozen replace roster violates Rank(replacement) > Rank(base[index])")
+		}
+		const replaced = [...rc.base]
+		replaced[rc.index] = rc.replacement
+		replace.push([
+			`REPLACE_GREATER:${vtk07SeqKey(rc.base)}@${rc.index}->${rc.replacement}`,
+			vtk07Aggregate(replaced),
+		])
+	}
+	sections.push(vtk07Section("#Q04_REPLACE_GREATER", replace))
+
+	// ---- Q04 FALSE mathematical laws (negative examples, not production bugs).
+	// The independent oracle evaluates the CLAIMS from the frozen relations; the
+	// expected truth value is "false" for every row here, which witnesses that
+	// the two UNRESTRICTED claims are false.
+	const falseLaws: Array<readonly [string, string]> = []
+	for (const s of [VTK07_Q04_SEQUENCES[0]!, VTK07_Q04_SEQUENCES[1]!, VTK07_Q04_SEQUENCES[3]!]) {
+		const holds = vtk07Aggregate(s) === vtk07Join(vtk07Aggregate([]), vtk07Aggregate(s))
+		falseLaws.push([`FALSE_EMPTY_IDENTITY:${vtk07SeqKey(s)}`, holds ? "true" : "false"])
+	}
+	for (const c of ["inside", "outside"] as const) {
+		const holds = vtk07Rank(vtk07Aggregate([c])) >= vtk07Rank(vtk07Aggregate([]))
+		falseLaws.push([`FALSE_EMPTY_MONOTONICITY:${c}`, holds ? "true" : "false"])
+	}
+	if (!falseLaws.every(([, v]) => v === "false")) {
+		throw new Error("frozen FALSE-law roster no longer witnesses falsity")
+	}
+	sections.push(vtk07Section("#Q04_FALSE_LAWS", falseLaws))
+
+	// ---- Q05 policy-tuple differential: 4 settings x 8 populations = 32 rows
+	const policy: Array<readonly [string, string]> = []
+	for (const editFiles of [false, true])
+		for (const editFilesExternally of [false, true])
+			for (const pop of VTK07_Q05_POPULATIONS)
+				policy.push([
+					`${editFiles},${editFilesExternally},${vtk07SeqKey(pop)}`,
+					vtk07DecisionName(editFiles, editFilesExternally, pop),
+				])
+	sections.push(vtk07Section("#Q05_POLICY", policy))
+
+	return sections
+}
+
+/** Total frozen Q04+Q05 executable-composition population. */
+export function vtk07CompositionCampaignCases(): number {
+	return vtk07CompositionCampaign().reduce((n, s) => n + s.cases, 0)
+}
+
+
 /**
  * ACT-CLINEMM-VTK-07 — the MULTI-TARGET AGGREGATION correspondence rosters,
  * constructed from the FROZEN ROSTER DEFINITION ONLY.

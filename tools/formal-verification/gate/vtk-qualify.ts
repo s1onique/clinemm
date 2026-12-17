@@ -53,6 +53,7 @@ import {
 	type VerificationOutcome,
 } from "./outcome"
 import { parseDeclarations } from "./declarations"
+import { vtk07CompositionCampaign } from "./caseKeys"
 
 const ROOT = resolve(import.meta.dir, "../../..")
 const TOOL = join(ROOT, "tools/formal-verification")
@@ -1967,6 +1968,153 @@ export function checkComposition(work: string, models: Record<string, ModelHandl
 	return { modelSha256, sharedDeclaration: assembled.sharedDeclaration, lemmas, theorems, verified }
 }
 
+// ------------------------------------------- [12d] EXECUTABLE COMPOSITION CAMPAIGNS
+
+/**
+ * ACT-CLINEMM-VTK-07-C2-EXECUTABLE-COMPOSITION-QUALIFICATION-01 — Q04/Q05
+ * EXECUTABLE COMPOSITION CAMPAIGNS.
+ *
+ * The C1 composition proof VERIFIED the composed model; this step EXECUTES it.
+ * The compiled artifact is the COMPOSED model of THIS run (regenerated VTK-04
+ * + regenerated VTK-07 + the composition lemmas, copied from the verified
+ * `composition/composed.dfy`), never a handwritten model. Three independent
+ * streams must agree key-by-key:
+ *
+ *   compiled composed model  ==  production TypeScript  ==  independent oracle
+ *
+ * where the oracle lives in gate/caseKeys.ts and is derived from the FROZEN
+ * contract only. A missing section, a missing/duplicate/unexpected case key, a
+ * model/production disagreement and an oracle mismatch are each a HARD FAILURE
+ * at the COMPOSITION boundary (M09 — mandatory executable composition evidence
+ * can never be silently absent).
+ */
+export interface CompositionCampaignResult {
+	readonly rows: number
+	readonly sections: Record<string, { cases: number; sha: string }>
+}
+
+export function compareCompositionCampaigns(modelText: string, prodText: string): CompositionCampaignResult {
+	const modelSections = splitSections(modelText)
+	const prodSections = splitSections(prodText)
+	const campaign = vtk07CompositionCampaign()
+	const sections: Record<string, { cases: number; sha: string }> = {}
+	let rows = 0
+	for (const sec of campaign) {
+		const modelRows = modelSections.get(sec.label) ?? []
+		const prodRows = prodSections.get(sec.label) ?? []
+		if (modelRows.length === 0) {
+			throw new GateFailure(
+				"COMPOSITION",
+				`MISSING_EXECUTABLE_COMPOSITION_EVIDENCE: section '${sec.label}' is absent from the compiled composed-model stream`,
+			)
+		}
+		if (prodRows.length === 0) {
+			throw new GateFailure(
+				"COMPOSITION",
+				`MISSING_EXECUTABLE_COMPOSITION_EVIDENCE: section '${sec.label}' is absent from the production stream`,
+			)
+		}
+		const expectedKeys = [...sec.expected.keys()]
+		const checked = assertExactCasePopulation({
+			label: sec.label,
+			cases: sec.cases,
+			inputFields: null,
+			expected: expectedKeys,
+			modelRows,
+			prodRows,
+		})
+		// INDEPENDENT OUTPUT ORACLE: the expected OUTPUT is not derived from
+		// either stream — every observed row is compared to the frozen value.
+		for (const row of [...modelRows, ...prodRows]) {
+			const bar = row.indexOf("|")
+			const key = row.slice(0, bar)
+			const observed = row.slice(bar + 1)
+			const want = sec.expected.get(key)
+			if (want === undefined) {
+				throw new GateFailure("COMPOSITION", `UNEXPECTED CASE KEY '${key}' in section '${sec.label}'`)
+			}
+			if (observed !== want) {
+				throw new GateFailure(
+					"COMPOSITION",
+					`COMPOSITION CAMPAIGN OUTPUT MISMATCH in '${sec.label}' for key '${key}': observed '${observed}', independent oracle expects '${want}'`,
+				)
+			}
+		}
+		sections[sec.label] = { cases: sec.cases, sha: checked.sha }
+		rows += sec.cases
+	}
+	return { rows, sections }
+}
+
+export function checkCompositionCampaigns(work: string): CompositionCampaignResult {
+	const composedPath = join(work, "composition", "composed.dfy")
+	if (!existsSync(composedPath)) {
+		throw new GateFailure(
+			"COMPOSITION",
+			"MISSING_EXECUTABLE_COMPOSITION_EVIDENCE: the verified composed model of THIS run is absent (composition step did not produce it)",
+		)
+	}
+	const harnessSrc = join(TOOL, "verification/harness_vtk07_composition.dfy")
+	if (!existsSync(harnessSrc)) {
+		throw new GateFailure(
+			"COMPOSITION",
+			"MISSING_EXECUTABLE_COMPOSITION_EVIDENCE: the composition execution harness is absent: verification/harness_vtk07_composition.dfy",
+		)
+	}
+	const prodDriver = join(TOOL, "verification/vtk07.composition.differential.ts")
+	if (!existsSync(prodDriver)) {
+		throw new GateFailure(
+			"COMPOSITION",
+			"MISSING_EXECUTABLE_COMPOSITION_EVIDENCE: the production-side Q04/Q05 driver is absent: verification/vtk07.composition.differential.ts",
+		)
+	}
+	const dir = join(work, "composition-campaigns")
+	mkdirSync(dir, { recursive: true })
+	copyFileSync(composedPath, join(dir, "kernel.dfy"))
+	copyFileSync(harnessSrc, join(dir, "harness.dfy"))
+	const artifact = join(dir, "comp.js")
+	rmSync(artifact, { force: true })
+	const build = run(["dafny", "build", "--target:js", "harness.dfy", "-o", "comp"], dir, undefined, 120_000)
+	if (!processSucceeded(build)) {
+		throw new GateFailure(
+			"COMPOSITION",
+			`COMPOSED MODEL COMPILATION FAILED (exit ${build.status}${build.signal ? `, signal ${build.signal}` : ""}): ${build.out.slice(-500)}`,
+		)
+	}
+	if (!existsSync(artifact)) {
+		throw new GateFailure(
+			"COMPOSITION",
+			`the compiler exited 0 but produced no executable composition artifact: ${build.out.slice(-300)}`,
+		)
+	}
+	const exec = run([bunBin(), "comp.js"], dir, undefined, 120_000)
+	if (exec.spawnFailed) {
+		throw new GateFailure("COMPOSITION", `COMPOSED MODEL EXECUTION could not start: ${exec.out.slice(0, 300)}`)
+	}
+	if (exec.signal !== null) {
+		throw new GateFailure("COMPOSITION", `COMPOSED MODEL EXECUTION DID NOT CONCLUDE: killed by signal ${exec.signal}`)
+	}
+	if (exec.status !== 0) {
+		throw new GateFailure("COMPOSITION", `COMPOSED MODEL EXECUTION FAILED (exit ${exec.status}): ${exec.out.slice(-500)}`)
+	}
+	const prod = run([bunBin(), prodDriver], ROOT, undefined, 120_000)
+	if (prod.spawnFailed) {
+		throw new GateFailure("COMPOSITION", `PRODUCTION Q04/Q05 DRIVER could not start: ${prod.out.slice(0, 300)}`)
+	}
+	if (prod.signal !== null) {
+		throw new GateFailure("COMPOSITION", `PRODUCTION Q04/Q05 DRIVER DID NOT CONCLUDE: killed by signal ${prod.signal}`)
+	}
+	if (prod.status !== 0) {
+		throw new GateFailure("COMPOSITION", `PRODUCTION Q04/Q05 DRIVER FAILED (exit ${prod.status}): ${prod.out.slice(-500)}`)
+	}
+	const result = compareCompositionCampaigns(exec.out, prod.out)
+	pass(
+		"12b.composition_campaigns",
+		`executable composition campaigns: ${result.rows} rows across ${Object.keys(result.sections).length} sections; compiled composed model == production == independent oracle`,
+	)
+	return result
+}
+
 // ------------------------------------------- [13] INTEGRITY CHALLENGES (W1.5)
 
 interface ChallengeResult {
@@ -2411,12 +2559,20 @@ function main(): number {
 		const compositionSelection = compositionScopeSelection(models, ONLY_KERNEL)
 		if (compositionSelection.run) {
 			executables["composition"] = checkComposition(work, models)
+			// ACT-CLINEMM-VTK-07-C2 — Q04/Q05 EXECUTABLE composition campaigns over
+			// the composed model THIS run just verified.
+			executables["composition_campaigns"] = checkCompositionCampaigns(work)
 		} else {
 			executables["composition"] = {
 				qualified: false,
 				skipped: true,
 				reason: compositionSelection.reason,
 				missing_members: compositionSelection.missingMembers,
+			}
+			executables["composition_campaigns"] = {
+				qualified: false,
+				skipped: true,
+				reason: compositionSelection.reason,
 			}
 		}
 	} catch (error) {
