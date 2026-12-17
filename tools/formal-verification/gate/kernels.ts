@@ -437,6 +437,8 @@ export const COMPOSITION_CHALLENGES: ReadonlyArray<IntegrityChallengeSpec> = [
 	{ id: "MISSING_COMPOSITION_EVIDENCE", boundary: "COMPOSITION" },
 	{ id: "SHARED_DECLARATION_DRIFT", boundary: "COMPOSITION" },
 	{ id: "COMPOSITION_LEMMA_OMITTED", boundary: "COMPOSITION" },
+	{ id: "COMPOSITION_THEOREM_WEAKENED", boundary: "COMPOSITION" },
+	{ id: "COMPOSED_DECISION_WIRING_MUTATED", boundary: "COMPOSITION" },
 ]
 
 export const OVERLAYS: ReadonlyArray<OverlaySpec> = [
@@ -984,4 +986,32 @@ export const HISTORICAL_V1_CONTRACT: ReadonlyMap<string, readonly string[]> = ne
 	],
 ])
 
+
+
+/**
+ * ACT-CLINEMM-VTK-07-C2-EXECUTABLE-COMPOSITION-QUALIFICATION-01 — FROZEN
+ * THEOREM CONTRACTS of the composition lemmas (signature + requires/ensures
+ * clauses, whitespace-normalized) and the ComposedDecision definition.
+ *
+ * The C1 manifest checked lemma NAMES and verification counts only: a same-name
+ * lemma with a WEAKENED contract would still verify. This frozen binding is the
+ * bounded, target-specific strength check; the same-name weakened-contract
+ * negative control is COMPOSITION_THEOREM_WEAKENED.
+ */
+export const COMPOSITION_THEOREM_CONTRACTS = [
+	{ theorem: "T05", lemma: "T05_join_associative", clauses: ["lemma T05_join_associative(a: EditTargetClassification, b: EditTargetClassification, c: EditTargetClassification)","ensures Join(Join(a, b), c) == Join(a, Join(b, c))"] },
+	{ theorem: "T05", lemma: "T05_join_commutative", clauses: ["lemma T05_join_commutative(a: EditTargetClassification, b: EditTargetClassification)","ensures Join(a, b) == Join(b, a)"] },
+	{ theorem: "T05", lemma: "T05_join_idempotent", clauses: ["lemma T05_join_idempotent(a: EditTargetClassification)","ensures Join(a, a) == a"] },
+	{ theorem: "T06", lemma: "T06_concat_nonempty", clauses: ["lemma T06_concat_nonempty(a: seq<EditTargetClassification>, b: seq<EditTargetClassification>)","requires |a| > 0 && |b| > 0","ensures aggregateClassifications(a + b) == Join(aggregateClassifications(a), aggregateClassifications(b))"] },
+	{ theorem: "T06", lemma: "T06_concat_empty_left", clauses: ["lemma T06_concat_empty_left(b: seq<EditTargetClassification>)","requires |b| > 0","ensures aggregateClassifications([] + b) == aggregateClassifications(b)","ensures Join(aggregateClassifications([]), aggregateClassifications(b)) == EditTargetClassification.unavailable"] },
+	{ theorem: "T06", lemma: "T06_concat_empty_right", clauses: ["lemma T06_concat_empty_right(a: seq<EditTargetClassification>)","requires |a| > 0","ensures aggregateClassifications(a + []) == aggregateClassifications(a)","ensures Join(aggregateClassifications(a), aggregateClassifications([])) == EditTargetClassification.unavailable"] },
+	{ theorem: "T07", lemma: "T07_multiset_equal", clauses: ["lemma T07_multiset_equal(s: seq<EditTargetClassification>, t: seq<EditTargetClassification>)","requires multiset(s) == multiset(t)","ensures aggregateClassifications(s) == aggregateClassifications(t)"] },
+	{ theorem: "T08", lemma: "T08_insert_existing", clauses: ["lemma T08_insert_existing(s: seq<EditTargetClassification>, c: EditTargetClassification, i: int)","requires 0 <= i <= |s|","requires c in s","ensures aggregateClassifications(s[..i] + [c] + s[i..]) == aggregateClassifications(s)"] },
+	{ theorem: "T08", lemma: "T08_repeat_sequence", clauses: ["lemma T08_repeat_sequence(s: seq<EditTargetClassification>)","ensures aggregateClassifications(s + s) == aggregateClassifications(s)"] },
+	{ theorem: "T09", lemma: "T09_append_nonempty", clauses: ["lemma T09_append_nonempty(s: seq<EditTargetClassification>, c: EditTargetClassification)","requires |s| > 0","ensures Rank(aggregateClassifications(s + [c])) >= Rank(aggregateClassifications(s))"] },
+	{ theorem: "T09", lemma: "T09_replace_greater", clauses: ["lemma T09_replace_greater(s: seq<EditTargetClassification>, i: int, c: EditTargetClassification)","requires 0 <= i < |s|","requires Rank(c) > Rank(s[i])","ensures Rank(aggregateClassifications(s[i := c])) >= Rank(aggregateClassifications(s))"] },
+	{ theorem: "T11", lemma: "T11_empty_or_unavailable_asks", clauses: ["lemma T11_empty_or_unavailable_asks(editFiles: bool, editFilesExternally: bool, cs: seq<EditTargetClassification>)","requires |cs| == 0 || EditTargetClassification.unavailable in cs","ensures ComposedDecision(editFiles, editFilesExternally, cs).ask?","ensures ComposedDecision(editFiles, editFilesExternally, cs).reason == \"editor: target classification unavailable (fail closed)\"","ensures !ComposedDecision(editFiles, editFilesExternally, cs).allow?"] },
+	{ theorem: "T12", lemma: "T12_composed_decision_exact", clauses: ["lemma T12_composed_decision_exact(editFiles: bool, editFilesExternally: bool, cs: seq<EditTargetClassification>)","ensures","(ComposedDecision(editFiles, editFilesExternally, cs).allow?) <==>","(|cs| > 0 && !(EditTargetClassification.unavailable in cs) && editFiles &&","(!(EditTargetClassification.outside in cs) || editFilesExternally))","ensures","(ComposedDecision(editFiles, editFilesExternally, cs).ask? &&","ComposedDecision(editFiles, editFilesExternally, cs).reason == \"editor: target classification unavailable (fail closed)\")","<==> (|cs| == 0 || EditTargetClassification.unavailable in cs)","ensures","(ComposedDecision(editFiles, editFilesExternally, cs).ask? &&","ComposedDecision(editFiles, editFilesExternally, cs).reason == \"editor: editFiles toggle is off\")","<==> (!(|cs| == 0 || EditTargetClassification.unavailable in cs) && !editFiles)","ensures","(ComposedDecision(editFiles, editFilesExternally, cs).ask? &&","ComposedDecision(editFiles, editFilesExternally, cs).reason == \"editor: target is outside the workspace and editFilesExternally is off\")","<==> (|cs| > 0 && !(EditTargetClassification.unavailable in cs) &&","(EditTargetClassification.outside in cs) && editFiles && !editFilesExternally)"] },
+] as const
+export const COMPOSITION_COMPOSED_DECISION = "function ComposedDecision(editFiles: bool, editFilesExternally: bool, cs: seq<EditTargetClassification>): EditApprovalDecision\n{\n  evaluateEditAutoApproval(EditApprovalContext(editFiles, editFilesExternally, aggregateClassifications(cs)))\n}"
 

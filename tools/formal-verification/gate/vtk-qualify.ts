@@ -28,6 +28,8 @@ import { dirname, join, resolve } from "node:path"
 import {
 	COMPOSITION,
 	COMPOSITION_CHALLENGES,
+	COMPOSITION_COMPOSED_DECISION,
+	COMPOSITION_THEOREM_CONTRACTS,
 	CONSERVATION_DRIVER,
 	CORRESPONDENCE,
 	DOMAIN_DRIVER,
@@ -1910,6 +1912,73 @@ export function compositionScopeSelection(
 	}
 }
 
+/**
+ * ACT-CLINEMM-VTK-07-C2 — BOUNDED, TARGET-SPECIFIC THEOREM CONTRACT BINDING.
+ *
+ * C1 verified the composition lemmas but bound only their NAMES and the
+ * verification count: a same-name lemma with a WEAKENED contract would still
+ * verify. These two helpers extract the whitespace-normalized clause block of a
+ * named composition lemma (signature + `requires`/`ensures` lines) and the
+ * `ComposedDecision` definition, and compare them against the FROZEN expected
+ * text in kernels.ts. This is a target-specific check, not a generic parser.
+ */
+export function extractCompositionLemmaClauses(text: string, lemma: string): string[] {
+	const lines = text.split("\n")
+	const start = lines.findIndex((l) => l.startsWith(`lemma ${lemma}(`))
+	if (start < 0) {
+		throw new GateFailure("COMPOSITION", `REQUIRED THEOREM LEMMA '${lemma}' absent from the composition evidence`)
+	}
+	const out: string[] = []
+	for (let i = start; i < lines.length; i += 1) {
+		const trimmed = lines[i]!.trim()
+		if (trimmed.length === 0) continue
+		if (trimmed.startsWith("{")) break
+		out.push(trimmed)
+	}
+	return out
+}
+
+export function extractComposedDecisionDefinition(text: string): string {
+	const lines = text.split("\n")
+	const start = lines.findIndex((l) => l.startsWith("function ComposedDecision("))
+	if (start < 0) {
+		throw new GateFailure("COMPOSITION", "REQUIRED DECLARATION 'ComposedDecision' absent from the composition evidence")
+	}
+	const out: string[] = []
+	let depth = 0
+	let opened = false
+	for (let i = start; i < lines.length; i += 1) {
+		const line = lines[i]!.replace(/\s+$/, "")
+		out.push(line)
+		for (const ch of line) {
+			if (ch === "{") {
+				depth += 1
+				opened = true
+			} else if (ch === "}") {
+				depth -= 1
+			}
+		}
+		if (opened && depth === 0) break
+	}
+	return out.join("\n")
+}
+
+export function assertCompositionTheoremContracts(lemmaText: string): void {
+	for (const { theorem, lemma, clauses } of COMPOSITION_THEOREM_CONTRACTS) {
+		const actual = extractCompositionLemmaClauses(lemmaText, lemma)
+		if (actual.join("\n") !== [...clauses].join("\n")) {
+			throw new GateFailure(
+				"COMPOSITION",
+				`THEOREM CONTRACT DRIFT for '${lemma}' (${theorem}): the frozen requires/ensures strength is not conserved (expected ${clauses.length} clause line(s))`,
+			)
+		}
+	}
+	const cd = extractComposedDecisionDefinition(lemmaText)
+	if (cd !== COMPOSITION_COMPOSED_DECISION) {
+		throw new GateFailure("COMPOSITION", "COMPOSED DECISION DEFINITION DRIFT: 'ComposedDecision' is not the frozen wiring")
+	}
+}
+
 export function checkComposition(work: string, models: Record<string, ModelHandle>): CompositionSummary {
 	const spec = COMPOSITION
 	const members: Array<{ id: string; text: string }> = []
@@ -1925,6 +1994,9 @@ export function checkComposition(work: string, models: Record<string, ModelHandl
 		throw new GateFailure("COMPOSITION", `MISSING_COMPOSITION_EVIDENCE: lemma file absent: ${spec.lemmasFile}`)
 	}
 	const lemmaText = read(lemmaPath)
+	// ACT-CLINEMM-VTK-07-C2 — bind the theorem CONTRACT STRENGTH, not only the
+	// lemma names: a same-name weakened contract is refused here.
+	assertCompositionTheoremContracts(lemmaText)
 	const assembled = assembleComposition(members, spec, lemmaText)
 	assertCompositionDeclarations(assembled.text)
 	const dir = join(work, "composition")
@@ -2392,6 +2464,36 @@ export function runCompositionChallenges(
 				omitted,
 			)
 			assertCompositionDeclarations(assembled.text)
+		}),
+	)
+
+	// ACT-CLINEMM-VTK-07-C2 — SAME-NAME WEAKENED CONTRACT: keep the lemma name,
+	// replace T11's fail-closed ensures with a tautology. The contract binding
+	// (not the name, not the verification count) must reject it.
+	out.push(
+		expectRejection("COMPOSITION_THEOREM_WEAKENED", "COMPOSITION", () => {
+			const lemmas = read(join(ROOT, COMPOSITION.lemmasFile))
+			const weakened = lemmas.replace(
+				"  ensures ComposedDecision(editFiles, editFilesExternally, cs).ask?\n",
+				"  ensures ComposedDecision(editFiles, editFilesExternally, cs) == ComposedDecision(editFiles, editFilesExternally, cs)\n",
+			)
+			if (weakened === lemmas) throw new Error("control could not weaken the theorem contract")
+			assertCompositionTheoremContracts(weakened)
+		}),
+	)
+
+	// ACT-CLINEMM-VTK-07-C2 — ComposedDecision wiring mutated (a generated
+	// downstream policy / wiring drift in the disposable subject): the frozen
+	// ComposedDecision definition binding must reject it.
+	out.push(
+		expectRejection("COMPOSED_DECISION_WIRING_MUTATED", "COMPOSITION", () => {
+			const lemmas = read(join(ROOT, COMPOSITION.lemmasFile))
+			const mutated = lemmas.replace(
+				"evaluateEditAutoApproval(EditApprovalContext(editFiles, editFilesExternally, aggregateClassifications(cs)))",
+				"evaluateEditAutoApproval(EditApprovalContext(editFiles, true, aggregateClassifications(cs)))",
+			)
+			if (mutated === lemmas) throw new Error("control could not mutate the ComposedDecision wiring")
+			assertCompositionTheoremContracts(mutated)
 		}),
 	)
 
