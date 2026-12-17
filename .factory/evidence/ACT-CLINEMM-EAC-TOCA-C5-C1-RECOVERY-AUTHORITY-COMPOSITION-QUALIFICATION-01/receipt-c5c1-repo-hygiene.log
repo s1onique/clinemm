@@ -1,0 +1,8 @@
+# C5-C1 repository hygiene receipt
+# subject_head=43629765995cd3502db637bfcea8f4f1cc43136b
+# subject_tree=efc0658088e68148e34f10e685f71fe9391e93cb
+# command=bun run verify:repository-hygiene
+# executed_at_utc=2026-12-17T17:36Z
+[0m[2m[35m$[0m [2m[1mbun factory/scripts/check-repository-hygiene.ts[0m
+repository-root hygiene gate PASS: 18589 tracked paths, 0 ephemeral root fixtures
+C5C1_REPO_HYGIENE_EXIT=0
