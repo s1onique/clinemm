@@ -2386,7 +2386,7 @@ function main(): number {
 		challenges.push(...compositionChallenges)
 		// C2 W1.3 — the EXECUTED integrity set must EQUAL the DECLARED set, with
 		// no duplicate and no unexpected family.
-		const declaredIds = INTEGRITY_CHALLENGES.map((c) => c.id)
+		const declaredIds = [...INTEGRITY_CHALLENGES.map((c) => c.id), ...COMPOSITION_CHALLENGES.map((c) => c.id)]
 		const executedIds = challenges.map((c) => c.id)
 		const execSeen = new Set<string>()
 		const execDup: string[] = []
