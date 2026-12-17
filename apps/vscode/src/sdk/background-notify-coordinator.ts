@@ -5782,6 +5782,30 @@ export class BackgroundNotifyCoordinator {
 			disposition.kind === "containment_failed"
 				? { ...disposition, sessionId, taskId }
 				: { ...disposition, sessionId, taskId }
+		// ACT-CLINEMM-EAC-TOCA-C4 — AUTHORITY PRECEDENCE (D03 / S2).
+		//
+		// A retained `containment_failed` disposition is the job-specific
+		// CONTAINMENT AUTHORITY: its owned PGID may STILL BE ALIVE, it is
+		// the one kind that `evictReclaimableTerminalDispositions` never
+		// reclaims, it is the only kind `irrecoverableObservationJobIdsForOwner`
+		// reports to the completion barrier, and it is retired ONLY by its own
+		// authoritative lifecycle (`resolveContainmentRequirement`).
+		//
+		// A weaker, LATER write for the same identity — an evidence-loss
+		// marker (`terminal_fact_unretained`) or a `capacity_refused`
+		// disposition arriving through a duplicate / reordered lifecycle
+		// event — must NOT silently downgrade that authority: doing so would
+		// erase the unproven-containment requirement and make the host treat
+		// the obligation as an ordinary evidence gap while the owned process
+		// group may still be alive.
+		//
+		// The stronger verdict ALWAYS wins in either arrival order (a later
+		// `containment_failed` still replaces any weaker marker in place).
+		// One slot per jobId, cap unchanged, no new store.
+		const existing = this.terminalDispositions.get(disposition.jobId)
+		if (existing?.kind === "containment_failed" && disposition.kind !== "containment_failed") {
+			return
+		}
 		// REPLACE in place for a repeated disposition of the same
 		// logical job (mutual exclusion — one slot per jobId).
 		this.terminalDispositions.delete(disposition.jobId)
