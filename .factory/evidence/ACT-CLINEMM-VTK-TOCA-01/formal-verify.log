@@ -1,0 +1,54 @@
+# ACT-CLINEMM-VTK-TOCA-01 formal-verify gate log
+MODEL=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tools/formal-verification/verification/vtk_toca.terminal-authority.dfy
+MODEL_SHA256=70f86bca326f212bf459bc1064e1a053df549bc1fc075218c03336e7b1ae5335
+AUDIT_EXIT=0 AUDIT_FINDINGS=0 AUDIT_OUT=Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification
+VERIFY_EXIT=0 VERIFIED=52 ERRORS=0
+DAFNY_VERSION=4.11.0
+EXECUTE_EXIT=0 ARTIFACT_SHA256=5e0047992efdc53b2e7a2c3135780aa406432d94d5b48be5a58aa0152c34dcca OUTPUT_ROWS=23
+HARNESS_EXPECTED_EQUALITY=EXACT NEGATIVE_CONTROL=DETECTED DISTINCT_ROWS=23
+--- VTK_TOCA_FORMAL_VERIFY --- PASS failures=0
+# RAW COMPILE OUTPUT (tail)
+Dafny program verifier finished with 3 verified, 0 errors
+Error: Unable to start node.js (node): An error occurred trying to start process 'node' with working directory '/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-lKIMqx/vtk-toca-formal-53vt8f'. No such file or directory
+# RAW EXECUTION OUTPUT
+H01-init|safe=true|held=0|observed=0|settlements=0|publishes=0|gen=0|owner=0|epoch=0|episode=0|total=0|authorized=false|completed=false|commits=0|containment=0|reservations=0|unretained=0|refused=0|receipts=0|secondary=0
+H02-valid-intervention|safe=true|held=0|observed=0|settlements=0|publishes=1|gen=1|owner=1|epoch=0|episode=0|total=0|authorized=false|completed=false|commits=0|containment=0|reservations=0|unretained=0|refused=0|receipts=0|secondary=0
+H03-stale-after-successor|safe=true|held=0|observed=0|settlements=0|publishes=1|gen=2|owner=2|epoch=0|episode=0|total=0|authorized=false|completed=false|commits=0|containment=0|reservations=0|unretained=0|refused=0|receipts=0|secondary=0
+H04-foreign-phase-write|safe=true|held=0|observed=0|settlements=0|publishes=0|gen=1|owner=1|epoch=0|episode=0|total=0|authorized=false|completed=false|commits=0|containment=0|reservations=0|unretained=0|refused=0|receipts=0|secondary=0
+H05-recovery-bounded|safe=true|held=0|observed=0|settlements=0|publishes=0|gen=1|owner=1|epoch=0|episode=2|total=2|authorized=false|completed=false|commits=0|containment=0|reservations=0|unretained=0|refused=0|receipts=0|secondary=0
+H06-fresh-entitlement|safe=true|held=0|observed=1|settlements=1|publishes=0|gen=1|owner=1|epoch=1|episode=1|total=3|authorized=false|completed=false|commits=0|containment=0|reservations=0|unretained=0|refused=0|receipts=0|secondary=0
+H07-missing-evidence|safe=true|held=1|observed=0|settlements=0|publishes=0|gen=1|owner=1|epoch=0|episode=0|total=0|authorized=false|completed=false|commits=0|containment=0|reservations=0|unretained=0|refused=0|receipts=0|secondary=0
+H08-multi-obligation-partial|safe=true|held=2|observed=1|settlements=1|publishes=0|gen=1|owner=1|epoch=1|episode=0|total=0|authorized=false|completed=false|commits=0|containment=0|reservations=0|unretained=0|refused=0|receipts=1|secondary=0
+H09-foreign-settlement|safe=true|held=0|observed=1|settlements=1|publishes=0|gen=1|owner=1|epoch=1|episode=0|total=0|authorized=false|completed=false|commits=0|containment=0|reservations=0|unretained=0|refused=0|receipts=0|secondary=0
+H10-snapshot-deferred|safe=true|held=0|observed=1|settlements=1|publishes=0|gen=1|owner=1|epoch=1|episode=0|total=0|authorized=false|completed=false|commits=0|containment=0|reservations=0|unretained=0|refused=0|receipts=0|secondary=0
+H11-primary-at-cap|safe=true|held=0|observed=0|settlements=0|publishes=0|gen=0|owner=0|epoch=0|episode=0|total=0|authorized=false|completed=false|commits=0|containment=0|reservations=0|unretained=0|refused=0|receipts=128|secondary=1
+H12-both-at-cap|safe=true|held=0|observed=0|settlements=0|publishes=0|gen=0|owner=0|epoch=0|episode=0|total=0|authorized=false|completed=false|commits=0|containment=0|reservations=0|unretained=0|refused=0|receipts=128|secondary=128
+H13-refused|safe=true|held=0|observed=0|settlements=0|publishes=0|gen=0|owner=0|epoch=0|episode=0|total=0|authorized=false|completed=false|commits=0|containment=0|reservations=0|unretained=0|refused=1|receipts=128|secondary=128
+H14-reservations|safe=true|held=0|observed=0|settlements=0|publishes=0|gen=0|owner=0|epoch=0|episode=0|total=0|authorized=false|completed=false|commits=0|containment=0|reservations=1|unretained=0|refused=0|receipts=0|secondary=0
+H14-flags|prot1=true|has1=true|has2=false
+H15-containment-reconciled|safe=true|held=0|observed=1|settlements=1|publishes=0|gen=1|owner=1|epoch=1|episode=0|total=0|authorized=false|completed=false|commits=0|containment=0|reservations=0|unretained=0|refused=0|receipts=0|secondary=0
+H16-containment-foreign-owner|safe=true|held=1|observed=0|settlements=0|publishes=0|gen=1|owner=1|epoch=0|episode=0|total=0|authorized=false|completed=false|commits=0|containment=1|reservations=0|unretained=0|refused=0|receipts=0|secondary=0
+H17-containment-stale-pgid|safe=true|held=1|observed=0|settlements=0|publishes=0|gen=1|owner=1|epoch=0|episode=0|total=0|authorized=false|completed=false|commits=0|containment=1|reservations=0|unretained=0|refused=0|receipts=0|secondary=0
+H18-completion-authorized|safe=true|held=0|observed=0|settlements=0|publishes=0|gen=1|owner=1|epoch=0|episode=0|total=0|authorized=false|completed=true|commits=1|containment=0|reservations=0|unretained=0|refused=0|receipts=0|secondary=0
+H19-completion-blocked-by-hold|safe=true|held=1|observed=0|settlements=0|publishes=0|gen=1|owner=1|epoch=0|episode=0|total=0|authorized=false|completed=false|commits=0|containment=0|reservations=0|unretained=0|refused=0|receipts=0|secondary=0
+H20-completion-blocked-by-run|safe=true|held=0|observed=0|settlements=0|publishes=0|gen=1|owner=1|epoch=0|episode=0|total=0|authorized=false|completed=false|commits=0|containment=0|reservations=0|unretained=0|refused=0|receipts=0|secondary=0
+H21-stale-commit-refused|safe=true|held=0|observed=0|settlements=0|publishes=0|gen=1|owner=1|epoch=0|episode=0|total=0|authorized=true|completed=false|commits=0|containment=0|reservations=0|unretained=0|refused=0|receipts=0|secondary=0
+H22-composed-trace|safe=true|held=1|observed=1|settlements=1|publishes=1|gen=2|owner=2|epoch=1|episode=0|total=1|authorized=false|completed=false|commits=0|containment=1|reservations=1|unretained=0|refused=0|receipts=0|secondary=0
+# RECEIPT
+VTK_TOCA_FORMAL_VERIFY=PASS
+MODEL_SHA256=70f86bca326f212bf459bc1064e1a053df549bc1fc075218c03336e7b1ae5335
+VERIFIED=52
+ERRORS=0
+TIMEOUTS=0
+AUDIT_FINDINGS=0
+NO_BYPASS_STATIC_SCAN=CLEAN
+COMPILED_ARTIFACT_SHA256=5e0047992efdc53b2e7a2c3135780aa406432d94d5b48be5a58aa0152c34dcca
+EXECUTED_ROWS=23
+HARNESS_EXPECTED_EQUALITY=EXACT
+HARNESS_NEGATIVE_CONTROL=DETECTED
+INPUT_SENSITIVITY_DISTINCT_ROWS=23
+DAFNY_VERSION=4.11.0
+EXECUTION_RUNTIME=/Volumes/UserData/Users/chistyakov/.bun/bin/bun
+GATE=tools/formal-verification/verification/vtk_toca.formal-verify.ts
