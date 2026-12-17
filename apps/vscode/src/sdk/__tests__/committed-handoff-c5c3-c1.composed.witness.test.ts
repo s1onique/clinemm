@@ -844,6 +844,201 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
 			FOREIGN_JOB_ID,
 		])
 	})
+
+	/**
+	 * L04 / R01 — SUCCESSOR-RUN FENCING AND PROGRESS (production correspondence).
+	 *
+	 * Model rows established (tools/formal-verification/verification/
+	 * vtk_toca.committed-handoff-settlement.dfy):
+	 *   L04_SuccessorRunChangeConserves / L04_StalePredecessorCannotDischarge /
+	 *   L04_StalePredecessorCommitDoesNotDischarge / L04_RegistrationNeverDischarges /
+	 *   L04_RequestIsNotProgress — a run handover within the SAME stable owner
+	 *   conserves the owed obligation J; a stale predecessor commitment settles
+	 *   nothing; neither registration nor a completion request is progress.
+	 *   R01_SuccessorSettlesStalePredecessorRejected — the authorized successor
+	 *   settles J while the stale predecessor is rejected, and exactly ONE
+	 *   authoritative completion is published.
+	 *
+	 * DECLARED MODEL -> PRODUCTION MAPPING (REAL_PRODUCTION_SEAM):
+	 *   owner        -> the stable owner triple (SESSION_ID, TASK_ID) the
+	 *                   coordinator resolves; UNCHANGED across the handover.
+	 *   inv/Deferred -> the runtime invocation identity the deferred canonical
+	 *                   observation is keyed by (recordDeferredCanonicalObservation),
+	 *                   carried by the committed handoff's `toolCallId`.
+	 *   run authority-> the invoking runtime run. The PREDECESSOR run's uncommitted
+	 *                   deferred registration loses commit authority at the run
+	 *                   boundary through the production owner-scoped supersession
+	 *                   authority (`discardDeferredCanonicalObservationsForOwner`,
+	 *                   the same call the production abort/supersession lifecycle
+	 *                   makes); the SUCCESSOR run observes J under its OWN
+	 *                   invocation identity.
+	 *   tool/job/terminal/isError -> the runtime's committed tool-result handoff.
+	 *   owed/settled -> the coordinator's owner-scoped unconsumed terminal
+	 *                   obligation projection.
+	 *   publications -> the SdkSessionEventCoordinator's authoritative completion
+	 *                   publication (`isAuthoritativelyCompletedResult`).
+	 *
+	 * HONEST MAPPING LIMIT: the model CONSERVES the predecessor's pending record
+	 * across the run change and rejects the stale handoff on its `run` field;
+	 * production carries no `run` field on the committed handoff (its identity is
+	 * the invocation identity), so the SAME observable invariants are produced by
+	 * the supersession release: the owed obligation is conserved, the stale
+	 * predecessor handoff — a perfectly authentic payload — settles NOTHING, the
+	 * authorized successor settles J exactly once, and exactly one authoritative
+	 * completion is published.
+	 */
+	it("L04/R01: authorized successor run settles the predecessor-owned terminal job J while a stale predecessor commitment cannot, and exactly one authoritative completion is published", async () => {
+		const model = new ScriptedModel()
+		// autoCommit OFF: each commitment is delivered through the REAL settlement
+		// authority explicitly, so the stale/authorized contrast is controlled.
+		const f = await composeFixture(model, { autoCommit: false })
+		fixture = f
+
+		const PREDECESSOR_CALL_ID = "call-c5c3c1-predecessor-run"
+		const SUCCESSOR_CALL_ID = "call-c5c3c1-successor-run"
+
+		// ---- R01-a: the real owned terminal job J + its retained obligation ----
+		const started = await f.manager.start(
+			{
+				command: "printf 'c5c3c1-successor\\\\n'",
+				cwd: workdir,
+				waitBudgetMs: 5_000,
+				executionDeadlineMs: 10_000,
+			},
+			{ sessionId: SESSION_ID } as never,
+		)
+		f.translatorState.recordLaunchedBackgroundJob(started.jobId)
+		await started.terminalPromise
+		const status = await f.manager.status({ jobId: started.jobId, waitMs: 0 })
+		expect(status.ok).toBe(true)
+		if (!status.ok) throw new Error("fixture requires a readable terminal snapshot")
+		expect(status.snapshot.state).toBe("exited")
+		expect(status.snapshot.exitCode).toBe(0)
+		expect(f.manager.observeTerminalJob(started.jobId)?.ownerSessionId).toBe(SESSION_ID)
+		expect(
+			f.notify.recordNonNotifyTerminalObservation({
+				jobId: started.jobId,
+				sessionId: SESSION_ID,
+				taskId: TASK_ID,
+			}).kind,
+		).toBe("recorded")
+		expect(
+			recordTerminalReceiptFromLifecycle(f.notify, {
+				event: "command_job_terminal_committed",
+				jobId: started.jobId,
+				ownerSessionId: SESSION_ID,
+				ownerTaskId: TASK_ID,
+				jobState: status.snapshot.state,
+				exitCode: status.snapshot.exitCode,
+			}).kind,
+		).toBe("recorded")
+		// Unrelated foreign obligation for conservation assertions.
+		expect(
+			f.notify.recordNonNotifyTerminalObservation({
+				jobId: FOREIGN_JOB_ID,
+				sessionId: FOREIGN_SESSION_ID,
+				taskId: FOREIGN_TASK_ID,
+			}).kind,
+		).toBe("recorded")
+		expect(f.ownedOutstanding()).toEqual([started.jobId])
+
+		// ---- L04: a completion REQUEST is not progress ------------------------
+		await f.emitSubmitAndExit()
+		expect(f.completionCommits()).toBe(0)
+		expect(f.currentPhase()).not.toBe("completed")
+		expect(f.ownedOutstanding()).toEqual([started.jobId])
+
+		// ---- R01-b: the PREDECESSOR run observes J through the REAL tool ------
+		f.armCommandStatus(started.jobId, PREDECESSOR_CALL_ID, 0)
+		await f.host.runTurn({ sessionId: SESSION_ID, prompt: "predecessor run observes the predecessor-owned job" })
+		expect(f.observedHandoffs).toHaveLength(1)
+		const predecessorHandoff = f.observedHandoffs[0]
+		if (!predecessorHandoff) throw new Error("the predecessor run must deliver its committed handoff")
+		expect(predecessorHandoff.toolCallId).toBe(PREDECESSOR_CALL_ID)
+		expect(predecessorHandoff.toolName).toBe("command_status")
+		expect(predecessorHandoff.isError).toBe(false)
+		const predecessorOutput = (
+			Array.isArray(predecessorHandoff.output) ? predecessorHandoff.output : [predecessorHandoff.output]
+		) as Array<Record<string, unknown>>
+		expect(predecessorOutput[0]?.ok).toBe(true)
+		expect(predecessorOutput[0]?.jobId).toBe(started.jobId)
+		expect(predecessorOutput[0]?.state).toBe(status.snapshot.state)
+		// Registration NEVER discharges (L04_RegistrationNeverDischarges).
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(1)
+		expect(f.ownedOutstanding()).toEqual([started.jobId])
+		expect(f.completionCommits()).toBe(0)
+
+		// ---- R01-c: the run boundary supersedes the predecessor run -----------
+		// The successor run belongs to the SAME stable owner (SESSION_ID, TASK_ID).
+		// The production supersession authority releases the predecessor's
+		// uncommitted deferred registration WITHOUT settlement; the owed
+		// obligation J is CONSERVED (fail-safe direction).
+		const released = f.notify.discardDeferredCanonicalObservationsForOwner({ sessionId: SESSION_ID })
+		expect(released).toBe(1)
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(0)
+		expect(f.ownedOutstanding()).toEqual([started.jobId])
+
+		const commit = (handoff: CommitHandoff): number => f.notify.commitDeferredCanonicalObservations(handoff)
+
+		// ---- R01-d: the STALE PREDECESSOR commitment cannot settle J ----------
+		// The predecessor handoff is the runtime's OWN authentic result (declared
+		// tool, no error, ok/jobId/state payload) — only its superseded authority
+		// is gone, and that alone refuses settlement.
+		expect(commit(predecessorHandoff)).toBe(0)
+		expect(f.ownedOutstanding()).toEqual([started.jobId])
+		expect(f.completionCommits()).toBe(0)
+		expect(f.currentPhase()).not.toBe("completed")
+
+		// ---- R01-e: the AUTHORIZED SUCCESSOR run observes J -------------------
+		f.armCommandStatus(started.jobId, SUCCESSOR_CALL_ID, 2)
+		await f.host.runTurn({ sessionId: SESSION_ID, prompt: "successor run observes the predecessor-owned job" })
+		// Two provider runs: predecessor (2 dispatches) + successor (2 dispatches).
+		expect(model.requests.length).toBe(4)
+		expect(f.observedHandoffs).toHaveLength(2)
+		const successorHandoff = f.observedHandoffs[1]
+		if (!successorHandoff) throw new Error("the successor run must deliver its committed handoff")
+		expect(successorHandoff.toolCallId).toBe(SUCCESSOR_CALL_ID)
+		expect(successorHandoff.toolName).toBe("command_status")
+		expect(successorHandoff.isError).toBe(false)
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(1)
+		expect(f.ownedOutstanding()).toEqual([started.jobId])
+
+		// ---- R01-f: the successor committed handoff settles J EXACTLY ONCE ----
+		expect(commit(successorHandoff)).toBe(1)
+		expect(f.ownedOutstanding()).toEqual([])
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(0)
+		// A duplicate successor commitment cannot discharge twice.
+		expect(commit(successorHandoff)).toBe(0)
+		// The stale predecessor commitment STILL cannot settle anything.
+		expect(commit(predecessorHandoff)).toBe(0)
+		expect(f.ownedOutstanding()).toEqual([])
+		// The unrelated foreign obligation is conserved (never discharged).
+		expect(f.notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID)).toEqual([
+			FOREIGN_JOB_ID,
+		])
+
+		// ---- L07/Q03: exactly ONE authoritative completion is published -------
+		await f.emitSubmitAndExit()
+		expect(f.completionCommits()).toBe(1)
+		expect(f.completedPhaseWrites()).toBe(1)
+		expect(f.authoritativePublications).toHaveLength(1)
+		expect(f.currentPhase()).toBe("completed")
+
+		// ---- late duplicate + repeated re-evaluation: no second publication ----
+		await f.events.handleSessionEvent(
+			agentEvent(SESSION_ID, { type: "done", reason: "completed", text: "Task completed.", iterations: 1 }),
+		)
+		await f.events.reevaluateDeferredCompletionBarrier()
+		await drainContinuationTrigger()
+		expect(f.completionCommits()).toBe(1)
+		expect(f.authoritativePublications).toHaveLength(1)
+		expect(f.currentPhase()).toBe("completed")
+		expect(model.requests.length).toBe(4)
+		expect(f.manager.hasRunningBackgroundJobForOwner(SESSION_ID)).toBe(false)
+		expect(f.notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID)).toEqual([
+			FOREIGN_JOB_ID,
+		])
+	})
 })
 
 
