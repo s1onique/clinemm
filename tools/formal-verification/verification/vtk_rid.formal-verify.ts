@@ -30,13 +30,23 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync,
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
+import { resolveRidEvidenceOut } from "./vtk_rid.evidence-out"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO = resolve(HERE, "../../..")
 const TOOL = join(REPO, "tools/formal-verification")
 const MODEL = join(HERE, "vtk_rid.recovery-attribution.dfy")
 const HARNESS = join(HERE, "vtk_rid.execution-harness.dfy")
-const EVIDENCE = join(REPO, ".factory/evidence/ACT-CLINEMM-VTK-RID-C2")
+// ACT-CLINEMM-VTK-RID-C3 — INVOCATION-OWNED destination (no silent fallback to
+// the historical ACT-CLINEMM-VTK-RID-C2 evidence tree).
+const EVIDENCE = (() => {
+	try {
+		return resolveRidEvidenceOut(REPO)
+	} catch (error) {
+		console.error(`FATAL: ${error instanceof Error ? error.message : String(error)}`)
+		process.exit(1)
+	}
+})()
 const RECEIPT = join(EVIDENCE, "formal-verify-receipt.txt")
 const LOGFILE = join(EVIDENCE, "formal-verify.log")
 

@@ -3162,22 +3162,196 @@ export function checkRidSourceBinding(seams: readonly RidSeamSpec[]): string[] {
 	return lines
 }
 
-export function checkRidExternalReceipt(gate: RidExternalGateSpec, receiptPathOverride?: string): string {
-	const receiptPath = receiptPathOverride ?? join(ROOT, gate.receipt)
-	if (!existsSync(receiptPath)) {
-		throw new GateFailure("RID_EXTERNAL_GATE_RECEIPT", `receipt missing for gate '${gate.gateId}': ${gate.receipt}`)
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-VTK-RID-C3 — STRICT RECEIPT PARSING, ROSTER AND IDENTITY BINDING.
+//
+// The C2 path (`checkRidExternalReceipt`) accepted a committed historical text
+// by marker PREFIX and never executed the producing gate, so a PASS could be
+// claimed from evidence that did not belong to the current inputs. The
+// functions below are the fail-closed replacement: a bounded strict `KEY=VALUE`
+// parser (duplicate / malformed / empty values fail, and `PASS_EXTRA` can never
+// satisfy `PASS` because values compare EXACTLY), an exact roster/identity
+// validator, and an identity snapshot over every bound input.
+// ---------------------------------------------------------------------------
+
+/** Strict bounded `KEY=VALUE` receipt parser. Duplicate/malformed lines fail. */
+export function parseRidReceiptStrict(text: string): Map<string, string> {
+	const map = new Map<string, string>()
+	const lines = text.split("\n")
+	for (let i = 0; i < lines.length; i++) {
+		const line = (lines[i] ?? "").replace(/\r$/, "")
+		if (line === "") continue
+		const eq = line.indexOf("=")
+		if (eq <= 0) {
+			throw new GateFailure("RID_EXTERNAL_GATE_RECEIPT", `malformed receipt line ${i + 1}: ${line.slice(0, 120)}`)
+		}
+		const key = line.slice(0, eq)
+		const value = line.slice(eq + 1)
+		if (!/^[A-Z][A-Z0-9_-]*$/.test(key)) {
+			throw new GateFailure("RID_EXTERNAL_GATE_RECEIPT", `malformed receipt key at line ${i + 1}: ${key.slice(0, 120)}`)
+		}
+		if (value.length === 0) {
+			throw new GateFailure("RID_EXTERNAL_GATE_RECEIPT", `empty receipt value for key '${key}'`)
+		}
+		if (map.has(key)) {
+			throw new GateFailure("RID_EXTERNAL_GATE_RECEIPT", `duplicate receipt key '${key}'`)
+		}
+		map.set(key, value)
 	}
-	const text = read(receiptPath)
-	const lines = text.split("\n").map((l) => l.trim())
-	for (const marker of gate.markers) {
-		if (!lines.some((l) => l === marker || l.startsWith(marker))) {
-			throw new GateFailure("RID_EXTERNAL_GATE_RECEIPT", `receipt for '${gate.gateId}' lacks required marker '${marker}'`)
+	return map
+}
+
+function ridRequireExact(map: Map<string, string>, gateId: string, key: string, want: string): void {
+	const got = map.get(key)
+	if (got === undefined) {
+		throw new GateFailure("RID_EXTERNAL_GATE_RECEIPT", `receipt for '${gateId}' lacks required key '${key}'`)
+	}
+	if (got !== want) {
+		throw new GateFailure("RID_EXTERNAL_GATE_RECEIPT", `receipt for '${gateId}': ${key}=${got} != required ${want}`)
+	}
+}
+
+interface RidGroupCounters {
+	readonly cases: number
+	readonly threeWay: number
+	readonly modelOnly: number
+	readonly mismatches: number
+}
+
+/** Exact CP01–CP10 group roster + arithmetic + real seam-suite roster. */
+export function validateRidCorrespondenceRoster(target: RidTargetSpec, map: Map<string, string>): void {
+	const groups = new Map<string, RidGroupCounters>()
+	for (const [key, value] of map) {
+		if (!key.startsWith("GROUP_")) continue
+		const id = key.slice("GROUP_".length)
+		const m = /^cases:(\d+),three_way:(\d+),model_only:(\d+),mismatches:(\d+)$/.exec(value)
+		if (m === null) {
+			throw new GateFailure("RID_CORRESPONDENCE_ROSTER", `GROUP_${id} has a malformed value: ${value.slice(0, 120)}`)
+		}
+		groups.set(id, { cases: Number(m[1]), threeWay: Number(m[2]), modelOnly: Number(m[3]), mismatches: Number(m[4]) })
+	}
+	for (const want of target.correspondenceGroups) {
+		if (!groups.has(want)) {
+			throw new GateFailure("RID_CORRESPONDENCE_ROSTER", `required correspondence group GROUP_${want} is absent from the receipt`)
 		}
 	}
-	if (/^VTK_RID_(?:FORMAL_VERIFY|MUTATION_CAMPAIGN|CORRESPONDENCE)=FAIL$/m.test(text)) {
-		throw new GateFailure("RID_EXTERNAL_GATE_RECEIPT", `receipt for '${gate.gateId}' records FAIL`)
+	for (const [id, c] of groups) {
+		if (!target.correspondenceGroups.includes(id)) {
+			throw new GateFailure("RID_CORRESPONDENCE_ROSTER", `unexpected correspondence group GROUP_${id} in the receipt`)
+		}
+		if (c.mismatches !== 0) {
+			throw new GateFailure("RID_CORRESPONDENCE_ROSTER", `group ${id} reports ${c.mismatches} unresolved mismatch(es)`)
+		}
+		if (c.cases <= 0) {
+			throw new GateFailure("RID_CORRESPONDENCE_ROSTER", `group ${id} reports zero cases`)
+		}
+		if (c.cases !== c.threeWay + c.modelOnly) {
+			throw new GateFailure(
+				"RID_CORRESPONDENCE_ROSTER",
+				`group ${id}: cases ${c.cases} != three_way ${c.threeWay} + model_only ${c.modelOnly}`,
+			)
+		}
 	}
-	return `RID_EXTERNAL_GATE_${gate.gateId.replace(/-/g, "_").toUpperCase()}=${sha256(text)}`
+	const num = (key: string): number => {
+		const v = map.get(key)
+		if (v === undefined || !/^\d+$/.test(v)) {
+			throw new GateFailure("RID_CORRESPONDENCE_ROSTER", `receipt lacks a numeric '${key}'`)
+		}
+		return Number(v)
+	}
+	const values = [...groups.values()]
+	const sumOf = (pick: (c: RidGroupCounters) => number): number => values.reduce((n, c) => n + pick(c), 0)
+	if (num("THREE_WAY_CASES") !== sumOf((c) => c.threeWay)) {
+		throw new GateFailure("RID_CORRESPONDENCE_ROSTER", "THREE_WAY_CASES does not equal the sum of the group three_way counts")
+	}
+	if (num("MODEL_ONLY_CASES") !== sumOf((c) => c.modelOnly)) {
+		throw new GateFailure("RID_CORRESPONDENCE_ROSTER", "MODEL_ONLY_CASES does not equal the sum of the group model_only counts")
+	}
+	if (num("CASE_CASES") + num("F03_CASE_COUNT") !== sumOf((c) => c.cases)) {
+		throw new GateFailure("RID_CORRESPONDENCE_ROSTER", "CASE_CASES + F03_CASE_COUNT does not equal the sum of the group cases")
+	}
+	if (num("F03_MODEL_AND_TS") + num("F03_TS_ONLY_OUT_OF_DOMAIN") !== num("F03_CASE_COUNT")) {
+		throw new GateFailure("RID_CORRESPONDENCE_ROSTER", "F03 category counts do not sum to F03_CASE_COUNT")
+	}
+	for (const seam of target.correspondenceSeams) {
+		const v = map.get(seam)
+		if (v === undefined) {
+			throw new GateFailure("RID_CORRESPONDENCE_ROSTER", `required real seam-suite line '${seam}' is absent from the receipt`)
+		}
+		const m = /^exit:0,files:(\d+)\/(\d+),tests:(\d+)\/(\d+)$/.exec(v)
+		if (m === null || m[1] !== m[2] || m[3] !== m[4] || Number(m[1]) <= 0 || Number(m[3]) <= 0) {
+			throw new GateFailure("RID_CORRESPONDENCE_ROSTER", `seam-suite line '${seam}' is not a complete zero-exit pass: ${v}`)
+		}
+	}
+}
+
+/** Validate one freshly produced gate receipt against its exact roster/identity. */
+export function validateRidGateReceipt(gate: RidExternalGateSpec, target: RidTargetSpec, text: string): string {
+	const map = parseRidReceiptStrict(text)
+	for (const marker of gate.markers) {
+		const eq = marker.indexOf("=")
+		if (eq <= 0) throw new GateFailure("RID_EXTERNAL_GATE_RECEIPT", `registry marker is malformed: ${marker}`)
+		ridRequireExact(map, gate.gateId, marker.slice(0, eq), marker.slice(eq + 1))
+	}
+	for (const key of gate.forbiddenKeys ?? []) {
+		if (map.has(key)) {
+			throw new GateFailure("RID_EXTERNAL_GATE_RECEIPT", `receipt for '${gate.gateId}' carries forbidden key '${key}'`)
+		}
+	}
+	for (const [key, value] of map) {
+		if (value === "FAIL" || value.startsWith("FAIL:")) {
+			throw new GateFailure("RID_EXTERNAL_GATE_RECEIPT", `receipt for '${gate.gateId}' records a failure value: ${key}=${value}`)
+		}
+	}
+	ridRequireExact(map, gate.gateId, "GATE", gate.gate)
+	if (gate.gateId === "formal-verify") {
+		ridRequireExact(map, gate.gateId, "MODEL_SHA256", target.modelSha256)
+		ridRequireExact(map, gate.gateId, "VERIFIED", String(target.expectedVerified))
+		const artifact = map.get("COMPILED_ARTIFACT_SHA256") ?? ""
+		if (!/^[0-9a-f]{64}$/.test(artifact)) {
+			throw new GateFailure("RID_EXTERNAL_GATE_RECEIPT", `receipt for '${gate.gateId}' lacks a 64-hex COMPILED_ARTIFACT_SHA256`)
+		}
+		const rows = Number(map.get("EXECUTED_ROWS") ?? "NaN")
+		if (!Number.isFinite(rows) || rows <= 0) {
+			throw new GateFailure("RID_EXTERNAL_GATE_RECEIPT", `receipt for '${gate.gateId}' reports no executed model rows`)
+		}
+	}
+	if (gate.gateId === "mutation-campaign") {
+		ridRequireExact(map, gate.gateId, "SUBJECT_MODEL_SHA256", target.modelSha256)
+	}
+	if (gate.gateId === "correspondence") {
+		ridRequireExact(map, gate.gateId, "MODEL_SHA256", target.modelSha256)
+		const artifact = map.get("COMPILED_ARTIFACT_SHA256") ?? ""
+		if (!/^[0-9a-f]{64}$/.test(artifact)) {
+			throw new GateFailure("RID_EXTERNAL_GATE_RECEIPT", `receipt for '${gate.gateId}' lacks a 64-hex COMPILED_ARTIFACT_SHA256`)
+		}
+		validateRidCorrespondenceRoster(target, map)
+	}
+	return sha256(text)
+}
+
+/** Bound-input identity snapshot (model + binding files + regression suites). */
+export type RidIdentitySnapshot = Record<string, string>
+
+export function ridIdentityPaths(target: RidTargetSpec): string[] {
+	return [...new Set([target.model, ...target.bindingFiles, ...target.regressionSuites])].sort()
+}
+
+export function ridIdentitySnapshot(target: RidTargetSpec): RidIdentitySnapshot {
+	const snap: RidIdentitySnapshot = {}
+	for (const path of ridIdentityPaths(target)) {
+		const p = join(ROOT, path)
+		if (!existsSync(p)) throw new GateFailure("RID_IDENTITY_BINDING", `bound input is missing: ${path}`)
+		snap[path] = sha256(read(p))
+	}
+	return snap
+}
+
+export function assertRidIdentityUnchanged(before: RidIdentitySnapshot, after: RidIdentitySnapshot, label: string): void {
+	const changed = Object.keys(before).filter((k) => before[k] !== after[k])
+	if (changed.length > 0) {
+		throw new GateFailure("RID_IDENTITY_DRIFT", `${label}: bound identity changed during execution: ${changed.join(", ")}`)
+	}
 }
 
 export function checkRidRoster(target: RidTargetSpec): void {
@@ -3212,62 +3386,533 @@ function writeRidReceipt(lines: string[]): void {
 	writeFileSync(RID_RECEIPT_OUT, `${lines.join("\n")}\n`, "utf8")
 }
 
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-VTK-RID-C3 — CONTROLLED-RUNNER SEAM + FRESH GATE EXECUTION.
+// ---------------------------------------------------------------------------
+
+export interface RidGateProcessOutcome {
+	readonly status: number | null
+	readonly signal: string | null
+	readonly spawnFailed: boolean
+	readonly out: string
+}
+
+export type RidGateRunner = (gate: RidExternalGateSpec, outDir: string) => RidGateProcessOutcome
+
+export interface RidGateExecution {
+	readonly gateId: string
+	readonly gate: string
+	readonly outDir: string
+	readonly startedAtMs: number
+	readonly finishedAtMs: number
+	readonly status: number | null
+	readonly receiptPath: string
+	readonly receiptSha256: string
+	readonly stdoutPath: string
+}
+
+export function executeRidExternalGate(
+	target: RidTargetSpec,
+	gate: RidExternalGateSpec,
+	outDir: string,
+	runner?: RidGateRunner,
+): RidGateExecution {
+	const startedAtMs = Date.now()
+	const actual: RidGateRunner =
+		runner ??
+		((g, dir) => {
+			const r = run([bunBin(), g.gate], ROOT, { RID_EVIDENCE_OUT: dir }, 1_800_000)
+			return { status: r.status, signal: r.signal, spawnFailed: r.spawnFailed, out: r.out }
+		})
+	const outcome = actual(gate, outDir)
+	const finishedAtMs = Date.now()
+	const stdoutPath = join(outDir, `${gate.gateId}.process.log`)
+	writeFileSync(stdoutPath, outcome.out ?? "", "utf8")
+	if (outcome.spawnFailed) {
+		throw new GateFailure("RID_EXTERNAL_GATE_EXECUTION", `gate '${gate.gateId}' could not be spawned: ${(outcome.out ?? "").slice(-300)}`)
+	}
+	if (outcome.signal !== null) {
+		throw new GateFailure("RID_EXTERNAL_GATE_EXECUTION", `gate '${gate.gateId}' was signalled (${outcome.signal}); a killed child is not a pass`)
+	}
+	if (outcome.status !== 0) {
+		throw new GateFailure(
+			"RID_EXTERNAL_GATE_EXECUTION",
+			`gate '${gate.gateId}' exited ${String(outcome.status)}; a child PASS string cannot override a failed exit: ${(outcome.out ?? "").slice(-300)}`,
+		)
+	}
+	const receiptPath = join(outDir, gate.receiptName)
+	if (!existsSync(receiptPath)) {
+		throw new GateFailure("RID_EXTERNAL_GATE_RECEIPT", `gate '${gate.gateId}' exited 0 but wrote no fresh receipt at ${receiptPath}`)
+	}
+	const receiptSha256 = validateRidGateReceipt(gate, target, read(receiptPath))
+	return { gateId: gate.gateId, gate: gate.gate, outDir, startedAtMs, finishedAtMs, status: outcome.status, receiptPath, receiptSha256, stdoutPath }
+}
+
+/** SYNTHETIC fixture receipt for controlled-runner controls ONLY (never qualification evidence). */
+export function syntheticRidGateReceipt(gate: RidExternalGateSpec, target: RidTargetSpec): string {
+	const lines: string[] = []
+	if (gate.gateId === "formal-verify") {
+		lines.push(
+			"VTK_RID_FORMAL_VERIFY=PASS",
+			`MODEL_SHA256=${target.modelSha256}`,
+			`VERIFIED=${target.expectedVerified}`,
+			"ERRORS=0",
+			"TIMEOUTS=0",
+			"AUDIT_FINDINGS=0",
+			"NO_BYPASS_STATIC_SCAN=CLEAN",
+			`COMPILED_ARTIFACT_SHA256=${"a".repeat(64)}`,
+			"EXECUTED_ROWS=29",
+			"HARNESS_EXPECTED_EQUALITY=EXACT",
+			"HARNESS_NEGATIVE_CONTROL=DETECTED",
+			"DAFNY_VERSION=4.11.0",
+			"EXECUTION_RUNTIME=bun",
+			`GATE=${gate.gate}`,
+		)
+	} else if (gate.gateId === "mutation-campaign") {
+		lines.push(
+			"VTK_RID_MUTATION_CAMPAIGN=PASS",
+			"MUTATION_ID_COUNT=8/8",
+			"MUTATION_ARM_COUNT=9/9",
+			`SUBJECT_MODEL_SHA256=${target.modelSha256}`,
+			"POSITIVE_BEFORE=CLEAN",
+			"POSITIVE_AFTER=CLEAN",
+			"F04_CLASSIFIER_RED=9-fail-captured",
+			"F04_CLASSIFIER_GREEN=20-pass",
+			"M02A_ARM=EXPECTED_SEMANTIC_REJECTION",
+			"M02B_HISTORICAL_ARM=EXPECTED_SEMANTIC_REJECTION",
+			`GATE=${gate.gate}`,
+		)
+	} else {
+		lines.push(
+			"VTK_RID_CORRESPONDENCE=PASS",
+			"F03_UNICODE_MATRIX=PASS",
+			`MODEL_SHA256=${target.modelSha256}`,
+			`COMPILED_ARTIFACT_SHA256=${"b".repeat(64)}`,
+			"CASE_CASES=452",
+			"THREE_WAY_CASES=509",
+			"MODEL_ONLY_CASES=11",
+			"F03_CASE_COUNT=68",
+			"F03_MODEL_AND_TS=66",
+			"F03_TS_ONLY_OUT_OF_DOMAIN=2",
+			"COMPARATOR_NEGATIVE_CONTROL=DETECTED",
+			"CP06_CP09_CODEC_HOST_RUNTIME=exit:0,files:5/5,tests:43/43",
+			"CP07_RETENTION_COMPACTION=exit:0,files:1/1,tests:5/5",
+			"CP09_OBSERVER_ATTEMPT_IDENTITY=exit:0,files:2/2,tests:8/8",
+			"GROUP_CP01=cases:10,three_way:10,model_only:0,mismatches:0",
+			"GROUP_CP02=cases:10,three_way:10,model_only:0,mismatches:0",
+			"GROUP_CP03=cases:5,three_way:5,model_only:0,mismatches:0",
+			"GROUP_CP04=cases:10,three_way:10,model_only:0,mismatches:0",
+			"GROUP_CP04-F03=cases:68,three_way:66,model_only:2,mismatches:0",
+			"GROUP_CP05=cases:9,three_way:0,model_only:9,mismatches:0",
+			"GROUP_CP06=cases:4,three_way:4,model_only:0,mismatches:0",
+			"GROUP_CP08=cases:2,three_way:2,model_only:0,mismatches:0",
+			"GROUP_CP10=cases:402,three_way:402,model_only:0,mismatches:0",
+			`GATE=${gate.gate}`,
+		)
+	}
+	return `${lines.join("\n")}\n`
+}
+
+export interface RidScopeSelection {
+	readonly run: boolean
+	readonly reason: string
+}
+
+/**
+ * ACT-CLINEMM-VTK-RID-C3 — selection contract: the DEFAULT (unscoped) canonical
+ * run includes the RID target; a scoped kernel selection keeps the incumbent
+ * semantics and does NOT claim it.
+ */
+export function ridScopeSelection(kernelSelector: string | null): RidScopeSelection {
+	if (kernelSelector === null) return { run: true, reason: "UNSCOPED_CANONICAL_RUN_INCLUDES_RID_TARGET" }
+	return { run: false, reason: `SCOPED_KERNEL_SELECTION_EXCLUDES_RID:${kernelSelector}` }
+}
+
+/** ACT-CLINEMM-VTK-RID-C3 — reject conflicting / incomplete selectors at the parser boundary. */
+export function assertRidSelectorConsistency(argv: readonly string[]): void {
+	if (argv.includes("--target") && argv.includes("--kernel")) {
+		throw new GateFailure("MANIFEST", "conflicting selectors: --target and --kernel are mutually exclusive")
+	}
+	const i = argv.indexOf("--target")
+	if (i >= 0) {
+		const v = argv[i + 1]
+		if (v === undefined || v.startsWith("--")) {
+			throw new GateFailure("MANIFEST", "--target requires a target id argument")
+		}
+	}
+}
+
+function ridRunDirOrFail(): string {
+	const raw = (process.env.RID_RUN_OUT ?? "").trim()
+	if (raw === "") return mkdtempSync(join(tmpdir(), "vtk-rid-run-"))
+	try {
+		return resolveFreshRidDir(ROOT, "RID_RUN_OUT")
+	} catch (error) {
+		throw new GateFailure("RID_EVIDENCE_DESTINATION", error instanceof Error ? error.message : String(error))
+	}
+}
+
 function runRidAdversarialControls(target: RidTargetSpec, work: string): string[] {
 	const results: string[] = []
-	const modelText = read(join(ROOT, target.model))
-
-	// 1. corrupted model identity must be rejected.
-	const tampered = join(work, "tampered-model.dfy")
-	writeFileSync(tampered, `${modelText}\n// tampered\n`, "utf8")
-	let rejected = false
-	try {
-		checkRidModelIdentity(tampered, target.modelSha256)
-	} catch (error) {
-		rejected = error instanceof GateFailure
-	}
-	if (!rejected) throw new GateFailure("RID_ADVERSARIAL", "corrupted model identity was NOT rejected")
-	results.push("RID_CONTROL_MODEL_IDENTITY=REJECTED")
-
-	// 2. a missing receipt must be rejected.
-	rejected = false
-	try {
-		checkRidExternalReceipt(target.externalGates[0]!, join(work, "absent-receipt.txt"))
-	} catch (error) {
-		rejected = error instanceof GateFailure
-	}
-	if (!rejected) throw new GateFailure("RID_ADVERSARIAL", "missing external receipt was NOT rejected")
-	results.push("RID_CONTROL_MISSING_RECEIPT=REJECTED")
-
-	// 3. a receipt missing a required marker must be rejected.
-	const corrupt = join(work, "corrupt-receipt.txt")
-	writeFileSync(corrupt, "VTK_RID_CORRESPONDENCE=FAIL\n", "utf8")
-	rejected = false
-	try {
-		checkRidExternalReceipt(target.externalGates[2]!, corrupt)
-	} catch (error) {
-		rejected = error instanceof GateFailure
-	}
-	if (!rejected) throw new GateFailure("RID_ADVERSARIAL", "corrupted receipt was NOT rejected")
-	results.push("RID_CONTROL_CORRUPT_RECEIPT=REJECTED")
-
-	// 4. a failed subprocess must be observed as a failure.
-	const failed = run([bunBin(), "-e", "process.exit(1)"], work)
-	if (failed.status === 0) throw new GateFailure("RID_ADVERSARIAL", "failed subprocess was NOT detected")
-	results.push(`RID_CONTROL_FAILED_SUBPROCESS=DETECTED(status=${failed.status})`)
-
-	// 5. an unknown target id must be refused by the selector.
-	rejected = false
-	try {
-		if ("vtk-rid-unknown-target" !== VTK_RID_TARGET.targetId) {
-			throw new GateFailure("MANIFEST", "unknown target 'vtk-rid-unknown-target'")
+	const formalGate = target.externalGates.find((g) => g.gateId === "formal-verify")!
+	const mutationGate = target.externalGates.find((g) => g.gateId === "mutation-campaign")!
+	const corrGate = target.externalGates.find((g) => g.gateId === "correspondence")!
+	const dirFor = (label: string): string => mkdtempSync(join(work, `${label}-`))
+	const writeReceipt =
+		(text: string): RidGateRunner =>
+		(g, dir) => {
+			writeFileSync(join(dir, g.receiptName), text, "utf8")
+			return { status: 0, signal: null, spawnFailed: false, out: "CONTROLLED_FIXTURE" }
 		}
-	} catch (error) {
-		rejected = error instanceof GateFailure
+	const validRun =
+		(gate: RidExternalGateSpec): RidGateRunner =>
+		(g, dir) => {
+			writeFileSync(join(dir, g.receiptName), syntheticRidGateReceipt(g, target), "utf8")
+			return { status: 0, signal: null, spawnFailed: false, out: "CONTROLLED_FIXTURE runner" }
+		}
+	const mustReject = (label: string, expectedBoundary: string, body: () => void): void => {
+		let caught: unknown = null
+		try {
+			body()
+		} catch (error) {
+			caught = error
+		}
+		if (caught === null) {
+			throw new GateFailure("RID_ADVERSARIAL", `control ${label} was ACCEPTED (the validator is not fail-closed)`)
+		}
+		if (!(caught instanceof GateFailure)) throw caught
+		if (expectedBoundary.length > 0 && caught.boundary !== expectedBoundary) {
+			throw new GateFailure("RID_ADVERSARIAL", `control ${label} rejected at ${caught.boundary}, expected ${expectedBoundary}`)
+		}
+		results.push(`RID_CONTROL_${label}=REJECTED(${caught.boundary})`)
 	}
-	if (!rejected) throw new GateFailure("RID_ADVERSARIAL", "unknown target id was NOT rejected")
-	results.push("RID_CONTROL_UNKNOWN_TARGET=REJECTED")
+	const mustAccept = (label: string, body: () => void): void => {
+		try {
+			body()
+		} catch (error) {
+			throw new GateFailure(
+				"RID_ADVERSARIAL",
+				`positive control ${label} was rejected: ${error instanceof GateFailure ? error.detail : String(error)}`,
+			)
+		}
+		results.push(`RID_CONTROL_${label}=ACCEPTED`)
+	}
+
+	// Positive control: the synthetic fixture receipt of EVERY gate is accepted by
+	// the SAME validator the ordinary run uses (controlled runner).
+	for (const gate of target.externalGates) {
+		mustAccept(`FIXTURE_VALID_${gate.gateId.replace(/-/g, "_")}`, () => {
+			executeRidExternalGate(target, gate, dirFor("pos"), validRun(gate))
+		})
+	}
+
+	// --- A01 — genuine old receipt + changed load-bearing input. The historical
+	// C2 receipt is still on disk; it must NOT authorize a failing current gate.
+	{
+		const oldReceipt = join(ROOT, ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/formal-verify-receipt.txt")
+		if (!existsSync(oldReceipt)) throw new GateFailure("RID_ADVERSARIAL", "A01 fixture missing: the historical C2 receipt")
+		const failingRunner: RidGateRunner = (g, dir) => {
+			writeFileSync(join(dir, g.receiptName), "VTK_RID_FORMAL_VERIFY=FAIL\nFAILURE=changed input\n", "utf8")
+			return { status: 1, signal: null, spawnFailed: false, out: "FAIL" }
+		}
+		mustReject("A01_STALE_RECEIPT_CHANGED_INPUT", "RID_EXTERNAL_GATE_EXECUTION", () => {
+			executeRidExternalGate(target, formalGate, dirFor("a01"), failingRunner)
+		})
+		mustReject("A01_FAIL_RECEIPT_EXIT0", "RID_EXTERNAL_GATE_RECEIPT", () => {
+			executeRidExternalGate(target, formalGate, dirFor("a01b"), writeReceipt("VTK_RID_FORMAL_VERIFY=FAIL\nFAILURE=changed input\n"))
+		})
+	}
+
+	// --- A02 — historical PASS present, fresh producer omitted; call census.
+	{
+		let calls = 0
+		for (const gate of target.externalGates) {
+			executeRidExternalGate(target, gate, dirFor("a02-census"), (g, dir) => {
+				calls += 1
+				return validRun(g)(g, dir)
+			})
+		}
+		if (calls !== target.externalGates.length) {
+			throw new GateFailure("RID_ADVERSARIAL", `A02 call census ${calls} != ${target.externalGates.length}`)
+		}
+		results.push(`RID_CONTROL_A02_FRESH_PRODUCER_CALL_CENSUS=${calls}/${target.externalGates.length}`)
+		const omittedRunner: RidGateRunner = () => ({ status: 0, signal: null, spawnFailed: false, out: "did nothing" })
+		mustReject("A02_OMITTED_FRESH_PRODUCER", "RID_EXTERNAL_GATE_RECEIPT", () => {
+			executeRidExternalGate(target, formalGate, dirFor("a02"), omittedRunner)
+		})
+	}
+
+	// --- A03 — missing fresh receipt, producer claims success.
+	{
+		const claimsRunner: RidGateRunner = () => ({
+			status: 0,
+			signal: null,
+			spawnFailed: false,
+			out: "VTK_RID_FORMAL_VERIFY=PASS\nall good",
+		})
+		mustReject("A03_MISSING_RECEIPT_CLAIMS_SUCCESS", "RID_EXTERNAL_GATE_RECEIPT", () => {
+			executeRidExternalGate(target, formalGate, dirFor("a03"), claimsRunner)
+		})
+	}
+
+	// --- A04 — corrupt / contradictory / duplicate / prefix-spoof / wrong gate / wrong subject.
+	{
+		const good = syntheticRidGateReceipt(formalGate, target)
+		mustReject("A04_DUPLICATE_KEY", "RID_EXTERNAL_GATE_RECEIPT", () => {
+			executeRidExternalGate(target, formalGate, dirFor("a04a"), writeReceipt(`${good}MODEL_SHA256=${target.modelSha256}\n`))
+		})
+		mustReject("A04_PREFIX_SPOOF_PASS_EXTRA", "RID_EXTERNAL_GATE_RECEIPT", () => {
+			executeRidExternalGate(
+				target,
+				formalGate,
+				dirFor("a04b"),
+				writeReceipt(good.replace("VTK_RID_FORMAL_VERIFY=PASS", "VTK_RID_FORMAL_VERIFY=PASS_EXTRA")),
+			)
+		})
+		mustReject("A04_WRONG_GATE", "RID_EXTERNAL_GATE_RECEIPT", () => {
+			executeRidExternalGate(
+				target,
+				formalGate,
+				dirFor("a04c"),
+				writeReceipt(good.replace(formalGate.gate, "tools/formal-verification/verification/other.ts")),
+			)
+		})
+		mustReject("A04_WRONG_SUBJECT", "RID_EXTERNAL_GATE_RECEIPT", () => {
+			executeRidExternalGate(
+				target,
+				formalGate,
+				dirFor("a04d"),
+				writeReceipt(good.replace(target.modelSha256, "0".repeat(64))),
+			)
+		})
+		mustReject("A04_MALFORMED_LINE", "RID_EXTERNAL_GATE_RECEIPT", () => {
+			executeRidExternalGate(target, formalGate, dirFor("a04e"), writeReceipt(`${good}THIS IS NOT A RECEIPT LINE\n`))
+		})
+		mustAccept("A04_CORRECT_RECEIPT_ACCEPTED", () => {
+			executeRidExternalGate(target, formalGate, dirFor("a04f"), writeReceipt(good))
+		})
+	}
+
+	// --- A05 — required external subprocess fails even with PASS-looking output.
+	{
+		const passLooking: RidGateRunner = (g, dir) => {
+			writeFileSync(join(dir, g.receiptName), syntheticRidGateReceipt(g, target), "utf8")
+			return { status: 2, signal: null, spawnFailed: false, out: "VTK_RID_FORMAL_VERIFY=PASS\nRID_QUALIFICATION_VERDICT=PASS" }
+		}
+		mustReject("A05_NONZERO_EXIT_WITH_PASS_TEXT", "RID_EXTERNAL_GATE_EXECUTION", () => {
+			executeRidExternalGate(target, formalGate, dirFor("a05a"), passLooking)
+		})
+		const signalled: RidGateRunner = (g, dir) => {
+			writeFileSync(join(dir, g.receiptName), syntheticRidGateReceipt(g, target), "utf8")
+			return { status: null, signal: "SIGKILL", spawnFailed: false, out: "VTK_RID_FORMAL_VERIFY=PASS" }
+		}
+		mustReject("A05_SIGNALLED_CHILD", "RID_EXTERNAL_GATE_EXECUTION", () => {
+			executeRidExternalGate(target, formalGate, dirFor("a05b"), signalled)
+		})
+		const spawnFailed: RidGateRunner = () => ({ status: null, signal: null, spawnFailed: true, out: "ENOENT" })
+		mustReject("A05_SPAWN_FAILED", "RID_EXTERNAL_GATE_EXECUTION", () => {
+			executeRidExternalGate(target, formalGate, dirFor("a05c"), spawnFailed)
+		})
+	}
+
+	// --- A06 — the ACTUAL public CLI/parser rejects unknown target, missing
+	// argument and incompatible selectors (real subprocess invocation).
+	{
+		const cli = join(ROOT, "tools/formal-verification/gate/vtk-qualify.ts")
+		const badArgv: Array<[string, string[]]> = [
+			["A06_UNKNOWN_TARGET", ["--target", "vtk-rid-unknown-target"]],
+			["A06_MISSING_TARGET_ARGUMENT", ["--target"]],
+			["A06_CONFLICTING_SELECTORS", ["--target", target.targetId, "--kernel", "vtk04.editor-auto-approval"]],
+		]
+		for (const [label, argv] of badArgv) {
+			const res = run([bunBin(), cli, ...argv], ROOT, undefined, 120_000)
+			if (res.status === 0) {
+				throw new GateFailure("RID_ADVERSARIAL", `control ${label} expected a NONZERO CLI exit but got 0`)
+			}
+			results.push(`RID_CONTROL_${label}=REJECTED(exit=${res.status})`)
+		}
+	}
+
+	// --- A07 — model identity mismatch (disposable altered copy; original passes).
+	{
+		const modelText = read(join(ROOT, target.model))
+		const tampered = join(work, "tampered-model.dfy")
+		writeFileSync(tampered, `${modelText}\n// tampered\n`, "utf8")
+		mustReject("A07_MODEL_IDENTITY_MISMATCH", "RID_TARGET_IDENTITY", () => {
+			checkRidModelIdentity(tampered, target.modelSha256)
+		})
+		mustAccept("A07_MODEL_IDENTITY_ORIGINAL", () => {
+			checkRidModelIdentity(join(ROOT, target.model), target.modelSha256)
+		})
+	}
+
+	// --- A08 — missing/duplicate/skipped/wrong-suite executable evidence rejected.
+	{
+		const goodCorr = syntheticRidGateReceipt(corrGate, target)
+		const goodMut = syntheticRidGateReceipt(mutationGate, target)
+		mustReject("A08_MISSING_CORRESPONDENCE_GROUP", "RID_CORRESPONDENCE_ROSTER", () => {
+			executeRidExternalGate(target, corrGate, dirFor("a08a"), writeReceipt(goodCorr.replace(/^GROUP_CP01=.*\n/m, "")))
+		})
+		mustReject("A08_MUTATION_ARM_COUNT_MISMATCH", "RID_EXTERNAL_GATE_RECEIPT", () => {
+			executeRidExternalGate(
+				target,
+				mutationGate,
+				dirFor("a08b"),
+				writeReceipt(goodMut.replace("MUTATION_ARM_COUNT=9/9", "MUTATION_ARM_COUNT=8/9")),
+			)
+		})
+		mustReject("A08_DUPLICATE_CORRESPONDENCE_GROUP", "RID_EXTERNAL_GATE_RECEIPT", () => {
+			executeRidExternalGate(
+				target,
+				corrGate,
+				dirFor("a08c"),
+				writeReceipt(`${goodCorr}GROUP_CP01=cases:10,three_way:10,model_only:0,mismatches:0\n`),
+			)
+		})
+	}
+
+	// --- A09 — a corrupted actual observation flows through the final receipt
+	// decision: a reported mismatch or a missed comparator control is fatal.
+	{
+		const goodCorr = syntheticRidGateReceipt(corrGate, target)
+		mustReject("A09_GROUP_MISMATCH_REPORTED", "RID_CORRESPONDENCE_ROSTER", () => {
+			executeRidExternalGate(
+				target,
+				corrGate,
+				dirFor("a09a"),
+				writeReceipt(
+					goodCorr.replace(
+						"GROUP_CP01=cases:10,three_way:10,model_only:0,mismatches:0",
+						"GROUP_CP01=cases:10,three_way:10,model_only:0,mismatches:1",
+					),
+				),
+			)
+		})
+		mustReject("A09_COMPARATOR_CONTROL_MISSED", "RID_EXTERNAL_GATE_RECEIPT", () => {
+			executeRidExternalGate(
+				target,
+				corrGate,
+				dirFor("a09b"),
+				writeReceipt(goodCorr.replace("COMPARATOR_NEGATIVE_CONTROL=DETECTED", "COMPARATOR_NEGATIVE_CONTROL=MISSED")),
+			)
+		})
+		mustReject("A09_GROUP_ARITHMETIC_DRIFT", "RID_CORRESPONDENCE_ROSTER", () => {
+			executeRidExternalGate(
+				target,
+				corrGate,
+				dirFor("a09c"),
+				writeReceipt(goodCorr.replace("GROUP_CP03=cases:5,three_way:5,model_only:0", "GROUP_CP03=cases:5,three_way:4,model_only:0")),
+			)
+		})
+	}
+
+	// --- A10 — default dispatch includes RID exactly once; scoped kernel excludes it.
+	{
+		if (!ridScopeSelection(null).run) {
+			throw new GateFailure("RID_ADVERSARIAL", "A10: the unscoped selection does not include the RID target")
+		}
+		if (ridScopeSelection("vtk04.editor-auto-approval").run) {
+			throw new GateFailure("RID_ADVERSARIAL", "A10: a scoped kernel selection must not claim the RID target")
+		}
+		const gateIds = target.externalGates.map((g) => g.gateId)
+		if (new Set(gateIds).size !== gateIds.length) {
+			throw new GateFailure("RID_ADVERSARIAL", "A10: duplicate RID gate id in the roster")
+		}
+		results.push("RID_CONTROL_A10_UNSCOPED_SELECTION_INCLUDES_RID=YES")
+	}
+
+	// --- A11 — output destination points at a predecessor tree or holds stale output.
+	{
+		const previous = process.env.RID_RUN_OUT
+		const setRunOut = (value: string | undefined): void => {
+			if (value === undefined) delete process.env.RID_RUN_OUT
+			else process.env.RID_RUN_OUT = value
+		}
+		try {
+			setRunOut(join(ROOT, ".factory/evidence/ACT-CLINEMM-VTK-RID-C2"))
+			mustReject("A11_PREDECESSOR_DESTINATION", "RID_EVIDENCE_DESTINATION", () => {
+				ridRunDirOrFail()
+			})
+			const nonEmpty = join(work, "a11-stale")
+			mkdirSync(nonEmpty, { recursive: true })
+			writeFileSync(join(nonEmpty, "stale-receipt.txt"), "VTK_RID_FORMAL_VERIFY=PASS\n", "utf8")
+			setRunOut(nonEmpty)
+			mustReject("A11_NONEMPTY_DESTINATION", "RID_EVIDENCE_DESTINATION", () => {
+				ridRunDirOrFail()
+			})
+		} finally {
+			setRunOut(previous)
+		}
+		mustAccept("A11_FRESH_DESTINATION", () => {
+			const prev = process.env.RID_RUN_OUT
+			try {
+				setRunOut(join(work, "a11-fresh"))
+				ridRunDirOrFail()
+			} finally {
+				setRunOut(prev)
+			}
+		})
+	}
 
 	return results
+}
+
+interface RidQualificationSummary {
+	readonly modelSha: string
+	readonly verified: number
+	readonly seamLines: string[]
+	readonly identityLines: string[]
+	readonly gateLines: string[]
+	readonly gateIds: string[]
+	readonly controlLines: string[]
+	readonly runDir: string
+}
+
+/**
+ * ACT-CLINEMM-VTK-RID-C3 — the ONE authoritative RID qualification used by the
+ * scoped `--target` route AND by the default (unscoped) aggregate. It binds the
+ * input identity BEFORE execution, executes the three external gates FRESH into
+ * the invocation-owned run directory, validates each receipt strictly, and
+ * rejects identity drift afterwards.
+ */
+function qualifyRidTarget(work: string, adversarial: boolean, runDir: string): RidQualificationSummary {
+	const target = VTK_RID_TARGET
+	const beforeIdentity = ridIdentitySnapshot(target)
+	const modelPath = join(ROOT, target.model)
+	const modelSha = checkRidModelIdentity(modelPath, target.modelSha256)
+	fmt(`  PASS  [RID_MODEL_IDENTITY] sha256=${modelSha}`)
+	const verified = checkRidVerification(modelPath, target.expectedVerified)
+	fmt(`  PASS  [RID_PROOF_VERIFICATION] verified=${verified}`)
+	checkRidAudit(modelPath)
+	fmt("  PASS  [RID_PROOF_AUDIT] dafny audit clean")
+	checkRidNoBypass(read(modelPath), target.forbidTokens)
+	fmt("  PASS  [RID_PROOF_AUDIT] static no-bypass scan clean")
+	const seamLines = checkRidSourceBinding(target.productionSeams)
+	fmt(`  PASS  [RID_SOURCE_BINDING] ${target.productionSeams.length} seam module(s) bound`)
+	checkRidRoster(target)
+	fmt("  PASS  [RID_ROSTER] 8 mutation ids / 9 arms / regression suites present")
+	const identityLines = Object.entries(beforeIdentity).map(([p, s]) => `RID_BIND ${p}=${s}`)
+	const gateLines: string[] = []
+	const gateIds: string[] = []
+	for (const gate of target.externalGates) {
+		const gateOut = join(runDir, gate.gateId)
+		mkdirSync(gateOut, { recursive: true })
+		const executed = executeRidExternalGate(target, gate, gateOut)
+		const tag = gate.gateId.replace(/-/g, "_").toUpperCase()
+		gateIds.push(gate.gateId)
+		gateLines.push(
+			`RID_EXTERNAL_GATE_${tag}=EXECUTED`,
+			`RID_EXTERNAL_GATE_${tag}_EXIT=${executed.status}`,
+			`RID_EXTERNAL_GATE_${tag}_RECEIPT_SHA256=${executed.receiptSha256}`,
+			`RID_EXTERNAL_GATE_${tag}_OUT=${executed.outDir}`,
+			`RID_EXTERNAL_GATE_${tag}_MS=${executed.finishedAtMs - executed.startedAtMs}`,
+		)
+		fmt(`  PASS  [RID_EXTERNAL_GATE] ${gate.gateId} executed fresh exit=0 receipt=${executed.receiptSha256.slice(0, 16)}`)
+	}
+	assertRidIdentityUnchanged(beforeIdentity, ridIdentitySnapshot(target), "canonical RID gates")
+	const controlLines = adversarial ? runRidAdversarialControls(target, work) : []
+	for (const c of controlLines) fmt(`  PASS  [RID_ADVERSARIAL] ${c}`)
+	return { modelSha, verified, seamLines, identityLines, gateLines, gateIds, controlLines, runDir }
 }
 
 function ridMain(): number {
@@ -3280,43 +3925,28 @@ function ridMain(): number {
 			throw new GateFailure("MANIFEST", `unknown target '${targetId}'`)
 		}
 		const target = VTK_RID_TARGET
-		const modelPath = join(ROOT, target.model)
-		const modelSha = checkRidModelIdentity(modelPath, target.modelSha256)
-		fmt(`  PASS  [RID_MODEL_IDENTITY] sha256=${modelSha}`)
-		const verified = checkRidVerification(modelPath, target.expectedVerified)
-		fmt(`  PASS  [RID_PROOF_VERIFICATION] verified=${verified}`)
-		checkRidAudit(modelPath)
-		fmt("  PASS  [RID_PROOF_AUDIT] dafny audit clean")
-		checkRidNoBypass(read(modelPath), target.forbidTokens)
-		fmt("  PASS  [RID_PROOF_AUDIT] static no-bypass scan clean")
-		const seamLines = checkRidSourceBinding(target.productionSeams)
-		fmt(`  PASS  [RID_SOURCE_BINDING] ${target.productionSeams.length} seam module(s) bound`)
-		checkRidRoster(target)
-		fmt("  PASS  [RID_ROSTER] 8 mutation ids / 9 arms / regression suites present")
-		const receiptLines: string[] = []
-		for (const gate of target.externalGates) {
-			receiptLines.push(checkRidExternalReceipt(gate))
-			fmt(`  PASS  [RID_EXTERNAL_GATE_RECEIPT] ${gate.gateId}`)
-		}
-		const controlLines = ADVERSARIAL ? runRidAdversarialControls(target, work) : []
-		for (const c of controlLines) fmt(`  PASS  [RID_ADVERSARIAL] ${c}`)
-
+		const runDir = ridRunDirOrFail()
+		fmt(`  run dir: ${runDir}`)
+		const q = qualifyRidTarget(work, ADVERSARIAL, runDir)
 		out.push(
 			"VTK_CANONICAL_QUALIFICATION=PASS",
 			"VTK_RID_TARGET=REGISTERED",
 			`VTK_RID_TARGET_ID=${target.targetId}`,
 			`RID_MODE=${ADVERSARIAL ? "adversarial" : "qualify"}`,
-			`RID_MODEL_SHA256=${modelSha}`,
-			`RID_VERIFIED=${verified}`,
+			`RID_RUN_DIR=${q.runDir}`,
+			`RID_EXTERNAL_GATE_ROSTER=${q.gateIds.join(",")}`,
+			`RID_MODEL_SHA256=${q.modelSha}`,
+			`RID_VERIFIED=${q.verified}`,
 			"RID_AUDIT_FINDINGS=0",
 			"RID_NO_BYPASS_STATIC_SCAN=CLEAN",
 			`RID_MUTATION_IDS=${target.mutationIds.length}`,
 			`RID_MUTATION_ARMS=${target.mutationArmCount}`,
 			`RID_REGRESSION_SUITES=${target.regressionSuites.length}`,
-			...seamLines,
-			...receiptLines,
-			...controlLines,
-			`RID_ADVERSARIAL_CONTROLS=${ADVERSARIAL ? controlLines.length : 0}`,
+			...q.identityLines,
+			...q.seamLines,
+			...q.gateLines,
+			...q.controlLines,
+			`RID_ADVERSARIAL_CONTROLS=${ADVERSARIAL ? q.controlLines.length : 0}`,
 			"GATE=tools/formal-verification/gate/vtk-qualify.ts",
 		)
 		writeRidReceipt(out)
@@ -3334,6 +3964,14 @@ function ridMain(): number {
 }
 
 function main(): number {
+	try {
+		assertRidSelectorConsistency(process.argv)
+	} catch (error) {
+		const e = error as GateFailure
+		fmt(`\n  FAIL  ${e.boundary ?? "MANIFEST"}: ${e.detail ?? String(error)}`)
+		fmt("QUALIFICATION_VERDICT=FAIL\nRESULT=FAIL")
+		return 1
+	}
 	if (ONLY_TARGET !== null) return ridMain()
 	const work = mkdtempSync(join(tmpdir(), "vtk03-gate-"))
 	fmt(`VTK-03 qualification gate  mode=${ADVERSARIAL ? "adversarial" : "qualify"}`)
@@ -3426,6 +4064,17 @@ function main(): number {
 		// be present and qualified before any composed PASS may be emitted; a
 		// scoped selection that excluded a composition member must not claim it.
 		assertCompositionEvidenceComplete(executables, compositionSelection)
+		// ACT-CLINEMM-VTK-RID-C3 — the DEFAULT (unscoped) canonical qualification
+		// includes the registered VTK-RID target exactly once, executing its three
+		// external gates FRESH. A scoped kernel selection keeps the incumbent
+		// semantics and does NOT claim the RID target.
+		const ridSelection = ridScopeSelection(ONLY_KERNEL)
+		if (ridSelection.run) {
+			const ridRunDir = ridRunDirOrFail()
+			executables["rid_target"] = { qualified: true, run_dir: ridRunDir, ...qualifyRidTarget(work, false, ridRunDir) }
+		} else {
+			executables["rid_target"] = { qualified: false, skipped: true, reason: ridSelection.reason }
+		}
 	} catch (error) {
 		return fail("EXECUTABLE_QUALIFICATION", error, work)
 	}
@@ -3477,6 +4126,11 @@ function main(): number {
 		const adversarialComposition = compositionScopeSelection(models, ONLY_KERNEL)
 		const compositionChallenges = adversarialComposition.run ? runCompositionChallenges(work, models) : []
 		challenges.push(...compositionChallenges)
+		// ACT-CLINEMM-VTK-RID-C3 — the RID adversarial controls (A01–A11) run in
+		// the unscoped adversarial mode too; a scoped kernel selection does not
+		// claim them.
+		const ridAdversarial = ridScopeSelection(ONLY_KERNEL).run ? runRidAdversarialControls(VTK_RID_TARGET, work) : []
+		for (const c of ridAdversarial) fmt(`  PASS  [RID_ADVERSARIAL] ${c}`)
 		// C2 W1.3 — the EXECUTED integrity set must EQUAL the DECLARED set, with
 		// no duplicate and no unexpected family.
 		const declaredIds = [
@@ -3518,6 +4172,7 @@ function main(): number {
 				integrity_executed: challenges.length,
 				required_mutations_not_executed: campaign.filter((c) => c.disposition === "NOT_EXECUTED").length,
 				wrong_rejection_boundaries: campaign.filter((c) => c.disposition === "WRONG_REJECTION_BOUNDARY").length,
+				rid_adversarial_controls: ridAdversarial,
 			}),
 		)
 	} catch (error) {

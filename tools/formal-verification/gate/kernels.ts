@@ -1100,9 +1100,17 @@ export interface RidSeamSpec {
 export interface RidExternalGateSpec {
 	readonly gateId: string
 	readonly gate: string
-	readonly receipt: string
-	/** EXACT marker lines (matched at line start) that must be present. */
+	/**
+	 * ACT-CLINEMM-VTK-RID-C3 — RECEIPT BASENAME produced by the gate inside the
+	 * INVOCATION-OWNED output directory. It is never resolved against a
+	 * historical evidence tree: the canonical gate executes the gate fresh with
+	 * an explicit destination and validates the receipt this invocation wrote.
+	 */
+	readonly receiptName: string
+	/** EXACT `KEY=VALUE` lines that must be present, parsed as exact key/value. */
 	readonly markers: readonly string[]
+	/** Exact keys that must NEVER appear in a PASS receipt. */
+	readonly forbiddenKeys?: readonly string[]
 }
 
 export interface RidTargetSpec {
@@ -1117,6 +1125,16 @@ export interface RidTargetSpec {
 	readonly mutationArmCount: number
 	readonly mutationRunner: string
 	readonly regressionSuites: readonly string[]
+	/**
+	 * ACT-CLINEMM-VTK-RID-C3 — IDENTITY BINDING. Every file whose identity the
+	 * execution must bind (model, harness, runner, classifier, gate, registry,
+	 * production dependencies). The regression suites are bound in addition.
+	 */
+	readonly bindingFiles: readonly string[]
+	/** Expected `GROUP_<id>` roster in the correspondence receipt. */
+	readonly correspondenceGroups: readonly string[]
+	/** Expected real seam-suite lines in the correspondence receipt. */
+	readonly correspondenceSeams: readonly string[]
 }
 
 export const VTK_RID_TARGET: RidTargetSpec = {
@@ -1139,32 +1157,45 @@ export const VTK_RID_TARGET: RidTargetSpec = {
 		{
 			gateId: "formal-verify",
 			gate: "tools/formal-verification/verification/vtk_rid.formal-verify.ts",
-			receipt: ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/formal-verify-receipt.txt",
-			markers: ["VTK_RID_FORMAL_VERIFY=PASS"],
+			receiptName: "formal-verify-receipt.txt",
+			markers: [
+				"VTK_RID_FORMAL_VERIFY=PASS",
+				"ERRORS=0",
+				"TIMEOUTS=0",
+				"AUDIT_FINDINGS=0",
+				"NO_BYPASS_STATIC_SCAN=CLEAN",
+				"HARNESS_EXPECTED_EQUALITY=EXACT",
+				"HARNESS_NEGATIVE_CONTROL=DETECTED",
+			],
+			forbiddenKeys: ["FAILURE"],
 		},
 		{
 			gateId: "mutation-campaign",
 			gate: "tools/formal-verification/verification/vtk_rid.mutants.ts",
-			receipt: ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/mutation-campaign-receipt.txt",
+			receiptName: "mutation-campaign-receipt.txt",
 			markers: [
 				"VTK_RID_MUTATION_CAMPAIGN=PASS",
 				"MUTATION_ID_COUNT=8/8",
 				"MUTATION_ARM_COUNT=9/9",
+				"POSITIVE_BEFORE=CLEAN",
+				"POSITIVE_AFTER=CLEAN",
+				"F04_CLASSIFIER_RED=9-fail-captured",
+				"F04_CLASSIFIER_GREEN=20-pass",
 				"M02A_ARM=EXPECTED_SEMANTIC_REJECTION",
 				"M02B_HISTORICAL_ARM=EXPECTED_SEMANTIC_REJECTION",
 			],
+			forbiddenKeys: ["FAILURE"],
 		},
 		{
 			gateId: "correspondence",
 			gate: "tools/formal-verification/verification/vtk_rid.correspondence.ts",
-			receipt: ".factory/evidence/ACT-CLINEMM-VTK-RID-C2/correspondence-receipt.txt",
+			receiptName: "correspondence-receipt.txt",
 			markers: [
 				"VTK_RID_CORRESPONDENCE=PASS",
 				"F03_UNICODE_MATRIX=PASS",
-				"CP06_CP09_CODEC_HOST_RUNTIME=exit:0",
-				"CP07_RETENTION_COMPACTION=exit:0",
-				"CP09_OBSERVER_ATTEMPT_IDENTITY=exit:0",
+				"COMPARATOR_NEGATIVE_CONTROL=DETECTED",
 			],
+			forbiddenKeys: ["FAILURE", "MISMATCH"],
 		},
 	],
 	mutationIds: ["M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08"],
@@ -1179,5 +1210,42 @@ export const VTK_RID_TARGET: RidTargetSpec = {
 		"sdk/packages/core/src/extensions/context/compaction.execution-stagnation-delivery01.test.ts",
 		"sdk/packages/agents/src/agent-runtime.stagnation-recovery-attempt-identity.sra01c1.test.ts",
 		"sdk/packages/agents/src/agent-runtime.stagnation-recovery-accounting.sra01c1.test.ts",
+	],
+	// ACT-CLINEMM-VTK-RID-C3 — IDENTITY BINDING: model harness + runners +
+	// classifier + canonical gate + registry + the production dependencies the
+	// correspondence gate actually exercises (codec/projection, MessageBuilder,
+	// orchestrator installed hook, compaction/budget, observer/runtime).
+	bindingFiles: [
+		"tools/formal-verification/verification/vtk_rid.execution-harness.dfy",
+		"tools/formal-verification/verification/vtk_rid.formal-verify.ts",
+		"tools/formal-verification/verification/vtk_rid.mutants.ts",
+		"tools/formal-verification/verification/vtk_rid.correspondence.ts",
+		"tools/formal-verification/verification/vtk_rid.mutation-classifier.ts",
+		"tools/formal-verification/verification/vtk_rid.evidence-out.ts",
+		"tools/formal-verification/gate/vtk-qualify.ts",
+		"tools/formal-verification/gate/kernels.ts",
+		"sdk/packages/core/src/runtime/config/agent-message-codec.ts",
+		"sdk/packages/shared/src/llms/request-budget.ts",
+		"sdk/packages/core/src/session/services/message-builder.ts",
+		"sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts",
+		"sdk/packages/core/src/extensions/context/agentic-compaction.ts",
+		"sdk/packages/core/src/extensions/context/compaction-shared.ts",
+		"sdk/packages/agents/src/agent-runtime.ts",
+	],
+	correspondenceGroups: [
+		"CP01",
+		"CP02",
+		"CP03",
+		"CP04",
+		"CP04-F03",
+		"CP05",
+		"CP06",
+		"CP08",
+		"CP10",
+	],
+	correspondenceSeams: [
+		"CP06_CP09_CODEC_HOST_RUNTIME",
+		"CP07_RETENTION_COMPACTION",
+		"CP09_OBSERVER_ATTEMPT_IDENTITY",
 	],
 }

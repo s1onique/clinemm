@@ -24,6 +24,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync,
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
+import { resolveRidEvidenceOut } from "./vtk_rid.evidence-out"
 import { toProviderVisibleMessages } from "../../../sdk/packages/shared/src/llms/request-budget.ts"
 import {
 	providerMessagesForModelRequest,
@@ -33,7 +34,16 @@ import {
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO = resolve(HERE, "../../..")
 const MODEL = join(HERE, "vtk_rid.recovery-attribution.dfy")
-const EVIDENCE = join(REPO, ".factory/evidence/ACT-CLINEMM-VTK-RID-C2")
+// ACT-CLINEMM-VTK-RID-C3 — INVOCATION-OWNED destination (no silent fallback to
+// the historical ACT-CLINEMM-VTK-RID-C2 evidence tree).
+const EVIDENCE = (() => {
+	try {
+		return resolveRidEvidenceOut(REPO)
+	} catch (error) {
+		console.error(`FATAL: ${error instanceof Error ? error.message : String(error)}`)
+		process.exit(1)
+	}
+})()
 const RECEIPT = join(EVIDENCE, "correspondence-receipt.txt")
 const LOGFILE = join(EVIDENCE, "correspondence.log")
 const EXPECTED_MODEL_SHA256 = "ef09bed8c72dddae7a4c36455b718bf4a335d084d4cb581bb076c5f888c769d6"

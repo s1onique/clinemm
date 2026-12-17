@@ -20,7 +20,8 @@
  * Run with: bun test tools/formal-verification/gate/vtk-qualify.test.ts
  */
 import { describe, expect, it } from "bun:test"
-import { readFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import {
 	GateFailure,
@@ -36,9 +37,17 @@ import {
 	classifyDomainGuard,
 	compositionScopeSelection,
 	syntheticExecutableEvidenceReport,
+	assertRidSelectorConsistency,
+	executeRidExternalGate,
+	parseRidReceiptStrict,
+	ridScopeSelection,
+	syntheticRidGateReceipt,
+	validateRidCorrespondenceRoster,
+	validateRidGateReceipt,
 	type CampaignEntry,
 	type CompositionScopeSelection,
 	type ModelHandle,
+	type RidGateRunner,
 } from "./vtk-qualify"
 import {
 	budgetCaseKeys,
@@ -47,7 +56,14 @@ import {
 	decisionCaseKeys,
 	editorAutoApprovalCaseKeys,
 } from "./caseKeys"
-import { DOMAIN_EXPECTED_REJECTIONS, EXECUTABLE_EVIDENCE, OVERLAYS, PRODUCTION_AUTHORITY, type OverlaySpec } from "./kernels"
+import {
+	DOMAIN_EXPECTED_REJECTIONS,
+	EXECUTABLE_EVIDENCE,
+	OVERLAYS,
+	PRODUCTION_AUTHORITY,
+	VTK_RID_TARGET,
+	type OverlaySpec,
+} from "./kernels"
 
 const GATE_DIR = dirname(new URL(import.meta.url).pathname)
 const ROOT = resolve(GATE_DIR, "../../..")
@@ -498,6 +514,162 @@ describe("RED09 — mandatory Q06/Q07 executable evidence is fail-closed", () =>
 		expect(boundaryOf(() => assertCompositionEvidenceComplete({ composition: { qualified: true } }, scoped))).toBe(
 			"COMPOSITION",
 		)
+	})
+})
+
+describe("VTK-RID-C3 — fresh execution authority, strict receipts and selector contract", () => {
+	const target = VTK_RID_TARGET
+	const formalGate = target.externalGates.find((g) => g.gateId === "formal-verify")!
+	const mutationGate = target.externalGates.find((g) => g.gateId === "mutation-campaign")!
+	const corrGate = target.externalGates.find((g) => g.gateId === "correspondence")!
+	const mkDir = (): string => mkdtempSync(join(tmpdir(), "vtk-rid-test-"))
+	const writeRunner =
+		(text: string): RidGateRunner =>
+		(g, dir) => {
+			writeFileSync(join(dir, g.receiptName), text, "utf8")
+			return { status: 0, signal: null, spawnFailed: false, out: "CONTROLLED_FIXTURE" }
+		}
+
+	it("parseRidReceiptStrict rejects duplicates, malformed keys and empty values; accepts exact KEY=VALUE", () => {
+		expect(boundaryOf(() => parseRidReceiptStrict("A=1\nA=2\n"))).toBe("RID_EXTERNAL_GATE_RECEIPT")
+		expect(boundaryOf(() => parseRidReceiptStrict("not-a-receipt-line\n"))).toBe("RID_EXTERNAL_GATE_RECEIPT")
+		expect(boundaryOf(() => parseRidReceiptStrict("A=\n"))).toBe("RID_EXTERNAL_GATE_RECEIPT")
+		expect(boundaryOf(() => parseRidReceiptStrict("lowercase_key=1\n"))).toBe("RID_EXTERNAL_GATE_RECEIPT")
+		expect(parseRidReceiptStrict("A=1\nB=two\n").get("B")).toBe("two")
+	})
+
+	it("validateRidGateReceipt admits the exact receipt and rejects every spoof/corruption arm", () => {
+		const good = syntheticRidGateReceipt(formalGate, target)
+		expect(validateRidGateReceipt(formalGate, target, good)).toMatch(/^[0-9a-f]{64}$/)
+		expect(
+			boundaryOf(() =>
+				validateRidGateReceipt(
+					formalGate,
+					target,
+					good.replace("VTK_RID_FORMAL_VERIFY=PASS", "VTK_RID_FORMAL_VERIFY=PASS_EXTRA"),
+				),
+			),
+		).toBe("RID_EXTERNAL_GATE_RECEIPT")
+		expect(boundaryOf(() => validateRidGateReceipt(formalGate, target, `${good}GATE=${formalGate.gate}\n`))).toBe(
+			"RID_EXTERNAL_GATE_RECEIPT",
+		)
+		expect(boundaryOf(() => validateRidGateReceipt(formalGate, target, good.replace(formalGate.gate, "other.ts")))).toBe(
+			"RID_EXTERNAL_GATE_RECEIPT",
+		)
+		expect(
+			boundaryOf(() => validateRidGateReceipt(formalGate, target, good.replace(target.modelSha256, "0".repeat(64)))),
+		).toBe("RID_EXTERNAL_GATE_RECEIPT")
+		expect(boundaryOf(() => validateRidGateReceipt(formalGate, target, `${good}FAILURE=x\n`))).toBe(
+			"RID_EXTERNAL_GATE_RECEIPT",
+		)
+	})
+
+	it("validateRidGateReceipt enforces THE EXACT correspondence roster and arithmetic (A08/A09)", () => {
+		const good = syntheticRidGateReceipt(corrGate, target)
+		expect(validateRidGateReceipt(corrGate, target, good)).toMatch(/^[0-9a-f]{64}$/)
+		expect(boundaryOf(() => validateRidGateReceipt(corrGate, target, good.replace(/^GROUP_CP01=.*\n/m, "")))).toBe(
+			"RID_CORRESPONDENCE_ROSTER",
+		)
+		expect(
+			boundaryOf(() =>
+				validateRidGateReceipt(
+					corrGate,
+					target,
+					good.replace(
+						"GROUP_CP01=cases:10,three_way:10,model_only:0,mismatches:0",
+						"GROUP_CP01=cases:10,three_way:10,model_only:0,mismatches:1",
+					),
+				),
+			),
+		).toBe("RID_CORRESPONDENCE_ROSTER")
+		expect(
+			boundaryOf(() =>
+				validateRidGateReceipt(
+					corrGate,
+					target,
+					good.replace("GROUP_CP03=cases:5,three_way:5,model_only:0", "GROUP_CP03=cases:5,three_way:4,model_only:0"),
+				),
+			),
+		).toBe("RID_CORRESPONDENCE_ROSTER")
+		expect(
+			boundaryOf(() =>
+				validateRidGateReceipt(corrGate, target, good.replace("COMPARATOR_NEGATIVE_CONTROL=DETECTED", "COMPARATOR_NEGATIVE_CONTROL=MISSED")),
+			),
+		).toBe("RID_EXTERNAL_GATE_RECEIPT")
+		expect(
+			boundaryOf(() => validateRidCorrespondenceRoster(target, parseRidReceiptStrict("CASE_CASES=1\n"))),
+		).toBe("RID_CORRESPONDENCE_ROSTER")
+	})
+
+	it("executeRidExternalGate FAILS on nonzero exit, signal, spawn failure and missing receipt (A05)", () => {
+		const passLooking: RidGateRunner = (g, dir) => {
+			writeFileSync(join(dir, g.receiptName), syntheticRidGateReceipt(g, target), "utf8")
+			return { status: 2, signal: null, spawnFailed: false, out: "VTK_RID_FORMAL_VERIFY=PASS" }
+		}
+		expect(boundaryOf(() => executeRidExternalGate(target, formalGate, mkDir(), passLooking))).toBe(
+			"RID_EXTERNAL_GATE_EXECUTION",
+		)
+		const signalled: RidGateRunner = (g, dir) => {
+			writeFileSync(join(dir, g.receiptName), syntheticRidGateReceipt(g, target), "utf8")
+			return { status: null, signal: "SIGKILL", spawnFailed: false, out: "VTK_RID_FORMAL_VERIFY=PASS" }
+		}
+		expect(boundaryOf(() => executeRidExternalGate(target, formalGate, mkDir(), signalled))).toBe(
+			"RID_EXTERNAL_GATE_EXECUTION",
+		)
+		const spawnFailed: RidGateRunner = () => ({ status: null, signal: null, spawnFailed: true, out: "ENOENT" })
+		expect(boundaryOf(() => executeRidExternalGate(target, formalGate, mkDir(), spawnFailed))).toBe(
+			"RID_EXTERNAL_GATE_EXECUTION",
+		)
+		const silent: RidGateRunner = () => ({ status: 0, signal: null, spawnFailed: false, out: "did nothing" })
+		expect(boundaryOf(() => executeRidExternalGate(target, formalGate, mkDir(), silent))).toBe(
+			"RID_EXTERNAL_GATE_RECEIPT",
+		)
+	})
+
+	it("executeRidExternalGate ACCEPTS a correct fresh receipt and binds the invocation-owned destination", () => {
+		const dir = mkDir()
+		const executed = executeRidExternalGate(target, formalGate, dir, writeRunner(syntheticRidGateReceipt(formalGate, target)))
+		expect(executed.outDir).toBe(dir)
+		expect(executed.receiptSha256).toMatch(/^[0-9a-f]{64}$/)
+		expect(executed.status).toBe(0)
+		expect(executed.gateId).toBe("formal-verify")
+	})
+
+	it("a stale historical receipt cannot authorize a gate whose fresh execution did not run (A01/A02)", () => {
+		const staleDir = mkDir()
+		writeFileSync(join(staleDir, formalGate.receiptName), syntheticRidGateReceipt(formalGate, target), "utf8")
+		const freshDir = mkDir()
+		const omitted: RidGateRunner = () => ({ status: 0, signal: null, spawnFailed: false, out: "did nothing" })
+		expect(boundaryOf(() => executeRidExternalGate(target, formalGate, freshDir, omitted))).toBe(
+			"RID_EXTERNAL_GATE_RECEIPT",
+		)
+	})
+
+	it("ridScopeSelection includes RID in default dispatch and excludes it under a scoped kernel", () => {
+		expect(ridScopeSelection(null).run).toBe(true)
+		expect(ridScopeSelection("vtk04.editor-auto-approval").run).toBe(false)
+	})
+
+	it("assertRidSelectorConsistency rejects conflicting and incomplete selectors, accepts valid scoped target", () => {
+		expect(boundaryOf(() => assertRidSelectorConsistency(["bun", "gate", "--target", target.targetId, "--kernel", "k"]))).toBe(
+			"MANIFEST",
+		)
+		expect(boundaryOf(() => assertRidSelectorConsistency(["bun", "gate", "--target"]))).toBe("MANIFEST")
+		expect(boundaryOf(() => assertRidSelectorConsistency(["bun", "gate", "--target", "--kernel", "k"]))).toBe("MANIFEST")
+		expect(boundaryOf(() => assertRidSelectorConsistency(["bun", "gate", "--target", target.targetId]))).toBeNull()
+		expect(boundaryOf(() => assertRidSelectorConsistency(["bun", "gate"]))).toBeNull()
+	})
+
+	it("the mutation roster admits the exact 8-id / 9-arm shape and rejects a mutated arm count", () => {
+		expect(target.mutationIds.length).toBe(8)
+		expect(target.mutationArmCount).toBe(9)
+		const goodMut = syntheticRidGateReceipt(mutationGate, target)
+		expect(validateRidGateReceipt(mutationGate, target, goodMut)).toMatch(/^[0-9a-f]{64}$/)
+		expect(
+			boundaryOf(() =>
+				validateRidGateReceipt(mutationGate, target, goodMut.replace("MUTATION_ARM_COUNT=9/9", "MUTATION_ARM_COUNT=8/9")),
+			),
+		).toBe("RID_EXTERNAL_GATE_RECEIPT")
 	})
 })
 
