@@ -1,0 +1,5 @@
+# C5-C1 extension typecheck receipt
+# subject_head=38ba40a884c22d574ebcc6342065dde48193696a
+# subject_tree=73342e4583219b7e0b640a47db8779099fc226b1
+# command=./node_modules/.bin/tsc --noEmit (apps/vscode)
+# executed_at_utc=2026-12-17T17:44Z
