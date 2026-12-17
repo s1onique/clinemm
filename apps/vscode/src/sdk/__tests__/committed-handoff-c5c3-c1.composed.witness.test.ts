@@ -277,6 +277,23 @@ interface ComposedFixture {
 	readonly runtimeEvents: Array<Record<string, unknown>>
 	readonly runtime: () => AgentRuntime | undefined
 	readonly observedHandoffs: CommitHandoff[]
+	/**
+	 * R06-late identity observation: the production return value of every
+	 * `commitDeferredCanonicalObservations` call the hook closure made. The
+	 * fixture never alters it — it only records what the real authority
+	 * returned, so settlement cardinality is observable without substituting
+	 * the authority.
+	 */
+	readonly commitSettledCounts: number[]
+	setAutoCommit: (enabled: boolean) => void
+	/**
+	 * Deliver a handoff through the EXACT production `onToolResultCommitted`
+	 * closure the session config forwards to the runtime config
+	 * (`hostHook === runtimeHook`). Used only where the runtime cannot commit
+	 * another tool result itself (an aborted run); it is the same call the
+	 * runtime makes at its committed seam.
+	 */
+	deliverCommittedHandoffThroughProductionHook: (handoff: CommitHandoff) => void
 	readonly preCommit: PreCommitObservation
 	readonly continuationSends: ContinuationSend[]
 	readonly incidents: Array<Record<string, unknown>>
@@ -380,6 +397,11 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
 		let runtimeRef: AgentRuntime | undefined
 		const runtimeEvents: Array<Record<string, unknown>> = []
 		const observedHandoffs: CommitHandoff[] = []
+		const commitSettledCounts: number[] = []
+		// R06-late: commitment delivery can be withheld during a bounded burst
+		// and enabled afterwards, so a LATE handoff is delivered through the
+		// EXACT production hook closure after the recovery authority exhausted.
+		let autoCommit = options?.autoCommit !== false
 		const preCommit: PreCommitObservation = {
 			outstandingBeforeCommit: undefined,
 			deferredCountBeforeCommit: undefined,
@@ -400,8 +422,8 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
 					(part) => part.type === "tool-result" && part.toolCallId === handoff.toolCallId,
 				),
 			)
-			if (options?.autoCommit !== false) {
-				notify.commitDeferredCanonicalObservations(handoff)
+			if (autoCommit) {
+				commitSettledCounts.push(notify.commitDeferredCanonicalObservations(handoff))
 			}
 		}
 
@@ -579,6 +601,21 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
 			runtimeEvents,
 			runtime: () => runtimeRef,
 			observedHandoffs,
+			commitSettledCounts,
+			setAutoCommit: (enabled) => {
+				autoCommit = enabled
+			},
+			deliverCommittedHandoffThroughProductionHook: (handoff) => {
+				// The EXACT production closure the host installed on the session
+				// config and the runtime config (hostHook === runtimeHook). It
+				// is the same call the runtime makes at its committed seam; no
+				// settlement decision is taken here.
+				const hook = seam.hostHook as ((h: CommitHandoff) => void) | undefined
+				if (typeof hook !== "function") {
+					throw new Error("the production onToolResultCommitted closure must be installed")
+				}
+				hook(handoff)
+			},
 			preCommit,
 			continuationSends,
 			incidents,
@@ -1662,5 +1699,355 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
 		expect(f.authoritativePublications).toHaveLength(0)
 		expect(f.currentPhase()).not.toBe("completed")
 	})
-})
 
+	/**
+	 * L05 / R06 — LATE TERMINAL-FACT SETTLEMENT AFTER BOUNDED RECOVERY
+	 * EXHAUSTION (production correspondence).
+	 *
+	 * Model rows (tools/formal-verification/verification/
+	 * vtk_toca.committed-handoff-settlement.dfy):
+	 *   R06_PauseRetainsExhaustionLateFactAndIntervention — bounded autonomy
+	 *   exhaustion with no reset; the owed obligation J is conserved across
+	 *   exhaustion; the late terminal fact is admissible AFTER exhaustion;
+	 *   L05_CommitConservesExhaustion — a commitment CONSERVES the exhaustion
+	 *   reason and never clears it; L06_RegistrationDoesNotReplenishBudget /
+	 *   L06_ExhaustedStopsAutonomy — settlement replenishes nothing and
+	 *   restarts no autonomous dispatch.
+	 *
+	 * PRODUCTION LIFECYCLE BOUNDARIES INSPECTED AND EXERCISED:
+	 *   1. RUNTIME ABORT (stagnation stop): the AgentRuntime catch concludes
+	 *      `status: "aborted"` with `lastError:
+	 *      execution_stagnation_recovery_exhausted`. It ends the RUN only; it
+	 *      does NOT invoke the host abort lifecycle, so the owner's deferred
+	 *      registrations SURVIVE exhaustion (observed: the retained set is at
+	 *      the real capacity bound).
+	 *   2. DEFERRED-OBSERVATION DISCARD: the production ABORT lifecycle
+	 *      (`VscodeSessionHost.abort` ->
+	 *      `discardDeferredCanonicalObservationsForOwner`) is an OPERATOR /
+	 *      session boundary distinct from the runtime's internal stagnation
+	 *      stop. This witness does NOT exercise it and therefore makes NO
+	 *      claim about late delivery after a host abort; the incumbent L04/R01
+	 *      witness already exercises that owner-scoped supersession authority.
+	 *   3. LATE COMMIT: the production `onToolResultCommitted` closure
+	 *      (session config -> host AgentConfig -> runtime config; hostHook ===
+	 *      runtimeHook) -> the REAL `commitDeferredCanonicalObservations`
+	 *      authority. Because the aborted run commits no further tool result,
+	 *      the late delivery is exercised through THAT SAME closure with
+	 *      auto-commit re-enabled (delivery was withheld during the burst).
+	 *   4. RUNTIME ABORTED vs HOST PAUSED vs USER-RESUMABLE: the runtime state
+	 *      is `aborted` (the runtime's own snapshot). The completion request is
+	 *      independently HELD by the production completion barrier; whatever
+	 *      phase/writer that hold actually published is reported verbatim and
+	 *      is NOT claimed as a UI-pause correspondence unless the real BCB-hold
+	 *      writer wrote it.
+	 *
+	 * SUBSTITUTED BOUNDARY (disclosed): the provider transport is the
+	 * incumbent scripted AgentModel; commitment delivery is withheld during the
+	 * burst (`autoCommit: false`, the same controlled delivery the incumbent
+	 * L04/R01, L02/R04 and L05/R06 witnesses declare) so the late delivery is
+	 * a controlled, observable event. No stagnation accounting, recovery
+	 * decision, settlement, admission, eviction, discarding or publication
+	 * decision is stubbed or re-implemented.
+	 *
+	 * Evidence class: SYNTHETIC_REAL / REAL_PRODUCTION_SEAM (not LIVE).
+	 */
+	it("L05/R06-late: an authentic terminal-fact handoff retained at bounded recovery exhaustion is settled late through the real production commit boundary exactly once, without replenishing recovery authority or restarting autonomous provider dispatch", async () => {
+		const model = new ScriptedModel()
+		// THE REAL PRODUCTION RECOVERY POLICY (same producer as the incumbent
+		// L05/R06 witness; forwarded VERBATIM at the session-config seam).
+		const { buildSessionConfig } = await import("../cline-session-factory")
+		const productionConfig = await buildSessionConfig({
+			cwd: join(workdir, "workspace"),
+			mode: "act",
+		})
+		const productionPolicy = productionConfig.executionStagnationPolicy
+		expect(productionPolicy).toBeDefined()
+		if (!productionPolicy) {
+			throw new Error("the production session producer must supply the ACT recovery policy")
+		}
+		expect(productionPolicy.unproductiveRoundThreshold).toBe(5)
+		expect(productionPolicy.maxRecoveryInstructions).toBe(2)
+		expect(productionPolicy.maxTotalRecoveryInstructions).toBe(4)
+		expect(productionPolicy.enabled).toBe(true)
+
+		// autoCommit OFF during the burst: every observation REGISTERS and its
+		// commitment is WITHHELD. Delivery is enabled only AFTER exhaustion.
+		const f = await composeFixture(model, {
+			autoCommit: false,
+			executionStagnationPolicy: productionPolicy,
+		})
+		fixture = f
+
+		expect(f.seam.agentConfig?.executionStagnationPolicy).toBe(productionPolicy)
+		expect(f.seam.runtimeStagnationPolicy).toBe(productionPolicy)
+
+		// ---- 1: a REAL owned terminal job J remains an outstanding obligation
+		const started = await f.manager.start(
+			{
+				command: "printf 'c5c3c1-l05r06late\\\\n'",
+				cwd: workdir,
+				waitBudgetMs: 5_000,
+				executionDeadlineMs: 10_000,
+			},
+			{ sessionId: SESSION_ID } as never,
+		)
+		f.translatorState.recordLaunchedBackgroundJob(started.jobId)
+		await started.terminalPromise
+		const status = await f.manager.status({ jobId: started.jobId, waitMs: 0 })
+		expect(status.ok).toBe(true)
+		if (!status.ok) throw new Error("fixture requires a readable terminal snapshot")
+		expect(status.snapshot.state).toBe("exited")
+		expect(status.snapshot.exitCode).toBe(0)
+		expect(f.manager.observeTerminalJob(started.jobId)?.ownerSessionId).toBe(SESSION_ID)
+		expect(
+			f.notify.recordNonNotifyTerminalObservation({
+				jobId: started.jobId,
+				sessionId: SESSION_ID,
+				taskId: TASK_ID,
+			}).kind,
+		).toBe("recorded")
+		expect(
+			recordTerminalReceiptFromLifecycle(f.notify, {
+				event: "command_job_terminal_committed",
+				jobId: started.jobId,
+				ownerSessionId: SESSION_ID,
+				ownerTaskId: TASK_ID,
+				jobState: status.snapshot.state,
+				exitCode: status.snapshot.exitCode,
+			}).kind,
+		).toBe("recorded")
+		// Unrelated foreign obligation for conservation assertions.
+		expect(
+			f.notify.recordNonNotifyTerminalObservation({
+				jobId: FOREIGN_JOB_ID,
+				sessionId: FOREIGN_SESSION_ID,
+				taskId: FOREIGN_TASK_ID,
+			}).kind,
+		).toBe("recorded")
+		expect(f.ownedOutstanding()).toEqual([started.jobId])
+
+		// ---- 2: completion is REQUESTED but HELD because J is owed ----------
+		await f.emitSubmitAndExit()
+		expect(f.completionCommits()).toBe(0)
+		expect(f.completedPhaseWrites()).toBe(0)
+		expect(f.authoritativePublications).toHaveLength(0)
+		expect(f.currentPhase()).not.toBe("completed")
+		expect(f.ownedOutstanding()).toEqual([started.jobId])
+		// HONEST STATE OBSERVATION: whichever phase the production completion
+		// hold actually published is reported verbatim. `resumable` is ONLY
+		// attributed to the real BCB-hold writer when that writer wrote it —
+		// no UI-pause correspondence is claimed from an untouched phase.
+		const heldPhase = f.currentPhase()
+		const heldWriter = f.currentWriter()
+		// The ACTUAL production boundary observed: the completion barrier's
+		// BCB-hold writer published the established `resumable` phase (the
+		// production affordance the webview renders as "Paused"). The RUNTIME
+		// is separately `aborted`; the two states are distinct and both are
+		// taken from their own authorities.
+		expect(heldPhase).toBe("resumable")
+		expect(heldWriter).toBe("session-event-bcb-hold-resumable")
+
+		// ---- 3-4: the bounded no-progress burst reaches the REAL recovery
+		// authority's exhaustion condition (numbers derived from the policy).
+		const unproductiveThreshold = productionPolicy.unproductiveRoundThreshold
+		const episodeAllowance = productionPolicy.maxRecoveryInstructions
+		const EXHAUSTION_ROUNDS = unproductiveThreshold * (episodeAllowance + 1)
+		const SCRIPTED_ROUNDS = EXHAUSTION_ROUNDS + 5
+		const BURST_PREFIX = "call-c5c3c1-r06late"
+		model.commandStatusBurst = {
+			firstDispatchIndex: 0,
+			rounds: SCRIPTED_ROUNDS,
+			jobId: started.jobId,
+			toolCallIdPrefix: BURST_PREFIX,
+		}
+		const runResult = (await f.host.runTurn({
+			sessionId: SESSION_ID,
+			prompt: "observe the finished job until the recovery authority is exhausted",
+		})) as Record<string, unknown> | undefined
+
+		const requestTexts = (request: AgentModelRequest | undefined): string[] => {
+			const texts: string[] = []
+			for (const message of request?.messages ?? []) {
+				if (typeof message.content === "string") {
+					texts.push(message.content)
+					continue
+				}
+				if (Array.isArray(message.content)) {
+					for (const part of message.content) {
+						if (
+							part &&
+							typeof part === "object" &&
+							"text" in part &&
+							typeof (part as { text: unknown }).text === "string"
+						) {
+							texts.push((part as { text: string }).text)
+						}
+					}
+				}
+			}
+			return texts
+		}
+		const stagnationInstructionCount = (request: AgentModelRequest | undefined): number =>
+			requestTexts(request).filter((text) => text.startsWith("[SYSTEM] Execution has stalled:")).length
+		const stagnationNotices = (): string[] =>
+			f.runtimeEvents
+				.filter(
+					(event) =>
+						event.type === "status-notice" && String(event.message).includes("execution stagnation detected"),
+				)
+				.map((event) => String(event.message))
+
+		// Every authentic observation committed by the runtime during the burst,
+		// and NONE of their commitments delivered yet.
+		expect(f.observedHandoffs).toHaveLength(EXHAUSTION_ROUNDS)
+		for (const [index, handoff] of f.observedHandoffs.entries()) {
+			expect(handoff.toolName).toBe("command_status")
+			expect(handoff.toolCallId).toBe(`${BURST_PREFIX}-${String(index).padStart(2, "0")}`)
+			expect(handoff.isError).toBe(false)
+			const records = (
+				Array.isArray(handoff.output) ? handoff.output : [handoff.output]
+			) as Array<Record<string, unknown>>
+			expect(records[0]?.ok).toBe(true)
+			expect(records[0]?.jobId).toBe(started.jobId)
+			expect(records[0]?.state).toBe(status.snapshot.state)
+		}
+		expect(f.commitSettledCounts).toHaveLength(0)
+
+		// The retained deferred registration set sits at the REAL capacity
+		// bound: the registrations SURVIVED the runtime's exhaustion stop.
+		const retainedAtExhaustion = Math.min(EXHAUSTION_ROUNDS, MAX_DEFERRED_CANONICAL_INVOCATIONS)
+		expect(retainedAtExhaustion).toBe(MAX_DEFERRED_CANONICAL_INVOCATIONS)
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(retainedAtExhaustion)
+		// The surplus scripted rounds were never dispatched.
+		expect(model.requests.length).toBe(EXHAUSTION_ROUNDS)
+		expect(SCRIPTED_ROUNDS).toBeGreaterThan(EXHAUSTION_ROUNDS)
+
+	// ---- 2 (RUNTIME ABORT): the real production recovery authority reached
+	// its bounded exhaustion condition and the run is truthfully ABORTED.
+	expect(runResult?.status).toBe("aborted")
+	expect(f.runtime()?.snapshot().status).toBe("aborted")
+	expect(f.runtime()?.snapshot().lastError).toBe(EXECUTION_STAGNATION_TERMINATION_REASON)
+	const instructionsAtExhaustion = stagnationNotices()
+	expect(instructionsAtExhaustion).toHaveLength(episodeAllowance)
+	expect(stagnationInstructionCount(model.requests[EXHAUSTION_ROUNDS - 1])).toBe(episodeAllowance)
+
+	// ---- 3: no false authoritative completion is published; J stays owed
+	expect(f.ownedOutstanding()).toEqual([started.jobId])
+	expect(f.completionCommits()).toBe(0)
+	expect(f.completedPhaseWrites()).toBe(0)
+	expect(f.authoritativePublications).toHaveLength(0)
+	expect(f.currentPhase()).not.toBe("completed")
+	expect(f.manager.hasRunningBackgroundJobForOwner(SESSION_ID)).toBe(false)
+
+	// ---- 4: identify the authentic committed handoff for J that REMAINED
+	// REGISTERED at exhaustion, and contrast it with an authentic handoff
+	// whose registration was EVICTED at the capacity bound.
+	const evictedHandoff = f.observedHandoffs[0]
+	const retainedHandoff = f.observedHandoffs[EXHAUSTION_ROUNDS - 1]
+	if (!evictedHandoff || !retainedHandoff) {
+		throw new Error("the burst must have committed authentic handoffs")
+	}
+	expect(retainedHandoff.toolCallId).toBe(
+		`${BURST_PREFIX}-${String(EXHAUSTION_ROUNDS - 1).padStart(2, "0")}`,
+	)
+	expect(retainedHandoff.toolName).toBe("command_status")
+	expect(retainedHandoff.isError).toBe(false)
+	// STALE/LOST commitment: the authentic but EVICTED handoff cannot
+	// settle anything, and J remains owed. (Registration loss is NOT the
+	// same outcome as an authenticated settlement.)
+	expect(f.notify.commitDeferredCanonicalObservations(evictedHandoff)).toBe(0)
+	expect(f.ownedOutstanding()).toEqual([started.jobId])
+	expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(retainedAtExhaustion)
+	expect(f.authoritativePublications).toHaveLength(0)
+
+	// ---- 5: EXERCISE THE ACTUAL PRODUCTION LIFECYCLE BOUNDARY governing
+	// late delivery: the exact `onToolResultCommitted` closure forwarded
+	// session config -> host AgentConfig -> runtime config. The registration
+	// remained admissible after exhaustion (the runtime stop did not run the
+	// host abort discard), so the authentic late handoff is DELIVERED.
+	expect(f.seam.hostHook).toBeDefined()
+	expect(f.seam.runtimeHook).toBe(f.seam.hostHook)
+	f.setAutoCommit(true)
+	f.deliverCommittedHandoffThroughProductionHook(retainedHandoff)
+
+	// The REAL commit boundary observed the obligation owed immediately
+	// before the settlement authority ran, and the committed tool-result
+	// was already in the runtime transcript at that boundary.
+	expect(f.preCommit.outstandingBeforeCommit).toEqual([started.jobId])
+	expect(f.preCommit.transcriptHasToolResult).toBe(true)
+
+	// ---- 6: exactly-once settlement of J through the real authority
+	expect(f.commitSettledCounts).toEqual([1])
+	expect(f.ownedOutstanding()).toEqual([])
+	expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(retainedAtExhaustion - 1)
+
+	// ---- 8: a duplicate commitment of the SAME identity changes nothing
+	f.deliverCommittedHandoffThroughProductionHook(retainedHandoff)
+	expect(f.commitSettledCounts).toEqual([1, 0])
+	expect(f.notify.commitDeferredCanonicalObservations(retainedHandoff)).toBe(0)
+	expect(f.ownedOutstanding()).toEqual([])
+	expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(retainedAtExhaustion - 1)
+	expect(f.authoritativePublications).toHaveLength(0)
+	expect(f.completionCommits()).toBe(0)
+
+
+		// ---- 7: settlement does NOT replenish recovery instructions, clear
+		// the exhaustion authority or restart autonomous provider dispatch.
+		expect(model.requests.length).toBe(EXHAUSTION_ROUNDS)
+		expect(f.runtime()?.snapshot().status).toBe("aborted")
+		expect(f.runtime()?.snapshot().lastError).toBe(EXECUTION_STAGNATION_TERMINATION_REASON)
+		expect(runResult?.status).toBe("aborted")
+		expect(stagnationNotices()).toEqual(instructionsAtExhaustion)
+		expect(stagnationInstructionCount(model.requests[EXHAUSTION_ROUNDS - 1])).toBe(episodeAllowance)
+
+		// ---- 9: the unrelated foreign obligation is CONSERVED ----------------
+		expect(f.notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID)).toEqual([
+			FOREIGN_JOB_ID,
+		])
+
+		// ---- 10: the completion disposition and publication cardinality are
+		// observed through the production completion authority (the
+		// SdkSessionEventCoordinator), independently of the recovery authority.
+		await f.emitSubmitAndExit()
+		expect(f.completionCommits()).toBe(1)
+		expect(f.authoritativePublications).toHaveLength(1)
+		expect(f.currentPhase()).toBe("completed")
+		// Logical completion cardinality (the commit transition) and the
+		// authoritative publication cardinality are both exactly one at the
+		// commit boundary.
+		const completedWritesAtCommit = f.completedPhaseWrites()
+		expect(completedWritesAtCommit).toBe(1)
+		await f.events.reevaluateDeferredCompletionBarrier()
+		await drainContinuationTrigger()
+		expect(f.completionCommits()).toBe(1)
+		expect(f.authoritativePublications).toHaveLength(1)
+		expect(f.currentPhase()).toBe("completed")
+		// HONEST CARDINALITY: a repeated barrier re-evaluation re-asserts the
+		// SAME terminal phase (`completedPhaseWrites` counts the physical phase
+		// writes, not logical commits); it publishes no second completion.
+		const completedWritesAfterReevaluation = f.completedPhaseWrites()
+		expect(completedWritesAfterReevaluation).toBeGreaterThanOrEqual(completedWritesAtCommit)
+		// The completion was admitted WITHOUT any new provider dispatch and
+		// while the recovery authority remains exhausted.
+		expect(model.requests.length).toBe(EXHAUSTION_ROUNDS)
+		expect(f.runtime()?.snapshot().status).toBe("aborted")
+		expect(f.runtime()?.snapshot().lastError).toBe(EXECUTION_STAGNATION_TERMINATION_REASON)
+		expect(stagnationNotices()).toEqual(instructionsAtExhaustion)
+
+		// A late duplicate `done` + a repeated barrier re-evaluation publish
+		// NOTHING more: publication cardinality stays exactly one.
+		await f.events.handleSessionEvent(
+			agentEvent(SESSION_ID, { type: "done", reason: "completed", text: "Task completed.", iterations: 1 }),
+		)
+		await f.events.reevaluateDeferredCompletionBarrier()
+		await drainContinuationTrigger()
+		expect(f.completionCommits()).toBe(1)
+		expect(f.authoritativePublications).toHaveLength(1)
+		expect(f.currentPhase()).toBe("completed")
+		expect(model.requests.length).toBe(EXHAUSTION_ROUNDS)
+		expect(f.notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID)).toEqual([
+			FOREIGN_JOB_ID,
+		])
+	})
+
+})
