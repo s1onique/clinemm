@@ -1,0 +1,121 @@
+# ACT-CLINEMM-VTK-RID-C2 production correspondence gate log
+MODEL_SHA256=ef09bed8c72dddae7a4c36455b718bf4a335d084d4cb581bb076c5f888c769d6
+EXECUTE_EXIT=0 ARTIFACT_SHA256=84349e9b019b6c5b6d7e7c2102431345ff18b1368b129335921c76d7136f8b74
+SEAM_BRIDGE CP06_CP09_CODEC_HOST_RUNTIME=exit:0,files:5/5,tests:43/43
+SEAM_BRIDGE CP07_RETENTION_COMPACTION=exit:0,files:1/1,tests:5/5
+SEAM_BRIDGE CP09_OBSERVER_ATTEMPT_IDENTITY=exit:0,files:2/2,tests:8/8
+--- VTK_RID_CORRESPONDENCE --- PASS failures=0 mismatches=0
+# COMPILE OUTPUT (tail)
+Dafny program verifier finished with 8 verified, 0 errors
+Error: Unable to start node.js (node): An error occurred trying to start process 'node' with working directory '/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-FQFVVC/vtk-rid-correspond-gNmtTZ'. No such file or directory
+# MODEL EXECUTION OUTPUT (tail)
+g-6|wire|User:T[a]||User:TR[t1=r1];TR[t1=r1]||User:T[rec1]||Assistant:TC[c1/read]||User:TR[t1=r1]
+CP10-long-6|emit|2,2,2,2,2
+CP10-long-8|canon|User:TR[t1=r1];TR[t1=r1]||User:T[a]||User:TR[t1=r1];TR[t2=r2];TR[t1=r1];TR[t2=r2]||User:T[rec2]||User:TR[t1=r1]||User:T[rec1]
+CP10-long-8|restore|ok=true|same=true|out=User:TR[t1=r1];TR[t1=r1]||User:T[a]||User:TR[t1=r1];TR[t2=r2];TR[t1=r1];TR[t2=r2]||User:T[rec2]||User:TR[t1=r1]||User:T[rec1]|attr=-;-;-;ref=ref-2;-;ref=ref-1
+CP10-long-8|host|User:TR[t1=r1];TR[t1=r1];T[a]@-||User:TR[t1=r1];TR[t2=r2];TR[t1=r1];TR[t2=r2]@-||User:T[rec2]@ref=ref-2||User:TR[t1=r1]@-||User:T[rec1]@ref=ref-1
+CP10-long-8|wire|User:TR[t1=r1];TR[t1=r1];T[a]||User:TR[t1=r1];TR[t2=r2];TR[t1=r1];TR[t2=r2]||User:T[rec2]||User:TR[t1=r1]||User:T[rec1]
+CP10-long-8|emit|2,2,2,2,2
+CP05-wrong-role|invalid|ok=false|out=Assistant:TR[t1=r1]|attr=-
+CP05-missing-block|invalid|ok=false|out=User:|attr=-
+CP05-extra-block|invalid|ok=false|out=User:TR[t1=r1];TR[t9=r9]|attr=-
+CP05-nonexhaustion|invalid|ok=false|out=User:TR[t1=r1]|attr=-
+CP05-orphan-group|invalid|ok=false|out=User:T[a]||User:T[b]|attr=-;-
+CP05-split-group|invalid|ok=false|out=User:TR[t1=r1]||User:TR[t2=r2]|attr=-;-
+CP05-m03-trailing-extra|invalid|ok=false|out=User:TR[t1=r1];TR[t2=r2]|attr=-
+CP05-missing-entry|invalid|ok=false|out=User:T[a]|attr=-
+CP05-valid-control|invalid|ok=true|out=User:TR[t1=r1];TR[t2=r2]|attr=-
+F03-0009-only|elig|false|ref=-
+F03-0009-padded|elig|true|ref=cps=3;9;97;9
+F03-000A-only|elig|false|ref=-
+F03-000A-padded|elig|true|ref=cps=3;10;97;10
+F03-000B-only|elig|false|ref=-
+F03-000B-padded|elig|true|ref=cps=3;11;97;11
+F03-000C-only|elig|false|ref=-
+F03-000C-padded|elig|true|ref=cps=3;12;97;12
+F03-000D-only|elig|false|ref=-
+F03-000D-padded|elig|true|ref=cps=3;13;97;13
+F03-0020-only|elig|false|ref=-
+F03-0020-padded|elig|true|ref=cps=3;32;97;32
+F03-00A0-only|elig|false|ref=-
+F03-00A0-padded|elig|true|ref=cps=3;160;97;160
+F03-1680-only|elig|false|ref=-
+F03-1680-padded|elig|true|ref=cps=3;5760;97;5760
+F03-2000-only|elig|false|ref=-
+F03-2000-padded|elig|true|ref=cps=3;8192;97;8192
+F03-2001-only|elig|false|ref=-
+F03-2001-padded|elig|true|ref=cps=3;8193;97;8193
+F03-2002-only|elig|false|ref=-
+F03-2002-padded|elig|true|ref=cps=3;8194;97;8194
+F03-2003-only|elig|false|ref=-
+F03-2003-padded|elig|true|ref=cps=3;8195;97;8195
+F03-2004-only|elig|false|ref=-
+F03-2004-padded|elig|true|ref=cps=3;8196;97;8196
+F03-2005-only|elig|false|ref=-
+F03-2005-padded|elig|true|ref=cps=3;8197;97;8197
+F03-2006-only|elig|false|ref=-
+F03-2006-padded|elig|true|ref=cps=3;8198;97;8198
+F03-2007-only|elig|false|ref=-
+F03-2007-padded|elig|true|ref=cps=3;8199;97;8199
+F03-2008-only|elig|false|ref=-
+F03-2008-padded|elig|true|ref=cps=3;8200;97;8200
+F03-2009-only|elig|false|ref=-
+F03-2009-padded|elig|true|ref=cps=3;8201;97;8201
+F03-200A-only|elig|false|ref=-
+F03-200A-padded|elig|true|ref=cps=3;8202;97;8202
+F03-2028-only|elig|false|ref=-
+F03-2028-padded|elig|true|ref=cps=3;8232;97;8232
+F03-2029-only|elig|false|ref=-
+F03-2029-padded|elig|true|ref=cps=3;8233;97;8233
+F03-202F-only|elig|false|ref=-
+F03-202F-padded|elig|true|ref=cps=3;8239;97;8239
+F03-205F-only|elig|false|ref=-
+F03-205F-padded|elig|true|ref=cps=3;8287;97;8287
+F03-3000-only|elig|false|ref=-
+F03-3000-padded|elig|true|ref=cps=3;12288;97;12288
+F03-FEFF-only|elig|false|ref=-
+F03-FEFF-padded|elig|true|ref=cps=3;65279;97;65279
+F03-nontrim-0085|elig|true|ref=cps=1;133
+F03-nontrim-180E|elig|true|ref=cps=1;6158
+F03-nontrim-200B|elig|true|ref=cps=1;8203
+F03-nontrim-0000|elig|true|ref=cps=1;0
+F03-nontrim-1F600|elig|true|ref=cps=1;128512
+F03-combining|elig|true|ref=cps=2;101;769
+F03-composed|elig|true|ref=cps=1;233
+F03-mixed-trim-nontrim|elig|true|ref=cps=3;9;97;12288
+F03-mixed-trim-only|elig|false|ref=-
+F03-empty-ref|elig|false|ref=-
+F03-missing-ref|elig|false|ref=-
+F03-nonstring-number|elig|false|ref=-
+F03-nonstring-null|elig|false|ref=-
+F03-wrong-authority|elig|false|ref=-
+F03-unrelated-metadata|elig|false|ref=-
+F03-no-metadata|elig|false|ref=-
+# RECEIPT
+VTK_RID_CORRESPONDENCE=PASS
+F03_UNICODE_MATRIX=PASS
+MODEL_SHA256=ef09bed8c72dddae7a4c36455b718bf4a335d084d4cb581bb076c5f888c769d6
+COMPILED_ARTIFACT_SHA256=84349e9b019b6c5b6d7e7c2102431345ff18b1368b129335921c76d7136f8b74
+MODEL_ROW_VALUES=2290
+CASE_CASES=452
+THREE_WAY_CASES=509
+MODEL_ONLY_CASES=11
+F03_CASE_COUNT=68
+F03_MODEL_AND_TS=66
+F03_TS_ONLY_OUT_OF_DOMAIN=2
+PRODUCTION_OBSERVATIONS=443
+ROSTER_CHECKS=443
+COMPARATOR_NEGATIVE_CONTROL=DETECTED
+CP06_CP09_CODEC_HOST_RUNTIME=exit:0,files:5/5,tests:43/43
+CP07_RETENTION_COMPACTION=exit:0,files:1/1,tests:5/5
+CP09_OBSERVER_ATTEMPT_IDENTITY=exit:0,files:2/2,tests:8/8
+GROUP_CP01=cases:10,three_way:10,model_only:0,mismatches:0
+GROUP_CP02=cases:10,three_way:10,model_only:0,mismatches:0
+GROUP_CP03=cases:5,three_way:5,model_only:0,mismatches:0
+GROUP_CP04=cases:10,three_way:10,model_only:0,mismatches:0
+GROUP_CP04-F03=cases:68,three_way:66,model_only:2,mismatches:0
+GROUP_CP05=cases:9,three_way:0,model_only:9,mismatches:0
+GROUP_CP06=cases:4,three_way:4,model_only:0,mismatches:0
+GROUP_CP08=cases:2,three_way:2,model_only:0,mismatches:0
+GROUP_CP10=cases:402,three_way:402,model_only:0,mismatches:0
+GATE=tools/formal-verification/verification/vtk_rid.correspondence.ts
