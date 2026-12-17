@@ -104,6 +104,41 @@ New bridge:
   compile for the same deep-relative `sdk/packages/core` (TS6059) reason as C01.
 - Evidence: `w1-c03-run1/c03.log` (EXIT=0; `Tests 2 passed (2)`).
 
+## W3 — C09 actual Elm hold reasons (EXECUTED, GREEN; bounded scope)
+
+New bridge:
+`apps/vscode/src/sdk/__tests__/vtk-toca-correspondence.c4.c09.elm-hold-reasons.bridge.test.ts`
+
+- Drives the REAL compiled Elm authority kernel through the production CCARD
+  stage vocabulary (`enqueueElmAuthorityRecord` + `flushElmAuthorityForSession`)
+  and reads the ACTUAL decision through `getElmAuthorityCompletionDecision`.
+  Row: `step|decision=<authorize|hold>|holds=<names>`.
+- `SCN_C09_ELM_HOLD_REASONS` (6 steps): no-hold positive (authorize) →
+  active_run → +unconsumed_terminal_observation,+running_background_job →
+  +pending_prompt (simultaneous jobs/prompts) → active_run cleared by
+  agent_turn_done → job consumed (pending_prompt remains). model == prod exact.
+- `SCN_C09_NO_HOLD_POSITIVE` (5 steps): no-hold positive → active_run → job
+  holds → run end → consume clears all holds → authorize again. model == prod
+  exact.
+- **Kernel-path P1 correction**: the C01/C03 harnesses resolved the Elm kernel
+  to `apps/elm/...` (one `..` short), so `getElmAuthorityCompletionDecision`
+  was returning a `KERNEL_LOAD_FAIL` failure decision silently. Fixed to the
+  real path (3 `..`) in all three C4 bridges and added an
+  `isElmAuthorityAvailable()` assertion; C01/C03 re-run GREEN with unchanged
+  rows (`w1-c09-run1/c01-c03-after-elm-kernel-path-fix.log`).
+- **Seam gap found (recorded, not repaired)**: the vendored Elm kernel's decoder
+  has no `pending_prompt_removed` msg tag; the production adapter maps
+  `pending_prompt_removed` to that tag → the authority kernel rejects it
+  (`unknown msg tag: pending_prompt_removed`) and returns a decode failure.
+  C09 therefore does not exercise prompt retirement; a prompt's pending hold is
+  cleared only by a real continuation/run-close path, not yet covered here.
+- C09 **partial**: the authorization-to-commit change and no-duplicate-effective
+  completion requirement of C09 is NOT yet executed (model Authorize/Commit at
+  the real coordinator commit seam remains outstanding).
+- Evidence: `w1-c09-run1/c09.log` (EXIT=0; `Tests 2 passed (2)`).
+- Gates on the working tree: check-types EXIT=0 (0 TS6059),
+  repository-hygiene EXIT=0 (18787 tracked paths).
+
 ## Mandatory gates on committed subject `5bc14ea76`
 
 | Gate | Command | Result |

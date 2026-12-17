@@ -1,0 +1,28 @@
+(node:33139) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.toca-correspondence.ts:19:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:33164) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/vtk-toca-correspondence.c4.c09.elm-hold-reasons.bridge.test.ts > ACT-CLINEMM-VTK-TOCA-01-C4 C09 — actual Elm hold reasons paired witness > SCN_C09_ELM_HOLD_REASONS — simultaneous jobs/prompts: actual Elm holdReasons match model HoldReasons
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/vtk-toca-correspondence.c4.c09.elm-hold-reasons.bridge.test.ts > ACT-CLINEMM-VTK-TOCA-01-C4 C09 — actual Elm hold reasons paired witness > SCN_C09_ELM_HOLD_REASONS — simultaneous jobs/prompts: actual Elm holdReasons match model HoldReasons
+TOCA_C4_C09_RESULT {"scenario":"SCN_C09_ELM_HOLD_REASONS","model":["s0|decision=authorize|holds=","s1|decision=hold|holds=active_run,","s2|decision=hold|holds=active_run,unconsumed_terminal_observation,running_background_job,","s3|decision=hold|holds=active_run,pending_prompt,unconsumed_terminal_observation,running_background_job,","s4|decision=hold|holds=pending_prompt,unconsumed_terminal_observation,running_background_job,","s5|decision=hold|holds=pending_prompt,"],"prod":["s0|decision=authorize|holds=","s1|decision=hold|holds=active_run,","s2|decision=hold|holds=active_run,unconsumed_terminal_observation,running_background_job,","s3|decision=hold|holds=active_run,pending_prompt,unconsumed_terminal_observation,running_background_job,","s4|decision=hold|holds=pending_prompt,unconsumed_terminal_observation,running_background_job,","s5|decision=hold|holds=pending_prompt,"],"prodEvidence":[{"step":"s0","evidence":"INDEPENDENT_POSITIVE"},{"step":"s1","evidence":"INDEPENDENT_POSITIVE"},{"step":"s2","evidence":"INDEPENDENT_POSITIVE"},{"step":"s3","evidence":"INDEPENDENT_POSITIVE"},{"step":"s4","evidence":"INDEPENDENT_POSITIVE"},{"step":"s5","evidence":"INDEPENDENT_POSITIVE"}],"evidenceClass":"REAL_PRODUCTION_SEAM","modelSha256":"fab72cc5eeb1a21fac1c310cc5d62ed06370f54867cedf1597bce9787896cc1f","bridgeSha256":"813da87aa385f9342af3548bbc7b04544e01790a515523ed8387915ea6972ed8"}
+
+stdout | src/sdk/__tests__/vtk-toca-correspondence.c4.c09.elm-hold-reasons.bridge.test.ts > ACT-CLINEMM-VTK-TOCA-01-C4 C09 — actual Elm hold reasons paired witness > SCN_C09_NO_HOLD_POSITIVE — holds cleared: actual Elm authorize matches model CompletionAuthorized
+TOCA_C4_C09_RESULT {"scenario":"SCN_C09_NO_HOLD_POSITIVE","model":["s0|decision=authorize|holds=","s1|decision=hold|holds=active_run,","s2|decision=hold|holds=active_run,unconsumed_terminal_observation,running_background_job,","s3|decision=hold|holds=unconsumed_terminal_observation,running_background_job,","s4|decision=authorize|holds="],"prod":["s0|decision=authorize|holds=","s1|decision=hold|holds=active_run,","s2|decision=hold|holds=active_run,unconsumed_terminal_observation,running_background_job,","s3|decision=hold|holds=unconsumed_terminal_observation,running_background_job,","s4|decision=authorize|holds="],"evidenceClass":"REAL_PRODUCTION_SEAM","modelSha256":"fab72cc5eeb1a21fac1c310cc5d62ed06370f54867cedf1597bce9787896cc1f","bridgeSha256":"813da87aa385f9342af3548bbc7b04544e01790a515523ed8387915ea6972ed8"}
+
+ ✓ src/sdk/__tests__/vtk-toca-correspondence.c4.c09.elm-hold-reasons.bridge.test.ts (2 tests) 1762ms
+     ✓ SCN_C09_ELM_HOLD_REASONS — simultaneous jobs/prompts: actual Elm holdReasons match model HoldReasons  1754ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  20:47:35
+   Duration  5.26s (transform 2.40s, setup 3.35s, import 34ms, tests 1.76s, environment 0ms)
+

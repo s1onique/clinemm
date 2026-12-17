@@ -15,6 +15,13 @@ Disposition: **D2 (partial)**. New evidence root:
   intervention-identity/dedupe paired witness (EXIT=0, `Tests 2 passed (2)`,
   identical `TOCA_C4_C03_RESULT` model/prod rows for
   `SCN_C03_INTERVENTION_PUBLICATION` and `SCN_C03_NEW_EPISODE_ADMITS`).
+- `w1-c09-run1/c09.log` — raw vitest output of the C09 actual-Elm-hold-reasons
+  paired witness (EXIT=0, `Tests 2 passed (2)`, identical `TOCA_C4_C09_RESULT`
+  model/prod rows for `SCN_C09_ELM_HOLD_REASONS` and
+  `SCN_C09_NO_HOLD_POSITIVE`).
+- `w1-c09-run1/c01-c03-after-elm-kernel-path-fix.log` — re-run of the C01/C03
+  bridges after the kernel-path fix (EXIT=0, `Tests 3 passed (3)`, rows
+  unchanged; Elm authority now genuinely loaded).
 - `SHA-256SUMS` — SHA-256 of the above files (manifest included; SHA-256SUMS
   itself is the sum list and excluded by construction).
 

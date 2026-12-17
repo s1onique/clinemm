@@ -57,6 +57,7 @@ import {
 	enqueueElmAuthorityRecord,
 	flushElmAuthorityForSession,
 	getElmAuthorityCompletionDecision,
+	isElmAuthorityAvailable,
 	resetElmAuthorityForTests,
 	setElmAuthorityProvider,
 } from "@/sdk/completion-authority-elm-authority-runtime"
@@ -107,7 +108,6 @@ const RUN_ENV: NodeJS.ProcessEnv = {
 }
 const REAL_COMPLETION_KERNEL_PATH = join(
 	HERE,
-	"..",
 	"..",
 	"..",
 	"..",
@@ -507,6 +507,7 @@ describe("ACT-CLINEMM-VTK-TOCA-01-C4 C01 — stale-generation paired witness", (
 		applyCompletionContinuationUpstreamDiagnosticProfile(true)
 		resetElmAuthorityForTests()
 		setElmAuthorityProvider(REAL_COMPLETION_KERNEL_PATH)
+		expect(isElmAuthorityAvailable()).toBe(true)
 		vi.mocked(Logger.warn).mockClear()
 		h = await createHarness()
 	})
