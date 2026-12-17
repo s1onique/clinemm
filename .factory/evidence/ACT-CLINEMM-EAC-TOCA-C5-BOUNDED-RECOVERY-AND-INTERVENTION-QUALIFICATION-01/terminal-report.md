@@ -124,8 +124,8 @@ ENTRY_HEAD=b5aaed65878527a45645ffc21e5b3a4a1fa21f0a
 ENTRY_TREE=a661dbd2fcfdcec5a8d6e7a6387da132e26e2c75
 QUALIFICATION_SUBJECT_HEAD=c485651f9e54341f41c8116095b592883d078c48
 QUALIFICATION_SUBJECT_TREE=6916c54fb4133fb903fd599dab110869d5657d14
-FINAL_HEAD=FINAL_PLACEHOLDER
-FINAL_TREE=FINAL_TREE_PLACEHOLDER
+FINAL_HEAD=a19721799d3b291b94b61248e2ce46df50944348
+FINAL_TREE=e1f42e40bdd90940b8949efb6f94e2832c2c3a43
 D05_K10=PASS (arms A-D executed GREEN on real BCB consumers; subject c485651f9)
 D05_TERMINATION_AUTHORITY=Elm completion-continuation-control Policy.classifyHeldSetProgress + Policy.decide P2 (FailClosed StalledNoProgress); bound = 1 admitted no-progress continuation per unchanged held-set snapshot per (session,task,epoch) episode
 D05_LEDGER_RECEIPT=TWL d05-k10-bounded-recovery item (attested) + receipt-c5-probes-vitest.log
