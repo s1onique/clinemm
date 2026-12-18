@@ -498,6 +498,18 @@ function main(): number {
 	const failures: string[] = []
 	if (modelSha !== VTK08_MODEL_SHA) failures.push(`MODEL_IDENTITY: ${modelSha} != frozen ${VTK08_MODEL_SHA}`)
 	if (start.head === "UNAVAILABLE" || start.tree === "UNAVAILABLE") failures.push("SUBJECT_IDENTITY_UNAVAILABLE")
+	if (!/^[0-9a-f]{40}$/.test(start.head) || /^0+$/.test(start.head)) failures.push(`SUBJECT_HEAD: ${start.head}`)
+	if (!/^[0-9a-f]{40}$/.test(start.tree) || /^0+$/.test(start.tree)) failures.push(`SUBJECT_TREE: ${start.tree}`)
+	// The canonical gate states the expected subject; a differing OBSERVATION is a
+	// refusal. The producer never echoes a caller-supplied identity as its own.
+	const expectedHead = (process.env.VTK08_EXPECTED_SUBJECT_HEAD ?? "").trim()
+	const expectedTree = (process.env.VTK08_EXPECTED_SUBJECT_TREE ?? "").trim()
+	if (expectedHead.length > 0 && expectedHead !== start.head) {
+		failures.push(`SUBJECT_HEAD_MISMATCH: observed ${start.head} != expected ${expectedHead}`)
+	}
+	if (expectedTree.length > 0 && expectedTree !== start.tree) {
+		failures.push(`SUBJECT_TREE_MISMATCH: observed ${start.tree} != expected ${expectedTree}`)
+	}
 	const codeIds = VARIANTS.map((v) => v.id)
 	if (
 		codeIds.length !== VTK08_PRODUCTION_MUTANT_IDS.length ||

@@ -4841,6 +4841,7 @@ const VTK08_RECEIPT_KEYS: Record<string, ReadonlySet<string>> = {
 		"VTK08C7_WITNESS_TESTS_FAILED",
 		"VTK08C7_WITNESS_VITEST_EXIT",
 		"VTK08C7_WITNESS_SUBJECT_HEAD",
+		"VTK08C7_WITNESS_SUBJECT_TREE",
 		"VTK08C7_GATE",
 	]),
 	"model-mutation": new Set([
@@ -4853,6 +4854,7 @@ const VTK08_RECEIPT_KEYS: Record<string, ReadonlySet<string>> = {
 		"VTK08C7_MODEL_RESTORED_BASELINE",
 		"VTK08C7_DAFNY_VERSION",
 		"VTK08C7_MODEL_SUBJECT_HEAD",
+		"VTK08C7_MODEL_SUBJECT_TREE",
 		"VTK08C7_GATE",
 	]),
 	"production-mutation": new Set([
@@ -4861,10 +4863,84 @@ const VTK08_RECEIPT_KEYS: Record<string, ReadonlySet<string>> = {
 		"VTK08C7_GATE_SHA256",
 		"VTK08C7_PRODUCTION_MUTANT_IDS",
 		"VTK08C7_PRODUCTION_MUTANTS_KILLED",
+		"VTK08C7_PRODUCTION_BASELINE",
 		"VTK08C7_PRODUCTION_RESTORED_POSITIVE",
 		"VTK08C7_PRODUCTION_SUBJECT_HEAD",
+		"VTK08C7_PRODUCTION_SUBJECT_TREE",
+		"VTK08C7_PRODUCTION_DETAIL",
+		"VTK08C7_PRODUCTION_DETAIL_SHA256",
 		"VTK08C7_GATE",
 	]),
+}
+
+/**
+ * ACT-CLINEMM-VTK-08-C8 W2 — the EXACT-SUBJECT BINDING keys each layer must
+ * carry. A receipt is admitted only when BOTH the committed HEAD and the tree
+ * it observed are well-formed, non-zero and EQUAL to the qualification subject.
+ */
+const VTK08_SUBJECT_KEYS: Record<string, { head: string; tree: string }> = {
+	"witness-correspondence": { head: "VTK08C7_WITNESS_SUBJECT_HEAD", tree: "VTK08C7_WITNESS_SUBJECT_TREE" },
+	"model-mutation": { head: "VTK08C7_MODEL_SUBJECT_HEAD", tree: "VTK08C7_MODEL_SUBJECT_TREE" },
+	"production-mutation": { head: "VTK08C7_PRODUCTION_SUBJECT_HEAD", tree: "VTK08C7_PRODUCTION_SUBJECT_TREE" },
+}
+
+export interface Vtk08SubjectIdentity {
+	readonly head: string
+	readonly tree: string
+}
+
+const VTK08_SHA1 = /^[0-9a-f]{40}$/
+
+/** Reject stale, foreign, zero, malformed or unavailable subject identities. */
+export function vtk08ValidateSubjectIdentity(value: string, label: string): string {
+	if (!VTK08_SHA1.test(value) || /^0+$/.test(value)) {
+		throw new GateFailure("VTK08_SUBJECT_IDENTITY", `${label} is not a usable committed identity: ${value.slice(0, 60)}`)
+	}
+	return value
+}
+
+/**
+ * Discover the ACTUAL committed subject of the invocation. Fails closed when Git
+ * cannot name the committed HEAD/tree, and when the TRACKED worktree or index is
+ * not clean (an unclean subject is not a qualification subject).
+ */
+export function vtk08SubjectIdentity(): Vtk08SubjectIdentity {
+	const head = run(["git", "rev-parse", "HEAD"], ROOT)
+	const tree = run(["git", "rev-parse", "HEAD^{tree}"], ROOT)
+	if (head.status !== 0 || tree.status !== 0) {
+		throw new GateFailure("VTK08_SUBJECT_IDENTITY", "committed subject identity is unavailable (git rev-parse failed)")
+	}
+	const identity: Vtk08SubjectIdentity = {
+		head: vtk08ValidateSubjectIdentity(head.out.trim(), "HEAD"),
+		tree: vtk08ValidateSubjectIdentity(tree.out.trim(), "HEAD^{tree}"),
+	}
+	const tracked = run(["git", "status", "--porcelain", "--untracked-files=no"], ROOT)
+	if (tracked.status !== 0) {
+		throw new GateFailure("VTK08_SUBJECT_IDENTITY", "tracked worktree state is unavailable (git status failed)")
+	}
+	const dirty = tracked.out.trim()
+	if (dirty.length > 0) {
+		throw new GateFailure(
+			"VTK08_SUBJECT_DIRTY",
+			`tracked worktree/index is not clean at ${identity.head}: ${dirty.split("\n")[0]}`,
+		)
+	}
+	return identity
+}
+
+/** The subject must still be the same committed HEAD/tree at every boundary. */
+export function assertVtk08SubjectUnchanged(
+	before: Vtk08SubjectIdentity,
+	label: string,
+): Vtk08SubjectIdentity {
+	const after = vtk08SubjectIdentity()
+	if (after.head !== before.head || after.tree !== before.tree) {
+		throw new GateFailure(
+			"VTK08_SUBJECT_DRIFT",
+			`${label}: subject changed during execution (${before.head}/${before.tree} -> ${after.head}/${after.tree})`,
+		)
+	}
+	return after
 }
 
 function currentSubjectHead(): string {
@@ -4877,6 +4953,7 @@ export function validateVtk08GateReceipt(
 	gate: Vtk08ExternalGateSpec,
 	target: Vtk08TargetSpec,
 	text: string,
+	expectedSubject?: Vtk08SubjectIdentity,
 ): string {
 	let map: Map<string, string>
 	try {
@@ -4911,12 +4988,53 @@ export function validateVtk08GateReceipt(
 	vtk08RequireExact(map, gate.gateId, "VTK08C7_MODEL_SHA256", target.modelSha256)
 	vtk08RequireExact(map, gate.gateId, "VTK08C7_GATE_SHA256", sha256(read(join(ROOT, gate.gate))))
 	vtk08RequireExact(map, gate.gateId, "VTK08C7_GATE", gate.gate)
+	// ACT-CLINEMM-VTK-08-C8 W2 — EXACT-SUBJECT BINDING (not mere recording).
+	const subjectKeys = VTK08_SUBJECT_KEYS[gate.gateId]
+	if (subjectKeys === undefined) {
+		throw new GateFailure("VTK08_SUBJECT_IDENTITY", `gate '${gate.gateId}' has no registered subject-binding keys`)
+	}
+	if (!map.has(subjectKeys.head) || !map.has(subjectKeys.tree)) {
+		throw new GateFailure(
+			"VTK08_SUBJECT_IDENTITY",
+			`receipt for '${gate.gateId}' lacks its subject identity keys (${subjectKeys.head}, ${subjectKeys.tree})`,
+		)
+	}
+	const observedHead = vtk08ValidateSubjectIdentity(map.get(subjectKeys.head)!, `${gate.gateId} ${subjectKeys.head}`)
+	const observedTree = vtk08ValidateSubjectIdentity(map.get(subjectKeys.tree)!, `${gate.gateId} ${subjectKeys.tree}`)
+	if (expectedSubject !== undefined) {
+		if (observedHead !== expectedSubject.head) {
+			throw new GateFailure(
+				"VTK08_SUBJECT_MISMATCH",
+				`receipt for '${gate.gateId}' observed HEAD ${observedHead} != qualification subject ${expectedSubject.head}`,
+			)
+		}
+		if (observedTree !== expectedSubject.tree) {
+			throw new GateFailure(
+				"VTK08_SUBJECT_MISMATCH",
+				`receipt for '${gate.gateId}' observed TREE ${observedTree} != qualification subject ${expectedSubject.tree}`,
+			)
+		}
+	}
 	if (gate.gateId === "witness-correspondence") {
 		// DYNAMIC roster binding: the recorded digest must equal the CURRENT bytes.
 		vtk08RequireExact(map, gate.gateId, "VTK08C7_WITNESS_ROSTER_DIGEST", vtk08WitnessRosterDigest(target))
 		const required = vtk08RequiredCaseRoster(target)
 		vtk08RequireExact(map, gate.gateId, "VTK08C7_WITNESS_REQUIRED_PASSED", `${required.length}/${required.length}`)
+		vtk08RequireExact(map, gate.gateId, "VTK08C7_WITNESS_REQUIRED_FAILED", "0")
 		vtk08RequireExact(map, gate.gateId, "VTK08C7_WITNESS_TESTS_FAILED", "0")
+		// ACT-CLINEMM-VTK-08-C8 W2: the runner exit and the executed test total
+		// are REQUIRED (not merely allowed) and must cover the required roster.
+		vtk08RequireExact(map, gate.gateId, "VTK08C7_WITNESS_VITEST_EXIT", "0")
+		if (!map.has("VTK08C7_WITNESS_TESTS_TOTAL")) {
+			throw new GateFailure("VTK08_WITNESS_CASE_ROSTER", "witness receipt lacks its executed test total")
+		}
+		const executedTotal = Number(map.get("VTK08C7_WITNESS_TESTS_TOTAL"))
+		if (!Number.isInteger(executedTotal) || executedTotal < required.length) {
+			throw new GateFailure(
+				"VTK08_WITNESS_CASE_ROSTER",
+				`witness executed test total ${map.get("VTK08C7_WITNESS_TESTS_TOTAL")} does not cover the required roster (${required.length})`,
+			)
+		}
 		const counts = (map.get("VTK08C7_WITNESS_SUITE_COUNTS") ?? "").split(",")
 		if (counts.length !== target.witnessSuites.length) {
 			throw new GateFailure(
@@ -4948,6 +5066,30 @@ export function validateVtk08GateReceipt(
 		if (ids.length !== target.productionMutantIds.length || ids.some((id, i) => id !== target.productionMutantIds[i])) {
 			throw new GateFailure("VTK08_PRODUCTION_MUTATION_ROSTER", "production mutant id roster does not equal the registered roster")
 		}
+		// ACT-CLINEMM-VTK-08-C8 W2: every required variant killed, baseline and
+		// restored positive, and a bound per-variant detail digest. A partial
+		// roster or an unbound aggregate can no longer satisfy this layer.
+		vtk08RequireExact(
+			map,
+			gate.gateId,
+			"VTK08C7_PRODUCTION_MUTANTS_KILLED",
+			`${target.productionMutantIds.length}/${target.productionMutantIds.length}`,
+		)
+		vtk08RequireExact(map, gate.gateId, "VTK08C7_PRODUCTION_BASELINE", "PASS")
+		const detailName = map.get("VTK08C7_PRODUCTION_DETAIL") ?? ""
+		if (detailName !== "production-mutants-detail.txt") {
+			throw new GateFailure(
+				"VTK08_EXTERNAL_GATE_RECEIPT",
+				`production-mutation detail artefact '${detailName}' is not the registered per-variant detail`,
+			)
+		}
+		const detailSha = map.get("VTK08C7_PRODUCTION_DETAIL_SHA256") ?? ""
+		if (!/^[0-9a-f]{64}$/.test(detailSha)) {
+			throw new GateFailure(
+				"VTK08_EXTERNAL_GATE_RECEIPT",
+				"production-mutation receipt carries no valid per-variant detail digest",
+			)
+		}
 	}
 	return sha256(text)
 }
@@ -4975,6 +5117,7 @@ export function executeVtk08ExternalGate(
 	gate: Vtk08ExternalGateSpec,
 	outDir: string,
 	runner?: Vtk08GateRunner,
+	expectedSubject?: Vtk08SubjectIdentity,
 ): Vtk08GateExecution {
 	if (!existsSync(join(ROOT, gate.gate))) {
 		throw new GateFailure(
@@ -4984,7 +5127,23 @@ export function executeVtk08ExternalGate(
 	}
 	const actual: Vtk08GateRunner =
 		runner ??
-		((g, dir) => run([bunBin(), g.gate], ROOT, { [g.evidenceEnv]: dir }, 1_800_000))
+		((g, dir) =>
+			run(
+				[bunBin(), g.gate],
+				ROOT,
+				{
+					[g.evidenceEnv]: dir,
+					// The producer independently OBSERVES the committed subject and
+					// refuses when its own observation differs from this expectation.
+					...(expectedSubject === undefined
+						? {}
+						: {
+								VTK08_EXPECTED_SUBJECT_HEAD: expectedSubject.head,
+								VTK08_EXPECTED_SUBJECT_TREE: expectedSubject.tree,
+							}),
+				},
+				1_800_000,
+			))
 	const outcome = actual(gate, outDir)
 	const stdoutPath = join(outDir, `${gate.gateId}.process.log`)
 	writeFileSync(stdoutPath, outcome.out ?? "", "utf8")
@@ -5004,7 +5163,10 @@ export function executeVtk08ExternalGate(
 	if (!existsSync(receiptPath)) {
 		throw new GateFailure("VTK08_EXTERNAL_GATE_RECEIPT", `gate '${gate.gateId}' exited 0 but wrote no fresh receipt at ${receiptPath}`)
 	}
-	const receiptSha256 = validateVtk08GateReceipt(gate, target, read(receiptPath))
+	const receiptSha256 = validateVtk08GateReceipt(gate, target, read(receiptPath), expectedSubject)
+	if (expectedSubject !== undefined) {
+		assertVtk08SubjectUnchanged(expectedSubject, `layer '${gate.gateId}'`)
+	}
 	return { gateId: gate.gateId, gate: gate.gate, outDir, status: outcome.status, receiptPath, receiptSha256, stdoutPath }
 }
 
@@ -5016,6 +5178,7 @@ export interface Vtk08QualificationSummary {
 	readonly gateIds: string[]
 	readonly runDir: string
 	readonly subjectHead: string
+	readonly subjectTree: string
 }
 
 function vtk08CheckVerification(modelPath: string, expectedVerified: number): number {
@@ -5042,6 +5205,12 @@ function vtk08RunDirOrFail(): string {
 
 function qualifyVtk08Target(runDir: string): Vtk08QualificationSummary {
 	const target = VTK_08_COMPLETION_ADMISSION_TARGET
+	// ACT-CLINEMM-VTK-08-C8 W2: the qualification subject is the ACTUAL committed
+	// HEAD/tree of this invocation, discovered before any layer runs. An unknown
+	// or unclean subject is refused; the same identity is required of every
+	// fresh producer and re-asserted at every boundary.
+	const subject = vtk08SubjectIdentity()
+	fmt(`  PASS  [VTK08_SUBJECT_IDENTITY] head=${subject.head} tree=${subject.tree}`)
 	const beforeIdentity = vtk08IdentitySnapshot(target)
 	const modelPath = join(ROOT, target.model)
 	const modelSha = checkRidModelIdentity(modelPath, target.modelSha256, "VTK08_MODEL_IDENTITY")
@@ -5067,7 +5236,7 @@ function qualifyVtk08Target(runDir: string): Vtk08QualificationSummary {
 	for (const gate of target.externalGates) {
 		const gateOut = join(runDir, gate.gateId)
 		mkdirSync(gateOut, { recursive: true })
-		const executed = executeVtk08ExternalGate(target, gate, gateOut)
+		const executed = executeVtk08ExternalGate(target, gate, gateOut, undefined, subject)
 		const tag = gate.gateId.replace(/-/g, "_").toUpperCase()
 		gateIds.push(gate.gateId)
 		gateLines.push(
@@ -5079,7 +5248,19 @@ function qualifyVtk08Target(runDir: string): Vtk08QualificationSummary {
 		fmt(`  PASS  [VTK08_EXTERNAL_GATE] ${gate.gateId} executed fresh exit=0 receipt=${executed.receiptSha256.slice(0, 16)}`)
 	}
 	assertVtk08IdentityUnchanged(beforeIdentity, vtk08IdentitySnapshot(target), "canonical VTK-08 layers")
-	return { modelSha, verified, identityLines, gateLines, gateIds, runDir, subjectHead: currentSubjectHead() }
+	// The subject every layer was bound to must STILL be the committed subject
+	// immediately before the verdict is returned.
+	assertVtk08SubjectUnchanged(subject, "canonical VTK-08 closure")
+	return {
+		modelSha,
+		verified,
+		identityLines,
+		gateLines,
+		gateIds,
+		runDir,
+		subjectHead: subject.head,
+		subjectTree: subject.tree,
+	}
 }
 
 /**
@@ -5107,6 +5288,7 @@ function vtk08Main(): number {
 			`VTK08_TARGET_ID=${target.targetId}`,
 			`VTK08_RUN_DIR=${q.runDir}`,
 			`VTK08_SUBJECT_HEAD=${q.subjectHead}`,
+			`VTK08_SUBJECT_TREE=${q.subjectTree}`,
 			`VTK08_EXTERNAL_GATE_ROSTER=${q.gateIds.join(",")}`,
 			`VTK08_MODEL_SHA256=${q.modelSha}`,
 			`VTK08_VERIFIED=${q.verified}`,

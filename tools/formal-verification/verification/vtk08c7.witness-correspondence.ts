@@ -134,8 +134,29 @@ if (requiredPassed !== totalRequired || requiredFailed !== 0) {
 	failures.push(`ROSTER: ${requiredPassed}/${totalRequired} required cases established, ${requiredFailed} failed`)
 }
 if (totalFailedTests > 0) failures.push(`SUITE_FAILURES: ${totalFailedTests} failing test(s) in the executed suites`)
-const head = spawnSync("git", ["rev-parse", "HEAD"], { cwd: REPO, encoding: "utf8" })
-lines.push(`VTK08C7_WITNESS_SUBJECT_HEAD=${(head.stdout ?? "").trim() || "UNAVAILABLE"}`)
+/**
+ * ACT-CLINEMM-VTK-08-C8 W2 — the producer OBSERVES the committed subject itself.
+ * When the canonical gate states the expected subject, a differing observation
+ * is a refusal (never an echo of the caller's value).
+ */
+const gitValue = (args: readonly string[]): string => {
+	const r = spawnSync("git", [...args], { cwd: REPO, encoding: "utf8" })
+	return r.status === 0 ? (r.stdout ?? "").trim() : "UNAVAILABLE"
+}
+const subjectHead = gitValue(["rev-parse", "HEAD"])
+const subjectTree = gitValue(["rev-parse", "HEAD^{tree}"])
+lines.push(`VTK08C7_WITNESS_SUBJECT_HEAD=${subjectHead}`)
+lines.push(`VTK08C7_WITNESS_SUBJECT_TREE=${subjectTree}`)
+if (!/^[0-9a-f]{40}$/.test(subjectHead) || /^0+$/.test(subjectHead)) failures.push(`SUBJECT_HEAD: ${subjectHead}`)
+if (!/^[0-9a-f]{40}$/.test(subjectTree) || /^0+$/.test(subjectTree)) failures.push(`SUBJECT_TREE: ${subjectTree}`)
+const expectedHead = (process.env.VTK08_EXPECTED_SUBJECT_HEAD ?? "").trim()
+const expectedTree = (process.env.VTK08_EXPECTED_SUBJECT_TREE ?? "").trim()
+if (expectedHead.length > 0 && expectedHead !== subjectHead) {
+	failures.push(`SUBJECT_HEAD_MISMATCH: observed ${subjectHead} != expected ${expectedHead}`)
+}
+if (expectedTree.length > 0 && expectedTree !== subjectTree) {
+	failures.push(`SUBJECT_TREE_MISMATCH: observed ${subjectTree} != expected ${expectedTree}`)
+}
 lines.push(...caseLines)
 const ok = failures.length === 0
 lines.push(`VTK08C7_WITNESS_CORRESPONDENCE=${ok ? "PASS" : "FAIL"}`)

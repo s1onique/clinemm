@@ -56,6 +56,7 @@ import {
 	executeVtk08ExternalGate,
 	validateVtk08GateReceipt,
 	vtk08RequiredCaseRoster,
+	vtk08ValidateSubjectIdentity,
 	vtk08WitnessRosterDigest,
 	type CampaignEntry,
 	type CompositionScopeSelection,
@@ -1352,12 +1353,16 @@ describe("VTK-08-C7 W1 — the composite vtk-08-completion-admission target is R
 	const witnessGate = target.externalGates.find((g) => g.gateId === "witness-correspondence")!
 	const modelGate = target.externalGates.find((g) => g.gateId === "model-mutation")!
 
-	const witnessReceipt = (opts: { dropCase?: string; override?: Record<string, string> } = {}): string => {
+	// ACT-CLINEMM-VTK-08-C8 W2 — a NAMED qualification subject, not forty zeroes.
+	const SUBJECT = { head: "a".repeat(40), tree: "b".repeat(40) }
+	const witnessReceipt = (
+		opts: { dropCase?: string; dropKey?: string; override?: Record<string, string> } = {},
+	): string => {
 		const counts = target.witnessSuites
 			.map((s) => `${s.suite.split("/").pop()}=${s.requiredCaseIds.length}/${s.requiredCaseIds.length}`)
 			.join(",")
 		const required = vtk08RequiredCaseRoster(target)
-		const fields: Array<[string, string]> = [
+		let fields: Array<[string, string]> = [
 			["VTK08C7_WITNESS_CORRESPONDENCE", "PASS"],
 			["VTK08C7_MODEL_SHA256", target.modelSha256],
 			["VTK08C7_GATE_SHA256", sha256Of(witnessGate.gate)],
@@ -1369,12 +1374,14 @@ describe("VTK-08-C7 W1 — the composite vtk-08-completion-admission target is R
 			["VTK08C7_WITNESS_TESTS_TOTAL", String(required.length)],
 			["VTK08C7_WITNESS_TESTS_FAILED", "0"],
 			["VTK08C7_WITNESS_VITEST_EXIT", "0"],
-			["VTK08C7_WITNESS_SUBJECT_HEAD", "0".repeat(40)],
+			["VTK08C7_WITNESS_SUBJECT_HEAD", SUBJECT.head],
+			["VTK08C7_WITNESS_SUBJECT_TREE", SUBJECT.tree],
 		]
 		for (const id of required) {
 			if (id === opts.dropCase) continue
 			fields.push([`VTK08C7_CASE_${id.replace(/[^A-Za-z0-9]/g, "_").toUpperCase()}`, "PASS"])
 		}
+		if (opts.dropKey !== undefined) fields = fields.filter(([key]) => key !== opts.dropKey)
 		for (const [k, v] of Object.entries(opts.override ?? {})) {
 			const i = fields.findIndex(([key]) => key === k)
 			if (i >= 0) fields[i] = [k, v]
@@ -1400,11 +1407,57 @@ describe("VTK-08-C7 W1 — the composite vtk-08-completion-admission target is R
 		expect(cases.length).toBe(33)
 	})
 
-	it("the COMPLETE witness receipt is accepted and its digest returned", () => {
+	it("K07-control: a COMPLETE witness receipt bound to the expected subject is accepted and its digest returned", () => {
 		const text = witnessReceipt()
-		expect(validateVtk08GateReceipt(witnessGate, target, text)).toBe(
+		expect(validateVtk08GateReceipt(witnessGate, target, text, SUBJECT)).toBe(
 			createHash("sha256").update(text, "utf8").digest("hex"),
 		)
+	})
+
+	it("K02: a receipt observed for a DIFFERENT committed subject (head or tree) is refused", () => {
+		const text = witnessReceipt()
+		expect(
+			boundaryOf(() =>
+				validateVtk08GateReceipt(witnessGate, target, text, { head: "c".repeat(40), tree: SUBJECT.tree }),
+			),
+		).toBe("VTK08_SUBJECT_MISMATCH")
+		expect(
+			boundaryOf(() =>
+				validateVtk08GateReceipt(witnessGate, target, text, { head: SUBJECT.head, tree: "d".repeat(40) }),
+			),
+		).toBe("VTK08_SUBJECT_MISMATCH")
+	})
+
+	it("K02: zero, malformed, UNAVAILABLE or ABSENT subject identities are refused", () => {
+		for (const bad of ["0".repeat(40), "UNAVAILABLE", "not-a-sha"]) {
+			expect(
+				boundaryOf(() =>
+					validateVtk08GateReceipt(
+						witnessGate,
+						target,
+						witnessReceipt({ override: { VTK08C7_WITNESS_SUBJECT_HEAD: bad } }),
+						SUBJECT,
+					),
+				),
+			).toBe("VTK08_SUBJECT_IDENTITY")
+		}
+		expect(boundaryOf(() => vtk08ValidateSubjectIdentity("0".repeat(40), "HEAD"))).toBe("VTK08_SUBJECT_IDENTITY")
+		expect(
+			boundaryOf(() => validateVtk08GateReceipt(witnessGate, target, witnessReceipt({ dropKey: "VTK08C7_WITNESS_SUBJECT_TREE" }), SUBJECT)),
+		).toBe("VTK08_SUBJECT_IDENTITY")
+	})
+
+	it("K05: a witness receipt with a non-zero runner exit or a short test total is refused", () => {
+		expect(
+			boundaryOf(() =>
+				validateVtk08GateReceipt(witnessGate, target, witnessReceipt({ override: { VTK08C7_WITNESS_VITEST_EXIT: "1" } }), SUBJECT),
+			),
+		).toBe("VTK08_EXTERNAL_GATE_RECEIPT")
+		expect(
+			boundaryOf(() =>
+				validateVtk08GateReceipt(witnessGate, target, witnessReceipt({ override: { VTK08C7_WITNESS_TESTS_TOTAL: "5" } }), SUBJECT),
+			),
+		).toBe("VTK08_WITNESS_CASE_ROSTER")
 	})
 
 	it("K01: a MISSING required witness case is refused as an unbound roster", () => {
@@ -1451,11 +1504,88 @@ describe("VTK-08-C7 W1 — the composite vtk-08-completion-admission target is R
 			["VTK08C7_MODEL_BASELINE", "PASS"],
 			["VTK08C7_MODEL_RESTORED_BASELINE", "PASS"],
 			["VTK08C7_DAFNY_VERSION", target.dafnyVersion],
-			["VTK08C7_MODEL_SUBJECT_HEAD", "0".repeat(40)],
+			["VTK08C7_MODEL_SUBJECT_HEAD", SUBJECT.head],
+			["VTK08C7_MODEL_SUBJECT_TREE", SUBJECT.tree],
 		]
 		expect(
 			boundaryOf(() =>
 				validateVtk08GateReceipt(modelGate, target, `${fields.map(([k, v]) => `${k}=${v}`).join("\n")}\n`),
+			),
+		).toBe("VTK08_EXTERNAL_GATE_RECEIPT")
+	})
+
+	// ACT-CLINEMM-VTK-08-C8 W2 — PRODUCTION-MUTATION receipt controls. These are
+	// controlled validation fixtures; the canonical positive (K07) is a FRESH
+	// real producer run through the target, never this fixture.
+	const productionGate = target.externalGates.find((g) => g.gateId === "production-mutation")!
+	const productionReceipt = (
+		opts: { dropId?: string; dropKey?: string; override?: Record<string, string> } = {},
+	): string => {
+		const ids = target.productionMutantIds.filter((id) => id !== opts.dropId)
+		let fields: Array<[string, string]> = [
+			["VTK08C7_PRODUCTION_MUTATION_LAYER", "PASS"],
+			["VTK08C7_MODEL_SHA256", target.modelSha256],
+			["VTK08C7_GATE_SHA256", sha256Of(productionGate.gate)],
+			["VTK08C7_GATE", productionGate.gate],
+			["VTK08C7_PRODUCTION_MUTANT_IDS", ids.join(",")],
+			["VTK08C7_PRODUCTION_MUTANTS_KILLED", `${ids.length}/${target.productionMutantIds.length}`],
+			["VTK08C7_PRODUCTION_BASELINE", "PASS"],
+			["VTK08C7_PRODUCTION_RESTORED_POSITIVE", "PASS"],
+			["VTK08C7_PRODUCTION_SUBJECT_HEAD", SUBJECT.head],
+			["VTK08C7_PRODUCTION_SUBJECT_TREE", SUBJECT.tree],
+			["VTK08C7_PRODUCTION_DETAIL", "production-mutants-detail.txt"],
+			["VTK08C7_PRODUCTION_DETAIL_SHA256", "e".repeat(64)],
+		]
+		if (opts.dropKey !== undefined) fields = fields.filter(([key]) => key !== opts.dropKey)
+		for (const [k, v] of Object.entries(opts.override ?? {})) {
+			const i = fields.findIndex(([key]) => key === k)
+			if (i >= 0) fields[i] = [k, v]
+			else fields.push([k, v])
+		}
+		return `${fields.map(([k, v]) => `${k}=${v}`).join("\n")}\n`
+	}
+
+	it("K07-control: a COMPLETE production receipt bound to the expected subject is accepted", () => {
+		expect(validateVtk08GateReceipt(productionGate, target, productionReceipt(), SUBJECT)).toBe(
+			createHash("sha256").update(productionReceipt(), "utf8").digest("hex"),
+		)
+	})
+
+	it("K01: a production receipt MISSING the independently isolated per-job variant is refused", () => {
+		expect(
+			boundaryOf(() => validateVtk08GateReceipt(productionGate, target, productionReceipt({ dropId: "M07-per-job" }), SUBJECT)),
+		).toBe("VTK08_EXTERNAL_GATE_RECEIPT")
+	})
+
+	it("K05/K06: a partial kill count or an unbound per-variant detail digest is refused", () => {
+		expect(
+			boundaryOf(() =>
+				validateVtk08GateReceipt(
+					productionGate,
+					target,
+					productionReceipt({ override: { VTK08C7_PRODUCTION_MUTANTS_KILLED: "8/9" } }),
+					SUBJECT,
+				),
+			),
+		).toBe("VTK08_EXTERNAL_GATE_RECEIPT")
+		expect(
+			boundaryOf(() =>
+				validateVtk08GateReceipt(
+					productionGate,
+					target,
+					productionReceipt({ override: { VTK08C7_PRODUCTION_DETAIL_SHA256: "not-a-digest" } }),
+					SUBJECT,
+				),
+			),
+		).toBe("VTK08_EXTERNAL_GATE_RECEIPT")
+		expect(
+			boundaryOf(() =>
+				validateVtk08GateReceipt(
+					productionGate,
+					target,
+					productionReceipt({ override: { VTK08C7_PRODUCTION_BASELINE: "FAIL" } }),
+					SUBJECT,
+				),
 			),
 		).toBe("VTK08_EXTERNAL_GATE_RECEIPT")
 	})

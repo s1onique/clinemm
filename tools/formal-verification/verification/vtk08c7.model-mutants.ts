@@ -333,8 +333,26 @@ function main(): number {
 			`VTK08C7_MODEL_BASELINE=${baseOk ? "PASS" : "FAIL"}`,
 			`VTK08C7_MODEL_RESTORED_BASELINE=${restoredOk ? "PASS" : "FAIL"}`,
 		)
-		const head = spawnSync("git", ["rev-parse", "HEAD"], { cwd: REPO, encoding: "utf8" })
-		receipt.push(`VTK08C7_MODEL_SUBJECT_HEAD=${(head.stdout ?? "").trim() || "UNAVAILABLE"}`)
+		// ACT-CLINEMM-VTK-08-C8 W2: the producer OBSERVES the committed subject
+		// itself and refuses a differing expectation (never echoes the caller).
+		const subject = (args: readonly string[]): string => {
+			const r = spawnSync("git", [...args], { cwd: REPO, encoding: "utf8" })
+			return r.status === 0 ? (r.stdout ?? "").trim() : "UNAVAILABLE"
+		}
+		const subjectHead = subject(["rev-parse", "HEAD"])
+		const subjectTree = subject(["rev-parse", "HEAD^{tree}"])
+		receipt.push(`VTK08C7_MODEL_SUBJECT_HEAD=${subjectHead}`)
+		receipt.push(`VTK08C7_MODEL_SUBJECT_TREE=${subjectTree}`)
+		if (!/^[0-9a-f]{40}$/.test(subjectHead) || /^0+$/.test(subjectHead)) failures.push(`SUBJECT_HEAD: ${subjectHead}`)
+		if (!/^[0-9a-f]{40}$/.test(subjectTree) || /^0+$/.test(subjectTree)) failures.push(`SUBJECT_TREE: ${subjectTree}`)
+		const expectedHead = (process.env.VTK08_EXPECTED_SUBJECT_HEAD ?? "").trim()
+		const expectedTree = (process.env.VTK08_EXPECTED_SUBJECT_TREE ?? "").trim()
+		if (expectedHead.length > 0 && expectedHead !== subjectHead) {
+			failures.push(`SUBJECT_HEAD_MISMATCH: observed ${subjectHead} != expected ${expectedHead}`)
+		}
+		if (expectedTree.length > 0 && expectedTree !== subjectTree) {
+			failures.push(`SUBJECT_TREE_MISMATCH: observed ${subjectTree} != expected ${expectedTree}`)
+		}
 	} finally {
 		rmSync(work, { recursive: true, force: true })
 	}
