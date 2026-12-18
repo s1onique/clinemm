@@ -586,4 +586,58 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C1 E01 irreversible-execution witness", () =>
 		expect(seam.executor).toHaveBeenCalledTimes(1)
 		expect(seam.executorInvocations[0].toolCallId).toBe("tc_p16_second")
 	})
+
+	it("P07: actual task-mode change and restore at the seam: ALL -> manual (ASK, pending, zero) -> ALL (allow, one invocation)", async () => {
+		const seam = buildSeam()
+		seam.store.setOverride(seam.state.sessionId, "all")
+		const first = buildRuntime(seam, [
+			toolCallStep("tc_p07_first", { command: `head -20 ${pkgPath}`, requires_approval: false }),
+			finishStep,
+		])
+		expect((await first.run("all mode")).status).toBe("completed")
+		expect(seam.executor).toHaveBeenCalledTimes(1)
+		expect(seam.decisions[0]?.kind).toBe("allow")
+
+		// restore the task binding to the manual base (no override)
+		seam.store.setOverride(seam.state.sessionId, "none")
+		const second = buildRuntime(seam, [
+			toolCallStep("tc_p07_second", { command: `head -20 ${pkgPath}`, requires_approval: false }),
+			finishStep,
+		])
+		const secondRun = second.run("manual after restore")
+		await vi.waitFor(() => expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(1))
+		expect(seam.decisions[1]?.kind).toBe("ask")
+		expect(seam.executor).toHaveBeenCalledTimes(1)
+		expect(seam.coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+		expect((await secondRun).status).toBe("completed")
+		expect(seam.executor).toHaveBeenCalledTimes(1)
+
+		// restore ALL again: the next eligible occurrence auto-dispatches once
+		seam.store.setOverride(seam.state.sessionId, "all")
+		const third = buildRuntime(seam, [
+			toolCallStep("tc_p07_third", { command: `ls ${insideDir}`, requires_approval: false }),
+			finishStep,
+		])
+		expect((await third.run("all restored")).status).toBe("completed")
+		expect(seam.decisions[2]?.kind).toBe("allow")
+		expect(seam.executor).toHaveBeenCalledTimes(2)
+		expect(seam.executorInvocations[1].toolCallId).toBe("tc_p07_third")
+	})
+
+	it("C-SAFE-ONLY: persisted safe-only base (no override) allows a safe shape through the executor boundary with one invocation", async () => {
+		const persisted = {
+			...DEFAULT_AUTO_APPROVAL_SETTINGS,
+			actions: { ...DEFAULT_AUTO_APPROVAL_SETTINGS.actions, executeSafeCommands: true },
+		}
+		const seam = buildSeam({ persisted })
+		const runtime = buildRuntime(seam, [
+			toolCallStep("tc_csafe_only", { command: `head -20 ${pkgPath}`, requires_approval: false }),
+			finishStep,
+		])
+		expect((await runtime.run("safe-only")).status).toBe("completed")
+		expect(seam.decisions[0]?.kind).toBe("allow")
+		expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(0)
+		expect(seam.executor).toHaveBeenCalledTimes(1)
+		expect(seam.executorInvocations[0].toolCallId).toBe("tc_csafe_only")
+	})
 })
