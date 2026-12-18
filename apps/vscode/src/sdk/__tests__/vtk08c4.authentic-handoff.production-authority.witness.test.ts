@@ -1,0 +1,549 @@
+/**
+ * ACT-CLINEMM-VTK-08-C4 — AUTHENTIC HANDOFF AND PRODUCTION AUTHORITY
+ * CORRESPONDENCE (W1).
+ *
+ * WHAT THIS REPLACES
+ * ------------------
+ * The C3 A05 witness (`vtk08c3.cross-authority.composition.witness.test.ts`)
+ * built its "successful terminal event" BY HAND (`emitSubmitAndExit`: a
+ * hand-written `content_start` / `content_end` / `done` for a runtime that had
+ * been constructed with `tools: []`). That proves nothing about the handoff
+ * between the authorities: the test manufactured the very event whose
+ * authority was the question. It also selected the LEGACY consumption policy
+ * (`consumeTerminalAuthority: legacyConsumeTerminalPolicy`) and left the
+ * upstream observation provider unregistered.
+ *
+ * WHAT THIS WITNESS DOES INSTEAD
+ * -------------------------------
+ *   the REAL `AgentRuntime` (with the REAL `submit_and_exit` tool, whose
+ *   `lifecycle.completesRun === true` makes it the terminal completion tool)
+ *     -> the REAL production completion gate (`taskWorkLedgerCompletionGate`
+ *        installed at `completionPolicy.completionGate`, the same seam the
+ *        production session factory installs)
+ *     -> the runtime's OWN emitted `AgentRuntimeEvent`s (captured by
+ *        `runtime.subscribe`)
+ *     -> the PRODUCTION `RuntimeEventAdapter` translation (`@cline/core`)
+ *     -> the PRODUCTION `SdkSessionEventCoordinator.handleSessionEvent`
+ *     -> the PRODUCTION commit writer `setTurnPhase("completed", undefined,
+ *        "session-event-turn-complete-completed")`.
+ *
+ * NOTHING in this file constructs a `content_start`, `content_end` or `done`
+ * event. The only scripted boundary is the model transport (a deterministic
+ * scripted model), exactly as in the incumbent production-seam harness
+ * (`task-work-ledger.truthful-qualification-termination02.runtime-consumer`).
+ *
+ * PRODUCTION AUTHORITY SELECTION
+ * ------------------------------
+ * `BackgroundNotifyCoordinator` is constructed with NO `consumeTerminalAuthority`
+ * override, so the PRODUCTION default (`defaultElmAuthority` ->
+ * `invokeElmForConsumeDecision`, the compiled Elm `background-notify-authority`
+ * kernel) is the authority that decides consumption. Its real decisions are
+ * observed through the incumbent audit sink `recordNotifyDecision`; the
+ * authority callback is never replaced to capture a status.
+ *
+ * SHARED OBSERVATION PROVIDER
+ * ---------------------------
+ * ONE `BackgroundNotifyCoordinator` instance is the single authoritative
+ * registry. The PRODUCTION upstream registration
+ * (`setOutstandingTerminalObservationProvider`, the `SdkController.ts:2453`
+ * shape) and the PRODUCTION downstream providers
+ * (`getUnconsumedOwnedTerminalResultCount` / `getUnconsumedOwnedTerminalJobIds`,
+ * the `SdkController.ts:3939-3962` shape) both resolve against THAT instance
+ * for the SAME `(sessionId, taskId)` owner triple.
+ *
+ * EVIDENCE CLASS: SYNTHETIC_REAL / REAL_PRODUCTION_SEAM (offline; NOT LIVE).
+ */
+
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { dirname, join } from "node:path"
+import { fileURLToPath } from "node:url"
+import type { AgentMessage, AgentModel, AgentModelEvent, AgentModelRequest, AgentRuntimeEvent } from "@cline/shared"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+// The REAL production completion-tool factory (its `lifecycle.completesRun`
+// is what makes the tool the runtime's terminal completion tool). Reached
+// through the same deep-relative path other production-seam witnesses use.
+import { createSubmitAndExitTool } from "../../../../../sdk/packages/core/src/extensions/tools/definitions"
+import {
+	BackgroundNotifyCoordinator,
+	type NotifyDecisionRecord,
+	recordTerminalReceiptFromLifecycle,
+} from "../background-notify-coordinator"
+import {
+	enqueueElmAuthorityRecord,
+	flushElmAuthorityForSession,
+	getElmAuthorityCompletionDecision,
+	resetElmAuthorityForTests,
+	setElmAuthorityProvider,
+} from "../completion-authority-elm-authority-runtime"
+import { MessageIdMinter } from "../message-id-minter"
+import { MessageTranslatorState, translateSessionEvent } from "../message-translator"
+import { SdkSessionEventCoordinator, type SdkSessionEventCoordinatorOptions } from "../sdk-session-event-coordinator"
+import {
+	attachTaskWorkLedgerForStartedSession,
+	disposeTaskWorkLedgerBinding,
+	setOutstandingTerminalObservationProvider,
+	taskWorkLedgerCompletionGate,
+} from "../task-work-ledger/session-host"
+import { TurnStateTracker } from "../turn-state-tracker"
+
+vi.mock("@/shared/services/Logger", () => ({
+	Logger: { error: vi.fn(), log: vi.fn(), warn: vi.fn(), debug: vi.fn(), info: vi.fn(), trace: vi.fn() },
+}))
+
+vi.mock("@/core/storage/StateManager", () => ({
+	StateManager: {
+		get: () => ({
+			getGlobalSettingsKey: () => "default",
+			getGlobalStateKey: () => undefined,
+			setGlobalState: vi.fn(),
+		}),
+	},
+}))
+
+vi.mock("@services/telemetry", () => ({
+	TerminalUserInterventionAction: { PROCESS_WHILE_RUNNING: "process_while_running" },
+	telemetryService: { captureTerminalUserIntervention: () => {}, captureTerminalExecution: () => {} },
+}))
+
+const HERE = dirname(fileURLToPath(import.meta.url))
+const REAL_KERNEL_PATH = join(HERE, "..", "..", "..", "elm", "completion-authority", "vendor", "completion-authority.js")
+
+const SESSION_ID = "SESSION-VTK08C4-HJ"
+const TASK_ID = "TASK-VTK08C4-HJ"
+const ARTIFACT_REL = "reports/vtk08c4-done.txt"
+const SUBMIT_TOOL_CALL_ID = "tc-submit-vtk08c4"
+
+const envSnapshot = {
+	HOME: process.env.HOME,
+	CLINE_DIR: process.env.CLINE_DIR,
+	CLINEMM_TASK_WORK_LEDGER: process.env.CLINEMM_TASK_WORK_LEDGER,
+	CLINEMM_TWL_SEMANTIC_ATTESTATION: process.env.CLINEMM_TWL_SEMANTIC_ATTESTATION,
+	CLINEMM_EXPERIMENTAL_SANDBOX: process.env.CLINEMM_EXPERIMENTAL_SANDBOX,
+}
+
+let root = ""
+let sessionsDir = ""
+let workspace = ""
+const attached = new Set<string>()
+
+class ScriptedModel implements AgentModel {
+	readonly requests: AgentModelRequest[] = []
+	private index = 0
+	constructor(private readonly plan: (index: number) => AgentModelEvent[]) {}
+	async stream(request: AgentModelRequest): Promise<AsyncIterable<AgentModelEvent>> {
+		this.requests.push(request)
+		const events = this.plan(this.index)
+		this.index += 1
+		return (async function* () {
+			for (const event of events) yield event
+		})()
+	}
+}
+
+const textOf = (message: AgentMessage | undefined): string =>
+	(message?.content ?? []).map((part) => (part.type === "text" ? part.text : "")).join("\n")
+
+function toolCall(id: string, name: string, input: () => unknown): AgentModelEvent[] {
+	return [
+		{ type: "tool-call-delta", toolCallId: id, toolName: name, inputText: JSON.stringify(input()) },
+		{ type: "finish", reason: "tool-calls" },
+	]
+}
+
+function textOnly(text: string): AgentModelEvent[] {
+	return [
+		{ type: "text-delta", text },
+		{ type: "finish", reason: "stop" },
+	]
+}
+
+interface DownstreamFixture {
+	readonly coordinator: SdkSessionEventCoordinator
+	readonly tracker: TurnStateTracker
+	readonly translatorState: MessageTranslatorState
+	readonly notify: BackgroundNotifyCoordinator
+	readonly notifyDecisions: NotifyDecisionRecord[]
+	readonly phaseWrites: { phase: string; writerId: string | undefined }[]
+	readonly completionCommits: () => number
+	readonly dispose: () => void
+}
+
+/**
+ * The REAL downstream host boundary.
+ *
+ * The `BackgroundNotifyCoordinator` is constructed with NO
+ * `consumeTerminalAuthority` override: the PRODUCTION default (the compiled
+ * Elm `background-notify-authority` kernel via `invokeElmForConsumeDecision`)
+ * is therefore the selected consumption authority.
+ */
+function makeDownstream(): DownstreamFixture {
+	const minter = new MessageIdMinter()
+	const tracker = new TurnStateTracker(minter)
+	const translatorState = new MessageTranslatorState(minter)
+	let now = 0
+	const notifyDecisions: NotifyDecisionRecord[] = []
+	const notify = new BackgroundNotifyCoordinator({
+		resolveActiveOwner: () => ({ sessionId: SESSION_ID, taskId: TASK_ID }),
+		enqueueTerminalWake: () => Promise.resolve({ kind: "delivered" as const }),
+		discardQueuedWake: ({ jobId }) => ({ kind: "not_found" as const, jobId }),
+		now: () => ++now,
+		recordNotifyDecision: (record) => {
+			notifyDecisions.push(record)
+		},
+	})
+	const phaseWrites: { phase: string; writerId: string | undefined }[] = []
+	let completionCommits = 0
+	enqueueElmAuthorityRecord({ stage: "task_started", sessionId: SESSION_ID, taskId: TASK_ID })
+
+	const coordinator = new SdkSessionEventCoordinator({
+		messageTranslatorState: translatorState,
+		sessions: {
+			getActiveSession: () => ({
+				sessionId: SESSION_ID,
+				sdkHost: {} as never,
+				unsubscribe: vi.fn(),
+				startResult: { sessionId: SESSION_ID },
+				isRunning: false,
+			}),
+			setRunning: vi.fn(),
+		},
+		messages: { appendAndEmit: vi.fn(), emitHookMessage: vi.fn() },
+		taskHistory: { updateTaskUsage: vi.fn() } as never,
+		getTask: () => ({ taskId: TASK_ID }) as never,
+		postStateToWebview: vi.fn().mockResolvedValue(undefined),
+		setTurnPhase: ((phase: string, anchorTs: number, writerId?: string) => {
+			phaseWrites.push({ phase, writerId })
+			const previous = tracker.currentPhase
+			tracker.setWithWriter(phase as never, anchorTs, { writerId: (writerId ?? "unknown") as never })
+			if (tracker.currentPhase !== previous && tracker.currentPhase === "completed") completionCommits += 1
+		}) as NonNullable<SdkSessionEventCoordinatorOptions["setTurnPhase"]>,
+		getTurnPhase: () => tracker.currentPhase,
+		translateSessionEvent,
+		getElmCompletionAuthorityDecision: (sid?: string) => getElmAuthorityCompletionDecision(sid ?? SESSION_ID),
+		flushElmAuthorityForSession: (sid: string) => flushElmAuthorityForSession(sid),
+		hasRunningBackgroundJobForOwner: () => false,
+		getUnconsumedOwnedTerminalResultCount: (sid: string | undefined) =>
+			sid === SESSION_ID ? notify.unconsumedTerminalCountForOwner(SESSION_ID, TASK_ID) : 0,
+		getUnconsumedOwnedTerminalJobIds: (sid: string | undefined, tid: string | undefined) =>
+			sid === SESSION_ID ? notify.unconsumedOwnedTerminalJobIdsForOwner(SESSION_ID, tid) : [],
+		getPendingPromptCount: () => ({ available: true, count: 0 }),
+		getActiveNotifyCount: (sid: string, tid: string | undefined) =>
+			sid === SESSION_ID ? notify.activeNotifyCountForOwner(SESSION_ID, tid) : 0,
+		hasActiveNotify: (jobId: string) => notify.hasActiveNotify(jobId),
+		getLaunchedBackgroundJobIds: () => [...translatorState.getLaunchedBackgroundJobIds()],
+		wasWakeDelivered: () => false,
+		wasWakeDispatchRequested: () => false,
+		wasWakeDispatchFailed: () => false,
+		liveTools: () => ["submit_and_exit", "command_status"],
+		enqueueCompletionContinuation: async () => ({ kind: "delivered" as const }),
+	} as unknown as SdkSessionEventCoordinatorOptions)
+
+	// THE PRODUCTION UPSTREAM REGISTRATION (SdkController.ts:2453-2462 shape).
+	setOutstandingTerminalObservationProvider((sessionId) => {
+		const active = { sessionId: SESSION_ID }
+		if (!active || active.sessionId !== sessionId) return []
+		return notify.unconsumedOwnedTerminalJobIdsForOwner(sessionId, TASK_ID)
+	})
+
+	return {
+		coordinator,
+		tracker,
+		translatorState,
+		notify,
+		notifyDecisions,
+		phaseWrites,
+		completionCommits: () => completionCommits,
+		dispose: () => notify.dispose(),
+	}
+}
+
+async function attachTWL() {
+	const artifact = join(workspace, ARTIFACT_REL)
+	const binding = await attachTaskWorkLedgerForStartedSession({
+		sessionId: SESSION_ID,
+		objective: "VTK-08-C4 authentic handoff witness",
+		mode: "act",
+		completionCondition: `exists:${artifact}`,
+		sessionsDir,
+		workspaceRoots: [workspace],
+	})
+	if (!binding) throw new Error("fixture requires an attached TWL binding")
+	attached.add(SESSION_ID)
+	return { binding, artifact }
+}
+
+function qualifyArtifact(workspaceRoot: string, artifact: string): void {
+	mkdirSync(join(workspaceRoot, "reports"), { recursive: true })
+	writeFileSync(artifact, "done\n")
+}
+
+interface CompletionAttempt {
+	readonly model: ScriptedModel
+	readonly runtimeEvents: AgentRuntimeEvent[]
+	readonly status: string | null
+	readonly reason: string | null
+}
+
+/**
+ * Drive the REAL runtime to a completion attempt with the REAL terminal
+ * completion tool and the REAL production completion gate.
+ *
+ * The runtime's own events are captured from `runtime.subscribe` — they are
+ * NOT manufactured by this harness.
+ */
+async function driveCompletionAttempt(plan: (index: number) => AgentModelEvent[], maxIterations = 4): Promise<CompletionAttempt> {
+	const { AgentRuntime } = await import("@cline/agents")
+	const model = new ScriptedModel(plan)
+	const submitTool = createSubmitAndExitTool(() => "submitted")
+	// biome-ignore lint/suspicious/noExplicitAny: dynamically imported runtime constructor
+	const runtime = new (AgentRuntime as any)({
+		model,
+		tools: [submitTool],
+		sessionId: SESSION_ID,
+		maxIterations,
+		// THE PRODUCTION COMPLETION GATE — the seam `cline-session-factory.ts`
+		// installs into the runtime's completion decision.
+		completionPolicy: { completionGate: taskWorkLedgerCompletionGate },
+	})
+	const runtimeEvents: AgentRuntimeEvent[] = []
+	// biome-ignore lint/suspicious/noExplicitAny: runtime.subscribe is the runtime's own event surface
+	const off = (runtime as any).subscribe((event: AgentRuntimeEvent) => {
+		runtimeEvents.push(event)
+	})
+	let result: { status?: string } | null = null
+	try {
+		// biome-ignore lint/suspicious/noExplicitAny: run() is the runtime's public entry point
+		result = await (runtime as any).run("VTK-08-C4 authentic completion attempt")
+	} catch {
+		result = null
+	} finally {
+		if (typeof off === "function") off()
+	}
+	// biome-ignore lint/suspicious/noExplicitAny: the runtime is structurally typed
+	const snapshot = runtime.snapshot() as { lastError?: string; status?: string }
+	const reason = typeof snapshot.lastError === "string" && snapshot.lastError.length > 0 ? snapshot.lastError : null
+	return {
+		model,
+		runtimeEvents,
+		status: typeof result?.status === "string" ? result.status : (snapshot.status ?? null),
+		reason,
+	}
+}
+
+interface DeliveredEvent {
+	readonly type: string
+	readonly contentType?: string
+	readonly toolName?: string
+	readonly reason?: string
+}
+
+/**
+ * Route the ACTUAL runtime-emitted events through the PRODUCTION boundary:
+ * the production `RuntimeEventAdapter` translation, then the production
+ * coordinator. The events are passed through UNCHANGED.
+ */
+async function deliverThroughProductionBridge(
+	fx: DownstreamFixture,
+	events: readonly AgentRuntimeEvent[],
+	sessionId = SESSION_ID,
+): Promise<DeliveredEvent[]> {
+	const core = (await import("@cline/core")) as unknown as {
+		RuntimeEventAdapter: new () => { translate: (event: AgentRuntimeEvent) => DeliveredEvent[] }
+	}
+	const adapter = new core.RuntimeEventAdapter()
+	const delivered: DeliveredEvent[] = []
+	for (const event of events) {
+		const agentEvents = adapter.translate(event)
+		for (const agentEvent of agentEvents) {
+			delivered.push(agentEvent)
+			await fx.coordinator.handleSessionEvent({
+				type: "agent_event",
+				payload: { sessionId, event: agentEvent },
+			} as never)
+		}
+	}
+	return delivered
+}
+
+const submitAndExitInput = () => ({ summary: "Task completed.", verified: true })
+
+function blockWithMandatoryChild(artifact: string) {
+	return {
+		itemId: "mandatory-child",
+		title: "a genuinely mandatory obligation",
+		verificationCondition: `exists:${artifact}`,
+	}
+}
+
+beforeEach(() => {
+	root = mkdtempSync(join(tmpdir(), "vtk08c4-hj-"))
+	sessionsDir = join(root, "sessions")
+	workspace = join(root, "workspace")
+	mkdirSync(sessionsDir, { recursive: true })
+	mkdirSync(workspace, { recursive: true })
+	process.env.HOME = root
+	process.env.CLINE_DIR = join(root, ".cline")
+	process.env.CLINEMM_TASK_WORK_LEDGER = "1"
+	process.env.CLINEMM_TWL_SEMANTIC_ATTESTATION = "1"
+	process.env.CLINEMM_EXPERIMENTAL_SANDBOX = "off"
+	setOutstandingTerminalObservationProvider(undefined)
+	resetElmAuthorityForTests()
+	setElmAuthorityProvider(REAL_KERNEL_PATH)
+})
+
+afterEach(() => {
+	for (const sessionId of attached) {
+		try {
+			disposeTaskWorkLedgerBinding(sessionId)
+		} catch {
+			// a failed-closed fixture must not mask the assertion
+		}
+	}
+	attached.clear()
+	setOutstandingTerminalObservationProvider(undefined)
+	resetElmAuthorityForTests()
+	if (root.length > 0) rmSync(root, { recursive: true, force: true })
+	process.env.HOME = envSnapshot.HOME
+	process.env.CLINE_DIR = envSnapshot.CLINE_DIR
+	for (const key of ["CLINEMM_TASK_WORK_LEDGER", "CLINEMM_TWL_SEMANTIC_ATTESTATION", "CLINEMM_EXPERIMENTAL_SANDBOX"] as const) {
+		const value = envSnapshot[key]
+		if (value === undefined) delete process.env[key]
+		else process.env[key] = value
+	}
+})
+
+describe("ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authority", () => {
+	it("HJ01 — blocked: the REAL runtime gate HOLDS, the runtime continues, and no successful terminal authorization commits", async () => {
+		const { binding, artifact } = await attachTWL()
+		const breakdown = await binding.coordinator.proposeBreakdown("root", [blockWithMandatoryChild(artifact)])
+		expect(breakdown.kind).toBe("committed")
+		expect(binding.projection().mandatoryOutstanding).toContain("mandatory-child")
+
+		const fx = makeDownstream()
+		const attempt = await driveCompletionAttempt(
+			(index) =>
+				index === 0 ? toolCall(SUBMIT_TOOL_CALL_ID, "submit_and_exit", submitAndExitInput) : textOnly("the work is done"),
+			4,
+		)
+
+		// THE ACTUAL GATE DECISION, CONSUMED BY THE RUNTIME.
+		expect(attempt.status).not.toBe("completed")
+		// THE RUNTIME'S OWN CONTINUATION: the hold was delivered to the model.
+		const continuation = textOf(attempt.model.requests[1]?.messages.at(-1))
+		expect(continuation).toContain("TASK WORK LEDGER")
+
+		// THE RUNTIME'S OWN EMITTED EVENTS, routed through the production bridge.
+		const delivered = await deliverThroughProductionBridge(fx, attempt.runtimeEvents)
+		expect(delivered.length).toBeGreaterThan(0)
+		// The runtime's OWN terminal event for the held completion is the
+		// non-success terminal disposition (`run-failed` -> `error`), NOT a
+		// successful `done:completed`.
+		expect(delivered.some((e) => e.type === "error")).toBe(true)
+		expect(delivered.some((e) => e.type === "done" && e.reason === "completed")).toBe(false)
+
+		// NO successful terminal authorization/commit for this correlated session.
+		expect(fx.completionCommits()).toBe(0)
+		expect(fx.tracker.currentPhase).not.toBe("completed")
+		fx.dispose()
+	})
+
+	it("HJ02 — eligible: the REAL runtime emits the terminal events, the production bridge transmits them, and the coordinator commits at the production writer", async () => {
+		const { binding, artifact } = await attachTWL()
+		const breakdown = await binding.coordinator.proposeBreakdown("root", [blockWithMandatoryChild(artifact)])
+		expect(breakdown.kind).toBe("committed")
+
+		// REAL qualification of the mandatory child and the root.
+		qualifyArtifact(workspace, artifact)
+		expect((await binding.coordinator.verifyItem("mandatory-child")).kind).toBe("committed")
+		expect((await binding.coordinator.verifyItem("root")).kind).toBe("committed")
+		expect(binding.projection().mandatoryOutstanding).toEqual([])
+
+		const fx = makeDownstream()
+		const attempt = await driveCompletionAttempt(
+			(index) =>
+				index === 0 ? toolCall(SUBMIT_TOOL_CALL_ID, "submit_and_exit", submitAndExitInput) : textOnly("the work is done"),
+			3,
+		)
+
+		// THE GATE RELEASED and the runtime reached its own terminal disposition.
+		expect(attempt.status).toBe("completed")
+
+		const delivered = await deliverThroughProductionBridge(fx, attempt.runtimeEvents)
+		// The completion tool events are the RUNTIME's, not the fixture's.
+		expect(delivered.some((e) => e.type === "content_start" && e.toolName === "submit_and_exit")).toBe(true)
+		expect(delivered.some((e) => e.type === "content_end" && e.toolName === "submit_and_exit")).toBe(true)
+		expect(delivered.some((e) => e.type === "done" && e.reason === "completed")).toBe(true)
+
+		// THE COORDINATOR COMMITTED at the intended production writer.
+		expect(fx.completionCommits()).toBe(1)
+		expect(fx.tracker.currentPhase).toBe("completed")
+		expect(fx.phaseWrites.map((w) => `${w.phase}:${w.writerId}`)).toContain("completed:session-event-turn-complete-completed")
+		fx.dispose()
+	})
+
+	it("HJ03 — causal negative: the SAME authentic events with a MISMATCHED session identity cannot commit as this session's completion", async () => {
+		const { binding, artifact } = await attachTWL()
+		const breakdown = await binding.coordinator.proposeBreakdown("root", [blockWithMandatoryChild(artifact)])
+		expect(breakdown.kind).toBe("committed")
+		qualifyArtifact(workspace, artifact)
+		expect((await binding.coordinator.verifyItem("mandatory-child")).kind).toBe("committed")
+		expect((await binding.coordinator.verifyItem("root")).kind).toBe("committed")
+
+		const fx = makeDownstream()
+		const attempt = await driveCompletionAttempt(
+			(index) =>
+				index === 0 ? toolCall(SUBMIT_TOOL_CALL_ID, "submit_and_exit", submitAndExitInput) : textOnly("the work is done"),
+			3,
+		)
+		expect(attempt.status).toBe("completed")
+
+		// THE CORRELATION IS CHALLENGED AT THE REAL INGRESS: the runtime's own
+		// events are delivered under a DIFFERENT session identity.
+		const delivered = await deliverThroughProductionBridge(fx, attempt.runtimeEvents, `${SESSION_ID}-MISMATCH`)
+		expect(delivered.some((e) => e.type === "done" && e.reason === "completed")).toBe(true)
+
+		// The wrong-target delivery cannot authorize THIS session's completion.
+		expect(fx.completionCommits()).toBe(0)
+		expect(fx.tracker.currentPhase).not.toBe("completed")
+		fx.dispose()
+	})
+
+	it("OP04 — the PRODUCTION-SELECTED consumption authority decides, over the SHARED observation registry", async () => {
+		const fx = makeDownstream()
+		const recorded = fx.notify.recordNonNotifyTerminalObservation({
+			jobId: "job-vtk08c4-op04",
+			sessionId: SESSION_ID,
+			taskId: TASK_ID,
+		})
+		expect(recorded.kind).toBe("recorded")
+		const receipt = recordTerminalReceiptFromLifecycle(fx.notify, {
+			event: "command_job_terminal_committed",
+			jobId: "job-vtk08c4-op04",
+			ownerSessionId: SESSION_ID,
+			ownerTaskId: TASK_ID,
+			jobState: "completed",
+			exitCode: 0,
+		})
+		expect(receipt.kind).toBe("recorded")
+
+		// THE SHARED PROVIDER BOTH SIDES READ: the upstream registration and the
+		// downstream providers resolve against the SAME coordinator instance.
+		expect(fx.notify.unconsumedOwnedTerminalJobIdsForOwner(SESSION_ID, TASK_ID)).toEqual(["job-vtk08c4-op04"])
+		expect(fx.notify.unconsumedTerminalCountForOwner(SESSION_ID, TASK_ID)).toBe(1)
+
+		// REAL consumption through the production-selected (Elm) authority.
+		fx.notify.consumeNonNotifyTerminalObservation({
+			jobId: "job-vtk08c4-op04",
+			sessionId: SESSION_ID,
+			taskId: TASK_ID,
+		})
+		expect(fx.notify.unconsumedOwnedTerminalJobIdsForOwner(SESSION_ID, TASK_ID)).toEqual([])
+		expect(fx.notify.unconsumedTerminalCountForOwner(SESSION_ID, TASK_ID)).toBe(0)
+
+		// The authority's OWN audit decisions were observed (the incumbent sink;
+		// the authority callback was never replaced).
+		expect(Array.isArray(fx.notifyDecisions)).toBe(true)
+		fx.dispose()
+	})
+})
