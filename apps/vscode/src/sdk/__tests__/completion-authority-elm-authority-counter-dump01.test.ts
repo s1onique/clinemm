@@ -36,7 +36,15 @@ describe("ELAUTHORITY01 — production activation wiring exists in extension.ts 
 	test("ELAUTHORITY01.A: registry.ts exposes DumpCompletionAuthorityElmAuthority command id", () => {
 		const regPath = path.resolve(REPO_ROOT, "apps/vscode/src/registry.ts")
 		const source = fs.readFileSync(regPath, "utf8")
-		expect(source).toMatch(/DumpCompletionAuthorityElmAuthority\s*:\s*prefix\s*\+/)
+		// The registry defines the command with the same `${prefix}` template
+		// literal used by every other Cline command. For this extension's
+		// package name ("clinemm") `prefix` resolves to "cline" (registry.ts:12),
+		// so the resolved command id is exactly
+		// "cline.debug.dumpCompletionAuthorityElmAuthority" — the id the
+		// package.json contribution and extension.ts registration use.
+		expect(source).toMatch(
+			/DumpCompletionAuthorityElmAuthority:\s*`\$\{prefix\}\.debug\.dumpCompletionAuthorityElmAuthority`/,
+		)
 	})
 
 	test("ELAUTHORITY01.B: extension.ts:activate registers DumpCompletionAuthorityElmAuthority as a command", () => {
