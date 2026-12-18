@@ -68,6 +68,11 @@ function countOf(measurement: { readonly status: "known" | "unavailable"; readon
 	return measurement.status === "known" ? (measurement.value ?? null) : null
 }
 
+/** How many times the RULE-6 aggregate-feasibility diagnostic appears. */
+function ruleSixCount(anomalies: readonly string[]): number {
+	return anomalies.filter((code) => code === "obligation_counts_do_not_conserve").length
+}
+
 describe("ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 (W1) / malformed input", () => {
 	it("W1-R1: a MISSING verified count is UNAVAILABLE, never a fabricated zero and never a determinate ratio", () => {
 		const projection = baseProjection()
@@ -169,5 +174,80 @@ describe("ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 (W1) / malformed inpu
 		const progress = deriveTwlProgress(baseProjection())
 		expect(progress.authority).toBe("available")
 		expect(progress.settlement.status).toBe("known")
+	})
+})
+
+describe("ACT-CLINEMM-TWLP-01-C1 / rule 6 aggregate-feasibility cardinality", () => {
+	it("C1-Q03a: a FEASIBLE OVERLAP (D + O > N, each bucket bounded) raises NO rule-6 anomaly", () => {
+		// settled = 1 + 1 = 2, withdrawn = 0 => D = 2; O = 3; N = 4.
+		// D <= N, O <= N and D + O = 5 >= N: the buckets overlap legitimately.
+		const progress = deriveTwlProgress(
+			baseProjection({ verifiedCount: 1, attestedCount: 1, withdrawnCount: 0, outstandingCount: 3, totalCount: 4 }),
+		)
+		expect(ruleSixCount(progress.anomalies)).toBe(0)
+		expect(progress.anomalies).toEqual([])
+		expect(progress.settlement.status).toBe("known")
+		if (progress.settlement.status === "known") {
+			expect(progress.settlement.ratio).toBe(0.5)
+		}
+	})
+
+	it("C1-Q03b (dispositions > N): the rule-6 diagnostic is emitted exactly once", () => {
+		// settled = 3 + 2 = 5 > total 4; outstanding 1 is bounded.
+		const progress = deriveTwlProgress(
+			baseProjection({ verifiedCount: 3, attestedCount: 2, withdrawnCount: 0, outstandingCount: 1, totalCount: 4 }),
+		)
+		expect(ruleSixCount(progress.anomalies)).toBe(1)
+	})
+
+	it("C1-Q03b (outstanding > N): the rule-6 diagnostic is emitted exactly once", () => {
+		// settled = 2 <= total 4; outstanding 5 > total 4.
+		const progress = deriveTwlProgress(
+			baseProjection({ verifiedCount: 1, attestedCount: 1, withdrawnCount: 0, outstandingCount: 5, totalCount: 4 }),
+		)
+		expect(ruleSixCount(progress.anomalies)).toBe(1)
+	})
+
+	it("C1-Q03b (D + O < N): the rule-6 diagnostic is emitted exactly once", () => {
+		// settled = 2, withdrawn = 0 => D = 2; O = 1; N = 4; D + O = 3 < 4.
+		const progress = deriveTwlProgress(
+			baseProjection({ verifiedCount: 1, attestedCount: 1, withdrawnCount: 0, outstandingCount: 1, totalCount: 4 }),
+		)
+		expect(ruleSixCount(progress.anomalies)).toBe(1)
+	})
+
+	it("C1-Q03c: TWO aggregate bounds violated at once emit the rule-6 code EXACTLY ONCE", () => {
+		// dispositions = 3 + 2 = 5 > total 4 AND outstanding = 5 > total 4. The
+		// pre-C1 implementation pushed the SAME code from two separate branches;
+		// the corrected implementation emits it once.
+		const progress = deriveTwlProgress(
+			baseProjection({ verifiedCount: 3, attestedCount: 2, withdrawnCount: 0, outstandingCount: 5, totalCount: 4 }),
+		)
+		expect(ruleSixCount(progress.anomalies)).toBe(1)
+	})
+
+	it("C1-Q03d: exactly partitioned valid counts keep the rule-6 anomaly ABSENT and the measurement valid", () => {
+		// settled = 2, withdrawn = 0 => D = 2; O = 2; N = 4; D + O = N.
+		const progress = deriveTwlProgress(baseProjection())
+		expect(ruleSixCount(progress.anomalies)).toBe(0)
+		expect(progress.anomalies).toEqual([])
+		expect(progress.settlement.status).toBe("known")
+		if (progress.settlement.status === "known") {
+			expect(progress.settlement.ratio).toBe(0.5)
+			expect(progress.settlement.percent).toBe(50)
+		}
+	})
+
+	it("C1-Q03e: an unreadable participating count skips rule 6 truthfully (no imputed zero, no false measurement)", () => {
+		const projection = baseProjection()
+		delete (projection as Partial<TWLProjectionJson>).outstandingCount
+		const progress = deriveTwlProgress(projection)
+		// Rule 6 does not fire over an UNREADABLE count...
+		expect(ruleSixCount(progress.anomalies)).toBe(0)
+		// ...the missing count is NEVER imputed as zero...
+		expect(progress.obligations.outstanding.status).toBe("unavailable")
+		expect(countOf(progress.obligations.outstanding)).toBeNull()
+		// ...and no determinate measurement is published over the defect.
+		expect(progress.settlement.status).toBe("unavailable")
 	})
 })

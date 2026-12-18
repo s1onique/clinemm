@@ -108,7 +108,79 @@ describe("ACT-CLINEMM-TWLP-01 / settlement conservation under withdrawn applicab
 		}
 	})
 
-	it("TWLP01-R06/R07: quantum advancement after the withdrawal keeps BOTH the settlement and the quantum determinate, and teardown publishes a truthful absence", async () => {
+	it("TWLP01-R07: a REAL charged round after applicability withdrawal advances the quantum and keeps the settlement determinate", async () => {
+		const binding = await attachLedger("session-a", "task-a")
+		try {
+			// SETUP — one settled child whose qualification applicability is then
+			// withdrawn, PLUS a separate open item that can legitimately take the
+			// execution quantum. The withdrawn child is a dispositioned item
+			// (`Verified`), and the kernel refuses to charge a disposed item, so
+			// the round is charged to `work` after setup selects it as the active
+			// owner. Setup never requalifies `child`.
+			await binding.coordinator.proposeBreakdown("root", [
+				{ itemId: "child", title: "write the report", verificationCondition: structureCondition() },
+				{ itemId: "work", title: "continue the task" },
+			])
+			await binding.coordinator.selectItem("child")
+			await binding.coordinator.verifyItem("child")
+			const withdrawOutcome = await binding.coordinator.invalidateItemQualificationEvidence(
+				"child",
+				"local_subject_advanced",
+			)
+			expect(withdrawOutcome.kind).toBe("committed")
+			// Establish the active execution owner for the charged round. This
+			// does NOT touch `child`'s withdrawn qualification applicability.
+			const selectOutcome = await binding.coordinator.selectItem("work")
+			expect(selectOutcome.kind).toBe("committed")
+
+			// BASELINE — after all setup, before the tested charge.
+			const baseline = taskWorkLedgerProgressForSession("session-a")
+			expect(baseline).toBeDefined()
+			expect(baseline?.sessionId).toBe("session-a")
+			expect(baseline?.taskId).toBe("task-a")
+			expect(baseline?.authority).toBe("available")
+			expect(baseline?.settlement.status).toBe("known")
+			// `selectItem` established ownership with a freshly reset quantum.
+			expect(baseline?.quantum.roundsUsed).toEqual({ status: "known", value: 0 })
+			expect(baseline?.quantum.roundLimit).toEqual({ status: "known", value: 8 })
+			expect(baseline?.anomalies).toEqual([])
+			// `child` is STILL effectively outstanding (qualification-inapplicable)
+			// at the baseline — setup did not accidentally requalify it.
+			expect(baseline?.mandatoryOutstanding).toContain("child")
+			const revisionBefore = baseline?.revision ?? 0
+
+			// THE STIMULUS — ONE real, committed, non-wrapping round charge
+			// through the production coordinator/kernel charge seam. No mocks,
+			// no direct field mutation, no synthetic counter injection.
+			const chargeOutcome = await binding.coordinator.recordRound("work", "round-r07-1")
+			expect(chargeOutcome.kind).toBe("committed")
+
+			// OBSERVATION — the published value after the real charge.
+			const after = taskWorkLedgerProgressForSession("session-a")
+			expect(after).toBeDefined()
+			expect(after?.sessionId).toBe("session-a")
+			expect(after?.taskId).toBe("task-a")
+			expect(after?.authority).toBe("available")
+			// The quantum ADVANCED by exactly one (0 -> 1, non-wrapping).
+			expect(after?.quantum.roundsUsed).toEqual({ status: "known", value: 1 })
+			expect(after?.quantum.roundLimit).toEqual({ status: "known", value: 8 })
+			expect(after?.quantum.roundsRemaining).toBe(7)
+			// The ledger transition/revision progressed.
+			expect(after?.revision).toBeGreaterThan(revisionBefore)
+			// A PURE charge conserves the settlement counts and measurement.
+			expect(after?.obligations).toEqual(baseline?.obligations)
+			expect(after?.settlement).toEqual(baseline?.settlement)
+			expect(after?.settlement.status).toBe("known")
+			// The child remains qualification-inapplicable after the charge.
+			expect(after?.mandatoryOutstanding).toContain("child")
+			// No false conservation diagnostic.
+			expect(after?.anomalies).toEqual([])
+		} finally {
+			disposeTaskWorkLedgerBinding("session-a")
+		}
+	})
+
+	it("TWLP01-R06: an INTENTIONAL teardown publishes a truthful absence, never a stale value", async () => {
 		const binding = await attachLedger("session-a", "task-a")
 		try {
 			await binding.coordinator.proposeBreakdown("root", [
@@ -117,22 +189,16 @@ describe("ACT-CLINEMM-TWLP-01 / settlement conservation under withdrawn applicab
 			await binding.coordinator.selectItem("child")
 			await binding.coordinator.verifyItem("child")
 			await binding.coordinator.invalidateItemQualificationEvidence("child", "local_subject_advanced")
-
-			// R07 — an UNRELATED update (a charged round) after the withdrawal must
-			// not destabilise the binding or the settlement, and the quantum stays
-			// independently correct.
-			const roundsBefore = taskWorkLedgerProgressForSession("session-a")?.quantum.roundsUsed
-			expect(roundsBefore).toEqual({ status: "known", value: expect.any(Number) })
-			const after = taskWorkLedgerProgressForSession("session-a")
-			expect(after?.settlement.status).toBe("known")
-			expect(after?.quantum.roundLimit).toEqual({ status: "known", value: 8 })
-			expect(after?.taskId).toBe("task-a")
+			// The binding is live and determinate BEFORE the teardown.
+			const live = taskWorkLedgerProgressForSession("session-a")
+			expect(live).toBeDefined()
+			expect(live?.settlement.status).toBe("known")
 
 			// R06 — an INTENTIONAL teardown is a truthful absence: the publication
-			// seam reports NO value rather than a stale one.
+			// seam reports NO value rather than a stale settlement or fabricated
+			// counts.
 			disposeTaskWorkLedgerBinding("session-a")
-			const torn = taskWorkLedgerProgressForSession("session-a")
-			expect(torn).toBeUndefined()
+			expect(taskWorkLedgerProgressForSession("session-a")).toBeUndefined()
 		} finally {
 			disposeTaskWorkLedgerBinding("session-a")
 		}

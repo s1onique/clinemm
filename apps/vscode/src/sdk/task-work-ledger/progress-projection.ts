@@ -173,13 +173,11 @@ export function deriveTwlProgress(projection: TWLProjectionJson): TwlProgress {
 	// conservation check silently vacuous.
 	if (totalValue !== null && settledValue !== null && withdrawnValue !== null && outstandingValue !== null) {
 		const dispositions = settledValue + withdrawnValue
-		if (dispositions > totalValue) {
-			anomalies.push("obligation_counts_do_not_conserve")
-		}
-		if (outstandingValue > totalValue) {
-			anomalies.push("obligation_counts_do_not_conserve")
-		}
-		if (dispositions + outstandingValue < totalValue) {
+		// ACT-CLINEMM-TWLP-01-C1: ONE aggregate diagnostic, however many bounds
+		// fail at once. Three separate branches could append the SAME code more
+		// than once for a single malformed projection; the readable-count guard
+		// and the three feasibility conditions are unchanged.
+		if (dispositions > totalValue || outstandingValue > totalValue || dispositions + outstandingValue < totalValue) {
 			anomalies.push("obligation_counts_do_not_conserve")
 		}
 	}
