@@ -203,6 +203,16 @@ const cleanupWt = (): void => {
 	if (existsSync(wtPath)) git(["worktree", "remove", "--force", wtPath])
 	if (existsSync(wtPath)) rmSync(wtPath, { recursive: true, force: true })
 }
+// Scoped cleanup even on an unexpected error: remove only the owned worktree.
+process.on("uncaughtException", (error) => {
+	try {
+		cleanupWt()
+	} catch {
+		// best effort
+	}
+	process.stderr.write(`UNCAUGHT: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`)
+	process.exit(1)
+})
 
 const wtHead = git(["-C", wtPath, "rev-parse", "HEAD"]).out
 const wtTree = git(["-C", wtPath, "rev-parse", "HEAD^{tree}"]).out
