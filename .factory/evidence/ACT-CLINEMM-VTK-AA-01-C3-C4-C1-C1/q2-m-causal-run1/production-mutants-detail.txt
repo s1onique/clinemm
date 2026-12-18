@@ -1,0 +1,24 @@
+RUN=q2mcausalrun1
+SUBJECT_HEAD=ecae558c71049092d9125cc934ee7b3c26bcc0e5
+SUBJECT_TREE=2fe04e0471611ae76f5b8aa1c73c06610f671a31
+GATE=tools/formal-verification/verification/aa01c3c4.production-mutants.ts
+BASELINE suite=act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts exit=0 failed=0 PASS
+VARIANT PM-M01 FAMILIES=M01,M-CAUSAL
+VARIANT PM-M01 FILE=apps/vscode/src/sdk/sdk-tool-policies.ts
+VARIANT PM-M01 DEFECT=drop host path context on manual-base->ALL composition
+VARIANT PM-M01 ORIGINAL_SHA256=3b9d6c34f0ec43105da94ffd2e29f25f9aee26f18c46a79c0709eebed55393ff
+VARIANT PM-M01 MUTANT_SHA256=ac597876f8e2178d3f9845a6bba19bb8dd589e30acb79cb7e044625643fc0520
+VARIANT PM-M01 WITNESS_SHA256=3b48bceab21a75024f4ca8fb1dbe880057c7e0ede81c7deaf414e33cca2d5bb0
+VARIANT PM-M01 SUITE=apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts
+VARIANT PM-M01 DESIGNATED=E01-A:
+VARIANT PM-M01 EXIT=1
+VARIANT PM-M01 VERDICT=KILLED
+VARIANT PM-M01 REASON=Error: UNEXPECTED_MANUAL_PENDING: an ordinary eligible command opened a manual approval card (decision kind=ask source=host_workspace_realpath_authority reason=workspace realpath authority: host did not supply pathAuthorityEvidence; R0 path
+RESTORED suite=act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts exit=0 failed=0 PASS
+SOURCE_CONSERVED file=apps/vscode/src/sdk/sdk-tool-policies.ts sha256=3b9d6c34f0ec43105da94ffd2e29f25f9aee26f18c46a79c0709eebed55393ff
+ARTIFACT LOG:baseline-act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts file=pm-q2mcausalrun1-baseline-act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts.log sha256=d153f818b6bc99ee5e3e0560ac2f71b78489a0ebabcaa9e70ff80698a183bda9
+ARTIFACT REPORT:baseline-act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts file=pm-q2mcausalrun1-baseline-act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts-report.json sha256=7f065f4537f47fd269e6406e5fc910324a13a10e725e813cd62ef78c4e93067c
+ARTIFACT LOG:variant-PM-M01-mutant file=pm-q2mcausalrun1-variant-PM-M01-mutant.log sha256=325802f52aea73e5827276d3b5d21d9c1d991e63fb3be6be3c0fe3063fe18acc
+ARTIFACT REPORT:variant-PM-M01-mutant file=pm-q2mcausalrun1-variant-PM-M01-mutant-report.json sha256=9acf5af1550f30197dc9b23c1b918bf9e6aca5f8867728e31ad8c1dbf86e743f
+ARTIFACT LOG:restore-act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts file=pm-q2mcausalrun1-restore-act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts.log sha256=0094eb741af16d00b84101943a8a36a762a34a2136b2af94c58f474ac88abc08
+ARTIFACT REPORT:restore-act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts file=pm-q2mcausalrun1-restore-act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts-report.json sha256=215318c60c955b9763bd0de7ce54331f4f9d10162c8bd38acde83a2360ba933f

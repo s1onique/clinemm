@@ -1,0 +1,13 @@
+[0m[1mbun test [0m[2mv1.3.14 (0d9b296a)[0m
+[0m
+tools/formal-verification/gate/vtk-qualify.test.ts:
+[0m[32m✓[0m [0mACT-CLINEMM-VTK-AA-01-C3-C4 W3 — canonical AA target registration and negative controls[2m >[0m[1m AA01-REG: registers the AA target with all mandatory layers and rosters[0m [0m[2m[0.04ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-VTK-AA-01-C3-C4 W3 — canonical AA target registration and negative controls[2m >[0m[1m AA01-POSITIVE: a well-formed synthetic receipt is accepted for every registered layer[0m [0m[2m[[1m12.09ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-VTK-AA-01-C3-C4 W3 — canonical AA target registration and negative controls[2m >[0m[1m AA01-POSITIVE: a wrong subject identity is rejected at the subject boundary[0m [0m[2m[0.29ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-VTK-AA-01-C3-C4 W3 — canonical AA target registration and negative controls[2m >[0m[1m AA01-NEGATIVE-CONTROLS: every adversarial control rejects at its intended boundary[0m [0m[2m[[1m62.59ms[0m[2m][0m
+
+[0m[32m 4 pass[0m
+ [0m[2m102 filtered out[0m
+[0m[2m 0 fail[0m
+ 16 expect() calls
+Ran 4 tests across 1 file. [0m[2m[[1m404.00ms[0m[2m][0m
