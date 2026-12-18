@@ -1,0 +1,76 @@
+(node:99368) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+ ❯ src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts (13 tests | 2 failed) 192ms
+     × F1-automatic: a reconciliation lifecycle recorded BEFORE the hold reaches the incident 50ms
+     ✓ F1-manual: a manual report carries the session-scoped reconciliation lifecycle 25ms
+     ✓ F2-complete: positive count + same-boundary membership joins exact protected provenance 1ms
+     ✓ F2-unknown: positive count + MISSING membership is UNKNOWN, not known-empty 1ms
+     ✓ F2-empty: an observed zero count is KNOWN_EMPTY (distinct from UNKNOWN) 0ms
+     ✓ F3 — retained hold and committed resumable phase recognised, live snapshot stays unknown 1ms
+     × Q03/Q06: every lifecycle outcome is conserved once; foreign owner/job never joins 44ms
+     ✓ Q05: positive count with a PARTIAL identity set is PARTIAL, not complete 0ms
+     ✓ Q06: a manual report excludes foreign-session lifecycle, keeps its own 22ms
+     ✓ Q08: no captured hold observation vs unavailable capture vs historical hold stay distinct 0ms
+     ✓ Q09: disabled sink, armed-no-events, evicted records and observed outcomes are distinct 0ms
+     ✓ F4 — causal provenance/lifecycle rows survive while bulk telemetry absorbs the pressure 17ms
+     ✓ Q11: multiple blockers are deterministically conserved under budget pressure 28ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts > F1 — the guarded sink lifecycle is joined into the incident (R1) > F1-automatic: a reconciliation lifecycle recorded BEFORE the hold reaches the incident
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts:144:44
+    142|   const incident = getAutomaticIncidentForTask(TASK)!
+    143|   const summary = buildAutomaticIncidentSummary(incident)
+    144|   expect(summary.reconciliation.exhausted).toBe(1)
+       |                                            ^
+    145|   expect(summary.reconciliation.unknown).toBe(0)
+    146|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts > Q-matrix — outcomes, membership, identity collision, sink states > Q03/Q06: every lifecycle outcome is conserved once; foreign owner/job never joins
+AssertionError: expected [] to deeply equal [ 'reconciliation_attempt', …(5) ]
+
+- Expected
++ Received
+
+- [
+-   "reconciliation_attempt",
+-   "reconciliation_cancelled",
+-   "reconciliation_exhausted",
+-   "reconciliation_registered",
+-   "reconciliation_resolved",
+-   "reconciliation_skipped",
+- ]
++ []
+
+ ❯ src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts:438:47
+    436|   const incident = getAutomaticIncidentForTask(TASK)!
+    437|   const timeline = incident.reconciliationTimeline as readonly { stage…
+    438|   expect(timeline.map((r) => r.stage).sort()).toEqual([...stages.map((…
+       |                                               ^
+    439|   expect(timeline.every((r) => r.jobId === JOB)).toBe(true)
+    440|   const summary = buildAutomaticIncidentSummary(incident)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 11 passed (13)
+   Start at  15:55:27
+   Duration  4.05s (transform 2.59s, setup 3.08s, import 705ms, tests 192ms, environment 0ms)
+

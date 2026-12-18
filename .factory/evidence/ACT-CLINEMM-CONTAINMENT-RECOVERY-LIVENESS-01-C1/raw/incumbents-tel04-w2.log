@@ -1,0 +1,59 @@
+(node:5032) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+ ❯ src/sdk/__tests__/flight-recorder-consolidation01.tel04-w2-evidence.test.ts (9 tests | 1 failed) 39ms
+     ✓ an unavailable armed source is an OMISSION: no record was lost 10ms
+     ✓ the capture is still reported as INCOMPLETE: the gaps are visible 5ms
+     ✓ a DISABLED collector is NOT a gap 2ms
+     × a PRIVACY-EXCLUDED collector is NOT a gap 8ms
+     ✓ an OMISSION-only capture is still classified CAPTURE_INSUFFICIENT 2ms
+     ✓ ESTABLISHED record loss is never concealed behind the omission count 2ms
+     ✓ the INCIDENT-EXACT completion stays UNOBSERVED; the TASK-SCOPED history is reported 3ms
+     ✓ a task with NO retained history is not given invented history 1ms
+     ✓ the manifest states the TYPED completion observation beside the legacy boolean 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/flight-recorder-consolidation01.tel04-w2-evidence.test.ts > TEL-04 W2 — an OMISSION is not a LOSS > a PRIVACY-EXCLUDED collector is NOT a gap
+AssertionError: expected { …(12) } to be undefined
+
+- Expected:
+undefined
+
++ Received:
+{
+  "acquisitionFailure": false,
+  "armed": false,
+  "availability": "DISABLED",
+  "evictedRecordCount": undefined,
+  "identityScope": "IDENTITY_UNBOUND",
+  "memberPath": "evidence-provider-request-captures.jsonl",
+  "omission": false,
+  "reason": "the provider-request capture was not armed at the acquisition boundary",
+  "recordCount": 0,
+  "recordLoss": false,
+  "selectedRecordCount": 0,
+  "sourceId": "provider_request_capture",
+}
+
+ ❯ src/sdk/__tests__/flight-recorder-consolidation01.tel04-w2-evidence.test.ts:167:77
+    165|   const report = buildIncidentGapReport(captured.incident!)
+    166|   // The excluded source is not even part of the gap report.
+    167|   expect(report.find((gap) => gap.sourceId === "provider_request_captu…
+       |                                                                             ^
+    168|  })
+    169|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  15:56:32
+   Duration  8.38s (transform 5.69s, setup 6.35s, import 1.77s, tests 39ms, environment 0ms)
+

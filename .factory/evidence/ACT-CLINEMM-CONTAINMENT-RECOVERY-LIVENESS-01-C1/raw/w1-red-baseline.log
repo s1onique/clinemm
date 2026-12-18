@@ -1,0 +1,202 @@
+(node:98182) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /private/tmp/c1-baseline/apps/vscode
+
+ ❯ src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts (13 tests | 9 failed) 193ms
+     × F1-automatic: a reconciliation lifecycle recorded BEFORE the hold reaches the incident 52ms
+     × F1-manual: a manual report carries the session-scoped reconciliation lifecycle 26ms
+     ✓ F2-complete: positive count + same-boundary membership joins exact protected provenance 1ms
+     × F2-unknown: positive count + MISSING membership is UNKNOWN, not known-empty 1ms
+     × F2-empty: an observed zero count is KNOWN_EMPTY (distinct from UNKNOWN) 1ms
+     × F3 — retained hold and committed resumable phase recognised, live snapshot stays unknown 1ms
+     × Q03/Q06: every lifecycle outcome is conserved once; foreign owner/job never joins 44ms
+     × Q05: positive count with a PARTIAL identity set is PARTIAL, not complete 1ms
+     × Q06: a manual report excludes foreign-session lifecycle, keeps its own 23ms
+     ✓ Q08: no captured hold observation vs unavailable capture vs historical hold stay distinct 1ms
+     ✓ Q09: disabled sink, armed-no-events, evicted records and observed outcomes are distinct 1ms
+     × F4 — causal provenance/lifecycle rows survive while bulk telemetry absorbs the pressure 15ms
+     ✓ Q11: multiple blockers are deterministically conserved under budget pressure 26ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts > F1 — the guarded sink lifecycle is joined into the incident (R1) > F1-automatic: a reconciliation lifecycle recorded BEFORE the hold reaches the incident
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts:144:44
+    142|   const incident = getAutomaticIncidentForTask(TASK)!
+    143|   const summary = buildAutomaticIncidentSummary(incident)
+    144|   expect(summary.reconciliation.exhausted).toBe(1)
+       |                                            ^
+    145|   expect(summary.reconciliation.unknown).toBe(0)
+    146|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts > F1 — the guarded sink lifecycle is joined into the incident (R1) > F1-manual: a manual report carries the session-scoped reconciliation lifecycle
+AssertionError: expected 0 to be greater than 0
+ ❯ src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts:171:27
+    169|   expect(captured.incident).toBeDefined()
+    170|   const timeline = captured.incident!.reconciliationTimeline as readon…
+    171|   expect(timeline.length).toBeGreaterThan(0)
+       |                           ^
+    172|   expect(timeline.every((r) => r.scope === "SESSION_SCOPED" || r.scope…
+    173|   expect(timeline.some((r) => r.stage === "reconciliation_exhausted"))…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts > F2 — positive count with missing membership is UNKNOWN, not known-empty (R2) > F2-unknown: positive count + MISSING membership is UNKNOWN, not known-empty
+AssertionError: expected undefined to be 'UNKNOWN' // Object.is equality
+
+- Expected:
+"UNKNOWN"
+
++ Received:
+undefined
+
+ ❯ src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts:230:80
+    228|   const summary = buildAutomaticIncidentSummary(incident)
+    229|   expect(summary.hold.blockingJobCount).toBe(1)
+    230|   expect((summary.hold as { blockingMembership?: string }).blockingMem…
+       |                                                                                ^
+    231|   const provenance = readContainmentProvenanceForBlockingJobs(incident…
+    232|    holdCount: 1,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts > F2 — positive count with missing membership is UNKNOWN, not known-empty (R2) > F2-empty: an observed zero count is KNOWN_EMPTY (distinct from UNKNOWN)
+AssertionError: expected undefined to be 'KNOWN_EMPTY' // Object.is equality
+
+- Expected:
+"KNOWN_EMPTY"
+
++ Received:
+undefined
+
+ ❯ src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts:250:80
+    248|   })
+    249|   const summary = buildAutomaticIncidentSummary(getAutomaticIncidentFo…
+    250|   expect((summary.hold as { blockingMembership?: string }).blockingMem…
+       |                                                                                ^
+    251|  })
+    252| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts > F3 — historical hold / committed phase recognised by the summary build (R3) > F3 — retained hold and committed resumable phase recognised, live snapshot stays unknown
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts:381:66
+    379|  it("F3 — retained hold and committed resumable phase recognised, live…
+    380|   const summary = buildAutomaticIncidentSummary(incident)
+    381|   expect(summary.historicalTaskEvidence?.completionHoldObserved).toBe(…
+       |                                                                  ^
+    382|   expect(summary.historicalTaskEvidence?.observedCommittedPhases).toCo…
+    383|   expect(summary.observedPhase).toBe("UNOBSERVED")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts > Q-matrix — outcomes, membership, identity collision, sink states > Q03/Q06: every lifecycle outcome is conserved once; foreign owner/job never joins
+AssertionError: expected [] to deeply equal [ 'reconciliation_attempt', …(5) ]
+
+- Expected
++ Received
+
+- [
+-   "reconciliation_attempt",
+-   "reconciliation_cancelled",
+-   "reconciliation_exhausted",
+-   "reconciliation_registered",
+-   "reconciliation_resolved",
+-   "reconciliation_skipped",
+- ]
++ []
+
+ ❯ src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts:438:47
+    436|   const incident = getAutomaticIncidentForTask(TASK)!
+    437|   const timeline = incident.reconciliationTimeline as readonly { stage…
+    438|   expect(timeline.map((r) => r.stage).sort()).toEqual([...stages.map((…
+       |                                               ^
+    439|   expect(timeline.every((r) => r.jobId === JOB)).toBe(true)
+    440|   const summary = buildAutomaticIncidentSummary(incident)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts > Q-matrix — outcomes, membership, identity collision, sink states > Q05: positive count with a PARTIAL identity set is PARTIAL, not complete
+AssertionError: expected undefined to be 'PARTIAL' // Object.is equality
+
+- Expected:
+"PARTIAL"
+
++ Received:
+undefined
+
+ ❯ src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts:466:43
+    464|   const summary = buildAutomaticIncidentSummary(getAutomaticIncidentFo…
+    465|   expect(summary.hold.blockingJobCount).toBe(2)
+    466|   expect(summary.hold.blockingMembership).toBe("PARTIAL")
+       |                                           ^
+    467|   expect(readContainmentProvenanceForBlockingJobs([], undefined, { hol…
+    468|   expect(readContainmentProvenanceForBlockingJobs([], undefined, { hol…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts > Q-matrix — outcomes, membership, identity collision, sink states > Q06: a manual report excludes foreign-session lifecycle, keeps its own
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts:495:27
+    493|    scope?: string
+    494|   }[]
+    495|   expect(timeline.length).toBe(1)
+       |                           ^
+    496|   expect(timeline.every((r) => r.ownerSessionId === SESSION && r.scope…
+    497|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts > F4 — the byte budget conserves the minimum causal capsule (R4) > F4 — causal provenance/lifecycle rows survive while bulk telemetry absorbs the pressure
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts:670:78
+    668|   expect(retained.length).toBeGreaterThan(0)
+    669|   expect(retained.some((r) => r.event === "containment_ledger_blocking…
+    670|   expect(retained.some((r) => r.event === "containment_failure_classif…
+       |                                                                              ^
+    671|  })
+    672|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  9 failed | 4 passed (13)
+   Start at  15:55:13
+   Duration  6.94s (transform 4.73s, setup 5.59s, import 971ms, tests 193ms, environment 0ms)
+

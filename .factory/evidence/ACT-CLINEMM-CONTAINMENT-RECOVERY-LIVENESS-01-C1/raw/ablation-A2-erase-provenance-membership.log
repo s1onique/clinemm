@@ -1,0 +1,63 @@
+(node:290) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+ ❯ src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts (13 tests | 2 failed) 202ms
+     ✓ F1-automatic: a reconciliation lifecycle recorded BEFORE the hold reaches the incident 46ms
+     ✓ F1-manual: a manual report carries the session-scoped reconciliation lifecycle 25ms
+     ✓ F2-complete: positive count + same-boundary membership joins exact protected provenance 2ms
+     × F2-unknown: positive count + MISSING membership is UNKNOWN, not known-empty 4ms
+     ✓ F2-empty: an observed zero count is KNOWN_EMPTY (distinct from UNKNOWN) 0ms
+     ✓ F3 — retained hold and committed resumable phase recognised, live snapshot stays unknown 1ms
+     ✓ Q03/Q06: every lifecycle outcome is conserved once; foreign owner/job never joins 68ms
+     × Q05: positive count with a PARTIAL identity set is PARTIAL, not complete 1ms
+     ✓ Q06: a manual report excludes foreign-session lifecycle, keeps its own 23ms
+     ✓ Q08: no captured hold observation vs unavailable capture vs historical hold stay distinct 1ms
+     ✓ Q09: disabled sink, armed-no-events, evicted records and observed outcomes are distinct 1ms
+     ✓ F4 — causal provenance/lifecycle rows survive while bulk telemetry absorbs the pressure 12ms
+     ✓ Q11: multiple blockers are deterministically conserved under budget pressure 18ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts > F2 — positive count with missing membership is UNKNOWN, not known-empty (R2) > F2-unknown: positive count + MISSING membership is UNKNOWN, not known-empty
+AssertionError: expected 'KNOWN_EMPTY' to be 'UNKNOWN' // Object.is equality
+
+Expected: "UNKNOWN"
+Received: "KNOWN_EMPTY"
+
+ ❯ src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts:235:78
+    233|   })
+    234|   expect(provenance.status).toBe("UNAVAILABLE_FROM_TRACE")
+    235|   expect((provenance as { blockingMembership?: string }).blockingMembe…
+       |                                                                              ^
+    236|   expect(provenance.reason).not.toBe(
+    237|    "the incident names no blocking job, so there is no protected conta…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts > Q-matrix — outcomes, membership, identity collision, sink states > Q05: positive count with a PARTIAL identity set is PARTIAL, not complete
+AssertionError: expected 'KNOWN_EMPTY' to be 'UNKNOWN' // Object.is equality
+
+Expected: "UNKNOWN"
+Received: "KNOWN_EMPTY"
+
+ ❯ src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts:468:104
+    466|   expect(summary.hold.blockingMembership).toBe("PARTIAL")
+    467|   expect(readContainmentProvenanceForBlockingJobs([], undefined, { hol…
+    468|   expect(readContainmentProvenanceForBlockingJobs([], undefined, { hol…
+       |                                                                                                        ^
+    469|  })
+    470|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 11 passed (13)
+   Start at  15:55:36
+   Duration  4.11s (transform 2.61s, setup 3.12s, import 715ms, tests 202ms, environment 0ms)
+

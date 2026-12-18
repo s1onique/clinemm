@@ -1,0 +1,215 @@
+(node:75056) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /private/tmp/c1-baseline/apps/vscode
+
+(node:75078) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ❯ src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts (24 tests | 11 failed) 3346ms
+     × G1 -- a later authoritative `gone` reconciles and the C10 blocking set excludes the job 73ms
+     ✓ G3 -- an immediately `gone` postcondition leaves the existing clean path unchanged 125ms
+     ✓ G4 -- a later `eperm` remains blocked 124ms
+     ✓ G5 -- a later `alive` remains blocked 123ms
+     ✓ G6 -- a later unknown errno remains blocked 123ms
+     ✓ G7 -- a missing original PGID is never reconciled 122ms
+     × G8 -- a foreign owner's failure cannot release the active owner's barrier 62ms
+     ✓ G9 -- an unknown owner fails closed 126ms
+     × G10 -- duplicate `gone` evidence produces exactly ONE reconciliation 63ms
+     × G11 -- a delayed older terminal publication cannot overwrite the reconciliation 66ms
+     ✓ G12 -- manager disposal cancels the pending reconciliation: no later mutation or timer leak  465ms
+     ✓ G13 -- retry exhaustion does NOT infer a clean transition  608ms
+     × G14 -- multiple concurrent failed jobs reconcile INDEPENDENTLY 62ms
+     × G15 -- another C10 obligation remains: completion stays held 63ms
+     × G17 -- the ORIGINAL containment incident remains observable after the reconciliation 62ms
+     × G18 -- no duplicate terminal receipt or cardinality decrement 63ms
+     ✓ DISCRIMINATOR A -- observation only: the kernel absence is established but the controller still blocks 125ms
+     ✓ DISCRIMINATOR B -- projection only: an unconditional ledger clear WOULD release an unproven group  608ms
+     ✓ ABLATION-01 -- disable later re-probing: the original N1 failure stays stuck 123ms
+     × ABLATION-02 -- disable reconciliation publication: the manager observes gone but the controller still blocks 63ms
+     × ABLATION-03 -- without the re-evaluation trigger, a reconciled projection alone does not release a held marker 62ms
+     ✓ R6 -- the shared owner-scoped containment classifier is unchanged 2ms
+     × scope -- no second global job-state map and no new public protocol 29ms
+     ✓ R4 -- the original failure classification is preserved by the reconciliation 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts > TCRR01 -- controller publication + C10 release > G1 -- a later authoritative `gone` reconciles and the C10 blocking set excludes the job
+TypeError: undefined is not an object (evaluating 'receipt.kind')
+ ❯ publishContainmentReconciliation src/sdk/SdkController.ts:8621:22
+    8619|   // new state: publication happens iff the containment authority
+    8620|   // actually RESOLVED the requirement.
+    8621|   const resolution = receipt.kind === "ignored" ? receipt.containmentR…
+       |                      ^
+    8622|   if (resolution?.kind !== "resolved") {
+    8623|    Logger.warn(
+ ❯ publishReconciliation src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts:298:41
+ ❯ driveJob src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts:273:4
+ ❯ src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts:326:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts > TCRR01 -- controller publication + C10 release > G8 -- a foreign owner's failure cannot release the active owner's barrier
+TypeError: undefined is not an object (evaluating 'receipt.kind')
+ ❯ publishContainmentReconciliation src/sdk/SdkController.ts:8621:22
+    8619|   // new state: publication happens iff the containment authority
+    8620|   // actually RESOLVED the requirement.
+    8621|   const resolution = receipt.kind === "ignored" ? receipt.containmentR…
+       |                      ^
+    8622|   if (resolution?.kind !== "resolved") {
+    8623|    Logger.warn(
+ ❯ publishReconciliation src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts:298:41
+ ❯ driveJob src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts:273:4
+ ❯ src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts:425:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts > TCRR01 -- controller publication + C10 release > G10 -- duplicate `gone` evidence produces exactly ONE reconciliation
+TypeError: undefined is not an object (evaluating 'receipt.kind')
+ ❯ publishContainmentReconciliation src/sdk/SdkController.ts:8621:22
+    8619|   // new state: publication happens iff the containment authority
+    8620|   // actually RESOLVED the requirement.
+    8621|   const resolution = receipt.kind === "ignored" ? receipt.containmentR…
+       |                      ^
+    8622|   if (resolution?.kind !== "resolved") {
+    8623|    Logger.warn(
+ ❯ publishReconciliation src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts:298:41
+ ❯ driveJob src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts:273:4
+ ❯ src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts:457:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts > TCRR01 -- controller publication + C10 release > G11 -- a delayed older terminal publication cannot overwrite the reconciliation
+TypeError: undefined is not an object (evaluating 'receipt.kind')
+ ❯ publishContainmentReconciliation src/sdk/SdkController.ts:8621:22
+    8619|   // new state: publication happens iff the containment authority
+    8620|   // actually RESOLVED the requirement.
+    8621|   const resolution = receipt.kind === "ignored" ? receipt.containmentR…
+       |                      ^
+    8622|   if (resolution?.kind !== "resolved") {
+    8623|    Logger.warn(
+ ❯ publishReconciliation src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts:298:41
+ ❯ driveJob src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts:273:4
+ ❯ src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts:475:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts > TCRR01 -- controller publication + C10 release > G14 -- multiple concurrent failed jobs reconcile INDEPENDENTLY
+TypeError: undefined is not an object (evaluating 'receipt.kind')
+ ❯ publishContainmentReconciliation src/sdk/SdkController.ts:8621:22
+    8619|   // new state: publication happens iff the containment authority
+    8620|   // actually RESOLVED the requirement.
+    8621|   const resolution = receipt.kind === "ignored" ? receipt.containmentR…
+       |                      ^
+    8622|   if (resolution?.kind !== "resolved") {
+    8623|    Logger.warn(
+ ❯ publishReconciliation src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts:298:41
+ ❯ driveJob src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts:273:4
+ ❯ src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts:549:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts > TCRR01 -- controller publication + C10 release > G15 -- another C10 obligation remains: completion stays held
+TypeError: undefined is not an object (evaluating 'receipt.kind')
+ ❯ publishContainmentReconciliation src/sdk/SdkController.ts:8621:22
+    8619|   // new state: publication happens iff the containment authority
+    8620|   // actually RESOLVED the requirement.
+    8621|   const resolution = receipt.kind === "ignored" ? receipt.containmentR…
+       |                      ^
+    8622|   if (resolution?.kind !== "resolved") {
+    8623|    Logger.warn(
+ ❯ publishReconciliation src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts:298:41
+ ❯ driveJob src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts:273:4
+ ❯ src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts:574:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts > TCRR01 -- controller publication + C10 release > G17 -- the ORIGINAL containment incident remains observable after the reconciliation
+TypeError: undefined is not an object (evaluating 'receipt.kind')
+ ❯ publishContainmentReconciliation src/sdk/SdkController.ts:8621:22
+    8619|   // new state: publication happens iff the containment authority
+    8620|   // actually RESOLVED the requirement.
+    8621|   const resolution = receipt.kind === "ignored" ? receipt.containmentR…
+       |                      ^
+    8622|   if (resolution?.kind !== "resolved") {
+    8623|    Logger.warn(
+ ❯ publishReconciliation src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts:298:41
+ ❯ driveJob src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts:273:4
+ ❯ src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts:599:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts > TCRR01 -- controller publication + C10 release > G18 -- no duplicate terminal receipt or cardinality decrement
+TypeError: undefined is not an object (evaluating 'receipt.kind')
+ ❯ publishContainmentReconciliation src/sdk/SdkController.ts:8621:22
+    8619|   // new state: publication happens iff the containment authority
+    8620|   // actually RESOLVED the requirement.
+    8621|   const resolution = receipt.kind === "ignored" ? receipt.containmentR…
+       |                      ^
+    8622|   if (resolution?.kind !== "resolved") {
+    8623|    Logger.warn(
+ ❯ publishReconciliation src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts:298:41
+ ❯ driveJob src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts:273:4
+ ❯ src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts:626:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL  src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts > TCRR01 -- causal discriminator + ablation > ABLATION-02 -- disable reconciliation publication: the manager observes gone but the controller still blocks
+TypeError: undefined is not an object (evaluating 'receipt.kind')
+ ❯ publishContainmentReconciliation src/sdk/SdkController.ts:8621:22
+    8619|   // new state: publication happens iff the containment authority
+    8620|   // actually RESOLVED the requirement.
+    8621|   const resolution = receipt.kind === "ignored" ? receipt.containmentR…
+       |                      ^
+    8622|   if (resolution?.kind !== "resolved") {
+    8623|    Logger.warn(
+ ❯ publishReconciliation src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts:298:41
+ ❯ driveJob src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts:273:4
+ ❯ src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts:729:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts > TCRR01 -- causal discriminator + ablation > ABLATION-03 -- without the re-evaluation trigger, a reconciled projection alone does not release a held marker
+TypeError: undefined is not an object (evaluating 'receipt.kind')
+ ❯ publishContainmentReconciliation src/sdk/SdkController.ts:8621:22
+    8619|   // new state: publication happens iff the containment authority
+    8620|   // actually RESOLVED the requirement.
+    8621|   const resolution = receipt.kind === "ignored" ? receipt.containmentR…
+       |                      ^
+    8622|   if (resolution?.kind !== "resolved") {
+    8623|    Logger.warn(
+ ❯ publishReconciliation src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts:298:41
+ ❯ driveJob src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts:273:4
+ ❯ src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts:756:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+ FAIL  src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts > TCRR01 -- structural invariants > scope -- no second global job-state map and no new public protocol
+AssertionError: expected [] to deeply equal [ 'apps/vscode/proto/cline/ui.proto' ]
+
+- Expected
++ Received
+
+- [
+-   "apps/vscode/proto/cline/ui.proto",
+- ]
++ []
+
+ ❯ src/sdk/__tests__/transient-containment-reconciliation-repair01.controller.tcrr01.test.ts:860:29
+    858|    .map((line) => line.trim())
+    859|    .filter((line) => line.length > 0)
+    860|   expect(changedProtoFiles).toEqual(["apps/vscode/proto/cline/ui.proto…
+       |                             ^
+    861|   // The single authorized addition is the UI export request, and
+    862|   // it carries NO parameters beyond the shared empty request.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  11 failed | 13 passed (24)
+   Start at  15:50:33
+   Duration  11.54s (transform 5.52s, setup 3.39s, import 4.71s, tests 3.35s, environment 0ms)
+

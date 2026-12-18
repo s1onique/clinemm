@@ -1,0 +1,50 @@
+(node:1855) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+ ❯ src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts (13 tests | 1 failed) 197ms
+     ✓ F1-automatic: a reconciliation lifecycle recorded BEFORE the hold reaches the incident 46ms
+     ✓ F1-manual: a manual report carries the session-scoped reconciliation lifecycle 25ms
+     ✓ F2-complete: positive count + same-boundary membership joins exact protected provenance 1ms
+     ✓ F2-unknown: positive count + MISSING membership is UNKNOWN, not known-empty 1ms
+     ✓ F2-empty: an observed zero count is KNOWN_EMPTY (distinct from UNKNOWN) 0ms
+     × F3 — retained hold and committed resumable phase recognised, live snapshot stays unknown 5ms
+     ✓ Q03/Q06: every lifecycle outcome is conserved once; foreign owner/job never joins 63ms
+     ✓ Q05: positive count with a PARTIAL identity set is PARTIAL, not complete 1ms
+     ✓ Q06: a manual report excludes foreign-session lifecycle, keeps its own 22ms
+     ✓ Q08: no captured hold observation vs unavailable capture vs historical hold stay distinct 0ms
+     ✓ Q09: disabled sink, armed-no-events, evicted records and observed outcomes are distinct 0ms
+     ✓ F4 — causal provenance/lifecycle rows survive while bulk telemetry absorbs the pressure 12ms
+     ✓ Q11: multiple blockers are deterministically conserved under budget pressure 18ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts > F3 — historical hold / committed phase recognised by the summary build (R3) > F3 — retained hold and committed resumable phase recognised, live snapshot stays unknown
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts:381:66
+    379|  it("F3 — retained hold and committed resumable phase recognised, live…
+    380|   const summary = buildAutomaticIncidentSummary(incident)
+    381|   expect(summary.historicalTaskEvidence?.completionHoldObserved).toBe(…
+       |                                                                  ^
+    382|   expect(summary.historicalTaskEvidence?.observedCommittedPhases).toCo…
+    383|   expect(summary.observedPhase).toBe("UNOBSERVED")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 passed (13)
+   Start at  15:55:53
+   Duration  4.55s (transform 2.93s, setup 3.58s, import 659ms, tests 197ms, environment 0ms)
+

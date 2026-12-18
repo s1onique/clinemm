@@ -1,0 +1,28 @@
+(node:2769) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+ ✓ src/sdk/__tests__/incident-evidence-bounded-conservation01.iebc01.test.ts (9 tests) 38ms
+ ✓ src/sdk/__tests__/automatic-incident-persistence01.aice01.test.ts (10 tests) 177ms
+(node:2839) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/automatic-incident-export01.aice01.test.ts (11 tests) 416ms
+ ✓ src/sdk/__tests__/manual-incident-evidence-budget-conservation01.iebc01.test.ts (15 tests) 294ms
+ ✓ src/sdk/__tests__/automatic-incident-correction01.aice01.test.ts (26 tests) 219ms
+ ✓ src/sdk/__tests__/automatic-incident-capture-export01.aice01.test.ts (8 tests) 1248ms
+     ✓ G5/G6 — the REAL manager's registration, attempts and exhaustion are recoverable  369ms
+     ✓ G5 — a resolved reconciliation records the fresh `gone` and the restored terminal class  338ms
+     ✓ G18 — the diagnostic being OFF produces ZERO state-semantic delta  519ms
+ ✓ src/sdk/__tests__/incident-evidence-export-fidelity01.ieef01.test.ts (11 tests) 1306ms
+ ✓ src/sdk/__tests__/automatic-incident-export-gap01.aice01.test.ts (24 tests) 1835ms
+ ✓ src/sdk/__tests__/automatic-incident-activation01.aice01.test.ts (6 tests) 14ms
+
+ Test Files  9 passed (9)
+      Tests  120 passed (120)
+   Start at  15:56:04
+   Duration  17.36s (transform 59.89s, setup 96.25s, import 15.00s, tests 5.55s, environment 2ms)
+

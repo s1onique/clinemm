@@ -1,0 +1,50 @@
+(node:1224) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+ ❯ src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts (13 tests | 1 failed) 252ms
+     ✓ F1-automatic: a reconciliation lifecycle recorded BEFORE the hold reaches the incident 50ms
+     ✓ F1-manual: a manual report carries the session-scoped reconciliation lifecycle 28ms
+     ✓ F2-complete: positive count + same-boundary membership joins exact protected provenance 2ms
+     ✓ F2-unknown: positive count + MISSING membership is UNKNOWN, not known-empty 1ms
+     ✓ F2-empty: an observed zero count is KNOWN_EMPTY (distinct from UNKNOWN) 1ms
+     ✓ F3 — retained hold and committed resumable phase recognised, live snapshot stays unknown 2ms
+     ✓ Q03/Q06: every lifecycle outcome is conserved once; foreign owner/job never joins 64ms
+     ✓ Q05: positive count with a PARTIAL identity set is PARTIAL, not complete 1ms
+     ✓ Q06: a manual report excludes foreign-session lifecycle, keeps its own 23ms
+     ✓ Q08: no captured hold observation vs unavailable capture vs historical hold stay distinct 1ms
+     ✓ Q09: disabled sink, armed-no-events, evicted records and observed outcomes are distinct 2ms
+     × F4 — causal provenance/lifecycle rows survive while bulk telemetry absorbs the pressure 39ms
+     ✓ Q11: multiple blockers are deterministically conserved under budget pressure 34ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts > F4 — the byte budget conserves the minimum causal capsule (R4) > F4 — causal provenance/lifecycle rows survive while bulk telemetry absorbs the pressure
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts:670:78
+    668|   expect(retained.length).toBeGreaterThan(0)
+    669|   expect(retained.some((r) => r.event === "containment_ledger_blocking…
+    670|   expect(retained.some((r) => r.event === "containment_failure_classif…
+       |                                                                              ^
+    671|  })
+    672|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 passed (13)
+   Start at  15:55:46
+   Duration  6.62s (transform 4.39s, setup 5.24s, import 979ms, tests 252ms, environment 0ms)
+

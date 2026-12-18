@@ -1,0 +1,62 @@
+(node:99751) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+ ❯ src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts (13 tests | 2 failed) 189ms
+     ✓ F1-automatic: a reconciliation lifecycle recorded BEFORE the hold reaches the incident 45ms
+     × F1-manual: a manual report carries the session-scoped reconciliation lifecycle 26ms
+     ✓ F2-complete: positive count + same-boundary membership joins exact protected provenance 1ms
+     ✓ F2-unknown: positive count + MISSING membership is UNKNOWN, not known-empty 0ms
+     ✓ F2-empty: an observed zero count is KNOWN_EMPTY (distinct from UNKNOWN) 0ms
+     ✓ F3 — retained hold and committed resumable phase recognised, live snapshot stays unknown 1ms
+     ✓ Q03/Q06: every lifecycle outcome is conserved once; foreign owner/job never joins 65ms
+     ✓ Q05: positive count with a PARTIAL identity set is PARTIAL, not complete 1ms
+     × Q06: a manual report excludes foreign-session lifecycle, keeps its own 23ms
+     ✓ Q08: no captured hold observation vs unavailable capture vs historical hold stay distinct 0ms
+     ✓ Q09: disabled sink, armed-no-events, evicted records and observed outcomes are distinct 0ms
+     ✓ F4 — causal provenance/lifecycle rows survive while bulk telemetry absorbs the pressure 10ms
+     ✓ Q11: multiple blockers are deterministically conserved under budget pressure 15ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts > F1 — the guarded sink lifecycle is joined into the incident (R1) > F1-manual: a manual report carries the session-scoped reconciliation lifecycle
+AssertionError: expected 0 to be greater than 0
+ ❯ src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts:171:27
+    169|   expect(captured.incident).toBeDefined()
+    170|   const timeline = captured.incident!.reconciliationTimeline as readon…
+    171|   expect(timeline.length).toBeGreaterThan(0)
+       |                           ^
+    172|   expect(timeline.every((r) => r.scope === "SESSION_SCOPED" || r.scope…
+    173|   expect(timeline.some((r) => r.stage === "reconciliation_exhausted"))…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts > Q-matrix — outcomes, membership, identity collision, sink states > Q06: a manual report excludes foreign-session lifecycle, keeps its own
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts:495:27
+    493|    scope?: string
+    494|   }[]
+    495|   expect(timeline.length).toBe(1)
+       |                           ^
+    496|   expect(timeline.every((r) => r.ownerSessionId === SESSION && r.scope…
+    497|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 11 passed (13)
+   Start at  15:55:32
+   Duration  3.89s (transform 2.47s, setup 2.93s, import 692ms, tests 189ms, environment 0ms)
+

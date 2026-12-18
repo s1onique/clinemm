@@ -1,0 +1,41 @@
+ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1 — source identity and custody
+
+ACT_ID                 ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1
+PARENT                 ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01
+
+W0 entry
+  ENTRY_HEAD           6fdf79b256420589226baeca2dcab74b7e2e8efa
+  ENTRY_TREE           4ec3be51ef9605507cb1987e678ab46453a858fa
+  Branch               main (upstream origin/main)
+  Remote               origin git@github.com:s1onique/clinemm.git
+  Tracked worktree     CLEAN at entry (git status --short empty)
+  Protected stashes    2 intact: stash@{0} "On main: daf01-wip",
+                       stash@{1} "WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02: repair the cross-layer type dependency"
+                       (never popped, dropped or reordered)
+  Operation state      none (no in-progress merge/rebase/cherry-pick)
+
+Parent delivery facts (frozen admission; preserved, not modified)
+  PARENT_ENTRY_HEAD    4957fffb8292d047428da93ca686973c75e8404e / TREE ea46ed11d45da86ee641fff1af31354064496181
+  PARENT_SUBJECT_HEAD  f15cd357c5eddf8401943d5ecf8ac2814d2510bc / TREE 2d19079f1f43b2587b1bdad3aa06cafbb9c9966d (evidence-only, not pushed)
+  Parent evidence root .factory/evidence/ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01/ — untouched; SHA-256SUMS verified OK (10 entries)
+  Incident archive     manual-incident-mxswzf0z-1-11cnke, 81475 bytes,
+                       SHA-256 044a8e62c1f49180dac049aae8410d9fb883cea82faef1be5cba6b02997d1f4f
+                       (operator ~/Downloads; never committed)
+  Incident subject     session/task 1797592521942_ggade, epoch 18, coordinator coord-1,
+                       barrier barrier-coord-1-1797592521942_ggade-1797592521942_ggade-18-17
+  Installed runtime 4.1.26-6bee5b8ae at source 6bee5b8ae5b0b0d9acf32379e823ba2690727ebb (parent qualification; not re-run here)
+
+CODE SUBJECT (qualified)
+  COMMIT               7618a2dca5723909eecb3024cabc2ed2383ce0da
+  TREE                 d1abe27f2e2197c41569c5973a68d6f7e42dc9bc
+  Files changed        5 production + 1 new witness test (930 insertions, 9 deletions)
+    apps/vscode/src/sdk/automatic-incident-capture.ts
+    apps/vscode/src/sdk/automatic-incident-containment-provenance.ts
+    apps/vscode/src/sdk/automatic-incident-export-runtime.ts
+    apps/vscode/src/sdk/incident-historical-evidence.ts
+    apps/vscode/src/sdk/manual-incident-capture.ts
+    apps/vscode/src/sdk/__tests__/containment-recovery-evidence-conservation01.crlec01.test.ts (new)
+
+Evidence-only commit follows the code subject; this directory is committed separately
+(see `git log -- .factory/evidence/ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1`).
+Push: NOT PERFORMED — no push authorization established for this ACT (parent delivery also not pushed).
