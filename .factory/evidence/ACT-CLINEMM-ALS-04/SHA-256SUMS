@@ -1,0 +1,9 @@
+676203182b46366c938216db3a27daaca1f56ad74ef79ddf12d1fd97c49c6476  ./gate-receipts.md
+e1929e163c74ee5ef2f5bb8758530e2e13183ba6e9ca113e63550e88907f8da9  ./raw/dogfood-feature-conservation.log
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./raw/extension-typecheck.log
+a2ad32999db62780e95feb9f0f60dbdff29c8cb95244603cacc8352db0a975ba  ./raw/protected-delta.txt
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./raw/protected-stashes.txt
+21a6c5d86f9491d923deb3e00183dfbe18375481d8b2c99d0e37eeaaa20ea60c  ./raw/repository-hygiene.log
+937f4e88ccc3067cb8beeb02ba5356ce01c8b06230f135d120ce7087663431bb  ./raw/subject-identity.txt
+f805b904609f5099cfa1bdfd640e30eba09f7f56d464015bc2da696cde60dae4  ./raw/vitest-code-intelligence.log
+40e60929e893efa82a6280e882ff7f9422c812c8922d44c6b4a2ba8183fe24fe  ./summary.md

@@ -1,0 +1,10 @@
+ .../src/sdk/code-intelligence-registration.test.ts |  63 +++
+ apps/vscode/src/sdk/code-intelligence-tool.test.ts | 536 +++++++++++++++++++
+ apps/vscode/src/sdk/code-intelligence-tool.ts      | 595 +++++++++++++++++++++
+ .../src/sdk/code-intelligence-vscode-host.ts       | 125 +++++
+ apps/vscode/src/sdk/dogfood-feature-activation.ts  |  39 ++
+ apps/vscode/src/sdk/dogfood-feature-profile.ts     |  21 +
+ apps/vscode/src/sdk/sdk-tool-policies.ts           |  16 +-
+ apps/vscode/src/sdk/vscode-runtime-builder.ts      |  28 +
+ apps/vscode/src/sdk/vscode-session-host.ts         |   5 +
+ 9 files changed, 1424 insertions(+), 4 deletions(-)
