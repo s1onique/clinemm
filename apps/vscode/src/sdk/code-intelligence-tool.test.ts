@@ -21,10 +21,10 @@ import {
 	CODE_INTELLIGENCE_MAX_OUTPUT_BYTES,
 	CODE_INTELLIGENCE_PROVIDER_COMMANDS,
 	CODE_INTELLIGENCE_TOOL_NAME,
-	createCodeIntelligenceTool,
 	type CodeIntelligenceDocumentSnapshot,
 	type CodeIntelligenceHost,
 	type CodeIntelligenceResult,
+	createCodeIntelligenceTool,
 } from "./code-intelligence-tool"
 import { classifyEditTarget } from "./editor-path-authority"
 
@@ -64,6 +64,14 @@ function createFakeHost(initial: {
 		resolveWorkspaceRoot: () => initial.workspaceRoot,
 		isWorkspaceTrusted: () => trusted,
 		classifyPath: (absolutePath) => classify(absolutePath),
+		// ACT-CLINEMM-ALS-04-C1 (F01): the double derives its read decision
+		// from the SAME containment verdict it was configured with, so the
+		// baseline suite exercises the new required authority seam without
+		// substituting a permissive policy.
+		authorizeReadPath: async (absolutePath) => {
+			const verdict = await classify(absolutePath)
+			return verdict === "inside" ? "allowed" : "denied"
+		},
 		resolveSourceDocument: async () => snapshot,
 		dispatchProviderCommand: async (command, absolutePath, line, character) => {
 			const call = { command, absolutePath, line, character }
@@ -89,8 +97,14 @@ function createFakeHost(initial: {
 	}
 }
 
-function snapshotFromLines(lines: string[], version = 1, isDirty = false): CodeIntelligenceDocumentSnapshot {
+function snapshotFromLines(
+	lines: string[],
+	version = 1,
+	isDirty = false,
+	documentId = "doc-lifecycle-1",
+): CodeIntelligenceDocumentSnapshot {
 	return {
+		documentId,
 		version,
 		isDirty,
 		lineCount: lines.length,
@@ -270,7 +284,10 @@ describe("S04 — definition / references normalization", () => {
 		const host = baseHost(() => [
 			location("/etc/project-secret.ts", 0, 0, 0, 4),
 			location(target, 0, 0, 0, 4),
-			{ ...location("/tmp/als04-workspace/virtual.ts", 0, 0, 0, 4), uri: { fsPath: "/tmp/als04-workspace/virtual.ts", scheme: "untitled" } },
+			{
+				...location("/tmp/als04-workspace/virtual.ts", 0, 0, 0, 4),
+				uri: { fsPath: "/tmp/als04-workspace/virtual.ts", scheme: "untitled" },
+			},
 		])
 		const result = await run(host.host, { operation: "references", path: "src/target.ts", line: 1, column: 1 })
 		expect(result.status).toBe("ok")
@@ -471,7 +488,11 @@ describe("S07 — resource, failure, deadline, cancellation and occupancy", () =
 		})
 		const controller = new AbortController()
 		controller.abort()
-		const result = await run(host.host, { operation: "definition", path: "a.ts", line: 1, column: 1 }, { context: context({ signal: controller.signal }) })
+		const result = await run(
+			host.host,
+			{ operation: "definition", path: "a.ts", line: 1, column: 1 },
+			{ context: context({ signal: controller.signal }) },
+		)
 		expect(result.status).toBe("cancelled")
 		expect(host.calls).toHaveLength(0)
 	})
@@ -494,13 +515,19 @@ describe("S07 — resource, failure, deadline, cancellation and occupancy", () =
 			},
 		})
 		const tool = createCodeIntelligenceTool({ host: host.host, deadlineMs: 20 })
-		const first = (await tool.execute({ operation: "definition", path: "a.ts", line: 1, column: 1 }, context())) as CodeIntelligenceResult
+		const first = (await tool.execute(
+			{ operation: "definition", path: "a.ts", line: 1, column: 1 },
+			context(),
+		)) as CodeIntelligenceResult
 		expect(first.status).toBe("deadline_or_occupied")
 		expect(first.reason).toBe("provider_deadline")
 		expect(first.locations).toBeUndefined()
 
 		// The lane is still occupied because the provider has not settled.
-		const occupied = (await tool.execute({ operation: "definition", path: "a.ts", line: 1, column: 1 }, context())) as CodeIntelligenceResult
+		const occupied = (await tool.execute(
+			{ operation: "definition", path: "a.ts", line: 1, column: 1 },
+			context(),
+		)) as CodeIntelligenceResult
 		expect(occupied.status).toBe("deadline_or_occupied")
 		expect(occupied.reason).toBe("lane_occupied")
 		expect(host.calls).toHaveLength(1)
@@ -509,7 +536,10 @@ describe("S07 — resource, failure, deadline, cancellation and occupancy", () =
 		releaseProvider?.()
 		await new Promise((resolve) => setTimeout(resolve, 0))
 
-		const hostResult = (await tool.execute({ operation: "definition", path: "a.ts", line: 1, column: 1 }, context())) as CodeIntelligenceResult
+		const hostResult = (await tool.execute(
+			{ operation: "definition", path: "a.ts", line: 1, column: 1 },
+			context(),
+		)) as CodeIntelligenceResult
 		expect(hostResult.status).toBe("ok")
 		expect(host.calls).toHaveLength(2)
 	})
@@ -523,14 +553,13 @@ describe("S07 — resource, failure, deadline, cancellation and occupancy", () =
 			dispatch: () =>
 				Array.from({ length: CODE_INTELLIGENCE_MAX_LOCATIONS }, (_, index) => location(target, index, 0, index, 20)),
 		})
-		const result = await run(host.host, { operation: "references", path: "src/target.ts", line: 1, column: 1 }, { maxOutputBytes: 2_048 })
+		const result = await run(
+			host.host,
+			{ operation: "references", path: "src/target.ts", line: 1, column: 1 },
+			{ maxOutputBytes: 2_048 },
+		)
 		expect(result.status).toBe("ok")
 		expect(new TextEncoder().encode(JSON.stringify(result)).length).toBeLessThanOrEqual(2_048)
 		expect(CODE_INTELLIGENCE_MAX_OUTPUT_BYTES).toBe(8 * 1024)
 	})
 })
-
-
-
-
-

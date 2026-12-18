@@ -30,6 +30,8 @@ export const CODE_INTELLIGENCE_MAX_OUTPUT_BYTES = 8 * 1024
 export const CODE_INTELLIGENCE_MAX_HOVER_CHARS = 2_048
 /** Bound on raw provider entries scanned during normalization. */
 const CODE_INTELLIGENCE_MAX_RAW_SCAN = 400
+/** Bound on nested hover content items scanned per hover entry. */
+const CODE_INTELLIGENCE_MAX_HOVER_ITEMS = 32
 
 /** Fixed provider commands — chosen internally from the closed operation union. */
 export const CODE_INTELLIGENCE_PROVIDER_COMMANDS = {
@@ -40,11 +42,7 @@ export const CODE_INTELLIGENCE_PROVIDER_COMMANDS = {
 
 export type CodeIntelligenceOperation = keyof typeof CODE_INTELLIGENCE_PROVIDER_COMMANDS
 
-export const CODE_INTELLIGENCE_OPERATIONS: readonly CodeIntelligenceOperation[] = [
-	"definition",
-	"references",
-	"hover",
-]
+export const CODE_INTELLIGENCE_OPERATIONS: readonly CodeIntelligenceOperation[] = ["definition", "references", "hover"]
 
 /**
  * Strict input contract. One closed operation union, one source location and
@@ -104,6 +102,14 @@ export interface CodeIntelligenceResult {
 
 /** Source document identity/version + line metrics for bounds validation. */
 export interface CodeIntelligenceDocumentSnapshot {
+	/**
+	 * ACT-CLINEMM-ALS-04-C1 (F02): the LIFECYCLE identity of the open document
+	 * instance, distinct from its version counter. A document that was closed
+	 * and reopened (or replaced by a fresh editor buffer) gets a NEW identity
+	 * even when its version counter or contents happen to match, so version
+	 * equality alone is NOT identity.
+	 */
+	readonly documentId: string
 	readonly version: number
 	readonly isDirty: boolean
 	readonly lineCount: number
@@ -112,16 +118,59 @@ export interface CodeIntelligenceDocumentSnapshot {
 }
 
 /**
+ * ACT-CLINEMM-ALS-04-C1 (F01) — the INCUMBENT READ-AUTHORITY decision for ONE
+ * absolute path.
+ *
+ * `allowed`     — the path is inside the task-authorized workspace AND the
+ *                 incumbent read/ignore/deny policy admits it.
+ * `denied`      — the incumbent policy refuses it (outside the authorized
+ *                 workspace, ignored, or explicitly denied).
+ * `unavailable` — the authority could not be established (no policy, no
+ *                 canonical identity, ambiguous workspace, policy error).
+ *                 Fail closed: nothing is opened, dispatched or disclosed.
+ */
+export type CodeIntelligenceReadDecision = "allowed" | "denied" | "unavailable"
+
+/**
+ * ACT-CLINEMM-ALS-04-C1 (F04) — the bounded ADMISSION LANE.
+ *
+ * Production supplies ONE lane owned by the editor host, so two separately
+ * created tool instances (two sessions) cannot both dispatch while a request
+ * is unsettled. The lane is held until the admitted work ACTUALLY settles,
+ * including when the deadline wins the race. It is one slot, not a queue.
+ */
+export interface CodeIntelligenceLane {
+	tryAcquire(): boolean
+	release(): void
+}
+
+/**
  * The host seam. Production wires this to the editor (`vscode`); tests inject a
  * deterministic double. Nothing here grants authority: the host resolves the
- * task-authorized workspace root and trust, and dispatches the fixed command.
+ * task-authorized workspace root and trust, the INCUMBENT read authority for
+ * the source and for every disclosed target, the source document's lifecycle
+ * identity/version and the FIXED-command dispatch.
  */
 export interface CodeIntelligenceHost {
 	resolveWorkspaceRoot(): string | undefined
 	isWorkspaceTrusted(): boolean | undefined
+	/**
+	 * Containment branch only (kept as the narrow diagnostic surface the
+	 * incumbent `classifyEditTarget` provides). Data admission uses
+	 * `authorizeReadPath`, which composes containment WITH the incumbent
+	 * read/ignore/deny policy.
+	 */
 	classifyPath(absolutePath: string): Promise<"inside" | "outside" | "unavailable">
+	/**
+	 * INCUMBENT READ AUTHORITY for one absolute path. Checked BEFORE any
+	 * document access or provider dispatch, and again before publication for
+	 * the source and for every location that may be disclosed.
+	 */
+	authorizeReadPath(absolutePath: string): Promise<CodeIntelligenceReadDecision>
 	resolveSourceDocument(absolutePath: string): Promise<CodeIntelligenceDocumentSnapshot | undefined>
 	dispatchProviderCommand(command: string, absolutePath: string, line: number, character: number): Promise<unknown>
+	/** Host-scoped admission lane shared across tool instances/sessions. */
+	lane?: CodeIntelligenceLane
 }
 
 export interface CodeIntelligenceToolOptions {
@@ -155,6 +204,20 @@ interface LaneState {
 	busy: boolean
 }
 
+function createLocalLane(): CodeIntelligenceLane {
+	const state: LaneState = { busy: false }
+	return {
+		tryAcquire: () => {
+			if (state.busy) return false
+			state.busy = true
+			return true
+		},
+		release: () => {
+			state.busy = false
+		},
+	}
+}
+
 interface CodeIntelligenceLimits {
 	deadlineMs: number
 	maxLocations: number
@@ -164,13 +227,16 @@ interface CodeIntelligenceLimits {
 /**
  * Build the model-visible `code_intelligence` tool.
  *
- * One in-flight request per tool instance (the admitted host/task lane). A
- * deadline that wins the race does NOT free the lane: the in-flight accounting
- * is held until the underlying provider promise actually settles, so late
- * results are discarded and no unbounded provider work is abandoned silently.
+ * ACT-CLINEMM-ALS-04-C1 (F04): the admitted lane is the HOST's when the host
+ * supplies one (production: one lane per editor host, so two separately created
+ * tool instances / sessions cannot both dispatch while a request is
+ * unsettled); otherwise the tool keeps its own single local slot. A deadline
+ * that wins the race never frees the lane — the in-flight accounting is held
+ * until the admitted work ACTUALLY settles, so late results are discarded and
+ * no unbounded provider work is abandoned silently.
  */
 export function createCodeIntelligenceTool(options: CodeIntelligenceToolOptions): AgentTool {
-	const lane: LaneState = { busy: false }
+	const localLane = createLocalLane()
 	const limits: CodeIntelligenceLimits = {
 		deadlineMs: options.deadlineMs ?? CODE_INTELLIGENCE_DEADLINE_MS,
 		maxLocations: options.maxLocations ?? CODE_INTELLIGENCE_MAX_LOCATIONS,
@@ -194,7 +260,7 @@ export function createCodeIntelligenceTool(options: CodeIntelligenceToolOptions)
 		maxRetries: 0,
 		timeoutMs: limits.deadlineMs,
 		execute: (input: unknown, context: AgentToolContext) =>
-			runCodeIntelligenceRequest(input, context, options.host, limits, lane),
+			runCodeIntelligenceRequest(input, context, options.host, limits, localLane),
 	})
 	// Runtime input validator (pre-approval rejection of malformed model input).
 	tool.validateInput = (input: unknown) => {
@@ -221,7 +287,7 @@ async function runCodeIntelligenceRequest(
 	context: AgentToolContext,
 	host: CodeIntelligenceHost,
 	limits: CodeIntelligenceLimits,
-	lane: LaneState,
+	localLane: CodeIntelligenceLane,
 ): Promise<CodeIntelligenceResult> {
 	const parsed = CodeIntelligenceInputSchema.safeParse(rawInput)
 	if (!parsed.success) {
@@ -257,6 +323,21 @@ async function runCodeIntelligenceRequest(
 		return { status: "unavailable", operation, reason: "path_authority_unavailable" }
 	}
 
+	// ACT-CLINEMM-ALS-04-C1 (F01): INCUMBENT READ AUTHORITY for the SOURCE,
+	// checked BEFORE any document access or provider dispatch. Containment
+	// alone is not data authorization: the incumbent read/ignore/deny policy
+	// must admit the path, and an unavailable policy fails closed.
+	const sourceRead = await authorizeRead(host, absolutePath)
+	if (sourceRead === "denied") {
+		return { status: "unauthorized", operation, reason: "source_read_denied" }
+	}
+	if (sourceRead !== "allowed") {
+		return { status: "unavailable", operation, reason: "read_authority_unavailable" }
+	}
+	if (context.signal?.aborted) {
+		return { status: "cancelled", operation, reason: "task_cancelled" }
+	}
+
 	// SOURCE DOCUMENT IDENTITY + BOUNDS (no clamping; dirty buffers refused).
 	const snapshot = await host.resolveSourceDocument(absolutePath)
 	if (snapshot === undefined) {
@@ -273,32 +354,34 @@ async function runCodeIntelligenceRequest(
 		return { status: "invalid_input", operation, reason: "column_out_of_range" }
 	}
 
-	if (lane.busy) {
+	// ACT-CLINEMM-ALS-04-C1 (F04): the admitted lane is the HOST's when one is
+	// supplied, so distinct tool instances / sessions in the same editor host
+	// share ONE bounded slot.
+	const lane = host.lane ?? localLane
+	if (!lane.tryAcquire()) {
 		return { status: "deadline_or_occupied", operation, reason: "lane_occupied", documentVersion: snapshot.version }
 	}
-	lane.busy = true
 
-	// Exactly ONE checked conversion: 1-based UTF-16 -> 0-based VS Code Position.
-	const zeroBasedLine = request.line - 1
-	const zeroBasedCharacter = request.column - 1
-
-	const providerOutcome = Promise.resolve()
-		.then(() =>
-			host.dispatchProviderCommand(
-				CODE_INTELLIGENCE_PROVIDER_COMMANDS[operation],
-				absolutePath,
-				zeroBasedLine,
-				zeroBasedCharacter,
-			),
-		)
-		.then(
-			(value) => ({ kind: "value" as const, value }),
-			() => ({ kind: "error" as const }),
-		)
-		.then((settled) => {
-			lane.busy = false
-			return settled
-		})
+	// The admitted work: dispatch + normalization + every revalidation. The
+	// lane is released ONLY when this promise actually settles, so a deadline
+	// that wins the race leaves the accounting intact.
+	const settledWork = runAdmittedRequest({
+		operation,
+		absolutePath,
+		workspaceRoot,
+		snapshot,
+		request,
+		context,
+		host,
+		limits,
+	}).then(
+		(value) => ({ kind: "value" as const, value }),
+		() => ({ kind: "error" as const }),
+	)
+	const watched = settledWork.then((settled) => {
+		lane.release()
+		return settled
+	})
 
 	let timer: ReturnType<typeof setTimeout> | undefined
 	const deadline = new Promise<{ kind: "deadline" }>((resolve) => {
@@ -306,33 +389,150 @@ async function runCodeIntelligenceRequest(
 		;(timer as { unref?: () => void }).unref?.()
 	})
 
-	const outcome = await Promise.race([providerOutcome, deadline])
+	const outcome = await Promise.race([watched, deadline])
 	if (timer !== undefined) clearTimeout(timer)
 
 	if (outcome.kind === "deadline") {
-		// Deadline vs provider termination are distinguished: the provider may
-		// still settle; the lane stays occupied until it does.
+		// Deadline vs provider termination are distinguished: the admitted work
+		// may still be running; the lane stays occupied until it settles.
 		return { status: "deadline_or_occupied", operation, reason: "provider_deadline", documentVersion: snapshot.version }
 	}
 	if (outcome.kind === "error") {
-		return { status: "provider_error", operation, reason: "provider_dispatch_error", documentVersion: snapshot.version }
+		return { status: "provider_error", operation, reason: "tool_internal_error", documentVersion: snapshot.version }
 	}
-	if (context.signal?.aborted) {
-		return { status: "cancelled", operation, reason: "task_cancelled", documentVersion: snapshot.version }
+	return outcome.value
+}
+
+interface AdmittedRequest {
+	operation: CodeIntelligenceOperation
+	absolutePath: string
+	workspaceRoot: string
+	snapshot: CodeIntelligenceDocumentSnapshot
+	request: CodeIntelligenceRequest
+	context: AgentToolContext
+	host: CodeIntelligenceHost
+	limits: CodeIntelligenceLimits
+}
+
+/**
+ * ACT-CLINEMM-ALS-04-C1 (F02) — the admitted async body.
+ *
+ * Authority, cancellation and identity are re-established at every boundary
+ * where a previous `await` could have let them change: immediately before the
+ * provider dispatch, immediately after the provider settles, after target
+ * normalization, and SYNCHRONOUSLY immediately before the value is returned.
+ */
+async function runAdmittedRequest(req: AdmittedRequest): Promise<CodeIntelligenceResult> {
+	const { operation, absolutePath, workspaceRoot, snapshot, request, context, host, limits } = req
+	const documentVersion = snapshot.version
+
+	// ---- boundary 1: immediately BEFORE the provider dispatch -------------
+	const first = checkContinuity(context, host, workspaceRoot)
+	if (first !== undefined) return { ...first, operation, documentVersion }
+	const liveRead = await authorizeRead(host, absolutePath)
+	if (liveRead !== "allowed") {
+		return {
+			status: liveRead === "denied" ? "unauthorized" : "unavailable",
+			operation,
+			reason: liveRead === "denied" ? "source_read_denied" : "read_authority_unavailable",
+			documentVersion,
+		}
 	}
-	// REVALIDATE AUTHORITY + DOCUMENT CONTINUITY BEFORE PUBLICATION.
-	if (host.resolveWorkspaceRoot() !== workspaceRoot || host.isWorkspaceTrusted() !== true) {
-		return { status: "unauthorized", operation, reason: "authority_changed", documentVersion: snapshot.version }
+	const containment = await host.classifyPath(absolutePath)
+	if (containment !== "inside") {
+		return {
+			status: containment === "outside" ? "unauthorized" : "unavailable",
+			operation,
+			reason: containment === "outside" ? "path_outside_workspace" : "path_authority_unavailable",
+			documentVersion,
+		}
 	}
-	const currentSnapshot = await host.resolveSourceDocument(absolutePath)
-	if (currentSnapshot === undefined || currentSnapshot.isDirty || currentSnapshot.version !== snapshot.version) {
-		return { status: "stale", operation, reason: "source_document_changed", documentVersion: snapshot.version }
+	// Synchronous re-check after the awaits above, immediately before dispatch.
+	const second = checkContinuity(context, host, workspaceRoot)
+	if (second !== undefined) return { ...second, operation, documentVersion }
+
+	// Exactly ONE checked conversion: 1-based UTF-16 -> 0-based VS Code Position.
+	const zeroBasedLine = request.line - 1
+	const zeroBasedCharacter = request.column - 1
+
+	let raw: unknown
+	try {
+		raw = await host.dispatchProviderCommand(
+			CODE_INTELLIGENCE_PROVIDER_COMMANDS[operation],
+			absolutePath,
+			zeroBasedLine,
+			zeroBasedCharacter,
+		)
+	} catch {
+		return { status: "provider_error", operation, reason: "provider_dispatch_error", documentVersion }
 	}
+
+	// ---- boundary 2: immediately AFTER the provider settles ---------------
+	const third = checkContinuity(context, host, workspaceRoot)
+	if (third !== undefined) return { ...third, operation, documentVersion }
+	const sourceAfterProvider = await revalidateSource(host, absolutePath, snapshot)
+	if (sourceAfterProvider !== undefined) return { ...sourceAfterProvider, operation, documentVersion }
+
+	// ---- boundary 3: bounded normalization (no denied data disclosed) -----
 	const result =
 		operation === "hover"
-			? finalizeHoverResult(outcome.value, snapshot.version)
-			: await finalizeLocationResult(outcome.value, operation, snapshot.version, host, workspaceRoot, limits.maxLocations)
+			? finalizeHoverResult(raw, documentVersion)
+			: await finalizeLocationResult(raw, operation, documentVersion, host, workspaceRoot, limits.maxLocations)
+
+	// ---- boundary 4: FINAL revalidation immediately before publication ----
+	const finalContinuity = checkContinuity(context, host, workspaceRoot)
+	if (finalContinuity !== undefined) return { ...finalContinuity, operation, documentVersion }
+	const finalSource = await revalidateSource(host, absolutePath, snapshot)
+	if (finalSource !== undefined) return { ...finalSource, operation, documentVersion }
+	// Synchronous liveness/identity gate: nothing awaits between here and the
+	// returned value, so a cancellation or authority change cannot slip in.
+	if (context.signal?.aborted) {
+		return { status: "cancelled", operation, reason: "task_cancelled", documentVersion }
+	}
+	if (host.resolveWorkspaceRoot() !== workspaceRoot || host.isWorkspaceTrusted() !== true) {
+		return { status: "unauthorized", operation, reason: "authority_changed", documentVersion }
+	}
 	return fitResultToBudget(result, limits.maxOutputBytes)
+}
+
+function checkContinuity(
+	context: AgentToolContext,
+	host: CodeIntelligenceHost,
+	workspaceRoot: string,
+): { status: CodeIntelligenceStatus; reason: string } | undefined {
+	if (context.signal?.aborted) return { status: "cancelled", reason: "task_cancelled" }
+	if (host.resolveWorkspaceRoot() !== workspaceRoot || host.isWorkspaceTrusted() !== true) {
+		return { status: "unauthorized", reason: "authority_changed" }
+	}
+	return undefined
+}
+
+async function revalidateSource(
+	host: CodeIntelligenceHost,
+	absolutePath: string,
+	captured: CodeIntelligenceDocumentSnapshot,
+): Promise<{ status: CodeIntelligenceStatus; reason: string } | undefined> {
+	const current = await host.resolveSourceDocument(absolutePath)
+	if (
+		current === undefined ||
+		current.isDirty ||
+		current.documentId !== captured.documentId ||
+		current.version !== captured.version
+	) {
+		return { status: "stale", reason: "source_document_changed" }
+	}
+	return undefined
+}
+
+/** Fail-closed read-authority consultation (a throwing host is `unavailable`). */
+async function authorizeRead(host: CodeIntelligenceHost, absolutePath: string): Promise<CodeIntelligenceReadDecision> {
+	try {
+		const decision = await host.authorizeReadPath(absolutePath)
+		if (decision === "allowed" || decision === "denied" || decision === "unavailable") return decision
+		return "unavailable"
+	} catch {
+		return "unavailable"
+	}
 }
 
 interface ProviderLocation {
@@ -358,7 +558,27 @@ async function finalizeLocationResult(
 	if (raw.length === 0) {
 		return { status: "no_results_or_provider_unavailable", operation, documentVersion }
 	}
-	const { locations, filteredOutLocationCount, truncated } = await normalizeLocations(raw, host, workspaceRoot, maxLocations)
+	const { locations, filteredOutLocationCount, truncated, scanned } = await normalizeLocations(
+		raw,
+		host,
+		workspaceRoot,
+		maxLocations,
+	)
+	// ACT-CLINEMM-ALS-04-C1 (F05): an all-filtered result is NOT an
+	// authoritative empty semantic index. Report it truthfully as unavailable,
+	// with bounded counts only — never a denied target identity.
+	if (locations.length === 0) {
+		return {
+			status: "unavailable",
+			operation,
+			reason: "all_results_filtered_out",
+			documentVersion,
+			locations: [],
+			locationCount: 0,
+			filteredOutLocationCount,
+			truncated,
+		}
+	}
 	return {
 		status: "ok",
 		operation,
@@ -366,7 +586,7 @@ async function finalizeLocationResult(
 		locations,
 		locationCount: locations.length,
 		filteredOutLocationCount,
-		truncated,
+		truncated: truncated || scanned === false,
 	}
 }
 
@@ -375,7 +595,12 @@ async function normalizeLocations(
 	host: CodeIntelligenceHost,
 	workspaceRoot: string,
 	maxLocations: number,
-): Promise<{ locations: CodeIntelligenceLocation[]; filteredOutLocationCount: number; truncated: boolean }> {
+): Promise<{
+	locations: CodeIntelligenceLocation[]
+	filteredOutLocationCount: number
+	truncated: boolean
+	scanned: boolean
+}> {
 	const scanLimit = Math.min(raw.length, CODE_INTELLIGENCE_MAX_RAW_SCAN)
 	let filteredOutLocationCount = 0
 	const seen = new Set<string>()
@@ -386,17 +611,15 @@ async function normalizeLocations(
 			filteredOutLocationCount++
 			continue
 		}
-		if (providerLocation.scheme !== undefined && providerLocation.scheme !== "file") {
-			filteredOutLocationCount++
-			continue
-		}
 		if (!path.isAbsolute(providerLocation.absolutePath)) {
 			filteredOutLocationCount++
 			continue
 		}
-		// Filter returned targets through the SAME containment policy.
-		const classification = await host.classifyPath(providerLocation.absolutePath)
-		if (classification !== "inside") {
+		// ACT-CLINEMM-ALS-04-C1 (F01): every disclosed target passes the SAME
+		// INCUMBENT READ AUTHORITY as the source — containment AND the
+		// read/ignore/deny policy. An unavailable policy excludes the target.
+		const decision = await authorizeRead(host, providerLocation.absolutePath)
+		if (decision !== "allowed") {
 			filteredOutLocationCount++
 			continue
 		}
@@ -418,6 +641,7 @@ async function normalizeLocations(
 		locations: collected.slice(0, maxLocations),
 		filteredOutLocationCount,
 		truncated,
+		scanned: raw.length <= scanLimit,
 	}
 }
 
@@ -434,41 +658,66 @@ function readProviderLocation(entry: unknown): ProviderLocation | undefined {
 }
 
 function readProviderUri(uri: unknown): { absolutePath: string; scheme?: string } | undefined {
-	if (uri !== null && typeof uri === "object") {
+	if (uri === null || typeof uri !== "object") return undefined
+	try {
 		const record = uri as Record<string, unknown>
+		// ACT-CLINEMM-ALS-04-C1 (F05): an EXPLICIT local `file` scheme is
+		// required. A missing, remote, virtual or non-string scheme is rejected
+		// rather than coerced into a local path.
+		const scheme = record.scheme
+		if (typeof scheme !== "string" || scheme !== "file") return undefined
+		// A `file` URI with a non-empty AUTHORITY is a remote/UNC form and is
+		// not a local workspace path.
+		const authority = record.authority
+		if (authority !== undefined && authority !== null && authority !== "") return undefined
 		const absolutePath =
 			typeof record.fsPath === "string" ? record.fsPath : typeof record.path === "string" ? record.path : undefined
 		if (absolutePath === undefined || absolutePath.length === 0) return undefined
-		const scheme = typeof record.scheme === "string" ? record.scheme : undefined
+		if (absolutePath.includes("\u0000")) return undefined
+		if (!path.isAbsolute(absolutePath)) return undefined
 		return { absolutePath, scheme }
+	} catch {
+		// An accessor/transport failure is a rejected result, never an escaping
+		// provider exception.
+		return undefined
 	}
-	return undefined
+}
+
+function isSafeCoordinate(value: unknown): value is number {
+	return typeof value === "number" && Number.isFinite(value) && Number.isSafeInteger(value) && value >= 0
 }
 
 function readProviderRange(range: unknown): CodeIntelligenceRange | undefined {
 	if (range === null || typeof range !== "object") return undefined
-	const record = range as Record<string, unknown>
-	const start = record.start as Record<string, unknown> | undefined
-	const end = record.end as Record<string, unknown> | undefined
-	if (start === undefined || end === undefined) return undefined
-	const startLine = start.line
-	const startCharacter = start.character
-	const endLine = end.line
-	const endCharacter = end.character
-	if (
-		typeof startLine !== "number" ||
-		typeof startCharacter !== "number" ||
-		typeof endLine !== "number" ||
-		typeof endCharacter !== "number"
-	) {
+	try {
+		const record = range as Record<string, unknown>
+		const start = record.start as Record<string, unknown> | undefined
+		const end = record.end as Record<string, unknown> | undefined
+		if (start === undefined || start === null || end === undefined || end === null) return undefined
+		const startLine = start.line
+		const startCharacter = start.character
+		const endLine = end.line
+		const endCharacter = end.character
+		// ACT-CLINEMM-ALS-04-C1 (F05): finite safe nonnegative integers only.
+		if (
+			!isSafeCoordinate(startLine) ||
+			!isSafeCoordinate(startCharacter) ||
+			!isSafeCoordinate(endLine) ||
+			!isSafeCoordinate(endCharacter)
+		) {
+			return undefined
+		}
+		// A reversed range is malformed, not something to clamp or reorder.
+		if (endLine < startLine || (endLine === startLine && endCharacter < startCharacter)) return undefined
+		// Provider ranges are 0-based; the tool returns 1-based positions.
+		return {
+			startLine: startLine + 1,
+			startColumn: startCharacter + 1,
+			endLine: endLine + 1,
+			endColumn: endCharacter + 1,
+		}
+	} catch {
 		return undefined
-	}
-	// Provider ranges are 0-based; the tool returns 1-based positions.
-	return {
-		startLine: startLine + 1,
-		startColumn: startCharacter + 1,
-		endLine: endLine + 1,
-		endColumn: endCharacter + 1,
 	}
 }
 
@@ -486,25 +735,73 @@ function compareLocations(left: CodeIntelligenceLocation, right: CodeIntelligenc
 	return 0
 }
 
-function extractHoverText(raw: unknown[]): { text: string; hadContent: boolean } {
+/**
+ * ACT-CLINEMM-ALS-04-C1 (F03) — BOUNDED hover extraction.
+ *
+ * Everything is capped BEFORE any join, regex or full serialization: the raw
+ * hover array, the nested item array, per-item characters and the total
+ * retained characters. Nothing renders or executes raw provider objects,
+ * commands, HTML or links.
+ */
+function extractHoverText(raw: unknown[]): {
+	text: string
+	hadContent: boolean
+	truncated: boolean
+	scanned: number
+} {
 	const parts: string[] = []
-	for (const hover of raw) {
+	let retainedChars = 0
+	let truncated = false
+	let scanned = 0
+	const hoverLimit = Math.min(raw.length, CODE_INTELLIGENCE_MAX_RAW_SCAN)
+	for (let hoverIndex = 0; hoverIndex < hoverLimit; hoverIndex++) {
+		scanned++
+		if (retainedChars >= CODE_INTELLIGENCE_MAX_HOVER_CHARS) {
+			truncated = true
+			break
+		}
+		const hover = raw[hoverIndex]
 		if (hover === null || typeof hover !== "object") continue
-		const contents = (hover as Record<string, unknown>).contents
-		if (contents === undefined) continue
-		const items = Array.isArray(contents) ? contents : [contents]
-		for (const item of items) {
-			if (typeof item === "string") {
-				parts.push(item)
+		let contents: unknown
+		let items: unknown[]
+		try {
+			contents = (hover as Record<string, unknown>).contents
+			if (contents === undefined) continue
+			items = Array.isArray(contents) ? contents : [contents]
+		} catch {
+			continue
+		}
+		const itemLimit = Math.min(items.length, CODE_INTELLIGENCE_MAX_HOVER_ITEMS)
+		if (items.length > itemLimit) truncated = true
+		for (let itemIndex = 0; itemIndex < itemLimit; itemIndex++) {
+			if (retainedChars >= CODE_INTELLIGENCE_MAX_HOVER_CHARS) {
+				truncated = true
+				break
+			}
+			let candidate: string | undefined
+			try {
+				const item = items[itemIndex]
+				if (typeof item === "string") {
+					candidate = item
+				} else if (item !== null && typeof item === "object") {
+					const value = (item as Record<string, unknown>).value
+					if (typeof value === "string") candidate = value
+				}
+			} catch {
 				continue
 			}
-			if (item !== null && typeof item === "object") {
-				const value = (item as Record<string, unknown>).value
-				if (typeof value === "string") parts.push(value)
+			if (candidate === undefined || candidate.length === 0) continue
+			const remaining = CODE_INTELLIGENCE_MAX_HOVER_CHARS - retainedChars
+			if (candidate.length > remaining) {
+				candidate = candidate.slice(0, remaining)
+				truncated = true
 			}
+			parts.push(candidate)
+			retainedChars += candidate.length + 1
 		}
 	}
-	return { text: parts.join("\n").trim(), hadContent: parts.length > 0 }
+	if (raw.length > hoverLimit) truncated = true
+	return { text: parts.join("\n").trim(), hadContent: parts.length > 0, truncated, scanned }
 }
 
 /**
@@ -537,12 +834,14 @@ function finalizeHoverResult(raw: unknown, documentVersion: number): CodeIntelli
 	if (!extracted.hadContent) {
 		return { status: "no_results_or_provider_unavailable", operation: "hover", documentVersion }
 	}
+	// `extracted.text` is ALREADY bounded (per-item and total) before any
+	// regex/transform runs, so sanitization operates on bounded input only.
 	const sanitized = sanitizeHoverText(extracted.text)
 	if (sanitized.length === 0) {
 		return { status: "no_results_or_provider_unavailable", operation: "hover", documentVersion }
 	}
 	let hoverText = sanitized
-	let hoverTruncated = false
+	let hoverTruncated = extracted.truncated
 	if (hoverText.length > CODE_INTELLIGENCE_MAX_HOVER_CHARS) {
 		hoverText = hoverText.slice(0, CODE_INTELLIGENCE_MAX_HOVER_CHARS)
 		hoverTruncated = true
@@ -589,7 +888,3 @@ function fitResultToBudget(result: CodeIntelligenceResult, maxBytes: number): Co
 	}
 	return result
 }
-
-
-
-

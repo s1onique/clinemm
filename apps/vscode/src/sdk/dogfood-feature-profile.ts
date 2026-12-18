@@ -926,20 +926,34 @@ export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 		//
 		// REACHABILITY, not authority: when enabled the host registers the ONE
 		// read-only `code_intelligence` tool over the editor's EXISTING language
-		// providers. The capability keeps its own qualified operating mode —
-		// task-authorized workspace root, editor trust, realpath containment,
-		// bounded results, 5 s deadline and one in-flight lane — and grants no
-		// authority to mutate anything. STABLE DEFAULT OFF conserves the public
-		// install; DOGFOOD DEFAULT ON makes it reachable with no environment
-		// variable of its own; an explicit operator override wins either way.
-		label: "Read-only semantic code intelligence tool (behaviour-changing, qualified)",
-		classification: "DOGFOOD_DEFAULT_ON_QUALIFIED",
+		// providers.
+		//
+		// ACT-CLINEMM-ALS-04-C1 (W0 immediate precaution): the parent ACT closed
+		// D2 PARTIAL — the actual built-in language provider (S08) was never
+		// established — and the review identified read-authority (F01) and
+		// publication-continuity (F02) P0 qualification gaps. A capability whose
+		// data-admission and publication boundaries are NOT yet qualified is NOT
+		// a `DOGFOOD_DEFAULT_ON_QUALIFIED` capability: relabelling it as
+		// qualified would claim exactly the qualification that is missing. The
+		// truthful incumbent classification for a delivered-but-unqualified,
+		// authority-bearing read capability is `EXPLICIT_OPT_IN`: never
+		// activated by a profile default, reachable only through an explicit
+		// operator override (a controlled qualification fixture).
+		//
+		// STABLE DEFAULT OFF and DOGFOOD DEFAULT OFF therefore conserve BOTH
+		// profiles: neither advertises the tool by default. The existing
+		// operator override `CLINEMM_CODE_INTELLIGENCE` still works in either
+		// direction (`=1` for a controlled fixture, `=0` to disable).
+		label: "Read-only semantic code intelligence tool (behaviour-changing, unqualified)",
+		classification: "EXPLICIT_OPT_IN",
 		behaviour: "CHANGES",
-		authorityImpact: "NONE",
+		authorityImpact: "SECURITY_OR_AUTHORITY",
 		overrideEnvVar: "CLINEMM_CODE_INTELLIGENCE",
 		stableDefault: false,
-		dogfoodDefault: true,
+		dogfoodDefault: false,
 		dogfoodOnly: false,
+		justification:
+			"ACT-CLINEMM-ALS-04-C1 W0. NOT ENABLED BY ANY PROFILE DEFAULT. Parent ACT-CLINEMM-ALS-04 closed D2 SEMANTIC_CODE_INTELLIGENCE_MVP_PARTIAL: the actual built-in language provider (S08) was never established, and the C1 review identified P0 read-authority (F01: incumbent read/ignore/deny authorization for the source and every disclosed target) and publication-continuity (F02: cancellation/authority change during async source resolution and result normalization) gaps. Making this capability reachable in dogfood would assert a qualification that does not exist, so it stays EXPLICIT_OPT_IN until C1 closes those gates and a separately authorized actual-provider qualification (S08) establishes the built-in provider witness. The operator's explicit `CLINEMM_CODE_INTELLIGENCE=1` override remains the ONLY activation channel and is intended for a controlled qualification fixture; it grants no new authority — the tool still answers only for an explicitly authorized workspace, under the incumbent read policy.",
 	},
 ] as const
 

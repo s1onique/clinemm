@@ -11,7 +11,12 @@
  */
 
 import * as path from "node:path"
-import type { CodeIntelligenceDocumentSnapshot, CodeIntelligenceHost } from "./code-intelligence-tool"
+import type {
+	CodeIntelligenceDocumentSnapshot,
+	CodeIntelligenceHost,
+	CodeIntelligenceLane,
+	CodeIntelligenceReadDecision,
+} from "./code-intelligence-tool"
 import { classifyEditTarget } from "./editor-path-authority"
 
 /** Minimal structural shape of the `vscode` surface this adapter consumes. */
@@ -50,8 +55,61 @@ export interface VscodeCodeIntelligenceHostOptions {
 	workspaceRoot?: string
 	/** Incumbent editor workspace-trust read; only `true` is trusted. */
 	resolveWorkspaceTrust?: () => boolean | undefined
+	/**
+	 * ACT-CLINEMM-ALS-04-C1 (F01) — the INCUMBENT read-authority predicate.
+	 *
+	 * It MUST come from the host's existing read policy (for the VS Code host,
+	 * the incumbent `.clineignore` controller's `validateAccess`). It answers
+	 * ONLY "does the incumbent read/ignore/deny policy admit this ABSOLUTE
+	 * path"; workspace containment is established here by
+	 * `classifyEditTarget`. When no predicate is supplied the decision is
+	 * `unavailable` — containment alone is NOT data authorization — so the
+	 * safe defaults refuse rather than assume.
+	 */
+	resolveReadAuthority?: (absolutePath: string) => boolean | "unavailable" | undefined
 	/** Test seam: substitute the `vscode` module. */
 	loadVscodeModule?: () => VscodeCodeIntelligenceModule
+	/** Test seam: substitute the host-scoped admission lane. */
+	lane?: CodeIntelligenceLane
+}
+
+/**
+ * ACT-CLINEMM-ALS-04-C1 (F04) — ONE host-scoped admission lane per editor host
+ * process. Every `code_intelligence` tool instance created in this host shares
+ * it, so two sessions cannot both have an unsettled semantic request in
+ * flight. It is one slot held until actual settlement — not a queue.
+ */
+const HOST_LANE_STATE = { busy: false }
+export const CODE_INTELLIGENCE_HOST_LANE: CodeIntelligenceLane = {
+	tryAcquire: () => {
+		if (HOST_LANE_STATE.busy) return false
+		HOST_LANE_STATE.busy = true
+		return true
+	},
+	release: () => {
+		HOST_LANE_STATE.busy = false
+	},
+}
+
+/**
+ * ACT-CLINEMM-ALS-04-C1 (F02) — LIFECYCLE identity of an open editor document.
+ *
+ * The editor does not expose an open-instance identifier, so the adapter
+ * assigns one per document OBJECT it observes. A closed-and-reopened (or
+ * replaced) document is a different object and therefore a different
+ * identity, even when its version counter is identical. This is a
+ * within-process lifecycle token, not a persistence identity.
+ */
+const DOCUMENT_LIFECYCLE_IDS = new WeakMap<object, string>()
+let nextDocumentLifecycleId = 0
+
+function documentLifecycleId(document: object): string {
+	const existing = DOCUMENT_LIFECYCLE_IDS.get(document)
+	if (existing !== undefined) return existing
+	nextDocumentLifecycleId += 1
+	const minted = `doc-${nextDocumentLifecycleId}`
+	DOCUMENT_LIFECYCLE_IDS.set(document, minted)
+	return minted
 }
 
 function defaultLoadVscodeModule(): VscodeCodeIntelligenceModule {
@@ -85,12 +143,31 @@ export function createVscodeCodeIntelligenceHost(options: VscodeCodeIntelligence
 			if (workspaceRoot === undefined) return "unavailable"
 			return await classifyEditTarget(absolutePath, workspaceRoot)
 		},
+		// ACT-CLINEMM-ALS-04-C1 (F01): compose containment WITH the incumbent
+		// read/ignore/deny policy. No policy -> `unavailable` (fail closed).
+		authorizeReadPath: async (absolutePath: string): Promise<CodeIntelligenceReadDecision> => {
+			if (workspaceRoot === undefined) return "unavailable"
+			const containment = await classifyEditTarget(absolutePath, workspaceRoot)
+			if (containment === "outside") return "denied"
+			if (containment !== "inside") return "unavailable"
+			const predicate = options.resolveReadAuthority
+			if (typeof predicate !== "function") return "unavailable"
+			try {
+				const verdict = predicate(absolutePath)
+				if (verdict === true) return "allowed"
+				if (verdict === false) return "denied"
+				return "unavailable"
+			} catch {
+				return "unavailable"
+			}
+		},
+		lane: options.lane ?? CODE_INTELLIGENCE_HOST_LANE,
 		resolveSourceDocument: async (absolutePath: string) => {
 			try {
 				const vscode = loadModule()
 				const uri = vscode.Uri.file(absolutePath)
 				let document = (vscode.workspace.textDocuments ?? []).find(
-					(candidate) => candidate.uri.fsPath === absolutePath,
+					(candidate) => candidate.uri.fsPath === absolutePath && (candidate.uri.scheme ?? "file") === "file",
 				)
 				if (document === undefined) {
 					document = await vscode.workspace.openTextDocument(uri)
@@ -98,6 +175,7 @@ export function createVscodeCodeIntelligenceHost(options: VscodeCodeIntelligence
 				if (document === undefined) return undefined
 				const openDocument = document
 				const snapshot: CodeIntelligenceDocumentSnapshot = {
+					documentId: documentLifecycleId(openDocument),
 					version: openDocument.version,
 					isDirty: openDocument.isDirty,
 					lineCount: openDocument.lineCount,

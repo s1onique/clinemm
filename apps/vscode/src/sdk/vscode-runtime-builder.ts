@@ -4,10 +4,10 @@ import type { VscodeTerminalManager } from "@/hosts/vscode/terminal/VscodeTermin
 import type { McpHub } from "@/services/mcp/McpHub"
 import { resolveMcpServerTimeoutMs } from "@/services/mcp/timeout"
 import { Logger } from "@/shared/services/Logger"
+import { createCodeIntelligenceTool } from "./code-intelligence-tool"
+import { createVscodeCodeIntelligenceHost, type VscodeCodeIntelligenceModule } from "./code-intelligence-vscode-host"
 import type { CommandJobState } from "./command-job-manager"
 import { CommandJobManager, DEFAULT_EXECUTION_DEADLINE_MS, DEFAULT_WAIT_BUDGET_MS } from "./command-job-manager"
-import { createCodeIntelligenceTool } from "./code-intelligence-tool"
-import { createVscodeCodeIntelligenceHost } from "./code-intelligence-vscode-host"
 import { createCancelCommandTool, createCommandStatusTool } from "./command-status-tool"
 import { resolveCodeIntelligenceEnabled } from "./dogfood-feature-activation"
 import type { SdkForegroundCommandCoordinator } from "./sdk-foreground-command-coordinator"
@@ -117,6 +117,24 @@ export interface VscodeExtraToolsOptions {
 	 * read-only `code_intelligence` tool.
 	 */
 	resolveWorkspaceTrust?: () => boolean | undefined
+	/**
+	 * ACT-CLINEMM-ALS-04-C1 (F01): the INCUMBENT read-authority predicate for
+	 * the `code_intelligence` source and every disclosed target. It must come
+	 * from the host's existing read policy (the incumbent `.clineignore`
+	 * controller's `validateAccess`). When the host cannot supply it the
+	 * adapter answers `unavailable` and the tool refuses — containment alone is
+	 * not data authorization, and there is no implicit fallback.
+	 */
+	codeIntelligenceReadAuthority?: (absolutePath: string) => boolean | "unavailable" | undefined
+	/**
+	 * ACT-CLINEMM-ALS-04-C1 (F06): the narrow EDITOR TRANSPORT injection seam.
+	 *
+	 * It substitutes ONLY the `vscode` module the adapter reads (URI/Position
+	 * construction, document lifecycle and `commands.executeCommand`). No
+	 * policy, task grant, read authority or workspace trust flows through it:
+	 * those are separate, independently supplied authorities.
+	 */
+	codeIntelligenceEditorModule?: VscodeCodeIntelligenceModule
 	/**
 	 * Lazy factory for the VscodeTerminalManager.
 	 * When provided, the custom `run_commands` tool replaces the SDK's
@@ -431,17 +449,20 @@ export async function createVscodeExtraTools(mcpHub: McpHub, options?: VscodeExt
 	}
 
 	// ACT-CLINEMM-ALS-04 — the ONE read-only semantic code-intelligence tool.
-	// Registered ONLY when the dogfood feature profile resolves it ON, so the
-	// disabled / stable path is byte-for-byte the incumbent tool set. The
-	// task-authorized workspace root (session `cwd`) and the host-established
-	// editor trust are injected; when either is absent the tool answers
-	// truthfully (`unavailable` / `unauthorized`) rather than guessing.
+	// ACT-CLINEMM-ALS-04-C1 (W0): the feature is `EXPLICIT_OPT_IN`, so BOTH
+	// profiles default OFF and the tool is registered only for an explicit
+	// operator override (a controlled qualification fixture). The builder
+	// injects the task-authorized workspace root, the editor trust read and
+	// the INCUMBENT read authority; an absent authority fails closed.
+	const editorModule = options?.codeIntelligenceEditorModule
 	if (resolveCodeIntelligenceEnabled()) {
 		tools.push(
 			createCodeIntelligenceTool({
 				host: createVscodeCodeIntelligenceHost({
 					workspaceRoot: options?.cwd,
 					resolveWorkspaceTrust: options?.resolveWorkspaceTrust,
+					resolveReadAuthority: options?.codeIntelligenceReadAuthority,
+					loadVscodeModule: editorModule === undefined ? undefined : () => editorModule,
 				}),
 			}),
 		)
