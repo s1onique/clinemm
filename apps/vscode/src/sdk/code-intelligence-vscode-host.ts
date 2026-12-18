@@ -10,6 +10,7 @@
  * (`classifyEditTarget`: realpath canonicalization + workspace containment).
  */
 
+import * as fs from "node:fs"
 import * as path from "node:path"
 import type {
 	CodeIntelligenceDocumentSnapshot,
@@ -67,6 +68,14 @@ export interface VscodeCodeIntelligenceHostOptions {
 	 * safe defaults refuse rather than assume.
 	 */
 	resolveReadAuthority?: (absolutePath: string) => boolean | "unavailable" | undefined
+	/**
+	 * ACT-CLINEMM-ALS-04-C3 (F13) — the CURRENT authority identity/revision of
+	 * the live session authority this adapter is bound to (`0` when it is not
+	 * live). The tool captures it at request entry and compares it again at the
+	 * coherent publication boundary: a change means the authority generation
+	 * changed and the request is refused.
+	 */
+	resolveAuthorityRevision?: () => number | string | undefined
 	/** Test seam: substitute the `vscode` module. */
 	loadVscodeModule?: () => VscodeCodeIntelligenceModule
 	/** Test seam: substitute the host-scoped admission lane. */
@@ -143,9 +152,66 @@ function toSnapshot(openDocument: VscodeCodeIntelligenceTextDocument): CodeIntel
 	}
 }
 
+function canonicalize(absolutePath: string): string | undefined {
+	try {
+		return fs.realpathSync(path.normalize(absolutePath))
+	} catch {
+		return undefined
+	}
+}
+
+/**
+ * ACT-CLINEMM-ALS-04-C3 (F13) — SYNCHRONOUS containment of an absolute path in
+ * the canonical workspace root. No awaits: used by the coherent final read
+ * decision. Fail closed (`unavailable`) on any non-absolute input, unresolvable
+ * root or unresolvable path.
+ */
+function syncContainment(absolutePath: string, workspaceRoot: string): "inside" | "outside" | "unavailable" {
+	if (typeof absolutePath !== "string" || absolutePath.length === 0) return "unavailable"
+	if (!path.isAbsolute(absolutePath)) return "unavailable"
+	let canonicalRoot: string
+	try {
+		canonicalRoot = fs.realpathSync(workspaceRoot)
+	} catch {
+		return "unavailable"
+	}
+	const canonical = canonicalize(absolutePath)
+	if (canonical === undefined) return "unavailable"
+	if (canonical === canonicalRoot) return "inside"
+	if (canonical.startsWith(canonicalRoot + path.sep)) return "inside"
+	return "outside"
+}
+
 export function createVscodeCodeIntelligenceHost(options: VscodeCodeIntelligenceHostOptions): CodeIntelligenceHost {
 	const workspaceRoot = resolveAuthorizedWorkspaceRoot(options.workspaceRoot)
 	const loadModule = options.loadVscodeModule ?? defaultLoadVscodeModule
+
+	/**
+	 * ACT-CLINEMM-ALS-04-C3 (F13) — the incumbent read/ignore/deny policy
+	 * verdict for an absolute path, evaluated on BOTH the requested (lexical)
+	 * path AND its canonical target. A permitted alias whose canonical target
+	 * the incumbent policy denies is DENIED (never discloses a denied/out-of-root
+	 * canonical target). No policy -> `unavailable`.
+	 */
+	const evaluatePolicy = (absolutePath: string): CodeIntelligenceReadDecision => {
+		const predicate = options.resolveReadAuthority
+		if (typeof predicate !== "function") return "unavailable"
+		try {
+			const lexical = predicate(absolutePath)
+			if (lexical === "unavailable" || lexical === undefined) return "unavailable"
+			if (lexical === false) return "denied"
+			const canonical = canonicalize(absolutePath)
+			if (canonical === undefined) return "unavailable"
+			if (canonical === absolutePath) return "allowed"
+			const canonicalVerdict = predicate(canonical)
+			if (canonicalVerdict === "unavailable" || canonicalVerdict === undefined) return "unavailable"
+			if (canonicalVerdict === false) return "denied"
+			return "allowed"
+		} catch {
+			return "unavailable"
+		}
+	}
+
 	return {
 		resolveWorkspaceRoot: () => workspaceRoot,
 		isWorkspaceTrusted: () => {
@@ -156,6 +222,7 @@ export function createVscodeCodeIntelligenceHost(options: VscodeCodeIntelligence
 				return false
 			}
 		},
+		resolveAuthorityRevision: () => options.resolveAuthorityRevision?.(),
 		classifyPath: async (absolutePath: string) => {
 			if (workspaceRoot === undefined) return "unavailable"
 			return await classifyEditTarget(absolutePath, workspaceRoot)
@@ -167,16 +234,17 @@ export function createVscodeCodeIntelligenceHost(options: VscodeCodeIntelligence
 			const containment = await classifyEditTarget(absolutePath, workspaceRoot)
 			if (containment === "outside") return "denied"
 			if (containment !== "inside") return "unavailable"
-			const predicate = options.resolveReadAuthority
-			if (typeof predicate !== "function") return "unavailable"
-			try {
-				const verdict = predicate(absolutePath)
-				if (verdict === true) return "allowed"
-				if (verdict === false) return "denied"
-				return "unavailable"
-			} catch {
-				return "unavailable"
-			}
+			return evaluatePolicy(absolutePath)
+		},
+		// ACT-CLINEMM-ALS-04-C3 (F13): SYNCHRONOUS current-state read decision
+		// for a path whose containment the SAME request established. No awaits;
+		// reflects the live incumbent policy and bound-authority liveness.
+		peekReadDecision: (absolutePath: string): CodeIntelligenceReadDecision => {
+			if (workspaceRoot === undefined) return "unavailable"
+			const containment = syncContainment(absolutePath, workspaceRoot)
+			if (containment === "outside") return "denied"
+			if (containment !== "inside") return "unavailable"
+			return evaluatePolicy(absolutePath)
 		},
 		lane: options.lane ?? CODE_INTELLIGENCE_HOST_LANE,
 		resolveSourceDocument: async (absolutePath: string) => {

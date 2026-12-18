@@ -240,7 +240,7 @@ describe("S03 — input authority", () => {
 
 	it("reports unavailable when no task-authorized workspace root is available", async () => {
 		const host = createFakeHost({ workspaceRoot: undefined, trusted: true, snapshot: snapshotFromLines(["a"]) })
-		const result = await run(host.host, { operation: "hover", path: "a.ts", line: 1, column: 1 })
+		const result = await run(host.host, { operation: "definition", path: "a.ts", line: 1, column: 1 })
 		expect(result.status).toBe("unavailable")
 		expect(result.reason).toBe("no_authorized_workspace")
 		expect(host.calls).toHaveLength(0)
@@ -323,7 +323,7 @@ describe("S04 — definition / references normalization", () => {
 	})
 })
 
-describe("S05 — hover serialization", () => {
+describe("S05 — hover safely refused (no provider dispatch, no payload)", () => {
 	function hoverHost(dispatch: (call: DispatchCall) => unknown): FakeHostHandle {
 		return createFakeHost({
 			workspaceRoot: ROOT,
@@ -333,7 +333,7 @@ describe("S05 — hover serialization", () => {
 		})
 	}
 
-	it("serializes bounded plain text from string, MarkdownString and MarkedString contents", async () => {
+	it("refuses hover with a typed unavailable result and dispatches no provider", async () => {
 		const host = hoverHost(() => [
 			{
 				contents: [
@@ -344,51 +344,44 @@ describe("S05 — hover serialization", () => {
 			},
 		])
 		const result = await run(host.host, { operation: "hover", path: "src/target.ts", line: 1, column: 7 })
-		expect(result.status).toBe("ok")
-		expect(result.hoverText).toContain("const value: number")
-		expect(result.hoverText).toContain("plain string")
-		expect(result.hoverText).toContain("type T = string")
-		expect(result.note).toContain("UNTRUSTED_PROVIDER_TEXT")
+		expect(result.status).toBe("unavailable")
+		expect(result.reason).toBe("hover_not_authorized")
+		expect(result.hoverText).toBeUndefined()
+		expect(JSON.stringify(result)).not.toContain("const value: number")
+		expect(host.calls).toHaveLength(0)
 	})
 
-	it("strips command URIs, markdown links and HTML, and preserves TypeScript generics", async () => {
-		const host = hoverHost(() => [
+	it("refuses hover before reading a hostile/oversized provider payload (zero dispatch, no accessor reads)", async () => {
+		let valueReads = 0
+		const hostile = hoverHost(() => [
 			{
 				contents: [
 					{
-						value: 'Array<string> <script>alert(1)</script> [click](command:evil.doThing) [docs](https://x.test) <a href="y">l</a>',
+						get value(): string {
+							valueReads++
+							return "Array<string> <script>alert(1)</script>"
+						},
 					},
 				],
 			},
+			{ contents: [{ value: "x".repeat(5_000) }] },
 		])
-		const result = await run(host.host, { operation: "hover", path: "src/target.ts", line: 1, column: 1 })
-		expect(result.status).toBe("ok")
-		expect(result.hoverText).toContain("Array<string>")
-		expect(result.hoverText).not.toContain("command:")
-		expect(result.hoverText).not.toContain("<script>")
-		expect(result.hoverText).not.toContain("<a ")
-		expect(result.hoverText).toContain("click")
-		expect(result.hoverText).toContain("docs")
-		// Raw provider objects are never emitted.
-		expect(JSON.stringify(result)).not.toContain("isTrusted")
+		const result = await run(hostile.host, { operation: "hover", path: "src/target.ts", line: 1, column: 1 })
+		expect(result.status).toBe("unavailable")
+		expect(result.reason).toBe("hover_not_authorized")
+		expect(result.hoverText).toBeUndefined()
+		expect(result.hoverTruncated).toBeUndefined()
+		expect(valueReads).toBe(0)
+		expect(hostile.calls).toHaveLength(0)
 	})
 
-	it("bounds long hover text and reports truncation", async () => {
-		const host = hoverHost(() => [{ contents: [{ value: "x".repeat(5_000) }] }])
-		const result = await run(host.host, { operation: "hover", path: "src/target.ts", line: 1, column: 1 })
-		expect(result.status).toBe("ok")
-		expect(result.hoverTruncated).toBe(true)
-		expect(result.hoverText?.length).toBe(2_048)
-	})
-
-	it("is truthful when hover yields no usable content", async () => {
-		const empty = hoverHost(() => [{ contents: [] }])
-		const emptyResult = await run(empty.host, { operation: "hover", path: "src/target.ts", line: 1, column: 1 })
-		expect(emptyResult.status).toBe("no_results_or_provider_unavailable")
-
-		const missing = hoverHost(() => undefined)
-		const missingResult = await run(missing.host, { operation: "hover", path: "src/target.ts", line: 1, column: 1 })
-		expect(missingResult.status).toBe("no_results_or_provider_unavailable")
+	it("refuses hover even on a denied source without leaking the denial reason (no hidden route)", async () => {
+		const host = hoverHost(() => [{ contents: [{ value: "secret prose" }] }])
+		const result = await run(host.host, { operation: "hover", path: "denied.ts", line: 1, column: 1 })
+		expect(result.status).toBe("unavailable")
+		expect(result.reason).toBe("hover_not_authorized")
+		expect(result.hoverText).toBeUndefined()
+		expect(host.calls).toHaveLength(0)
 	})
 })
 
@@ -402,11 +395,11 @@ describe("S06 — coordinate conversion and freshness", () => {
 			dispatch: () => [],
 		})
 		expect("const e = '😀'".length).toBe(14)
-		const lastColumn = await run(host.host, { operation: "hover", path: "a.ts", line: 1, column: 15 })
+		const lastColumn = await run(host.host, { operation: "definition", path: "a.ts", line: 1, column: 15 })
 		expect(lastColumn.status).toBe("no_results_or_provider_unavailable")
 		expect(host.calls[0]).toMatchObject({ line: 0, character: 14 })
 
-		const overColumn = await run(host.host, { operation: "hover", path: "a.ts", line: 1, column: 16 })
+		const overColumn = await run(host.host, { operation: "definition", path: "a.ts", line: 1, column: 16 })
 		expect(overColumn.status).toBe("invalid_input")
 		expect(overColumn.reason).toBe("column_out_of_range")
 		expect(host.calls).toHaveLength(1)

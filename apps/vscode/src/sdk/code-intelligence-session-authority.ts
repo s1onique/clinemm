@@ -24,6 +24,15 @@ import { ClineIgnoreController } from "@/core/ignore/ClineIgnoreController"
 
 export type SessionReadAuthorityVerdict = boolean | "unavailable"
 
+/**
+ * ACT-CLINEMM-ALS-04-C3 (F13) — monotonically increasing identity of a live
+ * session authority instance. Each `initialize()`-qualified authority gets a
+ * distinct identity so an in-flight request can detect that the authority it
+ * captured was replaced (the old authority is disposed on replacement, so it
+ * also answers `unavailable`; the identity is the explicit generation token).
+ */
+let nextAuthorityIdentity = 0
+
 export interface SessionCodeIntelligenceReadAuthority {
 	/**
 	 * Late resolver supplied to the semantic adapter. Never throws; any error or
@@ -32,6 +41,14 @@ export interface SessionCodeIntelligenceReadAuthority {
 	resolveReadAuthority(absolutePath: string): SessionReadAuthorityVerdict
 	/** True only after `initialize()` succeeded and before `dispose()`. */
 	isReady(): boolean
+	/** ACT-CLINEMM-ALS-04-C3 (F13): live generation token (stable per instance). */
+	readonly identity: number
+	/**
+	 * ACT-CLINEMM-ALS-04-C3 (F13): synchronous liveness of the bound authority.
+	 * `false` after `dispose()`, before a successful `initialize()` or when the
+	 * incumbent controller is absent. Never a permissive fallback.
+	 */
+	isLive(): boolean
 	/** Initialize the incumbent `.clineignore` controller for the bound cwd. */
 	initialize(): Promise<void>
 	/** Revoke + release the controller (session replaced / host disposed). */
@@ -50,12 +67,17 @@ export function createSessionCodeIntelligenceReadAuthority(
 	cwd: string | undefined,
 ): SessionCodeIntelligenceReadAuthority {
 	const boundCwd = resolveBoundCwd(cwd)
+	const identity = ++nextAuthorityIdentity
 	let controller: ClineIgnoreController | undefined
 	let initialized = false
 	let disposed = false
 
+	const isLive = () => initialized && !disposed && controller !== undefined
+
 	return {
-		isReady: () => initialized && !disposed && controller !== undefined,
+		identity,
+		isLive,
+		isReady: () => isLive(),
 		resolveReadAuthority: (absolutePath: string): SessionReadAuthorityVerdict => {
 			if (disposed || !initialized) return "unavailable"
 			if (boundCwd === undefined || controller === undefined) return "unavailable"

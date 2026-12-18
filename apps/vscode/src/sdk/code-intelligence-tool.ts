@@ -177,6 +177,21 @@ export interface CodeIntelligenceHost {
 	 * `resolveSourceDocument` revalidation immediately before publication.
 	 */
 	peekSourceDocument?(absolutePath: string): CodeIntelligenceDocumentSnapshot | undefined
+	/**
+	 * ACT-CLINEMM-ALS-04-C3 (F13) — SYNCHRONOUS current-state read decision for
+	 * one absolute path whose containment the SAME request established. It must
+	 * NOT await: production composes current containment (canonical) with the
+	 * incumbent read policy and bound-authority liveness, so it reflects the
+	 * CURRENT state observed at the coherent boundary. Absent capability keeps
+	 * the conservative awaited revalidation (a host without one never weakens).
+	 */
+	peekReadDecision?(absolutePath: string): CodeIntelligenceReadDecision
+	/**
+	 * ACT-CLINEMM-ALS-04-C3 (F13) — the CURRENT authority identity/revision.
+	 * Captured at request entry and compared at the coherent boundary; a change
+	 * means the authority generation changed and the request is refused.
+	 */
+	resolveAuthorityRevision?(): number | string | undefined
 	dispatchProviderCommand(command: string, absolutePath: string, line: number, character: number): Promise<unknown>
 	/** Host-scoped admission lane shared across tool instances/sessions. */
 	lane?: CodeIntelligenceLane
@@ -191,7 +206,8 @@ export interface CodeIntelligenceToolOptions {
 
 export const CODE_INTELLIGENCE_TOOL_DESCRIPTION =
 	"Resolve code relationships through the editor's language providers. Read-only: it never edits, opens or runs anything. " +
-	'Operations: "definition" (declaration/definition locations), "references" (semantic reference locations), "hover" (bounded plain-text type/signature/documentation). ' +
+	'Operations: "definition" (declaration/definition locations), "references" (semantic reference locations). ' +
+	'The "hover" operation is intentionally unavailable (opaque provider prose cannot be proven to disclose only authorized provenance) and is refused without dispatching a provider. ' +
 	"Arguments: operation, path (workspace-relative file path), line (1-based), column (1-based UTF-16 code-unit column). " +
 	"Limits: trusted local workspace files only; at most 50 locations; provider deadline 5 s; 8 KiB result cap. " +
 	"Provider results may be unavailable or incomplete — use ordinary code search and file reads for text matches, full coverage, or whenever a provider result is empty."
@@ -305,6 +321,15 @@ async function runCodeIntelligenceRequest(
 	const request = parsed.data
 	const operation = request.operation
 
+	// ACT-CLINEMM-ALS-04-C3 (F16): hover is deliberately disabled. Opaque
+	// provider prose can disclose information derived from ignored/denied
+	// dependencies whose provenance this tool cannot authorize. Refuse with a
+	// typed unavailable result BEFORE any authority/document/provider work:
+	// zero dispatch, no document open, no payload. No hidden raw hover route.
+	if (operation === "hover") {
+		return { status: "unavailable", operation, reason: "hover_not_authorized" }
+	}
+
 	if (context.signal?.aborted) {
 		return { status: "cancelled", operation, reason: "task_cancelled" }
 	}
@@ -346,6 +371,11 @@ async function runCodeIntelligenceRequest(
 	})
 	const isExpired = () => expired
 
+	// ACT-CLINEMM-ALS-04-C3 (F13): capture the coherent authority identity at
+	// ENTRY (synchronous, before any awaited work). It is compared again at the
+	// coherent final boundary: a change means the authority generation changed.
+	const authorityRevisionAtEntry = host.resolveAuthorityRevision?.()
+
 	// The admitted work: admission + dispatch + normalization + every
 	// revalidation. The lane is released ONLY when this promise settles.
 	const settledWork = runAdmittedLifecycle({
@@ -357,6 +387,7 @@ async function runCodeIntelligenceRequest(
 		host,
 		limits,
 		isExpired,
+		authorityRevisionAtEntry,
 	}).then(
 		(value) => ({ kind: "value" as const, value }),
 		() => ({ kind: "error" as const }),
@@ -377,7 +408,34 @@ async function runCodeIntelligenceRequest(
 	if (outcome.kind === "error") {
 		return { status: "provider_error", operation, reason: "tool_internal_error" }
 	}
-	return outcome.value
+	// ACT-CLINEMM-ALS-04-C3 (F13): the ACTUAL owned handoff. No awaits run
+	// after this synchronous coherent gate, so it observes the state at the
+	// moment the model-visible value is produced (the awaited lifecycle/race
+	// continuations above can no longer invalidate it).
+	return applyCoherentPublicationGate(outcome.value, {
+		context,
+		host,
+		isExpired,
+		authorityRevisionAtEntry,
+		limits,
+	})
+}
+
+interface PublicationGate {
+	readonly operation: CodeIntelligenceOperation
+	readonly workspaceRoot: string
+	readonly sourceAbsolutePath: string
+	readonly snapshot: CodeIntelligenceDocumentSnapshot
+	readonly documentVersion: number
+}
+
+/**
+ * ACT-CLINEMM-ALS-04-C3 (F13) — the result of the admitted lifecycle plus the
+ * coherent publication gate inputs needed at the ACTUAL owned handoff.
+ */
+interface LifecycleValue {
+	readonly result: CodeIntelligenceResult
+	readonly gate?: PublicationGate
 }
 
 interface AdmissionLifecycleRequest {
@@ -389,6 +447,90 @@ interface AdmissionLifecycleRequest {
 	host: CodeIntelligenceHost
 	limits: CodeIntelligenceLimits
 	isExpired: () => boolean
+	authorityRevisionAtEntry: number | string | undefined
+}
+
+/**
+ * ACT-CLINEMM-ALS-04-C3 (F13) — fail-closed synchronous peek of the host's
+ * current-state read decision. A throwing / absent capability yields
+ * `undefined` (no synchronous filtering performed).
+ */
+function safePeekReadDecision(
+	host: CodeIntelligenceHost,
+	absolutePath: string,
+): CodeIntelligenceReadDecision | undefined {
+	if (typeof host.peekReadDecision !== "function") return undefined
+	try {
+		const decision = host.peekReadDecision(absolutePath)
+		if (decision === "allowed" || decision === "denied" || decision === "unavailable") return decision
+		return "unavailable"
+	} catch {
+		return "unavailable"
+	}
+}
+
+function skipReadDecisionToResult(
+	decision: CodeIntelligenceReadDecision,
+	operation: CodeIntelligenceOperation,
+	documentVersion: number,
+): CodeIntelligenceResult {
+	return {
+		status: decision === "denied" ? "unauthorized" : "unavailable",
+		operation,
+		reason: decision === "denied" ? "source_read_denied" : "read_authority_unavailable",
+		documentVersion,
+	}
+}
+
+/**
+ * ACT-CLINEMM-ALS-04-C3 (F13) — SYNCHRONOUS coherent source/target read
+ * validation performed in ONE pass with no awaits. Returns a refusal result
+ * when the SOURCE is no longer admitted, or a filtered result when a
+ * previously-accepted target is no longer admitted (a denied target is never
+ * disclosed; a result whose every target is now filtered is unavailable).
+ */
+function coherentSyncReadValidation(
+	host: CodeIntelligenceHost,
+	result: CodeIntelligenceResult,
+	gate: PublicationGate,
+): CodeIntelligenceResult {
+	const sourceDecision = safePeekReadDecision(host, gate.sourceAbsolutePath)
+	if (sourceDecision === undefined) return result
+	if (sourceDecision !== "allowed") {
+		return skipReadDecisionToResult(sourceDecision, gate.operation, gate.documentVersion)
+	}
+	if (result.locations === undefined || result.locations.length === 0) return result
+	const kept: CodeIntelligenceLocation[] = []
+	let newlyFiltered = 0
+	for (const location of result.locations) {
+		const absolutePath = path.resolve(gate.workspaceRoot, location.path)
+		const decision = safePeekReadDecision(host, absolutePath)
+		if (decision === "allowed") {
+			kept.push(location)
+		} else {
+			newlyFiltered++
+		}
+	}
+	if (newlyFiltered === 0) return result
+	const filteredOut = (result.filteredOutLocationCount ?? 0) + newlyFiltered
+	if (kept.length === 0) {
+		return {
+			status: "unavailable",
+			operation: gate.operation,
+			reason: "all_results_filtered_out",
+			documentVersion: gate.documentVersion,
+			locations: [],
+			locationCount: 0,
+			filteredOutLocationCount: filteredOut,
+			truncated: result.truncated,
+		}
+	}
+	return {
+		...result,
+		locations: kept,
+		locationCount: kept.length,
+		filteredOutLocationCount: filteredOut,
+	}
 }
 
 /**
@@ -399,8 +541,9 @@ interface AdmissionLifecycleRequest {
  * re-checks expiry and cancellation and refuses rather than opening a document
  * or dispatching a provider command.
  */
-async function runAdmittedLifecycle(req: AdmissionLifecycleRequest): Promise<CodeIntelligenceResult> {
-	const { operation, absolutePath, workspaceRoot, request, context, host, limits, isExpired } = req
+async function runAdmittedLifecycle(req: AdmissionLifecycleRequest): Promise<LifecycleValue> {
+	const { operation, absolutePath, workspaceRoot, request, context, host, limits, isExpired, authorityRevisionAtEntry } =
+		req
 
 	const stickyPreAdmission = (): CodeIntelligenceResult | undefined => {
 		if (context.signal?.aborted) return { status: "cancelled", operation, reason: "task_cancelled" }
@@ -414,45 +557,45 @@ async function runAdmittedLifecycle(req: AdmissionLifecycleRequest): Promise<Cod
 	// SOURCE PATH AUTHORITY: realpath containment (refuse before any provider call).
 	const classification = await host.classifyPath(absolutePath)
 	const stickyAfterClassify = stickyPreAdmission()
-	if (stickyAfterClassify !== undefined) return stickyAfterClassify
+	if (stickyAfterClassify !== undefined) return { result: stickyAfterClassify }
 	if (classification === "outside") {
-		return { status: "unauthorized", operation, reason: "path_outside_workspace" }
+		return { result: { status: "unauthorized", operation, reason: "path_outside_workspace" } }
 	}
 	if (classification !== "inside") {
-		return { status: "unavailable", operation, reason: "path_authority_unavailable" }
+		return { result: { status: "unavailable", operation, reason: "path_authority_unavailable" } }
 	}
 
 	// ACT-CLINEMM-ALS-04-C1 (F01): INCUMBENT READ AUTHORITY for the SOURCE,
 	// checked BEFORE any document access or provider dispatch.
 	const sourceRead = await authorizeRead(host, absolutePath)
 	const stickyAfterRead = stickyPreAdmission()
-	if (stickyAfterRead !== undefined) return stickyAfterRead
+	if (stickyAfterRead !== undefined) return { result: stickyAfterRead }
 	if (sourceRead === "denied") {
-		return { status: "unauthorized", operation, reason: "source_read_denied" }
+		return { result: { status: "unauthorized", operation, reason: "source_read_denied" } }
 	}
 	if (sourceRead !== "allowed") {
-		return { status: "unavailable", operation, reason: "read_authority_unavailable" }
+		return { result: { status: "unavailable", operation, reason: "read_authority_unavailable" } }
 	}
 
 	// SOURCE DOCUMENT IDENTITY + BOUNDS (no clamping; dirty buffers refused).
 	const snapshot = await host.resolveSourceDocument(absolutePath)
 	const stickyAfterSnapshot = stickyPreAdmission()
-	if (stickyAfterSnapshot !== undefined) return stickyAfterSnapshot
+	if (stickyAfterSnapshot !== undefined) return { result: stickyAfterSnapshot }
 	if (snapshot === undefined) {
-		return { status: "unavailable", operation, reason: "source_document_unavailable" }
+		return { result: { status: "unavailable", operation, reason: "source_document_unavailable" } }
 	}
 	if (snapshot.isDirty) {
-		return { status: "unavailable", operation, reason: "dirty_document_unsupported" }
+		return { result: { status: "unavailable", operation, reason: "dirty_document_unsupported" } }
 	}
 	const lineLength = snapshot.lineLength(request.line)
 	if (request.line < 1 || request.line > snapshot.lineCount || lineLength === undefined) {
-		return { status: "invalid_input", operation, reason: "line_out_of_range" }
+		return { result: { status: "invalid_input", operation, reason: "line_out_of_range" } }
 	}
 	if (request.column < 1 || request.column > lineLength + 1) {
-		return { status: "invalid_input", operation, reason: "column_out_of_range" }
+		return { result: { status: "invalid_input", operation, reason: "column_out_of_range" } }
 	}
 
-	return await runAdmittedRequest({
+	const result = await runAdmittedRequest({
 		operation,
 		absolutePath,
 		workspaceRoot,
@@ -462,7 +605,18 @@ async function runAdmittedLifecycle(req: AdmissionLifecycleRequest): Promise<Cod
 		host,
 		limits,
 		isExpired,
+		authorityRevisionAtEntry,
 	})
+	return {
+		result,
+		gate: {
+			operation,
+			workspaceRoot,
+			sourceAbsolutePath: absolutePath,
+			snapshot,
+			documentVersion: snapshot.version,
+		},
+	}
 }
 
 interface AdmittedRequest {
@@ -475,6 +629,118 @@ interface AdmittedRequest {
 	host: CodeIntelligenceHost
 	limits: CodeIntelligenceLimits
 	isExpired: () => boolean
+	authorityRevisionAtEntry: number | string | undefined
+}
+
+/**
+ * ACT-CLINEMM-ALS-04-C3 (F13/K02) — the SYNCHRONOUS pre-dispatch gate. It runs
+ * immediately before `dispatchProviderCommand` with NO awaits after it: the
+ * continuity state, the captured authority identity AND the live incumbent
+ * read decision for the SOURCE are all observed together, so a withdrawal
+ * staged during a pre-dispatch await can no longer reach dispatch.
+ */
+function syncDispatchGate(input: {
+	context: AgentToolContext
+	host: CodeIntelligenceHost
+	workspaceRoot: string
+	isExpired: () => boolean
+	authorityRevisionAtEntry: number | string | undefined
+	absolutePath: string
+}): { status: CodeIntelligenceStatus; reason: string } | undefined {
+	const { context, host, workspaceRoot, isExpired, authorityRevisionAtEntry, absolutePath } = input
+	const continuity = checkContinuity(context, host, workspaceRoot, isExpired)
+	if (continuity !== undefined) return continuity
+	if (typeof host.resolveAuthorityRevision === "function") {
+		const current = host.resolveAuthorityRevision()
+		if (current !== authorityRevisionAtEntry) return { status: "unauthorized", reason: "authority_changed" }
+	}
+	const decision = safePeekReadDecision(host, absolutePath)
+	if (decision !== undefined && decision !== "allowed") {
+		return {
+			status: decision === "denied" ? "unauthorized" : "unavailable",
+			reason: decision === "denied" ? "source_read_denied" : "read_authority_unavailable",
+		}
+	}
+	return undefined
+}
+
+/**
+ * ACT-CLINEMM-ALS-04-C3 (F13) — the ACTUAL owned publication gate, invoked
+ * synchronously at the tool's return boundary with no awaits after it. It
+ * re-observes continuity, the captured authority identity, the source
+ * document freshness and the CURRENT read decision for the source and every
+ * disclosed target in ONE synchronous pass. A revoked source refuses the whole
+ * result; a revoked previously-accepted target is never published.
+ */
+function applyCoherentPublicationGate(
+	value: LifecycleValue,
+	input: {
+		context: AgentToolContext
+		host: CodeIntelligenceHost
+		isExpired: () => boolean
+		authorityRevisionAtEntry: number | string | undefined
+		limits: CodeIntelligenceLimits
+	},
+): CodeIntelligenceResult {
+	const { context, host, isExpired, authorityRevisionAtEntry, limits } = input
+	const result = value.result
+	// A refusal carries no semantic payload; only a payload-bearing result
+	// requires the coherent publication validation.
+	if (value.gate === undefined || result.status !== "ok") return result
+	const gate = value.gate
+	if (context.signal?.aborted) {
+		return {
+			status: "cancelled",
+			operation: gate.operation,
+			reason: "task_cancelled",
+			documentVersion: gate.documentVersion,
+		}
+	}
+	if (isExpired()) {
+		return {
+			status: "deadline_or_occupied",
+			operation: gate.operation,
+			reason: "provider_deadline",
+			documentVersion: gate.documentVersion,
+		}
+	}
+	if (host.resolveWorkspaceRoot() !== gate.workspaceRoot || host.isWorkspaceTrusted() !== true) {
+		return {
+			status: "unauthorized",
+			operation: gate.operation,
+			reason: "authority_changed",
+			documentVersion: gate.documentVersion,
+		}
+	}
+	if (typeof host.resolveAuthorityRevision === "function") {
+		const current = host.resolveAuthorityRevision()
+		if (current !== authorityRevisionAtEntry) {
+			return {
+				status: "unauthorized",
+				operation: gate.operation,
+				reason: "authority_changed",
+				documentVersion: gate.documentVersion,
+			}
+		}
+	}
+	if (typeof host.peekSourceDocument === "function") {
+		const fresh = host.peekSourceDocument(gate.sourceAbsolutePath)
+		if (
+			fresh === undefined ||
+			fresh.isDirty ||
+			fresh.documentId !== gate.snapshot.documentId ||
+			fresh.version !== gate.snapshot.version
+		) {
+			return {
+				status: "stale",
+				operation: gate.operation,
+				reason: "source_document_changed",
+				documentVersion: gate.documentVersion,
+			}
+		}
+	}
+	const coherent = coherentSyncReadValidation(host, result, gate)
+	return fitResultToBudget(coherent, limits.maxOutputBytes)
 }
 
 /**
@@ -486,7 +752,8 @@ interface AdmittedRequest {
  * normalization, and SYNCHRONOUSLY immediately before the value is returned.
  */
 async function runAdmittedRequest(req: AdmittedRequest): Promise<CodeIntelligenceResult> {
-	const { operation, absolutePath, workspaceRoot, snapshot, request, context, host, limits, isExpired } = req
+	const { operation, absolutePath, workspaceRoot, snapshot, request, context, host, limits, isExpired, authorityRevisionAtEntry } =
+		req
 	const documentVersion = snapshot.version
 
 	// ---- boundary 1: immediately BEFORE the provider dispatch -------------
@@ -514,8 +781,16 @@ async function runAdmittedRequest(req: AdmittedRequest): Promise<CodeIntelligenc
 			documentVersion,
 		}
 	}
-	// Synchronous re-check after the awaits above, immediately before dispatch.
-	const second = checkContinuity(context, host, workspaceRoot, isExpired)
+	// ACT-CLINEMM-ALS-04-C3 (F13/K02): ONE synchronous current-state gate
+	// immediately before dispatch (no awaits after it).
+	const second = syncDispatchGate({
+		context,
+		host,
+		workspaceRoot,
+		isExpired,
+		authorityRevisionAtEntry,
+		absolutePath,
+	})
 	if (second !== undefined) return { ...second, operation, documentVersion }
 
 	// Exactly ONE checked conversion: 1-based UTF-16 -> 0-based VS Code Position.

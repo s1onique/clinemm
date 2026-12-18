@@ -271,15 +271,18 @@ describe("ACT-CLINEMM-ALS-04-C1 — read authority, publication continuity, boun
 			expect(editor.dispatch).toHaveLength(0)
 		})
 
-		it("refuses hover on a denied source (opaque provider prose is not an access-control proof)", async () => {
+		it("safely refuses hover without any provider dispatch or payload (F16)", async () => {
 			const tool = await buildRegisteredTool()
 			editor.setDispatch(() => [{ contents: [{ value: "secret prose" }] }])
 
 			const result = await call(tool, { operation: "hover", path: DENIED, line: 1, column: 1 })
 
-			expect(result.status).toBe("unauthorized")
-			expect(result.reason).toBe("source_read_denied")
+			// ACT-CLINEMM-ALS-04-C3 (F16): hover is disabled (opaque provider
+			// prose cannot be proven to disclose only authorized provenance).
+			expect(result.status).toBe("unavailable")
+			expect(result.reason).toBe("hover_not_authorized")
 			expect(result.hoverText).toBeUndefined()
+			expect(JSON.stringify(result)).not.toContain("secret prose")
 			expect(editor.dispatch).toHaveLength(0)
 		})
 
@@ -429,8 +432,8 @@ describe("ACT-CLINEMM-ALS-04-C1 — read authority, publication continuity, boun
 		})
 	})
 
-	describe("F03 — bounded hover work", () => {
-		it("caps raw entries, nested items and characters BEFORE any join, regex or serialization", async () => {
+	describe("F03 — bounded hover work (F16: hover refused, no bounded-work scan occurs)", () => {
+		it("never dispatches or reads a hostile/oversized hover payload (bounded-work invariant conserved by refusal)", async () => {
 			const totalItems = 20_000
 			let valueReads = 0
 			const hoverEntries = Array.from({ length: totalItems }, () => ({
@@ -448,16 +451,16 @@ describe("ACT-CLINEMM-ALS-04-C1 — read authority, publication continuity, boun
 			const tool = await buildRegisteredTool()
 			const result = await call(tool, { operation: "hover", path: SOURCE, line: 1, column: 7 })
 
-			expect(result.status).toBe("ok")
-			expect(result.hoverTruncated).toBe(true)
-			expect(result.hoverText?.length ?? 0).toBeLessThanOrEqual(2_048)
-			// Cardinality bound (not CPU time): the scan stopped far short of the
-			// 20 000 provider entries.
-			expect(valueReads).toBeGreaterThan(0)
-			expect(valueReads).toBeLessThan(100)
+			// ACT-CLINEMM-ALS-04-C3 (F16): hover is refused BEFORE any provider
+			// work, so no raw provider entry is dispatched or scanned.
+			expect(result.status).toBe("unavailable")
+			expect(result.reason).toBe("hover_not_authorized")
+			expect(result.hoverText).toBeUndefined()
+			expect(valueReads).toBe(0)
+			expect(editor.dispatch).toHaveLength(0)
 		})
 
-		it("stays truthful (truncated) for a single oversized nested item list", async () => {
+		it("refuses a single oversized nested hover item list without dispatching", async () => {
 			editor.setDispatch(() => [
 				{ contents: Array.from({ length: 200 }, (_, index) => ({ value: `item-${index}-${"y".repeat(200)}` })) },
 			])
@@ -465,9 +468,10 @@ describe("ACT-CLINEMM-ALS-04-C1 — read authority, publication continuity, boun
 			const tool = await buildRegisteredTool()
 			const result = await call(tool, { operation: "hover", path: SOURCE, line: 1, column: 7 })
 
-			expect(result.status).toBe("ok")
-			expect(result.hoverTruncated).toBe(true)
-			expect(result.hoverText?.length ?? 0).toBeLessThanOrEqual(2_048)
+			expect(result.status).toBe("unavailable")
+			expect(result.reason).toBe("hover_not_authorized")
+			expect(result.hoverText).toBeUndefined()
+			expect(editor.dispatch).toHaveLength(0)
 		})
 	})
 
@@ -586,12 +590,13 @@ describe("ACT-CLINEMM-ALS-04-C1 — read authority, publication continuity, boun
 
 			expect(definition.status).toBe("ok")
 			expect(references.status).toBe("ok")
-			expect(hover.status).toBe("ok")
-			expect(hover.hoverText).toContain("const value: number")
+			// ACT-CLINEMM-ALS-04-C3 (F16): hover is refused and never dispatches.
+			expect(hover.status).toBe("unavailable")
+			expect(hover.reason).toBe("hover_not_authorized")
+			expect(hover.hoverText).toBeUndefined()
 			expect(editor.dispatch.map((entry) => entry.command)).toEqual([
 				CODE_INTELLIGENCE_PROVIDER_COMMANDS.definition,
 				CODE_INTELLIGENCE_PROVIDER_COMMANDS.references,
-				CODE_INTELLIGENCE_PROVIDER_COMMANDS.hover,
 			])
 		})
 	})

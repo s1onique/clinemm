@@ -127,6 +127,12 @@ export interface VscodeExtraToolsOptions {
 	 */
 	codeIntelligenceReadAuthority?: (absolutePath: string) => boolean | "unavailable" | undefined
 	/**
+	 * ACT-CLINEMM-ALS-04-C3 (F13): current authority identity/revision of the
+	 * live session authority (see `code-intelligence-vscode-host.ts`). Absent
+	 * leaves the coherent generation check disabled for hosts without one.
+	 */
+	codeIntelligenceAuthorityRevision?: () => number | string | undefined
+	/**
 	 * ACT-CLINEMM-ALS-04-C1 (F06): the narrow EDITOR TRANSPORT injection seam.
 	 *
 	 * It substitutes ONLY the `vscode` module the adapter reads (URI/Position
@@ -462,6 +468,7 @@ export async function createVscodeExtraTools(mcpHub: McpHub, options?: VscodeExt
 					workspaceRoot: options?.cwd,
 					resolveWorkspaceTrust: options?.resolveWorkspaceTrust,
 					resolveReadAuthority: options?.codeIntelligenceReadAuthority,
+					resolveAuthorityRevision: options?.codeIntelligenceAuthorityRevision,
 					loadVscodeModule: editorModule === undefined ? undefined : () => editorModule,
 				}),
 			}),

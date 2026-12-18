@@ -356,6 +356,16 @@ export interface VscodeSessionHostOptions {
 	 * ACT must conserve.
 	 */
 	resolveWorkspaceTrust?: () => boolean | undefined
+	/**
+	 * ACT-CLINEMM-ALS-04-C3 (F15) — narrow EDITOR TRANSPORT seam forwarded to
+	 * `createVscodeExtraTools` (`codeIntelligenceEditorModule`) for the read-only
+	 * `code_intelligence` adapter. Absent in production (the adapter lazily
+	 * `require("vscode")`s the real editor transport); supplied by an isolated
+	 * qualification fixture with a deterministic editor double. It substitutes
+	 * ONLY URI/Position/document/command transport — never read policy, trust,
+	 * workspace root or authority, which remain independently supplied.
+	 */
+	codeIntelligenceEditorModule?: import("./code-intelligence-vscode-host").VscodeCodeIntelligenceModule
 }
 
 /**
@@ -403,7 +413,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 	 * for the read-only `code_intelligence` route. Bound to the session cwd and
 	 * revoked (disposed) when the session is replaced or this host is disposed.
 	 */
-	private readonly codeIntelligenceAuthority: { current?: SessionCodeIntelligenceReadAuthority }
+	private readonly codeIntelligenceAuthority: { current?: SessionCodeIntelligenceReadAuthority; token: number }
 	/**
 	 * ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01-C1-C2 (W1/F03):
 	 * the host-wired background notify coordinator. Held so the incumbent
@@ -418,7 +428,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 		prepareStartSessionInput: (input: ClineCoreStartInput) => Promise<ClineCoreStartInput>,
 		options: VscodeSessionHostOptions,
 		shadowInstallation: { current?: HepCompactionShadowInstallation },
-		codeIntelligenceAuthority: { current?: SessionCodeIntelligenceReadAuthority },
+		codeIntelligenceAuthority: { current?: SessionCodeIntelligenceReadAuthority; token: number },
 	) {
 		this.inner = inner
 		this.commandJobManager = commandJobManager
@@ -526,7 +536,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 		const shadowInstallation: { current?: HepCompactionShadowInstallation } = {}
 		// ACT-CLINEMM-ALS-04-C2 (F08): holder for the session-bound incumbent read
 		// authority (replaced + revoked on session replacement / host dispose).
-		const codeIntelligenceAuthority: { current?: SessionCodeIntelligenceReadAuthority } = {}
+		const codeIntelligenceAuthority: { current?: SessionCodeIntelligenceReadAuthority; token: number } = { token: 0 }
 
 		// Both start and checkpoint restore use the same input preparation.
 		const prepareStartSessionInput = async (input: ClineCoreStartInput): Promise<ClineCoreStartInput> => {
@@ -920,21 +930,42 @@ export class VscodeSessionHost implements SdkSessionHost {
 			// task-bound `.clineignore` controller for THIS session cwd. Fail
 			// closed on absent/uninitialized/disposed authority; revoked when the
 			// session is replaced.
+			//
+			// ACT-CLINEMM-ALS-04-C3 (F13/F15):
+			//  - the previous authority is revoked on EVERY session replacement,
+			//    INCLUDING a replacement where the capability resolves DISABLED
+			//    (previously the disabled path skipped disposal, leaving the prior
+			//    authority live);
+			//  - a monotonically increasing token prevents a LATE initialization
+			//    (a concurrent session start whose `initialize()` resolves after a
+			//    newer session started, or after host disposal) from re-installing
+			//    itself as the live authority; the superseded instance is disposed;
+			//  - the live authority identity is supplied as the coherent revision.
+			const authorityToken = codeIntelligenceAuthority.token + 1
+			codeIntelligenceAuthority.token = authorityToken
+			const previousAuthority = codeIntelligenceAuthority.current
+			codeIntelligenceAuthority.current = undefined
+			if (previousAuthority !== undefined) await previousAuthority.dispose()
 			let codeIntelligenceReadAuthority:
 				| ((absolutePath: string) => boolean | "unavailable" | undefined)
 				| undefined
+			let codeIntelligenceAuthorityRevision: (() => number | undefined) | undefined
 			if (resolveCodeIntelligenceEnabled()) {
-				const previousAuthority = codeIntelligenceAuthority.current
-				codeIntelligenceAuthority.current = undefined
-				if (previousAuthority !== undefined) await previousAuthority.dispose()
 				const authority = createSessionCodeIntelligenceReadAuthority(inputWithRemoteConfig.config.cwd)
 				await authority.initialize()
-				codeIntelligenceAuthority.current = authority
-				codeIntelligenceReadAuthority = (absolutePath: string) => authority.resolveReadAuthority(absolutePath)
+				if (codeIntelligenceAuthority.token !== authorityToken) {
+					// Superseded during async initialization: never re-install.
+					await authority.dispose()
+				} else {
+					codeIntelligenceAuthority.current = authority
+					codeIntelligenceReadAuthority = (absolutePath: string) => authority.resolveReadAuthority(absolutePath)
+					codeIntelligenceAuthorityRevision = () => (authority.isLive() ? authority.identity : 0)
+				}
 			}
 			const extraTools = await createVscodeExtraTools(options.mcpHub, {
 				cwd: inputWithRemoteConfig.config.cwd,
 				codeIntelligenceReadAuthority,
+				codeIntelligenceAuthorityRevision,
 				getTerminalManager: options.getTerminalManager,
 				vscodeTerminalExecutionMode: effectiveTerminalExecutionMode,
 				backgroundJoinMode,
@@ -970,6 +1001,9 @@ export class VscodeSessionHost implements SdkSessionHost {
 				// `code_intelligence` tool can truthfully refuse an untrusted
 				// workspace. Absence stays `undefined` and is treated as untrusted.
 				resolveWorkspaceTrust: options.resolveWorkspaceTrust,
+				// ACT-CLINEMM-ALS-04-C3 (F15): forward the narrow editor-transport
+				// seam (absent in production -> default lazy require("vscode")).
+				codeIntelligenceEditorModule: options.codeIntelligenceEditorModule,
 			})
 			// ACT-CLINEMM-ROUND-C-DOGFOOD-TRACE01: install the Round C
 			// `LatencyTraceSink` for THIS session.
@@ -1557,6 +1591,9 @@ export class VscodeSessionHost implements SdkSessionHost {
 		// ACT-CLINEMM-ALS-04-C2 (F08): revoke the session-bound read authority.
 		const ownedReadAuthority = this.codeIntelligenceAuthority.current
 		this.codeIntelligenceAuthority.current = undefined
+		// ACT-CLINEMM-ALS-04-C3 (F13/F15): bump the token so an in-flight
+		// initialization cannot re-install authority after this teardown.
+		this.codeIntelligenceAuthority.token += 1
 		if (ownedReadAuthority !== undefined) {
 			try {
 				await ownedReadAuthority.dispose()
