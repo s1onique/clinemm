@@ -1,4 +1,4 @@
-59febc3512c8fd8bc66132955d98adfef2cc93b708ce6fb953f0aadc70da6c64  ./terminal-report.md
+ad615b49500ee97b0a850879ca8b0d4f19c8ad6ad06385ce58aa158675c9371b  ./terminal-report.md
 debeb0481d2a1b53296c89273f67f9f134c1d74914582bc8878ee4ac83da2123  ./w0/admission-and-custody.txt
 41ed45dc6bfbb6b474a7d46d3f6331a269a4e5366c385dd34291dedd3d4aa03e  ./w0/c1-evidence-custody.txt
 86beb0f65b809f2a59df0ff078fe39502fdde69c8d7522d1cddb85c2294debef  ./w0/c1-manifest-verification.log
@@ -9,6 +9,8 @@ b5095c5fd0df6fe8d357c7b0ea169ca148a15ad4ec912f0addfcc1abf3764d05  ./w2/decision-
 40b76c35c425fa9305588257fc3f822568885c8ac66bff94ba72f08d4fd6ef8b  ./w4/correspondence-and-mutation-summary.txt
 14ad6a0ad8cda140fd983f4ca794a01f9de6e874da3c4bf102f200b04c9e318e  ./w5/canonical-qualification-receipt.txt
 c4c841b13b669a45e227cdde886870cf2214164f65ef66454e1117f155ca5b49  ./w5/canonical-qualification.log
+330666c50ce57605a29edb7376848e9a366bd08c7d470f655c65905614c56f5c  ./w5/extension-typecheck.log
+79d8d8042c00fa690630af338a5288d2601046f337105d7733755f402e7bfce7  ./w5/repository-hygiene.log
 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b  ./w5/run/correspondence/correspondence-detail.txt
 3e22b59713cb9982eb5f8e23df6ad4bb20932d24d460e141ade0856b58814d58  ./w5/run/correspondence/correspondence-receipt.txt
 3e22b59713cb9982eb5f8e23df6ad4bb20932d24d460e141ade0856b58814d58  ./w5/run/correspondence/correspondence.process.log
