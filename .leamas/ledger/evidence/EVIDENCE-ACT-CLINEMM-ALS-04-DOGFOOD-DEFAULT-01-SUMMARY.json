@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-ALS-04-DOGFOOD-DEFAULT-01-SUMMARY",
+  "kind": "file",
+  "title": "ACT-CLINEMM-ALS-04-DOGFOOD-DEFAULT-01 operator-authorized dogfood default activation (stable OFF, dogfood ON, DOGFOOD_DEFAULT_ON_QUALIFIED; S08 NOT_EXECUTED)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-ALS-04-DOGFOOD-DEFAULT-01/summary.md",
+  "sha256": "e34afbcf3150085b18d11e0ca0c5146f50e6c3e2e9fc42fcbd2000c331a8629c",
+  "item_id": "EPIC-CLINEMM-ALS-01/ALS-04",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "byte_size": 7349,
+  "source_head": "524c264cdb32aac03e511e8ae84d5818c019e3a0",
+  "publication_head": "abe1bd9af05b96e4a46626ec09e20a46f98e90f8",
+  "verified": true
+}

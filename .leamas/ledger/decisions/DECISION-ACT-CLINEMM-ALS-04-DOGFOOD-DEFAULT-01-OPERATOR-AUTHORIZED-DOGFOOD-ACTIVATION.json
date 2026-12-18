@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "DECISION-ACT-CLINEMM-ALS-04-DOGFOOD-DEFAULT-01-OPERATOR-AUTHORIZED-DOGFOOD-ACTIVATION",
+  "title": "ACT-CLINEMM-ALS-04-DOGFOOD-DEFAULT-01 operator-authorized reduced-scope dogfood activation; parent ALS-04 remains D2",
+  "rationale": "The operator explicitly authorized the DOGFOOD profile default for the C3 source-qualified REDUCED operation set of the read-only semantic code-intelligence tool (definition/references retained; hover refused unavailable/hover_not_authorized with zero dispatch; S08 NOT_EXECUTED). The registry entry code-intelligence now carries DOGFOOD_DEFAULT_ON_QUALIFIED with stableDefault=false, dogfoodDefault=true; the stable profile remains OFF, the explicit operator override CLINEMM_CODE_INTELLIGENCE wins in either direction (=0 immediate disable, =1 explicit enable), authorityImpact stays SECURITY_OR_AUTHORITY and the operational authority boundary (task/session read authorization, workspace trust, realpath containment, cancellation, coherent dispatch/publication gate, 5s deadline, one in-flight lane) is unchanged. This authorizes experimental dogfood REACHABILITY only — not broader read authority, not production release, and not a claim that S08 passed. Prior ALS-04 D2, C3-D2 and the hover deferral decision are preserved; ALS-05 unchanged. Rollback without code changes: launch with CLINEMM_CODE_INTELLIGENCE=0.",
+  "item_id": "EPIC-CLINEMM-ALS-01/ALS-04",
+  "revision": 1
+}
