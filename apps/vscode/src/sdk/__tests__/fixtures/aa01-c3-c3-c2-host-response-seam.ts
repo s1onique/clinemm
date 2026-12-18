@@ -244,6 +244,13 @@ export interface HostSeam {
 			  }
 			| undefined,
 	) => void
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C3-C4-C1 (Q12-4): OBSERVATION ONLY. How many times
+	 * the real production re-evaluation triggers called the session-events
+	 * coordinator seam. The seam takes no decision here (declared: the real
+	 * completion-barrier decision is not executed by this fixture).
+	 */
+	sessionEventsCalls: () => { continuation: number; completionBarrier: number }
 	cleanup: () => void
 }
 
@@ -344,8 +351,18 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 		delivery: string | undefined
 	}> = []
 	const sessionEventsStub = {
-		reevaluateDeferredContinuation: () => undefined,
-		reevaluateDeferredCompletionBarrier: async () => undefined,
+		// ACT-CLINEMM-VTK-AA-01-C3-C3-C4-C1 (Q12-4): OBSERVATION counters only.
+		// The stub takes no decision (the real completion-barrier decision lives
+		// in SdkSessionEventCoordinator and is not executed by this fixture);
+		// counting the calls lets the witness distinguish "the production
+		// re-evaluation trigger actually fired" from "the fixture never called
+		// it". No settlement/authority decision is taken here.
+		reevaluateDeferredContinuation: () => {
+			sessionEventsStub.reevaluateDeferredContinuationCalls += 1
+		},
+		reevaluateDeferredCompletionBarrier: async () => {
+			sessionEventsStub.reevaluateDeferredCompletionBarrierCalls += 1
+		},
 		reevaluateDeferredContinuationCalls: 0,
 		reevaluateDeferredCompletionBarrierCalls: 0,
 	}
@@ -1043,6 +1060,10 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 		attachAuthenticHostTransport: (transport) => {
 			authenticHostTransport = transport
 		},
+		sessionEventsCalls: () => ({
+			continuation: sessionEventsStub.reevaluateDeferredContinuationCalls,
+			completionBarrier: sessionEventsStub.reevaluateDeferredCompletionBarrierCalls,
+		}),
 		cleanup,
 	}
 }

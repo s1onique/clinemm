@@ -49,6 +49,7 @@ import { LocalRuntimeHost } from "@cline-internal/core/runtime/host/local-runtim
 import { approvalRequestIdFields } from "@shared/approval-response-emission"
 import { AskResponseRequest } from "@shared/proto/cline/task"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { recordTerminalReceiptFromLifecycle } from "../background-notify-coordinator"
 import {
 	type BackgroundComposition,
 	buildHostSeam,
@@ -587,6 +588,400 @@ describe("C3-C3-C4-C1 W1 — F01 authentic terminal wake consumption through the
 				() => authentic.host.pendingPrompts.count(sessionId).count === 0,
 				"the authoritative queue count to return to zero",
 			)
+		} finally {
+			await authentic.host.dispose()
+			await bg.dispose()
+			seam.cleanup()
+		}
+	}, 60_000)
+})
+
+describe("C3-C3-C4-C1 W1 — F01 negative, replay and foreign controls on the real host queue", () => {
+	it("Q12-3a bound NO on pending manual M admits M zero times; the held wake is consumed only after M's lawful turn settlement; late/duplicate terminal replay cannot re-enqueue or re-execute", async () => {
+		const sessionId = "task-c3c3c4c1-q12-3a"
+		const { seam, bg } = await makeSeam(sessionId, { backgroundJoinMode: "yield" })
+		const authentic = await makeAuthenticHost(seam, sessionId)
+		try {
+			await seam.driveSessionAutoApprovalOverride("all")
+			const j = await launchBackgroundJob(bg, "tc_q12_3_j", ["echo c3c3c4c1-q12-3-j"], true)
+			await waitFor(() => bg.notifyCoordinator.hasActiveNotify(j.jobId), "J notify marker")
+			await j.runtimePromise
+			await seam.driveSessionAutoApprovalOverride("none")
+
+			authentic.steps.push(toolCallStep("tc_q12_3_m", { command: `head -20 ${seam.pkgPath}`, requires_approval: false }))
+			const runMPromise = authentic.host.runTurn({ sessionId, prompt: "manual M for the NO control" } as never)
+			const pendingM = await waitForPendingApproval(seam, "tc_q12_3_m")
+			expect(admissionsFor(seam, "tc_q12_3_m"), "M pending at zero admissions").toBe(0)
+
+			j.spawned.stdout = "c3c3c4c1-q12-3-done\n"
+			j.spawned.resolveExit(0)
+			await waitFor(
+				() => authentic.observations.enqueued.some((o) => o.jobId === j.jobId),
+				"J's wake to be enqueued while M is pending",
+			)
+			expect(authentic.host.pendingPrompts.count(sessionId)).toEqual({ available: true, count: 1 })
+
+			// M's post-decision provider request also queues the wake-driven turn's
+			// own scripted step (finish only — no tool call, no new pending).
+			authentic.steps.push(() => {
+				authentic.steps.push(finishStep)
+				return finishStep()
+			})
+			await seam.deliverIngressRequest(boundResponse("noButtonClicked", pendingM.approvalRequestId))
+			await runMPromise
+			expect(admissionsFor(seam, "tc_q12_3_m"), "bound NO leaves M at exactly zero admissions").toBe(0)
+
+			// The lawful turn settlement permits the queue drain: J is claimed once
+			// and its correlated runtime turn starts.
+			await waitFor(
+				() => authentic.observations.claimed.some((o) => o.jobId === j.jobId),
+				"J's queued wake to be claimed after M's turn settlement",
+			)
+			await waitFor(
+				() => authentic.observations.runStarted.some((o) => o.jobId === j.jobId),
+				"J's wake-correlated runtime turn start",
+			)
+			await waitFor(() => authentic.host.pendingPrompts.count(sessionId).count === 0, "the real queue to drain to zero")
+			expect(seam.pendingApprovalOwner(), "the wake-driven turn owns no pending").toBeUndefined()
+			expect(admissionsFor(seam, "tc_q12_3_m")).toBe(0)
+
+			// Late/duplicate terminal replay through the REAL reachable paths: the
+			// coordinator's consumeTerminal API and the exact exported receipt
+			// consumer. Neither may donate authority or schedule duplicate work.
+			const terminalEvent = bg.lifecycleEventObjects.find(
+				(e) => e.jobId === j.jobId && e.event === "command_job_terminal_committed",
+			)
+			expect(terminalEvent, "the clean terminal fact exists for J").toBeDefined()
+			const transportsBefore = bg.wakeTransportEvents.filter((w) => w.jobId === j.jobId).length
+			const enqueuedBefore = authentic.observations.enqueued.filter((o) => o.jobId === j.jobId).length
+			const startedBefore = authentic.observations.runStarted.filter((o) => o.jobId === j.jobId).length
+			await bg.notifyCoordinator.consumeTerminal({
+				jobId: j.jobId,
+				terminalState: "exited",
+				exitCode: 0,
+				reason: undefined,
+				isContainmentFailed: false,
+				outputTail: undefined,
+			})
+			if (terminalEvent) recordTerminalReceiptFromLifecycle(bg.notifyCoordinator, terminalEvent)
+			await sleep(40)
+			expect(
+				bg.wakeTransportEvents.filter((w) => w.jobId === j.jobId).length,
+				"late replay transports no duplicate wake",
+			).toBe(transportsBefore)
+			expect(
+				authentic.observations.enqueued.filter((o) => o.jobId === j.jobId).length,
+				"late replay inserts no duplicate queue entry",
+			).toBe(enqueuedBefore)
+			expect(
+				authentic.observations.runStarted.filter((o) => o.jobId === j.jobId).length,
+				"late replay schedules no duplicate execution",
+			).toBe(startedBefore)
+			expect(admissionsFor(seam, "tc_q12_3_m"), "late replay grants nothing to M").toBe(0)
+		} finally {
+			await authentic.host.dispose()
+			await bg.dispose()
+			seam.cleanup()
+		}
+	}, 60_000)
+})
+
+describe("C3-C3-C4-C1 W1 — F01 foreign owner and continuation/containment controls", () => {
+	it("Q12-3b foreign previous-owner J cannot enqueue or dispatch into B's REAL host queue; B-owned manual M is unaffected", async () => {
+		const sessionIdA = "task-c3c3c4c1-q12-3-foreign-a"
+		const sessionIdB = "task-c3c3c4c1-q12-3-foreign-b"
+		const { seam, bg } = await makeSeam(sessionIdA, { backgroundJoinMode: "yield" })
+		const authentic = await makeAuthenticHost(seam, sessionIdA)
+		try {
+			await seam.driveSessionAutoApprovalOverride("all")
+			const j = await launchBackgroundJob(bg, "tc_q12_3f_j", ["echo c3c3c4c1-q12-3f-j"], true)
+			await waitFor(() => bg.notifyCoordinator.hasActiveNotify(j.jobId), "foreign J notify marker")
+			await j.runtimePromise
+
+			// Real owner switch to B; B gets its OWN real host session.
+			seam.switchActiveOwner(sessionIdB)
+			expect(seam.currentSessionId()).toBe(sessionIdB)
+			await authentic.host.startSession({
+				source: "vscode",
+				interactive: true,
+				config: makeStartConfig(sessionIdB) as never,
+			} as never)
+			await seam.driveSessionAutoApprovalOverride("none")
+
+			// B-owned manual M pending in B's running host turn.
+			authentic.steps.push(toolCallStep("tc_q12_3f_bm", { command: `head -20 ${seam.pkgPath}`, requires_approval: false }))
+			const runBM = authentic.host.runTurn({
+				sessionId: sessionIdB,
+				prompt: "B-owned manual M pending",
+			} as never)
+			const pendingBM = await waitForPendingApproval(seam, "tc_q12_3f_bm")
+			expect(admissionsFor(seam, "tc_q12_3f_bm")).toBe(0)
+
+			// The foreign previous-owner J terminalizes under current owner B.
+			j.spawned.stdout = "c3c3c4c1-q12-3f-done\n"
+			j.spawned.resolveExit(0)
+			await waitFor(
+				() => bg.wakeDecisionRecords.some((r) => r.jobId === j.jobId && r.decision === "owner_mismatch"),
+				"the consumption authority to refuse the foreign wake on owner mismatch",
+			)
+			await sleep(40)
+			expect(bg.wakeTransportEvents.filter((w) => w.jobId === j.jobId).length, "no foreign wake is transported").toBe(0)
+			expect(authentic.host.pendingPrompts.count(sessionIdB), "B's real host queue holds no foreign entry").toEqual({
+				available: true,
+				count: 0,
+			})
+			expect(
+				authentic.observations.enqueued.filter((o) => o.sessionId === sessionIdB).length,
+				"no foreign queue insertion into B",
+			).toBe(0)
+			expect(authentic.observations.claimed.length, "no dispatch of the foreign wake").toBe(0)
+
+			// B-owned M identity conserved; no implicit admission.
+			const pendingAfter = seam.pendingApprovalOwner()
+			expect(pendingAfter?.toolCallId, "B M owner unchanged").toBe("tc_q12_3f_bm")
+			expect(pendingAfter?.approvalRequestId, "B M approvalRequestId unchanged").toBe(pendingBM.approvalRequestId)
+			expect(admissionsFor(seam, "tc_q12_3f_bm"), "foreign J did not admit B M").toBe(0)
+
+			// B's own current bound YES settles B's M exactly once.
+			await seam.deliverIngressRequest(boundResponse("yesButtonClicked", pendingBM.approvalRequestId))
+			await runBM
+			expect(admissionsFor(seam, "tc_q12_3f_bm"), "B M admits once on its own bound YES").toBe(1)
+			expect(seam.pendingApprovalOwner()).toBeUndefined()
+		} finally {
+			await authentic.host.dispose()
+			await bg.dispose()
+			seam.cleanup()
+		}
+	}, 60_000)
+})
+
+describe("C3-C3-C4-C1 W1 — F01 continuation/containment control", () => {
+	it("Q12-4 the production terminal-settlement re-evaluation trigger actually fired for the clean terminal fact, while a containment-failure residual produces no clean settlement, no wake, no queue grant", async () => {
+		const sessionId = "task-c3c3c4c1-q12-4"
+		const { seam, bg } = await makeSeam(sessionId, { backgroundJoinMode: "yield" })
+		const authentic = await makeAuthenticHost(seam, sessionId)
+		try {
+			await seam.driveSessionAutoApprovalOverride("all")
+			const j = await launchBackgroundJob(bg, "tc_q12_4_j", ["echo c3c3c4c1-q12-4-j"], true)
+			await waitFor(() => bg.notifyCoordinator.hasActiveNotify(j.jobId), "J notify marker")
+			await j.runtimePromise
+
+			// Containment-failure residual: the postcondition probe reports the
+			// owned process still alive, so the manager must NOT commit a clean
+			// terminal fact.
+			bg.setPostconditionOverride("alive")
+			const beforeContainment = seam.sessionEventsCalls()
+			j.spawned.stdout = "c3c3c4c1-q12-4-done\n"
+			j.spawned.resolveExit(0)
+			await waitFor(
+				() => bg.lifecycleEventsReceived.some((e) => e.jobId === j.jobId && e.state === "containment_failed"),
+				"the containment-failure lifecycle fact",
+			)
+			expect(
+				bg.lifecycleEventsReceived.filter((e) => e.jobId === j.jobId && e.event === "command_job_terminal_committed")
+					.length,
+				"no clean terminal settlement on containment failure",
+			).toBe(0)
+			await sleep(40)
+			expect(
+				bg.wakeDecisionRecords.filter((r) => r.jobId === j.jobId && r.decision === "drained").length,
+				"no wake decision on containment failure",
+			).toBe(0)
+			expect(
+				bg.wakeTransportEvents.filter((w) => w.jobId === j.jobId).length,
+				"no wake transported on containment failure",
+			).toBe(0)
+			expect(authentic.observations.enqueued.length, "no queue grant on containment failure").toBe(0)
+			expect(authentic.host.pendingPrompts.count(sessionId)).toEqual({ available: true, count: 0 })
+			// The REAL production re-evaluation triggers were invoked by the
+			// containment-failure publication path (the completion-barrier
+			// re-evaluation hook and/or the terminal-settlement continuation
+			// trigger) — observed, not a fixture no-op. The session-events seam is
+			// a declared OBSERVER: the real SdkSessionEventCoordinator
+			// completion-barrier DECISION is not executed here, so the claim is
+			// scoped to: no clean terminal settlement, no wake, no queue grant.
+			expect(
+				seam.sessionEventsCalls().completionBarrier +
+					seam.sessionEventsCalls().continuation -
+					(beforeContainment.completionBarrier + beforeContainment.continuation),
+				"the production re-evaluation seam was driven by the containment-failure publication",
+			).toBeGreaterThanOrEqual(1)
+
+			// A CLEAN terminal fact for a fresh same-owner job DOES drive the real
+			// production re-evaluation trigger (the exported
+			// `maybeReevaluateDeferredContinuationOnTerminalSettlement`, called by the
+			// fixture lifecycle sink for the real event) into the session-events seam.
+			bg.setPostconditionOverride(undefined)
+			const runtimeJ2 = bg.buildBackgroundRuntime([
+				toolCallStep("tc_q12_4_j2", { commands: ["echo c3c3c4c1-q12-4-j2"] }),
+				finishStep,
+			])
+			const p2 = runtimeJ2.run("launch tc_q12_4_j2")
+			await waitFor(() => bg.spawnedSupervisors.length >= 2, "J2's controlled supervisor")
+			const spawned2 = bg.spawnedSupervisors[bg.spawnedSupervisors.length - 1]!
+			await waitFor(
+				() => bg.manager.getActiveJobIds().some((id) => id !== j.jobId),
+				"J2 to be active in the manager under its own job identity",
+			)
+			const jobId2 = bg.manager.getActiveJobIds().find((id) => id !== j.jobId) as string
+			await p2
+			const beforeClean = seam.sessionEventsCalls()
+			spawned2.stdout = "c3c3c4c1-q12-4-j2-done\n"
+			spawned2.resolveExit(0)
+			await waitFor(
+				() => bg.lifecycleEventsReceived.some((e) => e.jobId === jobId2 && e.event === "command_job_terminal_committed"),
+				"J2's clean terminal fact",
+			)
+			expect(
+				seam.sessionEventsCalls().continuation,
+				"the real production terminal-settlement continuation trigger fired for the clean terminal fact",
+			).toBeGreaterThanOrEqual(beforeClean.continuation + 1)
+			expect(
+				bg.wakeTransportEvents.filter((w) => w.jobId === jobId2).length,
+				"non-notify J2 produces no terminal wake",
+			).toBe(0)
+		} finally {
+			await authentic.host.dispose()
+			await bg.dispose()
+			seam.cleanup()
+		}
+	}, 60_000)
+})
+
+describe("C3-C3-C4-C1 W2 — F02 authentic admission reachability with a current pending M", () => {
+	it("Q13-1/Q13-2 while M is pending, an eligible ordinary X driven through the REAL host ingress is QUEUED and held (0 admissions); after valid M YES the queued X executes once under live ALL with no inherited ASK", async () => {
+		const sessionId = "task-c3c3c4c1-q13-1"
+		const { seam, bg } = await makeSeam(sessionId, { backgroundJoinMode: "yield" })
+		const authentic = await makeAuthenticHost(seam, sessionId)
+		try {
+			await seam.driveSessionAutoApprovalOverride("none")
+			expect(seam.boundOverride()).toBe("none")
+
+			// M is a genuine DEFAULT-manual ASK in a running host turn.
+			authentic.steps.push(toolCallStep("tc_q13_1_m", { command: `head -20 ${seam.pkgPath}`, requires_approval: false }))
+			const runMPromise = authentic.host.runTurn({ sessionId, prompt: "manual M pending" } as never)
+			const pendingM = await waitForPendingApproval(seam, "tc_q13_1_m")
+			expect(admissionsFor(seam, "tc_q13_1_m"), "M pending at zero invocations").toBe(0)
+
+			// Q13-1: competing ingress X through the ACTUAL supported host ingress
+			// (an ordinary interactive follow-up with no explicit delivery). The real
+			// runtime resolves it to `queue` because the agent cannot start a run.
+			await authentic.host.runTurn({ sessionId, prompt: "ordinary eligible X while M pending" } as never)
+			await waitFor(
+				() => authentic.observations.enqueued.some((o) => o.sessionId === sessionId),
+				"the real host queue to enqueue the competing follow-up X",
+			)
+			const xEntries = authentic.observations.enqueued.filter((o) => o.sessionId === sessionId)
+			expect(xEntries.length, "one queued X entry").toBe(1)
+			expect(xEntries[0]!.delivery, "the real host resolves the busy interactive input to queue").toBe("queue")
+			expect(xEntries[0]!.jobId, "an ordinary follow-up carries no terminal-wake jobId").toBeUndefined()
+			const held = await authentic.host.pendingPrompts.list({ sessionId })
+			expect(held.length, "the authoritative queue holds X").toBe(1)
+			expect(authentic.host.pendingPrompts.count(sessionId)).toEqual({ available: true, count: 1 })
+			expect(
+				authentic.observations.claimed.filter((o) => o.sessionId === sessionId).length,
+				"X is not claimed while M is pending",
+			).toBe(0)
+			expect(authentic.observations.runStarted.length, "only M's own turn has started").toBe(1)
+			expect(admissionsFor(seam, "tc_q13_1_x"), "no X admission before M settlement").toBe(0)
+			expect(seam.pendingApprovalOwner()?.approvalRequestId).toBe(pendingM.approvalRequestId)
+
+			// Re-arm live ALL through the REAL mode ingress while M is pending: this
+			// must not implicitly admit M or reassign its pending identity.
+			await seam.driveSessionAutoApprovalOverride("all")
+			expect(seam.boundOverride()).toBe("all")
+			expect(seam.pendingApprovalOwner()?.approvalRequestId, "M pending identity unchanged under ALL").toBe(
+				pendingM.approvalRequestId,
+			)
+			expect(admissionsFor(seam, "tc_q13_1_m"), "ALL does not implicitly admit the already-pending M").toBe(0)
+			expect(authentic.host.pendingPrompts.count(sessionId).count, "X stays held under ALL").toBe(1)
+
+			// M's post-decision provider request queues X's own scripted steps.
+			authentic.steps.push(() => {
+				authentic.steps.push(
+					toolCallStep("tc_q13_1_x", { command: `head -20 ${seam.pkgPath}`, requires_approval: false }),
+					finishStep,
+				)
+				return finishStep()
+			})
+			// Q13-2: valid bound M YES settles M exactly once.
+			await seam.deliverIngressRequest(boundResponse("yesButtonClicked", pendingM.approvalRequestId))
+			await runMPromise
+			expect(admissionsFor(seam, "tc_q13_1_m"), "M admits once on its own bound YES").toBe(1)
+
+			// Then the legitimate queued X is claimed and executes once under live ALL.
+			await waitFor(
+				() => authentic.observations.claimed.some((o) => o.sessionId === sessionId),
+				"the real queue to claim X after M's legal turn settlement",
+			)
+			await waitFor(() => admissionsFor(seam, "tc_q13_1_x") === 1, "X's single execution after M settlement")
+			const decisionX = seam.decisions.find((d) => d.toolCallId === "tc_q13_1_x")
+			expect(decisionX?.approved, "X allowed by the real authority decision under live ALL").toBe(true)
+			expect(decisionX?.kind, "X decision is an allow under live ALL").toBe("allow")
+			expect(String(decisionX?.source ?? ""), "X allow comes from the scoped host-mode ALL authority family").toMatch(
+				/^host_mode_/,
+			)
+			expect(seam.pendingApprovalOwner(), "X owns no inherited ASK and no phantom pending").toBeUndefined()
+			await waitFor(
+				() => authentic.host.pendingPrompts.count(sessionId).count === 0,
+				"the real queue to drain to zero after X executed",
+			)
+		} finally {
+			await authentic.host.dispose()
+			await bg.dispose()
+			seam.cleanup()
+		}
+	}, 60_000)
+})
+
+describe("C3-C3-C4-C1 W2 — F02 identity and scope of a pending M", () => {
+	it("Q13-3 a stale/foreign bound response cannot grant or reassign M; a second ordinary occurrence cannot execute concurrently in one owner (EXCLUDED_BY_ACTUAL_GUARD); the current bound M YES settles only M", async () => {
+		const sessionId = "task-c3c3c4c1-q13-3"
+		const { seam, bg } = await makeSeam(sessionId, { backgroundJoinMode: "yield" })
+		const authentic = await makeAuthenticHost(seam, sessionId)
+		try {
+			await seam.driveSessionAutoApprovalOverride("none")
+			authentic.steps.push(toolCallStep("tc_q13_3_m", { command: `head -20 ${seam.pkgPath}`, requires_approval: false }))
+			const runMPromise = authentic.host.runTurn({ sessionId, prompt: "manual M pending" } as never)
+			const pendingM = await waitForPendingApproval(seam, "tc_q13_3_m")
+			expect(pendingM.approvalRequestId).toBeTruthy()
+
+			// A stale/foreign bound YES (different approvalRequestId) cannot grant M.
+			await seam.deliverIngressRequest(boundResponse("yesButtonClicked", "00000000-0000-4000-8000-000000000000"))
+			await sleep(30)
+			expect(admissionsFor(seam, "tc_q13_3_m"), "stale bound response admits nothing").toBe(0)
+			const afterStale = seam.pendingApprovalOwner()
+			expect(afterStale?.toolCallId, "M owner unchanged after stale response").toBe("tc_q13_3_m")
+			expect(afterStale?.approvalRequestId, "M approvalRequestId unchanged").toBe(pendingM.approvalRequestId)
+
+			// Competing ingress while M is pending: the REAL host converts a busy
+			// interactive follow-up into a queued entry, so no second ordinary
+			// occurrence executes concurrently in this owner — EXCLUDED_BY_ACTUAL_GUARD
+			// (LocalRuntimeHost.runTurn resolvedDelivery: interactive && !canStartRun
+			// -> "queue"; PendingPromptsController.scheduleDrain/drain guard on
+			// agent.canStartRun()).
+			await authentic.host.runTurn({ sessionId, prompt: "concurrent X attempt" } as never)
+			await waitFor(() => authentic.host.pendingPrompts.count(sessionId).count === 1, "X to be queued behind M")
+			await sleep(40)
+			expect(authentic.observations.runStarted.length, "no concurrent second runtime turn").toBe(1)
+			expect(admissionsFor(seam, "tc_q13_3_m"), "M still at zero admissions").toBe(0)
+			expect(seam.pendingApprovalOwner()?.approvalRequestId).toBe(pendingM.approvalRequestId)
+
+			// The current bound YES settles ONLY M exactly once; the queued X entry
+			// remains for its own drain with no M authority donation.
+			authentic.steps.push(() => {
+				authentic.steps.push(finishStep)
+				return finishStep()
+			})
+			await seam.deliverIngressRequest(boundResponse("yesButtonClicked", pendingM.approvalRequestId))
+			await runMPromise
+			expect(admissionsFor(seam, "tc_q13_3_m"), "current bound YES admits M exactly once").toBe(1)
+			await waitFor(
+				() => authentic.host.pendingPrompts.count(sessionId).count === 0,
+				"the queued follow-up to drain after M settled",
+			)
+			expect(seam.pendingApprovalOwner(), "no phantom pending after settlement").toBeUndefined()
+			expect(admissionsFor(seam, "tc_q13_3_m"), "no duplicate M admission").toBe(1)
 		} finally {
 			await authentic.host.dispose()
 			await bg.dispose()
