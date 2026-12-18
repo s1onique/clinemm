@@ -27,6 +27,14 @@ export interface Aa01ProductionMutantSpec {
 	readonly to: string
 	readonly suite: string
 	readonly designatedCase: string
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C1: NAMED semantic discriminator tokens.
+	 * A kill is never accepted from a generic non-zero exit or arbitrary
+	 * assertion: the designated case's failure reason MUST contain every token
+	 * below. Tokens are required for the load-bearing discriminators; a variant
+	 * without tokens still requires the designated case to FAIL (never skip).
+	 */
+	readonly expectedTokens?: readonly string[]
 }
 
 export const AA01C3C4_PRODUCTION_VARIANTS: readonly Aa01ProductionMutantSpec[] = [
@@ -39,6 +47,7 @@ export const AA01C3C4_PRODUCTION_VARIANTS: readonly Aa01ProductionMutantSpec[] =
 		to: '\t\t\tresolved = commandHostAuthorization({ mode: "manual" })',
 		suite: AA01C3C4_E01A_SUITE,
 		designatedCase: "E01-A:",
+		expectedTokens: ["UNEXPECTED_MANUAL_PENDING", "host_workspace_realpath_authority"],
 	},
 	{
 		id: "PM-M02",

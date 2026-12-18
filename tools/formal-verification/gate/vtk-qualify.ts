@@ -5998,6 +5998,14 @@ function aa01VerifyCorrespondenceDetail(outDir: string, target: VtkAaTargetSpec)
 	}
 }
 
+/** Recompute a registered production mutation from the FROZEN original bytes. */
+function aa01RecomputeMutant(file: string, from: string, to: string): { originalSha: string; mutantSha: string; anchors: number } {
+	const original = read(join(ROOT, file))
+	const anchors = original.split(from).length - 1
+	const mutant = original.replace(from, to)
+	return { originalSha: sha256(original), mutantSha: sha256(mutant), anchors }
+}
+
 function aa01VerifyProductionDetail(outDir: string, target: VtkAaTargetSpec): void {
 	const detailPath = join(outDir, "production-mutants-detail.txt")
 	const lines = readFileSync(detailPath, "utf8").split("\n").filter((l) => l.length > 0)
@@ -6005,8 +6013,11 @@ function aa01VerifyProductionDetail(outDir: string, target: VtkAaTargetSpec): vo
 	const baselineSuites = new Map<string, string>()
 	const restoredSuites = new Map<string, string>()
 	const conservedFiles = new Map<string, string>()
+	const artifacts = new Map<string, { file: string; sha: string }>()
 	let subjectHeads = 0
 	let subjectTrees = 0
+	let runIds = 0
+	let runId = ""
 	for (const line of lines) {
 		const variant = /^VARIANT ([A-Za-z0-9_-]+) ([A-Z0-9_]+)=(.*)$/.exec(line)
 		if (variant !== null) {
@@ -6022,6 +6033,14 @@ function aa01VerifyProductionDetail(outDir: string, target: VtkAaTargetSpec): vo
 			row.set(field, value)
 			continue
 		}
+		const art = /^ARTIFACT (\S+) file=(\S+) sha256=([0-9a-f]{64})$/.exec(line)
+		if (art !== null) {
+			const alias = art[1]!
+			if (artifacts.has(alias)) throw new GateFailure("AA01_DETAIL_INTEGRITY", `duplicate ARTIFACT ${alias}`)
+			artifacts.set(alias, { file: art[2]!, sha: art[3]! })
+			continue
+		}
+		if (line.startsWith("ARTIFACT ")) throw new GateFailure("AA01_DETAIL_INTEGRITY", `malformed ARTIFACT row: ${line.slice(0, 100)}`)
 		const baseline = /^BASELINE suite=(\S+) exit=0 failed=0 PASS$/.exec(line)
 		if (baseline !== null) { baselineSuites.set(baseline[1]!, line); continue }
 		if (line.startsWith("BASELINE ")) throw new GateFailure("AA01_DETAIL_INTEGRITY", `baseline row is not a clean positive: ${line.slice(0, 100)}`)
@@ -6033,11 +6052,15 @@ function aa01VerifyProductionDetail(outDir: string, target: VtkAaTargetSpec): vo
 		if (line.startsWith("SOURCE_CONSERVED ")) throw new GateFailure("AA01_DETAIL_INTEGRITY", `malformed SOURCE_CONSERVED row: ${line.slice(0, 100)}`)
 		if (line.startsWith("SUBJECT_HEAD=")) { subjectHeads += 1; continue }
 		if (line.startsWith("SUBJECT_TREE=")) { subjectTrees += 1; continue }
+		if (line.startsWith("RUN=")) { runIds += 1; runId = line.slice(4); continue }
 		if (line.startsWith("GATE=")) continue
 		throw new GateFailure("AA01_DETAIL_INTEGRITY", `unrecognised production detail line: ${line.slice(0, 100)}`)
 	}
 	if (subjectHeads !== 1 || subjectTrees !== 1) {
 		throw new GateFailure("AA01_DETAIL_INTEGRITY", "production detail lacks its single subject identity rows")
+	}
+	if (runIds !== 1 || !/^[A-Za-z0-9._-]+$/.test(runId)) {
+		throw new GateFailure("AA01_DETAIL_INTEGRITY", "production detail lacks its single RUN identity row")
 	}
 	const specs = new Map(AA01C3C4_PRODUCTION_VARIANTS.map((v) => [v.id, v]))
 	const registeredIds = new Set(target.productionMutantIds)
@@ -6054,7 +6077,7 @@ function aa01VerifyProductionDetail(outDir: string, target: VtkAaTargetSpec): vo
 		const spec = specs.get(id)!
 		const row = byVariant.get(id)
 		if (row === undefined) throw new GateFailure("AA01_DETAIL_INTEGRITY", `detail lacks VARIANT ${id}`)
-		for (const field of ["FAMILIES", "FILE", "DEFECT", "MUTANT_SHA256", "SUITE", "DESIGNATED", "EXIT", "VERDICT", "REASON"]) {
+		for (const field of ["FAMILIES", "FILE", "DEFECT", "ORIGINAL_SHA256", "MUTANT_SHA256", "WITNESS_SHA256", "SUITE", "DESIGNATED", "EXIT", "VERDICT", "REASON"]) {
 			if (!row.has(field) || row.get(field)!.length === 0) {
 				throw new GateFailure("AA01_DETAIL_INTEGRITY", `VARIANT ${id} lacks ${field}`)
 			}
@@ -6065,7 +6088,59 @@ function aa01VerifyProductionDetail(outDir: string, target: VtkAaTargetSpec): vo
 		if (row.get("FILE") !== spec.file) throw new GateFailure("AA01_DETAIL_INTEGRITY", `VARIANT ${id} FILE ${row.get("FILE")} != registered ${spec.file}`)
 		if (row.get("SUITE") !== spec.suite) throw new GateFailure("AA01_DETAIL_INTEGRITY", `VARIANT ${id} SUITE != registered suite`)
 		if (row.get("FAMILIES") !== spec.families.join(",")) throw new GateFailure("AA01_DETAIL_INTEGRITY", `VARIANT ${id} FAMILIES != registered families`)
-		if (!/^[0-9a-f]{64}$/.test(row.get("MUTANT_SHA256") ?? "")) throw new GateFailure("AA01_DETAIL_INTEGRITY", `VARIANT ${id} carries an invalid MUTANT_SHA256`)
+		// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C1: recompute the expected mutation from
+		// the FROZEN original + registered unique edit (never a bare 64-hex check).
+		const recomputed = aa01RecomputeMutant(spec.file, spec.from, spec.to)
+		if (recomputed.anchors !== 1) {
+			throw new GateFailure("AA01_DETAIL_INTEGRITY", `registered edit for ${id} has ${recomputed.anchors} anchors in ${spec.file}`)
+		}
+		if (row.get("ORIGINAL_SHA256") !== recomputed.originalSha) {
+			throw new GateFailure("AA01_DETAIL_INTEGRITY", `VARIANT ${id} ORIGINAL_SHA256 != SHA-256 of the current original ${spec.file}`)
+		}
+		if (row.get("MUTANT_SHA256") !== recomputed.mutantSha) {
+			throw new GateFailure("AA01_DETAIL_INTEGRITY", `VARIANT ${id} MUTANT_SHA256 != recomputed mutation of the frozen original`)
+		}
+		if (row.get("WITNESS_SHA256") !== sha256(read(join(ROOT, spec.suite)))) {
+			throw new GateFailure("AA01_DETAIL_INTEGRITY", `VARIANT ${id} WITNESS_SHA256 != SHA-256 of the witness ${spec.suite}`)
+		}
+		for (const token of spec.expectedTokens ?? []) {
+			if (!(row.get("REASON") ?? "").includes(token)) {
+				throw new GateFailure("AA01_DETAIL_INTEGRITY", `VARIANT ${id} REASON lacks semantic discriminator ${token}`)
+			}
+		}
+	}
+	// Raw artifact binding: exact alias set, exact file name, exact digest, exact existence.
+	const expectedArtifacts = new Map<string, string>()
+	const addExpected = (alias: string, filename: string): void => {
+		expectedArtifacts.set(alias, filename)
+	}
+	for (const fullSuite of requiredSuites) {
+		const s = fullSuite.split("/").pop()!
+		addExpected(`LOG:baseline-${s}`, `pm-${runId}-baseline-${s}.log`)
+		addExpected(`REPORT:baseline-${s}`, `pm-${runId}-baseline-${s}-report.json`)
+		addExpected(`LOG:restore-${s}`, `pm-${runId}-restore-${s}.log`)
+		addExpected(`REPORT:restore-${s}`, `pm-${runId}-restore-${s}-report.json`)
+	}
+	for (const id of target.productionMutantIds) {
+		addExpected(`LOG:variant-${id}-mutant`, `pm-${runId}-variant-${id}-mutant.log`)
+		addExpected(`REPORT:variant-${id}-mutant`, `pm-${runId}-variant-${id}-mutant-report.json`)
+	}
+	for (const [alias, expectedFile] of expectedArtifacts) {
+		const got = artifacts.get(alias)
+		if (got === undefined) throw new GateFailure("AA01_DETAIL_INTEGRITY", `detail lacks ARTIFACT ${alias}`)
+		if (got.file !== expectedFile) throw new GateFailure("AA01_DETAIL_INTEGRITY", `ARTIFACT ${alias} file ${got.file} != expected ${expectedFile}`)
+	}
+	for (const alias of artifacts.keys()) {
+		if (!expectedArtifacts.has(alias)) throw new GateFailure("AA01_DETAIL_INTEGRITY", `detail carries an unexpected ARTIFACT ${alias}`)
+	}
+	const boundFiles = new Map<string, string>()
+	for (const [alias, got] of artifacts) {
+		if (boundFiles.has(got.file)) throw new GateFailure("AA01_DETAIL_INTEGRITY", `ARTIFACT file ${got.file} bound by more than one alias`)
+		boundFiles.set(got.file, alias)
+		const p = join(outDir, got.file)
+		if (!existsSync(p)) throw new GateFailure("AA01_DETAIL_INTEGRITY", `ARTIFACT ${alias} file ${got.file} is absent from the run directory`)
+		const actual = sha256(readFileSync(p))
+		if (actual !== got.sha) throw new GateFailure("AA01_DETAIL_INTEGRITY", `ARTIFACT ${alias} digest ${got.sha} != SHA-256 of the actual bytes ${actual}`)
 	}
 	const registeredFiles = new Set(
 		AA01C3C4_PRODUCTION_VARIANTS.filter((v) => registeredIds.has(v.id)).map((v) => v.file),
@@ -6444,6 +6519,7 @@ function completeAa01SyntheticReceipt(
 	detail: { name: string; bytes: Buffer } | undefined,
 ): Aa01ReceiptFixture {
 	const sha = (p: string): string => sha256(read(join(ROOT, p)))
+	let artifacts: { name: string; bytes: Buffer }[] | undefined
 	if (gate.gateId === "correspondence") {
 		const bytes = Buffer.from(
 			`${target.rosterRowIds
@@ -6483,27 +6559,52 @@ function completeAa01SyntheticReceipt(
 		const files = [
 			...new Set(AA01C3C4_PRODUCTION_VARIANTS.filter((v) => target.productionMutantIds.includes(v.id)).map((v) => v.file)),
 		]
+		const runId = "synthetic"
+		artifacts = []
+		const artifactLines: string[] = []
+		const addArtifact = (alias: string, name: string, bytes: Buffer): void => {
+			artifacts!.push({ name, bytes })
+			artifactLines.push(`ARTIFACT ${alias} file=${name} sha256=${createHash("sha256").update(bytes).digest("hex")}`)
+		}
+		for (const s of suites) {
+			addArtifact(`LOG:baseline-${s}`, `pm-${runId}-baseline-${s}.log`, Buffer.from("synthetic baseline log\n", "utf8"))
+			addArtifact(`REPORT:baseline-${s}`, `pm-${runId}-baseline-${s}-report.json`, Buffer.from('{"synthetic":true,"phase":"baseline"}\n', "utf8"))
+		}
+		for (const id of target.productionMutantIds) {
+			addArtifact(`LOG:variant-${id}-mutant`, `pm-${runId}-variant-${id}-mutant.log`, Buffer.from(`synthetic mutant log ${id}\n`, "utf8"))
+			addArtifact(`REPORT:variant-${id}-mutant`, `pm-${runId}-variant-${id}-mutant-report.json`, Buffer.from(`{"synthetic":true,"variant":"${id}"}\n`, "utf8"))
+		}
+		for (const s of suites) {
+			addArtifact(`LOG:restore-${s}`, `pm-${runId}-restore-${s}.log`, Buffer.from("synthetic restore log\n", "utf8"))
+			addArtifact(`REPORT:restore-${s}`, `pm-${runId}-restore-${s}-report.json`, Buffer.from('{"synthetic":true,"phase":"restore"}\n', "utf8"))
+		}
 		const detailLines = [
+			`RUN=${runId}`,
 			`SUBJECT_HEAD=${subject.head}`,
 			`SUBJECT_TREE=${subject.tree}`,
 			`GATE=${gate.gate}`,
 			...suites.map((s) => `BASELINE suite=${s} exit=0 failed=0 PASS`),
 			...target.productionMutantIds.flatMap((id) => {
 				const spec = specs.get(id)!
+				const recomputed = aa01RecomputeMutant(spec.file, spec.from, spec.to)
+				const reason = ["fixture_semantic_failure", ...(spec.expectedTokens ?? [])].join(" ")
 				return [
 					`VARIANT ${id} FAMILIES=${spec.families.join(",")}`,
 					`VARIANT ${id} FILE=${spec.file}`,
 					`VARIANT ${id} DEFECT=${spec.defect}`,
-					`VARIANT ${id} MUTANT_SHA256=${"a".repeat(64)}`,
+					`VARIANT ${id} ORIGINAL_SHA256=${recomputed.originalSha}`,
+					`VARIANT ${id} MUTANT_SHA256=${recomputed.mutantSha}`,
+					`VARIANT ${id} WITNESS_SHA256=${sha(spec.suite)}`,
 					`VARIANT ${id} SUITE=${spec.suite}`,
 					`VARIANT ${id} DESIGNATED=${spec.designatedCase}`,
 					`VARIANT ${id} EXIT=1`,
 					`VARIANT ${id} VERDICT=KILLED`,
-					`VARIANT ${id} REASON=fixture_semantic_failure`,
+					`VARIANT ${id} REASON=${reason}`,
 				]
 			}),
 			...suites.map((s) => `RESTORED suite=${s} exit=0 failed=0 PASS`),
 			...files.map((f) => `SOURCE_CONSERVED file=${f} sha256=${sha(f)}`),
+			...artifactLines,
 		]
 		const bytes = Buffer.from(`${detailLines.join("\n")}\n`, "utf8")
 		detail = { name: "production-mutants-detail.txt", bytes }
@@ -6544,7 +6645,7 @@ function completeAa01SyntheticReceipt(
 			return line
 		})
 	}
-	return { text: `${merged.join("\n")}\n`, detail }
+	return { text: `${merged.join("\n")}\n`, detail, artifacts }
 }
 
 function aa01RunDirOrFail(): string {
@@ -6560,6 +6661,8 @@ function aa01RunDirOrFail(): string {
 export interface Aa01ReceiptFixture {
 	readonly text: string
 	readonly detail?: { readonly name: string; readonly bytes: Buffer }
+	/** ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C1: raw per-phase artifacts bound by detail. */
+	readonly artifacts?: readonly { readonly name: string; readonly bytes: Buffer }[]
 }
 
 export function aa01SyntheticReceipt(
@@ -6650,6 +6753,7 @@ export function runAa01AdversarialControls(
 	): Aa01ReceiptFixture => {
 		const fixture = aa01SyntheticReceipt(gate, target, subject, override)
 		if (fixture.detail !== undefined) writeFileSync(join(dir, fixture.detail.name), fixture.detail.bytes)
+		for (const art of fixture.artifacts ?? []) writeFileSync(join(dir, art.name), art.bytes)
 		return fixture
 	}
 	const mustReject = (label: string, expectedBoundary: string, body: () => void): void => {
@@ -6865,6 +6969,52 @@ export function runAa01AdversarialControls(
 		const mutated = base.detail!.bytes.toString("utf8").replace(
 			/SOURCE_CONSERVED file=apps\/vscode\/src\/sdk\/sdk-tool-policies\.ts sha256=[0-9a-f]{64}/,
 			`SOURCE_CONSERVED file=apps/vscode/src/sdk/sdk-tool-policies.ts sha256=${"0".repeat(64)}`,
+		)
+		const f = writeFixture(dir, prodGate, { __DETAIL_BYTES: mutated })
+		validateAa01GateReceipt(prodGate, target, f.text, subject, dir)
+	})
+	mustReject("PRODUCTION_WRONG_MUTANT_HASH", "AA01_DETAIL_INTEGRITY", () => {
+		const dir = dirFor("prod-wrong-mutant-hash")
+		const base = aa01SyntheticReceipt(prodGate, target, subject)
+		const mutated = base.detail!.bytes.toString("utf8").replace(
+			/VARIANT PM-M01 MUTANT_SHA256=[0-9a-f]{64}/,
+			`VARIANT PM-M01 MUTANT_SHA256=${"0".repeat(64)}`,
+		)
+		const f = writeFixture(dir, prodGate, { __DETAIL_BYTES: mutated })
+		validateAa01GateReceipt(prodGate, target, f.text, subject, dir)
+	})
+	mustReject("PRODUCTION_MISSING_ARTIFACT", "AA01_DETAIL_INTEGRITY", () => {
+		const dir = dirFor("prod-missing-artifact")
+		const f = writeFixture(dir, prodGate)
+		rmSync(join(dir, f.artifacts![0]!.name), { force: true })
+		validateAa01GateReceipt(prodGate, target, f.text, subject, dir)
+	})
+	mustReject("PRODUCTION_ARTIFACT_TAMPERED", "AA01_DETAIL_INTEGRITY", () => {
+		const dir = dirFor("prod-tampered-artifact")
+		const f = writeFixture(dir, prodGate)
+		writeFileSync(join(dir, f.artifacts![0]!.name), "tampered\n", "utf8")
+		validateAa01GateReceipt(prodGate, target, f.text, subject, dir)
+	})
+	mustReject("PRODUCTION_WRONG_RUN_ID", "AA01_DETAIL_INTEGRITY", () => {
+		const dir = dirFor("prod-wrong-run-id")
+		const base = aa01SyntheticReceipt(prodGate, target, subject)
+		const mutated = base.detail!.bytes.toString("utf8").replace(/^RUN=synthetic$/m, "RUN=foreignrun")
+		const f = writeFixture(dir, prodGate, { __DETAIL_BYTES: mutated })
+		validateAa01GateReceipt(prodGate, target, f.text, subject, dir)
+	})
+	mustReject("PRODUCTION_SKIPPED_CASE", "AA01_DETAIL_INTEGRITY", () => {
+		const dir = dirFor("prod-skipped-case")
+		const base = aa01SyntheticReceipt(prodGate, target, subject)
+		const mutated = base.detail!.bytes.toString("utf8").replace("VARIANT PM-M01 EXIT=1", "VARIANT PM-M01 EXIT=0")
+		const f = writeFixture(dir, prodGate, { __DETAIL_BYTES: mutated })
+		validateAa01GateReceipt(prodGate, target, f.text, subject, dir)
+	})
+	mustReject("PRODUCTION_MISSING_SEMANTIC_TOKEN", "AA01_DETAIL_INTEGRITY", () => {
+		const dir = dirFor("prod-missing-token")
+		const base = aa01SyntheticReceipt(prodGate, target, subject)
+		const mutated = base.detail!.bytes.toString("utf8").replace(
+			/^VARIANT PM-M01 REASON=.*$/m,
+			"VARIANT PM-M01 REASON=fixture_semantic_failure",
 		)
 		const f = writeFixture(dir, prodGate, { __DETAIL_BYTES: mutated })
 		validateAa01GateReceipt(prodGate, target, f.text, subject, dir)

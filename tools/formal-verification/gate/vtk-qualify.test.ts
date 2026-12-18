@@ -2180,6 +2180,7 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C4 W3 — canonical AA target registration an
 			const dir = mkdtempSync(join(tmpdir(), `aa01-gate-${gate.gateId}-`))
 			const fixture = aa01SyntheticReceipt(gate, target, subject)
 			if (fixture.detail !== undefined) writeFileSync(join(dir, fixture.detail.name), fixture.detail.bytes)
+			for (const art of fixture.artifacts ?? []) writeFileSync(join(dir, art.name), art.bytes)
 			expect(validateAa01GateReceipt(gate, target, fixture.text, subject, dir)).toMatch(/^[0-9a-f]{64}$/)
 		}
 	})
