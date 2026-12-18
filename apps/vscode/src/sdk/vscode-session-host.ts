@@ -63,9 +63,17 @@ import {
 import { installSelectionResponseCaptureSink } from "./bounded-objective-selection-capture"
 import { type CommandJobLifecycleEvent, CommandJobManager, type CommandJobState } from "./command-job-manager"
 import { createProductionPendingPromptCapture } from "./continuation-cardinality-authority.session-host-capture"
+import {
+	createSessionCodeIntelligenceReadAuthority,
+	type SessionCodeIntelligenceReadAuthority,
+} from "./code-intelligence-session-authority"
 // ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W2): the centralized
 // feature-default registry's resolved activation decision.
-import { resolveHepCompactionShadowArmedFromProfile, resolveStructuredCommandJoinMode } from "./dogfood-feature-activation"
+import {
+	resolveCodeIntelligenceEnabled,
+	resolveHepCompactionShadowArmedFromProfile,
+	resolveStructuredCommandJoinMode,
+} from "./dogfood-feature-activation"
 import { type VscodeGitTelemetry, VscodeGitTelemetryManager } from "./git-telemetry"
 // ACT-CLINEMM-HEP-PRODUCTION-SHADOW-01 (W3): the DEFAULT-OFF compaction
 // shadow installation and its receipt publisher.
@@ -391,6 +399,12 @@ export class VscodeSessionHost implements SdkSessionHost {
 	 */
 	private readonly shadowInstallation: { current?: HepCompactionShadowInstallation }
 	/**
+	 * ACT-CLINEMM-ALS-04-C2 (F08): the host-OBJECT-owned incumbent read authority
+	 * for the read-only `code_intelligence` route. Bound to the session cwd and
+	 * revoked (disposed) when the session is replaced or this host is disposed.
+	 */
+	private readonly codeIntelligenceAuthority: { current?: SessionCodeIntelligenceReadAuthority }
+	/**
 	 * ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01-C1-C2 (W1/F03):
 	 * the host-wired background notify coordinator. Held so the incumbent
 	 * ABORT lifecycle can release this session's deferred canonical
@@ -404,6 +418,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 		prepareStartSessionInput: (input: ClineCoreStartInput) => Promise<ClineCoreStartInput>,
 		options: VscodeSessionHostOptions,
 		shadowInstallation: { current?: HepCompactionShadowInstallation },
+		codeIntelligenceAuthority: { current?: SessionCodeIntelligenceReadAuthority },
 	) {
 		this.inner = inner
 		this.commandJobManager = commandJobManager
@@ -411,6 +426,7 @@ export class VscodeSessionHost implements SdkSessionHost {
 		this.prepareStartSessionInput = prepareStartSessionInput
 		this.gitTelemetry = new VscodeGitTelemetryManager(options.telemetry)
 		this.shadowInstallation = shadowInstallation
+		this.codeIntelligenceAuthority = codeIntelligenceAuthority
 		this.backgroundNotifyCoordinator = options.backgroundNotifyCoordinator
 	}
 	updateSessionModel?(sessionId: string, modelId: string): Promise<void> {
@@ -508,6 +524,9 @@ export class VscodeSessionHost implements SdkSessionHost {
 		// variable, so nothing ever released it and its evaluator children
 		// outlived the session that created them.
 		const shadowInstallation: { current?: HepCompactionShadowInstallation } = {}
+		// ACT-CLINEMM-ALS-04-C2 (F08): holder for the session-bound incumbent read
+		// authority (replaced + revoked on session replacement / host dispose).
+		const codeIntelligenceAuthority: { current?: SessionCodeIntelligenceReadAuthority } = {}
 
 		// Both start and checkpoint restore use the same input preparation.
 		const prepareStartSessionInput = async (input: ClineCoreStartInput): Promise<ClineCoreStartInput> => {
@@ -896,8 +915,26 @@ export class VscodeSessionHost implements SdkSessionHost {
 			// explicit operator disable) the tool keeps the incumbent
 			// `"yield"` policy byte-for-byte.
 			const backgroundJoinMode: "yield" | "join" = resolveStructuredCommandJoinMode(effectiveTerminalExecutionMode)
+			// ACT-CLINEMM-ALS-04-C2 (F08): populate the predicate the engine
+			// consumes with the REAL incumbent read authority — an initialized,
+			// task-bound `.clineignore` controller for THIS session cwd. Fail
+			// closed on absent/uninitialized/disposed authority; revoked when the
+			// session is replaced.
+			let codeIntelligenceReadAuthority:
+				| ((absolutePath: string) => boolean | "unavailable" | undefined)
+				| undefined
+			if (resolveCodeIntelligenceEnabled()) {
+				const previousAuthority = codeIntelligenceAuthority.current
+				codeIntelligenceAuthority.current = undefined
+				if (previousAuthority !== undefined) await previousAuthority.dispose()
+				const authority = createSessionCodeIntelligenceReadAuthority(inputWithRemoteConfig.config.cwd)
+				await authority.initialize()
+				codeIntelligenceAuthority.current = authority
+				codeIntelligenceReadAuthority = (absolutePath: string) => authority.resolveReadAuthority(absolutePath)
+			}
 			const extraTools = await createVscodeExtraTools(options.mcpHub, {
 				cwd: inputWithRemoteConfig.config.cwd,
+				codeIntelligenceReadAuthority,
 				getTerminalManager: options.getTerminalManager,
 				vscodeTerminalExecutionMode: effectiveTerminalExecutionMode,
 				backgroundJoinMode,
@@ -1204,7 +1241,14 @@ export class VscodeSessionHost implements SdkSessionHost {
 		// (inner, commandJobManager, prepareStartSessionInput, options) so the
 		// fork's command-job manager AND upstream's git telemetry are both
 		// persisted on the host instance.
-		const host = new VscodeSessionHost(inner, commandJobManager, prepareStartSessionInput, options, shadowInstallation)
+		const host = new VscodeSessionHost(
+			inner,
+			commandJobManager,
+			prepareStartSessionInput,
+			options,
+			shadowInstallation,
+			codeIntelligenceAuthority,
+		)
 		// ACT-CLINEMM-BACKGROUND-COMMAND-LIVENESS-AUTHORITY-SPLIT01:
 		// BJLA diagnostic — capture `manager_constructed` AFTER the
 		// host instance exists so `getDiagnosticHostId(host)` can
@@ -1507,6 +1551,18 @@ export class VscodeSessionHost implements SdkSessionHost {
 			} catch (error) {
 				Logger.warn(
 					`[VscodeSessionHost] the compaction shadow disposal failed: ${error instanceof Error ? error.message : String(error)}`,
+				)
+			}
+		}
+		// ACT-CLINEMM-ALS-04-C2 (F08): revoke the session-bound read authority.
+		const ownedReadAuthority = this.codeIntelligenceAuthority.current
+		this.codeIntelligenceAuthority.current = undefined
+		if (ownedReadAuthority !== undefined) {
+			try {
+				await ownedReadAuthority.dispose()
+			} catch (error) {
+				Logger.warn(
+					`[VscodeSessionHost] the code-intelligence read authority disposal failed: ${error instanceof Error ? error.message : String(error)}`,
 				)
 			}
 		}

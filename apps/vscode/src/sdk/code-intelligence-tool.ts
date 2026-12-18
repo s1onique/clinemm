@@ -168,6 +168,15 @@ export interface CodeIntelligenceHost {
 	 */
 	authorizeReadPath(absolutePath: string): Promise<CodeIntelligenceReadDecision>
 	resolveSourceDocument(absolutePath: string): Promise<CodeIntelligenceDocumentSnapshot | undefined>
+	/**
+	 * ACT-CLINEMM-ALS-04-C2 (F11): a NARROW SYNCHRONOUS freshness read of the
+	 * CURRENTLY open source document, used by the final synchronous publication
+	 * gate (where the host API permits it). It must NOT perform I/O or open a
+	 * document — an absent/unopened document is `undefined` (treated as stale).
+	 * When a host does not expose it, the tool relies on the awaited
+	 * `resolveSourceDocument` revalidation immediately before publication.
+	 */
+	peekSourceDocument?(absolutePath: string): CodeIntelligenceDocumentSnapshot | undefined
 	dispatchProviderCommand(command: string, absolutePath: string, line: number, character: number): Promise<unknown>
 	/** Host-scoped admission lane shared across tool instances/sessions. */
 	lane?: CodeIntelligenceLane
@@ -309,13 +318,103 @@ async function runCodeIntelligenceRequest(
 		return { status: "unauthorized", operation, reason: "workspace_untrusted" }
 	}
 
-	// SOURCE PATH AUTHORITY: realpath containment (refuse before any provider call).
+	// SOURCE PATH AUTHORITY (syntactic pre-check before any blocking work).
 	const pathRejection = readRequestPath(request.path)
 	if (pathRejection !== undefined) {
 		return { status: pathRejection.status, operation, reason: pathRejection.reason }
 	}
 	const absolutePath = path.resolve(workspaceRoot, request.path)
+
+	// ACT-CLINEMM-ALS-04-C2 (F10): acquire the host-wide single admission lane
+	// BEFORE any potentially blocking request work, so an extra request is
+	// rejected with no provider work and no document open.
+	const lane = host.lane ?? localLane
+	if (!lane.tryAcquire()) {
+		return { status: "deadline_or_occupied", operation, reason: "lane_occupied" }
+	}
+
+	// ACT-CLINEMM-ALS-04-C2 (F10): the whole-request budget starts at ENTRY,
+	// before async path/authority/document resolution. Expiry is STICKY.
+	let expired = false
+	let timer: ReturnType<typeof setTimeout> | undefined
+	const deadline = new Promise<{ kind: "deadline" }>((resolve) => {
+		timer = setTimeout(() => {
+			expired = true
+			resolve({ kind: "deadline" })
+		}, limits.deadlineMs)
+		;(timer as { unref?: () => void }).unref?.()
+	})
+	const isExpired = () => expired
+
+	// The admitted work: admission + dispatch + normalization + every
+	// revalidation. The lane is released ONLY when this promise settles.
+	const settledWork = runAdmittedLifecycle({
+		operation,
+		absolutePath,
+		workspaceRoot,
+		request,
+		context,
+		host,
+		limits,
+		isExpired,
+	}).then(
+		(value) => ({ kind: "value" as const, value }),
+		() => ({ kind: "error" as const }),
+	)
+	const watched = settledWork.then((settled) => {
+		lane.release()
+		return settled
+	})
+
+	const outcome = await Promise.race([watched, deadline])
+	if (timer !== undefined) clearTimeout(timer)
+
+	if (outcome.kind === "deadline") {
+		// Deadline vs provider termination are distinguished: the admitted work
+		// may still be running; the lane stays occupied until it settles.
+		return { status: "deadline_or_occupied", operation, reason: "provider_deadline" }
+	}
+	if (outcome.kind === "error") {
+		return { status: "provider_error", operation, reason: "tool_internal_error" }
+	}
+	return outcome.value
+}
+
+interface AdmissionLifecycleRequest {
+	operation: CodeIntelligenceOperation
+	absolutePath: string
+	workspaceRoot: string
+	request: CodeIntelligenceRequest
+	context: AgentToolContext
+	host: CodeIntelligenceHost
+	limits: CodeIntelligenceLimits
+	isExpired: () => boolean
+}
+
+/**
+ * ACT-CLINEMM-ALS-04-C2 (F10) — the admitted lifecycle, INCLUDING async
+ * pre-admission (containment, incumbent read authority, source document), so
+ * the whole request is bounded by the entry deadline and holds the lane.
+ * Sticky expiry/cancellation: after every awaited boundary the admission
+ * re-checks expiry and cancellation and refuses rather than opening a document
+ * or dispatching a provider command.
+ */
+async function runAdmittedLifecycle(req: AdmissionLifecycleRequest): Promise<CodeIntelligenceResult> {
+	const { operation, absolutePath, workspaceRoot, request, context, host, limits, isExpired } = req
+
+	const stickyPreAdmission = (): CodeIntelligenceResult | undefined => {
+		if (context.signal?.aborted) return { status: "cancelled", operation, reason: "task_cancelled" }
+		if (isExpired()) return { status: "deadline_or_occupied", operation, reason: "provider_deadline" }
+		if (host.resolveWorkspaceRoot() !== workspaceRoot || host.isWorkspaceTrusted() !== true) {
+			return { status: "unauthorized", operation, reason: "authority_changed" }
+		}
+		return undefined
+	}
+
+	// SOURCE PATH AUTHORITY: realpath containment (refuse before any provider call).
 	const classification = await host.classifyPath(absolutePath)
+	const stickyAfterClassify = stickyPreAdmission()
+	if (stickyAfterClassify !== undefined) return stickyAfterClassify
 	if (classification === "outside") {
 		return { status: "unauthorized", operation, reason: "path_outside_workspace" }
 	}
@@ -324,22 +423,21 @@ async function runCodeIntelligenceRequest(
 	}
 
 	// ACT-CLINEMM-ALS-04-C1 (F01): INCUMBENT READ AUTHORITY for the SOURCE,
-	// checked BEFORE any document access or provider dispatch. Containment
-	// alone is not data authorization: the incumbent read/ignore/deny policy
-	// must admit the path, and an unavailable policy fails closed.
+	// checked BEFORE any document access or provider dispatch.
 	const sourceRead = await authorizeRead(host, absolutePath)
+	const stickyAfterRead = stickyPreAdmission()
+	if (stickyAfterRead !== undefined) return stickyAfterRead
 	if (sourceRead === "denied") {
 		return { status: "unauthorized", operation, reason: "source_read_denied" }
 	}
 	if (sourceRead !== "allowed") {
 		return { status: "unavailable", operation, reason: "read_authority_unavailable" }
 	}
-	if (context.signal?.aborted) {
-		return { status: "cancelled", operation, reason: "task_cancelled" }
-	}
 
 	// SOURCE DOCUMENT IDENTITY + BOUNDS (no clamping; dirty buffers refused).
 	const snapshot = await host.resolveSourceDocument(absolutePath)
+	const stickyAfterSnapshot = stickyPreAdmission()
+	if (stickyAfterSnapshot !== undefined) return stickyAfterSnapshot
 	if (snapshot === undefined) {
 		return { status: "unavailable", operation, reason: "source_document_unavailable" }
 	}
@@ -354,18 +452,7 @@ async function runCodeIntelligenceRequest(
 		return { status: "invalid_input", operation, reason: "column_out_of_range" }
 	}
 
-	// ACT-CLINEMM-ALS-04-C1 (F04): the admitted lane is the HOST's when one is
-	// supplied, so distinct tool instances / sessions in the same editor host
-	// share ONE bounded slot.
-	const lane = host.lane ?? localLane
-	if (!lane.tryAcquire()) {
-		return { status: "deadline_or_occupied", operation, reason: "lane_occupied", documentVersion: snapshot.version }
-	}
-
-	// The admitted work: dispatch + normalization + every revalidation. The
-	// lane is released ONLY when this promise actually settles, so a deadline
-	// that wins the race leaves the accounting intact.
-	const settledWork = runAdmittedRequest({
+	return await runAdmittedRequest({
 		operation,
 		absolutePath,
 		workspaceRoot,
@@ -374,33 +461,8 @@ async function runCodeIntelligenceRequest(
 		context,
 		host,
 		limits,
-	}).then(
-		(value) => ({ kind: "value" as const, value }),
-		() => ({ kind: "error" as const }),
-	)
-	const watched = settledWork.then((settled) => {
-		lane.release()
-		return settled
+		isExpired,
 	})
-
-	let timer: ReturnType<typeof setTimeout> | undefined
-	const deadline = new Promise<{ kind: "deadline" }>((resolve) => {
-		timer = setTimeout(() => resolve({ kind: "deadline" }), limits.deadlineMs)
-		;(timer as { unref?: () => void }).unref?.()
-	})
-
-	const outcome = await Promise.race([watched, deadline])
-	if (timer !== undefined) clearTimeout(timer)
-
-	if (outcome.kind === "deadline") {
-		// Deadline vs provider termination are distinguished: the admitted work
-		// may still be running; the lane stays occupied until it settles.
-		return { status: "deadline_or_occupied", operation, reason: "provider_deadline", documentVersion: snapshot.version }
-	}
-	if (outcome.kind === "error") {
-		return { status: "provider_error", operation, reason: "tool_internal_error", documentVersion: snapshot.version }
-	}
-	return outcome.value
 }
 
 interface AdmittedRequest {
@@ -412,6 +474,7 @@ interface AdmittedRequest {
 	context: AgentToolContext
 	host: CodeIntelligenceHost
 	limits: CodeIntelligenceLimits
+	isExpired: () => boolean
 }
 
 /**
@@ -423,13 +486,15 @@ interface AdmittedRequest {
  * normalization, and SYNCHRONOUSLY immediately before the value is returned.
  */
 async function runAdmittedRequest(req: AdmittedRequest): Promise<CodeIntelligenceResult> {
-	const { operation, absolutePath, workspaceRoot, snapshot, request, context, host, limits } = req
+	const { operation, absolutePath, workspaceRoot, snapshot, request, context, host, limits, isExpired } = req
 	const documentVersion = snapshot.version
 
 	// ---- boundary 1: immediately BEFORE the provider dispatch -------------
-	const first = checkContinuity(context, host, workspaceRoot)
+	const first = checkContinuity(context, host, workspaceRoot, isExpired)
 	if (first !== undefined) return { ...first, operation, documentVersion }
 	const liveRead = await authorizeRead(host, absolutePath)
+	const stickyAfterLiveRead = checkContinuity(context, host, workspaceRoot, isExpired)
+	if (stickyAfterLiveRead !== undefined) return { ...stickyAfterLiveRead, operation, documentVersion }
 	if (liveRead !== "allowed") {
 		return {
 			status: liveRead === "denied" ? "unauthorized" : "unavailable",
@@ -439,6 +504,8 @@ async function runAdmittedRequest(req: AdmittedRequest): Promise<CodeIntelligenc
 		}
 	}
 	const containment = await host.classifyPath(absolutePath)
+	const stickyAfterContainment = checkContinuity(context, host, workspaceRoot, isExpired)
+	if (stickyAfterContainment !== undefined) return { ...stickyAfterContainment, operation, documentVersion }
 	if (containment !== "inside") {
 		return {
 			status: containment === "outside" ? "unauthorized" : "unavailable",
@@ -448,7 +515,7 @@ async function runAdmittedRequest(req: AdmittedRequest): Promise<CodeIntelligenc
 		}
 	}
 	// Synchronous re-check after the awaits above, immediately before dispatch.
-	const second = checkContinuity(context, host, workspaceRoot)
+	const second = checkContinuity(context, host, workspaceRoot, isExpired)
 	if (second !== undefined) return { ...second, operation, documentVersion }
 
 	// Exactly ONE checked conversion: 1-based UTF-16 -> 0-based VS Code Position.
@@ -468,7 +535,7 @@ async function runAdmittedRequest(req: AdmittedRequest): Promise<CodeIntelligenc
 	}
 
 	// ---- boundary 2: immediately AFTER the provider settles ---------------
-	const third = checkContinuity(context, host, workspaceRoot)
+	const third = checkContinuity(context, host, workspaceRoot, isExpired)
 	if (third !== undefined) return { ...third, operation, documentVersion }
 	const sourceAfterProvider = await revalidateSource(host, absolutePath, snapshot)
 	if (sourceAfterProvider !== undefined) return { ...sourceAfterProvider, operation, documentVersion }
@@ -480,27 +547,115 @@ async function runAdmittedRequest(req: AdmittedRequest): Promise<CodeIntelligenc
 			: await finalizeLocationResult(raw, operation, documentVersion, host, workspaceRoot, limits.maxLocations)
 
 	// ---- boundary 4: FINAL revalidation immediately before publication ----
-	const finalContinuity = checkContinuity(context, host, workspaceRoot)
+	const finalContinuity = checkContinuity(context, host, workspaceRoot, isExpired)
 	if (finalContinuity !== undefined) return { ...finalContinuity, operation, documentVersion }
+	// ACT-CLINEMM-ALS-04-C2 (F09): re-establish SOURCE read permission in the
+	// final publication path (it was only checked before dispatch before).
+	const finalRead = await authorizeRead(host, absolutePath)
+	if (finalRead !== "allowed") {
+		return {
+			status: finalRead === "denied" ? "unauthorized" : "unavailable",
+			operation,
+			reason: finalRead === "denied" ? "source_read_denied" : "read_authority_unavailable",
+			documentVersion,
+		}
+	}
 	const finalSource = await revalidateSource(host, absolutePath, snapshot)
 	if (finalSource !== undefined) return { ...finalSource, operation, documentVersion }
-	// Synchronous liveness/identity gate: nothing awaits between here and the
-	// returned value, so a cancellation or authority change cannot slip in.
+	// ACT-CLINEMM-ALS-04-C2 (F09): recheck every disclosed target's
+	// authorization before disclosure — an early accepted target can be
+	// invalidated while a later target is normalized. Any newly-denied target
+	// is filtered out (never disclosed).
+	let published = result
+	if (result.locations !== undefined && result.locations.length > 0) {
+		published = await reauthorizeDisclosedTargets(result, host, workspaceRoot)
+	}
+	// Synchronous liveness/identity/authority gate: nothing awaits between here
+	// and the returned value, so a cancellation, authority, or document change
+	// cannot slip in.
 	if (context.signal?.aborted) {
 		return { status: "cancelled", operation, reason: "task_cancelled", documentVersion }
+	}
+	if (isExpired()) {
+		return { status: "deadline_or_occupied", operation, reason: "provider_deadline", documentVersion }
 	}
 	if (host.resolveWorkspaceRoot() !== workspaceRoot || host.isWorkspaceTrusted() !== true) {
 		return { status: "unauthorized", operation, reason: "authority_changed", documentVersion }
 	}
-	return fitResultToBudget(result, limits.maxOutputBytes)
+	// ACT-CLINEMM-ALS-04-C2 (F11): the last synchronous gate ALSO checks the
+	// source document's identity/version/dirtiness through a narrow synchronous
+	// freshness read where the host exposes one (a previously captured boolean
+	// or version alone is insufficient).
+	if (typeof host.peekSourceDocument === "function") {
+		const fresh = host.peekSourceDocument(absolutePath)
+		if (
+			fresh === undefined ||
+			fresh.isDirty ||
+			fresh.documentId !== snapshot.documentId ||
+			fresh.version !== snapshot.version
+		) {
+			return { status: "stale", operation, reason: "source_document_changed", documentVersion }
+		}
+	}
+	return fitResultToBudget(published, limits.maxOutputBytes)
+}
+
+/**
+ * ACT-CLINEMM-ALS-04-C2 (F09) — recheck admitted target authorizations before
+ * disclosure. Any target the incumbent policy no longer admits is dropped from
+ * the published result and its count is attributed truthfully; a result whose
+ * every target is now filtered is reported as unavailable (never an empty
+ * authoritative semantic index).
+ */
+async function reauthorizeDisclosedTargets(
+	result: CodeIntelligenceResult,
+	host: CodeIntelligenceHost,
+	workspaceRoot: string,
+): Promise<CodeIntelligenceResult> {
+	if (result.locations === undefined || result.locations.length === 0) return result
+	const kept: CodeIntelligenceLocation[] = []
+	let newlyFiltered = 0
+	for (const location of result.locations) {
+		const absolutePath = path.resolve(workspaceRoot, location.path)
+		const decision = await authorizeRead(host, absolutePath)
+		if (decision === "allowed") {
+			kept.push(location)
+		} else {
+			newlyFiltered++
+		}
+	}
+	if (newlyFiltered === 0) return result
+	const filteredOut = (result.filteredOutLocationCount ?? 0) + newlyFiltered
+	if (kept.length === 0) {
+		return {
+			status: "unavailable",
+			operation: result.operation,
+			reason: "all_results_filtered_out",
+			documentVersion: result.documentVersion,
+			locations: [],
+			locationCount: 0,
+			filteredOutLocationCount: filteredOut,
+			truncated: result.truncated,
+		}
+	}
+	return {
+		...result,
+		locations: kept,
+		locationCount: kept.length,
+		filteredOutLocationCount: filteredOut,
+	}
 }
 
 function checkContinuity(
 	context: AgentToolContext,
 	host: CodeIntelligenceHost,
 	workspaceRoot: string,
+	isExpired: () => boolean,
 ): { status: CodeIntelligenceStatus; reason: string } | undefined {
 	if (context.signal?.aborted) return { status: "cancelled", reason: "task_cancelled" }
+	// ACT-CLINEMM-ALS-04-C2 (F10): sticky expiry is part of continuity, so no
+	// provider dispatch or payload is produced once the request has expired.
+	if (isExpired()) return { status: "deadline_or_occupied", reason: "provider_deadline" }
 	if (host.resolveWorkspaceRoot() !== workspaceRoot || host.isWorkspaceTrusted() !== true) {
 		return { status: "unauthorized", reason: "authority_changed" }
 	}

@@ -126,6 +126,23 @@ function resolveAuthorizedWorkspaceRoot(candidate: string | undefined): string |
 	return trimmed
 }
 
+function toSnapshot(openDocument: VscodeCodeIntelligenceTextDocument): CodeIntelligenceDocumentSnapshot {
+	return {
+		documentId: documentLifecycleId(openDocument),
+		version: openDocument.version,
+		isDirty: openDocument.isDirty,
+		lineCount: openDocument.lineCount,
+		lineLength: (line: number) => {
+			if (line < 1 || line > openDocument.lineCount) return undefined
+			try {
+				return openDocument.lineAt(line - 1).text.length
+			} catch {
+				return undefined
+			}
+		},
+	}
+}
+
 export function createVscodeCodeIntelligenceHost(options: VscodeCodeIntelligenceHostOptions): CodeIntelligenceHost {
 	const workspaceRoot = resolveAuthorizedWorkspaceRoot(options.workspaceRoot)
 	const loadModule = options.loadVscodeModule ?? defaultLoadVscodeModule
@@ -173,22 +190,23 @@ export function createVscodeCodeIntelligenceHost(options: VscodeCodeIntelligence
 					document = await vscode.workspace.openTextDocument(uri)
 				}
 				if (document === undefined) return undefined
-				const openDocument = document
-				const snapshot: CodeIntelligenceDocumentSnapshot = {
-					documentId: documentLifecycleId(openDocument),
-					version: openDocument.version,
-					isDirty: openDocument.isDirty,
-					lineCount: openDocument.lineCount,
-					lineLength: (line: number) => {
-						if (line < 1 || line > openDocument.lineCount) return undefined
-						try {
-							return openDocument.lineAt(line - 1).text.length
-						} catch {
-							return undefined
-						}
-					},
-				}
-				return snapshot
+				return toSnapshot(document)
+			} catch {
+				return undefined
+			}
+		},
+		// ACT-CLINEMM-ALS-04-C2 (F11): narrow SYNCHRONOUS freshness read of the
+		// CURRENTLY open source document (no I/O, no open). Used by the final
+		// synchronous publication gate. An absent document is `undefined` and
+		// the tool treats that as stale.
+		peekSourceDocument: (absolutePath: string) => {
+			try {
+				const vscode = loadModule()
+				const open = (vscode.workspace.textDocuments ?? []).find(
+					(candidate) => candidate.uri.fsPath === absolutePath && (candidate.uri.scheme ?? "file") === "file",
+				)
+				if (open === undefined) return undefined
+				return toSnapshot(open)
 			} catch {
 				return undefined
 			}
