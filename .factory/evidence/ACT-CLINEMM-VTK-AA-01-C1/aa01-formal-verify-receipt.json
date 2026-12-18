@@ -1,0 +1,31 @@
+{
+  "act": "ACT-CLINEMM-VTK-AA-01-C1",
+  "producer": "aa01.formal-verify.ts",
+  "model": "tools/formal-verification/verification/aa01.auto-approval-authority.dfy",
+  "modelSha256": "7019919eb296bfcfc2041d155b853a68664e6184f81e7de823bb2fa8f6b15766",
+  "dafnyVersion": "4.11.0",
+  "verify": {
+    "exit": 0,
+    "verified": 43,
+    "errors": 0,
+    "timeouts": 0,
+    "durationMs": 2838
+  },
+  "audit": {
+    "exit": 0,
+    "findings": 0
+  },
+  "noBypassStaticScan": {
+    "clean": true,
+    "findings": [],
+    "checkedTokens": [
+      "assume",
+      "axiom",
+      "verify_false",
+      "expect"
+    ]
+  },
+  "lemmaCount": 37,
+  "witnessMethodCount": 6,
+  "pass": true
+}

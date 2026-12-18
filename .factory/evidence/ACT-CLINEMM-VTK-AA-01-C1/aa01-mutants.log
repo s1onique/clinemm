@@ -1,0 +1,13 @@
+BASELINE_VERIFY=PASS verified=43 errors=0 sha256=7019919eb296bfcfc2041d155b853a68664e6184f81e7de823bb2fa8f6b15766
+MUTANT M01 KILLED proof_failed expectedLemma=AA01_CompositionConserves errors=2 status=4
+MUTANT M02 KILLED proof_failed expectedLemma=AA02_HardDenyAbsorbing errors=1 status=4
+MUTANT M03 KILLED proof_failed expectedLemma=AA02_IndependentRequirementPreserved errors=1 status=4
+MUTANT M04 KILLED proof_failed expectedLemma=AA06_StaleBindingInert errors=1 status=4
+MUTANT M05 KILLED proof_failed expectedLemma=AA07_AtMostOneDispatch errors=1 status=4
+MUTANT M06 KILLED proof_failed expectedLemma=AA08_PreDispatchRevokeBlocks errors=4 status=4
+MUTANT M07 KILLED proof_failed expectedLemma=AA04_AutoGrantNoOwnPending errors=1 status=4
+MUTANT M08 KILLED proof_failed expectedLemma=AA09_IndependentPendingSurvivesAutoDispatch errors=1 status=4
+MUTANT M09 KILLED proof_failed expectedLemma=AA07_DistinctSameTextNotCoalesced errors=2 status=4
+MUTANT M10 KILLED proof_failed expectedLemma=AA01_MissingEvidenceNeverGrants errors=1 status=4
+RESTORATION PASS sha256=7019919eb296bfcfc2041d155b853a68664e6184f81e7de823bb2fa8f6b15766 verified=43 errors=0
+AA01_PROOF_MUTANTS=PASS killed=10/10

@@ -1,0 +1,18 @@
+{
+  "act": "ACT-CLINEMM-VTK-AA-01-C1",
+  "witness": "aa01.causal-reversion.ts",
+  "source": "apps/vscode/src/sdk/sdk-tool-policies.ts",
+  "sourceSha256Before": "60f5a3656545ac4d47bc5bdb39b723cb4ab8e7e247a31d1b12617a568b284656",
+  "sourceSha256After": "60f5a3656545ac4d47bc5bdb39b723cb4ab8e7e247a31d1b12617a568b284656",
+  "mutation": {
+    "oldText": "resolved = commandHostAuthorization({ mode: \"manual\", ...hostWorkspaceContext })",
+    "newText": "resolved = commandHostAuthorization({ mode: \"manual\" })"
+  },
+  "test": "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01.auto-approval-authority.test.ts",
+  "baselineExit": 0,
+  "mutantExit": 1,
+  "mutantDiscriminator": "host_workspace_realpath_authority",
+  "restorationExit": 0,
+  "restorationOk": true,
+  "passed": true
+}

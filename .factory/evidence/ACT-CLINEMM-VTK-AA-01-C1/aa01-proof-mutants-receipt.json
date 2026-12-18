@@ -1,0 +1,99 @@
+{
+  "act": "ACT-CLINEMM-VTK-AA-01-C1",
+  "witness": "aa01.mutants.ts",
+  "model": "tools/formal-verification/verification/aa01.auto-approval-authority.dfy",
+  "modelSha256": "7019919eb296bfcfc2041d155b853a68664e6184f81e7de823bb2fa8f6b15766",
+  "dafnyVersion": "4.11.0",
+  "baseline": {
+    "verified": 43,
+    "errors": 0,
+    "exit": 0
+  },
+  "restoration": {
+    "sha256": "7019919eb296bfcfc2041d155b853a68664e6184f81e7de823bb2fa8f6b15766",
+    "ok": true
+  },
+  "mutants": [
+    {
+      "id": "M01",
+      "property": "authority-context conservation (ALL composition)",
+      "expectedLemma": "AA01_CompositionConserves",
+      "killed": true,
+      "reason": "proof_failed expectedLemma=AA01_CompositionConserves errors=2 status=4",
+      "command": "dafny verify --filter-symbol=AA01_CompositionConserves. /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-r9bAoD/aa01-mutants-UGg71M/M01.dfy"
+    },
+    {
+      "id": "M02",
+      "property": "hard-veto absorption",
+      "expectedLemma": "AA02_HardDenyAbsorbing",
+      "killed": true,
+      "reason": "proof_failed expectedLemma=AA02_HardDenyAbsorbing errors=1 status=4",
+      "command": "dafny verify --filter-symbol=AA02_HardDenyAbsorbing. /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-r9bAoD/aa01-mutants-UGg71M/M02.dfy"
+    },
+    {
+      "id": "M03",
+      "property": "independent operator requirement preserved under ALL",
+      "expectedLemma": "AA02_IndependentRequirementPreserved",
+      "killed": true,
+      "reason": "proof_failed expectedLemma=AA02_IndependentRequirementPreserved errors=1 status=4",
+      "command": "dafny verify --filter-symbol=AA02_IndependentRequirementPreserved. /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-r9bAoD/aa01-mutants-UGg71M/M03.dfy"
+    },
+    {
+      "id": "M04",
+      "property": "response owner/task/epoch binding",
+      "expectedLemma": "AA06_StaleBindingInert",
+      "killed": true,
+      "reason": "proof_failed expectedLemma=AA06_StaleBindingInert errors=1 status=4",
+      "command": "dafny verify --filter-symbol=AA06_StaleBindingInert. /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-r9bAoD/aa01-mutants-UGg71M/M04.dfy"
+    },
+    {
+      "id": "M05",
+      "property": "at most one dispatch per occurrence",
+      "expectedLemma": "AA07_AtMostOneDispatch",
+      "killed": true,
+      "reason": "proof_failed expectedLemma=AA07_AtMostOneDispatch errors=1 status=4",
+      "command": "dafny verify --filter-symbol=AA07_AtMostOneDispatch. /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-r9bAoD/aa01-mutants-UGg71M/M05.dfy"
+    },
+    {
+      "id": "M06",
+      "property": "pre-dispatch revocation blocks the invalid grant",
+      "expectedLemma": "AA08_PreDispatchRevokeBlocks",
+      "killed": true,
+      "reason": "proof_failed expectedLemma=AA08_PreDispatchRevokeBlocks errors=4 status=4",
+      "command": "dafny verify --filter-symbol=AA08_PreDispatchRevokeBlocks. /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-r9bAoD/aa01-mutants-UGg71M/M06.dfy"
+    },
+    {
+      "id": "M07",
+      "property": "auto-grant never manufactures own pending",
+      "expectedLemma": "AA04_AutoGrantNoOwnPending",
+      "killed": true,
+      "reason": "proof_failed expectedLemma=AA04_AutoGrantNoOwnPending errors=1 status=4",
+      "command": "dafny verify --filter-symbol=AA04_AutoGrantNoOwnPending. /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-r9bAoD/aa01-mutants-UGg71M/M07.dfy"
+    },
+    {
+      "id": "M08",
+      "property": "independent pending survives unrelated auto-dispatch",
+      "expectedLemma": "AA09_IndependentPendingSurvivesAutoDispatch",
+      "killed": true,
+      "reason": "proof_failed expectedLemma=AA09_IndependentPendingSurvivesAutoDispatch errors=1 status=4",
+      "command": "dafny verify --filter-symbol=AA09_IndependentPendingSurvivesAutoDispatch. /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-r9bAoD/aa01-mutants-UGg71M/M08.dfy"
+    },
+    {
+      "id": "M09",
+      "property": "distinct same-text occurrences are never coalesced",
+      "expectedLemma": "AA07_DistinctSameTextNotCoalesced",
+      "killed": true,
+      "reason": "proof_failed expectedLemma=AA07_DistinctSameTextNotCoalesced errors=2 status=4",
+      "command": "dafny verify --filter-symbol=AA07_DistinctSameTextNotCoalesced. /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-r9bAoD/aa01-mutants-UGg71M/M09.dfy"
+    },
+    {
+      "id": "M10",
+      "property": "invalid/unknown mandatory facts never become a grant",
+      "expectedLemma": "AA01_MissingEvidenceNeverGrants",
+      "killed": true,
+      "reason": "proof_failed expectedLemma=AA01_MissingEvidenceNeverGrants errors=1 status=4",
+      "command": "dafny verify --filter-symbol=AA01_MissingEvidenceNeverGrants. /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-r9bAoD/aa01-mutants-UGg71M/M10.dfy"
+    }
+  ],
+  "allKilled": true
+}
