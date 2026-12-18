@@ -1,235 +1,104 @@
-<p align="center">
-  <img src="assets/icons/icon.png" width="80" alt="Cline" />
-</p>
+# Cline--
 
-<h1 align="center">Cline</h1>
+**Probabilistic intelligence. Deterministic authority.**
 
-<p align="center">
-The open source coding agent in your IDE, terminal, & desktop!
-</p>
+Cline-- (ClineMM) is an independent fork of [Cline](https://github.com/cline/cline) developing a more predictable, observable and verifiable coding-agent harness.
 
-<div align="center">
+The goal is not to build another chatbot or to make a model sound more intelligent. It is to let capable models do real engineering work while a reliable, model-independent execution layer controls what they are allowed to do, what actually happens, and when the work can honestly be called complete.
 
-<div align="center">
-<table>
-<tbody>
-<td align="center">
-<a href="https://docs.cline.bot" target="_blank"><strong>Docs</strong></a>
-</td>
-<td align="center">
-<a href="https://discord.gg/cline" target="_blank"><strong>Discord</strong></a>
-</td>
-<td align="center">
-<a href="https://www.reddit.com/r/cline/" target="_blank"><strong>r/cline</strong></a>
-</td>
-<td align="center">
-<a href="https://github.com/cline/cline/discussions/categories/feature-requests?discussions_q=is%3Aopen+category%3A%22Feature+Requests%22+sort%3Atop" target="_blank"><strong>Feature Requests</strong></a>
-</td>
-<td align="center">
-<a href="https://cline.bot/join-us" target="_blank"><strong>Join us!</strong></a>
-</td>
-</tbody>
-</table>
-</div>
+We develop and dogfood Cline-- on real software and infrastructure projects, with an emphasis on self-hosted and open-weight models.
 
-</div>
+## Why Cline--?
 
-<br>
+A powerful model is only one part of a coding agent.
 
-<div align="center">
-<table>
-<tr>
-<td align="center" width="50%">
+An agent also needs to manage permissions, long-running commands, interruptions, retries, tool results, context limits, state transitions and recovery. Each of these is a potential source of incorrect behavior that a better prompt or a larger model cannot reliably eliminate.
 
-### CLI
+We believe that:
 
-Run Cline in your terminal.
-Interactive chat or fully headless 
-for CI/CD and scripting.
+- **Models propose; the harness decides.** Authorization, execution and completion should follow explicit rules rather than depend on the wording of a model response.
+- **Completion is a state transition, not a sentence.** A task should only be reported complete when its relevant obligations and execution state permit it.
+- **Evidence beats confidence.** Tests, tool results and captured execution traces are more valuable than an agent claiming that something worked.
+- **Model choice should be operational, not architectural.** The harness should remain useful across providers and deployments.
+- **Speed and correctness belong together.** Reliability mechanisms should reduce rework and operator intervention, not introduce unnecessary ceremony.
 
-```
-npm i -g cline
-```
+## What we are building
 
-<a href="./apps/cli/README.md">Learn more</a>
-<br><br>
+| Area | Direction |
+| --- | --- |
+| Execution authority | Explicit ownership of decisions, state transitions and side effects; fail-closed behavior at qualified policy boundaries. |
+| Task lifecycle | Coherent progress and terminal state across active turns, interruptions, background jobs and recovery. |
+| Functional policy kernels | Selected decision logic moved into small, deterministic Elm modules, with explicit boundaries to the TypeScript runtime. |
+| Formal verification | Dafny contracts, adversarial checks and executable correspondence between selected formal models and production implementations. |
+| Evidence-driven completion | Completion admission informed by execution and verification state; source-bound qualification of supported evidence and obligations. |
+| Host security | Explicit approval and containment policies for commands, tools and workspace effects. |
+| Model-independent operation | Provider abstraction, OpenAI-compatible endpoints and practical evaluation of local and remote models. |
+| Observability and efficiency | Causal traces, diagnostics and measured experiments in context management, tool use and model behavior. |
 
-</td>
-<td align="center" width="50%">
+These are active engineering tracks, not a claim that every property is already guaranteed across every runtime, model or host.
 
-### Desktop App
+## Architecture in brief
 
-Cline as a native app for macOS and Windows.
-Run agent sessions in any folder, schedule
-routines, and manage models, plugins, and MCP servers.
+The following is a conceptual view of the direction of the project, not a complete runtime call graph.
 
-<a href="https://cline.bot/desktop">Download for macOS and Windows</a>
-<br><br>
-
-</td>
-</tr>
-<tr>
-<td align="center" width="50%">
-
-### VS Code Extension
-
-AI coding assistant in your editor.
-Create files, run commands, browse the web,
-and use tools with human-in-the-loop approval.
-
-<a href="https://marketplace.visualstudio.com/items?itemName=saoudrizwan.claude-dev">Install from VS Marketplace</a>
-<br><br>
-
-</td>
-<td align="center" width="50%">
-
-### JetBrains Plugin
-
-The same Cline experience in IntelliJ IDEA,
-PyCharm, WebStorm, GoLand, and the rest of
-the JetBrains family.
-
-<a href="https://plugins.jetbrains.com/plugin/28247-cline">Install from JetBrains Marketplace</a>
-<br><br>
-
-</td>
-</tr>
-</table>
-</div>
-
-<div align="center">
-<table>
-<tr>
-<td align="center">
-
-### SDK
-
-Build your own AI agents and integrations powered by the same engine that runs the CLI, desktop app, VS Code extension, and JetBrains plugin. Custom tools, multi-agent teams, connectors, scheduled automations, and more.
-
-```
-npm install @cline/sdk
+```mermaid
+flowchart TD
+    M[LLM / provider] -->|Proposals| R[Agent runtime]
+    R --> P[Policy and state authority]
+    P -->|Authorized operations| H[Host / tools / MCP]
+    H -->|Results and observations| R
+    R --> E[Evidence and task state]
+    E --> P
+    P -->|Admitted completion| U[User interface]
+    V[Formal models and qualification tests] -. Validate selected contracts .-> P
 ```
 
-<a href="https://docs.cline.bot/cline-sdk/overview">Documentation</a>
-<br><br>
+Cline-- retains Cline's TypeScript SDK and IDE foundation. It adds focused policy kernels, production-seam tests, diagnostic capture and engineering tooling where they address demonstrated problems.
 
-</td>
-</tr>
-</table>
-</div>
+Elm is used for selected deterministic runtime decisions. Dafny and its supporting verification toolchain are development-time tools, not runtime dependencies.
 
----
+## Engineering discipline
 
-## Index
+We call our evidence-driven engineering workflow the **Factory**.
 
-| Product | Description | Location | CHANGELOG |
-|---------|------------|--------------|--------------|
-| **SDK** | Node.js programmatic agent API and extension exports. | [`sdk/`](https://github.com/cline/cline/tree/main/sdk) | [CHANGELOG.md](https://github.com/cline/cline/blob/main/sdk/CHANGELOG.md) |
-| **CLI** | Terminal UI, headless mode, shell commands, and CLI-specific flows. | [`apps/cli/`](https://github.com/cline/cline/tree/main/apps/cli) | [CHANGELOG.md](https://github.com/cline/cline/blob/main/apps/cli/CHANGELOG.md) |
-| **VS Code Extension** | The Marketplace extension and extension host integration. | [`apps/vscode/`](https://github.com/cline/cline/tree/main/apps/vscode) | [CHANGELOG.md](https://github.com/cline/cline/blob/main/CHANGELOG.md) |
-| **Desktop App** | Native macOS and Windows app (Tauri shell, Bun sidecar, Next.js UI). | [`apps/examples/desktop-app/`](https://github.com/cline/cline/tree/main/apps/examples/desktop-app) | [CHANGELOG.md](https://github.com/cline/cline/blob/main/apps/examples/desktop-app/CHANGELOG.md) |
-| **JetBrains Plugin** | JetBrains-hosted client that talks to the shared agent core. | Currently we are not open-sourcing JetBrains plugins | - |
-| **Docs site** | Public documentation pages. | [`docs/`](https://docs.cline.bot/) | - |
+A change should start with an observed problem or an explicit requirement, identify the production boundary responsible for it, and produce executable evidence appropriate to the claim. Where possible we reproduce a failure, isolate its cause, demonstrate that a bounded repair removes it, and test that unrelated behavior is preserved.
 
-## Edits Code Across Your Project
+Formal proofs, finite differential tests, synthetic fixtures and live observations have different meanings. We preserve those distinctions, bind qualification to source and artifact identity, and do not treat source-only qualification as a substitute for live validation.
 
-Cline reads your project structure, understands the relationships between files, and makes coordinated changes across your codebase. It monitors linter and compiler errors as it works, fixing issues like missing imports, type mismatches, and syntax errors before you even see them. In VS Code and JetBrains, every edit shows up as a diff you can review, modify, or revert. All changes are tracked with checkpoints, so you can easily undo the agent's work.
+The purpose of the Factory is practical: faster learning, fewer regressions and fewer unsupported claims.
 
-## Runs Bash Commands
+## Current status
 
-Cline executes commands directly in your terminal and watches the output in real time. Install packages, run build scripts, execute tests, deploy applications, manage databases. For long-running processes like dev servers, Cline continues working in the background and reacts to new output as it appears, catching compile errors, test failures, and server crashes as they happen.
+Cline-- is under active development. Our principal dogfood surface is the VS Code / VSCodium extension. Some changes are production-integrated; others remain experimental, source-qualified only, or gated pending live qualification.
 
-## Plan and Act
+This project does **not** claim that the entire coding agent is formally verified or that all supported models, hosts and upstream application surfaces have been qualified. Report reproducible failures rather than relying on an assumption of correctness.
 
-Toggle between Plan mode and Act mode. In Plan mode, Cline explores your codebase, asks clarifying questions, and lays out a strategy. Once you're aligned, switch to Act mode and Cline executes the plan. Every file edit and terminal command requires your approval, so you stay in control of what actually changes. Or toggle auto-approve and let Cline run autonomously.
+## Build a local dogfood extension
 
-## Rules and Skills
-
-Define project-specific rules in `.clinerules` files that guide how Cline works in your codebase: coding standards, architecture conventions, deployment procedures, testing requirements. Rules are picked up automatically by the CLI, VS Code extension, and JetBrains plugin. Use skills to let the model load specific rules when needed.
-
-## Works With Every Model
-
-Cline is not locked to a single AI provider. Use whichever model fits your workflow:
-
-| Provider | Models |
-|----------|--------|
-| Anthropic | Claude Opus, Sonnet, Haiku |
-| OpenAI | GPT series models |
-| Google | Gemini series models |
-| OpenRouter | 200+ models from any provider |
-| Vercel AI Gateway | Route to many providers through one gateway |
-| AWS Bedrock | Claude, Llama, and more |
-| Azure / GCP Vertex | All hosted models |
-| Cerebras / Groq | Fast inference models |
-| Ollama / LM Studio | Run local models on your machine |
-| Any OpenAI-compatible API | Self-hosted or third-party endpoints |
-
-## Extend With Plugins or MCP Servers
-
-Extend Cline's capabilities with plugins. Using the SDK, register tools and lifecycle hooks programmatically through the plugin system for logging, auditing, policy enforcement, or adding domain-specific capabilities. Simple plugin example below.
-
-```typescript
-import { Agent, createTool } from "@cline/sdk"
-
-const deployTool = createTool({
-  name: "deploy",
-  description: "Deploy the current branch to staging.",
-  inputSchema: { type: "object", properties: { env: { type: "string" } }, required: ["env"] },
-  execute: async (input) => {
-    // your deployment logic
-  },
-})
-
-const agent = new Agent({ tools: [deployTool], /* ... */ })
-```
-...or use [MCPs](https://github.com/modelcontextprotocol) to connect to databases, query APIs, manage cloud infrastructure, and interact with external systems. Use [community-built servers](https://github.com/modelcontextprotocol/servers) or ask Cline to create custom tools on the fly. In the CLI, manage servers with `cline mcp`.
-
-## Multi-Agent Teams
-
-Coordinate multiple agents working together on complex tasks. A coordinator agent breaks the work into subtasks and delegates to specialist agents, each with their own tools and context. Team state persists across sessions so you can pick up where you left off.
+Use the repository's pinned development toolchain and build prerequisites. From a clean checkout, the canonical dogfood builder is:
 
 ```bash
-cline --team-name auth-sprint "Plan and implement user authentication with tests"
+python3 scripts/build-dogfood-vsix.py
 ```
 
-## Scheduled Agents
+The builder reports the source commit, version, artifact path, byte size and SHA-256. Install the resulting VSIX into a dedicated test profile to evaluate it without replacing your daily editor configuration.
 
-Run agents on cron schedules for recurring automations. Daily PR summaries, weekly dependency checks, codebase health reports. Schedules persist across restarts and run independently of any terminal session.
+This is a local development workflow, not an instruction to install upstream Cline from its marketplace listing.
 
-```bash
-cline schedule create "PR summary" \
-  --cron "0 9 * * MON-FRI" \
-  --prompt "List all open PRs and their review status" \
-  --workspace /path/to/repo
-```
+## Explore the repository
 
-## Connect to Slack, Telegram, Discord, and More
+- [SDK architecture](sdk/ARCHITECTURE.md) — the inherited runtime foundation.
+- [Task lifecycle and completion authority](docs/architecture/task-lifecycle/README.md) — source-bound audit charts and transition ownership.
+- [Elm architecture and evidence](docs/architecture/elm/) — policy migration and qualification work.
+- [Formal verification](tools/formal-verification/README.md) — development-time verification tooling and its scope.
+- [Factory tooling](factory/README.md) — reproducible baseline and evidence tooling.
+- [Provider configuration](docs/provider-config/) — provider documentation, including OpenAI-compatible endpoints.
+- [Canonical dogfood builder](scripts/build-dogfood-vsix.py) — source-bound VSIX packaging.
 
-Chat with your agent from any messaging platform: Telegram, Slack, Discord, Google Chat, WhatsApp, and Linear. Each conversation thread maps to an agent session with full context. Set up access control to restrict who can interact with your agent.
+Inherited documentation may describe upstream behavior. Check the fork's current source and qualification evidence when exact behavior matters.
 
-```bash
-# Connect to Telegram
-cline connect telegram -k $BOT_TOKEN
-# Connect to Slack through webhook
-cline connect slack --bot-token $SLACK_TOKEN --signing-secret $SECRET --base-url $URL
-# Connect to Slack using socket mode
-cline connect slack --bot-token $SLACK_TOKEN --app-token $SLACK_APP_TOKEN
-```
+## Upstream and license
 
-## Headless CLI for CI/CD
+Cline-- is an independent fork of [Cline](https://github.com/cline/cline), and we are grateful to the original project and its contributors.
 
-Run Cline with zero interaction for scripting and automation. Pipe input, get JSON output, chain commands, integrate into CI/CD pipelines.
-
-```bash
-cline "Run tests and fix any failures"
-git diff origin/main | cline "Review these changes for issues"
-cline --json "List all TODO comments" | jq -r 'select(.type == "agent_event" and .event.text) | .event.text'
-```
-
-## Contributing
-
-Start with the [Contributing Guide](CONTRIBUTING.md). Join our [Discord](https://discord.gg/cline) and head to the `#contributors` channel to connect with other contributors. Check our [careers page](https://cline.bot/join-us) for full-time roles.
-
-## License
-
-[Apache 2.0 © 2026 Cline Bot Inc.](./LICENSE)
+This repository is licensed under [Apache License 2.0](LICENSE). Cline-- is not an official release of upstream Cline.
