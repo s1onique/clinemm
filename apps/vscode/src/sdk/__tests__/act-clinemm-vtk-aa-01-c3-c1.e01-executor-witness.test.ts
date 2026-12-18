@@ -120,10 +120,10 @@ function finishStep(): AgentModelEvent[] {
 type AuthorizationRecord = {
 	mode: string | undefined
 	pathAuthorityEvidencePresent: boolean
-	canonicalRoots: string[] | undefined
+	canonicalRoots: readonly string[] | undefined
 	canonicalCwd: string | undefined
-	evidenceCwd: string | undefined
-	evidenceRoots: string[] | undefined
+	evidenceCwd: string | null | undefined
+	evidenceRoots: readonly string[] | undefined
 }
 
 type DecisionRecord = {
@@ -187,10 +187,10 @@ function buildSeam(initial?: { sessionId?: string; persisted?: AutoApprovalSetti
 		authorizations.push({
 			mode: hostAuthorization.mode,
 			pathAuthorityEvidencePresent: hostAuthorization.pathAuthorityEvidence !== undefined,
-			canonicalRoots,
+			canonicalRoots: canonicalRoots as readonly string[] | undefined,
 			canonicalCwd,
-			evidenceCwd: pathAuthorityEvidence?.cwd,
-			evidenceRoots: pathAuthorityEvidence?.roots,
+			evidenceCwd: pathAuthorityEvidence?.cwd ?? undefined,
+			evidenceRoots: pathAuthorityEvidence?.roots as readonly string[] | undefined,
 		})
 		return { hostAuthorization, toolInput }
 	}
