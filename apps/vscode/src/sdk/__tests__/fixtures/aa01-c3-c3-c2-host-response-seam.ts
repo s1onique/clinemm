@@ -42,7 +42,9 @@ import {
 import { SdkFollowupCoordinator } from "../../sdk-followup-coordinator"
 import { SdkInteractionCoordinator, type ToolApprovalRequest } from "../../sdk-interaction-coordinator"
 import { SdkMessageCoordinator } from "../../sdk-message-coordinator"
+import { SdkTaskControlCoordinator } from "../../sdk-task-control-coordinator"
 import { SessionAutoApprovalStore } from "../../session-auto-approval"
+import { TaskOperationFence } from "../../task-operation-fence"
 import { createTaskProxy, type TaskProxy } from "../../task-proxy"
 import { TurnStateTracker } from "../../turn-state-tracker"
 
@@ -183,6 +185,12 @@ export interface HostSeam {
 	switchActiveOwner: (nextSessionId: string) => void
 	/** The current live active session id. */
 	currentSessionId: () => string
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C3-C3 (W2): drive the REAL host cancel ingress
+	 * (`SdkTaskControlCoordinator.cancelTask()`), composing
+	 * clearPending → raiseCancelFence (epoch bump) → abort → publish.
+	 */
+	hostCancelTask: () => Promise<void>
 	cleanup: () => void
 }
 
@@ -236,7 +244,7 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 			return liveSessionId
 		},
 		isRunning: true,
-		sdkHost: { pendingPrompts: async () => [] as unknown[] },
+		sdkHost: { pendingPrompts: async () => [] as unknown[], abort: async () => undefined },
 	}
 
 	let taskProxy: TaskProxy
@@ -568,6 +576,44 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 	}
 	const boundOverride = (): "all" | "none" => store.getOverride(sessionId)
 
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C3-C3 (W2): drive the REAL host cancel ingress —
+	 * `SdkTaskControlCoordinator.cancelTask()` — which composes the production
+	 * ordering: clearPending("Task cancelled") → raiseCancelFence (epoch bump) →
+	 * sdkHost.abort → setRunning(false) → publish.
+	 */
+	const hostCancelTask = async (): Promise<void> => {
+		const taskControl = new SdkTaskControlCoordinator({
+			sessions: {
+				getActiveSession: () => activeSession,
+				setRunning: () => undefined,
+			} as never,
+			interactions: coordinator,
+			messages,
+			taskHistory: {} as never,
+			taskOperationFence: new TaskOperationFence(),
+			getTask: () => task,
+			setTask: () => undefined,
+			onAskResponse,
+			resetMessageTranslator: () => undefined,
+			postStateToWebview,
+			rebuilds: { runTaskTransition: async (fn: () => Promise<void>) => fn() },
+			clearTaskSettings: async () => undefined,
+			setTurnPhase: (phase, anchorTs, writerId) =>
+				turnStateTracker.setWithWriter(phase, anchorTs, {
+					writerId: (writerId ?? "unknown-legacy-writer") as never,
+					taskId: liveSessionId,
+					epoch: minter.epoch,
+				}),
+			getTurnPhase: () => turnStateTracker.currentPhase,
+			raiseCancelFence: () => {
+				minter.bumpEpoch()
+			},
+			resolveCancelledTerminalTelemetryReport: () => undefined,
+		})
+		await taskControl.cancelTask()
+	}
+
 	const cleanup = () => {
 		try {
 			rmSync(insideDir, { recursive: true, force: true })
@@ -612,6 +658,7 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 			minter.bumpEpoch()
 		},
 		currentSessionId: () => liveSessionId,
+		hostCancelTask,
 		cleanup,
 	}
 }

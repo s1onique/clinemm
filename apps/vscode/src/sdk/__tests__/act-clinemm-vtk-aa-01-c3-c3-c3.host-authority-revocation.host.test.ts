@@ -12,6 +12,9 @@
  * methods, inert StateManager reader, stable active-session read, and the
  * rebuild coordinator `handleOverrideChanged` (idle-deferred in production).
  */
+
+import { approvalRequestIdFields } from "@shared/approval-response-emission"
+import { AskResponseRequest } from "@shared/proto/cline/task"
 import { describe, expect, it, vi } from "vitest"
 import {
 	buildHostSeam,
@@ -305,6 +308,120 @@ describe("C3 P11 — current-occurrence revocation before dispatch", () => {
 			expect(seam.pendingApprovalOwner()).toBeUndefined()
 			const decision = seam.decisions.find((d) => d.toolCallId === toolCallId)
 			expect(decision?.approved).not.toBe(true)
+		} finally {
+			seam.cleanup()
+		}
+	})
+})
+
+const boundResponse = (responseType: "yesButtonClicked" | "noButtonClicked", approvalRequestId: string | undefined) =>
+	AskResponseRequest.create({
+		responseType,
+		...approvalRequestIdFields(approvalRequestId),
+	})
+
+describe("C3 W2 — actual P08/A2 host lifecycle composition", () => {
+	it("L1-H host cancel + owner switch: old A bound response is inert, B has fresh identity and own dispatch, no borrowed override", async () => {
+		const seam = await buildHostSeam("task-c3-l1h")
+		try {
+			const toolCallIdA = "tc_c3_l1h_a"
+			const runA = runOne(seam, toolCallIdA, `head -20 ${seam.pkgPath}`)
+			const ownerA = await waitForPendingApproval(seam)
+			expect(ownerA.toolCallId).toBe(toolCallIdA)
+			const idA = ownerA.approvalRequestId
+			expect(idA).toBeTruthy()
+
+			// real host cancel ingress tears down A (clearPending + fence)
+			await seam.hostCancelTask()
+			await runA
+			expect(seam.pendingApprovalOwner()).toBeUndefined()
+			expect(admissionsFor(seam, toolCallIdA)).toBe(0)
+
+			// switch to actual owner B: no borrowed override
+			seam.switchActiveOwner("task-c3-l1h-b")
+			expect(seam.currentSessionId()).toBe("task-c3-l1h-b")
+			expect(seam.boundOverride()).toBe("none")
+
+			const toolCallIdB = "tc_c3_l1h_b"
+			const runB = runOne(seam, toolCallIdB, `head -20 ${seam.pkgPath}`)
+			const ownerB = await waitForPendingApproval(seam)
+			expect(ownerB.toolCallId).toBe(toolCallIdB)
+			expect(ownerB.approvalRequestId).toBeTruthy()
+			expect(ownerB.approvalRequestId).not.toBe(idA)
+
+			// incoming old A bound response is inert while B is pending
+			await seam.deliverIngressRequest(boundResponse("yesButtonClicked", idA))
+			expect(seam.pendingApprovalOwner()?.toolCallId).toBe(toolCallIdB)
+			expect(seam.pendingApprovalOwner()?.approvalRequestId).toBe(ownerB.approvalRequestId)
+			expect(admissionsFor(seam, toolCallIdA)).toBe(0)
+			expect(admissionsFor(seam, toolCallIdB)).toBe(0)
+
+			// B's own bound YES dispatches exactly once
+			await seam.deliverIngress("yesButtonClicked")
+			await runB
+			expect(admissionsFor(seam, toolCallIdB)).toBe(1)
+			expect(admissionsFor(seam, toolCallIdA)).toBe(0)
+		} finally {
+			seam.cleanup()
+		}
+	})
+
+	it("L2-H actual host cancel invalidates the pending occurrence; a late bound response cannot revive it", async () => {
+		const seam = await buildHostSeam("task-c3-l2h")
+		try {
+			const toolCallId = "tc_c3_l2h"
+			const run = runOne(seam, toolCallId, `head -20 ${seam.pkgPath}`)
+			const owner = await waitForPendingApproval(seam)
+			expect(owner.toolCallId).toBe(toolCallId)
+			const epochBefore = seam.minter.epoch
+
+			await seam.hostCancelTask()
+			expect(seam.minter.epoch).toBeGreaterThan(epochBefore)
+			expect(seam.pendingApprovalOwner()).toBeUndefined()
+
+			await seam.deliverIngressRequest(boundResponse("yesButtonClicked", owner.approvalRequestId))
+			expect(seam.pendingApprovalOwner()).toBeUndefined()
+			expect(admissionsFor(seam, toolCallId)).toBe(0)
+			expect(seam.queuedFollowUps.length).toBe(0)
+			await run
+			expect(admissionsFor(seam, toolCallId)).toBe(0)
+		} finally {
+			seam.cleanup()
+		}
+	})
+
+	it("L3-H resume same logical task after cancel: epoch fence prevents identity reuse; old token cannot settle the new occurrence", async () => {
+		const seam = await buildHostSeam("task-c3-l3h")
+		try {
+			const toolCallId = "tc_c3_l3h"
+			const runA = runOne(seam, toolCallId, `head -20 ${seam.pkgPath}`)
+			const ownerA = await waitForPendingApproval(seam)
+			expect(ownerA.toolCallId).toBe(toolCallId)
+			const idA = ownerA.approvalRequestId
+			const epochBefore = seam.minter.epoch
+
+			await seam.hostCancelTask()
+			await runA
+			expect(seam.pendingApprovalOwner()).toBeUndefined()
+			expect(seam.minter.epoch).toBeGreaterThan(epochBefore)
+
+			// resume the SAME logical task (same sessionId, same toolCallId, same text)
+			const runB = runOne(seam, toolCallId, `head -20 ${seam.pkgPath}`)
+			const ownerB = await waitForPendingApproval(seam)
+			expect(ownerB.approvalRequestId).toBeTruthy()
+			expect(ownerB.approvalRequestId).not.toBe(idA)
+			expect(ownerB.messageTs).not.toBe(ownerA.messageTs)
+
+			// old token cannot settle the new occurrence
+			await seam.deliverIngressRequest(boundResponse("yesButtonClicked", idA))
+			expect(seam.pendingApprovalOwner()?.toolCallId).toBe(toolCallId)
+			expect(seam.pendingApprovalOwner()?.approvalRequestId).toBe(ownerB.approvalRequestId)
+			expect(admissionsFor(seam, toolCallId)).toBe(0)
+
+			// fresh valid token dispatches once
+			await seam.deliverIngress("yesButtonClicked")
+			await runB
+			expect(admissionsFor(seam, toolCallId)).toBe(1)
 		} finally {
 			seam.cleanup()
 		}
