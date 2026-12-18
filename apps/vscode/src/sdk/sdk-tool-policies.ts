@@ -65,7 +65,7 @@ export function buildToolPolicies(
 		}
 	}
 
-	set(["read_files", "read_file", "list_files", "list_code_definition_names", "search_codebase", "search_files"])
+	set(["read_files", "read_file", "list_files", "list_code_definition_names", "search_codebase", "search_files", "code_intelligence"])
 	set(["editor", "replace_in_file", "write_to_file", "apply_patch", "delete_file"])
 	set(["run_commands", "execute_command", "cancel_command"])
 	set(["fetch_web_content", "web_fetch", "web_search"])
@@ -83,9 +83,17 @@ export function buildToolPolicies(
 }
 
 export function isReadTool(toolName: string): boolean {
-	return ["read_files", "read_file", "list_files", "list_code_definition_names", "search_codebase", "search_files"].includes(
-		toolName,
-	)
+	return [
+		"read_files",
+		"read_file",
+		"list_files",
+		"list_code_definition_names",
+		"search_codebase",
+		"search_files",
+		// ACT-CLINEMM-ALS-04: the read-only semantic code-intelligence tool is a
+		// read tool for auto-approval purposes (settings.actions.readFiles).
+		"code_intelligence",
+	].includes(toolName)
 }
 
 export function isEditTool(toolName: string): boolean {

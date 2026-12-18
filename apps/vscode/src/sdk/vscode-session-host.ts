@@ -928,6 +928,11 @@ export class VscodeSessionHost implements SdkSessionHost {
 				// constructed inside `createVscodeExtraTools` reaches `McpHub.ensureSessionConnection`
 				// for every listTools/callTool during this session.
 				sessionId: sessionIdForMcp,
+				// ACT-CLINEMM-ALS-04: thread the host-established editor workspace
+				// trust into the extra-tools builder so the read-only
+				// `code_intelligence` tool can truthfully refuse an untrusted
+				// workspace. Absence stays `undefined` and is treated as untrusted.
+				resolveWorkspaceTrust: options.resolveWorkspaceTrust,
 			})
 			// ACT-CLINEMM-ROUND-C-DOGFOOD-TRACE01: install the Round C
 			// `LatencyTraceSink` for THIS session.

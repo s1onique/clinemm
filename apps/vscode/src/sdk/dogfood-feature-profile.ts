@@ -920,6 +920,27 @@ export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 		dogfoodDefault: true,
 		dogfoodOnly: false,
 	},
+	{
+		id: "code-intelligence",
+		// ACT-CLINEMM-ALS-04 — read-only semantic code-intelligence tool.
+		//
+		// REACHABILITY, not authority: when enabled the host registers the ONE
+		// read-only `code_intelligence` tool over the editor's EXISTING language
+		// providers. The capability keeps its own qualified operating mode —
+		// task-authorized workspace root, editor trust, realpath containment,
+		// bounded results, 5 s deadline and one in-flight lane — and grants no
+		// authority to mutate anything. STABLE DEFAULT OFF conserves the public
+		// install; DOGFOOD DEFAULT ON makes it reachable with no environment
+		// variable of its own; an explicit operator override wins either way.
+		label: "Read-only semantic code intelligence tool (behaviour-changing, qualified)",
+		classification: "DOGFOOD_DEFAULT_ON_QUALIFIED",
+		behaviour: "CHANGES",
+		authorityImpact: "NONE",
+		overrideEnvVar: "CLINEMM_CODE_INTELLIGENCE",
+		stableDefault: false,
+		dogfoodDefault: true,
+		dogfoodOnly: false,
+	},
 ] as const
 
 /**

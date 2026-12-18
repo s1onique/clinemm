@@ -6,7 +6,10 @@ import { resolveMcpServerTimeoutMs } from "@/services/mcp/timeout"
 import { Logger } from "@/shared/services/Logger"
 import type { CommandJobState } from "./command-job-manager"
 import { CommandJobManager, DEFAULT_EXECUTION_DEADLINE_MS, DEFAULT_WAIT_BUDGET_MS } from "./command-job-manager"
+import { createCodeIntelligenceTool } from "./code-intelligence-tool"
+import { createVscodeCodeIntelligenceHost } from "./code-intelligence-vscode-host"
 import { createCancelCommandTool, createCommandStatusTool } from "./command-status-tool"
+import { resolveCodeIntelligenceEnabled } from "./dogfood-feature-activation"
 import type { SdkForegroundCommandCoordinator } from "./sdk-foreground-command-coordinator"
 import { createTaskWorkLedgerTool, getTaskWorkLedgerBinding } from "./task-work-ledger/session-host"
 import { createVscodeRunCommandsTool, VSCODE_FOREGROUND_RUN_COMMANDS_TIMEOUT_MS } from "./vscode-run-commands-tool"
@@ -107,6 +110,13 @@ export class McpHubToolProvider {
 
 export interface VscodeExtraToolsOptions {
 	cwd?: string
+	/**
+	 * ACT-CLINEMM-ALS-04: the host-established editor workspace-trust read
+	 * (`vscode.workspace.isTrusted` via `resolveEditorWorkspaceTrust`). Only a
+	 * literal `true` is trusted; absence is treated as untrusted by the
+	 * read-only `code_intelligence` tool.
+	 */
+	resolveWorkspaceTrust?: () => boolean | undefined
 	/**
 	 * Lazy factory for the VscodeTerminalManager.
 	 * When provided, the custom `run_commands` tool replaces the SDK's
@@ -418,6 +428,24 @@ export async function createVscodeExtraTools(mcpHub: McpHub, options?: VscodeExt
 			tools.push(createTaskWorkLedgerTool(twlBinding))
 			Logger.log("[VscodeRuntimeTools] Added task_work_ledger tool (TWL binding attached)")
 		}
+	}
+
+	// ACT-CLINEMM-ALS-04 — the ONE read-only semantic code-intelligence tool.
+	// Registered ONLY when the dogfood feature profile resolves it ON, so the
+	// disabled / stable path is byte-for-byte the incumbent tool set. The
+	// task-authorized workspace root (session `cwd`) and the host-established
+	// editor trust are injected; when either is absent the tool answers
+	// truthfully (`unavailable` / `unauthorized`) rather than guessing.
+	if (resolveCodeIntelligenceEnabled()) {
+		tools.push(
+			createCodeIntelligenceTool({
+				host: createVscodeCodeIntelligenceHost({
+					workspaceRoot: options?.cwd,
+					resolveWorkspaceTrust: options?.resolveWorkspaceTrust,
+				}),
+			}),
+		)
+		Logger.log("[VscodeRuntimeTools] Added code_intelligence tool (read-only semantic navigation)")
 	}
 
 	Logger.log(`[VscodeRuntimeTools] Prepared ${tools.length} VSCode extra tools`)

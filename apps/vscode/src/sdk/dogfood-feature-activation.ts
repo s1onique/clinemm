@@ -131,6 +131,17 @@ export const TANC_COMMITTED_OBSERVATION_COALESCENCE_FEATURE_ID = "tanc-committed
 export const STRUCTURED_COMMAND_JOIN_FEATURE_ID = "structured-command-join"
 
 /**
+ * ACT-CLINEMM-ALS-04 — the feature identity of the DELIVERED read-only
+ * semantic code-intelligence tool.
+ *
+ * REACHABILITY only: when enabled the host registers the read-only
+ * `code_intelligence` tool. The capability keeps its own qualified operating
+ * mode (task-authorized workspace, editor trust, realpath containment, bounded
+ * results, deadline, one in-flight lane).
+ */
+export const CODE_INTELLIGENCE_FEATURE_ID = "code-intelligence"
+
+/**
  * The activation decisions the registry produced.
  *
  * `armed` is the EFFECTIVE activation decision: true when the shadow is to
@@ -211,6 +222,16 @@ export interface DogfoodFeatureActivationState {
 	 * disposition, explicit detach preserved) is untouched by this bit.
 	 */
 	readonly structuredCommandJoin: boolean
+	/**
+	 * ACT-CLINEMM-ALS-04 — the EFFECTIVE activation bit of the read-only
+	 * semantic code-intelligence tool.
+	 *
+	 * REACHABILITY only: when true the host registers the `code_intelligence`
+	 * tool. The tool keeps its own qualified operating mode (task-authorized
+	 * workspace, editor trust, realpath containment, bounded results, deadline,
+	 * one in-flight lane).
+	 */
+	readonly codeIntelligence: boolean
 	/** The active profile the decisions were resolved against. */
 	readonly profile: FeatureProfile
 	/** The environment variables that would arm each shadow. */
@@ -296,6 +317,11 @@ export function applyDogfoodFeatureActivationProfile(env: NodeJS.ProcessEnv = pr
 		// profile leaves it OFF and an explicit operator override wins in
 		// either direction.
 		structuredCommandJoin: isDogfoodFeatureEnabled(STRUCTURED_COMMAND_JOIN_FEATURE_ID, env, profile),
+		// ACT-CLINEMM-ALS-04: the read-only semantic code-intelligence tool is
+		// resolved through the SAME registry, so the dogfood profile makes it
+		// reachable with no environment variable of its own while the stable
+		// profile leaves it OFF and an explicit operator override wins either way.
+		codeIntelligence: isDogfoodFeatureEnabled(CODE_INTELLIGENCE_FEATURE_ID, env, profile),
 		profile,
 		overrideEnvVars: {
 			hepCompactionShadow: HEP_COMPACTION_SHADOW_ENV_VAR,
@@ -338,6 +364,19 @@ export function resolveStructuredCommandJoinEnabled(): boolean {
  */
 export function resolveStructuredCommandJoinMode(effectiveTerminalExecutionMode: string): "yield" | "join" {
 	return effectiveTerminalExecutionMode === "backgroundExec" && resolveStructuredCommandJoinEnabled() ? "join" : "yield"
+}
+
+/**
+ * ACT-CLINEMM-ALS-04 — the EFFECTIVE activation bit of the read-only semantic
+ * code-intelligence tool, per the resolved registry.
+ *
+ * FAIL-CLOSED WHEN THE REGISTRY HAS NOT SPOKEN: before extension activation
+ * there is no resolved state, and this returns `false` — the same answer the
+ * stable profile gives, so the disabled path is byte-for-byte the incumbent
+ * tool set. An explicit operator override still wins inside the registry.
+ */
+export function resolveCodeIntelligenceEnabled(): boolean {
+	return activationState?.codeIntelligence === true
 }
 
 /**
