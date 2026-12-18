@@ -1,0 +1,34 @@
+# VTK-09 C2 W4 — focused correspondence + mutations + detail integrity
+
+FOCUSED LIFECYCLE SUBCAMPAIGN (#LIFECYCLE, in the existing canonical target):
+  alphabet: 0 capture A@5 v100 | 1 capture B@5 v101 (foreign, same epoch) |
+            2 capture B@5 v103 | 3 ownership change -> B (bump+invalidate) |
+            4 ownership change -> A (reactivation) | 5 epoch advance (bump only) |
+            6 invalidate (clear only)
+  traces: length 0..3 over 7 events = 1+7+49+343 = 400, all distinct keys
+  expected/executed/unique/matched = 400/400/400/400 (see w5/run/correspondence)
+  negative control: truncated lifecycle stream (399 rows) REJECTED (VTK09C2_LIFECYCLE_NEGATIVE_CONTROL=REJECTED)
+  row content = live epoch, live owner, stored record, LIVE read projection
+  (provenance/projection always queried with the live owner identity — never with the stored record identity)
+
+C1 CORRESPONDENCE CONSERVATION (re-executed fresh in the same run):
+  CARTESIAN 6561/6561/6561, EMPTY_INIT 81, INVALIDATE_SEED 6561, READ_FENCE 2187, TRACE 13,
+  POST_STATE_MATCHED=YES, C1 negative control REJECTED — byte-identical model vs production.
+
+MODEL MUTANTS (roster 9): M01,M02,M04,M05_READFENCE,M06_INVALIDATE,M07_CONSERVE,M08_ACCEPTALL,
+  M09_OWNERSHIP_NO_BUMP,L_S01 designated, M10_INVALIDATE_NOOP,L_S05 designated => 9/9 KILLED;
+  baseline + restored baseline PASS.
+
+PRODUCTION MUTANTS (roster 9): P01..P08 + P09_OWNERSHIP_EPOCH_ADVANCE_REMOVED
+  (real source injection into SdkController.ts resetMessageTranslatorAndFence;
+  designated VTK09C2-P02 in the C2 witness suite) => 9/9 KILLED;
+  baseline + restored positive PASS; exact restoration verified byte-for-byte.
+
+PRODUCTION DETAIL INTEGRITY (P1 bounded correction, vtk-qualify.ts):
+  vtk09VerifyProductionDetail now enforces (in addition to the incumbent fixed-filename /
+  regular-file / realpath-containment / non-empty / raw-byte sha256 checks):
+    - exact registered mutant roster (no missing / duplicate / extra VARIANT block)
+    - each row carries FILE, DEFECT, MUTANT_SHA256, DESIGNATED_CASE, FAILED_CASES, EXIT, VERDICT
+    - VERDICT=KILLED, EXIT!=0, designated witness present in FAILED_CASES
+    - clean BASELINE and RESTORED positive rows
+  The gate validated the real detail produced by the fresh production-mutation run.

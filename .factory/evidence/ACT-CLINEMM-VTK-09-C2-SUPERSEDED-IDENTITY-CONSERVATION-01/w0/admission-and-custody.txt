@@ -1,0 +1,18 @@
+# VTK-09 C2 W0 — admission and custody
+repository_root=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review
+remote_origin=git@github.com:s1onique/clinemm.git
+branch=main
+ENTRY_HEAD=d5094d4b378707685d6e09dd76a71b97ab476638
+ENTRY_TREE=880f7bb668f7e50f1f77ffd91aceebc7136e8e86
+tracked_status=clean
+worktrees=1 (main)
+protected_stashes=none (git stash list empty)
+active_git_operations=none (no rebase/merge/cherry-pick state)
+predecessor_source_identity_observed=FINAL_HEAD 3377b7b27e0aadc5449d9d0e73b354d5f454992e exists in git objects; NOT an ancestor of ENTRY_HEAD (historical parallel branch); predecessor content reconciled semantically via C1 evidence root + C1 report
+C1_EVIDENCE_ROOT=.factory/evidence/ACT-CLINEMM-VTK-09-C1-PUBLICATION-FENCING-CANONICAL-QUALIFICATION-01/
+C1_MANIFEST=41/41 OK (see c1-manifest-verification.log; verified from the C1 evidence root, root untouched)
+C1_EVIDENCE_CUSTODY=42 files inventoried with fs sha256 vs git blob (see c1-evidence-custody.txt); no files modified by C2
+PARENT_REPAIR_CUSTODY=apps/vscode/src/sdk/published-task-state.ts sha256 2942832eaf61e9879c18d0c7f6d85c10cc1376a03e6a79801cd5c0f41094b238 (unchanged; VTK-09 hoisted epoch fence conserved)
+C1_CANONICAL_REGISTRATION=target vtk-09-publication-fencing still registered and PASS (w5)
+toolchain=bun 1.4.4 (~/.bun/bin), dafny 4.11.0 (/run/current-system/sw/bin/dafny), node v22.23.2 (nix store slim binary, PATH-supplied); no dependency upgrades
+C1_qualification_reuse=reused for reconnaissance only; no upstream campaign rerun before establishing new evidence

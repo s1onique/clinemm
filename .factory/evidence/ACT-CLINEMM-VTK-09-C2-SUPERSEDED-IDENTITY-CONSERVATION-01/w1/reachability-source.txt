@@ -1,0 +1,52 @@
+# VTK-09 C2 W1 — real production authority recon (source-derived)
+
+[1] Publication identity allocation / carrier
+  SdkController.ts:2015  private readonly publishedTaskState = new PublishedTaskStateStore()
+  SdkController.ts:9177-9179 snapshotTask=this.task; snapshotSession=sessions.getActiveSession(); snapshotEpoch=minter.epoch
+  SdkController.ts:9428-9437 consistency re-check: this.task !== snapshotTask || sessions.getActiveSession() !== snapshotSession || minter.epoch !== snapshotEpoch => rebuild/throw
+  SdkController.ts:9727-9732 attachPublishedTaskStateIdentity(snapshot,{sessionId:snapshotSession.sessionId,taskId:snapshotTask.taskId}) (non-enumerable carrier)
+  => ACTUAL publication identity = (activeSession.sessionId, taskId). It is NOT derived from the store.
+
+[2] Capture caller (single site)
+  SdkController.ts:8963-8965  if (handedOff) this.capturePublishedTaskState(state)   (after await sendStateUpdate(state))
+  SdkController.ts:9005-9033  capturePublishedTaskState: identity from carrier ONLY; epoch/stateVersion from the submitted state
+  SdkController.ts:9022  this.publishedTaskState.capture({sessionId:identity.sessionId, taskId:identity.taskId, epoch, stateVersion, projection})
+  => delay provenance: the await between snapshot construction and capture is the only production delay source (candidate object is the real snapshot)
+
+[3] Epoch allocation and bump sites (complete)
+  apps/vscode/src/sdk/message-id-minter.ts:65 bumpEpoch() -> ++epochCounter (single MessageIdMinter per controller, MessageTranslatorState.minter)
+  SdkController.ts:9069  resetMessageTranslatorAndFence: messageTranslatorState.reset(); getMinter().bumpEpoch(); publishedTaskState?.invalidate(); turnStateTracker.setWithWriter(...)
+  SdkController.ts:3517  raiseCancelFence (inside taskControl options): clearApprovedToolMessageTs(); getMinter().bumpEpoch()  [NO invalidate]
+
+[4] invalidate() call sites (complete)
+  SdkController.ts:5013  dispose()                     [NO bump; controller disposed]
+  SdkController.ts:6675  clearTask()                   [NO bump at this site; the same flow then reaches resetMessageTranslator via taskControl.clearTask -> clearTaskWithFence -> clearTaskForOperation -> resetMessageTranslator (sdk-task-control-coordinator.ts:473)]
+  SdkController.ts:9081  resetMessageTranslatorAndFence  [paired with bumpEpoch at 9069]
+
+[5] resetMessageTranslatorAndFence callers (identity-change boundaries)
+  sdk-task-control-coordinator.ts:473 (clearTaskForOperation: endActiveSession -> setTask(undefined) -> clearTaskSettings -> resetMessageTranslator)
+  sdk-task-control-coordinator.ts:592 (showTaskWithId: endActiveSession -> ... -> resetMessageTranslator -> createTaskProxy(taskId) -> setTask)
+  sdk-followup-coordinator.ts:243 (continueIdleSession) and :389 (resumeSessionFromTask, after task.taskId = startResult.sessionId)
+  sdk-mode-coordinator.ts:339 (after replaceActiveSession)
+  sdk-cloud-session-coordinator.ts:1379/1383
+  SdkController.ts:7139 (editMessageAndRegenerate), :7261 (restoreCheckpoint), :3291/:3460/:3511/:3699 (coordinator wiring)
+  taskStart.initTask / reinitExistingTaskFromId call clearTaskForOperation (sdk-task-start-coordinator.ts:221,577)
+
+[6] Rebuild paths that do NOT bump
+  sdk-provider-change-coordinator.ts, sdk-mcp-coordinator.ts, sdk-terminal-execution-mode-coordinator.ts, sdk-session-config-change-coordinator.ts, sdk-session-auto-approval-coordinator.ts
+  Each sets config.sessionId = oldSessionId before replaceActiveSession.
+  sdk/packages/core/src/runtime/host/local-runtime-host.ts:801-803  sessionId = input.config.sessionId?.trim() || createSessionId()  => the requested id is honored => publication identity UNCHANGED => the same-identity ordering fence (stateVersion strictly greater) applies.
+
+[7] restoreActiveSession (checkpoint restore)
+  sdk-session-lifecycle.ts:835-870 installs activeSession with restored.sessionId.
+  SdkController.ts:7238-7270: with restoreMessages=true, setWithWriter + clearTurnOutcome + resetMessageTranslatorAndFence() run synchronously right after the await resumes, before the new TaskProxy is installed => no observable hybrid epoch window for macrotask state posts (StatePostDebouncer uses setTimeout).
+  with restoreMessages=false the branch returns without reset; restoreActiveSession only replaces sessionId when restored.startResult && restored.sessionId are present (workspace-only restore does not create a new session id in the local host contract; no identity change evidenced).
+
+[8] Follow-up resume hybrid window (the only pre-bump identity window)
+  sdk-followup-coordinator.ts resumeSessionFromTask: startNewSession installs a NEW sessionId; `await updateTaskHistoryItem`, `await resolveContextMentions`; then task.taskId = startResult.sessionId; then resetMessageTranslator().
+  During the two awaits the live identity is (newSessionId, oldTaskId) at the OLD epoch and the store has not been invalidated.
+  Witness VTK09C2-P05: a delayed pre-transition candidate can displace that transient record (kernel admission) but the live read projection is ALREADY unsatisfiable at (newSessionId, oldTaskId) for the old record, the displaced record is never projectable, and the subsequent bump+invalidate installs the successor epoch.
+
+[9] Read projection authority
+  control-seam-authority.ts:287-314 projectControlSeamTaskState: requires published.sessionId === activeSessionId && published.taskId === activeTaskId && published.epoch === currentEpoch; label from taskHeaderPhaseLabel.
+  control-seam-authority.ts:326-373 readControlSeamRunIdentity supplies LIVE sessionId/taskId/epoch (SdkController.ts:4423-4425 readPublishedTaskState/readActiveTaskId/readCurrentEpoch).

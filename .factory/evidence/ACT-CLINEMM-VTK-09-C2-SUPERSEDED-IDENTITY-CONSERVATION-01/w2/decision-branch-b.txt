@@ -1,0 +1,47 @@
+# VTK-09 C2 W2 — decision
+
+BRANCH=B (actual exclusion established; NO production change)
+
+Counterexample status: the same-epoch A-B-A displacement is a property of the isolated
+comparison relation (`PublishedTaskStateStore.capture`, I6 same-epoch cross-identity
+admission). It is reproduced at the direct store kernel ONLY (witness VTK09C2-P01,
+REAL_PRODUCTION_SEAM at that kernel) and in the transient hybrid-identity window of
+follow-up resume (VTK09C2-P05).
+
+Source-backed exclusion of the modelled production counterexample:
+  E1  ALL production paths that change the publication identity (sessionId, taskId)
+      execute resetMessageTranslatorAndFence = bumpEpoch() + invalidate()
+      (SdkController.ts:9067-9083; callers listed in w1 reachability-source.txt).
+      Witness VTK09C2-P02 / P06: the delayed pre-transition candidate is REJECTED by the
+      hoisted lower-epoch fence and the successor record + live projection are conserved.
+  E2  The rebuild paths that do NOT bump (provider / MCP / terminal / config-change /
+      auto-approval) preserve the identity by construction (config.sessionId = oldSessionId,
+      honored by local-runtime-host.startSession:801-803) => same-identity ordering fence.
+  E3  raiseCancelFence bumps WITHOUT invalidate (identity unchanged). Witness P03: the
+      pre-bump record is non-projectable (read fence requires epoch equality) and a
+      pre-bump candidate is rejected once a same-epoch successor record exists.
+  E4  clearTask invalidates without bump (SdkController.ts:6675) and then reaches the bump
+      inside clearTaskForOperation (sdk-task-control-coordinator.ts:473). Witness P04: in
+      the empty window a late candidate projects ONLY while the LIVE identity+epoch still
+      match it; a foreign identity never projects; the successor reseeds and late
+      pre-bump candidates are rejected.
+  E5  The read fence (control-seam-authority.ts:287-314) compares the stored record against
+      the LIVE owner identity and LIVE epoch, so obsolete provenance can never become
+      falsely current (VTK09C2-P05; L_S03_* lemmas).
+
+Delimited contract (what is actually guaranteed):
+  PROJECTION SAFETY, not storage prohibition. A record projects only when its provenance
+  equals the live authoritative owner and live epoch. A superseded-occurrence publication
+  can at most make the projection ABSENT in a pre-bump transient window; it can never
+  fabricate a current projection and can never replace an established successor record.
+
+Necessity / ablation:
+  - model: L_C2_DefectiveEpochFenceDisplacesSuccessor shows that with the PRE-REPAIR
+    (nested) relation the superseded lower-epoch candidate IS accepted and DOES displace the
+    established successor record (mutant M01/M02/M08 kill the designated lemmas).
+  - production: P01_EPOCH_FENCE_REMOVED / P02_NEST_IDENTITY / P09_OWNERSHIP_EPOCH_ADVANCE_REMOVED
+    are KILLED by the witness roster; P09 removes the bump from the REAL
+    resetMessageTranslatorAndFence and kills VTK09C2-P02 (and P04/P05/P06).
+
+PRODUCTION_DELTA=0 (published-task-state.ts sha 2942832e..., control-seam-authority.ts sha
+892a126f..., SdkController.ts unchanged).
