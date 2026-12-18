@@ -1,0 +1,170 @@
+src/sdk/SdkController.ts:722:55 lint/style/noNonNullAssertion ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    720 │ 	// the workspace paths / fallback awaits — so a fallback `getWorkspaceRoot()`
+    721 │ 	// that republishes `lastKnownWorkspaceRoot` is observed exactly as before.
+  > 722 │ 	const cwd = options.getLastKnownWorkspaceRoot?.() ?? workspaceRoots[0]!
+        │ 	                                                     ^^^^^^^^^^^^^^^^^^
+    723 │ 	const result = buildPathAuthorityEvidence({
+    724 │ 		workspaceRoots,
+  
+
+src/sdk/SdkController.ts:1031:53 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    1029 │ 		const authorityRevalidation = resolvedHostAuthorization.authorityRevalidation
+    1030 │ 		const authorityLost = authorityRevalidation !== undefined && !authorityRevalidation.isStillValid()
+  > 1031 │ 		const decisionHostAuthorization = authorityLost ? authorityRevalidation!.baseHostAuthorization : hostAuthorization
+         │ 		                                                  ^^^^^^^^^^^^^^^^^^^^^^
+    1032 │ 		const decisionToolInput = authorityLost ? authorityRevalidation!.baseToolInput : frozenToolInput
+    1033 │ 		const result = evaluateCommandToolApprovalWithPlan(decisionToolInput, decisionHostAuthorization, {
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    1029 1029 │   		const authorityRevalidation = resolvedHostAuthorization.authorityRevalidation
+    1030 1030 │   		const authorityLost = authorityRevalidation !== undefined && !authorityRevalidation.isStillValid()
+    1031      │ - → → const·decisionHostAuthorization·=·authorityLost·?·authorityRevalidation!.baseHostAuthorization·:·hostAuthorization
+         1031 │ + → → const·decisionHostAuthorization·=·authorityLost·?·authorityRevalidation?.baseHostAuthorization·:·hostAuthorization
+    1032 1032 │   		const decisionToolInput = authorityLost ? authorityRevalidation!.baseToolInput : frozenToolInput
+    1033 1033 │   		const result = evaluateCommandToolApprovalWithPlan(decisionToolInput, decisionHostAuthorization, {
+  
+
+src/sdk/SdkController.ts:1032:45 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    1030 │ 		const authorityLost = authorityRevalidation !== undefined && !authorityRevalidation.isStillValid()
+    1031 │ 		const decisionHostAuthorization = authorityLost ? authorityRevalidation!.baseHostAuthorization : hostAuthorization
+  > 1032 │ 		const decisionToolInput = authorityLost ? authorityRevalidation!.baseToolInput : frozenToolInput
+         │ 		                                          ^^^^^^^^^^^^^^^^^^^^^^
+    1033 │ 		const result = evaluateCommandToolApprovalWithPlan(decisionToolInput, decisionHostAuthorization, {
+    1034 │ 			// The trusted parser helper is the ONLY sanctioned
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    1030 1030 │   		const authorityLost = authorityRevalidation !== undefined && !authorityRevalidation.isStillValid()
+    1031 1031 │   		const decisionHostAuthorization = authorityLost ? authorityRevalidation!.baseHostAuthorization : hostAuthorization
+    1032      │ - → → const·decisionToolInput·=·authorityLost·?·authorityRevalidation!.baseToolInput·:·frozenToolInput
+         1032 │ + → → const·decisionToolInput·=·authorityLost·?·authorityRevalidation?.baseToolInput·:·frozenToolInput
+    1033 1033 │   		const result = evaluateCommandToolApprovalWithPlan(decisionToolInput, decisionHostAuthorization, {
+    1034 1034 │   			// The trusted parser helper is the ONLY sanctioned
+  
+
+src/sdk/SdkController.ts:7386:51 lint/suspicious/noAssignInExpressions ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i The assignment should not be in an expression.
+  
+    7384 │ 		let tempHost: VscodeSessionHost | undefined
+    7385 │ 		try {
+  > 7386 │ 			const sessionHost = activeSession?.sdkHost ?? (tempHost = await this.createRemoteConfigAwareSessionHost())
+         │ 			                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    7387 │ 			const [sessionRecord, sdkMessages] = await Promise.all([
+    7388 │ 				sessionHost.get(sessionId),
+  
+  i The use of assignments in expressions is confusing.
+    Expressions are often considered as side-effect free.
+  
+
+src/sdk/__tests__/fixtures/aa01-c3-c3-c2-host-response-seam.ts:365:10 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    363 │ 			await waitForFrames(before + 1)
+    364 │ 		}
+  > 365 │ 		return frames[frames.length - 1]!
+        │ 		       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    366 │ 	}
+    367 │ 
+  
+
+src/sdk/SdkController.ts:1799:10 lint/correctness/noUnusedPrivateClassMembers  FIXABLE  ━━━━━━━━━━━━
+
+  ! This private class member is defined but never used.
+  
+    1797 │ 	private mode: SdkModeCoordinator
+    1798 │ 	private mcpTools: SdkMcpCoordinator
+  > 1799 │ 	private terminalExecutionMode: SdkTerminalExecutionModeCoordinator
+         │ 	        ^^^^^^^^^^^^^^^^^^^^^
+    1800 │ 	private sessionAutoApprovalRebuild: SdkSessionAutoApprovalCoordinator
+    1801 │ 
+  
+  i Unsafe fix: Remove unused declaration.
+  
+    1797 1797 │   	private mode: SdkModeCoordinator
+    1798 1798 │   	private mcpTools: SdkMcpCoordinator
+    1799      │ - → private·terminalExecutionMode:·SdkTerminalExecutionModeCoordinator
+    1800 1799 │   	private sessionAutoApprovalRebuild: SdkSessionAutoApprovalCoordinator
+    1801 1800 │   
+  
+
+src/sdk/SdkController.ts:2251:10 lint/correctness/noUnusedPrivateClassMembers  FIXABLE  ━━━━━━━━━━━━
+
+  ! This private class member is defined but never used.
+  
+    2249 │ 	 */
+    2250 │ 	private readonly reconciledBackgroundCommandJobs = new Set<string>()
+  > 2251 │ 	private pendingClineAuthRetryPrompt?: string
+         │ 	        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    2252 │ 	private pendingStartRetry?: StartRetry
+    2253 │ 	checkpointRestoreInput?: ExtensionState["checkpointRestoreInput"]
+  
+  i Unsafe fix: Remove unused declaration.
+  
+    2249 2249 │   	 */
+    2250 2250 │   	private readonly reconciledBackgroundCommandJobs = new Set<string>()
+    2251      │ - → private·pendingClineAuthRetryPrompt?:·string
+    2252 2251 │   	private pendingStartRetry?: StartRetry
+    2253 2252 │   	checkpointRestoreInput?: ExtensionState["checkpointRestoreInput"]
+  
+
+src/sdk/SdkController.ts:6828:9 lint/correctness/noUnusedVariables  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This variable turnStateBefore is unused.
+  
+    6826 │ 		}
+    6827 │ 
+  > 6828 │ 		const turnStateBefore = this.turnStateTracker.get()
+         │ 		      ^^^^^^^^^^^^^^^
+    6829 │ 
+    6830 │ 		// ACT-CLINEMM-MCP-SUPERVISION-V2-CORR01: the canonical turn-start
+  
+  i Unused variables are often the result of typos, incomplete refactors, or other sources of bugs.
+  
+  i Unsafe fix: If this is intentional, prepend turnStateBefore with an underscore.
+  
+    6826 6826 │   		}
+    6827 6827 │   
+    6828      │ - → → const·turnStateBefore·=·this.turnStateTracker.get()
+         6828 │ + → → const·_turnStateBefore·=·this.turnStateTracker.get()
+    6829 6829 │   
+    6830 6830 │   		// ACT-CLINEMM-MCP-SUPERVISION-V2-CORR01: the canonical turn-start
+  
+
+src/sdk/SdkController.ts:8824:10 lint/correctness/noUnusedVariables  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This variable published is unused.
+  
+    8822 │ 				return
+    8823 │ 			}
+  > 8824 │ 			const published = outcome === "controller_reconciliation_published"
+         │ 			      ^^^^^^^^^
+    8825 │ 			const captured = captureAutomaticIncident({
+    8826 │ 				identity: {
+  
+  i Unused variables are often the result of typos, incomplete refactors, or other sources of bugs.
+  
+  i Unsafe fix: If this is intentional, prepend published with an underscore.
+  
+    8822 8822 │   				return
+    8823 8823 │   			}
+    8824      │ - → → → const·published·=·outcome·===·"controller_reconciliation_published"
+         8824 │ + → → → const·_published·=·outcome·===·"controller_reconciliation_published"
+    8825 8825 │   			const captured = captureAutomaticIncident({
+    8826 8826 │   				identity: {
+  
+
+Checked 3 files in 343ms. No fixes applied.
+Found 4 warnings.
+Found 5 infos.

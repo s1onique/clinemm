@@ -1,0 +1,23 @@
+ENTRY_HEAD=1c8bc0222 (ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C2 evidence-only final)
+PREDECESSOR_EVIDENCE_SHA256_CHECKS:
+01-admission-and-predecessor-custody.md: OK
+02-w1-emitter-e1-e6.md: OK
+03-w2-response-identity-routing-conservation.md: OK
+04-w3-lifecycle-nonreuse.md: OK
+05-w4-p09-same-occurrence.md: OK
+06-scope-compatibility-source-delta.md: OK
+07-terminal-report.md: OK
+gates-hygiene.log: OK
+gates-lint.log: OK
+gates-typecheck.log: OK
+w1-frames-producer.log: OK
+w1-webview-emitter.log: OK
+w5-affected-tests.log: OK
+w5-paired-projection.log: OK
+w5-webview-affected-green.log: OK
+w5-webview-conservation.log: OK
+FROZEN_MODEL_SHA256:
+31a00ddc5a5f16e52c0cfe46e1e7b3bb39eed4dd111b9d0028bd25b6597d1ac3  tools/formal-verification/verification/aa01.auto-approval-authority.dfy
+PROTECTED_STASH:
+stash@{0}: On main: SEP01-baseline-vscode
+STASH_TOP3
