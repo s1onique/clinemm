@@ -23,7 +23,7 @@ import type { AgentModel, AgentModelEvent, AgentModelRequest, AgentToolContext }
 import { subscribeToState } from "@core/controller/state/subscribeToState"
 import { askResponse as handleAskResponse } from "@core/controller/task/askResponse"
 import { type AutoApprovalSettings, DEFAULT_AUTO_APPROVAL_SETTINGS } from "@shared/AutoApprovalSettings"
-import { approvalRequestIdFields, captureActionableApprovalRequestId } from "@shared/approval-response-emission"
+import { approvalRequestIdFields, captureActionableApprovalRequestIdFromState } from "@shared/approval-response-emission"
 import type { ExtensionState } from "@shared/ExtensionMessage"
 import { EmptyRequest } from "@shared/proto/cline/common"
 import { AskResponseRequest } from "@shared/proto/cline/task"
@@ -73,6 +73,7 @@ export interface PendingApprovalOwner {
 	toolCallId: string
 	messageTs: number
 	toolName: string
+	approvalRequestId?: string
 }
 
 export class ScriptedModel implements AgentModel {
@@ -145,6 +146,16 @@ export interface HostSeam {
 	) => AskResponseRequest
 	/** Deliver an exact (possibly held/delayed) wire request object. */
 	deliverIngressRequest: (request: AskResponseRequest) => Promise<void>
+	/**
+	 * Emit a reachable unrelated transcript row (bookkeeping status say row)
+	 * through the REAL host message coordinator, then publish state through the
+	 * real state serialization path. The committed turnState is untouched.
+	 */
+	appendUnrelatedTrailingRow: (text: string, label?: string) => Promise<WireFrame>
+	/** Read the committed turnState (phase/seq/anchorTs) from the latest frame. */
+	committedTurnState: () => { phase?: string; seq?: number; anchorTs?: number } | undefined
+	/** Read the committed transcript rows from the latest frame. */
+	committedMessages: () => ExtensionState["clineMessages"]
 	queuedFollowUps: Array<{ sessionId: string; prompt: string }>
 	pendingApprovalOwner: () => PendingApprovalOwner | undefined
 	cleanup: () => void
@@ -410,18 +421,18 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 
 	const ingressController = { task }
 	/**
-	 * ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C1: the emitter captures the occurrence
-	 * identity from the SPECIFIC actionable ask row the user's decision belongs
-	 * to, from the last published state the webview renders (`lastMessage`),
-	 * using the same shared production emission helper as `useMessageHandlers`.
+	 * ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C2: the emitter captures the occurrence
+	 * identity from the ACTIONABLE ask row resolved from the last published
+	 * state's committed transcript + turnState, using the same shared production
+	 * emission helper (`captureActionableApprovalRequestIdFromState`) as the
+	 * real webview `useMessageHandlers` hook — the fixture does not mirror the
+	 * resolution logic.
 	 */
 	const captureEmittedApprovalRequestId = (): string | undefined => {
 		const lastFrame = frames[frames.length - 1]
 		if (!lastFrame) return undefined
 		const state = JSON.parse(lastFrame.stateJson) as ExtensionState
-		const messages = state.clineMessages ?? []
-		const lastMessage = messages[messages.length - 1]
-		return captureActionableApprovalRequestId(lastMessage)
+		return captureActionableApprovalRequestIdFromState(state.clineMessages ?? [], state.turnState)
 	}
 	const buildCanonicalResponse = (
 		responseType: "yesButtonClicked" | "noButtonClicked" | "messageResponse",
@@ -440,7 +451,12 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 
 	const pendingApprovalOwner = (): PendingApprovalOwner | undefined => {
 		const candidate = coordinator as unknown as {
-			pendingToolApprovalMessage?: { toolCallId: string; messageTs: number; toolName: string } | undefined
+			pendingToolApprovalMessage?: {
+				toolCallId: string
+				messageTs: number
+				toolName: string
+				approvalRequestId?: string
+			}
 			pendingToolApprovalResolve?: unknown
 		}
 		if (!candidate.pendingToolApprovalResolve || !candidate.pendingToolApprovalMessage) {
@@ -450,7 +466,38 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 			toolCallId: candidate.pendingToolApprovalMessage.toolCallId,
 			messageTs: candidate.pendingToolApprovalMessage.messageTs,
 			toolName: candidate.pendingToolApprovalMessage.toolName,
+			approvalRequestId: candidate.pendingToolApprovalMessage.approvalRequestId,
 		}
+	}
+
+	const appendUnrelatedTrailingRow = async (text: string, label = "unrelated_trailing_row"): Promise<WireFrame> => {
+		messages.appendAndEmit(
+			[
+				{
+					ts: minter.nextId(),
+					type: "say",
+					say: "api_req_finished",
+					text,
+					partial: false,
+				},
+			],
+			{ type: "status", payload: { sessionId, status: "running" } },
+		)
+		return publish(label)
+	}
+
+	const committedTurnState = (): { phase?: string; seq?: number; anchorTs?: number } | undefined => {
+		const lastFrame = frames[frames.length - 1]
+		if (!lastFrame) return undefined
+		const state = JSON.parse(lastFrame.stateJson) as ExtensionState
+		return state.turnState
+	}
+
+	const committedMessages = (): ExtensionState["clineMessages"] => {
+		const lastFrame = frames[frames.length - 1]
+		if (!lastFrame) return []
+		const state = JSON.parse(lastFrame.stateJson) as ExtensionState
+		return state.clineMessages
 	}
 
 	const cleanup = () => {
@@ -482,6 +529,9 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 		deliverIngress,
 		buildCanonicalResponse,
 		deliverIngressRequest,
+		appendUnrelatedTrailingRow,
+		committedTurnState,
+		committedMessages,
 		queuedFollowUps,
 		pendingApprovalOwner,
 		cleanup,

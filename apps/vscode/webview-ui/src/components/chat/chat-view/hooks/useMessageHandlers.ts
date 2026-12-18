@@ -1,3 +1,4 @@
+import { captureActionableApprovalRequestIdFromState } from "@shared/approval-response-emission"
 import type { ClineMessage, TurnPhase } from "@shared/ExtensionMessage"
 import {
 	isPostTerminalAuthorityDiagnosticEnabled,
@@ -390,10 +391,11 @@ export function useMessageHandlers(messages: ClineMessage[], chatState: ChatStat
 					}
 					messageSent = true
 				} else if (turnState?.phase === "awaiting_approval") {
-					// ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C1: this rejection-with-feedback
-					// answers the ACTIONABLE approval row; capture its occurrence
-					// identity at emission.
-					const approvalRequestId = lastMessage?.approvalRequestId
+					// ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C2: this rejection-with-feedback
+					// answers the ACTIONABLE approval row (the turn-state anchored
+					// ask, not the tail row); capture its occurrence identity at
+					// emission.
+					const approvalRequestId = captureActionableApprovalRequestIdFromState(messages, turnState)
 					await sendAskResponseWithPendingState(
 						AskResponseRequest.create({
 							responseType: "noButtonClicked",
@@ -645,11 +647,12 @@ export function useMessageHandlers(messages: ClineMessage[], chatState: ChatStat
 					const hasContent = trimmedText.length > 0 || draft.images.length > 0 || draft.files.length > 0
 					const text = hasContent ? formatDraftText(trimmedText, draft.activeQuote) : undefined
 					const responseType = invocation.type === "reject" ? "noButtonClicked" : "yesButtonClicked"
-					// ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C1: capture the actionable
-					// approval occurrence identity AT EMISSION (the ask row the
-					// user's decision belongs to), BEFORE any await. Never derived
-					// from the then-current slot after awaiting.
-					const approvalRequestId = lastMessage?.approvalRequestId
+					// ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C2: capture the actionable
+					// approval occurrence identity AT EMISSION (the turn-state
+					// anchored ask row the user's decision belongs to — never a
+					// trailing unrelated transcript row), BEFORE any await. Never
+					// derived from the then-current slot after awaiting.
+					const approvalRequestId = captureActionableApprovalRequestIdFromState(messages, turnState)
 					await TaskServiceClient.askResponse(
 						AskResponseRequest.create({
 							...(hasContent ? { responseType, text, images: draft.images, files: draft.files } : { responseType }),
@@ -760,6 +763,8 @@ export function useMessageHandlers(messages: ClineMessage[], chatState: ChatStat
 		[
 			clineAsk,
 			lastMessage,
+			messages,
+			turnState,
 			startNewTask,
 			chatState,
 			backgroundCommandRunning,

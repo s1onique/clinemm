@@ -147,11 +147,6 @@ interface TaskProxyTerminalManager {
  */
 interface TaskProxyState {
 	askResponse?: ClineAskResponse
-	/**
-	 * ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C1: the approval identity captured for the
-	 * IN-FLIGHT response call only (never a lifecycle-persistent binding).
-	 */
-	approvalRequestId?: string
 	/** Abort flag for task cancellation (classic TaskState used boolean) */
 	abort?: boolean
 }
@@ -223,11 +218,10 @@ export function createTaskProxy(
 		): Promise<void> {
 			// Store the response type in task state (some handlers check this)
 			state.askResponse = askResponse
-			// ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C1: the captured immutable approval
-			// identity rides on this call only — it is NEVER persisted in task
-			// state, so a later response cannot inherit an earlier occurrence's
-			// binding.
-			state.approvalRequestId = approvalRequestId
+			// ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C2 (F03a): the approval identity is
+			// carried ONLY as this call's immutable argument. It is never written
+			// to task state, so no later response can inherit an earlier
+			// occurrence's binding.
 
 			switch (askResponse) {
 				case "yesButtonClicked":

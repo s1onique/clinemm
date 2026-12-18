@@ -7,6 +7,7 @@ import type { ClineAskResponse } from "@shared/WebviewMessage"
 import { processFilesIntoText } from "@/integrations/misc/extract-text"
 import { Logger } from "@/shared/services/Logger"
 import { approvalRequestIdentityMatches, mintApprovalRequestId } from "./approval-request-identity"
+
 import { resolveEffectiveDiagnosticKnobs } from "./dogfood-diagnostic-profile"
 import { isDogfoodRuntime } from "./dogfood-runtime-profile"
 import { evaluateEditAutoApprovalForRequest } from "./editor-path-authority"
@@ -468,6 +469,12 @@ export class SdkInteractionCoordinator {
 		 */
 		mandatorySeatbeltExecution?: boolean
 	}> {
+		// ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C2 (L4): capture the approval OWNER at
+		// entry (before any await below, e.g. the async `onToolApprovalAsk`
+		// preview) so an occurrence identity can never be minted for a
+		// different owner that became active while the approval was prepared.
+		const approvalOwnerSessionId = this.options.getSessionId()
+		const approvalOwnerEpoch = this.getMinter().epoch
 		// CORRECTION04 TOCTOU fix: evaluate authority AND constraints in ONE call.
 		// Call the atomic evaluator ONLY for command tools. Non-command tools
 		// use the standard ToolPolicy.autoApprove semantics unchanged.
@@ -716,10 +723,26 @@ export class SdkInteractionCoordinator {
 			Logger.warn(`[SdkController] onToolApprovalAsk failed; showing plain approval ask: ${error}`)
 		}
 
+		// ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C2 (L4): the owner captured at entry
+		// must still be the live owner after the async preparation. A rebind
+		// that interleaved with the await must not let this stale approval mint
+		// or publish an actionable identity for the new owner.
+		const approveOwnerUnchanged =
+			this.options.getSessionId() === approvalOwnerSessionId && this.getMinter().epoch === approvalOwnerEpoch
+		if (!approveOwnerUnchanged) {
+			Logger.warn(
+				`[SdkController] Approval owner changed while the approval was being prepared (entry session=${approvalOwnerSessionId}, now=${this.options.getSessionId()}); refusing to publish stale approval`,
+			)
+			return {
+				approved: false,
+				reason: "The task changed while the approval was being prepared; the operation did not happen.",
+			}
+		}
+
 		const toolAskMessageTs = this.nextMessageTs()
 		const approvalRequestId = mintApprovalRequestId({
-			sessionId: this.options.getSessionId(),
-			epoch: this.getMinter().epoch,
+			sessionId: approvalOwnerSessionId,
+			epoch: approvalOwnerEpoch,
 			messageTs: toolAskMessageTs,
 			toolCallId: request.toolCallId,
 		})
@@ -1286,6 +1309,20 @@ export class SdkInteractionCoordinator {
 		}
 		resolve({ approved: false, reason })
 		return true
+	}
+
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C2 (F03b): does the supplied occurrence
+	 * identity match the LIVE pending command approval? Pure observation — no
+	 * settlement mutation. Used to refuse a stale/foreign bound decision BEFORE
+	 * any phase publication or generic follow-up routing, so the refusal is a
+	 * handled no-op rather than a fresh decision.
+	 */
+	hasMatchingPendingToolApproval(approvalRequestId: string | undefined): boolean {
+		if (!this.pendingToolApprovalResolve) {
+			return false
+		}
+		return approvalRequestIdentityMatches(this.pendingToolApprovalMessage?.approvalRequestId, approvalRequestId)
 	}
 
 	/**

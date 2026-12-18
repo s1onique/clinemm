@@ -4,6 +4,7 @@ import type { Mode } from "@shared/storage/types"
 import type { ClineAskResponse } from "@shared/WebviewMessage"
 import type { StateManager } from "@/core/storage/StateManager"
 import { Logger } from "@/shared/services/Logger"
+import { isBoundApprovalDecisionResponse } from "./approval-request-identity"
 import type { SdkInteractionCoordinator } from "./sdk-interaction-coordinator"
 import type { SdkMessageCoordinator } from "./sdk-message-coordinator"
 import type { SdkSessionConfigBuilder } from "./sdk-session-config-builder"
@@ -98,6 +99,19 @@ export class SdkFollowupCoordinator {
 		approvalRequestId?: string,
 	): Promise<void> {
 		if (this.options.interactions.resolvePendingToolApproval(prompt, askResponse, images, files, approvalRequestId)) {
+			return
+		}
+
+		// ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C2 (F03b): a bound approval decision
+		// whose identity did not settle the live pending command approval
+		// (no pending slot, or stale/foreign after settlement) is consumed as a
+		// no-op here. It must NOT fall through into ask-question settlement,
+		// follow-up queueing or resume — that would reinterpret a stale
+		// decision as fresh authority over an unrelated route.
+		if (isBoundApprovalDecisionResponse(askResponse, approvalRequestId)) {
+			Logger.warn(
+				`[SdkController] Refusing unbound approval decision response (responseType=${askResponse}); no matching pending approval; handled no-op`,
+			)
 			return
 		}
 

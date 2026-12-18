@@ -117,6 +117,7 @@ import { isClineManagedProvider } from "@/shared/utils/cline"
 import { arePathsEqual, getDesktopDir } from "@/utils/path"
 import { ClineAccountService } from "./account-service"
 import { buildActivityPublicationV1Record } from "./activity-publication-v1"
+import { isBoundApprovalDecisionResponse } from "./approval-request-identity"
 import { AuthService, LogoutReason } from "./auth-service"
 // ACT-CLINEMM-AUTOMATIC-INCIDENT-CAPTURE-AND-EXPORT01 (AICE01): the
 // automatic, incident-scoped capture manager. The controller uses it
@@ -6672,6 +6673,21 @@ export class Controller {
 	}
 
 	async askResponse(prompt?: string, images?: string[], files?: string[], approvalRequestId?: string): Promise<void> {
+		// ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C2 (F03b): a bound approval decision
+		// (YES/NO carrying an occurrence identity) may settle ONLY its matching
+		// LIVE pending command approval. When no matching pending owner exists
+		// (stale/foreign/after settlement) it is a consumed no-op BEFORE any
+		// phase publication, retry, follow-up queue or resume — never a fresh
+		// decision. Validation and capture happen synchronously at entry.
+		if (
+			isBoundApprovalDecisionResponse(this.task?.taskState?.askResponse, approvalRequestId) &&
+			!(this.interactions?.hasMatchingPendingToolApproval(approvalRequestId) ?? false)
+		) {
+			Logger.warn(
+				`[SdkController] Refusing stale/unbound approval decision response (responseType=${this.task?.taskState?.askResponse}); no matching pending approval; no state change`,
+			)
+			return
+		}
 		// A start retry answers only the next response to the task that showed
 		// the error; a task opened since then does not inherit it.
 		const retry = this.pendingStartRetry

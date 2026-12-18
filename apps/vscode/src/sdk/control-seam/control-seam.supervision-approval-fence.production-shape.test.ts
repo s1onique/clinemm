@@ -181,8 +181,15 @@ describe("ACT-CLINEMM-MCP-SUPERVISION-V2-01 — the MCP approval fence (producti
 		const { coordinator: followups } = makeFollowupCoordinator(coordinator)
 		await waitForArmed()
 
+		// ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C2: the accepted C1 protocol binds every
+		// command approval decision to the host-issued occurrence identity; the
+		// real UI route emits the actionable row's identity. Capture the LIVE
+		// pending identity the operator's UI would have captured.
+		const approvalRequestId = coordinator.capturePendingApprovalRequestId()
+		expect(typeof approvalRequestId).toBe("string")
+
 		// THE UI ROUTE: the webview's Approve button.
-		await followups.askResponse("", undefined, undefined, "yesButtonClicked", "awaiting_approval")
+		await followups.askResponse("", undefined, undefined, "yesButtonClicked", "awaiting_approval", approvalRequestId)
 
 		const decision = await pending
 		expect(decision.approved).toBe(true)

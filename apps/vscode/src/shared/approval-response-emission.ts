@@ -11,7 +11,47 @@
  * rejection) and by production-seam witnesses so the emission construction is
  * the same code in both.
  */
-import type { ClineMessage } from "@shared/ExtensionMessage"
+import type { ClineMessage, TurnState } from "@shared/ExtensionMessage"
+
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C2: resolve the ACTIONABLE transcript row a
+ * user decision belongs to from committed state.
+ *
+ * The authoritative anchor is the backend-owned `turnState.anchorTs` — the same
+ * selector the footer buttons (`getButtonConfigFromState` /
+ * `getTurnStateMessage`) are derived from. Trailing unrelated rows (bookkeeping
+ * status publications, delayed transcript events) never change the actionable
+ * row while the committed turnState still points at the ask.
+ *
+ * A committed turnState WITHOUT an anchor cannot name an actionable approval
+ * row, so it resolves to `undefined` (fail closed) rather than guessing.
+ * Only the legacy state with no turnState at all keeps the incumbent tail-row
+ * behavior.
+ */
+export function resolveActionableApprovalMessage(
+	messages: ClineMessage[],
+	turnState: TurnState | undefined,
+): ClineMessage | undefined {
+	if (turnState) {
+		if (turnState.anchorTs === undefined) {
+			return undefined
+		}
+		return messages.find((message) => message.ts === turnState.anchorTs)
+	}
+	return messages.at(-1)
+}
+
+/**
+ * Capture the actionable approval occurrence identity from committed state
+ * (transcript + authoritative turnState). Used by the real webview emitters and
+ * by production-seam witnesses so both resolve the same row.
+ */
+export function captureActionableApprovalRequestIdFromState(
+	messages: ClineMessage[],
+	turnState: TurnState | undefined,
+): string | undefined {
+	return captureActionableApprovalRequestId(resolveActionableApprovalMessage(messages, turnState))
+}
 
 /**
  * Capture the actionable approval occurrence identity from the ask row the

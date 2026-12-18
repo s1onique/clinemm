@@ -51,3 +51,25 @@ export function approvalRequestIdentityMatches(expected: string | undefined, sup
 	}
 	return trimmed === expected
 }
+
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C2 — an approval DECISION response is a
+ * YES/NO that explicitly carries a non-empty occurrence identity. Such a
+ * response was emitted for an approval occurrence and may settle ONLY that
+ * matching live occurrence; when it does not match (stale/foreign/after
+ * settlement) it is a consumed no-op and must never be routed into generic
+ * follow-up / ask-question authority.
+ *
+ * Legacy identity-less YES/NO routes (resume, mistake-limit dismiss,
+ * reportBug, old clients) are NOT approval decision responses and keep their
+ * incumbent routing.
+ */
+export function isBoundApprovalDecisionResponse(
+	responseType: string | undefined,
+	approvalRequestId: string | undefined,
+): boolean {
+	if (responseType !== "yesButtonClicked" && responseType !== "noButtonClicked") {
+		return false
+	}
+	return typeof approvalRequestId === "string" && approvalRequestId.trim().length > 0
+}
