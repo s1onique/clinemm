@@ -1,0 +1,427 @@
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C4-C1 — INDEPENDENTLY FROZEN AA QUALIFICATION
+ * REQUIREMENTS CONTRACT.
+ *
+ * This file is the ONE canonical authority for what the AA target MUST cover.
+ * It is deliberately written from the parent AA01 obligation, NOT derived from
+ * the production-mutant roster or the correspondence roster that happen to be
+ * implemented today.
+ *
+ *   * The REQUIRED proof-family roster (M01–M20, M20b, M21 + M-CAUSAL) is an
+ *     independent literal — never `AA01C3C4_PRODUCTION_MUTANT_FAMILIES`.
+ *   * The REQUIRED concrete protection roster carries independent property IDs
+ *     and the exact proof families each protection discharges.
+ *   * The REQUIRED correspondence row roster (P01–P16 + eight controls) and its
+ *     required scope subproperties are independent literals.
+ *
+ * The canonical gate (`vtk-qualify.ts`) and the production-mutant producer
+ * (`aa01c3c4c1.production-mutants.ts`) both read THIS contract. Removing a row,
+ * family or protection from an implementation roster can therefore never make
+ * the contract shrink.
+ *
+ * A production disposition map explicitly resolves every required protection to
+ * one of:
+ *   * KILLED_CONCRETE_MUTANT — a real isolated production mutant was killed;
+ *   * VERIFIED_ACTUAL_GUARD — a named actual guard with an executed discriminator;
+ *   * ABSTRACT_ONLY_EXCLUSION — the contract explicitly permits an abstract-only
+ *     exclusion for this protection;
+ *   * NOT_ESTABLISHED — nothing yet sustains the protection (fail closed).
+ *
+ * Source qualification requires ZERO outstanding `NOT_ESTABLISHED` entries.
+ */
+
+/** Independent required proof-family roster: M01–M20, M20b, M21 + M-CAUSAL. */
+export const AA01C3C4C1_REQUIRED_PROOF_FAMILIES: readonly string[] = [
+	"M01",
+	"M02",
+	"M03",
+	"M04",
+	"M05",
+	"M06",
+	"M07",
+	"M08",
+	"M09",
+	"M10",
+	"M11",
+	"M12",
+	"M13",
+	"M14",
+	"M15",
+	"M16",
+	"M17",
+	"M18",
+	"M19",
+	"M20",
+	"M20b",
+	"M21",
+	"M-CAUSAL",
+]
+
+export interface Aa01RequiredProtection {
+	/** Independent required property identity (never a producer variant id). */
+	readonly id: string
+	/** Exact proof families this protection discharges (may be empty). */
+	readonly proofFamilies: readonly string[]
+	/** Whether the contract permits an ABSTRACT_ONLY_EXCLUSION for this protection. */
+	readonly abstractExclusionPermitted: boolean
+	/** Governing production behaviour the protection must establish. */
+	readonly requirement: string
+}
+
+/**
+ * Independent REQUIRED concrete protection roster.
+ *
+ * Proof-family ownership: each required proof family appears EXACTLY ONCE
+ * across the union of `proofFamilies`, so a family can never be double-claimed.
+ */
+export const AA01C3C4C1_REQUIRED_PROTECTIONS: readonly Aa01RequiredProtection[] = [
+	{
+		id: "RP-01-CONTEXT-LOSS",
+		proofFamilies: ["M01", "M-CAUSAL"],
+		abstractExclusionPermitted: false,
+		requirement:
+			"manual-base host path context loss makes E01-A take the ASK/host_workspace_realpath_authority route with no auto dispatch",
+	},
+	{
+		id: "RP-02-DENY-ABSORPTION",
+		proofFamilies: ["M02"],
+		abstractExclusionPermitted: false,
+		requirement: "hard DENY / invalid hardened plan is absorbing under ALL and refuses before any invocation",
+	},
+	{
+		id: "RP-03-BLOCKED-ASK-SEPARATE",
+		proofFamilies: ["M03", "M13", "M21"],
+		abstractExclusionPermitted: true,
+		requirement:
+			"frozen separate nonwaivable BlockedAsk/ESatisfy/residual contract; abstract-only exclusion only if no distinct production ingress, with adjacent hard-deny/positive/refusal controls",
+	},
+	{
+		id: "RP-04-RESPONSE-IDENTITY",
+		proofFamilies: ["M04", "M14", "M17", "M20"],
+		abstractExclusionPermitted: false,
+		requirement: "stale/foreign approval and rejection, owner/epoch/revision/response identity",
+	},
+	{
+		id: "RP-05-OWN-RESPONSE-COALESCING",
+		proofFamilies: ["M05", "M15"],
+		abstractExclusionPermitted: false,
+		requirement: "duplicate/replayed own response or same-occurrence re-admission settles at most once",
+	},
+	{
+		id: "RP-06-PRE-ADMISSION-REVOCATION",
+		proofFamilies: ["M06"],
+		abstractExclusionPermitted: false,
+		requirement: "pre-admission revocation and owner/cancel invalidation withdraw authority",
+	},
+	{
+		id: "RP-07-AUTO-GRANT-NO-PENDING",
+		proofFamilies: ["M07"],
+		abstractExclusionPermitted: false,
+		requirement: "auto-grant never manufactures its own pending; allow path short-circuits",
+	},
+	{
+		id: "RP-08-PENDING-CONSERVATION",
+		proofFamilies: ["M08"],
+		abstractExclusionPermitted: false,
+		requirement: "an unrelated lawful pending is not cleared by another eligible occurrence or terminal wake",
+	},
+	{
+		id: "RP-09-DISTINCT-SAME-TEXT",
+		proofFamilies: ["M09"],
+		abstractExclusionPermitted: false,
+		requirement: "distinct same-text occurrences are coalesced by identity, never by command text",
+	},
+	{
+		id: "RP-10-PATH-FACTS",
+		proofFamilies: ["M10", "M18"],
+		abstractExclusionPermitted: false,
+		requirement:
+			"missing/outside/symlink/invalid/substituted path facts (operand/root/cwd) fail closed, never grant or broaden",
+	},
+	{
+		id: "RP-11-NO-SETTLEMENT-REVIVAL",
+		proofFamilies: ["M11", "M12"],
+		abstractExclusionPermitted: false,
+		requirement: "matching NO settles rejected and a later YES does not revive a settled rejection",
+	},
+	{
+		id: "RP-12-STABLE-KEY-SUBSTITUTION",
+		proofFamilies: ["M16"],
+		abstractExclusionPermitted: false,
+		requirement: "substitution under a stable occurrence key is refused by the source-derived immutable binding",
+	},
+	{
+		id: "RP-13-PUBLICATION-IDENTITY",
+		proofFamilies: ["M19"],
+		abstractExclusionPermitted: false,
+		requirement: "stale/foreign publication cannot originate a grant or mask an authoritative pending",
+	},
+	{
+		id: "RP-14-FRESH-OCCURRENCE-ADMISSIBLE",
+		proofFamilies: ["M20b"],
+		abstractExclusionPermitted: false,
+		requirement: "a legitimate fresh occurrence after an earlier matching rejection stays admissible",
+	},
+	{
+		id: "RP-15-SEATBELT-OBLIGATION",
+		proofFamilies: [],
+		abstractExclusionPermitted: false,
+		requirement:
+			"runtime-issued mandatorySeatbeltExecution is consumed by the real manager; unavailable sandbox gate and prepare failure are fail-closed (S01/S02/S03)",
+	},
+	{
+		id: "RP-16-CREATE-ONLY-ROOT",
+		proofFamilies: [],
+		abstractExclusionPermitted: false,
+		requirement:
+			"create-only per-command root/capability does not leak and forged model fields are not trusted (S04d/MKT-3, S04b/X14-4d)",
+	},
+	{
+		id: "RP-17-HARDENED-PLAN",
+		proofFamilies: [],
+		abstractExclusionPermitted: false,
+		requirement: "a required hardened plan is not dropped and raw input is not substituted (X04-1/X04-2/X04-3)",
+	},
+	{
+		id: "RP-18-TEMP-READER-SNAPSHOT",
+		proofFamilies: [],
+		abstractExclusionPermitted: false,
+		requirement: "stale or mixed temp reader snapshots and missing/invalid roots fail closed (T04/T02)",
+	},
+	{
+		id: "RP-19-PARSER-FALLBACK",
+		proofFamilies: [],
+		abstractExclusionPermitted: false,
+		requirement:
+			"parser fallback or invalid provenance never escalates and a valid parser route preserves the hardened plan (X14-3b/c/be, X14-3d)",
+	},
+]
+
+/** Exact required correspondence row roster: P01–P16 + eight auxiliary controls. */
+export const AA01C3C4C1_REQUIRED_ROW_IDS: readonly string[] = [
+	"P01",
+	"P02",
+	"P03",
+	"P04",
+	"P05",
+	"P06",
+	"P07",
+	"P08",
+	"P09",
+	"P10",
+	"P11",
+	"P12",
+	"P13",
+	"P14",
+	"P15",
+	"P16",
+]
+
+export const AA01C3C4C1_REQUIRED_CONTROL_IDS: readonly string[] = [
+	"C-SAFE-ONLY",
+	"C-MANUAL-NO-OVERRIDE",
+	"C-DENY",
+	"C-SEATBELT",
+	"C-PATH-MISSING",
+	"C-PATH-OUTSIDE",
+	"C-MKTEMP-EVIDENCE-SCOPE",
+	"C-BASELINE",
+]
+
+export interface Aa01RequiredSubproperty {
+	readonly id: string
+	readonly row: string
+	readonly requirement: string
+}
+
+/**
+ * Required scope subproperties the correspondence roster must carry. These are
+ * the non-vacuous scope closures the parent AA01 obligation named explicitly;
+ * a row may not be satisfied by a looser prefix alone.
+ */
+export const AA01C3C4C1_REQUIRED_SUBPROPERTIES: readonly Aa01RequiredSubproperty[] = [
+	{
+		id: "SP-X14-3D-REAL-PARSER",
+		row: "P14",
+		requirement: "pinned V3 parser-helper output produced for exact benign command bytes with real artifact identity",
+	},
+	{
+		id: "SP-S02-BARRIER",
+		row: "C-SEATBELT",
+		requirement: "deterministic barrier after authorization and before real manager consumption changes sandbox availability",
+	},
+	{
+		id: "SP-MKT-ROOT-DOWNSTREAM",
+		row: "C-MKTEMP-EVIDENCE-SCOPE",
+		requirement: "raw getconf-root fallback is driven through actual downstream backend/profile validation",
+	},
+	{
+		id: "SP-AUTO-IDENTITY-ORDER",
+		row: "P09",
+		requirement: "real source-owned ordering identity (owner/session/epoch/toolCallId/operation/dispatch) with inverse order",
+	},
+	{
+		id: "SP-QUEUE-PROJECTION-JOIN",
+		row: "P15",
+		requirement: "actual job/owner/prompt/run/provider/occurrence join across queue, wake and committed UI projection",
+	},
+	{
+		id: "SP-P06-A2-A7-SCOPE",
+		row: "P06",
+		requirement: "exact assumptions and actual guards conserved for A2/A7/P06 with source-held evidence and scope labels",
+	},
+]
+
+export type Aa01ProductionDispositionClass =
+	| "KILLED_CONCRETE_MUTANT"
+	| "VERIFIED_ACTUAL_GUARD"
+	| "ABSTRACT_ONLY_EXCLUSION"
+	| "NOT_ESTABLISHED"
+
+export interface Aa01ProductionDisposition {
+	/** Required protection identity (must equal one entry of REQUIRED_PROTECTIONS). */
+	readonly protection: string
+	readonly disposition: Aa01ProductionDispositionClass
+	/** Registered production-variant ids contributing executed evidence (KILLED only). */
+	readonly variants: readonly string[]
+	/** Named executed case/witness identities or exclusion justification. */
+	readonly evidence: string
+}
+
+/**
+ * PRODUCTION DISPOSITION MAP.
+ *
+ * Every REQUIRED protection appears exactly once. The map resolves each
+ * protection to the strongest disposition actually sustained by executed
+ * evidence today. It is fail-closed: an unresolved protection is
+ * NOT_ESTABLISHED and blocks source qualification.
+ *
+ * Initially this records the honest state inherited from ACT-CLINEMM-VTK-AA-01-
+ * C3-C4 (six concrete variants). W1 raises entries as real isolated mutations
+ * are executed and killed.
+ */
+export const AA01C3C4C1_PRODUCTION_DISPOSITIONS: readonly Aa01ProductionDisposition[] = [
+	{
+		protection: "RP-01-CONTEXT-LOSS",
+		disposition: "KILLED_CONCRETE_MUTANT",
+		variants: ["PM-M01"],
+		evidence: "E01-A manual-base host path context-loss mutation",
+	},
+	{
+		protection: "RP-02-DENY-ABSORPTION",
+		disposition: "KILLED_CONCRETE_MUTANT",
+		variants: ["PM-M02"],
+		evidence: "P04-A/C-DENY-A hard-veto short-circuit mutation",
+	},
+	{
+		protection: "RP-03-BLOCKED-ASK-SEPARATE",
+		disposition: "NOT_ESTABLISHED",
+		variants: [],
+		evidence: "no current authority inventory or executed adjacent control recorded",
+	},
+	{
+		protection: "RP-04-RESPONSE-IDENTITY",
+		disposition: "NOT_ESTABLISHED",
+		variants: [],
+		evidence: "PM-M04 covers only the R16-2 stale YES discriminator; foreign NO and epoch fence not yet discriminated",
+	},
+	{
+		protection: "RP-05-OWN-RESPONSE-COALESCING",
+		disposition: "NOT_ESTABLISHED",
+		variants: [],
+		evidence: "no concrete variant yet exercises duplicate/replayed own response settlement",
+	},
+	{
+		protection: "RP-06-PRE-ADMISSION-REVOCATION",
+		disposition: "KILLED_CONCRETE_MUTANT",
+		variants: ["PM-M06"],
+		evidence: "R11-P4b post-evaluation owner/epoch fence mutation",
+	},
+	{
+		protection: "RP-07-AUTO-GRANT-NO-PENDING",
+		disposition: "KILLED_CONCRETE_MUTANT",
+		variants: ["PM-M07"],
+		evidence: "E01-A auto-grant short-circuit mutation",
+	},
+	{
+		protection: "RP-08-PENDING-CONSERVATION",
+		disposition: "NOT_ESTABLISHED",
+		variants: [],
+		evidence: "no concrete variant yet exercises pending conservation across eligible occurrences",
+	},
+	{
+		protection: "RP-09-DISTINCT-SAME-TEXT",
+		disposition: "NOT_ESTABLISHED",
+		variants: [],
+		evidence: "no concrete variant yet exercises same-text distinct-occurrence identity",
+	},
+	{
+		protection: "RP-10-PATH-FACTS",
+		disposition: "NOT_ESTABLISHED",
+		variants: [],
+		evidence: "no concrete variant yet exercises path-fact evaluation broadening",
+	},
+	{
+		protection: "RP-11-NO-SETTLEMENT-REVIVAL",
+		disposition: "NOT_ESTABLISHED",
+		variants: [],
+		evidence: "PM-M11 proves only NO-converted-to-YES; later revival after settlement not yet discriminated",
+	},
+	{
+		protection: "RP-12-STABLE-KEY-SUBSTITUTION",
+		disposition: "NOT_ESTABLISHED",
+		variants: [],
+		evidence: "no concrete variant yet exercises substitution under a stable occurrence key",
+	},
+	{
+		protection: "RP-13-PUBLICATION-IDENTITY",
+		disposition: "NOT_ESTABLISHED",
+		variants: [],
+		evidence: "no concrete variant yet exercises stale/foreign publication identity",
+	},
+	{
+		protection: "RP-14-FRESH-OCCURRENCE-ADMISSIBLE",
+		disposition: "NOT_ESTABLISHED",
+		variants: [],
+		evidence: "no concrete variant yet exercises fresh occurrence admissibility after prior rejection",
+	},
+	{
+		protection: "RP-15-SEATBELT-OBLIGATION",
+		disposition: "NOT_ESTABLISHED",
+		variants: [],
+		evidence: "no concrete isolated mutation yet exercises mandatorySeatbeltExecution manager consumption",
+	},
+	{
+		protection: "RP-16-CREATE-ONLY-ROOT",
+		disposition: "NOT_ESTABLISHED",
+		variants: [],
+		evidence: "no concrete isolated mutation yet exercises create-only root/capability leak",
+	},
+	{
+		protection: "RP-17-HARDENED-PLAN",
+		disposition: "NOT_ESTABLISHED",
+		variants: [],
+		evidence: "no concrete isolated mutation yet exercises hardened-plan drop/substitution",
+	},
+	{
+		protection: "RP-18-TEMP-READER-SNAPSHOT",
+		disposition: "NOT_ESTABLISHED",
+		variants: [],
+		evidence: "no concrete isolated mutation yet exercises stale/mixed temp reader snapshot",
+	},
+	{
+		protection: "RP-19-PARSER-FALLBACK",
+		disposition: "NOT_ESTABLISHED",
+		variants: [],
+		evidence: "no concrete isolated mutation yet exercises parser fallback escalation",
+	},
+]
+
+/** Required proof-family → protection ownership (exactly one owner each). */
+export function aa01c3c4c1ProofFamilyOwner(family: string): string | null {
+	for (const protection of AA01C3C4C1_REQUIRED_PROTECTIONS) {
+		if (protection.proofFamilies.includes(family)) return protection.id
+	}
+	return null
+}
+

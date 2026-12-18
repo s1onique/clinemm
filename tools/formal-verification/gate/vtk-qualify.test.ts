@@ -64,6 +64,9 @@ import {
 	aa01SyntheticReceipt,
 	runAa01AdversarialControls,
 	validateAa01GateReceipt,
+	diagnoseAa01RequiredCoverage,
+	assertAa01RequiredCoverage,
+	checkAa01RequiredLayers,
 	type CampaignEntry,
 	type CompositionScopeSelection,
 	type ModelHandle,
@@ -115,6 +118,7 @@ import {
 	classifyProductionBaseline,
 	classifyProductionRun,
 } from "../verification/vtk09c1.production-mutants"
+import { AA01C3C4C1_PRODUCTION_DISPOSITIONS } from "../verification/aa01c3c4c1.required-coverage"
 
 const GATE_DIR = dirname(new URL(import.meta.url).pathname)
 const ROOT = resolve(GATE_DIR, "../../..")
@@ -2196,5 +2200,64 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C4 W3 — canonical AA target registration an
 		expect(results.some((r) => r.startsWith("AA01_CONTROL_WRONG_SUBJECT_HEAD=REJECTED"))).toBe(true)
 		expect(results.some((r) => r.startsWith("AA01_CONTROL_IDENTITY_DRIFT=REJECTED"))).toBe(true)
 		expect(results).toContain("AA01_CONTROL_UNRELATED_TARGET_CONSERVED=ACCEPTED")
+	})
+})
+
+describe("ACT-CLINEMM-VTK-AA-01-C3-C4-C1 W0 — independent required-coverage guard (P0-Q1 RED/GREEN)", () => {
+	const target = VTK_AA_01_TARGET
+
+	it("RED: the six-variant roster cannot satisfy the independent required proof-family contract", () => {
+		const sixFamilies = ["M01", "M-CAUSAL", "M02", "M04", "M14", "M17", "M20", "M06", "M11", "M12", "M07"]
+		const diag = diagnoseAa01RequiredCoverage(target, undefined, sixFamilies)
+		expect(diag.ok).toBe(false)
+		expect(diag.missingProofFamilies).toContain("M03")
+		expect(diag.missingProofFamilies).toContain("M05")
+		expect(diag.missingProofFamilies).toContain("M20b")
+		expect(diag.missingProofFamilies).toContain("M21")
+	})
+
+	it("RED: the actual canonical target is currently rejected as coverage-incomplete", () => {
+		const diag = diagnoseAa01RequiredCoverage(target)
+		expect(diag.ok).toBe(false)
+		expect(diag.missingProofFamilies.length).toBeGreaterThan(0)
+		expect(boundaryOf(() => checkAa01RequiredLayers(target))).toBe("AA01_REQUIRED_COVERAGE_MISSING_PROOF_FAMILY")
+	})
+
+	it("RED: omitting one mandatory proof family from an otherwise-complete roster still rejects", () => {
+		const allButOne = [
+			"M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "M09", "M10",
+			"M11", "M12", "M13", "M14", "M15", "M16", "M17", "M18", "M19", "M20",
+			"M20b", "M-CAUSAL",
+		]
+		const diag = diagnoseAa01RequiredCoverage(target, undefined, allButOne)
+		expect(diag.missingProofFamilies).toEqual(["M21"])
+	})
+
+	it("RED: omitting one mandatory scope row from the target is rejected with that row", () => {
+		const withoutP08 = { ...target, requiredRowIds: target.requiredRowIds.filter((r) => r !== "P08") }
+		const diag = diagnoseAa01RequiredCoverage(withoutP08, undefined, [
+			"M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "M09", "M10",
+			"M11", "M12", "M13", "M14", "M15", "M16", "M17", "M18", "M19", "M20",
+			"M20b", "M21", "M-CAUSAL",
+		])
+		expect(diag.missingRows).toContain("P08")
+		expect(diag.ok).toBe(false)
+	})
+
+	it("GREEN: a fully resolved coverage fixture is accepted by the same validator", () => {
+		const fullFamilies = [
+			"M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "M09", "M10",
+			"M11", "M12", "M13", "M14", "M15", "M16", "M17", "M18", "M19", "M20",
+			"M20b", "M21", "M-CAUSAL",
+		]
+		const resolved = AA01C3C4C1_PRODUCTION_DISPOSITIONS.map((d) => ({
+			...d,
+			disposition: d.protection === "RP-03-BLOCKED-ASK-SEPARATE"
+				? ("ABSTRACT_ONLY_EXCLUSION" as const)
+				: ("KILLED_CONCRETE_MUTANT" as const),
+		}))
+		const diag = diagnoseAa01RequiredCoverage(target, resolved, fullFamilies)
+		expect(diag.ok).toBe(true)
+		expect(() => assertAa01RequiredCoverage(target, resolved, fullFamilies)).not.toThrow()
 	})
 })

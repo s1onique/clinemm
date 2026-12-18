@@ -77,6 +77,15 @@ import {
 import { AA01_CORRESPONDENCE_ROWS, AA01_ROSTER_SUITE_PATHS } from "../verification/aa01c3c4.roster"
 import { AA01C3C4_PRODUCTION_VARIANTS } from "../verification/aa01c3c4.production-mutants.roster"
 import {
+	AA01C3C4C1_PRODUCTION_DISPOSITIONS,
+	AA01C3C4C1_REQUIRED_CONTROL_IDS,
+	AA01C3C4C1_REQUIRED_PROOF_FAMILIES,
+	AA01C3C4C1_REQUIRED_PROTECTIONS,
+	AA01C3C4C1_REQUIRED_ROW_IDS,
+	AA01C3C4C1_REQUIRED_SUBPROPERTIES,
+	type Aa01ProductionDisposition,
+} from "../verification/aa01c3c4c1.required-coverage"
+import {
 	classifyAudit,
 	classifyVerification,
 	processSucceeded,
@@ -6164,6 +6173,184 @@ export function validateAa01GateSemantics(
 	}
 }
 
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C4-C1 — INDEPENDENT REQUIRED-COVERAGE GUARD (P0-Q1).
+ *
+ * The canonical AA target must fail closed on MISSING CONTRACTUAL COVERAGE. The
+ * required obligations are frozen in `aa01c3c4c1.required-coverage.ts` and are
+ * NEVER derived from whichever mutants/tests the producer happens to implement.
+ *
+ * The guard enforces independent obligation set equality for proof families,
+ * protections, correspondence rows and controls; single-family ownership; a
+ * resolved production disposition map (no unresolved NOT_ESTABLISHED); abstract
+ * exclusions only where permitted; and every required scope subproperty carried
+ * by a registered correspondence row.
+ */
+export interface Aa01CoverageDiagnosis {
+	readonly ok: boolean
+	readonly missingProofFamilies: readonly string[]
+	readonly extraProofFamilies: readonly string[]
+	readonly missingProtections: readonly string[]
+	readonly extraProtections: readonly string[]
+	readonly unresolvedProtections: readonly string[]
+	readonly duplicateMappings: readonly string[]
+	readonly missingRows: readonly string[]
+	readonly extraRows: readonly string[]
+	readonly missingControls: readonly string[]
+	readonly extraControls: readonly string[]
+	readonly missingSubproperties: readonly string[]
+}
+
+function aa01SetDiff(a: readonly string[], b: readonly string[]): string[] {
+	const bs = new Set(b)
+	return [...new Set(a)].filter((x) => !bs.has(x)).sort()
+}
+
+function aa01Duplicates(values: readonly string[]): string[] {
+	const seen = new Set<string>()
+	const dup = new Set<string>()
+	for (const v of values) {
+		if (seen.has(v)) dup.add(v)
+		seen.add(v)
+	}
+	return [...dup].sort()
+}
+
+export function diagnoseAa01RequiredCoverage(
+	target: VtkAaTargetSpec,
+	dispositions: readonly Aa01ProductionDisposition[] = AA01C3C4C1_PRODUCTION_DISPOSITIONS,
+	coveredFamilyList: readonly string[] = AA01C3C4_PRODUCTION_VARIANTS.flatMap((v) => v.families),
+): Aa01CoverageDiagnosis {
+	const requiredProtections = AA01C3C4C1_REQUIRED_PROTECTIONS.map((p) => p.id)
+	const mappedProtections = dispositions.map((d) => d.protection)
+
+	const coveredFamilies = new Set<string>(coveredFamilyList)
+	const requiredFamilies = [...AA01C3C4C1_REQUIRED_PROOF_FAMILIES]
+	const missingProofFamilies = aa01SetDiff(requiredFamilies, [...coveredFamilies])
+	const extraProofFamilies = aa01SetDiff([...coveredFamilies], requiredFamilies)
+
+	const missingProtections = aa01SetDiff(requiredProtections, mappedProtections)
+	const extraProtections = aa01SetDiff(mappedProtections, requiredProtections)
+	const duplicateMappings = aa01Duplicates(mappedProtections)
+
+	const familyOwners = new Map<string, number>()
+	for (const protection of AA01C3C4C1_REQUIRED_PROTECTIONS) {
+		for (const family of protection.proofFamilies) {
+			familyOwners.set(family, (familyOwners.get(family) ?? 0) + 1)
+		}
+	}
+	const duplicatedFamilies = [...familyOwners.entries()].filter(([, n]) => n > 1).map(([f]) => f)
+
+	const unresolvedProtections: string[] = []
+	for (const d of dispositions) {
+		const required = AA01C3C4C1_REQUIRED_PROTECTIONS.find((p) => p.id === d.protection)
+		const isUnresolved = d.disposition === "NOT_ESTABLISHED"
+		const illegalAbstract = d.disposition === "ABSTRACT_ONLY_EXCLUSION" && required?.abstractExclusionPermitted !== true
+		if (isUnresolved || illegalAbstract) unresolvedProtections.push(d.protection)
+	}
+	for (const f of duplicatedFamilies) unresolvedProtections.push(`DUPLICATE_FAMILY_OWNER:${f}`)
+
+	const requiredRows = [...AA01C3C4C1_REQUIRED_ROW_IDS]
+	const requiredControls = [...AA01C3C4C1_REQUIRED_CONTROL_IDS]
+	const missingRows = aa01SetDiff(requiredRows, [...target.requiredRowIds])
+	const extraRows = aa01SetDiff([...target.requiredRowIds], requiredRows)
+	const declaredControls = target.rosterRowIds.filter((id) => id.startsWith("C-"))
+	const missingControls = aa01SetDiff(requiredControls, declaredControls)
+	const extraControls = aa01SetDiff(declaredControls, requiredControls)
+	const missingSubproperties = AA01C3C4C1_REQUIRED_SUBPROPERTIES.filter((sp) => !target.rosterRowIds.includes(sp.row)).map(
+		(sp) => sp.id,
+	)
+
+	return {
+		ok:
+			missingProofFamilies.length === 0 &&
+			extraProofFamilies.length === 0 &&
+			missingProtections.length === 0 &&
+			extraProtections.length === 0 &&
+			duplicateMappings.length === 0 &&
+			unresolvedProtections.length === 0 &&
+			missingRows.length === 0 &&
+			extraRows.length === 0 &&
+			missingControls.length === 0 &&
+			extraControls.length === 0 &&
+			missingSubproperties.length === 0,
+		missingProofFamilies,
+		extraProofFamilies,
+		missingProtections,
+		extraProtections,
+		unresolvedProtections,
+		duplicateMappings,
+		missingRows,
+		extraRows,
+		missingControls,
+		extraControls,
+		missingSubproperties,
+	}
+}
+
+export function assertAa01RequiredCoverage(
+	target: VtkAaTargetSpec,
+	dispositions: readonly Aa01ProductionDisposition[] = AA01C3C4C1_PRODUCTION_DISPOSITIONS,
+	coveredFamilyList?: readonly string[],
+): Aa01CoverageDiagnosis {
+	const diag = diagnoseAa01RequiredCoverage(target, dispositions, coveredFamilyList)
+	if (diag.missingProofFamilies.length > 0) {
+		throw new GateFailure(
+			"AA01_REQUIRED_COVERAGE_MISSING_PROOF_FAMILY",
+			`required proof families not covered by any production protection: ${diag.missingProofFamilies.join(",")}`,
+		)
+	}
+	if (diag.duplicateMappings.length > 0) {
+		throw new GateFailure(
+			"AA01_REQUIRED_COVERAGE_DUPLICATE_MAPPING",
+			`required protection mapped more than once: ${diag.duplicateMappings.join(",")}`,
+		)
+	}
+	if (diag.missingProtections.length > 0) {
+		throw new GateFailure(
+			"AA01_REQUIRED_COVERAGE_MISSING_PROTECTION",
+			`required protections absent from the production disposition map: ${diag.missingProtections.join(",")}`,
+		)
+	}
+	if (diag.extraProtections.length > 0) {
+		throw new GateFailure(
+			"AA01_REQUIRED_COVERAGE_EXTRA_PROTECTION",
+			`production disposition map carries unregistered protections: ${diag.extraProtections.join(",")}`,
+		)
+	}
+	if (diag.extraProofFamilies.length > 0) {
+		throw new GateFailure(
+			"AA01_REQUIRED_COVERAGE_EXTRA_PROOF_FAMILY",
+			`production mutants cover unregistered proof families: ${diag.extraProofFamilies.join(",")}`,
+		)
+	}
+	if (diag.missingRows.length > 0) {
+		throw new GateFailure("AA01_REQUIRED_COVERAGE_MISSING_ROW", `required correspondence rows absent: ${diag.missingRows.join(",")}`)
+	}
+	if (diag.extraRows.length > 0) {
+		throw new GateFailure("AA01_REQUIRED_COVERAGE_EXTRA_ROW", `registered correspondence carries unrequired rows: ${diag.extraRows.join(",")}`)
+	}
+	if (diag.missingControls.length > 0) {
+		throw new GateFailure("AA01_REQUIRED_COVERAGE_MISSING_CONTROL", `required controls absent: ${diag.missingControls.join(",")}`)
+	}
+	if (diag.extraControls.length > 0) {
+		throw new GateFailure("AA01_REQUIRED_COVERAGE_EXTRA_CONTROL", `registered controls carry unrequired controls: ${diag.extraControls.join(",")}`)
+	}
+	if (diag.missingSubproperties.length > 0) {
+		throw new GateFailure(
+			"AA01_REQUIRED_COVERAGE_MISSING_SUBPROPERTY",
+			`required scope subproperties not carried by a registered row: ${diag.missingSubproperties.join(",")}`,
+		)
+	}
+	if (diag.unresolvedProtections.length > 0) {
+		throw new GateFailure(
+			"AA01_REQUIRED_COVERAGE_UNRESOLVED",
+			`required protections are not established: ${diag.unresolvedProtections.join(",")}`,
+		)
+	}
+	return diag
+}
+
 export function checkAa01RequiredLayers(target: VtkAaTargetSpec): void {
 	for (const requiredId of target.requiredExternalGateIds) {
 		const matches = target.externalGates.filter((g) => g.gateId === requiredId)
@@ -6188,6 +6375,9 @@ export function checkAa01RequiredLayers(target: VtkAaTargetSpec): void {
 			throw new GateFailure("AA01_PRODUCTION_MUTATION_ROSTER", `production mutant ${id} has no declarative spec`)
 		}
 	}
+	// P0-Q1: independent required-coverage guard. The required obligation set is
+	// frozen in the requirements contract, NEVER derived from the producer roster.
+	assertAa01RequiredCoverage(target)
 }
 
 export type Aa01GateRunner = (gate: VtkAaExternalGateSpec, outDir: string) => ToolResponse
