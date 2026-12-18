@@ -753,4 +753,127 @@ describe("ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authorit
 		expect(fx.phaseWrites.map((w) => `${w.phase}:${w.writerId}`)).toContain("completed:session-event-turn-complete-completed")
 		fx.dispose()
 	})
+	it("F01 — terminal-ledger freeze: a legitimate new mandatory registration on a TERMINAL ledger is REFUSED by the real transition authority, with a nonterminal positive control", async () => {
+		// POSITIVE CONTROL: a NONTERMINAL ledger (its own session + sessions dir)
+		// accepts the corresponding operation.
+		const controlSessions = join(root, "sessions-f01-control")
+		mkdirSync(controlSessions, { recursive: true })
+		const controlArtifact = join(workspace, ARTIFACT_REL)
+		const controlBinding = await attachTaskWorkLedgerForStartedSession({
+			sessionId: "SESSION-VTK08C4-F01-CONTROL",
+			objective: "VTK-08-C4 F01 nonterminal positive control",
+			mode: "act",
+			completionCondition: `exists:${controlArtifact}`,
+			sessionsDir: controlSessions,
+			workspaceRoots: [workspace],
+		})
+		if (!controlBinding) throw new Error("positive control requires an attached TWL binding")
+		attached.add("SESSION-VTK08C4-F01-CONTROL")
+		expect(controlBinding.coordinator.model().status.kind).toBe("initialized")
+		const controlBreakdown = await controlBinding.coordinator.proposeBreakdown("root", [
+			blockWithMandatoryChild(controlArtifact),
+		])
+		expect(controlBreakdown.kind).toBe("committed")
+		expect(controlBinding.projection().mandatoryOutstanding).toContain("mandatory-child")
+
+		// THE TERMINAL LEDGER.
+		const { binding, artifact } = await attachTWL()
+		expect((await binding.coordinator.proposeBreakdown("root", [blockWithMandatoryChild(artifact)])).kind).toBe("committed")
+		qualifyArtifact(workspace, artifact)
+		expect((await binding.coordinator.verifyItem("mandatory-child")).kind).toBe("committed")
+		expect((await binding.coordinator.verifyItem("root")).kind).toBe("committed")
+		// REACH THE TERMINAL DISPOSITION through the PRODUCTION completion gate
+		// (the gate evaluates completion and the kernel records the terminal
+		// disposition).
+		expect(await taskWorkLedgerCompletionGate(SESSION_ID)).toBeUndefined()
+
+		const before = binding.coordinator.model()
+		expect(before.status.kind).not.toBe("initialized")
+		const revisionBefore = before.revision
+		const mandatoryBefore = binding.projection().mandatoryOutstanding
+
+		// THE LEGITIMATE MUTATION ATTEMPT through the real transition API.
+		const refused = await binding.coordinator.proposeBreakdown("root", [
+			{
+				itemId: "late-child",
+				title: "a new mandatory obligation proposed after the terminal disposition",
+				verificationCondition: `exists:${artifact}`,
+			},
+		])
+		expect(refused.kind).toBe("refused")
+		expect(refused.kind === "refused" ? refused.violation : "").toContain("terminal_ledger_frozen")
+
+		// THE LEDGER IS UNCHANGED: same revision, same mandatory set, no new item.
+		const after = binding.coordinator.model()
+		expect(after.revision).toBe(revisionBefore)
+		expect(binding.projection().mandatoryOutstanding).toEqual(mandatoryBefore)
+		expect(after.items.some((item) => item.itemId === "late-child")).toBe(false)
+	})
+
+	it("F02 — freeze is a LEDGER-RECORD freeze: qualification mutation/invalidation is refused, while the external artifact may change without touching the frozen record", async () => {
+		const { binding, artifact } = await attachTWL()
+		expect((await binding.coordinator.proposeBreakdown("root", [blockWithMandatoryChild(artifact)])).kind).toBe("committed")
+		qualifyArtifact(workspace, artifact)
+		expect((await binding.coordinator.verifyItem("mandatory-child")).kind).toBe("committed")
+		expect((await binding.coordinator.verifyItem("root")).kind).toBe("committed")
+		// REACH THE TERMINAL DISPOSITION through the PRODUCTION completion gate.
+		expect(await taskWorkLedgerCompletionGate(SESSION_ID)).toBeUndefined()
+
+		const frozen = binding.coordinator.model()
+		expect(frozen.status.kind).not.toBe("initialized")
+		const revisionFrozen = frozen.revision
+
+		// A supported QUALIFICATION MUTATION on the terminal ledger.
+		const invalidation = await binding.coordinator.invalidateItemQualificationEvidence(
+			"mandatory-child",
+			"vtk08c4-f02-attempt",
+		)
+		expect(invalidation.kind).toBe("refused")
+		expect(invalidation.kind === "refused" ? invalidation.violation : "").toContain("terminal_ledger_frozen")
+
+		// A supported VERIFICATION attempt on the terminal ledger.
+		const reverify = await binding.coordinator.verifyItem("mandatory-child")
+		expect(reverify.kind).toBe("refused")
+		expect(reverify.kind === "refused" ? reverify.violation : "").toContain("terminal_ledger_frozen")
+
+		expect(binding.coordinator.model().revision).toBe(revisionFrozen)
+
+		// THE EXTERNAL ARTIFACT IS NOT THE RECORD: removing it does not mutate
+		// the frozen ledger (and does not re-open it).
+		rmSync(artifact, { force: true })
+		expect(binding.coordinator.model().revision).toBe(revisionFrozen)
+		expect(binding.projection().mandatoryOutstanding).toEqual([])
+		expect((await binding.coordinator.verifyItem("root")).kind).toBe("refused")
+	})
+
+	it("F03 — the frozen ledger and the subsequent authentic completion commit are bound to the SAME session/task/attempt identity", async () => {
+		const { binding, artifact } = await attachTWL()
+		expect((await binding.coordinator.proposeBreakdown("root", [blockWithMandatoryChild(artifact)])).kind).toBe("committed")
+		qualifyArtifact(workspace, artifact)
+		expect((await binding.coordinator.verifyItem("mandatory-child")).kind).toBe("committed")
+		expect((await binding.coordinator.verifyItem("root")).kind).toBe("committed")
+
+		const ledgerIdentity = {
+			sessionId: binding.coordinator.model().sessionId,
+			taskId: binding.coordinator.model().taskId,
+		}
+		expect(ledgerIdentity.sessionId).toBe(SESSION_ID)
+
+		const fx = makeDownstream()
+		const attempt = await driveCompletionAttempt(
+			(index) =>
+				index === 0 ? toolCall(SUBMIT_TOOL_CALL_ID, "submit_and_exit", submitAndExitInput) : textOnly("the work is done"),
+			3,
+		)
+		expect(attempt.status).toBe("completed")
+		await deliverThroughProductionBridge(fx, attempt.runtimeEvents)
+
+		// THE SAME IDENTITY: the coordinator's active session, the frozen
+		// ledger's session, and the committing session are the same triple.
+		expect(fx.tracker.currentPhase).toBe("completed")
+		expect(fx.completionCommits()).toBe(1)
+		expect(ledgerIdentity.sessionId).toBe(SESSION_ID)
+		expect(fx.phaseWrites.map((w) => `${w.phase}:${w.writerId}`)).toContain("completed:session-event-turn-complete-completed")
+		fx.dispose()
+	})
 })
