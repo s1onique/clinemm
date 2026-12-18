@@ -70,7 +70,7 @@ const MUTANTS: readonly MutantSpec[] = [
 		defect: "B_TWL clears the whole remaining mandatory blocker (incorrect blocker composition)",
 		from: "function B_TWL(l: Ledger): set<string> {\n  l.mandatory - Qualifying(l)\n}",
 		to: "function B_TWL(l: Ledger): set<string> {\n  {}\n}",
-		designated: "T01_gate_holds_on_mandatory_outstanding",
+		designated: "T01_reachable_hold_and_legitimate_release",
 	},
 	{
 		id: "M04b",
