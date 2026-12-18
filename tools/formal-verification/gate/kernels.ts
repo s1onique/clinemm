@@ -1831,6 +1831,16 @@ export const TOCA_HANDOFF_CASE_D06_PARALLEL_BATCH_ORDERING =
 export const TOCA_HANDOFF_CASE_Q07_COMPOSED_CONSERVATION =
 	"Q07 composed conservation: exact affected obligation sets after every settlement, foreign obligation conservation, completion held until every eligible local obligation is discharged, exactly one authoritative completion publication, no runtime relaunch or recovery-authority renewal, and dispatch/tool-call/settlement counts distinguished"
 
+/**
+ * ACT-CLINEMM-EAC-TOCA-C5-C3-C6 R06 correspondence closure — the composed-witness
+ * identity of the ACTUAL PRODUCTION PAUSE LIFECYCLE witness. It is the EXACT
+ * executed title of the canonical composed witness
+ * (`committed-handoff-c5c3-c1.composed.witness.test.ts`) and is present
+ * VERBATIM in the bridge source.
+ */
+export const TOCA_HANDOFF_CASE_R06_PAUSE_LIFECYCLE =
+	"R06 pause lifecycle: through the real SessionRuntime an owned outstanding terminal obligation J survives genuine bounded recovery exhaustion, the actual production pause transition (interrupted-run resumable writer) conserves the exhaustion reason and recovery authority, deferred registrations stay retained across the pause boundary, an admissible late terminal commitment settles J exactly once without renewing exhausted recovery authority, genuine authorized Resume remains functional, and no false or duplicate authoritative completion is published"
+
 const SAME_RUN = TOCA_HANDOFF_CASE_SAME_RUN
 const CONTINUATION = TOCA_HANDOFF_CASE_CONTINUATION
 const NEGATIVE = TOCA_HANDOFF_CASE_NEGATIVE
@@ -1853,6 +1863,7 @@ const Q08_PRODUCTION_PREDICATES = TOCA_HANDOFF_CASE_Q08_PRODUCTION_PREDICATES
 const D05_DUPLICATE_MIXED_JOBS = TOCA_HANDOFF_CASE_D05_DUPLICATE_MIXED_JOBS
 const D06_PARALLEL_BATCH_ORDERING = TOCA_HANDOFF_CASE_D06_PARALLEL_BATCH_ORDERING
 const Q07_COMPOSED_CONSERVATION = TOCA_HANDOFF_CASE_Q07_COMPOSED_CONSERVATION
+const R06_PAUSE_LIFECYCLE = TOCA_HANDOFF_CASE_R06_PAUSE_LIFECYCLE
 
 export const TOCA_HANDOFF_CORRESPONDENCE_ROWS: readonly TocaHandoffCorrespondenceRowSpec[] = [
 	{ rowId: "L01", obligation: "transport + conditional settlement of a delivered handoff", cases: [SAME_RUN], scope: "COMPLETE" },
@@ -1915,8 +1926,8 @@ export const TOCA_HANDOFF_CORRESPONDENCE_ROWS: readonly TocaHandoffCorrespondenc
 	{
 		rowId: "R06",
 		obligation: "pause retains exhaustion, late fact and intervention",
-		cases: [L05_R06_LATE, L05_L06_R05],
-		scope: "PARTIAL",
+		cases: [R06_PAUSE_LIFECYCLE, L05_R06_LATE, L05_L06_R05],
+		scope: "COMPLETE",
 	},
 	{
 		rowId: "R07",
