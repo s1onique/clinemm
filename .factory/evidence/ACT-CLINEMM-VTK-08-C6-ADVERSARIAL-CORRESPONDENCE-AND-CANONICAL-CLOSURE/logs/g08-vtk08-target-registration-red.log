@@ -1,0 +1,16 @@
+# subject HEAD: 5026ebb59d0e9c343c0e8fa1e95799cb5cca4018
+# subject TREE: b391fc3aa703d6cb7bfb25ea675f8a5159a676e3
+$ grep -n "VTK08|vtk08|vtk-08|VTK-08" tools/formal-verification/gate/*.ts
+# (empty above = no registered VTK-08 target)
+$ grep -n "targetId: " tools/formal-verification/gate/kernels.ts
+1222:	readonly targetId: string
+1246:	targetId: "vtk-rid-recovery-attribution",
+1381:	readonly targetId: string
+1450:	targetId: "vtk-toca-terminal-authority",
+1578:	readonly targetId: string
+2031:	targetId: "toca.committed-handoff-settlement",
+$ bun tools/formal-verification/gate/vtk-qualify.ts --target vtk-08-completion-admission
+REAL_EXIT=1
+VTK-RID target qualification  mode=qualify  target=vtk-08-completion-admission
+
+  FAIL  MANIFEST: unknown target 'vtk-08-completion-admission'
