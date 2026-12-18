@@ -2,10 +2,11 @@
 
 Delivered by `ACT-CLINEMM-VTK-02-EXECUTABLE-CORRESPONDENCE-AND-RENEWAL-POLICY`.
 
-**This directory is NOT a runtime dependency of ClineMM.** It is never installed
-by the root workspace, never imported by production code, and must not become a
-prerequisite for building, running or releasing the extension. Its only caller
-is a human or agent running a verification ACT.
+**This directory is NOT a runtime dependency of ClineMM.** Its verification toolchain is not loaded by the extension at runtime. It can be invoked directly for a verification ACT and is also a mandatory development/build-time qualification stage in the [canonical dogfood VSIX builder](../../scripts/build_dogfood_vsix_lib.py). That builder invokes the gate in the packaging worktree with its pinned Nix environment and validates the emitted receipt before packaging; failure blocks publication. This does not imply a requirement for every inherited build path.
+
+## Original VTK-02 scope
+
+The following describes the original VTK-02 renewal-budget arrangement. The qualification entrypoint now dispatches through [the current gate](gate/vtk-qualify.ts); inspect its configured kernel roster and receipts for the current gate scope. Files present under `verification/` are not, on their own, evidence of canonical gate membership or a live qualification result.
 
 ## What it is for
 
