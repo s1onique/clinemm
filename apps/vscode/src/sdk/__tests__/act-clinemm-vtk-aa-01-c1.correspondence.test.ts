@@ -126,7 +126,7 @@ function buildSeam(
 		postStateToWebview,
 		recordApprovedToolMessage: vi.fn(),
 		evaluateCommandToolApproval: async (request) => {
-			const result = await callback({ sessionId: request.sessionId, toolName: request.toolName, input: request.input })
+			const result = await callback({ sessionId: state.sessionId, toolName: request.toolName, input: request.input })
 			return result ?? undefined
 		},
 		getCwd: () => workspaceRoot,
