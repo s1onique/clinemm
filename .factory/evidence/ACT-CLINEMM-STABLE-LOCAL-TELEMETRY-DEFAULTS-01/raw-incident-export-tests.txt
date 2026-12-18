@@ -1,0 +1,36 @@
+(node:96199) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:96228) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/completion-incident-flight-recorder.red01.test.ts (2 tests) 7ms
+ ✓ src/sdk/__tests__/automatic-incident-export01.aice01.test.ts (11 tests) 75ms
+ ✓ src/sdk/__tests__/flight-recorder-consolidation01.tel04-w4-acknowledgement.test.ts (6 tests) 9ms
+ ✓ src/sdk/__tests__/flight-recorder-consolidation01.tel04-w1-identity.test.ts (14 tests) 9ms
+ ✓ src/sdk/__tests__/flight-recorder-consolidation01.tel04-a-loss-authority.test.ts (14 tests) 11ms
+(node:96224) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/flight-recorder-consolidation01.tel04-w5-matrix.test.ts (12 tests) 31ms
+stderr | src/sdk/__tests__/completion-incident-flight-recorder.green01.test.ts > G2: a BCB hold caused by unconsumed terminal results captures the held identities/count > G2.1: the held count and the held job ids are captured
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/completion-incident-flight-recorder.green01.test.ts > G3: a marker cleared by session mismatch captures BOTH identities and the clearance > G3.1: the marker identity and the active identity are both captured
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/completion-incident-flight-recorder.green01.test.ts (16 tests) 17ms
+ ✓ src/sdk/__tests__/automatic-incident-capture-export01.aice01.test.ts (8 tests) 1150ms
+     ✓ G5/G6 — the REAL manager's registration, attempts and exhaustion are recoverable  308ms
+     ✓ G5 — a resolved reconciliation records the fresh `gone` and the restored terminal class  312ms
+     ✓ G18 — the diagnostic being OFF produces ZERO state-semantic delta  523ms
+
+ Test Files  8 passed (8)
+      Tests  83 passed (83)
+   Start at  23:41:47
+   Duration  3.94s (transform 13.86s, setup 18.41s, import 3.89s, tests 1.31s, environment 1ms)
+
+EXIT=0

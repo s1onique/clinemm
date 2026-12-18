@@ -52,6 +52,7 @@ import {
 	installRoundcLatencyTraceSink,
 	isRoundcLatencyTraceEnabled,
 	ROUNDC_LATENCY_TRACE_DUMP_FILE,
+	setRoundcLatencyTraceEnabled,
 } from "../roundc-latency-trace-runtime"
 
 const SESSION_HOST_PATH = resolve(__dirname, "../vscode-session-host.ts")
@@ -106,50 +107,47 @@ describe("ACT-CLINEMM-ROUND-C-DOGFOOD-TRACE01 — Round C latency trace activati
 			expect(typeof sink?.onModelRequestStart).toBe("function")
 		})
 
-		it("ACT01.4: the disarming path flips the trace back OFF and drops the live sink", () => {
+		it("ACT01.4: an explicit disarm drops the live sink and keeps the ARM bit truthful", () => {
 			applyRoundcLatencyTraceDiagnosticProfile(true)
 			installRoundcLatencyTraceSink("session-abc")
 			expect(getRoundcLatencyTraceSnapshot()).toBeDefined()
-			const result = applyRoundcLatencyTraceDiagnosticProfile(false)
-			expect(result.enabled).toBe(false)
-			expect(result.flipped).toBe(true)
+			setRoundcLatencyTraceEnabled(false)
 			expect(isRoundcLatencyTraceEnabled()).toBe(false)
 			expect(getRoundcLatencyTraceSnapshot()).toBeUndefined()
 		})
 	})
 
 	// ---------------------------------------------------------------------
-	// ACT02 — Public profile
+	// ACT02 — Stable profile default (ACT-CLINEMM-STABLE-LOCAL-TELEMETRY-DEFAULTS-01)
 	// ---------------------------------------------------------------------
-	describe("ACT02 — public profile stays OFF", () => {
-		it("ACT02.1: the public profile leaves the trace disarmed", () => {
+	describe("ACT02 — stable profile default is ON (admitted durable trace)", () => {
+		it("ACT02.1: the stable profile's absent-override default arms the trace", () => {
 			const result = applyRoundcLatencyTraceDiagnosticProfile(false)
-			expect(result.enabled).toBe(false)
-			expect(result.flipped).toBe(false)
-			expect(isRoundcLatencyTraceEnabled()).toBe(false)
+			expect(result.enabled).toBe(true)
+			expect(result.flipped).toBe(true)
+			expect(isRoundcLatencyTraceEnabled()).toBe(true)
 		})
 
-		it("ACT02.2: the public profile installs NO sink (zero state-semantic delta)", () => {
+		it("ACT02.2: the stable profile installs a session sink", () => {
 			applyRoundcLatencyTraceDiagnosticProfile(false)
-			expect(installRoundcLatencyTraceSink("session-abc")).toBeUndefined()
-			expect(getRoundcLatencyTraceSnapshot()).toBeUndefined()
-			expect(buildRoundcLatencyTraceArtifact()).toBeUndefined()
+			expect(installRoundcLatencyTraceSink("session-abc")).toBeDefined()
+			expect(getRoundcLatencyTraceSnapshot()).toBeDefined()
+			expect(buildRoundcLatencyTraceArtifact()).toBeDefined()
 		})
 
-		it("ACT02.3: the public profile never records an artifact", async () => {
-			const dir = await mkdtemp(join(tmpdir(), "roundc-public-"))
+		it("ACT02.3: the stable profile artifact records TRUTHFUL stable provenance and no fabricated dogfood claim", async () => {
+			const dir = await mkdtemp(join(tmpdir(), "roundc-stable-"))
 			try {
 				applyRoundcLatencyTraceDiagnosticProfile(false)
+				const sink = installRoundcLatencyTraceSink("session-abc")
+				sink?.onModelRequestStart?.(observation({ modelId: "m1" }))
 				const result = await dumpRoundcLatencyTrace({ globalStorageUri: { fsPath: dir } })
-				expect(result.captured).toBe(false)
-				expect(result.eventCount).toBe(0)
-				// The artifact still exists (so the operator can tell
-				// "nothing captured" from "extension not running"), but it
-				// carries no trace data.
+				expect(result.captured).toBe(true)
+				expect(result.eventCount).toBeGreaterThan(0)
 				const raw = await readFile(result.file, "utf8")
 				const parsed = JSON.parse(raw)
-				expect(parsed.captured).toBe(false)
-				expect(parsed.events).toBeUndefined()
+				expect(parsed.captureProfile).toBe("stable")
+				expect(parsed.identity.runtimeProfile).toBe("stable")
 			} finally {
 				await rm(dir, { recursive: true, force: true })
 			}
@@ -158,6 +156,22 @@ describe("ACT-CLINEMM-ROUND-C-DOGFOOD-TRACE01 — Round C latency trace activati
 		it("ACT02.4: the module defaults to OFF without any activation call at all", () => {
 			expect(isRoundcLatencyTraceEnabled()).toBe(false)
 			expect(installRoundcLatencyTraceSink("session-abc")).toBeUndefined()
+		})
+
+		it("ACT02.5: an explicitly disarmed trace is a complete no-op and dumps an explicit empty document", async () => {
+			const dir = await mkdtemp(join(tmpdir(), "roundc-disarmed-"))
+			try {
+				setRoundcLatencyTraceEnabled(false)
+				expect(installRoundcLatencyTraceSink("session-abc")).toBeUndefined()
+				const result = await dumpRoundcLatencyTrace({ globalStorageUri: { fsPath: dir } })
+				expect(result.captured).toBe(false)
+				expect(result.eventCount).toBe(0)
+				const parsed = JSON.parse(await readFile(result.file, "utf8"))
+				expect(parsed.captured).toBe(false)
+				expect(parsed.events).toBeUndefined()
+			} finally {
+				await rm(dir, { recursive: true, force: true })
+			}
 		})
 	})
 
@@ -203,8 +217,8 @@ describe("ACT-CLINEMM-ROUND-C-DOGFOOD-TRACE01 — Round C latency trace activati
 			expect(end?.status).toBe("failed")
 		})
 
-		it("ACT03.4: the disabled path records NOTHING (zero state-semantic delta)", () => {
-			applyRoundcLatencyTraceDiagnosticProfile(false)
+		it("ACT03.4: the explicitly disarmed path records NOTHING (zero state-semantic delta)", () => {
+			setRoundcLatencyTraceEnabled(false)
 			const sink = installRoundcLatencyTraceSink("session-abc")
 			expect(sink).toBeUndefined()
 			expect(getRoundcLatencyTraceSnapshot()).toBeUndefined()
@@ -637,8 +651,8 @@ describe("ACT-CLINEMM-ROUND-C-DOGFOOD-TRACE01 — Round C latency trace activati
 			expect(composed.fingerprintToolArguments?.("read_file", { path: "a.ts" })).toBeUndefined()
 		})
 
-		it("ACT09.10: the DISABLED public profile installs no sink and composes to an inert sink", () => {
-			applyRoundcLatencyTraceDiagnosticProfile(false)
+		it("ACT09.10: the explicitly DISARMED path installs no sink and composes to an inert sink", () => {
+			setRoundcLatencyTraceEnabled(false)
 			// No sink is installed at all — the composition is never reached
 			// on the disabled path.
 			expect(installRoundcLatencyTraceSink("session-abc")).toBeUndefined()

@@ -1,0 +1,9 @@
+$ bun apps/vscode/scripts/check-dogfood-feature-conservation.ts
+[dogfood-feature-conservation] OK — 9 runtime capability switch(es) inventoried; every one is enabled in the dogfood profile or carries an explicit, justified exclusion.
+EXIT=0
+$ bun factory/scripts/check-repository-hygiene.ts
+repository-root hygiene gate PASS: 19920 tracked paths, 0 ephemeral root fixtures
+EXIT=0
+$ cd apps/vscode && bunx biome lint --diagnostic-level=error <changed files>
+Checked 8 files in 46ms. No fixes applied.
+EXIT=0

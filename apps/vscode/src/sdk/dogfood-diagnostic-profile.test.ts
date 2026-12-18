@@ -190,9 +190,9 @@ describe("resolveEffectiveTurnStateWriterProvenanceD (Round 2)", () => {
 		const r = resolveEffectiveTurnStateWriterProvenanceD({}, true, undefined)
 		expect(r).toEqual({ d: true, source: "profile" })
 	})
-	it("public + no env + no workspace -> d=false (profile default OFF)", () => {
+	it("public (stable) + no env + no workspace -> d=true (ACT-CLINEMM-STABLE-LOCAL-TELEMETRY-DEFAULTS-01: admitted durable ring default ON)", () => {
 		const r = resolveEffectiveTurnStateWriterProvenanceD({}, false, undefined)
-		expect(r).toEqual({ d: false, source: "profile" })
+		expect(r).toEqual({ d: true, source: "profile" })
 	})
 })
 

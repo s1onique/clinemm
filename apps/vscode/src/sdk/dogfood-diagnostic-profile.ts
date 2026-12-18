@@ -180,6 +180,11 @@ import {
 } from "./extension-host-hotloop-diagnostic"
 import { applyExtensionHostQueueLogPolicy } from "./extension-host-queue-log-policy"
 import { applyExtensionHostTerminationAuthorityPolicy } from "./extension-host-termination-authority"
+// ACT-CLINEMM-STABLE-LOCAL-TELEMETRY-DEFAULTS-01: the T recorder's named
+// per-profile default lives with the recorder runtime that owns it, so the
+// startup authority (`resolveEffectiveModelBehaviorTraceEnabled`) and the
+// wire/startup resolver read the SAME table.
+import { MODEL_BEHAVIOR_TRACE_PROFILE_DEFAULT } from "./model-behavior-trace-runtime"
 import {
 	isReconciliationDiagnosticCaptureEnabled,
 	setReconciliationDiagnosticCaptureEnabled,
@@ -187,7 +192,11 @@ import {
 // ACT-CLINEMM-ROUND-C-DOGFOOD-TRACE01: the Round C latency-trace
 // enable bit. Imported from the dedicated runtime module so the
 // activation helper and the runtime share ONE source of truth.
-import { isRoundcLatencyTraceEnabled, setRoundcLatencyTraceEnabled } from "./roundc-latency-trace-runtime"
+import {
+	isRoundcLatencyTraceEnabled,
+	setRoundcLatencyTraceEnabled,
+	setRoundcLatencyTraceProfile,
+} from "./roundc-latency-trace-runtime"
 import {
 	isTaskHeaderSelectorInputCaptureEnabled as _isTaskHeaderSelectorInputCaptureEnabled,
 	setTaskHeaderSelectorInputCaptureEnabled,
@@ -438,7 +447,58 @@ export function resolveEffectiveModelBehaviorTraceT(
 	if (workspaceOverride !== undefined) {
 		return { t: workspaceOverride, source: "workspace" }
 	}
-	return { t: isDogfood, source: "profile" }
+	return {
+		t: MODEL_BEHAVIOR_TRACE_PROFILE_DEFAULT[isDogfood ? "dogfood" : "stable"],
+		source: "profile",
+	}
+}
+
+/**
+ * ACT-CLINEMM-STABLE-LOCAL-TELEMETRY-DEFAULTS-01 — NAMED PER-PROFILE
+ * DEFAULTS for the ADMITTED durable, bounded local diagnostic recorders.
+ *
+ * Each record is the whole per-profile decision for ONE recorder: the
+ * stable profile (ordinary install, `ClineMmRuntimeProfile === "public"`)
+ * and the dogfood profile. There is no new configuration system: these
+ * tables are the single authority the incumbent resolvers read.
+ *
+ * Precedence is UNCHANGED. An explicit operator override (env var or the
+ * persisted workspace toggle / workspace override) ALWAYS wins over the
+ * profile default; the table only fills the ABSENT case.
+ *
+ * Admission (W0) established for each admitted recorder that it has an
+ * actual production producer and sink, a bounded retention cap with
+ * truthful truncation reporting, privacy-safe records and an established
+ * local export path. Recorders whose candidate status was NOT admitted
+ * (the completion-incident causal flight recorder — explicitly temporary
+ * forensic scaffolding with a named removal trigger — and the VIAP cohort
+ * behind the unbounded synchronous V2 capture writer) are NOT represented
+ * here and keep their stable-OFF behaviour.
+ */
+export type LocalDiagnosticProfile = "stable" | "dogfood"
+
+/** D — turn-state writer provenance ring (bounded 256-record ring). */
+export const TURN_STATE_WRITER_PROVENANCE_PROFILE_DEFAULT: Readonly<Record<LocalDiagnosticProfile, boolean>> = {
+	stable: true,
+	dogfood: true,
+}
+
+/** Round C latency trace (bounded, privacy-allowlisted latency sink). */
+export const ROUNDC_LATENCY_TRACE_PROFILE_DEFAULT: Readonly<Record<LocalDiagnosticProfile, boolean>> = {
+	stable: true,
+	dogfood: true,
+}
+
+/**
+ * The profile key for the per-profile default tables.
+ *
+ * The closed runtime-profile union is `"public" | "dogfood"`; the stable
+ * table key names that profile `"stable"` (the same mapping the feature
+ * registry makes in `toFeatureProfile`). This helper makes the mapping
+ * explicit so a resolver cannot silently drift from the union.
+ */
+function localDiagnosticProfileKey(isDogfood: boolean): LocalDiagnosticProfile {
+	return isDogfood ? "dogfood" : "stable"
 }
 
 /**
@@ -501,8 +561,11 @@ export function resolveEffectiveTurnStateWriterProvenanceD(
 	if (workspaceToggle === false) {
 		return { d: false, source: "workspace" }
 	}
-	// Layer 3: profile default.
-	return { d: isDogfood, source: "profile" }
+	// Layer 3: profile default (named per-profile decision table).
+	return {
+		d: TURN_STATE_WRITER_PROVENANCE_PROFILE_DEFAULT[localDiagnosticProfileKey(isDogfood)],
+		source: "profile",
+	}
 }
 
 /**
@@ -2424,8 +2487,16 @@ export function applyRoundcLatencyTraceDiagnosticProfile(isDogfood: boolean): {
 	readonly enabled: boolean
 	readonly flipped: boolean
 } {
+	// ACT-CLINEMM-STABLE-LOCAL-TELEMETRY-DEFAULTS-01: the Round C latency
+	// trace was ADMITTED as a durable, bounded, privacy-allowlisted local
+	// diagnostic, so its per-profile default is read from the named
+	// decision table (stable ON, dogfood ON). The provenance recorded in
+	// the exported artifact is set from the ACTUAL profile so a stable
+	// install never claims it captured under dogfood.
+	const profile = localDiagnosticProfileKey(isDogfood)
+	const should = ROUNDC_LATENCY_TRACE_PROFILE_DEFAULT[profile]
+	setRoundcLatencyTraceProfile(profile)
 	const was = _isRoundcLatencyTraceEnabledForActivation()
-	const should = isDogfood
 	if (should && !was) {
 		setRoundcLatencyTraceEnabled(true)
 		return { enabled: true, flipped: true }

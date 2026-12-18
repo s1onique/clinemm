@@ -110,23 +110,35 @@ describe("AC1: production activation with d=true enables TSWPD", () => {
 	})
 })
 
-describe("AC2: production activation with d=false disables TSWPD", () => {
-	it("calls applyTurnStateWriterProvenanceDiagnosticProfile with public → d=false → ring disabled", () => {
+describe("AC2: explicit override-down disables TSWPD (ACT-CLINEMM-STABLE-LOCAL-TELEMETRY-DEFAULTS-01)", () => {
+	it("explicit env override-down in the stable profile → d=false → ring disabled", () => {
 		const ctx = makeContext()
-		const result = applyTurnStateWriterProvenanceDiagnosticProfile({}, false, ctx)
+		const result = applyTurnStateWriterProvenanceDiagnosticProfile(
+			{ CLINEMM_DIAG_TURNSTATE_WRITER_PROVENANCE: "0" },
+			false,
+			ctx,
+		)
 		expect(result.d).toBe(false)
-		expect(result.source).toBe("profile")
+		expect(result.source).toBe("env")
 		expect(result.flipped).toBe(false)
 		expect(isTurnStateWriterProvenanceDiagnosticEnabled()).toBe(false)
 	})
 
-	it("after disarming, a TurnStateTracker.setWithWriter() call is a complete no-op", () => {
+	it("after an explicit override-down, a TurnStateTracker.setWithWriter() call is a complete no-op", () => {
 		const ctx = makeContext()
-		applyTurnStateWriterProvenanceDiagnosticProfile({}, false, ctx)
+		applyTurnStateWriterProvenanceDiagnosticProfile({ CLINEMM_DIAG_TURNSTATE_WRITER_PROVENANCE: "0" }, false, ctx)
 		const tracker = new TurnStateTracker(new MessageIdMinter())
 		tracker.setWithWriter("streaming", undefined, { writerId: "task-start-init-task" })
 		expect(getTurnStateWriterProvenanceRecords().length).toBe(0)
 		expect(getTurnStateWriterProvenanceSeq()).toBe(0)
+	})
+
+	it("stable profile, no env, no toggle → profile default ON → ring armed", () => {
+		const ctx = makeContext()
+		const result = applyTurnStateWriterProvenanceDiagnosticProfile({}, false, ctx)
+		expect(result.d).toBe(true)
+		expect(result.source).toBe("profile")
+		expect(isTurnStateWriterProvenanceDiagnosticEnabled()).toBe(true)
 	})
 
 	it("explicit env override-down in dogfood disables the ring", () => {
@@ -192,12 +204,13 @@ describe("AC4: idempotent re-arm is a no-op", () => {
 		expect(isTurnStateWriterProvenanceDiagnosticEnabled()).toBe(true)
 	})
 
-	it("calling the helper twice with d=false on a default-off ring does not flip", () => {
+	it("calling the helper twice with an explicit override-down on a default-off ring does not flip", () => {
 		const ctx = makeContext()
 		expect(isTurnStateWriterProvenanceDiagnosticEnabled()).toBe(false)
-		const first = applyTurnStateWriterProvenanceDiagnosticProfile({}, false, ctx)
+		const off = { CLINEMM_DIAG_TURNSTATE_WRITER_PROVENANCE: "0" }
+		const first = applyTurnStateWriterProvenanceDiagnosticProfile(off, false, ctx)
 		expect(first.flipped).toBe(false)
-		const second = applyTurnStateWriterProvenanceDiagnosticProfile({}, false, ctx)
+		const second = applyTurnStateWriterProvenanceDiagnosticProfile(off, false, ctx)
 		expect(second.flipped).toBe(false)
 	})
 })
@@ -210,7 +223,7 @@ describe("AC5: disabled TSWPD is a complete no-op (WPROV01 conserved)", () => {
 
 	it("legacy set() does NOT append when disabled", () => {
 		const ctx = makeContext()
-		applyTurnStateWriterProvenanceDiagnosticProfile({}, false, ctx)
+		applyTurnStateWriterProvenanceDiagnosticProfile({ CLINEMM_DIAG_TURNSTATE_WRITER_PROVENANCE: "0" }, false, ctx)
 		const tracker = new TurnStateTracker(new MessageIdMinter())
 		tracker.set("streaming")
 		tracker.set("idle")
@@ -220,7 +233,7 @@ describe("AC5: disabled TSWPD is a complete no-op (WPROV01 conserved)", () => {
 
 	it("setWithWriter() does NOT append when disabled", () => {
 		const ctx = makeContext()
-		applyTurnStateWriterProvenanceDiagnosticProfile({}, false, ctx)
+		applyTurnStateWriterProvenanceDiagnosticProfile({ CLINEMM_DIAG_TURNSTATE_WRITER_PROVENANCE: "0" }, false, ctx)
 		const tracker = new TurnStateTracker(new MessageIdMinter())
 		tracker.setWithWriter("streaming", undefined, { writerId: "task-start-init-task" })
 		tracker.setWithWriter("idle", undefined, { writerId: "controller-clear-task" })
@@ -229,7 +242,7 @@ describe("AC5: disabled TSWPD is a complete no-op (WPROV01 conserved)", () => {
 
 	it("recordTurnStateWriterProvenance direct call is a complete no-op when disabled", () => {
 		const ctx = makeContext()
-		applyTurnStateWriterProvenanceDiagnosticProfile({}, false, ctx)
+		applyTurnStateWriterProvenanceDiagnosticProfile({ CLINEMM_DIAG_TURNSTATE_WRITER_PROVENANCE: "0" }, false, ctx)
 		recordTurnStateWriterProvenance({
 			writerId: "task-start-init-task",
 			committed: { seq: 1, phase: "streaming", anchorTs: undefined },
@@ -317,16 +330,16 @@ describe("AC7 (order): production helper arms the ring BEFORE the first TurnStat
 		expect(records[0].writerId).toBe("task-start-init-task")
 	})
 
-	it("helper → tracker → first writer (public, no env, no toggle): ring stays disabled; first writer is a no-op", () => {
+	it("helper → tracker → first writer (stable, no env, no toggle): profile default arms the ring; first writer is captured", () => {
 		const ctx = makeContext()
 		applyTurnStateWriterProvenanceDiagnosticProfile({}, false, ctx)
-		expect(isTurnStateWriterProvenanceDiagnosticEnabled()).toBe(false)
+		expect(isTurnStateWriterProvenanceDiagnosticEnabled()).toBe(true)
 
 		const tracker = new TurnStateTracker(new MessageIdMinter())
 		tracker.setWithWriter("streaming", undefined, { writerId: "task-start-init-task" })
 
-		expect(getTurnStateWriterProvenanceRecords().length).toBe(0)
-		expect(getTurnStateWriterProvenanceSeq()).toBe(0)
+		expect(getTurnStateWriterProvenanceRecords().length).toBe(1)
+		expect(getTurnStateWriterProvenanceSeq()).toBe(1)
 	})
 })
 
@@ -378,10 +391,10 @@ describe("AC8: resolveEffectiveTurnStateWriterProvenanceD precedence (pure resol
 		expect(r2).toEqual({ d: false, source: "workspace" })
 	})
 
-	it("layer 3: no env, no toggle → profile default (dogfood ON, public OFF)", () => {
+	it("layer 3: no env, no toggle → profile default ON in both profiles (ACT-CLINEMM-STABLE-LOCAL-TELEMETRY-DEFAULTS-01)", () => {
 		const r1 = resolveEffectiveTurnStateWriterProvenanceD({}, true, undefined)
 		expect(r1).toEqual({ d: true, source: "profile" })
 		const r2 = resolveEffectiveTurnStateWriterProvenanceD({}, false, undefined)
-		expect(r2).toEqual({ d: false, source: "profile" })
+		expect(r2).toEqual({ d: true, source: "profile" })
 	})
 })

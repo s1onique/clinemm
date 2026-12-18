@@ -55,8 +55,10 @@ describe("ACT-CLINEMM-ROUND-C-TRACE-QUAL01 / capture identity", () => {
 		expect(artifact?.identity.providerFamily).toBe(UNAVAILABLE_FROM_TRACE)
 		expect(artifact?.identity.effectiveContextBudgetTokens).toBe(UNAVAILABLE_FROM_TRACE)
 		// The runtime profile and the schema version are KNOWN by the
-		// capture itself.
-		expect(artifact?.identity.runtimeProfile).toBe("dogfood")
+		// capture itself. The profile label is TRUTHFUL: after a reset the
+		// capture is not armed by the dogfood profile, so it reports the
+		// stable profile rather than fabricating a dogfood provenance.
+		expect(artifact?.identity.runtimeProfile).toBe("stable")
 		expect(artifact?.identity.captureSchemaVersion).toBe("cline.roundc-latency-trace.v1")
 	})
 

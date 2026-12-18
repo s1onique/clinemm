@@ -131,6 +131,40 @@ let activeSessionId: string | undefined
 let enabled = false
 
 /**
+ * The runtime profile the trace is ACTUALLY captured under.
+ *
+ * ACT-CLINEMM-STABLE-LOCAL-TELEMETRY-DEFAULTS-01: the trace is no longer
+ * dogfood-only, so the exported provenance must not claim `"dogfood"` from
+ * a stable install. The activation helper sets this from the actual
+ * runtime profile; the default matches the closed runtime-profile
+ * resolver's own fail-closed default (stable).
+ */
+let activeProfile: RoundcLatencyTraceProfile = "stable"
+
+/**
+ * The closed set of runtime profiles a Round C trace can be captured under.
+ *
+ * `"stable"` is the ordinary install (`ClineMmRuntimeProfile === "public"`);
+ * `"dogfood"` is the isolated development install. The labels are the
+ * actual profile — never a fabricated one.
+ */
+export type RoundcLatencyTraceProfile = "stable" | "dogfood"
+
+/**
+ * Record the runtime profile the trace is being captured under.
+ *
+ * Called ONLY by the central activation helper
+ * (`applyRoundcLatencyTraceDiagnosticProfile`). Kept separate from the
+ * enable bit so the provenance is truthful even when the enable state is
+ * unchanged.
+ */
+export function setRoundcLatencyTraceProfile(profile: RoundcLatencyTraceProfile): void {
+	activeProfile = profile
+	// The identity record carries the profile too; keep it in sync.
+	activeIdentity = { ...activeIdentity, runtimeProfile: profile }
+}
+
+/**
  * True when the Round C latency trace is armed.
  *
  * A pure, synchronous read of the in-memory enable bit — safe on hot
@@ -423,7 +457,7 @@ export interface RoundcLatencyTraceIdentity {
 	/** The capture schema version — explicit, so an old artifact is recognisable. */
 	readonly captureSchemaVersion: "cline.roundc-latency-trace.v1"
 	/** The runtime profile that armed the capture. */
-	readonly runtimeProfile: "dogfood"
+	readonly runtimeProfile: RoundcLatencyTraceProfile
 	/**
 	 * The exact Git identity of the SOURCE the artifact was built from.
 	 *
@@ -487,7 +521,7 @@ export const UNAVAILABLE_FROM_TRACE = "UNAVAILABLE_FROM_TRACE" as const
 function emptyIdentity(): RoundcLatencyTraceIdentity {
 	return {
 		captureSchemaVersion: "cline.roundc-latency-trace.v1",
-		runtimeProfile: "dogfood",
+		runtimeProfile: activeProfile,
 		sourceHead: UNAVAILABLE_FROM_TRACE,
 		extensionVersion: UNAVAILABLE_FROM_TRACE,
 		extensionBundleSha256: UNAVAILABLE_FROM_TRACE,
@@ -579,7 +613,7 @@ export interface RoundcLatencyTraceArtifact {
 	/** The trace's own correlation id (the session id). */
 	readonly correlationId: string
 	/** The runtime profile the trace was captured under. */
-	readonly captureProfile: "dogfood"
+	readonly captureProfile: RoundcLatencyTraceProfile
 	/**
 	 * ACT-CLINEMM-ROUND-C-TRACE-QUAL01 — the CAPTURE IDENTITY.
 	 *
@@ -639,7 +673,7 @@ export function buildRoundcLatencyTraceArtifact(): RoundcLatencyTraceArtifact | 
 		schema: "cline.roundc-latency-trace.v1",
 		sessionId: snapshot.sessionId,
 		correlationId: trace.correlationId,
-		captureProfile: "dogfood",
+		captureProfile: activeProfile,
 		// ACT-CLINEMM-ROUND-C-TRACE-QUAL01 — the CAPTURE IDENTITY.
 		identity: activeIdentity,
 		exportedAtIso: new Date().toISOString(),
@@ -714,6 +748,7 @@ export async function dumpRoundcLatencyTrace(
  */
 export function _resetRoundcLatencyTraceForTests(): void {
 	enabled = false
+	activeProfile = "stable"
 	activeSink = undefined
 	activeSessionId = undefined
 	activeIdentity = emptyIdentity()

@@ -261,7 +261,28 @@ export function resolveEffectiveModelBehaviorTraceEnabled(
 	if (workspaceOverride !== undefined) {
 		return workspaceOverride
 	}
-	return profile.isDogfood
+	return MODEL_BEHAVIOR_TRACE_PROFILE_DEFAULT[profile.isDogfood ? "dogfood" : "stable"]
+}
+
+/**
+ * ACT-CLINEMM-STABLE-LOCAL-TELEMETRY-DEFAULTS-01 — the NAMED PER-PROFILE
+ * default for the central model-behavior trace recorder.
+ *
+ * The recorder was ADMITTED as a durable, bounded local diagnostic: its
+ * retention is bounded by BOTH a record cap (8192) and a byte cap (4 MiB),
+ * its payloads pass through the recorder sanitizer (type + length bucket +
+ * digest, never raw strings), and it writes to disk ONLY on an explicit
+ * operator dump. The stable profile therefore starts with the recorder
+ * ARMED, matching the dogfood profile.
+ *
+ * Precedence is UNCHANGED: an explicit persisted workspace override
+ * (`modelBehaviorTraceEnabled` true/false) ALWAYS wins over this default;
+ * the default only fills the ABSENT (`undefined`) case. The implicit
+ * profile default is still NOT written into workspace persistence.
+ */
+export const MODEL_BEHAVIOR_TRACE_PROFILE_DEFAULT: Readonly<Record<"stable" | "dogfood", boolean>> = {
+	stable: true,
+	dogfood: true,
 }
 
 /**

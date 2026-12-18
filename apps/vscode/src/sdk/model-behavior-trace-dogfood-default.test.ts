@@ -70,13 +70,24 @@ describe("ACT-CLINEMM-DOGFOOD-MODEL-BEHAVIOR-TRACE-VIAPDT01 — effective T auth
 		_resetModelBehaviorTrace()
 	})
 
-	it("T01: public, no persisted override -> recorder OFF", async () => {
+	it("T01: public (stable) profile, no persisted override -> recorder ON (ACT-CLINEMM-STABLE-LOCAL-TELEMETRY-DEFAULTS-01 admitted durable recorder)", async () => {
 		_resetModelBehaviorTrace()
 		const context = makeContext()
 		const enabled = await activate(context, false)
+		expect(enabled).toBe(true)
+		expect(isModelBehaviorTraceEnabled()).toBe(true)
+		// The admitted durable recorder is armed in the stable profile too:
+		// an observation is retained in the bounded ring.
+		recordModelBehaviorTrace("model_request_start", { sessionId: "s1", payload: {} })
+		expect(getModelBehaviorTraceRecords()).toHaveLength(1)
+	})
+
+	it("T01b: public (stable) profile, explicit workspace OFF -> recorder OFF (override wins)", async () => {
+		_resetModelBehaviorTrace()
+		const context = makeContext(false)
+		const enabled = await activate(context, false)
 		expect(enabled).toBe(false)
 		expect(isModelBehaviorTraceEnabled()).toBe(false)
-		// Public default OFF is conserved: no records are captured.
 		recordModelBehaviorTrace("model_request_start", { sessionId: "s1", payload: {} })
 		expect(getModelBehaviorTraceRecords()).toHaveLength(0)
 	})
@@ -196,7 +207,7 @@ describe("ACT-CLINEMM-DOGFOOD-MODEL-BEHAVIOR-TRACE-VIAPDT01 — effective T auth
 })
 
 describe("ACT-CLINEMM-DOGFOOD-MODEL-BEHAVIOR-TRACE-VIAPDT01 — T precedence resolver", () => {
-	it("resolves the frozen precedence: explicit override > dogfood default > public OFF", () => {
+	it("resolves the frozen precedence: explicit override > profile default (stable ON, dogfood ON)", () => {
 		// Dogfood, unset -> ON.
 		expect(resolveEffectiveModelBehaviorTraceT(true, undefined)).toEqual({
 			t: true,
@@ -212,9 +223,9 @@ describe("ACT-CLINEMM-DOGFOOD-MODEL-BEHAVIOR-TRACE-VIAPDT01 — T precedence res
 			t: false,
 			source: "workspace",
 		})
-		// Public, unset -> OFF.
+		// Public (stable), unset -> ON (ACT-CLINEMM-STABLE-LOCAL-TELEMETRY-DEFAULTS-01).
 		expect(resolveEffectiveModelBehaviorTraceT(false, undefined)).toEqual({
-			t: false,
+			t: true,
 			source: "profile",
 		})
 		// Public, explicit true -> ON.

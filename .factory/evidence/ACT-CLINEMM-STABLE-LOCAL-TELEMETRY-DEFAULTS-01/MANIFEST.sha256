@@ -1,0 +1,15 @@
+# ACT-CLINEMM-STABLE-LOCAL-TELEMETRY-DEFAULTS-01 manifest — SHA-256 of evidence and changed source files
+# entry_head 88fa5a0b6029bc1d7d45fba3daa8e37a529f3467
+831a848728c2a7681de5d5ac2ed546f633ba1f5e94691105b4c235aa66a7c85c  README.md
+6750146b5f0a5b0987e221009ca89ac2ccc05b755360c0afcbf3e401ad53d68a  raw-focused-tests.txt
+c4095e6cb28b24fa608f7d9cba156d7da59149a6ed0eb33abace2a7d19f18b7b  raw-incident-export-tests.txt
+418a5c17f33c70e99b0cc0a07fce69191489cfedc94164bfa903785777c5bd4b  raw-check-types.txt
+96dbe12a9346064db18a66bd50286cf0389408981219b634501393e71bab9433  raw-gates.txt
+bbe50f49303b011cdd29cd6db3910d490ce24611d5d11d208c01ec8bfb8a3759  apps/vscode/src/sdk/dogfood-diagnostic-profile.ts
+dd38d2004233f9ac4e71e5ba062f6361b27da02166101e1cd58cba66bf5d8905  apps/vscode/src/sdk/model-behavior-trace-runtime.ts
+48b8d2e01978b4f2eca6a00f88ba6875e2b53cbbcbdfac54ae6d5734c896b679  apps/vscode/src/sdk/roundc-latency-trace-runtime.ts
+9a912ef3ce0927bba13ca234ce1632ec63cda57ed4ffbbd1f2f484f2935ed038  apps/vscode/src/sdk/dogfood-diagnostic-profile.test.ts
+ff82ec56b1695fa241bb3eb9492e6f28b2ba8572c9f829eaa99e0a635a877c64  apps/vscode/src/sdk/model-behavior-trace-dogfood-default.test.ts
+4b44fbc357f72a191a57cab9c8fefa91f10c354e1af6f476640d3f2eda2d0d6b  apps/vscode/src/sdk/__tests__/roundc-latency-trace-dogfood-activation.test.ts
+e731d0be42dadad711c07e1f6cbea18fa4536c5eb40d4b1d40137c48406152be  apps/vscode/src/sdk/__tests__/roundc-latency-trace-identity.qual01.test.ts
+0b4e4316b3981bd40e17cc7db831779050bee097e666d5a7e9aca61a6ee1b4f2  apps/vscode/src/sdk/__tests__/dogfood-diagnostic-profile-tswpd-activation.test.ts
