@@ -109,7 +109,7 @@ const MUTANTS: readonly MutantSpec[] = [
 	},
 ]
 
-interface VerifyResult {
+export interface VerifyResult {
 	readonly exitCode: number
 	readonly signal: string | null
 	readonly spawnFailed: boolean
@@ -187,7 +187,7 @@ type Verdict =
 	| "UNEXPECTED_FAILURE"
 	| "NOT_EXECUTED"
 
-interface Classified {
+export interface Classified {
 	readonly verdict: Verdict
 	readonly reason: string
 	readonly diagnostics: readonly Diagnostic[]
@@ -199,7 +199,7 @@ interface Classified {
  * infrastructure failures, timeouts, empty output and unrelated proof failures
  * are NEVER kills.
  */
-function classifyMutant(spec: MutantSpec, mutatedText: string, result: VerifyResult): Classified {
+export function classifyMutant(spec: MutantSpec, mutatedText: string, result: VerifyResult): Classified {
 	const diagnostics = parseDiagnostics(result.output, mutatedText)
 	if (result.spawnFailed) return { verdict: "INFRA_ERROR", reason: "SPAWN_FAILED", diagnostics }
 	if (result.timedOut || result.signal !== null) {
@@ -239,7 +239,7 @@ function classifyMutant(spec: MutantSpec, mutatedText: string, result: VerifyRes
 }
 
 /** Baseline acceptance: exit 0 AND the exact frozen verified count with 0 errors. */
-function baselineAccepted(result: VerifyResult): boolean {
+export function baselineAccepted(result: VerifyResult): boolean {
 	if (result.spawnFailed || result.timedOut || result.signal !== null || result.exitCode !== 0) return false
 	const m = /Dafny program verifier finished with (\d+) verified, (\d+) errors/.exec(result.output)
 	if (m === null) return false
