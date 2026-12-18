@@ -1,0 +1,4 @@
+$ bun run verify:repository-hygiene
+[0m[2m[35m$[0m [2m[1mbun factory/scripts/check-repository-hygiene.ts[0m
+repository-root hygiene gate PASS: 19935 tracked paths, 0 ephemeral root fixtures
+EXIT=0

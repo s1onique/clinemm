@@ -1,0 +1,6 @@
+HEAD=f4dc09dad7a5f3d80ecc6a4db84b16900f37919b
+TREE=3d497215ace1ce210ca3b3525bd517f0a544f014
+--- git status --short ---
+?? .factory/evidence/ACT-CLINEMM-HAA-01-TOOL-CALL-AUTHORITY-PRODUCTION-SEAM-WITNESS/
+--- stash ---
+stash@{0}: On main: SEP01-baseline-vscode

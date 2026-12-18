@@ -1,0 +1,68 @@
+{
+  "act_id": "ACT-CLINEMM-HAA-01-TOOL-CALL-AUTHORITY-PRODUCTION-SEAM-WITNESS",
+  "evidence_class": "REAL_PRODUCTION_SEAM",
+  "live_status": "NOT_LIVE",
+  "witness_test": "apps/vscode/src/sdk/__tests__/act-clinemm-haa-01.tool-call-authority-c10.host.test.ts",
+  "runner": "apps/vscode: bun x vitest run --config vitest.config.ts <test> (vitest 4.1.10)",
+  "controlled_substitutions": [
+    "model emission: ScriptedModel (test-local)",
+    "physical terminal effect: ShellExecutor spy (records command, spawns nothing)",
+    "approval UI layer bypassed; the REAL evaluateCommandToolApprovalWithPlan decision is wired directly"
+  ],
+  "rows": {
+    "R01": {
+      "disposition": "PASS",
+      "test_name": "R01 positive baseline: unchanged valid call -> one admission, M == E, decision on E",
+      "observed": "input {commands:['echo r01-baseline']} -> validation accepted -> decision approved allow on effective input -> 1 executor admission (toolCallId tc_haa01_r01, command 'echo r01-baseline') -> 1 terminal tool-result (toolCallId tc_haa01_r01, isError falsy) -> raw model input M preserved in transcript",
+      "effect_counts": { "decisions": 1, "admissions": 1, "terminal_results": 1 }
+    },
+    "R06": {
+      "disposition": "PASS",
+      "test_name": "R06 canonical-equivalence normalization: production FLINT canonicalizer normalizes A -> B before decision and admission; raw M preserved",
+      "observed": "raw A {command:'[\"echo r06-canonical\"]'} -> real normalizeRunCommandsToolInput -> canonical B {commands:['echo r06-canonical']} -> decision on B (no raw command key) -> 1 admission command 'echo r06-canonical' (never raw JSON text) -> raw M=A preserved as provenance",
+      "effect_counts": { "decisions": 1, "admissions": 1 }
+    },
+    "R03": {
+      "disposition": "PASS",
+      "test_name": "R03 schema-invalid input: rejected before approval and before any admission (no stale grant, honest error)",
+      "observed": "invalid B {commands:[], unknownKey:'x'} -> real zod validateInput rejected pre-approval -> 0 decisions requested -> 0 admissions -> 1 terminal tool-result isError=true",
+      "effect_counts": { "decisions": 0, "admissions": 0, "terminal_results": 1 }
+    },
+    "R02": {
+      "disposition": "GUARDED_DOMAIN_EXCLUSION",
+      "reason": "No reachable hook argument-rewrite channel in the ClineMM vscode route: hooks-adapter.ts beforeTool returns mapStopOrContextResult (stop/appendContext only, no input); TWL compose and command-guard add skip only; core overrideInput hooks are wired only into local-runtime-host/bootstrap, not the vscode route. Closest reachable pre-approval transform is the production canonical normalizer, exercised by R06."
+    },
+    "R04": {
+      "disposition": "GUARDED_DOMAIN_EXCLUSION",
+      "reason": "Same hook-rewrite exclusion as R02; the reachable post-approval transform (approved executionPlan.transformedInput hardened argv) is the incumbent authorized path already witnessed by VTK-AA X04 (not a stale-grant channel). Not executed as a new witness here."
+    },
+    "R05": {
+      "disposition": "NOT_EXECUTED",
+      "reason": "Stale YES/replay against occurrence-bound approval identity is covered by inherited VTK-AA C3-C3-C2-C1/C2 witnesses (approval-request-identity.ts: mintApprovalRequestId, approvalRequestIdentityMatches, isBoundApprovalDecisionResponse); not re-executed in this bounded W1 slice."
+    },
+    "R07": {
+      "disposition": "NOT_EXECUTED",
+      "reason": "W2 dispatch composition (VTK-AA C3-C3-C5 host witness route); not executed in this ACT slice. See VTK-AA evidence root (no SHA256SUMS)."
+    },
+    "R08": {
+      "disposition": "NOT_EXECUTED",
+      "reason": "W2 hard-DENY under broad auto-approval / ASK YES-NO controls reuse VTK-AA X04 witnesses; not re-executed here."
+    },
+    "R09": {
+      "disposition": "NOT_EXECUTED",
+      "reason": "W3 composite/parallel decline (executeParallelGroup) not qualified in this slice."
+    },
+    "R10": {
+      "disposition": "NOT_EXECUTED",
+      "reason": "W3 explicit stop/cancel propagation not qualified in this slice."
+    },
+    "R11": {
+      "disposition": "NOT_EXECUTED",
+      "reason": "W3 reverse completion order / stale-duplicate result correlation not qualified in this slice."
+    }
+  },
+  "recovery_scope_W4": {
+    "disposition": "NOT_EXECUTED",
+    "static_note": "Missing-result recovery boundary lives in AgentRuntime recovery tracker (isAttemptBlockedByRecovery / recordBlockedAttemptIdentity); no withheld-result witness executed. Remains HAA-02/successor material."
+  }
+}

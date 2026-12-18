@@ -1,0 +1,44 @@
+{
+  "act_id": "ACT-CLINEMM-HAA-01-TOOL-CALL-AUTHORITY-PRODUCTION-SEAM-WITNESS",
+  "executed_at_utc": "2026-12-18T21:00:00Z",
+  "evidence_class": "REAL_PRODUCTION_SEAM",
+  "live_status": "NOT_LIVE",
+  "entry": {
+    "head": "3a06619ae38ebebb63687d7370ace9a538cf1163",
+    "tree": "3f59b1db969fea6416cd589e3bd25c7a3d6bf0f0",
+    "origin": "git@github.com:s1onique/clinemm.git",
+    "branch": "main",
+    "tracked_clean": true,
+    "stash_preserved": "stash@{0}: On main: SEP01-baseline-vscode"
+  },
+  "qualification_subject": {
+    "head": "f4dc09dad7a5f3d80ecc6a4db84b16900f37919b",
+    "tree": "3d497215ace1ce210ca3b3525bd517f0a544f014",
+    "note": "test-only commit; evidence committed separately"
+  },
+  "changed_paths": [
+    "apps/vscode/src/sdk/__tests__/act-clinemm-haa-01.tool-call-authority-c10.host.test.ts"
+  ],
+  "production_delta": "NONE_REQUIRED",
+  "custody": {
+    "har_04_manifest": "verified rc=0 (15 entries)",
+    "vtk_aa_c3_c3_c5_manifest": "ABSENT (documented, not derived)",
+    "prior_dossiers_preserved": true
+  },
+  "gates": {
+    "witness_vitest": "PASS (3/3, exit 0) — raw/01-witness-vitest.txt",
+    "repository_hygiene": "PASS (19935 tracked paths, 0 ephemeral fixtures, exit 0) — raw/02-repository-hygiene.txt",
+    "vscode_tsc_noEmit": "PASS (exit 0) — raw/03-vscode-tsc.txt",
+    "vscode_lint": "PASS (biome lint + proto-lint exit 0) — raw/04-vscode-lint.txt",
+    "vscode_check_types": "PASS (protos + tsc --noEmit + compat + webview, exit 0; no tracked delta) — raw/05-vscode-check-types.txt"
+  },
+  "gates_note": "check-types regenerated protobuf outputs; `git status --short` confirms zero tracked delta (identical regeneration), only the untracked evidence root remains.",
+  "row_coverage": {
+    "PASS": ["R01", "R06", "R03"],
+    "GUARDED_DOMAIN_EXCLUSION": ["R02", "R04"],
+    "NOT_EXECUTED": ["R05", "R07", "R08", "R09", "R10", "R11"],
+    "recovery_W4": "NOT_EXECUTED"
+  },
+  "disposition": "D3 TOOL_CALL_AUTHORITY_WITNESS_PARTIAL",
+  "manifest": "SHA256SUMS (deterministic over this root's regular files except itself)"
+}

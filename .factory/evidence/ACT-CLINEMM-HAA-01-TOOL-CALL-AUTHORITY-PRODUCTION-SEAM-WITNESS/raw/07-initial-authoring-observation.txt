@@ -1,0 +1,20 @@
+Initial authoring observation (captured from the tool result of the FIRST vitest run
+of the witness, before the assertion correction). NOT a reconstructed receipt — this
+is the exact observed failure text recorded at the time.
+
+Command: cd apps/vscode && bun x vitest run --config vitest.config.ts \
+  src/sdk/__tests__/act-clinemm-haa-01.tool-call-authority-c10.host.test.ts
+
+Observed (first run):
+  ✗ R01 positive baseline ... AssertionError: expected undefined to be false
+    at act-clinemm-haa-01...test.ts: (expect(resultParts[0].isError).toBe(false))
+  ✓ R06 ... passed
+  ✓ R03 ... passed
+  Tests 1 failed | 2 passed (3)
+
+Classification: TEST-ASSERTION MISMATCH, NOT a production invariant breach.
+The production tool-result contract is `isError?: boolean` (absent = success); the
+real production tool leaves it undefined on success. The assertion was corrected to
+`toBeFalsy()` (matching the production contract), not to conceal behaviour.
+
+Post-correction run: 3 passed (3), exit 0 — raw/01-witness-vitest.txt.
