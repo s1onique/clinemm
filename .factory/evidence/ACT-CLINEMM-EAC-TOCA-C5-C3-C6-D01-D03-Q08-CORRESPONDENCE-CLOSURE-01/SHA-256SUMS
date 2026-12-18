@@ -1,0 +1,11 @@
+1e8d8acbf3f64ad482a175c4351f4b78b9274e97a471ca95e40f551d5408bb5e  ./correspondence-run/bridge-vitest.json
+ccb3490975e6c6c248538f52e533587dacc625bde8f4d7d71ba6df1c9c383ff3  ./correspondence-run/bridge-vitest.log
+80e1a634be0b979b7a444955e2cc53501b977aec539f98e8d0b64ca146e26ab5  ./correspondence-run/correspondence-receipt.txt
+64fefd1724e24493d02c0aa83d3c6e994f311adb4382ec78f6e4280fac02c034  ./correspondence-run/correspondence.log
+737cd1ae416f6970fedfc725dd8904651d75cca882cd4130b0bd278f25f8d14f  ./correspondence-run/witness-inclusion.log
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./correspondence-run/witness-typecheck.log
+9351979220faa9f7025ca80269c44ba440313df663e1a0da6a0704c0db53d804  ./raw/correspondence-producer.log
+e2978fd761a6a0e4786e3601cb1e9ff3787c369d284b21dece1808118f5e648c  ./raw/extension-typecheck.log
+4758a02dd9d9ea6f366f063518b88fe46a0944c7f21c5d374e1aa5513399c4e5  ./raw/gate-suite.log
+17b3be7d5b05bfa8f1a02d515f312ec60cb4b8e454c7da25b3a79ef7b53a656c  ./raw/repository-hygiene.log
+119923dacbe1c04cba7f3784a45bda233d75287769751b71477ec64f51a9def7  ./terminal-report.md

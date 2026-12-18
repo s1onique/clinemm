@@ -1,0 +1,6 @@
+[0m[31mVTK_TOCA_HANDOFF_CORRESPONDENCE=FAIL (4 failure(s))[0m
+[0m[31mFAILURE=REQUIRED_ROW_PARTIAL: R06 — PARTIAL_SCOPE: mapped cases PASSED but exercise only part of the obligation (pause retains exhaustion, late fact and intervention)[0m
+[0m[31mFAILURE=REQUIRED_ROW_PARTIAL: D05 — PARTIAL_SCOPE: mapped cases PASSED but exercise only part of the obligation (capacity, duplicates, mixed jobs, eviction/re-observation)[0m
+[0m[31mFAILURE=REQUIRED_ROW_PARTIAL: D06 — PARTIAL_SCOPE: mapped cases PASSED but exercise only part of the obligation (sequential status->completion admitted; parallel/batch ordering remaining)[0m
+[0m[31mFAILURE=REQUIRED_ROW_PARTIAL: Q07 — PARTIAL_SCOPE: mapped cases PASSED but exercise only part of the obligation (actual multi-job/mixed owner and parallel-batch conservation; no foreign discharge or relaunch)[0m
+EXIT=1

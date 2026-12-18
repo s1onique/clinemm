@@ -114,7 +114,21 @@ interface ContinuationSend {
  */
 class ScriptedModel implements AgentModel {
 	readonly requests: AgentModelRequest[] = []
-	commandStatusToolCall: { dispatchIndex: number; toolCallId: string; jobId: string } | undefined
+	commandStatusToolCall:
+		| {
+				dispatchIndex: number
+				toolCallId: string
+				jobId: string
+				/**
+				 * D01: the exact argument object the scripted model supplies for
+				 * the armed `command_status` call. Absent ⇒ the incumbent
+				 * `{ jobId, awaitTerminal: true }`. A RUNNING job is observed
+				 * with an immediate snapshot (`waitMs: 0`), the shape the real
+				 * tool reserves for a job it must NOT wait on.
+				 */
+				input?: Record<string, unknown>
+		  }
+		| undefined
 	/**
 	 * L05/R06 NO-PROGRESS BURST: every dispatch in the CONTIGUOUS range
 	 * [firstDispatchIndex, firstDispatchIndex + rounds) emits ONE authentic
@@ -171,7 +185,7 @@ class ScriptedModel implements AgentModel {
 		]
 		const events: AgentModelEvent[] =
 			armed && armed.dispatchIndex === dispatchIndex
-				? toolCallFor(armed.toolCallId, armed.jobId)
+				? toolCallFor(armed.toolCallId, armed.jobId, armed.input)
 				: burst && burstOffset >= 0 && burstOffset < burst.rounds
 					? toolCallFor(
 							`${burst.toolCallIdPrefix}-${String(burstOffset).padStart(2, "0")}`,
@@ -396,7 +410,12 @@ interface ComposedFixture {
 	readonly completionCommits: () => number
 	readonly currentPhase: () => PhaseValue
 	readonly currentWriter: () => PhaseWriter | undefined
-	armCommandStatus: (jobId: string, toolCallId: string, dispatchIndex: number) => void
+	armCommandStatus: (
+		jobId: string,
+		toolCallId: string,
+		dispatchIndex: number,
+		input?: Record<string, unknown>,
+	) => void
 	emitSubmitAndExit: () => Promise<void>
 	ownedOutstanding: () => string[]
 	/**
@@ -486,12 +505,21 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
 			 * capture_failed, throws).
 			 */
 			decisionSnapshotReadFault?: "unavailable" | "capture_failed" | "throws"
+			/**
+			 * D01: the manager's OWN injectable terminal-retention bound
+			 * (`CommandJobManagerOptions.maxTerminalJobs`, the real bounded FIFO
+			 * eviction). Absent ⇒ the production default. Supplying a small bound
+			 * lets the witness prove a REAL evicted/unretained terminal job.
+			 */
+			maxTerminalJobs?: number
 		},
 	): Promise<ComposedFixture> {
 		const minter = new MessageIdMinter()
 		const tracker = new TurnStateTracker(minter)
 		const translatorState = new MessageTranslatorState(minter)
-		const manager = new CommandJobManager()
+		const manager = new CommandJobManager(
+			options?.maxTerminalJobs !== undefined ? { maxTerminalJobs: options.maxTerminalJobs } : {},
+		)
 		let now = 0
 		const notify = new BackgroundNotifyCoordinator({
 			resolveActiveOwner: () => ({ sessionId: SESSION_ID, taskId: TASK_ID }),
@@ -799,8 +827,13 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
 			completionCommits: () => completionCommits,
 			currentPhase: () => phase,
 			currentWriter: () => phaseWriter,
-			armCommandStatus: (jobId, toolCallId, dispatchIndex) => {
-				model.commandStatusToolCall = { dispatchIndex, toolCallId, jobId }
+			armCommandStatus: (jobId, toolCallId, dispatchIndex, input) => {
+				model.commandStatusToolCall = {
+					dispatchIndex,
+					toolCallId,
+					jobId,
+					...(input !== undefined ? { input } : {}),
+				}
 			},
 			emitSubmitAndExit: async () => {
 				// The REAL submit_and_exit completion proposal: content_start +
@@ -4118,4 +4151,630 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
 			expect(f.authoritativePublications).toHaveLength(0)
 		})
 	}
+
+	/**
+	 * D01 — TERMINAL TAXONOMY (production correspondence closure).
+	 *
+	 * OBLIGATION: "owned terminal vs running/unknown/unretained, nonzero and
+	 * cancelled". Every classification below is read from the REAL authorities
+	 * (the CommandJobManager lifecycle, the REAL `command_status` tool, the REAL
+	 * BackgroundNotifyCoordinator obligation projection). Nothing is stubbed:
+	 *
+	 *   - running job        -> state `running` (NOT a terminal fact)
+	 *   - cancellation       -> state `cancelled`
+	 *   - successful exit    -> state `exited`, exitCode 0
+	 *   - nonzero exit       -> state `exited`, exitCode 3
+	 *   - unretained job     -> the manager's REAL bounded FIFO evicted the heavy
+	 *                           snapshot; the REAL tool returns the compact
+	 *                           receipt's canonical classification with
+	 *                           `outputRetained: false` / `observation:
+	 *                           "evicted_receipt"`
+	 *   - unknown identity   -> truthful `unknown_job`, no fact fabricated
+	 *
+	 * INVARIANTS ASSERTED:
+	 *   - every classification is truthful;
+	 *   - the exact affected obligation set changes ONLY by the addressed job an
+	 *     eligible committed observation settles (the unrelated foreign
+	 *     obligation is conserved throughout);
+	 *   - an INELIGIBLE observation (running / unknown) cannot fabricate a
+	 *     discharge, and the remaining owed obligation holds the completion so
+	 *     no authoritative completion is published.
+	 *
+	 * Evidence class: SYNTHETIC_REAL / REAL_PRODUCTION_SEAM (not LIVE).
+	 */
+	it("D01 terminal taxonomy: real command-job lifecycle outcomes — successful exit, nonzero exit, cancellation, running job, unknown job identity and unretained terminal job are classified truthfully, and only an eligible owned terminal observation discharges the owed obligation", async () => {
+		const model = new ScriptedModel()
+		// `maxTerminalJobs: 1` is the manager's OWN injectable retention bound
+		// (the real bounded FIFO, `CommandJobManagerOptions.maxTerminalJobs`), so
+		// the eviction below is genuine production eviction.
+		const f = await composeFixture(model, { autoCommit: false, maxTerminalJobs: 1 })
+		fixture = f
+		const UNKNOWN_JOB_ID = "cmd_c5c3c1_d01_unknown"
+
+		const startOwned = async (command: string) => {
+			const started = await f.manager.start(
+				{
+					command,
+					cwd: workdir,
+					waitBudgetMs: 5_000,
+					executionDeadlineMs: 30_000,
+				},
+				{ sessionId: SESSION_ID } as never,
+			)
+			f.translatorState.recordLaunchedBackgroundJob(started.jobId)
+			return started
+		}
+		// The production launch-time obligation + terminal-fact receipt, exactly
+		// the calls the incumbent composed witnesses make.
+		const recordOwnedTerminalFact = async (jobId: string) => {
+			const status = await f.manager.status({ jobId, waitMs: 0 })
+			if (!status.ok) throw new Error(`fixture requires a readable terminal snapshot for ${jobId}`)
+			expect(
+				f.notify.recordNonNotifyTerminalObservation({ jobId, sessionId: SESSION_ID, taskId: TASK_ID }).kind,
+			).toBe("recorded")
+			expect(
+				recordTerminalReceiptFromLifecycle(f.notify, {
+					event: "command_job_terminal_committed",
+					jobId,
+					ownerSessionId: SESSION_ID,
+					ownerTaskId: TASK_ID,
+					jobState: status.snapshot.state,
+					exitCode: status.snapshot.exitCode,
+				}).kind,
+			).toBe("recorded")
+			return status
+		}
+		const sorted = (ids: readonly string[]): string[] => [...ids].sort()
+		const handoffAt = (index: number): CommitHandoff => {
+			const handoff = f.observedHandoffs[index]
+			if (!handoff) throw new Error(`the runtime must deliver committed handoff #${index + 1}`)
+			return handoff
+		}
+		const recordsOf = (handoff: CommitHandoff): Array<Record<string, unknown>> =>
+			(Array.isArray(handoff.output) ? handoff.output : [handoff.output]) as Array<Record<string, unknown>>
+		const commit = (handoff: CommitHandoff): number => f.notify.commitDeferredCanonicalObservations(handoff)
+
+		// An unrelated foreign obligation: conserved throughout.
+		expect(
+			f.notify.recordNonNotifyTerminalObservation({
+				jobId: FOREIGN_JOB_ID,
+				sessionId: FOREIGN_SESSION_ID,
+				taskId: FOREIGN_TASK_ID,
+			}).kind,
+		).toBe("recorded")
+
+		// ---- 1: RUNNING job — the taxonomy must not invent a terminal fact ---
+		const running = await startOwned("sleep 20")
+		expect(f.manager.hasRunningBackgroundJobForOwner(SESSION_ID)).toBe(true)
+		const runningStatus = await f.manager.status({ jobId: running.jobId, waitMs: 0 })
+		expect(runningStatus.ok).toBe(true)
+		if (!runningStatus.ok) throw new Error("fixture requires a readable running snapshot")
+		expect(runningStatus.snapshot.state).toBe("running")
+		// The manager's own observation read reports the same truthful state.
+		expect(f.manager.observeTerminalJob(running.jobId)?.state).toBe("running")
+		expect(f.manager.observeTerminalJob(running.jobId)?.ownerSessionId).toBe(SESSION_ID)
+		// The REAL command_status tool reports the same truthful classification.
+		f.armCommandStatus(running.jobId, "call-c5c3c1-d01-running", 0, {
+			jobId: running.jobId,
+			waitMs: 0,
+		})
+		await f.host.runTurn({ sessionId: SESSION_ID, prompt: "observe the running job" })
+		expect(f.observedHandoffs).toHaveLength(1)
+		const runningRecord = recordsOf(handoffAt(0))[0]
+		expect(runningRecord?.ok).toBe(true)
+		expect(runningRecord?.jobId).toBe(running.jobId)
+		expect(runningRecord?.state).toBe("running")
+		// A RUNNING observation is NOT a terminal fact: nothing is owed, nothing
+		// is discharged, no completion can be fabricated.
+		expect(f.ownedOutstanding()).toEqual([])
+		expect(f.completionCommits()).toBe(0)
+		expect(f.authoritativePublications).toHaveLength(0)
+
+		// ---- 2: CANCELLATION — a truthful terminal classification ------------
+		const cancelled = await f.manager.cancel({ jobId: running.jobId })
+		expect(cancelled.ok).toBe(true)
+		if (!cancelled.ok) throw new Error("the owned running job must be cancellable")
+		expect(cancelled.state).toBe("cancelled")
+		await running.terminalPromise
+		const cancelledStatus = await recordOwnedTerminalFact(running.jobId)
+		expect(cancelledStatus.snapshot.state).toBe("cancelled")
+		expect(f.manager.hasRunningBackgroundJobForOwner(SESSION_ID)).toBe(false)
+		expect(sorted(f.ownedOutstanding())).toEqual(sorted([running.jobId]))
+
+		// ---- 3: SUCCESSFUL EXIT — an eligible owned terminal observation -----
+		const success = await startOwned("printf 'c5c3c1-d01-success\\n'")
+		await success.terminalPromise
+		const successStatus = await recordOwnedTerminalFact(success.jobId)
+		expect(successStatus.snapshot.state).toBe("exited")
+		expect(successStatus.snapshot.exitCode).toBe(0)
+		// The exact affected set is the two addressed owned obligations.
+		expect(sorted(f.ownedOutstanding())).toEqual(sorted([running.jobId, success.jobId]))
+		f.armCommandStatus(success.jobId, "call-c5c3c1-d01-success", 2)
+		await f.host.runTurn({ sessionId: SESSION_ID, prompt: "observe the successful job" })
+		expect(f.observedHandoffs).toHaveLength(2)
+		const successHandoff = handoffAt(1)
+		const successRecord = recordsOf(successHandoff)[0]
+		expect(successRecord?.ok).toBe(true)
+		expect(successRecord?.jobId).toBe(success.jobId)
+		expect(successRecord?.state).toBe("exited")
+		expect(successRecord?.exitCode).toBe(0)
+		// The REAL committed handoff settles ONLY the addressed job.
+		expect(commit(successHandoff)).toBe(1)
+		expect(sorted(f.ownedOutstanding())).toEqual(sorted([running.jobId]))
+
+		// ---- 4: NONZERO EXIT — the same truthful taxonomy ---------------------
+		const nonzero = await startOwned("exit 3")
+		await nonzero.terminalPromise
+		const nonzeroStatus = await recordOwnedTerminalFact(nonzero.jobId)
+		expect(nonzeroStatus.snapshot.state).toBe("exited")
+		expect(nonzeroStatus.snapshot.exitCode).toBe(3)
+		expect(sorted(f.ownedOutstanding())).toEqual(sorted([running.jobId, nonzero.jobId]))
+		f.armCommandStatus(nonzero.jobId, "call-c5c3c1-d01-nonzero", 4)
+		await f.host.runTurn({ sessionId: SESSION_ID, prompt: "observe the nonzero-exit job" })
+		expect(f.observedHandoffs).toHaveLength(3)
+		const nonzeroHandoff = handoffAt(2)
+		const nonzeroRecord = recordsOf(nonzeroHandoff)[0]
+		expect(nonzeroRecord?.ok).toBe(true)
+		expect(nonzeroRecord?.jobId).toBe(nonzero.jobId)
+		expect(nonzeroRecord?.state).toBe("exited")
+		expect(nonzeroRecord?.exitCode).toBe(3)
+		expect(commit(nonzeroHandoff)).toBe(1)
+		expect(sorted(f.ownedOutstanding())).toEqual(sorted([running.jobId]))
+
+		// ---- 5: UNRETAINED TERMINAL job (real bounded FIFO eviction) ---------
+		const unretained = await startOwned("printf 'c5c3c1-d01-unretained\\n'")
+		await unretained.terminalPromise
+		const unretainedStatus = await recordOwnedTerminalFact(unretained.jobId)
+		expect(unretainedStatus.snapshot.state).toBe("exited")
+		expect(unretainedStatus.snapshot.exitCode).toBe(0)
+		expect(sorted(f.ownedOutstanding())).toEqual(sorted([running.jobId, unretained.jobId]))
+		// One more terminal job evicts the oldest heavy snapshot at the real
+		// retention bound (`maxTerminalJobs: 1`).
+		const evictor = await startOwned("printf 'c5c3c1-d01-evictor\\n'")
+		await evictor.terminalPromise
+		const evicted = await f.manager.status({ jobId: unretained.jobId, waitMs: 0 })
+		expect(evicted.ok).toBe(false)
+		if (evicted.ok) throw new Error("the retention bound must have evicted the heavy snapshot")
+		expect(evicted.code).toBe("unknown_job")
+		expect(f.manager.observeTerminalJob(unretained.jobId)).toBeNull()
+		// The REAL tool falls back to the compact receipt and classifies the
+		// evicted terminal job TRUTHFULLY (and says the output is not retained).
+		f.armCommandStatus(unretained.jobId, "call-c5c3c1-d01-unretained", 6)
+		await f.host.runTurn({ sessionId: SESSION_ID, prompt: "observe the unretained job" })
+		expect(f.observedHandoffs).toHaveLength(4)
+		const unretainedRecord = recordsOf(handoffAt(3))[0]
+		expect(unretainedRecord?.ok).toBe(true)
+		expect(unretainedRecord?.jobId).toBe(unretained.jobId)
+		expect(unretainedRecord?.state).toBe("exited")
+		expect(unretainedRecord?.exitCode).toBe(0)
+		expect(unretainedRecord?.outputRetained).toBe(false)
+		expect(unretainedRecord?.observation).toBe("evicted_receipt")
+		// The canonical receipt observation drained exactly the addressed job.
+		expect(sorted(f.ownedOutstanding())).toEqual(sorted([running.jobId]))
+
+		// ---- 6: UNKNOWN job identity — truthful refusal, no fabricated fact ---
+		const unknownStatus = await f.manager.status({ jobId: UNKNOWN_JOB_ID, waitMs: 0 })
+		expect(unknownStatus.ok).toBe(false)
+		if (unknownStatus.ok) throw new Error("an unknown job identity must not produce a snapshot")
+		expect(unknownStatus.code).toBe("unknown_job")
+		const unknownCancel = await f.manager.cancel({ jobId: UNKNOWN_JOB_ID })
+		expect(unknownCancel).toEqual({ ok: false, code: "unknown_job" })
+		expect(f.manager.observeTerminalJob(UNKNOWN_JOB_ID)).toBeNull()
+		f.armCommandStatus(UNKNOWN_JOB_ID, "call-c5c3c1-d01-unknown", 8)
+		await f.host.runTurn({ sessionId: SESSION_ID, prompt: "observe an unknown job identity" })
+		expect(f.observedHandoffs).toHaveLength(5)
+		const unknownHandoff = handoffAt(4)
+		const unknownRecord = recordsOf(unknownHandoff)[0]
+		expect(unknownRecord?.ok).toBe(false)
+		expect(unknownRecord?.error).toBe(`unknown_job: ${UNKNOWN_JOB_ID}`)
+		expect(unknownRecord?.state).toBeUndefined()
+		// An unknown-identity payload cannot discharge anything.
+		expect(commit(unknownHandoff)).toBe(0)
+		expect(sorted(f.ownedOutstanding())).toEqual(sorted([running.jobId]))
+
+		// ---- 7: NOTHING fabricated — the owed obligation still holds ----------
+		expect(f.notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID)).toEqual([
+			FOREIGN_JOB_ID,
+		])
+		await f.emitSubmitAndExit()
+		expect(f.completionCommits()).toBe(0)
+		expect(f.completedPhaseWrites()).toBe(0)
+		expect(f.authoritativePublications).toHaveLength(0)
+		expect(sorted(f.ownedOutstanding())).toEqual(sorted([running.jobId]))
+	})
+
+	/**
+	 * D03 — NEGATIVE AUTHENTICATION (production correspondence closure).
+	 *
+	 * OBLIGATION: "dropped callback (admitted ablation) + C08-C12 negative cases
+	 * + missing fact/wrong invocation/aborted". The C08-C12 negative cases are
+	 * the incumbent NEGATIVE witness; this witness adds the four remaining
+	 * discriminators, each driven through the REAL production authorities:
+	 *
+	 *   1. MISSING TERMINAL FACT — the committed payload carries no terminal
+	 *      fact for the registered observation (`state` absent).
+	 *   2. WRONG INVOCATION IDENTITY — the authentic payload is offered under an
+	 *      invocation identity that was never registered; the authentic
+	 *      registration is conserved (the attempt consumes nothing).
+	 *   3. ABORTED HANDOFF — the run boundary INVALIDATES the deferred
+	 *      observation before commit (the production host discard path,
+	 *      `discardDeferredCanonicalObservations`); the late authentic handoff
+	 *      then settles nothing.
+	 *   4. DROPPED COMMITTED-RESULT CALLBACK ABLATION — the callback is withheld
+	 *      (auto-commit OFF): the observation is REGISTERED but J stays owed and
+	 *      nothing is published. Delivering the SAME authentic handoff through
+	 *      the EXACT production `onToolResultCommitted` closure then settles J
+	 *      exactly once (the preserved positive control), and a duplicate
+	 *      settles nothing.
+	 *
+	 * Every negative case asserts J remains owed, the deferred registration is
+	 * accounted for truthfully, and NO authoritative completion is published.
+	 *
+	 * Evidence class: SYNTHETIC_REAL / REAL_PRODUCTION_SEAM (not LIVE).
+	 */
+	it("D03 negative authentication: a missing terminal fact, a wrong invocation identity, an aborted handoff and a dropped committed-result callback cannot discharge J or publish an authoritative completion, while the valid authenticated commitment remains a positive control settling J exactly once", async () => {
+		const model = new ScriptedModel()
+		const f = await composeFixture(model, { autoCommit: false })
+		fixture = f
+
+		// Real owned terminal job J + retained obligation; unrelated foreign K.
+		const started = await f.manager.start(
+			{
+				command: "printf 'c5c3c1-d03-negative\\\\n'",
+				cwd: workdir,
+				waitBudgetMs: 5_000,
+				executionDeadlineMs: 10_000,
+			},
+			{ sessionId: SESSION_ID } as never,
+		)
+		f.translatorState.recordLaunchedBackgroundJob(started.jobId)
+		await started.terminalPromise
+		const status = await f.manager.status({ jobId: started.jobId, waitMs: 0 })
+		if (!status.ok) throw new Error("fixture requires a readable terminal snapshot")
+		expect(
+			f.notify.recordNonNotifyTerminalObservation({
+				jobId: started.jobId,
+				sessionId: SESSION_ID,
+				taskId: TASK_ID,
+			}).kind,
+		).toBe("recorded")
+		expect(
+			recordTerminalReceiptFromLifecycle(f.notify, {
+				event: "command_job_terminal_committed",
+				jobId: started.jobId,
+				ownerSessionId: SESSION_ID,
+				ownerTaskId: TASK_ID,
+				jobState: status.snapshot.state,
+				exitCode: status.snapshot.exitCode,
+			}).kind,
+		).toBe("recorded")
+		expect(
+			f.notify.recordNonNotifyTerminalObservation({
+				jobId: FOREIGN_JOB_ID,
+				sessionId: FOREIGN_SESSION_ID,
+				taskId: FOREIGN_TASK_ID,
+			}).kind,
+		).toBe("recorded")
+		const J = started.jobId
+		expect(f.ownedOutstanding()).toEqual([J])
+
+		const handoffAt = (index: number): CommitHandoff => {
+			const handoff = f.observedHandoffs[index]
+			if (!handoff) throw new Error(`the runtime must deliver committed handoff #${index + 1}`)
+			return handoff
+		}
+		const recordsOf = (handoff: CommitHandoff): Array<Record<string, unknown>> =>
+			(Array.isArray(handoff.output) ? handoff.output : [handoff.output]) as Array<Record<string, unknown>>
+		const commit = (handoff: CommitHandoff): number => f.notify.commitDeferredCanonicalObservations(handoff)
+		const assertJStillOwedAndNothingPublished = (): void => {
+			expect(f.ownedOutstanding()).toEqual([J])
+			expect(f.completionCommits()).toBe(0)
+			expect(f.completedPhaseWrites()).toBe(0)
+			expect(f.authoritativePublications).toHaveLength(0)
+		}
+
+		// ---- 1: MISSING TERMINAL FACT ----------------------------------------
+		f.armCommandStatus(J, "call-c5c3c1-d03-missing-fact", 0)
+		await f.host.runTurn({ sessionId: SESSION_ID, prompt: "observe J (missing-fact case)" })
+		expect(f.observedHandoffs).toHaveLength(1)
+		const hMissing = handoffAt(0)
+		expect(hMissing.toolName).toBe("command_status")
+		expect(hMissing.isError).toBe(false)
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(1)
+		const missingFactPayload = recordsOf(hMissing).map((record) => {
+			const copy: Record<string, unknown> = { ...record }
+			delete copy.state
+			return copy
+		})
+		expect(missingFactPayload[0]?.ok).toBe(true)
+		expect(missingFactPayload[0]?.jobId).toBe(J)
+		expect(missingFactPayload[0]?.state).toBeUndefined()
+		expect(commit({ ...hMissing, output: missingFactPayload })).toBe(0)
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(0)
+		assertJStillOwedAndNothingPublished()
+
+		// ---- 2: WRONG INVOCATION IDENTITY -------------------------------------
+		f.armCommandStatus(J, "call-c5c3c1-d03-wrong-invocation", 2)
+		await f.host.runTurn({ sessionId: SESSION_ID, prompt: "observe J (wrong-invocation case)" })
+		expect(f.observedHandoffs).toHaveLength(2)
+		const hWrongInvocation = handoffAt(1)
+		expect(hWrongInvocation.toolCallId).toBe("call-c5c3c1-d03-wrong-invocation")
+		expect(hWrongInvocation.toolName).toBe("command_status")
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(1)
+		// The authentic payload offered under a NEVER-REGISTERED invocation.
+		expect(commit({ ...hWrongInvocation, toolCallId: "call-c5c3c1-d03-never-registered" })).toBe(0)
+		// The authentic registration is conserved — the attempt consumed nothing.
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(1)
+		assertJStillOwedAndNothingPublished()
+
+		// ---- 3: ABORTED HANDOFF ------------------------------------------------
+		f.armCommandStatus(J, "call-c5c3c1-d03-aborted", 4)
+		await f.host.runTurn({ sessionId: SESSION_ID, prompt: "observe J (aborted case)" })
+		expect(f.observedHandoffs).toHaveLength(3)
+		const hAborted = handoffAt(2)
+		expect(hAborted.toolCallId).toBe("call-c5c3c1-d03-aborted")
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(2)
+		// The run boundary invalidates the observation BEFORE commit: the
+		// production host discard path drops it without any settlement.
+		expect(f.notify.discardDeferredCanonicalObservations("call-c5c3c1-d03-aborted")).toBe(1)
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(1)
+		// The late AUTHENTIC handoff now settles nothing.
+		expect(commit(hAborted)).toBe(0)
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(1)
+		assertJStillOwedAndNothingPublished()
+		// The conserved wrong-invocation registration is released through the
+		// same production discard authority, so the positive control starts clean.
+		expect(f.notify.discardDeferredCanonicalObservations("call-c5c3c1-d03-wrong-invocation")).toBe(1)
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(0)
+
+		// ---- 4: DROPPED COMMITTED-RESULT CALLBACK ABLATION -------------------
+		f.armCommandStatus(J, "call-c5c3c1-d03-valid", 6)
+		await f.host.runTurn({ sessionId: SESSION_ID, prompt: "observe J (callback ablation)" })
+		expect(f.observedHandoffs).toHaveLength(4)
+		const hValid = handoffAt(3)
+		expect(hValid.toolCallId).toBe("call-c5c3c1-d03-valid")
+		expect(hValid.toolName).toBe("command_status")
+		expect(hValid.isError).toBe(false)
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(1)
+		// The callback was WITHHELD: registered, J still owed, nothing published.
+		assertJStillOwedAndNothingPublished()
+
+		// ---- POSITIVE CONTROL: the valid authenticated commitment -------------
+		// Delivered through the EXACT production onToolResultCommitted closure.
+		f.setAutoCommit(true)
+		f.deliverCommittedHandoffThroughProductionHook(hValid)
+		expect(f.commitSettledCounts).toEqual([1])
+		expect(f.ownedOutstanding()).toEqual([])
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(0)
+		// Exactly-once: a duplicate delivery settles nothing.
+		f.deliverCommittedHandoffThroughProductionHook(hValid)
+		expect(f.commitSettledCounts).toEqual([1, 0])
+		expect(f.ownedOutstanding()).toEqual([])
+		// The unrelated foreign obligation is conserved.
+		expect(f.notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID)).toEqual([
+			FOREIGN_JOB_ID,
+		])
+		// One authoritative completion; repeated barrier re-evaluation does not
+		// publish a second one.
+		await f.emitSubmitAndExit()
+		expect(f.completionCommits()).toBe(1)
+		expect(f.authoritativePublications).toHaveLength(1)
+		expect(f.currentPhase()).toBe("completed")
+		await f.events.reevaluateDeferredCompletionBarrier()
+		await drainContinuationTrigger()
+		expect(f.completionCommits()).toBe(1)
+		expect(f.authoritativePublications).toHaveLength(1)
+	})
+
+	/**
+	 * Q08 — PRODUCTION PREDICATES (production correspondence closure).
+	 *
+	 * OBLIGATION: "truthful terminal success/nonzero/cancel/running/unknown/
+	 * unretained; notify, outstanding, unknown, containment predicates".
+	 *
+	 * Every predicate exercised here is the REAL production predicate of the
+	 * composed authorities — the `BackgroundNotifyCoordinator`'s own notify /
+	 * wake / outstanding-obligation / containment predicates and the
+	 * `CommandJobManager`'s own unknown-job predicate. No fixture stub is
+	 * asserted and no legacy consume policy is substituted for the
+	 * production-selected Elm authority: the witness never invokes the consume
+	 * decision at all, so nothing here depends on a policy stand-in.
+	 *
+	 * Evidence class: SYNTHETIC_REAL / REAL_PRODUCTION_SEAM (not LIVE).
+	 */
+	it("Q08 production predicates: the real notify, wake-dispatch, outstanding-obligation, unknown-job and containment predicates of the composed authorities classify the terminal taxonomy truthfully and conserve every obligation", async () => {
+		const model = new ScriptedModel()
+		const f = await composeFixture(model, { autoCommit: false })
+		fixture = f
+		const UNKNOWN_JOB_ID = "cmd_c5c3c1_q08_unknown"
+		const NOTIFY_JOB_ID = "cmd_c5c3c1_q08_notify"
+		const CONTAINMENT_JOB_ID = "cmd_c5c3c1_q08_containment"
+		const CONTAINMENT_PGID = 4711
+
+		// ---- NOTIFY predicate: a registered marker is an active notify -------
+		expect(
+			f.notify.registerMarker({ jobId: NOTIFY_JOB_ID, sessionId: SESSION_ID, taskId: TASK_ID }).kind,
+		).toBe("registered")
+		expect(f.notify.hasActiveNotify(NOTIFY_JOB_ID)).toBe(true)
+		expect(f.notify.activeNotifyCountForOwner(SESSION_ID, TASK_ID)).toBe(1)
+		// ... and a job with no marker is NOT notify-owned.
+		expect(f.notify.hasActiveNotify(UNKNOWN_JOB_ID)).toBe(false)
+		expect(f.notify.activeNotifyCountForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID)).toBe(0)
+
+		// ---- OUTSTANDING-OBLIGATION predicate: exact owner-scoped set --------
+		const started = await f.manager.start(
+			{
+				command: "printf 'c5c3c1-q08\\n'",
+				cwd: workdir,
+				waitBudgetMs: 5_000,
+				executionDeadlineMs: 10_000,
+			},
+			{ sessionId: SESSION_ID } as never,
+		)
+		f.translatorState.recordLaunchedBackgroundJob(started.jobId)
+		await started.terminalPromise
+		const status = await f.manager.status({ jobId: started.jobId, waitMs: 0 })
+		if (!status.ok) throw new Error("fixture requires a readable terminal snapshot")
+		expect(status.snapshot.state).toBe("exited")
+		expect(status.snapshot.exitCode).toBe(0)
+		expect(
+			f.notify.recordNonNotifyTerminalObservation({
+				jobId: started.jobId,
+				sessionId: SESSION_ID,
+				taskId: TASK_ID,
+			}).kind,
+		).toBe("recorded")
+		expect(
+			recordTerminalReceiptFromLifecycle(f.notify, {
+				event: "command_job_terminal_committed",
+				jobId: started.jobId,
+				ownerSessionId: SESSION_ID,
+				ownerTaskId: TASK_ID,
+				jobState: status.snapshot.state,
+				exitCode: status.snapshot.exitCode,
+			}).kind,
+		).toBe("recorded")
+		// Exact affected set: the live notify marker AND the terminal observation.
+		expect([...f.notify.unconsumedOwnedTerminalJobIdsForOwner(SESSION_ID, TASK_ID)].sort()).toEqual(
+			[started.jobId, NOTIFY_JOB_ID].sort(),
+		)
+		expect(f.notify.unconsumedTerminalCountForOwner(SESSION_ID, TASK_ID)).toBe(2)
+		// A DIFFERENT owner sees NOTHING of this owner's obligations.
+		expect(f.notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID)).toEqual([])
+		expect(f.notify.unconsumedTerminalCountForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID)).toBe(0)
+
+		// ---- WAKE predicates: truthful for a job that was never dispatched ---
+		expect(f.notify.wasWakeDispatchRequested(NOTIFY_JOB_ID)).toBe(false)
+		expect(f.notify.wasWakeDelivered(NOTIFY_JOB_ID)).toBe(false)
+		expect(f.notify.wasWakeDispatchFailed(NOTIFY_JOB_ID)).toBe(false)
+		expect(f.notify.isWakeAuthoritySettled(NOTIFY_JOB_ID)).toBe(false)
+		// The host-driven mutators refuse to promote a job that was never
+		// dispatch-requested (no fabricated wake authority).
+		expect(f.notify.markWakeDelivered(NOTIFY_JOB_ID)).toBe(false)
+		expect(f.notify.markWakeDispatchFailed(NOTIFY_JOB_ID)).toBe(false)
+		expect(f.notify.wasWakeDelivered(NOTIFY_JOB_ID)).toBe(false)
+		expect(f.notify.wasWakeDispatchFailed(NOTIFY_JOB_ID)).toBe(false)
+		expect(f.notify.isWakeAuthoritySettled(NOTIFY_JOB_ID)).toBe(false)
+		// An UNKNOWN identity has no wake authority of any kind.
+		expect(f.notify.wasWakeDispatchRequested(UNKNOWN_JOB_ID)).toBe(false)
+		expect(f.notify.wasWakeDelivered(UNKNOWN_JOB_ID)).toBe(false)
+		expect(f.notify.wasWakeDispatchFailed(UNKNOWN_JOB_ID)).toBe(false)
+		expect(f.notify.isWakeAuthoritySettled(UNKNOWN_JOB_ID)).toBe(false)
+		expect(f.notify.markWakeDelivered(UNKNOWN_JOB_ID)).toBe(false)
+		expect(f.notify.markWakeDispatchFailed(UNKNOWN_JOB_ID)).toBe(false)
+
+		// ---- UNKNOWN-JOB predicate: truthful `unknown_job` -------------------
+		const unknownStatus = await f.manager.status({ jobId: UNKNOWN_JOB_ID, waitMs: 0 })
+		expect(unknownStatus.ok).toBe(false)
+		if (unknownStatus.ok) throw new Error("an unknown job identity must not produce a snapshot")
+		expect(unknownStatus.code).toBe("unknown_job")
+		expect(f.manager.observeTerminalJob(UNKNOWN_JOB_ID)).toBeNull()
+		const unknownCancel = await f.manager.cancel({ jobId: UNKNOWN_JOB_ID })
+		expect(unknownCancel).toEqual({ ok: false, code: "unknown_job" })
+		expect(f.manager.hasRunningBackgroundJobForOwner(SESSION_ID)).toBe(false)
+
+		// ---- CONTAINMENT predicate: the requirement is job-specific ----------
+		// The containment job FIRST carries a live observation obligation, so the
+		// containment guard can be observed holding it.
+		expect(
+			f.notify.registerMarker({
+				jobId: CONTAINMENT_JOB_ID,
+				sessionId: SESSION_ID,
+				taskId: TASK_ID,
+			}).kind,
+		).toBe("registered")
+		// The containment failure is recorded at the real terminalization seam.
+		expect(
+			recordTerminalReceiptFromLifecycle(f.notify, {
+				event: "command_job_containment_failed",
+				jobId: CONTAINMENT_JOB_ID,
+				ownerSessionId: SESSION_ID,
+				ownerTaskId: TASK_ID,
+				jobState: "containment_failed",
+				exitCode: null,
+				containmentFailed: "substrate_alive",
+				pgid: CONTAINMENT_PGID,
+			}).kind,
+		).toBe("ignored")
+		const disposition = f.notify.terminalDispositionFor(CONTAINMENT_JOB_ID)
+		expect(disposition?.kind).toBe("containment_failed")
+		if (disposition?.kind !== "containment_failed") {
+			throw new Error("the containment disposition must be retained job-specifically")
+		}
+		expect(disposition.sessionId).toBe(SESSION_ID)
+		expect(disposition.taskId).toBe(TASK_ID)
+		expect(disposition.pgid).toBe(CONTAINMENT_PGID)
+		expect(disposition.containmentFailed).toBe("substrate_alive")
+		// THE CONTAINMENT GUARD: the unproven postcondition keeps the observation
+		// obligation OUTSTANDING — nothing was fabricated and nothing was released.
+		expect(f.notify.hasActiveNotify(CONTAINMENT_JOB_ID)).toBe(true)
+		expect([...f.notify.unconsumedOwnedTerminalJobIdsForOwner(SESSION_ID, TASK_ID)].sort()).toEqual(
+			[started.jobId, NOTIFY_JOB_ID, CONTAINMENT_JOB_ID].sort(),
+		)
+		expect(f.notify.unconsumedTerminalCountForOwner(SESSION_ID, TASK_ID)).toBe(3)
+		// The predicate refuses foreign, insufficient and stale evidence.
+		expect(
+			f.notify.resolveContainmentRequirement({
+				jobId: CONTAINMENT_JOB_ID,
+				sessionId: FOREIGN_SESSION_ID,
+				taskId: FOREIGN_TASK_ID,
+				pgid: CONTAINMENT_PGID,
+			}).kind,
+		).toBe("owner_mismatch")
+		expect(
+			f.notify.resolveContainmentRequirement({
+				jobId: CONTAINMENT_JOB_ID,
+				sessionId: SESSION_ID,
+				taskId: TASK_ID,
+			}).kind,
+		).toBe("insufficient_evidence")
+		expect(
+			f.notify.resolveContainmentRequirement({
+				jobId: CONTAINMENT_JOB_ID,
+				sessionId: SESSION_ID,
+				taskId: TASK_ID,
+				pgid: CONTAINMENT_PGID + 1,
+			}).kind,
+		).toBe("stale_evidence")
+		// The requirement is job-specific: an ordinary terminal job has none.
+		expect(
+			f.notify.resolveContainmentRequirement({
+				jobId: started.jobId,
+				sessionId: SESSION_ID,
+				taskId: TASK_ID,
+			}).kind,
+		).toBe("no_matching_requirement")
+		// Every refusal above was NON-MUTATING: the requirement is still retained.
+		expect(f.notify.terminalDispositionFor(CONTAINMENT_JOB_ID)?.kind).toBe("containment_failed")
+		// The exact authoritative evidence retires it, exactly once.
+		expect(
+			f.notify.resolveContainmentRequirement({
+				jobId: CONTAINMENT_JOB_ID,
+				sessionId: SESSION_ID,
+				taskId: TASK_ID,
+				pgid: CONTAINMENT_PGID,
+			}).kind,
+		).toBe("resolved")
+		expect(f.notify.terminalDispositionFor(CONTAINMENT_JOB_ID)).toBeUndefined()
+		expect(
+			f.notify.resolveContainmentRequirement({
+				jobId: CONTAINMENT_JOB_ID,
+				sessionId: SESSION_ID,
+				taskId: TASK_ID,
+				pgid: CONTAINMENT_PGID,
+			}).kind,
+		).toBe("no_matching_requirement")
+		// Retiring the containment requirement does NOT consume the observation
+		// obligation (containment recovery is not an observation).
+		expect(f.notify.hasActiveNotify(CONTAINMENT_JOB_ID)).toBe(true)
+
+		// ---- NOTHING fabricated: no completion, obligations conserved --------
+		await f.emitSubmitAndExit()
+		expect(f.completionCommits()).toBe(0)
+		expect(f.authoritativePublications).toHaveLength(0)
+		expect([...f.notify.unconsumedOwnedTerminalJobIdsForOwner(SESSION_ID, TASK_ID)].sort()).toEqual(
+			[started.jobId, NOTIFY_JOB_ID, CONTAINMENT_JOB_ID].sort(),
+		)
+		expect(f.notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID)).toEqual([])
+	})
 })

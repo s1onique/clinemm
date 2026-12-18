@@ -1805,6 +1805,18 @@ export const TOCA_HANDOFF_CASE_CAPTURE_BOUNDARY_CAPTURE_FAILED =
 export const TOCA_HANDOFF_CASE_CAPTURE_BOUNDARY_THROWS =
 	"L07/R07 capture boundary (throws): an APPLIED terminal exhaustion decision stays conserved across runtime teardown even when executionStagnationDecisionSnapshot() is unavailable / capture_failed / throws"
 
+/**
+ * ACT-CLINEMM-EAC-TOCA-C5-C3-C6 correspondence closure — the D01/D03/Q08
+ * composed-witness identities. Each is the EXACT executed title of the
+ * canonical composed witness and is present VERBATIM in the bridge source.
+ */
+export const TOCA_HANDOFF_CASE_D01_TERMINAL_TAXONOMY =
+	"D01 terminal taxonomy: real command-job lifecycle outcomes — successful exit, nonzero exit, cancellation, running job, unknown job identity and unretained terminal job are classified truthfully, and only an eligible owned terminal observation discharges the owed obligation"
+export const TOCA_HANDOFF_CASE_D03_NEGATIVE_AUTHENTICATION =
+	"D03 negative authentication: a missing terminal fact, a wrong invocation identity, an aborted handoff and a dropped committed-result callback cannot discharge J or publish an authoritative completion, while the valid authenticated commitment remains a positive control settling J exactly once"
+export const TOCA_HANDOFF_CASE_Q08_PRODUCTION_PREDICATES =
+	"Q08 production predicates: the real notify, wake-dispatch, outstanding-obligation, unknown-job and containment predicates of the composed authorities classify the terminal taxonomy truthfully and conserve every obligation"
+
 const SAME_RUN = TOCA_HANDOFF_CASE_SAME_RUN
 const CONTINUATION = TOCA_HANDOFF_CASE_CONTINUATION
 const NEGATIVE = TOCA_HANDOFF_CASE_NEGATIVE
@@ -1821,6 +1833,9 @@ const L07_R07_STALE = TOCA_HANDOFF_CASE_L07_R07_STALE_ACTIVATION
 const CAPTURE_UNAVAILABLE = TOCA_HANDOFF_CASE_CAPTURE_BOUNDARY_UNAVAILABLE
 const CAPTURE_CAPTURE_FAILED = TOCA_HANDOFF_CASE_CAPTURE_BOUNDARY_CAPTURE_FAILED
 const CAPTURE_THROWS = TOCA_HANDOFF_CASE_CAPTURE_BOUNDARY_THROWS
+const D01_TERMINAL_TAXONOMY = TOCA_HANDOFF_CASE_D01_TERMINAL_TAXONOMY
+const D03_NEGATIVE_AUTHENTICATION = TOCA_HANDOFF_CASE_D03_NEGATIVE_AUTHENTICATION
+const Q08_PRODUCTION_PREDICATES = TOCA_HANDOFF_CASE_Q08_PRODUCTION_PREDICATES
 
 export const TOCA_HANDOFF_CORRESPONDENCE_ROWS: readonly TocaHandoffCorrespondenceRowSpec[] = [
 	{ rowId: "L01", obligation: "transport + conditional settlement of a delivered handoff", cases: [SAME_RUN], scope: "COMPLETE" },
@@ -1895,15 +1910,15 @@ export const TOCA_HANDOFF_CORRESPONDENCE_ROWS: readonly TocaHandoffCorrespondenc
 	{
 		rowId: "D01",
 		obligation: "owned terminal vs running/unknown/unretained, nonzero and cancelled",
-		cases: [SAME_RUN, SR_LIFECYCLE],
-		scope: "PARTIAL",
+		cases: [D01_TERMINAL_TAXONOMY, SAME_RUN, SR_LIFECYCLE],
+		scope: "COMPLETE",
 	},
 	{ rowId: "D02", obligation: "registered/not committed vs valid handoff", cases: [SAME_RUN], scope: "COMPLETE" },
 	{
 		rowId: "D03",
 		obligation: "dropped callback (admitted ablation) + C08-C12 negative cases + missing fact/wrong invocation/aborted",
-		cases: [NEGATIVE],
-		scope: "PARTIAL",
+		cases: [D03_NEGATIVE_AUTHENTICATION, NEGATIVE],
+		scope: "COMPLETE",
 	},
 	{
 		rowId: "D04",
@@ -1974,8 +1989,8 @@ export const TOCA_HANDOFF_CORRESPONDENCE_ROWS: readonly TocaHandoffCorrespondenc
 	{
 		rowId: "Q08",
 		obligation: "truthful terminal success/nonzero/cancel/running/unknown/unretained; notify, outstanding, unknown, containment predicates",
-		cases: [SAME_RUN, SR_LIFECYCLE],
-		scope: "PARTIAL",
+		cases: [Q08_PRODUCTION_PREDICATES, SAME_RUN, SR_LIFECYCLE],
+		scope: "COMPLETE",
 	},
 ] as const
 
