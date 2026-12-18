@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-ALS-05-SUMMARY",
+  "kind": "file",
+  "title": "ACT-CLINEMM-ALS-05 live code-intelligence economics preparation (D2; S08 NOT_EXECUTED; pre-frozen 4-pair campaign and operator handoff)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-ALS-05/summary.md",
+  "sha256": "2acbf98278a4546e5905feaae65030e2113e2d133cb26bbee56d2563b61fb16b",
+  "item_id": "EPIC-CLINEMM-ALS-01/ALS-05",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "byte_size": 8398,
+  "source_head": "2874b7c57f241b08e148f616eada7ab079f1b6d6",
+  "publication_head": "63ad09045e00e767a4006b360b49224410986b61",
+  "verified": true
+}

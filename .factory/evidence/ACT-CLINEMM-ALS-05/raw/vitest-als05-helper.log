@@ -4,9 +4,9 @@ scripts/__tests__/als05-pair-economics.test.ts:
 [0m[32m✓[0m [0mACT-CLINEMM-ALS-05 aggregation helper[2m >[0m[1m renders the frozen header and zero rows (preparation state, no fabricated rows)[0m [0m[2m[0.06ms[0m[2m][0m
 [0m[32m✓[0m [0mACT-CLINEMM-ALS-05 aggregation helper[2m >[0m[1m renders null metrics as explicit UNAVAILABLE and preserves the reason[0m [0m[2m[0.15ms[0m[2m][0m
 [0m[32m✓[0m [0mACT-CLINEMM-ALS-05 aggregation helper[2m >[0m[1m total comparable tokens is input+output only when both are present[0m [0m[2m[0.03ms[0m[2m][0m
-[0m[32m✓[0m [0mACT-CLINEMM-ALS-05 aggregation helper[2m >[0m[1m computes B-A absolute and percentage deltas, sums and medians[0m [0m[2m[0.28ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-ALS-05 aggregation helper[2m >[0m[1m computes B-A absolute and percentage deltas, sums and medians[0m [0m[2m[0.27ms[0m[2m][0m
 [0m[32m✓[0m [0mACT-CLINEMM-ALS-05 aggregation helper[2m >[0m[1m excludes a pair with a missing arm and reports the reason[0m [0m[2m[0.04ms[0m[2m][0m
-[0m[32m✓[0m [0mACT-CLINEMM-ALS-05 aggregation helper[2m >[0m[1m does not divide by zero when baseline is zero[0m [0m[2m[0.05ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-ALS-05 aggregation helper[2m >[0m[1m does not divide by zero when baseline is zero[0m [0m[2m[0.04ms[0m[2m][0m
 [0m[32m✓[0m [0mACT-CLINEMM-ALS-05 aggregation helper[2m >[0m[1m rejects unknown arm and malformed input fail-closed[0m [0m[2m[0.06ms[0m[2m][0m
 [0m[32m✓[0m [0mACT-CLINEMM-ALS-05 aggregation helper[2m >[0m[1m median handles odd/even and empty input[0m [0m[2m[0.01ms[0m[2m][0m
 [0m[32m✓[0m [0mACT-CLINEMM-ALS-05 aggregation helper[2m >[0m[1m is deterministic for identical cold input[0m [0m[2m[0.02ms[0m[2m][0m

@@ -93,9 +93,21 @@ sh factory/scripts/fwl/ledger-render-board.sh --check
 ```
 
 Pre-settlement result: `ledger validation PASSED` (EXIT=0) and
-`OK: generated board matches the canonical ledger` (EXIT=0).
-Post-settlement results are recorded below after the ledger mutation.
+`OK: generated board matches the canonical ledger` (EXIT=0) — both re-run after
+the ledger settlement (evidence add, decision add, ACT close, board render):
+`ledger validation PASSED` (EXIT=0) and `OK: generated board matches the
+canonical ledger` (EXIT=0).
 Raw: `raw/ledger-validate.log`, `raw/board-check.log`.
+
+## 9. Post-settlement gate refresh
+
+Re-run after the ledger settlement and board render on the same committed
+production source (SUBJECT_HEAD `2874b7c5…`): repository hygiene PASS (EXIT=0),
+extension typecheck EXIT=0 (no output), six semantic suites 6 files / 64 tests
+passed (EXIT=0), dogfood feature conservation OK 9 switches (EXIT=0),
+aggregation helper 10 pass / 0 fail (EXIT=0), `leamas ledger validate` PASSED
+(EXIT=0), board projection `OK` (EXIT=0). Raw logs above are the post-settlement
+copies.
 
 ## Evidence classification
 

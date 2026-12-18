@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-ALS-05",
+  "item_id": "EPIC-CLINEMM-ALS-01/ALS-05",
+  "item_ids": [
+    "EPIC-CLINEMM-ALS-01/ALS-05"
+  ],
+  "title": "ACT-CLINEMM-ALS-05 — Live Code Intelligence Economics",
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "D2_ECONOMICS_CAMPAIGN_PREPARED_OR_PARTIAL",
+  "retained_obligation": "pending",
+  "note": "D2 preparation: W0 reconciliation (C3/D1 source blobs equivalent; D1 reported objects absent but content-equivalent lineage verified; evidence SHA-256SUMS OK), seam/metrics table frozen, S08 actual built-in TS/JS provider NOT_EXECUTED (operator-controlled IDE launch not performed; provider/artifact identity NOT_ESTABLISHED), 4-task paired campaign manifest pre-frozen with independent source-inspected oracles, operator handoff and read-only aggregation helper (10/10 focused tests) delivered. Live economics NOT executed (0 pairs); ECONOMIC_SIGNAL=NOT_EXECUTED; correctness NOT_EVALUATED; no claimed benefit. Ledger dependency constraint recorded: ALS-04 pending blocks live economics; operator decision requested; predecessor status preserved. Stable OFF / dogfood ON / hover REFUSED / production semantic delta NONE / no VSIX / no push."
+}

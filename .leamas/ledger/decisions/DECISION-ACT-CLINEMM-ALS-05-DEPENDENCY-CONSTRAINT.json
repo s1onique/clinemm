@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "DECISION-ACT-CLINEMM-ALS-05-DEPENDENCY-CONSTRAINT",
+  "title": "ACT-CLINEMM-ALS-05 dependency constraint: ALS-04 pending (S08 NOT_EXECUTED, hover deferred) blocks live economics; operator decision requested",
+  "rationale": "Canonical ALS-05 depends_on(requires) ALS-04 which remains open/pending. ALS-04 is D2: S08 actual built-in TS/JS provider is NOT_EXECUTED and the original hover obligation remains deferred. The operator authorization for the dogfood default (DOGFOOD-DEFAULT-01) is NOT S08 evidence. Live economic measurement requires the unestablished provider witness and an ALS-04 acceptance beyond the current authorized reduced scope, so an operator decision is requested before any live campaign; predecessor status was not rewritten and ALS-05 was not marked ready. Source-side preparation (W0 reconciliation, seam/metrics table, S08 handoff, pre-frozen 4-task manifest, operator handoff, read-only aggregation helper) proceeded under the authorized preparation scope and is recorded as D2 with no claimed benefit.",
+  "item_id": "EPIC-CLINEMM-ALS-01/ALS-05",
+  "revision": 1
+}

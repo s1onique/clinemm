@@ -8,12 +8,19 @@
   "lifecycle": "open",
   "acceptance": "pending",
   "priority": "P2",
-  "evidence_quality": "none",
-  "revision": 2,
+  "evidence_quality": "verified",
+  "revision": 3,
   "dependencies": [
     {
       "kind": "requires",
       "ref": "EPIC-CLINEMM-ALS-01/ALS-04"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-ALS-05-SUMMARY",
+      "quality": "verified",
+      "class": "review"
     }
   ]
 }

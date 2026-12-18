@@ -1,4 +1,4 @@
-(node:96051) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:1623) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
 (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
   - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
@@ -6,25 +6,25 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
 
  RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
 
- ✓ src/sdk/code-intelligence-tool.test.ts (21 tests) 35ms
-(node:96082) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+ ✓ src/sdk/code-intelligence-tool.test.ts (21 tests) 34ms
+(node:1650) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `bun --trace-warnings ...` to show where the warning was created)
-(node:96083) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:1648) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `bun --trace-warnings ...` to show where the warning was created)
-(node:96079) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:1647) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `bun --trace-warnings ...` to show where the warning was created)
-(node:96080) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:1646) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `bun --trace-warnings ...` to show where the warning was created)
-(node:96084) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:1651) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `bun --trace-warnings ...` to show where the warning was created)
- ✓ src/sdk/code-intelligence-boundary-c3-lifecycle.test.ts (3 tests) 23ms
- ✓ src/sdk/code-intelligence-registration.test.ts (9 tests) 8ms
- ✓ src/sdk/code-intelligence-boundary-c3.test.ts (7 tests) 59ms
- ✓ src/sdk/code-intelligence-boundary-c2.test.ts (7 tests) 66ms
- ✓ src/sdk/code-intelligence-boundary-c1.test.ts (17 tests) 206ms
+ ✓ src/sdk/code-intelligence-boundary-c3-lifecycle.test.ts (3 tests) 20ms
+ ✓ src/sdk/code-intelligence-registration.test.ts (9 tests) 7ms
+ ✓ src/sdk/code-intelligence-boundary-c3.test.ts (7 tests) 47ms
+ ✓ src/sdk/code-intelligence-boundary-c2.test.ts (7 tests) 56ms
+ ✓ src/sdk/code-intelligence-boundary-c1.test.ts (17 tests) 170ms
 
  Test Files  6 passed (6)
       Tests  64 passed (64)
-   Start at  16:35:30
-   Duration  5.91s (transform 16.03s, setup 13.54s, import 14.61s, tests 397ms, environment 1ms)
+   Start at  16:36:37
+   Duration  4.83s (transform 14.62s, setup 11.77s, import 11.41s, tests 334ms, environment 1ms)
 
