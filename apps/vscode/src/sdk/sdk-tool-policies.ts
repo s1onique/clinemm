@@ -416,46 +416,55 @@ export function getCommandHostAuthorization(
 	// slash-prefixed command name as a pathname directly
 	// (GNU Bash Reference Manual, Command Search and Execution).
 	const explicitMktempPath = extractExplicitMktempPath(toolInput)
-	// ACT-CLINEMM-VTK-AA-01: the host's workspace/path-authority context is
-	// carried on EVERY command-tool authorization, including `manual`.
-	//
-	// The manual authorization is the composition base for the ephemeral
-	// task-scoped ALL override (`resolveSessionHostAuthorization(base,
-	// "all")`). Dropping the workspace context here silently removed the
-	// host-produced realpath evidence from the ALL projection, so the R0
-	// path-bearing safe rules (host_safe_ls / host_safe_head_path /
-	// host_safe_cat) failed closed with `host_workspace_realpath_authority`
-	// and an ordinary read-only command reached the manual Run Command card
-	// under an effective task ALL. The context is inert in `manual` mode
-	// (manual has no explicit allow rules), so preserving it only restores
-	// the host evidence the ALL projection is entitled to consult.
-	const hostWorkspaceContext = {
-		workspaceRoots: workspaceContext?.workspaceRoots,
-		cwd: workspaceContext?.cwd,
-		// ACT-CLINEMM-COMMAND-RISK-R0-WORKSPACE-PATH-AUTHORITY01-CORRECTION01
-		// REALPATH_WORKSPACE_CONFINEMENT: attach the host-produced realpath
-		// evidence. When the caller does not supply it, the policy layer
-		// fails closed for R0 path-bearing commands.
-		pathAuthorityEvidence: workspaceContext?.pathAuthorityEvidence,
-		// ACT-CLINEMM-TEMPORARY-EXTERNAL-PATH-AUTHORITY01: thread the
-		// (already-filtered, already-canonical) temporary external roots to
-		// the policy layer for containment union against `evidence.roots`.
-		temporaryExternalCanonicalRoots: workspaceContext?.temporaryExternalCanonicalRoots,
-		// ACT-CLINEMM-COMMAND-RISK-V2-MKTEMP-TEMP-AUTHORITY01-CORRECTION02 +
-		// ACT-CLINEMM-COMMAND-RISK-V2-MKTEMP-EXPLICIT-PATH-EVIDENCE01:
-		// NARROW scope: only compute tempAuthorityEvidence when the user's
-		// command is in the reviewed explicit-path `/usr/bin/mktemp`
-		// family. Bare `mktemp` stays ASK at the policy gate without any
-		// subprocess probing.
-		tempAuthorityEvidence:
-			explicitMktempPath !== undefined
-				? buildTempAuthorityEvidence({
-						executablePath: explicitMktempPath,
-					})
-				: undefined,
-	}
 	let resolved: CommandHostAuthorization
 	if (isCommandTool(toolName)) {
+		// ACT-CLINEMM-VTK-AA-01: the host's workspace/path-authority context is
+		// carried on EVERY command-tool authorization, including `manual`.
+		//
+		// The manual authorization is the composition base for the ephemeral
+		// task-scoped ALL override (`resolveSessionHostAuthorization(base,
+		// "all")`). Dropping the workspace context here silently removed the
+		// host-produced realpath evidence from the ALL projection, so the R0
+		// path-bearing safe rules (host_safe_ls / host_safe_head_path /
+		// host_safe_cat) failed closed with `host_workspace_realpath_authority`
+		// and an ordinary read-only command reached the manual Run Command card
+		// under an effective task ALL. The context is inert in `manual` mode
+		// (manual has no explicit allow rules), so preserving it only restores
+		// the host evidence the ALL projection is entitled to consult.
+		//
+		// ACT-CLINEMM-VTK-AA-01-C1 (W0.2 review correction): the shared object
+		// is constructed INSIDE the command-tool branch. Constructing it before
+		// the branch would run `buildTempAuthorityEvidence` (which spawns
+		// `/usr/bin/getconf` and realpaths binaries on darwin) for NON-command
+		// tool calls whose input merely starts with `/usr/bin/mktemp`, and then
+		// discard the object on the non-command path. The relocation is
+		// behavior-identical for command tools (both branches spread the same
+		// object) and removes the extra side effect on non-command paths.
+		const hostWorkspaceContext = {
+			workspaceRoots: workspaceContext?.workspaceRoots,
+			cwd: workspaceContext?.cwd,
+			// ACT-CLINEMM-COMMAND-RISK-R0-WORKSPACE-PATH-AUTHORITY01-CORRECTION01
+			// REALPATH_WORKSPACE_CONFINEMENT: attach the host-produced realpath
+			// evidence. When the caller does not supply it, the policy layer
+			// fails closed for R0 path-bearing commands.
+			pathAuthorityEvidence: workspaceContext?.pathAuthorityEvidence,
+			// ACT-CLINEMM-TEMPORARY-EXTERNAL-PATH-AUTHORITY01: thread the
+			// (already-filtered, already-canonical) temporary external roots to
+			// the policy layer for containment union against `evidence.roots`.
+			temporaryExternalCanonicalRoots: workspaceContext?.temporaryExternalCanonicalRoots,
+			// ACT-CLINEMM-COMMAND-RISK-V2-MKTEMP-TEMP-AUTHORITY01-CORRECTION02 +
+			// ACT-CLINEMM-COMMAND-RISK-V2-MKTEMP-EXPLICIT-PATH-EVIDENCE01:
+			// NARROW scope: only compute tempAuthorityEvidence when the user's
+			// command is in the reviewed explicit-path `/usr/bin/mktemp`
+			// family. Bare `mktemp` stays ASK at the policy gate without any
+			// subprocess probing.
+			tempAuthorityEvidence:
+				explicitMktempPath !== undefined
+					? buildTempAuthorityEvidence({
+							executablePath: explicitMktempPath,
+						})
+					: undefined,
+		}
 		// `cancel_command` is mutating (terminates a process tree) but
 		// has no command-shaped input. It must follow the user's
 		// executeSafeCommands setting too: cancel is part of the

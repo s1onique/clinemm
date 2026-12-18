@@ -207,9 +207,19 @@ describe("ACT-CLINEMM-SESSION-AUTONOMY01-CORRECTION01: SdkInteractionCoordinator
 				input: { command: "echo hi", requires_approval: false },
 				policy: {},
 			})
+			// ACT-CLINEMM-VTK-AA-01-C1 baseline diagnosis (independently justified):
+			// CORRECTION01 composes the ALL authorization as `mode:"all"` PLUS
+			// `explicitAllowRules: DEFAULT_COMMAND_HOST_ALLOW_RULES` (option B).
+			// The policy precedence consults the explicit allow rules FIRST
+			// (step 2) and emits `host_mode_safe_only_rule`; only commands with
+			// NO matching rule fall through to bare `host_mode_all` (step 3).
+			// `echo hi` matches the `host_safe_echo` rule, so the admitted
+			// ALLOW source is `host_mode_safe_only_rule`. The stale assertion
+			// expected `host_mode_all`, contradicting the CORRECTION01 contract;
+			// the authority outcome (approved ALLOW) is conserved.
 			await expect(promise).resolves.toMatchObject({
 				approved: true,
-				decision: { kind: "allow", source: "host_mode_all" },
+				decision: { kind: "allow", source: "host_mode_safe_only_rule" },
 			})
 			expect(task.messageStateHandler.getClineMessages()).toHaveLength(0)
 		})
@@ -333,9 +343,14 @@ describe("ACT-CLINEMM-SESSION-AUTONOMY01-CORRECTION01: SdkInteractionCoordinator
 				input: { command: "echo hi", requires_approval: true },
 				policy: {},
 			})
+			// ACT-CLINEMM-VTK-AA-01-C1 baseline diagnosis (independently justified):
+			// `echo hi` matches `host_safe_echo` in the CORRECTION01 option-B
+			// allow rules, so ALLOW is admitted with `host_mode_safe_only_rule`
+			// at step-2 precedence (not bare `host_mode_all`). The model hint is
+			// stripped under ALL; the authority outcome (ALLOW) is conserved.
 			await expect(promise).resolves.toMatchObject({
 				approved: true,
-				decision: { kind: "allow", source: "host_mode_all" },
+				decision: { kind: "allow", source: "host_mode_safe_only_rule" },
 			})
 			expect(task.messageStateHandler.getClineMessages()).toHaveLength(0)
 		})
