@@ -1,0 +1,11 @@
+P1-current-valid-accepted: got=true want=true OK
+  state={"sessionId":"s1","taskId":"t1","epoch":5,"stateVersion":100,"projection":{"phase":"streaming","source":"shadow","seq":1}}
+P2-same-identity-older-epoch-refused: got=false want=false OK
+  epoch=5 stateVersion=100
+P3-same-identity-successor-epoch-accepted: got=true want=true OK
+  epoch=6 stateVersion=200
+P4-duplicate-stateVersion-refused: got=false want=false OK
+P5-cross-identity-older-epoch: got=false want=false OK
+  after={"sessionId":"sB","taskId":"tB","epoch":5,"stateVersion":100,"projection":{"phase":"streaming","source":"shadow","seq":1}}
+P6-cross-identity-higher-epoch: got=true want=true OK
+  after={"sessionId":"sB","taskId":"tB","epoch":5,"stateVersion":100,"projection":{"phase":"streaming","source":"shadow","seq":1}}

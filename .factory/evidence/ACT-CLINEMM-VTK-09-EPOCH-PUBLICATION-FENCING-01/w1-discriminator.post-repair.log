@@ -1,0 +1,6 @@
+A1_different_identity_older_epoch accepted=false record={"sessionId":"sB","taskId":"tB","epoch":5,"stateVersion":100,"projection":{"phase":"streaming","source":"shadow","seq":1}}
+A2_same_identity_older_epoch accepted=false record={"sessionId":"sB","taskId":"tB","epoch":5,"stateVersion":100,"projection":{"phase":"streaming","source":"shadow","seq":1}}
+B1_same_identity_older_epoch_higher_version accepted=false epoch=5 v=100
+B2_same_identity_same_epoch_higher_version accepted=true epoch=5 v=101
+CONSEQ_before_stale_delivery projected={"phase":"streaming","source":"shadow","seq":1,"epoch":5,"stateVersion":100,"label":"Working"}
+CONSEQ_after_stale_delivery projected={"phase":"streaming","source":"shadow","seq":1,"epoch":5,"stateVersion":100,"label":"Working"}
