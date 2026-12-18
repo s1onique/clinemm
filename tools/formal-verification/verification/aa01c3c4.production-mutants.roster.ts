@@ -17,6 +17,8 @@ export const AA01C3C4_RESPONSE_SUITE =
 	"apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2.response-ownership.host.test.ts"
 export const AA01C3C4_R11P_SUITE =
 	"apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3-c1.r11p-parser-boundary.host.test.ts"
+export const AA01C3C4_P09_SUITE =
+	"apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts"
 
 export interface Aa01ProductionMutantSpec {
 	readonly id: string
@@ -69,7 +71,7 @@ export const AA01C3C4_PRODUCTION_VARIANTS: readonly Aa01ProductionMutantSpec[] =
 		to: "\treturn true",
 		suite: AA01C3C4_RESPONSE_SUITE,
 		designatedCase: "R16-2:",
-		expectedTokens: ["to match object"],
+		expectedTokens: ["R16_STALE_YES_CLEARED_FRESH_PENDING_B"],
 	},
 	{
 		id: "PM-M04-NO",
@@ -80,7 +82,18 @@ export const AA01C3C4_PRODUCTION_VARIANTS: readonly Aa01ProductionMutantSpec[] =
 		to: "\treturn true",
 		suite: AA01C3C4_RESPONSE_SUITE,
 		designatedCase: "R16-3:",
-		expectedTokens: ["to match object"],
+		expectedTokens: ["R16_STALE_NO_CLEARED_FRESH_PENDING_B"],
+	},
+	{
+		id: "PM-M05",
+		families: ["M05", "M15"],
+		defect: "settlement no longer clears the pending occurrence slot (duplicate/replayed own response can re-enter a settled occurrence)",
+		file: AA01C3C4_COORDINATOR_SOURCE,
+		from: '\t\tthis.pendingToolApprovalResolve = undefined\n\t\tthis.pendingToolApprovalMessage = undefined\n\n\t\tconst approved = responseType === "yesButtonClicked"',
+		to: '\t\t// MUTATION: settlement leaves the pending occurrence slot live\n\n\t\tconst approved = responseType === "yesButtonClicked"',
+		suite: AA01C3C4_P09_SUITE,
+		designatedCase: "A09-3",
+		expectedTokens: ["A09_3_SETTLED_OCCURRENCE_SLOT_STILL_LIVE"],
 	},
 	{
 		id: "PM-M06",

@@ -195,7 +195,9 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C2 W1 — P16 approval response ownership"
 
 			// EXPECTED CONTRACT: A remains settled; B remains actionable and
 			// pending; no new dispatch from the stale response.
-			expect(seam.pendingApprovalOwner()).toMatchObject({ toolCallId: toolCallIdB, messageTs: B.messageTs })
+			const ownerAfterStaleYes = seam.pendingApprovalOwner()
+			expect(ownerAfterStaleYes?.toolCallId, "R16_STALE_YES_CLEARED_FRESH_PENDING_B").toBe(toolCallIdB)
+			expect(ownerAfterStaleYes?.messageTs, "R16_STALE_YES_CLEARED_FRESH_PENDING_B").toBe(B.messageTs)
 			expect(seam.executorInvocations).toHaveLength(admissionsBeforeStale)
 			expect(admissionsFor(seam, toolCallIdB)).toBe(0)
 
@@ -236,7 +238,9 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C2 W1 — P16 approval response ownership"
 
 			// EXPECTED CONTRACT: A's stale rejection cannot cancel B; B remains
 			// pending, no admission until matching B YES.
-			expect(seam.pendingApprovalOwner()).toMatchObject({ toolCallId: toolCallIdB, messageTs: B.messageTs })
+			const ownerAfterStaleNo = seam.pendingApprovalOwner()
+			expect(ownerAfterStaleNo?.toolCallId, "R16_STALE_NO_CLEARED_FRESH_PENDING_B").toBe(toolCallIdB)
+			expect(ownerAfterStaleNo?.messageTs, "R16_STALE_NO_CLEARED_FRESH_PENDING_B").toBe(B.messageTs)
 			expect(seam.executorInvocations).toHaveLength(0)
 
 			// matching fresh B YES admits exactly one B dispatch

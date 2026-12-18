@@ -321,15 +321,17 @@ export const AA01C3C4C1_PRODUCTION_DISPOSITIONS: readonly Aa01ProductionDisposit
 	},
 	{
 		protection: "RP-04-RESPONSE-IDENTITY",
-		disposition: "NOT_ESTABLISHED",
-		variants: [],
-		evidence: "PM-M04 covers only the R16-2 stale YES discriminator; foreign NO and epoch fence not yet discriminated",
+		disposition: "KILLED_CONCRETE_MUTANT",
+		variants: ["PM-M04", "PM-M04-NO"],
+		evidence:
+			"source mutant approvalRequestIdentityMatches always-true (fresh membersec identity equality) killed at designated R16-2 (stale YES while B pending: R16_STALE_YES_CLEARED_FRESH_PENDING_B) and R16-3 (stale NO while B pending: R16_STALE_NO_CLEARED_FRESH_PENDING_B); same mutant also fails the foreign/no-slot identity cases ID-FOREIGN, ID-MISSING in the raw report. One source mutation, two designated runs.",
 	},
 	{
 		protection: "RP-05-OWN-RESPONSE-COALESCING",
-		disposition: "NOT_ESTABLISHED",
-		variants: [],
-		evidence: "no concrete variant yet exercises duplicate/replayed own response settlement",
+		disposition: "KILLED_CONCRETE_MUTANT",
+		variants: ["PM-M05"],
+		evidence:
+			"source mutant settlement no longer clears the pending occurrence slot killed at designated A09-3 (A09_3_SETTLED_OCCURRENCE_SLOT_STILL_LIVE); adjacent duplicate/same-key A09-2/A09-8 also fail in the raw report.",
 	},
 	{
 		protection: "RP-06-PRE-ADMISSION-REVOCATION",

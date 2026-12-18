@@ -230,7 +230,7 @@ describe("C3-C3-C3-C1 W1 — P09 same-occurrence admission closure", () => {
 			await seam.deliverIngressRequest(boundResponse("yesButtonClicked", settledOwner.approvalRequestId))
 			expect(admissionsFor(seam, toolCallId)).toBe(1)
 			expect(seam.executor).toHaveBeenCalledTimes(1)
-			expect(seam.pendingApprovalOwner()).toBeUndefined()
+			expect(seam.pendingApprovalOwner(), "A09_3_SETTLED_OCCURRENCE_SLOT_STILL_LIVE").toBeUndefined()
 			// no new decision record was created
 			expect(seam.decisions.filter((d) => d.toolCallId === toolCallId)).toHaveLength(1)
 		} finally {
