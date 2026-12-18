@@ -1,0 +1,21 @@
+# C1 retrospective parent custody inventory (NOT a contemporaneous parent manifest)
+# PARENT_MANIFEST_ABSENT: parent evidence root has no SHA-256 suffix/manifest file
+# Parent root committed at HEAD=8fe4e406f6de8cb32ec3f588f30c88c04ff9d530
+# Reconciled anchors verified as git commits: ENTRY=1e858c3f9c3fd7c638049c331bfbe1866ceadc46 SUBJECT=9b0257354bf3c9d9afb8884fe478275384614b08 FINAL=f72c1bb3445d92d920537f26e184d838825618de
+# Format: <path> size=<bytes> sha256=<fs sha256==git blob sha256>
+M01_no_epoch_fence.dfy size=5910 sha256=5b8e018e1eeaed2744f7c4500ce5daf1e0e2bc389b6febc416eedbeaf146dbf3 (fs==blob)
+M02_nested_epoch_fence.dfy size=5936 sha256=3968d6abea6725bf4bedb5d7b498abde228c604c1d10a26927dd66605b81ca73 (fs==blob)
+M04_reverse_ordering.dfy size=5954 sha256=7b44c539b00eb62cb0b039f60ec612b0824a0c6b0a6134d0a01b15c05c731ec2 (fs==blob)
+base.dfy size=5955 sha256=806e75d28c6e269a82722c047d4793bf2bf172e2c8e66b92fb260e2ed3589f81 (fs==blob)
+correspondence-formal-ref.txt size=199024 sha256=f24fd6a8f606406e76ef0e6c059b183dab03574647ce79864d63427c35914608 (fs==blob)
+correspondence-prod-out.txt size=199024 sha256=f24fd6a8f606406e76ef0e6c059b183dab03574647ce79864d63427c35914608 (fs==blob)
+correspondence.diff size=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 (fs==blob)
+dafny-verify.log size=60 sha256=8de1bf45feb220df23ee3b296f20175cfa9aa87e26106cea0b0005bfae82c11d (fs==blob)
+gate-extension-typecheck.log size=1800 sha256=aad616a2beadec315d4b4f79d68ea51677cee8f5ea1b27e190bbbaef5d3a9d4c (fs==blob)
+gate-repository-hygiene.log size=82 sha256=dc755ab4cbfa1084d3fc9a4143b29a8aa22d60aa95092058ef29884ab0d8b7c0 (fs==blob)
+terminal-report.md size=5680 sha256=e38d36f3f90ad8dfe1976f0bc4512be2018f8c0e824b831424978cb5a2e7884a (fs==blob)
+w1-discriminator.log size=678 sha256=c62646def16c36c5acc0c023c55d61cdaa4cf6ac438d5ba1bcb86532c69fae11 (fs==blob)
+w1-discriminator.post-repair.log size=764 sha256=c6a56ea173803e2cf61ce26d89d5e5f6f7cddacb039c94f111d275c55acedfd5 (fs==blob)
+w1-discriminator.ts size=3118 sha256=62ec764e298b72b19528a4f166133e48415ac005c73783d8fe21950e891f8ffd (fs==blob)
+w1-probe.post-repair.log size=791 sha256=a43d5f1fb34e01c1bc8a1300d6d9b6147993d25dbd2d62e18b0eccef5207a63f (fs==blob)
+w1-probe.ts size=2224 sha256=528d0015a19a59d5fdd26edf44cf77012c3a24fdde7fb8d06b0168972c1366bb (fs==blob)

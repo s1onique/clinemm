@@ -1,0 +1,20 @@
+(node:13891) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:13925) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13924) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/publication-epoch-fencing.vtk09.test.ts (5 tests) 3ms
+ ✓ src/sdk/__tests__/vtk09c1.lifecycle.witness.test.ts (11 tests) 5ms
+
+ Test Files  2 passed (2)
+      Tests  16 passed (16)
+   Start at  22:22:41
+   Duration  8.26s (transform 7.94s, setup 7.30s, import 4.51s, tests 9ms, environment 0ms)
+

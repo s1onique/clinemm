@@ -1,0 +1,27 @@
+# VTK-09 C1 W1 — epoch authority & lifecycle (source-derived)
+
+## MessageIdMinter ownership/lifetime
+apps/vscode/src/sdk/message-translator.ts:299:	private readonly minter: MessageIdMinter
+apps/vscode/src/sdk/message-translator.ts:302:		minter: MessageIdMinter = new MessageIdMinter(),
+
+## bumpEpoch call sites (epoch allocation/increment)
+apps/vscode/src/sdk/SdkController.ts:3517:				this.messageTranslatorState.getMinter().bumpEpoch()
+apps/vscode/src/sdk/SdkController.ts:9069:		this.messageTranslatorState.getMinter().bumpEpoch()
+apps/vscode/src/sdk/message-id-minter.ts:65:	bumpEpoch(): number {
+
+## SdkController.publishedTaskState store ownership
+2015:	private readonly publishedTaskState = new PublishedTaskStateStore()
+
+## invalidate() call sites (ownership boundaries)
+5013:		this.publishedTaskState?.invalidate()
+6675:		this.publishedTaskState?.invalidate()
+9081:		this.publishedTaskState?.invalidate()
+
+## resetMessageTranslatorAndFence call sites (epoch boundary)
+3291:			resetMessageTranslator: () => this.resetMessageTranslatorAndFence(),
+3460:			resetMessageTranslator: () => this.resetMessageTranslatorAndFence("streaming"),
+3511:			resetMessageTranslator: () => this.resetMessageTranslatorAndFence(),
+3699:			resetMessageTranslator: () => this.resetMessageTranslatorAndFence(),
+7139:			this.resetMessageTranslatorAndFence("streaming")
+7261:		this.resetMessageTranslatorAndFence()
+9067:	resetMessageTranslatorAndFence(requestedPhase: TurnPhase = "idle"): void {

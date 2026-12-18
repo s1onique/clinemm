@@ -1,0 +1,12 @@
+VTK-09 publication-fencing target qualification  mode=qualify  target=vtk-09-publication-fencing
+  run dir: /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/.factory/evidence/ACT-CLINEMM-VTK-09-C1-PUBLICATION-FENCING-CANONICAL-QUALIFICATION-01/w5/run
+  PASS  [VTK09_SUBJECT_IDENTITY] head=1a9ede12f5cea78d4aa9186caef0f262adf45462 tree=d9e277dd629dcfe533e1c5d5ccdfb599c2ff7184
+  PASS  [VTK09_MODEL_IDENTITY] sha256=f020b3a14f3ab97f2db273b3e3921c5037b6fbdff3aee37e7dd49e467f50b0dd
+  PASS  [VTK09_PROOF_AUDIT] static no-bypass scan clean
+  PASS  [VTK09_PROOF_AUDIT] dafny audit clean
+  PASS  [VTK09_PROOF_VERIFICATION] verified=31
+  PASS  [VTK09_EXTERNAL_GATE] correspondence executed fresh exit=0 receipt=210b96e37f28e88e
+  PASS  [VTK09_EXTERNAL_GATE] model-mutation executed fresh exit=0 receipt=b1932b8e29050f8f
+  PASS  [VTK09_EXTERNAL_GATE] production-mutation executed fresh exit=0 receipt=5694eef73804caa1
+
+VTK09_QUALIFICATION_VERDICT=PASS

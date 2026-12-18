@@ -1,0 +1,4 @@
+# C01 baseline (parent #CARTESIAN duplication)
+executed_rows=6561
+distinct_input_pairs=2187
+NOTE: 6561/2187=3 -> every distinct input pair repeated 3x (TASKS[ci] defect)
