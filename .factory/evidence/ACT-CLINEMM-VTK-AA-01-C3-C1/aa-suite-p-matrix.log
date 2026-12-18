@@ -1,0 +1,26 @@
+(node:15409) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:15434) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15433) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15437) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15436) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01.auto-approval-authority.test.ts (7 tests) 12ms
+ ✓ src/sdk/sdk-tool-policies.command.test.ts (16 tests) 10ms
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c1.correspondence.test.ts (7 tests) 277ms
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c1.e01-executor-witness.test.ts (12 tests) 440ms
+
+ Test Files  4 passed (4)
+      Tests  42 passed (42)
+   Start at  11:45:55
+   Duration  6.25s (transform 12.15s, setup 11.33s, import 5.96s, tests 739ms, environment 0ms)
+

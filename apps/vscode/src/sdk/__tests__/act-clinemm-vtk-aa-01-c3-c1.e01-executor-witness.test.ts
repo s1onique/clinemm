@@ -94,12 +94,12 @@ class ScriptedModel implements AgentModel {
 	}
 }
 
-function toolCallStep(toolCallId: string, input: unknown): () => AgentModelEvent[] {
+function toolCallStep(toolCallId: string, input: unknown, toolName = "run_commands"): () => AgentModelEvent[] {
 	return () => [
 		{
 			type: "tool-call-delta",
 			toolCallId,
-			toolName: "run_commands",
+			toolName,
 			input,
 		},
 		{ type: "finish", reason: "tool-calls" },
@@ -246,6 +246,26 @@ function buildSeam(initial?: { sessionId?: string; persisted?: AutoApprovalSetti
 		execute: executor,
 	} as unknown as AgentTool
 
+	// The job-control capability (`cancel_command`) is a real command tool
+	// (isCommandTool) that routes through the dedicated hard-deny path. Its
+	// executor is a separate counter so a deny can be proven by zero
+	// invocations of THIS tool.
+	const cancelInvocations: ExecutorInvocation[] = []
+	const cancelExecutor = vi.fn(async (input: unknown, context: AgentToolContext) => {
+		cancelInvocations.push({
+			toolCallId: String((context as { toolCallId?: string }).toolCallId ?? ""),
+			input,
+			context,
+		})
+		return { output: "cancelled" }
+	})
+	const cancelTool = {
+		name: "cancel_command",
+		description: "Cancel a running command job",
+		inputSchema: { type: "object" },
+		execute: cancelExecutor,
+	} as unknown as AgentTool
+
 	return {
 		store,
 		state,
@@ -257,16 +277,18 @@ function buildSeam(initial?: { sessionId?: string; persisted?: AutoApprovalSetti
 		executorInvocations,
 		executor,
 		tool,
+		cancelInvocations,
+		cancelExecutor,
+		cancelTool,
 	}
 }
-
 function buildRuntime(seam: ReturnType<typeof buildSeam>, steps: Array<() => AgentModelEvent[]>): AgentRuntime {
 	return new AgentRuntime({
 		sessionId: seam.state.sessionId,
 		agentId: "agent-aa01-c3c1",
 		conversationId: "conv-aa01-c3c1",
 		model: new ScriptedModel(steps),
-		tools: [seam.tool],
+		tools: [seam.tool, seam.cancelTool],
 		// The runtime calls requestToolApproval only when the resolved policy
 		// disables auto-approval (agent-runtime.ts approval gate).
 		toolPolicies: { "*": { autoApprove: false } },
@@ -381,5 +403,187 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C1 E01 irreversible-execution witness", () =>
 		expect(seam.executorInvocations).toHaveLength(1)
 		expect(seam.executorInvocations[0].toolCallId).toBe(toolCallId)
 		expect(result.status).toBe("completed")
+	})
+
+	it("P02: ALL + default persisted manual base + ordinary read-only shapes (head, ls, cat, grep) => one executor invocation each, distinct occurrences, no pending", async () => {
+		const seam = buildSeam()
+		seam.store.setOverride(seam.state.sessionId, "all")
+		const shapes = [`head -20 ${pkgPath}`, `ls ${insideDir}`, `cat ${pkgPath}`, `grep -n "name" ${pkgPath} | head -20`]
+		for (const [index, command] of shapes.entries()) {
+			const toolCallId = `tc_p02_${index}`
+			const runtime = buildRuntime(seam, [toolCallStep(toolCallId, { command, requires_approval: false }), finishStep])
+			const result = await runtime.run(`run shape ${index}`)
+			expect(result.status).toBe("completed")
+			expect(seam.decisions[index]?.kind).toBe("allow")
+			expect(seam.decisions[index]?.approved).toBe(true)
+			expect(seam.executorInvocations[index]?.toolCallId).toBe(toolCallId)
+		}
+		expect(seam.executor).toHaveBeenCalledTimes(shapes.length)
+		expect(new Set(seam.executorInvocations.map((i) => i.toolCallId)).size).toBe(shapes.length)
+		expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(0)
+	})
+
+	it("P03: ALL + model requires_approval=true advisory hint => still allow, one invocation, no own pending", async () => {
+		const seam = buildSeam()
+		seam.store.setOverride(seam.state.sessionId, "all")
+		const toolCallId = "tc_p03_hint"
+		const runtime = buildRuntime(seam, [
+			toolCallStep(toolCallId, { command: `head -20 ${pkgPath}`, requires_approval: true }),
+			finishStep,
+		])
+		const result = await runtime.run("hinted command")
+		expect(result.status).toBe("completed")
+		expect(seam.decisions[0]?.kind).toBe("allow")
+		expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(0)
+		expect(seam.executor).toHaveBeenCalledTimes(1)
+		expect(seam.executorInvocations[0].toolCallId).toBe(toolCallId)
+	})
+
+	it("P04/C-DENY: hard DENY under ALL (malformed cancel_command input) => refusal, zero invocations, no pending, ordinary response inert", async () => {
+		const seam = buildSeam()
+		seam.store.setOverride(seam.state.sessionId, "all")
+		const toolCallId = "tc_p04_deny"
+		const runtime = buildRuntime(seam, [toolCallStep(toolCallId, {}, "cancel_command"), finishStep])
+		const result = await runtime.run("malformed cancel")
+		expect(result.status).toBe("completed")
+		expect(seam.decisions).toHaveLength(1)
+		expect(seam.decisions[0]).toMatchObject({ toolCallId, approved: false, kind: "deny" })
+		// no overridable approval UI was opened for a hard DENY
+		expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(0)
+		// a manual YES cannot override a hard DENY: nothing is pending and
+		// neither executor ran
+		expect(seam.coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(false)
+		expect(seam.cancelExecutor).toHaveBeenCalledTimes(0)
+		expect(seam.executor).toHaveBeenCalledTimes(0)
+	})
+
+	it("P05: NonAnswer leaves the pending open and zero invocations; a later matching YES still yields exactly one invocation", async () => {
+		const seam = buildSeam()
+		const toolCallId = "tc_p05_nonanswer"
+		const runtime = buildRuntime(seam, [
+			toolCallStep(toolCallId, { command: `head -20 ${pkgPath}`, requires_approval: false }),
+			finishStep,
+		])
+		const runPromise = runtime.run("non-answer then yes")
+		await vi.waitFor(() => expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(1))
+		expect(seam.executor).toHaveBeenCalledTimes(0)
+
+		// a non-answer response does NOT settle the pending interaction
+		expect(seam.coordinator.resolvePendingToolApproval("user typed something", "messageResponse")).toBe(false)
+		expect(seam.executor).toHaveBeenCalledTimes(0)
+
+		expect(seam.coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(true)
+		const result = await runPromise
+		expect(result.status).toBe("completed")
+		expect(seam.executor).toHaveBeenCalledTimes(1)
+		expect(seam.executorInvocations[0].toolCallId).toBe(toolCallId)
+	})
+
+	it("P05/P09: after a settled rejection, a later YES for the settled interaction is inert and adds no invocation", async () => {
+		const seam = buildSeam()
+		const toolCallId = "tc_p05_settled"
+		const runtime = buildRuntime(seam, [
+			toolCallStep(toolCallId, { command: `head -20 ${pkgPath}`, requires_approval: false }),
+			finishStep,
+		])
+		const runPromise = runtime.run("settled rejection then late YES")
+		await vi.waitFor(() => expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(1))
+		expect(seam.coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+		const result = await runPromise
+		expect(result.status).toBe("completed")
+		expect(seam.executor).toHaveBeenCalledTimes(0)
+
+		// duplicate / late responses on the settled interaction are inert
+		expect(seam.coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(false)
+		expect(seam.coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(false)
+		expect(seam.executor).toHaveBeenCalledTimes(0)
+		expect(seam.executorInvocations).toHaveLength(0)
+	})
+
+	it("P08: stale task binding (override bound to another task) => no carried grant; ASK, pending, zero invocations", async () => {
+		const seam = buildSeam({ sessionId: "task-new" })
+		seam.store.setOverride("task-old", "all")
+		const toolCallId = "tc_p08_stale"
+		const runtime = buildRuntime(seam, [
+			toolCallStep(toolCallId, { command: `head -20 ${pkgPath}`, requires_approval: false }),
+			finishStep,
+		])
+		const runPromise = runtime.run("stale override")
+		await vi.waitFor(() => expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(1))
+		expect(seam.decisions[0]?.kind).toBe("ask")
+		expect(seam.executor).toHaveBeenCalledTimes(0)
+		expect(seam.coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+		const result = await runPromise
+		expect(result.status).toBe("completed")
+		expect(seam.executor).toHaveBeenCalledTimes(0)
+	})
+
+	it("P10: two distinct same-text occurrences each invoke the executor exactly once (no textual dedup)", async () => {
+		const seam = buildSeam()
+		seam.store.setOverride(seam.state.sessionId, "all")
+		const command = `head -20 ${pkgPath}`
+		const runtime = buildRuntime(seam, [
+			toolCallStep("tc_p10_a", { command, requires_approval: false }),
+			toolCallStep("tc_p10_b", { command, requires_approval: false }),
+			finishStep,
+		])
+		const result = await runtime.run("same text twice")
+		expect(result.status).toBe("completed")
+		expect(seam.executor).toHaveBeenCalledTimes(2)
+		expect(seam.executorInvocations.map((i) => i.toolCallId)).toEqual(["tc_p10_a", "tc_p10_b"])
+		expect(seam.decisions).toHaveLength(2)
+		expect(seam.decisions.every((d) => d.kind === "allow")).toBe(true)
+	})
+
+	it("P14/C-PATH-OUTSIDE: outside-workspace operand under ALL stays fail-closed (ASK) with zero invocations after NO", async () => {
+		const outsideDir = mkdtempSync(join(workspaceRoot, "../../aa01c3c1-outside-"))
+		const outsideFile = join(outsideDir, "secret.txt")
+		writeFileSync(outsideFile, "outside\n", "utf8")
+		try {
+			const seam = buildSeam()
+			seam.store.setOverride(seam.state.sessionId, "all")
+			const toolCallId = "tc_p14_outside"
+			const runtime = buildRuntime(seam, [
+				toolCallStep(toolCallId, { command: `cat ${outsideFile}`, requires_approval: false }),
+				finishStep,
+			])
+			const runPromise = runtime.run("outside operand")
+			await vi.waitFor(() => expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(1))
+			expect(seam.decisions[0]?.kind).toBe("ask")
+			expect(seam.executor).toHaveBeenCalledTimes(0)
+			expect(seam.coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+			const result = await runPromise
+			expect(result.status).toBe("completed")
+			expect(seam.executor).toHaveBeenCalledTimes(0)
+		} finally {
+			rmSync(outsideDir, { recursive: true, force: true })
+		}
+	})
+
+	it("P16: a fresh subsequent occurrence after a rejection gets a NEW pending and one invocation on YES (no stale reply)", async () => {
+		const seam = buildSeam()
+		// occurrence 1: manual, rejected
+		const first = buildRuntime(seam, [
+			toolCallStep("tc_p16_first", { command: `head -20 ${pkgPath}`, requires_approval: false }),
+			finishStep,
+		])
+		const firstRun = first.run("first occurrence")
+		await vi.waitFor(() => expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(1))
+		expect(seam.coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+		expect((await firstRun).status).toBe("completed")
+		expect(seam.executor).toHaveBeenCalledTimes(0)
+
+		// occurrence 2: fresh identity, fresh pending
+		const second = buildRuntime(seam, [
+			toolCallStep("tc_p16_second", { command: `head -20 ${pkgPath}`, requires_approval: false }),
+			finishStep,
+		])
+		const secondRun = second.run("second occurrence")
+		await vi.waitFor(() => expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(2))
+		expect(seam.executor).toHaveBeenCalledTimes(0)
+		expect(seam.coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(true)
+		expect((await secondRun).status).toBe("completed")
+		expect(seam.executor).toHaveBeenCalledTimes(1)
+		expect(seam.executorInvocations[0].toolCallId).toBe("tc_p16_second")
 	})
 })
