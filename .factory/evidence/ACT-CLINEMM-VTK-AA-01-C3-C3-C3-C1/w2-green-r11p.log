@@ -1,0 +1,20 @@
+(node:61787) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:61803) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3-c1.r11p-parser-boundary.host.test.ts > C3-C3-C3-C1 W2 — R11-P parser-helper-boundary authority revalidation > R11-P1 parser await revoke wins: revocation through the real host ingress while paused in the parser-helper await reverts to the base manual authority (zero auto admission, lawful ASK owned by A)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3-c1.r11p-parser-boundary.host.test.ts (8 tests) 66ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  21:31:59
+   Duration  4.16s (transform 2.70s, setup 1.81s, import 2.25s, tests 66ms, environment 0ms)
+

@@ -1,0 +1,56 @@
+(node:82762) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:82781) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ❯ src/sdk/sdk-interaction-coordinator.session-autonomy.test.ts (23 tests | 1 failed | 22 skipped) 20006ms
+       ↓ Read disabled => approval UI opened
+       ↓ Read disabled + override all => auto-approved without approval UI
+       × Edit disabled + override all => auto-approved without approval UI 20004ms
+       ↓ Web disabled + override all => auto-approved without approval UI
+       ↓ ordinary unsafe-but-not-hard-denied command + override all => ALLOW
+       ↓ safe-only persisted + override all => ALLOW (override wins over safe-only mode)
+       ↓ override all + host_hard_deny rule => DENY (no approval UI)
+       ↓ override all + execution_plan_invalid => DENY (real mode:all + allow rules)
+       ↓ simulated clearTask destroys the override (next override=query returns none)
+       ↓ task B begins with a different session id: override bound to task A does NOT leak
+       ↓ override all + requires_approval=true => ALLOW (not ASK)
+       ↓ getOverride is PURE: it does NOT consume the arm across reads
+       ↓ consumePendingOverride binds the arm to a session id and clears it
+       ↓ consumePendingOverride is a no-op when no arm is set
+       ↓ clearActiveOverride destroys the bound override only (arm survives)
+       ↓ clearPendingArm destroys the arm only (bind survives)
+       ↓ clearSessionAutoApproval destroys both (full reset)
+       ↓ setOverride(undefined, 'none') clears both arm and bind (UI toggle off)
+       ↓ base explicitDenyRules survive session override=all in the composed auth
+     ↓ figma-desktop/get_metadata + session ALL + persisted MCP=false => ALLOW, no approval UI
+     ↓ figma-desktop/get_metadata + override=none + persisted MCP=false => ASK (regression baseline)
+     ↓ pre-arm ALL → new session consumes ALL → Figma MCP ALLOW on first call
+     ↓ task ends ⇒ persisted MCP behavior restored ⇒ Figma MCP back to ASK
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/sdk-interaction-coordinator.session-autonomy.test.ts > ACT-CLINEMM-SESSION-AUTONOMY01-CORRECTION01: SdkInteractionCoordinator integration > non-command tools: override=all => auto-approved even when persisted category disabled > Edit disabled + override all => auto-approved without approval UI
+Error: Test timed out in 20000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ <anonymous> src/sdk/sdk-interaction-coordinator.session-autonomy.test.ts:137:31
+    136|    const promise = coordinator.handleRequestToolApproval({
+    137|     agentId: "agent",
+    138|     conversationId: "c",
+       |         ^
+    139|     iteration: 1,
+    140|     toolCallId: "tc-2",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 22 skipped (23)
+   Start at  21:36:15
+   Duration  22.56s (transform 1.66s, setup 1.85s, import 651ms, tests 20.01s, environment 0ms)
+

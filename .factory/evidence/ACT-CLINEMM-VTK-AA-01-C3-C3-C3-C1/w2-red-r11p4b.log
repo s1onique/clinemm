@@ -1,0 +1,50 @@
+(node:60055) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:60070) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3-c1.r11p-parser-boundary.host.test.ts > C3-C3-C3-C1 W2 — R11-P parser-helper-boundary authority revalidation > R11-P1 parser await revoke wins: revocation through the real host ingress while paused in the parser-helper await reverts to the base manual authority (zero auto admission, lawful ASK owned by A)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3-c1.r11p-parser-boundary.host.test.ts (8 tests | 1 failed) 72ms
+     ✓ R11-P1 parser await revoke wins: revocation through the real host ingress while paused in the parser-helper await reverts to the base manual authority (zero auto admission, lawful ASK owned by A) 28ms
+     ✓ R11-P1b original-input discrimination: under a safe-only base, revocation at the parser await decides with the ORIGINAL unstripped input (requires_approval=true escalates base allow to a manual ASK) 6ms
+     ✓ R11-P2 unchanged authority positive: paused parser await with NO invalidation retains valid scoped ALL eligibility and invokes once with zero own pending; hard-deny and ordinary-manual controls conserved 7ms
+     ✓ R11-P3 owner/incarnation invalidation at the parser await: an active owner switch makes the old A publish/grant/dispatch nothing; a fresh B under the new owner admits once 6ms
+     ✓ R11-P3b real host cancel (epoch fence, same session) at the parser await: the cancelled occurrence must not grant/dispatch under the stale grant 5ms
+     ✓ R11-P4 revoke then re-enable (ABA) during the parser await: the decision is freshly made under the CURRENT live authority (no consumption of the revoked snapshot); terminal cancellation is distinct 6ms
+     × R11-P4b terminal cancellation during the parser await is distinct from ABA: the cancelled occurrence cannot be re-admitted by re-enabling ALL 8ms
+     ✓ R11-P5 decision-to-executor linearization: no macrotask suspension exists between the decision and the counted admission, so a real ingress scheduled after the decision cannot interleave before dispatch 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3-c1.r11p-parser-boundary.host.test.ts > C3-C3-C3-C1 W2 — R11-P parser-helper-boundary authority revalidation > R11-P4b terminal cancellation during the parser await is distinct from ABA: the cancelled occurrence cannot be re-admitted by re-enabling ALL
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3-c1.r11p-parser-boundary.host.test.ts:334:44
+    332|    await run
+    333|    // A was terminally invalidated: re-enabling authority cannot reviv…
+    334|    expect(admissionsFor(seam, toolCallId)).toBe(0)
+       |                                            ^
+    335|    expect(seam.pendingApprovalOwner()).toBeUndefined()
+    336|    // a fresh lawful occurrence B may still admit once under the live …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  21:31:37
+   Duration  4.18s (transform 2.71s, setup 1.82s, import 2.24s, tests 72ms, environment 0ms)
+

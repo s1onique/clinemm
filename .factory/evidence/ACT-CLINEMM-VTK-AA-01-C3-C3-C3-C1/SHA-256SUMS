@@ -1,0 +1,15 @@
+c0db3e6db312313374470832d01fbb974557e199dd4f85d44e48ae0a97542a3f  ./01-admission-custody-and-linearization-map.md
+264cef98ef01eca039774d72e42d526d2858197881615fdd2127b9ec7947c4a6  ./02-w1-p09-re-admission-matrix.md
+5f10790f3e72b0a95b0c190bb6c9cb07edc1bb2e1b5122727a77bb22e68c4ddb  ./03-w2-r11p-parser-boundary-and-revocation-map.md
+2ac65a9daeec2436677eccfa667c802231f9dd5311ad43fedc13ee07f3cdb549  ./04-source-delta-red-green-and-emitter-projection-binding.md
+83e8aae0b6ad0952d035424b7e681931c760e4e9ef3138ffd076cf67518b40c2  ./05-frozen-subject-gates-and-terminal-report.md
+210f1470b0582de6970964172420bd9be8598a0517c3068c4898ff335df66593  ./gates-check-types.log
+32b9db48f0c3750cb0a5eb04040c894bdff5cf297bf5b1e957945efe3a4f713d  ./gates-hygiene.log
+1988a65119ced78fa5c740903851a82e13f883911a7b1f1cdcae935a3e5664a5  ./gates-lint.log
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./gates-tsc.log
+7cccd9ab4de62480e3924980179e9cb09ad650d81e68c988ff401d40f5622558  ./w1-p09-and-predecessor-c3.log
+9569d229398b664e351aaf160702529c50bf551f3f483e626d96c870d66a6504  ./w2-green-r11p.log
+ae5da9a477b758f29df31c090d3b0772818d6cefd04f4b48aac0851a1abe926a  ./w2-red-r11p4b.log
+1c589a6f6c3efbeb9f59e0396c2c70591ab94b3a68cd4085de49dd808086026d  ./w3-paired-runner.log
+d03a215151b63afa637a80eb057f7db840a8817169fa79fa7ab4393c78663c21  ./w4-affected-tests.log
+fcbe29d786274612282cc7ca8625f5e1fe4edfc3eeacdbe59103a1ac9d6bdb40  ./w4-session-autonomy-isolated.log
