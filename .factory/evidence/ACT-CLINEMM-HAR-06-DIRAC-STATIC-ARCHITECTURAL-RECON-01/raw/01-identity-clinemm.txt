@@ -1,0 +1,20 @@
+ACT-CLINEMM-HAR-06 — ClineMM subject identity (read-only)
+captured_utc: 2026-12-19
+
+branch: main
+head: 4f9db865f972784e08eb85e2be8f572b8f773e58
+tree: 3d4df5dd4a29d8500b4dae28fcbc5aae2c21e164
+origin:
+origin	git@github.com:s1onique/clinemm.git (fetch)
+origin	git@github.com:s1onique/clinemm.git (push)
+
+tracked_status:
+?? .factory/evidence/ACT-CLINEMM-HAR-06-DIRAC-STATIC-ARCHITECTURAL-RECON-01/
+(empty above = clean)
+
+stash_list:
+2419b000f533af247bce3457bbfa29118e96eb35 stash@{0}
+
+in_progress_git_operations: none
+
+license:                                  Apache License                            Version 2.0, January 2004

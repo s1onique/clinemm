@@ -1,0 +1,36 @@
+PASS json parse subjects.json
+PASS json parse source-index.json
+PASS json parse mechanism-matrix.json
+PASS json parse qualification.json
+PASS matrix 12 rows (got 12)
+PASS matrix ids H01..H12
+PASS every matrix row has required schema fields
+PASS disposition vocabulary valid
+PASS evidence_class vocabulary valid
+PASS ref ids unique
+PASS falsification F01..F10 (got ['F01', 'F02', 'F03', 'F04', 'F05', 'F06', 'F07', 'F08', 'F09', 'F10'])
+PASS F01 NOT_EXECUTED marker
+PASS F02 NOT_EXECUTED marker
+PASS F03 NOT_EXECUTED marker
+PASS F04 NOT_EXECUTED marker
+PASS F05 NOT_EXECUTED marker
+PASS F06 NOT_EXECUTED marker
+PASS F07 NOT_EXECUTED marker
+PASS F08 NOT_EXECUTED marker
+PASS F09 NOT_EXECUTED marker
+PASS F10 NOT_EXECUTED marker
+PASS crosswalk C1..C12 (got ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'C11', 'C12'])
+PASS <=5 adoption candidates (got 5)
+PASS <=3 first-wave slices (got 3)
+PASS scope flags NOT_EXECUTED present
+PASS scope flags NO delta/mutation/push
+PASS all used refs defined (undefined: [])
+PASS all 76 refs: blob matches pinned commit and line range within bounds []
+PASS mechanism-matrix.md reflects every json row/disposition
+OVERALL PASS
+
+# HAR-06 host-gate telemetry (ClineMM host checks; not Dirac execution, not an AST/edit test suite)
+HOST_GATE repository-hygiene: command=`bun factory/scripts/check-repository-hygiene.ts`; observed `repository-root hygiene gate PASS: 19987 tracked paths, 0 ephemeral root fixtures`; EXIT=0.
+HOST_GATE extension-typecheck: command=`bunx tsc --noEmit -p tsconfig.json` (cwd apps/vscode); observed empty diagnostics (0 lines); EXIT=0.
+These are ClineMM host checks; they are not runtime execution of Dirac, not falsifier execution and not live qualification. Agent output is not the host verification oracle for the tracked `repository-hygiene` / `extension-typecheck` obligations.
+INCUMBENT_HOOK: core.hooksPath=.husky/_; `.husky/_/pre-commit` is executable and sources `.husky/_/h`, which executes `.husky/pre-commit` via `sh -e` (gitleaks pre-commit scan + apps/vscode lint-staged). Actual hook disposition is reported in the terminal completion report.

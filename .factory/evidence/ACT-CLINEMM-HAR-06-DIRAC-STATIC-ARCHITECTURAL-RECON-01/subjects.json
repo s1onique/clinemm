@@ -1,0 +1,136 @@
+{
+ "act_id": "ACT-CLINEMM-HAR-06-DIRAC-STATIC-ARCHITECTURAL-RECON-01",
+ "campaign": "HAR - Harness Architecture Reconnaissance",
+ "frozen_at_utc": "2026-12-19T00:00:00Z",
+ "mode": "STATIC_ONLY / UPSTREAM_READ_ONLY / CLINEMM_EVIDENCE_ONLY",
+ "implementation_authority": "NONE",
+ "executor": "codium-clinemm4",
+ "admission_result": "ADMITTED",
+ "subjects": {
+  "clinemm": {
+   "role": "target-and-comparative-subject",
+   "absolute_path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+   "git_root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+   "remote_origin": "git@github.com:s1onique/clinemm.git",
+   "origin_identity": "s1onique/clinemm configured mirror",
+   "branch": "refs/heads/main",
+   "head_state": "attached",
+   "head_commit": "4f9db865f972784e08eb85e2be8f572b8f773e58",
+   "head_tree": "3d4df5dd4a29d8500b4dae28fcbc5aae2c21e164",
+   "tracked_worktree_status": "clean at entry (only the new HAR-06 evidence root is untracked)",
+   "in_progress_git_operations": "none",
+   "protected_stash_refs": [
+    {
+     "ref": "stash@{0}",
+     "oid": "2419b000f533af247bce3457bbfa29118e96eb35",
+     "inspected": false,
+     "disposition": "preserved by identity only; not inspected, not applied, not dropped"
+    }
+   ],
+   "upstream_license": {
+    "spdx": "Apache-2.0",
+    "path": "LICENSE"
+   }
+  },
+  "dirac": {
+   "role": "comparative-subject",
+   "absolute_path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/dirac",
+   "git_root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/dirac",
+   "remote_origin": "https://github.com/dirac-run/dirac.git",
+   "origin_identity": "dirac-run/dirac expected upstream",
+   "branch": "refs/heads/master",
+   "head_state": "attached",
+   "head_commit": "a839ead0c404609fcac28a764bdcb1e078099ddd",
+   "head_tree": "730b2b32fd940303799fd84dfd0177db82c67226",
+   "head_commit_meta": "2026-12-12 11:47:05 +0000 | chore: bump version to v0.6.7",
+   "orientation_match": "local HEAD equals the public orientation anchor and source version 0.6.7; all findings re-derived from pinned local Git objects",
+   "tracked_worktree_status": "clean at entry",
+   "in_progress_git_operations": "none",
+   "protected_stash_refs": [],
+   "read_only_guarantee": "all source claims from git show/rev-parse of pinned objects; no checkout, fetch, build, install, execution or mutation; GIT_OPTIONAL_LOCKS=0 for read queries",
+   "version_hints": {
+    "package_name": "dirac",
+    "package_version": "0.6.7",
+    "package_manager_manifest": "package.json + package-lock.json",
+    "checked_in_braket_dependency": "braket-cli 0.1.0 (package.json L594)"
+   },
+   "upstream_license": {
+    "spdx": "Apache-2.0",
+    "path": "LICENSE",
+    "header": "Apache License, Version 2.0, January 2004",
+    "reuse_note": "Apache-2.0 with Cline lineage documented in the README harness comparison; no substantial implementation copied, no dependency imported; only independent design ideas extracted; anchor dictionary, prompts, fixtures and UI not copied"
+   }
+  }
+ },
+ "lineage_status": {
+  "status": "DOCUMENTED_LINEAGE / SEMANTIC_COMPARISON_ONLY",
+  "basis": "Dirac package.json/README identify a Cline-derived VS Code extension; common Git ancestry is NOT established because the two repositories are separate object stores and no object import or clone was performed"
+ },
+ "parent_custody": {
+  "har01": {
+   "evidence_subtree_delivery": "b21ca6ed1590c018f7112fa9cd8d12612e1bd5ea",
+   "evidence_subtree_entry_head": "b21ca6ed1590c018f7112fa9cd8d12612e1bd5ea",
+   "manifest": "shasum -c: 15 OK, 0 failing",
+   "delivery_commit_present": true,
+   "delivery_commit_ancestor_of_entry": true,
+   "delivery_tree_matches_reported": true
+  },
+  "har02": {
+   "evidence_subtree_delivery": "cc73524d0787bdcdd7f7cb420235c9629e613a63",
+   "evidence_subtree_entry_head": "cc73524d0787bdcdd7f7cb420235c9629e613a63",
+   "manifest": "shasum -c: 14 OK, 0 failing",
+   "delivery_commit_present": true,
+   "delivery_commit_ancestor_of_entry": false,
+   "delivery_tree_matches_reported": true
+  },
+  "har03": {
+   "evidence_subtree_delivery": "6ccded6f78339117831c85c87e3087cc5a2151d9",
+   "evidence_subtree_entry_head": "6ccded6f78339117831c85c87e3087cc5a2151d9",
+   "manifest": "shasum -c: 14 OK, 0 failing",
+   "delivery_commit_present": true,
+   "delivery_commit_ancestor_of_entry": false,
+   "delivery_tree_matches_reported": true
+  },
+  "har04": {
+   "evidence_subtree_delivery": "38cf496f3bdbb698b81e596926d98bec00747d6e",
+   "evidence_subtree_entry_head": "38cf496f3bdbb698b81e596926d98bec00747d6e",
+   "manifest": "shasum -c: 13 OK, 0 failing",
+   "delivery_commit_present": true,
+   "delivery_commit_ancestor_of_entry": false,
+   "delivery_tree_matches_reported": true
+  },
+  "har05": {
+   "evidence_subtree_delivery": "fcaa78d7c1489cd5f6de6589338b52959729818d",
+   "evidence_subtree_entry_head": "fcaa78d7c1489cd5f6de6589338b52959729818d",
+   "manifest": "shasum -c: 14 OK, 0 failing",
+   "delivery_commit_present": true,
+   "delivery_commit_ancestor_of_entry": true,
+   "delivery_tree_matches_reported": true
+  },
+  "disposition_note": "Prior dispositions conserved unchanged; not reopened. All five delivery commits and reported trees are present locally; dossier subtrees at ENTRY_HEAD are byte-identical to delivery subtrees; ancestry and byte equivalence recorded separately."
+ },
+ "parallel_authority_not_reopened": [
+  "HAA-01/C1 (tool-call authority production-seam witness)",
+  "HAA-02 (durable admission/recovery, independent track)",
+  "VTK-AA (structured command/host policy and occurrence-bound approval authority)",
+  "ALS (code-intelligence provider and economics campaign)",
+  "EAC/TOCA (terminal observation/settlement authority)",
+  "BWA (background work authority)",
+  "Factory/verification tracks"
+ ],
+ "evidence_classes": {
+  "REAL_SOURCE": "exact pinned source text",
+  "STRUCTURAL": "source-supported composition/caller path",
+  "DOCUMENTED": "pinned source docs/comments",
+  "INFERRED": "reasoned but not directly pinned",
+  "NOT_ESTABLISHED": "bounded absence or scope excluded"
+ },
+ "flags": {
+  "RUNTIME_EXECUTION": "NOT_EXECUTED",
+  "FORMAL_VERIFICATION_EXECUTION": "NOT_EXECUTED",
+  "LIVE_QUALIFICATION": "NOT_EXECUTED",
+  "PRODUCTION_DELTA": "NONE",
+  "DIRAC_MUTATION": "NONE",
+  "PUSH": "NOT_PERFORMED"
+ }
+}

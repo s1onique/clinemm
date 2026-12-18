@@ -1,0 +1,46 @@
+ACT-CLINEMM-HAR-06 — parent HAR custody (read-only)
+captured_utc: 2026-12-19
+
+== .factory/evidence/ACT-CLINEMM-HAR-01-DSH-STATIC-ARCHITECTURAL-RECON-01
+manifest_lines: 15
+     15 OK
+subtree_at_HEAD: b21ca6ed1590c018f7112fa9cd8d12612e1bd5ea
+== .factory/evidence/ACT-CLINEMM-HAR-02-SAKANA-STATIC-ARCHITECTURAL-RECON-01
+manifest_lines: 14
+     14 OK
+subtree_at_HEAD: cc73524d0787bdcdd7f7cb420235c9629e613a63
+== .factory/evidence/ACT-CLINEMM-HAR-03-OPENCODE-STATIC-ARCHITECTURAL-RECON-01
+manifest_lines: 14
+     14 OK
+subtree_at_HEAD: 6ccded6f78339117831c85c87e3087cc5a2151d9
+== .factory/evidence/ACT-CLINEMM-HAR-04-PI-OHMYPI-STATIC-ARCHITECTURAL-RECON-01
+manifest_lines: 13
+     13 OK
+subtree_at_HEAD: 38cf496f3bdbb698b81e596926d98bec00747d6e
+== .factory/evidence/ACT-CLINEMM-HAR-05-SWAMP-STATIC-ARCHITECTURAL-RECON-01
+manifest_lines: 14
+     14 OK
+subtree_at_HEAD: fcaa78d7c1489cd5f6de6589338b52959729818d
+
+delivery_commit_tree_match (reported tree vs actual commit tree):
+ har01 1e858c3f9c3fd7c638049c331bfbe1866ceadc46 -> 622c6fb1a4a01fe660c4efe0c0f2b2efc2704be4 (reported 622c6fb1a4a01fe660c4efe0c0f2b2efc2704be4)
+ har02 4d09e045cadab31c4b10c9d2a52e3cac3dad0670 -> f9607cff5bf7951d97935f5c5af90074e42af447 (reported f9607cff5bf7951d97935f5c5af90074e42af447)
+ har03 c022041276fa4d6225309c384645fc9adc9810f4 -> 0ad27941710553200fdc2a30e02c358cddd9177a (reported 0ad27941710553200fdc2a30e02c358cddd9177a)
+ har04 24786a53af50d3eef21f2eb2e1d5135e2a3a8a1a -> 153698ebd54157d476e4c01612b41134232d7f1c (reported 153698ebd54157d476e4c01612b41134232d7f1c)
+ har05 4f9db865f972784e08eb85e2be8f572b8f773e58 -> 3d4df5dd4a29d8500b4dae28fcbc5aae2c21e164 (reported 3d4df5dd4a29d8500b4dae28fcbc5aae2c21e164)
+
+evidence_subtree_delivery_vs_HEAD (byte-equivalence of dossier subtree):
+ har01 delivery=b21ca6ed1590c018f7112fa9cd8d12612e1bd5ea head=b21ca6ed1590c018f7112fa9cd8d12612e1bd5ea
+ har02 delivery=cc73524d0787bdcdd7f7cb420235c9629e613a63 head=cc73524d0787bdcdd7f7cb420235c9629e613a63
+ har03 delivery=6ccded6f78339117831c85c87e3087cc5a2151d9 head=6ccded6f78339117831c85c87e3087cc5a2151d9
+ har04 delivery=38cf496f3bdbb698b81e596926d98bec00747d6e head=38cf496f3bdbb698b81e596926d98bec00747d6e
+ har05 delivery=fcaa78d7c1489cd5f6de6589338b52959729818d head=fcaa78d7c1489cd5f6de6589338b52959729818d
+
+ancestry_of_reported_delivery_head_commits_vs_ENTRY_HEAD:
+ har01 1e858c3f9c3fd7c638049c331bfbe1866ceadc46 ANCESTOR
+ har02 4d09e045cadab31c4b10c9d2a52e3cac3dad0670 NOT_ANCESTOR
+ har03 c022041276fa4d6225309c384645fc9adc9810f4 NOT_ANCESTOR
+ har04 24786a53af50d3eef21f2eb2e1d5135e2a3a8a1a NOT_ANCESTOR
+ har05 4f9db865f972784e08eb85e2be8f572b8f773e58 ANCESTOR
+
+note: reported delivery trees match actual commit trees for all five; dossier subtrees at HEAD are byte-identical to delivery subtrees; ancestry is separate from byte equivalence.

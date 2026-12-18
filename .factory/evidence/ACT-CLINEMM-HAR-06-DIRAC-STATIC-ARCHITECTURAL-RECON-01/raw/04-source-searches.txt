@@ -1,0 +1,45 @@
+ACT-CLINEMM-HAR-06 — bounded source-pinned blob verification (Dirac, read-only)
+subject: HEAD a839ead0c404609fcac28a764bdcb1e078099ddd tree 730b2b32fd940303799fd84dfd0177db82c67226
+
+src/utils/AnchorStateManager.ts 16bfb7ea289f8a09354d6bbd57062ca3d5b767b4 343
+src/shared/utils/line-hashing.ts 75d6ea9bb03ae6549141304af31e7e3a16ade548 88
+src/utils/line-hashing.ts 770452f3ed1d9e31d87d412483e4013fb92e4576 57
+src/shared/anchor-limits.ts 3af33e0936018e42c9ad6c6c06053d0bf91d86a5 10
+src/core/task/tools/context/DiracContext.ts a226a65edb39e7a3cec90ee633f7bfe3abf17be1 399
+src/core/task/tools/modules/read_file/ReadFileTool.ts 6103fbd7809dca62341d7dc714f4cc7ad8ed1037 480
+src/services/ripgrep/index.ts 8b41f8d4bab97dad753d96169d66e68cce11bb13 375
+src/core/task/tools/modules/search_files/index.ts 89af4ccd0bed945ee82eb9d050533191bd035eb1 453
+src/core/task/tools/modules/edit_file/EditFileTool.ts d5820d29d9fbf078a3bad24ad4908d469652f955 220
+src/core/task/tools/modules/edit_file/EditFileBatchPreparer.ts 1eba7e5cb301b36bfe9811104c65e0693fbd8ecd 150
+src/core/task/tools/modules/edit_file/EditFileValidator.ts f6c5643ffb872f4c900b5e0e7966c01cfc039218 59
+src/core/task/tools/modules/edit_file/utils/EditExecutor.ts 88da63e02e9d7a01eb1656284abbd67f86458c0c 196
+src/core/task/tools/modules/edit_file/EditFileApprovalFlow.ts b687a9609223fd9939d8617d4d4281ca7e889c3b 145
+src/core/task/tools/modules/edit_file/EditFileApplier.ts f26be812c42a0ef6dc502bdc273d7a71ad92cc85 167
+src/core/task/tools/modules/edit_file/types.ts cc3730d55a822bb098d2115fbef33b50b9a828bf 61
+src/core/task/tools/adapters/traits/EditorTraitBuilder.ts e3c188edf6ecc5a1b27af3a30a810527bd736a80 44
+src/hosts/vscode/VscodeDiffViewProvider.ts 9ae00da1e8a6c57b3f5874236c4bcf4007a1473c 167
+src/hosts/vscode/DocumentOperationManager.ts efcccf2a1747a143255d4ac028ded9f05c55be32 181
+src/integrations/editor/FileEditProvider.ts 72d5e94116a87dc65c47b48d7af808d8412aadda 202
+src/core/task/tools/modules/edit_ast/EditAstTool.ts 4a81efa32d69f7e69803fcded54f7d70786ab830 335
+src/core/task/tools/modules/edit_ast/AstEditApplier.ts 78dbd1bf3bef6a77c4362d536c7a19b6729d6d77 141
+src/core/task/tools/modules/edit_ast/EditAstValidator.ts 0c9a4a9920229fa3ef9b47595cfc920c010f868f 83
+src/core/task/tools/modules/edit_ast/AstEditApproval.ts 48696cb975e249708e19fd1a4cc846b31e7d85f7 253
+src/core/task/tools/modules/inspect_ast/InspectAstFormatter.ts 9770878fcdab1b0cf918aac8f025d6a9497dbc0f 204
+src/core/task/tools/modules/inspect_ast/InspectAstTool.ts 8be64d4164c3066e99430ca5ccf0ddbb51509fed 454
+src/services/source-ast/SourceAstService.ts d4a8a182b9598f8698ba0d417d13cea2f257fe01 236
+src/services/source-ast/SourceMutationPlanner.ts 89614df5431a7a48987a174f0f7120fc0110006d 333
+src/services/source-ast/SourceDefinitionCatalog.ts 580615e80ce95e941979c8454c26ce3430d00a57 366
+src/services/source-ast/SourceOccurrenceResolver.ts 0ec8322a49d9b03d2d0c37d4f12a5cc1cfff0bad 453
+src/core/task/tools/utils/CommandSafetyChecker.ts 961981ff9182422030ac62bd73b070c08360b168 71
+src/core/task/tools/autoApprove.ts 1e1993bba01d35ec49dde92c19d45597e88f9f20 305
+src/core/task/tools/adapters/traits/UiTraitBuilder.ts c19d8c4d4ab4a25e1dc1b8b338ae575fcdbee28a 339
+src/core/task/ToolExecutor.ts 1350a7db56e9fdf3e59e0938f77bcdabf8c6b876 710
+src/core/task/index.ts f2531566ef81421e5aff504bf41e3e0cce108139 3400
+src/core/task/runtime/TaskRequestRuntime.ts 78e312d681ff239b0315fd24f020acb3bb73db30 177
+src/core/permissions/UtilityPermissionDecisionService.ts 94556937af453c27208ab6b564f04defe9dad940 171
+src/shared/taskletId.ts 8c675a2a23d3cb33791d470d239c83a62cb13cb9 39
+src/core/task/tools/modules/execute_command/ExecuteCommandTool.ts 5a50dc70c14916c8691e05884563858b7ded84fa 437
+package.json 3bc8f44e4d91a216843c06618da87d912ee4ab03 690
+scripts/braket-assets.mjs f66cff7af38943e06ef7ff6d0145b154ef6138e0 37
+README.md 6aea7043daa490eb9ae9a609efc2dd8eb493b843 319
+evals/README.md 14771ac8a37163a1dfd73c73516a86847507d91d 46

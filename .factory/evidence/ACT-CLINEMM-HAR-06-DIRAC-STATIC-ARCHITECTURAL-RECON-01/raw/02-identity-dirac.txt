@@ -1,0 +1,26 @@
+ACT-CLINEMM-HAR-06 — Dirac subject identity (read-only)
+captured_utc: 2026-12-19
+
+branch: master
+head: a839ead0c404609fcac28a764bdcb1e078099ddd
+tree: 730b2b32fd940303799fd84dfd0177db82c67226
+head_commit_meta: 2026-12-12 11:47:05 +0000 | chore: bump version to v0.6.7
+origin:
+origin	https://github.com/dirac-run/dirac.git (fetch)
+origin	https://github.com/dirac-run/dirac.git (push)
+
+tracked_status:
+(empty above = clean)
+
+stash_list:
+(empty = none)
+
+in_progress_git_operations: none
+
+package_name: dirac
+package_version: 0.6.7
+package_license: Apache-2.0
+license_file_head:                                  Apache License                            Version 2.0, January 2004
+
+braket_dependency_line:
+        "braket-cli": "0.1.0",

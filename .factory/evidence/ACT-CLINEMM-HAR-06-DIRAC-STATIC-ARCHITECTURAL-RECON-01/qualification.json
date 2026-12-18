@@ -1,0 +1,67 @@
+{
+ "act_id": "ACT-CLINEMM-HAR-06-DIRAC-STATIC-ARCHITECTURAL-RECON-01",
+ "campaign": "HAR — Harness Architectural Reconnaissance",
+ "date": "2026-12-19",
+ "executor": "codium-clinemm4",
+ "disposition": "D2",
+ "disposition_token": "DIRAC_STATIC_ARCHITECTURAL_CORRESPONDENCE_PARTIAL",
+ "disposition_reason": "Decision-useful selected scope mapped and key discriminators resolved with pinned evidence; partial because braket-cli classifier internals, native sandbox enforcement, anchor-persistence durability ordering vs file saves, and the current ClineMM edit-tool production seam were not established (bounded).",
+ "scope": {
+  "mode": "STATIC_ONLY / UPSTREAM_READ_ONLY / CLINEMM_EVIDENCE_ONLY",
+  "implementation_authority": "NONE",
+  "runtime_execution": "NOT_EXECUTED",
+  "formal_verification_execution": "NOT_EXECUTED",
+  "live_qualification": "NOT_EXECUTED",
+  "production_delta": "NONE",
+  "dirac_mutation": "NONE",
+  "push": "NOT_PERFORMED",
+  "dependency_install": "NOT_PERFORMED",
+  "upstream_commands_or_parsers_run": "NOT_EXECUTED"
+ },
+ "subjects": {
+  "clinemm_entry_head": "4f9db865f972784e08eb85e2be8f572b8f773e58",
+  "clinemm_entry_tree": "3d4df5dd4a29d8500b4dae28fcbc5aae2c21e164",
+  "dirac_head": "a839ead0c404609fcac28a764bdcb1e078099ddd",
+  "dirac_tree": "730b2b32fd940303799fd84dfd0177db82c67226",
+  "dirac_version": "0.6.7",
+  "dirac_license": "Apache-2.0",
+  "braket_dependency_version": "0.1.0 (declared in package.json L594; implementation not inspected)",
+  "lineage_status": "DOCUMENTED_LINEAGE / SEMANTIC_COMPARISON_ONLY",
+  "lineage_note": "Separate Git object stores; no common ancestry established locally; Dirac license acknowledges Cline lineage."
+ },
+ "custody": {
+  "prior_evidence": "HAR-01..HAR-05 manifests verified; dossiers byte-identical at ENTRY_HEAD (recorded in raw/03-parent-custody.txt)",
+  "protected_stash_identity": ["2419b000f533af247bce3457bbfa29118e96eb35"],
+  "stash_count": 1,
+  "dirac_working_tree_clean": true,
+  "clinemm_unexpected_tracked_dirt": false
+ },
+ "completeness": {
+  "matrix_rows": "12/12",
+  "falsification_rows": "10/10",
+  "inherited_crosswalk_rows": "12/12",
+  "adoption_candidates": 5,
+  "new_candidates": 0,
+  "first_wave_slices": 3,
+  "source_refs_dirac": 63,
+  "source_refs_clinemm": 13,
+  "all_refs_blob_and_bounds_verified": true
+ },
+ "gates": {
+  "evidence_validation": "SEE raw/05-validation.txt",
+  "repository_hygiene": "SEE raw/05-validation.txt",
+  "extension_typecheck": "SEE raw/05-validation.txt",
+  "incumbent_commit_hooks": "SEE raw/05-validation.txt",
+  "final_commit": "NOT_EMBEDDED_IN_DOSSIER (see terminal report; dossier does not self-reference its own commit SHA)"
+ },
+ "decision_data": {
+  "dirac_selected_runtime": "Dirac VS Code extension: EditFileTool + DocumentOperationManager (VS Code host) / FileEditProvider (headless); edit_ast/AstEditApplier; inspect_ast + SourceAstService; CommandSafetyChecker(braket-cli) + autoApprove + UtilityPermissionDecisionService",
+  "anchor_identity_status": "32-bit FNV-1a per-line hash (non-crypto, internal) + opaque dictionary-allocated visible IDs + '§' delimiter; per-task/per-tasklet namespace; Myers-diff reconciliation; endpoint exact-content resolve; no seen-line provenance obligation",
+  "range_revision_status": "multi-line replace validates endpoints only; interior unbound (A2)",
+  "edit_file_write_precondition_status": "no source revision captured at prepare or enforced at writer (VS Code whole-document replace; headless sequential per-file)",
+  "edit_ast_write_precondition_status": "per-file readText(current) === originalContent check-then-write (non-atomic); partial application possible; diagnostics separate",
+  "batch_settlement_status": "not atomic; Promise.all rejection after earlier saves; effects inside rejecting call fall to generic 'Edit failed'; missing saveResult silently skipped then non-null asserted; duplicate files[] entries share a card key",
+  "braket_authority_status": "wrapper checked in, classifier internals absent; unknown/-1 -> manual + not Utility-eligible; manual_tool skips Utility; escalate fallback; native sandbox enforcement NOT_ESTABLISHED",
+  "benchmark_status": "AUTHOR_REPORTED_ONLY"
+ }
+}
