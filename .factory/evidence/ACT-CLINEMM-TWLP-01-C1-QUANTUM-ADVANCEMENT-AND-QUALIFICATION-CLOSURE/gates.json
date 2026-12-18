@@ -1,0 +1,62 @@
+{
+  "actId": "ACT-CLINEMM-TWLP-01-C1-QUANTUM-ADVANCEMENT-AND-QUALIFICATION-CLOSURE",
+  "entryHead": "0769d372e9f7da3edede4a7da9095ea4db7b382e",
+  "entryTree": "18443462a7f60671883bc10643b79aaed6eef6b5",
+  "subjectHead": "46187502efc5b8974ff4935a7068320a9f885bd4",
+  "subjectTree": "43a1964b48abe01d8f3075698b7d8b010b80d1a1",
+  "gates": [
+    {
+      "id": "C1-G01_R07_REAL_ADVANCEMENT",
+      "disposition": "PASS",
+      "subject": "46187502efc5b8974ff4935a7068320a9f885bd4",
+      "evidence": "progress-projection.applicability-withdrawal.twlp01.test.ts TWLP01-R07: real coordinator.recordRound('work','round-r07-1') -> roundsUsed 0->1, roundLimit 8, roundsRemaining 7, revision progressed, obligations/settlement conserved, child remains effectively outstanding, anomalies=[] (3/3 passed). Receipt: c1-q02-real-fixture-green.log; c1-host-twl-suites.log"
+    },
+    {
+      "id": "C1-G02_R07_NON_VACUITY",
+      "disposition": "PASS",
+      "subject": "46187502efc5b8974ff4935a7068320a9f885bd4",
+      "evidence": "Q02 mutant (recordRound omitted, advancement assertion retained) RED: 'expected { status: known, value: +0 } to deeply equal { status: known, value: 1 }' EXIT=1; restored same fixture GREEN 3/3. Receipts: c1-q02-mutant-red.log, c1-q02-mutant.test.ts.txt (mutant kept outside default suite), c1-q02-real-fixture-green.log"
+    },
+    {
+      "id": "C1-G03_RULE6_CARDINALITY",
+      "disposition": "PASS",
+      "subject": "46187502efc5b8974ff4935a7068320a9f885bd4",
+      "evidence": "Q03a-e green (malformed suite 15 tests). Q03c output-observable RED NOT reproducible: returned anomalies are deduped by incumbent new Set; old three-push ablation passes 15/15 (c1-q03c-old-threepush-ablation.log). W2 removes duplicate emission at source; GREEN exactly-once qualified."
+    },
+    {
+      "id": "C1-G04_HOST_TWL_SUITES",
+      "disposition": "PASS",
+      "subject": "46187502efc5b8974ff4935a7068320a9f885bd4",
+      "evidence": "Apps/vscode vitest: progress-projection.test.ts (10 incumbent), progress-projection.malformed.test.ts (15 = 8 incumbent + 7 new C1 Q03), progress-publication.test.ts (7 incumbent), progress-projection.applicability-withdrawal.twlp01.test.ts (3 = R01 + R07 + R06). 4 files, 35 tests passed EXIT=0. Receipt: c1-host-twl-suites.log"
+    },
+    {
+      "id": "C1-G05_WEBVIEW_TWL_SUITES",
+      "disposition": "PASS",
+      "subject": "46187502efc5b8974ff4935a7068320a9f885bd4",
+      "evidence": "apps/vscode/webview-ui vitest: TaskHeaderTwlProgress.test.tsx (26), .unavailable-measurement (5), .quantum-geometry (4), .classification-order (4), twl-progress-publication-boundary01.test.tsx (3). 5 files, 42 tests passed EXIT=0 (observed cardinality 42, matching parent scope). Receipt: c1-webview-suites.log"
+    },
+    {
+      "id": "C1-G06_REPOSITORY_HYGIENE",
+      "disposition": "PASS",
+      "subject": "46187502efc5b8974ff4935a7068320a9f885bd4",
+      "evidence": "bun run verify:repository-hygiene -> repository-root hygiene gate PASS: 19070 tracked paths, 0 ephemeral root fixtures EXIT=0. Receipt: c1-repository-hygiene.log"
+    },
+    {
+      "id": "C1-G07_EXTENSION_TYPECHECK",
+      "disposition": "PASS",
+      "subject": "46187502efc5b8974ff4935a7068320a9f885bd4",
+      "evidence": "cd apps/vscode && ./node_modules/.bin/tsc --noEmit --project tsconfig.json -> EXIT=0. Receipt: c1-extension-typecheck.log"
+    },
+    {
+      "id": "C1-G08_BIOME_LINT_CHANGED",
+      "disposition": "PASS",
+      "subject": "46187502efc5b8974ff4935a7068320a9f885bd4",
+      "evidence": "bunx biome check --config-path ./biome.jsonc --diagnostic-level=error on the 3 changed files -> Checked 3 files, No fixes applied, EXIT=0. Receipt: c1-biome-lint.log"
+    },
+    {
+      "id": "C1-G09_OPERATOR_LIVE_QUALIFICATION",
+      "disposition": "NOT_EXECUTED",
+      "evidence": "Operator-owned: VSIX packaging/installation and live VS Code GUI dogfood; not performed by agent."
+    }
+  ]
+}

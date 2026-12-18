@@ -1,0 +1,105 @@
+(node:33145) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Building webview for vscode
+
+ RUN  v3.2.7 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui
+
+(node:33308) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33321) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33319) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33307) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33306) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33311) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33323) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33324) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33327) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33309) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33320) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33322) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33326) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33325) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33328) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/components/chat/task-header/TaskHeaderTwlProgress.quantum-geometry.test.tsx (4 tests) 105ms
+ ✓ src/components/chat/task-header/TaskHeaderTwlProgress.classification-order.test.tsx (4 tests) 158ms
+ ✓ src/components/chat/task-header/TaskHeaderTwlProgress.unavailable-measurement.test.tsx (5 tests) 208ms
+ ✓ src/components/chat/task-header/TaskHeaderTwlProgress.test.tsx (26 tests) 517ms
+(node:33759) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33784) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33785) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33808) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | src/components/chat/chat-view/__tests__/twl-progress-publication-boundary01.test.tsx > ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 (W3) / webview state application > WEB-01: a RELEVANT COMMITTED REVISION reaches the displayed header
+[DEBUG] ended "got subscribed state"
+[DEBUG] Webview initialization completed via gRPC
+
+stderr | src/components/chat/chat-view/__tests__/twl-progress-publication-boundary01.test.tsx > ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 (W3) / webview state application > WEB-01: a RELEVANT COMMITTED REVISION reaches the displayed header
+Failed to fetch available terminal profiles: TypeError: Cannot read properties of undefined (reading 'profiles')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1147:43
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+Failed to refresh OpenRouter models: TypeError: Cannot read properties of undefined (reading 'models')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1307:48
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+Failed to refresh Vercel AI Gateway models: TypeError: Cannot read properties of undefined (reading 'models')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1351:48
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+stdout | src/components/chat/chat-view/__tests__/twl-progress-publication-boundary01.test.tsx > ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 (W3) / webview state application > WEB-02: SWITCHING TO A NON-TWL TASK removes the previous progress
+[DEBUG] ended "got subscribed state"
+[DEBUG] Webview initialization completed via gRPC
+
+stderr | src/components/chat/chat-view/__tests__/twl-progress-publication-boundary01.test.tsx > ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 (W3) / webview state application > WEB-02: SWITCHING TO A NON-TWL TASK removes the previous progress
+Failed to fetch available terminal profiles: TypeError: Cannot read properties of undefined (reading 'profiles')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1147:43
+Failed to refresh OpenRouter models: TypeError: Cannot read properties of undefined (reading 'models')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1307:48
+Failed to refresh Vercel AI Gateway models: TypeError: Cannot read properties of undefined (reading 'models')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1351:48
+
+stdout | src/components/chat/chat-view/__tests__/twl-progress-publication-boundary01.test.tsx > ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 (W3) / webview state application > WEB-02: SWITCHING TO A NON-TWL TASK removes the previous progress
+[DEBUG] ended "got subscribed state"
+
+stdout | src/components/chat/chat-view/__tests__/twl-progress-publication-boundary01.test.tsx > ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 (W3) / webview state application > WEB-03: ABSENT AUTHORITY CANNOT RESURRECT STALE CONTEXT VALUES
+[DEBUG] ended "got subscribed state"
+[DEBUG] Webview initialization completed via gRPC
+
+stderr | src/components/chat/chat-view/__tests__/twl-progress-publication-boundary01.test.tsx > ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 (W3) / webview state application > WEB-03: ABSENT AUTHORITY CANNOT RESURRECT STALE CONTEXT VALUES
+Failed to fetch available terminal profiles: TypeError: Cannot read properties of undefined (reading 'profiles')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1147:43
+Failed to refresh OpenRouter models: TypeError: Cannot read properties of undefined (reading 'models')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1307:48
+Failed to refresh Vercel AI Gateway models: TypeError: Cannot read properties of undefined (reading 'models')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1351:48
+
+stdout | src/components/chat/chat-view/__tests__/twl-progress-publication-boundary01.test.tsx > ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 (W3) / webview state application > WEB-03: ABSENT AUTHORITY CANNOT RESURRECT STALE CONTEXT VALUES
+[DEBUG] ended "got subscribed state"
+
+stdout | src/components/chat/chat-view/__tests__/twl-progress-publication-boundary01.test.tsx > ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 (W3) / webview state application > WEB-03: ABSENT AUTHORITY CANNOT RESURRECT STALE CONTEXT VALUES
+[DEBUG] ended "got subscribed state"
+
+ ✓ src/components/chat/chat-view/__tests__/twl-progress-publication-boundary01.test.tsx (3 tests) 97ms
+
+ Test Files  5 passed (5)
+      Tests  42 passed (42)
+   Start at  09:56:15
+   Duration  6.61s (transform 3.46s, setup 3.52s, collect 4.87s, tests 1.09s, environment 8.31s, prepare 1.44s)
+
+(node:33887) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

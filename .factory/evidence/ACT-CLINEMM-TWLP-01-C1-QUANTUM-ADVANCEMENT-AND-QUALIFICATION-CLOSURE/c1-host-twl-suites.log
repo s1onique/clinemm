@@ -1,0 +1,95 @@
+(node:31649) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:31686) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31688) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31689) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31690) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/task-work-ledger/progress-projection.malformed.test.ts (15 tests) 14ms
+stderr | src/sdk/task-work-ledger/progress-projection.test.ts > ACT-CLINEMM-TWL-HEADER-PROGRESS-01 / progress projection over real TWL states > P1 DETERMINISM: the same committed model always yields the same view
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/task-work-ledger/progress-projection.test.ts > ACT-CLINEMM-TWL-HEADER-PROGRESS-01 / progress projection over real TWL states > P2 INPUT IMMUTABILITY: the projection never mutates the model it reads
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/task-work-ledger/progress-projection.test.ts > ACT-CLINEMM-TWL-HEADER-PROGRESS-01 / progress projection over real TWL states > P3 SCOPE CONSERVATION: the obligation buckets partition the ledger
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/task-work-ledger/progress-projection.test.ts > ACT-CLINEMM-TWL-HEADER-PROGRESS-01 / progress projection over real TWL states > P4 SETTLEMENT BOUNDS: a withdrawal is terminal but never a settlement
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/task-work-ledger/progress-projection.test.ts > ACT-CLINEMM-TWL-HEADER-PROGRESS-01 / progress projection over real TWL states > P5 DECOMPOSITION: a decomposed parent stays outstanding and its children count separately
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/task-work-ledger/progress-projection.test.ts > ACT-CLINEMM-TWL-HEADER-PROGRESS-01 / progress projection over real TWL states > P6 QUANTUM ORTHOGONALITY: a charged round moves the quantum and nothing else
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/task-work-ledger/progress-projection.test.ts > ACT-CLINEMM-TWL-HEADER-PROGRESS-01 / progress projection over real TWL states > P7 REVISION COHERENCE: the view reports the committed revision and never advances one
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/task-work-ledger/progress-projection.test.ts > ACT-CLINEMM-TWL-HEADER-PROGRESS-01 / progress projection over real TWL states > P8 RESTORATION: a reopened ledger conserves its engineering accounting
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/task-work-ledger/progress-projection.test.ts > ACT-CLINEMM-TWL-HEADER-PROGRESS-01 / progress projection over real TWL states > P8 RESTORATION: a reopened ledger conserves its engineering accounting
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/task-work-ledger/progress-projection.test.ts > ACT-CLINEMM-TWL-HEADER-PROGRESS-01 / progress projection over real TWL states > P9 TASK ISOLATION: two sessions never share a view
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/task-work-ledger/progress-projection.test.ts > ACT-CLINEMM-TWL-HEADER-PROGRESS-01 / progress projection over real TWL states > P9 TASK ISOLATION: two sessions never share a view
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/task-work-ledger/progress-projection.test.ts > ACT-CLINEMM-TWL-HEADER-PROGRESS-01 / progress projection over real TWL states > P10 SWEEP: a deterministic random transition sequence keeps every invariant
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/task-work-ledger/progress-projection.applicability-withdrawal.twlp01.test.ts > ACT-CLINEMM-TWLP-01 / settlement conservation under withdrawn applicability > TWLP01-R01: a settled obligation whose qualification applicability is withdrawn must NOT make the published settlement unavailable
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/task-work-ledger/progress-publication.test.ts > ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 (W3) / host publication boundary > PUB-01: a COMMITTED revision reaches the published value
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/task-work-ledger/progress-projection.test.ts (10 tests) 755ms
+stderr | src/sdk/task-work-ledger/progress-publication.test.ts > ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 (W3) / host publication boundary > PUB-02: task A's progress can NEVER appear for task B
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/task-work-ledger/progress-projection.applicability-withdrawal.twlp01.test.ts > ACT-CLINEMM-TWLP-01 / settlement conservation under withdrawn applicability > TWLP01-R07: a REAL charged round after applicability withdrawal advances the quantum and keeps the settlement determinate
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/task-work-ledger/progress-publication.test.ts > ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 (W3) / host publication boundary > PUB-02: task A's progress can NEVER appear for task B
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/task-work-ledger/progress-publication.test.ts > ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 (W3) / host publication boundary > PUB-03: switching to a NON-TWL task removes the previous progress
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/task-work-ledger/progress-projection.applicability-withdrawal.twlp01.test.ts > ACT-CLINEMM-TWLP-01 / settlement conservation under withdrawn applicability > TWLP01-R06: an INTENTIONAL teardown publishes a truthful absence, never a stale value
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/task-work-ledger/progress-publication.test.ts > ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 (W3) / host publication boundary > PUB-04: a QUANTUM transition does not manufacture engineering settlement
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/task-work-ledger/progress-projection.applicability-withdrawal.twlp01.test.ts (3 tests) 312ms
+stderr | src/sdk/task-work-ledger/progress-publication.test.ts > ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 (W3) / host publication boundary > PUB-05: RESTORATION is independent of runtime completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/task-work-ledger/progress-publication.test.ts > ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 (W3) / host publication boundary > PUB-05: RESTORATION is independent of runtime completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/task-work-ledger/progress-publication.test.ts > ACT-CLINEMM-TWL-HEADER-PROGRESS-01-CORRECTION-01 (W3) / host publication boundary > PUB-06: a TERMINAL DISPOSITION is published independently of runtime completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/task-work-ledger/progress-publication.test.ts (7 tests) 402ms
+
+ Test Files  4 passed (4)
+      Tests  35 passed (35)
+   Start at  09:55:57
+   Duration  7.62s (transform 17.88s, setup 23.04s, import 2.87s, tests 1.48s, environment 1ms)
+

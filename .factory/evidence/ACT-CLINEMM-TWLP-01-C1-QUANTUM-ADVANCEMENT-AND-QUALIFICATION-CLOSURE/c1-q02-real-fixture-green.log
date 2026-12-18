@@ -1,0 +1,26 @@
+(node:37334) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:37394) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/task-work-ledger/progress-projection.applicability-withdrawal.twlp01.test.ts > ACT-CLINEMM-TWLP-01 / settlement conservation under withdrawn applicability > TWLP01-R01: a settled obligation whose qualification applicability is withdrawn must NOT make the published settlement unavailable
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/task-work-ledger/progress-projection.applicability-withdrawal.twlp01.test.ts > ACT-CLINEMM-TWLP-01 / settlement conservation under withdrawn applicability > TWLP01-R07: a REAL charged round after applicability withdrawal advances the quantum and keeps the settlement determinate
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/task-work-ledger/progress-projection.applicability-withdrawal.twlp01.test.ts > ACT-CLINEMM-TWLP-01 / settlement conservation under withdrawn applicability > TWLP01-R06: an INTENTIONAL teardown publishes a truthful absence, never a stale value
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/task-work-ledger/progress-projection.applicability-withdrawal.twlp01.test.ts (3 tests) 252ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  09:57:05
+   Duration  6.26s (transform 4.32s, setup 5.21s, import 615ms, tests 252ms, environment 0ms)
+
