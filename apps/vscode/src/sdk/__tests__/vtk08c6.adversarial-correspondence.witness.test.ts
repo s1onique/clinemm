@@ -48,6 +48,7 @@ import {
 	enqueueElmAuthorityRecord,
 	flushElmAuthorityForSession,
 	getElmAuthorityCompletionDecision,
+	isElmAuthorityAvailable,
 	resetElmAuthorityForTests,
 	setElmAuthorityProvider,
 } from "../completion-authority-elm-authority-runtime"
@@ -881,6 +882,47 @@ describe("ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04
 		expect(fx.completedPhaseWrites()).toBe(1)
 		expect(fx.phaseWrites.map((w) => `${w.phase}:${w.writerId}`)).toContain("completed:session-event-turn-complete-completed")
 		fx.dispose()
+	})
+
+	it("CP11f — the production-selected compiled Elm completion authority's FAILURE path (kernel unavailable) cannot become success: zero commits, zero completed phases; restoring the SAME compiled kernel then commits the SAME target once", async () => {
+		const { binding, artifact } = await attachTWL()
+		qualifyArtifact(workspace, artifact)
+		expect((await binding.coordinator.verifyItem("root")).kind).toBe("committed")
+
+		// PRODUCTION-SELECTED provider with the kernel unavailable: the runtime's
+		// own fail-closed "kernel failed to load" path. There is NO TS fallback.
+		resetElmAuthorityForTests()
+		setElmAuthorityProvider(null)
+		expect(isElmAuthorityAvailable()).toBe(false)
+		const failedDecision = getElmAuthorityCompletionDecision(SESSION_ID)
+		expect(failedDecision.kind).toBe("failure")
+		expect(failedDecision.kind === "failure" ? failedDecision.classification : "n/a").toBe("elm_authority_unavailable")
+
+		const fxFail = makeDownstream()
+		expect(fxFail.upstreamProvider(SESSION_ID)).toEqual([])
+		const failedAttempt = await driveCompletionAttempt(plan, 3)
+		expect(failedAttempt.status).toBe("completed")
+		await deliverThroughProductionBridge(fxFail, failedAttempt.runtimeEvents)
+		// FAILURE never becomes success: zero completion commits, zero completed writes.
+		expect(fxFail.completionCommits()).toBe(0)
+		expect(fxFail.completedPhaseWrites()).toBe(0)
+		fxFail.dispose()
+
+		// Restore the SAME compiled Elm kernel: the SAME target now commits once.
+		resetElmAuthorityForTests()
+		setElmAuthorityProvider(REAL_KERNEL_PATH)
+		expect(isElmAuthorityAvailable()).toBe(true)
+		const fxOk = makeDownstream()
+		expect(fxOk.upstreamProvider(SESSION_ID)).toEqual([])
+		const okAttempt = await driveCompletionAttempt(plan, 3)
+		expect(okAttempt.status).toBe("completed")
+		await deliverThroughProductionBridge(fxOk, okAttempt.runtimeEvents)
+		expect(fxOk.completionCommits()).toBe(1)
+		expect(fxOk.completedPhaseWrites()).toBe(1)
+		expect(fxOk.phaseWrites.map((w) => `${w.phase}:${w.writerId}`)).toContain(
+			"completed:session-event-turn-complete-completed",
+		)
+		fxOk.dispose()
 	})
 
 	it("CP11c — the CONTAINMENT guard: an unresolved containment failure for the ACTIVE owner holds the deferred commit with zero completed-phase writes; clearing it releases the SAME target", async () => {
