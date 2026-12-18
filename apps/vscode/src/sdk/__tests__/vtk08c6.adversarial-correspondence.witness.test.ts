@@ -140,6 +140,13 @@ interface DownstreamControls {
 	promptRead: { available: boolean; count: number }
 	jobStates: Record<string, string>
 	jobOwners: Record<string, string | undefined>
+	/**
+	 * ACT-CLINEMM-VTK-08-C7 W3 (CP11e): the host transport's wake ack outcome.
+	 * Omitted = "delivered" (the incumbent behaviour, so every existing case is
+	 * unchanged). "pending" makes `enqueueTerminalWake` never resolve — the real
+	 * dispatch-requested / ack-pending window.
+	 */
+	wakeAck?: "delivered" | "rejected" | "pending"
 }
 
 function defaultControls(): DownstreamControls {
@@ -183,7 +190,16 @@ function makeDownstream(controls: DownstreamControls = defaultControls()): Downs
 	let drainReevaluation: Promise<void> | null = null
 	const notify = new BackgroundNotifyCoordinator({
 		resolveActiveOwner: () => ({ sessionId: SESSION_ID, taskId: TASK_ID }),
-		enqueueTerminalWake: () => Promise.resolve({ kind: "delivered" as const }),
+		// ACT-CLINEMM-VTK-08-C7 W3 (CP11e): the wake transport ack. Default is the
+		// incumbent immediate "delivered"; controls.wakeAck can make it never
+		// resolve (the real dispatch-requested / ack-pending window) or reject.
+		enqueueTerminalWake: () => {
+			const ack = controls.wakeAck ?? "delivered"
+			if (ack === "pending") {
+				return new Promise<{ kind: "delivered" | "rejected" | "session_gone" }>(() => {})
+			}
+			return Promise.resolve({ kind: ack })
+		},
 		discardQueuedWake: ({ jobId }) => ({ kind: "not_found" as const, jobId }),
 		now: () => ++now,
 		recordNotifyDecision: (record) => {
@@ -805,6 +821,65 @@ describe("ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04
 		expect(fx.notify.activeNotifyCountForOwner(SESSION_ID, TASK_ID)).toBe(1)
 		// Only the OTHER owner's queue is empty (the identity scope holds).
 		expect(fx.notify.activeNotifyCountForOwner(FOREIGN_SESSION, FOREIGN_TASK)).toBe(0)
+		fx.dispose()
+	})
+
+	it("CP11e — the PER-JOB dispatch-requested / ack-pending disjunct is INDEPENDENTLY isolated: the consumed marker is drained to reserved (aggregate notify count 0), only the per-job guard holds the deferred commit, and the LOST wake then authorizes the originating commit once", async () => {
+		const { binding, artifact } = await attachTWL()
+		qualifyArtifact(workspace, artifact)
+		expect((await binding.coordinator.verifyItem("root")).kind).toBe("committed")
+
+		const controls = defaultControls()
+		// The host transport ack NEVER resolves: the real dispatch-requested /
+		// ack-pending window of the production `dispatchAndTrackWake` state machine.
+		controls.wakeAck = "pending"
+		const fx = makeDownstream(controls)
+		expect(fx.upstreamProvider(SESSION_ID)).toEqual([])
+		const attempt = await driveCompletionAttempt(plan, 3)
+		expect(attempt.status).toBe("completed")
+
+		// REAL LAUNCHED-JOB PRODUCER + REAL MARKER.
+		const jobId = "job-vtk08c7-perjob-dispatch"
+		fx.translatorState.recordLaunchedBackgroundJob(jobId)
+		expect(fx.translatorState.getLaunchedBackgroundJobIds()).toContain(jobId)
+		const registered = fx.notify.registerMarker({ jobId, sessionId: SESSION_ID, taskId: TASK_ID })
+		expect(registered.kind).toBe("registered")
+		expect(fx.notify.activeNotifyCountForOwner(SESSION_ID, TASK_ID)).toBe(1)
+
+		// REAL CONSUME PATH: `consumeTerminal` moves the marker into
+		// `reservedMarkers` at entry, THEN dispatches the wake.
+		const decision = await fx.notify.consumeTerminal({
+			jobId,
+			terminalState: "exited",
+			exitCode: 0,
+			reason: undefined,
+			isContainmentFailed: false,
+		})
+		expect(decision.kind).toBe("drained")
+
+		// THE ISOLATED STATE: no live marker, aggregate notify count 0, and
+		// ONLY the per-job dispatch-requested / ack-pending branch is true.
+		expect(fx.notify.hasActiveNotify(jobId)).toBe(false)
+		expect(fx.notify.activeNotifyCountForOwner(SESSION_ID, TASK_ID)).toBe(0)
+		expect(fx.notify.wasWakeDispatchRequested(jobId)).toBe(true)
+		expect(fx.notify.wasWakeDelivered(jobId)).toBe(false)
+		expect(fx.notify.wasWakeDispatchFailed(jobId)).toBe(false)
+
+		await deliverThroughProductionBridge(fx, attempt.runtimeEvents)
+		// The per-job guard ALONE holds the deferred commit: zero completed phases.
+		expect(fx.completionCommits()).toBe(0)
+		expect(fx.completedPhaseWrites()).toBe(0)
+
+		// The wake is LOST (transport rejected): the per-job guard CLEARS and the
+		// SAME target commits exactly once through the real coordinator.
+		expect(fx.notify.markWakeDispatchFailed(jobId)).toBe(true)
+		expect(fx.notify.wasWakeDispatchRequested(jobId)).toBe(false)
+		expect(fx.notify.wasWakeDispatchFailed(jobId)).toBe(true)
+		expect(fx.notify.activeNotifyCountForOwner(SESSION_ID, TASK_ID)).toBe(0)
+		await fx.coordinator.reevaluateDeferredCompletionBarrier()
+		expect(fx.completionCommits()).toBe(1)
+		expect(fx.completedPhaseWrites()).toBe(1)
+		expect(fx.phaseWrites.map((w) => `${w.phase}:${w.writerId}`)).toContain("completed:session-event-turn-complete-completed")
 		fx.dispose()
 	})
 
