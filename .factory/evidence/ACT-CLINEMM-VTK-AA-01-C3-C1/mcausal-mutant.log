@@ -1,0 +1,104 @@
+(node:31356) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:31372) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ src/sdk/__tests__/zz-aa01-mcausal-mutant.test.ts (14 tests | 5 failed) 485ms
+     × E01: DEFAULT manual base + bound task ALL + inside-workspace read-only command => allow, no own pending, exactly one runtime executor invocation 14ms
+     ✓ E01-NEG manual base, no override: a real pending exists, zero executor invocations before the response, NO settles rejected with zero invocations 56ms
+     ✓ E01-YES manual base, no override, matching YES: exactly one executor invocation bound to the occurrence 52ms
+     × P02: ALL + default persisted manual base + ordinary read-only shapes (head, ls, cat, grep) => one executor invocation each, distinct occurrences, no pending 7ms
+     × P03: ALL + model requires_approval=true advisory hint => still allow, one invocation, no own pending 6ms
+     ✓ P04/C-DENY: hard DENY under ALL (malformed cancel_command input) => refusal, zero invocations, no pending, ordinary response inert 3ms
+     ✓ P05: NonAnswer leaves the pending open and zero invocations; a later matching YES still yields exactly one invocation 53ms
+     ✓ P05/P09: after a settled rejection, a later YES for the settled interaction is inert and adds no invocation 51ms
+     ✓ P08: stale task binding (override bound to another task) => no carried grant; ASK, pending, zero invocations 54ms
+     × P10: two distinct same-text occurrences each invoke the executor exactly once (no textual dedup) 8ms
+     ✓ P14/C-PATH-OUTSIDE: outside-workspace operand under ALL stays fail-closed (ASK) with zero invocations after NO 53ms
+     ✓ P16: a fresh subsequent occurrence after a rejection gets a NEW pending and one invocation on YES (no stale reply) 112ms
+     × P07: actual task-mode change and restore at the seam: ALL -> manual (ASK, pending, zero) -> ALL (allow, one invocation) 6ms
+     ✓ C-SAFE-ONLY: persisted safe-only base (no override) allows a safe shape through the executor boundary with one invocation 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/zz-aa01-mcausal-mutant.test.ts > ACT-CLINEMM-VTK-AA-01-C3-C1 E01 irreversible-execution witness > E01: DEFAULT manual base + bound task ALL + inside-workspace read-only command => allow, no own pending, exactly one runtime executor invocation
+Error: UNEXPECTED_MANUAL_PENDING: an ordinary eligible command opened a manual approval card
+ ❯ src/sdk/__tests__/zz-aa01-mcausal-mutant.test.ts:331:11
+    329|   while (!settled) {
+    330|    if (seam.task.messageStateHandler.getClineMessages().length > basel…
+    331|     throw new Error("UNEXPECTED_MANUAL_PENDING: an ordinary eligible c…
+       |           ^
+    332|    }
+    333|    await new Promise((resolve) => setTimeout(resolve, 5))
+ ❯ runExpectingAutoDispatch src/sdk/__tests__/zz-aa01-mcausal-mutant.test.ts:337:17
+ ❯ src/sdk/__tests__/zz-aa01-mcausal-mutant.test.ts:358:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/sdk/__tests__/zz-aa01-mcausal-mutant.test.ts > ACT-CLINEMM-VTK-AA-01-C3-C1 E01 irreversible-execution witness > P02: ALL + default persisted manual base + ordinary read-only shapes (head, ls, cat, grep) => one executor invocation each, distinct occurrences, no pending
+Error: UNEXPECTED_MANUAL_PENDING: an ordinary eligible command opened a manual approval card
+ ❯ src/sdk/__tests__/zz-aa01-mcausal-mutant.test.ts:331:11
+    329|   while (!settled) {
+    330|    if (seam.task.messageStateHandler.getClineMessages().length > basel…
+    331|     throw new Error("UNEXPECTED_MANUAL_PENDING: an ordinary eligible c…
+       |           ^
+    332|    }
+    333|    await new Promise((resolve) => setTimeout(resolve, 5))
+ ❯ runExpectingAutoDispatch src/sdk/__tests__/zz-aa01-mcausal-mutant.test.ts:337:17
+ ❯ src/sdk/__tests__/zz-aa01-mcausal-mutant.test.ts:460:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/sdk/__tests__/zz-aa01-mcausal-mutant.test.ts > ACT-CLINEMM-VTK-AA-01-C3-C1 E01 irreversible-execution witness > P03: ALL + model requires_approval=true advisory hint => still allow, one invocation, no own pending
+Error: UNEXPECTED_MANUAL_PENDING: an ordinary eligible command opened a manual approval card
+ ❯ src/sdk/__tests__/zz-aa01-mcausal-mutant.test.ts:331:11
+    329|   while (!settled) {
+    330|    if (seam.task.messageStateHandler.getClineMessages().length > basel…
+    331|     throw new Error("UNEXPECTED_MANUAL_PENDING: an ordinary eligible c…
+       |           ^
+    332|    }
+    333|    await new Promise((resolve) => setTimeout(resolve, 5))
+ ❯ runExpectingAutoDispatch src/sdk/__tests__/zz-aa01-mcausal-mutant.test.ts:337:17
+ ❯ src/sdk/__tests__/zz-aa01-mcausal-mutant.test.ts:479:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/sdk/__tests__/zz-aa01-mcausal-mutant.test.ts > ACT-CLINEMM-VTK-AA-01-C3-C1 E01 irreversible-execution witness > P10: two distinct same-text occurrences each invoke the executor exactly once (no textual dedup)
+Error: UNEXPECTED_MANUAL_PENDING: an ordinary eligible command opened a manual approval card
+ ❯ src/sdk/__tests__/zz-aa01-mcausal-mutant.test.ts:331:11
+    329|   while (!settled) {
+    330|    if (seam.task.messageStateHandler.getClineMessages().length > basel…
+    331|     throw new Error("UNEXPECTED_MANUAL_PENDING: an ordinary eligible c…
+       |           ^
+    332|    }
+    333|    await new Promise((resolve) => setTimeout(resolve, 5))
+ ❯ runExpectingAutoDispatch src/sdk/__tests__/zz-aa01-mcausal-mutant.test.ts:337:17
+ ❯ src/sdk/__tests__/zz-aa01-mcausal-mutant.test.ts:575:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/sdk/__tests__/zz-aa01-mcausal-mutant.test.ts > ACT-CLINEMM-VTK-AA-01-C3-C1 E01 irreversible-execution witness > P07: actual task-mode change and restore at the seam: ALL -> manual (ASK, pending, zero) -> ALL (allow, one invocation)
+Error: UNEXPECTED_MANUAL_PENDING: an ordinary eligible command opened a manual approval card
+ ❯ src/sdk/__tests__/zz-aa01-mcausal-mutant.test.ts:331:11
+    329|   while (!settled) {
+    330|    if (seam.task.messageStateHandler.getClineMessages().length > basel…
+    331|     throw new Error("UNEXPECTED_MANUAL_PENDING: an ordinary eligible c…
+       |           ^
+    332|    }
+    333|    await new Promise((resolve) => setTimeout(resolve, 5))
+ ❯ runExpectingAutoDispatch src/sdk/__tests__/zz-aa01-mcausal-mutant.test.ts:337:17
+ ❯ src/sdk/__tests__/zz-aa01-mcausal-mutant.test.ts:642:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 9 passed (14)
+   Start at  11:49:08
+   Duration  6.21s (transform 3.88s, setup 2.66s, import 2.95s, tests 485ms, environment 0ms)
+

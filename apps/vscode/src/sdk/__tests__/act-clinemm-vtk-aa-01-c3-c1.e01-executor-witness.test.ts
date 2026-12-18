@@ -296,6 +296,48 @@ function buildRuntime(seam: ReturnType<typeof buildSeam>, steps: Array<() => Age
 	})
 }
 
+/**
+ * Auto-dispatch witness helper.
+ *
+ * The runtime blocks on `requestToolApproval` when a manual approval is
+ * needed. A named discriminator must fail FAST and NAMED when the policy
+ * wrongly opens a manual pending instead of auto-dispatching — a bare
+ * `await runtime.run(...)` would only time out, which is not a readable
+ * behavioural kill. This helper races completion against the first
+ * cline pending card and throws a named error when the card appears.
+ */
+async function runExpectingAutoDispatch(
+	runtime: AgentRuntime,
+	seam: ReturnType<typeof buildSeam>,
+	label: string,
+): Promise<Awaited<ReturnType<AgentRuntime["run"]>>> {
+	let settled = false
+	const baselineMessages = seam.task.messageStateHandler.getClineMessages().length
+	const runPromise = runtime.run(label)
+	runPromise.then(
+		() => {
+			settled = true
+		},
+		() => {
+			settled = true
+		},
+	)
+	const pendingWatch = (async () => {
+		while (!settled) {
+			if (seam.task.messageStateHandler.getClineMessages().length > baselineMessages) {
+				throw new Error("UNEXPECTED_MANUAL_PENDING: an ordinary eligible command opened a manual approval card")
+			}
+			await new Promise((resolve) => setTimeout(resolve, 5))
+		}
+		return undefined
+	})()
+	const result = await Promise.race([runPromise, pendingWatch])
+	if (!result) {
+		throw new Error("UNEXPECTED_MANUAL_PENDING: auto-dispatch did not complete")
+	}
+	return result
+}
+
 describe("ACT-CLINEMM-VTK-AA-01-C3-C1 E01 irreversible-execution witness", () => {
 	it("E01: DEFAULT manual base + bound task ALL + inside-workspace read-only command => allow, no own pending, exactly one runtime executor invocation", async () => {
 		const seam = buildSeam()
@@ -310,7 +352,7 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C1 E01 irreversible-execution witness", () =>
 			finishStep,
 		])
 
-		const result = await runtime.run("read the fixture package.json head")
+		const result = await runExpectingAutoDispatch(runtime, seam, "read the fixture package.json head")
 
 		// 1. Effective mode comes from the valid task override over the
 		// persisted manual base, and the real producer preserved canonical
@@ -412,7 +454,7 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C1 E01 irreversible-execution witness", () =>
 		for (const [index, command] of shapes.entries()) {
 			const toolCallId = `tc_p02_${index}`
 			const runtime = buildRuntime(seam, [toolCallStep(toolCallId, { command, requires_approval: false }), finishStep])
-			const result = await runtime.run(`run shape ${index}`)
+			const result = await runExpectingAutoDispatch(runtime, seam, `run shape ${index}`)
 			expect(result.status).toBe("completed")
 			expect(seam.decisions[index]?.kind).toBe("allow")
 			expect(seam.decisions[index]?.approved).toBe(true)
@@ -431,7 +473,7 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C1 E01 irreversible-execution witness", () =>
 			toolCallStep(toolCallId, { command: `head -20 ${pkgPath}`, requires_approval: true }),
 			finishStep,
 		])
-		const result = await runtime.run("hinted command")
+		const result = await runExpectingAutoDispatch(runtime, seam, "hinted command")
 		expect(result.status).toBe("completed")
 		expect(seam.decisions[0]?.kind).toBe("allow")
 		expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(0)
@@ -527,7 +569,7 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C1 E01 irreversible-execution witness", () =>
 			toolCallStep("tc_p10_b", { command, requires_approval: false }),
 			finishStep,
 		])
-		const result = await runtime.run("same text twice")
+		const result = await runExpectingAutoDispatch(runtime, seam, "same text twice")
 		expect(result.status).toBe("completed")
 		expect(seam.executor).toHaveBeenCalledTimes(2)
 		expect(seam.executorInvocations.map((i) => i.toolCallId)).toEqual(["tc_p10_a", "tc_p10_b"])
@@ -594,7 +636,7 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C1 E01 irreversible-execution witness", () =>
 			toolCallStep("tc_p07_first", { command: `head -20 ${pkgPath}`, requires_approval: false }),
 			finishStep,
 		])
-		expect((await first.run("all mode")).status).toBe("completed")
+		expect((await runExpectingAutoDispatch(first, seam, "all mode")).status).toBe("completed")
 		expect(seam.executor).toHaveBeenCalledTimes(1)
 		expect(seam.decisions[0]?.kind).toBe("allow")
 
@@ -618,7 +660,7 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C1 E01 irreversible-execution witness", () =>
 			toolCallStep("tc_p07_third", { command: `ls ${insideDir}`, requires_approval: false }),
 			finishStep,
 		])
-		expect((await third.run("all restored")).status).toBe("completed")
+		expect((await runExpectingAutoDispatch(third, seam, "all restored")).status).toBe("completed")
 		expect(seam.decisions[2]?.kind).toBe("allow")
 		expect(seam.executor).toHaveBeenCalledTimes(2)
 		expect(seam.executorInvocations[1].toolCallId).toBe("tc_p07_third")
@@ -634,7 +676,7 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C1 E01 irreversible-execution witness", () =>
 			toolCallStep("tc_csafe_only", { command: `head -20 ${pkgPath}`, requires_approval: false }),
 			finishStep,
 		])
-		expect((await runtime.run("safe-only")).status).toBe("completed")
+		expect((await runExpectingAutoDispatch(runtime, seam, "safe-only")).status).toBe("completed")
 		expect(seam.decisions[0]?.kind).toBe("allow")
 		expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(0)
 		expect(seam.executor).toHaveBeenCalledTimes(1)
