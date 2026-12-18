@@ -1,0 +1,164 @@
+bun test v1.4.4 (38afee6c8)
+
+tools/formal-verification/gate/vtk-qualify.test.ts:
+✓ RED01 — the numeric-domain challenge is DISCRIMINATING > classifies a FAILED driver process as DRIVER_EXECUTION_FAILED [0.16ms]
+✓ RED01 — the numeric-domain challenge is DISCRIMINATING > classifies a driver that rejected NOTHING as INVALID_FIXTURE_ACCEPTED [0.11ms]
+✓ RED01 — the numeric-domain challenge is DISCRIMINATING > classifies a driver that rejected a SUBSET as INVALID_FIXTURE_ACCEPTED [0.07ms]
+✓ RED01 — the numeric-domain challenge is DISCRIMINATING > classifies a genuine rejection of EVERY intended fixture as INVALID_FIXTURE_REJECTED [0.05ms]
+✓ RED02/RED03/RED04 — the AST declaration binder refuses substitutions > binds the UNALTERED overlay (positive control) [26.29ms]
+✓ RED02/RED03/RED04 — the AST declaration binder refuses substitutions > RED02 — rejects a MEMBER TYPE substitution that keeps the token multiset [5.48ms]
+✓ RED02/RED03/RED04 — the AST declaration binder refuses substitutions > RED03 — rejects an OPTIONALITY substitution [3.37ms]
+✓ RED02/RED03/RED04 — the AST declaration binder refuses substitutions > RED04 — rejects a MISSING required declaration [3.63ms]
+✓ RED02/RED03/RED04 — the AST declaration binder refuses substitutions > rejects a DUPLICATE declaration [2.81ms]
+✓ RED02/RED03/RED04 — the AST declaration binder refuses substitutions > rejects an UNEXPECTED declaration inside the selected closure [2.36ms]
+✓ RED05 — the finite-domain differential rejects a same-cardinality substitution > accepts the exact population (positive control) [0.33ms]
+✓ RED05 — the finite-domain differential rejects a same-cardinality substitution > rejects a substitution applied IDENTICALLY to both streams [0.15ms]
+✓ RED05 — the finite-domain differential rejects a same-cardinality substitution > rejects a DUPLICATE case identity [0.06ms]
+✓ RED05 — the finite-domain differential rejects a same-cardinality substitution > rejects a swallowed OUTPUT mismatch [0.07ms]
+✓ RED05 — the finite-domain differential rejects a same-cardinality substitution > constructs the frozen 504/32/40/256 populations independently [0.57ms]
+✓ RED07 — a kernel from an INDEPENDENT production source is registerable > refuses an overlay bound against a production source that does not declare its symbol [0.51ms]
+✓ RED07 — a kernel from an INDEPENDENT production source is registerable > binds the second, INDEPENDENT production family against its own source [3.45ms]
+  PASS  [10.authority] production authority witnessed: apps/vscode/src/sdk/task-work-ledger/renewal-policy.ts(2 delegation(s), 1 consumer(s)) apps/vscode/src/sdk/editor-auto-approval-policy.ts(0 delegation(s), 2 consumer(s)) apps/vscode/src/sdk/editor-path-authority.ts(0 delegation(s), 2 consumer(s)) apps/vscode/src/sdk/task-work-ledger/local-working-copy-qualification.ts(1 delegation(s), 2 consumer(s))
+✓ RED07 — a kernel from an INDEPENDENT production source is registerable > witnesses the production authority of EVERY registered production source [1.17ms]
+✓ RED07 — a kernel from an INDEPENDENT production source is registerable > constructs the frozen 12-case host-policy population independently [0.06ms]
+✓ RED08 — scoped --kernel selection preserves composition semantics > UNSCOPED canonical run requires composition and fails closed on a missing member [0.09ms]
+✓ RED08 — scoped --kernel selection preserves composition semantics > SCOPED selection that EXCLUDES a member does not require it and does NOT claim qualification [0.03ms]
+✓ RED08 — scoped --kernel selection preserves composition semantics > SCOPED selection that INCLUDES both members runs the composition proof [0.02ms]
+✓ RED09 — mandatory Q06/Q07 executable evidence is fail-closed > admits the frozen 12(Q06)+8(Q07) roster (positive control) [0.40ms]
+✓ RED09 — mandatory Q06/Q07 executable evidence is fail-closed > REFUSES a missing Q06 suite / truncated P identity [0.15ms]
+✓ RED09 — mandatory Q06/Q07 executable evidence is fail-closed > REFUSES a missing Q07 suite / one boundary identity [0.09ms]
+✓ RED09 — mandatory Q06/Q07 executable evidence is fail-closed > REFUSES a duplicate identity, skipped status, malformed or empty report [0.19ms]
+✓ RED09 — mandatory Q06/Q07 executable evidence is fail-closed > REFUSES stale output and a wrong suite identity [0.10ms]
+✓ RED09 — mandatory Q06/Q07 executable evidence is fail-closed > REQUIRES all Q04–Q07 at canonical final acceptance and never claims on scoped [0.12ms]
+✓ VTK-RID-C3 — fresh execution authority, strict receipts and selector contract > parseRidReceiptStrict rejects duplicates, malformed keys and empty values; accepts exact KEY=VALUE [0.15ms]
+✓ VTK-RID-C3 — fresh execution authority, strict receipts and selector contract > validateRidGateReceipt admits the exact receipt and rejects every spoof/corruption arm [0.37ms]
+✓ VTK-RID-C3 — fresh execution authority, strict receipts and selector contract > validateRidGateReceipt enforces THE EXACT correspondence roster and arithmetic (A08/A09) [0.52ms]
+✓ VTK-RID-C3 — fresh execution authority, strict receipts and selector contract > executeRidExternalGate FAILS on nonzero exit, signal, spawn failure and missing receipt (A05) [1.43ms]
+✓ VTK-RID-C3 — fresh execution authority, strict receipts and selector contract > executeRidExternalGate ACCEPTS a correct fresh receipt and binds the invocation-owned destination [0.41ms]
+✓ VTK-RID-C3 — fresh execution authority, strict receipts and selector contract > a stale historical receipt cannot authorize a gate whose fresh execution did not run (A01/A02) [0.44ms]
+✓ VTK-RID-C3 — fresh execution authority, strict receipts and selector contract > ridScopeSelection includes RID in default dispatch and excludes it under a scoped kernel [0.03ms]
+✓ VTK-RID-C3 — fresh execution authority, strict receipts and selector contract > assertRidSelectorConsistency rejects conflicting and incomplete selectors, accepts valid scoped target [0.08ms]
+✓ VTK-RID-C3 — fresh execution authority, strict receipts and selector contract > the mutation roster admits the exact 8-id / 9-arm shape and rejects a mutated arm count [0.08ms]
+✓ VTK-TOCA-C4 — registered target, strict receipts and fresh gate execution > VTK_TOCA_TARGET is registered exactly once with the frozen model/harness identity and 22-scenario roster [0.05ms]
+✓ VTK-TOCA-C4 — registered target, strict receipts and fresh gate execution > validateTocaGateReceipt admits the exact receipts and rejects spoof/corruption arms [0.57ms]
+✓ VTK-TOCA-C4 — registered target, strict receipts and fresh gate execution > executeTocaExternalGate FAILS on nonzero exit, signal, spawn failure and missing receipt [2.56ms]
+✓ VTK-TOCA-C4 — registered target, strict receipts and fresh gate execution > tocaScopeSelection includes TOCA in the unscoped default and excludes it under a scoped kernel [0.10ms]
+✓ VTK-TOCA-C5 — packaging qualification reproducibility controls > colored VALID Vitest output is admitted with zero failures (raw preserved, parser normalized) [0.92ms]
+✓ VTK-TOCA-C5 — packaging qualification reproducibility controls > colored CORRUPTED Vitest output is still rejected [0.28ms]
+✓ VTK-TOCA-C5 — packaging qualification reproducibility controls > a MISSING scenario in the correspondence receipt is rejected [0.11ms]
+✓ VTK-TOCA-C5 — packaging qualification reproducibility controls > a NONZERO subprocess exit is rejected even with valid colored output [0.12ms]
+✓ VTK-TOCA-C5 — packaging qualification reproducibility controls > a STALE registry roster is refused and the registry equals the live correspondence roster [0.17ms]
+✓ VTK-TOCA-C5 — packaging qualification reproducibility controls > the child Vitest environment explicitly disables color and strips inherited FORCE_COLOR [0.12ms]
+✓ TOCA-C5-C5 — the correspondence acceptance authority enforces the COMPLETE required row roster > positive control: a receipt establishing the COMPLETE contract roster is ACCEPTED [1.66ms]
+✓ TOCA-C5-C5 — the correspondence acceptance authority enforces the COMPLETE required row roster > P0 RED: a receipt carrying every marker but ZERO established rows is REJECTED [1.86ms]
+✓ TOCA-C5-C5 — the correspondence acceptance authority enforces the COMPLETE required row roster > P0 RED: a STRICT SUBSET of the required roster is REJECTED [1.07ms]
+✓ TOCA-C5-C5 — the correspondence acceptance authority enforces the COMPLETE required row roster > rejects an UNEXPECTED row, a DUPLICATE row and a PARTIAL verdict [3.20ms]
+✓ TOCA-C5-C5 — the correspondence acceptance authority enforces the COMPLETE required row roster > rejects a contradictory NOT_ESTABLISHED roster and a FAIL marker beside PASS [1.96ms]
+✓ TOCA-C5-C5 — the correspondence acceptance authority enforces the COMPLETE required row roster > rejects a STALE producer / typecheck-project / bridge-config digest and a missing nonce [6.01ms]
+✓ TOCA-C5-C5 — the correspondence acceptance authority enforces the COMPLETE required row roster > the REGISTERED correspondence roster equals the ACT contract roster (independent expectation) [1.52ms]
+✓ TOCA-C5-C5 — the correspondence acceptance authority enforces the COMPLETE required row roster > PRODUCER CONTROL: case identity index rejects wrong-file same-title, duplicate, skipped and missing cases [0.25ms]
+✓ TOCA-C5-C5 — the correspondence acceptance authority enforces the COMPLETE required row roster > CONTROL: a disposable SEMANTIC type error fails real checking while listing alone succeeds [1266.27ms]
+✓ TOCA-C5-C5 — the correspondence acceptance authority enforces the COMPLETE required row roster > a nonzero producing child cannot be admitted even with a PASS receipt [1.74ms]
+✓ TOCA-C5-C3-C5 correction — model identity diagnostic is target-scoped > the frozen committed-handoff identity matches the current model bytes [3.29ms]
+✓ TOCA-C5-C3-C5 correction — model identity diagnostic is target-scoped > a committed-handoff identity mismatch reports the committed-handoff boundary, not RID_TARGET_IDENTITY [1.13ms]
+✓ VTK-08-C7 W1 — the composite vtk-08-completion-admission target is REGISTERED and fails closed > registration: exact target id, frozen C5 model identity, required layers and unique rosters [0.43ms]
+✓ VTK-08-C7 W1 — the composite vtk-08-completion-admission target is REGISTERED and fails closed > K07-control: a COMPLETE witness receipt bound to the expected subject is accepted and its digest returned [1.61ms]
+✓ VTK-08-C7 W1 — the composite vtk-08-completion-admission target is REGISTERED and fails closed > K02: a receipt observed for a DIFFERENT committed subject (head or tree) is refused [0.64ms]
+✓ VTK-08-C7 W1 — the composite vtk-08-completion-admission target is REGISTERED and fails closed > K02: zero, malformed, UNAVAILABLE or ABSENT subject identities are refused [2.62ms]
+✓ VTK-08-C7 W1 — the composite vtk-08-completion-admission target is REGISTERED and fails closed > K05: a witness receipt with a non-zero runner exit or a short test total is refused [2.14ms]
+✓ VTK-08-C7 W1 — the composite vtk-08-completion-admission target is REGISTERED and fails closed > K01: a MISSING required witness case is refused as an unbound roster [0.87ms]
+✓ VTK-08-C7 W1 — the composite vtk-08-completion-admission target is REGISTERED and fails closed > K05: a FAILED required case cannot ride a PASS marker [0.45ms]
+✓ VTK-08-C7 W1 — the composite vtk-08-completion-admission target is REGISTERED and fails closed > K02: a STALE subject-bound roster digest is refused [0.85ms]
+✓ VTK-08-C7 W1 — the composite vtk-08-completion-admission target is REGISTERED and fails closed > K06: a forged self-reported suite roster does not satisfy the registered roster [1.01ms]
+✓ VTK-08-C7 W1 — the composite vtk-08-completion-admission target is REGISTERED and fails closed > K05: a model-mutation receipt with a surviving variant cannot be a PASS layer [0.26ms]
+✓ VTK-08-C7 W1 — the composite vtk-08-completion-admission target is REGISTERED and fails closed > K07-control: a COMPLETE production receipt bound to the expected subject is accepted [0.57ms]
+✓ VTK-08-C7 W1 — the composite vtk-08-completion-admission target is REGISTERED and fails closed > K01: a production receipt MISSING the independently isolated per-job variant is refused [0.15ms]
+✓ VTK-08-C7 W1 — the composite vtk-08-completion-admission target is REGISTERED and fails closed > K05/K06: a partial kill count or an unbound per-variant detail digest is refused [0.57ms]
+✓ VTK-08-C7 W1 — the REGISTERED target's execution and dispatch fail closed > K01: an ABSENT registered producer is refused, never skipped [0.41ms]
+✓ VTK-08-C7 W1 — the REGISTERED target's execution and dispatch fail closed > K05: a non-zero producing child cannot be admitted even with a PASS receipt [0.60ms]
+✓ VTK-08-C7 W1 — the REGISTERED target's execution and dispatch fail closed > K03: a zero exit without a fresh receipt is refused [0.37ms]
+✓ VTK-08-C7 W1 — the REGISTERED target's execution and dispatch fail closed > the REGISTERED target is recognized by the REAL dispatch (no longer unknown) and fails closed [284.21ms]
+✓ VTK-08-C7 W1 — the REGISTERED target's execution and dispatch fail closed > K08: an unknown target still fails with the incumbent MANIFEST boundary [215.39ms]
+✓ ACT-CLINEMM-VTK-08-C8-C1 — K06: the production-mutation detail digest is recomputed from the ACTUAL artefact bytes > K06-A: the actual detail bytes and their matching SHA-256 are ACCEPTED [1.44ms]
+1732 | 		const correct = sha256Bytes(bytes)
+1733 | 		// Well-formed 64 hexadecimal characters, but NOT the digest of the artefact.
+1734 | 		const wrong = `${correct.startsWith("0") ? "1" : "0"}${correct.slice(1)}`
+1735 | 		expect(wrong).not.toBe(correct)
+1736 | 		expect(wrong).toMatch(/^[0-9a-f]{64}$/)
+1737 | 		expect(runLayer(dir, receiptText(wrong))).toBe("VTK08_PRODUCTION_DETAIL_INTEGRITY")
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: "VTK08_PRODUCTION_DETAIL_INTEGRITY"
+Received: null
+
+      at <anonymous> (/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/tools/formal-verification/gate/vtk-qualify.test.ts:1737:45)
+✗ ACT-CLINEMM-VTK-08-C8-C1 — K06: the production-mutation detail digest is recomputed from the ACTUAL artefact bytes > K06-B: a syntactically valid but WRONG 64-hex digest is REFUSED at the detail-integrity boundary [1.20ms]
+1742 | 		const bytes = detailBytes()
+1743 | 		const receipt = receiptText(sha256Bytes(bytes))
+1744 | 		const mutated = Buffer.from(bytes)
+1745 | 		mutated[0] = mutated[0] === 0x4d ? 0x4e : 0x4d
+1746 | 		writeFileSync(join(dir, DETAIL), mutated)
+1747 | 		expect(runLayer(dir, receipt)).toBe("VTK08_PRODUCTION_DETAIL_INTEGRITY")
+                                        ^
+error: expect(received).toBe(expected)
+
+Expected: "VTK08_PRODUCTION_DETAIL_INTEGRITY"
+Received: null
+
+      at <anonymous> (/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/tools/formal-verification/gate/vtk-qualify.test.ts:1747:34)
+✗ ACT-CLINEMM-VTK-08-C8-C1 — K06: the production-mutation detail digest is recomputed from the ACTUAL artefact bytes > K06-C: a correct receipt with ONE detail byte mutated after hashing is REFUSED [0.82ms]
+1750 | 	it("K06-D: a correct receipt whose detail artefact is missing, not a regular file, or an escaping symlink is REFUSED", () => {
+1751 | 		const bytes = detailBytes()
+1752 | 		const receipt = receiptText(sha256Bytes(bytes))
+1753 | 		// absent artefact
+1754 | 		const missingDir = mkdtempSync(join(tmpdir(), "vtk08-k06-d-missing-"))
+1755 | 		expect(runLayer(missingDir, receipt)).toBe("VTK08_PRODUCTION_DETAIL_INTEGRITY")
+                                               ^
+error: expect(received).toBe(expected)
+
+Expected: "VTK08_PRODUCTION_DETAIL_INTEGRITY"
+Received: null
+
+      at <anonymous> (/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/tools/formal-verification/gate/vtk-qualify.test.ts:1755:41)
+✗ ACT-CLINEMM-VTK-08-C8-C1 — K06: the production-mutation detail digest is recomputed from the ACTUAL artefact bytes > K06-D: a correct receipt whose detail artefact is missing, not a regular file, or an escaping symlink is REFUSED [0.88ms]
+1769 | 		const bytes = detailBytes()
+1770 | 		const withoutNewline = bytes.subarray(0, bytes.length - 1)
+1771 | 		// (1) receipt hashes the newline-terminated bytes; the file LOST the newline.
+1772 | 		const droppedDir = mkdtempSync(join(tmpdir(), "vtk08-k06-e-dropped-"))
+1773 | 		writeFileSync(join(droppedDir, DETAIL), withoutNewline)
+1774 | 		expect(runLayer(droppedDir, receiptText(sha256Bytes(bytes)))).toBe("VTK08_PRODUCTION_DETAIL_INTEGRITY")
+                                                                       ^
+error: expect(received).toBe(expected)
+
+Expected: "VTK08_PRODUCTION_DETAIL_INTEGRITY"
+Received: null
+
+      at <anonymous> (/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/tools/formal-verification/gate/vtk-qualify.test.ts:1774:65)
+✗ ACT-CLINEMM-VTK-08-C8-C1 — K06: the production-mutation detail digest is recomputed from the ACTUAL artefact bytes > K06-E: changing ONLY the terminal newline is REFUSED [1.90ms]
+1782 | 		const dir = mkdtempSync(join(tmpdir(), "vtk08-k06-f-"))
+1783 | 		const bytes = detailBytes()
+1784 | 		const receipt = receiptText(sha256Bytes(bytes))
+1785 | 		// damage -> refuse, restore -> accept
+1786 | 		writeFileSync(join(dir, DETAIL), Buffer.from(`${bytes.toString("utf8")}\n`, "utf8"))
+1787 | 		expect(runLayer(dir, receipt)).toBe("VTK08_PRODUCTION_DETAIL_INTEGRITY")
+                                        ^
+error: expect(received).toBe(expected)
+
+Expected: "VTK08_PRODUCTION_DETAIL_INTEGRITY"
+Received: null
+
+      at <anonymous> (/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/tools/formal-verification/gate/vtk-qualify.test.ts:1787:34)
+✗ ACT-CLINEMM-VTK-08-C8-C1 — K06: the production-mutation detail digest is recomputed from the ACTUAL artefact bytes > K06-F: restoring the original exact bytes and receipt is ACCEPTED again [1.62ms]
+
+5 tests failed:
+✗ ACT-CLINEMM-VTK-08-C8-C1 — K06: the production-mutation detail digest is recomputed from the ACTUAL artefact bytes > K06-B: a syntactically valid but WRONG 64-hex digest is REFUSED at the detail-integrity boundary [1.20ms]
+✗ ACT-CLINEMM-VTK-08-C8-C1 — K06: the production-mutation detail digest is recomputed from the ACTUAL artefact bytes > K06-C: a correct receipt with ONE detail byte mutated after hashing is REFUSED [0.82ms]
+✗ ACT-CLINEMM-VTK-08-C8-C1 — K06: the production-mutation detail digest is recomputed from the ACTUAL artefact bytes > K06-D: a correct receipt whose detail artefact is missing, not a regular file, or an escaping symlink is REFUSED [0.88ms]
+✗ ACT-CLINEMM-VTK-08-C8-C1 — K06: the production-mutation detail digest is recomputed from the ACTUAL artefact bytes > K06-E: changing ONLY the terminal newline is REFUSED [1.90ms]
+✗ ACT-CLINEMM-VTK-08-C8-C1 — K06: the production-mutation detail digest is recomputed from the ACTUAL artefact bytes > K06-F: restoring the original exact bytes and receipt is ACCEPTED again [1.62ms]
+
+ 78 pass
+ 5 fail
+ 405 expect() calls
+Ran 83 tests across 1 file. [2.11s]

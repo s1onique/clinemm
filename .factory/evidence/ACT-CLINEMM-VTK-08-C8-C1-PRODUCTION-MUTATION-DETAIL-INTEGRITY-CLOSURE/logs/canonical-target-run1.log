@@ -1,0 +1,13 @@
+VTK-08 completion-admission target qualification  mode=qualify  target=vtk-08-completion-admission
+  run dir: /tmp/vtk08c1/canonical/run1
+  PASS  [VTK08_SUBJECT_IDENTITY] head=d90d9298a5563fe67e4f96c2b06f612dc6d865f9 tree=36e1411cbff4563ca20bdf126cb7cf87225c59f0
+  PASS  [VTK08_MODEL_IDENTITY] sha256=d620d6ab5bfc2f29e916d746e0976a895352b13dc740ae8102721c94e243e0c6
+  PASS  [VTK08_PROOF_AUDIT] static no-bypass scan clean
+  PASS  [VTK08_PROOF_AUDIT] dafny audit clean
+  PASS  [VTK08_PROOF_VERIFICATION] verified=67 (budget 120s)
+  PASS  [VTK08_EXTERNAL_GATE] witness-correspondence executed fresh exit=0 receipt=070d064efdbedfdf
+  PASS  [VTK08_EXTERNAL_GATE] model-mutation executed fresh exit=0 receipt=625887cd261561f6
+  PASS  [VTK08_EXTERNAL_GATE] production-mutation executed fresh exit=0 receipt=05c970fbae82b185
+
+VTK08_QUALIFICATION_VERDICT=PASS
+CANONICAL_EXIT=0

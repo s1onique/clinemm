@@ -1,0 +1,15 @@
+bf1314c9c5bac9c17f843ad25fcb33f1b8cdf78307895f50d600dc8cfa99358f  ./k06-controls-matrix.md
+9f614a07fbb08c5bf324f68296c9e3335a773d4a742f322edccba155702d157c  ./logs/canonical-receipt.txt
+f616fbbfdb3e9d4a454ee2ae5badb779b3c09f04e4461373642e5cca573eaaab  ./logs/canonical-target-run1.log
+319c3f4f88fdc4c6d4e21ccd71f6baadc05208c5a2a4a5b620dfbad3390baeff  ./logs/g01-repository-hygiene.log
+958977ff9f8ae341a72210526bc4b8d5566c6bb0d3b09bb64a0b3c0983a244a1  ./logs/g02-extension-check-types.log
+a8d608ee5a127918806f3dff9e276f8bef51de2d64213291adb731487511fd74  ./logs/gate-suite-committed.log
+a2c6606468de7b2d1fd6e1b12fc09a2e1e087cb12754e7d8a6b84f6162e6e056  ./logs/k06-green.log
+10f59bb6c205228bb0dad783be2b7d1f0673941d5ee922545c8122cb4495d9a7  ./logs/k06-red.log
+369ab6b344d96fea2ba81690f51da0b9fb7b6712ec818aa3025c585df95a37ac  ./logs/layers/model-mutants-detail.txt
+625887cd261561f670545433e98ba4a841c1643a0a65bd48d9ebf94c25eda918  ./logs/layers/model-mutants-receipt.txt
+4aed454e7b3d00f0c684aed8a5009b9fcb3a584985f92bc7283c330a8a490deb  ./logs/layers/production-mutants-detail.txt
+05c970fbae82b185986a1e79602d73091cd7081d3d74cc2dec8ad18679eb180b  ./logs/layers/production-mutants-receipt.txt
+99275047ae423a98c99dffa8264a9e00edccac4d1c7634b55bd370a5102b3985  ./logs/layers/production-mutation.process.log
+070d064efdbedfdfb54049ec854dd37aa844fc3f85082e44a6b0e395f5e76ed6  ./logs/layers/witness-correspondence-receipt.txt
+28eb095f40ad44444a0a86e67778d05b02372c6829b496823fe51615d93dcbdd  ./terminal-report.md
