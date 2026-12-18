@@ -568,6 +568,34 @@ export function setSdkControllerParserHelper(helper: MvdanShHelper | undefined):
  * option carries a pre-decided verdict: the closure always runs the real
  * policy pipeline.
  */
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C3-C3 (W1 R11-1): the pre-override base authority
+ * plus a synchronous liveness check for the bound task-scoped ALL override
+ * that composed it. Consumed at the decision boundary (after the parser-helper
+ * await) so a revocation that wins the ordering cannot be carried into a stale
+ * automatic dispatch.
+ */
+export interface HostAuthorizationRevalidation {
+	/** The pre-override base authorization the composition started from. */
+	baseHostAuthorization: CommandHostAuthorization
+	/** The original (unstripped) tool input the base authority applies to. */
+	baseToolInput: unknown
+	/**
+	 * Synchronous re-read of the bound authority. False when the bound
+	 * task-scoped ALL override is no longer the live authority for the SAME
+	 * owner (revoked, re-bound to another session, or the active owner moved).
+	 */
+	isStillValid: () => boolean
+}
+
+/** Result of the production host-authorization resolution closure. */
+export interface ResolvedHostAuthorization {
+	hostAuthorization: CommandHostAuthorization
+	toolInput: unknown
+	/** Present only when a task-scoped ALL override was composed. */
+	authorityRevalidation?: HostAuthorizationRevalidation
+}
+
 export function buildSdkControllerResolveHostAuthorization(options: {
 	/** Persisted auto-approval settings source (StateManager in production). */
 	getPersistedAutoApprovalSettings: () => AutoApprovalSettings | undefined
@@ -586,16 +614,23 @@ export function buildSdkControllerResolveHostAuthorization(options: {
 	mcpHub: McpHub | undefined
 	/** Live experimental sandbox mode source. */
 	resolveSandboxMode: () => SandboxMode | undefined
-}): (toolName: string, requestInput: unknown) => Promise<{ hostAuthorization: CommandHostAuthorization; toolInput: unknown }> {
+}): (toolName: string, requestInput: unknown) => Promise<ResolvedHostAuthorization> {
 	return async (_toolName, requestInput) => {
 		const persisted = options.getPersistedAutoApprovalSettings() ?? DEFAULT_AUTO_APPROVAL_SETTINGS
-		const sessionId = options.getSessionId()
-		const override = options.getOverride(sessionId)
 		// SINGLE SNAPSHOT — read the temporary-authority durable state ONCE and
 		// thread that exact immutable snapshot into BOTH the evidence builder
 		// AND the host authorization below.
 		const activeTempRoots = options.resolveActiveTemporaryExternalCanonicalRoots()
 		const pathAuthorityEvidence = await options.buildPathAuthorityEvidence(requestInput, activeTempRoots)
+		// ACT-CLINEMM-VTK-AA-01-C3-C3-C3 (W1 R11-1): read the active session id
+		// and its bound task-scoped override AFTER the async path-authority
+		// boundary. Reading them at entry and composing after the await let a
+		// revocation through the real host ingress that landed during the await
+		// be observed as a stale "all" snapshot and compose ALL authority anyway
+		// (frozen model: Compose(base, overrideValid=false) == base =>
+		// OrdinaryAsk, AA01_StaleOverrideNoAuthority; AA08_PreDispatchRevokeBlocks).
+		const sessionId = options.getSessionId()
+		const override = options.getOverride(sessionId)
 		const canonicalRoots = pathAuthorityEvidence?.roots
 		const canonicalCwd = pathAuthorityEvidence?.cwd ?? undefined
 		let hostAuthorization = getCommandHostAuthorization(
@@ -610,6 +645,7 @@ export function buildSdkControllerResolveHostAuthorization(options: {
 			},
 			requestInput,
 		)
+		const baseHostAuthorization = hostAuthorization
 		let toolInput = requestInput
 		if (override === "all") {
 			// Compose over the base auth we just computed; this preserves
@@ -620,6 +656,19 @@ export function buildSdkControllerResolveHostAuthorization(options: {
 			}
 			toolInput = stripRequiresApproval(requestInput)
 			hostAuthorization = applySeatbeltAuthorityEnvelope(hostAuthorization, options.resolveSandboxMode())
+			return {
+				hostAuthorization,
+				toolInput,
+				// ACT-CLINEMM-VTK-AA-01-C3-C3-C3 (W1 R11-1): ALL authority was
+				// composed from a bound task-scoped override. Expose the base
+				// authority plus a synchronous liveness check so the decision
+				// boundary can revalidate after ITS await.
+				authorityRevalidation: {
+					baseHostAuthorization,
+					baseToolInput: requestInput,
+					isStillValid: () => options.getSessionId() === sessionId && options.getOverride(sessionId) === "all",
+				},
+			}
 		}
 		return { hostAuthorization, toolInput }
 	}
@@ -721,6 +770,12 @@ export function buildSdkControllerEvaluateCommandToolApproval(options: {
 	) => Promise<{
 		hostAuthorization: CommandHostAuthorization
 		toolInput: unknown
+		/**
+		 * ACT-CLINEMM-VTK-AA-01-C3-C3-C3 (W1 R11-1): present when a task-scoped
+		 * ALL override was composed; revalidated at the decision boundary after
+		 * the parser-helper await.
+		 */
+		authorityRevalidation?: HostAuthorizationRevalidation
 	}>
 	/** Override the helper. Production uses `() => sdkControllerParserHelper`. */
 	getHelper: () => MvdanShHelper
@@ -795,7 +850,8 @@ export function buildSdkControllerEvaluateCommandToolApproval(options: {
 		if (!isCommandTool(request.toolName)) {
 			return undefined
 		}
-		const { hostAuthorization, toolInput } = await options.resolveHostAuthorization(request.toolName, request.input)
+		const resolvedHostAuthorization = await options.resolveHostAuthorization(request.toolName, request.input)
+		const { hostAuthorization, toolInput } = resolvedHostAuthorization
 		// ACT-CLINEMM-SEATBELT-YOLO-APPROVAL-FRICTION-RECON01-CORRECTION01
 		// Inner probe: fires immediately AFTER the production
 		// `resolveHostAuthorization` closure returns and BEFORE the
@@ -963,7 +1019,18 @@ export function buildSdkControllerEvaluateCommandToolApproval(options: {
 				},
 			})
 		}
-		const result = evaluateCommandToolApprovalWithPlan(frozenToolInput, hostAuthorization, {
+		// ACT-CLINEMM-VTK-AA-01-C3-C3-C3 (W1 R11-1): the composed authority
+		// crossed the parser-helper await. Revalidate the bound task-scoped
+		// override that justified ALL authority BEFORE the decision is made so a
+		// revocation that won the ordering through the real host ingress cannot
+		// be carried into a stale automatic dispatch. When the bound authority is
+		// no longer live, decide against the pre-override base authority with
+		// the original input (frozen model: Compose(base, false) == base).
+		const authorityRevalidation = resolvedHostAuthorization.authorityRevalidation
+		const authorityLost = authorityRevalidation !== undefined && !authorityRevalidation.isStillValid()
+		const decisionHostAuthorization = authorityLost ? authorityRevalidation!.baseHostAuthorization : hostAuthorization
+		const decisionToolInput = authorityLost ? authorityRevalidation!.baseToolInput : frozenToolInput
+		const result = evaluateCommandToolApprovalWithPlan(decisionToolInput, decisionHostAuthorization, {
 			// The trusted parser helper is the ONLY sanctioned
 			// source of this value. We pass it through, cast only
 			// at the trust boundary (the helper enforces the
@@ -996,7 +1063,7 @@ export function buildSdkControllerEvaluateCommandToolApproval(options: {
 			// (no reformulation). The Coordinator handles the
 			// optional field, and the rest of the wiring is
 			// unchanged.
-			hostAuthorization,
+			hostAuthorization: decisionHostAuthorization,
 			// ACT-CLINEMM-SEATBELT-ALL-R5-AUTHORITY-IMPLEMENTATION01:
 			// Thread the executor-side Seatbelt obligation from
 			// the canonical policy chain. The runtime MUST stamp

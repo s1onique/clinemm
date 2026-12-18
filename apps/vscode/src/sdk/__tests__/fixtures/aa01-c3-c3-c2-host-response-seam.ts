@@ -20,6 +20,7 @@ import { join } from "node:path"
 import { AgentRuntime, type AgentTool } from "@cline/agents"
 import type { SandboxMode } from "@cline/core"
 import type { AgentModel, AgentModelEvent, AgentModelRequest, AgentToolContext } from "@cline/shared"
+import { setSessionAutoApprovalOverride as rpcSetSessionAutoApprovalOverride } from "@core/controller/state/setSessionAutoApprovalOverride"
 import { subscribeToState } from "@core/controller/state/subscribeToState"
 import { askResponse as handleAskResponse } from "@core/controller/task/askResponse"
 import { type AutoApprovalSettings, DEFAULT_AUTO_APPROVAL_SETTINGS } from "@shared/AutoApprovalSettings"
@@ -158,6 +159,22 @@ export interface HostSeam {
 	committedMessages: () => ExtensionState["clineMessages"]
 	queuedFollowUps: Array<{ sessionId: string; prompt: string }>
 	pendingApprovalOwner: () => PendingApprovalOwner | undefined
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C3-C3: the persisted auto-approval settings the
+	 * real authority closure reads (the manual base). */
+	persistedSettings: () => AutoApprovalSettings
+	/** Read the LIVE bound session override from the real SessionAutoApprovalStore. */
+	boundOverride: () => "all" | "none"
+	/**
+	 * Drive the REAL host task-mode ingress: the webview RPC handler
+	 * `core/controller/state/setSessionAutoApprovalOverride` ->
+	 * `SdkController.prototype.setSessionAutoApprovalOverride` ->
+	 * `SessionAutoApprovalStore.setOverride(activeSessionId, override)`. */
+	driveSessionAutoApprovalOverride: (override: "all" | "none") => Promise<void>
+	/** Calls observed at the rebuild coordinator (idle-deferred in production). */
+	overrideRebuildCalls: Array<{ prev: string }>
+	/** Install/clear a deterministic barrier at the real authority-evaluation await. */
+	setPathAuthorityGate: (gate: (() => Promise<void>) | undefined) => void
 	cleanup: () => void
 }
 
@@ -335,20 +352,31 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 	)
 
 	const decisions: DecisionRecord[] = []
+	// ACT-CLINEMM-VTK-AA-01-C3-C3-C3: deterministic barrier at the REAL authority-
+	// evaluation await. `buildSdkControllerResolveHostAuthorization` reads the
+	// override snapshot synchronously at entry, then `await`s
+	// `buildPathAuthorityEvidence`; this gate lets the witness pause the actual
+	// production evaluation after the snapshot read and before composition.
+	let pathAuthorityGate: (() => Promise<void>) | undefined
+	const setPathAuthorityGate = (gate: (() => Promise<void>) | undefined) => {
+		pathAuthorityGate = gate
+	}
 	const productionResolveHostAuthorization = buildSdkControllerResolveHostAuthorization({
 		getPersistedAutoApprovalSettings: () => settings.persisted,
 		getSessionId: () => sessionId,
 		getOverride: (sid) => store.getOverride(sid),
 		resolveActiveTemporaryExternalCanonicalRoots: () =>
 			resolveActiveTemporaryExternalCanonicalRootsFromBackingFile({ backingFilePath }),
-		buildPathAuthorityEvidence: (toolInput, temporaryExternalCanonicalRoots) =>
-			buildSdkControllerPathAuthorityEvidence({
+		buildPathAuthorityEvidence: async (toolInput, temporaryExternalCanonicalRoots) => {
+			if (pathAuthorityGate) await pathAuthorityGate()
+			return buildSdkControllerPathAuthorityEvidence({
 				toolInput,
 				temporaryExternalCanonicalRoots,
 				getLastKnownWorkspaceRoot: () => workspaceRoot,
 				getWorkspacePaths: async () => [workspaceRoot],
 				getWorkspaceRoot: async () => workspaceRoot,
-			}),
+			})
+		},
 		mcpHub: undefined,
 		resolveSandboxMode: () => settings.sandboxMode,
 	})
@@ -500,6 +528,31 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 		return state.clineMessages
 	}
 
+	const overrideRebuildCalls: Array<{ prev: string }> = []
+	const overrideIngressThis: Record<string, unknown> = {
+		sessions: { getActiveSession: () => activeSession },
+		sessionAutoApproval: store,
+		sessionAutoApprovalRebuild: {
+			handleOverrideChanged: (prev: string) => {
+				overrideRebuildCalls.push({ prev })
+				return false
+			},
+		},
+		postStateToWebview,
+	}
+	const driveSessionAutoApprovalOverride = async (override: "all" | "none"): Promise<void> => {
+		const controllerProxy = {
+			setSessionAutoApprovalOverride: (value: "all" | "none") =>
+				(
+					SdkController.prototype as unknown as {
+						setSessionAutoApprovalOverride: (this: unknown, value: "all" | "none") => Promise<void>
+					}
+				).setSessionAutoApprovalOverride.call(overrideIngressThis, value),
+		}
+		await rpcSetSessionAutoApprovalOverride(controllerProxy as never, { override } as never)
+	}
+	const boundOverride = (): "all" | "none" => store.getOverride(sessionId)
+
 	const cleanup = () => {
 		try {
 			rmSync(insideDir, { recursive: true, force: true })
@@ -534,6 +587,11 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 		committedMessages,
 		queuedFollowUps,
 		pendingApprovalOwner,
+		persistedSettings: () => settings.persisted,
+		boundOverride,
+		driveSessionAutoApprovalOverride,
+		overrideRebuildCalls,
+		setPathAuthorityGate,
 		cleanup,
 	}
 }
