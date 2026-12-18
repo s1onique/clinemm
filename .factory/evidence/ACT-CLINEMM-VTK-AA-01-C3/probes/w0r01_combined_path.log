@@ -1,0 +1,8 @@
+w0r01_combined_path.dfy(25,2): Error: assertion might not hold
+   |
+25 |   assert o !in s3.dispatched;
+   |   ^^^^^^
+
+
+Dafny program verifier finished with 0 verified, 1 error
+w0r01_combined_path.dfy EXIT=4

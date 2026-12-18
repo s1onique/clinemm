@@ -1,0 +1,8 @@
+w0r02_combined_temp.dfy(18,2): Error: assertion might not hold
+   |
+18 |   assert o !in s3.dispatched;
+   |   ^^^^^^
+
+
+Dafny program verifier finished with 0 verified, 1 error
+w0r02_combined_temp.dfy EXIT=4

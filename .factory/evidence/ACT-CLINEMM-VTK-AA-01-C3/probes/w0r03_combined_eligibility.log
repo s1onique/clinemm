@@ -1,0 +1,8 @@
+w0r03_combined_eligibility.dfy(17,2): Error: assertion might not hold
+   |
+17 |   assert o !in s3.dispatched;
+   |   ^^^^^^
+
+
+Dafny program verifier finished with 0 verified, 1 error
+w0r03_combined_eligibility.dfy EXIT=4
