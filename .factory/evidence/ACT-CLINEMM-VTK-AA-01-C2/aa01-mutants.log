@@ -1,0 +1,25 @@
+BASELINE_VERIFY=PASS verified=99 errors=0 sha256=640f8623567b8a34be184ee3518e093420a1b24f9d36602497d216a62eb8a9d9
+MUTANT M01 KILLED proof_failed expectedLemma=AA01_CompositionConserves errors=3 status=4
+MUTANT M02 KILLED proof_failed expectedLemma=AA02_HardDenyAbsorbing errors=1 status=4
+MUTANT M03 KILLED proof_failed expectedLemma=AA02_IndependentRequirementBlocked errors=1 status=4
+MUTANT M04 KILLED proof_failed expectedLemma=AA06_StaleBindingInert errors=1 status=4
+MUTANT M05 KILLED proof_failed expectedLemma=AA07_AtMostOneDispatch errors=1 status=4
+MUTANT M06 KILLED proof_failed expectedLemma=AA08_PreDispatchRevokeBlocks errors=5 status=4
+MUTANT M07 KILLED proof_failed expectedLemma=AA04_AutoGrantNoOwnPending errors=1 status=4
+MUTANT M08 KILLED proof_failed expectedLemma=AA09_IndependentPendingSurvivesAutoDispatch errors=1 status=4
+MUTANT M09 KILLED proof_failed expectedLemma=AA07_DistinctSameTextNotCoalesced errors=2 status=4
+MUTANT M10 KILLED proof_failed expectedLemma=AA01_EvidenceSubstitutionRejected errors=1 status=4
+MUTANT M11 KILLED proof_failed expectedLemma=AA06_MatchingRejectionSettles errors=1 status=4
+MUTANT M12 KILLED proof_failed expectedLemma=AA06_RejectionNotRevivedByLaterApproval errors=1 status=4
+MUTANT M13 KILLED proof_failed expectedLemma=AA02_IndependentRequirementBlocked errors=1 status=4
+MUTANT M14 KILLED proof_failed expectedLemma=AA04_StaleAdmissionRefused errors=1 status=4
+MUTANT M15 KILLED proof_failed expectedLemma=AA04_DuplicateAdmissionNoAuthority errors=1 status=4
+MUTANT M16 KILLED proof_failed expectedLemma=AA07_KeySubstitutionRefused errors=1 status=4
+MUTANT M17 KILLED proof_failed expectedLemma=AA08_SwitchIdentityBlocksStalePending errors=1 status=4
+MUTANT M18 KILLED proof_failed expectedLemma=AA01_EvidenceSubstitutionRejected errors=1 status=4
+MUTANT M19 KILLED proof_failed expectedLemma=AA09_StalePublicationIgnored errors=1 status=4
+MUTANT M20 KILLED proof_failed expectedLemma=AA06_ForeignOccurrenceInert errors=1 status=4
+MUTANT M20b KILLED proof_failed expectedLemma=WitnessFreshOccurrenceAfterRejection errors=1 status=4
+RESTORATION PASS sha256=640f8623567b8a34be184ee3518e093420a1b24f9d36602497d216a62eb8a9d9 verified=99 errors=0
+AA01_PROOF_MUTANTS=PASS killed=21/21
+EXIT=0
