@@ -1,0 +1,22 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+tools/formal-verification/verification/vtk08c7.model-mutants.classifier.test.ts:
+[0m[32m✓[0m [0mVTK-08-C7 W2.1 — the hardened model-mutation classifier admits ONLY designated semantic kills[2m >[0m[1m an intended SEMANTIC rejection at the DESIGNATED lemma is KILLED[0m [0m[2m[0.96ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-08-C7 W2.1 — the hardened model-mutation classifier admits ONLY designated semantic kills[2m >[0m[1m NO FALSE KILL: a PARSE/SYNTAX error on a non-zero exit is INVALID_MUTANT[0m [0m[2m[0.09ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-08-C7 W2.1 — the hardened model-mutation classifier admits ONLY designated semantic kills[2m >[0m[1m NO FALSE KILL: a RESOLUTION/TYPE error on a non-zero exit is INVALID_MUTANT[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-08-C7 W2.1 — the hardened model-mutation classifier admits ONLY designated semantic kills[2m >[0m[1m a semantic failure at a NON-designated lemma is NOT a kill (UNEXPECTED_FAILURE)[0m [0m[2m[0.04ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-08-C7 W2.1 — the hardened model-mutation classifier admits ONLY designated semantic kills[2m >[0m[1m a SURVIVING mutant (verifier exit 0) is SURVIVED, never killed[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-08-C7 W2.1 — the hardened model-mutation classifier admits ONLY designated semantic kills[2m >[0m[1m nonzero exit with EMPTY output is UNEXPECTED_FAILURE, never killed[0m [0m[2m[0.01ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-08-C7 W2.1 — the hardened model-mutation classifier admits ONLY designated semantic kills[2m >[0m[1m nonzero exit with output but ZERO diagnostics is UNEXPECTED_FAILURE, never killed[0m
+[0m[32m✓[0m [0mVTK-08-C7 W2.1 — the hardened model-mutation classifier admits ONLY designated semantic kills[2m >[0m[1m a TIMEOUT is INFRA_ERROR, never killed[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-08-C7 W2.1 — the hardened model-mutation classifier admits ONLY designated semantic kills[2m >[0m[1m a SIGNALLED child is INFRA_ERROR, never killed[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-08-C7 W2.1 — the hardened model-mutation classifier admits ONLY designated semantic kills[2m >[0m[1m a SPAWN failure is INFRA_ERROR, never killed[0m [0m[2m[0.01ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-08-C7 W2.1 — the hardened model-mutation classifier admits ONLY designated semantic kills[2m >[0m[1m an UNEXPECTED EXIT code with a designated semantic diagnostic is UNEXPECTED_FAILURE[0m [0m[2m[0.01ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-08-C7 W2.1 — the hardened model-mutation classifier admits ONLY designated semantic kills[2m >[0m[1m baseline acceptance requires the exact frozen verified/error summary[0m [0m[2m[0.11ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-08-C7 W2.1 — a REAL malformed mutant is rejected as INVALID_MUTANT (no false kill)[2m >[0m[1m a syntax-broken copy of the frozen model is INVALID_MUTANT, never KILLED[0m [0m[2m[[1m632.31ms[0m[2m][0m
+
+[0m[32m 13 pass[0m
+[0m[2m 0 fail[0m
+ 26 expect() calls
+Ran 13 tests across 1 file. [0m[2m[[1m1175.00ms[0m[2m][0m
+GATE_B_EXIT=0

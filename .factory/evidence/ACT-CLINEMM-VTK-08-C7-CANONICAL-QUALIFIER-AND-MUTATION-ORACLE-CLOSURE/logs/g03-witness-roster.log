@@ -1,0 +1,139 @@
+(node:26113) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:26222) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:26220) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:26221) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/vtk08c2.mandatory-work-authority.discriminator.test.ts > ACT-CLINEMM-VTK-08-C2 W2 — mandatory work vs completion authority > A01 — a genuinely mandatory outstanding obligation HOLDS the completion gate
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c2.mandatory-work-authority.discriminator.test.ts > ACT-CLINEMM-VTK-08-C2 W2 — mandatory work vs completion authority > A02 — the matched eligible control RELEASES the gate after real settlement
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c2.mandatory-work-authority.discriminator.test.ts > ACT-CLINEMM-VTK-08-C2 W2 — mandatory work vs completion authority > A03 — a missing / wrong-oracle observation cannot satisfy the obligation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c2.mandatory-work-authority.discriminator.test.ts > ACT-CLINEMM-VTK-08-C2 W2 — mandatory work vs completion authority > A04 — an unrelated ledger's outstanding obligation cannot manufacture THIS ledger's hold
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c2.mandatory-work-authority.discriminator.test.ts > ACT-CLINEMM-VTK-08-C2 W2 — mandatory work vs completion authority > A04 — an unrelated ledger's outstanding obligation cannot manufacture THIS ledger's hold
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/vtk08c2.mandatory-work-authority.discriminator.test.ts (4 tests) 99ms
+stderr | src/sdk/__tests__/vtk08c3.cross-authority.composition.witness.test.ts > ACT-CLINEMM-VTK-08-C3 W2 — A05 composed cross-authority witness > A05-W — work-first: upstream holds, qualify releases upstream, downstream still holds then commits after settlement
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts > ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authority > HJ01 — blocked: the REAL runtime gate HOLDS, the runtime continues, and no successful terminal authorization commits
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09, CP10/CP11) > B01 — release freezes in the authorizing transition: post-release registration, qualification, invalidation and re-evaluation are REFUSED and the frozen domain/revision is conserved
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09, CP10/CP11) > B03 — permitted vs forbidden writer on the DEFERRED path: guards hold with zero completed-phase writes, then the SINGLE production writer commits once and a repeated evaluation does not commit twice
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts > ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authority > HJ02 — eligible: the REAL runtime emits the terminal events, the production bridge transmits them, and the coordinator commits at the production writer
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c3.cross-authority.composition.witness.test.ts > ACT-CLINEMM-VTK-08-C3 W2 — A05 composed cross-authority witness > A05-W — work-first: upstream holds, qualify releases upstream, downstream still holds then commits after settlement
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09, CP10/CP11) > B03 — permitted vs forbidden writer on the DEFERRED path: guards hold with zero completed-phase writes, then the SINGLE production writer commits once and a repeated evaluation does not commit twice
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c3.cross-authority.composition.witness.test.ts > ACT-CLINEMM-VTK-08-C3 W2 — A05 composed cross-authority witness > A05-O — observation-first: settle observation while mandatory child outstanding; upstream still withholds; after qualification success
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09, CP10/CP11) > B03 — permitted vs forbidden writer on the DEFERRED path: guards hold with zero completed-phase writes, then the SINGLE production writer commits once and a repeated evaluation does not commit twice
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts > ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authority > HJ02 — eligible: the REAL runtime emits the terminal events, the production bridge transmits them, and the coordinator commits at the production writer
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09, CP10/CP11) > B03 — permitted vs forbidden writer on the DEFERRED path: guards hold with zero completed-phase writes, then the SINGLE production writer commits once and a repeated evaluation does not commit twice
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts > ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authority > HJ03 — causal negative: the SAME authentic events with a MISMATCHED session identity cannot commit as this session's completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c3.cross-authority.composition.witness.test.ts > ACT-CLINEMM-VTK-08-C3 W2 — A05 composed cross-authority witness > A05-Autonomy — each outstandingAutonomousWork disjunct refuses downstream; cleared control admits
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09, CP10/CP11) > B02/CP09 — the REAL owner triple: a FOREIGN owner's terminal obligation neither holds nor can be settled by the local owner, and a local obligation cannot be settled by a foreign owner (with the matched local positive)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP04 — a REAL missing external artifact cannot qualify the item; the obligation stays mandatory outstanding and the gate holds; the accepted-current control then releases
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/vtk08c3.cross-authority.composition.witness.test.ts (3 tests) 150ms
+stderr | src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts > ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authority > OP04b — the PRODUCTION-SELECTED (Elm) authority's REAL decision is recorded through the incumbent audit sink
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts > ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authority > OP01 — work-first: upstream holds on mandatory work; after qualification the SAME upstream provider still holds on the outstanding observation; settlement then admits authentic completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP08 — multiple required owned observations: partial and duplicate settlement conserve EXACTLY the remaining ids, a foreign consume does nothing, and the drain releases only when the local set is empty
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP10 — the held candidate survives legitimate re-evaluation and stays blocked until the rightful settlement
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts > ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authority > OP02 — observation-first: settling the observation while mandatory work is outstanding still refuses; after qualification the authentic completion commits
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP10b — a STALE candidate (epoch supersession by the real minter) is dropped and no later settlement can commit it
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP11a — competing guards hold the deferred commit with zero completed-phase writes and release when cleared: owner-running, unknown prompt authority, positive pending prompts
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts > ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authority > OP03 — genuine DOWNSTREAM deferral: upstream is released, the coordinator HOLDS on the real owned observation, and only settlement + the production drain trigger commits
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts > ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authority > OP03 — genuine DOWNSTREAM deferral: upstream is released, the coordinator HOLDS on the real owned observation, and only settlement + the production drain trigger commits
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP11b — the LAUNCHED-JOB per-job guard: a real launched background job with a live notify marker holds the deferred commit (zero completed phases) and the wake-delivered suppression prevents the originating commit
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts > ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authority > OP03 — genuine DOWNSTREAM deferral: upstream is released, the coordinator HOLDS on the real owned observation, and only settlement + the production drain trigger commits
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP11c — the CONTAINMENT guard: an unresolved containment failure for the ACTIVE owner holds the deferred commit with zero completed-phase writes; clearing it releases the SAME target
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts > ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authority > F01 — terminal-ledger freeze: a legitimate new mandatory registration on a TERMINAL ledger is REFUSED by the real transition authority, with a nonterminal positive control
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts > ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authority > F01 — terminal-ledger freeze: a legitimate new mandatory registration on a TERMINAL ledger is REFUSED by the real transition authority, with a nonterminal positive control
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP11d — the ELM final authority HOLD: the production-selected compiled Elm decision withholds the deferred commit (zero completed-phase writes); retiring the pending prompt lets the SAME target commit once
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts > ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authority > F02 — freeze is a LEDGER-RECORD freeze: qualification mutation/invalidation is refused, while the external artifact may change without touching the frozen record
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP10c — the HELD candidate ROW is conserved across re-registration and is the row the production seam promotes
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts > ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authority > F03 — the frozen ledger and the subsequent authentic completion commit are bound to the SAME session/task/attempt identity
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts (12 tests) 372ms
+ ✓ src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts (11 tests) 388ms
+
+ Test Files  4 passed (4)
+      Tests  30 passed (30)
+   Start at  14:59:41
+   Duration  13.79s (transform 36.10s, setup 48.97s, import 3.81s, tests 1.01s, environment 1ms)
+
+ROSTER_EXIT=0

@@ -1,0 +1,49 @@
+(node:37398) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:37433) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/vtk08c7.mutant-m02.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP04b — the ACTUAL qualification authority refuses wrong-oracle, wrong-subject and stale-binding qualification; the current one releases
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/vtk08c7.mutant-m02.production-mapping.test.ts (13 tests | 1 failed | 12 skipped) 30ms
+     ↓ B01 — release freezes in the authorizing transition: post-release registration, qualification, invalidation and re-evaluation are REFUSED and the frozen domain/revision is conserved
+     ↓ B03 — permitted vs forbidden writer on the DEFERRED path: guards hold with zero completed-phase writes, then the SINGLE production writer commits once and a repeated evaluation does not commit twice
+     ↓ B02/CP09 — the REAL owner triple: a FOREIGN owner's terminal obligation neither holds nor can be settled by the local owner, and a local obligation cannot be settled by a foreign owner (with the matched local positive)
+     ↓ CP04 — a REAL missing external artifact cannot qualify the item; the obligation stays mandatory outstanding and the gate holds; the accepted-current control then releases
+     ↓ CP08 — multiple required owned observations: partial and duplicate settlement conserve EXACTLY the remaining ids, a foreign consume does nothing, and the drain releases only when the local set is empty
+     ↓ CP10 — the held candidate survives legitimate re-evaluation and stays blocked until the rightful settlement
+     ↓ CP10b — a STALE candidate (epoch supersession by the real minter) is dropped and no later settlement can commit it
+     ↓ CP11a — competing guards hold the deferred commit with zero completed-phase writes and release when cleared: owner-running, unknown prompt authority, positive pending prompts
+     ↓ CP11b — the LAUNCHED-JOB per-job guard: a real launched background job with a live notify marker holds the deferred commit (zero completed phases) and the wake-delivered suppression prevents the originating commit
+     ↓ CP11c — the CONTAINMENT guard: an unresolved containment failure for the ACTIVE owner holds the deferred commit with zero completed-phase writes; clearing it releases the SAME target
+     ↓ CP11d — the ELM final authority HOLD: the production-selected compiled Elm decision withholds the deferred commit (zero completed-phase writes); retiring the pending prompt lets the SAME target commit once
+     ↓ CP10c — the HELD candidate ROW is conserved across re-registration and is the row the production seam promotes
+     × CP04b — the ACTUAL qualification authority refuses wrong-oracle, wrong-subject and stale-binding qualification; the current one releases 28ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/vtk08c7.mutant-m02.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP04b — the ACTUAL qualification authority refuses wrong-oracle, wrong-subject and stale-binding qualification; the current one releases
+AssertionError: expected 'verified' not to be 'verified' // Object.is equality
+ ❯ src/sdk/__tests__/vtk08c7.mutant-m02.production-mapping.test.ts:965:36
+    963|   expect(wrongOracleAttempt.kind).not.toBe("refused")
+    964|   const wrongOracle = binding.coordinator.lastItemObservation("child-s…
+    965|   expect(wrongOracle?.verdict).not.toBe("verified")
+       |                                    ^
+    966|   expect(wrongOracle?.receiptId).toContain("child-structure")
+    967|   expect(binding.projection().mandatoryOutstanding).toContain("child-s…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 skipped (13)
+   Start at  15:02:04
+   Duration  3.68s (transform 2.55s, setup 2.74s, import 841ms, tests 30ms, environment 0ms)
+
+MUTANT_EXIT=1

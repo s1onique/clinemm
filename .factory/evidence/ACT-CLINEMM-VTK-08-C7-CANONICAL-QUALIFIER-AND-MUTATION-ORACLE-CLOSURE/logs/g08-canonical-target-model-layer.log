@@ -1,0 +1,13 @@
+VTK-08 completion-admission target qualification  mode=qualify  target=vtk-08-completion-admission
+  run dir: /tmp/vtk08c7-w1b-run
+  PASS  [VTK08_MODEL_IDENTITY] sha256=d620d6ab5bfc2f29e916d746e0976a895352b13dc740ae8102721c94e243e0c6
+  PASS  [VTK08_PROOF_AUDIT] static no-bypass scan clean
+  PASS  [VTK08_PROOF_AUDIT] dafny audit clean
+  PASS  [VTK08_PROOF_VERIFICATION] verified=67 (budget 120s)
+  PASS  [VTK08_EXTERNAL_GATE] witness-correspondence executed fresh exit=0 receipt=f3191df083c96a9e
+  PASS  [VTK08_EXTERNAL_GATE] model-mutation executed fresh exit=0 receipt=3f598aee8496715e
+
+  FAIL  VTK08_REQUIRED_GATE_MISSING: required VTK-08 layer 'production-mutation' has no producer at tools/formal-verification/verification/vtk08c7.production-mutants.ts
+
+VTK08_QUALIFICATION_VERDICT=FAIL
+REAL_EXIT=1

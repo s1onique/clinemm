@@ -1,0 +1,3 @@
+VTK08_TARGET=REGISTERED
+VTK_CANONICAL_QUALIFICATION=FAIL
+FAILURE=VTK08_REQUIRED_GATE_MISSING: required VTK-08 layer 'production-mutation' has no producer at tools/formal-verification/verification/vtk08c7.production-mutants.ts
