@@ -1,0 +1,27 @@
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-MJHuum/toca-handoff-mutants-2fef51bc05b3cd9458ceb3a8414c442b-6D0F2R/mutant-M06.dfy(679,0): Error: a postcondition could not be proved on this return path
+    |
+679 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-MJHuum/toca-handoff-mutants-2fef51bc05b3cd9458ceb3a8414c442b-6D0F2R/mutant-M06.dfy(678,34): Related location: this is the postcondition that could not be proved
+    |
+678 |   ensures PauseStep(s).exhaustion == s.exhaustion
+    |                                   ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-MJHuum/toca-handoff-mutants-2fef51bc05b3cd9458ceb3a8414c442b-6D0F2R/mutant-M06.dfy(745,0): Error: a postcondition could not be proved on this return path
+    |
+745 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-MJHuum/toca-handoff-mutants-2fef51bc05b3cd9458ceb3a8414c442b-6D0F2R/mutant-M06.dfy(742,34): Related location: this is the postcondition that could not be proved
+    |
+742 |   ensures PauseStep(s).exhaustion == s.exhaustion
+    |                                   ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-MJHuum/toca-handoff-mutants-2fef51bc05b3cd9458ceb3a8414c442b-6D0F2R/mutant-M06.dfy(1720,2): Error: assertion might not hold
+     |
+1720 |   assert sp.exhaustion == Exhausted;
+     |   ^^^^^^
+
+
+Dafny program verifier finished with 144 verified, 3 errors

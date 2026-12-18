@@ -1,0 +1,12 @@
+VTK-TOCA committed-handoff qualification  mode=qualify  target=toca.committed-handoff-settlement
+  run dir: /private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-s8lzvf/vtk-toca-handoff-run-sH1cdI
+  PASS  [TOCA_HANDOFF_MODEL_IDENTITY] sha256=c9b8ec06fdb4a19551278ac799b94d03df8f32ad2fc5196b91a282c7198dd17d
+  PASS  [TOCA_HANDOFF_PROOF_AUDIT] static no-bypass scan clean
+  PASS  [TOCA_HANDOFF_PROOF_AUDIT] dafny audit clean
+  PASS  [TOCA_HANDOFF_PROOF_VERIFICATION] verified=147 (budget 120s)
+  PASS  [TOCA_HANDOFF_EXTERNAL_GATE] formal-verify executed fresh exit=0 receipt=ca0537c8616217ee
+  PASS  [TOCA_HANDOFF_EXTERNAL_GATE] correspondence executed fresh exit=0 receipt=6541ccbf4c438de9
+  PASS  [TOCA_HANDOFF_EXTERNAL_GATE] mutation-campaign executed fresh exit=0 receipt=875e22ae539103df
+
+TOCA_HANDOFF_QUALIFICATION_VERDICT=PASS
+F07_EXIT=0

@@ -1,0 +1,17 @@
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-MJHuum/toca-handoff-mutants-2fef51bc05b3cd9458ceb3a8414c442b-6D0F2R/mutant-M03.dfy(482,0): Error: a postcondition could not be proved on this return path
+    |
+482 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-MJHuum/toca-handoff-mutants-2fef51bc05b3cd9458ceb3a8414c442b-6D0F2R/mutant-M03.dfy(481,10): Related location: this is the postcondition that could not be proved
+    |
+481 |   ensures !Authenticates(s, h, d)
+    |           ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-MJHuum/toca-handoff-mutants-2fef51bc05b3cd9458ceb3a8414c442b-6D0F2R/mutant-M03.dfy(1000,2): Error: assertion might not hold
+     |
+1000 |   assert DischargedIn(sErr, Handoff(11, o, 0, 4, 8, TerminalCompleted, true)) == {};
+     |   ^^^^^^
+
+
+Dafny program verifier finished with 145 verified, 2 errors

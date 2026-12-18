@@ -1,0 +1,71 @@
+# Elm vendor build (pinned 0.19.2)
+=== BUILD completion-authority ===
+[build-elm] compiling Main.elm -> vendor/completion-authority.js (elm 0.19.2 via /opt/homebrew/bin/elm)
+Verifying dependencies (0/8)Verifying dependencies (1/8)Verifying dependencies (2/8)Verifying dependencies (3/8)Verifying dependencies (4/8)Verifying dependencies (5/8)Verifying dependencies (6/8)Verifying dependencies (7/8)Verifying dependencies (8/8)                            Dependencies ready!
+Compiling ...Compiling (1)Compiling (2)Compiling (3)Compiling (4)Success! Compiled 4 modules.
+
+    Main ───> /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/elm/completion-authority/vendor/completion-authority.js
+
+[build-elm] done:
+   elm version             -> 0.19.2
+   elm compiler path       -> /opt/homebrew/bin/elm
+   elm compiler sha256     -> 3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b
+   completion-authority.js -> a65e3bc4fe84c56fb3d03933098c59907f2648ee2ff2f08b4c238709eae61dfa
+   Main.elm               -> fae9be55d4b1480cdab821804f92797328cf52ebca0c5a031ba72eb5c92c3f77
+   Authority.elm          -> 32bc4c3374edee5a603907b0cd01ef5eb2024e33ee82ab5b8aee5e7ad6ba23ec
+   Domain.elm             -> 3ebd249ae5de99ec2975a4f9fe2723e2c9ec537236c88c7531fd47cee69b4c8c
+   Codec.elm              -> 352a5c5b79d5a60e159b3f40574a193c6acac3a2372385058065a4352a887c5f
+   elm.json               -> f80085e147781d502776a7e0c60f4860e0fde8e9e067337b2cc5eab451be1091
+EXIT_completion-authority=0
+=== BUILD task-header-orchestration ===
+[build-elm] compiling Main.elm -> vendor/task-header-orchestration.js (elm 0.19.2 via /opt/homebrew/bin/elm)
+Verifying dependencies (0/8)Verifying dependencies (1/8)Verifying dependencies (2/8)Verifying dependencies (3/8)Verifying dependencies (4/8)Verifying dependencies (5/8)Verifying dependencies (6/8)Verifying dependencies (7/8)Verifying dependencies (8/8)                            Dependencies ready!
+Compiling ...Compiling (1)Compiling (2)Compiling (3)Compiling (4)Success! Compiled 4 modules.
+
+    Main ───> /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/elm/task-header-orchestration/vendor/task-header-orchestration.js
+
+[build-elm] done:
+   elm version                   -> 0.19.2
+   elm compiler path             -> /opt/homebrew/bin/elm
+   elm compiler sha256           -> 3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b
+   task-header-orchestration.js  -> f7bd1739beaf6aaeb0c51098787ff37cb9a3c1214c537d855d4c2c75a3e4eb91
+   Main.elm                      -> c88a53e2e464bcb2a0419692dfc19477314a372eedb63ed80ede7a025f15b638
+   Orchestration.elm             -> f79dac250804f3dcebb36e4026e1d1bb1f239c97a8880b18fd98e08a8ccd5fae
+   Domain.elm                    -> 0533a61bcf972ba5f0f094e2abd66d86a659e27b559874bae8ad3c1770b74343
+   Codec.elm                     -> a7ef83abc23cdb5295556eef66824e4ed4f1e58c001e14c2a3cb0bb195175dfa
+   elm.json                      -> e73250f50f4388517313ae9e1daa1c079b7d3f089f9206016243d590439d1f4e
+EXIT_task-header-orchestration=0
+=== BUILD task-work-ledger ===
+[build-elm] capturing the material build inputs before compilation
+   build input digest (before) -> sha256:ec98d3524a5ab98f58b8c6fb9cfd911ee62c464f270f225911d1cad3eee26c2e
+[build-elm] compiling Main.elm -> vendor/task-work-ledger.js (elm 0.19.2 via /opt/homebrew/bin/elm)
+Verifying dependencies (0/8)Verifying dependencies (1/8)Verifying dependencies (2/8)Verifying dependencies (3/8)Verifying dependencies (4/8)Verifying dependencies (5/8)Verifying dependencies (6/8)Verifying dependencies (7/8)Verifying dependencies (8/8)                            Dependencies ready!
+Compiling ...Compiling (1)Compiling (2)Compiling (3)Compiling (4)Success! Compiled 4 modules.
+
+    Main ───> /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/elm/task-work-ledger/vendor/task-work-ledger.js
+
+[build-elm] binding vendor/task-work-ledger.js to its material build inputs
+   build input digest (after)  -> (see .build.json)
+[build-elm] done:
+   elm version            -> 0.19.2
+   elm compiler path      -> /opt/homebrew/bin/elm
+   task-work-ledger.js    -> 3df8edf81ea4003cd4f9eb6c621a635c6a803904e47304f21280ebd00eb3f15c
+EXIT_task-work-ledger=0
+=== BUILD background-notify-authority ===
+[build-elm] compiling Main.elm -> vendor/background-notify-authority.js (elm 0.19.2 via /opt/homebrew/bin/elm)
+Verifying dependencies (0/8)Verifying dependencies (1/8)Verifying dependencies (2/8)Verifying dependencies (3/8)Verifying dependencies (4/8)Verifying dependencies (5/8)Verifying dependencies (6/8)Verifying dependencies (7/8)Verifying dependencies (8/8)                            Dependencies ready!
+Compiling ...Compiling (1)Compiling (2)Compiling (3)Compiling (4)Success! Compiled 4 modules.
+
+    Main ───> /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/elm/background-notify-authority/vendor/background-notify-authority.js
+
+[build-elm] done:
+   elm version                            -> 0.19.2
+   elm compiler path                      -> /opt/homebrew/bin/elm
+   elm compiler sha256                    -> 3e65ac3e2817b89530775fc6664bc20fd7e7c5cd041bbb09eba5722a1037dc8b
+   background-notify-authority.js         -> b0fd250dcff001d1fc06f48cca5e74b039689f16978a528d048b0440aca82b40
+   Main.elm                               -> bd8847343c4ecdc7bf0de2f3213a50cebcea0f84bf2e02f1ab93d19f66d010a8
+   Policy.elm                             -> 17d667d7ab72f6b341552107ce240a3129bac0f34046767f41bbd65246e28b9d
+   Domain.elm                             -> 84a8e5c4431b2c96ba7c31ec48bd9dc559cbbe37d46b419ca0219a61ce0f1cdd
+   Codec.elm                              -> 25fa9850a0b94cb12211363657e938eed7f20515eeb61232c008e4b4cfc71b6c
+   elm.json                               -> ca85ad0e37096aeeefc7a7427f13485186ed54072bb3e294fbb98eb4ae50ac3f
+EXIT_background-notify-authority=0

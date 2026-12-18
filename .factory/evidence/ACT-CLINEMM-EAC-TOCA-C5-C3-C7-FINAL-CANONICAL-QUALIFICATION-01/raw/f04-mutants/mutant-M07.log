@@ -1,0 +1,32 @@
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-MJHuum/toca-handoff-mutants-2fef51bc05b3cd9458ceb3a8414c442b-6D0F2R/mutant-M07.dfy(778,0): Error: a postcondition could not be proved on this return path
+    |
+778 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-MJHuum/toca-handoff-mutants-2fef51bc05b3cd9458ceb3a8414c442b-6D0F2R/mutant-M07.dfy(777,54): Related location: this is the postcondition that could not be proved
+    |
+777 |   ensures RegisterStep(s, inv, run, d).recoveryBudget == s.recoveryBudget
+    |                                                       ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-MJHuum/toca-handoff-mutants-2fef51bc05b3cd9458ceb3a8414c442b-6D0F2R/mutant-M07.dfy(786,2): Error: a postcondition could not be proved on this return path
+    |
+786 |   case Register(inv, run, d) =>
+    |   ^^^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-MJHuum/toca-handoff-mutants-2fef51bc05b3cd9458ceb3a8414c442b-6D0F2R/mutant-M07.dfy(783,36): Related location: this is the postcondition that could not be proved
+    |
+783 |   ensures Step(s, e).recoveryBudget <= s.recoveryBudget
+    |                                     ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-MJHuum/toca-handoff-mutants-2fef51bc05b3cd9458ceb3a8414c442b-6D0F2R/mutant-M07.dfy(1544,0): Error: a postcondition could not be proved on this return path
+     |
+1544 | {
+     | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-MJHuum/toca-handoff-mutants-2fef51bc05b3cd9458ceb3a8414c442b-6D0F2R/mutant-M07.dfy(1540,54): Related location: this is the postcondition that could not be proved
+     |
+1540 |   ensures RegisterStep(s, inv, run, d).recoveryBudget == s.recoveryBudget
+     |                                                       ^^
+
+
+Dafny program verifier finished with 144 verified, 3 errors

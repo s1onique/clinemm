@@ -1,0 +1,5 @@
+# F02 dafny audit
+Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification
+AUDIT_EXIT=0
