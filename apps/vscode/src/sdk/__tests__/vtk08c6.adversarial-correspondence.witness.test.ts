@@ -930,4 +930,98 @@ describe("ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04
 		expect(promoted[0]?.text).toBe(heldAtBarrier?.text)
 		fx.dispose()
 	})
+
+	it("CP04b — the ACTUAL qualification authority refuses wrong-oracle, wrong-subject and stale-binding qualification; the current one releases", async () => {
+		// ACT-CLINEMM-VTK-08-C7 W2.3. C6 CP04 varied only the MISSING-artifact
+		// dimension. This case drives the production `verifyItem` dispatch
+		// (committed contract -> real host observation -> kernel consumption)
+		// across the actual binding dimensions.
+		const sessionId = "SESSION-VTK08C7-M02"
+		const { binding, artifact } = await attachTWL(sessionId)
+		qualifyArtifact(workspace, artifact)
+
+		const marked = join(workspace, "reports", "vtk08c7-marked.txt")
+		const other = join(workspace, "reports", "vtk08c7-other.txt")
+		const breakdown = await binding.coordinator.proposeBreakdown("root", [
+			{
+				itemId: "child-structure",
+				title: "a machine-checkable structure obligation",
+				verificationCondition: `structure:${marked}:DONE-MARKER`,
+			},
+			{
+				itemId: "child-other",
+				title: "an independent obligation with its own oracle",
+				verificationCondition: `exists:${other}`,
+			},
+		])
+		expect(breakdown.kind).toBe("committed")
+
+		// 1. WRONG ORACLE: the file exists, but it carries a DIFFERENT marker.
+		mkdirSync(join(workspace, "reports"), { recursive: true })
+		writeFileSync(marked, "WRONG-MARKER\n")
+		const wrongOracleAttempt = await binding.coordinator.verifyItem("child-structure")
+		expect(wrongOracleAttempt.kind).not.toBe("refused")
+		const wrongOracle = binding.coordinator.lastItemObservation("child-structure")
+		expect(wrongOracle?.verdict).not.toBe("verified")
+		expect(wrongOracle?.receiptId).toContain("child-structure")
+		expect(binding.projection().mandatoryOutstanding).toContain("child-structure")
+		expect(await taskWorkLedgerCompletionGate(sessionId)).toBeDefined()
+
+		// 2. CURRENT ORACLE POSITIVE: the committed marker now makes it qualify.
+		writeFileSync(marked, "DONE-MARKER\n")
+		const structureCommitted = await binding.coordinator.verifyItem("child-structure")
+		expect(structureCommitted.kind).toBe("committed")
+		expect(binding.projection().mandatoryOutstanding).not.toContain("child-structure")
+		const firstReceipt = binding.coordinator.lastItemObservation("child-structure")
+		expect(firstReceipt?.verdict).toBe("verified")
+
+		// 3. WRONG SUBJECT: the sibling's verified qualification cannot qualify
+		//    this independent obligation, whose own artifact is still absent.
+		const wrongSubjectAttempt = await binding.coordinator.verifyItem("child-other")
+		expect(wrongSubjectAttempt.kind).not.toBe("refused")
+		const wrongSubject = binding.coordinator.lastItemObservation("child-other")
+		expect(wrongSubject?.verdict).not.toBe("verified")
+		expect(wrongSubject?.receiptId).toContain("child-other")
+		expect(wrongSubject?.receiptId).not.toBe(firstReceipt?.receiptId)
+		expect(binding.projection().mandatoryOutstanding).toContain("child-other")
+
+		// 4. STALE BINDING: the real invalidation authority retracts qualification
+		//    evidence; the retracted obligation is outstanding again and the gate
+		//    holds, and a NEW qualification attempt uses a NEW receipt identity.
+		// 4. STALE / WRONG BINDING: the ACTUAL kernel refuses a REPLAYED receipt
+		//    identity at the (no longer current) request revision, and refuses a
+		//    receipt bound to a DIFFERENT obligation.
+		const structureConditionId = `cond:structure:${marked}:DONE-MARKER`
+		const replayed = await binding.coordinator.consumeVerification(
+			"child-structure",
+			firstReceipt!.receiptId,
+			"host_observation",
+			"verified",
+			structureConditionId,
+			1,
+		)
+		expect(replayed.kind).toBe("refused")
+		const borrowed = await binding.coordinator.consumeVerification(
+			"child-other",
+			firstReceipt!.receiptId,
+			"host_observation",
+			"verified",
+			`cond:exists:${other}`,
+			1,
+		)
+		expect(borrowed.kind).toBe("refused")
+		expect(binding.projection().mandatoryOutstanding).toContain("child-other")
+		expect(await taskWorkLedgerCompletionGate(sessionId)).toBeDefined()
+
+		// 5. CURRENT POSITIVE: the remaining obligation is qualified by its OWN
+		//    current receipt identity, and the gate releases only then.
+		writeFileSync(other, "done\n")
+		expect((await binding.coordinator.verifyItem("child-other")).kind).toBe("committed")
+		const otherReceipt = binding.coordinator.lastItemObservation("child-other")
+		expect(otherReceipt?.verdict).toBe("verified")
+		expect(otherReceipt?.receiptId).toContain("child-other")
+		expect(otherReceipt?.receiptId).not.toBe(firstReceipt?.receiptId)
+		expect((await binding.coordinator.verifyItem("root")).kind).toBe("committed")
+		expect(await taskWorkLedgerCompletionGate(sessionId)).toBeUndefined()
+	})
 })

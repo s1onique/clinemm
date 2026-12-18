@@ -2186,6 +2186,7 @@ export const VTK08_WITNESS_SUITES: readonly Vtk08WitnessSuiteSpec[] = [
 			"B03",
 			"B02/CP09",
 			"CP04",
+			"CP04b",
 			"CP08",
 			"CP10",
 			"CP10b",

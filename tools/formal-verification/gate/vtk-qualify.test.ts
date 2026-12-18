@@ -1397,7 +1397,7 @@ describe("VTK-08-C7 W1 — the composite vtk-08-completion-admission target is R
 		expect(new Set(target.productionMutantIds).size).toBe(target.productionMutantIds.length)
 		const cases = vtk08RequiredCaseRoster(target)
 		expect(new Set(cases).size).toBe(cases.length)
-		expect(cases.length).toBe(30)
+		expect(cases.length).toBe(31)
 	})
 
 	it("the COMPLETE witness receipt is accepted and its digest returned", () => {
