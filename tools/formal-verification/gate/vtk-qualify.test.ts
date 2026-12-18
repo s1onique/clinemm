@@ -119,6 +119,15 @@ import {
 	classifyProductionRun,
 } from "../verification/vtk09c1.production-mutants"
 import { AA01C3C4C1_PRODUCTION_DISPOSITIONS } from "../verification/aa01c3c4c1.required-coverage"
+import { AA01C3C4_PRODUCTION_VARIANTS } from "../verification/aa01c3c4.production-mutants.roster"
+import {
+	classifyKill,
+	designatedMatches,
+	parseVitestReport,
+	suiteFileResolvesUnder,
+	suiteGreen,
+	validateReportSchema,
+} from "../verification/aa01c3c4.production-mutants.report"
 
 const GATE_DIR = dirname(new URL(import.meta.url).pathname)
 const ROOT = resolve(GATE_DIR, "../../..")
@@ -2260,5 +2269,256 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C4-C1 W0 — independent required-coverage gu
 		const diag = diagnoseAa01RequiredCoverage(target, resolved, fullFamilies)
 		expect(diag.ok).toBe(true)
 		expect(() => assertAa01RequiredCoverage(target, resolved, fullFamilies)).not.toThrow()
+	})
+})
+
+// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C1 W1 — CANONICAL PRODUCTION-REPORT JOIN.
+// RED/GREEN controls for the integration between the isolated producer's raw
+// Vitest reports and the canonical validator. The synthetic positive control is
+// SCHEMA-VALID but synthetic only (never actual qualification).
+describe("ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C1 W1 — canonical production-report join (RED/GREEN)", () => {
+	const target = VTK_AA_01_TARGET
+	const productionGate = target.externalGates.find((g) => g.gateId === "production-mutation")!
+	const subject = { head: "a".repeat(40), tree: "b".repeat(40) }
+	const sha256Bytes = (b: Buffer): string => createHash("sha256").update(b).digest("hex")
+	const DETAIL = "production-mutants-detail.txt"
+	type MutAssertion = { title: string; status: string; failureMessages: string[] }
+	type MutReport = {
+		numTotalTests: number
+		numPassedTests: number
+		numFailedTests: number
+		numPendingTests: number
+		success: boolean
+		testResults: Array<{ name: string; status: string; message: string; assertionResults: MutAssertion[] }>
+	}
+
+	/** Write a synthetic positive fixture into a fresh dir and return its parts. */
+	const build = (): { dir: string; text: string; detail: string } => {
+		const dir = mkdtempSync(join(tmpdir(), "aa01-w1-"))
+		const fixture = aa01SyntheticReceipt(productionGate, target, subject)
+		writeFileSync(join(dir, fixture.detail!.name), fixture.detail!.bytes)
+		for (const art of fixture.artifacts ?? []) writeFileSync(join(dir, art.name), art.bytes)
+		return { dir, text: fixture.text, detail: fixture.detail!.bytes.toString("utf8") }
+	}
+
+	/** Locate the report file bound to an alias from the detail ARTIFACT rows. */
+	const artifactFile = (detail: string, alias: string): string => {
+		for (const line of detail.split("\n")) {
+			const m = /^ARTIFACT (\S+) file=(\S+) sha256=[0-9a-f]{64}$/.exec(line)
+			if (m !== null && m[1] === alias) return m[2]!
+		}
+		throw new Error(`no artifact alias ${alias}`)
+	}
+
+	/** Rewrite a raw report (mutating assertions) and re-derive counters + success. */
+	const rewriteReport = (
+		dir: string,
+		detail: string,
+		alias: string,
+		mutate: (assertions: MutAssertion[]) => void,
+	): { file: string; sha: string } => {
+		const file = artifactFile(detail, alias)
+		const report = JSON.parse(readFileSync(join(dir, file), "utf8")) as MutReport
+		for (const tr of report.testResults) mutate(tr.assertionResults)
+		let total = 0
+		let failed = 0
+		let passed = 0
+		let pending = 0
+		for (const tr of report.testResults) {
+			for (const a of tr.assertionResults) {
+				total += 1
+				if (a.status === "failed") failed += 1
+				else if (a.status === "passed") passed += 1
+				else pending += 1
+			}
+			tr.status = failed === 0 ? "passed" : "failed"
+		}
+		report.numTotalTests = total
+		report.numFailedTests = failed
+		report.numPassedTests = passed
+		report.numPendingTests = pending
+		report.success = failed === 0
+		const bytes = Buffer.from(`${JSON.stringify(report)}\n`, "utf8")
+		writeFileSync(join(dir, file), bytes)
+		return { file, sha: sha256Bytes(bytes) }
+	}
+
+	/** Replace the digest of an artifact alias in the detail and rewrite the detail. */
+	const redetail = (dir: string, detail: string, alias: string, newSha: string): string => {
+		const out = detail.split("\n").map((line) => {
+			const m = /^ARTIFACT (\S+) file=(\S+) sha256=([0-9a-f]{64})$/.exec(line)
+			if (m !== null && m[1] === alias) return `ARTIFACT ${alias} file=${m[2]} sha256=${newSha}`
+			return line
+		})
+		const bytes = Buffer.from(out.join("\n"), "utf8")
+		writeFileSync(join(dir, DETAIL), bytes)
+		return sha256Bytes(bytes)
+	}
+
+	/** Recompute the detail digest carried by the receipt. */
+	const withDetailSha = (text: string, detailSha: string): string =>
+		text.replace(/^AA01C3C4_PRODUCTION_DETAIL_SHA256=.*$/m, `AA01C3C4_PRODUCTION_DETAIL_SHA256=${detailSha}`)
+
+	const accept = (dir: string, text: string): string | null =>
+		boundaryOf(() => validateAa01GateReceipt(productionGate, target, text, subject, dir))
+
+	const specOf = (id: string): (typeof AA01C3C4_PRODUCTION_VARIANTS)[number] =>
+		AA01C3C4_PRODUCTION_VARIANTS.find((v) => v.id === id)!
+
+	it("GREEN: schema-valid synthetic positive control is accepted by the same validator", () => {
+		const { dir, text } = build()
+		expect(accept(dir, text)).toBeNull()
+	})
+
+	it("GREEN: the real producer row format (BASELINE/RESTORED ... skipped=0 ...) is parsed", () => {
+		const { detail } = build()
+		expect(detail).toMatch(/^BASELINE suite=\S+ exit=0 failed=0 skipped=0 PASS$/m)
+		expect(detail).toMatch(/^RESTORED suite=\S+ exit=0 failed=0 skipped=0 PASS$/m)
+	})
+
+	it("RED→GREEN: rehashed mutant report whose DESIGNATED assertion PASSED is refused", () => {
+		const { dir, text, detail } = build()
+		const variant = target.productionMutantIds[0]!
+		const spec = specOf(variant)
+		const alias = `REPORT:variant-${variant}-mutant`
+		const rewritten = rewriteReport(dir, detail, alias, (assertions) => {
+			for (const a of assertions) if (designatedMatches(a.title, spec.designatedCase)) a.status = "passed"
+		})
+		const detailSha = redetail(dir, detail, alias, rewritten.sha)
+		expect(accept(dir, withDetailSha(text, detailSha))).toBe("AA01_DETAIL_INTEGRITY")
+	})
+
+	it("RED→GREEN: rehashed mutant report whose DESIGNATED assertion is SKIPPED is refused", () => {
+		const { dir, text, detail } = build()
+		const variant = target.productionMutantIds[0]!
+		const spec = specOf(variant)
+		const alias = `REPORT:variant-${variant}-mutant`
+		const rewritten = rewriteReport(dir, detail, alias, (assertions) => {
+			for (const a of assertions) {
+				if (designatedMatches(a.title, spec.designatedCase)) {
+					a.status = "skipped"
+					a.failureMessages = []
+				}
+			}
+		})
+		const detailSha = redetail(dir, detail, alias, rewritten.sha)
+		expect(accept(dir, withDetailSha(text, detailSha))).toBe("AA01_DETAIL_INTEGRITY")
+	})
+
+	it("RED→GREEN: rehashed mutant report where an UNRELATED case failed (designated PASS) is refused", () => {
+		const { dir, text, detail } = build()
+		const variant = target.productionMutantIds[0]!
+		const spec = specOf(variant)
+		const alias = `REPORT:variant-${variant}-mutant`
+		const rewritten = rewriteReport(dir, detail, alias, (assertions) => {
+			let marked = false
+			for (const a of assertions) {
+				if (designatedMatches(a.title, spec.designatedCase)) {
+					a.status = "passed"
+					a.failureMessages = []
+				} else if (!marked) {
+					marked = true
+					a.status = "failed"
+					a.failureMessages = ["AssertionError: unrelated control failed"]
+				}
+			}
+		})
+		const detailSha = redetail(dir, detail, alias, rewritten.sha)
+		expect(accept(dir, withDetailSha(text, detailSha))).toBe("AA01_DETAIL_INTEGRITY")
+	})
+
+	it("RED→GREEN: a placeholder synthetic report is refused when the detail claims a kill", () => {
+		const { dir, text, detail } = build()
+		const variant = target.productionMutantIds[0]!
+		const alias = `REPORT:variant-${variant}-mutant`
+		const file = artifactFile(detail, alias)
+		const bytes = Buffer.from('{"synthetic":true}\n', "utf8")
+		writeFileSync(join(dir, file), bytes)
+		const detailSha = redetail(dir, detail, alias, sha256Bytes(bytes))
+		expect(accept(dir, withDetailSha(text, detailSha))).toBe("AA01_DETAIL_INTEGRITY")
+	})
+
+	it("RED→GREEN: a baseline report missing a REQUIRED second designated case of a shared suite is refused", () => {
+		const { dir, text, detail } = build()
+		const shared = specOf("PM-M01")
+		const base = shared.suite.split("/").pop()!
+		const alias = `REPORT:baseline-${base}`
+		const file = artifactFile(detail, alias)
+		const report = JSON.parse(readFileSync(join(dir, file), "utf8")) as MutReport
+		const tr = report.testResults[0]!
+		const drop = tr.assertionResults.findIndex((a) => designatedMatches(a.title, "E01-A-NEG"))
+		expect(drop).toBeGreaterThanOrEqual(0)
+		tr.assertionResults.splice(drop, 1)
+		let total = 0
+		for (const r of report.testResults) {
+			for (const a of r.assertionResults) {
+				void a
+				total += 1
+			}
+		}
+		report.numTotalTests = total
+		report.numPassedTests = total
+		report.numFailedTests = 0
+		report.numPendingTests = 0
+		report.success = true
+		const bytes = Buffer.from(`${JSON.stringify(report)}\n`, "utf8")
+		writeFileSync(join(dir, file), bytes)
+		const detailSha = redetail(dir, detail, alias, sha256Bytes(bytes))
+		expect(accept(dir, withDetailSha(text, detailSha))).toBe("AA01_DETAIL_INTEGRITY")
+	})
+
+	it("RED→GREEN: a wrong actual SUBJECT in the detail (receipt unchanged) is refused", () => {
+		const { dir, text, detail } = build()
+		const wrong = detail.replace(/^SUBJECT_HEAD=.*$/m, `SUBJECT_HEAD=${"c".repeat(40)}`)
+		const bytes = Buffer.from(wrong, "utf8")
+		writeFileSync(join(dir, DETAIL), bytes)
+		expect(accept(dir, withDetailSha(text, sha256Bytes(bytes)))).toBe("AA01_DETAIL_INTEGRITY")
+	})
+
+	it("RED→GREEN: a wrong recorded RUN identity in the receipt is refused", () => {
+		const { dir, text } = build()
+		expect(accept(dir, text.replace(/^AA01C3C4_PM_RUN_ID=.*$/m, "AA01C3C4_PM_RUN_ID=otherrun"))).toBe(
+			"AA01_DETAIL_INTEGRITY",
+		)
+	})
+
+	it("RED→GREEN: an empty/whitespace discriminator token cannot support a kill", () => {
+		const spec = specOf("PM-M04")
+		const report = {
+			numTotalTests: 1,
+			numFailedTests: 1,
+			numPassedTests: 0,
+			numPendingTests: 0,
+			success: false,
+			testResults: [
+				{
+					name: `/.worktrees/aa01c3c4-pm-r/${spec.suite}`,
+					status: "failed",
+					message: "",
+					assertionResults: [
+						{
+							title: `${spec.designatedCase} synthetic`,
+							status: "failed",
+							failureMessages: [`AssertionError: ${(spec.expectedTokens ?? [])[0]}`],
+						},
+					],
+				},
+			],
+		}
+		const run = { exit: 1, signal: null, timedOut: false, report: report as never }
+		expect(classifyKill(run, { ...spec, expectedTokens: ["   "], runId: "r" }).killed).toBe(false)
+		expect(classifyKill(run, { ...spec, expectedTokens: [], runId: "r" }).killed).toBe(false)
+		expect(classifyKill(run, { ...spec, runId: "r" }).killed).toBe(true)
+	})
+
+	it("interpreter negatives: placeholder schema, prefix collision, wrong worktree bind", () => {
+		expect(validateReportSchema(parseVitestReport('{"synthetic":true}'))).toMatchObject({ ok: false })
+		expect(designatedMatches("R16-20: other", "R16-2")).toBe(false)
+		expect(designatedMatches("E01-A-NEG manual", "E01-A")).toBe(false)
+		expect(designatedMatches("R16-2: delayed", "R16-2:")).toBe(true)
+		expect(suiteFileResolvesUnder("/x/apps/vscode/a.test.ts", "apps/vscode/a.test.ts", "run1")).toBe(false)
+		expect(
+			suiteFileResolvesUnder("/x/.worktrees/aa01c3c4-pm-run1/apps/vscode/a.test.ts", "apps/vscode/a.test.ts", "run1"),
+		).toBe(true)
 	})
 })

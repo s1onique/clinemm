@@ -341,7 +341,7 @@ const requiredPrefixesFor = (suite: string): string[] =>
 for (const suite of baselineSuites) {
 	const base = suite.split("/").pop()!
 	const run = runSuite(`baseline-${base}`, suite)
-	const green = suiteGreen(run, suite, requiredPrefixesFor(suite))
+	const green = suiteGreen(run, suite, requiredPrefixesFor(suite), runId)
 	detail.push(`BASELINE suite=${base} exit=${run.exit} failed=${countFailed(run.report)} skipped=${countSkipped(run.report)} ${green.ok ? "PASS" : "FAIL"}`)
 	if (!green.ok) failures.push(`BASELINE_NOT_POSITIVE: ${base} (${green.why})`)
 }
@@ -378,7 +378,7 @@ try {
 		if (mainCopySha !== originalHashes.get(v.file)!) failures.push(`${v.id}: AUTHORITATIVE_SOURCE_DRIFT`)
 
 		const run = runSuite(`variant-${v.id}-mutant`, v.suite)
-		const kill = classifyKill(run, v)
+		const kill = classifyKill(run, { ...v, runId })
 		const verdict = kill.killed ? "KILLED" : "NOT_KILLED"
 		verdicts.push({ id: v.id, verdict })
 		detail.push(
@@ -413,7 +413,7 @@ try {
 for (const suite of baselineSuites) {
 	const base = suite.split("/").pop()!
 	const run = runSuite(`restore-${base}`, suite)
-	const green = suiteGreen(run, suite, requiredPrefixesFor(suite))
+	const green = suiteGreen(run, suite, requiredPrefixesFor(suite), runId)
 	detail.push(`RESTORED suite=${base} exit=${run.exit} failed=${countFailed(run.report)} skipped=${countSkipped(run.report)} ${green.ok ? "PASS" : "FAIL"}`)
 	if (!green.ok) failures.push(`RESTORED_NOT_POSITIVE: ${base} (${green.why})`)
 }

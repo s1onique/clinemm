@@ -77,6 +77,14 @@ import {
 import { AA01_CORRESPONDENCE_ROWS, AA01_ROSTER_SUITE_PATHS } from "../verification/aa01c3c4.roster"
 import { AA01C3C4_PRODUCTION_VARIANTS } from "../verification/aa01c3c4.production-mutants.roster"
 import {
+	classifyKill,
+	countFailed,
+	countSkipped,
+	parseVitestReport,
+	suiteGreen,
+	type VitestReport,
+} from "../verification/aa01c3c4.production-mutants.report"
+import {
 	AA01C3C4C1_PRODUCTION_DISPOSITIONS,
 	AA01C3C4C1_REQUIRED_CONTROL_IDS,
 	AA01C3C4C1_REQUIRED_PROOF_FAMILIES,
@@ -5870,7 +5878,7 @@ const AA01_RECEIPT_KEYS: Record<string, ReadonlySet<string>> = {
 	]),
 	"production-mutation": new Set([
 		"AA01C3C4_PM_GATE", "AA01C3C4_PM_GATE_SHA256", "AA01C3C4_PM_MODEL_SHA256", "AA01C3C4_PM_ROSTER_SHA256",
-		"AA01C3C4_PM_SUBJECT_HEAD", "AA01C3C4_PM_SUBJECT_TREE", "AA01C3C4_PRODUCTION_MUTANT_IDS",
+		"AA01C3C4_PM_SUBJECT_HEAD", "AA01C3C4_PM_SUBJECT_TREE", "AA01C3C4_PM_RUN_ID", "AA01C3C4_PRODUCTION_MUTANT_IDS",
 		"AA01C3C4_PRODUCTION_MUTANTS_KILLED", "AA01C3C4_PRODUCTION_MUTANT_FAMILIES", "AA01C3C4_PRODUCTION_MUTATION_LAYER",
 		"AA01C3C4_PRODUCTION_DETAIL", "AA01C3C4_PRODUCTION_DETAIL_SHA256",
 	]),
@@ -6006,7 +6014,7 @@ function aa01RecomputeMutant(file: string, from: string, to: string): { original
 	return { originalSha: sha256(original), mutantSha: sha256(mutant), anchors }
 }
 
-function aa01VerifyProductionDetail(outDir: string, target: VtkAaTargetSpec): void {
+function aa01VerifyProductionDetail(outDir: string, target: VtkAaTargetSpec, receipt: Map<string, string>): void {
 	const detailPath = join(outDir, "production-mutants-detail.txt")
 	const lines = readFileSync(detailPath, "utf8").split("\n").filter((l) => l.length > 0)
 	const byVariant = new Map<string, Map<string, string>>()
@@ -6016,6 +6024,8 @@ function aa01VerifyProductionDetail(outDir: string, target: VtkAaTargetSpec): vo
 	const artifacts = new Map<string, { file: string; sha: string }>()
 	let subjectHeads = 0
 	let subjectTrees = 0
+	let detailSubjectHead = ""
+	let detailSubjectTree = ""
 	let runIds = 0
 	let runId = ""
 	for (const line of lines) {
@@ -6041,17 +6051,31 @@ function aa01VerifyProductionDetail(outDir: string, target: VtkAaTargetSpec): vo
 			continue
 		}
 		if (line.startsWith("ARTIFACT ")) throw new GateFailure("AA01_DETAIL_INTEGRITY", `malformed ARTIFACT row: ${line.slice(0, 100)}`)
-		const baseline = /^BASELINE suite=(\S+) exit=0 failed=0 PASS$/.exec(line)
-		if (baseline !== null) { baselineSuites.set(baseline[1]!, line); continue }
+		const baseline = /^BASELINE suite=(\S+) exit=(\d+) failed=(\d+) skipped=(\d+) (PASS|FAIL)$/.exec(line)
+		if (baseline !== null) {
+			if (baseline[5] !== "PASS" || baseline[2] !== "0" || baseline[3] !== "0" || baseline[4] !== "0") {
+				throw new GateFailure("AA01_DETAIL_INTEGRITY", `baseline row is not a clean positive: ${line.slice(0, 100)}`)
+			}
+			if (baselineSuites.has(baseline[1]!)) throw new GateFailure("AA01_DETAIL_INTEGRITY", `duplicate BASELINE suite ${baseline[1]}`)
+			baselineSuites.set(baseline[1]!, line)
+			continue
+		}
 		if (line.startsWith("BASELINE ")) throw new GateFailure("AA01_DETAIL_INTEGRITY", `baseline row is not a clean positive: ${line.slice(0, 100)}`)
-		const restored = /^RESTORED suite=(\S+) exit=0 failed=0 PASS$/.exec(line)
-		if (restored !== null) { restoredSuites.set(restored[1]!, line); continue }
+		const restored = /^RESTORED suite=(\S+) exit=(\d+) failed=(\d+) skipped=(\d+) (PASS|FAIL)$/.exec(line)
+		if (restored !== null) {
+			if (restored[5] !== "PASS" || restored[2] !== "0" || restored[3] !== "0" || restored[4] !== "0") {
+				throw new GateFailure("AA01_DETAIL_INTEGRITY", `restored row is not a clean positive: ${line.slice(0, 100)}`)
+			}
+			if (restoredSuites.has(restored[1]!)) throw new GateFailure("AA01_DETAIL_INTEGRITY", `duplicate RESTORED suite ${restored[1]}`)
+			restoredSuites.set(restored[1]!, line)
+			continue
+		}
 		if (line.startsWith("RESTORED ")) throw new GateFailure("AA01_DETAIL_INTEGRITY", `restored row is not a clean positive: ${line.slice(0, 100)}`)
 		const conserved = /^SOURCE_CONSERVED file=(\S+) sha256=([0-9a-f]{64})$/.exec(line)
 		if (conserved !== null) { conservedFiles.set(conserved[1]!, conserved[2]!); continue }
 		if (line.startsWith("SOURCE_CONSERVED ")) throw new GateFailure("AA01_DETAIL_INTEGRITY", `malformed SOURCE_CONSERVED row: ${line.slice(0, 100)}`)
-		if (line.startsWith("SUBJECT_HEAD=")) { subjectHeads += 1; continue }
-		if (line.startsWith("SUBJECT_TREE=")) { subjectTrees += 1; continue }
+		if (line.startsWith("SUBJECT_HEAD=")) { subjectHeads += 1; detailSubjectHead = line.slice("SUBJECT_HEAD=".length); continue }
+		if (line.startsWith("SUBJECT_TREE=")) { subjectTrees += 1; detailSubjectTree = line.slice("SUBJECT_TREE=".length); continue }
 		if (line.startsWith("RUN=")) { runIds += 1; runId = line.slice(4); continue }
 		if (line.startsWith("GATE=")) continue
 		throw new GateFailure("AA01_DETAIL_INTEGRITY", `unrecognised production detail line: ${line.slice(0, 100)}`)
@@ -6141,6 +6165,64 @@ function aa01VerifyProductionDetail(outDir: string, target: VtkAaTargetSpec): vo
 		if (!existsSync(p)) throw new GateFailure("AA01_DETAIL_INTEGRITY", `ARTIFACT ${alias} file ${got.file} is absent from the run directory`)
 		const actual = sha256(readFileSync(p))
 		if (actual !== got.sha) throw new GateFailure("AA01_DETAIL_INTEGRITY", `ARTIFACT ${alias} digest ${got.sha} != SHA-256 of the actual bytes ${actual}`)
+	}
+	// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C1: bind receipt/detail identity AND
+	// re-derive every baseline/restoration/case status from the ACTUAL raw Vitest
+	// report bytes using the shared interpreter. Nothing is accepted from a
+	// hand-written detail row alone.
+	const receiptHead = receipt.get("AA01C3C4_PM_SUBJECT_HEAD") ?? ""
+	const receiptTree = receipt.get("AA01C3C4_PM_SUBJECT_TREE") ?? ""
+	if (detailSubjectHead !== receiptHead || detailSubjectTree !== receiptTree) {
+		throw new GateFailure(
+			"AA01_DETAIL_INTEGRITY",
+			`detail SUBJECT ${detailSubjectHead}/${detailSubjectTree} != receipt ${receiptHead}/${receiptTree}`,
+		)
+	}
+	const receiptRunId = receipt.get("AA01C3C4_PM_RUN_ID") ?? ""
+	if (receiptRunId.length === 0 || receiptRunId !== runId) {
+		throw new GateFailure("AA01_DETAIL_INTEGRITY", `detail RUN ${runId} != receipt AA01C3C4_PM_RUN_ID ${receiptRunId}`)
+	}
+	const artifactBytes = (alias: string): Buffer => {
+		const got = artifacts.get(alias)
+		if (got === undefined) throw new GateFailure("AA01_DETAIL_INTEGRITY", `detail lacks ARTIFACT ${alias}`)
+		return readFileSync(join(outDir, got.file))
+	}
+	const requiredPrefixesFor = (suite: string): string[] => [
+		...new Set(
+			target.productionMutantIds
+				.filter((id) => specs.get(id)!.suite === suite)
+				.map((id) => specs.get(id)!.designatedCase),
+		),
+	]
+	const assertSuitePhase = (phase: "baseline" | "restore", suite: string): void => {
+		const base = suite.split("/").pop()!
+		const report: VitestReport | null = parseVitestReport(artifactBytes(`REPORT:${phase}-${base}`))
+		const green = suiteGreen({ exit: 0, signal: null, timedOut: false, report }, suite, requiredPrefixesFor(suite), runId)
+		if (!green.ok) {
+			throw new GateFailure(
+				"AA01_DETAIL_INTEGRITY",
+				`${phase} raw report for suite ${base} is not a clean positive: ${green.why}`,
+			)
+		}
+		if (countFailed(report) !== 0 || countSkipped(report) !== 0) {
+			throw new GateFailure("AA01_DETAIL_INTEGRITY", `${phase} raw report for suite ${base} carries failed/skipped cases`)
+		}
+	}
+	for (const suite of requiredSuites) {
+		assertSuitePhase("baseline", suite)
+		assertSuitePhase("restore", suite)
+	}
+	for (const id of target.productionMutantIds) {
+		const spec = specs.get(id)!
+		const row = byVariant.get(id)!
+		const report: VitestReport | null = parseVitestReport(artifactBytes(`REPORT:variant-${id}-mutant`))
+		const kill = classifyKill(
+			{ exit: Number(row.get("EXIT")), signal: null, timedOut: false, report },
+			{ suite: spec.suite, designatedCase: spec.designatedCase, expectedTokens: spec.expectedTokens ?? [], runId },
+		)
+		if (!kill.killed) {
+			throw new GateFailure("AA01_DETAIL_INTEGRITY", `VARIANT ${id} raw report does not support a kill: ${kill.reason}`)
+		}
 	}
 	const registeredFiles = new Set(
 		AA01C3C4_PRODUCTION_VARIANTS.filter((v) => registeredIds.has(v.id)).map((v) => v.file),
@@ -6243,7 +6325,7 @@ export function validateAa01GateSemantics(
 		}
 		if (outDir !== undefined) {
 			aa01VerifyDetailIntegrity(outDir, "production-mutants-detail.txt", detailSha)
-			aa01VerifyProductionDetail(outDir, target)
+			aa01VerifyProductionDetail(outDir, target, map)
 		}
 	}
 }
@@ -6566,24 +6648,99 @@ function completeAa01SyntheticReceipt(
 			artifacts!.push({ name, bytes })
 			artifactLines.push(`ARTIFACT ${alias} file=${name} sha256=${createHash("sha256").update(bytes).digest("hex")}`)
 		}
+		// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C1: the synthetic positive control now
+		// emits SCHEMA-VALID raw Vitest reports (with consistent counters and the
+		// registered designated cases) rather than a placeholder `{"synthetic":true}`
+		// object, so the same shared interpreter the canonical gate uses can parse
+		// and re-derive every fact. Synthetic only — never actual qualification.
+		const fullSuiteFor = (s: string): string =>
+			AA01C3C4_PRODUCTION_VARIANTS.find(
+				(v) => target.productionMutantIds.includes(v.id) && v.suite.split("/").pop() === s,
+			)!.suite
+		const prefixesFor = (s: string): string[] => [
+			...new Set(
+				target.productionMutantIds
+					.filter((id) => specs.get(id)!.suite.split("/").pop() === s)
+					.map((id) => specs.get(id)!.designatedCase),
+			),
+		]
+		const buildReport = (
+			suiteRel: string,
+			fileStatus: "passed" | "failed",
+			assertions: ReadonlyArray<{ title: string; status: "passed" | "failed"; failureMessages: string[] }>,
+		): Buffer => {
+			const failed = assertions.filter((a) => a.status === "failed").length
+			const passed = assertions.length - failed
+			const report = {
+				numTotalTestSuites: 1,
+				numPassedTestSuites: failed === 0 ? 1 : 0,
+				numFailedTestSuites: failed === 0 ? 0 : 1,
+				numPendingTestSuites: 0,
+				numTotalTests: assertions.length,
+				numPassedTests: passed,
+				numFailedTests: failed,
+				numPendingTests: 0,
+				numTodoTests: 0,
+				success: failed === 0,
+				testResults: [
+					{
+						name: `/.worktrees/aa01c3c4-pm-${runId}/${suiteRel}`,
+						status: fileStatus,
+						message: "",
+						assertionResults: assertions.map((a) => ({
+							ancestorTitles: ["synthetic"],
+							fullName: `synthetic ${a.title}`,
+							status: a.status,
+							title: a.title,
+							failureMessages: a.failureMessages,
+						})),
+					},
+				],
+			}
+			return Buffer.from(`${JSON.stringify(report)}\n`, "utf8")
+		}
+		const greenFor = (s: string): Buffer =>
+			buildReport(
+				fullSuiteFor(s),
+				"passed",
+				prefixesFor(s).map((p) => ({ title: `${p} synthetic designated case`, status: "passed" as const, failureMessages: [] })),
+			)
+		const mutantFor = (id: string): Buffer => {
+			const spec = specs.get(id)!
+			const suiteBase = spec.suite.split("/").pop()!
+			const tokens = (spec.expectedTokens ?? []).join(" ")
+			return buildReport(
+				spec.suite,
+				"failed",
+				prefixesFor(suiteBase).map((p) =>
+					p === spec.designatedCase
+						? {
+								title: `${spec.designatedCase} synthetic designated case`,
+								status: "failed" as const,
+								failureMessages: [`AssertionError: synthetic ${tokens}`],
+							}
+						: { title: `${p} synthetic designated case`, status: "passed" as const, failureMessages: [] },
+				),
+			)
+		}
 		for (const s of suites) {
 			addArtifact(`LOG:baseline-${s}`, `pm-${runId}-baseline-${s}.log`, Buffer.from("synthetic baseline log\n", "utf8"))
-			addArtifact(`REPORT:baseline-${s}`, `pm-${runId}-baseline-${s}-report.json`, Buffer.from('{"synthetic":true,"phase":"baseline"}\n', "utf8"))
+			addArtifact(`REPORT:baseline-${s}`, `pm-${runId}-baseline-${s}-report.json`, greenFor(s))
 		}
 		for (const id of target.productionMutantIds) {
 			addArtifact(`LOG:variant-${id}-mutant`, `pm-${runId}-variant-${id}-mutant.log`, Buffer.from(`synthetic mutant log ${id}\n`, "utf8"))
-			addArtifact(`REPORT:variant-${id}-mutant`, `pm-${runId}-variant-${id}-mutant-report.json`, Buffer.from(`{"synthetic":true,"variant":"${id}"}\n`, "utf8"))
+			addArtifact(`REPORT:variant-${id}-mutant`, `pm-${runId}-variant-${id}-mutant-report.json`, mutantFor(id))
 		}
 		for (const s of suites) {
 			addArtifact(`LOG:restore-${s}`, `pm-${runId}-restore-${s}.log`, Buffer.from("synthetic restore log\n", "utf8"))
-			addArtifact(`REPORT:restore-${s}`, `pm-${runId}-restore-${s}-report.json`, Buffer.from('{"synthetic":true,"phase":"restore"}\n', "utf8"))
+			addArtifact(`REPORT:restore-${s}`, `pm-${runId}-restore-${s}-report.json`, greenFor(s))
 		}
 		const detailLines = [
 			`RUN=${runId}`,
 			`SUBJECT_HEAD=${subject.head}`,
 			`SUBJECT_TREE=${subject.tree}`,
 			`GATE=${gate.gate}`,
-			...suites.map((s) => `BASELINE suite=${s} exit=0 failed=0 PASS`),
+			...suites.map((s) => `BASELINE suite=${s} exit=0 failed=0 skipped=0 PASS`),
 			...target.productionMutantIds.flatMap((id) => {
 				const spec = specs.get(id)!
 				const recomputed = aa01RecomputeMutant(spec.file, spec.from, spec.to)
@@ -6602,7 +6759,7 @@ function completeAa01SyntheticReceipt(
 					`VARIANT ${id} REASON=${reason}`,
 				]
 			}),
-			...suites.map((s) => `RESTORED suite=${s} exit=0 failed=0 PASS`),
+			...suites.map((s) => `RESTORED suite=${s} exit=0 failed=0 skipped=0 PASS`),
 			...files.map((f) => `SOURCE_CONSERVED file=${f} sha256=${sha(f)}`),
 			...artifactLines,
 		]
@@ -6615,6 +6772,7 @@ function completeAa01SyntheticReceipt(
 			`AA01C3C4_PM_ROSTER_SHA256=${sha("tools/formal-verification/verification/aa01c3c4.production-mutants.roster.ts")}`,
 			`AA01C3C4_PM_SUBJECT_HEAD=${subject.head}`,
 			`AA01C3C4_PM_SUBJECT_TREE=${subject.tree}`,
+			`AA01C3C4_PM_RUN_ID=${runId}`,
 			`AA01C3C4_PRODUCTION_MUTANT_IDS=${target.productionMutantIds.join(",")}`,
 			`AA01C3C4_PRODUCTION_MUTANTS_KILLED=${target.productionMutantIds.length}/${target.productionMutantIds.length}`,
 			`AA01C3C4_PRODUCTION_MUTANT_FAMILIES=${[...new Set(AA01C3C4_PRODUCTION_VARIANTS.flatMap((v) => v.families))].join(",")}`,
