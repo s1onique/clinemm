@@ -52,6 +52,7 @@ import {
 	VTK_TOCA_TARGET,
 	VTK_08_COMPLETION_ADMISSION_TARGET,
 	VTK_09_PUBLICATION_FENCING_TARGET,
+	VTK09_PRODUCTION_MUTANT_SPECS,
 	TOCA_COMMITTED_HANDOFF_TARGET,
 	TOCA_HANDOFF_BRIDGE,
 	TOCA_HANDOFF_BRIDGE_CONFIG,
@@ -5546,18 +5547,45 @@ export function executeVtk09ExternalGate(target: Vtk08TargetSpec, gate: Vtk08Ext
  * ACT-CLINEMM-VTK-09-C2-SUPERSEDED-IDENTITY-CONSERVATION-01 — bounded
  * production-detail integrity correction (P1).
  *
- * Reuses the incumbent VTK-08 detail-artefact integrity discipline (fixed
- * registered filename under the invocation-owned output dir, regular file,
- * realpath contained in that dir, raw-byte SHA-256 equality) and adds the
- * SEMANTIC per-mutant roster check the VTK-09 producer already emits:
- * exactly one VARIANT row block per REGISTERED mutant id (no missing, duplicate
- * or extra rows), each carrying FILE / DESIGNATED_CASE / FAILED_CASES / EXIT /
- * VERDICT, with VERDICT=KILLED, EXIT != 0 and the designated witness present in
- * FAILED_CASES, plus a successful BASELINE and RESTORED positive. A correctly
- * hashed detail with any of these defects is REFUSED.
+ * ACT-CLINEMM-VTK-09-C2-C1-QUALIFICATION-INTEGRITY-CLOSURE-01 (I01) — the
+ * detail validator is now an EXACT, FAIL-CLOSED SCHEMA bound to the registered
+ * mutant specs, not a permissive last-write-wins scan. The C2 form accepted a
+ * correctly hashed detail whose EXIT was non-numeric ("EXIT=", "EXIT=abc"),
+ * whose duplicated scalar/field rows OVERWROTE earlier values, and whose
+ * designated witness was only checked against the detail's OWN FAILED_CASES.
+ * Every expectation below is derived from the INDEPENDENTLY REGISTERED target
+ * metadata (`VTK09_PRODUCTION_MUTANT_SPECS` + the registered witness roster),
+ * never from the untrusted receipt or detail itself:
+ *
+ *   - fixed registered filename under the invocation-owned output directory,
+ *     regular file, realpath containment, raw-byte SHA-256 equality (incumbent
+ *     VTK-08 discipline, preserved verbatim);
+ *   - every non-empty line is either a `VARIANT <ID> <FIELD>=<value>` row of a
+ *     REGISTERED mutant or one of the exact registered scalar rows — an
+ *     unrecognised line is refused, never skipped;
+ *   - every field/scalar appears EXACTLY ONCE (a duplicate is refused, never
+ *     overwritten), each mutant has exactly ONE contiguous block, and the id
+ *     set equals the registered roster (no missing, extra or duplicate ids);
+ *   - FILE equals the registered production file of that mutant, DESIGNATED_CASE
+ *     equals its registered designated witness, FAILED_CASES is a duplicate-free
+ *     subset of the registered witness roster containing that designated witness;
+ *   - mandatory numeric fields use a CANONICAL integer grammar (`0` or
+ *     `[1-9][0-9]*`) and a verified domain: a mutant EXIT must be the semantic
+ *     test-failure exit of the real runner (vitest exits `1` when tests fail —
+ *     the producer distinguishes spawn failure, signal termination and timeout
+ *     explicitly, so no other value is evidence of a kill);
+ *   - VERDICT is KILLED, MUTANT_SHA256 is a 64-hex digest, DEFECT non-empty;
+ *   - the baseline and restored-positive rows are clean (`EXIT=0`, `FAILED=0`)
+ *     with `TOTAL` equal to the registered witness-case cardinality.
  */
-function vtk09VerifyProductionDetail(outDir: string, receiptText: string, target: Vtk08TargetSpec): void {
+export function vtk09VerifyProductionDetail(outDir: string, receiptText: string, target: Vtk08TargetSpec): void {
 	const FILENAME = "production-mutants-detail.txt"
+	/** Canonical integer grammar: no sign, no whitespace, no leading zeros. */
+	const CANONICAL_INT = /^(?:0|[1-9][0-9]*)$/
+	/** The semantic test-failure exit of the real runner (vitest exits 1 on failure). */
+	const SEMANTIC_FAILURE_EXIT = "1"
+	const MANDATORY_FIELDS = ["FILE", "DEFECT", "MUTANT_SHA256", "DESIGNATED_CASE", "FAILED_CASES", "EXIT", "VERDICT"] as const
+	const SCALAR_KEYS = ["BASELINE_EXIT", "BASELINE_FAILED", "BASELINE_TOTAL", "RESTORED_EXIT", "RESTORED_FAILED", "RESTORED_TOTAL"] as const
 	const claimed = /^VTK09C1_PRODUCTION_DETAIL_SHA256=([0-9a-f]{64})$/m.exec(receiptText)?.[1]
 	if (claimed === undefined) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", "production detail digest key absent from the receipt")
 	const detailPath = join(outDir, FILENAME)
@@ -5572,53 +5600,100 @@ function vtk09VerifyProductionDetail(outDir: string, receiptText: string, target
 	if (bytes.length === 0) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", "production detail artefact is empty")
 	const actual = createHash("sha256").update(bytes).digest("hex")
 	if (actual !== claimed) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `production detail digest ${claimed} != SHA-256 of the actual detail bytes ${actual}`)
+	// ---- expectations derived from the REGISTERED target metadata -----------
+	const specs = new Map(VTK09_PRODUCTION_MUTANT_SPECS.map((s) => [s.id, s]))
+	const roster = vtk08RequiredCaseRoster(target)
+	const registeredCases = new Set(roster)
+	if (roster.length === 0) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", "registered witness roster is empty")
+	const registered = new Set(target.productionMutantIds)
+	if (registered.size !== target.productionMutantIds.length) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", "registered production mutant roster carries duplicate ids")
+	for (const id of registered) {
+		const spec = specs.get(id)
+		if (spec === undefined) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `registered mutant ${id} has no declarative spec`)
+		if (!registeredCases.has(spec.designatedCase)) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `registered mutant ${id} names an unregistered designated witness ${spec.designatedCase}`)
+		if (spec.suite !== undefined && !target.witnessSuites.some((s) => s.suite === spec.suite && s.requiredCaseIds.includes(spec.designatedCase))) {
+			throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `registered mutant ${id} designates a witness outside its registered suite`)
+		}
+	}
+	// ---- exact line grammar + exactly-once population ------------------------
 	const lines = bytes.toString("utf8").split("\n")
 	const rows = new Map<string, Map<string, string>>()
-	const blockCount = new Map<string, number>()
+	const scalars = new Map<string, string>()
+	const order: string[] = []
+	const closedBlocks = new Set<string>()
 	for (const line of lines) {
 		if (line.length === 0) continue
-		const m = /^VARIANT ([A-Za-z0-9_]+) ([A-Z0-9_]+)=(.*)$/.exec(line)
-		if (m === null) continue
-		const [, id, field, value] = m
-		if (id === undefined || field === undefined || value === undefined) continue
-		let row = rows.get(id)
-		if (row === undefined) {
-			row = new Map<string, string>()
-			rows.set(id, row)
+		const variant = /^VARIANT ([A-Za-z0-9_]+) ([A-Z0-9_]+)=(.*)$/.exec(line)
+		if (variant !== null) {
+			const [, id, field, value] = variant
+			if (id === undefined || field === undefined || value === undefined) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `unrecognised detail line: ${line.slice(0, 80)}`)
+			if (!(MANDATORY_FIELDS as readonly string[]).includes(field)) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail row for ${id} carries an unknown field ${field}`)
+			if (value.length === 0) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail row for ${id} carries an empty ${field}`)
+			let row = rows.get(id)
+			if (row === undefined) {
+				row = new Map<string, string>()
+				rows.set(id, row)
+				order.push(id)
+			} else if (order[order.length - 1] !== id) {
+				throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail carries a non-contiguous/duplicate VARIANT block for mutant ${id}`)
+			}
+			if (row.has(field)) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail row for mutant ${id} carries a duplicate ${field}`)
+			row.set(field, value)
+			if (row.size === MANDATORY_FIELDS.length) closedBlocks.add(id)
+			continue
 		}
-		if (field === "FILE") blockCount.set(id, (blockCount.get(id) ?? 0) + 1)
-		if (field === "VERDICT" && row.has(field)) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `duplicate VERDICT row for mutant ${id}`)
-		row.set(field, value)
-	}
-	for (const [id, count] of blockCount) {
-		if (count !== 1) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail carries ${count} VARIANT blocks for mutant ${id}`)
-	}
-	const registered = new Set(target.productionMutantIds)
-	for (const id of registered) {
-		const row = rows.get(id)
-		if (row === undefined) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail lacks a VARIANT row for registered mutant ${id}`)
-		if ((blockCount.get(id) ?? 0) !== 1) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail carries ${String(blockCount.get(id))} VARIANT blocks for mutant ${id}`)
-		for (const field of ["FILE", "DEFECT", "MUTANT_SHA256", "DESIGNATED_CASE", "FAILED_CASES", "EXIT", "VERDICT"]) {
-			if (!row.has(field)) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail row for mutant ${id} lacks ${field}`)
+		const scalar = /^([A-Z_]+)=(.*)$/.exec(line)
+		if (scalar === null || scalar[1] === undefined || scalar[2] === undefined) {
+			throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `unrecognised detail line: ${line.slice(0, 80)}`)
 		}
-		if (row.get("VERDICT") !== "KILLED") throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail row for mutant ${id} verdict ${String(row.get("VERDICT"))} != KILLED`)
-		if ((row.get("EXIT") ?? "0") === "0") throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail row for mutant ${id} records EXIT=0 for a KILLED variant`)
-		const designated = row.get("DESIGNATED_CASE") ?? ""
-		if (designated.length === 0) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail row for mutant ${id} names no designated witness`)
-		const failed = new Set((row.get("FAILED_CASES") ?? "").split(","))
-		if (!failed.has(designated)) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail row for mutant ${id} designated witness ${designated} is not among the failed cases`)
+		const [, key, value] = scalar
+		if (!(SCALAR_KEYS as readonly string[]).includes(key)) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail carries an unknown scalar row ${key}`)
+		if (scalars.has(key)) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail carries a duplicate scalar row ${key}`)
+		if (value.length === 0) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail scalar row ${key} is empty`)
+		scalars.set(key, value)
 	}
 	for (const id of rows.keys()) {
 		if (!registered.has(id)) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail carries an unregistered/extra VARIANT row ${id}`)
 	}
-	const numeric = new Map<string, string>()
-	for (const line of lines) {
-		const m = /^([A-Z_]+)=(.*)$/.exec(line)
-		if (m !== null && m[1] !== undefined && m[2] !== undefined) numeric.set(m[1], m[2])
+
+	// ---- per-mutant semantic contract ---------------------------------------
+	for (const id of target.productionMutantIds) {
+		const spec = specs.get(id)!
+		const row = rows.get(id)
+		if (row === undefined) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail lacks a VARIANT row for registered mutant ${id}`)
+		if (!closedBlocks.has(id)) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail VARIANT block for mutant ${id} is incomplete`)
+		for (const field of MANDATORY_FIELDS) {
+			if (!row.has(field)) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail row for mutant ${id} lacks ${field}`)
+		}
+		if (row.get("FILE") !== spec.file) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail row for mutant ${id} names file ${String(row.get("FILE"))} != registered ${spec.file}`)
+		if (!/^[0-9a-f]{64}$/.test(row.get("MUTANT_SHA256") ?? "")) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail row for mutant ${id} carries a malformed MUTANT_SHA256`)
+		if (row.get("VERDICT") !== "KILLED") throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail row for mutant ${id} verdict ${String(row.get("VERDICT"))} != KILLED`)
+		const exitText = row.get("EXIT") ?? ""
+		if (!CANONICAL_INT.test(exitText)) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail row for mutant ${id} records a malformed EXIT '${exitText.slice(0, 32)}'`)
+		if (exitText !== SEMANTIC_FAILURE_EXIT) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail row for mutant ${id} records EXIT=${exitText}, not the semantic test-failure exit ${SEMANTIC_FAILURE_EXIT}`)
+		const designated = row.get("DESIGNATED_CASE") ?? ""
+		if (designated !== spec.designatedCase) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail row for mutant ${id} names designated witness ${designated} != registered ${spec.designatedCase}`)
+		const failedTokens = (row.get("FAILED_CASES") ?? "").split(",")
+		if (failedTokens.some((t) => t.length === 0 || t !== t.trim())) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail row for mutant ${id} carries a malformed FAILED_CASES list`)
+		const failed = new Set(failedTokens)
+		if (failed.size !== failedTokens.length) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail row for mutant ${id} carries duplicate FAILED_CASES entries`)
+		for (const token of failedTokens) {
+			if (!registeredCases.has(token)) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail row for mutant ${id} names an unregistered failing case ${token}`)
+		}
+		if (!failed.has(spec.designatedCase)) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail row for mutant ${id} designated witness ${spec.designatedCase} is not among the failed cases`)
 	}
-	if (numeric.get("BASELINE_EXIT") !== "0" || numeric.get("BASELINE_FAILED") !== "0") throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", "detail baseline row is not a clean positive")
-	if (numeric.get("RESTORED_EXIT") !== "0" || numeric.get("RESTORED_FAILED") !== "0") throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", "detail restored-positive row is not clean")
-}
+	// ---- exact clean baseline and restored positive --------------------------
+	for (const key of SCALAR_KEYS) {
+		if (!scalars.has(key)) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail lacks the mandatory scalar row ${key}`)
+		if (!CANONICAL_INT.test(scalars.get(key) ?? "")) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail scalar row ${key} is not a canonical integer`)
+	}
+	const expectedTotal = String(roster.length)
+	if (scalars.get("BASELINE_EXIT") !== "0" || scalars.get("BASELINE_FAILED") !== "0" || scalars.get("BASELINE_TOTAL") !== expectedTotal) {
+		throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail baseline row is not a clean positive (exit=${String(scalars.get("BASELINE_EXIT"))} failed=${String(scalars.get("BASELINE_FAILED"))} total=${String(scalars.get("BASELINE_TOTAL"))} expectedTotal=${expectedTotal})`)
+	}
+	if (scalars.get("RESTORED_EXIT") !== "0" || scalars.get("RESTORED_FAILED") !== "0" || scalars.get("RESTORED_TOTAL") !== expectedTotal) {
+		throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail restored-positive row is not clean (exit=${String(scalars.get("RESTORED_EXIT"))} failed=${String(scalars.get("RESTORED_FAILED"))} total=${String(scalars.get("RESTORED_TOTAL"))} expectedTotal=${expectedTotal})`)
+	}}
 
 function vtk09RunDirOrFail(): string {
 	const raw = (process.env.VTK09_RUN_OUT ?? "").trim()

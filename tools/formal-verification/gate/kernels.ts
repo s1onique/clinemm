@@ -2355,18 +2355,114 @@ export const VTK09_MODEL_MUTANT_IDS: readonly string[] = [
 	"M10_INVALIDATE_NOOP",
 ]
 
-/** Production-mutation roster (real source injection into published-task-state.ts). */
-export const VTK09_PRODUCTION_MUTANT_IDS: readonly string[] = [
-	"P01_EPOCH_FENCE_REMOVED",
-	"P02_NEST_IDENTITY",
-	"P03_REVERSE_ORDER",
-	"P04_CONSERVE_BROKEN",
-	"P05_READFENCE_IDENTITY",
-	"P06_READFENCE_EPOCH",
-	"P07_REJECT_ALL",
-	"P08_PROVENANCE_CORRUPT",
-	"P09_OWNERSHIP_EPOCH_ADVANCE_REMOVED",
+/**
+ * Production-mutation SPECS (real source injection into the production
+ * publication/read-fence authority and the real ownership-epoch transition).
+ *
+ * ACT-CLINEMM-VTK-09-C2-C1-QUALIFICATION-INTEGRITY-CLOSURE-01 (I01): this is the
+ * ONE declarative registry of the production mutant roster. Each registered
+ * variant names the production FILE it mutates, the exact anchored edit, and the
+ * ONE witness CASE that must fail for a kill. The producer
+ * (`vtk09c1.production-mutants.ts`) injects FROM this table and the gate's
+ * production-detail validator checks the emitted detail AGAINST this table, so
+ * the independently admitted expectation and the executed roster cannot drift.
+ */
+export interface Vtk09ProductionMutantSpec {
+	readonly id: string
+	/** Repo-relative production subject the anchored edit is applied to. */
+	readonly file: string
+	readonly defect: string
+	/** EXACT production text to replace; must occur exactly once. */
+	readonly from: string
+	readonly to: string
+	/** The registered witness CASE id that must fail for a KILL. */
+	readonly designatedCase: string
+	/** Registered witness suite carrying the designated case (defaults to suites[0]). */
+	readonly suite?: string
+}
+
+const VTK09_PTS = "apps/vscode/src/sdk/published-task-state.ts"
+const VTK09_CSA = "apps/vscode/src/sdk/control-seam/control-seam-authority.ts"
+const VTK09_CTRL = "apps/vscode/src/sdk/SdkController.ts"
+
+export const VTK09_PRODUCTION_MUTANT_SPECS: readonly Vtk09ProductionMutantSpec[] = [
+	{
+		id: "P01_EPOCH_FENCE_REMOVED",
+		file: VTK09_PTS,
+		defect: "lower-epoch fence removed",
+		from: "\t\t\tif (record.epoch < current.epoch) {\n\t\t\t\treturn false\n\t\t\t}\n\t\t\tconst sameIdentity",
+		to: "\t\t\tconst sameIdentity",
+		designatedCase: "VTK09C1-F02",
+	},
+	{
+		id: "P02_NEST_IDENTITY",
+		file: VTK09_PTS,
+		defect: "parent defect restored (epoch fence nested in identity scope)",
+		from: "\t\t\tif (record.epoch < current.epoch) {\n\t\t\t\treturn false\n\t\t\t}",
+		to: "\t\t\tif (current.sessionId === record.sessionId && current.taskId === record.taskId && record.epoch < current.epoch) {\n\t\t\t\treturn false\n\t\t\t}",
+		designatedCase: "VTK09C1-F02",
+	},
+	{
+		id: "P03_REVERSE_ORDER",
+		file: VTK09_PTS,
+		defect: "same-epoch ordering reversed",
+		from: "record.epoch === current.epoch && record.stateVersion <= current.stateVersion",
+		to: "record.epoch === current.epoch && record.stateVersion >= current.stateVersion",
+		designatedCase: "VTK09C1-F05",
+	},
+	{
+		id: "P04_CONSERVE_BROKEN",
+		file: VTK09_PTS,
+		defect: "stale rejection mutates the conserved record",
+		from: "\t\t\tif (record.epoch < current.epoch) {\n\t\t\t\treturn false\n\t\t\t}",
+		to: "\t\t\tif (record.epoch < current.epoch) {\n\t\t\t\tthis.record = freezeRecord(record)\n\t\t\t\treturn false\n\t\t\t}",
+		designatedCase: "VTK09C1-F02",
+	},
+	{
+		id: "P05_READFENCE_IDENTITY",
+		file: VTK09_CSA,
+		defect: "read fence drops the session identity check",
+		from: "\tif (!activeSessionId || published.sessionId !== activeSessionId) {\n\t\treturn undefined\n\t}",
+		to: "",
+		designatedCase: "VTK09C1-F09",
+	},
+	{
+		id: "P06_READFENCE_EPOCH",
+		file: VTK09_CSA,
+		defect: "read fence drops the epoch check",
+		from: "\tif (currentEpoch === undefined || published.epoch !== currentEpoch) {\n\t\treturn undefined\n\t}",
+		to: "\tif (currentEpoch === undefined) {\n\t\treturn undefined\n\t}",
+		designatedCase: "VTK09C1-F09",
+	},
+	{
+		id: "P07_REJECT_ALL",
+		file: VTK09_PTS,
+		defect: "every publication is rejected (non-vacuity removed)",
+		from: "\t\tthis.record = freezeRecord(record)\n\t\treturn true",
+		to: "\t\treturn false",
+		designatedCase: "VTK09C1-F01",
+	},
+	{
+		id: "P08_PROVENANCE_CORRUPT",
+		file: VTK09_PTS,
+		defect: "accepted provenance payload corrupted (seq shifted)",
+		from: "\t\tprojection: Object.freeze({ ...record.projection }),",
+		to: "\t\tprojection: Object.freeze({ ...record.projection, seq: record.projection.seq + 1 }),",
+		designatedCase: "VTK09C1-F08",
+	},
+	{
+		id: "P09_OWNERSHIP_EPOCH_ADVANCE_REMOVED",
+		file: VTK09_CTRL,
+		defect: "real ownership transition no longer advances the epoch (bumpEpoch removed from resetMessageTranslatorAndFence)",
+		from: "\t\tthis.messageTranslatorState.getMinter().bumpEpoch()\n\t\t// ACT-CLINEMM-MCP-TASK-STATE-PROJECTION01: an epoch transition",
+		to: "\t\t// ACT-CLINEMM-MCP-TASK-STATE-PROJECTION01: an epoch transition",
+		designatedCase: "VTK09C2-P02",
+		suite: "apps/vscode/src/sdk/__tests__/vtk09c2.superseded-identity.witness.test.ts",
+	},
 ]
+
+/** Production-mutation roster (derived from the SPECS above: one registry). */
+export const VTK09_PRODUCTION_MUTANT_IDS: readonly string[] = VTK09_PRODUCTION_MUTANT_SPECS.map((s) => s.id)
 
 export const VTK_09_PUBLICATION_FENCING_TARGET: Vtk08TargetSpec = {
 	targetId: "vtk-09-publication-fencing",
@@ -2434,6 +2530,15 @@ export const VTK_09_PUBLICATION_FENCING_TARGET: Vtk08TargetSpec = {
 	],
 	modelMutantIds: VTK09_MODEL_MUTANT_IDS,
 	productionMutantIds: VTK09_PRODUCTION_MUTANT_IDS,
+	// ACT-CLINEMM-VTK-09-C2-C1-QUALIFICATION-INTEGRITY-CLOSURE-01 (W2): the bound
+	// identity roster carries the production declarations that SUPPLY the admitted
+	// lifecycle premises the C2 witness relies on — not only the committed-subject
+	// custody. The real ownership-epoch transition lives in `SdkController.ts`
+	// (`resetMessageTranslatorAndFence` -> `bumpEpoch`) and the epoch it advances
+	// lives in `message-id-minter.ts`; the snapshot carrier, capture ingress and
+	// read fence are in `published-task-state.ts` / `control-seam-authority.ts`.
+	// A semantic drift in any of them changes this bound identity and forces
+	// explicit reconciliation before a later qualification may reuse the result.
 	bindingFiles: [
 		VTK09_MODEL,
 		VTK09_DIFFERENTIAL,
@@ -2442,6 +2547,8 @@ export const VTK_09_PUBLICATION_FENCING_TARGET: Vtk08TargetSpec = {
 		VTK09C1_PRODUCTION_MUTANTS_GATE,
 		"apps/vscode/src/sdk/published-task-state.ts",
 		"apps/vscode/src/sdk/control-seam/control-seam-authority.ts",
+		"apps/vscode/src/sdk/SdkController.ts",
+		"apps/vscode/src/sdk/message-id-minter.ts",
 		"apps/vscode/src/sdk/__tests__/vtk09c1.lifecycle.witness.test.ts",
 		"apps/vscode/src/sdk/__tests__/vtk09c2.superseded-identity.witness.test.ts",
 		"tools/formal-verification/gate/vtk-qualify.ts",
