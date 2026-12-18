@@ -1,0 +1,123 @@
+bun test v1.4.4 (38afee6c8)
+
+tools/formal-verification/gate/vtk-qualify.test.ts:
+✓ ACT-CLINEMM-VTK-09-C2-C1 — K01..K10: crafted-hash production-detail integrity > K01: the complete valid detail with its matching recomputed digest is ACCEPTED [0.80ms]
+1866 | 			"VTK09_PRODUCTION_DETAIL_INTEGRITY",
+1867 | 		)
+1868 | 		// (b) a duplicate field inside a block
+1869 | 		const dupField = [...base]
+1870 | 		dupField.splice(dupField.indexOf("VARIANT P03_REVERSE_ORDER FILE=apps/vscode/src/sdk/published-task-state.ts"), 0, "VARIANT P03_REVERSE_ORDER DEFECT=second defect")
+1871 | 		expect(runDetail(dupField)).toBe("VTK09_PRODUCTION_DETAIL_INTEGRITY")
+                                     ^
+error: expect(received).toBe(expected)
+
+Expected: "VTK09_PRODUCTION_DETAIL_INTEGRITY"
+Received: null
+
+      at <anonymous> (/private/tmp/vtk09c2c1-red/tools/formal-verification/gate/vtk-qualify.test.ts:1871:31)
+✗ ACT-CLINEMM-VTK-09-C2-C1 — K01..K10: crafted-hash production-detail integrity > K02: a missing, duplicate, extra or omitted VARIANT block/field is REFUSED [0.75ms]
+1883 | 	})
+1884 | 
+1885 | 	it("K03: a duplicated or conflicting baseline/restoration scalar is REFUSED", () => {
+1886 | 		const base = validLines()
+1887 | 		expect(runDetail([...base, "BASELINE_EXIT=1"])).toBe("VTK09_PRODUCTION_DETAIL_INTEGRITY")
+1888 | 		expect(runDetail([...base, "BASELINE_EXIT=0"])).toBe("VTK09_PRODUCTION_DETAIL_INTEGRITY")
+                                                         ^
+error: expect(received).toBe(expected)
+
+Expected: "VTK09_PRODUCTION_DETAIL_INTEGRITY"
+Received: null
+
+      at <anonymous> (/private/tmp/vtk09c2c1-red/tools/formal-verification/gate/vtk-qualify.test.ts:1888:51)
+✗ ACT-CLINEMM-VTK-09-C2-C1 — K01..K10: crafted-hash production-detail integrity > K03: a duplicated or conflicting baseline/restoration scalar is REFUSED [0.54ms]
+1924 | 
+1925 | 	it("K04: EXIT=0, empty, non-numeric or a non-semantic exit value is REFUSED", () => {
+1926 | 		const base = validLines()
+1927 | 		const original = "VARIANT P05_READFENCE_IDENTITY EXIT=1"
+1928 | 		for (const bad of ["EXIT=0", "EXIT=", "EXIT=abc", "EXIT=01", "EXIT=2", "EXIT=-1", "EXIT= 1"]) {
+1929 | 			expect(runDetail(swap(base, original, `VARIANT P05_READFENCE_IDENTITY ${bad}`))).toBe("VTK09_PRODUCTION_DETAIL_INTEGRITY")
+                                                                                           ^
+error: expect(received).toBe(expected)
+
+Expected: "VTK09_PRODUCTION_DETAIL_INTEGRITY"
+Received: null
+
+      at <anonymous> (/private/tmp/vtk09c2c1-red/tools/formal-verification/gate/vtk-qualify.test.ts:1929:85)
+✗ ACT-CLINEMM-VTK-09-C2-C1 — K04..K07: semantic field contract of the production detail > K04: EXIT=0, empty, non-numeric or a non-semantic exit value is REFUSED [0.58ms]
+1936 | 		const wrongRegistered = base.map((l) => {
+1937 | 			if (l === "VARIANT P01_EPOCH_FENCE_REMOVED DESIGNATED_CASE=VTK09C1-F02") return "VARIANT P01_EPOCH_FENCE_REMOVED DESIGNATED_CASE=VTK09C1-F05"
+1938 | 			if (l === "VARIANT P01_EPOCH_FENCE_REMOVED FAILED_CASES=VTK09C1-F02,VTK09C1-F03,VTK09C1-F08") return "VARIANT P01_EPOCH_FENCE_REMOVED FAILED_CASES=VTK09C1-F05"
+1939 | 			return l
+1940 | 		})
+1941 | 		expect(runDetail(wrongRegistered)).toBe("VTK09_PRODUCTION_DETAIL_INTEGRITY")
+                                            ^
+error: expect(received).toBe(expected)
+
+Expected: "VTK09_PRODUCTION_DETAIL_INTEGRITY"
+Received: null
+
+      at <anonymous> (/private/tmp/vtk09c2c1-red/tools/formal-verification/gate/vtk-qualify.test.ts:1941:38)
+✗ ACT-CLINEMM-VTK-09-C2-C1 — K04..K07: semantic field contract of the production detail > K05: a wrong or unregistered designated witness is REFUSED even when echoed in FAILED_CASES [0.40ms]
+1956 | 					base,
+1957 | 					"VARIANT P01_EPOCH_FENCE_REMOVED FILE=apps/vscode/src/sdk/published-task-state.ts",
+1958 | 					"VARIANT P01_EPOCH_FENCE_REMOVED FILE=apps/vscode/src/sdk/SdkController.ts",
+1959 | 				),
+1960 | 			),
+1961 | 		).toBe("VTK09_PRODUCTION_DETAIL_INTEGRITY")
+           ^
+error: expect(received).toBe(expected)
+
+Expected: "VTK09_PRODUCTION_DETAIL_INTEGRITY"
+Received: null
+
+      at <anonymous> (/private/tmp/vtk09c2c1-red/tools/formal-verification/gate/vtk-qualify.test.ts:1961:5)
+✗ ACT-CLINEMM-VTK-09-C2-C1 — K04..K07: semantic field contract of the production detail > K06: an incorrect target file or a malformed digest field is REFUSED [0.47ms]
+1980 | 		).toBe("VTK09_PRODUCTION_DETAIL_INTEGRITY")
+1981 | 		expect(
+1982 | 			runDetail(
+1983 | 				swap(base, "VARIANT P05_READFENCE_IDENTITY FAILED_CASES=VTK09C1-F09", "VARIANT P05_READFENCE_IDENTITY FAILED_CASES=VTK09C1-F09,VTK09C1-F09"),
+1984 | 			),
+1985 | 		).toBe("VTK09_PRODUCTION_DETAIL_INTEGRITY")
+           ^
+error: expect(received).toBe(expected)
+
+Expected: "VTK09_PRODUCTION_DETAIL_INTEGRITY"
+Received: null
+
+      at <anonymous> (/private/tmp/vtk09c2c1-red/tools/formal-verification/gate/vtk-qualify.test.ts:1985:5)
+✗ ACT-CLINEMM-VTK-09-C2-C1 — K04..K07: semantic field contract of the production detail > K07: a non-KILLED verdict, a missing designated failing case or a bad baseline/restoration is REFUSED [0.81ms]
+2005 | 	const MessageIdMinter = "apps/vscode/src/sdk/message-id-minter.ts"
+2006 | 	const sha256Of = (rel: string): string => createHash("sha256").update(readFileSync(join(ROOT, rel))).digest("hex")
+2007 | 
+2008 | 	it("W2-POSITIVE: the bound identity includes the epoch/lifecycle declaration files with their real digests", () => {
+2009 | 		const snap = vtk08IdentitySnapshot(target)
+2010 | 		expect(snap[SdkController]).toBe(sha256Of(SdkController))
+                                     ^
+error: expect(received).toBe(expected)
+
+Expected: "d2f563e1cf11b3a6083e49db611b2fd12f360cc846634428998e097c0f3a750e"
+Received: undefined
+
+      at <anonymous> (/private/tmp/vtk09c2c1-red/tools/formal-verification/gate/vtk-qualify.test.ts:2010:31)
+✗ ACT-CLINEMM-VTK-09-C2-C1 W2 — the bound identity carries the lifecycle premises and detects drift > W2-POSITIVE: the bound identity includes the epoch/lifecycle declaration files with their real digests [1.29ms]
+2019 | 
+2020 | 	it("W2-DRIFT: a semantic change to a bound lifecycle premise is detected as identity drift", () => {
+2021 | 		const before = vtk08IdentitySnapshot(target)
+2022 | 		for (const premise of [SdkController, MessageIdMinter]) {
+2023 | 			const after = { ...before, [premise]: "0".repeat(64) }
+2024 | 			expect(boundaryOf(() => assertVtk08IdentityUnchanged(before, after, `W2 drift ${premise}`))).toBe("VTK08_IDENTITY_DRIFT")
+                                                                                                       ^
+error: expect(received).toBe(expected)
+
+Expected: "VTK08_IDENTITY_DRIFT"
+Received: null
+
+      at <anonymous> (/private/tmp/vtk09c2c1-red/tools/formal-verification/gate/vtk-qualify.test.ts:2024:97)
+✗ ACT-CLINEMM-VTK-09-C2-C1 W2 — the bound identity carries the lifecycle premises and detects drift > W2-DRIFT: a semantic change to a bound lifecycle premise is detected as identity drift [0.75ms]
+✓ ACT-CLINEMM-VTK-09-C2-C1 W2 — the bound identity carries the lifecycle premises and detects drift > W2-MISSING: a binding entry whose file is absent is refused, not silently skipped [0.04ms]
+
+ 2 pass
+ 83 filtered out
+ 8 fail
+ 15 expect() calls
+Ran 10 tests across 1 file. [131.00ms]

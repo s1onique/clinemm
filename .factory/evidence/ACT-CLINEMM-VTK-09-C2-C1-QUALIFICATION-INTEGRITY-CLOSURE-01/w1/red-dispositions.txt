@@ -1,0 +1,20 @@
+ACT-CLINEMM-VTK-09-C2-C1 — W1 BASELINE RED DISPOSITIONS
+Baseline = detached worktree at ENTRY_HEAD 8faeaef0a71e18f13b32329e46ed0ce619638e77 with the BASELINE validator logic
+untouched (visibility-only `export` added, plus the shared fixture data) and the new K controls; the producer-classifier
+block was omitted there because classifyProductionRun does not exist at the baseline commit.
+Command: bun test tools/formal-verification/gate/vtk-qualify.test.ts -t 'ACT-CLINEMM-VTK-09-C2-C1'
+Result: 2 pass / 8 fail / 10 tests (log: w1/k-red-baseline-prefix.log)
+
+K01 ACCEPT valid detail            -> PASS at baseline (baseline accepts the valid detail) = REPRODUCED control shape
+K02 missing/duplicate/extra block  -> RED: duplicate DEFECT field and duplicate (non-contiguous) block were ACCEPTED (last-write-wins)
+K03 duplicated scalar              -> RED: a duplicated identical BASELINE_EXIT=0 row was ACCEPTED
+K04 EXIT=0/empty/nonnumeric        -> RED: EXIT=, EXIT=abc, EXIT=01, EXIT=2, EXIT=-1, EXIT=' 1' were ACCEPTED
+K05 wrong/unregistered witness      -> RED: registered-but-wrong witness and unregistered witness echoed in FAILED_CASES were ACCEPTED
+K06 wrong FILE / malformed digest   -> RED: wrong FILE and non-digest MUTANT_SHA256 were ACCEPTED
+K07 verdict / failing case / rows   -> RED: duplicate FAILED_CASES entries and BASELINE_TOTAL=17 were ACCEPTED
+W2-POSITIVE bound lifecycle files   -> RED: SdkController.ts / message-id-minter.ts absent from the bound identity (undefined digest)
+W2-DRIFT premise change detected    -> RED: a mutated bound-premise digest was NOT reported as identity drift (file not bound)
+W2-MISSING absent binding entry     -> PASS at baseline (incumbent VTK08_IDENTITY_BINDING already refuses a missing file)
+K08/K09 producer classification     -> NOT_REPRODUCED_AT_BASELINE: classifyProductionRun/classifyProductionBaseline did not exist;
+                                       the defect existed as inline logic (`typeof r.status === "number" ? r.status : 1` and
+                                       `a.status !== "passed"`) and is corrected in the same bounded wave; controls pass on the subject.

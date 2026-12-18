@@ -1,0 +1,34 @@
+ACT-CLINEMM-VTK-09-C2-C1-QUALIFICATION-INTEGRITY-CLOSURE-01 — W1 frozen correction contract
+
+I01 EXACT DETAIL SCHEMA AND INDEPENDENT ROSTER (vtk-qualify.ts vtk09VerifyProductionDetail, exported)
+  expectations derived from REGISTERED target metadata: VTK09_PRODUCTION_MUTANT_SPECS (kernels.ts) + vtk08RequiredCaseRoster(target)
+  exact line grammar: VARIANT <ID> <FIELD>=<value> | registered scalar row; any other non-empty line REFUSED
+  exactly-once: each mandatory field (FILE, DEFECT, MUTANT_SHA256, DESIGNATED_CASE, FAILED_CASES, EXIT, VERDICT) and each scalar
+    (BASELINE_EXIT, BASELINE_FAILED, BASELINE_TOTAL, RESTORED_EXIT, RESTORED_FAILED, RESTORED_TOTAL); duplicate REFUSED (never overwritten)
+  exactly one contiguous block per registered mutant id; no missing/extra/unregistered id
+  FILE == registered file of that mutant; DESIGNATED_CASE == registered designated witness; FAILED_CASES duplicate-free subset of the
+    registered witness roster containing the designated witness
+  canonical integer grammar ^(0|[1-9][0-9]*)$; mutant EXIT must be the semantic test-failure exit 1 of the real runner
+    (vitest exits 1 on failure; spawn/signal/timeout are distinguished by the producer, so no other value is a kill)
+  VERDICT=KILLED; MUTANT_SHA256 64-hex; DEFECT non-empty
+  baseline and restored positive: EXIT=0, FAILED=0, TOTAL == registered witness-case cardinality (18)
+  preserved: fixed filename, regular-file, realpath containment, invocation-owned fresh output, raw-byte SHA-256 equality
+
+I02 AUTHENTIC SEMANTIC FAILURE (vtk09c1.production-mutants.ts)
+  runSuite: subprocess outcome keeps exitCode(null when signalled/absent), signal, spawnFailed, timedOut, report(null when unreadable);
+    a FRESH invocation-owned report path is cleared before each run (a stale report can never be read)
+  classifyProductionRun (exported): KILLED only when no spawn failure/timeout/signal, exitCode is a number, report parsed, the designated
+    case matches EXACTLY ONCE in its registered suite, its status is explicitly "failed", its failure message is an AssertionError, and
+    exitCode == 1. skipped/pending/todo/unknown, missing/ambiguous case, non-assertion exception, exit 0, exit 2 -> NOT a kill
+  classifyProductionBaseline (exported): exit 0, report parsed, EVERY assertion passed, every registered case present once, total == roster
+  preserved: exact injection read-back, byte-identity restoration, restored positive; mutation meaning and production semantics unchanged
+
+W2 LIFECYCLE SOURCE-BINDING CLOSURE (kernels.ts VTK_09_PUBLICATION_FENCING_TARGET.bindingFiles)
+  added: apps/vscode/src/sdk/SdkController.ts (real ownership-epoch transition resetMessageTranslatorAndFence -> bumpEpoch)
+         apps/vscode/src/sdk/message-id-minter.ts (epoch minter/translator)
+  already bound: published-task-state.ts (snapshot carrier + capture ingress), control-seam-authority.ts (read fence),
+         the frozen model, the differential, the three external-gate producers, both witness suites, the gate and kernels
+  CLAIM 1 (conserved): exact source subject/identity snapshot conserves the bound files DURING an invocation
+  CLAIM 2 (added): a semantic change to a bound lifecycle premise changes the bound identity and forces explicit reconciliation
+         before a later qualification may reuse the result (drift control W2-DRIFT; missing-binding control W2-MISSING)
+  out of scope by design: webview transport/UI commit, TurnStateTracker, coordinator expectedEpoch, hybrid interval / workspace-only restore

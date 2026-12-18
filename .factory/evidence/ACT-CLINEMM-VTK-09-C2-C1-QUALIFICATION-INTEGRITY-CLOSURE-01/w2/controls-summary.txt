@@ -1,0 +1,14 @@
+ACT-CLINEMM-VTK-09-C2-C1 — W2 EXECUTED CONTROLS ON THE COMMITTED SUBJECT
+subject HEAD=493d9e4c74193f557e38084e93696e3a669bc09a TREE=becf61e514228ca73b8b93fcf0f8f4e5da11db81
+new controls (focused, k-controls-green.log): 14 pass / 0 fail / 83 filtered (57 expect calls)
+  K01 valid detail accepted; K02 missing/duplicate/extra/omitted block or field refused; K03 duplicate/conflicting baseline or restored scalar refused;
+  K04 EXIT=0/empty/nonnumeric/non-semantic refused (7 values); K05 wrong or unregistered designated witness refused even when echoed in FAILED_CASES;
+  K06 wrong target file or malformed MUTANT_SHA256 refused; K07 non-KILLED verdict, missing designated failing case, duplicate FAILED_CASES,
+  BASELINE_FAILED/RESTORED_EXIT/BASELINE_TOTAL refused; K08 skipped/pending/todo/missing/ambiguous/wrong-suite designated case NOT a kill;
+  K09 signal/timeout/spawn-failure/null-status/unreadable-report/non-assertion-exception/exit0/exit2 NOT a kill; K09-POSITIVE genuine
+  assertion at exit 1 IS the only kill; K08/K09-BASELINE baseline positive refuses skipped/wrong-exit/wrong-population;
+  W2-POSITIVE bound identity carries SdkController.ts + message-id-minter.ts with their real digests; W2-DRIFT both premise changes
+  detected as VTK08_IDENTITY_DRIFT; W2-MISSING absent binding entry refused as VTK08_IDENTITY_BINDING.
+crafted-hash: EVERY control recomputes the claimed SHA-256 of its own bytes before submitting to the REAL validator
+exported vtk09VerifyProductionDetail, so no control is refused merely because a hash changed.
+incumbent gate suite (incumbent-gate-suite.log): 97 pass / 0 fail / 466 expect calls (includes VTK08 K06 detail-integrity cases — shared code untouched except the VTK09 path)

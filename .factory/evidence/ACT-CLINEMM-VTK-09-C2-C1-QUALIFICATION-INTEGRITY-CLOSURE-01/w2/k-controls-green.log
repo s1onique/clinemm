@@ -1,0 +1,23 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+tools/formal-verification/gate/vtk-qualify.test.ts:
+[0m[32m✓[0m [0mACT-CLINEMM-VTK-09-C2-C1 — K01..K10: crafted-hash production-detail integrity[2m >[0m[1m K01: the complete valid detail with its matching recomputed digest is ACCEPTED[0m [0m[2m[1.05ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-VTK-09-C2-C1 — K01..K10: crafted-hash production-detail integrity[2m >[0m[1m K02: a missing, duplicate, extra or omitted VARIANT block/field is REFUSED[0m [0m[2m[1.24ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-VTK-09-C2-C1 — K01..K10: crafted-hash production-detail integrity[2m >[0m[1m K03: a duplicated or conflicting baseline/restoration scalar is REFUSED[0m [0m[2m[0.88ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-VTK-09-C2-C1 — K04..K07: semantic field contract of the production detail[2m >[0m[1m K04: EXIT=0, empty, non-numeric or a non-semantic exit value is REFUSED[0m [0m[2m[1.53ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-VTK-09-C2-C1 — K04..K07: semantic field contract of the production detail[2m >[0m[1m K05: a wrong or unregistered designated witness is REFUSED even when echoed in FAILED_CASES[0m [0m[2m[0.46ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-VTK-09-C2-C1 — K04..K07: semantic field contract of the production detail[2m >[0m[1m K06: an incorrect target file or a malformed digest field is REFUSED[0m [0m[2m[0.40ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-VTK-09-C2-C1 — K04..K07: semantic field contract of the production detail[2m >[0m[1m K07: a non-KILLED verdict, a missing designated failing case or a bad baseline/restoration is REFUSED[0m [0m[2m[1.13ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-VTK-09-C2-C1 — K08/K09: authentic semantic failure at the production mutation producer[2m >[0m[1m K08: a skipped/pending/nonexecuted, missing, ambiguous or wrong-suite designated case is NOT a kill[0m [0m[2m[0.19ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-VTK-09-C2-C1 — K08/K09: authentic semantic failure at the production mutation producer[2m >[0m[1m K09: a signal, timeout, spawn failure, absent status, unreadable report or non-assertion exception is NOT a kill[0m [0m[2m[0.05ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-VTK-09-C2-C1 — K08/K09: authentic semantic failure at the production mutation producer[2m >[0m[1m K09-POSITIVE: an authentic assertion failure at the semantic exit code IS the only kill[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-VTK-09-C2-C1 — K08/K09: authentic semantic failure at the production mutation producer[2m >[0m[1m K08/K09-BASELINE: a skipped case, a non-zero exit or a wrong population is never a baseline positive[0m [0m[2m[0.09ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-VTK-09-C2-C1 W2 — the bound identity carries the lifecycle premises and detects drift[2m >[0m[1m W2-POSITIVE: the bound identity includes the epoch/lifecycle declaration files with their real digests[0m [0m[2m[4.62ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-VTK-09-C2-C1 W2 — the bound identity carries the lifecycle premises and detects drift[2m >[0m[1m W2-DRIFT: a semantic change to a bound lifecycle premise is detected as identity drift[0m [0m[2m[1.01ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-VTK-09-C2-C1 W2 — the bound identity carries the lifecycle premises and detects drift[2m >[0m[1m W2-MISSING: a binding entry whose file is absent is refused, not silently skipped[0m [0m[2m[0.35ms[0m[2m][0m
+
+[0m[32m 14 pass[0m
+ [0m[2m83 filtered out[0m
+[0m[2m 0 fail[0m
+ 57 expect() calls
+Ran 14 tests across 1 file. [0m[2m[[1m227.00ms[0m[2m][0m

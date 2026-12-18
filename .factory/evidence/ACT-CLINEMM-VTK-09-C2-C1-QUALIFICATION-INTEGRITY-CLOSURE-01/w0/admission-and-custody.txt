@@ -1,0 +1,17 @@
+ACT-CLINEMM-VTK-09-C2-C1-QUALIFICATION-INTEGRITY-CLOSURE-01 — W0 admission and custody
+root=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm
+remote_origin=git@github.com:s1onique/clinemm.git
+remote_upstream=https://github.com/cline/cline.git
+branch=main
+ENTRY_HEAD=8faeaef0a71e18f13b32329e46ed0ce619638e77
+ENTRY_TREE=83e98a5ac9ff9c170e34dcedd7c8cacb627282fd
+tracked_status=clean (only the fresh evidence root untracked)
+active_git_operations=none (no MERGE_HEAD/REBASE_HEAD/CHERRY_PICK_HEAD/BISECT_LOG)
+protected_stashes=2 (stash@{0} daf01-wip ; stash@{1} DURABLE-JOB-OBSERVATION-01-CORRECTION-02) — preserved, never touched
+worktrees=main + historical prunable scratch worktrees (untouched); the RED-baseline worktree /tmp/vtk09c2c1-red was created at ENTRY_HEAD and removed after the RED capture
+historical_C2_custody: ENTRY d5094d4b378707685d6e09dd76a71b97ab476638 / SUBJECT 215c68588af16db30caa59cec1fef3fef325de5e / FINAL 97460d806d88f4de87a4be3db5bfa1d4ab7aca09
+historical_C1_custody: parent C1 evidence root preserved; C1 Cartesian coverage (6561) conserved by this run
+C2_manifest: 37 entries, 37 OK (w0/c2-manifest-verification.log), manifest itself excluded by construction
+frozen_model_sha256=6f1ff73de6eb1790a3e3ed2ad2295f9f206852214b4055fa5ca9ec623d61145d (unchanged from C2)
+PRODUCTION_DELTA=0
+DAFNY_MODEL_DELTA=0
