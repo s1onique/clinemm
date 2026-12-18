@@ -15,6 +15,7 @@ import { execFileSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import path from "node:path"
 import { type EmitterFramesArtifact, validateEmitterFramesArtifact } from "@shared/aa01-c3c3c2-projection-artifact"
+import { captureActionableApprovalRequestIdFromState } from "@shared/approval-response-emission"
 import type { ExtensionState } from "@shared/ExtensionMessage"
 import { AskResponseRequest } from "@shared/proto/cline/task"
 import { act, render, waitFor } from "@testing-library/react"
@@ -23,6 +24,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { ExtensionStateContextProvider, useExtensionState } from "@/context/ExtensionStateContext"
 import { useChatState } from "../hooks/useChatState"
 import { useMessageHandlers } from "../hooks/useMessageHandlers"
+import { getButtonConfigFromState } from "../shared/buttonConfig"
 
 const ARTIFACT_PATH = process.env.AA01_C2_FRAMES_PATH
 const RUN_ID = process.env.AA01_C2_RUN_ID
@@ -291,5 +293,98 @@ describeQualification("C2 W1 real webview emitter (useMessageHandlers + host fra
 		// non-ask tail row yields no identity (non-command routes stay identity-less)
 		const nonAskTail = [...list, { ts: 999999, type: "say" as const, say: "text" as const, text: "hi" }]
 		expect(captureActionableApprovalRequestIdFromState(nonAskTail, undefined)).toBeUndefined()
+	})
+})
+
+describeQualification("C3-C3-C4 W3 real webview receiver — P12/P13 background terminal ingress frames", () => {
+	it("B12-1: host state emitted after authentic J terminal + auto A has no inherited actionable pending approval", async () => {
+		mount()
+		await deliver("B12_A_auto_after_J_terminal")
+		const snap = committed!
+		expect(snap.state.turnState?.phase).not.toBe("awaiting_approval")
+		expect(
+			captureActionableApprovalRequestIdFromState(snap.state.clineMessages ?? [], snap.state.turnState),
+			"no actionable approval identity is offered for auto-admitted A",
+		).toBeUndefined()
+		const cfg = getButtonConfigFromState(snap.state.clineMessages ?? [], snap.state.turnState, "act", false)
+		expect(cfg.enableButtons || cfg.sendingDisabled, "real button config is produced from committed state").toBeTruthy()
+		expect(decodedEmissions).toHaveLength(0)
+	})
+
+	it("B13-4: lawful independent M remains actionable and bound while auto-admitted X is emitted; emitting M's decision carries M identity", async () => {
+		const M = artifact!.identities.occurrenceM
+		mount()
+		await deliver("B12_A_auto_while_M_pending")
+		const snap = committed!
+		expect(snap.state.turnState?.phase).toBe("awaiting_approval")
+		expect(snap.state.turnState?.anchorTs).toBe(M.messageTs)
+		expect(captureActionableApprovalRequestIdFromState(snap.state.clineMessages ?? [], snap.state.turnState)).toBe(
+			M.approvalRequestId,
+		)
+		const cfg = getButtonConfigFromState(snap.state.clineMessages ?? [], snap.state.turnState, "act", false)
+		expect(cfg.enableButtons, "actionable approval buttons present for M").toBe(true)
+
+		await act(async () => {
+			await snap.handlers.executeButtonAction({ type: "approve", draft: emptyDraft })
+		})
+		expect(decodedEmissions).toHaveLength(1)
+		expect(decodedEmissions[0]!.approvalRequestId, "emission bound to M, not to the auto occurrence").toBe(
+			M.approvalRequestId,
+		)
+		expect(decodedEmissions[0]!.responseType).toBe("yesButtonClicked")
+	})
+
+	it("B13-1/B13-2: current M stays actionable and bound after J's authentic terminal publication", async () => {
+		const M = artifact!.identities.occurrenceM
+		mount()
+		await deliver("B13_M_pending_after_J_terminal")
+		const snap = committed!
+		expect(snap.state.turnState?.phase).toBe("awaiting_approval")
+		expect(snap.state.turnState?.anchorTs).toBe(M.messageTs)
+		expect(captureActionableApprovalRequestIdFromState(snap.state.clineMessages ?? [], snap.state.turnState)).toBe(
+			M.approvalRequestId,
+		)
+		const mRow = (snap.state.clineMessages ?? []).find((m) => m.ts === M.messageTs)
+		expect(mRow?.type).toBe("ask")
+		expect(mRow?.ask).toBe("command")
+		expect(mRow?.text).toBe(M.command)
+		expect(mRow?.approvalRequestId).toBe(M.approvalRequestId)
+		const cfg = getButtonConfigFromState(snap.state.clineMessages ?? [], snap.state.turnState, "act", false)
+		expect(cfg.enableButtons).toBe(true)
+		expect(decodedEmissions).toHaveLength(0)
+
+		await act(async () => {
+			await snap.handlers.executeButtonAction({ type: "approve", draft: emptyDraft })
+		})
+		expect(decodedEmissions).toHaveLength(1)
+		expect(decodedEmissions[0]!.responseType).toBe("yesButtonClicked")
+		expect(decodedEmissions[0]!.approvalRequestId, "decision settles M rather than J").toBe(M.approvalRequestId)
+	})
+
+	it("B13-3: settled M is not actionable and a stale replay frame cannot resurrect M", async () => {
+		const M = artifact!.identities.occurrenceM
+		mount()
+		await deliver("B13_M_settled")
+		const settled = committed!
+		expect(settled.state.turnState?.phase).not.toBe("awaiting_approval")
+		expect(
+			captureActionableApprovalRequestIdFromState(settled.state.clineMessages ?? [], settled.state.turnState),
+		).toBeUndefined()
+		const settledRow = (settled.state.clineMessages ?? []).find((m) => m.ts === M.messageTs)
+		expect(settledRow?.approvalRequestId, "M's transcript row keeps its immutable identity").toBe(M.approvalRequestId)
+		const cfgSettled = getButtonConfigFromState(settled.state.clineMessages ?? [], settled.state.turnState, "act", false)
+		expect(
+			cfgSettled.primaryAction === "approve" || cfgSettled.primaryText === "Approve",
+			"approval buttons no longer offered",
+		).toBe(false)
+
+		await deliver("B13_M_settled_stale_replay")
+		const replayed = committed!
+		expect(replayed.state.turnState?.phase).not.toBe("awaiting_approval")
+		expect(
+			captureActionableApprovalRequestIdFromState(replayed.state.clineMessages ?? [], replayed.state.turnState),
+			"stale replay cannot resurrect settled M",
+		).toBeUndefined()
+		expect(decodedEmissions).toHaveLength(0)
 	})
 })

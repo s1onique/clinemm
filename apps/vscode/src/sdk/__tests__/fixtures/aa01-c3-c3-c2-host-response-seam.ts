@@ -18,7 +18,7 @@ import { createHash } from "node:crypto"
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { AgentRuntime, type AgentTool } from "@cline/agents"
-import type { SandboxMode } from "@cline/core"
+import type { SandboxMode, SupervisableShellProcess } from "@cline/core"
 import type { AgentModel, AgentModelEvent, AgentModelRequest, AgentToolContext } from "@cline/shared"
 import { setSessionAutoApprovalOverride as rpcSetSessionAutoApprovalOverride } from "@core/controller/state/setSessionAutoApprovalOverride"
 import { subscribeToState } from "@core/controller/state/subscribeToState"
@@ -30,10 +30,17 @@ import { EmptyRequest } from "@shared/proto/cline/common"
 import { AskResponseRequest } from "@shared/proto/cline/task"
 import { resolveActiveTemporaryExternalCanonicalRootsFromBackingFile } from "@shared/storage/temporaryExternalPathAuthorities"
 import { vi } from "vitest"
+import {
+	BackgroundNotifyCoordinator,
+	type NotifyDecisionRecord,
+	recordTerminalReceiptFromLifecycle,
+} from "../../background-notify-coordinator"
+import { type CommandJobLifecycleEvent, CommandJobManager } from "../../command-job-manager"
 import { MessageIdMinter } from "../../message-id-minter"
 import { MessageTranslatorState } from "../../message-translator"
 import { PublishedTaskStateStore } from "../../published-task-state"
 import {
+	buildSdkControllerEnqueueTerminalWake,
 	buildSdkControllerEvaluateCommandToolApproval,
 	buildSdkControllerPathAuthorityEvidence,
 	buildSdkControllerResolveHostAuthorization,
@@ -47,6 +54,7 @@ import { SessionAutoApprovalStore } from "../../session-auto-approval"
 import { TaskOperationFence } from "../../task-operation-fence"
 import { createTaskProxy, type TaskProxy } from "../../task-proxy"
 import { TurnStateTracker } from "../../turn-state-tracker"
+import { createVscodeExtraTools } from "../../vscode-runtime-builder"
 
 export const sha256 = (text: string): string => createHash("sha256").update(text, "utf8").digest("hex")
 
@@ -205,7 +213,51 @@ export interface HostSeam {
 	 * clearPending → raiseCancelFence (epoch bump) → abort → publish.
 	 */
 	hostCancelTask: () => Promise<void>
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C3-C4: lazily compose the REAL background
+	 * terminal ingress arm on top of this seam (same owner, same authority
+	 * closures, same interaction coordinator, same state publisher). Existing
+	 * witnesses that never call this are unaffected.
+	 */
+	initBackground: (options?: { backgroundJoinMode?: "yield" | "join" }) => Promise<BackgroundComposition>
 	cleanup: () => void
+}
+
+export interface BackgroundComposition {
+	manager: CommandJobManager
+	notifyCoordinator: BackgroundNotifyCoordinator
+	runCommandsTool: AgentTool
+	commandStatusTool: AgentTool | undefined
+	buildBackgroundRuntime: (steps: Array<() => AgentModelEvent[]>) => AgentRuntime
+	spawnedSupervisors: Array<{ resolveExit: (code: number | null) => void; stdout: string }>
+	wakeDecisionRecords: Array<{ jobId: string; decision: string; reason: string | undefined }>
+	wakeTransportEvents: Array<{ sessionId: string; prompt: string; jobId: string | undefined; delivery: string | undefined }>
+	lifecycleEventsReceived: Array<{ event: string; jobId: string; state: string; receiptKind: string }>
+	lifecycleEventObjects: CommandJobLifecycleEvent[]
+	runObservations: string[]
+	launchedBackgroundJobs: string[]
+	backgroundProjection: () => Record<string, string | undefined>
+	backgroundOwners: () => Record<string, string | undefined>
+	backgroundRunning: () => boolean
+	setPostconditionOverride: (value: "gone" | "alive" | "eperm" | "unknown" | undefined) => void
+	dispose: () => Promise<void>
+}
+
+export const backgroundToolResultText = (result: unknown): string => {
+	const arr = Array.isArray(result) ? result : [result]
+	const entry = (arr[0] ?? {}) as { result?: string; error?: string }
+	return [entry.result, entry.error].filter((v): v is string => typeof v === "string" && v.length > 0).join("\n")
+}
+
+export const backgroundJobIdOf = (raw: string): string | undefined => {
+	try {
+		const parsed = JSON.parse(raw) as { jobId?: unknown }
+		if (typeof parsed.jobId === "string") return parsed.jobId
+	} catch {
+		// not a JSON envelope — fall through to the terminal identity line
+	}
+	const match = raw.match(/\[command-job-id\] (cmd_[A-Za-z0-9_]+)/)
+	return match?.[1]
 }
 
 export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
@@ -257,12 +309,40 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 	// (frozen model `SwitchIdentity`); the fixture surfaces it through
 	// `switchActiveOwner`.
 	let liveSessionId = sessionId
+	// ACT-CLINEMM-VTK-AA-01-C3-C3-C4: the session-host transport boundary double
+	// (`sdkHost.send`) only RECORDS the queued wake input produced by the real
+	// `buildSdkControllerEnqueueTerminalWake` closure. It decides nothing about
+	// the wake and performs no provider dispatch.
+	const wakeTransportEvents: Array<{
+		sessionId: string
+		prompt: string
+		jobId: string | undefined
+		delivery: string | undefined
+	}> = []
+	const sessionEventsStub = {
+		reevaluateDeferredContinuation: () => undefined,
+		reevaluateDeferredCompletionBarrier: async () => undefined,
+		reevaluateDeferredContinuationCalls: 0,
+		reevaluateDeferredCompletionBarrierCalls: 0,
+	}
 	const activeSession = {
 		get sessionId(): string {
 			return liveSessionId
 		},
 		isRunning: true,
-		sdkHost: { pendingPrompts: async () => [] as unknown[], abort: async () => undefined },
+		sdkHost: {
+			pendingPrompts: async () => [] as unknown[],
+			abort: async () => undefined,
+			send: async (input: { sessionId: string; prompt: string; delivery?: string; jobId?: string }) => {
+				wakeTransportEvents.push({
+					sessionId: input.sessionId,
+					prompt: input.prompt,
+					jobId: input.jobId,
+					delivery: input.delivery,
+				})
+				return undefined
+			},
+		},
 	}
 
 	let taskProxy: TaskProxy
@@ -332,6 +412,8 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 		backgroundCommandTaskId: undefined,
 		backgroundCommandJobStates: {},
 		backgroundCommandJobOwners: {},
+		reconciledBackgroundCommandJobs: new Set<string>(),
+		postStateToWebview: async () => undefined,
 		foregroundCommands: { isRunning: false },
 		isRemoteConfigAvailable: false,
 		currentRemoteConfigRevision: 0,
@@ -341,7 +423,7 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 		taskHistory: { listHistory: async () => [] },
 		taskTelemetry: { get: () => undefined },
 		sessionAutoApproval: { snapshot: () => ({ override: undefined, sessionId: undefined, armed: false }) },
-		sessionEvents: undefined,
+		sessionEvents: sessionEventsStub,
 		cloud: {
 			getCurrentTaskInfo: () => undefined,
 			getCloudModelId: () => undefined,
@@ -367,12 +449,19 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 	publisherThis.getStateToPostToWebview = () => prototype.getStateToPostToWebview.call(publisherThis)
 	publisherThis.capturePublishedTaskState = (state: ExtensionState) =>
 		prototype.capturePublishedTaskState.call(publisherThis, state)
+	// ACT-CLINEMM-VTK-AA-01-C3-C3-C4: `updateBackgroundCommandState` calls the
+	// private prototype helper `didProjectionChange`. On a real SdkController
+	// instance the prototype supplies it; the fixture publishes through a plain
+	// `this`, so bind the exact production predicate (conservative: any explicit
+	// terminalState invalidates the no-op short-circuit).
+	publisherThis.didProjectionChange = (terminalState?: unknown) => terminalState !== undefined
 
 	let pendingPostLabel = "unlabelled_post"
 	const postStateToWebview = async (): Promise<void> => {
 		publishLabel = pendingPostLabel
 		await prototype.flushStateToWebview.call(publisherThis)
 	}
+	publisherThis.postStateToWebview = postStateToWebview
 	const publish = async (label: string): Promise<WireFrame> => {
 		const before = frames.length
 		pendingPostLabel = label
@@ -674,6 +763,177 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 		await taskControl.cancelTask()
 	}
 
+	let backgroundComposition: BackgroundComposition | undefined
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C3-C4: compose the REAL production background
+	 * terminal arm:
+	 *   createVscodeExtraTools -> production `run_commands`/`command_status`
+	 *     -> REAL `CommandJobManager` (controlled supervisor + postcondition probe)
+	 *     -> REAL `BackgroundNotifyCoordinator` with the PRODUCTION-SELECTED
+	 *        terminal consumption authority (no `consumeTerminalAuthority`
+	 *        override — the compiled Elm kernel reached through
+	 *        `defaultElmAuthority`)
+	 *     -> REAL `buildSdkControllerEnqueueTerminalWake` (queued transport)
+	 *     -> REAL `AgentRuntime` + scripted provider.
+	 *
+	 * Fixture wrapper (declared): the manager's `onCommandJobLifecycle` sink
+	 * mirrors the production `SdkController.handleCommandJobLifecycle`
+	 * composition — it calls the EXACT exported production consumer
+	 * `recordTerminalReceiptFromLifecycle(coordinator, event)` and then the
+	 * production `Controller.maybeReevaluateDeferredContinuationOnTerminalSettlement`.
+	 * The projection publisher is the REAL
+	 * `SdkController.prototype.updateBackgroundCommandState` bound to the same
+	 * fixture `this` the seam already uses for state publication.
+	 */
+	const initBackground = async (options?: { backgroundJoinMode?: "yield" | "join" }): Promise<BackgroundComposition> => {
+		if (backgroundComposition) return backgroundComposition
+		const wakeDecisionRecords: Array<{ jobId: string; decision: string; reason: string | undefined }> = []
+		const launchedBackgroundJobs: string[] = []
+		const lifecycleEventsReceived: Array<{ event: string; jobId: string; state: string; receiptKind: string }> = []
+		const lifecycleEventObjects: CommandJobLifecycleEvent[] = []
+		const spawnedSupervisors: Array<{ resolveExit: (code: number | null) => void; stdout: string }> = []
+		const runObservations: string[] = []
+		let postconditionOverride: "gone" | "alive" | "eperm" | "unknown" | undefined
+		let pidCounter = 995000
+
+		const notifyCoordinator = new BackgroundNotifyCoordinator({
+			resolveActiveOwner: () => ({ sessionId: liveSessionId, taskId: task.taskId }),
+			enqueueTerminalWake: buildSdkControllerEnqueueTerminalWake({
+				getActiveSession: () => activeSession as never,
+				logger: { warn: () => {} },
+			}),
+			now: () => Date.now(),
+			// NO consumeTerminalAuthority override: the production-selected
+			// compiled Elm `background-notify-authority` kernel decides.
+			recordNotifyDecision: (record: NotifyDecisionRecord) => {
+				wakeDecisionRecords.push({ jobId: record.jobId, decision: record.decision, reason: record.reason })
+			},
+			onOwnedTerminalSetDrained: () => undefined,
+		})
+
+		const manager = new CommandJobManager({
+			maxWaitBudgetMs: 50,
+			maxExecutionDeadlineMs: 60_000,
+			terminalPostconditionProbe: () => postconditionOverride ?? "gone",
+			spawnFactory: () => {
+				const pid = ++pidCounter
+				let resolveExit: (code: number | null) => void = () => {}
+				const exitPromise = new Promise<{ exitCode: number | null; signal: NodeJS.Signals | null }>((resolve) => {
+					resolveExit = (code) => resolve({ exitCode: code, signal: null })
+				})
+				const handle = { resolveExit, stdout: "" }
+				spawnedSupervisors.push(handle)
+				return Object.freeze({
+					exit: exitPromise as unknown as Promise<never>,
+					pid,
+					pgid: pid,
+					killTree: async () => {},
+					terminateTree: async () => {
+						resolveExit(0)
+						return { treeTerminated: true, escalatedToKill: false, epermDetected: false }
+					},
+					stdoutSnapshot: () => ({ text: handle.stdout, totalChars: handle.stdout.length, dropped: false }),
+					stderrSnapshot: () => ({ text: "", totalChars: 0, dropped: false }),
+				}) as unknown as SupervisableShellProcess
+			},
+			onCommandJobLifecycle: (event: CommandJobLifecycleEvent) => {
+				lifecycleEventObjects.push(event)
+				const receipt = recordTerminalReceiptFromLifecycle(notifyCoordinator, event)
+				lifecycleEventsReceived.push({
+					event: event.event,
+					jobId: event.jobId,
+					state: event.jobState,
+					receiptKind: receipt.kind,
+				})
+				SdkController.maybeReevaluateDeferredContinuationOnTerminalSettlement(event, sessionEventsStub as never)
+			},
+		})
+
+		const updateBackgroundCommandState = (
+			running: boolean,
+			jobId?: string,
+			terminalState?: never,
+			evidence?: never,
+			ownerSessionId?: string,
+		): Promise<void> =>
+			(
+				SdkController.prototype as unknown as {
+					updateBackgroundCommandState: (this: unknown, ...args: unknown[]) => Promise<void>
+				}
+			).updateBackgroundCommandState.call(publisherThis, running, jobId, terminalState, evidence, ownerSessionId)
+
+		const tools = await createVscodeExtraTools({ getServers: () => [] } as never, {
+			cwd: workspaceRoot,
+			getTerminalManager: () => {
+				throw new Error("foreground terminal not used in the C3-C3-C4 background terminal witness")
+			},
+			vscodeTerminalExecutionMode: "backgroundExec",
+			backgroundJoinMode: options?.backgroundJoinMode ?? "join",
+			commandJobManager: manager,
+			backgroundNotifyCoordinator: notifyCoordinator,
+			resolveActiveOwner: () => ({ sessionId: liveSessionId, taskId: task.taskId }),
+			onBackgroundStateChange: (running, jobId, terminalState, _evidence, ownerSessionId) =>
+				updateBackgroundCommandState(running, jobId, terminalState as never, undefined, ownerSessionId),
+			recordLaunchedBackgroundJob: (jobId: string) => launchedBackgroundJobs.push(jobId),
+		})
+		const rawRunTool = tools.find((t) => t.name === "run_commands") as unknown as AgentTool
+		if (!rawRunTool) throw new Error("the production builder did not supply the run_commands tool")
+		const runCommandsTool: AgentTool = {
+			...rawRunTool,
+			async execute(input: unknown, context: unknown) {
+				const output = await (rawRunTool.execute as never as (i: unknown, c: unknown) => Promise<unknown>)(input, context)
+				runObservations.push(backgroundToolResultText(output))
+				return output
+			},
+		} as AgentTool
+		const commandStatusTool = tools.find((t) => t.name === "command_status") as unknown as AgentTool | undefined
+
+		const buildBackgroundRuntime = (steps: Array<() => AgentModelEvent[]>): AgentRuntime =>
+			new AgentRuntime({
+				sessionId,
+				agentId: "agent-aa01-c3c3c4",
+				conversationId: "conv-aa01-c3c3c4",
+				model: new ScriptedModel(steps),
+				tools: commandStatusTool ? [runCommandsTool, commandStatusTool] : [runCommandsTool],
+				toolPolicies: { "*": { autoApprove: false } },
+				requestToolApproval: (request) => coordinator.handleRequestToolApproval(request),
+			} as never)
+
+		backgroundComposition = {
+			manager,
+			notifyCoordinator,
+			runCommandsTool,
+			commandStatusTool,
+			buildBackgroundRuntime,
+			spawnedSupervisors,
+			wakeDecisionRecords,
+			wakeTransportEvents,
+			lifecycleEventsReceived,
+			lifecycleEventObjects,
+			runObservations,
+			launchedBackgroundJobs,
+			backgroundProjection: () => ({ ...(publisherThis.backgroundCommandJobStates as Record<string, string>) }),
+			backgroundOwners: () => ({ ...(publisherThis.backgroundCommandJobOwners as Record<string, string>) }),
+			backgroundRunning: () => publisherThis.backgroundCommandRunning === true,
+			setPostconditionOverride: (value) => {
+				postconditionOverride = value
+			},
+			dispose: async () => {
+				try {
+					await manager.dispose()
+				} catch {
+					// best effort
+				}
+				try {
+					notifyCoordinator.dispose()
+				} catch {
+					// best effort
+				}
+			},
+		}
+		return backgroundComposition
+	}
+
 	const cleanup = () => {
 		try {
 			rmSync(insideDir, { recursive: true, force: true })
@@ -723,6 +983,7 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 		},
 		currentSessionId: () => liveSessionId,
 		hostCancelTask,
+		initBackground,
 		cleanup,
 	}
 }

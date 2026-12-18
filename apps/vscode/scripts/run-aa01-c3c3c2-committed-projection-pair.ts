@@ -196,7 +196,7 @@ function main(): void {
 	try {
 		const emitterRaw = JSON.parse(readFileSync(emitterArtifactPath, "utf8")) as unknown
 		const emitterArtifact = validateEmitterFramesArtifact(emitterRaw, { runId: emitterRunId, source })
-		emitterValidated = emitterArtifact.frames.length === 3
+		emitterValidated = emitterArtifact.frames.length === 8
 	} catch (error) {
 		fail(`emitter artifact validation rejected producer output: ${(error as Error).message}`)
 	}
@@ -206,10 +206,10 @@ function main(): void {
 		AA01_C2_RUN_ID: emitterRunId,
 	})
 	log(`emitter consumer status=${emitterConsumer.status} passed=${emitterConsumer.passed} skipped=${emitterConsumer.skipped}`)
-	if (emitterConsumer.status !== 0 || emitterConsumer.passed < 6 || emitterConsumer.skipped !== 0) {
+	if (emitterConsumer.status !== 0 || emitterConsumer.passed < 10 || emitterConsumer.skipped !== 0) {
 		console.error(emitterConsumer.stdout)
 		console.error(emitterConsumer.stderr)
-		fail("emitter consumer qualification did not run/pass the required E1-E6 cases")
+		fail("emitter consumer qualification did not run/pass the required E1-E6 + C4 P12/P13 cases")
 	}
 	const emitterTampered = JSON.parse(readFileSync(emitterArtifactPath, "utf8")) as {
 		runId: string

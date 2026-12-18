@@ -209,7 +209,18 @@ export function validateProjectionArtifact(
 // stale, altered or wrong-subject artifact BEFORE any assertion runs.
 // ---------------------------------------------------------------------------
 
-export const EMITTER_FRAME_LABELS = ["E1_A_pending", "E3_A_pending_trailing", "E4_B_pending"] as const
+export const EMITTER_FRAME_LABELS = [
+	"E1_A_pending",
+	"E3_A_pending_trailing",
+	"E4_B_pending",
+	// ACT-CLINEMM-VTK-AA-01-C3-C3-C4 (W3) — P12/P13 authentic background
+	// terminal ingress frames consumed by the REAL webview receiver.
+	"B12_A_auto_after_J_terminal",
+	"B12_A_auto_while_M_pending",
+	"B13_M_pending_after_J_terminal",
+	"B13_M_settled",
+	"B13_M_settled_stale_replay",
+] as const
 
 export type EmitterOccurrence = {
 	toolCallId: string
@@ -225,6 +236,8 @@ export type EmitterFramesArtifact = {
 		sessionId: string
 		occurrenceA: EmitterOccurrence
 		occurrenceB: EmitterOccurrence
+		/** ACT-CLINEMM-VTK-AA-01-C3-C3-C4: independent lawful manual pending M. */
+		occurrenceM: EmitterOccurrence
 	}
 	frames: ProjectionFrame[]
 }
@@ -282,6 +295,7 @@ export function validateEmitterFramesArtifact(
 	const sessionId = requireString(raw.identities.sessionId, "identities.sessionId")
 	const occurrenceA = emitterOccurrenceFrom(raw.identities.occurrenceA, "identities.occurrenceA")
 	const occurrenceB = emitterOccurrenceFrom(raw.identities.occurrenceB, "identities.occurrenceB")
+	const occurrenceM = emitterOccurrenceFrom(raw.identities.occurrenceM, "identities.occurrenceM")
 	if (occurrenceA.messageTs === occurrenceB.messageTs) {
 		throw new Error("emitter artifact: occurrence A and B must have distinct messageTs")
 	}
@@ -290,6 +304,16 @@ export function validateEmitterFramesArtifact(
 	}
 	if (occurrenceA.approvalRequestId === occurrenceB.approvalRequestId) {
 		throw new Error("emitter artifact: occurrence A and B must have distinct approvalRequestId")
+	}
+	if (
+		occurrenceM.messageTs === occurrenceA.messageTs ||
+		occurrenceM.messageTs === occurrenceB.messageTs ||
+		occurrenceM.toolCallId === occurrenceA.toolCallId ||
+		occurrenceM.toolCallId === occurrenceB.toolCallId ||
+		occurrenceM.approvalRequestId === occurrenceA.approvalRequestId ||
+		occurrenceM.approvalRequestId === occurrenceB.approvalRequestId
+	) {
+		throw new Error("emitter artifact: occurrence M must have a distinct messageTs/toolCallId/approvalRequestId")
 	}
 	if (!Array.isArray(raw.frames)) {
 		throw new Error("emitter artifact: frames must be an array")
@@ -364,10 +388,55 @@ export function validateEmitterFramesArtifact(
 	if (!askB) {
 		throw new Error("emitter artifact: occurrence B join failed (E4 ask frame does not carry occurrence B identity)")
 	}
+
+	// ACT-CLINEMM-VTK-AA-01-C3-C3-C4 (W3): the P12/P13 background-terminal
+	// ingress frames. B12 frame has NO actionable awaiting-approval phase;
+	// B12/while-M and B13 frames carry the exact independent lawful M ask row
+	// with its own immutable approvalRequestId; settled + stale-replay frames
+	// keep M's row in the transcript while the committed turnState is no
+	// longer awaiting_approval (a stale replay cannot resurrect M).
+	const turnStateOf = (stateJson: string): { phase?: string; anchorTs?: number } => {
+		const parsed = JSON.parse(stateJson) as { turnState?: { phase?: string; anchorTs?: number } }
+		return parsed.turnState ?? {}
+	}
+	const b12Auto = turnStateOf(frameByLabel("B12_A_auto_after_J_terminal").stateJson)
+	if (b12Auto.phase === "awaiting_approval") {
+		throw new Error("emitter artifact: B12 auto A frame must not carry an actionable inherited pending phase")
+	}
+	for (const label of ["B12_A_auto_while_M_pending", "B13_M_pending_after_J_terminal"] as const) {
+		const frame = frameByLabel(label)
+		const mAsk = askCardsWithIdentity(frame.stateJson).find(
+			(m) =>
+				m.ts === occurrenceM.messageTs &&
+				m.ask === "command" &&
+				m.text === occurrenceM.command &&
+				m.approvalRequestId === occurrenceM.approvalRequestId,
+		)
+		if (!mAsk) {
+			throw new Error(`emitter artifact: occurrence M join failed in frame "${label}"`)
+		}
+		const turn = turnStateOf(frame.stateJson)
+		if (turn.phase !== "awaiting_approval" || turn.anchorTs !== occurrenceM.messageTs) {
+			throw new Error(`emitter artifact: frame "${label}" must remain anchored on M's awaiting_approval identity`)
+		}
+	}
+	for (const label of ["B13_M_settled", "B13_M_settled_stale_replay"] as const) {
+		const frame = frameByLabel(label)
+		const mRow = askCardsWithIdentity(frame.stateJson).find(
+			(m) => m.ts === occurrenceM.messageTs && m.approvalRequestId === occurrenceM.approvalRequestId,
+		)
+		if (!mRow) {
+			throw new Error(`emitter artifact: settled frame "${label}" lost M's transcript row`)
+		}
+		const turn = turnStateOf(frame.stateJson)
+		if (turn.phase === "awaiting_approval") {
+			throw new Error(`emitter artifact: settled frame "${label}" must not be awaiting_approval`)
+		}
+	}
 	return {
 		runId,
 		source,
-		identities: { sessionId, occurrenceA, occurrenceB },
+		identities: { sessionId, occurrenceA, occurrenceB, occurrenceM },
 		frames,
 	}
 }

@@ -9,13 +9,28 @@ import { execFileSync } from "node:child_process"
 import { createHash } from "node:crypto"
 import { mkdirSync, writeFileSync } from "node:fs"
 import { join, resolve } from "node:path"
+import type { AgentModelEvent } from "@cline/shared"
 import { validateEmitterFramesArtifact } from "@shared/aa01-c3c3c2-projection-artifact"
+import { approvalRequestIdFields } from "@shared/approval-response-emission"
 import type { ClineMessage } from "@shared/ExtensionMessage"
+import { AskResponseRequest } from "@shared/proto/cline/task"
 import { describe, expect, it, vi } from "vitest"
 import { buildHostSeam, finishStep, toolCallStep } from "./fixtures/aa01-c3-c3-c2-host-response-seam"
 
+vi.mock("@/shared/services/Logger", () => ({
+	Logger: { error: vi.fn(), log: vi.fn(), warn: vi.fn(), debug: vi.fn(), info: vi.fn() },
+}))
 vi.mock("@/services/telemetry", () => ({
 	telemetryService: { captureGrpcResponseSize: () => {} },
+}))
+vi.mock("@core/storage/StateManager", () => ({
+	StateManager: {
+		get: () => ({
+			getGlobalSettingsKey: () => "default",
+			getGlobalStateKey: () => undefined,
+			setGlobalState: vi.fn(),
+		}),
+	},
 }))
 vi.mock("../webview-grpc-bridge", () => ({
 	pushMessageToWebview: vi.fn().mockResolvedValue(undefined),
@@ -113,6 +128,114 @@ describe.skipIf(!RUN_DIR || !RUN_ID)("C2 W1 host frame producer", () => {
 			expect(askB?.approvalRequestId).toBeTruthy()
 			expect(askB?.approvalRequestId).not.toBe(ask?.approvalRequestId)
 
+			// tear down the pending B occurrence (fixture reset) before the C4 scenario
+			seam.coordinator.clearPending("W3 C4 reset")
+			await runB
+
+			// ACT-CLINEMM-VTK-AA-01-C3-C3-C4 (W3): authentic background terminal
+			// ingress frames through the production background composition.
+			const bg = await seam.initBackground({ backgroundJoinMode: "yield" })
+			const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+			const waitFor = async (predicate: () => boolean, what: string): Promise<void> => {
+				for (let i = 0; i < 1000; i++) {
+					if (predicate()) return
+					await sleep(5)
+				}
+				throw new Error(`C4 W3 producer: timed out waiting for ${what}`)
+			}
+			const runCommandsStep =
+				(toolCallId: string, input: Record<string, unknown>): (() => AgentModelEvent[]) =>
+				() =>
+					[
+						{ type: "tool-call-delta", toolCallId, toolName: "run_commands", input: input as never },
+						{ type: "finish", reason: "tool-calls" },
+					] as AgentModelEvent[]
+
+			await seam.driveSessionAutoApprovalOverride("all")
+			const runtimeJ = bg.buildBackgroundRuntime([
+				runCommandsStep("tc_c4_w3_J", { commands: ["echo c3c3c4-w3-j"] }),
+				finishStep,
+			])
+			const runJ = runtimeJ.run("launch W3 J")
+			await waitFor(() => bg.spawnedSupervisors.length >= 1, "J supervisor spawned")
+			const jHandle = bg.spawnedSupervisors[bg.spawnedSupervisors.length - 1]!
+			await waitFor(() => bg.manager.getActiveJobIds().length >= 1, "J active in manager")
+			const jId = bg.manager.getActiveJobIds()[bg.manager.getActiveJobIds().length - 1]!
+			await waitFor(() => bg.backgroundProjection()[jId] === "running", "J running projection")
+			await runJ
+			jHandle.stdout = "c3c3c4-w3-j-done\n"
+			jHandle.resolveExit(0)
+			await waitFor(() => bg.backgroundProjection()[jId] === "exited", "J terminal publication")
+
+			const runtimeA = seam.buildRuntime([
+				toolCallStep("tc_c4_w3_A", { command: `head -20 ${seam.pkgPath}`, requires_approval: false }),
+				finishStep,
+			])
+			await runtimeA.run("auto A after J terminal")
+			const frameB12Auto = await seam.publish("B12_A_auto_after_J_terminal")
+
+			// Detached notify J2 started under ALL, then M is opened manually.
+			const runtimeJ2 = bg.buildBackgroundRuntime([
+				runCommandsStep("tc_c4_w3_J2", { commands: ["echo c3c3c4-w3-j2"], notifyOnCompletion: true }),
+				finishStep,
+			])
+			const runJ2 = runtimeJ2.run("launch W3 J2")
+			await waitFor(() => bg.spawnedSupervisors.length >= 2, "J2 supervisor spawned")
+			const j2Handle = bg.spawnedSupervisors[bg.spawnedSupervisors.length - 1]!
+			await waitFor(() => bg.manager.getActiveJobIds().length >= 1, "J2 active in manager")
+			const j2Id = bg.manager.getActiveJobIds()[bg.manager.getActiveJobIds().length - 1]!
+			await waitFor(() => bg.notifyCoordinator.hasActiveNotify(j2Id), "J2 notify marker")
+			await runJ2
+
+			await seam.driveSessionAutoApprovalOverride("none")
+			const mCommand = `head -20 ${seam.pkgPath}`
+			const runtimeM = seam.buildRuntime([
+				toolCallStep("tc_c4_w3_M", { command: mCommand, requires_approval: false }),
+				finishStep,
+			])
+			const runM = runtimeM.run("manual M pending")
+			let pendingM: { toolCallId: string; messageTs: number; approvalRequestId?: string } | undefined
+			for (let guard = 0; guard < 400 && !pendingM; guard++) {
+				const owner = seam.pendingApprovalOwner()
+				if (owner && owner.toolCallId === "tc_c4_w3_M") pendingM = owner
+				else await sleep(5)
+			}
+			if (!pendingM?.approvalRequestId) throw new Error("C4 W3 producer: manual M pending did not open")
+
+			// Independent auto-granted X while lawful M is pending (ALL enabled).
+			await seam.driveSessionAutoApprovalOverride("all")
+			const runtimeX = seam.buildRuntime([
+				toolCallStep("tc_c4_w3_X", { command: `head -20 ${seam.pkgPath}`, requires_approval: false }),
+				finishStep,
+			])
+			await runtimeX.run("auto X while M pending")
+			const frameB12WhileM = await seam.publish("B12_A_auto_while_M_pending")
+
+			// J2 terminalizes while M is pending.
+			j2Handle.stdout = "c3c3c4-w3-j2-done\n"
+			j2Handle.resolveExit(0)
+			await waitFor(() => bg.backgroundProjection()[j2Id] === "exited", "J2 terminal publication")
+			await waitFor(() => bg.wakeDecisionRecords.some((r) => r.jobId === j2Id), "J2 terminal consumption decision")
+			const frameB13Pending = await seam.publish("B13_M_pending_after_J_terminal")
+
+			// M settles by its own bound decision; stale replay cannot resurrect it.
+			await seam.deliverIngressRequest(
+				AskResponseRequest.create({
+					responseType: "yesButtonClicked",
+					...approvalRequestIdFields(pendingM.approvalRequestId),
+				}),
+			)
+			await runM
+			const frameB13Settled = await seam.publish("B13_M_settled")
+			await seam.deliverIngressRequest(
+				AskResponseRequest.create({
+					responseType: "yesButtonClicked",
+					...approvalRequestIdFields(pendingM.approvalRequestId),
+				}),
+			)
+			await sleep(30)
+			const frameB13Stale = await seam.publish("B13_M_settled_stale_replay")
+
 			const artifact = {
 				runId: RUN_ID,
 				source: testedSourceIdentity(),
@@ -130,11 +253,38 @@ describe.skipIf(!RUN_DIR || !RUN_ID)("C2 W1 host frame producer", () => {
 						command: `head -5 ${seam.pkgPath}`,
 						approvalRequestId: askB?.approvalRequestId,
 					},
+					occurrenceM: {
+						toolCallId: "tc_c4_w3_M",
+						messageTs: pendingM.messageTs,
+						command: mCommand,
+						approvalRequestId: pendingM.approvalRequestId,
+					},
 				},
 				frames: [
 					{ label: frameE1.label, stateJson: frameE1.stateJson, sha256: sha256(frameE1.stateJson) },
 					{ label: frameE3.label, stateJson: frameE3.stateJson, sha256: sha256(frameE3.stateJson) },
 					{ label: frameB.label, stateJson: frameB.stateJson, sha256: sha256(frameB.stateJson) },
+					{
+						label: "B12_A_auto_after_J_terminal",
+						stateJson: frameB12Auto.stateJson,
+						sha256: sha256(frameB12Auto.stateJson),
+					},
+					{
+						label: "B12_A_auto_while_M_pending",
+						stateJson: frameB12WhileM.stateJson,
+						sha256: sha256(frameB12WhileM.stateJson),
+					},
+					{
+						label: "B13_M_pending_after_J_terminal",
+						stateJson: frameB13Pending.stateJson,
+						sha256: sha256(frameB13Pending.stateJson),
+					},
+					{ label: "B13_M_settled", stateJson: frameB13Settled.stateJson, sha256: sha256(frameB13Settled.stateJson) },
+					{
+						label: "B13_M_settled_stale_replay",
+						stateJson: frameB13Stale.stateJson,
+						sha256: sha256(frameB13Stale.stateJson),
+					},
 				],
 			}
 			// Self-validate the producer output through the SAME shared contract the
@@ -146,6 +296,7 @@ describe.skipIf(!RUN_DIR || !RUN_ID)("C2 W1 host frame producer", () => {
 			// leave the pending run unresolved; cleanup removes the temp workspace
 			void run
 			void runB
+			await bg.dispose()
 		} finally {
 			seam.cleanup()
 		}
