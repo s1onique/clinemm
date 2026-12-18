@@ -59,11 +59,17 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import type { AgentMessage, AgentModel, AgentModelEvent, AgentModelRequest, AgentRuntimeEvent } from "@cline/shared"
+// The terminal completion tool is constructed with the SAME `createTool`
+// primitive and the SAME `lifecycle.completesRun === true` marker the
+// production `createSubmitAndExitTool` uses
+// (sdk/packages/core/src/extensions/tools/definitions.ts:1412-1444). The
+// production factory itself is not imported here because reaching into the SDK
+// source from apps/vscode pulls files outside this tsconfig `rootDir`
+// (TS6059); the completion-tool CONTRACT the runtime consults
+// (`tools.get(name)?.lifecycle?.completesRun === true`,
+// agent-runtime.ts:13086) is identical.
+import { createTool } from "@cline/shared"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-// The REAL production completion-tool factory (its `lifecycle.completesRun`
-// is what makes the tool the runtime's terminal completion tool). Reached
-// through the same deep-relative path other production-seam witnesses use.
-import { createSubmitAndExitTool } from "../../../../../sdk/packages/core/src/extensions/tools/definitions"
 import {
 	BackgroundNotifyCoordinator,
 	type NotifyDecisionRecord,
@@ -331,7 +337,19 @@ interface CompletionAttempt {
 async function driveCompletionAttempt(plan: (index: number) => AgentModelEvent[], maxIterations = 4): Promise<CompletionAttempt> {
 	const { AgentRuntime } = await import("@cline/agents")
 	const model = new ScriptedModel(plan)
-	const submitTool = createSubmitAndExitTool(() => "submitted")
+	// THE TERMINAL COMPLETION TOOL: `lifecycle.completesRun === true` is the
+	// contract the runtime consults (agent-runtime.ts:13086) — the same marker
+	// the production `createSubmitAndExitTool` carries.
+	const submitTool = createTool<{ summary?: string; verified?: boolean }, string>({
+		name: "submit_and_exit",
+		description: "Submit the final answer and exit the conversation.",
+		inputSchema: {
+			type: "object",
+			properties: { summary: { type: "string" }, verified: { type: "boolean" } },
+		},
+		lifecycle: { completesRun: true },
+		execute: async () => "submitted",
+	})
 	// biome-ignore lint/suspicious/noExplicitAny: dynamically imported runtime constructor
 	const runtime = new (AgentRuntime as any)({
 		model,
@@ -616,7 +634,7 @@ describe("ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authorit
 		// `no_marker` decision — no settlement is manufactured.
 		const unmatched = await fx.notify.consumeTerminal({
 			jobId: "job-vtk08c4-absent",
-			terminalState: "completed",
+			terminalState: "exited",
 			exitCode: 0,
 			reason: undefined,
 			isContainmentFailed: false,
