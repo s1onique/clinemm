@@ -1,0 +1,6 @@
+ .../src/sdk/code-intelligence-boundary-c2.test.ts  | 443 +++++++++++++++++++++
+ .../src/sdk/code-intelligence-session-authority.ts | 101 +++++
+ apps/vscode/src/sdk/code-intelligence-tool.ts      | 261 +++++++++---
+ .../src/sdk/code-intelligence-vscode-host.ts       |  50 ++-
+ apps/vscode/src/sdk/vscode-session-host.ts         |  60 ++-
+ 5 files changed, 844 insertions(+), 71 deletions(-)
