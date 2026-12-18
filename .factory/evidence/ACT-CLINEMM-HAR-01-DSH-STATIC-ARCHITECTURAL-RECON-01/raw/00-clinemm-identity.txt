@@ -1,0 +1,19 @@
+=== ClineMM identity 2026-12-18T18:18:39Z ===
+/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth
+origin	git@github.com:s1onique/clinemm.git (fetch)
+origin	git@github.com:s1onique/clinemm.git (push)
+HEAD=a4149a3e7a27fe4a0e812b52a6b414bb4f17c15b
+TREE=b8cde1828ed9e86bc7c344a064a3b01ee9b83e62
+# branch.oid a4149a3e7a27fe4a0e812b52a6b414bb4f17c15b
+# branch.head main
+# branch.upstream origin/main
+# branch.ab +0 -0
+? .factory/evidence/ACT-CLINEMM-HAR-01-DSH-STATIC-ARCHITECTURAL-RECON-01/
+--- status --short count: 1
+stash@{0}: On main: SEP01-baseline-vscode
+--- inprogress ---
+ls: cannot access '.git/MERGE_HEAD': No such file or directory
+ls: cannot access '.git/rebase-merge': No such file or directory
+ls: cannot access '.git/rebase-apply': No such file or directory
+ls: cannot access '.git/CHERRY_PICK_HEAD': No such file or directory
+ls: cannot access '.git/BISECT_LOG': No such file or directory

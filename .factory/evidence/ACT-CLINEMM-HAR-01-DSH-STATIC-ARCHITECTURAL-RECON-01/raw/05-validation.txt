@@ -1,0 +1,16 @@
+PASS subjects.json parses 
+PASS source-index.json parses 
+PASS mechanism-matrix.json parses 
+PASS qualification.json parses 
+PASS source-index ids unique count=49
+PASS matrix ids == H01..H12 unique ['H01', 'H02', 'H03', 'H04', 'H05', 'H06', 'H07', 'H08', 'H09', 'H10', 'H11', 'H12']
+PASS all matrix refs resolve to source-index []
+PASS all matrix rows have required fields []
+PASS all dispositions allowed ['ALREADY_IMPLEMENTED', 'NOT_ESTABLISHED', 'REJECT_WEAKER_GUARANTEE', 'REUSE_WITH_ADAPTATION']
+PASS all evidence classes allowed ['NOT_ESTABLISHED', 'REAL_SOURCE', 'STRUCTURAL']
+PASS falsification covers F01..F10 has F01..F10 headings
+PASS falsification RUNTIME_STATUS NOT_EXECUTED 
+PASS matrix md renders each row id and disposition 
+PASS qualification flags 
+PASS qualification frozen subjects match subjects.json 
+OVERALL PASS

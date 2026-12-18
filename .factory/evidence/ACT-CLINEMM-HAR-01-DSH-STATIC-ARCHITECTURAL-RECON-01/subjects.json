@@ -1,0 +1,72 @@
+{
+  "act_id": "ACT-CLINEMM-HAR-01-DSH-STATIC-ARCHITECTURAL-RECON-01",
+  "campaign": "HAR - Harness Architecture Reconnaissance",
+  "frozen_at_utc": "2026-12-18T18:18:39Z",
+  "mode": "STATIC-ONLY / READ-ONLY UPSTREAM / EVIDENCE-ONLY TARGET COMMIT",
+  "admission_result": "ADMITTED",
+  "subjects": {
+    "clinemm": {
+      "role": "target-and-comparative-subject",
+      "absolute_path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+      "git_root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+      "remote_origin": "git@github.com:s1onique/clinemm.git",
+      "branch": "main",
+      "head_state": "attached",
+      "head_commit": "a4149a3e7a27fe4a0e812b52a6b414bb4f17c15b",
+      "head_tree": "b8cde1828ed9e86bc7c344a064a3b01ee9b83e62",
+      "tracked_worktree_status": "clean",
+      "untracked_at_entry": [
+        ".factory/evidence/ACT-CLINEMM-HAR-01-DSH-STATIC-ARCHITECTURAL-RECON-01/"
+      ],
+      "in_progress_git_operations": "none",
+      "protected_stash_refs": [
+        {
+          "ref": "stash@{0}",
+          "description": "On main: SEP01-baseline-vscode",
+          "inspected": false,
+          "disposition": "preserved by identity only; not inspected, not applied, not dropped"
+        }
+      ]
+    },
+    "dsh": {
+      "role": "comparative-subject",
+      "absolute_path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/deepseek-harness",
+      "git_root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/deepseek-harness",
+      "remote_origin": "https://github.com/deepseek-ai/deepseek-harness.git",
+      "branch": "master",
+      "head_state": "attached",
+      "head_commit": "9e7a0955611d0ce6ad198b8b750cbb90ee1d120b",
+      "head_tree": "50ec9a28326696d59225d524c65c8470f795f14d",
+      "tracked_worktree_status": "clean",
+      "in_progress_git_operations": "none",
+      "protected_stash_refs": [],
+      "upstream_license": {
+        "spdx": "MIT",
+        "copyright": "Copyright (c) 2026 DeepSeek",
+        "blob_id": "c1f7a78e89e4e4dc7b86664c3b3c76eb5eee1785",
+        "path": "LICENSE"
+      },
+      "third_party_notices": {
+        "path": "THIRD_PARTY_NOTICES.md",
+        "blob_id": "4cec011dc1894a58703733238f01d793fe11841f"
+      }
+    }
+  },
+  "identity_reconciliation": {
+    "distinct_git_roots": true,
+    "expected_remotes_confirmed": true,
+    "mismatch": "none",
+    "halt_triggered": false
+  },
+  "distinctness_note": "Both roots were verified as distinct absolute paths resolving to distinct Git repository roots with the expected remotes and clean tracked worktrees. ClineMM origin is the operator's ClineMM repository; DSH origin is DeepSeek's public harness repository.",
+  "inspection_policy": {
+    "dsh_code_executed": false,
+    "clinemm_code_executed": false,
+    "dependency_installation": false,
+    "network_operations": false,
+    "dsh_mutation": "NONE",
+    "git_objects_only": true,
+    "git_optional_locks": "0"
+  },
+  "immutability_statement": "ENTRY_HEAD/ENTRY_TREE and DSH_HEAD/DSH_TREE are immutable comparison subjects. No fetch, pull, reset, clean, or ref modification was performed against either subject during reconnaissance."
+}

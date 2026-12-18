@@ -1,0 +1,17 @@
+=== DSH identity 2026-12-18T18:18:39Z ===
+/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/deepseek-harness
+origin	https://github.com/deepseek-ai/deepseek-harness.git (fetch)
+origin	https://github.com/deepseek-ai/deepseek-harness.git (push)
+HEAD=9e7a0955611d0ce6ad198b8b750cbb90ee1d120b
+TREE=50ec9a28326696d59225d524c65c8470f795f14d
+# branch.oid 9e7a0955611d0ce6ad198b8b750cbb90ee1d120b
+# branch.head master
+# branch.upstream origin/master
+# branch.ab +0 -0
+--- status --short count: 0
+--- LICENSE ---
+MIT License
+
+Copyright (c) 2026 DeepSeek
+c1f7a78e89e4e4dc7b86664c3b3c76eb5eee1785
+4cec011dc1894a58703733238f01d793fe11841f

@@ -1,0 +1,34 @@
+=== static searches 2026-12-18T18:24:39Z ===
+--- DSH event vocabulary symbols in pinned commit ---
+HEAD:packages/core/session/src/types.ts:290:  'turn/start': { turn: number }
+HEAD:packages/core/session/src/types.ts:299:  'turn/end': { turn: number; reason: TurnEndReason }
+HEAD:packages/core/session/src/types.ts:301:  'step/start': { turn: number; step: number }
+HEAD:packages/core/session/src/types.ts:303:  'step/end': { turn: number; step: number }
+HEAD:packages/core/session/src/types.ts:342:  'assistant/message': {
+HEAD:packages/core/session/src/types.ts:356:  'assistant/attempt': { turn: number; step: number; stream: AssistantStreamRecord[] }
+HEAD:packages/core/session/src/types.ts:391:  'request/header': {
+HEAD:packages/core/session/src/types.ts:403:  'request/context': RequestContext
+HEAD:packages/core/session/src/types.ts:444:  | 'assistant/message'
+HEAD:packages/core/session/src/types.ts:473:} & (T extends 'assistant/message' ? {
+--- DSH startsRequestSeries ---
+HEAD:packages/core/agent-loop/src/agent.ts:69:    startsRequestSeries?: true
+HEAD:packages/core/agent-loop/src/agent.ts:439:      const startsRequestSeries = firstAttempt && decision.startsRequestSeries === true
+HEAD:packages/core/agent-loop/src/agent.ts:461:      const request = this.buildRequest(config, preparedCall, assembly.tools, { turn, step }, startsRequestSeries, signal)
+HEAD:packages/core/agent-loop/src/agent.ts:643:    startsRequestSeries: boolean,
+HEAD:packages/core/agent-loop/src/agent.ts:654:    const startsSeries = startsRequestSeries
+--- DSH checkpoint flush sites ---
+HEAD:packages/session/session-checkpoint-policy/src/index.ts:35:    await ctx.sessions.flush(session)
+HEAD:packages/session/session-checkpoint-policy/src/index.ts:72:    await ctx.sessions.flush(exec.agent.session)
+HEAD:packages/session/session-checkpoint-policy/src/index.ts:80:    await ctx.sessions.flush(agent.session)
+--- ClineMM turn/attempt/request series vocabulary ---
+--- ClineMM completion authority symbols ---
+HEAD:apps/vscode/src/sdk/sdk-session-event-coordinator.ts:1566:	 * WHY a revalidation is needed: `checkElmCompletionAuthority`
+HEAD:apps/vscode/src/sdk/sdk-session-event-coordinator.ts:2747:	private async checkElmCompletionAuthority(writerId: TurnStateWriterId): Promise<boolean> {
+HEAD:apps/vscode/src/sdk/sdk-session-event-coordinator.ts:2785:					"SdkSessionEventCoordinator.checkElmCompletionAuthority",
+HEAD:apps/vscode/src/sdk/sdk-session-event-coordinator.ts:2812:					"SdkSessionEventCoordinator.checkElmCompletionAuthority",
+HEAD:apps/vscode/src/sdk/sdk-session-event-coordinator.ts:2821:					"SdkSessionEventCoordinator.checkElmCompletionAuthority",
+HEAD:apps/vscode/src/sdk/sdk-session-event-coordinator.ts:2854:				"SdkSessionEventCoordinator.checkElmCompletionAuthority",
+HEAD:apps/vscode/src/sdk/sdk-session-event-coordinator.ts:2863:				"SdkSessionEventCoordinator.checkElmCompletionAuthority",
+HEAD:apps/vscode/src/sdk/sdk-session-event-coordinator.ts:3929:		if (!(await this.checkElmCompletionAuthority("session-event-turn-complete-completed"))) {
+HEAD:apps/vscode/src/sdk/sdk-session-event-coordinator.ts:3957:		// `checkElmCompletionAuthority` AWAITS the Elm-authority flush
+HEAD:apps/vscode/src/sdk/sdk-session-event-coordinator.ts:4260:	 * site (`checkElmCompletionAuthority`) fail-closes on kernel

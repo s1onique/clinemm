@@ -1,0 +1,20 @@
+=== DSH inventory 2026-12-18T18:24:34Z HEAD=9e7a0955611d0ce6ad198b8b750cbb90ee1d120b ===
+-- total tracked files: 26078
+- key seam files (path blob lines):
+packages/core/session/src/types.ts a269c9e65a0ba440d7b3517c31417fe13c281581 567
+packages/core/session/src/known-event-types.ts 5506a173db27559f349c86a2989f84b9a14169b1 93
+packages/core/session/src/session.ts 074a5eb68bec3b9861a4e9f5478b88ba0c370ad7 232
+packages/core/agent-loop/src/agent.ts 6b8ec17d40d1b3e8c224b27260fb7e5b241763ca 727
+packages/core/agent-loop/src/inbox.ts ea2c6ad78022eabebf1b1bc4be148c4f7614036f 318
+packages/core/agent-loop/src/assistant-stream.ts 18f5164d96313432f18b0391e543495ddee3a2ed 141
+packages/core/agent-loop/src/index.ts 26142c0215eb15487b5e5e9568329df8e6ce071c 623
+packages/core/session-store/src/request-header.ts baeed143c366eebdac28ec89e84ea0135266a8bf 85
+packages/core/session-store/src/preparation.ts a0f6d8cc78b6a6e2bc3bec85a57b108b3c5dfa25 49
+packages/core/tools/src/step.ts 22b4d3d9bce2c9cfff0bee3ebaeec3bb142006d4 47
+packages/core/tools/src/events.ts 2e1d93ccafea3986dff0774aff0e07a13ca99021 66
+packages/core/tools/src/pipeline.ts ee7afdb3706bd5eb336fe0fe16ed10cdaadd895c 919
+packages/session/session-checkpoint-policy/src/index.ts 0fc456eb08853b9fe54d0bf9ca3a26c05b4413cf 83
+packages/session/session-persistence-jsonl/src/lease.ts 31f31cfb938182ec44adb50e11d4e83a8c29a3a9 113
+packages/llm/llm-retry/src/index.ts 0844f07248c78e1dfdc79351fd3a34ba3904bb06 254
+docs/architecture.md 76b807ac79906e0fe0f7a2791c7a21a7faf919b0 171
+LICENSE c1f7a78e89e4e4dc7b86664c3b3c76eb5eee1785 21
