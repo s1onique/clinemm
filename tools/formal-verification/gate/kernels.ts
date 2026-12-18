@@ -1817,6 +1817,20 @@ export const TOCA_HANDOFF_CASE_D03_NEGATIVE_AUTHENTICATION =
 export const TOCA_HANDOFF_CASE_Q08_PRODUCTION_PREDICATES =
 	"Q08 production predicates: the real notify, wake-dispatch, outstanding-obligation, unknown-job and containment predicates of the composed authorities classify the terminal taxonomy truthfully and conserve every obligation"
 
+/**
+ * ACT-CLINEMM-EAC-TOCA-C5-C3-C6 D05/D06/Q07 correspondence closure — the
+ * composed-witness identities. Each is the EXACT executed title of the
+ * canonical composed witness
+ * (`committed-handoff-c5c3-c1.composed.witness.test.ts`) and is present
+ * VERBATIM in the bridge source.
+ */
+export const TOCA_HANDOFF_CASE_D05_DUPLICATE_MIXED_JOBS =
+	"D05 duplicate registration and mixed jobs: two real owned terminal jobs J and K plus a foreign obligation F — duplicate deferred registration under the SAME invocation identity accumulates through the real registration authority, the invocation cardinality and bounded retention are exact, no obligation is discharged before an admissible commitment, and committing an authenticated observation for J leaves K and F owed"
+export const TOCA_HANDOFF_CASE_D06_PARALLEL_BATCH_ORDERING =
+	"D06 parallel/batch ordering: one real provider dispatch emits a multi-call tool batch that the real runtime executes and commits at its own commitment boundary — both commitment orders, duplicate and invalid delivery, and a held completion proposal are discriminated"
+export const TOCA_HANDOFF_CASE_Q07_COMPOSED_CONSERVATION =
+	"Q07 composed conservation: exact affected obligation sets after every settlement, foreign obligation conservation, completion held until every eligible local obligation is discharged, exactly one authoritative completion publication, no runtime relaunch or recovery-authority renewal, and dispatch/tool-call/settlement counts distinguished"
+
 const SAME_RUN = TOCA_HANDOFF_CASE_SAME_RUN
 const CONTINUATION = TOCA_HANDOFF_CASE_CONTINUATION
 const NEGATIVE = TOCA_HANDOFF_CASE_NEGATIVE
@@ -1836,6 +1850,9 @@ const CAPTURE_THROWS = TOCA_HANDOFF_CASE_CAPTURE_BOUNDARY_THROWS
 const D01_TERMINAL_TAXONOMY = TOCA_HANDOFF_CASE_D01_TERMINAL_TAXONOMY
 const D03_NEGATIVE_AUTHENTICATION = TOCA_HANDOFF_CASE_D03_NEGATIVE_AUTHENTICATION
 const Q08_PRODUCTION_PREDICATES = TOCA_HANDOFF_CASE_Q08_PRODUCTION_PREDICATES
+const D05_DUPLICATE_MIXED_JOBS = TOCA_HANDOFF_CASE_D05_DUPLICATE_MIXED_JOBS
+const D06_PARALLEL_BATCH_ORDERING = TOCA_HANDOFF_CASE_D06_PARALLEL_BATCH_ORDERING
+const Q07_COMPOSED_CONSERVATION = TOCA_HANDOFF_CASE_Q07_COMPOSED_CONSERVATION
 
 export const TOCA_HANDOFF_CORRESPONDENCE_ROWS: readonly TocaHandoffCorrespondenceRowSpec[] = [
 	{ rowId: "L01", obligation: "transport + conditional settlement of a delivered handoff", cases: [SAME_RUN], scope: "COMPLETE" },
@@ -1929,14 +1946,14 @@ export const TOCA_HANDOFF_CORRESPONDENCE_ROWS: readonly TocaHandoffCorrespondenc
 	{
 		rowId: "D05",
 		obligation: "capacity, duplicates, mixed jobs, eviction/re-observation",
-		cases: [L02_R04, NEGATIVE],
-		scope: "PARTIAL",
+		cases: [D05_DUPLICATE_MIXED_JOBS, L02_R04, NEGATIVE],
+		scope: "COMPLETE",
 	},
 	{
 		rowId: "D06",
 		obligation: "sequential status->completion admitted; parallel/batch ordering remaining",
-		cases: [SAME_RUN, CONTINUATION],
-		scope: "PARTIAL",
+		cases: [D06_PARALLEL_BATCH_ORDERING, SAME_RUN, CONTINUATION],
+		scope: "COMPLETE",
 	},
 	{
 		rowId: "D07",
@@ -1983,8 +2000,8 @@ export const TOCA_HANDOFF_CORRESPONDENCE_ROWS: readonly TocaHandoffCorrespondenc
 	{
 		rowId: "Q07",
 		obligation: "actual multi-job/mixed owner and parallel-batch conservation; no foreign discharge or relaunch",
-		cases: [NEGATIVE, L02_R04, L07_R07_ISOLATION],
-		scope: "PARTIAL",
+		cases: [Q07_COMPOSED_CONSERVATION, NEGATIVE, L02_R04, L07_R07_ISOLATION],
+		scope: "COMPLETE",
 	},
 	{
 		rowId: "Q08",

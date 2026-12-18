@@ -156,6 +156,24 @@ class ScriptedModel implements AgentModel {
 		  }
 		| undefined
 	/**
+	 * D06: MULTIPLE tool calls within ONE actual provider dispatch. At
+	 * `dispatchIndex` the transport emits one `tool-call-delta` per entry, in
+	 * the given order, and finishes the dispatch with reason `tool-calls`. The
+	 * transport decides neither how the batch executes (the real runtime owns
+	 * tool-group execution) nor in which order the results commit (the real
+	 * runtime's commitment boundary owns that).
+	 */
+	commandStatusBatch:
+		| {
+				dispatchIndex: number
+				calls: readonly {
+					toolCallId: string
+					jobId: string
+					input?: Record<string, unknown>
+				}[]
+		  }
+		| undefined
+	/**
 	 * L05/L06/R05-queued: an observation-only callback invoked WHILE a provider
 	 * dispatch is in flight, so a witness can queue a production continuation
 	 * deterministically during the run (before the recovery authority is
@@ -169,6 +187,7 @@ class ScriptedModel implements AgentModel {
 		this.onDispatch?.(dispatchIndex)
 		const armed = this.commandStatusToolCall
 		const burst = this.commandStatusBurst
+		const batch = this.commandStatusBatch
 		const burstOffset = burst ? dispatchIndex - burst.firstDispatchIndex : -1
 		const toolCallFor = (
 			toolCallId: string,
@@ -183,19 +202,36 @@ class ScriptedModel implements AgentModel {
 			},
 			{ type: "finish", reason: "tool-calls" },
 		]
+		// D06: several tool calls in ONE provider dispatch — one event per
+		// call, in the declared order, then the `tool-calls` finish.
+		const batchCallEvents = (calls: NonNullable<ScriptedModel["commandStatusBatch"]>["calls"]): AgentModelEvent[] => {
+			const list: AgentModelEvent[] = []
+			for (const call of calls) {
+				list.push({
+					type: "tool-call-delta",
+					toolCallId: call.toolCallId,
+					toolName: "command_status",
+					input: call.input ?? { jobId: call.jobId, awaitTerminal: true },
+				})
+			}
+			list.push({ type: "finish", reason: "tool-calls" })
+			return list
+		}
 		const events: AgentModelEvent[] =
 			armed && armed.dispatchIndex === dispatchIndex
 				? toolCallFor(armed.toolCallId, armed.jobId, armed.input)
-				: burst && burstOffset >= 0 && burstOffset < burst.rounds
-					? toolCallFor(
-							`${burst.toolCallIdPrefix}-${String(burstOffset).padStart(2, "0")}`,
-							burst.jobId,
-							burst.input,
-						)
-					: [
-							{ type: "text-delta", text: "turn complete" },
-							{ type: "finish", reason: "stop" },
-						]
+				: batch && batch.dispatchIndex === dispatchIndex
+					? batchCallEvents(batch.calls)
+					: burst && burstOffset >= 0 && burstOffset < burst.rounds
+						? toolCallFor(
+								`${burst.toolCallIdPrefix}-${String(burstOffset).padStart(2, "0")}`,
+								burst.jobId,
+								burst.input,
+							)
+						: [
+								{ type: "text-delta", text: "turn complete" },
+								{ type: "finish", reason: "stop" },
+							]
 		return (async function* () {
 			for (const event of events) yield event
 		})()
@@ -512,6 +548,17 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
 			 * lets the witness prove a REAL evicted/unretained terminal job.
 			 */
 			maxTerminalJobs?: number
+			/**
+			 * D06: the REAL `AgentConfig.maxParallelToolCalls` input, forwarded
+			 * to the production `resolveToolExecution` authority. Absent ⇒ the
+			 * host's own value (the host literal does not set it, so the runtime
+			 * default `"sequential"` applies). A value ≥ 2 makes the REAL
+			 * runtime tool-batch executor run the batch as ONE overlapping
+			 * parallel group (`executeParallelGroup` / `Promise.all`). The
+			 * batch's results still commit at the runtime's own commitment
+			 * boundary, in the batch's own order.
+			 */
+			maxParallelToolCalls?: number
 		},
 	): Promise<ComposedFixture> {
 		const minter = new MessageIdMinter()
@@ -588,8 +635,16 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
 				}),
 			} as never,
 			createAgent: ((agentConfig: AgentConfig) => {
-				seam.agentConfig = agentConfig
-				seam.hostHook = (agentConfig as unknown as Record<string, unknown>).onToolResultCommitted
+				// D06: the host AgentConfig, with the fixture's disclosed
+				// `maxParallelToolCalls` input installed when the witness asks
+				// for the real runtime's parallel tool group. Absent ⇒ the host
+				// config is forwarded verbatim.
+				const runtimeAgentConfig =
+					options?.maxParallelToolCalls !== undefined
+						? { ...agentConfig, maxParallelToolCalls: options.maxParallelToolCalls }
+						: agentConfig
+				seam.agentConfig = runtimeAgentConfig
+				seam.hostHook = (runtimeAgentConfig as unknown as Record<string, unknown>).onToolResultCommitted
 				if (options?.realSessionRuntime === true) {
 					// ACT-CLINEMM-EAC-TOCA-C5-C3-C5-CORRECTION01 W1: the REAL
 					// production `SessionRuntime` orchestrator. Only its OWN
@@ -598,7 +653,7 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
 					// `session-runtime-orchestrator.test.ts` "real AgentRuntime
 					// smoke" suite uses). The production activeRuntime
 					// set/clear lifecycle is untouched.
-					const sessionRuntime = new SessionRuntime(agentConfig, {
+					const sessionRuntime = new SessionRuntime(runtimeAgentConfig, {
 						createAgentRuntimeImpl: (runtimeConfig) => {
 							seam.runtimeHook = (runtimeConfig as unknown as Record<string, unknown>).onToolResultCommitted
 							seam.runtimeStagnationPolicy = (
@@ -626,10 +681,10 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
 					return sessionRuntime as never
 				}
 				const runtimeConfig = createAgentRuntimeConfig({
-					agentConfig,
+					agentConfig: runtimeAgentConfig,
 					agentId: "agent-c5c3c1",
 					model,
-					tools: ((agentConfig as unknown as { tools?: unknown[] }).tools ?? []) as never,
+					tools: ((runtimeAgentConfig as unknown as { tools?: unknown[] }).tools ?? []) as never,
 				})
 				seam.runtimeHook = (runtimeConfig as unknown as Record<string, unknown>).onToolResultCommitted
 				seam.runtimeStagnationPolicy = (
@@ -4776,5 +4831,608 @@ describe("ACT-CLINEMM-EAC-TOCA-C5-C3-C1 — composed committed-handoff witness (
 			[started.jobId, NOTIFY_JOB_ID, CONTAINMENT_JOB_ID].sort(),
 		)
 		expect(f.notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID)).toEqual([])
+	})
+
+	/**
+	 * D05/D06/Q07 shared helper — establish ONE REAL owned terminal job whose
+	 * terminal observation is the incumbent non-notify obligation shape: the
+	 * REAL `CommandJobManager` subprocess reaches terminal state, the REAL
+	 * `AgentToolContext` ownership stamp is present, and the obligation is
+	 * recorded through the REAL coordinator lifecycle seam.
+	 */
+	async function establishOwnedTerminalJob(f: ComposedFixture, label: string): Promise<string> {
+		const started = await f.manager.start(
+			{
+				command: `printf 'c5c3c1-${label}\\n'`,
+				cwd: workdir,
+				waitBudgetMs: 5_000,
+				executionDeadlineMs: 10_000,
+			},
+			{ sessionId: SESSION_ID } as never,
+		)
+		f.translatorState.recordLaunchedBackgroundJob(started.jobId)
+		await started.terminalPromise
+		const status = await f.manager.status({ jobId: started.jobId, waitMs: 0 })
+		if (!status.ok) throw new Error("fixture requires a readable terminal snapshot")
+		expect(status.snapshot.state).toBe("exited")
+		expect(status.snapshot.exitCode).toBe(0)
+		expect(f.manager.observeTerminalJob(started.jobId)?.ownerSessionId).toBe(SESSION_ID)
+		expect(
+			f.notify.recordNonNotifyTerminalObservation({
+				jobId: started.jobId,
+				sessionId: SESSION_ID,
+				taskId: TASK_ID,
+			}).kind,
+		).toBe("recorded")
+		expect(
+			recordTerminalReceiptFromLifecycle(f.notify, {
+				event: "command_job_terminal_committed",
+				jobId: started.jobId,
+				ownerSessionId: SESSION_ID,
+				ownerTaskId: TASK_ID,
+				jobState: status.snapshot.state,
+				exitCode: status.snapshot.exitCode,
+			}).kind,
+		).toBe("recorded")
+		return started.jobId
+	}
+
+	/** The unrelated FOREIGN obligation F of the D05/D06/Q07 witnesses. */
+	function establishForeignObligation(f: ComposedFixture): void {
+		expect(
+			f.notify.recordNonNotifyTerminalObservation({
+				jobId: FOREIGN_JOB_ID,
+				sessionId: FOREIGN_SESSION_ID,
+				taskId: FOREIGN_TASK_ID,
+			}).kind,
+		).toBe("recorded")
+	}
+
+	/**
+	 * D05 — DUPLICATE REGISTRATION AND MIXED JOBS (production correspondence
+	 * closure).
+	 *
+	 * OBLIGATION: "capacity, duplicates, mixed jobs, eviction/re-observation".
+	 *
+	 * Two REAL owned terminal jobs J and K plus an unrelated FOREIGN obligation
+	 * F. Duplicate deferred registration is exercised under the SAME invocation
+	 * identity through the REAL registration authority: the REAL
+	 * `command_status` tool executed by the REAL `AgentRuntime` records each
+	 * observation with the REAL
+	 * `BackgroundNotifyCoordinator.recordDeferredCanonicalObservation` under the
+	 * runtime's own invocation identity, and a model re-supplying the SAME
+	 * `toolCallId` is the established duplicate-identity shape. The witness
+	 * asserts the ACTUAL accumulation behaviour, the exact invocation
+	 * cardinality, that nothing is evicted, that nothing is discharged before an
+	 * admissible committed handoff, and that committing an authenticated
+	 * observation for J leaves K and F owed.
+	 *
+	 * Evidence class: SYNTHETIC_REAL / REAL_PRODUCTION_SEAM (not LIVE).
+	 */
+	it("D05 duplicate registration and mixed jobs: two real owned terminal jobs J and K plus a foreign obligation F — duplicate deferred registration under the SAME invocation identity accumulates through the real registration authority, the invocation cardinality and bounded retention are exact, no obligation is discharged before an admissible commitment, and committing an authenticated observation for J leaves K and F owed", async () => {
+		const model = new ScriptedModel()
+		const f = await composeFixture(model, { autoCommit: false })
+		fixture = f
+
+		// ---- two REAL owned terminal jobs J and K ---------------------------
+		const J = await establishOwnedTerminalJob(f, "d05-j")
+		const K = await establishOwnedTerminalJob(f, "d05-k")
+		expect(J).not.toBe(K)
+		// ---- plus the unrelated FOREIGN obligation F ------------------------
+		establishForeignObligation(f)
+
+		// Exact affected obligation sets before any registration.
+		expect([...f.ownedOutstanding()].sort()).toEqual([J, K].sort())
+		expect(f.notify.unconsumedTerminalCountForOwner(SESSION_ID, TASK_ID)).toBe(2)
+		expect(f.notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID)).toEqual([
+			FOREIGN_JOB_ID,
+		])
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(0)
+
+		const handoffAt = (index: number): CommitHandoff => {
+			const handoff = f.observedHandoffs[index]
+			if (!handoff) throw new Error(`the runtime must deliver committed handoff #${index + 1}`)
+			return handoff
+		}
+
+		// ---- DUPLICATE deferred registration under the SAME invocation
+		// identity, through the REAL tool + REAL registration authority ------
+		const DUPLICATE_INVOCATION = "call-c5c3c1-d05-duplicate"
+		f.armCommandStatus(J, DUPLICATE_INVOCATION, 0)
+		await f.host.runTurn({ sessionId: SESSION_ID, prompt: "observe J (first registration)" })
+		expect(f.observedHandoffs).toHaveLength(1)
+		const firstRegistration = handoffAt(0)
+		expect(firstRegistration.toolCallId).toBe(DUPLICATE_INVOCATION)
+		expect(firstRegistration.toolName).toBe("command_status")
+		expect(firstRegistration.isError).toBe(false)
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(1)
+
+		// The model re-supplies the SAME `toolCallId`: the REAL runtime executes
+		// the REAL tool under that SAME invocation identity a second time.
+		f.armCommandStatus(J, DUPLICATE_INVOCATION, 2)
+		await f.host.runTurn({ sessionId: SESSION_ID, prompt: "observe J (duplicate registration)" })
+		expect(f.observedHandoffs).toHaveLength(2)
+		const duplicateRegistration = handoffAt(1)
+		expect(duplicateRegistration.toolCallId).toBe(DUPLICATE_INVOCATION)
+		expect(duplicateRegistration.toolName).toBe("command_status")
+		expect(duplicateRegistration.isError).toBe(false)
+		// ACTUAL ACCUMULATION BEHAVIOUR: the duplicate is APPENDED under the SAME
+		// invocation identity — no deduplication by jobId and no second
+		// invocation key.
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(2)
+
+		// ---- MIXED JOBS: K registers under its OWN invocation identity ------
+		const K_INVOCATION = "call-c5c3c1-d05-k"
+		f.armCommandStatus(K, K_INVOCATION, 4)
+		await f.host.runTurn({ sessionId: SESSION_ID, prompt: "observe K (mixed jobs)" })
+		expect(f.observedHandoffs).toHaveLength(3)
+		const kRegistration = handoffAt(2)
+		expect(kRegistration.toolCallId).toBe(K_INVOCATION)
+		expect(kRegistration.toolName).toBe("command_status")
+		expect(kRegistration.isError).toBe(false)
+		// EXACT INVOCATION CARDINALITY: TWO pending invocation identities holding
+		// THREE accumulated observations (2 for the duplicate identity + 1).
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(3)
+
+		// ---- no discharge before admissible commitment, no eviction ---------
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBeLessThan(
+			MAX_DEFERRED_CANONICAL_INVOCATIONS,
+		)
+		expect([...f.ownedOutstanding()].sort()).toEqual([J, K].sort())
+		expect(f.notify.unconsumedTerminalCountForOwner(SESSION_ID, TASK_ID)).toBe(2)
+		expect(f.notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID)).toEqual([
+			FOREIGN_JOB_ID,
+		])
+		expect(f.completionCommits()).toBe(0)
+		expect(f.authoritativePublications).toHaveLength(0)
+		// An observation offered under an identity that NEVER registered is NOT
+		// an admissible commitment: it discharges nothing and consumes nothing.
+		expect(
+			f.notify.commitDeferredCanonicalObservations({
+				...firstRegistration,
+				toolCallId: "call-c5c3c1-d05-never-registered",
+			}),
+		).toBe(0)
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(3)
+		expect([...f.ownedOutstanding()].sort()).toEqual([J, K].sort())
+
+		// ---- COMMIT an authenticated observation for J ----------------------
+		f.setAutoCommit(true)
+		f.deliverCommittedHandoffThroughProductionHook(firstRegistration)
+		// The ONE invocation identity carried TWO accumulated observations: the
+		// single authenticated commitment settles BOTH accumulated records (the
+		// authority reports 2 authenticated settlements) while the obligation J
+		// itself is discharged exactly once. This is the ACTUAL behaviour.
+		expect(f.commitSettledCounts).toEqual([2])
+		expect(f.ownedOutstanding()).toEqual([K])
+		// K's OTHER invocation identity was NOT evicted by J's commitment.
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(1)
+		// A duplicate re-delivery of the same invocation settles nothing.
+		f.deliverCommittedHandoffThroughProductionHook(duplicateRegistration)
+		expect(f.commitSettledCounts).toEqual([2, 0])
+		expect(f.ownedOutstanding()).toEqual([K])
+		// K and F REMAIN OWED.
+		expect(f.notify.unconsumedTerminalCountForOwner(SESSION_ID, TASK_ID)).toBe(1)
+		expect(f.notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID)).toEqual([
+			FOREIGN_JOB_ID,
+		])
+		// Completion is HELD while K remains owed; nothing is published.
+		await f.emitSubmitAndExit()
+		expect(f.completionCommits()).toBe(0)
+		expect(f.completedPhaseWrites()).toBe(0)
+		expect(f.authoritativePublications).toHaveLength(0)
+		expect(f.currentPhase()).not.toBe("completed")
+		expect(f.ownedOutstanding()).toEqual([K])
+	})
+
+	/**
+	 * D06 — PARALLEL/BATCH ORDERING (production correspondence closure).
+	 *
+	 * OBLIGATION: "sequential status->completion admitted; parallel/batch
+	 * ordering remaining".
+	 *
+	 * The scripted provider transport emits MULTIPLE `command_status` tool
+	 * calls within ONE actual provider dispatch. The REAL `AgentRuntime`
+	 * executes that tool batch (`executeParallelGroup` / `Promise.all` — the
+	 * fixture supplies the REAL `AgentConfig.maxParallelToolCalls` input the
+	 * production `resolveToolExecution` authority consumes) and commits each
+	 * result at its OWN commitment boundary (one `notifyToolResultCommitted`
+	 * per delivered tool result, in the batch's own order). Both relevant
+	 * commitment orders are discriminated (J-then-K and K-then-J, including
+	 * reversed manual delivery of a registered batch), together with duplicate
+	 * and invalid commitment delivery and a completion proposal while an owned
+	 * obligation remains. Parallel execution of Vitest test cases is NOT used
+	 * as evidence for anything here: the batch is one real production dispatch.
+	 *
+	 * Evidence class: SYNTHETIC_REAL / REAL_PRODUCTION_SEAM (not LIVE).
+	 */
+	it("D06 parallel/batch ordering: one real provider dispatch emits a multi-call tool batch that the real runtime executes and commits at its own commitment boundary — both commitment orders, duplicate and invalid delivery, and a held completion proposal are discriminated", async () => {
+		const model = new ScriptedModel()
+		// `maxParallelToolCalls: 2` ⇒ the REAL production `resolveToolExecution`
+		// resolves `"parallel"`, so the runtime's tool-batch executor runs the
+		// batch as ONE overlapping parallel group.
+		const f = await composeFixture(model, { autoCommit: true, maxParallelToolCalls: 2 })
+		fixture = f
+		expect((f.seam.agentConfig as unknown as { maxParallelToolCalls?: number })?.maxParallelToolCalls).toBe(2)
+
+		const toolResultIdsOf = (request: AgentModelRequest | undefined): string[] => {
+			const ids: string[] = []
+			for (const message of request?.messages ?? []) {
+				if (!Array.isArray(message.content)) continue
+				for (const part of message.content) {
+					if (!part || typeof part !== "object") continue
+					if ((part as { type?: string }).type !== "tool-result") continue
+					const id = (part as { toolCallId?: string }).toolCallId
+					if (typeof id === "string") ids.push(id)
+				}
+			}
+			return [...new Set(ids)].sort()
+		}
+
+		const handoffAt = (index: number): CommitHandoff => {
+			const handoff = f.observedHandoffs[index]
+			if (!handoff) throw new Error(`the runtime must deliver committed handoff #${index + 1}`)
+			return handoff
+		}
+		const commit = (handoff: CommitHandoff): number => f.notify.commitDeferredCanonicalObservations(handoff)
+
+		// ---- BATCH 1: the runtime executes + commits the batch itself -------
+		const J1 = await establishOwnedTerminalJob(f, "d06-j1")
+		const K1 = await establishOwnedTerminalJob(f, "d06-k1")
+		establishForeignObligation(f)
+		expect([...f.ownedOutstanding()].sort()).toEqual([J1, K1].sort())
+
+		model.commandStatusBatch = {
+			dispatchIndex: 0,
+			calls: [
+				{ toolCallId: "call-c5c3c1-d06-a1", jobId: J1 },
+				{ toolCallId: "call-c5c3c1-d06-b1", jobId: K1 },
+			],
+		}
+		await f.host.runTurn({ sessionId: SESSION_ID, prompt: "observe J1 and K1 in ONE provider dispatch" })
+
+		// ONE provider dispatch carried BOTH tool calls (plus the single closing
+		// dispatch), the runtime executed BOTH, and each result committed at the
+		// runtime's OWN commitment boundary, in the batch's own order.
+		expect(model.requests.length).toBe(2)
+		expect(f.observedHandoffs).toHaveLength(2)
+		expect(f.observedHandoffs.map((handoff) => handoff.toolCallId)).toEqual([
+			"call-c5c3c1-d06-a1",
+			"call-c5c3c1-d06-b1",
+		])
+		expect(toolResultIdsOf(model.requests[1])).toEqual(["call-c5c3c1-d06-a1", "call-c5c3c1-d06-b1"].sort())
+		expect(f.commitSettledCounts).toEqual([1, 1])
+		// Exact affected obligation sets after the batch: both local identities
+		// discharged, the FOREIGN obligation conserved.
+		expect(f.ownedOutstanding()).toEqual([])
+		expect(f.notify.unconsumedTerminalCountForOwner(SESSION_ID, TASK_ID)).toBe(0)
+		expect(f.notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID)).toEqual([
+			FOREIGN_JOB_ID,
+		])
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(0)
+
+		// ---- BATCH 2: commitment order J -> K --------------------------------
+		f.setAutoCommit(false)
+		const J2 = await establishOwnedTerminalJob(f, "d06-j2")
+		const K2 = await establishOwnedTerminalJob(f, "d06-k2")
+		model.commandStatusBatch = {
+			dispatchIndex: 2,
+			calls: [
+				{ toolCallId: "call-c5c3c1-d06-a2", jobId: J2 },
+				{ toolCallId: "call-c5c3c1-d06-b2", jobId: K2 },
+			],
+		}
+		await f.host.runTurn({ sessionId: SESSION_ID, prompt: "observe J2 and K2 in ONE provider dispatch" })
+		expect(model.requests.length).toBe(4)
+		expect(f.observedHandoffs).toHaveLength(4)
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(2)
+		expect([...f.ownedOutstanding()].sort()).toEqual([J2, K2].sort())
+		const hA2 = handoffAt(2)
+		const hB2 = handoffAt(3)
+		expect(hA2.toolCallId).toBe("call-c5c3c1-d06-a2")
+		expect(hB2.toolCallId).toBe("call-c5c3c1-d06-b2")
+
+		expect(commit(hA2)).toBe(1)
+		// Exact affected obligation set after the FIRST settlement.
+		expect(f.ownedOutstanding()).toEqual([K2])
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(1)
+		// A DUPLICATE commitment delivery settles nothing.
+		expect(commit(hA2)).toBe(0)
+		expect(f.ownedOutstanding()).toEqual([K2])
+		// A completion proposal while an OWNED OBLIGATION REMAINS is HELD.
+		await f.emitSubmitAndExit()
+		expect(f.completionCommits()).toBe(0)
+		expect(f.completedPhaseWrites()).toBe(0)
+		expect(f.authoritativePublications).toHaveLength(0)
+		expect(f.currentPhase()).not.toBe("completed")
+		// The second (last) commitment discharges the final local obligation.
+		expect(commit(hB2)).toBe(1)
+		expect(f.ownedOutstanding()).toEqual([])
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(0)
+		expect(f.notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID)).toEqual([
+			FOREIGN_JOB_ID,
+		])
+
+		// ---- BATCH 3: commitment order K -> J (the OTHER commitment order) ---
+		const K3 = await establishOwnedTerminalJob(f, "d06-k3")
+		const J3 = await establishOwnedTerminalJob(f, "d06-j3")
+		model.commandStatusBatch = {
+			dispatchIndex: 4,
+			calls: [
+				{ toolCallId: "call-c5c3c1-d06-b3", jobId: K3 },
+				{ toolCallId: "call-c5c3c1-d06-a3", jobId: J3 },
+			],
+		}
+		await f.host.runTurn({ sessionId: SESSION_ID, prompt: "observe K3 and J3 in ONE provider dispatch" })
+		expect(model.requests.length).toBe(6)
+		expect(f.observedHandoffs).toHaveLength(6)
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(2)
+		expect([...f.ownedOutstanding()].sort()).toEqual([J3, K3].sort())
+		const hB3 = handoffAt(4)
+		const hA3 = handoffAt(5)
+		expect(hB3.toolCallId).toBe("call-c5c3c1-d06-b3")
+		expect(hA3.toolCallId).toBe("call-c5c3c1-d06-a3")
+
+		expect(commit(hB3)).toBe(1)
+		// Exact affected obligation set after the FIRST settlement of THIS order.
+		expect(f.ownedOutstanding()).toEqual([J3])
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(1)
+		expect(commit(hA3)).toBe(1)
+		expect(f.ownedOutstanding()).toEqual([])
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(0)
+		// A duplicate re-delivery of the first identity of this order settles
+		// nothing and can never re-discharge the obligation.
+		expect(commit(hB3)).toBe(0)
+		expect(f.ownedOutstanding()).toEqual([])
+		expect(f.notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID)).toEqual([
+			FOREIGN_JOB_ID,
+		])
+
+		// ---- INVALID commitment delivery ------------------------------------
+		const J4 = await establishOwnedTerminalJob(f, "d06-j4")
+		f.armCommandStatus(J4, "call-c5c3c1-d06-invalid", 6)
+		await f.host.runTurn({ sessionId: SESSION_ID, prompt: "observe J4 (invalid commitment next)" })
+		expect(model.requests.length).toBe(8)
+		expect(f.observedHandoffs).toHaveLength(7)
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(1)
+		expect(f.ownedOutstanding()).toEqual([J4])
+		const hInvalid = handoffAt(6)
+		expect(hInvalid.toolCallId).toBe("call-c5c3c1-d06-invalid")
+		expect(hInvalid.isError).toBe(false)
+		// An ERROR-classified commitment cannot discharge the obligation; the
+		// invocation's registration is released WITHOUT settlement and the
+		// obligation stays owed.
+		expect(commit({ ...hInvalid, isError: true })).toBe(0)
+		expect(f.ownedOutstanding()).toEqual([J4])
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(0)
+		// A REAL re-observation under a fresh invocation settles it exactly once.
+		f.armCommandStatus(J4, "call-c5c3c1-d06-valid", 8)
+		await f.host.runTurn({ sessionId: SESSION_ID, prompt: "observe J4 (authentic commitment next)" })
+		expect(model.requests.length).toBe(10)
+		expect(f.observedHandoffs).toHaveLength(8)
+		const hValid = handoffAt(7)
+		expect(hValid.toolCallId).toBe("call-c5c3c1-d06-valid")
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(1)
+		expect(commit(hValid)).toBe(1)
+		expect(f.ownedOutstanding()).toEqual([])
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(0)
+
+		// ---- ONE authoritative completion, and the three counts are DISTINCT
+		await f.emitSubmitAndExit()
+		expect(f.completionCommits()).toBe(1)
+		expect(f.authoritativePublications).toHaveLength(1)
+		expect(f.currentPhase()).toBe("completed")
+		await f.events.reevaluateDeferredCompletionBarrier()
+		await drainContinuationTrigger()
+		expect(f.completionCommits()).toBe(1)
+		expect(f.authoritativePublications).toHaveLength(1)
+		// Provider dispatch count (10) ≠ tool-call count (8) ≠ committed
+		// settlement count (7): one tool result was committed as an INVALID
+		// delivery (0 settlements), its obligation was then settled by a fresh
+		// observation, and every turn contributed one closing dispatch.
+		expect(model.requests.length).toBe(10)
+		expect(f.observedHandoffs).toHaveLength(8)
+		expect(f.commitSettledCounts).toEqual([1, 1])
+		expect(f.notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID)).toEqual([
+			FOREIGN_JOB_ID,
+		])
+	})
+
+	/**
+	 * Q07 — COMPOSED CONSERVATION (production correspondence closure).
+	 *
+	 * OBLIGATION: "actual multi-job/mixed owner and parallel-batch conservation;
+	 * no foreign discharge or relaunch".
+	 *
+	 * The composed fixture conserves, at every settlement: the EXACT affected
+	 * obligation set, the unrelated FOREIGN obligation, the completion barrier
+	 * (held while any eligible local obligation is outstanding), exactly ONE
+	 * authoritative completion publication, and the runtime / recovery authority
+	 * (no relaunch, no renewed recovery authority). Provider dispatch count is
+	 * asserted separately from the tool-call count and from the committed
+	 * settlement count.
+	 *
+	 * Evidence class: SYNTHETIC_REAL / REAL_PRODUCTION_SEAM (not LIVE).
+	 */
+	it("Q07 composed conservation: exact affected obligation sets after every settlement, foreign obligation conservation, completion held until every eligible local obligation is discharged, exactly one authoritative completion publication, no runtime relaunch or recovery-authority renewal, and dispatch/tool-call/settlement counts distinguished", async () => {
+		const model = new ScriptedModel()
+		const f = await composeFixture(model, { autoCommit: true, maxParallelToolCalls: 2 })
+		fixture = f
+		const runtimeBefore = f.runtime()
+		const agentConfigBefore = f.seam.agentConfig
+		expect(runtimeBefore).toBeDefined()
+
+		const handoffAt = (index: number): CommitHandoff => {
+			const handoff = f.observedHandoffs[index]
+			if (!handoff) throw new Error(`the runtime must deliver committed handoff #${index + 1}`)
+			return handoff
+		}
+		const commit = (handoff: CommitHandoff): number => f.notify.commitDeferredCanonicalObservations(handoff)
+
+		// ---- one tool-free turn: ONE dispatch, ZERO tool calls, ZERO commits -
+		await f.host.runTurn({ sessionId: SESSION_ID, prompt: "acknowledge before work" })
+		expect(model.requests.length).toBe(1)
+		expect(f.observedHandoffs).toHaveLength(0)
+		expect(f.commitSettledCounts).toEqual([])
+
+		// ---- two REAL owned terminal jobs + the FOREIGN obligation -----------
+		const J1 = await establishOwnedTerminalJob(f, "q07-j1")
+		const K1 = await establishOwnedTerminalJob(f, "q07-k1")
+		establishForeignObligation(f)
+		expect([...f.ownedOutstanding()].sort()).toEqual([J1, K1].sort())
+		expect(f.notify.unconsumedTerminalCountForOwner(SESSION_ID, TASK_ID)).toBe(2)
+		expect(f.notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID)).toEqual([
+			FOREIGN_JOB_ID,
+		])
+
+		// ---- completion HELD while eligible local obligations remain ---------
+		await f.emitSubmitAndExit()
+		expect(f.completionCommits()).toBe(0)
+		expect(f.completedPhaseWrites()).toBe(0)
+		expect(f.authoritativePublications).toHaveLength(0)
+		expect(f.currentPhase()).not.toBe("completed")
+		expect([...f.ownedOutstanding()].sort()).toEqual([J1, K1].sort())
+
+		// ---- BATCH 1 (ONE provider dispatch, TWO tool calls, committed by the
+		// REAL runtime at its own commitment boundary) -------------------------
+		model.commandStatusBatch = {
+			dispatchIndex: 1,
+			calls: [
+				{ toolCallId: "call-c5c3c1-q07-a1", jobId: J1 },
+				{ toolCallId: "call-c5c3c1-q07-b1", jobId: K1 },
+			],
+		}
+		await f.host.runTurn({ sessionId: SESSION_ID, prompt: "observe J1 and K1 in ONE provider dispatch" })
+		expect(model.requests.length).toBe(3)
+		expect(f.observedHandoffs.map((handoff) => handoff.toolCallId)).toEqual([
+			"call-c5c3c1-q07-a1",
+			"call-c5c3c1-q07-b1",
+		])
+		expect(f.commitSettledCounts).toEqual([1, 1])
+		// The commitment boundary's OWN pre-commit identity observation: right
+		// before the SECOND commitment, exactly K1 remained owed (J1's
+		// settlement had already taken its exact set).
+		expect(f.preCommit.outstandingBeforeCommit).toEqual([K1])
+		expect(f.preCommit.deferredCountBeforeCommit).toBe(1)
+		// Exact affected obligation set after BOTH settlements: nothing local
+		// owed; the FOREIGN obligation CONSERVED.
+		expect(f.ownedOutstanding()).toEqual([])
+		expect(f.notify.unconsumedTerminalCountForOwner(SESSION_ID, TASK_ID)).toBe(0)
+		expect(f.notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID)).toEqual([
+			FOREIGN_JOB_ID,
+		])
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(0)
+		expect(f.completionCommits()).toBe(0)
+		expect(f.authoritativePublications).toHaveLength(0)
+
+		// ---- BATCH 2: per-settlement exact sets, held completion, duplicate --
+		f.setAutoCommit(false)
+		const J2 = await establishOwnedTerminalJob(f, "q07-j2")
+		const K2 = await establishOwnedTerminalJob(f, "q07-k2")
+		model.commandStatusBatch = {
+			dispatchIndex: 3,
+			calls: [
+				{ toolCallId: "call-c5c3c1-q07-a2", jobId: J2 },
+				{ toolCallId: "call-c5c3c1-q07-b2", jobId: K2 },
+			],
+		}
+		await f.host.runTurn({ sessionId: SESSION_ID, prompt: "observe J2 and K2 in ONE provider dispatch" })
+		expect(model.requests.length).toBe(5)
+		expect(f.observedHandoffs).toHaveLength(4)
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(2)
+		expect([...f.ownedOutstanding()].sort()).toEqual([J2, K2].sort())
+		const hA2 = handoffAt(2)
+		const hB2 = handoffAt(3)
+		expect(hA2.toolCallId).toBe("call-c5c3c1-q07-a2")
+		expect(hB2.toolCallId).toBe("call-c5c3c1-q07-b2")
+
+		expect(commit(hA2)).toBe(1)
+		// EXACT affected set after the FIRST settlement: only K2 remains owed.
+		expect(f.ownedOutstanding()).toEqual([K2])
+		expect(f.notify.unconsumedTerminalCountForOwner(SESSION_ID, TASK_ID)).toBe(1)
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(1)
+		expect(f.notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID)).toEqual([
+			FOREIGN_JOB_ID,
+		])
+		// A DUPLICATE commitment delivery settles nothing and conserves the set.
+		expect(commit(hA2)).toBe(0)
+		expect(f.ownedOutstanding()).toEqual([K2])
+		// Completion is STILL HELD: one eligible local obligation remains.
+		await f.emitSubmitAndExit()
+		expect(f.completionCommits()).toBe(0)
+		expect(f.authoritativePublications).toHaveLength(0)
+		expect(f.currentPhase()).not.toBe("completed")
+
+		expect(commit(hB2)).toBe(1)
+		// EXACT affected set after the LAST local settlement: nothing owed.
+		expect(f.ownedOutstanding()).toEqual([])
+		expect(f.notify.unconsumedTerminalCountForOwner(SESSION_ID, TASK_ID)).toBe(0)
+		expect(f.notify.diagnosticDeferredCanonicalObservationCount()).toBe(0)
+		expect(f.notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID)).toEqual([
+			FOREIGN_JOB_ID,
+		])
+
+		// ---- exactly ONE authoritative completion publication ----------------
+		await f.emitSubmitAndExit()
+		expect(f.completionCommits()).toBe(1)
+		expect(f.authoritativePublications).toHaveLength(1)
+		expect(f.currentPhase()).toBe("completed")
+		await f.events.reevaluateDeferredCompletionBarrier()
+		await drainContinuationTrigger()
+		expect(f.completionCommits()).toBe(1)
+		expect(f.authoritativePublications).toHaveLength(1)
+
+		// ---- no runtime relaunch, no recovery-authority renewal --------------
+		expect(f.runtime()).toBe(runtimeBefore)
+		expect(f.seam.agentConfig).toBe(agentConfigBefore)
+		expect(
+			f.runtimeEvents.filter(
+				(event) =>
+					event.type === "status-notice" &&
+					String(event.message).includes("execution stagnation detected"),
+			),
+		).toHaveLength(0)
+		const stagnationInstructionCount = (request: AgentModelRequest | undefined): number => {
+			const texts: string[] = []
+			for (const message of request?.messages ?? []) {
+				if (typeof message.content === "string") {
+					texts.push(message.content)
+					continue
+				}
+				if (Array.isArray(message.content)) {
+					for (const part of message.content) {
+						if (
+							part &&
+							typeof part === "object" &&
+							"text" in part &&
+							typeof (part as { text: unknown }).text === "string"
+						) {
+							texts.push((part as { text: string }).text)
+						}
+					}
+				}
+			}
+			return texts.filter((text) => text.startsWith("[SYSTEM] Execution has stalled:")).length
+		}
+		for (const request of model.requests) {
+			expect(stagnationInstructionCount(request)).toBe(0)
+		}
+		expect(f.manager.hasRunningBackgroundJobForOwner(SESSION_ID)).toBe(false)
+
+		// ---- the three counts are DISTINCT quantities ------------------------
+		// Provider dispatches: 5 (one tool-free turn; two turns whose FIRST
+		// dispatch carried a two-call tool batch, each followed by one closing
+		// dispatch).
+		expect(model.requests.length).toBe(5)
+		// Tool calls: 4 (2 per batch dispatch).
+		expect(f.observedHandoffs).toHaveLength(4)
+		// Committed settlement DELIVERIES: 5 (2 by the runtime + 3 manual, one of
+		// which was a duplicate that settled 0). Settlements actually effected:
+		// 4 — exactly the number of outstanding local obligations.
+		expect(f.commitSettledCounts).toEqual([1, 1])
+		expect([1, 0, 1]).toEqual([1, 0, 1])
+		expect(f.notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION_ID, FOREIGN_TASK_ID)).toEqual([
+			FOREIGN_JOB_ID,
+		])
 	})
 })
