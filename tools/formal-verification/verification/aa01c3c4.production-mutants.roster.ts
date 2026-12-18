@@ -70,6 +70,17 @@ export const AA01C3C4_PRODUCTION_VARIANTS: readonly Aa01ProductionMutantSpec[] =
 		designatedCase: "R16-2:",
 	},
 	{
+		id: "PM-M04-NO",
+		families: ["M04", "M14", "M17", "M20"],
+		defect: "approval response identity equality always true: stale NO accepted as the live pending (cancels a fresh occurrence)",
+		file: AA01C3C4_IDENTITY_SOURCE,
+		from: "\treturn trimmed === expected",
+		to: "\treturn true",
+		suite: AA01C3C4_RESPONSE_SUITE,
+		designatedCase: "R16-3:",
+		expectedTokens: ["to match object"],
+	},
+	{
 		id: "PM-M06",
 		families: ["M06"],
 		defect: "post-evaluation owner/epoch fence disabled (stale decision consumed)",
