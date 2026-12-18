@@ -2214,7 +2214,12 @@ export const VTK08_MODEL_MUTANT_IDS: readonly string[] = [
 	"M08",
 ]
 
-/** The EXACT production-mapping mutation roster (M01-M08 families). */
+/**
+ * The EXACT production-mapping mutation roster: the eight M01-M08 families PLUS
+ * the explicitly registered independently isolated per-job variant
+ * `M07-per-job` (CP11e), which removes ONLY the launched-job
+ * dispatch-requested/ack-pending disjunct and preserves every other guard.
+ */
 export const VTK08_PRODUCTION_MUTANT_IDS: readonly string[] = [
 	"M01",
 	"M02",
@@ -2223,6 +2228,7 @@ export const VTK08_PRODUCTION_MUTANT_IDS: readonly string[] = [
 	"M05",
 	"M06",
 	"M07",
+	"M07-per-job",
 	"M08",
 ]
 
