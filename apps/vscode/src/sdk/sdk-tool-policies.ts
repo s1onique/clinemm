@@ -416,6 +416,44 @@ export function getCommandHostAuthorization(
 	// slash-prefixed command name as a pathname directly
 	// (GNU Bash Reference Manual, Command Search and Execution).
 	const explicitMktempPath = extractExplicitMktempPath(toolInput)
+	// ACT-CLINEMM-VTK-AA-01: the host's workspace/path-authority context is
+	// carried on EVERY command-tool authorization, including `manual`.
+	//
+	// The manual authorization is the composition base for the ephemeral
+	// task-scoped ALL override (`resolveSessionHostAuthorization(base,
+	// "all")`). Dropping the workspace context here silently removed the
+	// host-produced realpath evidence from the ALL projection, so the R0
+	// path-bearing safe rules (host_safe_ls / host_safe_head_path /
+	// host_safe_cat) failed closed with `host_workspace_realpath_authority`
+	// and an ordinary read-only command reached the manual Run Command card
+	// under an effective task ALL. The context is inert in `manual` mode
+	// (manual has no explicit allow rules), so preserving it only restores
+	// the host evidence the ALL projection is entitled to consult.
+	const hostWorkspaceContext = {
+		workspaceRoots: workspaceContext?.workspaceRoots,
+		cwd: workspaceContext?.cwd,
+		// ACT-CLINEMM-COMMAND-RISK-R0-WORKSPACE-PATH-AUTHORITY01-CORRECTION01
+		// REALPATH_WORKSPACE_CONFINEMENT: attach the host-produced realpath
+		// evidence. When the caller does not supply it, the policy layer
+		// fails closed for R0 path-bearing commands.
+		pathAuthorityEvidence: workspaceContext?.pathAuthorityEvidence,
+		// ACT-CLINEMM-TEMPORARY-EXTERNAL-PATH-AUTHORITY01: thread the
+		// (already-filtered, already-canonical) temporary external roots to
+		// the policy layer for containment union against `evidence.roots`.
+		temporaryExternalCanonicalRoots: workspaceContext?.temporaryExternalCanonicalRoots,
+		// ACT-CLINEMM-COMMAND-RISK-V2-MKTEMP-TEMP-AUTHORITY01-CORRECTION02 +
+		// ACT-CLINEMM-COMMAND-RISK-V2-MKTEMP-EXPLICIT-PATH-EVIDENCE01:
+		// NARROW scope: only compute tempAuthorityEvidence when the user's
+		// command is in the reviewed explicit-path `/usr/bin/mktemp`
+		// family. Bare `mktemp` stays ASK at the policy gate without any
+		// subprocess probing.
+		tempAuthorityEvidence:
+			explicitMktempPath !== undefined
+				? buildTempAuthorityEvidence({
+						executablePath: explicitMktempPath,
+					})
+				: undefined,
+	}
 	let resolved: CommandHostAuthorization
 	if (isCommandTool(toolName)) {
 		// `cancel_command` is mutating (terminates a process tree) but
@@ -433,54 +471,10 @@ export function getCommandHostAuthorization(
 			resolved = commandHostAuthorization({
 				mode: "safe-only",
 				explicitAllowRules: DEFAULT_COMMAND_HOST_ALLOW_RULES,
-				workspaceRoots: workspaceContext?.workspaceRoots,
-				cwd: workspaceContext?.cwd,
-				// ACT-CLINEMM-COMMAND-RISK-R0-WORKSPACE-PATH-AUTHORITY01-CORRECTION01
-				// REALPATH_WORKSPACE_CONFINEMENT: attach the
-				// host-produced realpath evidence. When the
-				// caller does not supply it, the policy layer
-				// falls back to the V1 lexical-only check.
-				pathAuthorityEvidence: workspaceContext?.pathAuthorityEvidence,
-				// ACT-CLINEMM-TEMPORARY-EXTERNAL-PATH-AUTHORITY01:
-				// thread the (already-filtered, already-canonical)
-				// temporary external roots to the policy layer
-				// for containment union against `evidence.roots`.
-				// Empty/undefined: the user has not enabled any
-				// temporary external path; the pre-ACT contract
-				// holds.
-				temporaryExternalCanonicalRoots: workspaceContext?.temporaryExternalCanonicalRoots,
-				// ACT-CLINEMM-COMMAND-RISK-V2-MKTEMP-TEMP-AUTHORITY01-CORRECTION02 +
-				// ACT-CLINEMM-COMMAND-RISK-V2-MKTEMP-EXPLICIT-PATH-EVIDENCE01:
-				// NARROW scope: only attach tempAuthorityEvidence
-				// when the user's command is in the reviewed
-				// explicit-path `/usr/bin/mktemp` family. Bare
-				// `mktemp` is intentionally ASK now (binding
-				// requires a slash-prefixed executable), so there
-				// is no reason to probe `/usr/bin/which mktemp` /
-				// `/usr/bin/getconf DARWIN_USER_TEMP_DIR` for an
-				// arbitrary safe command (`pwd`, `git status`,
-				// `ls`, `cat package.json`, etc.) — that would be
-				// unnecessary subprocess work on every command
-				// authorization and violates the ACT's stated
-				// narrow scope.
-				//
-				// The CORRECTION03 policy gate independently
-				// returns `host_mktemp_temp_authority_unbound`
-				// (ASK) when `tempAuthorityEvidence === undefined`
-				// and the command's lexical shape matches
-				// `host_safe_mktemp_default_temp` (bare
-				// `mktemp` / `mktemp -d`). The bare-form ASK
-				// fallback is therefore preserved without
-				// evidence discovery.
-				tempAuthorityEvidence:
-					explicitMktempPath !== undefined
-						? buildTempAuthorityEvidence({
-								executablePath: explicitMktempPath,
-							})
-						: undefined,
+				...hostWorkspaceContext,
 			})
 		} else {
-			resolved = commandHostAuthorization({ mode: "manual" })
+			resolved = commandHostAuthorization({ mode: "manual", ...hostWorkspaceContext })
 		}
 	} else {
 		// For non-command tools, the auto-approve toggle is a
