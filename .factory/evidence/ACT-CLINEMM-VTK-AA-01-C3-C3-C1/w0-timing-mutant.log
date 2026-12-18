@@ -1,0 +1,38 @@
+(node:58553) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /private/tmp/aa01c3c3c1-mutant/apps/vscode
+
+(node:58579) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3.extraction-timing.test.ts (2 tests | 1 failed) 7ms
+     × fallback branch observes the freshly published anchor at the ORIGINAL post-await evaluation point 4ms
+     ✓ non-fallback branch still reads the current anchor (getter at the same point) 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3.extraction-timing.test.ts > ACT-CLINEMM-VTK-AA-01-C3-C3 W0 extraction evaluation timing > fallback branch observes the freshly published anchor at the ORIGINAL post-await evaluation point
+AssertionError: expected '/private/tmp/aa01c3c3c1-mutant/apps/v…' to be '/private/tmp/aa01c3c3c1-mutant/apps/v…' // Object.is equality
+
+Expected: "/private/tmp/aa01c3c3c1-mutant/apps/vscode/.factory/tmp/aa01c3c3-timing-6zp708/fallback-root"
+Received: "/private/tmp/aa01c3c3c1-mutant/apps/vscode/.factory/tmp/aa01c3c3-timing-6zp708/stale-anchor"
+
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3.extraction-timing.test.ts:92:25
+     90|   expect(evidence?.roots).toEqual([fallbackRoot])
+     91|   // Post-await evaluation: the fresh fallback anchor wins over the st…
+     92|   expect(evidence?.cwd).toBe(fallbackRoot)
+       |                         ^
+     93|   expect(evidence?.cwd).not.toBe(staleAnchor)
+     94|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  14:45:56
+   Duration  6.43s (transform 4.32s, setup 3.09s, import 3.27s, tests 7ms, environment 0ms)
+

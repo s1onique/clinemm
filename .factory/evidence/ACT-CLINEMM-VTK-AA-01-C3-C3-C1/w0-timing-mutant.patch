@@ -1,0 +1,23 @@
+diff --git a/apps/vscode/src/sdk/SdkController.ts b/apps/vscode/src/sdk/SdkController.ts
+index 1f6bed2c4..13b7b5120 100644
+--- a/apps/vscode/src/sdk/SdkController.ts
++++ b/apps/vscode/src/sdk/SdkController.ts
+@@ -650,6 +650,9 @@ export async function buildSdkControllerPathAuthorityEvidence(options: {
+ 	getWorkspacePaths: () => Promise<ReadonlyArray<string> | undefined>
+ 	getWorkspaceRoot: () => Promise<string>
+ }): Promise<WorkspacePathAuthorityEvidence | undefined> {
++	// TIMING MUTANT (isolated copy only): capture the anchor VALUE at builder
++	// entry instead of evaluating the getter at the original post-await point.
++	const entryCapturedLastKnownWorkspaceRoot = options.getLastKnownWorkspaceRoot?.()
+ 	let workspaceRoots: string[] = []
+ 	try {
+ 		const paths = await options.getWorkspacePaths()
+@@ -669,7 +672,7 @@ export async function buildSdkControllerPathAuthorityEvidence(options: {
+ 	// ACT-CLINEMM-VTK-AA-01-C3-C3 (W0): evaluated at the ORIGINAL point — after
+ 	// the workspace paths / fallback awaits — so a fallback `getWorkspaceRoot()`
+ 	// that republishes `lastKnownWorkspaceRoot` is observed exactly as before.
+-	const cwd = options.getLastKnownWorkspaceRoot?.() ?? workspaceRoots[0]!
++	const cwd = entryCapturedLastKnownWorkspaceRoot ?? workspaceRoots[0]!
+ 	const result = buildPathAuthorityEvidence({
+ 		workspaceRoots,
+ 		cwd,

@@ -1,0 +1,2 @@
+$ cd apps/vscode && bun x tsc --noEmit
+EXIT=0

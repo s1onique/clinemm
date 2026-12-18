@@ -1,0 +1,57 @@
+Building webview for vscode
+(node:96971) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v3.2.7 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/webview-ui
+
+stdout | src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c1.committed-projection.consumer.test.tsx > ACT-CLINEMM-VTK-AA-01-C3-C3-C1 W1 committed projection — webview consumer > Q15-1: occurrence A's host-produced approval is committed to the real view as A's actionable approval
+[DEBUG] ended "got subscribed state"
+[DEBUG] Webview initialization completed via gRPC
+
+stderr | src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c1.committed-projection.consumer.test.tsx > ACT-CLINEMM-VTK-AA-01-C3-C3-C1 W1 committed projection — webview consumer > Q15-1: occurrence A's host-produced approval is committed to the real view as A's actionable approval
+Failed to fetch available terminal profiles: TypeError: undefined is not an object (evaluating 'response.profiles')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1147:34
+Failed to refresh OpenRouter models: TypeError: undefined is not an object (evaluating 'response.models')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1307:39
+Failed to refresh Vercel AI Gateway models: TypeError: undefined is not an object (evaluating 'response.models')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1351:39
+
+stdout | src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c1.committed-projection.consumer.test.tsx > ACT-CLINEMM-VTK-AA-01-C3-C3-C1 W1 committed projection — webview consumer > Q15-2: matching NO settlement commits, and a delayed/stale A publication cannot resurrect actionable approval
+[DEBUG] ended "got subscribed state"
+[DEBUG] ended "got subscribed state"
+[DEBUG] ended "got subscribed state"
+[DEBUG] Webview initialization completed via gRPC
+
+stderr | src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c1.committed-projection.consumer.test.tsx > ACT-CLINEMM-VTK-AA-01-C3-C3-C1 W1 committed projection — webview consumer > Q15-2: matching NO settlement commits, and a delayed/stale A publication cannot resurrect actionable approval
+Failed to fetch available terminal profiles: TypeError: undefined is not an object (evaluating 'response.profiles')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1147:34
+Failed to refresh OpenRouter models: TypeError: undefined is not an object (evaluating 'response.models')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1307:39
+Failed to refresh Vercel AI Gateway models: TypeError: undefined is not an object (evaluating 'response.models')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1351:39
+
+stdout | src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c1.committed-projection.consumer.test.tsx > ACT-CLINEMM-VTK-AA-01-C3-C3-C1 W1 committed projection — webview consumer > Q15-3 + Q13-1: occurrence B's pending stays owned/actionable through unrelated and stale events, then settles
+[DEBUG] ended "got subscribed state"
+[DEBUG] ended "got subscribed state"
+[DEBUG] ended "got subscribed state"
+[DEBUG] ended "got subscribed state"
+[DEBUG] ended "got subscribed state"
+[DEBUG] ended "got subscribed state"
+[DEBUG] ended "got subscribed state"
+[DEBUG] Webview initialization completed via gRPC
+
+stderr | src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c1.committed-projection.consumer.test.tsx > ACT-CLINEMM-VTK-AA-01-C3-C3-C1 W1 committed projection — webview consumer > Q15-3 + Q13-1: occurrence B's pending stays owned/actionable through unrelated and stale events, then settles
+Failed to fetch available terminal profiles: TypeError: undefined is not an object (evaluating 'response.profiles')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1147:34
+Failed to refresh OpenRouter models: TypeError: undefined is not an object (evaluating 'response.models')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1307:39
+Failed to refresh Vercel AI Gateway models: TypeError: undefined is not an object (evaluating 'response.models')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1351:39
+
+ ✓ src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c1.committed-projection.consumer.test.tsx (4 tests) 42ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  14:53:50
+   Duration  2.81s (transform 1.23s, setup 128ms, collect 2.12s, tests 42ms, environment 336ms, prepare 45ms)
+
