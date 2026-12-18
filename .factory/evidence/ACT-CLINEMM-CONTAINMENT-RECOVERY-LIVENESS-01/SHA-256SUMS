@@ -1,0 +1,10 @@
+d0a45223d1ee5979bede22972dd9a92a1f25b9d025ab5b52863ba972b6a6f34b  ./01-source-identity.txt
+7361f416b6d3147a63ece2aa957b75c24b68ec401560899b3892796b7e710fdf  ./02-callsite-map.md
+7e07bc2ca4ceef810130ca417d898d2a7b3bb6c7726f3039b84baf9e59d605a1  ./03-decision-report.md
+7f030c472c3c5dd69c2047ff561ac30c3d18aba6ab308f110a0760d019b2f4f7  ./04-gate-repository-hygiene.txt
+bcb1a61798abda8d8a3a775a1373725c955f1de0a18ef7e131bc06475bdc0f16  ./05-gate-extension-typecheck.txt
+6170b01ce66a55cc0c009bc722fb7bdd99d4209f429077f91707465015be797d  ./fixtures/background-job-liveness-candidate-job.jsonl
+8bcd78dbe561c99bcdc141b6447a13b54423e7c456752dc4fe24f5e7eb413f5b  ./fixtures/containment-provenance.json
+f7f8b2a98cf2600b474a3f27ba641ed5864d097da1d92208936a45185efc1921  ./fixtures/coverage.json
+e0e90a3283091b584d4e88df96f44c246156ae79bab5bd5d7e87cec065d6f4e3  ./fixtures/flight-recorder-hold-slice.jsonl
+e8d573717fff4737ea1cbc46424df127ddd4202ee3a933b13de84401deb8c197  ./fixtures/phase-writers.jsonl

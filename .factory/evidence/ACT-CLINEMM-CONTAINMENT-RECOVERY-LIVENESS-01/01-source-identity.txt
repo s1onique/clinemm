@@ -1,0 +1,39 @@
+ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01 — W0 source identity and custody
+
+ENTRY_HEAD            4957fffb8292d047428da93ca686973c75e8404e
+ENTRY_TREE            ea46ed11d45da86ee641fff1af31354064496181
+Branch                main
+Remote                origin git@github.com:s1onique/clinemm.git (fetch/push)
+Tracked worktree      CLEAN at entry (git status --short empty)
+Protected stashes     none present (git stash list empty) — nothing popped, dropped or reordered
+Operation state       none (no in-progress merge/rebase/cherry-pick)
+Unexpected dirt       NONE
+
+Incident archive
+  path (outside Git)  ~/Downloads/clinemm-incident-manual-incident-mxswzf0z-1-11cnke.zip
+  bytes               81475
+  sha256              044a8e62c1f49180dac049aae8410d9fb883cea82faef1be5cba6b02997d1f4f
+  match to ACT        EXACT (bytes and hash)
+  extraction          /tmp/incident-mxswzf0z-1-11cnke (outside the repository)
+
+Incident runtime identity (build-identity.json)
+  sourceHead          6bee5b8ae5b0b0d9acf32379e823ba2690727ebb
+  sourceTree          7aed1e7bbc8b32e461baa4b04f4687b365e3a89c
+  extensionVersion    4.1.26-6bee5b8ae
+  runtimeInstanceId   extension-host-43003-mxslvlvx
+  hostPlatform        darwin arm64
+  onDiskBundleSha256  2c985dc25051f1a72bd174a431e7f2be1d463ad9a9f978e962c9dbc39ef25cc5
+  provenance          VERIFIED; VTK qualification PASS; LIVE_RUNTIME_QUALIFICATION NOT_CLAIMED
+
+Lineage
+  git merge-base --is-ancestor 6bee5b8a..ENTRY_HEAD => ANCESTRAL
+  TCRR01 (bounded transient-containment reconciliation repair) commit
+    c9296c3cd8befc871d6807fe9715c7c2704984f2 (2026-11-05) IS an ancestor of the
+    incident source, so the bounded reconciliation is PRESENT in the incident source.
+
+Successor delta on the containment/recovery path (6bee5b8a..ENTRY_HEAD)
+  files: command-job-manager.ts, SdkController.ts, background-notify-coordinator.ts,
+         sdk-session-event-coordinator.ts, reconciliation-diagnostic-capture.ts,
+         automatic-incident-*.ts, manual-incident-capture.ts
+  commits: 6c952b61c, 6fc12b891 (VTK-AA-01-C3-C3 / C3-C2 host-authorization extraction)
+  containment recovery path is UNCHANGED; the incident source and ENTRY_HEAD agree on it.

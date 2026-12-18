@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "status": "UNAVAILABLE_FROM_TRACE",
+  "requestedJobIds": [],
+  "jobs": [],
+  "reason": "the incident names no blocking job, so there is no protected containment evidence to join"
+}

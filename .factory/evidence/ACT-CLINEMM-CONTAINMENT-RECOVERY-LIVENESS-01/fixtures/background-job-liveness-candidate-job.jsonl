@@ -1,0 +1,5 @@
+{"event":"job_active_inserted","capturedAt":1797593760749,"jobId":"cmd_mxswwusqasxganmb","managerInstance":"M2","ownerSessionId":"1797592521942_ggade"}
+{"event":"containment_failure_classified","capturedAt":1797593820204,"jobId":"cmd_mxswwusqasxganmb","managerInstance":"M2","ownerSessionId":"1797592521942_ggade"}
+{"event":"containment_terminal_state_published","capturedAt":1797593820205,"jobId":"cmd_mxswwusqasxganmb","ownerSessionId":"1797592521942_ggade"}
+{"event":"containment_terminal_state_published","capturedAt":1797593820205,"jobId":"cmd_mxswwusqasxganmb","ownerSessionId":"1797592521942_ggade"}
+{"event":"containment_terminal_state_published","capturedAt":1797593820456,"jobId":"cmd_mxswwusqasxganmb","ownerSessionId":"1797592521942_ggade"}
