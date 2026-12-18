@@ -1,0 +1,12 @@
+git cat-file -t 4115644f...: commit
+git cat-file -t 524c264c...: fatal: git cat-file: could not get object info
+git cat-file -t f89fd3e7...: fatal: git cat-file: could not get object info
+4115644f:code-intelligence-tool.ts 4c5b2ea074ad899507567c13ebcb7e4b4bc93033 HEAD 4c5b2ea074ad899507567c13ebcb7e4b4bc93033
+28e5e7e68:code-intelligence-tool.ts 4c5b2ea074ad899507567c13ebcb7e4b4bc93033
+4115644f:code-intelligence-vscode-host.ts 9ef2f11996eb49b4b24043046495bcef710f7534 HEAD 9ef2f11996eb49b4b24043046495bcef710f7534
+28e5e7e68:code-intelligence-vscode-host.ts 9ef2f11996eb49b4b24043046495bcef710f7534
+4115644f:code-intelligence-session-authority.ts a982b2276034ad2b73926851ddd5b26aaf4210ff HEAD a982b2276034ad2b73926851ddd5b26aaf4210ff
+28e5e7e68:code-intelligence-session-authority.ts a982b2276034ad2b73926851ddd5b26aaf4210ff
+4115644f:vscode-session-host.ts 360be3bbed9b5c5eb00b7a892437017971198137 HEAD 360be3bbed9b5c5eb00b7a892437017971198137
+28e5e7e68:vscode-session-host.ts 360be3bbed9b5c5eb00b7a892437017971198137
+merge-base --is-ancestor 4115644f HEAD: NOT_ANCESTOR

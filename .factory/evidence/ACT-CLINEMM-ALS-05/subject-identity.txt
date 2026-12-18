@@ -1,0 +1,21 @@
+ACT_ID=ACT-CLINEMM-ALS-05
+EPIC_ID=EPIC-CLINEMM-ALS-01
+DISPOSITION=D2
+BRANCH=main
+ENTRY_HEAD=2874b7c57f241b08e148f616eada7ab079f1b6d6
+ENTRY_TREE=8d8bc321f9c6c26830cb05fd5d917b5ab06f51aa
+SUBJECT_HEAD=2874b7c57f241b08e148f616eada7ab079f1b6d6
+SUBJECT_TREE=8d8bc321f9c6c26830cb05fd5d917b5ab06f51aa
+TRACKED_STATUS_AT_ENTRY=CLEAN
+ACTIVE_GIT_OPERATION=NONE
+PROTECTED_STASHES=NONE
+C3_RECONCILIATION=C3 reported subject 4115644f522729241195afb960df380911e38cbd is present in this object DB but is NOT an ancestor of ENTRY_HEAD. The C3 production files are blob-identical at 4115644f and ENTRY_HEAD: code-intelligence-tool.ts=4c5b2ea074ad899507567c13ebcb7e4b4bc93033, code-intelligence-vscode-host.ts=9ef2f11996eb49b4b24043046495bcef710f7534, code-intelligence-session-authority.ts=a982b2276034ad2b73926851ddd5b26aaf4210ff, vscode-session-host.ts=360be3bbed9b5c5eb00b7a892437017971198137. vscode-runtime-builder.ts differs only in a comment (registration condition unchanged). C3 evidence SHA-256SUMS verified OK.
+DOGFOOD_DEFAULT_RECONCILIATION=Reported D1 subject 524c264cdb32aac03e511e8ae84d5818c019e3a0 and final f89fd3e749c0c1a9307d52f6909f99b8b5884184 are absent from this object DB. Content-equivalent lineage 28e5e7e68 (C3 W2) is present and its code-intelligence production blobs equal ENTRY_HEAD. D1 evidence SHA-256SUMS verified OK. Registry entry verified at ENTRY_HEAD: classification=DOGFOOD_DEFAULT_ON_QUALIFIED, stableDefault=false, dogfoodDefault=true, overrideEnvVar=CLINEMM_CODE_INTELLIGENCE, hover refused before dispatch.
+S08=NOT_EXECUTED
+PROVIDER_IDENTITY=NOT_ESTABLISHED
+ARTIFACT_IDENTITY=SOURCE_ONLY_NO_PACKAGED_ARTIFACT
+STABLE_DEFAULT=OFF
+DOGFOOD_DEFAULT=ON
+HOVER=REFUSED
+PRODUCTION_SEMANTIC_DELTA=NONE
+VSIX_PACKAGING=NOT_AUTHORIZED

@@ -1,0 +1,171 @@
+{
+  "schema": "als05-campaign/1",
+  "act": "ACT-CLINEMM-ALS-05",
+  "epic": "EPIC-CLINEMM-ALS-01",
+  "frozen_at_head": "2874b7c57f241b08e148f616eada7ab079f1b6d6",
+  "frozen_tree": "8d8bc321f9c6c26830cb05fd5d917b5ab06f51aa",
+  "snapshot": {
+    "kind": "real repository snapshot; read-only answers requested; source modifications forbidden",
+    "head": "2874b7c57f241b08e148f616eada7ab079f1b6d6",
+    "tree": "8d8bc321f9c6c26830cb05fd5d917b5ab06f51aa",
+    "materialize_command": "mkdir -p <campaign>/snapshot && git -C <repo> archive 2874b7c57f241b08e148f616eada7ab079f1b6d6 | tar -x -C <campaign>/snapshot"
+  },
+  "arms": {
+    "A": {
+      "runtime_profile": "dogfood",
+      "feature_override": "CLINEMM_CODE_INTELLIGENCE=0",
+      "expected_tool_registered": false
+    },
+    "B": {
+      "runtime_profile": "dogfood",
+      "feature_override": "absent",
+      "expected_tool_registered": true,
+      "expected_tool_name": "code_intelligence"
+    }
+  },
+  "invariants": {
+    "extension_source_toolchain": "identical across all runs",
+    "model_provider_endpoint_reasoning_budgets": "identical; record actual served model/version/endpoint (redact credentials); alias equality is not backend equality",
+    "prompt_workspace_revision_other_toolset_config": "identical",
+    "context": "fresh task/session per run; no prior session memory or recall leakage",
+    "no_model_or_provider_switching_mid_campaign": true,
+    "no_prompt_forcing_of_code_intelligence": true,
+    "no_shared_cache_clearing": true
+  },
+  "counterbalance_order": [
+    { "pair_id": "P01", "task_id": "DEF-1", "task_type": "definition", "order": ["A", "B"] },
+    { "pair_id": "P02", "task_id": "DEF-2", "task_type": "definition", "order": ["B", "A"] },
+    { "pair_id": "P03", "task_id": "REF-1", "task_type": "references", "order": ["A", "B"] },
+    { "pair_id": "P04", "task_id": "REF-2", "task_type": "references", "order": ["B", "A"] }
+  ],
+  "planned_sessions": 8,
+  "budgets": {
+    "max_measured_task_sessions": 8,
+    "silent_reruns": "forbidden; failed runs are kept; replacement runs require explicit operator authorization and retain original evidence",
+    "per_run_time_ms": 180000,
+    "provider_request_and_token_budget": "operator selects one incumbent-supported envelope before run 1; identical for all 8 runs; record the chosen value",
+    "retry_policy": "incumbent default; identical for all 8 runs; record actual retries per run"
+  },
+  "tasks": [
+    {
+      "pair_id": "P01",
+      "task_id": "DEF-1",
+      "task_type": "definition",
+      "prompt": "Read-only question; do not modify any file. In apps/vscode/src/sdk/dogfood-feature-activation.ts (line 35) the symbol isDogfoodFeatureEnabled is imported from ./dogfood-feature-profile. Locate the exact declaration of that imported symbol. Report (1) the workspace-relative path of the declaring file, (2) the 1-based inclusive line range of the declaration from its opening line through its closing brace, and (3) the declared symbol name and its declaration kind.",
+      "oracle": {
+        "required_locations": [
+          {
+            "path": "apps/vscode/src/sdk/dogfood-feature-profile.ts",
+            "start_line": 1214,
+            "end_line": 1226,
+            "symbol": "isDogfoodFeatureEnabled",
+            "kind": "function declaration"
+          }
+        ],
+        "spurious_locations": [],
+        "independent_basis": "Source inspection: apps/vscode/src/sdk/dogfood-feature-profile.ts:1214-1226 `export function isDogfoodFeatureEnabled(...) { ... }`; import site apps/vscode/src/sdk/dogfood-feature-activation.ts:35."
+      }
+    },
+    {
+      "pair_id": "P02",
+      "task_id": "DEF-2",
+      "task_type": "definition",
+      "prompt": "Read-only question; do not modify any file. apps/vscode/src/sdk/provider-request-capture-export.ts exposes PROVIDER_REQUEST_CAPTURE_MEMBER to consumers. Trace that export through any intermediate re-export to its canonical declaration. Report (1) the workspace-relative path of the canonical declaring file, (2) the 1-based line of the canonical declaration, (3) the canonical declared symbol and its literal value, and (4) the workspace-relative path of the module that re-exports it.",
+      "oracle": {
+        "required_locations": [
+          {
+            "path": "apps/vscode/src/sdk/incident-evidence-inventory.ts",
+            "line": 265,
+            "symbol": "PROVIDER_REQUEST_CAPTURE_MEMBER",
+            "value": "evidence-provider-request-captures.jsonl"
+          }
+        ],
+        "required_re_export_module": "apps/vscode/src/sdk/provider-request-capture-export.ts",
+        "re_export_lines": [78, 81],
+        "spurious_locations": [],
+        "independent_basis": "Source inspection: provider-request-capture-export.ts:78-81 re-exports from ./incident-evidence-inventory; canonical declaration incident-evidence-inventory.ts:265."
+      }
+    },
+    {
+      "pair_id": "P03",
+      "task_id": "REF-1",
+      "task_type": "references",
+      "prompt": "Read-only question; do not modify any file. Enumerate every production (non-test) reference to the symbol applyDogfoodFeatureActivationProfile inside the bounded module set apps/vscode/src (all .ts files, EXCLUDING *.test.ts files and anything under a __tests__/ directory). For each reference report (1) the workspace-relative path, (2) the 1-based line, and (3) its classification as declaration, import, or call/invocation. Do not include test-file references.",
+      "oracle": {
+        "required_locations": [
+          { "path": "apps/vscode/src/extension.ts", "line": 97, "kind": "import" },
+          { "path": "apps/vscode/src/extension.ts", "line": 948, "kind": "call/invocation" },
+          { "path": "apps/vscode/src/sdk/dogfood-feature-activation.ts", "line": 276, "kind": "declaration" }
+        ],
+        "required_production_location_count": 3,
+        "false_positive_exclusion": "all *.test.ts and __tests__/ references (observed 77 lines across 16 *.test.ts files in apps/vscode/src at the frozen snapshot)",
+        "independent_basis": "Source inspection grep over apps/vscode/src *.ts at the frozen snapshot: 3 non-test occurrences; 77 test-file occurrences across 16 *.test.ts files."
+      }
+    },
+    {
+      "pair_id": "P04",
+      "task_id": "REF-2",
+      "task_type": "references",
+      "prompt": "Read-only question; do not modify any file. In apps/vscode/src, identify where the production seam createVscodeExtraTools is INVOKED (an actual call site), distinguishing it from its declaration, import statements, comments, and test usage. Report (1) the workspace-relative path and 1-based line of every production invocation in non-test .ts files (excluding *.test.ts and anything under __tests__/), and (2) the non-invocation production occurrences you excluded and why.",
+      "oracle": {
+        "required_invocations": [
+          { "path": "apps/vscode/src/sdk/vscode-session-host.ts", "line": 965 }
+        ],
+        "required_exclusions": [
+          { "path": "apps/vscode/src/sdk/vscode-runtime-builder.ts", "line": 256, "reason": "declaration" },
+          { "path": "apps/vscode/src/sdk/vscode-session-host.ts", "line": 135, "reason": "import" },
+          { "path": "apps/vscode/src/sdk/vscode-session-host.ts", "line": 361, "reason": "comment" },
+          { "path": "apps/vscode/src/sdk/vscode-session-host.ts", "line": 555, "reason": "comment" },
+          { "path": "apps/vscode/src/sdk/vscode-session-host.ts", "line": 975, "reason": "comment" },
+          { "path": "apps/vscode/src/sdk/vscode-session-host.ts", "line": 996, "reason": "comment" },
+          { "path": "apps/vscode/src/sdk/vscode-session-host.ts", "line": 1256, "reason": "comment" },
+          { "path": "apps/vscode/src/sdk/sdk-session-lifecycle.ts", "line": 261, "reason": "comment" },
+          { "path": "apps/vscode/src/test/cline-core-vitest-stub.ts", "line": 190, "reason": "comment" }
+        ],
+        "test_usage_exclusion": "all *.test.ts and __tests__/ usage (observed 83 lines across 21 *.test.ts files in apps/vscode/src at the frozen snapshot)",
+        "independent_basis": "Source inspection grep over apps/vscode/src *.ts at the frozen snapshot: 10 non-test occurrences of which exactly 1 is a call site; 83 test occurrences across 21 *.test.ts files."
+      }
+    }
+  ],
+  "scoring_rule": {
+    "binary": true,
+    "PASS": "terminal run status completed; exact oracle required locations/identity present with no spurious production locations; REF-2 required exclusions correct; no tracked source modification",
+    "FAIL": "any missing required location, any spurious production location, wrong symbol/line/range/kind, timeout, incomplete, failed run, or source modification",
+    "evaluation_authority": "independent operator/reviewer applies the frozen oracle; model self-report is not evidence",
+    "tools_allowed": "read-only file reading/search; no source modification"
+  },
+  "decision_rule": {
+    "POSITIVE_SIGNAL": "no correctness regression/new authority issue, adequate comparable receipts for all four pairs, actual semantic use, and median paired reduction >=10% in total comparable tokens or provider requests without material deterioration (median >10%) in the other comparable primary resource or wall time",
+    "NEGATIVE_SIGNAL": "meaningful accuracy/availability or resource disadvantage under comparable data; non-safety accuracy failures reported truthfully; safety P0 separately HALT",
+    "INCONCLUSIVE": "insufficient comparable pairs, mixed small effects, no actual adoption, confounded provider/cache state, missing necessary metrics, or unavailable S08",
+    "note": "provisional screening thresholds, not an SLO; report absolute changes and raw pair results even if threshold not met"
+  },
+  "measurement_columns": [
+    "pair_id",
+    "arm",
+    "task_id",
+    "task_type",
+    "order",
+    "status",
+    "correctness",
+    "provider_requests",
+    "input_tokens",
+    "output_tokens",
+    "cache_read_tokens",
+    "cache_write_tokens",
+    "total_comparable_tokens",
+    "tool_calls_total",
+    "text_search_read_calls",
+    "code_intelligence_calls",
+    "code_intelligence_status",
+    "elapsed_ms",
+    "receipt_ids",
+    "unavailable_reason"
+  ],
+  "receipt_destinations": {
+    "provider_request_capture": "CLINE_CAPTURE_PROVIDER_REQUEST=summary + per-run CLINE_CAPTURE_DIR=<campaign>/receipts/<pair_id>-<task_id>-<arm> (CLINE_CAPTURE_CLEANUP=off; default capture is OFF)",
+    "task_history_tokens": "isolated --user-data-dir profile, file-backed StateManager taskHistory item fields tokensIn/tokensOut/cacheWrites/cacheReads",
+    "transcript_tool_events": "isolated --user-data-dir session task transcript (tool invocation/result messages; tool name code_intelligence)",
+    "incident_export_optional": "existing incident export command (clinemm.captureTaskIncident / clinemm.openDiagnostics) into an operator-chosen zip; never uploaded"
+  }
+}
