@@ -23,7 +23,14 @@ export function createClineAPI(sidebarController: Controller): ClineAPI {
 
 		pressPrimaryButton: async () => {
 			if (sidebarController.task) {
-				await sidebarController.task.handleWebviewAskResponse("yesButtonClicked", "", [])
+				// ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C1: a genuinely synchronous
+				// trusted invocation explicitly authorized to act on the current
+				// pending captures that exact target AT INVOCATION ENTRY (before
+				// any await) and carries it through the same validated consume
+				// path. Nothing is stamped from the then-current slot at delayed
+				// delivery.
+				const approvalRequestId = sidebarController.capturePendingApprovalRequestId()
+				await sidebarController.task.handleWebviewAskResponse("yesButtonClicked", "", [], undefined, approvalRequestId)
 			} else {
 				Logger.error("No active task to press button for")
 			}
@@ -31,7 +38,8 @@ export function createClineAPI(sidebarController: Controller): ClineAPI {
 
 		pressSecondaryButton: async () => {
 			if (sidebarController.task) {
-				await sidebarController.task.handleWebviewAskResponse("noButtonClicked", "", [])
+				const approvalRequestId = sidebarController.capturePendingApprovalRequestId()
+				await sidebarController.task.handleWebviewAskResponse("noButtonClicked", "", [], undefined, approvalRequestId)
 			} else {
 				Logger.error("No active task to press button for")
 			}

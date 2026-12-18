@@ -61,6 +61,7 @@ import { subscribeToState } from "@core/controller/state/subscribeToState"
 import { askResponse as handleAskResponse } from "@core/controller/task/askResponse"
 import { type AutoApprovalSettings, DEFAULT_AUTO_APPROVAL_SETTINGS } from "@shared/AutoApprovalSettings"
 import { validateProjectionArtifact } from "@shared/aa01-c3c3c2-projection-artifact"
+import { approvalRequestIdFields, captureActionableApprovalRequestId } from "@shared/approval-response-emission"
 import type { ExtensionState } from "@shared/ExtensionMessage"
 import { EmptyRequest } from "@shared/proto/cline/common"
 import { AskResponseRequest } from "@shared/proto/cline/task"
@@ -290,11 +291,24 @@ async function buildHostSeam(sessionId: string) {
 	let coordinator: SdkInteractionCoordinator
 	let followups: SdkFollowupCoordinator
 
-	const onAskResponse = async (text?: string, images?: string[], files?: string[]): Promise<void> => {
+	const onAskResponse = async (
+		text?: string,
+		images?: string[],
+		files?: string[],
+		approvalRequestId?: string,
+	): Promise<void> => {
 		// EXACTLY the production `SdkController.askResponse` handoff: the
 		// response type is the persisted `taskState.askResponse` the task proxy
-		// recorded from the gRPC handler, and the phase is the pre-submit phase.
-		await followups.askResponse(text, images, files, taskProxy.taskState.askResponse, turnStateTracker.currentPhase)
+		// recorded from the gRPC handler, the phase is the pre-submit phase, and
+		// the occurrence-bound approval identity rides verbatim.
+		await followups.askResponse(
+			text,
+			images,
+			files,
+			taskProxy.taskState.askResponse,
+			turnStateTracker.currentPhase,
+			approvalRequestId,
+		)
 	}
 	taskProxy = createTaskProxy(sessionId, onAskResponse, async () => undefined)
 	const task = taskProxy
@@ -307,7 +321,8 @@ async function buildHostSeam(sessionId: string) {
 				responseType: string | undefined,
 				images?: string[],
 				files?: string[],
-			) => coordinator.resolvePendingToolApproval(prompt, responseType as never, images, files),
+				approvalRequestId?: string,
+			) => coordinator.resolvePendingToolApproval(prompt, responseType as never, images, files, approvalRequestId),
 			resolvePendingAskQuestion: (prompt: string | undefined, images?: string[], files?: string[]) =>
 				coordinator.resolvePendingAskQuestion(prompt, images, files),
 		},
@@ -497,10 +512,26 @@ async function buildHostSeam(sessionId: string) {
 
 	// --- the REAL response ingress (gRPC handler -> task proxy -> settlement) ---
 	const ingressController = { task }
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C1: the emitter captures the occurrence
+	 * identity from the actionable ask row the action belongs to (last
+	 * published message the webview renders), using the shared emission helper.
+	 */
+	const captureEmittedApprovalRequestId = (): string | undefined => {
+		const lastFrame = frames[frames.length - 1]
+		if (!lastFrame) return undefined
+		const state = JSON.parse(lastFrame.stateJson) as ExtensionState
+		const messages = state.clineMessages ?? []
+		const lastMessage = messages[messages.length - 1]
+		return captureActionableApprovalRequestId(lastMessage)
+	}
 	const deliverIngress = async (responseType: "yesButtonClicked" | "noButtonClicked" | "messageResponse", text?: string) => {
 		await handleAskResponse(
 			ingressController as never,
-			AskResponseRequest.create(text === undefined ? { responseType } : { responseType, text }),
+			AskResponseRequest.create({
+				...(text === undefined ? { responseType } : { responseType, text }),
+				...approvalRequestIdFields(captureEmittedApprovalRequestId()),
+			}),
 		)
 	}
 

@@ -3439,7 +3439,7 @@ export class Controller {
 			setTask: (task) => {
 				this.task = task
 			},
-			onAskResponse: (text, images, files) => this.askResponse(text, images, files),
+			onAskResponse: (text, images, files, approvalRequestId) => this.askResponse(text, images, files, approvalRequestId),
 			resetMessageTranslator: () => this.resetMessageTranslatorAndFence(),
 			// Bump the epoch synchronously before abort so straggler events from the cancelled
 			// turn carry the old epoch and are dropped by the webview. The resumable phase is set
@@ -3544,7 +3544,7 @@ export class Controller {
 			setTask: (task) => {
 				this.task = task
 			},
-			onAskResponse: (text, images, files) => this.askResponse(text, images, files),
+			onAskResponse: (text, images, files, approvalRequestId) => this.askResponse(text, images, files, approvalRequestId),
 			onCancelTask: () => this.cancelTask(),
 			getWorkspaceRoot: () => this.getWorkspaceRoot(),
 			createTempSessionHost: () =>
@@ -3616,7 +3616,7 @@ export class Controller {
 			setTask: (task) => {
 				this.task = task
 			},
-			onAskResponse: (text, images, files) => this.askResponse(text, images, files),
+			onAskResponse: (text, images, files, approvalRequestId) => this.askResponse(text, images, files, approvalRequestId),
 			onCancelTask: () => this.cancelTask(),
 			clearTask: async () => {
 				this.pendingStartRetry = undefined
@@ -5509,7 +5509,8 @@ export class Controller {
 		if (!this.task) {
 			this.task = createTaskProxy(
 				`auth-error-${ts}`,
-				(text?: string, images?: string[], files?: string[]) => this.askResponse(text, images, files),
+				(text?: string, images?: string[], files?: string[], approvalRequestId?: string) =>
+					this.askResponse(text, images, files, approvalRequestId),
 				() => this.cancelTask(),
 			)
 		}
@@ -6656,7 +6657,21 @@ export class Controller {
 	 * subscription. We do NOT await the send — the gRPC handler needs to
 	 * return immediately so the webview stays responsive.
 	 */
-	async askResponse(prompt?: string, images?: string[], files?: string[]): Promise<void> {
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C1: capture the identity of the CURRENTLY
+	 * pending approval occurrence, if any.
+	 *
+	 * ONLY for a genuinely synchronous trusted invocation explicitly authorized
+	 * to act on the current pending (`pressPrimaryButton`/`pressSecondaryButton`,
+	 * `reportBug`). The captured identity is carried through the SAME validated
+	 * consume path; nothing is stamped from the then-current slot at delayed
+	 * delivery.
+	 */
+	capturePendingApprovalRequestId(): string | undefined {
+		return this.interactions.capturePendingApprovalRequestId()
+	}
+
+	async askResponse(prompt?: string, images?: string[], files?: string[], approvalRequestId?: string): Promise<void> {
 		// A start retry answers only the next response to the task that showed
 		// the error; a task opened since then does not inherit it.
 		const retry = this.pendingStartRetry
@@ -6742,6 +6757,7 @@ export class Controller {
 			images,
 			files,
 			responseType: this.task?.taskState?.askResponse,
+			approvalRequestId,
 			writerId: "controller-ask-response",
 		})
 	}
@@ -6787,6 +6803,13 @@ export class Controller {
 		 * an arbitrary string into the approval resolver.
 		 */
 		readonly responseType?: ClineAskResponse
+		/**
+		 * ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C1: the immutable approval identity the
+		 * emitter captured for THIS response. Forwarded verbatim to the
+		 * follow-up coordinator so `resolvePendingToolApproval` can compare it
+		 * with the live pending owner before any settlement.
+		 */
+		readonly approvalRequestId?: string
 		/** The turn-state writer id recorded for the phase write. */
 		readonly writerId: import("@shared/turn-state-writer-provenance").TurnStateWriterId
 	}): Promise<void> {
@@ -6834,7 +6857,14 @@ export class Controller {
 		this.postStateToWebview().catch((error) => {
 			Logger.error("[SdkController] Failed to post state after the canonical turn start phase change:", error)
 		})
-		await this.followups.askResponse(input.prompt, input.images, input.files, input.responseType, turnStateBefore.phase)
+		await this.followups.askResponse(
+			input.prompt,
+			input.images,
+			input.files,
+			input.responseType,
+			turnStateBefore.phase,
+			input.approvalRequestId,
+		)
 	}
 
 	async editMessageAndRegenerate(input: {
@@ -7027,7 +7057,8 @@ export class Controller {
 
 			const task = createTaskProxy(
 				startResult.sessionId,
-				(text?: string, images?: string[], files?: string[]) => this.askResponse(text, images, files),
+				(text?: string, images?: string[], files?: string[], approvalRequestId?: string) =>
+					this.askResponse(text, images, files, approvalRequestId),
 				() => this.cancelTask(),
 			)
 			this.task = task
@@ -7148,7 +7179,8 @@ export class Controller {
 
 		const task = createTaskProxy(
 			restored.sessionId,
-			(text?: string, images?: string[], files?: string[]) => this.askResponse(text, images, files),
+			(text?: string, images?: string[], files?: string[], approvalRequestId?: string) =>
+				this.askResponse(text, images, files, approvalRequestId),
 			() => this.cancelTask(),
 		)
 		this.task = task

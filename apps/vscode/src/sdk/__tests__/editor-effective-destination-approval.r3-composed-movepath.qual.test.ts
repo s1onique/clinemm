@@ -148,7 +148,15 @@ describe("ACT-CLINEMM-EDITOR-EFFECTIVE-DESTINATION-APPROVAL01 R3 — composed ap
 		const [message] = task.messageStateHandler.getClineMessages()
 		expect(message).toMatchObject({ type: "ask", ask: "tool", partial: false })
 		// Clean up so other tests are not polluted.
-		expect(coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"noButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		await expect(promise).resolves.toMatchObject({ approved: false })
 	})
 
@@ -185,7 +193,15 @@ describe("ACT-CLINEMM-EDITOR-EFFECTIVE-DESTINATION-APPROVAL01 R3 — composed ap
 		// Now resolvePendingToolApproval can find the pending resolve and
 		// propagate approved=true back through the handleRequestToolApproval
 		// promise. Returns true ONLY when the gate reached the ASK path.
-		expect(coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(true)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"yesButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		const result = await promise
 		// Load-bearing assertion: the user-yes resolve propagated through
 		// to approved=true. This proves the composed movePath gate, when

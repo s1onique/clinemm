@@ -6,6 +6,7 @@ import type { TurnStateWriterId } from "@shared/turn-state-writer-provenance"
 import type { ClineAskResponse } from "@shared/WebviewMessage"
 import { processFilesIntoText } from "@/integrations/misc/extract-text"
 import { Logger } from "@/shared/services/Logger"
+import { approvalRequestIdentityMatches, mintApprovalRequestId } from "./approval-request-identity"
 import { resolveEffectiveDiagnosticKnobs } from "./dogfood-diagnostic-profile"
 import { isDogfoodRuntime } from "./dogfood-runtime-profile"
 import { evaluateEditAutoApprovalForRequest } from "./editor-path-authority"
@@ -335,6 +336,13 @@ export class SdkInteractionCoordinator {
 				toolCallId: string
 				messageTs: number
 				toolName: string
+				/**
+				 * ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C1: host-issued opaque identity of
+				 * THIS approval occurrence (session + epoch + messageTs +
+				 * toolCallId). Published on the ask row and validated at consume
+				 * time before any settlement.
+				 */
+				approvalRequestId: string
 				decision?: { kind: "allow" | "ask" | "deny"; reason: string; source: string }
 				executionPlan?: CommandExecutionPlan // CORRECTION04: atomic plan captured at entry
 		  }
@@ -708,7 +716,17 @@ export class SdkInteractionCoordinator {
 			Logger.warn(`[SdkController] onToolApprovalAsk failed; showing plain approval ask: ${error}`)
 		}
 
-		const toolAskMessage: ClineMessage = buildToolApprovalAskMessage(request.toolName, request.input, this.nextMessageTs())
+		const toolAskMessageTs = this.nextMessageTs()
+		const approvalRequestId = mintApprovalRequestId({
+			sessionId: this.options.getSessionId(),
+			epoch: this.getMinter().epoch,
+			messageTs: toolAskMessageTs,
+			toolCallId: request.toolCallId,
+		})
+		const toolAskMessage: ClineMessage = {
+			...buildToolApprovalAskMessage(request.toolName, request.input, toolAskMessageTs),
+			approvalRequestId,
+		}
 
 		this.options.messages.appendAndEmit([toolAskMessage], {
 			type: "status",
@@ -793,6 +811,7 @@ export class SdkInteractionCoordinator {
 			toolCallId: request.toolCallId,
 			messageTs: toolAskMessage.ts,
 			toolName: request.toolName,
+			approvalRequestId,
 			// ACT-CLINEMM-EDITOR-EFFECTIVE-DESTINATION-APPROVAL01 PHASE 2:
 			// Thread the editor/apply_patch decision evidence into the
 			// pending record when present; otherwise fall back to the
@@ -1059,6 +1078,7 @@ export class SdkInteractionCoordinator {
 		responseType: ClineAskResponse | undefined,
 		images?: string[],
 		files?: string[],
+		approvalRequestId?: string,
 	): boolean {
 		if (!this.pendingToolApprovalResolve) {
 			return false
@@ -1076,6 +1096,29 @@ export class SdkInteractionCoordinator {
 			)
 			// The approval remains pending. The chat message still needs normal follow-up routing.
 			return false
+		}
+
+		// ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C1 — OCCURRENCE-BOUND CONSUME.
+		//
+		// A YES/NO decision settles the LIVE pending occurrence ONLY when the
+		// immutable origin identity the emitter captured matches this pending
+		// owner. Missing, malformed, foreign, or stale identity is refused as a
+		// no-op: the live pending slot is NOT consumed, replaced, revived or
+		// cancelled, and the refusal is consumed (returned handled) so the
+		// response cannot leak into generic follow-up routing or be promoted to
+		// a fresh affirmative. Validation and settlement are one synchronous
+		// transition (no await between them).
+		const pendingIdentity = pendingMessage?.approvalRequestId
+		if (!approvalRequestIdentityMatches(pendingIdentity, approvalRequestId)) {
+			Logger.warn(
+				`[SdkController] Refusing unbound/stale tool approval response (responseType=${responseType}, pendingToolCallId=${pendingMessage?.toolCallId ?? "<none>"}); pending approval left untouched`,
+			)
+			this.options.setTurnPhase?.(
+				"awaiting_approval",
+				pendingMessage?.messageTs,
+				"interaction-resolve-tool-approval-message-response",
+			)
+			return true
 		}
 
 		this.pendingToolApprovalResolve = undefined
@@ -1243,6 +1286,24 @@ export class SdkInteractionCoordinator {
 		}
 		resolve({ approved: false, reason })
 		return true
+	}
+
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C1: capture the identity of the CURRENTLY
+	 * pending approval occurrence, if any.
+	 *
+	 * ONLY for a genuinely synchronous trusted invocation explicitly authorized
+	 * to act on the current pending (the local Cline API
+	 * `pressPrimaryButton`/`pressSecondaryButton`), captured AT INVOCATION
+	 * ENTRY and carried through the same validated consume path. It is NEVER a
+	 * substitute for emitter-captured identity at delayed delivery, and it
+	 * returns `undefined` when nothing is pending.
+	 */
+	capturePendingApprovalRequestId(): string | undefined {
+		if (!this.pendingToolApprovalResolve) {
+			return undefined
+		}
+		return this.pendingToolApprovalMessage?.approvalRequestId
 	}
 
 	/**

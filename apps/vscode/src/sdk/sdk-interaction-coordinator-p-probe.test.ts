@@ -129,7 +129,13 @@ describe("ACT-CLINEMM-DOGFOOD-DIAGNOSTIC-PROFILE-AND-APPROVAL-LIVE-CAPTURE01 / P
 		})
 
 		await vi.waitFor(() => expect(postStateToWebview).toHaveBeenCalled())
-		coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")
+		coordinator.resolvePendingToolApproval(
+			undefined,
+			"noButtonClicked",
+			undefined,
+			undefined,
+			coordinator.capturePendingApprovalRequestId(),
+		)
 		await approvalPromise
 
 		const decisionCalls = getDecisionCalls()
@@ -162,7 +168,13 @@ describe("ACT-CLINEMM-DOGFOOD-DIAGNOSTIC-PROFILE-AND-APPROVAL-LIVE-CAPTURE01 / P
 			policy: { autoApprove: false },
 		})
 		await vi.waitFor(() => expect(postStateToWebview).toHaveBeenCalled())
-		coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")
+		coordinator.resolvePendingToolApproval(
+			undefined,
+			"noButtonClicked",
+			undefined,
+			undefined,
+			coordinator.capturePendingApprovalRequestId(),
+		)
 		await approvalPromise
 
 		const decisionCalls = getDecisionCalls()

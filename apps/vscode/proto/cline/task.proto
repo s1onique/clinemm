@@ -148,6 +148,14 @@ message AskResponseRequest {
   string text = 3;
   repeated string images = 4;
   repeated string files = 5;
+  // ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C1: host-issued opaque identity of the
+  // actionable approval OCCURRENCE this response answers. Minted by the host
+  // when the pending approval is published and stamped by the emitter when the
+  // user's decision is committed. The host validates it against the LIVE
+  // pending owner before any settlement; absent/mismatched identity fails
+  // closed for command YES/NO decisions. Explicit presence: an empty/absent
+  // value is never authorized.
+  optional string approval_request_id = 6;
 }
 
 // Request for editing a past user message and regenerating the conversation after it

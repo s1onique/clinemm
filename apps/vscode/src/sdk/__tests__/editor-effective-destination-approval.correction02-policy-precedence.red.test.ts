@@ -293,7 +293,15 @@ describe("ACT-CLINEMM-EDITOR-EFFECTIVE-DESTINATION-APPROVAL01 CORRECTION02 - fro
 		const [message] = task.messageStateHandler.getClineMessages()
 		expect(message).toMatchObject({ type: "ask", ask: "tool", partial: false })
 		// Resolve pending so other tests are not polluted.
-		expect(coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"noButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		await expect(promise).resolves.toMatchObject({ approved: false })
 	})
 
@@ -353,7 +361,15 @@ describe("ACT-CLINEMM-EDITOR-EFFECTIVE-DESTINATION-APPROVAL01 CORRECTION02 - fro
 		await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages()).toHaveLength(1))
 		const [message] = task.messageStateHandler.getClineMessages()
 		expect(message).toMatchObject({ type: "ask", ask: "tool", partial: false })
-		expect(coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"noButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		await expect(promise).resolves.toMatchObject({ approved: false })
 	})
 })

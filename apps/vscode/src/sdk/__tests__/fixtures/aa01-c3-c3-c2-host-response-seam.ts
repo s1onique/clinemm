@@ -23,6 +23,7 @@ import type { AgentModel, AgentModelEvent, AgentModelRequest, AgentToolContext }
 import { subscribeToState } from "@core/controller/state/subscribeToState"
 import { askResponse as handleAskResponse } from "@core/controller/task/askResponse"
 import { type AutoApprovalSettings, DEFAULT_AUTO_APPROVAL_SETTINGS } from "@shared/AutoApprovalSettings"
+import { approvalRequestIdFields, captureActionableApprovalRequestId } from "@shared/approval-response-emission"
 import type { ExtensionState } from "@shared/ExtensionMessage"
 import { EmptyRequest } from "@shared/proto/cline/common"
 import { AskResponseRequest } from "@shared/proto/cline/task"
@@ -136,10 +137,7 @@ export interface HostSeam {
 	executorInvocations: ExecutorAdmission[]
 	executor: ReturnType<typeof vi.fn>
 	buildRuntime: (steps: Array<() => AgentModelEvent[]>) => AgentRuntime
-	deliverIngress: (
-		responseType: "yesButtonClicked" | "noButtonClicked" | "messageResponse",
-		text?: string,
-	) => Promise<void>
+	deliverIngress: (responseType: "yesButtonClicked" | "noButtonClicked" | "messageResponse", text?: string) => Promise<void>
 	/** Build the canonical wire response request the UI producer emits. */
 	buildCanonicalResponse: (
 		responseType: "yesButtonClicked" | "noButtonClicked" | "messageResponse",
@@ -202,8 +200,20 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 	let coordinator: SdkInteractionCoordinator
 	let followups: SdkFollowupCoordinator
 
-	const onAskResponse = async (text?: string, images?: string[], files?: string[]): Promise<void> => {
-		await followups.askResponse(text, images, files, taskProxy.taskState.askResponse, turnStateTracker.currentPhase)
+	const onAskResponse = async (
+		text?: string,
+		images?: string[],
+		files?: string[],
+		approvalRequestId?: string,
+	): Promise<void> => {
+		await followups.askResponse(
+			text,
+			images,
+			files,
+			taskProxy.taskState.askResponse,
+			turnStateTracker.currentPhase,
+			approvalRequestId,
+		)
 	}
 	taskProxy = createTaskProxy(sessionId, onAskResponse, async () => undefined)
 	const task = taskProxy
@@ -216,7 +226,8 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 				responseType: string | undefined,
 				images?: string[],
 				files?: string[],
-			) => coordinator.resolvePendingToolApproval(prompt, responseType as never, images, files),
+				approvalRequestId?: string,
+			) => coordinator.resolvePendingToolApproval(prompt, responseType as never, images, files, approvalRequestId),
 			resolvePendingAskQuestion: (prompt: string | undefined, images?: string[], files?: string[]) =>
 				coordinator.resolvePendingAskQuestion(prompt, images, files),
 		},
@@ -398,18 +409,32 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 		})
 
 	const ingressController = { task }
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C1: the emitter captures the occurrence
+	 * identity from the SPECIFIC actionable ask row the user's decision belongs
+	 * to, from the last published state the webview renders (`lastMessage`),
+	 * using the same shared production emission helper as `useMessageHandlers`.
+	 */
+	const captureEmittedApprovalRequestId = (): string | undefined => {
+		const lastFrame = frames[frames.length - 1]
+		if (!lastFrame) return undefined
+		const state = JSON.parse(lastFrame.stateJson) as ExtensionState
+		const messages = state.clineMessages ?? []
+		const lastMessage = messages[messages.length - 1]
+		return captureActionableApprovalRequestId(lastMessage)
+	}
 	const buildCanonicalResponse = (
 		responseType: "yesButtonClicked" | "noButtonClicked" | "messageResponse",
 		text?: string,
 	): AskResponseRequest =>
-		AskResponseRequest.create(text === undefined ? { responseType } : { responseType, text })
+		AskResponseRequest.create({
+			...(text === undefined ? { responseType } : { responseType, text }),
+			...approvalRequestIdFields(captureEmittedApprovalRequestId()),
+		})
 	const deliverIngressRequest = async (request: AskResponseRequest): Promise<void> => {
 		await handleAskResponse(ingressController as never, request)
 	}
-	const deliverIngress = async (
-		responseType: "yesButtonClicked" | "noButtonClicked" | "messageResponse",
-		text?: string,
-	) => {
+	const deliverIngress = async (responseType: "yesButtonClicked" | "noButtonClicked" | "messageResponse", text?: string) => {
 		await deliverIngressRequest(buildCanonicalResponse(responseType, text))
 	}
 
@@ -462,4 +487,3 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 		cleanup,
 	}
 }
-

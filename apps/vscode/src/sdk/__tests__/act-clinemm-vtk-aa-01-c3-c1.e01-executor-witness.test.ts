@@ -387,7 +387,15 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C1 E01 irreversible-execution witness", () =>
 
 		// no pending existed, so a late response settles nothing and adds no
 		// invocation
-		expect(seam.coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(false)
+		expect(
+			seam.coordinator.resolvePendingToolApproval(
+				undefined,
+				"noButtonClicked",
+				undefined,
+				undefined,
+				seam.coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(false)
 		expect(seam.executor).toHaveBeenCalledTimes(1)
 	})
 
@@ -412,7 +420,15 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C1 E01 irreversible-execution witness", () =>
 		expect(seam.decisions[0]?.approved).toBe(false)
 		expect(seam.executor).toHaveBeenCalledTimes(0)
 
-		expect(seam.coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+		expect(
+			seam.coordinator.resolvePendingToolApproval(
+				undefined,
+				"noButtonClicked",
+				undefined,
+				undefined,
+				seam.coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		const result = await runPromise
 
 		expect(seam.executor).toHaveBeenCalledTimes(0)
@@ -438,7 +454,15 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C1 E01 irreversible-execution witness", () =>
 		await vi.waitFor(() => expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(1))
 		expect(seam.executor).toHaveBeenCalledTimes(0)
 
-		expect(seam.coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(true)
+		expect(
+			seam.coordinator.resolvePendingToolApproval(
+				undefined,
+				"yesButtonClicked",
+				undefined,
+				undefined,
+				seam.coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		const result = await runPromise
 
 		expect(seam.executor).toHaveBeenCalledTimes(1)
@@ -494,7 +518,15 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C1 E01 irreversible-execution witness", () =>
 		expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(0)
 		// a manual YES cannot override a hard DENY: nothing is pending and
 		// neither executor ran
-		expect(seam.coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(false)
+		expect(
+			seam.coordinator.resolvePendingToolApproval(
+				undefined,
+				"yesButtonClicked",
+				undefined,
+				undefined,
+				seam.coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(false)
 		expect(seam.cancelExecutor).toHaveBeenCalledTimes(0)
 		expect(seam.executor).toHaveBeenCalledTimes(0)
 	})
@@ -514,7 +546,15 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C1 E01 irreversible-execution witness", () =>
 		expect(seam.coordinator.resolvePendingToolApproval("user typed something", "messageResponse")).toBe(false)
 		expect(seam.executor).toHaveBeenCalledTimes(0)
 
-		expect(seam.coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(true)
+		expect(
+			seam.coordinator.resolvePendingToolApproval(
+				undefined,
+				"yesButtonClicked",
+				undefined,
+				undefined,
+				seam.coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		const result = await runPromise
 		expect(result.status).toBe("completed")
 		expect(seam.executor).toHaveBeenCalledTimes(1)
@@ -530,14 +570,38 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C1 E01 irreversible-execution witness", () =>
 		])
 		const runPromise = runtime.run("settled rejection then late YES")
 		await vi.waitFor(() => expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(1))
-		expect(seam.coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+		expect(
+			seam.coordinator.resolvePendingToolApproval(
+				undefined,
+				"noButtonClicked",
+				undefined,
+				undefined,
+				seam.coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		const result = await runPromise
 		expect(result.status).toBe("completed")
 		expect(seam.executor).toHaveBeenCalledTimes(0)
 
 		// duplicate / late responses on the settled interaction are inert
-		expect(seam.coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(false)
-		expect(seam.coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(false)
+		expect(
+			seam.coordinator.resolvePendingToolApproval(
+				undefined,
+				"yesButtonClicked",
+				undefined,
+				undefined,
+				seam.coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(false)
+		expect(
+			seam.coordinator.resolvePendingToolApproval(
+				undefined,
+				"noButtonClicked",
+				undefined,
+				undefined,
+				seam.coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(false)
 		expect(seam.executor).toHaveBeenCalledTimes(0)
 		expect(seam.executorInvocations).toHaveLength(0)
 	})
@@ -554,7 +618,15 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C1 E01 irreversible-execution witness", () =>
 		await vi.waitFor(() => expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(1))
 		expect(seam.decisions[0]?.kind).toBe("ask")
 		expect(seam.executor).toHaveBeenCalledTimes(0)
-		expect(seam.coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+		expect(
+			seam.coordinator.resolvePendingToolApproval(
+				undefined,
+				"noButtonClicked",
+				undefined,
+				undefined,
+				seam.coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		const result = await runPromise
 		expect(result.status).toBe("completed")
 		expect(seam.executor).toHaveBeenCalledTimes(0)
@@ -593,7 +665,15 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C1 E01 irreversible-execution witness", () =>
 			await vi.waitFor(() => expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(1))
 			expect(seam.decisions[0]?.kind).toBe("ask")
 			expect(seam.executor).toHaveBeenCalledTimes(0)
-			expect(seam.coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+			expect(
+				seam.coordinator.resolvePendingToolApproval(
+					undefined,
+					"noButtonClicked",
+					undefined,
+					undefined,
+					seam.coordinator.capturePendingApprovalRequestId(),
+				),
+			).toBe(true)
 			const result = await runPromise
 			expect(result.status).toBe("completed")
 			expect(seam.executor).toHaveBeenCalledTimes(0)
@@ -611,7 +691,15 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C1 E01 irreversible-execution witness", () =>
 		])
 		const firstRun = first.run("first occurrence")
 		await vi.waitFor(() => expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(1))
-		expect(seam.coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+		expect(
+			seam.coordinator.resolvePendingToolApproval(
+				undefined,
+				"noButtonClicked",
+				undefined,
+				undefined,
+				seam.coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		expect((await firstRun).status).toBe("completed")
 		expect(seam.executor).toHaveBeenCalledTimes(0)
 
@@ -623,7 +711,15 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C1 E01 irreversible-execution witness", () =>
 		const secondRun = second.run("second occurrence")
 		await vi.waitFor(() => expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(2))
 		expect(seam.executor).toHaveBeenCalledTimes(0)
-		expect(seam.coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(true)
+		expect(
+			seam.coordinator.resolvePendingToolApproval(
+				undefined,
+				"yesButtonClicked",
+				undefined,
+				undefined,
+				seam.coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		expect((await secondRun).status).toBe("completed")
 		expect(seam.executor).toHaveBeenCalledTimes(1)
 		expect(seam.executorInvocations[0].toolCallId).toBe("tc_p16_second")
@@ -650,7 +746,15 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C1 E01 irreversible-execution witness", () =>
 		await vi.waitFor(() => expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(1))
 		expect(seam.decisions[1]?.kind).toBe("ask")
 		expect(seam.executor).toHaveBeenCalledTimes(1)
-		expect(seam.coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+		expect(
+			seam.coordinator.resolvePendingToolApproval(
+				undefined,
+				"noButtonClicked",
+				undefined,
+				undefined,
+				seam.coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		expect((await secondRun).status).toBe("completed")
 		expect(seam.executor).toHaveBeenCalledTimes(1)
 

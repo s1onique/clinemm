@@ -95,8 +95,9 @@ export class SdkFollowupCoordinator {
 		files?: string[],
 		askResponse?: ClineAskResponse,
 		turnPhaseAtSubmit?: TurnPhase,
+		approvalRequestId?: string,
 	): Promise<void> {
-		if (this.options.interactions.resolvePendingToolApproval(prompt, askResponse, images, files)) {
+		if (this.options.interactions.resolvePendingToolApproval(prompt, askResponse, images, files, approvalRequestId)) {
 			return
 		}
 

@@ -35,8 +35,18 @@ export async function askResponse(controller: Controller, request: AskResponseRe
 				return Empty.create()
 		}
 
-		// Call the task's handler for webview responses
-		await controller.task.handleWebviewAskResponse(responseType, request.text, request.images, request.files)
+		// Call the task's handler for webview responses.
+		// ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C1: the occurrence-bound approval
+		// identity rides verbatim through every bridge to the consuming
+		// transition. Absent/malformed identity fails closed there for
+		// command YES/NO decisions.
+		await controller.task.handleWebviewAskResponse(
+			responseType,
+			request.text,
+			request.images,
+			request.files,
+			request.approvalRequestId,
+		)
 
 		return Empty.create()
 	} catch (error) {

@@ -1764,6 +1764,17 @@ export interface ClineMessage {
 	 * for classic/legacy.
 	 */
 	epoch?: number
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C1: host-issued opaque identity of the
+	 * ACTIONABLE APPROVAL OCCURRENCE this ask row belongs to. Minted by the
+	 * host (interaction coordinator) when the pending approval is published and
+	 * bound to (session, epoch, messageTs, toolCallId). The webview captures it
+	 * from the ask row AT EMISSION and stamps it into the `AskResponseRequest`
+	 * (`approval_request_id`) so the host can compare the immutable origin with
+	 * the live pending owner before any settlement. Absent on non-approval
+	 * rows and on legacy/classic messages.
+	 */
+	approvalRequestId?: string
 	commandCompleted?: boolean
 	/**
 	 * ACT-CLINEMM-REJECTED-COMMAND-PRESENTATION-TRUTH01: narrow

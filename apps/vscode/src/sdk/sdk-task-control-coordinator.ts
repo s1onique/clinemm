@@ -9,10 +9,10 @@ import {
 	recordCancelLivenessPublished,
 	recordCancelLivenessRequest,
 } from "./cancel-liveness-diagnostic"
+import { getRunIdForSession } from "./canonical-event-subscription"
 import type { SdkInteractionCoordinator } from "./sdk-interaction-coordinator"
 import type { SdkMessageCoordinator } from "./sdk-message-coordinator"
 import { isAbortError, type SdkSessionLifecycle } from "./sdk-session-lifecycle"
-import { getRunIdForSession } from "./canonical-event-subscription"
 import type { SdkSessionRebuildScheduler } from "./sdk-session-rebuild-scheduler"
 import type { SdkTaskHistory } from "./sdk-task-history"
 import { TaskOperationFence } from "./task-operation-fence"
@@ -33,7 +33,7 @@ export interface SdkTaskControlCoordinatorOptions {
 	taskOperationFence: TaskOperationFence
 	getTask: () => TaskProxy | undefined
 	setTask: (task: TaskProxy | undefined) => void
-	onAskResponse: (text?: string, images?: string[], files?: string[]) => Promise<void>
+	onAskResponse: (text?: string, images?: string[], files?: string[], approvalRequestId?: string) => Promise<void>
 	resetMessageTranslator: () => void
 	postStateToWebview: () => Promise<void>
 	rebuilds: Pick<SdkSessionRebuildScheduler, "runTaskTransition">
@@ -608,7 +608,8 @@ export class SdkTaskControlCoordinator {
 
 				const task = createTaskProxy(
 					taskId,
-					(text?: string, images?: string[], files?: string[]) => this.options.onAskResponse(text, images, files),
+					(text?: string, images?: string[], files?: string[], approvalRequestId?: string) =>
+						this.options.onAskResponse(text, images, files, approvalRequestId),
 					() => this.cancelTask(),
 				)
 				if (cleanedMessages.length > 0) {

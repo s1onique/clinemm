@@ -198,14 +198,30 @@ describe("ACT-CLINEMM-VTK-AA-01-C1 production-seam correspondence", () => {
 		const admission = admit(seam, makeRequest("run_commands", { command: `head -20 ${pkgPath}`, requires_approval: false }))
 		await vi.waitFor(() => expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(1))
 		expect(seam.admissions).toHaveLength(0)
-		expect(seam.coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(true)
+		expect(
+			seam.coordinator.resolvePendingToolApproval(
+				undefined,
+				"yesButtonClicked",
+				undefined,
+				undefined,
+				seam.coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		await expect(admission).resolves.toMatchObject({ approved: true })
 		expect(seam.admissions).toHaveLength(1)
 
 		const seam2 = buildSeam({ sessionId: "task-aa01-c1-reject" })
 		const admission2 = admit(seam2, makeRequest("run_commands", { command: `head -20 ${pkgPath}`, requires_approval: false }))
 		await vi.waitFor(() => expect(seam2.task.messageStateHandler.getClineMessages()).toHaveLength(1))
-		expect(seam2.coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+		expect(
+			seam2.coordinator.resolvePendingToolApproval(
+				undefined,
+				"noButtonClicked",
+				undefined,
+				undefined,
+				seam2.coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		await expect(admission2).resolves.toMatchObject({ approved: false })
 		expect(seam2.admissions).toHaveLength(0)
 	})
@@ -216,7 +232,15 @@ describe("ACT-CLINEMM-VTK-AA-01-C1 production-seam correspondence", () => {
 		const admission = admit(seam, makeRequest("run_commands", { command: `head -20 ${pkgPath}`, requires_approval: false }))
 		await vi.waitFor(() => expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(1))
 		expect(seam.admissions).toHaveLength(0)
-		expect(seam.coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+		expect(
+			seam.coordinator.resolvePendingToolApproval(
+				undefined,
+				"noButtonClicked",
+				undefined,
+				undefined,
+				seam.coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		await expect(admission).resolves.toMatchObject({ approved: false })
 		expect(seam.admissions).toHaveLength(0)
 	})
@@ -234,7 +258,15 @@ describe("ACT-CLINEMM-VTK-AA-01-C1 production-seam correspondence", () => {
 			)
 			await vi.waitFor(() => expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(1))
 			expect(seam.admissions).toHaveLength(0)
-			expect(seam.coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+			expect(
+				seam.coordinator.resolvePendingToolApproval(
+					undefined,
+					"noButtonClicked",
+					undefined,
+					undefined,
+					seam.coordinator.capturePendingApprovalRequestId(),
+				),
+			).toBe(true)
 			await expect(admission).resolves.toMatchObject({ approved: false })
 			expect(seam.admissions).toHaveLength(0)
 		} finally {
@@ -262,7 +294,13 @@ describe("ACT-CLINEMM-VTK-AA-01-C1 production-seam correspondence", () => {
 		const admission = admit(seam, makeRequest("run_commands", { command: `echo hi`, requires_approval: false }))
 		await vi.waitFor(() => expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(1))
 		expect(seam.admissions).toHaveLength(0)
-		seam.coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")
+		seam.coordinator.resolvePendingToolApproval(
+			undefined,
+			"noButtonClicked",
+			undefined,
+			undefined,
+			seam.coordinator.capturePendingApprovalRequestId(),
+		)
 		await expect(admission).resolves.toMatchObject({ approved: false })
 	})
 })

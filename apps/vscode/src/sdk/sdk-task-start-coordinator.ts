@@ -135,7 +135,7 @@ export interface SdkTaskStartCoordinatorOptions {
 	 */
 	clearTaskForOperation: (token: number) => Promise<void>
 	setTask: (task: TaskProxy | undefined) => void
-	onAskResponse: (text?: string, images?: string[], files?: string[]) => Promise<void>
+	onAskResponse: (text?: string, images?: string[], files?: string[], approvalRequestId?: string) => Promise<void>
 	onCancelTask: () => Promise<void>
 	getWorkspaceRoot: () => Promise<string>
 	createTempSessionHost: () => Promise<SdkSessionHost>
@@ -694,7 +694,8 @@ export class SdkTaskStartCoordinator {
 	private createAndSetTask(sessionId: string): TaskProxy {
 		const task = createTaskProxy(
 			sessionId,
-			(text?: string, images?: string[], files?: string[]) => this.options.onAskResponse(text, images, files),
+			(text?: string, images?: string[], files?: string[], approvalRequestId?: string) =>
+				this.options.onAskResponse(text, images, files, approvalRequestId),
 			() => this.options.onCancelTask(),
 		)
 		this.options.setTask(task)

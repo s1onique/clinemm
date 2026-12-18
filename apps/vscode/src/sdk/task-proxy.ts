@@ -22,7 +22,13 @@ export interface TaskProxy {
 	ulid: string
 	taskId: string
 	/** Delegate ask response to the controller's session */
-	handleWebviewAskResponse: (askResponse: ClineAskResponse, text?: string, images?: string[], files?: string[]) => Promise<void>
+	handleWebviewAskResponse: (
+		askResponse: ClineAskResponse,
+		text?: string,
+		images?: string[],
+		files?: string[],
+		approvalRequestId?: string,
+	) => Promise<void>
 	/** Abort the running task */
 	abortTask: () => Promise<void>
 	/** API handler — settable for model switching via updateSettings */
@@ -141,6 +147,11 @@ interface TaskProxyTerminalManager {
  */
 interface TaskProxyState {
 	askResponse?: ClineAskResponse
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C1: the approval identity captured for the
+	 * IN-FLIGHT response call only (never a lifecycle-persistent binding).
+	 */
+	approvalRequestId?: string
 	/** Abort flag for task cancellation (classic TaskState used boolean) */
 	abort?: boolean
 }
@@ -148,7 +159,12 @@ interface TaskProxyState {
 /**
  * Callback type for delegating ask responses to the controller.
  */
-export type AskResponseCallback = (text?: string, images?: string[], files?: string[]) => Promise<void>
+export type AskResponseCallback = (
+	text?: string,
+	images?: string[],
+	files?: string[],
+	approvalRequestId?: string,
+) => Promise<void>
 
 /**
  * Callback type for delegating task cancellation to the controller.
@@ -203,26 +219,32 @@ export function createTaskProxy(
 			text?: string,
 			images?: string[],
 			files?: string[],
+			approvalRequestId?: string,
 		): Promise<void> {
 			// Store the response type in task state (some handlers check this)
 			state.askResponse = askResponse
+			// ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C1: the captured immutable approval
+			// identity rides on this call only — it is NEVER persisted in task
+			// state, so a later response cannot inherit an earlier occurrence's
+			// binding.
+			state.approvalRequestId = approvalRequestId
 
 			switch (askResponse) {
 				case "yesButtonClicked":
 				case "noButtonClicked":
 					// For approval responses, we just send an empty continuation
 					// The SDK handles approval differently than the classic Task
-					await onAskResponse(text, images, files)
+					await onAskResponse(text, images, files, approvalRequestId)
 					break
 
 				case "messageResponse":
 					// User sent a follow-up message
-					await onAskResponse(text, images, files)
+					await onAskResponse(text, images, files, approvalRequestId)
 					break
 
 				default:
 					Logger.warn(`[TaskProxy] Unhandled askResponse type: ${askResponse}`)
-					await onAskResponse(text, images, files)
+					await onAskResponse(text, images, files, approvalRequestId)
 					break
 			}
 		},

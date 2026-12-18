@@ -278,7 +278,15 @@ async function observe(
 		const decisionKind = record?.decision?.kind
 		const decisionReason = record?.decision?.reason
 		const decisionSource = record?.decision?.source
-		expect(coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"noButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		const resolved = await pending
 		return {
 			toolName,

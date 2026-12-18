@@ -188,7 +188,15 @@ describe("ACT-CLINEMM-EDITOR-EFFECTIVE-DESTINATION-APPROVAL01 R0 — production-
 		// the outside write so we can also observe the resolved
 		// promise shape (R5 conservation asserts the executor
 		// STILL WRITES after this YES — proven in R3/R4 phases).
-		expect(coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(true)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"yesButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		await expect(promise).resolves.toMatchObject({ approved: true })
 	})
 
@@ -244,7 +252,15 @@ describe("ACT-CLINEMM-EDITOR-EFFECTIVE-DESTINATION-APPROVAL01 R0 — production-
 		})
 
 		await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages()).toHaveLength(1), { timeout: 500 })
-		expect(coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(true)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"yesButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		await expect(promise).resolves.toMatchObject({ approved: true })
 	})
 

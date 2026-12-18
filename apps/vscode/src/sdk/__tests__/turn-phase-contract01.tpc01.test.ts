@@ -1077,7 +1077,13 @@ describe("ACT-CLINEMM-LIFECYCLE-EXECUTABLE-TURN-PHASE-CONTRACT01 / T-12 / T-13 /
 		expect(committed.anchorTs).toBe(h.emittedAsks()[0].ts)
 		expect(h.writers()).toContain("interaction-handle-tool-approval")
 
-		h.coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")
+		h.coordinator.resolvePendingToolApproval(
+			undefined,
+			"yesButtonClicked",
+			undefined,
+			undefined,
+			h.coordinator.capturePendingApprovalRequestId(),
+		)
 		await approvalPromise
 	})
 
@@ -1108,7 +1114,15 @@ describe("ACT-CLINEMM-LIFECYCLE-EXECUTABLE-TURN-PHASE-CONTRACT01 / T-12 / T-13 /
 		const beforeResolve = h.committed()
 		expect(beforeResolve.phase).toBe("awaiting_approval")
 
-		expect(h.coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(true)
+		expect(
+			h.coordinator.resolvePendingToolApproval(
+				undefined,
+				"yesButtonClicked",
+				undefined,
+				undefined,
+				h.coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 
 		const committed = h.committed()
 		expect(committed.phase).toBe("streaming")

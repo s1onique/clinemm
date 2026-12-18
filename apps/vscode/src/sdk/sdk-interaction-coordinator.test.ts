@@ -57,7 +57,15 @@ describe("SdkInteractionCoordinator", () => {
 		expect(JSON.parse(clineMessages[0].text || "{}")).toMatchObject({ tool: "readFile", path: "README.md" })
 		expect(listener).toHaveBeenCalledOnce()
 
-		expect(coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(true)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"yesButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		expect(recordApprovedToolMessage).toHaveBeenCalledWith("tool-call", clineMessages[0].ts)
 		await expect(approvalPromise).resolves.toEqual({ approved: true })
 	})
@@ -86,7 +94,15 @@ describe("SdkInteractionCoordinator", () => {
 		await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages()).toHaveLength(1))
 		const approvalTs = task.messageStateHandler.getClineMessages()[0].ts
 
-		expect(coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(true)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"yesButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		await expect(approvalPromise).resolves.toEqual({ approved: true })
 
 		const result = translateSessionEvent(
@@ -136,7 +152,15 @@ describe("SdkInteractionCoordinator", () => {
 		const clineMessages = task.messageStateHandler.getClineMessages()
 		expect(clineMessages[0]).toMatchObject({ type: "ask", ask: "command", text: "npm test" })
 
-		expect(coordinator.resolvePendingToolApproval("too risky", "noButtonClicked", ["image.png"], ["a.ts"])).toBe(true)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				"too risky",
+				"noButtonClicked",
+				["image.png"],
+				["a.ts"],
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		expect(recordApprovedToolMessage).not.toHaveBeenCalled()
 		const expectedReason = `${DEFAULT_TOOL_APPROVAL_DENIAL_REASON} The user provided the following feedback:\n<feedback>\ntoo risky\n</feedback>`
 		expect(recordDeniedToolApproval).toHaveBeenCalledWith("tool-call", "execute_command", expectedReason)
@@ -173,7 +197,15 @@ describe("SdkInteractionCoordinator", () => {
 		// Feedback typed into the approval row denies the edit; the model-facing reason must
 		// state the file is unchanged, or it will treat the feedback as iteration on an
 		// applied edit and target old_text at content that never landed on disk.
-		expect(coordinator.resolvePendingToolApproval("make them bigger", "noButtonClicked")).toBe(true)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				"make them bigger",
+				"noButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		const result = await approvalPromise
 		expect(result.approved).toBe(false)
 		expect(result.reason).toContain("The file was NOT modified")
@@ -191,7 +223,15 @@ describe("SdkInteractionCoordinator", () => {
 		})
 		// Prior messages: ask #1 + the user_feedback say from the first denial.
 		await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages().length).toBeGreaterThanOrEqual(3))
-		expect(coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"noButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		await expect(secondApproval).resolves.toEqual({ approved: false, reason: EDIT_TOOL_APPROVAL_DENIAL_REASON })
 	})
 
@@ -226,7 +266,15 @@ describe("SdkInteractionCoordinator", () => {
 			expect.any(String),
 		)
 
-		expect(coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(true)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"yesButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		await expect(approvalPromise).resolves.toEqual({ approved: true })
 	})
 
@@ -251,7 +299,15 @@ describe("SdkInteractionCoordinator", () => {
 		})
 		await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages()).toHaveLength(1))
 
-		expect(coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"noButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		await expect(approvalPromise).resolves.toEqual({
 			approved: false,
 			reason: DEFAULT_TOOL_APPROVAL_DENIAL_REASON,
@@ -804,7 +860,15 @@ describe("SdkInteractionCoordinator", () => {
 
 		await expect(approvalPromise).resolves.toEqual({ approved: false, reason: "Task cancelled" })
 		expect(recordDeniedToolApproval).toHaveBeenCalledWith("tool-call", "read_files", "Task cancelled")
-		expect(coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(false)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"yesButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(false)
 	})
 
 	it("resolves an approval answered while its state post is still in flight", async () => {
@@ -818,7 +882,15 @@ describe("SdkInteractionCoordinator", () => {
 		const approvalPromise = coordinator.handleRequestToolApproval(approvalRequest("tool-call"))
 		await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages()).toHaveLength(1))
 
-		expect(coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(true)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"yesButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		await expect(approvalPromise).resolves.toEqual({ approved: true })
 	})
 
@@ -867,7 +939,15 @@ describe("SdkInteractionCoordinator", () => {
 
 		const firstApproval = coordinator.handleRequestToolApproval(approvalRequest("first-call"))
 		await vi.waitFor(() => expect(postStateToWebview).toHaveBeenCalledTimes(1))
-		expect(coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(true)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"yesButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		await expect(firstApproval).resolves.toEqual({ approved: true })
 
 		const secondApproval = coordinator.handleRequestToolApproval(approvalRequest("second-call"))
@@ -876,7 +956,15 @@ describe("SdkInteractionCoordinator", () => {
 		await new Promise((resolve) => setTimeout(resolve, 0))
 
 		expect(recordDeniedToolApproval).not.toHaveBeenCalled()
-		expect(coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(true)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"yesButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		await expect(secondApproval).resolves.toEqual({ approved: true })
 	})
 
@@ -916,7 +1004,15 @@ describe("SdkInteractionCoordinator", () => {
 		await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages()).toHaveLength(1))
 		expect(onToolApprovalAsk).toHaveBeenCalledWith(expect.objectContaining({ toolCallId: "tool-call", toolName: "editor" }))
 
-		expect(coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(true)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"yesButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		await expect(approvalPromise).resolves.toEqual({ approved: true })
 	})
 
@@ -975,7 +1071,15 @@ describe("SdkInteractionCoordinator", () => {
 		})
 
 		await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages()).toHaveLength(1))
-		expect(coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(true)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"yesButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		await expect(approvalPromise).resolves.toEqual({ approved: true })
 	})
 
@@ -1059,7 +1163,15 @@ describe("SdkInteractionCoordinator", () => {
 				policy: {},
 			})
 			await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages()).toHaveLength(1))
-			expect(coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(true)
+			expect(
+				coordinator.resolvePendingToolApproval(
+					undefined,
+					"yesButtonClicked",
+					undefined,
+					undefined,
+					coordinator.capturePendingApprovalRequestId(),
+				),
+			).toBe(true)
 			await expect(promise).resolves.toMatchObject({ approved: true, executionPlan })
 		})
 
@@ -1087,7 +1199,15 @@ describe("SdkInteractionCoordinator", () => {
 				policy: {},
 			})
 			await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages()).toHaveLength(1))
-			expect(coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+			expect(
+				coordinator.resolvePendingToolApproval(
+					undefined,
+					"noButtonClicked",
+					undefined,
+					undefined,
+					coordinator.capturePendingApprovalRequestId(),
+				),
+			).toBe(true)
 			// ACT-CLINEMM-FORK-UPSTREAM-MERGE01: the denial reason is now
 			// the SHARED `USER_REJECTED_TOOL_REASON` (upstream's shared
 			// constant), replacing the fork's local
@@ -1184,7 +1304,15 @@ describe("SdkInteractionCoordinator", () => {
 				policy: {},
 			})
 			await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages()).toHaveLength(1))
-			expect(coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+			expect(
+				coordinator.resolvePendingToolApproval(
+					undefined,
+					"noButtonClicked",
+					undefined,
+					undefined,
+					coordinator.capturePendingApprovalRequestId(),
+				),
+			).toBe(true)
 			await expect(promise).resolves.toMatchObject({ approved: false })
 		})
 
@@ -1247,7 +1375,15 @@ describe("SdkInteractionCoordinator", () => {
 				policy: {},
 			})
 			await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages()).toHaveLength(1))
-			expect(coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+			expect(
+				coordinator.resolvePendingToolApproval(
+					undefined,
+					"noButtonClicked",
+					undefined,
+					undefined,
+					coordinator.capturePendingApprovalRequestId(),
+				),
+			).toBe(true)
 			await expect(second).resolves.toMatchObject({ approved: false })
 			expect(reformEval).toHaveBeenCalledTimes(2)
 		})
@@ -1285,7 +1421,15 @@ describe("SdkInteractionCoordinator", () => {
 				policy: {},
 			})
 			await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages()).toHaveLength(1))
-			expect(coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+			expect(
+				coordinator.resolvePendingToolApproval(
+					undefined,
+					"noButtonClicked",
+					undefined,
+					undefined,
+					coordinator.capturePendingApprovalRequestId(),
+				),
+			).toBe(true)
 			await expect(b).resolves.toMatchObject({ approved: false })
 
 			const c = coordinator.handleRequestToolApproval({
@@ -1433,7 +1577,15 @@ describe("SdkInteractionCoordinator", () => {
 				policy: {},
 			})
 			await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages()).toHaveLength(1))
-			expect(coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+			expect(
+				coordinator.resolvePendingToolApproval(
+					undefined,
+					"noButtonClicked",
+					undefined,
+					undefined,
+					coordinator.capturePendingApprovalRequestId(),
+				),
+			).toBe(true)
 			await expect(promise).resolves.toMatchObject({ approved: false })
 		})
 
@@ -1459,7 +1611,15 @@ describe("SdkInteractionCoordinator", () => {
 				policy: {},
 			})
 			await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages()).toHaveLength(1))
-			expect(coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+			expect(
+				coordinator.resolvePendingToolApproval(
+					undefined,
+					"noButtonClicked",
+					undefined,
+					undefined,
+					coordinator.capturePendingApprovalRequestId(),
+				),
+			).toBe(true)
 			await expect(promise).resolves.toMatchObject({ approved: false })
 		})
 
@@ -1485,7 +1645,15 @@ describe("SdkInteractionCoordinator", () => {
 				policy: {},
 			})
 			await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages()).toHaveLength(1))
-			expect(coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+			expect(
+				coordinator.resolvePendingToolApproval(
+					undefined,
+					"noButtonClicked",
+					undefined,
+					undefined,
+					coordinator.capturePendingApprovalRequestId(),
+				),
+			).toBe(true)
 			await expect(promise).resolves.toMatchObject({ approved: false })
 		})
 
@@ -1511,7 +1679,15 @@ describe("SdkInteractionCoordinator", () => {
 				policy: {},
 			})
 			await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages()).toHaveLength(1))
-			expect(coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+			expect(
+				coordinator.resolvePendingToolApproval(
+					undefined,
+					"noButtonClicked",
+					undefined,
+					undefined,
+					coordinator.capturePendingApprovalRequestId(),
+				),
+			).toBe(true)
 			await expect(promise).resolves.toMatchObject({ approved: false })
 		})
 	})
@@ -1565,7 +1741,15 @@ describe("SdkInteractionCoordinator", () => {
 				policy: { autoApprove: false },
 			})
 			await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages()).toHaveLength(1))
-			expect(coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(true)
+			expect(
+				coordinator.resolvePendingToolApproval(
+					undefined,
+					"yesButtonClicked",
+					undefined,
+					undefined,
+					coordinator.capturePendingApprovalRequestId(),
+				),
+			).toBe(true)
 			await expect(promise).resolves.toEqual({ approved: true })
 		})
 
@@ -1671,7 +1855,15 @@ describe("SdkInteractionCoordinator", () => {
 				policy: { autoApprove: false },
 			})
 			await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages()).toHaveLength(1))
-			expect(coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(true)
+			expect(
+				coordinator.resolvePendingToolApproval(
+					undefined,
+					"yesButtonClicked",
+					undefined,
+					undefined,
+					coordinator.capturePendingApprovalRequestId(),
+				),
+			).toBe(true)
 			await expect(promise).resolves.toEqual({ approved: true })
 		})
 	})

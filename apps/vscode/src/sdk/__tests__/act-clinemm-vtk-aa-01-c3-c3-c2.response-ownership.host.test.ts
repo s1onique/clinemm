@@ -30,8 +30,14 @@
  *
  * EVIDENCE CLASS: REAL_PRODUCTION_SEAM. NOT LIVE. Dispatch admission only.
  */
+
+import { reportBug } from "@core/controller/slash/reportBug"
 import type { ExtensionState } from "@shared/ExtensionMessage"
+import { StringRequest } from "@shared/proto/cline/common"
+import { AskResponseRequest } from "@shared/proto/cline/task"
 import { describe, expect, it, vi } from "vitest"
+import { createClineAPI } from "@/exports"
+import { approvalRequestIdentityMatches, mintApprovalRequestId } from "../approval-request-identity"
 import {
 	buildHostSeam,
 	finishStep,
@@ -81,42 +87,45 @@ vi.mock("../../services/banner/BannerService", () => ({
 	},
 }))
 
-
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
 
-function askCards(state: ExtensionState): Array<{ ts?: number; ask?: string; text?: string }> {
+function askCards(state: ExtensionState): Array<{ ts?: number; ask?: string; text?: string; approvalRequestId?: string }> {
 	return (state.clineMessages ?? []).filter((m) => m.type === "ask")
 }
 
 /**
  * Open a fresh manual pending for `toolCallId` on the real runtime and return
- * the live occurrence's authoritative identity (messageTs of its ask card) and
- * the pending run promise. No sleeps: waits on the real state publication.
+ * the live occurrence's authoritative identity (messageTs + host-issued
+ * approvalRequestId of its ask card) and the pending run promise. No sleeps:
+ * waits on the real state publication.
  */
 async function openPending(
 	seam: HostSeam,
 	toolCallId: string,
 	command: string,
-): Promise<{ run: Promise<{ status: string }>; messageTs: number; command: string }> {
+): Promise<{ run: Promise<{ status: string }>; messageTs: number; command: string; approvalRequestId: string }> {
 	seam.setNextPostLabel(`${toolCallId}_pending`)
 	const before = seam.frames.length
-	const runtime = seam.buildRuntime([
-		toolCallStep(toolCallId, { command, requires_approval: false }),
-		finishStep,
-	])
+	const runtime = seam.buildRuntime([toolCallStep(toolCallId, { command, requires_approval: false }), finishStep])
 	const run = runtime.run(`pending ${toolCallId}`)
 	await seam.waitForFrames(before + 1)
 	const frame = seam.frames[seam.frames.length - 1]!
 	expect(frame.label).toBe(`${toolCallId}_pending`)
 	const state = JSON.parse(frame.stateJson) as ExtensionState
-	const ask = askCards(state).find((m) => m.ask === "command" && m.text === command)
-	expect(ask).toBeDefined()
+	const matchingAsks = askCards(state).filter((m) => m.ask === "command" && m.text === command)
+	expect(matchingAsks.length).toBeGreaterThan(0)
+	// the live pending is the LATEST matching ask row (distinct occurrences may
+	// legitimately share the same command text)
+	const ask = matchingAsks[matchingAsks.length - 1]
 	const messageTs = ask!.ts as number
 	expect(typeof messageTs).toBe("number")
+	const approvalRequestId = ask!.approvalRequestId
+	expect(typeof approvalRequestId).toBe("string")
+	expect(approvalRequestId!.length).toBeGreaterThan(0)
 	expect(state.turnState?.phase).toBe("awaiting_approval")
-	return { run, messageTs, command }
+	return { run, messageTs, command, approvalRequestId: approvalRequestId! }
 }
 
 const admissionsFor = (seam: HostSeam, toolCallId: string): number =>
@@ -288,5 +297,260 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C2 W1 — P16 approval response ownership"
 			seam.cleanup()
 		}
 	})
-})
 
+	it("ID-MISSING / malformed: legacy identity-less and malformed YES/NO cannot settle a pending command; matching response still works", async () => {
+		const seam = await buildHostSeam("task-aa01-c3c3c2c1-id-missing")
+		try {
+			const toolCallId = "tc_aa01c3c3c2c1_IDMISS"
+			const command = `head -20 ${seam.pkgPath}`
+			const A = await openPending(seam, toolCallId, command)
+
+			// legacy identity-less wire shape
+			await seam.deliverIngressRequest(AskResponseRequest.create({ responseType: "yesButtonClicked" }))
+			await seam.deliverIngressRequest(AskResponseRequest.create({ responseType: "noButtonClicked" }))
+			// explicit-empty and malformed identity
+			await seam.deliverIngressRequest(
+				AskResponseRequest.create({ responseType: "yesButtonClicked", approvalRequestId: "" }),
+			)
+			await seam.deliverIngressRequest(
+				AskResponseRequest.create({ responseType: "noButtonClicked", approvalRequestId: "not-an-identity" }),
+			)
+
+			expect(seam.pendingApprovalOwner()).toMatchObject({ toolCallId, messageTs: A.messageTs })
+			expect(seam.executorInvocations).toHaveLength(0)
+
+			// the correctly bound response still settles and dispatches once
+			await seam.deliverIngressRequest(
+				AskResponseRequest.create({
+					responseType: "yesButtonClicked",
+					approvalRequestId: A.approvalRequestId,
+				}),
+			)
+			const resultA = await A.run
+			expect(resultA.status).toBe("completed")
+			expect(admissionsFor(seam, toolCallId)).toBe(1)
+			expect(seam.pendingApprovalOwner()).toBeUndefined()
+		} finally {
+			seam.cleanup()
+		}
+	})
+
+	it("ID-FOREIGN / lifecycle: bound response from another owner, task, or epoch incarnation is inert on the active pending", async () => {
+		const seam = await buildHostSeam("task-aa01-c3c3c2c1-id-foreign")
+		try {
+			const toolCallId = "tc_aa01c3c3c2c1_IDFOREIGN"
+			const command = `head -20 ${seam.pkgPath}`
+			const A = await openPending(seam, toolCallId, command)
+
+			const foreignIds = [
+				mintApprovalRequestId({ sessionId: "other-task", epoch: 0, messageTs: A.messageTs, toolCallId }),
+				mintApprovalRequestId({
+					sessionId: "task-aa01-c3c3c2c1-id-foreign",
+					epoch: seam.minter.epoch + 1,
+					messageTs: A.messageTs,
+					toolCallId,
+				}),
+				mintApprovalRequestId({
+					sessionId: "task-aa01-c3c3c2c1-id-foreign",
+					epoch: seam.minter.epoch,
+					messageTs: A.messageTs + 1,
+					toolCallId,
+				}),
+				mintApprovalRequestId({
+					sessionId: "task-aa01-c3c3c2c1-id-foreign",
+					epoch: seam.minter.epoch,
+					messageTs: A.messageTs,
+					toolCallId: "tc_foreign_owner",
+				}),
+			]
+			for (const foreign of foreignIds) {
+				expect(foreign).not.toBe(A.approvalRequestId)
+				await seam.deliverIngressRequest(
+					AskResponseRequest.create({ responseType: "yesButtonClicked", approvalRequestId: foreign }),
+				)
+			}
+
+			expect(seam.pendingApprovalOwner()).toMatchObject({ toolCallId, messageTs: A.messageTs })
+			expect(seam.executorInvocations).toHaveLength(0)
+
+			// matching response still settles (rejected) with zero admission
+			await seam.deliverIngress("noButtonClicked")
+			const resultA = await A.run
+			expect(resultA.status).toBe("completed")
+			expect(admissionsFor(seam, toolCallId)).toBe(0)
+		} finally {
+			seam.cleanup()
+		}
+	})
+
+	it("ID-EMIT: emitted request captures A at emission, survives serialization, and is inert when delivered while B is pending", async () => {
+		const seam = await buildHostSeam("task-aa01-c3c3c2c1-id-emit")
+		try {
+			const toolCallIdA = "tc_aa01c3c3c2c1_IDEMIT_A"
+			const toolCallIdB = "tc_aa01c3c3c2c1_IDEMIT_B"
+			const commandA = `head -20 ${seam.pkgPath}`
+			const commandB = `cat ${seam.pkgPath}`
+
+			const A = await openPending(seam, toolCallIdA, commandA)
+			const canonicalA = seam.buildCanonicalResponse("yesButtonClicked")
+			expect(canonicalA.approvalRequestId).toBe(A.approvalRequestId)
+			// exact serialized wire bytes captured at the original action
+			const serializedA = AskResponseRequest.encode(canonicalA).finish()
+
+			await seam.deliverIngressRequest(AskResponseRequest.decode(serializedA))
+			const resultA = await A.run
+			expect(resultA.status).toBe("completed")
+			expect(admissionsFor(seam, toolCallIdA)).toBe(1)
+
+			const B = await openPending(seam, toolCallIdB, commandB)
+			expect(B.messageTs).not.toBe(A.messageTs)
+			expect(B.approvalRequestId).not.toBe(A.approvalRequestId)
+
+			// deliver the EXACT serialized bytes captured for A while B is pending
+			await seam.deliverIngressRequest(AskResponseRequest.decode(serializedA))
+			expect(seam.pendingApprovalOwner()).toMatchObject({ toolCallId: toolCallIdB, messageTs: B.messageTs })
+			expect(admissionsFor(seam, toolCallIdB)).toBe(0)
+
+			// fresh B response (captured while B is actionable) dispatches exactly once
+			await seam.deliverIngressRequest(seam.buildCanonicalResponse("yesButtonClicked"))
+			const resultB = await B.run
+			expect(resultB.status).toBe("completed")
+			expect(admissionsFor(seam, toolCallIdB)).toBe(1)
+		} finally {
+			seam.cleanup()
+		}
+	})
+
+	it("ID-API: pressPrimaryButton/pressSecondaryButton bind the live pending at invocation entry; reportBug cannot approve an unrelated pending command", async () => {
+		const seam = await buildHostSeam("task-aa01-c3c3c2c1-id-api")
+		try {
+			const controllerStub = {
+				task: seam.task,
+				capturePendingApprovalRequestId: () => seam.coordinator.capturePendingApprovalRequestId(),
+			}
+			const api = createClineAPI(controllerStub as never)
+
+			// pressPrimaryButton: trusted synchronous invocation captures the live pending A
+			const toolCallIdA = "tc_aa01c3c3c2c1_IDAPI_A"
+			const A = await openPending(seam, toolCallIdA, `head -20 ${seam.pkgPath}`)
+			await api.pressPrimaryButton()
+			const resultA = await A.run
+			expect(resultA.status).toBe("completed")
+			expect(admissionsFor(seam, toolCallIdA)).toBe(1)
+
+			// pressSecondaryButton: rejects the live pending B without dispatch
+			const toolCallIdB = "tc_aa01c3c3c2c1_IDAPI_B"
+			const B = await openPending(seam, toolCallIdB, `cat ${seam.pkgPath}`)
+			await api.pressSecondaryButton()
+			const resultB = await B.run
+			expect(resultB.status).toBe("completed")
+			expect(admissionsFor(seam, toolCallIdB)).toBe(0)
+
+			// reportBug is the unrelated `report_bug` non-command route: it must NOT
+			// approve the pending command C (no blind current-slot approval)
+			const toolCallIdC = "tc_aa01c3c3c2c1_IDAPI_C"
+			const C = await openPending(seam, toolCallIdC, `cat ${seam.pkgPath}`)
+			expect(C.messageTs).not.toBe(B.messageTs)
+			await reportBug(controllerStub as never, StringRequest.create({ value: "" }))
+			expect(seam.pendingApprovalOwner()).toMatchObject({ toolCallId: toolCallIdC, messageTs: C.messageTs })
+			expect(admissionsFor(seam, toolCallIdC)).toBe(0)
+
+			// a properly bound response still settles C (rejected, zero admission)
+			await seam.deliverIngressRequest(
+				AskResponseRequest.create({
+					responseType: "noButtonClicked",
+					approvalRequestId: C.approvalRequestId,
+				}),
+			)
+			const resultC = await C.run
+			expect(resultC.status).toBe("completed")
+			expect(admissionsFor(seam, toolCallIdC)).toBe(0)
+		} finally {
+			seam.cleanup()
+		}
+	})
+
+	it("ID-WIRE: old-shape parse, missing field, new-shape round trip, presence/malformed, generated tag consistency", () => {
+		// old-shape: no approvalRequestId field at all
+		const legacy = AskResponseRequest.create({ responseType: "yesButtonClicked", text: "legacy" })
+		const legacyBytes = AskResponseRequest.encode(legacy).finish()
+		const decodedLegacy = AskResponseRequest.decode(legacyBytes)
+		expect(decodedLegacy.responseType).toBe("yesButtonClicked")
+		expect(decodedLegacy.text).toBe("legacy")
+		expect(decodedLegacy.approvalRequestId).toBeUndefined()
+
+		// new-shape round trip
+		const identity = mintApprovalRequestId({ sessionId: "s", epoch: 0, messageTs: 42, toolCallId: "tc" })
+		const bound = AskResponseRequest.create({ responseType: "noButtonClicked", approvalRequestId: identity })
+		const boundBytes = AskResponseRequest.encode(bound).finish()
+		const decodedBound = AskResponseRequest.decode(boundBytes)
+		expect(decodedBound.approvalRequestId).toBe(identity)
+
+		// generated tag consistency: field 6, wire type 2 -> tag 50 (0x32)
+		const onlyIdentity = AskResponseRequest.encode(AskResponseRequest.create({ approvalRequestId: "x" })).finish()
+		expect(onlyIdentity[0]).toBe(50)
+
+		// explicit presence of an empty value decodes as present-but-empty, never authorized
+		const emptyPresence = AskResponseRequest.decode(
+			AskResponseRequest.encode(AskResponseRequest.create({ approvalRequestId: "" })).finish(),
+		)
+		expect(emptyPresence.approvalRequestId).toBe("")
+		expect(approvalRequestIdentityMatches(identity, emptyPresence.approvalRequestId)).toBe(false)
+		expect(approvalRequestIdentityMatches(identity, undefined)).toBe(false)
+		expect(approvalRequestIdentityMatches(identity, "   ")).toBe(false)
+		expect(approvalRequestIdentityMatches(identity, "malformed")).toBe(false)
+		expect(approvalRequestIdentityMatches(identity, identity)).toBe(true)
+		expect(approvalRequestIdentityMatches(undefined, undefined)).toBe(false)
+		expect(approvalRequestIdentityMatches("", "")).toBe(false)
+
+		// JSON shape round trip (camelCase and snake_case)
+		const json = AskResponseRequest.toJSON(bound) as { approvalRequestId?: string }
+		expect(json.approvalRequestId).toBe(identity)
+		expect(AskResponseRequest.fromJSON(json).approvalRequestId).toBe(identity)
+		expect(AskResponseRequest.fromJSON({ approval_request_id: identity }).approvalRequestId).toBe(identity)
+	})
+
+	it("ID-CARDINALITY: matching response consumes once; duplicates cannot add dispatch; distinct same-text occurrence stays dispatchable", async () => {
+		const seam = await buildHostSeam("task-aa01-c3c3c2c1-id-cardinality")
+		try {
+			const cmdSame = `cat ${seam.pkgPath}`
+			const toolCallIdA = "tc_aa01c3c3c2c1_IDCARD_A"
+			const A = await openPending(seam, toolCallIdA, cmdSame)
+			const emittedA = seam.buildCanonicalResponse("yesButtonClicked")
+			expect(emittedA.approvalRequestId).toBe(A.approvalRequestId)
+			await seam.deliverIngressRequest(emittedA)
+			const resultA = await A.run
+			expect(resultA.status).toBe("completed")
+			expect(admissionsFor(seam, toolCallIdA)).toBe(1)
+
+			// duplicate matching response after settlement: no pending -> no extra dispatch
+			await seam.deliverIngressRequest(emittedA)
+			expect(seam.executorInvocations).toHaveLength(1)
+
+			// distinct legitimate SAME-TEXT occurrence B stays dispatchable with its own identity
+			const toolCallIdB = "tc_aa01c3c3c2c1_IDCARD_B"
+			const B = await openPending(seam, toolCallIdB, cmdSame)
+			expect(B.messageTs).not.toBe(A.messageTs)
+			expect(B.approvalRequestId).not.toBe(A.approvalRequestId)
+
+			// stale duplicate of A while B pending is inert
+			await seam.deliverIngressRequest(emittedA)
+			expect(seam.pendingApprovalOwner()).toMatchObject({ toolCallId: toolCallIdB, messageTs: B.messageTs })
+			expect(admissionsFor(seam, toolCallIdB)).toBe(0)
+
+			const emittedB = seam.buildCanonicalResponse("yesButtonClicked")
+			expect(emittedB.approvalRequestId).toBe(B.approvalRequestId)
+			await seam.deliverIngressRequest(emittedB)
+			const resultB = await B.run
+			expect(resultB.status).toBe("completed")
+			expect(admissionsFor(seam, toolCallIdB)).toBe(1)
+
+			// duplicate B response after settlement
+			await seam.deliverIngressRequest(emittedB)
+			expect(seam.executorInvocations).toHaveLength(2)
+			expect(admissionsFor(seam, toolCallIdA)).toBe(1)
+		} finally {
+			seam.cleanup()
+		}
+	})
+})

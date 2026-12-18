@@ -194,7 +194,15 @@ describe("ACT-CLINEMM-EDITOR-REALPATH-TEST-CONTRACT-CORRECTION01 — host covera
 		expect(readFileSync(outsideVictim, "utf8")).toBe("outside-original\n")
 
 		// The user explicitly APPROVES the outside edit.
-		expect(coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(true)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"yesButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		await expect(promise).resolves.toMatchObject({ approved: true })
 	})
 
@@ -224,7 +232,15 @@ describe("ACT-CLINEMM-EDITOR-REALPATH-TEST-CONTRACT-CORRECTION01 — host covera
 		await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages()).toHaveLength(1), {
 			timeout: 1000,
 		})
-		expect(coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(true)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"yesButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		await expect(promise).resolves.toMatchObject({ approved: true })
 
 		// APPROVAL != REFUSAL: with the approval granted, the REAL executor

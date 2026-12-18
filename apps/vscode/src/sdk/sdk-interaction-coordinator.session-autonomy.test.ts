@@ -115,7 +115,15 @@ describe("ACT-CLINEMM-SESSION-AUTONOMY01-CORRECTION01: SdkInteractionCoordinator
 				policy: { autoApprove: false },
 			})
 			await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages()).toHaveLength(1))
-			expect(coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(true)
+			expect(
+				coordinator.resolvePendingToolApproval(
+					undefined,
+					"yesButtonClicked",
+					undefined,
+					undefined,
+					coordinator.capturePendingApprovalRequestId(),
+				),
+			).toBe(true)
 			await expect(promise).resolves.toEqual({ approved: true })
 		})
 	})
@@ -593,7 +601,15 @@ describe("ACT-CLINEMM-SESSION-AUTONOMY01-CORRECTION03: real coordinator proof (F
 		})
 
 		await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages()).toHaveLength(1))
-		expect(coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(true)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"yesButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		await expect(promise).resolves.toEqual({ approved: true })
 	})
 
@@ -648,7 +664,15 @@ describe("ACT-CLINEMM-SESSION-AUTONOMY01-CORRECTION03: real coordinator proof (F
 			policy: { autoApprove: false },
 		})
 		await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages()).toHaveLength(1))
-		expect(coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(true)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"yesButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		await expect(promise).resolves.toEqual({ approved: true })
 	})
 })

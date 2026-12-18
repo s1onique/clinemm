@@ -50,6 +50,7 @@ describe("SdkFollowupCoordinator", () => {
 			"yesButtonClicked",
 			undefined,
 			undefined,
+			undefined,
 		)
 		expect(options.sessions.fireAndForgetSend).not.toHaveBeenCalled()
 	})
@@ -157,6 +158,7 @@ describe("SdkFollowupCoordinator", () => {
 		expect(options.interactions.resolvePendingToolApproval).toHaveBeenCalledWith(
 			"do the next thing after this",
 			"messageResponse",
+			undefined,
 			undefined,
 			undefined,
 		)
@@ -279,6 +281,7 @@ describe("SdkFollowupCoordinator", () => {
 		expect(options.interactions.resolvePendingToolApproval).toHaveBeenCalledWith(
 			"just give me an answer",
 			"messageResponse",
+			undefined,
 			undefined,
 			undefined,
 		)

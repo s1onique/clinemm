@@ -163,7 +163,7 @@ export interface SdkCloudSessionCoordinatorOptions {
 	getMinter: () => MessageIdMinter
 	getTask: () => TaskProxy | undefined
 	setTask: (task: TaskProxy | undefined) => void
-	onAskResponse: (text?: string, images?: string[], files?: string[]) => Promise<void>
+	onAskResponse: (text?: string, images?: string[], files?: string[], approvalRequestId?: string) => Promise<void>
 	onCancelTask: () => Promise<void>
 	/**
 	 * Ends the current task view (local or cloud) before a cloud task is
@@ -1603,7 +1603,7 @@ export class SdkCloudSessionCoordinator {
 	private installTask(taskId: string): TaskProxy {
 		const task = createTaskProxy(
 			taskId,
-			(text, images, files) => this.options.onAskResponse(text, images, files),
+			(text, images, files, approvalRequestId) => this.options.onAskResponse(text, images, files, approvalRequestId),
 			() => this.options.onCancelTask(),
 		)
 		this.options.setTask(task)

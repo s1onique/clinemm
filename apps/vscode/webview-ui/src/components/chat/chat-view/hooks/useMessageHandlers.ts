@@ -390,12 +390,17 @@ export function useMessageHandlers(messages: ClineMessage[], chatState: ChatStat
 					}
 					messageSent = true
 				} else if (turnState?.phase === "awaiting_approval") {
+					// ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C1: this rejection-with-feedback
+					// answers the ACTIONABLE approval row; capture its occurrence
+					// identity at emission.
+					const approvalRequestId = lastMessage?.approvalRequestId
 					await sendAskResponseWithPendingState(
 						AskResponseRequest.create({
 							responseType: "noButtonClicked",
 							text: messageToSend,
 							images,
 							files,
+							...(approvalRequestId ? { approvalRequestId } : {}),
 						}),
 					)
 					messageSent = true
@@ -640,10 +645,16 @@ export function useMessageHandlers(messages: ClineMessage[], chatState: ChatStat
 					const hasContent = trimmedText.length > 0 || draft.images.length > 0 || draft.files.length > 0
 					const text = hasContent ? formatDraftText(trimmedText, draft.activeQuote) : undefined
 					const responseType = invocation.type === "reject" ? "noButtonClicked" : "yesButtonClicked"
+					// ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C1: capture the actionable
+					// approval occurrence identity AT EMISSION (the ask row the
+					// user's decision belongs to), BEFORE any await. Never derived
+					// from the then-current slot after awaiting.
+					const approvalRequestId = lastMessage?.approvalRequestId
 					await TaskServiceClient.askResponse(
-						AskResponseRequest.create(
-							hasContent ? { responseType, text, images: draft.images, files: draft.files } : { responseType },
-						),
+						AskResponseRequest.create({
+							...(hasContent ? { responseType, text, images: draft.images, files: draft.files } : { responseType }),
+							...(approvalRequestId ? { approvalRequestId } : {}),
+						}),
 					)
 					chatState.consumeDraftSnapshot(draft)
 					break

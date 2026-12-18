@@ -102,7 +102,15 @@ describe("ACT-CLINEMM-APPROVAL-REJECTION-CORRELATION-FAIL-CLOSED-RECON01", () =>
 		expect(messagesAfterA[0].ask).toBe("command")
 
 		// User REJECTS request A.
-		expect(coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"noButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		await expect(promiseA).resolves.toMatchObject({ approved: false })
 
 		// Request B - model retries with NEW toolCallId and iteration,
@@ -123,7 +131,15 @@ describe("ACT-CLINEMM-APPROVAL-REJECTION-CORRELATION-FAIL-CLOSED-RECON01", () =>
 		expect(messagesAfterB[1].ts).not.toBe(messagesAfterB[0].ts)
 
 		// Cleanup.
-		expect(coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(true)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"yesButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		await expect(promiseB).resolves.toMatchObject({ approved: true })
 	})
 
@@ -137,7 +153,15 @@ describe("ACT-CLINEMM-APPROVAL-REJECTION-CORRELATION-FAIL-CLOSED-RECON01", () =>
 			runCommandRequest({ toolCallId: "tc-A", iteration: 1, command: "rm -rf /tmp/cache" }),
 		)
 		await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages().length).toBeGreaterThanOrEqual(1))
-		expect(coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"noButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		await expect(promiseA).resolves.toMatchObject({ approved: false })
 
 		// Different command, different toolCallId.
@@ -150,7 +174,15 @@ describe("ACT-CLINEMM-APPROVAL-REJECTION-CORRELATION-FAIL-CLOSED-RECON01", () =>
 		expect(messages[1].type).toBe("ask")
 
 		// Cleanup.
-		expect(coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(true)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"yesButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		await expect(promiseB).resolves.toMatchObject({ approved: true })
 	})
 
@@ -165,7 +197,15 @@ describe("ACT-CLINEMM-APPROVAL-REJECTION-CORRELATION-FAIL-CLOSED-RECON01", () =>
 			runCommandRequest({ toolCallId: "tc-A", iteration: 1, command: "rm -rf /tmp/cache" }),
 		)
 		await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages().length).toBeGreaterThanOrEqual(1))
-		expect(coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(true)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"yesButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		await expect(promiseA).resolves.toMatchObject({ approved: true })
 		expect(task.messageStateHandler.getClineMessages()).toHaveLength(1)
 
@@ -180,7 +220,15 @@ describe("ACT-CLINEMM-APPROVAL-REJECTION-CORRELATION-FAIL-CLOSED-RECON01", () =>
 		expect(messages[1].ask).toBe("command")
 
 		// Cleanup.
-		expect(coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(true)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"yesButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		await expect(promiseB).resolves.toMatchObject({ approved: true })
 	})
 
@@ -202,15 +250,39 @@ describe("ACT-CLINEMM-APPROVAL-REJECTION-CORRELATION-FAIL-CLOSED-RECON01", () =>
 		await vi.waitFor(() => expect(task.messageStateHandler.getClineMessages().length).toBeGreaterThanOrEqual(1))
 
 		// First response: reject.
-		expect(coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"noButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		await expect(promiseA).resolves.toMatchObject({ approved: false })
 
 		// Second response: another reject arrives after the slot is gone.
 		// Per the contract, this MUST be a no-op (returns false). It
 		// MUST NOT spuriously resolve any future request, and it MUST
 		// NOT recordApprovedToolMessage on the second hit.
-		expect(coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(false)
-		expect(coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(false)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"noButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(false)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"yesButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(false)
 
 		// recordApprovedToolMessage must have been called zero times
 		// (rejection path never calls it).
@@ -263,7 +335,15 @@ describe("ACT-CLINEMM-APPROVAL-REJECTION-CORRELATION-FAIL-CLOSED-RECON01", () =>
 
 		// Slot is destroyed. A subsequent stale "yesButtonClicked" must
 		// be a no-op.
-		expect(coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(false)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"yesButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(false)
 
 		// Now request B with a different toolCallId - must present a
 		// fresh ASK (NOT skip).
@@ -276,7 +356,15 @@ describe("ACT-CLINEMM-APPROVAL-REJECTION-CORRELATION-FAIL-CLOSED-RECON01", () =>
 		expect(messages[1].type).toBe("ask")
 		expect(messages[1].ask).toBe("command")
 
-		expect(coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(true)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"yesButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		await expect(promiseB).resolves.toMatchObject({ approved: true })
 	})
 
@@ -298,7 +386,15 @@ describe("ACT-CLINEMM-APPROVAL-REJECTION-CORRELATION-FAIL-CLOSED-RECON01", () =>
 		await expect(promiseA).resolves.toMatchObject({ approved: false })
 
 		// Stale yes-button arrives - must return false (no slot to resolve).
-		expect(coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(false)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"yesButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(false)
 
 		// Later request B - proves stale yes did NOT carry forward as
 		// a hidden approval.
@@ -311,7 +407,15 @@ describe("ACT-CLINEMM-APPROVAL-REJECTION-CORRELATION-FAIL-CLOSED-RECON01", () =>
 		expect(messages[1].type).toBe("ask")
 
 		// Cleanup.
-		expect(coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(true)
+		expect(
+			coordinator.resolvePendingToolApproval(
+				undefined,
+				"yesButtonClicked",
+				undefined,
+				undefined,
+				coordinator.capturePendingApprovalRequestId(),
+			),
+		).toBe(true)
 		await expect(promiseB).resolves.toMatchObject({ approved: true })
 	})
 })
