@@ -597,7 +597,7 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 			onAskResponse,
 			resetMessageTranslator: () => undefined,
 			postStateToWebview,
-			rebuilds: { runTaskTransition: async (fn: () => Promise<void>) => fn() },
+			rebuilds: { runTaskTransition: async <T>(operation: () => Promise<T>): Promise<T> => operation() },
 			clearTaskSettings: async () => undefined,
 			setTurnPhase: (phase, anchorTs, writerId) =>
 				turnStateTracker.setWithWriter(phase, anchorTs, {
