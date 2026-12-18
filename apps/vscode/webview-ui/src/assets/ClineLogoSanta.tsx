@@ -16,9 +16,11 @@ const ClineLogoSanta = (props: SVGProps<SVGSVGElement> & { environment?: Environ
 					fill={fillColor}
 				/>
 			</g>
-			<path d="M26 40C26 20 40 7 59 7C76 7 86 15 96 29L84 34C78 25 72 22 65 22L67 42Z" fill="#C83840" />
-			<rect fill="white" height="13" rx="6.5" stroke="#D3D7DA" strokeWidth="1" width="52" x="22" y="32" />
-			<circle cx="92" cy="33" fill="white" r="8" stroke="#D3D7DA" strokeWidth="1" />
+			<g transform="translate(7 4)">
+				<path d="M26 40C26 20 40 7 59 7C76 7 86 15 96 29L84 34C78 25 72 22 65 22L67 42Z" fill="#C83840" />
+				<rect fill="white" height="13" rx="6.5" stroke="#D3D7DA" strokeWidth="1" width="52" x="22" y="32" />
+				<circle cx="92" cy="33" fill="white" r="8" stroke="#D3D7DA" strokeWidth="1" />
+			</g>
 		</svg>
 	)
 }
