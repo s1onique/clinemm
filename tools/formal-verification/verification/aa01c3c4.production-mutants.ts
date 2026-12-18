@@ -188,7 +188,8 @@ try {
 		const verdict = c.failed ? "KILLED" : "NOT_KILLED"
 		verdicts.push({ id: v.id, verdict })
 		detail.push(
-			`VARIANT ${v.id} FAMILIES=${v.families.join(",")} FILE=${v.file}`,
+			`VARIANT ${v.id} FAMILIES=${v.families.join(",")}`,
+			`VARIANT ${v.id} FILE=${v.file}`,
 			`VARIANT ${v.id} DEFECT=${v.defect}`,
 			`VARIANT ${v.id} MUTANT_SHA256=${sha256(mutated)}`,
 			`VARIANT ${v.id} SUITE=${v.suite}`,
