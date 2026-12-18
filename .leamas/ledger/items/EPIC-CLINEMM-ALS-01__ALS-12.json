@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-ALS-01",
+  "item_id": "ALS-12",
+  "title": "ALS-12 — Repository semantic retrieval evaluation",
+  "summary": "Deferred until ALS-05 demonstrates residual need.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 2,
+  "dependencies": [
+    {
+      "kind": "requires",
+      "ref": "EPIC-CLINEMM-ALS-01/ALS-05"
+    }
+  ]
+}

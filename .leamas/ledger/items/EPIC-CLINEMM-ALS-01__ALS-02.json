@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-ALS-01",
+  "item_id": "ALS-02",
+  "title": "ALS-02 — Retired authority predecessor elimination",
+  "summary": "Candidate-gated. Reconcile with EPIC-CLINEMM-ARCHITECTURE/ELMIZATION02 (blocked on E9).",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 1
+}

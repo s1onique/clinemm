@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-ALS-01",
+  "item_id": "ALS-08",
+  "title": "ALS-08 — Headless runtime authority qualification",
+  "summary": "Planned; reuse existing CLI and terminal witnesses.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 1
+}

@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-ALS-01",
+  "item_id": "ALS-05",
+  "title": "ALS-05 — Live code-intelligence economics",
+  "summary": "Depends on ALS-04; reuse provider/economics evidence.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 2,
+  "dependencies": [
+    {
+      "kind": "requires",
+      "ref": "EPIC-CLINEMM-ALS-01/ALS-04"
+    }
+  ]
+}

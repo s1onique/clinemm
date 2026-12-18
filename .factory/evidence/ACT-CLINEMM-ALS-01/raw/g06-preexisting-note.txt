@@ -1,0 +1,1 @@
+--- pre-existing counter-dump01 defect note: registry.ts:220 uses a template literal; test regex expects 'prefix +' ---

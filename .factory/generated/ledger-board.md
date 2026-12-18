@@ -9,6 +9,24 @@
 
 # Factory Work Ledger
 
+## EPIC-CLINEMM-ALS-01 — EPIC-CLINEMM-ALS-01 — Architectural Leverage and Simplification
+
+- `EPIC-CLINEMM-ALS-01/ALS-01` [task] ALS-01 — Architectural leverage reconnaissance and retirement candidate qualification — open
+- `EPIC-CLINEMM-ALS-01/ALS-02` [task] ALS-02 — Retired authority predecessor elimination — open
+- `EPIC-CLINEMM-ALS-01/ALS-03` [task] ALS-03 — Diagnostic lifecycle consolidation and superseded diagnostic retirement — open
+- `EPIC-CLINEMM-ALS-01/ALS-04` [task] ALS-04 — Read-only semantic code intelligence MVP — open
+- `EPIC-CLINEMM-ALS-01/ALS-05` [task] ALS-05 — Live code-intelligence economics — open
+  - blocked: dependency EPIC-CLINEMM-ALS-01/ALS-04 is pending
+- `EPIC-CLINEMM-ALS-01/ALS-06` [task] ALS-06 — Shared authority-host simplification, preserving Elm — open
+- `EPIC-CLINEMM-ALS-01/ALS-07` [task] ALS-07 — Upstream integration boundary isolation — open
+- `EPIC-CLINEMM-ALS-01/ALS-08` [task] ALS-08 — Headless runtime authority qualification — open
+- `EPIC-CLINEMM-ALS-01/ALS-09` [task] ALS-09 — Linux containment and container worker — open
+  - blocked: dependency EPIC-CLINEMM-ALS-01/ALS-08 is pending
+- `EPIC-CLINEMM-ALS-01/ALS-10` [task] ALS-10 — Worktree-isolated model delegation — open
+- `EPIC-CLINEMM-ALS-01/ALS-11` [task] ALS-11 — ACP authority conservation — open
+- `EPIC-CLINEMM-ALS-01/ALS-12` [task] ALS-12 — Repository semantic retrieval evaluation — open
+  - blocked: dependency EPIC-CLINEMM-ALS-01/ALS-05 is pending
+
 ## EPIC-CLINEMM-APPROVAL-MCP-AUTHORITY — Approval / MCP authority
 
 - `EPIC-CLINEMM-APPROVAL-MCP-AUTHORITY/MCP-AUTOAPPROVE-OFF-AUTHORITY-RECON01` [task] ACT-CLINEMM-MCP-AUTOAPPROVE-OFF-AUTHORITY-RECON01 — MCP auto-approval-off authority recon — open
@@ -214,6 +232,15 @@
 
 # Ready Work
 
+- `EPIC-CLINEMM-ALS-01/ALS-01` [task] ALS-01 — Architectural leverage reconnaissance and retirement candidate qualification
+- `EPIC-CLINEMM-ALS-01/ALS-02` [task] ALS-02 — Retired authority predecessor elimination
+- `EPIC-CLINEMM-ALS-01/ALS-03` [task] ALS-03 — Diagnostic lifecycle consolidation and superseded diagnostic retirement
+- `EPIC-CLINEMM-ALS-01/ALS-04` [task] ALS-04 — Read-only semantic code intelligence MVP
+- `EPIC-CLINEMM-ALS-01/ALS-06` [task] ALS-06 — Shared authority-host simplification, preserving Elm
+- `EPIC-CLINEMM-ALS-01/ALS-07` [task] ALS-07 — Upstream integration boundary isolation
+- `EPIC-CLINEMM-ALS-01/ALS-08` [task] ALS-08 — Headless runtime authority qualification
+- `EPIC-CLINEMM-ALS-01/ALS-10` [task] ALS-10 — Worktree-isolated model delegation
+- `EPIC-CLINEMM-ALS-01/ALS-11` [task] ALS-11 — ACP authority conservation
 - `EPIC-CLINEMM-APPROVAL-MCP-AUTHORITY/MCP-AUTOAPPROVE-OFF-AUTHORITY-RECON01` [task] ACT-CLINEMM-MCP-AUTOAPPROVE-OFF-AUTHORITY-RECON01 — MCP auto-approval-off authority recon
 - `EPIC-CLINEMM-APPROVAL-PROTECTION/CLASSIC-PROTECTION-RECON01` [task] ACT-CLINEMM-CLASSIC-PROTECTION-RECON01 — classic (non-Seatbelt) approval protection recon
 - `EPIC-CLINEMM-DISTRIBUTION-CI/EXTENSION-PUBLISHING01` [task] EPIC-CLINEMM-EXTENSION-PUBLISHING01 — publish to VS Code Marketplace + Open VSX
@@ -272,6 +299,18 @@
 ## Blocked work items
 
 # Blockers
+
+## `EPIC-CLINEMM-ALS-01/ALS-05` ALS-05 — Live code-intelligence economics
+
+- dependency EPIC-CLINEMM-ALS-01/ALS-04 is pending
+
+## `EPIC-CLINEMM-ALS-01/ALS-09` ALS-09 — Linux containment and container worker
+
+- dependency EPIC-CLINEMM-ALS-01/ALS-08 is pending
+
+## `EPIC-CLINEMM-ALS-01/ALS-12` ALS-12 — Repository semantic retrieval evaluation
+
+- dependency EPIC-CLINEMM-ALS-01/ALS-05 is pending
 
 ## `EPIC-CLINEMM-APPROVAL-PROTECTION/EDITOR-TOOL-APPROVAL-FRICTION-RECON01` ACT-CLINEMM-EDITOR-TOOL-APPROVAL-FRICTION-RECON01 — editor/tool YOLO confirmation-UI recon
 

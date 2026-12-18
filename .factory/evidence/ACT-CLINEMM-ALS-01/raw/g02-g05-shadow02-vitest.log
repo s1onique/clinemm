@@ -1,0 +1,21 @@
+(node:23918) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:23941) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/completion-authority-elm-shadow02.test.ts > ELS02-02..ELS02-03 — DIRECT events cross the live shadow API and the canonical 5-event REAL projection reproduces > ELS02-02: task_started DIRECT crosses adapt → inbound → outbound state
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/completion-authority-elm-shadow02.test.ts (27 tests) 67ms
+
+ Test Files  1 passed (1)
+      Tests  27 passed (27)
+   Start at  10:32:58
+   Duration  3.51s (transform 2.32s, setup 2.75s, import 570ms, tests 67ms, environment 0ms)
+
+EXIT=0

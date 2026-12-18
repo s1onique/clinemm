@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-ALS-01",
+  "title": "EPIC-CLINEMM-ALS-01 — Architectural Leverage and Simplification",
+  "summary": "Bounded architectural retirement and simplification workstream. ALS-01 is reconnaissance + one qualified retirement candidate; all successor rows are candidate-gated or dependency-gated and require separate operator authorization.",
+  "priority": "P2",
+  "revision": 1
+}

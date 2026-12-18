@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-ALS-01",
+  "item_id": "ALS-03",
+  "title": "ALS-03 — Diagnostic lifecycle consolidation and superseded diagnostic retirement",
+  "summary": "Candidate-gated. First recommended successor ACT: retire the Elm completion-authority shadow observer pair (completion-authority-elm-shadow.ts + -runtime.ts), conserving ELS02-16-DEFAULT01.A-F assertions. Reconcile with TEL diagnostics lifecycle.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P2",
+  "evidence_quality": "none",
+  "revision": 1
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "epic_id": "EPIC-CLINEMM-ALS-01",
+  "item_id": "ALS-01",
+  "title": "ALS-01 — Architectural leverage reconnaissance and retirement candidate qualification",
+  "summary": "RECON + bounded executable baseline. Established D1: one qualified retirement candidate (Elm completion-authority shadow observer pair, SUPERSEDED_DIAGNOSTIC). Evidence .factory/evidence/ACT-CLINEMM-ALS-01/. No production removal authorized.",
+  "kind": "task",
+  "lifecycle": "open",
+  "acceptance": "pending",
+  "priority": "P1",
+  "evidence_quality": "none",
+  "revision": 1
+}
