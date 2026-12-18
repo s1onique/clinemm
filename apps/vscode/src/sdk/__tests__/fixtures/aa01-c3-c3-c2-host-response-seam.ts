@@ -872,8 +872,13 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 			commandJobManager: manager,
 			backgroundNotifyCoordinator: notifyCoordinator,
 			resolveActiveOwner: () => ({ sessionId: liveSessionId, taskId: task.taskId }),
-			onBackgroundStateChange: (running, jobId, terminalState, _evidence, ownerSessionId) =>
-				updateBackgroundCommandState(running, jobId, terminalState as never, undefined, ownerSessionId),
+			onBackgroundStateChange: (
+				running: boolean,
+				jobId: string | undefined,
+				terminalState?: "exited" | "cancelled" | "deadline_exceeded" | "spawn_failed" | "containment_failed",
+				_evidence?: { isLiveInManager?: boolean },
+				ownerSessionId?: string,
+			) => updateBackgroundCommandState(running, jobId, terminalState as never, undefined, ownerSessionId),
 			recordLaunchedBackgroundJob: (jobId: string) => launchedBackgroundJobs.push(jobId),
 		})
 		const rawRunTool = tools.find((t) => t.name === "run_commands") as unknown as AgentTool
@@ -896,7 +901,8 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 				model: new ScriptedModel(steps),
 				tools: commandStatusTool ? [runCommandsTool, commandStatusTool] : [runCommandsTool],
 				toolPolicies: { "*": { autoApprove: false } },
-				requestToolApproval: (request) => coordinator.handleRequestToolApproval(request),
+				requestToolApproval: (request: Parameters<typeof coordinator.handleRequestToolApproval>[0]) =>
+					coordinator.handleRequestToolApproval(request),
 			} as never)
 
 		backgroundComposition = {

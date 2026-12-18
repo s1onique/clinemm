@@ -146,7 +146,8 @@ describe.skipIf(!RUN_DIR || !RUN_ID)("C2 W1 host frame producer", () => {
 				(m) => m.type === "ask" && m.ask === "command" && m.text === `head -5 ${seam.pkgPath}`,
 			)
 			expect(askB?.approvalRequestId).toBeTruthy()
-			expect(askB?.approvalRequestId).not.toBe(ask?.approvalRequestId)
+			if (!askB) throw new Error("W3 producer: E4 B ask row missing")
+			expect(askB.approvalRequestId).not.toBe(ask?.approvalRequestId)
 
 			// Settle the pending B occurrence through its own bound decision (a
 			// matching NO), so the committed turn state is no longer
