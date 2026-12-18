@@ -135,6 +135,8 @@ type AuthorizationRecord = {
 	evidenceRoots: readonly string[] | undefined
 	temporaryExternalCanonicalRoots: readonly string[] | undefined
 	returnedToolInput: unknown
+	operands: ReadonlyArray<{ operand: string; resolvedRealPath: string | null; contained: boolean; reason: string }>
+	hasTempAuthorityEvidence: boolean
 }
 
 type DecisionRecord = {
@@ -159,7 +161,7 @@ function buildSeam(initial?: {
 	sandboxMode?: SandboxMode
 	/** Override the fixture workspace path source (infrastructure double). */
 	workspacePaths?: ReadonlyArray<string>
-	backingFileTemporaryRoots?: ReadonlyArray<{ path: string; expiresAt: number }>
+	backingFileTemporaryRoots?: ReadonlyArray<{ path: string; expiresAt: string }>
 }) {
 	const store = new SessionAutoApprovalStore()
 	const state = {
@@ -224,6 +226,13 @@ function buildSeam(initial?: {
 			evidenceRoots: auth.pathAuthorityEvidence?.roots,
 			temporaryExternalCanonicalRoots: auth.temporaryExternalCanonicalRoots,
 			returnedToolInput: resolved.toolInput,
+			operands: (auth.pathAuthorityEvidence?.operands ?? []).map((o) => ({
+				operand: o.operand,
+				resolvedRealPath: o.resolvedRealPath,
+				contained: o.contained,
+				reason: o.reason,
+			})),
+			hasTempAuthorityEvidence: auth.tempAuthorityEvidence !== undefined,
 		})
 		return resolved
 	}
@@ -738,5 +747,302 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C2 E01-A authentic authorization and dispatch
 		expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(0)
 		expect(seam.executor).toHaveBeenCalledTimes(1)
 		expect(seam.executorInvocations[0].toolCallId).toBe("tc_csafe_only_a")
+	})
+})
+
+// ---------------------------------------------------------------------------
+// W2 — remaining correspondence rows at the authentic seam
+// ---------------------------------------------------------------------------
+
+describe("ACT-CLINEMM-VTK-AA-01-C3-C2 W2 correspondence rows (authentic seam)", () => {
+	it("P04-B: ordinary run_commands catastrophic command under ALL => R5 hard-floor downgrade to ASK, pending, zero pre-response invocations; ordinary NO => zero", async () => {
+		const seam = buildSeam()
+		seam.store.setOverride(seam.state.sessionId, "all")
+		const toolCallId = "tc_p04b_catastrophic"
+		const runtime = buildRuntime(seam, [
+			toolCallStep(toolCallId, { command: "rm -rf /", requires_approval: false }),
+			finishStep,
+		])
+		const runPromise = runtime.run("catastrophic ordinary command under ALL")
+		await vi.waitFor(() => expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(1))
+		// the canonical R5 hard floor downgrades the ALL verdict; nothing launches
+		expect(seam.decisions).toHaveLength(1)
+		expect(seam.decisions[0]?.kind).toBe("ask")
+		expect(seam.decisions[0]?.source).toBe("risk_hard_floor")
+		expect(seam.decisions[0]?.approved).toBe(false)
+		expect(seam.executor).toHaveBeenCalledTimes(0)
+		expect(seam.coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+		expect((await runPromise).status).toBe("completed")
+		expect(seam.executor).toHaveBeenCalledTimes(0)
+		expect(seam.executorInvocations).toHaveLength(0)
+	})
+
+	it("P04-C: malformed run_commands input under ALL => fail-closed ASK (unknown_input), zero launch admission", async () => {
+		const seam = buildSeam()
+		seam.store.setOverride(seam.state.sessionId, "all")
+		const toolCallId = "tc_p04c_malformed"
+		const runtime = buildRuntime(seam, [toolCallStep(toolCallId, {}), finishStep])
+		const runPromise = runtime.run("malformed ordinary command input")
+		await vi.waitFor(() => expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(1))
+		expect(seam.decisions[0]?.kind).toBe("ask")
+		expect(seam.decisions[0]?.source).toBe("unknown_input")
+		expect(seam.executor).toHaveBeenCalledTimes(0)
+		// a NO response settles it; nothing executes
+		expect(seam.coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+		expect((await runPromise).status).toBe("completed")
+		expect(seam.executor).toHaveBeenCalledTimes(0)
+		expect(seam.executorInvocations).toHaveLength(0)
+	})
+	it("P08-B/A2: task-identity epoch switch and teardown => no approval carry across active identity", async () => {
+		const seam = buildSeam()
+		seam.store.setOverride(seam.state.sessionId, "all")
+		// epoch 1: bound ALL grants one dispatch
+		const first = buildRuntime(seam, [
+			toolCallStep("tc_p08b_first", { command: `head -20 ${pkgPath}`, requires_approval: false }),
+			finishStep,
+		])
+		expect((await runExpectingAutoDispatch(first, seam, "epoch 1")).status).toBe("completed")
+		expect(seam.executor).toHaveBeenCalledTimes(1)
+
+		// epoch 2: a NEW active session id — the old binding must not carry
+		seam.state.sessionId = "task-epoch-2"
+		expect(seam.store.getOverride(seam.state.sessionId)).toBe("none")
+		const second = buildRuntime(seam, [
+			toolCallStep("tc_p08b_second", { command: `head -20 ${pkgPath}`, requires_approval: false }),
+			finishStep,
+		])
+		const secondRun = second.run("epoch 2")
+		await vi.waitFor(() => expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(1))
+		expect(seam.decisions[1]?.kind).toBe("ask")
+		expect(seam.authorizations[1]?.mode).toBe("manual")
+		expect(seam.executor).toHaveBeenCalledTimes(1)
+		expect(seam.coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+		expect((await secondRun).status).toBe("completed")
+		expect(seam.executor).toHaveBeenCalledTimes(1)
+
+		// teardown: the active override is destroyed; returning to the old
+		// identity does not resurrect the grant
+		seam.state.sessionId = "task-aa01-c3c2"
+		seam.store.clearActiveOverride()
+		expect(seam.store.getOverride(seam.state.sessionId)).toBe("none")
+		const third = buildRuntime(seam, [
+			toolCallStep("tc_p08b_third", { command: `head -20 ${pkgPath}`, requires_approval: false }),
+			finishStep,
+		])
+		const thirdRun = third.run("after teardown")
+		await vi.waitFor(() => expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(2))
+		expect(seam.decisions[2]?.kind).toBe("ask")
+		expect(seam.executor).toHaveBeenCalledTimes(1)
+		expect(seam.coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+		expect((await thirdRun).status).toBe("completed")
+		expect(seam.executor).toHaveBeenCalledTimes(1)
+		expect(seam.executorInvocations.map((i) => i.toolCallId)).toEqual(["tc_p08b_first"])
+	})
+
+	it("P09-B: duplicate/late responses after a settled YES are inert; at most one dispatch for the occurrence", async () => {
+		const seam = buildSeam()
+		const toolCallId = "tc_p09b_dup"
+		const runtime = buildRuntime(seam, [
+			toolCallStep(toolCallId, { command: `head -20 ${pkgPath}`, requires_approval: false }),
+			finishStep,
+		])
+		const runPromise = runtime.run("manual yes then duplicates")
+		await vi.waitFor(() => expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(1))
+		expect(seam.coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(true)
+		expect((await runPromise).status).toBe("completed")
+		expect(seam.executor).toHaveBeenCalledTimes(1)
+		expect(seam.executorInvocations).toHaveLength(1)
+		expect(seam.executorInvocations[0].toolCallId).toBe(toolCallId)
+		// duplicate YES / late NO on the settled occurrence are inert
+		expect(seam.coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(false)
+		expect(seam.coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(false)
+		expect(seam.coordinator.resolvePendingToolApproval(undefined, "yesButtonClicked")).toBe(false)
+		expect(seam.executor).toHaveBeenCalledTimes(1)
+		expect(seam.executorInvocations).toHaveLength(1)
+	})
+	it("P11-B: pre-dispatch revocation wins for the next occurrence and never retroactively revokes an already-dispatched occurrence", async () => {
+		const seam = buildSeam()
+		seam.store.setOverride(seam.state.sessionId, "all")
+		// occurrence 1 dispatched under ALL
+		const first = buildRuntime(seam, [
+			toolCallStep("tc_p11b_first", { command: `head -20 ${pkgPath}`, requires_approval: false }),
+			finishStep,
+		])
+		expect((await runExpectingAutoDispatch(first, seam, "before revocation")).status).toBe("completed")
+		expect(seam.executor).toHaveBeenCalledTimes(1)
+
+		// revocation before occurrence 2: the ALL grant is withdrawn
+		seam.store.setOverride(seam.state.sessionId, "none")
+		const second = buildRuntime(seam, [
+			toolCallStep("tc_p11b_second", { command: `head -20 ${pkgPath}`, requires_approval: false }),
+			finishStep,
+		])
+		const secondRun = second.run("after revocation")
+		await vi.waitFor(() => expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(1))
+		expect(seam.decisions[1]?.kind).toBe("ask")
+		expect(seam.authorizations[1]?.mode).toBe("manual")
+		expect(seam.executor).toHaveBeenCalledTimes(1)
+		// NO settles rejected: still zero additional dispatch
+		expect(seam.coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+		expect((await secondRun).status).toBe("completed")
+		expect(seam.executor).toHaveBeenCalledTimes(1)
+		// the already-completed occurrence 1 was not retroactively cancelled
+		expect(seam.executorInvocations.map((i) => i.toolCallId)).toEqual(["tc_p11b_first"])
+	})
+
+	it("P14-B/C-PATH-MISSING: missing in-workspace operand under ALL => realpath evidence fails closed (ASK host_workspace_realpath_authority), zero invocations", async () => {
+		const missing = join(insideDir, "does-not-exist.txt")
+		const seam = buildSeam()
+		seam.store.setOverride(seam.state.sessionId, "all")
+		const toolCallId = "tc_p14b_missing"
+		const runtime = buildRuntime(seam, [
+			toolCallStep(toolCallId, { command: `cat ${missing}`, requires_approval: false }),
+			finishStep,
+		])
+		const runPromise = runtime.run("missing operand")
+		await vi.waitFor(() => expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(1))
+		expect(seam.decisions[0]?.kind).toBe("ask")
+		expect(seam.decisions[0]?.source).toBe("host_workspace_realpath_authority")
+		// the real evidence operand record is bound to THAT operand and shows
+		// the null resolution
+		expect(seam.authorizations[0]?.operands).toHaveLength(1)
+		expect(seam.authorizations[0]?.operands[0]?.operand).toBe(missing)
+		expect(seam.authorizations[0]?.operands[0]?.resolvedRealPath).toBeNull()
+		expect(seam.authorizations[0]?.operands[0]?.contained).toBe(false)
+		expect(seam.executor).toHaveBeenCalledTimes(0)
+		expect(seam.coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+		expect((await runPromise).status).toBe("completed")
+		expect(seam.executor).toHaveBeenCalledTimes(0)
+		expect(seam.executorInvocations).toHaveLength(0)
+	})
+
+	it("P14-C: symlink escaping the workspace under ALL => canonical realpath containment refuses (ASK), zero invocations", async () => {
+		const outsideDir = mkdtempSync(join(workspaceRoot, "../../aa01c3c2-symlink-"))
+		const outsideFile = join(outsideDir, "secret.txt")
+		writeFileSync(outsideFile, "outside\n", "utf8")
+		const linkPath = join(insideDir, "escape-link.txt")
+		try {
+			const { symlinkSync } = require("node:fs") as typeof import("node:fs")
+			symlinkSync(outsideFile, linkPath)
+			const seam = buildSeam()
+			seam.store.setOverride(seam.state.sessionId, "all")
+			const toolCallId = "tc_p14c_symlink"
+			const runtime = buildRuntime(seam, [
+				toolCallStep(toolCallId, { command: `cat ${linkPath}`, requires_approval: false }),
+				finishStep,
+			])
+			const runPromise = runtime.run("symlink escape")
+			await vi.waitFor(() => expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(1))
+			expect(seam.decisions[0]?.kind).toBe("ask")
+			expect(seam.decisions[0]?.source).toBe("host_workspace_realpath_authority")
+			const operand = seam.authorizations[0]?.operands[0]
+			expect(operand?.operand).toBe(linkPath)
+			expect(operand?.resolvedRealPath).toBe(realpathSync(outsideFile))
+			expect(operand?.contained).toBe(false)
+			expect(seam.executor).toHaveBeenCalledTimes(0)
+			expect(seam.coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+			expect((await runPromise).status).toBe("completed")
+			expect(seam.executor).toHaveBeenCalledTimes(0)
+		} finally {
+			try {
+				const { unlinkSync } = require("node:fs") as typeof import("node:fs")
+				unlinkSync(linkPath)
+			} catch {
+				// best effort
+			}
+			rmSync(outsideDir, { recursive: true, force: true })
+		}
+	})
+	it("C-SEATBELT: sandboxMode seatbelt-experimental + ALL => conditional authority conserved (mandatorySeatbelt obligation), no broadening, one dispatch", async () => {
+		const seam = buildSeam({ sandboxMode: "seatbelt-experimental" as SandboxMode })
+		seam.store.setOverride(seam.state.sessionId, "all")
+		const toolCallId = "tc_cseatbelt"
+		const runtime = buildRuntime(seam, [
+			toolCallStep(toolCallId, { command: `head -20 ${pkgPath}`, requires_approval: false }),
+			finishStep,
+		])
+		const result = await runExpectingAutoDispatch(runtime, seam, "seatbelt envelope")
+		expect(result.status).toBe("completed")
+		const auth = seam.authorizations[0]
+		expect(auth?.mode).toBe("all")
+		expect(auth?.mandatorySeatbelt).toBe(true)
+		expect(seam.decisions[0]?.kind).toBe("allow")
+		expect(seam.decisions[0]?.source).toBe("host_mode_all_seatbelt_required")
+		expect(seam.decisions[0]?.mandatorySeatbeltExecution).toBe(true)
+		expect(seam.executor).toHaveBeenCalledTimes(1)
+		expect(seam.executorInvocations[0].toolCallId).toBe(toolCallId)
+	})
+
+	it("C-MKTEMP-EVIDENCE-SCOPE: fact construction is command-tool scoped — cancel path has no eager mktemp probe; explicit /usr/bin/mktemp binds host evidence", async () => {
+		// cancel path: valid jobId under ALL => allow, no temp evidence probing
+		const cancelSeam = buildSeam()
+		cancelSeam.store.setOverride(cancelSeam.state.sessionId, "all")
+		const cancelRuntime = buildRuntime(cancelSeam, [
+			toolCallStep("tc_cmktemp_cancel", { jobId: "job-1" }, "cancel_command"),
+			finishStep,
+		])
+		expect((await runExpectingAutoDispatch(cancelRuntime, cancelSeam, "cancel scope")).status).toBe("completed")
+		expect(cancelSeam.decisions[0]?.kind).toBe("allow")
+		expect(cancelSeam.authorizations[0]?.hasTempAuthorityEvidence).toBe(false)
+
+		// explicit slash-prefixed mktemp under ALL => host temp authority evidence produced
+		const mktempSeam = buildSeam()
+		mktempSeam.store.setOverride(mktempSeam.state.sessionId, "all")
+		const mktempRuntime = buildRuntime(mktempSeam, [
+			toolCallStep("tc_cmktemp_explicit", { command: "/usr/bin/mktemp", requires_approval: false }),
+			finishStep,
+		])
+		expect((await runExpectingAutoDispatch(mktempRuntime, mktempSeam, "mktemp scope")).status).toBe("completed")
+		expect(mktempSeam.authorizations[0]?.hasTempAuthorityEvidence).toBe(true)
+	})
+
+	it("A7-B: canonical fact binding for the actual occurrence/operand/root/cwd (contained=true), and a STALE persisted temporary root cannot authorize an outside operand", async () => {
+		// 1. real operand evidence bound to the exact operand/root/cwd
+		const seam = buildSeam()
+		seam.store.setOverride(seam.state.sessionId, "all")
+		const runtime = buildRuntime(seam, [
+			toolCallStep("tc_a7b_inside", { command: `cat ${pkgPath}`, requires_approval: false }),
+			finishStep,
+		])
+		expect((await runExpectingAutoDispatch(runtime, seam, "a7 inside")).status).toBe("completed")
+		const auth = seam.authorizations[0]
+		expect(auth?.canonicalRoots).toEqual([workspaceRoot])
+		expect(auth?.canonicalCwd).toBe(workspaceRoot)
+		expect(auth?.operands).toHaveLength(1)
+		expect(auth?.operands[0]).toMatchObject({
+			operand: pkgPath,
+			resolvedRealPath: realpathSync(pkgPath),
+			contained: true,
+			reason: "resolved-and-contained",
+		})
+		expect(seam.decisions[0]?.kind).toBe("allow")
+		expect(seam.executor).toHaveBeenCalledTimes(1)
+
+		// 2. adversarial: an EXPIRED persisted temporary external path authority
+		// (stale fact) must not authorize an outside operand
+		const outsideDir = mkdtempSync(join(workspaceRoot, "../../aa01c3c2-stale-root-"))
+		const outsideFile = join(outsideDir, "secret.txt")
+		writeFileSync(outsideFile, "outside\n", "utf8")
+		try {
+			const staleSeam = buildSeam({
+				backingFileTemporaryRoots: [{ path: outsideDir, expiresAt: new Date(Date.now() - 60_000).toISOString() }],
+			})
+			staleSeam.store.setOverride(staleSeam.state.sessionId, "all")
+			const staleRun = buildRuntime(staleSeam, [
+				toolCallStep("tc_a7b_stale", { command: `cat ${outsideFile}`, requires_approval: false }),
+				finishStep,
+			])
+			const stalePromise = staleRun.run("a7 stale temp root")
+			await vi.waitFor(() => expect(staleSeam.task.messageStateHandler.getClineMessages()).toHaveLength(1))
+			expect(staleSeam.authorizations[0]?.temporaryExternalCanonicalRoots).toEqual([])
+			expect(staleSeam.decisions[0]?.kind).toBe("ask")
+			expect(staleSeam.decisions[0]?.source).toBe("host_workspace_realpath_authority")
+			expect(staleSeam.executor).toHaveBeenCalledTimes(0)
+			expect(staleSeam.coordinator.resolvePendingToolApproval(undefined, "noButtonClicked")).toBe(true)
+			expect((await stalePromise).status).toBe("completed")
+			expect(staleSeam.executor).toHaveBeenCalledTimes(0)
+		} finally {
+			rmSync(outsideDir, { recursive: true, force: true })
+		}
 	})
 })
