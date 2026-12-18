@@ -51,6 +51,7 @@ import {
 	VTK_RID_TARGET,
 	VTK_TOCA_TARGET,
 	VTK_08_COMPLETION_ADMISSION_TARGET,
+	VTK_09_PUBLICATION_FENCING_TARGET,
 	TOCA_COMMITTED_HANDOFF_TARGET,
 	TOCA_HANDOFF_BRIDGE,
 	TOCA_HANDOFF_BRIDGE_CONFIG,
@@ -5408,6 +5409,220 @@ function vtk08Main(): number {
 	}
 }
 
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-VTK-09-C1-PUBLICATION-FENCING-CANONICAL-QUALIFICATION-01
+// Scoped `--target vtk-09-publication-fencing` qualification. Additive: it reuses
+// the incumbent generic VTK-08 machinery (subject binding, identity snapshot,
+// model identity, no-bypass, dafny audit, fresh verify) and adds its OWN fresh
+// external producers + strict receipt validation. VTK-08 behaviour is untouched.
+// ---------------------------------------------------------------------------
+
+const VTK09_RECEIPT_OUT = process.env.VTK09_RECEIPT_OUT ?? ""
+function writeVtk09Receipt(lines: string[]): void {
+	if (VTK09_RECEIPT_OUT.length === 0) return
+	mkdirSync(dirname(VTK09_RECEIPT_OUT), { recursive: true })
+	writeFileSync(VTK09_RECEIPT_OUT, `${lines.join("\n")}\n`, "utf8")
+}
+const VTK09_SUBJECT_KEYS: Record<string, { head: string; tree: string }> = {
+	correspondence: { head: "VTK09C1_SUBJECT_HEAD", tree: "VTK09C1_SUBJECT_TREE" },
+	"model-mutation": { head: "VTK09C1_MODEL_SUBJECT_HEAD", tree: "VTK09C1_MODEL_SUBJECT_TREE" },
+	"production-mutation": { head: "VTK09C1_PRODUCTION_SUBJECT_HEAD", tree: "VTK09C1_PRODUCTION_SUBJECT_TREE" },
+}
+const VTK09_RECEIPT_KEYS: Record<string, ReadonlySet<string>> = {
+	correspondence: new Set([
+		"VTK09C1_MODEL_SHA256","VTK09C1_GATE_SHA256","VTK09C1_GATE","VTK09C1_WITNESS_ROSTER_DIGEST",
+		"VTK09C1_WITNESS_VITEST_EXIT","VTK09C1_WITNESS_SUITE_COUNTS","VTK09C1_WITNESS_REQUIRED_PASSED",
+		"VTK09C1_WITNESS_REQUIRED_FAILED","VTK09C1_WITNESS_TESTS_TOTAL","VTK09C1_WITNESS_TESTS_FAILED",
+		"VTK09C1_CARTESIAN_ROWS","VTK09C1_CARTESIAN_UNIQUE","VTK09C1_CARTESIAN_MATCHED",
+		"VTK09C1_EMPTY_INIT_ROWS","VTK09C1_INVALIDATE_SEED_ROWS","VTK09C1_READ_FENCE_ROWS","VTK09C1_TRACE_ROWS",
+		"VTK09C1_POST_STATE_MATCHED","VTK09C1_NEGATIVE_CONTROL","VTK09C1_SUBJECT_HEAD","VTK09C1_SUBJECT_TREE",
+		"VTK09C1_CORRESPONDENCE",
+	]),
+	"model-mutation": new Set([
+		"VTK09C1_MODEL_SHA256","VTK09C1_GATE_SHA256","VTK09C1_GATE","VTK09C1_DAFNY_VERSION",
+		"VTK09C1_MODEL_MUTANT_IDS","VTK09C1_MODEL_MUTANTS_KILLED","VTK09C1_MODEL_BASELINE",
+		"VTK09C1_MODEL_RESTORED_BASELINE","VTK09C1_MODEL_SUBJECT_HEAD","VTK09C1_MODEL_SUBJECT_TREE",
+		"VTK09C1_MODEL_MUTATION_LAYER",
+	]),
+	"production-mutation": new Set([
+		"VTK09C1_MODEL_SHA256","VTK09C1_GATE_SHA256","VTK09C1_GATE","VTK09C1_PRODUCTION_MUTANT_IDS",
+		"VTK09C1_PRODUCTION_MUTANTS_KILLED","VTK09C1_PRODUCTION_BASELINE","VTK09C1_PRODUCTION_RESTORED_POSITIVE",
+		"VTK09C1_PRODUCTION_SUBJECT_HEAD","VTK09C1_PRODUCTION_SUBJECT_TREE","VTK09C1_PRODUCTION_DETAIL",
+		"VTK09C1_PRODUCTION_DETAIL_SHA256","VTK09C1_PRODUCTION_MUTATION_LAYER",
+	]),
+}
+function vtk09RequireExact(map: Map<string, string>, gateId: string, key: string, want: string): void {
+	const got = map.get(key)
+	if (got === undefined) throw new GateFailure("VTK09_EXTERNAL_GATE_RECEIPT", `receipt for '${gateId}' lacks required key '${key}'`)
+	if (got !== want) throw new GateFailure("VTK09_EXTERNAL_GATE_RECEIPT", `receipt for '${gateId}': ${key}=${got} != required ${want}`)
+}
+export function validateVtk09GateReceipt(gate: Vtk08ExternalGateSpec, target: Vtk08TargetSpec, text: string, expectedSubject?: Vtk08SubjectIdentity): string {
+	let map: Map<string, string>
+	try { map = parseRidReceiptStrict(text) } catch (error) {
+		throw new GateFailure("VTK09_EXTERNAL_GATE_RECEIPT", error instanceof Error ? error.message : String(error))
+	}
+	const allowed = VTK09_RECEIPT_KEYS[gate.gateId]
+	if (allowed === undefined) throw new GateFailure("VTK09_EXTERNAL_GATE_RECEIPT", `gate '${gate.gateId}' has no receipt key registry`)
+	for (const key of map.keys()) {
+		if (!allowed.has(key) && !/^VTK09C1_CASE_[A-Z0-9_]+$/.test(key)) {
+			throw new GateFailure("VTK09_EXTERNAL_GATE_RECEIPT", `receipt for '${gate.gateId}' carries unexpected key '${key}'`)
+		}
+	}
+	for (const marker of gate.markers) {
+		const eq = marker.indexOf("=")
+		if (eq <= 0) throw new GateFailure("VTK09_EXTERNAL_GATE_RECEIPT", `malformed marker: ${marker}`)
+		vtk09RequireExact(map, gate.gateId, marker.slice(0, eq), marker.slice(eq + 1))
+	}
+	for (const key of gate.forbiddenKeys ?? []) {
+		if (map.has(key)) throw new GateFailure("VTK09_EXTERNAL_GATE_RECEIPT", `receipt for '${gate.gateId}' carries forbidden key '${key}'`)
+	}
+	for (const [key, value] of map) {
+		if (value === "FAIL" || value.startsWith("FAIL:")) throw new GateFailure("VTK09_EXTERNAL_GATE_RECEIPT", `receipt for '${gate.gateId}' records failure: ${key}=${value}`)
+	}
+	vtk09RequireExact(map, gate.gateId, "VTK09C1_MODEL_SHA256", target.modelSha256)
+	vtk09RequireExact(map, gate.gateId, "VTK09C1_GATE_SHA256", sha256(read(join(ROOT, gate.gate))))
+	vtk09RequireExact(map, gate.gateId, "VTK09C1_GATE", gate.gate)
+	const sk = VTK09_SUBJECT_KEYS[gate.gateId]
+	if (sk === undefined) throw new GateFailure("VTK09_SUBJECT_IDENTITY", `gate '${gate.gateId}' has no subject keys`)
+	if (!map.has(sk.head) || !map.has(sk.tree)) throw new GateFailure("VTK09_SUBJECT_IDENTITY", `receipt for '${gate.gateId}' lacks subject keys`)
+	const observedHead = vtk08ValidateSubjectIdentity(map.get(sk.head)!, `${gate.gateId} ${sk.head}`)
+	const observedTree = vtk08ValidateSubjectIdentity(map.get(sk.tree)!, `${gate.gateId} ${sk.tree}`)
+	if (expectedSubject !== undefined) {
+		if (observedHead !== expectedSubject.head) throw new GateFailure("VTK09_SUBJECT_MISMATCH", `receipt '${gate.gateId}' HEAD ${observedHead} != subject ${expectedSubject.head}`)
+		if (observedTree !== expectedSubject.tree) throw new GateFailure("VTK09_SUBJECT_MISMATCH", `receipt '${gate.gateId}' TREE ${observedTree} != subject ${expectedSubject.tree}`)
+	}
+	if (gate.gateId === "correspondence") {
+		vtk09RequireExact(map, gate.gateId, "VTK09C1_WITNESS_ROSTER_DIGEST", vtk08WitnessRosterDigest(target))
+		const req = vtk08RequiredCaseRoster(target)
+		vtk09RequireExact(map, gate.gateId, "VTK09C1_WITNESS_REQUIRED_PASSED", `${req.length}/${req.length}`)
+		vtk09RequireExact(map, gate.gateId, "VTK09C1_WITNESS_REQUIRED_FAILED", "0")
+		vtk09RequireExact(map, gate.gateId, "VTK09C1_WITNESS_VITEST_EXIT", "0")
+		vtk09RequireExact(map, gate.gateId, "VTK09C1_POST_STATE_MATCHED", "YES")
+		vtk09RequireExact(map, gate.gateId, "VTK09C1_NEGATIVE_CONTROL", "REJECTED")
+		for (const id of req) {
+			const key = `VTK09C1_CASE_${id.replace(/[^A-Za-z0-9]/g, "_").toUpperCase()}`
+			vtk09RequireExact(map, gate.gateId, key, "PASS")
+		}
+	}
+	if (gate.gateId === "model-mutation") {
+		const ids = (map.get("VTK09C1_MODEL_MUTANT_IDS") ?? "").split(",")
+		if (ids.length !== target.modelMutantIds.length || ids.some((id, i) => id !== target.modelMutantIds[i])) {
+			throw new GateFailure("VTK09_MODEL_MUTATION_ROSTER", "model mutant roster != registered roster")
+		}
+		vtk09RequireExact(map, gate.gateId, "VTK09C1_DAFNY_VERSION", target.dafnyVersion)
+		vtk09RequireExact(map, gate.gateId, "VTK09C1_MODEL_MUTANTS_KILLED", `${target.modelMutantIds.length}/${target.modelMutantIds.length}`)
+	}
+	if (gate.gateId === "production-mutation") {
+		const ids = (map.get("VTK09C1_PRODUCTION_MUTANT_IDS") ?? "").split(",")
+		if (ids.length !== target.productionMutantIds.length || ids.some((id, i) => id !== target.productionMutantIds[i])) {
+			throw new GateFailure("VTK09_PRODUCTION_MUTATION_ROSTER", "production mutant roster != registered roster")
+		}
+		vtk09RequireExact(map, gate.gateId, "VTK09C1_PRODUCTION_MUTANTS_KILLED", `${target.productionMutantIds.length}/${target.productionMutantIds.length}`)
+		if ((map.get("VTK09C1_PRODUCTION_DETAIL") ?? "") !== "production-mutants-detail.txt") throw new GateFailure("VTK09_EXTERNAL_GATE_RECEIPT", "production detail artefact mismatch")
+		const dsha = map.get("VTK09C1_PRODUCTION_DETAIL_SHA256") ?? ""
+		if (!/^[0-9a-f]{64}$/.test(dsha)) throw new GateFailure("VTK09_EXTERNAL_GATE_RECEIPT", "production detail digest malformed")
+	}
+	return sha256(text)
+}
+export function executeVtk09ExternalGate(target: Vtk08TargetSpec, gate: Vtk08ExternalGateSpec, outDir: string, expectedSubject?: Vtk08SubjectIdentity): { gateId: string; status: number; receiptSha256: string; outDir: string } {
+	if (!existsSync(join(ROOT, gate.gate))) throw new GateFailure("VTK09_REQUIRED_GATE_MISSING", `required VTK-09 layer '${gate.gateId}' has no producer at ${gate.gate}`)
+	const r = run([bunBin(), gate.gate], ROOT, { [gate.evidenceEnv]: outDir, ...(expectedSubject === undefined ? {} : { VTK09_EXPECTED_SUBJECT_HEAD: expectedSubject.head, VTK09_EXPECTED_SUBJECT_TREE: expectedSubject.tree }) }, 1_800_000)
+	writeFileSync(join(outDir, `${gate.gateId}.process.log`), r.out, "utf8")
+	if (r.spawnFailed) throw new GateFailure("VTK09_EXTERNAL_GATE_EXECUTION", `gate '${gate.gateId}' could not spawn`)
+	if (r.signal !== null) throw new GateFailure("VTK09_EXTERNAL_GATE_EXECUTION", `gate '${gate.gateId}' signalled (${r.signal})`)
+	if (!processSucceeded(r)) throw new GateFailure("VTK09_EXTERNAL_GATE_EXECUTION", `gate '${gate.gateId}' exited ${String(r.status)}: ${r.out.slice(-400)}`)
+	const receiptPath = join(outDir, gate.receiptName)
+	if (!existsSync(receiptPath)) throw new GateFailure("VTK09_EXTERNAL_GATE_RECEIPT", `gate '${gate.gateId}' wrote no fresh receipt`)
+	const receiptText = read(receiptPath)
+	const receiptSha256 = validateVtk09GateReceipt(gate, target, receiptText, expectedSubject)
+	if (gate.gateId === "production-mutation") {
+		const detailText = read(join(outDir, "production-mutants-detail.txt"))
+		const claimed = /^VTK09C1_PRODUCTION_DETAIL_SHA256=([0-9a-f]{64})$/m.exec(receiptText)?.[1]
+		if (claimed !== sha256(detailText)) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", "production detail digest does not match fresh detail bytes")
+	}
+	if (expectedSubject !== undefined) assertVtk08SubjectUnchanged(expectedSubject, `layer '${gate.gateId}'`)
+	return { gateId: gate.gateId, status: r.status, receiptSha256, outDir }
+}
+function vtk09RunDirOrFail(): string {
+	const raw = (process.env.VTK09_RUN_OUT ?? "").trim()
+	if (raw === "") return mkdtempSync(join(tmpdir(), "vtk09-gate-run-"))
+	try { return resolveFreshRidDir(ROOT, "VTK09_RUN_OUT") } catch (error) { throw new GateFailure("VTK09_EVIDENCE_DESTINATION", error instanceof Error ? error.message : String(error)) }
+}
+function qualifyVtk09Target(runDir: string): Vtk08QualificationSummary {
+	const target = VTK_09_PUBLICATION_FENCING_TARGET
+	const subject = vtk08SubjectIdentity()
+	fmt(`  PASS  [VTK09_SUBJECT_IDENTITY] head=${subject.head} tree=${subject.tree}`)
+	const beforeIdentity = vtk08IdentitySnapshot(target)
+	const modelPath = join(ROOT, target.model)
+	const modelSha = checkRidModelIdentity(modelPath, target.modelSha256, "VTK09_MODEL_IDENTITY")
+	fmt(`  PASS  [VTK09_MODEL_IDENTITY] sha256=${modelSha}`)
+	checkRidNoBypass(read(modelPath), target.forbidTokens)
+	fmt("  PASS  [VTK09_PROOF_AUDIT] static no-bypass scan clean")
+	checkRidAudit(modelPath)
+	fmt("  PASS  [VTK09_PROOF_AUDIT] dafny audit clean")
+	const verified = vtk08CheckVerification(modelPath, target.expectedVerified)
+	fmt(`  PASS  [VTK09_PROOF_VERIFICATION] verified=${verified}`)
+	for (const requiredId of target.requiredExternalGateIds) {
+		if (!target.externalGates.some((g) => g.gateId === requiredId)) throw new GateFailure("VTK09_REQUIRED_GATE_MISSING", `required VTK-09 layer '${requiredId}' is not registered`)
+	}
+	const identityLines = Object.entries(beforeIdentity).map(([p, s]) => `VTK09_BIND ${p}=${s}`)
+	const gateLines: string[] = []
+	const gateIds: string[] = []
+	for (const gate of target.externalGates) {
+		const gateOut = join(runDir, gate.gateId)
+		mkdirSync(gateOut, { recursive: true })
+		const executed = executeVtk09ExternalGate(target, gate, gateOut, subject)
+		const tag = gate.gateId.replace(/-/g, "_").toUpperCase()
+		gateIds.push(gate.gateId)
+		gateLines.push(`VTK09_EXTERNAL_GATE_${tag}=EXECUTED`, `VTK09_EXTERNAL_GATE_${tag}_EXIT=${executed.status}`, `VTK09_EXTERNAL_GATE_${tag}_RECEIPT_SHA256=${executed.receiptSha256}`, `VTK09_EXTERNAL_GATE_${tag}_OUT=${executed.outDir}`)
+		fmt(`  PASS  [VTK09_EXTERNAL_GATE] ${gate.gateId} executed fresh exit=0 receipt=${executed.receiptSha256.slice(0, 16)}`)
+	}
+	assertVtk08IdentityUnchanged(beforeIdentity, vtk08IdentitySnapshot(target), "canonical VTK-09 layers")
+	assertVtk08SubjectUnchanged(subject, "canonical VTK-09 closure")
+	return { modelSha, verified, identityLines, gateLines, gateIds, runDir, subjectHead: subject.head, subjectTree: subject.tree }
+}
+function vtk09Main(): number {
+	const targetId = ONLY_TARGET!
+	writeVtk09Receipt([])
+	fmt(`VTK-09 publication-fencing target qualification  mode=${ADVERSARIAL ? "adversarial" : "qualify"}  target=${targetId}`)
+	const out: string[] = []
+	try {
+		if (targetId !== VTK_09_PUBLICATION_FENCING_TARGET.targetId) throw new GateFailure("MANIFEST", `unknown target '${targetId}'`)
+		const target = VTK_09_PUBLICATION_FENCING_TARGET
+		const runDir = vtk09RunDirOrFail()
+		fmt(`  run dir: ${runDir}`)
+		const q = qualifyVtk09Target(runDir)
+		out.push(
+			"VTK_CANONICAL_QUALIFICATION=PASS",
+			"VTK09_TARGET=REGISTERED",
+			`VTK09_TARGET_ID=${target.targetId}`,
+			`VTK09_RUN_DIR=${q.runDir}`,
+			`VTK09_SUBJECT_HEAD=${q.subjectHead}`,
+			`VTK09_SUBJECT_TREE=${q.subjectTree}`,
+			`VTK09_EXTERNAL_GATE_ROSTER=${q.gateIds.join(",")}`,
+			`VTK09_MODEL_SHA256=${q.modelSha}`,
+			`VTK09_VERIFIED=${q.verified}`,
+			`VTK09_DAFNY_VERSION=${target.dafnyVersion}`,
+			`VTK09_WITNESS_ROSTER_DIGEST=${vtk08WitnessRosterDigest(target)}`,
+			`VTK09_REQUIRED_CASES=${vtk08RequiredCaseRoster(target).join(",")}`,
+			`VTK09_MODEL_MUTANT_IDS=${target.modelMutantIds.join(",")}`,
+			`VTK09_PRODUCTION_MUTANT_IDS=${target.productionMutantIds.join(",")}`,
+			...q.identityLines,
+			...q.gateLines,
+			"GATE=tools/formal-verification/gate/vtk-qualify.ts",
+		)
+		writeVtk09Receipt(out)
+		fmt("\nVTK09_QUALIFICATION_VERDICT=PASS")
+		return 0
+	} catch (error) {
+		const e = error as GateFailure
+		fmt(`\n  FAIL  ${e.boundary ?? "UNKNOWN"}: ${e.detail ?? String(error)}`)
+		out.push("VTK09_TARGET=REGISTERED", "VTK_CANONICAL_QUALIFICATION=FAIL", `FAILURE=${e.boundary ?? "UNKNOWN"}: ${e.detail ?? String(error)}`)
+		writeVtk09Receipt(out)
+		fmt("\nVTK09_QUALIFICATION_VERDICT=FAIL")
+		return 1
+	}
+}
 function main(): number {
 	try {
 		assertRidSelectorConsistency(process.argv)
@@ -5421,6 +5636,7 @@ function main(): number {
 		if (ONLY_TARGET === TOCA_COMMITTED_HANDOFF_TARGET.targetId) return tocaHandoffMain()
 		if (ONLY_TARGET === VTK_TOCA_TARGET.targetId) return tocaMain()
 		if (ONLY_TARGET === VTK_08_COMPLETION_ADMISSION_TARGET.targetId) return vtk08Main()
+		if (ONLY_TARGET === VTK_09_PUBLICATION_FENCING_TARGET.targetId) return vtk09Main()
 		return ridMain()
 	}
 	const work = mkdtempSync(join(tmpdir(), "vtk03-gate-"))

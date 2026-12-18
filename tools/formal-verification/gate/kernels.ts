@@ -2290,3 +2290,141 @@ export const VTK_08_COMPLETION_ADMISSION_TARGET: Vtk08TargetSpec = {
 		"tools/formal-verification/verification/vtk08c6.model-mutants.ts",
 	],
 }
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-VTK-09-C1-PUBLICATION-FENCING-CANONICAL-QUALIFICATION-01
+// REGISTERED PUBLICATION-FENCING TARGET (minimal target registration).
+//
+// A composite target (reusing the incumbent Vtk08TargetSpec shape and the
+// incumbent generic machinery): one frozen, hand-authored Dafny model of the
+// publication-fencing authority + its read fence, a real-seam witness roster,
+// and BOTH mutation layers (model + production). Every external layer is an
+// incumbent producer the gate executes FRESH into an invocation-owned dir.
+// ---------------------------------------------------------------------------
+
+export const VTK09_MODEL = "tools/formal-verification/verification/vtk09.publication-fence.dfy"
+export const VTK09_MODEL_SHA = "f020b3a14f3ab97f2db273b3e3921c5037b6fbdff3aee37e7dd49e467f50b0dd"
+export const VTK09_VERIFIED = 31
+export const VTK09_DAFNY_VERSION = "4.11.0"
+export const VTK09C1_CORRESPONDENCE_GATE = "tools/formal-verification/verification/vtk09c1.correspondence.ts"
+export const VTK09C1_MODEL_MUTANTS_GATE = "tools/formal-verification/verification/vtk09c1.model-mutants.ts"
+export const VTK09C1_PRODUCTION_MUTANTS_GATE = "tools/formal-verification/verification/vtk09c1.production-mutants.ts"
+export const VTK09_DIFFERENTIAL = "tools/formal-verification/verification/vtk09.differential.ts"
+
+export const VTK09_WITNESS_SUITES: readonly Vtk08WitnessSuiteSpec[] = [
+	{
+		suite: "apps/vscode/src/sdk/__tests__/vtk09c1.lifecycle.witness.test.ts",
+		requiredCaseIds: [
+			"VTK09C1-F01",
+			"VTK09C1-F02",
+			"VTK09C1-F03",
+			"VTK09C1-F04",
+			"VTK09C1-F05",
+			"VTK09C1-F06",
+			"VTK09C1-F07",
+			"VTK09C1-F08",
+			"VTK09C1-F09",
+			"VTK09C1-F10",
+			"VTK09C1-F11",
+		],
+	},
+]
+
+/** Model-layer mutation roster (surgical edits to the frozen model). */
+export const VTK09_MODEL_MUTANT_IDS: readonly string[] = [
+	"M01",
+	"M02",
+	"M04",
+	"M05_READFENCE",
+	"M06_INVALIDATE",
+	"M07_CONSERVE",
+	"M08_ACCEPTALL",
+]
+
+/** Production-mutation roster (real source injection into published-task-state.ts). */
+export const VTK09_PRODUCTION_MUTANT_IDS: readonly string[] = [
+	"P01_EPOCH_FENCE_REMOVED",
+	"P02_NEST_IDENTITY",
+	"P03_REVERSE_ORDER",
+	"P04_CONSERVE_BROKEN",
+	"P05_READFENCE_IDENTITY",
+	"P06_READFENCE_EPOCH",
+	"P07_REJECT_ALL",
+	"P08_PROVENANCE_CORRUPT",
+]
+
+export const VTK_09_PUBLICATION_FENCING_TARGET: Vtk08TargetSpec = {
+	targetId: "vtk-09-publication-fencing",
+	model: VTK09_MODEL,
+	modelSha256: VTK09_MODEL_SHA,
+	expectedVerified: VTK09_VERIFIED,
+	dafnyVersion: VTK09_DAFNY_VERSION,
+	forbidTokens: ["assume", "axiom", "{:verify false}", "{:axiom}", "decreases *"],
+	witnessSuites: VTK09_WITNESS_SUITES,
+	requiredExternalGateIds: ["correspondence", "model-mutation", "production-mutation"],
+	externalGates: [
+		{
+			gateId: "correspondence",
+			gate: VTK09C1_CORRESPONDENCE_GATE,
+			receiptName: "correspondence-receipt.txt",
+			evidenceEnv: "VTK09_EVIDENCE_OUT",
+			markers: [
+				"VTK09C1_CORRESPONDENCE=PASS",
+				`VTK09C1_MODEL_SHA256=${VTK09_MODEL_SHA}`,
+				"VTK09C1_CARTESIAN_ROWS=6561",
+				"VTK09C1_CARTESIAN_UNIQUE=6561",
+				"VTK09C1_CARTESIAN_MATCHED=6561",
+				"VTK09C1_EMPTY_INIT_ROWS=81",
+				"VTK09C1_INVALIDATE_SEED_ROWS=6561",
+				"VTK09C1_READ_FENCE_ROWS=2187",
+				"VTK09C1_TRACE_ROWS=13",
+				"VTK09C1_NEGATIVE_CONTROL=REJECTED",
+				"VTK09C1_POST_STATE_MATCHED=YES",
+				"VTK09C1_WITNESS_REQUIRED_FAILED=0",
+			],
+			forbiddenKeys: ["FAILURE"],
+		},
+		{
+			gateId: "model-mutation",
+			gate: VTK09C1_MODEL_MUTANTS_GATE,
+			receiptName: "model-mutants-receipt.txt",
+			evidenceEnv: "VTK09_EVIDENCE_OUT",
+			markers: [
+				"VTK09C1_MODEL_MUTATION_LAYER=PASS",
+				`VTK09C1_MODEL_MUTANT_IDS=${VTK09_MODEL_MUTANT_IDS.join(",")}`,
+				`VTK09C1_MODEL_MUTANTS_KILLED=${VTK09_MODEL_MUTANT_IDS.length}/${VTK09_MODEL_MUTANT_IDS.length}`,
+				"VTK09C1_MODEL_BASELINE=PASS",
+				"VTK09C1_MODEL_RESTORED_BASELINE=PASS",
+			],
+			forbiddenKeys: ["FAILURE"],
+		},
+		{
+			gateId: "production-mutation",
+			gate: VTK09C1_PRODUCTION_MUTANTS_GATE,
+			receiptName: "production-mutants-receipt.txt",
+			evidenceEnv: "VTK09_EVIDENCE_OUT",
+			markers: [
+				"VTK09C1_PRODUCTION_MUTATION_LAYER=PASS",
+				`VTK09C1_PRODUCTION_MUTANT_IDS=${VTK09_PRODUCTION_MUTANT_IDS.join(",")}`,
+				`VTK09C1_PRODUCTION_MUTANTS_KILLED=${VTK09_PRODUCTION_MUTANT_IDS.length}/${VTK09_PRODUCTION_MUTANT_IDS.length}`,
+				"VTK09C1_PRODUCTION_BASELINE=PASS",
+				"VTK09C1_PRODUCTION_RESTORED_POSITIVE=PASS",
+			],
+			forbiddenKeys: ["FAILURE"],
+		},
+	],
+	modelMutantIds: VTK09_MODEL_MUTANT_IDS,
+	productionMutantIds: VTK09_PRODUCTION_MUTANT_IDS,
+	bindingFiles: [
+		VTK09_MODEL,
+		VTK09_DIFFERENTIAL,
+		VTK09C1_CORRESPONDENCE_GATE,
+		VTK09C1_MODEL_MUTANTS_GATE,
+		VTK09C1_PRODUCTION_MUTANTS_GATE,
+		"apps/vscode/src/sdk/published-task-state.ts",
+		"apps/vscode/src/sdk/control-seam/control-seam-authority.ts",
+		"apps/vscode/src/sdk/__tests__/vtk09c1.lifecycle.witness.test.ts",
+		"tools/formal-verification/gate/vtk-qualify.ts",
+		"tools/formal-verification/gate/kernels.ts",
+	],
+}
