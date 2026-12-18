@@ -1,10 +1,29 @@
-// ACT-CLINEMM-VTK-AA-01-C2 — AUTO-APPROVAL AUTHORITY CONTRACT (REFINED)
+// ACT-CLINEMM-VTK-AA-01-C3 — AUTO-APPROVAL AUTHORITY CONTRACT (REFINED, W0.2)
 //
 // Hand-authored deterministic state-machine model of the ordinary-command
 // authorization authority (task-scoped auto-approval for `run_commands`).
 // Written INDEPENDENTLY of the production implementation: the lemmas state
 // what MUST hold, not what the code happens to do. Production correspondence
 // is a separate C3 obligation.
+//
+// C3 W0.2 BOUNDED PRECEDENCE CORRECTION (combined-constraint counterexample):
+//   * The C2 `Decide` evaluated the waivable ordinary ASK conditions
+//     (!eligible, unbound path evidence, missing temp evidence) BEFORE the
+//     non-waivable `independentRequirement`, so an ordinary matching YES could
+//     grant and dispatch an occurrence that still carried an unfulfilled
+//     independent requirement. The independent requirement now sits directly
+//     after the absorbing hard deny and cannot be shadowed by ANY ordinary
+//     fact (eligibility, path evidence, temp evidence, model hint, mode).
+//   * Separate authority is a NECESSARY PREREQUISITE, not an automatic grant
+//     of unrelated missing ordinary conditions: `SatisfyRequirement` consults
+//     the residual ordinary decision recorded at admission and either
+//     satisfies the requirement into `separateGranted` (residual AutoGrant) or
+//     re-admits the obligation as an ordinary `pending` obligation with an
+//     interaction revision (residual OrdinaryAsk) so appropriate ordinary
+//     authorization is still required before dispatch.
+//   * `ESatisfy` remains an ABSTRACT premise/event (separate authenticated
+//     authority ingress is abstract-only; production correspondence for it is
+//     explicitly excluded in the C3 evidence).
 //
 // C2 REFINEMENT (source-to-contract map in evidence dir):
 //   * authority classes retained: AutoGrant | OrdinaryAsk | BlockedAsk | Deny
@@ -139,28 +158,35 @@ function Compose(base: Context, overrideValid: bool, ruleMatchAfter: bool): Cont
 /**
  * TOTAL DECISION FUNCTION with explicit precedence:
  *   1. independent hard deny             -> Deny            (absorbing)
- *   2. not policy-eligible               -> OrdinaryAsk     (fail closed)
- *   3. path-bearing, evidence unbound    -> OrdinaryAsk     (never invented)
- *   4. temp evidence required, invalid   -> OrdinaryAsk
- *   5. independent authority required    -> BlockedAsk      (not waivable)
+ *   2. independent authority required    -> BlockedAsk      (NOT waivable; cannot be
+ *                                                            shadowed by any ordinary
+ *                                                            ASK, model hint, eligibility,
+ *                                                            path or temp fact)
+ *   3. not policy-eligible               -> OrdinaryAsk     (fail closed)
+ *   4. path-bearing, evidence unbound    -> OrdinaryAsk     (never invented)
+ *   5. temp evidence required, invalid   -> OrdinaryAsk
  *   6. model advisory hint               -> OrdinaryAsk     (escalation only)
  *   7. effective mode ALL                -> AutoGrant
  *   8. safe-only + host rule match       -> AutoGrant
  *   9. manual mode                       -> OrdinaryAsk
  *  10. safe-only fall-through            -> OrdinaryAsk
+ *
+ * C3 W0.2: the non-waivable independent requirement was shadowed by waivable
+ * ordinary ASK conditions in C2 (eligible/path/temp preceded it). It now sits
+ * directly after the absorbing hard deny, so NO ordinary fact can hide it.
  */
 function Decide(c: Context): Decision
 {
   if c.denyRule then
     Deny(RHardDeny)
+  else if c.independentRequirement then
+    BlockedAsk(RIndependent)
   else if !c.eligible then
     OrdinaryAsk(RNotEligible)
   else if c.pathBearing && !EvidenceBound(c) then
     OrdinaryAsk(RPathEvidence)
   else if c.requiresTempEvidence && !c.tempEvidenceValid then
     OrdinaryAsk(RTempEvidence)
-  else if c.independentRequirement then
-    BlockedAsk(RIndependent)
   else if c.modelRequiresApproval then
     OrdinaryAsk(RModelHint)
   else if c.mode == All then
@@ -171,6 +197,17 @@ function Decide(c: Context): Decision
     OrdinaryAsk(RModeManual)
   else
     OrdinaryAsk(RSafeFallthrough)
+}
+
+/**
+ * RESIDUAL ORDINARY DECISION: the remaining ordinary constraints of a context
+ * once the independent requirement has been satisfied separately. Computed by
+ * the SAME decision function with `independentRequirement` cleared, so there
+ * is no second policy evaluator and no divergence between the two.
+ */
+function ResidualDecision(c: Context): Decision
+{
+  Decide(c.(independentRequirement := false))
 }
 
 // ------------------------------------------------------------- identifiers
@@ -224,6 +261,7 @@ datatype State = State(
   separateGranted: set<Occurrence>,
   pending: set<Occurrence>,                    // owned ordinary-waivable obligations
   blocked: set<Occurrence>,                    // requirement-blocked obligations
+  blockedResidual: map<Occurrence, Decision>,  // residual ordinary decision recorded at admission
   pendingRev: map<Occurrence, int>,            // interaction revision per pending obligation
   rejected: set<Occurrence>,                   // terminal rejection settlement
   revoked: set<Occurrence>,
@@ -248,7 +286,7 @@ function IsActive(st: State, o: Occurrence): bool
 /** The initial state is empty, bound to (task, epoch), with no publication. */
 function InitialState(task: int, epoch: int): State
 {
-  State({}, map[], {}, {}, {}, {}, {}, map[], {}, {}, {}, [], {}, 0, task, epoch)
+  State({}, map[], {}, {}, {}, {}, {}, map[], map[], {}, {}, {}, [], {}, 0, task, epoch)
 }
 
 /**
@@ -276,6 +314,11 @@ ghost predicate Valid(st: State)
                 o !in st.separateGranted && o !in st.dispatched && o !in st.rejected && o !in st.revoked)) &&
   // pending obligations carry an interaction revision (freshness source)
   (forall o :: o in st.pending ==> o in st.pendingRev) &&
+  // every requirement-blocked obligation carries its residual ordinary decision
+  (forall o :: o in st.blocked ==> o in st.blockedResidual) &&
+  // a residual decision is an ordinary decision class only (never blocked/deny):
+  // the residual clears the independent requirement and is computed by Decide
+  (forall o :: o in st.blocked ==> (st.blockedResidual[o].AutoGrant? || st.blockedResidual[o].OrdinaryAsk?)) &&
   // the retained class matches the live obligation / grant
   (forall o :: o in st.pending ==> st.admittedClass[o].OrdinaryAsk?) &&
   (forall o :: o in st.blocked ==> st.admittedClass[o].BlockedAsk?) &&
@@ -313,7 +356,10 @@ predicate AdmitEnabled(st: State, o: Occurrence)
  * Admit an occurrence and register the retained authority class:
  *   AutoGrant   -> autoGranted
  *   OrdinaryAsk -> pending (owned ordinary-waivable obligation, with revision)
- *   BlockedAsk  -> blocked (ordinary YES CANNOT satisfy it)
+ *   BlockedAsk  -> blocked (ordinary YES CANNOT satisfy it) AND the RESIDUAL
+ *                  ordinary decision (the independent requirement cleared) is
+ *                  recorded so separate authority cannot auto-grant unrelated
+ *                  missing ordinary conditions
  *   Deny        -> admitted only (no grant, no obligation, no dispatch)
  * TOTAL: a refused admission is a no-op (no authority, no obligation).
  */
@@ -329,7 +375,8 @@ function AdmitAndDecide(st: State, o: Occurrence, c: Context, rev: int): State
     else if Decide(c).OrdinaryAsk? then
       st1.(pending := st1.pending + {o}, pendingRev := st1.pendingRev[o := rev])
     else if Decide(c).BlockedAsk? then
-      st1.(blocked := st1.blocked + {o})
+      st1.(blocked := st1.blocked + {o},
+           blockedResidual := st1.blockedResidual[o := ResidualDecision(c)])
     else
       st1
 }
@@ -398,11 +445,35 @@ function ConsumeResponse(st: State, o: Occurrence, r: Response): State
 /**
  * Separate authenticated authority (non-ordinary): satisfies a BLOCKED
  * obligation only. An ordinary manual YES cannot reach this transition.
+ *
+ * C3 W0.2: separate authority is a NECESSARY PREREQUISITE, not an automatic
+ * grant of unrelated missing ordinary conditions. The residual ordinary
+ * decision recorded at admission governs what remains:
+ *   - residual AutoGrant   -> the requirement is satisfied AND the ordinary
+ *                             class was already satisfied => separateGranted
+ *   - residual OrdinaryAsk -> the requirement is satisfied, but the occurrence
+ *                             is re-admitted as an ordinary `pending`
+ *                             obligation with interaction revision `rev`, so a
+ *                             matching ordinary YES is still required before
+ *                             dispatch. (Never auto-grants missing conditions.)
+ * A residual outside those two classes (not reachable through Decide) is inert.
+ * TOTAL: any other occurrence is a no-op.
  */
-function SatisfyRequirement(st: State, o: Occurrence): State
+function SatisfyRequirement(st: State, o: Occurrence, rev: int): State
 {
-  if o in st.blocked && IsActive(st, o) && o !in st.revoked then
-    st.(blocked := st.blocked - {o}, separateGranted := st.separateGranted + {o})
+  if o in st.blocked && IsActive(st, o) && o !in st.revoked && o in st.blockedResidual then
+    if st.blockedResidual[o].AutoGrant? then
+      st.(blocked := st.blocked - {o},
+         blockedResidual := st.blockedResidual - {o},
+         separateGranted := st.separateGranted + {o})
+    else if st.blockedResidual[o].OrdinaryAsk? then
+      st.(blocked := st.blocked - {o},
+         blockedResidual := st.blockedResidual - {o},
+         pending := st.pending + {o},
+         pendingRev := st.pendingRev[o := rev],
+         admittedClass := st.admittedClass[o := st.blockedResidual[o]])
+    else
+      st
   else
     st
 }
@@ -533,9 +604,15 @@ lemma AA01_ManualBaseAsks(base: Context)
 {
 }
 
-/** AA01 / AA02 — unbound evidence (missing, invalid or substituted) never grants. */
+/**
+ * AA01 / AA02 — unbound evidence (missing, invalid or substituted) never grants.
+ * C3 W0.2: the ordinary path-evidence ASK semantics are stated for the domain
+ * WITHOUT an independent veto (an independent requirement yields BlockedAsk,
+ * never a waivable OrdinaryAsk — see AA02_IndependentRequirementNotShadowed).
+ */
 lemma AA01_EvidenceNotBoundNeverGrants(base: Context, overrideValid: bool, ruleMatchAfter: bool)
   requires !base.denyRule
+  requires !base.independentRequirement
   requires base.pathBearing
   requires !EvidenceBound(base)
   ensures Decide(Compose(base, overrideValid, ruleMatchAfter)).OrdinaryAsk?
@@ -546,11 +623,12 @@ lemma AA01_EvidenceNotBoundNeverGrants(base: Context, overrideValid: bool, ruleM
 /**
  * AA01 — root/evidence SUBSTITUTION is rejected: an evidence record produced
  * for a different root set, cwd or operand cannot grant even though the
- * presence bits are all true.
+ * presence bits are all true. (Ordinary domain: no independent veto.)
  */
 lemma AA01_EvidenceSubstitutionRejected(base: Context, overrideValid: bool, ruleMatchAfter: bool,
   otherRoots: set<int>, otherCwd: int, otherOperand: int)
   requires !base.denyRule
+  requires !base.independentRequirement
   requires base.pathBearing
   requires base.evidence == Evidence(otherRoots, otherCwd, otherOperand)
   requires otherRoots != base.roots || otherCwd != base.cwd || otherOperand != base.operand
@@ -563,6 +641,7 @@ lemma AA01_EvidenceSubstitutionRejected(base: Context, overrideValid: bool, rule
 /** AA01 — missing workspace authority is never fabricated by composition. */
 lemma AA01_NoEvidenceFabrication(base: Context, overrideValid: bool, ruleMatchAfter: bool)
   requires !base.denyRule
+  requires !base.independentRequirement
   requires base.pathBearing && !base.cwdPresent
   ensures Decide(Compose(base, overrideValid, ruleMatchAfter)).OrdinaryAsk?
 {
@@ -597,15 +676,39 @@ lemma AA02_HardDenyAbsorbing(base: Context, overrideValid: bool, ruleMatchAfter:
 {
 }
 
-/** AA02 — an independent requirement survives ALL as a BLOCKED obligation. */
+/**
+ * AA02 — an independent requirement survives ALL as a BLOCKED obligation.
+ * C3 W0.2: stated WITHOUT eligibility/path/temp preconditions so the
+ * combined-constraint inputs are NOT excluded: any context carrying an
+ * unfulfilled independent requirement (and no hard deny) is BlockedAsk.
+ */
 lemma AA02_IndependentRequirementBlocked(base: Context, overrideValid: bool, ruleMatchAfter: bool)
   requires !base.denyRule
-  requires base.eligible && base.independentRequirement
-  requires !base.pathBearing || EvidenceBound(base)
-  requires !base.requiresTempEvidence || base.tempEvidenceValid
+  requires base.independentRequirement
   ensures Decide(Compose(base, overrideValid, ruleMatchAfter)).BlockedAsk?
 {
-  AA01_EvidenceConserved(base, overrideValid, ruleMatchAfter);
+}
+
+/** AA02 (C3 W0.2) — the independent requirement CANNOT be shadowed by any
+ *  ordinary ASK, model hint, eligibility, path or temp fact. Stated for ALL
+ *  contexts, not only the ones whose ordinary conditions happen to hold. */
+lemma AA02_IndependentRequirementNotShadowed(c: Context)
+  requires !c.denyRule
+  requires c.independentRequirement
+  ensures Decide(c).BlockedAsk?
+  ensures !Decide(c).OrdinaryAsk?
+  ensures !Decide(c).AutoGrant?
+{
+}
+
+/** AA02 (C3 W0.2) — the residual ordinary decision is an ordinary class only
+ *  (AutoGrant or OrdinaryAsk): it can never be BlockedAsk or Deny because the
+ *  independent requirement is cleared and a hard deny would already have
+ *  absorbed the occurrence. This keeps `SatisfyRequirement` total and bounded. */
+lemma ResidualDecisionIsOrdinaryOrAuto(c: Context)
+  requires !c.denyRule
+  ensures ResidualDecision(c).AutoGrant? || ResidualDecision(c).OrdinaryAsk?
+{
 }
 
 /** AA02 — a hard deny is never converted to an executable grant by Decide. */
@@ -857,18 +960,58 @@ lemma AA02_BlockedOrdinaryYesTraceNeverDispatches(st: State, o: Occurrence, c: C
   AdmitPreservesValid(st, o, c, rev);
 }
 
-/** AA02 — only separate authenticated authority satisfies a blocked obligation. */
-lemma AA02_SeparateAuthoritySatisfiesBlocked(st: State, o: Occurrence)
+/**
+ * AA02 (C3 W0.2) — COMBINED CONSTRAINT trace: for ANY context carrying an
+ * unfulfilled independent requirement (with or without eligibility / path /
+ * temp / hint facts — no eligibility or evidence preconditions here):
+ *   - admission records the occurrence as BLOCKED (never pending, never granted)
+ *   - an ordinary YES / NO / NonAnswer response is INERT (no pending to answer)
+ *   - dispatch is inert (no grant, no dispatch event)
+ *   - re-admission is a no-op (no new authority)
+ *   - the occurrence never appears in the VIEWER projection (it is not pending)
+ *   - a task/epoch switch leaves no dispatchable stale obligation
+ */
+lemma AA02_CombinedConstraintOrdinaryYesNeverDispatches(st: State, o: Occurrence, c: Context,
+  r: Response, rev: int, task: int, epoch: int)
+  requires Valid(st) && AdmitEnabled(st, o)
+  requires !c.denyRule && c.independentRequirement
+  ensures var st1 := AdmitAndDecide(st, o, c, rev);
+    Decide(c).BlockedAsk? &&
+    o in st1.blocked && o !in st1.pending && o !in st1.autoGranted && o !in st1.manualGranted &&
+    (var st2 := ConsumeResponse(st1, o, r); st2 == st1 && !DispatchPermitted(st2, o)) &&
+    (var st3 := Dispatch(st1, o); st3 == st1 && o !in st3.dispatched) &&
+    AdmitAndDecide(st1, o, c, rev) == st1 &&
+    (forall t, e :: o !in Projected(st1, t, e)) &&
+    (var st4 := SwitchIdentity(st1, task, epoch); !DispatchPermitted(st4, o) && Valid(st1))
+{
+  AA02_IndependentRequirementNotShadowed(c);
+  AdmitPreservesValid(st, o, c, rev);
+}
+
+/**
+ * AA02 (C3 W0.2) — only separate authenticated authority satisfies a blocked
+ * obligation, AND satisfaction is governed by the residual ordinary decision:
+ *   - residual AutoGrant   -> separateGranted, dispatch permitted
+ *   - residual OrdinaryAsk -> re-admitted as ordinary pending (with revision),
+ *                             matching ordinary YES still required
+ * Separate authority is never an automatic grant of unrelated missing
+ * ordinary conditions.
+ */
+lemma AA02_SeparateAuthoritySatisfiesBlocked(st: State, o: Occurrence, rev: int)
   requires Valid(st) && o in st.blocked && IsActive(st, o) && o !in st.revoked
-  ensures var st1 := SatisfyRequirement(st, o);
-    o in st1.separateGranted && o !in st1.blocked && Valid(st1)
+  ensures var st1 := SatisfyRequirement(st, o, rev);
+    o !in st1.blocked && Valid(st1) &&
+    ((st.blockedResidual[o].AutoGrant? && o in st1.separateGranted &&
+      DispatchPermitted(st1, o) && o !in st1.pending) ||
+     (st.blockedResidual[o].OrdinaryAsk? && o in st1.pending && o in st1.pendingRev &&
+      st1.pendingRev[o] == rev && o !in st1.separateGranted && !DispatchPermitted(st1, o)))
 {
 }
 
 /** Step preservation: SatisfyRequirement preserves the invariant. */
-lemma SeparatePreservesValid(st: State, o: Occurrence)
+lemma SeparatePreservesValid(st: State, o: Occurrence, rev: int)
   requires Valid(st)
-  ensures Valid(SatisfyRequirement(st, o))
+  ensures Valid(SatisfyRequirement(st, o, rev))
 {
 }
 
@@ -1155,7 +1298,7 @@ lemma AA10_ManualApprovalEnablesDispatch(st: State, o: Occurrence, c: Context, r
 datatype Event =
   | EAdmit(o: Occurrence, c: Context, rev: int)
   | EConsume(o: Occurrence, r: Response)
-  | ESatisfy(o: Occurrence)
+  | ESatisfy(o: Occurrence, rev: int)
   | ERevoke(o: Occurrence)
   | EDispatch(o: Occurrence)
   | ESwitch(task: int, epoch: int)
@@ -1166,7 +1309,7 @@ function Step(st: State, ev: Event): State
   match ev
   case EAdmit(o, c, rev) => AdmitAndDecide(st, o, c, rev)
   case EConsume(o, r) => ConsumeResponse(st, o, r)
-  case ESatisfy(o) => SatisfyRequirement(st, o)
+  case ESatisfy(o, rev) => SatisfyRequirement(st, o, rev)
   case ERevoke(o) => Revoke(st, o)
   case EDispatch(o) => Dispatch(st, o)
   case ESwitch(task, epoch) => SwitchIdentity(st, task, epoch)
@@ -1181,7 +1324,7 @@ lemma StepPreservesValid(st: State, ev: Event)
   match ev
   case EAdmit(o, c, rev) => AdmitPreservesValid(st, o, c, rev);
   case EConsume(o, r) => ConsumePreservesValid(st, o, r);
-  case ESatisfy(o) => SeparatePreservesValid(st, o);
+  case ESatisfy(o, rev) => SeparatePreservesValid(st, o, rev);
   case ERevoke(o) => RevokePreservesValid(st, o);
   case EDispatch(o) => DispatchPreservesValid(st, o);
   case ESwitch(task, epoch) => SwitchIdentityPreservesValid(st, task, epoch);
@@ -1465,21 +1608,76 @@ method WitnessBlockedRequirementOrdinaryYes() returns (st: State)
 }
 
 /**
- * WITNESS: a blocked requirement IS satisfiable by separate authenticated
- * authority (the negative class is not a dead end).
+ * WITNESS (C3 W0.2): a blocked requirement IS satisfiable by separate
+ * authenticated authority AND the residual ordinary class is AutoGrant
+ * (valid task ALL, bound evidence, eligible) — so the negative class is not a
+ * dead end and the residual is legitimately satisfied.
  */
 method WitnessRequirementSatisfiedSeparately() returns (st: State)
   ensures Valid(st)
   ensures exists o :: o in st.separateGranted && o in st.dispatched
 {
-  var c := BlockedCtx(Ctx(Manual, false, false, false));
+  var c := BlockedCtx(Compose(Ctx(Manual, false, false, false), true, true));
   var o := Occurrence(10, 51, 7, 1);
   var s0 := InitialState(7, 1);
   var s1 := AdmitAndDecide(s0, o, c, 107);
-  var s2 := SatisfyRequirement(s1, o);
+  assert Decide(c).BlockedAsk?;
+  var s2 := SatisfyRequirement(s1, o, 107);
   var s3 := Dispatch(s2, o);
   assert Valid(s1);
   assert Valid(s2);
+  assert Valid(s3);
+  st := s3;
+}
+
+/**
+ * WITNESS (C3 W0.2): separate authority is a NECESSARY PREREQUISITE, not an
+ * automatic grant — with residual OrdinaryAsk (manual mode) the satisfied
+ * requirement re-admits the occurrence as ordinary pending, which still needs
+ * a matching ordinary YES before dispatch.
+ */
+method WitnessSeparateAuthorityResidualOrdinaryNeedsApproval() returns (st: State)
+  ensures Valid(st)
+  ensures exists o :: (o in st.manualGranted && o in st.dispatched)
+{
+  var c := BlockedCtx(Ctx(Manual, false, false, false));
+  var o := Occurrence(70, 130, 7, 1);
+  var s0 := InitialState(7, 1);
+  var s1 := AdmitAndDecide(s0, o, c, 130);
+  assert Decide(c).BlockedAsk?;
+  var s2 := SatisfyRequirement(s1, o, 131);
+  assert o in s2.pending && !DispatchPermitted(s2, o);
+  var rYes := Response(o, Approve, 7, 1, 131);
+  var s3 := ConsumeResponse(s2, o, rYes);
+  var s4 := Dispatch(s3, o);
+  assert Valid(s1);
+  assert Valid(s2);
+  assert Valid(s3);
+  assert Valid(s4);
+  st := s4;
+}
+
+/**
+ * WITNESS (C3 W0.2): a COMBINED-CONSTRAINT context (independent requirement +
+ * unbound path evidence, no hard deny) is blocked and an ordinary matching YES
+ * never dispatches it; the block survives the response.
+ */
+method WitnessCombinedConstraintBlocked() returns (st: State)
+  ensures Valid(st)
+  ensures exists o :: (o in st.blocked && o !in st.pending && o !in st.manualGranted &&
+    o !in st.dispatched && !DispatchPermitted(st, o))
+{
+  var c := Context(Manual, false, false, {1, 2}, 7, true, NoEvidence, true, true,
+    false, false, false, true, true, 42);
+  var o := Occurrence(71, 131, 7, 1);
+  var rYes := Response(o, Approve, 7, 1, 132);
+  var s0 := InitialState(7, 1);
+  var s1 := AdmitAndDecide(s0, o, c, 132);
+  assert Decide(c).BlockedAsk?;
+  var s2 := ConsumeResponse(s1, o, rYes);
+  var s3 := Dispatch(s2, o);
+  assert Valid(s1);
+  assert s2 == s1;
   assert Valid(s3);
   st := s3;
 }

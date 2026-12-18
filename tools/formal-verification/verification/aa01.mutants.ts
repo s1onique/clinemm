@@ -22,7 +22,7 @@ import { fileURLToPath } from "node:url"
 const HERE = dirname(fileURLToPath(import.meta.url))
 const MODEL = join(HERE, "aa01.auto-approval-authority.dfy")
 const DAFNY = process.env.DAFNY_BIN ?? "dafny"
-const EXPECTED_MODEL_SHA256 = "640f8623567b8a34be184ee3518e093420a1b24f9d36602497d216a62eb8a9d9"
+const EXPECTED_MODEL_SHA256 = "31a00ddc5a5f16e52c0cfe46e1e7b3bb39eed4dd111b9d0028bd25b6597d1ac3"
 
 interface ProofMutant {
 	readonly id: string
@@ -215,6 +215,16 @@ const MUTANTS: readonly ProofMutant[] = [
 		newText: "predicate AdmitEnabled(st: State, o: Occurrence)\n{\n  st.rejected == {} &&\n  o !in st.admitted &&\n",
 		expectedLemma: "WitnessFreshOccurrenceAfterRejection",
 	},
+	{
+		id: "M21",
+		property: "non-waivable independent requirement cannot be shadowed by an ordinary ASK",
+		description: "Decide moves the independent requirement BELOW the waivable eligibility/path ASK conditions (re-introduces the C2 combined-constraint shadowing)",
+		oldText:
+			"  else if c.independentRequirement then\n    BlockedAsk(RIndependent)\n  else if !c.eligible then\n    OrdinaryAsk(RNotEligible)\n  else if c.pathBearing && !EvidenceBound(c) then\n    OrdinaryAsk(RPathEvidence)",
+		newText:
+			"  else if !c.eligible then\n    OrdinaryAsk(RNotEligible)\n  else if c.pathBearing && !EvidenceBound(c) then\n    OrdinaryAsk(RPathEvidence)\n  else if c.independentRequirement then\n    BlockedAsk(RIndependent)",
+		expectedLemma: "AA02_IndependentRequirementNotShadowed",
+	},
 ]
 
 interface RunResult {
@@ -330,7 +340,7 @@ const receiptPath = process.env.AA01_MUTANTS_RECEIPT
 if (receiptPath) {
 	const versionRes = spawnSync(DAFNY, ["--version"], { encoding: "utf8" })
 	const receipt = {
-		act: "ACT-CLINEMM-VTK-AA-01-C2",
+		act: "ACT-CLINEMM-VTK-AA-01-C3",
 		witness: "aa01.mutants.ts",
 		witnessSha256: sha256(readFileSync(fileURLToPath(import.meta.url), "utf8")),
 		cwd: process.cwd(),

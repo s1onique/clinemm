@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url"
 const HERE = dirname(fileURLToPath(import.meta.url))
 const MODEL = join(HERE, "aa01.auto-approval-authority.dfy")
 const DAFNY = process.env.DAFNY_BIN ?? "dafny"
-const EXPECTED_MODEL_SHA256 = "640f8623567b8a34be184ee3518e093420a1b24f9d36602497d216a62eb8a9d9"
+const EXPECTED_MODEL_SHA256 = "31a00ddc5a5f16e52c0cfe46e1e7b3bb39eed4dd111b9d0028bd25b6597d1ac3"
 
 /** The AA01–AA10 + trace theorem roster that MUST be present (C2 contract). */
 const REQUIRED_LEMMAS: ReadonlyArray<string> = [
@@ -42,6 +42,9 @@ const REQUIRED_LEMMAS: ReadonlyArray<string> = [
 	"AA02_OrdinaryApprovalCannotSatisfyBlocked",
 	"AA02_BlockedOrdinaryYesTraceNeverDispatches",
 	"AA02_SeparateAuthoritySatisfiesBlocked",
+	"AA02_IndependentRequirementNotShadowed",
+	"ResidualDecisionIsOrdinaryOrAuto",
+	"AA02_CombinedConstraintOrdinaryYesNeverDispatches",
 	// AA03 ordinary pending / approval / rejection
 	"AA03_OrdinaryManualIsAsk",
 	"AA03_ManualCreatesOwnedPending",
@@ -116,6 +119,8 @@ const REQUIRED_WITNESSES: ReadonlyArray<string> = [
 	"WitnessForeignRejectionDoesNotCancelPending",
 	"WitnessBlockedRequirementOrdinaryYes",
 	"WitnessRequirementSatisfiedSeparately",
+	"WitnessSeparateAuthorityResidualOrdinaryNeedsApproval",
+	"WitnessCombinedConstraintBlocked",
 	"WitnessInvalidAdmissionAfterRevocation",
 	"WitnessStaleTaskSwitch",
 	"WitnessEqualTextDistinctDispatchEvents",
@@ -212,7 +217,7 @@ if (receiptPath) {
 		receiptPath,
 		JSON.stringify(
 			{
-				act: "ACT-CLINEMM-VTK-AA-01-C2",
+				act: "ACT-CLINEMM-VTK-AA-01-C3",
 				producer: "aa01.formal-verify.ts",
 				producerSha256: sha256(readFileSync(fileURLToPath(import.meta.url), "utf8")),
 				model: "tools/formal-verification/verification/aa01.auto-approval-authority.dfy",
