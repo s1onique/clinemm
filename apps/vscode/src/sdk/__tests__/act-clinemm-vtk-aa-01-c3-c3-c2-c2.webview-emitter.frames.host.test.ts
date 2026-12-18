@@ -14,14 +14,34 @@ import { validateEmitterFramesArtifact } from "@shared/aa01-c3c3c2-projection-ar
 import { approvalRequestIdFields } from "@shared/approval-response-emission"
 import type { ClineMessage } from "@shared/ExtensionMessage"
 import { AskResponseRequest } from "@shared/proto/cline/task"
-import { describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { buildHostSeam, finishStep, toolCallStep } from "./fixtures/aa01-c3-c3-c2-host-response-seam"
+
+const originalSandbox = process.env.CLINEMM_EXPERIMENTAL_SANDBOX
+beforeEach(() => {
+	// The production background run_commands path consults the sandbox feature
+	// flag; the C3-C3-C4 witness turns it off so the controlled supervisor is used.
+	process.env.CLINEMM_EXPERIMENTAL_SANDBOX = "off"
+})
+afterEach(() => {
+	if (originalSandbox === undefined) {
+		delete process.env.CLINEMM_EXPERIMENTAL_SANDBOX
+	} else {
+		process.env.CLINEMM_EXPERIMENTAL_SANDBOX = originalSandbox
+	}
+})
 
 vi.mock("@/shared/services/Logger", () => ({
 	Logger: { error: vi.fn(), log: vi.fn(), warn: vi.fn(), debug: vi.fn(), info: vi.fn() },
 }))
 vi.mock("@/services/telemetry", () => ({
-	telemetryService: { captureGrpcResponseSize: () => {} },
+	telemetryService: {
+		captureGrpcResponseSize: () => {},
+		captureTerminalExecution: () => {},
+		captureTerminalUserIntervention: () => {},
+	},
+	TerminalUserInteractionAction: { PROCESS_WHILE_RUNNING: "process_while_running" },
+	TerminalUserInterventionAction: { PROCESS_WHILE_RUNNING: "process_while_running" },
 }))
 vi.mock("@core/storage/StateManager", () => ({
 	StateManager: {
