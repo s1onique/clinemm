@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-ALS-04-SUMMARY",
+  "kind": "file",
+  "title": "ALS-04 evidence record: read-only code_intelligence tool (D2 partial)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-ALS-04/summary.md",
+  "sha256": "40e60929e893efa82a6280e882ff7f9422c812c8922d44c6b4a2ba8183fe24fe",
+  "item_id": "EPIC-CLINEMM-ALS-01/ALS-04",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 10509,
+  "source_head": "ce1d08bd9431af359368147922bd6dc1110e761d",
+  "publication_head": "f8debc7693f7e6b61fe841a1cf8311b95459e4ca",
+  "verified": true
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-ALS-04",
+  "item_id": "EPIC-CLINEMM-ALS-01/ALS-04",
+  "item_ids": [
+    "EPIC-CLINEMM-ALS-01/ALS-04"
+  ],
+  "title": "ACT-CLINEMM-ALS-04 — Read-only semantic code intelligence MVP",
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "D2_SEMANTIC_CODE_INTELLIGENCE_MVP_PARTIAL",
+  "retained_obligation": "pending",
+  "note": "D2 PARTIAL: read-only code_intelligence tool (definition/references/hover) implemented via createVscodeExtraTools, dogfood-gated (code-intelligence, DOGFOOD_DEFAULT_ON_QUALIFIED), realpath authority + editor trust + bounded results/deadline/lane. S01-S07,S09 PASS; S08 actual built-in editor provider NOT established (SYNTHETIC_REAL only; no VSIX/GUI dogfood authorized). Reopen: operator-run extension-host qualification. No push."
+}

@@ -8,6 +8,13 @@
   "lifecycle": "open",
   "acceptance": "pending",
   "priority": "P2",
-  "evidence_quality": "none",
-  "revision": 1
+  "evidence_quality": "verified",
+  "revision": 2,
+  "evidence": [
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-ALS-04-SUMMARY",
+      "quality": "verified",
+      "class": "structural"
+    }
+  ]
 }
