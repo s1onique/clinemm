@@ -148,8 +148,15 @@ describe.skipIf(!RUN_DIR || !RUN_ID)("C2 W1 host frame producer", () => {
 			expect(askB?.approvalRequestId).toBeTruthy()
 			expect(askB?.approvalRequestId).not.toBe(ask?.approvalRequestId)
 
-			// tear down the pending B occurrence (fixture reset) before the C4 scenario
-			seam.coordinator.clearPending("W3 C4 reset")
+			// Settle the pending B occurrence through its own bound decision (a
+			// matching NO), so the committed turn state is no longer
+			// awaiting_approval anchored on B before the C4 scenario starts.
+			await seam.deliverIngressRequest(
+				AskResponseRequest.create({
+					responseType: "noButtonClicked",
+					...approvalRequestIdFields(askB.approvalRequestId),
+				}),
+			)
 			await runB
 
 			// ACT-CLINEMM-VTK-AA-01-C3-C3-C4 (W3): authentic background terminal
