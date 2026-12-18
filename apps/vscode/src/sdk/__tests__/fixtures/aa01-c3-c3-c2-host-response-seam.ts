@@ -1,0 +1,465 @@
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C3-C2 — shared authentic host response seam.
+ *
+ * Extracted from the authentic C1 committed-projection host fixture so the
+ * response-ownership / lifecycle witnesses reuse ONE real host/response/SDK
+ * fixture instead of each rebuilding it. Real production pieces (unchanged):
+ *   - production authorization closures, SdkInteractionCoordinator,
+ *     SdkMessageCoordinator, createTaskProxy, SdkFollowupCoordinator,
+ *     SdkController prototype publisher, core/controller/task/askResponse,
+ *     AgentRuntime with a counted executor.
+ * Substituted (declared): model provider transport (ScriptedModel), OS command
+ * executor (counted executor), fixture `this` for the SdkController prototype,
+ * inert StateManager reader, stable active-session read.
+ *
+ * EVIDENCE CLASS: REAL_PRODUCTION_SEAM. NOT LIVE. Dispatch admission only.
+ */
+import { createHash } from "node:crypto"
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs"
+import { join } from "node:path"
+import { AgentRuntime, type AgentTool } from "@cline/agents"
+import type { SandboxMode } from "@cline/core"
+import type { AgentModel, AgentModelEvent, AgentModelRequest, AgentToolContext } from "@cline/shared"
+import { subscribeToState } from "@core/controller/state/subscribeToState"
+import { askResponse as handleAskResponse } from "@core/controller/task/askResponse"
+import { type AutoApprovalSettings, DEFAULT_AUTO_APPROVAL_SETTINGS } from "@shared/AutoApprovalSettings"
+import type { ExtensionState } from "@shared/ExtensionMessage"
+import { EmptyRequest } from "@shared/proto/cline/common"
+import { AskResponseRequest } from "@shared/proto/cline/task"
+import { resolveActiveTemporaryExternalCanonicalRootsFromBackingFile } from "@shared/storage/temporaryExternalPathAuthorities"
+import { vi } from "vitest"
+import { MessageIdMinter } from "../../message-id-minter"
+import { MessageTranslatorState } from "../../message-translator"
+import { PublishedTaskStateStore } from "../../published-task-state"
+import {
+	buildSdkControllerEvaluateCommandToolApproval,
+	buildSdkControllerPathAuthorityEvidence,
+	buildSdkControllerResolveHostAuthorization,
+	Controller as SdkController,
+} from "../../SdkController"
+import { SdkFollowupCoordinator } from "../../sdk-followup-coordinator"
+import { SdkInteractionCoordinator, type ToolApprovalRequest } from "../../sdk-interaction-coordinator"
+import { SdkMessageCoordinator } from "../../sdk-message-coordinator"
+import { SessionAutoApprovalStore } from "../../session-auto-approval"
+import { createTaskProxy, type TaskProxy } from "../../task-proxy"
+import { TurnStateTracker } from "../../turn-state-tracker"
+
+export const sha256 = (text: string): string => createHash("sha256").update(text, "utf8").digest("hex")
+
+export interface WireFrame {
+	label: string
+	stateJson: string
+	sha256: string
+	stateVersion: number | undefined
+	epoch: number | undefined
+	turnPhase: string | undefined
+}
+
+export interface ExecutorAdmission {
+	toolCallId: string
+	input: unknown
+}
+
+export interface DecisionRecord {
+	toolCallId: string | undefined
+	approved: boolean | undefined
+	kind: string | undefined
+	source: string | undefined
+	reason: string | undefined
+}
+
+export interface PendingApprovalOwner {
+	toolCallId: string
+	messageTs: number
+	toolName: string
+}
+
+export class ScriptedModel implements AgentModel {
+	readonly requests: AgentModelRequest[] = []
+	constructor(private readonly steps: Array<() => AgentModelEvent[]>) {}
+	async stream(request: AgentModelRequest): Promise<AsyncIterable<AgentModelEvent>> {
+		this.requests.push(request)
+		const step = this.steps.shift()
+		const events = step ? step() : []
+		return (async function* () {
+			for (const event of events) yield event
+		})()
+	}
+}
+
+export function toolCallStep(toolCallId: string, input: unknown, toolName = "run_commands"): () => AgentModelEvent[] {
+	return () => [
+		{ type: "tool-call-delta", toolCallId, toolName, input },
+		{ type: "finish", reason: "tool-calls" },
+	]
+}
+
+export function finishStep(): AgentModelEvent[] {
+	return [
+		{ type: "text-delta", text: "done" },
+		{ type: "finish", reason: "stop" },
+	]
+}
+
+/** Inert StateManager reader: every unrelated key is absent. */
+function inertStateManager(): never {
+	const target: Record<string, unknown> = {
+		getApiConfiguration: () => ({}),
+		getRemoteConfigSettings: () => undefined,
+	}
+	return new Proxy(target, {
+		get(source, property) {
+			if (property in source) {
+				return (source as Record<string | symbol, unknown>)[property as string]
+			}
+			if (typeof property === "string" && property.startsWith("get")) {
+				return () => undefined
+			}
+			return undefined
+		},
+	}) as never
+}
+
+export interface HostSeam {
+	workspaceRoot: string
+	pkgPath: string
+	insideDir: string
+	minter: MessageIdMinter
+	turnStateTracker: TurnStateTracker
+	frames: WireFrame[]
+	waitForFrames: (count: number) => Promise<void>
+	setNextPostLabel: (label: string) => void
+	publish: (label: string) => Promise<WireFrame>
+	task: TaskProxy
+	coordinator: SdkInteractionCoordinator
+	decisions: DecisionRecord[]
+	executorInvocations: ExecutorAdmission[]
+	executor: ReturnType<typeof vi.fn>
+	buildRuntime: (steps: Array<() => AgentModelEvent[]>) => AgentRuntime
+	deliverIngress: (
+		responseType: "yesButtonClicked" | "noButtonClicked" | "messageResponse",
+		text?: string,
+	) => Promise<void>
+	/** Build the canonical wire response request the UI producer emits. */
+	buildCanonicalResponse: (
+		responseType: "yesButtonClicked" | "noButtonClicked" | "messageResponse",
+		text?: string,
+	) => AskResponseRequest
+	/** Deliver an exact (possibly held/delayed) wire request object. */
+	deliverIngressRequest: (request: AskResponseRequest) => Promise<void>
+	queuedFollowUps: Array<{ sessionId: string; prompt: string }>
+	pendingApprovalOwner: () => PendingApprovalOwner | undefined
+	cleanup: () => void
+}
+
+export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
+	const workspaceRoot = realpathSync(process.cwd())
+	mkdirSync(join(workspaceRoot, ".factory/tmp"), { recursive: true })
+	const insideDir = mkdtempSync(join(workspaceRoot, ".factory/tmp/aa01c3c3c2-"))
+	const pkgPath = join(insideDir, "package.json")
+	writeFileSync(pkgPath, '{ "name": "aa01c3c3c2-witness", "private": true }\n', "utf8")
+
+	const store = new SessionAutoApprovalStore()
+	const settings = {
+		persisted: DEFAULT_AUTO_APPROVAL_SETTINGS as AutoApprovalSettings,
+		sandboxMode: undefined as SandboxMode | undefined,
+	}
+	const minter = new MessageIdMinter()
+	const turnStateTracker = new TurnStateTracker(minter)
+	const messageTranslatorState = new MessageTranslatorState(minter)
+	const backingFilePath = join(insideDir, `globalState-${Math.random().toString(36).slice(2)}.json`)
+
+	const frames: WireFrame[] = []
+	const frameWaiters: Array<() => void> = []
+	let publishLabel = "subscription_initial"
+	const responseStream = async (response: { stateJson?: string }, _isLast: boolean): Promise<void> => {
+		if (typeof response.stateJson !== "string") return
+		const parsed = JSON.parse(response.stateJson) as ExtensionState
+		frames.push({
+			label: publishLabel,
+			stateJson: response.stateJson,
+			sha256: sha256(response.stateJson),
+			stateVersion: parsed.stateVersion,
+			epoch: parsed.epoch,
+			turnPhase: parsed.turnState?.phase,
+		})
+		for (const waiter of frameWaiters.splice(0, frameWaiters.length)) waiter()
+	}
+	const waitForFrames = async (count: number): Promise<void> => {
+		while (frames.length < count) {
+			await new Promise<void>((resolveFrame) => frameWaiters.push(resolveFrame))
+		}
+	}
+
+	const queuedFollowUps: Array<{ sessionId: string; prompt: string }> = []
+	const activeSession = {
+		sessionId,
+		isRunning: true,
+		sdkHost: { pendingPrompts: async () => [] as unknown[] },
+	}
+
+	let taskProxy: TaskProxy
+	let coordinator: SdkInteractionCoordinator
+	let followups: SdkFollowupCoordinator
+
+	const onAskResponse = async (text?: string, images?: string[], files?: string[]): Promise<void> => {
+		await followups.askResponse(text, images, files, taskProxy.taskState.askResponse, turnStateTracker.currentPhase)
+	}
+	taskProxy = createTaskProxy(sessionId, onAskResponse, async () => undefined)
+	const task = taskProxy
+	const messages = new SdkMessageCoordinator({ getTask: () => task })
+
+	followups = new SdkFollowupCoordinator({
+		interactions: {
+			resolvePendingToolApproval: (
+				prompt: string | undefined,
+				responseType: string | undefined,
+				images?: string[],
+				files?: string[],
+			) => coordinator.resolvePendingToolApproval(prompt, responseType as never, images, files),
+			resolvePendingAskQuestion: (prompt: string | undefined, images?: string[], files?: string[]) =>
+				coordinator.resolvePendingAskQuestion(prompt, images, files),
+		},
+		sessions: {
+			getActiveSession: () => activeSession,
+			setRunning: () => undefined,
+			fireAndForgetSend: (_sdkHost: unknown, sid: string, prompt: string) => {
+				queuedFollowUps.push({ sessionId: sid, prompt })
+			},
+		},
+		getTask: () => task,
+		runExclusive: async (operation: () => Promise<void>) => {
+			await operation()
+		},
+		resolveContextMentions: async (text: string) => text,
+		postStateToWebview: async () => undefined,
+	} as never)
+
+	const publishedTaskState = new PublishedTaskStateStore()
+	const publisherThis: Record<string, unknown> = {
+		context: {
+			workspaceState: { get: () => undefined, update: () => undefined },
+			globalStorageUri: { fsPath: "/tmp" },
+			subscriptions: [],
+		},
+		task,
+		sessions: { getActiveSession: () => activeSession },
+		messageTranslatorState,
+		turnStateTracker,
+		stateManager: inertStateManager(),
+		mcpHub: undefined,
+		backgroundCommandRunning: false,
+		backgroundCommandTaskId: undefined,
+		backgroundCommandJobStates: {},
+		backgroundCommandJobOwners: {},
+		foregroundCommands: { isRunning: false },
+		isRemoteConfigAvailable: false,
+		currentRemoteConfigRevision: 0,
+		ensureWorkspaceManager: async () => undefined,
+		modelProfilesOwner: undefined,
+		workingContextHostCapture: undefined,
+		taskHistory: { listHistory: async () => [] },
+		taskTelemetry: { get: () => undefined },
+		sessionAutoApproval: { snapshot: () => ({ override: undefined, sessionId: undefined, armed: false }) },
+		sessionEvents: undefined,
+		cloud: {
+			getCurrentTaskInfo: () => undefined,
+			getCloudModelId: () => undefined,
+			nextCloudModelId: () => undefined,
+			clinePassSubscribed: () => false,
+		},
+		cloudTaskTarget: { view: () => undefined },
+		getLocalShadowProjection: () => undefined,
+		getLocalShadowPhase: () => undefined,
+		getLocalShadowTurnSeqForPhase: () => undefined,
+		projectCacheTelemetryForPublication: () => undefined,
+		computeMycTelemetryProjection: () => undefined,
+		computeMycPrimeAutomationProjection: () => undefined,
+		getWorkspaceRoot: async () => workspaceRoot,
+		getNoWorkspaceFallback: async () => workspaceRoot,
+		publishedTaskState,
+	}
+	const prototype = SdkController.prototype as unknown as {
+		getStateToPostToWebview: (this: unknown) => Promise<ExtensionState>
+		flushStateToWebview: (this: unknown) => Promise<void>
+		capturePublishedTaskState: (this: unknown, state: ExtensionState) => void
+	}
+	publisherThis.getStateToPostToWebview = () => prototype.getStateToPostToWebview.call(publisherThis)
+	publisherThis.capturePublishedTaskState = (state: ExtensionState) =>
+		prototype.capturePublishedTaskState.call(publisherThis, state)
+
+	let pendingPostLabel = "unlabelled_post"
+	const postStateToWebview = async (): Promise<void> => {
+		publishLabel = pendingPostLabel
+		await prototype.flushStateToWebview.call(publisherThis)
+	}
+	const publish = async (label: string): Promise<WireFrame> => {
+		const before = frames.length
+		pendingPostLabel = label
+		await postStateToWebview()
+		if (frames.length === before) {
+			await waitForFrames(before + 1)
+		}
+		return frames[frames.length - 1]!
+	}
+
+	await subscribeToState(
+		{
+			getStateToPostToWebview: async () =>
+				({ stateVersion: 0, epoch: 0, clineMessages: [], turnState: { phase: "idle", seq: 0 } }) as never,
+		} as never,
+		EmptyRequest.create({}),
+		responseStream as never,
+	)
+
+	const decisions: DecisionRecord[] = []
+	const productionResolveHostAuthorization = buildSdkControllerResolveHostAuthorization({
+		getPersistedAutoApprovalSettings: () => settings.persisted,
+		getSessionId: () => sessionId,
+		getOverride: (sid) => store.getOverride(sid),
+		resolveActiveTemporaryExternalCanonicalRoots: () =>
+			resolveActiveTemporaryExternalCanonicalRootsFromBackingFile({ backingFilePath }),
+		buildPathAuthorityEvidence: (toolInput, temporaryExternalCanonicalRoots) =>
+			buildSdkControllerPathAuthorityEvidence({
+				toolInput,
+				temporaryExternalCanonicalRoots,
+				getLastKnownWorkspaceRoot: () => workspaceRoot,
+				getWorkspacePaths: async () => [workspaceRoot],
+				getWorkspaceRoot: async () => workspaceRoot,
+			}),
+		mcpHub: undefined,
+		resolveSandboxMode: () => settings.sandboxMode,
+	})
+	const callback = buildSdkControllerEvaluateCommandToolApproval({
+		resolveHostAuthorization: (toolName, requestInput) => productionResolveHostAuthorization(toolName, requestInput),
+		getHelper: () => ({ invoke: async (_input: unknown) => null }) as never,
+	})
+	const evaluateCommandToolApproval = async (request: ToolApprovalRequest) => {
+		const result = await callback({
+			sessionId,
+			toolName: request.toolName,
+			input: request.input,
+		})
+		if (result !== undefined) {
+			decisions.push({
+				toolCallId: request.toolCallId,
+				approved: result.approved,
+				kind: result.decision?.kind,
+				source: result.decision?.source,
+				reason: result.decision?.reason,
+			})
+		}
+		return result ?? undefined
+	}
+
+	coordinator = new SdkInteractionCoordinator({
+		messages,
+		getSessionId: () => sessionId,
+		postStateToWebview,
+		getMinter: () => minter,
+		setTurnPhase: (phase, anchorTs, writerId) =>
+			turnStateTracker.setWithWriter(phase, anchorTs, {
+				writerId: (writerId ?? "unknown-legacy-writer") as never,
+				taskId: sessionId,
+				epoch: minter.epoch,
+			}),
+		recordApprovedToolMessage: (toolCallId, messageTs) =>
+			messageTranslatorState.recordApprovedToolMessageTs(toolCallId, messageTs),
+		recordDeniedToolApproval: (toolCallId, toolName, reason) =>
+			messageTranslatorState.recordDeniedToolApproval(toolCallId, toolName, reason),
+		evaluateCommandToolApproval,
+		getCwd: () => workspaceRoot,
+	})
+
+	const executorInvocations: ExecutorAdmission[] = []
+	const executor = vi.fn(async (input: unknown, context: AgentToolContext) => {
+		executorInvocations.push({
+			toolCallId: String((context as { toolCallId?: string }).toolCallId ?? ""),
+			input,
+		})
+		return { output: `fixture read: ${pkgPath}` }
+	})
+	const tool = {
+		name: "run_commands",
+		description: "Run shell commands",
+		inputSchema: { type: "object" },
+		execute: executor,
+	} as unknown as AgentTool
+
+	const buildRuntime = (steps: Array<() => AgentModelEvent[]>): AgentRuntime =>
+		new AgentRuntime({
+			sessionId,
+			agentId: "agent-aa01-c3c3c2",
+			conversationId: "conv-aa01-c3c3c2",
+			model: new ScriptedModel(steps),
+			tools: [tool],
+			toolPolicies: { "*": { autoApprove: false } },
+			requestToolApproval: (request) => coordinator.handleRequestToolApproval(request),
+		})
+
+	const ingressController = { task }
+	const buildCanonicalResponse = (
+		responseType: "yesButtonClicked" | "noButtonClicked" | "messageResponse",
+		text?: string,
+	): AskResponseRequest =>
+		AskResponseRequest.create(text === undefined ? { responseType } : { responseType, text })
+	const deliverIngressRequest = async (request: AskResponseRequest): Promise<void> => {
+		await handleAskResponse(ingressController as never, request)
+	}
+	const deliverIngress = async (
+		responseType: "yesButtonClicked" | "noButtonClicked" | "messageResponse",
+		text?: string,
+	) => {
+		await deliverIngressRequest(buildCanonicalResponse(responseType, text))
+	}
+
+	const pendingApprovalOwner = (): PendingApprovalOwner | undefined => {
+		const candidate = coordinator as unknown as {
+			pendingToolApprovalMessage?: { toolCallId: string; messageTs: number; toolName: string } | undefined
+			pendingToolApprovalResolve?: unknown
+		}
+		if (!candidate.pendingToolApprovalResolve || !candidate.pendingToolApprovalMessage) {
+			return undefined
+		}
+		return {
+			toolCallId: candidate.pendingToolApprovalMessage.toolCallId,
+			messageTs: candidate.pendingToolApprovalMessage.messageTs,
+			toolName: candidate.pendingToolApprovalMessage.toolName,
+		}
+	}
+
+	const cleanup = () => {
+		try {
+			rmSync(insideDir, { recursive: true, force: true })
+		} catch {
+			// best effort
+		}
+	}
+
+	return {
+		workspaceRoot,
+		pkgPath,
+		insideDir,
+		minter,
+		turnStateTracker,
+		frames,
+		waitForFrames,
+		setNextPostLabel: (label: string) => {
+			pendingPostLabel = label
+		},
+		publish,
+		task,
+		coordinator,
+		decisions,
+		executorInvocations,
+		executor,
+		buildRuntime,
+		deliverIngress,
+		buildCanonicalResponse,
+		deliverIngressRequest,
+		queuedFollowUps,
+		pendingApprovalOwner,
+		cleanup,
+	}
+}
+
