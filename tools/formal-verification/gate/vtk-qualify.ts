@@ -5577,7 +5577,7 @@ function vtk09VerifyProductionDetail(outDir: string, receiptText: string, target
 	const blockCount = new Map<string, number>()
 	for (const line of lines) {
 		if (line.length === 0) continue
-		const m = /^VARIANT ([A-Za-z0-9_]+) ([A-Z_]+)=(.*)$/.exec(line)
+		const m = /^VARIANT ([A-Za-z0-9_]+) ([A-Z0-9_]+)=(.*)$/.exec(line)
 		if (m === null) continue
 		const [, id, field, value] = m
 		if (id === undefined || field === undefined || value === undefined) continue
