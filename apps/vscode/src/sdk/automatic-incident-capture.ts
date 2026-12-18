@@ -63,6 +63,10 @@ import { captureIncidentTwlAllocation } from "./incident-twl-allocation"
 // ACT-CLINEMM-TEL-05-CAPTURE-DISCLOSURE-AND-COVERAGE-01 (W5.2): the
 // canonical observation-capacity capture, taken at the capture boundary.
 import { captureObservationCapacityDiagnostic } from "./observation-capacity-capture"
+// ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1 — F1: replay the
+// retained guarded reconciliation sink into an incident when it opens or
+// updates, so a pre-hold lifecycle is not lost.
+import { getReconciliationDiagnosticRecords } from "./reconciliation-diagnostic-capture"
 
 /**
  * The schema version of the persisted incident artifact. Bumped when
@@ -220,6 +224,39 @@ export interface AutomaticIncidentLoss {
  * The summary separates OBSERVATIONS from CONCLUSIONS. It never
  * asserts a root cause the evidence does not establish.
  */
+/**
+ * ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1 (F2): the membership
+ * classification of the blocking set.
+ *
+ *   KNOWN_COMPLETE  - a positive count AND a complete, cardinality-consistent
+ *                     identity set at the same boundary.
+ *   PARTIAL         - a positive count AND an incomplete identity set.
+ *   UNKNOWN         - a positive (or unobserved) count with NO identity set;
+ *                     this is NOT a known-empty membership.
+ *   KNOWN_EMPTY     - a positively observed ZERO count with an empty set.
+ */
+export type AutomaticIncidentBlockingMembership = "KNOWN_COMPLETE" | "PARTIAL" | "UNKNOWN" | "KNOWN_EMPTY"
+
+/**
+ * Classify the blocking membership from the count and the identity set
+ * observed at the SAME boundary.
+ */
+export function classifyBlockingMembership(
+	blockingJobCount: number | "UNOBSERVED",
+	blockingJobIdsCount: number,
+): AutomaticIncidentBlockingMembership {
+	if (typeof blockingJobCount !== "number") {
+		return blockingJobIdsCount > 0 ? "PARTIAL" : "UNKNOWN"
+	}
+	if (blockingJobCount === 0) {
+		return blockingJobIdsCount === 0 ? "KNOWN_EMPTY" : "PARTIAL"
+	}
+	if (blockingJobIdsCount === 0) {
+		return "UNKNOWN"
+	}
+	return blockingJobIdsCount === blockingJobCount ? "KNOWN_COMPLETE" : "PARTIAL"
+}
+
 export interface AutomaticIncidentSummary {
 	readonly schemaVersion: number
 	readonly incidentId: string
@@ -230,6 +267,13 @@ export interface AutomaticIncidentSummary {
 		readonly reason: string | "UNOBSERVED"
 		readonly blockingJobCount: number | "UNOBSERVED"
 		readonly unconsumedTerminalCount: number | "UNOBSERVED"
+		/**
+		 * ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1 (F2): the
+		 * membership classification of the blocking set at the hold
+		 * boundary. It is SEPARATE from the count: a positive count with
+		 * no captured identity set is UNKNOWN, never a known-empty set.
+		 */
+		readonly blockingMembership: AutomaticIncidentBlockingMembership
 	}
 	readonly reconciliation: {
 		readonly registered: number
@@ -603,10 +647,24 @@ export function captureAutomaticIncident(input: AutomaticIncidentCaptureInput): 
 	try {
 		const identityKey = automaticIncidentIdentityKey(input.identity)
 		const existing = incidentsByIdentity.get(identityKey)
-		if (!existing) {
-			return openIncident(identityKey, input)
+		const incident = existing ? applyObservation(existing, input) : openIncident(identityKey, input)
+		// ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1 (F1): REPLAY the
+		// retained guarded reconciliation sink into the incident at the
+		// boundary where the incident now carries a blocking set. The
+		// reconciliation lifecycle is emitted at classification time (~47 s
+		// before the hold in the live incident), so joining only at record
+		// time loses every pre-hold record. The replay is the SAME
+		// identity-checked join (`jobId` ∈ blocking set AND owner session
+		// match) — no foreign record can attach.
+		try {
+			const retained = getReconciliationDiagnosticRecords()
+			if (retained.length > 0) {
+				joinReconciliationRecordsToIncidents(retained)
+			}
+		} catch {
+			// A diagnostic replay failure MUST NOT interrupt execution.
 		}
-		return applyObservation(existing, input)
+		return incidentsByIdentity.get(identityKey) ?? incident
 	} catch {
 		// A diagnostic capture failure MUST NOT interrupt task
 		// execution.
@@ -1611,6 +1669,10 @@ export function buildAutomaticIncidentSummary(incident: AutomaticIncident): Auto
 			? holdObservation.detail.unconsumedTerminalCount
 			: "UNOBSERVED"
 	const reason = typeof holdObservation?.outcome === "string" ? holdObservation.outcome : "UNOBSERVED"
+	// ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1 (F2): the membership
+	// classification. A positive count with no captured identity set is
+	// UNKNOWN, never a known-empty set.
+	const blockingMembership = classifyBlockingMembership(blockingJobCount, incident.blockingJobIds.length)
 
 	// The reconciliation counts are derived ONLY from the retained
 	// reconciliation timeline. A job whose reconciliation was never
@@ -1736,6 +1798,7 @@ export function buildAutomaticIncidentSummary(incident: AutomaticIncident): Auto
 			reason,
 			blockingJobCount,
 			unconsumedTerminalCount,
+			blockingMembership,
 		},
 		reconciliation: { registered, resolved, exhausted, unknown },
 		evidence: {

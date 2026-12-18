@@ -306,7 +306,13 @@ export async function prepareAutomaticIncidentExport(input: {
 		// evidence. The block is now read from the protected store; a
 		// store that holds no records for the incident's blocking jobs
 		// yields `UNAVAILABLE_FROM_TRACE`.
-		const containmentProvenance = readContainmentProvenanceForBlockingJobs(incident.blockingJobIds)
+		// ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1 (F2): pass the
+		// hold's POSITIVE count so a missing identity set is classified
+		// UNKNOWN rather than as the known-empty "names no blocking job".
+		const holdCountForProvenance = buildAutomaticIncidentSummary(incident).hold.blockingJobCount
+		const containmentProvenance = readContainmentProvenanceForBlockingJobs(incident.blockingJobIds, undefined, {
+			holdCount: holdCountForProvenance,
+		})
 		// ACT-CLINEMM-PAUSED-EXPORT-EVIDENCE-GAP-REPAIR01 (AICE01):
 		// the OWNER-SCOPED SOURCE JOIN.
 		//

@@ -77,6 +77,9 @@ import {
 // ACT-CLINEMM-TEL-05-CAPTURE-DISCLOSURE-AND-COVERAGE-01 (W5.2): the
 // canonical observation-capacity capture, taken at the capture boundary.
 import { captureObservationCapacityDiagnostic } from "./observation-capacity-capture"
+// ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1 (F1): the guarded
+// reconciliation sink joined into the manual incident, SESSION-SCOPED.
+import { getReconciliationDiagnosticRecords } from "./reconciliation-diagnostic-capture"
 
 /**
  * ACT-CLINEMM-TEL-04-CORRECTION-01 (W1): how the CAPTURED session — the
@@ -638,7 +641,26 @@ const CRITICAL_MINIMUM_SOURCE_IDS: ReadonlySet<string> = new Set([
 	TWL_ALLOCATION_TEVIDENCE_SOURCE_ID,
 	OBSERVATION_CAPACITY_SOURCE_ID,
 	FLIGHT_RECORDER_SOURCE_ID,
+	// ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1 (F4): the per-blocker
+	// containment provenance (failure classification, terminal publication,
+	// blocking-set membership and recovery lifecycle) is the scarce CAUSAL
+	// capsule. It is bounded and must be conserved before bulk telemetry.
+	"background_job_liveness_authority",
 ])
+
+/**
+ * ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1 (F4): the bounded causal
+ * quota per source. The causal capsule is small and bounded; a source that
+ * holds it reserves up to this many newest records (never unbounded). Every
+ * other critical source keeps the incumbent single-record reservation.
+ */
+const CAUSAL_MINIMUM_SOURCE_IDS: ReadonlySet<string> = new Set(["background_job_liveness_authority"])
+const CAUSAL_MINIMUM_RESERVED_RECORDS = 16
+
+function reservedRecordsFor(sourceId: string, length: number): number {
+	const quota = CAUSAL_MINIMUM_SOURCE_IDS.has(sourceId) ? CAUSAL_MINIMUM_RESERVED_RECORDS : CRITICAL_MINIMUM_RESERVED_RECORDS
+	return Math.min(quota, length)
+}
 
 /**
  * ACT-CLINEMM-INCIDENT-EVIDENCE-BUDGET-CONSERVATION-01 (IEBC-01) (W1):
@@ -1022,7 +1044,7 @@ function trimSealedEvidenceOldestFirst(
 			.map(({ entry, index }) => ({
 				entry,
 				index,
-				reserved: Math.min(CRITICAL_MINIMUM_RESERVED_RECORDS, entry.records?.length ?? 0),
+				reserved: reservedRecordsFor(entry.sourceId, entry.records?.length ?? 0),
 			}))
 		// The ADMITTED reservation set. A candidate is admitted only when
 		// the set containing it fits within the bound.
@@ -1072,7 +1094,7 @@ function trimSealedEvidenceOldestFirst(
 				}
 			}
 			if (admitted.has(index)) {
-				const reserved = Math.min(CRITICAL_MINIMUM_RESERVED_RECORDS, entry.records.length)
+				const reserved = reservedRecordsFor(entry.sourceId, entry.records.length)
 				const excess = entry.records.length - reserved
 				if (excess === 0) {
 					// The whole source IS the reserved minimum, and the
@@ -1165,7 +1187,7 @@ function trimSealedEvidenceOldestFirst(
 			// oldest records are the ones the incident's own budget can
 			// afford to lose, and the newest — the endpoint — are the ones
 			// it cannot.
-			const reservedFloor = admitted.has(index) ? Math.min(CRITICAL_MINIMUM_RESERVED_RECORDS, entry.records.length) : 0
+			const reservedFloor = admitted.has(index) ? reservedRecordsFor(entry.sourceId, entry.records.length) : 0
 			const yieldable = entry.records.length - reservedFloor
 			if (yieldable === 0) {
 				// Nothing is left to yield: the source holds only its reserved
@@ -1290,6 +1312,31 @@ function trimSealedEvidenceOldestFirst(
 	return {
 		sealed: { ...sealed, sources: { ...sealed.sources, phaseWriters: nextPhaseWriters } },
 		dropped,
+	}
+}
+
+/**
+ * ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1 (F1): the SESSION-SCOPED
+ * reconciliation lifecycle retained for a manual report.
+ *
+ * A manual report has no barrier and no blocking membership, so a sink
+ * record can never be joined `EXACT_BOUNDARY`. It is retained at the scope
+ * it was actually produced under: `ownerSessionId === sessionId` is
+ * SESSION_SCOPED, never incident-exact. A foreign session is never joined,
+ * and when the session is `UNOBSERVED` nothing is joined.
+ *
+ * The retained timeline is bounded by the sink's own ring (512 records).
+ */
+function sessionScopedReconciliationTimeline(sessionId: string | undefined): readonly unknown[] {
+	if (typeof sessionId !== "string" || sessionId.length === 0 || sessionId === "UNOBSERVED") {
+		return []
+	}
+	try {
+		return getReconciliationDiagnosticRecords()
+			.filter((record) => record.ownerSessionId === sessionId)
+			.map((record) => ({ ...record, scope: "SESSION_SCOPED" as const }))
+	} catch {
+		return []
 	}
 }
 
@@ -1428,7 +1475,7 @@ export async function captureManualIncident(input: ManualCaptureInput): Promise<
 		},
 		observedPhase: "UNOBSERVED",
 		completionCommitted: false,
-		reconciliationTimeline: [],
+		reconciliationTimeline: sessionScopedReconciliationTimeline(identity.sessionId),
 		sealedEvidence: sealed,
 		// ACT-CLINEMM-TEL-04-CORRECTION-01 (W1): the OWNED resolution
 		// travels WITH the durable incident, so its weaker scope is not

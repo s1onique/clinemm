@@ -96,6 +96,20 @@ export const COMPLETION_AUTHORITY_STAGE = "completion_authority"
 export const COMPLETION_WITHHELD_OUTCOME = "withheld"
 
 /**
+ * ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1 (F3): the flight-recorder
+ * stage that records a completion ATTEMPT (the live hold shape), and the
+ * outcome that means it was HELD.
+ *
+ * The live incident's retained hold is `stage: "completion_attempt"`,
+ * `outcome: "held"` (eventSeq 16253). Recognising ONLY the
+ * `completion_authority`/`withheld` shape left that retained hold invisible
+ * to the summary, so the summary could report that no hold was observed
+ * while the archive itself carried it.
+ */
+export const COMPLETION_ATTEMPT_STAGE = "completion_attempt"
+export const COMPLETION_HELD_OUTCOME = "held"
+
+/**
  * The flight recorder outcome that means the completion was COMMITTED.
  */
 export const COMPLETION_COMMITTED_OUTCOME = "committed"
@@ -216,6 +230,14 @@ export function buildHistoricalTaskEvidence(incident: AutomaticIncident): Histor
 				// The completion authority WITHHELD the completion: a
 				// completion HOLD was observed for the task.
 				if (stage === COMPLETION_AUTHORITY_STAGE && outcome === COMPLETION_WITHHELD_OUTCOME) {
+					completionHoldObserved = true
+					completionHoldSourceId = entry.sourceId
+				}
+				// ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1 (F3): the
+				// live hold shape is `completion_attempt` / `held`. It is a
+				// completion HOLD observed for the task — never promoted to
+				// incident-exact (this is TASK_SCOPED historical evidence).
+				if (stage === COMPLETION_ATTEMPT_STAGE && outcome === COMPLETION_HELD_OUTCOME) {
 					completionHoldObserved = true
 					completionHoldSourceId = entry.sourceId
 				}

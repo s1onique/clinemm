@@ -105,6 +105,12 @@ export interface AutomaticIncidentContainmentProvenance {
 	readonly status: "available" | "UNAVAILABLE_FROM_TRACE"
 	/** The exact blocking job ids the join was performed against. */
 	readonly requestedJobIds: readonly string[]
+	/**
+	 * ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1 (F2): the membership
+	 * classification of the blocking set. A positive count with no identity
+	 * set is UNKNOWN, distinct from a known-empty set.
+	 */
+	readonly blockingMembership?: "KNOWN_COMPLETE" | "PARTIAL" | "UNKNOWN" | "KNOWN_EMPTY"
 	/** The per-job join result. */
 	readonly jobs: readonly AutomaticIncidentContainmentProvenanceJob[]
 	/** Why the block is unavailable, when it is. */
@@ -125,15 +131,27 @@ export interface AutomaticIncidentContainmentProvenance {
 export function readContainmentProvenanceForBlockingJobs(
 	blockingJobIds: readonly string[],
 	readSnapshot: () => BackgroundJobLivenessAuthorityProvenanceSnapshot = getBackgroundJobLivenessAuthorityProvenanceSnapshot,
+	membershipHint?: { readonly holdCount?: number | "UNOBSERVED" },
 ): AutomaticIncidentContainmentProvenance {
 	const requested = [...blockingJobIds]
 	if (requested.length === 0) {
+		// ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1 (F2): the membership
+		// classification distinguishes a KNOWN-EMPTY set from UNKNOWN. A
+		// positive hold count with no identity set is UNKNOWN — not the
+		// known-empty "the incident names no blocking job".
+		const holdCount = membershipHint?.holdCount
+		const positive = typeof holdCount === "number" && holdCount > 0
+		const blockingMembership =
+			typeof holdCount === "number" && holdCount === 0 ? "KNOWN_EMPTY" : positive ? "UNKNOWN" : "UNKNOWN"
 		return {
 			schemaVersion: AUTOMATIC_INCIDENT_CONTAINMENT_PROVENANCE_SCHEMA_VERSION,
 			status: "UNAVAILABLE_FROM_TRACE",
 			requestedJobIds: requested,
+			blockingMembership,
 			jobs: [],
-			reason: "the incident names no blocking job, so there is no protected containment evidence to join",
+			reason: positive
+				? `a positive unresolved containment failure count (${holdCount}) was observed but the blocking job identity set was not captured, so the membership is UNKNOWN and no protected containment evidence can be joined`
+				: "the incident names no blocking job, so there is no protected containment evidence to join",
 		}
 	}
 
