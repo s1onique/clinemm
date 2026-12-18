@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-ALS-03",
+  "item_id": "EPIC-CLINEMM-ALS-01/ALS-03",
+  "item_ids": [
+    "EPIC-CLINEMM-ALS-01/ALS-03"
+  ],
+  "title": "ACT-CLINEMM-ALS-03 — Superseded Elm Completion Authority Shadow Retirement",
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "D1_SUPERSEDED_ELM_COMPLETION_AUTHORITY_SHADOW_RETIRED_SOURCE_QUALIFIED",
+  "retained_obligation": "pending",
+  "note": "Bounded retirement: deleted completion-authority-elm-shadow.ts + completion-authority-elm-shadow-runtime.ts, retired shadow02 fixture, conserved all 27 original cases (7 KEEP/8 MOVE/2 COVERED/5 RETIRE/5 REPLACE), corrected one pre-existing stale counter-dump regex. All R01-R08 satisfied; source-qualified only, no live/installed claim. Evidence FWL-ALS-03-RETIREMENT-EVIDENCE + FWL-ALS-03-GATE-RECEIPTS."
+}

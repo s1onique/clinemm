@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-ALS-01-D1-BASELINE-EVIDENCE",
+  "kind": "file",
+  "title": "ACT-CLINEMM-ALS-01 D1 decision record",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-ALS-01/summary.md",
+  "sha256": "a9bf321ce2cbc403b29c2a7fa5862398035ebefcb250c7961079af6b0201c2e1",
+  "item_id": "EPIC-CLINEMM-ALS-01/ALS-01",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 14671,
+  "source_head": "82e76a772ee253fdb5ba21c2f52425d10bd19eee",
+  "publication_head": "90d895c68da394831263b9e5387a74b01ea94c55",
+  "verified": true
+}

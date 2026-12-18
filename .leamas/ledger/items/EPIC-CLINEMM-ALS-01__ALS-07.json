@@ -6,8 +6,17 @@
   "summary": "Conditional on observed sync friction; alias/reconcile with EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/UPSTREAM-CATCHUP-RECON01.",
   "kind": "task",
   "lifecycle": "open",
-  "acceptance": "pending",
+  "acceptance": "deferred",
   "priority": "P2",
   "evidence_quality": "none",
-  "revision": 1
+  "revision": 3,
+  "dependencies": [
+    {
+      "kind": "requires",
+      "ref": "EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/UPSTREAM-CATCHUP-RECON01",
+      "note": "ALS-07 is a roadmap alias of the existing EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/UPSTREAM-CATCHUP-RECON01 item, not independent work. No independent ALS-07 execution."
+    }
+  ],
+  "correction_actor": "operator-authorized ACT-CLINEMM-ALS-03",
+  "correction_note": "ALS-07 is a roadmap alias of EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/UPSTREAM-CATCHUP-RECON01 (requires dependency recorded); deferred so it is not independently dispatched."
 }

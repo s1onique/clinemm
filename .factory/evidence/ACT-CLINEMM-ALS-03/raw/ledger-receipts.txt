@@ -1,0 +1,42 @@
+ACT-CLINEMM-ALS-03 — scoped ledger reconciliation receipts
+date_utc=2026-12-18
+ledger_authority=LEDGER_AUTHORITATIVE (.leamas/ledger canonical; .factory/generated/ledger-board.md read-only projection)
+cli=/usr/local/bin/leamas
+
+ALS-01 (predecessor D1 reconciliation):
+- leamas ledger evidence add --id FWL-ALS-01-D1-BASELINE-EVIDENCE --item EPIC-CLINEMM-ALS-01/ALS-01 --expect-revision 1
+    relative_path=.factory/evidence/ACT-CLINEMM-ALS-01/summary.md
+    sha256=a9bf321ce2cbc403b29c2a7fa5862398035ebefcb250c7961079af6b0201c2e1 byte_size=14671
+    source_head=82e76a772ee253fdb5ba21c2f52425d10bd19eee publication_head=90d895c68da394831263b9e5387a74b01ea94c55
+    quality=verified class=structural -> ok
+- leamas ledger close --item EPIC-CLINEMM-ALS-01/ALS-01 --act ACT-CLINEMM-ALS-01
+    verdict=closed terminal_disposition=D1_ARCHITECTURAL_LEVERAGE_BASELINE_ESTABLISHED -> ok
+- leamas ledger accept --id EPIC-CLINEMM-ALS-01/ALS-01 --expect-revision 2
+    accepted_by="operator-authorized ACT-CLINEMM-ALS-03"
+    source_head=82e76a772ee253fdb5ba21c2f52425d10bd19eee -> item lifecycle=closed acceptance=accepted evidence_quality=verified revision=3
+
+ALS-03 (this ACT):
+- leamas ledger evidence add --id FWL-ALS-03-RETIREMENT-EVIDENCE --item EPIC-CLINEMM-ALS-01/ALS-03 --expect-revision 1
+    relative_path=.factory/evidence/ACT-CLINEMM-ALS-03/summary.md
+    sha256=5e68b13295235e310b01c18e8fb0803712220c144d79cefea8332db56770acb4 byte_size=10765
+    source_head=fce81e9f6496075633d9cf3e12b3f29af812d773 -> ok
+- leamas ledger evidence add --id FWL-ALS-03-GATE-RECEIPTS --item EPIC-CLINEMM-ALS-01/ALS-03 --expect-revision 2
+    relative_path=.factory/evidence/ACT-CLINEMM-ALS-03/gate-receipts.md
+    sha256=ec16a690ed45121914b6eac9ecda20882f8a6a052a35273c4fba5c6a00177db2 byte_size=2987
+    source_head=fce81e9f6496075633d9cf3e12b3f29af812d773 -> ok
+- leamas ledger close --item EPIC-CLINEMM-ALS-01/ALS-03 --act ACT-CLINEMM-ALS-03
+    verdict=closed terminal_disposition=D1_SUPERSEDED_ELM_COMPLETION_AUTHORITY_SHADOW_RETIRED_SOURCE_QUALIFIED -> ok
+- leamas ledger accept --id EPIC-CLINEMM-ALS-01/ALS-03 --expect-revision 3
+    accepted_by="operator-authorized ACT-CLINEMM-ALS-03" source_head=fce81e9f6496075633d9cf3e12b3f29af812d773
+    -> item lifecycle=closed acceptance=accepted evidence_quality=verified revision=4
+
+ALS-07 (roadmap alias of EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/UPSTREAM-CATCHUP-RECON01):
+- leamas ledger link --from EPIC-CLINEMM-ALS-01/ALS-07 --to EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/UPSTREAM-CATCHUP-RECON01 --kind requires --expect-revision 1 -> ok (revision 2)
+- leamas ledger defer --id EPIC-CLINEMM-ALS-01/ALS-07 --expect-revision 2 -> acceptance=deferred revision=3
+- resulting ready list for EPIC-CLINEMM-ALS-01 excludes ALS-01, ALS-03 and ALS-07:
+  [ALS-02, ALS-04, ALS-06, ALS-08, ALS-10, ALS-11]
+
+Validation / projection:
+- factory/scripts/fwl/ledger-render-board.sh -> wrote .factory/generated/ledger-board.md (381 lines, 32327 bytes)
+- factory/scripts/fwl/ledger-render-board.sh --check -> OK: generated board matches the canonical ledger
+- leamas ledger validate -> ledger validation PASSED (exit 0)

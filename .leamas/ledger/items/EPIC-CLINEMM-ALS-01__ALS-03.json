@@ -5,9 +5,24 @@
   "title": "ALS-03 — Diagnostic lifecycle consolidation and superseded diagnostic retirement",
   "summary": "Candidate-gated. First recommended successor ACT: retire the Elm completion-authority shadow observer pair (completion-authority-elm-shadow.ts + -runtime.ts), conserving ELS02-16-DEFAULT01.A-F assertions. Reconcile with TEL diagnostics lifecycle.",
   "kind": "task",
-  "lifecycle": "open",
-  "acceptance": "pending",
+  "lifecycle": "closed",
+  "acceptance": "accepted",
   "priority": "P2",
-  "evidence_quality": "none",
-  "revision": 1
+  "evidence_quality": "verified",
+  "revision": 4,
+  "evidence": [
+    {
+      "evidence_id": "FWL-ALS-03-RETIREMENT-EVIDENCE",
+      "quality": "verified",
+      "class": "structural"
+    },
+    {
+      "evidence_id": "FWL-ALS-03-GATE-RECEIPTS",
+      "quality": "verified",
+      "class": "structural"
+    }
+  ],
+  "accepted_by": "operator-authorized ACT-CLINEMM-ALS-03",
+  "acceptance_basis": "Bounded retirement of the superseded Elm completion-authority shadow observer pair (completion-authority-elm-shadow.ts + completion-authority-elm-shadow-runtime.ts). All 27 original fixture cases accounted for (7 KEEP/8 MOVE/2 COVERED/5 RETIRE/5 REPLACE_OBSOLETE_EXPECTATION) with shared-kernel assertions conserved via direct adaptRecord/loadKernel seams. Protected production delta = the two authorized deletions only (git diff on protected path list empty). After receipts: successor 19/19, real-provider01 5/5, counter-dump01 5/5, extension typecheck EXIT=0, repository hygiene EXIT=0. D1 source-qualified only; no live/installed claim.",
+  "acceptance_source_head": "fce81e9f6496075633d9cf3e12b3f29af812d773"
 }

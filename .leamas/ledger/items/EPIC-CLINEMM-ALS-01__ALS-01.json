@@ -5,9 +5,19 @@
   "title": "ALS-01 — Architectural leverage reconnaissance and retirement candidate qualification",
   "summary": "RECON + bounded executable baseline. Established D1: one qualified retirement candidate (Elm completion-authority shadow observer pair, SUPERSEDED_DIAGNOSTIC). Evidence .factory/evidence/ACT-CLINEMM-ALS-01/. No production removal authorized.",
   "kind": "task",
-  "lifecycle": "open",
-  "acceptance": "pending",
+  "lifecycle": "closed",
+  "acceptance": "accepted",
   "priority": "P1",
-  "evidence_quality": "none",
-  "revision": 1
+  "evidence_quality": "verified",
+  "revision": 3,
+  "evidence": [
+    {
+      "evidence_id": "FWL-ALS-01-D1-BASELINE-EVIDENCE",
+      "quality": "verified",
+      "class": "structural"
+    }
+  ],
+  "accepted_by": "operator-authorized ACT-CLINEMM-ALS-03",
+  "acceptance_basis": "Predecessor ACT-CLINEMM-ALS-01 D1 ARCHITECTURAL_LEVERAGE_BASELINE_ESTABLISHED settled from checksum-verified receipts .factory/evidence/ACT-CLINEMM-ALS-01/ on the accepted qualification subject 82e76a772ee253fdb5ba21c2f52425d10bd19eee (TREE edd1fb57648f5eef3d59e03afd3d057321c377a2). Recon + bounded executable baseline; one qualified retirement candidate; no production removal authorized. Reconciled by ACT-CLINEMM-ALS-03.",
+  "acceptance_source_head": "82e76a772ee253fdb5ba21c2f52425d10bd19eee"
 }

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-ALS-03-RETIREMENT-EVIDENCE",
+  "kind": "file",
+  "title": "ACT-CLINEMM-ALS-03 D1 retirement decision record",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-ALS-03/summary.md",
+  "sha256": "5e68b13295235e310b01c18e8fb0803712220c144d79cefea8332db56770acb4",
+  "item_id": "EPIC-CLINEMM-ALS-01/ALS-03",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 10765,
+  "source_head": "fce81e9f6496075633d9cf3e12b3f29af812d773",
+  "verified": true
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-ALS-03-GATE-RECEIPTS",
+  "kind": "file",
+  "title": "ACT-CLINEMM-ALS-03 gate receipts R01-R08",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-ALS-03/gate-receipts.md",
+  "sha256": "ec16a690ed45121914b6eac9ecda20882f8a6a052a35273c4fba5c6a00177db2",
+  "item_id": "EPIC-CLINEMM-ALS-01/ALS-03",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 2987,
+  "source_head": "fce81e9f6496075633d9cf3e12b3f29af812d773",
+  "verified": true
+}

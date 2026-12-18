@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "act_id": "ACT-CLINEMM-ALS-01",
+  "item_id": "EPIC-CLINEMM-ALS-01/ALS-01",
+  "item_ids": [
+    "EPIC-CLINEMM-ALS-01/ALS-01"
+  ],
+  "title": "ACT-CLINEMM-ALS-01 — Architectural leverage reconnaissance and retirement candidate qualification",
+  "verdict": "closed",
+  "revision": 1,
+  "terminal_disposition": "D1_ARCHITECTURAL_LEVERAGE_BASELINE_ESTABLISHED",
+  "retained_obligation": "pending",
+  "note": "Predecessor ACT-CLINEMM-ALS-01 settled from verified receipts (.factory/evidence/ACT-CLINEMM-ALS-01/, SHA-256SUMS verified). Recon + bounded executable baseline D1; one qualified retirement candidate. Evidence FWL-ALS-01-D1-BASELINE-EVIDENCE."
+}

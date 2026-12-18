@@ -1,0 +1,23 @@
+ACT-CLINEMM-ALS-03 — W0 admission / identity receipt (G01)
+date_utc=2026-12-18
+repository_root=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review
+branch=main
+remote_origin_sanitized=origin git@github.com:s1onique/clinemm.git
+entry_head=3d94c78309e243731eca6cb6e5dc9ec385375405
+entry_tree=9a8cb2edf7c68b2e7382f4b1556757a7165731ec
+subject_head=fce81e9f6496075633d9cf3e12b3f29af812d773
+subject_tree=1b7c59b5a4896524b47b457f07a5496b5fa61ac5
+tracked_status_at_entry=clean
+active_git_operation=none (no MERGE_HEAD / rebase-apply / rebase-merge / index.lock)
+protected_stashes=none (git stash list empty)
+toolchain=bun 1.3.14 (/opt/homebrew/bin/bun); node v26.0.0
+
+ALS-01 evidence reconciliation:
+- predecessor_evidence=.factory/evidence/ACT-CLINEMM-ALS-01/ (SHA-256SUMS verified OK: 9 files)
+- ALS-01 qualification subject HEAD=82e76a772ee253fdb5ba21c2f52425d10bd19eee
+- ALS-01 qualification subject TREE=edd1fb57648f5eef3d59e03afd3d057321c377a2 (verified: 82e76a772^{tree} == edd1fb576...)
+- merge-base(HEAD_at_entry, ALS-01 final evidence/ledger HEAD 90d895c68da394831263b9e5387a74b01ea94c55)=82e76a772ee253fdb5ba21c2f52425d10bd19eee
+- relevant seam blobs (shadow pair, authority runtime, authority-runtime-host, replay family, shadow02 fixture, real-provider01, counter-dump01, SdkController, continuation-cardinality-authority, dogfood-diagnostic-profile, dogfood-feature-profile, dogfood-feature-activation, extension.ts, package.json) are byte-identical between 82e76a772 and ENTRY_HEAD (git rev-parse per-path comparison).
+- ELM-DEFAULT01 unwiring commit 0b7da0cee present.
+- candidate files present at ENTRY_HEAD: completion-authority-elm-shadow.ts (484 lines), completion-authority-elm-shadow-runtime.ts (73 lines) = 557 lines.
+- sole active importer = __tests__/completion-authority-elm-shadow02.test.ts; all other mention hits are comments in protected production files.

@@ -11,14 +11,15 @@
 
 ## EPIC-CLINEMM-ALS-01 — EPIC-CLINEMM-ALS-01 — Architectural Leverage and Simplification
 
-- `EPIC-CLINEMM-ALS-01/ALS-01` [task] ALS-01 — Architectural leverage reconnaissance and retirement candidate qualification — open
+- `EPIC-CLINEMM-ALS-01/ALS-01` [task] ALS-01 — Architectural leverage reconnaissance and retirement candidate qualification — closed
 - `EPIC-CLINEMM-ALS-01/ALS-02` [task] ALS-02 — Retired authority predecessor elimination — open
-- `EPIC-CLINEMM-ALS-01/ALS-03` [task] ALS-03 — Diagnostic lifecycle consolidation and superseded diagnostic retirement — open
+- `EPIC-CLINEMM-ALS-01/ALS-03` [task] ALS-03 — Diagnostic lifecycle consolidation and superseded diagnostic retirement — closed
 - `EPIC-CLINEMM-ALS-01/ALS-04` [task] ALS-04 — Read-only semantic code intelligence MVP — open
 - `EPIC-CLINEMM-ALS-01/ALS-05` [task] ALS-05 — Live code-intelligence economics — open
   - blocked: dependency EPIC-CLINEMM-ALS-01/ALS-04 is pending
 - `EPIC-CLINEMM-ALS-01/ALS-06` [task] ALS-06 — Shared authority-host simplification, preserving Elm — open
 - `EPIC-CLINEMM-ALS-01/ALS-07` [task] ALS-07 — Upstream integration boundary isolation — open
+  - blocked: dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/UPSTREAM-CATCHUP-RECON01 is deferred
 - `EPIC-CLINEMM-ALS-01/ALS-08` [task] ALS-08 — Headless runtime authority qualification — open
 - `EPIC-CLINEMM-ALS-01/ALS-09` [task] ALS-09 — Linux containment and container worker — open
   - blocked: dependency EPIC-CLINEMM-ALS-01/ALS-08 is pending
@@ -232,12 +233,9 @@
 
 # Ready Work
 
-- `EPIC-CLINEMM-ALS-01/ALS-01` [task] ALS-01 — Architectural leverage reconnaissance and retirement candidate qualification
 - `EPIC-CLINEMM-ALS-01/ALS-02` [task] ALS-02 — Retired authority predecessor elimination
-- `EPIC-CLINEMM-ALS-01/ALS-03` [task] ALS-03 — Diagnostic lifecycle consolidation and superseded diagnostic retirement
 - `EPIC-CLINEMM-ALS-01/ALS-04` [task] ALS-04 — Read-only semantic code intelligence MVP
 - `EPIC-CLINEMM-ALS-01/ALS-06` [task] ALS-06 — Shared authority-host simplification, preserving Elm
-- `EPIC-CLINEMM-ALS-01/ALS-07` [task] ALS-07 — Upstream integration boundary isolation
 - `EPIC-CLINEMM-ALS-01/ALS-08` [task] ALS-08 — Headless runtime authority qualification
 - `EPIC-CLINEMM-ALS-01/ALS-10` [task] ALS-10 — Worktree-isolated model delegation
 - `EPIC-CLINEMM-ALS-01/ALS-11` [task] ALS-11 — ACP authority conservation
@@ -303,6 +301,10 @@
 ## `EPIC-CLINEMM-ALS-01/ALS-05` ALS-05 — Live code-intelligence economics
 
 - dependency EPIC-CLINEMM-ALS-01/ALS-04 is pending
+
+## `EPIC-CLINEMM-ALS-01/ALS-07` ALS-07 — Upstream integration boundary isolation
+
+- dependency EPIC-CLINEMM-FACTORY-INFRASTRUCTURE/UPSTREAM-CATCHUP-RECON01 is deferred
 
 ## `EPIC-CLINEMM-ALS-01/ALS-09` ALS-09 — Linux containment and container worker
 

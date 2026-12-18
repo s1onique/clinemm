@@ -1,0 +1,20 @@
+(node:27765) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:27780) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/completion-authority-elm-shadow-retirement01.test.ts > ELS02 (conserved) — shared REAL Elm kernel machinery > ELS02-02: task_started DIRECT crosses adapt → kernel → outbound state
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/completion-authority-elm-shadow-retirement01.test.ts (19 tests) 40ms
+
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
+   Start at  10:47:26
+   Duration  2.89s (transform 1.97s, setup 2.28s, import 465ms, tests 40ms, environment 0ms)
+
