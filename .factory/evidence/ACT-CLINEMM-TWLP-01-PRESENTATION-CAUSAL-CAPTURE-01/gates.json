@@ -1,0 +1,47 @@
+{
+  "actId": "ACT-CLINEMM-TWLP-01-PRESENTATION-CAUSAL-CAPTURE-01",
+  "entryHead": "6bee5b8ae5b0b0d9acf32379e823ba2690727ebb",
+  "entryTree": "7aed1e7bbc8b32e461baa4b04f4687b365e3a89c",
+  "gates": [
+    {
+      "id": "TWLP01-G01_PRODUCTION_SEAM_RECON",
+      "disposition": "PASS",
+      "evidence": "production-seams.md: real path host deriveTwlProgress (progress-projection.ts:125) -> taskWorkLedgerProgressForSession (session-host.ts:3957) -> SdkController.getStateToPostToWebview (SdkController.ts:9389) -> sendStateUpdate -> ExtensionStateContext reducer (ExtensionStateContext.tsx:781/847) -> TaskHeader.tsx:185/442 -> TaskHeaderTwlProgress.tsx"
+    },
+    {
+      "id": "TWLP01-G02_WITNESS_RED_THEN_GREEN",
+      "disposition": "PASS",
+      "evidence": "progress-projection.applicability-withdrawal.twlp01.test.ts: RED pre-repair (obligation_counts_do_not_conserve after invalidateItemQualificationEvidence) -> GREEN post-repair (2 tests pass)"
+    },
+    {
+      "id": "TWLP01-G03_INCIDENT_ARCHIVES_HASHED",
+      "disposition": "PASS",
+      "evidence": "A 3964a4456c180346bb722dd2290cfc6b7889c6c0932d93a284b86e9a881c7fdf (2026-12-17T12:21:43.988Z), B 5b6c2c458491c6b228dd76d496b25f5a90ad8b49e1e2d04960268c20f3a325fc (2026-12-17T14:36:16.764Z); both VERIFIED provenance, LIVE_RUNTIME_QUALIFICATION NOT_CLAIMED; neither contains a TWL header record"
+    },
+    {
+      "id": "TWLP01-G04_HOST_TWL_SUITES",
+      "disposition": "PASS",
+      "evidence": "apps/vscode: progress-projection.test.ts (10), progress-projection.malformed.test.ts, progress-publication.test.ts (7) = 25 tests passed"
+    },
+    {
+      "id": "TWLP01-G05_WEBVIEW_HEADER_SUITES",
+      "disposition": "PASS",
+      "evidence": "apps/vscode/webview-ui: TaskHeaderTwlProgress.test.tsx, .unavailable-measurement, .quantum-geometry, .classification-order, twl-progress-publication-boundary01.test.tsx = 42 tests passed (5 files)"
+    },
+    {
+      "id": "TWLP01-G06_REPOSITORY_HYGIENE",
+      "disposition": "PASS",
+      "evidence": "bun run verify:repository-hygiene -> repository-root hygiene gate PASS: 19060 tracked paths, 0 ephemeral root fixtures (exit 0)"
+    },
+    {
+      "id": "TWLP01-G07_EXTENSION_TYPECHECK",
+      "disposition": "PASS",
+      "evidence": "cd apps/vscode && ./node_modules/.bin/tsc --noEmit --project tsconfig.json -> EXIT=0 (/tmp/twlp01-tsc.log)"
+    },
+    {
+      "id": "TWLP01-G08_OPERATOR_LIVE_QUALIFICATION",
+      "disposition": "NOT_EXECUTED",
+      "evidence": "Operator-owned: VSIX packaging/installation and live VS Code GUI dogfood; the ACT assigns these to the operator"
+    }
+  ]
+}

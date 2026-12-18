@@ -150,19 +150,38 @@ export function deriveTwlProgress(projection: TWLProjectionJson): TwlProgress {
 	const blockedValue = valueOf(blocked)
 	const decomposedValue = valueOf(decomposed)
 
-	// Rule 6 — SCOPE CONSERVATION. The buckets must partition the ledger.
-	// A kernel that does not conserve is a defect; it is REPORTED, never
-	// repaired, because a projection may not invent a balance. The check
-	// runs whenever every participating count is READABLE — a missing count
-	// must never make the conservation check silently vacuous.
-	if (
-		totalValue !== null &&
-		settledValue !== null &&
-		withdrawnValue !== null &&
-		outstandingValue !== null &&
-		settledValue + withdrawnValue + outstandingValue !== totalValue
-	) {
-		anomalies.push("obligation_counts_do_not_conserve")
+	// Rule 6 — SCOPE CONSERVATION. The buckets are NOT a partition.
+	//
+	// ACT-CLINEMM-TWLP-01-PRESENTATION-CAUSAL-CAPTURE-01: the kernel's
+	// outstanding SCOPE is `Domain.effectivelyOutstanding` — unfinished work
+	// OR work whose current settlement no longer applies — while the
+	// disposition buckets count COMMITTED STATE only (`verifiedCount`,
+	// `attestedCount`, `withdrawnCount`). A settled obligation whose current
+	// qualification applicability was withdrawn
+	// (`Transition.invalidate_qualification_evidence`) is therefore
+	// INTENTIONALLY counted in BOTH buckets: it is settled history and it is
+	// still owed. Requiring `settled + withdrawn + outstanding === total`
+	// reported that legitimate kernel state as an accounting defect, which
+	// made `deriveSettlement` refuse to measure and the task header render
+	// `TWL —` beside a live quantum.
+	//
+	// A kernel that really does not conserve is still a defect and is still
+	// REPORTED, never repaired, because a projection may not invent a
+	// balance: each bucket is bounded by the ledger size, and every item must
+	// be accounted for at least once. The check runs whenever every
+	// participating count is READABLE — a missing count must never make the
+	// conservation check silently vacuous.
+	if (totalValue !== null && settledValue !== null && withdrawnValue !== null && outstandingValue !== null) {
+		const dispositions = settledValue + withdrawnValue
+		if (dispositions > totalValue) {
+			anomalies.push("obligation_counts_do_not_conserve")
+		}
+		if (outstandingValue > totalValue) {
+			anomalies.push("obligation_counts_do_not_conserve")
+		}
+		if (dispositions + outstandingValue < totalValue) {
+			anomalies.push("obligation_counts_do_not_conserve")
+		}
 	}
 	// Rule 1 — a withdrawal is never a settlement.
 	if (totalValue !== null && settledValue !== null && settledValue > totalValue) {
