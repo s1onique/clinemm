@@ -146,8 +146,18 @@ function defaultControls(): DownstreamControls {
 	return { ownerRunning: false, promptRead: { available: true, count: 0 }, jobStates: {}, jobOwners: {} }
 }
 
+interface PublishedCompletionRow {
+	readonly ts?: number
+	readonly text?: string
+	readonly isAuthoritativelyCompletedResult?: boolean
+}
+
 interface DownstreamFixture {
 	readonly coordinator: SdkSessionEventCoordinator
+	/** Every row the coordinator PUBLISHED through the incumbent update-channel spy. */
+	readonly publishedRows: readonly PublishedCompletionRow[]
+	/** The candidate row the LIVE deferred barrier marker owns (existing test-visible state). */
+	readonly deferredMarkerRow: () => PublishedCompletionRow | undefined
 	readonly tracker: TurnStateTracker
 	readonly notify: BackgroundNotifyCoordinator
 	readonly notifyDecisions: NotifyDecisionRecord[]
@@ -186,6 +196,7 @@ function makeDownstream(controls: DownstreamControls = defaultControls()): Downs
 		},
 	})
 	const phaseWrites: { phase: string; writerId: string | undefined }[] = []
+	const publishedRows: PublishedCompletionRow[] = []
 	let completionCommits = 0
 	enqueueElmAuthorityRecord({ stage: "task_started", sessionId: SESSION_ID, taskId: TASK_ID })
 
@@ -201,7 +212,16 @@ function makeDownstream(controls: DownstreamControls = defaultControls()): Downs
 			}),
 			setRunning: vi.fn(),
 		},
-		messages: { appendAndEmit: vi.fn(), emitHookMessage: vi.fn() },
+		messages: {
+			appendAndEmit: vi.fn(),
+			// ACT-CLINEMM-VTK-08-C7 W2.2: OBSERVATION-ONLY spy over the incumbent
+			// update-a-message publication channel (`emitHookMessage`). It records
+			// the row the production seam ACTUALLY published and delegates nothing
+			// to a substitute: the coordinator's own publication is the authority.
+			emitHookMessage: vi.fn((row: PublishedCompletionRow) => {
+				publishedRows.push(row)
+			}),
+		},
 		taskHistory: { updateTaskUsage: vi.fn() } as never,
 		getTask: () => ({ taskId: TASK_ID }) as never,
 		postStateToWebview: vi.fn().mockResolvedValue(undefined),
@@ -245,6 +265,13 @@ function makeDownstream(controls: DownstreamControls = defaultControls()): Downs
 
 	return {
 		coordinator,
+		publishedRows,
+		deferredMarkerRow: () =>
+			(
+				coordinator as unknown as {
+					deferredCompletionBarrier?: { completionAuthorityRow?: PublishedCompletionRow }
+				}
+			).deferredCompletionBarrier?.completionAuthorityRow,
 		tracker,
 		notify,
 		notifyDecisions,
@@ -840,6 +867,67 @@ describe("ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04
 		await fx.coordinator.reevaluateDeferredCompletionBarrier()
 		expect(fx.completionCommits()).toBe(1)
 		expect(fx.completedPhaseWrites()).toBe(1)
+		fx.dispose()
+	})
+
+	it("CP10c — the HELD candidate ROW is conserved across re-registration and is the row the production seam promotes", async () => {
+		// ACT-CLINEMM-VTK-08-C7 W2.2. The C6 roster observed the commit writer and
+		// the guard outcomes only, so the production-mapping M06 variant (the held
+		// candidate row dropped on marker re-registration) SURVIVED. This case
+		// observes the incumbent state the seam actually owns: the candidate row
+		// the deferred barrier marker carries, and the row the coordinator
+		// publishes through `emitHookMessage` when it promotes.
+		const { binding, artifact } = await attachTWL()
+		qualifyArtifact(workspace, artifact)
+		expect((await binding.coordinator.verifyItem("root")).kind).toBe("committed")
+
+		const fx = makeDownstream()
+		const attempt = await driveCompletionAttempt(plan, 3)
+		expect(attempt.status).toBe("completed")
+
+		// A REAL pending-prompt fact through the production Elm-authority queue:
+		// the Elm final authority HOLDS and the marker is RE-REGISTERED.
+		enqueueElmAuthorityRecord({
+			stage: "pending_prompt_enqueued",
+			sessionId: SESSION_ID,
+			taskId: TASK_ID,
+			promptId: "prompt-vtk08c7",
+		})
+		await deliverThroughProductionBridge(fx, attempt.runtimeEvents)
+		expect(fx.completionCommits()).toBe(0)
+		expect(fx.completedPhaseWrites()).toBe(0)
+
+		// The candidate row the LIVE marker owns BEFORE the re-registration.
+		const heldAtBarrier = fx.deferredMarkerRow()
+		expect(heldAtBarrier).toBeDefined()
+		expect(typeof heldAtBarrier?.ts).toBe("number")
+		expect(typeof heldAtBarrier?.text).toBe("string")
+
+		// THE ELM HOLD RE-REGISTRATION: the SAME candidate survives it.
+		await fx.coordinator.reevaluateDeferredCompletionBarrier()
+		expect(fx.completionCommits()).toBe(0)
+		expect(fx.completedPhaseWrites()).toBe(0)
+		const afterReregistration = fx.deferredMarkerRow()
+		expect(afterReregistration).toBeDefined()
+		expect(afterReregistration?.ts).toBe(heldAtBarrier?.ts)
+		expect(afterReregistration?.text).toBe(heldAtBarrier?.text)
+
+		// Nothing authoritative was published while held.
+		expect(fx.publishedRows.filter((r) => r.isAuthoritativelyCompletedResult === true)).toHaveLength(0)
+
+		// Retire the pending prompt: the SAME candidate is PROMOTED in place.
+		enqueueElmAuthorityRecord({
+			stage: "pending_prompt_removed",
+			sessionId: SESSION_ID,
+			taskId: TASK_ID,
+			promptId: "prompt-vtk08c7",
+		})
+		await fx.coordinator.reevaluateDeferredCompletionBarrier()
+		expect(fx.completionCommits()).toBe(1)
+		const promoted = fx.publishedRows.filter((r) => r.isAuthoritativelyCompletedResult === true)
+		expect(promoted).toHaveLength(1)
+		expect(promoted[0]?.ts).toBe(heldAtBarrier?.ts)
+		expect(promoted[0]?.text).toBe(heldAtBarrier?.text)
 		fx.dispose()
 	})
 })
