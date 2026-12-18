@@ -533,6 +533,22 @@ export interface AutomaticIncidentExportSourceAvailabilityEntry {
 	 * incident occurred. The two are never conflated.
 	 */
 	readonly exportTimeArming?: string
+	/**
+	 * ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1-C1 (P1-B): the
+	 * reconciliation sink's ACQUISITION availability captured at the incident's
+	 * own boundary. Additive: the incumbent availability/reason pair keeps its
+	 * conservative meaning, and these fields make the six acquisition states
+	 * distinguishable in the persisted archive.
+	 */
+	readonly acquisitionClassification?: string
+	readonly acquisitionArmed?: boolean
+	readonly acquisitionGeneration?: number
+	readonly acquisitionSelectionBoundary?: string
+	readonly acquisitionSubjectLoss?: string
+	readonly acquisitionRingEvictedRecordCount?: number
+	readonly acquisitionMatchingRecordCount?: number
+	readonly acquisitionRetainedRecordCount?: number
+	readonly acquisitionReason?: string
 }
 
 /**
@@ -798,6 +814,32 @@ export function buildAutomaticIncidentExportBundle(input: {
 				...(declared?.reason !== undefined ? { availabilityReason: declared.reason } : {}),
 				...(declared?.recordCount !== undefined ? { recordCount: declared.recordCount } : {}),
 				...(declared?.exportTimeArming !== undefined ? { exportTimeArming: declared.exportTimeArming } : {}),
+				// ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1-C1 (P1-B):
+				// the acquisition availability survives into the persisted
+				// manifest, not only into a getter's return type.
+				...(declared?.acquisitionClassification !== undefined
+					? { acquisitionClassification: declared.acquisitionClassification }
+					: {}),
+				...(declared?.acquisitionArmed !== undefined ? { acquisitionArmed: declared.acquisitionArmed } : {}),
+				...(declared?.acquisitionGeneration !== undefined
+					? { acquisitionGeneration: declared.acquisitionGeneration }
+					: {}),
+				...(declared?.acquisitionSelectionBoundary !== undefined
+					? { acquisitionSelectionBoundary: declared.acquisitionSelectionBoundary }
+					: {}),
+				...(declared?.acquisitionSubjectLoss !== undefined
+					? { acquisitionSubjectLoss: declared.acquisitionSubjectLoss }
+					: {}),
+				...(declared?.acquisitionRingEvictedRecordCount !== undefined
+					? { acquisitionRingEvictedRecordCount: declared.acquisitionRingEvictedRecordCount }
+					: {}),
+				...(declared?.acquisitionMatchingRecordCount !== undefined
+					? { acquisitionMatchingRecordCount: declared.acquisitionMatchingRecordCount }
+					: {}),
+				...(declared?.acquisitionRetainedRecordCount !== undefined
+					? { acquisitionRetainedRecordCount: declared.acquisitionRetainedRecordCount }
+					: {}),
+				...(declared?.acquisitionReason !== undefined ? { acquisitionReason: declared.acquisitionReason } : {}),
 			}
 		}),
 		loss: incident.loss,

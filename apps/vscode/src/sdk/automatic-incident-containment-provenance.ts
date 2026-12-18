@@ -48,6 +48,7 @@
  * explicit ALLOWLIST, not by serializing the source record wholesale.
  */
 
+import { type AutomaticIncidentBlockingMembership, classifyBlockingMembership } from "./automatic-incident-capture"
 import {
 	type BackgroundJobLivenessAuthorityProvenanceSnapshot,
 	getBackgroundJobLivenessAuthorityProvenanceSnapshot,
@@ -131,18 +132,36 @@ export interface AutomaticIncidentContainmentProvenance {
 export function readContainmentProvenanceForBlockingJobs(
 	blockingJobIds: readonly string[],
 	readSnapshot: () => BackgroundJobLivenessAuthorityProvenanceSnapshot = getBackgroundJobLivenessAuthorityProvenanceSnapshot,
-	membershipHint?: { readonly holdCount?: number | "UNOBSERVED" },
+	membershipHint?: {
+		readonly holdCount?: number | "UNOBSERVED"
+		/**
+		 * ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1-C1 (P1-A): whether the
+		 * count and the identity set were produced by ONE authority evaluation.
+		 * Defaults to `true` for a direct caller that supplies a count observed
+		 * together with the ids it passes; the export path supplies the
+		 * incident's own same-boundary provenance.
+		 */
+		readonly sameEvaluationBoundary?: boolean
+	},
 ): AutomaticIncidentContainmentProvenance {
 	const requested = [...blockingJobIds]
+	// ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1-C1 (P1-A): ONE
+	// classifier for summary, coverage and provenance. The empty, positive and
+	// nonempty PARTIAL/COMPLETE cases all come from `classifyBlockingMembership`
+	// — there is no second cardinality classifier.
+	const holdCount = membershipHint?.holdCount
+	const sameEvaluationBoundary = membershipHint?.sameEvaluationBoundary ?? true
+	const blockingMembership: AutomaticIncidentBlockingMembership = classifyBlockingMembership(
+		holdCount === undefined ? "UNOBSERVED" : holdCount,
+		requested.length,
+		sameEvaluationBoundary,
+	)
 	if (requested.length === 0) {
 		// ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1 (F2): the membership
 		// classification distinguishes a KNOWN-EMPTY set from UNKNOWN. A
 		// positive hold count with no identity set is UNKNOWN — not the
 		// known-empty "the incident names no blocking job".
-		const holdCount = membershipHint?.holdCount
 		const positive = typeof holdCount === "number" && holdCount > 0
-		const blockingMembership =
-			typeof holdCount === "number" && holdCount === 0 ? "KNOWN_EMPTY" : positive ? "UNKNOWN" : "UNKNOWN"
 		return {
 			schemaVersion: AUTOMATIC_INCIDENT_CONTAINMENT_PROVENANCE_SCHEMA_VERSION,
 			status: "UNAVAILABLE_FROM_TRACE",
@@ -163,6 +182,7 @@ export function readContainmentProvenanceForBlockingJobs(
 			schemaVersion: AUTOMATIC_INCIDENT_CONTAINMENT_PROVENANCE_SCHEMA_VERSION,
 			status: "UNAVAILABLE_FROM_TRACE",
 			requestedJobIds: requested,
+			blockingMembership,
 			jobs: [],
 			reason: `the protected containment provenance store could not be read: ${
 				error instanceof Error ? error.message : String(error)
@@ -213,6 +233,7 @@ export function readContainmentProvenanceForBlockingJobs(
 			schemaVersion: AUTOMATIC_INCIDENT_CONTAINMENT_PROVENANCE_SCHEMA_VERSION,
 			status: "UNAVAILABLE_FROM_TRACE",
 			requestedJobIds: requested,
+			blockingMembership,
 			jobs,
 			reason:
 				"the protected containment provenance store retained no records for this incident's blocking jobs; " +
@@ -225,6 +246,7 @@ export function readContainmentProvenanceForBlockingJobs(
 		schemaVersion: AUTOMATIC_INCIDENT_CONTAINMENT_PROVENANCE_SCHEMA_VERSION,
 		status: "available",
 		requestedJobIds: requested,
+		blockingMembership,
 		jobs,
 		reason:
 			unavailableCount > 0

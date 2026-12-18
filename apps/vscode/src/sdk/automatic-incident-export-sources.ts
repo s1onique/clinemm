@@ -311,7 +311,17 @@ export type AutomaticIncidentExportContinuationScope = "incident" | "task"
  *     only honest value for an incident that recorded no timeline);
  *   - `available` — records WERE joined to this incident.
  */
-export type AutomaticIncidentExportReconciliationAvailability = "available" | "unknown"
+export type AutomaticIncidentExportReconciliationAvailability =
+	| "available"
+	| "unknown"
+	// ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1-C1 (P1-B): the six
+	// DISTINCT acquisition states the incident captured at its own boundary.
+	| "DISABLED"
+	| "ARMED_NO_MATCHING_EVENTS"
+	| "ARMED_MATCHING_EVENTS"
+	| "ARMED_UNRELATED_EVENTS_ONLY"
+	| "ARMED_EVICTION_SUBJECT_LOSS_UNKNOWN"
+	| "ACQUISITION_FAILED"
 
 /**
  * The EXPORT-TIME arming state of the reconciliation sink.
@@ -708,6 +718,16 @@ function joinContinuation(
  * historical evidence.
  */
 function classifyReconciliation(incident: AutomaticIncident): AutomaticIncidentExportReconciliationAvailability {
+	// ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1-C1 (P1-B): the
+	// ACQUISITION classification taken at the incident's own capture boundary
+	// is the availability authority when it exists. It distinguishes a
+	// disabled sink from an armed sink that positively observed nothing, from
+	// an evicted subject record, from a failed acquisition — none of which
+	// "available"/"unknown" could tell apart. Legacy incidents (no captured
+	// acquisition) keep the incumbent conservative `unknown`.
+	if (incident.reconciliationAcquisition) {
+		return incident.reconciliationAcquisition.classification
+	}
 	if (incident.reconciliationTimeline.length > 0) {
 		return "available"
 	}
@@ -885,12 +905,9 @@ export function joinAutomaticIncidentExportSources(
  */
 function joinCacheEvidence(incident: AutomaticIncident): CacheEvidenceInput {
 	const identity = incident.identity
-	const sessionId = typeof identity.sessionId === "string" && identity.sessionId !== "UNOBSERVED"
-		? identity.sessionId
-		: undefined
-	const taskId = typeof identity.taskId === "string" && identity.taskId !== "UNOBSERVED"
-		? identity.taskId
-		: undefined
+	const sessionId =
+		typeof identity.sessionId === "string" && identity.sessionId !== "UNOBSERVED" ? identity.sessionId : undefined
+	const taskId = typeof identity.taskId === "string" && identity.taskId !== "UNOBSERVED" ? identity.taskId : undefined
 
 	// The retained usage evidence, read from the SAME host ring the export
 	// path already reads for its other sources.

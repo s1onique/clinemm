@@ -27,6 +27,7 @@
 
 import {
 	type AutomaticIncident,
+	automaticIncidentBlockingMembershipHint,
 	buildAutomaticIncidentSummary,
 	getAutomaticIncidentById,
 	getAutomaticIncidentForTask,
@@ -309,9 +310,16 @@ export async function prepareAutomaticIncidentExport(input: {
 		// ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1 (F2): pass the
 		// hold's POSITIVE count so a missing identity set is classified
 		// UNKNOWN rather than as the known-empty "names no blocking job".
-		const holdCountForProvenance = buildAutomaticIncidentSummary(incident).hold.blockingJobCount
+		// ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1-C1 (P1-A): the
+		// provenance view classifies the membership from the SAME same-boundary
+		// provenance the summary uses, so the two can never disagree: the
+		// count is the boundary's own count when a boundary exists, and the
+		// boundary flag tells the classifier the two are NOT comparable
+		// otherwise.
+		const membershipHint = automaticIncidentBlockingMembershipHint(incident)
 		const containmentProvenance = readContainmentProvenanceForBlockingJobs(incident.blockingJobIds, undefined, {
-			holdCount: holdCountForProvenance,
+			holdCount: membershipHint.holdCount,
+			sameEvaluationBoundary: membershipHint.sameEvaluationBoundary,
 		})
 		// ACT-CLINEMM-PAUSED-EXPORT-EVIDENCE-GAP-REPAIR01 (AICE01):
 		// the OWNER-SCOPED SOURCE JOIN.
@@ -465,6 +473,27 @@ export async function prepareAutomaticIncidentExport(input: {
 					reason: sources.reconciliationAvailability === "available" ? undefined : "unknown",
 					exportTimeArming: sources.reconciliationExportTimeArming,
 					recordCount: incident.reconciliationTimeline.length,
+					// ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1-C1 (P1-B):
+					// the ACQUISITION availability taken at the incident's own
+					// capture boundary. It is ADDITIVE, so the incumbent
+					// `availability`/`reason` pair keeps its conservative meaning
+					// while the six acquisition states become distinguishable in
+					// the persisted archive and the manifest.
+					...(incident.reconciliationAcquisition !== undefined
+						? {
+								acquisitionClassification: incident.reconciliationAcquisition.classification,
+								acquisitionArmed: incident.reconciliationAcquisition.armed,
+								acquisitionGeneration: incident.reconciliationAcquisition.generation,
+								acquisitionSelectionBoundary: incident.reconciliationAcquisition.selectionBoundary,
+								acquisitionSubjectLoss: incident.reconciliationAcquisition.subjectLoss,
+								acquisitionRingEvictedRecordCount: incident.reconciliationAcquisition.ringEvictedRecordCount,
+								acquisitionMatchingRecordCount: incident.reconciliationAcquisition.matchingRecordCount,
+								acquisitionRetainedRecordCount: incident.reconciliationAcquisition.retainedRecordCount,
+								...(incident.reconciliationAcquisition.reason !== undefined
+									? { acquisitionReason: incident.reconciliationAcquisition.reason }
+									: {}),
+							}
+						: {}),
 				},
 			},
 		})

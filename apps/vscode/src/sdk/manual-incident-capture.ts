@@ -79,7 +79,7 @@ import {
 import { captureObservationCapacityDiagnostic } from "./observation-capacity-capture"
 // ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1 (F1): the guarded
 // reconciliation sink joined into the manual incident, SESSION-SCOPED.
-import { getReconciliationDiagnosticRecords } from "./reconciliation-diagnostic-capture"
+import { getReconciliationDiagnosticRecords, snapshotReconciliationAcquisition } from "./reconciliation-diagnostic-capture"
 
 /**
  * ACT-CLINEMM-TEL-04-CORRECTION-01 (W1): how the CAPTURED session — the
@@ -663,6 +663,70 @@ function reservedRecordsFor(sourceId: string, length: number): number {
 }
 
 /**
+ * ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1-C1 (P1-C): the CAUSAL
+ * CAPSULE selector.
+ *
+ * WHY THE C1 RESERVATION WAS NOT ENOUGH
+ * -------------------------------------
+ *
+ * C1 reserved the 16 NEWEST `background_job_liveness_authority` records. That
+ * is a SOURCE quota, not a CAUSAL selection: 16 newer same-session rows about
+ * something else (an activity insert, a prior episode) displace the OLDER
+ * record that actually classifies THIS incident's blocker. The reservation
+ * protected the source and lost the subject's evidence.
+ *
+ * THE SELECTION
+ * -------------
+ *
+ * Deterministic, bounded (the incumbent quota is unchanged), priority-ordered
+ * and stable:
+ *
+ *   1. a CAUSAL record bound to a positively attributed blocker
+ *      (failure classification, terminal publication, blocking set,
+ *      reconciliation outcome);
+ *   2. a blocking-set record whose membership names a blocker;
+ *   3. any other record bound to a blocker;
+ *   4. a session-context causal record (weak scope — the row is not bound to
+ *      a blocker identity);
+ *   5. any other session-context record;
+ *   6. everything else.
+ *
+ * Within one priority the NEWER record wins (stable: the original index is the
+ * tie-break, so the same acquisition always yields the same capsule).
+ *
+ * When authoritative membership is UNKNOWN (no blocking job id was captured)
+ * no record is promoted to "positively bound": the selection degrades to
+ * session context and the capsule says so.
+ */
+const CAUSAL_CAPSULE_EVENTS: ReadonlySet<string> = new Set([
+	"containment_failure_classified",
+	"containment_terminal_state_published",
+	"containment_ledger_blocking_set",
+	"command_job_containment_reconciled",
+])
+
+interface CausalCapsuleRecordFacts {
+	readonly event: string | undefined
+	readonly jobId: string | undefined
+	readonly ownerSessionId: string | undefined
+	readonly activeSessionId: string | undefined
+	readonly blockingJobIds: readonly string[] | undefined
+}
+
+function causalCapsuleFacts(raw: unknown): CausalCapsuleRecordFacts {
+	const record = (raw ?? {}) as Record<string, unknown>
+	return {
+		event: typeof record.event === "string" ? record.event : undefined,
+		jobId: typeof record.jobId === "string" ? record.jobId : undefined,
+		ownerSessionId: typeof record.ownerSessionId === "string" ? record.ownerSessionId : undefined,
+		activeSessionId: typeof record.activeSessionId === "string" ? record.activeSessionId : undefined,
+		blockingJobIds: Array.isArray(record.blockingJobIds)
+			? (record.blockingJobIds.filter((id) => typeof id === "string") as readonly string[])
+			: undefined,
+	}
+}
+
+/**
  * ACT-CLINEMM-INCIDENT-EVIDENCE-BUDGET-CONSERVATION-01 (IEBC-01) (W1):
  * whether a source's records are a CRITICAL MINIMUM.
  *
@@ -720,6 +784,111 @@ function isCriticalMinimumSource(entry: { readonly sourceId: string; readonly id
 	// `IDENTITY_UNBOUND` stays excluded: a source that carries no identity
 	// at all cannot be the authorized canonical snapshot of anything.
 	return entry.identityScope !== "IDENTITY_UNBOUND"
+}
+
+export interface CausalCapsuleSelection {
+	/** The protected record indices, ascending. */
+	readonly indices: readonly number[]
+	/**
+	 * The positively attributed blockers for which the capsule holds NO
+	 * causal record at all. Empty when every blocker is covered or when the
+	 * membership is unknown.
+	 */
+	readonly omittedBlockerJobIds: readonly string[]
+	/** Whether the blocking membership was known when the capsule was built. */
+	readonly membershipKnown: boolean
+}
+
+export function selectCausalCapsule(
+	incident: AutomaticIncident,
+	records: readonly unknown[],
+	quota: number,
+): CausalCapsuleSelection {
+	const blockers = new Set(incident.blockingJobIds)
+	const membershipKnown = blockers.size > 0
+	const sessionId =
+		typeof incident.identity.sessionId === "string" && incident.identity.sessionId !== "UNOBSERVED"
+			? incident.identity.sessionId
+			: undefined
+	const ranked: { readonly index: number; readonly priority: number }[] = []
+	for (let index = 0; index < records.length; index += 1) {
+		const facts = causalCapsuleFacts(records[index])
+		const causal = facts.event !== undefined && CAUSAL_CAPSULE_EVENTS.has(facts.event)
+		// ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1-C1 (P1-C): a record
+		// whose owner session CONTRADICTS the incident's session is CONTEXT —
+		// it never outranks the subject's own rows, even when its job id
+		// happens to match. The reconciliation join requires BOTH the job id
+		// and the owner session, so a foreign-session row is not attributable
+		// to this subject's hold.
+		const foreignSession = sessionId !== undefined && facts.ownerSessionId !== undefined && facts.ownerSessionId !== sessionId
+		const boundToBlocker = !foreignSession && facts.jobId !== undefined && blockers.has(facts.jobId)
+		const blockingSetNamesBlocker =
+			!foreignSession &&
+			facts.event === "containment_ledger_blocking_set" &&
+			(facts.blockingJobIds?.some((id) => blockers.has(id)) ?? false)
+		const sessionContext =
+			(sessionId !== undefined && facts.ownerSessionId === sessionId) ||
+			(sessionId !== undefined && facts.activeSessionId === sessionId)
+		let priority: number
+		if (boundToBlocker && causal) {
+			priority = 0
+		} else if (blockingSetNamesBlocker) {
+			priority = 1
+		} else if (boundToBlocker) {
+			priority = 2
+		} else if (sessionContext && causal) {
+			priority = 3
+		} else if (sessionContext) {
+			priority = 4
+		} else {
+			priority = 5
+		}
+		ranked.push({ index, priority })
+	}
+	// Deterministic: priority ascending, then the NEWER record (higher index)
+	// first. The comparator is total, so the same acquisition always yields
+	// the same capsule.
+	ranked.sort((a, b) => (a.priority !== b.priority ? a.priority - b.priority : b.index - a.index))
+	const chosen = ranked.slice(0, Math.max(0, quota)).map((r) => r.index)
+	chosen.sort((a, b) => a - b)
+	const covered = new Set<string>()
+	for (const index of chosen) {
+		const facts = causalCapsuleFacts(records[index])
+		if (facts.jobId !== undefined && blockers.has(facts.jobId)) {
+			covered.add(facts.jobId)
+		}
+		if (facts.event === "containment_ledger_blocking_set") {
+			for (const id of facts.blockingJobIds ?? []) {
+				if (blockers.has(id)) {
+					covered.add(id)
+				}
+			}
+		}
+	}
+	const omittedBlockerJobIds = membershipKnown ? [...blockers].filter((id) => !covered.has(id)).sort() : []
+	return { indices: chosen, omittedBlockerJobIds, membershipKnown }
+}
+
+/**
+ * The protected record INDICES of one inventory entry.
+ *
+ * A causal-capsule source protects the capsule the SELECTOR chose; every other
+ * critical source protects the incumbent newest-records slice.
+ */
+function protectedRecordIndices(incident: AutomaticIncident, entry: SealedEvidenceSourceEntry): Set<number> {
+	const records = entry.records ?? []
+	const indices = new Set<number>()
+	if (CAUSAL_MINIMUM_SOURCE_IDS.has(entry.sourceId)) {
+		for (const index of selectCausalCapsule(incident, records, CAUSAL_MINIMUM_RESERVED_RECORDS).indices) {
+			indices.add(index)
+		}
+		return indices
+	}
+	const reserved = reservedRecordsFor(entry.sourceId, records.length)
+	for (let index = Math.max(0, records.length - reserved); index < records.length; index += 1) {
+		indices.add(index)
+	}
+	return indices
 }
 
 /**
@@ -832,7 +1001,18 @@ function criticalReservationsFit(
 		// are now made over the SAME records. Measuring the HEAD while the
 		// trim keeps the TAIL would let the reservation be admitted on the
 		// strength of records the trim would then discard.
-		const records = entry.records?.slice(-candidate.reserved) ?? []
+		// ACT-...-C1-C1 (P1-C): the CAUSAL capsule source reserves the records
+		// its SELECTOR chose — not the newest suffix. Measuring the suffix
+		// would admit a reservation over records the trim does not actually
+		// keep, and would keep the 16 newest unrelated rows instead of the
+		// blocker's causal facts.
+		const records = CAUSAL_MINIMUM_SOURCE_IDS.has(entry.sourceId)
+			? (() => {
+					const all = entry.records ?? []
+					const kept = protectedRecordIndices(incident, entry)
+					return all.filter((_, i) => kept.has(i))
+				})()
+			: (entry.records?.slice(-candidate.reserved) ?? [])
 		return {
 			...entry,
 			records,
@@ -1237,7 +1417,24 @@ function trimSealedEvidenceOldestFirst(
 			// The retained records are therefore a SUFFIX of the
 			// acquisition: the source's own most recent causal facts
 			// survive, in order, and nothing is invented or reordered.
-			const records = entry.records.slice(dropCount)
+			// ACT-...-C1-C1 (P1-C): the CAUSAL capsule source yields the OLDEST
+			// records that are NOT in its protected capsule, so the per-blocker
+			// causal facts survive regardless of how many newer unrelated rows
+			// compete for the quota. Every other source keeps the suffix rule.
+			let records: readonly unknown[]
+			if (admitted.has(index) && CAUSAL_MINIMUM_SOURCE_IDS.has(entry.sourceId)) {
+				const protectedSet = protectedRecordIndices(incident, entry)
+				const yieldableIndices: number[] = []
+				for (let i = 0; i < entry.records.length; i += 1) {
+					if (!protectedSet.has(i)) {
+						yieldableIndices.push(i)
+					}
+				}
+				const drop = new Set(yieldableIndices.slice(0, dropCount))
+				records = entry.records.filter((_, i) => !drop.has(i))
+			} else {
+				records = entry.records.slice(dropCount)
+			}
 			const selectedRecordCount = records.length
 			return {
 				...entry,
@@ -1476,6 +1673,20 @@ export async function captureManualIncident(input: ManualCaptureInput): Promise<
 		observedPhase: "UNOBSERVED",
 		completionCommitted: false,
 		reconciliationTimeline: sessionScopedReconciliationTimeline(identity.sessionId),
+		// ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1-C1 (P1-B): the
+		// reconciliation sink's ACQUISITION availability at THIS manual capture
+		// boundary. It is taken from the sink's own arming/eviction counters so
+		// the archive can distinguish a disabled sink, an armed sink that
+		// positively observed nothing, an evicted subject record and a failed
+		// acquisition — none of which "available"/"unknown" could tell apart.
+		reconciliationAcquisition: snapshotReconciliationAcquisition({
+			selectionBoundary: "ownerSessionId === incident.identity.sessionId (SESSION_SCOPED)",
+			match: (record) =>
+				typeof identity.sessionId === "string" &&
+				identity.sessionId.length > 0 &&
+				identity.sessionId !== "UNOBSERVED" &&
+				record.ownerSessionId === identity.sessionId,
+		}),
 		sealedEvidence: sealed,
 		// ACT-CLINEMM-TEL-04-CORRECTION-01 (W1): the OWNED resolution
 		// travels WITH the durable incident, so its weaker scope is not

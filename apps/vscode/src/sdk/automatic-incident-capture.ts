@@ -66,7 +66,11 @@ import { captureObservationCapacityDiagnostic } from "./observation-capacity-cap
 // ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1 — F1: replay the
 // retained guarded reconciliation sink into an incident when it opens or
 // updates, so a pre-hold lifecycle is not lost.
-import { getReconciliationDiagnosticRecords } from "./reconciliation-diagnostic-capture"
+import {
+	getReconciliationDiagnosticRecords,
+	type ReconciliationAcquisitionSnapshot,
+	snapshotReconciliationAcquisition,
+} from "./reconciliation-diagnostic-capture"
 
 /**
  * The schema version of the persisted incident artifact. Bumped when
@@ -238,13 +242,81 @@ export interface AutomaticIncidentLoss {
 export type AutomaticIncidentBlockingMembership = "KNOWN_COMPLETE" | "PARTIAL" | "UNKNOWN" | "KNOWN_EMPTY"
 
 /**
+ * ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1-C1 (P1-A): the SAME-BOUNDARY
+ * provenance of the blocking identity set.
+ *
+ * A count and an identity set are only COMPARABLE when they were produced by
+ * the SAME authority evaluation. The summary used to compare the count that
+ * the HOLD observation recorded with the identity set that some LATER update
+ * replaced: two observations, two boundaries, and an equality of cardinality
+ * was asserted between them as if it were a correspondence.
+ *
+ * This record is written by the capture boundary that actually supplied the
+ * identity set, and it carries the count that SAME evaluation supplied (or
+ * `UNOBSERVED` when that evaluation supplied none). It is additive diagnostic
+ * metadata: no authority decision reads it.
+ */
+export interface AutomaticIncidentBlockingSetBoundary {
+	/** The observation stage that supplied this identity set. */
+	readonly stage: AutomaticIncidentStage
+	/** The observation outcome that supplied this identity set. */
+	readonly outcome: string
+	/** When that observation was recorded. */
+	readonly observedAt: string
+	/**
+	 * The blocking count the SAME evaluation supplied, or `UNOBSERVED` when
+	 * that evaluation supplied no count.
+	 */
+	readonly blockingJobCount: number | "UNOBSERVED"
+	/** The exact identity set that SAME evaluation supplied. */
+	readonly blockingJobIds: readonly string[]
+}
+
+/**
+ * The blocking count a capture boundary's detail carries, if any.
+ *
+ * Only the two existing authority count keys are recognised: the deferred-C10
+ * hold count and the re-evaluation's remaining count. An absent key is
+ * `UNOBSERVED` — never inferred from the identity set's own cardinality.
+ */
+function blockingCountFromDetail(
+	detail: Readonly<Record<string, string | number | boolean | readonly string[] | undefined>> | undefined,
+): number | "UNOBSERVED" {
+	if (!detail) {
+		return "UNOBSERVED"
+	}
+	const hold = detail.unresolvedContainmentFailureCount
+	if (typeof hold === "number") {
+		return hold
+	}
+	const remaining = detail.remainingBlockingJobCount
+	if (typeof remaining === "number") {
+		return remaining
+	}
+	return "UNOBSERVED"
+}
+
+/**
  * Classify the blocking membership from the count and the identity set
  * observed at the SAME boundary.
+ *
+ * ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1-C1 (P1-A):
+ * `sameEvaluationBoundary` states whether the count and the identity set were
+ * produced by ONE authority evaluation. When they were NOT, an equality of
+ * cardinality is NOT a correspondence: the classification degrades to
+ * `PARTIAL` (identities present) or `UNKNOWN` (no identities), and it never
+ * asserts `KNOWN_COMPLETE`.
  */
 export function classifyBlockingMembership(
 	blockingJobCount: number | "UNOBSERVED",
 	blockingJobIdsCount: number,
+	sameEvaluationBoundary: boolean = true,
 ): AutomaticIncidentBlockingMembership {
+	if (!sameEvaluationBoundary) {
+		// Separate evaluation boundaries: an exact equality on cardinality is
+		// NOT a correspondence between the count and the identity set.
+		return blockingJobIdsCount > 0 ? "PARTIAL" : "UNKNOWN"
+	}
 	if (typeof blockingJobCount !== "number") {
 		return blockingJobIdsCount > 0 ? "PARTIAL" : "UNKNOWN"
 	}
@@ -339,6 +411,16 @@ export interface AutomaticIncident {
 	readonly observations: readonly AutomaticIncidentObservation[]
 	/** The exact final blocking set, positionally stable. */
 	readonly blockingJobIds: readonly string[]
+	/**
+	 * ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1-C1 (P1-A): the
+	 * SAME-BOUNDARY provenance of `blockingJobIds`: the observation that
+	 * supplied the set and the count THAT SAME evaluation supplied.
+	 *
+	 * It is additive diagnostic metadata (no authority decision reads it).
+	 * Absent for an incident persisted before this correction; absence is
+	 * never read as "same boundary".
+	 */
+	readonly blockingSetBoundary?: AutomaticIncidentBlockingSetBoundary
 	/** The per-blocking-job coverage. */
 	readonly coverage: readonly AutomaticIncidentJobCoverage[]
 	readonly loss: AutomaticIncidentLoss
@@ -348,6 +430,13 @@ export interface AutomaticIncident {
 	readonly completionCommitted: boolean
 	/** The retained reconciliation timeline (bounded). */
 	readonly reconciliationTimeline: readonly unknown[]
+	/**
+	 * ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1-C1 (P1-B): the
+	 * reconciliation sink's ACQUISITION availability taken at THIS capture
+	 * boundary (armed, generation, retained/matching/evicted counts and the
+	 * classified state). It is additive diagnostic metadata.
+	 */
+	readonly reconciliationAcquisition?: ReconciliationAcquisitionSnapshot
 	/**
 	 * ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02): the SEALED
 	 * evidence copy taken at the capture boundary.
@@ -806,6 +895,23 @@ function applyObservation(incident: AutomaticIncident, input: AutomaticIncidentC
 	const detail = restrictDetailToCaptureMode(input.detail)
 	const identityKey = automaticIncidentIdentityKey(incident.identity)
 	const blockingJobIds = input.blockingJobIds ? [...input.blockingJobIds] : incident.blockingJobIds
+	// ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1-C1 (P1-A): when THIS
+	// authority evaluation supplied an identity set, record the SAME-BOUNDARY
+	// provenance: the set and the count that THIS evaluation supplied.
+	//
+	// An evaluation that supplies no identity set (a reconciliation join, a
+	// controller publication, a phase publication) does NOT rewrite the
+	// provenance: it did not evaluate the blocking membership.
+	const blockingSetBoundary: AutomaticIncidentBlockingSetBoundary | undefined =
+		input.blockingJobIds !== undefined
+			? {
+					stage: input.stage,
+					outcome: input.outcome,
+					observedAt: now,
+					blockingJobCount: blockingCountFromDetail(input.detail),
+					blockingJobIds: [...blockingJobIds],
+				}
+			: incident.blockingSetBoundary
 	const dedupKey = observationDedupKey(identityKey, input.stage, input.outcome, detail, blockingJobIds)
 
 	// The stored observation carries the dedup key that was in effect
@@ -874,6 +980,25 @@ function applyObservation(incident: AutomaticIncident, input: AutomaticIncidentC
 		revision: incident.revision + 1,
 		observations,
 		blockingJobIds,
+		...(blockingSetBoundary !== undefined ? { blockingSetBoundary } : {}),
+		// ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1-C1 (P1-B): the
+		// reconciliation acquisition availability at THIS capture boundary.
+		reconciliationAcquisition: snapshotReconciliationAcquisition({
+			selectionBoundary: "jobId in incident.blockingJobIds && ownerSessionId === incident.identity.sessionId",
+			match: (record) => {
+				if (!record.jobId || !blockingJobIds.includes(record.jobId)) {
+					return false
+				}
+				if (
+					typeof record.ownerSessionId === "string" &&
+					typeof incident.identity.sessionId === "string" &&
+					record.ownerSessionId !== incident.identity.sessionId
+				) {
+					return false
+				}
+				return true
+			},
+		}),
 		coverage,
 		observedPhase: input.phase ?? incident.observedPhase,
 		completionCommitted: incident.completionCommitted || input.stage === "completion_committed",
@@ -1650,6 +1775,30 @@ export function joinReconciliationRecordsToIncidents(
 }
 
 /**
+ * ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1-C1 (P1-A): the membership
+ * hint the export path supplies to the protected-provenance reader, so the
+ * SUMMARY, the COVERAGE and the PROVENANCE view all classify the blocking
+ * membership from the SAME same-boundary provenance.
+ */
+export function automaticIncidentBlockingMembershipHint(incident: AutomaticIncident): {
+	readonly holdCount: number | "UNOBSERVED"
+	readonly sameEvaluationBoundary: boolean
+} {
+	const boundary = incident.blockingSetBoundary
+	if (boundary) {
+		return { holdCount: boundary.blockingJobCount, sameEvaluationBoundary: true }
+	}
+	const holdObservation = incident.observations.find((o) => o.stage === "completion_held")
+	const holdCount =
+		typeof holdObservation?.detail?.unresolvedContainmentFailureCount === "number"
+			? holdObservation.detail.unresolvedContainmentFailureCount
+			: incident.blockingJobIds.length > 0
+				? incident.blockingJobIds.length
+				: "UNOBSERVED"
+	return { holdCount, sameEvaluationBoundary: false }
+}
+
+/**
  * Build the human-readable incident summary from the incident record.
  *
  * The summary states OBSERVATIONS and explicitly states what is NOT
@@ -1672,7 +1821,26 @@ export function buildAutomaticIncidentSummary(incident: AutomaticIncident): Auto
 	// ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1 (F2): the membership
 	// classification. A positive count with no captured identity set is
 	// UNKNOWN, never a known-empty set.
-	const blockingMembership = classifyBlockingMembership(blockingJobCount, incident.blockingJobIds.length)
+	//
+	// ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1-C1 (P1-A): the count and
+	// the identity set are only comparable when ONE authority evaluation
+	// produced BOTH. The summary used to compare the HOLD observation's count
+	// with the incident's CURRENT (later-replaced) identity set — two
+	// different evaluation boundaries — and asserted KNOWN_COMPLETE on the
+	// strength of a cardinality equality. The classification is now made over
+	// the SAME-BOUNDARY provenance the capture boundary recorded:
+	//
+	//   - when the boundary recorded BOTH the count and the identity set, the
+	//     classification is over that one evaluation;
+	//   - when it recorded an identity set but NO count, the classification
+	//     cannot assert completeness (`PARTIAL`, or `UNKNOWN` when empty);
+	//   - when no boundary provenance exists (legacy incident), the count and
+	//     the identity set are NOT established to share a boundary, so the
+	//     classification is computed with `sameEvaluationBoundary = false`.
+	const blockingSetBoundary = incident.blockingSetBoundary
+	const blockingMembership = blockingSetBoundary
+		? classifyBlockingMembership(blockingSetBoundary.blockingJobCount, blockingSetBoundary.blockingJobIds.length, true)
+		: classifyBlockingMembership(blockingJobCount, incident.blockingJobIds.length, false)
 
 	// The reconciliation counts are derived ONLY from the retained
 	// reconciliation timeline. A job whose reconciliation was never
