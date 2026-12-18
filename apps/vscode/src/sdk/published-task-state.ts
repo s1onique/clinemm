@@ -221,12 +221,24 @@ export class PublishedTaskStateStore {
 
 		const current = this.record
 		if (current) {
+			// I5: a publication from an OLDER epoch never wins — across ANY
+			// identity. The epoch is the process-wide monotonic
+			// conversation/replica fence (`MessageIdMinter.epoch`, bumped at
+			// every conversation boundary), so a lower epoch is a SUPERSEDED
+			// context regardless of which owner produced it. This MUST be
+			// checked OUTSIDE the identity scope: a late publication from a
+			// previous owner carries its old identity AND its old epoch, and
+			// accepting it would evict the newer context's fenced record
+			// (cross-identity stale-authority regression, F02/F04/F08).
+			//
+			// VTK-09 bounded repair: previously this check was nested inside
+			// `if (sameIdentity)`, so a superseded-identity older-epoch
+			// publication was accepted and replaced the newer record.
+			if (record.epoch < current.epoch) {
+				return false
+			}
 			const sameIdentity = current.sessionId === record.sessionId && current.taskId === record.taskId
 			if (sameIdentity) {
-				// I5: a publication from an OLDER epoch never wins.
-				if (record.epoch < current.epoch) {
-					return false
-				}
 				// I3: within one identity+epoch, only a STRICTLY newer
 				// publication version advances the record. An equal or
 				// older `stateVersion` is a stale/duplicate async
