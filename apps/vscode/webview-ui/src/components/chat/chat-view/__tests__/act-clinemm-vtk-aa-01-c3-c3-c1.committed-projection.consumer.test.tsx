@@ -23,7 +23,11 @@
 import { execFileSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import path from "node:path"
-import { type ProjectionArtifact, validateProjectionArtifact } from "@shared/aa01-c3c3c2-projection-artifact"
+import {
+	type ProjectionArtifact,
+	sha256Hex,
+	validateProjectionArtifact,
+} from "@shared/aa01-c3c3c2-projection-artifact"
 import type { ExtensionState } from "@shared/ExtensionMessage"
 import { act, render, waitFor } from "@testing-library/react"
 import { useEffect } from "react"
