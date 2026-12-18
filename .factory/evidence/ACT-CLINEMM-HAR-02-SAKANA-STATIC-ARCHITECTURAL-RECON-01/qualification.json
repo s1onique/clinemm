@@ -1,0 +1,118 @@
+{
+  "act_id": "ACT-CLINEMM-HAR-02-SAKANA-STATIC-ARCHITECTURAL-RECON-01",
+  "campaign": "HAR",
+  "date_utc": "2026-12-18",
+  "executor": "codium-clinemm4",
+  "mode": "STATIC-ONLY / UPSTREAM READ-ONLY / EVIDENCE-ONLY TARGET COMMIT",
+  "admission": "ADMITTED",
+  "frozen_subjects": {
+    "clinemm_entry_head": "1e858c3f9c3fd7c638049c331bfbe1866ceadc46",
+    "clinemm_entry_tree": "622c6fb1a4a01fe660c4efe0c0f2b2efc2704be4",
+    "sakana_head": "84c4dc6e45ea554a964c7d989930cd5f312f6bdd",
+    "sakana_tree": "f6fa3c986957482069c2a81c5b4834ff483c670f",
+    "sakana_remote": "https://github.com/SakanaAI/SakanaCode.git",
+    "sakana_license": "Apache-2.0"
+  },
+  "parent_evidence_custody": {
+    "har01_dossier": ".factory/evidence/ACT-CLINEMM-HAR-01-DSH-STATIC-ARCHITECTURAL-RECON-01/",
+    "har01_manifest_check": "PASS (shasum -a 256 -c, all files OK)",
+    "har01_commit": "1e858c3f9c3fd7c638049c331bfbe1866ceadc46",
+    "har01_dsh_subject": "9e7a0955611d0ce6ad198b8b750cbb90ee1d120b",
+    "dsh_subject_object_in_clinemm": "ABSENT_AS_EXPECTED (different repository)",
+    "reopened": false,
+    "prior_loclator_reuse": "15 HAR-01 ClineMM files verified blob-identical at ENTRY_HEAD; fresh CM refs recorded"
+  },
+  "scope": {
+    "static_only": true,
+    "source_inspection_via_git_objects": true,
+    "git_optional_locks": "0",
+    "dependency_installation": false,
+    "network_operations": false,
+    "sakana_code_executed": false,
+    "clinemm_code_executed": false,
+    "build_or_test_executed": false
+  },
+  "epistemic_flags": {
+    "runtime_execution": "NOT_EXECUTED",
+    "formal_verification_execution": "NOT_EXECUTED",
+    "live_qualification": "NOT_EXECUTED",
+    "production_delta": "NONE",
+    "sakana_mutation": "NONE",
+    "push": "NOT_PERFORMED"
+  },
+  "counts": {
+    "source_references": 96,
+    "sakana_references": 75,
+    "clinemm_references": 21,
+    "matrix_rows": 12,
+    "matrix_rows_expected": 12,
+    "falsification_rows": 10,
+    "falsification_rows_expected": 10,
+    "har01_crosswalk_rows": 5,
+    "adoption_candidates": 5,
+    "by_disposition": {
+      "REJECT_WEAKER_GUARANTEE": 2,
+      "REUSE_WITH_ADAPTATION": 5,
+      "ALREADY_IMPLEMENTED": 3,
+      "NOT_ESTABLISHED": 2
+    },
+    "by_evidence_class": {
+      "REAL_SOURCE": 10,
+      "STRUCTURAL": 2
+    },
+    "falsification_outcomes": {
+      "F01": "SUPPORTED_BY_SOURCE_PATH",
+      "F02": "SUPPORTED_BY_SOURCE_PATH",
+      "F03": "SUPPORTED_BY_SOURCE_PATH",
+      "F04": "SOURCE_COUNTEREXAMPLE_CANDIDATE",
+      "F05": "SUPPORTED_BY_SOURCE_PATH",
+      "F06": "SOURCE_COUNTEREXAMPLE_CANDIDATE",
+      "F07": "SOURCE_COUNTEREXAMPLE_CANDIDATE",
+      "F08": "SUPPORTED_BY_SOURCE_PATH",
+      "F09": "SUPPORTED_BY_SOURCE_PATH",
+      "F10": "SUPPORTED_BY_SOURCE_PATH"
+    }
+  },
+  "issue17": {
+    "reported_at": "bd51ed1",
+    "bd51ed1_is_ancestor_of_head": true,
+    "fix_commit": "73ca9141d340b883958515e13253d89e245d39f1",
+    "fix_commit_is_ancestor_of_head": true,
+    "classification": "SOURCE_PATH_EXCLUDES_REPORTED_DUPLICATION",
+    "residual_candidates": "panic after terminal (TurnEndGuard Drop); wasm guest notify_turn_completed then error; no session terminal latch",
+    "executed": false
+  },
+  "gates": {
+    "json_syntax_validated": "PASS",
+    "matrix_has_exactly_H01_to_H12_unique": "PASS",
+    "falsification_covers_F01_to_F10": "PASS",
+    "falsification_every_row_runtime_not_executed": "PASS",
+    "source_index_ids_unique": "PASS",
+    "source_index_blobs_filled_and_git_verified": "PASS (96 refs; blob matched git rev-parse; line bounds within file)",
+    "markdown_matrix_matches_json": "PASS (rendered deterministically)",
+    "har01_crosswalk_five_rows": "PASS",
+    "candidate_cap_at_most_five": "PASS",
+    "sakana_head_tree_unchanged": "PASS",
+    "clinemm_changes_only_in_new_evidence_root": "PASS",
+    "manifest_status": "PASS (SHA256SUMS over regular files in this root excluding itself, verified with shasum -a 256 -c)"
+  },
+  "unresolved_rows": [
+    "H04/H09/F03: no request-series or occurrence identity in Sakana; C4 not corroborated (NOT_ESTABLISHED).",
+    "H11: provider route/capability semantics not compared (NOT_ESTABLISHED).",
+    "ClineMM pending-prompt claim/return and tool execution pipeline were not inspected in HAR-01 or here (limitation carried).",
+    "F09 partial provider-response classification and event reconnect/replay not fully traced."
+  ],
+  "reopen_conditions": [
+    "Reopen H04/H09 if a later Sakana commit introduces a request-series marker.",
+    "Reopen H11 only as a separate provider-protocol recon with its own authority.",
+    "Reopen the ClineMM seam inspection (C2/C3/C5 candidates) only if a later ACT authorizes implementation."
+  ],
+  "counterexample_candidates": [
+    "F04 residual duplicate terminal on panic-after-terminal and wasm guest terminal+error (REAL_SOURCE, not executed).",
+    "F06 plugin invocation is bounded by deadline, not by the turn cancel token (REAL_SOURCE, not executed).",
+    "F07 best-effort append without fsync at turn end and ignored append failure for messages (REAL_SOURCE, not executed)."
+  ],
+  "review_severity_self_assessment": "No P0. One bounded P1 validation fix-forward applied (per-row RUNTIME_STATUS marker in falsification register); P2 documentary residue ignored.",
+  "disposition": "D2",
+  "disposition_meaning": "SAKANA_STATIC_ARCHITECTURAL_CORRESPONDENCE_PARTIAL: useful pinned findings, comparative decisions and honest unresolved rows; validated evidence-only commit."
+}

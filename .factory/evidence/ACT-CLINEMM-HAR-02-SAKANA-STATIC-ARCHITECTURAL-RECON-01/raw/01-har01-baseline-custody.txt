@@ -1,0 +1,39 @@
+# HAR-01 baseline custody receipt
+utc=2026-12-18T18:56:49Z
+dossier_path=.factory/evidence/ACT-CLINEMM-HAR-01-DSH-STATIC-ARCHITECTURAL-RECON-01
+dossier_files=11
+manifest_check:
+README.md: OK
+adoption-queue.md: OK
+falsification-register.md: OK
+lifecycle-and-authority.md: OK
+mechanism-matrix.json: OK
+mechanism-matrix.md: OK
+qualification.json: OK
+raw/00-clinemm-identity.txt: OK
+raw/01-dsh-identity.txt: OK
+raw/02-clinemm-inventory.txt: OK
+raw/03-dsh-inventory.txt: OK
+raw/04-static-searches.txt: OK
+raw/05-validation.txt: OK
+source-index.json: OK
+subjects.json: OK
+har01_commit=1e858c3f9c3fd7c638049c331bfbe1866ceadc46
+har01_subject_log=1e858c3f9 ACT-CLINEMM-HAR-01: qualify static DSH architectural correspondence
+dsh_subject_object_present_in_clinemm=ABSENT_AS_EXPECTED
+clinemm_blob_identity_vs_har01_a4149a3:
+  SAME apps/vscode/src/sdk/turn-phase-contract.ts 6afd09732750231b45781f8b0a73f40672f708b8
+  SAME apps/vscode/src/sdk/completion-authority-elm-authority.ts 6d87d76cf91a05af80fb3ad5ec2bdef6ed2e4995
+  SAME apps/vscode/src/sdk/deferred-completion-barrier-elm.ts ae6cd886adf683992f7a561000b716af767aa4cd
+  SAME apps/vscode/src/sdk/session-host.ts 73f7090a65273d137f436b7070327dcc16865add
+  SAME sdk/packages/core/src/types/events.ts 34dbf089e5f176852ef98e55c446ac5617cc6fc6
+  SAME apps/vscode/src/sdk/approval-request-identity.ts ffea12a46748b6a9312ac33dcf69d230a4c58504
+  SAME apps/vscode/src/sdk/before-model-checkpoint.ts 671d76087fc89dfc33a4a2ae4d862b6c7e21c47d
+  SAME apps/vscode/src/sdk/sdk-session-event-coordinator.ts ccd43a58a91c100965b1d2a459538d316f52cc0e
+  SAME apps/vscode/src/sdk/SdkController.ts 57b2485f2ec7265cc697f36a5486f72a4368212a
+  SAME apps/vscode/src/core/storage/StateManager.ts 6c9662f52aa58ddb17d0548bec7be31456b3e44b
+  SAME apps/vscode/src/shared/storage/durable-job-lifecycle.ts 75657c244af6bb0c06626b357cb83d70b46561bd
+  SAME apps/vscode/src/sdk/sdk-compaction.ts 816d96449b338c00535dcace4c5f417efab28862
+  SAME apps/vscode/src/sdk/sdk-session-lifecycle.ts 28e33be0bfa7eac391f93a030b3c62480929fc0c
+  SAME sdk/packages/shared/src/agent.ts fb688682c2f647056826e22bbbe28c7555e3a70c
+  SAME apps/vscode/src/sdk/message-translator.ts 3ebe2162427248a8558a5e87ba05f11b2650f6c3

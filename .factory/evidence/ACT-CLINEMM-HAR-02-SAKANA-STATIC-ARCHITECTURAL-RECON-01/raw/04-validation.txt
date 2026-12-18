@@ -1,0 +1,23 @@
+# HAR-02 validation receipt (local trusted parsers; no test execution)
+json_syntax:subjects.json: PASS
+json_syntax:source-index.json: PASS
+json_syntax:mechanism-matrix.json: PASS
+matrix_H01_H12_unique: PASS
+matrix_dispositions_allowed: PASS
+matrix_evidence_classes_allowed: PASS
+matrix_runtime_not_executed: PASS
+source_index_ids_unique: PASS 96
+matrix_refs_resolve: PASS []
+source_index_blobs_filled: PASS
+source_index_git_verified: PASS []
+markdown_matrix_matches_json: PASS []
+falsification_F01_F10_unique: PASS ['F01', 'F02', 'F03', 'F04', 'F05', 'F06', 'F07', 'F08', 'F09', 'F10']
+falsification_runtime_not_executed_rows: PASS 10
+falsification_outcomes_allowed: PASS ['SUPPORTED_BY_SOURCE_PATH', 'SUPPORTED_BY_SOURCE_PATH', 'SUPPORTED_BY_SOURCE_PATH', 'SOURCE_COUNTEREXAMPLE_CANDIDATE', 'SUPPORTED_BY_SOURCE_PATH', 'SOURCE_COUNTEREXAMPLE_CANDIDATE', 'SOURCE_COUNTEREXAMPLE_CANDIDATE', 'SUPPORTED_BY_SOURCE_PATH', 'SUPPORTED_BY_SOURCE_PATH', 'SUPPORTED_BY_SOURCE_PATH']
+crosswalk_C1_C5: PASS
+candidate_cap_at_most_5: PASS 5
+matrix_rows: 12
+falsification_rows: 10
+har01_crosswalk_rows: 5
+adoption_candidates: 5
+source_references: 96

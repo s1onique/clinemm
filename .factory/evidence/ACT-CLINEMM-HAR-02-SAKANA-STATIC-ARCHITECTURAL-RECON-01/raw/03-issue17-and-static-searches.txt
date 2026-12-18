@@ -1,0 +1,39 @@
+# Issue #17 discriminator and static search receipt (pinned objects only)
+utc=2026-12-18T18:56:57Z
+sakana_head=84c4dc6e45ea554a964c7d989930cd5f312f6bdd
+ancestry:
+  bd51ed1 IS ancestor of HEAD
+  73ca914 IS ancestor of HEAD
+bd51ed1=bd51ed1 2026-12-15 16:10:31 +0900 add dco for external contributor (#3)
+73ca914=73ca914 2026-12-17 09:42:14 +0900 core: avoid duplicate terminals after turn errors (#24)
+guard_lines_in_HEAD_builtin:
+      }
+
+      // The failing operation already emitted TokenUsage + Error.
+      if is_err {
+          return;
+      }
+      // Exactly one terminal event per turn.
+      if cancel.is_cancelled() {
+          session.finish_turn_aborted(id).await;
+      } else {
+          session.finish_turn_completed(id).await;
+      }
+terminal_emitters_in_HEAD_session:
+  776:        self.emit(id, EventMsg::TurnComplete);
+  801:        self.emit(id, EventMsg::TurnAborted);
+  831:            EventMsg::Error {
+  2975:                let done = matches!(ev.msg, EventMsg::Error { .. });
+  2989:            matches!(&msgs[msgs.len() - 1], EventMsg::Error { message, .. } if message.contains("panicked"))
+  3718:            .position(|m| matches!(m, EventMsg::Error { .. }))
+  3840:            .find(|msg| matches!(msg, EventMsg::Error { .. }))
+  3883:            !msgs.iter().any(|m| matches!(m, EventMsg::Error { .. })),
+  3917:                .filter(|m| matches!(m, EventMsg::Error { .. }))
+  3982:        assert!(matches!(second.msg, EventMsg::TurnComplete));
+  3991:        assert!(matches!(aborted.msg, EventMsg::TurnAborted));
+no_session_terminal_latch_search:
+  no matches
+series_or_attempt_identity_search_protocol:
+  no matches
+matches_readonly_status:
+0

@@ -1,0 +1,28 @@
+# HAR-02 subject identity (read-only inspection, GIT_OPTIONAL_LOCKS=0)
+utc=2026-12-18T18:51:42Z
+
+## ClineMM
+root=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth
+toplevel=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth
+head=1e858c3f9c3fd7c638049c331bfbe1866ceadc46
+tree=622c6fb1a4a01fe660c4efe0c0f2b2efc2704be4
+branch=refs/heads/main
+origin=git@github.com:s1onique/clinemm.git
+tracked_status_lines=0
+untracked_all_lines=1
+in_progress_git_ops=
+stash_list:
+  stash@{0}: On main: SEP01-baseline-vscode
+
+## SakanaCode
+root=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/SakanaCode
+toplevel=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/SakanaCode
+head=84c4dc6e45ea554a964c7d989930cd5f312f6bdd
+tree=f6fa3c986957482069c2a81c5b4834ff483c670f
+branch=refs/heads/main
+origin=https://github.com/SakanaAI/SakanaCode.git
+tracked_status_lines=0
+in_progress_git_ops=
+stash_list_lines=0
+license_blob=d645695673349e3947e8e5ae42332d0ac3164cd7
+license_head_line=                                 Apache License

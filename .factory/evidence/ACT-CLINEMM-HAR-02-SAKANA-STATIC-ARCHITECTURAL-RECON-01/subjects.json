@@ -1,0 +1,84 @@
+{
+  "act_id": "ACT-CLINEMM-HAR-02-SAKANA-STATIC-ARCHITECTURAL-RECON-01",
+  "campaign": "HAR - Harness Architecture Reconnaissance",
+  "frozen_at_utc": "2026-12-18T18:51:42Z",
+  "mode": "STATIC-ONLY / UPSTREAM READ-ONLY / EVIDENCE-ONLY TARGET COMMIT",
+  "admission_result": "ADMITTED",
+  "subjects": {
+    "clinemm": {
+      "role": "target-and-comparative-subject",
+      "absolute_path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+      "git_root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+      "remote_origin": "git@github.com:s1onique/clinemm.git",
+      "branch": "refs/heads/main",
+      "head_state": "attached",
+      "head_commit": "1e858c3f9c3fd7c638049c331bfbe1866ceadc46",
+      "head_tree": "622c6fb1a4a01fe660c4efe0c0f2b2efc2704be4",
+      "tracked_worktree_status": "clean",
+      "untracked_at_entry": [
+        ".factory/evidence/ACT-CLINEMM-HAR-02-SAKANA-STATIC-ARCHITECTURAL-RECON-01/"
+      ],
+      "in_progress_git_operations": "none",
+      "protected_stash_refs": [
+        {
+          "ref": "stash@{0}",
+          "description": "On main: SEP01-baseline-vscode",
+          "inspected": false,
+          "disposition": "preserved by identity only; not inspected, not applied, not dropped"
+        }
+      ]
+    },
+    "sakana": {
+      "role": "comparative-subject",
+      "absolute_path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/SakanaCode",
+      "git_root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/SakanaCode",
+      "remote_origin": "https://github.com/SakanaAI/SakanaCode.git",
+      "branch": "refs/heads/main",
+      "head_state": "attached",
+      "head_commit": "84c4dc6e45ea554a964c7d989930cd5f312f6bdd",
+      "head_tree": "f6fa3c986957482069c2a81c5b4834ff483c670f",
+      "tracked_worktree_status": "clean",
+      "in_progress_git_operations": "none",
+      "protected_stash_refs": [],
+      "upstream_license": {
+        "spdx": "Apache-2.0",
+        "blob_id": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+        "path": "LICENSE",
+        "reuse_note": "Apache-2.0: reuse of ideas is unencumbered; any later literal source reuse would require NOTICE/attribution handling under Apache-2.0 section 4."
+      }
+    }
+  },
+  "identity_reconciliation": {
+    "distinct_git_roots": true,
+    "expected_remotes_confirmed": true,
+    "mismatch": "none",
+    "halt_triggered": false
+  },
+  "distinctness_note": "Both roots verified as distinct absolute paths resolving to distinct Git roots with expected remotes and clean tracked worktrees. ClineMM origin is the operator repository; Sakana origin is the public SakanaAI/SakanaCode mirror/fork URL.",
+  "source_scope": {
+    "sakana": "pinned Git objects of commit 84c4dc6e45ea554a964c7d989930cd5f312f6bdd; read via GIT_OPTIONAL_LOCKS=0 git show HEAD:<path>; no working-tree reads used as authority",
+    "clinemm": "pinned Git objects of commit 1e858c3f9c3fd7c638049c331bfbe1866ceadc46; prior HAR-01 locators reused only where blob identity is identical (verified for 15 files)"
+  },
+  "prior_dossier": {
+    "act_id": "ACT-CLINEMM-HAR-01-DSH-STATIC-ARCHITECTURAL-RECON-01",
+    "path": ".factory/evidence/ACT-CLINEMM-HAR-01-DSH-STATIC-ARCHITECTURAL-RECON-01/",
+    "delivery_anchor": "1e858c3f9c3fd7c638049c331bfbe1866ceadc46",
+    "tree": "622c6fb1a4a01fe660c4efe0c0f2b2efc2704be4",
+    "dsh_historical_subject": "9e7a0955611d0ce6ad198b8b750cbb90ee1d120b",
+    "manifest_status": "present; shasum -a 256 -c SHA256SUMS allOK (16 files)",
+    "custody": "same ClineMM commit as ENTRY_HEAD; dossier committed by 1e858c3f9 ACT-CLINEMM-HAR-01: qualify static DSH architectural correspondence; DSH subject object not present in ClineMM history (expected; separate repository)",
+    "dsh_reopen": "not reopened; DSH observations reused by reference only"
+  },
+  "inspection_policy": {
+    "sakana_code_executed": false,
+    "clinemm_code_executed": false,
+    "dependency_installation": false,
+    "network_operations": false,
+    "sakana_mutation": "NONE",
+    "clinemm_production_mutation": "NONE",
+    "git_objects_only": true,
+    "git_optional_locks": "0",
+    "build_or_test_executed": false
+  },
+  "immutability_statement": "ENTRY_HEAD/ENTRY_TREE and SAKANA_HEAD/SAKANA_TREE are immutable comparison subjects. No fetch, pull, reset, clean, checkout, or ref modification was performed against either subject."
+}

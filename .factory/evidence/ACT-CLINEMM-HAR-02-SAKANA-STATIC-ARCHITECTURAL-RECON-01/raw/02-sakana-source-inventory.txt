@@ -1,0 +1,52 @@
+# Sakana static source inventory (pinned HEAD, names and line counts only)
+utc=2026-12-18T18:56:52Z
+sakana_head=84c4dc6e45ea554a964c7d989930cd5f312f6bdd
+tracked_files=500
+top_level:
+  .cargo
+  .github
+  .gitignore
+  AGENTS.md
+  CONTRIBUTING.md
+  CONTRIBUTING_JA.md
+  LICENSE
+  PRIVACY_POLICY.md
+  PRIVACY_POLICY_JA.md
+  README.md
+  REVIEW.md
+  SECURITY.md
+  SECURITY_JA.md
+  SUPPORT.md
+  assets
+  cli
+  core
+  docs
+  protocol
+  sdk
+  std_modules
+  test_modules
+core_src_inspected_line_counts:
+  core/src/protocol.rs 541 061d842f604c49023f5468aa5250273218855a91
+  core/src/engine.rs 209 f3388145b7b07f4df0b827dd2182f036db4fd056
+  core/src/engine/builtin.rs 632 dc6f519342a10c4bb4f09d297a6319da20a4cc00
+  core/src/session.rs 4304 487bc5ce43ad2a616e2fe35e05e6262785b00321
+  core/src/middleware/runtime.rs 1005 1720f34c0a3e27a5b347677e80e8531d426500d3
+  core/src/middleware/apply.rs 1347 f1e870369b5494bca691e17571a502b75566db0e
+  core/src/middleware/wasm.rs 775 05e0f957fce1261dee05d30ba8a9779fd6570553
+  core/src/tools/registry.rs 337 914c0ab57be8f2416f8d8e7a82cca963159158d4
+  core/src/agent.rs 1086 ec8b95540e48a81b257414c19d11a0138e3091bd
+  core/src/tools/wasm.rs 2279 7bcab75b37cdf2d43362c123cc5ba453993117bd
+  core/src/transcript.rs 1300 f4a07a333404f552fca2a46dd3f680c0de396acf
+  core/src/engine/common_tasks.rs 429 a5d55f668f79a61c4f0afc8f8167cf4008ac21a5
+  core/src/engine/wasm_engine.rs 1718 f72d9d799f7dc5b1457d8162a9dda1d6bee60836
+  core/src/wasm_runtime.rs 666 5ca80e397efa0cb589c88e6a315cfc658e5727d6
+  core/src/policy.rs 1271 c254869f950b01b21c2c701a287e2e11711901cd
+  core/src/sandbox.rs 846 6d592479f5421169fcdc93db0fb6f6958a286a28
+  core/src/tools/builtins/shell.rs 398 fe9a9a5b30651c09d1800e12a72053e749dcebed
+  core/src/client.rs 395 03059e8178659ec43177551ac97805a4d828f27f
+  core/src/retry.rs 217 453b157545e84539e7962f513918b996d4bc47b7
+  core/src/client/sse_handler.rs 409 dbd254ea2ac9956c8dd9b5197ed1e66729f79a91
+  core/src/session/store.rs 633 da60f51c273087894f8ebeb996323512648d90fe
+  protocol/README.md 36 5d7716311b3164afe2f75a942ad096a1d5490d3c
+  protocol/check-contracts.sh 90 4cccabcda0bcb7ab3870c5fae7a3c87e9c1fad28
+  LICENSE 202 d645695673349e3947e8e5ae42332d0ac3164cd7
