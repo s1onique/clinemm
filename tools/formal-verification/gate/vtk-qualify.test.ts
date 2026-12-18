@@ -23,7 +23,7 @@ import { buildCaseIndex } from "../verification/vtk_toca.committed-handoff.case-
 import { describe, expect, it } from "bun:test"
 import { spawnSync } from "node:child_process"
 import { createHash } from "node:crypto"
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import {
@@ -1653,3 +1653,139 @@ describe("VTK-08-C7 W1 — the REGISTERED target's execution and dispatch fail c
 })
 
 
+// ACT-CLINEMM-VTK-08-C8-C1 — K06 PRODUCTION-MUTATION DETAIL INTEGRITY.
+//
+// The production-mutation layer is admitted through the ACTUAL external-gate
+// execution path (executeVtk08ExternalGate). Everything that is NOT K06 is held
+// fixed and valid: the receipt carries a well-formed subject, every mandatory
+// marker, the full registered variant roster, 9/9 kills, baseline and restored
+// positive, and the injected producer fixture reports a controlled zero exit and
+// writes its own deterministic detail bytes. Only the detail binding moves.
+//
+// SYNTHETIC validator controls (an injected producer fixture), NOT a new real
+// mutation campaign: the canonical positive is a FRESH real producer run.
+describe("ACT-CLINEMM-VTK-08-C8-C1 — K06: the production-mutation detail digest is recomputed from the ACTUAL artefact bytes", () => {
+	const target = VTK_08_COMPLETION_ADMISSION_TARGET
+	const productionGate = target.externalGates.find((g) => g.gateId === "production-mutation")!
+	const SUBJECT = { head: "a".repeat(40), tree: "b".repeat(40) }
+	const DETAIL = "production-mutants-detail.txt"
+	const sha256Of = (rel: string): string => createHash("sha256").update(readFileSync(join(ROOT, rel))).digest("hex")
+	const sha256Bytes = (bytes: Buffer): string => createHash("sha256").update(bytes).digest("hex")
+
+	// Deterministic producer detail bytes, INCLUDING the terminal newline the real
+	// producer writes, so the digest covers the exact stored byte sequence.
+	const detailBytes = (): Buffer =>
+		Buffer.from(
+			[
+				"MODEL=tools/formal-verification/verification/vtk08c5.completion-admission-qualification.dfy",
+				"BASELINE=PASS",
+				"VARIANT M01 VERDICT=KILLED",
+				"RESTORED=PASS",
+			].join("\n") + "\n",
+			"utf8",
+		)
+
+	const receiptText = (digest: string): string => {
+		const fields: Array<[string, string]> = [
+			["VTK08C7_PRODUCTION_MUTATION_LAYER", "PASS"],
+			["VTK08C7_MODEL_SHA256", target.modelSha256],
+			["VTK08C7_GATE_SHA256", sha256Of(productionGate.gate)],
+			["VTK08C7_GATE", productionGate.gate],
+			["VTK08C7_PRODUCTION_MUTANT_IDS", target.productionMutantIds.join(",")],
+			[
+				"VTK08C7_PRODUCTION_MUTANTS_KILLED",
+				`${target.productionMutantIds.length}/${target.productionMutantIds.length}`,
+			],
+			["VTK08C7_PRODUCTION_BASELINE", "PASS"],
+			["VTK08C7_PRODUCTION_RESTORED_POSITIVE", "PASS"],
+			["VTK08C7_PRODUCTION_SUBJECT_HEAD", SUBJECT.head],
+			["VTK08C7_PRODUCTION_SUBJECT_TREE", SUBJECT.tree],
+			["VTK08C7_PRODUCTION_DETAIL", DETAIL],
+			["VTK08C7_PRODUCTION_DETAIL_SHA256", digest],
+		]
+		return `${fields.map(([k, v]) => `${k}=${v}`).join("\n")}\n`
+	}
+
+	/** Run the ACTUAL production-layer acceptance path with an injected producer fixture. */
+	const runLayer = (dir: string, receipt: string): string | null =>
+		boundaryOf(() => {
+			executeVtk08ExternalGate(target, productionGate, dir, () => {
+				writeFileSync(join(dir, productionGate.receiptName), receipt, "utf8")
+				return { status: 0, signal: null, spawnFailed: false, out: "SYNTHETIC-K06-FIXTURE" }
+			})
+		})
+
+
+
+
+	it("K06-A: the actual detail bytes and their matching SHA-256 are ACCEPTED", () => {
+		const dir = mkdtempSync(join(tmpdir(), "vtk08-k06-a-"))
+		const bytes = detailBytes()
+		writeFileSync(join(dir, DETAIL), bytes)
+		expect(runLayer(dir, receiptText(sha256Bytes(bytes)))).toBeNull()
+	})
+
+	it("K06-B: a syntactically valid but WRONG 64-hex digest is REFUSED at the detail-integrity boundary", () => {
+		const dir = mkdtempSync(join(tmpdir(), "vtk08-k06-b-"))
+		const bytes = detailBytes()
+		writeFileSync(join(dir, DETAIL), bytes)
+		const correct = sha256Bytes(bytes)
+		// Well-formed 64 hexadecimal characters, but NOT the digest of the artefact.
+		const wrong = `${correct.startsWith("0") ? "1" : "0"}${correct.slice(1)}`
+		expect(wrong).not.toBe(correct)
+		expect(wrong).toMatch(/^[0-9a-f]{64}$/)
+		expect(runLayer(dir, receiptText(wrong))).toBe("VTK08_PRODUCTION_DETAIL_INTEGRITY")
+	})
+
+	it("K06-C: a correct receipt with ONE detail byte mutated after hashing is REFUSED", () => {
+		const dir = mkdtempSync(join(tmpdir(), "vtk08-k06-c-"))
+		const bytes = detailBytes()
+		const receipt = receiptText(sha256Bytes(bytes))
+		const mutated = Buffer.from(bytes)
+		mutated[0] = mutated[0] === 0x4d ? 0x4e : 0x4d
+		writeFileSync(join(dir, DETAIL), mutated)
+		expect(runLayer(dir, receipt)).toBe("VTK08_PRODUCTION_DETAIL_INTEGRITY")
+	})
+
+	it("K06-D: a correct receipt whose detail artefact is missing, not a regular file, or an escaping symlink is REFUSED", () => {
+		const bytes = detailBytes()
+		const receipt = receiptText(sha256Bytes(bytes))
+		// absent artefact
+		const missingDir = mkdtempSync(join(tmpdir(), "vtk08-k06-d-missing-"))
+		expect(runLayer(missingDir, receipt)).toBe("VTK08_PRODUCTION_DETAIL_INTEGRITY")
+		// wrong kind: a DIRECTORY at the registered detail path
+		const dirKind = mkdtempSync(join(tmpdir(), "vtk08-k06-d-dir-"))
+		mkdirSync(join(dirKind, DETAIL))
+		expect(runLayer(dirKind, receipt)).toBe("VTK08_PRODUCTION_DETAIL_INTEGRITY")
+		// symlink resolving OUTSIDE the invocation-owned output directory
+		const outside = mkdtempSync(join(tmpdir(), "vtk08-k06-d-outside-"))
+		writeFileSync(join(outside, DETAIL), bytes)
+		const linkDir = mkdtempSync(join(tmpdir(), "vtk08-k06-d-link-"))
+		symlinkSync(join(outside, DETAIL), join(linkDir, DETAIL))
+		expect(runLayer(linkDir, receipt)).toBe("VTK08_PRODUCTION_DETAIL_INTEGRITY")
+	})
+
+	it("K06-E: changing ONLY the terminal newline is REFUSED", () => {
+		const bytes = detailBytes()
+		const withoutNewline = bytes.subarray(0, bytes.length - 1)
+		// (1) receipt hashes the newline-terminated bytes; the file LOST the newline.
+		const droppedDir = mkdtempSync(join(tmpdir(), "vtk08-k06-e-dropped-"))
+		writeFileSync(join(droppedDir, DETAIL), withoutNewline)
+		expect(runLayer(droppedDir, receiptText(sha256Bytes(bytes)))).toBe("VTK08_PRODUCTION_DETAIL_INTEGRITY")
+		// (2) receipt hashes the newline-free bytes; the file still CARRIES it.
+		const addedDir = mkdtempSync(join(tmpdir(), "vtk08-k06-e-added-"))
+		writeFileSync(join(addedDir, DETAIL), bytes)
+		expect(runLayer(addedDir, receiptText(sha256Bytes(withoutNewline)))).toBe("VTK08_PRODUCTION_DETAIL_INTEGRITY")
+	})
+
+	it("K06-F: restoring the original exact bytes and receipt is ACCEPTED again", () => {
+		const dir = mkdtempSync(join(tmpdir(), "vtk08-k06-f-"))
+		const bytes = detailBytes()
+		const receipt = receiptText(sha256Bytes(bytes))
+		// damage -> refuse, restore -> accept
+		writeFileSync(join(dir, DETAIL), Buffer.from(`${bytes.toString("utf8")}\n`, "utf8"))
+		expect(runLayer(dir, receipt)).toBe("VTK08_PRODUCTION_DETAIL_INTEGRITY")
+		writeFileSync(join(dir, DETAIL), bytes)
+		expect(runLayer(dir, receipt)).toBeNull()
+	})
+})

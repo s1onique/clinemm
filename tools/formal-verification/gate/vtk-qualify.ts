@@ -21,10 +21,10 @@
  * Boogie and the effective SMT solver. It does NOT claim protection against an
  * actor who can rewrite the whole trusted baseline at once.
  */
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, copyFileSync } from "node:fs"
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync, copyFileSync } from "node:fs"
 import { createHash } from "node:crypto"
 import { tmpdir } from "node:os"
-import { dirname, join, resolve } from "node:path"
+import { dirname, join, resolve, sep } from "node:path"
 import {
 	COMPOSITION,
 	COMPOSITION_CHALLENGES,
@@ -5094,6 +5094,88 @@ export function validateVtk08GateReceipt(
 	return sha256(text)
 }
 
+/** The REGISTERED production-mutation per-variant detail filename. */
+const VTK08_PRODUCTION_DETAIL_FILENAME = "production-mutants-detail.txt"
+
+/**
+ * ACT-CLINEMM-VTK-08-C8-C1 (K06) — the production-mutation receipt digest is only
+ * credible when it equals the SHA-256 of the ACTUAL detail bytes this invocation
+ * stored. The artefact is resolved from the REGISTERED fixed filename under the
+ * invocation-owned output directory (never from a receipt-supplied path), must be
+ * an existing regular readable file that does not resolve outside that directory,
+ * and is hashed as RAW BYTES with no newline or whitespace normalisation. A
+ * well-formed but incorrect digest is REFUSED: the digest is content integrity,
+ * never a substitute for the producer execution and semantic mutation oracle.
+ */
+function vtk08VerifyProductionDetailIntegrity(outDir: string, receiptText: string): string {
+	const map = parseRidReceiptStrict(receiptText)
+	const expected = map.get("VTK08C7_PRODUCTION_DETAIL_SHA256") ?? ""
+	if (!/^[0-9a-f]{64}$/.test(expected)) {
+		throw new GateFailure(
+			"VTK08_PRODUCTION_DETAIL_INTEGRITY",
+			`production-mutation receipt carries no valid per-variant detail digest: '${expected.slice(0, 80)}'`,
+		)
+	}
+	const detailPath = join(outDir, VTK08_PRODUCTION_DETAIL_FILENAME)
+	let stat: ReturnType<typeof lstatSync>
+	try {
+		stat = lstatSync(detailPath)
+	} catch {
+		throw new GateFailure(
+			"VTK08_PRODUCTION_DETAIL_INTEGRITY",
+			`production-mutation detail artefact is absent at ${detailPath}`,
+		)
+	}
+	if (!stat.isFile()) {
+		throw new GateFailure(
+			"VTK08_PRODUCTION_DETAIL_INTEGRITY",
+			`production-mutation detail artefact at ${detailPath} is not a regular file (symlink=${String(stat.isSymbolicLink())}, directory=${String(stat.isDirectory())})`,
+		)
+	}
+	// A regular file that still resolves OUTSIDE the invocation-owned directory is
+	// an unexpected alias: refuse it rather than follow it.
+	let realDir: string
+	let realDetail: string
+	try {
+		realDir = realpathSync(outDir)
+		realDetail = realpathSync(detailPath)
+	} catch {
+		throw new GateFailure(
+			"VTK08_PRODUCTION_DETAIL_INTEGRITY",
+			`production-mutation detail artefact at ${detailPath} cannot be resolved`,
+		)
+	}
+	if (!realDetail.startsWith(`${realDir}${sep}`)) {
+		throw new GateFailure(
+			"VTK08_PRODUCTION_DETAIL_INTEGRITY",
+			`production-mutation detail artefact ${realDetail} resolves outside the invocation-owned output directory ${realDir}`,
+		)
+	}
+	let bytes: Buffer
+	try {
+		bytes = readFileSync(detailPath)
+	} catch (error) {
+		throw new GateFailure(
+			"VTK08_PRODUCTION_DETAIL_INTEGRITY",
+			`production-mutation detail artefact at ${detailPath} is unreadable: ${error instanceof Error ? error.message : String(error)}`,
+		)
+	}
+	if (bytes.length === 0) {
+		throw new GateFailure(
+			"VTK08_PRODUCTION_DETAIL_INTEGRITY",
+			`production-mutation detail artefact at ${detailPath} is empty`,
+		)
+	}
+	const actual = createHash("sha256").update(bytes).digest("hex")
+	if (actual !== expected) {
+		throw new GateFailure(
+			"VTK08_PRODUCTION_DETAIL_INTEGRITY",
+			`production-mutation receipt detail digest ${expected} != SHA-256 of the actual detail bytes ${actual}`,
+		)
+	}
+	return actual
+}
+
 export interface Vtk08GateExecution {
 	readonly gateId: string
 	readonly gate: string
@@ -5163,7 +5245,15 @@ export function executeVtk08ExternalGate(
 	if (!existsSync(receiptPath)) {
 		throw new GateFailure("VTK08_EXTERNAL_GATE_RECEIPT", `gate '${gate.gateId}' exited 0 but wrote no fresh receipt at ${receiptPath}`)
 	}
-	const receiptSha256 = validateVtk08GateReceipt(gate, target, read(receiptPath), expectedSubject)
+	const receiptText = read(receiptPath)
+	const receiptSha256 = validateVtk08GateReceipt(gate, target, receiptText, expectedSubject)
+	// ACT-CLINEMM-VTK-08-C8-C1 (K06): AFTER the child exited zero and its receipt was
+	// validated, the production-mutation layer's detail binding is RECOMPUTED from
+	// the artefact bytes this invocation stored. The receipt's digest is content
+	// integrity, not a substitute for the execution and semantic mutation oracle.
+	if (gate.gateId === "production-mutation") {
+		vtk08VerifyProductionDetailIntegrity(outDir, receiptText)
+	}
 	if (expectedSubject !== undefined) {
 		assertVtk08SubjectUnchanged(expectedSubject, `layer '${gate.gateId}'`)
 	}

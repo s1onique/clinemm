@@ -568,17 +568,25 @@ function main(): number {
 	detail.push(`WORKTREE_CONSERVED=${endWorktree === startWorktree ? "YES" : "NO"}`)
 	const killed = outcomes.filter((o) => o.verdict === "KILLED").length
 	const ok = failures.length === 0
+	// ACT-CLINEMM-VTK-08-C8-C1 (K06): the detail content is serialised ONCE into the
+	// EXACT byte sequence that is stored, and the receipt digest is the SHA-256 of
+	// THOSE bytes. No second serialisation, trim or newline normalisation.
+	const detailBytes = Buffer.from(`${detail.join("\n")}\n`, "utf8")
+	const detailSha256 = sha256(detailBytes)
 	receipt.push(
 		`VTK08C7_PRODUCTION_MUTANT_IDS=${codeIds.join(",")}`,
 		`VTK08C7_PRODUCTION_MUTANTS_KILLED=${killed}/${VTK08_PRODUCTION_MUTANT_IDS.length}`,
 		`VTK08C7_PRODUCTION_BASELINE=${baseline.ok ? "PASS" : "FAIL"}`,
 		`VTK08C7_PRODUCTION_RESTORED_POSITIVE=${restored.ok ? "PASS" : "FAIL"}`,
 		`VTK08C7_PRODUCTION_DETAIL=production-mutants-detail.txt`,
-		`VTK08C7_PRODUCTION_DETAIL_SHA256=${sha256(detail.join("\n"))}`,
+		`VTK08C7_PRODUCTION_DETAIL_SHA256=${detailSha256}`,
 		`VTK08C7_PRODUCTION_MUTATION_LAYER=${ok ? "PASS" : "FAIL"}`,
 	)
+	// The detail artefact is WRITTEN BEFORE any PASS receipt is emitted: a write
+	// failure aborts the producer rather than reporting a layer over a missing
+	// artefact. The receipt then names the digest of those exact stored bytes.
+	writeFileSync(join(outDir, "production-mutants-detail.txt"), detailBytes)
 	writeFileSync(join(outDir, "production-mutants-receipt.txt"), `${receipt.join("\n")}\n`, "utf8")
-	writeFileSync(join(outDir, "production-mutants-detail.txt"), `${detail.join("\n")}\n`, "utf8")
 	process.stdout.write(`${receipt.join("\n")}\n${detail.join("\n")}\n`)
 	if (!ok) {
 		process.stderr.write(`failures:\n${failures.join("\n")}\n`)
