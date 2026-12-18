@@ -1,0 +1,60 @@
+SUBJECT_HEAD=c6d8391c6313c395ae6e45c31bf7e3c52472051f
+SUBJECT_TREE=5fe0badb3cabaf6b5d44ae77868bc11ef14ef2b5
+GATE=tools/formal-verification/verification/aa01c3c4.production-mutants.ts
+BASELINE suite=act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts exit=0 failed=0 PASS
+BASELINE suite=act-clinemm-vtk-aa-01-c3-c3-c2.response-ownership.host.test.ts exit=0 failed=0 PASS
+BASELINE suite=act-clinemm-vtk-aa-01-c3-c3-c3-c1.r11p-parser-boundary.host.test.ts exit=0 failed=0 PASS
+VARIANT PM-M01 FAMILIES=M01,M-CAUSAL FILE=apps/vscode/src/sdk/sdk-tool-policies.ts
+VARIANT PM-M01 DEFECT=drop host path context on manual-base->ALL composition
+VARIANT PM-M01 MUTANT_SHA256=ac597876f8e2178d3f9845a6bba19bb8dd589e30acb79cb7e044625643fc0520
+VARIANT PM-M01 SUITE=apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts
+VARIANT PM-M01 DESIGNATED=E01-A:
+VARIANT PM-M01 EXIT=1
+VARIANT PM-M01 VERDICT=KILLED
+VARIANT PM-M01 REASON=Error: UNEXPECTED_MANUAL_PENDING: an ordinary eligible command opened a manual approval card (decision kind=ask source=host_workspace_realpath_authority reason=workspace realpath authority: host did n
+VARIANT PM-M02 FAMILIES=M02 FILE=apps/vscode/src/sdk/sdk-interaction-coordinator.ts
+VARIANT PM-M02 DEFECT=bypass hard-veto/hardened-plan deny short-circuit in the coordinator
+VARIANT PM-M02 MUTANT_SHA256=e43a0fadcbee624d7f52b3647644071053baa41237eec8321ebdd4e8cc3e5a0f
+VARIANT PM-M02 SUITE=apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts
+VARIANT PM-M02 DESIGNATED=P04-A/C-DENY-A
+VARIANT PM-M02 EXIT=1
+VARIANT PM-M02 VERDICT=KILLED
+VARIANT PM-M02 REASON=Error: STACK_TRACE_ERROR at task (/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/node_modules/.bun/@vitest+runner@4.1.10/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:31) 
+VARIANT PM-M04 FAMILIES=M04,M14,M17,M20 FILE=apps/vscode/src/sdk/approval-request-identity.ts
+VARIANT PM-M04 DEFECT=approval response identity equality always true (stale/foreign accepted)
+VARIANT PM-M04 MUTANT_SHA256=bc5e82d1e92bf215dfe11c2d9874acacd02946909ecdccc31d9f9baf3283c09a
+VARIANT PM-M04 SUITE=apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2.response-ownership.host.test.ts
+VARIANT PM-M04 DESIGNATED=R16-2:
+VARIANT PM-M04 EXIT=1
+VARIANT PM-M04 VERDICT=KILLED
+VARIANT PM-M04 REASON=AssertionError: expected undefined to match object { …(2) } at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/node_modules/.bun/@vitest+expect@4.1.10/node_modules/@vitest/expect/dis
+VARIANT PM-M06 FAMILIES=M06 FILE=apps/vscode/src/sdk/sdk-interaction-coordinator.ts
+VARIANT PM-M06 DEFECT=post-evaluation owner/epoch fence disabled (stale decision consumed)
+VARIANT PM-M06 MUTANT_SHA256=9280ae1d21bb8a3ee555f6da8b763a943ee0f377f0fca0520ef4bf44fe38d8ea
+VARIANT PM-M06 SUITE=apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3-c1.r11p-parser-boundary.host.test.ts
+VARIANT PM-M06 DESIGNATED=R11-P4b
+VARIANT PM-M06 EXIT=1
+VARIANT PM-M06 VERDICT=KILLED
+VARIANT PM-M06 REASON=AssertionError: expected 1 to be +0 // Object.is equality at native at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3-c1
+VARIANT PM-M11 FAMILIES=M11,M12 FILE=apps/vscode/src/sdk/sdk-interaction-coordinator.ts
+VARIANT PM-M11 DEFECT=matching rejection response treated as approval (NO approves)
+VARIANT PM-M11 MUTANT_SHA256=1a20043d5f28cc76f03bc13a8357b29f2a25fcbc02922e53be25e408783606e3
+VARIANT PM-M11 SUITE=apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts
+VARIANT PM-M11 DESIGNATED=E01-A-NEG
+VARIANT PM-M11 EXIT=1
+VARIANT PM-M11 VERDICT=KILLED
+VARIANT PM-M11 REASON=AssertionError: expected "vi.fn()" to be called +0 times, but got 1 times at native at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/src/sdk/__tests__/act-clinemm-vtk-a
+VARIANT PM-M07 FAMILIES=M07 FILE=apps/vscode/src/sdk/sdk-interaction-coordinator.ts
+VARIANT PM-M07 DEFECT=auto-grant path no longer short-circuits (auto ALLOW falls through to a pending ask)
+VARIANT PM-M07 MUTANT_SHA256=29e84d39902923dd43ae7c5a31688a1496d76b778d6380699a37f6bf611bcca8
+VARIANT PM-M07 SUITE=apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts
+VARIANT PM-M07 DESIGNATED=E01-A:
+VARIANT PM-M07 EXIT=1
+VARIANT PM-M07 VERDICT=KILLED
+VARIANT PM-M07 REASON=Error: UNEXPECTED_MANUAL_PENDING: an ordinary eligible command opened a manual approval card (decision kind=allow source=host_mode_safe_only_rule reason=host-proven safe (host_safe_head_path)) at /Vol
+RESTORED suite=act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts exit=0 failed=0 PASS
+RESTORED suite=act-clinemm-vtk-aa-01-c3-c3-c2.response-ownership.host.test.ts exit=0 failed=0 PASS
+RESTORED suite=act-clinemm-vtk-aa-01-c3-c3-c3-c1.r11p-parser-boundary.host.test.ts exit=0 failed=0 PASS
+SOURCE_CONSERVED file=apps/vscode/src/sdk/sdk-tool-policies.ts sha256=3b9d6c34f0ec43105da94ffd2e29f25f9aee26f18c46a79c0709eebed55393ff
+SOURCE_CONSERVED file=apps/vscode/src/sdk/sdk-interaction-coordinator.ts sha256=015d6d76b80c81c77ba0dc3c689629dbcb74d70bca5e66ca13281962002bf99a
+SOURCE_CONSERVED file=apps/vscode/src/sdk/approval-request-identity.ts sha256=cca213f9e9e0f313907837610320b105d85dc276f2fc67d048a25ad24b693137
