@@ -1,0 +1,96 @@
+# baseline sha256:
+d620d6ab5bfc2f29e916d746e0976a895352b13dc740ae8102721c94e243e0c6  /tmp/vtk08c6-mutants/baseline/model.dfy
+# mutant M01 sha256:
+54034b5710f300650635c2ea9035904e62f5199e14489d0b9a59475000d92efb  /tmp/vtk08c6-mutants/m01/model.dfy
+$ dafny verify baseline
+
+Dafny program verifier finished with 67 verified, 0 errors
+baseline exit=0
+$ dafny verify M01
+/tmp/vtk08c6-mutants/m01/model.dfy(493,0): Error: a postcondition could not be proved on this return path
+    |
+493 | {
+    | ^
+
+/tmp/vtk08c6-mutants/m01/model.dfy(490,47): Related location: this is the postcondition that could not be proved
+    |
+490 |   ensures TwlGate(Clean(L_BLOCKED, map[], {})) == TwlHold
+    |                                                ^^
+
+/tmp/vtk08c6-mutants/m01/model.dfy(523,0): Error: a postcondition could not be proved on this return path
+    |
+523 | {
+    | ^
+
+/tmp/vtk08c6-mutants/m01/model.dfy(522,21): Related location: this is the postcondition that could not be proved
+    |
+522 |   ensures TwlGate(s) == TwlHold
+    |                      ^^
+
+/tmp/vtk08c6-mutants/m01/model.dfy(530,0): Error: a postcondition could not be proved on this return path
+    |
+530 | {
+    | ^
+
+/tmp/vtk08c6-mutants/m01/model.dfy(528,26): Related location: this is the postcondition that could not be proved
+    |
+528 |   ensures B_TWL(s.ledger) == {}
+    |                           ^^
+
+/tmp/vtk08c6-mutants/m01/model.dfy(538,0): Error: a postcondition could not be proved on this return path
+    |
+538 | {
+    | ^
+
+/tmp/vtk08c6-mutants/m01/model.dfy(537,21): Related location: this is the postcondition that could not be proved
+    |
+537 |   ensures TwlGate(s) == TwlHold
+    |                      ^^
+
+/tmp/vtk08c6-mutants/m01/model.dfy(598,0): Error: a postcondition could not be proved on this return path
+    |
+598 | {
+    | ^
+
+/tmp/vtk08c6-mutants/m01/model.dfy(595,59): Related location: this is the postcondition that could not be proved
+    |
+595 |                         RecordQualification("ob1", R_OK))) == TwlHold
+    |                                                            ^^
+
+/tmp/vtk08c6-mutants/m01/model.dfy(666,0): Error: a postcondition could not be proved on this return path
+    |
+666 | {
+    | ^
+
+/tmp/vtk08c6-mutants/m01/model.dfy(659,70): Related location: this is the postcondition that could not be proved
+    |
+659 |   ensures TwlGate(Trace(BothBlocked(), [SettleObservation("job-x")])) == TwlHold
+    |                                                                       ^^
+
+/tmp/vtk08c6-mutants/m01/model.dfy(816,0): Error: a postcondition could not be proved on this return path
+    |
+816 | {
+    | ^
+
+/tmp/vtk08c6-mutants/m01/model.dfy(808,28): Related location: this is the postcondition that could not be proved
+    |
+808 |   ensures B_TWL(s_u.ledger) == {}
+    |                             ^^
+
+/tmp/vtk08c6-mutants/m01/model.dfy(867,0): Error: a postcondition could not be proved on this return path
+    |
+867 | {
+    | ^
+
+/tmp/vtk08c6-mutants/m01/model.dfy(865,28): Related location: this is the postcondition that could not be proved
+    |
+865 |   ensures B_TWL(s_u.ledger) == {}
+    |                             ^^
+
+
+Dafny program verifier finished with 59 verified, 8 errors
+m01 exit=4
+$ restored baseline
+
+Dafny program verifier finished with 67 verified, 0 errors
+restored exit=0

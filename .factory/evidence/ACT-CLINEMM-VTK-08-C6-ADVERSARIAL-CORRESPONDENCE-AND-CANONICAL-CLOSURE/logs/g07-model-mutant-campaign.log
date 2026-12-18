@@ -1,0 +1,84 @@
+=== BASELINE d620d6ab5bfc2f29e916d746e0976a895352b13dc740ae8102721c94e243e0c6 exit 0
+Dafny program verifier finished with 67 verified, 0 errors
+
+=== M01: TwlGate drops the upstream mandatory veto (B_TWL) conjunct
+    mutant sha256=54034b5710f300650635c2ea9035904e62f5199e14489d0b9a59475000d92efb
+    exit=4  errors=8
+    /tmp/vtk08c6-mutants/m01/model.dfy(493,0): Error: a postcondition could not be proved on this return path
+    /tmp/vtk08c6-mutants/m01/model.dfy(523,0): Error: a postcondition could not be proved on this return path
+    /tmp/vtk08c6-mutants/m01/model.dfy(530,0): Error: a postcondition could not be proved on this return path
+    /tmp/vtk08c6-mutants/m01/model.dfy(538,0): Error: a postcondition could not be proved on this return path
+    /tmp/vtk08c6-mutants/m01/model.dfy(598,0): Error: a postcondition could not be proved on this return path
+    /tmp/vtk08c6-mutants/m01/model.dfy(666,0): Error: a postcondition could not be proved on this return path
+    /tmp/vtk08c6-mutants/m01/model.dfy(816,0): Error: a postcondition could not be proved on this return path
+    /tmp/vtk08c6-mutants/m01/model.dfy(867,0): Error: a postcondition could not be proved on this return path
+
+=== M02: Qualifying accepts a record that does not match the policy (stale/wrong oracle/subject/dependency)
+    mutant sha256=47ff553536429bf620f674c685565a8c2672631c1190f6fd36dca57b3532c91c
+    exit=4  errors=2
+    /tmp/vtk08c6-mutants/m02/model.dfy(557,0): Error: a postcondition could not be proved on this return path
+    /tmp/vtk08c6-mutants/m02/model.dfy(568,0): Error: a postcondition could not be proved on this return path
+
+=== M03: HeldObs drops the unconsumed-observation conjunct (receipt/delivery treated as settlement)
+    mutant sha256=6f4dab24477b74eeb7bcf5a5252e52bf8afc9047be31527e49b4cb1c1a7caaea
+    exit=4  errors=7
+    /tmp/vtk08c6-mutants/m03/model.dfy(599,0): Error: a postcondition could not be proved on this return path
+    /tmp/vtk08c6-mutants/m03/model.dfy(632,0): Error: a postcondition could not be proved on this return path
+    /tmp/vtk08c6-mutants/m03/model.dfy(667,0): Error: a postcondition could not be proved on this return path
+    /tmp/vtk08c6-mutants/m03/model.dfy(688,0): Error: a postcondition could not be proved on this return path
+    /tmp/vtk08c6-mutants/m03/model.dfy(719,0): Error: a postcondition could not be proved on this return path
+    /tmp/vtk08c6-mutants/m03/model.dfy(768,0): Error: a postcondition could not be proved on this return path
+    /tmp/vtk08c6-mutants/m03/model.dfy(798,0): Error: a postcondition could not be proved on this return path
+
+=== M04a: B_TWL clears the whole remaining mandatory blocker (incorrect independent blocker composition)
+    mutant sha256=436bdae84b704c3a3bd4d73e99e767ea72acb15055340eb77918e2dca486a857
+    exit=4  errors=9
+    /tmp/vtk08c6-mutants/m04a/model.dfy(494,0): Error: a postcondition could not be proved on this return path
+    /tmp/vtk08c6-mutants/m04a/model.dfy(508,0): Error: a postcondition could not be proved on this return path
+    /tmp/vtk08c6-mutants/m04a/model.dfy(539,0): Error: a postcondition could not be proved on this return path
+    /tmp/vtk08c6-mutants/m04a/model.dfy(550,0): Error: a postcondition could not be proved on this return path
+    /tmp/vtk08c6-mutants/m04a/model.dfy(557,0): Error: a postcondition could not be proved on this return path
+    /tmp/vtk08c6-mutants/m04a/model.dfy(568,0): Error: a postcondition could not be proved on this return path
+    /tmp/vtk08c6-mutants/m04a/model.dfy(599,0): Error: a postcondition could not be proved on this return path
+    /tmp/vtk08c6-mutants/m04a/model.dfy(667,0): Error: a postcondition could not be proved on this return path
+    /tmp/vtk08c6-mutants/m04a/model.dfy(868,0): Error: a postcondition could not be proved on this return path
+
+=== M04b: LedgerFrozen always false (freeze conservation omitted)
+    mutant sha256=a34f5d97c039d6de44597c93922da63a8553d27e3f5a8ee939c5666ce9eb1a00
+    exit=4  errors=2
+    /tmp/vtk08c6-mutants/m04b/model.dfy(371,2): Error: a postcondition could not be proved on this return path
+    /tmp/vtk08c6-mutants/m04b/model.dfy(847,0): Error: a postcondition could not be proved on this return path
+
+=== M05: Decide denies every success (no reachable positive commit)
+    mutant sha256=4a4c5698aaf6def2488e156d5191587b4aacb590f314231f07680a75690dbca3
+    exit=4  errors=6
+    /tmp/vtk08c6-mutants/m05/model.dfy(501,0): Error: a postcondition could not be proved on this return path
+    /tmp/vtk08c6-mutants/m05/model.dfy(508,0): Error: a postcondition could not be proved on this return path
+    /tmp/vtk08c6-mutants/m05/model.dfy(610,0): Error: a postcondition could not be proved on this return path
+    /tmp/vtk08c6-mutants/m05/model.dfy(738,0): Error: a postcondition could not be proved on this return path
+    /tmp/vtk08c6-mutants/m05/model.dfy(786,0): Error: a postcondition could not be proved on this return path
+    /tmp/vtk08c6-mutants/m05/model.dfy(856,0): Error: a postcondition could not be proved on this return path
+
+=== M06: Correlated drops candidate validity and epoch (continuation alone authorizes)
+    mutant sha256=3e9225c56aa3b39e177c4768b195df839742e031396ef6a6c0b50b3823e15386
+    exit=4  errors=3
+    /tmp/vtk08c6-mutants/m06/model.dfy(730,0): Error: a postcondition could not be proved on this return path
+    /tmp/vtk08c6-mutants/m06/model.dfy(744,0): Error: a postcondition could not be proved on this return path
+    /tmp/vtk08c6-mutants/m06/model.dfy(854,0): Error: a postcondition could not be proved on this return path
+
+=== M07: OutstandingAutonomousWork omitted (each autonomy guard dropped)
+    mutant sha256=1493fa712ec40938383b9aba82448a9fa3d86cbefb339a36f7fc9f6d40afd7a7
+    exit=4  errors=2
+    /tmp/vtk08c6-mutants/m07/model.dfy(785,0): Error: a postcondition could not be proved on this return path
+    /tmp/vtk08c6-mutants/m07/model.dfy(797,0): Error: a postcondition could not be proved on this return path
+
+=== M08: Correlated drops the session envelope identity (mismatched session accepted)
+    mutant sha256=9d3d0f75394528f872f8d55952b9c29e90a1858f7e9106c004443e900c57434e
+    exit=4  errors=3
+    /tmp/vtk08c6-mutants/m08/model.dfy(746,0): Error: a postcondition could not be proved on this return path
+    /tmp/vtk08c6-mutants/m08/model.dfy(832,0): Error: a postcondition could not be proved on this return path
+    /tmp/vtk08c6-mutants/m08/model.dfy(856,0): Error: a postcondition could not be proved on this return path
+
+=== RESTORED BASELINE exit 0
+Dafny program verifier finished with 67 verified, 0 errors
+SUMMARY: [["M01", "KILLED"], ["M02", "KILLED"], ["M03", "KILLED"], ["M04a", "KILLED"], ["M04b", "KILLED"], ["M05", "KILLED"], ["M06", "KILLED"], ["M07", "KILLED"], ["M08", "KILLED"]]

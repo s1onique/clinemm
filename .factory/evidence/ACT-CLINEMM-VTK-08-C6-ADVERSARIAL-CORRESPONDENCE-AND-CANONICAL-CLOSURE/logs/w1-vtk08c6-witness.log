@@ -1,0 +1,45 @@
+(node:31547) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:31563) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > B01 — release freezes in the authorizing transition: post-release registration, qualification, invalidation and re-evaluation are REFUSED and the frozen domain/revision is conserved
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > B03 — permitted vs forbidden writer on the DEFERRED path: guards hold with zero completed-phase writes, then the SINGLE production writer commits once and a repeated evaluation does not commit twice
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > B03 — permitted vs forbidden writer on the DEFERRED path: guards hold with zero completed-phase writes, then the SINGLE production writer commits once and a repeated evaluation does not commit twice
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > B03 — permitted vs forbidden writer on the DEFERRED path: guards hold with zero completed-phase writes, then the SINGLE production writer commits once and a repeated evaluation does not commit twice
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > B03 — permitted vs forbidden writer on the DEFERRED path: guards hold with zero completed-phase writes, then the SINGLE production writer commits once and a repeated evaluation does not commit twice
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > B02/CP09 — the REAL owner triple: a FOREIGN owner's terminal obligation neither holds nor can be settled by the local owner, and a local obligation cannot be settled by a foreign owner (with the matched local positive)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > CP04 — a REAL missing external artifact cannot qualify the item; the obligation stays mandatory outstanding and the gate holds; the accepted-current control then releases
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > B01 — release freezes in the authorizing transition: post-release registration, qualification, invalidation and re-evaluation are REFUSED and the frozen domain/revision is conserved 42ms
+ ✓ src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > B03 — permitted vs forbidden writer on the DEFERRED path: guards hold with zero completed-phase writes, then the SINGLE production writer commits once and a repeated evaluation does not commit twice 38ms
+ ✓ src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > B02/CP09 — the REAL owner triple: a FOREIGN owner's terminal obligation neither holds nor can be settled by the local owner, and a local obligation cannot be settled by a foreign owner (with the matched local positive) 11ms
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > CP08 — multiple required owned observations: partial and duplicate settlement conserve EXACTLY the remaining ids, a foreign consume does nothing, and the drain releases only when the local set is empty
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > CP04 — a REAL missing external artifact cannot qualify the item; the obligation stays mandatory outstanding and the gate holds; the accepted-current control then releases 16ms
+ ✓ src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > CP08 — multiple required owned observations: partial and duplicate settlement conserve EXACTLY the remaining ids, a foreign consume does nothing, and the drain releases only when the local set is empty 6ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  14:17:48
+   Duration  2.83s (transform 1.87s, setup 1.99s, import 667ms, tests 114ms, environment 0ms)
+

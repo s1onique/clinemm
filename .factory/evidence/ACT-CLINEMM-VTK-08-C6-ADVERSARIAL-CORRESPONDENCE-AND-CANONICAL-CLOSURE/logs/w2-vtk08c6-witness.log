@@ -1,0 +1,61 @@
+(node:38533) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:38617) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > B01 — release freezes in the authorizing transition: post-release registration, qualification, invalidation and re-evaluation are REFUSED and the frozen domain/revision is conserved
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > B03 — permitted vs forbidden writer on the DEFERRED path: guards hold with zero completed-phase writes, then the SINGLE production writer commits once and a repeated evaluation does not commit twice
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > B03 — permitted vs forbidden writer on the DEFERRED path: guards hold with zero completed-phase writes, then the SINGLE production writer commits once and a repeated evaluation does not commit twice
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > B03 — permitted vs forbidden writer on the DEFERRED path: guards hold with zero completed-phase writes, then the SINGLE production writer commits once and a repeated evaluation does not commit twice
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > B03 — permitted vs forbidden writer on the DEFERRED path: guards hold with zero completed-phase writes, then the SINGLE production writer commits once and a repeated evaluation does not commit twice
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > B01 — release freezes in the authorizing transition: post-release registration, qualification, invalidation and re-evaluation are REFUSED and the frozen domain/revision is conserved 228ms
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > B02/CP09 — the REAL owner triple: a FOREIGN owner's terminal obligation neither holds nor can be settled by the local owner, and a local obligation cannot be settled by a foreign owner (with the matched local positive)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > CP04 — a REAL missing external artifact cannot qualify the item; the obligation stays mandatory outstanding and the gate holds; the accepted-current control then releases
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > B03 — permitted vs forbidden writer on the DEFERRED path: guards hold with zero completed-phase writes, then the SINGLE production writer commits once and a repeated evaluation does not commit twice 382ms
+ ✓ src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > B02/CP09 — the REAL owner triple: a FOREIGN owner's terminal obligation neither holds nor can be settled by the local owner, and a local obligation cannot be settled by a foreign owner (with the matched local positive) 46ms
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > CP08 — multiple required owned observations: partial and duplicate settlement conserve EXACTLY the remaining ids, a foreign consume does nothing, and the drain releases only when the local set is empty
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > CP10 — the held candidate survives legitimate re-evaluation and stays blocked until the rightful settlement; an EPOCH SUPERSESSION makes the candidate stale and no later settlement can commit it
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > CP04 — a REAL missing external artifact cannot qualify the item; the obligation stays mandatory outstanding and the gate holds; the accepted-current control then releases 53ms
+ ✓ src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > CP08 — multiple required owned observations: partial and duplicate settlement conserve EXACTLY the remaining ids, a foreign consume does nothing, and the drain releases only when the local set is empty 31ms
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > CP10b — a STALE candidate (epoch supersession by the real minter) is dropped and no later settlement can commit it
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > CP11a — competing guards hold the deferred commit with zero completed-phase writes and release when cleared: owner-running, unknown prompt authority, positive pending prompts
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > CP10 — the held candidate survives legitimate re-evaluation and stays blocked until the rightful settlement; an EPOCH SUPERSESSION makes the candidate stale and no later settlement can commit it 78ms
+ ✓ src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > CP10b — a STALE candidate (epoch supersession by the real minter) is dropped and no later settlement can commit it 44ms
+stderr | src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > CP11b — the LAUNCHED-JOB per-job guard: a real launched background job with a live notify marker holds the deferred commit (zero completed phases) and the wake-delivered suppression prevents the originating commit
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > CP11a — competing guards hold the deferred commit with zero completed-phase writes and release when cleared: owner-running, unknown prompt authority, positive pending prompts 52ms
+ ✓ src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts > ACT-CLINEMM-VTK-08-C6 W1 — adversarial correspondence (B01-B03, CP04/CP08/CP09) > CP11b — the LAUNCHED-JOB per-job guard: a real launched background job with a live notify marker holds the deferred commit (zero completed phases) and the wake-delivered suppression prevents the originating commit 125ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  14:19:16
+   Duration  18.87s (transform 12.63s, setup 13.23s, import 4.38s, tests 1.05s, environment 0ms)
+

@@ -1,0 +1,149 @@
+(node:72737) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:72762) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:72761) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/vtk08c6.mutant-m06.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M06 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > B01 — release freezes in the authorizing transition: post-release registration, qualification, invalidation and re-evaluation are REFUSED and the frozen domain/revision is conserved
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.mutant-m04.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M04 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > B01 — release freezes in the authorizing transition: post-release registration, qualification, invalidation and re-evaluation are REFUSED and the frozen domain/revision is conserved
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.mutant-m06.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M06 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > B03 — permitted vs forbidden writer on the DEFERRED path: guards hold with zero completed-phase writes, then the SINGLE production writer commits once and a repeated evaluation does not commit twice
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.mutant-m04.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M04 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > B03 — permitted vs forbidden writer on the DEFERRED path: guards hold with zero completed-phase writes, then the SINGLE production writer commits once and a repeated evaluation does not commit twice
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.mutant-m06.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M06 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > B03 — permitted vs forbidden writer on the DEFERRED path: guards hold with zero completed-phase writes, then the SINGLE production writer commits once and a repeated evaluation does not commit twice
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.mutant-m04.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M04 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > B03 — permitted vs forbidden writer on the DEFERRED path: guards hold with zero completed-phase writes, then the SINGLE production writer commits once and a repeated evaluation does not commit twice
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.mutant-m06.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M06 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > B03 — permitted vs forbidden writer on the DEFERRED path: guards hold with zero completed-phase writes, then the SINGLE production writer commits once and a repeated evaluation does not commit twice
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.mutant-m04.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M04 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > B03 — permitted vs forbidden writer on the DEFERRED path: guards hold with zero completed-phase writes, then the SINGLE production writer commits once and a repeated evaluation does not commit twice
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.mutant-m06.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M06 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > B03 — permitted vs forbidden writer on the DEFERRED path: guards hold with zero completed-phase writes, then the SINGLE production writer commits once and a repeated evaluation does not commit twice
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.mutant-m04.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M04 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > B03 — permitted vs forbidden writer on the DEFERRED path: guards hold with zero completed-phase writes, then the SINGLE production writer commits once and a repeated evaluation does not commit twice
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.mutant-m06.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M06 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > B02/CP09 — the REAL owner triple: a FOREIGN owner's terminal obligation neither holds nor can be settled by the local owner, and a local obligation cannot be settled by a foreign owner (with the matched local positive)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.mutant-m04.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M04 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > B02/CP09 — the REAL owner triple: a FOREIGN owner's terminal obligation neither holds nor can be settled by the local owner, and a local obligation cannot be settled by a foreign owner (with the matched local positive)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.mutant-m04.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M04 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP04 — a REAL missing external artifact cannot qualify the item; the obligation stays mandatory outstanding and the gate holds; the accepted-current control then releases
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.mutant-m06.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M06 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP04 — a REAL missing external artifact cannot qualify the item; the obligation stays mandatory outstanding and the gate holds; the accepted-current control then releases
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.mutant-m06.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M06 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP08 — multiple required owned observations: partial and duplicate settlement conserve EXACTLY the remaining ids, a foreign consume does nothing, and the drain releases only when the local set is empty
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.mutant-m04.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M04 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP08 — multiple required owned observations: partial and duplicate settlement conserve EXACTLY the remaining ids, a foreign consume does nothing, and the drain releases only when the local set is empty
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.mutant-m06.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M06 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP10 — the held candidate survives legitimate re-evaluation and stays blocked until the rightful settlement
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.mutant-m04.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M04 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP10 — the held candidate survives legitimate re-evaluation and stays blocked until the rightful settlement
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/vtk08c6.mutant-m06.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M06 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > B01 — release freezes in the authorizing transition: post-release registration, qualification, invalidation and re-evaluation are REFUSED and the frozen domain/revision is conserved 29ms
+ ✓ src/sdk/__tests__/vtk08c6.mutant-m06.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M06 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > B03 — permitted vs forbidden writer on the DEFERRED path: guards hold with zero completed-phase writes, then the SINGLE production writer commits once and a repeated evaluation does not commit twice 33ms
+ ✓ src/sdk/__tests__/vtk08c6.mutant-m06.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M06 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > B02/CP09 — the REAL owner triple: a FOREIGN owner's terminal obligation neither holds nor can be settled by the local owner, and a local obligation cannot be settled by a foreign owner (with the matched local positive) 8ms
+ ✓ src/sdk/__tests__/vtk08c6.mutant-m06.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M06 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP04 — a REAL missing external artifact cannot qualify the item; the obligation stays mandatory outstanding and the gate holds; the accepted-current control then releases 13ms
+ ✓ src/sdk/__tests__/vtk08c6.mutant-m06.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M06 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP08 — multiple required owned observations: partial and duplicate settlement conserve EXACTLY the remaining ids, a foreign consume does nothing, and the drain releases only when the local set is empty 7ms
+ ✓ src/sdk/__tests__/vtk08c6.mutant-m04.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M04 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > B01 — release freezes in the authorizing transition: post-release registration, qualification, invalidation and re-evaluation are REFUSED and the frozen domain/revision is conserved 29ms
+ ✓ src/sdk/__tests__/vtk08c6.mutant-m04.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M04 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > B03 — permitted vs forbidden writer on the DEFERRED path: guards hold with zero completed-phase writes, then the SINGLE production writer commits once and a repeated evaluation does not commit twice 33ms
+ ✓ src/sdk/__tests__/vtk08c6.mutant-m04.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M04 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > B02/CP09 — the REAL owner triple: a FOREIGN owner's terminal obligation neither holds nor can be settled by the local owner, and a local obligation cannot be settled by a foreign owner (with the matched local positive) 8ms
+ ✓ src/sdk/__tests__/vtk08c6.mutant-m04.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M04 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP04 — a REAL missing external artifact cannot qualify the item; the obligation stays mandatory outstanding and the gate holds; the accepted-current control then releases 14ms
+ × src/sdk/__tests__/vtk08c6.mutant-m04.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M04 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP08 — multiple required owned observations: partial and duplicate settlement conserve EXACTLY the remaining ids, a foreign consume does nothing, and the drain releases only when the local set is empty 11ms
+   → expected [ 'job-vtk08c6-a' ] to deeply equal [ 'job-vtk08c6-a', 'job-vtk08c6-b' ]
+stderr | src/sdk/__tests__/vtk08c6.mutant-m06.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M06 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP10b — a STALE candidate (epoch supersession by the real minter) is dropped and no later settlement can commit it
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.mutant-m04.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M04 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP10b — a STALE candidate (epoch supersession by the real minter) is dropped and no later settlement can commit it
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.mutant-m06.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M06 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP11a — competing guards hold the deferred commit with zero completed-phase writes and release when cleared: owner-running, unknown prompt authority, positive pending prompts
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.mutant-m04.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M04 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP11a — competing guards hold the deferred commit with zero completed-phase writes and release when cleared: owner-running, unknown prompt authority, positive pending prompts
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.mutant-m06.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M06 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP11b — the LAUNCHED-JOB per-job guard: a real launched background job with a live notify marker holds the deferred commit (zero completed phases) and the wake-delivered suppression prevents the originating commit
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.mutant-m04.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M04 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP11b — the LAUNCHED-JOB per-job guard: a real launched background job with a live notify marker holds the deferred commit (zero completed phases) and the wake-delivered suppression prevents the originating commit
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.mutant-m06.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M06 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP11c — the CONTAINMENT guard: an unresolved containment failure for the ACTIVE owner holds the deferred commit with zero completed-phase writes; clearing it releases the SAME target
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.mutant-m04.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M04 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP11c — the CONTAINMENT guard: an unresolved containment failure for the ACTIVE owner holds the deferred commit with zero completed-phase writes; clearing it releases the SAME target
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.mutant-m06.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M06 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP11d — the ELM final authority HOLD: the production-selected compiled Elm decision withholds the deferred commit (zero completed-phase writes); retiring the pending prompt lets the SAME target commit once
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c6.mutant-m04.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M04 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP11d — the ELM final authority HOLD: the production-selected compiled Elm decision withholds the deferred commit (zero completed-phase writes); retiring the pending prompt lets the SAME target commit once
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/vtk08c6.mutant-m06.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M06 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP10 — the held candidate survives legitimate re-evaluation and stays blocked until the rightful settlement 10ms
+ ✓ src/sdk/__tests__/vtk08c6.mutant-m06.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M06 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP10b — a STALE candidate (epoch supersession by the real minter) is dropped and no later settlement can commit it 9ms
+ ✓ src/sdk/__tests__/vtk08c6.mutant-m06.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M06 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP11a — competing guards hold the deferred commit with zero completed-phase writes and release when cleared: owner-running, unknown prompt authority, positive pending prompts 10ms
+ ✓ src/sdk/__tests__/vtk08c6.mutant-m06.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M06 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP11b — the LAUNCHED-JOB per-job guard: a real launched background job with a live notify marker holds the deferred commit (zero completed phases) and the wake-delivered suppression prevents the originating commit 8ms
+ ✓ src/sdk/__tests__/vtk08c6.mutant-m06.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M06 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP11c — the CONTAINMENT guard: an unresolved containment failure for the ACTIVE owner holds the deferred commit with zero completed-phase writes; clearing it releases the SAME target 9ms
+ ✓ src/sdk/__tests__/vtk08c6.mutant-m06.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M06 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP11d — the ELM final authority HOLD: the production-selected compiled Elm decision withholds the deferred commit (zero completed-phase writes); retiring the pending prompt lets the SAME target commit once 15ms
+ ✓ src/sdk/__tests__/vtk08c6.mutant-m04.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M04 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP10 — the held candidate survives legitimate re-evaluation and stays blocked until the rightful settlement 10ms
+ ✓ src/sdk/__tests__/vtk08c6.mutant-m04.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M04 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP10b — a STALE candidate (epoch supersession by the real minter) is dropped and no later settlement can commit it 9ms
+ ✓ src/sdk/__tests__/vtk08c6.mutant-m04.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M04 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP11a — competing guards hold the deferred commit with zero completed-phase writes and release when cleared: owner-running, unknown prompt authority, positive pending prompts 10ms
+ ✓ src/sdk/__tests__/vtk08c6.mutant-m04.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M04 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP11b — the LAUNCHED-JOB per-job guard: a real launched background job with a live notify marker holds the deferred commit (zero completed phases) and the wake-delivered suppression prevents the originating commit 8ms
+ ✓ src/sdk/__tests__/vtk08c6.mutant-m04.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M04 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP11c — the CONTAINMENT guard: an unresolved containment failure for the ACTIVE owner holds the deferred commit with zero completed-phase writes; clearing it releases the SAME target 10ms
+ ✓ src/sdk/__tests__/vtk08c6.mutant-m04.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M04 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP11d — the ELM final authority HOLD: the production-selected compiled Elm decision withholds the deferred commit (zero completed-phase writes); retiring the pending prompt lets the SAME target commit once 17ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/vtk08c6.mutant-m04.production-mapping.test.ts > ACT-CLINEMM-VTK-08-C6 W3 MUTANT M04 (production-mapping layer) (B01-B03, CP04/CP08/CP09, CP10/CP11) > CP08 — multiple required owned observations: partial and duplicate settlement conserve EXACTLY the remaining ids, a foreign consume does nothing, and the drain releases only when the local set is empty
+AssertionError: expected [ 'job-vtk08c6-a' ] to deeply equal [ 'job-vtk08c6-a', 'job-vtk08c6-b' ]
+
+- Expected
++ Received
+
+  [
+    "job-vtk08c6-a",
+-   "job-vtk08c6-b",
+  ]
+
+ ❯ src/sdk/__tests__/vtk08c6.mutant-m04.production-mapping.test.ts:629:80
+    627|   // two local ids; the foreign id is NOT part of the local obligation.
+    628|   expect(fx.notify.unconsumedTerminalCountForOwner(SESSION_ID, TASK_ID…
+    629|   expect(fx.notify.unconsumedOwnedTerminalJobIdsForOwner(SESSION_ID, T…
+       |                                                                                ^
+    630|    "job-vtk08c6-a",
+    631|    "job-vtk08c6-b",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 21 passed (22)
+   Start at  14:28:31
+   Duration  3.98s (transform 5.36s, setup 5.96s, import 1.56s, tests 314ms, environment 0ms)
+
