@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision_id": "DECISION-ACT-CLINEMM-ALS-04-C3-REDUCED-SCOPE-HOVER-WITHDRAWN",
+  "title": "ACT-CLINEMM-ALS-04-C3 reduced scope: definition/references retained, hover withdrawn/deferred; parent ALS-04 remains D2",
+  "rationale": "Hover prose is opaque provider text that can disclose information derived from ignored dependencies (F16); provenance authorization is not supportable without a new policy subsystem, so hover dispatch and payload are disabled (typed unavailable/hover_not_authorized, zero dispatch). Retained operations are definition and references with coherent synchronous source+all-target read authority at dispatch and at the actual owned publication handoff. S08 actual built-in TS/JS provider is NOT_EXECUTED (operator handoff recorded). Because hover is withdrawn, the parent all-three-operation ALS-04 claim is NOT re-labelled D1 and remains D2; the original hover obligation is deferred unless the operator separately accepts a reduced charter. Historical D2/C1/C2 evidence and attestations are preserved. ALS-05 unchanged.",
+  "item_id": "EPIC-CLINEMM-ALS-01/ALS-04",
+  "revision": 1
+}

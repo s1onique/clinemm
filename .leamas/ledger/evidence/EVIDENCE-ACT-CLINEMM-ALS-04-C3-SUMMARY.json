@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-ALS-04-C3-SUMMARY",
+  "kind": "file",
+  "title": "ACT-CLINEMM-ALS-04-C3 authority continuity source closure (K01-K06; S08 NOT_EXECUTED)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-ALS-04-C3/summary.md",
+  "sha256": "a19224137eb0e0eadee1bbd398bf8f7333b92ab8fd056e6cec21e143176dadc5",
+  "item_id": "EPIC-CLINEMM-ALS-01/ALS-04",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "byte_size": 8772,
+  "source_head": "4115644f522729241195afb960df380911e38cbd",
+  "publication_head": "c1df3870788a72363de4b43bd71d58f4cfd6ffd6",
+  "verified": true
+}
