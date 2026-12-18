@@ -1,0 +1,5 @@
+ .../sdk/__tests__/dogfood-feature-profile.test.ts  |   8 +
+ .../src/sdk/code-intelligence-registration.test.ts | 204 +++++++++++++++++++--
+ apps/vscode/src/sdk/dogfood-feature-profile.ts     |  47 +++--
+ apps/vscode/src/sdk/vscode-runtime-builder.ts      |  13 +-
+ 4 files changed, 233 insertions(+), 39 deletions(-)

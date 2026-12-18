@@ -1,0 +1,9 @@
+ACT_ID=ACT-CLINEMM-ALS-04-DOGFOOD-DEFAULT-01
+ENTRY_HEAD=4957fffb8292d047428da93ca686973c75e8404e
+ENTRY_TREE=ea46ed11d45da86ee641fff1af31354064496181
+C3_REPORTED_SUBJECT=4115644f522729241195afb960df380911e38cbd
+C3_REPORTED_FINAL=c2a973e373e30ba0b4eb108fb3e9a58f3c8aa511
+C3_RECONCILIATION=reported C3 objects absent from this object DB; content-equivalent rebased lineage present at ENTRY_HEAD (28e5e7e68 W2 source with the exact 9-file/+1214/-96 scoped delta recorded in C3 raw/protected-delta.txt; 296b266eb evidence bundle; 7e5712519 ledger settlement; 4957fffb8 final gate receipt refresh). `git diff 28e5e7e68 HEAD -- apps/vscode/src` EMPTY. C3 SHA-256SUMS verified (13/13 OK).
+SUBJECT_HEAD=524c264cdb32aac03e511e8ae84d5818c019e3a0
+SUBJECT_TREE=1f3c348b554a84aebd57c5a56259a825a476b0f8
+DISPOSITION=D1

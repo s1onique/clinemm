@@ -1,0 +1,40 @@
+(node:67513) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+ ✓ src/sdk/dogfood-autonomous-execution-resource-grant.aer02.test.ts (5 tests) 4ms
+ ✓ src/sdk/__tests__/dogfood-all-features01.daf01.test.ts (9 tests) 5ms
+ ✓ src/sdk/__tests__/structured-command-join01.bwa02c3.w3.test.ts (6 tests) 5ms
+(node:67548) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/dogfood-feature-profile.test.ts (9 tests) 26ms
+stdout | src/sdk/__tests__/structured-command-join01.bwa02c4.q13.test.ts > ACT-CLINEMM-VTK-BWA-02-C4 — C4-04/Q13 dispatch vs monitoring execution vs real ledger debit > Q13 JOIN: the joined path charges exactly TWO real logical debits (initial + one terminal continuation) with ZERO monitoring executions and ZERO denials
+BWA02C4_Q13_JOIN {"provider_dispatches":2,"admitted_ledger_debits":2,"denied_debits":0,"monitoring_executions":0}
+
+stdout | src/sdk/__tests__/structured-command-join01.bwa02c4.q13.test.ts > ACT-CLINEMM-VTK-BWA-02-C4 — C4-04/Q13 dispatch vs monitoring execution vs real ledger debit > Q13 YIELD CONTROL: the running envelope admits the monitoring proposal while running, so the monitoring execution costs a THIRD real debit
+BWA02C4_Q13_YIELD {"provider_dispatches":3,"admitted_ledger_debits":3,"denied_debits":0,"monitoring_executions":1}
+
+ ✓ src/sdk/__tests__/structured-command-join01.bwa02c4.q13.test.ts (2 tests) 190ms
+stderr | src/sdk/__tests__/twl-verified-execution-dogfood-defaults01.vedd01.test.ts > VEDD-01 W2 — a NORMAL dogfood session, end to end > AC-05/AC-08/AC-09: the ordinary dogfood launch provisions the obligation and holds its dependants
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/twl-verified-execution-dogfood-defaults01.vedd01.test.ts > VEDD-01 W2 — a NORMAL dogfood session, end to end > AC-05/AC-08/AC-09: the ordinary dogfood launch provisions the obligation and holds its dependants
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/twl-verified-execution-dogfood-defaults01.vedd01.test.ts (9 tests) 370ms
+ ✓ src/sdk/__tests__/structured-command-join01.bwa02c4.q06q07.test.ts (2 tests) 396ms
+stderr | src/sdk/__tests__/structured-command-join01.bwa02c4.q15.test.ts > ACT-CLINEMM-VTK-BWA-02-C4 — C4-01/Q15 production terminal authority composition > Q15: dogfood join J (pending) + detached K settle out of order with a competing wake: no premature J dispatch, one consumption/publication, no duplicate wake, K identity conserved
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/structured-command-join01.bwa02c4.q15.test.ts (1 test) 340ms
+     ✓ Q15: dogfood join J (pending) + detached K settle out of order with a competing wake: no premature J dispatch, one consumption/publication, no duplicate wake, K identity conserved  339ms
+
+ Test Files  8 passed (8)
+      Tests  43 passed (43)
+   Start at  15:28:46
+   Duration  6.32s (transform 17.12s, setup 22.19s, import 7.31s, tests 1.34s, environment 1ms)
+
