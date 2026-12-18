@@ -1,0 +1,17 @@
+ACT-CLINEMM-ALS-03-C1 — W0 admission / identity receipt (C1-G01)
+date_utc=2026-12-18
+repository_root=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review
+branch=main
+remote_origin_sanitized=origin git@github.com:s1onique/clinemm.git
+entry_head=3d94c78309e243731eca6cb6e5dc9ec385375405
+entry_tree=9a8cb2edf7c68b2e7382f4b1556757a7165731ec
+reported_qualified_subject_head=fce81e9f6496075633d9cf3e12b3f29af812d773
+reported_qualified_subject_tree=1b7c59b5a4896524b47b457f07a5496b5fa61ac5
+reported_final_ledger_commit=3cf6114c4ab94c88095d3b254d4d615af2c2bcde
+reported_final_ledger_tree=5a683d010ff3cbd3a931e66c06e9a486327d8a80
+admitted_subject_head=9a075782a09a31a6063193b5f9322fe6cd25166a
+admitted_subject_tree=d9096e7d84013872ed7541eb78c6fd0c61529231
+tracked_status_at_entry=clean
+active_git_operation=none
+protected_stashes=none (git stash list empty)
+toolchain=bun 1.3.14 (/opt/homebrew/bin/bun); vitest 4.1.10

@@ -1,0 +1,33 @@
+ACT-CLINEMM-ALS-03-C1 — W0 equivalence / conservation receipt
+date_utc=2026-12-18
+
+## ancestry
+merge-base --is-ancestor 3d94c78309e243731eca6cb6e5dc9ec385375405 HEAD: YES
+merge-base --is-ancestor fce81e9f6496075633d9cf3e12b3f29af812d773 HEAD: NO
+merge-base --is-ancestor 3cf6114c4ab94c88095d3b254d4d615af2c2bcde HEAD: NO
+
+## main-chain equivalents (rebased after intervening VTK-AA-01-C2 commit 0c7b67efd)
+9a075782a ACT-CLINEMM-ALS-03: bind final extension-typecheck receipt on FINAL_HEAD
+bd32ef651 ACT-CLINEMM-ALS-03: evidence, ACT document, and scoped ledger settlement (ALS-01/ALS-03/ALS-07) + regenerated projection
+0312ab519 ACT-CLINEMM-ALS-03: retire superseded Elm completion-authority shadow observer pair; conserve shared-kernel assertions
+0c7b67efd ACT-CLINEMM-VTK-AA-01-C2: refined AA-01 formal contract receipts, RED/GREEN matrix, theorem roster and M01-M20 mutation campaign evidence
+
+## tree/blob equivalence of reported subject vs admitted chain
+git diff --stat fce81e9f6496075633d9cf3e12b3f29af812d773 0312ab519 -- apps/vscode packages proto : [0 lines]
+git diff --stat fce81e9f6496075633d9cf3e12b3f29af812d773 HEAD -- apps/vscode : [0 lines]
+changed-path blob identities (both subjects):
+  apps/vscode/src/sdk/__tests__/completion-authority-elm-shadow-retirement01.test.ts  fce81=6268208c4691273e1f7b1940e37417a0a2a5fc5a  0312=6268208c4691273e1f7b1940e37417a0a2a5fc5a  HEAD=6268208c4691273e1f7b1940e37417a0a2a5fc5a
+  apps/vscode/src/sdk/__tests__/completion-authority-elm-authority-counter-dump01.test.ts  fce81=ba1e894cd3b36cf1579c84b4c2447925d5f720d0  0312=ba1e894cd3b36cf1579c84b4c2447925d5f720d0  HEAD=ba1e894cd3b36cf1579c84b4c2447925d5f720d0
+
+## retired modules absent at admitted subject
+  ABSENT  apps/vscode/src/sdk/completion-authority-elm-shadow.ts
+  ABSENT  apps/vscode/src/sdk/completion-authority-elm-shadow-runtime.ts
+  ABSENT  apps/vscode/src/sdk/__tests__/completion-authority-elm-shadow02.test.ts
+
+## protected source conservation (entries 3d94c7830 -> admitted chain)
+0321ab519^..0312ab519 diff name-status:
+M	apps/vscode/src/sdk/__tests__/completion-authority-elm-authority-counter-dump01.test.ts
+A	apps/vscode/src/sdk/__tests__/completion-authority-elm-shadow-retirement01.test.ts
+D	apps/vscode/src/sdk/__tests__/completion-authority-elm-shadow02.test.ts
+D	apps/vscode/src/sdk/completion-authority-elm-shadow-runtime.ts
+D	apps/vscode/src/sdk/completion-authority-elm-shadow.ts

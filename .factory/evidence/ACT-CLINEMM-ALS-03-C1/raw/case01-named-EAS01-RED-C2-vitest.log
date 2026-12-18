@@ -1,0 +1,23 @@
+(node:30932) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:30951) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ src/sdk/__tests__/completion-authority-elm-first-seam01.case01.test.ts > ACT-CLINEMM-COMPLETION-AUTHORITY-ELM-SEAM01 — first production authority seam > RED — discriminator A: Elm NOT_READY suppresses the real production commit > EAS01-RED-A: TS legacy path commits; Elm-wired hold suppresses effect
+ ↓ src/sdk/__tests__/completion-authority-elm-first-seam01.case01.test.ts > ACT-CLINEMM-COMPLETION-AUTHORITY-ELM-SEAM01 — first production authority seam > GREEN — discriminator B: Elm COMMIT preserves the existing effect (no regression) > EAS01-GREEN-B: Elm says authorize -> exactly one production commit effect fires
+ ↓ src/sdk/__tests__/completion-authority-elm-first-seam01.case01.test.ts > ACT-CLINEMM-COMPLETION-AUTHORITY-ELM-SEAM01 — first production authority seam > GREEN — discriminator B: Elm COMMIT preserves the existing effect (no regression) > EAS01-GREEN-B-pair: Elm off-by-default produces exactly one commit (byte-identical to legacy)
+ ↓ src/sdk/__tests__/completion-authority-elm-first-seam01.case01.test.ts > ACT-CLINEMM-COMPLETION-AUTHORITY-ELM-SEAM01 — first production authority seam > RED — discriminator C: Elm failure (no session / decode / kernel) suppresses the effect with no silent TS fallback > EAS01-RED-C1: Elm says failure(elm_authority_no_session) -> 0 commit effect calls, explicit classification
+ ✓ src/sdk/__tests__/completion-authority-elm-first-seam01.case01.test.ts > ACT-CLINEMM-COMPLETION-AUTHORITY-ELM-SEAM01 — first production authority seam > RED — discriminator C: Elm failure (no session / decode / kernel) suppresses the effect with no silent TS fallback > EAS01-RED-C2: Elm says failure(elm_authority_decode_error) -> 0 commit effect calls 4ms
+ ↓ src/sdk/__tests__/completion-authority-elm-first-seam01.case01.test.ts > ACT-CLINEMM-COMPLETION-AUTHORITY-ELM-SEAM01 — first production authority seam > RED — discriminator C: Elm failure (no session / decode / kernel) suppresses the effect with no silent TS fallback > EAS01-RED-C3: Elm decision provider throws -> 0 commit effect calls, no silent fallback
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 5 skipped (6)
+   Start at  11:08:30
+   Duration  3.51s (transform 2.35s, setup 2.65s, import 749ms, tests 5ms, environment 0ms)
+
+EXIT=0

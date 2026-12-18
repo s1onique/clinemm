@@ -1,0 +1,29 @@
+(node:30931) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:30950) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ src/sdk/__tests__/continuation-cardinality-authority01.ccard01.test.ts > CCARD01 — continuation cardinality authority capture > CCARD-CTL-01: captureEnabled default is false
+ ↓ src/sdk/__tests__/continuation-cardinality-authority01.ccard01.test.ts > CCARD01 — continuation cardinality authority capture > CCARD-CTL-02: capture() with seam OFF is a no-op
+ ✓ src/sdk/__tests__/continuation-cardinality-authority01.ccard01.test.ts > CCARD01 — continuation cardinality authority capture > CCARD-CTL-03: capture() with seam ON writes a record and increments counter 2ms
+ ↓ src/sdk/__tests__/continuation-cardinality-authority01.ccard01.test.ts > CCARD01 — continuation cardinality authority capture > CCARD-CTL-04: ring is bounded (FIFO eviction)
+ ↓ src/sdk/__tests__/continuation-cardinality-authority01.ccard01.test.ts > CCARD01 — continuation cardinality authority capture > CCARD-CTL-05: getCounters() snapshot returns every stage with its origin set
+ ↓ src/sdk/__tests__/continuation-cardinality-authority01.ccard01.test.ts > CCARD01 — continuation cardinality authority capture > CCARD-CTL-06: clear() resets ring + counters + seq
+ ↓ src/sdk/__tests__/continuation-cardinality-authority01.ccard01.test.ts > CCARD01 — continuation cardinality authority capture > CCARD-RED-01: one logical terminal fact -> exactly one record per stage C1..C10
+ ↓ src/sdk/__tests__/continuation-cardinality-authority01.ccard01.test.ts > CCARD01 — continuation cardinality authority capture > CCARD-RED-01-DUP: simulated 1 -> 2 cardinality expansion at C5 is observable (per-PromptEntry dequeue)
+ ↓ src/sdk/__tests__/continuation-cardinality-authority01.ccard01.test.ts > CCARD01 — continuation cardinality authority capture > CCARD-DISCRIMINATOR-01: C5=1 with C6=2 is observable as a duplicate-dispatch fingerprint
+ ↓ src/sdk/__tests__/continuation-cardinality-authority01.ccard01.test.ts > CCARD01 — continuation cardinality authority capture > CCARD-ORIGIN-01: C7 origin is derived from `delivery` (queue/steer/undefined)
+ ↓ src/sdk/__tests__/continuation-cardinality-authority01.ccard01.test.ts > CCARD01 — continuation cardinality authority capture > CCARD-COMPOSE-01: SDK package is reachable from the host test runner
+ ↓ src/sdk/__tests__/continuation-cardinality-authority01.ccard01.test.ts > CCARD01 — continuation cardinality authority capture > CCARD-ABLATION-01: with capture OFF the production callback wiring is a no-op
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 11 skipped (12)
+   Start at  11:08:30
+   Duration  2.79s (transform 1.86s, setup 2.65s, import 29ms, tests 3ms, environment 0ms)
+
+EXIT=0

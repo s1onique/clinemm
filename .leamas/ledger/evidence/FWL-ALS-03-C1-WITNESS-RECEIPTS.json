@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "FWL-ALS-03-C1-WITNESS-RECEIPTS",
+  "kind": "file",
+  "title": "ACT-CLINEMM-ALS-03-C1 conserved witness receipt closure decision record",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-ALS-03-C1/summary.md",
+  "sha256": "9ff94348a3c239a194ac6c7d4f080bc09a74bf079a1c5c2f41aee0fed4b83c4e",
+  "item_id": "EPIC-CLINEMM-ALS-01/ALS-03",
+  "quality": "verified",
+  "revision": 1,
+  "class": "structural",
+  "byte_size": 6204,
+  "source_head": "9a075782a09a31a6063193b5f9322fe6cd25166a",
+  "verified": true
+}
