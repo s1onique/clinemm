@@ -5501,7 +5501,7 @@ export function validateVtk09GateReceipt(gate: Vtk08ExternalGateSpec, target: Vt
 		vtk09RequireExact(map, gate.gateId, "VTK09C1_POST_STATE_MATCHED", "YES")
 		vtk09RequireExact(map, gate.gateId, "VTK09C1_NEGATIVE_CONTROL", "REJECTED")
 		for (const id of req) {
-			const key = `VTK09C1_CASE_${id.replace(/[^A-Za-z0-9]/g, "_").toUpperCase()}`
+			const key = `${id.startsWith("VTK09C2-") ? "VTK09C2_CASE_" : "VTK09C1_CASE_"}${id.replace(/[^A-Za-z0-9]/g, "_").toUpperCase()}`
 			vtk09RequireExact(map, gate.gateId, key, "PASS")
 		}
 	}
