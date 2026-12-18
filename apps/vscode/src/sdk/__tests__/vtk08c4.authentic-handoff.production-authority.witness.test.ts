@@ -168,6 +168,8 @@ interface DownstreamFixture {
 	readonly completionCommits: () => number
 	/** The registered PRODUCTION upstream provider, read directly. */
 	readonly upstreamProvider: (sessionId: string) => readonly string[]
+	/** Await the drain-triggered deferred re-evaluation (production wiring). */
+	readonly awaitDrainReevaluation: () => Promise<void>
 	readonly dispose: () => void
 }
 
@@ -185,6 +187,8 @@ function makeDownstream(): DownstreamFixture {
 	const translatorState = new MessageTranslatorState(minter)
 	let now = 0
 	const notifyDecisions: NotifyDecisionRecord[] = []
+	let coordinatorRef: SdkSessionEventCoordinator | undefined
+	let drainReevaluation: Promise<void> | null = null
 	const notify = new BackgroundNotifyCoordinator({
 		resolveActiveOwner: () => ({ sessionId: SESSION_ID, taskId: TASK_ID }),
 		enqueueTerminalWake: () => Promise.resolve({ kind: "delivered" as const }),
@@ -192,6 +196,14 @@ function makeDownstream(): DownstreamFixture {
 		now: () => ++now,
 		recordNotifyDecision: (record) => {
 			notifyDecisions.push(record)
+		},
+		// THE PRODUCTION DRAIN TRIGGER (SdkController.ts:2353-2362): draining the
+		// owner's last terminal obligation re-enters the SAME public deferred
+		// re-evaluation entry point.
+		onOwnedTerminalSetDrained: () => {
+			const target = coordinatorRef
+			if (!target) return
+			drainReevaluation = target.reevaluateDeferredCompletionBarrier().catch(() => undefined) as Promise<void>
 		},
 	})
 	const phaseWrites: { phase: string; writerId: string | undefined }[] = []
@@ -240,6 +252,7 @@ function makeDownstream(): DownstreamFixture {
 		liveTools: () => ["submit_and_exit", "command_status"],
 		enqueueCompletionContinuation: async () => ({ kind: "delivered" as const }),
 	} as unknown as SdkSessionEventCoordinatorOptions)
+	coordinatorRef = coordinator
 
 	// THE PRODUCTION UPSTREAM REGISTRATION (SdkController.ts:2453-2462 shape).
 	const upstreamProvider: (sessionId: string) => readonly string[] = (sessionId) => {
@@ -258,6 +271,10 @@ function makeDownstream(): DownstreamFixture {
 		phaseWrites,
 		completionCommits: () => completionCommits,
 		upstreamProvider,
+		awaitDrainReevaluation: async () => {
+			const pending = drainReevaluation
+			if (pending) await pending
+		},
 		dispose: () => notify.dispose(),
 	}
 }
@@ -280,6 +297,21 @@ async function attachTWL() {
 function qualifyArtifact(workspaceRoot: string, artifact: string): void {
 	mkdirSync(join(workspaceRoot, "reports"), { recursive: true })
 	writeFileSync(artifact, "done\n")
+}
+
+/** Register a REAL owned terminal observation + its lifecycle receipt. */
+function registerOwnedObservation(fx: DownstreamFixture, jobId: string): void {
+	const recorded = fx.notify.recordNonNotifyTerminalObservation({ jobId, sessionId: SESSION_ID, taskId: TASK_ID })
+	expect(recorded.kind).toBe("recorded")
+	const receipt = recordTerminalReceiptFromLifecycle(fx.notify, {
+		event: "command_job_terminal_committed",
+		jobId,
+		ownerSessionId: SESSION_ID,
+		ownerTaskId: TASK_ID,
+		jobState: "completed",
+		exitCode: 0,
+	})
+	expect(receipt.kind).toBe("recorded")
 }
 
 interface CompletionAttempt {
@@ -590,6 +622,135 @@ describe("ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authorit
 			isContainmentFailed: false,
 		})
 		expect(unmatched.kind).toBe("no_marker")
+		fx.dispose()
+	})
+
+	it("OP01 — work-first: upstream holds on mandatory work; after qualification the SAME upstream provider still holds on the outstanding observation; settlement then admits authentic completion", async () => {
+		const { binding, artifact } = await attachTWL()
+		const breakdown = await binding.coordinator.proposeBreakdown("root", [blockWithMandatoryChild(artifact)])
+		expect(breakdown.kind).toBe("committed")
+
+		const fx = makeDownstream()
+		registerOwnedObservation(fx, "job-vtk08c4-op01")
+		expect(fx.upstreamProvider(SESSION_ID)).toEqual(["job-vtk08c4-op01"])
+
+		// MANDATORY WORK OUTSTANDING -> the real runtime gate HOLDS.
+		const held = await driveCompletionAttempt(
+			(index) =>
+				index === 0 ? toolCall(SUBMIT_TOOL_CALL_ID, "submit_and_exit", submitAndExitInput) : textOnly("the work is done"),
+			4,
+		)
+		expect(held.status).not.toBe("completed")
+
+		// QUALIFY THE WORK (the mandatory child and the root).
+		qualifyArtifact(workspace, artifact)
+		expect((await binding.coordinator.verifyItem("mandatory-child")).kind).toBe("committed")
+		expect((await binding.coordinator.verifyItem("root")).kind).toBe("committed")
+		expect(binding.projection().mandatoryOutstanding).toEqual([])
+
+		// THE UPSTREAM PROVIDER (the SAME registered authority) still holds on
+		// the outstanding observation.
+		const upstreamHold = await taskWorkLedgerCompletionGate(SESSION_ID)
+		expect(typeof upstreamHold).toBe("string")
+		expect(String(upstreamHold)).toContain("TASK WORK LEDGER")
+		expect(String(upstreamHold)).toContain("job-vtk08c4-op01")
+
+		// REAL settlement through the production-selected authority.
+		fx.notify.consumeNonNotifyTerminalObservation({ jobId: "job-vtk08c4-op01", sessionId: SESSION_ID, taskId: TASK_ID })
+		await fx.awaitDrainReevaluation()
+		expect(fx.upstreamProvider(SESSION_ID)).toEqual([])
+
+		// ELIGIBLE AUTHENTIC COMPLETION.
+		const eligible = await driveCompletionAttempt(
+			(index) =>
+				index === 0 ? toolCall(SUBMIT_TOOL_CALL_ID, "submit_and_exit", submitAndExitInput) : textOnly("the work is done"),
+			3,
+		)
+		expect(eligible.status).toBe("completed")
+		const delivered = await deliverThroughProductionBridge(fx, eligible.runtimeEvents)
+		expect(delivered.some((e) => e.type === "done" && e.reason === "completed")).toBe(true)
+		expect(fx.completionCommits()).toBe(1)
+		expect(fx.tracker.currentPhase).toBe("completed")
+		fx.dispose()
+	})
+
+	it("OP02 — observation-first: settling the observation while mandatory work is outstanding still refuses; after qualification the authentic completion commits", async () => {
+		const { binding, artifact } = await attachTWL()
+		const breakdown = await binding.coordinator.proposeBreakdown("root", [blockWithMandatoryChild(artifact)])
+		expect(breakdown.kind).toBe("committed")
+
+		const fx = makeDownstream()
+		registerOwnedObservation(fx, "job-vtk08c4-op02")
+
+		// SETTLE THE OBSERVATION FIRST, while the mandatory child is outstanding.
+		fx.notify.consumeNonNotifyTerminalObservation({ jobId: "job-vtk08c4-op02", sessionId: SESSION_ID, taskId: TASK_ID })
+		await fx.awaitDrainReevaluation()
+		expect(fx.upstreamProvider(SESSION_ID)).toEqual([])
+
+		// UPSTREAM STILL REFUSES through the real runtime.
+		const held = await driveCompletionAttempt(
+			(index) =>
+				index === 0 ? toolCall(SUBMIT_TOOL_CALL_ID, "submit_and_exit", submitAndExitInput) : textOnly("the work is done"),
+			4,
+		)
+		expect(held.status).not.toBe("completed")
+		expect(textOf(held.model.requests[1]?.messages.at(-1))).toContain("TASK WORK LEDGER")
+
+		// QUALIFY -> eligible authentic completion reaches the commit.
+		qualifyArtifact(workspace, artifact)
+		expect((await binding.coordinator.verifyItem("mandatory-child")).kind).toBe("committed")
+		expect((await binding.coordinator.verifyItem("root")).kind).toBe("committed")
+
+		const eligible = await driveCompletionAttempt(
+			(index) =>
+				index === 0 ? toolCall(SUBMIT_TOOL_CALL_ID, "submit_and_exit", submitAndExitInput) : textOnly("the work is done"),
+			3,
+		)
+		expect(eligible.status).toBe("completed")
+		await deliverThroughProductionBridge(fx, eligible.runtimeEvents)
+		expect(fx.completionCommits()).toBe(1)
+		expect(fx.tracker.currentPhase).toBe("completed")
+		fx.dispose()
+	})
+
+	it("OP03 — genuine DOWNSTREAM deferral: upstream is released, the coordinator HOLDS on the real owned observation, and only settlement + the production drain trigger commits", async () => {
+		const { binding, artifact } = await attachTWL()
+		qualifyArtifact(workspace, artifact)
+		expect((await binding.coordinator.verifyItem("root")).kind).toBe("committed")
+		expect(binding.projection().mandatoryOutstanding).toEqual([])
+
+		const fx = makeDownstream()
+
+		// THE REAL RUNTIME: upstream RELEASES (no observation is outstanding at
+		// the gate consult), so the runtime reaches its own completion.
+		expect(fx.upstreamProvider(SESSION_ID)).toEqual([])
+		const attempt = await driveCompletionAttempt(
+			(index) =>
+				index === 0 ? toolCall(SUBMIT_TOOL_CALL_ID, "submit_and_exit", submitAndExitInput) : textOnly("the work is done"),
+			3,
+		)
+		expect(attempt.status).toBe("completed")
+
+		// THE OBSERVATION BECOMES OUTSTANDING AFTER the real upstream release and
+		// BEFORE the downstream commit (the production transition seam: an owned
+		// background job's terminal fact arrives in the gap).
+		registerOwnedObservation(fx, "job-vtk08c4-op03")
+		expect(fx.upstreamProvider(SESSION_ID)).toEqual(["job-vtk08c4-op03"])
+
+		// THE DOWNSTREAM GUARD HOLDS the completion on the observation: the
+		// completion is DEFERRED, not committed.
+		const delivered = await deliverThroughProductionBridge(fx, attempt.runtimeEvents)
+		expect(delivered.some((e) => e.type === "done" && e.reason === "completed")).toBe(true)
+		expect(fx.completionCommits()).toBe(0)
+		expect(fx.tracker.currentPhase).not.toBe("completed")
+
+		// REAL settlement + the PRODUCTION drain trigger re-enter the deferred
+		// re-evaluation, which commits at the production writer.
+		fx.notify.consumeNonNotifyTerminalObservation({ jobId: "job-vtk08c4-op03", sessionId: SESSION_ID, taskId: TASK_ID })
+		await fx.awaitDrainReevaluation()
+		expect(fx.completionCommits()).toBe(1)
+		expect(fx.tracker.currentPhase).toBe("completed")
+		expect(fx.phaseWrites.map((w) => `${w.phase}:${w.writerId}`)).toContain("completed:session-event-turn-complete-completed")
 		fx.dispose()
 	})
 })
