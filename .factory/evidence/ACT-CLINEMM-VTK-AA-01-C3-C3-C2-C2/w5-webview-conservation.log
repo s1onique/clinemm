@@ -1,0 +1,238 @@
+(node:14062) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Building webview for vscode
+
+ RUN  v3.2.7 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui
+
+(node:14095) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14093) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14097) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14098) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14100) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14101) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14094) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14099) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14091) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14096) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14092) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14103) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14102) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14090) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14104) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ src/components/chat/chat-view/shared/buttonConfig.test.ts (38 tests | 2 failed) 9ms
+   ✓ getButtonConfig > returns default config when no task is provided 1ms
+   ✓ getButtonConfig > returns partial config for streaming messages 0ms
+   ✓ getButtonConfig > Error Recovery States > returns correct config for api_req_failed 0ms
+   ✓ getButtonConfig > Mistake Limit Advisory — ACT-CLINEMM > returns the advisory config (Continue / Dismiss) for mistake_limit_reached 0ms
+   ✓ getButtonConfig > Mistake Limit Advisory — ACT-CLINEMM > treats mistake_limit_reached as a follow-up, not an error 0ms
+   ✓ getButtonConfig > Mistake Limit Advisory — ACT-CLINEMM > via TurnState, mistake_limit routes through awaiting_followup with follow-up input 0ms
+   × getButtonConfig > Mistake Limit Advisory — ACT-CLINEMM > via TurnState error phase, mistake_limit anchored message does NOT escalate to api_req_failed 4ms
+     → expected { sendingDisabled: false, …(5) } to deeply equal { sendingDisabled: true, …(5) }
+   ✓ getButtonConfig > Vendor-neutral execution decision (ButtonActionType) > exposes a Dismiss action type for advisory secondary buttons 0ms
+   ✓ getButtonConfig > Tool Approval States > returns tool_approve config for generic tool ask 0ms
+   ✓ getButtonConfig > Tool Approval States > returns tool_save config for file editing tools 0ms
+   ✓ getButtonConfig > Command Execution States > returns command config for command ask 0ms
+   ✓ getButtonConfig > Command Execution States > returns command_output config for command_output ask 0ms
+   ✓ getButtonConfig > Other Ask States > returns followup config for followup ask 0ms
+   ✓ getButtonConfig > Other Ask States > returns browser_action_launch config for browser_action_launch ask 0ms
+   ✓ getButtonConfig > Other Ask States > returns use_mcp_server config for use_mcp_server ask 0ms
+   ✓ getButtonConfig > Other Ask States > returns use_subagents config for use_subagents ask 0ms
+   ✓ getButtonConfig > Other Ask States > returns plan_mode_respond config for plan_mode_respond ask 0ms
+   ✓ getButtonConfig > Other Ask States > returns completion_result config for completion_result ask 0ms
+   ✓ getButtonConfig > Other Ask States > returns resume_task config for resume_task ask 0ms
+   ✓ getButtonConfig > Other Ask States > returns resume_completed_task config for resume_completed_task ask 0ms
+   ✓ getButtonConfig > Other Ask States > returns new_task config for new_task ask 0ms
+   ✓ getButtonConfig > Other Ask States > returns condense config for condense ask 0ms
+   ✓ getButtonConfig > Other Ask States > returns report_bug config for report_bug ask 0ms
+   ✓ getButtonConfig > returns api_req_active config for api_req_started say message 0ms
+   ✓ getButtonConfig > getButtonConfigForMessages > keeps web fetch approval buttons when a bookkeeping API usage message is appended after the ask 0ms
+   ✓ getButtonConfig > getButtonConfigForMessages > keeps MCP approval buttons when an MCP request-start marker is appended after the ask 0ms
+   ✓ getButtonConfig > getButtonConfigForMessages > still shows cancel for an active API request 0ms
+   ✓ getButtonConfig > handles mode parameter without changing core behavior 0ms
+   ✓ buttonsForPhase (TurnState-driven) > maps phases to their button sets 0ms
+   ✓ buttonsForPhase (TurnState-driven) > uses the anchored message to pick approval labels (Save vs Approve, command, mcp) 0ms
+   × buttonsForPhase (TurnState-driven) > error phase with mistake_limit anchor falls back to api_req_failed 1ms
+     → expected { sendingDisabled: false, …(5) } to deeply equal { sendingDisabled: true, …(5) }
+   ✓ buttonsForPhase (TurnState-driven) > awaiting_followup phase with mistake_limit anchor surfaces the advisory 0ms
+   ✓ buttonsForPhase (TurnState-driven) > offers only New Task for an unconfirmed cloud creation in anchored and legacy state 0ms
+   ✓ getButtonConfigFromState (dispatch + legacy fallback) > prefers TurnState over the message tail (immune to trailing bookkeeping — RC1) 0ms
+   ✓ getButtonConfigFromState (dispatch + legacy fallback) > falls back to legacy tail-walking when TurnState is absent 0ms
+   ✓ getButtonConfigFromState (dispatch + legacy fallback) > completed phase shows Start New Task regardless of trailing messages 0ms
+   ✓ getButtonConfigFromState (dispatch + legacy fallback) > streaming phase shows Proceed While Running when a foreground command is running 0ms
+   ✓ getButtonConfigFromState (dispatch + legacy fallback) > foreground command flag only affects the streaming phase 0ms
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > sends a cloud request when Cloud is selected even without a repository, never a local task
+[ChatView] handleSendMessage - Sending message: hello
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > sends a local request when Local is selected
+[ChatView] handleSendMessage - Sending message: hello
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > does not intercept /compact when there is no active task (starts a new task instead)
+[ChatView] handleSendMessage - Sending message: /compact
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > after a completed turn (no clineAsk), Enter continues the conversation via askResponse — NOT newTask
+[ChatView] handleSendMessage - Sending message: another question
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > shows pending composer state before a follow-up askResponse resolves
+[ChatView] handleSendMessage - Sending message: [context] 
+>  selected context 
+[/context] 
+
+ another question
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > restores pending follow-up UI state when askResponse fails
+[ChatView] handleSendMessage - Sending message: [context] 
+>  selected context 
+[/context] 
+
+ another question
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > shows a pending chat bubble immediately when sending a message to a task resumed from history
+[ChatView] handleSendMessage - Sending message: keep going
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > shows a pending chat bubble when resuming a completed task from history
+[ChatView] handleSendMessage - Sending message: one more thing
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > does not show a pending chat bubble for a streaming follow-up that will be queued
+[ChatView] handleSendMessage - Sending message: steer this way
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > rejects a pending approval when the composer is submitted with typed feedback
+[ChatView] handleSendMessage - Sending message: use a different filename
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > phase awaiting_followup also routes a follow-up to askResponse
+[ChatView] handleSendMessage - Sending message: more info
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > submits a new prompt instead of retrying the failed prompt from the error state
+[ChatView] handleSendMessage - Sending message: try a different approach
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > lets the first recovery action claim the failed turn
+[ChatView] handleSendMessage - Sending message: try a different approach
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > uses the anchored API error when a status message trails it
+[ChatView] handleSendMessage - Sending message: try a different approach
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > blocks composer submission after Retry claims the failed turn
+[ChatView] handleSendMessage - Sending message: try a different approach
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > blocks composer submission after Start New Task claims the failed turn
+[ChatView] handleSendMessage - Sending message: try a different approach
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > offers recovery for a provider failure that reaches the error phase without an anchor
+[ChatView] handleSendMessage - Sending message: try a different approach
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > keeps a draft typed while a new task's RPC is still pending
+[ChatView] handleSendMessage - Sending message: start a task
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > preserves edits made while a recovery response succeeds
+[ChatView] handleSendMessage - Sending message: submitted draft
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > preserves edits and releases the claim when a recovery response fails
+[ChatView] handleSendMessage - Sending message: submitted draft
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > does not show a pending chat bubble when answering an active follow-up question with freeform text
+[ChatView] handleSendMessage - Sending message: something else
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > an empty transcript still starts a NEW task (unchanged behavior)
+[ChatView] handleSendMessage - Sending message: brand new task
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > restores pending new-task UI state when the RPC fails
+[ChatView] handleSendMessage - Sending message: [context] 
+>  selected context 
+[/context] 
+
+ brand new task
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > always forwards a new task to the extension (no webview-side provider gate)
+[ChatView] handleSendMessage - Sending message: should be sent
+
+ ✓ src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx (38 tests) 41ms
+ ✓ src/components/chat/chat-view/components/layout/ActionButtons.test.tsx (8 tests) 68ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/chat/chat-view/shared/buttonConfig.test.ts > getButtonConfig > Mistake Limit Advisory — ACT-CLINEMM > via TurnState error phase, mistake_limit anchored message does NOT escalate to api_req_failed
+AssertionError: expected { sendingDisabled: false, …(5) } to deeply equal { sendingDisabled: true, …(5) }
+
+- Expected
++ Received
+
+  {
+    "enableButtons": true,
+-   "primaryAction": "retry",
+-   "primaryText": "Retry",
+-   "secondaryAction": "new_task",
+-   "secondaryText": "Start New Task",
+-   "sendingDisabled": true,
++   "primaryAction": "proceed",
++   "primaryText": "Continue",
++   "secondaryAction": "dismiss",
++   "secondaryText": "Dismiss",
++   "sendingDisabled": false,
+  }
+
+ ❯ src/components/chat/chat-view/shared/buttonConfig.test.ts:115:19
+    113|    const turnState: TurnState = { phase: "error", anchorTs: 42, seq: 7…
+    114|    const config = getButtonConfigFromState([message], turnState, "act")
+    115|    expect(config).toEqual(BUTTON_CONFIGS.api_req_failed)
+       |                   ^
+    116|   })
+    117|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/components/chat/chat-view/shared/buttonConfig.test.ts > buttonsForPhase (TurnState-driven) > error phase with mistake_limit anchor falls back to api_req_failed
+AssertionError: expected { sendingDisabled: false, …(5) } to deeply equal { sendingDisabled: true, …(5) }
+
+- Expected
++ Received
+
+  {
+    "enableButtons": true,
+-   "primaryAction": "retry",
+-   "primaryText": "Retry",
+-   "secondaryAction": "new_task",
+-   "secondaryText": "Start New Task",
+-   "sendingDisabled": true,
++   "primaryAction": "proceed",
++   "primaryText": "Continue",
++   "secondaryAction": "dismiss",
++   "secondaryText": "Dismiss",
++   "sendingDisabled": false,
+  }
+
+ ❯ src/components/chat/chat-view/shared/buttonConfig.test.ts:327:52
+    325|  it("error phase with mistake_limit anchor falls back to api_req_faile…
+    326|   const mistake: ClineMessage = { ts: 8, type: "ask", ask: "mistake_li…
+    327|   expect(buttonsForPhase(ts("error", 8), mistake)).toEqual(BUTTON_CONF…
+       |                                                    ^
+    328|  })
+    329| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  2 failed | 82 passed (84)
+   Start at  16:38:55
+   Duration  1.88s (transform 953ms, setup 154ms, collect 4.05s, tests 118ms, environment 461ms, prepare 115ms)
+
+(node:14254) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14261) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14262) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

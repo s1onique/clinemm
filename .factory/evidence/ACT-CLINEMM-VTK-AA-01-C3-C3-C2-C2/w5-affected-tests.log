@@ -1,0 +1,44 @@
+(node:13385) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:13413) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13407) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13414) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13410) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13408) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13409) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13411) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/sdk-followup-coordinator.test.ts (25 tests) 13ms
+ ✓ src/sdk/control-seam/control-seam.supervision-approval-fence.production-shape.test.ts (5 tests) 15ms
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3.extraction-timing.test.ts (2 tests) 6ms
+stderr | src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2.response-ownership.host.test.ts > ACT-CLINEMM-VTK-AA-01-C3-C3-C2 W1 — P16 approval response ownership > R16-1: matching A NO settles A rejected with zero dispatch
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2-c2.approval-lifecycle.host.test.ts > C2 F03b — no-slot / unrelated-route conservation > stale bound A YES while B pending conserves B, phase, decisions and queued follow-ups
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2.response-ownership.host.test.ts (10 tests) 74ms
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2-c2.approval-lifecycle.host.test.ts (12 tests) 95ms
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c1.correspondence.test.ts (7 tests) 278ms
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c1.e01-executor-witness.test.ts (14 tests) 493ms
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts (25 tests) 975ms
+
+ Test Files  8 passed (8)
+      Tests  100 passed (100)
+   Start at  16:38:48
+   Duration  6.30s (transform 24.24s, setup 21.53s, import 17.63s, tests 1.95s, environment 1ms)
+

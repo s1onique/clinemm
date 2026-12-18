@@ -1,0 +1,132 @@
+(node:15957) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Building webview for vscode
+
+ RUN  v3.2.7 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui
+
+(node:15993) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15999) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15998) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15996) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15994) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16000) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16004) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16005) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16006) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16003) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15995) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15997) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16001) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16002) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16007) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > sends a cloud request when Cloud is selected even without a repository, never a local task
+[ChatView] handleSendMessage - Sending message: hello
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > sends a local request when Local is selected
+[ChatView] handleSendMessage - Sending message: hello
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > does not intercept /compact when there is no active task (starts a new task instead)
+[ChatView] handleSendMessage - Sending message: /compact
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > after a completed turn (no clineAsk), Enter continues the conversation via askResponse — NOT newTask
+[ChatView] handleSendMessage - Sending message: another question
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > shows pending composer state before a follow-up askResponse resolves
+[ChatView] handleSendMessage - Sending message: [context] 
+>  selected context 
+[/context] 
+
+ another question
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > restores pending follow-up UI state when askResponse fails
+[ChatView] handleSendMessage - Sending message: [context] 
+>  selected context 
+[/context] 
+
+ another question
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > shows a pending chat bubble immediately when sending a message to a task resumed from history
+[ChatView] handleSendMessage - Sending message: keep going
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > shows a pending chat bubble when resuming a completed task from history
+[ChatView] handleSendMessage - Sending message: one more thing
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > does not show a pending chat bubble for a streaming follow-up that will be queued
+[ChatView] handleSendMessage - Sending message: steer this way
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > rejects a pending approval when the composer is submitted with typed feedback
+[ChatView] handleSendMessage - Sending message: use a different filename
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > phase awaiting_followup also routes a follow-up to askResponse
+[ChatView] handleSendMessage - Sending message: more info
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > submits a new prompt instead of retrying the failed prompt from the error state
+[ChatView] handleSendMessage - Sending message: try a different approach
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > lets the first recovery action claim the failed turn
+[ChatView] handleSendMessage - Sending message: try a different approach
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > uses the anchored API error when a status message trails it
+[ChatView] handleSendMessage - Sending message: try a different approach
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > blocks composer submission after Retry claims the failed turn
+[ChatView] handleSendMessage - Sending message: try a different approach
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > blocks composer submission after Start New Task claims the failed turn
+[ChatView] handleSendMessage - Sending message: try a different approach
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > offers recovery for a provider failure that reaches the error phase without an anchor
+[ChatView] handleSendMessage - Sending message: try a different approach
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > keeps a draft typed while a new task's RPC is still pending
+[ChatView] handleSendMessage - Sending message: start a task
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > preserves edits made while a recovery response succeeds
+[ChatView] handleSendMessage - Sending message: submitted draft
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > preserves edits and releases the claim when a recovery response fails
+[ChatView] handleSendMessage - Sending message: submitted draft
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > does not show a pending chat bubble when answering an active follow-up question with freeform text
+[ChatView] handleSendMessage - Sending message: something else
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > an empty transcript still starts a NEW task (unchanged behavior)
+[ChatView] handleSendMessage - Sending message: brand new task
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > restores pending new-task UI state when the RPC fails
+[ChatView] handleSendMessage - Sending message: [context] 
+>  selected context 
+[/context] 
+
+ brand new task
+
+stdout | src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx > useMessageHandlers — send routing > always forwards a new task to the extension (no webview-side provider gate)
+[ChatView] handleSendMessage - Sending message: should be sent
+
+ ✓ src/components/chat/chat-view/hooks/useMessageHandlers.test.tsx (38 tests) 48ms
+ ✓ src/components/chat/chat-view/components/layout/ActionButtons.test.tsx (8 tests) 76ms
+
+ Test Files  2 passed (2)
+      Tests  46 passed (46)
+   Start at  16:39:17
+   Duration  2.22s (transform 975ms, setup 131ms, collect 2.91s, tests 124ms, environment 442ms, prepare 126ms)
+
+(node:16181) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16182) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

@@ -1,0 +1,126 @@
+(node:14836) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Building webview for vscode
+
+ RUN  v3.2.7 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui
+
+(node:14871) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14860) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14875) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14869) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14861) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14864) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14870) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14867) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14868) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14866) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14878) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14872) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14876) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14874) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14877) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2-c2.webview-emitter.test.tsx > C2 W1 real webview emitter (useMessageHandlers + host frames) > E1: normal approve emits the actionable A occurrence identity on the real serialized wire request
+[DEBUG] ended "got subscribed state"
+[DEBUG] Webview initialization completed via gRPC
+
+stderr | src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2-c2.webview-emitter.test.tsx > C2 W1 real webview emitter (useMessageHandlers + host frames) > E1: normal approve emits the actionable A occurrence identity on the real serialized wire request
+Failed to fetch available terminal profiles: TypeError: Cannot read properties of undefined (reading 'profiles')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1147:43
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+Failed to refresh OpenRouter models: TypeError: Cannot read properties of undefined (reading 'models')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1307:48
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+Failed to refresh Vercel AI Gateway models: TypeError: Cannot read properties of undefined (reading 'models')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1351:48
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+stdout | src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2-c2.webview-emitter.test.tsx > C2 W1 real webview emitter (useMessageHandlers + host frames) > E2: reject and awaiting-approval rejection-with-feedback preserve A identity, text, images and files
+[DEBUG] ended "got subscribed state"
+[DEBUG] Webview initialization completed via gRPC
+
+stderr | src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2-c2.webview-emitter.test.tsx > C2 W1 real webview emitter (useMessageHandlers + host frames) > E2: reject and awaiting-approval rejection-with-feedback preserve A identity, text, images and files
+Failed to fetch available terminal profiles: TypeError: Cannot read properties of undefined (reading 'profiles')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1147:43
+Failed to refresh OpenRouter models: TypeError: Cannot read properties of undefined (reading 'models')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1307:48
+Failed to refresh Vercel AI Gateway models: TypeError: Cannot read properties of undefined (reading 'models')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1351:48
+
+stdout | src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2-c2.webview-emitter.test.tsx > C2 W1 real webview emitter (useMessageHandlers + host frames) > E2: reject and awaiting-approval rejection-with-feedback preserve A identity, text, images and files
+[ChatView] handleSendMessage - Sending message: please explain
+
+stdout | src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2-c2.webview-emitter.test.tsx > C2 W1 real webview emitter (useMessageHandlers + host frames) > E3: unrelated trailing transcript row while turnState still anchors A emits A identity, not undefined/tail
+[DEBUG] ended "got subscribed state"
+[DEBUG] Webview initialization completed via gRPC
+
+stderr | src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2-c2.webview-emitter.test.tsx > C2 W1 real webview emitter (useMessageHandlers + host frames) > E3: unrelated trailing transcript row while turnState still anchors A emits A identity, not undefined/tail
+Failed to fetch available terminal profiles: TypeError: Cannot read properties of undefined (reading 'profiles')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1147:43
+Failed to refresh OpenRouter models: TypeError: Cannot read properties of undefined (reading 'models')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1307:48
+Failed to refresh Vercel AI Gateway models: TypeError: Cannot read properties of undefined (reading 'models')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1351:48
+
+stdout | src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2-c2.webview-emitter.test.tsx > C2 W1 real webview emitter (useMessageHandlers + host frames) > E4: a handler captured for A keeps emitting A identity after the committed state moves to newer pending B
+[DEBUG] ended "got subscribed state"
+[DEBUG] Webview initialization completed via gRPC
+
+stderr | src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2-c2.webview-emitter.test.tsx > C2 W1 real webview emitter (useMessageHandlers + host frames) > E4: a handler captured for A keeps emitting A identity after the committed state moves to newer pending B
+Failed to fetch available terminal profiles: TypeError: Cannot read properties of undefined (reading 'profiles')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1147:43
+Failed to refresh OpenRouter models: TypeError: Cannot read properties of undefined (reading 'models')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1307:48
+Failed to refresh Vercel AI Gateway models: TypeError: Cannot read properties of undefined (reading 'models')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1351:48
+
+stdout | src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2-c2.webview-emitter.test.tsx > C2 W1 real webview emitter (useMessageHandlers + host frames) > E4: a handler captured for A keeps emitting A identity after the committed state moves to newer pending B
+[DEBUG] ended "got subscribed state"
+
+stdout | src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2-c2.webview-emitter.test.tsx > C2 W1 real webview emitter (useMessageHandlers + host frames) > E5: absent/malformed actionable target fails closed with no fabricated identity
+[DEBUG] ended "got subscribed state"
+[DEBUG] Webview initialization completed via gRPC
+
+stderr | src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2-c2.webview-emitter.test.tsx > C2 W1 real webview emitter (useMessageHandlers + host frames) > E5: absent/malformed actionable target fails closed with no fabricated identity
+Failed to fetch available terminal profiles: TypeError: Cannot read properties of undefined (reading 'profiles')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1147:43
+Failed to refresh OpenRouter models: TypeError: Cannot read properties of undefined (reading 'models')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1307:48
+Failed to refresh Vercel AI Gateway models: TypeError: Cannot read properties of undefined (reading 'models')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1351:48
+
+stdout | src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2-c2.webview-emitter.test.tsx > C2 W1 real webview emitter (useMessageHandlers + host frames) > E6: old identity-less non-command routes conserve behavior (no approvalRequestId stamped)
+[DEBUG] ended "got subscribed state"
+[DEBUG] Webview initialization completed via gRPC
+
+stderr | src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2-c2.webview-emitter.test.tsx > C2 W1 real webview emitter (useMessageHandlers + host frames) > E6: old identity-less non-command routes conserve behavior (no approvalRequestId stamped)
+Failed to fetch available terminal profiles: TypeError: Cannot read properties of undefined (reading 'profiles')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1147:43
+Failed to refresh OpenRouter models: TypeError: Cannot read properties of undefined (reading 'models')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1307:48
+Failed to refresh Vercel AI Gateway models: TypeError: Cannot read properties of undefined (reading 'models')
+    at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx:1351:48
+
+ ✓ src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2-c2.webview-emitter.test.tsx (6 tests) 36ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  16:39:03
+   Duration  2.33s (transform 1.13s, setup 58ms, collect 1.75s, tests 36ms, environment 163ms, prepare 110ms)
+
+(node:15067) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

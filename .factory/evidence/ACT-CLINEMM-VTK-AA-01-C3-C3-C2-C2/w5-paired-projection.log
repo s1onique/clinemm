@@ -1,0 +1,11 @@
+[aa01-c3c3c2-pair] source head=9fd1e833693f50cbd0fe5f6fdb1b15111e8d7a4f tree=bc06f5cfd8c88191dadecb478814804ca7b0abdd trackedClean=true
+[aa01-c3c3c2-pair] runDir=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/tmp/aa01c3c3c2-pair-ewuHVc runId=aa01c3c3c2-1797601086391-9450
+[aa01-c3c3c2-pair] producer status=0 passed=1
+[aa01-c3c3c2-pair] artifact validated against frozen source + run id: true
+[aa01-c3c3c2-pair] consumer status=0 passed=4 skipped=0
+[aa01-c3c3c2-pair] negative[missing] status=1 passed=0
+[aa01-c3c3c2-pair] negative[wrong-subject] status=1 passed=0
+[aa01-c3c3c2-pair] negative[altered-bytes] status=1 passed=0
+[aa01-c3c3c2-pair] negative[wrong-run-id] status=1 passed=0
+[aa01-c3c3c2-pair] QUALIFIED: producer+consumer PASS (passed=4), artifactValidated=true, negativesRejected=4
+[aa01-c3c3c2-pair] artifact=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/tmp/aa01c3c3c2-pair-ewuHVc/artifact.json
