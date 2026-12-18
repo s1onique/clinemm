@@ -282,6 +282,14 @@
 		// Excluded here to keep the base config's @cline/core stub
 		// alias in scope (mirror entry in `vitest.config.ts`).
 		"src/sdk/__tests__/terminal-wake-queue-consumer-probe01.twqc01.test.ts",
+		// ACT-CLINEMM-VTK-AA-01-C3-C3-C4-C1 (W1): the authentic queue-consumption
+		// witness. It composes the REAL `LocalRuntimeHost` + REAL
+		// `PendingPromptsController` through the `@cline-internal/core/...`
+		// aliases supplied only by `vitest.config.aa01c3c3c4c1.ts` (mirroring
+		// the TWQC01 config). Excluded here to keep the base config's
+		// `@cline/core` stub alias in scope (mirror entry in `vitest.config.ts`;
+		// the RBE01 invariant).
+		"src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4-c1.authentic-queue-consumption.host.test.ts",
 		// ACT-CLINEMM-TERMINAL-AWAIT-NOTIFICATION-COALESCENCE-01-C1 / W2:
 		// the notification-caused-dispatch witness. It composes the REAL
 		// `LocalRuntimeHost` (and therefore the real

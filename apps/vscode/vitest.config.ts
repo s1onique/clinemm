@@ -360,6 +360,13 @@ export default defineConfig({
 			// Excluded here to keep the base config's @cline/core stub
 			// alias in scope (the bridge config owns this test).
 			"src/sdk/__tests__/terminal-wake-queue-consumer-probe01.twqc01.test.ts",
+			// ACT-CLINEMM-VTK-AA-01-C3-C3-C4-C1 (W1): the authentic queue-consumption
+			// witness (real LocalRuntimeHost + real PendingPromptsController + real
+			// drain). Runs under `vitest.config.aa01c3c3c4c1.ts` which adds the
+			// `@cline-internal/core/...` aliases. Excluded here to keep the base
+			// config's @cline/core stub alias in scope (mirror entry in
+			// tsconfig.json; the RBE01 invariant).
+			"src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4-c1.authentic-queue-consumption.host.test.ts",
 			// ACT-CLINEMM-ASYNC-TERMINAL-WAKE-RECONCILIATION-01 / ATWR-01:
 			// the decisive async-terminal-wake discriminator (real
 			// LocalRuntimeHost + real PendingPromptsController + the real

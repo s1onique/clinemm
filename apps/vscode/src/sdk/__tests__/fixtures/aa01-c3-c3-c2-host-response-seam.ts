@@ -220,6 +220,30 @@ export interface HostSeam {
 	 * witnesses that never call this are unaffected.
 	 */
 	initBackground: (options?: { backgroundJoinMode?: "yield" | "join" }) => Promise<BackgroundComposition>
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C3-C4-C1 (F01): bind the seam's session-host
+	 * transport (`activeSession.sdkHost`) to an AUTHENTIC production local host
+	 * so the real `buildSdkControllerEnqueueTerminalWake` closure publishes its
+	 * queued wake INTO the real host (queue insertion, hold, claim, drain).
+	 *
+	 * OBSERVER/TRANSPORT ONLY: the recorder `wakeTransportEvents` still
+	 * records every input; when no authentic transport is attached the
+	 * recorder-only default used by the C3-C3-C4 witnesses is unchanged.
+	 */
+	attachAuthenticHostTransport: (
+		transport:
+			| {
+					send: (input: {
+						sessionId: string
+						prompt: string
+						delivery?: string
+						jobId?: string
+						runtimeControlKind?: string
+					}) => Promise<unknown>
+					pendingPrompts: () => Promise<unknown[]>
+			  }
+			| undefined,
+	) => void
 	cleanup: () => void
 }
 
@@ -325,21 +349,47 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 		reevaluateDeferredContinuationCalls: 0,
 		reevaluateDeferredCompletionBarrierCalls: 0,
 	}
+	// ACT-CLINEMM-VTK-AA-01-C3-C3-C4-C1 (F01): optional transparent forward to
+	// an AUTHENTIC production local host. Absent ⇒ recorder-only (the C4
+	// witnesses' declared transport double). Present ⇒ the recorder still
+	// observes the input AND the real host receives it.
+	let authenticHostTransport:
+		| {
+				send: (input: {
+					sessionId: string
+					prompt: string
+					delivery?: string
+					jobId?: string
+					runtimeControlKind?: string
+				}) => Promise<unknown>
+				pendingPrompts: () => Promise<unknown[]>
+		  }
+		| undefined
 	const activeSession = {
 		get sessionId(): string {
 			return liveSessionId
 		},
 		isRunning: true,
 		sdkHost: {
-			pendingPrompts: async () => [] as unknown[],
+			pendingPrompts: async () =>
+				authenticHostTransport ? await authenticHostTransport.pendingPrompts() : ([] as unknown[]),
 			abort: async () => undefined,
-			send: async (input: { sessionId: string; prompt: string; delivery?: string; jobId?: string }) => {
+			send: async (input: {
+				sessionId: string
+				prompt: string
+				delivery?: string
+				jobId?: string
+				runtimeControlKind?: string
+			}) => {
 				wakeTransportEvents.push({
 					sessionId: input.sessionId,
 					prompt: input.prompt,
 					jobId: input.jobId,
 					delivery: input.delivery,
 				})
+				if (authenticHostTransport) {
+					return await authenticHostTransport.send(input)
+				}
 				return undefined
 			},
 		},
@@ -990,6 +1040,9 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 		currentSessionId: () => liveSessionId,
 		hostCancelTask,
 		initBackground,
+		attachAuthenticHostTransport: (transport) => {
+			authenticHostTransport = transport
+		},
 		cleanup,
 	}
 }
