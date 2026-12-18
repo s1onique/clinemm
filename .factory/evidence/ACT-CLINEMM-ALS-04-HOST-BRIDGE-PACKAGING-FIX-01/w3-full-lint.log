@@ -1,0 +1,9 @@
+ACT_ID=ACT-CLINEMM-ALS-04-HOST-BRIDGE-PACKAGING-FIX-01
+SUBJECT_HEAD=45d8e5946ceaadf473bfec34c820da030eed44fe
+SUBJECT_TREE=94cea2cb2cf7c7f988d70473ed304ae139fbde9a
+CWD=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+COMMAND=bun run lint
+[0m[2m[35m$[0m [2m[1mbiome lint --config-path ./biome.jsonc --no-errors-on-unmatched --files-ignore-unknown=true --diagnostic-level=error && bun run lint:proto[0m
+Checked 2945 files in 7s. No fixes applied.
+[0m[2m[35m$[0m [2m[1mbash ./scripts/proto-lint.sh[0m
+EXIT_STATUS=0

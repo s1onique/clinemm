@@ -1,0 +1,33 @@
+[0m[2m[35m$[0m [2m[1mbiome lint --config-path ./biome.jsonc --no-errors-on-unmatched --files-ignore-unknown=true --diagnostic-level=error && bun run lint:proto[0m
+src/sdk/code-intelligence-vscode-host.ts:258:23 plugin ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Replace this with methods from the host bridge provider or appropriate abstraction layer.
+  
+    256 │ 				)
+    257 │ 				if (document === undefined) {
+  > 258 │ 					document = await vscode.workspace.openTextDocument(uri)
+        │ 					                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    259 │ 				}
+    260 │ 				if (document === undefined) return undefined
+  
+
+src/sdk/code-intelligence-vscode-host.ts:286:48 plugin ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × New usage of vscode.commands.executeCommand is not allowed. Replace this with methods from the host bridge provider.
+  
+    284 │ 			const uri = vscode.Uri.file(absolutePath)
+    285 │ 			const position = new vscode.Position(line, character)
+  > 286 │ 			return await vscode.commands.executeCommand(command, uri, position)
+        │ 			                                            ^^^^^^^
+    287 │ 		},
+    288 │ 	}
+  
+
+Checked 2943 files in 2s. No fixes applied.
+Found 2 errors.
+lint ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Some errors were emitted while running checks.
+  
+
+[0m[31merror[0m[2m:[0m script [1m"lint"[0m exited with code 1[0m

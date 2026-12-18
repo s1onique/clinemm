@@ -1,0 +1,41 @@
+ACT_ID=ACT-CLINEMM-ALS-04-HOST-BRIDGE-PACKAGING-FIX-01
+SUBJECT_HEAD=45d8e5946ceaadf473bfec34c820da030eed44fe
+SUBJECT_TREE=94cea2cb2cf7c7f988d70473ed304ae139fbde9a
+CWD=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+COMMAND=bun x vitest run src/sdk/code-intelligence-*.test.ts
+(node:60341) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:60374) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:60373) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:60375) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:60377) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:60379) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:60376) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:60378) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/code-intelligence-tool.test.ts (21 tests) 40ms
+ ✓ src/sdk/code-intelligence-boundary-c3-lifecycle.test.ts (3 tests) 31ms
+ ✓ src/sdk/code-intelligence-registration.test.ts (9 tests) 18ms
+ ✓ src/sdk/code-intelligence-host-bridge-packaging-fix01.test.ts (7 tests) 33ms
+ ✓ src/sdk/code-intelligence-boundary-c3.test.ts (7 tests) 52ms
+ ✓ src/sdk/code-intelligence-boundary-c2.test.ts (7 tests) 68ms
+ ✓ src/sdk/code-intelligence-boundary-c1.test.ts (17 tests) 198ms
+
+ Test Files  7 passed (7)
+      Tests  71 passed (71)
+   Start at  20:30:51
+   Duration  10.68s (transform 39.09s, setup 34.35s, import 28.42s, tests 441ms, environment 1ms)
+
+EXIT_STATUS=0

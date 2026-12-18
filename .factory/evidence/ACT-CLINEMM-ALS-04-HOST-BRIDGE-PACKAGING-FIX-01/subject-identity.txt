@@ -1,0 +1,12 @@
+ACT_ID=ACT-CLINEMM-ALS-04-HOST-BRIDGE-PACKAGING-FIX-01
+REPOSITORY_ROOT=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth
+BRANCH=main
+ENTRY_HEAD=800f5d3e64687e19d066f0cbbef3b4dff9a81d97
+ENTRY_TREE=abb59ee222722bbe991593f206572a3062672026
+SOURCE_COMMIT=45d8e5946ceaadf473bfec34c820da030eed44fe
+SUBJECT_HEAD=45d8e5946ceaadf473bfec34c820da030eed44fe
+SUBJECT_TREE=94cea2cb2cf7c7f988d70473ed304ae139fbde9a
+SOURCE_FILES=apps/vscode/src/hosts/vscode/code-intelligence-editor-host.ts; apps/vscode/src/sdk/code-intelligence-vscode-host.ts; apps/vscode/src/sdk/code-intelligence-host-bridge-packaging-fix01.test.ts
+QUALIFICATION_WORKTREE_STATUS_CLEAN=YES
+PROTECTED_STASH_0=2419b000f533af247bce3457bbfa29118e96eb35 (SEP01-baseline-vscode)
+EVIDENCE_COMMIT=DISCOVERED_AFTER_EVIDENCE_COMMIT (reported in terminal response and ledger)

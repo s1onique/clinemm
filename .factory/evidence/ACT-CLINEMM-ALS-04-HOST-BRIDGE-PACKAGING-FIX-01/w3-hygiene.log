@@ -1,0 +1,8 @@
+ACT_ID=ACT-CLINEMM-ALS-04-HOST-BRIDGE-PACKAGING-FIX-01
+SUBJECT_HEAD=45d8e5946ceaadf473bfec34c820da030eed44fe
+SUBJECT_TREE=94cea2cb2cf7c7f988d70473ed304ae139fbde9a
+CWD=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth
+COMMAND=bun run verify:repository-hygiene
+[0m[2m[35m$[0m [2m[1mbun factory/scripts/check-repository-hygiene.ts[0m
+repository-root hygiene gate PASS: 19668 tracked paths, 0 ephemeral root fixtures
+EXIT_STATUS=0
