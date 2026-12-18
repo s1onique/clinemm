@@ -1,0 +1,7 @@
+# subject HEAD: acae9a5ba7ca28679541ee5d829c1030c3655e43  TREE: 910d9c7fe5507799867f578fd5ecffcfc94a45fd
+# inherited + new witness digests at the committed subject:
+d62efee434cb54698218be1dc5cae50e48afcada7be84b12b06e016a14dc45ef  apps/vscode/src/sdk/__tests__/vtk08c2.mandatory-work-authority.discriminator.test.ts
+6772a6b60e48e795544be1fb690c5223759611d0985d6e38244281307861efd6  apps/vscode/src/sdk/__tests__/vtk08c3.cross-authority.composition.witness.test.ts
+8cc3af88fdd4d97a79d5c3623339de7bba505f4e8e1d9622c329c4eaf4df81f1  apps/vscode/src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts
+f9c56d1136d5a276ad8fca94e5e2452c6410f0a09cb15447f8fca5e9f606b69c  apps/vscode/src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts
+# C5 manifest entries OK: 9/9 ; C4 manifest entries OK: 8/8
