@@ -5,9 +5,11 @@
  * env-provided run directory. Skipped on the ordinary default run when no
  * run directory is provided (the paired qualification route provides one).
  */
+import { execFileSync } from "node:child_process"
 import { createHash } from "node:crypto"
 import { mkdirSync, writeFileSync } from "node:fs"
-import { join } from "node:path"
+import { join, resolve } from "node:path"
+import { validateEmitterFramesArtifact } from "@shared/aa01-c3c3c2-projection-artifact"
 import type { ClineMessage } from "@shared/ExtensionMessage"
 import { describe, expect, it, vi } from "vitest"
 import { buildHostSeam, finishStep, toolCallStep } from "./fixtures/aa01-c3-c3-c2-host-response-seam"
@@ -45,6 +47,22 @@ vi.mock("../../services/banner/BannerService", () => ({
 const RUN_DIR = process.env.AA01_C2_FRAMES_DIR
 const RUN_ID = process.env.AA01_C2_RUN_ID
 const sha256 = (text: string) => createHash("sha256").update(text, "utf8").digest("hex")
+
+const REPO_ROOT = resolve(__dirname, "../../../../..")
+
+// ACT-CLINEMM-VTK-AA-01-C3-C3-C3-C1 (W3): bind the emitted host frames
+// artifact to the exact committed source subject (SUBJECT_HEAD/TREE + clean
+// tracked worktree) so the consumer rejects a stale/wrong-subject artifact
+// before any assertion runs.
+function testedSourceIdentity(): { head: string; tree: string; trackedClean: boolean } {
+	const exec = (args: string[]): string => execFileSync("git", args, { cwd: REPO_ROOT, encoding: "utf8" }).trim()
+	const porcelain = exec(["status", "--porcelain", "--untracked-files=no"])
+	return {
+		head: exec(["rev-parse", "HEAD"]),
+		tree: exec(["rev-parse", "HEAD^{tree}"]),
+		trackedClean: porcelain.length === 0,
+	}
+}
 
 describe.skipIf(!RUN_DIR || !RUN_ID)("C2 W1 host frame producer", () => {
 	it("produces exact host frames for E1 and E3 with occurrence identity joins", async () => {
@@ -97,6 +115,7 @@ describe.skipIf(!RUN_DIR || !RUN_ID)("C2 W1 host frame producer", () => {
 
 			const artifact = {
 				runId: RUN_ID,
+				source: testedSourceIdentity(),
 				identities: {
 					sessionId: "task-c2-w1-producer",
 					occurrenceA: {
@@ -118,6 +137,10 @@ describe.skipIf(!RUN_DIR || !RUN_ID)("C2 W1 host frame producer", () => {
 					{ label: frameB.label, stateJson: frameB.stateJson, sha256: sha256(frameB.stateJson) },
 				],
 			}
+			// Self-validate the producer output through the SAME shared contract the
+			// consumer + paired runner read, so a malformed/partial frame or a broken
+			// occurrence join can never be written as a "qualified" artifact.
+			validateEmitterFramesArtifact(artifact, { runId: RUN_ID!, source: artifact.source })
 			mkdirSync(RUN_DIR!, { recursive: true })
 			writeFileSync(join(RUN_DIR!, "c2-w1-frames.json"), JSON.stringify(artifact, null, 2), "utf8")
 			// leave the pending run unresolved; cleanup removes the temp workspace

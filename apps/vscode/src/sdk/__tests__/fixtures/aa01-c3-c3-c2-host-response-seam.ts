@@ -140,6 +140,8 @@ export interface HostSeam {
 	decisions: DecisionRecord[]
 	executorInvocations: ExecutorAdmission[]
 	executor: ReturnType<typeof vi.fn>
+	/** Counted executor for the `cancel_command` tool (its own counter). */
+	cancelInvocations: ExecutorAdmission[]
 	buildRuntime: (steps: Array<() => AgentModelEvent[]>) => AgentRuntime
 	deliverIngress: (responseType: "yesButtonClicked" | "noButtonClicked" | "messageResponse", text?: string) => Promise<void>
 	/** Build the canonical wire response request the UI producer emits. */
@@ -178,6 +180,18 @@ export interface HostSeam {
 	/** Install/clear a deterministic barrier at the real authority-evaluation await. */
 	setPathAuthorityGate: (gate: (() => Promise<void>) | undefined) => void
 	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C3-C3-C1 (W2): install/clear a deterministic
+	 * barrier at the REAL parser-helper await inside the production
+	 * `buildSdkControllerEvaluateCommandToolApproval` callback. The helper body
+	 * is a declared substitution; the real authority evaluation and plan
+	 * consumption still run.
+	 */
+	setParserHelperGate: (gate: (() => Promise<void>) | undefined) => void
+	/** Count of real parser-helper invocations observed. */
+	parserHelperInvocations: () => number
+	/** Inputs passed to the real parser helper (in invocation order). */
+	parserHelperInputs: () => unknown[]
+	/**
 	 * ACT-CLINEMM-VTK-AA-01-C3-C3-C3: switch the LIVE active owner — the active
 	 * session id moves to `nextSessionId` and the epoch fence bumps (the frozen
 	 * model `SwitchIdentity`). Old-owner grants/pending do not transfer.
@@ -203,7 +217,11 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 
 	const store = new SessionAutoApprovalStore()
 	const settings = {
-		persisted: DEFAULT_AUTO_APPROVAL_SETTINGS as AutoApprovalSettings,
+		// ACT-CLINEMM-VTK-AA-01-C3-C3-C3-C1 (W2): per-seam CLONE of the default
+		// settings. The seam exposes `persistedSettings()` so a witness can
+		// vary the persisted base; sharing the module constant let one witness
+		// mutate `executeSafeCommands` for every later seam in the same file.
+		persisted: structuredClone(DEFAULT_AUTO_APPROVAL_SETTINGS) as AutoApprovalSettings,
 		sandboxMode: undefined as SandboxMode | undefined,
 	}
 	const minter = new MessageIdMinter()
@@ -384,6 +402,15 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 	const setPathAuthorityGate = (gate: (() => Promise<void>) | undefined) => {
 		pathAuthorityGate = gate
 	}
+	// ACT-CLINEMM-VTK-AA-01-C3-C3-C3-C1 (W2): deterministic barrier at the REAL
+	// parser-helper await inside `buildSdkControllerEvaluateCommandToolApproval`.
+	// The helper body is a declared substitution; the real authority evaluation
+	// and plan consumption still run.
+	let parserHelperGate: (() => Promise<void>) | undefined
+	const parserHelperInvokeLog: unknown[] = []
+	const setParserHelperGate = (gate: (() => Promise<void>) | undefined) => {
+		parserHelperGate = gate
+	}
 	const productionResolveHostAuthorization = buildSdkControllerResolveHostAuthorization({
 		getPersistedAutoApprovalSettings: () => settings.persisted,
 		getSessionId: () => liveSessionId,
@@ -405,7 +432,14 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 	})
 	const callback = buildSdkControllerEvaluateCommandToolApproval({
 		resolveHostAuthorization: (toolName, requestInput) => productionResolveHostAuthorization(toolName, requestInput),
-		getHelper: () => ({ invoke: async (_input: unknown) => null }) as never,
+		getHelper: () =>
+			({
+				invoke: async (input: unknown) => {
+					parserHelperInvokeLog.push(input)
+					if (parserHelperGate) await parserHelperGate()
+					return null
+				},
+			}) as never,
 	})
 	const evaluateCommandToolApproval = async (request: ToolApprovalRequest) => {
 		const result = await callback({
@@ -459,13 +493,33 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 		execute: executor,
 	} as unknown as AgentTool
 
+	// ACT-CLINEMM-VTK-AA-01-C3-C3-C3-C1 (W2): the job-control capability
+	// (`cancel_command`) is a real command tool (isCommandTool) that routes
+	// through the dedicated hard-deny path (evaluateCancelCommandToolApproval).
+	// Its executor is a separate counter so a deny can be proven by zero
+	// invocations of THIS tool.
+	const cancelInvocations: ExecutorAdmission[] = []
+	const cancelExecutor = vi.fn(async (input: unknown, context: AgentToolContext) => {
+		cancelInvocations.push({
+			toolCallId: String((context as { toolCallId?: string }).toolCallId ?? ""),
+			input,
+		})
+		return { output: "cancelled" }
+	})
+	const cancelTool = {
+		name: "cancel_command",
+		description: "Cancel a running command job",
+		inputSchema: { type: "object" },
+		execute: cancelExecutor,
+	} as unknown as AgentTool
+
 	const buildRuntime = (steps: Array<() => AgentModelEvent[]>): AgentRuntime =>
 		new AgentRuntime({
 			sessionId,
 			agentId: "agent-aa01-c3c3c2",
 			conversationId: "conv-aa01-c3c3c2",
 			model: new ScriptedModel(steps),
-			tools: [tool],
+			tools: [tool, cancelTool],
 			toolPolicies: { "*": { autoApprove: false } },
 			requestToolApproval: (request) => coordinator.handleRequestToolApproval(request),
 		})
@@ -583,6 +637,12 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 	 * sdkHost.abort → setRunning(false) → publish.
 	 */
 	const hostCancelTask = async (): Promise<void> => {
+		// ACT-CLINEMM-VTK-AA-01-C3-C3-C3-C1 (W2): the REAL host cancel ingress is
+		// `SdkController.cancelTask()`, which clears the bound session override
+		// (`this.sessionAutoApproval.clearActiveOverride()`, SdkController.ts
+		// ~6344) BEFORE `await this.taskControl.cancelTask()`. Mirror that
+		// production composition here so the seam's cancel is faithful.
+		store.clearActiveOverride()
 		const taskControl = new SdkTaskControlCoordinator({
 			sessions: {
 				getActiveSession: () => activeSession,
@@ -639,6 +699,7 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 		decisions,
 		executorInvocations,
 		executor,
+		cancelInvocations,
 		buildRuntime,
 		deliverIngress,
 		buildCanonicalResponse,
@@ -653,6 +714,9 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 		driveSessionAutoApprovalOverride,
 		overrideRebuildCalls,
 		setPathAuthorityGate,
+		setParserHelperGate,
+		parserHelperInvocations: () => parserHelperInvokeLog.length,
+		parserHelperInputs: () => [...parserHelperInvokeLog],
 		switchActiveOwner: (nextSessionId: string) => {
 			liveSessionId = nextSessionId
 			minter.bumpEpoch()

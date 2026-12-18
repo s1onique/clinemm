@@ -11,8 +11,10 @@
  * ordinary default suite skips these qualification cases when no artifact is
  * provided and must not fail.
  */
-import { createHash } from "node:crypto"
+import { execFileSync } from "node:child_process"
 import { readFileSync } from "node:fs"
+import path from "node:path"
+import { type EmitterFramesArtifact, validateEmitterFramesArtifact } from "@shared/aa01-c3c3c2-projection-artifact"
 import type { ExtensionState } from "@shared/ExtensionMessage"
 import { AskResponseRequest } from "@shared/proto/cline/task"
 import { act, render, waitFor } from "@testing-library/react"
@@ -22,30 +24,31 @@ import { ExtensionStateContextProvider, useExtensionState } from "@/context/Exte
 import { useChatState } from "../hooks/useChatState"
 import { useMessageHandlers } from "../hooks/useMessageHandlers"
 
-const sha256 = (text: string) => createHash("sha256").update(text, "utf8").digest("hex")
 const ARTIFACT_PATH = process.env.AA01_C2_FRAMES_PATH
 const RUN_ID = process.env.AA01_C2_RUN_ID
+const REPO_ROOT = path.resolve(__dirname, "../../../../../../../..")
 
-type Frame = { label: string; stateJson: string; sha256: string }
-type Artifact = {
-	runId: string
-	identities: {
-		sessionId: string
-		occurrenceA: { toolCallId: string; messageTs: number; command: string; approvalRequestId: string }
-		occurrenceB: { toolCallId: string; messageTs: number; command: string; approvalRequestId: string }
+// ACT-CLINEMM-VTK-AA-01-C3-C3-C3-C1 (W3): the consumer validates the artifact
+// against the CURRENT committed source subject (head + tree + trackedClean)
+// through the SAME shared contract the host producer writes. A missing /
+// altered / wrong-subject / wrong-run artifact throws BEFORE any assertion.
+function currentGitIdentity(): { head: string; tree: string; trackedClean: boolean } {
+	const exec = (args: string[]): string => execFileSync("git", args, { cwd: REPO_ROOT, encoding: "utf8" }).trim()
+	const porcelain = exec(["status", "--porcelain", "--untracked-files=no"])
+	return {
+		head: exec(["rev-parse", "HEAD"]),
+		tree: exec(["rev-parse", "HEAD^{tree}"]),
+		trackedClean: porcelain.length === 0,
 	}
-	frames: Frame[]
 }
-function loadArtifact(): Artifact | undefined {
-	if (!ARTIFACT_PATH || !RUN_ID) return undefined
-	const parsed = JSON.parse(readFileSync(ARTIFACT_PATH, "utf8")) as Artifact
-	if (parsed.runId !== RUN_ID) throw new Error("c2 emitter artifact run id mismatch")
-	for (const frame of parsed.frames) {
-		if (sha256(frame.stateJson) !== frame.sha256) throw new Error(`c2 frame ${frame.label} bytes altered`)
-	}
-	return parsed
-}
-const artifact = loadArtifact()
+
+const artifact: EmitterFramesArtifact | undefined =
+	ARTIFACT_PATH && RUN_ID
+		? validateEmitterFramesArtifact(JSON.parse(readFileSync(ARTIFACT_PATH, "utf8")), {
+				runId: RUN_ID,
+				source: currentGitIdentity(),
+			})
+		: undefined
 
 let stateEmit: ((response: { stateJson?: string }) => void) | null = null
 const decodedEmissions: AskResponseRequest[] = []

@@ -26,7 +26,7 @@
 import { execFileSync, spawnSync } from "node:child_process"
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { validateProjectionArtifact } from "../src/shared/aa01-c3c3c2-projection-artifact"
+import { validateEmitterFramesArtifact, validateProjectionArtifact } from "../src/shared/aa01-c3c3c2-projection-artifact"
 
 const REPO_ROOT = join(import.meta.dirname, "..", "..", "..")
 const PROJECT_ROOT = join(REPO_ROOT, "apps", "vscode")
@@ -34,6 +34,8 @@ const WEBVIEW_ROOT = join(PROJECT_ROOT, "webview-ui")
 const PRODUCER_TEST = "src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c1.committed-projection.host.test.ts"
 const CONSUMER_TEST =
 	"src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c1.committed-projection.consumer.test.tsx"
+const EMITTER_PRODUCER_TEST = "src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2-c2.webview-emitter.frames.host.test.ts"
+const EMITTER_CONSUMER_TEST = "src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2-c2.webview-emitter.test.tsx"
 const BUN = process.execPath
 
 function git(args: string[]): string {
@@ -141,12 +143,12 @@ function main(): void {
 	negatives.push({ name: "missing", path: missingPath, runId })
 
 	const wrongSubjectPath = join(runDir, "wrong-subject.json")
-	writeFileSync(
-		wrongSubjectPath,
-		JSON.stringify({ ...tampered, source: { ...tampered.source, tree: "0".repeat(40) } }),
-		"utf8",
-	)
-	negatives.push({ name: "wrong-subject", path: wrongSubjectPath, runId })
+	writeFileSync(wrongSubjectPath, JSON.stringify({ ...tampered, source: { ...tampered.source, tree: "0".repeat(40) } }), "utf8")
+	negatives.push({ name: "wrong-subject-tree", path: wrongSubjectPath, runId })
+
+	const wrongHeadPath = join(runDir, "wrong-head.json")
+	writeFileSync(wrongHeadPath, JSON.stringify({ ...tampered, source: { ...tampered.source, head: "0".repeat(40) } }), "utf8")
+	negatives.push({ name: "wrong-subject-head", path: wrongHeadPath, runId })
 
 	const alteredBytesPath = join(runDir, "altered-bytes.json")
 	const alteredFrames = tampered.frames.map((frame, index) =>
@@ -171,6 +173,91 @@ function main(): void {
 		`QUALIFIED: producer+consumer PASS (passed=${consumer.passed}), artifactValidated=${artifactValidated}, negativesRejected=${negatives.length}`,
 	)
 	log(`artifact=${artifactPath}`)
+
+	// 6. real webview emitter pair (E1-E6) against the SAME frozen source
+	const emitterDir = mkdtempSync(join(REPO_ROOT, "tmp", "aa01c3c3c2-emitter-"))
+	const emitterRunId = `aa01c3c3c2-emitter-${Date.now()}-${process.pid}`
+	const emitterArtifactPath = join(emitterDir, "c2-w1-frames.json")
+	log(`emitter runDir=${emitterDir} runId=${emitterRunId}`)
+	const emitterProducer = runVitest(PROJECT_ROOT, ["--config", "vitest.config.ts", EMITTER_PRODUCER_TEST], {
+		AA01_C2_FRAMES_DIR: emitterDir,
+		AA01_C2_RUN_ID: emitterRunId,
+	})
+	log(`emitter producer status=${emitterProducer.status} passed=${emitterProducer.passed}`)
+	if (emitterProducer.status !== 0) {
+		console.error(emitterProducer.stdout)
+		console.error(emitterProducer.stderr)
+		fail("emitter producer failed")
+	}
+	if (!existsSync(emitterArtifactPath)) {
+		fail(`emitter producer did not write the artifact at ${emitterArtifactPath}`)
+	}
+	let emitterValidated = false
+	try {
+		const emitterRaw = JSON.parse(readFileSync(emitterArtifactPath, "utf8")) as unknown
+		const emitterArtifact = validateEmitterFramesArtifact(emitterRaw, { runId: emitterRunId, source })
+		emitterValidated = emitterArtifact.frames.length === 3
+	} catch (error) {
+		fail(`emitter artifact validation rejected producer output: ${(error as Error).message}`)
+	}
+	log(`emitter artifact validated against frozen source + run id: ${emitterValidated}`)
+	const emitterConsumer = runVitest(WEBVIEW_ROOT, [EMITTER_CONSUMER_TEST], {
+		AA01_C2_FRAMES_PATH: emitterArtifactPath,
+		AA01_C2_RUN_ID: emitterRunId,
+	})
+	log(`emitter consumer status=${emitterConsumer.status} passed=${emitterConsumer.passed} skipped=${emitterConsumer.skipped}`)
+	if (emitterConsumer.status !== 0 || emitterConsumer.passed < 6 || emitterConsumer.skipped !== 0) {
+		console.error(emitterConsumer.stdout)
+		console.error(emitterConsumer.stderr)
+		fail("emitter consumer qualification did not run/pass the required E1-E6 cases")
+	}
+	const emitterTampered = JSON.parse(readFileSync(emitterArtifactPath, "utf8")) as {
+		runId: string
+		source: { head: string; tree: string; trackedClean: boolean }
+		frames: Array<{ label: string; stateJson: string; sha256: string }>
+	}
+	const emitterNegatives: Array<{ name: string; path: string; runId: string }> = []
+	const emitterMissingPath = join(emitterDir, "missing-emitter-artifact.json")
+	emitterNegatives.push({ name: "missing", path: emitterMissingPath, runId: emitterRunId })
+	const emitterWrongHeadPath = join(emitterDir, "emitter-wrong-head.json")
+	writeFileSync(
+		emitterWrongHeadPath,
+		JSON.stringify({ ...emitterTampered, source: { ...emitterTampered.source, head: "0".repeat(40) } }),
+		"utf8",
+	)
+	emitterNegatives.push({ name: "wrong-subject-head", path: emitterWrongHeadPath, runId: emitterRunId })
+	const emitterWrongTreePath = join(emitterDir, "emitter-wrong-tree.json")
+	writeFileSync(
+		emitterWrongTreePath,
+		JSON.stringify({ ...emitterTampered, source: { ...emitterTampered.source, tree: "0".repeat(40) } }),
+		"utf8",
+	)
+	emitterNegatives.push({ name: "wrong-subject-tree", path: emitterWrongTreePath, runId: emitterRunId })
+	const emitterAlteredPath = join(emitterDir, "emitter-altered-bytes.json")
+	const emitterAlteredFrames = emitterTampered.frames.map((frame, index) =>
+		index === 0 ? { ...frame, stateJson: `${frame.stateJson} ` } : frame,
+	)
+	writeFileSync(emitterAlteredPath, JSON.stringify({ ...emitterTampered, frames: emitterAlteredFrames }), "utf8")
+	emitterNegatives.push({ name: "altered-bytes", path: emitterAlteredPath, runId: emitterRunId })
+	const emitterWrongRunPath = join(emitterDir, "emitter-wrong-run-id.json")
+	writeFileSync(emitterWrongRunPath, JSON.stringify({ ...emitterTampered, runId: "wrong-run-id" }), "utf8")
+	emitterNegatives.push({ name: "wrong-run-id", path: emitterWrongRunPath, runId: emitterRunId })
+	for (const negative of emitterNegatives) {
+		const outcome = runVitest(WEBVIEW_ROOT, [EMITTER_CONSUMER_TEST], {
+			AA01_C2_FRAMES_PATH: negative.path,
+			AA01_C2_RUN_ID: negative.runId,
+		})
+		log(`emitter negative[${negative.name}] status=${outcome.status} passed=${outcome.passed}`)
+		if (outcome.status === 0 || outcome.passed > 0) {
+			fail(
+				`emitter negative control "${negative.name}" was NOT rejected (status=${outcome.status}, passed=${outcome.passed})`,
+			)
+		}
+	}
+	log(
+		`EMITTER QUALIFIED: producer+consumer PASS (passed=${emitterConsumer.passed} skipped=${emitterConsumer.skipped}), emitterValidated=${emitterValidated}, negativesRejected=${emitterNegatives.length}`,
+	)
+	log(`emitter artifact=${emitterArtifactPath}`)
 }
 
 main()

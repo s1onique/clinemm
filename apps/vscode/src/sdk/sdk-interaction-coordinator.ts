@@ -506,6 +506,26 @@ export class SdkInteractionCoordinator {
 		const commandEval = isCommand ? await this.options.evaluateCommandToolApproval?.(request) : undefined
 
 		if (commandEval !== undefined) {
+			// ACT-CLINEMM-VTK-AA-01-C3-C3-C3-C1 (W2): the occurrence's owner
+			// identity captured at entry must still be the live owner after the
+			// async authority evaluation (path-authority + parser-helper
+			// awaits). A terminal cancellation raises the epoch fence
+			// (frozen model SwitchIdentity) and an owner switch moves the
+			// session id: either makes this occurrence INACTIVE
+			// (IsActive / AA08_SwitchIdentityBlocksStalePending /
+			// AA08_PreDispatchRevokeBlocks). Consuming the stale decision would
+			// dispatch under an owner identity that no longer owns it.
+			const ownerUnchangedAfterEvaluation =
+				this.options.getSessionId() === approvalOwnerSessionId && this.getMinter().epoch === approvalOwnerEpoch
+			if (!ownerUnchangedAfterEvaluation) {
+				Logger.warn(
+					`[SdkController] Owner identity changed while the approval authority was being evaluated (entry session=${approvalOwnerSessionId} epoch=${approvalOwnerEpoch}, now=${this.options.getSessionId()} epoch=${this.getMinter().epoch}); refusing stale decision`,
+				)
+				return {
+					approved: false,
+					reason: "The task changed while the approval was being evaluated; the operation did not happen.",
+				}
+			}
 			// Command tool: use canonical lattice result.
 			// CORRECTION04 DENY preservation: if the canonical evaluator
 			// returned DENY, do NOT open an overridable approval UI.
