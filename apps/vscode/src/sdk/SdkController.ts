@@ -637,7 +637,16 @@ export function buildSdkControllerResolveHostAuthorization(options: {
 export async function buildSdkControllerPathAuthorityEvidence(options: {
 	toolInput: unknown
 	temporaryExternalCanonicalRoots?: ReadonlyArray<string>
-	lastKnownWorkspaceRoot?: string
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C3 (W0 extraction-timing correction): the
+	 * original private builder read `this.lastKnownWorkspaceRoot` AFTER
+	 * awaiting the workspace paths / fallback, so the fallback branch (which
+	 * mutates the field through `getWorkspaceRoot()`) was observed. Passing a
+	 * captured value read at entry changed the evaluation point: a stale
+	 * anchor read before the awaits would win over the freshly resolved
+	 * fallback root. This is a GETTER evaluated at the original point.
+	 */
+	getLastKnownWorkspaceRoot?: () => string | undefined
 	getWorkspacePaths: () => Promise<ReadonlyArray<string> | undefined>
 	getWorkspaceRoot: () => Promise<string>
 }): Promise<WorkspacePathAuthorityEvidence | undefined> {
@@ -657,7 +666,10 @@ export async function buildSdkControllerPathAuthorityEvidence(options: {
 		const fallback = await options.getWorkspaceRoot()
 		workspaceRoots = [fallback]
 	}
-	const cwd = options.lastKnownWorkspaceRoot ?? workspaceRoots[0]!
+	// ACT-CLINEMM-VTK-AA-01-C3-C3 (W0): evaluated at the ORIGINAL point — after
+	// the workspace paths / fallback awaits — so a fallback `getWorkspaceRoot()`
+	// that republishes `lastKnownWorkspaceRoot` is observed exactly as before.
+	const cwd = options.getLastKnownWorkspaceRoot?.() ?? workspaceRoots[0]!
 	const result = buildPathAuthorityEvidence({
 		workspaceRoots,
 		cwd,
@@ -5318,7 +5330,10 @@ export class Controller {
 		return buildSdkControllerPathAuthorityEvidence({
 			toolInput,
 			temporaryExternalCanonicalRoots,
-			lastKnownWorkspaceRoot: this.lastKnownWorkspaceRoot,
+			// ACT-CLINEMM-VTK-AA-01-C3-C3 (W0): GETTER — the field is read at
+			// the original post-await evaluation point so the fallback branch's
+			// `getWorkspaceRoot()` mutation of the field is observed.
+			getLastKnownWorkspaceRoot: () => this.lastKnownWorkspaceRoot,
 			getWorkspacePaths: async () => (await HostProvider.workspace.getWorkspacePaths({})).paths,
 			getWorkspaceRoot: () => this.getWorkspaceRoot(),
 		})

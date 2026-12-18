@@ -203,7 +203,10 @@ function buildSeam(initial?: {
 			buildSdkControllerPathAuthorityEvidence({
 				toolInput,
 				temporaryExternalCanonicalRoots,
-				lastKnownWorkspaceRoot: workspaceRoot,
+				// ACT-CLINEMM-VTK-AA-01-C3-C3 (W0 extraction-timing correction):
+				// the builder now reads the anchor through a GETTER at the
+				// original post-await evaluation point.
+				getLastKnownWorkspaceRoot: () => workspaceRoot,
 				// Infrastructure double: the extension-host workspace API.
 				getWorkspacePaths: async () => workspacePaths,
 				getWorkspaceRoot: async () => workspaceRoot,
