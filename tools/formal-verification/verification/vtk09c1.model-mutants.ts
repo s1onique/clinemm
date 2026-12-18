@@ -70,6 +70,20 @@ const MUTANTS: readonly MutantSpec[] = [
 		designated: "L_F08_RejectionConserves",
 	},
 	{
+		id: "M09_OWNERSHIP_NO_BUMP",
+		defect: "ownership change no longer advances the epoch (P2 premise removed)",
+		from: "  case LEOwnershipChange(o) => Lifecycle(Invalidate(a.store), a.currentEpoch + 1, o)",
+		to: "  case LEOwnershipChange(o) => Lifecycle(Invalidate(a.store), a.currentEpoch, o)",
+		designated: "L_S01_SuccessorPublishesAndProjects",
+	},
+	{
+		id: "M10_INVALIDATE_NOOP",
+		defect: "independent invalidate no longer clears the store (S05 boundary removed)",
+		from: "  case LEInvalidate => Lifecycle(Invalidate(a.store), a.currentEpoch, a.owner)",
+		to: "  case LEInvalidate => Lifecycle(a.store, a.currentEpoch, a.owner)",
+		designated: "L_S05_InvalidateClearsProjection",
+	},
+	{
 		id: "M08_ACCEPTALL",
 		defect: "Accept always returns true (non-vacuity / fence removed)",
 		from: "  if r.epoch < cur.epoch then\n    false\n  else if SameIdentity(cur, r) then\n    !(r.epoch == cur.epoch && r.stateVersion <= cur.stateVersion)\n  else\n    true\n}",

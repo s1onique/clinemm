@@ -18,7 +18,9 @@ const GATE = "tools/formal-verification/verification/vtk09c1.production-mutants.
 const sha256 = (v: string | Buffer): string => createHash("sha256").update(v).digest("hex")
 const PTS = "apps/vscode/src/sdk/published-task-state.ts"
 const CSA = "apps/vscode/src/sdk/control-seam/control-seam-authority.ts"
+const CTRL = "apps/vscode/src/sdk/SdkController.ts"
 const SUITE = VTK09_WITNESS_SUITES[0]!.suite
+const ALL_SUITES = VTK09_WITNESS_SUITES.map((s) => s.suite)
 
 interface Spec {
 	readonly id: string
@@ -28,6 +30,8 @@ interface Spec {
 	readonly to: string
 	/** The witness CASE id that must fail for a KILL. */
 	readonly designatedCase: string
+	/** Optional witness suite override (defaults to the first registered suite). */
+	readonly suite?: string
 }
 const MUTANTS: readonly Spec[] = [
 	{
@@ -94,15 +98,24 @@ const MUTANTS: readonly Spec[] = [
 		to: "\t\tprojection: Object.freeze({ ...record.projection, seq: record.projection.seq + 1 }),",
 		designatedCase: "VTK09C1-F08",
 	},
+	{
+		id: "P09_OWNERSHIP_EPOCH_ADVANCE_REMOVED",
+		file: "apps/vscode/src/sdk/SdkController.ts",
+		defect: "real ownership transition no longer advances the epoch (bumpEpoch removed from resetMessageTranslatorAndFence)",
+		from: "\t\tthis.messageTranslatorState.getMinter().bumpEpoch()\n\t\t// ACT-CLINEMM-MCP-TASK-STATE-PROJECTION01: an epoch transition",
+		to: "\t\t// ACT-CLINEMM-MCP-TASK-STATE-PROJECTION01: an epoch transition",
+		designatedCase: "VTK09C2-P02",
+		suite: "apps/vscode/src/sdk/__tests__/vtk09c2.superseded-identity.witness.test.ts",
+	},
 ]
 
 interface AssertionRes { title?: string; status?: string }
 interface FileRes { name?: string; assertionResults?: AssertionRes[] }
 interface Report { numTotalTests?: number; numFailedTests?: number; testResults?: FileRes[] }
-function runSuite(tag: string): { exit: number; failedCases: Set<string>; allFailed: number; total: number } {
+function runSuite(tag: string, suites: readonly string[] = [SUITE]): { exit: number; failedCases: Set<string>; allFailed: number; total: number } {
 	const jsonPath = join(outDir, ".vtk09-mut-" + tag + ".json")
-	const suiteArg = SUITE.replace(/^apps\/vscode\//, "")
-	const r = spawnSync(process.execPath, ["x", "vitest", "run", "--config", "vitest.config.ts", "--reporter=json", `--outputFile=${jsonPath}`, suiteArg], {
+	const suiteArgs = suites.map((s) => s.replace(/^apps\/vscode\//, ""))
+	const r = spawnSync(process.execPath, ["x", "vitest", "run", "--config", "vitest.config.ts", "--reporter=json", `--outputFile=${jsonPath}`, ...suiteArgs], {
 		cwd: APPS,
 		encoding: "utf8",
 		env: { ...process.env, NO_COLOR: "1" },
@@ -130,8 +143,8 @@ if (sha256(modelText) !== VTK09_MODEL_SHA) failures.push("MODEL_IDENTITY drift")
 
 // originals + baseline
 const originals = new Map<string, string>()
-for (const f of [PTS, CSA]) originals.set(f, readFileSync(join(REPO, f), "utf8"))
-const base = runSuite("baseline")
+for (const f of [PTS, CSA, CTRL]) originals.set(f, readFileSync(join(REPO, f), "utf8"))
+const base = runSuite("baseline", ALL_SUITES)
 detail.push(`BASELINE_EXIT=${base.exit}`, `BASELINE_FAILED=${base.allFailed}`, `BASELINE_TOTAL=${base.total}`)
 const baselineOk = base.exit === 0 && base.allFailed === 0
 if (!baselineOk) failures.push(`BASELINE_FAILED exit=${base.exit} failed=${base.allFailed}`)
@@ -149,7 +162,7 @@ try {
 		writeFileSync(join(REPO, spec.file), mutated, "utf8")
 		const readback = readFileSync(join(REPO, spec.file), "utf8")
 		if (readback !== mutated) { failures.push(`${spec.id}: read-back mismatch`); verdicts.push({ id: spec.id, verdict: "INJECTION_UNVERIFIED" }) }
-		const res = runSuite(spec.id)
+		const res = runSuite(spec.id, spec.suite === undefined ? [SUITE] : [spec.suite])
 		const killed = res.exit !== 0 && res.failedCases.has(spec.designatedCase)
 		verdicts.push({ id: spec.id, verdict: killed ? "KILLED" : "SURVIVED" })
 		detail.push(
@@ -171,10 +184,10 @@ try {
 	if (missing.length > 0) failures.push(`ROSTER not executed: ${missing.join(",")}`)
 } finally {
 	// guarantee restoration
-	for (const f of [PTS, CSA]) writeFileSync(join(REPO, f), originals.get(f)!, "utf8")
+	for (const f of [PTS, CSA, CTRL]) writeFileSync(join(REPO, f), originals.get(f)!, "utf8")
 }
 // final restored positive
-const restoredRun = runSuite("restored")
+const restoredRun = runSuite("restored", ALL_SUITES)
 detail.push(`RESTORED_EXIT=${restoredRun.exit}`, `RESTORED_FAILED=${restoredRun.allFailed}`)
 const restoredOk = restoredRun.exit === 0 && restoredRun.allFailed === 0
 if (!restoredOk) failures.push(`RESTORED_POSITIVE_FAILED exit=${restoredRun.exit} failed=${restoredRun.allFailed}`)

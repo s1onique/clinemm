@@ -332,6 +332,399 @@ lemma L_F11_TraceCurrentEpochMonotone(a: Authority, es: seq<Event>)
   }
 }
 
+// ---------- W3 (C2): lifecycle authority conservation ----------
+//
+// DECLARED LIFECYCLE ALPHABET (production-backed, C2 W1 source inventory):
+//   LECapture(r)          PublishedTaskStateStore.capture(record)
+//   LEOwnershipChange(o)  resetMessageTranslatorAndFence: bumpEpoch() + invalidate()
+//                         + the new publication owner (sessionId, taskId)
+//   LEEpochAdvance        raiseCancelFence: bumpEpoch() WITHOUT invalidate()
+//   LEInvalidate          clearTask / dispose: invalidate() WITHOUT bumpEpoch()
+//
+// The ACTUAL authoritative owner is the live publication identity sampled at
+// snapshot construction (SdkController.getStateToPostToWebview):
+//   owner = (sessions.getActiveSession().sessionId, this.task.taskId)
+// It is NOT "whichever candidate is in the store".
+//
+// SOURCE-BACKED EXTERNAL PREMISES (C2 W1 evidence):
+//   P1  a publication attempt carries an epoch not greater than the live epoch
+//       (the snapshot samples minter.epoch synchronously at build time).
+//   P2  every production path that CHANGES the publication identity executes
+//       bumpEpoch() + invalidate() (resetMessageTranslatorAndFence). Paths that do
+//       not bump preserve the identity (config.sessionId = oldSessionId, honored by
+//       local-runtime-host.startSession's requestedSessionId).
+//   P3  the read fence compares the stored record against the LIVE owner identity
+//       and LIVE epoch (projectControlSeamTaskState) — LiveProjected.
+
+datatype Owner = Owner(sessionId: string, taskId: string)
+datatype Lifecycle = Lifecycle(store: Store, currentEpoch: nat, owner: Owner)
+datatype LifeEvent =
+  | LECapture(r: Record)
+  | LEOwnershipChange(o: Owner)
+  | LEEpochAdvance
+  | LEInvalidate
+
+function LifeStep(a: Lifecycle, e: LifeEvent): Lifecycle {
+  match e
+  case LECapture(r) => Lifecycle(CaptureState(a.store, r), a.currentEpoch, a.owner)
+  case LEOwnershipChange(o) => Lifecycle(Invalidate(a.store), a.currentEpoch + 1, o)
+  case LEEpochAdvance => Lifecycle(a.store, a.currentEpoch + 1, a.owner)
+  case LEInvalidate => Lifecycle(Invalidate(a.store), a.currentEpoch, a.owner)
+}
+
+function LifeRun(a: Lifecycle, es: seq<LifeEvent>): Lifecycle
+  decreases |es|
+{
+  if |es| == 0 then a else LifeRun(LifeStep(a, es[0]), es[1..])
+}
+
+predicate WFEventL(a: Lifecycle, e: LifeEvent) {
+  match e
+  case LECapture(r) => r.epoch <= a.currentEpoch
+  case LEOwnershipChange(o) => true
+  case LEEpochAdvance => true
+  case LEInvalidate => true
+}
+
+function WFEventsL(a: Lifecycle, es: seq<LifeEvent>): bool
+  decreases |es|
+{
+  if |es| == 0 then true
+  else WFEventL(a, es[0]) && WFEventsL(LifeStep(a, es[0]), es[1..])
+}
+
+// The live read projection: the stored record is projected ONLY when it matches the
+// LIVE owner identity and the LIVE epoch (production `projectControlSeamTaskState`).
+function LiveProjected(a: Lifecycle): OptRecord {
+  ProjectedRecord(a.store, a.owner.sessionId, a.owner.taskId, a.currentEpoch)
+}
+
+function AfterCapture(a: Lifecycle, r: Record): Lifecycle {
+  Lifecycle(CaptureState(a.store, r), a.currentEpoch, a.owner)
+}
+
+predicate EstablishedCurrent(a: Lifecycle) {
+  match a.store.record
+  case NoRecord => false
+  case Rec(rec) => rec.epoch == a.currentEpoch
+}
+
+predicate InvL(a: Lifecycle) {
+  match a.store.record
+  case NoRecord => true
+  case Rec(rec) => rec.epoch <= a.currentEpoch
+}
+
+// ---------- S01: a legitimate successor activates, publishes and projects ----------
+
+lemma L_S01_SuccessorAdmitted(a: Lifecycle, o: Owner, r: Record)
+  requires r.sessionId == o.sessionId && r.taskId == o.taskId && r.epoch == a.currentEpoch + 1
+  ensures CaptureAccepted(LifeStep(a, LEOwnershipChange(o)).store, r)
+{
+  var b := LifeStep(a, LEOwnershipChange(o));
+  assert b.store == Store(NoRecord);
+  assert CaptureAccepted(b.store, r);
+}
+
+lemma L_S01_SuccessorPublishesAndProjects(a: Lifecycle, o: Owner, r: Record)
+  requires r.sessionId == o.sessionId && r.taskId == o.taskId && r.epoch == a.currentEpoch + 1
+  ensures LiveProjected(AfterCapture(LifeStep(a, LEOwnershipChange(o)), r)) == Rec(r)
+{
+  var b := LifeStep(a, LEOwnershipChange(o));
+  assert b.store == Store(NoRecord);
+  assert b.owner == o;
+  assert b.currentEpoch == a.currentEpoch + 1;
+  assert CaptureState(b.store, r) == Store(Rec(r));
+  assert ReadFence(r, o.sessionId, o.taskId, b.currentEpoch);
+}
+
+// ---------- S02: delayed superseded-epoch publication cannot displace the owner ----------
+
+lemma L_S02_LowerEpochCannotDisplaceEstablished(a: Lifecycle, r: Record)
+  requires EstablishedCurrent(a)
+  requires r.epoch < a.currentEpoch
+  ensures !CaptureAccepted(a.store, r)
+  ensures AfterCapture(a, r).store == a.store
+  ensures LiveProjected(AfterCapture(a, r)) == LiveProjected(a)
+{
+  match a.store.record {
+    case Rec(cur) =>
+      assert r.epoch < cur.epoch;
+      L_F02_StaleContextExcluded(cur, r);
+      assert CaptureState(a.store, r) == Store(Rec(cur));
+    case NoRecord =>
+  }
+}
+
+// A lower-epoch publication NEVER changes the live projection — in either direction.
+lemma L_S02_LowerEpochNeverChangesLiveProjection(a: Lifecycle, r: Record)
+  requires r.epoch < a.currentEpoch
+  ensures LiveProjected(AfterCapture(a, r)) == LiveProjected(a)
+{
+  match a.store.record {
+    case NoRecord =>
+      assert CaptureState(a.store, r) == Store(Rec(r));
+      assert !ReadFence(r, a.owner.sessionId, a.owner.taskId, a.currentEpoch);
+    case Rec(cur) =>
+      if Accept(cur, r) {
+        assert !(r.epoch < cur.epoch);
+        assert !ReadFence(cur, a.owner.sessionId, a.owner.taskId, a.currentEpoch);
+        assert CaptureState(a.store, r) == Store(Rec(r));
+        assert !ReadFence(r, a.owner.sessionId, a.owner.taskId, a.currentEpoch);
+      } else {
+        assert CaptureState(a.store, r) == Store(Rec(cur));
+      }
+  }
+}
+
+// ---------- S03: obsolete provenance can never become falsely current ----------
+
+// Any record that projects at the live read path carries EXACTLY the live owner
+// identity and the live epoch — the fence compares against the LIVE authority.
+lemma L_S03_LiveProjectionIsCurrent(a: Lifecycle)
+  ensures match LiveProjected(a) {
+    case NoRecord => true
+    case Rec(rec) => rec.epoch == a.currentEpoch && rec.sessionId == a.owner.sessionId && rec.taskId == a.owner.taskId
+  }
+{
+  match a.store.record {
+    case NoRecord =>
+    case Rec(rec) =>
+      if ReadFence(rec, a.owner.sessionId, a.owner.taskId, a.currentEpoch) {
+      } else {
+      }
+  }
+}
+
+// A candidate of a FOREIGN identity (a superseded occurrence, or the transient
+// hybrid) can never itself become the projected record; it can at most displace
+// the stored record (projection becomes absent), never fabricate a projection.
+lemma L_S03_ForeignIdentityNeverProjects(a: Lifecycle, r: Record)
+  requires r.sessionId != a.owner.sessionId || r.taskId != a.owner.taskId
+  ensures LiveProjected(AfterCapture(a, r)) == NoRecord || LiveProjected(AfterCapture(a, r)) == LiveProjected(a)
+{
+  match a.store.record {
+    case NoRecord =>
+      assert CaptureState(a.store, r) == Store(Rec(r));
+      assert !ReadFence(r, a.owner.sessionId, a.owner.taskId, a.currentEpoch);
+    case Rec(cur) =>
+      if Accept(cur, r) {
+        assert CaptureState(a.store, r) == Store(Rec(r));
+        assert !ReadFence(r, a.owner.sessionId, a.owner.taskId, a.currentEpoch);
+      } else {
+        assert CaptureState(a.store, r) == Store(Rec(cur));
+      }
+  }
+}
+
+// ---------- S04: ownership change and legitimate reactivation semantics ----------
+
+// Re-activating a PREVIOUS identity advances the epoch, so its succRec publication is
+// admitted and projects, while its OLD occurrence stays excluded — both before and
+// after the successor establishes its record.
+lemma L_S04_PriorOccurrenceExcludedAfterReactivation(a: Lifecycle, o: Owner, prior: Record, succRec: Record)
+  requires prior.epoch <= a.currentEpoch
+  requires succRec.sessionId == o.sessionId && succRec.taskId == o.taskId && succRec.epoch == a.currentEpoch + 1
+  ensures LiveProjected(AfterCapture(LifeStep(a, LEOwnershipChange(o)), prior)) == NoRecord
+  ensures LiveProjected(AfterCapture(AfterCapture(LifeStep(a, LEOwnershipChange(o)), prior), succRec)) == Rec(succRec)
+  ensures LiveProjected(AfterCapture(AfterCapture(LifeStep(a, LEOwnershipChange(o)), succRec), prior)) == Rec(succRec)
+{
+  var b := LifeStep(a, LEOwnershipChange(o));
+  assert b.store == Store(NoRecord);
+  assert b.currentEpoch == a.currentEpoch + 1;
+  assert !ReadFence(prior, o.sessionId, o.taskId, b.currentEpoch);
+  assert CaptureState(b.store, prior) == Store(Rec(prior));
+  assert CaptureAccepted(Store(Rec(prior)), succRec);
+  assert CaptureState(Store(Rec(prior)), succRec) == Store(Rec(succRec));
+  assert CaptureAccepted(Store(Rec(succRec)), prior) == false;
+  assert CaptureState(Store(Rec(succRec)), prior) == Store(Rec(succRec));
+}
+
+// ---------- S05: independent invalidate / epoch-advance boundaries ----------
+
+lemma L_S05_InvalidateClearsProjection(a: Lifecycle)
+  ensures LiveProjected(LifeStep(a, LEInvalidate)) == NoRecord
+{
+  assert LifeStep(a, LEInvalidate).store == Store(NoRecord);
+}
+
+lemma L_S05_SuccessorBaselineAttainable(a: Lifecycle, succRec: Record)
+  requires succRec.sessionId == a.owner.sessionId && succRec.taskId == a.owner.taskId && succRec.epoch == a.currentEpoch
+  ensures LiveProjected(AfterCapture(LifeStep(a, LEInvalidate), succRec)) == Rec(succRec)
+{
+  assert LifeStep(a, LEInvalidate).store == Store(NoRecord);
+  assert CaptureState(Store(NoRecord), succRec) == Store(Rec(succRec));
+  assert ReadFence(succRec, a.owner.sessionId, a.owner.taskId, a.currentEpoch);
+}
+
+lemma L_S05_ForeignCandidateAfterInvalidateNeverProjects(a: Lifecycle, r: Record)
+  requires r.sessionId != a.owner.sessionId || r.taskId != a.owner.taskId
+  ensures LiveProjected(AfterCapture(LifeStep(a, LEInvalidate), r)) == NoRecord
+{
+  assert LifeStep(a, LEInvalidate).store == Store(NoRecord);
+  assert CaptureState(Store(NoRecord), r) == Store(Rec(r));
+  assert !ReadFence(r, a.owner.sessionId, a.owner.taskId, a.currentEpoch);
+}
+
+lemma L_S05_SuccessorReplacesForeignAfterInvalidate(a: Lifecycle, r: Record, succRec: Record)
+  requires r.sessionId != a.owner.sessionId || r.taskId != a.owner.taskId
+  requires r.epoch <= a.currentEpoch
+  requires succRec.sessionId == a.owner.sessionId && succRec.taskId == a.owner.taskId && succRec.epoch == a.currentEpoch
+  ensures LiveProjected(AfterCapture(AfterCapture(LifeStep(a, LEInvalidate), r), succRec)) == Rec(succRec)
+{
+  assert LifeStep(a, LEInvalidate).store == Store(NoRecord);
+  assert CaptureState(Store(NoRecord), r) == Store(Rec(r));
+  assert Accept(r, succRec);
+  assert CaptureState(Store(Rec(r)), succRec) == Store(Rec(succRec));
+  assert ReadFence(succRec, a.owner.sessionId, a.owner.taskId, a.currentEpoch);
+}
+
+lemma L_S05_EpochAdvanceInvalidatesProjection(a: Lifecycle)
+  requires InvL(a)
+  ensures LiveProjected(LifeStep(a, LEEpochAdvance)) == NoRecord
+{
+  match a.store.record {
+    case NoRecord =>
+    case Rec(rec) =>
+      assert rec.epoch <= a.currentEpoch;
+      assert rec.epoch < a.currentEpoch + 1;
+      assert !ReadFence(rec, a.owner.sessionId, a.owner.taskId, a.currentEpoch + 1);
+  }
+}
+
+// ---------- S06: parent lower-epoch exclusion and same-context ordering ----------
+
+lemma L_S06_ParentLowerEpochRetained(a: Lifecycle, r: Record)
+  requires EstablishedCurrent(a)
+  requires r.epoch < a.currentEpoch
+  ensures !CaptureAccepted(a.store, r)
+  ensures AfterCapture(a, r).store == a.store
+{
+  L_S02_LowerEpochCannotDisplaceEstablished(a, r);
+}
+
+lemma L_S06_SameIdentityOrderingRetained(cur: Record, r: Record)
+  requires SameIdentity(cur, r)
+  requires r.epoch == cur.epoch
+  requires r.stateVersion <= cur.stateVersion
+  ensures !Accept(cur, r)
+  ensures CaptureState(Store(Rec(cur)), r) == Store(Rec(cur))
+{
+  L_F05_OrderingWithinEpoch(cur, r);
+}
+
+// ---------- S07: trace composition over the admitted lifecycle alphabet ----------
+
+lemma L_S07_StepPreservesInvL(a: Lifecycle, e: LifeEvent)
+  requires InvL(a)
+  requires WFEventL(a, e)
+  ensures InvL(LifeStep(a, e))
+{
+  match e {
+    case LECapture(r) =>
+      match a.store.record {
+        case NoRecord =>
+        case Rec(cur) =>
+          if Accept(cur, r) {
+            assert r.epoch <= a.currentEpoch;
+          } else {
+          }
+      }
+    case LEOwnershipChange(o) =>
+      assert LifeStep(a, LEOwnershipChange(o)).store == Store(NoRecord);
+    case LEEpochAdvance =>
+      match a.store.record {
+        case NoRecord =>
+        case Rec(rec) =>
+          assert rec.epoch <= a.currentEpoch;
+      }
+    case LEInvalidate =>
+      assert LifeStep(a, LEInvalidate).store == Store(NoRecord);
+  }
+}
+
+lemma L_S07_TraceInvL(a: Lifecycle, es: seq<LifeEvent>)
+  requires InvL(a)
+  requires WFEventsL(a, es)
+  ensures InvL(LifeRun(a, es))
+  decreases |es|
+{
+  if |es| > 0 {
+    L_S07_StepPreservesInvL(a, es[0]);
+    L_S07_TraceInvL(LifeStep(a, es[0]), es[1..]);
+  }
+}
+
+lemma L_S07_StepEpochMonotone(a: Lifecycle, e: LifeEvent)
+  ensures LifeStep(a, e).currentEpoch >= a.currentEpoch
+{
+  match e {
+    case LECapture(r) =>
+    case LEOwnershipChange(o) =>
+    case LEEpochAdvance =>
+    case LEInvalidate =>
+  }
+}
+
+lemma L_S07_TraceEpochMonotone(a: Lifecycle, es: seq<LifeEvent>)
+  ensures LifeRun(a, es).currentEpoch >= a.currentEpoch
+  decreases |es|
+{
+  if |es| > 0 {
+    L_S07_StepEpochMonotone(a, es[0]);
+    L_S07_TraceEpochMonotone(LifeStep(a, es[0]), es[1..]);
+  }
+}
+
+// S07 (the exact S02/S03 safety invariant over ARBITRARY finite traces): in every
+// reachable state the live projection is either absent or exactly the live owner's
+// record at the live epoch; an obsolete-epoch publication can never change it.
+lemma L_S07_TraceProjectionSound(a: Lifecycle, es: seq<LifeEvent>)
+  ensures match LiveProjected(LifeRun(a, es)) {
+    case NoRecord => true
+    case Rec(rec) => rec.epoch == LifeRun(a, es).currentEpoch && rec.sessionId == LifeRun(a, es).owner.sessionId && rec.taskId == LifeRun(a, es).owner.taskId
+  }
+{
+  L_S03_LiveProjectionIsCurrent(LifeRun(a, es));
+}
+
+// ---------- C2 discriminator / necessity ablation ----------
+
+// The C1 comparison relation deliberately admits a DIFFERENT identity at an EQUAL
+// epoch (I6, the owner-change rule). That same-epoch admission is what the C2
+// modelled counterexample exercises; it is admissible ONLY because production
+// advances the epoch at every REAL ownership change (premise P2), so the pair
+// (same epoch, different identity) is unreachable for an ownership transition.
+lemma L_C2_SameEpochCrossIdentityAdmitted(cur: Record, r: Record)
+  requires !SameIdentity(cur, r)
+  requires r.epoch == cur.epoch
+  ensures Accept(cur, r)
+  ensures Apply(cur, r) == r
+{
+}
+
+// NECESSITY: the parent VTK-09 epoch fence is load-bearing for supersession
+// conservation. With the PRE-REPAIR (nested) relation, a superseded-epoch
+// candidate carrying a different identity IS accepted and DOES displace the
+// established successor record; the repaired relation rejects and conserves it.
+lemma L_C2_DefectiveEpochFenceDisplacesSuccessor(a: Lifecycle, r: Record)
+  requires match a.store.record {
+    case Rec(cur) => cur.epoch == a.currentEpoch && (r.sessionId != cur.sessionId || r.taskId != cur.taskId)
+    case NoRecord => false
+  }
+  requires r.epoch < a.currentEpoch
+  ensures match a.store.record {
+    case Rec(cur) => AcceptDefective(cur, r) && !Accept(cur, r) && ApplyDefective(cur, r) == r && Apply(cur, r) == cur
+    case NoRecord => true
+  }
+{
+  match a.store.record {
+    case NoRecord =>
+    case Rec(cur) =>
+      L_Repair_PostStateDiffersOnCrossIdentityStale(cur, r);
+  }
+}
+
 // ---------- Executable finite-domain harness (proves nothing) ----------
 
 function Ident(i: int): string {
@@ -383,6 +776,58 @@ method PrintTraceRow(es: seq<Event>) {
   PrintProj(fin.store, "sA", "tA", fin.currentEpoch);
   print "|projB=";
   PrintProj(fin.store, "sB", "tB", fin.currentEpoch);
+  print "\n";
+}
+
+// ---------- W4 (C2): focused lifecycle subcampaign harness ----------
+//
+// Declared lifecycle event alphabet for the focused subcampaign (initial state:
+// empty store, live epoch 5, live owner A=(sA,tA)):
+//   0  LECapture(A@5, v100)         live-owner publication at the live epoch
+//   1  LECapture(B@5, v101)         same-epoch FOREIGN identity (owner-change shape)
+//   2  LECapture(B@5, v103)         same-epoch same-identity advance (control)
+//   3  LEOwnershipChange(B)         bumpEpoch()+invalidate(), owner -> B
+//   4  LEOwnershipChange(A)         bumpEpoch()+invalidate(), owner -> A (reactivation)
+//   5  LEEpochAdvance               bumpEpoch() without invalidate (cancel fence)
+//   6  LEInvalidate                 invalidate() without bump (clear/dispose)
+// Trace length 0..3 over 7 events: 1 + 7 + 49 + 343 = 400 distinct traces.
+
+function LifeEventOfDigit(d: nat): LifeEvent {
+  if d == 0 then LECapture(Record("sA", "tA", 5, 100, 1))
+  else if d == 1 then LECapture(Record("sB", "tB", 5, 101, 2))
+  else if d == 2 then LECapture(Record("sB", "tB", 5, 103, 4))
+  else if d == 3 then LEOwnershipChange(Owner("sB", "tB"))
+  else if d == 4 then LEOwnershipChange(Owner("sA", "tA"))
+  else if d == 5 then LEEpochAdvance
+  else LEInvalidate
+}
+
+function DigitStr(d: nat): string {
+  if d == 0 then "0" else if d == 1 then "1" else if d == 2 then "2" else if d == 3 then "3" else if d == 4 then "4" else if d == 5 then "5" else "6"
+}
+
+function DigitCode(ds: seq<nat>): string
+  decreases |ds|
+{
+  if |ds| == 0 then "" else DigitStr(ds[0]) + DigitCode(ds[1..])
+}
+
+function EventsOf(ds: seq<nat>): seq<LifeEvent>
+  decreases |ds|
+{
+  if |ds| == 0 then [] else [LifeEventOfDigit(ds[0])] + EventsOf(ds[1..])
+}
+
+method PrintLifeRow(ds: seq<nat>) {
+  var init := Lifecycle(Store(NoRecord), 5, Owner("sA", "tA"));
+  var fin := LifeRun(init, EventsOf(ds));
+  print "LIFE:", DigitCode(ds), "|epoch=", fin.currentEpoch, "|owner=", fin.owner.sessionId, ":", fin.owner.taskId, "|stored=";
+  match fin.store.record {
+    case NoRecord => print "none";
+    case Rec(rec) => print rec.sessionId, ":", rec.taskId, ":", rec.epoch, ":", rec.stateVersion, ":", rec.projectionSeq;
+  }
+  print "|live=";
+  PrintProj(fin.store, fin.owner.sessionId, fin.owner.taskId, fin.currentEpoch);
   print "\n";
 }
 
@@ -496,6 +941,18 @@ method Main() {
     for d2 := 0 to 3 {
       var e2 := EventOfDigit(d2);
       PrintTraceRow([e1, e2]);
+    }
+  }
+
+  print "#LIFECYCLE\n";
+  PrintLifeRow([]);
+  for d1 := 0 to 7 {
+    PrintLifeRow([d1]);
+    for d2 := 0 to 7 {
+      PrintLifeRow([d1, d2]);
+      for d3 := 0 to 7 {
+        PrintLifeRow([d1, d2, d3]);
+      }
     }
   }
 }

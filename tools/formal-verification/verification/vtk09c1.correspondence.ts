@@ -68,6 +68,20 @@ function expectedReadFence(): string[] {
 	})
 	return out
 }
+function expectedLifecycle(): string[] {
+	const digits = ["", "0", "1", "2", "3", "4", "5", "6"]
+	const out: string[] = []
+	for (const c0 of digits) {
+		if (c0 === "") { out.push("LIFE:"); continue }
+		out.push(`LIFE:${c0}`)
+		for (const c1 of digits.slice(1)) {
+			out.push(`LIFE:${c0}${c1}`)
+			for (const c2 of digits.slice(1)) out.push(`LIFE:${c0}${c1}${c2}`)
+		}
+	}
+	return out
+}
+
 function expectedTrace(): string[] {
 	const TD = ["A", "B", "U"]
 	const out: string[] = ["TRACE:"]
@@ -176,7 +190,8 @@ for (const suite of target.witnessSuites) {
 	let passed = 0
 	for (const id of suite.requiredCaseIds) {
 		const matches = (fr?.assertionResults ?? []).filter((a) => ((a.title ?? "").split(" — ")[0] ?? "").trim() === id)
-		const key = `VTK09C1_CASE_${id.replace(/[^A-Za-z0-9]/g, "_").toUpperCase()}`
+		const casePrefix = id.startsWith("VTK09C2-") ? "VTK09C2_CASE_" : "VTK09C1_CASE_"
+		const key = `${casePrefix}${id.replace(/[^A-Za-z0-9]/g, "_").toUpperCase()}`
 		if (matches.length !== 1 || matches[0]!.status !== "passed") {
 			failures.push(`CASE: ${id} matched=${matches.length} status=${String(matches[0]?.status)}`)
 			reqFailed += 1
@@ -225,6 +240,7 @@ const specs: Array<{ label: string; expected: string[]; keyFn: (r: string) => st
 	{ label: "#INVALIDATE_SEED", expected: expectedInvalidateSeed(), keyFn: keyTwo },
 	{ label: "#READ_FENCE", expected: expectedReadFence(), keyFn: keyTwo },
 	{ label: "#TRACE", expected: expectedTrace(), keyFn: keyFirst },
+	{ label: "#LIFECYCLE", expected: expectedLifecycle(), keyFn: keyFirst },
 ]
 const counts: Record<string, PopulationResult> = {}
 for (const s of specs) {
@@ -244,6 +260,9 @@ lines.push(`VTK09C1_EMPTY_INIT_ROWS=${counts["#EMPTY_INIT"]?.rows ?? 0}`)
 lines.push(`VTK09C1_INVALIDATE_SEED_ROWS=${counts["#INVALIDATE_SEED"]?.rows ?? 0}`)
 lines.push(`VTK09C1_READ_FENCE_ROWS=${counts["#READ_FENCE"]?.rows ?? 0}`)
 lines.push(`VTK09C1_TRACE_ROWS=${counts["#TRACE"]?.rows ?? 0}`)
+lines.push(`VTK09C2_LIFECYCLE_ROWS=${counts["#LIFECYCLE"]?.rows ?? 0}`)
+lines.push(`VTK09C2_LIFECYCLE_UNIQUE=${counts["#LIFECYCLE"]?.unique ?? 0}`)
+lines.push(`VTK09C2_LIFECYCLE_MATCHED=${counts["#LIFECYCLE"]?.matched ?? 0}`)
 lines.push(`VTK09C1_POST_STATE_MATCHED=${modelOut === prodOut && modelOut.length > 0 ? "YES" : "NO"}`)
 if (modelOut !== prodOut) failures.push("STREAM_DIFF: model and production streams are not byte-identical")
 
@@ -261,6 +280,18 @@ try {
 }
 lines.push(`VTK09C1_NEGATIVE_CONTROL=${negRejected ? "REJECTED" : "ACCEPTED_BAD"}`)
 if (!negRejected) failures.push("NEGATIVE_CONTROL_NOT_REJECTED: duplicated-index deficient stream was accepted")
+
+// ---- 5. NEGATIVE CONTROL (C2): a TRUNCATED lifecycle stream must FAIL ----
+const fullLife = expectedLifecycle()
+const truncatedLife = fullLife.slice(0, fullLife.length - 1)
+let lifeNegRejected = false
+try {
+	validatePopulation("lifecycle-negative-control", fullLife, truncatedLife, [...truncatedLife], keyFirst)
+} catch {
+	lifeNegRejected = true
+}
+lines.push(`VTK09C2_LIFECYCLE_NEGATIVE_CONTROL=${lifeNegRejected ? "REJECTED" : "ACCEPTED_BAD"}`)
+if (!lifeNegRejected) failures.push("LIFECYCLE_NEGATIVE_CONTROL_NOT_REJECTED: truncated lifecycle stream was accepted")
 
 lines.push(...caseLines)
 const subject = (a: string[]): string => {

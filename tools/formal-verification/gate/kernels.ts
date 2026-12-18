@@ -2303,8 +2303,8 @@ export const VTK_08_COMPLETION_ADMISSION_TARGET: Vtk08TargetSpec = {
 // ---------------------------------------------------------------------------
 
 export const VTK09_MODEL = "tools/formal-verification/verification/vtk09.publication-fence.dfy"
-export const VTK09_MODEL_SHA = "f020b3a14f3ab97f2db273b3e3921c5037b6fbdff3aee37e7dd49e467f50b0dd"
-export const VTK09_VERIFIED = 31
+export const VTK09_MODEL_SHA = "6f1ff73de6eb1790a3e3ed2ad2295f9f206852214b4055fa5ca9ec623d61145d"
+export const VTK09_VERIFIED = 59
 export const VTK09_DAFNY_VERSION = "4.11.0"
 export const VTK09C1_CORRESPONDENCE_GATE = "tools/formal-verification/verification/vtk09c1.correspondence.ts"
 export const VTK09C1_MODEL_MUTANTS_GATE = "tools/formal-verification/verification/vtk09c1.model-mutants.ts"
@@ -2328,6 +2328,18 @@ export const VTK09_WITNESS_SUITES: readonly Vtk08WitnessSuiteSpec[] = [
 			"VTK09C1-F11",
 		],
 	},
+	{
+		suite: "apps/vscode/src/sdk/__tests__/vtk09c2.superseded-identity.witness.test.ts",
+		requiredCaseIds: [
+			"VTK09C2-P01",
+			"VTK09C2-P02",
+			"VTK09C2-P03",
+			"VTK09C2-P04",
+			"VTK09C2-P05",
+			"VTK09C2-P06",
+			"VTK09C2-P07",
+		],
+	},
 ]
 
 /** Model-layer mutation roster (surgical edits to the frozen model). */
@@ -2339,6 +2351,8 @@ export const VTK09_MODEL_MUTANT_IDS: readonly string[] = [
 	"M06_INVALIDATE",
 	"M07_CONSERVE",
 	"M08_ACCEPTALL",
+	"M09_OWNERSHIP_NO_BUMP",
+	"M10_INVALIDATE_NOOP",
 ]
 
 /** Production-mutation roster (real source injection into published-task-state.ts). */
@@ -2351,6 +2365,7 @@ export const VTK09_PRODUCTION_MUTANT_IDS: readonly string[] = [
 	"P06_READFENCE_EPOCH",
 	"P07_REJECT_ALL",
 	"P08_PROVENANCE_CORRUPT",
+	"P09_OWNERSHIP_EPOCH_ADVANCE_REMOVED",
 ]
 
 export const VTK_09_PUBLICATION_FENCING_TARGET: Vtk08TargetSpec = {
@@ -2379,6 +2394,10 @@ export const VTK_09_PUBLICATION_FENCING_TARGET: Vtk08TargetSpec = {
 				"VTK09C1_READ_FENCE_ROWS=2187",
 				"VTK09C1_TRACE_ROWS=13",
 				"VTK09C1_NEGATIVE_CONTROL=REJECTED",
+				"VTK09C2_LIFECYCLE_ROWS=400",
+				"VTK09C2_LIFECYCLE_UNIQUE=400",
+				"VTK09C2_LIFECYCLE_MATCHED=400",
+				"VTK09C2_LIFECYCLE_NEGATIVE_CONTROL=REJECTED",
 				"VTK09C1_POST_STATE_MATCHED=YES",
 				"VTK09C1_WITNESS_REQUIRED_FAILED=0",
 			],
@@ -2424,6 +2443,7 @@ export const VTK_09_PUBLICATION_FENCING_TARGET: Vtk08TargetSpec = {
 		"apps/vscode/src/sdk/published-task-state.ts",
 		"apps/vscode/src/sdk/control-seam/control-seam-authority.ts",
 		"apps/vscode/src/sdk/__tests__/vtk09c1.lifecycle.witness.test.ts",
+		"apps/vscode/src/sdk/__tests__/vtk09c2.superseded-identity.witness.test.ts",
 		"tools/formal-verification/gate/vtk-qualify.ts",
 		"tools/formal-verification/gate/kernels.ts",
 	],

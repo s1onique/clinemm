@@ -5464,7 +5464,7 @@ export function validateVtk09GateReceipt(gate: Vtk08ExternalGateSpec, target: Vt
 	const allowed = VTK09_RECEIPT_KEYS[gate.gateId]
 	if (allowed === undefined) throw new GateFailure("VTK09_EXTERNAL_GATE_RECEIPT", `gate '${gate.gateId}' has no receipt key registry`)
 	for (const key of map.keys()) {
-		if (!allowed.has(key) && !/^VTK09C1_CASE_[A-Z0-9_]+$/.test(key)) {
+		if (!allowed.has(key) && !/^VTK09(?:C1|C2)_CASE_[A-Z0-9_]+$/.test(key)) {
 			throw new GateFailure("VTK09_EXTERNAL_GATE_RECEIPT", `receipt for '${gate.gateId}' carries unexpected key '${key}'`)
 		}
 	}
@@ -5536,13 +5536,89 @@ export function executeVtk09ExternalGate(target: Vtk08TargetSpec, gate: Vtk08Ext
 	const receiptText = read(receiptPath)
 	const receiptSha256 = validateVtk09GateReceipt(gate, target, receiptText, expectedSubject)
 	if (gate.gateId === "production-mutation") {
-		const detailText = read(join(outDir, "production-mutants-detail.txt"))
-		const claimed = /^VTK09C1_PRODUCTION_DETAIL_SHA256=([0-9a-f]{64})$/m.exec(receiptText)?.[1]
-		if (claimed !== sha256(detailText)) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", "production detail digest does not match fresh detail bytes")
+		vtk09VerifyProductionDetail(outDir, receiptText, target)
 	}
 	if (expectedSubject !== undefined) assertVtk08SubjectUnchanged(expectedSubject, `layer '${gate.gateId}'`)
 	return { gateId: gate.gateId, status: r.status, receiptSha256, outDir }
 }
+/**
+ * ACT-CLINEMM-VTK-09-C2-SUPERSEDED-IDENTITY-CONSERVATION-01 — bounded
+ * production-detail integrity correction (P1).
+ *
+ * Reuses the incumbent VTK-08 detail-artefact integrity discipline (fixed
+ * registered filename under the invocation-owned output dir, regular file,
+ * realpath contained in that dir, raw-byte SHA-256 equality) and adds the
+ * SEMANTIC per-mutant roster check the VTK-09 producer already emits:
+ * exactly one VARIANT row block per REGISTERED mutant id (no missing, duplicate
+ * or extra rows), each carrying FILE / DESIGNATED_CASE / FAILED_CASES / EXIT /
+ * VERDICT, with VERDICT=KILLED, EXIT != 0 and the designated witness present in
+ * FAILED_CASES, plus a successful BASELINE and RESTORED positive. A correctly
+ * hashed detail with any of these defects is REFUSED.
+ */
+function vtk09VerifyProductionDetail(outDir: string, receiptText: string, target: Vtk08TargetSpec): void {
+	const FILENAME = "production-mutants-detail.txt"
+	const claimed = /^VTK09C1_PRODUCTION_DETAIL_SHA256=([0-9a-f]{64})$/m.exec(receiptText)?.[1]
+	if (claimed === undefined) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", "production detail digest key absent from the receipt")
+	const detailPath = join(outDir, FILENAME)
+	let stat: ReturnType<typeof lstatSync>
+	try { stat = lstatSync(detailPath) } catch { throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `production detail artefact is absent at ${detailPath}`) }
+	if (!stat.isFile()) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `production detail artefact at ${detailPath} is not a regular file`)
+	let realDir: string
+	let realDetail: string
+	try { realDir = realpathSync(outDir); realDetail = realpathSync(detailPath) } catch { throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", "production detail artefact cannot be resolved") }
+	if (!realDetail.startsWith(`${realDir}${sep}`)) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `production detail artefact ${realDetail} resolves outside ${realDir}`)
+	const bytes = readFileSync(detailPath)
+	if (bytes.length === 0) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", "production detail artefact is empty")
+	const actual = createHash("sha256").update(bytes).digest("hex")
+	if (actual !== claimed) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `production detail digest ${claimed} != SHA-256 of the actual detail bytes ${actual}`)
+	const lines = bytes.toString("utf8").split("\n")
+	const rows = new Map<string, Map<string, string>>()
+	const blockCount = new Map<string, number>()
+	for (const line of lines) {
+		if (line.length === 0) continue
+		const m = /^VARIANT ([A-Za-z0-9_]+) ([A-Z_]+)=(.*)$/.exec(line)
+		if (m === null) continue
+		const [, id, field, value] = m
+		if (id === undefined || field === undefined || value === undefined) continue
+		let row = rows.get(id)
+		if (row === undefined) {
+			row = new Map<string, string>()
+			rows.set(id, row)
+		}
+		if (field === "FILE") blockCount.set(id, (blockCount.get(id) ?? 0) + 1)
+		if (field === "VERDICT" && row.has(field)) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `duplicate VERDICT row for mutant ${id}`)
+		row.set(field, value)
+	}
+	for (const [id, count] of blockCount) {
+		if (count !== 1) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail carries ${count} VARIANT blocks for mutant ${id}`)
+	}
+	const registered = new Set(target.productionMutantIds)
+	for (const id of registered) {
+		const row = rows.get(id)
+		if (row === undefined) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail lacks a VARIANT row for registered mutant ${id}`)
+		if ((blockCount.get(id) ?? 0) !== 1) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail carries ${String(blockCount.get(id))} VARIANT blocks for mutant ${id}`)
+		for (const field of ["FILE", "DEFECT", "MUTANT_SHA256", "DESIGNATED_CASE", "FAILED_CASES", "EXIT", "VERDICT"]) {
+			if (!row.has(field)) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail row for mutant ${id} lacks ${field}`)
+		}
+		if (row.get("VERDICT") !== "KILLED") throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail row for mutant ${id} verdict ${String(row.get("VERDICT"))} != KILLED`)
+		if ((row.get("EXIT") ?? "0") === "0") throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail row for mutant ${id} records EXIT=0 for a KILLED variant`)
+		const designated = row.get("DESIGNATED_CASE") ?? ""
+		if (designated.length === 0) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail row for mutant ${id} names no designated witness`)
+		const failed = new Set((row.get("FAILED_CASES") ?? "").split(","))
+		if (!failed.has(designated)) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail row for mutant ${id} designated witness ${designated} is not among the failed cases`)
+	}
+	for (const id of rows.keys()) {
+		if (!registered.has(id)) throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", `detail carries an unregistered/extra VARIANT row ${id}`)
+	}
+	const numeric = new Map<string, string>()
+	for (const line of lines) {
+		const m = /^([A-Z_]+)=(.*)$/.exec(line)
+		if (m !== null && m[1] !== undefined && m[2] !== undefined) numeric.set(m[1], m[2])
+	}
+	if (numeric.get("BASELINE_EXIT") !== "0" || numeric.get("BASELINE_FAILED") !== "0") throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", "detail baseline row is not a clean positive")
+	if (numeric.get("RESTORED_EXIT") !== "0" || numeric.get("RESTORED_FAILED") !== "0") throw new GateFailure("VTK09_PRODUCTION_DETAIL_INTEGRITY", "detail restored-positive row is not clean")
+}
+
 function vtk09RunDirOrFail(): string {
 	const raw = (process.env.VTK09_RUN_OUT ?? "").trim()
 	if (raw === "") return mkdtempSync(join(tmpdir(), "vtk09-gate-run-"))

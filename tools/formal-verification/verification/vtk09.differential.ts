@@ -176,4 +176,72 @@ for (let d1 = 0; d1 < 3; d1++) {
 	}
 }
 
+// ---- #LIFECYCLE : ACT-CLINEMM-VTK-09-C2 focused lifecycle subcampaign ----
+//
+// Same declared alphabet / initial state as the model harness:
+//   0 capture A@5 v100 | 1 capture B@5 v101 (foreign, same epoch) | 2 capture B@5 v103
+//   3 ownership change -> B (bump+invalidate) | 4 ownership change -> A (reactivation)
+//   5 epoch advance (bump only) | 6 invalidate (clear only)
+// Trace length 0..3 over 7 events: 1 + 7 + 49 + 343 = 400 distinct traces.
+type LifeEvent =
+	| { kind: "capture"; rec: Rec }
+	| { kind: "ownership"; sessionId: string; taskId: string }
+	| { kind: "epochAdvance" }
+	| { kind: "invalidate" }
+
+const LIFECYCLE_EVENTS: readonly LifeEvent[] = [
+	{ kind: "capture", rec: rec("sA", "tA", 5, 100, 1) },
+	{ kind: "capture", rec: rec("sB", "tB", 5, 101, 2) },
+	{ kind: "capture", rec: rec("sB", "tB", 5, 103, 4) },
+	{ kind: "ownership", sessionId: "sB", taskId: "tB" },
+	{ kind: "ownership", sessionId: "sA", taskId: "tA" },
+	{ kind: "epochAdvance" },
+	{ kind: "invalidate" },
+]
+
+function lifeRow(code: string, digits: number[]): void {
+	const store = new PublishedTaskStateStore()
+	const minter = new MessageIdMinter()
+	for (let i = 0; i < 5; i++) minter.bumpEpoch() // live epoch 5
+	let owner = { sessionId: "sA", taskId: "tA" }
+	for (const d of digits) {
+		const ev = LIFECYCLE_EVENTS[d]!
+		if (ev.kind === "capture") {
+			store.capture(ev.rec)
+		} else if (ev.kind === "ownership") {
+			// production resetMessageTranslatorAndFence: bumpEpoch() + invalidate()
+			minter.bumpEpoch()
+			store.invalidate()
+			owner = { sessionId: ev.sessionId, taskId: ev.taskId }
+		} else if (ev.kind === "epochAdvance") {
+			// production raiseCancelFence: bumpEpoch() without invalidate
+			minter.bumpEpoch()
+		} else {
+			// production clearTask / dispose: invalidate() without bump
+			store.invalidate()
+		}
+	}
+	const stored = store.read()
+	const storedStr = stored === undefined ? "none" : full(stored as Rec)
+	lines.push(
+		`LIFE:${code}|epoch=${minter.epoch}|owner=${owner.sessionId}:${owner.taskId}|stored=${storedStr}|live=${projStr(
+			store,
+			owner.sessionId,
+			owner.taskId,
+			minter.epoch,
+		)}`,
+	)
+}
+lines.push("#LIFECYCLE")
+lifeRow("", [])
+for (let d1 = 0; d1 < 7; d1++) {
+	lifeRow(String(d1), [d1])
+	for (let d2 = 0; d2 < 7; d2++) {
+		lifeRow(`${d1}${d2}`, [d1, d2])
+		for (let d3 = 0; d3 < 7; d3++) {
+			lifeRow(`${d1}${d2}${d3}`, [d1, d2, d3])
+		}
+	}
+}
+
 process.stdout.write(`${lines.join("\n")}\n`)
