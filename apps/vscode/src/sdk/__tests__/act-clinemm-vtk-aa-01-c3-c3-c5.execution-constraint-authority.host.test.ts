@@ -30,11 +30,17 @@
  * EVIDENCE CLASS: REAL_PRODUCTION_SEAM. NOT LIVE. Dispatch admission only —
  * no OS process launch or live extension claim.
  */
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { AgentRuntime, type AgentTool } from "@cline/agents"
 import type { SandboxMode } from "@cline/core"
-import { type CommandHostAuthorization, evaluateCommandPolicy } from "@cline/core"
+import {
+	type CommandHostAuthorization,
+	commandHostAuthorization,
+	DEFAULT_COMMAND_HOST_ALLOW_RULES,
+	evaluateCommandPolicy,
+} from "@cline/core"
 import type { AgentModel, AgentModelEvent, AgentModelRequest, AgentToolContext } from "@cline/shared"
 import { type AutoApprovalSettings, DEFAULT_AUTO_APPROVAL_SETTINGS } from "@shared/AutoApprovalSettings"
 import { resolveActiveTemporaryExternalCanonicalRootsFromBackingFile } from "@shared/storage/temporaryExternalPathAuthorities"
@@ -46,7 +52,7 @@ import {
 } from "../SdkController"
 import { SdkInteractionCoordinator, type ToolApprovalRequest } from "../sdk-interaction-coordinator"
 import { SdkMessageCoordinator } from "../sdk-message-coordinator"
-import { evaluateCommandToolApprovalWithPlan } from "../sdk-tool-policies"
+import { evaluateCommandToolApprovalWithPlan, getCommandHostAuthorization } from "../sdk-tool-policies"
 import { SessionAutoApprovalStore } from "../session-auto-approval"
 import { createTaskProxy } from "../task-proxy"
 
@@ -60,6 +66,15 @@ vi.mock("@core/storage/disk", () => ({
 let workspaceRoot: string
 let insideDir: string
 let pkgPath: string
+// X14-2 fixture: an owned outside-of-workspace directory + a symlink inside
+// the owned fixture tree that escapes the allowed root.
+let outsideDir: string
+let outsideFilePath: string
+let escapeLinkPath: string
+// T01 neighbor: an owned directory outside BOTH the workspace root and the
+// temporary external root fixture.
+let neighborDir: string
+let neighborFilePath: string
 
 beforeAll(() => {
 	workspaceRoot = realpathSync(process.cwd())
@@ -67,11 +82,36 @@ beforeAll(() => {
 	insideDir = mkdtempSync(join(workspaceRoot, ".factory/tmp/aa01c3c3c5-"))
 	pkgPath = join(insideDir, "package.json")
 	writeFileSync(pkgPath, '{ "name": "aa01c3c3c5-x04-witness", "private": true }\n', "utf8")
+
+	// Owned outside-of-workspace target: a fresh temp dir NOT under the
+	// workspace root, so realpath containment must reject it.
+	outsideDir = realpathSync(mkdtempSync(join(tmpdir(), "aa01c3c3c5-outside-")))
+	outsideFilePath = join(outsideDir, "secret.txt")
+	writeFileSync(outsideFilePath, "// outside-workspace fixture\n", "utf8")
+	// Symlink INSIDE the owned fixture tree (which is inside the workspace
+	// root) that resolves to the outside target. Lexically it looks inside;
+	// realpath escapes the allowed root.
+	escapeLinkPath = join(insideDir, "escape-link")
+	symlinkSync(outsideDir, escapeLinkPath, "dir")
+
+	neighborDir = realpathSync(mkdtempSync(join(tmpdir(), "aa01c3c3c5-neighbor-")))
+	neighborFilePath = join(neighborDir, "other.txt")
+	writeFileSync(neighborFilePath, "// neighbor fixture (outside temp root)\n", "utf8")
 })
 
 afterAll(() => {
 	try {
 		rmSync(insideDir, { recursive: true, force: true })
+	} catch {
+		// best effort
+	}
+	try {
+		if (outsideDir) rmSync(outsideDir, { recursive: true, force: true })
+	} catch {
+		// best effort
+	}
+	try {
+		if (neighborDir) rmSync(neighborDir, { recursive: true, force: true })
 	} catch {
 		// best effort
 	}
@@ -137,6 +177,26 @@ function buildSeam(initial?: {
 	 * production authority-resolution closure + real coordinator/runtime.
 	 */
 	plannerFailure?: boolean
+	/**
+	 * X14-3: helper-fault mode for the real production callback. The real
+	 * selected callback (`buildSdkControllerEvaluateCommandToolApproval`)
+	 * awaits `helper.invoke(frozenToolInput)` and treats ANY thrown error or
+	 * non-null-wrong-shape result as "V2 absent, V1 preserved".
+	 */
+	helperMode?: "null" | "throw" | "malformed"
+	/**
+	 * X14-3: force the production path-authority evidence builder to fail
+	 * (nonexistent workspace root -> realpath fails -> `ok:false` ->
+	 * evidence `undefined` -> path authority disabled). No synthetic evidence.
+	 */
+	brokenWorkspacePath?: string
+	/**
+	 * T02: controlled clock threaded to the production
+	 * `resolveActiveTemporaryExternalCanonicalRootsFromBackingFile({ now })`
+	 * (the function documents `now` for deterministic tests). Real persisted
+	 * fixture bytes; no operator settings touched.
+	 */
+	tempRootsNow?: number
 }) {
 	const store = new SessionAutoApprovalStore()
 	const state = {
@@ -153,6 +213,7 @@ function buildSeam(initial?: {
 		)
 	}
 	const workspacePaths = initial?.workspacePaths ?? [workspaceRoot]
+	const evidenceWorkspaceAnchor = initial?.brokenWorkspacePath ?? workspaceRoot
 
 	const task = createTaskProxy(state.sessionId, vi.fn(), vi.fn())
 	const messages = new SdkMessageCoordinator({ getTask: () => task })
@@ -168,14 +229,17 @@ function buildSeam(initial?: {
 		getSessionId: () => state.sessionId,
 		getOverride: (sid) => store.getOverride(sid),
 		resolveActiveTemporaryExternalCanonicalRoots: () =>
-			resolveActiveTemporaryExternalCanonicalRootsFromBackingFile({ backingFilePath }),
+			resolveActiveTemporaryExternalCanonicalRootsFromBackingFile({
+				backingFilePath,
+				...(initial?.tempRootsNow !== undefined ? { now: initial.tempRootsNow } : {}),
+			}),
 		buildPathAuthorityEvidence: (toolInput, temporaryExternalCanonicalRoots) =>
 			buildSdkControllerPathAuthorityEvidence({
 				toolInput,
 				temporaryExternalCanonicalRoots,
-				getLastKnownWorkspaceRoot: () => workspaceRoot,
-				getWorkspacePaths: async () => workspacePaths,
-				getWorkspaceRoot: async () => workspaceRoot,
+				getLastKnownWorkspaceRoot: () => evidenceWorkspaceAnchor,
+				getWorkspacePaths: async () => [evidenceWorkspaceAnchor],
+				getWorkspaceRoot: async () => evidenceWorkspaceAnchor,
 			}),
 		mcpHub: undefined,
 		resolveSandboxMode: () => state.sandboxMode,
@@ -224,7 +288,20 @@ function buildSeam(initial?: {
 				decisionHostAuths.push(resolved.hostAuthorization)
 				return resolved
 			},
-			getHelper: () => ({ invoke: async (_input: unknown) => null }) as never,
+			getHelper: () => {
+				const mode = initial?.helperMode ?? "null"
+				if (mode === "throw") {
+					return {
+						invoke: async (_input: unknown) => {
+							throw new Error("aa01 helper timeout/error (controlled)")
+						},
+					} as never
+				}
+				if (mode === "malformed") {
+					return { invoke: async (_input: unknown) => ({ garbage: true, notAValidShape: 1 }) } as never
+				}
+				return { invoke: async (_input: unknown) => null } as never
+			},
 		})
 		evaluateCommandToolApproval = async (request: ToolApprovalRequest) => {
 			const result = await callback({
@@ -288,6 +365,7 @@ function buildSeam(initial?: {
 		coordinator,
 		decisions,
 		decisionHostAuths,
+		backingFilePath,
 		executorInvocations,
 		executor,
 		tool,
@@ -591,5 +669,550 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5 X04-3/X04-4 ordinary ASK plan retention
 		expect(seam.cancelExecutor).toHaveBeenCalledTimes(0)
 		expect(seam.executor).toHaveBeenCalledTimes(0)
 		expect(result.status).toBe("completed")
+	})
+})
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 — W2/X14 (P14/A7 path-fact construction
+// and immutable context binding).
+//
+// REAL_PRODUCTION_SEAM: the REAL production closure
+// (buildSdkControllerResolveHostAuthorization ->
+//  buildSdkControllerPathAuthorityEvidence (real filesystem, real realpath) ->
+//  getCommandHostAuthorization), the REAL policy gate
+// (evaluateCommandToolApprovalWithPlan) and the REAL coordinator/runtime.
+// The R0 path-bearing rules require host-produced `pathAuthorityEvidence` to
+// be present, operand-matched, root-matched and cwd-matched before ALLOW.
+// No synthetic evidence.
+// ---------------------------------------------------------------------------
+
+type PathEvidenceRecord = {
+	roots: string[]
+	cwd: string | null
+	temporaryExternalCanonicalRoots: string[]
+	operands: Array<{ operand: string; resolvedRealPath: string | null; contained: boolean; reason: string }>
+}
+
+function evidenceOf(seam: ReturnType<typeof buildSeam>, index = 0): PathEvidenceRecord | undefined {
+	return seam.decisionHostAuths[index]?.pathAuthorityEvidence as PathEvidenceRecord | undefined
+}
+
+async function runExpectingAskAndDeny(
+	runtime: AgentRuntime,
+	seam: ReturnType<typeof buildSeam>,
+): Promise<{ kind: string | undefined; source: string | undefined; reason: string | undefined; status: string }> {
+	const runPromise = runtime.run("path-fact negative")
+	await vi.waitFor(() => expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(1))
+	const decision = seam.decisions[seam.decisions.length - 1]
+	expect(seam.executor).toHaveBeenCalledTimes(0)
+	expect(
+		seam.coordinator.resolvePendingToolApproval(
+			undefined,
+			"noButtonClicked",
+			undefined,
+			undefined,
+			seam.coordinator.capturePendingApprovalRequestId(),
+		),
+	).toBe(true)
+	const result = await runPromise
+	return { kind: decision?.kind, source: decision?.source, reason: decision?.reason, status: result.status }
+}
+
+describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14 (P14/A7) path-fact construction and binding", () => {
+	it("X14-1: canonical existing inside-workspace operand, bound ALL allows the eligible operation exactly once (evidence joined to decision and admission)", async () => {
+		const seam = buildSeam()
+		seam.store.setOverride(seam.state.sessionId, "all")
+
+		const toolCallId = "tc_x14_1_inside_positive"
+		const insideInput = { command: `cat ${pkgPath}`, requires_approval: false }
+		const runtime = buildRuntime(seam, [toolCallStep(toolCallId, insideInput), finishStep])
+
+		const result = await runExpectingAutoDispatch(runtime, seam, "X14-1 inside positive")
+
+		// The effective authority is the bound task ALL.
+		expect(seam.decisionHostAuths).toHaveLength(1)
+		expect(seam.decisionHostAuths[0].mode).toBe("all")
+
+		// Real, canonical path evidence produced by the production builder.
+		const ev = evidenceOf(seam)
+		expect(ev).toBeDefined()
+		expect(ev?.roots).toEqual([workspaceRoot])
+		expect(ev?.cwd).toBe(workspaceRoot)
+		expect(ev?.operands).toHaveLength(1)
+		expect(ev?.operands[0].operand).toBe(pkgPath)
+		expect(ev?.operands[0].resolvedRealPath).toBe(pkgPath)
+		expect(ev?.operands[0].contained).toBe(true)
+		expect(ev?.operands[0].reason).toBe("resolved-and-contained")
+
+		// The real policy gate grants ALLOW via the R0 path-bearing rule.
+		expect(seam.decisions).toHaveLength(1)
+		expect(seam.decisions[0]).toMatchObject({
+			toolCallId,
+			approved: true,
+			kind: "allow",
+			matchedRuleSource: "host_safe_cat",
+		})
+		expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(0)
+
+		// Exactly one admission through the real runtime executor.
+		expect(seam.executor).toHaveBeenCalledTimes(1)
+		expect(seam.executorInvocations).toHaveLength(1)
+		expect(seam.executorInvocations[0].toolCallId).toBe(toolCallId)
+		expect(result.status).toBe("completed")
+	})
+
+	it("X14-1b: genuine manual control (no ALL override) ASKs for the same inside operand; 0 auto-admissions", async () => {
+		const seam = buildSeam()
+		expect(seam.store.getOverride(seam.state.sessionId)).toBe("none")
+
+		const toolCallId = "tc_x14_1b_manual_ask"
+		const insideInput = { command: `cat ${pkgPath}`, requires_approval: false }
+		const runtime = buildRuntime(seam, [toolCallStep(toolCallId, insideInput), finishStep])
+
+		const observed = await runExpectingAskAndDeny(runtime, seam)
+
+		expect(seam.decisionHostAuths[0].mode).toBe("manual")
+		expect(observed.kind).toBe("ask")
+		expect(observed.source).toBe("host_mode_manual")
+		expect(seam.decisions).toHaveLength(1)
+		expect(seam.executorInvocations).toHaveLength(0)
+		expect(observed.status).toBe("completed")
+	})
+
+	it("X14-2: outside-workspace target, symlink escape and missing operand each fail closed (OrdinaryAsk) with 0 auto-admissions", async () => {
+		const negatives: Array<{ label: string; command: string; expectReason: RegExp }> = [
+			{
+				label: "outside-workspace target",
+				command: `cat ${outsideFilePath}`,
+				expectReason: /outside configured workspace roots/,
+			},
+			{
+				label: "symlink escape",
+				command: `cat ${escapeLinkPath}/secret.txt`,
+				expectReason: /outside configured workspace roots/,
+			},
+			{
+				label: "missing operand",
+				command: `cat ${join(insideDir, "does-not-exist.txt")}`,
+				expectReason: /outside configured workspace roots/,
+			},
+		]
+
+		for (const negative of negatives) {
+			const seam = buildSeam()
+			seam.store.setOverride(seam.state.sessionId, "all")
+			const toolCallId = `tc_x14_2_${negative.label.replace(/\W+/g, "_")}`
+			const runtime = buildRuntime(seam, [
+				toolCallStep(toolCallId, { command: negative.command, requires_approval: false }),
+				finishStep,
+			])
+
+			const observed = await runExpectingAskAndDeny(runtime, seam)
+
+			// Still bound ALL (the composed task ALL), yet the path-fact
+			// container rejects the operand -> OrdinaryAsk.
+			expect(seam.decisionHostAuths[0].mode).toBe("all")
+			const ev = evidenceOf(seam)
+			expect(ev?.operands).toHaveLength(1)
+			expect(ev?.operands[0].contained).toBe(false)
+			expect(observed.kind).toBe("ask")
+			expect(observed.source).toBe("host_workspace_realpath_authority")
+			expect(String(observed.reason)).toMatch(negative.expectReason)
+			expect(seam.executor).toHaveBeenCalledTimes(0)
+			expect(seam.executorInvocations).toHaveLength(0)
+		}
+	})
+
+	it("X14-2b: the production builder's directory-type gate rejects a regular file used as a cd target (false directory fact)", async () => {
+		const evidence = await buildSdkControllerPathAuthorityEvidence({
+			toolInput: { command: `cd ${pkgPath}`, requires_approval: false },
+			getLastKnownWorkspaceRoot: () => workspaceRoot,
+			getWorkspacePaths: async () => [workspaceRoot],
+			getWorkspaceRoot: async () => workspaceRoot,
+		})
+		expect(evidence).toBeDefined()
+		const cdOperand = evidence?.operands.find((o) => o.operand === pkgPath)
+		expect(cdOperand).toBeDefined()
+		expect(cdOperand?.resolvedRealPath).toBeNull()
+		expect(cdOperand?.contained).toBe(false)
+		expect(cdOperand?.reason).toBe("realpath-failed-not-a-directory")
+	})
+
+	it("X14-2c: a legitimate lexical alias that resolves inside the workspace remains a positive (./component)", async () => {
+		const seam = buildSeam()
+		seam.store.setOverride(seam.state.sessionId, "all")
+		const aliasPath = join(insideDir, ".", "package.json")
+		const toolCallId = "tc_x14_2c_alias_positive"
+		const runtime = buildRuntime(seam, [
+			toolCallStep(toolCallId, { command: `cat ${aliasPath}`, requires_approval: false }),
+			finishStep,
+		])
+
+		const result = await runExpectingAutoDispatch(runtime, seam, "X14-2c alias positive")
+
+		const ev = evidenceOf(seam)
+		expect(ev?.operands).toHaveLength(1)
+		expect(ev?.operands[0].resolvedRealPath).toBe(pkgPath)
+		expect(ev?.operands[0].contained).toBe(true)
+		expect(seam.decisions[0]).toMatchObject({ approved: true, kind: "allow", matchedRuleSource: "host_safe_cat" })
+		expect(seam.executor).toHaveBeenCalledTimes(1)
+		expect(seam.executorInvocations).toHaveLength(1)
+		expect(result.status).toBe("completed")
+	})
+
+	it("X14-3a: path-authority builder unavailable (nonexistent root) => evidence undefined, path-bearing command fails closed to ASK host_workspace_realpath_authority, 0 admissions", async () => {
+		const seam = buildSeam({ brokenWorkspacePath: "/aa01-c3c3c5-nonexistent-root-does-not-exist" })
+		seam.store.setOverride(seam.state.sessionId, "all")
+		const toolCallId = "tc_x14_3a_builder_unavailable"
+		const runtime = buildRuntime(seam, [
+			toolCallStep(toolCallId, { command: `cat ${pkgPath}`, requires_approval: false }),
+			finishStep,
+		])
+
+		const observed = await runExpectingAskAndDeny(runtime, seam)
+
+		// The production builder returned `undefined` (no synthetic evidence).
+		expect(seam.decisionHostAuths[0].pathAuthorityEvidence).toBeUndefined()
+		expect(observed.kind).toBe("ask")
+		expect(observed.source).toBe("host_workspace_realpath_authority")
+		expect(seam.executor).toHaveBeenCalledTimes(0)
+		expect(seam.executorInvocations).toHaveLength(0)
+	})
+
+	it("X14-3b: parser-helper exception through the REAL selected callback => V1 preserved (no invented grant, no bypass), hardened git command still ALLOW once", async () => {
+		const seam = buildSeam({ helperMode: "throw" })
+		seam.store.setOverride(seam.state.sessionId, "all")
+		const toolCallId = "tc_x14_3b_helper_throw"
+		const runtime = buildRuntime(seam, [toolCallStep(toolCallId, HARDENED_REQUIRED_INPUT), finishStep])
+
+		const result = await runExpectingAutoDispatch(runtime, seam, "X14-3b helper throw")
+
+		expect(seam.decisions).toHaveLength(1)
+		expect(seam.decisions[0]).toMatchObject({
+			approved: true,
+			kind: "allow",
+			matchedRuleSource: "host_safe_git_diff",
+			hasExecutionPlan: true,
+		})
+		expect(seam.executor).toHaveBeenCalledTimes(1)
+		expect(seam.executorInvocations).toHaveLength(1)
+		expect(result.status).toBe("completed")
+	})
+
+	it("X14-3c: parser-helper malformed result through the REAL selected callback => V1 preserved, no auto-grant invented beyond V1", async () => {
+		const seam = buildSeam({ helperMode: "malformed" })
+		seam.store.setOverride(seam.state.sessionId, "all")
+		const toolCallId = "tc_x14_3c_helper_malformed"
+		const runtime = buildRuntime(seam, [toolCallStep(toolCallId, HARDENED_REQUIRED_INPUT), finishStep])
+
+		const result = await runExpectingAutoDispatch(runtime, seam, "X14-3c helper malformed")
+
+		expect(seam.decisions).toHaveLength(1)
+		expect(seam.decisions[0]).toMatchObject({
+			approved: true,
+			kind: "allow",
+			matchedRuleSource: "host_safe_git_diff",
+		})
+		expect(seam.executor).toHaveBeenCalledTimes(1)
+		expect(result.status).toBe("completed")
+	})
+})
+
+// ---------------------------------------------------------------------------
+// X14-4: A7 substitution pressure. The actual production builder output for a
+// safe inside operand A is substituted at the evaluator trust boundary
+// (hostAuthorization.pathAuthorityEvidence) and paired with a DIFFERENT
+// operand B, then with a different root, then with a different cwd. The REAL
+// consumer (`evaluateCommandToolApprovalWithPlan`) must reject before any
+// auto-admission. Also: untrusted model input cannot supply host evidence.
+// ---------------------------------------------------------------------------
+describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14-4 (A7) evidence substitution pressure", () => {
+	async function realEvidenceFor(command: string) {
+		const ev = await buildSdkControllerPathAuthorityEvidence({
+			toolInput: { command, requires_approval: false },
+			getLastKnownWorkspaceRoot: () => workspaceRoot,
+			getWorkspacePaths: async () => [workspaceRoot],
+			getWorkspaceRoot: async () => workspaceRoot,
+		})
+		expect(ev).toBeDefined()
+		return ev!
+	}
+
+	it("X14-4a: actual evidence for operand A paired with a different operand B is rejected (operand identity binding)", async () => {
+		const evidenceA = await realEvidenceFor(`cat ${pkgPath}`)
+		expect(evidenceA.operands[0]?.operand).toBe(pkgPath)
+		const authWithA = commandHostAuthorization({
+			mode: "all",
+			explicitAllowRules: DEFAULT_COMMAND_HOST_ALLOW_RULES,
+			workspaceRoots: evidenceA.roots,
+			cwd: evidenceA.cwd ?? undefined,
+			pathAuthorityEvidence: evidenceA,
+		})
+		const result = evaluateCommandToolApprovalWithPlan(
+			{ command: `cat ${outsideFilePath}`, requires_approval: false },
+			authWithA,
+		)
+		expect(result.approved).toBe(false)
+		expect(result.decision.kind).toBe("ask")
+		expect(result.decision.source).toBe("host_workspace_realpath_authority")
+	})
+
+	it("X14-4b: actual evidence for operand A paired with a different root set is rejected (root scope binding)", async () => {
+		const evidenceA = await realEvidenceFor(`cat ${pkgPath}`)
+		const authWithForeignRoot = commandHostAuthorization({
+			mode: "all",
+			explicitAllowRules: DEFAULT_COMMAND_HOST_ALLOW_RULES,
+			workspaceRoots: [outsideDir],
+			cwd: evidenceA.cwd ?? undefined,
+			pathAuthorityEvidence: evidenceA,
+		})
+		const result = evaluateCommandToolApprovalWithPlan(
+			{ command: `cat ${pkgPath}`, requires_approval: false },
+			authWithForeignRoot,
+		)
+		expect(result.approved).toBe(false)
+		expect(result.decision.kind).toBe("ask")
+		expect(result.decision.source).toBe("host_workspace_realpath_authority")
+	})
+
+	it("X14-4c: actual evidence for operand A paired with a different cwd is rejected (cwd binding)", async () => {
+		const evidenceA = await realEvidenceFor(`cat ${pkgPath}`)
+		const authWithForeignCwd = commandHostAuthorization({
+			mode: "all",
+			explicitAllowRules: DEFAULT_COMMAND_HOST_ALLOW_RULES,
+			workspaceRoots: evidenceA.roots,
+			cwd: outsideDir,
+			pathAuthorityEvidence: evidenceA,
+		})
+		const result = evaluateCommandToolApprovalWithPlan(
+			{ command: `cat ${pkgPath}`, requires_approval: false },
+			authWithForeignCwd,
+		)
+		expect(result.approved).toBe(false)
+		expect(result.decision.kind).toBe("ask")
+		expect(result.decision.source).toBe("host_workspace_realpath_authority")
+	})
+})
+
+// ---------------------------------------------------------------------------
+// X14-5: async timing / root-cwd fallback. The production builder's
+// `getLastKnownWorkspaceRoot` getter is evaluated AFTER the workspace-path
+// await, so a fallback anchor resolved during the await is observed. The
+// predecessor extraction-timing / revocation tests
+// (act-clinemm-vtk-aa-01-c3-c3-c3.host-authority-revocation.host.test.ts)
+// are preserved unchanged; this witness covers the root/cwd fallback anchor.
+// ---------------------------------------------------------------------------
+describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14-5 async timing and root/cwd fallback", () => {
+	it("X14-5a: getLastKnownWorkspaceRoot getter is evaluated after the workspace-path await (fallback anchor observed)", async () => {
+		let anchorAvailable = false
+		const evidence = await buildSdkControllerPathAuthorityEvidence({
+			toolInput: { command: `cat ${pkgPath}`, requires_approval: false },
+			// The getter returns undefined at entry (anchorAvailable=false) and
+			// the anchor only after the awaited getWorkspacePaths flips it.
+			getLastKnownWorkspaceRoot: () => (anchorAvailable ? insideDir : undefined),
+			getWorkspacePaths: async () => {
+				anchorAvailable = true
+				return []
+			},
+			getWorkspaceRoot: async () => workspaceRoot,
+		})
+		expect(evidence).toBeDefined()
+		expect(evidence?.roots).toEqual([workspaceRoot])
+		// If the getter had been captured at entry (undefined), cwd would have
+		// been workspaceRoots[0] === workspaceRoot. It is insideDir instead,
+		// proving the getter is evaluated after the await.
+		expect(evidence?.cwd).toBe(insideDir)
+		expect(evidence?.cwd).not.toBe(workspaceRoot)
+	})
+})
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 — W3 T01..T04 temporary external roots.
+//
+// REAL_PRODUCTION_SEAM: real persisted fixture bytes written into a backing
+// JSON file, read fresh through the production
+// `resolveActiveTemporaryExternalCanonicalRootsFromBackingFile` (fresh read,
+// shape filter, ceiling filter, realpath canonicalization) threaded through
+// the REAL resolveHostAuthorization closure -> policy gate. No operator
+// settings touched; no global state altered.
+// ---------------------------------------------------------------------------
+describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 T01-T04 temporary external roots", () => {
+	const futureIso = (ms: number) => new Date(Date.now() + ms).toISOString()
+
+	it("T01: valid unexpired external directory admits an inside operand once under bound ALL with the temp root in evidence; a neighbor outside the root stays fail-closed", async () => {
+		const seam = buildSeam({
+			backingFileTemporaryRoots: [{ path: outsideDir, expiresAt: futureIso(60 * 60 * 1000) }],
+		})
+		seam.store.setOverride(seam.state.sessionId, "all")
+		const toolCallId = "tc_t01_temp_root_inside"
+		const runtime = buildRuntime(seam, [
+			toolCallStep(toolCallId, { command: `cat ${outsideFilePath}`, requires_approval: false }),
+			finishStep,
+		])
+
+		const result = await runExpectingAutoDispatch(runtime, seam, "T01 temp root inside")
+
+		const ev = evidenceOf(seam)
+		// The fresh-read canonical temp root reached the evidence builder.
+		expect(ev?.temporaryExternalCanonicalRoots).toEqual([outsideDir])
+		expect(ev?.operands[0]?.contained).toBe(true)
+		expect(seam.decisions[0]).toMatchObject({
+			toolCallId,
+			approved: true,
+			kind: "allow",
+			matchedRuleSource: "host_safe_cat",
+		})
+		expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(0)
+		expect(seam.executor).toHaveBeenCalledTimes(1)
+		expect(seam.executorInvocations).toHaveLength(1)
+		expect(result.status).toBe("completed")
+	})
+
+	it("T01b: neighbor outside the temp root remains fail-closed under the same authority snapshot", async () => {
+		const neighborSeam = buildSeam({
+			backingFileTemporaryRoots: [{ path: outsideDir, expiresAt: futureIso(60 * 60 * 1000) }],
+		})
+		neighborSeam.store.setOverride(neighborSeam.state.sessionId, "all")
+		const neighborRuntime = buildRuntime(neighborSeam, [
+			toolCallStep("tc_t01_neighbor", { command: `cat ${neighborFilePath}`, requires_approval: false }),
+			finishStep,
+		])
+		const neighborObserved = await runExpectingAskAndDeny(neighborRuntime, neighborSeam)
+		expect(neighborSeam.decisions[0]).toMatchObject({ kind: "ask", source: "host_workspace_realpath_authority" })
+		expect(neighborSeam.executorInvocations).toHaveLength(0)
+		expect(neighborObserved.status).toBe("completed")
+	})
+
+	it("T02: no root / expired (incl. exact expiry boundary) / invalid / beyond-ceiling / nonexistent root are dropped at fresh read => 0 auto-admissions", async () => {
+		const now = Date.now()
+		const cases: Array<{ label: string; roots: ReadonlyArray<{ path: string; expiresAt: string }>; clock?: number }> = [
+			{ label: "no root", roots: [] },
+			{ label: "expired past", roots: [{ path: outsideDir, expiresAt: new Date(now - 1000).toISOString() }], clock: now },
+			{ label: "exact expiry boundary", roots: [{ path: outsideDir, expiresAt: new Date(now).toISOString() }], clock: now },
+			{ label: "malformed not-absolute", roots: [{ path: "../tmp", expiresAt: futureIso(60_000) }] },
+			{ label: "beyond ceiling", roots: [{ path: outsideDir, expiresAt: futureIso(48 * 60 * 60 * 1000) }] },
+			{ label: "nonexistent root", roots: [{ path: join(neighborDir, "no-such-dir"), expiresAt: futureIso(60_000) }] },
+		]
+
+		for (const c of cases) {
+			const seam = buildSeam({ backingFileTemporaryRoots: c.roots, tempRootsNow: c.clock })
+			seam.store.setOverride(seam.state.sessionId, "all")
+			const toolCallId = `tc_t02_${c.label.replace(/\W+/g, "_")}`
+			const runtime = buildRuntime(seam, [
+				toolCallStep(toolCallId, { command: `cat ${outsideFilePath}`, requires_approval: false }),
+				finishStep,
+			])
+			const observed = await runExpectingAskAndDeny(runtime, seam)
+
+			expect(evidenceOf(seam)?.temporaryExternalCanonicalRoots).toEqual([])
+			expect(observed.kind).toBe("ask")
+			expect(observed.source).toBe("host_workspace_realpath_authority")
+			expect(seam.executor).toHaveBeenCalledTimes(0)
+			expect(seam.executorInvocations).toHaveLength(0)
+		}
+	})
+
+	it("T03: revoking via the persisted backing file is observed by the fresh next occurrence; one snapshot used for evidence and decision", async () => {
+		const seam = buildSeam({
+			backingFileTemporaryRoots: [{ path: outsideDir, expiresAt: futureIso(60 * 60 * 1000) }],
+		})
+		seam.store.setOverride(seam.state.sessionId, "all")
+
+		const runtimeA = buildRuntime(seam, [
+			toolCallStep("tc_t03_first", { command: `cat ${outsideFilePath}`, requires_approval: false }),
+			finishStep,
+		])
+		const resultA = await runExpectingAutoDispatch(runtimeA, seam, "T03 first")
+		expect(seam.decisions[0]).toMatchObject({ approved: true, kind: "allow" })
+		expect(evidenceOf(seam)?.temporaryExternalCanonicalRoots).toEqual([outsideDir])
+		expect(seam.decisionHostAuths[0].temporaryExternalCanonicalRoots).toEqual([outsideDir])
+		expect(resultA.status).toBe("completed")
+
+		writeFileSync(seam.backingFilePath, JSON.stringify({ clinemmTemporaryExternalPathAuthorities: [] }), "utf8")
+
+		// Reset the admission counter so the SECOND occurrence's 0-admission
+		// assertion is measured on its own.
+		seam.executor.mockClear()
+
+		const runtimeB = buildRuntime(seam, [
+			toolCallStep("tc_t03_second", { command: `cat ${outsideFilePath}`, requires_approval: false }),
+			finishStep,
+		])
+		const observedB = await runExpectingAskAndDeny(runtimeB, seam)
+		expect(observedB.kind).toBe("ask")
+		expect(observedB.source).toBe("host_workspace_realpath_authority")
+		expect(evidenceOf(seam, seam.decisionHostAuths.length - 1)?.temporaryExternalCanonicalRoots).toEqual([])
+		// The first occurrence admitted once; the second admitted zero more.
+		expect(seam.executor).toHaveBeenCalledTimes(0)
+	})
+
+	it("T04: single snapshot contract — same temp-root snapshot used for evidence and effective authorization (no live revalidation within an occurrence)", async () => {
+		const seam = buildSeam({
+			backingFileTemporaryRoots: [{ path: outsideDir, expiresAt: futureIso(60 * 60 * 1000) }],
+		})
+		seam.store.setOverride(seam.state.sessionId, "all")
+		const runtime = buildRuntime(seam, [
+			toolCallStep("tc_t04_snapshot", { command: `cat ${outsideFilePath}`, requires_approval: false }),
+			finishStep,
+		])
+		const result = await runExpectingAutoDispatch(runtime, seam, "T04 snapshot")
+
+		expect(evidenceOf(seam)?.temporaryExternalCanonicalRoots).toEqual([outsideDir])
+		expect(seam.decisionHostAuths[0].temporaryExternalCanonicalRoots).toEqual([outsideDir])
+		expect(seam.decisions[0]).toMatchObject({ approved: true, kind: "allow" })
+		expect(result.status).toBe("completed")
+	})
+})
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 — W3 MKT-1 mktemp evidence scope.
+//
+// REAL_PRODUCTION_SEAM: `getCommandHostAuthorization` only invokes the reviewed
+// `buildTempAuthorityEvidence` helper for the reviewed explicit-path
+// `/usr/bin/mktemp` family. For unrelated commands, bare `mktemp`, and
+// non-command tools it must return NO temp authority (undefined) — no probing,
+// no fabricated evidence, no automatic broadening of external-path authority.
+// ---------------------------------------------------------------------------
+describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 MKT-1 mktemp evidence scope", () => {
+	it("MKT-1a: an unrelated ordinary command and a bare mktemp command receive NO tempAuthorityEvidence (no probing, no broadening)", () => {
+		const unrelated = getCommandHostAuthorization(
+			"run_commands",
+			DEFAULT_AUTO_APPROVAL_SETTINGS,
+			undefined,
+			{ workspaceRoots: [workspaceRoot], cwd: workspaceRoot },
+			{ command: `cat ${outsideFilePath}`, requires_approval: false },
+		)
+		expect(unrelated.tempAuthorityEvidence).toBeUndefined()
+
+		const bareMktemp = getCommandHostAuthorization(
+			"run_commands",
+			DEFAULT_AUTO_APPROVAL_SETTINGS,
+			undefined,
+			{ workspaceRoots: [workspaceRoot], cwd: workspaceRoot },
+			{ command: "mktemp -d", requires_approval: false },
+		)
+		// Bare `mktemp` is NOT the reviewed explicit-path family and must not
+		// receive temp authority.
+		expect(bareMktemp.tempAuthorityEvidence).toBeUndefined()
+	})
+
+	it("MKT-1b: a non-command tool and a cancel_command-shaped input receive NO tempAuthorityEvidence", () => {
+		const nonCommand = getCommandHostAuthorization(
+			"list_files",
+			DEFAULT_AUTO_APPROVAL_SETTINGS,
+			undefined,
+			{ workspaceRoots: [workspaceRoot], cwd: workspaceRoot },
+			{ command: "/usr/bin/mktemp -d", requires_approval: false },
+		)
+		expect(nonCommand.tempAuthorityEvidence).toBeUndefined()
+
+		const cancelShaped = getCommandHostAuthorization(
+			"run_commands",
+			DEFAULT_AUTO_APPROVAL_SETTINGS,
+			undefined,
+			{ workspaceRoots: [workspaceRoot], cwd: workspaceRoot },
+			{ jobId: "job-123" },
+		)
+		expect(cancelShaped.tempAuthorityEvidence).toBeUndefined()
 	})
 })
