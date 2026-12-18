@@ -20,40 +20,45 @@
  * receiver. The observations of executor admission live in the host producer
  * half (this half has no executor).
  */
-import { createHash } from "node:crypto"
+import { execFileSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import path from "node:path"
+import { type ProjectionArtifact, validateProjectionArtifact } from "@shared/aa01-c3c3c2-projection-artifact"
 import type { ExtensionState } from "@shared/ExtensionMessage"
-import { act, render } from "@testing-library/react"
+import { act, render, waitFor } from "@testing-library/react"
+import { useEffect } from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { ExtensionStateContextProvider, useExtensionState } from "@/context/ExtensionStateContext"
 import { getButtonConfigFromState } from "../shared/buttonConfig"
 
 const REPO_ROOT = path.resolve(__dirname, "../../../../../../../..")
-const ARTIFACT_PATH = path.join(REPO_ROOT, "tmp", "aa01c3c3c1-committed-projection", "artifact.json")
+const ARTIFACT_PATH = process.env.AA01_PROJECTION_ARTIFACT_PATH
+const RUN_ID = process.env.AA01_PROJECTION_RUN_ID
 
-interface ArtifactFrame {
-	label: string
-	stateJson: string
-	sha256: string
-	stateVersion?: number
-	epoch?: number
-	turnPhase?: string
-}
-
-interface Artifact {
-	source: { head: string; tree: string; files: Record<string, string> }
-	identities: {
-		sessionId: string
-		occurrenceA: { toolCallId: string; messageTs: number; command: string }
-		occurrenceB: { toolCallId: string; messageTs: number; command: string }
+function currentGitIdentity() {
+	const exec = (args: string[]): string => execFileSync("git", args, { cwd: REPO_ROOT, encoding: "utf8" }).trim()
+	const porcelain = exec(["status", "--porcelain", "--untracked-files=no"])
+	return {
+		head: exec(["rev-parse", "HEAD"]),
+		tree: exec(["rev-parse", "HEAD^{tree}"]),
+		trackedClean: porcelain.length === 0,
 	}
-	frames: ArtifactFrame[]
-	observations: Record<string, unknown>
 }
 
-const artifact = JSON.parse(readFileSync(ARTIFACT_PATH, "utf8")) as Artifact
-const sha256 = (text: string): string => createHash("sha256").update(text, "utf8").digest("hex")
+// F02: the consumer reads ONLY the exact artifact path/run identity the paired
+// qualification runner passes through the environment — never a fixed
+// gitignored path at module load. When the route is not selected (ordinary
+// default suite) the qualification cases are VISIBLY skipped; the paired
+// qualification route sets both env vars and requires the cases to run. A
+// missing/invalid/altered artifact throws here (fail-closed) instead of
+// silently skipping or substituting a static fixture.
+const qualificationArtifact: ProjectionArtifact | undefined =
+	ARTIFACT_PATH && RUN_ID
+		? validateProjectionArtifact(JSON.parse(readFileSync(ARTIFACT_PATH, "utf8")), {
+				runId: RUN_ID,
+				source: currentGitIdentity(),
+			})
+		: undefined
 
 // ---------------------------------------------------------------------------
 // Transport substitution: the single seam this harness owns.
@@ -107,10 +112,17 @@ vi.mock("@/services/grpc-client", () => {
 // ---------------------------------------------------------------------------
 
 let committed: ExtensionState | undefined
+let committedVersion = 0
 
+// F01: the committed state is observed from a test-only post-commit effect
+// (never by writing during render and never from inside a functional state
+// updater). Each render commit bumps `committedVersion` AFTER React commits.
 function CommittedView(): null {
 	const state = useExtensionState()
-	committed = state
+	useEffect(() => {
+		committed = state
+		committedVersion += 1
+	}, [state])
 	return null
 }
 
@@ -122,17 +134,31 @@ function mount(): void {
 	)
 }
 
-/** Deliver ONE host-produced wire frame through the real reception path. */
-function deliver(label: string): void {
-	const frame = artifact.frames.find((entry) => entry.label === label)
+function requireArtifact(): ProjectionArtifact {
+	if (qualificationArtifact === undefined) {
+		throw new Error(
+			"qualification artifact not provided (set AA01_PROJECTION_ARTIFACT_PATH and AA01_PROJECTION_RUN_ID via the paired runner)",
+		)
+	}
+	return qualificationArtifact
+}
+
+/** Deliver ONE host-produced wire frame through the real reception path and
+ * await the post-commit observation through the incumbent React harness. */
+async function deliver(label: string): Promise<void> {
+	const frame = requireArtifact().frames.find((entry) => entry.label === label)
 	if (frame === undefined) {
 		throw new Error(`artifact has no frame "${label}"`)
 	}
 	if (stateEmit === null) {
 		throw new Error("the real receiver has not subscribed yet")
 	}
-	act(() => {
+	const before = committedVersion
+	await act(async () => {
 		stateEmit?.({ stateJson: frame.stateJson })
+	})
+	await waitFor(() => {
+		expect(committedVersion).toBeGreaterThan(before)
 	})
 }
 
@@ -146,19 +172,20 @@ function committedActionability(): { primaryAction?: string; secondaryAction?: s
 beforeEach(() => {
 	stateEmit = null
 	committed = undefined
+	committedVersion = 0
 })
 
-const occurrenceA = artifact.identities.occurrenceA
-const occurrenceB = artifact.identities.occurrenceB
+const describeQualification = qualificationArtifact === undefined ? describe.skip : describe
 
-describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C1 W1 committed projection — webview consumer", () => {
-	it("binds the artifact to the tested source bytes and to its recorded wire bytes", () => {
-		for (const [relative, expected] of Object.entries(artifact.source.files)) {
-			expect(sha256(readFileSync(path.join(REPO_ROOT, relative), "utf8"))).toBe(expected)
-		}
+describeQualification("ACT-CLINEMM-VTK-AA-01-C3-C3-C2 committed projection — webview consumer", () => {
+	it("binds the artifact to the frozen source and its recorded wire bytes", () => {
+		const artifact = requireArtifact()
+		expect(artifact.source.trackedClean).toBe(true)
+		expect(artifact.source.head).toBe(currentGitIdentity().head)
+		expect(artifact.source.tree).toBe(currentGitIdentity().tree)
 		expect(artifact.frames).toHaveLength(6)
 		for (const frame of artifact.frames) {
-			expect(sha256(frame.stateJson)).toBe(frame.sha256)
+			expect(sha256Hex(frame.stateJson)).toBe(frame.sha256)
 		}
 		// monotonic publication identity across the produced frames
 		const versions = artifact.frames.map((f) => f.stateVersion ?? 0)
@@ -167,9 +194,10 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C1 W1 committed projection — webview con
 		}
 	})
 
-	it("Q15-1: occurrence A's host-produced approval is committed to the real view as A's actionable approval", () => {
+	it("Q15-1: occurrence A's host-produced approval is committed to the real view as A's actionable approval", async () => {
+		const occurrenceA = requireArtifact().identities.occurrenceA
 		mount()
-		deliver("Q15-1_A_pending")
+		await deliver("Q15-1_A_pending")
 
 		const view = committed
 		expect(view).toBeDefined()
@@ -185,10 +213,11 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C1 W1 committed projection — webview con
 		expect(buttons.secondaryAction).toBe("reject")
 	})
 
-	it("Q15-2: matching NO settlement commits, and a delayed/stale A publication cannot resurrect actionable approval", () => {
+	it("Q15-2: matching NO settlement commits, and a delayed/stale A publication cannot resurrect actionable approval", async () => {
+		const occurrenceA = requireArtifact().identities.occurrenceA
 		mount()
-		deliver("Q15-1_A_pending")
-		deliver("Q15-2_A_settled")
+		await deliver("Q15-1_A_pending")
+		await deliver("Q15-2_A_settled")
 
 		const settled = committed
 		expect(settled?.turnState?.phase).toBe("streaming")
@@ -197,7 +226,7 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C1 W1 committed projection — webview con
 
 		// The delayed/stale A publication (older stateVersion) arrives AFTER the
 		// committed view observed settlement.
-		deliver("Q15-1_A_pending")
+		await deliver("Q15-1_A_pending")
 
 		const afterStale = committed
 		expect(afterStale?.turnState?.phase).toBe("streaming")
@@ -207,11 +236,12 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C1 W1 committed projection — webview con
 		expect(committedActionability().primaryAction).not.toBe("approve")
 	})
 
-	it("Q15-3 + Q13-1: occurrence B's pending stays owned/actionable through unrelated and stale events, then settles", () => {
+	it("Q15-3 + Q13-1: occurrence B's pending stays owned/actionable through unrelated and stale events, then settles", async () => {
+		const occurrenceB = requireArtifact().identities.occurrenceB
 		mount()
-		deliver("Q15-1_A_pending")
-		deliver("Q15-2_A_settled")
-		deliver("Q15-3_B_pending")
+		await deliver("Q15-1_A_pending")
+		await deliver("Q15-2_A_settled")
+		await deliver("Q15-3_B_pending")
 
 		// B is committed as its own actionable pending
 		expect(committed?.turnState?.phase).toBe("awaiting_approval")
@@ -221,26 +251,27 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C1 W1 committed projection — webview con
 		expect(committedActionability().primaryAction).toBe("approve")
 
 		// unrelated publication while B awaits its response
-		deliver("Q13-1_B_pending_after_unrelated_publication")
+		await deliver("Q13-1_B_pending_after_unrelated_publication")
 		expect(committed?.turnState?.phase).toBe("awaiting_approval")
 		expect(committed?.turnState?.anchorTs).toBe(occurrenceB.messageTs)
 		expect(committedActionability().primaryAction).toBe("approve")
 
 		// unrelated response (typed message) routed through the real ingress
-		deliver("Q13-1_B_pending_after_unrelated_response")
+		await deliver("Q13-1_B_pending_after_unrelated_response")
 		expect(committed?.turnState?.phase).toBe("awaiting_approval")
 		expect(committed?.turnState?.anchorTs).toBe(occurrenceB.messageTs)
 		expect(committedActionability().primaryAction).toBe("approve")
 
 		// a STALE A publication replayed while B is pending cannot replace B
-		deliver("Q15-1_A_pending")
+		await deliver("Q15-1_A_pending")
 		expect(committed?.turnState?.phase).toBe("awaiting_approval")
 		expect(committed?.turnState?.anchorTs).toBe(occurrenceB.messageTs)
 		expect(committedActionability().primaryAction).toBe("approve")
 
 		// B's own matching settlement commits
-		deliver("Q15-3_B_settled")
+		await deliver("Q15-3_B_settled")
 		expect(committed?.turnState?.phase).toBe("streaming")
 		expect(committedActionability().primaryAction).not.toBe("approve")
 	})
 })
+

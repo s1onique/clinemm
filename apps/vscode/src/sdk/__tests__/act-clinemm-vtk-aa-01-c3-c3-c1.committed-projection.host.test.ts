@@ -53,13 +53,14 @@
  */
 import { createHash } from "node:crypto"
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
-import { join, resolve } from "node:path"
+import { basename, join, resolve } from "node:path"
 import { AgentRuntime, type AgentTool } from "@cline/agents"
 import type { SandboxMode } from "@cline/core"
 import type { AgentModel, AgentModelEvent, AgentModelRequest, AgentToolContext } from "@cline/shared"
 import { subscribeToState } from "@core/controller/state/subscribeToState"
 import { askResponse as handleAskResponse } from "@core/controller/task/askResponse"
 import { type AutoApprovalSettings, DEFAULT_AUTO_APPROVAL_SETTINGS } from "@shared/AutoApprovalSettings"
+import { validateProjectionArtifact } from "@shared/aa01-c3c3c2-projection-artifact"
 import type { ExtensionState } from "@shared/ExtensionMessage"
 import { EmptyRequest } from "@shared/proto/cline/common"
 import { AskResponseRequest } from "@shared/proto/cline/task"
@@ -132,7 +133,17 @@ vi.mock("../../services/banner/BannerService", () => ({
 }))
 
 const REPO_ROOT = resolve(__dirname, "../../../../..")
-const ARTIFACT_DIR = join(REPO_ROOT, "tmp", "aa01c3c3c1-committed-projection")
+
+// F02 (ACT-CLINEMM-VTK-AA-01-C3-C3-C2): the paired qualification runner passes
+// an ISOLATED, FRESH run directory + run identity through the environment. A
+// standalone run still mints a fresh isolated directory, so a stale or static
+// artifact from a previous run can never be consumed by the qualification route.
+const RUN_DIR_ENV = process.env.AA01_PROJECTION_RUN_DIR
+const ARTIFACT_DIR =
+	typeof RUN_DIR_ENV === "string" && RUN_DIR_ENV.length > 0
+		? RUN_DIR_ENV
+		: mkdtempSync(join(REPO_ROOT, "tmp", "aa01c3c3c2-run-"))
+const RUN_ID = process.env.AA01_PROJECTION_RUN_ID ?? basename(ARTIFACT_DIR)
 const ARTIFACT_PATH = join(ARTIFACT_DIR, "artifact.json")
 
 const sha256 = (text: string): string => createHash("sha256").update(text, "utf8").digest("hex")
@@ -520,21 +531,17 @@ async function buildHostSeam(sessionId: string) {
 function testedSourceIdentity(): {
 	head: string
 	tree: string
-	files: Record<string, string>
+	trackedClean: boolean
 } {
 	const exec = (args: string[]): string =>
 		// biome-ignore lint/suspicious/noExplicitAny: node child_process at the test boundary
 		(require("node:child_process") as any).execFileSync("git", args, { cwd: REPO_ROOT, encoding: "utf8" }).trim()
-	const files: Record<string, string> = {}
-	for (const relative of [
-		"apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c1.committed-projection.host.test.ts",
-		"apps/vscode/src/sdk/SdkController.ts",
-		"apps/vscode/src/sdk/sdk-interaction-coordinator.ts",
-		"apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx",
-	]) {
-		files[relative] = sha256(readFileSync(join(REPO_ROOT, relative), "utf8"))
+	const porcelain = exec(["status", "--porcelain", "--untracked-files=no"])
+	return {
+		head: exec(["rev-parse", "HEAD"]),
+		tree: exec(["rev-parse", "HEAD^{tree}"]),
+		trackedClean: porcelain.length === 0,
 	}
-	return { head: exec(["rev-parse", "HEAD"]), tree: exec(["rev-parse", "HEAD^{tree}"]), files }
 }
 
 function askCards(state: ExtensionState): Array<{ ts?: number; ask?: string; text?: string }> {
@@ -681,31 +688,29 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C1 W1 committed approval projection — ho
 			if (!frame) throw new Error(`host producer did not publish frame "${label}"`)
 			return frame
 		})
+		const artifact = {
+			runId: RUN_ID,
+			source: testedSourceIdentity(),
+			identities: {
+				sessionId: SESSION_ID,
+				occurrenceA: { toolCallId: toolCallIdA, messageTs: messageTsA, command: commandA },
+				occurrenceB: { toolCallId: toolCallIdB, messageTs: messageTsB, command: commandB },
+			},
+			frames: artifactFrames,
+			observations: {
+				q15_1: { decisions: seam.decisions.length, executorAdmissions: 0 },
+				q15_2: { settled: "awaiting_approval -> streaming", executorAdmissions: 0 },
+				q15_3: { executorAdmissions: 1, toolCallId: toolCallIdB },
+				q13_1: { queuedFollowUps: seam.queuedFollowUps.length, executorAdmissionsBeforeOwnResponse: 0 },
+				q13_2: { duplicateResponseAdmissions: seam.executorInvocations.length },
+			},
+		}
+		// Self-validate the producer output through the SAME shared contract the
+		// consumer + paired runner read, so a malformed/partial frame or a broken
+		// occurrence join can never be written as a "qualified" artifact.
+		validateProjectionArtifact(artifact, { runId: RUN_ID, source: artifact.source })
 		mkdirSync(ARTIFACT_DIR, { recursive: true })
-		writeFileSync(
-			ARTIFACT_PATH,
-			JSON.stringify(
-				{
-					source: testedSourceIdentity(),
-					identities: {
-						sessionId: SESSION_ID,
-						occurrenceA: { toolCallId: toolCallIdA, messageTs: messageTsA, command: commandA },
-						occurrenceB: { toolCallId: toolCallIdB, messageTs: messageTsB, command: commandB },
-					},
-					frames: artifactFrames,
-					observations: {
-						q15_1: { decisions: seam.decisions.length, executorAdmissions: 0 },
-						q15_2: { settled: "awaiting_approval -> streaming", executorAdmissions: 0 },
-						q15_3: { executorAdmissions: 1, toolCallId: toolCallIdB },
-						q13_1: { queuedFollowUps: seam.queuedFollowUps.length, executorAdmissionsBeforeOwnResponse: 0 },
-						q13_2: { duplicateResponseAdmissions: seam.executorInvocations.length },
-					},
-				},
-				null,
-				2,
-			),
-			"utf8",
-		)
+		writeFileSync(ARTIFACT_PATH, JSON.stringify(artifact, null, 2), "utf8")
 		expect(seam.frames.filter((f) => f.label.startsWith("Q")).length).toBeGreaterThanOrEqual(publishedLabels.length)
 	})
 })
