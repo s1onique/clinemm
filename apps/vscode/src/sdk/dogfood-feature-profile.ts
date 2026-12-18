@@ -928,32 +928,41 @@ export const DOGFOOD_FEATURE_REGISTRY: readonly DogfoodFeatureDefinition[] = [
 		// read-only `code_intelligence` tool over the editor's EXISTING language
 		// providers.
 		//
-		// ACT-CLINEMM-ALS-04-C1 (W0 immediate precaution): the parent ACT closed
-		// D2 PARTIAL — the actual built-in language provider (S08) was never
-		// established — and the review identified read-authority (F01) and
-		// publication-continuity (F02) P0 qualification gaps. A capability whose
-		// data-admission and publication boundaries are NOT yet qualified is NOT
-		// a `DOGFOOD_DEFAULT_ON_QUALIFIED` capability: relabelling it as
-		// qualified would claim exactly the qualification that is missing. The
-		// truthful incumbent classification for a delivered-but-unqualified,
-		// authority-bearing read capability is `EXPLICIT_OPT_IN`: never
-		// activated by a profile default, reachable only through an explicit
-		// operator override (a controlled qualification fixture).
+		// ACT-CLINEMM-ALS-04-C1 (W0 immediate precaution) held this capability at
+		// `EXPLICIT_OPT_IN` while the C1 review's P0 read-authority (F01) and
+		// publication-continuity (F02) gaps were open. ACT-CLINEMM-ALS-04-C3
+		// (F13/F14/F15/F16) closed those gates at the source seam: a coherent
+		// synchronous source + disclosed-target authority check now runs at BOTH
+		// the dispatch and the publication boundary, session authority
+		// revocation/identity is monotonic, and the unsafe `hover` operation is
+		// REFUSED before any provider dispatch (`unavailable` /
+		// `hover_not_authorized`, no payload, no hidden route).
 		//
-		// STABLE DEFAULT OFF and DOGFOOD DEFAULT OFF therefore conserve BOTH
-		// profiles: neither advertises the tool by default. The existing
-		// operator override `CLINEMM_CODE_INTELLIGENCE` still works in either
-		// direction (`=1` for a controlled fixture, `=0` to disable).
-		label: "Read-only semantic code intelligence tool (behaviour-changing, unqualified)",
-		classification: "EXPLICIT_OPT_IN",
+		// ACT-CLINEMM-ALS-04-DOGFOOD-DEFAULT-01 — OPERATOR-AUTHORIZED DOGFOOD
+		// DEFAULT. The operator has explicitly authorized routine dogfood
+		// exercise of the C3 source-qualified REDUCED operation set
+		// (`definition` / `references`) so that the still-missing actual
+		// built-in provider witness (S08) can be acquired under ordinary dogfood
+		// selection. The honest classification is `DOGFOOD_DEFAULT_ON_QUALIFIED`:
+		// the profile makes the mechanism REACHABLE and does NOT widen what it
+		// decides or can read. This is NOT a claim that S08 passed — S08 remains
+		// NOT_EXECUTED — and the stable profile stays OFF.
+		//
+		// STABLE DEFAULT OFF: the public install keeps its incumbent tool set
+		// byte-for-byte. DOGFOOD DEFAULT ON: `CLINEMM_RUNTIME_PROFILE=dogfood`
+		// alone reaches the tool with no feature override. The existing operator
+		// override `CLINEMM_CODE_INTELLIGENCE` still wins in either direction
+		// (`=0` is the immediate disable override, `=1` the explicit enable).
+		label: "Read-only semantic code intelligence tool (behaviour-changing, reduced scope, source-qualified)",
+		classification: "DOGFOOD_DEFAULT_ON_QUALIFIED",
 		behaviour: "CHANGES",
 		authorityImpact: "SECURITY_OR_AUTHORITY",
 		overrideEnvVar: "CLINEMM_CODE_INTELLIGENCE",
 		stableDefault: false,
-		dogfoodDefault: false,
+		dogfoodDefault: true,
 		dogfoodOnly: false,
 		justification:
-			"ACT-CLINEMM-ALS-04-C1 W0. NOT ENABLED BY ANY PROFILE DEFAULT. Parent ACT-CLINEMM-ALS-04 closed D2 SEMANTIC_CODE_INTELLIGENCE_MVP_PARTIAL: the actual built-in language provider (S08) was never established, and the C1 review identified P0 read-authority (F01: incumbent read/ignore/deny authorization for the source and every disclosed target) and publication-continuity (F02: cancellation/authority change during async source resolution and result normalization) gaps. Making this capability reachable in dogfood would assert a qualification that does not exist, so it stays EXPLICIT_OPT_IN until C1 closes those gates and a separately authorized actual-provider qualification (S08) establishes the built-in provider witness. The operator's explicit `CLINEMM_CODE_INTELLIGENCE=1` override remains the ONLY activation channel and is intended for a controlled qualification fixture; it grants no new authority — the tool still answers only for an explicitly authorized workspace, under the incumbent read policy.",
+			"ACT-CLINEMM-ALS-04-DOGFOOD-DEFAULT-01 — ENABLED AS THE DOGFOOD PROFILE DEFAULT BY EXPLICIT OPERATOR AUTHORITY, AS A QUALIFIED CAPABILITY. Basis: the C3 source qualification (ACT-CLINEMM-ALS-04-C3, RED/GREEN) closed F13/F14/F15/F16 at the production seam and left a REDUCED operation set only — `definition` and `references` are retained, while `hover` is refused (`unavailable` / `hover_not_authorized`) before any provider dispatch with zero dispatch and no payload. The operator explicitly authorizes dogfood activation of that reduced set so that the actual built-in TS/JS provider witness (S08) can be acquired under ordinary dogfood selection without a second environment variable; S08 remains NOT_EXECUTED until real evidence arrives, and this classification asserts no S08 qualification. The qualified operating mode is preserved verbatim and NOTHING in it is widened by the profile: `authorityImpact` stays SECURITY_OR_AUTHORITY; the tool still answers only inside an explicitly task/session-authorized workspace under the incumbent read/ignore/deny policy, under editor workspace trust, under realpath containment for the source and EVERY disclosed target, with bounded results, the 5 s deadline and the one in-flight lane; a missing read policy still fails closed (`read_authority_unavailable`, zero dispatch); the coherent dispatch/publication authority gate, session authority identity/revocation and cancellation are untouched; and the operator override still wins in either direction (`CLINEMM_CODE_INTELLIGENCE=0` is the immediate disable override during dogfood, `=1` the explicit enable). The stable profile remains OFF, so the public install gains no new tool and no new read capability.",
 	},
 ] as const
 

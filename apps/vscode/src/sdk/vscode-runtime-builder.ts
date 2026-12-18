@@ -455,11 +455,14 @@ export async function createVscodeExtraTools(mcpHub: McpHub, options?: VscodeExt
 	}
 
 	// ACT-CLINEMM-ALS-04 — the ONE read-only semantic code-intelligence tool.
-	// ACT-CLINEMM-ALS-04-C1 (W0): the feature is `EXPLICIT_OPT_IN`, so BOTH
-	// profiles default OFF and the tool is registered only for an explicit
-	// operator override (a controlled qualification fixture). The builder
-	// injects the task-authorized workspace root, the editor trust read and
-	// the INCUMBENT read authority; an absent authority fails closed.
+	// ACT-CLINEMM-ALS-04-DOGFOOD-DEFAULT-01: the operator authorized the
+	// DOGFOOD profile default for the C3 source-qualified REDUCED operation set,
+	// so `CLINEMM_RUNTIME_PROFILE=dogfood` alone registers the tool while the
+	// STABLE profile stays OFF. The registration seam is unchanged: the tool is
+	// registered ONLY when the resolved registry bit is ON, and the operator
+	// override `CLINEMM_CODE_INTELLIGENCE` still wins in either direction. The
+	// builder injects the task-authorized workspace root, the editor trust read
+	// and the INCUMBENT read authority; an absent authority fails closed.
 	const editorModule = options?.codeIntelligenceEditorModule
 	if (resolveCodeIntelligenceEnabled()) {
 		tools.push(

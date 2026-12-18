@@ -575,6 +575,14 @@ describe("ACT-CLINEMM-DOGFOOD-FEATURE-PROFILE-01 (W4) — the feature profile wi
 			// registered with a STABLE default of OFF (the incumbent "yield"
 			// policy) and a DOGFOOD default of ON, so the profile changes it too.
 			"structured-command-join",
+			// ACT-CLINEMM-ALS-04-DOGFOOD-DEFAULT-01: the operator authorized the
+			// DOGFOOD profile default for the C3 source-qualified reduced-scope
+			// read-only semantic tool. Its STABLE default stays OFF (the public
+			// install gains no tool and no read capability) and its DOGFOOD
+			// default becomes ON, so the profile is now the only difference — no
+			// additional environment variable is required. S08 remains
+			// NOT_EXECUTED; this entry records the REGISTRY'S ACTUAL CONTENT.
+			"code-intelligence",
 		])
 
 		// The legacy env-var opt-in is PRESERVED verbatim: an explicit
