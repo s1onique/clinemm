@@ -39,3 +39,14 @@ DOGFOOD=INDEPENDENT
 FIRST_UNESTABLISHED_BOUNDARY=no committed gate-invocable production-mapping mutation producer (vtk08c7.production-mutants.ts), so the registered canonical target cannot establish its required `production-mutation` layer; then CP11 residual (per-job isolation, Elm failure path); then g09 exact-subject canonical PASS
 REOPEN_CONDITION=implement tools/formal-verification/verification/vtk08c7.production-mutants.ts (all M01-M08 variants, clean restore), close CP11 residuals, then run qualify.sh --target vtk-08-completion-admission on a clean committed subject and reconcile the ledger
 CODING_STATUS=OPEN (bounded partial)
+
+## SUPERSEDING FIELD UPDATE (C7-W3, subject 850cf38181156f6d0879ccbefaf52bb46f2bcb53 / tree e19c43a6757b5d1e2972ea1e4a7ebb2ab0baef85)
+
+CP01_CP12=CP01-CP12 subcases established on the committed subject by 33 registered real-seam witness cases (witness-correspondence producer exit 0, all case lines PASS) with prior source-justified exclusions for LIVE; CP11 per-job isolation (CP11e) and the Elm authority failure path (CP11f) now CLOSED; g06-cp-residuals attested in the work ledger
+QUALIFICATION_SUBJECT_HEAD_TREE=850cf38181156f6d0879ccbefaf52bb46f2bcb53 / e19c43a6757b5d1e2972ea1e4a7ebb2ab0baef85
+WITNESS_ROSTER=33 required case IDs across 4 suites (C2 4, C3 3, C4 11, C6 15); C7 additions CP04b, CP10c, CP11e, CP11f
+SEMANTIC_ATTESTATIONS=g08-canonical-target, g07-model-mutation-classifier, g07-m06-promoted-row, g07-m02-authority-variant, g05-t01-t08-model, g03-predecessor-regression, g06-cp01-cp12-closure-c7 (work ledger)
+MANDATORY_OUTSTANDING=root, repository-hygiene, extension-typecheck, g09-evidence-custody
+FIRST_UNESTABLISHED_BOUNDARY=no committed gate-invocable production-mapping mutation producer (tools/formal-verification/verification/vtk08c7.production-mutants.ts), so the registered canonical target still refuses with VTK08_REQUIRED_GATE_MISSING for its required `production-mutation` layer and cannot reach a complete K07 positive; also outstanding: host-verification ledger obligations repository-hygiene and extension-typecheck
+REOPEN_CONDITION=implement tools/formal-verification/verification/vtk08c7.production-mutants.ts (M01-M08 variants with designated-case kills and clean restored positive), then run the canonical target on a clean committed subject, reconcile the ledger, and re-verify the evidence manifest after the evidence-only closure commit
+CODING_STATUS=OPEN (bounded partial, D2)
