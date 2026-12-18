@@ -1,0 +1,33 @@
+(node:74106) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:74124) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/vtk08c2.mandatory-work-authority.discriminator.test.ts > ACT-CLINEMM-VTK-08-C2 W2 — mandatory work vs completion authority > A01 — a genuinely mandatory outstanding obligation HOLDS the completion gate
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c2.mandatory-work-authority.discriminator.test.ts > ACT-CLINEMM-VTK-08-C2 W2 — mandatory work vs completion authority > A02 — the matched eligible control RELEASES the gate after real settlement
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c2.mandatory-work-authority.discriminator.test.ts > ACT-CLINEMM-VTK-08-C2 W2 — mandatory work vs completion authority > A03 — a missing / wrong-oracle observation cannot satisfy the obligation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c2.mandatory-work-authority.discriminator.test.ts > ACT-CLINEMM-VTK-08-C2 W2 — mandatory work vs completion authority > A04 — an unrelated ledger's outstanding obligation cannot manufacture THIS ledger's hold
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c2.mandatory-work-authority.discriminator.test.ts > ACT-CLINEMM-VTK-08-C2 W2 — mandatory work vs completion authority > A04 — an unrelated ledger's outstanding obligation cannot manufacture THIS ledger's hold
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/vtk08c2.mandatory-work-authority.discriminator.test.ts (4 tests) 198ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  10:56:41
+   Duration  3.20s (transform 2.09s, setup 2.63s, import 297ms, tests 198ms, environment 0ms)
+
+exit=0
