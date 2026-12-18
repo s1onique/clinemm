@@ -1,0 +1,44 @@
+# Swamp identity / custody receipt (read-only, GIT_OPTIONAL_LOCKS=0)
+generated_utc=2026-12-18T21:15:01Z
+0681e1eedc7b37e4924376eff58b31d611cd1310
+bfa5def5c88f5d0ec170662e58332685f91920d0
+main
+origin	https://github.com/swamp-club/swamp.git (fetch)
+origin	https://github.com/swamp-club/swamp.git (push)
+status:
+stash:
+in-progress ops:
+none
+license head:
+Swamp
+Copyright (C) 2026 Elder Swamp Club, Inc.
+
+Swamp is licensed under the GNU Affero General Public License,
+version 3 only (AGPLv3).
+
+You may not use, modify, or distribute Swamp except in compliance
+with the terms of the AGPLv3.
+
+A copy of the AGPLv3 license text is provided in the file
+"COPYING" in this distribution.
+
+COPYING-EXCEPTION head:
+Version 2.1
+
+Swamp Extension and Definition Exception
+
+The terms of this exception are "additional permissions"
+under the GNU Affero General Public License Version 3 grant
+for Swamp.
+
+The copyright holders of Swamp grant you permission to
+develop and distribute software extensions and workflow,
+model, and other definitions for Swamp, and to license those
+extensions and definitions under terms of your choice,
+free-open or proprietary.  However, this permission only
+applies to extensions and definitions that:
+
+1. add functionality to or configure Swamp,
+
+2. interoperate with unmodified official versions of Swamp
+   released by Elder Swamp Club, Inc,

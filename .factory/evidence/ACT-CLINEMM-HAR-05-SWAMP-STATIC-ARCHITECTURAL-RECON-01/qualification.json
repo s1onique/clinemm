@@ -1,0 +1,83 @@
+{
+ "act_id": "ACT-CLINEMM-HAR-05-SWAMP-STATIC-ARCHITECTURAL-RECON-01",
+ "campaign": "HAR - Harness Architecture Reconnaissance",
+ "executed_at_utc": "2026-12-18T21:25:00Z",
+ "executor": "codium-clinemm4",
+ "mode": "STATIC_ONLY / UPSTREAM_READ_ONLY / CLINEMM_EVIDENCE_ONLY",
+ "implementation_authority": "NONE",
+ "decision": "D2",
+ "disposition": "D2 SWAMP_STATIC_ARCHITECTURAL_CORRESPONDENCE_PARTIAL",
+ "pinned_subjects": {
+  "clinemm": {
+   "entry_head": "cad166ff09d95dea8e4cd74ad8a89701d429f13d",
+   "entry_tree": "a9caf8a1ddd967db2ee5ba08955dab304421df71"
+  },
+  "swamp": {
+   "head": "0681e1eedc7b37e4924376eff58b31d611cd1310",
+   "tree": "bfa5def5c88f5d0ec170662e58332685f91920d0"
+  }
+ },
+ "parent_custody": {
+  "har01": "manifest 15 OK; subtree b21ca6ed... byte-identical at ENTRY_HEAD; delivery commit ancestor",
+  "har02": "manifest 14 OK; subtree cc73524d... byte-identical; delivery commit not ancestor",
+  "har03": "manifest 14 OK; subtree 6ccded6f... byte-identical; delivery commit not ancestor",
+  "har04": "manifest 13 OK; subtree 38cf496f... byte-identical; delivery commit not ancestor"
+ },
+ "row_counts": {
+  "mechanism_matrix": 12,
+  "falsification_register": 10,
+  "inherited_crosswalk": 12,
+  "adoption_candidates": 5,
+  "new_candidates": 0,
+  "first_wave_slices": 2,
+  "source_references": {
+   "total": 56,
+   "swamp": 40,
+   "clinemm": 16
+  }
+ },
+ "outcomes": {
+  "swamp_selected_runtime": "ordinary workflow execution via src/cli workflow commands -> src/domain/workflows/execution_service.ts DefaultStepExecutor (awaitsStartRecorded=true) with a RunCheckpointer injected (workflow_run_checkpointer.ts); defaults are no-op (NO_RUN_CHECKPOINTS/OPEN_RUN_WRITE_FENCE/unclaimedRuns); recovery via workflow_recover -> recovery_assessment.ts",
+  "swamp_start_recording_status": "RECORDED_START_BEFORE_EFFECT for selected DefaultStepExecutor with a real journal/commit checkpointer (SW-09..SW-15, SW-04/05/07); scope-limited by no-op defaults (SW-15) and 'no-unit' outcome (SW-05); progress checkpoint failures logged, not fatal (SW-07); durability is application-record, not fsync",
+  "swamp_recovery_authority_status": "guard-presence gate + operator --acknowledge-unknown; fingerprint mismatch refuses recovery; legacy missing definitionFingerprint refuses; no auto-retry of unknown effects (SW-17/SW-18/SW-40)",
+  "swamp_verification_receipt_status": "adaptation of source-established cheat sheet: 6/6 rules applied to Swamp's attestation model",
+  "swamp_worker_provenance_status": "fail-not-local contract for placed steps outside orchestrator (SW-33 comment); dispatcher default null (SW-34); target-pinned placement bypasses unverified filter (SW-36); design doc DOCUMENTED only (SW-35); concrete DispatchService/containment NOT_ESTABLISHED"
+ },
+ "unresolved_rows": {
+  "H09": "versioned resource/artifact output repository not read in depth; NOT_ESTABLISHED",
+  "H11": "no provider/model transport harness located in this pass; NOT_ESTABLISHED",
+  "F01": "admission conservation under concurrency not proven; NOT_ESTABLISHED",
+  "F05": "join/notification conservation not proven; NOT_ESTABLISHED",
+  "C7": "manifest-scoped extension capability enforcement NOT_ESTABLISHED",
+  "C10": "argument-revision authority not established in Swamp workflow path; NOT_ESTABLISHED",
+  "worker_dispatch_service": "concrete DispatchService/method authorization/credential boundary not fully read"
+ },
+ "reopen_conditions": [
+  "Reopen H12/F10 with an authorized offline witness feeding a malformed/stale/wrong-subject/false-gate receipt into the real ClineMM qualification consumer.",
+  "Reopen F07/A with an authorized production-seam witness rejecting the start-record commit and asserting zero dispatch/effect.",
+  "Reopen F04/C with a witness for a stale owner's write after takeover and an altered frozen input/definition resume attempt.",
+  "Reopen F06/E with a placed-but-unavailable worker witness (no local fallback).",
+  "Reopen H09 with a dedicated versioned-resource/artifact output-repository recon.",
+  "Reopen H11 only with a dedicated provider-protocol recon; remote step dispatch is not inference."
+ ],
+ "flags": {
+  "RUNTIME_EXECUTION": "NOT_EXECUTED",
+  "FORMAL_VERIFICATION_EXECUTION": "NOT_EXECUTED",
+  "LIVE_QUALIFICATION": "NOT_EXECUTED",
+  "PRODUCTION_DELTA": "NONE",
+  "SWAMP_MUTATION": "NONE",
+  "PUSH": "NOT_PERFORMED",
+  "SCENARIOS": "NOT_EXECUTED"
+ },
+ "validation_receipts": {
+  "json_parse": "PASS (subjects.json, source-index.json, mechanism-matrix.json, qualification.json)",
+  "matrix_population": "PASS H01-H12 exactly 12 rows; required schema fields; disposition/evidence_class vocabularies valid",
+  "falsification_population": "PASS F01-F10 exactly 10 rows; RUNTIME_STATUS=NOT_EXECUTED marker per row",
+  "crosswalk_rows": "PASS C1-C12 exactly 12 rows; 5 adoption candidates; 3 first-wave slices",
+  "source_refs_and_bounds": "PASS 57 refs (41 SW, 16 CM); every blob matches git rev-parse <commit>:<path> and every line range within the pinned blob",
+  "all_used_refs_defined": "PASS (no undefined reference id; 56 used, 57 defined)",
+  "render_consistency": "PASS mechanism-matrix.md reflects every json row and disposition",
+  "manifest_verify": "recorded after sealing in terminal report (not inside the manifest)"
+ },
+ "validation_receipt_file": "raw/05-validation.txt"
+}

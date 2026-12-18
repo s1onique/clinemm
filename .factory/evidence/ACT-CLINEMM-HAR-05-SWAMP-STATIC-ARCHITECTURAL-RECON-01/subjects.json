@@ -1,0 +1,128 @@
+{
+ "act_id": "ACT-CLINEMM-HAR-05-SWAMP-STATIC-ARCHITECTURAL-RECON-01",
+ "campaign": "HAR - Harness Architecture Reconnaissance",
+ "frozen_at_utc": "2026-12-18T21:15:00Z",
+ "mode": "STATIC_ONLY / UPSTREAM_READ_ONLY / CLINEMM_EVIDENCE_ONLY",
+ "implementation_authority": "NONE",
+ "executor": "codium-clinemm4",
+ "admission_result": "ADMITTED",
+ "subjects": {
+  "clinemm": {
+   "role": "target-and-comparative-subject",
+   "absolute_path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+   "git_root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+   "remote_origin": "git@github.com:s1onique/clinemm.git",
+   "origin_identity": "s1onique/clinemm configured mirror",
+   "branch": "refs/heads/main",
+   "head_state": "attached",
+   "head_commit": "cad166ff09d95dea8e4cd74ad8a89701d429f13d",
+   "head_tree": "a9caf8a1ddd967db2ee5ba08955dab304421df71",
+   "tracked_worktree_status": "clean at entry",
+   "untracked_at_entry": [
+    ".factory/evidence/ACT-CLINEMM-HAR-05-SWAMP-STATIC-ARCHITECTURAL-RECON-01/ (this new ACT-owned evidence root only)"
+   ],
+   "in_progress_git_operations": "none",
+   "protected_stash_refs": [
+    {
+     "ref": "stash@{0}",
+     "oid": "2419b000f533af247bce3457bbfa29118e96eb35",
+     "message": "On main: SEP01-baseline-vscode",
+     "inspected": false,
+     "disposition": "preserved by identity only; not inspected, not applied, not dropped"
+    }
+   ],
+   "version_hints": {
+    "monorepo": "@cline/packages (private, bun workspaces)",
+    "toolchain": "Bun 1.4.2 / Node >=22"
+   },
+   "upstream_license": {
+    "spdx": "Apache-2.0",
+    "path": "LICENSE"
+   }
+  },
+  "swamp": {
+   "role": "comparative-subject",
+   "absolute_path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/swamp",
+   "git_root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/swamp",
+   "remote_origin": "https://github.com/swamp-club/swamp.git",
+   "origin_identity": "swamp-club/swamp expected upstream",
+   "branch": "refs/heads/main",
+   "head_state": "attached",
+   "head_commit": "0681e1eedc7b37e4924376eff58b31d611cd1310",
+   "head_tree": "bfa5def5c88f5d0ec170662e58332685f91920d0",
+   "sampled_orientation_commit": "0681e1eedc7b37e4924376eff58b31d611cd1310",
+   "sampled_orientation_tree": "bfa5def5c88f5d0ec170662e58332685f91920d0",
+   "orientation_match": "local HEAD/tree equals public orientation sample; all claims re-derived from local pinned objects",
+   "tracked_worktree_status": "clean at entry",
+   "untracked_at_entry": [],
+   "in_progress_git_operations": "none",
+   "protected_stash_refs": [],
+   "read_only_guarantee": "all source claims from git show/rev-parse of pinned objects; no checkout, build, install, execution or mutation; GIT_OPTIONAL_LOCKS=0 for read queries",
+   "version_hints": {
+    "runtime": "Deno (deno.json/deno.lock present; no root package.json)",
+    "manifest_files": "deno.json, deno.lock"
+   },
+   "upstream_license": {
+    "spdx": "AGPL-3.0-only",
+    "path": "LICENSE",
+    "header": "GNU Affero General Public License, version 3 only (AGPLv3)",
+    "exception_file": "COPYING-EXCEPTION",
+    "exception_summary": "Swamp Extension and Definition Exception v2.1: additional permission to develop/distribute extensions and workflow/model definitions under terms of the author's choice, for definitions adding functionality to or interoperating with unmodified official Swamp",
+    "reuse_note": "AGPLv3 core + narrow extension/definition exception. No substantial implementation copied, no dependency imported, no assertion the exception covers unrelated use. Only independent design ideas extracted."
+   }
+  }
+ },
+ "parent_custody": {
+  "har01": {
+   "evidence_subtree_delivery": "b21ca6ed1590c018f7112fa9cd8d12612e1bd5ea",
+   "evidence_subtree_entry_head": "b21ca6ed1590c018f7112fa9cd8d12612e1bd5ea",
+   "manifest": "shasum -c: 15 OK, 0 failing",
+   "ancestry": "delivery commit 1e858c3f9c3fd7c638049c331bfbe1866ceadc46 is an ancestor of ENTRY_HEAD",
+   "identity_note": "delivery tree 622c6fb1a4a01fe660c4efe0c0f2b2efc2704be4 matches reported; subtree byte-identical at ENTRY_HEAD"
+  },
+  "har02": {
+   "evidence_subtree_delivery": "cc73524d0787bdcdd7f7cb420235c9629e613a63",
+   "evidence_subtree_entry_head": "cc73524d0787bdcdd7f7cb420235c9629e613a63",
+   "manifest": "shasum -c: 14 OK, 0 failing",
+   "ancestry": "delivery commit 4d09e045cadab31c4b10c9d2a52e3cac3dad0670 not an ancestor; byte-equivalent subtree",
+   "identity_note": "delivery tree f9607cff5bf7951d97935f5c5af90074e42af447 matches reported"
+  },
+  "har03": {
+   "evidence_subtree_delivery": "6ccded6f78339117831c85c87e3087cc5a2151d9",
+   "evidence_subtree_entry_head": "6ccded6f78339117831c85c87e3087cc5a2151d9",
+   "manifest": "shasum -c: 14 OK, 0 failing",
+   "ancestry": "delivery commit c022041276fa4d6225309c384645fc9adc9810f4 not an ancestor; byte-equivalent subtree",
+   "identity_note": "delivery tree 0ad27941710553200fdc2a30e02c358cddd9177a matches reported"
+  },
+  "har04": {
+   "evidence_subtree_delivery": "38cf496f3bdbb698b81e596926d98bec00747d6e",
+   "evidence_subtree_entry_head": "38cf496f3bdbb698b81e596926d98bec00747d6e",
+   "manifest": "shasum -c: 13 OK, 0 failing",
+   "ancestry": "delivery commit 24786a53af50d3eef21f2eb2e1d5135e2a3a8a1a not an ancestor; byte-equivalent subtree",
+   "identity_note": "delivery tree 153698ebd54157d476e4c01612b41134232d7f1c matches reported"
+  },
+  "disposition_note": "Prior dispositions conserved unchanged; not reopened. Historical objects present locally; no fetch/reconstruction."
+ },
+ "parallel_authority_not_reopened": [
+  "HAA-01 and its approval-revision/dispatch follow-up",
+  "VTK-AA (approval authority)",
+  "EAC/TOCA (terminal observation authority)",
+  "BWA (background work authority)",
+  "Factory/verification tracks"
+ ],
+ "evidence_classes": {
+  "REAL_SOURCE": "exact pinned source text",
+  "STRUCTURAL": "source-supported composition/caller path",
+  "DOCUMENTED": "pinned source docs/comments",
+  "INFERRED": "reasoned but not directly pinned",
+  "NOT_ESTABLISHED": "bounded absence or scope excluded"
+ },
+ "flags": {
+  "RUNTIME_EXECUTION": "NOT_EXECUTED",
+  "FORMAL_VERIFICATION_EXECUTION": "NOT_EXECUTED",
+  "LIVE_QUALIFICATION": "NOT_EXECUTED",
+  "PRODUCTION_DELTA": "NONE",
+  "SWAMP_MUTATION": "NONE",
+  "PUSH": "NOT_PERFORMED"
+ }
+}

@@ -1,0 +1,62 @@
+# HAR-05 Swamp source-search receipt (read-only pinned objects, GIT_OPTIONAL_LOCKS=0)
+generated_utc=2026-12-18T21:15:18Z
+## recorded-start / StepStartUnrecordedError callers in execution_service.ts
+104:  NO_RUN_CHECKPOINTS,
+500:import { StepStartUnrecordedError } from "./step_start.ts";
+1095:  /** resolves once the step's start is recorded; rejects with StepStartUnrecordedError */
+1096:  startRecorded?: () => Promise<void>;
+1168:   * awaits ctx.startRecorded itself, before any side effect (a vault read
+1172:  readonly awaitsStartRecorded?: boolean;
+1642:  readonly awaitsStartRecorded = true;
+2690:      await ctx.startRecorded?.();
+2745:      if (!readsVault) await ctx.startRecorded?.();
+3701:  runClaims: WorkflowRunClaims = unclaimedRuns;
+3709:  runCheckpointer: RunCheckpointer = NO_RUN_CHECKPOINTS;
+3747:  runWriteFence: RunWriteFence = OPEN_RUN_WRITE_FENCE;
+7916:          startRecorded: () =>
+8085:        if (startError instanceof StepStartUnrecordedError) {
+8092:        error instanceof StepStartUnrecordedError
+8904:      if (error instanceof StepStartUnrecordedError) {
+8906:        throw new StepStartUnrecordedError(error.cause, {
+9048:        if (!this.executor.awaitsStartRecorded) await ctx.startRecorded?.();
+9597:  /** rejects with StepStartUnrecordedError when the start did not commit */
+9654:          if (this.runCheckpointer.overlapsStarts?.() === true) {
+9724:          if (!(error instanceof StepStartUnrecordedError)) throw error;
+9775:    if (!(error instanceof StepStartUnrecordedError)) return error;
+10396:  if (!(error instanceof StepStartUnrecordedError)) return;
+10431:    new StepStartUnrecordedError(
+## run_checkpointer contract
+24:   * a failed progress checkpoint is logged and the run goes on; rejects only
+25:   * with StepStartUnrecordedError, when a start could not commit
+27:  checkpoint(run: WorkflowRun): Promise<void>;
+36:export const NO_RUN_CHECKPOINTS: RunCheckpointer = {
+37:  checkpoint: () => Promise.resolve(),
+## blob OIDs
+blob 4845ba651e6d456b7fe1cf2b180b504e5e95f660  src/domain/workflows/execution_service.ts
+blob ec42d110cbc441a26e55fac5a76d23f71b2d1ab2  src/domain/workflows/step_start.ts
+blob a3c3ba6dfdf68a361d4b9f46c0c13efdcd60dc49  src/domain/workflows/run_checkpointer.ts
+blob 9d2ed86c1d67c415f8c3fc9ce2eb68ee47d031d6  src/infrastructure/persistence/workflow_run_checkpointer.ts
+blob 65719e3c82477998deffc32ed56945e11812bf88  src/domain/workflows/recovery_assessment.ts
+blob 03106aaf845f4becde4e7daa0a0d9eaaa8625f3b  src/domain/workflows/workflow_fingerprint.ts
+blob 44e6c2a12fbf57ff286e847e3893095bcea4cb58  src/domain/workflows/resume_input_guard.ts
+blob ae3c3d5bed18ff09868111995acdecb9395484bb  src/domain/workflows/run_claim.ts
+blob 7c3edbe5e23dcb84adf50f31a9c4f245c30db134  src/domain/workflows/run_write_fence.ts
+blob 1c9c07959bcedd281c0ca30f28b0832e3036e95c  src/serve/run_write_fence.ts
+blob bbbb5c758efe181a3260c7274d5b509a3b8c97d4  src/domain/workflows/input_provenance.ts
+blob 2c70cc9ce015b69bda0fc68d050101f5c38a9d30  scripts/build_attestation.ts
+blob 0d4e157d578655bebb882b6da67ec67151e9b21b  .github/workflows/ci.yml
+blob 0472876c83c4aad1404ac28473d4d4a8dd942adf  scripts/check_review_verdict.ts
+blob 91a58dbe6f9e9f6370ab188452bdf71fe4aaabae  verification/workflow-verify-build.yaml
+blob 0443686b617b1f0c8c93c16018e642a19b3eac5f  src/domain/remote/remote_dispatch.ts
+blob 3add3a15bdec3deab72c7cbbdd50c6d72142751d  design/enablers/remote-execution.md
+blob b84d044f8efee87697f654c744217b5d908113f6  src/domain/remote/scheduler.ts
+blob 6fc9a4fb12f5d1643ec4dc7e87695c3c4fb1f0be  src/domain/datastore_v3/writer_lease.ts
+blob 7a98b5db58a4c9a0a51352b5c567283eec80c76a  src/domain/datastore_v3/intent.ts
+blob 2fbb5fa789c488f890a3b25e262c518d99e5d61e  src/domain/workflows/workflow_run.ts
+blob 042ec86c3368ecec0d1c392a51698fef9551bdf5  src/domain/workflows/continuation_claim.ts
+blob 3f2f334b424f826f5cfb3431b426ca9f37c2dc3f  src/domain/workflows/gate_state.ts
+blob 151118acf9d827856ed60067728685feff677dea  src/domain/workflows/failed_step_retry.ts
+blob 5a4c8e9f1e03427003ca5c141b6a59c93c77142f  src/domain/workflows/orphaned_run_reaper.ts
+blob b0ef44d219ff6ad44a1e656230137871d0bf6dea  src/domain/workflows/run_handover.ts
+blob c40ce861b91bed6b43c6eca72f3f6cc4e635968d  src/domain/workflows/run_interruption.ts
+blob c1ca0be2b47219298ba8600e8b93ee73d2bfebb4  src/domain/audit/audit_service.ts

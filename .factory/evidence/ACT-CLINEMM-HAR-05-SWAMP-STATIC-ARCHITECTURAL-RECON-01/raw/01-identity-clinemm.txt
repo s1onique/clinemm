@@ -1,0 +1,13 @@
+# HAR-05 identity / custody receipt (read-only)
+generated_utc=2026-12-18T21:15:01Z
+## ClineMM
+cad166ff09d95dea8e4cd74ad8a89701d429f13d
+a9caf8a1ddd967db2ee5ba08955dab304421df71
+main
+origin	git@github.com:s1onique/clinemm.git (fetch)
+origin	git@github.com:s1onique/clinemm.git (push)
+?? .factory/evidence/ACT-CLINEMM-HAR-05-SWAMP-STATIC-ARCHITECTURAL-RECON-01/raw/01-identity-clinemm.txt
+stash:
+2419b000f533af247bce3457bbfa29118e96eb35 stash@{0} On main: SEP01-baseline-vscode
+in-progress ops:
+none

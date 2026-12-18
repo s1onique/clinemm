@@ -1,0 +1,30 @@
+# HAR-05 validation receipt (local, read-only over ACT evidence + pinned git objects)
+PASS json parse subjects.json
+PASS json parse source-index.json
+PASS json parse mechanism-matrix.json
+PASS json parse qualification.json
+PASS matrix 12 rows (got 12)
+PASS matrix ids H01..H12
+PASS every matrix row has required schema fields
+PASS disposition vocabulary valid
+PASS evidence_class vocabulary valid
+PASS falsification F01..F10 (got 10)
+PASS F01 NOT_EXECUTED marker
+PASS F02 NOT_EXECUTED marker
+PASS F03 NOT_EXECUTED marker
+PASS F04 NOT_EXECUTED marker
+PASS F05 NOT_EXECUTED marker
+PASS F06 NOT_EXECUTED marker
+PASS F07 NOT_EXECUTED marker
+PASS F08 NOT_EXECUTED marker
+PASS F09 NOT_EXECUTED marker
+PASS F10 NOT_EXECUTED marker
+PASS crosswalk C1..C12 (got ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'C11', 'C12'])
+PASS <=5 adoption candidates (got 5)
+PASS <=3 first-wave slices (got 3)
+PASS all used refs defined (undefined: [])
+PASS matrix refs defined (undefined: [])
+used_refs 56 defined_refs 57
+PASS all 57 refs: blob matches pinned commit and line range within bounds
+PASS mechanism-matrix.md reflects every json row/disposition
+OVERALL PASS
