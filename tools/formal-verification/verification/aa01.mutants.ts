@@ -1,4 +1,4 @@
-// ACT-CLINEMM-VTK-AA-01-C1 — W3 ADVERSARIAL PROOF-MUTANT CAMPAIGN (M01–M10).
+// ACT-CLINEMM-VTK-AA-01-C2 — W3 ADVERSARIAL PROOF-MUTANT CAMPAIGN (M01–M20).
 //
 // Each mutant applies ONE textual mutation to a DISPOSABLE COPY of the
 // byte-conserved model (the source model is never mutated) and requires Dafny
@@ -22,7 +22,7 @@ import { fileURLToPath } from "node:url"
 const HERE = dirname(fileURLToPath(import.meta.url))
 const MODEL = join(HERE, "aa01.auto-approval-authority.dfy")
 const DAFNY = process.env.DAFNY_BIN ?? "dafny"
-const EXPECTED_MODEL_SHA256 = "7019919eb296bfcfc2041d155b853a68664e6184f81e7de823bb2fa8f6b15766"
+const EXPECTED_MODEL_SHA256 = "640f8623567b8a34be184ee3518e093420a1b24f9d36602497d216a62eb8a9d9"
 
 interface ProofMutant {
 	readonly id: string
@@ -37,42 +37,43 @@ const MUTANTS: readonly ProofMutant[] = [
 	{
 		id: "M01",
 		property: "authority-context conservation (ALL composition)",
-		description: "Compose drops workspace roots + path evidence during manual-base -> ALL composition",
+		description: "Compose drops the canonical root set, cwd presence and bound evidence during manual-base -> ALL composition",
 		oldText:
-			"      base.workspaceRootsPresent,\n      base.cwdPresent,\n      base.pathEvidence,\n      base.pathBearing,",
-		newText: "      false,\n      base.cwdPresent,\n      Missing,\n      base.pathBearing,",
+			"      base.roots,\n      base.cwd,\n      base.cwdPresent,\n      base.evidence,",
+		newText: "      {},\n      base.cwd,\n      false,\n      NoEvidence,",
 		expectedLemma: "AA01_CompositionConserves",
 	},
 	{
 		id: "M02",
 		property: "hard-veto absorption",
 		description: "Decide converts an independent hard DENY into an executable AutoGrant",
-		oldText: "  if c.denyRule then Deny",
-		newText: "  if c.denyRule then AutoGrant",
+		oldText: "  if c.denyRule then\n    Deny(RHardDeny)",
+		newText: "  if c.denyRule then\n    AutoGrant",
 		expectedLemma: "AA02_HardDenyAbsorbing",
 	},
 	{
 		id: "M03",
 		property: "independent operator requirement preserved under ALL",
-		description: "Compose erases the separate operator requirement under ALL",
+		description: "Compose erases the separate authenticated requirement under ALL",
 		oldText: "      base.denyRule,\n      base.independentRequirement,",
 		newText: "      base.denyRule,\n      false,",
-		expectedLemma: "AA02_IndependentRequirementPreserved",
+		expectedLemma: "AA02_IndependentRequirementBlocked",
 	},
 	{
 		id: "M04",
 		property: "response owner/task/epoch binding",
-		description: "ValidResponse accepts a response whose owner is not the live active task/epoch",
-		oldText: "  r.ownerTask == st.activeTask && r.ownerEpoch == st.activeEpoch &&\n",
-		newText: "",
+		description: "ValidApproval accepts a response whose owner is not the live active task/epoch",
+		oldText:
+			"  r.kind == Approve &&\n  r.ownerTask == o.ownerTask && r.ownerEpoch == o.ownerEpoch &&\n  r.ownerTask == st.activeTask && r.ownerEpoch == st.activeEpoch &&\n",
+		newText: "  r.kind == Approve &&\n  r.ownerTask == o.ownerTask && r.ownerEpoch == o.ownerEpoch &&\n",
 		expectedLemma: "AA06_StaleBindingInert",
 	},
 	{
 		id: "M05",
-		property: "at most one dispatch per occurrence",
-		description: "DispatchPermitted forgets the already-dispatched exclusion (retry double-dispatch)",
-		oldText: "  o !in st.dispatched &&\n  o !in st.revoked &&",
-		newText: "  o !in st.revoked &&",
+		property: "at most one dispatch event per occurrence",
+		description: "DispatchPermitted forgets the already-dispatched exclusion (retry emits a duplicate dispatch event)",
+		oldText: "  o in Authorized(st) &&\n  o !in st.dispatched &&\n  o !in st.revoked &&",
+		newText: "  o in Authorized(st) &&\n  o !in st.revoked &&",
 		expectedLemma: "AA07_AtMostOneDispatch",
 	},
 	{
@@ -80,7 +81,7 @@ const MUTANTS: readonly ProofMutant[] = [
 		property: "pre-dispatch revocation blocks the invalid grant",
 		description: "Revoke becomes a no-op before dispatch (revoked grant stays executable)",
 		oldText:
-			"    st.(revoked := st.revoked + {o},\n       pending := st.pending - {o},\n       autoGranted := st.autoGranted - {o},\n       manualGranted := st.manualGranted - {o})",
+			"    st.(revoked := st.revoked + {o},\n       pending := st.pending - {o},\n       blocked := st.blocked - {o},\n       pendingRev := st.pendingRev - {o},\n       autoGranted := st.autoGranted - {o},\n       manualGranted := st.manualGranted - {o},\n       separateGranted := st.separateGranted - {o})",
 		newText: "    st",
 		expectedLemma: "AA08_PreDispatchRevokeBlocks",
 	},
@@ -88,37 +89,131 @@ const MUTANTS: readonly ProofMutant[] = [
 		id: "M07",
 		property: "auto-grant never manufactures own pending",
 		description: "AdmitAndDecide registers an own pending manual obligation for an AutoGrant",
-		oldText: "  if Decide(c) == AutoGrant then\n    st1.(autoGranted := st1.autoGranted + {o})",
+		oldText: "    if Decide(c).AutoGrant? then\n      st1.(autoGranted := st1.autoGranted + {o})",
 		newText:
-			"  if Decide(c) == AutoGrant then\n    st1.(autoGranted := st1.autoGranted + {o}, pending := st1.pending + {o})",
+			"    if Decide(c).AutoGrant? then\n      st1.(autoGranted := st1.autoGranted + {o}, pending := st1.pending + {o})",
 		expectedLemma: "AA04_AutoGrantNoOwnPending",
 	},
 	{
 		id: "M08",
 		property: "independent pending survives unrelated auto-dispatch",
 		description: "Dispatch clears unrelated pending obligations when an auto occurrence dispatches",
-		oldText: "    st.(dispatched := st.dispatched + {o})",
-		newText: "    st.(dispatched := st.dispatched + {o}, pending := {})",
+		oldText: "    st.(dispatched := st.dispatched + {o}, dispatchLog := st.dispatchLog + [o])",
+		newText:
+			"    st.(dispatched := st.dispatched + {o}, dispatchLog := st.dispatchLog + [o], pending := {})",
 		expectedLemma: "AA09_IndependentPendingSurvivesAutoDispatch",
 	},
 	{
 		id: "M09",
 		property: "distinct same-text occurrences are never coalesced",
-		description: "AdmitAndDecide deduplicates auto-grants by command text instead of occurrence identity",
-		oldText: "  if Decide(c) == AutoGrant then\n    st1.(autoGranted := st1.autoGranted + {o})",
+		description: "AdmitAndDecide deduplicates auto-grants by command fingerprint instead of occurrence identity",
+		oldText: "    if Decide(c).AutoGrant? then\n      st1.(autoGranted := st1.autoGranted + {o})",
 		newText:
-			"  if Decide(c) == AutoGrant then\n    (if (exists x :: x in st1.autoGranted && x.text == o.text) then st1\n     else st1.(autoGranted := st1.autoGranted + {o}))",
+			"    if Decide(c).AutoGrant? then\n      (if (exists x :: x in st1.autoGranted && x.fingerprint == o.fingerprint) then st1\n       else st1.(autoGranted := st1.autoGranted + {o}))",
 		expectedLemma: "AA07_DistinctSameTextNotCoalesced",
 	},
 	{
 		id: "M10",
-		property: "invalid/unknown mandatory facts never become a grant",
-		description: "Decide accepts Missing path evidence as present on the path-bearing gate",
+		property: "substituted/unbound mandatory evidence never becomes a grant",
+		description: "Decide treats a present-but-unbound evidence record as bound (root/cwd/operand substitution accepted)",
+		oldText: "  else if c.pathBearing && !EvidenceBound(c) then",
+		newText: "  else if c.pathBearing && c.evidence.NoEvidence? then",
+		expectedLemma: "AA01_EvidenceSubstitutionRejected",
+	},
+	{
+		id: "M11",
+		property: "matching rejection settles the pending obligation",
+		description: "ConsumeResponse drops the rejection branch so a matching NO is inert and leaves the obligation pending",
 		oldText:
-			"  else if c.pathBearing && (c.pathEvidence != Present || !c.workspaceRootsPresent || !c.cwdPresent) then",
+			"  else if ValidRejection(st, o, r) then\n    st.(pending := st.pending - {o},\n       pendingRev := st.pendingRev - {o},\n       rejected := st.rejected + {o})\n  else\n    st",
+		newText: "  else\n    st",
+		expectedLemma: "AA06_MatchingRejectionSettles",
+	},
+	{
+		id: "M12",
+		property: "terminal rejection cannot be revived by a later matching YES",
+		description: "ValidApproval accepts a rejected occurrence (a later YES resurrects authority)",
+		oldText:
+			"  o in st.pending &&\n  o in st.pendingRev &&\n  r.interactionRevision == st.pendingRev[o] &&\n  o !in st.autoGranted &&\n  o !in st.manualGranted &&\n  o !in st.separateGranted &&\n  o !in st.revoked &&\n  o !in st.rejected",
 		newText:
-			"  else if c.pathBearing && (c.pathEvidence == Invalid || !c.workspaceRootsPresent || !c.cwdPresent) then",
-		expectedLemma: "AA01_MissingEvidenceNeverGrants",
+			"  (o in st.pending || o in st.rejected) &&\n  o !in st.autoGranted &&\n  o !in st.manualGranted &&\n  o !in st.separateGranted &&\n  o !in st.revoked",
+		expectedLemma: "AA06_RejectionNotRevivedByLaterApproval",
+	},
+	{
+		id: "M13",
+		property: "requirement-blocked obligation cannot be satisfied by an ordinary manual YES",
+		description: "Decide collapses a BlockedAsk into an OrdinaryAsk (ordinary YES becomes authorized)",
+		oldText: "  else if c.independentRequirement then\n    BlockedAsk(RIndependent)",
+		newText: "  else if c.independentRequirement then\n    OrdinaryAsk(RIndependent)",
+		expectedLemma: "AA02_IndependentRequirementBlocked",
+	},
+	{
+		id: "M14",
+		property: "admission guard rejects a stale/foreign occurrence",
+		description: "AdmitEnabled forgets the live owner identity check (stale task/epoch admission accepted)",
+		oldText: "  o !in st.admitted &&\n  IsActive(st, o) &&\n",
+		newText: "  o !in st.admitted &&\n",
+		expectedLemma: "AA04_StaleAdmissionRefused",
+	},
+	{
+		id: "M15",
+		property: "duplicate/revoked/settled occurrence cannot be re-admitted",
+		description: "AdmitEnabled drops the admitted/revoked/rejected exclusions (re-admission re-creates authority)",
+		oldText:
+			"  o !in st.admitted &&\n  IsActive(st, o) &&\n  o !in st.revoked &&\n  o !in st.rejected &&\n",
+		newText: "  IsActive(st, o) &&\n",
+		expectedLemma: "AA04_DuplicateAdmissionNoAuthority",
+	},
+	{
+		id: "M16",
+		property: "stable origin key cannot be substituted with a differing fingerprint",
+		description: "AdmitEnabled drops the same-key-different-fingerprint guard",
+		oldText:
+			"  (forall a :: a in st.admitted ==> (!(a.occId == o.occId && a.ownerTask == o.ownerTask &&\n                a.ownerEpoch == o.ownerEpoch && a.fingerprint != o.fingerprint)))",
+		newText: "  true",
+		expectedLemma: "AA07_KeySubstitutionRefused",
+	},
+	{
+		id: "M17",
+		property: "task/epoch switch invalidates stale responses and stale grants",
+		description: "SwitchIdentity becomes a no-op (old identity stays live; stale response accepted)",
+		oldText: "  st.(activeTask := task, activeEpoch := epoch)",
+		newText: "  st",
+		expectedLemma: "AA08_SwitchIdentityBlocksStalePending",
+	},
+	{
+		id: "M18",
+		property: "root/evidence identity conserved while presence bits remain true",
+		description: "EvidenceBound ignores the canonical root identity (root substitution accepted)",
+		oldText:
+			"    c.evidence.roots == c.roots &&\n    c.evidence.cwd == c.cwd &&\n    c.evidence.operand == c.operand &&\n",
+		newText: "    c.evidence.cwd == c.cwd &&\n    c.evidence.operand == c.operand &&\n",
+		expectedLemma: "AA01_EvidenceSubstitutionRejected",
+	},
+	{
+		id: "M19",
+		property: "stale publication cannot supersede the authoritative current state",
+		description: "Publish ignores the publication revision guard (an older publication overwrites the current one)",
+		oldText:
+			"  if rev <= st.publicationRev then\n    st\n  else\n    st.(projection := records, publicationRev := rev)",
+		newText: "  st.(projection := records, publicationRev := rev)",
+		expectedLemma: "AA09_StalePublicationIgnored",
+	},
+	{
+		id: "M20",
+		property: "a foreign negative response cannot cancel another owner's pending occurrence",
+		description: "ValidRejection drops the occurrence identity match (a foreign NO cancels another pending obligation)",
+		oldText: "  r.occurrence == o &&\n  r.kind == Reject &&\n",
+		newText: "  r.kind == Reject &&\n",
+		expectedLemma: "AA06_ForeignOccurrenceInert",
+	},
+	{
+		id: "M20b",
+		property: "a legitimately fresh occurrence after rejection is still authorized",
+		description: "AdmitEnabled refuses every admission once any rejection exists",
+		oldText: "predicate AdmitEnabled(st: State, o: Occurrence)\n{\n  o !in st.admitted &&\n",
+		newText: "predicate AdmitEnabled(st: State, o: Occurrence)\n{\n  st.rejected == {} &&\n  o !in st.admitted &&\n",
+		expectedLemma: "WitnessFreshOccurrenceAfterRejection",
 	},
 ]
 
@@ -235,8 +330,10 @@ const receiptPath = process.env.AA01_MUTANTS_RECEIPT
 if (receiptPath) {
 	const versionRes = spawnSync(DAFNY, ["--version"], { encoding: "utf8" })
 	const receipt = {
-		act: "ACT-CLINEMM-VTK-AA-01-C1",
+		act: "ACT-CLINEMM-VTK-AA-01-C2",
 		witness: "aa01.mutants.ts",
+		witnessSha256: sha256(readFileSync(fileURLToPath(import.meta.url), "utf8")),
+		cwd: process.cwd(),
 		model: "tools/formal-verification/verification/aa01.auto-approval-authority.dfy",
 		modelSha256: baseHash,
 		dafnyVersion: (versionRes.stdout ?? "").toString().trim(),
