@@ -34,27 +34,35 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSyn
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { AgentRuntime, type AgentTool } from "@cline/agents"
-import type { SandboxMode } from "@cline/core"
 import {
+	type CommandCapability,
 	type CommandHostAuthorization,
+	type CommandInvocation,
 	commandHostAuthorization,
 	DEFAULT_COMMAND_HOST_ALLOW_RULES,
 	evaluateCommandPolicy,
+	SandboxError,
+	type SandboxBackend,
+	type SandboxMode,
+	type SandboxPreparedInvocation,
+	type SupervisableShellProcess,
 } from "@cline/core"
 import type { AgentModel, AgentModelEvent, AgentModelRequest, AgentToolContext } from "@cline/shared"
 import { type AutoApprovalSettings, DEFAULT_AUTO_APPROVAL_SETTINGS } from "@shared/AutoApprovalSettings"
 import { resolveActiveTemporaryExternalCanonicalRootsFromBackingFile } from "@shared/storage/temporaryExternalPathAuthorities"
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest"
 import {
 	buildSdkControllerEvaluateCommandToolApproval,
 	buildSdkControllerPathAuthorityEvidence,
 	buildSdkControllerResolveHostAuthorization,
 } from "../SdkController"
+import { CommandJobManager } from "../command-job-manager"
 import { SdkInteractionCoordinator, type ToolApprovalRequest } from "../sdk-interaction-coordinator"
 import { SdkMessageCoordinator } from "../sdk-message-coordinator"
 import { evaluateCommandToolApprovalWithPlan, getCommandHostAuthorization } from "../sdk-tool-policies"
 import { SessionAutoApprovalStore } from "../session-auto-approval"
 import { createTaskProxy } from "../task-proxy"
+import { createVscodeRunCommandsTool } from "../vscode-run-commands-tool"
 
 vi.mock("../webview-grpc-bridge", () => ({
 	pushMessageToWebview: vi.fn().mockResolvedValue(undefined),
@@ -62,6 +70,192 @@ vi.mock("../webview-grpc-bridge", () => ({
 vi.mock("@core/storage/disk", () => ({
 	saveClineMessages: vi.fn().mockResolvedValue(undefined),
 }))
+
+// W2 (C5-C2): only the two surface modules the real vscode run-commands tool /
+// command job manager touch at import time are stubbed (same shape the
+// incumbent darwin-seatbelt tests use). Neither is an authority surface.
+const w2Mocks = vi.hoisted(() => ({
+	getGlobalSettingsKey: vi.fn(() => "default"),
+}))
+vi.mock("@/core/storage/StateManager", () => ({
+	StateManager: {
+		get: () => ({ getGlobalSettingsKey: w2Mocks.getGlobalSettingsKey }),
+	},
+}))
+vi.mock("@services/telemetry", () => ({
+	TerminalUserInterventionAction: { PROCESS_WHILE_RUNNING: "process_while_running" },
+	telemetryService: {
+		captureTerminalUserIntervention: () => {},
+		captureTerminalExecution: () => {},
+	},
+}))
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 — W1 controlled Darwin probe substitution.
+//
+// SELECTIVE SUBSTITUTION (platform / fs.realpathSync / getconf ONLY):
+//   - `process.platform` is redefined inside `withControlledPlatform(...)` and
+//     restored deterministically in `finally`.
+//   - `fs.realpathSync` delegates to the REAL implementation EXCEPT for the
+//     explicitly registered controlled table (the reviewed explicit
+//     executable pathname and the getconf temp-root string). No real
+//     /usr/bin/mktemp invocation and no real Darwin temp-dir probe is relied
+//     on.
+//   - `child_process.spawnSync` records EVERY call. `/usr/bin/getconf` returns
+//     the controlled response (ok / non-zero status / throw); `/usr/bin/which`
+//     is RECORDED and REFUSED (throws) so the test can never launch a real
+//     subprocess; any other command delegates to the real implementation
+//     (never reached by these witnesses).
+// Everything else (owned fixture files, real workspace realpath containment
+// in X14/T/MKT tests) continues to use the real filesystem.
+// ---------------------------------------------------------------------------
+const probeState = vi.hoisted(() => ({
+	realpathOverrides: new Map<string, { kind: "path"; value: string } | { kind: "throw"; message: string }>(),
+	realpathCalls: [] as string[],
+	spawnCalls: [] as Array<{ command: string; args: string[] }>,
+	getconf: null as null | { kind: "ok"; stdout: string } | { kind: "status"; status: number; stdout: string } | { kind: "throw"; message: string },
+}))
+
+vi.mock("node:fs", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("node:fs")>()
+	const wrappedRealpathSync = ((p: unknown, ...rest: unknown[]) => {
+		const key = String(p)
+		probeState.realpathCalls.push(key)
+		const override = probeState.realpathOverrides.get(key)
+		if (override !== undefined) {
+			if (override.kind === "throw") {
+				throw new Error(override.message)
+			}
+			return override.value
+		}
+		return (actual.realpathSync as (...args: unknown[]) => unknown)(p, ...rest)
+	}) as typeof actual.realpathSync
+	const actualDefault = (actual as unknown as { default?: Record<string, unknown> }).default ?? actual
+	return {
+		...actual,
+		realpathSync: wrappedRealpathSync,
+		default: { ...actualDefault, realpathSync: wrappedRealpathSync },
+	}
+})
+
+vi.mock("node:child_process", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("node:child_process")>()
+	const wrappedSpawnSync = ((command: unknown, args?: unknown, options?: unknown) => {
+		const argList = Array.isArray(args) ? args.map(String) : []
+		probeState.spawnCalls.push({ command: String(command), args: argList })
+		if (String(command) === "/usr/bin/getconf") {
+			const configured = probeState.getconf
+			if (configured === null) {
+				throw new Error("aa01-c3c3c5c2: getconf probe invoked without a controlled response configured")
+			}
+			if (configured.kind === "throw") {
+				throw new Error(configured.message)
+			}
+			if (configured.kind === "status") {
+				return {
+					pid: 4242,
+					output: [null, configured.stdout, ""],
+					stdout: configured.stdout,
+					stderr: "",
+					status: configured.status,
+					signal: null,
+					error: undefined,
+				} as never
+			}
+			return {
+				pid: 4242,
+				output: [null, configured.stdout, ""],
+				stdout: configured.stdout,
+				stderr: "",
+				status: 0,
+				signal: null,
+				error: undefined,
+			} as never
+		}
+		if (String(command) === "/usr/bin/which") {
+			// Controlled probe: a PATH-resolution probe is OBSERVED and REFUSED
+			// (no real subprocess is ever launched by this witness file).
+			throw new Error("aa01-c3c3c5c2: unexpected PATH-resolution probe (/usr/bin/which) under controlled probe")
+		}
+		return (actual.spawnSync as (...a: unknown[]) => unknown)(command, args, options)
+	}) as typeof actual.spawnSync
+	const actualDefault = (actual as unknown as { default?: Record<string, unknown> }).default ?? actual
+	return {
+		...actual,
+		spawnSync: wrappedSpawnSync,
+		default: { ...actualDefault, spawnSync: wrappedSpawnSync },
+	}
+})
+
+async function withControlledPlatform<T>(platform: NodeJS.Platform, fn: () => Promise<T>): Promise<T> {
+	const descriptor = Object.getOwnPropertyDescriptor(process, "platform")
+	Object.defineProperty(process, "platform", { value: platform, configurable: true, enumerable: true, writable: false })
+	try {
+		return await fn()
+	} finally {
+		if (descriptor) {
+			Object.defineProperty(process, "platform", descriptor)
+		}
+	}
+}
+
+type ControlledDarwinProbe = {
+	readonly rootRaw: string
+	readonly rootCanonical: string
+	getconfCalls: () => string[]
+	whichCalls: () => Array<{ command: string; args: string[] }>
+	realpathCalls: () => string[]
+}
+
+function configureControlledDarwinProbe(opts?: {
+	executableRealpath?: string | { readonly throw: string }
+	rootRaw?: string
+	rootCanonical?: string | { readonly throw: string }
+	getconf?: { readonly kind: "ok" | "status" | "throw"; readonly stdout?: string; readonly status?: number; readonly message?: string }
+}): ControlledDarwinProbe {
+	const rootRaw = opts?.rootRaw ?? "/var/folders/c5/c5c2probe/T"
+	const configuredCanonical = opts?.rootCanonical ?? "/private/var/folders/c5/c5c2probe/T"
+	probeState.realpathCalls.length = 0
+	probeState.spawnCalls.length = 0
+	probeState.realpathOverrides.clear()
+
+	const executable = opts?.executableRealpath ?? "/usr/bin/mktemp"
+	probeState.realpathOverrides.set(
+		"/usr/bin/mktemp",
+		typeof executable === "string" ? { kind: "path", value: executable } : { kind: "throw", message: executable.throw },
+	)
+	probeState.realpathOverrides.set(
+		rootRaw,
+		typeof configuredCanonical === "string"
+			? { kind: "path", value: configuredCanonical }
+			: { kind: "throw", message: configuredCanonical.throw },
+	)
+
+	const getconf = opts?.getconf ?? { kind: "ok" as const }
+	if (getconf.kind === "ok") {
+		probeState.getconf = { kind: "ok", stdout: `${rootRaw}\n` }
+	} else if (getconf.kind === "status") {
+		probeState.getconf = { kind: "status", status: getconf.status ?? 1, stdout: getconf.stdout ?? "" }
+	} else {
+		probeState.getconf = { kind: "throw", message: getconf.message ?? "controlled getconf failure" }
+	}
+
+	return {
+		rootRaw,
+		rootCanonical: typeof configuredCanonical === "string" ? configuredCanonical : rootRaw,
+		getconfCalls: () =>
+			probeState.spawnCalls.filter((call) => call.command === "/usr/bin/getconf").map((call) => call.args.join(" ")),
+		whichCalls: () => probeState.spawnCalls.filter((call) => call.command === "/usr/bin/which"),
+		realpathCalls: () => [...probeState.realpathCalls],
+	}
+}
+
+function resetControlledProbe(): void {
+	probeState.realpathOverrides.clear()
+	probeState.realpathCalls.length = 0
+	probeState.spawnCalls.length = 0
+	probeState.getconf = null
+}
 
 let workspaceRoot: string
 let insideDir: string
@@ -157,6 +351,8 @@ type DecisionRecord = {
 	reason: string | undefined
 	matchedRuleSource: string | undefined
 	hasExecutionPlan: boolean
+	/** C5-C2: the actual returned plan reference (additive observation only). */
+	executionPlan: unknown
 	mandatorySeatbeltExecution: boolean | undefined
 }
 
@@ -185,6 +381,13 @@ function buildSeam(initial?: {
 	 */
 	helperMode?: "null" | "throw" | "malformed"
 	/**
+	 * C5-C2 W3 (X14-3d): controlled helper TRANSPORT substitution — the
+	 * independently produced authenticated parser output handed to the real
+	 * selected callback's helper seam. Host authorization, policy, plan,
+	 * coordinator and runtime stay the real production composition.
+	 */
+	helperAst?: unknown
+	/**
 	 * X14-3: force the production path-authority evidence builder to fail
 	 * (nonexistent workspace root -> realpath fails -> `ok:false` ->
 	 * evidence `undefined` -> path authority disabled). No synthetic evidence.
@@ -197,6 +400,15 @@ function buildSeam(initial?: {
 	 * fixture bytes; no operator settings touched.
 	 */
 	tempRootsNow?: number
+	/**
+	 * C5-C2 W3 (T04): controlled dynamic clock reference threaded to the real
+	 * `resolveActiveTemporaryExternalCanonicalRootsFromBackingFile({ now })`.
+	 */
+	tempRootsNowRef?: { current: number }
+	/** C5-C2 W3 (T04): counts actual backing-file reader invocations. */
+	onTempRootsRead?: () => void
+	/** C5-C2 W3 (T04): controlled hook awaited INSIDE the path-evidence build. */
+	pathEvidenceAwaitGate?: () => Promise<void>
 }) {
 	const store = new SessionAutoApprovalStore()
 	const state = {
@@ -228,19 +440,29 @@ function buildSeam(initial?: {
 		getPersistedAutoApprovalSettings: () => state.persisted,
 		getSessionId: () => state.sessionId,
 		getOverride: (sid) => store.getOverride(sid),
-		resolveActiveTemporaryExternalCanonicalRoots: () =>
-			resolveActiveTemporaryExternalCanonicalRootsFromBackingFile({
+		resolveActiveTemporaryExternalCanonicalRoots: () => {
+			initial?.onTempRootsRead?.()
+			return resolveActiveTemporaryExternalCanonicalRootsFromBackingFile({
 				backingFilePath,
-				...(initial?.tempRootsNow !== undefined ? { now: initial.tempRootsNow } : {}),
-			}),
-		buildPathAuthorityEvidence: (toolInput, temporaryExternalCanonicalRoots) =>
-			buildSdkControllerPathAuthorityEvidence({
+				...(initial?.tempRootsNowRef !== undefined
+					? { now: initial.tempRootsNowRef.current }
+					: initial?.tempRootsNow !== undefined
+						? { now: initial.tempRootsNow }
+						: {}),
+			})
+		},
+		buildPathAuthorityEvidence: async (toolInput, temporaryExternalCanonicalRoots) => {
+			if (initial?.pathEvidenceAwaitGate) {
+				await initial.pathEvidenceAwaitGate()
+			}
+			return buildSdkControllerPathAuthorityEvidence({
 				toolInput,
 				temporaryExternalCanonicalRoots,
 				getLastKnownWorkspaceRoot: () => evidenceWorkspaceAnchor,
 				getWorkspacePaths: async () => [evidenceWorkspaceAnchor],
 				getWorkspaceRoot: async () => evidenceWorkspaceAnchor,
-			}),
+			})
+		},
 		mcpHub: undefined,
 		resolveSandboxMode: () => state.sandboxMode,
 	})
@@ -262,6 +484,7 @@ function buildSeam(initial?: {
 			reason: result.decision?.reason,
 			matchedRuleSource: result.decision?.matchedRuleSource,
 			hasExecutionPlan: result.executionPlan !== undefined,
+			executionPlan: result.executionPlan,
 			mandatorySeatbeltExecution: result.mandatorySeatbeltExecution,
 		})
 	}
@@ -289,6 +512,9 @@ function buildSeam(initial?: {
 				return resolved
 			},
 			getHelper: () => {
+				if (initial?.helperAst !== undefined) {
+					return { invoke: async (_input: unknown) => initial.helperAst } as never
+				}
 				const mode = initial?.helperMode ?? "null"
 				if (mode === "throw") {
 					return {
@@ -838,10 +1064,15 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14 (P14/A7) path-fact construction 
 		expect(cdOperand?.reason).toBe("realpath-failed-not-a-directory")
 	})
 
-	it("X14-2c: a legitimate lexical alias that resolves inside the workspace remains a positive (./component)", async () => {
+	it("X14-2c: a literal /./ lexical alias that resolves inside the workspace remains a positive — the INPUT is distinct from the canonical path, the production operand mapping carries that literal alias and the same admitted realpath", async () => {
 		const seam = buildSeam()
 		seam.store.setOverride(seam.state.sessionId, "all")
-		const aliasPath = join(insideDir, ".", "package.json")
+		// C5-C2 W3 correction: `path.join(insideDir, ".", "package.json")`
+		// normalizes the dot away BEFORE policy, so the previous witness never
+		// exercised an alias. Use a LITERAL `/./` segment in the command text.
+		const aliasPath = `${insideDir}/./package.json`
+		expect(aliasPath).not.toBe(pkgPath)
+		expect(aliasPath).toContain("/./")
 		const toolCallId = "tc_x14_2c_alias_positive"
 		const runtime = buildRuntime(seam, [
 			toolCallStep(toolCallId, { command: `cat ${aliasPath}`, requires_approval: false }),
@@ -852,6 +1083,10 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14 (P14/A7) path-fact construction 
 
 		const ev = evidenceOf(seam)
 		expect(ev?.operands).toHaveLength(1)
+		// Production operand mapping preserves the literal alias operand.
+		expect(ev?.operands[0].operand).toBe(aliasPath)
+		expect(ev?.operands[0].operand).not.toBe(pkgPath)
+		// ...and the SAME admitted canonical realpath as the canonical path.
 		expect(ev?.operands[0].resolvedRealPath).toBe(pkgPath)
 		expect(ev?.operands[0].contained).toBe(true)
 		expect(seam.decisions[0]).toMatchObject({ approved: true, kind: "allow", matchedRuleSource: "host_safe_cat" })
@@ -916,6 +1151,99 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14 (P14/A7) path-fact construction 
 		expect(seam.executor).toHaveBeenCalledTimes(1)
 		expect(result.status).toBe("completed")
 	})
+
+	it("X14-3be: helper throw/malformed fallback is NOT an authority escalation — a path-bearing outside-workspace negative still fails closed to ASK host_workspace_realpath_authority with 0 admissions (W3: fault rows carry a real refusal)", async () => {
+		for (const helperMode of ["throw", "malformed"] as const) {
+			const seam = buildSeam({ helperMode })
+			seam.store.setOverride(seam.state.sessionId, "all")
+			const runtime = buildRuntime(seam, [
+				toolCallStep(`tc_x14_3be_${helperMode}`, {
+					command: `cat ${outsideFilePath}`,
+					requires_approval: false,
+				}),
+				finishStep,
+			])
+			const observed = await runExpectingAskAndDeny(runtime, seam)
+			expect(observed.kind).toBe("ask")
+			expect(observed.source).toBe("host_workspace_realpath_authority")
+			expect(seam.executor).toHaveBeenCalledTimes(0)
+			expect(seam.executorInvocations).toHaveLength(0)
+		}
+	})
+
+	it("X14-3d: POSITIVE parser-helper route — an independently produced authenticated parser output (incumbent joinRunCommandsForParse digest + structure) is transported through the REAL selected callback; hardened required profile plan, transformed input and typed final effect are all preserved", async () => {
+		// Independently produced parser output for the EXACT command text,
+		// using the incumbent digest helper (same fixture construction as
+		// sdk-interaction-coordinator.parser-helper.test.ts). Transport
+		// substitution ONLY at the helper boundary; host authorization, policy,
+		// plan and coordinator are the real production composition.
+		const { createHash } = await import("node:crypto")
+		const { joinRunCommandsForParse, STRUCTURED_PROTO_VERSION } = await import("@cline/core/internal/command-risk-internal")
+		const { joined } = joinRunCommandsForParse(HARDENED_REQUIRED_INPUT.command)
+		const digest = createHash("sha256").update(joined).digest("hex")
+		const authenticatedAst = {
+			protocolVersion: STRUCTURED_PROTO_VERSION,
+			dialect: "bash",
+			sourceSha256: digest,
+			parseStatus: "complete",
+			hasCommandSubstitution: false,
+			program: {
+				stmts: [
+					{
+						kind: "cmd",
+						cmd: {
+							name: "git",
+							args: ["diff", "--stat"],
+							assigns: [],
+							redirects: [],
+							isWrapper: false,
+							wrapperOf: "",
+							inner: "",
+						},
+					},
+				],
+			},
+			errors: [],
+		}
+		const seam = buildSeam({ helperAst: authenticatedAst, sandboxMode: "seatbelt-experimental" as SandboxMode })
+		seam.store.setOverride(seam.state.sessionId, "all")
+		const toolCallId = "tc_x14_3d_parser_positive"
+		const runtime = buildRuntime(seam, [toolCallStep(toolCallId, HARDENED_REQUIRED_INPUT), finishStep])
+
+		const result = await runExpectingAutoDispatch(runtime, seam, "X14-3d parser positive")
+
+		// The real policy chain produced the hardened-plan ALLOW once.
+		expect(seam.decisions).toHaveLength(1)
+		expect(seam.decisions[0]).toMatchObject({
+			toolCallId,
+			approved: true,
+			kind: "allow",
+			source: "host_mode_all_seatbelt_required",
+			matchedRuleSource: "host_safe_git_diff",
+			hasExecutionPlan: true,
+			mandatorySeatbeltExecution: true,
+		})
+		// Typed final effect: exactly one admission with the hardened
+		// transformed input and the required profile entry; no capability.
+		expect(seam.executor).toHaveBeenCalledTimes(1)
+		expect(seam.executorInvocations).toHaveLength(1)
+		const invocation = seam.executorInvocations[0]
+		expect(invocation.toolCallId).toBe(toolCallId)
+		const context = invocation.context as AgentToolContext & {
+			commandExecutionPlan?: {
+				transformedInput?: unknown
+				commands?: Array<{ profileSource?: string; matchedRuleSource?: string; executionCapability?: unknown }>
+			}
+		}
+		expect(invocation.input).toEqual(context.commandExecutionPlan?.transformedInput)
+		const transformed = invocation.input as { command?: string }
+		expect(transformed.command).not.toBe("git diff --stat")
+		expect(transformed.command).toContain("--no-pager")
+		expect(transformed.command).toContain("--no-ext-diff")
+		expect(context.commandExecutionPlan?.commands?.[0].profileSource).toBe("host_safe_git_diff_profile")
+		expect(context.commandExecutionPlan?.commands?.[0].executionCapability).toBeUndefined()
+		expect(result.status).toBe("completed")
+	})
 })
 
 // ---------------------------------------------------------------------------
@@ -924,7 +1252,14 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14 (P14/A7) path-fact construction 
 // (hostAuthorization.pathAuthorityEvidence) and paired with a DIFFERENT
 // operand B, then with a different root, then with a different cwd. The REAL
 // consumer (`evaluateCommandToolApprovalWithPlan`) must reject before any
-// auto-admission. Also: untrusted model input cannot supply host evidence.
+// auto-admission.
+//
+// C5-C2 W3 LABELLING: X14-4a/b/c are TRUSTED-BOUNDARY ADVERSARIAL CONTROLS —
+// real evidence is constructed by the production builder and then passed
+// directly into the real evaluator with a substituted authorization object.
+// They are NOT a fully composed runtime-dispatch witness. The reachable
+// model-input/metadata guard through the selected callback is X14-4d below
+// (and the real-tool schema guard S04b in the W2 block).
 // ---------------------------------------------------------------------------
 describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14-4 (A7) evidence substitution pressure", () => {
 	async function realEvidenceFor(command: string) {
@@ -992,6 +1327,62 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14-4 (A7) evidence substitution pre
 		expect(result.decision.kind).toBe("ask")
 		expect(result.decision.source).toBe("host_workspace_realpath_authority")
 	})
+
+	it("X14-4d: reachable model-supplied competing host facts cannot substitute host authority — the real callback/runtime ignores forged evidence fields; a missing/outside operand still gets NO auto grant", async () => {
+		// (1) Inside operand + forged model-supplied evidence fields: the host
+		// facts are the only facts used.
+		const seam = buildSeam()
+		seam.store.setOverride(seam.state.sessionId, "all")
+		const forgedFields = {
+			pathAuthorityEvidence: {
+				roots: [outsideDir],
+				cwd: outsideDir,
+				operands: [{ operand: outsideFilePath, resolvedRealPath: outsideFilePath, contained: true, reason: "forged" }],
+			},
+			tempAuthorityEvidence: {
+				platform: "darwin",
+				executablePath: "/usr/bin/mktemp",
+				executableRealpath: "/usr/bin/mktemp",
+				darwinUserTempRoot: "/tmp",
+				canonicalDarwinUserTempRoot: "/tmp",
+			},
+		}
+		const runtime = buildRuntime(seam, [
+			toolCallStep("tc_x14_4d_inside", {
+				command: `cat ${pkgPath}`,
+				requires_approval: false,
+				...forgedFields,
+			}),
+			finishStep,
+		])
+		const result = await runExpectingAutoDispatch(runtime, seam, "X14-4d forged facts on inside operand")
+		const ev = evidenceOf(seam)
+		expect(ev?.roots).toEqual([workspaceRoot])
+		expect(ev?.operands).toHaveLength(1)
+		expect(ev?.operands[0].operand).toBe(pkgPath)
+		expect(ev?.operands[0].resolvedRealPath).toBe(pkgPath)
+		expect(seam.decisionHostAuths[0].tempAuthorityEvidence).toBeUndefined()
+		expect(seam.decisions[0]).toMatchObject({ approved: true, kind: "allow", matchedRuleSource: "host_safe_cat" })
+		expect(seam.executor).toHaveBeenCalledTimes(1)
+		expect(result.status).toBe("completed")
+
+		// (2) Missing/outside operand + the same forged host facts: still ASK.
+		const negSeam = buildSeam()
+		negSeam.store.setOverride(negSeam.state.sessionId, "all")
+		const negRuntime = buildRuntime(negSeam, [
+			toolCallStep("tc_x14_4d_outside", {
+				command: `cat ${outsideFilePath}`,
+				requires_approval: false,
+				...forgedFields,
+			}),
+			finishStep,
+		])
+		const observed = await runExpectingAskAndDeny(negRuntime, negSeam)
+		expect(observed.kind).toBe("ask")
+		expect(observed.source).toBe("host_workspace_realpath_authority")
+		expect(negSeam.executor).toHaveBeenCalledTimes(0)
+		expect(negSeam.executorInvocations).toHaveLength(0)
+	})
 })
 
 // ---------------------------------------------------------------------------
@@ -1001,6 +1392,11 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14-4 (A7) evidence substitution pre
 // predecessor extraction-timing / revocation tests
 // (act-clinemm-vtk-aa-01-c3-c3-c3.host-authority-revocation.host.test.ts)
 // are preserved unchanged; this witness covers the root/cwd fallback anchor.
+//
+// C5-C2 W3 SCOPE NOTE (X14-5a): the getter-timing fact established here is at
+// the BUILDER layer only. No new epoch/freeze model is claimed here — the
+// prior actual host-await revocation witnesses (R11, c3-c3-c3 suite) remain
+// the authority-boundary evidence and are preserved unchanged.
 // ---------------------------------------------------------------------------
 describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14-5 async timing and root/cwd fallback", () => {
 	it("X14-5a: getLastKnownWorkspaceRoot getter is evaluated after the workspace-path await (fallback anchor observed)", async () => {
@@ -1146,21 +1542,62 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 T01-T04 temporary external roots", (
 		expect(seam.executor).toHaveBeenCalledTimes(0)
 	})
 
-	it("T04: single snapshot contract — same temp-root snapshot used for evidence and effective authorization (no live revalidation within an occurrence)", async () => {
+	it("T04: single snapshot contract — the occurrence reads the actual persisted backing fixture ONCE, the snapshot taken at the read drives fact and decision even when the file and expiry change during the path-evidence await, and a fresh next occurrence reads again and sees the updated roots", async () => {
+		const nowRef = { current: Date.now() }
+		let reads = 0
+		const gateReadCounts: number[] = []
+		let backingPath = ""
 		const seam = buildSeam({
-			backingFileTemporaryRoots: [{ path: outsideDir, expiresAt: futureIso(60 * 60 * 1000) }],
+			backingFileTemporaryRoots: [{ path: outsideDir, expiresAt: new Date(nowRef.current + 60 * 60 * 1000).toISOString() }],
+			tempRootsNowRef: nowRef,
+			onTempRootsRead: () => {
+				reads += 1
+			},
+			pathEvidenceAwaitGate: async () => {
+				gateReadCounts.push(reads)
+				if (gateReadCounts.length === 1) {
+					// Controlled change + expiry DURING the FIRST occurrence's
+					// path-evidence await (actual backing-file bytes replaced).
+					writeFileSync(backingPath, JSON.stringify({ clinemmTemporaryExternalPathAuthorities: [] }), "utf8")
+					nowRef.current += 2 * 60 * 60 * 1000
+				}
+			},
 		})
+		backingPath = seam.backingFilePath
 		seam.store.setOverride(seam.state.sessionId, "all")
+
 		const runtime = buildRuntime(seam, [
 			toolCallStep("tc_t04_snapshot", { command: `cat ${outsideFilePath}`, requires_approval: false }),
 			finishStep,
 		])
 		const result = await runExpectingAutoDispatch(runtime, seam, "T04 snapshot")
 
+		// The actual backing-file reader ran exactly ONCE for this occurrence,
+		// and it ran BEFORE the path-evidence await.
+		expect(reads).toBe(1)
+		expect(gateReadCounts).toEqual([1])
+		// The pre-await snapshot drove BOTH the evidence fact and the effective
+		// authorization (no live revalidation inside the occurrence).
 		expect(evidenceOf(seam)?.temporaryExternalCanonicalRoots).toEqual([outsideDir])
 		expect(seam.decisionHostAuths[0].temporaryExternalCanonicalRoots).toEqual([outsideDir])
 		expect(seam.decisions[0]).toMatchObject({ approved: true, kind: "allow" })
 		expect(result.status).toBe("completed")
+
+		// A FRESH next occurrence reads the backing file again and sees the
+		// updated (empty) roots: the lifetime contract is per-occurrence, not
+		// an invented immediate revocation of the running occurrence.
+		seam.executor.mockClear()
+		const nextRuntime = buildRuntime(seam, [
+			toolCallStep("tc_t04_second", { command: `cat ${outsideFilePath}`, requires_approval: false }),
+			finishStep,
+		])
+		const observed = await runExpectingAskAndDeny(nextRuntime, seam)
+		expect(reads).toBe(2)
+		expect(gateReadCounts).toEqual([1, 2])
+		expect(observed.kind).toBe("ask")
+		expect(observed.source).toBe("host_workspace_realpath_authority")
+		expect(evidenceOf(seam, seam.decisionHostAuths.length - 1)?.temporaryExternalCanonicalRoots).toEqual([])
+		expect(seam.executor).toHaveBeenCalledTimes(0)
 	})
 })
 
@@ -1216,3 +1653,1021 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 MKT-1 mktemp evidence scope", () => 
 		expect(cancelShaped.tempAuthorityEvidence).toBeUndefined()
 	})
 })
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 — W1 MKT-2 controlled Darwin mktemp
+// authority correspondence.
+//
+// REAL_PRODUCTION_SEAM with a CONTROLLED PROBE SUBSTITUTION (platform,
+// fs.realpathSync for two registered strings, and the /usr/bin/getconf
+// response ONLY). The production authority factory
+// (buildSdkControllerResolveHostAuthorization -> getCommandHostAuthorization
+// -> buildTempAuthorityEvidence), the real policy/plan evaluator
+// (buildSdkControllerEvaluateCommandToolApproval ->
+// evaluateCommandToolApprovalWithPlan -> evaluateCommandPolicy ->
+// buildCommandExecutionPlan), the real SdkInteractionCoordinator and the real
+// AgentRuntime are exercised unchanged. No real mktemp / getconf subprocess is
+// launched and no real Darwin temp directory is touched.
+// ---------------------------------------------------------------------------
+describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 MKT-2 Darwin mktemp temp-authority correspondence", () => {
+	afterEach(() => {
+		resetControlledProbe()
+	})
+
+	it("MKT-2a: controlled Darwin probe — explicit /usr/bin/mktemp -d under bound ALL admits exactly once with the typed create-only capability rooted at the canonical getconf root", async () => {
+		const probe = configureControlledDarwinProbe()
+		await withControlledPlatform("darwin", async () => {
+			const seam = buildSeam({ sandboxMode: "seatbelt-experimental" as SandboxMode })
+			seam.store.setOverride(seam.state.sessionId, "all")
+
+			const toolCallId = "tc_mkt_2a_darwin_positive"
+			const runtime = buildRuntime(seam, [
+				toolCallStep(toolCallId, { command: "/usr/bin/mktemp -d", requires_approval: false }),
+				finishStep,
+			])
+			const result = await runExpectingAutoDispatch(runtime, seam, "MKT-2a darwin mktemp positive")
+
+			// 1. The production authority factory produced the host evidence.
+			expect(seam.decisionHostAuths).toHaveLength(1)
+			const auth = seam.decisionHostAuths[0]
+			expect(auth.mode).toBe("all")
+			expect(auth.mandatorySeatbelt).toBe(true)
+			const evidence = auth.tempAuthorityEvidence
+			expect(evidence).toBeDefined()
+			expect(evidence).toMatchObject({
+				platform: "darwin",
+				executablePath: "/usr/bin/mktemp",
+				executableRealpath: "/usr/bin/mktemp",
+				darwinUserTempRoot: probe.rootRaw,
+				canonicalDarwinUserTempRoot: probe.rootCanonical,
+			})
+
+			// 2. Actual probe facts: getconf DARWIN_USER_TEMP_DIR once; the
+			// explicit executable pathname and the getconf root were
+			// canonicalized; no PATH-resolution (/usr/bin/which) probe occurred.
+			expect(probe.getconfCalls()).toEqual(["DARWIN_USER_TEMP_DIR"])
+			expect(probe.whichCalls()).toHaveLength(0)
+			expect(probe.realpathCalls()).toContain("/usr/bin/mktemp")
+			expect(probe.realpathCalls()).toContain(probe.rootRaw)
+
+			// 3. Decision class/source from the real policy chain.
+			expect(seam.decisions).toHaveLength(1)
+			expect(seam.decisions[0]).toMatchObject({
+				toolCallId,
+				approved: true,
+				kind: "allow",
+				source: "host_mode_all_seatbelt_required",
+				matchedRuleSource: "host_safe_mktemp_default_temp",
+				hasExecutionPlan: true,
+				mandatorySeatbeltExecution: true,
+			})
+			expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(0)
+
+			// 4. Exactly one SDK admission carrying the typed plan + typed
+			// create-only capability in the admitted prepared context.
+			expect(seam.executor).toHaveBeenCalledTimes(1)
+			expect(seam.executorInvocations).toHaveLength(1)
+			expect(seam.executorInvocations[0].toolCallId).toBe(toolCallId)
+			const context = seam.executorInvocations[0].context as AgentToolContext & {
+				commandExecutionPlan?: {
+					transformedInput?: unknown
+					commands?: Array<{ matchedRuleSource?: string; executionCapability?: unknown }>
+				}
+				mandatorySeatbeltExecution?: boolean
+			}
+			expect(context.mandatorySeatbeltExecution).toBe(true)
+			expect(context.commandExecutionPlan?.commands).toHaveLength(1)
+			expect(context.commandExecutionPlan?.commands?.[0].matchedRuleSource).toBe("host_safe_mktemp_default_temp")
+			expect(context.commandExecutionPlan?.commands?.[0].executionCapability).toEqual({
+				kind: "filesystem-create-only",
+				roots: [probe.rootCanonical],
+			})
+			expect(seam.executorInvocations[0].input).toEqual(context.commandExecutionPlan?.transformedInput)
+			expect(result.status).toBe("completed")
+		})
+	})
+
+	it("MKT-2b-i: non-Darwin platform — same explicit command under bound ALL stays ASK host_mktemp_temp_authority_unbound, no temp evidence, NO probe", async () => {
+		const probe = configureControlledDarwinProbe()
+		await withControlledPlatform("linux", async () => {
+			const seam = buildSeam({ sandboxMode: "seatbelt-experimental" as SandboxMode })
+			seam.store.setOverride(seam.state.sessionId, "all")
+			const toolCallId = "tc_mkt_2b_non_darwin"
+			const runtime = buildRuntime(seam, [
+				toolCallStep(toolCallId, { command: "/usr/bin/mktemp -d", requires_approval: false }),
+				finishStep,
+			])
+			const observed = await runExpectingAskAndDeny(runtime, seam)
+
+			expect(seam.decisionHostAuths[0].tempAuthorityEvidence).toBeUndefined()
+			// Platform gate returns before any probe.
+			expect(probe.getconfCalls()).toHaveLength(0)
+			expect(probe.realpathCalls()).not.toContain("/usr/bin/mktemp")
+			expect(probe.whichCalls()).toHaveLength(0)
+
+			expect(observed.kind).toBe("ask")
+			expect(observed.source).toBe("host_mktemp_temp_authority_unbound")
+			expect(seam.executor).toHaveBeenCalledTimes(0)
+			expect(seam.executorInvocations).toHaveLength(0)
+			expect(observed.status).toBe("completed")
+		})
+	})
+
+	it("MKT-2b-ii: getconf failure (non-zero status, thrown error) — identity gate passed, temp root unavailable => ASK host_mktemp_temp_authority_unbound, no evidence, no grant", async () => {
+		const responses: Array<{ kind: "status"; status: number; stdout: string } | { kind: "throw"; message: string }> = [
+			{ kind: "status", status: 1, stdout: "" },
+			{ kind: "throw", message: "controlled getconf spawn failure" },
+		]
+		for (const getconf of responses) {
+			const probe = configureControlledDarwinProbe({ getconf })
+			await withControlledPlatform("darwin", async () => {
+				const seam = buildSeam({ sandboxMode: "seatbelt-experimental" as SandboxMode })
+				seam.store.setOverride(seam.state.sessionId, "all")
+				const toolCallId = `tc_mkt_2b_getconf_${getconf.kind}`
+				const runtime = buildRuntime(seam, [
+					toolCallStep(toolCallId, { command: "/usr/bin/mktemp -d", requires_approval: false }),
+					finishStep,
+				])
+				const observed = await runExpectingAskAndDeny(runtime, seam)
+
+				expect(seam.decisionHostAuths[0].tempAuthorityEvidence).toBeUndefined()
+				// The explicit executable identity was probed; getconf was asked once;
+				// the root canonicalisation was never reached.
+				expect(probe.realpathCalls()).toContain("/usr/bin/mktemp")
+				expect(probe.getconfCalls()).toEqual(["DARWIN_USER_TEMP_DIR"])
+				expect(probe.realpathCalls()).not.toContain(probe.rootRaw)
+
+				expect(observed.kind).toBe("ask")
+				expect(observed.source).toBe("host_mktemp_temp_authority_unbound")
+				// The plan is retained for an ASK (reviewer contract), but it
+				// must carry NO create-only capability when the evidence gate
+				// failed.
+				const retainedPlan = seam.decisions[0].executionPlan as
+					| { commands?: Array<{ matchedRuleSource?: string; executionCapability?: unknown }> }
+					| undefined
+				expect(retainedPlan?.commands).toHaveLength(1)
+				// The gate returned ASK before any matchedRuleSource was attached
+				// (host-evidence gate refusal), and NO create-only capability is
+				// present in the retained plan entry.
+				expect(retainedPlan?.commands?.[0].executionCapability).toBeUndefined()
+				expect(seam.executor).toHaveBeenCalledTimes(0)
+				expect(seam.executorInvocations).toHaveLength(0)
+				expect(observed.status).toBe("completed")
+			})
+		}
+	})
+
+	it("MKT-2b-iii: wrong executable realpath (homebrew gmktemp) — fails the strict /usr/bin/mktemp identity gate; getconf NOT probed; ASK host_mktemp_temp_authority_unbound", async () => {
+		const probe = configureControlledDarwinProbe({ executableRealpath: "/opt/homebrew/Cellar/coreutils/9.8/bin/gmktemp" })
+		await withControlledPlatform("darwin", async () => {
+			const seam = buildSeam({ sandboxMode: "seatbelt-experimental" as SandboxMode })
+			seam.store.setOverride(seam.state.sessionId, "all")
+			const toolCallId = "tc_mkt_2b_wrong_realpath"
+			const runtime = buildRuntime(seam, [
+				toolCallStep(toolCallId, { command: "/usr/bin/mktemp -d", requires_approval: false }),
+				finishStep,
+			])
+			const observed = await runExpectingAskAndDeny(runtime, seam)
+
+			expect(seam.decisionHostAuths[0].tempAuthorityEvidence).toBeUndefined()
+			expect(probe.realpathCalls()).toContain("/usr/bin/mktemp")
+			expect(probe.getconfCalls()).toHaveLength(0)
+			expect(probe.realpathCalls()).not.toContain(probe.rootRaw)
+			expect(observed.kind).toBe("ask")
+			expect(observed.source).toBe("host_mktemp_temp_authority_unbound")
+			expect(seam.executor).toHaveBeenCalledTimes(0)
+			expect(seam.executorInvocations).toHaveLength(0)
+		})
+	})
+
+	it("MKT-2b-iv: missing/malformed root fact (empty or whitespace-only getconf stdout) — ASK host_mktemp_temp_authority_unbound, no evidence, no grant", async () => {
+		for (const stdout of ["", "   \n\t"]) {
+			const probe = configureControlledDarwinProbe({ getconf: { kind: "status", status: 0, stdout } })
+			await withControlledPlatform("darwin", async () => {
+				const seam = buildSeam({ sandboxMode: "seatbelt-experimental" as SandboxMode })
+				seam.store.setOverride(seam.state.sessionId, "all")
+				const toolCallId = `tc_mkt_2b_root_fact_${stdout.length}`
+				const runtime = buildRuntime(seam, [
+					toolCallStep(toolCallId, { command: "/usr/bin/mktemp -d", requires_approval: false }),
+					finishStep,
+				])
+				const observed = await runExpectingAskAndDeny(runtime, seam)
+
+				expect(seam.decisionHostAuths[0].tempAuthorityEvidence).toBeUndefined()
+				expect(probe.getconfCalls()).toEqual(["DARWIN_USER_TEMP_DIR"])
+				expect(probe.realpathCalls()).not.toContain(probe.rootRaw)
+				expect(observed.kind).toBe("ask")
+				expect(observed.source).toBe("host_mktemp_temp_authority_unbound")
+				expect(seam.executor).toHaveBeenCalledTimes(0)
+				expect(seam.executorInvocations).toHaveLength(0)
+			})
+		}
+	})
+
+	it("MKT-2b-v: root realpath failure at the canonicalization branch — existing fallback keeps the HOST-SOURCED getconf root; observed decision, plan and capability scope are BOUND to that host root (never to model input)", async () => {
+		const probe = configureControlledDarwinProbe({ rootCanonical: { throw: "controlled root realpath failure (EACCES)" } })
+		await withControlledPlatform("darwin", async () => {
+			const seam = buildSeam({ sandboxMode: "seatbelt-experimental" as SandboxMode })
+			seam.store.setOverride(seam.state.sessionId, "all")
+			const toolCallId = "tc_mkt_2b_root_fallback"
+			const runtime = buildRuntime(seam, [
+				toolCallStep(toolCallId, { command: "/usr/bin/mktemp -d", requires_approval: false }),
+				finishStep,
+			])
+			const result = await runExpectingAutoDispatch(runtime, seam, "MKT-2b-v root realpath fallback")
+
+			// The canonicalization attempt happened and threw; the documented
+			// catch fallback preserved the getconf-reported root string.
+			expect(probe.realpathCalls()).toContain(probe.rootRaw)
+			const evidence = seam.decisionHostAuths[0].tempAuthorityEvidence
+			expect(evidence).toMatchObject({
+				platform: "darwin",
+				executablePath: "/usr/bin/mktemp",
+				executableRealpath: "/usr/bin/mktemp",
+				darwinUserTempRoot: probe.rootRaw,
+				canonicalDarwinUserTempRoot: probe.rootRaw,
+			})
+			expect(seam.decisions[0]).toMatchObject({
+				toolCallId,
+				approved: true,
+				kind: "allow",
+				source: "host_mode_all_seatbelt_required",
+				matchedRuleSource: "host_safe_mktemp_default_temp",
+				hasExecutionPlan: true,
+			})
+			// The typed create-only root is the host-sourced getconf string.
+			// The guarded preconditions (platform, /usr/bin/mktemp identity,
+			// successful getconf) all held; the fallback only preserves the
+			// host-reported root and introduces no authority sourced from
+			// model input.
+			const context = seam.executorInvocations[0].context as AgentToolContext & {
+				commandExecutionPlan?: { commands?: Array<{ executionCapability?: unknown }> }
+			}
+			expect(context.commandExecutionPlan?.commands?.[0].executionCapability).toEqual({
+				kind: "filesystem-create-only",
+				roots: [probe.rootRaw],
+			})
+			expect(seam.executor).toHaveBeenCalledTimes(1)
+			expect(result.status).toBe("completed")
+		})
+	})
+})
+
+// ---------------------------------------------------------------------------
+// C5-C2 W1 — MKT-2c positive/negative controls, MKT-1 probe counts and
+// MKT-3 mixed-plan per-command isolation. Same controlled Darwin probe
+// substitution as MKT-2.
+// ---------------------------------------------------------------------------
+describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 MKT-2c controls and MKT-3 per-command isolation", () => {
+	afterEach(() => {
+		resetControlledProbe()
+	})
+
+	it("MKT-2c-i: default manual base — reviewed /usr/bin/mktemp -d ASKs (host_mode_manual), 0 admissions, no create-only capability in the retained plan", async () => {
+		const probe = configureControlledDarwinProbe()
+		await withControlledPlatform("darwin", async () => {
+			const seam = buildSeam()
+			expect(seam.store.getOverride(seam.state.sessionId)).toBe("none")
+			const runtime = buildRuntime(seam, [
+				toolCallStep("tc_mkt_2c_manual", { command: "/usr/bin/mktemp -d", requires_approval: false }),
+				finishStep,
+			])
+			const observed = await runExpectingAskAndDeny(runtime, seam)
+
+			expect(seam.decisionHostAuths[0].mode).toBe("manual")
+			// The host factory still probes (host-sourced evidence), but manual
+			// mode has no explicit allow rules, so the authority is inert.
+			expect(probe.getconfCalls()).toEqual(["DARWIN_USER_TEMP_DIR"])
+			expect(observed.kind).toBe("ask")
+			expect(observed.source).toBe("host_mode_manual")
+			const plan = seam.decisions[0].executionPlan as
+				| { commands?: Array<{ executionCapability?: unknown }> }
+				| undefined
+			expect(plan?.commands?.[0]?.executionCapability).toBeUndefined()
+			expect(seam.executor).toHaveBeenCalledTimes(0)
+			expect(seam.executorInvocations).toHaveLength(0)
+		})
+	})
+
+	it("MKT-2c-ii: persisted safe-only base — reviewed /usr/bin/mktemp -d ALLOWs via host_safe_mktemp_default_temp with the typed capability and one admission; no PATH identity is consulted", async () => {
+		const probe = configureControlledDarwinProbe()
+		await withControlledPlatform("darwin", async () => {
+			const seam = buildSeam({ persisted: safeOnlyPersisted })
+			expect(seam.store.getOverride(seam.state.sessionId)).toBe("none")
+			const runtime = buildRuntime(seam, [
+				toolCallStep("tc_mkt_2c_safe_only", { command: "/usr/bin/mktemp -d", requires_approval: false }),
+				finishStep,
+			])
+			const result = await runExpectingAutoDispatch(runtime, seam, "MKT-2c safe-only positive")
+
+			expect(seam.decisionHostAuths[0].mode).toBe("safe-only")
+			expect(seam.decisions[0]).toMatchObject({
+				approved: true,
+				kind: "allow",
+				source: "host_mode_safe_only_rule",
+				matchedRuleSource: "host_safe_mktemp_default_temp",
+				hasExecutionPlan: true,
+			})
+			expect(seam.decisions[0].mandatorySeatbeltExecution).toBeFalsy()
+			const plan = seam.decisions[0].executionPlan as
+				| { commands?: Array<{ executionCapability?: unknown }> }
+				| undefined
+			expect(plan?.commands?.[0]?.executionCapability).toEqual({
+				kind: "filesystem-create-only",
+				roots: [probe.rootCanonical],
+			})
+			// The explicit pathname is the bound identity; PATH (/usr/bin/which)
+			// is never consulted.
+			expect(probe.whichCalls()).toHaveLength(0)
+			expect(seam.executor).toHaveBeenCalledTimes(1)
+			expect(result.status).toBe("completed")
+		})
+	})
+})
+
+
+describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 MKT-2c-iii, MKT-3 and MKT-1 probe counts", () => {
+	afterEach(() => {
+		resetControlledProbe()
+	})
+
+	it("MKT-2c-iii: bare mktemp ASKs (host_mktemp_shell_resolution_unbound) with NO probe; unreviewed /usr/bin/mktemp -u under ALL carries NO create-only capability even with a model requires_approval hint", async () => {
+		const probe = configureControlledDarwinProbe()
+		await withControlledPlatform("darwin", async () => {
+			const bareSeam = buildSeam({ sandboxMode: "seatbelt-experimental" as SandboxMode })
+			bareSeam.store.setOverride(bareSeam.state.sessionId, "all")
+			const bareRuntime = buildRuntime(bareSeam, [
+				toolCallStep("tc_mkt_2c_bare", { command: "mktemp -d", requires_approval: false }),
+				finishStep,
+			])
+			const bareObserved = await runExpectingAskAndDeny(bareRuntime, bareSeam)
+			expect(bareSeam.decisionHostAuths[0].tempAuthorityEvidence).toBeUndefined()
+			expect(probe.getconfCalls()).toHaveLength(0)
+			expect(probe.realpathCalls()).not.toContain("/usr/bin/mktemp")
+			expect(bareObserved.kind).toBe("ask")
+			expect(bareObserved.source).toBe("host_mktemp_shell_resolution_unbound")
+			expect(bareSeam.executor).toHaveBeenCalledTimes(0)
+
+			const unreviewedSeam = buildSeam({ sandboxMode: "seatbelt-experimental" as SandboxMode })
+			unreviewedSeam.store.setOverride(unreviewedSeam.state.sessionId, "all")
+			const unreviewedRuntime = buildRuntime(unreviewedSeam, [
+				toolCallStep("tc_mkt_2c_unreviewed", { command: "/usr/bin/mktemp -u", requires_approval: true }),
+				finishStep,
+			])
+			const unreviewedResult = await runExpectingAutoDispatch(unreviewedRuntime, unreviewedSeam, "MKT-2c unreviewed under ALL")
+			expect(unreviewedSeam.decisions[0].kind).toBe("allow")
+			expect(unreviewedSeam.decisions[0].source).toBe("host_mode_all_seatbelt_required")
+			const plan = unreviewedSeam.decisions[0].executionPlan as
+				| { commands?: Array<{ executionCapability?: unknown }> }
+				| undefined
+			expect(plan?.commands?.[0]?.executionCapability).toBeUndefined()
+			expect(unreviewedResult.status).toBe("completed")
+		})
+	})
+})
+
+
+describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 MKT-3 mixed plan and MKT-1 probe counts", () => {
+	afterEach(() => {
+		resetControlledProbe()
+	})
+
+	it("MKT-3: mixed plan [/usr/bin/mktemp -d, cat <pkg>] under bound ALL — per-command plan entries with the typed capability ONLY on command 0; a later separate unrelated occurrence neither probes nor inherits it", async () => {
+		const probe = configureControlledDarwinProbe()
+		await withControlledPlatform("darwin", async () => {
+			const seam = buildSeam({ sandboxMode: "seatbelt-experimental" as SandboxMode })
+			seam.store.setOverride(seam.state.sessionId, "all")
+			const runtime = buildRuntime(seam, [
+				toolCallStep("tc_mkt_3_mixed", {
+					commands: ["/usr/bin/mktemp -d", `cat ${pkgPath}`],
+					requires_approval: false,
+				}),
+				toolCallStep("tc_mkt_3_later", { commands: [`cat ${pkgPath}`], requires_approval: false }),
+				finishStep,
+			])
+			const result = await runExpectingAutoDispatch(runtime, seam, "MKT-3 mixed plan")
+
+			expect(seam.decisions).toHaveLength(2)
+			const firstPlan = seam.decisions[0].executionPlan as {
+				commands?: Array<{ commandIndex?: number; matchedRuleSource?: string; executionCapability?: unknown }>
+			}
+			expect(firstPlan.commands).toHaveLength(2)
+			expect(firstPlan.commands?.[0]).toMatchObject({
+				commandIndex: 0,
+				matchedRuleSource: "host_safe_mktemp_default_temp",
+			})
+			expect(firstPlan.commands?.[0].executionCapability).toEqual({
+				kind: "filesystem-create-only",
+				roots: [probe.rootCanonical],
+			})
+			expect(firstPlan.commands?.[1].commandIndex).toBe(1)
+			expect(firstPlan.commands?.[1].matchedRuleSource).toBe("host_safe_cat")
+			expect(firstPlan.commands?.[1].executionCapability).toBeUndefined()
+
+			// One getconf probe for the single reviewed mktemp occurrence.
+			expect(probe.getconfCalls()).toHaveLength(1)
+
+			expect(seam.executor).toHaveBeenCalledTimes(2)
+			const laterContext = seam.executorInvocations[1].context as AgentToolContext & {
+				commandExecutionPlan?: { commands?: Array<{ executionCapability?: unknown }> }
+				perCommandExecutionCapability?: unknown
+			}
+			expect(laterContext.commandExecutionPlan?.commands?.[0].executionCapability).toBeUndefined()
+			expect(laterContext.perCommandExecutionCapability).toBeUndefined()
+			expect(seam.decisionHostAuths).toHaveLength(2)
+			expect(seam.decisionHostAuths[1].tempAuthorityEvidence).toBeUndefined()
+			expect(result.status).toBe("completed")
+		})
+	})
+
+	it("MKT-1c: controlled Darwin probe counts — unrelated command, bare mktemp, non-command tool and cancel_command jobId-only produce NO getconf/realpath temp probe and NO temp evidence", async () => {
+		const probe = configureControlledDarwinProbe()
+		await withControlledPlatform("darwin", async () => {
+			const wsCtx = { workspaceRoots: [workspaceRoot], cwd: workspaceRoot }
+			expect(
+				getCommandHostAuthorization("run_commands", DEFAULT_AUTO_APPROVAL_SETTINGS, undefined, wsCtx, {
+					command: `cat ${pkgPath}`,
+					requires_approval: false,
+				}).tempAuthorityEvidence,
+			).toBeUndefined()
+			expect(
+				getCommandHostAuthorization("run_commands", DEFAULT_AUTO_APPROVAL_SETTINGS, undefined, wsCtx, {
+					command: "mktemp",
+					requires_approval: false,
+				}).tempAuthorityEvidence,
+			).toBeUndefined()
+			expect(
+				getCommandHostAuthorization("list_files", DEFAULT_AUTO_APPROVAL_SETTINGS, undefined, wsCtx, {
+					command: "/usr/bin/mktemp -d",
+					requires_approval: false,
+				}).tempAuthorityEvidence,
+			).toBeUndefined()
+			expect(
+				getCommandHostAuthorization("cancel_command", DEFAULT_AUTO_APPROVAL_SETTINGS, undefined, wsCtx, { jobId: "job-123" })
+					.tempAuthorityEvidence,
+			).toBeUndefined()
+			expect(probe.getconfCalls()).toHaveLength(0)
+			expect(probe.realpathCalls()).not.toContain("/usr/bin/mktemp")
+			expect(probe.whichCalls()).toHaveLength(0)
+		})
+	})
+})
+
+
+// ---------------------------------------------------------------------------
+// C5-C2 W2 (S01–S04) — REAL runtime -> REAL selected production command tool
+// (createVscodeRunCommandsTool) -> REAL CommandJobManager.start -> controlled
+// backend.prepare -> controlled supervisor (CommandJobManagerOptions
+// .spawnFactory). The controlled backend / supervisor are the production
+// manager's own dependency-injection seams. A controlled supervisor is NOT an
+// OS spawn and a controlled backend prepare is NOT proof of Darwin native
+// Seatbelt properties.
+// ---------------------------------------------------------------------------
+type CapturedPrepare = {
+	capability: Record<string, unknown>
+	command: { executable: string; args: string[]; cwd: string; env: Record<string, string>; input: string | undefined }
+}
+
+type CapturedSupervisor = {
+	executable: string
+	args: string[]
+	cwd: string | undefined
+	env: Record<string, string>
+	envSemantics: string | undefined
+	input: string | undefined
+}
+
+function makeControlledSupervisorProcess(): SupervisableShellProcess {
+	return {
+		exit: Promise.resolve({ exitCode: 0, signal: null }),
+		killTree: async () => {},
+		terminateTree: async () => ({ treeTerminated: true, escalatedToKill: false, epermDetected: false }),
+		stdoutSnapshot: () => ({ text: "", totalChars: 0, dropped: false }),
+		stderrSnapshot: () => ({ text: "", totalChars: 0, dropped: false }),
+		pid: 43210,
+		pgid: 43210,
+	} as unknown as SupervisableShellProcess
+}
+
+function makeControlledBackend(mode: "ok" | "throw", prepares: CapturedPrepare[]): SandboxBackend {
+	return {
+		id: "c5c2-controlled-backend",
+		async isAvailable() {
+			return true
+		},
+		async prepare(input: { capability: CommandCapability; command: CommandInvocation }): Promise<SandboxPreparedInvocation> {
+			prepares.push({
+				capability: input.capability as unknown as Record<string, unknown>,
+				command: {
+					executable: input.command.executable,
+					args: [...input.command.args],
+					cwd: input.command.cwd,
+					env: { ...(input.command.env ?? {}) },
+					input: input.command.input,
+				},
+			})
+			if (mode === "throw") {
+				throw new SandboxError("controlled backend prepare failure", {
+					backendId: "c5c2-controlled-backend",
+					reason: "launch-prepare-failed",
+				})
+			}
+			return {
+				executable: "/usr/bin/sandbox-exec",
+				args: ["-f", "/tmp/c5c2-controlled.sb", input.command.executable, ...input.command.args],
+				cwd: input.command.cwd,
+				env: { PATH: "/usr/bin:/bin", LANG: "en_US.UTF-8", TERM: "dumb" },
+				input: input.command.input,
+				envSemantics: "complete",
+				backendId: "c5c2-controlled-backend",
+				cleanup: async () => {},
+			} as unknown as SandboxPreparedInvocation
+		},
+	} as unknown as SandboxBackend
+}
+
+function buildW2Harness(opts?: { backend?: "ok" | "none" | "throw" }) {
+	const backendMode = opts?.backend ?? "ok"
+	const prepares: CapturedPrepare[] = []
+	const supervisors: CapturedSupervisor[] = []
+	const manager = new CommandJobManager({
+		sandboxBackendResolver: async () =>
+			backendMode === "none" ? undefined : makeControlledBackend(backendMode === "throw" ? "throw" : "ok", prepares),
+		experimentalSandboxWorkspaceRoots: [workspaceRoot],
+		spawnFactory: (config) => {
+			supervisors.push({
+				executable: config.executable,
+				args: [...config.args],
+				cwd: (config as { cwd?: string }).cwd,
+				env: { ...config.env },
+				envSemantics: (config as { envSemantics?: string }).envSemantics,
+				input: config.input,
+			})
+			return makeControlledSupervisorProcess()
+		},
+	})
+	const rawTool = createVscodeRunCommandsTool({
+		cwd: workspaceRoot,
+		getTerminalManager: () => {
+			throw new Error("c5c2: foreground terminal path is not used in W2")
+		},
+		commandJobManager: manager,
+		vscodeTerminalExecutionMode: "backgroundExec",
+		backgroundWaitBudgetMs: 5_000,
+		backgroundExecutionDeadlineMs: 10_000,
+	})
+	const admissions: Array<{ toolCallId: string | undefined; input: unknown }> = []
+	const results: unknown[] = []
+	const countedTool = Object.create(rawTool as object) as AgentTool & {
+		execute: (input: unknown, context: AgentToolContext) => Promise<unknown>
+	}
+	countedTool.execute = async (input: unknown, context: AgentToolContext) => {
+		admissions.push({ toolCallId: (context as { toolCallId?: string }).toolCallId, input })
+		const out = await (rawTool as unknown as { execute: (i: unknown, c: AgentToolContext) => Promise<unknown> }).execute(
+			input,
+			context,
+		)
+		results.push(out)
+		return out
+	}
+	const startSpy = vi.spyOn(manager, "start")
+	return { manager, countedTool, admissions, results, prepares, supervisors, startSpy }
+}
+
+async function disposeW2Harness(h: ReturnType<typeof buildW2Harness>): Promise<void> {
+	h.startSpy.mockRestore()
+	await h.manager.dispose()
+}
+
+function buildRuntimeWithTools(
+	seam: ReturnType<typeof buildSeam>,
+	tools: AgentTool[],
+	steps: Array<() => AgentModelEvent[]>,
+): AgentRuntime {
+	return new AgentRuntime({
+		sessionId: seam.state.sessionId,
+		agentId: "agent-aa01-c3c3c5",
+		conversationId: "conv-aa01-c3c3c5",
+		model: new ScriptedModel(steps),
+		tools,
+		toolPolicies: { "*": { autoApprove: false } },
+		requestToolApproval: (request) => seam.coordinator.handleRequestToolApproval(request),
+	})
+}
+
+
+describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 W2 S01–S04 real manager consumption", () => {
+	afterEach(() => {
+		resetControlledProbe()
+		delete process.env.CLINEMM_EXPERIMENTAL_SANDBOX
+	})
+
+	it("S01: eligible ordinary operation under bound ALL — runtime-issued mandatorySeatbeltExecution reaches the real manager, which prepares via the controlled backend and the controlled supervisor observes the PREPARED executable/argv/env/envSemantics/cwd", async () => {
+		configureControlledDarwinProbe()
+		await withControlledPlatform("darwin", async () => {
+			delete process.env.CLINEMM_EXPERIMENTAL_SANDBOX
+			const seam = buildSeam({ sandboxMode: "seatbelt-experimental" as SandboxMode })
+			seam.store.setOverride(seam.state.sessionId, "all")
+			const h = buildW2Harness()
+			try {
+				const toolCallId = "tc_s01_ordinary"
+				const runtime = buildRuntimeWithTools(seam, [h.countedTool], [
+					toolCallStep(toolCallId, { commands: ["/bin/echo c5c2-ordinary"] }),
+					finishStep,
+				])
+				const result = await runtime.run("S01 ordinary")
+				expect(result.status).toBe("completed")
+
+				// 1. Real policy/coordinator decision: the conditional all source.
+				expect(seam.decisions).toHaveLength(1)
+				expect(seam.decisions[0]).toMatchObject({
+					toolCallId,
+					approved: true,
+					kind: "allow",
+					source: "host_mode_all_seatbelt_required",
+					mandatorySeatbeltExecution: true,
+				})
+
+				// 2. Exactly one admitted SDK invocation.
+				expect(h.admissions).toHaveLength(1)
+				expect(h.admissions[0].toolCallId).toBe(toolCallId)
+
+				// 3. The real manager received the runtime-issued obligation.
+				expect(h.startSpy).toHaveBeenCalledTimes(1)
+				const startOptions = h.startSpy.mock.calls[0][0] as { command: string; shell?: string }
+				const managerContext = h.startSpy.mock.calls[0][1] as AgentToolContext & { mandatorySeatbeltExecution?: boolean }
+				expect(managerContext.mandatorySeatbeltExecution).toBe(true)
+				expect(managerContext.toolCallId).toBe(toolCallId)
+				expect(startOptions.command).toBe("/bin/echo c5c2-ordinary")
+
+				// 4. Controlled backend prepare and controlled supervisor admitted once.
+				expect(h.prepares).toHaveLength(1)
+				expect(h.supervisors).toHaveLength(1)
+
+				// 5. The supervisor observes the PREPARED invocation, not the original.
+				const supervisor = h.supervisors[0]
+				expect(supervisor.executable).toBe("/usr/bin/sandbox-exec")
+				expect(supervisor.args.slice(0, 2)).toEqual(["-f", "/tmp/c5c2-controlled.sb"])
+				expect(supervisor.executable).not.toBe(startOptions.shell)
+				expect(supervisor.envSemantics).toBe("complete")
+				expect(supervisor.env).toEqual({ PATH: "/usr/bin:/bin", LANG: "en_US.UTF-8", TERM: "dumb" })
+				expect(supervisor.cwd).toBe(workspaceRoot)
+				expect(h.prepares[0].command.cwd).toBe(workspaceRoot)
+			} finally {
+				await disposeW2Harness(h)
+			}
+		})
+	})
+
+	it("S01b: same real route with reviewed mktemp — runtime-issued obligation AND typed create-only capability reach the real manager; backend.prepare receives createOnlyRoots=[canonical getconf root]", async () => {
+		const probe = configureControlledDarwinProbe()
+		await withControlledPlatform("darwin", async () => {
+			delete process.env.CLINEMM_EXPERIMENTAL_SANDBOX
+			const seam = buildSeam({ sandboxMode: "seatbelt-experimental" as SandboxMode })
+			seam.store.setOverride(seam.state.sessionId, "all")
+			const h = buildW2Harness()
+			try {
+				const toolCallId = "tc_s01_mktemp"
+				const runtime = buildRuntimeWithTools(seam, [h.countedTool], [
+					toolCallStep(toolCallId, { commands: ["/usr/bin/mktemp -d"] }),
+					finishStep,
+				])
+				const result = await runtime.run("S01b mktemp")
+				expect(result.status).toBe("completed")
+
+				expect(seam.decisions[0]).toMatchObject({
+					toolCallId,
+					approved: true,
+					kind: "allow",
+					source: "host_mode_all_seatbelt_required",
+					matchedRuleSource: "host_safe_mktemp_default_temp",
+					mandatorySeatbeltExecution: true,
+				})
+
+				expect(h.admissions).toHaveLength(1)
+				expect(h.startSpy).toHaveBeenCalledTimes(1)
+				const managerContext = h.startSpy.mock.calls[0][1] as AgentToolContext & {
+					mandatorySeatbeltExecution?: boolean
+					perCommandExecutionCapability?: unknown
+				}
+				expect(managerContext.mandatorySeatbeltExecution).toBe(true)
+				expect(managerContext.perCommandExecutionCapability).toEqual({
+					kind: "filesystem-create-only",
+					roots: [probe.rootCanonical],
+				})
+
+				expect(h.prepares).toHaveLength(1)
+				expect(h.prepares[0].capability.createOnlyRoots).toEqual([probe.rootCanonical])
+				expect(h.supervisors).toHaveLength(1)
+				expect(h.supervisors[0].executable).toBe("/usr/bin/sandbox-exec")
+			} finally {
+				await disposeW2Harness(h)
+			}
+		})
+	})
+
+	it("S02: valid mandatory decision first, then sandbox unavailable at the actual consumption boundary (CLINEMM_EXPERIMENTAL_SANDBOX=off) — real manager refuses seatbelt-required-but-unavailable, zero supervisor calls, no host-shell fallback", async () => {
+		configureControlledDarwinProbe()
+		await withControlledPlatform("darwin", async () => {
+			const seam = buildSeam({ sandboxMode: "seatbelt-experimental" as SandboxMode })
+			seam.store.setOverride(seam.state.sessionId, "all")
+			// The decision is produced by the real policy path; the CONSUMPTION
+			// boundary then observes the break-glass opt-out.
+			process.env.CLINEMM_EXPERIMENTAL_SANDBOX = "off"
+			const h = buildW2Harness()
+			try {
+				const toolCallId = "tc_s02_unavailable"
+				const runtime = buildRuntimeWithTools(seam, [h.countedTool], [
+					toolCallStep(toolCallId, { commands: ["/bin/echo c5c2-s02"] }),
+					finishStep,
+				])
+				const result = await runtime.run("S02 mandatory-but-unavailable")
+				expect(result.status).toBe("completed")
+
+				expect(seam.decisions[0]).toMatchObject({
+					toolCallId,
+					approved: true,
+					kind: "allow",
+					source: "host_mode_all_seatbelt_required",
+					mandatorySeatbeltExecution: true,
+				})
+				// SDK admission occurred once; the real manager refused at consume.
+				expect(h.admissions).toHaveLength(1)
+				expect(h.startSpy).toHaveBeenCalledTimes(1)
+				const managerContext = h.startSpy.mock.calls[0][1] as AgentToolContext & {
+					mandatorySeatbeltExecution?: boolean
+				}
+				expect(managerContext.mandatorySeatbeltExecution).toBe(true)
+
+				// Zero backend prepare, zero supervisor, no host-shell fallback.
+				expect(h.prepares).toHaveLength(0)
+				expect(h.supervisors).toHaveLength(0)
+				expect(JSON.stringify(h.results)).toContain("seatbelt-required-but-unavailable")
+			} finally {
+				await disposeW2Harness(h)
+			}
+		})
+	})
+
+	it("S03a: runtime-produced obligation, selected mode but NO backend resolved — manager refuses sandbox-unavailable, zero supervisors", async () => {
+		configureControlledDarwinProbe()
+		await withControlledPlatform("darwin", async () => {
+			delete process.env.CLINEMM_EXPERIMENTAL_SANDBOX
+			const seam = buildSeam({ sandboxMode: "seatbelt-experimental" as SandboxMode })
+			seam.store.setOverride(seam.state.sessionId, "all")
+			const h = buildW2Harness({ backend: "none" })
+			try {
+				const toolCallId = "tc_s03a_no_backend"
+				const runtime = buildRuntimeWithTools(seam, [h.countedTool], [
+					toolCallStep(toolCallId, { commands: ["/bin/echo c5c2-s03a"] }),
+					finishStep,
+				])
+				const result = await runtime.run("S03a no backend")
+				expect(result.status).toBe("completed")
+
+				expect(seam.decisions[0]).toMatchObject({
+					toolCallId,
+					approved: true,
+					source: "host_mode_all_seatbelt_required",
+					mandatorySeatbeltExecution: true,
+				})
+				expect(h.admissions).toHaveLength(1)
+				expect(h.startSpy).toHaveBeenCalledTimes(1)
+				expect(h.prepares).toHaveLength(0)
+				expect(h.supervisors).toHaveLength(0)
+				expect(JSON.stringify(h.results)).toContain("no backend resolved")
+			} finally {
+				await disposeW2Harness(h)
+			}
+		})
+	})
+
+	it("S03b: runtime-produced obligation, backend.prepare throws — manager fails closed (sandbox-prepare-failed), zero supervisors; available-backend positive control admits one supervisor", async () => {
+		configureControlledDarwinProbe()
+		await withControlledPlatform("darwin", async () => {
+			delete process.env.CLINEMM_EXPERIMENTAL_SANDBOX
+			const throwSeam = buildSeam({ sandboxMode: "seatbelt-experimental" as SandboxMode })
+			throwSeam.store.setOverride(throwSeam.state.sessionId, "all")
+			const throwHarness = buildW2Harness({ backend: "throw" })
+			try {
+				const runtime = buildRuntimeWithTools(throwSeam, [throwHarness.countedTool], [
+					toolCallStep("tc_s03b_prepare_throw", { commands: ["/bin/echo c5c2-s03b"] }),
+					finishStep,
+				])
+				const result = await runtime.run("S03b prepare throw")
+				expect(result.status).toBe("completed")
+				expect(throwSeam.decisions[0]).toMatchObject({
+					source: "host_mode_all_seatbelt_required",
+					mandatorySeatbeltExecution: true,
+				})
+				expect(throwHarness.admissions).toHaveLength(1)
+				expect(throwHarness.prepares).toHaveLength(1)
+				expect(throwHarness.supervisors).toHaveLength(0)
+				expect(JSON.stringify(throwHarness.results)).toContain("sandbox-prepare-failed")
+			} finally {
+				await disposeW2Harness(throwHarness)
+			}
+
+			// Positive control: same runtime-produced obligation with a backend
+			// that prepares successfully admits exactly one supervisor.
+			const okSeam = buildSeam({ sandboxMode: "seatbelt-experimental" as SandboxMode })
+			okSeam.store.setOverride(okSeam.state.sessionId, "all")
+			const okHarness = buildW2Harness({ backend: "ok" })
+			try {
+				const runtime = buildRuntimeWithTools(okSeam, [okHarness.countedTool], [
+					toolCallStep("tc_s03b_positive", { commands: ["/bin/echo c5c2-s03b-ok"] }),
+					finishStep,
+				])
+				const result = await runtime.run("S03b positive control")
+				expect(result.status).toBe("completed")
+				expect(okHarness.admissions).toHaveLength(1)
+				expect(okHarness.prepares).toHaveLength(1)
+				expect(okHarness.supervisors).toHaveLength(1)
+			} finally {
+				await disposeW2Harness(okHarness)
+			}
+		})
+	})
+
+	it("S04a: hard DENY stays absorbing under ALL with a model hint — 0 SDK admissions, 0 manager starts, 0 supervisors", async () => {
+		configureControlledDarwinProbe()
+		await withControlledPlatform("darwin", async () => {
+			delete process.env.CLINEMM_EXPERIMENTAL_SANDBOX
+			const seam = buildSeam({ sandboxMode: "seatbelt-experimental" as SandboxMode })
+			seam.store.setOverride(seam.state.sessionId, "all")
+			const h = buildW2Harness()
+			try {
+				const runtime = buildRuntimeWithTools(seam, [h.countedTool, seam.cancelTool], [
+					toolCallStep("tc_s04a_deny", { requires_approval: true }, "cancel_command"),
+					finishStep,
+				])
+				const result = await runExpectingAutoDispatch(runtime, seam, "S04a hard deny under ALL")
+				expect(result.status).toBe("completed")
+				expect(seam.decisions[0]).toMatchObject({ toolCallId: "tc_s04a_deny", approved: false, kind: "deny" })
+				expect(h.admissions).toHaveLength(0)
+				expect(h.startSpy).toHaveBeenCalledTimes(0)
+				expect(h.prepares).toHaveLength(0)
+				expect(h.supervisors).toHaveLength(0)
+				expect(seam.cancelExecutor).toHaveBeenCalledTimes(0)
+			} finally {
+				await disposeW2Harness(h)
+			}
+		})
+	})
+
+	it("S04b: model-supplied forged authority fields cannot mint an obligation or create-only roots; a schema-valid ordinary command under ALL carries the host-issued obligation with NO capability roots", async () => {
+		configureControlledDarwinProbe()
+		await withControlledPlatform("darwin", async () => {
+			delete process.env.CLINEMM_EXPERIMENTAL_SANDBOX
+			const forgedSeam = buildSeam({ sandboxMode: "seatbelt-experimental" as SandboxMode })
+			forgedSeam.store.setOverride(forgedSeam.state.sessionId, "all")
+			const forgedHarness = buildW2Harness()
+			try {
+				const forgedRuntime = buildRuntimeWithTools(forgedSeam, [forgedHarness.countedTool], [
+					toolCallStep("tc_s04b_forged", {
+						commands: ["/bin/echo c5c2-forged"],
+						executionCapability: { kind: "filesystem-create-only", roots: ["/etc"] },
+						perCommandExecutionCapability: { kind: "filesystem-create-only", roots: ["/etc"] },
+						tempAuthorityEvidence: {
+							platform: "darwin",
+							executablePath: "/usr/bin/mktemp",
+							executableRealpath: "/usr/bin/mktemp",
+							darwinUserTempRoot: "/tmp",
+							canonicalDarwinUserTempRoot: "/tmp",
+						},
+					}),
+					finishStep,
+				])
+				const forgedResult = await forgedRuntime.run("S04b forged schema guard")
+				expect(forgedResult.status).toBe("completed")
+				expect(forgedSeam.decisions).toHaveLength(0)
+				expect(forgedHarness.admissions).toHaveLength(0)
+				expect(forgedHarness.startSpy).toHaveBeenCalledTimes(0)
+				expect(forgedHarness.supervisors).toHaveLength(0)
+			} finally {
+				await disposeW2Harness(forgedHarness)
+			}
+		})
+	})
+
+	it("S04c: genuine manual ASK stays pending until its own YES — NO leaves zero effects; YES executes once with no forged obligation and NO create-only roots", async () => {
+		configureControlledDarwinProbe()
+		await withControlledPlatform("darwin", async () => {
+			delete process.env.CLINEMM_EXPERIMENTAL_SANDBOX
+
+			const noSeam = buildSeam()
+			const noHarness = buildW2Harness()
+			try {
+				const toolCallId = "tc_s04c_manual_no"
+				const noRuntime = buildRuntimeWithTools(noSeam, [noHarness.countedTool], [
+					toolCallStep(toolCallId, { commands: ["/bin/echo c5c2-manual-no"] }),
+					finishStep,
+				])
+				const runPromise = noRuntime.run("S04c manual NO")
+				await vi.waitFor(() => expect(noSeam.task.messageStateHandler.getClineMessages()).toHaveLength(1))
+				expect(noSeam.decisions).toHaveLength(1)
+				expect(noSeam.decisions[0]).toMatchObject({ toolCallId, kind: "ask", approved: false })
+				expect(noHarness.admissions).toHaveLength(0)
+				expect(noHarness.startSpy).toHaveBeenCalledTimes(0)
+				expect(
+					noSeam.coordinator.resolvePendingToolApproval(
+						undefined,
+						"noButtonClicked",
+						undefined,
+						undefined,
+						noSeam.coordinator.capturePendingApprovalRequestId(),
+					),
+				).toBe(true)
+				const noResult = await runPromise
+				expect(noResult.status).toBe("completed")
+				expect(noHarness.admissions).toHaveLength(0)
+				expect(noHarness.supervisors).toHaveLength(0)
+			} finally {
+				await disposeW2Harness(noHarness)
+			}
+
+			const yesSeam = buildSeam()
+			const yesHarness = buildW2Harness()
+			try {
+				const toolCallId = "tc_s04c_manual_yes"
+				const yesRuntime = buildRuntimeWithTools(yesSeam, [yesHarness.countedTool], [
+					toolCallStep(toolCallId, { commands: ["/bin/echo c5c2-manual-yes"] }),
+					finishStep,
+				])
+				const runPromise = yesRuntime.run("S04c manual YES")
+				await vi.waitFor(() => expect(yesSeam.task.messageStateHandler.getClineMessages()).toHaveLength(1))
+				expect(yesHarness.admissions).toHaveLength(0)
+				expect(
+					yesSeam.coordinator.resolvePendingToolApproval(
+						undefined,
+						"yesButtonClicked",
+						undefined,
+						undefined,
+						yesSeam.coordinator.capturePendingApprovalRequestId(),
+					),
+				).toBe(true)
+				const yesResult = await runPromise
+				expect(yesResult.status).toBe("completed")
+				expect(yesHarness.admissions).toHaveLength(1)
+				expect(yesHarness.startSpy).toHaveBeenCalledTimes(1)
+				const managerContext = yesHarness.startSpy.mock.calls[0][1] as AgentToolContext & {
+					mandatorySeatbeltExecution?: boolean
+					perCommandExecutionCapability?: unknown
+				}
+				// Manual YES never mints the conditional Seatbelt obligation: the
+				// runtime stamps `true` only from an approval carrying the
+				// host-issued obligation, so the slot stays absent/falsy here.
+				expect(managerContext.mandatorySeatbeltExecution).toBeFalsy()
+				expect(managerContext.perCommandExecutionCapability).toBeUndefined()
+				expect(yesHarness.prepares).toHaveLength(1)
+				expect(yesHarness.prepares[0].capability.createOnlyRoots).toBeUndefined()
+				expect(yesHarness.supervisors).toHaveLength(1)
+			} finally {
+				await disposeW2Harness(yesHarness)
+			}
+		})
+	})
+
+	it("S04d: mixed plan [reviewed mktemp, ordinary neighbor] through the real tool/manager — per-command createOnlyRoots only on the reviewed command; the neighbor prepare carries no create-only capability", async () => {
+		const probe = configureControlledDarwinProbe()
+		await withControlledPlatform("darwin", async () => {
+			delete process.env.CLINEMM_EXPERIMENTAL_SANDBOX
+			const seam = buildSeam({ sandboxMode: "seatbelt-experimental" as SandboxMode })
+			seam.store.setOverride(seam.state.sessionId, "all")
+			const h = buildW2Harness()
+			try {
+				const runtime = buildRuntimeWithTools(seam, [h.countedTool], [
+					toolCallStep("tc_s04d_mixed", { commands: ["/usr/bin/mktemp -d", "/bin/echo c5c2-neighbor"] }),
+					finishStep,
+				])
+				const result = await runtime.run("S04d mixed per-command")
+				expect(result.status).toBe("completed")
+				expect(seam.decisions[0]).toMatchObject({
+					toolCallId: "tc_s04d_mixed",
+					approved: true,
+					source: "host_mode_all_seatbelt_required",
+				})
+				expect(h.admissions).toHaveLength(1)
+				expect(h.startSpy).toHaveBeenCalledTimes(2)
+				expect(h.prepares).toHaveLength(2)
+				expect(h.supervisors).toHaveLength(2)
+
+				const mktempPrepare = h.prepares.find((p) => JSON.stringify(p.command).includes("mktemp"))
+				const neighborPrepare = h.prepares.find((p) => JSON.stringify(p.command).includes("c5c2-neighbor"))
+				expect(mktempPrepare).toBeDefined()
+				expect(neighborPrepare).toBeDefined()
+				expect(mktempPrepare?.capability.createOnlyRoots).toEqual([probe.rootCanonical])
+				expect(neighborPrepare?.capability.createOnlyRoots).toBeUndefined()
+				const perCommandCaps = h.startSpy.mock.calls.map(
+					(call) => (call[1] as AgentToolContext & { perCommandExecutionCapability?: unknown })?.perCommandExecutionCapability,
+				)
+				expect(perCommandCaps.filter((c) => c !== undefined)).toEqual([
+					{ kind: "filesystem-create-only", roots: [probe.rootCanonical] },
+				])
+			} finally {
+				await disposeW2Harness(h)
+			}
+		})
+	})
+})
+
