@@ -1,0 +1,66 @@
+(node:59749) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:59784) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:59780) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:59785) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:59787) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:59786) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:59782) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:59783) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:59788) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2-c2.approval-lifecycle.host.test.ts > C2 F03b — no-slot / unrelated-route conservation > stale bound A YES while B pending conserves B, phase, decisions and queued follow-ups
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2-c2.approval-lifecycle.host.test.ts (12 tests) 141ms
+stderr | src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3-c1.r11p-parser-boundary.host.test.ts > C3-C3-C3-C1 W2 — R11-P parser-helper-boundary authority revalidation > R11-P1 parser await revoke wins: revocation through the real host ingress while paused in the parser-helper await reverts to the base manual authority (zero auto admission, lawful ASK owned by A)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4.background-terminal-ingress.host.test.ts > C3-C3-C4 W1 — P12 authentic background terminal ingress -> ordinary command A > B12-1 non-notify background J (same owner) terminalizes through real manager/receipt/publication; A under scoped ALL admits once with no own pending
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts > C3-C3-C3-C1 W1 — P09 same-occurrence admission closure > A09-1 manual positive: single occurrence A becomes owned pending with zero invocations; matching bound YES admits exactly one
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3.host-authority-revocation.host.test.ts > C3 P07 — actual host task-mode ingress > P07-1 DEFAULT persisted manual + no bound override → genuine ASK, zero admission without approval
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2.response-ownership.host.test.ts > ACT-CLINEMM-VTK-AA-01-C3-C3-C2 W1 — P16 approval response ownership > R16-1: matching A NO settles A rejected with zero dispatch
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c1.committed-projection.host.test.ts > ACT-CLINEMM-VTK-AA-01-C3-C3-C1 W1 committed approval projection — host producer > Q15-1/Q15-2/Q15-3/Q13-1/Q13-2: real host authorization -> real pending -> real wire frames -> real ingress settlement -> executor admission counts
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/structured-command-join01.bwa02c4.q15.test.ts > ACT-CLINEMM-VTK-BWA-02-C4 — C4-01/Q15 production terminal authority composition > Q15: dogfood join J (pending) + detached K settle out of order with a competing wake: no premature J dispatch, one consumption/publication, no duplicate wake, K identity conserved
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts (9 tests) 132ms
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3-c1.r11p-parser-boundary.host.test.ts (8 tests) 134ms
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2.response-ownership.host.test.ts (10 tests) 141ms
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3.host-authority-revocation.host.test.ts (12 tests) 159ms
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c1.committed-projection.host.test.ts (1 test) 157ms
+stderr | src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4.background-terminal-ingress.host.test.ts > C3-C3-C4 W1 — P12 authentic background terminal ingress -> ordinary command A > B12-2 notify-on-completion J reaches the real terminal wake path (marker, Elm consume decision, queued transport, ack); A admits once with no inherited ASK
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/structured-command-join01.bwa02c4.q15.test.ts (1 test) 355ms
+     ✓ Q15: dogfood join J (pending) + detached K settle out of order with a competing wake: no premature J dispatch, one consumption/publication, no duplicate wake, K identity conserved  354ms
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4.background-terminal-ingress.host.test.ts (11 tests) 1029ms
+
+ Test Files  8 passed (8)
+      Tests  64 passed (64)
+   Start at  22:11:32
+   Duration  10.26s (transform 40.66s, setup 37.02s, import 35.36s, tests 2.25s, environment 1ms)
+

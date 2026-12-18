@@ -1,0 +1,23 @@
+(node:99741) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:99834) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4.background-terminal-ingress.host.test.ts > C3-C3-C4 W1 — P12 authentic background terminal ingress -> ordinary command A > B12-1 non-notify background J (same owner) terminalizes through real manager/receipt/publication; A under scoped ALL admits once with no own pending
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4.background-terminal-ingress.host.test.ts > C3-C3-C4 W1 — P12 authentic background terminal ingress -> ordinary command A > B12-2 notify-on-completion J reaches the real terminal wake path (marker, Elm consume decision, queued transport, ack); A admits once with no inherited ASK
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4.background-terminal-ingress.host.test.ts (11 tests) 1084ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  22:19:53
+   Duration  12.15s (transform 7.27s, setup 4.57s, import 6.31s, tests 1.08s, environment 0ms)
+

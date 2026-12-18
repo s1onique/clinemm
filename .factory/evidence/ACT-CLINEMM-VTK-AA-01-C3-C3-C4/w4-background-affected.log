@@ -1,0 +1,301 @@
+(node:64023) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:64051) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:64054) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:64059) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:64057) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:64055) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:64053) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:64049) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:64052) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:64050) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:64061) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:64060) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:64058) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:64056) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ src/sdk/__tests__/terminal-completion-discriminator01.tcd01.c24-c-bridge.test.ts (0 test)
+stderr | src/sdk/__tests__/background-notify-authority-elm-correspondence.bnaec01.test.ts > BNAEC01: TS↔Elm correspondence (BackgroundNotifyAuthority) > BNA-01: marker absent -> NoMarker
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/background-notify-authority-cutover04.bnacut04.test.ts > BNACUT04-C7: production cutover > C7-01: drained → wake delivered
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/background-notify-authority-elm-correspondence.bnaec01.test.ts (19 tests) 13ms
+ ❯ src/sdk/__tests__/background-notify-authority-cutover04.bnacut04.test.ts (23 tests | 1 failed) 25ms
+     ✓ C7-01: drained → wake delivered 8ms
+     ✓ C7-02: held (other markers outstanding) — no wake delivered 1ms
+     ✓ C7-03: containment_no_wake 2ms
+     ✓ C7-04: owner_mismatch preserves the marker 0ms
+     ✓ C7-05: no_marker (marker absent) 0ms
+     ✓ C6-01: production path matches the audit path for drained 1ms
+     ✓ C6-02: an overridden TS policy stub changes the decision 0ms
+     ✓ C6-03: held-then-drained via the production path 2ms
+     ✓ SEQ-1: two outstanding notify jobs → exactly-once grouped wake 1ms
+     ✓ SEQ-2: reverse completion order → same obligation conservation 1ms
+     ✓ SEQ-3: owner switch → no cross-owner delivery 0ms
+     ✓ SEQ-4: duplicate terminal event → no duplicate wake 0ms
+     ✓ SEQ-5: owner_mismatch preserves the marker (cancellation provenance) 0ms
+     × SEQ-6: containment failure → no inappropriate wake 4ms
+     ✓ SEQ-7: kernel offline (stubbed) → obligation preserved via no_marker classification 0ms
+     ✓ SEQ-8: owner switch after snapshot but before decision → decision uses snapshot owner 0ms
+     ✓ SEQ-9: dispose while Elm decision is pending → no late effects committed 2ms
+     ✓ C4-01: exitCode undefined is encoded as -1 (Absent) → drained 0ms
+     ✓ C4-02: empty jobId → no_marker (fail-closed) 0ms
+     ✓ C4-03: exitCode=-1 is the Absent sentinel 1ms
+     ✓ C3-01: kernel_offline (no_marker classification, no duplicate effect) 0ms
+     ✓ C3-02: decode_error → no_marker classification, no wake 0ms
+     ✓ C3-03: response_timeout → no_marker classification, no wake 0ms
+ ✓ src/sdk/__tests__/background-command-terminal-card-projection01.bctcp01-runner-seam.test.ts (5 tests) 835ms
+ ✓ src/sdk/__tests__/background-command-completion-ownership-correlation01.bccoc01.test.ts (7 tests) 10ms
+ ✓ src/sdk/__tests__/background-command-terminal-card-projection01.bctcp01-multi-job-controller.test.ts (5 tests) 6ms
+ ✓ src/sdk/__tests__/background-command-terminal-card-projection01.bctcp01-controller.test.ts (7 tests) 6ms
+ ❯ src/sdk/__tests__/background-command-agent-continuation01.agcont01.test.ts (7 tests | 1 failed) 97ms
+     ✓ AGCONT-CTL-01: deferral + natural terminal commits awaiting_followup WITHOUT invoking the agent runtime 19ms
+     ✓ AGCONT-CTL-02: explicit user follow-up is the canonical re-entry path (not terminal-driven) 12ms
+     × AGCONT-CTL-03: start-and-return task HOLDS completion until background job terminates (BCB01) 17ms
+     ✓ AGCONT-CTL-04: no background dependency -> no deferred marker -> no later re-entry 12ms
+     ✓ AGCONT-CTL-05: newer turn start clears deferred marker; late terminal cannot resurrect 12ms
+     ✓ AGCONT-CTL-06: terminal bridge fires exactly once per >0->0 cardinal transition 12ms
+     ✓ AGCONT-CTL-07: terminal of a different session's job does NOT wake this session 12ms
+ ✓ src/sdk/__tests__/background-command-terminal-continuation01.btcont01.test.ts (10 tests) 148ms
+ ✓ src/sdk/__tests__/background-command-terminal-card-projection01.bctcp01-runner-controller-composition.test.ts (1 test) 216ms
+ ✓ src/sdk/__tests__/terminal-wake-post-ack-ownership.bjcc03c2.c24-c-bridge.test.ts (3 tests) 1279ms
+     ✓ W3.1-A (ablation): without the task-B observation the queued wake is conserved  431ms
+     ✓ W3.1-C (Q3.4): the OWNING task's post-ack command_status observation reconciles only its own equivalent wake and preserves a foreign task's wake exactly  425ms
+     ✓ W3.1-B: post-acknowledgement, the same-session observer supersedes only the EQUIVALENT queued wake  421ms
+stderr | src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts > ACT-CLINEMM-BACKGROUND-COMMAND-NOTIFY-ON-TERMINAL01 / BCNT01 > run_commands integration > BCNT-01 notify=true natural terminal -> exactly one queued wake
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/terminal-wake-settlement-race01.twsr01.test.ts (15 tests) 6781ms
+     ✓ W1/R1/R10: canonical observation before wake publication suppresses the redundant wake and its downstream turn  433ms
+     ✓ W2/R2: wake published before the canonical observation -> existing discard arbitration conserved  421ms
+     ✓ W3/R3: wake already in flight (drained by the runtime) -> truthful not_found, no false consumption claim  422ms
+     ✓ W4/R4/R9: no prior canonical observation -> the genuine terminal wake is delivered  425ms
+     ✓ W5/R5: same command text, different invocation -> independently handled  849ms
+     ✓ W6/R6: duplicate terminal event -> existing admission invariant conserved  420ms
+     ✓ W7/R7: failed publication -> the genuine unresolved delivery remains recoverable  420ms
+     ✓ W8/R8: a foreign-session observation conserves the owner's terminal wake and its delivery path  417ms
+     ✓ W9: same session, different task -> incumbent task-ownership fence conserved  423ms
+     ✓ W10: a foreign observer may retry without ever mutating the owner's wake  423ms
+     ✓ W11: an authorized observation AFTER foreign attempts still reconciles normally  422ms
+     ✓ W12: an unauthorized settlement attempt conserves both the wake and the observation  429ms
+     ✓ W13: deferred settlement mutates nothing before the runtime commits the result  426ms
+     ✓ W14: a valid COMMITTED settlement reconciles the owner's wake exactly  423ms
+     ✓ W15: a superseded task generation (stale epoch) mutates nothing  427ms
+ ❯ src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts (24 tests | 2 failed) 23029ms
+       ✓ BCNT-U01 ownerKey joins sessionId + taskId with no epoch field 2ms
+       ✓ BCNT-U02 truncateToByteCap is code-point safe under multibyte UTF-8 stress 13ms
+       ✓ BCNT-U02b truncateToByteCap never splits a surrogate pair 0ms
+       ✓ BCNT-U03 formatTerminalWakePrompt binds to <= 8 KiB AND preserves both safety delimiters under truncation 1ms
+       × BCNT-RED-01 (SYNTHETIC_REAL_UNWIRED): notify=true + terminal event produces zero wakes when coordinator is intentionally disconnected 8ms
+       ✓ BCNT-01 notify=true natural terminal -> exactly one queued wake  5118ms
+       ✓ BCNT-02 omitted/default false -> zero wake, zero marker  5106ms
+       ✓ BCNT-03 explicit false -> zero wake, zero marker  5105ms
+       ✓ BCNT-04 newer turn same task -> notification survives queue delivery  5106ms
+       × BCNT-05 different task -> discarded (owner_mismatch) 8ms
+       ✓ BCNT-06 two notify jobs -> hold then FIFO drain 14ms
+       ✓ BCNT-07 mixed notify/non-notify mix -> notification-active set independent of total 13ms
+       ✓ BCNT-08 duplicate terminal -> exactly once (marker consumed) 58ms
+       ✓ BCNT-09 explicit cancel -> wake (terminality is the trigger) 8ms
+       ✓ BCNT-11 containment_failed -> no wake (N9) 7ms
+       ✓ BCNT-12 ephemeral marker loss -> no restored wake 8ms
+       ✓ BCNT-13 prompt hard-bound <= 8 KiB under multibyte stress 59ms
+       ✓ BCNT-NATURAL-01 natural subprocess exit fires exactly one wake  1254ms
+       ✓ BCNT-DEADLINE-01 coordinator consumes deadline_exceeded terminal reason -> wake (cancel + deadline paths equivalent) 103ms
+       ✓ BCNT-DEADLINE-02 coordinator deadline_exceeded wake-eligibility (same path as tool consumer) 1ms
+       ✓ BCNT-FAST-01 fast-completion (state=exited within wait budget) produces zero wake (correction01 P1-1)  517ms
+       ✓ BCNT-WIRE-02 SdkController closure routes the wake through activeSession.sdkHost.send({ delivery: 'queue' }) 53ms
+       ✓ BCNT-WIRE-02 owner mismatch (active.sessionId !== marker.sessionId) silently drops the wake 53ms
+       ✓ BCNT-DEADLINE-03 real CommandJobManager deadline fires deadline_exceeded -> wake (production tool path)  412ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/terminal-completion-discriminator01.tcd01.c24-c-bridge.test.ts [ src/sdk/__tests__/terminal-completion-discriminator01.tcd01.c24-c-bridge.test.ts ]
+Error: Cannot find package '@cline-internal/core/runtime/host/local-runtime-host' imported from /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/src/sdk/__tests__/terminal-completion-discriminator01.tcd01.c24-c-bridge.test.ts
+ ❯ src/sdk/__tests__/terminal-completion-discriminator01.tcd01.c24-c-bridge.test.ts:70:1
+     68| import type { AgentResult, BasicLogger } from "@cline/shared"
+     69| import { setClineDir, setHomeDir } from "@cline/shared/storage"
+     70| import { LocalRuntimeHost } from "@cline-internal/core/runtime/host/lo…
+       | ^
+     71| import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } …
+     72| import { StateManager } from "@/core/storage/StateManager"
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/background-command-agent-continuation01.agcont01.test.ts > ACT-CLINEMM-BACKGROUND-COMMAND-AGENT-CONTINUATION01 / AGCONT01 > AGCONT-CTL-03: start-and-return task HOLDS completion until background job terminates (BCB01)
+AssertionError: expected 'resumable' to be 'streaming' // Object.is equality
+
+Expected: "streaming"
+Received: "resumable"
+
+ ❯ src/sdk/__tests__/background-command-agent-continuation01.agcont01.test.ts:524:34
+    522|   // is set.
+    523|   expect(h.tracker.currentPhase).not.toBe("completed")
+    524|   expect(h.tracker.currentPhase).toBe("streaming")
+       |                                  ^
+    525|   expect(h.coordinator.getDeferredCompletionBarrierForTesting()).toBeD…
+    526|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts > ACT-CLINEMM-BACKGROUND-COMMAND-NOTIFY-ON-TERMINAL01 / BCNT01 > run_commands integration > BCNT-RED-01 (SYNTHETIC_REAL_UNWIRED): notify=true + terminal event produces zero wakes when coordinator is intentionally disconnected
+SyntaxError: Unexpected end of JSON input
+ ❯ src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts:386:23
+    384|    const arr = Array.isArray(result) ? result : []
+    385|    const first = arr[0] as { result?: string } | undefined
+    386|    const jobId = JSON.parse(first?.result ?? "{}").jobId as string | u…
+       |                       ^
+    387|    // Force terminal by cancelling.
+    388|    if (jobId) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts > ACT-CLINEMM-BACKGROUND-COMMAND-NOTIFY-ON-TERMINAL01 / BCNT01 > run_commands integration > BCNT-05 different task -> discarded (owner_mismatch)
+AssertionError: expected undefined to be defined
+ ❯ src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts:484:26
+    482|    expect(harness.sink.size()).toBe(0)
+    483|    const ownerMismatch = harness.decisions.find((d) => d.decision === …
+    484|    expect(ownerMismatch).toBeDefined()
+       |                          ^
+    485|   })
+    486|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/sdk/__tests__/background-notify-authority-cutover04.bnacut04.test.ts > BNACUT04-C8: adversarial sequences > SEQ-6: containment failure → no inappropriate wake
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/sdk/__tests__/background-notify-authority-cutover04.bnacut04.test.ts:394:49
+    392|   expect(decision.kind).toBe("containment_no_wake")
+    393|   expect(h.enqueuedPrompts).toHaveLength(0)
+    394|   expect(h.coordinator.diagnosticMarkerCount()).toBe(0)
+       |                                                 ^
+    395|  })
+    396|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 4 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+TypeError: sessionEvents.reevaluateDeferredCompletionBarrier is not a function
+ ❯ Controller.maybeReevaluateDeferredContinuation src/sdk/SdkController.ts:8493:23
+    8491|   // marker); the barrier fires the held `completed` phase
+    8492|   // transition exactly once when all three are zero.
+    8493|   await sessionEvents.reevaluateDeferredCompletionBarrier()
+       |                       ^
+    8494|  }
+    8495|
+ ❯ Object.updateBackgroundCommandState src/sdk/SdkController.ts:8422:20
+ ❯ Object.onBackgroundStateChange src/sdk/__tests__/background-command-terminal-card-projection01.bctcp01-runner-controller-composition.test.ts:160:58
+ ❯ notifyBackgroundStateChange src/sdk/vscode-run-commands-tool.ts:1246:14
+ ❯ src/sdk/vscode-run-commands-tool.ts:2344:6
+ ❯ ../../sdk/packages/core/src/extensions/tools/definitions.ts:421:21
+ ❯ startJob src/sdk/__tests__/background-command-terminal-card-projection01.bctcp01-runner-controller-composition.test.ts:172:20
+ ❯ src/sdk/__tests__/background-command-terminal-card-projection01.bctcp01-runner-controller-composition.test.ts:181:19
+ ❯ ../../node_modules/.bun/@vitest+runner@4.1.10/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+This error originated in "src/sdk/__tests__/background-command-terminal-card-projection01.bctcp01-runner-controller-composition.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "BCTCP-RUNNER-COMPOSITION-01 real runner callbacks drive real SdkController.updateBackgroundCommandState end-to-end (J1 cancel + J2 stays running -> J1=cancelled / J2=running / scalar=true / taskId=J2; then J2 cancel -> scalar=false / taskId=undefined)". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+TypeError: sessionEvents.reevaluateDeferredCompletionBarrier is not a function
+ ❯ Controller.maybeReevaluateDeferredContinuation src/sdk/SdkController.ts:8493:23
+    8491|   // marker); the barrier fires the held `completed` phase
+    8492|   // transition exactly once when all three are zero.
+    8493|   await sessionEvents.reevaluateDeferredCompletionBarrier()
+       |                       ^
+    8494|  }
+    8495|
+ ❯ Object.updateBackgroundCommandState src/sdk/SdkController.ts:8422:20
+ ❯ Object.onBackgroundStateChange src/sdk/__tests__/background-command-terminal-card-projection01.bctcp01-runner-controller-composition.test.ts:160:58
+ ❯ notifyBackgroundStateChange src/sdk/vscode-run-commands-tool.ts:1246:14
+ ❯ src/sdk/vscode-run-commands-tool.ts:2344:6
+ ❯ ../../sdk/packages/core/src/extensions/tools/definitions.ts:421:21
+ ❯ startJob src/sdk/__tests__/background-command-terminal-card-projection01.bctcp01-runner-controller-composition.test.ts:172:20
+ ❯ src/sdk/__tests__/background-command-terminal-card-projection01.bctcp01-runner-controller-composition.test.ts:182:19
+ ❯ ../../node_modules/.bun/@vitest+runner@4.1.10/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+This error originated in "src/sdk/__tests__/background-command-terminal-card-projection01.bctcp01-runner-controller-composition.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "BCTCP-RUNNER-COMPOSITION-01 real runner callbacks drive real SdkController.updateBackgroundCommandState end-to-end (J1 cancel + J2 stays running -> J1=cancelled / J2=running / scalar=true / taskId=J2; then J2 cancel -> scalar=false / taskId=undefined)". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+TypeError: this.didProjectionChange is not a function
+ ❯ Object.updateBackgroundCommandState src/sdk/SdkController.ts:8403:10
+    8401|    this.backgroundCommandRunning === anyRunning &&
+    8402|    this.backgroundCommandTaskId === newActiveTaskId &&
+    8403|    !this.didProjectionChange(terminalState)
+       |          ^
+    8404|   ) {
+    8405|    return
+ ❯ Object.onBackgroundStateChange src/sdk/__tests__/background-command-terminal-card-projection01.bctcp01-runner-controller-composition.test.ts:160:58
+ ❯ notifyBackgroundStateChange src/sdk/vscode-run-commands-tool.ts:1246:14
+ ❯ src/sdk/vscode-run-commands-tool.ts:2368:7
+
+This error originated in "src/sdk/__tests__/background-command-terminal-card-projection01.bctcp01-runner-controller-composition.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "BCTCP-RUNNER-COMPOSITION-01 real runner callbacks drive real SdkController.updateBackgroundCommandState end-to-end (J1 cancel + J2 stays running -> J1=cancelled / J2=running / scalar=true / taskId=J2; then J2 cancel -> scalar=false / taskId=undefined)". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+TypeError: sessionEvents.reevaluateDeferredCompletionBarrier is not a function
+ ❯ Controller.maybeReevaluateDeferredContinuation src/sdk/SdkController.ts:8493:23
+    8491|   // marker); the barrier fires the held `completed` phase
+    8492|   // transition exactly once when all three are zero.
+    8493|   await sessionEvents.reevaluateDeferredCompletionBarrier()
+       |                       ^
+    8494|  }
+    8495|
+ ❯ Object.updateBackgroundCommandState src/sdk/SdkController.ts:8422:20
+ ❯ Object.onBackgroundStateChange src/sdk/__tests__/background-command-terminal-card-projection01.bctcp01-runner-controller-composition.test.ts:160:58
+ ❯ notifyBackgroundStateChange src/sdk/vscode-run-commands-tool.ts:1246:14
+ ❯ src/sdk/vscode-run-commands-tool.ts:2368:7
+
+This error originated in "src/sdk/__tests__/background-command-terminal-card-projection01.bctcp01-runner-controller-composition.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "BCTCP-RUNNER-COMPOSITION-01 real runner callbacks drive real SdkController.updateBackgroundCommandState end-to-end (J1 cancel + J2 stays running -> J1=cancelled / J2=running / scalar=true / taskId=J2; then J2 cancel -> scalar=false / taskId=undefined)". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  4 failed | 9 passed (13)
+      Tests  4 failed | 122 passed (126)
+     Errors  4 errors
+   Start at  22:12:25
+   Duration  29.52s (transform 57.74s, setup 75.18s, import 32.11s, tests 32.44s, environment 1ms)
+

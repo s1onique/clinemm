@@ -1,0 +1,145 @@
+(node:69078) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:69125) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:69127) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:69126) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/background-notify-authority-cutover04.bnacut04.test.ts > BNACUT04-C7: production cutover > C7-01: drained → wake delivered
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/background-notify-authority-cutover04.bnacut04.test.ts (23 tests | 1 failed) 27ms
+     ✓ C7-01: drained → wake delivered 9ms
+     ✓ C7-02: held (other markers outstanding) — no wake delivered 1ms
+     ✓ C7-03: containment_no_wake 0ms
+     ✓ C7-04: owner_mismatch preserves the marker 0ms
+     ✓ C7-05: no_marker (marker absent) 0ms
+     ✓ C6-01: production path matches the audit path for drained 0ms
+     ✓ C6-02: an overridden TS policy stub changes the decision 0ms
+     ✓ C6-03: held-then-drained via the production path 2ms
+     ✓ SEQ-1: two outstanding notify jobs → exactly-once grouped wake 1ms
+     ✓ SEQ-2: reverse completion order → same obligation conservation 1ms
+     ✓ SEQ-3: owner switch → no cross-owner delivery 0ms
+     ✓ SEQ-4: duplicate terminal event → no duplicate wake 0ms
+     ✓ SEQ-5: owner_mismatch preserves the marker (cancellation provenance) 2ms
+     × SEQ-6: containment failure → no inappropriate wake 5ms
+     ✓ SEQ-7: kernel offline (stubbed) → obligation preserved via no_marker classification 0ms
+     ✓ SEQ-8: owner switch after snapshot but before decision → decision uses snapshot owner 0ms
+     ✓ SEQ-9: dispose while Elm decision is pending → no late effects committed 2ms
+     ✓ C4-01: exitCode undefined is encoded as -1 (Absent) → drained 0ms
+     ✓ C4-02: empty jobId → no_marker (fail-closed) 0ms
+     ✓ C4-03: exitCode=-1 is the Absent sentinel 1ms
+     ✓ C3-01: kernel_offline (no_marker classification, no duplicate effect) 0ms
+     ✓ C3-02: decode_error → no_marker classification, no wake 0ms
+     ✓ C3-03: response_timeout → no_marker classification, no wake 0ms
+ ❯ src/sdk/__tests__/background-command-agent-continuation01.agcont01.test.ts (7 tests | 1 failed) 91ms
+     ✓ AGCONT-CTL-01: deferral + natural terminal commits awaiting_followup WITHOUT invoking the agent runtime 17ms
+     ✓ AGCONT-CTL-02: explicit user follow-up is the canonical re-entry path (not terminal-driven) 12ms
+     × AGCONT-CTL-03: start-and-return task HOLDS completion until background job terminates (BCB01) 15ms
+     ✓ AGCONT-CTL-04: no background dependency -> no deferred marker -> no later re-entry 11ms
+     ✓ AGCONT-CTL-05: newer turn start clears deferred marker; late terminal cannot resurrect 12ms
+     ✓ AGCONT-CTL-06: terminal bridge fires exactly once per >0->0 cardinal transition 12ms
+     ✓ AGCONT-CTL-07: terminal of a different session's job does NOT wake this session 11ms
+stderr | src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts > ACT-CLINEMM-BACKGROUND-COMMAND-NOTIFY-ON-TERMINAL01 / BCNT01 > run_commands integration > BCNT-01 notify=true natural terminal -> exactly one queued wake
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts (24 tests | 2 failed) 23032ms
+       ✓ BCNT-U01 ownerKey joins sessionId + taskId with no epoch field 2ms
+       ✓ BCNT-U02 truncateToByteCap is code-point safe under multibyte UTF-8 stress 16ms
+       ✓ BCNT-U02b truncateToByteCap never splits a surrogate pair 0ms
+       ✓ BCNT-U03 formatTerminalWakePrompt binds to <= 8 KiB AND preserves both safety delimiters under truncation 1ms
+       × BCNT-RED-01 (SYNTHETIC_REAL_UNWIRED): notify=true + terminal event produces zero wakes when coordinator is intentionally disconnected 10ms
+       ✓ BCNT-01 notify=true natural terminal -> exactly one queued wake  5121ms
+       ✓ BCNT-02 omitted/default false -> zero wake, zero marker  5105ms
+       ✓ BCNT-03 explicit false -> zero wake, zero marker  5104ms
+       ✓ BCNT-04 newer turn same task -> notification survives queue delivery  5107ms
+       × BCNT-05 different task -> discarded (owner_mismatch) 8ms
+       ✓ BCNT-06 two notify jobs -> hold then FIFO drain 17ms
+       ✓ BCNT-07 mixed notify/non-notify mix -> notification-active set independent of total 14ms
+       ✓ BCNT-08 duplicate terminal -> exactly once (marker consumed) 58ms
+       ✓ BCNT-09 explicit cancel -> wake (terminality is the trigger) 9ms
+       ✓ BCNT-11 containment_failed -> no wake (N9) 7ms
+       ✓ BCNT-12 ephemeral marker loss -> no restored wake 6ms
+       ✓ BCNT-13 prompt hard-bound <= 8 KiB under multibyte stress 57ms
+       ✓ BCNT-NATURAL-01 natural subprocess exit fires exactly one wake  1255ms
+       ✓ BCNT-DEADLINE-01 coordinator consumes deadline_exceeded terminal reason -> wake (cancel + deadline paths equivalent) 102ms
+       ✓ BCNT-DEADLINE-02 coordinator deadline_exceeded wake-eligibility (same path as tool consumer) 1ms
+       ✓ BCNT-FAST-01 fast-completion (state=exited within wait budget) produces zero wake (correction01 P1-1)  516ms
+       ✓ BCNT-WIRE-02 SdkController closure routes the wake through activeSession.sdkHost.send({ delivery: 'queue' }) 55ms
+       ✓ BCNT-WIRE-02 owner mismatch (active.sessionId !== marker.sessionId) silently drops the wake 53ms
+       ✓ BCNT-DEADLINE-03 real CommandJobManager deadline fires deadline_exceeded -> wake (production tool path)  409ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/background-command-agent-continuation01.agcont01.test.ts > ACT-CLINEMM-BACKGROUND-COMMAND-AGENT-CONTINUATION01 / AGCONT01 > AGCONT-CTL-03: start-and-return task HOLDS completion until background job terminates (BCB01)
+AssertionError: expected 'resumable' to be 'streaming' // Object.is equality
+
+Expected: "streaming"
+Received: "resumable"
+
+ ❯ src/sdk/__tests__/background-command-agent-continuation01.agcont01.test.ts:524:34
+    522|   // is set.
+    523|   expect(h.tracker.currentPhase).not.toBe("completed")
+    524|   expect(h.tracker.currentPhase).toBe("streaming")
+       |                                  ^
+    525|   expect(h.coordinator.getDeferredCompletionBarrierForTesting()).toBeD…
+    526|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts > ACT-CLINEMM-BACKGROUND-COMMAND-NOTIFY-ON-TERMINAL01 / BCNT01 > run_commands integration > BCNT-RED-01 (SYNTHETIC_REAL_UNWIRED): notify=true + terminal event produces zero wakes when coordinator is intentionally disconnected
+SyntaxError: Unexpected end of JSON input
+ ❯ src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts:386:23
+    384|    const arr = Array.isArray(result) ? result : []
+    385|    const first = arr[0] as { result?: string } | undefined
+    386|    const jobId = JSON.parse(first?.result ?? "{}").jobId as string | u…
+       |                       ^
+    387|    // Force terminal by cancelling.
+    388|    if (jobId) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts > ACT-CLINEMM-BACKGROUND-COMMAND-NOTIFY-ON-TERMINAL01 / BCNT01 > run_commands integration > BCNT-05 different task -> discarded (owner_mismatch)
+AssertionError: expected undefined to be defined
+ ❯ src/sdk/__tests__/background-command-notify-on-terminal01.bcnt01.test.ts:484:26
+    482|    expect(harness.sink.size()).toBe(0)
+    483|    const ownerMismatch = harness.decisions.find((d) => d.decision === …
+    484|    expect(ownerMismatch).toBeDefined()
+       |                          ^
+    485|   })
+    486|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/sdk/__tests__/background-notify-authority-cutover04.bnacut04.test.ts > BNACUT04-C8: adversarial sequences > SEQ-6: containment failure → no inappropriate wake
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/sdk/__tests__/background-notify-authority-cutover04.bnacut04.test.ts:394:49
+    392|   expect(decision.kind).toBe("containment_no_wake")
+    393|   expect(h.enqueuedPrompts).toHaveLength(0)
+    394|   expect(h.coordinator.diagnosticMarkerCount()).toBe(0)
+       |                                                 ^
+    395|  })
+    396|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  4 failed | 50 passed (54)
+   Start at  22:13:28
+   Duration  27.99s (transform 12.17s, setup 13.30s, import 5.30s, tests 23.15s, environment 0ms)
+
