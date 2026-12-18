@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-ALS-04-C2-SUMMARY",
+  "kind": "file",
+  "title": "ACT-CLINEMM-ALS-04-C2 production read authority integration (source-qualified; S08 pending)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-ALS-04-C2/summary.md",
+  "sha256": "ebdaffbc62aaf32bb486e3863b54a88742ce05546b8af9d0a584480980c23b7a",
+  "item_id": "EPIC-CLINEMM-ALS-01/ALS-04",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "byte_size": 8856,
+  "source_head": "b090afbd2f4f3eefafc19b679e1fa7d28ea5793c",
+  "verified": true
+}

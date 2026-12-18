@@ -9,7 +9,7 @@
   "acceptance": "pending",
   "priority": "P2",
   "evidence_quality": "verified",
-  "revision": 3,
+  "revision": 4,
   "evidence": [
     {
       "evidence_id": "EVIDENCE-ACT-CLINEMM-ALS-04-SUMMARY",
@@ -18,6 +18,11 @@
     },
     {
       "evidence_id": "EVIDENCE-ACT-CLINEMM-ALS-04-C1-SUMMARY",
+      "quality": "verified",
+      "class": "review"
+    },
+    {
+      "evidence_id": "EVIDENCE-ACT-CLINEMM-ALS-04-C2-SUMMARY",
       "quality": "verified",
       "class": "review"
     }
