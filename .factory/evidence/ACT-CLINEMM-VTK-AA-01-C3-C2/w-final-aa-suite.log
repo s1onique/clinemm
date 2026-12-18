@@ -1,0 +1,33 @@
+(node:85268) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:85310) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:85314) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:85312) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:85313) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:85309) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:85311) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/sdk-tool-policies.command.test.ts (16 tests) 15ms
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01.auto-approval-authority.test.ts (7 tests) 22ms
+ ✓ src/sdk/sdk-interaction-coordinator.parser-helper.test.ts (10 tests) 16ms
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c1.correspondence.test.ts (7 tests) 288ms
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c1.e01-executor-witness.test.ts (14 tests) 515ms
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts (25 tests) 1015ms
+
+ Test Files  6 passed (6)
+      Tests  79 passed (79)
+   Start at  12:21:48
+   Duration  10.84s (transform 30.72s, setup 26.55s, import 21.32s, tests 1.87s, environment 3ms)
+
+EXIT=0
