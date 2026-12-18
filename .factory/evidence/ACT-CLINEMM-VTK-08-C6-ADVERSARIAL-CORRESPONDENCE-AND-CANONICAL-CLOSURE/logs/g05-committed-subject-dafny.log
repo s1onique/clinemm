@@ -1,0 +1,12 @@
+# subject HEAD: aca38e8475dc3098287b4052c9f53f57baf153c0
+# subject TREE: fd53f748e13e7a058aad8811291368337970b60a
+# cwd: /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth
+# date(UTC): 2026-12-18T11:34:07Z
+$ dafny --version
+4.11.0
+$ sha256 model
+d620d6ab5bfc2f29e916d746e0976a895352b13dc740ae8102721c94e243e0c6  tools/formal-verification/verification/vtk08c5.completion-admission-qualification.dfy
+$ dafny verify --warn-contradictory-assumptions --warn-redundant-assumptions <model>
+
+Dafny program verifier finished with 67 verified, 0 errors
+exit=0
