@@ -1,0 +1,45 @@
+# ACT vtk-08-c5 — terminal report
+
+ACT_ID=ACT-CLINEMM-VTK-08-C5-FORMAL-CONTRACT-AND-CANONICAL-QUALIFICATION-CLOSURE
+TERMINAL_DISPOSITION=D2 VTK08_BOUNDED_FORMAL_QUALIFICATION_PARTIAL
+PARENT_VTK08_DISPOSITION=D2 — bounded partial; C4 local D1 preserved
+ENTRY_HEAD=77819d7c8fa848eed60d861ade07703300e6cada
+ENTRY_TREE=6c45f789462b30bfc2d0ac5ad67ca5f9ca04ecbd
+QUALIFICATION_SUBJECT_HEAD=f5e175575bf568e1b5078b6eb9bcbffe4fe47301
+QUALIFICATION_SUBJECT_TREE=93721b7392ec559187ca85279f3d468f1e1b1f46
+EVIDENCE_CLOSURE_HEAD=recorded after the evidence-only commit (see final response; not self-referential)
+EVIDENCE_CLOSURE_TREE=recorded after the evidence-only commit (see final response)
+BRANCH_UPSTREAM=main -> origin/main
+WORKTREE_STATUS=clean at evidence commit
+PROTECTED_STASHES_CONSERVED=yes (2419b000f533af247bce3457bbfa29118e96eb35 untouched)
+PREDECESSOR_APPLICABILITY=C4 manifest 8/8 OK; C4 witness byte-identical (8cc3af88…f81f1) 11/11 PASS; C3 model unchanged (59295677…60b0); C3 witness 3/3 PASS
+PRODUCTION_SOURCE_DELTA=0
+PRODUCTION_SEMANTIC_DELTA=0
+NEW_RUNTIME_AUTHORITIES_DEPENDENCIES_FRAMEWORKS=NONE
+DEFAULT_GATE_IMPLEMENTATION_DELTA=0
+MODEL_PATH_SHA256=d620d6ab5bfc2f29e916d746e0976a895352b13dc740ae8102721c94e243e0c6
+THEOREMS_T01_T08=ALL PROVED (T01,T02,T03,T04,T05,T06,T07,T08 — 67 verified, 0 errors)
+DAFNY_VERSION_EXIT_VERIFIED_ERRORS=4.11.0 / exit 0 / 67 verified / 0 errors
+FORMAL_ASSUMPTIONS_AND_NONVACUITY=no axioms, no assume, no disabled bodies, zero contradictory/redundant-assumption warnings; explicit witness states and traces; both clearing orders; per-job disjunct isolated; freeze shown load-bearing by counterfactual
+CORRELATION_AND_FROZEN_RECORD=Correlated(s,h) over envelope session/task/epoch + held candidate owner/validity; binding identity proved invariant (TraceConservesBindingIdentity); frozen record conserved inductively over all 18 allowed transitions
+EXTERNAL_VALIDITY_POLICY=RECORD_SCOPED_AT_QUALIFICATION (external currentness required to accept a record; the frozen record, not external freshness, is what admission reads; proved by T02_external_change_does_not_retract_record)
+PER_JOB_AUTONOMOUS_DISJUNCT=MODEL PROVED ONLY (T07_each_autonomous_disjunct_blocks_independently); runtime launched-job witness NOT EXECUTED (R4 open)
+CORRESPONDENCE_CP01_CP12=CP01,CP02,CP03,CP05,CP06,CP07 ESTABLISHED (inherited C4, re-executed); CP12 ESTABLISHED for the C4 fixture scope; CP04,CP08,CP09,CP10,CP11 PARTIAL (model proved, real-seam negatives NOT EXECUTED)
+MUTATIONS_M01_M08=NOT_EXECUTED (no isolated mutant campaign)
+CANONICAL_BINDING_NEGATIVES=NOT_EXECUTED (no VTK-08 registration path exists in the incumbent gate)
+CANONICAL_QUALIFICATION_VERDICT=NOT_ESTABLISHED
+G01=PASS G02=PASS G03=PASS G04=PARTIAL G05=PASS G06=PARTIAL G07=NOT_EXECUTED G08=NOT_ESTABLISHED G09=NOT_EXECUTED
+MANDATORY_LEDGER_ACTUAL_STATUS=recorded in final response from the real work ledger
+HOST_VERIFIED_RECEIPTS=hygiene exit 0 (19312 tracked paths); apps/vscode check-types exit 0 (protos+tsc+compat+webview)
+SEMANTIC_ATTESTATIONS=bounded observations recorded by root attestation after child settlement
+MANDATORY_OUTSTANDING=see final response
+EVIDENCE_MANIFEST_SHA256=in manifest.sha256 of this directory
+EVIDENCE_MANIFEST_VERIFICATION=verified after creation (shasum -a 256 -c)
+ASSURANCE_LEVEL=FORMAL (model T01–T08 proved) + SYNTHETIC_REAL/REAL_PRODUCTION_SEAM (inherited C4 cases, re-executed)
+EVIDENCE_CLASS=SYNTHETIC_REAL/REAL_PRODUCTION_SEAM + FORMAL/STRUCTURAL
+GLOBAL_CARDINALITY=NOT_ESTABLISHED_BY_THIS_ACT
+IMMEDIATE_PATH_WIDE_QUALIFICATION=NOT_ESTABLISHED_BY_THIS_ACT
+LIVE_QUALIFICATION=NOT_EXECUTED
+DOGFOOD=INDEPENDENT
+FIRST_UNESTABLISHED_BOUNDARY=G07 mutation campaign (M01–M08 NOT_EXECUTED); then G08 canonical VTK-08 registration (unsupported by the incumbent gate); CP04/CP08/CP09/CP10/CP11 real-seam negatives; per-job autonomy runtime witness (R4)
+REOPEN_CONDITION=run an isolated M01–M08 mutant campaign with designated oracles; add real-seam CP04/CP08/CP09/CP10/CP11 discriminators incl. a launched-job per-job witness; register a supported composite VTK-08 target in the incumbent gate (requires gate-engine authority)

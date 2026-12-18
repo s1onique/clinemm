@@ -1,0 +1,74 @@
+(node:56006) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:56062) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:56063) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/vtk08c3.cross-authority.composition.witness.test.ts > ACT-CLINEMM-VTK-08-C3 W2 — A05 composed cross-authority witness > A05-W — work-first: upstream holds, qualify releases upstream, downstream still holds then commits after settlement
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts > ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authority > HJ01 — blocked: the REAL runtime gate HOLDS, the runtime continues, and no successful terminal authorization commits
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts > ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authority > HJ02 — eligible: the REAL runtime emits the terminal events, the production bridge transmits them, and the coordinator commits at the production writer
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c3.cross-authority.composition.witness.test.ts > ACT-CLINEMM-VTK-08-C3 W2 — A05 composed cross-authority witness > A05-W — work-first: upstream holds, qualify releases upstream, downstream still holds then commits after settlement
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c3.cross-authority.composition.witness.test.ts > ACT-CLINEMM-VTK-08-C3 W2 — A05 composed cross-authority witness > A05-O — observation-first: settle observation while mandatory child outstanding; upstream still withholds; after qualification success
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts > ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authority > HJ02 — eligible: the REAL runtime emits the terminal events, the production bridge transmits them, and the coordinator commits at the production writer
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts > ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authority > HJ03 — causal negative: the SAME authentic events with a MISMATCHED session identity cannot commit as this session's completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c3.cross-authority.composition.witness.test.ts > ACT-CLINEMM-VTK-08-C3 W2 — A05 composed cross-authority witness > A05-Autonomy — each outstandingAutonomousWork disjunct refuses downstream; cleared control admits
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/vtk08c3.cross-authority.composition.witness.test.ts (3 tests) 304ms
+stderr | src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts > ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authority > OP04b — the PRODUCTION-SELECTED (Elm) authority's REAL decision is recorded through the incumbent audit sink
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts > ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authority > OP01 — work-first: upstream holds on mandatory work; after qualification the SAME upstream provider still holds on the outstanding observation; settlement then admits authentic completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts > ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authority > OP02 — observation-first: settling the observation while mandatory work is outstanding still refuses; after qualification the authentic completion commits
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts > ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authority > OP03 — genuine DOWNSTREAM deferral: upstream is released, the coordinator HOLDS on the real owned observation, and only settlement + the production drain trigger commits
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts > ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authority > OP03 — genuine DOWNSTREAM deferral: upstream is released, the coordinator HOLDS on the real owned observation, and only settlement + the production drain trigger commits
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts > ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authority > OP03 — genuine DOWNSTREAM deferral: upstream is released, the coordinator HOLDS on the real owned observation, and only settlement + the production drain trigger commits
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts > ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authority > F01 — terminal-ledger freeze: a legitimate new mandatory registration on a TERMINAL ledger is REFUSED by the real transition authority, with a nonterminal positive control
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts > ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authority > F01 — terminal-ledger freeze: a legitimate new mandatory registration on a TERMINAL ledger is REFUSED by the real transition authority, with a nonterminal positive control
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts > ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authority > F02 — freeze is a LEDGER-RECORD freeze: qualification mutation/invalidation is refused, while the external artifact may change without touching the frozen record
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts > ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authority > F03 — the frozen ledger and the subsequent authentic completion commit are bound to the SAME session/task/attempt identity
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts (11 tests) 700ms
+
+ Test Files  2 passed (2)
+      Tests  14 passed (14)
+   Start at  12:36:16
+   Duration  7.62s (transform 8.96s, setup 10.73s, import 2.74s, tests 1.00s, environment 0ms)
+
