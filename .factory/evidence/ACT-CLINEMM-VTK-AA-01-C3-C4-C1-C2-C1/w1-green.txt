@@ -1,0 +1,20 @@
+[0m[1mbun test [0m[2mv1.3.14 (0d9b296a)[0m
+[0m
+vtk-qualify.test.ts:
+[0m[32m✓[0m [0mACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C1 W1 — canonical production-report join (RED/GREEN)[2m >[0m[1m GREEN: schema-valid synthetic positive control is accepted by the same validator[0m [0m[2m[7.75ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C1 W1 — canonical production-report join (RED/GREEN)[2m >[0m[1m GREEN: the real producer row format (BASELINE/RESTORED ... skipped=0 ...) is parsed[0m [0m[2m[3.71ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C1 W1 — canonical production-report join (RED/GREEN)[2m >[0m[1m RED→GREEN: rehashed mutant report whose DESIGNATED assertion PASSED is refused[0m [0m[2m[6.27ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C1 W1 — canonical production-report join (RED/GREEN)[2m >[0m[1m RED→GREEN: rehashed mutant report whose DESIGNATED assertion is SKIPPED is refused[0m [0m[2m[5.29ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C1 W1 — canonical production-report join (RED/GREEN)[2m >[0m[1m RED→GREEN: rehashed mutant report where an UNRELATED case failed (designated PASS) is refused[0m [0m[2m[5.33ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C1 W1 — canonical production-report join (RED/GREEN)[2m >[0m[1m RED→GREEN: a placeholder synthetic report is refused when the detail claims a kill[0m [0m[2m[5.91ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C1 W1 — canonical production-report join (RED/GREEN)[2m >[0m[1m RED→GREEN: a baseline report missing a REQUIRED second designated case of a shared suite is refused[0m [0m[2m[5.11ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C1 W1 — canonical production-report join (RED/GREEN)[2m >[0m[1m RED→GREEN: a wrong actual SUBJECT in the detail (receipt unchanged) is refused[0m [0m[2m[4.85ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C1 W1 — canonical production-report join (RED/GREEN)[2m >[0m[1m RED→GREEN: a wrong recorded RUN identity in the receipt is refused[0m [0m[2m[4.97ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C1 W1 — canonical production-report join (RED/GREEN)[2m >[0m[1m RED→GREEN: an empty/whitespace discriminator token cannot support a kill[0m [0m[2m[0.08ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C1 W1 — canonical production-report join (RED/GREEN)[2m >[0m[1m interpreter negatives: placeholder schema, prefix collision, wrong worktree bind[0m [0m[2m[0.03ms[0m[2m][0m
+
+[0m[32m 11 pass[0m
+ [0m[2m106 filtered out[0m
+[0m[2m 0 fail[0m
+ 20 expect() calls
+Ran 11 tests across 1 file. [0m[2m[[1m317.00ms[0m[2m][0m

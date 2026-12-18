@@ -1,0 +1,57 @@
+RUN=b1run1
+SUBJECT_HEAD=400377a2dcc799eb4ac7ca4c5a09e0d94b3756bb
+SUBJECT_TREE=6d8b9b6098355ec397daa57c641ace8b9d3e9275
+GATE=tools/formal-verification/verification/aa01c3c4.production-mutants.ts
+BASELINE suite=act-clinemm-vtk-aa-01-c3-c3-c2.response-ownership.host.test.ts exit=0 failed=0 skipped=0 PASS
+BASELINE suite=act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts exit=0 failed=0 skipped=0 PASS
+VARIANT PM-M04 FAMILIES=M04,M14,M17,M20
+VARIANT PM-M04 FILE=apps/vscode/src/sdk/approval-request-identity.ts
+VARIANT PM-M04 DEFECT=approval response identity equality always true (stale/foreign accepted)
+VARIANT PM-M04 ORIGINAL_SHA256=cca213f9e9e0f313907837610320b105d85dc276f2fc67d048a25ad24b693137
+VARIANT PM-M04 MUTANT_SHA256=bc5e82d1e92bf215dfe11c2d9874acacd02946909ecdccc31d9f9baf3283c09a
+VARIANT PM-M04 WITNESS_SHA256=f80d576bc997ace3e795f89d7e6384752bdef7ca6f40e635a9f5915028999f4d
+VARIANT PM-M04 SUITE=apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2.response-ownership.host.test.ts
+VARIANT PM-M04 DESIGNATED=R16-2:
+VARIANT PM-M04 EXIT=1
+VARIANT PM-M04 VERDICT=KILLED
+VARIANT PM-M04 REASON=AssertionError: R16_STALE_YES_CLEARED_FRESH_PENDING_B: expected undefined to be 'tc_aa01c3c3c2_R16_2_B' // Object.is equality at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-b1run1/apps/vscode/src
+VARIANT PM-M04-NO FAMILIES=M04,M14,M17,M20
+VARIANT PM-M04-NO FILE=apps/vscode/src/sdk/approval-request-identity.ts
+VARIANT PM-M04-NO DEFECT=approval response identity equality always true: stale NO accepted as the live pending (cancels a fresh occurrence)
+VARIANT PM-M04-NO ORIGINAL_SHA256=cca213f9e9e0f313907837610320b105d85dc276f2fc67d048a25ad24b693137
+VARIANT PM-M04-NO MUTANT_SHA256=bc5e82d1e92bf215dfe11c2d9874acacd02946909ecdccc31d9f9baf3283c09a
+VARIANT PM-M04-NO WITNESS_SHA256=f80d576bc997ace3e795f89d7e6384752bdef7ca6f40e635a9f5915028999f4d
+VARIANT PM-M04-NO SUITE=apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2.response-ownership.host.test.ts
+VARIANT PM-M04-NO DESIGNATED=R16-3:
+VARIANT PM-M04-NO EXIT=1
+VARIANT PM-M04-NO VERDICT=KILLED
+VARIANT PM-M04-NO REASON=AssertionError: R16_STALE_NO_CLEARED_FRESH_PENDING_B: expected undefined to be 'tc_aa01c3c3c2_R16_3_B' // Object.is equality at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-b1run1/apps/vscode/src/
+VARIANT PM-M05 FAMILIES=M05,M15
+VARIANT PM-M05 FILE=apps/vscode/src/sdk/sdk-interaction-coordinator.ts
+VARIANT PM-M05 DEFECT=settlement no longer clears the pending occurrence slot (duplicate/replayed own response can re-enter a settled occurrence)
+VARIANT PM-M05 ORIGINAL_SHA256=015d6d76b80c81c77ba0dc3c689629dbcb74d70bca5e66ca13281962002bf99a
+VARIANT PM-M05 MUTANT_SHA256=093fca17e3d0a3cac975e4f0c03d743d707089815fd13812d29cfa9fdf7f7f7f
+VARIANT PM-M05 WITNESS_SHA256=d00a05c057f52b1f8280aea47523711897902cae0bc123ff0c17902de756b0c9
+VARIANT PM-M05 SUITE=apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts
+VARIANT PM-M05 DESIGNATED=A09-3
+VARIANT PM-M05 EXIT=1
+VARIANT PM-M05 VERDICT=KILLED
+VARIANT PM-M05 REASON=AssertionError: A09_3_SETTLED_OCCURRENCE_SLOT_STILL_LIVE: expected { toolCallId: 'tc_a09_3', …(3) } to be undefined at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-b1run1/apps/vscode/src/sdk/__tes
+RESTORED suite=act-clinemm-vtk-aa-01-c3-c3-c2.response-ownership.host.test.ts exit=0 failed=0 skipped=0 PASS
+RESTORED suite=act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts exit=0 failed=0 skipped=0 PASS
+SOURCE_CONSERVED file=apps/vscode/src/sdk/approval-request-identity.ts sha256=cca213f9e9e0f313907837610320b105d85dc276f2fc67d048a25ad24b693137
+SOURCE_CONSERVED file=apps/vscode/src/sdk/sdk-interaction-coordinator.ts sha256=015d6d76b80c81c77ba0dc3c689629dbcb74d70bca5e66ca13281962002bf99a
+ARTIFACT LOG:baseline-act-clinemm-vtk-aa-01-c3-c3-c2.response-ownership.host.test.ts file=pm-b1run1-baseline-act-clinemm-vtk-aa-01-c3-c3-c2.response-ownership.host.test.ts.log sha256=906a338f5a58f8b8ee8d48d1b74e0633ca817d6b9223736dd49be0b11a5583ae
+ARTIFACT REPORT:baseline-act-clinemm-vtk-aa-01-c3-c3-c2.response-ownership.host.test.ts file=pm-b1run1-baseline-act-clinemm-vtk-aa-01-c3-c3-c2.response-ownership.host.test.ts-report.json sha256=ac7a99fb30e558bd02b4bd64538a7f828a621b8a1963936f837c02f4fd0e5774
+ARTIFACT LOG:baseline-act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts file=pm-b1run1-baseline-act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts.log sha256=5be2af3e03db12b7161a6d65a006fd9d9365b8967bedd6264461b9303679c075
+ARTIFACT REPORT:baseline-act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts file=pm-b1run1-baseline-act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts-report.json sha256=53b7134aa320ca1849c8eeee937cd61384aca9a282d2c100d18ae16629a3710d
+ARTIFACT LOG:variant-PM-M04-mutant file=pm-b1run1-variant-PM-M04-mutant.log sha256=146e19e05be71aeff76e5ae8cd92597e8478c6bf886d1a58eb14adc6ff4fbd3b
+ARTIFACT REPORT:variant-PM-M04-mutant file=pm-b1run1-variant-PM-M04-mutant-report.json sha256=973f424449acc59c626273c9447394c88572c58c937e08f5d535cbb71a63b909
+ARTIFACT LOG:variant-PM-M04-NO-mutant file=pm-b1run1-variant-PM-M04-NO-mutant.log sha256=5e7942abb6c18d355d53b9de71c95f5ad356222dae5a3363fdad8bbe6960ecdc
+ARTIFACT REPORT:variant-PM-M04-NO-mutant file=pm-b1run1-variant-PM-M04-NO-mutant-report.json sha256=728c4969e6c3dd643757d0777890abb5b72dc4cc9816b11cfbedf57bc89cdbdd
+ARTIFACT LOG:variant-PM-M05-mutant file=pm-b1run1-variant-PM-M05-mutant.log sha256=89f701cf80ce70d1f011026492a91a6d213ac22f7c9e28c31b8c05cad506fd3d
+ARTIFACT REPORT:variant-PM-M05-mutant file=pm-b1run1-variant-PM-M05-mutant-report.json sha256=580188ff0380cca4001737ecdebafaf4e3b95082d9730b70891747078fa554e2
+ARTIFACT LOG:restore-act-clinemm-vtk-aa-01-c3-c3-c2.response-ownership.host.test.ts file=pm-b1run1-restore-act-clinemm-vtk-aa-01-c3-c3-c2.response-ownership.host.test.ts.log sha256=c4156c71204f0bbcfec405d20a40a62433db82d6b0948033cb1924ad9e1ff2e2
+ARTIFACT REPORT:restore-act-clinemm-vtk-aa-01-c3-c3-c2.response-ownership.host.test.ts file=pm-b1run1-restore-act-clinemm-vtk-aa-01-c3-c3-c2.response-ownership.host.test.ts-report.json sha256=3c75c3b997b8030bad26f906170ba9de31d9fe87830871100b2d85677ef2723b
+ARTIFACT LOG:restore-act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts file=pm-b1run1-restore-act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts.log sha256=a1869e8e9e7eb234d8eb42061ea81a0aba84924e2112baea790546f26ac66bc2
+ARTIFACT REPORT:restore-act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts file=pm-b1run1-restore-act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts-report.json sha256=c21a7fb5367835d0b09848f267507b528c56b2d8ce4755564293a10b84dfb137

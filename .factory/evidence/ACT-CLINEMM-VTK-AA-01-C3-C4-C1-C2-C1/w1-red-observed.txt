@@ -1,0 +1,5 @@
+# W1 RED/OBSERVED (captured in a temporary detached worktree at accepted checkpoint 9350df0c3e2d692be18553c7e85a7d6a326c7697,
+# running the PRE-FIX canonical gate against the previous real producer run a2run2 and the pre-fix synthetic placeholder fixture):
+RED_REAL_FORMAT_BOUNDARY=AA01_EXTERNAL_GATE_RECEIPT
+RED_PLACEHOLDER_ACCEPT_BOUNDARY=ACCEPTED
+RED_PLACEHOLDER_REPORT={"synthetic":true,"variant":"PM-M01"}
