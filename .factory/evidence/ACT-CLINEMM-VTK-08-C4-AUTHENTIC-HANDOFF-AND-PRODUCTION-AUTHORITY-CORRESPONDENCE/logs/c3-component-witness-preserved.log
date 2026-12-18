@@ -1,0 +1,29 @@
+(node:30524) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:30541) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/vtk08c3.cross-authority.composition.witness.test.ts > ACT-CLINEMM-VTK-08-C3 W2 — A05 composed cross-authority witness > A05-W — work-first: upstream holds, qualify releases upstream, downstream still holds then commits after settlement
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c3.cross-authority.composition.witness.test.ts > ACT-CLINEMM-VTK-08-C3 W2 — A05 composed cross-authority witness > A05-W — work-first: upstream holds, qualify releases upstream, downstream still holds then commits after settlement
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c3.cross-authority.composition.witness.test.ts > ACT-CLINEMM-VTK-08-C3 W2 — A05 composed cross-authority witness > A05-O — observation-first: settle observation while mandatory child outstanding; upstream still withholds; after qualification success
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/vtk08c3.cross-authority.composition.witness.test.ts > ACT-CLINEMM-VTK-08-C3 W2 — A05 composed cross-authority witness > A05-Autonomy — each outstandingAutonomousWork disjunct refuses downstream; cleared control admits
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/vtk08c3.cross-authority.composition.witness.test.ts (3 tests) 245ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  12:09:22
+   Duration  3.78s (transform 2.26s, setup 2.62s, import 796ms, tests 245ms, environment 0ms)
+
