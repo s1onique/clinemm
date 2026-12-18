@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_id": "EVIDENCE-ACT-CLINEMM-ALS-04-C1-SUMMARY",
+  "kind": "file",
+  "title": "ACT-CLINEMM-ALS-04-C1 boundary qualification (partial; mutation-based RED receipts)",
+  "relative_path": ".factory/evidence/ACT-CLINEMM-ALS-04-C1/summary.md",
+  "sha256": "d58eece958b139d0602772f75b6ab1dfc12351512c42852a6de7332d3639a434",
+  "item_id": "EPIC-CLINEMM-ALS-01/ALS-04",
+  "quality": "verified",
+  "revision": 1,
+  "class": "review",
+  "byte_size": 9196,
+  "source_head": "a3a18884bd8bc313966e81a7ab201cc0f5fc958f",
+  "verified": true
+}
