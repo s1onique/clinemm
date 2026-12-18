@@ -50,6 +50,7 @@ import {
 	type OverlaySpec,
 	VTK_RID_TARGET,
 	VTK_TOCA_TARGET,
+	VTK_08_COMPLETION_ADMISSION_TARGET,
 	TOCA_COMMITTED_HANDOFF_TARGET,
 	TOCA_HANDOFF_BRIDGE,
 	TOCA_HANDOFF_BRIDGE_CONFIG,
@@ -64,6 +65,8 @@ import {
 	type TocaCommittedHandoffTargetSpec,
 	type RidSeamSpec,
 	type RidTargetSpec,
+	type Vtk08ExternalGateSpec,
+	type Vtk08TargetSpec,
 } from "./kernels"
 import {
 	classifyAudit,
@@ -4746,6 +4749,393 @@ function tocaHandoffMain(): number {
 	}
 }
 
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-VTK-08-C7 W1 — SCOPED COMPOSITE VTK-08 TARGET QUALIFICATION.
+//
+// `--target vtk-08-completion-admission` dispatches HERE. The target is
+// registered in `kernels.ts` (VTK_08_COMPLETION_ADMISSION_TARGET) and is the
+// ONLY authority for its required roster. The gate:
+//   * binds the frozen C5 model identity byte-exactly and runs the incumbent
+//     no-bypass static scan, `dafny audit` and a FRESH `dafny verify` at the
+//     frozen verified count;
+//   * executes EVERY registered external producer FRESH into the
+//     invocation-owned run directory (never a historical transcript), requires
+//     a zero exit, requires a fresh receipt and validates it strictly;
+//   * validates the witness case roster, the model mutation roster and the
+//     production-mapping mutation roster against the REGISTERED identity lists;
+//   * checks the bound identity is UNCHANGED after execution.
+// Any absent, unexecuted, failed, malformed, duplicate or surviving layer is a
+// NON-ZERO qualification. Nothing is optional and nothing has a shortcut.
+// ---------------------------------------------------------------------------
+
+const VTK08_RECEIPT_OUT = process.env.VTK08_RECEIPT_OUT ?? ""
+
+function writeVtk08Receipt(lines: string[]): void {
+	if (VTK08_RECEIPT_OUT.length === 0) return
+	mkdirSync(dirname(VTK08_RECEIPT_OUT), { recursive: true })
+	writeFileSync(VTK08_RECEIPT_OUT, `${lines.join("\n")}\n`, "utf8")
+}
+
+export function vtk08IdentityPaths(target: Vtk08TargetSpec): string[] {
+	const producers = new Set(target.externalGates.map((g) => g.gate))
+	const paths = [...new Set([target.model, ...target.witnessSuites.map((s) => s.suite), ...target.bindingFiles])].sort()
+	// A REGISTERED producer that does not exist yet is not silently skipped: the
+	// required-layer check refuses it with VTK08_REQUIRED_GATE_MISSING. Every
+	// input that DOES exist is bound byte-exactly and checked for drift.
+	return paths.filter((p) => !(producers.has(p) && !existsSync(join(ROOT, p))))
+}
+
+export function vtk08IdentitySnapshot(target: Vtk08TargetSpec): Record<string, string> {
+	const snap: Record<string, string> = {}
+	for (const path of vtk08IdentityPaths(target)) {
+		const p = join(ROOT, path)
+		if (!existsSync(p)) throw new GateFailure("VTK08_IDENTITY_BINDING", `bound input is missing: ${path}`)
+		snap[path] = sha256(read(p))
+	}
+	return snap
+}
+
+export function assertVtk08IdentityUnchanged(
+	before: Record<string, string>,
+	after: Record<string, string>,
+	label: string,
+): void {
+	const changed = Object.keys(before).filter((k) => before[k] !== after[k])
+	if (changed.length > 0) {
+		throw new GateFailure("VTK08_IDENTITY_DRIFT", `${label}: bound identity changed during execution: ${changed.join(", ")}`)
+	}
+}
+
+/** Deterministic digest over the registered witness suite bytes (roster binding). */
+export function vtk08WitnessRosterDigest(target: Vtk08TargetSpec): string {
+	const lines = target.witnessSuites.map((s) => `${s.suite}=${sha256(read(join(ROOT, s.suite)))}`)
+	return sha256(lines.join("\n"))
+}
+
+function vtk08RequireExact(map: Map<string, string>, gateId: string, key: string, want: string): void {
+	const got = map.get(key)
+	if (got === undefined) {
+		throw new GateFailure("VTK08_EXTERNAL_GATE_RECEIPT", `receipt for '${gateId}' lacks required key '${key}'`)
+	}
+	if (got !== want) {
+		throw new GateFailure("VTK08_EXTERNAL_GATE_RECEIPT", `receipt for '${gateId}': ${key}=${got} != required ${want}`)
+	}
+}
+
+/** Registered witness case identity list, in roster order, as one comma string. */
+export function vtk08RequiredCaseRoster(target: Vtk08TargetSpec): string[] {
+	return target.witnessSuites.flatMap((s) => s.requiredCaseIds)
+}
+
+/** Allowed receipt keys per producer (a contradictory marker beside PASS is rejected). */
+const VTK08_RECEIPT_KEYS: Record<string, ReadonlySet<string>> = {
+	"witness-correspondence": new Set([
+		"VTK08C7_WITNESS_CORRESPONDENCE",
+		"VTK08C7_MODEL_SHA256",
+		"VTK08C7_GATE_SHA256",
+		"VTK08C7_WITNESS_ROSTER_DIGEST",
+		"VTK08C7_WITNESS_SUITE_COUNTS",
+		"VTK08C7_WITNESS_REQUIRED_PASSED",
+		"VTK08C7_WITNESS_REQUIRED_FAILED",
+		"VTK08C7_WITNESS_TESTS_TOTAL",
+		"VTK08C7_WITNESS_TESTS_FAILED",
+		"VTK08C7_WITNESS_VITEST_EXIT",
+		"VTK08C7_WITNESS_SUBJECT_HEAD",
+		"VTK08C7_GATE",
+	]),
+	"model-mutation": new Set([
+		"VTK08C7_MODEL_MUTATION_LAYER",
+		"VTK08C7_MODEL_SHA256",
+		"VTK08C7_GATE_SHA256",
+		"VTK08C7_MODEL_MUTANT_IDS",
+		"VTK08C7_MODEL_MUTANTS_KILLED",
+		"VTK08C7_MODEL_BASELINE",
+		"VTK08C7_MODEL_RESTORED_BASELINE",
+		"VTK08C7_DAFNY_VERSION",
+		"VTK08C7_MODEL_SUBJECT_HEAD",
+		"VTK08C7_GATE",
+	]),
+	"production-mutation": new Set([
+		"VTK08C7_PRODUCTION_MUTATION_LAYER",
+		"VTK08C7_MODEL_SHA256",
+		"VTK08C7_GATE_SHA256",
+		"VTK08C7_PRODUCTION_MUTANT_IDS",
+		"VTK08C7_PRODUCTION_MUTANTS_KILLED",
+		"VTK08C7_PRODUCTION_RESTORED_POSITIVE",
+		"VTK08C7_PRODUCTION_SUBJECT_HEAD",
+		"VTK08C7_GATE",
+	]),
+}
+
+function currentSubjectHead(): string {
+	const r = run(["git", "rev-parse", "HEAD"], ROOT)
+	return r.status === 0 ? r.out.trim() : "UNAVAILABLE"
+}
+
+/** Strict validation of one freshly produced VTK-08 gate receipt. Returns its sha256. */
+export function validateVtk08GateReceipt(
+	gate: Vtk08ExternalGateSpec,
+	target: Vtk08TargetSpec,
+	text: string,
+): string {
+	let map: Map<string, string>
+	try {
+		map = parseRidReceiptStrict(text)
+	} catch (error) {
+		throw new GateFailure("VTK08_EXTERNAL_GATE_RECEIPT", error instanceof Error ? error.message : String(error))
+	}
+	const allowed = VTK08_RECEIPT_KEYS[gate.gateId]
+	if (allowed !== undefined) {
+		for (const key of map.keys()) {
+			if (!allowed.has(key) && !/^VTK08C7_CASE_[A-Z0-9_]+$/.test(key)) {
+				throw new GateFailure("VTK08_EXTERNAL_GATE_RECEIPT", `receipt for '${gate.gateId}' carries an unexpected key '${key}'`)
+			}
+		}
+	}
+	for (const marker of gate.markers) {
+		const eq = marker.indexOf("=")
+		if (eq <= 0) throw new GateFailure("VTK08_EXTERNAL_GATE_RECEIPT", `registry marker is malformed: ${marker}`)
+		vtk08RequireExact(map, gate.gateId, marker.slice(0, eq), marker.slice(eq + 1))
+	}
+	for (const key of gate.forbiddenKeys ?? []) {
+		if (map.has(key)) {
+			throw new GateFailure("VTK08_EXTERNAL_GATE_RECEIPT", `receipt for '${gate.gateId}' carries forbidden key '${key}'`)
+		}
+	}
+	for (const [key, value] of map) {
+		if (value === "FAIL" || value.startsWith("FAIL:")) {
+			throw new GateFailure("VTK08_EXTERNAL_GATE_RECEIPT", `receipt for '${gate.gateId}' records a failure value: ${key}=${value}`)
+		}
+	}
+	// Static identity binding: the producer's own bytes and the frozen model.
+	vtk08RequireExact(map, gate.gateId, "VTK08C7_MODEL_SHA256", target.modelSha256)
+	vtk08RequireExact(map, gate.gateId, "VTK08C7_GATE_SHA256", sha256(read(join(ROOT, gate.gate))))
+	vtk08RequireExact(map, gate.gateId, "VTK08C7_GATE", gate.gate)
+	if (gate.gateId === "witness-correspondence") {
+		// DYNAMIC roster binding: the recorded digest must equal the CURRENT bytes.
+		vtk08RequireExact(map, gate.gateId, "VTK08C7_WITNESS_ROSTER_DIGEST", vtk08WitnessRosterDigest(target))
+		const required = vtk08RequiredCaseRoster(target)
+		vtk08RequireExact(map, gate.gateId, "VTK08C7_WITNESS_REQUIRED_PASSED", `${required.length}/${required.length}`)
+		vtk08RequireExact(map, gate.gateId, "VTK08C7_WITNESS_TESTS_FAILED", "0")
+		const counts = (map.get("VTK08C7_WITNESS_SUITE_COUNTS") ?? "").split(",")
+		if (counts.length !== target.witnessSuites.length) {
+			throw new GateFailure(
+				"VTK08_WITNESS_CASE_ROSTER",
+				`VTK08C7_WITNESS_SUITE_COUNTS carries ${counts.length} suites; registered roster has ${target.witnessSuites.length}`,
+			)
+		}
+		for (let i = 0; i < target.witnessSuites.length; i += 1) {
+			const suite = target.witnessSuites[i]!
+			const want = `${suite.suite.split("/").pop()}=${suite.requiredCaseIds.length}/${suite.requiredCaseIds.length}`
+			if (counts[i] !== want) {
+				throw new GateFailure("VTK08_WITNESS_CASE_ROSTER", `witness suite roster [${counts[i]}] != registered [${want}]`)
+			}
+			for (const id of suite.requiredCaseIds) {
+				const key = `VTK08C7_CASE_${id.replace(/[^A-Za-z0-9]/g, "_").toUpperCase()}`
+				vtk08RequireExact(map, gate.gateId, key, "PASS")
+			}
+		}
+	}
+	if (gate.gateId === "model-mutation") {
+		const ids = (map.get("VTK08C7_MODEL_MUTANT_IDS") ?? "").split(",")
+		if (ids.length !== target.modelMutantIds.length || ids.some((id, i) => id !== target.modelMutantIds[i])) {
+			throw new GateFailure("VTK08_MODEL_MUTATION_ROSTER", "model mutant id roster does not equal the registered roster")
+		}
+		vtk08RequireExact(map, gate.gateId, "VTK08C7_DAFNY_VERSION", target.dafnyVersion)
+	}
+	if (gate.gateId === "production-mutation") {
+		const ids = (map.get("VTK08C7_PRODUCTION_MUTANT_IDS") ?? "").split(",")
+		if (ids.length !== target.productionMutantIds.length || ids.some((id, i) => id !== target.productionMutantIds[i])) {
+			throw new GateFailure("VTK08_PRODUCTION_MUTATION_ROSTER", "production mutant id roster does not equal the registered roster")
+		}
+	}
+	return sha256(text)
+}
+
+export interface Vtk08GateExecution {
+	readonly gateId: string
+	readonly gate: string
+	readonly outDir: string
+	readonly status: number | null
+	readonly receiptPath: string
+	readonly receiptSha256: string
+	readonly stdoutPath: string
+}
+
+export type Vtk08GateRunner = (gate: Vtk08ExternalGateSpec, outDir: string) => ToolResponse
+
+/**
+ * Execute ONE registered VTK-08 producer FRESH into `outDir`. An absent producer
+ * is a fail-closed REQUIRED_GATE_MISSING refusal naming the unestablished layer
+ * (never a silent skip); a signalled or non-zero child is never a pass, whatever
+ * its stdout claims; and a zero exit without a valid receipt fails.
+ */
+export function executeVtk08ExternalGate(
+	target: Vtk08TargetSpec,
+	gate: Vtk08ExternalGateSpec,
+	outDir: string,
+	runner?: Vtk08GateRunner,
+): Vtk08GateExecution {
+	if (!existsSync(join(ROOT, gate.gate))) {
+		throw new GateFailure(
+			"VTK08_REQUIRED_GATE_MISSING",
+			`required VTK-08 layer '${gate.gateId}' has no producer at ${gate.gate}`,
+		)
+	}
+	const actual: Vtk08GateRunner =
+		runner ??
+		((g, dir) => run([bunBin(), g.gate], ROOT, { [g.evidenceEnv]: dir }, 1_800_000))
+	const outcome = actual(gate, outDir)
+	const stdoutPath = join(outDir, `${gate.gateId}.process.log`)
+	writeFileSync(stdoutPath, outcome.out ?? "", "utf8")
+	if (outcome.spawnFailed) {
+		throw new GateFailure("VTK08_EXTERNAL_GATE_EXECUTION", `gate '${gate.gateId}' could not be spawned: ${(outcome.out ?? "").slice(-300)}`)
+	}
+	if (outcome.signal !== null) {
+		throw new GateFailure("VTK08_EXTERNAL_GATE_EXECUTION", `gate '${gate.gateId}' was signalled (${outcome.signal}); a killed child is not a pass`)
+	}
+	if (outcome.status !== 0) {
+		throw new GateFailure(
+			"VTK08_EXTERNAL_GATE_EXECUTION",
+			`gate '${gate.gateId}' exited ${String(outcome.status)}; a child PASS string cannot override a failed exit: ${(outcome.out ?? "").slice(-300)}`,
+		)
+	}
+	const receiptPath = join(outDir, gate.receiptName)
+	if (!existsSync(receiptPath)) {
+		throw new GateFailure("VTK08_EXTERNAL_GATE_RECEIPT", `gate '${gate.gateId}' exited 0 but wrote no fresh receipt at ${receiptPath}`)
+	}
+	const receiptSha256 = validateVtk08GateReceipt(gate, target, read(receiptPath))
+	return { gateId: gate.gateId, gate: gate.gate, outDir, status: outcome.status, receiptPath, receiptSha256, stdoutPath }
+}
+
+export interface Vtk08QualificationSummary {
+	readonly modelSha: string
+	readonly verified: number
+	readonly identityLines: string[]
+	readonly gateLines: string[]
+	readonly gateIds: string[]
+	readonly runDir: string
+	readonly subjectHead: string
+}
+
+function vtk08CheckVerification(modelPath: string, expectedVerified: number): number {
+	const resp = run(["dafny", "verify", "--verification-time-limit:120", modelPath], ROOT, undefined, 1_800_000)
+	const outcome = classifyVerification(resp, read(modelPath))
+	if (outcome.kind !== "verified") {
+		throw new GateFailure("VTK08_PROOF_VERIFICATION", `dafny verify not positively verified: ${outcome.kind}`)
+	}
+	if (outcome.verified !== expectedVerified) {
+		throw new GateFailure("VTK08_PROOF_VERIFICATION", `verified=${outcome.verified} != frozen ${expectedVerified}`)
+	}
+	return outcome.verified
+}
+
+function vtk08RunDirOrFail(): string {
+	const raw = (process.env.VTK08_RUN_OUT ?? "").trim()
+	if (raw === "") return mkdtempSync(join(tmpdir(), "vtk08-gate-run-"))
+	try {
+		return resolveFreshRidDir(ROOT, "VTK08_RUN_OUT")
+	} catch (error) {
+		throw new GateFailure("VTK08_EVIDENCE_DESTINATION", error instanceof Error ? error.message : String(error))
+	}
+}
+
+function qualifyVtk08Target(runDir: string): Vtk08QualificationSummary {
+	const target = VTK_08_COMPLETION_ADMISSION_TARGET
+	const beforeIdentity = vtk08IdentitySnapshot(target)
+	const modelPath = join(ROOT, target.model)
+	const modelSha = checkRidModelIdentity(modelPath, target.modelSha256, "VTK08_MODEL_IDENTITY")
+	fmt(`  PASS  [VTK08_MODEL_IDENTITY] sha256=${modelSha}`)
+	checkRidNoBypass(read(modelPath), target.forbidTokens)
+	fmt("  PASS  [VTK08_PROOF_AUDIT] static no-bypass scan clean")
+	checkRidAudit(modelPath)
+	fmt("  PASS  [VTK08_PROOF_AUDIT] dafny audit clean")
+	const verified = vtk08CheckVerification(modelPath, target.expectedVerified)
+	fmt(`  PASS  [VTK08_PROOF_VERIFICATION] verified=${verified} (budget 120s)`)
+	// Every required layer must be REGISTERED: no obligation can be removed.
+	for (const requiredId of target.requiredExternalGateIds) {
+		if (!target.externalGates.some((g) => g.gateId === requiredId)) {
+			throw new GateFailure(
+				"VTK08_REQUIRED_GATE_MISSING",
+				`required VTK-08 layer '${requiredId}' is not registered on target ${target.targetId}`,
+			)
+		}
+	}
+	const identityLines = Object.entries(beforeIdentity).map(([p, s]) => `VTK08_BIND ${p}=${s}`)
+	const gateLines: string[] = []
+	const gateIds: string[] = []
+	for (const gate of target.externalGates) {
+		const gateOut = join(runDir, gate.gateId)
+		mkdirSync(gateOut, { recursive: true })
+		const executed = executeVtk08ExternalGate(target, gate, gateOut)
+		const tag = gate.gateId.replace(/-/g, "_").toUpperCase()
+		gateIds.push(gate.gateId)
+		gateLines.push(
+			`VTK08_EXTERNAL_GATE_${tag}=EXECUTED`,
+			`VTK08_EXTERNAL_GATE_${tag}_EXIT=${executed.status}`,
+			`VTK08_EXTERNAL_GATE_${tag}_RECEIPT_SHA256=${executed.receiptSha256}`,
+			`VTK08_EXTERNAL_GATE_${tag}_OUT=${executed.outDir}`,
+		)
+		fmt(`  PASS  [VTK08_EXTERNAL_GATE] ${gate.gateId} executed fresh exit=0 receipt=${executed.receiptSha256.slice(0, 16)}`)
+	}
+	assertVtk08IdentityUnchanged(beforeIdentity, vtk08IdentitySnapshot(target), "canonical VTK-08 layers")
+	return { modelSha, verified, identityLines, gateLines, gateIds, runDir, subjectHead: currentSubjectHead() }
+}
+
+/**
+ * ACT-CLINEMM-VTK-08-C7 W1 — the scoped `--target vtk-08-completion-admission`
+ * entry. Registration is reported separately from the qualification verdict:
+ * a registered target that cannot establish its mandatory roster exits NON-ZERO
+ * with the exact rejection boundary.
+ */
+function vtk08Main(): number {
+	const targetId = ONLY_TARGET!
+	writeVtk08Receipt([])
+	fmt(`VTK-08 completion-admission target qualification  mode=${ADVERSARIAL ? "adversarial" : "qualify"}  target=${targetId}`)
+	const out: string[] = []
+	try {
+		if (targetId !== VTK_08_COMPLETION_ADMISSION_TARGET.targetId) {
+			throw new GateFailure("MANIFEST", `unknown target '${targetId}'`)
+		}
+		const target = VTK_08_COMPLETION_ADMISSION_TARGET
+		const runDir = vtk08RunDirOrFail()
+		fmt(`  run dir: ${runDir}`)
+		const q = qualifyVtk08Target(runDir)
+		out.push(
+			"VTK_CANONICAL_QUALIFICATION=PASS",
+			"VTK08_TARGET=REGISTERED",
+			`VTK08_TARGET_ID=${target.targetId}`,
+			`VTK08_RUN_DIR=${q.runDir}`,
+			`VTK08_SUBJECT_HEAD=${q.subjectHead}`,
+			`VTK08_EXTERNAL_GATE_ROSTER=${q.gateIds.join(",")}`,
+			`VTK08_MODEL_SHA256=${q.modelSha}`,
+			`VTK08_VERIFIED=${q.verified}`,
+			`VTK08_DAFNY_VERSION=${target.dafnyVersion}`,
+			`VTK08_WITNESS_ROSTER_DIGEST=${vtk08WitnessRosterDigest(target)}`,
+			`VTK08_REQUIRED_CASES=${vtk08RequiredCaseRoster(target).join(",")}`,
+			`VTK08_MODEL_MUTANT_IDS=${target.modelMutantIds.join(",")}`,
+			`VTK08_PRODUCTION_MUTANT_IDS=${target.productionMutantIds.join(",")}`,
+			...q.identityLines,
+			...q.gateLines,
+			"GATE=tools/formal-verification/gate/vtk-qualify.ts",
+		)
+		writeVtk08Receipt(out)
+		fmt("\nVTK08_QUALIFICATION_VERDICT=PASS")
+		return 0
+	} catch (error) {
+		const e = error as GateFailure
+		fmt(`\n  FAIL  ${e.boundary ?? "UNKNOWN"}: ${e.detail ?? String(error)}`)
+		out.push(
+			"VTK08_TARGET=REGISTERED",
+			"VTK_CANONICAL_QUALIFICATION=FAIL",
+			`FAILURE=${e.boundary ?? "UNKNOWN"}: ${e.detail ?? String(error)}`,
+		)
+		writeVtk08Receipt(out)
+		fmt("\nVTK08_QUALIFICATION_VERDICT=FAIL")
+		return 1
+	}
+}
+
 function main(): number {
 	try {
 		assertRidSelectorConsistency(process.argv)
@@ -4758,6 +5148,7 @@ function main(): number {
 	if (ONLY_TARGET !== null) {
 		if (ONLY_TARGET === TOCA_COMMITTED_HANDOFF_TARGET.targetId) return tocaHandoffMain()
 		if (ONLY_TARGET === VTK_TOCA_TARGET.targetId) return tocaMain()
+		if (ONLY_TARGET === VTK_08_COMPLETION_ADMISSION_TARGET.targetId) return vtk08Main()
 		return ridMain()
 	}
 	const work = mkdtempSync(join(tmpdir(), "vtk03-gate-"))

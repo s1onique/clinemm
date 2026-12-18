@@ -2106,3 +2106,177 @@ export const TOCA_COMMITTED_HANDOFF_TARGET: TocaCommittedHandoffTargetSpec = {
 		"tools/formal-verification/gate/kernels.ts",
 	],
 }
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-VTK-08-C7 W1 — REGISTERED COMPOSITE VTK-08 TARGET.
+//
+// The canonical `--target vtk-08-completion-admission` registration. The target
+// is a COMPOSITE: one frozen Dafny model (the UNCHANGED C5 completion-admission
+// model), the real-seam CP correspondence witness roster, and BOTH mutation
+// layers (model layer and production-mapping layer). Every layer is an EXTERNAL
+// producer that the gate executes FRESH; nothing in the roster can be satisfied
+// by a self-declared PASS, an unbound receipt or a historical transcript.
+// ---------------------------------------------------------------------------
+
+export type Vtk08ExternalGateId = "witness-correspondence" | "model-mutation" | "production-mutation"
+
+export interface Vtk08WitnessSuiteSpec {
+	/** Repo-relative witness test file. */
+	readonly suite: string
+	/** The EXACT case identity tokens this suite must establish (leading title token). */
+	readonly requiredCaseIds: readonly string[]
+}
+
+export interface Vtk08ExternalGateSpec {
+	readonly gateId: Vtk08ExternalGateId
+	/** Repo-relative producer the gate invokes FRESH. */
+	readonly gate: string
+	readonly receiptName: string
+	/** Environment variable the gate sets so the producer writes into the fresh run dir. */
+	readonly evidenceEnv: string
+	/** EXACT `KEY=VALUE` lines that must be present. */
+	readonly markers: readonly string[]
+	readonly forbiddenKeys?: readonly string[]
+}
+
+export interface Vtk08TargetSpec {
+	readonly targetId: string
+	readonly model: string
+	readonly modelSha256: string
+	readonly expectedVerified: number
+	readonly dafnyVersion: string
+	readonly forbidTokens: readonly string[]
+	readonly witnessSuites: readonly Vtk08WitnessSuiteSpec[]
+	readonly requiredExternalGateIds: readonly Vtk08ExternalGateId[]
+	readonly externalGates: readonly Vtk08ExternalGateSpec[]
+	readonly modelMutantIds: readonly string[]
+	readonly productionMutantIds: readonly string[]
+	readonly bindingFiles: readonly string[]
+}
+
+/** Frozen C5 completion-admission model identity (unchanged by this ACT). */
+export const VTK08_MODEL_SHA = "d620d6ab5bfc2f29e916d746e0976a895352b13dc740ae8102721c94e243e0c6"
+export const VTK08_MODEL = "tools/formal-verification/verification/vtk08c5.completion-admission-qualification.dfy"
+export const VTK08_VERIFIED = 67
+export const VTK08_DAFNY_VERSION = "4.11.0"
+export const VTK08C7_WITNESS_GATE = "tools/formal-verification/verification/vtk08c7.witness-correspondence.ts"
+export const VTK08C7_MODEL_MUTANTS_GATE = "tools/formal-verification/verification/vtk08c7.model-mutants.ts"
+export const VTK08C7_PRODUCTION_MUTANTS_GATE = "tools/formal-verification/verification/vtk08c7.production-mutants.ts"
+
+
+
+/** The EXACT committed witness roster (C2/C3/C4/C6 applicable cases). */
+export const VTK08_WITNESS_SUITES: readonly Vtk08WitnessSuiteSpec[] = [
+	{
+		suite: "apps/vscode/src/sdk/__tests__/vtk08c2.mandatory-work-authority.discriminator.test.ts",
+		requiredCaseIds: ["A01", "A02", "A03", "A04"],
+	},
+	{
+		suite: "apps/vscode/src/sdk/__tests__/vtk08c3.cross-authority.composition.witness.test.ts",
+		requiredCaseIds: ["A05-W", "A05-O", "A05-Autonomy"],
+	},
+	{
+		suite: "apps/vscode/src/sdk/__tests__/vtk08c4.authentic-handoff.production-authority.witness.test.ts",
+		requiredCaseIds: ["HJ01", "HJ02", "HJ03", "OP04", "OP04b", "OP01", "OP02", "OP03", "F01", "F02", "F03"],
+	},
+	{
+		suite: "apps/vscode/src/sdk/__tests__/vtk08c6.adversarial-correspondence.witness.test.ts",
+		requiredCaseIds: [
+			"B01",
+			"B03",
+			"B02/CP09",
+			"CP04",
+			"CP08",
+			"CP10",
+			"CP10b",
+			"CP11a",
+			"CP11b",
+			"CP11c",
+			"CP11d",
+		],
+	},
+]
+
+/** The EXACT model-layer mutation roster (M01-M08, 9 variants: M04a/M04b). */
+export const VTK08_MODEL_MUTANT_IDS: readonly string[] = [
+	"M01",
+	"M02",
+	"M03",
+	"M04a",
+	"M04b",
+	"M05",
+	"M06",
+	"M07",
+	"M08",
+]
+
+/** The EXACT production-mapping mutation roster (M01-M08 families). */
+export const VTK08_PRODUCTION_MUTANT_IDS: readonly string[] = [
+	"M01",
+	"M02",
+	"M03",
+	"M04",
+	"M05",
+	"M06",
+	"M07",
+	"M08",
+]
+
+export const VTK_08_COMPLETION_ADMISSION_TARGET: Vtk08TargetSpec = {
+	targetId: "vtk-08-completion-admission",
+	model: VTK08_MODEL,
+	modelSha256: VTK08_MODEL_SHA,
+	expectedVerified: VTK08_VERIFIED,
+	dafnyVersion: VTK08_DAFNY_VERSION,
+	forbidTokens: ["assume", "axiom", "{:verify false}", "{:axiom}", "decreases *"],
+	witnessSuites: VTK08_WITNESS_SUITES,
+	requiredExternalGateIds: ["witness-correspondence", "model-mutation", "production-mutation"],
+	externalGates: [
+		{
+			gateId: "witness-correspondence",
+			gate: VTK08C7_WITNESS_GATE,
+			receiptName: "witness-correspondence-receipt.txt",
+			evidenceEnv: "VTK08_EVIDENCE_OUT",
+			markers: ["VTK08C7_WITNESS_CORRESPONDENCE=PASS", "VTK08C7_WITNESS_REQUIRED_FAILED=0"],
+			forbiddenKeys: ["FAILURE"],
+		},
+		{
+			gateId: "model-mutation",
+			gate: VTK08C7_MODEL_MUTANTS_GATE,
+			receiptName: "model-mutants-receipt.txt",
+			evidenceEnv: "VTK08_EVIDENCE_OUT",
+			markers: [
+				"VTK08C7_MODEL_MUTATION_LAYER=PASS",
+				`VTK08C7_MODEL_MUTANT_IDS=${VTK08_MODEL_MUTANT_IDS.join(",")}`,
+				`VTK08C7_MODEL_MUTANTS_KILLED=${VTK08_MODEL_MUTANT_IDS.length}/${VTK08_MODEL_MUTANT_IDS.length}`,
+				"VTK08C7_MODEL_BASELINE=PASS",
+				"VTK08C7_MODEL_RESTORED_BASELINE=PASS",
+			],
+			forbiddenKeys: ["FAILURE"],
+		},
+		{
+			gateId: "production-mutation",
+			gate: VTK08C7_PRODUCTION_MUTANTS_GATE,
+			receiptName: "production-mutants-receipt.txt",
+			evidenceEnv: "VTK08_EVIDENCE_OUT",
+			markers: [
+				"VTK08C7_PRODUCTION_MUTATION_LAYER=PASS",
+				`VTK08C7_PRODUCTION_MUTANT_IDS=${VTK08_PRODUCTION_MUTANT_IDS.join(",")}`,
+				`VTK08C7_PRODUCTION_MUTANTS_KILLED=${VTK08_PRODUCTION_MUTANT_IDS.length}/${VTK08_PRODUCTION_MUTANT_IDS.length}`,
+				"VTK08C7_PRODUCTION_RESTORED_POSITIVE=PASS",
+			],
+			forbiddenKeys: ["FAILURE"],
+		},
+	],
+	modelMutantIds: VTK08_MODEL_MUTANT_IDS,
+	productionMutantIds: VTK08_PRODUCTION_MUTANT_IDS,
+	bindingFiles: [
+		VTK08_MODEL,
+		VTK08C7_WITNESS_GATE,
+		VTK08C7_MODEL_MUTANTS_GATE,
+		VTK08C7_PRODUCTION_MUTANTS_GATE,
+		"tools/formal-verification/gate/vtk-qualify.ts",
+		"tools/formal-verification/gate/kernels.ts",
+		"tools/formal-verification/verification/vtk08c6.model-mutants.ts",
+	],
+}
