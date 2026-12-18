@@ -232,11 +232,16 @@ function subjectIdentity(): { head: string; tree: string } {
 	return { head: git(["rev-parse", "HEAD"]) || "UNAVAILABLE", tree: git(["rev-parse", "HEAD^{tree}"]) || "UNAVAILABLE" }
 }
 
-/** Full working-tree state (tracked modifications and untracked files), sorted. */
-function worktreeState(): string {
+/**
+ * Full working-tree state (tracked modifications and untracked files), sorted.
+ * `ignorePrefix` is the repo-relative EVIDENCE destination this invocation owns:
+ * its own fresh output is not subject drift and is excluded from the comparison.
+ */
+function worktreeState(ignorePrefix?: string): string {
 	return git(["status", "--porcelain", "--untracked-files=all"])
 		.split("\n")
 		.filter((l) => l.length > 0)
+		.filter((l) => ignorePrefix === undefined || ignorePrefix.length === 0 || !l.includes(ignorePrefix))
 		.sort()
 		.join("\n")
 }
@@ -464,14 +469,15 @@ function runVariant(spec: VariantSpec, outDir: string): VariantOutcome {
 }
 
 function main(): number {
-	const outDir = (process.env.VTK08_EVIDENCE_OUT ?? "").trim()
-	if (outDir.length === 0) {
+	const outDir = resolve((process.env.VTK08_EVIDENCE_OUT ?? "").trim())
+	if ((process.env.VTK08_EVIDENCE_OUT ?? "").trim().length === 0) {
 		process.stderr.write("VTK08_EVIDENCE_OUT is not set: a fresh evidence destination is required\n")
 		process.exit(2)
 	}
 	mkdirSync(outDir, { recursive: true })
+	const evidenceRelPrefix = relative(REPO, outDir).startsWith("..") ? "" : relative(REPO, outDir)
 	const start = subjectIdentity()
-	const startWorktree = worktreeState()
+	const startWorktree = worktreeState(evidenceRelPrefix)
 	const modelText = readFileSync(join(REPO, VTK08_MODEL), "utf8")
 	const modelSha = sha256(modelText)
 	const receipt: string[] = [
@@ -537,7 +543,7 @@ function main(): number {
 	if (!restored.ok) failures.push(`RESTORED_NOT_POSITIVE: ${restored.reason}`)
 	// 4. No scratch artefact, tracked edit or subject drift survives the campaign.
 	const end = subjectIdentity()
-	const endWorktree = worktreeState()
+	const endWorktree = worktreeState(evidenceRelPrefix)
 	if (end.head !== start.head || end.tree !== start.tree) {
 		failures.push(`SUBJECT_DRIFT: ${start.head}/${start.tree} -> ${end.head}/${end.tree}`)
 	}
