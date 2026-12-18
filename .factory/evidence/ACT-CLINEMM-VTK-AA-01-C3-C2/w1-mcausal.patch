@@ -1,0 +1,7 @@
+486c486,489
+< 			resolved = commandHostAuthorization({ mode: "manual", ...hostWorkspaceContext })
+---
+> 			// M-CAUSAL MUTANT (isolated): drop the preserved workspace/path
+> 			// authority context from the manual base (recreates the pre-repair
+> 			// context loss).
+> 			resolved = commandHostAuthorization({ mode: "manual" })

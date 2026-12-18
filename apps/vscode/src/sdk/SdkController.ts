@@ -23,6 +23,7 @@ import {
 	type RuleConfig,
 	readSessionCheckpointHistory,
 	resolveDefaultMcpSettingsPath,
+	type SandboxMode,
 	type SessionHistoryRecord,
 	setTelemetryOptOutGlobally,
 	type UserInstructionConfigService,
@@ -38,7 +39,7 @@ import {
 	type RemoteConfig,
 	type RemoteConfigBundle,
 } from "@cline/shared"
-import { DEFAULT_AUTO_APPROVAL_SETTINGS } from "@shared/AutoApprovalSettings"
+import { type AutoApprovalSettings, DEFAULT_AUTO_APPROVAL_SETTINGS } from "@shared/AutoApprovalSettings"
 import type { ApiConfiguration } from "@shared/api"
 import type { ChatContent } from "@shared/ChatContent"
 import { CLINE_ACCOUNT_AUTH_ERROR_MESSAGE } from "@shared/ClineAccount"
@@ -540,6 +541,136 @@ export function getSdkControllerParserHelper(): MvdanShHelper {
 
 export function setSdkControllerParserHelper(helper: MvdanShHelper | undefined): void {
 	sdkControllerParserHelper = helper ?? buildProductionHelper()
+}
+
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C2 (W1) — production-owned host-authorization
+ * closure.
+ *
+ * Behavior-preserving extraction of the `resolveHostAuthorization` closure
+ * body that the `Controller` constructor registers as
+ * `evaluateCommandToolApproval.resolveHostAuthorization`. The controller
+ * registers THIS implementation and the AA correspondence witnesses call the
+ * same implementation, so the witness exercises the actual production
+ * composition instead of a mirrored copy.
+ *
+ * The composition order is the accepted production order and is preserved
+ * byte-for-byte in behavior:
+ *
+ *   getCommandHostAuthorization(persisted base, canonical path evidence)
+ *     -> resolveSessionHostAuthorization(base, override)   (bound task ALL)
+ *     -> stripRequiresApproval(toolInput)
+ *     -> applySeatbeltAuthorityEnvelope(auth, sandboxMode)
+ *
+ * Every dependency is injected so the same function can be driven by the
+ * extension host (SdkController) and by the correspondence witnesses. No
+ * option carries a pre-decided verdict: the closure always runs the real
+ * policy pipeline.
+ */
+export function buildSdkControllerResolveHostAuthorization(options: {
+	/** Persisted auto-approval settings source (StateManager in production). */
+	getPersistedAutoApprovalSettings: () => AutoApprovalSettings | undefined
+	/** Active session id source (the task binding the override is scoped to). */
+	getSessionId: () => string | undefined
+	/** Bound task-scoped override lookup (pure read). */
+	getOverride: (sessionId: string | undefined) => SessionAutoApprovalOverride
+	/** Fresh-read snapshot of temporary external canonical roots. */
+	resolveActiveTemporaryExternalCanonicalRoots: () => ReadonlyArray<string>
+	/** Host-produced canonical path authority evidence builder. */
+	buildPathAuthorityEvidence: (
+		toolInput: unknown,
+		temporaryExternalCanonicalRoots: ReadonlyArray<string>,
+	) => Promise<WorkspacePathAuthorityEvidence | undefined>
+	/** MCP hub threaded to the command host authorization (non-command path). */
+	mcpHub: McpHub | undefined
+	/** Live experimental sandbox mode source. */
+	resolveSandboxMode: () => SandboxMode | undefined
+}): (toolName: string, requestInput: unknown) => Promise<{ hostAuthorization: CommandHostAuthorization; toolInput: unknown }> {
+	return async (_toolName, requestInput) => {
+		const persisted = options.getPersistedAutoApprovalSettings() ?? DEFAULT_AUTO_APPROVAL_SETTINGS
+		const sessionId = options.getSessionId()
+		const override = options.getOverride(sessionId)
+		// SINGLE SNAPSHOT — read the temporary-authority durable state ONCE and
+		// thread that exact immutable snapshot into BOTH the evidence builder
+		// AND the host authorization below.
+		const activeTempRoots = options.resolveActiveTemporaryExternalCanonicalRoots()
+		const pathAuthorityEvidence = await options.buildPathAuthorityEvidence(requestInput, activeTempRoots)
+		const canonicalRoots = pathAuthorityEvidence?.roots
+		const canonicalCwd = pathAuthorityEvidence?.cwd ?? undefined
+		let hostAuthorization = getCommandHostAuthorization(
+			_toolName,
+			persisted,
+			options.mcpHub,
+			{
+				workspaceRoots: canonicalRoots,
+				cwd: canonicalCwd,
+				pathAuthorityEvidence,
+				temporaryExternalCanonicalRoots: activeTempRoots,
+			},
+			requestInput,
+		)
+		let toolInput = requestInput
+		if (override === "all") {
+			// Compose over the base auth we just computed; this preserves
+			// explicitDenyRules.
+			const sessionHostAuth = resolveSessionHostAuthorization(hostAuthorization, override)
+			if (sessionHostAuth) {
+				hostAuthorization = sessionHostAuth
+			}
+			toolInput = stripRequiresApproval(requestInput)
+			hostAuthorization = applySeatbeltAuthorityEnvelope(hostAuthorization, options.resolveSandboxMode())
+		}
+		return { hostAuthorization, toolInput }
+	}
+}
+
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C2 (W1) — production-owned path-authority evidence
+ * builder.
+ *
+ * Behavior-preserving extraction of `SdkController.buildPathAuthorityEvidence`:
+ * resolve the workspace roots, anchor the cwd, and run the canonical
+ * `buildPathAuthorityEvidence` producer over the real filesystem. Failures
+ * return `undefined` (path authority disabled — the policy layer then fails
+ * closed with `host_workspace_realpath_authority`), exactly as production.
+ */
+export async function buildSdkControllerPathAuthorityEvidence(options: {
+	toolInput: unknown
+	temporaryExternalCanonicalRoots?: ReadonlyArray<string>
+	lastKnownWorkspaceRoot?: string
+	getWorkspacePaths: () => Promise<ReadonlyArray<string> | undefined>
+	getWorkspaceRoot: () => Promise<string>
+}): Promise<WorkspacePathAuthorityEvidence | undefined> {
+	let workspaceRoots: string[] = []
+	try {
+		const paths = await options.getWorkspacePaths()
+		if (paths && paths.length > 0) {
+			// Filter empty paths; realpath on an empty path would resolve to
+			// the host's process cwd, which is the wrong authority anchor.
+			workspaceRoots = paths.filter((p) => p.trim().length > 0)
+		}
+	} catch (error) {
+		Logger.warn("[SdkController] Failed to get workspace paths for path authority evidence:", error)
+	}
+	if (workspaceRoots.length === 0) {
+		// Fall back to the workspace root so we have at least one anchor.
+		const fallback = await options.getWorkspaceRoot()
+		workspaceRoots = [fallback]
+	}
+	const cwd = options.lastKnownWorkspaceRoot ?? workspaceRoots[0]!
+	const result = buildPathAuthorityEvidence({
+		workspaceRoots,
+		cwd,
+		command: options.toolInput,
+		temporaryExternalCanonicalRoots: options.temporaryExternalCanonicalRoots ?? [],
+	})
+	if (!result.ok) {
+		Logger.warn(
+			`[SdkController] buildPathAuthorityEvidence failed (reason=${result.reason}); path authority disabled, policy will ASK path-bearing R0 commands`,
+		)
+		return undefined
+	}
+	return result.evidence
 }
 
 /**
@@ -2595,105 +2726,19 @@ export class Controller {
 			// This eliminates the race between shouldAutoApproveTool (authority)
 			// and buildCommandExecutionPlan (constraints) across the approval UI.
 			evaluateCommandToolApproval: buildSdkControllerEvaluateCommandToolApproval({
-				resolveHostAuthorization: async (_toolName, requestInput) => {
-					const autoApprovalSettings = this.stateManager.getGlobalSettingsKey("autoApprovalSettings")
-					const persisted = autoApprovalSettings ?? DEFAULT_AUTO_APPROVAL_SETTINGS
-					const sessionId = this.sessions.getActiveSession()?.sessionId
-					const override = this.sessionAutoApproval.getOverride(sessionId)
-					// ACT-CLINEMM-SESSION-AUTONOMY01-CORRECTION01:
-					// When the ephemeral session override is "all", project the
-					// host authorization to { mode: "all", explicitAllowRules }.
-					// Option B: skip human approval but retain hardened envelopes
-					// whenever a command has a known safe execution profile. Only
-					// unmatched commands fall through to bare host_mode_all. This
-					// also makes execution_plan_invalid reachable on planner failure.
-					// Hard DENY at step 1 still wins.
-					// Model escalation (requires_approval=true) is suppressed via
-					// stripRequiresApproval so the user's explicit session authority
-					// is not silently downgraded by an advisory model hint.
-					//
-					// ACT-CLINEMM-TEMPORARY-EXTERNAL-PATH-AUTHORITY01-CORRECTION05:
-					// SINGLE SNAPSHOT — read the temporary-authority durable
-					// state ONCE at the top of this approval evaluation and
-					// thread that exact immutable snapshot into BOTH the
-					// evidence builder AND the host authorization below.
-					// Two independent fresh-reads of the backing JSON file
-					// during one approval decision let a cross-instance
-					// REMOVE race between evidence construction and policy
-					// authorization: the evidence could carry the OLD
-					// authority set while the auth carries the NEW one,
-					// producing a mixed-generation decision that authorizes
-					// from a snapshot the user has already revoked. One
-					// fresh-read, one snapshot, one decision.
-					const activeTempRoots = this.resolveActiveTemporaryExternalCanonicalRoots()
-					//
-					// ACT-CLINEMM-COMMAND-RISK-R0-WORKSPACE-PATH-AUTHORITY01-CORRECTION01
-					// REALPATH_WORKSPACE_CONFINEMENT: build host-produced
-					// realpath evidence. Containment is then tested on
-					// canonical pathnames, which closes the V1
-					// symlink-escape attack.
-					const pathAuthorityEvidence = await this.buildPathAuthorityEvidence(
-						requestInput,
-						// CORRECTION05: thread the SAME snapshot the auth will
-						// receive. Without this, evidence.temporaryExternalCanonicalRoots
-						// defaults to [] and the policy re-test that compares
-						// auth.temporaryExternalCanonicalRoots against
-						// evidence.temporaryExternalCanonicalRoots sees a
-						// mismatch.
-						activeTempRoots,
-					)
-					// ACT-CLINEMM-COMMAND-RISK-R0-READER-PATH-AUTHORITY-INTEGRATION01:
-					// Use the evidence's canonical roots + cwd
-					// (built via fs.realpathSync in the evidence
-					// builder) as the host authorization's
-					// workspaceRoots / cwd. The CORRECTION04
-					// authority-context binding invariant
-					// (`command-policy.ts` v1 path-bearing gate)
-					// compares them byte-equal against the
-					// evidence. Without canonicalization here
-					// the host-side auth.roots would diverge from
-					// evidence.roots and every R0 path-bearing
-					// command would force ASK.
-					const canonicalRoots = pathAuthorityEvidence?.roots
-					const canonicalCwd = pathAuthorityEvidence?.cwd ?? undefined
-					// ACT-CLINEMM-TEMPORARY-EXTERNAL-PATH-AUTHORITY01-CORRECTION03 +
-					// CORRECTION05: pass the SAME snapshot to the auth. The
-					// evidence builder above has already embedded it; the
-					// auth re-test reads it from this parameter. Two reads
-					// of the same backing file during one approval evaluation
-					// are structurally eliminated by reading once at the top.
-					let hostAuthorization = getCommandHostAuthorization(
-						_toolName,
-						persisted,
-						this.mcpHub,
-						{
-							workspaceRoots: canonicalRoots,
-							cwd: canonicalCwd,
-							pathAuthorityEvidence,
-							temporaryExternalCanonicalRoots: activeTempRoots,
-						},
-						requestInput,
-					)
-					let toolInput = requestInput
-					if (override === "all") {
-						// Compose over the base auth we just computed; this preserves
-						// explicitDenyRules (CORRECTION02 fix — see resolveSessionHostAuthorization).
-						const sessionHostAuth = resolveSessionHostAuthorization(hostAuthorization, override)
-						if (sessionHostAuth) {
-							hostAuthorization = sessionHostAuth
-						}
-						toolInput = stripRequiresApproval(requestInput)
-						// ACT-CLINEMM-SEATBELT-ALL-R5-AUTHORITY-IMPLEMENTATION01
-						// CORRECTION02 (REAL_MANDATORY_SEATBELT_PRODUCER):
-						//
-						// Stamp the conditional authority derived from the
-						// kernel-envelope invariant, NOT any user-facing toggle.
-						// The helper is pure and unit-tested at the producer
-						// seam; this call is the only production site.
-						hostAuthorization = applySeatbeltAuthorityEnvelope(hostAuthorization, resolveExperimentalSandboxMode())
-					}
-					return { hostAuthorization, toolInput }
-				},
+				// ACT-CLINEMM-VTK-AA-01-C3-C2 (W1): the production registration
+				// selects the extracted, production-owned authorization closure
+				// (behavior-preserving extraction of the previous inline body).
+				resolveHostAuthorization: buildSdkControllerResolveHostAuthorization({
+					getPersistedAutoApprovalSettings: () => this.stateManager.getGlobalSettingsKey("autoApprovalSettings"),
+					getSessionId: () => this.sessions.getActiveSession()?.sessionId,
+					getOverride: (sessionId) => this.sessionAutoApproval.getOverride(sessionId),
+					resolveActiveTemporaryExternalCanonicalRoots: () => this.resolveActiveTemporaryExternalCanonicalRoots(),
+					buildPathAuthorityEvidence: (toolInput, temporaryExternalCanonicalRoots) =>
+						this.buildPathAuthorityEvidence(toolInput, temporaryExternalCanonicalRoots),
+					mcpHub: this.mcpHub,
+					resolveSandboxMode: resolveExperimentalSandboxMode,
+				}),
 				getHelper: () => sdkControllerParserHelper ?? buildProductionHelper(),
 			}),
 			getCwd: () => this.lastKnownWorkspaceRoot,
@@ -5263,67 +5308,20 @@ export class Controller {
 		// ACT-CLINEMM-TEMPORARY-EXTERNAL-PATH-AUTHORITY01-CORRECTION05:
 		// The same immutable snapshot the caller will hand to
 		// `getCommandHostAuthorization` MUST be threaded into the
-		// evidence here. The SDK's `buildPathAuthorityEvidence`
-		// embeds `temporaryExternalCanonicalRoots` into the evidence
-		// record so the policy re-test (which compares auth vs
-		// evidence) can verify identity. The caller (resolveHostAuthorization)
-		// reads the durable state once at the top and threads that
-		// exact reference through both the evidence builder and the
-		// auth constructor. Without this, evidence's embedded set
-		// defaults to `[]` and the policy re-test fails closed (or,
-		// worse, fails open in the buggy pre-CORRECTION05 build).
+		// evidence here.
+		//
+		// ACT-CLINEMM-VTK-AA-01-C3-C2 (W1): delegates to the extracted,
+		// production-owned `buildSdkControllerPathAuthorityEvidence` so the
+		// correspondence witnesses exercise the SAME implementation.
 		temporaryExternalCanonicalRoots: ReadonlyArray<string> = [],
 	): Promise<WorkspacePathAuthorityEvidence | undefined> {
-		let workspaceRoots: string[] = []
-		try {
-			const { paths } = await HostProvider.workspace.getWorkspacePaths({})
-			if (paths && paths.length > 0) {
-				// Filter empty paths; realpath on an empty
-				// path would resolve to the host's process
-				// cwd, which is the wrong authority anchor.
-				workspaceRoots = paths.filter((p) => p.trim().length > 0)
-			}
-		} catch (error) {
-			Logger.warn("[SdkController] Failed to get workspace paths for path authority evidence:", error)
-		}
-		if (workspaceRoots.length === 0) {
-			// Fall back to lastKnownWorkspaceRoot so we have
-			// at least one anchor; this mirrors
-			// getWorkspaceRoot's behavior.
-			const fallback = await this.getWorkspaceRoot()
-			workspaceRoots = [fallback]
-		}
-
-		const cwd = this.lastKnownWorkspaceRoot ?? workspaceRoots[0]!
-		const result = buildPathAuthorityEvidence({
-			workspaceRoots,
-			cwd,
-			// ACT-CLINEMM-COMMAND-APPROVAL-SPLIT-UNDEFINED-REGRESSION01:
-			// `command` is now typed `unknown` (the SDK runs the canonical
-			// normalizer internally), so we no longer need the `as never`
-			// escape that previously masked a P0 throw for shapes the host
-			// did not pre-normalize (e.g. `{ commands: ["pwd"] }`).
-			command: toolInput,
-			// ACT-CLINEMM-TEMPORARY-EXTERNAL-PATH-AUTHORITY01-CORRECTION05:
-			// Embed the same snapshot the auth will carry. See the
-			// CORRECTION05 block on `resolveHostAuthorization` above
-			// for the causal geometry.
+		return buildSdkControllerPathAuthorityEvidence({
+			toolInput,
 			temporaryExternalCanonicalRoots,
+			lastKnownWorkspaceRoot: this.lastKnownWorkspaceRoot,
+			getWorkspacePaths: async () => (await HostProvider.workspace.getWorkspacePaths({})).paths,
+			getWorkspaceRoot: () => this.getWorkspaceRoot(),
 		})
-		if (!result.ok) {
-			// ACT-CLINEMM-COMMAND-RISK-R0-WORKSPACE-PATH-AUTHORITY01-CORRECTION02:
-			// failed evidence (no-workspace-roots / unparseable-command)
-			// means path authority is disabled. Under CORRECTION02 the
-			// production ALLOW path requires realpath evidence — there
-			// is NO V1 lexical fallback. Path-bearing R0 commands with
-			// missing / failed / unparseable evidence downgrade to ASK
-			// with source `host_workspace_realpath_authority`.
-			Logger.warn(
-				`[SdkController] buildPathAuthorityEvidence failed (reason=${result.reason}); path authority disabled, policy will ASK path-bearing R0 commands`,
-			)
-			return undefined
-		}
-		return result.evidence
 	}
 
 	// ---- Session event subscription ----

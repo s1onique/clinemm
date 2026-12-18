@@ -1,0 +1,106 @@
+(node:53352) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:53397) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts (15 tests | 5 failed) 502ms
+     ✓ W1-REG: production Controller registers the extracted authorization closure (no inline mirror remains) 4ms
+     × E01-A: DEFAULT manual base + bound task ALL + inside-workspace read-only command => allow, no own pending, exactly one runtime executor invocation 30ms
+     ✓ E01-A-NEG manual base, no override: a real pending exists, zero executor invocations before the response, NO settles rejected with zero invocations 58ms
+     ✓ E01-A-YES manual base, no override, matching YES: exactly one executor invocation bound to the occurrence 53ms
+     × P02-A: ALL + default persisted manual base + ordinary read-only shapes (head, ls, cat, grep) => one executor invocation each, distinct occurrences, no pending 6ms
+     × P03-A: ALL + model requires_approval=true advisory hint => still allow, one invocation, no own pending 6ms
+     ✓ P04-A/C-DENY-A: hard DENY under ALL (malformed cancel_command input) => refusal, zero invocations, no pending, ordinary response inert 3ms
+     ✓ P05-A: NonAnswer leaves the pending open and zero invocations; a later matching YES still yields exactly one invocation 52ms
+     ✓ P05-A/P09-A: after a settled rejection, a later YES for the settled interaction is inert and adds no invocation 52ms
+     ✓ P08-A: stale task binding (override bound to another task) => no carried grant; ASK, pending, zero invocations 51ms
+     × P10-A: two distinct same-text occurrences each invoke the executor exactly once (no textual dedup) 7ms
+     ✓ P14-A/C-PATH-OUTSIDE-A: outside-workspace operand under ALL stays fail-closed (ASK) with zero invocations after NO 55ms
+     ✓ P16-A: a fresh subsequent occurrence after a rejection gets a NEW pending and one invocation on YES (no stale reply) 108ms
+     × P07-A: actual task-mode change and restore at the seam: ALL -> manual (ASK, pending, zero) -> ALL (allow, one invocation) 7ms
+     ✓ C-SAFE-ONLY-A: persisted safe-only base (no override) allows a safe shape through the executor boundary with one invocation 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts > ACT-CLINEMM-VTK-AA-01-C3-C2 E01-A authentic authorization and dispatch correspondence > E01-A: DEFAULT manual base + bound task ALL + inside-workspace read-only command => allow, no own pending, exactly one runtime executor invocation
+Error: UNEXPECTED_MANUAL_PENDING: an ordinary eligible command opened a manual approval card (decision kind=ask source=host_workspace_realpath_authority reason=workspace realpath authority: host did not supply pathAuthorityEvidence; R0 path-bearing commands cannot be ALLOW'd without realpath evidence (CORRECTION02))
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts:365:11
+    363|    if (seam.task.messageStateHandler.getClineMessages().length > basel…
+    364|     const last = seam.decisions[seam.decisions.length - 1]
+    365|     throw new Error(
+       |           ^
+    366|      `UNEXPECTED_MANUAL_PENDING: an ordinary eligible command opened a…
+    367|     )
+ ❯ runExpectingAutoDispatch src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts:373:17
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts:400:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts > ACT-CLINEMM-VTK-AA-01-C3-C2 E01-A authentic authorization and dispatch correspondence > P02-A: ALL + default persisted manual base + ordinary read-only shapes (head, ls, cat, grep) => one executor invocation each, distinct occurrences, no pending
+Error: UNEXPECTED_MANUAL_PENDING: an ordinary eligible command opened a manual approval card (decision kind=ask source=host_workspace_realpath_authority reason=workspace realpath authority: host did not supply pathAuthorityEvidence; R0 path-bearing commands cannot be ALLOW'd without realpath evidence (CORRECTION02))
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts:365:11
+    363|    if (seam.task.messageStateHandler.getClineMessages().length > basel…
+    364|     const last = seam.decisions[seam.decisions.length - 1]
+    365|     throw new Error(
+       |           ^
+    366|      `UNEXPECTED_MANUAL_PENDING: an ordinary eligible command opened a…
+    367|     )
+ ❯ runExpectingAutoDispatch src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts:373:17
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts:508:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts > ACT-CLINEMM-VTK-AA-01-C3-C2 E01-A authentic authorization and dispatch correspondence > P03-A: ALL + model requires_approval=true advisory hint => still allow, one invocation, no own pending
+Error: UNEXPECTED_MANUAL_PENDING: an ordinary eligible command opened a manual approval card (decision kind=ask source=host_workspace_realpath_authority reason=workspace realpath authority: host did not supply pathAuthorityEvidence; R0 path-bearing commands cannot be ALLOW'd without realpath evidence (CORRECTION02))
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts:365:11
+    363|    if (seam.task.messageStateHandler.getClineMessages().length > basel…
+    364|     const last = seam.decisions[seam.decisions.length - 1]
+    365|     throw new Error(
+       |           ^
+    366|      `UNEXPECTED_MANUAL_PENDING: an ordinary eligible command opened a…
+    367|     )
+ ❯ runExpectingAutoDispatch src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts:373:17
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts:531:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts > ACT-CLINEMM-VTK-AA-01-C3-C2 E01-A authentic authorization and dispatch correspondence > P10-A: two distinct same-text occurrences each invoke the executor exactly once (no textual dedup)
+Error: UNEXPECTED_MANUAL_PENDING: an ordinary eligible command opened a manual approval card (decision kind=ask source=host_workspace_realpath_authority reason=workspace realpath authority: host did not supply pathAuthorityEvidence; R0 path-bearing commands cannot be ALLOW'd without realpath evidence (CORRECTION02))
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts:365:11
+    363|    if (seam.task.messageStateHandler.getClineMessages().length > basel…
+    364|     const last = seam.decisions[seam.decisions.length - 1]
+    365|     throw new Error(
+       |           ^
+    366|      `UNEXPECTED_MANUAL_PENDING: an ordinary eligible command opened a…
+    367|     )
+ ❯ runExpectingAutoDispatch src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts:373:17
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts:629:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts > ACT-CLINEMM-VTK-AA-01-C3-C2 E01-A authentic authorization and dispatch correspondence > P07-A: actual task-mode change and restore at the seam: ALL -> manual (ASK, pending, zero) -> ALL (allow, one invocation)
+Error: UNEXPECTED_MANUAL_PENDING: an ordinary eligible command opened a manual approval card (decision kind=ask source=host_workspace_realpath_authority reason=workspace realpath authority: host did not supply pathAuthorityEvidence; R0 path-bearing commands cannot be ALLOW'd without realpath evidence (CORRECTION02))
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts:365:11
+    363|    if (seam.task.messageStateHandler.getClineMessages().length > basel…
+    364|     const last = seam.decisions[seam.decisions.length - 1]
+    365|     throw new Error(
+       |           ^
+    366|      `UNEXPECTED_MANUAL_PENDING: an ordinary eligible command opened a…
+    367|     )
+ ❯ runExpectingAutoDispatch src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts:373:17
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts:695:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 10 passed (15)
+   Start at  12:13:55
+   Duration  14.55s (transform 9.91s, setup 5.70s, import 8.12s, tests 502ms, environment 0ms)
+
+EXIT=1
