@@ -1,0 +1,10 @@
+ .../src/sdk/code-intelligence-boundary-c1.test.ts  |  43 +-
+ ...code-intelligence-boundary-c3-lifecycle.test.ts | 263 ++++++++++++
+ .../src/sdk/code-intelligence-boundary-c3.test.ts  | 448 +++++++++++++++++++++
+ .../src/sdk/code-intelligence-session-authority.ts |  24 +-
+ apps/vscode/src/sdk/code-intelligence-tool.test.ts |  71 ++--
+ apps/vscode/src/sdk/code-intelligence-tool.ts      | 313 +++++++++++++-
+ .../src/sdk/code-intelligence-vscode-host.ts       |  88 +++-
+ apps/vscode/src/sdk/vscode-runtime-builder.ts      |   7 +
+ apps/vscode/src/sdk/vscode-session-host.ts         |  53 ++-
+ 9 files changed, 1214 insertions(+), 96 deletions(-)

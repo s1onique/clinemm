@@ -1,0 +1,177 @@
+(node:11654) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:11710) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:11709) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ❯ src/sdk/code-intelligence-boundary-c3.test.ts (7 tests | 5 failed) 52ms
+     × K02 dispatch withdrawal: source read revoked during a pre-dispatch await dispatches nothing 25ms
+     ✓ K02 control: withdrawal before document admission opens no document and dispatches nothing 4ms
+     × K03 publication withdrawal (source): source revoked while target authorization is held publishes no payload 4ms
+     × K03 publication withdrawal (target): target accepted initially AND in final pass is not published after revocation 5ms
+     ✓ K03 positive control: a stable two-target result publishes both authorized targets 3ms
+     × K05 hover is safely refused with zero dispatch and no payload (no hidden hover route) 4ms
+     × K01 alias control: the real adapter refuses to disclose a permitted alias to a denied canonical target 6ms
+ ❯ src/sdk/code-intelligence-boundary-c3-lifecycle.test.ts (3 tests | 3 failed) 20038ms
+     × F15/K01: a DISABLED session replacement revokes the prior session's read authority 28ms
+     × F15/K01: a late/concurrent initialization does not re-install a superseded session authority 5ms
+     × F15/K01: disposal invalidates an in-flight old-session request (positive control for a new session) 20003ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/code-intelligence-boundary-c3-lifecycle.test.ts > ACT-CLINEMM-ALS-04-C3 — real session lifecycle (F15/K01) > F15/K01: a DISABLED session replacement revokes the prior session's read authority
+AssertionError: expected 'unauthorized' to be 'unavailable' // Object.is equality
+
+Expected: "unavailable"
+Received: "unauthorized"
+
+ ❯ src/sdk/code-intelligence-boundary-c3-lifecycle.test.ts:202:24
+    200|   // The stale (superseded) session authority must no longer answer po…
+    201|   const after = await deniedProbe(tool1)
+    202|   expect(after.status).toBe("unavailable")
+       |                        ^
+    203|   expect(after.reason).toBe("read_authority_unavailable")
+    204|   expect(editorState.dispatch).toHaveLength(0)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  src/sdk/code-intelligence-boundary-c3-lifecycle.test.ts > ACT-CLINEMM-ALS-04-C3 — real session lifecycle (F15/K01) > F15/K01: a late/concurrent initialization does not re-install a superseded session authority
+AssertionError: expected [ 'source_read_denied', …(1) ] to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ src/sdk/code-intelligence-boundary-c3-lifecycle.test.ts:223:61
+    221|   // incumbent policy: source_read_denied). The superseded concurrent
+    222|   // initialization was disposed and fails closed (read_authority_unav…
+    223|   expect(reasons.filter((r) => r === "source_read_denied")).toHaveLeng…
+       |                                                             ^
+    224|   expect(reasons.filter((r) => r === "read_authority_unavailable")).to…
+    225|   await host.dispose()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  src/sdk/code-intelligence-boundary-c3-lifecycle.test.ts > ACT-CLINEMM-ALS-04-C3 — real session lifecycle (F15/K01) > F15/K01: disposal invalidates an in-flight old-session request (positive control for a new session)
+Error: Test timed out in 20000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ <anonymous> src/sdk/code-intelligence-boundary-c3-lifecycle.test.ts:258:30
+    256|    { operation: "definition", path: SOURCE, line: 1, column: 1 },
+    257|    context(),
+    258|   )) as { status: string; locations?: Array<{ path: string }> }
+       |                              ^
+    259|   expect(ok.status).toBe("ok")
+    260|   expect(ok.locations?.[0]?.path).toBe(TARGET_A)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  src/sdk/code-intelligence-boundary-c3.test.ts > ACT-CLINEMM-ALS-04-C3 — authority continuity (F13/F14), hover (F16), alias (K01) > K02 dispatch withdrawal: source read revoked during a pre-dispatch await dispatches nothing
+AssertionError: expected [ { …(4) } ] to have a length of +0 but got 1
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/sdk/code-intelligence-boundary-c3.test.ts:292:27
+    290|   expect(result.reason).toBe("source_read_denied")
+    291|   expect(result.locations).toBeUndefined()
+    292|   expect(h.dispatchCalls).toHaveLength(0)
+       |                           ^
+    293|   expect(h.observations.some((o) => o.path === sourceAbs && o.decision…
+    294|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  src/sdk/code-intelligence-boundary-c3.test.ts > ACT-CLINEMM-ALS-04-C3 — authority continuity (F13/F14), hover (F16), alias (K01) > K03 publication withdrawal (source): source revoked while target authorization is held publishes no payload
+AssertionError: expected [ { path: 'c.ts', range: { …(4) } } ] to be undefined
+
+- Expected:
+undefined
+
++ Received:
+[
+  {
+    "path": "c.ts",
+    "range": {
+      "endColumn": 6,
+      "endLine": 1,
+      "startColumn": 1,
+      "startLine": 1,
+    },
+  },
+]
+
+ ❯ src/sdk/code-intelligence-boundary-c3.test.ts:347:28
+    345|
+    346|   const result = (await pending) as CodeIntelligenceResult
+    347|   expect(result.locations).toBeUndefined()
+       |                            ^
+    348|   expect(result.locationCount).toBeUndefined()
+    349|   expect(JSON.stringify(result)).not.toContain(TARGET_B)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  src/sdk/code-intelligence-boundary-c3.test.ts > ACT-CLINEMM-ALS-04-C3 — authority continuity (F13/F14), hover (F16), alias (K01) > K03 publication withdrawal (target): target accepted initially AND in final pass is not published after revocation
+AssertionError: expected '{"status":"ok","operation":"reference…' not to contain 'b.ts'
+
+Expected: "b.ts"
+Received: "{"status":"ok","operation":"references","documentVersion":1,"locations":[{"path":"b.ts","range":{"startLine":1,"startColumn":1,"endLine":1,"endColumn":6}},{"path":"c.ts","range":{"startLine":1,"startColumn":1,"endLine":1,"endColumn":6}}],"locationCount":2,"filteredOutLocationCount":0,"truncated":false}"
+
+ ❯ src/sdk/code-intelligence-boundary-c3.test.ts:379:38
+    377|
+    378|   const result = (await pending) as CodeIntelligenceResult
+    379|   expect(JSON.stringify(result)).not.toContain(TARGET_A)
+       |                                      ^
+    380|   if (result.status === "ok") {
+    381|    expect(result.locations?.map((l) => l.path)).toEqual([TARGET_B])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  src/sdk/code-intelligence-boundary-c3.test.ts > ACT-CLINEMM-ALS-04-C3 — authority continuity (F13/F14), hover (F16), alias (K01) > K05 hover is safely refused with zero dispatch and no payload (no hidden hover route)
+AssertionError: expected 'ok' to be 'unavailable' // Object.is equality
+
+Expected: "unavailable"
+Received: "ok"
+
+ ❯ src/sdk/code-intelligence-boundary-c3.test.ts:411:25
+    409|    context(),
+    410|   )) as CodeIntelligenceResult
+    411|   expect(result.status).toBe("unavailable")
+       |                         ^
+    412|   expect(result.reason).toBe("hover_not_authorized")
+    413|   expect(result.hoverText).toBeUndefined()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  src/sdk/code-intelligence-boundary-c3.test.ts > ACT-CLINEMM-ALS-04-C3 — authority continuity (F13/F14), hover (F16), alias (K01) > K01 alias control: the real adapter refuses to disclose a permitted alias to a denied canonical target
+AssertionError: expected '{"status":"ok","operation":"definitio…' not to contain 'alias.ts'
+
+Expected: "alias.ts"
+Received: "{"status":"ok","operation":"definition","documentVersion":1,"locations":[{"path":"alias.ts","range":{"startLine":1,"startColumn":1,"endLine":1,"endColumn":6}}],"locationCount":1,"filteredOutLocationCount":0,"truncated":false}"
+
+ ❯ src/sdk/code-intelligence-boundary-c3.test.ts:442:39
+    440|     context(),
+    441|    )) as CodeIntelligenceResult
+    442|    expect(JSON.stringify(result)).not.toContain("alias.ts")
+       |                                       ^
+    443|    expect(result.locations ?? []).toHaveLength(0)
+    444|   } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  8 failed | 2 passed (10)
+   Start at  14:56:42
+   Duration  26.52s (transform 11.09s, setup 8.10s, import 9.36s, tests 20.09s, environment 0ms)
+
