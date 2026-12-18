@@ -1,17 +1,25 @@
 /**
  * ACT-CLINEMM-ALS-04 — the PRODUCTION host adapter for `code_intelligence`.
  *
- * Everything that touches `vscode` lives here, so the tool contract in
- * `code-intelligence-tool.ts` stays deterministic and testable.
+ * The process-local editor API operations live behind the established VS Code
+ * host boundary (`@/hosts/vscode/code-intelligence-editor-host`), so the tool
+ * contract in `code-intelligence-tool.ts` stays deterministic and testable and
+ * this module contains no direct `vscode` host-boundary calls.
  *
  * This adapter never creates a language client, index, daemon or scheduler. It
- * forwards the tool's FIXED provider command to the editor's existing
- * `vscode.commands.executeCommand`, and it reuses the incumbent path-authority
- * (`classifyEditTarget`: realpath canonicalization + workspace containment).
+ * forwards the tool's FIXED provider command through the editor-host adapter
+ * (which retains the fixed allowlist), and it reuses the incumbent
+ * path-authority (`classifyEditTarget`: realpath canonicalization + workspace
+ * containment).
  */
 
 import * as fs from "node:fs"
 import * as path from "node:path"
+import {
+	dispatchCodeIntelligenceProviderCommand,
+	isCodeIntelligenceProviderCommand,
+	openCodeIntelligenceSourceDocument,
+} from "@/hosts/vscode/code-intelligence-editor-host"
 import type {
 	CodeIntelligenceDocumentSnapshot,
 	CodeIntelligenceHost,
@@ -255,7 +263,7 @@ export function createVscodeCodeIntelligenceHost(options: VscodeCodeIntelligence
 					(candidate) => candidate.uri.fsPath === absolutePath && (candidate.uri.scheme ?? "file") === "file",
 				)
 				if (document === undefined) {
-					document = await vscode.workspace.openTextDocument(uri)
+					document = await openCodeIntelligenceSourceDocument(vscode, uri)
 				}
 				if (document === undefined) return undefined
 				return toSnapshot(document)
@@ -280,10 +288,13 @@ export function createVscodeCodeIntelligenceHost(options: VscodeCodeIntelligence
 			}
 		},
 		dispatchProviderCommand: async (command: string, absolutePath: string, line: number, character: number) => {
+			if (!isCodeIntelligenceProviderCommand(command)) {
+				throw new Error("unsupported code_intelligence provider command")
+			}
 			const vscode = loadModule()
 			const uri = vscode.Uri.file(absolutePath)
 			const position = new vscode.Position(line, character)
-			return await vscode.commands.executeCommand(command, uri, position)
+			return await dispatchCodeIntelligenceProviderCommand(vscode, command, uri, position)
 		},
 	}
 }
