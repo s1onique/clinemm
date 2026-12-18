@@ -166,6 +166,8 @@ interface DownstreamFixture {
 	readonly notifyDecisions: NotifyDecisionRecord[]
 	readonly phaseWrites: { phase: string; writerId: string | undefined }[]
 	readonly completionCommits: () => number
+	/** The registered PRODUCTION upstream provider, read directly. */
+	readonly upstreamProvider: (sessionId: string) => readonly string[]
 	readonly dispose: () => void
 }
 
@@ -240,11 +242,12 @@ function makeDownstream(): DownstreamFixture {
 	} as unknown as SdkSessionEventCoordinatorOptions)
 
 	// THE PRODUCTION UPSTREAM REGISTRATION (SdkController.ts:2453-2462 shape).
-	setOutstandingTerminalObservationProvider((sessionId) => {
+	const upstreamProvider: (sessionId: string) => readonly string[] = (sessionId) => {
 		const active = { sessionId: SESSION_ID }
 		if (!active || active.sessionId !== sessionId) return []
 		return notify.unconsumedOwnedTerminalJobIdsForOwner(sessionId, TASK_ID)
-	})
+	}
+	setOutstandingTerminalObservationProvider(upstreamProvider)
 
 	return {
 		coordinator,
@@ -254,6 +257,7 @@ function makeDownstream(): DownstreamFixture {
 		notifyDecisions,
 		phaseWrites,
 		completionCommits: () => completionCommits,
+		upstreamProvider,
 		dispose: () => notify.dispose(),
 	}
 }
@@ -527,12 +531,23 @@ describe("ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authorit
 		})
 		expect(receipt.kind).toBe("recorded")
 
-		// THE SHARED PROVIDER BOTH SIDES READ: the upstream registration and the
-		// downstream providers resolve against the SAME coordinator instance.
+		// A RESULT RECEIPT ALONE DOES NOT SETTLE THE REQUIRED OBSERVATION: the
+		// receipt was recorded (above) and the obligation is still outstanding.
 		expect(fx.notify.unconsumedOwnedTerminalJobIdsForOwner(SESSION_ID, TASK_ID)).toEqual(["job-vtk08c4-op04"])
 		expect(fx.notify.unconsumedTerminalCountForOwner(SESSION_ID, TASK_ID)).toBe(1)
 
-		// REAL consumption through the production-selected (Elm) authority.
+		// The upstream PROVIDER (the production registration) sees the same fact.
+		expect(fx.upstreamProvider(SESSION_ID)).toEqual(["job-vtk08c4-op04"])
+
+		// A MATCHED WRONG-IDENTITY settlement clears nothing.
+		fx.notify.consumeNonNotifyTerminalObservation({
+			jobId: "job-vtk08c4-op04",
+			sessionId: `${SESSION_ID}-OTHER`,
+			taskId: TASK_ID,
+		})
+		expect(fx.notify.unconsumedOwnedTerminalJobIdsForOwner(SESSION_ID, TASK_ID)).toEqual(["job-vtk08c4-op04"])
+
+		// THE MATCHED ELIGIBLE SETTLEMENT clears exactly the outstanding identity.
 		fx.notify.consumeNonNotifyTerminalObservation({
 			jobId: "job-vtk08c4-op04",
 			sessionId: SESSION_ID,
@@ -540,10 +555,41 @@ describe("ACT-CLINEMM-VTK-08-C4 W1 — authentic handoff and production authorit
 		})
 		expect(fx.notify.unconsumedOwnedTerminalJobIdsForOwner(SESSION_ID, TASK_ID)).toEqual([])
 		expect(fx.notify.unconsumedTerminalCountForOwner(SESSION_ID, TASK_ID)).toBe(0)
+		fx.dispose()
+	})
 
-		// The authority's OWN audit decisions were observed (the incumbent sink;
-		// the authority callback was never replaced).
-		expect(Array.isArray(fx.notifyDecisions)).toBe(true)
+	it("OP04b — the PRODUCTION-SELECTED (Elm) authority's REAL decision is recorded through the incumbent audit sink", async () => {
+		const fx = makeDownstream()
+		// A real notify marker + a real terminal event: the coordinator delegates
+		// the decision to the DEFAULT authority (compiled Elm kernel).
+		const registered = fx.notify.registerMarker({ jobId: "job-vtk08c4-elm", sessionId: SESSION_ID, taskId: TASK_ID })
+		expect(registered.kind).toBe("registered")
+		const decision = await fx.notify.consumeTerminal({
+			jobId: "job-vtk08c4-elm",
+			terminalState: "exited",
+			exitCode: 0,
+			reason: undefined,
+			isContainmentFailed: false,
+		})
+		// THE AUTHORITY DECIDED (nothing was replaced to obtain this outcome).
+		expect(decision.kind).toBe("drained")
+		// THE REAL DECISION RECORD is in the incumbent audit sink.
+		const record = fx.notifyDecisions.find((r) => r.jobId === "job-vtk08c4-elm")
+		expect(record).toBeDefined()
+		expect(record?.decision).toBe(decision.kind)
+		expect(record?.sessionId).toBe(SESSION_ID)
+		expect(record?.taskId).toBe(TASK_ID)
+
+		// A terminal event for a job with NO marker is the authority's own
+		// `no_marker` decision — no settlement is manufactured.
+		const unmatched = await fx.notify.consumeTerminal({
+			jobId: "job-vtk08c4-absent",
+			terminalState: "completed",
+			exitCode: 0,
+			reason: undefined,
+			isContainmentFailed: false,
+		})
+		expect(unmatched.kind).toBe("no_marker")
 		fx.dispose()
 	})
 })
