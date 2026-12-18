@@ -14,12 +14,14 @@
 //   AA01_MUTANTS_RECEIPT=<path> bun tools/formal-verification/verification/aa01.mutants.ts
 import { spawnSync } from "node:child_process"
 import { createHash } from "node:crypto"
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
+const REPO = join(HERE, "../../..")
+const GATE = "tools/formal-verification/verification/aa01.mutants.ts"
 const MODEL = join(HERE, "aa01.auto-approval-authority.dfy")
 const DAFNY = process.env.DAFNY_BIN ?? "dafny"
 const EXPECTED_MODEL_SHA256 = "31a00ddc5a5f16e52c0cfe46e1e7b3bb39eed4dd111b9d0028bd25b6597d1ac3"
@@ -258,6 +260,25 @@ interface MutantOutcome {
 	readonly command: string
 }
 
+const git = (args: readonly string[]): string => {
+	const r = spawnSync("git", [...args], { cwd: REPO, encoding: "utf8" })
+	return r.status === 0 ? (r.stdout ?? "").trim() : ""
+}
+const subjectHead = git(["rev-parse", "HEAD"])
+const subjectTree = git(["rev-parse", "HEAD^{tree}"])
+const trackedDirty = git(["status", "--porcelain", "--untracked-files=no"])
+const expectedHead = (process.env.AA01_EXPECTED_SUBJECT_HEAD ?? "").trim()
+const expectedTree = (process.env.AA01_EXPECTED_SUBJECT_TREE ?? "").trim()
+const subjectOk =
+	/^[0-9a-f]{40}$/.test(subjectHead) &&
+	/^[0-9a-f]{40}$/.test(subjectTree) &&
+	!/^0+$/.test(subjectHead) &&
+	!/^0+$/.test(subjectTree) &&
+	trackedDirty.length === 0 &&
+	(expectedHead.length === 0 || expectedHead === subjectHead) &&
+	(expectedTree.length === 0 || expectedTree === subjectTree)
+const gateSha = sha256(readFileSync(fileURLToPath(import.meta.url), "utf8"))
+
 const baseSource = readFileSync(MODEL, "utf8")
 const baseHash = sha256(baseSource)
 if (baseHash !== EXPECTED_MODEL_SHA256) {
@@ -362,4 +383,28 @@ if (receiptPath) {
 console.log(
 	`AA01_PROOF_MUTANTS=${allKilled && afterOk ? "PASS" : "FAIL"} killed=${outcomes.filter((o) => o.killed).length}/${MUTANTS.length}`,
 )
-process.exit(allKilled && afterOk ? 0 : 1)
+
+const evidenceDir = (process.env.AA01_EVIDENCE_OUT ?? "").trim()
+if (evidenceDir.length > 0) {
+	const versionRes = spawnSync(DAFNY, ["--version"], { encoding: "utf8" })
+	const kv = [
+		`AA01_PROOF_MUTATION_LAYER=${allKilled && afterOk && subjectOk ? "PASS" : "FAIL"}`,
+		`AA01_PROOF_GATE=${GATE}`,
+		`AA01_PROOF_GATE_SHA256=${gateSha}`,
+		`AA01_PROOF_MODEL_SHA256=${baseHash}`,
+		`AA01_PROOF_DAFNY_VERSION=${(versionRes.stdout ?? "").toString().trim()}`,
+		`AA01_PROOF_MUTANT_IDS=${MUTANTS.map((m) => m.id).join(",")}`,
+		`AA01_PROOF_MUTANTS_KILLED=${outcomes.filter((o) => o.killed).length}/${MUTANTS.length}`,
+		`AA01_PROOF_BASELINE_VERIFIED=${baselineMatch[1] ?? "?"}`,
+		`AA01_PROOF_BASELINE_ERRORS=0`,
+		`AA01_PROOF_RESTORATION=${afterOk ? "PASS" : "FAIL"}`,
+		`AA01_PROOF_RESTORED_SHA256=${afterHash}`,
+		`AA01_PROOF_SUBJECT_HEAD=${subjectHead}`,
+		`AA01_PROOF_SUBJECT_TREE=${subjectTree}`,
+		...outcomes.map((o) => `AA01_PROOF_MUTANT_${o.id.toUpperCase()}=${o.killed ? "KILLED" : "SURVIVED"}`),
+	]
+	mkdirSync(evidenceDir, { recursive: true })
+	writeFileSync(join(evidenceDir, "proof-mutants-receipt.txt"), `${kv.join("\n")}\n`, "utf8")
+}
+
+process.exit(allKilled && afterOk && subjectOk ? 0 : 1)

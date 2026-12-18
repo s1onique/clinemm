@@ -19,6 +19,11 @@ import { createHash } from "node:crypto"
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
+import {
+	AA01C3C4_PRODUCTION_MUTANT_IDS,
+	AA01C3C4_PRODUCTION_VARIANTS,
+	type Aa01ProductionMutantSpec,
+} from "./aa01c3c4.production-mutants.roster"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO = resolve(HERE, "../../..")
@@ -26,87 +31,8 @@ const APPS = join(REPO, "apps/vscode")
 const GATE = "tools/formal-verification/verification/aa01c3c4.production-mutants.ts"
 const sha256 = (v: string | Buffer): string => createHash("sha256").update(v).digest("hex")
 
-const POLICY = "apps/vscode/src/sdk/sdk-tool-policies.ts"
-const COORD = "apps/vscode/src/sdk/sdk-interaction-coordinator.ts"
-const IDENTITY = "apps/vscode/src/sdk/approval-request-identity.ts"
-
-const E01A = "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts"
-const RESPONSE = "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2.response-ownership.host.test.ts"
-const R11P = "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3-c1.r11p-parser-boundary.host.test.ts"
-
-interface VariantSpec {
-	readonly id: string
-	readonly families: readonly string[]
-	readonly defect: string
-	readonly file: string
-	readonly from: string
-	readonly to: string
-	readonly suite: string
-	readonly designatedCase: string
-}
-
-const VARIANTS: readonly VariantSpec[] = [
-	{
-		id: "PM-M01",
-		families: ["M01", "M-CAUSAL"],
-		defect: "drop host path context on manual-base->ALL composition",
-		file: POLICY,
-		from: '\t\t\tresolved = commandHostAuthorization({ mode: "manual", ...hostWorkspaceContext })',
-		to: '\t\t\tresolved = commandHostAuthorization({ mode: "manual" })',
-		suite: E01A,
-		designatedCase: "E01-A:",
-	},
-	{
-		id: "PM-M02",
-		families: ["M02"],
-		defect: "bypass hard-veto/hardened-plan deny short-circuit in the coordinator",
-		file: COORD,
-		from: "\t\t\tif (commandEval.decision?.kind === \"deny\") {",
-		to: "\t\t\tif (false) {",
-		suite: E01A,
-		designatedCase: "P04-A/C-DENY-A",
-	},
-	{
-		id: "PM-M04",
-		families: ["M04", "M14", "M17", "M20"],
-		defect: "approval response identity equality always true (stale/foreign accepted)",
-		file: IDENTITY,
-		from: "\treturn trimmed === expected",
-		to: "\treturn true",
-		suite: RESPONSE,
-		designatedCase: "R16-2:",
-	},
-	{
-		id: "PM-M06",
-		families: ["M06"],
-		defect: "post-evaluation owner/epoch fence disabled (stale decision consumed)",
-		file: COORD,
-		from: "\t\t\tif (!ownerUnchangedAfterEvaluation) {",
-		to: "\t\t\tif (false) {",
-		suite: R11P,
-		designatedCase: "R11-P4b",
-	},
-	{
-		id: "PM-M11",
-		families: ["M11", "M12"],
-		defect: "matching rejection response treated as approval (NO approves)",
-		file: COORD,
-		from: '\t\tconst approved = responseType === "yesButtonClicked"',
-		to: "\t\tconst approved = true",
-		suite: E01A,
-		designatedCase: "E01-A-NEG",
-	},
-	{
-		id: "PM-M07",
-		families: ["M07"],
-		defect: "auto-grant path no longer short-circuits (auto ALLOW falls through to a pending ask)",
-		file: COORD,
-		from: "\t\t\tif (commandEval.approved) {",
-		to: "\t\t\tif (false) {",
-		suite: E01A,
-		designatedCase: "E01-A:",
-	},
-]
+/** Executed roster is the ONE shared declarative registry. */
+const VARIANTS: readonly Aa01ProductionMutantSpec[] = AA01C3C4_PRODUCTION_VARIANTS
 
 interface VitestAssertion {
 	readonly title?: string
@@ -199,11 +125,25 @@ const detail: string[] = []
 const failures: string[] = []
 lines.push(`AA01C3C4_PM_GATE=${GATE}`)
 lines.push(`AA01C3C4_PM_GATE_SHA256=${sha256(readFileSync(join(REPO, GATE)))}`)
+lines.push(
+	`AA01C3C4_PM_MODEL_SHA256=${sha256(readFileSync(join(REPO, "tools/formal-verification/verification/aa01.auto-approval-authority.dfy")))}`,
+)
+lines.push(
+	`AA01C3C4_PM_ROSTER_SHA256=${sha256(readFileSync(join(REPO, "tools/formal-verification/verification/aa01c3c4.production-mutants.roster.ts")))}`,
+)
 const startHead = git(["rev-parse", "HEAD"])
 const startTree = git(["rev-parse", "HEAD^{tree}"])
 lines.push(`AA01C3C4_PM_SUBJECT_HEAD=${startHead}`)
 lines.push(`AA01C3C4_PM_SUBJECT_TREE=${startTree}`)
 detail.push(`SUBJECT_HEAD=${startHead}`, `SUBJECT_TREE=${startTree}`, `GATE=${GATE}`)
+const expectedHead = (process.env.AA01_EXPECTED_SUBJECT_HEAD ?? "").trim()
+const expectedTree = (process.env.AA01_EXPECTED_SUBJECT_TREE ?? "").trim()
+if (expectedHead.length > 0 && expectedHead !== startHead) failures.push(`SUBJECT_HEAD_MISMATCH: ${startHead} != ${expectedHead}`)
+if (expectedTree.length > 0 && expectedTree !== startTree) failures.push(`SUBJECT_TREE_MISMATCH: ${startTree} != ${expectedTree}`)
+if (!/^[0-9a-f]{40}$/.test(startHead) || /^0+$/.test(startHead)) failures.push(`SUBJECT_HEAD_INVALID: ${startHead}`)
+if (!/^[0-9a-f]{40}$/.test(startTree) || /^0+$/.test(startTree)) failures.push(`SUBJECT_TREE_INVALID: ${startTree}`)
+const initialDirty = git(["status", "--porcelain", "--untracked-files=no"])
+if (initialDirty.length > 0) failures.push(`TRACKED_WORKTREE_DIRTY: ${initialDirty.split("\n")[0]}`)
 
 // 1. baseline: the unchanged witness suites used by the variants must be positive.
 const baselineSuites = [...new Set(VARIANTS.map((v) => v.suite))]

@@ -11,11 +11,13 @@
 //   AA01_FORMAL_RECEIPT=<path> bun tools/formal-verification/verification/aa01.formal-verify.ts
 import { spawnSync } from "node:child_process"
 import { createHash } from "node:crypto"
-import { readFileSync, writeFileSync } from "node:fs"
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
+const REPO = join(HERE, "../../..")
+const GATE = "tools/formal-verification/verification/aa01.formal-verify.ts"
 const MODEL = join(HERE, "aa01.auto-approval-authority.dfy")
 const DAFNY = process.env.DAFNY_BIN ?? "dafny"
 const EXPECTED_MODEL_SHA256 = "31a00ddc5a5f16e52c0cfe46e1e7b3bb39eed4dd111b9d0028bd25b6597d1ac3"
@@ -187,6 +189,25 @@ const witnessCount = (source.match(/^\s*method\s+Witness\w+/gm) ?? []).length
 const version = spawnSync(DAFNY, ["--version"], { encoding: "utf8" })
 const dafnyVersion = (version.stdout ?? "").toString().trim()
 
+const git = (args: readonly string[]): string => {
+	const r = spawnSync("git", [...args], { cwd: REPO, encoding: "utf8" })
+	return r.status === 0 ? (r.stdout ?? "").trim() : ""
+}
+const subjectHead = git(["rev-parse", "HEAD"])
+const subjectTree = git(["rev-parse", "HEAD^{tree}"])
+const trackedDirty = git(["status", "--porcelain", "--untracked-files=no"])
+const expectedHead = (process.env.AA01_EXPECTED_SUBJECT_HEAD ?? "").trim()
+const expectedTree = (process.env.AA01_EXPECTED_SUBJECT_TREE ?? "").trim()
+const subjectOk =
+	/^[0-9a-f]{40}$/.test(subjectHead) &&
+	/^[0-9a-f]{40}$/.test(subjectTree) &&
+	!/^0+$/.test(subjectHead) &&
+	!/^0+$/.test(subjectTree) &&
+	trackedDirty.length === 0 &&
+	(expectedHead.length === 0 || expectedHead === subjectHead) &&
+	(expectedTree.length === 0 || expectedTree === subjectTree)
+const gateSha = sha256(readFileSync(fileURLToPath(import.meta.url), "utf8"))
+
 const pass =
 	verify.status === 0 &&
 	errorCount === 0 &&
@@ -196,7 +217,8 @@ const pass =
 	auditFindings === 0 &&
 	bypassFindings.length === 0 &&
 	missingLemmas.length === 0 &&
-	missingWitnesses.length === 0
+	missingWitnesses.length === 0 &&
+	subjectOk
 
 console.log(`MODEL_SHA256=${modelHash}`)
 console.log(`DAFNY_VERSION=${dafnyVersion}`)
@@ -210,6 +232,38 @@ console.log(
 if (missingLemmas.length > 0) console.log(`MISSING_LEMMAS=${missingLemmas.join(",")}`)
 if (missingWitnesses.length > 0) console.log(`MISSING_WITNESSES=${missingWitnesses.join(",")}`)
 console.log(`AA01_FORMAL_VERIFY=${pass ? "PASS" : "FAIL"}`)
+
+// Canonical KEY=VALUE receipt for the registered VTK-AA target gate. It binds
+// the exact committed subject, the frozen model, the producer bytes, the
+// toolchain and the required lemma/witness rosters. Written ONLY into the
+// invocation-owned evidence directory when AA01_EVIDENCE_OUT is set.
+const evidenceDir = (process.env.AA01_EVIDENCE_OUT ?? "").trim()
+if (evidenceDir.length > 0) {
+	const kv = [
+		`AA01_FORMAL_VERIFY=${pass ? "PASS" : "FAIL"}`,
+		`AA01_GATE=${GATE}`,
+		`AA01_GATE_SHA256=${gateSha}`,
+		`AA01_MODEL_SHA256=${modelHash}`,
+		`AA01_DAFNY_VERSION=${dafnyVersion}`,
+		`AA01_VERIFY_EXIT=${String(verify.status)}`,
+		`AA01_VERIFIED=${verifiedCount}`,
+		`AA01_ERRORS=${errorCount}`,
+		`AA01_TIMEOUTS=${timeoutCount}`,
+		`AA01_AUDIT_EXIT=${String(audit.status)}`,
+		`AA01_AUDIT_FINDINGS=${auditFindings}`,
+		`AA01_NO_BYPASS_STATIC_SCAN=${bypassFindings.length === 0 ? "CLEAN" : "FINDINGS"}`,
+		`AA01_REQUIRED_LEMMAS=${REQUIRED_LEMMAS.length}`,
+		`AA01_MISSING_LEMMAS=${missingLemmas.length}`,
+		`AA01_REQUIRED_WITNESSES=${REQUIRED_WITNESSES.length}`,
+		`AA01_MISSING_WITNESSES=${missingWitnesses.length}`,
+		`AA01_LEMMA_COUNT=${lemmaCount}`,
+		`AA01_WITNESS_METHOD_COUNT=${witnessCount}`,
+		`AA01_SUBJECT_HEAD=${subjectHead}`,
+		`AA01_SUBJECT_TREE=${subjectTree}`,
+	]
+	mkdirSync(evidenceDir, { recursive: true })
+	writeFileSync(join(evidenceDir, "formal-verify-receipt.txt"), `${kv.join("\n")}\n`, "utf8")
+}
 
 const receiptPath = process.env.AA01_FORMAL_RECEIPT
 if (receiptPath) {

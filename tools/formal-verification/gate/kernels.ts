@@ -26,6 +26,17 @@ import {
 	vtk07LongCaseKeys,
 	vtk07PairsTriplesCaseKeys,
 } from "./caseKeys"
+import {
+	AA01_MODEL_PATH,
+	AA01_MODEL_SHA256,
+	AA01_REQUIRED_ROW_IDS,
+	AA01_ROSTER_ROW_IDS,
+	AA01_ROSTER_SUITE_PATHS,
+} from "../verification/aa01c3c4.roster"
+import {
+	AA01C3C4_PRODUCTION_MUTANT_FAMILIES,
+	AA01C3C4_PRODUCTION_MUTANT_IDS,
+} from "../verification/aa01c3c4.production-mutants.roster"
 
 export interface OverlaySpec {
 	/** Stable overlay identity used in receipts. */
@@ -2555,3 +2566,182 @@ export const VTK_09_PUBLICATION_FENCING_TARGET: Vtk08TargetSpec = {
 		"tools/formal-verification/gate/kernels.ts",
 	],
 }
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-VTK-AA-01-C3-C4 — REGISTERED CONSUMER AUTO-APPROVAL AUTHORITY
+// TARGET (`--target vtk-aa-01-auto-approval-authority`).
+//
+// The target is a COMPOSITE: one frozen Dafny model (the AA01–AA10 contract +
+// trace invariant), the consolidated P01–P16 + auxiliary-control production
+// correspondence, BOTH mutation layers (proof-layer and concrete production
+// layer), and a fresh proof/audit/non-vacuity producer. Every layer is an
+// EXTERNAL producer the gate executes FRESH into an invocation-owned directory;
+// nothing in the roster can be satisfied by a self-declared PASS, an unbound
+// receipt, a historical transcript, or a count-only attestation.
+// ---------------------------------------------------------------------------
+
+export type VtkAaExternalGateId = "formal-verify" | "proof-mutation" | "correspondence" | "production-mutation"
+
+export interface VtkAaExternalGateSpec {
+	readonly gateId: VtkAaExternalGateId
+	readonly gate: string
+	readonly receiptName: string
+	readonly evidenceEnv: string
+	readonly markers: readonly string[]
+	readonly forbiddenKeys?: readonly string[]
+}
+
+export interface VtkAaTargetSpec {
+	readonly targetId: string
+	readonly model: string
+	readonly modelSha256: string
+	readonly expectedVerified: number
+	readonly dafnyVersion: string
+	readonly requiredLemmas: number
+	readonly requiredWitnesses: number
+	readonly forbidTokens: readonly string[]
+	readonly requiredExternalGateIds: readonly VtkAaExternalGateId[]
+	readonly externalGates: readonly VtkAaExternalGateSpec[]
+	readonly proofMutantIds: readonly string[]
+	readonly productionMutantIds: readonly string[]
+	readonly requiredRowIds: readonly string[]
+	readonly rosterRowIds: readonly string[]
+	readonly bindingFiles: readonly string[]
+}
+
+export const AA01_MODEL = AA01_MODEL_PATH
+export const AA01_MODEL_SHA = AA01_MODEL_SHA256
+export const AA01_VERIFIED = 106
+export const AA01_DAFNY_VERSION = "4.11.0"
+export const AA01_REQUIRED_LEMMAS = 73
+export const AA01_REQUIRED_WITNESSES = 18
+export const AA01_FORMAL_VERIFY_GATE = "tools/formal-verification/verification/aa01.formal-verify.ts"
+export const AA01_PROOF_MUTANTS_GATE = "tools/formal-verification/verification/aa01.mutants.ts"
+export const AA01_CORRESPONDENCE_GATE = "tools/formal-verification/verification/aa01c3c4.correspondence.ts"
+export const AA01_PRODUCTION_MUTANTS_GATE = "tools/formal-verification/verification/aa01c3c4.production-mutants.ts"
+export const AA01_ROSTER_PATH = "tools/formal-verification/verification/aa01c3c4.roster.ts"
+export const AA01_PRODUCTION_ROSTER_PATH =
+	"tools/formal-verification/verification/aa01c3c4.production-mutants.roster.ts"
+
+/** Exact proof-layer mutation roster (M01–M20, M20b, M21). */
+export const AA01_PROOF_MUTANT_IDS: readonly string[] = [
+	"M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "M09", "M10",
+	"M11", "M12", "M13", "M14", "M15", "M16", "M17", "M18", "M19", "M20",
+	"M20b", "M21",
+]
+
+export const AA01_PRODUCTION_MUTANT_IDS: readonly string[] = AA01C3C4_PRODUCTION_MUTANT_IDS
+
+export const AA01_EXTERNAL_GATES: readonly VtkAaExternalGateSpec[] = [
+	{
+		gateId: "formal-verify",
+		gate: AA01_FORMAL_VERIFY_GATE,
+		receiptName: "formal-verify-receipt.txt",
+		evidenceEnv: "AA01_EVIDENCE_OUT",
+		markers: [
+			"AA01_FORMAL_VERIFY=PASS",
+			`AA01_GATE=${AA01_FORMAL_VERIFY_GATE}`,
+			`AA01_MODEL_SHA256=${AA01_MODEL_SHA}`,
+			`AA01_DAFNY_VERSION=${AA01_DAFNY_VERSION}`,
+			"AA01_VERIFY_EXIT=0",
+			`AA01_VERIFIED=${AA01_VERIFIED}`,
+			"AA01_ERRORS=0",
+			"AA01_TIMEOUTS=0",
+			"AA01_AUDIT_EXIT=0",
+			"AA01_AUDIT_FINDINGS=0",
+			"AA01_NO_BYPASS_STATIC_SCAN=CLEAN",
+			`AA01_REQUIRED_LEMMAS=${AA01_REQUIRED_LEMMAS}`,
+			"AA01_MISSING_LEMMAS=0",
+			`AA01_REQUIRED_WITNESSES=${AA01_REQUIRED_WITNESSES}`,
+			"AA01_MISSING_WITNESSES=0",
+		],
+		forbiddenKeys: ["FAILURE"],
+	},
+	{
+		gateId: "proof-mutation",
+		gate: AA01_PROOF_MUTANTS_GATE,
+		receiptName: "proof-mutants-receipt.txt",
+		evidenceEnv: "AA01_EVIDENCE_OUT",
+		markers: [
+			"AA01_PROOF_MUTATION_LAYER=PASS",
+			`AA01_PROOF_GATE=${AA01_PROOF_MUTANTS_GATE}`,
+			`AA01_PROOF_MODEL_SHA256=${AA01_MODEL_SHA}`,
+			`AA01_PROOF_DAFNY_VERSION=${AA01_DAFNY_VERSION}`,
+			`AA01_PROOF_MUTANT_IDS=${AA01_PROOF_MUTANT_IDS.join(",")}`,
+			`AA01_PROOF_MUTANTS_KILLED=${AA01_PROOF_MUTANT_IDS.length}/${AA01_PROOF_MUTANT_IDS.length}`,
+			`AA01_PROOF_BASELINE_VERIFIED=${AA01_VERIFIED}`,
+			"AA01_PROOF_BASELINE_ERRORS=0",
+			"AA01_PROOF_RESTORATION=PASS",
+			`AA01_PROOF_RESTORED_SHA256=${AA01_MODEL_SHA}`,
+		],
+		forbiddenKeys: ["FAILURE"],
+	},
+	{
+		gateId: "correspondence",
+		gate: AA01_CORRESPONDENCE_GATE,
+		receiptName: "correspondence-receipt.txt",
+		evidenceEnv: "AA01C3C4_EVIDENCE_OUT",
+		markers: [
+			"AA01C3C4_CORRESPONDENCE=PASS",
+			`AA01C3C4_MODEL_SHA256=${AA01_MODEL_SHA}`,
+			`AA01C3C4_GATE=${AA01_CORRESPONDENCE_GATE}`,
+			"AA01C3C4_VITEST_DEFAULT_EXIT=0",
+			"AA01C3C4_VITEST_QUEUE_EXIT=0",
+			"AA01C3C4_TESTS_FAILED=0",
+			"AA01C3C4_TESTS_SKIPPED=0",
+			"AA01C3C4_PAIRED_PROJECTION_EXIT=0",
+			"AA01C3C4_PAIRED_PROJECTION=QUALIFIED",
+			`AA01C3C4_REQUIRED_ROW_IDS=${[...AA01_REQUIRED_ROW_IDS].sort().join(",")}`,
+			`AA01C3C4_REQUIRED_PASSED=${AA01_REQUIRED_ROW_IDS.length}/${AA01_REQUIRED_ROW_IDS.length}`,
+			`AA01C3C4_ROW_TOTAL=${AA01_ROSTER_ROW_IDS.length}`,
+		],
+		forbiddenKeys: ["FAILURE"],
+	},
+	{
+		gateId: "production-mutation",
+		gate: AA01_PRODUCTION_MUTANTS_GATE,
+		receiptName: "production-mutants-receipt.txt",
+		evidenceEnv: "AA01C3C4_EVIDENCE_OUT",
+		markers: [
+			"AA01C3C4_PRODUCTION_MUTATION_LAYER=PASS",
+			`AA01C3C4_PM_GATE=${AA01_PRODUCTION_MUTANTS_GATE}`,
+			`AA01C3C4_PM_MODEL_SHA256=${AA01_MODEL_SHA}`,
+			`AA01C3C4_PRODUCTION_MUTANT_IDS=${AA01C3C4_PRODUCTION_MUTANT_IDS.join(",")}`,
+			`AA01C3C4_PRODUCTION_MUTANTS_KILLED=${AA01C3C4_PRODUCTION_MUTANT_IDS.length}/${AA01C3C4_PRODUCTION_MUTANT_IDS.length}`,
+			`AA01C3C4_PRODUCTION_MUTANT_FAMILIES=${AA01C3C4_PRODUCTION_MUTANT_FAMILIES.join(",")}`,
+		],
+		forbiddenKeys: ["FAILURE"],
+	},
+]
+
+export const VTK_AA_01_TARGET: VtkAaTargetSpec = {
+	targetId: "vtk-aa-01-auto-approval-authority",
+	model: AA01_MODEL,
+	modelSha256: AA01_MODEL_SHA,
+	expectedVerified: AA01_VERIFIED,
+	dafnyVersion: AA01_DAFNY_VERSION,
+	requiredLemmas: AA01_REQUIRED_LEMMAS,
+	requiredWitnesses: AA01_REQUIRED_WITNESSES,
+	forbidTokens: ["assume", "axiom", "{:verify false}", "{:axiom}", "decreases *"],
+	requiredExternalGateIds: ["formal-verify", "proof-mutation", "correspondence", "production-mutation"],
+	externalGates: AA01_EXTERNAL_GATES,
+	proofMutantIds: AA01_PROOF_MUTANT_IDS,
+	productionMutantIds: AA01_PRODUCTION_MUTANT_IDS,
+	requiredRowIds: AA01_REQUIRED_ROW_IDS,
+	rosterRowIds: AA01_ROSTER_ROW_IDS,
+	bindingFiles: [
+		AA01_MODEL,
+		AA01_FORMAL_VERIFY_GATE,
+		AA01_PROOF_MUTANTS_GATE,
+		AA01_CORRESPONDENCE_GATE,
+		AA01_PRODUCTION_MUTANTS_GATE,
+		AA01_ROSTER_PATH,
+		AA01_PRODUCTION_ROSTER_PATH,
+		...AA01_ROSTER_SUITE_PATHS,
+		"apps/vscode/src/sdk/sdk-tool-policies.ts",
+		"apps/vscode/src/sdk/sdk-interaction-coordinator.ts",
+		"apps/vscode/src/sdk/approval-request-identity.ts",
+		"tools/formal-verification/gate/vtk-qualify.ts",
+		"tools/formal-verification/gate/kernels.ts",
+	],
+}
+

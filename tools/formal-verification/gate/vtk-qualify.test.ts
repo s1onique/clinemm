@@ -61,6 +61,9 @@ import {
 	vtk08RequiredCaseRoster,
 	vtk08ValidateSubjectIdentity,
 	vtk08WitnessRosterDigest,
+	aa01SyntheticReceipt,
+	runAa01AdversarialControls,
+	validateAa01GateReceipt,
 	type CampaignEntry,
 	type CompositionScopeSelection,
 	type ModelHandle,
@@ -91,6 +94,7 @@ import {
 	VTK09_PRODUCTION_MUTANT_SPECS,
 	TOCA_HANDOFF_TYPECHECK_PROJECT,
 	VTK_RID_TARGET,
+	VTK_AA_01_TARGET,
 	VTK_TOCA_BRIDGE_FILES,
 	VTK_TOCA_TARGET,
 	type OverlaySpec,
@@ -2145,5 +2149,52 @@ describe("ACT-CLINEMM-VTK-09-C2-C1 W2 — the bound identity carries the lifecyc
 	it("W2-MISSING: a binding entry whose file is absent is refused, not silently skipped", () => {
 		const broken = { ...target, bindingFiles: [...target.bindingFiles, "apps/vscode/src/sdk/__no-such-premise__.ts"] }
 		expect(boundaryOf(() => vtk08IdentitySnapshot(broken))).toBe("VTK08_IDENTITY_BINDING")
+	})
+})
+
+describe("ACT-CLINEMM-VTK-AA-01-C3-C4 W3 — canonical AA target registration and negative controls", () => {
+	const target = VTK_AA_01_TARGET
+	const subject = { head: "a".repeat(40), tree: "b".repeat(40) }
+
+	it("AA01-REG: registers the AA target with all mandatory layers and rosters", () => {
+		expect(target.targetId).toBe("vtk-aa-01-auto-approval-authority")
+		expect(target.requiredExternalGateIds).toEqual([
+			"formal-verify",
+			"proof-mutation",
+			"correspondence",
+			"production-mutation",
+		])
+		expect(target.proofMutantIds.length).toBe(22)
+		expect(target.productionMutantIds.length).toBeGreaterThan(0)
+		expect(target.requiredRowIds).toContain("P01")
+		expect(target.requiredRowIds).toContain("P16")
+		expect(target.rosterRowIds).toContain("P15")
+	})
+
+	it("AA01-POSITIVE: a well-formed synthetic receipt is accepted for every registered layer", () => {
+		for (const gate of target.externalGates) {
+			const dir = mkdtempSync(join(tmpdir(), `aa01-gate-${gate.gateId}-`))
+			const fixture = aa01SyntheticReceipt(gate, target, subject)
+			if (fixture.detail !== undefined) writeFileSync(join(dir, fixture.detail.name), fixture.detail.bytes)
+			expect(validateAa01GateReceipt(gate, target, fixture.text, subject, dir)).toMatch(/^[0-9a-f]{64}$/)
+		}
+	})
+
+	it("AA01-POSITIVE: a wrong subject identity is rejected at the subject boundary", () => {
+		const gate = target.externalGates.find((g) => g.gateId === "formal-verify")!
+		const dir = mkdtempSync(join(tmpdir(), "aa01-gate-wrong-subject-"))
+		const fixture = aa01SyntheticReceipt(gate, target, subject, { AA01_SUBJECT_HEAD: "c".repeat(40) })
+		expect(boundaryOf(() => validateAa01GateReceipt(gate, target, fixture.text, subject, dir))).toBe(
+			"AA01_SUBJECT_MISMATCH",
+		)
+	})
+
+	it("AA01-NEGATIVE-CONTROLS: every adversarial control rejects at its intended boundary", () => {
+		const work = mkdtempSync(join(tmpdir(), "aa01-controls-"))
+		const results = runAa01AdversarialControls(target, work, subject)
+		expect(results.length).toBeGreaterThan(20)
+		expect(results.some((r) => r.startsWith("AA01_CONTROL_WRONG_SUBJECT_HEAD=REJECTED"))).toBe(true)
+		expect(results.some((r) => r.startsWith("AA01_CONTROL_IDENTITY_DRIFT=REJECTED"))).toBe(true)
+		expect(results).toContain("AA01_CONTROL_UNRELATED_TARGET_CONSERVED=ACCEPTED")
 	})
 })

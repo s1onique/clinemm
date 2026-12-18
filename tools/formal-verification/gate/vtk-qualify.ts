@@ -69,7 +69,13 @@ import {
 	type RidTargetSpec,
 	type Vtk08ExternalGateSpec,
 	type Vtk08TargetSpec,
+	VTK_AA_01_TARGET,
+	AA01_PROOF_MUTANT_IDS,
+	type VtkAaExternalGateSpec,
+	type VtkAaTargetSpec,
 } from "./kernels"
+import { AA01_CORRESPONDENCE_ROWS, AA01_ROSTER_SUITE_PATHS } from "../verification/aa01c3c4.roster"
+import { AA01C3C4_PRODUCTION_VARIANTS } from "../verification/aa01c3c4.production-mutants.roster"
 import {
 	classifyAudit,
 	classifyVerification,
@@ -5775,6 +5781,1056 @@ function vtk09Main(): number {
 		return 1
 	}
 }
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-VTK-AA-01-C3-C4 — SCOPED AUTO-APPROVAL AUTHORITY TARGET
+// QUALIFICATION (`--target vtk-aa-01-auto-approval-authority`).
+// ---------------------------------------------------------------------------
+
+const AA01_RECEIPT_OUT = process.env.AA01_RECEIPT_OUT ?? ""
+function writeAa01Receipt(lines: string[]): void {
+	if (AA01_RECEIPT_OUT.length === 0) return
+	mkdirSync(dirname(AA01_RECEIPT_OUT), { recursive: true })
+	writeFileSync(AA01_RECEIPT_OUT, `${lines.join("\n")}\n`, "utf8")
+}
+
+export function aa01IdentityPaths(target: VtkAaTargetSpec): string[] {
+	return [...new Set([target.model, ...target.bindingFiles])].sort()
+}
+
+export function aa01IdentitySnapshot(target: VtkAaTargetSpec): Record<string, string> {
+	const snap: Record<string, string> = {}
+	for (const path of aa01IdentityPaths(target)) {
+		const p = join(ROOT, path)
+		if (!existsSync(p)) throw new GateFailure("AA01_IDENTITY_BINDING", `bound input is missing: ${path}`)
+		snap[path] = sha256(read(p))
+	}
+	return snap
+}
+
+export function assertAa01IdentityUnchanged(before: Record<string, string>, after: Record<string, string>, label: string): void {
+	const changed = Object.keys(before).filter((k) => before[k] !== after[k])
+	if (changed.length > 0) {
+		throw new GateFailure("AA01_IDENTITY_DRIFT", `${label}: bound identity changed during execution: ${changed.join(", ")}`)
+	}
+}
+
+const AA01_SUBJECT_KEYS: Record<string, { head: string; tree: string }> = {
+	"formal-verify": { head: "AA01_SUBJECT_HEAD", tree: "AA01_SUBJECT_TREE" },
+	"proof-mutation": { head: "AA01_PROOF_SUBJECT_HEAD", tree: "AA01_PROOF_SUBJECT_TREE" },
+	correspondence: { head: "AA01C3C4_SUBJECT_HEAD", tree: "AA01C3C4_SUBJECT_TREE" },
+	"production-mutation": { head: "AA01C3C4_PM_SUBJECT_HEAD", tree: "AA01C3C4_PM_SUBJECT_TREE" },
+}
+
+function aa01RequireExact(map: Map<string, string>, gateId: string, key: string, want: string): void {
+	const got = map.get(key)
+	if (got === undefined) {
+		throw new GateFailure("AA01_EXTERNAL_GATE_RECEIPT", `receipt for '${gateId}' lacks required key '${key}'`)
+	}
+	if (got !== want) {
+		throw new GateFailure("AA01_EXTERNAL_GATE_RECEIPT", `receipt for '${gateId}': ${key}=${got} != required ${want}`)
+	}
+}
+
+export function aa01RowKey(id: string): string {
+	return `AA01C3C4_ROW_${id.replace(/[^A-Za-z0-9]/g, "_").toUpperCase()}`
+}
+
+export function aa01ProofMutantKey(id: string): string {
+	return `AA01_PROOF_MUTANT_${id.toUpperCase()}`
+}
+
+const AA01_RECEIPT_KEYS: Record<string, ReadonlySet<string>> = {
+	"formal-verify": new Set([
+		"AA01_FORMAL_VERIFY", "AA01_GATE", "AA01_GATE_SHA256", "AA01_MODEL_SHA256", "AA01_DAFNY_VERSION",
+		"AA01_VERIFY_EXIT", "AA01_VERIFIED", "AA01_ERRORS", "AA01_TIMEOUTS", "AA01_AUDIT_EXIT", "AA01_AUDIT_FINDINGS",
+		"AA01_NO_BYPASS_STATIC_SCAN", "AA01_REQUIRED_LEMMAS", "AA01_MISSING_LEMMAS", "AA01_REQUIRED_WITNESSES",
+		"AA01_MISSING_WITNESSES", "AA01_LEMMA_COUNT", "AA01_WITNESS_METHOD_COUNT", "AA01_SUBJECT_HEAD", "AA01_SUBJECT_TREE",
+	]),
+	"proof-mutation": new Set([
+		"AA01_PROOF_MUTATION_LAYER", "AA01_PROOF_GATE", "AA01_PROOF_GATE_SHA256", "AA01_PROOF_MODEL_SHA256",
+		"AA01_PROOF_DAFNY_VERSION", "AA01_PROOF_MUTANT_IDS", "AA01_PROOF_MUTANTS_KILLED", "AA01_PROOF_BASELINE_VERIFIED",
+		"AA01_PROOF_BASELINE_ERRORS", "AA01_PROOF_RESTORATION", "AA01_PROOF_RESTORED_SHA256", "AA01_PROOF_SUBJECT_HEAD",
+		"AA01_PROOF_SUBJECT_TREE",
+	]),
+	correspondence: new Set([
+		"AA01C3C4_MODEL_SHA256", "AA01C3C4_GATE_SHA256", "AA01C3C4_ROSTER_SHA256", "AA01C3C4_GATE",
+		"AA01C3C4_ROSTER_SUITE_DIGEST", "AA01C3C4_VITEST_DEFAULT_EXIT", "AA01C3C4_VITEST_QUEUE_EXIT",
+		"AA01C3C4_TESTS_FAILED", "AA01C3C4_TESTS_SKIPPED", "AA01C3C4_PAIRED_PROJECTION_EXIT", "AA01C3C4_PAIRED_PROJECTION",
+		"AA01C3C4_SUBJECT_HEAD", "AA01C3C4_SUBJECT_TREE", "AA01C3C4_REQUIRED_ROW_IDS", "AA01C3C4_REQUIRED_PASSED",
+		"AA01C3C4_ROW_TOTAL", "AA01C3C4_CORRESPONDENCE", "AA01C3C4_DETAIL", "AA01C3C4_DETAIL_SHA256",
+	]),
+	"production-mutation": new Set([
+		"AA01C3C4_PM_GATE", "AA01C3C4_PM_GATE_SHA256", "AA01C3C4_PM_MODEL_SHA256", "AA01C3C4_PM_ROSTER_SHA256",
+		"AA01C3C4_PM_SUBJECT_HEAD", "AA01C3C4_PM_SUBJECT_TREE", "AA01C3C4_PRODUCTION_MUTANT_IDS",
+		"AA01C3C4_PRODUCTION_MUTANTS_KILLED", "AA01C3C4_PRODUCTION_MUTANT_FAMILIES", "AA01C3C4_PRODUCTION_MUTATION_LAYER",
+		"AA01C3C4_PRODUCTION_DETAIL", "AA01C3C4_PRODUCTION_DETAIL_SHA256",
+	]),
+}
+
+export function validateAa01GateReceipt(
+	gate: VtkAaExternalGateSpec,
+	target: VtkAaTargetSpec,
+	text: string,
+	expectedSubject?: Vtk08SubjectIdentity,
+	outDir?: string,
+): string {
+	let map: Map<string, string>
+	try {
+		map = parseRidReceiptStrict(text)
+	} catch (error) {
+		throw new GateFailure("AA01_EXTERNAL_GATE_RECEIPT", error instanceof Error ? error.message : String(error))
+	}
+	const allowed = AA01_RECEIPT_KEYS[gate.gateId]
+	if (allowed === undefined) throw new GateFailure("AA01_EXTERNAL_GATE_RECEIPT", `gate '${gate.gateId}' is not registered`)
+	const rosterKeys = new Set(target.rosterRowIds.map(aa01RowKey))
+	const proofKeys = new Set(target.proofMutantIds.map(aa01ProofMutantKey))
+	for (const key of map.keys()) {
+		if (allowed.has(key)) continue
+		if (gate.gateId === "correspondence" && rosterKeys.has(key)) continue
+		if (gate.gateId === "proof-mutation" && proofKeys.has(key)) continue
+		throw new GateFailure("AA01_EXTERNAL_GATE_RECEIPT", `receipt for '${gate.gateId}' carries an unexpected key '${key}'`)
+	}
+	for (const marker of gate.markers) {
+		const eq = marker.indexOf("=")
+		if (eq <= 0) throw new GateFailure("AA01_EXTERNAL_GATE_RECEIPT", `registry marker is malformed: ${marker}`)
+		aa01RequireExact(map, gate.gateId, marker.slice(0, eq), marker.slice(eq + 1))
+	}
+	for (const key of gate.forbiddenKeys ?? []) {
+		if (map.has(key)) throw new GateFailure("AA01_EXTERNAL_GATE_RECEIPT", `receipt for '${gate.gateId}' carries forbidden key '${key}'`)
+	}
+	for (const [key, value] of map) {
+		if (value === "FAIL" || value.startsWith("FAIL:")) {
+			throw new GateFailure("AA01_EXTERNAL_GATE_RECEIPT", `receipt for '${gate.gateId}' records a failure value: ${key}=${value}`)
+		}
+	}
+	const modelKey =
+		gate.gateId === "formal-verify" ? "AA01_MODEL_SHA256" :
+		gate.gateId === "proof-mutation" ? "AA01_PROOF_MODEL_SHA256" :
+		gate.gateId === "correspondence" ? "AA01C3C4_MODEL_SHA256" : "AA01C3C4_PM_MODEL_SHA256"
+	aa01RequireExact(map, gate.gateId, modelKey, target.modelSha256)
+	const gateShaKey =
+		gate.gateId === "formal-verify" ? "AA01_GATE_SHA256" :
+		gate.gateId === "proof-mutation" ? "AA01_PROOF_GATE_SHA256" :
+		gate.gateId === "correspondence" ? "AA01C3C4_GATE_SHA256" : "AA01C3C4_PM_GATE_SHA256"
+	aa01RequireExact(map, gate.gateId, gateShaKey, sha256(read(join(ROOT, gate.gate))))
+	const sk = AA01_SUBJECT_KEYS[gate.gateId]!
+	if (!map.has(sk.head) || !map.has(sk.tree)) {
+		throw new GateFailure("AA01_SUBJECT_IDENTITY", `receipt for '${gate.gateId}' lacks subject identity keys (${sk.head}, ${sk.tree})`)
+	}
+	const observedHead = vtk08ValidateSubjectIdentity(map.get(sk.head)!, `${gate.gateId} ${sk.head}`)
+	const observedTree = vtk08ValidateSubjectIdentity(map.get(sk.tree)!, `${gate.gateId} ${sk.tree}`)
+	if (expectedSubject !== undefined) {
+		if (observedHead !== expectedSubject.head) {
+			throw new GateFailure("AA01_SUBJECT_MISMATCH", `receipt for '${gate.gateId}' HEAD ${observedHead} != qualification subject ${expectedSubject.head}`)
+		}
+		if (observedTree !== expectedSubject.tree) {
+			throw new GateFailure("AA01_SUBJECT_MISMATCH", `receipt for '${gate.gateId}' TREE ${observedTree} != qualification subject ${expectedSubject.tree}`)
+		}
+	}
+	validateAa01GateSemantics(gate, target, map, outDir)
+	return sha256(text)
+}
+
+function aa01SuiteDigest(): string {
+	const lines = AA01_ROSTER_SUITE_PATHS.map((p) => `${p}=${sha256(read(join(ROOT, p)))}`)
+	return sha256(lines.join("\n"))
+}
+
+function aa01VerifyDetailIntegrity(outDir: string, filename: string, expectedSha: string): string {
+	const detailPath = join(outDir, filename)
+	if (!existsSync(detailPath)) {
+		throw new GateFailure("AA01_DETAIL_INTEGRITY", `detail artefact is absent at ${detailPath}`)
+	}
+	const bytes = readFileSync(detailPath)
+	if (bytes.length === 0) throw new GateFailure("AA01_DETAIL_INTEGRITY", `detail artefact ${filename} is empty`)
+	const actual = createHash("sha256").update(bytes).digest("hex")
+	if (actual !== expectedSha) {
+		throw new GateFailure(
+			"AA01_DETAIL_INTEGRITY",
+			`receipt detail digest ${expectedSha} != SHA-256 of the actual ${filename} bytes ${actual}`,
+		)
+	}
+	return actual
+}
+
+function aa01VerifyCorrespondenceDetail(outDir: string, target: VtkAaTargetSpec): void {
+	const detailPath = join(outDir, "correspondence-detail.txt")
+	const text = readFileSync(detailPath, "utf8")
+	const rowLines = text.split("\n").filter((l) => l.startsWith("ROW "))
+	const seen = new Map<string, string>()
+	for (const line of rowLines) {
+		const m = /^ROW ([A-Za-z0-9_-]+) /.exec(line)
+		if (m === null) throw new GateFailure("AA01_DETAIL_INTEGRITY", `malformed correspondence row line: ${line.slice(0, 80)}`)
+		const id = m[1]!
+		if (seen.has(id)) throw new GateFailure("AA01_DETAIL_INTEGRITY", `duplicate correspondence ROW ${id}`)
+		if (!/\bVERDICT=PASS\b/.test(line)) {
+			throw new GateFailure("AA01_DETAIL_INTEGRITY", `correspondence row ${id} is not a PASS: ${line.slice(0, 120)}`)
+		}
+		seen.set(id, line)
+	}
+	for (const id of target.rosterRowIds) {
+		if (!seen.has(id)) throw new GateFailure("AA01_DETAIL_INTEGRITY", `correspondence detail lacks ROW ${id}`)
+	}
+	for (const id of seen.keys()) {
+		if (!target.rosterRowIds.includes(id)) {
+			throw new GateFailure("AA01_DETAIL_INTEGRITY", `correspondence detail carries an unexpected ROW ${id}`)
+		}
+	}
+	const registered = new Map(AA01_CORRESPONDENCE_ROWS.map((r) => [r.id, r]))
+	for (const id of target.rosterRowIds) {
+		const line = seen.get(id)!
+		const spec = registered.get(id)!
+		if (!line.includes(`KIND=${spec.kind}`)) {
+			throw new GateFailure("AA01_DETAIL_INTEGRITY", `ROW ${id} KIND does not equal registered ${spec.kind}`)
+		}
+		if (!line.includes(`DISPOSITION=${spec.disposition}`)) {
+			throw new GateFailure("AA01_DETAIL_INTEGRITY", `ROW ${id} DISPOSITION does not equal registered ${spec.disposition}`)
+		}
+	}
+}
+
+function aa01VerifyProductionDetail(outDir: string, target: VtkAaTargetSpec): void {
+	const detailPath = join(outDir, "production-mutants-detail.txt")
+	const lines = readFileSync(detailPath, "utf8").split("\n").filter((l) => l.length > 0)
+	const byVariant = new Map<string, Map<string, string>>()
+	const baselineSuites = new Map<string, string>()
+	const restoredSuites = new Map<string, string>()
+	const conservedFiles = new Map<string, string>()
+	let subjectHeads = 0
+	let subjectTrees = 0
+	for (const line of lines) {
+		const variant = /^VARIANT ([A-Za-z0-9_-]+) ([A-Z0-9_]+)=(.*)$/.exec(line)
+		if (variant !== null) {
+			const id = variant[1]!
+			const field = variant[2]!
+			const value = variant[3]!
+			let row = byVariant.get(id)
+			if (row === undefined) {
+				row = new Map<string, string>()
+				byVariant.set(id, row)
+			}
+			if (row.has(field)) throw new GateFailure("AA01_DETAIL_INTEGRITY", `duplicate field ${field} for VARIANT ${id}`)
+			row.set(field, value)
+			continue
+		}
+		const baseline = /^BASELINE suite=(\S+) exit=0 failed=0 PASS$/.exec(line)
+		if (baseline !== null) { baselineSuites.set(baseline[1]!, line); continue }
+		if (line.startsWith("BASELINE ")) throw new GateFailure("AA01_DETAIL_INTEGRITY", `baseline row is not a clean positive: ${line.slice(0, 100)}`)
+		const restored = /^RESTORED suite=(\S+) exit=0 failed=0 PASS$/.exec(line)
+		if (restored !== null) { restoredSuites.set(restored[1]!, line); continue }
+		if (line.startsWith("RESTORED ")) throw new GateFailure("AA01_DETAIL_INTEGRITY", `restored row is not a clean positive: ${line.slice(0, 100)}`)
+		const conserved = /^SOURCE_CONSERVED file=(\S+) sha256=([0-9a-f]{64})$/.exec(line)
+		if (conserved !== null) { conservedFiles.set(conserved[1]!, conserved[2]!); continue }
+		if (line.startsWith("SOURCE_CONSERVED ")) throw new GateFailure("AA01_DETAIL_INTEGRITY", `malformed SOURCE_CONSERVED row: ${line.slice(0, 100)}`)
+		if (line.startsWith("SUBJECT_HEAD=")) { subjectHeads += 1; continue }
+		if (line.startsWith("SUBJECT_TREE=")) { subjectTrees += 1; continue }
+		if (line.startsWith("GATE=")) continue
+		throw new GateFailure("AA01_DETAIL_INTEGRITY", `unrecognised production detail line: ${line.slice(0, 100)}`)
+	}
+	if (subjectHeads !== 1 || subjectTrees !== 1) {
+		throw new GateFailure("AA01_DETAIL_INTEGRITY", "production detail lacks its single subject identity rows")
+	}
+	const specs = new Map(AA01C3C4_PRODUCTION_VARIANTS.map((v) => [v.id, v]))
+	const registeredIds = new Set(target.productionMutantIds)
+	for (const id of byVariant.keys()) {
+		if (!registeredIds.has(id)) throw new GateFailure("AA01_DETAIL_INTEGRITY", `detail carries an unregistered VARIANT ${id}`)
+	}
+	const requiredSuites = new Set(target.productionMutantIds.map((id) => specs.get(id)!.suite))
+	for (const suite of requiredSuites) {
+		const base = suite.split("/").pop()!
+		if (!baselineSuites.has(base)) throw new GateFailure("AA01_DETAIL_INTEGRITY", `detail lacks a clean baseline for suite ${base}`)
+		if (!restoredSuites.has(base)) throw new GateFailure("AA01_DETAIL_INTEGRITY", `detail lacks a clean restored positive for suite ${base}`)
+	}
+	for (const id of target.productionMutantIds) {
+		const spec = specs.get(id)!
+		const row = byVariant.get(id)
+		if (row === undefined) throw new GateFailure("AA01_DETAIL_INTEGRITY", `detail lacks VARIANT ${id}`)
+		for (const field of ["FAMILIES", "FILE", "DEFECT", "MUTANT_SHA256", "SUITE", "DESIGNATED", "EXIT", "VERDICT", "REASON"]) {
+			if (!row.has(field) || row.get(field)!.length === 0) {
+				throw new GateFailure("AA01_DETAIL_INTEGRITY", `VARIANT ${id} lacks ${field}`)
+			}
+		}
+		if (row.get("VERDICT") !== "KILLED") throw new GateFailure("AA01_DETAIL_INTEGRITY", `VARIANT ${id} verdict ${row.get("VERDICT")} != KILLED`)
+		if (row.get("EXIT") !== "1") throw new GateFailure("AA01_DETAIL_INTEGRITY", `VARIANT ${id} EXIT ${row.get("EXIT")} != 1 (semantic test failure)`)
+		if (row.get("DESIGNATED") !== spec.designatedCase) throw new GateFailure("AA01_DETAIL_INTEGRITY", `VARIANT ${id} DESIGNATED ${row.get("DESIGNATED")} != registered ${spec.designatedCase}`)
+		if (row.get("FILE") !== spec.file) throw new GateFailure("AA01_DETAIL_INTEGRITY", `VARIANT ${id} FILE ${row.get("FILE")} != registered ${spec.file}`)
+		if (row.get("SUITE") !== spec.suite) throw new GateFailure("AA01_DETAIL_INTEGRITY", `VARIANT ${id} SUITE != registered suite`)
+		if (row.get("FAMILIES") !== spec.families.join(",")) throw new GateFailure("AA01_DETAIL_INTEGRITY", `VARIANT ${id} FAMILIES != registered families`)
+		if (!/^[0-9a-f]{64}$/.test(row.get("MUTANT_SHA256") ?? "")) throw new GateFailure("AA01_DETAIL_INTEGRITY", `VARIANT ${id} carries an invalid MUTANT_SHA256`)
+	}
+	const registeredFiles = new Set(
+		AA01C3C4_PRODUCTION_VARIANTS.filter((v) => registeredIds.has(v.id)).map((v) => v.file),
+	)
+	for (const file of registeredFiles) {
+		const now = sha256(read(join(ROOT, file)))
+		if (!conservedFiles.has(file)) throw new GateFailure("AA01_DETAIL_INTEGRITY", `detail lacks SOURCE_CONSERVED for ${file}`)
+		if (conservedFiles.get(file) !== now) throw new GateFailure("AA01_DETAIL_INTEGRITY", `SOURCE_CONSERVED for ${file} does not match current bytes`)
+	}
+}
+
+export function validateAa01GateSemantics(
+	gate: VtkAaExternalGateSpec,
+	target: VtkAaTargetSpec,
+	map: Map<string, string>,
+	outDir?: string,
+): void {
+	if (gate.gateId === "formal-verify") {
+		aa01RequireExact(map, gate.gateId, "AA01_FORMAL_VERIFY", "PASS")
+		aa01RequireExact(map, gate.gateId, "AA01_VERIFIED", String(target.expectedVerified))
+		aa01RequireExact(map, gate.gateId, "AA01_ERRORS", "0")
+		aa01RequireExact(map, gate.gateId, "AA01_TIMEOUTS", "0")
+		aa01RequireExact(map, gate.gateId, "AA01_AUDIT_FINDINGS", "0")
+		aa01RequireExact(map, gate.gateId, "AA01_NO_BYPASS_STATIC_SCAN", "CLEAN")
+		aa01RequireExact(map, gate.gateId, "AA01_REQUIRED_LEMMAS", String(target.requiredLemmas))
+		aa01RequireExact(map, gate.gateId, "AA01_MISSING_LEMMAS", "0")
+		aa01RequireExact(map, gate.gateId, "AA01_REQUIRED_WITNESSES", String(target.requiredWitnesses))
+		aa01RequireExact(map, gate.gateId, "AA01_MISSING_WITNESSES", "0")
+		const lemmaCount = Number(map.get("AA01_LEMMA_COUNT") ?? "NaN")
+		const witnessCount = Number(map.get("AA01_WITNESS_METHOD_COUNT") ?? "NaN")
+		if (!Number.isInteger(lemmaCount) || lemmaCount < target.requiredLemmas) {
+			throw new GateFailure("AA01_FORMAL_ROSTER", `lemma count ${String(map.get("AA01_LEMMA_COUNT"))} does not cover required ${target.requiredLemmas}`)
+		}
+		if (!Number.isInteger(witnessCount) || witnessCount < target.requiredWitnesses) {
+			throw new GateFailure("AA01_FORMAL_ROSTER", `witness count ${String(map.get("AA01_WITNESS_METHOD_COUNT"))} does not cover required ${target.requiredWitnesses}`)
+		}
+	}
+	if (gate.gateId === "proof-mutation") {
+		aa01RequireExact(map, gate.gateId, "AA01_PROOF_MUTATION_LAYER", "PASS")
+		const ids = (map.get("AA01_PROOF_MUTANT_IDS") ?? "").split(",")
+		if (ids.length !== target.proofMutantIds.length || ids.some((id, i) => id !== target.proofMutantIds[i])) {
+			throw new GateFailure("AA01_PROOF_MUTATION_ROSTER", "proof mutant id roster != registered roster")
+		}
+		aa01RequireExact(map, gate.gateId, "AA01_PROOF_MUTANTS_KILLED", `${target.proofMutantIds.length}/${target.proofMutantIds.length}`)
+		for (const id of target.proofMutantIds) {
+			aa01RequireExact(map, gate.gateId, aa01ProofMutantKey(id), "KILLED")
+		}
+		aa01RequireExact(map, gate.gateId, "AA01_PROOF_RESTORATION", "PASS")
+		aa01RequireExact(map, gate.gateId, "AA01_PROOF_RESTORED_SHA256", target.modelSha256)
+		aa01RequireExact(map, gate.gateId, "AA01_PROOF_DAFNY_VERSION", target.dafnyVersion)
+	}
+	if (gate.gateId === "correspondence") {
+		aa01RequireExact(map, gate.gateId, "AA01C3C4_CORRESPONDENCE", "PASS")
+		aa01RequireExact(
+			map,
+			gate.gateId,
+			"AA01C3C4_ROSTER_SHA256",
+			sha256(read(join(ROOT, "tools/formal-verification/verification/aa01c3c4.roster.ts"))),
+		)
+		aa01RequireExact(
+			map,
+			gate.gateId,
+			"AA01C3C4_ROSTER_SUITE_DIGEST",
+			aa01SuiteDigest(),
+		)
+		const requiredSorted = [...target.requiredRowIds].sort().join(",")
+		aa01RequireExact(map, gate.gateId, "AA01C3C4_REQUIRED_ROW_IDS", requiredSorted)
+		aa01RequireExact(map, gate.gateId, "AA01C3C4_REQUIRED_PASSED", `${target.requiredRowIds.length}/${target.requiredRowIds.length}`)
+		aa01RequireExact(map, gate.gateId, "AA01C3C4_ROW_TOTAL", String(target.rosterRowIds.length))
+		for (const id of target.rosterRowIds) {
+			aa01RequireExact(map, gate.gateId, aa01RowKey(id), "PASS")
+		}
+		aa01RequireExact(map, gate.gateId, "AA01C3C4_DETAIL", "correspondence-detail.txt")
+		const detailSha = map.get("AA01C3C4_DETAIL_SHA256") ?? ""
+		if (!/^[0-9a-f]{64}$/.test(detailSha)) {
+			throw new GateFailure("AA01_EXTERNAL_GATE_RECEIPT", "correspondence receipt carries no valid detail digest")
+		}
+		if (outDir !== undefined) {
+			aa01VerifyDetailIntegrity(outDir, "correspondence-detail.txt", detailSha)
+			aa01VerifyCorrespondenceDetail(outDir, target)
+		}
+	}
+	if (gate.gateId === "production-mutation") {
+		aa01RequireExact(map, gate.gateId, "AA01C3C4_PRODUCTION_MUTATION_LAYER", "PASS")
+		aa01RequireExact(
+			map,
+			gate.gateId,
+			"AA01C3C4_PM_ROSTER_SHA256",
+			sha256(read(join(ROOT, "tools/formal-verification/verification/aa01c3c4.production-mutants.roster.ts"))),
+		)
+		const ids = (map.get("AA01C3C4_PRODUCTION_MUTANT_IDS") ?? "").split(",")
+		if (ids.length !== target.productionMutantIds.length || ids.some((id, i) => id !== target.productionMutantIds[i])) {
+			throw new GateFailure("AA01_PRODUCTION_MUTATION_ROSTER", "production mutant id roster != registered roster")
+		}
+		aa01RequireExact(map, gate.gateId, "AA01C3C4_PRODUCTION_MUTANTS_KILLED", `${target.productionMutantIds.length}/${target.productionMutantIds.length}`)
+		aa01RequireExact(map, gate.gateId, "AA01C3C4_PRODUCTION_DETAIL", "production-mutants-detail.txt")
+		const detailSha = map.get("AA01C3C4_PRODUCTION_DETAIL_SHA256") ?? ""
+		if (!/^[0-9a-f]{64}$/.test(detailSha)) {
+			throw new GateFailure("AA01_EXTERNAL_GATE_RECEIPT", "production-mutation receipt carries no valid detail digest")
+		}
+		if (outDir !== undefined) {
+			aa01VerifyDetailIntegrity(outDir, "production-mutants-detail.txt", detailSha)
+			aa01VerifyProductionDetail(outDir, target)
+		}
+	}
+}
+
+export function checkAa01RequiredLayers(target: VtkAaTargetSpec): void {
+	for (const requiredId of target.requiredExternalGateIds) {
+		const matches = target.externalGates.filter((g) => g.gateId === requiredId)
+		if (matches.length === 0) {
+			throw new GateFailure("AA01_REQUIRED_GATE_MISSING", `required AA layer '${requiredId}' is not registered on target ${target.targetId}`)
+		}
+		if (matches.length > 1) {
+			throw new GateFailure("AA01_REQUIRED_GATE_DUPLICATE", `required AA layer '${requiredId}' is registered ${matches.length} times`)
+		}
+	}
+	if (target.proofMutantIds.length !== AA01_PROOF_MUTANT_IDS.length) {
+		throw new GateFailure("AA01_PROOF_MUTATION_ROSTER", `proof mutant roster has ${target.proofMutantIds.length} ids, expected ${AA01_PROOF_MUTANT_IDS.length}`)
+	}
+	for (const id of AA01_PROOF_MUTANT_IDS) {
+		if (!target.proofMutantIds.includes(id)) throw new GateFailure("AA01_PROOF_MUTATION_ROSTER", `proof mutant roster is missing ${id}`)
+	}
+	if (target.productionMutantIds.length === 0) {
+		throw new GateFailure("AA01_PRODUCTION_MUTATION_ROSTER", "production mutant roster is empty")
+	}
+	for (const id of target.productionMutantIds) {
+		if (!AA01C3C4_PRODUCTION_VARIANTS.some((v) => v.id === id)) {
+			throw new GateFailure("AA01_PRODUCTION_MUTATION_ROSTER", `production mutant ${id} has no declarative spec`)
+		}
+	}
+}
+
+export type Aa01GateRunner = (gate: VtkAaExternalGateSpec, outDir: string) => ToolResponse
+
+export function executeAa01ExternalGate(
+	target: VtkAaTargetSpec,
+	gate: VtkAaExternalGateSpec,
+	outDir: string,
+	runner?: Aa01GateRunner,
+	expectedSubject?: Vtk08SubjectIdentity,
+): { gateId: string; status: number | null; receiptSha256: string; outDir: string } {
+	if (!existsSync(join(ROOT, gate.gate))) {
+		throw new GateFailure("AA01_REQUIRED_GATE_MISSING", `required AA layer '${gate.gateId}' has no producer at ${gate.gate}`)
+	}
+	const receiptPath = join(outDir, gate.receiptName)
+	if (existsSync(receiptPath)) {
+		throw new GateFailure("AA01_STALE_RESULT", `pre-existing receipt at ${receiptPath} is not qualification evidence; use a fresh run directory`)
+	}
+	const actual: Aa01GateRunner =
+		runner ??
+		((g, dir) =>
+			run(
+				[bunBin(), g.gate],
+				ROOT,
+				{
+					[g.evidenceEnv]: dir,
+					...(expectedSubject === undefined
+						? {}
+						: {
+								AA01_EXPECTED_SUBJECT_HEAD: expectedSubject.head,
+								AA01_EXPECTED_SUBJECT_TREE: expectedSubject.tree,
+							}),
+				},
+				1_800_000,
+			))
+	const outcome = actual(gate, outDir)
+	const stdoutPath = join(outDir, `${gate.gateId}.process.log`)
+	writeFileSync(stdoutPath, outcome.out ?? "", "utf8")
+	if (outcome.spawnFailed) {
+		throw new GateFailure("AA01_EXTERNAL_GATE_EXECUTION", `gate '${gate.gateId}' could not be spawned: ${(outcome.out ?? "").slice(-300)}`)
+	}
+	if (outcome.signal !== null) {
+		throw new GateFailure("AA01_EXTERNAL_GATE_EXECUTION", `gate '${gate.gateId}' was signalled (${outcome.signal}); a killed child is not a pass`)
+	}
+	if (outcome.status !== 0) {
+		throw new GateFailure(
+			"AA01_EXTERNAL_GATE_EXECUTION",
+			`gate '${gate.gateId}' exited ${String(outcome.status)}; a child PASS string cannot override a failed exit: ${(outcome.out ?? "").slice(-300)}`,
+		)
+	}
+	if (!existsSync(receiptPath)) {
+		throw new GateFailure("AA01_EXTERNAL_GATE_RECEIPT", `gate '${gate.gateId}' exited 0 but wrote no fresh receipt at ${receiptPath}`)
+	}
+	const receiptSha256 = validateAa01GateReceipt(gate, target, read(receiptPath), expectedSubject, outDir)
+	return { gateId: gate.gateId, status: outcome.status, receiptSha256, outDir }
+}
+
+function completeAa01SyntheticReceipt(
+	gate: VtkAaExternalGateSpec,
+	target: VtkAaTargetSpec,
+	subject: Vtk08SubjectIdentity,
+	override: Record<string, string> | undefined,
+	lines: string[],
+	detail: { name: string; bytes: Buffer } | undefined,
+): Aa01ReceiptFixture {
+	const sha = (p: string): string => sha256(read(join(ROOT, p)))
+	if (gate.gateId === "correspondence") {
+		const bytes = Buffer.from(
+			`${target.rosterRowIds
+				.map((id) => {
+					const spec = AA01_CORRESPONDENCE_ROWS.find((r) => r.id === id)!
+					return `ROW ${id} KIND=${spec.kind} DISPOSITION=${spec.disposition} VERDICT=PASS CASES=fixture PROPERTY=${spec.property}`
+				})
+				.join("\n")}\n`,
+			"utf8",
+		)
+		detail = { name: "correspondence-detail.txt", bytes }
+		lines = [
+			`AA01C3C4_MODEL_SHA256=${target.modelSha256}`,
+			`AA01C3C4_GATE_SHA256=${sha(gate.gate)}`,
+			`AA01C3C4_ROSTER_SHA256=${sha("tools/formal-verification/verification/aa01c3c4.roster.ts")}`,
+			`AA01C3C4_GATE=${gate.gate}`,
+			`AA01C3C4_ROSTER_SUITE_DIGEST=${aa01SuiteDigest()}`,
+			"AA01C3C4_VITEST_DEFAULT_EXIT=0",
+			"AA01C3C4_VITEST_QUEUE_EXIT=0",
+			"AA01C3C4_TESTS_FAILED=0",
+			"AA01C3C4_TESTS_SKIPPED=0",
+			"AA01C3C4_PAIRED_PROJECTION_EXIT=0",
+			"AA01C3C4_PAIRED_PROJECTION=QUALIFIED",
+			`AA01C3C4_SUBJECT_HEAD=${subject.head}`,
+			`AA01C3C4_SUBJECT_TREE=${subject.tree}`,
+			`AA01C3C4_REQUIRED_ROW_IDS=${[...target.requiredRowIds].sort().join(",")}`,
+			...target.rosterRowIds.map((id) => `${aa01RowKey(id)}=PASS`),
+			`AA01C3C4_REQUIRED_PASSED=${target.requiredRowIds.length}/${target.requiredRowIds.length}`,
+			`AA01C3C4_ROW_TOTAL=${target.rosterRowIds.length}`,
+			"AA01C3C4_CORRESPONDENCE=PASS",
+			"AA01C3C4_DETAIL=correspondence-detail.txt",
+			`AA01C3C4_DETAIL_SHA256=${createHash("sha256").update(bytes).digest("hex")}`,
+		]
+	} else if (gate.gateId === "production-mutation") {
+		const specs = new Map(AA01C3C4_PRODUCTION_VARIANTS.map((v) => [v.id, v]))
+		const suites = [...new Set(target.productionMutantIds.map((id) => specs.get(id)!.suite.split("/").pop()!))]
+		const files = [
+			...new Set(AA01C3C4_PRODUCTION_VARIANTS.filter((v) => target.productionMutantIds.includes(v.id)).map((v) => v.file)),
+		]
+		const detailLines = [
+			`SUBJECT_HEAD=${subject.head}`,
+			`SUBJECT_TREE=${subject.tree}`,
+			`GATE=${gate.gate}`,
+			...suites.map((s) => `BASELINE suite=${s} exit=0 failed=0 PASS`),
+			...target.productionMutantIds.flatMap((id) => {
+				const spec = specs.get(id)!
+				return [
+					`VARIANT ${id} FAMILIES=${spec.families.join(",")}`,
+					`VARIANT ${id} FILE=${spec.file}`,
+					`VARIANT ${id} DEFECT=${spec.defect}`,
+					`VARIANT ${id} MUTANT_SHA256=${"a".repeat(64)}`,
+					`VARIANT ${id} SUITE=${spec.suite}`,
+					`VARIANT ${id} DESIGNATED=${spec.designatedCase}`,
+					`VARIANT ${id} EXIT=1`,
+					`VARIANT ${id} VERDICT=KILLED`,
+					`VARIANT ${id} REASON=fixture_semantic_failure`,
+				]
+			}),
+			...suites.map((s) => `RESTORED suite=${s} exit=0 failed=0 PASS`),
+			...files.map((f) => `SOURCE_CONSERVED file=${f} sha256=${sha(f)}`),
+		]
+		const bytes = Buffer.from(`${detailLines.join("\n")}\n`, "utf8")
+		detail = { name: "production-mutants-detail.txt", bytes }
+		lines = [
+			`AA01C3C4_PM_GATE=${gate.gate}`,
+			`AA01C3C4_PM_GATE_SHA256=${sha(gate.gate)}`,
+			`AA01C3C4_PM_MODEL_SHA256=${target.modelSha256}`,
+			`AA01C3C4_PM_ROSTER_SHA256=${sha("tools/formal-verification/verification/aa01c3c4.production-mutants.roster.ts")}`,
+			`AA01C3C4_PM_SUBJECT_HEAD=${subject.head}`,
+			`AA01C3C4_PM_SUBJECT_TREE=${subject.tree}`,
+			`AA01C3C4_PRODUCTION_MUTANT_IDS=${target.productionMutantIds.join(",")}`,
+			`AA01C3C4_PRODUCTION_MUTANTS_KILLED=${target.productionMutantIds.length}/${target.productionMutantIds.length}`,
+			`AA01C3C4_PRODUCTION_MUTANT_FAMILIES=${[...new Set(AA01C3C4_PRODUCTION_VARIANTS.flatMap((v) => v.families))].join(",")}`,
+			"AA01C3C4_PRODUCTION_MUTATION_LAYER=PASS",
+			"AA01C3C4_PRODUCTION_DETAIL=production-mutants-detail.txt",
+			`AA01C3C4_PRODUCTION_DETAIL_SHA256=${createHash("sha256").update(bytes).digest("hex")}`,
+		]
+	}
+	let merged = lines.map((line) => {
+		const eq = line.indexOf("=")
+		const key = eq > 0 ? line.slice(0, eq) : ""
+		if (override !== undefined && Object.prototype.hasOwnProperty.call(override, key)) return `${key}=${override[key]}`
+		return line
+	})
+	for (const [key, value] of Object.entries(override ?? {})) {
+		if (key.startsWith("__")) continue
+		if (!merged.some((l) => l.startsWith(`${key}=`))) merged.push(`${key}=${value}`)
+	}
+	if (detail !== undefined) {
+		if (override !== undefined && Object.prototype.hasOwnProperty.call(override, "__DETAIL_BYTES")) {
+			detail = { name: detail.name, bytes: Buffer.from(override["__DETAIL_BYTES"]!, "utf8") }
+		}
+		const digest = createHash("sha256").update(detail.bytes).digest("hex")
+		merged = merged.map((line) => {
+			if (override !== undefined && Object.prototype.hasOwnProperty.call(override, "__KEEP_DETAIL_DIGEST")) return line
+			if (line.startsWith("AA01C3C4_DETAIL_SHA256=")) return `AA01C3C4_DETAIL_SHA256=${digest}`
+			if (line.startsWith("AA01C3C4_PRODUCTION_DETAIL_SHA256=")) return `AA01C3C4_PRODUCTION_DETAIL_SHA256=${digest}`
+			return line
+		})
+	}
+	return { text: `${merged.join("\n")}\n`, detail }
+}
+
+function aa01RunDirOrFail(): string {
+	const raw = (process.env.AA01_RUN_OUT ?? "").trim()
+	if (raw === "") return mkdtempSync(join(tmpdir(), "vtk-aa01-gate-run-"))
+	try {
+		return resolveFreshRidDir(ROOT, "AA01_RUN_OUT")
+	} catch (error) {
+		throw new GateFailure("AA01_EVIDENCE_DESTINATION", error instanceof Error ? error.message : String(error))
+	}
+}
+
+export interface Aa01ReceiptFixture {
+	readonly text: string
+	readonly detail?: { readonly name: string; readonly bytes: Buffer }
+}
+
+export function aa01SyntheticReceipt(
+	gate: VtkAaExternalGateSpec,
+	target: VtkAaTargetSpec,
+	subject: Vtk08SubjectIdentity,
+	override?: Record<string, string>,
+): Aa01ReceiptFixture {
+	const sha = (p: string): string => sha256(read(join(ROOT, p)))
+	const lines: string[] = []
+	let detail: { name: string; bytes: Buffer } | undefined
+	if (gate.gateId === "formal-verify") {
+		lines.push(
+			"AA01_FORMAL_VERIFY=PASS",
+			`AA01_GATE=${gate.gate}`,
+			`AA01_GATE_SHA256=${sha(gate.gate)}`,
+			`AA01_MODEL_SHA256=${target.modelSha256}`,
+			`AA01_DAFNY_VERSION=${target.dafnyVersion}`,
+			"AA01_VERIFY_EXIT=0",
+			`AA01_VERIFIED=${target.expectedVerified}`,
+			"AA01_ERRORS=0",
+			"AA01_TIMEOUTS=0",
+			"AA01_AUDIT_EXIT=0",
+			"AA01_AUDIT_FINDINGS=0",
+			"AA01_NO_BYPASS_STATIC_SCAN=CLEAN",
+			`AA01_REQUIRED_LEMMAS=${target.requiredLemmas}`,
+			"AA01_MISSING_LEMMAS=0",
+			`AA01_REQUIRED_WITNESSES=${target.requiredWitnesses}`,
+			"AA01_MISSING_WITNESSES=0",
+			`AA01_LEMMA_COUNT=${target.requiredLemmas}`,
+			`AA01_WITNESS_METHOD_COUNT=${target.requiredWitnesses}`,
+			`AA01_SUBJECT_HEAD=${subject.head}`,
+			`AA01_SUBJECT_TREE=${subject.tree}`,
+		)
+	} else if (gate.gateId === "proof-mutation") {
+		lines.push(
+			"AA01_PROOF_MUTATION_LAYER=PASS",
+			`AA01_PROOF_GATE=${gate.gate}`,
+			`AA01_PROOF_GATE_SHA256=${sha(gate.gate)}`,
+			`AA01_PROOF_MODEL_SHA256=${target.modelSha256}`,
+			`AA01_PROOF_DAFNY_VERSION=${target.dafnyVersion}`,
+			`AA01_PROOF_MUTANT_IDS=${target.proofMutantIds.join(",")}`,
+			`AA01_PROOF_MUTANTS_KILLED=${target.proofMutantIds.length}/${target.proofMutantIds.length}`,
+			`AA01_PROOF_BASELINE_VERIFIED=${target.expectedVerified}`,
+			"AA01_PROOF_BASELINE_ERRORS=0",
+			"AA01_PROOF_RESTORATION=PASS",
+			`AA01_PROOF_RESTORED_SHA256=${target.modelSha256}`,
+			`AA01_PROOF_SUBJECT_HEAD=${subject.head}`,
+			`AA01_PROOF_SUBJECT_TREE=${subject.tree}`,
+			...target.proofMutantIds.map((id) => `${aa01ProofMutantKey(id)}=KILLED`),
+		)
+	}
+	return completeAa01SyntheticReceipt(gate, target, subject, override, lines, detail)
+}
+
+export interface Aa01QualificationSummary {
+	readonly modelSha: string
+	readonly verified: number
+	readonly identityLines: string[]
+	readonly gateLines: string[]
+	readonly gateIds: string[]
+	readonly controlLines: string[]
+	readonly runDir: string
+	readonly subjectHead: string
+	readonly subjectTree: string
+}
+
+export function runAa01AdversarialControls(
+	target: VtkAaTargetSpec,
+	work: string,
+	subject: Vtk08SubjectIdentity,
+): string[] {
+	const results: string[] = []
+	const gates = new Map(target.externalGates.map((g) => [g.gateId, g] as const))
+	const formalGate = gates.get("formal-verify")!
+	const proofGate = gates.get("proof-mutation")!
+	const corrGate = gates.get("correspondence")!
+	const prodGate = gates.get("production-mutation")!
+	const dirFor = (label: string): string => {
+		const d = join(work, `aa01-${label}-${Math.random().toString(36).slice(2, 10)}`)
+		mkdirSync(d, { recursive: true })
+		return d
+	}
+	const writeFixture = (
+		dir: string,
+		gate: VtkAaExternalGateSpec,
+		override?: Record<string, string>,
+	): Aa01ReceiptFixture => {
+		const fixture = aa01SyntheticReceipt(gate, target, subject, override)
+		if (fixture.detail !== undefined) writeFileSync(join(dir, fixture.detail.name), fixture.detail.bytes)
+		return fixture
+	}
+	const mustReject = (label: string, expectedBoundary: string, body: () => void): void => {
+		let caught: unknown = null
+		try {
+			body()
+		} catch (error) {
+			caught = error
+		}
+		if (caught === null) {
+			throw new GateFailure("AA01_ADVERSARIAL", `control ${label} was ACCEPTED (validator is not fail-closed)`)
+		}
+		if (!(caught instanceof GateFailure)) throw caught
+		if (expectedBoundary.length > 0 && caught.boundary !== expectedBoundary) {
+			throw new GateFailure("AA01_ADVERSARIAL", `control ${label} rejected at ${caught.boundary}, expected ${expectedBoundary}`)
+		}
+		results.push(`AA01_CONTROL_${label}=REJECTED(${caught.boundary})`)
+	}
+	const mustAccept = (label: string, body: () => void): void => {
+		try {
+			body()
+		} catch (error) {
+			throw new GateFailure(
+				"AA01_ADVERSARIAL",
+				`positive control ${label} was rejected: ${error instanceof GateFailure ? error.detail : String(error)}`,
+			)
+		}
+		results.push(`AA01_CONTROL_${label}=ACCEPTED`)
+	}
+	for (const gate of target.externalGates) {
+		const tag = gate.gateId.replace(/-/g, "_").toUpperCase()
+		mustAccept(`POSITIVE_${tag}`, () => {
+			const dir = dirFor(`pos-${gate.gateId}`)
+			const f = writeFixture(dir, gate)
+			validateAa01GateReceipt(gate, target, f.text, subject, dir)
+		})
+	}
+	const otherHead = `${subject.head[0] === "a" ? "b" : "a"}${subject.head.slice(1)}`
+	const otherTree = `${subject.tree[0] === "a" ? "b" : "a"}${subject.tree.slice(1)}`
+	mustReject("WRONG_SUBJECT_HEAD", "AA01_SUBJECT_MISMATCH", () => {
+		const dir = dirFor("wrong-head")
+		const f = writeFixture(dir, formalGate, { AA01_SUBJECT_HEAD: otherHead })
+		validateAa01GateReceipt(formalGate, target, f.text, subject, dir)
+	})
+	mustReject("WRONG_SUBJECT_TREE", "AA01_SUBJECT_MISMATCH", () => {
+		const dir = dirFor("wrong-tree")
+		const f = writeFixture(dir, formalGate, { AA01_SUBJECT_TREE: otherTree })
+		validateAa01GateReceipt(formalGate, target, f.text, subject, dir)
+	})
+	mustReject("ZERO_SUBJECT_IDENTITY", "VTK08_SUBJECT_IDENTITY", () => {
+		const dir = dirFor("zero-head")
+		const f = writeFixture(dir, formalGate, { AA01_SUBJECT_HEAD: "0".repeat(40) })
+		validateAa01GateReceipt(formalGate, target, f.text, subject, dir)
+	})
+	mustReject("MISSING_SUBJECT_KEY", "AA01_SUBJECT_IDENTITY", () => {
+		const dir = dirFor("missing-subject")
+		const f = writeFixture(dir, formalGate)
+		const text = f.text.replace(/^AA01_SUBJECT_TREE=.*\n/m, "")
+		validateAa01GateReceipt(formalGate, target, text, subject, dir)
+	})
+	mustReject("WRONG_MODEL_SHA", "AA01_EXTERNAL_GATE_RECEIPT", () => {
+		const dir = dirFor("wrong-model")
+		const f = writeFixture(dir, formalGate, { AA01_MODEL_SHA256: "0".repeat(64) })
+		validateAa01GateReceipt(formalGate, target, f.text, subject, dir)
+	})
+	mustReject("WRONG_GATE_SHA", "AA01_EXTERNAL_GATE_RECEIPT", () => {
+		const dir = dirFor("wrong-gate")
+		const f = writeFixture(dir, formalGate, { AA01_GATE_SHA256: "0".repeat(64) })
+		validateAa01GateReceipt(formalGate, target, f.text, subject, dir)
+	})
+	mustReject("DUPLICATE_KEY", "AA01_EXTERNAL_GATE_RECEIPT", () => {
+		const dir = dirFor("duplicate-key")
+		const f = writeFixture(dir, formalGate)
+		validateAa01GateReceipt(formalGate, target, `${f.text}AA01_VERIFIED=${target.expectedVerified}\n`, subject, dir)
+	})
+	mustReject("MALFORMED_LINE", "AA01_EXTERNAL_GATE_RECEIPT", () => {
+		const dir = dirFor("malformed")
+		const f = writeFixture(dir, formalGate)
+		validateAa01GateReceipt(formalGate, target, `${f.text}NOT_A_RECEIPT_LINE\n`, subject, dir)
+	})
+	mustReject("UNEXPECTED_KEY", "AA01_EXTERNAL_GATE_RECEIPT", () => {
+		const dir = dirFor("unexpected")
+		const f = writeFixture(dir, formalGate)
+		validateAa01GateReceipt(formalGate, target, `${f.text}UNEXPECTED_KEY=x\n`, subject, dir)
+	})
+	mustReject("FORBIDDEN_FAILURE_KEY", "AA01_EXTERNAL_GATE_RECEIPT", () => {
+		const dir = dirFor("forbidden")
+		const f = writeFixture(dir, formalGate)
+		validateAa01GateReceipt(formalGate, target, `${f.text}FAILURE=injected\n`, subject, dir)
+	})
+	mustReject("FAIL_VALUE", "AA01_EXTERNAL_GATE_RECEIPT", () => {
+		const dir = dirFor("fail-value")
+		const f = writeFixture(dir, formalGate, { AA01_FORMAL_VERIFY: "FAIL" })
+		validateAa01GateReceipt(formalGate, target, f.text, subject, dir)
+	})
+	mustReject("ZERO_VERIFIED", "AA01_EXTERNAL_GATE_RECEIPT", () => {
+		const dir = dirFor("zero-verified")
+		const f = writeFixture(dir, formalGate, { AA01_VERIFIED: "0" })
+		validateAa01GateReceipt(formalGate, target, f.text, subject, dir)
+	})
+	mustReject("AUDIT_FINDING", "AA01_EXTERNAL_GATE_RECEIPT", () => {
+		const dir = dirFor("audit-finding")
+		const f = writeFixture(dir, formalGate, { AA01_AUDIT_FINDINGS: "1" })
+		validateAa01GateReceipt(formalGate, target, f.text, subject, dir)
+	})
+	mustReject("BYPASS_STATIC_SCAN_FINDINGS", "AA01_EXTERNAL_GATE_RECEIPT", () => {
+		const dir = dirFor("bypass-finding")
+		const f = writeFixture(dir, formalGate, { AA01_NO_BYPASS_STATIC_SCAN: "FINDINGS" })
+		validateAa01GateReceipt(formalGate, target, f.text, subject, dir)
+	})
+	mustReject("MISSING_NON_VACUITY_WITNESS", "AA01_EXTERNAL_GATE_RECEIPT", () => {
+		const dir = dirFor("missing-witness")
+		const f = writeFixture(dir, formalGate, { AA01_MISSING_WITNESSES: "1" })
+		validateAa01GateReceipt(formalGate, target, f.text, subject, dir)
+	})
+	mustReject("MISSING_REQUIRED_LEMMA", "AA01_EXTERNAL_GATE_RECEIPT", () => {
+		const dir = dirFor("missing-lemma")
+		const f = writeFixture(dir, formalGate, { AA01_MISSING_LEMMAS: "1" })
+		validateAa01GateReceipt(formalGate, target, f.text, subject, dir)
+	})
+	mustReject("PROOF_SURVIVOR", "AA01_EXTERNAL_GATE_RECEIPT", () => {
+		const dir = dirFor("proof-survivor")
+		const f = writeFixture(dir, proofGate, { [aa01ProofMutantKey("M05")]: "SURVIVED" })
+		validateAa01GateReceipt(proofGate, target, f.text, subject, dir)
+	})
+	mustReject("PROOF_MUTANT_IDENTITY_MISSING", "AA01_EXTERNAL_GATE_RECEIPT", () => {
+		const dir = dirFor("proof-missing-id")
+		const f = writeFixture(dir, proofGate)
+		const text = f.text.replace(/^AA01_PROOF_MUTANT_M21=.*\n/m, "")
+		validateAa01GateReceipt(proofGate, target, text, subject, dir)
+	})
+	mustReject("PROOF_MUTANT_IDENTITY_UNEXPECTED", "AA01_EXTERNAL_GATE_RECEIPT", () => {
+		const dir = dirFor("proof-unexpected-id")
+		const f = writeFixture(dir, proofGate)
+		validateAa01GateReceipt(proofGate, target, `${f.text}AA01_PROOF_MUTANT_M99=KILLED\n`, subject, dir)
+	})
+	mustReject("CORRESPONDENCE_MISSING_ROW", "AA01_EXTERNAL_GATE_RECEIPT", () => {
+		const dir = dirFor("corr-missing-row")
+		const f = writeFixture(dir, corrGate)
+		const text = f.text.replace(/^AA01C3C4_ROW_P01=.*\n/m, "")
+		validateAa01GateReceipt(corrGate, target, text, subject, dir)
+	})
+	mustReject("CORRESPONDENCE_UNEXPECTED_ROW", "AA01_EXTERNAL_GATE_RECEIPT", () => {
+		const dir = dirFor("corr-unexpected-row")
+		const f = writeFixture(dir, corrGate)
+		validateAa01GateReceipt(corrGate, target, `${f.text}AA01C3C4_ROW_P99=PASS\n`, subject, dir)
+	})
+	mustReject("CORRESPONDENCE_PARTIAL_ROW", "AA01_EXTERNAL_GATE_RECEIPT", () => {
+		const dir = dirFor("corr-partial")
+		const f = writeFixture(dir, corrGate, { AA01C3C4_REQUIRED_PASSED: "15/16" })
+		validateAa01GateReceipt(corrGate, target, f.text, subject, dir)
+	})
+	mustReject("CORRESPONDENCE_SKIPPED_CASE", "AA01_EXTERNAL_GATE_RECEIPT", () => {
+		const dir = dirFor("corr-skipped")
+		const f = writeFixture(dir, corrGate, { AA01C3C4_TESTS_SKIPPED: "1" })
+		validateAa01GateReceipt(corrGate, target, f.text, subject, dir)
+	})
+	mustReject("CORRESPONDENCE_DETAIL_ALTERED_BYTES", "AA01_DETAIL_INTEGRITY", () => {
+		const dir = dirFor("corr-altered-detail")
+		const base = aa01SyntheticReceipt(corrGate, target, subject)
+		const altered = base.text.replace(/^AA01C3C4_DETAIL_SHA256=.*/m, `AA01C3C4_DETAIL_SHA256=${"0".repeat(64)}`)
+		writeFileSync(join(dir, base.detail!.name), base.detail!.bytes)
+		validateAa01GateReceipt(corrGate, target, altered, subject, dir)
+	})
+	mustReject("CORRESPONDENCE_DETAIL_ROW_FAIL", "AA01_DETAIL_INTEGRITY", () => {
+		const dir = dirFor("corr-row-fail")
+		const base = aa01SyntheticReceipt(corrGate, target, subject)
+		const mutated = base.detail!.bytes
+			.toString("utf8")
+			.replace(
+				"ROW P01 KIND=required DISPOSITION=ESTABLISHED_REAL_PRODUCTION_SEAM VERDICT=PASS",
+				"ROW P01 KIND=required DISPOSITION=ESTABLISHED_REAL_PRODUCTION_SEAM VERDICT=FAIL",
+			)
+		const f = writeFixture(dir, corrGate, { __DETAIL_BYTES: mutated })
+		validateAa01GateReceipt(corrGate, target, f.text, subject, dir)
+	})
+	mustReject("PRODUCTION_DETAIL_ALTERED_BYTES", "AA01_DETAIL_INTEGRITY", () => {
+		const dir = dirFor("prod-altered-detail")
+		const base = aa01SyntheticReceipt(prodGate, target, subject)
+		const altered = base.text.replace(/^AA01C3C4_PRODUCTION_DETAIL_SHA256=.*/m, `AA01C3C4_PRODUCTION_DETAIL_SHA256=${"0".repeat(64)}`)
+		writeFileSync(join(dir, base.detail!.name), base.detail!.bytes)
+		validateAa01GateReceipt(prodGate, target, altered, subject, dir)
+	})
+	mustReject("PRODUCTION_SURVIVOR", "AA01_DETAIL_INTEGRITY", () => {
+		const dir = dirFor("prod-survivor")
+		const base = aa01SyntheticReceipt(prodGate, target, subject)
+		const mutated = base.detail!.bytes
+			.toString("utf8")
+			.replace("VARIANT PM-M01 VERDICT=KILLED", "VARIANT PM-M01 VERDICT=NOT_KILLED")
+		const f = writeFixture(dir, prodGate, { __DETAIL_BYTES: mutated })
+		validateAa01GateReceipt(prodGate, target, f.text, subject, dir)
+	})
+	mustReject("PRODUCTION_WRONG_DISCRIMINATOR", "AA01_DETAIL_INTEGRITY", () => {
+		const dir = dirFor("prod-wrong-disc")
+		const base = aa01SyntheticReceipt(prodGate, target, subject)
+		const mutated = base.detail!.bytes.toString("utf8").replace("VARIANT PM-M01 DESIGNATED=E01-A:", "VARIANT PM-M01 DESIGNATED=WRONG-CASE")
+		const f = writeFixture(dir, prodGate, { __DETAIL_BYTES: mutated })
+		validateAa01GateReceipt(prodGate, target, f.text, subject, dir)
+	})
+	mustReject("PRODUCTION_MODIFIED_TARGET_FILE", "AA01_DETAIL_INTEGRITY", () => {
+		const dir = dirFor("prod-wrong-file")
+		const base = aa01SyntheticReceipt(prodGate, target, subject)
+		const mutated = base.detail!.bytes.toString("utf8").replace(
+			"VARIANT PM-M01 FILE=apps/vscode/src/sdk/sdk-tool-policies.ts",
+			"VARIANT PM-M01 FILE=apps/vscode/src/sdk/other.ts",
+		)
+		const f = writeFixture(dir, prodGate, { __DETAIL_BYTES: mutated })
+		validateAa01GateReceipt(prodGate, target, f.text, subject, dir)
+	})
+	mustReject("PRODUCTION_SOURCE_HASH_MISMATCH", "AA01_DETAIL_INTEGRITY", () => {
+		const dir = dirFor("prod-source-hash")
+		const base = aa01SyntheticReceipt(prodGate, target, subject)
+		const mutated = base.detail!.bytes.toString("utf8").replace(
+			/SOURCE_CONSERVED file=apps\/vscode\/src\/sdk\/sdk-tool-policies\.ts sha256=[0-9a-f]{64}/,
+			`SOURCE_CONSERVED file=apps/vscode/src/sdk/sdk-tool-policies.ts sha256=${"0".repeat(64)}`,
+		)
+		const f = writeFixture(dir, prodGate, { __DETAIL_BYTES: mutated })
+		validateAa01GateReceipt(prodGate, target, f.text, subject, dir)
+	})
+	mustReject("PRODUCER_NONZERO_EXIT", "AA01_EXTERNAL_GATE_EXECUTION", () => {
+		const dir = dirFor("producer-nonzero")
+		const f = writeFixture(dir, formalGate)
+		executeAa01ExternalGate(target, formalGate, dir, () => {
+			writeFileSync(join(dir, formalGate.receiptName), f.text, "utf8")
+			return { status: 1, signal: null, spawnFailed: false, out: "PASS string on failed exit" }
+		})
+	})
+	mustReject("PRODUCER_SIGNALLED", "AA01_EXTERNAL_GATE_EXECUTION", () => {
+		const dir = dirFor("producer-signal")
+		const f = writeFixture(dir, formalGate)
+		executeAa01ExternalGate(target, formalGate, dir, () => {
+			writeFileSync(join(dir, formalGate.receiptName), f.text, "utf8")
+			return { status: null, signal: "SIGKILL", spawnFailed: false, out: "" }
+		})
+	})
+	mustReject("PRODUCER_MISSING_RECEIPT", "AA01_EXTERNAL_GATE_RECEIPT", () => {
+		const dir = dirFor("producer-no-receipt")
+		executeAa01ExternalGate(target, formalGate, dir, () => ({ status: 0, signal: null, spawnFailed: false, out: "claimed PASS without receipt" }))
+	})
+	mustReject("STALE_PREEXISTING_RESULT", "AA01_STALE_RESULT", () => {
+		const dir = dirFor("stale-result")
+		const f = writeFixture(dir, formalGate)
+		writeFileSync(join(dir, formalGate.receiptName), f.text, "utf8")
+		executeAa01ExternalGate(target, formalGate, dir, () => ({ status: 0, signal: null, spawnFailed: false, out: "" }))
+	})
+	mustReject("MANDATORY_LAYER_ABSENT", "AA01_REQUIRED_GATE_MISSING", () => {
+		checkAa01RequiredLayers({ ...target, externalGates: target.externalGates.filter((g) => g.gateId !== "correspondence") })
+	})
+	mustReject("MANDATORY_LAYER_DUPLICATE", "AA01_REQUIRED_GATE_DUPLICATE", () => {
+		checkAa01RequiredLayers({ ...target, externalGates: [...target.externalGates, target.externalGates[0]!] })
+	})
+	mustReject("IDENTITY_DRIFT", "AA01_IDENTITY_DRIFT", () => {
+		assertAa01IdentityUnchanged({ a: "1" }, { a: "2" }, "control")
+	})
+	const otherTargetIds = [
+		VTK_RID_TARGET.targetId,
+		VTK_TOCA_TARGET.targetId,
+		VTK_08_COMPLETION_ADMISSION_TARGET.targetId,
+		VTK_09_PUBLICATION_FENCING_TARGET.targetId,
+		TOCA_COMMITTED_HANDOFF_TARGET.targetId,
+	]
+	if (otherTargetIds.includes(target.targetId)) {
+		throw new GateFailure("AA01_ADVERSARIAL", `AA target id collides with an incumbent target: ${target.targetId}`)
+	}
+	results.push("AA01_CONTROL_UNRELATED_TARGET_CONSERVED=ACCEPTED")
+	return results
+}
+
+function qualifyAa01Target(runDir: string, work: string, adversarial: boolean): Aa01QualificationSummary {
+	const target = VTK_AA_01_TARGET
+	const subject = vtk08SubjectIdentity()
+	fmt(`  PASS  [AA01_SUBJECT_IDENTITY] head=${subject.head} tree=${subject.tree}`)
+	const beforeIdentity = aa01IdentitySnapshot(target)
+	const modelPath = join(ROOT, target.model)
+	const modelSha = checkRidModelIdentity(modelPath, target.modelSha256, "AA01_MODEL_IDENTITY")
+	fmt(`  PASS  [AA01_MODEL_IDENTITY] sha256=${modelSha}`)
+	checkRidNoBypass(read(modelPath), target.forbidTokens)
+	fmt("  PASS  [AA01_PROOF_AUDIT] static no-bypass scan clean")
+	checkRidAudit(modelPath)
+	fmt("  PASS  [AA01_PROOF_AUDIT] dafny audit clean")
+	const verified = vtk08CheckVerification(modelPath, target.expectedVerified)
+	fmt(`  PASS  [AA01_PROOF_VERIFICATION] verified=${verified}`)
+	checkAa01RequiredLayers(target)
+	fmt("  PASS  [AA01_REQUIRED_LAYERS] all four mandatory fresh layers registered once")
+	const identityLines = Object.entries(beforeIdentity).map(([p, s]) => `AA01_BIND ${p}=${s}`)
+	const gateLines: string[] = []
+	const gateIds: string[] = []
+	for (const gate of target.externalGates) {
+		const gateOut = join(runDir, gate.gateId)
+		mkdirSync(gateOut, { recursive: true })
+		const executed = executeAa01ExternalGate(target, gate, gateOut, undefined, subject)
+		const tag = gate.gateId.replace(/-/g, "_").toUpperCase()
+		gateIds.push(gate.gateId)
+		gateLines.push(
+			`AA01_EXTERNAL_GATE_${tag}=EXECUTED`,
+			`AA01_EXTERNAL_GATE_${tag}_EXIT=${executed.status}`,
+			`AA01_EXTERNAL_GATE_${tag}_RECEIPT_SHA256=${executed.receiptSha256}`,
+			`AA01_EXTERNAL_GATE_${tag}_OUT=${executed.outDir}`,
+		)
+		fmt(`  PASS  [AA01_EXTERNAL_GATE] ${gate.gateId} executed fresh exit=0 receipt=${executed.receiptSha256.slice(0, 16)}`)
+	}
+	assertAa01IdentityUnchanged(beforeIdentity, aa01IdentitySnapshot(target), "canonical AA layers")
+	assertVtk08SubjectUnchanged(subject, "canonical AA closure")
+	const controlLines = adversarial ? runAa01AdversarialControls(target, work, subject) : []
+	for (const c of controlLines) fmt(`  PASS  [AA01_ADVERSARIAL] ${c}`)
+	return {
+		modelSha,
+		verified,
+		identityLines,
+		gateLines,
+		gateIds,
+		controlLines,
+		runDir,
+		subjectHead: subject.head,
+		subjectTree: subject.tree,
+	}
+}
+
+function aa01Main(): number {
+	const targetId = ONLY_TARGET!
+	writeAa01Receipt([])
+	fmt(`VTK-AA auto-approval-authority target qualification  mode=${ADVERSARIAL ? "adversarial" : "qualify"}  target=${targetId}`)
+	const out: string[] = []
+	const work = mkdtempSync(join(tmpdir(), "vtk-aa01-gate-"))
+	try {
+		if (targetId !== VTK_AA_01_TARGET.targetId) {
+			throw new GateFailure("MANIFEST", `unknown target '${targetId}'`)
+		}
+		const target = VTK_AA_01_TARGET
+		const runDir = aa01RunDirOrFail()
+		fmt(`  run dir: ${runDir}`)
+		const q = qualifyAa01Target(runDir, work, ADVERSARIAL)
+		out.push(
+			"VTK_CANONICAL_QUALIFICATION=PASS",
+			"VTK_AA_TARGET=REGISTERED",
+			`VTK_AA_TARGET_ID=${target.targetId}`,
+			`AA01_MODE=${ADVERSARIAL ? "adversarial" : "qualify"}`,
+			`AA01_RUN_DIR=${q.runDir}`,
+			`AA01_SUBJECT_HEAD=${q.subjectHead}`,
+			`AA01_SUBJECT_TREE=${q.subjectTree}`,
+			`AA01_EXTERNAL_GATE_ROSTER=${q.gateIds.join(",")}`,
+			`AA01_MODEL_SHA256=${q.modelSha}`,
+			`AA01_VERIFIED=${q.verified}`,
+			`AA01_DAFNY_VERSION=${target.dafnyVersion}`,
+			`AA01_REQUIRED_LEMMAS=${target.requiredLemmas}`,
+			`AA01_REQUIRED_WITNESSES=${target.requiredWitnesses}`,
+			`AA01_PROOF_MUTANT_IDS=${target.proofMutantIds.join(",")}`,
+			`AA01_PRODUCTION_MUTANT_IDS=${target.productionMutantIds.join(",")}`,
+			`AA01_REQUIRED_ROW_IDS=${[...target.requiredRowIds].sort().join(",")}`,
+			`AA01_ROSTER_ROW_IDS=${target.rosterRowIds.join(",")}`,
+			...q.identityLines,
+			...q.gateLines,
+			...q.controlLines,
+			`AA01_ADVERSARIAL_CONTROLS=${ADVERSARIAL ? q.controlLines.length : 0}`,
+			"GATE=tools/formal-verification/gate/vtk-qualify.ts",
+		)
+		writeAa01Receipt(out)
+		fmt("\nAA01_QUALIFICATION_VERDICT=PASS")
+		return 0
+	} catch (error) {
+		const e = error as GateFailure
+		fmt(`\n  FAIL  ${e.boundary ?? "UNKNOWN"}: ${e.detail ?? String(error)}`)
+		out.push("VTK_AA_TARGET=REGISTERED", "VTK_CANONICAL_QUALIFICATION=FAIL", `FAILURE=${e.boundary ?? "UNKNOWN"}: ${e.detail ?? String(error)}`)
+		writeAa01Receipt(out)
+		fmt("\nAA01_QUALIFICATION_VERDICT=FAIL")
+		return 1
+	} finally {
+		rmSync(work, { recursive: true, force: true })
+	}
+}
+
 function main(): number {
 	try {
 		assertRidSelectorConsistency(process.argv)
@@ -5789,6 +6845,7 @@ function main(): number {
 		if (ONLY_TARGET === VTK_TOCA_TARGET.targetId) return tocaMain()
 		if (ONLY_TARGET === VTK_08_COMPLETION_ADMISSION_TARGET.targetId) return vtk08Main()
 		if (ONLY_TARGET === VTK_09_PUBLICATION_FENCING_TARGET.targetId) return vtk09Main()
+		if (ONLY_TARGET === VTK_AA_01_TARGET.targetId) return aa01Main()
 		return ridMain()
 	}
 	const work = mkdtempSync(join(tmpdir(), "vtk03-gate-"))
