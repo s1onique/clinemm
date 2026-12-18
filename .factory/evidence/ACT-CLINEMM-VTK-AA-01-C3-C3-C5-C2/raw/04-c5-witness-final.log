@@ -1,0 +1,19 @@
+(node:30940) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:30969) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts (47 tests) 1832ms
+     ✓ T02: no root / expired (incl. exact expiry boundary) / invalid / beyond-ceiling / nonexistent root are dropped at fresh read => 0 auto-admissions  332ms
+
+ Test Files  1 passed (1)
+      Tests  47 passed (47)
+   Start at  23:48:57
+   Duration  11.07s (transform 6.20s, setup 4.09s, import 4.75s, tests 1.83s, environment 0ms)
+
+EXIT=0

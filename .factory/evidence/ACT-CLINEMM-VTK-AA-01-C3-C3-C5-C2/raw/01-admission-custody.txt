@@ -1,0 +1,35 @@
+# ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 admission / custody capture
+
+## when
+2026-12-18T20:40:36Z
+
+## git identity
+3a06619ae38ebebb63687d7370ace9a538cf1163
+3f59b1db969fea6416cd589e3bd25c7a3d6bf0f0
+main
+
+## worktree status (tracked + untracked, evidence dir excluded)
+?? .factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2/raw/01-admission-custody.txt
+(end status)
+
+## active git operations
+none
+
+## protected stashes
+(end stash list)
+
+## predecessor custody objects
+25a8287a253f8d56d4beceb2b98ccbd8fd1a0dc4 commit
+47c8b9f6d7f90736ff7719c9e052481ff7867b77 tree
+88fa5a0b6029bc1d7d45fba3daa8e37a529f3467 commit
+2e3be70daf11ff6f436cb0aa6db0a45c1fea80dc tree
+5b572b7cba2c1d60503c52d3a958f20a0d763d3f fatal: git cat-file: could not get object info
+2729154df6dd5e5bb36b46a75addd30cbc3879ab fatal: git cat-file: could not get object info
+
+## ancestry
+25a8287a253f8d56d4beceb2b98ccbd8fd1a0dc4 ANCESTOR_OF_HEAD
+88fa5a0b6029bc1d7d45fba3daa8e37a529f3467 ANCESTOR_OF_HEAD
+5b572b7cba2c1d60503c52d3a958f20a0d763d3f NOT_ANCESTOR
+
+## frozen model
+31a00ddc5a5f16e52c0cfe46e1e7b3bb39eed4dd111b9d0028bd25b6597d1ac3  tools/formal-verification/verification/aa01.auto-approval-authority.dfy

@@ -1,0 +1,50 @@
+(node:31813) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:31868) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31866) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31861) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31862) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31872) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31867) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31865) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31870) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31869) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31871) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/sdk-tool-policies.command.test.ts (16 tests) 19ms
+ ✓ src/sdk/sdk-tool-policies.command-policy.test.ts (54 tests) 26ms
+ ✓ src/sdk/sdk-tool-policies.test.ts (37 tests) 61ms
+ ✓ src/sdk/__tests__/darwin-seatbelt-darwin-mktemp-capability01.c2-mixed-isolation.test.ts (4 tests) 344ms
+     ✓ mktemp + pwd -> job[0] real per-command, job[1] no authority  338ms
+ ✓ src/sdk/__tests__/darwin-seatbelt-darwin-mktemp-capability01.c2-correction02-plan-required-guard.test.ts (6 tests) 19ms
+ ✓ src/sdk/__tests__/darwin-seatbelt-darwin-mktemp-capability01.c2-guard-green.test.ts (6 tests) 37ms
+ ✓ src/sdk/__tests__/darwin-seatbelt-darwin-mktemp-capability01.c2-correction01-typed-channel.test.ts (4 tests) 679ms
+       ✓ production sources contain no authority-carrying `as AgentToolContext` cast  650ms
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3.extraction-timing.test.ts (2 tests) 14ms
+ ✓ src/sdk/sdk-interaction-coordinator.parser-helper.test.ts (10 tests) 27ms
+stderr | src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3.host-authority-revocation.host.test.ts > C3 P07 — actual host task-mode ingress > P07-1 DEFAULT persisted manual + no bound override → genuine ASK, zero admission without approval
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3.host-authority-revocation.host.test.ts (12 tests) 205ms
+
+ Test Files  10 passed (10)
+      Tests  151 passed (151)
+   Start at  23:49:09
+   Duration  13.94s (transform 51.89s, setup 80.92s, import 20.43s, tests 1.43s, environment 1ms)
+
+EXIT=0

@@ -1,0 +1,17 @@
+19a4dd995120847d387544ceafeaa7956e14e196a35644914412121cafc409b9  ./01-admission-and-predecessor-custody.md
+eb7640859f116892025f9737f1f8b92e5e3c25791514685c4fb348de0609fdf6  ./02-row-matrix.md
+c1c34da95a38bd17d077a340d52a29510132fc88555db89c78252efe036e4fd9  ./03-p06-scope-map.md
+9a978661c12b6169f364d9d0b570468d7711b7a9578ac3c8cf5b25c46ed20764  ./04-red-green-and-guards.md
+33b7555608428c41731a17d88abd42efb54cde816ece43200b94a52721cddd9a  ./05-source-delta-gates-and-limits.md
+d431b2cbfd7b8d3c150ebff332465d9a9dbc7e6f16eebea5f6b3e33949053936  ./06-terminal-decision.md
+a17148562d093a7011d0bc705b57e4d8129c6b5de65c37610175708580cc4ec3  ./raw/01-admission-custody.txt
+e05ac03b25b9b7f5ee2e290250e7edcf067008834c37e7b7ce9b62f39f14aaa9  ./raw/02-c5-witness-baseline.log
+50c4a1e093c0d71738bfb710f19a3d7d85e2fa921071d49f19e76d34b471be38  ./raw/03-core-command-policy.log
+b15981cb1fd5118127553b85151b0ea2298cf7835f447a48de59548b8279908f  ./raw/04-c5-witness-final.log
+4229c0c07aa17d6f3a52804ffaddfff379b71be8254a9f8bf9c6c64e5a71e140  ./raw/05-incumbent-seatbelt-policy-policy-seams.log
+319f05f08a3c433cd934a122cb38da87e214f0e15ddbab43fbd26c26f8cd7242  ./raw/06-gate-repository-hygiene.log
+a988c61a4dcad5933767eb58a16f847903f830761b82cd78df93205497a33988  ./raw/07-gate-lint.log
+418a5c17f33c70e99b0cc0a07fce69191489cfedc94164bfa903785777c5bd4b  ./raw/08-gate-tsc.log
+364c1c13b046f66924f6d3f4c6e2d24c31ba14e5ba56d235d55d0bc1d930a17e  ./raw/09-gate-check-types.log
+ecf192a173af8d5f6740f2d733455f021780f09ccda88c5e442160b853f2fb1c  ./raw/10-incumbent-manager-e01-and-response.log
+890484b6f749a1149bd378f26d13cab5e4096771092f3c35fd3200a07cda3d74  ./raw/11-c4-c1-queue-config.log
