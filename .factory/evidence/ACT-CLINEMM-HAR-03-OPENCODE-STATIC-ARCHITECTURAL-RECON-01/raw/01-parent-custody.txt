@@ -1,0 +1,11 @@
+# Prior dossier custody
+
+## ACT-CLINEMM-HAR-01-DSH-STATIC-ARCHITECTURAL-RECON-01
+     15 OK
+## ACT-CLINEMM-HAR-02-SAKANA-STATIC-ARCHITECTURAL-RECON-01
+     14 OK
+
+## ancestry
+HAR01_ancestor=yes
+HAR02_ancestor=no
+HAR02_dir_in_HEAD=1

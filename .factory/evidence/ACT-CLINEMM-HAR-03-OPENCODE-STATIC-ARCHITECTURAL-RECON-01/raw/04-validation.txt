@@ -1,0 +1,10 @@
+json_syntax_validated=PASS
+matrix_has_exactly_H01_to_H12_unique=PASS
+matrix_labels_fields_and_refs_resolve=PASS
+source_index_ids_unique=PASS
+source_index_blobs_filled_and_git_verified=PASS (106 refs)
+falsification_F01_to_F10_unique_and_status_not_executed=PASS
+markdown_matrix_matches_json=PASS
+inherited_crosswalk_eight_rows=PASS
+candidate_cap_at_most_five=PASS (5 findings)
+issue69433_classification_present=PASS

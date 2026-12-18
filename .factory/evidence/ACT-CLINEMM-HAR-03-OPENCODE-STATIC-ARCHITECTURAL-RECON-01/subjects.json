@@ -1,0 +1,82 @@
+{
+ "act_id": "ACT-CLINEMM-HAR-03-OPENCODE-STATIC-ARCHITECTURAL-RECON-01",
+ "campaign": "HAR - Harness Architecture Reconnaissance",
+ "frozen_at_utc": "2026-12-18T19:38:27Z",
+ "mode": "STATIC_ONLY / UPSTREAM_READ_ONLY / CLINEMM_EVIDENCE_ONLY",
+ "executor": "codium-clinemm4",
+ "admission_result": "ADMITTED",
+ "subjects": {
+  "clinemm": {
+   "role": "target-and-comparative-subject",
+   "absolute_path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+   "git_root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+   "remote_origin": "git@github.com:s1onique/clinemm.git",
+   "branch": "refs/heads/main",
+   "head_state": "attached",
+   "head_commit": "0e0d1380ac3b6de5b60fe3e706e4eb400511e312",
+   "head_tree": "4fcf74e87a7005737e9a4c75c2ef9d9856df8cbd",
+   "tracked_worktree_status": "clean",
+   "untracked_at_entry": [],
+   "in_progress_git_operations": "none",
+   "protected_stash_refs": [
+    {
+     "ref": "stash@{0}",
+     "oid": "2419b000f533af247bce3457bbfa29118e96eb35",
+     "description": "On main: SEP01-baseline-vscode",
+     "inspected": false,
+     "disposition": "preserved by identity only; not inspected, not applied, not dropped"
+    }
+   ]
+  },
+  "opencode": {
+   "role": "comparative-subject",
+   "absolute_path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/opencode",
+   "git_root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/opencode",
+   "remote_origin": "https://github.com/anomalyco/opencode.git",
+   "branch": "refs/heads/dev",
+   "head_state": "attached",
+   "head_commit": "285ae0a4e7d11efa8591fed211fa4183957a5802",
+   "head_tree": "1e736a218845be0a2055469d2a782be3919485fb",
+   "tracked_worktree_status": "clean",
+   "in_progress_git_operations": "none",
+   "protected_stash_refs": [],
+   "version_hints": {
+    "package_name": "opencode",
+    "version": "2.6.4",
+    "packageManager": "bun@1.4.4"
+   },
+   "source_generation": "Effect-based packages/core runtime (v2 service layout: session, session/runner, session/inbox, session/projector, session/execution, job, permission, codemode); packages/opencode legacy tree absent from packages listing",
+   "upstream_license": {
+    "spdx": "MIT",
+    "blob_id": "6439474beed8e0271df9862eff97ffd70ec2464c",
+    "path": "LICENSE",
+    "reuse_note": "MIT: reuse of ideas unencumbered; any later literal source reuse would retain copyright and permission notice."
+   }
+  }
+ },
+ "identity_reconciliation": {
+  "distinct_git_roots": true,
+  "expected_remotes_confirmed": true,
+  "opencode_origin_identification": "anomalyco/opencode (expected historical official alias) confirmed by origin remote",
+  "mismatch": "none",
+  "halt_triggered": false
+ },
+ "parent_custody": {
+  "har01": {
+   "dossier": ".factory/evidence/ACT-CLINEMM-HAR-01-DSH-STATIC-ARCHITECTURAL-RECON-01/",
+   "reported_delivery_head": "1e858c3f9c3fd7c638049c331bfbe1866ceadc46",
+   "reported_tree": "622c6fb1a4a01fe660c4efe0c0f2b2efc2704be4",
+   "dsh_subject": "9e7a0955611d0ce6ad198b8b750cbb90ee1d120b",
+   "ancestry": "reported commit exists; is ancestor of ENTRY_HEAD",
+   "manifest": "SHA256SUMS verified (shasum -a 256 -c all OK)"
+  },
+  "har02": {
+   "dossier": ".factory/evidence/ACT-CLINEMM-HAR-02-SAKANA-STATIC-ARCHITECTURAL-RECON-01/",
+   "reported_delivery_head": "4d09e045cadab31c4b10c9d2a52e3cac3dad0670",
+   "reported_tree": "f9607cff5bf7951d97935f5c5af90074e42af447",
+   "sakana_subject": "84c4dc6e45ea554a964c7d989930cd5f312f6bdd",
+   "ancestry": "reported commit exists but is NOT an ancestor of ENTRY_HEAD; dossier content-equivalent delivered in ENTRY_HEAD commit 0e0d1380a (same subject message); dossier directory exists in HEAD tree; manifest verified (shasum -a 256 -c all OK)",
+   "manifest": "SHA256SUMS verified (shasum -a 256 -c all OK)"
+  }
+ }
+}

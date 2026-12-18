@@ -1,0 +1,121 @@
+{
+ "act_id": "ACT-CLINEMM-HAR-03-OPENCODE-STATIC-ARCHITECTURAL-RECON-01",
+ "campaign": "HAR",
+ "date_utc": "2026-12-18",
+ "executor": "codium-clinemm4",
+ "mode": "STATIC_ONLY / UPSTREAM_READ_ONLY / CLINEMM_EVIDENCE_ONLY",
+ "admission": "ADMITTED",
+ "frozen_subjects": {
+  "clinemm_entry_head": "0e0d1380ac3b6de5b60fe3e706e4eb400511e312",
+  "clinemm_entry_tree": "4fcf74e87a7005737e9a4c75c2ef9d9856df8cbd",
+  "opencode_head": "285ae0a4e7d11efa8591fed211fa4183957a5802",
+  "opencode_tree": "1e736a218845be0a2055469d2a782be3919485fb",
+  "opencode_remote": "https://github.com/anomalyco/opencode.git",
+  "opencode_license": "MIT",
+  "opencode_version": "2.6.4"
+ },
+ "parent_evidence_custody": {
+  "har01_dossier": ".factory/evidence/ACT-CLINEMM-HAR-01-DSH-STATIC-ARCHITECTURAL-RECON-01/",
+  "har01_manifest_check": "PASS",
+  "har01_reported_head": "1e858c3f9c3fd7c638049c331bfbe1866ceadc46",
+  "har01_ancestry": "ancestor of ENTRY_HEAD",
+  "har02_dossier": ".factory/evidence/ACT-CLINEMM-HAR-02-SAKANA-STATIC-ARCHITECTURAL-RECON-01/",
+  "har02_manifest_check": "PASS",
+  "har02_reported_head": "4d09e045cadab31c4b10c9d2a52e3cac3dad0670",
+  "har02_ancestry": "NOT ancestor of ENTRY_HEAD; content-equivalent dossier present in ENTRY_HEAD commit 0e0d1380a; dir present in HEAD tree",
+  "reopened": false
+ },
+ "scope": {
+  "static_only": true,
+  "source_inspection_via_git_objects": true,
+  "git_optional_locks": "0",
+  "dependency_installation": false,
+  "network_operations": false,
+  "opencode_code_executed": false,
+  "clinemm_code_executed": false,
+  "build_or_test_executed": false
+ },
+ "epistemic_flags": {
+  "runtime_execution": "NOT_EXECUTED",
+  "formal_verification_execution": "NOT_EXECUTED",
+  "live_qualification": "NOT_EXECUTED",
+  "production_delta": "NONE",
+  "opencode_mutation": "NONE",
+  "push": "NOT_PERFORMED"
+ },
+ "counts": {
+  "source_references": 106,
+  "opencode_references": 85,
+  "clinemm_references": 21,
+  "matrix_rows": 12,
+  "matrix_rows_expected": 12,
+  "falsification_rows": 10,
+  "falsification_rows_expected": 10,
+  "inherited_crosswalk_rows": 8,
+  "adoption_candidates": 5,
+  "new_candidates": 1,
+  "by_disposition": {
+   "DEFER": 1,
+   "REUSE_WITH_ADAPTATION": 5,
+   "ALREADY_IMPLEMENTED": 2,
+   "NOT_ESTABLISHED": 4
+  },
+  "by_evidence_class": {
+   "REAL_SOURCE": 10,
+   "NOT_ESTABLISHED": 2
+  },
+  "falsification_outcomes": {
+   "F01": "SUPPORTED_BY_SOURCE_PATH",
+   "F02": "SUPPORTED_BY_SOURCE_PATH",
+   "F03": "SUPPORTED_BY_SOURCE_PATH",
+   "F04": "NOT_ESTABLISHED",
+   "F05": "SUPPORTED_BY_SOURCE_PATH",
+   "F06": "NOT_ESTABLISHED",
+   "F07": "SUPPORTED_BY_SOURCE_PATH",
+   "F08": "SOURCE_COUNTEREXAMPLE_CANDIDATE",
+   "F09": "NOT_ESTABLISHED",
+   "F10": "NOT_ESTABLISHED"
+  }
+ },
+ "issue69433": {
+  "classification": "STILL_SOURCE_CANDIDATE",
+  "reported_against": "2.5.0/dev e2e421ce",
+  "pinned_head": "285ae0a4e7d11efa8591fed211fa4183957a5802",
+  "version_at_head": "2.6.4",
+  "discriminator": "Code Mode tool-runtime failure() catchCause converts non-interrupt cause (incl. die defect carrying Permission.DeclinedError) to ToolError; nested executeTool cancel undefined; effect prevented but turn-stop propagation not preserved",
+  "executed": false,
+  "issue_status_checked": false
+ },
+ "gates": {
+  "json_syntax_validated": "PASS",
+  "matrix_has_exactly_H01_to_H12_unique": "PASS",
+  "matrix_labels_fields_and_refs_resolve": "PASS",
+  "source_index_ids_unique": "PASS",
+  "source_index_blobs_filled_and_git_verified": "PASS",
+  "falsification_F01_to_F10_unique_and_status_not_executed": "PASS",
+  "markdown_matrix_matches_json": "PASS",
+  "inherited_crosswalk_eight_rows": "PASS",
+  "candidate_cap_at_most_five": "PASS",
+  "issue69433_classification_present": "PASS"
+ },
+ "unresolved_rows": [
+  "H04/H11 provider transport lifetime and request/turn epoch fencing not inspected",
+  "H10/C7 manifest-scoped capability validation not observed",
+  "H12/C6 test/fixture oracle and tool-result cap not inspected",
+  "F04/F06/F09/F10 not established",
+  "cross-process exclusion not established",
+  "C1 no per-tool pre-effect checkpoint"
+ ],
+ "reopen_conditions": [
+  "Reopen H04/H11 only via dedicated provider-protocol recon",
+  "Reopen #69433 on later pinned commit static diff or authorized runtime ACT",
+  "Reopen C1 if later pinned source adds per-tool checkpoint",
+  "Reopen C3/C1/C8 as production-seam witnesses only on operator authorization"
+ ],
+ "counterexample_candidates": [
+  "F08/#69433 nested Code Mode permission decline becomes ordinary ToolError (SOURCE_COUNTEREXAMPLE_CANDIDATE, not executed)"
+ ],
+ "review_severity_self_assessment": "No P0; validation passed on corrected role vocabulary (P2 validator fix only)",
+ "disposition": "D2",
+ "disposition_meaning": "OPENCODE_STATIC_ARCHITECTURAL_CORRESPONDENCE_PARTIAL: meaningful pinned findings and honest unresolved rows; validated evidence-only local commit."
+}

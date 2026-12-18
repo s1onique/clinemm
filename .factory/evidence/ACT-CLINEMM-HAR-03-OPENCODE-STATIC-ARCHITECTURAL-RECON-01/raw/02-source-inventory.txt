@@ -1,0 +1,28 @@
+# OpenCode inspected source inventory (pinned HEAD 285ae0a4e7d11efa8591fed211fa4183957a5802)
+
+path | blob | lines
+packages/cli/src/index.ts | 1440a9a4458ea0a63f07916707b3836e0e325f56 | 200
+packages/codemode/src/codemode/tool-runtime.ts | fa08e55c4570ea9f6d1144fad77439123406f4ac | 1086
+packages/core/src/bus.ts | 77fdeb9660b065ab2d0dc9c5d38c7b6cb1a59cda | 945
+packages/core/src/codemode/tool.ts | 0629b9623ef55786a21dda589122ad06178e190a | 1592
+packages/core/src/database/database.ts | 026e267cf5c4a232d9eb8c52388814ce29201c53 | 123
+packages/core/src/job.ts | a53f89edfb60bce121dcea71d20af61869f7cae6 | 1112
+packages/core/src/permission.ts | 97925518efec398397d221ca31d3616d1620fdc5 | 506
+packages/core/src/session.ts | acb0f3706e9185c0257e6235735f255380ad7fee | 648
+packages/core/src/session/background.ts | 06aeaba6e16344e3ba8c587a8414e969cb17ef3c | 297
+packages/core/src/session/compaction-background.ts | 511d58d91809061d15504d519defa547c250cda4 | 55
+packages/core/src/session/compaction.ts | d9f068fc122bae1575e3666ec7324ea4d73632cc | 1475
+packages/core/src/session/doorbell.ts | 61a15759ddd84e204cda86b827f93e9ce39ca975 | 125
+packages/core/src/session/execution.ts | c01fcfb2ae69a037c47001a3ec9e0570eb22eed2 | 435
+packages/core/src/session/inbox.ts | a4751250519378595912a6719a1365a4ea9ff7ee | 706
+packages/core/src/session/model-request.ts | 5c72f74ae3ac2b90da3979116d6afaece3a6f7a0 | 699
+packages/core/src/session/projector.ts | ecfea37752ee2b9bea7050daeac95f81866e2ae3 | 1269
+packages/core/src/session/run-coordinator.ts | f6cc4f0281716b1864786ce7236e314e6edcdc2a | 369
+packages/core/src/session/runner/index.ts | 1af28680dff7606bbdaa6df137e2271f0305b08f | 63
+packages/core/src/session/runner/llm.ts | 0acf0f73f55ed3503004776c1b3d0554872e158d | 621
+packages/core/src/session/runner/step.ts | 43e5df8b17e1f2f13174736f45f53bdfc8d35d7e | 527
+packages/core/src/session/session.ts | c35e29997b34cbd211c30a778575ea47b64f5ca5 | 444
+packages/core/src/session/store.ts | 7d4984dc842eebeea24aa2ee6ca6f97f1664690d | 450
+packages/core/src/tool.ts | a583a4a0c1df73f6452dedd9b9f8ef4837a3e40b | 1011
+packages/core/src/tool/AGENTS.md | c2fef8709c0a8f9ea238f1a73f28a2af9a59a38b | 71
+packages/core/src/tool/runtime.ts | 7e3920a80639a43715b84e3cab9e8601437e720c | 414

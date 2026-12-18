@@ -1,0 +1,17 @@
+# W0 subject identity (read-only git, GIT_OPTIONAL_LOCKS=0)
+
+## ClineMM
+head=0e0d1380ac3b6de5b60fe3e706e4eb400511e312
+tree=4fcf74e87a7005737e9a4c75c2ef9d9856df8cbd
+branch=refs/heads/main
+remote=git@github.com:s1onique/clinemm.git
+status_short_lines=1
+stash=2419b000f533af247bce3457bbfa29118e96eb35 stash@{0} On main: SEP01-baseline-vscode
+
+## OpenCode
+head=285ae0a4e7d11efa8591fed211fa4183957a5802
+tree=1e736a218845be0a2055469d2a782be3919485fb
+branch=refs/heads/dev
+remote=https://github.com/anomalyco/opencode.git
+status_short_lines=0
+license_blob=6439474beed8e0271df9862eff97ffd70ec2464c

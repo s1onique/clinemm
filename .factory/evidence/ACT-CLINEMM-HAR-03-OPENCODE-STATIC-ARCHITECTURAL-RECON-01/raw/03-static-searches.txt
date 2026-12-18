@@ -1,0 +1,25 @@
+# Decisive static searches (all read-only git show/grep on pinned object 285ae0a4)
+
+- git show HEAD:packages/core/src/session/inbox.ts | nl -ba (admission, reconcile, plan, promote, projections)
+- git show HEAD:packages/core/src/bus.ts | nl -ba (commitDurableEvent transaction, latestSequence, publishEvent)
+- git show HEAD:packages/core/src/session/execution.ts | nl -ba (claimOnCommit, terminal, interface)
+- git show HEAD:packages/core/src/session/doorbell.ts | nl -ba (two-column durable doorbell)
+- git show HEAD:packages/core/src/session/session.ts | nl -ba (prompt, compact, cancel/steer/queue)
+- git show HEAD:packages/core/src/job.ts | nl -ba (create, wait, block, background, cancel, rehydrate)
+- git show HEAD:packages/core/src/permission.ts | nl -ba (errors, nested, evaluateInput, assert, reply, close)
+- git show HEAD:packages/core/src/session/model-request.ts | nl -ba (InteractionError, executeTool recovery)
+- git show HEAD:packages/core/src/session/runner/step.ts | nl -ba (interaction outcome, classifyInteraction, classifyToolExits)
+- git show HEAD:packages/core/src/tool/runtime.ts | nl -ba (defect tunnelling; findSettlement)
+- git show HEAD:packages/core/src/tool.ts | nl -ba (toResult catchTag Tool.Error only; snapshot codemode; runnable full_codemode)
+- git show HEAD:packages/codemode/src/codemode/tool-runtime.ts | nl -ba (failure catchCause; executeTool; causeResult)
+- git show HEAD:packages/core/src/codemode/tool.ts | nl -ba (nested executeTool; check; adaptTool; execute definition)
+- git show HEAD:packages/core/src/session/compaction.ts | nl -ba (precomputed, usePrecomputed, due, summarize, precompute doc)
+- git show HEAD:packages/core/src/session/compaction-background.ts | nl -ba (MAX, collect)
+- git show HEAD:packages/core/src/session/background.ts | nl -ba (blocking)
+- git show HEAD:packages/core/src/database/database.ts | nl -ba (PRAGMAs WAL/NORMAL)
+- git show HEAD:packages/core/src/session/store.ts | nl -ba (claim docs/claim)
+- git show HEAD:packages/core/src/session/runner/llm.ts | nl -ba (settleAssistant, publishAll, Compaction.Failed, promote)
+- git grep -n "DeclinedError|Permission.assert|nested|failure(|CodeModeTool|full_codemode" HEAD -- packages/core/src packages/codemode/src
+- git show HEAD:packages/core/src/tool/AGENTS.md | nl -ba (leaf permission contract, DOCUMENTED)
+
+No OpenCode build, install, test, server, CLI, provider call, sandbox probe, replay or network operation was executed.
