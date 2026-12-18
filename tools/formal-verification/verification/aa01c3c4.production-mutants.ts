@@ -304,7 +304,7 @@ function runSuite(aliasStem: string, suiteRel: string): SuiteRun {
 	writeArtifact(`LOG:${aliasStem}`, logFile, log)
 	let report: VitestReport | null = null
 	try {
-		report = JSON.parse(readFileSync(reportPath, "utf8")) as VitestReport
+		report = parseVitestReport(readFileSync(reportPath))
 	} catch {
 		report = null
 	}
@@ -368,7 +368,7 @@ try {
 		if (mainCopySha !== originalHashes.get(v.file)!) failures.push(`${v.id}: AUTHORITATIVE_SOURCE_DRIFT`)
 
 		const run = runSuite(`variant-${v.id}-mutant`, v.suite)
-		const kill = classifiedKill(run, v)
+		const kill = classifyKill(run, v)
 		const verdict = kill.killed ? "KILLED" : "NOT_KILLED"
 		verdicts.push({ id: v.id, verdict })
 		detail.push(
