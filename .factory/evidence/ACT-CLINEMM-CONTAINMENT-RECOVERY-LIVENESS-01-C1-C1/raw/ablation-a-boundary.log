@@ -1,0 +1,70 @@
+[0m[2m[35m$[0m [2m[1mvitest run --config vitest.config.ts "src/sdk/__tests__/containment-recovery-evidence-conservation01-c1c1.crlec01.test.ts"[0m
+(node:51780) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+ ❯ src/sdk/__tests__/containment-recovery-evidence-conservation01-c1c1.crlec01.test.ts (18 tests | 2 failed) 73ms
+     × A1: a count from the HOLD boundary and an identity set replaced by a LATER evaluation are PARTIAL, not KNOWN_COMPLETE 5ms
+     ✓ A2: ONE evaluation that supplied BOTH a count and a matching identity set is KNOWN_COMPLETE 1ms
+     ✓ A3: count mismatch is PARTIAL, positive count without identities is UNKNOWN, exact zero with empty identities is KNOWN_EMPTY 0ms
+     × A4: a historical / boundary-less incident never claims KNOWN_COMPLETE from cardinality alone 0ms
+     ✓ B1: DISABLED — an unarmed sink is distinguishable from an armed sink without events 2ms
+     ✓ B2: ARMED_NO_MATCHING_EVENTS — armed, nothing retained, nothing evicted, selection boundary named 0ms
+     ✓ B3: ARMED_MATCHING_EVENTS — armed and matching retained records 1ms
+     ✓ B4: ARMED_UNRELATED_EVENTS_ONLY — retained records exist but none match this subject 0ms
+     ✓ B5: ARMED_EVICTION_SUBJECT_LOSS_UNKNOWN — an eviction makes absence unattributable 0ms
+     ✓ B6: ACQUISITION_FAILED — a throwing acquisition is never reported as an empty capture 0ms
+     ✓ B7: the snapshot carries the sink generation, and re-arming bumps it 0ms
+     ✓ B8: the automatic capture boundary writes the same acquisition snapshot 0ms
+     ✓ B9: the acquisition classification survives the REAL export path into the manifest 36ms
+     ✓ C1: a blocker's OLDER causal facts survive 16 newer same-session noise rows under byte pressure 9ms
+     ✓ C2: two independent blockers of different ages are BOTH conserved; wrong-session noise never outranks them 6ms
+     ✓ C3: selection is deterministic, repeated selection is identical, and the persisted bytes stay bounded 11ms
+     ✓ C4: excess blockers beyond the quota record WHICH identities are missing, with explicit membership 0ms
+     ✓ C5: unknown blocking membership is preserved as unknown — no job identity is invented 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/containment-recovery-evidence-conservation01-c1c1.crlec01.test.ts > A — same-boundary blocking-membership provenance > A1: a count from the HOLD boundary and an identity set replaced by a LATER evaluation are PARTIAL, not KNOWN_COMPLETE
+AssertionError: expected 'KNOWN_COMPLETE' to be 'PARTIAL' // Object.is equality
+
+Expected: "PARTIAL"
+Received: "KNOWN_COMPLETE"
+
+ ❯ src/sdk/__tests__/containment-recovery-evidence-conservation01-c1c1.crlec01.test.ts:169:43
+    167|   expect(incident!.blockingSetBoundary?.blockingJobIds).toEqual([JOB_B…
+    168|   const summary = buildAutomaticIncidentSummary(incident!)
+    169|   expect(summary.hold.blockingMembership).toBe("PARTIAL")
+       |                                           ^
+    170|   const hint = automaticIncidentBlockingMembershipHint(incident!)
+    171|   expect(hint.sameEvaluationBoundary).toBe(true)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/sdk/__tests__/containment-recovery-evidence-conservation01-c1c1.crlec01.test.ts > A — same-boundary blocking-membership provenance > A4: a historical / boundary-less incident never claims KNOWN_COMPLETE from cardinality alone
+AssertionError: expected 'KNOWN_COMPLETE' to be 'PARTIAL' // Object.is equality
+
+Expected: "PARTIAL"
+Received: "KNOWN_COMPLETE"
+
+ ❯ src/sdk/__tests__/containment-recovery-evidence-conservation01-c1c1.crlec01.test.ts:245:75
+    243|   }
+    244|   expect(incident.blockingSetBoundary).toBeUndefined()
+    245|   expect(buildAutomaticIncidentSummary(incident).hold.blockingMembersh…
+       |                                                                           ^
+    246|   const hint = automaticIncidentBlockingMembershipHint(incident)
+    247|   expect(hint.sameEvaluationBoundary).toBe(false)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 16 passed (18)
+   Start at  16:26:21
+   Duration  2.37s (transform 1.55s, setup 1.81s, import 435ms, tests 73ms, environment 0ms)
+
+[0m[31merror[0m[2m:[0m script [1m"test:vitest"[0m exited with code 1[0m

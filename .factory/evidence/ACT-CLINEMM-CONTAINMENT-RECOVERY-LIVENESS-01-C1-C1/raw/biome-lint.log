@@ -1,0 +1,346 @@
+src/sdk/__tests__/containment-recovery-evidence-conservation01-c1c1.crlec01.test.ts:165:10 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    163 │ 		})
+    164 │ 		expect(incident).toBeDefined()
+  > 165 │ 		expect(incident!.blockingSetBoundary?.stage).toBe("reconciliation_observed")
+        │ 		       ^^^^^^^^^
+    166 │ 		expect(incident!.blockingSetBoundary?.blockingJobCount).toBe("UNOBSERVED")
+    167 │ 		expect(incident!.blockingSetBoundary?.blockingJobIds).toEqual([JOB_B])
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    163 163 │   		})
+    164 164 │   		expect(incident).toBeDefined()
+    165     │ - → → expect(incident!.blockingSetBoundary?.stage).toBe("reconciliation_observed")
+        165 │ + → → expect(incident?.blockingSetBoundary?.stage).toBe("reconciliation_observed")
+    166 166 │   		expect(incident!.blockingSetBoundary?.blockingJobCount).toBe("UNOBSERVED")
+    167 167 │   		expect(incident!.blockingSetBoundary?.blockingJobIds).toEqual([JOB_B])
+  
+
+src/sdk/__tests__/containment-recovery-evidence-conservation01-c1c1.crlec01.test.ts:166:10 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    164 │ 		expect(incident).toBeDefined()
+    165 │ 		expect(incident!.blockingSetBoundary?.stage).toBe("reconciliation_observed")
+  > 166 │ 		expect(incident!.blockingSetBoundary?.blockingJobCount).toBe("UNOBSERVED")
+        │ 		       ^^^^^^^^^
+    167 │ 		expect(incident!.blockingSetBoundary?.blockingJobIds).toEqual([JOB_B])
+    168 │ 		const summary = buildAutomaticIncidentSummary(incident!)
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    164 164 │   		expect(incident).toBeDefined()
+    165 165 │   		expect(incident!.blockingSetBoundary?.stage).toBe("reconciliation_observed")
+    166     │ - → → expect(incident!.blockingSetBoundary?.blockingJobCount).toBe("UNOBSERVED")
+        166 │ + → → expect(incident?.blockingSetBoundary?.blockingJobCount).toBe("UNOBSERVED")
+    167 167 │   		expect(incident!.blockingSetBoundary?.blockingJobIds).toEqual([JOB_B])
+    168 168 │   		const summary = buildAutomaticIncidentSummary(incident!)
+  
+
+src/sdk/__tests__/containment-recovery-evidence-conservation01-c1c1.crlec01.test.ts:167:10 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    165 │ 		expect(incident!.blockingSetBoundary?.stage).toBe("reconciliation_observed")
+    166 │ 		expect(incident!.blockingSetBoundary?.blockingJobCount).toBe("UNOBSERVED")
+  > 167 │ 		expect(incident!.blockingSetBoundary?.blockingJobIds).toEqual([JOB_B])
+        │ 		       ^^^^^^^^^
+    168 │ 		const summary = buildAutomaticIncidentSummary(incident!)
+    169 │ 		expect(summary.hold.blockingMembership).toBe("PARTIAL")
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    165 165 │   		expect(incident!.blockingSetBoundary?.stage).toBe("reconciliation_observed")
+    166 166 │   		expect(incident!.blockingSetBoundary?.blockingJobCount).toBe("UNOBSERVED")
+    167     │ - → → expect(incident!.blockingSetBoundary?.blockingJobIds).toEqual([JOB_B])
+        167 │ + → → expect(incident?.blockingSetBoundary?.blockingJobIds).toEqual([JOB_B])
+    168 168 │   		const summary = buildAutomaticIncidentSummary(incident!)
+    169 169 │   		expect(summary.hold.blockingMembership).toBe("PARTIAL")
+  
+
+src/sdk/__tests__/containment-recovery-evidence-conservation01-c1c1.crlec01.test.ts:168:49 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    166 │ 		expect(incident!.blockingSetBoundary?.blockingJobCount).toBe("UNOBSERVED")
+    167 │ 		expect(incident!.blockingSetBoundary?.blockingJobIds).toEqual([JOB_B])
+  > 168 │ 		const summary = buildAutomaticIncidentSummary(incident!)
+        │ 		                                              ^^^^^^^^^
+    169 │ 		expect(summary.hold.blockingMembership).toBe("PARTIAL")
+    170 │ 		const hint = automaticIncidentBlockingMembershipHint(incident!)
+  
+
+src/sdk/__tests__/containment-recovery-evidence-conservation01-c1c1.crlec01.test.ts:170:56 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    168 │ 		const summary = buildAutomaticIncidentSummary(incident!)
+    169 │ 		expect(summary.hold.blockingMembership).toBe("PARTIAL")
+  > 170 │ 		const hint = automaticIncidentBlockingMembershipHint(incident!)
+        │ 		                                                     ^^^^^^^^^
+    171 │ 		expect(hint.sameEvaluationBoundary).toBe(true)
+    172 │ 		expect(hint.holdCount).toBe("UNOBSERVED")
+  
+
+src/sdk/__tests__/containment-recovery-evidence-conservation01-c1c1.crlec01.test.ts:173:63 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    171 │ 		expect(hint.sameEvaluationBoundary).toBe(true)
+    172 │ 		expect(hint.holdCount).toBe("UNOBSERVED")
+  > 173 │ 		const provenance = readContainmentProvenanceForBlockingJobs(incident!.blockingJobIds, undefined, hint)
+        │ 		                                                            ^^^^^^^^^
+    174 │ 		expect(provenance.blockingMembership).toBe("PARTIAL")
+    175 │ 	})
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    171 171 │   		expect(hint.sameEvaluationBoundary).toBe(true)
+    172 172 │   		expect(hint.holdCount).toBe("UNOBSERVED")
+    173     │ - → → const·provenance·=·readContainmentProvenanceForBlockingJobs(incident!.blockingJobIds,·undefined,·hint)
+        173 │ + → → const·provenance·=·readContainmentProvenanceForBlockingJobs(incident?.blockingJobIds,·undefined,·hint)
+    174 174 │   		expect(provenance.blockingMembership).toBe("PARTIAL")
+    175 175 │   	})
+  
+
+src/sdk/__tests__/containment-recovery-evidence-conservation01-c1c1.crlec01.test.ts:185:10 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    183 │ 			blockingJobIds: [JOB_A],
+    184 │ 		})
+  > 185 │ 		expect(incident!.blockingSetBoundary?.blockingJobCount).toBe(1)
+        │ 		       ^^^^^^^^^
+    186 │ 		expect(incident!.blockingSetBoundary?.blockingJobIds).toEqual([JOB_A])
+    187 │ 		expect(buildAutomaticIncidentSummary(incident!).hold.blockingMembership).toBe("KNOWN_COMPLETE")
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    183 183 │   			blockingJobIds: [JOB_A],
+    184 184 │   		})
+    185     │ - → → expect(incident!.blockingSetBoundary?.blockingJobCount).toBe(1)
+        185 │ + → → expect(incident?.blockingSetBoundary?.blockingJobCount).toBe(1)
+    186 186 │   		expect(incident!.blockingSetBoundary?.blockingJobIds).toEqual([JOB_A])
+    187 187 │   		expect(buildAutomaticIncidentSummary(incident!).hold.blockingMembership).toBe("KNOWN_COMPLETE")
+  
+
+src/sdk/__tests__/containment-recovery-evidence-conservation01-c1c1.crlec01.test.ts:186:10 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    184 │ 		})
+    185 │ 		expect(incident!.blockingSetBoundary?.blockingJobCount).toBe(1)
+  > 186 │ 		expect(incident!.blockingSetBoundary?.blockingJobIds).toEqual([JOB_A])
+        │ 		       ^^^^^^^^^
+    187 │ 		expect(buildAutomaticIncidentSummary(incident!).hold.blockingMembership).toBe("KNOWN_COMPLETE")
+    188 │ 		const hint = automaticIncidentBlockingMembershipHint(incident!)
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    184 184 │   		})
+    185 185 │   		expect(incident!.blockingSetBoundary?.blockingJobCount).toBe(1)
+    186     │ - → → expect(incident!.blockingSetBoundary?.blockingJobIds).toEqual([JOB_A])
+        186 │ + → → expect(incident?.blockingSetBoundary?.blockingJobIds).toEqual([JOB_A])
+    187 187 │   		expect(buildAutomaticIncidentSummary(incident!).hold.blockingMembership).toBe("KNOWN_COMPLETE")
+    188 188 │   		const hint = automaticIncidentBlockingMembershipHint(incident!)
+  
+
+src/sdk/__tests__/containment-recovery-evidence-conservation01-c1c1.crlec01.test.ts:187:40 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    185 │ 		expect(incident!.blockingSetBoundary?.blockingJobCount).toBe(1)
+    186 │ 		expect(incident!.blockingSetBoundary?.blockingJobIds).toEqual([JOB_A])
+  > 187 │ 		expect(buildAutomaticIncidentSummary(incident!).hold.blockingMembership).toBe("KNOWN_COMPLETE")
+        │ 		                                     ^^^^^^^^^
+    188 │ 		const hint = automaticIncidentBlockingMembershipHint(incident!)
+    189 │ 		expect(hint).toEqual({ holdCount: 1, sameEvaluationBoundary: true })
+  
+
+src/sdk/__tests__/containment-recovery-evidence-conservation01-c1c1.crlec01.test.ts:188:56 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    186 │ 		expect(incident!.blockingSetBoundary?.blockingJobIds).toEqual([JOB_A])
+    187 │ 		expect(buildAutomaticIncidentSummary(incident!).hold.blockingMembership).toBe("KNOWN_COMPLETE")
+  > 188 │ 		const hint = automaticIncidentBlockingMembershipHint(incident!)
+        │ 		                                                     ^^^^^^^^^
+    189 │ 		expect(hint).toEqual({ holdCount: 1, sameEvaluationBoundary: true })
+    190 │ 		expect(readContainmentProvenanceForBlockingJobs([JOB_A], undefined, hint).blockingMembership).toBe("KNOWN_COMPLETE")
+  
+
+src/sdk/__tests__/containment-recovery-evidence-conservation01-c1c1.crlec01.test.ts:201:40 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    199 │ 			blockingJobIds: [JOB_A],
+    200 │ 		})
+  > 201 │ 		expect(buildAutomaticIncidentSummary(mismatch!).hold.blockingMembership).toBe("PARTIAL")
+        │ 		                                     ^^^^^^^^^
+    202 │ 
+    203 │ 		const absent = captureAutomaticIncident({
+  
+
+src/sdk/__tests__/containment-recovery-evidence-conservation01-c1c1.crlec01.test.ts:209:40 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    207 │ 			detail: { holdReason: "unresolved_containment_failure", unresolvedContainmentFailureCount: 1 },
+    208 │ 		})
+  > 209 │ 		expect(buildAutomaticIncidentSummary(absent!).hold.blockingMembership).toBe("UNKNOWN")
+        │ 		                                     ^^^^^^^
+    210 │ 
+    211 │ 		const empty = captureAutomaticIncident({
+  
+
+src/sdk/__tests__/containment-recovery-evidence-conservation01-c1c1.crlec01.test.ts:218:40 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    216 │ 			blockingJobIds: [],
+    217 │ 		})
+  > 218 │ 		expect(buildAutomaticIncidentSummary(empty!).hold.blockingMembership).toBe("KNOWN_EMPTY")
+        │ 		                                     ^^^^^^
+    219 │ 
+    220 │ 		expect(classifyBlockingMembership(2, 1, true)).toBe("PARTIAL")
+  
+
+src/sdk/__tests__/containment-recovery-evidence-conservation01-c1c1.crlec01.test.ts:260:10 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    258 │ 		})
+    259 │ 		expect(captured.incident).toBeDefined()
+  > 260 │ 		expect(captured.incident!.reconciliationAcquisition?.classification).toBe("DISABLED")
+        │ 		       ^^^^^^^^^^^^^^^^^^
+    261 │ 		expect(captured.incident!.reconciliationAcquisition?.armed).toBe(false)
+    262 │ 		expect(captured.incident!.reconciliationAcquisition?.subjectLoss).toBe("NOT_OBSERVED")
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    258 258 │   		})
+    259 259 │   		expect(captured.incident).toBeDefined()
+    260     │ - → → expect(captured.incident!.reconciliationAcquisition?.classification).toBe("DISABLED")
+        260 │ + → → expect(captured.incident?.reconciliationAcquisition?.classification).toBe("DISABLED")
+    261 261 │   		expect(captured.incident!.reconciliationAcquisition?.armed).toBe(false)
+    262 262 │   		expect(captured.incident!.reconciliationAcquisition?.subjectLoss).toBe("NOT_OBSERVED")
+  
+
+src/sdk/__tests__/containment-recovery-evidence-conservation01-c1c1.crlec01.test.ts:261:10 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    259 │ 		expect(captured.incident).toBeDefined()
+    260 │ 		expect(captured.incident!.reconciliationAcquisition?.classification).toBe("DISABLED")
+  > 261 │ 		expect(captured.incident!.reconciliationAcquisition?.armed).toBe(false)
+        │ 		       ^^^^^^^^^^^^^^^^^^
+    262 │ 		expect(captured.incident!.reconciliationAcquisition?.subjectLoss).toBe("NOT_OBSERVED")
+    263 │ 	})
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    259 259 │   		expect(captured.incident).toBeDefined()
+    260 260 │   		expect(captured.incident!.reconciliationAcquisition?.classification).toBe("DISABLED")
+    261     │ - → → expect(captured.incident!.reconciliationAcquisition?.armed).toBe(false)
+        261 │ + → → expect(captured.incident?.reconciliationAcquisition?.armed).toBe(false)
+    262 262 │   		expect(captured.incident!.reconciliationAcquisition?.subjectLoss).toBe("NOT_OBSERVED")
+    263 263 │   	})
+  
+
+src/sdk/__tests__/containment-recovery-evidence-conservation01-c1c1.crlec01.test.ts:262:10 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    260 │ 		expect(captured.incident!.reconciliationAcquisition?.classification).toBe("DISABLED")
+    261 │ 		expect(captured.incident!.reconciliationAcquisition?.armed).toBe(false)
+  > 262 │ 		expect(captured.incident!.reconciliationAcquisition?.subjectLoss).toBe("NOT_OBSERVED")
+        │ 		       ^^^^^^^^^^^^^^^^^^
+    263 │ 	})
+    264 │ 
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    260 260 │   		expect(captured.incident!.reconciliationAcquisition?.classification).toBe("DISABLED")
+    261 261 │   		expect(captured.incident!.reconciliationAcquisition?.armed).toBe(false)
+    262     │ - → → expect(captured.incident!.reconciliationAcquisition?.subjectLoss).toBe("NOT_OBSERVED")
+        262 │ + → → expect(captured.incident?.reconciliationAcquisition?.subjectLoss).toBe("NOT_OBSERVED")
+    263 263 │   	})
+    264 264 │   
+  
+
+src/sdk/__tests__/containment-recovery-evidence-conservation01-c1c1.crlec01.test.ts:272:23 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    270 │ 			liveIdentity: { taskId: TASK, sessionId: SESSION, epoch: EPOCH },
+    271 │ 		})
+  > 272 │ 		const acquisition = captured.incident!.reconciliationAcquisition!
+        │ 		                    ^^^^^^^^^^^^^^^^^^
+    273 │ 		expect(acquisition.classification).toBe("ARMED_NO_MATCHING_EVENTS")
+    274 │ 		expect(acquisition.armed).toBe(true)
+  
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+  
+    270 270 │   			liveIdentity: { taskId: TASK, sessionId: SESSION, epoch: EPOCH },
+    271 271 │   		})
+    272     │ - → → const·acquisition·=·captured.incident!.reconciliationAcquisition!
+        272 │ + → → const·acquisition·=·captured.incident?.reconciliationAcquisition!
+    273 273 │   		expect(acquisition.classification).toBe("ARMED_NO_MATCHING_EVENTS")
+    274 274 │   		expect(acquisition.armed).toBe(true)
+  
+
+src/sdk/__tests__/containment-recovery-evidence-conservation01-c1c1.crlec01.test.ts:272:23 lint/style/noNonNullAssertion ━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    270 │ 			liveIdentity: { taskId: TASK, sessionId: SESSION, epoch: EPOCH },
+    271 │ 		})
+  > 272 │ 		const acquisition = captured.incident!.reconciliationAcquisition!
+        │ 		                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    273 │ 		expect(acquisition.classification).toBe("ARMED_NO_MATCHING_EVENTS")
+    274 │ 		expect(acquisition.armed).toBe(true)
+  
+
+src/sdk/automatic-incident-export-sources.ts:657:18 lint/style/noNonNullAssertion ━━━━━━━━━━━━━━━━━━
+
+  i Forbidden non-null assertion.
+  
+    655 │ 	const bcaptRecords = provider.bcapt
+    656 │ 	for (let position = 0; position < bcaptRecords.length; position++) {
+  > 657 │ 		const record = bcaptRecords[position]!
+        │ 		               ^^^^^^^^^^^^^^^^^^^^^^^
+    658 │ 		if (record.sessionId !== sessionId || record.taskId !== taskId) {
+    659 │ 			continue
+  
+
+src/sdk/automatic-incident-export-sources.ts:368:10 lint/correctness/noUnusedVariables  FIXABLE  ━━━━━━━━━━
+
+  ! This function usableIdentity is unused.
+  
+    366 │  * Whether the incident's identity can be used for an owner-scoped join.
+    367 │  */
+  > 368 │ function usableIdentity(incident: AutomaticIncident): boolean {
+        │          ^^^^^^^^^^^^^^
+    369 │ 	const identity = incident.identity
+    370 │ 	return (
+  
+  i Unused variables are often the result of typos, incomplete refactors, or other sources of bugs.
+  
+  i Unsafe fix: If this is intentional, prepend usableIdentity with an underscore.
+  
+    366 366 │    * Whether the incident's identity can be used for an owner-scoped join.
+    367 367 │    */
+    368     │ - function·usableIdentity(incident:·AutomaticIncident):·boolean·{
+        368 │ + function·_usableIdentity(incident:·AutomaticIncident):·boolean·{
+    369 369 │   	const identity = incident.identity
+    370 370 │   	return (
+  
+
+The number of diagnostics exceeds the limit allowed. Use --max-diagnostics to increase it.
+Diagnostics not shown: 10.
+Checked 8 files in 56ms. No fixes applied.
+Found 1 warning.
+Found 29 infos.

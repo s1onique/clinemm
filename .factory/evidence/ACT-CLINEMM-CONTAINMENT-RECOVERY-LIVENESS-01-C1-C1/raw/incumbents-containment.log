@@ -1,0 +1,33 @@
+[0m[2m[35m$[0m [2m[1mvitest run --config vitest.config.ts "src/sdk/__tests__/containment-authority-integration.vtk05c4.test.ts" "src/sdk/__tests__/containment-failure-provenance-retention01.cfpr01.test.ts" "src/sdk/__tests__/containment-ledger-causal-recon01.clcr01.test.ts" "src/sdk/__tests__/transient-containment-reconciliation-repair01.tcrr01.test.ts"[0m
+(node:50568) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:50597) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:50595) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:50596) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/containment-ledger-causal-recon01.clcr01.test.ts (20 tests) 70ms
+ ✓ src/sdk/__tests__/containment-failure-provenance-retention01.cfpr01.test.ts (17 tests) 70ms
+stderr | src/sdk/__tests__/containment-authority-integration.vtk05c4.test.ts > VTK-05-C4 W2 — ACTUAL completion authority matrix (I01–I04) > I01 — unresolved containment + outstanding observation → BLOCKED
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/containment-authority-integration.vtk05c4.test.ts > VTK-05-C4 C3 — producer contracts for pgid_unset and task ownership > C4-C3-A: the REAL producer's `pgid_unset` retains a requirement with no recorded PGID
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/containment-authority-integration.vtk05c4.test.ts (22 tests) 244ms
+ ✓ src/sdk/__tests__/transient-containment-reconciliation-repair01.tcrr01.test.ts (2 tests) 10247ms
+     ✓ G1 — a transient descendant's owned PGID becomes gone and the containment obligation is reconciled  2669ms
+     ✓ G2 — a persistent descendant keeps the owned group alive and is NEVER reconciled  7574ms
+
+ Test Files  4 passed (4)
+      Tests  61 passed (61)
+   Start at  16:26:05
+   Duration  12.27s (transform 7.28s, setup 7.51s, import 4.47s, tests 10.63s, environment 0ms)
+

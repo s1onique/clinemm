@@ -1,0 +1,29 @@
+[0m[2m[35m$[0m [2m[1mvitest run --config vitest.config.ts "src/sdk/__tests__/automatic-incident-activation01.aice01.test.ts" "src/sdk/__tests__/automatic-incident-capture-export01.aice01.test.ts" "src/sdk/__tests__/automatic-incident-correction01.aice01.test.ts" "src/sdk/__tests__/automatic-incident-export-gap01.aice01.test.ts" "src/sdk/__tests__/automatic-incident-export01.aice01.test.ts" "src/sdk/__tests__/automatic-incident-persistence01.aice01.test.ts" "src/sdk/__tests__/incident-evidence-export-fidelity01.ieef01.test.ts" "src/sdk/__tests__/incident-evidence-bounded-conservation01.iebc01.test.ts" "src/sdk/__tests__/manual-incident-evidence-budget-conservation01.iebc01.test.ts"[0m
+(node:49893) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+ ✓ src/sdk/__tests__/incident-evidence-bounded-conservation01.iebc01.test.ts (9 tests) 17ms
+ ✓ src/sdk/__tests__/automatic-incident-persistence01.aice01.test.ts (10 tests) 41ms
+ ✓ src/sdk/__tests__/automatic-incident-export01.aice01.test.ts (11 tests) 72ms
+(node:49927) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/manual-incident-evidence-budget-conservation01.iebc01.test.ts (15 tests) 93ms
+ ✓ src/sdk/__tests__/automatic-incident-correction01.aice01.test.ts (26 tests) 70ms
+ ✓ src/sdk/__tests__/incident-evidence-export-fidelity01.ieef01.test.ts (11 tests) 400ms
+ ✓ src/sdk/__tests__/automatic-incident-export-gap01.aice01.test.ts (24 tests) 568ms
+ ✓ src/sdk/__tests__/automatic-incident-capture-export01.aice01.test.ts (8 tests) 1136ms
+     ✓ G5/G6 — the REAL manager's registration, attempts and exhaustion are recoverable  311ms
+     ✓ G5 — a resolved reconciliation records the fresh `gone` and the restored terminal class  306ms
+     ✓ G18 — the diagnostic being OFF produces ZERO state-semantic delta  513ms
+ ✓ src/sdk/__tests__/automatic-incident-activation01.aice01.test.ts (6 tests) 7ms
+
+ Test Files  9 passed (9)
+      Tests  120 passed (120)
+   Start at  16:25:57
+   Duration  4.77s (transform 15.79s, setup 19.07s, import 5.89s, tests 2.40s, environment 1ms)
+

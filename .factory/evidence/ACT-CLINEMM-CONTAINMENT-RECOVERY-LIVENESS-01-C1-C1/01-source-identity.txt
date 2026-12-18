@@ -1,0 +1,49 @@
+ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1-C1 — source identity and custody
+
+ACT_ID    ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1-C1
+PARENT    ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1
+DATE      2026-12-18
+
+W0 entry
+  ENTRY_HEAD        1916aa0e027de02db68c37327df311cad98c22bd
+  ENTRY_TREE        ecf9b752b0e094ec5919a835101643c71ce5027b
+  Branch            main (upstream origin/main)
+  Remote            origin git@github.com:s1onique/clinemm.git
+  Tracked worktree  CLEAN at entry (git status --short empty)
+  Protected stashes 2 intact: stash@{0} "On main: daf01-wip",
+                    stash@{1} "WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02: ..."
+                    (never popped, dropped or reordered)
+  Operation state   none (no in-progress merge/rebase/cherry-pick)
+
+Parent C1 facts (reported; verified admissible)
+  PARENT_ENTRY_HEAD   6fdf79b256420589226baeca2dcab74b7e2e8efa
+  PARENT_TESTED_CODE  7618a2dca5723909eecb3024cabc2ed2383ce0da / tree d1abe27f2e2197c41569c5973a68d6f7e42dc9bc
+  PARENT_DELIVERY     0d7fcf09f1e4562addbd7859cca7174fb9f573dd (evidence-only; NOT an ancestor of ENTRY_HEAD;
+                      rebased equivalent 1916aa0e0 is the actual parent HEAD; C1-touched blobs identical)
+  Parent evidence root .factory/evidence/ACT-CLINEMM-CONTAINMENT-RECOVERY-LIVENESS-01-C1/ —
+                      UNTOUCHED (22-entry SHA-256SUMS verified at admission); parent fixtures frozen
+  Parent runtime      installed extension 4.1.26-6bee5b8ae is NOT C1; live incident manual-incident-mxswzf0z-1-11cnke
+                      archive SHA-256 044a8e62c1f49180dac049aae8410d9fb883cea82faef1be5cba6b02997d1f4f (81475 bytes)
+                      was NOT re-analyzed here; candidate job cmd_mxswwusqasxganmb remains INFERRED only
+
+CODE DELTA (this ACT — source only)
+  7 modified production files + 1 new witness test
+    apps/vscode/src/sdk/automatic-incident-capture.ts          (+173/-1)
+    apps/vscode/src/sdk/automatic-incident-containment-provenance.ts (+26/-4)
+    apps/vscode/src/sdk/automatic-incident-export-runtime.ts   (+31/-1)
+    apps/vscode/src/sdk/automatic-incident-export-sources.ts   (+21/-1)
+    apps/vscode/src/sdk/automatic-incident-export.ts           (+42/-0)
+    apps/vscode/src/sdk/manual-incident-capture.ts             (+218/-3)
+    apps/vscode/src/sdk/reconciliation-diagnostic-capture.ts   (+223/-0)
+    apps/vscode/src/sdk/__tests__/containment-recovery-evidence-conservation01-c1c1.crlec01.test.ts (new, 598 lines)
+
+  No changes to CommandJobManager recovery policy, time horizons, retries, termination, receipt
+  acceptance, authorization, completion admission, runtime state machine, TWL, auto-approval, UI,
+  provider protocols or model behavior. No new public runtime/wire field; additive diagnostic
+  archive metadata only (blockingSetBoundary, reconciliationAcquisition, acquisition* manifest fields).
+
+TESTED SUBJECT
+  COMMIT  41327cdb2c74b33b63add039d3aaabd119234a85
+  TREE    c774f1d453d9e87ecd72f0a53b493a2bb5009718
+  PARENT  1916aa0e027de02db68c37327df311cad98c22bd (ENTRY_HEAD; evidence-only C1 parent)
+  Push    NOT PERFORMED (no push authorization established for this ACT).

@@ -1,0 +1,76 @@
+[0m[2m[35m$[0m [2m[1mvitest run --config vitest.config.ts "src/sdk/__tests__/containment-recovery-evidence-conservation01-c1c1.crlec01.test.ts"[0m
+(node:52665) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+ ❯ src/sdk/__tests__/containment-recovery-evidence-conservation01-c1c1.crlec01.test.ts (18 tests | 2 failed) 74ms
+     ✓ A1: a count from the HOLD boundary and an identity set replaced by a LATER evaluation are PARTIAL, not KNOWN_COMPLETE 3ms
+     ✓ A2: ONE evaluation that supplied BOTH a count and a matching identity set is KNOWN_COMPLETE 0ms
+     ✓ A3: count mismatch is PARTIAL, positive count without identities is UNKNOWN, exact zero with empty identities is KNOWN_EMPTY 0ms
+     ✓ A4: a historical / boundary-less incident never claims KNOWN_COMPLETE from cardinality alone 0ms
+     ✓ B1: DISABLED — an unarmed sink is distinguishable from an armed sink without events 2ms
+     ✓ B2: ARMED_NO_MATCHING_EVENTS — armed, nothing retained, nothing evicted, selection boundary named 1ms
+     ✓ B3: ARMED_MATCHING_EVENTS — armed and matching retained records 1ms
+     ✓ B4: ARMED_UNRELATED_EVENTS_ONLY — retained records exist but none match this subject 0ms
+     ✓ B5: ARMED_EVICTION_SUBJECT_LOSS_UNKNOWN — an eviction makes absence unattributable 0ms
+     ✓ B6: ACQUISITION_FAILED — a throwing acquisition is never reported as an empty capture 0ms
+     ✓ B7: the snapshot carries the sink generation, and re-arming bumps it 0ms
+     ✓ B8: the automatic capture boundary writes the same acquisition snapshot 0ms
+     ✓ B9: the acquisition classification survives the REAL export path into the manifest 36ms
+     × C1: a blocker's OLDER causal facts survive 16 newer same-session noise rows under byte pressure 11ms
+     × C2: two independent blockers of different ages are BOTH conserved; wrong-session noise never outranks them 6ms
+     ✓ C3: selection is deterministic, repeated selection is identical, and the persisted bytes stay bounded 11ms
+     ✓ C4: excess blockers beyond the quota record WHICH identities are missing, with explicit membership 0ms
+     ✓ C5: unknown blocking membership is preserved as unknown — no job identity is invented 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/containment-recovery-evidence-conservation01-c1c1.crlec01.test.ts > C — per-blocker causal capsule rather than the 16-newest source quota > C1: a blocker's OLDER causal facts survive 16 newer same-session noise rows under byte pressure
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/sdk/__tests__/containment-recovery-evidence-conservation01-c1c1.crlec01.test.ts:528:99
+    526|   // RED (C1's 16-newest policy): the three older causal rows were lost
+    527|   // because the 16 newer noise rows filled the quota.
+    528|   expect(retained.some((r) => r.event === "containment_failure_classif…
+       |                                                                                                   ^
+    529|   expect(retained.some((r) => r.event === "containment_terminal_state_…
+    530|   expect(retained.some((r) => r.event === "containment_ledger_blocking…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/sdk/__tests__/containment-recovery-evidence-conservation01-c1c1.crlec01.test.ts > C — per-blocker causal capsule rather than the 16-newest source quota > C2: two independent blockers of different ages are BOTH conserved; wrong-session noise never outranks them
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/sdk/__tests__/containment-recovery-evidence-conservation01-c1c1.crlec01.test.ts:560:27
+    558|   const jobs = new Set(retained.filter((r) => r.event === "containment…
+    559|   expect(jobs.has(JOB_A)).toBe(true)
+    560|   expect(jobs.has(JOB_B)).toBe(true)
+       |                           ^
+    561|   // The CAPSULE SELECTION never prefers a foreign-session row over the
+    562|   // subject's own, even when its job id matches a blocker.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 16 passed (18)
+   Start at  16:26:32
+   Duration  2.38s (transform 1.57s, setup 1.79s, import 473ms, tests 74ms, environment 0ms)
+
+[0m[31merror[0m[2m:[0m script [1m"test:vitest"[0m exited with code 1[0m
