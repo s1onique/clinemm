@@ -35,6 +35,14 @@ import {
 	AA01C3C4_PRODUCTION_VARIANTS,
 	type Aa01ProductionMutantSpec,
 } from "./aa01c3c4.production-mutants.roster"
+import {
+	classifyKill,
+	countFailed,
+	countSkipped,
+	parseVitestReport,
+	suiteGreen,
+	type VitestReport,
+} from "./aa01c3c4.production-mutants.report"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const REPO = resolve(HERE, "../../..")
@@ -83,10 +91,15 @@ if (outRaw.length === 0) {
 const outDir = resolve(outRaw)
 mkdirSync(outDir, { recursive: true })
 const runId = (process.env.AA01C3C4_PM_RUN_ID ?? "").trim() || randomBytes(8).toString("hex")
+if (!/^[A-Za-z0-9._-]+$/.test(runId) || runId === "." || runId === "..") {
+	process.stderr.write(`AA01C3C4_PM_RUN_ID is unsafe for path use: ${JSON.stringify(runId)}\n`)
+	process.exit(2)
+}
 
 /** Optional subset filter (comma separated registered variant ids). */
 const filterRaw = (process.env.AA01C3C4_PM_VARIANTS ?? "").trim()
 const requestedIds = filterRaw.length > 0 ? filterRaw.split(",").map((s) => s.trim()) : null
+const duplicateSelectors = requestedIds === null ? [] : [...new Set(requestedIds.filter((id, i) => requestedIds.indexOf(id) !== i))]
 const VARIANTS: readonly Aa01ProductionMutantSpec[] =
 	requestedIds === null
 		? AA01C3C4_PRODUCTION_VARIANTS
@@ -127,6 +140,16 @@ if (requestedIds !== null) {
 	for (const id of requestedIds) {
 		if (!VALID_VARIANT_IDS.has(id)) failures.push(`UNKNOWN_VARIANT_FILTER: ${id}`)
 	}
+	for (const id of duplicateSelectors) failures.push(`DUPLICATE_VARIANT_SELECTOR: ${id}`)
+}
+if (existsSync(join(outDir, "production-mutants-receipt.txt"))) {
+	failures.push("RUN_OUTPUT_PREEXISTING: production-mutants-receipt.txt")
+}
+if (existsSync(join(outDir, "production-mutants-detail.txt"))) {
+	failures.push("RUN_OUTPUT_PREEXISTING: production-mutants-detail.txt")
+}
+for (const v of VARIANTS) {
+	if ((v.expectedTokens ?? []).length === 0) failures.push(`MISSING_REQUIRED_DISCRIMINATOR_TOKENS: ${v.id}`)
 }
 const startHead = git(["rev-parse", "HEAD"]).out
 const startTree = git(["rev-parse", "HEAD^{tree}"]).out
@@ -175,10 +198,10 @@ if (!addWt.ok) {
 	abort()
 }
 const cleanupWt = (): void => {
-	// Remove ONLY the worktree we created, never the shared repo.
-	git(["worktree", "remove", "--force", wtPath])
+	// Remove ONLY the worktree we created, never the shared repo or other
+	// worktrees. Never run a global `git worktree prune` or a broad rm.
+	if (existsSync(wtPath)) git(["worktree", "remove", "--force", wtPath])
 	if (existsSync(wtPath)) rmSync(wtPath, { recursive: true, force: true })
-	git(["worktree", "prune"])
 }
 
 const wtHead = git(["-C", wtPath, "rev-parse", "HEAD"]).out
@@ -237,30 +260,21 @@ if (generatedDigest(REPO) !== generatedDigest(wtPath)) {
 // module must be a real file whose realpath is under the worktree (never a
 // symlink back to the authoritative checkout).
 const realpathOf = (p: string): string => spawnSync("realpath", [p], { encoding: "utf8" }).stdout.trim()
-const mutationTargetReal = realpathOf(join(wtPath, VARIANTS[0]!.file))
-if (!mutationTargetReal.startsWith(`${realpathOf(wtPath)}/`)) {
-	failures.push(`IMPORT_ESCAPE: ${VARIANTS[0]!.file} resolves to ${mutationTargetReal}`)
-	cleanupWt()
-	abort()
+const wtReal = realpathOf(wtPath)
+/** Per-variant pre-write containment: the targeted module must be a real
+ *  regular file INSIDE the isolated worktree (never a symlink back to the
+ *  authoritative checkout or a stale build). */
+for (const v of VARIANTS) {
+	const target = join(wtPath, v.file)
+	const targetReal = realpathOf(target)
+	if (!targetReal.startsWith(`${wtReal}/`)) {
+		failures.push(`IMPORT_ESCAPE: ${v.id} ${v.file} resolves to ${targetReal}`)
+		continue
+	}
+	const lst = spawnSync("ls", ["-l", target], { encoding: "utf8" }).stdout
+	if (lst.startsWith("l")) failures.push(`IMPORT_SYMLINK: ${v.id} ${v.file} is a symlink`)
 }
 
-interface VitestAssertion {
-	readonly title?: string
-	readonly status?: string
-	readonly failureMessages?: readonly string[]
-}
-interface VitestFile {
-	readonly name?: string
-	readonly status?: string
-	readonly message?: string
-	readonly assertionResults?: readonly VitestAssertion[]
-}
-interface VitestReport {
-	readonly numTotalTests?: number
-	readonly numFailedTests?: number
-	readonly numPassedTests?: number
-	readonly testResults?: readonly VitestFile[]
-}
 interface SuiteRun {
 	readonly exit: number
 	readonly signal: string | null
@@ -308,65 +322,17 @@ function runSuite(aliasStem: string, suiteRel: string): SuiteRun {
 	}
 }
 
-const leadToken = (title: string): string => (title.split(" — ")[0] ?? "").trim()
-
-function designatedAssertions(report: VitestReport | null, suiteRel: string, prefix: string): VitestAssertion[] {
-	const base = suiteRel.split("/").pop()!
-	const out: VitestAssertion[] = []
-	for (const f of report?.testResults ?? []) {
-		if (!(f.name ?? "").split("/").pop()!.includes(base.replace(/\.test\.ts$/, ""))) continue
-		for (const a of f.assertionResults ?? []) {
-			if (leadToken(a.title ?? "").startsWith(prefix)) out.push(a)
-		}
-	}
-	return out
-}
-
-function countFailed(report: VitestReport | null): number {
-	let failed = 0
-	for (const f of report?.testResults ?? []) for (const a of f.assertionResults ?? []) if (a.status === "failed") failed += 1
-	return failed
-}
-
-function suiteGreen(run: SuiteRun, suiteRel: string, designatedPrefix: string): { ok: boolean; why: string } {
-	if (run.timedOut) return { ok: false, why: "TIMEOUT" }
-	if (run.signal !== null) return { ok: false, why: `SIGNAL(${run.signal})` }
-	if (run.report === null) return { ok: false, why: `UNREADABLE_REPORT(exit=${run.exit})` }
-	if (run.exit !== 0) return { ok: false, why: `EXIT(${run.exit})` }
-	if (countFailed(run.report) !== 0) return { ok: false, why: "FAILED_CASES_PRESENT" }
-	const matches = designatedAssertions(run.report, suiteRel, designatedPrefix)
-	if (matches.length !== 1) return { ok: false, why: `CASE_IDENTITY(${designatedPrefix} matched ${matches.length})` }
-	if (matches[0]!.status !== "passed") return { ok: false, why: `CASE_STATUS(${String(matches[0]!.status)})` }
-	return { ok: true, why: "PASS" }
-}
-
-function classifiedKill(run: SuiteRun, spec: Aa01ProductionMutantSpec): { killed: boolean; reason: string } {
-	if (run.timedOut) return { killed: false, reason: "TIMEOUT" }
-	if (run.signal !== null) return { killed: false, reason: `SIGNAL(${run.signal})` }
-	if (run.report === null) return { killed: false, reason: `UNREADABLE_REPORT(exit=${run.exit})` }
-	if (run.exit !== 1) return { killed: false, reason: `EXIT(${run.exit})_NOT_SEMANTIC_TEST_FAILURE` }
-	const matches = designatedAssertions(run.report, spec.suite, spec.designatedCase)
-	if (matches.length !== 1) return { killed: false, reason: `CASE_IDENTITY(${spec.designatedCase} matched ${matches.length})` }
-	const a = matches[0]!
-	if (a.status === "skipped") return { killed: false, reason: "CASE_SKIPPED" }
-	if (a.status !== "failed") return { killed: false, reason: `CASE_STATUS(${String(a.status)})` }
-	const reason = (a.failureMessages ?? []).join(" ").replace(/\s+/g, " ").trim()
-	if (reason.length === 0) return { killed: false, reason: "EMPTY_ASSERTION_REASON" }
-	for (const token of spec.expectedTokens ?? []) {
-		if (!reason.includes(token)) return { killed: false, reason: `MISSING_SEMANTIC_TOKEN(${token})` }
-	}
-	return { killed: true, reason: reason.slice(0, 240) }
-}
-
 const baselineSuites = [...new Set(VARIANTS.map((v) => v.suite))]
+/** Every designated case identity for all variants sharing a suite. */
+const requiredPrefixesFor = (suite: string): string[] =>
+	[...new Set(VARIANTS.filter((v) => v.suite === suite).map((v) => v.designatedCase))]
 
 // 2. Baseline: unchanged witnesses are green in the isolated worktree.
 for (const suite of baselineSuites) {
 	const base = suite.split("/").pop()!
 	const run = runSuite(`baseline-${base}`, suite)
-	const prefix = VARIANTS.find((v) => v.suite === suite)!.designatedCase
-	const green = suiteGreen(run, suite, prefix)
-	detail.push(`BASELINE suite=${base} exit=${run.exit} failed=${countFailed(run.report)} ${green.ok ? "PASS" : "FAIL"}`)
+	const green = suiteGreen(run, suite, requiredPrefixesFor(suite))
+	detail.push(`BASELINE suite=${base} exit=${run.exit} failed=${countFailed(run.report)} skipped=${countSkipped(run.report)} ${green.ok ? "PASS" : "FAIL"}`)
 	if (!green.ok) failures.push(`BASELINE_NOT_POSITIVE: ${base} (${green.why})`)
 }
 
@@ -437,9 +403,8 @@ try {
 for (const suite of baselineSuites) {
 	const base = suite.split("/").pop()!
 	const run = runSuite(`restore-${base}`, suite)
-	const prefix = VARIANTS.find((v) => v.suite === suite)!.designatedCase
-	const green = suiteGreen(run, suite, prefix)
-	detail.push(`RESTORED suite=${base} exit=${run.exit} failed=${countFailed(run.report)} ${green.ok ? "PASS" : "FAIL"}`)
+	const green = suiteGreen(run, suite, requiredPrefixesFor(suite))
+	detail.push(`RESTORED suite=${base} exit=${run.exit} failed=${countFailed(run.report)} skipped=${countSkipped(run.report)} ${green.ok ? "PASS" : "FAIL"}`)
 	if (!green.ok) failures.push(`RESTORED_NOT_POSITIVE: ${base} (${green.why})`)
 }
 

@@ -58,6 +58,7 @@ export const AA01C3C4_PRODUCTION_VARIANTS: readonly Aa01ProductionMutantSpec[] =
 		to: "\t\t\tif (false) {",
 		suite: AA01C3C4_E01A_SUITE,
 		designatedCase: "P04-A/C-DENY-A",
+		expectedTokens: ["STACK_TRACE_ERROR"],
 	},
 	{
 		id: "PM-M04",
@@ -68,6 +69,7 @@ export const AA01C3C4_PRODUCTION_VARIANTS: readonly Aa01ProductionMutantSpec[] =
 		to: "\treturn true",
 		suite: AA01C3C4_RESPONSE_SUITE,
 		designatedCase: "R16-2:",
+		expectedTokens: ["to match object"],
 	},
 	{
 		id: "PM-M04-NO",
@@ -89,6 +91,7 @@ export const AA01C3C4_PRODUCTION_VARIANTS: readonly Aa01ProductionMutantSpec[] =
 		to: "\t\t\tif (false) {",
 		suite: AA01C3C4_R11P_SUITE,
 		designatedCase: "R11-P4b",
+		expectedTokens: ["expected 1 to be +0"],
 	},
 	{
 		id: "PM-M11",
@@ -99,6 +102,7 @@ export const AA01C3C4_PRODUCTION_VARIANTS: readonly Aa01ProductionMutantSpec[] =
 		to: "\t\tconst approved = true",
 		suite: AA01C3C4_E01A_SUITE,
 		designatedCase: "E01-A-NEG",
+		expectedTokens: ["to be called +0 times, but got 1 times"],
 	},
 	{
 		id: "PM-M07",
@@ -109,6 +113,7 @@ export const AA01C3C4_PRODUCTION_VARIANTS: readonly Aa01ProductionMutantSpec[] =
 		to: "\t\t\tif (false) {",
 		suite: AA01C3C4_E01A_SUITE,
 		designatedCase: "E01-A:",
+		expectedTokens: ["UNEXPECTED_MANUAL_PENDING"],
 	},
 ]
 
