@@ -1,0 +1,29 @@
+# HAR-04 W0 identity receipt (read-only, pinned objects)
+
+=== subject=clinemm root=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth
+/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth
+8902f5ce34de937c9d7b84df2b061d402978d10b
+c79ecbe27704078868cda5a09e965ec95fdce83c
+git@github.com:s1onique/clinemm.git
+refs/heads/main
+tracked/untracked status lines: 1
+in-progress git ops (MERGE/REBASE/CHERRY_PICK dirs): 0
+stash refs/stash 2419b000f533af247bce3457bbfa29118e96eb35
+
+=== subject=pi root=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/pi
+/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/pi
+a2f9e2d7d2b903a85286486cb270e904c81bba52
+e359a401ef9f52fda55edafc464bda7b9c0f6b7d
+https://github.com/earendil-works/pi.git
+refs/heads/main
+tracked/untracked status lines: 0
+in-progress git ops (MERGE/REBASE/CHERRY_PICK dirs): 0
+
+=== subject=omp root=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/oh-my-pi
+/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/oh-my-pi
+d934ed035eb7417ee0f0e8ecd5a15439437a6f6d
+2e243335fa9355e1050150320c2422145c9050f0
+https://github.com/can1357/oh-my-pi.git
+refs/heads/main
+tracked/untracked status lines: 0
+in-progress git ops (MERGE/REBASE/CHERRY_PICK dirs): 0

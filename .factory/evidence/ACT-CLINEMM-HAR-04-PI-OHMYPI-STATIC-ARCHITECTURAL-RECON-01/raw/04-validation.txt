@@ -1,0 +1,76 @@
+PASS json_parse:subjects.json
+PASS json_parse:source-index.json
+PASS json_parse:mechanism-matrix.json
+PASS json_parse:qualification.json
+PASS matrix_rows_H01_H12 :: ['H01', 'H02', 'H03', 'H04', 'H05', 'H06', 'H07', 'H08', 'H09', 'H10', 'H11', 'H12']
+PASS matrix_fields:H01
+PASS matrix_lineage:H01 :: SHARED_ADAPTED
+PASS matrix_disposition:H01 :: REUSE_WITH_ADAPTATION
+PASS matrix_evidence:H01 :: REAL_SOURCE
+PASS matrix_fields:H02
+PASS matrix_lineage:H02 :: SHARED_ADAPTED
+PASS matrix_disposition:H02 :: REJECT_WEAKER_GUARANTEE
+PASS matrix_evidence:H02 :: REAL_SOURCE
+PASS matrix_fields:H03
+PASS matrix_lineage:H03 :: SHARED_ADAPTED
+PASS matrix_disposition:H03 :: REUSE_WITH_ADAPTATION
+PASS matrix_evidence:H03 :: REAL_SOURCE
+PASS matrix_fields:H04
+PASS matrix_lineage:H04 :: SHARED_ADAPTED
+PASS matrix_disposition:H04 :: NOT_ESTABLISHED
+PASS matrix_evidence:H04 :: REAL_SOURCE
+PASS matrix_fields:H05
+PASS matrix_lineage:H05 :: DIFFERENT_MECHANISM
+PASS matrix_disposition:H05 :: REUSE_WITH_ADAPTATION
+PASS matrix_evidence:H05 :: REAL_SOURCE
+PASS matrix_fields:H06
+PASS matrix_lineage:H06 :: SHARED_ADAPTED
+PASS matrix_disposition:H06 :: REUSE_WITH_ADAPTATION
+PASS matrix_evidence:H06 :: REAL_SOURCE
+PASS matrix_fields:H07
+PASS matrix_lineage:H07 :: OMP_ONLY_AT_SUBJECT
+PASS matrix_disposition:H07 :: REJECT_WEAKER_GUARANTEE
+PASS matrix_evidence:H07 :: REAL_SOURCE
+PASS matrix_fields:H08
+PASS matrix_lineage:H08 :: SHARED_ADAPTED
+PASS matrix_disposition:H08 :: DEFER
+PASS matrix_evidence:H08 :: REAL_SOURCE
+PASS matrix_fields:H09
+PASS matrix_lineage:H09 :: DIFFERENT_MECHANISM
+PASS matrix_disposition:H09 :: REUSE_WITH_ADAPTATION
+PASS matrix_evidence:H09 :: REAL_SOURCE
+PASS matrix_fields:H10
+PASS matrix_lineage:H10 :: SHARED_ADAPTED
+PASS matrix_disposition:H10 :: REUSE_WITH_ADAPTATION
+PASS matrix_evidence:H10 :: REAL_SOURCE
+PASS matrix_fields:H11
+PASS matrix_lineage:H11 :: LINEAGE_NOT_ESTABLISHED
+PASS matrix_disposition:H11 :: NOT_ESTABLISHED
+PASS matrix_evidence:H11 :: NOT_ESTABLISHED
+PASS matrix_fields:H12
+PASS matrix_lineage:H12 :: LINEAGE_NOT_ESTABLISHED
+PASS matrix_disposition:H12 :: NOT_ESTABLISHED
+PASS matrix_evidence:H12 :: NOT_ESTABLISHED
+PASS falsification_rows_F01_F10 :: ['F01', 'F02', 'F03', 'F04', 'F05', 'F06', 'F07', 'F08', 'F09', 'F10']
+PASS falsification_runtime_marker
+PASS falsification_2113_pi
+PASS falsification_2113_omp
+PASS crosswalk_rows_C1_C9 :: ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9']
+PASS selected_findings_le_5 :: ['1', '2', '3', '4', '5']
+PASS new_candidates_le_5 :: 3
+PASS first_wave_slices_le_3 :: 3
+PASS first_wave_synthesis_present
+PASS all_used_refs_defined :: []
+PASS source_ref_blob_and_bounds :: []
+PASS subject_pin:clinemm
+PASS subject_pin:pi
+PASS subject_pin:omp
+PASS qualification_flag:RUNTIME_EXECUTION
+PASS qualification_flag:FORMAL_VERIFICATION_EXECUTION
+PASS qualification_flag:LIVE_QUALIFICATION
+PASS qualification_flag:PRODUCTION_DELTA
+PASS qualification_flag:PI_MUTATION
+PASS qualification_flag:OMP_MUTATION
+PASS qualification_flag:PUSH
+PASS qualification_row_counts
+OVERALL PASS

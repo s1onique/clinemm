@@ -1,0 +1,27 @@
+# HAR-04 bounded source-search receipt (read-only)
+# All searches via git show / git grep / git ls-tree / git rev-parse on pinned commits; no execution.
+
+## Pi (a2f9e2d7d2b903a85286486cb270e904c81bba52)
+- packages/agent/src/agent-loop.ts: runLoop, executeToolCalls, executeToolCallsParallel, prepareToolCall, runToolCall, shouldTerminateToolBatch, failToolCallsFromTruncatedMessage, streamAssistantResponse (lines read).
+- packages/agent/src/types.ts: ToolExecutionMode, QueueMode, AgentLoopConfig hooks, AgentTool, AgentEvent.
+- packages/agent/src/agent.ts: PendingMessageQueue, default queue modes one-at-a-time, processEvents awaits listeners, runWithLifecycle.
+- packages/coding-agent/src/core/agent-session.ts: _installAgentToolHooks, _beforeToolCall, _afterToolCall, _executeNestedToolCall, _queuePrompt, appendCompaction path.
+- packages/coding-agent/src/core/session-manager.ts: append-only JSONL tree, _persist appendFileSync no fsync, _rewriteFile.
+- packages/coding-agent/src/core/compaction/compaction.ts: CompactionPreparation, prepareCompaction.
+- packages/coding-agent/src/core/extensions/runner.ts: emitToolCall, emitToolResult.
+- Bounded negative: no task/subagent tool found under packages/coding-agent/src (ls-tree grep for task|subagent empty); packages/durable referenced only by apps/p2 (grep over coding-agent package/sdk/session showed no reference).
+
+## OMP (d934ed035eb7417ee0f0e8ecd5a15439437a6f6d)
+- packages/agent/src/agent-loop.ts: prepareToolCallDispatch, executeToolCalls doc, stream speculation coordinator creation/reconcile/attach, stream session open/update/finalize, takeStreamSession, afterToolCall, close on non-dispatch, transformContext/convertToLlm.
+- packages/agent/src/speculative-execution.ts: SpeculativeOperationCoordinator (register/take/discard/reconcile/authorizeLaunch).
+- packages/agent/src/tool-arguments.ts: validateAgentToolArguments lenient policy.
+- packages/agent/src/agent.ts: #emit does not await listeners; queue modes and mutation.
+- packages/coding-agent/src/task/: speculative-launch.ts (BatchArgsScanner, TaskLaunchSession, adopt/commit/discard/#launch), index.ts (speculation policy, #startSpeculative), settings.ts (cfgTaskSpeculativeLaunch default true).
+- packages/coding-agent/src/speculation/host.ts: authorizeLaunch policy gate.
+- packages/coding-agent/src/session/session-manager.ts + session-storage.ts: durability statements, append no fsync, expectedSize precondition.
+- packages/coding-agent/src/edit/: store.ts (EditStore), index.ts (expected content compare), schemas.ts (hashline edit params).
+- packages/coding-agent/src/tools/read.ts: whole-file hash tag.
+- packages/coding-agent/src/tools/memory-recall.ts, memory-retain.ts, memory-tool-support.ts; packages/coding-agent/src/hindsight/backend.ts; packages/coding-agent/src/memory-backend/settings.ts; docs/mnemosyne-memory-backend.md.
+
+## ClineMM (8902f5ce34de937c9d7b84df2b061d402978d10b)
+- HAR-03 CM-01..CM-21 anchors re-verified: git rev-parse HEAD:<path> equals HAR-03 blob for all 21 paths (no drift).

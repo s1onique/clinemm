@@ -1,0 +1,106 @@
+{
+ "act_id": "ACT-CLINEMM-HAR-04-PI-OHMYPI-STATIC-ARCHITECTURAL-RECON-01",
+ "campaign": "HAR - Harness Architecture Reconnaissance",
+ "executed_at_utc": "2026-12-18T22:30:00Z",
+ "executor": "codium-clinemm4",
+ "mode": "STATIC_ONLY / UPSTREAM_READ_ONLY / CLINEMM_EVIDENCE_ONLY",
+ "pinned_subjects": {
+  "clinemm": {
+   "head": "8902f5ce34de937c9d7b84df2b061d402978d10b",
+   "tree": "c79ecbe27704078868cda5a09e965ec95fdce83c"
+  },
+  "pi": {
+   "head": "a2f9e2d7d2b903a85286486cb270e904c81bba52",
+   "tree": "e359a401ef9f52fda55edafc464bda7b9c0f6b7d"
+  },
+  "omp": {
+   "head": "d934ed035eb7417ee0f0e8ecd5a15439437a6f6d",
+   "tree": "2e243335fa9355e1050150320c2422145c9050f0"
+  }
+ },
+ "parent_custody": {
+  "har01": {
+   "manifest": "verified 15 entries 0 failures",
+   "evidence_subtree_delivery": "b21ca6ed1590c018f7112fa9cd8d12612e1bd5ea",
+   "evidence_subtree_entry_head": "b21ca6ed1590c018f7112fa9cd8d12612e1bd5ea",
+   "ancestry": "ancestor of ENTRY_HEAD"
+  },
+  "har02": {
+   "manifest": "verified 14 entries 0 failures",
+   "evidence_subtree_delivery": "cc73524d0787bdcdd7f7cb420235c9629e613a63",
+   "evidence_subtree_entry_head": "cc73524d0787bdcdd7f7cb420235c9629e613a63",
+   "ancestry": "byte-equivalent subtree; delivery commit not ancestor"
+  },
+  "har03": {
+   "manifest": "verified 14 entries 0 failures",
+   "evidence_subtree_delivery": "6ccded6f78339117831c85c87e3087cc5a2151d9",
+   "evidence_subtree_entry_head": "6ccded6f78339117831c85c87e3087cc5a2151d9",
+   "ancestry": "byte-equivalent subtree; delivery commit not ancestor"
+  }
+ },
+ "lineage_scope": "No local common ancestor available (separate repositories, no object copying). Labels SHARED_IDENTICAL/SHARED_ADAPTED/OMP_ONLY_AT_SUBJECT/etc are semantic labels supported by divergent blobs and semantic correspondence, not ancestry proof. Shared lineage is not independent corroboration.",
+ "row_counts": {
+  "mechanism_matrix": 12,
+  "falsification_register": 10,
+  "inherited_crosswalk": 9,
+  "selected_findings": 5,
+  "new_candidates": 3,
+  "first_wave_slices": 3,
+  "source_references": {
+   "total": 88,
+   "pi": 33,
+   "omp": 34,
+   "clinemm": 21
+  }
+ },
+ "outcomes": {
+  "pi_selected_runtime": "@earendil-works/pi-agent-core loop (packages/agent/src/agent-loop.ts) driven by Agent and wrapped by pi-coding-agent AgentSession; packages/durable is present but not referenced by the sampled coding-agent path (bounded negative)",
+  "omp_selected_runtime": "@oh-my-pi/pi-agent-core loop (packages/agent/src/agent-loop.ts) with pre-dispatch prepare/hooks and stream-speculation coordinator; coding-agent session/task/edit/memory packages on top",
+  "paired_lineage_status": "LINEAGE_NOT_ESTABLISHED_BY_ANCESTRY / SEMANTIC_SHARED_ADAPTED with OMP_ONLY_AT_SUBJECT deltas (speculative launch, hash anchors, memory backend)",
+  "pi_issue2113_pinned_source_status": "SOURCE_PATH_EXCLUDES_REPORTED_RACE",
+  "omp_issue2113_pinned_source_status": "SOURCE_PATH_EXCLUDES_REPORTED_RACE (listener-await caveat: #emit does not await listeners)",
+  "omp_speculative_launch_status": "OBSERVED_DEFAULT_TRUE_WITH_POLICY_GATE; effect-before-final-validation is a SOURCE_COUNTEREXAMPLE_CANDIDATE; REJECT_WEAKER_GUARANTEE"
+ },
+ "unresolved_rows": {
+  "H04": "No request-series/epoch identity observed; reopen for provider-protocol recon",
+  "H11": "Provider adapters/model registry/auth not inspected; reopen with dedicated provider recon",
+  "H12": "Test/oracle harness not inspected; reopen with read-only test-harness recon",
+  "C1_F07": "No pre-effect durable claim in either subject; physical durability NOT_ESTABLISHED",
+  "C7": "Manifest-scoped extension capability enforcement NOT_ESTABLISHED",
+  "C3_F01": "No durable input admission in either subject; conservation across crash NOT_ESTABLISHED"
+ },
+ "reopen_conditions": [
+  "Reopen #2113 only under an authorized runtime-reproduction ACT with a pinned later commit if the source ordering changes.",
+  "Reopen OMP speculative launch only for a bounded pure-preparation investigation (zero effect, zero provider dispatch) with a falsifiable witness.",
+  "Reopen hashline validation-to-write race with a narrow source read of the OMP edit write path before any adoption.",
+  "Reopen memory trust boundary only after locating a ClineMM memory seam; cross-project leakage needs execution under its own authority.",
+  "Reopen C8 only if a held/stale summary predicate appears in later pinned source.",
+  "Reopen cross-process writer exclusion only with a witness or source proving exclusion (expectedSize precondition is not exclusion)."
+ ],
+ "flags": {
+  "RUNTIME_EXECUTION": "NOT_EXECUTED",
+  "FORMAL_VERIFICATION_EXECUTION": "NOT_EXECUTED",
+  "LIVE_QUALIFICATION": "NOT_EXECUTED",
+  "PRODUCTION_DELTA": "NONE",
+  "PI_MUTATION": "NONE",
+  "OMP_MUTATION": "NONE",
+  "PUSH": "NOT_PERFORMED",
+  "SCENARIOS": "NOT_EXECUTED",
+  "INTEGRATION_QUALIFICATION": "NOT_EXECUTED"
+ },
+ "validation_receipts": {
+  "json_parse": "PASS (subjects.json, source-index.json, mechanism-matrix.json, qualification.json)",
+  "matrix_population": "PASS H01-H12 exactly 12 rows; allowed lineage/disposition/evidence labels",
+  "falsification_population": "PASS F01-F10 exactly 10 rows; RUNTIME_STATUS=NOT_EXECUTED marker present",
+  "crosswalk_rows": "PASS C1-C9 exactly 9 rows",
+  "selected_findings": "PASS 5 selected; NEW candidates 3; first-wave slices 3 (<=3)",
+  "source_refs_and_bounds": "PASS 88 refs (33 PI, 34 OMP, 21 CM); every blob matches git rev-parse and every line range within pinned blob",
+  "all_used_refs_defined": "PASS (no undefined reference id in matrix/lifecycle/falsification/adoption text)",
+  "subject_pins": "PASS three pinned HEAD/tree pairs match frozen subjects.json",
+  "qualification_flags": "PASS all required NOT_EXECUTED/NONE/NOT_PERFORMED flags",
+  "prior_dossiers_preserved": "PASS HAR-01/02/03 manifests verified and evidence subtrees unchanged",
+  "manifest_verify": "pending_after_manifest (post-manifest verification recorded in terminal report, not inside the manifest)",
+  "git_diff_cached_check": "pending_after_staging (recorded in terminal report)"
+ },
+ "validation_receipt_file": "raw/04-validation.txt"
+}

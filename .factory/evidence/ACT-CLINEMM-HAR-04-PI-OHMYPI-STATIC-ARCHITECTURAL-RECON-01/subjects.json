@@ -1,0 +1,123 @@
+{
+ "act_id": "ACT-CLINEMM-HAR-04-PI-OHMYPI-STATIC-ARCHITECTURAL-RECON-01",
+ "campaign": "HAR - Harness Architecture Reconnaissance",
+ "frozen_at_utc": "2026-12-18T22:05:00Z",
+ "mode": "STATIC_ONLY / UPSTREAM_READ_ONLY / CLINEMM_EVIDENCE_ONLY",
+ "executor": "codium-clinemm4",
+ "admission_result": "ADMITTED",
+ "subjects": {
+  "clinemm": {
+   "role": "target-and-comparative-subject",
+   "absolute_path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+   "git_root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+   "remote_origin": "git@github.com:s1onique/clinemm.git",
+   "branch": "refs/heads/main",
+   "head_state": "attached",
+   "head_commit": "8902f5ce34de937c9d7b84df2b061d402978d10b",
+   "head_tree": "c79ecbe27704078868cda5a09e965ec95fdce83c",
+   "tracked_worktree_status": "clean at entry",
+   "untracked_at_entry": [
+    ".factory/evidence/ACT-CLINEMM-HAR-04-PI-OHMYPI-STATIC-ARCHITECTURAL-RECON-01/ (this new ACT-owned evidence root)"
+   ],
+   "in_progress_git_operations": "none",
+   "protected_stash_refs": [
+    {
+     "ref": "stash@{0}",
+     "oid": "2419b000f533af247bce3457bbfa29118e96eb35",
+     "inspected": false,
+     "disposition": "preserved by identity only; not inspected, not applied, not dropped"
+    }
+   ]
+  },
+  "pi": {
+   "role": "comparative-subject",
+   "absolute_path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/pi",
+   "git_root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/pi",
+   "remote_origin": "https://github.com/earendil-works/pi.git",
+   "branch": "refs/heads/main",
+   "head_state": "attached",
+   "head_commit": "a2f9e2d7d2b903a85286486cb270e904c81bba52",
+   "head_tree": "e359a401ef9f52fda55edafc464bda7b9c0f6b7d",
+   "tracked_worktree_status": "clean",
+   "untracked_at_entry": [],
+   "in_progress_git_operations": "none",
+   "protected_stash_refs": [],
+   "version_hints": {
+    "monorepo": "pi-monorepo (private)",
+    "agent_package": "@earendil-works/pi-agent-core 1.10.0",
+    "coding_agent_package": "@earendil-works/pi-coding-agent 1.10.0",
+    "agent_package_author": "Mario Zechner"
+   },
+   "source_generation": "packages: agent, ai, chord, codemode, coding-agent, durable, env, evals, mcp, schema, telemetry, tui",
+   "upstream_license": {
+    "spdx": "MIT",
+    "blob_id": "84a048b9045e3c033b64f816af23a8cfde001e06",
+    "path": "LICENSE",
+    "reuse_note": "MIT: reuse of design ideas unencumbered; literal source reuse would retain copyright and permission notice."
+   }
+  },
+  "omp": {
+   "role": "comparative-subject",
+   "absolute_path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/oh-my-pi",
+   "git_root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/oh-my-pi",
+   "remote_origin": "https://github.com/can1357/oh-my-pi.git",
+   "branch": "refs/heads/main",
+   "head_state": "attached",
+   "head_commit": "d934ed035eb7417ee0f0e8ecd5a15439437a6f6d",
+   "head_tree": "2e243335fa9355e1050150320c2422145c9050f0",
+   "tracked_worktree_status": "clean",
+   "untracked_at_entry": [],
+   "in_progress_git_operations": "none",
+   "protected_stash_refs": [],
+   "version_hints": {
+    "monorepo": "omp (private)",
+    "agent_package": "@oh-my-pi/pi-agent-core 19.8.2",
+    "coding_agent_package": "@oh-my-pi/pi-coding-agent 19.8.2",
+    "agent_package_contributor": "Mario Zechner",
+    "author": "Stencil Labs, Inc."
+   },
+   "source_generation": "packages: agent, ai, browser-relay, catalog, coding-agent, collab-web, metaharness, mnemopi, natives, omptype, snapcompact, stats, tui, typescript-edit-benchmark, utils, wire; Rust crates present (Cargo.toml), Bazel build files present",
+   "upstream_license": {
+    "spdx": "MIT",
+    "blob_id": "09a0c6c926a81c9d56dc3326cff1e5358c63c6d6",
+    "path": "LICENSE",
+    "reuse_note": "MIT: reuse of design ideas unencumbered; literal source reuse would retain copyright and permission notice."
+   }
+  }
+ },
+ "identity_reconciliation": {
+  "distinct_git_roots": true,
+  "expected_remotes_confirmed": true,
+  "pi_origin_identification": "earendil-works/pi confirmed by origin remote",
+  "omp_origin_identification": "can1357/oh-my-pi confirmed by origin remote",
+  "paired_lineage": "No local common ancestor is available: the two subjects are separate git repositories and neither contains the other objects. SHARED/lineage labels rest on semantic correspondence plus observed divergent blobs, not on ancestry proof.",
+  "mismatch": "none",
+  "halt_triggered": false
+ },
+ "parent_custody": {
+  "har01": {
+   "dossier": ".factory/evidence/ACT-CLINEMM-HAR-01-DSH-STATIC-ARCHITECTURAL-RECON-01/",
+   "reported_delivery_head": "1e858c3f9c3fd7c638049c331bfbe1866ceadc46",
+   "reported_tree": "622c6fb1a4a01fe660c4efe0c0f2b2efc2704be4",
+   "dsh_subject": "9e7a0955611d0ce6ad198b8b750cbb90ee1d120b",
+   "manifest": "SHA256SUMS verified (15 entries, 0 failures)",
+   "ancestry": "delivery commit is ancestor of ENTRY_HEAD; evidence subtree identical b21ca6ed1590c018f7112fa9cd8d12612e1bd5ea"
+  },
+  "har02": {
+   "dossier": ".factory/evidence/ACT-CLINEMM-HAR-02-SAKANA-STATIC-ARCHITECTURAL-RECON-01/",
+   "reported_delivery_head": "4d09e045cadab31c4b10c9d2a52e3cac3dad0670",
+   "reported_tree": "f9607cff5bf7951d97935f5c5af90074e42af447",
+   "sakana_subject": "84c4dc6e45ea554a964c7d989930cd5f312f6bdd",
+   "manifest": "SHA256SUMS verified (14 entries, 0 failures)",
+   "ancestry": "reported commit exists but is NOT an ancestor of ENTRY_HEAD; evidence subtree identical at delivery commit and ENTRY_HEAD cc73524d0787bdcdd7f7cb420235c9629e613a63"
+  },
+  "har03": {
+   "dossier": ".factory/evidence/ACT-CLINEMM-HAR-03-OPENCODE-STATIC-ARCHITECTURAL-RECON-01/",
+   "reported_delivery_head": "c022041276fa4d6225309c384645fc9adc9810f4",
+   "reported_tree": "0ad27941710553200fdc2a30e02c358cddd9177a",
+   "opencode_subject": "285ae0a4e7d11efa8591fed211fa4183957a5802",
+   "manifest": "SHA256SUMS verified (14 entries, 0 failures)",
+   "ancestry": "reported commit exists but is NOT an ancestor of ENTRY_HEAD; evidence subtree identical at delivery commit and ENTRY_HEAD 6ccded6f78339117831c85c87e3087cc5a2151d9"
+  }
+ }
+}
