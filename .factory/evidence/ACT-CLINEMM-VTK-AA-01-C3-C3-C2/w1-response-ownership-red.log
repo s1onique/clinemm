@@ -1,0 +1,71 @@
+(node:86442) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:86457) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2.response-ownership.host.test.ts > ACT-CLINEMM-VTK-AA-01-C3-C3-C2 W1 — P16 approval response ownership > R16-1: matching A NO settles A rejected with zero dispatch
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2.response-ownership.host.test.ts (4 tests | 2 failed) 61ms
+     ✓ R16-1: matching A NO settles A rejected with zero dispatch 35ms
+     × R16-2: delayed A YES while B is pending must not settle or dispatch B 10ms
+     × R16-3: delayed A NO while B is pending must not cancel B 7ms
+     ✓ R16-4: duplicate settlement inert; messageResponse preserves pending; fresh YES/NO still work 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2.response-ownership.host.test.ts > ACT-CLINEMM-VTK-AA-01-C3-C3-C2 W1 — P16 approval response ownership > R16-2: delayed A YES while B is pending must not settle or dispatch B
+AssertionError: expected undefined to match object { …(2) }
+
+- Expected:
+{
+  "messageTs": 2,
+  "toolCallId": "tc_aa01c3c3c2_R16_2_B",
+}
+
++ Received:
+undefined
+
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2.response-ownership.host.test.ts:189:40
+    187|    // EXPECTED CONTRACT: A remains settled; B remains actionable and
+    188|    // pending; no new dispatch from the stale response.
+    189|    expect(seam.pendingApprovalOwner()).toMatchObject({ toolCallId: too…
+       |                                        ^
+    190|    expect(seam.executorInvocations).toHaveLength(admissionsBeforeStale)
+    191|    expect(admissionsFor(seam, toolCallIdB)).toBe(0)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2.response-ownership.host.test.ts > ACT-CLINEMM-VTK-AA-01-C3-C3-C2 W1 — P16 approval response ownership > R16-3: delayed A NO while B is pending must not cancel B
+AssertionError: expected undefined to match object { …(2) }
+
+- Expected:
+{
+  "messageTs": 2,
+  "toolCallId": "tc_aa01c3c3c2_R16_3_B",
+}
+
++ Received:
+undefined
+
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2.response-ownership.host.test.ts:230:40
+    228|    // EXPECTED CONTRACT: A's stale rejection cannot cancel B; B remains
+    229|    // pending, no admission until matching B YES.
+    230|    expect(seam.pendingApprovalOwner()).toMatchObject({ toolCallId: too…
+       |                                        ^
+    231|    expect(seam.executorInvocations).toHaveLength(0)
+    232|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  15:32:26
+   Duration  5.70s (transform 3.68s, setup 2.58s, import 3.01s, tests 61ms, environment 0ms)
+
