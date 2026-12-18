@@ -265,4 +265,48 @@ describe("C3 P11 — current-occurrence revocation before dispatch", () => {
 			seam.cleanup()
 		}
 	})
+
+	it("R11-3 actual owner switch during evaluation: old-owner ALL snapshot cannot grant or dispatch under the new active owner", async () => {
+		const seam = await buildHostSeam("task-c3-r11-3")
+		try {
+			await seam.driveSessionAutoApprovalOverride("all")
+			expect(seam.boundOverride()).toBe("all")
+			const epochBefore = seam.minter.epoch
+
+			let gateEnteredResolve: (() => void) | undefined
+			const gateEntered = new Promise<void>((r) => {
+				gateEnteredResolve = r
+			})
+			let releaseGate: (() => void) | undefined
+			seam.setPathAuthorityGate(async () => {
+				gateEnteredResolve?.()
+				await new Promise<void>((r) => {
+					releaseGate = r
+				})
+			})
+
+			const toolCallId = "tc_c3_r11_3"
+			const run = runOne(seam, toolCallId, `head -20 ${seam.pkgPath}`)
+			await gateEntered
+			// REAL host owner switch while the authority evaluation is suspended:
+			// the active session id moves to the new owner AND the epoch fence bumps
+			// (frozen model `SwitchIdentity`).
+			seam.switchActiveOwner("task-c3-r11-3-successor")
+			expect(seam.currentSessionId()).toBe("task-c3-r11-3-successor")
+			expect(seam.minter.epoch).toBeGreaterThan(epochBefore)
+			seam.setPathAuthorityGate(undefined)
+			releaseGate?.()
+
+			await run
+			// The old owner's ALL snapshot is not the new owner's authority and the
+			// occurrence is not the new owner's occurrence: no dispatch, and no stale
+			// approval publication under the new active owner.
+			expect(admissionsFor(seam, toolCallId)).toBe(0)
+			expect(seam.pendingApprovalOwner()).toBeUndefined()
+			const decision = seam.decisions.find((d) => d.toolCallId === toolCallId)
+			expect(decision?.approved).not.toBe(true)
+		} finally {
+			seam.cleanup()
+		}
+	})
 })

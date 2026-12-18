@@ -175,6 +175,14 @@ export interface HostSeam {
 	overrideRebuildCalls: Array<{ prev: string }>
 	/** Install/clear a deterministic barrier at the real authority-evaluation await. */
 	setPathAuthorityGate: (gate: (() => Promise<void>) | undefined) => void
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C3-C3: switch the LIVE active owner — the active
+	 * session id moves to `nextSessionId` and the epoch fence bumps (the frozen
+	 * model `SwitchIdentity`). Old-owner grants/pending do not transfer.
+	 */
+	switchActiveOwner: (nextSessionId: string) => void
+	/** The current live active session id. */
+	currentSessionId: () => string
 	cleanup: () => void
 }
 
@@ -218,8 +226,15 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 	}
 
 	const queuedFollowUps: Array<{ sessionId: string; prompt: string }> = []
+	// ACT-CLINEMM-VTK-AA-01-C3-C3-C3 (W1 R11-3): the LIVE active owner identity.
+	// A real owner switch moves the active session id and bumps the epoch fence
+	// (frozen model `SwitchIdentity`); the fixture surfaces it through
+	// `switchActiveOwner`.
+	let liveSessionId = sessionId
 	const activeSession = {
-		sessionId,
+		get sessionId(): string {
+			return liveSessionId
+		},
 		isRunning: true,
 		sdkHost: { pendingPrompts: async () => [] as unknown[] },
 	}
@@ -363,7 +378,7 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 	}
 	const productionResolveHostAuthorization = buildSdkControllerResolveHostAuthorization({
 		getPersistedAutoApprovalSettings: () => settings.persisted,
-		getSessionId: () => sessionId,
+		getSessionId: () => liveSessionId,
 		getOverride: (sid) => store.getOverride(sid),
 		resolveActiveTemporaryExternalCanonicalRoots: () =>
 			resolveActiveTemporaryExternalCanonicalRootsFromBackingFile({ backingFilePath }),
@@ -386,7 +401,7 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 	})
 	const evaluateCommandToolApproval = async (request: ToolApprovalRequest) => {
 		const result = await callback({
-			sessionId,
+			sessionId: liveSessionId,
 			toolName: request.toolName,
 			input: request.input,
 		})
@@ -404,7 +419,7 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 
 	coordinator = new SdkInteractionCoordinator({
 		messages,
-		getSessionId: () => sessionId,
+		getSessionId: () => liveSessionId,
 		postStateToWebview,
 		getMinter: () => minter,
 		setTurnPhase: (phase, anchorTs, writerId) =>
@@ -592,6 +607,11 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 		driveSessionAutoApprovalOverride,
 		overrideRebuildCalls,
 		setPathAuthorityGate,
+		switchActiveOwner: (nextSessionId: string) => {
+			liveSessionId = nextSessionId
+			minter.bumpEpoch()
+		},
+		currentSessionId: () => liveSessionId,
 		cleanup,
 	}
 }
