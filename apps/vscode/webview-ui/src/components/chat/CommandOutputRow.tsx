@@ -123,6 +123,7 @@ export const CommandOutputRow = memo(
 		isCommandRejected = false,
 		isCommandBackgrounded = false,
 		liveProjectionTerminalReason,
+		isResultNotRecorded = false,
 		isBackgroundExec = false, // vscodeTerminalExecutionMode === "backgroundExec"
 		onCancelCommand,
 		icon,
@@ -163,6 +164,15 @@ export const CommandOutputRow = memo(
 			| "terminal"
 			| "unknown"
 		isBackgroundExec?: boolean
+		/**
+		 * ACT-CLINEMM-HAA-02-05: PRESENTATION-ONLY. True iff the projected
+		 * historical row carries `resultNotRecorded` — the persisted
+		 * occurrence has NO attributable result in the available transcript.
+		 * It is an EVIDENCE fact, not an effect verdict: the row must state the
+		 * fact-limited distinction (and must not present the absence as a
+		 * completed execution or as a failure). No action is derived from it.
+		 */
+		isResultNotRecorded?: boolean
 		onCancelCommand?: (jobId?: string) => void
 		icon?: JSX.Element | null
 		title?: JSX.Element | null
@@ -264,6 +274,7 @@ export const CommandOutputRow = memo(
 										isCommandRejected,
 										isCommandBackgrounded,
 										liveProjectionTerminalReason,
+										isResultNotRecorded,
 									)}
 								</span>
 							</div>
@@ -388,6 +399,12 @@ const CommandStatusMap = {
 	// presented as a success.
 	unknown: "Execution status unavailable",
 	terminal: "Terminated — outcome unavailable",
+	// ACT-CLINEMM-HAA-02-05: a PERSISTED historical occurrence with no
+	// attributable result in the available transcript. "Completed" would claim
+	// a terminal outcome the transcript never recorded; this states only the
+	// evidence fact (missing result — NOT missing effect) and is not a failure
+	// verdict and not an action prompt.
+	resultNotRecorded: "No recorded result — outcome unknown",
 }
 
 /**
@@ -418,6 +435,7 @@ function getCommandStatusText(
 		| "containment_failed"
 		| "terminal"
 		| "unknown",
+	isResultNotRecorded = false,
 ): string {
 	// Lifecycle dominates completion: a row stamped as rejected before
 	// execution is finalized at the request boundary, not execution.
@@ -452,6 +470,14 @@ function getCommandStatusText(
 	}
 	if (isPending) {
 		return CommandStatusMap.pending
+	}
+	// ACT-CLINEMM-HAA-02-05: a PERSISTED historical occurrence with no
+	// attributable result states only the evidence fact — never "Completed"
+	// (which would claim an outcome the transcript never recorded) and never a
+	// failure verdict. Live/pending/backgrounded/terminal-projection states
+	// above keep their own truthful presentation.
+	if (isResultNotRecorded) {
+		return CommandStatusMap.resultNotRecorded
 	}
 	if (isCompleted) {
 		return CommandStatusMap.completed

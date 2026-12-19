@@ -906,7 +906,12 @@ export const ChatRowContent = memo(
 					isCommandExecuting={isCommandExecuting}
 					isCommandPending={isCommandPending}
 					isCommandRejected={isCommandRejected}
+					// ACT-CLINEMM-HAA-02-05: PRESENTATION-ONLY evidence marker
+					// from the persisted-history projection. It is passed
+					// straight through and never feeds a control, an action
+					// handler, a completion/approval predicate or a prompt.
 					isOutputFullyExpanded={isOutputFullyExpanded}
+					isResultNotRecorded={message.resultNotRecorded === true}
 					liveProjectionTerminalReason={liveProjectionTerminalReason}
 					message={message}
 					onCancelCommand={onCancelCommand}

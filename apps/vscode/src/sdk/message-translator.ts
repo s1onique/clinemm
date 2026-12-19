@@ -3439,9 +3439,27 @@ export function sdkMessagesToClineMessages(
 	)
 	const pendingToolUses = new Map<string, SdkToolUseBlock>()
 
+	// ACT-CLINEMM-HAA-02-05: a persisted tool occurrence that reaches the end of
+	// its pending window with NO matching `tool_result` (the `tool_use_id`
+	// linkage is the positive evidence, established at the matched branch
+	// below) is projected by this flush. The PRESENTATION-ONLY
+	// `resultNotRecorded` marker is stamped on the projected command row so the
+	// operator-visible row can state the fact-limited distinction
+	// "No recorded result — outcome unknown" instead of reusing the ordinary
+	// completed status. It records an EVIDENCE fact only: it is not an effect
+	// verdict, it never invents output or an error, and no action may derive
+	// from it. The row's `text` (copyable command / serialized result) is
+	// untouched; the marker is not persisted and does not change the trailing
+	// `ask:"completion_result"` row, the status read, or any control.
 	const flushUnmatchedToolUses = () => {
 		for (const toolUse of pendingToolUses.values()) {
-			clineMessages.push(...finalizePersistedToolUse(toolUse, state))
+			const emittedRows = finalizePersistedToolUse(toolUse, state)
+			for (const row of emittedRows) {
+				if (row.say === "command") {
+					row.resultNotRecorded = true
+				}
+			}
+			clineMessages.push(...emittedRows)
 		}
 		pendingToolUses.clear()
 	}

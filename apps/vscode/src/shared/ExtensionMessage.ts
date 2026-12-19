@@ -1861,6 +1861,43 @@ export interface ClineMessage {
 	 */
 	supersededCompletionReport?: boolean
 	/**
+	 * ACT-CLINEMM-HAA-02-05: PRESENTATION-ONLY marker stamped on a
+	 * `say:"command"` row that was projected from a PERSISTED historical tool
+	 * occurrence whose matching `tool_result` is ABSENT from the available
+	 * persisted transcript.
+	 *
+	 * It records an EVIDENCE fact (no attributable result was recorded for this
+	 * occurrence), never an effect verdict:
+	 *
+	 *   - missing result is NOT missing effect: the operation may or may not
+	 *     have taken effect, and its effect cannot be determined from the
+	 *     transcript;
+	 *   - a reported failure is NOT proof of no effect, and an observed EMPTY
+	 *     result is an observed result (it is NOT marked);
+	 *   - persisted session status is NOT a per-occurrence effect verdict;
+	 *   - read-only presentation is NOT execution authority: NO consumer may
+	 *     derive retry, replay, resume, recovery, approval, completion or any
+	 *     other action from this marker.
+	 *
+	 * Stamped ONLY by the persisted-history projection's unmatched-occurrence
+	 * flush (`sdkMessagesToClineMessages` → `flushUnmatchedToolUses`), where
+	 * presence/absence of an attributable result is positively established by
+	 * the real `tool_use_id` linkage. It is never persisted (it is not part of
+	 * the stored SDK transcript) and is never inferred from text, timestamps,
+	 * row order, status or the `completion_result` marker.
+	 *
+	 * The row's `text` is always the unchanged original row content: the
+	 * annotation is a separate presentation field, so the copyable command
+	 * text, the serialized result and the model/provider conversation are
+	 * unaffected.
+	 *
+	 * ABSENT means the occurrence was NOT classified as having a missing
+	 * recorded result (matched result, observed empty result, reported error,
+	 * live streaming row, or any row not produced by the historical
+	 * unmatched-occurrence flush).
+	 */
+	resultNotRecorded?: boolean
+	/**
 	 * ACT-CLINEMM-TWL-TERMINAL-TELEMETRY-01 (W2): the HOST-GENERATED terminal
 	 * telemetry footer for this closing report.
 	 *
