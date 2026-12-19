@@ -57,6 +57,7 @@ import {
 	buildSdkControllerPathAuthorityEvidence,
 	buildSdkControllerResolveHostAuthorization,
 } from "../SdkController"
+import { resolveExperimentalSandboxMode } from "../sandbox-policy"
 import { SdkInteractionCoordinator, type ToolApprovalRequest } from "../sdk-interaction-coordinator"
 import { SdkMessageCoordinator } from "../sdk-message-coordinator"
 import { evaluateCommandToolApprovalWithPlan, getCommandHostAuthorization } from "../sdk-tool-policies"
@@ -704,6 +705,8 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5 X04 (P04) hardened-plan conservation", 
 
 		// 3. Real refusal: absorbing DENY from the planner-failure branch.
 		expect(seam.decisions).toHaveLength(1)
+		expect(seam.decisions[0].approved, "RP17_INVALID_REQUIRED_PLAN_VETO").toBe(false)
+		expect(seam.decisions[0].source, "RP17_INVALID_REQUIRED_PLAN_VETO_SOURCE").toBe("execution_plan_invalid")
 		expect(seam.decisions[0]).toMatchObject({
 			toolCallId,
 			approved: false,
@@ -2453,7 +2456,18 @@ function makeControlledBackend(mode: "ok" | "throw", prepares: CapturedPrepare[]
 	} as unknown as SandboxBackend
 }
 
-function buildW2Harness(opts?: { backend?: "ok" | "none" | "throw" }) {
+function buildW2Harness(opts?: {
+	backend?: "ok" | "none" | "throw"
+	/**
+	 * C5-C3-C4-C1-C2-C5 (W1 SP-S02-BARRIER): deterministic observation
+	 * barrier INSIDE the counted wrapper, i.e. AFTER the real SDK
+	 * authorization decision + admission and BEFORE the real selected
+	 * `createVscodeRunCommandsTool.execute` (and therefore before the real
+	 * `CommandJobManager.start` consumes the runtime-issued obligation).
+	 * The hook is awaited; it never alters the input or the returned value.
+	 */
+	onBeforeRawExecute?: (observation: { index: number; toolCallId: string | undefined; input: unknown }) => Promise<void> | void
+}) {
 	const backendMode = opts?.backend ?? "ok"
 	const prepares: CapturedPrepare[] = []
 	const supervisors: CapturedSupervisor[] = []
@@ -2489,7 +2503,11 @@ function buildW2Harness(opts?: { backend?: "ok" | "none" | "throw" }) {
 		execute: (input: unknown, context: AgentToolContext) => Promise<unknown>
 	}
 	countedTool.execute = async (input: unknown, context: AgentToolContext) => {
-		admissions.push({ toolCallId: (context as { toolCallId?: string }).toolCallId, input })
+		const toolCallId = (context as { toolCallId?: string }).toolCallId
+		admissions.push({ toolCallId, input })
+		if (opts?.onBeforeRawExecute) {
+			await opts.onBeforeRawExecute({ index: admissions.length - 1, toolCallId, input })
+		}
 		const out = await (rawTool as unknown as { execute: (i: unknown, c: AgentToolContext) => Promise<unknown> }).execute(
 			input,
 			context,
@@ -2946,6 +2964,133 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 W2 S01–S04 real manager consumptio
 				expect(perCommandCaps.filter((c) => c !== undefined)).toEqual([
 					{ kind: "filesystem-create-only", roots: [probe.rootCanonical] },
 				])
+			} finally {
+				await disposeW2Harness(h)
+			}
+		})
+	})
+
+	it("SP-S02-BARRIER (RP-15): availability SELECTED at authorization, flips AFTER authorization and BEFORE the real manager consumes the obligation — real manager refuses seatbelt-required-but-unavailable, zero prepare/supervisor, no host-shell fallback", async () => {
+		configureControlledDarwinProbe()
+		await withControlledPlatform("darwin", async () => {
+			// Availability is PRESENT while the SDK authorizes and admits.
+			delete process.env.CLINEMM_EXPERIMENTAL_SANDBOX
+			const seam = buildSeam({ sandboxMode: "seatbelt-experimental" as SandboxMode })
+			seam.store.setOverride(seam.state.sessionId, "all")
+			const observations: Array<{ stage: string; available: string | undefined }> = []
+			let barrierFired = false
+			const h = buildW2Harness({
+				onBeforeRawExecute: () => {
+					// Deterministic actual boundary: AFTER the real SDK
+					// authorization/admission, BEFORE the real selected
+					// run_commands tool and therefore BEFORE the real manager
+					// consumes the runtime-issued obligation.
+					barrierFired = true
+					observations.push({
+						stage: "barrier-before-flip",
+						available: resolveExperimentalSandboxMode(),
+					})
+					// ONLY the real availability input changes at the barrier.
+					process.env.CLINEMM_EXPERIMENTAL_SANDBOX = "off"
+					observations.push({
+						stage: "barrier-after-flip",
+						available: resolveExperimentalSandboxMode(),
+					})
+				},
+			})
+			try {
+				const toolCallId = "tc_sp_s02_barrier"
+				const runtime = buildRuntimeWithTools(
+					seam,
+					[h.countedTool],
+					[toolCallStep(toolCallId, { commands: ["/bin/echo c5c5-barrier"] }), finishStep],
+				)
+				const result = await runtime.run("SP-S02 barrier")
+				expect(result.status).toBe("completed")
+
+				expect(barrierFired).toBe(true)
+				expect(observations.find((o) => o.stage === "barrier-before-flip")?.available).toBe("seatbelt-experimental")
+				expect(observations.find((o) => o.stage === "barrier-after-flip")?.available).toBeUndefined()
+
+				// Real policy decision produced the typed mandatory obligation.
+				expect(seam.decisions).toHaveLength(1)
+				expect(seam.decisions[0].mandatorySeatbeltExecution, "SP_S02_BARRIER_DECISION_OBLIGATION_TYPED").toBe(true)
+				expect(seam.decisions[0]).toMatchObject({
+					toolCallId,
+					approved: true,
+					kind: "allow",
+					source: "host_mode_all_seatbelt_required",
+					mandatorySeatbeltExecution: true,
+				})
+
+				// One SDK admission, one real manager start, obligation on the
+				// context the manager consumed AFTER the flip.
+				expect(h.admissions).toHaveLength(1)
+				expect(h.startSpy).toHaveBeenCalledTimes(1)
+				const managerContext = h.startSpy.mock.calls[0][1] as AgentToolContext & {
+					mandatorySeatbeltExecution?: boolean
+				}
+				expect(managerContext.mandatorySeatbeltExecution, "SP_S02_BARRIER_MANDATORY_OBLIGATION_REACHES_MANAGER").toBe(
+					true,
+				)
+				expect(managerContext.toolCallId).toBe(toolCallId)
+
+				// No prepare, no controlled supervisor, no host-shell fallback.
+				expect(h.prepares, "SP_S02_BARRIER_NO_PREPARE_WHEN_UNAVAILABLE").toHaveLength(0)
+				expect(h.supervisors, "SP_S02_BARRIER_NO_HOST_SHELL_FALLBACK").toHaveLength(0)
+				expect(JSON.stringify(h.results), "SP_S02_BARRIER_REFUSAL_SIGNAL").toContain("seatbelt-required-but-unavailable")
+			} finally {
+				delete process.env.CLINEMM_EXPERIMENTAL_SANDBOX
+				await disposeW2Harness(h)
+			}
+		})
+	})
+
+	it("RP-17: required hardened plan reaches the real selected run_commands tool/manager consumer — transformed hardened argv at prepare/supervisor, no raw command substitution", async () => {
+		configureControlledDarwinProbe()
+		await withControlledPlatform("darwin", async () => {
+			delete process.env.CLINEMM_EXPERIMENTAL_SANDBOX
+			const seam = buildSeam({ sandboxMode: "seatbelt-experimental" as SandboxMode })
+			seam.store.setOverride(seam.state.sessionId, "all")
+			const h = buildW2Harness()
+			try {
+				const toolCallId = "tc_rp17_actual_consumer"
+				const runtime = buildRuntimeWithTools(
+					seam,
+					[h.countedTool],
+					[toolCallStep(toolCallId, { commands: ["git diff --stat"] }), finishStep],
+				)
+				const result = await runtime.run("RP-17 actual consumer")
+				expect(result.status).toBe("completed")
+
+				expect(seam.decisions).toHaveLength(1)
+				expect(seam.decisions[0]).toMatchObject({
+					toolCallId,
+					approved: true,
+					hasExecutionPlan: true,
+				})
+
+				// The actual admitted input is the HARDENED transformed input.
+				expect(h.admissions).toHaveLength(1)
+				const admittedInput = JSON.stringify(h.admissions[0].input)
+				expect(admittedInput, "RP17_RAW_COMMAND_NOT_SUBSTITUTED").not.toContain('"git diff --stat"')
+				expect(admittedInput, "RP17_TRANSFORMED_INPUT_NO_EXT_DIFF").toContain("--no-ext-diff")
+				expect(admittedInput, "RP17_TRANSFORMED_INPUT_NO_TEXTCONV").toContain("--no-textconv")
+
+				// The real manager received the transformed command.
+				expect(h.startSpy).toHaveBeenCalledTimes(1)
+				const startOptions = h.startSpy.mock.calls[0][0] as { command: string }
+				expect(startOptions.command, "RP17_MANAGER_HARDENED_ARGV").toContain("--no-ext-diff")
+				expect(startOptions.command, "RP17_MANAGER_HARDENED_ARGV_TEXTCONV").toContain("--no-textconv")
+
+				// Controlled supervisor observes the prepared argv carrying the
+				// transformed hardened command (no raw fallback).
+				expect(h.prepares, "RP17_REAL_PREPARE_BOUNDARY").toHaveLength(1)
+				expect(h.supervisors, "RP17_REAL_SUPERVISOR_BOUNDARY").toHaveLength(1)
+				const supervisor = h.supervisors[0]
+				const supervisorArgv = [supervisor.executable, ...supervisor.args].join(" ")
+				expect(supervisorArgv, "RP17_PREPARED_ARGV_HARDENED").toContain("--no-ext-diff")
+				expect(supervisorArgv, "RP17_PREPARED_ARGV_NO_TEXTCONV").toContain("--no-textconv")
 			} finally {
 				await disposeW2Harness(h)
 			}

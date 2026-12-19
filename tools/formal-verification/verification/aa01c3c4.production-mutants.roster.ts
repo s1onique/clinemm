@@ -374,6 +374,87 @@ export const AA01C3C4_PRODUCTION_VARIANTS: readonly Aa01ProductionMutantSpec[] =
 		expectedTokens: ["X14_4B_ROOT_SUBSTITUTION_MUST_NOT_GRANT"],
 	},
 	{
+		// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C5 (W1) — RP-15 / mandatory Seatbelt
+		// obligation. RP-15 carries NO proof family in the frozen contract, so
+		// this variant is registered with an EMPTY family list (an extra
+		// concrete protection, not an invented proof family).
+		//
+		// The governing production predicate is the executor-side obligation
+		// projection in the real `evaluateCommandToolApprovalWithPlan`: the
+		// typed `mandatorySeatbeltExecution` flag is `true` iff the canonical
+		// lattice emitted `host_mode_all_seatbelt_required`. Dropping ONLY that
+		// projection (forcing the flag to `false`) makes the runtime-supplied
+		// obligation absent at the real manager consumer, so the
+		// seatbelt-required-but-unavailable refusal never fires and the
+		// post-authorization availability break reaches the host shell.
+		id: "PM-RP15-OBLIGATION",
+		families: [],
+		defect: "executor-side mandatory Seatbelt obligation projection dropped (typed flag forced false)",
+		file: AA01C3C4_POLICY_SOURCE,
+		from: '\t\tapproved: result.decision.kind === "allow",\n\t\tdecision: result.decision,\n\t\texecutionPlan,\n\t\tmandatorySeatbeltExecution: result.decision.source === "host_mode_all_seatbelt_required",',
+		to: '\t\tapproved: result.decision.kind === "allow",\n\t\tdecision: result.decision,\n\t\texecutionPlan,\n\t\tmandatorySeatbeltExecution: false,',
+		suite: AA01C3C4_C5_SUITE,
+		designatedCase: "SP-S02-BARRIER",
+		expectedTokens: ["SP_S02_BARRIER_DECISION_OBLIGATION_TYPED"],
+	},
+	{
+		// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C5 (W1) — RP-15 / mandatory Seatbelt
+		// obligation ENFORCEMENT at the real manager consumer. The governing
+		// production guard is the top-of-`start()` availability gate: when the
+		// runtime-issued obligation is present and the operator's availability
+		// input resolves to `undefined`, the command MUST NOT fall through to
+		// the unsandboxed host shell. Disabling ONLY that availability refusal
+		// (the obligation flag itself stays `true`) lets the post-authorization
+		// availability break reach a host-shell spawn: 1 supervisor instead of 0.
+		id: "PM-RP15-UNAVAILABLE",
+		families: [],
+		defect: "manager seatbelt-required-but-unavailable refusal disabled (obligated command falls through to host-shell fallback)",
+		file: "apps/vscode/src/sdk/command-job-manager.ts",
+		from: "\t\tif (mandatorySeatbeltExecution && resolveExperimentalSandboxMode() === undefined) {",
+		to: "\t\tif (false && mandatorySeatbeltExecution && resolveExperimentalSandboxMode() === undefined) {",
+		suite: AA01C3C4_C5_SUITE,
+		designatedCase: "SP-S02-BARRIER",
+		expectedTokens: ["SP_S02_BARRIER_NO_HOST_SHELL_FALLBACK"],
+	},
+	{
+		// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C5 (W1) — RP-17 / required hardened
+		// plan CONSUMPTION. The governing production seam is the `@cline/agents`
+		// runtime's structural enforcement of the execution-plan contract: it
+		// adopts the hardened `transformedInput` and NEVER the raw model input.
+		// Deleting ONLY that adoption lets the raw `git diff --stat` reach the
+		// real selected run_commands tool and the real manager (no raw-command
+		// substitution guard fires downstream).
+		id: "PM-RP17-CONSUME",
+		families: [],
+		defect: "runtime adoption of the required hardened plan transformedInput removed (raw model command substituted)",
+		file: AA01C3C4_AGENTS_SOURCE_RUNTIME,
+		from: "\t\t\t\t\tinput = approval.executionPlan.transformedInput;",
+		to: "\t\t\t\t\t// MUTATION PM-RP17-CONSUME: raw model input is used instead of the hardened transformed input",
+		suite: AA01C3C4_C5_SUITE,
+		designatedCase: "RP-17:",
+		expectedTokens: ["RP17_RAW_COMMAND_NOT_SUBSTITUTED"],
+		vitestConfig: AA01C3C4_AGENTS_SOURCE_CONFIG,
+	},
+	{
+		// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C5 (W1) — RP-17 / invalid required
+		// plan VETO. The governing production guard is the fail-closed branch in
+		// the real evaluator: when a safe execution profile is required and the
+		// plan could NOT be constructed, the verdict MUST be an absorbing DENY
+		// (`execution_plan_invalid`). Disabling ONLY that veto returns the
+		// underlying ALLOW with no plan, so the runtime admits the operation
+		// without a hardened plan (0 -> 1 SDK admissions, ordinary YES inert lost).
+		id: "PM-RP17-VETO",
+		families: [],
+		defect: "required-hardened-plan invalid-plan veto disabled (ALLOW returned with no plan instead of execution_plan_invalid DENY)",
+		file: AA01C3C4_POLICY_SOURCE,
+		from: "\tif (requiresPlan && !executionPlan) {",
+		to: "\tif (false && requiresPlan && !executionPlan) {",
+		suite: AA01C3C4_C5_SUITE,
+		designatedCase: "X04-1",
+		expectedTokens: ["RP17_INVALID_REQUIRED_PLAN_VETO"],
+		vitestConfig: AA01C3C4_AGENTS_SOURCE_CONFIG,
+	},
+	{
 		// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C4-C1 (W1) — RP-19 / parser-fallback
 		// provenance gate. RP-19 carries NO proof family in the frozen contract
 		// (proofFamilies: []), so this variant is registered with an EMPTY family
