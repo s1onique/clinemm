@@ -1,0 +1,18 @@
+$ bun test factory/scripts/sdk-artifact-freshness.test.ts
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+factory/scripts/sdk-artifact-freshness.test.ts:
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01 — SDK artifact freshness prerequisite[2m >[0m[1m AFV-01 resolution positive: compiled-dist artifacts classified and closure resolved[0m [0m[2m[[1m354.41ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01 — SDK artifact freshness prerequisite[2m >[0m[1m AFV-02 stale discriminator: source change with old dist is rebuilt BEFORE acceptance[0m [0m[2m[[1m280.87ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01 — SDK artifact freshness prerequisite[2m >[0m[1m AFV-03 transitive dependency freshness: shared precedes dependent and failure refuses downstream[0m [0m[2m[[1m411.77ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01 — SDK artifact freshness prerequisite[2m >[0m[1m AFV-04 modified/missing artifact: content-authoritative (same-mtime) and missing detections[0m [0m[2m[[1m252.34ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01 — SDK artifact freshness prerequisite[2m >[0m[1m AFV-05 wrong resolution / unsupported route: foreign path rejected, source-direct verified[0m [0m[2m[[1m108.73ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01 — SDK artifact freshness prerequisite[2m >[0m[1m AFV-06 build failure / incomplete output: no qualification and no receipt reuse[0m [0m[2m[[1m354.33ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01 — SDK artifact freshness prerequisite[2m >[0m[1m AFV-07 input changed between verification and acceptance: post-run reverify rejects[0m [0m[2m[[1m188.24ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01 — SDK artifact freshness prerequisite[2m >[0m[1m AFV-09 repeated unchanged valid run: only closure rebuilt, deterministic, no unrelated package[0m [0m[2m[[1m587.09ms[0m[2m][0m
+
+[0m[32m 8 pass[0m
+[0m[2m 0 fail[0m
+ 47 expect() calls
+Ran 8 tests across 1 file. [0m[2m[[1m2.71s[0m[2m][0m
+EXIT=0

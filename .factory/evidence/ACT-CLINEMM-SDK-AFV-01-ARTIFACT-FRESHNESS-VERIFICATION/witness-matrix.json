@@ -1,0 +1,78 @@
+{
+  "act_id": "ACT-CLINEMM-SDK-AFV-01-ARTIFACT-FRESHNESS-VERIFICATION",
+  "evidence_class": "CONTROLLED_FIXTURE_AND_REAL_PRODUCTION_SEAM",
+  "rows": [
+    {
+      "id": "AFV-01",
+      "requirement": "Resolution positive: actual runner loads expected workspace artifact(s) or proven source-direct; correspondence established",
+      "test": "sdk-artifact-freshness.test.ts > AFV-01 resolution positive; raw/01-resolution-probe.txt (import.meta.resolve + alias table)",
+      "producer": "prepareFreshSdkArtifacts (classifyResolvedArtifact + resolveSpecifier) over the real apps/vscode/vitest.config.ts alias table",
+      "observed": "@cline/agents/@cline/shared/@cline/llms resolve to sdk/packages/*/dist/index.js (compiled-dist); @cline/core resolves to apps/vscode/src/test/cline-core-vitest-stub.ts (source-direct); fixture positive: closureOrder [@cline/fa,@cline/fb], dist carries builder output",
+      "status": "PASS"
+    },
+    {
+      "id": "AFV-02",
+      "requirement": "Stale artifact discriminator: source changes with old dist present; prerequisite rebuilds BEFORE acceptance or refuses; fresh positive on same route",
+      "test": "sdk-artifact-freshness.test.ts > AFV-02 stale discriminator",
+      "producer": "prepareFreshSdkArtifacts rebuild + reverifyReceipt",
+      "observed": "first build v1 dist; source changed to v2 leaving stale dist; reverifyReceipt(first) non-null (stale receipt rejected); second run rebuilt dist to v2 (v2 != v1). Controlled fixture regression (NOT a re-execution of the HAA incident; historical stale bytes NOT_REPRODUCED)",
+      "status": "PASS"
+    },
+    {
+      "id": "AFV-03",
+      "requirement": "Transitive SDK dependency freshness: changed/missing prerequisite output cannot be accepted by downstream; real required order",
+      "test": "sdk-artifact-freshness.test.ts > AFV-03 transitive dependency freshness",
+      "producer": "computeBuildClosure + prepareFreshSdkArtifacts",
+      "observed": "closureOrder [@cline/fa,@cline/fb]; buildLog order [fa,fb]; fb builder fails if fa dist missing (real order enforced); broken fa build => BUILD_FAILED and fb dist never produced; real repo closureOrder [@cline/shared,@cline/llms,@cline/agents]",
+      "status": "PASS"
+    },
+    {
+      "id": "AFV-04",
+      "requirement": "Missing or modified required artifact / receipt after successful build: refuse or rebuild; same-mtime change detected via content, not timestamp",
+      "test": "sdk-artifact-freshness.test.ts > AFV-04 modified/missing artifact",
+      "producer": "reverifyReceipt (sha256 content digests) + prepareFreshSdkArtifacts",
+      "observed": "same-mtime dist overwrite => reverifyReceipt non-null; rebuild restores correspondence (reverify null); removing dist => reverify non-null",
+      "status": "PASS"
+    },
+    {
+      "id": "AFV-05",
+      "requirement": "Wrong resolved workspace/entrypoint or unsupported route rejected; proven source-direct control",
+      "test": "sdk-artifact-freshness.test.ts > AFV-05 wrong resolution / unsupported route",
+      "producer": "classifyResolvedArtifact (isInsideRepo + package containment) + prepareFreshSdkArtifacts",
+      "observed": "alias to path outside checkout => artifact kind foreign, outcome UNSUPPORTED_ROUTE, ok=false; alias to package src => SOURCE_DIRECT_VERIFIED, ok=true, buildLog=[]",
+      "status": "PASS"
+    },
+    {
+      "id": "AFV-06",
+      "requirement": "Required build failure or incomplete output: no qualifying witness start/PASS, no prior receipt reuse; successful control",
+      "test": "sdk-artifact-freshness.test.ts > AFV-06 build failure / incomplete output",
+      "producer": "prepareFreshSdkArtifacts (build exit + declared entrypoint existence/emptiness)",
+      "observed": "build exit 3 => BUILD_FAILED ok=false; build exit 0 producing no artifact => BUILD_FAILED with diagnostic 'expected artifact missing/empty'",
+      "status": "PASS"
+    },
+    {
+      "id": "AFV-07",
+      "requirement": "Relevant input/artifact changed between verification and acceptance: reject inconsistent receipt/qualifier outcome; record concurrency assumptions",
+      "test": "sdk-artifact-freshness.test.ts > AFV-07 input changed; launcher reverifyReceipt post-run (04/05/06/07 canonical receipts postRunReverificationMismatch=null)",
+      "producer": "reverifyReceipt + launcher post-run re-verification",
+      "observed": "after successful prepare, interleaved source write => reverifyReceipt returns mismatch naming @cline/fa; real launcher post-run reverify returns null on untouched subject. Concurrency scope: detection only, no atomic lock claim",
+      "status": "PASS"
+    },
+    {
+      "id": "AFV-08",
+      "requirement": "Integration: actual selected route with fresh SDK closure then parent HAA-01 3/3, C1 7/7, C2 11/11 and one VTK-AA production-seam witness; prerequisite executes before witness and receipt binds runner/subject/artifacts",
+      "test": "canonical launcher run-sdk-qualified-witness.ts on the four witnesses",
+      "producer": "factory/scripts/run-sdk-qualified-witness.ts (prerequisite -> vitest -> reverifyReceipt)",
+      "observed": "parent 3/3, C1 7/7, C2 11/11, VTK-AA c3-c3-c2-c2 approval-lifecycle 12/12; all outcome FRESH_AFTER_REBUILD, qualified=true, postRunReverificationMismatch=null, exit 0; receipt binds subject HEAD/TREE + artifacts + closure digests",
+      "status": "PASS"
+    },
+    {
+      "id": "AFV-09",
+      "requirement": "Efficiency/conservation: repeated unchanged valid run; only closure rebuilt, no unrelated package, no tracked change; measured durations",
+      "test": "sdk-artifact-freshness.test.ts > AFV-09 repeated unchanged valid run",
+      "producer": "prepareFreshSdkArtifacts (fresh-only rebuild)",
+      "observed": "closureOrder [@cline/fa,@cline/fb] (unrelated excluded from buildLog); deterministic dist digests across repeated unchanged runs; observed prerequisite duration recorded (~seconds; fresh-only, no savings claim); real repo dist is gitignored so no tracked delta",
+      "status": "PASS"
+    }
+  ]
+}

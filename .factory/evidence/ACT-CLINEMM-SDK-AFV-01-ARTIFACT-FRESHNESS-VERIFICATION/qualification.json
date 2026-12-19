@@ -1,0 +1,67 @@
+{
+  "act_id": "ACT-CLINEMM-SDK-AFV-01-ARTIFACT-FRESHNESS-VERIFICATION",
+  "evidence_class": "CONTROLLED_FIXTURE_AND_REAL_PRODUCTION_SEAM",
+  "entry": {
+    "head": "3c74672e886056b3b51bc592bcaa2c4a0202d315",
+    "tree": "849d8576b2258cc0c20a0c4f5bab756134d3a5d6",
+    "branch": "main",
+    "upstream": "origin/main",
+    "tracked_clean": true,
+    "protected_stash": "stash@{0} SEP01-baseline-vscode preserved"
+  },
+  "qualification_subject": {
+    "head": "876ccf9f8160904b2f4a35d7e3e29c1fb5db6418",
+    "tree": "ba32b9aa56fe6f9312a7af715e170891118397b2",
+    "note": "implementation commit; production runtime unchanged, qualification-gate infra only"
+  },
+  "changed_paths": [
+    "factory/scripts/sdk-artifact-freshness.ts",
+    "factory/scripts/run-sdk-qualified-witness.ts",
+    "factory/scripts/sdk-artifact-freshness.test.ts",
+    "factory/scripts/SDK-ARTIFACT-FRESHNESS.md",
+    "package.json"
+  ],
+  "production_delta": "NONE_REQUIRED",
+  "chosen_route": "Route A (verified prerequisite rebuild, fresh-only)",
+  "actual_selected_launcher": "factory/scripts/run-sdk-qualified-witness.ts (root script verify:sdk-qualified-witness) on apps/vscode/vitest.config.ts",
+  "actual_runtime_resolution": {
+    "@cline/agents": "sdk/packages/agents/dist/index.js (compiled-dist; unaliased -> workspace exports)",
+    "@cline/shared": "sdk/packages/shared/dist/index.js (compiled-dist; alias)",
+    "@cline/llms": "sdk/packages/llms/dist/index.js (compiled-dist; alias)",
+    "@cline/core": "apps/vscode/src/test/cline-core-vitest-stub.ts (source-direct)"
+  },
+  "package_closure": ["@cline/shared", "@cline/llms", "@cline/agents"],
+  "rows": {
+    "AFV-01": "PASS",
+    "AFV-02": "PASS (controlled fixture; historical HAA stale bytes NOT_REPRODUCED)",
+    "AFV-03": "PASS",
+    "AFV-04": "PASS",
+    "AFV-05": "PASS",
+    "AFV-06": "PASS",
+    "AFV-07": "PASS",
+    "AFV-08": "PASS (parent 3/3, C1 7/7, C2 11/11, VTK-AA 12/12 via canonical launcher)",
+    "AFV-09": "PASS (fresh-only; observed durations; deterministic digests)"
+  },
+  "gates_on_frozen_subject": {
+    "sdk_artifact_freshness_tests": "PASS 8/8 exit 0 — raw/03-afv-tests.txt",
+    "prerequisite_standalone": "PASS outcome FRESH_AFTER_REBUILD exit 0 — raw/02-prereq-standalone.txt",
+    "canonical_launcher_parent": "PASS 3/3 exit 0 — raw/04-canonical-parent.json",
+    "canonical_launcher_c1": "PASS 7/7 exit 0 — raw/05-canonical-c1.json",
+    "canonical_launcher_c2": "PASS 11/11 exit 0 — raw/06-canonical-c2.json",
+    "canonical_launcher_vtk_aa": "PASS 12/12 exit 0 — raw/07-canonical-vtk-aa.json",
+    "repository_hygiene": "PASS 21043 tracked paths, 0 ephemeral root fixtures, exit 0 — raw/08-repository-hygiene.txt",
+    "vscode_tsc_noEmit": "PASS exit 0 — raw/09-vscode-tsc.txt",
+    "vscode_lint": "PASS exit 0 — raw/10-vscode-lint.txt",
+    "vscode_check_types": "PASS exit 0 — raw/11-vscode-checktypes.txt",
+    "factory_scripts_tsc": "PASS exit 0 (bun x tsc -p factory/scripts/tsconfig.json --noEmit)"
+  },
+  "limitations": [
+    "Fresh-only rebuild: repeated unchanged runs rebuild; no savings claim.",
+    "Concurrency: receipt re-verified after run; concurrent change reported as INPUT_CHANGED; no atomic lock/TOCTOU exclusion claimed.",
+    "Coverage limited to base apps/vscode Vitest route compiled packages @cline/agents/@cline/shared/@cline/llms; other vitest configs not declared covered.",
+    "Historical HAA-C2 stale dist bytes not retained; reproduction NOT_REPRODUCED; AFV-02 is a controlled-fixture regression.",
+    "SDK prerequisite builds updated gitignored dist outputs only; no VSIX build/install; no operator artifact deployment."
+  ],
+  "disposition": "D1 SDK_ARTIFACT_FRESHNESS_QUALIFICATION_GUARD_SOURCE_QUALIFIED",
+  "manifest": "SHA256SUMS (deterministic over this root's regular files except itself)"
+}

@@ -1,0 +1,12 @@
+origin=git@github.com:s1onique/clinemm.git
+branch=main
+HEAD=876ccf9f8160904b2f4a35d7e3e29c1fb5db6418
+TREE=ba32b9aa56fe6f9312a7af715e170891118397b2
+upstream=origin/main
+status_short_begin
+?? .factory/evidence/ACT-CLINEMM-SDK-AFV-01-ARTIFACT-FRESHNESS-VERIFICATION/
+status_short_end
+stash=stash@{0}: On main: SEP01-baseline-vscode
+worktrees=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth 876ccf9f8 [main]
+/private/tmp/acos-base-0f9                                        0f9ef44c7 (detached HEAD) prunable
+/private/tmp/wt-bjcc04c1                                          1381f4118 (detached HEAD) prunable
