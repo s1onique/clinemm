@@ -28,7 +28,8 @@
  */
 import { spawnSync } from "node:child_process"
 import { createHash, randomBytes } from "node:crypto"
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
 import { dirname, join, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import {
@@ -833,11 +834,20 @@ function runRp13ConsumerPhase(aliasStem: string, suiteRel: string): SuiteRun {
  */
 function runRp13HostPhase(): void {
 	if (rp13Host !== null) return
-	const hostCwd = join(wtPath, "apps/vscode")
-	const hostConfigArg = relative(hostCwd, join(wtPath, AA01C3C4_RP13_HOST_CONFIG)).replace(/\\/g, "/")
+	// The HOST phase is the incumbent authentic-queue host suite at the
+	// COMMITTED clean subject, executed exactly as the incumbent paired runner
+	// does: in the authoritative checkout's apps/vscode (read-only for source —
+	// it only writes its own artifact/report into a private temporary scratch).
+	// CAUSAL RECORD (2026-12-19, run 52031b005f7a8059): running the SAME host
+	// suite inside the detached worktree timed out 7/12 waiting for the host
+	// queue to enqueue the terminal wake (RP13_HOST_EXIT=1, no artifact) — the
+	// worktree does not carry the host harness's compiled-Elm/queue
+	// prerequisites. The consumer phases still run in the owned worktree.
+	const hostCwd = join(REPO, "apps/vscode")
+	const hostConfigArg = relative(hostCwd, join(REPO, AA01C3C4_RP13_HOST_CONFIG)).replace(/\\/g, "/")
 	const artifactFile = `pm-${runId}-rp13-host-artifact.json`
 	const reportFile = `pm-${runId}-rp13-host-report.json`
-	const scratch = join(wtPath, ".pm-reports")
+	const scratch = mkdtempSync(join(tmpdir(), "aa01-rp13-host-"))
 	mkdirSync(scratch, { recursive: true })
 	const artifactPath = join(scratch, artifactFile)
 	const reportPath = join(scratch, reportFile)
@@ -903,6 +913,7 @@ function runRp13HostPhase(): void {
 	const artifactDigest = sha256(artifactBytes)
 	const reportDigest = sha256(reportBytes)
 	rp13Host = { artifactFile, artifactDigest, reportFile, reportDigest }
+	rmSync(scratch, { recursive: true, force: true })
 	detail.push(
 		`RP13_HOST config=${AA01C3C4_RP13_HOST_CONFIG} config_sha256=${sha256(readFileSync(join(wtPath, AA01C3C4_RP13_HOST_CONFIG)))} artifact=${artifactFile} artifact_sha256=${artifactDigest} report=${reportFile} report_sha256=${reportDigest} head=${startHead} tree=${startTree} run=${runId}`,
 	)
