@@ -1,0 +1,13 @@
+a5e32ea8cfc18e3da29c044dba11850f246d9011bca8bff25002a7bf149d2346  .factory/evidence/ACT-CLINEMM-TDP-00-OUTCOME-ORIENTED-DECOMPOSITION-PROMPT-GUIDANCE-01/REPORT.md
+ee8c0ac283c681c3e9e8d428fee62e8f3520fd946a8ccdd49d9d15cb833a789c  .factory/evidence/ACT-CLINEMM-TDP-00-OUTCOME-ORIENTED-DECOMPOSITION-PROMPT-GUIDANCE-01/receipts/extension-typecheck.txt
+0112f08d373f36b6e7864d241bab19e0d37152d5e35d6fe0fba8dc40c9197845  .factory/evidence/ACT-CLINEMM-TDP-00-OUTCOME-ORIENTED-DECOMPOSITION-PROMPT-GUIDANCE-01/receipts/lint-and-diff-audit.txt
+e9adc7efcdec2d24f07bdbb36f39ef1dbe9681c58467d40e29aca71b830064b0  .factory/evidence/ACT-CLINEMM-TDP-00-OUTCOME-ORIENTED-DECOMPOSITION-PROMPT-GUIDANCE-01/receipts/repository-hygiene.txt
+73dc3ab064c9261d4b13d4e7c5997660a0ede5aa892e543b13764244001b61bf  .factory/evidence/ACT-CLINEMM-TDP-00-OUTCOME-ORIENTED-DECOMPOSITION-PROMPT-GUIDANCE-01/receipts/subject-diff.txt
+5189c756ba34b3dbd9415921c8ebed6c2b5264fc8b9fb61eb12adda8025dc776  .factory/evidence/ACT-CLINEMM-TDP-00-OUTCOME-ORIENTED-DECOMPOSITION-PROMPT-GUIDANCE-01/receipts/subject-identity.txt
+b127d389d5b1632bc0c7af14be60a9e5b8987fb34a063bbeea548b388b8416ec  .factory/evidence/ACT-CLINEMM-TDP-00-OUTCOME-ORIENTED-DECOMPOSITION-PROMPT-GUIDANCE-01/receipts/tests-focused.txt
+c2757d6f0528f2169fe91360148f54e35fa7a544085143ce99532df43620b03c  .factory/evidence/ACT-CLINEMM-TDP-00-OUTCOME-ORIENTED-DECOMPOSITION-PROMPT-GUIDANCE-01/receipts/tests-regression.txt
+1d851117daa804ac306c5aa7f733856e4b2850ec8d15edcdd60d76aadf26e12a  apps/vscode/src/sdk/__tests__/task-work-ledger.active-objective-delivery.test.ts
+e6d9d631f5bea30645b63d06350e59931c6db04a50b3d8ceee98b08a90f92041  apps/vscode/src/sdk/__tests__/task-work-ledger.decomposed-parent-guidance01.production-seam.test.ts
+f25fd84f699817faee2c7da6a0b819574a357fe8643dc70f9da523eec5295263  apps/vscode/src/sdk/__tests__/task-work-ledger.initial-allocation-affordance01.iwa01.test.ts
+3f9d819883cbcdadcedceccd57ae57bf366722d4ef37951fc6b79e72a4f8241e  apps/vscode/src/sdk/__tests__/twl-live-request-delivery.discriminator01.test.ts
+e64264dcf3c8964d7a01ef4d9f487c836e3da71dcb101f675805a9550d9a3454  apps/vscode/src/sdk/task-work-ledger/request-instruction.ts

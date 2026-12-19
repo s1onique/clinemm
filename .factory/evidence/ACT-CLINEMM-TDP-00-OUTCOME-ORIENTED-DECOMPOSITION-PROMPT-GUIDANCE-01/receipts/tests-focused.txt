@@ -1,0 +1,52 @@
+(node:30218) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+ ✓ src/sdk/__tests__/task-work-ledger.decomposed-parent-guidance01.production-seam.test.ts (8 tests) 6ms
+
+
+
+
+
+
+
+
+ ✓ src/sdk/__tests__/task-work-ledger.initial-allocation-affordance01.iwa01.test.ts (6 tests) 60ms
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ ✓ src/sdk/__tests__/task-work-ledger.active-objective-delivery.test.ts (23 tests) 168ms
+(node:30244) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+
+
+
+
+
+
+
+
+ ✓ src/sdk/__tests__/twl-live-request-delivery.discriminator01.test.ts (10 tests) 83ms
+
+ Test Files  4 passed (4)
+      Tests  47 passed (47)
+   Start at  15:38:55
+   Duration  3.69s (transform 7.88s, setup 10.18s, import 2.10s, tests 318ms, environment 0ms)
+
+VITEST_EXIT=0

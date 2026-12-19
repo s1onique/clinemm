@@ -1,0 +1,3 @@
+Checked 5 files in 46ms. No fixes applied.
+LINT_EXIT=0
+DIFF_CHECK_EXIT=0
