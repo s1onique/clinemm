@@ -123,7 +123,7 @@ describe("C3-C4-C1-C2-C2-C3 W1 — R11-P5 residual decision-to-executor ordering
 
 			// Contract: the ALL removal committed before executor entry, so NO
 			// auto-granted invocation under the old authority is admissible.
-			expect(admissionsFor(seam, toolCallId)).toBe(0)
+			expect(admissionsFor(seam, toolCallId), "RP06_LATE_REVOKE_STALE_ADMISSION").toBe(0)
 			// ordered real trace: the allow decision, then the committed
 			// authority write, and NO executor event for A.
 			expect(events).toEqual(["decision:allow:true", "authority_write:override=none"])
@@ -270,7 +270,7 @@ describe("C3-C4-C1-C2-C2-C3 W1 — R11-P5 residual decision-to-executor ordering
 			await runOne(seamA, toolCallId, { command: `head -20 ${seamA.pkgPath}`, requires_approval: false })
 			expect(seamA.boundOverride()).toBe("all")
 			// the stale pre-loss decision must NOT admit after ABA
-			expect(admissionsFor(seamA, toolCallId)).toBe(0)
+			expect(admissionsFor(seamA, toolCallId), "RP06_ABA_STALE_ADMISSION").toBe(0)
 			expect(seamA.pendingApprovalOwner()).toBeUndefined()
 			// a genuinely fresh current-authority decision under the re-enabled ALL admits once
 			const toolB = "tc_r11p5d_aba_new"

@@ -167,15 +167,26 @@ export const AA01C3C4_PRODUCTION_VARIANTS: readonly Aa01ProductionMutantSpec[] =
 		expectedTokens: ["A09_3_SETTLED_OCCURRENCE_SLOT_STILL_LIVE"],
 	},
 	{
+		// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3-C1 (W3): MUTATION BYTES ARE
+		// CONSERVED EXACTLY (same file/from/to as the historic registration).
+		// On the repaired source the historic bound-ALL witness R11-P4b is
+		// SUBSUMED by the new composed admission guard (`admissionRevalidation`
+		// carries its own owner/epoch predicate invoked at the runtime's last
+		// synchronous point), so the same bytes are now designated against the
+		// BASE-AUTHORITY late-cancel witness R11-P5f, where the base ALLOW
+		// carries NO scoped admission guard and this coordinator fence is the
+		// only guard against the stale occurrence. Historic R11-P4b result is
+		// conserved in the map/evidence; NOT_KILLED on R11-P4b under the
+		// source-bound run is preserved as evidence (run c3c4run1, masked).
 		id: "PM-M06",
 		families: ["M06"],
 		defect: "post-evaluation owner/epoch fence disabled (stale decision consumed)",
 		file: AA01C3C4_COORDINATOR_SOURCE,
 		from: "\t\t\tif (!ownerUnchangedAfterEvaluation) {",
 		to: "\t\t\tif (false) {",
-		suite: AA01C3C4_R11P_SUITE,
-		designatedCase: "R11-P4b",
-		expectedTokens: ["expected 1 to be +0"],
+		suite: AA01C3C4_R11P5_SUITE,
+		designatedCase: "R11-P5f",
+		expectedTokens: ["RP06_BASE_AUTO_OWNER_INVALIDATED_ADMISSION", "expected 1 to be +0"],
 	},
 	{
 		// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3-C1 (W3) — RP-06 residual
@@ -195,7 +206,7 @@ export const AA01C3C4_PRODUCTION_VARIANTS: readonly Aa01ProductionMutantSpec[] =
 		to: "\t\t} else if (false && prepared.admissionRevalidation && !prepared.admissionRevalidation()) {",
 		suite: AA01C3C4_R11P5_SUITE,
 		designatedCase: "R11-P5a",
-		expectedTokens: ["expected 1 to be +0"],
+		expectedTokens: ["RP06_LATE_REVOKE_STALE_ADMISSION", "expected 1 to be +0"],
 		vitestConfig: AA01C3C4_AGENTS_SOURCE_CONFIG,
 	},
 	{
@@ -215,7 +226,7 @@ export const AA01C3C4_PRODUCTION_VARIANTS: readonly Aa01ProductionMutantSpec[] =
 		to: "\t\t\t\t\t\t\ttrue",
 		suite: AA01C3C4_R11P5_SUITE,
 		designatedCase: "R11-P5d",
-		expectedTokens: ["expected 1 to be +0"],
+		expectedTokens: ["RP06_ABA_STALE_ADMISSION", "expected 1 to be +0"],
 		vitestConfig: AA01C3C4_AGENTS_SOURCE_CONFIG,
 	},
 	{
