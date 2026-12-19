@@ -180,7 +180,11 @@ function runWitness(spec: Aa01NonMutantProtectionSpec): SuiteRunOutcome {
 	if (!existsSync(eventPath)) {
 		fail(`EVENT_ARTIFACT_MISSING: ${spec.protection}`)
 	} else {
-		writeArtifact(`EVENT:${spec.protection}`, eventName, readFileSync(eventPath))
+		// The witness itself emitted the event/effect artifact into the owned
+		// output directory during this run; bind its actual bytes (never rewrite).
+		const eventBytes = readFileSync(eventPath)
+		written.add(eventName)
+		artifacts.push(`ARTIFACT EVENT:${spec.protection} file=${eventName} sha256=${sha256(eventBytes)}`)
 	}
 	return { exit: typeof r.status === "number" ? r.status : -1, signal: r.signal ?? null }
 }
