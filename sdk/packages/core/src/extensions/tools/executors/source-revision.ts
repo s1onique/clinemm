@@ -52,6 +52,102 @@ const SUBJECT_DIGEST_DOMAIN = "cline-source-subject:1\n";
 const HEX_DIGEST = /^[0-9a-f]{64}$/;
 
 /**
+ * ACT-CLINEMM-HAA-03-04 (F1) — THE DECLARED LOSSLESS TEXT-ENCODING POLICY.
+ *
+ * The revision-qualified route binds EXACT RAW BYTES, so a qualified
+ * observation/guard must also establish that those bytes decode to the text
+ * the operation actually reasons about WITHOUT silent loss. Ordinary Node
+ * decoding (`Buffer#toString("utf8")`, a stream's `setEncoding`) is LOSSY: an
+ * invalid byte sequence is replaced by U+FFFD without any error, so "the bytes
+ * hashed" does not by itself establish "the text seen is the bytes decoded".
+ *
+ * The supported scope is therefore the incumbent default: strict UTF-8.
+ * `utf-8` / `utf8` are the same codec under Node's two spellings of the same
+ * BufferEncoding and are the ONLY values this declared policy covers. Any
+ * other configured encoding is an UNSUPPORTED CONFIGURATION: the producer mints
+ * no assertion for it and the guard refuses a revision-guarded edit on it.
+ */
+const SUPPORTED_SOURCE_REVISION_ENCODINGS: readonly string[] = [
+	"utf-8",
+	"utf8",
+];
+
+/** Whether a configured encoding is inside the declared lossless scope. */
+export function isSupportedSourceRevisionEncoding(encoding: string): boolean {
+	return SUPPORTED_SOURCE_REVISION_ENCODINGS.includes(encoding);
+}
+
+/**
+ * ACT-CLINEMM-HAA-03-04 (F1) — THE STRICT STREAMING LOSSLESS VALIDATOR.
+ *
+ * A `TextDecoder` in FATAL mode rejects malformed UTF-8 instead of substituting
+ * U+FFFD, so it is the standard runtime facility that establishes whether a
+ * byte sequence has a lossless text interpretation. `ignoreBOM: true` keeps the
+ * incumbent BOM policy untouched: the validator only VALIDATES, it never
+ * rewrites the text the caller decodes with the ordinary decoder, and it never
+ * infers invalidity from a legitimate literal U+FFFD character in the source.
+ *
+ * Streaming works across chunk boundaries: an incomplete multi-byte sequence
+ * at the end of a chunk is held by the decoder and completed by the next
+ * chunk; `complete()` flushes the decoder and fails only when a trailing
+ * sequence is genuinely incomplete or malformed.
+ */
+export interface LosslessTextValidator {
+	/** Feed one raw chunk. Once the stream is invalid, later chunks are ignored. */
+	update(chunk: Uint8Array): void;
+	/**
+	 * Finalize the stream and report whether the WHOLE observation had a
+	 * lossless decoding. Finalization is required: without it a truncated
+	 * trailing sequence is indistinguishable from a valid stream.
+	 */
+	complete(): boolean;
+}
+
+export function createLosslessTextValidator(): LosslessTextValidator {
+	const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
+	let lossless = true;
+	let finalized = false;
+	return {
+		update(chunk: Uint8Array): void {
+			if (!lossless || finalized) {
+				return;
+			}
+			try {
+				decoder.decode(chunk, { stream: true });
+			} catch {
+				lossless = false;
+			}
+		},
+		complete(): boolean {
+			if (!finalized) {
+				finalized = true;
+				if (lossless) {
+					try {
+						decoder.decode();
+					} catch {
+						lossless = false;
+					}
+				}
+			}
+			return lossless;
+		},
+	};
+}
+
+/**
+ * ACT-CLINEMM-HAA-03-04 (F1).
+ *
+ * Whether a complete raw buffer has a lossless text interpretation under the
+ * declared policy. Used by the GUARD on the actual source it read for its
+ * plan — never trusting the caller's assertion for this property.
+ */
+export function isLosslesslyDecodableText(rawBytes: Uint8Array): boolean {
+	const validator = createLosslessTextValidator();
+	validator.update(rawBytes);
+	return validator.complete();
+}
+
+/**
  * The DECLARED SOURCE SCOPE of the assertion.
  *
  * This is the incumbent authorized path scope: the resolved absolute path the

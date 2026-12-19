@@ -197,7 +197,16 @@ export { createMcpTools } from "../../../../sdk/packages/core/src/extensions/mcp
 // tool definition, so the primary completion-authority witness creates its
 // required deliverable with the production engineering tool instead of a
 // bespoke writer. Same re-export pattern as `createShellTool` above.
-export { createEditorTool, createShellTool } from "../../../../sdk/packages/core/src/extensions/tools/definitions"
+export { createDefaultTools, createEditorTool, createReadFilesTool, createShellTool } from "../../../../sdk/packages/core/src/extensions/tools/definitions"
+// ACT-CLINEMM-HAA-03-04: the REAL read executor and the REAL source-revision
+// assertion helpers, so the composed revision-authority host witness drives the
+// production read producer / assertion identity instead of a local copy.
+export { createFileReadExecutor } from "../../../../sdk/packages/core/src/extensions/tools/executors/file-read"
+export {
+	formatSourceRevision,
+	sourceContentDigest,
+	sourceSubjectDigest,
+} from "../../../../sdk/packages/core/src/extensions/tools/executors/source-revision"
 // Real (dependency-light) edit-executor implementations, re-exported from the sdk source so
 // the diff-edit coordinator and its tests exercise the actual content/parse semantics. These
 // modules only pull in node:fs/node:path and the patch parser — not the heavy core runtime.

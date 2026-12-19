@@ -31,6 +31,8 @@ import {
 	normalizeNewFileLineEndings,
 } from "./line-endings";
 import {
+	isLosslesslyDecodableText,
+	isSupportedSourceRevisionEncoding,
 	parseSourceRevision,
 	type SourceRevisionAssertion,
 	SourceRevisionPreconditionError,
@@ -163,7 +165,7 @@ function resolveRequestedSourceRevision(
 	const parsed = parseSourceRevision(input.expected_revision);
 	if (!parsed.ok) {
 		throw new SourceRevisionPreconditionError(
-			`No edit performed: ${parsed.detail}. Re-read the file and pass the \`expected_revision\` it returned, or omit \`expected_revision\` for an ordinary edit.`,
+			`No edit performed: ${parsed.detail}. Re-read the file to obtain the supported revision and re-issue the guarded edit against a fresh observation; a requested revision obligation is never satisfied by dropping it.`,
 			"revision_invalid_assertion",
 		);
 	}
@@ -187,7 +189,7 @@ function refuseUnsupportedRevisionScope(
 	throw new SourceRevisionPreconditionError(
 		`No edit performed: \`expected_revision\` is only supported for an ordinary replacement edit (\`old_text\` → \`new_text\`) on an existing regular file, and cannot be honoured for a${
 			operation === "insert" ? "n insertion" : " file creation"
-		}. Re-issue the call without \`expected_revision\` if an ordinary (non-revision-guarded) edit is intended.`,
+		}. The revision obligation is not resolved by discarding it: re-observe the source after an independently intentional ordinary operation decision.`,
 		"revision_unsupported_scope",
 	);
 }
@@ -382,16 +384,35 @@ async function replaceInFile(
 	// byte-for-byte unchanged.
 	let content: string;
 	if (expectedRevision) {
+		// ACT-CLINEMM-HAA-03-04 (F1): the declared LOSSLESS text-encoding policy
+		// is enforced on the GUARD's own source, independently of the caller's
+		// assertion. A configured encoding outside the policy, or raw bytes
+		// whose decoded text would be a LOSSY view of them, cannot establish
+		// the declared source scope, so the guarded edit refuses before any
+		// planning or write. Ordinary legacy replacement (no revision
+		// requested) keeps the incumbent decoding behavior unchanged.
+		if (!isSupportedSourceRevisionEncoding(encoding)) {
+			throw new SourceRevisionPreconditionError(
+				`No edit performed: \`expected_revision\` supports only lossless UTF-8 source text, and this editor is configured with the unsupported encoding ${encoding}. The revision obligation cannot be established for that configuration.`,
+				"revision_unsupported_scope",
+			);
+		}
 		if (!(await isRegularFile(filePath))) {
 			// The source condition cannot be established for a destination that
 			// is not a regular file: the guarded edit refuses rather than
 			// reading an unbounded or non-source subject.
 			throw new SourceRevisionPreconditionError(
-				`No edit performed: \`expected_revision\` requires an existing regular file, and ${filePath} is not one. Re-issue the call without \`expected_revision\` if an ordinary (non-revision-guarded) edit is intended.`,
+				`No edit performed: \`expected_revision\` requires an existing regular file, and ${filePath} is not one. Re-observe the source; the revision obligation is not resolved by discarding it.`,
 				"revision_unavailable",
 			);
 		}
 		const rawBytes = await fs.readFile(filePath);
+		if (!isLosslesslyDecodableText(rawBytes)) {
+			throw new SourceRevisionPreconditionError(
+				`No edit performed: the source ${filePath} has no lossless UTF-8 text interpretation, so a source-revision-qualified edit is not supported for it. The revision scope covers lossless UTF-8 text only.`,
+				"revision_unsupported_scope",
+			);
+		}
 		verifyRequestedSourceRevision(filePath, rawBytes, expectedRevision);
 		content = rawBytes.toString(encoding);
 	} else {

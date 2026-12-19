@@ -29,7 +29,9 @@ import {
 	MAX_READ_OUTPUT_CHARS,
 } from "./output-limits";
 import {
+	createLosslessTextValidator,
 	formatSourceRevision,
+	isSupportedSourceRevisionEncoding,
 	readSourceRevisionReporter,
 	reportSourceRevision,
 	sourceSubjectDigest,
@@ -104,16 +106,27 @@ interface TextWindowRead {
  * The assertion binds the raw bytes, never the decoded / line-numbered /
  * normalized text. Hashing on the fly adds no second read and buffers nothing:
  * the memory profile of a read is unchanged.
+ *
+ * ACT-CLINEMM-HAA-03-04 (F1): the SAME streamed chunks are also validated for a
+ * LOSSLESS text decoding under the declared strict-UTF-8 policy. Hashing exact
+ * bytes does not establish that the decoded text the observation returned is
+ * the lossless interpretation of those bytes — ordinary stream decoding
+ * substitutes U+FFFD for malformed sequences without any error. Validation is
+ * streaming (no buffering, no second read) and is FINALIZED when the assertion
+ * is minted, so a trailing incomplete sequence cannot be accepted.
  */
 function createRawByteDigestTransform(): {
 	stream: Transform;
 	digestHex: () => string;
+	losslesslyDecodable: () => boolean;
 } {
 	const hash = createHash("sha256");
+	const lossless = createLosslessTextValidator();
 	let digest: string | undefined;
 	const stream = new Transform({
 		transform(chunk, _encoding, callback) {
 			hash.update(chunk as Buffer);
+			lossless.update(chunk as Buffer);
 			callback(null, chunk);
 		},
 	});
@@ -123,6 +136,7 @@ function createRawByteDigestTransform(): {
 			digest ??= hash.digest("hex");
 			return digest;
 		},
+		losslesslyDecodable: () => lossless.complete(),
 	};
 }
 
@@ -392,10 +406,22 @@ export function createFileReadExecutor(
 		// the raw bytes the returned text was decoded from. A partial,
 		// truncated, capped, cached or image read reports NOTHING: absence
 		// means "not established", never "unchanged".
+		//
+		// ACT-CLINEMM-HAA-03-04 (F1): the observation must ALSO have a LOSSLESS
+		// decoding under the declared encoding policy. A configured encoding
+		// outside that policy, or raw bytes whose text interpretation is lossy
+		// (ordinary decoding substitutes U+FFFD for malformed sequences), is
+		// presented as NO QUALIFIED REVISION — the ordinary legacy read result
+		// is still returned, unchanged, and no assertion is minted.
 		const sourceRevisionReporter = readSourceRevisionReporter(
 			context.metadata,
 		);
-		if (read.complete && sourceRevisionReporter) {
+		if (
+			read.complete &&
+			sourceRevisionReporter &&
+			isSupportedSourceRevisionEncoding(encoding) &&
+			digesting.losslesslyDecodable()
+		) {
 			reportSourceRevision(sourceRevisionReporter, {
 				sourceRevision: formatSourceRevision(
 					sourceSubjectDigest(resolvedPath),

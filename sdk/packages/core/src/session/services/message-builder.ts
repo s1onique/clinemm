@@ -1494,6 +1494,11 @@ export class MessageBuilder {
 		} else {
 			record.result = OUTDATED_FILE_CONTENT;
 		}
+		// ACT-CLINEMM-HAA-03-04 (F2): the observation this assertion was minted
+		// for is no longer delivered — its content was replaced by the
+		// stale-read marker — so the assertion is dropped with the content it
+		// qualified instead of being advertised through the shaped result.
+		delete record.sourceRevision;
 		return record;
 	}
 
@@ -1572,6 +1577,14 @@ export class MessageBuilder {
 					changed = true;
 				}
 				next[key] = out;
+			}
+			if (changed) {
+				// ACT-CLINEMM-HAA-03-04 (F2): the budget shaping removed source
+				// content from this structured tool result, so the
+				// `sourceRevision` assertion minted for the COMPLETE observation
+				// is no longer a qualified view of what the consumer receives.
+				// It is dropped rather than advertised through a shaped result.
+				delete next.sourceRevision;
 			}
 			return changed ? next : value;
 		}
