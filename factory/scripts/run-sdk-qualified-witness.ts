@@ -26,7 +26,7 @@
  * arguments); 3 prerequisite refused.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import {
@@ -40,6 +40,7 @@ interface LauncherArgs {
 	profile: string;
 	tests: string[];
 	expectPassed: number | null;
+	expectedFiles: Record<string, number>;
 	out: string | null;
 	diagnosticOnly: boolean;
 	overrides: string[];
@@ -55,6 +56,16 @@ function parseArgs(argv: string[]): LauncherArgs {
 	for (let i = 0; i < argv.length; i += 1) {
 		if (argv[i] === "--test" && argv[i + 1]) tests.push(argv[i + 1]);
 	}
+	const expectedFiles: Record<string, number> = {};
+	for (let i = 0; i < argv.length; i += 1) {
+		if (argv[i] === "--expect-file" && argv[i + 1]) {
+			const entry = argv[i + 1];
+			const idx = entry.lastIndexOf("=");
+			if (idx > 0) {
+				expectedFiles[entry.slice(0, idx)] = Number(entry.slice(idx + 1));
+			}
+		}
+	}
 	const overrides: string[] = [];
 	for (const flag of ["--config", "--base-dir", "--specifiers"]) {
 		if (argv.includes(flag)) overrides.push(flag);
@@ -65,6 +76,7 @@ function parseArgs(argv: string[]): LauncherArgs {
 		profile: valueOf(argv, "--profile") ?? SUPPORTED_ROUTE_PROFILE.name,
 		tests,
 		expectPassed: parsedExpect,
+		expectedFiles,
 		out: valueOf(argv, "--out"),
 		diagnosticOnly: argv.includes("--diagnostic-only"),
 		overrides,
@@ -81,56 +93,240 @@ function refuse(stage: string, reasons: string[]): never {
 	process.exit(2);
 }
 
-interface WitnessResult {
-	readonly test: string;
-	readonly status: number;
-	readonly structured: boolean;
+interface FileAssertionSummary {
+	readonly passed: number;
+	readonly failed: number;
+	readonly skipped: number;
+	readonly todo: number;
+	readonly other: number;
+	readonly total: number;
+}
+
+interface FileResultRecord {
+	readonly name: string;
+	readonly canonicalPath: string | null;
+	readonly status: string;
+	readonly assertions: FileAssertionSummary;
+}
+
+interface ParsedReporter {
+	readonly ok: boolean;
+	readonly reason: string | null;
 	readonly total: number;
 	readonly passed: number;
 	readonly failed: number;
 	readonly pending: number;
-	readonly executedFiles: string[];
+	readonly todo: number;
+	readonly files: FileResultRecord[];
+}
+
+interface ModuleObservation {
+	readonly id: string;
+	readonly kinds: string[];
+}
+
+interface WitnessResult {
+	readonly test: string;
+	readonly canonicalTestPath: string | null;
+	readonly status: number;
+	readonly structured: boolean;
+	readonly reporterReason: string | null;
+	readonly total: number;
+	readonly passed: number;
+	readonly failed: number;
+	readonly pending: number;
+	readonly todo: number;
 	readonly testFileExecuted: boolean;
+	readonly fileResult: FileResultRecord | null;
+	readonly executedFiles: string[];
+	readonly moduleObservations: ModuleObservation[];
 	readonly outputTail: string;
 }
 
-interface ParsedReporter {
-	ok: boolean;
-	total: number;
-	passed: number;
-	failed: number;
-	pending: number;
-	files: string[];
-}
-
-/** Parse the installed runner's machine-readable JSON reporter output. */
-function parseJsonReporter(file: string): ParsedReporter | null {
-	if (!existsSync(file)) return null;
+/** Resolve a reported file path to a canonical identity (symlinks/case folded). */
+function canonicalize(p: string): string | null {
 	try {
-		const raw = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
-		const files = Array.isArray(raw.testResults)
-			? (raw.testResults as { name?: string }[]).map((r) => String(r.name ?? ""))
-			: [];
-		return {
-			ok: true,
-			total: Number(raw.numTotalTests ?? 0),
-			passed: Number(raw.numPassedTests ?? 0),
-			failed: Number(raw.numFailedTests ?? 0),
-			pending: Number(raw.numPendingTests ?? 0),
-			files,
-		};
+		return realpathSync(p);
 	} catch {
 		return null;
 	}
 }
 
-function runWitness(repoRoot: string, baseDir: string, configPath: string, test: string): WitnessResult {
+function isFiniteNonNegInt(v: unknown): v is number {
+	return typeof v === "number" && Number.isFinite(v) && Number.isInteger(v) && v >= 0;
+}
+
+/**
+ * Parse and VALIDATE the installed runner's machine-readable JSON reporter
+ * output (C2-W3). Rejects unavailable/malformed output, non-integer or
+ * negative counters, and any inconsistency between aggregate counters and the
+ * per-file assertion statuses. Skip/todo are counted separately and never
+ * treated as passes.
+ */
+export function parseReporterJson(rawText: string): ParsedReporter {
+	const bad = (reason: string): ParsedReporter => ({
+		ok: false,
+		reason,
+		total: 0,
+		passed: 0,
+		failed: 0,
+		pending: 0,
+		todo: 0,
+		files: [],
+	});
+	let raw: Record<string, unknown>;
+	try {
+		raw = JSON.parse(rawText) as Record<string, unknown>;
+	} catch {
+		return bad("reporter output is not valid JSON");
+	}
+	if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
+		return bad("reporter output is not a JSON object");
+	}
+	const counters: Record<string, unknown> = {
+		numTotalTests: raw.numTotalTests,
+		numPassedTests: raw.numPassedTests,
+		numFailedTests: raw.numFailedTests,
+		numPendingTests: raw.numPendingTests,
+		numTodoTests: raw.numTodoTests,
+	};
+	for (const [key, value] of Object.entries(counters)) {
+		if (!isFiniteNonNegInt(value)) return bad(`reporter counter ${key} is not a finite non-negative integer`);
+	}
+	if (!Array.isArray(raw.testResults)) return bad("reporter output has no testResults array");
+	const files: FileResultRecord[] = [];
+	let sumPassed = 0;
+	let sumFailed = 0;
+	let sumPending = 0;
+	let sumTodo = 0;
+	for (const entry of raw.testResults) {
+		if (entry === null || typeof entry !== "object") return bad("reporter testResults entry is not an object");
+		const e = entry as Record<string, unknown>;
+		const name = typeof e.name === "string" ? e.name : "";
+		if (name === "") return bad("reporter testResults entry has no file name");
+		if (!Array.isArray(e.assertionResults)) {
+			return bad(`reporter file ${name} has no assertionResults array`);
+		}
+		let passed = 0;
+		let failed = 0;
+		let skipped = 0;
+		let todo = 0;
+		let other = 0;
+		for (const a of e.assertionResults) {
+			if (a === null || typeof a !== "object") return bad(`reporter file ${name} has a non-object assertion`);
+			const status = String((a as Record<string, unknown>).status ?? "");
+			if (status === "passed") passed += 1;
+			else if (status === "failed") failed += 1;
+			else if (status === "skipped" || status === "pending") skipped += 1;
+			else if (status === "todo") todo += 1;
+			else other += 1;
+		}
+		sumPassed += passed;
+		sumFailed += failed;
+		sumPending += skipped;
+		sumTodo += todo;
+		files.push({
+			name,
+			canonicalPath: canonicalize(name),
+			status: typeof e.status === "string" ? e.status : "",
+			assertions: { passed, failed, skipped, todo, other, total: e.assertionResults.length },
+		});
+	}
+	if (sumPassed !== counters.numPassedTests) return bad("reporter passed counter disagrees with per-file assertions");
+	if (sumFailed !== counters.numFailedTests) return bad("reporter failed counter disagrees with per-file assertions");
+	if (sumPending !== counters.numPendingTests) return bad("reporter pending counter disagrees with per-file assertions");
+	if (sumTodo !== counters.numTodoTests) return bad("reporter todo counter disagrees with per-file assertions");
+	const declaredTotal = counters.numTotalTests as number;
+	if (sumPassed + sumFailed + sumPending + sumTodo !== declaredTotal) {
+		return bad("reporter total counter disagrees with the sum of assertion statuses");
+	}
+	return {
+		ok: true,
+		reason: null,
+		total: declaredTotal,
+		passed: sumPassed,
+		failed: sumFailed,
+		pending: sumPending,
+		todo: sumTodo,
+		files,
+	};
+}
+
+function parseJsonReporter(file: string): ParsedReporter {
+	if (!existsSync(file)) {
+		return {
+			ok: false,
+			reason: "reporter output file missing",
+			total: 0,
+			passed: 0,
+			failed: 0,
+			pending: 0,
+			todo: 0,
+			files: [],
+		};
+	}
+	try {
+		return parseReporterJson(readFileSync(file, "utf8"));
+	} catch {
+		return {
+			ok: false,
+			reason: "reporter output unreadable",
+			total: 0,
+			passed: 0,
+			failed: 0,
+			pending: 0,
+			todo: 0,
+			files: [],
+		};
+	}
+}
+
+function readModuleObservations(file: string): ModuleObservation[] {
+	if (!existsSync(file)) return [];
+	const byId = new Map<string, Set<string>>();
+	try {
+		for (const line of readFileSync(file, "utf8").split("\n")) {
+			const trimmed = line.trim();
+			if (trimmed === "") continue;
+			let rec: Record<string, unknown>;
+			try {
+				rec = JSON.parse(trimmed) as Record<string, unknown>;
+			} catch {
+				continue;
+			}
+			const id = typeof rec.id === "string" ? rec.id : "";
+			const kind = typeof rec.kind === "string" ? rec.kind : "";
+			if (id === "" || kind === "") continue;
+			const set = byId.get(id) ?? new Set<string>();
+			set.add(kind);
+			byId.set(id, set);
+		}
+	} catch {
+		return [];
+	}
+	return [...byId.entries()]
+		.map(([id, kinds]) => ({ id, kinds: [...kinds].sort() }))
+		.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+}
+
+function runWitness(
+	repoRoot: string,
+	baseDir: string,
+	configPath: string,
+	test: string,
+	observationTargets: readonly string[],
+): WitnessResult {
 	const bunBin = process.execPath;
 	const env = { ...process.env };
 	env.PATH = `${dirname(bunBin)}:${env.PATH ?? ""}`;
 	const configArg = configPath.startsWith(baseDir) ? relative(baseDir, configPath) : configPath;
 	const tmp = mkdtempSync(join(tmpdir(), "afv-witness-"));
 	const reportFile = join(tmp, "witness-report.json");
+	const observationFile = join(tmp, "module-observations.jsonl");
+	// W2: qualification-only module-consumption observation. The base route
+	// config adds its observation plugin ONLY when these env vars are set.
+	env.AFV_C2_MODULE_OBSERVATION_FILE = observationFile;
+	env.AFV_C2_MODULE_OBSERVATION_TARGETS = JSON.stringify([...observationTargets]);
 	const res = spawnSync(
 		bunBin,
 		[
@@ -146,6 +342,7 @@ function runWitness(repoRoot: string, baseDir: string, configPath: string, test:
 		{ cwd: baseDir, env, encoding: "utf8", maxBuffer: 32 * 1024 * 1024 },
 	);
 	const parsed = parseJsonReporter(reportFile);
+	const moduleObservations = readModuleObservations(observationFile);
 	try {
 		rmSync(tmp, { recursive: true, force: true });
 	} catch {
@@ -153,24 +350,81 @@ function runWitness(repoRoot: string, baseDir: string, configPath: string, test:
 	}
 	const stdout = res.stdout ?? "";
 	const tail = `${stdout}\n${res.stderr ?? ""}`.trim().split("\n").slice(-12).join("\n");
-	const target = resolve(baseDir, test);
-	const executedFiles = parsed?.files ?? [];
-	const testFileExecuted = executedFiles.some((f) => {
-		const norm = f.split("\\").join("/");
-		return norm === target.split("\\").join("/") || norm.endsWith(`/${test}`);
-	});
+	const canonicalTestPath = canonicalize(resolve(baseDir, test));
+	const executedFiles = parsed.files.map((f) => f.name);
+	const fileResult =
+		canonicalTestPath === null
+			? null
+			: (parsed.files.find((f) => f.canonicalPath === canonicalTestPath) ?? null);
 	return {
 		test,
+		canonicalTestPath,
 		status: res.status ?? 1,
-		structured: parsed?.ok === true,
-		total: parsed?.total ?? 0,
-		passed: parsed?.passed ?? 0,
-		failed: parsed?.failed ?? 0,
-		pending: parsed?.pending ?? 0,
+		structured: parsed.ok,
+		reporterReason: parsed.reason,
+		total: parsed.total,
+		passed: parsed.passed,
+		failed: parsed.failed,
+		pending: parsed.pending,
+		todo: parsed.todo,
+		testFileExecuted: fileResult !== null,
+		fileResult,
 		executedFiles,
-		testFileExecuted,
+		moduleObservations,
 		outputTail: tail,
 	};
+}
+
+interface RequiredIdentity {
+	readonly label: string;
+	readonly realPath: string;
+}
+
+interface ConsumptionVerdict {
+	readonly ok: boolean;
+	readonly requiredIdentities: { label: string; realPath: string; consumed: boolean; kinds: string[] }[];
+	readonly observedIds: string[];
+	readonly problems: string[];
+}
+
+/**
+ * C2-W2: correlate the module identities ACTUALLY consumed by the witness
+ * invocation (LOADED/TRANSFORMED by the module runner) with the verified
+ * artifact identities. RESOLVED-only is NOT proof of consumption; an identity
+ * that is merely preflight-resolved, or an observed identity that is not a
+ * verified required artifact, does not qualify.
+ */
+export function evaluateModuleConsumption(
+	required: readonly RequiredIdentity[],
+	witnessResults: readonly { moduleObservations: readonly ModuleObservation[] }[],
+): ConsumptionVerdict {
+	const byId = new Map<string, Set<string>>();
+	for (const w of witnessResults) {
+		for (const obs of w.moduleObservations) {
+			const set = byId.get(obs.id) ?? new Set<string>();
+			for (const k of obs.kinds) set.add(k);
+			byId.set(obs.id, set);
+		}
+	}
+	const observedIds = [...byId.keys()].sort();
+	const requiredReal = new Set(required.map((r) => r.realPath));
+	const problems: string[] = [];
+	const requiredIdentities = required.map((r) => {
+		const kinds = [...(byId.get(r.realPath) ?? new Set<string>())].sort();
+		const consumed = kinds.includes("LOADED") || kinds.includes("TRANSFORMED");
+		if (!consumed) {
+			problems.push(
+				`required module identity not consumed by the witness invocation: ${r.label} (${r.realPath}) observed=${kinds.join(",") || "NOT_OBSERVED"}`,
+			);
+		}
+		return { label: r.label, realPath: r.realPath, consumed, kinds };
+	});
+	for (const id of observedIds) {
+		if (!requiredReal.has(id)) {
+			problems.push(`observed module identity is not a verified required artifact: ${id}`);
+		}
+	}
+	return { ok: problems.length === 0, requiredIdentities, observedIds, problems };
 }
 
 async function main(): Promise<void> {
@@ -228,6 +482,14 @@ async function main(): Promise<void> {
 	if (args.expectPassed !== null && (!Number.isFinite(args.expectPassed) || args.expectPassed <= 0)) {
 		refuse("argument_refused", ["--expect-passed must be a finite positive number"]);
 	}
+	for (const [testPath, count] of Object.entries(args.expectedFiles)) {
+		if (!Number.isFinite(count) || !Number.isInteger(count) || count <= 0) {
+			refuse("argument_refused", [`--expect-file count must be a finite positive integer: ${testPath}`]);
+		}
+		if (!args.tests.includes(testPath)) {
+			refuse("argument_refused", [`--expect-file names a test that was not requested: ${testPath}`]);
+		}
+	}
 	// Witness paths must stay inside the supported base dir and exist.
 	for (const t of args.tests) {
 		const abs = resolve(baseDir, t);
@@ -265,29 +527,72 @@ async function main(): Promise<void> {
 	// Complete-receipt digest: binds the ENTIRE receipt, not a summary.
 	const preDigest = receiptDigest(prepared.receipt);
 
-	// 2. Launch each witness through the same supported route config.
+	// Required verified identities: compiled artifacts + source-direct inputs.
+	const requiredIdentities: RequiredIdentity[] = [];
+	const seenRequired = new Set<string>();
+	for (const a of prepared.receipt.artifacts) {
+		if (seenRequired.has(a.realPath)) continue;
+		seenRequired.add(a.realPath);
+		requiredIdentities.push({ label: a.specifier, realPath: a.realPath });
+	}
+	for (const f of prepared.receipt.sourceDirectFiles) {
+		const real = f.realPath ?? resolve(repoRoot, f.path);
+		if (seenRequired.has(real)) continue;
+		seenRequired.add(real);
+		requiredIdentities.push({ label: f.path, realPath: real });
+	}
+	const observationTargets = requiredIdentities.map((r) => r.realPath);
+
+	// 2. Launch each witness through the same supported route config, capturing
+	// qualification-only module-consumption observations (W2).
 	const witnessResults: WitnessResult[] = [];
 	for (const test of args.tests) {
-		witnessResults.push(runWitness(repoRoot, baseDir, configPath, test));
+		witnessResults.push(runWitness(repoRoot, baseDir, configPath, test, observationTargets));
 	}
 
 	// 3. Post-run revalidation against live state (F4): config, artifacts, source-direct, runner.
 	const postMismatch = await reverifyReceipt(prepared.receipt, repoRoot);
 	const postDigest = receiptDigest(prepared.receipt);
 
+	const consumption = evaluateModuleConsumption(requiredIdentities, witnessResults);
+
 	const totalPassed = witnessResults.reduce((acc, r) => acc + r.passed, 0);
 	const totalFailed = witnessResults.reduce((acc, r) => acc + r.failed, 0);
 	const witnessProblems: string[] = [];
 	for (const r of witnessResults) {
 		if (r.status !== 0) witnessProblems.push(`${r.test}: runner exit ${r.status}`);
-		if (!r.structured) witnessProblems.push(`${r.test}: no machine-readable runner result`);
-		if (!r.testFileExecuted) witnessProblems.push(`${r.test}: requested test file was not executed`);
-		if (r.failed !== 0) witnessProblems.push(`${r.test}: ${r.failed} failing tests`);
-		if (r.passed <= 0) witnessProblems.push(`${r.test}: no passing tests observed`);
+		if (!r.structured) {
+			witnessProblems.push(
+				`${r.test}: no machine-readable runner result${r.reporterReason ? ` (${r.reporterReason})` : ""}`,
+			);
+		}
+		if (!r.testFileExecuted) {
+			witnessProblems.push(`${r.test}: requested witness file was not executed by canonical identity`);
+		}
+		if (!r.fileResult) {
+			witnessProblems.push(`${r.test}: no per-file result bound to the requested witness`);
+		} else {
+			const fr = r.fileResult;
+			if (fr.assertions.failed !== 0) {
+				witnessProblems.push(`${r.test}: ${fr.assertions.failed} failing assertions in requested witness file`);
+			}
+			if (fr.assertions.passed <= 0) {
+				witnessProblems.push(
+					`${r.test}: requested witness file has no executed passing assertions (skipped=${fr.assertions.skipped}, todo=${fr.assertions.todo})`,
+				);
+			}
+			const expected = args.expectedFiles[r.test];
+			if (expected !== undefined && fr.assertions.passed !== expected) {
+				witnessProblems.push(
+					`${r.test}: expected exactly ${expected} passing assertions in the requested witness file, observed ${fr.assertions.passed}`,
+				);
+			}
+		}
 	}
 	if (args.expectPassed !== null && totalPassed < args.expectPassed) {
 		witnessProblems.push(`expected at least ${args.expectPassed} passing tests, observed ${totalPassed}`);
 	}
+	witnessProblems.push(...consumption.problems);
 	const witnessesOk = witnessProblems.length === 0;
 	const qualified = witnessesOk && postMismatch === null && preDigest === postDigest;
 
@@ -307,6 +612,22 @@ async function main(): Promise<void> {
 		subjectHead: prepared.receipt.subjectHead,
 		subjectTree: prepared.receipt.subjectTree,
 		runnerIdentity: prepared.receipt.runnerIdentity,
+		expectedPassed: args.expectPassed,
+		expectedFiles: args.expectedFiles,
+		coveredWitnessSet: witnessResults.map((r) => ({
+			test: r.test,
+			canonicalTestPath: r.canonicalTestPath,
+			expectedPassed: args.expectedFiles[r.test] ?? null,
+			observedPassed: r.fileResult?.assertions.passed ?? 0,
+			skipped: r.fileResult?.assertions.skipped ?? 0,
+			todo: r.fileResult?.assertions.todo ?? 0,
+		})),
+		moduleConsumption: {
+			ok: consumption.ok,
+			requiredIdentities: consumption.requiredIdentities,
+			observedIds: consumption.observedIds,
+			problems: consumption.problems,
+		},
 		witnesses: witnessResults,
 		witnessProblems,
 		totalPassed,

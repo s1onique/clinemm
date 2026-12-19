@@ -1,5 +1,56 @@
+import { appendFileSync } from "node:fs"
 import path from "node:path"
 import { defineConfig } from "vitest/config"
+
+// ACT-CLINEMM-SDK-AFV-01-C2 (W2) — QUALIFICATION-ONLY module-consumption
+// observation seam. DEFAULT OFF: it is only active when the canonical launcher
+// (`run-sdk-qualified-witness.ts`) sets AFV_C2_MODULE_OBSERVATION_FILE for a
+// qualification invocation. Ordinary `vitest` runs carry no env var, so no
+// plugin is added and no resolution/alias/selection/behaviour changes. It never
+// alters resolution (every hook returns null) — it only records which selected
+// module identities the ACTUAL Vitest module runner resolved / loaded /
+// transformed during the witness process.
+const AFV_OBSERVATION_FILE = process.env.AFV_C2_MODULE_OBSERVATION_FILE
+const AFV_OBSERVATION_TARGETS = (() => {
+	try {
+		const raw = JSON.parse(process.env.AFV_C2_MODULE_OBSERVATION_TARGETS ?? "[]") as unknown
+		return new Set(Array.isArray(raw) ? raw.filter((v): v is string => typeof v === "string") : [])
+	} catch {
+		return new Set<string>()
+	}
+})()
+
+function afvRecordObservation(kind: string, id: string): void {
+	if (!AFV_OBSERVATION_FILE) return
+	const clean = id.split("?")[0]
+	if (!AFV_OBSERVATION_TARGETS.has(clean)) return
+	try {
+		appendFileSync(AFV_OBSERVATION_FILE, `${JSON.stringify({ kind, id: clean, pid: process.pid })}\n`)
+	} catch {
+		/* best-effort observation only */
+	}
+}
+
+const afvObservationPlugins = AFV_OBSERVATION_FILE
+	? [
+			{
+				name: "afv-c2-module-consumption-observation",
+				enforce: "pre" as const,
+				resolveId(id: string) {
+					afvRecordObservation("RESOLVED", id)
+					return null
+				},
+				load(id: string) {
+					afvRecordObservation("LOADED", id)
+					return null
+				},
+				transform(_code: string, id: string) {
+					afvRecordObservation("TRANSFORMED", id)
+					return null
+				},
+			},
+		]
+	: []
 
 // Vitest config for the VSCode extension's SDK-adapter and model-catalog
 // unit tests. (The bulk of the extension's unit tests still run under mocha
@@ -24,6 +75,9 @@ export default defineConfig({
 	//       (which would work fine without it; the pin is a
 	//       no-op for them)
 	cacheDir: path.resolve(__dirname, "node_modules/.vite"),
+	// Default OFF (empty) unless AFV_C2_MODULE_OBSERVATION_FILE is set by the
+	// canonical qualification launcher — see the seam comment above.
+	plugins: afvObservationPlugins,
 	test: {
 		include: [
 			"src/sdk/**/*.test.ts",

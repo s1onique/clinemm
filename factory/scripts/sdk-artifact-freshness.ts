@@ -61,16 +61,21 @@ export interface ResolvedArtifact {
  * caller cannot narrow the specifier coverage, substitute a fixture config, or
  * point the route at another base dir and still receive a production PASS.
  *
- * `optionalClassifiedSpecifiers` are specifiers the base route is known to
- * resolve, whose compiled/source classification is verified (not assumed from
- * naming): `@cline/core` must resolve into this checkout as source-direct.
+ * `requiredSpecifiers` are the COMPILED artifacts the route consumes; each must
+ * resolve to a built `sdk/packages/<pkg>/dist` artifact.
+ *
+ * `requiredSourceDirectSpecifiers` are the SOURCE-DIRECT inputs the selected
+ * witnesses genuinely consume (C2-F2). They are resolved, classified,
+ * containment-checked and byte-bound into `sourceDirectFiles` — they are
+ * deliberately NOT folded into the compiled build closure: a source alias must
+ * never become a compiled-build dependency by naming convention.
  */
 export interface SupportedRouteProfile {
 	readonly name: string;
 	readonly config: string;
 	readonly baseDir: string;
 	readonly requiredSpecifiers: readonly string[];
-	readonly optionalClassifiedSpecifiers: readonly string[];
+	readonly requiredSourceDirectSpecifiers: readonly string[];
 }
 
 export const SUPPORTED_ROUTE_PROFILE: SupportedRouteProfile = {
@@ -78,7 +83,10 @@ export const SUPPORTED_ROUTE_PROFILE: SupportedRouteProfile = {
 	config: "apps/vscode/vitest.config.ts",
 	baseDir: "apps/vscode",
 	requiredSpecifiers: ["@cline/shared", "@cline/llms", "@cline/agents"],
-	optionalClassifiedSpecifiers: ["@cline/core"],
+	// `@cline/core` is aliased by the base route to the vitest source stub
+	// (`apps/vscode/src/test/cline-core-vitest-stub.ts`), which the selected
+	// witnesses import for `createShellTool`/`commandHostAuthorization`.
+	requiredSourceDirectSpecifiers: ["@cline/core"],
 };
 
 /** Actual resolution observed through the installed runner (Vite) resolver. */
@@ -92,6 +100,8 @@ export interface RunnerObservation {
 
 export interface FileHash {
 	readonly path: string;
+	/** Absolute realpath of the bound identity (source-direct inputs bind this). */
+	readonly realPath?: string;
 	readonly sha256: string;
 }
 
@@ -306,7 +316,11 @@ export function classifyResolvedArtifact(
 	const sdkRoot = join(repoRoot, "sdk", "packages");
 	const rel = relative(sdkRoot, realPath);
 	if (rel.startsWith("..") || isAbsolute(rel)) {
-		return { kind: "foreign", packageName: null, packageDir: null };
+		// C2-F2: the base route aliases `@cline/core` to a repo-internal source
+		// stub OUTSIDE `sdk/packages` (`apps/vscode/src/test/...`). A repo-internal
+		// non-dist source file is `source-direct` (not foreign, not compiled).
+		// Anything outside the checkout stays `foreign`.
+		return { kind: "source-direct", packageName: null, packageDir: null };
 	}
 	const pkgDirName = rel.split(sep)[0];
 	const pkgDir = join(sdkRoot, pkgDirName);
@@ -495,7 +509,15 @@ export function requiredOutputsForPackage(
 	return [...out].sort();
 }
 
-/** A required produced output must be a regular, non-symlink, non-empty file. */
+/**
+ * A required produced output must be a regular, non-symlink, READABLE file
+ * carrying nonzero BYTES.
+ *
+ * ACT-CLINEMM-SDK-AFV-01-C2 (C2-F1): the previous check tested the length of
+ * the sha256 hex STRING, which is always 64 hex characters — even for a
+ * zero-byte file — so an empty builder output qualified. Byte length is the
+ * authoritative non-emptiness observation; the hex string length is not.
+ */
 export function isProducedRegularOutput(absPath: string): boolean {
 	let st: import("node:fs").Stats | null = null;
 	try {
@@ -504,8 +526,12 @@ export function isProducedRegularOutput(absPath: string): boolean {
 		return false;
 	}
 	if (st === null || st.isSymbolicLink() || !st.isFile()) return false;
-	const sha = sha256File(absPath);
-	return sha !== null && sha.length > 0;
+	if (st.size <= 0) return false;
+	try {
+		return readFileSync(absPath).length > 0;
+	} catch {
+		return false;
+	}
 }
 
 export interface PrepareOptions {
@@ -749,6 +775,31 @@ export async function prepareFreshSdkArtifacts(options: PrepareOptions): Promise
 		});
 	}
 
+	// --- C2-F2: resolve the route profile's required SOURCE-DIRECT inputs.
+	// A source alias is bound as a source-direct identity and is NEVER added to
+	// the compiled build closure. An unresolved/unreadable required source
+	// identity is a refusal, never a diagnostic.
+	if (profile) {
+		for (const specifier of profile.requiredSourceDirectSpecifiers) {
+			if (artifacts.some((a) => a.specifier === specifier)) continue;
+			const resolved = resolveSpecifier(specifier, aliases, baseDir);
+			if (!resolved) {
+				unresolved.push(specifier);
+				continue;
+			}
+			const cls = classifyResolvedArtifact(repoRoot, resolved.realPath);
+			artifacts.push({
+				specifier,
+				packageName: cls.packageName,
+				packageDir: cls.packageDir,
+				resolvedPath: resolved.resolvedPath,
+				realPath: resolved.realPath,
+				kind: cls.kind,
+				fileSha256: null,
+			});
+		}
+	}
+
 	const foreign = artifacts.filter((a) => a.kind === "foreign");
 	const compiled = artifacts.filter((a) => a.kind === "compiled-dist");
 	const sourceDirect = artifacts.filter((a) => a.kind === "source-direct");
@@ -767,6 +818,7 @@ export async function prepareFreshSdkArtifacts(options: PrepareOptions): Promise
 	}
 	const sourceDirectFiles: FileHash[] = sourceDirect.map((a) => ({
 		path: toPosix(relative(repoRoot, a.realPath)),
+		realPath: a.realPath,
 		sha256: sha256File(a.realPath) ?? "<unreadable>",
 	}));
 	let runnerObservations: RunnerObservation[] = [];
@@ -876,13 +928,22 @@ export async function prepareFreshSdkArtifacts(options: PrepareOptions): Promise
 				return done("RESOLUTION_MISMATCH", [], [], `The supported route must consume the compiled ${spec}.`);
 			}
 		}
-		for (const spec of profile.optionalClassifiedSpecifiers) {
+		for (const spec of profile.requiredSourceDirectSpecifiers) {
 			const art = artifacts.find((a) => a.specifier === spec);
-			if (art && art.kind !== "source-direct") {
+			if (!art) {
+				diagnostics.push(`required source-direct specifier missing from resolution: ${spec}`);
+				return done("RESOLUTION_MISMATCH", [], [], `Resolve required source-direct specifier ${spec}.`);
+			}
+			if (art.kind !== "source-direct") {
 				diagnostics.push(
-					`classified specifier ${spec} classified ${art.kind}, expected source-direct on the supported route`,
+					`required source-direct specifier ${spec} classified ${art.kind}, expected source-direct on the supported route`,
 				);
-				return done("RESOLUTION_MISMATCH", [], [], `The supported route classifies ${spec} as source-direct.`);
+				return done(
+					"RESOLUTION_MISMATCH",
+					[],
+					[],
+					`The supported route must consume ${spec} as source-direct (not a compiled dist artifact).`,
+				);
 			}
 		}
 	}
@@ -1024,6 +1085,22 @@ export async function reverifyReceipt(
 	if (receipt.configDigest !== null && liveConfigDigest !== receipt.configDigest) {
 		return `config identity changed for ${receipt.config}`;
 	}
+	// C2-R01/W1.4: live source-subject identity. When the receipt recorded a git
+	// subject (the production checkout), a HEAD/TREE change during the window
+	// invalidates qualification. Fixtures outside a git work-tree record a null
+	// subject and are skipped rather than falsely compared.
+	if (receipt.subjectHead !== null || receipt.subjectTree !== null) {
+		const liveSubject = gitSubject(repoRoot);
+		if (liveSubject.head === null || liveSubject.tree === null) {
+			return `subject identity unavailable: recorded=${receipt.subjectHead}/${receipt.subjectTree}`;
+		}
+		if (receipt.subjectHead !== null && liveSubject.head !== receipt.subjectHead) {
+			return `subject head changed: recorded=${receipt.subjectHead} now=${liveSubject.head}`;
+		}
+		if (receipt.subjectTree !== null && liveSubject.tree !== receipt.subjectTree) {
+			return `subject tree changed: recorded=${receipt.subjectTree} now=${liveSubject.tree}`;
+		}
+	}
 	// Runner identity must be the same installed runner.
 	const liveRunner = readRunnerIdentity(repoRoot);
 	if (
@@ -1050,9 +1127,15 @@ export async function reverifyReceipt(
 			}
 		}
 	}
-	// Source-direct inputs (e.g. the core alias stub) must be unchanged too.
+	// Source-direct inputs (e.g. the core alias stub) must be unchanged too:
+	// same realpath identity AND same bytes (C2-F2/R01).
 	for (const f of receipt.sourceDirectFiles ?? []) {
 		const abs = isAbsolute(f.path) ? f.path : join(repoRoot, f.path);
+		const liveReal = realpathOrNull(abs);
+		if (liveReal === null) return `source-direct file unreadable: ${f.path}`;
+		if (f.realPath && liveReal !== f.realPath) {
+			return `source-direct realpath changed: ${f.path} -> ${liveReal}`;
+		}
 		const liveSha = sha256File(abs);
 		if (liveSha === null) return `source-direct file unreadable: ${f.path}`;
 		if (liveSha !== f.sha256) return `source-direct content changed: ${f.path}`;

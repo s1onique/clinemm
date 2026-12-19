@@ -23,6 +23,25 @@ config, and re-verifies the receipt **after** the run.
 A raw `bunx vitest run --config vitest.config.ts <file>` does **not** run the
 prerequisite and must not be presented as qualified.
 
+### Selected-route qualification (ACT-CLINEMM-SDK-AFV-01-C2)
+
+- `--expect-file <test-path-rel-to-apps/vscode>=<n>` requires a requested witness
+  file to contain **exactly** `n` passing assertions, bound by canonical path
+  (repeatable, one per witness).
+- Qualification requires, per requested witness: runner exit 0, machine-readable
+  JSON reporter output, the requested file executed by canonical identity with
+  real passing assertions, and no failing assertions. Skip/todo are counted
+  separately and never treated as passes.
+- `--expect-file` and `--expect-passed` must both be positive; witness paths and
+  counts are validated before any prerequisite build.
+- The receipt binds the compiled closure **and** the required source-direct
+  `@cline/core` stub realpath+sha; both are re-checked after the run.
+- Module consumption is observed by a **qualification-only, default-off** Vite
+  plugin in the route config (enabled only when the launcher sets
+  `AFV_C2_MODULE_OBSERVATION_FILE`/`AFV_C2_MODULE_OBSERVATION_TARGETS`). It
+  records RESOLVED/LOADED/TRANSFORMED; a RESOLVED-only or missing observation is
+  not consumption. No ordinary test run or SDK runtime behavior changes.
+
 ## Freshness prerequisite (diagnostics)
 
 ```sh
