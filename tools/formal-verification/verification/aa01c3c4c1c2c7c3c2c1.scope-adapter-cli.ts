@@ -10,7 +10,7 @@
  *   bun aa01c3c4c1c2c7c3c2c1.scope-adapter-cli.ts negatives --scope=<id> --evidence-dir=<dir> --subject-head=<40hex> --subject-tree=<40hex> --run-id=<id>
  */
 import { createHash } from "node:crypto"
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { copyFileSync, cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import {
@@ -588,10 +588,19 @@ const P06_MKT_REPORT = "mkt-report.json"
 const P06_MKT_D4 = "D4-isolation.evidence.json"
 
 function p06Negatives(): Negative[] {
+	/** Rebind a NAMED receipt's declared artifact digests from the actual bytes. */
+	const rebindNamed = (dir: string, file: string): void => {
+		const p = join(dir, file)
+		const receipt = JSON.parse(readFileSync(p, "utf8")) as Record<string, unknown>
+		for (const a of receipt.artifacts as Array<Record<string, unknown>>) {
+			const got = aa01ScopeAssetBytes(dir, String(a.file))
+			if ("bytes" in got) a.sha256 = sha256(got.bytes)
+		}
+		writeFileSync(p, `${JSON.stringify(receipt, null, "\t")}\n`, "utf8")
+	}
 	return [
 		{
-			// The semantic receipt claims a different P06 parent row: rejected at
-			// the envelope, not by a digest mismatch.
+			// SCOPE contradiction: the semantic receipt claims a different parent row.
 			name: "p06_wrong_parent_row",
 			semanticBoundary: "WRONG_PARENT_ROW",
 			rebind: false,
@@ -602,36 +611,20 @@ function p06Negatives(): Negative[] {
 			},
 		},
 		{
-			// Observed A2 effect binding contradiction: the AIO observation says a
-			// stale subject executor did run (rehashed, self-consistent bytes).
-			name: "p06_a2_observed_effect_subject_admission",
-			semanticBoundary: "P06_A2_AIO1_SUBJECT_ADMISSION",
-			rebind: true,
+			// SOURCE contradiction: a declared committed source digest is false.
+			name: "p06_source_roster_contradiction",
+			semanticBoundary: "SOURCE_HASH_MISMATCH",
+			rebind: false,
 			mutate: (dir) => {
-				rewriteJsonAsset(dir, P06_AIO_OBSERVATION, (obs) => {
-					const cases = obs.cases as Array<Record<string, unknown>>
-					const one = cases.find((c) => c.caseId === "SP-AIO-1")!
-					const events = one.events as Array<Record<string, unknown>>
-					events.push({ seq: 99, kind: "executor", role: "subject", toolCallId: "tc_sp_aio1_a" })
+				rewriteJsonAsset(dir, adapter.semanticReceipt, (receipt) => {
+					const sources = receipt.sources as Array<Record<string, unknown>>
+					sources[0]!.sha256 = "2".repeat(64)
 				})
 			},
 		},
 		{
-			// Observed A7 effect binding contradiction: the S02 observation says a
-			// supervisor was started on the unavailable-seatbelt refusal.
-			name: "p06_a7_observed_s02_supervisor",
-			semanticBoundary: "P06_A7_S02_SUPERVISORS",
-			rebind: true,
-			mutate: (dir) => {
-				rewriteJsonAsset(dir, P06_S02_OBSERVATION, (obs) => {
-					const counts = obs.counts as Record<string, unknown>
-					counts.supervisors = 1
-				})
-			},
-		},
-		{
-			// Source/config contradiction: the C5 "raw-report" artifact is swapped
-			// for the default-config report (the old plain-config defect shape).
+			// CONFIG contradiction (the old plain-config defect shape): the C5
+			// "raw-report" artifact is swapped for the default-config report.
 			name: "p06_wrong_config_suite_set",
 			semanticBoundary: "P06_C5_SUITE_SET_MISMATCH",
 			rebind: true,
@@ -640,9 +633,34 @@ function p06Negatives(): Negative[] {
 			},
 		},
 		{
-			// Report/reference substitution: the AIO report bound as the P06
-			// a2-identity-report role is substituted by a different green report
-			// that the AIO semantic receipt does NOT bind.
+			// A2 readmission case missing from the source-bound raw report.
+			name: "p06_a2_readmission_case_missing",
+			semanticBoundary: "P06_A2_P09_REQUIRED_CASE_IDENTITY",
+			rebind: true,
+			mutate: (dir) => {
+				rewriteJsonAsset(dir, P06_RAW_REPORT, (report) => {
+					const files = report.testResults as Array<Record<string, unknown>>
+					for (const f of files) {
+						const arr = f.assertionResults as Array<Record<string, unknown>>
+						f.assertionResults = arr.filter((a) => !String(a.title ?? "").startsWith("A09-11"))
+					}
+					report.numTotalTests = Number(report.numTotalTests) - 1
+					report.numPassedTests = Number(report.numPassedTests) - 1
+				})
+			},
+		},
+		{
+			// Report/reference substitution: the P06 mkt-report role is another report.
+			name: "p06_mkt_report_substitution",
+			semanticBoundary: "P06_MKT_SUITE_SET_MISMATCH",
+			rebind: true,
+			mutate: (dir) => {
+				copyFileSync(join(dir, P06_LIFECYCLE_REPORT), join(dir, P06_MKT_REPORT))
+			},
+		},
+		{
+			// Report/reference substitution: the P06 a2-identity-report role is not the
+			// report the AIO semantic receipt binds.
 			name: "p06_a2_identity_report_substitution",
 			semanticBoundary: "P06_AIO_REPORT_NOT_THE_SEMANTIC_BOUND_BYTES",
 			rebind: true,
@@ -651,14 +669,45 @@ function p06Negatives(): Negative[] {
 			},
 		},
 		{
-			// Observed A7 MKT effect contradiction (rehashed evidence bytes).
-			name: "p06_a7_mkt_forged_decisions",
-			semanticBoundary: "P06_A7_MKT_D4_FORGED_DECISIONS",
+			// OBSERVED EFFECT contradiction (A2): the AIO observation says a stale
+			// subject executor ran; both the P06 and AIO receipts are rebound so the
+			// rejection is SEMANTIC at the dependency adapter boundary.
+			name: "p06_a2_observed_effect_contradiction",
+			semanticBoundary: "P06_DEPENDENCY_SCOPE_REJECTED:SP-AUTO-IDENTITY-ORDER",
+			rebind: true,
+			mutate: (dir) => {
+				rewriteJsonAsset(dir, P06_AIO_OBSERVATION, (obs) => {
+					const cases = obs.cases as Array<Record<string, unknown>>
+					const one = cases.find((c) => c.caseId === "SP-AIO-1")!
+					const events = one.events as Array<Record<string, unknown>>
+					events.push({ seq: 99, kind: "executor", role: "subject", toolCallId: "tc_sp_aio1_a" })
+				})
+				rebindNamed(dir, "scope-sp-auto-identity-order-receipt.json")
+			},
+		},
+		{
+			// OBSERVED EFFECT contradiction (A7/S02): a supervisor ran on refusal.
+			name: "p06_a7_s02_supervisor_contradiction",
+			semanticBoundary: "P06_DEPENDENCY_SCOPE_REJECTED:SP-S02-BARRIER",
+			rebind: true,
+			mutate: (dir) => {
+				rewriteJsonAsset(dir, P06_S02_OBSERVATION, (obs) => {
+					const counts = obs.counts as Record<string, unknown>
+					counts.supervisors = 1
+				})
+				rebindNamed(dir, "scope-sp-s02-barrier-receipt.json")
+			},
+		},
+		{
+			// OBSERVED EFFECT contradiction (A7/MKT): forged decisions observed.
+			name: "p06_a7_mkt_forged_decisions_contradiction",
+			semanticBoundary: "P06_DEPENDENCY_SCOPE_REJECTED:SP-MKT-ROOT-DOWNSTREAM",
 			rebind: true,
 			mutate: (dir) => {
 				rewriteJsonAsset(dir, P06_MKT_D4, (d4) => {
 					d4.forgedDecisions = 1
 				})
+				rebindNamed(dir, "scope-sp-mkt-root-downstream-receipt.json")
 			},
 		},
 		{
@@ -674,8 +723,7 @@ function p06Negatives(): Negative[] {
 			},
 		},
 		{
-			// Absent dependency semantic receipt: the dependency scope cannot be
-			// validated, so P06 stays fail-closed.
+			// Absent dependency semantic receipt: P06 stays fail-closed.
 			name: "p06_missing_dependency_scope_receipt",
 			semanticBoundary: "P06_X14_SEMANTIC_REPORT_REF",
 			rebind: false,
@@ -697,13 +745,21 @@ function negatives(): void {
 	for (const c of cases) {
 		const base = mkdtempSync(join(tmpdir(), "aa01-scope-neg-"))
 		try {
-			const receiptPath = join(evidenceDir, adapter.semanticReceipt)
-			const receipt = JSON.parse(readFileSync(receiptPath, "utf8")) as Record<string, unknown>
-			copyFileSync(receiptPath, join(base, adapter.semanticReceipt))
-			for (const a of receipt.artifacts as Array<Record<string, unknown>>) {
-				const file = String(a.file)
-				const src = join(evidenceDir, file)
-				if (existsSync(src)) copyFileSync(src, join(base, file))
+			if (scopeId === "SP-P06-A2-A7-SCOPE") {
+				// The composed P06 scope reuses the OTHER scopes' actual bytes and
+				// validates them through their own registered adapters, so an owned
+				// copy of the whole evidence directory is required for the control
+				// to reach the INTENDED semantic boundary.
+				cpSync(evidenceDir, base, { recursive: true })
+			} else {
+				const receiptPath = join(evidenceDir, adapter.semanticReceipt)
+				const receipt = JSON.parse(readFileSync(receiptPath, "utf8")) as Record<string, unknown>
+				copyFileSync(receiptPath, join(base, adapter.semanticReceipt))
+				for (const a of receipt.artifacts as Array<Record<string, unknown>>) {
+					const file = String(a.file)
+					const src = join(evidenceDir, file)
+					if (existsSync(src)) copyFileSync(src, join(base, file))
+				}
 			}
 			c.mutate(base)
 			if (c.rebind) rebindArtifactDigests(base)
