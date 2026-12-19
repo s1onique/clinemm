@@ -1,0 +1,9 @@
+SCOPED_REPLAY SP-X14-3D-REAL-PARSER=ACCEPTED
+SCOPED_REPLAY SP-S02-BARRIER=ACCEPTED
+REPLAY_NEG alternate_semantic_filename=REJECTED boundary=AA01_DETAIL_INTEGRITY
+REPLAY_NEG report_not_bound_by_semantic_receipt=REJECTED boundary=AA01_DETAIL_INTEGRITY
+REPLAY_NEG mismatched_run=REJECTED boundary=AA01_DETAIL_INTEGRITY
+REPLAY_NEG mismatched_subject_head=REJECTED boundary=AA01_DETAIL_INTEGRITY
+REPLAY_NEG missing_adapter_incomplete_registry=REJECTED boundary=AA01_DETAIL_INTEGRITY
+REPLAY_NEG report_only_scope_registered_adapter=REJECTED boundary=AA01_DETAIL_INTEGRITY
+SCOPED_REPLAY_ALL_OK=true

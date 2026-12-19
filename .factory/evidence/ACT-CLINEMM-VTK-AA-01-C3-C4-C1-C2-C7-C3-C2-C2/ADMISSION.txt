@@ -1,0 +1,33 @@
+ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C2 — ADMISSION
+
+ACT_ID=ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C2
+SCOPE=C5 parser and Seatbelt barrier canonical semantic adapters (two adapters + one shared real C5 producer run)
+
+EXPECTED_ENTRY_HEAD=9919468f828855005a115a1455d818426f39eb55
+EXPECTED_ENTRY_TREE=02191689eebbdb293eb1731f76f623641781d8f5
+ACTUAL_ENTRY_HEAD=9919468f828855005a115a1455d818426f39eb55 (exact match)
+ACTUAL_ENTRY_TREE=02191689eebbdb293eb1731f76f623641781d8f5 (exact match)
+TRACKED_AND_STAGED_STATE=CLEAN (git status --porcelain --untracked-files=all empty at entry)
+ACTIVE_GIT_OPERATION=NONE (no MERGE/REBASE/CHERRY_PICK/BISECT/REVERT)
+PROTECTED_STASHES=CONSERVED (stash@{0} daf01-wip; stash@{1} DURABLE-JOB-OBSERVATION-01-CORRECTION-02)
+FOREIGN_WORKTREES=PRESERVED (13 prunable foreign worktrees untouched)
+GIT_OPERATIONS_NOT_PERFORMED=no push / no reset / no stash pop / no global prune
+
+PREDECESSOR=ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C1
+PREDECESSOR_EVIDENCE_MANIFEST=.factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C1/SHA-256SUMS
+PREDECESSOR_MANIFEST_ENTRIES=17 (verified count matches the accepted report)
+PREDECESSOR_HISTORICAL_EVIDENCE=PRESERVED (untouched)
+
+ACCEPTED_PREDECESSOR_STATE (not repeated, not re-run as an umbrella):
+  MKT semantic adapter real MKT-D1..D4 executed at 8a0a74e7/21032efb, five negatives, gate 143/143, host verified hygiene and check-types.
+  Frozen model SHA-256 31a00ddc5a5f16e52c0cfe46e1e7b3bb39eed4dd111b9d0028bd25b6597d1ac3; 19 RP dispositions, 23 production family IDs, 22 formal mutants conserved.
+
+TOOLCHAIN=direct Bun (Bun v1.3.14, /opt/homebrew/bin/bun); no Nix cache repair
+RECON_OR_BASELINE_CAMPAIGN_REPEATED=NO
+
+DELIVERED_SCOPE:
+  W1: promoted SP-X14-3D-REAL-PARSER and SP-S02-BARRIER semantic adapters into the incumbent adapter module; ONE shared reusable C5 producer (real agents-source group run, both opt-in observation writers on the SAME run, independent direct helper-binary probe); parameterized CLI produce/validate/negatives for all three registered adapters.
+  W2: gate per-scope acceptance extracted and made FAIL-CLOSED (missing adapter refused; SCOPE SEMANTIC file/digest bound to the exact adapter receipt; SCOPE REPORT bound to the exact report the semantic receipt binds by role); source roster binds committed blobs at the independently supplied subject; MKT gained an explicit canonical raw-report join and was re-produced fresh (not relabelled).
+
+OUT_OF_SCOPE_FOR_THIS_BATCH (deliberately NOT claimed):
+  SP-AUTO-IDENTITY-ORDER, SP-QUEUE-PROJECTION-JOIN, SP-P06-A2-A7-SCOPE adapters; final composed 24-row + 6-scope canonical correspondence; full four-layer canonical qualification.

@@ -1,0 +1,74 @@
+ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C2 — TERMINAL REPORT
+
+ENTRY_HEAD=9919468f828855005a115a1455d818426f39eb55 ENTRY_TREE=02191689eebbdb293eb1731f76f623641781d8f5 (exact match, clean tracked/staged, no active git op, protected stashes intact, foreign prunable worktrees preserved)
+PREDECESSOR_MKT_ADAPTER_AND_MANIFEST_CUSTODY=CONSERVED (C7-C3-C2-C1 SHA-256SUMS 17 entries untouched; historical evidence preserved)
+
+COMMITTED SOURCE:
+  450962d77682e81c9f36a88c196670b83f85c492  SP-X14-3D-REAL-PARSER + SP-S02-BARRIER semantic adapters promoted; shared C5 producer module; fail-closed per-scope gate acceptance; correspondence producer routes agents-source through the shared C5 producer and emits only the two validated C5 SCOPE records
+  bfed9c4ece41145b3d76eb77f17e1e57929fdb1c  scope-adapter CLI produce uses the registered per-scope role roster and subject-bound source roster (fix after the first produce attempt exposed the stale MKT-only guard)
+
+SHARED_C5_REAL_PRODUCER_AND_COMMITTED_SOURCE_BINDING=YES
+  tools/formal-verification/verification/aa01c3c4c1c2c7c3c2c2.c5-producer.ts runs the REAL agents-source group ONCE under the committed apps/vscode/vitest.config.aa01-agents-source.ts with BOTH opt-in observation writers on the SAME run (AA01C1_SP_X14_3D_REAL_OUT + AA01C5_SP_S02_BARRIER_OUT, independent run id, supplied subject HEAD/TREE), captures the raw Vitest JSON report, recomputes the selected helper binary identity and executes ONE independent direct helper-binary protocol probe; lossless parsed equality with the wrapper-decoded object is required.
+  Source rosters bind the COMMITTED blob at the independently supplied subject head and prove live-checkout byte-equivalence.
+
+QUALIFICATION_SUBJECT_HEAD=bfed9c4ece41145b3d76eb77f17e1e57929fdb1c
+QUALIFICATION_SUBJECT_TREE=dd388863e54b4e7e94d7ab23f58e8230305ae7f6
+QUALIFICATION_RUN_ID=c7c3c2c2run2
+
+SP_X14_3D_REAL_PARSER_REAL_REPORT_AND_SEMANTIC_RECEIPT=PASS
+  real C5 agents-source report: 72/72 passed, 0 failed, 0 pending (vitest-agents-source.json sha256 6bd45bc489fab24bb31e237804c641bf876019d1b878bdbc1d4f5e0fdca143ca)
+  required cases X14-3d-real + X14-3p unique/pass/zero skips; source digest derived from the actual command bytes; helper identity recomputed from disk (sha256 874741a388b621596b59cf75c7d59c62cf919931d7f164174a60b1920d7df1d3); independent probe response sha256 407def37b709b17381394c84f7e07d65298e3dd258576c4fcec13017be917503 losslessly equals the decoded object canonical hash; host ALLOW, hardened git plan, transformed non-raw command, exactly one SDK admission
+  semantic receipt scope-sp-x14-3d-real-parser-receipt.json sha256 e52f870954171240dfba1d797e8e72f09a777c44d9ab4cfe7dc27225327141dd — SCOPE_SEMANTIC_VALIDATION=ACCEPTED
+
+SP_S02_BARRIER_REAL_REPORT_AND_SEMANTIC_RECEIPT=PASS
+  same shared raw report (72/72, zero skips); required cases SP-S02-BARRIER + RP-17 passing; ordered observations authorization-decision (allow / host_mode_all_seatbelt_required / typed obligation) -> availability seatbelt-experimental -> after write null -> real manager entry with same toolCallId tc_sp_s02_barrier and obligation -> refusal; counts sdkAdmissions 1 / managerStarts 1 / prepares 0 / supervisors 0, no shell fallback
+  local protection identity RP-15-SEATBELT-OBLIGATION validated SEPARATELY; canonical record parent row C-SEATBELT (raw observation never relabelled)
+  semantic receipt scope-sp-s02-barrier-receipt.json sha256 84a9a4acc345fbc59e1c17d8eceaccff64395018027c459710915db40e73dfb1 — SCOPE_SEMANTIC_VALIDATION=ACCEPTED
+
+ACTUAL_SHARED_GATE_SCOPED_REPLAY_AND_SEMANTIC_NEGATIVES=PASS
+  replay-scoped-gate.ts invokes the ACTUAL exported gate acceptance aa01VerifyCorrespondenceScopeRecord with independently supplied HEAD/TREE/run:
+    SCOPED_REPLAY SP-X14-3D-REAL-PARSER=ACCEPTED
+    SCOPED_REPLAY SP-S02-BARRIER=ACCEPTED
+    REPLAY_NEG alternate_semantic_filename=REJECTED boundary=AA01_DETAIL_INTEGRITY
+    REPLAY_NEG report_not_bound_by_semantic_receipt=REJECTED boundary=AA01_DETAIL_INTEGRITY
+    REPLAY_NEG mismatched_run=REJECTED boundary=AA01_DETAIL_INTEGRITY
+    REPLAY_NEG mismatched_subject_head=REJECTED boundary=AA01_DETAIL_INTEGRITY
+    REPLAY_NEG missing_adapter_incomplete_registry=REJECTED boundary=AA01_DETAIL_INTEGRITY
+    REPLAY_NEG report_only_scope_registered_adapter=REJECTED boundary=AA01_DETAIL_INTEGRITY
+    SCOPED_REPLAY_ALL_OK=true
+  rehashed semantic negatives (adapter CLI, artifact digests rebound before validation):
+    X14: wrong source digest, altered probe output, unhardened plan, admission count 2 — all REJECTED_AS_EXPECTED; SCOPE_NEGATIVES_ALL_REJECTED=true
+    S02: swapped order, missing mandatory obligation, nonzero supervisor, relabelled local parent protection — all REJECTED_AS_EXPECTED; SCOPE_NEGATIVES_ALL_REJECTED=true
+
+EXACT_RECEIPT_REPORT_BINDING_AND_MISSING_ADAPTER_FAIL_CLOSED=YES
+  aa01VerifyCorrespondenceScopeRecord refuses a required SP with no registered adapter; the SCOPE SEMANTIC file must equal the adapter's receipt file (digest re-derived from the bytes the adapter reads); the SCOPE REPORT/REPORT_SHA256 must equal the report the semantic receipt binds by its reportRole; the source roster binds committed blobs at the supplied subject.
+  Regression expectations updated ONLY where affected: incomplete registry / report-only synthetic fixtures now REFUSED at AA01_DETAIL_INTEGRITY; present registered adapters genuinely validate exact semantic bytes.
+
+MKT_CONSERVED_SCOPE=PASS
+  fresh 4-case MKT witness run at the qualification subject (not prior receipts relabelled); semantic receipt re-produced with the explicit canonical raw-report role; SCOPE_SEMANTIC_VALIDATION=ACCEPTED; five incumbent negatives still REJECTED_AS_EXPECTED; D1..D4 checks conserved.
+
+CANONICAL_C5_PRODUCER_INTEGRATION=WIRED_FOR_LATER_COMPOSITION
+  aa01c3c4.correspondence.ts routes the agents-source group through runAa01C5Producer and emits SCOPE records for the two validated C5 scopes only (no fabricated remaining records). The full correspondence producer cannot qualify until all six adapters land — the incomplete registry is refused at the actual full path.
+
+SOURCE_GATES:
+  gate regression (bun test tools/formal-verification/gate/vtk-qualify.test.ts): 143 pass / 0 fail (exit 0)
+  apps/vscode lint incl. proto (biome lint + proto-lint): exit 0
+  apps/vscode check-types (protos + tsc + compat + webview): exit 0
+  root verify:repository-hygiene: PASS (20874 tracked paths, 0 ephemeral root fixtures, exit 0)
+
+LOCAL_TERMINAL_DISPOSITION=C2-D1 AA_C5_PARSER_AND_BARRIER_SEMANTIC_ADAPTERS_QUALIFIED
+SP_AUTO_IDENTITY_ORDER=OUTSTANDING
+SP_QUEUE_PROJECTION_JOIN=OUTSTANDING
+SP_P06_A2_A7_SCOPE=OUTSTANDING
+FRESH_COMPOSED_24_ROWS_AND_SIX_SCOPES=OUTSTANDING
+FULL_FOUR_LAYER_CANONICAL_QUALIFICATION=OUTSTANDING
+AA01_PARENT_DISPOSITION=D6 AUTO_APPROVAL_QUALIFICATION_INCOMPLETE
+FROZEN_MODEL_AND_ACCEPTED_PROTECTIONS_CONSERVED=YES (model sha256 31a00ddc...6597d1ac3 unchanged, not edited; 19 RP dispositions, 23 production family IDs, 22 formal mutants conserved; no product behaviour change)
+HISTORICAL_INCIDENT_ATTRIBUTION=CAPTURE_INSUFFICIENT
+LIVE_STATUS=NOT_LIVE
+ANALYZED_OS_COMMAND_EXECUTION=NOT_CLAIMED
+NATIVE_SEATBELT_ENFORCEMENT=NOT_CLAIMED
+VSIX_BUILT_OR_INSTALLED_BY_ACT=NO
+WORKTREE_AND_PROTECTED_STASH_CUSTODY=PRESERVED
+REOPEN_CONDITION=any change to the promoted adapters, the shared C5 producer, the gate scope acceptance, the witness suite, or the committed subject; or when the remaining three scope adapters land and the composed canonical correspondence is attempted.
+
