@@ -1087,7 +1087,7 @@ const QUEUE_SOURCE_ROSTER: readonly string[] = [
 	"apps/vscode/webview-ui/vite.config.aa01-rp13-source.ts",
 	"apps/vscode/webview-ui/vite.config.ts",
 	"apps/vscode/src/shared/aa01-rp13-publication-artifact.ts",
-	"apps/vscode/src/shared/proto/cline/task.ts",
+	"apps/vscode/proto/cline/task.proto",
 	"apps/vscode/src/shared/approval-response-emission.ts",
 	"apps/vscode/src/sdk/__tests__/fixtures/aa01-c3-c3-c2-host-response-seam.ts",
 	"apps/vscode/src/sdk/background-notify-coordinator.ts",
