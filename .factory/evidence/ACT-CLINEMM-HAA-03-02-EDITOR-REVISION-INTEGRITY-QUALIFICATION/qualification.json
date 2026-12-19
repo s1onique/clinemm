@@ -1,0 +1,90 @@
+{
+  "act_id": "ACT-CLINEMM-HAA-03-02",
+  "terminal_disposition": "D2 HAA03_02_EDITOR_BASELINE_QUALIFIED_REVISION_OBLIGATION_OPEN",
+  "scope": {
+    "described": "Bounded ordinary-editor integrity qualification on the selected createEditorExecutor/replaceInFile boundary; revision-aware interface absent.",
+    "in_scope": [
+      "Q01 ordinary replacement content conservation",
+      "Q02 absent preimage rejection",
+      "Q03 ambiguous text rejection",
+      "Q04 multi-line preimage conservation",
+      "Q05 EOL/encoding conservation (byte-level, declared policy)",
+      "Q06 NOT_SUPPORTED_BY_SELECTED_ROUTE + SYNTHETIC abstract contract double"
+    ],
+    "out_of_scope": [
+      "reproducing/exercising a vulnerability against a running extension or external process",
+      "active race induction, live interception, timing sweep, production instrumentation",
+      "model-visible read provenance, occurrence-bound approval, or coordinator ingress",
+      "production defect repair",
+      "formal verification (Dafny/Elm)",
+      "live qualification"
+    ]
+  },
+  "subject": {
+    "selected_editor_boundary": "sdk/packages/core/src/extensions/tools/executors/editor.ts :: createEditorExecutor -> runEditorOperation -> replaceInFile",
+    "selected_blob": "6b0e9040b68e6f157105a2e54c04114a0ab15199",
+    "new_test_file": "sdk/packages/core/src/extensions/tools/executors/editor.revision-integrity.haa0302.test.ts",
+    "new_test_blob": "f01b08043f090bf1912a057f6c0b48477824f8b3",
+    "SUBJECT_HEAD": "2869b2a1e691a64d0c305ad0ddf6cc1e02057dc5",
+    "SUBJECT_TREE": "048067437fba49f4c57300080f12b68564a26f7c",
+    "runtime_artifact_correspondence": "source-direct (SDK core vitest aliases @cline/* to ../*/src; editor.ts imports only node:* + local source; dist/ not loaded). Verified live: bun 1.4.4, node v26.0.0, vitest 4.1.10."
+  },
+  "executed_gates": [
+    {
+      "name": "focused ACT-owned tests",
+      "command": "cd sdk/packages/core && bun x vitest run --config vitest.config.ts src/extensions/tools/executors/editor.revision-integrity.haa0302.test.ts",
+      "result": "4 passed (4)",
+      "exit": 0,
+      "raw": "raw/03-executed-tests.txt"
+    },
+    {
+      "name": "incumbent editor + efficiency-trace witnesses",
+      "command": "cd sdk/packages/core && bun x vitest run --config vitest.config.ts src/extensions/tools/executors/editor.test.ts src/extensions/tools/executors/edit-efficiency-trace01.test.ts",
+      "result": "32 passed (32)",
+      "exit": 0,
+      "raw": "raw/03-executed-tests.txt"
+    },
+    {
+      "name": "VS Code coordinator test (coercion check only)",
+      "command": "cd apps/vscode && bun x vitest run --config vitest.config.ts src/sdk/sdk-diff-edit-coordinator.test.ts",
+      "result": "43 passed (43)",
+      "exit": 0,
+      "raw": "raw/06-coordinator-test.txt"
+    },
+    {
+      "name": "repository hygiene",
+      "command": "bun run verify:repository-hygiene",
+      "result": "PASS",
+      "exit": 0,
+      "raw": "raw/04-repository-hygiene.txt"
+    },
+    {
+      "name": "extension typecheck",
+      "command": "cd apps/vscode && bun run check-types",
+      "result": "exit 0",
+      "exit": 0,
+      "raw": "raw/05-extension-typecheck.txt"
+    }
+  ],
+  "contract_status": {
+    "E1_submitted_text": "ESTABLISHED_FOR_SCOPE",
+    "E2_source_revision": "SOURCE_GAP_CANDIDATE",
+    "E3_admitted_plan": "SOURCE_GAP_CANDIDATE",
+    "E4_effect_precondition": "SOURCE_GAP_CANDIDATE",
+    "E5_result_conservation": "SOURCE_GAP_CANDIDATE",
+    "A3_real_production_correspondence": "NOT_ESTABLISHED"
+  },
+  "production_counterexample": "NOT_ESTABLISHED",
+  "limitations": [
+    "no supported revision-aware interface exists on the selected route, so Q06 is SYNTHETIC and A3 real correspondence is NOT_ESTABLISHED",
+    "executor tests do not exercise model-visible read provenance, occurrence-bound approval, or SDK coordinator ingress",
+    "no external-writer atomicity or race outcome claimed (plain fs.writeFile; race not authorized)",
+    "coordinator test loads a stub @cline/core and a fake fallbackEditorExecutor in the apps/vscode base config — coercion check only",
+    "no delivered AFV receipt reused; narrow source-direct invocation correspondence used instead"
+  ],
+  "successor": "Bounded revision-precondition design/qualification ACT (new correctness capability, HAA-03/C11); see contract-correspondence.md",
+  "production_delta": "NONE",
+  "formal_verification_execution": "NOT_EXECUTED",
+  "live_qualification": "NOT_EXECUTED",
+  "push": "NOT_PERFORMED"
+}

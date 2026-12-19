@@ -1,0 +1,32 @@
+== identity ==
+REPO_ROOT=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm
+ORIGIN=git@github.com:s1onique/clinemm.git
+BRANCH=main
+ENTRY_HEAD=7867294ae6294c171a1fbb05ca33e3ae07979d6e
+ENTRY_TREE=14101ccc78a12298e688bf099136daa59ec6a9db
+== selected source blobs at ENTRY_HEAD ==
+6b0e9040b68e6f157105a2e54c04114a0ab15199  sdk/packages/core/src/extensions/tools/executors/editor.ts
+d4237795ae44b87e928ddaeeb3c59b057ca5b5e1  sdk/packages/core/src/extensions/tools/definitions.ts
+62abb0da34c7da0395df5611df508ea2fa259993  sdk/packages/core/src/extensions/tools/schemas.ts
+7b7bcf4dc316df1b7f59f80f92e447690dc85a54  sdk/packages/core/src/extensions/tools/executors/file-read.ts
+7f7e1f7ed51ccf0ced13dc9a70ccad165d675093  apps/vscode/src/sdk/sdk-diff-edit-coordinator.ts
+2ad389887040fdec5b498224e36b6a36d686bbbf  apps/vscode/src/sdk/SdkController.ts
+7467b3e9315d6b17756872b3058662237ef9ad68  sdk/packages/core/src/extensions/tools/executors/edit-observation.ts
+c43e6536bb1199969ae46d691128645c996823dc  sdk/packages/core/src/extensions/tools/executors/line-endings.ts
+== parent custody ==
+README.md
+SHA256SUMS
+authority-map.md
+contract.md
+discriminator-register.md
+qualification.json
+raw
+source-index.json
+subjects.json
+== stashes (protected, untouched) ==
+cb839fdfc7e47df720c924c98b9ec6a744b0226d stash@{0} On main: daf01-wip
+7e501263a5a52a1793458e4d273ab29f9622461d stash@{1} WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02: repair the cross-layer type dependency
+== worktree ==
+/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm 7867294ae [main]
+/private/tmp/c2-baseline                                   5ad8d0a23 (detached HEAD) prunable
+/private/tmp/c3-green-wt                                   ca05e08b5 (detached HEAD) prunable

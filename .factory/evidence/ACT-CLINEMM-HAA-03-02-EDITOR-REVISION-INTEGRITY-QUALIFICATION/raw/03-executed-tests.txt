@@ -1,0 +1,38 @@
+== A: new ACT-owned controls (source-direct core vitest) ==
+$ cd sdk/packages/core && bun x vitest run --config vitest.config.ts src/extensions/tools/executors/editor.revision-integrity.haa0302.test.ts
+(node:9330) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/core
+
+(node:9355) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/extensions/tools/executors/editor.revision-integrity.haa0302.test.ts (4 tests) 8ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  01:08:57
+   Duration  714ms (transform 442ms, setup 0ms, import 591ms, tests 8ms, environment 0ms)
+
+TESTS_A_EXIT=0
+
+== B: incumbent editor + efficiency-trace witnesses ==
+$ cd sdk/packages/core && bun x vitest run --config vitest.config.ts src/extensions/tools/executors/editor.test.ts src/extensions/tools/executors/edit-efficiency-trace01.test.ts
+(node:9404) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/core
+
+(node:9424) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:9423) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/extensions/tools/executors/editor.test.ts (13 tests) 18ms
+ ✓ src/extensions/tools/executors/edit-efficiency-trace01.test.ts (19 tests) 31ms
+
+ Test Files  2 passed (2)
+      Tests  32 passed (32)
+   Start at  01:08:58
+   Duration  748ms (transform 897ms, setup 0ms, import 1.20s, tests 49ms, environment 0ms)
+
+TESTS_B_EXIT=0

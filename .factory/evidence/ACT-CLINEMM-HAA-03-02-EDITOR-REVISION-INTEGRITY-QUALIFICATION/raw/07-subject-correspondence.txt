@@ -1,0 +1,23 @@
+== subject identity (after test commit) ==
+SUBJECT_HEAD=2869b2a1e691a64d0c305ad0ddf6cc1e02057dc5
+SUBJECT_TREE=048067437fba49f4c57300080f12b68564a26f7c
+TEST_BLOB=f01b08043f090bf1912a057f6c0b48477824f8b3
+EDITOR_BLOB=6b0e9040b68e6f157105a2e54c04114a0ab15199
+== tracked status (only evidence root untracked) ==
+?? .factory/evidence/ACT-CLINEMM-HAA-03-02-EDITOR-REVISION-INTEGRITY-QUALIFICATION/
+== re-run focused tests at SUBJECT_HEAD (executable correspondence) ==
+(node:10634) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/core
+
+(node:10651) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/extensions/tools/executors/editor.revision-integrity.haa0302.test.ts (4 tests) 8ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  01:09:12
+   Duration  665ms (transform 410ms, setup 0ms, import 550ms, tests 8ms, environment 0ms)
+
+SUBJECT_TESTS_EXIT=0

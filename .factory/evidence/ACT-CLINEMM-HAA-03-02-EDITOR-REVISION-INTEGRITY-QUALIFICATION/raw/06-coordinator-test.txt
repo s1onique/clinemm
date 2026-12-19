@@ -1,0 +1,15 @@
+== VS Code coordinator test (selected route material dependency check) ==
+$ cd apps/vscode && bun x vitest run --config vitest.config.ts src/sdk/sdk-diff-edit-coordinator.test.ts
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:9356) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/sdk-diff-edit-coordinator.test.ts (43 tests) 760ms
+     ✓ renders immediately when many small hunks would exceed the global animation budget  396ms
+
+ Test Files  1 passed (1)
+      Tests  43 passed (43)
+   Start at  01:08:57
+   Duration  3.72s (transform 1.95s, setup 2.81s, import 27ms, tests 760ms, environment 0ms)
+
+COORDINATOR_EXIT=0

@@ -1,0 +1,82 @@
+{
+  "act_id": "ACT-CLINEMM-HAA-03-02",
+  "selected_route": "sdk/packages/core/src/extensions/tools/executors/editor.ts :: createEditorExecutor -> runEditorOperation -> replaceInFile",
+  "evidence_class_legend": {
+    "REAL_ORDINARY": "executed through the real createEditorExecutor on a disposable mkdtemp fixture; assertions read the fixture back from disk",
+    "INCUMBENT_REUSED": "existing strong witness reused (not duplicated); actually executed in this ACT",
+    "SYNTHETIC_ONLY": "isolated abstract test double; NOT production, NOT a reproduced defect",
+    "SOURCE_SUPPORTED": "source-level fact, not an executed production failure",
+    "NOT_ESTABLISHED": "no source or executed basis"
+  },
+  "controls": [
+    {
+      "id": "Q01",
+      "control": "Unchanged source, uniquely matching preimage, valid ordinary replacement",
+      "route": "REAL createEditorExecutor / replaceInFile",
+      "evidence_class": "REAL_ORDINARY",
+      "test_ref": "sdk/packages/core/src/extensions/tools/executors/editor.revision-integrity.haa0302.test.ts :: describe 'ACT-CLINEMM-HAA-03-02 Q01 — ordinary replacement with unique preimage' :: it 'replaces exactly the submitted preimage and conserves unaffected content'",
+      "observation": "Fixture 'alpha\\nbeta\\ngamma\\n', replace 'beta'->'BETA'; result is the executor's diff and read-back content is 'alpha\\nBETA\\ngamma\\n' with leading/trailing lines conserved.",
+      "executed": true,
+      "exit": 0
+    },
+    {
+      "id": "Q02",
+      "control": "Submitted preimage absent in current fixture",
+      "route": "REAL createEditorExecutor / replaceInFile",
+      "evidence_class": "INCUMBENT_REUSED",
+      "test_ref": "sdk/packages/core/src/extensions/tools/executors/edit-efficiency-trace01.test.ts :: describe 'E02 — replacement text absent' :: it 'reports a text_not_found failure with ZERO mutations'",
+      "observation": "Rejected with failureCategory 'text_not_found', zero mutations, fixture content conserved ('alpha\\n').",
+      "executed": true,
+      "exit": 0
+    },
+    {
+      "id": "Q03",
+      "control": "Ambiguous submitted text",
+      "route": "REAL createEditorExecutor / replaceInFile",
+      "evidence_class": "INCUMBENT_REUSED",
+      "test_ref": "sdk/packages/core/src/extensions/tools/executors/edit-efficiency-trace01.test.ts :: describe 'E03 — multiple matches' :: it 'reports an ambiguous-match rejection with ZERO mutations'",
+      "observation": "Rejected with failureCategory 'multiple_matches', zero mutations, fixture content conserved ('dup\\ndup\\n').",
+      "executed": true,
+      "exit": 0
+    },
+    {
+      "id": "Q04",
+      "control": "Multi-line submitted preimage, legitimate ordinary replacement",
+      "route": "REAL createEditorExecutor / replaceInFile",
+      "evidence_class": "INCUMBENT_REUSED",
+      "test_ref": "sdk/packages/core/src/extensions/tools/executors/editor.test.ts :: it 'only emits the changed region when the edit changes the line count'",
+      "observation": "old_text 'b\\nc\\nd' -> 'B'; read-back is 'a\\nB\\ne\\nf' (entire preimage accounted, unrelated a/e/f conserved).",
+      "executed": true,
+      "exit": 0
+    },
+    {
+      "id": "Q05",
+      "control": "Encoding/EOL conservation on ordinary replacement",
+      "route": "REAL createEditorExecutor / replaceInFile",
+      "evidence_class": "REAL_ORDINARY",
+      "test_ref": "sdk/packages/core/src/extensions/tools/executors/editor.revision-integrity.haa0302.test.ts :: describe 'ACT-CLINEMM-HAA-03-02 Q05 — EOL/encoding conservation under the declared policy' :: it 'normalizes submitted LF-only old/new text to the file EOL and preserves bytes'",
+      "observation": "CRLF fixture 'a\\r\\nb\\r\\nc\\r\\nd\\r\\n' with LF-only old/new; resulting BYTES equal Buffer.from('a\\r\\nB\\r\\nC\\r\\nX\\r\\nd\\r\\n','utf-8') (byte compare, declared policy: utf-8, detectLineEnding CRLF iff contains \\r\\n, normalize old/new to detected EOL).",
+      "executed": true,
+      "exit": 0
+    },
+    {
+      "id": "Q06",
+      "control": "Revision-integrity contract",
+      "route": "production: NOT_SUPPORTED_BY_SELECTED_ROUTE; abstract: SYNTHETIC double",
+      "evidence_class": "SYNTHETIC_ONLY",
+      "production_interface": "NOT_SUPPORTED_BY_SELECTED_ROUTE",
+      "test_ref": "sdk/packages/core/src/extensions/tools/executors/editor.revision-integrity.haa0302.test.ts :: describe 'ACT-CLINEMM-HAA-03-02 Q06 — abstract revision-invariant contract (SYNTHETIC)' :: it 'admits a matching observed/current revision state' + it 'refuses a mismatching (stale) revision state and claims no success'",
+      "observation": "No first-class revision precondition exists on the route (EditFileInputSchema carries only path/old_text/new_text/insert_line; createEditorExecutor/replaceInFile accept no revision). The synthetic double admits an equal observed/current revision and refuses a mismatching one (refuse_or_readmit), never claiming success. This is NOT a reproduced editor failure and NOT evidence that the editor binds a revision.",
+      "executed": true,
+      "exit": 0
+    }
+  ],
+  "summary": {
+    "Q01": "PASS (REAL_ORDINARY)",
+    "Q02": "PASS (INCUMBENT_REUSED)",
+    "Q03": "PASS (INCUMBENT_REUSED)",
+    "Q04": "PASS (INCUMBENT_REUSED)",
+    "Q05": "PASS (REAL_ORDINARY)",
+    "Q06": "NOT_SUPPORTED_BY_SELECTED_ROUTE (production) + SYNTHETIC_ONLY (abstract)"
+  }
+}
