@@ -1,0 +1,77 @@
+{
+  "actId": "ACT-CLINEMM-SDK-AFV-01-C2-SELECTED-ROUTE-QUALIFICATION-CLOSURE",
+  "subjectHead": "6ca30b0061210dea8ea0eeaab47aefaa5e61eb09",
+  "subjectTree": "b7b44172889b9ffc265482b84673b7f453fe083b",
+  "entryHead": "17b1389a5e0445d86d25677bd68c258e0363a3fa",
+  "entryTree": "2ade37ea656afd2099ec9d1df75cfd9f75bd43e1",
+  "profile": "vscode-vitest-base-sdk-route",
+  "config": "apps/vscode/vitest.config.ts",
+  "configDigest": "8fdea0723cb0b039f253311265d954aeccc334790b8b8569aa49b07a5ed6bbd5",
+  "runnerIdentity": {
+    "vitest": "4.1.10",
+    "vite": "8.2.1"
+  },
+  "qualified": true,
+  "outcome": "FRESH_AFTER_REBUILD",
+  "totalPassed": 33,
+  "totalFailed": 0,
+  "exitCode": 0,
+  "expectedFiles": {
+    "src/sdk/__tests__/act-clinemm-haa-01.tool-call-authority-c10.host.test.ts": 3,
+    "src/sdk/__tests__/act-clinemm-haa-01-c1.approval-revision-dispatch-correspondence.host.test.ts": 7,
+    "src/sdk/__tests__/act-clinemm-haa-01-c2.composite-decline-stop-result-correlation.host.test.ts": 11,
+    "src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2-c2.approval-lifecycle.host.test.ts": 12
+  },
+  "coveredWitnessSet": [
+    {
+      "test": "src/sdk/__tests__/act-clinemm-haa-01.tool-call-authority-c10.host.test.ts",
+      "canonicalTestPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/sdk/__tests__/act-clinemm-haa-01.tool-call-authority-c10.host.test.ts",
+      "expectedPassed": 3,
+      "observedPassed": 3,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "test": "src/sdk/__tests__/act-clinemm-haa-01-c1.approval-revision-dispatch-correspondence.host.test.ts",
+      "canonicalTestPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/sdk/__tests__/act-clinemm-haa-01-c1.approval-revision-dispatch-correspondence.host.test.ts",
+      "expectedPassed": 7,
+      "observedPassed": 7,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "test": "src/sdk/__tests__/act-clinemm-haa-01-c2.composite-decline-stop-result-correlation.host.test.ts",
+      "canonicalTestPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/sdk/__tests__/act-clinemm-haa-01-c2.composite-decline-stop-result-correlation.host.test.ts",
+      "expectedPassed": 11,
+      "observedPassed": 11,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "test": "src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2-c2.approval-lifecycle.host.test.ts",
+      "canonicalTestPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2-c2.approval-lifecycle.host.test.ts",
+      "expectedPassed": 12,
+      "observedPassed": 12,
+      "skipped": 0,
+      "todo": 0
+    }
+  ],
+  "moduleConsumptionOk": true,
+  "moduleConsumptionRequired": 4,
+  "moduleConsumptionObserved": 4,
+  "moduleConsumptionProblems": [],
+  "postRunReverificationMismatch": null,
+  "receiptDigest": "6ff900ad75faf3be950425c4b31474dfcae7de25cd7f632e54c24127d88ae878",
+  "postRunReceiptDigest": "6ff900ad75faf3be950425c4b31474dfcae7de25cd7f632e54c24127d88ae878",
+  "sourceDirectFiles": [
+    {
+      "path": "apps/vscode/src/test/cline-core-vitest-stub.ts",
+      "realPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/src/test/cline-core-vitest-stub.ts",
+      "sha256": "4b89a1d7e65e062702a439e331e0058161bf828e1e531f9910f79ba11bd07fcb"
+    }
+  ],
+  "receiptSchema": "afv-freshness-receipt-v2",
+  "canonicalInvocation": "bun run verify:sdk-qualified-witness -- --test <4 witnesses> --expect-file ...=3|7|11|12",
+  "rawPointer": "raw/20-canonical-launcher-4-witnesses.json",
+  "disposition": "C2-D1"
+}

@@ -1,0 +1,2 @@
+$ bun x tsc -p factory/scripts/tsconfig.json --noEmit
+FACTORY_TSC_EXIT=0

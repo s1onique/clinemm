@@ -1,0 +1,43 @@
+$ bun test factory/scripts/sdk-artifact-freshness.test.ts
+[0m[1mbun test [0m[2mv1.3.14 (0d9b296a)[0m
+[0m
+factory/scripts/sdk-artifact-freshness.test.ts:
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01 — SDK artifact freshness prerequisite[2m >[0m[1m AFV-01 resolution positive: compiled-dist artifacts classified and closure resolved[0m [0m[2m[[1m173.83ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01 — SDK artifact freshness prerequisite[2m >[0m[1m AFV-02 stale discriminator: source change with old dist is rebuilt BEFORE acceptance[0m [0m[2m[[1m154.53ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01 — SDK artifact freshness prerequisite[2m >[0m[1m AFV-03 transitive dependency freshness: shared precedes dependent and failure refuses downstream[0m [0m[2m[[1m181.07ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01 — SDK artifact freshness prerequisite[2m >[0m[1m AFV-04 modified/missing artifact: content-authoritative (same-mtime) and missing detections[0m [0m[2m[[1m147.37ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01 — SDK artifact freshness prerequisite[2m >[0m[1m AFV-05 wrong resolution / unsupported route: foreign path rejected, source-direct verified[0m [0m[2m[[1m44.14ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01 — SDK artifact freshness prerequisite[2m >[0m[1m AFV-06 build failure / incomplete output: no qualification and no receipt reuse[0m [0m[2m[[1m127.01ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01 — SDK artifact freshness prerequisite[2m >[0m[1m AFV-07 input changed between verification and acceptance: post-run reverify rejects[0m [0m[2m[[1m71.92ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01 — SDK artifact freshness prerequisite[2m >[0m[1m AFV-09 repeated unchanged valid run: only closure rebuilt, deterministic, no unrelated package[0m [0m[2m[[1m231.83ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01-C1 — freshness authority integrity[2m >[0m[1m G01 pre-existing output + no-op builder is refused; valid new generation qualifies[0m [0m[2m[[1m192.01ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01-C1 — freshness authority integrity[2m >[0m[1m G02 required produced outputs: missing declaration / non-regular output refused; complete control qualifies[0m [0m[2m[[1m257.21ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01-C1 — freshness authority integrity[2m >[0m[1m G03 dependency order and failure propagation across a freshly generated closure[0m [0m[2m[[1m126.93ms[0m[2m][0m
+[0m[33mWarning[0m[2m:[0m [1mThe 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.[0m
+[0m      [2mat [0m[0m[1m[3mwarnOnDeactivatedColors[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m33[0m[2m:[33m24[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mgetColorDepth[0m[2m ([0m[0m[36minternal:tty[0m[2m:[0m[33m42[0m[2m:[33m39[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mshouldColorize[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m14[0m[2m:[33m109[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mrefresh[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m18[0m[2m:[33m31[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:util/colors[0m[2m ([0m[0m[36minternal:util/colors[0m[2m:[0m[33m24[0m[2m:[33m16[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3minternal:assert/assertion_error[0m[2m ([0m[0m[36minternal:assert/assertion_error[0m[2m:[0m[33m2[0m[2m:[33m187[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mloadAssertionError[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m28[0m[2m:[33m96[0m[2m)[0m
+
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01-C1 — freshness authority integrity[2m >[0m[1m R01 gate-owned profile coverage: narrowing or an unresolvable required identity is refused[0m [0m[2m[[1m316.30ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01-C1 — freshness authority integrity[2m >[0m[1m R03 actual runner resolution observes the verified artifacts; controlled divergence does not qualify[0m [0m[2m[[1m185.28ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01-C1 — freshness authority integrity[2m >[0m[1m Q01 complete source-bound receipt: unchanged holds; config, source-direct and artifact changes invalidate[0m [0m[2m[[1m83.27ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01-C1 — freshness authority integrity[2m >[0m[1m Q02 process-level launcher refusals: unsupported route and malformed witness evidence never qualify[0m [0m[2m[[1m99.91ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01-C2 — selected-route qualification closure[2m >[0m[1m C2-G01 empty generated output is refused; a fresh nonzero generation passes[0m [0m[2m[[1m131.33ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01-C2 — selected-route qualification closure[2m >[0m[1m C2-G02 non-regular required output is refused; a matching positive generation is accepted[0m [0m[2m[[1m137.01ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01-C2 — selected-route qualification closure[2m >[0m[1m C2-R01 required source-direct identity: missing/divergent refuses, matching bound, edit invalidates[0m [0m[2m[[1m234.88ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01-C2 — selected-route qualification closure[2m >[0m[1m C2-R02 module-consumption correspondence: LOADED/TRANSFORMED matches verified identities[0m [0m[2m[0.28ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01-C2 — selected-route qualification closure[2m >[0m[1m C2-R03 missing observation, RESOLVED-only, divergent or unverified identity is refused[0m [0m[2m[0.07ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01-C2 — selected-route qualification closure[2m >[0m[1m C2-Q02/Q03 real installed Vitest reporter: pass/skip/fail and malformed/inconsistent refusal[0m [0m[2m[[1m4845.94ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01-C2 — selected-route qualification closure[2m >[0m[1m C2-Q04 post-run identity revalidation: persistent change rejects; unchanged holds[0m [0m[2m[[1m199.88ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01-C2 — selected-route qualification closure[2m >[0m[1m C2-Q01 empty generation at the prerequisite boundary refuses with witness non-launch[0m [0m[2m[[1m282.74ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-SDK-AFV-01-C2 — selected-route qualification closure[2m >[0m[1m C2-Q01 launcher process boundary: refused prerequisite launches no witness; valid generation reaches the runner[0m [0m[2m[[1m994.64ms[0m[2m][0m
+
+[0m[32m 24 pass[0m
+[0m[2m 0 fail[0m
+ 182 expect() calls
+Ran 24 tests across 1 file. [0m[2m[[1m9.36s[0m[2m][0m
+TEST_EXIT=0

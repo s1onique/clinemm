@@ -1,0 +1,14 @@
+827d487c30120314096e3ef04f330eed4cdb0817cc391566abfa7ffca18e5245  ./admission.md
+132ccad5bbb65c7d08008ab4ca2ace154b05ff1e9da3b423a23aa11c9c43e30d  ./qualification.json
+8f25b65bf8131741b6f3103380faf8b1690ab1c1dec1ec8c5ed7d3d87019d97b  ./qualification.md
+f222bbda24b78d2ebf63ba04ac81c28738b2d08fa53fe100053020ca767b558b  ./raw/00-identity.txt
+e212ecf85d61cb24cfda9d4fe2e24b5c024bb99aa7563f8dc5c8dac5e78be5c1  ./raw/02-postfix-afv-c2-tests.txt
+6658717c122edcde3c41cd8c78ab4130477bc6e7946895acaa6488a7ac2d6c8f  ./raw/20-canonical-launcher-4-witnesses.json
+b384f5ad8c7bd27b1f2ccae91ba3161709d8125cb0e41069e98b5f52f7c6c9aa  ./raw/20-canonical-launcher-4-witnesses.stderr
+6658717c122edcde3c41cd8c78ab4130477bc6e7946895acaa6488a7ac2d6c8f  ./raw/20-canonical-launcher-4-witnesses.stdout
+db3b22c5daef01b8c79776cb9fdecad966913fefbaf3ff006d5bd10b98f450be  ./raw/30-vscode-tsc-noemit.txt
+319b2247899f8298307ce61552681ff20875975a8efd5638e0987da1d866a4ec  ./raw/31-vscode-lint.txt
+57299e9a0c40a4da0128e23743259d83bf67fb96cc8e66eecb77c88810635658  ./raw/32-vscode-check-types.txt
+5e2e15dbbd2596b606ff4a2f1975456840f63b19f8e38bf6a6279d1d93e1747a  ./raw/33-factory-tsc.txt
+1dbba8903adc07446cf2da7b540371cf8637f7b727909aa5ffc7e74c6eaa4f76  ./raw/34-repository-hygiene.txt
+04d9b8cfda6a4728fd61b4104c3e11718439034176b82cf16e5f8dcc1903c4ee  ./witness-matrix.json
