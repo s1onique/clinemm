@@ -440,8 +440,22 @@ describeQualification("RP-13 committed-webview publication correspondence (QP-1.
 		}
 
 		// Real separately generated frame from a DISTINCT lawfully bound task
-		// (RP08-2 case, its own owner session and its own ask identity).
-		const foreign = rp13Frame(a, "RP08-2", "F4_M_settled_no")
+		// (RP08-2 case, its own owner session and its own ask identity). The
+		// historical fixture carries only the settled NO frame; a fresh
+		// source-bound artifact also carries RP08-2's own pre-NO pending frame,
+		// whose stateVersion is lower than RP08-1 F3 while the settled NO frame
+		// may not be. Pick the highest-version RP08-2 frame that the committed
+		// revision's version gate must still hold off.
+		const foreignCandidates = ["F4_M_settled_no", "F1_M_pending"]
+			.map((phase) => rp13OptionalFrame(a, "RP08-2", phase))
+			.filter((frame): frame is Rp13FrameRecord => Boolean(frame))
+			.filter((frame) => frame.stateVersion < committedVersionAtF3)
+			.sort((left, right) => right.stateVersion - left.stateVersion)
+		expect(
+			foreignCandidates.length,
+			"artifact family carries an RP08-2 frame below the committed RP08-1 F3 stateVersion",
+		).toBeGreaterThan(0)
+		const foreign = foreignCandidates[0]
 		const foreignPayload = payloadState(foreign)
 		const ownerSessions = Object.values(
 			(foreignPayload as unknown as { backgroundCommandJobOwnerSessionIds?: Record<string, string> })
@@ -494,8 +508,10 @@ describeQualification("RP-13 committed-webview publication correspondence (QP-1.
 		).toBeLessThan(committedVersionAtF3)
 
 		// POSITIVE CONTROL on a FRESH receiver: the SAME real foreign frame is
-		// accepted when its version is newer (version gate is the actual guard),
-		// and it originates NO actionable grant (settled phase, no anchor).
+		// accepted when its version is newer (version gate is the actual guard).
+		// A settled foreign frame originates NO actionable grant; a pending
+		// foreign frame originates ONLY its own distinct ask identity, never
+		// the committed RP08-1 M identity.
 		remountFresh()
 		await deliverFrame(f1)
 		expect(committed!.state.stateVersion).toBe(f1.stateVersion)
@@ -504,13 +520,25 @@ describeQualification("RP-13 committed-webview publication correspondence (QP-1.
 		expect(afterForeignFresh.stateVersion, "foreign frame accepted on a fresh receiver by version gate").toBe(
 			foreign.stateVersion,
 		)
-		expect(afterForeignFresh.turnState?.phase, "accepted foreign frame is a settled phase").toBe("streaming")
 		const actAfterForeignFresh = committedActionability()
-		expect(
-			actAfterForeignFresh.actionable,
-			"accepted foreign settled frame originates no actionable identity",
-		).toBeUndefined()
-		expect(actAfterForeignFresh.primaryAction, "accepted foreign settled frame offers no approve control").not.toBe("approve")
+		if (foreign.phase === "F4_M_settled_no") {
+			expect(afterForeignFresh.turnState?.phase, "accepted foreign frame is a settled phase").toBe("streaming")
+			expect(
+				actAfterForeignFresh.actionable,
+				"accepted foreign settled frame originates no actionable identity",
+			).toBeUndefined()
+			expect(actAfterForeignFresh.primaryAction, "accepted foreign settled frame offers no approve control").not.toBe(
+				"approve",
+			)
+		} else {
+			expect(afterForeignFresh.turnState?.phase, "accepted foreign pending frame is actionable on its own").toBe(
+				"awaiting_approval",
+			)
+			expect(actAfterForeignFresh.actionable, "accepted foreign pending frame carries its own distinct ask").toBe(
+				foreign.actionableApprovalRequestId,
+			)
+			expect(actAfterForeignFresh.actionable, "accepted foreign pending frame never grants RP08-1 M identity").not.toBe(mId)
+		}
 
 		observations.push({
 			case: "QP-2",
