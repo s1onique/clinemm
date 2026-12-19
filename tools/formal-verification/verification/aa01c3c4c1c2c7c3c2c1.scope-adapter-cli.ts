@@ -86,12 +86,13 @@ if (adapter === undefined) {
 }
 
 function produce(): void {
-	if (scopeId !== "SP-MKT-ROOT-DOWNSTREAM") {
+	const roleFiles = ROLE_FILES[scopeId]
+	if (roleFiles === undefined) {
 		process.stderr.write(`produce not implemented for '${scopeId}' in this CLI\n`)
 		process.exit(2)
 	}
 	const artifacts: Aa01ScopeArtifactRef[] = []
-	for (const { role, file } of MKT_ROLE_FILES) {
+	for (const { role, file } of roleFiles) {
 		const d = aa01ScopeArtifactDescriptor(evidenceDir, role, file)
 		if ("token" in d) {
 			process.stderr.write(`PRODUCE_FAILED ${role}: ${d.token}\n`)
@@ -105,7 +106,7 @@ function produce(): void {
 		subject: { head: inv.head, tree: inv.tree },
 		run_id: inv.runId,
 		artifacts,
-		sources: aa01ScopeSourceRoster(adapter.id),
+		sources: aa01ScopeSourceRoster(adapter.id, inv.head),
 	}
 	const bytes = Buffer.from(`${JSON.stringify(receipt, null, "\t")}\n`, "utf8")
 	writeFileSync(join(evidenceDir, adapter.semanticReceipt), bytes)
