@@ -39,15 +39,17 @@
  *
  * EVIDENCE CLASS: REAL_PRODUCTION_SEAM. NOT_LIVE.
  */
+import { execFileSync } from "node:child_process"
+import { createHash } from "node:crypto"
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { join } from "node:path"
+import { join, resolve } from "node:path"
 import type { AgentRuntime } from "@cline/agents"
 import type { CoreSessionEvent } from "@cline/core"
 import type { AgentModelEvent, BasicLogger } from "@cline/shared"
 import { setClineDir, setHomeDir } from "@cline/shared/storage"
 import { LocalRuntimeHost } from "@cline-internal/core/runtime/host/local-runtime-host"
-import { approvalRequestIdFields } from "@shared/approval-response-emission"
+import { approvalRequestIdFields, captureActionableApprovalRequestIdFromState } from "@shared/approval-response-emission"
 import { AskResponseRequest } from "@shared/proto/cline/task"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { recordTerminalReceiptFromLifecycle } from "../background-notify-coordinator"
@@ -154,6 +156,40 @@ const boundResponse = (responseType: "yesButtonClicked" | "noButtonClicked", app
 		responseType,
 		...approvalRequestIdFields(approvalRequestId),
 	})
+
+const RP13_REPO_ROOT = resolve(__dirname, "../../../../..")
+
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C3 (W1): independently supplied
+ * qualification subject identity — the whole committed tree, not a handpicked
+ * subset. Captured in-test from git; never declared by the witness.
+ */
+const rp13Subject = (): { head: string; tree: string; trackedClean: boolean } => {
+	const exec = (args: string[]): string => execFileSync("git", args, { cwd: RP13_REPO_ROOT, encoding: "utf8" }).trim()
+	const porcelain = exec(["status", "--porcelain", "--untracked-files=no"])
+	return {
+		head: exec(["rev-parse", "HEAD"]),
+		tree: exec(["rev-parse", "HEAD^{tree}"]),
+		trackedClean: porcelain.length === 0,
+	}
+}
+
+const rp13DigestBytes = (bytes: Uint8Array): string => createHash("sha256").update(bytes).digest("hex")
+
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C3 (W1): raw wire bytes of the exact
+ * `AskResponseRequest` the host ingress receives — encoded through the REAL
+ * protobuf codec (`AskResponseRequest.encode(...).finish()`), never a parallel
+ * response schema. Used to bind the response to its occurrence and admission.
+ */
+const rp13ResponseBytes = (request: AskResponseRequest): { byteLength: number; sha256: string; bytesBase64: string } => {
+	const bytes = AskResponseRequest.encode(request).finish()
+	return {
+		byteLength: bytes.length,
+		sha256: rp13DigestBytes(bytes),
+		bytesBase64: Buffer.from(bytes).toString("base64"),
+	}
+}
 
 /**
  * The host expects an `AgentRuntime`-shaped agent. This adapter exposes the
@@ -1317,34 +1353,158 @@ describe("C3-C4-C1-C2-C3-01 W2 — CB-2 release/refusal: REAL decision through g
  * production occurrence identity. Declared substitutions stay the incumbent
  * ones (controlled supervisor, scripted provider, counted executor).
  */
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C3 (W1): a captured ACTUAL host
+ * publication frame — the exact `stateJson` bytes the real production
+ * serializer (`SdkController.prototype.flushStateToWebview` ->
+ * `getStateToPostToWebview` -> `sendStateUpdate`) emitted at the phase
+ * boundary, plus its digest and the parsed phase identity.
+ */
+interface Rp08FrameRecord {
+	phase: string
+	label: string
+	/** Whether the frame was captured via an explicit controlled flush (vs. an
+	 *  automatic production publication). Identified so it is never overstated. */
+	capture: "controlled_flush"
+	stateJson: string
+	sha256: string
+	stateVersion?: number
+	epoch?: number
+	turnPhase?: string
+	anchorTs?: number
+	actionableApprovalRequestId?: string | null
+	askRows?: Array<{ ts?: number; text?: string; approvalRequestId?: string }>
+}
+
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C3 (W1): an actual response payload
+ * delivered through the real host ingress, bound to the occurrence it reached
+ * and the resulting admission count.
+ */
+interface Rp08ResponseRecord {
+	role: string
+	responseType: string
+	targetApprovalRequestId: string | null
+	byteLength: number
+	sha256: string
+	bytesBase64: string
+	admissionAfter: number
+	reachedPending: boolean
+}
+
 interface Rp08CaseRecord {
 	caseId: string
 	scope: string
 	events: OrderedObservation[]
 	identities: Record<string, unknown>
 	counts: Record<string, number>
+	frames?: Rp08FrameRecord[]
+	responses?: Rp08ResponseRecord[]
 	limits: string[]
 	verdict: "GREEN"
 }
 
 const RP08_EVENT_ARTIFACT = (process.env.AA01C3C4C2_RP08_EVENT_OUT ?? "").trim()
+const RP13_RUN_ID = (process.env.AA01_RP13_RUN_ID ?? "rp13-local-run").trim()
 const rp08Cases: Rp08CaseRecord[] = []
 const flushRp08Artifact = (): void => {
 	if (RP08_EVENT_ARTIFACT.length === 0) return
 	writeFileSync(
 		RP08_EVENT_ARTIFACT,
-		`${JSON.stringify({ scopeId: "RP08-PENDING-CONSERVATION", proofFamily: "M08", cases: rp08Cases }, null, "\t")}\n`,
+		`${JSON.stringify(
+			{
+				scopeId: "RP08-PENDING-CONSERVATION",
+				proofFamily: "M08",
+				actId: "ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C3",
+				runId: RP13_RUN_ID,
+				subject: rp08Subject ?? undefined,
+				cases: rp08Cases,
+			},
+			null,
+			"\t",
+		)}\n`,
 		"utf8",
 	)
 }
+// The subject identity is captured once, at artifact-write time, from git.
+let rp08Subject: { head: string; tree: string; trackedClean: boolean } | undefined
 const recordRp08Case = (record: Rp08CaseRecord): void => {
 	rp08Cases.push(record)
+	rp08Subject = rp13Subject()
 	flushRp08Artifact()
+}
+
+/**
+ * Capture an ACTUAL host publication frame at the production serializer
+ * boundary via `seam.publish(label)`, and project the phase identity from the
+ * emitted `stateJson` (never inferred from fixture-local state).
+ */
+const captureHostFrame = async (
+	seam: HostSeam,
+	phase: string,
+	label: string,
+): Promise<{ record: Rp08FrameRecord; state: Record<string, unknown> }> => {
+	const frame = await seam.publish(label)
+	const state = JSON.parse(frame.stateJson) as {
+		stateVersion?: number
+		epoch?: number
+		turnState?: { phase?: string; anchorTs?: number }
+		clineMessages?: Array<{ type?: string; ts?: number; ask?: string; text?: string; approvalRequestId?: string }>
+	}
+	const askRows = (state.clineMessages ?? [])
+		.filter((m) => m.type === "ask")
+		.map((m) => ({ ts: m.ts, text: m.text, approvalRequestId: m.approvalRequestId }))
+	const actionable = captureActionableApprovalRequestIdFromState((state.clineMessages ?? []) as never, state.turnState as never)
+	const record: Rp08FrameRecord = {
+		phase,
+		label: frame.label,
+		capture: "controlled_flush",
+		stateJson: frame.stateJson,
+		sha256: frame.sha256,
+		stateVersion: frame.stateVersion,
+		epoch: frame.epoch,
+		turnPhase: frame.turnPhase,
+		anchorTs: state.turnState?.anchorTs,
+		actionableApprovalRequestId: actionable ?? null,
+		askRows,
+	}
+	return { record, state: state as Record<string, unknown> }
+}
+
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C3 (W1): deliver a bound response through
+ * the REAL host ingress (`seam.deliverIngressRequest` -> core/controller/task/
+ * askResponse) while capturing its exact protobuf wire bytes and the pending
+ * occurrence it actually targeted at ingress time. The admission count is
+ * filled in by the caller after the resulting execution is observed.
+ */
+const deliverBoundWithCapture = async (
+	seam: HostSeam,
+	role: string,
+	responseType: "yesButtonClicked" | "noButtonClicked",
+	approvalRequestId: string | undefined,
+	responses: Rp08ResponseRecord[],
+): Promise<Rp08ResponseRecord> => {
+	const request = boundResponse(responseType, approvalRequestId)
+	const encoded = rp13ResponseBytes(request)
+	const pendingTarget = seam.pendingApprovalOwner()?.approvalRequestId ?? null
+	const record: Rp08ResponseRecord = {
+		role,
+		responseType,
+		targetApprovalRequestId: approvalRequestId ?? null,
+		...encoded,
+		admissionAfter: -1,
+		reachedPending: pendingTarget !== null && pendingTarget === (approvalRequestId ?? null),
+	}
+	responses.push(record)
+	await seam.deliverIngressRequest(request)
+	return record
 }
 const rp08Limits = [
 	"TEST-OBSERVER sequence numbers identify OBSERVATION ORDER only; they are never production occurrence identity.",
 	"No OS/native live claim: controlled supervisor, scripted provider, counted executor (declared substitutions).",
-	"SP-QUEUE-PROJECTION-JOIN is NOT established by this host-only witness; no projection machine join is claimed.",
+	"Frames captured via an explicit controlled flush of the REAL production serializer (SdkController.prototype.flushStateToWebview -> getStateToPostToWebview -> sendStateUpdate); identified as such, not claimed as automatic publications.",
+	"Response bytes are the exact protobuf encoding (AskResponseRequest.encode(...).finish()) delivered through the real host ingress (core/controller/task/askResponse); the host receipt is an in-process admission count, not live IPC.",
 ]
 
 describe("C3-C4-C1-C2-C3-C2 W1 — RP-08 independent pending conservation (M08) on the REAL host queue", () => {
@@ -1352,6 +1512,8 @@ describe("C3-C4-C1-C2-C3-C2 W1 — RP-08 independent pending conservation (M08) 
 		const sessionId = "task-c3c4c1c2c3c2-rp08-1"
 		const { seam, bg } = await makeSeam(sessionId, { backgroundJoinMode: "yield" })
 		const authentic = await makeAuthenticHost(seam, sessionId)
+		const capturedFrames: Rp08FrameRecord[] = []
+		const capturedResponses: Rp08ResponseRecord[] = []
 		try {
 			const realSessionEvents = seam.enableRealSessionEvents({
 				getPendingPromptCount: (ownerSessionId) => authentic.host.pendingPrompts.count(ownerSessionId ?? sessionId),
@@ -1405,6 +1567,25 @@ describe("C3-C4-C1-C2-C3-C2 W1 — RP-08 independent pending conservation (M08) 
 			expect(decisionM?.source).toBe("host_mode_manual")
 			expect(decisionM?.inputDigest, "M's selected input digest was captured by the real decision").toBeTruthy()
 			expect(admissionsFor(seam, "tc_rp08_1_m"), "M pending at zero admissions").toBe(0)
+			// ── F1: M becomes pending — ACTUAL host publication ──────────
+			const f1 = await captureHostFrame(seam, "F1_M_pending", "RP13_F1_M_pending")
+			capturedFrames.push(f1.record)
+			expect(
+				f1.record.actionableApprovalRequestId,
+				"F1: published frame's actionable approval is M's own pending identity",
+			).toBe(pendingM.approvalRequestId)
+			expect(f1.record.turnPhase, "F1: published turnState is awaiting_approval").toBe("awaiting_approval")
+			expect(f1.record.anchorTs, "F1: published turnState anchors on M's messageTs").toBe(pendingM.messageTs)
+			expect(
+				(f1.record.askRows ?? []).some(
+					(row) =>
+						row.ts === pendingM.messageTs &&
+						row.approvalRequestId === pendingM.approvalRequestId &&
+						row.text === `head -20 ${seam.pkgPath}`,
+				),
+				"F1: published ask row carries M's own identity and text",
+			).toBe(true)
+			expect(admissionsFor(seam, "tc_rp08_1_m"), "F1: zero M admissions at the pending phase").toBe(0)
 			authentic.note("pending_ask", {
 				role: "M",
 				toolCallId: pendingM.toolCallId,
@@ -1490,6 +1671,16 @@ describe("C3-C4-C1-C2-C3-C2 W1 — RP-08 independent pending conservation (M08) 
 				"RP08_OWNED_PENDING_IDENTITY_CONSERVED: M messageTs unchanged after the terminal wake",
 			).toBe(pendingM.messageTs)
 			expect(admissionsFor(seam, "tc_rp08_1_m"), "the terminal wake did not admit M").toBe(0)
+			// ── F2: J terminal/wake held — ACTUAL host publication ───────
+			const f2 = await captureHostFrame(seam, "F2_J_terminal_held", "RP13_F2_J_terminal_held")
+			capturedFrames.push(f2.record)
+			expect(f2.record.actionableApprovalRequestId, "F2: M remains the actionable approval after the terminal wake").toBe(
+				pendingM.approvalRequestId,
+			)
+			expect(f2.record.anchorTs, "F2: published anchor is still M's messageTs").toBe(pendingM.messageTs)
+			expect((heldAfterJ[0] as { jobId?: string }).jobId, "F2: queued J entry is linked to the real jobId").toBe(j.jobId)
+			expect(jEnqueued[0]!.promptId, "F2: the queued J entry carries its source-minted promptId").toBeTruthy()
+			expect(admissionsFor(seam, "tc_rp08_1_m"), "F2: zero M admissions while holding").toBe(0)
 			// ── 3. competing ordinary X through the legitimate same-owner ingress ──
 			await authentic.host.runTurn({ sessionId, prompt: "ordinary competing X while M is pending" } as never)
 			await waitFor(
@@ -1530,6 +1721,16 @@ describe("C3-C4-C1-C2-C3-C2 W1 — RP-08 independent pending conservation (M08) 
 			expect(seam.turnStateTracker.currentPhase).toBe(phaseBefore)
 			expect(seam.minter.epoch, "epoch conserved across terminal wake and competing ingress").toBe(epochAtM)
 			expect(seam.task.taskId, "task identity conserved across terminal wake and competing ingress").toBe(taskIdAtM)
+			// ── F3: X ordinary ingress queued — ACTUAL host publication ──
+			const f3 = await captureHostFrame(seam, "F3_X_ordinary_queued", "RP13_F3_X_ordinary_queued")
+			capturedFrames.push(f3.record)
+			expect(f3.record.actionableApprovalRequestId, "F3: M remains the actionable approval after X is queued").toBe(
+				pendingM.approvalRequestId,
+			)
+			expect(f3.record.anchorTs, "F3: published anchor is still M's messageTs").toBe(pendingM.messageTs)
+			expect(heldBeforeSettlement.length, "F3: authoritative queue holds both J and X before M settles").toBe(2)
+			expect(String(xEntries[0]!.promptId ?? ""), "F3: X's queue entry carries its own promptId").toBeTruthy()
+			expect(admissionsFor(seam, "tc_rp08_1_m"), "F3: zero M admissions while X is queued").toBe(0)
 			// ── 4. matching bound M YES enters M exactly once ─────────────
 			authentic.steps.push(() => {
 				// M's post-decision provider request: finish M, then queue the
@@ -1542,12 +1743,28 @@ describe("C3-C4-C1-C2-C3-C2 W1 — RP-08 independent pending conservation (M08) 
 				)
 				return finishStep()
 			})
-			await seam.deliverIngressRequest(boundResponse("yesButtonClicked", pendingM.approvalRequestId))
+			const mYes = await deliverBoundWithCapture(
+				seam,
+				"M",
+				"yesButtonClicked",
+				pendingM.approvalRequestId,
+				capturedResponses,
+			)
+			expect(mYes.reachedPending, "M YES targeted the actual pending M occurrence at ingress").toBe(true)
 			await runMPromise
 			expect(
 				admissionsFor(seam, "tc_rp08_1_m"),
 				"RP08_OWNED_M_SETTLEMENT_CARDINALITY: matching bound M YES admits M exactly once",
 			).toBe(1)
+			mYes.admissionAfter = admissionsFor(seam, "tc_rp08_1_m")
+			// ── F4: M settles — ACTUAL host publication ─────────────────
+			const f4 = await captureHostFrame(seam, "F4_M_settled", "RP13_F4_M_settled")
+			capturedFrames.push(f4.record)
+			expect(
+				f4.record.actionableApprovalRequestId,
+				"F4: M is no longer the actionable approval after matching YES",
+			).not.toBe(pendingM.approvalRequestId)
+			expect(admissionsFor(seam, "tc_rp08_1_m"), "F4: M admitted exactly once").toBe(1)
 
 			// ── post-settlement: queued entries run under their own authority ──
 			await waitFor(
@@ -1587,9 +1804,35 @@ describe("C3-C4-C1-C2-C3-C2 W1 — RP-08 independent pending conservation (M08) 
 				messageTs: pendingA.messageTs,
 				decisionInputDigest: decisionA?.inputDigest ?? null,
 			})
+			// ── F5: queue drains and A awaits — ACTUAL host publication ─
+			const f5 = await captureHostFrame(seam, "F5_A_awaits", "RP13_F5_A_awaits")
+			capturedFrames.push(f5.record)
+			expect(
+				f5.record.actionableApprovalRequestId,
+				"F5: published frame's actionable approval is A's own pending identity",
+			).toBe(pendingA.approvalRequestId)
+			expect(f5.record.anchorTs, "F5: published anchor is A's messageTs").toBe(pendingA.messageTs)
+			expect(
+				(f5.record.askRows ?? []).some(
+					(row) => row.ts === pendingA.messageTs && row.approvalRequestId === pendingA.approvalRequestId,
+				),
+				"F5: published ask row carries A's own identity",
+			).toBe(true)
+			expect(pendingA.approvalRequestId, "F5: A's identity is distinct from M's (never masked)").not.toBe(
+				pendingM.approvalRequestId,
+			)
+			expect(admissionsFor(seam, "tc_rp08_1_a"), "F5: zero A admissions before its own bound decision").toBe(0)
 			// No stale identity donation: M's settled token cannot settle fresh A.
-			await seam.deliverIngressRequest(boundResponse("yesButtonClicked", pendingM.approvalRequestId))
+			const staleM = await deliverBoundWithCapture(
+				seam,
+				"M_stale_after_settle",
+				"yesButtonClicked",
+				pendingM.approvalRequestId,
+				capturedResponses,
+			)
 			await sleep(30)
+			expect(staleM.reachedPending, "stale M token targeted no live pending occurrence at ingress").toBe(false)
+			staleM.admissionAfter = admissionsFor(seam, "tc_rp08_1_a")
 			expect(admissionsFor(seam, "tc_rp08_1_a"), "M's settled token donates no authority to fresh A").toBe(0)
 			expect(
 				seam.pendingApprovalOwner()?.approvalRequestId,
@@ -1597,11 +1840,19 @@ describe("C3-C4-C1-C2-C3-C2 W1 — RP-08 independent pending conservation (M08) 
 			).toBe(pendingA.approvalRequestId)
 
 			// fresh A's OWN current bound YES admits it exactly once.
-			await seam.deliverIngressRequest(boundResponse("yesButtonClicked", pendingA.approvalRequestId))
+			const aYes = await deliverBoundWithCapture(
+				seam,
+				"A",
+				"yesButtonClicked",
+				pendingA.approvalRequestId,
+				capturedResponses,
+			)
+			expect(aYes.reachedPending, "A YES targeted the actual pending A occurrence at ingress").toBe(true)
 			await waitFor(
 				() => admissionsFor(seam, "tc_rp08_1_a") === 1,
 				"RP08_FRESH_POST_SETTLEMENT_ADMISSION: fresh A's single admission under its own bound authority",
 			)
+			aYes.admissionAfter = admissionsFor(seam, "tc_rp08_1_a")
 			expect(seam.pendingApprovalOwner(), "no phantom pending remains").toBeUndefined()
 			await waitFor(() => authentic.host.pendingPrompts.count(sessionId).count === 0, "the real queue to drain to zero")
 			expect(admissionsFor(seam, "tc_rp08_1_m"), "RP08_OWNED_M_SETTLEMENT_CARDINALITY: no duplicate M admission").toBe(1)
@@ -1609,6 +1860,11 @@ describe("C3-C4-C1-C2-C3-C2 W1 — RP-08 independent pending conservation (M08) 
 				seam.executorInvocations.length,
 				"exactly two source-owned executor entries in the whole witness (M and A)",
 			).toBe(2)
+			// ── F6: A settles — ACTUAL final host publication ───────────
+			const f6 = await captureHostFrame(seam, "F6_A_settled", "RP13_F6_A_settled")
+			capturedFrames.push(f6.record)
+			expect(f6.record.actionableApprovalRequestId, "F6: no actionable phantom approval remains after A settles").toBeNull()
+			expect(seam.pendingApprovalOwner(), "F6: no phantom pending coordinator slot remains").toBeUndefined()
 
 			// Ordered counter relation over the REAL production hooks: the queue
 			// insertions and of the pre-settlement window precede M's own
@@ -1671,6 +1927,8 @@ describe("C3-C4-C1-C2-C3-C2 W1 — RP-08 independent pending conservation (M08) 
 					preSettlementClaimed: preSettlement.claimed,
 					preSettlementRuntimeTurnsStarted: preSettlement.runtimeTurnsStarted,
 				},
+				frames: capturedFrames,
+				responses: capturedResponses,
 				limits: rp08Limits,
 				verdict: "GREEN",
 			})
@@ -1684,6 +1942,8 @@ describe("C3-C4-C1-C2-C3-C2 W1 — RP-08 independent pending conservation (M08) 
 		const sessionId = "task-c3c4c1c2c3c2-rp08-2"
 		const { seam, bg } = await makeSeam(sessionId, { backgroundJoinMode: "yield" })
 		const authentic = await makeAuthenticHost(seam, sessionId)
+		const capturedFrames: Rp08FrameRecord[] = []
+		const capturedResponses: Rp08ResponseRecord[] = []
 		try {
 			await seam.driveSessionAutoApprovalOverride("all")
 			const j = await launchBackgroundJob(bg, "tc_rp08_2_j", ["echo rp08-2-j"], true)
@@ -1717,12 +1977,22 @@ describe("C3-C4-C1-C2-C3-C2 W1 — RP-08 independent pending conservation (M08) 
 				authentic.steps.push(finishStep, finishStep)
 				return finishStep()
 			})
-			await seam.deliverIngressRequest(boundResponse("noButtonClicked", pendingM.approvalRequestId))
+			const mNo = await deliverBoundWithCapture(seam, "M", "noButtonClicked", pendingM.approvalRequestId, capturedResponses)
+			expect(mNo.reachedPending, "M NO targeted the actual pending M occurrence at ingress").toBe(true)
 			await runMPromise
 			expect(
 				admissionsFor(seam, "tc_rp08_2_m"),
 				"RP08_OWNED_M_SETTLEMENT_CARDINALITY: matching bound NO leaves M at exactly zero admissions",
 			).toBe(0)
+			mNo.admissionAfter = admissionsFor(seam, "tc_rp08_2_m")
+			// ── F4(NO): M settles at zero — ACTUAL host publication ─────
+			const f4No = await captureHostFrame(seam, "F4_M_settled_no", "RP13_F4_M_settled_no")
+			capturedFrames.push(f4No.record)
+			expect(
+				f4No.record.actionableApprovalRequestId,
+				"F4(NO): M is no longer the actionable approval after matching NO",
+			).not.toBe(pendingM.approvalRequestId)
+			expect(admissionsFor(seam, "tc_rp08_2_m"), "F4(NO): M stays at zero admissions").toBe(0)
 
 			await waitFor(
 				() => authentic.observations.claimed.length >= 2,
@@ -1754,6 +2024,8 @@ describe("C3-C4-C1-C2-C3-C2 W1 — RP-08 independent pending conservation (M08) 
 					mAdmissions: admissionsFor(seam, "tc_rp08_2_m"),
 					executorInvocations: seam.executorInvocations.length,
 				},
+				frames: capturedFrames,
+				responses: capturedResponses,
 				limits: rp08Limits,
 				verdict: "GREEN",
 			})
