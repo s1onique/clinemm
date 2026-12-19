@@ -1,0 +1,36 @@
+ACT-CLINEMM-SDK-AFV-01-C2 — cross-clone provenance reconciliation
+
+What the committed evidence root previously recorded (commit b7086a590):
+- ENTRY_HEAD 17b1389a5 / ENTRY_TREE 2ade37ea6 (both ARE ancestors of the
+  canonical checkout HEAD; preserved).
+- QUALIFICATION_SUBJECT_HEAD 6ca30b0061210dea8ea0eeaab47aefaa5e61eb09 /
+  SUBJECT_TREE b7b44172889b9ffc265482b84673b7f453fe083b.
+- canonicalTestPath prefixes /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.
+
+Actual canonical-checkout findings:
+- The C2 source delta is present in this repository at commit 77ea52f87
+  (source) + 8fdd2be9a (launcher-boundary C2-Q01 control); the evidence
+  dossier is commit b7086a590. These commits were authored in the sibling
+  clone clinemm-fourth at subject 6ca30b0 and then rebased into this canonical
+  checkout (different parents -> different hashes, same content).
+- Object 6ca30b0 / tree b7b4417 do NOT exist in this repository's object
+  database (`git cat-file` fails); they remain in the sibling clone
+  /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth.
+- Rows for the raw/20 qualification artifact embedded the authoring clone's
+  absolute paths and subject hash, so they cannot be resolved against this
+  canonical checkout.
+
+Reconciliation performed (honest, not a rewrite of history):
+- The incumbent C2 source/tests in THIS checkout were re-executed. The AFV
+  suite passes 24/24 here (raw/02). The canonical launcher was re-run on the
+  same four witnesses against the frozen canonical subject eee2aaa0c / tree
+  c968cbc9d and produced a fresh receipt bound to real canonical paths and a
+  real canonical subject (raw/20).
+- The source-direct @cline/core stub sha differs between the two subjects
+  (4b89a1d7 at authoring-clone 6ca30b0 vs a6b1e64d at canonical eee2aaa0c);
+  the stub legitimately changed after 6ca30b0 (last touched by HAA-03-04
+  6bcaa5f44). This is content divergence, not a defect; the canonical
+  receipt binds the canonical stub bytes.
+- No frozen predecessor dossier (AFV-01, C1) was modified: their manifests
+  verify 16/16 and 21/21 unchanged. This evidence root is the C2 deliverable
+  and is re-bound to the canonical checkout.

@@ -1,3 +1,2 @@
-$ bun factory/scripts/check-repository-hygiene.ts
-repository-root hygiene gate PASS: 21588 tracked paths, 0 ephemeral root fixtures
+repository-root hygiene gate PASS: 21685 tracked paths, 0 ephemeral root fixtures
 HYGIENE_EXIT=0
