@@ -1,0 +1,13 @@
+SP_SELF_CONTROL missing-artifact(observation removed) -> REJECTED MISSING_ARTIFACT
+SP_SELF_CONTROL wrong-subject-head -> REJECTED SUBJECT_HEAD_MISMATCH
+SP_SELF_CONTROL wrong-subject-tree -> REJECTED SUBJECT_TREE_MISMATCH
+SP_SELF_CONTROL wrong-run-id -> REJECTED RUN_ID_MISMATCH
+SP_SELF_CONTROL wrong-helper-fingerprint -> REJECTED HELPER_FINGERPRINT_MISMATCH
+SP_SELF_CONTROL wrong-request-digest -> REJECTED REQUEST_DIGEST_MISMATCH
+SP_SELF_CONTROL rehashed-wrong-provenance(source digest altered + rehashed) -> REJECTED SOURCE_DIGEST_MISMATCH
+SP_SELF_CONTROL altered-output(rehashed probe response) -> REJECTED OUTPUT_DIGEST_MISMATCH
+SP_SELF_CONTROL invalid-plan(profileSource replaced + rehashed) -> REJECTED PLAN_INVALID
+SP_SELF_CONTROL invalid-admission(executorInvocations 2 + rehashed) -> REJECTED ADMISSION_INVALID
+SP_SELF_CONTROL omitted-required-case(X14-3p removed from raw report + rehashed) -> REJECTED REQUIRED_CASE_MISSING
+SP_SELF_CONTROL skipped-required-case(X14-3p skipped + rehashed) -> REJECTED REQUIRED_CASE_SKIPPED
+SP_SELF_CONTROLS=ALL_REJECTED_AT_EXPECTED_BOUNDARY

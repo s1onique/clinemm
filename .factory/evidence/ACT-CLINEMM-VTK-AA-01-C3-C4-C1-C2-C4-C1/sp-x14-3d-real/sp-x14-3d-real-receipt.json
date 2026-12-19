@@ -1,0 +1,124 @@
+{
+	"scope_id": "SP-X14-3D-REAL-PARSER",
+	"parent_row": "P14",
+	"subject": {
+		"head": "60401eb5817b52e63fb7213d41de2b9da3304993",
+		"tree": "c881c775e66d0175a7a95ecebc5452536568343e"
+	},
+	"run_id": "c1sprun1",
+	"produced_by": {
+		"script": ".factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C4-C1/sp-x14-3d-real/produce-sp-x14-3d-real-receipt.ts",
+		"script_sha256": "bcf0535745a3304dc7ba2358b872086cac0c6e47ea8499d2cba7d8b7508741e9"
+	},
+	"suite": {
+		"path": "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts",
+		"sha256": "40840271bef36368de11e233c0652b663989eca16bfb684b1fc27b58cf65148e"
+	},
+	"configuration": {
+		"verbatim_command": "bun x vitest run --config vitest.config.ts --reporter=json <report> <suite>",
+		"additive_env": "AA01C1_SP_X14_3D_REAL_OUT + AA01C1_SP_RUN_ID + AA01C1_SP_SUBJECT_HEAD/TREE only; no production behaviour change"
+	},
+	"raw_report": {
+		"file": "sp-x14-3d-real-report.json",
+		"sha256": "2d284b19370cf3889cfb2dae69e1bbca654e3cbd8244ba494c54b65dd30d782d",
+		"numTotalTests": 49,
+		"numPassedTests": 49,
+		"numFailedTests": 0,
+		"numPendingTests": 0,
+		"numTodoTests": 0,
+		"required_cases": [
+			{
+				"caseId": "X14-3d-real",
+				"title": "X14-3d-real: the REAL V4 parser-helper output emitted for the exact benign command bytes is the object consumed by the real selected callback; hardened git profile plan, transformed input and counted admission are conserved",
+				"fullName": "ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14 (P14/A7) path-fact construction and binding X14-3d-real: the REAL V4 parser-helper output emitted for the exact benign command bytes is the object consumed by the real selected callback; hardened git profile plan, transformed input and counted admission are conserved",
+				"status": "passed"
+			},
+			{
+				"caseId": "X14-3p",
+				"title": "X14-3p: parser-result provenance digest mismatch is rejected by the real consumer — a substituted benign static AST cannot promote a structure-only ASK (stays ASK, 0 admissions)",
+				"fullName": "ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14 (P14/A7) path-fact construction and binding X14-3p: parser-result provenance digest mismatch is rejected by the real consumer — a substituted benign static AST cannot promote a structure-only ASK (stays ASK, 0 admissions)",
+				"status": "passed"
+			}
+		]
+	},
+	"log": {
+		"file": "sp-x14-3d-real-run.log",
+		"sha256": "383d53242d87d1e377cb9e45e19248275062f2e38e0bad4ef2de44366f9dd50b"
+	},
+	"observation": {
+		"file": "sp-x14-3d-real-observation.json",
+		"sha256": "76ea3401a0886288dbe66df5a2d130e71eab86aa980ed21767c2df050b4d462c",
+		"byteLength": 3372
+	},
+	"helper": {
+		"binaryPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core/bin/parser-helper/darwin-arm64/cline-parser-helper",
+		"binaryRealpath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core/bin/parser-helper/darwin-arm64/cline-parser-helper",
+		"binarySha256": "874741a388b621596b59cf75c7d59c62cf919931d7f164174a60b1920d7df1d3",
+		"binaryByteLength": 2618786,
+		"binaryExecutable": true,
+		"observedBinarySha256": "874741a388b621596b59cf75c7d59c62cf919931d7f164174a60b1920d7df1d3"
+	},
+	"parser_probe": {
+		"label": "SEPARATE_INVOCATION",
+		"invocation": "direct spawn of the same helper binary with the exact protocol request bytes on stdin (independent from the wrapper invocation in X14-3d-real)",
+		"request": {
+			"file": "sp-x14-3d-real-probe-request.bin",
+			"byteLength": 45,
+			"sha256": "80f46beac306ad07daad2780632b029686babc4c2b1a57e5f99a6d8ac7754d3a"
+		},
+		"response": {
+			"file": "sp-x14-3d-real-probe-response.bin",
+			"byteLength": 379,
+			"sha256": "407def37b709b17381394c84f7e07d65298e3dd258576c4fcec13017be917503"
+		},
+		"stderr": {
+			"file": "sp-x14-3d-real-probe-stderr.bin",
+			"byteLength": 0,
+			"sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+		},
+		"exitStatus": 0,
+		"parsed_losslessly_equals_observed_decoded_object": true,
+		"parsed": {
+			"protocolVersion": 4,
+			"parseStatus": "complete",
+			"sourceSha256": "bcf996cc2c0b7eb7e8ddcd15c1c22e596e11fd6556591a38ebc741509209e1a5",
+			"canonical_serialization_sha256": "407def37b709b17381394c84f7e07d65298e3dd258576c4fcec13017be917503"
+		}
+	},
+	"digests": {
+		"joined_source_sha256": "bcf996cc2c0b7eb7e8ddcd15c1c22e596e11fd6556591a38ebc741509209e1a5",
+		"protocol_request_sha256": "80f46beac306ad07daad2780632b029686babc4c2b1a57e5f99a6d8ac7754d3a",
+		"decoded_object_canonical_sha256": "407def37b709b17381394c84f7e07d65298e3dd258576c4fcec13017be917503",
+		"raw_probe_stdout_sha256": "407def37b709b17381394c84f7e07d65298e3dd258576c4fcec13017be917503"
+	},
+	"consumed": {
+		"tool_call_id": "tc_x14_3d_real_parser_positive",
+		"same_object_transport": true,
+		"helper_invoke_count": 1,
+		"decision": {
+			"toolCallId": "tc_x14_3d_real_parser_positive",
+			"approved": true,
+			"kind": "allow",
+			"source": "host_mode_all_seatbelt_required",
+			"matchedRuleSource": "host_safe_git_diff",
+			"hasExecutionPlan": true,
+			"mandatorySeatbeltExecution": true
+		},
+		"plan": {
+			"profileSource": "host_safe_git_diff_profile",
+			"matchedRuleSource": "host_safe_git_diff",
+			"transformedCommand": "git --no-pager -c core.pager=cat -c core.fsmonitor=false -c core.hooksPath=/dev/null diff --no-ext-diff --no-textconv --stat",
+			"transformedCommandIsRawCommand": false,
+			"canonicalSerializationSha256": "fbbf29fe0b9648b8828273f8075a7d916cbcb52aaf7a168652d37cb809a2aad9"
+		},
+		"admission": {
+			"executorInvocations": 1,
+			"admittedToolCallId": "tc_x14_3d_real_parser_positive",
+			"admittedInputJson": "{\"command\":\"git --no-pager -c core.pager=cat -c core.fsmonitor=false -c core.hooksPath=/dev/null diff --no-ext-diff --no-textconv --stat\"}"
+		}
+	},
+	"boundary": {
+		"wrapper_stdout": "MvdanShHelper.invoke returns only the decoded ParsedShell object; raw wrapper stdout is not exposed at this test boundary",
+		"canonical_object_vs_raw_stdout": "decoded_object_canonical_sha256 is the deterministic serialization hash of the decoded object; raw_probe_stdout_sha256 is the raw stdout hash of the SEPARATE direct binary invocation"
+	}
+}

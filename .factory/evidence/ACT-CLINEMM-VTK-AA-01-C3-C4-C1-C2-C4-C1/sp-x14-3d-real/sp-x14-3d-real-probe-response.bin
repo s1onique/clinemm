@@ -1,0 +1,1 @@
+{"protocolVersion":4,"parseStatus":"complete","dialect":"bash","sourceSha256":"bcf996cc2c0b7eb7e8ddcd15c1c22e596e11fd6556591a38ebc741509209e1a5","hasCommandSubstitution":false,"program":{"stmts":[{"cmd":{"argProvenance":["static","static"],"args":["diff","--stat"],"assigns":[],"inner":"","isWrapper":false,"name":"git","redirects":[],"wrapperOf":""},"kind":"cmd"}]},"errors":[]}
