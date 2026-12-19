@@ -2649,3 +2649,209 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C1 W1 — canonical production-repor
 		).toBe(true)
 	})
 })
+
+// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C1 — RP-13 PM-M19 canonical adapter
+// regression: the canonical validator accepts a SCOPED M19 receipt built from
+// the synthetic REAL-FORMAT fixture and rejects each semantic negative.
+describe("ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C1 — canonical M19 admission (RED/GREEN)", () => {
+	const productionGate = VTK_AA_01_TARGET.externalGates.find((g) => g.gateId === "production-mutation")!
+	const target = { ...VTK_AA_01_TARGET, productionMutantIds: ["PM-M19"] }
+	const subject = { head: "a".repeat(40), tree: "b".repeat(40) }
+	const DETAIL = "production-mutants-detail.txt"
+	const sha256Bytes = (b: Buffer): string => createHash("sha256").update(b).digest("hex")
+	type MutAssertion = { title: string; status: string; failureMessages: string[] }
+	type MutReport = {
+		numTotalTests: number
+		numPassedTests: number
+		numFailedTests: number
+		numPendingTests: number
+		success: boolean
+		testResults: Array<{ name: string; status: string; message: string; assertionResults: MutAssertion[] }>
+	}
+	type Fixture = { dir: string; text: string; detail: string }
+	const build = (): Fixture => {
+		const dir = mkdtempSync(join(tmpdir(), "aa01-m19-"))
+		const fixture = aa01SyntheticReceipt(productionGate, target, subject)
+		writeFileSync(join(dir, fixture.detail!.name), fixture.detail!.bytes)
+		for (const art of fixture.artifacts ?? []) writeFileSync(join(dir, art.name), art.bytes)
+		return { dir, text: fixture.text, detail: fixture.detail!.bytes.toString("utf8") }
+	}
+	// Predecessor scoped-replay pattern (ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3-C1):
+	// the invocation supplies the scoped set; markers that name the FULL roster
+	// are canonicalised to the invocation's scoped set. Order/set never widens.
+	const scopedGate = {
+		...productionGate,
+		markers: productionGate.markers.map((m) =>
+			m.startsWith("AA01C3C4_PRODUCTION_MUTANT_IDS=")
+				? "AA01C3C4_PRODUCTION_MUTANT_IDS=PM-M19"
+				: m.startsWith("AA01C3C4_PRODUCTION_MUTANTS_KILLED=")
+					? "AA01C3C4_PRODUCTION_MUTANTS_KILLED=1/1"
+					: m,
+		),
+	}
+	const accept = (dir: string, text: string): string | null =>
+		boundaryOf(() => validateAa01GateReceipt(scopedGate, target, text, subject, dir))
+	const artifactFile = (detail: string, alias: string): string => {
+		for (const line of detail.split("\n")) {
+			const m = /^ARTIFACT (\S+) file=(\S+) sha256=[0-9a-f]{64}$/.exec(line)
+			if (m !== null && m[1] === alias) return m[2]!
+		}
+		throw new Error(`no artifact alias ${alias}`)
+	}
+	const withDetail = (fx: Fixture, lines: string[]): string => {
+		const bytes = Buffer.from(lines.join("\n"), "utf8")
+		writeFileSync(join(fx.dir, DETAIL), bytes)
+		return fx.text.replace(/^AA01C3C4_PRODUCTION_DETAIL_SHA256=.*$/m, `AA01C3C4_PRODUCTION_DETAIL_SHA256=${sha256Bytes(bytes)}`)
+	}
+	const rewriteArtifact = (fx: Fixture, file: string, bytes: Buffer): string => {
+		writeFileSync(join(fx.dir, file), bytes)
+		const newSha = sha256Bytes(bytes)
+		const lines = fx.detail.split("\n").map((line) => {
+			const m = /^ARTIFACT (\S+) file=(\S+) sha256=([0-9a-f]{64})$/.exec(line)
+			return m !== null && m[2] === file ? `ARTIFACT ${m[1]} file=${file} sha256=${newSha}` : line
+		})
+		return withDetail(fx, lines)
+	}
+	const rewriteVariantReport = (fx: Fixture, mutate: (assertions: MutAssertion[]) => void): string => {
+		const file = artifactFile(fx.detail, "REPORT:variant-PM-M19-mutant")
+		const report = JSON.parse(readFileSync(join(fx.dir, file), "utf8")) as MutReport
+		for (const tr of report.testResults) mutate(tr.assertionResults)
+		let total = 0
+		let failed = 0
+		let passed = 0
+		let pending = 0
+		for (const tr of report.testResults) {
+			for (const a of tr.assertionResults) {
+				total += 1
+				if (a.status === "failed") failed += 1
+				else if (a.status === "passed") passed += 1
+				else pending += 1
+			}
+			tr.status = failed === 0 ? "passed" : "failed"
+		}
+		report.numTotalTests = total
+		report.numFailedTests = failed
+		report.numPassedTests = passed
+		report.numPendingTests = pending
+		report.success = failed === 0
+		return rewriteArtifact(fx, file, Buffer.from(`${JSON.stringify(report)}\n`, "utf8"))
+	}
+	const editLine = (fx: Fixture, prefix: string, edit: (line: string) => string): string =>
+		withDetail(
+			fx,
+			fx.detail.split("\n").map((line) => (line.startsWith(prefix) ? edit(line) : line)),
+		)
+
+	it("GREEN: a scoped PM-M19 canonical receipt from the real-format fixture is accepted", () => {
+		const fx = build()
+		expect(accept(fx.dir, fx.text)).toBeNull()
+	})
+
+	it("RED: M19 variant / report omissions and designated pass/skip/unrelated-failure are refused", () => {
+		const om = build()
+		const noVariant = withDetail(
+			om,
+			om.detail.split("\n").filter((l) => !l.startsWith("VARIANT PM-M19 ")),
+		)
+		expect(accept(om.dir, noVariant)).not.toBeNull()
+		const rep = build()
+		const noReport = withDetail(
+			rep,
+			rep.detail.split("\n").filter((l) => !l.startsWith("ARTIFACT REPORT:variant-PM-M19-mutant ")),
+		)
+		expect(accept(rep.dir, noReport)).not.toBeNull()
+		const pass = build()
+		expect(
+			accept(
+				pass.dir,
+				rewriteVariantReport(pass, (as) => {
+					for (const a of as) {
+						a.status = "passed"
+						a.failureMessages = []
+					}
+				}),
+			),
+		).not.toBeNull()
+		const skip = build()
+		expect(
+			accept(
+				skip.dir,
+				rewriteVariantReport(skip, (as) => {
+					const d = as.find((a) => a.title.startsWith("QP-3"))
+					if (d) {
+						d.status = "skipped"
+						d.failureMessages = []
+					}
+				}),
+			),
+		).not.toBeNull()
+		const unrel = build()
+		expect(
+			accept(
+				unrel.dir,
+				rewriteVariantReport(unrel, (as) => {
+					for (const a of as) if (a.title.startsWith("QP-3")) { a.status = "passed"; a.failureMessages = [] }
+					const other = as.find((a) => a.title.startsWith("QP-1"))
+					if (other) {
+						other.status = "failed"
+						other.failureMessages = ["AssertionError: unrelated"]
+					}
+				}),
+			),
+		).not.toBeNull()
+	})
+
+	it("RED: host drift, reducer/config/suite/run mismatch and an omitted join are refused (rehashed detail)", () => {
+		const hostDrift = build()
+		expect(
+			accept(
+				hostDrift.dir,
+				editLine(hostDrift, "RP13_PHASE phase=baseline-", (l) =>
+					l.replace(/host_artifact_sha256=[0-9a-f]{64}/, `host_artifact_sha256=${"9".repeat(64)}`),
+				),
+			),
+		).not.toBeNull()
+		const reducer = build()
+		expect(
+			accept(
+				reducer.dir,
+				editLine(reducer, "RP13_PHASE phase=variant-PM-M19-mutant ", (l) =>
+					l.replace(/reducer_sha256=[0-9a-f]{64}/, `reducer_sha256=${"8".repeat(64)}`),
+				),
+			),
+		).not.toBeNull()
+		const config = build()
+		expect(
+			accept(
+				config.dir,
+				editLine(config, "RP13_PHASE phase=restore-", (l) =>
+					l.replace(/config_sha256=[0-9a-f]{64}/, `config_sha256=${"7".repeat(64)}`),
+				),
+			),
+		).not.toBeNull()
+		const suite = build()
+		expect(
+			accept(
+				suite.dir,
+				editLine(suite, "RP13_PHASE phase=baseline-", (l) =>
+					l.replace(/suite_sha256=[0-9a-f]{64}/, `suite_sha256=${"6".repeat(64)}`),
+				),
+			),
+		).not.toBeNull()
+		const hostRun = build()
+		expect(
+			accept(
+				hostRun.dir,
+				editLine(hostRun, "RP13_HOST ", (l) => l.replace(/head=[0-9a-f]{40}/, `head=${"c".repeat(40)}`)),
+			),
+		).not.toBeNull()
+		const join = build()
+		const noJoin = withDetail(
+			join,
+			join.detail
+				.split("\n")
+				.filter((l) => !(l.startsWith("RP13_JOIN phase=baseline-") && l.includes("consumer_role=M_YES "))),
+		)
+		expect(accept(join.dir, noJoin)).not.toBeNull()
+	})
+})

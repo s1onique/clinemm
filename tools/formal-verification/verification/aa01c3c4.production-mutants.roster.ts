@@ -122,6 +122,39 @@ export function aa01c3c4SuiteSourceBindingConfig(suite: string): string | null {
 	return AA01C3C4_SOURCE_BOUND_SUITES.includes(suite) ? AA01C3C4_AGENTS_SOURCE_CONFIG : null
 }
 
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C1 — RP-13 WEBVIEW PAIRED ADAPTER.
+ *
+ * The RP-13 publication witness lives OUTSIDE `apps/vscode`: the committed
+ * webview workspace `apps/vscode/webview-ui` under its own `vite.config.ts`.
+ * The generic `apps/vscode` suite path cannot drive it, so exactly ONE
+ * registered paired adapter describes the fixed paths, config and environment
+ * (never a caller-supplied command or cwd):
+ *
+ *   - HOST half: the incumbent authentic-queue host config
+ *     (`AA01C3C4_RP13_HOST_CONFIG`) runs in the owned worktree's `apps/vscode`
+ *     and writes the real publication artifact for the producer's run id and
+ *     the producer's committed subject identity;
+ *   - CONSUMER half: the committed webview consumer suite runs in the owned
+ *     worktree's `apps/vscode/webview-ui` cwd under the composed binding config
+ *     (`AA01C3C4_RP13_WEBVIEW_SOURCE_CONFIG`, which composes the real
+ *     `vite.config.ts`) with the explicit `AA01_RP13_*` invocation identity.
+ *     Historical replay (`AA01_RP13_HISTORICAL_REPLAY`) is refused.
+ */
+export const AA01C3C4_RP13_REDUCER_SOURCE =
+	"apps/vscode/webview-ui/src/components/chat/chat-view/messageReducer.ts"
+export const AA01C3C4_RP13_SUITE =
+	"apps/vscode/webview-ui/src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4-c1-c2-c3-c3-c1.rp13-publication.consumer.test.tsx"
+export const AA01C3C4_RP13_WEBVIEW_CWD = "apps/vscode/webview-ui"
+export const AA01C3C4_RP13_WEBVIEW_SOURCE_CONFIG = "apps/vscode/webview-ui/vite.config.aa01-rp13-source.ts"
+export const AA01C3C4_RP13_HOST_CONFIG = "apps/vscode/vitest.config.aa01c3c3c4c1.ts"
+/** The authentic-queue host phase's zero-skip raw report size (incumbent). */
+export const AA01C3C4_RP13_HOST_TOTAL = 12
+/** The committed consumer suite's zero-skip raw report size (QP-1..QP-5). */
+export const AA01C3C4_RP13_CONSUMER_TOTAL = 5
+export const AA01C3C4_RP13_WEBVIEW_ADAPTER = "rp13-webview-pair" as const
+export type Aa01Rp13WebviewAdapter = typeof AA01C3C4_RP13_WEBVIEW_ADAPTER
+
 export interface Aa01ProductionMutantSpec {
 	readonly id: string
 	readonly families: readonly string[]
@@ -146,6 +179,15 @@ export interface Aa01ProductionMutantSpec {
 	 * worktree's source for baseline, variant and restoration alike.
 	 */
 	readonly vitestConfig?: string
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C1: registered paired-workspace
+	 * adapter discriminator. `"rp13-webview-pair"` runs the variant's suite in
+	 * the committed webview workspace (`apps/vscode/webview-ui`, composed
+	 * `vite.config.ts` binding config) against a FRESH host publication artifact
+	 * produced in the SAME owned worktree for the SAME committed subject and run
+	 * id. It is a fixed registered adapter, never an arbitrary command or cwd.
+	 */
+	readonly webviewAdapter?: Aa01Rp13WebviewAdapter
 }
 
 export const AA01C3C4_PRODUCTION_VARIANTS: readonly Aa01ProductionMutantSpec[] = [
@@ -547,6 +589,30 @@ export const AA01C3C4_PRODUCTION_VARIANTS: readonly Aa01ProductionMutantSpec[] =
 		suite: AA01C3C4_C5_SUITE,
 		designatedCase: "X14-3p:",
 		expectedTokens: ["X14_3P_PROVENANCE_DIGEST_MISMATCH_MUST_NOT_GRANT"],
+	},
+	{
+		// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C1 — RP-13 / frozen family M19.
+		// The governing production predicate is the webview publication revision
+		// guard in `applyStateSnapshot`: an older/equal snapshot version only
+		// advances the seq-gated turnState (`applyTurnState`) and NEVER rewrites
+		// the committed transcript. The mutation replaces ONLY that guarded
+		// return with a wholesale `resetTo(snapshotEpoch, snapshotMessages, ...)`
+		// of the stale snapshot, so a stale publication overwrites the committed
+		// state (the abstract M19 defect). The edit anchor occurs exactly once in
+		// the current source; original/mutant SHA-256 are recomputed from bytes.
+		// The witness lives in the committed webview workspace and is driven
+		// through the registered `rp13-webview-pair` adapter.
+		id: "PM-M19",
+		families: ["M19"],
+		defect:
+			"stale publication ignores the publication revision guard and overwrites the committed state (applyStateSnapshot resets to the snapshot instead of only advancing the seq-gated turnState)",
+		file: AA01C3C4_RP13_REDUCER_SOURCE,
+		from: '\tif (snapshotVersion !== 0 && snapshotVersion <= state.stateVersion) {\n\t\t// A newer (or equal) snapshot already applied for the transcript — but a turnState with a\n\t\t// higher seq may still need to move the UI forward, so don\'t bail before the seq gate.\n\t\treturn applyTurnState(state, snapshotTurnState)\n\t}',
+		to: "\tif (snapshotVersion !== 0 && snapshotVersion <= state.stateVersion) {\n\t\t// MUTATION PM-M19: stale publication ignores the revision guard and overwrites committed state\n\t\treturn resetTo(snapshotEpoch, snapshotMessages, snapshotVersion, snapshotTurnState)\n\t}",
+		suite: AA01C3C4_RP13_SUITE,
+		designatedCase: "QP-3",
+		expectedTokens: ["stale F1_M_pending: settled revision conserved"],
+		webviewAdapter: AA01C3C4_RP13_WEBVIEW_ADAPTER,
 	},
 ]
 

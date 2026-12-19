@@ -82,6 +82,10 @@ import {
 	AA01C3C4_AGENTS_SOURCE_ENTRY,
 	AA01C3C4_AGENTS_SOURCE_RUNTIME,
 	AA01C3C4_PRODUCTION_VARIANTS,
+	AA01C3C4_RP13_CONSUMER_TOTAL,
+	AA01C3C4_RP13_HOST_CONFIG,
+	AA01C3C4_RP13_HOST_TOTAL,
+	AA01C3C4_RP13_WEBVIEW_SOURCE_CONFIG,
 	AA01C3C4_SOURCE_BOUND_SUITES,
 	aa01c3c4SuiteSourceBindingConfig,
 } from "../verification/aa01c3c4.production-mutants.roster"
@@ -91,6 +95,7 @@ import {
 	countSkipped,
 	parseVitestReport,
 	suiteGreen,
+	validateReportSchema,
 	type VitestReport,
 } from "../verification/aa01c3c4.production-mutants.report"
 import {
@@ -6023,6 +6028,26 @@ function aa01RecomputeMutant(file: string, from: string, to: string): { original
 	return { originalSha: sha256(original), mutantSha: sha256(mutant), anchors }
 }
 
+/** Raw shape of the RP-13 host publication artifact the canonical validator re-derives from. */
+interface Rp13HostArtifactShape {
+	readonly runId?: unknown
+	readonly subject?: { readonly head?: unknown; readonly tree?: unknown }
+	readonly cases?: ReadonlyArray<{
+		readonly caseId?: unknown
+		readonly frames?: ReadonlyArray<{ readonly phase?: unknown; readonly stateJson?: unknown; readonly sha256?: unknown }>
+		readonly responses?: ReadonlyArray<{ readonly role?: unknown; readonly sha256?: unknown; readonly bytesBase64?: unknown }>
+	}>
+}
+
+/** Consumer-emitted response role -> host artifact case/response role (registered join roster). */
+const AA01_RP13_EXPECTED_JOINS: ReadonlyArray<{ readonly consumerRole: string; readonly caseId: string; readonly hostRole: string }> = [
+	{ consumerRole: "M_YES", caseId: "RP08-1", hostRole: "M" },
+	{ consumerRole: "M_YES_AFTER_UNRELATED_F2", caseId: "RP08-1", hostRole: "M" },
+	{ consumerRole: "A_YES", caseId: "RP08-1", hostRole: "A" },
+	{ consumerRole: "M_delayed_after_F5", caseId: "RP08-1", hostRole: "M_stale_after_settle" },
+	{ consumerRole: "M_NO", caseId: "RP08-2", hostRole: "M" },
+]
+
 function aa01VerifyProductionDetail(outDir: string, target: VtkAaTargetSpec, receipt: Map<string, string>): void {
 	const detailPath = join(outDir, "production-mutants-detail.txt")
 	const lines = readFileSync(detailPath, "utf8").split("\n").filter((l) => l.length > 0)
@@ -6042,6 +6067,53 @@ function aa01VerifyProductionDetail(outDir: string, target: VtkAaTargetSpec, rec
 		readonly escapes: Map<string, string>
 	}
 	const bindings = new Map<string, BindingRow>()
+	// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C1: RP-13 webview paired-adapter rows.
+	interface Rp13HostRow {
+		readonly configRel: string
+		readonly configSha: string
+		readonly artifactFile: string
+		readonly artifactDigest: string
+		readonly reportFile: string
+		readonly reportDigest: string
+		readonly head: string
+		readonly tree: string
+		readonly run: string
+	}
+	interface Rp13PhaseRow {
+		readonly phase: string
+		readonly configRel: string
+		readonly configSha: string
+		readonly suiteSha: string
+		readonly reducerSha: string
+		readonly consumerOutFile: string
+		readonly consumerOutDigest: string
+		readonly hostArtifactDigest: string
+		readonly hostReportDigest: string
+	}
+	interface Rp13JoinRow {
+		readonly phase: string
+		readonly consumerRole: string
+		readonly hostCase: string
+		readonly hostRole: string
+		readonly sha256: string
+	}
+	interface Rp13LoadRow {
+		readonly phase: string
+		readonly role: string
+		readonly file: string
+		readonly sha256: string
+	}
+	interface Rp13GraphRow {
+		readonly phase: string
+		readonly sources: string
+		readonly escapes: string
+	}
+	const rp13Hosts: Rp13HostRow[] = []
+	const rp13Phases = new Map<string, Rp13PhaseRow>()
+	const rp13Joins: Rp13JoinRow[] = []
+	const rp13Loads: Rp13LoadRow[] = []
+	const rp13Graphs = new Map<string, Rp13GraphRow>()
+	const rp13GeneratedMirrors = new Map<string, string>()
 	let subjectHeads = 0
 	let subjectTrees = 0
 	let detailSubjectHead = ""
@@ -6141,6 +6213,73 @@ function aa01VerifyProductionDetail(outDir: string, target: VtkAaTargetSpec, rec
 				continue
 			}
 			throw new GateFailure("AA01_DETAIL_INTEGRITY", `malformed BINDING row: ${line.slice(0, 120)}`)
+		}
+		if (line.startsWith("RP13_HOST ")) {
+			const m =
+				/^RP13_HOST config=(\S+) config_sha256=([0-9a-f]{64}) artifact=(\S+) artifact_sha256=([0-9a-f]{64}) report=(\S+) report_sha256=([0-9a-f]{64}) head=([0-9a-f]{40}) tree=([0-9a-f]{40}) run=(\S+)$/.exec(
+					line,
+				)
+			if (m === null) throw new GateFailure("AA01_DETAIL_INTEGRITY", `malformed RP13_HOST row: ${line.slice(0, 120)}`)
+			rp13Hosts.push({
+				configRel: m[1]!,
+				configSha: m[2]!,
+				artifactFile: m[3]!,
+				artifactDigest: m[4]!,
+				reportFile: m[5]!,
+				reportDigest: m[6]!,
+				head: m[7]!,
+				tree: m[8]!,
+				run: m[9]!,
+			})
+			continue
+		}
+		if (line.startsWith("RP13_PHASE ")) {
+			const m =
+				/^RP13_PHASE phase=(\S+) config=(\S+) config_sha256=([0-9a-f]{64}) suite_sha256=([0-9a-f]{64}) reducer_sha256=([0-9a-f]{64}) consumer_out=(\S+) consumer_out_sha256=([0-9a-f]{64}) host_artifact_sha256=([0-9a-f]{64}) host_report_sha256=([0-9a-f]{64})$/.exec(
+					line,
+				)
+			if (m === null) throw new GateFailure("AA01_DETAIL_INTEGRITY", `malformed RP13_PHASE row: ${line.slice(0, 120)}`)
+			if (rp13Phases.has(m[1]!)) throw new GateFailure("AA01_DETAIL_INTEGRITY", `duplicate RP13_PHASE row for ${m[1]}`)
+			rp13Phases.set(m[1]!, {
+				phase: m[1]!,
+				configRel: m[2]!,
+				configSha: m[3]!,
+				suiteSha: m[4]!,
+				reducerSha: m[5]!,
+				consumerOutFile: m[6]!,
+				consumerOutDigest: m[7]!,
+				hostArtifactDigest: m[8]!,
+				hostReportDigest: m[9]!,
+			})
+			continue
+		}
+		if (line.startsWith("RP13_JOIN ")) {
+			const m = /^RP13_JOIN phase=(\S+) consumer_role=(\S+) host_case=(\S+) host_role=(\S+) sha256=([0-9a-f]{64})$/.exec(line)
+			if (m === null) throw new GateFailure("AA01_DETAIL_INTEGRITY", `malformed RP13_JOIN row: ${line.slice(0, 120)}`)
+			rp13Joins.push({ phase: m[1]!, consumerRole: m[2]!, hostCase: m[3]!, hostRole: m[4]!, sha256: m[5]! })
+			continue
+		}
+		if (line.startsWith("RP13_LOAD ")) {
+			const m = /^RP13_LOAD phase=(\S+) role=(\S+) file=(\S+) sha256=([0-9a-f]{64})$/.exec(line)
+			if (m === null) throw new GateFailure("AA01_DETAIL_INTEGRITY", `malformed RP13_LOAD row: ${line.slice(0, 120)}`)
+			rp13Loads.push({ phase: m[1]!, role: m[2]!, file: m[3]!, sha256: m[4]! })
+			continue
+		}
+		if (line.startsWith("RP13_GRAPH ")) {
+			const m = /^RP13_GRAPH phase=(\S+) sources=(\d+) escapes=(\d+)$/.exec(line)
+			if (m === null) throw new GateFailure("AA01_DETAIL_INTEGRITY", `malformed RP13_GRAPH row: ${line.slice(0, 120)}`)
+			if (rp13Graphs.has(m[1]!)) throw new GateFailure("AA01_DETAIL_INTEGRITY", `duplicate RP13_GRAPH row for ${m[1]}`)
+			rp13Graphs.set(m[1]!, { phase: m[1]!, sources: m[2]!, escapes: m[3]! })
+			continue
+		}
+		if (line.startsWith("WEBVIEW_GENERATED_MIRROR ")) {
+			const m = /^WEBVIEW_GENERATED_MIRROR file=(\S+) sha256=([0-9a-f]{64})$/.exec(line)
+			if (m === null) throw new GateFailure("AA01_DETAIL_INTEGRITY", `malformed WEBVIEW_GENERATED_MIRROR row: ${line.slice(0, 120)}`)
+			if (rp13GeneratedMirrors.has(m[1]!)) {
+				throw new GateFailure("AA01_DETAIL_INTEGRITY", `duplicate WEBVIEW_GENERATED_MIRROR ${m[1]}`)
+			}
+			rp13GeneratedMirrors.set(m[1]!, m[2]!)
+			continue
 		}
 		throw new GateFailure("AA01_DETAIL_INTEGRITY", `unrecognised production detail line: ${line.slice(0, 100)}`)
 	}
@@ -6293,6 +6432,28 @@ function aa01VerifyProductionDetail(outDir: string, target: VtkAaTargetSpec, rec
 	}
 	for (const phase of boundPhases.keys()) {
 		addExpected(`TRACE:${phase}`, `pm-${runId}-${phase}-load-trace.json`)
+	}
+	// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C1: the registered webview paired
+	// adapter's artifacts (host publication artifact/report/log + per-phase
+	// consumer observations and reducer-graph load trace). Names are fixed by
+	// the registered adapter, never by the caller.
+	const webviewVariantIds = target.productionMutantIds.filter(
+		(id) => specs.get(id)!.webviewAdapter === "rp13-webview-pair",
+	)
+	const webviewPhaseNames = new Set<string>()
+	if (webviewVariantIds.length > 0) {
+		addExpected("RP13_HOST_ARTIFACT", `pm-${runId}-rp13-host-artifact.json`)
+		addExpected("RP13_HOST_REPORT", `pm-${runId}-rp13-host-report.json`)
+		addExpected("RP13_HOST_LOG", `pm-${runId}-rp13-host.log`)
+	}
+	for (const id of webviewVariantIds) {
+		const spec = specs.get(id)!
+		const base = spec.suite.split("/").pop()!
+		for (const phase of [`baseline-${base}`, `variant-${id}-mutant`, `restore-${base}`]) {
+			webviewPhaseNames.add(phase)
+			addExpected(`RP13_CONSUMER_OUT:${phase}`, `pm-${runId}-${phase}-consumer-out.json`)
+			addExpected(`RP13_TRACE:${phase}`, `pm-${runId}-${phase}-rp13-load-trace.json`)
+		}
 	}
 	for (const [alias, expectedFile] of expectedArtifacts) {
 		const got = artifacts.get(alias)
@@ -6461,6 +6622,367 @@ function aa01VerifyProductionDetail(outDir: string, target: VtkAaTargetSpec, rec
 		)
 		if (!kill.killed) {
 			throw new GateFailure("AA01_DETAIL_INTEGRITY", `VARIANT ${id} raw report does not support a kill: ${kill.reason}`)
+		}
+	}
+	// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C1: RP-13 WEBVIEW PAIRED ADAPTER.
+	// The adapter is verified from the ACTUAL raw artifact bytes only — never
+	// from a detail row alone. A run that does not select a webview-adapter
+	// variant must carry NO RP-13 adapter rows at all (fail closed).
+	if (webviewVariantIds.length === 0) {
+		if (
+			rp13Hosts.length !== 0 ||
+			rp13Phases.size !== 0 ||
+			rp13Joins.length !== 0 ||
+			rp13Loads.length !== 0 ||
+			rp13Graphs.size !== 0 ||
+			rp13GeneratedMirrors.size !== 0
+		) {
+			throw new GateFailure("AA01_RP13_ADAPTER", "detail carries RP-13 adapter rows without a selected webview-adapter variant")
+		}
+	} else {
+		if (rp13Hosts.length !== 1) {
+			throw new GateFailure("AA01_RP13_ADAPTER", `detail carries ${rp13Hosts.length} RP13_HOST rows (1 required)`)
+		}
+		const host = rp13Hosts[0]!
+		if (host.configRel !== AA01C3C4_RP13_HOST_CONFIG) {
+			throw new GateFailure("AA01_RP13_ADAPTER", `RP13_HOST config ${host.configRel} != registered ${AA01C3C4_RP13_HOST_CONFIG}`)
+		}
+		if (host.configSha !== sha256(read(join(ROOT, AA01C3C4_RP13_HOST_CONFIG)))) {
+			throw new GateFailure("AA01_RP13_ADAPTER", "RP13_HOST config SHA does not match the frozen host config")
+		}
+		if (host.artifactFile !== `pm-${runId}-rp13-host-artifact.json` || host.reportFile !== `pm-${runId}-rp13-host-report.json`) {
+			throw new GateFailure("AA01_RP13_ADAPTER", "RP13_HOST artifact/report file names are not the registered run-scoped names")
+		}
+		if (host.head !== receiptHead || host.tree !== receiptTree || host.head !== detailSubjectHead || host.tree !== detailSubjectTree) {
+			throw new GateFailure("AA01_RP13_ADAPTER", "RP13_HOST subject identity does not equal the receipt subject")
+		}
+		if (host.run !== runId) throw new GateFailure("AA01_RP13_ADAPTER", `RP13_HOST run ${host.run} != detail RUN ${runId}`)
+		if (runId === "rp13run1") {
+			throw new GateFailure("AA01_RP13_ADAPTER", "the historic rp13run1 label may not be accepted as a fresh paired run")
+		}
+		const hostArtifactBytes = artifactBytes("RP13_HOST_ARTIFACT")
+		const hostReportBytes = artifactBytes("RP13_HOST_REPORT")
+		if (sha256(hostArtifactBytes) !== host.artifactDigest) {
+			throw new GateFailure("AA01_RP13_ADAPTER", "RP13_HOST artifact digest does not match the actual host artifact bytes")
+		}
+		if (sha256(hostReportBytes) !== host.reportDigest) {
+			throw new GateFailure("AA01_RP13_ADAPTER", "RP13_HOST report digest does not match the actual host report bytes")
+		}
+		const hostReport = parseVitestReport(hostReportBytes)
+		const hostSchema = validateReportSchema(hostReport)
+		if (!hostSchema.ok) {
+			throw new GateFailure("AA01_RP13_ADAPTER", `RP-13 host raw report is not schema-valid: ${hostSchema.why}`)
+		}
+		if (countFailed(hostReport) !== 0 || countSkipped(hostReport) !== 0) {
+			throw new GateFailure("AA01_RP13_ADAPTER", "RP-13 host raw report carries failed/skipped cases")
+		}
+		if (
+			hostReport === null ||
+			hostReport.numTotalTests !== AA01C3C4_RP13_HOST_TOTAL ||
+			hostReport.numPassedTests !== AA01C3C4_RP13_HOST_TOTAL
+		) {
+			throw new GateFailure(
+				"AA01_RP13_ADAPTER",
+				`RP-13 host raw report is not the ${AA01C3C4_RP13_HOST_TOTAL}-case zero-skip report (total=${String(hostReport?.numTotalTests)} passed=${String(hostReport?.numPassedTests)})`,
+			)
+		}
+		const hostTitles = (hostReport.testResults ?? []).flatMap((f) => (f.assertionResults ?? []).map((a) => a.title ?? ""))
+		for (const prefix of ["RP08-1 ", "RP08-2 "]) {
+			if (!hostTitles.some((t) => t.startsWith(prefix))) {
+				throw new GateFailure("AA01_RP13_ADAPTER", `RP-13 host raw report lacks case ${prefix.trim()}`)
+			}
+		}
+		let artifactShape: Rp13HostArtifactShape
+		try {
+			artifactShape = JSON.parse(hostArtifactBytes.toString("utf8")) as Rp13HostArtifactShape
+		} catch {
+			throw new GateFailure("AA01_RP13_ADAPTER", "RP-13 host artifact is not readable JSON")
+		}
+		if (artifactShape.runId !== runId) {
+			throw new GateFailure("AA01_RP13_ADAPTER", "RP-13 host artifact run id does not match the invocation run")
+		}
+		if (artifactShape.subject?.head !== host.head || artifactShape.subject?.tree !== host.tree) {
+			throw new GateFailure("AA01_RP13_ADAPTER", "RP-13 host artifact subject does not match the invocation subject")
+		}
+		const rp13Cases = Array.isArray(artifactShape.cases) ? artifactShape.cases : []
+		const rp13CaseById = new Map(rp13Cases.map((c) => [String(c.caseId ?? ""), c]))
+		for (const requiredCase of ["RP08-1", "RP08-2"]) {
+			if (!rp13CaseById.has(requiredCase)) {
+				throw new GateFailure("AA01_RP13_ADAPTER", `RP-13 host artifact lacks case ${requiredCase}`)
+			}
+		}
+		for (const c of rp13Cases) {
+			const frames = Array.isArray(c.frames) ? c.frames : []
+			if (frames.length === 0) {
+				throw new GateFailure("AA01_RP13_ADAPTER", `RP-13 host artifact case ${String(c.caseId)} carries no publication frames`)
+			}
+			for (const frame of frames) {
+				if (typeof frame.stateJson !== "string" || typeof frame.sha256 !== "string") {
+					throw new GateFailure("AA01_RP13_ADAPTER", `RP-13 host frame ${String(c.caseId)}/${String(frame.phase)} lacks payload bytes`)
+				}
+				if (sha256(frame.stateJson) !== frame.sha256) {
+					throw new GateFailure(
+						"AA01_RP13_ADAPTER",
+						`RP-13 host frame ${String(c.caseId)}/${String(frame.phase)} payload sha256 mismatch`,
+					)
+				}
+			}
+			for (const resp of Array.isArray(c.responses) ? c.responses : []) {
+				if (typeof resp.bytesBase64 !== "string" || typeof resp.sha256 !== "string") {
+					throw new GateFailure("AA01_RP13_ADAPTER", `RP-13 host response ${String(c.caseId)}/${String(resp.role)} lacks bytes`)
+				}
+				if (sha256(Buffer.from(resp.bytesBase64, "base64")) !== resp.sha256) {
+					throw new GateFailure(
+						"AA01_RP13_ADAPTER",
+						`RP-13 host response ${String(c.caseId)}/${String(resp.role)} protobuf sha256 mismatch`,
+					)
+				}
+			}
+		}
+		for (const phase of rp13Phases.keys()) {
+			if (!webviewPhaseNames.has(phase)) {
+				throw new GateFailure("AA01_RP13_ADAPTER", `detail carries RP13_PHASE for an unselected phase ${phase}`)
+			}
+		}
+		const rp13MirrorPath = "apps/vscode/webview-ui/src/services/grpc-client.ts"
+		for (const [rel, digest] of rp13GeneratedMirrors) {
+			if (rel !== rp13MirrorPath) {
+				throw new GateFailure("AA01_RP13_ADAPTER", `detail carries an unregistered webview generated mirror ${rel}`)
+			}
+			if (digest !== sha256(read(join(ROOT, rel)))) {
+				throw new GateFailure("AA01_RP13_ADAPTER", "webview generated mirror digest does not match the current generated bytes")
+			}
+		}
+		const rp13ConfigSha = sha256(read(join(ROOT, AA01C3C4_RP13_WEBVIEW_SOURCE_CONFIG)))
+		const rp13WorktreeMarker = `/.worktrees/aa01c3c4-pm-${runId}/`
+		for (const id of webviewVariantIds) {
+			const spec = specs.get(id)!
+			const base = spec.suite.split("/").pop()!
+			const recomputed = aa01RecomputeMutant(spec.file, spec.from, spec.to)
+			if (recomputed.anchors !== 1) {
+				throw new GateFailure(
+					"AA01_RP13_ADAPTER",
+					`registered RP-13 edit for ${id} has ${recomputed.anchors} anchors in ${spec.file}`,
+				)
+			}
+			const suiteSha = sha256(read(join(ROOT, spec.suite)))
+			const phases: ReadonlyArray<{ readonly phase: string; readonly role: "baseline" | "restore" | "variant"; readonly reducerSha: string }> = [
+				{ phase: `baseline-${base}`, role: "baseline", reducerSha: recomputed.originalSha },
+				{ phase: `restore-${base}`, role: "restore", reducerSha: recomputed.originalSha },
+				{ phase: `variant-${id}-mutant`, role: "variant", reducerSha: recomputed.mutantSha },
+			]
+			const baselineReport = parseVitestReport(artifactBytes(`REPORT:baseline-${base}`))
+			const baselineTitles = new Set<string>()
+			for (const f of baselineReport?.testResults ?? []) {
+				if (typeof f.name === "string" && (f.name === spec.suite || f.name.endsWith(`/${spec.suite}`))) {
+					for (const a of f.assertionResults ?? []) baselineTitles.add(a.title ?? "")
+				}
+			}
+			for (const meta of phases) {
+				const prow = rp13Phases.get(meta.phase)
+				if (prow === undefined) {
+					throw new GateFailure("AA01_RP13_ADAPTER", `detail lacks RP13_PHASE ${meta.phase}`)
+				}
+				if (prow.configRel !== AA01C3C4_RP13_WEBVIEW_SOURCE_CONFIG) {
+					throw new GateFailure("AA01_RP13_ADAPTER", `RP-13 ${meta.phase} config ${prow.configRel} != registered`)
+				}
+				if (prow.configSha !== rp13ConfigSha) {
+					throw new GateFailure("AA01_RP13_ADAPTER", `RP-13 ${meta.phase} config SHA does not match the frozen binding config`)
+				}
+				if (prow.suiteSha !== suiteSha) {
+					throw new GateFailure("AA01_RP13_ADAPTER", `RP-13 ${meta.phase} suite digest does not match the frozen consumer suite`)
+				}
+				if (prow.reducerSha !== meta.reducerSha) {
+					throw new GateFailure("AA01_RP13_ADAPTER", `RP-13 ${meta.phase} reducer digest != recomputed ${meta.role} source`)
+				}
+				if (prow.hostArtifactDigest !== host.artifactDigest || prow.hostReportDigest !== host.reportDigest) {
+					throw new GateFailure(
+						"AA01_RP13_ADAPTER",
+						`RP-13 ${meta.phase} host digest differs from the host row (host bytes changed between phases)`,
+					)
+				}
+				if (prow.consumerOutFile !== `pm-${runId}-${meta.phase}-consumer-out.json`) {
+					throw new GateFailure("AA01_RP13_ADAPTER", `RP-13 ${meta.phase} consumer-out file name is not the registered name`)
+				}
+				const outBytes = artifactBytes(`RP13_CONSUMER_OUT:${meta.phase}`)
+				if (sha256(outBytes) !== prow.consumerOutDigest) {
+					throw new GateFailure("AA01_RP13_ADAPTER", `RP-13 ${meta.phase} consumer-out digest does not match the actual bytes`)
+				}
+				let cout: {
+					mode?: unknown
+					runId?: unknown
+					artifactSha256?: unknown
+					emissions?: ReadonlyArray<{ role?: unknown; sha256?: unknown; bytesBase64?: unknown }>
+				} | null = null
+				try {
+					cout = JSON.parse(outBytes.toString("utf8")) as typeof cout
+				} catch {
+					cout = null
+				}
+				if (cout === null || cout.mode !== "fresh_pair" || cout.runId !== runId) {
+					throw new GateFailure(
+						"AA01_RP13_ADAPTER",
+						`RP-13 ${meta.phase} consumer observations are not a fresh_pair observation for this run`,
+					)
+				}
+				if (cout.artifactSha256 !== host.artifactDigest) {
+					throw new GateFailure("AA01_RP13_ADAPTER", `RP-13 ${meta.phase} consumer artifact digest != host artifact digest`)
+				}
+				const creport = parseVitestReport(artifactBytes(`REPORT:${meta.phase}`))
+				if (meta.role !== "variant") {
+					const cschema = validateReportSchema(creport)
+					if (!cschema.ok) {
+						throw new GateFailure(
+							"AA01_RP13_ADAPTER",
+							`RP-13 ${meta.phase} raw report is not schema-valid: ${cschema.why}`,
+						)
+					}
+					if (countFailed(creport) !== 0 || countSkipped(creport) !== 0) {
+						throw new GateFailure("AA01_RP13_ADAPTER", `RP-13 ${meta.phase} raw report carries failed/skipped cases`)
+					}
+					if (
+						creport === null ||
+						creport.numTotalTests !== AA01C3C4_RP13_CONSUMER_TOTAL ||
+						creport.numPassedTests !== AA01C3C4_RP13_CONSUMER_TOTAL
+					) {
+						throw new GateFailure(
+							"AA01_RP13_ADAPTER",
+							`RP-13 ${meta.phase} raw report is not the ${AA01C3C4_RP13_CONSUMER_TOTAL}/${AA01C3C4_RP13_CONSUMER_TOTAL} zero-skip report (total=${String(creport?.numTotalTests)} passed=${String(creport?.numPassedTests)})`,
+						)
+					}
+				} else {
+					const failedTitles = (creport?.testResults ?? []).flatMap((f) =>
+						(f.assertionResults ?? []).filter((a) => a.status === "failed").map((a) => a.title ?? ""),
+					)
+					if (failedTitles.length === 0) {
+						throw new GateFailure("AA01_RP13_ADAPTER", `RP-13 ${meta.phase} raw report shows no failed case`)
+					}
+					for (const failedTitle of failedTitles) {
+						if (!baselineTitles.has(failedTitle)) {
+							throw new GateFailure(
+								"AA01_RP13_ADAPTER",
+								`RP-13 ${meta.phase} failed a case that is not a baseline case (collateral must be a real suite case): ${failedTitle.slice(0, 60)}`,
+							)
+						}
+					}
+				}
+				const emissions = cout.emissions ?? []
+				for (const pair of AA01_RP13_EXPECTED_JOINS) {
+					const joinRow = rp13Joins.find((j) => j.phase === meta.phase && j.consumerRole === pair.consumerRole)
+					if (joinRow === undefined) {
+						if (meta.role !== "variant") {
+							throw new GateFailure(
+								"AA01_RP13_ADAPTER",
+								`RP-13 ${meta.phase} lacks the host/consumer join for ${pair.consumerRole}`,
+							)
+						}
+						continue
+					}
+					if (joinRow.hostCase !== pair.caseId || joinRow.hostRole !== pair.hostRole) {
+						throw new GateFailure(
+							"AA01_RP13_ADAPTER",
+							`RP-13 ${meta.phase} join row for ${pair.consumerRole} names ${joinRow.hostCase}/${joinRow.hostRole} != registered`,
+						)
+					}
+					const hostResp = rp13CaseById.get(pair.caseId)?.responses?.find((r) => r.role === pair.hostRole)
+					const emitted = emissions.find((e) => e.role === pair.consumerRole)
+					if (hostResp === undefined || emitted === undefined) {
+						throw new GateFailure(
+							"AA01_RP13_ADAPTER",
+							`RP-13 ${meta.phase} join for ${pair.consumerRole} lacks a host response or a consumer emission`,
+						)
+					}
+					if (emitted.bytesBase64 !== hostResp.bytesBase64 || emitted.sha256 !== hostResp.sha256) {
+						throw new GateFailure(
+							"AA01_RP13_ADAPTER",
+							`RP-13 ${meta.phase} consumer emission bytes do not equal the host response bytes for ${pair.consumerRole}`,
+						)
+					}
+					if (joinRow.sha256 !== hostResp.sha256) {
+						throw new GateFailure("AA01_RP13_ADAPTER", `RP-13 ${meta.phase} join row sha256 != host response sha256`)
+					}
+				}
+				const traceBytes = artifactBytes(`RP13_TRACE:${meta.phase}`)
+				let traceRecords: Array<{ role?: unknown; path?: unknown; sha256?: unknown }> = []
+				try {
+					const parsedTrace = JSON.parse(traceBytes.toString("utf8")) as { records?: unknown }
+					traceRecords = Array.isArray(parsedTrace.records) ? (parsedTrace.records as typeof traceRecords) : []
+				} catch {
+					traceRecords = []
+				}
+				const recOf = (role: string) => traceRecords.filter((x) => x.role === role)
+				const reducerRecs = recOf("reducer")
+				const suiteRecs = recOf("suite")
+				const reducerRec = reducerRecs[0]
+				if (
+					reducerRecs.length !== 1 ||
+					typeof reducerRec?.path !== "string" ||
+					typeof reducerRec.sha256 !== "string" ||
+					!reducerRec.path.includes(rp13WorktreeMarker) ||
+					!reducerRec.path.endsWith(`/${spec.file}`) ||
+					reducerRec.sha256 !== meta.reducerSha
+				) {
+					throw new GateFailure(
+						"AA01_RP13_ADAPTER",
+						`RP-13 ${meta.phase} loader trace does not show the owned-worktree reducer ${spec.file}`,
+					)
+				}
+				const suiteRec = suiteRecs[0]
+				if (
+					suiteRecs.length !== 1 ||
+					typeof suiteRec?.path !== "string" ||
+					typeof suiteRec.sha256 !== "string" ||
+					!suiteRec.path.includes(rp13WorktreeMarker) ||
+					!suiteRec.path.endsWith(`/${spec.suite}`) ||
+					suiteRec.sha256 !== suiteSha
+				) {
+					throw new GateFailure(
+						"AA01_RP13_ADAPTER",
+						`RP-13 ${meta.phase} loader trace does not show the owned-worktree consumer suite`,
+					)
+				}
+				if (recOf("escape").length !== 0) {
+					throw new GateFailure("AA01_RP13_ADAPTER", `RP-13 ${meta.phase} loader trace records a reducer escape`)
+				}
+				for (const rec of recOf("source")) {
+					const p = typeof rec.path === "string" ? rec.path : ""
+					if (!p.includes(rp13WorktreeMarker)) {
+						throw new GateFailure("AA01_RP13_ADAPTER", `RP-13 ${meta.phase} loaded source outside the owned worktree: ${p}`)
+					}
+				}
+				const loadReducerRow = rp13Loads.find((l) => l.phase === meta.phase && l.role === "reducer")
+				if (loadReducerRow === undefined || loadReducerRow.file !== spec.file || loadReducerRow.sha256 !== meta.reducerSha) {
+					throw new GateFailure("AA01_RP13_ADAPTER", `RP-13 ${meta.phase} lacks a matching RP13_LOAD reducer row`)
+				}
+				const loadSuiteRow = rp13Loads.find((l) => l.phase === meta.phase && l.role === "suite")
+				if (loadSuiteRow === undefined || loadSuiteRow.file !== spec.suite || loadSuiteRow.sha256 !== suiteSha) {
+					throw new GateFailure("AA01_RP13_ADAPTER", `RP-13 ${meta.phase} lacks a matching RP13_LOAD suite row`)
+				}
+				const graphRow = rp13Graphs.get(meta.phase)
+				if (graphRow === undefined || graphRow.escapes !== "0") {
+					throw new GateFailure("AA01_RP13_ADAPTER", `RP-13 ${meta.phase} lacks a zero-escape RP13_GRAPH row`)
+				}
+			}
+		}
+		for (const joinRow of rp13Joins) {
+			if (!webviewPhaseNames.has(joinRow.phase)) {
+				throw new GateFailure("AA01_RP13_ADAPTER", `detail carries an RP13_JOIN row for an unselected phase ${joinRow.phase}`)
+			}
+		}
+		for (const loadRow of rp13Loads) {
+			if (!webviewPhaseNames.has(loadRow.phase)) {
+				throw new GateFailure("AA01_RP13_ADAPTER", `detail carries an RP13_LOAD row for an unselected phase ${loadRow.phase}`)
+			}
+		}
+		for (const graphPhase of rp13Graphs.keys()) {
+			if (!webviewPhaseNames.has(graphPhase)) {
+				throw new GateFailure("AA01_RP13_ADAPTER", `detail carries an RP13_GRAPH row for an unselected phase ${graphPhase}`)
+			}
+		}
+		for (const phase of webviewPhaseNames) {
+			if (!rp13Phases.has(phase)) {
+				throw new GateFailure("AA01_RP13_ADAPTER", `webview-adapter phase ${phase} carries no RP13_PHASE row`)
+			}
 		}
 	}
 	const registeredFiles = new Set(
@@ -6938,12 +7460,30 @@ function completeAa01SyntheticReceipt(
 			}
 			return Buffer.from(`${JSON.stringify(report)}\n`, "utf8")
 		}
-		const greenFor = (s: string): Buffer =>
-			buildReport(
+		const greenFor = (s: string): Buffer => {
+			// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C1: the committed webview
+			// consumer suite carries the QP-1..QP-5 zero-skip roster. The
+			// synthetic fixture mirrors that real format (synthetic only).
+			const webviewSpec = target.productionMutantIds
+				.map((id) => specs.get(id)!)
+				.find((v) => v.suite.split("/").pop() === s && v.webviewAdapter === "rp13-webview-pair")
+			if (webviewSpec !== undefined) {
+				return buildReport(
+					webviewSpec.suite,
+					"passed",
+					["QP-1", "QP-2", "QP-3", "QP-4", "QP-5"].map((q) => ({
+						title: q === webviewSpec.designatedCase ? `${q} synthetic designated case` : `${q} synthetic case`,
+						status: "passed" as const,
+						failureMessages: [],
+					})),
+				)
+			}
+			return buildReport(
 				fullSuiteFor(s),
 				"passed",
 				prefixesFor(s).map((p) => ({ title: `${p} synthetic designated case`, status: "passed" as const, failureMessages: [] })),
 			)
+		}
 		const mutantFor = (id: string): Buffer => {
 			const spec = specs.get(id)!
 			const suiteBase = spec.suite.split("/").pop()!
@@ -7007,6 +7547,56 @@ function completeAa01SyntheticReceipt(
 			`BINDING phase=${phase} loaded role=entry file=${AA01C3C4_AGENTS_SOURCE_ENTRY} sha256=${syntheticEntrySha}`,
 			`BINDING phase=${phase} escape file=${AA01C3C4_AGENTS_DIST_ALLOWED_DEEP} sha256=${syntheticDeepSha}`,
 		]
+		// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C1: synthetic RP-13 webview paired
+		// adapter evidence for the registered adapter variant (schema-valid
+		// fixture only — never actual qualification).
+		const rp13Rows: string[] = []
+		const rp13HostArtifactFile = `pm-${runId}-rp13-host-artifact.json`
+		const rp13HostReportFile = `pm-${runId}-rp13-host-report.json`
+		const rp13HostResponse = (label: string): { bytesBase64: string; sha256: string } => {
+			const b = Buffer.from(label, "utf8")
+			return { bytesBase64: b.toString("base64"), sha256: createHash("sha256").update(b).digest("hex") }
+		}
+		const rp13Frame = (phase: string, stateJson: string): Record<string, string> => ({
+			phase,
+			stateJson,
+			sha256: createHash("sha256").update(stateJson, "utf8").digest("hex"),
+		})
+		const rp13HostArtifactBytes = Buffer.from(
+			`${JSON.stringify(
+				{
+					runId,
+					subject: { head: subject.head, tree: subject.tree, trackedClean: true },
+					cases: [
+						{
+							caseId: "RP08-1",
+							frames: [rp13Frame("F1_M_pending", '{"synthetic":true,"case":"RP08-1","phase":"F1_M_pending"}')],
+							responses: [
+								{ role: "M", ...rp13HostResponse("synthetic host response RP08-1/M") },
+								{ role: "A", ...rp13HostResponse("synthetic host response RP08-1/A") },
+								{ role: "M_stale_after_settle", ...rp13HostResponse("synthetic host response RP08-1/M_stale_after_settle") },
+							],
+						},
+						{
+							caseId: "RP08-2",
+							frames: [rp13Frame("F4_M_settled_no", '{"synthetic":true,"case":"RP08-2","phase":"F4_M_settled_no"}')],
+							responses: [{ role: "M", ...rp13HostResponse("synthetic host response RP08-2/M") }],
+						},
+					],
+				},
+				null,
+				"\t",
+			)}\n`,
+			"utf8",
+		)
+		const rp13HostReportBytes = buildReport(
+			"apps/vscode/src/sdk/__tests__/synthetic-rp13-host.test.ts",
+			"passed",
+			[1, 2, 3, 4, 5, 6].flatMap((i) => [
+				{ title: `RP08-1 synthetic host case ${i}`, status: "passed" as const, failureMessages: [] },
+				{ title: `RP08-2 synthetic host case ${i}`, status: "passed" as const, failureMessages: [] },
+			]),
+		)
 		const syntheticRuntimeSha = sha(AA01C3C4_AGENTS_SOURCE_RUNTIME)
 		for (const s of suites) {
 			addArtifact(`LOG:baseline-${s}`, `pm-${runId}-baseline-${s}.log`, Buffer.from("synthetic baseline log\n", "utf8"))
@@ -7033,6 +7623,88 @@ function completeAa01SyntheticReceipt(
 			if (boundSuiteList.includes(s)) {
 				addArtifact(`TRACE:restore-${s}`, `pm-${runId}-restore-${s}-load-trace.json`, traceFor(syntheticRuntimeSha))
 			}
+		}
+		for (const id of target.productionMutantIds.filter((vid) => specs.get(vid)!.webviewAdapter === "rp13-webview-pair")) {
+			const spec = specs.get(id)!
+			const base = spec.suite.split("/").pop()!
+			const recomputed = aa01RecomputeMutant(spec.file, spec.from, spec.to)
+			const suiteSha = sha(spec.suite)
+			addArtifact("RP13_HOST_ARTIFACT", rp13HostArtifactFile, rp13HostArtifactBytes)
+			addArtifact("RP13_HOST_REPORT", rp13HostReportFile, rp13HostReportBytes)
+			addArtifact("RP13_HOST_LOG", `pm-${runId}-rp13-host.log`, Buffer.from("synthetic rp13 host log\n", "utf8"))
+			const hostArtifactSha = createHash("sha256").update(rp13HostArtifactBytes).digest("hex")
+			const hostReportSha = createHash("sha256").update(rp13HostReportBytes).digest("hex")
+			rp13Rows.push(
+				`RP13_HOST config=${AA01C3C4_RP13_HOST_CONFIG} config_sha256=${sha(AA01C3C4_RP13_HOST_CONFIG)} artifact=${rp13HostArtifactFile} artifact_sha256=${hostArtifactSha} report=${rp13HostReportFile} report_sha256=${hostReportSha} head=${subject.head} tree=${subject.tree} run=${runId}`,
+			)
+			const rp13Joins = [
+				{ consumerRole: "M_YES", caseId: "RP08-1", hostRole: "M", label: "synthetic host response RP08-1/M" },
+				{ consumerRole: "M_YES_AFTER_UNRELATED_F2", caseId: "RP08-1", hostRole: "M", label: "synthetic host response RP08-1/M" },
+				{ consumerRole: "A_YES", caseId: "RP08-1", hostRole: "A", label: "synthetic host response RP08-1/A" },
+				{
+					consumerRole: "M_delayed_after_F5",
+					caseId: "RP08-1",
+					hostRole: "M_stale_after_settle",
+					label: "synthetic host response RP08-1/M_stale_after_settle",
+				},
+				{ consumerRole: "M_NO", caseId: "RP08-2", hostRole: "M", label: "synthetic host response RP08-2/M" },
+			]
+			const phases = [
+				{ phase: `baseline-${base}`, reducerSha: recomputed.originalSha },
+				{ phase: `restore-${base}`, reducerSha: recomputed.originalSha },
+				{ phase: `variant-${id}-mutant`, reducerSha: recomputed.mutantSha },
+			]
+			for (const p of phases) {
+				const outFile = `pm-${runId}-${p.phase}-consumer-out.json`
+				const traceFile = `pm-${runId}-${p.phase}-rp13-load-trace.json`
+				const emissions = rp13Joins.map((j) => {
+					const resp = rp13HostResponse(j.label)
+					return { role: j.consumerRole, sha256: resp.sha256, bytesBase64: resp.bytesBase64 }
+				})
+				const outBytes = Buffer.from(
+					`${JSON.stringify({ mode: "fresh_pair", runId, artifactSha256: hostArtifactSha, emissions }, null, "\t")}\n`,
+					"utf8",
+				)
+				addArtifact(`RP13_CONSUMER_OUT:${p.phase}`, outFile, outBytes)
+				const traceBytes = Buffer.from(
+					`${JSON.stringify(
+						{
+							webviewRoot: "<synthetic>",
+							records: [
+								{ role: "reducer", path: `/.worktrees/aa01c3c4-pm-${runId}/${spec.file}`, sha256: p.reducerSha },
+								{ role: "suite", path: `/.worktrees/aa01c3c4-pm-${runId}/${spec.suite}`, sha256: suiteSha },
+								{
+									role: "source",
+									path: `/.worktrees/aa01c3c4-pm-${runId}/apps/vscode/webview-ui/src/components/chat/chat-view/synthetic.ts`,
+									sha256: "3".repeat(64),
+								},
+							],
+						},
+						null,
+						"\t",
+					)}\n`,
+					"utf8",
+				)
+				addArtifact(`RP13_TRACE:${p.phase}`, traceFile, traceBytes)
+				rp13Rows.push(
+					`RP13_PHASE phase=${p.phase} config=${AA01C3C4_RP13_WEBVIEW_SOURCE_CONFIG} config_sha256=${sha(AA01C3C4_RP13_WEBVIEW_SOURCE_CONFIG)} suite_sha256=${suiteSha} reducer_sha256=${p.reducerSha} consumer_out=${outFile} consumer_out_sha256=${createHash("sha256").update(outBytes).digest("hex")} host_artifact_sha256=${hostArtifactSha} host_report_sha256=${hostReportSha}`,
+				)
+				for (const j of rp13Joins) {
+					rp13Rows.push(
+						`RP13_JOIN phase=${p.phase} consumer_role=${j.consumerRole} host_case=${j.caseId} host_role=${j.hostRole} sha256=${rp13HostResponse(j.label).sha256}`,
+					)
+				}
+				rp13Rows.push(`RP13_LOAD phase=${p.phase} role=reducer file=${spec.file} sha256=${p.reducerSha}`)
+				rp13Rows.push(`RP13_LOAD phase=${p.phase} role=suite file=${spec.suite} sha256=${suiteSha}`)
+				rp13Rows.push(`RP13_GRAPH phase=${p.phase} sources=1 escapes=0`)
+			}
+		}
+		const rp13MirrorRel = "apps/vscode/webview-ui/src/services/grpc-client.ts"
+		if (
+			target.productionMutantIds.some((vid) => specs.get(vid)!.webviewAdapter === "rp13-webview-pair") &&
+			existsSync(join(ROOT, rp13MirrorRel))
+		) {
+			rp13Rows.push(`WEBVIEW_GENERATED_MIRROR file=${rp13MirrorRel} sha256=${sha(rp13MirrorRel)}`)
 		}
 		const detailLines = [
 			`RUN=${runId}`,
@@ -7072,6 +7744,7 @@ function completeAa01SyntheticReceipt(
 					return bindingLinesFor(`variant-${id}-mutant`, runtimeSha)
 				}),
 			...boundSuiteList.flatMap((s) => bindingLinesFor(`restore-${s}`, syntheticRuntimeSha)),
+			...rp13Rows,
 			...artifactLines,
 		]
 		const bytes = Buffer.from(`${detailLines.join("\n")}\n`, "utf8")
