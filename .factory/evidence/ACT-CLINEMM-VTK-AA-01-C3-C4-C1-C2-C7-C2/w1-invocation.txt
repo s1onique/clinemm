@@ -1,0 +1,52 @@
+ACT_ID=ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C2
+ENTRY_HEAD=0d7f698b600c16730477c5cf0e2f5311902b6972
+ENTRY_TREE=e692978596e194748e651648b04c13554c2bebb4
+QUALIFICATION_SUBJECT_HEAD=f9477707123c28924703d034d15abe3a491d7c93
+QUALIFICATION_SUBJECT_TREE=f5ceb57e0bbc4513fdbc9c0b2e715bc0f4ce3abf
+SOURCE_COMMIT_1=bacfd5477fdf33fb0c2d65a69b1dce79db0d6d7c tree=5969b8666ee3e22950460aebc4251f3a21eac8d2 (registry, producer, P09 sidecar, gate, tests)
+SOURCE_COMMIT_2=f9477707123c28924703d034d15abe3a491d7c93 tree=f5ceb57e0bbc4513fdbc9c0b2e715bc0f4ce3abf (producer binds witness-emitted event bytes)
+TOOLCHAIN=/Volumes/UserData/Users/chistyakov/.bun/bin/bun (bun 1.4.4)
+
+PERMANENT_REPO_ARGUMENTS
+- tracked-clean required at producer start (git status --untracked-files=no empty)
+- frozen model sha256=31a00ddc5a5f16e52c0cfe46e1e7b3bb39eed4dd111b9d0028bd25b6597d1ac3
+- IN_PROGRESS_MUTATION_TOKEN=31 (work-ledger tool token, checkpoint immutability respected)
+
+W1_ATTEMPT_1_FAILED_PARTIAL_PRESERVED
+- output dir: w1-nonmutant-run1 (run id c7c2run1, subject f9477707/f5ceb57e)
+- command: AA01C3C4C1_NONMUTANT_EVIDENCE_OUT=<dir> AA01C3C4C1_NONMUTANT_RUN_ID=c7c2run1 \
+           AA01_EXPECTED_SUBJECT_HEAD=f9477707... AA01_EXPECTED_SUBJECT_TREE=f5ceb57e... \
+           bun tools/formal-verification/verification/aa01c3c4c1.non-mutant-protections.produce.ts
+- exit=1 FAILURE=NON_MUTANT_RECORDS: ARTIFACT_PREEXISTING: nm-c7c2run1-rp08-event.json | ...rp14... | ...rp03...
+- cause: producer attempted to rewrite a witness-emitted event artifact; fixed by binding the existing bytes.
+- w1-nonmutant-run1.producer.log preserved verbatim.
+
+W1_ATTEMPT_2_FRESH_ACCEPTED
+- output dir: w1-nonmutant-run2 (fresh, non-existent before run; run id c7c2run2)
+- command: AA01C3C4C1_NONMUTANT_EVIDENCE_OUT=<dir> AA01C3C4C1_NONMUTANT_RUN_ID=c7c2run2 \
+           AA01_EXPECTED_SUBJECT_HEAD=f9477707123c28924703d034d15abe3a491d7c93 \
+           AA01_EXPECTED_SUBJECT_TREE=f5ceb57e0bbc4513fdbc9c0b2e715bc0f4ce3abf \
+           bun tools/formal-verification/verification/aa01c3c4c1.non-mutant-protections.produce.ts
+- exit=0 AA01C3C4C1_NON_MUTANT_RECORDS=PASS
+- gate sha256=21cfa1de476f5d5425ef1585571bc55476e1dde455ee3e17ea26b99968d26550
+- registry sha256=79e28dea4559fdcd629199f03fdd2663d75ebe81df9827d2fe9c9c9286f2cf41
+- detail sha256=63b9f22b3ee6d171eaae0c051dd8fe1f4886cf1e920755ec01b0b700b117e047
+- receipt: w1-nonmutant-run2/non-mutant-receipt.txt
+- witness suites (actual configs): RP-08 vitest.config.aa01c3c3c4c1.ts (12 cases: RP08-1, RP08-2 required);
+  RP-14 vitest.config.aa01-agents-source.ts (13 cases: A09-10, A09-11, A09-12 required);
+  RP-03 vitest.config.aa01-agents-source.ts (51 cases: X04-4, S04a, X04-3a, X04-3b, S04c, S04b, X14-4d,
+  SP-S02-BARRIER, S02, S03a, S03b required).
+
+W1_SCOPED_CANONICAL_REPLAY_AND_REHASHED_CONTROLS
+- command: bun .factory/evidence/ACT-.../replay-nonmutant-records.ts > w1-replay.log
+- replayed through the ACTUAL acceptance entrypoint (validateAa01NonMutantRecords, deriveAa01ExecutedCoverage,
+  assertAa01ExecutedCoverage from tools/formal-verification/gate/vtk-qualify.ts) with independently supplied
+  subject {head f9477707..., tree f5ceb57e...}; 3/3 records accepted.
+- 8 rehashed contradiction/omission controls executed on owned temp copies; all rejected at the named boundary.
+- partial-evidence adjudication REJECTED at AA01_REQUIRED_COVERAGE_MISSING_PROOF_FAMILY (18 families missing).
+
+W3_SOURCE_GATES (all on committed subject f9477707/f5ceb57e, tracked clean)
+- canonical gate regression: bun test tools/formal-verification/gate/vtk-qualify.test.ts -> 133 pass / 0 fail
+- apps/vscode lint (biome + proto-lint): exit 0
+- apps/vscode check-types (protos + tsc + compat + webview): exit 0
+- repository hygiene: bun run verify:repository-hygiene -> PASS (20703 tracked paths, 0 ephemeral root fixtures)

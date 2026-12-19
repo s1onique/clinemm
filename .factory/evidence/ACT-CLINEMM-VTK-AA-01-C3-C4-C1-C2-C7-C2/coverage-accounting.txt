@@ -1,0 +1,37 @@
+ACT_CLINEMM_VTK_AA_01_C3_C4_C1_C2_C7_C2 COVERAGE ACCOUNTING (evidence-derived, scoped)
+QUALIFICATION_SUBJECT_HEAD=f9477707123c28924703d034d15abe3a491d7c93
+QUALIFICATION_SUBJECT_TREE=f5ceb57e0bbc4513fdbc9c0b2e715bc0f4ce3abf
+RUN_ID=c7c2run2
+
+STRUCTURAL_PREFLIGHT (declarative, ZERO executed credit)
+- Structural preflight validates the contract, registered producers and permissible ownership/dispositions only.
+- It CANNOT authorize PASS and contributes no family identity to executed coverage.
+- diagnoseAa01RequiredCoverage default coveredFamilyList is now [] (roster-only credit removed).
+
+EXECUTED_COVERAGE (from accepted raw-byte re-validation of the 3 fresh records only)
+- RP-08-PENDING-CONSERVATION disposition=VERIFIED_ACTUAL_GUARD families=M08
+  record digest=4be8d6df722f3bd6151b47e1425e311ab8a1ffa7026a8ea9043422ee8b065469
+  raw report=nm-c7c2run2-rp08-report.json event=nm-c7c2run2-rp08-event.json
+- RP-14-FRESH-OCCURRENCE-ADMISSIBLE disposition=VERIFIED_ACTUAL_GUARD families=M20b
+  record digest=6a4d03a248d12238d63855242a74ef7326af9b0157514ba044f58bf60c48889b
+  raw report=nm-c7c2run2-rp14-report.json event=nm-c7c2run2-rp14-event.json
+- RP-03-BLOCKED-ASK-SEPARATE disposition=ABSTRACT_ONLY_EXCLUSION families=M03,M13,M21
+  record digest=18d7dd2fa1450469b4dccc79d0df913455657fd733b6791fc7f2bbf639cc32dc
+  raw report=nm-c7c2run2-rp03-report.json event=nm-c7c2run2-rp03-event.json
+
+ACTUAL_SCOPED_EVIDENCE_FAMILY_SET=M03,M08,M13,M20b,M21  (5 of 23)
+CREDITED_PROTECTIONS=RP-03-BLOCKED-ASK-SEPARATE,RP-08-PENDING-CONSERVATION,RP-14-FRESH-OCCURRENCE-ADMISSIBLE (3 of 19)
+CREDITED_GUARDS=RP-08-PENDING-CONSERVATION,RP-14-FRESH-OCCURRENCE-ADMISSIBLE
+CREDITED_EXCLUSIONS=RP-03-BLOCKED-ASK-SEPARATE
+FRESH_CONCRETE_KILLS=0 (this ACT reran no concrete production mutants)
+COVERAGE_RECORD_DIGEST=3f70d2ed6ba9a50f5593fa7e9292ce93ba7659fd56dbc3f44ffd4a6ffb41be5a
+MISSING_FAMILIES=M-CAUSAL,M01,M02,M04,M05,M06,M07,M09,M10,M11,M12,M14,M15,M16,M17,M18,M19,M20 (18)
+FINAL_ADJUDICATION_ON_PARTIAL_EVIDENCE=REJECTED(AA01_REQUIRED_COVERAGE_MISSING_PROOF_FAMILY)
+
+SCOPE LIMITS
+- Each guard record asserts a verified actual guard, not a physically killed mutant; the 22 proof-mutant
+  requirements and the frozen model are unchanged.
+- RP-03 exclusion covers exactly [M03,M13,M21] within the allowed abstract-only scope; no separate
+  BlockedAsk/ESatisfy nonwaivable operator-satisfaction feature is claimed.
+- The remaining 18 family identities require fresh concrete mutation execution at the final full qualification.
+- Parent AA01 remains D6 (six-SP/P01-P16/eight-control joins and a fresh full four-layer gate remain).

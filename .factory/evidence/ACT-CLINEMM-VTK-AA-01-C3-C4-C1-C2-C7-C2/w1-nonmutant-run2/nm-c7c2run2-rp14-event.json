@@ -1,0 +1,58 @@
+{
+	"scopeId": "RP14-FRESH-OCCURRENCE-ADMISSIBLE",
+	"proofFamily": "M20b",
+	"actId": "ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C2",
+	"runId": "c7c2run2",
+	"subject": {
+		"head": "f9477707123c28924703d034d15abe3a491d7c93",
+		"tree": "f5ceb57e0bbc4513fdbc9c0b2e715bc0f4ce3abf"
+	},
+	"cases": [
+		{
+			"caseId": "A09-10",
+			"verdict": "GREEN",
+			"effects": {
+				"rejectedAAdmissions": 0,
+				"staleBoundQueuedDelta": 0,
+				"freshBAdmissions": 1,
+				"executorInvocations": 1,
+				"freshBIdentityDistinct": true,
+				"finalPendingSettled": true
+			},
+			"identities": {
+				"aApprovalRequestId": "apv1.task-c3c3c3c1-a09-10.0.1.tc_a09_10_a",
+				"bApprovalRequestId": "apv1.task-c3c3c3c1-a09-10.0.2.tc_a09_10_b"
+			}
+		},
+		{
+			"caseId": "A09-11",
+			"verdict": "GREEN",
+			"effects": {
+				"rejectedAAdmissions": 0,
+				"freshBAdmissions": 1,
+				"executorInvocations": 1,
+				"freshIdentityDistinct": true,
+				"pendingConservedAfterForeignToken": true
+			},
+			"identities": {
+				"aApprovalRequestId": "apv1.task-c3c3c3c1-a09-11.0.1.tc_a09_11",
+				"bApprovalRequestId": "apv1.task-c3c3c3c1-a09-11.0.2.tc_a09_11"
+			}
+		},
+		{
+			"caseId": "A09-12",
+			"verdict": "GREEN",
+			"effects": {
+				"rejectedAAdmissions": 0,
+				"freshBAdmissions": 1,
+				"freshCAdmissions": 1,
+				"executorInvocations": 2,
+				"freshBIdentityDistinct": true
+			},
+			"identities": {
+				"aApprovalRequestId": "apv1.task-c3c3c3c1-a09-12.0.1.tc_a09_12_a",
+				"bApprovalRequestId": "apv1.task-c3c3c3c1-a09-12.0.2.tc_a09_12_b"
+			}
+		}
+	]
+}
