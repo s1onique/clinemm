@@ -1,0 +1,7 @@
+INVOCATION_START=2026-12-19T22:09:23Z
+HEAD=26c78146d5253899b763986a821e4ce24002f2a5
+TREE=27418f8d47ed74346bf2970aa9ba39ca8435be73
+BUN=/Volumes/UserData/Users/chistyakov/.bun/bin/bun 1.4.4
+NODE=/opt/homebrew/bin/node v26.0.0
+DAFNY=/run/current-system/sw/bin/dafny 4.11.0
+CMD=bash tools/formal-verification/qualify.sh --target vtk-aa-01-auto-approval-authority --adversarial

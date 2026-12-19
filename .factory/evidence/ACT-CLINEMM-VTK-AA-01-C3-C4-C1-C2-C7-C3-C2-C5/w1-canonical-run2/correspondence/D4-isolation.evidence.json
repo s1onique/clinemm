@@ -1,0 +1,25 @@
+{
+  "case": "MKT-D4",
+  "reviewedCreateOnlyRule": "(allow file-write-create\n  (subpath \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/.factory/tmp/c6mkt-root-COqFyA\"))\n(allow file-read-metadata (subpath \"/\"))\n(deny network*)\n",
+  "neighborCreateOnlyRule": null,
+  "laterCreateOnlyRule": null,
+  "contextCaps": [
+    {
+      "kind": "filesystem-create-only",
+      "roots": [
+        "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/.factory/tmp/c6mkt-root-COqFyA"
+      ]
+    },
+    null
+  ],
+  "callCommands": [
+    "/usr/bin/mktemp -d",
+    "/bin/echo c6-neighbor"
+  ],
+  "getconfCalls": [
+    "DARWIN_USER_TEMP_DIR"
+  ],
+  "forgedDecisions": 0,
+  "supervisorCount": 3,
+  "sandboxExecSpawnCount": 0
+}

@@ -1,0 +1,22 @@
+{
+  "case": "MKT-D3",
+  "classification": "REFUSED_AT_BACKEND",
+  "rawHostGetconfRoot": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/.factory/tmp/c6mkt-missing-does-not-exist",
+  "canonicalDarwinUserTempRoot": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/.factory/tmp/c6mkt-missing-does-not-exist",
+  "capabilityRoot": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/.factory/tmp/c6mkt-missing-does-not-exist",
+  "backendCreateOnlyRoots": [
+    "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/.factory/tmp/c6mkt-missing-does-not-exist"
+  ],
+  "supervisorCount": 0,
+  "sandboxExecSpawnCount": 0,
+  "refusalJobResult": [
+    [
+      {
+        "query": "/usr/bin/mktemp -d",
+        "result": "",
+        "error": "Command failed: sandbox-prepare-failed: canonicalization-failed: Seatbelt: failed to canonicalize createOnlyRoot=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/.factory/tmp/c6mkt-missing-does-not-exist",
+        "success": false
+      }
+    ]
+  ]
+}

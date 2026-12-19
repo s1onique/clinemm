@@ -1,0 +1,303 @@
+{
+	"actId": "ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C3-C1",
+	"mode": "fresh_pair",
+	"runId": "aa01gate-971a53fc27bfb432",
+	"artifactPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C5/w1-canonical-run/correspondence/sp-queue-publication-artifact.json",
+	"artifactSha256": "a5b59b931fa83f8a29ea3fcb257a89907b9936bc5a11328bd346627ad9565cda",
+	"subject": {
+		"head": "26c78146d5253899b763986a821e4ce24002f2a5",
+		"tree": "27418f8d47ed74346bf2970aa9ba39ca8435be73",
+		"trackedClean": true
+	},
+	"emissions": [
+		{
+			"responseType": "yesButtonClicked",
+			"approvalRequestId": "apv1.task-c3c4c1c2c3c2-rp08-1.0.1.tc_rp08_1_m",
+			"byteLength": 65,
+			"sha256": "6bf2b5c2b9a882326c8d28a37be000b8a02768893bb463fc8adf468aecb9d3b8",
+			"bytesBase64": "EhB5ZXNCdXR0b25DbGlja2VkMi1hcHYxLnRhc2stYzNjNGMxYzJjM2MyLXJwMDgtMS4wLjEudGNfcnAwOF8xX20=",
+			"caseId": "RP08-1",
+			"phase": "F3_X_ordinary_queued",
+			"role": "M_YES",
+			"handler": "current"
+		},
+		{
+			"responseType": "noButtonClicked",
+			"approvalRequestId": "apv1.task-c3c4c1c2c3c2-rp08-1.0.1.tc_rp08_1_m",
+			"byteLength": 64,
+			"sha256": "209c3309cc8f3cb8d7ec17bfc86b4cab901d61906e95c19b68c0d9626d530c4c",
+			"bytesBase64": "Eg9ub0J1dHRvbkNsaWNrZWQyLWFwdjEudGFzay1jM2M0YzFjMmMzYzItcnAwOC0xLjAuMS50Y19ycDA4XzFfbQ==",
+			"caseId": "RP08-1",
+			"phase": "F3_X_ordinary_queued",
+			"role": "M_REJECT",
+			"handler": "current"
+		},
+		{
+			"responseType": "yesButtonClicked",
+			"approvalRequestId": "apv1.task-c3c4c1c2c3c2-rp08-1.0.1.tc_rp08_1_m",
+			"byteLength": 65,
+			"sha256": "6bf2b5c2b9a882326c8d28a37be000b8a02768893bb463fc8adf468aecb9d3b8",
+			"bytesBase64": "EhB5ZXNCdXR0b25DbGlja2VkMi1hcHYxLnRhc2stYzNjNGMxYzJjM2MyLXJwMDgtMS4wLjEudGNfcnAwOF8xX20=",
+			"caseId": "RP08-1",
+			"phase": "F2_J_terminal_held",
+			"role": "M_YES_AFTER_UNRELATED_F2",
+			"handler": "current"
+		},
+		{
+			"responseType": "yesButtonClicked",
+			"approvalRequestId": "apv1.task-c3c4c1c2c3c2-rp08-1.0.2.tc_rp08_1_a",
+			"byteLength": 65,
+			"sha256": "b6e79bc42f2e8d3c9519d4f91efe1301bc9f501d86e9e3fa412db60919404aba",
+			"bytesBase64": "EhB5ZXNCdXR0b25DbGlja2VkMi1hcHYxLnRhc2stYzNjNGMxYzJjM2MyLXJwMDgtMS4wLjIudGNfcnAwOF8xX2E=",
+			"caseId": "RP08-1",
+			"phase": "F5_A_awaits",
+			"role": "A_YES",
+			"handler": "current"
+		},
+		{
+			"responseType": "yesButtonClicked",
+			"approvalRequestId": "apv1.task-c3c4c1c2c3c2-rp08-1.0.1.tc_rp08_1_m",
+			"byteLength": 65,
+			"sha256": "6bf2b5c2b9a882326c8d28a37be000b8a02768893bb463fc8adf468aecb9d3b8",
+			"bytesBase64": "EhB5ZXNCdXR0b25DbGlja2VkMi1hcHYxLnRhc2stYzNjNGMxYzJjM2MyLXJwMDgtMS4wLjEudGNfcnAwOF8xX20=",
+			"caseId": "RP08-1",
+			"phase": "F5_A_awaits",
+			"role": "M_delayed_after_F5",
+			"handler": "held_render"
+		},
+		{
+			"responseType": "noButtonClicked",
+			"approvalRequestId": "apv1.task-c3c4c1c2c3c2-rp08-2.0.1.tc_rp08_2_m",
+			"byteLength": 64,
+			"sha256": "0ea82570ec5f4c375c31c48f55a677d46515aebd87b26661bc719d6927823086",
+			"bytesBase64": "Eg9ub0J1dHRvbkNsaWNrZWQyLWFwdjEudGFzay1jM2M0YzFjMmMzYzItcnAwOC0yLjAuMS50Y19ycDA4XzJfbQ==",
+			"caseId": "RP08-2",
+			"phase": "F1_M_pending",
+			"role": "M_NO",
+			"handler": "current"
+		}
+	],
+	"observations": [
+		{
+			"case": "QP-1",
+			"role": "RP13_HELD_PENDING_ACTIONABILITY",
+			"frames": [
+				{
+					"phase": "F1_M_pending",
+					"stateVersion": 8,
+					"actionable": "apv1.task-c3c4c1c2c3c2-rp08-1.0.1.tc_rp08_1_m",
+					"primaryAction": "approve",
+					"queuedPromptIds": []
+				},
+				{
+					"phase": "F2_J_terminal_held",
+					"stateVersion": 10,
+					"actionable": "apv1.task-c3c4c1c2c3c2-rp08-1.0.1.tc_rp08_1_m",
+					"primaryAction": "approve",
+					"queuedPromptIds": [
+						"pending_1797718299855_8xRYX"
+					]
+				},
+				{
+					"phase": "F3_X_ordinary_queued",
+					"stateVersion": 11,
+					"actionable": "apv1.task-c3c4c1c2c3c2-rp08-1.0.1.tc_rp08_1_m",
+					"primaryAction": "approve",
+					"queuedPromptIds": [
+						"pending_1797718299855_8xRYX",
+						"pending_1797718299862_qMd_v"
+					]
+				}
+			]
+		},
+		{
+			"case": "QP-2",
+			"role": "RP13_STALE_HELD_PUBLICATION",
+			"replayPressure": [
+				{
+					"replayed": "F1_M_pending",
+					"committedStateVersion": 11,
+					"actionable": "apv1.task-c3c4c1c2c3c2-rp08-1.0.1.tc_rp08_1_m",
+					"observedQueuedPromptIds": []
+				},
+				{
+					"replayed": "F2_J_terminal_held",
+					"committedStateVersion": 11,
+					"actionable": "apv1.task-c3c4c1c2c3c2-rp08-1.0.1.tc_rp08_1_m",
+					"observedQueuedPromptIds": [
+						"pending_1797718299855_8xRYX"
+					]
+				}
+			],
+			"foreignFrame": {
+				"caseId": "RP08-2",
+				"phase": "F1_M_pending",
+				"stateVersion": 9
+			},
+			"foreignAfterStaleOnF3": {
+				"committedStateVersion": 11,
+				"turnPhase": "awaiting_approval",
+				"actionable": "apv1.task-c3c4c1c2c3c2-rp08-1.0.1.tc_rp08_1_m",
+				"primaryAction": "approve",
+				"mAnchorBefore": 1,
+				"mIdentityBefore": "apv1.task-c3c4c1c2c3c2-rp08-1.0.1.tc_rp08_1_m"
+			},
+			"sourceDerivedExclusion": "same-epoch distinct-minter sequence (two independent host seams both at epoch 0) is not production-reachable: one Controller/minter per WebviewProvider; stateVersion = minter.nextSeq() at snapshot assembly and turnState.seq from the same minter; epoch bumped at every task boundary and older-epoch snapshots dropped wholesale",
+			"foreignAcceptedOnFresh": true,
+			"foreignActionableOnFresh": "apv1.task-c3c4c1c2c3c2-rp08-2.0.1.tc_rp08_2_m",
+			"foreignTurnPhaseOnFresh": "awaiting_approval"
+		},
+		{
+			"case": "QP-3",
+			"role": "RP13_STALE_PUBLICATION_ACTIONABILITY",
+			"staleResults": [
+				{
+					"replayed": "F1_M_pending",
+					"committedStateVersion": 13,
+					"turnPhase": "streaming",
+					"actionable": null,
+					"primaryAction": null
+				},
+				{
+					"replayed": "F2_J_terminal_held",
+					"committedStateVersion": 13,
+					"turnPhase": "streaming",
+					"actionable": null,
+					"primaryAction": null
+				},
+				{
+					"replayed": "F3_X_ordinary_queued",
+					"committedStateVersion": 13,
+					"turnPhase": "streaming",
+					"actionable": null,
+					"primaryAction": null
+				}
+			],
+			"noCase": {
+				"pendingIdentity": "apv1.task-c3c4c1c2c3c2-rp08-2.0.1.tc_rp08_2_m",
+				"settledStateVersion": 11,
+				"settledActionable": null
+			}
+		},
+		{
+			"case": "QP-4",
+			"role": "RP13_FRESH_PENDING_IDENTITY",
+			"aIdentity": "apv1.task-c3c4c1c2c3c2-rp08-1.0.2.tc_rp08_1_a",
+			"mIdentity": "apv1.task-c3c4c1c2c3c2-rp08-1.0.1.tc_rp08_1_m",
+			"staleResults": [
+				{
+					"replayed": "F1_M_pending",
+					"committedStateVersion": 17,
+					"anchorTs": 2,
+					"actionable": "apv1.task-c3c4c1c2c3c2-rp08-1.0.2.tc_rp08_1_a",
+					"primaryAction": "approve"
+				},
+				{
+					"replayed": "F2_J_terminal_held",
+					"committedStateVersion": 17,
+					"anchorTs": 2,
+					"actionable": "apv1.task-c3c4c1c2c3c2-rp08-1.0.2.tc_rp08_1_a",
+					"primaryAction": "approve"
+				},
+				{
+					"replayed": "F3_X_ordinary_queued",
+					"committedStateVersion": 17,
+					"anchorTs": 2,
+					"actionable": "apv1.task-c3c4c1c2c3c2-rp08-1.0.2.tc_rp08_1_a",
+					"primaryAction": "approve"
+				},
+				{
+					"replayed": "F4_M_settled",
+					"committedStateVersion": 17,
+					"anchorTs": 2,
+					"actionable": "apv1.task-c3c4c1c2c3c2-rp08-1.0.2.tc_rp08_1_a",
+					"primaryAction": "approve"
+				}
+			],
+			"settled": {
+				"stateVersion": 20,
+				"actionable": null
+			}
+		},
+		{
+			"case": "QP-5",
+			"role": "RP13_RESPONSE_FRAME_IDENTITY",
+			"noCase": {
+				"identity": "apv1.task-c3c4c1c2c3c2-rp08-2.0.1.tc_rp08_2_m",
+				"responseType": "noButtonClicked",
+				"sha256": "0ea82570ec5f4c375c31c48f55a677d46515aebd87b26661bc719d6927823086"
+			}
+		},
+		{
+			"case": "QP-5",
+			"role": "RP13_RESPONSE_FRAME_IDENTITY",
+			"emissions": [
+				{
+					"role": "M_YES",
+					"caseId": "RP08-1",
+					"phase": "F3_X_ordinary_queued",
+					"handler": "current",
+					"responseType": "yesButtonClicked",
+					"approvalRequestId": "apv1.task-c3c4c1c2c3c2-rp08-1.0.1.tc_rp08_1_m",
+					"byteLength": 65,
+					"sha256": "6bf2b5c2b9a882326c8d28a37be000b8a02768893bb463fc8adf468aecb9d3b8"
+				},
+				{
+					"role": "M_REJECT",
+					"caseId": "RP08-1",
+					"phase": "F3_X_ordinary_queued",
+					"handler": "current",
+					"responseType": "noButtonClicked",
+					"approvalRequestId": "apv1.task-c3c4c1c2c3c2-rp08-1.0.1.tc_rp08_1_m",
+					"byteLength": 64,
+					"sha256": "209c3309cc8f3cb8d7ec17bfc86b4cab901d61906e95c19b68c0d9626d530c4c"
+				},
+				{
+					"role": "M_YES_AFTER_UNRELATED_F2",
+					"caseId": "RP08-1",
+					"phase": "F2_J_terminal_held",
+					"handler": "current",
+					"responseType": "yesButtonClicked",
+					"approvalRequestId": "apv1.task-c3c4c1c2c3c2-rp08-1.0.1.tc_rp08_1_m",
+					"byteLength": 65,
+					"sha256": "6bf2b5c2b9a882326c8d28a37be000b8a02768893bb463fc8adf468aecb9d3b8"
+				},
+				{
+					"role": "A_YES",
+					"caseId": "RP08-1",
+					"phase": "F5_A_awaits",
+					"handler": "current",
+					"responseType": "yesButtonClicked",
+					"approvalRequestId": "apv1.task-c3c4c1c2c3c2-rp08-1.0.2.tc_rp08_1_a",
+					"byteLength": 65,
+					"sha256": "b6e79bc42f2e8d3c9519d4f91efe1301bc9f501d86e9e3fa412db60919404aba"
+				},
+				{
+					"role": "M_delayed_after_F5",
+					"caseId": "RP08-1",
+					"phase": "F5_A_awaits",
+					"handler": "held_render",
+					"responseType": "yesButtonClicked",
+					"approvalRequestId": "apv1.task-c3c4c1c2c3c2-rp08-1.0.1.tc_rp08_1_m",
+					"byteLength": 65,
+					"sha256": "6bf2b5c2b9a882326c8d28a37be000b8a02768893bb463fc8adf468aecb9d3b8"
+				},
+				{
+					"role": "M_NO",
+					"caseId": "RP08-2",
+					"phase": "F1_M_pending",
+					"handler": "current",
+					"responseType": "noButtonClicked",
+					"approvalRequestId": "apv1.task-c3c4c1c2c3c2-rp08-2.0.1.tc_rp08_2_m",
+					"byteLength": 64,
+					"sha256": "0ea82570ec5f4c375c31c48f55a677d46515aebd87b26661bc719d6927823086"
+				}
+			],
+			"byteJoin": {
+				"mYesEqualsHost": true,
+				"aYesEqualsHost": true,
+				"delayedMEqualsHostStale": true
+			}
+		}
+	]
+}

@@ -1,0 +1,11 @@
+VTK-AA auto-approval-authority target qualification  mode=adversarial  target=vtk-aa-01-auto-approval-authority
+  run dir: /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C5/w1-canonical-run
+  PASS  [AA01_SUBJECT_IDENTITY] head=26c78146d5253899b763986a821e4ce24002f2a5 tree=27418f8d47ed74346bf2970aa9ba39ca8435be73
+  PASS  [AA01_MODEL_IDENTITY] sha256=31a00ddc5a5f16e52c0cfe46e1e7b3bb39eed4dd111b9d0028bd25b6597d1ac3
+  PASS  [AA01_PROOF_AUDIT] static no-bypass scan clean
+  PASS  [AA01_PROOF_AUDIT] dafny audit clean
+  PASS  [AA01_PROOF_VERIFICATION] verified=106
+  PASS  [AA01_REQUIRED_LAYERS] all four mandatory fresh layers registered once
+  PASS  [AA01_EXTERNAL_GATE] formal-verify executed fresh exit=0 receipt=3d4be761d5565d9c
+  PASS  [AA01_EXTERNAL_GATE] proof-mutation executed fresh exit=0 receipt=a5b5e0cd1c2e0af8
+  PASS  [AA01_EXTERNAL_GATE] correspondence executed fresh exit=0 receipt=4cec376a19a7d6a5

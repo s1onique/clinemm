@@ -1,0 +1,162 @@
+{
+	"scope_id": "SP-P06-A2-A7-SCOPE",
+	"parent_row": "P06",
+	"subject": {
+		"head": "26c78146d5253899b763986a821e4ce24002f2a5",
+		"tree": "27418f8d47ed74346bf2970aa9ba39ca8435be73"
+	},
+	"run_id": "aa01gate-971a53fc27bfb432",
+	"artifacts": [
+		{
+			"role": "raw-report",
+			"file": "vitest-agents-source.json",
+			"sha256": "6fb03bfa095560ea53d57cc18686e0104d182ecdbb82ad54c5e3d9ff75a82af8"
+		},
+		{
+			"role": "a2-lifecycle-report",
+			"file": "vitest-default.json",
+			"sha256": "891ebb7004ec5771d0d6d453dfbdc88e59b5fdef30787132123d37357484f0d5"
+		},
+		{
+			"role": "a2-identity-report",
+			"file": "sp-aio-source-bound-report.json",
+			"sha256": "ff750f2e875c7cb0cf3825867c1e0e44e2d544a47dbe1d06d2508e4d76d4c26c"
+		},
+		{
+			"role": "a2-identity-observation",
+			"file": "sp-aio-identity-order-artifact.json",
+			"sha256": "28549b1e41665a3fcbcffdc88ff89380dffe8e2eac95c189c2b93b382d9133bf"
+		},
+		{
+			"role": "a7-s02-observation",
+			"file": "sp-s02-barrier-observation.json",
+			"sha256": "571a039d825708c9d8b8650fa5631854de7eb73fec51abcfc4e2b364fc331338"
+		},
+		{
+			"role": "mkt-report",
+			"file": "mkt-report.json",
+			"sha256": "bdaaf17a95582adf00590c969d12de2223297af77219da33cc7fc1b49c6cf626"
+		},
+		{
+			"role": "mkt-d1-evidence",
+			"file": "D1-canonical-positive.evidence.json",
+			"sha256": "e0d8b8266dd1dcbe82c68339c24bfbc7adfd4ef57f55cdd51034910db468fda6"
+		},
+		{
+			"role": "mkt-d3-evidence",
+			"file": "D3-unresolvable-raw-root.evidence.json",
+			"sha256": "e7d469dc9c1afd334f6a64c4d0182979bf31603a340c83974e591b9fd603ccca"
+		},
+		{
+			"role": "mkt-d4-evidence",
+			"file": "D4-isolation.evidence.json",
+			"sha256": "24261faf4fa7f0a6fc381d42e40ba539bd6ceec1eee8e75e1703382ac7defa4f"
+		}
+	],
+	"sources": [
+		{
+			"path": "apps/vscode/src/sdk/sdk-tool-policies.ts",
+			"sha256": "3b9d6c34f0ec43105da94ffd2e29f25f9aee26f18c46a79c0709eebed55393ff"
+		},
+		{
+			"path": "sdk/packages/core/src/runtime/command-policy/command-policy.ts",
+			"sha256": "808e64fab265958d8fbaa9ab8e049b370e724ad8371f0020f3b1de6449627cc9"
+		},
+		{
+			"path": "sdk/packages/core/src/runtime/command-policy/command-policy-types.ts",
+			"sha256": "8e54c877a39a49cc3d27af8c1025a80a169ebc5898d63d91aeb4016af26f92d7"
+		},
+		{
+			"path": "apps/vscode/src/sdk/sdk-interaction-coordinator.ts",
+			"sha256": "40c2170714a8f22a62cac191f46c1699a4daf8edf5971f7f6b233fc8fffca845"
+		},
+		{
+			"path": "apps/vscode/src/sdk/approval-request-identity.ts",
+			"sha256": "cca213f9e9e0f313907837610320b105d85dc276f2fc67d048a25ad24b693137"
+		},
+		{
+			"path": "apps/vscode/src/sdk/command-job-manager.ts",
+			"sha256": "9c1efc1287302cece91c4c7621da0be56067091907c49b47c15ffd33cced0171"
+		},
+		{
+			"path": "apps/vscode/src/core/controller/task/askResponse.ts",
+			"sha256": "e6ff151046e4dbc4e2089ff28e2097b3ed834ca3e715dccb1be95e90e939b324"
+		},
+		{
+			"path": "apps/vscode/src/shared/WebviewMessage.ts",
+			"sha256": "277a4fe9705865e686531b45da224605002f9760b57e4794e830a36f3797a8da"
+		},
+		{
+			"path": "apps/vscode/src/sdk/SdkController.ts",
+			"sha256": "802d859517f481cdabb58f68dda3d5d35d370fae206d255bb9b23d2665c4acae"
+		},
+		{
+			"path": "apps/vscode/src/sdk/sandbox-policy.ts",
+			"sha256": "73447b6cfd81fe7dbb713d34adab20f2f8debf9402bdf4ab37ba19d2abe109f0"
+		},
+		{
+			"path": "sdk/packages/core/src/runtime/sandbox/canonical-paths.ts",
+			"sha256": "a543424d9256735059a269951c75a2e4d716799c5eae2678d0b99a02f2ec32e8"
+		},
+		{
+			"path": "sdk/packages/core/src/runtime/sandbox/macos/seatbelt-backend.ts",
+			"sha256": "d68f2d4c09a23a3cd7d641f21d2fcb000c6786cb508e27c5efa34e52977e7c21"
+		},
+		{
+			"path": "sdk/packages/core/src/runtime/sandbox/macos/seatbelt-profile.ts",
+			"sha256": "56e6f739c2281de001945d7fb1af302bc54ed06d643655d22f78a967688074d3"
+		},
+		{
+			"path": "apps/vscode/src/shared/storage/temporaryExternalPathAuthorities.ts",
+			"sha256": "19f9b593dd5ea1d59e53b27252876f8ea7ee1bfa8fc92c241a74a5b7fc69f559"
+		},
+		{
+			"path": "sdk/packages/core/src/runtime/command-policy/structured-command-risk.ts",
+			"sha256": "aa108c49bdb07592e4d03205bc2517a6a12b3face57ed0b6c296f7b94bc99e09"
+		},
+		{
+			"path": "tools/formal-verification/verification/aa01c3c4c1.required-coverage.ts",
+			"sha256": "e4e3d93f24ad39172098496e7e730510b2fd6fb8455cfdb7c3692a879d5605e4"
+		},
+		{
+			"path": "apps/vscode/vitest.config.ts",
+			"sha256": "0a8c9382b655fc0490058ba36f1f26a967d9718eab83b3b836df8ba4f620ebe3"
+		},
+		{
+			"path": "apps/vscode/vitest.config.aa01-agents-source.ts",
+			"sha256": "a14ab52e48f4f63ed7e493c308787eb2a770649e1ba6047324b669db87cd1a64"
+		},
+		{
+			"path": "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts",
+			"sha256": "d45d3e5eecbbd5a120ceaf8332e4561d74ce2dadc6af7ba337c7815f9572abff"
+		},
+		{
+			"path": "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts",
+			"sha256": "a9300d7b662f010a2c40a054e68e8d26ce2f45d83716c6c16850078a60d182a9"
+		},
+		{
+			"path": "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3-c1.r11p-parser-boundary.host.test.ts",
+			"sha256": "b587ed8dfd26a52dbf9ce88a3b85c60846f36a5cf523ed5ae494a9aaec16d2d8"
+		},
+		{
+			"path": "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2-c2.approval-lifecycle.host.test.ts",
+			"sha256": "09ceb8d50dc0209279c25dcbe8195251d2b12497e6d142c7af185e87b7c8c8c9"
+		},
+		{
+			"path": "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2.response-ownership.host.test.ts",
+			"sha256": "f80d576bc997ace3e795f89d7e6384752bdef7ca6f40e635a9f5915028999f4d"
+		},
+		{
+			"path": "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3.host-authority-revocation.host.test.ts",
+			"sha256": "6df25126b1a1db2a3481ed74ad36ef391272563422d3b92cb86b348de47390ef"
+		},
+		{
+			"path": "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c4-c1-c2-c2-c3-c1.sp-identity-order.host.test.ts",
+			"sha256": "958ed407057d2b1d8bd6db531312dba23040ae086fcbe6efd7fef93986fc1e7e"
+		},
+		{
+			"path": "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c4-c1-c2-c6.sp-mkt-root-downstream.host.test.ts",
+			"sha256": "602322222eb4479ea9527fdbf1afd0d32649a5af1998613b605d4c7f14f2df9d"
+		}
+	]
+}

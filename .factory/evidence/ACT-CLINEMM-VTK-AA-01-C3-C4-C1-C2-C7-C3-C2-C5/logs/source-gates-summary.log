@@ -1,0 +1,33 @@
+W3 SOURCE GATES ON THE FROZEN QUALIFICATION SOURCE
+==================================================
+SOURCE_HEAD=26c78146d5253899b763986a821e4ce24002f2a5
+SOURCE_TREE=27418f8d47ed74346bf2970aa9ba39ca8435be73
+BUN=~/.bun/bin/bun 1.4.4  NODE=/opt/homebrew/bin/node v26.0.0  DAFNY=/run/current-system/sw/bin/dafny 4.11.0
+REPOSITORY_HYGIENE_EXIT=0   (logs/repository-hygiene.log: 21212 tracked paths, 0 ephemeral root fixtures)
+VSCODE_LINT_EXIT=0          (logs/vscode-lint.log: biome lint 2971 files + proto-lint.sh)
+VSCODE_CHECK_TYPES_EXIT=0   (logs/vscode-check-types.log: protos + tsc + compat + webview)
+GATE_REGRESSION_EXIT=1      (logs/gate-regression.log: 146 pass / 2 fail of 148 incumbent tests)
+
+INHERITED BASELINE ISSUE (NOT an ACT-owned check; cause reproduced and recorded):
+  The two failing incumbent tests replay HISTORICAL committed raw vitest reports and match
+  report suite paths against join(ROOT, registered suite path):
+    * ACT-...-C7-C3-C2-C3 W3 GREEN: actual committed P09/P15 scope evidence accepted
+      (vtk-qualify.test.ts:3673)
+    * ACT-...-C7-C3-C2-C4 W2.2: actual composed correspondence evidence accepted
+      (vtk-qualify.test.ts:3780)
+  The committed historical reports were produced in the checkout root
+  /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/ (verified: all 5 suite names in
+  the C4 run2 report embed that root), while THIS checkout is
+  /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/. aa01CorrSuiteIsExact
+  compares the absolute resolved path + realpath, so a historical report from another
+  checkout root matches 0 entries. Reproduced diagnostically (logs/diag-gate-regression-probe.log):
+    W2_2_COMPOSED_CORRESPONDENCE -> AA01_DETAIL_INTEGRITY: GROUP default report carries 0 entries
+      for registered suite ...e01a-executor-witness.test.ts
+    SCOPE_SP-AUTO-IDENTITY-ORDER -> 0 entries for registered witness ...sp-identity-order.host.test.ts
+    SCOPE_SP-QUEUE-PROJECTION-JOIN -> 0 entries for registered witness ...rp13-publication.consumer.test.tsx
+  The predecessor C4 gate regression ran in the clinemm checkout and therefore recorded 148/148.
+  This ACT changed NO source: gate regression on the frozen subject is otherwise 146/148 and the
+  canonical FRESH qualification (which produces and validates its OWN reports in this checkout)
+  passed all four layers with the mandatory six-scope guard on.
+  Disposition: reported as an INHERITED BASELINE ISSUE. No test or validator was weakened,
+  suppressed or modified by this ACT (source unchanged).

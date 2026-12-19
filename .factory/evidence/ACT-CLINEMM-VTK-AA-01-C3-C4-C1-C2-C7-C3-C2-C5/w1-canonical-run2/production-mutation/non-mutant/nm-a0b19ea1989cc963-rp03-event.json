@@ -1,0 +1,56 @@
+{
+	"scope_id": "SP-S02-BARRIER",
+	"parent_row": "RP-15-SEATBELT-OBLIGATION",
+	"run_id": "a0b19ea1989cc963",
+	"subject": {
+		"head": "26c78146d5253899b763986a821e4ce24002f2a5",
+		"tree": "27418f8d47ed74346bf2970aa9ba39ca8435be73"
+	},
+	"occurrence": {
+		"toolCallId": "tc_sp_s02_barrier",
+		"owner": "task-aa01-c3c3c5",
+		"runtimeStatus": "completed",
+		"admittedToolCallId": "tc_sp_s02_barrier"
+	},
+	"ordered_observations": [
+		{
+			"sequence": 1,
+			"stage": "authorization-decision",
+			"decisionKind": "allow",
+			"decisionSource": "host_mode_all_seatbelt_required",
+			"decisionApproved": true,
+			"mandatorySeatbeltExecution": true
+		},
+		{
+			"sequence": 2,
+			"stage": "barrier-before-availability-write",
+			"availability": "seatbelt-experimental"
+		},
+		{
+			"sequence": 3,
+			"stage": "barrier-after-availability-write",
+			"availability": null
+		},
+		{
+			"sequence": 4,
+			"stage": "manager-start-entry",
+			"toolCallId": "tc_sp_s02_barrier",
+			"mandatorySeatbeltExecutionOnContext": true,
+			"command": "/bin/echo c5c5-barrier"
+		},
+		{
+			"sequence": 5,
+			"stage": "manager-outcome",
+			"prepares": 0,
+			"supervisors": 0,
+			"resultContainsRefusal": true
+		}
+	],
+	"counts": {
+		"sdkAdmissions": 1,
+		"managerStarts": 1,
+		"prepares": 0,
+		"supervisors": 0
+	},
+	"raw_result_bytes_sha256": "33a974135e26d0e8a1956fb394f43c5b3c0f824adfbea7425422af5665b541d1"
+}

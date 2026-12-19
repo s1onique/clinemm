@@ -1,0 +1,12 @@
+INVOCATION_START=2026-12-19T22:21:05Z
+HEAD=26c78146d5253899b763986a821e4ce24002f2a5
+TREE=27418f8d47ed74346bf2970aa9ba39ca8435be73
+STATUS_AT_START=1 untracked/staged entries
+BUN=/Volumes/UserData/Users/chistyakov/.bun/bin/bun 1.4.4
+NODE=/opt/homebrew/bin/node v26.0.0
+DAFNY=/run/current-system/sw/bin/dafny 4.11.0
+CMD=bash tools/formal-verification/qualify.sh --target vtk-aa-01-auto-approval-authority --adversarial
+RUN_OUT=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C5/w1-canonical-run2
+RECEIPT_OUT=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C5/w1-canonical-receipt2.txt
+CANONICAL_EXIT=0
+INVOCATION_END=2026-12-19T22:30:12Z

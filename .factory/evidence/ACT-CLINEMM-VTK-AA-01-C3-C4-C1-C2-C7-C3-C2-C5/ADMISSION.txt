@@ -1,0 +1,108 @@
+ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C5 — W0 ADMISSION
+=========================================================================
+
+ACT_ID=ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C5
+PURPOSE=final canonical four-layer auto-approval authority source qualification
+       (execution + final adjudication; no implementation / model / production change)
+
+ENTRY HEAD  (discovered) = 26c78146d5253899b763986a821e4ce24002f2a5
+ENTRY TREE  (discovered) = 27418f8d47ed74346bf2970aa9ba39ca8435be73
+REPORTED ENTRY HEAD      = 1f3275c3c7884d89ee737d176a6698f4fca2c70e
+REPORTED ENTRY TREE      = d14a1cd9041582d91a0c173a0461c6d97a705708
+
+RECONCILIATION OF REPORTED ENTRY IDENTITIES
+  The reported entry HEAD/TREE (1f3275c3c7... / d14a1cd904...) is ABSENT from this
+  repository object store (`git cat-file -t` -> not a valid object name), as are the
+  reported C4 source-gate subject 36f175f9 / 97efb76c and the reported correspondence
+  producer subject 30e8331e94a32f2d6cb211325ad843bda05796df / 1ce762f58890ea00251aefe30be6e0dab667aa61.
+  They are rebased/cold identities. Reconciliation is by COMMITTED BLOB EQUIVALENCE of the
+  predecessor evidence, which is sufficient per the ACT briefing:
+    * predecessor evidence root
+      .factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C4/
+      is present, committed (138 tracked paths), and its own SHA-256SUMS (137 entries)
+      verifies 137/137 OK at admission;
+    * that predecessor root was committed at e043f9646 ("...-C7-C3-C2-C4 evidence:
+      composed six-scope canonical correspondence, receipts, replay, negatives, source
+      gates"), an ANCESTOR of the actual entry HEAD;
+    * `git diff --name-only e043f9646..HEAD -- tools/formal-verification/ apps/vscode/src/sdk/`
+      is EMPTY: no qualification binding input (model, gates, registry, coverage contract,
+      production protection sources) differs between the predecessor evidence commit and
+      the actual entry HEAD;
+    * the only post-predecessor deltas are ADDITIONS belonging to separate ACTs
+      (ACT-CLINEMM-HAA-02-01, ACT-CLINEMM-SDK-AFV-01: factory/scripts SDK-artifact-freshness,
+      package.json script wiring, two evidence dossiers);
+    * HEAD is therefore a strict superset carrying the identical predecessor evidence bytes.
+  No artificial ancestry floor is established; historical evidence is preserved untouched.
+
+CLEANLINESS / GIT STATE AT ADMISSION
+  git status --short                  : EMPTY (tracked, staged and untracked clean)
+  branch                              : main
+  active git operation                : NONE (no MERGE_HEAD / REBASE_HEAD / CHERRY_PICK_HEAD /
+                                        REVERT_HEAD / BISECT_LOG / rebase-merge / rebase-apply)
+  checkout identity                   : /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth
+  last commit                         : 26c78146d 2026-12-20 01:06:00 +0300
+                                        ACT-CLINEMM-SDK-AFV-01: evidence dossier
+
+PROTECTED CUSTODY (preserved; nothing pushed / reset / stashed / popped / pruned by this ACT)
+  stash@{0}  "On main: SEP01-baseline-vscode"           — preserved, untouched
+  worktrees  /private/tmp/acos-base-0f9   (detached 0f9ef44c7) prunable — FOREIGN, preserved
+             /private/tmp/wt-bjcc04c1     (detached 1381f4118) prunable — FOREIGN, preserved
+
+PREDECESSOR MANIFEST AND CUSTODY
+  .factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C4/SHA-256SUMS
+    entries = 137
+    `sha256sum -c SHA-256SUMS` -> 137 OK, 0 failures (verified at admission)
+    tracked paths in that root = 138 (the manifest itself + 137 entries)
+    git status of that root    = clean (committed, no local delta)
+  Result: PREDECESSOR_C4_MANIFEST_AND_CUSTODY=137/137 OK, preserved untouched.
+
+FROZEN MODEL
+  tools/formal-verification/verification/aa01.auto-approval-authority.dfy
+  sha256 = 31a00ddc5a5f16e52c0cfe46e1e7b3bb39eed4dd111b9d0028bd25b6597d1ac3
+  -> matches the frozen identity required by the ACT and the committed registry
+     (AA01_MODEL_SHA256 in tools/formal-verification/gate/kernels.ts).
+
+CANONICAL TARGET AND ITS FOUR REGISTERED EXTERNAL LAYERS
+  target id  = vtk-aa-01-auto-approval-authority
+  registry   = tools/formal-verification/gate/kernels.ts (VTK_AA_01_TARGET, AA01_EXTERNAL_GATES)
+  layers (exactly four, registered once each, all executed FRESH by the gate):
+    1 formal-verify       tools/formal-verification/verification/aa01.formal-verify.ts
+                          evidence env AA01_EVIDENCE_OUT, receipt formal-verify-receipt.txt
+    2 proof-mutation      tools/formal-verification/verification/aa01.mutants.ts
+                          evidence env AA01_EVIDENCE_OUT, receipt proof-mutants-receipt.txt
+    3 correspondence      tools/formal-verification/verification/aa01c3c4.correspondence.ts
+                          evidence env AA01C3C4_EVIDENCE_OUT, receipt correspondence-receipt.txt
+    4 production-mutation tools/formal-verification/verification/aa01c3c4.production-mutants.ts
+                          evidence env AA01C3C4_EVIDENCE_OUT, receipt production-mutants-receipt.txt
+  Gate-side frozen expectations (read from the committed registry, not from the synopsis):
+    AA01_VERIFIED=106, AA01_DAFNY_VERSION=4.11.0
+    AA01_REQUIRED_LEMMAS=73, AA01_REQUIRED_WITNESSES=18
+    AA01_PROOF_MUTANT_IDS = M01..M20, M20b, M21  (22 proof mutants)
+    forbidTokens = assume, axiom, {:verify false}, {:axiom}, decreases *
+
+TOOLCHAIN (recorded actual; no toolchain redesign)
+  bun   : /Volumes/UserData/Users/chistyakov/.bun/bin/bun   version 1.4.4
+          (also installed: /opt/homebrew/bin/bun 1.3.14 — not selected first on PATH)
+  node  : /opt/homebrew/bin/node                            version v26.0.0
+  dafny : /run/current-system/sw/bin/dafny                  version 4.11.0 (= AA01_DAFNY_VERSION)
+  git   : 2.54.0
+  vitest (repo) : 4.1.10 ; typescript (repo) : 5.9.3
+  The Nix authoritatively pinned devShell (`nix develop path:./tools/formal-verification`)
+  REMAINS OBSTRUCTED on this host: the fetcher cache database is read-only
+  ('.../.cache/nix/fetcher-cache-v4.sqlite: attempt to write a readonly database').
+  The ACT briefing explicitly permits direct installed tools in this situation when they
+  are equivalent to the accepted canonical environment; the selected dafny is the frozen
+  4.11.0 the gate requires, and the selected bun/node are the directly installed binaries.
+  lsc translator : tools/formal-verification/node_modules
+                   -> /nix/store/4493vqhcxh9d7kar6cgdyrs1hhr2pi0i-source/node_modules
+    lemmascript 0.6.21, bignumber.js 9.3.1 -> EXACTLY the versions pinned by the committed
+    tools/formal-verification/package.json and package-lock.json (lemmascript 0.6.21).
+
+SCOPE OF THIS ACT
+  Execution and final adjudication only:
+  - no new proof/model design, no production behaviour change, no new source variants,
+    no new security-boundary bypass experiments;
+  - the four layers are executed FRESH by the incumbent canonical entry point on the
+    frozen committed subject; no inherited receipts, no manual PASS merging;
+  - operator exclusively owns VSIX packaging/install, UI/native/live qualification, LQ01-LQ06.
+

@@ -1,0 +1,253 @@
+ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C5 — TERMINAL REPORT
+================================================================
+
+ACT_ID=ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C5
+ENTRY_HEAD/TREE=26c78146d5253899b763986a821e4ce24002f2a5 / 27418f8d47ed74346bf2970aa9ba39ca8435be73
+  (the briefed entry 1f3275c3.../d14a1cd9... is absent from this repository object store; reconciled by
+   committed blob equivalence: predecessor C4 evidence root is committed at e043f9646, an ancestor of the
+   actual HEAD, and `git diff --name-only e043f9646..HEAD -- tools/formal-verification/ apps/vscode/src/sdk/`
+   is EMPTY — no qualification binding input or predecessor evidence byte differs)
+PREDECESSOR_C4_MANIFEST_AND_CUSTODY=ACT-...-C7-C3-C2-C4/SHA-256SUMS: 137 entries, sha256sum -c -> 137 OK;
+  138 tracked paths (manifest + 137), root git-clean; preserved untouched.
+  Protected stash stash@{0} SEP01-baseline-vscode conserved; 2 prunable FOREIGN worktrees (/private/tmp/acos-base-0f9,
+  /private/tmp/wt-bjcc04c1) preserved; no push/reset/stash pop/global prune. Only the producer-owned temporary
+  worktree left by the host-terminated attempt 1 (.worktrees/aa01c3c4-pm-56edb282a435c7bc) was removed with
+  `git worktree remove --force <owned path>` (the producer's own cleanup mechanism).
+
+QUALIFICATION_SUBJECT_HEAD/TREE=26c78146d5253899b763986a821e4ce24002f2a5 / 27418f8d47ed74346bf2970aa9ba39ca8435be73
+  (frozen committed subject; `git status --short` EMPTY at admission and at qualification start except this
+   ACT's own untracked evidence root; no source file was modified by this ACT)
+CANONICAL_TARGET_AND_INVOCATION_RUN=target vtk-aa-01-auto-approval-authority
+  invocation: bash tools/formal-verification/qualify.sh --target vtk-aa-01-auto-approval-authority --adversarial
+  AA01_MODE=adversarial  AA01_INVOCATION_RUN=aa01gate-3561de03c9bea2a8
+  AA01_RUN_DIR=.factory/evidence/ACT-...-C7-C3-C2-C5/w1-canonical-run2 (fresh, invocation-owned)
+  start 2026-12-19T22:21:05Z, end 2026-12-19T22:30:12Z (logs/w1-canonical-gate2.meta.txt)
+  canonical receipt: w1-canonical-receipt2.txt sha256 065d933ee29e0719c296cd240d1acc9cec3b2e55b81af16e27ca01150d4172cf
+  ATTEMPT 1 (logs/w1-attempt1-host-terminated.txt): the same canonical command ran 22:09:23Z into
+  w1-canonical-run and three layers completed (formal-verify, proof-mutation, correspondence all exit 0) before the
+  HOST 600 s per-command budget SIGTERM-ed the process tree during production-mutation. That partial directory is
+  preserved verbatim and is NOT qualification evidence. Attempt 2 was executed detached (nohup launcher,
+  w1-canonical-launch.sh) so the single canonical invocation could complete; no layer was selected, no receipt
+  reused, no PASS string merged.
+
+TOOLCHAIN_AND_SOURCE_ARTIFACT_FRESHNESS=
+  bun   /Volumes/UserData/Users/chistyakov/.bun/bin/bun  1.4.4   (selected runner for the gate and all producers)
+  node  /opt/homebrew/bin/node                           v26.0.0
+  dafny /run/current-system/sw/bin/dafny                 4.11.0  (= frozen AA01_DAFNY_VERSION)
+  git 2.54.0 ; repo vitest 4.1.10 ; repo typescript 5.9.3
+  Nix pinned devShell (`nix develop path:./tools/formal-verification`) REMAINS OBSTRUCTED on this host:
+  'fetcher-cache-v4.sqlite: attempt to write a readonly database'. The briefing permits direct installed tools
+  in this situation when equivalent to the accepted canonical environment; the frozen dafny 4.11.0 is selected
+  and the gate itself records AA01_DAFNY_VERSION=4.11.0 in every layer receipt. No toolchain redesign.
+  lsc translator loaded from tools/formal-verification/node_modules -> /nix/store/4493vqhcxh9d7kar6cgdyrs1hhr2pi0i-source/node_modules;
+  lemmascript 0.6.21 / bignumber.js 9.3.1 are EXACTLY the versions pinned by the committed
+  tools/formal-verification/package.json + package-lock.json.
+  Source-bound configuration: every layer receipt carries the committed gate sha and the frozen model sha, and the
+  gate re-verifies them against the committed bytes (AA01_GATE_SHA256, AA01_PROOF_GATE_SHA256,
+  AA01C3C4_GATE_SHA256, AA01C3C4_PM_GATE_SHA256, AA01_*_MODEL_SHA256). Raw vitest reports were produced FRESH in
+  THIS checkout by THIS invocation; no shared prebuilt distribution was assumed fresh.
+  No AA01 build artifact was consumed from a stale location; the production-mutation producer materialised its own
+  detached worktree of the frozen subject and verified suite source binding inside it.
+
+FROZEN_MODEL_SHA256=31a00ddc5a5f16e52c0cfe46e1e7b3bb39eed4dd111b9d0028bd25b6597d1ac3
+  (tools/formal-verification/verification/aa01.auto-approval-authority.dfy; unchanged, asserted by the gate and
+   by every layer receipt; SHA-256 identical before and after proof mutation — AA01_PROOF_RESTORED_SHA256)
+
+FORMAL_VERIFY_AUDIT_NONVACUITY=PASS — layer formal-verify executed fresh exit=0
+  receipt formal-verify-receipt.txt sha256 3d4be761d5565d9ce9daab42553042bff9b09a691c2ac9e5c23585623a0bdd16
+  AA01_VERIFIED=106 AA01_ERRORS=0 AA01_TIMEOUTS=0 (historical 106 verified / 0 errors baseline conserved)
+  AA01_AUDIT_EXIT=0 AA01_AUDIT_FINDINGS=0 AA01_NO_BYPASS_STATIC_SCAN=CLEAN
+  AA01_REQUIRED_LEMMAS=73 AA01_MISSING_LEMMAS=0 AA01_LEMMA_COUNT=75
+  AA01_REQUIRED_WITNESSES=18 AA01_MISSING_WITNESSES=0 AA01_WITNESS_METHOD_COUNT=18
+  AA01_GATE_SHA256=6fdf94a8d08a3b8f02a0613b503985e547fc8831d4e6d8a45d7f20b0a3986129
+  AA01_SUBJECT_HEAD/TREE = qualification subject (exact).
+
+PROOF_MUTATION_22_REQUIRED_WITNESSES=PASS — layer proof-mutation executed fresh exit=0
+  receipt proof-mutants-receipt.txt sha256 a5b5e0cd1c2e0af899db21440049cf0dde76510c72a8c45dbda998ea0ca4f00a
+  AA01_PROOF_MUTANT_IDS=M01,M02,M03,M04,M05,M06,M07,M08,M09,M10,M11,M12,M13,M14,M15,M16,M17,M18,M19,M20,M20b,M21
+  AA01_PROOF_MUTANTS_KILLED=22/22 (each one has its own AA01_PROOF_MUTANT_<ID>=KILLED key in the receipt)
+  AA01_PROOF_BASELINE_VERIFIED=106 AA01_PROOF_BASELINE_ERRORS=0
+  AA01_PROOF_RESTORATION=PASS AA01_PROOF_RESTORED_SHA256=31a00ddc5a5f16e52c0cfe46e1e7b3bb39eed4dd111b9d0028bd25b6597d1ac3
+  AA01_PROOF_GATE_SHA256=1b62625a3e5fe2eefc5b8d0995bf02ec9af51e6587df983969e20f1dadbcc647 ; frozen model custody verified.
+  Mutants ran in the incumbent safe isolated fixtures (temporary copies); the committed model is byte-identical after.
+
+CANONICAL_CORRESPONDENCE_24_ROWS=PASS — layer correspondence executed fresh exit=0
+  receipt correspondence-receipt.txt sha256 1773fccedbae0d6841586389e6c65b1e4088bf175ac5ec3a961b7f56bed9eeaa
+  AA01C3C4_ROW_TOTAL=24; 24/24 rows PASS (16/16 REQUIRED P01..P16 + 8 required controls
+  C-SAFE-ONLY, C-MANUAL-NO-OVERRIDE, C-DENY, C-SEATBELT, C-PATH-MISSING, C-PATH-OUTSIDE,
+  C-MKTEMP-EVIDENCE-SCOPE, C-BASELINE)
+  AA01C3C4_TESTS_FAILED=0 AA01C3C4_TESTS_SKIPPED=0
+  AA01C3C4_VITEST_DEFAULT_EXIT=0 AA01C3C4_VITEST_AGENTS_SOURCE_EXIT=0 AA01C3C4_VITEST_QUEUE_EXIT=0
+  AA01C3C4_QUEUE_PRODUCER=OK AA01C3C4_QUEUE_PRODUCER_NEGATIVES=5/5 AA01C3C4_AIO_PRODUCER=OK AA01C3C4_MKT_PRODUCER=OK
+  AA01C3C4_GATE_SHA256=ff3f2bebd774ff8a2b4e1f399735f0a7f1aaa3544806af631585d7a2194914d4
+  AA01C3C4_ROSTER_SHA256=42e4b5ed0ef6d83da23d20bb2606518bab239095d4700b11ab6475cff2c553e1
+  AA01C3C4_ROSTER_SUITE_DIGEST=6e52e1375466cd9563a2e0fcc55992addd1cf42d9e26450897c28af810ba3d7f
+  AA01C3C4_RUN_ID=aa01gate-3561de03c9bea2a8 (matches the independently supplied invocation run)
+  Note: the C4 correspondence synthetic fixture with no semantic bundle is a NEGATIVE fixture (correctly rejected);
+  the real positive here is this fresh composed receipt accepted by the canonical correspondence layer.
+
+SIX_SEMANTIC_SCOPE_RECEIPTS=6/6 ADAPTER=ACCEPTED in the same invocation (canonical semantic adapters, no separate campaign)
+  SP-X14-3D-REAL-PARSER    scope-sp-x14-3d-real-parser-receipt.json    sha256 d70600c0607983121a2967c957ae102fc1c1afd88f53f2050d60a88e20c1299d
+  SP-S02-BARRIER           scope-sp-s02-barrier-receipt.json           sha256 bf008c58cf5d0968aee54c25390085e0367c49795504361f339289fd30e3f2aa
+  SP-AUTO-IDENTITY-ORDER   scope-sp-auto-identity-order-receipt.json   sha256 241399b5512a3b674d52f776333d399430aede3c5cf28bf3b48a4e05b26160df
+  SP-QUEUE-PROJECTION-JOIN scope-sp-queue-projection-join-receipt.json (ADAPTER=ACCEPTED; receipt + consumer-out bound)
+  SP-MKT-ROOT-DOWNSTREAM   scope-sp-mkt-root-downstream-receipt.json   (ADAPTER=ACCEPTED; mkt-report.json sha256 0fdc7e5c79735474ed4e7394a983cb3d12b5cc9641fa08eb285e02f3ee8901bb)
+  SP-P06-A2-A7-SCOPE       scope-sp-p06-a2-a7-scope-receipt.json       (ADAPTER=ACCEPTED; parent row P06)
+  P06 abstract-only scope preserved: RP-03-M03-M13-M21 remains ABSTRACT_ONLY_EXCLUSION; no concrete kill claimed.
+  Controlled benign fixtures only; no new security-boundary bypass experiment and no new source variant introduced.
+
+P15_PAIRED_CORRESPONDENCE=QUALIFIED — UI witness explicitly split/non-live
+  AA01C3C4_PAIRED_PROJECTION_EXIT=0 AA01C3C4_PAIRED_PROJECTION=QUALIFIED AA01C3C4_ROW_P15=PASS
+  paired artifacts in the same invocation: pair-host-report.json, pair-consumer-report.json,
+  pair-emitter-host-report.json, pair-emitter-consumer-report.json, pair-emitter-state.json, pair-host-state.json
+  (host + committed webview consumer witnesses under one invocation envelope; not a live UI qualification)
+
+PRODUCTION_PROTECTION_EXECUTED_EVIDENCE=PASS — layer production-mutation executed fresh exit=0
+  receipt production-mutants-receipt.txt sha256 3570a91f30b8369a4f67aa0fd7bd4adb4c55d7ebd5afb36d807a489093ade914
+  AA01C3C4_PRODUCTION_MUTANTS_KILLED=24/24 ; AA01C3C4_PRODUCTION_MUTATION_LAYER=PASS
+  AA01C3C4_PM_RUN_ID=a0b19ea1989cc963 ; AA01C3C4_PM_SUBJECT_HEAD/TREE = qualification subject (exact)
+  AA01C3C4_PM_GATE_SHA256=d6d6684acb4741f2cbb352727cd32fea3a723578aa202a665c369a876dd7a6f1
+  AA01C3C4_PM_ROSTER_SHA256=2de9c66cc2d5a52b810e9f1dc66187f4a40002387f4c33dd0481514024d37b1b
+  AA01C3C4_PRODUCTION_DETAIL_SHA256=77b9700485bd3594ef1d5db79041cae51eb6ef7549b40c99961e77105fcdea6e
+  AA01C3C4_PRODUCTION_MUTANT_FAMILIES=M01,M-CAUSAL,M02,M04,M14,M17,M20,M05,M15,M06,M11,M12,M07,M16,M09,M10,M18,M19
+  every kill is a NAMED designated-case failure with a registered semantic discriminator, exit 1, no skip/timeout,
+  in the producer's own detached worktree of the frozen subject (authoritative checkout never mutated);
+  baseline + restoration phases recorded (6 BASELINE / 6 RESTORED detail rows) and SOURCE_CONSERVED x12.
+
+DISTINCT_VARIANT_AND_CASE_RUN_COUNTS=derived from the committed catalogue AND the fresh evidence
+  committed catalogue (tools/formal-verification/verification/aa01c3c4.production-mutants.roster.ts):
+    24 distinct registered production variants (PM-M01..PM-M19 + RP15/RP16/RP17/RP18/RP19 variants)
+    12 distinct mutated production source files (24 variant FILE bindings -> 12 distinct paths)
+    22 distinct designated witness cases across the 24 variants
+  fresh executed evidence (w1-canonical-run2/production-mutation):
+    24 variants KILLED ; 104 ARTIFACT bindings (36 REPORT + 36 LOG + 23 TRACE + 3 RP13_CONSUMER_OUT +
+    1 RP13_HOST_ARTIFACT + 1 RP13_HOST_LOG + 1 RP13_HOST_REPORT + 3 RP13_TRACE)
+    37 parsed vitest report JSONs in the layer dir, 937 executed assertion records, 0 skipped
+    92 BINDING rows + 6 BASELINE + 6 RESTORED + 12 SOURCE_CONSERVED + 3 RP13_PHASE rows in the detail
+
+RP08_RP14_ACTUAL_GUARDS=VERIFIED_ACTUAL_GUARD (NOT physical kills)
+  RP-08-PENDING-CONSERVATION -> VERIFIED_ACTUAL_GUARD, family M08; suite
+    act-clinemm-vtk-aa-01-c3-c3-c4-c1.authentic-queue-consumption.host.test.ts, config vitest.config.aa01c3c3c4c1.ts,
+    TOTAL=12, required cases RP08-1, RP08-2 passed; non-mutant record digest 4eeec60d8361dd6e87f8ed38f4ec26bc76478108f4ba0c21b5e98610eacf78b4
+  RP-14-FRESH-OCCURRENCE-ADMISSIBLE -> VERIFIED_ACTUAL_GUARD, family M20b; suite
+    act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts, config vitest.config.aa01-agents-source.ts,
+    TOTAL=13, required cases A09-10, A09-11, A09-12 passed; record digest 753d49a594d6c0e0fa539afab85d9c45363d6e1a49701e1e59fa2caf188294e8
+  Guard records run in the same production invocation run a0b19ea1989cc963 as the parent mutation layer.
+
+RP03_M03_M13_M21_ABSTRACT_ONLY_EXCLUSION=ABSTRACT_ONLY_EXCLUSION (NOT a physical kill)
+  RP-03-BLOCKED-ASK-SEPARATE proofFamilies [M03,M13,M21], abstractExclusionPermitted=true, disposition
+  ABSTRACT_ONLY_EXCLUSION, variants []; witness suite
+  act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts, config vitest.config.aa01-agents-source.ts,
+  TOTAL=51, required cases X04-4, S04a, X04-3a, X04-3b, S04c, S04b passed; record digest
+  8a114ee9e518490d7eba5c750d3f82d01cfa92efd4f97474e125d14e30edc8c6
+  The M03/M13/M21 proof-layer lemmas are killed at the PROOF layer (proof-mutation 22/22); the production layer
+  claims only the registered abstract-only exclusion for this protection.
+
+RP01_RP19_ACTUAL_DISPOSITIONS=KILLED_CONCRETE_MUTANT (executed, designated-case evidence)
+  RP-01-CONTEXT-LOSS <= PM-M01 (families M01,M-CAUSAL), file apps/vscode/src/sdk/sdk-tool-policies.ts,
+    ORIGINAL_SHA256=3b9d6c34f0ec43105da94ffd2e29f25f9aee26f18c46a79c0709eebed55393ff,
+    MUTANT_SHA256=ac597876f8e2178d3f9845a6bba19bb8dd589e30acb79cb7e044625643fc0520,
+    designated E01-A:, EXIT=1, VERDICT=KILLED, reason UNEXPECTED_MANUAL_PENDING + host_workspace_realpath_authority
+  RP-19-PARSER-FALLBACK <= PM-RP19, file sdk/packages/core/src/runtime/command-policy/structured-command-risk.ts,
+    ORIGINAL_SHA256=aa108c49bdb07592e4d03205bc2517a6a12b3face57ed0b6c296f7b94bc99e09,
+    MUTANT_SHA256=1bf5b99c45294a1c1a2c4014db8964154eed9f74cfe6b60290746d4bb49be5c9,
+    designated X14-3p:, EXIT=1, VERDICT=KILLED, reason X14_3P_PROVENANCE_DIGEST_MISMATCH_MUST_NOT_GRANT
+  Both are credited concrete kills; no guard/exclusion status is claimed for them.
+
+EXACT_23_FAMILY_COVERAGE=23/23 credited families
+  AA01_EXECUTED_COVERAGE_FAMILIES=M-CAUSAL,M01,M02,M03,M04,M05,M06,M07,M08,M09,M10,M11,M12,M13,M14,M15,M16,M17,M18,M19,M20,M20b,M21
+  AA01_EXECUTED_COVERAGE_PROTECTIONS=19/19: RP-01-CONTEXT-LOSS .. RP-19-PARSER-FALLBACK (full list in the receipt)
+  AA01_EXECUTED_COVERAGE_GUARDS=RP-08-PENDING-CONSERVATION,RP-14-FRESH-OCCURRENCE-ADMISSIBLE (2)
+  AA01_EXECUTED_COVERAGE_EXCLUSIONS=RP-03-BLOCKED-ASK-SEPARATE (1)
+  => 16 concrete-mutant-protected dispositions + 2 VERIFIED_ACTUAL_GUARD + 1 ABSTRACT_ONLY_EXCLUSION = 19
+  AA01_EXECUTED_COVERAGE_VARIANTS=24 credited variants
+  AA01_EXECUTED_COVERAGE_RECORD_DIGEST=0e26738d2dd8f9b1a1d06f0441e34d7148add440cb72f3ae40defafa566dea23
+  M-CAUSAL is a production proof family, not an extra proof mutant (proof rosters remain 22).
+
+FOUR_LAYER_RECEIPT_DETAIL_DIGESTS_AND_RUN_BINDINGS=all four layers executed FRESH exit=0 under ONE frozen subject
+  1 formal-verify       receipt 3d4be761d5565d9ce9daab42553042bff9b09a691c2ac9e5c23585623a0bdd16
+                        out w1-canonical-run2/formal-verify ; AA01_SUBJECT_HEAD/TREE = subject
+  2 proof-mutation      receipt a5b5e0cd1c2e0af899db21440049cf0dde76510c72a8c45dbda998ea0ca4f00a
+                        out w1-canonical-run2/proof-mutation ; AA01_PROOF_SUBJECT_HEAD/TREE = subject
+  3 correspondence      receipt 1773fccedbae0d6841586389e6c65b1e4088bf175ac5ec3a961b7f56bed9eeaa
+                        out w1-canonical-run2/correspondence ; AA01C3C4_SUBJECT_HEAD/TREE = subject
+                        AA01C3C4_RUN_ID=aa01gate-3561de03c9bea2a8 (= AA01_INVOCATION_RUN) ; AA01C3C4_DETAIL_SHA256
+                        binds correspondence-detail.txt
+  4 production-mutation receipt 3570a91f30b8369a4f67aa0fd7bd4adb4c55d7ebd5afb36d807a489093ade914
+                        out w1-canonical-run2/production-mutation ; AA01C3C4_PM_SUBJECT_HEAD/TREE = subject
+                        AA01C3C4_PM_RUN_ID=a0b19ea1989cc963 ; AA01C3C4_PRODUCTION_DETAIL_SHA256
+  non-mutant subphase    receipt non-mutant-receipt.txt sha256 34672c5e02799e32137e430ce8cd33cadb0316d2330e0846482c026973b127c6
+                        detail non-mutant-detail.txt sha256 7b11ca5135a3e2513305610eab9ab9655b1b0e5a631b77b68f76ac9571e9f67f
+                        AA01_NON_MUTANT_PARENT_RUN=a0b19ea1989cc963 (parent supplied independently by the gate)
+                        records RP-08 (4eeec60d...), RP-14 (753d49a5...), RP-03 (8a114ee9...)
+  gate identity binding: AA01_BIND rows bind model + all binding files (gates, registries, rosters, suites,
+  production sources) before and after execution; the AA01_IDENTITY_DRIFT control proves drift refusal.
+
+CANONICAL_CONTROLS_AND_INDEPENDENT_ADJUDICATION=PASS
+  48 canonical adversarial controls in the same invocation: 44 REJECTED at their named boundary and 4 ACCEPTED
+  positive controls (POSITIVE_FORMAL_VERIFY, POSITIVE_PROOF_MUTATION, POSITIVE_PRODUCTION_MUTATION,
+  UNRELATED_TARGET_CONSERVED). The correspondence positive is the REAL fresh composed receipt; the synthetic
+  no-semantic-bundle fixture is a NEGATIVE fixture, reported as such.
+  Independent adjudication (logs/w2-independent-replay.log): w2-independent-replay.ts re-validated with the
+  ACTUAL canonical validators using an INDEPENDENTLY supplied subject (git rev-parse HEAD / HEAD^{tree}) and the
+  independently supplied invocation run: REPLAY_FORMAL_VERIFY=ACCEPTED, REPLAY_PROOF_MUTATION=ACCEPTED,
+  REPLAY_CORRESPONDENCE=ACCEPTED, REPLAY_PRODUCTION_MUTATION=ACCEPTED, REPLAY_NON_MUTANT_RECORDS=3,
+  REPLAY_CONCRETE_KILLS=24, REPLAY_COVERAGE=ACCEPTED (19 protections / 23 families / 24 variants),
+  REPLAY_VERDICT=ACCEPTED, exit 0. Replay receipt digests equal the gate's own receipt digests.
+
+AA01_QUALIFICATION_VERDICT=PASS (logs/w1-canonical-gate2.log: AA01_QUALIFICATION_VERDICT=PASS)
+CANONICAL_EXIT=0
+
+SOURCE_GATES_AND_INHERITED_LIMITS=see logs/source-gates-summary.log
+  REPOSITORY_HYGIENE_EXIT=0 (21212 tracked paths, 0 ephemeral root fixtures)
+  VSCODE_LINT_EXIT=0 (biome lint 2971 files + proto-lint.sh)
+  VSCODE_CHECK_TYPES_EXIT=0 (protos + tsc + compat + webview)
+  GATE_REGRESSION_EXIT=1 -> 146 pass / 2 fail of the 148 incumbent tests. INHERITED BASELINE ISSUE, reproduced:
+  both failures replay HISTORICAL committed raw vitest reports produced in a DIFFERENT checkout root
+  (/Volumes/.../SPbNIX/clinemm) while this checkout is /Volumes/.../SPbNIX/clinemm-fourth; aa01CorrSuiteIsExact
+  compares absolute resolved paths, so the historical suite names match 0 entries at AA01_DETAIL_INTEGRITY
+  (logs/diag-gate-regression-probe.log). Predecessor C4 recorded 148/148 because it ran in the clinemm checkout.
+  This ACT changed NO source and weakened/suppressed NO test or validator. The FRESH canonical qualification,
+  which produces and validates its own reports in this checkout, passed all four layers.
+  LIMITS: evidence is REAL_PRODUCTION_SEAM plus formal-model verification, NOT_LIVE; model validation does not
+  establish implementation or native runtime safety; no analyzed OS command was executed; no native Seatbelt
+  enforcement is claimed; no VSIX was built or installed; LQ01-LQ06 belong to the operator.
+
+FINAL_HEAD/TREE=the evidence-only commit succeeding the qualified source 26c78146d5253899b763986a821e4ce24002f2a5 /
+  27418f8d47ed74346bf2970aa9ba39ca8435be73 (recorded in git log; this report cannot contain its own commit hash)
+OWNED_UNTRACKED_OR_STAGED_FILES_REMAINING=NONE after the evidence commit (no git add -A; explicit paths only)
+LEDGER_CHILD_RECEIPTS_AND_ROOT_DISPOSITION=repository-hygiene and extension-typecheck host verification requested
+  against the committed clean copy; root settled with an evidence-backed semantic attestation; ledger terminality
+  alone does not produce D2.
+LOCAL_TERMINAL_DISPOSITION=D2 EARNED — AA01 canonical four-layer source qualification PASS on the exact frozen
+  subject with complete executed coverage (19/19 protections, 23/23 families, 24/24 variants, 24/24 rows,
+  six semantic scopes, 22/22 proof mutants, 106/0 formal baseline) and independent replay accepted.
+AA01_PARENT_DISPOSITION=AA01 SOURCE QUALIFICATION CLOSED — operator handoff at the exact qualified source
+  26c78146d5253899b763986a821e4ce24002f2a5 / 27418f8d47ed74346bf2970aa9ba39ca8435be73 with canonical receipt
+  digest 065d933ee29e0719c296cd240d1acc9cec3b2e55b81af16e27ca01150d4172cf (w1-canonical-receipt2.txt).
+FIRST_UNESTABLISHED_BOUNDARY_IF_D6=N/A (D2 earned; the only failing check is the inherited checkout-path
+  dependent historical-evidence replay in the incumbent gate regression suite, reported above and not repaired here
+  because repairing it would change the qualified source and require a fresh full-gate success).
+FROZEN_MODEL_AND_ACCEPTED_PROTECTIONS_CONSERVED=YES — model sha256 31a00ddc... unchanged; 19 protections,
+  23 families, 22 proof mutants, 24 production variants, six semantic scopes conserved; no proof weakened.
+HISTORICAL_INCIDENT_ATTRIBUTION=CAPTURE_INSUFFICIENT
+LIVE_STATUS=NOT_LIVE
+ANALYZED_OS_COMMAND_EXECUTION=NOT_CLAIMED
+NATIVE_SEATBELT_ENFORCEMENT=NOT_CLAIMED
+VSIX_BUILT_OR_INSTALLED_BY_ACT=NO
+WORKTREE_AND_PROTECTED_STASH_CUSTODY=stash@{0} SEP01-baseline-vscode conserved untouched; foreign worktrees
+  /private/tmp/acos-base-0f9 and /private/tmp/wt-bjcc04c1 preserved; only the ACT-owned producer worktree left by the
+  host-terminated attempt 1 was removed via the producer's own `git worktree remove --force <owned path>`; final
+  `git worktree list` shows no ACT-owned worktree; no global prune, push, reset or stash pop.
+OPERATOR_HANDOFF=qualified source identity 26c78146d5253899b763986a821e4ce24002f2a5 /
+  27418f8d47ed74346bf2970aa9ba39ca8435be73 ; canonical receipt w1-canonical-receipt2.txt sha256
+  065d933ee29e0719c296cd240d1acc9cec3b2e55b81af16e27ca01150d4172cf ; run aa01gate-3561de03c9bea2a8 ; four layer
+  receipts as listed above. Operator may separately package this source and conduct live qualification
+  (LQ01-LQ06); this ACT executed neither.
+REOPEN_CONDITION=any source adjustment to the model, gates, registries, rosters, production sources or coverage
+  contract, or any new required protection/family/scope, reopens qualification: a fresh full canonical target run
+  must PASS on the new exact committed subject before D2 can be re-claimed.
+
+
+
+

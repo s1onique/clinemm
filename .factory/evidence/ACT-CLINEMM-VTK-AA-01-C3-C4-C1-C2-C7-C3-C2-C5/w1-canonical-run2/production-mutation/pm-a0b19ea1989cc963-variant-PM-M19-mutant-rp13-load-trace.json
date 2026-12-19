@@ -1,0 +1,52 @@
+{
+	"webviewRoot": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-a0b19ea1989cc963/apps/vscode/webview-ui",
+	"reducerRel": "src/components/chat/chat-view/messageReducer.ts",
+	"consumerDir": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-a0b19ea1989cc963/apps/vscode/webview-ui/src/components/chat/chat-view",
+	"records": [
+		{
+			"role": "source",
+			"path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-a0b19ea1989cc963/apps/vscode/webview-ui/src/setupTests.ts",
+			"sha256": "93ec26edf5748b2797ac23cd99cec3dcd70028051cdd318e2f53e3c107a18e91"
+		},
+		{
+			"role": "suite",
+			"path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-a0b19ea1989cc963/apps/vscode/webview-ui/src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4-c1-c2-c3-c3-c1.rp13-publication.consumer.test.tsx",
+			"sha256": "295d0ee9006a6bf9954814289243160fb87e063e1c1bc66897dc59b9f2710474"
+		},
+		{
+			"role": "source",
+			"path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-a0b19ea1989cc963/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx",
+			"sha256": "d2fa75e61ed3b4a87e82a425c83ccda0ed8036698b47794ba96fd26d46c7fcd8"
+		},
+		{
+			"role": "reducer",
+			"path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-a0b19ea1989cc963/apps/vscode/webview-ui/src/components/chat/chat-view/messageReducer.ts",
+			"sha256": "dc08baa8334255c7f69071024115a51a24ae2a38a657f425b68ea740e7271fff"
+		},
+		{
+			"role": "source",
+			"path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-a0b19ea1989cc963/apps/vscode/webview-ui/src/components/settings/settingsTargets.ts",
+			"sha256": "0cbf1b196ed5bcb0b4f6ae2429c34a52420c2eadb5346a491d501cb97ede9607"
+		},
+		{
+			"role": "source",
+			"path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-a0b19ea1989cc963/apps/vscode/webview-ui/src/components/chat/chat-view/hooks/useChatState.ts",
+			"sha256": "1d1576265f2476e2f87343a64f36781ba254ace83e12c05da6b8c9be4e0f444b"
+		},
+		{
+			"role": "source",
+			"path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-a0b19ea1989cc963/apps/vscode/webview-ui/src/components/chat/chat-view/hooks/useMessageHandlers.ts",
+			"sha256": "733d654301138328b9c7690c0df90bece3328accee5153025bb83223fd9e7e3a"
+		},
+		{
+			"role": "source",
+			"path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-a0b19ea1989cc963/apps/vscode/webview-ui/src/components/chat/chat-view/shared/buttonConfig.ts",
+			"sha256": "e1c8edd991b5ef690e42485afe651956c37f4efe51d3a625fd3b2c5b852d8d67"
+		},
+		{
+			"role": "source",
+			"path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-a0b19ea1989cc963/apps/vscode/webview-ui/src/components/chat/chat-view/shared/turnStateSelectors.ts",
+			"sha256": "00a418163ab3330ce5532c238414bd39beba5f3d773d768ff5084c47f32d11a3"
+		}
+	]
+}

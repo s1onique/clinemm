@@ -1,0 +1,88 @@
+{
+	"scope_id": "SP-MKT-ROOT-DOWNSTREAM",
+	"parent_row": "C-MKTEMP-EVIDENCE-SCOPE",
+	"subject": {
+		"head": "26c78146d5253899b763986a821e4ce24002f2a5",
+		"tree": "27418f8d47ed74346bf2970aa9ba39ca8435be73"
+	},
+	"run_id": "aa01gate-3561de03c9bea2a8",
+	"artifacts": [
+		{
+			"role": "raw-report",
+			"file": "mkt-report.json",
+			"sha256": "0fdc7e5c79735474ed4e7394a983cb3d12b5cc9641fa08eb285e02f3ee8901bb"
+		},
+		{
+			"role": "d1-evidence",
+			"file": "D1-canonical-positive.evidence.json",
+			"sha256": "9045e1c1209ee6e1157b7f2ac7bc2eb6b9ac204cfc63e1ff393f727f516f035e"
+		},
+		{
+			"role": "d1-profile",
+			"file": "D1-canonical-positive.profile.txt",
+			"sha256": "f2294cb296d18d40b4c8c6bf129ee4f90677143a21e47e3940bd99c17f9d65b4"
+		},
+		{
+			"role": "d2-evidence",
+			"file": "D2-raw-fallback-alias.evidence.json",
+			"sha256": "deef6c56cadfc676989d78e352fc90db17548c1412934245efef2f4f215889b5"
+		},
+		{
+			"role": "d2-profile",
+			"file": "D2-raw-fallback-alias.profile.txt",
+			"sha256": "769120ac7abc5d3eda47c8e7b5433503d38819f503a249aa0cea73bbfe5a6f2f"
+		},
+		{
+			"role": "d3-evidence",
+			"file": "D3-unresolvable-raw-root.evidence.json",
+			"sha256": "e7d469dc9c1afd334f6a64c4d0182979bf31603a340c83974e591b9fd603ccca"
+		},
+		{
+			"role": "d4-evidence",
+			"file": "D4-isolation.evidence.json",
+			"sha256": "9364f3dedea2b35d38decd754e46394eb1f462e9720c38a0641545ed7c8191da"
+		}
+	],
+	"sources": [
+		{
+			"path": "apps/vscode/vitest.config.ts",
+			"sha256": "0a8c9382b655fc0490058ba36f1f26a967d9718eab83b3b836df8ba4f620ebe3"
+		},
+		{
+			"path": "apps/vscode/src/sdk/SdkController.ts",
+			"sha256": "802d859517f481cdabb58f68dda3d5d35d370fae206d255bb9b23d2665c4acae"
+		},
+		{
+			"path": "apps/vscode/src/sdk/command-job-manager.ts",
+			"sha256": "9c1efc1287302cece91c4c7621da0be56067091907c49b47c15ffd33cced0171"
+		},
+		{
+			"path": "apps/vscode/src/sdk/sandbox-policy.ts",
+			"sha256": "73447b6cfd81fe7dbb713d34adab20f2f8debf9402bdf4ab37ba19d2abe109f0"
+		},
+		{
+			"path": "apps/vscode/src/sdk/vscode-run-commands-tool.ts",
+			"sha256": "16077f86a364615a0a3a3f0871c60b124fe4d1cd41875ec078692eb212d513b1"
+		},
+		{
+			"path": "apps/vscode/src/sdk/sdk-interaction-coordinator.ts",
+			"sha256": "40c2170714a8f22a62cac191f46c1699a4daf8edf5971f7f6b233fc8fffca845"
+		},
+		{
+			"path": "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c4-c1-c2-c6.sp-mkt-root-downstream.host.test.ts",
+			"sha256": "602322222eb4479ea9527fdbf1afd0d32649a5af1998613b605d4c7f14f2df9d"
+		},
+		{
+			"path": "sdk/packages/core/src/runtime/sandbox/canonical-paths.ts",
+			"sha256": "a543424d9256735059a269951c75a2e4d716799c5eae2678d0b99a02f2ec32e8"
+		},
+		{
+			"path": "sdk/packages/core/src/runtime/sandbox/macos/seatbelt-backend.ts",
+			"sha256": "d68f2d4c09a23a3cd7d641f21d2fcb000c6786cb508e27c5efa34e52977e7c21"
+		},
+		{
+			"path": "sdk/packages/core/src/runtime/sandbox/macos/seatbelt-profile.ts",
+			"sha256": "56e6f739c2281de001945d7fb1af302bc54ed06d643655d22f78a967688074d3"
+		}
+	]
+}

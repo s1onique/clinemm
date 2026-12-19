@@ -1,0 +1,22 @@
+W1 CANONICAL ATTEMPT 1 — PARTIAL / HOST-CONTAINMENT-TERMINATED (PRESERVED)
+=========================================================================
+COMMAND   bash tools/formal-verification/qualify.sh --target vtk-aa-01-auto-approval-authority --adversarial
+SUBJECT   26c78146d5253899b763986a821e4ce24002f2a5 / 27418f8d47ed74346bf2970aa9ba39ca8435be73
+RUN DIR   w1-canonical-run (owned, fresh at launch)
+RECEIPT   w1-canonical-receipt.txt (written only at terminal verdict; attempt 1 never reached it)
+START     2026-12-19T22:09:23Z (see w1-canonical-gate.meta.txt)
+TERMINATION  the host tool call reached its 600 s per-command budget and SIGTERM-ed the
+             owned process tree (command_status: state=containment_failed, signal=SIGTERM,
+             elapsedMs=600086). This is NOT a gate failure and NOT a qualification verdict.
+LAYERS COMPLETED BEFORE TERMINATION (all fresh, exit 0, receipt digests from the gate log):
+  formal-verify        EXECUTED fresh exit=0 receipt=3d4be761d5565d9c...
+  proof-mutation       EXECUTED fresh exit=0 receipt=a5b5e0cd1c2e0af8...
+  correspondence       EXECUTED fresh exit=0 receipt=4cec376a19a7d6a5...
+  production-mutation  was IN FLIGHT at termination (partial owned artifacts in
+                       w1-canonical-run/production-mutation/, no receipt written)
+NO VERDICT IS CLAIMED FROM ATTEMPT 1. The partial directory is preserved verbatim and is
+NEVER used as qualification evidence. Qualified evidence comes only from the fresh
+re-execution of the same canonical entry point (attempt 2, see w1-canonical-gate.meta.txt).
+OWNED CUSTODY REPAIR: the termination left the producer-owned detached worktree
+  .worktrees/aa01c3c4-pm-56edb282a435c7bc (the producer removes exactly this owned path in its
+  own finally block: `git worktree remove --force <owned path>`; no global prune).
