@@ -43,6 +43,7 @@ import { existsSync, mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import type { AgentRuntime } from "@cline/agents"
+import type { CoreSessionEvent } from "@cline/core"
 import type { AgentModelEvent, BasicLogger } from "@cline/shared"
 import { setClineDir, setHomeDir } from "@cline/shared/storage"
 import { LocalRuntimeHost } from "@cline-internal/core/runtime/host/local-runtime-host"
@@ -982,6 +983,264 @@ describe("C3-C3-C4-C1 W2 — F02 identity and scope of a pending M", () => {
 			)
 			expect(seam.pendingApprovalOwner(), "no phantom pending after settlement").toBeUndefined()
 			expect(admissionsFor(seam, "tc_q13_3_m"), "no duplicate M admission").toBe(1)
+		} finally {
+			await authentic.host.dispose()
+			await bg.dispose()
+			seam.cleanup()
+		}
+	}, 60_000)
+})
+
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C1 (W1/W2) — REAL completion-barrier /
+ * continuation DECISION witness.
+ *
+ * The C4-C1 witnesses (Q12-4) observed only that the production re-evaluation
+ * TRIGGER reached an observer-only seam; the real decision was never executed.
+ * These cases attach an ACTUAL `SdkSessionEventCoordinator` behind the same
+ * seam (`seam.enableRealSessionEvents`) so the production terminal ingress
+ * executes the production-selected decision against REAL state (live session
+ * identity, real minter/translator/tracker, the real `CommandJobManager`, the
+ * production-selected `BackgroundNotifyCoordinator`, the real local host queue
+ * count and the production-selected compiled-Elm completion authority).
+ *
+ * Declared substitutions stay the same as the incumbent Q12 cases: controlled
+ * supervisor, scripted provider, counted executor, test transport/host fixture.
+ */
+describe("C3-C4-C1-C2-C3-01 W1 — CB-1 held: REAL coordinator decision while manual M is pending", () => {
+	const agentEvent = (sessionId: string, event: Record<string, unknown>): CoreSessionEvent =>
+		({ type: "agent_event", payload: { sessionId, event } }) as unknown as CoreSessionEvent
+
+	it("CB-1 held: J's clean terminal ingress executes the production-selected decision on the ACTUAL coordinator while manual M is pending — the executed branch is the applicability guard (no deferred marker), M/J/queue identities conserved, zero M admission, no premature completion", async () => {
+		const sessionId = "task-c3c4c1c2c3c1-cb-1"
+		const { seam, bg } = await makeSeam(sessionId, { backgroundJoinMode: "yield" })
+		const authentic = await makeAuthenticHost(seam, sessionId)
+		try {
+			// Attach the ACTUAL coordinator. The pending-prompt count reads the
+			// REAL local host queue; every other provider defaults to the real
+			// seam/runtime/terminal state (manager, notify coordinator, projection).
+			const realSessionEvents = seam.enableRealSessionEvents({
+				getPendingPromptCount: (ownerSessionId) => authentic.host.pendingPrompts.count(ownerSessionId ?? sessionId),
+			})
+			expect(seam.realSessionEventsCoordinator(), "the REAL coordinator is attached").toBe(realSessionEvents)
+
+			await seam.driveSessionAutoApprovalOverride("all")
+			const j = await launchBackgroundJob(bg, "tc_cb1_j", ["echo cb1-j"], true)
+			await waitFor(() => bg.notifyCoordinator.hasActiveNotify(j.jobId), "J notify marker registered")
+			await j.runtimePromise
+			await seam.driveSessionAutoApprovalOverride("none")
+			expect(seam.boundOverride()).toBe("none")
+
+			// Genuine manual M pending in the active local-host turn.
+			authentic.steps.push(toolCallStep("tc_cb1_m", { command: `head -20 ${seam.pkgPath}`, requires_approval: false }))
+			const runMPromise = authentic.host.runTurn({
+				sessionId,
+				prompt: "manual M pending in the active host turn",
+			} as never)
+			const pendingM = await waitForPendingApproval(seam, "tc_cb1_m")
+			expect(pendingM.approvalRequestId, "M carries an immutable approvalRequestId").toBeTruthy()
+			expect(admissionsFor(seam, "tc_cb1_m")).toBe(0)
+
+			// Pre-decision REAL coordinator state: no deferred continuation and
+			// no held completion request exist in this lifecycle.
+			expect(
+				realSessionEvents.getDeferredContinuationForTesting(),
+				"no deferred continuation before the ingress",
+			).toBeUndefined()
+			expect(
+				realSessionEvents.getCurrentDeferredCompletionBarrier(),
+				"no completion request is pending (held) in this lifecycle",
+			).toBeUndefined()
+			const callsBefore = seam.sessionEventsCalls()
+			const phaseBefore = seam.turnStateTracker.currentPhase
+
+			// J cleanly terminalizes while M is pending: manager -> receipt ->
+			// production-selected Elm consumption authority -> queued wake ->
+			// REAL host queue -> and the production terminal ingress fires.
+			j.spawned.stdout = "cb1-j-done\n"
+			j.spawned.resolveExit(0)
+			await waitFor(
+				() => authentic.observations.enqueued.some((o) => o.jobId === j.jobId),
+				"the real host queue to enqueue J's terminal wake while M is pending",
+			)
+			// The production ingress delegated to the ACTUAL coordinator. The
+			// observer counters stay observers; they do not decide.
+			expect(
+				seam.sessionEventsCalls().continuation,
+				"the real terminal-settlement ingress executed the continuation re-evaluation on the ACTUAL coordinator",
+			).toBeGreaterThanOrEqual(callsBefore.continuation + 1)
+			expect(
+				seam.sessionEventsCalls().completionBarrier,
+				"the real terminal-idle ingress executed the completion-barrier re-evaluation on the ACTUAL coordinator",
+			).toBeGreaterThanOrEqual(callsBefore.completionBarrier + 1)
+
+			// THE EXECUTED DECISION (CB-1). The real
+			// `reevaluateDeferredContinuation` executed and took the
+			// applicability-guard branch (rule 1: no deferred marker exists for
+			// this lifecycle), and the real `reevaluateDeferredCompletionBarrier`
+			// took the marker-missing branch: no marker was manufactured, no
+			// phase was written, no completion was released or committed.
+			expect(
+				realSessionEvents.getDeferredContinuationForTesting(),
+				"the held decision manufactured no deferred-continuation marker",
+			).toBeUndefined()
+			expect(
+				realSessionEvents.getCurrentDeferredCompletionBarrier(),
+				"the held decision registered no completion barrier",
+			).toBeUndefined()
+			expect(
+				seam.turnStateTracker.currentPhase,
+				"the held decision wrote no phase (no awaiting_followup / resumable / completed)",
+			).toBe(phaseBefore)
+
+			// M exact identity and actionability conserved under the held wake;
+			// zero M admission; J stays held in the REAL queue; zero claim /
+			// dispatch / provider start while the actual canStartRun is false.
+			const ownerAfter = seam.pendingApprovalOwner()
+			expect(ownerAfter?.toolCallId, "M owner unchanged").toBe("tc_cb1_m")
+			expect(ownerAfter?.approvalRequestId, "M approvalRequestId unchanged").toBe(pendingM.approvalRequestId)
+			expect(ownerAfter?.messageTs, "M messageTs unchanged").toBe(pendingM.messageTs)
+			expect(admissionsFor(seam, "tc_cb1_m"), "zero M admission before bound settlement").toBe(0)
+			const heldList = await authentic.host.pendingPrompts.list({ sessionId })
+			expect(heldList.length, "the REAL host queue holds J's entry").toBe(1)
+			expect((heldList[0] as { jobId?: string }).jobId).toBe(j.jobId)
+			expect(authentic.host.pendingPrompts.count(sessionId)).toEqual({ available: true, count: 1 })
+			expect(authentic.observations.claimed.filter((o) => o.jobId === j.jobId).length, "no claim of J").toBe(0)
+			expect(authentic.observations.dispatched.filter((o) => o.jobId === j.jobId).length, "no dispatch of J").toBe(0)
+			expect(
+				authentic.observations.runStarted.filter((o) => o.jobId === j.jobId).length,
+				"no J-correlated provider/runtime start",
+			).toBe(0)
+			expect(authentic.observations.runStarted.length, "only M's own in-flight turn started").toBe(1)
+
+			// Leave no dangling host turn: settle M through its own bound YES.
+			authentic.steps.push(() => {
+				authentic.steps.push(finishStep)
+				return finishStep()
+			})
+			await seam.deliverIngressRequest(boundResponse("yesButtonClicked", pendingM.approvalRequestId))
+			await runMPromise
+			await waitFor(
+				() => authentic.host.pendingPrompts.count(sessionId).count === 0,
+				"the real queue to drain after M's lawful settlement",
+			)
+		} finally {
+			await authentic.host.dispose()
+			await bg.dispose()
+			seam.cleanup()
+		}
+	}, 60_000)
+})
+
+describe("C3-C4-C1-C2-C3-01 W2 — CB-2 release/refusal: REAL decision through genuine lifecycle ingress", () => {
+	const agentEvent = (sessionId: string, event: Record<string, unknown>): CoreSessionEvent =>
+		({ type: "agent_event", payload: { sessionId, event } }) as unknown as CoreSessionEvent
+
+	it("CB-2 release/refusal: a REAL deferred-continuation marker registered by `handleSessionEvent(done)` is RELEASED by the production terminal ingress on J's clean terminal settlement; an adjacent containment-failure control keeps the refusal (no clean settlement/wake/grant)", async () => {
+		const sessionId = "task-c3c4c1c2c3c1-cb-2"
+		const { seam, bg } = await makeSeam(sessionId, { backgroundJoinMode: "yield" })
+		const authentic = await makeAuthenticHost(seam, sessionId)
+		try {
+			const realSessionEvents = seam.enableRealSessionEvents({
+				getPendingPromptCount: (ownerSessionId) => authentic.host.pendingPrompts.count(ownerSessionId ?? sessionId),
+			})
+
+			await seam.driveSessionAutoApprovalOverride("all")
+			const j = await launchBackgroundJob(bg, "tc_cb2_j", ["echo cb2-j"], true)
+			await waitFor(() => bg.notifyCoordinator.hasActiveNotify(j.jobId), "J notify marker registered")
+			await j.runtimePromise
+
+			// GENUINE LIFECYCLE INGRESS: a turn-end (`done`) with no committed
+			// terminal response while J is an owned, running autonomous
+			// obligation. The production handler suppresses `awaiting_followup`
+			// and registers the bounded deferred-continuation marker itself.
+			await realSessionEvents.handleSessionEvent(agentEvent(sessionId, { type: "done", reason: "completed", text: "" }))
+			const marker = realSessionEvents.getDeferredContinuationForTesting()
+			expect(marker, "the production `done` handler registered a deferred-continuation marker").toBeDefined()
+			expect(marker?.sessionId).toBe(sessionId)
+			expect(marker?.taskId).toBe(seam.task.taskId)
+			expect(marker?.epoch).toBe(seam.minter.epoch)
+			expect(seam.turnStateTracker.currentPhase, "no premature awaiting_followup under the running obligation").not.toBe(
+				"awaiting_followup",
+			)
+			// J cleanly terminalizes. The REAL terminal ingress
+			// (`maybeReevaluateDeferredContinuationOnTerminalSettlement`) drives
+			// the ACTUAL coordinator's `reevaluateDeferredContinuation()`.
+			j.spawned.stdout = "cb2-j-done\n"
+			j.spawned.resolveExit(0)
+			await waitFor(
+				() => realSessionEvents.getDeferredContinuationForTesting() === undefined,
+				"the real decision to consume the deferred-continuation marker",
+			)
+			// THE EXECUTED RELEASE DECISION: the production writer committed
+			// `awaiting_followup`; the marker is cleared by the same decision.
+			expect(
+				seam.turnStateTracker.currentPhase,
+				"the real decision released the deferred continuation to awaiting_followup",
+			).toBe("awaiting_followup")
+			expect(realSessionEvents.getDeferredContinuationForTesting(), "marker consumed by the release").toBeUndefined()
+
+			// Adjacent containment-failure REFUSAL control through the same real
+			// ingress: a fresh owned obligation J2 and a fresh genuine marker,
+			// then the containment-failure publication (the postcondition probe
+			// reports the owned process still alive).
+			await waitFor(
+				() => authentic.host.pendingPrompts.count(sessionId).count === 0,
+				"the wake-driven turn to drain before the refusal control",
+			)
+			authentic.steps.push(finishStep)
+			const supervisorsBefore = bg.spawnedSupervisors.length
+			const runtimeJ2 = bg.buildBackgroundRuntime([
+				toolCallStep("tc_cb2_j2", { commands: ["echo cb2-j2"], notifyOnCompletion: true }),
+				finishStep,
+			])
+			const p2 = runtimeJ2.run("launch tc_cb2_j2")
+			await waitFor(
+				() => bg.spawnedSupervisors.length > supervisorsBefore,
+				"J2's own controlled supervisor (fresh identity)",
+			)
+			const spawned2 = bg.spawnedSupervisors[bg.spawnedSupervisors.length - 1]!
+			await waitFor(
+				() => bg.manager.getActiveJobIds().some((id) => id !== j.jobId),
+				"J2 to be active in the manager under its own job identity",
+			)
+			const jobId2 = bg.manager.getActiveJobIds().find((id) => id !== j.jobId) as string
+			await p2
+			await waitFor(() => bg.notifyCoordinator.hasActiveNotify(jobId2), "J2 notify marker registered")
+			await realSessionEvents.handleSessionEvent(agentEvent(sessionId, { type: "done", reason: "completed", text: "" }))
+			expect(
+				realSessionEvents.getDeferredContinuationForTesting(),
+				"a second genuine deferred-continuation marker is registered under J2",
+			).toBeDefined()
+
+			bg.setPostconditionOverride("alive")
+			spawned2.stdout = "cb2-j2-done\n"
+			spawned2.resolveExit(0)
+			await waitFor(
+				() => bg.lifecycleEventsReceived.some((e) => e.jobId === jobId2 && e.state === "containment_failed"),
+				"the containment-failure lifecycle fact for J2",
+			)
+			await waitFor(
+				() => realSessionEvents.getDeferredContinuationForTesting() === undefined,
+				"the real refusal decision to consume the deferred-continuation marker",
+			)
+			// THE EXECUTED REFUSAL: the containment classifier blocked the
+			// release; no awaiting_followup handoff, no clean wake, no queue grant.
+			expect(
+				realSessionEvents.getDeferredContinuationForTesting(),
+				"containment failure consumed the marker without releasing a handoff",
+			).toBeUndefined()
+			expect(seam.turnStateTracker.currentPhase, "the refusal wrote no awaiting_followup handoff").not.toBe(
+				"awaiting_followup",
+			)
+			expect(
+				bg.wakeTransportEvents.filter((w) => w.jobId === jobId2).length,
+				"containment failure produces no clean terminal wake",
+			).toBe(0)
+			expect(
+				authentic.observations.enqueued.filter((o) => o.jobId === jobId2).length,
+				"containment failure produces no queue grant",
+			).toBe(0)
 		} finally {
 			await authentic.host.dispose()
 			await bg.dispose()

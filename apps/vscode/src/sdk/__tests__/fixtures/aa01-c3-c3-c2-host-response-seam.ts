@@ -36,6 +36,7 @@ import {
 	recordTerminalReceiptFromLifecycle,
 } from "../../background-notify-coordinator"
 import { type CommandJobLifecycleEvent, CommandJobManager } from "../../command-job-manager"
+import * as ElmAuthorityModule from "../../completion-authority-elm-authority-runtime"
 import { MessageIdMinter } from "../../message-id-minter"
 import { MessageTranslatorState } from "../../message-translator"
 import { PublishedTaskStateStore } from "../../published-task-state"
@@ -49,6 +50,7 @@ import {
 import { SdkFollowupCoordinator } from "../../sdk-followup-coordinator"
 import { SdkInteractionCoordinator, type ToolApprovalRequest } from "../../sdk-interaction-coordinator"
 import { SdkMessageCoordinator } from "../../sdk-message-coordinator"
+import { SdkSessionEventCoordinator, type SdkSessionEventCoordinatorOptions } from "../../sdk-session-event-coordinator"
 import { SdkTaskControlCoordinator } from "../../sdk-task-control-coordinator"
 import { SessionAutoApprovalStore } from "../../session-auto-approval"
 import { TaskOperationFence } from "../../task-operation-fence"
@@ -144,6 +146,30 @@ function inertStateManager(): never {
 			return undefined
 		},
 	}) as never
+}
+
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C1 (W1): REAL-state providers threaded
+ * into the opt-in `SdkSessionEventCoordinator` (same option names the
+ * production `SdkController` wires). Every provider is expected to read REAL
+ * runtime/queue/terminal state — never a fabricated verdict.
+ */
+export interface RealSessionEventsGates {
+	getPendingPromptCount?: (ownerSessionId: string | undefined) => { available: boolean; count?: number }
+	getUnconsumedOwnedTerminalResultCount?: (ownerSessionId: string | undefined) => number
+	getUnconsumedOwnedTerminalJobIds?: (ownerSessionId: string | undefined, taskId: string | undefined) => string[]
+	getActiveNotifyCount?: (ownerSessionId?: string, taskId?: string) => number
+	hasActiveNotify?: (jobId: string) => boolean
+	hasRunningBackgroundJobForOwner?: (ownerSessionId: string | undefined) => boolean
+	getBackgroundCommandJobStates?: () => Record<string, string>
+	getBackgroundCommandJobOwners?: () => Record<string, string | undefined>
+	getActiveJobOwnershipSnapshot?: () => ReadonlyArray<{
+		readonly jobId: string
+		readonly state: string
+		readonly ownerSessionId: string | undefined
+	}>
+	getLaunchedBackgroundJobIds?: () => string[]
+	[key: string]: unknown
 }
 
 export interface HostSeam {
@@ -291,6 +317,15 @@ export interface HostSeam {
 	 * completion-barrier decision is not executed by this fixture).
 	 */
 	sessionEventsCalls: () => { continuation: number; completionBarrier: number }
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C1 (W1): attach an ACTUAL
+	 * `SdkSessionEventCoordinator` behind the session-events seam so the
+	 * production terminal ingress executes the REAL decision (counters remain
+	 * observers). Idempotent; returns the attached instance.
+	 */
+	enableRealSessionEvents: (gates?: RealSessionEventsGates) => SdkSessionEventCoordinator
+	/** The attached REAL coordinator, or `undefined` before opt-in. */
+	realSessionEventsCoordinator: () => SdkSessionEventCoordinator | undefined
 	cleanup: () => void
 }
 
@@ -427,18 +462,26 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 		jobId: string | undefined
 		delivery: string | undefined
 	}> = []
+	// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C1 (W1): opt-in REAL
+	// `SdkSessionEventCoordinator`. Absent ⇒ the incumbent observer-only
+	// default (every earlier witness unchanged). Present ⇒ the counters below
+	// stay transparent OBSERVERS and the production-selected decision on the
+	// ACTUAL coordinator instance is executed (the real result is returned /
+	// awaited — never a fire-and-forget success).
+	let realSessionEvents: SdkSessionEventCoordinator | undefined
 	const sessionEventsStub = {
-		// ACT-CLINEMM-VTK-AA-01-C3-C3-C4-C1 (Q12-4): OBSERVATION counters only.
-		// The stub takes no decision (the real completion-barrier decision lives
-		// in SdkSessionEventCoordinator and is not executed by this fixture);
-		// counting the calls lets the witness distinguish "the production
-		// re-evaluation trigger actually fired" from "the fixture never called
-		// it". No settlement/authority decision is taken here.
+		// ACT-CLINEMM-VTK-AA-01-C3-C3-C4-C1 (Q12-4): OBSERVATION counters.
+		// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C1 (W1): when
+		// `enableRealSessionEvents()` attached an ACTUAL
+		// `SdkSessionEventCoordinator`, the production-selected decision runs
+		// and its real (a)sync result is returned / awaited.
 		reevaluateDeferredContinuation: () => {
 			sessionEventsStub.reevaluateDeferredContinuationCalls += 1
+			realSessionEvents?.reevaluateDeferredContinuation()
 		},
-		reevaluateDeferredCompletionBarrier: async () => {
+		reevaluateDeferredCompletionBarrier: async (): Promise<void> => {
 			sessionEventsStub.reevaluateDeferredCompletionBarrierCalls += 1
+			if (realSessionEvents) await realSessionEvents.reevaluateDeferredCompletionBarrier()
 		},
 		reevaluateDeferredContinuationCalls: 0,
 		reevaluateDeferredCompletionBarrierCalls: 0,
@@ -511,6 +554,79 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 	taskProxy = createTaskProxy(sessionId, onAskResponse, async () => undefined)
 	const task = taskProxy
 	const messages = new SdkMessageCoordinator({ getTask: () => task })
+
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C1 (W1): opt-in REAL
+	 * `SdkSessionEventCoordinator`.
+	 *
+	 * The production terminal ingress (`maybeReevaluateDeferredContinuationOnTerminalSettlement`
+	 * and the terminal-idle / containment-failure publication path) then
+	 * DELEGATES to the production-selected decision on an ACTUAL coordinator
+	 * instance; the call counters above remain transparent OBSERVERS.
+	 *
+	 * Read/write inputs are backed by the SAME real state this seam already
+	 * owns (live session identity, real message translator state + minter
+	 * epoch, real task proxy, real message coordinator, real turn-state
+	 * tracker) plus the caller's REAL runtime/queue/terminal providers
+	 * (`gates`, e.g. the authentic `CommandJobManager`, the production-selected
+	 * `BackgroundNotifyCoordinator` and the real local host queue count).
+	 * Defaults read the real background composition when it exists.
+	 *
+	 * The completion authority is the PRODUCTION-SELECTED compiled Elm module
+	 * (`getElmAuthorityCompletionDecision`) — the same module `SdkController`
+	 * wires — never a verdict coded here.
+	 *
+	 * No witness that does not call this is affected: the observer-only
+	 * default is preserved.
+	 */
+	const enableRealSessionEvents = (gates?: RealSessionEventsGates): SdkSessionEventCoordinator => {
+		if (realSessionEvents) return realSessionEvents
+		const coordinatorOptions = {
+			messageTranslatorState,
+			sessions: {
+				getActiveSession: () => activeSession as never,
+				setRunning: () => undefined,
+			},
+			messages,
+			taskHistory: { updateTaskUsage: () => undefined },
+			getTask: () => task,
+			postStateToWebview: async () => undefined,
+			setTurnPhase: (phase: string, anchorTs?: number, writerId?: string) =>
+				turnStateTracker.setWithWriter(phase as never, anchorTs, {
+					writerId: (writerId ?? "unknown-legacy-writer") as never,
+					taskId: liveSessionId,
+					epoch: minter.epoch,
+				}),
+			getTurnPhase: () => turnStateTracker.currentPhase,
+			getElmCompletionAuthorityDecision: (sid?: string) => ElmAuthorityModule.getElmAuthorityCompletionDecision(sid ?? ""),
+			flushElmAuthorityForSession: (sid: string) => ElmAuthorityModule.flushElmAuthorityForSession(sid),
+			// REAL background terminal projection maintained by the production
+			// `updateBackgroundCommandState` publication on this seam.
+			getBackgroundCommandJobStates: () => (publisherThis.backgroundCommandJobStates as Record<string, string>) ?? {},
+			getBackgroundCommandJobOwners: () =>
+				(publisherThis.backgroundCommandJobOwners as Record<string, string | undefined>) ?? {},
+			hasRunningBackgroundJobForOwner: (ownerSessionId: string | undefined) =>
+				backgroundComposition?.manager.hasRunningBackgroundJobForOwner(ownerSessionId) ?? false,
+			getActiveJobOwnershipSnapshot: () => backgroundComposition?.manager.getActiveJobOwnershipSnapshot() ?? [],
+			getUnconsumedOwnedTerminalResultCount: (ownerSessionId: string | undefined) =>
+				backgroundComposition?.notifyCoordinator.unconsumedTerminalCountForOwner(
+					ownerSessionId ?? liveSessionId,
+					task.taskId,
+				) ?? 0,
+			getUnconsumedOwnedTerminalJobIds: (ownerSessionId: string | undefined, taskId: string | undefined) =>
+				backgroundComposition?.notifyCoordinator.unconsumedOwnedTerminalJobIdsForOwner(
+					ownerSessionId ?? liveSessionId,
+					taskId,
+				) ?? [],
+			getActiveNotifyCount: (ownerSessionId?: string, taskId?: string) =>
+				backgroundComposition?.notifyCoordinator.activeNotifyCountForOwner(ownerSessionId ?? "", taskId) ?? 0,
+			hasActiveNotify: (jobId: string) => backgroundComposition?.notifyCoordinator.hasActiveNotify(jobId) ?? false,
+			getLaunchedBackgroundJobIds: () => backgroundComposition?.launchedBackgroundJobs ?? [],
+			...(gates ?? {}),
+		} as unknown as SdkSessionEventCoordinatorOptions
+		realSessionEvents = new SdkSessionEventCoordinator(coordinatorOptions)
+		return realSessionEvents
+	}
 
 	followups = new SdkFollowupCoordinator({
 		interactions: {
@@ -1171,6 +1287,8 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 			continuation: sessionEventsStub.reevaluateDeferredContinuationCalls,
 			completionBarrier: sessionEventsStub.reevaluateDeferredCompletionBarrierCalls,
 		}),
+		enableRealSessionEvents,
+		realSessionEventsCoordinator: () => realSessionEvents,
 		cleanup,
 	}
 }
