@@ -1,0 +1,254 @@
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C1 — scope adapter CLI.
+ *
+ * Parameterized on the evidence directory and an INDEPENDENTLY SUPPLIED
+ * invocation (subject HEAD/TREE + run id). No historical HERE paths are baked
+ * in: every path is resolved from the supplied evidence dir.
+ *
+ *   bun aa01c3c4c1c2c7c3c2c1.scope-adapter-cli.ts produce   --scope=<id> --evidence-dir=<dir> --subject-head=<40hex> --subject-tree=<40hex> --run-id=<id>
+ *   bun aa01c3c4c1c2c7c3c2c1.scope-adapter-cli.ts validate  --scope=<id> --evidence-dir=<dir> --subject-head=<40hex> --subject-tree=<40hex> --run-id=<id>
+ *   bun aa01c3c4c1c2c7c3c2c1.scope-adapter-cli.ts negatives --scope=<id> --evidence-dir=<dir> --subject-head=<40hex> --subject-tree=<40hex> --run-id=<id>
+ */
+import { createHash } from "node:crypto"
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join, resolve } from "node:path"
+import {
+	AA01_SCOPE_ADAPTERS,
+	aa01ScopeArtifactDescriptor,
+	aa01ScopeAssetBytes,
+	aa01ScopeSourceRoster,
+	validateAa01ScopeAdapter,
+	type Aa01ScopeArtifactRef,
+	type Aa01ScopeInvocation,
+} from "./aa01c3c4c1c2c7c3c2c1.scope-adapters"
+
+const sha256 = (v: Buffer | string): string => createHash("sha256").update(v).digest("hex")
+
+/** Registered role -> evidence-dir file name for the MKT adapter. */
+const MKT_ROLE_FILES: ReadonlyArray<{ role: string; file: string }> = [
+	{ role: "d1-evidence", file: "D1-canonical-positive.evidence.json" },
+	{ role: "d1-profile", file: "D1-canonical-positive.profile.txt" },
+	{ role: "d2-evidence", file: "D2-raw-fallback-alias.evidence.json" },
+	{ role: "d2-profile", file: "D2-raw-fallback-alias.profile.txt" },
+	{ role: "d3-evidence", file: "D3-unresolvable-raw-root.evidence.json" },
+	{ role: "d4-evidence", file: "D4-isolation.evidence.json" },
+]
+
+function flags(): Map<string, string> {
+	const out = new Map<string, string>()
+	for (const a of process.argv.slice(3)) {
+		const m = /^--([a-z-]+)=(.*)$/.exec(a)
+		if (m) out.set(m[1]!, m[2]!)
+	}
+	return out
+}
+
+const mode = process.argv[2] ?? "validate"
+const f = flags()
+const scopeId = f.get("scope") ?? ""
+const evidenceDir = resolve(f.get("evidence-dir") ?? "")
+const inv: Aa01ScopeInvocation = {
+	head: f.get("subject-head") ?? "",
+	tree: f.get("subject-tree") ?? "",
+	runId: f.get("run-id") ?? "",
+}
+if (
+	scopeId.length === 0 ||
+	evidenceDir.length === 0 ||
+	!/^[0-9a-f]{40}$/.test(inv.head) ||
+	!/^[0-9a-f]{40}$/.test(inv.tree) ||
+	inv.runId.length === 0
+) {
+	process.stderr.write(
+		"FAIL-CLOSED: --scope=<id> --evidence-dir=<dir> --subject-head=<40hex> --subject-tree=<40hex> --run-id=<nonempty> are required\n",
+	)
+	process.exit(4)
+}
+const adapter = AA01_SCOPE_ADAPTERS.get(scopeId)
+if (adapter === undefined) {
+	process.stderr.write(`FAIL-CLOSED: no registered adapter for scope '${scopeId}'\n`)
+	process.exit(4)
+}
+
+function produce(): void {
+	if (scopeId !== "SP-MKT-ROOT-DOWNSTREAM") {
+		process.stderr.write(`produce not implemented for '${scopeId}' in this CLI\n`)
+		process.exit(2)
+	}
+	const artifacts: Aa01ScopeArtifactRef[] = []
+	for (const { role, file } of MKT_ROLE_FILES) {
+		const d = aa01ScopeArtifactDescriptor(evidenceDir, role, file)
+		if ("token" in d) {
+			process.stderr.write(`PRODUCE_FAILED ${role}: ${d.token}\n`)
+			process.exit(1)
+		}
+		artifacts.push(d)
+	}
+	const receipt = {
+		scope_id: adapter.id,
+		parent_row: adapter.parentRow,
+		subject: { head: inv.head, tree: inv.tree },
+		run_id: inv.runId,
+		artifacts,
+		sources: aa01ScopeSourceRoster(adapter.id),
+	}
+	const bytes = Buffer.from(`${JSON.stringify(receipt, null, "\t")}\n`, "utf8")
+	writeFileSync(join(evidenceDir, adapter.semanticReceipt), bytes)
+	process.stdout.write(
+		[
+			"AA01_SCOPE_SEMANTIC_RECEIPT_PRODUCED=1",
+			`SCOPE_ID=${adapter.id}`,
+			`SEMANTIC_RECEIPT=${adapter.semanticReceipt}`,
+			`SEMANTIC_RECEIPT_SHA256=${sha256(bytes)}`,
+			`SUBJECT_HEAD=${inv.head}`,
+			`SUBJECT_TREE=${inv.tree}`,
+			`RUN_ID=${inv.runId}`,
+		].join("\n") + "\n",
+	)
+}
+
+function scopeNegatives(): Negative[] {
+	if (scopeId !== "SP-MKT-ROOT-DOWNSTREAM") return []
+	return [
+		{
+			// SEMANTIC contradiction with a self-consistent REHASHED raw profile:
+			// the D1 profile is rewritten so it no longer binds the canonical root,
+			// the digest is recomputed, and the sidecar classification strings are
+			// left UNCHANGED. Rejection must be semantic, never a digest mismatch.
+			name: "mkt_rehashed_raw_profile_contradiction",
+			expectedToken: "D1_CANONICAL_ROOT_NOT_BOUND_IN_RAW_PROFILE",
+			rebind: true,
+			mutate: (dir) => {
+				const profilePath = join(dir, "D1-canonical-positive.profile.txt")
+				const d1Path = join(dir, "D1-canonical-positive.evidence.json")
+				const d1 = JSON.parse(readFileSync(d1Path, "utf8")) as Record<string, unknown>
+				const text = readFileSync(profilePath, "utf8")
+				const mutated = text.replace(
+					`(subpath "${String(d1.capabilityRoot)}")`,
+					`(subpath "/tmp/not-the-canonical-root")`,
+				)
+				writeFileSync(profilePath, mutated, "utf8")
+				d1.profileSha256 = sha256(mutated)
+				writeFileSync(d1Path, `${JSON.stringify(d1, null, "\t")}\n`, "utf8")
+			},
+		},
+		{
+			name: "mkt_rehashed_sidecar_rule_contradiction",
+			expectedToken: "D1_SIDECAR_RULE_NOT_RAW_RULE",
+			rebind: true,
+			mutate: (dir) => {
+				const d1Path = join(dir, "D1-canonical-positive.evidence.json")
+				const d1 = JSON.parse(readFileSync(d1Path, "utf8")) as Record<string, unknown>
+				d1.profileRule = '(allow file-write-create (subpath "/tmp/other-rule"))'
+				writeFileSync(d1Path, `${JSON.stringify(d1, null, "\t")}\n`, "utf8")
+			},
+		},
+		{
+			name: "mkt_d3_supervisor_on_refusal",
+			expectedToken: "D3_SUPERVISOR_ON_REFUSAL",
+			rebind: true,
+			mutate: (dir) => {
+				const p = join(dir, "D3-unresolvable-raw-root.evidence.json")
+				const d3 = JSON.parse(readFileSync(p, "utf8")) as Record<string, unknown>
+				d3.supervisorCount = 1
+				writeFileSync(p, `${JSON.stringify(d3, null, "\t")}\n`, "utf8")
+			},
+		},
+		{
+			name: "mkt_absent_artifact",
+			expectedToken: "ARTIFACT_BYTES",
+			rebind: false,
+			mutate: (dir) => {
+				rmSync(join(dir, "D4-isolation.evidence.json"), { force: true })
+			},
+		},
+		{
+			name: "mkt_foreign_run_in_receipt",
+			expectedToken: "RECEIPT_RUN_ID_MISMATCH",
+			rebind: false,
+			mutate: (dir) => {
+				const p = join(dir, adapter.semanticReceipt)
+				const receipt = JSON.parse(readFileSync(p, "utf8")) as Record<string, unknown>
+				receipt.run_id = "foreign-run-000"
+				writeFileSync(p, `${JSON.stringify(receipt, null, "\t")}\n`, "utf8")
+			},
+		},
+	]
+}
+
+function negatives(): void {
+	report("SCOPE_POSITIVE_CONTROL", validate(evidenceDir))
+	const cases = scopeNegatives()
+	if (cases.length === 0) {
+		process.stderr.write(`no negative controls registered for '${scopeId}'\n`)
+		process.exit(2)
+	}
+	let allRejected = true
+	for (const c of cases) {
+		const base = mkdtempSync(join(tmpdir(), "aa01-scope-neg-"))
+		try {
+			const receiptPath = join(evidenceDir, adapter.semanticReceipt)
+			const receipt = JSON.parse(readFileSync(receiptPath, "utf8")) as Record<string, unknown>
+			copyFileSync(receiptPath, join(base, adapter.semanticReceipt))
+			for (const a of receipt.artifacts as Array<Record<string, unknown>>) {
+				const file = String(a.file)
+				const src = join(evidenceDir, file)
+				if (existsSync(src)) copyFileSync(src, join(base, file))
+			}
+			c.mutate(base)
+			if (c.rebind) rebindArtifactDigests(base)
+			const out = validate(base)
+			const rejected = !out.ok && out.tokens.some((t) => t.includes(c.expectedToken))
+			if (!rejected) allRejected = false
+			process.stdout.write(
+				`NEG_${c.name}=${rejected ? "REJECTED_AS_EXPECTED" : "UNEXPECTED_RESULT"} tokens=${out.tokens.join(",")}\n`,
+			)
+		} finally {
+			rmSync(base, { recursive: true, force: true })
+		}
+	}
+	process.stdout.write(`SCOPE_NEGATIVES_ALL_REJECTED=${allRejected}\n`)
+	process.exitCode = allRejected ? 0 : 1
+}
+
+if (mode === "produce") produce()
+else if (mode === "validate") {
+	const out = validate(evidenceDir)
+	report("SCOPE_SEMANTIC_VALIDATION", out)
+	process.exitCode = out.ok ? 0 : 1
+} else if (mode === "negatives") negatives()
+else {
+	process.stderr.write(`unknown mode '${mode}'\n`)
+	process.exit(2)
+}
+
+function validate(dir: string): { ok: boolean; tokens: readonly string[] } {
+	return validateAa01ScopeAdapter(scopeId, dir, inv)
+}
+
+
+function report(label: string, out: { ok: boolean; tokens: readonly string[] }): void {
+	process.stdout.write(`${label}=${out.ok ? "ACCEPTED" : "REJECTED"}\n`)
+	if (!out.ok) process.stdout.write(`TOKENS=${out.tokens.join(",")}\n`)
+}
+
+interface Negative {
+	readonly name: string
+	readonly expectedToken: string
+	readonly mutate: (dir: string) => void
+	readonly rebind: boolean
+}
+
+/** Rebind every declared artifact digest from the actual mutated bytes. */
+function rebindArtifactDigests(dir: string): void {
+	const p = join(dir, adapter.semanticReceipt)
+	const receipt = JSON.parse(readFileSync(p, "utf8")) as Record<string, unknown>
+	const artifacts = receipt.artifacts as Array<Record<string, unknown>>
+	for (const a of artifacts) {
+		const got = aa01ScopeAssetBytes(dir, String(a.file))
+		if ("bytes" in got) a.sha256 = sha256(got.bytes)
+	}
+	writeFileSync(p, `${JSON.stringify(receipt, null, "\t")}\n`, "utf8")
+}
+

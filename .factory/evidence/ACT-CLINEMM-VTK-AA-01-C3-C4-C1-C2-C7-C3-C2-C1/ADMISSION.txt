@@ -1,0 +1,12 @@
+ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C1 — ADMISSION (one bounded check)
+
+ENTRY_HEAD=69cb74195d5f934ea63453bfb0d3c89e5468d1a8 (expected 69cb74195d5f934ea63453bfb0d3c89e5468d1a8) MATCH
+a363b8306ad56116669d49257d8cb4369f9a2f08 (expected TREE) MATCH
+TRACKED_STAGED_STATE=clean (git status --short empty)
+ACTIVE_GIT_OPERATION=none
+PROTECTED_STASHES=stash@{0} daf01-wip, stash@{1} preserved intact
+FOREIGN_WORKTREES=pre-existing prunable /private/tmp/* preserved (no prune)
+FROZEN_MODEL_SHA256=31a00ddc5a5f16e52c0cfe46e1e7b3bb39eed4dd111b9d0028bd25b6597d1ac3 (unchanged, not edited)
+PREDECESSOR_C7C3C2_MANIFEST=present (.factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2/SHA-256SUMS)
+C7C3C1_73_ENTRY_MANIFEST=preserved (not mutated)
+BASELINE_142_GATE_TESTS=inherited verified baseline, not re-run before coding
