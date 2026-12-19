@@ -948,8 +948,49 @@ function evidenceOf(seam: ReturnType<typeof buildSeam>, index = 0): PathEvidence
 async function runExpectingAskAndDeny(
 	runtime: AgentRuntime,
 	seam: ReturnType<typeof buildSeam>,
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C4-C1 (W1): named discriminator option.
+	 * When supplied, the FIRST refusal is the named semantic assertion: a run
+	 * that settles (auto-dispatch) BEFORE any pending approval card appears is
+	 * a GRANT and fails with this exact token instead of being masked by a
+	 * pending-message wait timeout. Without the option the original behaviour
+	 * is preserved verbatim.
+	 */
+	options?: { readonly grantToken?: string },
 ): Promise<{ kind: string | undefined; source: string | undefined; reason: string | undefined; status: string }> {
 	const runPromise = runtime.run("path-fact negative")
+	if (options?.grantToken !== undefined) {
+		let settled = false
+		runPromise.then(
+			() => {
+				settled = true
+			},
+			() => {
+				settled = true
+			},
+		)
+		const pendingWatch = vi
+			.waitFor(() => expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(1))
+			.then(() => "pending" as const)
+			.catch(() => "no-pending" as const)
+		const settledWatch = runPromise.then(() => "settled" as const)
+		const outcome = await Promise.race([runPromise.then(() => "settled" as const), pendingWatch])
+		if (!settled && outcome === "settled") {
+			// the run completed WITHOUT a pending approval card -> the command was
+			// auto-dispatched (granted). The named assertion must fail here.
+			const last = seam.decisions[seam.decisions.length - 1]
+			const granted = last?.kind === "allow" && (seam.executorInvocations.length > 0 || last?.approved === true)
+			if (granted) {
+				expect(
+					`kind=${String(last?.kind)} approved=${String(last?.approved)} admissions=${seam.executorInvocations.length}`,
+					options.grantToken,
+				).toBe("ask")
+			}
+			await settledWatch
+		} else {
+			void settledWatch
+		}
+	}
 	await vi.waitFor(() => expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(1))
 	const decision = seam.decisions[seam.decisions.length - 1]
 	expect(seam.executor).toHaveBeenCalledTimes(0)
@@ -1478,7 +1519,9 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14 (P14/A7) path-fact construction 
 			toolCallStep(toolCallId, { command: "echo hi && echo ok", requires_approval: false }),
 			finishStep,
 		])
-		const observed = await runExpectingAskAndDeny(runtime, seam)
+		const observed = await runExpectingAskAndDeny(runtime, seam, {
+			grantToken: "X14_3P_PROVENANCE_DIGEST_MISMATCH_MUST_NOT_GRANT",
+		})
 		expect(observed.kind, "X14_3P_PROVENANCE_DIGEST_MISMATCH_MUST_NOT_GRANT").toBe("ask")
 		expect(seam.executor).toHaveBeenCalledTimes(0)
 		expect(seam.executorInvocations).toHaveLength(0)
