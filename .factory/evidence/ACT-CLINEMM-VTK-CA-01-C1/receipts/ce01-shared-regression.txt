@@ -1,0 +1,5 @@
+# CMD: (sdk/packages/shared) bun test src/llms/cache-economics-accounting.test.ts src/llms/cache-economics-accounting.ce01c01.test.ts
+[0m[32m 40 pass[0m
+[0m[2m 0 fail[0m
+ 115 expect() calls
+Ran 40 tests across 2 files. [0m[2m[[1m7.00ms[0m[2m][0m

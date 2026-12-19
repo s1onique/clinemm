@@ -845,3 +845,169 @@ describe("VTK-CA-01 context-occupancy token accounting", () => {
 		assert.equal(getLastApiReqContextInputTokens(messages), 46_769)
 	})
 })
+
+// ============================================================================
+// ACT-CLINEMM-VTK-CA-01-C1 — numeric-domain correspondence (P05 / C02–C04)
+// ============================================================================
+//
+// The parent repair (VTK-CA-01) made the INCLUSIVE total authoritative. This
+// block closes the NUMERIC-DOMAIN correspondence gap: the runtime legacy path
+// (no inclusive total carried) must admit exactly the exact-safe-integer
+// domain the formal model admits (`ValidTokenCount`), and must REFUSE a
+// malformed present component rather than hiding it behind a validated sum.
+//
+// Model symbols bound: `LegacyDisjointSum` / `OptionalBucketValid` and the
+// P05_Legacy* lemmas in `tools/formal-verification/verification/
+// vtk_ca.token-accounting.dfy`. These are SYNTHETIC_REAL witnesses: they
+// traverse the real production selector with fixture shapes; they are not
+// captured provider receipts.
+describe("VTK-CA-01-C1 legacy numeric-domain correspondence (P05)", () => {
+	const apiReq = (payload: Record<string, unknown>): ClineMessage => ({
+		ts: 1,
+		type: "say",
+		say: "api_req_started",
+		text: JSON.stringify(payload),
+	})
+
+	it("C02a: a fractional legacy total is refused, never an exact occupancy", () => {
+		// RED before the C1 repair: returned { value: 1.5 }.
+		assert.equal(getLastApiReqContextInputObservation([apiReq({ tokensIn: 1.5 })]), undefined)
+		assert.equal(getLastApiReqContextInputObservation([apiReq({ tokensIn: 10, cacheReads: 1.5 })]), undefined)
+	})
+
+	it("C02b: an unsafe-integer legacy total is refused", () => {
+		// RED before the C1 repair: returned { value: 9007199254740992 }.
+		const unsafe = Number.MAX_SAFE_INTEGER + 1
+		assert.equal(getLastApiReqContextInputObservation([apiReq({ tokensIn: unsafe })]), undefined)
+		// 2^53 is exactly the first unsafe integer.
+		assert.equal(Number.isSafeInteger(unsafe), false)
+	})
+
+	it("C02c: a negative legacy component is refused (cancellation cannot hide it)", () => {
+		// RED before the C1 repair: tokensIn -5 + cacheReads 10 => { value: 5 };
+		// tokensIn -6965 + cacheReads 6965 => { value: 0 }.
+		assert.equal(getLastApiReqContextInputObservation([apiReq({ tokensIn: -5, cacheReads: 10 })]), undefined)
+		assert.equal(getLastApiReqContextInputObservation([apiReq({ tokensIn: -6_965, cacheReads: 6_965 })]), undefined)
+	})
+
+	it("C02d: an unsafe legacy component is refused", () => {
+		// RED before the C1 repair: returned 9007199254741002 (unsafe).
+		const unsafe = Number.MAX_SAFE_INTEGER + 1
+		assert.equal(getLastApiReqContextInputObservation([apiReq({ tokensIn: 10, cacheReads: unsafe })]), undefined)
+	})
+
+	it("C02e: a malformed OPTIONAL bucket is refused (not coerced to zero)", () => {
+		// A malformed PRESENT optional bucket is NOT an absent optional bucket.
+		for (const bad of [-1, 1.5, Number.MAX_SAFE_INTEGER + 1, "9", null]) {
+			assert.equal(getLastApiReqContextInputObservation([apiReq({ tokensIn: 100, cacheReads: bad })]), undefined)
+			assert.equal(getLastApiReqContextInputObservation([apiReq({ tokensIn: 100, cacheWrites: bad })]), undefined)
+		}
+	})
+
+	it("C02f: a legacy sum that overflows the exact domain is refused", () => {
+		// RED before the C1 repair: MAX_SAFE + 1 via two buckets => unsafe 9007199254740992.
+		assert.equal(
+			getLastApiReqContextInputObservation([apiReq({ tokensIn: Number.MAX_SAFE_INTEGER, cacheReads: 1 })]),
+			undefined,
+		)
+	})
+
+	it("C03a: valid legacy records and boundary values are preserved", () => {
+		// Known zero and normal valid counts.
+		assert.deepEqual(getLastApiReqContextInputObservation([apiReq({ tokensIn: 0, cacheReads: 0, cacheWrites: 0 })]), {
+			value: 0,
+		})
+		assert.deepEqual(getLastApiReqContextInputObservation([apiReq({ tokensIn: 10, cacheReads: 20, cacheWrites: 30 })]), {
+			value: 60,
+		})
+		// The MAX_SAFE boundary is admitted exactly.
+		assert.deepEqual(getLastApiReqContextInputObservation([apiReq({ tokensIn: Number.MAX_SAFE_INTEGER })]), {
+			value: Number.MAX_SAFE_INTEGER,
+		})
+	})
+
+	it("C03b: a valid legacy no-cache record keeps working (absent optional = zero)", () => {
+		// P05_LegacyAbsentOptionalIsZero: an absent optional cache bucket with a
+		// valid required bucket stays an exact observation of that bucket.
+		assert.deepEqual(getLastApiReqContextInputObservation([apiReq({ tokensIn: 39_804 })]), { value: 39_804 })
+		// An explicitly-present zero optional bucket is equivalent to absence.
+		assert.deepEqual(getLastApiReqContextInputObservation([apiReq({ tokensIn: 39_804, cacheReads: 0 })]), {
+			value: 39_804,
+		})
+		// The incident disjoint tuple is preserved: 39_804 + 6_965 + 0 = 46_769.
+		assert.deepEqual(
+			getLastApiReqContextInputObservation([apiReq({ tokensIn: 39_804, cacheReads: 6_965, cacheWrites: 0 })]),
+			{ value: 46_769 },
+		)
+	})
+
+	it("C04a: an absent required legacy bucket is UNKNOWN (no observation), not zero", () => {
+		// P05_LegacyMissingRequiredIsUnknown.
+		assert.equal(getLastApiReqContextInputObservation([apiReq({ cacheReads: 6_965, cacheWrites: 0 })]), undefined)
+		assert.equal(getLastApiReqContextInputObservation([apiReq({})]), undefined)
+	})
+
+	it("C04b: a malformed present bucket is distinct from an absent optional bucket", () => {
+		// Absent optional => zero default (valid); present-but-malformed => refused.
+		assert.deepEqual(getLastApiReqContextInputObservation([apiReq({ tokensIn: 42 })]), { value: 42 })
+		assert.equal(getLastApiReqContextInputObservation([apiReq({ tokensIn: 42, cacheReads: 1.5 })]), undefined)
+	})
+})
+
+// ============================================================================
+// ACT-CLINEMM-VTK-CA-01-C1 — invocation/freshness authority (P06 / P09 / C05)
+// ============================================================================
+//
+// Consumer semantics established by source inspection: the ONLY production
+// consumer of the observation is a display projection. ChatView.tsx:149 reads
+// `getLastApiReqContextInputObservation(modifiedMessages)?.value` into
+// `lastApiReqContextInputTokens`, consumed by `ContextWindow.tsx:`
+// `selectContextUsageAuthority({ providerInputTokens })` ("Provider-reported
+// input for the last reported request" / "Prv"), and by the TaskHeader
+// tooltip. It is NOT read by compaction, HEP, budget or admission: those use
+// independent authorities (sdk-compaction-coordinator / hep-compaction-shadow).
+//
+// Therefore a legitimate previous-ELIGIBLE-observation projection is correct
+// and is preserved; the selector must never substitute a stale observation
+// for a *current* exact fact, and must never invent a value from an in-flight
+// request that has reported no usage.
+describe("VTK-CA-01-C1 invocation/freshness authority (P06/P09)", () => {
+	const apiReq = (ts: number, payload: Record<string, unknown>): ClineMessage => ({
+		ts,
+		type: "say",
+		say: "api_req_started",
+		text: JSON.stringify(payload),
+	})
+
+	it("C05a: an earlier valid observation is returned as the previous-eligible observation when the latest total is malformed", () => {
+		const messages = [apiReq(1, { totalInputTokens: 40_266 }), apiReq(2, { totalInputTokens: -1 })]
+		// The earlier observation is the previous-ELIGIBLE observation; it is
+		// returned as-is (never fabricated from the malformed one).
+		assert.deepEqual(getLastApiReqContextInputObservation(messages), { value: 40_266 })
+	})
+
+	it("C05b: an earlier valid observation is returned when the latest payload carries no usage at all (in-flight)", () => {
+		// An `api_req_started` with no usage carries no observation.
+		const messages = [apiReq(1, { totalInputTokens: 40_266 }), apiReq(2, { request: "GET /x" })]
+		assert.deepEqual(getLastApiReqContextInputObservation(messages), { value: 40_266 })
+	})
+
+	it("C05c: an in-flight latest with no finalized observation never invents a latest exact fact", () => {
+		const messages = [apiReq(1, { request: "GET /x" })]
+		assert.equal(getLastApiReqContextInputObservation(messages), undefined)
+	})
+
+	it("C05d: the latest valid observation supersedes the earlier one (no monotonicity assumption)", () => {
+		// Post-compaction new request with a smaller total supersedes the prior.
+		const messages = [apiReq(1, { totalInputTokens: 46_769 }), apiReq(2, { totalInputTokens: 30_000 })]
+		assert.deepEqual(getLastApiReqContextInputObservation(messages), { value: 30_000 })
+	})
+
+	it("C05e: a model/provider switch with a different total follows the latest eligible observation", () => {
+		const messages = [
+			apiReq(1, { tokensIn: 0, cacheReads: 6_965, totalInputTokens: 46_769 }),
+			apiReq(2, { tokensIn: 12_000, cacheReads: 0, totalInputTokens: 12_000 }),
+		]
+		assert.deepEqual(getLastApiReqContextInputObservation(messages), { value: 12_000 })
+	})
+})

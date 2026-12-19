@@ -1,0 +1,16 @@
+e70d72d1b9fa815419985d5e0bd40335abe6e73b716e9ba9b5c33e903244c14e  .factory/evidence/ACT-CLINEMM-VTK-CA-01-C1/REPORT.md
+630ee535e2ebc5f8f3cdb368a6cf5125562fadd0067bed614343bcda67965961  .factory/evidence/ACT-CLINEMM-VTK-CA-01-C1/mutants/baseline.dfy
+1166fa7dc06fed72d41bf28d159df40f5315d30340360c09a090a27ad0cd8e27  .factory/evidence/ACT-CLINEMM-VTK-CA-01-C1/mutants/c1_m1_sum_only.dfy
+fef3ed31f2bdb553c19cfd21e18ef3a84f01aba97f1523797da62500ad6c6d38  .factory/evidence/ACT-CLINEMM-VTK-CA-01-C1/mutants/c1_m2_absent_invalid.dfy
+ba11c7d0289207e24cb1747a0298d9782e188cbde2afb9d64439c4d1c4ec47d1  .factory/evidence/ACT-CLINEMM-VTK-CA-01-C1/mutants/c1_m3_overflow_exact.dfy
+6dbb0a2f42d8991969a334d1c13f7888c94ebbfa2c06ae1b6bb16697964f7081  .factory/evidence/ACT-CLINEMM-VTK-CA-01-C1/receipts/ce01-shared-regression.txt
+d432eb929df5470f09ab2a7037eb47769ea913c01998e65445b46823439fe5c0  .factory/evidence/ACT-CLINEMM-VTK-CA-01-C1/receipts/ce01-vscode-regression.txt
+f834e7e105c55ed0691712b17fe667928f8cbab1d6e24d61a9adce105797bc30  .factory/evidence/ACT-CLINEMM-VTK-CA-01-C1/receipts/dafny_baseline.txt
+79ef737b06a1682cd3e7f605601e327333065a91da52d297cc5c2c435d0c0ee3  .factory/evidence/ACT-CLINEMM-VTK-CA-01-C1/receipts/extension-typecheck.txt
+b2643a8de7025428db65402dea0ed328b2e0e27f45f43ebb590d8953d4fdf65c  .factory/evidence/ACT-CLINEMM-VTK-CA-01-C1/receipts/getApiMetrics.test.txt
+56b4559ac032ec1ac401291adfd1336056993ff4cbeabd376bed14aed258b5fe  .factory/evidence/ACT-CLINEMM-VTK-CA-01-C1/receipts/mutant_c1_m1_sum_only.txt
+87da5849652c23e69cb8a6a3c1edc2e282c6cbb4bdb21f6dc5650c49c3fd72be  .factory/evidence/ACT-CLINEMM-VTK-CA-01-C1/receipts/mutant_c1_m2_absent_invalid.txt
+44490c528c4cbfd24794b0149c18791e190ffa8257504a9f7adeecc291fb3264  .factory/evidence/ACT-CLINEMM-VTK-CA-01-C1/receipts/mutant_c1_m3_overflow_exact.txt
+68dec31644ed8b448c8b79f4c5165e5b6669621136063d68b18938b48037b6af  .factory/evidence/ACT-CLINEMM-VTK-CA-01-C1/receipts/parent_evidence.sha256
+76f19f8455d228279510abdf914016dab245c405237b6c539549b0b27c5a0a53  .factory/evidence/ACT-CLINEMM-VTK-CA-01-C1/receipts/production_mutant.txt
+71f8f17d6d9c994df6a7155e6829cddc62b1ec1bcc203457073155564ce0faba  .factory/evidence/ACT-CLINEMM-VTK-CA-01-C1/receipts/repository-hygiene.txt

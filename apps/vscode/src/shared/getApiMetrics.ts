@@ -212,13 +212,40 @@ export function getLastApiReqContextInputObservation(messages: ClineMessage[]): 
 				}
 				// Legacy path (no inclusive total carried): reconstruct the provider-
 				// normalized context input from the disjoint buckets, exactly as before.
-				if (typeof tokensIn !== "number") {
+				//
+				// ACT-CLINEMM-VTK-CA-01-C1 (VTK-CA-01-C1): NUMERIC-DOMAIN
+				// CORRESPONDENCE. The legacy profile's runtime numeric contract is
+				// the SAME exact-integer domain the formal model admits
+				// (`ValidTokenCount` = integral 0..MAX_SAFE_INTEGER):
+				//
+				//   - `tokensIn` is the REQUIRED legacy bucket: absent => no
+				//     observation (UNKNOWN), present but malformed => refused
+				//     (INVALID), never promoted to an exact occupancy;
+				//   - `cacheReads` / `cacheWrites` are OPTIONAL legacy detail: an
+				//     ABSENT optional bucket is the established legacy default of
+				//     zero, but a PRESENT bucket must itself be an exact
+				//     non-negative safe integer — a malformed present bucket is
+				//     NOT an absent bucket and is refused, never coerced to 0;
+				//   - the SUM is checked: an aggregate outside the exact
+				//     safe-integer domain (overflow/rounding) is refused rather
+				//     than returned as an exact value.
+				//
+				// A component whose invalid value could otherwise cancel or round
+				// into a plausible total (e.g. -6965 + 6965, or 1.5 + 10) is
+				// therefore never hidden by validating only the sum.
+				if (typeof tokensIn !== "number" || !isValidContextTokenCount(tokensIn)) {
 					continue
 				}
-				const reads = typeof cacheReads === "number" ? cacheReads : 0
-				const writes = typeof cacheWrites === "number" ? cacheWrites : 0
+				if (cacheReads !== undefined && !isValidContextTokenCount(cacheReads)) {
+					continue
+				}
+				if (cacheWrites !== undefined && !isValidContextTokenCount(cacheWrites)) {
+					continue
+				}
+				const reads = cacheReads === undefined ? 0 : cacheReads
+				const writes = cacheWrites === undefined ? 0 : cacheWrites
 				const total = tokensIn + reads + writes
-				if (Number.isFinite(total) && total >= 0) {
+				if (isValidContextTokenCount(total)) {
 					return { value: total }
 				}
 			} catch {

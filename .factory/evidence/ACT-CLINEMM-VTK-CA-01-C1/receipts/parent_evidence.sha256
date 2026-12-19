@@ -1,0 +1,11 @@
+b835b47851a27017e209b101eff515c970bb8966b8284626145d8a27f3bfd70c  .factory/evidence/ACT-CLINEMM-VTK-CA-01/REPORT.md
+db7371dbc7f30e977ce01ff0f923fbad7fa55751373e85da10f64eff3c974521  .factory/evidence/ACT-CLINEMM-VTK-CA-01/mutants/baseline.dfy
+ea281dcdd00a134ce044d26fa96eaa231c370825b50dff03df5f3bd6d71ee19c  .factory/evidence/ACT-CLINEMM-VTK-CA-01/mutants/m1_cached_only.dfy
+5e64ccfbd3c68820dfe4bf664fa29a178f4776995dbde3329ae37592fcc5d0be  .factory/evidence/ACT-CLINEMM-VTK-CA-01/mutants/m2_inclusive_double_add.dfy
+aeada845709257e91a2fc317de47d5792ab3401910eb0455f51e507950f1f4a9  .factory/evidence/ACT-CLINEMM-VTK-CA-01/mutants/m3_absent_to_zero.dfy
+1fc394e672f97e841850d2f563eb685d96e3f3e7f1f8ac221684d05bb0051cad  .factory/evidence/ACT-CLINEMM-VTK-CA-01/mutants/m4_wrong_profile.dfy
+289073e672120fe1fd1f395822cd14747106a3a3d938f7e0761aba1148b16cca  .factory/evidence/ACT-CLINEMM-VTK-CA-01/receipts/dafny_baseline.txt
+68e06239b381c0afb276d24b5e1a8d1da232a66cd3f596f24841c19db62806ab  .factory/evidence/ACT-CLINEMM-VTK-CA-01/receipts/mutant_m1_cached_only.txt
+aa2364ec180bc719a50b706d9609b83b210750390091f6541d4d9b1005460648  .factory/evidence/ACT-CLINEMM-VTK-CA-01/receipts/mutant_m2_inclusive_double_add.txt
+9ab9ad99a1813c788c3106e5dea1c49c6ad3ea7685a32959b7831871c959ef2c  .factory/evidence/ACT-CLINEMM-VTK-CA-01/receipts/mutant_m3_absent_to_zero.txt
+762b1dbf05f0629fdc39dad51f147f6ffa26bd19e23e5cfa7bd8a34dd8341093  .factory/evidence/ACT-CLINEMM-VTK-CA-01/receipts/mutant_m4_wrong_profile.txt

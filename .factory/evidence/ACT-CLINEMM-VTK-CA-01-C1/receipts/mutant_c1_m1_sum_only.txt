@@ -1,0 +1,33 @@
+.factory/evidence/ACT-CLINEMM-VTK-CA-01-C1/mutants/c1_m1_sum_only.dfy(194,0): Error: a postcondition could not be proved on this return path
+    |
+194 | {}
+    | ^
+
+.factory/evidence/ACT-CLINEMM-VTK-CA-01-C1/mutants/c1_m1_sum_only.dfy(193,47): Related location: this is the postcondition that could not be proved
+    |
+193 |   ensures LegacyDisjointSum(Present(ti), r, w) == Invalid
+    |                                                ^^
+
+.factory/evidence/ACT-CLINEMM-VTK-CA-01-C1/mutants/c1_m1_sum_only.dfy(204,0): Error: a postcondition could not be proved on this return path
+    |
+204 | {}
+    | ^
+
+.factory/evidence/ACT-CLINEMM-VTK-CA-01-C1/mutants/c1_m1_sum_only.dfy(202,62): Related location: this is the postcondition that could not be proved
+    |
+202 |   ensures LegacyDisjointSum(Present(ti), Present(bad), other) == Invalid
+    |                                                               ^^
+
+.factory/evidence/ACT-CLINEMM-VTK-CA-01-C1/mutants/c1_m1_sum_only.dfy(234,0): Error: a postcondition could not be proved on this return path
+    |
+234 | {}
+    | ^
+
+.factory/evidence/ACT-CLINEMM-VTK-CA-01-C1/mutants/c1_m1_sum_only.dfy(233,84): Related location: this is the postcondition that could not be proved
+    |
+233 |   ensures LegacyDisjointSum(Present(positive), Present(-(read - positive)), Absent) == Invalid
+    |                                                                                     ^^
+
+
+Dafny program verifier finished with 16 verified, 3 errors
+EXIT:4

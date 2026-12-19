@@ -1,0 +1,5 @@
+# CMD: (apps/vscode) bun test src/sdk/__tests__/cache-economics-production-boundary01.ce01c02.test.ts src/sdk/__tests__/cache-economics-adversarial01.cead01.test.ts
+[0m[32m 25 pass[0m
+[0m[2m 0 fail[0m
+ 137 expect() calls
+Ran 25 tests across 2 files. [0m[2m[[1m566.00ms[0m[2m][0m

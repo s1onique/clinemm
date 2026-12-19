@@ -1,0 +1,5 @@
+# CMD: dafny verify tools/formal-verification/verification/vtk_ca.token-accounting.dfy
+4.11.0
+
+Dafny program verifier finished with 19 verified, 0 errors
+DAFNY_EXIT:0

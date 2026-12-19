@@ -1,0 +1,13 @@
+.factory/evidence/ACT-CLINEMM-VTK-CA-01-C1/mutants/c1_m2_absent_invalid.dfy(217,0): Error: a postcondition could not be proved on this return path
+    |
+217 | {}
+    | ^
+
+.factory/evidence/ACT-CLINEMM-VTK-CA-01-C1/mutants/c1_m2_absent_invalid.dfy(214,57): Related location: this is the postcondition that could not be proved
+    |
+214 |   ensures LegacyDisjointSum(Present(ti), Absent, Absent) == Exact(ti)
+    |                                                          ^^
+
+
+Dafny program verifier finished with 18 verified, 1 error
+EXIT:4

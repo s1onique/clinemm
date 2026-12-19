@@ -137,13 +137,104 @@ function defaultZero(o: Optional): int {
   if o.Present? then o.value else 0
 }
 
+// ACT-CLINEMM-VTK-CA-01-C1 (VTK-CA-01-C1): the EXPLICIT legacy
+// missingness/domain contract.
+//
+// The legacy disjoint profile's runtime numeric contract is the SAME
+// exact-integer domain admitted by `ValidTokenCount`:
+//
+//   - `tokensIn` is the REQUIRED bucket: ABSENT is UNKNOWN (no observation),
+//     PRESENT-but-invalid is INVALID (refused, never an exact occupancy);
+//   - `cacheReads` / `cacheWrites` are OPTIONAL legacy detail: ABSENT is the
+//     established legacy default of zero, but a PRESENT bucket must itself be
+//     a valid token count — a MALFORMED PRESENT bucket is NOT an absent bucket
+//     and is refused rather than coerced to zero;
+//   - the SUM is checked against the same domain: an aggregate outside it
+//     (overflow/rounding) is INVALID rather than an exact value.
+predicate OptionalBucketValid(o: Optional) {
+  match o
+  case Absent => true
+  case Present(v) => ValidTokenCount(v)
+}
+
 function LegacyDisjointSum(tokensIn: Optional, read: Optional, write: Optional): Normalized {
   match tokensIn
   case Absent => Unknown
   case Present(ti) =>
-    var total := ti + defaultZero(read) + defaultZero(write);
-    if ValidTokenCount(total) then Exact(total) else Invalid
+    if !ValidTokenCount(ti) then Invalid
+    else if !OptionalBucketValid(read) || !OptionalBucketValid(write) then Invalid
+    else
+      var total := ti + defaultZero(read) + defaultZero(write);
+      if ValidTokenCount(total) then Exact(total) else Invalid
 }
+
+// P05 (legacy domain correspondence) — a valid admitted legacy record (valid
+// required bucket, valid-or-absent optional buckets, valid sum) normalizes to
+// EXACTLY the sum of its buckets, which is itself inside the formal range.
+lemma P05_LegacyValidSumIsExact(ti: int, read: Optional, write: Optional)
+  requires ValidTokenCount(ti)
+  requires OptionalBucketValid(read) && OptionalBucketValid(write)
+  requires ValidTokenCount(ti + defaultZero(read) + defaultZero(write))
+  ensures LegacyDisjointSum(Present(ti), read, write)
+        == Exact(ti + defaultZero(read) + defaultZero(write))
+  ensures LegacyDisjointSum(Present(ti), read, write).Exact?
+  ensures 0 <= LegacyDisjointSum(Present(ti), read, write).value
+  ensures LegacyDisjointSum(Present(ti), read, write).value <= MAX_SAFE
+{}
+
+// P05 (legacy missingness) — an ABSENT required legacy bucket is UNKNOWN,
+// never exact zero.
+lemma P05_LegacyMissingRequiredIsUnknown(r: Optional, w: Optional)
+  ensures LegacyDisjointSum(Absent, r, w) == Unknown
+  ensures LegacyDisjointSum(Absent, r, w) != Exact(0)
+{}
+
+// P05 (legacy domain) — a PRESENT but malformed required bucket is INVALID,
+// even when the remaining buckets would sum into a plausible range.
+lemma P05_LegacyInvalidRequiredIsInvalid(ti: int, r: Optional, w: Optional)
+  requires !ValidTokenCount(ti)
+  ensures LegacyDisjointSum(Present(ti), r, w) == Invalid
+{}
+
+// P05 (legacy domain) — a PRESENT but malformed OPTIONAL bucket is refused:
+// a malformed present bucket is NOT an absent bucket, so the record is
+// INVALID rather than coerced to zero. Both optional positions are covered.
+lemma P05_LegacyInvalidOptionalIsInvalid(ti: int, bad: int, other: Optional)
+  requires ValidTokenCount(ti)
+  requires !ValidTokenCount(bad)
+  ensures LegacyDisjointSum(Present(ti), Present(bad), other) == Invalid
+  ensures LegacyDisjointSum(Present(ti), other, Present(bad)) == Invalid
+{}
+
+// P05 (legacy compatibility) — the established legacy default: ABSENT
+// optional cache detail with a valid required bucket is still an EXACT
+// observation of that bucket (valid legacy no-cache records are not broken).
+lemma P05_LegacyAbsentOptionalIsZero(ti: int)
+  requires ValidTokenCount(ti)
+  ensures LegacyDisjointSum(Present(ti), Absent, Absent) == Exact(ti)
+  ensures LegacyDisjointSum(Present(ti), Absent, Present(0)) == Exact(ti)
+  ensures LegacyDisjointSum(Present(ti), Present(0), Absent) == Exact(ti)
+{}
+
+// P05 (legacy overflow) — individually valid buckets whose SUM leaves the
+// exact safe-integer domain are INVALID, never an exact aggregate.
+lemma P05_LegacySumOverflowIsInvalid(u: int, r: Optional, w: Optional)
+  requires ValidTokenCount(u)
+  requires OptionalBucketValid(r) && OptionalBucketValid(w)
+  requires u + defaultZero(r) + defaultZero(w) > MAX_SAFE
+  ensures LegacyDisjointSum(Present(u), r, w) == Invalid
+{}
+
+// P05 (legacy component-isolation) — validating ONLY the sum hides an invalid
+// component behind cancellation: a negative component that cancels a valid
+// one yields a plausible numeric total, yet the record is INVALID.
+lemma P05_LegacyCancellingComponentIsInvalid(positive: int, read: int)
+  requires ValidTokenCount(positive)
+  requires ValidTokenCount(read)
+  requires read > positive
+  ensures !ValidTokenCount(positive - read)
+  ensures LegacyDisjointSum(Present(positive), Present(-(read - positive)), Absent) == Invalid
+{}
 
 // The selector: totalInputTokens authoritative when present, legacy otherwise.
 function SelectOccupancy(total: Optional, tokensIn: Optional, read: Optional, write: Optional): Normalized {

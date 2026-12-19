@@ -1,0 +1,194 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+src/shared/__tests__/getApiMetrics.test.ts:
+[0m[32m✓[0m [0mgetApiMetrics[2m >[0m[1m includes subagent_usage in aggregate totals[0m [0m[2m[0.13ms[0m[2m][0m
+[0m[32m✓[0m [0mgetApiMetrics[2m >[0m[1m ignores malformed usage payloads[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mgetLastApiReqTotalTokens[2m >[0m[1m uses only the latest api_req_started payload[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[32m✓[0m [0mgetLastApiReqTotalTokens[2m >[0m[1m keeps the last request's genuine total when a compaction divider postdates it (no ratio transfer across scales)[0m [0m[2m[0.01ms[0m[2m][0m
+[0m[32m✓[0m [0mgetLastApiReqTotalTokens[2m >[0m[1m does not compound multiple compactions into the last request total (post-repair behavior)[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mgetLastApiReqTotalTokens[2m >[0m[1m does not grow the request total when a compaction made the estimated context larger (post-repair: stale but truthful)[0m [0m[2m[0.01ms[0m[2m][0m
+[0m[32m✓[0m [0mgetLastApiReqTotalTokens[2m >[0m[1m leaves the request total unscaled when a completed compaction lacks token counters[0m [0m[2m[0.01ms[0m[2m][0m
+[0m[32m✓[0m [0mgetLastApiReqTotalTokens[2m >[0m[1m returns 0 when a compaction completed but no request preceded it[0m
+[0m[32m✓[0m [0mgetLastApiReqTotalTokens[2m >[0m[1m ignores compaction rows without a usable compacted size[0m [0m[2m[0.01ms[0m[2m][0m
+[0m[32m✓[0m [0mgetLastApiReqTotalTokens[2m >[0m[1m prefers a request newer than the last compaction[0m
+[0m[32m✓[0m [0mgetLastApiReqContextInputTokens[2m >[0m[1m returns tokensIn + cacheReads + cacheWrites from the last api_req_started payload[0m [0m[2m[0.04ms[0m[2m][0m
+[0m[32m✓[0m [0mgetLastApiReqContextInputTokens[2m >[0m[1m OpenAI-compatible inclusive cache accounting: tokensIn already contains the cached subset[0m [0m[2m[0.01ms[0m[2m][0m
+[0m[32m✓[0m [0mgetLastApiReqContextInputTokens[2m >[0m[1m Anthropic-native exclusive cache accounting: tokensIn excludes the cached subset[0m
+[0m[32m✓[0m [0mgetLastApiReqContextInputTokens[2m >[0m[1m Anthropic cache creation: cacheWrites contribute to context-input size[0m
+[0m[32m✓[0m [0mgetLastApiReqContextInputTokens[2m >[0m[1m tokensOut never contributes to context-input occupancy[0m
+[0m[32m✓[0m [0mgetLastApiReqContextInputTokens[2m >[0m[1m keeps the context-input total at the genuine prior observation when a compaction divider postdates it (Strategy-D: no ratio transfer across scales)[0m
+[0m[32m✓[0m [0mgetLastApiReqContextInputTokens[2m >[0m[1m [R0-A] consumer does not synthesize the LIVE-symptom wrong-scale value (~7.1k) post-repair[0m
+[0m[32m✓[0m [0mgetLastApiReqContextInputTokens[2m >[0m[1m returns 0 when no api_req_started message exists[0m
+[0m[32m✓[0m [0mgetLastApiReqContextInputTokens[2m >[0m[1m distinguishes an observed zero input count from no provider observation[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[32m✓[0m [0mgetLastApiReqContextInputTokens[2m >[0m[1m returns 0 when the api_req_started payload has no tokensIn[0m
+[0m[32m✓[0m [0mgetLastApiReqContextInputTokens[2m >[0m[1m ignores malformed api_req_started payloads[0m
+[0m[32m✓[0m [0mgetLastApiReqContextInputTokens[2m >[0m[1m [G2] does not synthesize a post-compaction request-input value by multiplying prior provider observation by the compaction H-space ratio[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[32m✓[0m [0mgetLastApiReqContextInputTokens[2m >[0m[1m [G3] uses the post-compaction api_req_started observation as ground truth (no retroactive ratio)[0m [0m[2m[0.01ms[0m[2m][0m
+[0m[32m✓[0m [0mgetLastApiReqContextInputTokens[2m >[0m[1m [G4] returns the genuine prior provider observation when no compaction has occurred[0m
+[0m[32m✓[0m [0mgetLastApiReqContextInputTokens[2m >[0m[1m [G5] preserves disjoint cacheReads/cacheWrites contribution (presentation conservation)[0m
+[0m[32m✓[0m [0mVTK-CA-01 context-occupancy token accounting[2m >[0m[1m T01: valid inclusive total + read => logical input is the inclusive total[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-CA-01 context-occupancy token accounting[2m >[0m[1m T02: cache-read variations leave the logical input unchanged (cache independence)[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-CA-01 context-occupancy token accounting[2m >[0m[1m T03: occupancy follows the designated invocation's total (read fixed)[0m [0m[2m[0.01ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-CA-01 context-occupancy token accounting[2m >[0m[1m T06: absent optional cache detail preserves a known total[0m
+[0m[32m✓[0m [0mVTK-CA-01 context-occupancy token accounting[2m >[0m[1m T07: malformed total is not promoted to an exact occupancy (no optimistic headroom)[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-CA-01 context-occupancy token accounting[2m >[0m[1m T09: the last (designated) invocation supersedes an earlier one[0m [0m[2m[0.01ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-CA-01 context-occupancy token accounting[2m >[0m[1m T12: cumulative cache read across requests does not become the occupancy[0m [0m[2m[0.01ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-CA-01 context-occupancy token accounting[2m >[0m[1m T13: a compaction divider does not force monotonic occupancy (prior observation retained)[0m [0m[2m[0.01ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-CA-01 context-occupancy token accounting[2m >[0m[1m legacy disjoint path (no inclusive total) is preserved unchanged[0m
+[0m[32m✓[0m [0mVTK-CA-01 context-occupancy token accounting[2m >[0m[1m inclusive total is never double-added with the cache read[0m
+[0m[1m869 |[0m 		text: JSON[0m[3m[1m.stringify[0m(payload),
+[0m[1m870 |[0m 	})
+[0m[1m871 |[0m 
+[0m[1m872 |[0m 	it([0m[32m"C02a: a fractional legacy total is refused, never an exact occupancy"[0m, () => {
+[0m[1m873 |[0m 		[0m[2m// RED before the C1 repair: returned { value: 1.5 }.[0m
+[0m[1m874 |[0m 		assert[0m[3m[1m.equal[0m(getLastApiReqContextInputObservation([apiReq({ tokensIn: [0m[33m1.5[0m })]), [0m[33mundefined[0m)
+               [31m[1m^[0m
+[0m[31mAssertionError[0m[2m:[0m [1mExpected values to be strictly equal:
+[32m+ actual[39m [31m- expected[39m
+
+[32m+[39m {
+[32m+[39m   value: 1.5
+[32m+[39m }
+[31m-[39m undefined
+[0m
+[0m      [2mat [0m[0m[1m[3minnerFail[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m50[0m[2m:[33m32[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mstrictEqual[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m181[0m[2m:[33m14[0m[2m)[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/[0m[36msrc/shared/__tests__/getApiMetrics.test.ts[0m[2m:[0m[33m874[0m[2m:[33m10[0m[2m)[0m
+[0m[31m✗[0m [0mVTK-CA-01-C1 legacy numeric-domain correspondence (P05)[2m >[0m[1m C02a: a fractional legacy total is refused, never an exact occupancy[0m [0m[2m[3.47ms[0m[2m][0m
+(node:63453) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+[0m[1m876 |[0m 	})
+[0m[1m877 |[0m 
+[0m[1m878 |[0m 	it([0m[32m"C02b: an unsafe-integer legacy total is refused"[0m, () => {
+[0m[1m879 |[0m 		[0m[2m// RED before the C1 repair: returned { value: 9007199254740992 }.[0m
+[0m[1m880 |[0m 		[0m[35mconst[0m unsafe = Number.MAX_SAFE_INTEGER + [0m[33m1[0m
+[0m[1m881 |[0m 		assert[0m[3m[1m.equal[0m(getLastApiReqContextInputObservation([apiReq({ tokensIn: unsafe })]), [0m[33mundefined[0m)
+               [31m[1m^[0m
+[0m[31mAssertionError[0m[2m:[0m [1mExpected values to be strictly equal:
+[32m+ actual[39m [31m- expected[39m
+
+[32m+[39m {
+[32m+[39m   value: 9007199254740992
+[32m+[39m }
+[31m-[39m undefined
+[0m
+[0m      [2mat [0m[0m[1m[3minnerFail[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m50[0m[2m:[33m32[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mstrictEqual[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m181[0m[2m:[33m14[0m[2m)[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/[0m[36msrc/shared/__tests__/getApiMetrics.test.ts[0m[2m:[0m[33m881[0m[2m:[33m10[0m[2m)[0m
+[0m[31m✗[0m [0mVTK-CA-01-C1 legacy numeric-domain correspondence (P05)[2m >[0m[1m C02b: an unsafe-integer legacy total is refused[0m [0m[2m[0.30ms[0m[2m][0m
+[0m[1m884 |[0m 	})
+[0m[1m885 |[0m 
+[0m[1m886 |[0m 	it([0m[32m"C02c: a negative legacy component is refused (cancellation cannot hide it)"[0m, () => {
+[0m[1m887 |[0m 		[0m[2m// RED before the C1 repair: tokensIn -5 + cacheReads 10 => { value: 5 };[0m
+[0m[1m888 |[0m 		[0m[2m// tokensIn -6965 + cacheReads 6965 => { value: 0 }.[0m
+[0m[1m889 |[0m 		assert[0m[3m[1m.equal[0m(getLastApiReqContextInputObservation([apiReq({ tokensIn: -[0m[33m5[0m, cacheReads: [0m[33m10[0m })]), [0m[33mundefined[0m)
+               [31m[1m^[0m
+[0m[31mAssertionError[0m[2m:[0m [1mExpected values to be strictly equal:
+[32m+ actual[39m [31m- expected[39m
+
+[32m+[39m {
+[32m+[39m   value: 5
+[32m+[39m }
+[31m-[39m undefined
+[0m
+[0m      [2mat [0m[0m[1m[3minnerFail[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m50[0m[2m:[33m32[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mstrictEqual[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m181[0m[2m:[33m14[0m[2m)[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/[0m[36msrc/shared/__tests__/getApiMetrics.test.ts[0m[2m:[0m[33m889[0m[2m:[33m10[0m[2m)[0m
+[0m[31m✗[0m [0mVTK-CA-01-C1 legacy numeric-domain correspondence (P05)[2m >[0m[1m C02c: a negative legacy component is refused (cancellation cannot hide it)[0m [0m[2m[0.09ms[0m[2m][0m
+[0m[1m894 |[0m 	})
+[0m[1m895 |[0m 
+[0m[1m896 |[0m 	it([0m[32m"C02d: an unsafe legacy component is refused"[0m, () => {
+[0m[1m897 |[0m 		[0m[2m// RED before the C1 repair: returned 9007199254741002 (unsafe).[0m
+[0m[1m898 |[0m 		[0m[35mconst[0m unsafe = Number.MAX_SAFE_INTEGER + [0m[33m1[0m
+[0m[1m899 |[0m 		assert[0m[3m[1m.equal[0m(getLastApiReqContextInputObservation([apiReq({ tokensIn: [0m[33m10[0m, cacheReads: unsafe })]), [0m[33mundefined[0m)
+               [31m[1m^[0m
+[0m[31mAssertionError[0m[2m:[0m [1mExpected values to be strictly equal:
+[32m+ actual[39m [31m- expected[39m
+
+[32m+[39m {
+[32m+[39m   value: 9007199254741002
+[32m+[39m }
+[31m-[39m undefined
+[0m
+[0m      [2mat [0m[0m[1m[3minnerFail[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m50[0m[2m:[33m32[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mstrictEqual[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m181[0m[2m:[33m14[0m[2m)[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/[0m[36msrc/shared/__tests__/getApiMetrics.test.ts[0m[2m:[0m[33m899[0m[2m:[33m10[0m[2m)[0m
+[0m[31m✗[0m [0mVTK-CA-01-C1 legacy numeric-domain correspondence (P05)[2m >[0m[1m C02d: an unsafe legacy component is refused[0m [0m[2m[0.08ms[0m[2m][0m
+[0m[1m900 |[0m 	})
+[0m[1m901 |[0m 
+[0m[1m902 |[0m 	it([0m[32m"C02e: a malformed OPTIONAL bucket is refused (not coerced to zero)"[0m, () => {
+[0m[1m903 |[0m 		[0m[2m// A malformed PRESENT optional bucket is NOT an absent optional bucket.[0m
+[0m[1m904 |[0m 		[0m[35mfor[0m ([0m[35mconst[0m bad of [-[0m[33m1[0m, [0m[33m1.5[0m, Number.MAX_SAFE_INTEGER + [0m[33m1[0m, [0m[32m"9"[0m, [0m[33mnull[0m]) {
+[0m[1m905 |[0m 			assert[0m[3m[1m.equal[0m(
+                [31m[1m^[0m
+[0m[31mAssertionError[0m[2m:[0m [1mExpected values to be strictly equal:
+[32m+ actual[39m [31m- expected[39m
+
+[32m+[39m {
+[32m+[39m   value: 99
+[32m+[39m }
+[31m-[39m undefined
+[0m
+[0m      [2mat [0m[0m[1m[3minnerFail[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m50[0m[2m:[33m32[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mstrictEqual[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m181[0m[2m:[33m14[0m[2m)[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/[0m[36msrc/shared/__tests__/getApiMetrics.test.ts[0m[2m:[0m[33m905[0m[2m:[33m11[0m[2m)[0m
+[0m[31m✗[0m [0mVTK-CA-01-C1 legacy numeric-domain correspondence (P05)[2m >[0m[1m C02e: a malformed OPTIONAL bucket is refused (not coerced to zero)[0m [0m[2m[0.09ms[0m[2m][0m
+[0m[1m913 |[0m 		}
+[0m[1m914 |[0m 	})
+[0m[1m915 |[0m 
+[0m[1m916 |[0m 	it([0m[32m"C02f: a legacy sum that overflows the exact domain is refused"[0m, () => {
+[0m[1m917 |[0m 		[0m[2m// RED before the C1 repair: MAX_SAFE + 1 via two buckets => unsafe 9007199254740992.[0m
+[0m[1m918 |[0m 		assert[0m[3m[1m.equal[0m(
+               [31m[1m^[0m
+[0m[31mAssertionError[0m[2m:[0m [1mExpected values to be strictly equal:
+[32m+ actual[39m [31m- expected[39m
+
+[32m+[39m {
+[32m+[39m   value: 9007199254740992
+[32m+[39m }
+[31m-[39m undefined
+[0m
+[0m      [2mat [0m[0m[1m[3minnerFail[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m50[0m[2m:[33m32[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mstrictEqual[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m181[0m[2m:[33m14[0m[2m)[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/[0m[36msrc/shared/__tests__/getApiMetrics.test.ts[0m[2m:[0m[33m918[0m[2m:[33m10[0m[2m)[0m
+[0m[31m✗[0m [0mVTK-CA-01-C1 legacy numeric-domain correspondence (P05)[2m >[0m[1m C02f: a legacy sum that overflows the exact domain is refused[0m [0m[2m[0.08ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-CA-01-C1 legacy numeric-domain correspondence (P05)[2m >[0m[1m C03a: valid legacy records and boundary values are preserved[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-CA-01-C1 legacy numeric-domain correspondence (P05)[2m >[0m[1m C03b: a valid legacy no-cache record keeps working (absent optional = zero)[0m [0m[2m[0.01ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-CA-01-C1 legacy numeric-domain correspondence (P05)[2m >[0m[1m C04a: an absent required legacy bucket is UNKNOWN (no observation), not zero[0m
+[0m[1m955 |[0m 	})
+[0m[1m956 |[0m 
+[0m[1m957 |[0m 	it([0m[32m"C04b: a malformed present bucket is distinct from an absent optional bucket"[0m, () => {
+[0m[1m958 |[0m 		[0m[2m// Absent optional => zero default (valid); present-but-malformed => refused.[0m
+[0m[1m959 |[0m 		assert[0m[3m[1m.deepEqual[0m(getLastApiReqContextInputObservation([apiReq({ tokensIn: [0m[33m42[0m })]), { value: [0m[33m42[0m })
+[0m[1m960 |[0m 		assert[0m[3m[1m.equal[0m(getLastApiReqContextInputObservation([apiReq({ tokensIn: [0m[33m42[0m, cacheReads: [0m[33m1.5[0m })]), [0m[33mundefined[0m)
+               [31m[1m^[0m
+[0m[31mAssertionError[0m[2m:[0m [1mExpected values to be strictly equal:
+[32m+ actual[39m [31m- expected[39m
+
+[32m+[39m {
+[32m+[39m   value: 43.5
+[32m+[39m }
+[31m-[39m undefined
+[0m
+[0m      [2mat [0m[0m[1m[3minnerFail[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m50[0m[2m:[33m32[0m[2m)[0m
+[0m      [2mat [0m[0m[1m[3mstrictEqual[0m[2m ([0m[0m[36mnode:assert[0m[2m:[0m[33m181[0m[2m:[33m14[0m[2m)[0m
+[0m      [2mat [0m[0m[2m<anonymous>[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/[0m[36msrc/shared/__tests__/getApiMetrics.test.ts[0m[2m:[0m[33m960[0m[2m:[33m10[0m[2m)[0m
+[0m[31m✗[0m [0mVTK-CA-01-C1 legacy numeric-domain correspondence (P05)[2m >[0m[1m C04b: a malformed present bucket is distinct from an absent optional bucket[0m [0m[2m[0.07ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-CA-01-C1 invocation/freshness authority (P06/P09)[2m >[0m[1m C05a: an earlier valid observation is returned as the previous-eligible observation when the latest total is malformed[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-CA-01-C1 invocation/freshness authority (P06/P09)[2m >[0m[1m C05b: an earlier valid observation is returned when the latest payload carries no usage at all (in-flight)[0m [0m[2m[0.01ms[0m[2m][0m
+[0m[32m✓[0m [0mVTK-CA-01-C1 invocation/freshness authority (P06/P09)[2m >[0m[1m C05c: an in-flight latest with no finalized observation never invents a latest exact fact[0m
+[0m[32m✓[0m [0mVTK-CA-01-C1 invocation/freshness authority (P06/P09)[2m >[0m[1m C05d: the latest valid observation supersedes the earlier one (no monotonicity assumption)[0m
+[0m[32m✓[0m [0mVTK-CA-01-C1 invocation/freshness authority (P06/P09)[2m >[0m[1m C05e: a model/provider switch with a different total follows the latest eligible observation[0m [0m[2m[0.01ms[0m[2m][0m
+
+[0m[2m7 tests failed:[0m
+[0m[31m✗[0m [0mVTK-CA-01-C1 legacy numeric-domain correspondence (P05)[2m >[0m[1m C02a: a fractional legacy total is refused, never an exact occupancy[0m [0m[2m[3.47ms[0m[2m][0m
+[0m[31m✗[0m [0mVTK-CA-01-C1 legacy numeric-domain correspondence (P05)[2m >[0m[1m C02b: an unsafe-integer legacy total is refused[0m [0m[2m[0.30ms[0m[2m][0m
+[0m[31m✗[0m [0mVTK-CA-01-C1 legacy numeric-domain correspondence (P05)[2m >[0m[1m C02c: a negative legacy component is refused (cancellation cannot hide it)[0m [0m[2m[0.09ms[0m[2m][0m
+[0m[31m✗[0m [0mVTK-CA-01-C1 legacy numeric-domain correspondence (P05)[2m >[0m[1m C02d: an unsafe legacy component is refused[0m [0m[2m[0.08ms[0m[2m][0m
+[0m[31m✗[0m [0mVTK-CA-01-C1 legacy numeric-domain correspondence (P05)[2m >[0m[1m C02e: a malformed OPTIONAL bucket is refused (not coerced to zero)[0m [0m[2m[0.09ms[0m[2m][0m
+[0m[31m✗[0m [0mVTK-CA-01-C1 legacy numeric-domain correspondence (P05)[2m >[0m[1m C02f: a legacy sum that overflows the exact domain is refused[0m [0m[2m[0.08ms[0m[2m][0m
+[0m[31m✗[0m [0mVTK-CA-01-C1 legacy numeric-domain correspondence (P05)[2m >[0m[1m C04b: a malformed present bucket is distinct from an absent optional bucket[0m [0m[2m[0.07ms[0m[2m][0m
+
+[0m[32m 43 pass[0m
+[0m[31m 7 fail[0m
+Ran 50 tests across 1 file. [0m[2m[[1m465.00ms[0m[2m][0m

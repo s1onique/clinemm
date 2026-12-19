@@ -1,0 +1,5 @@
+# CMD: (apps/vscode) bun test src/shared/__tests__/getApiMetrics.test.ts
+
+[0m[32m 50 pass[0m
+[0m[2m 0 fail[0m
+Ran 50 tests across 1 file. [0m[2m[[1m501.00ms[0m[2m][0m
