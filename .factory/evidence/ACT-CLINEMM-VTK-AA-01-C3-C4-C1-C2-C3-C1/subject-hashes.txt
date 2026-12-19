@@ -1,0 +1,12 @@
+HEAD=529fa1bd6d2bb27e2aab1d3e666dc5a85278f2bb
+TREE=47800594eda5c7200ac9952a2b1d07a1c35c4c7a
+BRANCH=main
+
+89a78d1b7f509b07e6eb01fa6e0a13962cc8093b7716ff7a8a5fbb8bc1651520  apps/vscode/src/sdk/sdk-session-event-coordinator.ts
+802d859517f481cdabb58f68dda3d5d35d370fae206d255bb9b23d2665c4acae  apps/vscode/src/sdk/SdkController.ts
+53c135063cb081b5a7f9c8e4b579c58165537dde3aee1c739ce244aa91b937d3  apps/vscode/src/sdk/__tests__/fixtures/aa01-c3-c3-c2-host-response-seam.ts
+c457d5faebe0f9920418df3ce17a6e4420afa07ca5546c5bba7c0e8f4a9e7ce7  apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4-c1.authentic-queue-consumption.host.test.ts
+6d51d27f7d6fdc3a7873e1c610f14fb2d1ee11d87a2674da4d285a3c4a3fa378  apps/vscode/vitest.config.aa01c3c3c4c1.ts
+6c8b64582c08b64a7be8b39ad0b4fc8df18ebf96acd4dc36c223639e6f15043a  sdk/packages/core/src/runtime/host/local-runtime-host.ts
+dab15f6229d32d324874355c400b46d686598a5491a310c50c965999d885a420  sdk/packages/core/src/runtime/turn-queue/pending-prompt-service.ts
+31a00ddc5a5f16e52c0cfe46e1e7b3bb39eed4dd111b9d0028bd25b6597d1ac3  tools/formal-verification/verification/aa01.auto-approval-authority.dfy

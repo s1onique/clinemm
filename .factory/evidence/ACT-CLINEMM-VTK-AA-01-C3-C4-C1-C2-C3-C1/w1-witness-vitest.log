@@ -1,0 +1,32 @@
+(node:79302) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.aa01c3c3c4c1.ts:13:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:79319) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4-c1.authentic-queue-consumption.host.test.ts > C3-C3-C4-C1 W1 — F01 authentic terminal wake consumption through the real host queue > Q12-1 same-owner notify J terminalizes through manager/receipt/Elm; the real host enqueues the wake with J lineage, claims/drains it and the wake-driven turn admits A once under scoped ALL
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4-c1.authentic-queue-consumption.host.test.ts > C3-C3-C4-C1 W1 — F01 authentic terminal wake consumption through the real host queue > Q12-1 same-owner notify J terminalizes through manager/receipt/Elm; the real host enqueues the wake with J lineage, claims/drains it and the wake-driven turn admits A once under scoped ALL
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4-c1.authentic-queue-consumption.host.test.ts > C3-C3-C4-C1 W1 — F01 authentic terminal wake consumption through the real host queue > Q12-1 same-owner notify J terminalizes through manager/receipt/Elm; the real host enqueues the wake with J lineage, claims/drains it and the wake-driven turn admits A once under scoped ALL 274ms
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4-c1.authentic-queue-consumption.host.test.ts > C3-C3-C4-C1 W1 — F01 authentic terminal wake consumption through the real host queue > Q12-2 while a DEFAULT-manual ordinary occurrence M is pending in a running local-host turn, J's queued wake is HELD in the real queue; bound M YES settles M once, then the drain claims the wake and its correlated turn emits eligible A 127ms
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4-c1.authentic-queue-consumption.host.test.ts > C3-C3-C4-C1 W1 — F01 negative, replay and foreign controls on the real host queue > Q12-3a bound NO on pending manual M admits M zero times; the held wake is consumed only after M's lawful turn settlement; late/duplicate terminal replay cannot re-enqueue or re-execute 115ms
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4-c1.authentic-queue-consumption.host.test.ts > C3-C3-C4-C1 W1 — F01 foreign owner and continuation/containment controls > Q12-3b foreign previous-owner J cannot enqueue or dispatch into B's REAL host queue; B-owned manual M is unaffected 118ms
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4-c1.authentic-queue-consumption.host.test.ts > C3-C3-C4-C1 W1 — F01 continuation/containment control > Q12-4 the production terminal-settlement re-evaluation trigger actually fired for the clean terminal fact, while a containment-failure residual produces no clean settlement, no wake, no queue grant 165ms
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4-c1.authentic-queue-consumption.host.test.ts > C3-C3-C4-C1 W2 — F02 authentic admission reachability with a current pending M > Q13-1/Q13-2 while M is pending, an eligible ordinary X driven through the REAL host ingress is QUEUED and held (0 admissions); after valid M YES the queued X executes once under live ALL with no inherited ASK 20ms
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4-c1.authentic-queue-consumption.host.test.ts > C3-C3-C4-C1 W2 — F02 identity and scope of a pending M > Q13-3 a stale/foreign bound response cannot grant or reassign M; a second ordinary occurrence cannot execute concurrently in one owner (EXCLUDED_BY_ACTUAL_GUARD); the current bound M YES settles only M 85ms
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4-c1.authentic-queue-consumption.host.test.ts > C3-C4-C1-C2-C3-01 W1 — CB-1 held: REAL coordinator decision while manual M is pending > CB-1 held: J's clean terminal ingress executes the production-selected decision on the ACTUAL coordinator while manual M is pending — the executed branch is the applicability guard (no deferred marker), M/J/queue identities conserved, zero M admission, no premature completion 71ms
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4-c1.authentic-queue-consumption.host.test.ts > C3-C4-C1-C2-C3-01 W2 — CB-2 release/refusal: REAL decision through genuine lifecycle ingress > CB-2 release/refusal: a REAL deferred-continuation marker registered by `handleSessionEvent(done)` is RELEASED by the production terminal ingress on J's clean terminal settlement; an adjacent containment-failure control keeps the refusal (no clean settlement/wake/grant) 128ms
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4-c1.authentic-queue-consumption.host.test.ts > C3-C3-C4-C1 host test isolation > isolated home directory is in place for the authentic host witnesses 1ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  11:00:43
+   Duration  5.38s (transform 2.81s, setup 0ms, import 4.22s, tests 1.11s, environment 0ms)
+
