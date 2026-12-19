@@ -308,7 +308,8 @@ function boundDigests(): { name: string; sha256: string }[] {
 /** Build validator arguments from the invocation, actual bytes and receipt. */
 function buildArgs(inv: Invocation): Args {
 	return {
-		expected: inv,
+		// Copy so a negative mutation never leaks into the shared invocation.
+		expected: { ...inv },
 		receipt: readJson(RECEIPT),
 		report: readJson(REPORT),
 		d1: readJson(D1),
@@ -430,7 +431,6 @@ function negatives(inv: Invocation): void {
 			"absent_committed_witness",
 			(a) => {
 				// Simulate a subject whose committed tree does NOT contain the witness.
-				a.expected.head = "f".repeat(40)
 				a.committedSources = a.committedSources.map((s) =>
 					s.path === WITNESS_PATH ? { path: s.path, blobSha: "", sha256: "" } : s,
 				)
@@ -465,13 +465,13 @@ function negatives(inv: Invocation): void {
 		[
 			"duplicate_designated_row",
 			(a) => {
-				// 4 rows still, but D4 duplicated and D3 absent.
+				// 4 rows still, but D1 duplicated and D4 absent.
 				a.report.testResults[0].assertionResults[3] = {
 					...a.report.testResults[0].assertionResults[0],
-					title: "MKT-D4 second copy",
+					title: "MKT-D1 second copy",
 				}
 			},
-			"DUPLICATE_REQUIRED_CASE:MKT-D4",
+			"DUPLICATE_REQUIRED_CASE:MKT-D1",
 		],
 		[
 			"unrelated_suite",
