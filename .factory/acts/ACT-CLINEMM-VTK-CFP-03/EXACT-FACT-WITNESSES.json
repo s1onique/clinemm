@@ -1,0 +1,92 @@
+{
+  "act_id": "ACT-CLINEMM-VTK-CFP-03",
+  "domain_ref": "EXACT-FACT-DOMAIN.json",
+  "witness_file": "sdk/packages/core/src/runtime/host/cfp03.exact-fact-correspondence.witness.test.ts",
+  "receipt": "gate-w3-connected-witness-test.txt (4/4 PASS, VITEST_EXIT=0)",
+  "evidence_class": "SYNTHETIC_REAL_PRODUCTION_SEAM — real LocalRuntimeHost + real FileSessionService durable atomic file + real projectSessionCompactionState consumer; deterministic summarizer double; NOT LIVE",
+  "connected_chain": "independent canonical fixture -> real host createSessionCompactionStateAwarePrepareTurn -> real saveState -> persistActiveSessionCompactionState -> enqueueCompactionStateWrite -> persistSessionCompactionState -> FileSessionService atomic file -> readSessionCompactionState + parseSessionCompactionState -> projectSessionCompactionState consumer -> independent compareExactFacts",
+  "identity_binding": "candidate/session/conversation_id/source_message_count/source_prefix_hash/durable file/consumer all bound to the same sessionId transition",
+  "expected_record_fixture": [
+    { "alias": "ev-0", "toolLabel": "run_commands", "status": "succeeded", "subjects": ["echo"], "commandCount": 1 },
+    { "alias": "ev-1", "toolLabel": "run_commands", "status": "succeeded", "subjects": ["ls"], "commandCount": 1 }
+  ],
+  "witnesses": {
+    "C01": {
+      "scenario": "Normal successful compaction, nonempty domain (6 canonical messages, 2 verified tool outcomes)",
+      "expected": [
+        { "alias": "ev-0", "toolLabel": "run_commands", "status": "succeeded", "subjects": ["echo"], "commandCount": 1 },
+        { "alias": "ev-1", "toolLabel": "run_commands", "status": "succeeded", "subjects": ["ls"], "commandCount": 1 }
+      ],
+      "actual": [
+        { "alias": "ev-0", "toolLabel": "run_commands", "status": "succeeded", "subjects": ["echo"], "commandCount": 1 },
+        { "alias": "ev-1", "toolLabel": "run_commands", "status": "succeeded", "subjects": ["ls"], "commandCount": 1 }
+      ],
+      "differences": [],
+      "match": true,
+      "durable": "real FileSessionService atomic replacement + readSessionCompactionState + parseSessionCompactionState; on-disk file parsed; conversation_id=sessionId; source_message_count=6",
+      "consumer": "projectSessionCompactionState(state, h0) parsed the same two exact records",
+      "canonical_source": "extractVerifiedToolOutcomes(canonicalSourceMessages(h0)) identities call_cfp03_a, call_cfp03_b; canonical transcript unchanged",
+      "result": "PASS"
+    },
+    "C02": {
+      "scenario": "Second genuine compaction after legitimate canonical append (h0 canonical 6 -> h1 canonical 8)",
+      "expected_second": [
+        { "alias": "ev-0", "toolLabel": "run_commands", "status": "succeeded", "subjects": ["echo"], "commandCount": 1 },
+        { "alias": "ev-1", "toolLabel": "run_commands", "status": "succeeded", "subjects": ["ls"], "commandCount": 1 },
+        { "alias": "ev-2", "toolLabel": "run_commands", "status": "succeeded", "subjects": ["pwd"], "commandCount": 1 }
+      ],
+      "actual_second": [
+        { "alias": "ev-0", "toolLabel": "run_commands", "status": "succeeded", "subjects": ["echo"], "commandCount": 1 },
+        { "alias": "ev-1", "toolLabel": "run_commands", "status": "succeeded", "subjects": ["ls"], "commandCount": 1 },
+        { "alias": "ev-2", "toolLabel": "run_commands", "status": "succeeded", "subjects": ["pwd"], "commandCount": 1 }
+      ],
+      "differences": [],
+      "match": true,
+      "earlier_facts_conserved": true,
+      "durable": "state2.source_message_count=8; source_prefix_hash differs from state1; distinct narratives; both compactions published 'compacted' notice; real durable commits",
+      "consumer": "projectSessionCompactionState(state2, h1) parsed the same three exact records",
+      "result": "PASS"
+    },
+    "C03": {
+      "scenario": "Contradictory/omitting narrative ('NOT_EXECUTED' / failure) over the same canonical transcript",
+      "expected": [
+        { "alias": "ev-0", "toolLabel": "run_commands", "status": "succeeded", "subjects": ["echo"], "commandCount": 1 },
+        { "alias": "ev-1", "toolLabel": "run_commands", "status": "succeeded", "subjects": ["ls"], "commandCount": 1 }
+      ],
+      "actual": [
+        { "alias": "ev-0", "toolLabel": "run_commands", "status": "succeeded", "subjects": ["echo"], "commandCount": 1 },
+        { "alias": "ev-1", "toolLabel": "run_commands", "status": "succeeded", "subjects": ["ls"], "commandCount": 1 }
+      ],
+      "differences": [],
+      "match": true,
+      "narrative_acceptance": "incumbent accepted the lossy/contradicting prose (NOT_EXECUTED present) — distinguished from typed corruption; canonical source unchanged; canonical outcome identities still present",
+      "result": "PASS"
+    },
+    "C04": {
+      "scenario": "Comparator/fixture negative controls using the SAME compareExactFacts used by C01-C03",
+      "controls": [
+        { "control": "same count, alias swap (identity changed)", "distinguished": true },
+        { "control": "same identity, wrong canonical payload (subjects pwd vs ls)", "distinguished": true },
+        { "control": "same identity, wrong status (failed vs succeeded)", "distinguished": true },
+        { "control": "missing fact (count differs)", "distinguished": true },
+        { "control": "emitted-format duplicate alias (ev-1 -> ev-0), parser+comparator", "distinguished": true }
+      ],
+      "note": "comparator/fixture control only; NOT an assumed production admission rejection",
+      "result": "PASS"
+    },
+    "C05": {
+      "scenario": "Local refusal boundary (cancelled while QUEUED / stale-commit)",
+      "status": "PARTIAL — reuses unchanged parent CMP06 refusal fixtures (local-runtime-host.cmp06-durable-commit-authority01.test.ts); NOT re-executed as a new connected C01-C04-style witness in this ACT",
+      "parent_evidence": "CFP-02 PRODUCTION-CORRESPONDENCE.json reused_parent_witnesses: cmp06-durable-commit-authority01.test.ts",
+      "observation": "parent CMP06 fixture shows a cancelled-while-queued candidate NOT persisted and prior state conserved; explicitly scoped here, not re-proved end-to-end",
+      "result": "PARTIAL"
+    }
+  },
+  "historical_wrapper_conserved": {
+    "file": "sdk/packages/core/src/extensions/context/cfp02.compaction-fact-conservation.witness.test.ts",
+    "status": "CONSERVED as historical 2/2 wrapper observation (R02/R06); NOT retroactively labelled a real durable witness"
+  },
+  "source_identity": {
+    "subject_note": "exact blob binding recorded at delivery in terminal.md and SHA256SUMS"
+  }
+}

@@ -1,0 +1,11 @@
+BUILD_EXIT=3
+
+Dafny program verifier finished with 1 verified, 0 errors
+Error: Unable to start node.js (node): An error occurred trying to start process 'node' with working directory '/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/tools/formal-verification/verification'. No such file or directory
+
+ARTIFACT_SHA256=25380c7867d20829181c496469fc34dcd0ae4e664792ce885eb66c78787beab6
+RUN_EXIT=0
+WITNESS|outcome=Committed|authority_count=2|authority_same=true|transcript_same=true|narrative_changed=true|boundary_changed=true|carry_forward_before=1|carry_forward_after=1
+STALE|outcome=Refused(StaleState)|state_unchanged=true|authority_same=true
+CANCELLED|outcome=Refused(Cancelled)|state_unchanged=true
+

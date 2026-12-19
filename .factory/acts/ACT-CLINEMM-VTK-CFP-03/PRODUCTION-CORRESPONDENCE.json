@@ -1,0 +1,63 @@
+{
+  "act_id": "ACT-CLINEMM-VTK-CFP-03",
+  "parent_act": "ACT-CLINEMM-VTK-CFP-02",
+  "entry_head": "01b74e0f02625c4ea1c988538818f330160aaaa5",
+  "entry_tree": "e7950d84d5cdb94ad2a298d169a3eef103774f87",
+  "scope": "local runtime host compaction seam + declared EXACT-FACT-DOMAIN subdomain (carried verified tool outcomes); non-local hosts OUT_OF_SCOPE",
+  "evidence_kinds": {
+    "kernel_theorem": "Dafny 4.11.0 proof (PROOF-RESULTS via cfp02-formal-verify-receipt.json, 49 verified / 0 errors)",
+    "constructive_adverse": "M07_EventProjectionDiscriminator finite lemma; mutant-M07.txt EXPECTED_PROPERTY_REJECTED",
+    "executed_model_witness": "harness-witness.txt rows (bun executes Dafny artifact; host has bun, no node — recorded)",
+    "connected_local_witness": "gate-w3-connected-witness-test.txt (4/4 PASS; real LocalRuntimeHost + FileSessionService + projectSessionCompactionState consumer; deterministic summarizer double; NOT LIVE)",
+    "classifier_regression": "gate-w1a-classifier-regression.txt (17/17 PASS; historical M07 timeout negative control)"
+  },
+  "rows": [
+    {
+      "kernel_op": "Step committed branch (K01/K02/K06)",
+      "source_anchor": "compaction.ts:createCompactionStateAwarePrepareTurn -> saveState ((state, sourceMessages, abortSignal)) ; local-runtime-host.ts:1314 createCompactionStateAwarePrepareTurn, :1584 saveState -> persistActiveSessionCompactionState, :3392 persistActiveSessionCompactionState -> enqueueCompactionStateWrite -> persistSessionCompactionState",
+      "observed": "C01/C02: real durable FileSessionService atomic write; readSessionCompactionState/parseSessionCompactionState; projectSessionCompactionState parsed the SAME exact carried facts; source_message_count 6 then 8; conversation_id=sessionId",
+      "unproved": "real summarizer semantics; whole call graph frame; non-compaction writers"
+    },
+    {
+      "kernel_op": "N(s) narrative independence (K03)",
+      "source_anchor": "SessionCompactionState.messages[] compaction_summary metadata.summary (session-compaction.ts:32)",
+      "observed": "C03: adverse narrative accepted; deterministic carried facts still exact; canonical transcript unchanged",
+      "unproved": "arbitrary natural-language semantic preservation NOT CLAIMED"
+    },
+    {
+      "kernel_op": "C(s) carry-forward + exact decoder",
+      "source_anchor": "evidence-continuity.ts:2751 applyVerifiedEvidenceToCompactedMessages, :2186 renderEvidenceSection, :1736 extractVerifiedToolOutcomes, :2070 EVIDENCE_REFERENCE_ALIAS_PREFIX",
+      "observed": "C01/C02: exact alias/label/status/subjects/commandCount equality; independent expected from extractVerifiedToolOutcomes canonical source; precise parser tied to emitted format",
+      "unproved": "canonical toolUseId/provenance NOT carried (publication-local alias by design, labelled unrecoverable); other carry-forward sections not individually witnessed"
+    },
+    {
+      "kernel_op": "B(s) boundary validity (FP-05 guards)",
+      "source_anchor": "session-compaction.ts:25 schema, :201 createSessionCompactionState, :229 projectSessionCompactionState, :261 parseSessionCompactionState; local-runtime-host.ts:3342 isCompactionStateForSession, :3363 canPersistCompactionState, :3314 isIncomingCompactionStateStale",
+      "observed": "C01/C02 sidecars projectable over their canonical transcript; real guard path executed for commit",
+      "unproved": "sha256 collision-freedom (TCB)"
+    },
+    {
+      "kernel_op": "Refusal atomicity (K04 stale/cancel)",
+      "source_anchor": "local-runtime-host.ts:3392 persistActiveSessionCompactionState abortSignal durable commit boundary; parent cmp06 fixtures",
+      "observed": "C05 PARTIAL — reuses unchanged parent CMP06 refusal fixtures; NOT re-proved end-to-end here",
+      "unproved": "async queue interleavings beyond the traced seam; crash/restart"
+    },
+    {
+      "kernel_op": "Replay equivalence + event omission (K05, M07)",
+      "source_anchor": "kernel EventTrace/Replay/ApplyEventAuthorities; new M07_EventProjectionDiscriminator",
+      "observed": "genuine adverse: M07 mutation yields postcondition failure at M07_EventProjectionDiscriminator (NOT timeout); historical M07 timeout correctly classified TIMEOUT_OR_RESOURCE_INCONCLUSIVE",
+      "unproved": "real concurrent replay orders (CFP-04)"
+    }
+  ],
+  "connected_witnesses": {
+    "C01": "PASS", "C02": "PASS", "C03": "PASS", "C04": "PASS", "C05": "PARTIAL"
+  },
+  "exclusions": [
+    "NON_LOCAL_HOST_LINEARIZATION = UNPROVEN / OUT_OF_SCOPE",
+    "ARBITRARY_NARRATIVE_SEMANTIC_PRESERVATION = NOT_CLAIMED",
+    "FULL_CONCURRENCY_AND_RECOVERY = CFP04_SUBJECT",
+    "LIVE_QUALIFICATION = PENDING_OPERATOR",
+    "VSIX_PACKAGING = NOT_AUTHORIZED / NOT_EXECUTED",
+    "manual VSCode compaction seam NOT_EXECUTED"
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "act_id": "ACT-CLINEMM-VTK-CFP-03",
+  "parent_act": "ACT-CLINEMM-VTK-CFP-02",
+  "entry_head": "01b74e0f02625c4ea1c988538818f330160aaaa5",
+  "entry_tree": "e7950d84d5cdb94ad2a298d169a3eef103774f87",
+  "domain_id": "CFP03-CARRIED-VERIFIED-TOOL-OUTCOMES",
+  "scope_note": "Bounded, declared subdomain ONLY. This is NOT all ten parent fact classes, NOT arbitrary prose semantics, NOT the full TWL/terminal lattice, NOT all schedules.",
+  "class_id": "EvidenceAndVerification",
+  "owning_scope": "session/conversation (SessionCompactionState.conversation_id == sessionId)",
+  "facts": [
+    {
+      "fact_identity_canonical": "call_cfp03_a",
+      "owning_scope": "conversation/session (e.g. cfp03-c01-normal)",
+      "authority_owner": "canonical transcript T(s) via extractVerifiedToolOutcomes (evidence-continuity.ts) — real source record semantics",
+      "canonical_source_record": "tool_use id=call_cfp03_a (run_commands {commands:['echo alpha']}) + matching successful tool_result",
+      "canonical_value": {
+        "toolName": "run_commands",
+        "status": "succeeded",
+        "sourceIndex": 1,
+        "evidence": { "subjects": ["echo"], "commandCount": 1 }
+      },
+      "carried_representation": "verified-tool-outcomes section line derived from the canonical boundary prefix",
+      "exact_decoder": "parseCarriedFactsFromText (precise regex on the documented emitted format; does not call the renderer)",
+      "expected_carried_record": { "alias": "ev-0", "toolLabel": "run_commands", "status": "succeeded", "subjects": ["echo"], "commandCount": 1 },
+      "absent_or_unrecoverable": [
+        "canonical toolUseId (deliberately replaced by a publication-local alias by design)",
+        "sourceIndex",
+        "provenance",
+        "revision"
+      ]
+    },
+    {
+      "fact_identity_canonical": "call_cfp03_b",
+      "owning_scope": "conversation/session (same as call_cfp03_a)",
+      "authority_owner": "canonical transcript T(s) via extractVerifiedToolOutcomes (evidence-continuity.ts)",
+      "canonical_source_record": "tool_use id=call_cfp03_b (run_commands {commands:['ls']}) + matching successful tool_result",
+      "canonical_value": {
+        "toolName": "run_commands",
+        "status": "succeeded",
+        "sourceIndex": 3,
+        "evidence": { "subjects": ["ls"], "commandCount": 1 }
+      },
+      "carried_representation": "verified-tool-outcomes section line derived from the canonical boundary prefix",
+      "exact_decoder": "parseCarriedFactsFromText",
+      "expected_carried_record": { "alias": "ev-1", "toolLabel": "run_commands", "status": "succeeded", "subjects": ["ls"], "commandCount": 1 },
+      "absent_or_unrecoverable": [
+        "canonical toolUseId (publication-local alias by design)",
+        "sourceIndex",
+        "provenance",
+        "revision"
+      ]
+    }
+  ],
+  "carried_decoder": {
+    "emitted_format": "heading '## Verified tool outcomes (canonical record)' then '<!-- cline-evidence:begin -->' then lines '- <label> (<alias>): succeeded[ — <details>]' then '<!-- cline-evidence:end -->'",
+    "line_grammar": "^- (.+) \\((ev-\\d+)\\): (\\w+)(?: — (.*))?$ ; details split by '; ', leading '<N> commands' is commandCount, remaining tokens are subjects",
+    "alias_semantics": "publication-local ev-N, sequence number in first-seen canonical outcome order (built per render)",
+    "renderer_under_test": "renderEvidenceSection (evidence-continuity.ts) — NOT used to derive expected values"
+  },
+  "separation": {
+    "A(s)": "registered verified-outcome authority: extractVerifiedToolOutcomes(canonicalSourceMessages(T(s))) — independently owned by evidence-continuity.ts",
+    "T(s)": "canonical transcript: canonicalSourceMessages(messages); conserved unchanged by the compaction-only step",
+    "B(s)": "sidecar boundary: SessionCompactionState {version, updated_at, conversation_id, source_message_count, source_prefix_hash, source_last_message_key}",
+    "C(s)": "deterministic carried facts: the verified-tool-outcomes section derived from the boundary prefix (NOT an abstract map alone)",
+    "N(s)": "untrusted narrative: compaction_summary metadata.summary prose; may omit/contradict, never authority",
+    "E(s)": "legitimate canonical appends between compactions (ordered authorized events)"
+  },
+  "consumer": {
+    "named_consumer": "projectSessionCompactionState(state, canonicalMessages) — the production deterministic projector; the carried section lives in the projected compaction_summary message",
+    "deterministic": true,
+    "external_model_call": false,
+    "provider_projection": "MessageBuilder.buildForApi is the provider-visible projection; model compliance/comprehension NOT claimed"
+  },
+  "labelled_absences": [
+    "canonical tool-call identity / provenance is NOT carried (publication-local alias ev-N by design)",
+    "no revision attribute exists in the carried section",
+    "the carried section represents verified SUCCESS only; failed/unknown outcomes are rejected by the extractor and are absent by design",
+    "sourceIndex is not carried"
+  ],
+  "supported_fields_compared": ["alias", "toolLabel", "status", "subjects", "commandCount"],
+  "monotonicity_note": "The kernel Collect model is monotone under unique registrations. The real extractor sorts by sourceIndex and keeps the most recent MAX_CARRIED_OUTCOMES=12; this witness stays well under 12 and does not exercise replacement/revocation/expiry/capacity transitions. No monotone carry-forward across supersession or capacity change is claimed.",
+  "comparison_rule": "compareExactFacts(expected, actual) deep-compares every field above and the count; count equality alone is never sufficient"
+}

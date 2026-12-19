@@ -1,0 +1,99 @@
+{
+  "act_id": "ACT-CLINEMM-VTK-CFP-03",
+  "parent_act": "ACT-CLINEMM-VTK-CFP-02",
+  "disposition": "D1 CFP03_EXACT_LOCAL_FACT_CORRESPONDENCE_SOURCE_QUALIFIED",
+  "status_vocabulary": {
+    "abstract_proof": ["VERIFIED", "PARTIAL", "NOT_EXECUTED", "NOT_APPLICABLE"],
+    "production_correspondence": ["ESTABLISHED_BOUNDED", "PARTIAL", "NOT_ESTABLISHED", "OUT_OF_SCOPE", "OPEN"]
+  },
+  "note": "VERIFIED refers ONLY to the Dafny theorem. ESTABLISHED_BOUNDED refers ONLY to the declared EXACT-FACT-DOMAIN subdomain and the executed local witness; NOT a proof about all runtime facts, all schedules, crash/restart or non-local hosts.",
+  "parity_with_parent": "Parent CFP-02 valid proof results (K01-K06, non-vacuity, 2/2 wrapper R02/R06) preserved. Over-strong CFP-02 production-correspondence rows superseded here; parent evidence NOT modified, R02/R06 remain historical wrapper observations.",
+  "rows": [
+    {
+      "fp": "FP-01",
+      "obligation": "Conservation: every required active fact preserved; no silent drop",
+      "abstract_proof": "VERIFIED",
+      "production_correspondence": "ESTABLISHED_BOUNDED",
+      "scope": "Kernel Theorem_K01_K02_Conservation (both outcomes) preserved. Production: C01/C02/C03 connected local durable + consumer exact equality for two EvidenceAndVerification facts (identity, alias order, label, status, subjects, commandCount). Real call-graph frame and all classes NOT claimed.",
+      "refs": ["EXACT-FACT-WITNESSES.json#C01", "EXACT-FACT-DOMAIN.json"]
+    },
+    {
+      "fp": "FP-02",
+      "obligation": "Integrity: canonical value, scope, identity, typed status (not cardinality)",
+      "abstract_proof": "VERIFIED",
+      "production_correspondence": "ESTABLISHED_BOUNDED",
+      "scope": "Kernel map equality over (class,scope,identity)+Fact conserved. Production: C01/C02 exact field equality; C04 comparator negative controls (alias swap, wrong payload, wrong status, missing fact) all distinguished. Canonical toolUseId/provenance NOT carried (labelled).",
+      "refs": ["EXACT-FACT-WITNESSES.json#C04", "mutant-M03.txt"]
+    },
+    {
+      "fp": "FP-03",
+      "obligation": "Provenance: preserved evidence identity + recoverable reference",
+      "abstract_proof": "PARTIAL",
+      "production_correspondence": "PARTIAL",
+      "scope": "Kernel typed provenance conserved; storage authenticity NOT proved. Production: carried section deliberately does NOT carry canonical tool-call id/provenance (publication-local ev-N alias by design) — labelled unrecoverable from the carried section; canonical identity conserved in T(s) and the provider-visible tail.",
+      "refs": ["EXACT-FACT-DOMAIN.json#labelled_absences", "EXACT-FACT-WITNESSES.json#C01"]
+    },
+    {
+      "fp": "FP-04",
+      "obligation": "Non-fabrication: compaction alone cannot register/settle/supersede/elevate a narrative claim",
+      "abstract_proof": "VERIFIED",
+      "production_correspondence": "ESTABLISHED_BOUNDED",
+      "scope": "Kernel Theorem_K03_NarrativeIndependent conserved; M04 re-qualified under corrected classifier. Production: C03 adverse narrative ('NOT_EXECUTED') accepted as prose but deterministic carried facts exact; canonical transcript unchanged; no narrative-derived fact promotion observed.",
+      "refs": ["EXACT-FACT-WITNESSES.json#C03", "mutant-M04.txt"]
+    },
+    {
+      "fp": "FP-05",
+      "obligation": "Supersession: legitimate order/status preserved; stale values not resurrected",
+      "abstract_proof": "VERIFIED",
+      "production_correspondence": "PARTIAL",
+      "scope": "Kernel K04 lemmas conserved; M05/M06 re-qualified. Production: source guards match kernel; local stale/queue refusal covered by unchanged parent CMP06 fixtures (C05), NOT re-executed here. Revocation/expiry and bounded-selection transitions NOT exercised.",
+      "refs": ["EXACT-FACT-WITNESSES.json#C05", "mutant-M05.txt", "mutant-M06.txt"]
+    },
+    {
+      "fp": "FP-06",
+      "obligation": "Obligation conservation: typed pending/settled, observed/consumed preserved",
+      "abstract_proof": "PARTIAL",
+      "production_correspondence": "PARTIAL",
+      "scope": "Kernel status lattice Pending|Active|Settled|Superseded|Revoked conserved; production TWL/terminal lattice NOT formalised beyond the bounded verified-outcome subdomain (carries success only). No claim about all TWL/terminal state.",
+      "refs": ["EXACT-FACT-DOMAIN.json#labelled_absences"]
+    },
+    {
+      "fp": "FP-07",
+      "obligation": "Compositionality: induction over finite compactions + interleaved event replay",
+      "abstract_proof": "VERIFIED",
+      "production_correspondence": "ESTABLISHED_BOUNDED",
+      "scope": "Kernel Theorem_K05_ReplayEquivalence conserved. GENUINE adverse discriminator: finite constructive lemma M07_EventProjectionDiscriminator fails on the event-omission mutation (postcondition failure, NOT timeout); historical M07 timeout correctly rejected as TIMEOUT_OR_RESOURCE_INCONCLUSIVE. Production: C02 two genuine compactions with legitimate append establish this concrete trace, not all concurrent replay orders (CFP-04 subject).",
+      "refs": ["QUALIFICATION-INTEGRITY.md#W1b", "mutant-M07.txt", "EXACT-FACT-WITNESSES.json#C02"]
+    },
+    {
+      "fp": "FP-08",
+      "obligation": "Atomicity: reject/stale/cancel/failure preserves committed authority; linearization identified",
+      "abstract_proof": "VERIFIED",
+      "production_correspondence": "PARTIAL",
+      "scope": "Kernel refusal leaves state unchanged (Lemma_StaleRefused, M08 re-qualified). Production: C01/C02 local exact durable-commit witness (real FileSessionService atomic file + readback); C05 local refusal reuses unchanged parent CMP06 fixtures. Crash-consistency/restart and non-local hosts NOT assumed.",
+      "refs": ["EXACT-FACT-WITNESSES.json#C01", "mutant-M08.txt"]
+    },
+    {
+      "fp": "FP-09",
+      "obligation": "Availability: required fact available in canonical form at named deterministic consumer boundary",
+      "abstract_proof": "VERIFIED",
+      "production_correspondence": "ESTABLISHED_BOUNDED",
+      "scope": "Kernel C(s) conservation/monotonicity conserved (abstract PARTIAL for consumer availability alone). Production: named deterministic consumer projectSessionCompactionState observed carrying the same exact facts in C01/C02; no external model call; model comprehension NOT claimed.",
+      "refs": ["EXACT-FACT-WITNESSES.json#C01", "EXACT-FACT-DOMAIN.json#consumer"]
+    },
+    {
+      "fp": "FP-10",
+      "obligation": "Boundedness/totality: fixed capacity cannot force dropping required authority; overflow represented",
+      "abstract_proof": "NOT_APPLICABLE",
+      "production_correspondence": "OPEN",
+      "scope": "Explicit OPEN / NOT_EXECUTED. No source-supported overflow path modelled; witness stays under MAX_CARRIED_OUTCOMES=12 and does not exercise capacity-drop. No drop-on-overflow theorem claimed.",
+      "refs": ["EXACT-FACT-DOMAIN.json#monotonicity_note"]
+    }
+  ],
+  "production_enforcement": "UNCHANGED",
+  "non_local_host_linearization": "UNPROVEN / OUT_OF_SCOPE",
+  "arbitrary_narrative_semantic_preservation": "NOT_CLAIMED",
+  "full_concurrency_and_recovery": "CFP04_SUBJECT",
+  "live_qualification": "PENDING_OPERATOR",
+  "vsix_packaging": "NOT_AUTHORIZED / NOT_EXECUTED"
+}
