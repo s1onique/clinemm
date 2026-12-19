@@ -1,0 +1,312 @@
+{
+  "act_id": "ACT-CLINEMM-VTK-CFP-01",
+  "entry_head": "32f3acf2b263a75bb47719053c37eac92ef41292",
+  "entry_tree": "eea138a90fb73100c8caed122a057820cf674032",
+  "disposition_vocabulary": [
+    "INDEPENDENT_OF_COMPACTION",
+    "RETAINED_BY_MECHANISM",
+    "LOSS_OR_MUTATION_WITNESSED",
+    "UNKNOWN",
+    "UNREGISTERED_NARRATIVE",
+    "NOT_APPLICABLE"
+  ],
+  "note": "Recon classifications, not formal proofs. Preservation of an identity/hash alone is insufficient if the authoritative value cannot be recovered. Unregistered free text is NOT counted as formally preserved.",
+  "classes": [
+    {
+      "class_id": "session_task_epoch_identity",
+      "authority_owner": "core compaction seam decision identity + local runtime host session record",
+      "source_symbols": [
+        "sdk/packages/core/src/extensions/context/compaction.ts: decisionIdForObservation/decisionOrdinalForObservation",
+        "sdk/packages/core/src/types/config.ts: CoreSessionConfig.sessionId",
+        "apps/vscode/src/sdk/hep-compaction-shadow.ts:135 HepCompactionShadowObservationIdentity / epochProvider"
+      ],
+      "canonical_value_concept": "sessionId, conversationId, iteration, preparationRequestId, decisionId, decisionOrdinal, authoritative execution epoch",
+      "identity_and_scope": "bound to session/decision; carried outside the compaction sidecar",
+      "revision_or_ordering": "per-session monotonic decision ordinal; epoch resolved at observation time",
+      "status_and_supersession": "not superseded by compaction; owned outside candidate",
+      "provenance_reference": "LocalRuntimeHost session record + decision identity minted at the seam",
+      "pre_compaction_location": "context/config passed into prepareTurn; session record",
+      "post_compaction_location": "unchanged config/context; session record unchanged by compaction",
+      "serialization_recovery_boundary": "session transcript store; HEP receipt carries epoch captured at observation time",
+      "decision_consumers": [
+        "compaction decision arithmetic",
+        "HEP shadow attribution",
+        "post-compaction provider request identity"
+      ],
+      "compaction_exposure": "none (independent of the compaction sidecar)",
+      "evidence_class": "STRUCTURAL",
+      "preservation_disposition": "INDEPENDENT_OF_COMPACTION",
+      "gap_or_reason": "identity is not stored in the sidecar, so compaction cannot rewrite it",
+      "witness_refs": [
+        "WITNESS-RESULTS.json#R01",
+        "WITNESS-RESULTS.json#R10"
+      ]
+    },
+    {
+      "class_id": "session_compaction_state_boundary",
+      "authority_owner": "SessionCompactionState sidecar (createSessionCompactionState/projectSessionCompactionState) + LocalRuntimeHost durable commit",
+      "source_symbols": [
+        "sdk/packages/core/src/session/models/session-compaction.ts:25 SessionCompactionStateSchema",
+        "sdk/packages/core/src/session/models/session-compaction.ts:201 createSessionCompactionState",
+        "sdk/packages/core/src/session/models/session-compaction.ts:229 projectSessionCompactionState",
+        "sdk/packages/core/src/session/models/session-compaction.ts:261 parseSessionCompactionState",
+        "sdk/packages/core/src/runtime/host/local-runtime-host.ts:3260 updateSessionCompactionState"
+      ],
+      "canonical_value_concept": "version, updated_at, conversation_id, source_message_count, source_prefix_hash, source_last_message_key, messages[], system_prompt",
+      "identity_and_scope": "scoped to conversation_id and canonical source prefix (sha256 over role/content/metadata)",
+      "revision_or_ordering": "source_message_count is the boundary index; source_prefix_hash content-binds the prefix",
+      "status_and_supersession": "stale-state guard (isIncomingCompactionStateStale) + prefix-hash match; invalid hash drops projection -> prior install/fresh compaction",
+      "provenance_reference": "source_prefix_hash binds the sidecar to a specific transcript prefix",
+      "pre_compaction_location": "activeSession.compactionState or persisted session sidecar",
+      "post_compaction_location": "activeSession.compactionState / atomic persisted file (persistSessionCompactionState)",
+      "serialization_recovery_boundary": "zod SessionCompactionStateSchema parse; projectSessionCompactionState validates prefix before use",
+      "decision_consumers": [
+        "projectSessionCompactionState",
+        "provider request message assembly",
+        "post-compaction working-context estimate"
+      ],
+      "compaction_exposure": "this IS the compaction artifact; messages[] is lossy narrative while boundary fields are deterministic",
+      "evidence_class": "SYNTHETIC_REAL",
+      "preservation_disposition": "RETAINED_BY_MECHANISM",
+      "gap_or_reason": "messages[] narrative is not a formally authoritative fact store; only boundary fields are deterministic",
+      "witness_refs": [
+        "WITNESS-RESULTS.json#R01",
+        "WITNESS-RESULTS.json#R02",
+        "WITNESS-RESULTS.json#R09"
+      ]
+    },
+    {
+      "class_id": "twl_work_and_settlement",
+      "authority_owner": "task-work-ledger coordinator + committed ledger snapshot store",
+      "source_symbols": [
+        "apps/vscode/src/sdk/task-work-ledger/contracts.ts:78-149 TWLQualificationRequirement / TWLOpenOptions",
+        "apps/vscode/src/sdk/task-work-ledger/coordinator.ts",
+        "apps/vscode/src/sdk/task-work-ledger/snapshot-store.ts",
+        "apps/vscode/src/sdk/task-work-ledger/progress-projection.ts"
+      ],
+      "canonical_value_concept": "active/settled work items, mandatory obligations, qualification status (none|executable_required), verification state",
+      "identity_and_scope": "task/session-scoped TWL ledger, separate durable store, not the compaction sidecar",
+      "revision_or_ordering": "ledger revision/committed watermark per item; optimistic-concurrency guards",
+      "status_and_supersession": "settlement/reopen/supersede transitions owned by coordinator; compaction is not an authority over them",
+      "provenance_reference": "committed TWL snapshot records; verification receipts referenced by id",
+      "pre_compaction_location": "TWL ledger snapshot store (outside chat transcript)",
+      "post_compaction_location": "unchanged TWL snapshot store (not written by compaction)",
+      "serialization_recovery_boundary": "snapshot-store persistence; session-binding restores ledger state on resume",
+      "decision_consumers": [
+        "before-model-composition",
+        "completion admission",
+        "allocation advisory / grant predicate"
+      ],
+      "compaction_exposure": "none; held independently of the narrative summary",
+      "evidence_class": "STRUCTURAL",
+      "preservation_disposition": "INDEPENDENT_OF_COMPACTION",
+      "gap_or_reason": "TWL is a separate authority; compaction never reads/writes it, so it cannot drop these facts",
+      "witness_refs": [
+        "WITNESS-RESULTS.json#R03"
+      ]
+    },
+    {
+      "class_id": "background_terminal_observations",
+      "authority_owner": "background/terminal observation authorities (command-job-manager + TWL terminal-telemetry-projection)",
+      "source_symbols": [
+        "apps/vscode/src/sdk/task-work-ledger/terminal-telemetry-projection.ts:179 settled",
+        "apps/vscode/src/sdk/command-job-manager.ts",
+        "apps/vscode/src/sdk/background-notify-authority-elm.ts",
+        "apps/vscode/src/sdk/background-owner-correlation.ts"
+      ],
+      "canonical_value_concept": "observed / pending-consumption / consumed / settled distinction of background/terminal jobs and their receipts",
+      "identity_and_scope": "per job/owner-session id; separate from the chat sidecar",
+      "revision_or_ordering": "terminal state transitions ordered by job lifecycle; settled counts = host-VERIFIED + attested",
+      "status_and_supersession": "completion/settlement transitions owned by the job/terminal authority",
+      "provenance_reference": "job record + terminal telemetry receipt",
+      "pre_compaction_location": "command-job-manager / TWL terminal telemetry store",
+      "post_compaction_location": "unchanged; not written by compaction",
+      "serialization_recovery_boundary": "job persistence + liveness authority runtime",
+      "decision_consumers": [
+        "completion admission",
+        "terminal telemetry report"
+      ],
+      "compaction_exposure": "none",
+      "evidence_class": "STRUCTURAL",
+      "preservation_disposition": "INDEPENDENT_OF_COMPACTION",
+      "gap_or_reason": "terminal observations are held outside the compaction sidecar; observed-vs-consumed is not derivable from a narrative summary",
+      "witness_refs": [
+        "WITNESS-RESULTS.json#R04"
+      ]
+    },
+    {
+      "class_id": "resource_budget_state",
+      "authority_owner": "compaction budget resolver + TWL resource-grant predicate",
+      "source_symbols": [
+        "sdk/packages/core/src/extensions/context/compaction-shared.ts:111 resolveEffectiveMaxInputTokens",
+        "sdk/packages/core/src/extensions/context/compaction-shared.ts:164 applyUserContextCeiling",
+        "apps/vscode/src/sdk/task-work-ledger/resource-grant-evidence.ts:35 CommittedGrantSnapshot"
+      ],
+      "canonical_value_concept": "effective max input tokens, user context ceiling, limits/grants/consumption",
+      "identity_and_scope": "per model/config request; grant predicate reduced from committed TWL facts",
+      "revision_or_ordering": "decision-time watermark; grant decided against committed state",
+      "status_and_supersession": "grant refused on unknown/unavailable authority; additive grant decided against committed snapshot",
+      "provenance_reference": "model info + user config + committed TWL item facts",
+      "pre_compaction_location": "recomputed per prepareTurn from config/model info; not stored in sidecar",
+      "post_compaction_location": "recomputed independently; not read from narrative",
+      "serialization_recovery_boundary": "config/model-info store; TWL committed snapshot",
+      "decision_consumers": [
+        "compaction decision arithmetic",
+        "request-budget guard",
+        "resource grant"
+      ],
+      "compaction_exposure": "none; recomputed from authoritative operands each turn",
+      "evidence_class": "STRUCTURAL",
+      "preservation_disposition": "INDEPENDENT_OF_COMPACTION",
+      "gap_or_reason": "budget is derived each prepareTurn from model info/config, not from the compaction summary",
+      "witness_refs": [
+        "WITNESS-RESULTS.json#R01"
+      ]
+    },
+    {
+      "class_id": "evidence_and_verification",
+      "authority_owner": "source-bound evidence / verified-outcome carry-forward + TWL verification receipts",
+      "source_symbols": [
+        "sdk/packages/core/src/extensions/context/source-bound-evidence.ts",
+        "sdk/packages/core/src/extensions/context/compaction.ts:3258+ verified-outcome carry-forward (sidecar-bound)",
+        "apps/vscode/src/sdk/task-work-ledger/resource-grant-evidence.ts",
+        "apps/vscode/src/sdk/task-work-ledger/evidence-location.ts",
+        "sdk/packages/core/src/extensions/context/adjudication-continuity.ts"
+      ],
+      "canonical_value_concept": "receipt IDs, exact claims, dispositions, source references; tool-call reference identities",
+      "identity_and_scope": "session/decision scoped; source-reference bound to a specific record",
+      "revision_or_ordering": "source-revision resolver; verified outcomes scoped to the sidecar's source boundary",
+      "status_and_supersession": "revocation via source-bound-evidence revocation; verified-at-boundary outcomes stay carried",
+      "provenance_reference": "genuine evidence record id + source-revision references (link to record, not proof of truth)",
+      "pre_compaction_location": "canonical transcript tool-result blocks + evidence registry",
+      "post_compaction_location": "compact sidecar carries deterministic carried sections (task contract, verified outcomes, adjudication, PCK) plus sidecar.messages narrative",
+      "serialization_recovery_boundary": "SessionCompactionState sidecar persisted atomically; deterministic carry-forward sections re-derived from source prefix",
+      "decision_consumers": [
+        "next provider request deterministic sections",
+        "completion/verification consumers"
+      ],
+      "compaction_exposure": "deterministic carry-forward sections are RETAINED; narrative restatement of evidence is lossy",
+      "evidence_class": "SYNTHETIC_REAL",
+      "preservation_disposition": "RETAINED_BY_MECHANISM",
+      "gap_or_reason": "retention of evidence ids/references is deterministic for the carried sections, but arbitrary evidence content restated only in narrative is not guaranteed",
+      "witness_refs": [
+        "WITNESS-RESULTS.json#R01",
+        "WITNESS-RESULTS.json#R06"
+      ]
+    },
+    {
+      "class_id": "repository_act_identities",
+      "authority_owner": "runtime evidence-reference / evidence-location (NOT the narrative)",
+      "source_symbols": [
+        "apps/vscode/src/sdk/task-work-ledger/runtime-evidence-reference.ts",
+        "apps/vscode/src/sdk/task-work-ledger/evidence-location.ts",
+        "sdk/packages/core/src/extensions/context/source-bound-evidence.ts"
+      ],
+      "canonical_value_concept": "specific repository paths, commit/HEAD/tree identities, ACT ids registered as evidence/source references",
+      "identity_and_scope": "a link to a specific genuine record (not proof arbitrary content is true)",
+      "revision_or_ordering": "bound to the source revision recorded when referenced",
+      "status_and_supersession": "revocation via source-bound-evidence; stale references not resurrected by compaction",
+      "provenance_reference": "registered evidence-location / source reference (only these are runtime-registered)",
+      "pre_compaction_location": "evidence registry / canonical transcript tool-result blocks",
+      "post_compaction_location": "carried deterministic sections + narrative; only registered refs survive deterministically",
+      "serialization_recovery_boundary": "evidence registry persistence; sidecar boundary",
+      "decision_consumers": [
+        "completion/verification consumers",
+        "source-bound evidence carry-forward"
+      ],
+      "compaction_exposure": "registered references are carried deterministically; identities merely asserted in user/model text are NOT registered",
+      "evidence_class": "SYNTHETIC_REAL",
+      "preservation_disposition": "RETAINED_BY_MECHANISM",
+      "gap_or_reason": "only runtime-registered identities are retained by a mechanism; repo/ACT identities mentioned only in prose are UNREGISTERED_NARRATIVE",
+      "witness_refs": [
+        "WITNESS-RESULTS.json#R01",
+        "WITNESS-RESULTS.json#R05"
+      ]
+    },
+    {
+      "class_id": "operator_constraints",
+      "authority_owner": "execution-policy / activation-policy authority + request-instruction composition (registered); natural-language constraints have no registered authority",
+      "source_symbols": [
+        "apps/vscode/src/sdk/task-work-ledger/activation-policy.ts:52-89 ExecutionPolicySetting / EffectiveExecutionPolicy",
+        "apps/vscode/src/sdk/task-work-ledger/request-instruction.ts",
+        "apps/vscode/src/sdk/task-work-ledger/before-tool-admission.ts"
+      ],
+      "canonical_value_concept": "effective execution policy, qualification requirements, registered operator constraints and admission rules",
+      "identity_and_scope": "session-bound execution policy; distinct from free-text operator instructions in the transcript",
+      "revision_or_ordering": "session execution-policy binding (bind/settle/peek/clear)",
+      "status_and_supersession": "policy settled/cleared at session lifecycle boundaries; not superseded by compaction",
+      "provenance_reference": "effective execution policy record + task qualification setting",
+      "pre_compaction_location": "session execution-policy store (outside the chat sidecar)",
+      "post_compaction_location": "unchanged session execution-policy store",
+      "serialization_recovery_boundary": "session-binding restore",
+      "decision_consumers": [
+        "before-tool admission",
+        "before-model request-instruction composition"
+      ],
+      "compaction_exposure": "registered constraints are independent of compaction; natural-language constraints are only in narrative",
+      "evidence_class": "STRUCTURAL",
+      "preservation_disposition": "INDEPENDENT_OF_COMPACTION",
+      "gap_or_reason": "registered/enforced constraints are held outside the sidecar; constraints expressed only as natural language are NOT enforced (see unregistered_narrative class)",
+      "witness_refs": [
+        "WITNESS-RESULTS.json#R10"
+      ]
+    },
+    {
+      "class_id": "explicit_invalidation_supersession",
+      "authority_owner": "stale-state/prefix-hash guards + TWL supersession transitions",
+      "source_symbols": [
+        "sdk/packages/core/src/session/models/session-compaction.ts:229 projectSessionCompactionState (prefix-hash validity)",
+        "sdk/packages/core/src/runtime/host/local-runtime-host.ts:3475 isIncomingCompactionStateStale",
+        "apps/vscode/src/sdk/task-work-ledger/coordinator.ts: supersede/reopen",
+        "sdk/packages/core/src/extensions/context/source-bound-evidence.ts: revocation"
+      ],
+      "canonical_value_concept": "status transitions that revoke or supersede a prior value; stale-state invalidation; revocation",
+      "identity_and_scope": "per sidecar boundary / per TWL item / per evidence record",
+      "revision_or_ordering": "newer state wins; older incoming state refused as stale_state",
+      "status_and_supersession": "supersede/reopen/revoke update status; a prior value cannot be resurrected by compaction",
+      "provenance_reference": "committed transition records / revocation records",
+      "pre_compaction_location": "TWL ledger transitions / evidence revocation records / sidecar hash guard",
+      "post_compaction_location": "unchanged authorities; sidecar boundary invalidated on prefix mismatch",
+      "serialization_recovery_boundary": "durable transition logs; sidecar projection guards",
+      "decision_consumers": [
+        "projectSessionCompactionState",
+        "TWL consumers",
+        "evidence consumers"
+      ],
+      "compaction_exposure": "authoritative transitions are independent; a narrative rewrite cannot supersede them",
+      "evidence_class": "SYNTHETIC_REAL",
+      "preservation_disposition": "RETAINED_BY_MECHANISM",
+      "gap_or_reason": "invalidation/supersession are retained by the stale/prefix guards and the separate authorities; narrative cannot resurrect stale values through the sidecar (invalid sidecar is dropped, not projected)",
+      "witness_refs": [
+        "WITNESS-RESULTS.json#R05",
+        "WITNESS-RESULTS.json#R07"
+      ]
+    },
+    {
+      "class_id": "narrative_summary_prose",
+      "authority_owner": "none (untrusted lossy summarizer output stored in sidecar.messages[])",
+      "source_symbols": [
+        "sdk/packages/core/src/extensions/context/compaction.ts: summarizeConversation / summary-generation",
+        "sdk/packages/core/src/session/models/session-compaction.ts:25 messages[]"
+      ],
+      "canonical_value_concept": "free-text natural-language summary produced by an untrusted model call",
+      "identity_and_scope": "not identity-scoped; free prose in sidecar.messages[]",
+      "revision_or_ordering": "replaced on each successful compaction",
+      "status_and_supersession": "no authoritative status; overwritten by next compaction",
+      "provenance_reference": "none (no typed provenance record per asserted fact)",
+      "pre_compaction_location": "n/a (produced at compaction from canonical transcript)",
+      "post_compaction_location": "SessionCompactionState.messages[] narrative",
+      "serialization_recovery_boundary": "zod message schema only; content not validated against facts",
+      "decision_consumers": [
+        "model prompt context only"
+      ],
+      "compaction_exposure": "lossy; arbitrary facts asserted only in prose can be dropped or mutated",
+      "evidence_class": "UNAVAILABLE_FROM_TRACE",
+      "preservation_disposition": "UNREGISTERED_NARRATIVE",
+      "gap_or_reason": "free text is NOT formally preserved; instructed-to-retain prose is not a registered fact authority; arbitrary semantic extraction completeness is NOT proved",
+      "witness_refs": [
+        "WITNESS-RESULTS.json#R06"
+      ]
+    }
+  ]
+}

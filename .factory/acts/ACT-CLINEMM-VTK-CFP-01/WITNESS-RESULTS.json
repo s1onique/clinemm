@@ -1,0 +1,66 @@
+{
+  "act_id": "ACT-CLINEMM-VTK-CFP-01",
+  "entry_head": "32f3acf2b263a75bb47719053c37eac92ef41292",
+  "entry_tree": "eea138a90fb73100c8caed122a057820cf674032",
+  "evidence_class_vocabulary": ["REAL_PRODUCTION_SEAM","SYNTHETIC_REAL","SYNTHETIC","STRUCTURAL","LIVE_UNOBSERVABLE","UNAVAILABLE_FROM_TRACE","NOT_EXECUTED"],
+  "note": "No external provider, no live task, no paid call. Witnesses reuse incumbent tests against the real host / real file store. Synthetic inputs are labelled SYNTHETIC_REAL; nothing is relabelled as live.",
+  "executed_witnesses": [
+    {
+      "command": "cd sdk/packages/core && bunx vitest run src/runtime/host/local-runtime-host.cmp06-durable-commit-authority01.test.ts --config vitest.config.ts",
+      "exit_code": 0,
+      "result": "Test Files 1 passed (1); Tests 6 passed (6)",
+      "evidence_class": "SYNTHETIC_REAL",
+      "what_is_real": "real LocalRuntimeHost write queue + real SessionManifestStore over real files in a disposable dir; real AbortSignal",
+      "what_is_mocked": "summarizer/provider not invoked; deterministic teardown-controlled synchronization",
+      "covers": ["R08","R07"],
+      "receipt": "command-job:cmd_mxuw64ew4h251i4d"
+    },
+    {
+      "command": "cd sdk/packages/core && bunx vitest run src/extensions/context/compaction.summary-acceptance.durable-persistence.repair01.test.ts --config vitest.config.ts",
+      "exit_code": 0,
+      "result": "Test Files 1 passed (1); Tests 2 passed (2)",
+      "evidence_class": "SYNTHETIC_REAL",
+      "what_is_real": "real compaction summary-acceptance + durable persistence seam",
+      "what_is_mocked": "no external provider call",
+      "covers": ["R01","R09"],
+      "receipt": "command-job:cmd_mxuw64ewww4kxsxm"
+    },
+    {
+      "command": "cd sdk/packages/core && bunx vitest run src/extensions/context/knowledge-loss-discriminator/factual-preservation.test.ts --config vitest.config.ts",
+      "exit_code": 0,
+      "result": "Test Files 1 passed (1); Tests 17 passed (17)",
+      "evidence_class": "SYNTHETIC_REAL",
+      "what_is_real": "real factual-contradiction scoring layer (WRONG_VALUE != PARTIAL etc.)",
+      "what_is_mocked": "n/a (pure scoring layer)",
+      "covers": ["R06"],
+      "receipt": "command-job:cmd_mxuw6asvw7lyvuby"
+    }
+  ],
+  "gates": [
+    {
+      "gate": "repository-hygiene",
+      "command": "bun factory/scripts/check-repository-hygiene.ts",
+      "exit_code": 0,
+      "result": "repository-root hygiene gate PASS: 20909 tracked paths, 0 ephemeral root fixtures",
+      "receipt": "command-job:cmd_mxuw6asvxxamo7vo"
+    }
+  ],
+  "matrix": {
+    "R01": {"status": "PARTIAL", "evidence_class": "SYNTHETIC_REAL", "detail": "ordinary compaction before/after boundary fields and sidecar persisted/parsed (summary-acceptance durable persistence 2/2 PASS); full prepareTurn-with-real-summarizer before/after is LIVE_UNOBSERVABLE at ACT 01", "witness": "compaction.summary-acceptance.durable-persistence.repair01.test.ts"},
+    "R02": {"status": "STRUCTURAL", "evidence_class": "STRUCTURAL", "detail": "repeated-compaction composition is structural via source_prefix_hash/projectSessionCompactionState and stale-state guard; no dedicated two-transition real witness executed at ACT 01", "witness": null},
+    "R03": {"status": "PARTIAL", "evidence_class": "STRUCTURAL", "detail": "TWL work/settlement is an independent authority (task-work-ledger) not read/written by compaction; pending-vs-settled distinction not exercised across a real compaction transition at ACT 01"},
+    "R04": {"status": "PARTIAL", "evidence_class": "STRUCTURAL", "detail": "background/terminal observation authority (terminal-telemetry-projection) is independent of the sidecar; observed-vs-consumed not exercised across compaction at ACT 01"},
+    "R05": {"status": "PARTIAL", "evidence_class": "STRUCTURAL", "detail": "supersession/invalidation held by stale-state guard + prefix-hash projection; an invalid/stale sidecar is dropped, not projected; direct supersession-then-compaction real witness not executed"},
+    "R06": {"status": "PARTIAL", "evidence_class": "SYNTHETIC_REAL", "detail": "incumbent handling: factual-preservation scoring diligence 17/17 PASS; no compaction candidate that drops/changes a registered fact was forced to establish a RED (no fabricated RED; NOT_REPRODUCED)"},
+    "R07": {"status": "PARTIAL", "evidence_class": "SYNTHETIC_REAL", "detail": "stale revision/ordering characterized by cmp06 durable-commit queue + stale-state guard; an unobservable in-flight-event race beyond these is not established"},
+    "R08": {"status": "OBSERVED", "evidence_class": "SYNTHETIC_REAL", "detail": "error/cancel/interruption at durable commit: cancelled write leaves committed state unchanged (cmp06 6/6 PASS)"},
+    "R09": {"status": "PARTIAL", "evidence_class": "SYNTHETIC_REAL", "detail": "persistence/recovery via real atomic store (durable persistence PASS); restart/recovery path for non-local hosts is UNPROVEN"},
+    "R10": {"status": "STRUCTURAL", "evidence_class": "STRUCTURAL", "detail": "subsequent request consumes projection (sidecar.messages ++ canonical tail) + deterministic carry-forward sections; actual model availability/comprehension is LIVE_UNOBSERVABLE and not claimed"}
+  },
+  "not_reproduced": ["A witnessed loss/mutation of a REGISTERED authoritative fact caused by compaction alone was NOT reproduced in this source-only scope (NOT_REPRODUCED). No repair is admitted."],
+  "resources": {
+    "external_provider_calls": 0,
+    "live_tasks": 0,
+    "vsix_packaging": "NOT_AUTHORIZED / NOT_EXECUTED"
+  }
+}
