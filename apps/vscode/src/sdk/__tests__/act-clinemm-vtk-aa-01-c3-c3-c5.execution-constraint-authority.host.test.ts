@@ -1772,8 +1772,8 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 T01-T04 temporary external roots", (
 			])
 			const observed = await runExpectingAskAndDeny(runtime, seam)
 
-			expect(evidenceOf(seam)?.temporaryExternalCanonicalRoots).toEqual([])
-			expect(observed.kind).toBe("ask")
+			expect(evidenceOf(seam)?.temporaryExternalCanonicalRoots, "RP18_INACTIVE_TEMP_ROOT_NOT_ACCEPTED").toEqual([])
+			expect(observed.kind, "RP18_INACTIVE_ROOT_MUST_NOT_AUTO_ADMIT").toBe("ask")
 			expect(observed.source).toBe("host_workspace_realpath_authority")
 			expect(seam.executor).toHaveBeenCalledTimes(0)
 			expect(seam.executorInvocations).toHaveLength(0)
@@ -1846,12 +1846,15 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 T01-T04 temporary external roots", (
 
 		// The actual backing-file reader ran exactly ONCE for this occurrence,
 		// and it ran BEFORE the path-evidence await.
-		expect(reads).toBe(1)
+		expect(reads, "RP18_SINGLE_SNAPSHOT_READ_ONCE").toBe(1)
 		expect(gateReadCounts).toEqual([1])
 		// The pre-await snapshot drove BOTH the evidence fact and the effective
 		// authorization (no live revalidation inside the occurrence).
 		expect(evidenceOf(seam)?.temporaryExternalCanonicalRoots).toEqual([outsideDir])
-		expect(seam.decisionHostAuths[0].temporaryExternalCanonicalRoots).toEqual([outsideDir])
+		expect(seam.decisionHostAuths[0].temporaryExternalCanonicalRoots, "RP18_DECISION_USES_PRE_AWAIT_SNAPSHOT").toEqual([
+			outsideDir,
+		])
+		expect(seam.decisions[0].approved, "RP18_COHERENT_SNAPSHOT_ALLOWS").toBe(true)
 		expect(seam.decisions[0]).toMatchObject({ approved: true, kind: "allow" })
 		expect(result.status).toBe("completed")
 
@@ -2955,7 +2958,7 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 W2 S01–S04 real manager consumptio
 				expect(mktempPrepare).toBeDefined()
 				expect(neighborPrepare).toBeDefined()
 				expect(mktempPrepare?.capability.createOnlyRoots).toEqual([probe.rootCanonical])
-				expect(neighborPrepare?.capability.createOnlyRoots).toBeUndefined()
+				expect(neighborPrepare?.capability.createOnlyRoots, "PER_COMMAND_CAPABILITY_LEAK").toBeUndefined()
 				const perCommandCaps = h.startSpy.mock.calls.map(
 					(call) =>
 						(call[1] as AgentToolContext & { perCommandExecutionCapability?: unknown })

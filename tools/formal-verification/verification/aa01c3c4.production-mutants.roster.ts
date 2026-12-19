@@ -54,6 +54,14 @@ export const AA01C3C4_CORE_COMMAND_POLICY_SOURCE =
  */
 export const AA01C3C4_CORE_STRUCTURED_COMMAND_RISK_SOURCE =
 	"sdk/packages/core/src/runtime/command-policy/structured-command-risk.ts"
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C5 (W2): the real per-command execution-plan
+ * builder that derives each plan entry's typed create-only capability from ITS
+ * OWN evaluated command. Loaded through the same vitest stub/core alias as the
+ * command-policy source.
+ */
+export const AA01C3C4_CORE_COMMAND_EXECUTION_PLAN_SOURCE =
+	"sdk/packages/core/src/runtime/command-policy/command-execution-plan.ts"
 
 /**
  * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C1 — CROSS-PACKAGE SOURCE BINDING.
@@ -453,6 +461,69 @@ export const AA01C3C4_PRODUCTION_VARIANTS: readonly Aa01ProductionMutantSpec[] =
 		designatedCase: "X04-1",
 		expectedTokens: ["RP17_INVALID_REQUIRED_PLAN_VETO"],
 		vitestConfig: AA01C3C4_AGENTS_SOURCE_CONFIG,
+	},
+	{
+		// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C5 (W2) — RP-16 / typed per-command
+		// create-only root isolation. RP-16 carries NO proof family
+		// (families: []), so this is an extra concrete protection.
+		//
+		// The governing production predicate is the PER-COMMAND derivation in
+		// `buildCommandExecutionPlan`: each plan entry derives its capability
+		// from ITS OWN evaluated command (matched rule source + that entry's
+		// normalized argv). The mutation derives entry i's capability from
+		// entry 0 instead, so in a mixed plan [reviewed /usr/bin/mktemp -d,
+		// lawful ordinary neighbor] the neighbor receives the SAME typed
+		// filesystem-create-only root as the reviewed command (leak to the
+		// neighbor).
+		id: "PM-RP16-LEAK",
+		families: [],
+		defect: "per-command create-only capability derived from entry 0 instead of the entry's own evaluated command (typed root leaks to a lawful neighbor)",
+		file: AA01C3C4_CORE_COMMAND_EXECUTION_PLAN_SOURCE,
+		from: '\t\tif (\n\t\t\thostAuthorization !== undefined &&\n\t\t\tevaluated.matchedRuleSource === "host_safe_mktemp_default_temp"\n\t\t) {\n\t\t\tconst resolvedExec = resolveExecutableRealpath(original);\n\t\t\tconst cap = buildFilesystemCreateOnlyCapabilityForCommand({\n\t\t\t\tevaluated,\n\t\t\t\thostAuthorization,\n\t\t\t\tresolvedExecutableRealpath: resolvedExec,\n\t\t\t});\n\t\t\texecutionCapability = cap;',
+		to: '\t\tif (\n\t\t\thostAuthorization !== undefined &&\n\t\t\tperCommand[0]?.matchedRuleSource === "host_safe_mktemp_default_temp"\n\t\t) {\n\t\t\tconst resolvedExec = resolveExecutableRealpath(normalized[0]!);\n\t\t\tconst cap = buildFilesystemCreateOnlyCapabilityForCommand({\n\t\t\t\tevaluated: perCommand[0]!,\n\t\t\t\thostAuthorization,\n\t\t\t\tresolvedExecutableRealpath: resolvedExec,\n\t\t\t});\n\t\t\texecutionCapability = cap;',
+		suite: AA01C3C4_C5_SUITE,
+		designatedCase: "S04d",
+		expectedTokens: ["PER_COMMAND_CAPABILITY_LEAK"],
+	},
+	{
+		// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C5 (W2) — RP-18 / temporary-root
+		// snapshot freshness. RP-18 carries NO proof family (families: []).
+		//
+		// The governing production predicate is the expiry filter in the fresh
+		// read of the persisted temporary-external-path authority list: an
+		// entry whose `expiresAt` is not strictly in the future (including the
+		// exact expiry boundary) is DROPPED. Disabling ONLY that expiry clause
+		// accepts a stale/expired root as active authority, so the fresh read
+		// no longer drops it (0 auto-admissions -> auto-admitted ALLOW).
+		id: "PM-RP18-EXPIRY",
+		families: [],
+		defect: "temporary-authority expiry filter disabled (expired/exact-boundary root accepted as active authority)",
+		file: "apps/vscode/src/shared/storage/temporaryExternalPathAuthorities.ts",
+		from: "\t\tif (now >= expiryMs) continue",
+		to: "\t\tif (false && now >= expiryMs) continue",
+		suite: AA01C3C4_C5_SUITE,
+		designatedCase: "T02",
+		expectedTokens: ["RP18_INACTIVE_TEMP_ROOT_NOT_ACCEPTED"],
+	},
+	{
+		// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C5 (W2) — RP-18 / single-snapshot
+		// coherence. The governing production seam is the SINGLE SNAPSHOT in
+		// `buildSdkControllerResolveHostAuthorization`: the fresh read happens
+		// ONCE and that exact snapshot is threaded into BOTH the path-evidence
+		// builder AND the host authorization. Re-reading the authority list
+		// AFTER the async path-evidence await breaks snapshot coherence: the
+		// decision uses live post-await roots while the evidence fact used the
+		// pre-await snapshot (a change/expiry during the await changes the
+		// decision instead of being ignored for this occurrence).
+		id: "PM-RP18-SNAPSHOT",
+		families: [],
+		defect: "single-snapshot threading broken (temporary roots re-read after the path-evidence await; decision diverges from the evidence snapshot)",
+		file: AA01C3C4_SDK_CONTROLLER_SOURCE,
+		from: "\t\t\t\ttemporaryExternalCanonicalRoots: activeTempRoots,",
+		to: "\t\t\t\ttemporaryExternalCanonicalRoots: options.resolveActiveTemporaryExternalCanonicalRoots(),",
+		suite: AA01C3C4_C5_SUITE,
+		designatedCase: "T04",
+		expectedTokens: ["RP18_DECISION_USES_PRE_AWAIT_SNAPSHOT"],
 	},
 	{
 		// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C4-C1 (W1) — RP-19 / parser-fallback
