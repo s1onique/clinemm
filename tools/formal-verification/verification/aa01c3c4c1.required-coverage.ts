@@ -336,8 +336,9 @@ export const AA01C3C4C1_PRODUCTION_DISPOSITIONS: readonly Aa01ProductionDisposit
 	{
 		protection: "RP-06-PRE-ADMISSION-REVOCATION",
 		disposition: "KILLED_CONCRETE_MUTANT",
-		variants: ["PM-M06"],
-		evidence: "R11-P4b post-evaluation owner/epoch fence mutation",
+		variants: ["PM-M06", "PM-M06-ADMISSION", "PM-M06-ABA"],
+		evidence:
+			"Historic: R11-P4b post-evaluation owner/epoch fence mutation (PM-M06 original kill, conserved). ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3-C1 run c3c4run2 (subject a79237825a9a636580e60af5d1f601365625f64c / 15c570eae5be93f21717ff9fc9c9adca8f39f93b, source-bound apps/vscode/vitest.config.aa01-agents-source.ts, owned detached worktree): PM-M06 (same bytes as the historic M06 edit, re-designated to the composed guard occurrence) killed at R11-P5f (RP06_BASE_AUTO_OWNER_INVALIDATED_ADMISSION: expected 1 to be 0); PM-M06-ADMISSION (synchronous admissionRevalidation consumption bypass in sdk/packages/agents/src/agent-runtime.ts) killed at designated R11-P5a (RP06_LATE_REVOKE_STALE_ADMISSION: expected 1 to be 0); PM-M06-ABA (owner generation equality comparison bypass in apps/vscode/src/sdk/sdk-interaction-coordinator.ts) killed at designated R11-P5d (RP06_ABA_STALE_ADMISSION: expected 1 to be 0); baseline and restore R11-P5 suite 6/6 zero-skip PASS; scoped canonical replay accepted 3b8b4614920f9f6694a9d69ba45fb7cbba1f1ecd39009442c5cd5ab21fda4504. Note: PM-M06 is NOT_KILLED on the historic R11-P4b case under the current source-bound composition because the composed admission guard subsumes that branch; the historic kill is conserved as historical evidence and PM-M06 is re-designated to the composed-guard witness R11-P5f. SCOPE actual SP-AUTO-IDENTITY-ORDER executed receipt for this cohort (cases SP-AIO-1..6, receipt sha256 96f2f74874b410ea34975573e51b6b547b3fd91e156a3886c642ace4885605a4, subject a79237825a9a636580e60af5d1f601365625f64c / 15c570eae5be93f21717ff9fc9c9adca8f39f93b) is recorded separately in .factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3-C1/w2-sp-identity-order/; full AA01 guard remains fail closed on outstanding protections/families/subproperties and RP-14 M20b machine-joined guard integration remains outstanding.",
 	},
 	{
 		protection: "RP-07-AUTO-GRANT-NO-PENDING",
