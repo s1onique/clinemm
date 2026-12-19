@@ -1097,3 +1097,552 @@ lemma Cfp04ConcurrencyRecoveryScheduleWitness()
         == [AppendTranscript(Cfp04MsgC()), AppendTranscript(Cfp04MsgD())];
 }
 
+// ============================================================================
+// ACT-CLINEMM-VTK-CFP-05 — BOUNDED SELECTION AND OVERFLOW REFINEMENT.
+//
+// K01..K06 and the CFP-04 prefix refinement are UNCHANGED. This section adds
+// the smallest model of the ACTUAL bounded selector over the ORDERED eligible
+// records of a canonical prefix, the explicit omission sequence, and the
+// conditional required-availability predicate. Production facts:
+//   * MAX_CARRIED_OUTCOMES = 12 (evidence-continuity.ts);
+//   * stable ascending order by call sourceIndex, then keep the LAST K
+//     eligible records (oldest dropped), aliases publication-local.
+// The model treats each registration inside the prefix as one eligible record
+// in canonical transcript order; the unique-domain precondition
+// (UniqueRegistrations) is the modelled deduplication contract.
+// ============================================================================
+
+// Production cap, bound explicitly so fixture rows tie to this verified model.
+const SelectionCap: nat := 12
+
+// Ordered eligible (registered) records of a canonical prefix, in canonical
+// transcript order.
+function EligibleOutcomes(t: seq<Message>, count: nat): seq<FactKey>
+  decreases count
+{
+  if count == 0 then []
+  else if count > |t| then EligibleOutcomes(t, count - 1)
+  else
+    var rest := EligibleOutcomes(t, count - 1);
+    if |RegisteredKeys(t[count - 1])| == 1
+    then rest + RegisteredKeys(t[count - 1])
+    else rest
+}
+
+// Actual production selection: keep the LAST k eligible records.
+function SelectK(es: seq<FactKey>, k: nat): seq<FactKey> {
+  if |es| <= k then es else es[|es| - k ..]
+}
+
+// Eligible records omitted by the cap (oldest first). NOT a production field:
+// the production representation carries no overflow marker (structural absence).
+function OmittedK(es: seq<FactKey>, k: nat): seq<FactKey> {
+  if |es| <= k then [] else es[.. |es| - k]
+}
+
+function EligibleOf(s: State): seq<FactKey> {
+  match s.boundary
+  case NoBoundary => []
+  case Installed(b) => EligibleOutcomes(s.transcript, b.sourceMessageCount)
+}
+
+function SelectedOf(s: State, k: nat): seq<FactKey> { SelectK(EligibleOf(s), k) }
+function OmittedOf(s: State, k: nat): seq<FactKey> { OmittedK(EligibleOf(s), k) }
+
+// Canonical TAIL: registered outcomes AFTER the compaction boundary.
+function TailKeys(s: State): seq<FactKey> {
+  match s.boundary
+  case NoBoundary => EligibleOutcomes(s.transcript, |s.transcript|)
+  case Installed(b) =>
+    if b.sourceMessageCount <= |s.transcript|
+    then EligibleOutcomes(s.transcript[b.sourceMessageCount..], |s.transcript| - b.sourceMessageCount)
+    else []
+}
+
+// The consumer-boundary availability predicate: a required fact is available
+// only when it is carried, present in the canonical tail, or covered by a
+// demonstrated fallback.
+predicate AvailableFor(required: set<FactKey>, selected: seq<FactKey>, tail: seq<FactKey>, fallback: set<FactKey>) {
+  forall r: FactKey :: r in required ==> (r in selected || r in tail || r in fallback)
+}
+
+predicate RequiredAvailable(s: State, k: nat, required: set<FactKey>, fallback: set<FactKey>) {
+  AvailableFor(required, SelectedOf(s, k), TailKeys(s), fallback)
+}
+
+function AllKeys(es: seq<FactKey>): set<FactKey> {
+  set x: FactKey | x in es
+}
+
+predicate DistinctSeq(es: seq<FactKey>) {
+  forall i, j: nat :: 0 <= i < j < |es| ==> es[i] != es[j]
+}
+
+// Omitted-eligible coverage precondition at the consumer boundary: every
+// eligible key that the cap omitted is covered by the canonical tail or a
+// demonstrated fallback. Independently specified (does not mention `required`).
+predicate OmittedCovered(s: State, k: nat, fallback: set<FactKey>) {
+  forall r: FactKey :: r in OmittedOf(s, k) ==> (r in TailKeys(s) || r in fallback)
+}
+
+// ------------------------------------------------------- K12 / K13 selection
+
+lemma Lemma_SelectK_Bounded(es: seq<FactKey>, k: nat)
+  ensures |SelectK(es, k)| <= k
+{
+  if |es| <= k {
+  } else {
+    assert SelectK(es, k) == es[|es| - k ..];
+  }
+}
+
+lemma Lemma_SelectK_ExactUnderCap(es: seq<FactKey>, k: nat)
+  requires |es| <= k
+  ensures SelectK(es, k) == es
+  ensures OmittedK(es, k) == []
+{
+}
+
+lemma Lemma_SelectK_OverCap(es: seq<FactKey>, k: nat)
+  requires |es| > k
+  ensures SelectK(es, k) == es[|es| - k ..]
+  ensures OmittedK(es, k) == es[.. |es| - k]
+  ensures |SelectK(es, k)| == k
+  ensures |OmittedK(es, k)| == |es| - k
+{
+}
+
+lemma Lemma_OverflowPartition(es: seq<FactKey>, k: nat)
+  ensures OmittedK(es, k) + SelectK(es, k) == es
+{
+  if |es| <= k {
+    assert SelectK(es, k) == es;
+    assert OmittedK(es, k) == [];
+  } else {
+    assert OmittedK(es, k) == es[.. |es| - k];
+    assert SelectK(es, k) == es[|es| - k ..];
+    assert es[.. |es| - k] + es[|es| - k ..] == es;
+  }
+}
+
+lemma Lemma_SelectedMemberOfEligible(es: seq<FactKey>, k: nat, x: FactKey)
+  ensures x in SelectK(es, k) ==> x in es
+{
+  if |es| <= k {
+  } else {
+    assert SelectK(es, k) == es[|es| - k ..];
+  }
+}
+
+lemma Lemma_OmittedMemberOfEligible(es: seq<FactKey>, k: nat, x: FactKey)
+  ensures x in OmittedK(es, k) ==> x in es
+{
+  if |es| <= k {
+  } else {
+    assert OmittedK(es, k) == es[.. |es| - k];
+  }
+}
+
+lemma Lemma_OmittedNotSelected(es: seq<FactKey>, k: nat, x: FactKey)
+  requires DistinctSeq(es)
+  ensures x in OmittedK(es, k) ==> !(x in SelectK(es, k))
+{
+  if |es| <= k {
+  } else {
+    assert OmittedK(es, k) == es[.. |es| - k];
+    assert SelectK(es, k) == es[|es| - k ..];
+    if x in OmittedK(es, k) && x in SelectK(es, k) {
+      var a: nat :| a < |es| - k && es[a] == x;
+      var b: nat :| |es| - k <= b < |es| && es[b] == x;
+      assert a < b;
+    }
+  }
+}
+
+lemma Lemma_AtKPlusOneOmitted(es: seq<FactKey>, k: nat)
+  requires |es| == k + 1
+  ensures |OmittedK(es, k)| == 1
+  ensures exists x: FactKey :: x in OmittedK(es, k)
+{
+  assert |es| > k;
+  assert OmittedK(es, k) == es[.. |es| - k];
+  assert |es| - k == 1;
+  assert OmittedK(es, k) == es[.. 1];
+  assert |OmittedK(es, k)| == 1;
+  assert es[0] in OmittedK(es, k);
+  assert OmittedK(es, k)[0] in OmittedK(es, k);
+}
+
+// ------------------------------------------------- CFP-05 eligibility / backing
+
+lemma Lemma_EligibleKeysInPrefix(t: seq<Message>, n: nat, x: FactKey)
+  requires x in EligibleOutcomes(t, n)
+  ensures exists j: nat :: 0 <= j < n && j < |t| && |RegisteredKeys(t[j])| == 1 && RegisteredKeys(t[j])[0] == x
+  decreases n
+{
+  if n == 0 {
+  } else if n > |t| {
+    Lemma_EligibleKeysInPrefix(t, n - 1, x);
+  } else {
+    var rest := EligibleOutcomes(t, n - 1);
+    if |RegisteredKeys(t[n - 1])| == 1 {
+      if x == RegisteredKeys(t[n - 1])[0] {
+        assert 0 <= n - 1 < n && n - 1 < |t| && |RegisteredKeys(t[n - 1])| == 1 && RegisteredKeys(t[n - 1])[0] == x;
+      } else {
+        assert x in rest;
+        Lemma_EligibleKeysInPrefix(t, n - 1, x);
+      }
+    } else {
+      assert x in rest;
+      Lemma_EligibleKeysInPrefix(t, n - 1, x);
+    }
+  }
+}
+
+lemma Lemma_EligibleDistinct(t: seq<Message>, n: nat)
+  requires UniqueRegistrations(t)
+  ensures DistinctSeq(EligibleOutcomes(t, n))
+  decreases n
+{
+  var es := EligibleOutcomes(t, n);
+  if n == 0 {
+  } else if n > |t| {
+    Lemma_EligibleDistinct(t, n - 1);
+  } else {
+    var rest := EligibleOutcomes(t, n - 1);
+    Lemma_EligibleDistinct(t, n - 1);
+    if |RegisteredKeys(t[n - 1])| == 1 {
+      var kk := RegisteredKeys(t[n - 1])[0];
+      assert es == rest + [kk];
+      if kk in rest {
+        Lemma_EligibleKeysInPrefix(t, n - 1, kk);
+        var j: nat :| 0 <= j < n - 1 && j < |t| && |RegisteredKeys(t[j])| == 1 && RegisteredKeys(t[j])[0] == kk;
+        assert j < n - 1 && n - 1 < |t| && RegisteredKeys(t[j])[0] == RegisteredKeys(t[n - 1])[0];
+      }
+      assert !(kk in rest);
+      assert forall i: nat :: 0 <= i < |rest| ==> rest[i] != kk;
+      forall i, j: nat | 0 <= i < j < |es|
+        ensures es[i] != es[j]
+      {
+        if j < |rest| {
+          assert es[i] == rest[i] && es[j] == rest[j];
+        } else {
+          assert j == |rest|;
+          assert es[j] == kk && es[i] == rest[i];
+        }
+      }
+    } else {
+      assert es == rest;
+    }
+  }
+}
+
+lemma Lemma_SelectKDistinct(es: seq<FactKey>, k: nat)
+  requires DistinctSeq(es)
+  ensures DistinctSeq(SelectK(es, k))
+{
+  if |es| <= k {
+  } else {
+    var sel := SelectK(es, k);
+    assert sel == es[|es| - k ..];
+    forall i, j: nat | 0 <= i < j < |sel|
+      ensures sel[i] != sel[j]
+    {
+      assert sel[i] == es[|es| - k + i];
+      assert sel[j] == es[|es| - k + j];
+    }
+  }
+}
+
+lemma Lemma_EligibleOfDistinct(s: State)
+  requires ValidConcrete(s)
+  ensures DistinctSeq(EligibleOf(s))
+{
+  match s.boundary {
+    case NoBoundary =>
+    case Installed(b) => Lemma_EligibleDistinct(s.transcript, b.sourceMessageCount);
+  }
+}
+
+lemma Lemma_StepPrefixPreservesValid(s: State, c: Candidate, cancelled: bool)
+  requires ValidConcrete(s)
+  ensures ValidConcrete(StepPrefix(s, c, cancelled).state)
+{
+  if cancelled {
+  } else if !ScopeBound(s, c) || !Projectable(s, c) {
+  } else if !FreshBoundary(s, c) {
+  } else {
+    var s' := StepPrefix(s, c, cancelled).state;
+    assert s' == Cfp04CommitState(s, c);
+    assert s'.boundary == Installed(c.boundary);
+    assert s'.transcript == s.transcript;
+    assert c.boundary.sourceMessageCount <= |s.transcript|;
+    assert c.boundary.sourcePrefixIdentity == s.transcript[..c.boundary.sourceMessageCount];
+    assert c.boundary.sourceMessageCount > 0 ==>
+      c.boundary.sourceLastMessageKey == LastKey(s.transcript[..c.boundary.sourceMessageCount]);
+    assert s'.boundary.Installed? && s'.boundary.b.version == 1;
+  }
+}
+
+lemma Lemma_SelectedBackedByTranscript(s: State, k: nat, x: FactKey)
+  requires ValidConcrete(s)
+  requires x in SelectedOf(s, k)
+  ensures exists j: nat :: 0 <= j < |s.transcript| && |RegisteredKeys(s.transcript[j])| == 1 && RegisteredKeys(s.transcript[j])[0] == x
+{
+  Lemma_SelectedMemberOfEligible(EligibleOf(s), k, x);
+  match s.boundary {
+    case NoBoundary =>
+      assert EligibleOf(s) == [];
+    case Installed(b) =>
+      assert x in EligibleOutcomes(s.transcript, b.sourceMessageCount);
+      Lemma_EligibleKeysInPrefix(s.transcript, b.sourceMessageCount, x);
+  }
+}
+
+// ============================================================================
+// K11 — AUTHORITY FRAME
+// A compaction-only bounded selection copies A and T and fabricates no
+// authoritative identity: every selected key is backed by a canonical
+// registration inside the unchanged transcript.
+// ============================================================================
+
+lemma Theorem_K11_AuthorityFrame(s: State, c: Candidate, cancelled: bool, k: nat)
+  requires ValidConcrete(s)
+  ensures StepPrefix(s, c, cancelled).state.authority == s.authority
+  ensures StepPrefix(s, c, cancelled).state.transcript == s.transcript
+  ensures forall x: FactKey :: x in SelectedOf(StepPrefix(s, c, cancelled).state, k) ==>
+    (exists j: nat :: 0 <= j < |s.transcript| && |RegisteredKeys(s.transcript[j])| == 1 && RegisteredKeys(s.transcript[j])[0] == x)
+{
+  Lemma_PrefixCommitConservesAuthority(s, c, cancelled);
+  Lemma_StepPrefixPreservesValid(s, c, cancelled);
+  forall x: FactKey | x in SelectedOf(StepPrefix(s, c, cancelled).state, k)
+    ensures exists j: nat :: 0 <= j < |s.transcript| && |RegisteredKeys(s.transcript[j])| == 1 && RegisteredKeys(s.transcript[j])[0] == x
+  {
+    assert StepPrefix(s, c, cancelled).state.transcript == s.transcript;
+    Lemma_SelectedBackedByTranscript(StepPrefix(s, c, cancelled).state, k, x);
+  }
+}
+
+// ============================================================================
+// K12 — BOUND AND EXACTNESS
+// ============================================================================
+
+lemma Theorem_K12_BoundAndExactness(s: State, k: nat)
+  requires ValidConcrete(s)
+  ensures |SelectedOf(s, k)| <= k
+  ensures forall x: FactKey :: x in SelectedOf(s, k) ==> x in EligibleOf(s)
+  ensures DistinctSeq(SelectedOf(s, k))
+  ensures |EligibleOf(s)| <= k ==> SelectedOf(s, k) == EligibleOf(s) && OmittedOf(s, k) == []
+  ensures |EligibleOf(s)| > k ==> SelectedOf(s, k) == EligibleOf(s)[|EligibleOf(s)| - k ..]
+{
+  Lemma_SelectK_Bounded(EligibleOf(s), k);
+  forall x: FactKey | x in SelectedOf(s, k)
+    ensures x in EligibleOf(s)
+  {
+    Lemma_SelectedMemberOfEligible(EligibleOf(s), k, x);
+  }
+  Lemma_EligibleOfDistinct(s);
+  Lemma_SelectKDistinct(EligibleOf(s), k);
+  if |EligibleOf(s)| <= k {
+    Lemma_SelectK_ExactUnderCap(EligibleOf(s), k);
+  } else {
+    Lemma_SelectK_OverCap(EligibleOf(s), k);
+  }
+}
+
+// ============================================================================
+// K13 — OVERFLOW ACCOUNTING
+// ============================================================================
+
+lemma Theorem_K13_OverflowAccounting(s: State, k: nat)
+  requires ValidConcrete(s)
+  ensures OmittedOf(s, k) + SelectedOf(s, k) == EligibleOf(s)
+  ensures |EligibleOf(s)| == k + 1 ==> |OmittedOf(s, k)| == 1
+  ensures forall x: FactKey :: x in OmittedOf(s, k) ==> x in EligibleOf(s) && !(x in SelectedOf(s, k))
+{
+  Lemma_OverflowPartition(EligibleOf(s), k);
+  if |EligibleOf(s)| == k + 1 {
+    Lemma_AtKPlusOneOmitted(EligibleOf(s), k);
+  }
+  Lemma_EligibleOfDistinct(s);
+  forall x: FactKey | x in OmittedOf(s, k)
+    ensures x in EligibleOf(s) && !(x in SelectedOf(s, k))
+  {
+    Lemma_OmittedMemberOfEligible(EligibleOf(s), k, x);
+    Lemma_OmittedNotSelected(EligibleOf(s), k, x);
+  }
+}
+
+lemma Theorem_K13_NarrativeIndependence(s: State, c1: Candidate, c2: Candidate, k: nat)
+  requires ValidConcrete(s)
+  requires c1.boundary == c2.boundary
+  ensures SelectedOf(StepPrefix(s, c1, false).state, k)
+        == SelectedOf(StepPrefix(s, c2, false).state, k)
+{
+  assert ScopeBound(s, c1) == ScopeBound(s, c2);
+  assert Projectable(s, c1) == Projectable(s, c2);
+  assert FreshBoundary(s, c1) == FreshBoundary(s, c2);
+  if !ScopeBound(s, c1) || !Projectable(s, c1) {
+    assert StepPrefix(s, c1, false).state == s && StepPrefix(s, c2, false).state == s;
+  } else if !FreshBoundary(s, c1) {
+    assert StepPrefix(s, c1, false).state == s && StepPrefix(s, c2, false).state == s;
+  } else {
+    assert StepPrefix(s, c1, false).state.boundary == Installed(c1.boundary);
+    assert StepPrefix(s, c2, false).state.boundary == Installed(c2.boundary);
+    assert StepPrefix(s, c1, false).state.transcript == s.transcript;
+    assert StepPrefix(s, c2, false).state.transcript == s.transcript;
+  }
+}
+
+// ============================================================================
+// K14 — SEQUENTIAL COMPOSITION (legal append followed by compaction)
+// A legal append is an AUTHORIZED EVENT. A following compaction conserves
+// A and T, and RECOMPUTES the bounded selection under the actual policy:
+// an old selected member is evicted and the new member is included. Selection
+// is not globally monotonic.
+// ============================================================================
+
+const Cfp05Cap: nat := 2
+const Cfp05Session: string := "cfp05-session"
+const Cfp05KeyA: FactKey := FactKey(EvidenceAndVerification, "cfp05-session", "call_cfp05_a")
+const Cfp05KeyB: FactKey := FactKey(EvidenceAndVerification, "cfp05-session", "call_cfp05_b")
+const Cfp05KeyC: FactKey := FactKey(EvidenceAndVerification, "cfp05-session", "call_cfp05_c")
+
+function Cfp05Base(): seq<Message> {
+  [
+    Message(User, "correlate the cfp05 capacity findings", NoRegistration),
+    Message(Tool, "verified outcome call_cfp05_a",
+      Register(Cfp05KeyA, Fact("succeeded:echo", Active, "tool-result:call_cfp05_a", 1))),
+    Message(Tool, "verified outcome call_cfp05_b",
+      Register(Cfp05KeyB, Fact("succeeded:ls", Active, "tool-result:call_cfp05_b", 1))),
+    Message(Assistant, "continuing", NoRegistration)
+  ]
+}
+
+function Cfp05MsgC(): Message {
+  Message(Tool, "verified outcome call_cfp05_c",
+    Register(Cfp05KeyC, Fact("succeeded:pwd", Active, "tool-result:call_cfp05_c", 2)))
+}
+
+function Cfp05InitialState(): State {
+  var t := Cfp05Base();
+  State(
+    sessionId := Cfp05Session,
+    authority := map[
+      Cfp05KeyA := Fact("succeeded:echo", Active, "tool-result:call_cfp05_a", 1),
+      Cfp05KeyB := Fact("succeeded:ls", Active, "tool-result:call_cfp05_b", 1)],
+    transcript := t,
+    boundary := Installed(Boundary(1, 10, Cfp05Session, 4, t, "continuing")),
+    narrative := [Message(Assistant, "initial narrative", NoRegistration)],
+    iteration := 1,
+    consumption := 0)
+}
+
+function Cfp05CandidateC(): Candidate {
+  var t := Cfp05Base() + [Cfp05MsgC()];
+  Candidate(
+    boundary := Boundary(1, 11, Cfp05Session, 5, t, "verified outcome call_cfp05_c"),
+    narrative := [Message(Assistant, "successor summary", NoRegistration)],
+    iteration := 2)
+}
+
+function Cfp05Schedule(): seq<TraceEntry> {
+  [
+    AuthorityEventEntry(AppendTranscript(Cfp05MsgC())),
+    CompactionStep(Cfp05CandidateC(), false)
+  ]
+}
+
+// The verified kernel COMPUTES the eviction/inclusion witness: cap 2, the
+// installed selection is [a, b]; a legal append adds c; the following
+// compaction selects [b, c] and omits [a], while A and T are conserved and the
+// replayed authority equals the event-only replay.
+lemma Cfp05SequentialCompositionWitness()
+  ensures ValidConcrete(Cfp05InitialState())
+  ensures SelectedOf(Cfp05InitialState(), Cfp05Cap) == [Cfp05KeyA, Cfp05KeyB]
+  ensures OmittedOf(Cfp05InitialState(), Cfp05Cap) == []
+  ensures var s1 := ApplyEventState(Cfp05InitialState(), AppendTranscript(Cfp05MsgC()));
+          s1.transcript == Cfp05Base() + [Cfp05MsgC()]
+          && s1.authority == Cfp05InitialState().authority
+  ensures var r := StepPrefix(ApplyEventState(Cfp05InitialState(), AppendTranscript(Cfp05MsgC())), Cfp05CandidateC(), false);
+          r.outcome == Committed
+          && r.state.transcript == Cfp05Base() + [Cfp05MsgC()]
+          && r.state.authority == Cfp05InitialState().authority
+          && SelectedOf(r.state, Cfp05Cap) == [Cfp05KeyB, Cfp05KeyC]
+          && OmittedOf(r.state, Cfp05Cap) == [Cfp05KeyA]
+          && !(Cfp05KeyA in SelectedOf(r.state, Cfp05Cap))
+          && Cfp05KeyC in SelectedOf(r.state, Cfp05Cap)
+  ensures ReplayPrefix(Cfp05InitialState(), Cfp05Schedule()).authority
+        == ApplyEventAuthorities(Cfp05InitialState().authority, EventTrace(Cfp05Schedule()))
+{
+  var s0 := Cfp05InitialState();
+  assert EligibleOutcomes(Cfp05Base(), 4) == [Cfp05KeyA, Cfp05KeyB];
+  assert EligibleOf(s0) == [Cfp05KeyA, Cfp05KeyB];
+  assert SelectedOf(s0, Cfp05Cap) == [Cfp05KeyA, Cfp05KeyB];
+  assert OmittedOf(s0, Cfp05Cap) == [];
+  var s1 := ApplyEventState(s0, AppendTranscript(Cfp05MsgC()));
+  assert s1.transcript == Cfp05Base() + [Cfp05MsgC()];
+  assert s1.transcript == Cfp05Base() + [Cfp05MsgC()];
+  assert s1.authority == s0.authority;
+  assert ScopeBound(s1, Cfp05CandidateC());
+  assert Projectable(s1, Cfp05CandidateC());
+  assert FreshBoundary(s1, Cfp05CandidateC());
+  Lemma_PrefixCommitPreservesValid(s1, Cfp05CandidateC());
+  var r := StepPrefix(s1, Cfp05CandidateC(), false);
+  assert r.outcome == Committed;
+  assert r.state.boundary == Installed(Cfp05CandidateC().boundary);
+  assert r.state.transcript == Cfp05Base() + [Cfp05MsgC()];
+  assert EligibleOutcomes(Cfp05Base() + [Cfp05MsgC()], 5)
+         == [Cfp05KeyA, Cfp05KeyB, Cfp05KeyC];
+  assert EligibleOf(r.state) == [Cfp05KeyA, Cfp05KeyB, Cfp05KeyC];
+  assert SelectK([Cfp05KeyA, Cfp05KeyB, Cfp05KeyC], Cfp05Cap) == [Cfp05KeyB, Cfp05KeyC];
+  assert OmittedK([Cfp05KeyA, Cfp05KeyB, Cfp05KeyC], Cfp05Cap) == [Cfp05KeyA];
+  Theorem_CFP04_PrefixReplayEquivalence(s0, Cfp05Schedule());
+  assert EventTrace(Cfp05Schedule()) == [AppendTranscript(Cfp05MsgC())];
+  assert ReplayPrefix(s0, Cfp05Schedule()).authority == s0.authority;
+}
+
+// ============================================================================
+// K15 — CONDITIONAL REQUIRED AVAILABILITY
+// Required ⊆ Selected ∪ Tail ∪ DemonstratedFallback at the consumer boundary.
+// Proved ONLY under the independently specified coverage/fallback precondition
+// (`OmittedCovered` + required covered by eligible/tail/fallback). A finite
+// counterexample shows UNCONDITIONAL availability fails at K+1.
+// ============================================================================
+
+lemma Theorem_K15_ConditionalAvailability(s: State, k: nat, required: set<FactKey>, fallback: set<FactKey>)
+  requires ValidConcrete(s)
+  requires forall r: FactKey :: r in required ==> (r in EligibleOf(s) || r in TailKeys(s) || r in fallback)
+  requires OmittedCovered(s, k, fallback)
+  ensures RequiredAvailable(s, k, required, fallback)
+{
+  Lemma_OverflowPartition(EligibleOf(s), k);
+  forall r: FactKey | r in required
+    ensures r in SelectedOf(s, k) || r in TailKeys(s) || r in fallback
+  {
+    if r in TailKeys(s) || r in fallback {
+    } else {
+      assert r in EligibleOf(s);
+      assert r in OmittedOf(s, k) + SelectedOf(s, k);
+      if r in OmittedOf(s, k) {
+        assert r in TailKeys(s) || r in fallback;
+      }
+    }
+  }
+}
+
+lemma Theorem_K15_UnconditionalAvailabilityCounterexample(es: seq<FactKey>, k: nat)
+  requires DistinctSeq(es)
+  requires |es| == k + 1
+  ensures !AvailableFor(AllKeys(es), SelectK(es, k), [], {})
+{
+  Lemma_AtKPlusOneOmitted(es, k);
+  var x: FactKey :| x in OmittedK(es, k);
+  Lemma_OmittedMemberOfEligible(es, k, x);
+  Lemma_OmittedNotSelected(es, k, x);
+  assert x in AllKeys(es);
+  if AvailableFor(AllKeys(es), SelectK(es, k), [], {}) {
+    assert x in SelectK(es, k) || x in [] || x in {};
+  }
+}
+
