@@ -23,7 +23,7 @@ import { buildCaseIndex } from "../verification/vtk_toca.committed-handoff.case-
 import { describe, expect, it } from "bun:test"
 import { spawnSync } from "node:child_process"
 import { createHash } from "node:crypto"
-import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs"
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import {
@@ -62,6 +62,7 @@ import {
 	vtk08ValidateSubjectIdentity,
 	vtk08WitnessRosterDigest,
 	aa01SyntheticReceipt,
+	aa01VerifyCorrespondenceScopeRecord,
 	runAa01AdversarialControls,
 	validateAa01GateReceipt,
 	diagnoseAa01RequiredCoverage,
@@ -3578,6 +3579,136 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C1 W1 — canonical raw corres
 			`$1${digest(receiptBytes)}`,
 		)
 		expect(accept(b.dir, redetail(b.dir, b.text, rehashed))).toBe("AA01_DETAIL_INTEGRITY")
+	})
+})
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C3 — PROMOTED P09/P15 SCOPE ADAPTERS.
+//
+// Bounded gate regressions for the two newly integrated semantic scopes:
+//   * SP-AUTO-IDENTITY-ORDER   (P09) — actual committed scope evidence
+//   * SP-QUEUE-PROJECTION-JOIN (P15) — actual committed host/consumer evidence
+// The POSITIVE case calls the ACTUAL shared per-scope acceptance function the
+// canonical gate executes, under the recorded invocation identity. The NEGATIVE
+// cases operate on owned COPIES of that evidence and REHASH the mutated artifact
+// digest into the semantic receipt first, so a rejection is SEMANTIC rather than
+// checksum-only.
+// ---------------------------------------------------------------------------
+describe("ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C3 W3 — promoted P09/P15 scope adapters in the canonical per-scope acceptance path", () => {
+	const EVIDENCE = join(ROOT, ".factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C3")
+	const shaOf = (b: Buffer | string): string => createHash("sha256").update(b).digest("hex")
+	type ScopeRec = {
+		row: string
+		run: string
+		head: string
+		tree: string
+		report: string
+		reportSha: string
+		semantic: string | undefined
+		semanticSha: string | undefined
+	}
+	const specFor = (id: string) => {
+		const s = AA01_SCOPE_REGISTRY.find((x) => x.id === id)
+		if (s === undefined) throw new Error(`missing scope spec ${id}`)
+		return s
+	}
+	const AIO = {
+		id: "SP-AUTO-IDENTITY-ORDER",
+		row: "P09",
+		run: "c7c3c2c3w1run1",
+		head: "505ae2f8d17b8e490d93e09b633c70147128bf1c",
+		tree: "d47489ec12e8cdba857869df7bc5e985fd5f453b",
+		report: "sp-aio-source-bound-report.json",
+		semantic: "scope-sp-auto-identity-order-receipt.json",
+		artifactRole: "observation",
+		artifactFile: "sp-aio-identity-order-artifact.json",
+		dir: join(EVIDENCE, "w1-sp-auto-identity-order"),
+	} as const
+	const QUEUE = {
+		id: "SP-QUEUE-PROJECTION-JOIN",
+		row: "P15",
+		run: "c7c3c2c3w2run2",
+		head: "9c37b5bf07fd1451c34ec56f4f43bfad3886e60d",
+		tree: "d8b4e7075a781f4ba52b96c968c877f7d4ec7288",
+		report: "sp-queue-consumer-report.json",
+		semantic: "scope-sp-queue-projection-join-receipt.json",
+		artifactRole: "consumer-out",
+		artifactFile: "sp-queue-consumer-out.json",
+		dir: join(EVIDENCE, "w2-sp-queue-projection-join"),
+	} as const
+	type Scope = typeof AIO | typeof QUEUE
+	const recFor = (dir: string, sc: Scope, over: Partial<ScopeRec> = {}): ScopeRec => ({
+		row: sc.row,
+		run: sc.run,
+		head: sc.head,
+		tree: sc.tree,
+		report: sc.report,
+		reportSha: shaOf(readFileSync(join(dir, sc.report))),
+		semantic: sc.semantic,
+		semanticSha: shaOf(readFileSync(join(dir, sc.semantic))),
+		...over,
+	})
+	const verify = (sc: Scope, dir: string, rec: ScopeRec): string | null =>
+		boundaryOf(() => aa01VerifyCorrespondenceScopeRecord(specFor(sc.id), rec, dir, sc.run, sc.head, sc.tree))
+	/** Mutate an artifact on an owned copy and REHASH it into the semantic receipt. */
+	const rehashArtifact = (dir: string, sc: Scope, mutate: (artifact: Record<string, unknown>) => void): string => {
+		const artPath = join(dir, sc.artifactFile)
+		const art = JSON.parse(readFileSync(artPath, "utf8")) as Record<string, unknown>
+		mutate(art)
+		const artBytes = Buffer.from(`${JSON.stringify(art, null, "\t")}\n`, "utf8")
+		writeFileSync(artPath, artBytes)
+		const receiptPath = join(dir, sc.semantic)
+		const receipt = JSON.parse(readFileSync(receiptPath, "utf8")) as {
+			artifacts: Array<{ role: string; file: string; sha256: string }>
+		}
+		for (const a of receipt.artifacts) if (a.role === sc.artifactRole) a.sha256 = shaOf(artBytes)
+		const receiptBytes = Buffer.from(`${JSON.stringify(receipt, null, "\t")}\n`, "utf8")
+		writeFileSync(receiptPath, receiptBytes)
+		return shaOf(receiptBytes)
+	}
+
+	it("GREEN: the actual committed P09/P15 scope evidence is ACCEPTED by the shared per-scope acceptance function", () => {
+		for (const sc of [AIO, QUEUE] as const) {
+			expect(verify(sc, sc.dir, recFor(sc.dir, sc))).toBeNull()
+		}
+	})
+
+	it("RED: raw-semantic, ref-binding and invocation-envelope contradictions on owned copies are refused at AA01_DETAIL_INTEGRITY", () => {
+		for (const sc of [AIO, QUEUE] as const) {
+			// (1) report-only SCOPE (SEMANTIC stripped) is never acceptance
+			expect(verify(sc, sc.dir, recFor(sc.dir, sc, { semantic: undefined, semanticSha: undefined }))).toBe(
+				"AA01_DETAIL_INTEGRITY",
+			)
+			// (2) alternate semantic receipt filename (same bytes, rehashed)
+			const altSemanticDir = mkdtempSync(join(tmpdir(), "aa01-c7c3c2c3-alt-sem-"))
+			cpSync(sc.dir, altSemanticDir, { recursive: true })
+			const altSemantic = `scope-alt-${sc.id.toLowerCase()}-receipt.json`
+			writeFileSync(join(altSemanticDir, altSemantic), readFileSync(join(altSemanticDir, sc.semantic)))
+			expect(verify(sc, altSemanticDir, recFor(altSemanticDir, sc, { semantic: altSemantic }))).toBe(
+				"AA01_DETAIL_INTEGRITY",
+			)
+			// (3) wrong invocation run: the receipt binds the invocation identity
+			expect(verify(sc, sc.dir, recFor(sc.dir, sc, { run: "foreign-run-0000" }))).toBe("AA01_DETAIL_INTEGRITY")
+			// (4) REHASHED raw-semantic contradiction: the artifact and the semantic
+			// receipt digest are recomputed so rejection must be SEMANTIC.
+			const mutatedDir = mkdtempSync(join(tmpdir(), "aa01-c7c3c2c3-rehash-"))
+			cpSync(sc.dir, mutatedDir, { recursive: true })
+			const semanticSha = rehashArtifact(mutatedDir, sc, (artifact) => {
+				if (sc.id === AIO.id) {
+					const cases = artifact.cases as Array<Record<string, unknown>>
+					const one = cases.find((c) => c.caseId === "SP-AIO-1")!
+					const events = one.events as Array<Record<string, unknown>>
+					const d = events.find((e) => e.kind === "decision" && e.role === "subject")!
+					d.decisionKind = "ask"
+					d.approved = false
+				} else {
+					const emissions = artifact.emissions as Array<Record<string, unknown>>
+					const aYes = emissions.find((e) => e.role === "A_YES")!
+					aYes.approvalRequestId = "foreign-approval-identity-000"
+				}
+			})
+			expect(verify(sc, mutatedDir, recFor(mutatedDir, sc, { semanticSha }))).toBe("AA01_DETAIL_INTEGRITY")
+		}
 	})
 })
 

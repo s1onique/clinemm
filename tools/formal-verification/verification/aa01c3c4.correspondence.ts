@@ -33,7 +33,26 @@ import {
 	AA01C5_REPORT_NAME,
 	runAa01C5Producer,
 } from "./aa01c3c4c1c2c7c3c2c2.c5-producer"
-import { aa01ScopeSemanticReceiptDigest } from "./aa01c3c4c1c2c7c3c2c1.scope-adapters"
+import {
+	AA01_AIO_OBSERVATION,
+	AA01_AIO_REPORT_NAME,
+	runAa01AioProducer,
+} from "./aa01c3c4c1c2c7c3c2c3.aio-producer"
+import {
+	AA01_QUEUE_ARTIFACT,
+	AA01_QUEUE_CONSUMER_OUT,
+	AA01_QUEUE_CONSUMER_REPORT,
+	AA01_QUEUE_HOST_REPORT,
+	runAa01QueueProducer,
+} from "./aa01c3c4c1c2c7c3c2c3.queue-producer"
+import {
+	AA01_SCOPE_ADAPTERS,
+	aa01ScopeArtifactDescriptor,
+	aa01ScopeSemanticReceiptDigest,
+	aa01ScopeSemanticReportRef,
+	aa01ScopeSourceRoster,
+	validateAa01ScopeAdapter,
+} from "./aa01c3c4c1c2c7c3c2c1.scope-adapters"
 import {
 	AA01_CONFIGS,
 	AA01_CORRESPONDENCE_ROWS,
@@ -119,7 +138,12 @@ const suiteKeysFor = (key: AaConfigKey): AaSuiteKey[] =>
 
 function runGroup(key: AaConfigKey): GroupResult {
 	const config = AA01_CONFIGS[key]
-	const reportName = `vitest-${key}.json`
+	// SHARED QUEUE PRODUCER: the canonical queue group IS the authentic queue host
+	// suite (`AA01_SUITES.queue.path === AA01_QUEUE_HOST_SUITE_REL`). Running it
+	// ONCE through the promoted producer serves the group AND emits the paired
+	// committed webview consumer artifacts + rejection controls under one
+	// invocation envelope. No duplicate execution of the authentic suite.
+	const reportName = key === "queue" ? AA01_QUEUE_HOST_REPORT : `vitest-${key}.json`
 	const configBase = config.configPath.split("/").pop()!
 	const suiteArgs = suiteKeysFor(key).map((k) => AA01_SUITES[k].path.replace(/^apps\/vscode\//, ""))
 	const canonicalArgv = [
@@ -141,6 +165,13 @@ function runGroup(key: AaConfigKey): GroupResult {
 		const c5 = runAa01C5Producer({ outDir, head: subjectHead, tree: subjectTree, runId })
 		if (!c5.ok) failures.push(`C5_PRODUCER: ${c5.tokens.join(",")}`)
 		return { key, reportName, exit: c5.exit, argvSha }
+	}
+	if (key === "queue") {
+		const q = runAa01QueueProducer({ outDir, head: subjectHead, tree: subjectTree, runId })
+		if (!q.ok) failures.push(`QUEUE_PRODUCER: ${q.tokens.join(",")}`)
+		lines.push(`AA01C3C4_QUEUE_PRODUCER=${q.ok ? "OK" : "FAILED"}`)
+		lines.push(`AA01C3C4_QUEUE_PRODUCER_NEGATIVES=${q.negativesRejected}/5`)
+		return { key, reportName: q.hostReportName, exit: q.hostExit, argvSha }
 	}
 	const r = spawnSync(
 		process.execPath,
@@ -185,6 +216,72 @@ lines.push(`AA01C3C4_TESTS_FAILED=${testsFailed}`)
 lines.push(`AA01C3C4_TESTS_SKIPPED=${testsSkipped}`)
 if (testsFailed > 0) failures.push(`EXECUTED_SUITE_FAILURES: ${testsFailed} failing assertion(s)`)
 if (testsSkipped > 0) failures.push(`EXECUTED_SUITE_SKIPPED: ${testsSkipped} skipped assertion(s) in a required suite`)
+
+// ---- 3b. SP-AUTO-IDENTITY-ORDER dedicated scope run (own bound suite) ----
+// The AIO witness suite is NOT part of AA01_SUITES, so it runs as a dedicated
+// scope run through the SAME promoted producer used by the scoped evidence
+// path. It emits its own raw report + ordered observation artifact.
+const aioResult = runAa01AioProducer({ outDir, head: subjectHead, tree: subjectTree, runId })
+if (!aioResult.ok) failures.push(`AIO_PRODUCER: ${aioResult.tokens.join(",")}`)
+lines.push(`AA01C3C4_AIO_PRODUCER=${aioResult.ok ? "OK" : "FAILED"}`)
+lines.push(`AA01C3C4_AIO_REPORT=${aioResult.reportName}`)
+lines.push(`AA01C3C4_AIO_REPORT_SHA256=${aioResult.reportSha256}`)
+lines.push(`AA01C3C4_AIO_OBSERVATION=${aioResult.observationName}`)
+lines.push(`AA01C3C4_AIO_OBSERVATION_SHA256=${aioResult.observationSha256}`)
+
+/**
+ * Produce the registered scope semantic receipt from the actual evidence-dir
+ * bytes (the SAME shape as the scope-adapter CLI `produce`), then validate the
+ * scope through the ONE shared adapter entry point under the invocation identity.
+ * A missing artifact or a rejected adapter is a correspondence FAILURE: the full
+ * path stays fail-closed; nothing is fabricated.
+ */
+function produceAndValidateScope(
+	scopeId: string,
+	roleFiles: ReadonlyArray<{ role: string; file: string }>,
+): void {
+	const adapter = AA01_SCOPE_ADAPTERS.get(scopeId)
+	if (adapter === undefined) {
+		failures.push(`SCOPE_ADAPTER_MISSING: ${scopeId}`)
+		return
+	}
+	const artifacts = []
+	for (const { role, file } of roleFiles) {
+		const d = aa01ScopeArtifactDescriptor(outDir, role, file)
+		if ("token" in d) {
+			failures.push(`SCOPE_ARTIFACT_MISSING: ${scopeId}/${role}: ${d.token}`)
+			return
+		}
+		artifacts.push(d)
+	}
+	const receipt = {
+		scope_id: adapter.id,
+		parent_row: adapter.parentRow,
+		subject: { head: subjectHead, tree: subjectTree },
+		run_id: runId,
+		artifacts,
+		sources: aa01ScopeSourceRoster(adapter.id, subjectHead),
+	}
+	const bytes = Buffer.from(`${JSON.stringify(receipt, null, "\t")}\n`, "utf8")
+	writeFileSync(join(outDir, adapter.semanticReceipt), bytes)
+	lines.push(`AA01C3C4_SCOPE_${scopeId.replace(/[^A-Za-z0-9]/g, "_")}_SEMANTIC=${adapter.semanticReceipt}`)
+	lines.push(`AA01C3C4_SCOPE_${scopeId.replace(/[^A-Za-z0-9]/g, "_")}_SEMANTIC_SHA256=${sha256(bytes)}`)
+	const outcome = validateAa01ScopeAdapter(scopeId, outDir, { head: subjectHead, tree: subjectTree, runId })
+	if (!outcome.ok) failures.push(`SCOPE_ADAPTER_REJECTED: ${scopeId}: ${outcome.tokens.slice(0, 4).join(",")}`)
+	lines.push(`AA01C3C4_SCOPE_${scopeId.replace(/[^A-Za-z0-9]/g, "_")}_ADAPTER=${outcome.ok ? "ACCEPTED" : "REJECTED"}`)
+}
+// Both newly promoted scopes (P09 AIO, P15 queue join) go through the shared
+// adapter registry under this invocation envelope.
+produceAndValidateScope("SP-AUTO-IDENTITY-ORDER", [
+	{ role: "raw-report", file: AA01_AIO_REPORT_NAME },
+	{ role: "observation", file: AA01_AIO_OBSERVATION },
+])
+produceAndValidateScope("SP-QUEUE-PROJECTION-JOIN", [
+	{ role: "raw-report", file: AA01_QUEUE_CONSUMER_REPORT },
+	{ role: "host-report", file: AA01_QUEUE_HOST_REPORT },
+	{ role: "publication-artifact", file: AA01_QUEUE_ARTIFACT },
+	{ role: "consumer-out", file: AA01_QUEUE_CONSUMER_OUT },
+])
 
 /** Resolve one EXACT registered case identity against its raw report. */
 function resolveCase(suiteKey: AaSuiteKey, caseId: string): { ok: boolean; detail: string } {
@@ -352,6 +449,29 @@ const c5ScopeDetailLines: string[] = []
 	}
 }
 
+// ---- 7. PROMOTED scope records (SP-AUTO-IDENTITY-ORDER + SP-QUEUE-PROJECTION-JOIN)
+// Both semantic receipts were produced above from the ACTUAL evidence-dir bytes
+// and validated through the ONE shared adapter registry under this invocation.
+// The SCOPE record references the EXACT report the registered semantic receipt
+// binds (`aa01ScopeSemanticReportRef`), never an unrelated green report.
+const promotedScopeDetailLines: string[] = []
+{
+	for (const spec of [
+		{ id: "SP-AUTO-IDENTITY-ORDER", parentRow: "P09", fallbackReport: AA01_AIO_REPORT_NAME },
+		{ id: "SP-QUEUE-PROJECTION-JOIN", parentRow: "P15", fallbackReport: AA01_QUEUE_CONSUMER_REPORT },
+	] as const) {
+		const bound = aa01ScopeSemanticReportRef(spec.id, outDir)
+		const reportFileName = "token" in bound ? spec.fallbackReport : bound.file
+		const reportPath = join(outDir, reportFileName)
+		const reportBytes = existsSync(reportPath) ? readFileSync(reportPath) : Buffer.alloc(0)
+		const sem = aa01ScopeSemanticReceiptDigest(spec.id, outDir)
+		const semanticSuffix = "token" in sem ? "" : ` SEMANTIC=${sem.file} SEMANTIC_SHA256=${sem.sha256}`
+		promotedScopeDetailLines.push(
+			`SCOPE ${spec.id} ROW=${spec.parentRow} RUN=${runId} HEAD=${subjectHead} TREE=${subjectTree} REPORT=${reportFileName} REPORT_SHA256=${sha256(reportBytes)}${semanticSuffix}`,
+		)
+	}
+}
+
 // ---- 6. detail + receipt ----
 const detailLines = [
 	`RUN=${runId}`,
@@ -361,6 +481,7 @@ const detailLines = [
 	...rowDetail.filter((l) => l.startsWith("ROW ")),
 	...joinLines,
 	...c5ScopeDetailLines,
+	...promotedScopeDetailLines,
 	...(pairLine.length > 0 ? [pairLine] : []),
 ]
 const detailBytes = Buffer.from(`${detailLines.join("\n")}\n`, "utf8")
