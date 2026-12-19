@@ -31,6 +31,21 @@ export const AA01C3C4_R11P5_SUITE =
 export const AA01C3C4_SDK_CONTROLLER_SOURCE = "apps/vscode/src/sdk/SdkController.ts"
 
 /**
+ * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C4 (W1): RP-10 path-fact witness suite
+ * (X14-1..X14-5) and the core command-policy source that actually enforces the
+ * evidence context binding (operand / root / cwd identity). The c5 suite loads
+ * `@cline/core` through the base config's vitest stub, which re-exports the
+ * REAL core source by relative path — so inside the isolated worktree a mutation
+ * of the core command-policy source IS the loaded source. The suite is
+ * registered as source-bound so the producer/gate require the exact registered
+ * binding config and loader trace for baseline / variant / restoration.
+ */
+export const AA01C3C4_C5_SUITE =
+	"apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts"
+export const AA01C3C4_CORE_COMMAND_POLICY_SOURCE =
+	"sdk/packages/core/src/runtime/command-policy/command-policy.ts"
+
+/**
  * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C1 — CROSS-PACKAGE SOURCE BINDING.
  *
  * `@cline/agents` is consumed by apps/vscode through the linked workspace
@@ -77,7 +92,12 @@ export const AA01C3C4_AGENTS_DIST_ALLOWED_DEEP = "sdk/packages/agents/dist/inter
  * expected runtime digest; any other variant in the suite must still load the
  * FROZEN runtime source digest.
  */
-export const AA01C3C4_SOURCE_BOUND_SUITES: readonly string[] = [AA01C3C4_P09_SUITE, AA01C3C4_R11P_SUITE, AA01C3C4_R11P5_SUITE]
+export const AA01C3C4_SOURCE_BOUND_SUITES: readonly string[] = [
+	AA01C3C4_P09_SUITE,
+	AA01C3C4_R11P_SUITE,
+	AA01C3C4_R11P5_SUITE,
+	AA01C3C4_C5_SUITE,
+]
 
 /** The registered binding config for a suite, or null when the suite is unbound. */
 export function aa01c3c4SuiteSourceBindingConfig(suite: string): string | null {
@@ -306,6 +326,42 @@ export const AA01C3C4_PRODUCTION_VARIANTS: readonly Aa01ProductionMutantSpec[] =
 		designatedCase: "A09-9",
 		expectedTokens: ["RP09_SAME_STREAM_DISTINCT_OCCURRENCE_COUNT"],
 		vitestConfig: AA01C3C4_AGENTS_SOURCE_CONFIG,
+	},
+	{
+		// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C4 (W1) — RP-10 / frozen family M10.
+		// Frozen M10 ("present-but-unbound evidence record accepted") maps to the
+		// production V1 evidence-context binding of the OPERAND identity in the
+		// real command-policy consumer: the per-command operand-identity loop
+		// rejects evidence whose operand does not equal the command's extracted
+		// operand. Disabling ONLY that identity comparison accepts evidence for a
+		// different operand (operand substitution) -> X14-4a grants instead of
+		// failing closed with host_workspace_realpath_authority.
+		id: "PM-M10",
+		families: ["M10"],
+		defect: "operand identity binding in the command-policy evidence-context gate disabled (substituted operand evidence accepted)",
+		file: AA01C3C4_CORE_COMMAND_POLICY_SOURCE,
+		from: "\t\t\t\t\tif (actual !== expected) {",
+		to: "\t\t\t\t\tif (false) {",
+		suite: AA01C3C4_C5_SUITE,
+		designatedCase: "X14-4a:",
+		expectedTokens: ["X14_4A_OPERAND_SUBSTITUTION_MUST_NOT_GRANT"],
+	},
+	{
+		// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C4 (W1) — RP-10 / frozen family M18.
+		// Frozen M18 ("EvidenceBound ignores the canonical root identity") maps to
+		// the production V1 root-identity binding loop: the evidence's roots must
+		// equal the current authorization's workspaceRoots byte-for-byte. Disabling
+		// ONLY that element comparison accepts evidence bound to a different root
+		// set (root substitution) -> X14-4b grants instead of failing closed.
+		id: "PM-M18",
+		families: ["M18"],
+		defect: "canonical root identity binding in the command-policy evidence-context gate disabled (root substitution accepted)",
+		file: AA01C3C4_CORE_COMMAND_POLICY_SOURCE,
+		from: "\t\t\t\t\tif (auth.workspaceRoots[i] !== evidence.roots[i]) {",
+		to: "\t\t\t\t\tif (false) {",
+		suite: AA01C3C4_C5_SUITE,
+		designatedCase: "X14-4b:",
+		expectedTokens: ["X14_4B_ROOT_SUBSTITUTION_MUST_NOT_GRANT"],
 	},
 ]
 

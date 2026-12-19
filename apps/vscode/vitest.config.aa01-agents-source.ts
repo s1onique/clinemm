@@ -37,6 +37,16 @@ import base from "./vitest.config"
 const repoRoot = path.resolve(__dirname, "../..")
 const agentsSourceRoot = path.resolve(repoRoot, "sdk/packages/agents/src")
 const agentsSourceEntry = path.join(agentsSourceRoot, "index.ts")
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C4 (W1): the core command-policy source
+ * directory. A mutation of `@cline/core` command-policy source (e.g. the
+ * evidence-context binding in `command-policy.ts`) is loaded by the c5 suite
+ * through the base config's vitest stub, which re-exports the REAL source via a
+ * relative path resolved inside the worktree. Recording the loaded core
+ * command-policy source path + sha256 lets the witness prove a phase loaded the
+ * OWNED worktree's core source (never a prebuilt dist or an external stub).
+ */
+const coreCommandPolicyRoot = path.resolve(repoRoot, "sdk/packages/core/src/runtime/command-policy")
 /** Exact package-name alias; the ONLY specifier this config redirects. */
 const AGENTS_SPECIFIER = /^@cline\/agents$/
 
@@ -78,6 +88,10 @@ function loadTracePlugin(tracePath: string): Plugin {
 		},
 		transform(code, id) {
 			const clean = id.split("?")[0] ?? id
+			if (clean.startsWith(`${coreCommandPolicyRoot}${path.sep}`)) {
+				record({ role: "source", path: clean, sha256: createHash("sha256").update(code).digest("hex") })
+				return null
+			}
 			if (!clean.includes("/sdk/packages/agents/")) return null
 			const insideSource = clean.startsWith(`${agentsSourceRoot}${path.sep}`)
 			const role: LoadTraceRecord["role"] = !insideSource

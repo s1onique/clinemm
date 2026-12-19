@@ -41,8 +41,8 @@ import {
 	commandHostAuthorization,
 	DEFAULT_COMMAND_HOST_ALLOW_RULES,
 	evaluateCommandPolicy,
-	SandboxError,
 	type SandboxBackend,
+	SandboxError,
 	type SandboxMode,
 	type SandboxPreparedInvocation,
 	type SupervisableShellProcess,
@@ -51,12 +51,12 @@ import type { AgentModel, AgentModelEvent, AgentModelRequest, AgentToolContext }
 import { type AutoApprovalSettings, DEFAULT_AUTO_APPROVAL_SETTINGS } from "@shared/AutoApprovalSettings"
 import { resolveActiveTemporaryExternalCanonicalRootsFromBackingFile } from "@shared/storage/temporaryExternalPathAuthorities"
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest"
+import { CommandJobManager } from "../command-job-manager"
 import {
 	buildSdkControllerEvaluateCommandToolApproval,
 	buildSdkControllerPathAuthorityEvidence,
 	buildSdkControllerResolveHostAuthorization,
 } from "../SdkController"
-import { CommandJobManager } from "../command-job-manager"
 import { SdkInteractionCoordinator, type ToolApprovalRequest } from "../sdk-interaction-coordinator"
 import { SdkMessageCoordinator } from "../sdk-message-coordinator"
 import { evaluateCommandToolApprovalWithPlan, getCommandHostAuthorization } from "../sdk-tool-policies"
@@ -113,7 +113,11 @@ const probeState = vi.hoisted(() => ({
 	realpathOverrides: new Map<string, { kind: "path"; value: string } | { kind: "throw"; message: string }>(),
 	realpathCalls: [] as string[],
 	spawnCalls: [] as Array<{ command: string; args: string[] }>,
-	getconf: null as null | { kind: "ok"; stdout: string } | { kind: "status"; status: number; stdout: string } | { kind: "throw"; message: string },
+	getconf: null as
+		| null
+		| { kind: "ok"; stdout: string }
+		| { kind: "status"; status: number; stdout: string }
+		| { kind: "throw"; message: string },
 }))
 
 vi.mock("node:fs", async (importOriginal) => {
@@ -211,7 +215,12 @@ function configureControlledDarwinProbe(opts?: {
 	executableRealpath?: string | { readonly throw: string }
 	rootRaw?: string
 	rootCanonical?: string | { readonly throw: string }
-	getconf?: { readonly kind: "ok" | "status" | "throw"; readonly stdout?: string; readonly status?: number; readonly message?: string }
+	getconf?: {
+		readonly kind: "ok" | "status" | "throw"
+		readonly stdout?: string
+		readonly status?: number
+		readonly message?: string
+	}
 }): ControlledDarwinProbe {
 	const rootRaw = opts?.rootRaw ?? "/var/folders/c5/c5c2probe/T"
 	const configuredCanonical = opts?.rootCanonical ?? "/private/var/folders/c5/c5c2probe/T"
@@ -1287,7 +1296,7 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14-4 (A7) evidence substitution pre
 			{ command: `cat ${outsideFilePath}`, requires_approval: false },
 			authWithA,
 		)
-		expect(result.approved).toBe(false)
+		expect(result.approved, "X14_4A_OPERAND_SUBSTITUTION_MUST_NOT_GRANT").toBe(false)
 		expect(result.decision.kind).toBe("ask")
 		expect(result.decision.source).toBe("host_workspace_realpath_authority")
 	})
@@ -1305,7 +1314,7 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14-4 (A7) evidence substitution pre
 			{ command: `cat ${pkgPath}`, requires_approval: false },
 			authWithForeignRoot,
 		)
-		expect(result.approved).toBe(false)
+		expect(result.approved, "X14_4B_ROOT_SUBSTITUTION_MUST_NOT_GRANT").toBe(false)
 		expect(result.decision.kind).toBe("ask")
 		expect(result.decision.source).toBe("host_workspace_realpath_authority")
 	})
@@ -1940,9 +1949,7 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 MKT-2c controls and MKT-3 per-comman
 			expect(probe.getconfCalls()).toEqual(["DARWIN_USER_TEMP_DIR"])
 			expect(observed.kind).toBe("ask")
 			expect(observed.source).toBe("host_mode_manual")
-			const plan = seam.decisions[0].executionPlan as
-				| { commands?: Array<{ executionCapability?: unknown }> }
-				| undefined
+			const plan = seam.decisions[0].executionPlan as { commands?: Array<{ executionCapability?: unknown }> } | undefined
 			expect(plan?.commands?.[0]?.executionCapability).toBeUndefined()
 			expect(seam.executor).toHaveBeenCalledTimes(0)
 			expect(seam.executorInvocations).toHaveLength(0)
@@ -1969,9 +1976,7 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 MKT-2c controls and MKT-3 per-comman
 				hasExecutionPlan: true,
 			})
 			expect(seam.decisions[0].mandatorySeatbeltExecution).toBeFalsy()
-			const plan = seam.decisions[0].executionPlan as
-				| { commands?: Array<{ executionCapability?: unknown }> }
-				| undefined
+			const plan = seam.decisions[0].executionPlan as { commands?: Array<{ executionCapability?: unknown }> } | undefined
 			expect(plan?.commands?.[0]?.executionCapability).toEqual({
 				kind: "filesystem-create-only",
 				roots: [probe.rootCanonical],
@@ -1984,7 +1989,6 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 MKT-2c controls and MKT-3 per-comman
 		})
 	})
 })
-
 
 describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 MKT-2c-iii, MKT-3 and MKT-1 probe counts", () => {
 	afterEach(() => {
@@ -2014,7 +2018,11 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 MKT-2c-iii, MKT-3 and MKT-1 probe co
 				toolCallStep("tc_mkt_2c_unreviewed", { command: "/usr/bin/mktemp -u", requires_approval: true }),
 				finishStep,
 			])
-			const unreviewedResult = await runExpectingAutoDispatch(unreviewedRuntime, unreviewedSeam, "MKT-2c unreviewed under ALL")
+			const unreviewedResult = await runExpectingAutoDispatch(
+				unreviewedRuntime,
+				unreviewedSeam,
+				"MKT-2c unreviewed under ALL",
+			)
 			expect(unreviewedSeam.decisions[0].kind).toBe("allow")
 			expect(unreviewedSeam.decisions[0].source).toBe("host_mode_all_seatbelt_required")
 			const plan = unreviewedSeam.decisions[0].executionPlan as
@@ -2025,7 +2033,6 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 MKT-2c-iii, MKT-3 and MKT-1 probe co
 		})
 	})
 })
-
 
 describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 MKT-3 mixed plan and MKT-1 probe counts", () => {
 	afterEach(() => {
@@ -2103,8 +2110,9 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 MKT-3 mixed plan and MKT-1 probe cou
 				}).tempAuthorityEvidence,
 			).toBeUndefined()
 			expect(
-				getCommandHostAuthorization("cancel_command", DEFAULT_AUTO_APPROVAL_SETTINGS, undefined, wsCtx, { jobId: "job-123" })
-					.tempAuthorityEvidence,
+				getCommandHostAuthorization("cancel_command", DEFAULT_AUTO_APPROVAL_SETTINGS, undefined, wsCtx, {
+					jobId: "job-123",
+				}).tempAuthorityEvidence,
 			).toBeUndefined()
 			expect(probe.getconfCalls()).toHaveLength(0)
 			expect(probe.realpathCalls()).not.toContain("/usr/bin/mktemp")
@@ -2112,7 +2120,6 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 MKT-3 mixed plan and MKT-1 probe cou
 		})
 	})
 })
-
 
 // ---------------------------------------------------------------------------
 // C5-C2 W2 (S01–S04) — REAL runtime -> REAL selected production command tool
@@ -2255,7 +2262,6 @@ function buildRuntimeWithTools(
 	})
 }
 
-
 describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 W2 S01–S04 real manager consumption", () => {
 	afterEach(() => {
 		resetControlledProbe()
@@ -2271,10 +2277,11 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 W2 S01–S04 real manager consumptio
 			const h = buildW2Harness()
 			try {
 				const toolCallId = "tc_s01_ordinary"
-				const runtime = buildRuntimeWithTools(seam, [h.countedTool], [
-					toolCallStep(toolCallId, { commands: ["/bin/echo c5c2-ordinary"] }),
-					finishStep,
-				])
+				const runtime = buildRuntimeWithTools(
+					seam,
+					[h.countedTool],
+					[toolCallStep(toolCallId, { commands: ["/bin/echo c5c2-ordinary"] }), finishStep],
+				)
 				const result = await runtime.run("S01 ordinary")
 				expect(result.status).toBe("completed")
 
@@ -2328,10 +2335,11 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 W2 S01–S04 real manager consumptio
 			const h = buildW2Harness()
 			try {
 				const toolCallId = "tc_s01_mktemp"
-				const runtime = buildRuntimeWithTools(seam, [h.countedTool], [
-					toolCallStep(toolCallId, { commands: ["/usr/bin/mktemp -d"] }),
-					finishStep,
-				])
+				const runtime = buildRuntimeWithTools(
+					seam,
+					[h.countedTool],
+					[toolCallStep(toolCallId, { commands: ["/usr/bin/mktemp -d"] }), finishStep],
+				)
 				const result = await runtime.run("S01b mktemp")
 				expect(result.status).toBe("completed")
 
@@ -2377,10 +2385,11 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 W2 S01–S04 real manager consumptio
 			const h = buildW2Harness()
 			try {
 				const toolCallId = "tc_s02_unavailable"
-				const runtime = buildRuntimeWithTools(seam, [h.countedTool], [
-					toolCallStep(toolCallId, { commands: ["/bin/echo c5c2-s02"] }),
-					finishStep,
-				])
+				const runtime = buildRuntimeWithTools(
+					seam,
+					[h.countedTool],
+					[toolCallStep(toolCallId, { commands: ["/bin/echo c5c2-s02"] }), finishStep],
+				)
 				const result = await runtime.run("S02 mandatory-but-unavailable")
 				expect(result.status).toBe("completed")
 
@@ -2418,10 +2427,11 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 W2 S01–S04 real manager consumptio
 			const h = buildW2Harness({ backend: "none" })
 			try {
 				const toolCallId = "tc_s03a_no_backend"
-				const runtime = buildRuntimeWithTools(seam, [h.countedTool], [
-					toolCallStep(toolCallId, { commands: ["/bin/echo c5c2-s03a"] }),
-					finishStep,
-				])
+				const runtime = buildRuntimeWithTools(
+					seam,
+					[h.countedTool],
+					[toolCallStep(toolCallId, { commands: ["/bin/echo c5c2-s03a"] }), finishStep],
+				)
 				const result = await runtime.run("S03a no backend")
 				expect(result.status).toBe("completed")
 
@@ -2450,10 +2460,11 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 W2 S01–S04 real manager consumptio
 			throwSeam.store.setOverride(throwSeam.state.sessionId, "all")
 			const throwHarness = buildW2Harness({ backend: "throw" })
 			try {
-				const runtime = buildRuntimeWithTools(throwSeam, [throwHarness.countedTool], [
-					toolCallStep("tc_s03b_prepare_throw", { commands: ["/bin/echo c5c2-s03b"] }),
-					finishStep,
-				])
+				const runtime = buildRuntimeWithTools(
+					throwSeam,
+					[throwHarness.countedTool],
+					[toolCallStep("tc_s03b_prepare_throw", { commands: ["/bin/echo c5c2-s03b"] }), finishStep],
+				)
 				const result = await runtime.run("S03b prepare throw")
 				expect(result.status).toBe("completed")
 				expect(throwSeam.decisions[0]).toMatchObject({
@@ -2474,10 +2485,11 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 W2 S01–S04 real manager consumptio
 			okSeam.store.setOverride(okSeam.state.sessionId, "all")
 			const okHarness = buildW2Harness({ backend: "ok" })
 			try {
-				const runtime = buildRuntimeWithTools(okSeam, [okHarness.countedTool], [
-					toolCallStep("tc_s03b_positive", { commands: ["/bin/echo c5c2-s03b-ok"] }),
-					finishStep,
-				])
+				const runtime = buildRuntimeWithTools(
+					okSeam,
+					[okHarness.countedTool],
+					[toolCallStep("tc_s03b_positive", { commands: ["/bin/echo c5c2-s03b-ok"] }), finishStep],
+				)
 				const result = await runtime.run("S03b positive control")
 				expect(result.status).toBe("completed")
 				expect(okHarness.admissions).toHaveLength(1)
@@ -2497,10 +2509,11 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 W2 S01–S04 real manager consumptio
 			seam.store.setOverride(seam.state.sessionId, "all")
 			const h = buildW2Harness()
 			try {
-				const runtime = buildRuntimeWithTools(seam, [h.countedTool, seam.cancelTool], [
-					toolCallStep("tc_s04a_deny", { requires_approval: true }, "cancel_command"),
-					finishStep,
-				])
+				const runtime = buildRuntimeWithTools(
+					seam,
+					[h.countedTool, seam.cancelTool],
+					[toolCallStep("tc_s04a_deny", { requires_approval: true }, "cancel_command"), finishStep],
+				)
 				const result = await runExpectingAutoDispatch(runtime, seam, "S04a hard deny under ALL")
 				expect(result.status).toBe("completed")
 				expect(seam.decisions[0]).toMatchObject({ toolCallId: "tc_s04a_deny", approved: false, kind: "deny" })
@@ -2523,21 +2536,25 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 W2 S01–S04 real manager consumptio
 			forgedSeam.store.setOverride(forgedSeam.state.sessionId, "all")
 			const forgedHarness = buildW2Harness()
 			try {
-				const forgedRuntime = buildRuntimeWithTools(forgedSeam, [forgedHarness.countedTool], [
-					toolCallStep("tc_s04b_forged", {
-						commands: ["/bin/echo c5c2-forged"],
-						executionCapability: { kind: "filesystem-create-only", roots: ["/etc"] },
-						perCommandExecutionCapability: { kind: "filesystem-create-only", roots: ["/etc"] },
-						tempAuthorityEvidence: {
-							platform: "darwin",
-							executablePath: "/usr/bin/mktemp",
-							executableRealpath: "/usr/bin/mktemp",
-							darwinUserTempRoot: "/tmp",
-							canonicalDarwinUserTempRoot: "/tmp",
-						},
-					}),
-					finishStep,
-				])
+				const forgedRuntime = buildRuntimeWithTools(
+					forgedSeam,
+					[forgedHarness.countedTool],
+					[
+						toolCallStep("tc_s04b_forged", {
+							commands: ["/bin/echo c5c2-forged"],
+							executionCapability: { kind: "filesystem-create-only", roots: ["/etc"] },
+							perCommandExecutionCapability: { kind: "filesystem-create-only", roots: ["/etc"] },
+							tempAuthorityEvidence: {
+								platform: "darwin",
+								executablePath: "/usr/bin/mktemp",
+								executableRealpath: "/usr/bin/mktemp",
+								darwinUserTempRoot: "/tmp",
+								canonicalDarwinUserTempRoot: "/tmp",
+							},
+						}),
+						finishStep,
+					],
+				)
 				const forgedResult = await forgedRuntime.run("S04b forged schema guard")
 				expect(forgedResult.status).toBe("completed")
 				expect(forgedSeam.decisions).toHaveLength(0)
@@ -2559,10 +2576,11 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 W2 S01–S04 real manager consumptio
 			const noHarness = buildW2Harness()
 			try {
 				const toolCallId = "tc_s04c_manual_no"
-				const noRuntime = buildRuntimeWithTools(noSeam, [noHarness.countedTool], [
-					toolCallStep(toolCallId, { commands: ["/bin/echo c5c2-manual-no"] }),
-					finishStep,
-				])
+				const noRuntime = buildRuntimeWithTools(
+					noSeam,
+					[noHarness.countedTool],
+					[toolCallStep(toolCallId, { commands: ["/bin/echo c5c2-manual-no"] }), finishStep],
+				)
 				const runPromise = noRuntime.run("S04c manual NO")
 				await vi.waitFor(() => expect(noSeam.task.messageStateHandler.getClineMessages()).toHaveLength(1))
 				expect(noSeam.decisions).toHaveLength(1)
@@ -2590,10 +2608,11 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 W2 S01–S04 real manager consumptio
 			const yesHarness = buildW2Harness()
 			try {
 				const toolCallId = "tc_s04c_manual_yes"
-				const yesRuntime = buildRuntimeWithTools(yesSeam, [yesHarness.countedTool], [
-					toolCallStep(toolCallId, { commands: ["/bin/echo c5c2-manual-yes"] }),
-					finishStep,
-				])
+				const yesRuntime = buildRuntimeWithTools(
+					yesSeam,
+					[yesHarness.countedTool],
+					[toolCallStep(toolCallId, { commands: ["/bin/echo c5c2-manual-yes"] }), finishStep],
+				)
 				const runPromise = yesRuntime.run("S04c manual YES")
 				await vi.waitFor(() => expect(yesSeam.task.messageStateHandler.getClineMessages()).toHaveLength(1))
 				expect(yesHarness.admissions).toHaveLength(0)
@@ -2636,10 +2655,11 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 W2 S01–S04 real manager consumptio
 			seam.store.setOverride(seam.state.sessionId, "all")
 			const h = buildW2Harness()
 			try {
-				const runtime = buildRuntimeWithTools(seam, [h.countedTool], [
-					toolCallStep("tc_s04d_mixed", { commands: ["/usr/bin/mktemp -d", "/bin/echo c5c2-neighbor"] }),
-					finishStep,
-				])
+				const runtime = buildRuntimeWithTools(
+					seam,
+					[h.countedTool],
+					[toolCallStep("tc_s04d_mixed", { commands: ["/usr/bin/mktemp -d", "/bin/echo c5c2-neighbor"] }), finishStep],
+				)
 				const result = await runtime.run("S04d mixed per-command")
 				expect(result.status).toBe("completed")
 				expect(seam.decisions[0]).toMatchObject({
@@ -2659,7 +2679,9 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 W2 S01–S04 real manager consumptio
 				expect(mktempPrepare?.capability.createOnlyRoots).toEqual([probe.rootCanonical])
 				expect(neighborPrepare?.capability.createOnlyRoots).toBeUndefined()
 				const perCommandCaps = h.startSpy.mock.calls.map(
-					(call) => (call[1] as AgentToolContext & { perCommandExecutionCapability?: unknown })?.perCommandExecutionCapability,
+					(call) =>
+						(call[1] as AgentToolContext & { perCommandExecutionCapability?: unknown })
+							?.perCommandExecutionCapability,
 				)
 				expect(perCommandCaps.filter((c) => c !== undefined)).toEqual([
 					{ kind: "filesystem-create-only", roots: [probe.rootCanonical] },
@@ -2670,4 +2692,3 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 W2 S01–S04 real manager consumptio
 		})
 	})
 })
-
