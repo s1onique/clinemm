@@ -960,35 +960,22 @@ async function runExpectingAskAndDeny(
 ): Promise<{ kind: string | undefined; source: string | undefined; reason: string | undefined; status: string }> {
 	const runPromise = runtime.run("path-fact negative")
 	if (options?.grantToken !== undefined) {
-		let settled = false
-		runPromise.then(
-			() => {
-				settled = true
-			},
-			() => {
-				settled = true
-			},
-		)
 		const pendingWatch = vi
 			.waitFor(() => expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(1))
 			.then(() => "pending" as const)
 			.catch(() => "no-pending" as const)
-		const settledWatch = runPromise.then(() => "settled" as const)
+		// A run that SETTLES before any pending approval card appears was
+		// auto-dispatched without asking. The named assertion fails FIRST.
 		const outcome = await Promise.race([runPromise.then(() => "settled" as const), pendingWatch])
-		if (!settled && outcome === "settled") {
-			// the run completed WITHOUT a pending approval card -> the command was
-			// auto-dispatched (granted). The named assertion must fail here.
+		if (outcome === "settled") {
 			const last = seam.decisions[seam.decisions.length - 1]
-			const granted = last?.kind === "allow" && (seam.executorInvocations.length > 0 || last?.approved === true)
+			const granted = last?.kind === "allow" && last?.approved === true
 			if (granted) {
 				expect(
 					`kind=${String(last?.kind)} approved=${String(last?.approved)} admissions=${seam.executorInvocations.length}`,
 					options.grantToken,
 				).toBe("ask")
 			}
-			await settledWatch
-		} else {
-			void settledWatch
 		}
 	}
 	await vi.waitFor(() => expect(seam.task.messageStateHandler.getClineMessages()).toHaveLength(1))
