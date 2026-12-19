@@ -1,12 +1,36 @@
-HEAD=529fa1bd6d2bb27e2aab1d3e666dc5a85278f2bb
-TREE=47800594eda5c7200ac9952a2b1d07a1c35c4c7a
-BRANCH=main
+# ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C1 — subject hashes
+# CORRECTED by correction-01-subject-hashes.md; supersedes the values committed
+# in a7c7f69ef. Every value below was recomputed from the committed git objects
+# (git show <rev>:<path> | sha256sum) and cross-checked against the worktree.
 
+# --- ENTRY subject (rebased W0 evidence-only lineage) ---
+ENTRY_HEAD=529fa1bd6d2bb27e2aab1d3e666dc5a85278f2bb
+ENTRY_TREE=47800594eda5c7200ac9952a2b1d07a1c35c4c7a
+BRANCH=main
+# Task-stated accepted predecessor (pre-rebase): 470f7f149de3fbb5256a58d71b35eacb83236e82
+#   TREE=3e2e573b44474494e1f3883c174c1639cb56245a. Rebase reconciled by committed blob
+# identity: evidence-root blobs identical (SHA-256SUMS f3bae60996072d12d4576b67c2c73ab2bba33dcc,
+# admission-custody.md 9566adab926e6d1d7eb10607c0aef5e69685eac0,
+# terminal-decision.md 9af3c3cf6adeb88edb970ab3aca91b125eb0b86f,
+# w0-baseline tree 1f71a96d850d4384778ee86565a075f79e41ae93), and every relevant
+# production/test blob below is byte-identical between 470f7f149 and 529fa1bd6.
+
+# --- QUALIFICATION subject (test-only W1/W2 commit) ---
+SOURCE_HEAD=17c8133059f57eb96c77e8da3caa349c4de08fe2
+SOURCE_TREE=9c42c97dceaf9b5c9c819354ca1e4b2be5cd1d07
+# FINAL evidence-only commit of this ACT: a7c7f69ef7ce513b3e4f43ab3acf61f78238e205
+#   TREE=95381f9c8ab8417bf83f444b4fc21a8b715be62a
+
+## Production source — UNCHANGED by this ACT (entry blob == committed blob)
 89a78d1b7f509b07e6eb01fa6e0a13962cc8093b7716ff7a8a5fbb8bc1651520  apps/vscode/src/sdk/sdk-session-event-coordinator.ts
 802d859517f481cdabb58f68dda3d5d35d370fae206d255bb9b23d2665c4acae  apps/vscode/src/sdk/SdkController.ts
-53c135063cb081b5a7f9c8e4b579c58165537dde3aee1c739ce244aa91b937d3  apps/vscode/src/sdk/__tests__/fixtures/aa01-c3-c3-c2-host-response-seam.ts
-c457d5faebe0f9920418df3ce17a6e4420afa07ca5546c5bba7c0e8f4a9e7ce7  apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4-c1.authentic-queue-consumption.host.test.ts
 6d51d27f7d6fdc3a7873e1c610f14fb2d1ee11d87a2674da4d285a3c4a3fa378  apps/vscode/vitest.config.aa01c3c3c4c1.ts
 6c8b64582c08b64a7be8b39ad0b4fc8df18ebf96acd4dc36c223639e6f15043a  sdk/packages/core/src/runtime/host/local-runtime-host.ts
 dab15f6229d32d324874355c400b46d686598a5491a310c50c965999d885a420  sdk/packages/core/src/runtime/turn-queue/pending-prompt-service.ts
-31a00ddc5a5f16e52c0cfe46e1e7b3bb39eed4dd111b9d0028bd25b6597d1ac3  tools/formal-verification/verification/aa01.auto-approval-authority.dfy
+31a00ddc5a5f16e52c0cfe46e1e7b3bb39eed4dd111b9d0028bd25b6597d1ac3  tools/formal-verification/verification/aa01.auto-approval-authority.dfy  (frozen model, conserved)
+
+## Test-side files CHANGED by this ACT (entry blob -> committed blob)
+entry     33b55aa45623201dc736c8079169e7333503dafbf9fbb766abac37d517cff660  apps/vscode/src/sdk/__tests__/fixtures/aa01-c3-c3-c2-host-response-seam.ts
+entry     356fadd92e7651c89542d66d4a5a2f64184e4bc60edd77b5be6e7cd9f943f971  apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4-c1.authentic-queue-consumption.host.test.ts
+committed fdff567922f1bebb660f3c83ac8c010aaa5fdca2c50951f87b4acf4f4bec941e  apps/vscode/src/sdk/__tests__/fixtures/aa01-c3-c3-c2-host-response-seam.ts
+committed 9fa0ea83835a85c96c1f40d4b4619e49f9f44c5f8494c16e28ff9dcb67c1e3b7  apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4-c1.authentic-queue-consumption.host.test.ts
