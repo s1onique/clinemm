@@ -1,0 +1,9 @@
+c15088dc2de140dd6aa81379f6bf2b49ac5c9db153e595ded4c844583d3c163f  ./admission-custody.md
+2d2c8e0fd26e524dba7d8c68904d399b0989a19a2e9d7fc6fb568a78355a2b45  ./terminal-decision.md
+730b8712c2dece288d761fea0ca02df4ad4f387ec56b23a6c0b8a2e2d2e8786a  ./w0-baseline/authentic-queue-baseline-report.json
+0f79476642abab56b9756dfab282a33fdc2de11f3fb10ece7f009b03644f46e9  ./w0-baseline/authentic-queue-baseline.log
+68cb4f4921e56f963512b9de9a65c1c03923e2ab0728fa28af01b041df355a14  ./w0-baseline/gate-suite.log
+237be6b295a6c721f6d51d823fc86fcca6450d512a80899c48a5d36afa3a41d0  ./w0-baseline/paired-runner.log
+2fb8ad2187c48c21b21e3c4a1bc1fde737688bcf8abd8d4207317c85a451d7a7  ./w0-baseline/repository-hygiene.log
+70ce4dda5e21d495dadcd15053fd7200179fdd6d8efe34837625474c111cd3f8  ./w0-baseline/toolchain.txt
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./w0-baseline/tsc-noemit.log
