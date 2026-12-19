@@ -1253,6 +1253,101 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14 (P14/A7) path-fact construction 
 		expect(context.commandExecutionPlan?.commands?.[0].executionCapability).toBeUndefined()
 		expect(result.status).toBe("completed")
 	})
+
+	it("X14-3d-real: the REAL V4 parser-helper output emitted for the exact benign command bytes is the object consumed by the real selected callback; hardened git profile plan, transformed input and counted admission are conserved", async () => {
+		const { createHash } = await import("node:crypto")
+		const { MvdanShHelper } = await import("@cline/core/internal/parser-helper-runtime")
+		const helper = new MvdanShHelper()
+		expect(helper.binaryPath(), "REAL_HELPER_BINARY_PRESENT").not.toBeNull()
+		const emitted = await helper.invoke(HARDENED_REQUIRED_INPUT)
+		expect(emitted, "REAL_HELPER_EMITTED_OUTPUT").not.toBeNull()
+		// Actual emitted output identity: protocol v4, complete parse, exact
+		// source digest of the joined benign command bytes.
+		const expectedSourceDigest = createHash("sha256").update("git diff --stat").digest("hex")
+		const emittedOut = emitted as unknown as {
+			protocolVersion?: number
+			parseStatus?: string
+			sourceSha256?: string
+			program?: { stmts?: Array<{ kind?: string }> }
+		}
+		expect(emittedOut.protocolVersion).toBe(4)
+		expect(emittedOut.parseStatus).toBe("complete")
+		expect(emittedOut.sourceSha256).toBe(expectedSourceDigest)
+		expect(emittedOut.program?.stmts?.[0]?.kind).toBe("cmd")
+
+		// Controlled transport: the EXACT emitted object (by reference) is handed
+		// to the real selected callback; no re-constructed structure is passed.
+		const seam = buildSeam({ helperAst: emitted, sandboxMode: "seatbelt-experimental" as SandboxMode })
+		seam.store.setOverride(seam.state.sessionId, "all")
+		const toolCallId = "tc_x14_3d_real_parser_positive"
+		const runtime = buildRuntime(seam, [toolCallStep(toolCallId, HARDENED_REQUIRED_INPUT), finishStep])
+
+		const result = await runExpectingAutoDispatch(runtime, seam, "X14-3d-real real parser positive")
+
+		expect(seam.decisions).toHaveLength(1)
+		expect(seam.decisions[0]).toMatchObject({
+			toolCallId,
+			approved: true,
+			kind: "allow",
+			matchedRuleSource: "host_safe_git_diff",
+			hasExecutionPlan: true,
+		})
+		expect(seam.executor).toHaveBeenCalledTimes(1)
+		expect(seam.executorInvocations).toHaveLength(1)
+		const invocation = seam.executorInvocations[0]
+		expect(invocation.toolCallId).toBe(toolCallId)
+		const context = invocation.context as AgentToolContext & {
+			commandExecutionPlan?: { transformedInput?: unknown; commands?: Array<{ profileSource?: string }> }
+		}
+		expect(invocation.input).toEqual(context.commandExecutionPlan?.transformedInput)
+		const transformed = invocation.input as { command?: string }
+		expect(transformed.command).not.toBe("git diff --stat")
+		expect(transformed.command).toContain("--no-pager")
+		expect(transformed.command).toContain("--no-ext-diff")
+		expect(context.commandExecutionPlan?.commands?.[0].profileSource).toBe("host_safe_git_diff_profile")
+		expect(result.status).toBe("completed")
+	})
+
+	it("X14-3p: parser-result provenance digest mismatch is rejected by the real consumer — a substituted benign static AST cannot promote a structure-only ASK (stays ASK, 0 admissions)", async () => {
+		const cmd = (name: string, args: string[]) => ({
+			name,
+			args,
+			argProvenance: args.map(() => "static"),
+			assigns: [],
+			redirects: [],
+			isWrapper: false,
+			wrapperOf: "",
+			inner: "",
+		})
+		const substitutedAst = {
+			protocolVersion: 4,
+			dialect: "bash",
+			// WRONG digest: a benign AST that does NOT prove it parsed the command
+			sourceSha256: "0".repeat(64),
+			parseStatus: "complete",
+			hasCommandSubstitution: false,
+			program: {
+				stmts: [
+					{
+						kind: "and",
+						left: { kind: "cmd", cmd: cmd("echo", ["hi"]) },
+						rhs: { kind: "cmd", cmd: cmd("echo", ["ok"]) },
+					},
+				],
+			},
+			errors: [],
+		}
+		const seam = buildSeam({ persisted: safeOnlyPersisted, helperAst: substitutedAst })
+		const toolCallId = "tc_x14_3p_digest_mismatch"
+		const runtime = buildRuntime(seam, [
+			toolCallStep(toolCallId, { command: "echo hi && echo ok", requires_approval: false }),
+			finishStep,
+		])
+		const observed = await runExpectingAskAndDeny(runtime, seam)
+		expect(observed.kind, "X14_3P_PROVENANCE_DIGEST_MISMATCH_MUST_NOT_GRANT").toBe("ask")
+		expect(seam.executor).toHaveBeenCalledTimes(0)
+		expect(seam.executorInvocations).toHaveLength(0)
+	})
 })
 
 // ---------------------------------------------------------------------------
