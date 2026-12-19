@@ -1,0 +1,22 @@
+$ bunx vitest run --config vitest.config.ts src/sdk/__tests__/act-clinemm-haa-01-c2.composite-decline-stop-result-correlation.host.test.ts
+(node:63892) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:63911) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/act-clinemm-haa-01-c2.composite-decline-stop-result-correlation.host.test.ts > ACT-CLINEMM-HAA-01-C2 W0 — composite batch scheduling mode and effect ownership > C2-CHECKPOINT: real two-occurrence batch runs the actual scheduler mode, admits each once with distinguishable results, occurrence-correlated
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/act-clinemm-haa-01-c2.composite-decline-stop-result-correlation.host.test.ts (11 tests) 77ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  00:39:39
+   Duration  5.26s (transform 3.46s, setup 2.09s, import 3.04s, tests 77ms, environment 0ms)
+
+EXIT=0

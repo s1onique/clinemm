@@ -1,0 +1,65 @@
+{
+  "act_id": "ACT-CLINEMM-HAA-01-C2-COMPOSITE-DECLINE-STOP-AND-RESULT-CORRELATION",
+  "evidence_class": "REAL_PRODUCTION_SEAM",
+  "live_status": "NOT_LIVE",
+  "entry": {
+    "head": "86882704e7b9e89a4b2c98dcf99390b655d31598",
+    "tree": "27cb463092347be5cb1ac9301becfb95a8983346",
+    "branch": "main",
+    "upstream": "origin/main",
+    "tracked_clean": true,
+    "stashes": "none"
+  },
+  "qualification_subject": {
+    "head": "0fcf622bb769fbcfd77609223c49d55b84a4a6e3",
+    "tree": "65b0594151a6fe1fe9d73ba4af8d0b3d5964ad0b",
+    "note": "test-only commit adding the C2 witness file; production src unchanged"
+  },
+  "changed_paths": [
+    "apps/vscode/src/sdk/__tests__/act-clinemm-haa-01-c2.composite-decline-stop-result-correlation.host.test.ts"
+  ],
+  "production_delta": "NONE_REQUIRED",
+  "build_prerequisite": "rebuilt gitignored dists sdk/packages/shared then sdk/packages/agents from committed src (see raw/00-prereq-stale-dist.txt); no tracked delta",
+  "selected_route_and_mode": {
+    "runtime": "sdk/packages/agents AgentRuntime.executeToolCalls (prepare-all-sequentially, then execute by executionMode)",
+    "mode_sequential": "default toolExecution=sequential; used for R09/R10",
+    "mode_parallel": "toolExecution=parallel via resolveToolExecution(maxParallelToolCalls>=2); used for R11 (real executeParallelGroup Promise.all)",
+    "admission_guard": "agent-runtime.ts:13728 prepared.admissionRevalidation (captured at 13453 from approval.admissionRevalidation composed at sdk-interaction-coordinator.ts:631)",
+    "stop_ingress": "SdkTaskControlCoordinator.cancelTask -> interactions.clearPending -> denyPendingToolApproval -> raiseCancelFence (minter.bumpEpoch) -> abort"
+  },
+  "rows": {
+    "C2-CHECKPOINT": "PASS",
+    "C2-R09a": "PASS",
+    "C2-R09b": "PASS",
+    "C2-R09c": "PASS",
+    "C2-R10a": "PASS",
+    "C2-R10b": "PASS",
+    "C2-R10c": "PASS",
+    "C2-R11a": "PASS",
+    "C2-R11b": "PASS",
+    "C2-R11c": "PASS",
+    "C2-AUDIT": "PASS"
+  },
+  "c1_residue": {
+    "audit_correlation": "PASS (C2-AUDIT: two indistinguishable? no — two DISTINGUISHABLE occurrences; 2 approval.entry.v2 with distinct correlationId+digest, 2 approval.terminal.v2 paired by correlationId, hostDecision.compose.v2 >=2)",
+    "i3_persisted_readback": "PARTIAL (fixture mocks @core/storage/disk.saveClineMessages; persisted disk transcript readback not observed on selected happy-path fixture)",
+    "exact_subject_binding": "PASS on frozen test-only subject 0fcf622 (gates re-run on committed subject; clean tracked tree before/after)"
+  },
+  "gates_on_frozen_subject": {
+    "parent_haa01_vitest": "PASS 3/3 exit 0 — raw/01-parent-haa01-vitest.txt",
+    "c1_witness_vitest": "PASS 7/7 exit 0 — raw/02-c1-witness-vitest.txt",
+    "c2_witness_vitest": "PASS 11/11 exit 0 — raw/03-c2-witness-vitest.txt",
+    "repository_hygiene": "PASS 20935 tracked paths, 0 ephemeral root fixtures, exit 0 — raw/08-repository-hygiene.txt",
+    "vscode_tsc_noEmit": "PASS TSC_EXIT=0 — raw/09-vscode-tsc.txt",
+    "vscode_lint": "PASS exit 0 — raw/10-vscode-lint.txt",
+    "vscode_check_types": "PASS exit 0 — raw/11-vscode-check-types.txt",
+    "incumbent_vtk_bwa_toca_storage": "NOT_EXECUTED in this session"
+  },
+  "limitations": [
+    "I3 persisted transcript disk readback is PARTIAL (fixture mocks saveClineMessages).",
+    "Incumbent VTK-AA/BWA/TOCA/storage suites were NOT executed in this session.",
+    "Stale gitignored dists had to be rebuilt before the admission guard was observable."
+  ],
+  "disposition": "C2-D1 (selected R09/R10/R11 rows source-qualified; no defect demonstrated) with C1 residue I3 PARTIAL and incumbent-gate coverage PARTIAL; consolidated HAA-01 remains partial (parent D3 preserved)",
+  "manifest": "SHA256SUMS (deterministic over this root's regular files except itself)"
+}

@@ -1,0 +1,26 @@
+ACT-CLINEMM-HAA-01-C2 — build-artifact prerequisite (stale gitignored dist)
+
+Finding (root cause of an initial apparent R10b failure):
+- @cline/agents resolves in apps/vscode (unaliased in apps/vscode/vitest.config.ts) to
+  node_modules/@cline/agents -> sdk/packages/agents, whose package.json main/exports
+  point at dist/index.js.
+- Before rebuild, sdk/packages/agents/dist/index.js (built 2026-12-17 20:31) contained
+  ZERO occurrences of `admissionRevalidation` / `admission_authority_invalidated`,
+  while sdk/packages/agents/src/agent-runtime.ts (committed 599faab6a, 2026-12-19)
+  contains them (capture ~13453, consume ~13728).
+- Consequence: the approval-attached admission guard (coordinator
+  sdk-interaction-coordinator.ts:631) was present on the approval result but the stale
+  runtime dist never invoked it, so a not-yet-admitted occurrence B was executed after
+  an accepted stop. That was a build-artifact artifact, NOT a product defect.
+- @cline/shared dist (dist/llms/tools.d.ts) was likewise stale (missing
+  ToolApprovalResult.admissionRevalidation at src/llms/tools.ts:286), which made
+  `bun run build` of @cline/agents fail type-checking until shared was rebuilt first.
+
+Remedy performed (build prerequisite only; gitignored, no tracked source change):
+  cd sdk/packages/shared && bun run build    # rebuilds dist (incl. llms/tools.d.ts)
+  cd sdk/packages/agents && bun run build    # rebuilds dist (agent-runtime guard present)
+After rebuild: grep -c admissionRevalidation sdk/packages/agents/dist/index.js -> 1
+               grep -c admission_authority_invalidated sdk/packages/agents/dist/index.js -> 1
+
+Both dist directories are gitignored (`git check-ignore` confirms), so no tracked source
+delta results from the rebuild.

@@ -1,0 +1,22 @@
+$ bunx vitest run --config vitest.config.ts src/sdk/__tests__/act-clinemm-haa-01-c1.approval-revision-dispatch-correspondence.host.test.ts
+(node:63891) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:63913) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/act-clinemm-haa-01-c1.approval-revision-dispatch-correspondence.host.test.ts > ACT-CLINEMM-HAA-01-C1 W1 — R05 occurrence-bound approval and stale-response discrimination > C1-R05a: genuine pending ASK -> 0 effects until own YES -> exactly one dispatch/result; genuine NO -> 0 effects, honest denial
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/act-clinemm-haa-01-c1.approval-revision-dispatch-correspondence.host.test.ts (7 tests) 76ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  00:39:39
+   Duration  5.25s (transform 3.44s, setup 2.09s, import 3.03s, tests 76ms, environment 0ms)
+
+EXIT=0

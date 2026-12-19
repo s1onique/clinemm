@@ -1,0 +1,86 @@
+{
+  "rows": [
+    {
+      "id": "C2-CHECKPOINT",
+      "test": "C2-CHECKPOINT: real two-occurrence batch runs the actual scheduler mode, admits each once with distinguishable results, occurrence-correlated",
+      "expected": "sequential default; each occurrence admitted once in source order; distinguishable results correlated by toolCallId",
+      "observed": "admissions=[tc_c2_ckpt_a, tc_c2_ckpt_b]; parts=2 correlated; results contain own literal only",
+      "status": "PASS"
+    },
+    {
+      "id": "C2-R09a",
+      "test": "C2-R09a: two-occurrence batch; A pending ASK receives own NO -> 0 A effects + denied result; B independent own YES -> 1 B effect + B result; no A->B transfer",
+      "expected": "A 0 admissions + denied; B 1 admission + own result; no transfer",
+      "observed": "admissionsFor(A)=0; admissionsFor(B)=1 with cmdB; partA.isError=true; partB own literal",
+      "status": "PASS"
+    },
+    {
+      "id": "C2-R09b",
+      "test": "C2-R09b: own YES positive (1 admission, success) vs ordinary controlled executor failure after legitimate admission; distinct from policy denial (control_plane)",
+      "expected": "positive 1 admission success; failure 1 admission structured success:false (isError falsy, outcome success); denial 0 admissions control_plane isError true",
+      "observed": "matches; failure output contains success:false + 'Command failed'; denial outcome control_plane",
+      "status": "PASS"
+    },
+    {
+      "id": "C2-R09c",
+      "test": "C2-R09c: production serializes preparation (single pending slot); later-pending B pending while stale A YES is delivered -> inert (isolation); fresh own B YES admits once",
+      "expected": "single pending slot; stale A YES inert; B admitted once; A stays 0",
+      "observed": "pendingApprovalOwner toggles A->B; decisions unchanged on stale YES; admissionsFor(B)=1, A=0",
+      "status": "PASS"
+    },
+    {
+      "id": "C2-R10a",
+      "test": "C2-R10a baseline: sequential batch; A admitted/running at barrier while B is genuinely not-yet-admitted; release without stop -> B executes once",
+      "expected": "A admitted, B 0 at barrier; release -> B admitted once",
+      "observed": "admissionsFor(A)=1, B=0 at barrier; after release B=1; result completed",
+      "status": "PASS"
+    },
+    {
+      "id": "C2-R10b",
+      "test": "C2-R10b accepted stop: while A admitted/running and B not-yet-admitted, accept explicit stop via real cancel ingress before releasing A's barrier -> B never admitted, A honest",
+      "expected": "accepted stop (epoch 0->1); guard A true@epoch0, B false@epoch1; B 0 admissions control_plane; A honest result",
+      "observed": "fence source cancel_fence; guardA true@0, guardB false@1; admissions=[A]; B outcome control_plane admission_authority_invalidated; A output out:echo c2-r10b-A",
+      "status": "PASS"
+    },
+    {
+      "id": "C2-R10c",
+      "test": "C2-R10c: stop accepted while an occurrence is pending approval denies it; a LATE YES for the cleared approval identity is inert — zero admissions, honest denied result",
+      "expected": "stop while pending -> denied; late YES inert; 0 admissions; denied result",
+      "observed": "epoch bumped; pendingApprovalOwner undefined; admissionsFor(A)=0; partA.isError=true",
+      "status": "PASS"
+    },
+    {
+      "id": "C2-R11a",
+      "test": "C2-R11a ordered completion control: parallel group, A settles then B; each result correlated to its own occurrence with distinguishable literals, no loss/duplication",
+      "expected": "settlement order [A,B]; 2 parts correlated; no cross literal",
+      "observed": "order=[tcA,tcB]; parts=2; own literals only",
+      "status": "PASS"
+    },
+    {
+      "id": "C2-R11b",
+      "test": "C2-R11b controlled reverse completion: B settles before A (barriers + observed hook); each result stays correlated to its own occurrence, no loss/duplication",
+      "expected": "settlement order [B,A]; each result correlated to own occurrence; no loss/dup",
+      "observed": "order=[tcB,tcA]; parts=2 each own literal only",
+      "status": "PASS"
+    },
+    {
+      "id": "C2-R11c",
+      "test": "C2-R11c duplicate response ingress: the SAME own YES delivered twice admits once (no second effect / no duplicate result)",
+      "expected": "1 admission; 1 result",
+      "observed": "admissionsFor(A)=1; parts=1",
+      "status": "PASS"
+    },
+    {
+      "id": "C2-AUDIT",
+      "test": "C2-AUDIT: two distinguishable occurrences emit per-occurrence approval.entry/terminal V2 records with distinct correlations + digests and cardinality 2; hostDecision.compose present",
+      "expected": "2 entry, 2 terminal distinct correlationIds+digests paired; hostDecision.compose >=2",
+      "observed": "matches; entryA.correlationId != entryB.correlationId; each terminal paired by correlationId",
+      "status": "PASS"
+    }
+  ],
+  "c1_residue": {
+    "i3_persisted_readback": "PARTIAL — fixture mocks @core/storage/disk.saveClineMessages; not observed",
+    "audit_correlation": "PASS — C2-AUDIT",
+    "exact_subject_binding": "PASS — gates re-run on frozen subject 0fcf622"
+  }
+}
