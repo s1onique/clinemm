@@ -1,0 +1,13 @@
+{
+  "case": "MKT-D2",
+  "classification": "CANONICALIZED_AT_BACKEND",
+  "rawHostGetconfRoot": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/.factory/tmp/c6mkt-79IP4R/temp-root-alias",
+  "collectorRealpathOutcome": "override-throw",
+  "canonicalDarwinUserTempRoot": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/.factory/tmp/c6mkt-79IP4R/temp-root-alias",
+  "capabilityRoot": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/.factory/tmp/c6mkt-79IP4R/temp-root-alias",
+  "independentExpectedCanonical": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/.factory/tmp/c6mkt-root-kKkQdX",
+  "profileRule": "(allow file-write-create\n  (subpath \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/.factory/tmp/c6mkt-root-kKkQdX\"))\n(allow file-read-metadata (subpath \"/\"))\n(deny network*)\n",
+  "profileSha256": "2c5330a4c9c4a1614395800df8e8e8bb5ca7579ab0468b45ea508460f4f04dbf",
+  "supervisorCount": 1,
+  "sandboxExecSpawnCount": 0
+}

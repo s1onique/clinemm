@@ -1,0 +1,51 @@
+{
+	"scope_id": "SP-S02-BARRIER",
+	"parent_row": "C-SEATBELT",
+	"subject": {
+		"head": "30e8331e94a32f2d6cb211325ad843bda05796df",
+		"tree": "1ce762f58890ea00251aefe30be6e0dab667aa61"
+	},
+	"run_id": "aa01c7c3c2c4run3",
+	"artifacts": [
+		{
+			"role": "raw-report",
+			"file": "vitest-agents-source.json",
+			"sha256": "e1cda5fde744786eb679cd7fe54b2cac59029b22912c94f7e678d7718ae36f44"
+		},
+		{
+			"role": "observation",
+			"file": "sp-s02-barrier-observation.json",
+			"sha256": "b307f85744f64d33b55b6acaa7e9e660bc8f89cafb3eca9d6a6ee34827c4f61f"
+		}
+	],
+	"sources": [
+		{
+			"path": "apps/vscode/vitest.config.ts",
+			"sha256": "0a8c9382b655fc0490058ba36f1f26a967d9718eab83b3b836df8ba4f620ebe3"
+		},
+		{
+			"path": "apps/vscode/vitest.config.aa01-agents-source.ts",
+			"sha256": "a14ab52e48f4f63ed7e493c308787eb2a770649e1ba6047324b669db87cd1a64"
+		},
+		{
+			"path": "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts",
+			"sha256": "d45d3e5eecbbd5a120ceaf8332e4561d74ce2dadc6af7ba337c7815f9572abff"
+		},
+		{
+			"path": "apps/vscode/src/sdk/command-job-manager.ts",
+			"sha256": "9c1efc1287302cece91c4c7621da0be56067091907c49b47c15ffd33cced0171"
+		},
+		{
+			"path": "apps/vscode/src/sdk/sandbox-policy.ts",
+			"sha256": "73447b6cfd81fe7dbb713d34adab20f2f8debf9402bdf4ab37ba19d2abe109f0"
+		},
+		{
+			"path": "apps/vscode/src/sdk/session-auto-approval.ts",
+			"sha256": "81e52f594b1fc95639e71bbed76e089bacd9ba8a0f01e3ba283545e253595756"
+		},
+		{
+			"path": "sdk/packages/core/src/runtime/sandbox/macos/seatbelt-backend.ts",
+			"sha256": "d68f2d4c09a23a3cd7d641f21d2fcb000c6786cb508e27c5efa34e52977e7c21"
+		}
+	]
+}

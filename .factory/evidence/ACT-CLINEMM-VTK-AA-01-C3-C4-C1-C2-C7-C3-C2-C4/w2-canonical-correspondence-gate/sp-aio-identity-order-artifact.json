@@ -1,0 +1,748 @@
+{
+	"scopeId": "SP-AUTO-IDENTITY-ORDER",
+	"parentRow": "P09",
+	"envelope": {
+		"subjectHead": "30e8331e94a32f2d6cb211325ad843bda05796df",
+		"subjectTree": "1ce762f58890ea00251aefe30be6e0dab667aa61",
+		"runId": "aa01c7c3c2c4run3"
+	},
+	"cases": [
+		{
+			"caseId": "SP-AIO-1",
+			"scope": "R11-P5a loss-before-entry + manual NO/YES controls",
+			"events": [
+				{
+					"seq": 1,
+					"kind": "authority_write",
+					"role": "subject",
+					"op": "set",
+					"requested": "all",
+					"bound": "all",
+					"committedGeneration": 1,
+					"ownerSessionId": "task-sp-aio-1",
+					"epoch": 0
+				},
+				{
+					"seq": 2,
+					"kind": "decision",
+					"role": "subject",
+					"toolCallId": "tc_sp_aio1_a",
+					"decisionKind": "allow",
+					"approved": true,
+					"source": "host_mode_safe_only_rule",
+					"reason": "host-proven safe (host_safe_head_path)",
+					"decisionInputDigest": "4013bbaffbadca52b5488a5c4a52fd6d1c18f67fa9472db860fe2bd999f4b233",
+					"ownerSessionId": "task-sp-aio-1",
+					"epoch": 0,
+					"authorityGeneration": 1,
+					"boundOverride": "all"
+				},
+				{
+					"seq": 3,
+					"kind": "authority_write",
+					"role": "subject",
+					"op": "clear",
+					"requested": null,
+					"bound": "none",
+					"committedGeneration": 2,
+					"ownerSessionId": "task-sp-aio-1",
+					"epoch": 0
+				},
+				{
+					"seq": 4,
+					"kind": "authority_write",
+					"role": "subject",
+					"op": "set",
+					"requested": "none",
+					"bound": "none",
+					"committedGeneration": 2,
+					"ownerSessionId": "task-sp-aio-1",
+					"epoch": 0
+				},
+				{
+					"seq": 5,
+					"kind": "decision",
+					"role": "control_no",
+					"toolCallId": "tc_sp_aio1_no",
+					"decisionKind": "ask",
+					"approved": false,
+					"source": "host_mode_manual",
+					"reason": "manual mode requires approval",
+					"decisionInputDigest": "4013bbaffbadca52b5488a5c4a52fd6d1c18f67fa9472db860fe2bd999f4b233",
+					"ownerSessionId": "task-sp-aio-1",
+					"epoch": 0,
+					"authorityGeneration": 2,
+					"boundOverride": "none"
+				},
+				{
+					"seq": 6,
+					"kind": "pending_ask",
+					"role": "control_no",
+					"toolCallId": "tc_sp_aio1_no",
+					"approvalRequestId": "apv1.task-sp-aio-1.0.1.tc_sp_aio1_no",
+					"messageTs": 1,
+					"toolName": "run_commands"
+				},
+				{
+					"seq": 7,
+					"kind": "decision",
+					"role": "control_yes",
+					"toolCallId": "tc_sp_aio1_yes",
+					"decisionKind": "ask",
+					"approved": false,
+					"source": "host_mode_manual",
+					"reason": "manual mode requires approval",
+					"decisionInputDigest": "4013bbaffbadca52b5488a5c4a52fd6d1c18f67fa9472db860fe2bd999f4b233",
+					"ownerSessionId": "task-sp-aio-1",
+					"epoch": 0,
+					"authorityGeneration": 2,
+					"boundOverride": "none"
+				},
+				{
+					"seq": 8,
+					"kind": "pending_ask",
+					"role": "control_yes",
+					"toolCallId": "tc_sp_aio1_yes",
+					"approvalRequestId": "apv1.task-sp-aio-1.0.2.tc_sp_aio1_yes",
+					"messageTs": 2,
+					"toolName": "run_commands"
+				},
+				{
+					"seq": 9,
+					"kind": "executor",
+					"role": "control_yes",
+					"toolCallId": "tc_sp_aio1_yes",
+					"executorInputDigest": "4013bbaffbadca52b5488a5c4a52fd6d1c18f67fa9472db860fe2bd999f4b233",
+					"runtimeRunId": "run_9a_lRYvw",
+					"executorSessionId": "task-sp-aio-1",
+					"iteration": 1,
+					"ownerSessionId": "task-sp-aio-1",
+					"epoch": 0,
+					"authorityGeneration": 2,
+					"boundOverride": "none"
+				}
+			],
+			"runs": [
+				{
+					"label": "subject-A",
+					"runId": "run_8j6W3Bxh"
+				},
+				{
+					"label": "control-no",
+					"runId": "run_8AkorDLU"
+				},
+				{
+					"label": "control-yes",
+					"runId": "run_9a_lRYvw"
+				}
+			],
+			"counts": {
+				"subjectAdmissions": 0,
+				"controlNoAdmissions": 0,
+				"controlYesAdmissions": 1
+			},
+			"verdict": "GREEN"
+		},
+		{
+			"caseId": "SP-AIO-2",
+			"scope": "R11-P5b owner/epoch invalidation + fresh B control",
+			"events": [
+				{
+					"seq": 1,
+					"kind": "authority_write",
+					"role": "subject",
+					"op": "set",
+					"requested": "all",
+					"bound": "all",
+					"committedGeneration": 1,
+					"ownerSessionId": "task-sp-aio-2",
+					"epoch": 0
+				},
+				{
+					"seq": 2,
+					"kind": "decision",
+					"role": "subject",
+					"toolCallId": "tc_sp_aio2_a",
+					"decisionKind": "allow",
+					"approved": true,
+					"source": "host_mode_safe_only_rule",
+					"reason": "host-proven safe (host_safe_head_path)",
+					"decisionInputDigest": "0c23cc54be3973c1a7e4f31d7529141779555186780645c07954cca594d82899",
+					"ownerSessionId": "task-sp-aio-2",
+					"epoch": 0,
+					"authorityGeneration": 1,
+					"boundOverride": "all"
+				},
+				{
+					"seq": 3,
+					"kind": "authority_write",
+					"role": "subject",
+					"op": "clear",
+					"requested": null,
+					"bound": "none",
+					"committedGeneration": 2,
+					"ownerSessionId": "task-sp-aio-2",
+					"epoch": 0
+				},
+				{
+					"seq": 4,
+					"kind": "epoch_fence",
+					"role": "subject",
+					"fenceSource": "cancel_fence",
+					"committedEpoch": 1,
+					"ownerSessionId": "task-sp-aio-2"
+				},
+				{
+					"seq": 5,
+					"kind": "authority_write",
+					"role": "fresh_b",
+					"op": "set",
+					"requested": "all",
+					"bound": "all",
+					"committedGeneration": 3,
+					"ownerSessionId": "task-sp-aio-2",
+					"epoch": 1
+				},
+				{
+					"seq": 6,
+					"kind": "decision",
+					"role": "fresh_b",
+					"toolCallId": "tc_sp_aio2_b",
+					"decisionKind": "allow",
+					"approved": true,
+					"source": "host_mode_safe_only_rule",
+					"reason": "host-proven safe (host_safe_cat)",
+					"decisionInputDigest": "4e65196a551168e37977e689356ee647a028af536ee12798f15b960df0492064",
+					"ownerSessionId": "task-sp-aio-2",
+					"epoch": 1,
+					"authorityGeneration": 3,
+					"boundOverride": "all"
+				},
+				{
+					"seq": 7,
+					"kind": "executor",
+					"role": "fresh_b",
+					"toolCallId": "tc_sp_aio2_b",
+					"executorInputDigest": "5f280063e3782c825928cdce1dcf7231d67188e5212dc082b1142233a9704b6e",
+					"runtimeRunId": "run_obIP-UKz",
+					"executorSessionId": "task-sp-aio-2",
+					"iteration": 1,
+					"ownerSessionId": "task-sp-aio-2",
+					"epoch": 1,
+					"authorityGeneration": 3,
+					"boundOverride": "all"
+				}
+			],
+			"runs": [
+				{
+					"label": "subject-A",
+					"runId": "run_d5B8I0CT"
+				},
+				{
+					"label": "fresh-B",
+					"runId": "run_obIP-UKz"
+				}
+			],
+			"counts": {
+				"subjectAdmissions": 0,
+				"freshBAdmissions": 1
+			},
+			"verdict": "GREEN"
+		},
+		{
+			"caseId": "SP-AIO-3",
+			"scope": "R11-P5d nonterminal ABA (unchanged epoch) + fresh B control",
+			"events": [
+				{
+					"seq": 1,
+					"kind": "authority_write",
+					"role": "subject",
+					"op": "set",
+					"requested": "all",
+					"bound": "all",
+					"committedGeneration": 1,
+					"ownerSessionId": "task-sp-aio-3-aba",
+					"epoch": 0
+				},
+				{
+					"seq": 2,
+					"kind": "decision",
+					"role": "subject",
+					"toolCallId": "tc_sp_aio3_aba_a",
+					"decisionKind": "allow",
+					"approved": true,
+					"source": "host_mode_safe_only_rule",
+					"reason": "host-proven safe (host_safe_head_path)",
+					"decisionInputDigest": "13c0ad4dde585b45d99b8f18e2703372ae134e6510053e47c8546802f8738b34",
+					"ownerSessionId": "task-sp-aio-3-aba",
+					"epoch": 0,
+					"authorityGeneration": 1,
+					"boundOverride": "all"
+				},
+				{
+					"seq": 3,
+					"kind": "authority_write",
+					"role": "subject",
+					"op": "clear",
+					"requested": null,
+					"bound": "none",
+					"committedGeneration": 2,
+					"ownerSessionId": "task-sp-aio-3-aba",
+					"epoch": 0
+				},
+				{
+					"seq": 4,
+					"kind": "authority_write",
+					"role": "subject",
+					"op": "set",
+					"requested": "none",
+					"bound": "none",
+					"committedGeneration": 2,
+					"ownerSessionId": "task-sp-aio-3-aba",
+					"epoch": 0
+				},
+				{
+					"seq": 5,
+					"kind": "authority_write",
+					"role": "subject",
+					"op": "set",
+					"requested": "all",
+					"bound": "all",
+					"committedGeneration": 3,
+					"ownerSessionId": "task-sp-aio-3-aba",
+					"epoch": 0
+				},
+				{
+					"seq": 6,
+					"kind": "decision",
+					"role": "fresh_b",
+					"toolCallId": "tc_sp_aio3_aba_b",
+					"decisionKind": "allow",
+					"approved": true,
+					"source": "host_mode_safe_only_rule",
+					"reason": "host-proven safe (host_safe_cat)",
+					"decisionInputDigest": "c3e2d4b6579ad44d34f09bff5f6f67eaf9e1dbb1f6258ad020e2af073f7053f1",
+					"ownerSessionId": "task-sp-aio-3-aba",
+					"epoch": 0,
+					"authorityGeneration": 3,
+					"boundOverride": "all"
+				},
+				{
+					"seq": 7,
+					"kind": "executor",
+					"role": "fresh_b",
+					"toolCallId": "tc_sp_aio3_aba_b",
+					"executorInputDigest": "7dbb00077bbf607f369d99d4f3fac68b777030446eb66246b62cae333ae74a66",
+					"runtimeRunId": "run_GtJmQIpy",
+					"executorSessionId": "task-sp-aio-3-aba",
+					"iteration": 1,
+					"ownerSessionId": "task-sp-aio-3-aba",
+					"epoch": 0,
+					"authorityGeneration": 3,
+					"boundOverride": "all"
+				}
+			],
+			"runs": [
+				{
+					"label": "aba-A",
+					"runId": "run_tjnCiJyx"
+				},
+				{
+					"label": "aba-fresh-B",
+					"runId": "run_GtJmQIpy"
+				}
+			],
+			"counts": {
+				"abaAdmissions": 0,
+				"abaFreshBAdmissions": 1,
+				"abaEpochDelta": 0
+			},
+			"verdict": "GREEN"
+		},
+		{
+			"caseId": "SP-AIO-3",
+			"scope": "R11-P5d terminal invalidation + fresh B control",
+			"events": [
+				{
+					"seq": 1,
+					"kind": "authority_write",
+					"role": "subject",
+					"op": "set",
+					"requested": "all",
+					"bound": "all",
+					"committedGeneration": 1,
+					"ownerSessionId": "task-sp-aio-3-terminal",
+					"epoch": 0
+				},
+				{
+					"seq": 2,
+					"kind": "decision",
+					"role": "subject",
+					"toolCallId": "tc_sp_aio3_terminal_a",
+					"decisionKind": "allow",
+					"approved": true,
+					"source": "host_mode_safe_only_rule",
+					"reason": "host-proven safe (host_safe_head_path)",
+					"decisionInputDigest": "a6edb9d555361b03e87dd8e53dc34c31ab4a896400c732ffedebfe4cd34b6688",
+					"ownerSessionId": "task-sp-aio-3-terminal",
+					"epoch": 0,
+					"authorityGeneration": 1,
+					"boundOverride": "all"
+				},
+				{
+					"seq": 3,
+					"kind": "authority_write",
+					"role": "subject",
+					"op": "clear",
+					"requested": null,
+					"bound": "none",
+					"committedGeneration": 2,
+					"ownerSessionId": "task-sp-aio-3-terminal",
+					"epoch": 0
+				},
+				{
+					"seq": 4,
+					"kind": "epoch_fence",
+					"role": "subject",
+					"fenceSource": "cancel_fence",
+					"committedEpoch": 1,
+					"ownerSessionId": "task-sp-aio-3-terminal"
+				},
+				{
+					"seq": 5,
+					"kind": "authority_write",
+					"role": "subject",
+					"op": "set",
+					"requested": "all",
+					"bound": "all",
+					"committedGeneration": 3,
+					"ownerSessionId": "task-sp-aio-3-terminal",
+					"epoch": 1
+				},
+				{
+					"seq": 6,
+					"kind": "decision",
+					"role": "fresh_b",
+					"toolCallId": "tc_sp_aio3_terminal_b",
+					"decisionKind": "allow",
+					"approved": true,
+					"source": "host_mode_safe_only_rule",
+					"reason": "host-proven safe (host_safe_cat)",
+					"decisionInputDigest": "e1aa048242e5850b6932140c6d892897c2cdd0ed973a5874d43bdd1aad8aad66",
+					"ownerSessionId": "task-sp-aio-3-terminal",
+					"epoch": 1,
+					"authorityGeneration": 3,
+					"boundOverride": "all"
+				},
+				{
+					"seq": 7,
+					"kind": "executor",
+					"role": "fresh_b",
+					"toolCallId": "tc_sp_aio3_terminal_b",
+					"executorInputDigest": "1abeef2456035f0d378044fd794badf648abd286daf2d9bc1c84a66981acb20b",
+					"runtimeRunId": "run_yRt1RTU_",
+					"executorSessionId": "task-sp-aio-3-terminal",
+					"iteration": 1,
+					"ownerSessionId": "task-sp-aio-3-terminal",
+					"epoch": 1,
+					"authorityGeneration": 3,
+					"boundOverride": "all"
+				}
+			],
+			"runs": [
+				{
+					"label": "terminal-A",
+					"runId": "run_hWJj5rIr"
+				},
+				{
+					"label": "terminal-fresh-B",
+					"runId": "run_yRt1RTU_"
+				}
+			],
+			"counts": {
+				"terminalAdmissions": 0,
+				"terminalFreshBAdmissions": 1
+			},
+			"verdict": "GREEN"
+		},
+		{
+			"caseId": "SP-AIO-4",
+			"scope": "R11-P5c entry-before-loss inverse + next current manual ASK",
+			"events": [
+				{
+					"seq": 1,
+					"kind": "authority_write",
+					"role": "subject",
+					"op": "set",
+					"requested": "all",
+					"bound": "all",
+					"committedGeneration": 1,
+					"ownerSessionId": "task-sp-aio-4",
+					"epoch": 0
+				},
+				{
+					"seq": 2,
+					"kind": "decision",
+					"role": "subject",
+					"toolCallId": "tc_sp_aio4_a",
+					"decisionKind": "allow",
+					"approved": true,
+					"source": "host_mode_safe_only_rule",
+					"reason": "host-proven safe (host_safe_head_path)",
+					"decisionInputDigest": "1d978dcac68331cf0809d3ff03a14babb096897f245a6b57ea71a927f37c7b1d",
+					"ownerSessionId": "task-sp-aio-4",
+					"epoch": 0,
+					"authorityGeneration": 1,
+					"boundOverride": "all"
+				},
+				{
+					"seq": 3,
+					"kind": "executor",
+					"role": "subject",
+					"toolCallId": "tc_sp_aio4_a",
+					"executorInputDigest": "596e88e4b5eedfd4d38e7c2d1316260bfd51c9adaddf7a12016c48806b019e14",
+					"runtimeRunId": "run_43QLlnq6",
+					"executorSessionId": "task-sp-aio-4",
+					"iteration": 1,
+					"ownerSessionId": "task-sp-aio-4",
+					"epoch": 0,
+					"authorityGeneration": 1,
+					"boundOverride": "all"
+				},
+				{
+					"seq": 4,
+					"kind": "authority_write",
+					"role": "subject",
+					"op": "clear",
+					"requested": null,
+					"bound": "none",
+					"committedGeneration": 2,
+					"ownerSessionId": "task-sp-aio-4",
+					"epoch": 0
+				},
+				{
+					"seq": 5,
+					"kind": "authority_write",
+					"role": "subject",
+					"op": "set",
+					"requested": "none",
+					"bound": "none",
+					"committedGeneration": 2,
+					"ownerSessionId": "task-sp-aio-4",
+					"epoch": 0
+				},
+				{
+					"seq": 6,
+					"kind": "decision",
+					"role": "manual_next",
+					"toolCallId": "tc_sp_aio4_next",
+					"decisionKind": "ask",
+					"approved": false,
+					"source": "host_mode_manual",
+					"reason": "manual mode requires approval",
+					"decisionInputDigest": "1d978dcac68331cf0809d3ff03a14babb096897f245a6b57ea71a927f37c7b1d",
+					"ownerSessionId": "task-sp-aio-4",
+					"epoch": 0,
+					"authorityGeneration": 2,
+					"boundOverride": "none"
+				},
+				{
+					"seq": 7,
+					"kind": "pending_ask",
+					"role": "manual_next",
+					"toolCallId": "tc_sp_aio4_next",
+					"approvalRequestId": "apv1.task-sp-aio-4.0.1.tc_sp_aio4_next",
+					"messageTs": 1,
+					"toolName": "run_commands"
+				}
+			],
+			"runs": [
+				{
+					"label": "subject-A",
+					"runId": "run_43QLlnq6"
+				},
+				{
+					"label": "manual-next",
+					"runId": "run_312Ro1Pu"
+				}
+			],
+			"counts": {
+				"historicalAdmissions": 1,
+				"manualNextAdmissions": 0
+			},
+			"verdict": "GREEN"
+		},
+		{
+			"caseId": "SP-AIO-5",
+			"scope": "R11-P5e same-stream distinct occurrences (equal bytes) + no own pending",
+			"events": [
+				{
+					"seq": 1,
+					"kind": "authority_write",
+					"role": "subject",
+					"op": "set",
+					"requested": "all",
+					"bound": "all",
+					"committedGeneration": 1,
+					"ownerSessionId": "task-sp-aio-5",
+					"epoch": 0
+				},
+				{
+					"seq": 2,
+					"kind": "decision",
+					"role": "subject",
+					"toolCallId": "tc_sp_aio5_a",
+					"decisionKind": "allow",
+					"approved": true,
+					"source": "host_mode_safe_only_rule",
+					"reason": "host-proven safe (host_safe_head_path)",
+					"decisionInputDigest": "2a1fbd20dbf2d6336ba0f62a2426596c1083e797e3d47f55cb18bbaf4f9c85c8",
+					"ownerSessionId": "task-sp-aio-5",
+					"epoch": 0,
+					"authorityGeneration": 1,
+					"boundOverride": "all"
+				},
+				{
+					"seq": 3,
+					"kind": "decision",
+					"role": "subject",
+					"toolCallId": "tc_sp_aio5_b",
+					"decisionKind": "allow",
+					"approved": true,
+					"source": "host_mode_safe_only_rule",
+					"reason": "host-proven safe (host_safe_head_path)",
+					"decisionInputDigest": "2a1fbd20dbf2d6336ba0f62a2426596c1083e797e3d47f55cb18bbaf4f9c85c8",
+					"ownerSessionId": "task-sp-aio-5",
+					"epoch": 0,
+					"authorityGeneration": 1,
+					"boundOverride": "all"
+				},
+				{
+					"seq": 4,
+					"kind": "executor",
+					"role": "subject",
+					"toolCallId": "tc_sp_aio5_a",
+					"executorInputDigest": "07b6661f1e41f4e0d405a66c0dc8936b44f3856e8342550b5f807fe53aa14644",
+					"runtimeRunId": "run_eSIAuK1N",
+					"executorSessionId": "task-sp-aio-5",
+					"iteration": 1,
+					"ownerSessionId": "task-sp-aio-5",
+					"epoch": 0,
+					"authorityGeneration": 1,
+					"boundOverride": "all"
+				},
+				{
+					"seq": 5,
+					"kind": "executor",
+					"role": "subject",
+					"toolCallId": "tc_sp_aio5_b",
+					"executorInputDigest": "07b6661f1e41f4e0d405a66c0dc8936b44f3856e8342550b5f807fe53aa14644",
+					"runtimeRunId": "run_eSIAuK1N",
+					"executorSessionId": "task-sp-aio-5",
+					"iteration": 1,
+					"ownerSessionId": "task-sp-aio-5",
+					"epoch": 0,
+					"authorityGeneration": 1,
+					"boundOverride": "all"
+				}
+			],
+			"runs": [
+				{
+					"label": "same-stream",
+					"runId": "run_eSIAuK1N"
+				}
+			],
+			"counts": {
+				"modelResponses": 1,
+				"totalAdmissions": 2,
+				"admissionsA": 1,
+				"admissionsB": 1
+			},
+			"verdict": "GREEN"
+		},
+		{
+			"caseId": "SP-AIO-6",
+			"scope": "W1a safe-only/base-authority late owner invalidation + lawful control",
+			"events": [
+				{
+					"seq": 1,
+					"kind": "decision",
+					"role": "subject",
+					"toolCallId": "tc_sp_aio6_a",
+					"decisionKind": "allow",
+					"approved": true,
+					"source": "host_mode_safe_only_rule",
+					"reason": "host-proven safe (host_safe_head_path)",
+					"decisionInputDigest": "a6ed98af4efa3706acd580175dab623a054916335ff84ed2e0378030df7fddcc",
+					"ownerSessionId": "task-sp-aio-6",
+					"epoch": 0,
+					"authorityGeneration": 0,
+					"boundOverride": "none"
+				},
+				{
+					"seq": 2,
+					"kind": "authority_write",
+					"role": "subject",
+					"op": "clear",
+					"requested": null,
+					"bound": "none",
+					"committedGeneration": 0,
+					"ownerSessionId": "task-sp-aio-6",
+					"epoch": 0
+				},
+				{
+					"seq": 3,
+					"kind": "epoch_fence",
+					"role": "subject",
+					"fenceSource": "cancel_fence",
+					"committedEpoch": 1,
+					"ownerSessionId": "task-sp-aio-6"
+				},
+				{
+					"seq": 4,
+					"kind": "decision",
+					"role": "control",
+					"toolCallId": "tc_sp_aio6_control",
+					"decisionKind": "allow",
+					"approved": true,
+					"source": "host_mode_safe_only_rule",
+					"reason": "host-proven safe (host_safe_head_path)",
+					"decisionInputDigest": "a6ed98af4efa3706acd580175dab623a054916335ff84ed2e0378030df7fddcc",
+					"ownerSessionId": "task-sp-aio-6",
+					"epoch": 1,
+					"authorityGeneration": 0,
+					"boundOverride": "none"
+				},
+				{
+					"seq": 5,
+					"kind": "executor",
+					"role": "control",
+					"toolCallId": "tc_sp_aio6_control",
+					"executorInputDigest": "a6ed98af4efa3706acd580175dab623a054916335ff84ed2e0378030df7fddcc",
+					"runtimeRunId": "run_5MhSpjWF",
+					"executorSessionId": "task-sp-aio-6",
+					"iteration": 1,
+					"ownerSessionId": "task-sp-aio-6",
+					"epoch": 1,
+					"authorityGeneration": 0,
+					"boundOverride": "none"
+				}
+			],
+			"runs": [
+				{
+					"label": "subject-A",
+					"runId": "run_o4dH-EQ7"
+				},
+				{
+					"label": "control",
+					"runId": "run_5MhSpjWF"
+				}
+			],
+			"counts": {
+				"subjectAdmissions": 0,
+				"controlAdmissions": 1
+			},
+			"verdict": "GREEN"
+		}
+	]
+}

@@ -1,0 +1,45 @@
+ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C4 — W0 ADMISSION
+
+REPORTED_ENTRY_HEAD=c941002899878aa954397fb71889b3c0b97f4d9e REPORTED_ENTRY_TREE=af9ac7496f8f97c6676eb094311c82ab9550559f
+REPORTED_SOURCE_CHECKPOINT=19001fec405e6aafbaca4e60bb6816a180760275 / 5a5a9bcf62260084bfea956f867374e629132def
+ACTUAL_HEAD_AT_ADMISSION=4cf8d9ac08a08eb550e93fa37887c4f916c3e4d4
+ACTUAL_TREE_AT_ADMISSION=55d7b8caf9e5102102cf3c6b8401bf00b4030942
+
+RECONCILIATION
+  The reported c9410028/af9ac749 is a REBASED variant of the same C7-C3-C2-C3 evidence
+  content; it is not an ancestor of the actual main tip. `git diff c9410028..HEAD`
+  is 25 pure ADDITIONS only (ACT-CLINEMM-VTK-CFP-01 act files, ACT-CLINEMM-HAA-01-C1
+  evidence root and one host test). No predecessor blob diverges: the actual HEAD is a
+  strict superset carrying the identical C7-C3-C2-C3 evidence and source bytes.
+  The reported source checkpoint 19001fec4/5a5a9bcf6 is an ancestor of the actual HEAD
+  and its tree equals 5a5a9bcf62260084bfea956f867374e629132def (exact).
+
+CLEANLINESS / GIT STATE
+  git status --porcelain --untracked-files=all : EMPTY (tracked and untracked clean)
+  No MERGE_HEAD / REBASE_HEAD / CHERRY_PICK_HEAD / BISECT_LOG / rebase-merge / rebase-apply
+  No *.lock in .git; no active Git operation.
+
+PROTECTED CUSTODY
+  stash@{0} cb839fdfc7e47df720c924c98b9ec6a744b0226d  On main: daf01-wip
+  stash@{1} 7e501263a5a52a1793458e4d273ab29f9622461d  WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02
+  13 prunable foreign worktrees under /private/tmp preserved (c2-baseline, c3-green-wt,
+  c3-red-wt, c3c5-hist, c4-repro-..., eac07cont05-entry, psc04-*, toca-*, vtk06-*)
+  No push / reset / stash pop / prune performed by this ACT.
+
+PREDECESSOR RECEIPTS
+  ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C3/SHA-256SUMS : 46 entries,
+  `shasum -a 256 -c` -> 46 OK (verified at admission; preserved untouched)
+
+FROZEN MODEL / PROTECTION SURFACE
+  model sha256 31a00ddc5a5f16e52c0cfe46e1e7b3bb39eed4dd111b9d0028bd25b6597d1ac3 (unchanged)
+  19 protection dispositions, 23 proof families, 22 proof mutants conserved.
+  No product behaviour change; no proof/mutation campaign in this scope.
+
+ACCEPTED LOCAL SCOPE (not redone)
+  MKT 4-case, X14/S02 shared C5, AIO 6-case, authentic queue host 12-case + real
+  committed consumer 5-case, with their own predecessor identities.
+
+GATE BASELINE AT ADMISSION
+  gate regression 145/145 pass (bun test tools/formal-verification/gate/vtk-qualify.test.ts)
+  source checks green (apps/vscode lint, apps/vscode check-types, verify:repository-hygiene)
+  Toolchain: /opt/homebrew/bin/bun (installed); no Nix cache repaired.

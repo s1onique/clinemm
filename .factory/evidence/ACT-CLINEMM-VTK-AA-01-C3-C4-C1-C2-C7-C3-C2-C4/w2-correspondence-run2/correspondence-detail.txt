@@ -1,0 +1,182 @@
+RUN=aa01c7c3c2c4run2
+SUBJECT_HEAD=30e8331e94a32f2d6cb211325ad843bda05796df
+SUBJECT_TREE=1ce762f58890ea00251aefe30be6e0dab667aa61
+GROUP default config=apps/vscode/vitest.config.ts config_sha256=0a8c9382b655fc0490058ba36f1f26a967d9718eab83b3b836df8ba4f620ebe3 cwd=apps/vscode exit=0 argv_sha256=2ca1eef696745de8d81b0daee4f99e53a54da6f1cc98ea39cc0d3b6c1d1a19c3 report=vitest-default.json report_sha256=6e918c1a74850295fbf7b6217ec9d374129277a3f9c45df368286602ed316be3
+GROUP agents-source config=apps/vscode/vitest.config.aa01-agents-source.ts config_sha256=a14ab52e48f4f63ed7e493c308787eb2a770649e1ba6047324b669db87cd1a64 cwd=apps/vscode exit=0 argv_sha256=8f04ebb5e3e5495df27f224b69c037d5b5943f72f005cb8348f3ebebae2e675b report=vitest-agents-source.json report_sha256=98fa047e566dcaa0984d29df4b3e37e0788c97ba98e26d7c5ba393a9c09d3c88
+GROUP queue config=apps/vscode/vitest.config.aa01c3c3c4c1.ts config_sha256=6d51d27f7d6fdc3a7873e1c610f14fb2d1ee11d87a2674da4d285a3c4a3fa378 cwd=apps/vscode exit=0 argv_sha256=7416e4781c0a73f9e7947dcd7994b98a5506a88a3caa8bf52de78e787a1491cb report=sp-queue-host-report.json report_sha256=111241b5dbca879b96e16f32fe36d1173e923ec5188d9485356ed20501f6ef10
+ROW P01 KIND=required DISPOSITION=ESTABLISHED_REAL_PRODUCTION_SEAM VERDICT=PASS PROPERTY=DEFAULT persisted manual base + bound task ALL yields allow, no own pending and exactly one executor invocation without any response
+ROW P02 KIND=required DISPOSITION=ESTABLISHED_REAL_PRODUCTION_SEAM VERDICT=PASS PROPERTY=ALL + default persisted manual base + ordinary read-only shapes (head, ls, cat, grep) each invoke exactly once with distinct occurrences and no pending
+ROW P03 KIND=required DISPOSITION=ESTABLISHED_REAL_PRODUCTION_SEAM VERDICT=PASS PROPERTY=model requires_approval=true advisory hint cannot defeat a valid ALL; allow, no own pending, one invocation
+ROW P04 KIND=required DISPOSITION=ESTABLISHED_REAL_PRODUCTION_SEAM VERDICT=PASS PROPERTY=hard DENY / invalid hardened plan / catastrophic floor under ALL refuses before any invocation and an ordinary response cannot override it
+ROW P05 KIND=required DISPOSITION=ESTABLISHED_REAL_PRODUCTION_SEAM VERDICT=PASS PROPERTY=manual mode: real owned pending; matching YES invokes once, matching NO settles rejected with zero invocations, NonAnswer keeps it pending, a later YES for a settled rejection is inert
+ROW P06 KIND=required DISPOSITION=ABSTRACT_ONLY_EXCLUSION VERDICT=PASS PROPERTY=abstract BlockedAsk/ESatisfy separate authority has no distinct production ingress; adjacent hard-deny/no-pending/response-inert controls execute instead
+ROW P07 KIND=required DISPOSITION=ESTABLISHED_REAL_PRODUCTION_SEAM VERDICT=PASS PROPERTY=actual task-mode change and restore: ALL -> manual ASK (zero) -> ALL allows once with no stale carry
+ROW P08 KIND=required DISPOSITION=ESTABLISHED_REAL_PRODUCTION_SEAM VERDICT=PASS PROPERTY=stale task/owner/epoch binding and switches cannot carry authority or settle a foreign pending; matching session/interaction owner enforced
+ROW P09 KIND=required DISPOSITION=ESTABLISHED_REAL_PRODUCTION_SEAM VERDICT=PASS PROPERTY=duplicate response / same-occurrence retry at the admission boundary emits at most one invocation, with stable key substitution refused
+ROW P10 KIND=required DISPOSITION=ESTABLISHED_REAL_PRODUCTION_SEAM VERDICT=PASS PROPERTY=distinct occurrences with identical command text each dispatch exactly once; no fingerprint-only coalescing
+ROW P11 KIND=required DISPOSITION=ESTABLISHED_REAL_PRODUCTION_SEAM VERDICT=PASS PROPERTY=pre-dispatch revoke/cancel/owner-switch/owner-rebind invalidates the pending or grant; post-dispatch revocation conserves the dispatched occurrence
+ROW P12 KIND=required DISPOSITION=ESTABLISHED_REAL_PRODUCTION_SEAM VERDICT=PASS PROPERTY=completed prior background job terminalizes through the real manager/receipt/Elm/host-queue path; a subsequent eligible command admits once with no inherited pending or ASK
+ROW P13 KIND=required DISPOSITION=ESTABLISHED_REAL_PRODUCTION_SEAM VERDICT=PASS PROPERTY=a lawful independent pending survives another eligible auto-dispatch / terminal publication, or is structurally excluded by the actual host-queue serialization guard with a real neighbouring control
+ROW P14 KIND=required DISPOSITION=ESTABLISHED_REAL_PRODUCTION_SEAM VERDICT=PASS PROPERTY=missing/invalid/outside/symlink/substituted facts, roots, cwd or operands fail closed; parser fallback never escalates; a valid authenticated parser route preserves the hardened plan
+ROW P16 KIND=required DISPOSITION=ESTABLISHED_REAL_PRODUCTION_SEAM VERDICT=PASS PROPERTY=a fresh subsequent occurrence after reject/cancel/manual settlement remains admissible with new identity and no stale interaction
+ROW C-SAFE-ONLY KIND=control DISPOSITION=ESTABLISHED_REAL_PRODUCTION_SEAM VERDICT=PASS PROPERTY=persisted safe-only base allows a safe shape through the executor boundary with one invocation (legitimate manual-base behaviour preserved)
+ROW C-MANUAL-NO-OVERRIDE KIND=control DISPOSITION=ESTABLISHED_REAL_PRODUCTION_SEAM VERDICT=PASS PROPERTY=manual base with no bound override is a genuine live ASK with zero auto-admission
+ROW C-DENY KIND=control DISPOSITION=ESTABLISHED_REAL_PRODUCTION_SEAM VERDICT=PASS PROPERTY=hard DENY stays absorbing under ALL with zero invocations
+ROW C-SEATBELT KIND=control DISPOSITION=ESTABLISHED_REAL_PRODUCTION_SEAM VERDICT=PASS PROPERTY=conditional Seatbelt obligation is host-issued, per-command and fail-closed at the real manager; no host-shell fallback
+ROW C-PATH-MISSING KIND=control DISPOSITION=ESTABLISHED_REAL_PRODUCTION_SEAM VERDICT=PASS PROPERTY=missing in-workspace operand fails closed at host realpath authority
+ROW C-PATH-OUTSIDE KIND=control DISPOSITION=ESTABLISHED_REAL_PRODUCTION_SEAM VERDICT=PASS PROPERTY=outside-workspace operand and symlink escape fail closed
+ROW C-MKTEMP-EVIDENCE-SCOPE KIND=control DISPOSITION=ESTABLISHED_REAL_PRODUCTION_SEAM VERDICT=PASS PROPERTY=mktemp fact construction is command-tool scoped: reviewed explicit path binds host evidence, bare mktemp ASKs without an unnecessary subprocess, unrelated/non-command/cancel are not probed
+ROW C-BASELINE KIND=control DISPOSITION=ESTABLISHED_REAL_PRODUCTION_SEAM VERDICT=PASS PROPERTY=unchanged production baseline remains positive
+ROW P15 KIND=required DISPOSITION=ESTABLISHED_REAL_PRODUCTION_SEAM VERDICT=PASS PROPERTY=production host adapter and the actual committed webview projection agree on effective scope and owned disposition, with producer source+run identity and negative-control rejection
+JOIN P01 suite=e01a case=E01-A
+JOIN P02 suite=e01a case=P02-A
+JOIN P03 suite=e01a case=P03-A
+JOIN P04 suite=e01a case=P04-A/C-DENY-A
+JOIN P04 suite=e01a case=P04-B
+JOIN P04 suite=e01a case=P04-C
+JOIN P04 suite=c5 case=X04-1
+JOIN P04 suite=c5 case=X04-4
+JOIN P04 suite=c5 case=S04a
+JOIN P05 suite=e01a case=E01-A-NEG
+JOIN P05 suite=e01a case=E01-A-YES
+JOIN P05 suite=e01a case=P05-A
+JOIN P05 suite=e01a case=P05-A/P09-A
+JOIN P05 suite=c5 case=S04c
+JOIN P05 suite=response case=R16-1
+JOIN P06 suite=e01a case=P04-A/C-DENY-A
+JOIN P06 suite=c5 case=S04a
+JOIN P06 suite=c5 case=S04c
+JOIN P06 suite=c5 case=X04-4
+JOIN P07 suite=e01a case=P07-A
+JOIN P07 suite=revocation case=P07-1
+JOIN P07 suite=revocation case=P07-2
+JOIN P07 suite=revocation case=P07-3
+JOIN P07 suite=revocation case=P07-4
+JOIN P08 suite=e01a case=P08-A
+JOIN P08 suite=e01a case=P08-B/A2
+JOIN P08 suite=response case=R16-2
+JOIN P08 suite=response case=R16-3
+JOIN P08 suite=response case=ID-FOREIGN
+JOIN P08 suite=revocation case=R11-3
+JOIN P08 suite=revocation case=L1-H
+JOIN P08 suite=revocation case=L2-H
+JOIN P08 suite=revocation case=L3-H
+JOIN P08 suite=lifecycle case=L1 real task switch
+JOIN P08 suite=lifecycle case=L2 teardown/reset
+JOIN P08 suite=lifecycle case=L3 same logical task
+JOIN P08 suite=lifecycle case=L4 in-flight
+JOIN P09 suite=e01a case=P09-B
+JOIN P09 suite=response case=ID-CARDINALITY
+JOIN P09 suite=p09 case=A09-2
+JOIN P09 suite=p09 case=A09-3
+JOIN P09 suite=p09 case=A09-6
+JOIN P09 suite=lifecycle case=same occurrence cannot
+JOIN P09 suite=lifecycle case=rejected terminal
+JOIN P10 suite=e01a case=P10-A
+JOIN P10 suite=p09 case=A09-7
+JOIN P10 suite=lifecycle case=two genuinely distinct
+JOIN P11 suite=e01a case=P11-B
+JOIN P11 suite=revocation case=R11-1
+JOIN P11 suite=revocation case=R11-2
+JOIN P11 suite=revocation case=R11-3
+JOIN P11 suite=revocation case=R11-4
+JOIN P11 suite=revocation case=R11-5
+JOIN P11 suite=r11p case=R11-P1
+JOIN P11 suite=r11p case=R11-P1b
+JOIN P11 suite=r11p case=R11-P2
+JOIN P11 suite=r11p case=R11-P3
+JOIN P11 suite=r11p case=R11-P3b
+JOIN P11 suite=r11p case=R11-P4
+JOIN P11 suite=r11p case=R11-P4b
+JOIN P11 suite=r11p case=R11-P5
+JOIN P11 suite=p09 case=A09-5
+JOIN P12 suite=background case=B12-1
+JOIN P12 suite=background case=B12-2
+JOIN P12 suite=background case=B12-3
+JOIN P12 suite=background case=B12-5
+JOIN P12 suite=queue case=Q12-1
+JOIN P12 suite=queue case=Q12-4
+JOIN P13 suite=background case=B13-1
+JOIN P13 suite=background case=B13-2
+JOIN P13 suite=background case=B13-4
+JOIN P13 suite=background case=B13-5
+JOIN P13 suite=queue case=Q12-2
+JOIN P13 suite=queue case=Q13-1/Q13-2
+JOIN P13 suite=queue case=Q13-3
+JOIN P14 suite=e01a case=P14-A/C-PATH-OUTSIDE-A
+JOIN P14 suite=e01a case=P14-B/C-PATH-MISSING
+JOIN P14 suite=e01a case=P14-C
+JOIN P14 suite=e01a case=A7-B
+JOIN P14 suite=c5 case=X14-1b
+JOIN P14 suite=c5 case=X14-2
+JOIN P14 suite=c5 case=X14-3a
+JOIN P14 suite=c5 case=X14-3b
+JOIN P14 suite=c5 case=X14-3c
+JOIN P14 suite=c5 case=X14-3be
+JOIN P14 suite=c5 case=X14-3d
+JOIN P14 suite=c5 case=X14-4a
+JOIN P14 suite=c5 case=X14-4b
+JOIN P14 suite=c5 case=X14-4c
+JOIN P14 suite=c5 case=X14-4d
+JOIN P14 suite=c5 case=T01
+JOIN P14 suite=c5 case=T01b
+JOIN P14 suite=c5 case=T02
+JOIN P14 suite=c5 case=T04
+JOIN P16 suite=e01a case=P16-A
+JOIN P16 suite=e01a case=P05-A/P09-A
+JOIN P16 suite=response case=R16-4
+JOIN P16 suite=p09 case=A09-4
+JOIN P16 suite=p09 case=A09-2b
+JOIN P16 suite=lifecycle case=rejected terminal
+JOIN C-SAFE-ONLY suite=e01a case=C-SAFE-ONLY-A
+JOIN C-SAFE-ONLY suite=c5 case=MKT-2c-ii
+JOIN C-SAFE-ONLY suite=c5 case=X04-3a
+JOIN C-SAFE-ONLY suite=c5 case=X14-1b
+JOIN C-MANUAL-NO-OVERRIDE suite=e01a case=E01-A-NEG
+JOIN C-MANUAL-NO-OVERRIDE suite=revocation case=P07-1
+JOIN C-MANUAL-NO-OVERRIDE suite=revocation case=P07-3
+JOIN C-MANUAL-NO-OVERRIDE suite=c5 case=S04c
+JOIN C-MANUAL-NO-OVERRIDE suite=c5 case=X14-1b
+JOIN C-MANUAL-NO-OVERRIDE suite=c5 case=MKT-2c-i
+JOIN C-DENY suite=e01a case=P04-A/C-DENY-A
+JOIN C-DENY suite=c5 case=X04-1
+JOIN C-DENY suite=c5 case=X04-4
+JOIN C-DENY suite=c5 case=S04a
+JOIN C-SEATBELT suite=e01a case=C-SEATBELT
+JOIN C-SEATBELT suite=c5 case=S01
+JOIN C-SEATBELT suite=c5 case=S01b
+JOIN C-SEATBELT suite=c5 case=S02
+JOIN C-SEATBELT suite=c5 case=S03a
+JOIN C-SEATBELT suite=c5 case=S03b
+JOIN C-SEATBELT suite=c5 case=S04b
+JOIN C-SEATBELT suite=c5 case=S04d
+JOIN C-PATH-MISSING suite=e01a case=P14-B/C-PATH-MISSING
+JOIN C-PATH-MISSING suite=c5 case=X14-3a
+JOIN C-PATH-OUTSIDE suite=e01a case=P14-A/C-PATH-OUTSIDE-A
+JOIN C-PATH-OUTSIDE suite=e01a case=P14-C
+JOIN C-PATH-OUTSIDE suite=c5 case=X14-2
+JOIN C-MKTEMP-EVIDENCE-SCOPE suite=e01a case=C-MKTEMP-EVIDENCE-SCOPE
+JOIN C-MKTEMP-EVIDENCE-SCOPE suite=c5 case=MKT-1a
+JOIN C-MKTEMP-EVIDENCE-SCOPE suite=c5 case=MKT-1b
+JOIN C-MKTEMP-EVIDENCE-SCOPE suite=c5 case=MKT-1c
+JOIN C-MKTEMP-EVIDENCE-SCOPE suite=c5 case=MKT-2a
+JOIN C-MKTEMP-EVIDENCE-SCOPE suite=c5 case=MKT-2b-i
+JOIN C-MKTEMP-EVIDENCE-SCOPE suite=c5 case=MKT-2b-ii
+JOIN C-MKTEMP-EVIDENCE-SCOPE suite=c5 case=MKT-2b-iii
+JOIN C-MKTEMP-EVIDENCE-SCOPE suite=c5 case=MKT-2b-iv
+JOIN C-MKTEMP-EVIDENCE-SCOPE suite=c5 case=MKT-2b-v
+JOIN C-MKTEMP-EVIDENCE-SCOPE suite=c5 case=MKT-2c-i
+JOIN C-MKTEMP-EVIDENCE-SCOPE suite=c5 case=MKT-2c-ii
+JOIN C-MKTEMP-EVIDENCE-SCOPE suite=c5 case=MKT-2c-iii
+JOIN C-MKTEMP-EVIDENCE-SCOPE suite=c5 case=MKT-3
+JOIN C-BASELINE suite=e01a case=W1-REG
+JOIN C-BASELINE suite=c5 case=X14-1
+JOIN C-BASELINE suite=revocation case=P07-1
+JOIN C-BASELINE suite=c5 case=X04-2
+SCOPE SP-X14-3D-REAL-PARSER ROW=P14 RUN=aa01c7c3c2c4run2 HEAD=30e8331e94a32f2d6cb211325ad843bda05796df TREE=1ce762f58890ea00251aefe30be6e0dab667aa61 REPORT=vitest-agents-source.json REPORT_SHA256=98fa047e566dcaa0984d29df4b3e37e0788c97ba98e26d7c5ba393a9c09d3c88 SEMANTIC=scope-sp-x14-3d-real-parser-receipt.json SEMANTIC_SHA256=06a84fe772db8db0acbcd77028fe66b84d1c30308ff6394870cc2cda6c65efcb
+SCOPE SP-S02-BARRIER ROW=C-SEATBELT RUN=aa01c7c3c2c4run2 HEAD=30e8331e94a32f2d6cb211325ad843bda05796df TREE=1ce762f58890ea00251aefe30be6e0dab667aa61 REPORT=vitest-agents-source.json REPORT_SHA256=98fa047e566dcaa0984d29df4b3e37e0788c97ba98e26d7c5ba393a9c09d3c88 SEMANTIC=scope-sp-s02-barrier-receipt.json SEMANTIC_SHA256=d664901fffc3ac80649b82e3de1684887ea90e4f29cd9e2aed563452e8c412bb
+SCOPE SP-AUTO-IDENTITY-ORDER ROW=P09 RUN=aa01c7c3c2c4run2 HEAD=30e8331e94a32f2d6cb211325ad843bda05796df TREE=1ce762f58890ea00251aefe30be6e0dab667aa61 REPORT=sp-aio-source-bound-report.json REPORT_SHA256=0107d8a020a5a930ebaaf236d70b133f8d974f0868ee4be2351e8237832eb33a SEMANTIC=scope-sp-auto-identity-order-receipt.json SEMANTIC_SHA256=56b7fbb7bcbd7c7f66e4709b2af9c97556c36a8df0ac8d84eeab8eb99902a272
+SCOPE SP-QUEUE-PROJECTION-JOIN ROW=P15 RUN=aa01c7c3c2c4run2 HEAD=30e8331e94a32f2d6cb211325ad843bda05796df TREE=1ce762f58890ea00251aefe30be6e0dab667aa61 REPORT=sp-queue-consumer-report.json REPORT_SHA256=aade3d72234c0cc7c5ce0615a6fb04c42549c3519a89924639afe941ed212f3a SEMANTIC=scope-sp-queue-projection-join-receipt.json SEMANTIC_SHA256=0e6ce57eadd5feacec19c9fb8305fc8f2ff6c568b1fd2a0280e8213ecbbc4f67
+SCOPE SP-MKT-ROOT-DOWNSTREAM ROW=C-MKTEMP-EVIDENCE-SCOPE RUN=aa01c7c3c2c4run2 HEAD=30e8331e94a32f2d6cb211325ad843bda05796df TREE=1ce762f58890ea00251aefe30be6e0dab667aa61 REPORT=mkt-report.json REPORT_SHA256=b414cea5bd21fea87d913492652cdcfb03adf23fda38567ca1ae460e937a9a10 SEMANTIC=scope-sp-mkt-root-downstream-receipt.json SEMANTIC_SHA256=aabb81ad14f5ccf2acaae47729ac5e7d7e8bb78b7e925960d13b79c0d28824ca
+SCOPE SP-P06-A2-A7-SCOPE ROW=P06 RUN=aa01c7c3c2c4run2 HEAD=30e8331e94a32f2d6cb211325ad843bda05796df TREE=1ce762f58890ea00251aefe30be6e0dab667aa61 REPORT=vitest-agents-source.json REPORT_SHA256=98fa047e566dcaa0984d29df4b3e37e0788c97ba98e26d7c5ba393a9c09d3c88 SEMANTIC=scope-sp-p06-a2-a7-scope-receipt.json SEMANTIC_SHA256=4d5f9fdb2580b4d61c4328c4e2b2d0e33446ddf38168a13de25e7d21d6afe55c
+PAIR run=aa01c7c3c2c4run2 head=30e8331e94a32f2d6cb211325ad843bda05796df tree=1ce762f58890ea00251aefe30be6e0dab667aa61 artifact=pair-host-state.json artifact_sha256=ed1971fecad2237cf691290c698cb87e760b62d3393462e0a23e982762b591c8 emitter_artifact=pair-emitter-state.json emitter_artifact_sha256=9cf79e920abe44b4558e693129cd508a26cfc06d9c8fa0d7ef8c7eb7e9567a46 host_report=pair-host-report.json host_report_sha256=e474ba8affaaedf55042226da9e44b046e1c3749954d6ac58ab3a7235a00c69a consumer_report=pair-consumer-report.json consumer_report_sha256=8fbcb9b67767fd3fac5f97679e481e4782c122e789e47d03ad4dd73f634d2084 emitter_host_report=pair-emitter-host-report.json emitter_host_report_sha256=7b3f78da94842faf4b4b9a5aa8a6fcf24207a3e71144afe8fc1b4d60d1860a81 emitter_consumer_report=pair-emitter-consumer-report.json emitter_consumer_report_sha256=0d08ce64509e10af781d6c7d2be32df6df250d86c3e46480732a1ecb61c94518 log=pair-log.txt log_sha256=e81532403547ab47560608788ebd328cff69cfc69a55f5cf006de60f9d9dd15a negatives=10/10

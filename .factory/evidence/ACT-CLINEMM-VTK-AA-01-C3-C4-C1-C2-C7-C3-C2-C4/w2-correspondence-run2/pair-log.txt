@@ -1,0 +1,23 @@
+[aa01-c3c3c2-pair] source head=30e8331e94a32f2d6cb211325ad843bda05796df tree=1ce762f58890ea00251aefe30be6e0dab667aa61 trackedClean=true
+[aa01-c3c3c2-pair] runDir=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tmp/aa01c3c3c2-pair-2YWvmP runId=aa01c7c3c2c4run2
+[aa01-c3c3c2-pair] producer status=0 passed=1
+[aa01-c3c3c2-pair] artifact validated against frozen source + run id: true
+[aa01-c3c3c2-pair] consumer status=0 passed=4 skipped=0
+[aa01-c3c3c2-pair] negative[missing] status=1 passed=0
+[aa01-c3c3c2-pair] negative[wrong-subject-tree] status=1 passed=0
+[aa01-c3c3c2-pair] negative[wrong-subject-head] status=1 passed=0
+[aa01-c3c3c2-pair] negative[altered-bytes] status=1 passed=0
+[aa01-c3c3c2-pair] negative[wrong-run-id] status=1 passed=0
+[aa01-c3c3c2-pair] QUALIFIED: producer+consumer PASS (passed=4), artifactValidated=true, negativesRejected=5
+[aa01-c3c3c2-pair] artifact=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tmp/aa01c3c3c2-pair-2YWvmP/artifact.json
+[aa01-c3c3c2-pair] emitter runDir=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tmp/aa01c3c3c2-emitter-Q7KE6x runId=aa01c7c3c2c4run2-emitter
+[aa01-c3c3c2-pair] emitter producer status=0 passed=1
+[aa01-c3c3c2-pair] emitter artifact validated against frozen source + run id: true
+[aa01-c3c3c2-pair] emitter consumer status=0 passed=10 skipped=0
+[aa01-c3c3c2-pair] emitter negative[missing] status=1 passed=0
+[aa01-c3c3c2-pair] emitter negative[wrong-subject-head] status=1 passed=0
+[aa01-c3c3c2-pair] emitter negative[wrong-subject-tree] status=1 passed=0
+[aa01-c3c3c2-pair] emitter negative[altered-bytes] status=1 passed=0
+[aa01-c3c3c2-pair] emitter negative[wrong-run-id] status=1 passed=0
+[aa01-c3c3c2-pair] EMITTER QUALIFIED: producer+consumer PASS (passed=10 skipped=0), emitterValidated=true, negativesRejected=5
+[aa01-c3c3c2-pair] emitter artifact=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tmp/aa01c3c3c2-emitter-Q7KE6x/c2-w1-frames.json

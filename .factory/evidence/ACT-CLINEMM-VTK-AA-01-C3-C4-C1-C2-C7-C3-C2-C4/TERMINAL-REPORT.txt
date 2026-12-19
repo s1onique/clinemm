@@ -1,0 +1,125 @@
+ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C4 — TERMINAL REPORT
+
+ACT_ID=ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C4
+ENTRY_HEAD/TREE=4cf8d9ac08a08eb550e93fa37887c4f916c3e4d4 / 55d7b8caf9e5102102cf3c6b8401bf00b4030942 (actual at admission; reported c9410028/af9ac749 is a rebased superseded variant, no predecessor blob divergence; tracked+untracked clean; no active git op)
+PREDECESSOR_RECEIPTS_CUSTODY=ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C3 SHA-256SUMS 46 entries verified OK at admission and preserved untouched; protected stashes stash@{0} daf01-wip and stash@{1} DURABLE-JOB-OBSERVATION-01-CORRECTION-02 conserved; 13 prunable foreign worktrees preserved; no push/reset/stash pop/prune
+
+P06_ABSTRACT_ONLY_SCOPE_AND_FROZEN_FAMILY_BINDING=PASS
+  SP-P06-A2-A7-SCOPE registered with parent row P06; contract/frozen family ownership RE-DERIVED from the committed
+  tools/formal-verification/verification/aa01c3c4c1.required-coverage.ts at the invocation subject:
+  RP-03-BLOCKED-ASK-SEPARATE proofFamilies [M03,M13,M21], abstractExclusionPermitted=true, disposition
+  ABSTRACT_ONLY_EXCLUSION, variants []. Canonical P06 roster row disposition is ABSTRACT_ONLY_EXCLUSION / required.
+  No concrete mutant kill is claimed for abstract-only behaviour.
+
+P06_A2_A7_ACTUAL_REPORT_AND_SEMANTIC_JOINS=PASS
+  Canonical report role = the ACTUAL C5 report vitest-agents-source.json for the registered witness suite and the frozen
+  S04a/S04c/X04-4 cases (registry parent P06). Additional A2/A7 witnesses independently validated from raw bytes:
+  * A7/C5: exact agents-source config suite set (p09,r11p,c5) + 17 required A7 cases re-derived per exact suite
+  * A2: source-bound p09 readmission roster (A09-2/2b/3/5/6/11/12) + r11p linearization roster (R11-P1..P5) in the
+    agents-source report; default-config report carries lifecycle + response R16-1..4 + revocation R11-1..5
+  * A2 observation effect joins re-read from the ACTUAL AIO observation artifact (SP-AIO-1 subject 0 / control_no 0 /
+    control_yes 1; SP-AIO-5 distinct occurrences 2; SP-AIO-2 and SP-AIO-3 terminal epoch fence 1)
+  * A7 joins from the ACTUAL S02 observation (sdkAdmissions 1, prepares 0, supervisors 0) and ACTUAL MKT evidence
+    (D1 supervisorCount 1 / spawn 0, D3 supervisorCount 0, D4 forgedDecisions 0 / neighbor rule null)
+  * cross-scope reuse enforced: the raw-report, AIO report and MKT report must be the EXACT bytes bound by the
+    X14/S02/AIO/MKT semantic receipts of the SAME invocation, and those four adapters are executed again.
+  * reviewed typed production ingress + transition mapping preserved and bound to the committed source roster (15
+    ingress paths); no fabricated separate-authority token; declared scope limits preserved.
+
+P06_SEMANTIC_RECEIPT_AND_NEGATIVE_RESULTS=PASS
+  w2-correspondence-run2/scope-sp-p06-a2-a7-scope-receipt.json
+  SCOPE_POSITIVE_CONTROL=ACCEPTED; 12/12 semantic negatives REJECTED_AS_EXPECTED with artifact digests rebound
+  (logs/p06-cli-negatives.log): wrong parent row; source roster digest contradiction; wrong-config suite set (the old
+  plain-config defect shape); missing A2 readmission case; MKT report substitution; AIO identity report substitution;
+  A2 observed effect contradiction (AIO1_STALE_ADMISSION); A7 S02 supervisor contradiction; A7 MKT forged-decision
+  contradiction; foreign subject; missing dependency scope receipt; SCOPE_NEGATIVES_ALL_REJECTED=true
+
+MKT_FRESH_PRODUCER_AND_CANONICAL_EMISSION=PASS
+  tools/formal-verification/verification/aa01c3c4c1c2c7c3c2c4.mkt-producer.ts (new) wraps the COMMITTED C6 witness
+  (default config, AA01_C6_MKT_EVIDENCE_DIR envelope only); emits the raw report + observed D1/D2/D3/D4 evidence bytes
+  and log only. Executed in the composed invocation: AA01C3C4_MKT_PRODUCER=OK, report sha256
+  4258a732443492d2942de4c63dc1e9c50c6a6577b92466ca3aa0b068067580c6; SP-MKT-ROOT-DOWNSTREAM semantic receipt
+  emitted and adapter ACCEPTED; canonical SCOPE record carries ROW=C-MKTEMP-EVIDENCE-SCOPE and the receipt-bound
+  REPORT=mkt-report.json.
+
+FIVE_EXISTING_ADAPTERS_CONSERVED=YES (MKT, X14/S02 shared C5, AIO, QUEUE untouched in their qualified contracts; no
+  separate campaigns redone)
+
+SHARED_PRODUCER_REPORT_REUSE_AND_CONFIG_IDENTITY=YES
+  One real agents-source group run (C5 producer) serves X14+S02+P06 report bytes; AIO and MKT keep their own source
+  and suite runs; queue host/consumer served once. Config identity enforced by exact registered suite-set equality
+  per group (default: e01a/response/revocation/background/lifecycle; agents-source: p09/r11p/c5).
+
+SIX_REQUIRED_ADAPTERS_REGISTERED_AND_EXECUTED=6/6
+  SP-X14-3D-REAL-PARSER, SP-S02-BARRIER, SP-MKT-ROOT-DOWNSTREAM, SP-AUTO-IDENTITY-ORDER, SP-QUEUE-PROJECTION-JOIN,
+  SP-P06-A2-A7-SCOPE — every one produced a semantic receipt from actual bytes and ADAPTER=ACCEPTED in the same
+  invocation (AA01_SCOPE_ADAPTERS registry complete).
+
+FRESH_24_ROW_AND_SIX_SCOPE_CANONICAL_LAYER_RESULT=PASS
+  w2-correspondence-run2: 24/24 rows PASS (16/16 required), six SCOPE records with SEMANTIC refs, the real P15 paired
+  correspondence preserved (10/10 negatives, QUALIFIED), 0 failed / 0 skipped.
+  Producer subject 30e8331e94a32f2d6cb211325ad843bda05796df / 1ce762f58890ea00251aefe30be6e0dab667aa61,
+  run id aa01c7c3c2c4run2, detail sha256 e337e969402e6d680d72d2599d41bd5b6d52263a9e17372d8b5a6fa4273baf82.
+  Earlier run1 (subject 05676ff3d4b8ff183dd3534a758b15dda09e1980 / 5c1ef3107be6390324d8a5487d3c9bc0dd9826cb,
+  run aa01c7c3c2c4run1) is PRESERVED as the actual failed-against-gate evidence of the producer/config mismatch
+  (the canonical correspondence receipt carried shared-producer diagnostic keys the gate allowlist did not accept).
+
+CANONICAL_EXTERNAL_GATE_EXIT_AND_RECEIPT_DIGEST=exit 0 via executeAa01ExternalGate(correspondence) in the fresh
+  w2-canonical-correspondence-gate directory, run aa01c7c3c2c4run3, subject 30e8331e / 1ce762f5;
+  CANONICAL_EXTERNAL_GATE_RECEIPT_SHA256=5e022203ea715f511c3d513a652c052cc0a7bd1da8d5a9e32704ade49d47b32f
+  (logs/w2-canonical-external-gate.log)
+
+INDEPENDENT_FULL_CORRESPONDENCE_REPLAY_AND_NEGATIVES=PASS
+  validateAa01GateReceipt (full path, mandatory six-scope guard, independently supplied subject HEAD/TREE + run id):
+  REPLAY_ACCEPTED, receipt sha256 7c1a1dc42970798ed53b727778f70fd638dac7321169e87268e7bb1942897dda
+  (logs/w2-replay-run2.log). Bounded owned-copy negatives (logs/w2-replay-negatives.log):
+  positive_control=ACCEPTED; omit required scope P06 -> AA01_DETAIL_INTEGRITY; omit required scope MKT ->
+  AA01_DETAIL_INTEGRITY; foreign run id -> AA01_EXTERNAL_GATE_RECEIPT; foreign subject head -> AA01_SUBJECT_MISMATCH;
+  P06 report substitution -> AA01_DETAIL_INTEGRITY; P06 semantic reference substitution -> AA01_DETAIL_INTEGRITY;
+  P06 scope contradiction -> AA01_DETAIL_INTEGRITY; P06 observed effect contradiction -> AA01_DETAIL_INTEGRITY;
+  REPLAY_NEGATIVES_ALL_OK=true
+  Scope statement: this replay is the CORRESPONDENCE LAYER only (24 rows + six scopes); it is NOT the four-layer AA
+  adjudication and NOT full AA qualification.
+
+FULL_AA_REQUIRED_COVERAGE_FAIL_CLOSED=YES (formal verification, proof mutation and production protection evidence
+  layers are NOT invoked in this ACT; the full AA target remains fail-closed; the rows-only diagnostic was NOT used
+  for the verdict).
+
+SOURCE_GATES_AND_BASELINES (committed clean code at 36f175f91b2d2a6ee39c85c22e4efba95f9080c9 /
+  97efb76cf2d7ab5ca74a00daa3c97b6eb4dd4225; logs/source-gate-subject.txt):
+  gate regression (bun test tools/formal-verification/gate/vtk-qualify.test.ts): 148 pass / 0 fail (145 incumbent +
+  3 new bounded W2 controls), exit 0 (logs/gate-regression.log)
+  apps/vscode lint incl. proto: exit 0 (logs/vscode-lint.log)
+  apps/vscode check-types: exit 0 (logs/vscode-check-types.log)
+  root verify:repository-hygiene: exit 0 (logs/repository-hygiene.log)
+  (logs/source-gates-summary.log)
+
+QUALIFICATION_SUBJECT_HEAD/TREE_AND_RUN=30e8331e94a32f2d6cb211325ad843bda05796df /
+  1ce762f58890ea00251aefe30be6e0dab667aa61 / aa01c7c3c2c4run2 (composed producer),
+  aa01c7c3c2c4run3 (canonical external gate execution). No registered source-roster blob changed between the
+  qualification subject and the final source/evidence commits (evidence-only successor for the roster paths).
+
+EVIDENCE_MANIFEST_VERIFIED_AND_COMMITTED=SHA-256SUMS verified against actual bytes (shasum -a 256 -c all OK);
+  committed as the evidence commit succeeding 36f175f9.
+FINAL_HEAD/TREE=the evidence commit succeeding the source commit 36f175f91b2d2a6ee39c85c22e4efba95f9080c9 / 97efb76cf2d7ab5ca74a00daa3c97b6eb4dd4225 (recorded in git log and in the committed manifest)
+OWNED_UNTRACKED_OR_STAGED_FILES_REMAINING=NONE (after the evidence commit)
+
+LEDGER_CHILD_RECEIPTS_AND_ROOT_DISPOSITION: repository-hygiene and extension-typecheck host verification requested
+  with the executed command outcomes above; root settled by semantic attestation (this report).
+LOCAL_TERMINAL_DISPOSITION=C4-D1 AA01_CANONICAL_SIX_SCOPE_CORRESPONDENCE_SOURCE_QUALIFIED (explicitly scoped to the
+  correspondence layer)
+FULL_FOUR_LAYER_CANONICAL_QUALIFICATION=OUTSTANDING
+AA01_PARENT_DISPOSITION=D6 AUTO_APPROVAL_QUALIFICATION_INCOMPLETE
+FROZEN_MODEL_AND_ACCEPTED_PROTECTIONS_CONSERVED=YES (model sha256 31a00ddc5a5f16e52c0cfe46e1e7b3bb39eed4dd111b9d0028bd25b6597d1ac3
+  unchanged; 19 protection dispositions, 23 families, 22 proof mutants conserved; no product source change)
+HISTORICAL_INCIDENT_ATTRIBUTION=CAPTURE_INSUFFICIENT
+LIVE_STATUS=NOT_LIVE
+ANALYZED_OS_COMMAND_EXECUTION=NOT_CLAIMED
+NATIVE_SEATBELT_ENFORCEMENT=NOT_CLAIMED
+VSIX_BUILT_OR_INSTALLED_BY_ACT=NO
+WORKTREE_AND_PROTECTED_STASH_CUSTODY=stash@{0} daf01-wip and stash@{1} DURABLE-JOB-OBSERVATION-01-CORRECTION-02
+  conserved; 13 foreign worktrees preserved; no git add -A / reset / push / stash pop / prune
+EVIDENCE_CLASS=REAL_PRODUCTION_SEAM, NOT_LIVE
+REOPEN_CONDITION=the separate final four-layer canonical AA invocation (formal verification, proof mutation,
+  correspondence, production protection evidence), independent full adjudication and final evidence delivery.
+  Local LQ01-LQ06 remain operator-owned.

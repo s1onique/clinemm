@@ -1,0 +1,89 @@
+{
+	"scope_id": "SP-QUEUE-PROJECTION-JOIN",
+	"parent_row": "P15",
+	"subject": {
+		"head": "30e8331e94a32f2d6cb211325ad843bda05796df",
+		"tree": "1ce762f58890ea00251aefe30be6e0dab667aa61"
+	},
+	"run_id": "aa01c7c3c2c4run2",
+	"artifacts": [
+		{
+			"role": "raw-report",
+			"file": "sp-queue-consumer-report.json",
+			"sha256": "aade3d72234c0cc7c5ce0615a6fb04c42549c3519a89924639afe941ed212f3a"
+		},
+		{
+			"role": "host-report",
+			"file": "sp-queue-host-report.json",
+			"sha256": "111241b5dbca879b96e16f32fe36d1173e923ec5188d9485356ed20501f6ef10"
+		},
+		{
+			"role": "publication-artifact",
+			"file": "sp-queue-publication-artifact.json",
+			"sha256": "897c320520167c4151826a334c274621df41e5764469a094a4506219baac1f7e"
+		},
+		{
+			"role": "consumer-out",
+			"file": "sp-queue-consumer-out.json",
+			"sha256": "4e5440a6e794f476859f82529d74742bc5a9f7ea3352c0f278853a8bfff36520"
+		}
+	],
+	"sources": [
+		{
+			"path": "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4-c1.authentic-queue-consumption.host.test.ts",
+			"sha256": "397c56b99fa3d5329e7fa6f52c790b2054e9c8c0739aa184db1892b097853c0a"
+		},
+		{
+			"path": "apps/vscode/webview-ui/src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4-c1-c2-c3-c3-c1.rp13-publication.consumer.test.tsx",
+			"sha256": "295d0ee9006a6bf9954814289243160fb87e063e1c1bc66897dc59b9f2710474"
+		},
+		{
+			"path": "apps/vscode/vitest.config.aa01c3c3c4c1.ts",
+			"sha256": "6d51d27f7d6fdc3a7873e1c610f14fb2d1ee11d87a2674da4d285a3c4a3fa378"
+		},
+		{
+			"path": "apps/vscode/webview-ui/vite.config.aa01-rp13-source.ts",
+			"sha256": "825cbba4e1f3029aebac86252b91f35f05fece70a469a77a17a63ba00d5a6078"
+		},
+		{
+			"path": "apps/vscode/webview-ui/vite.config.ts",
+			"sha256": "eb0e1eff50ba2a1e3239ef01d88a0bb9bc179427b29e0b764bdfd1d0cfed5315"
+		},
+		{
+			"path": "apps/vscode/src/shared/aa01-rp13-publication-artifact.ts",
+			"sha256": "43c6c96e59e4acb6a07efe4cae6399b9b5d8aacf7698737a313dded2733b675f"
+		},
+		{
+			"path": "apps/vscode/proto/cline/task.proto",
+			"sha256": "6491d0c2fdd2d1a72c1217a88571db78eb6c07eb85d7356fc51b7cf5e3002352"
+		},
+		{
+			"path": "apps/vscode/src/shared/approval-response-emission.ts",
+			"sha256": "4cd10fb0c440268b6857f62b4de5fab7e0d8b3d67ac1649d6fc1f749a6ea5c5a"
+		},
+		{
+			"path": "apps/vscode/src/sdk/__tests__/fixtures/aa01-c3-c3-c2-host-response-seam.ts",
+			"sha256": "fdff567922f1bebb660f3c83ac8c010aaa5fdca2c50951f87b4acf4f4bec941e"
+		},
+		{
+			"path": "apps/vscode/src/sdk/background-notify-coordinator.ts",
+			"sha256": "01bb4e617ec9d6c663f069d48b02958e332b4bd8289ed17c67678b3fa6e0ff1f"
+		},
+		{
+			"path": "apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx",
+			"sha256": "d2fa75e61ed3b4a87e82a425c83ccda0ed8036698b47794ba96fd26d46c7fcd8"
+		},
+		{
+			"path": "apps/vscode/webview-ui/src/components/chat/chat-view/hooks/useChatState.ts",
+			"sha256": "1d1576265f2476e2f87343a64f36781ba254ace83e12c05da6b8c9be4e0f444b"
+		},
+		{
+			"path": "apps/vscode/webview-ui/src/components/chat/chat-view/hooks/useMessageHandlers.ts",
+			"sha256": "733d654301138328b9c7690c0df90bece3328accee5153025bb83223fd9e7e3a"
+		},
+		{
+			"path": "apps/vscode/webview-ui/src/components/chat/chat-view/shared/buttonConfig.ts",
+			"sha256": "e1c8edd991b5ef690e42485afe651956c37f4efe51d3a625fd3b2c5b852d8d67"
+		}
+	]
+}

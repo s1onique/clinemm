@@ -1,0 +1,4 @@
+Building webview for vscode
+JSON report written to /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C4/w2-canonical-correspondence-gate/sp-queue-consumer-report.json
+(node:66335) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)

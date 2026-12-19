@@ -1,0 +1,55 @@
+{
+	"scope_id": "SP-AUTO-IDENTITY-ORDER",
+	"parent_row": "P09",
+	"subject": {
+		"head": "05676ff3d4b8ff183dd3534a758b15dda09e1980",
+		"tree": "5c1ef3107be6390324d8a5487d3c9bc0dd9826cb"
+	},
+	"run_id": "aa01c7c3c2c4run1",
+	"artifacts": [
+		{
+			"role": "raw-report",
+			"file": "sp-aio-source-bound-report.json",
+			"sha256": "27ccd295dc2554ec99b33b5439ea06355d5486d34ee05f2525b27ef4e1c246a9"
+		},
+		{
+			"role": "observation",
+			"file": "sp-aio-identity-order-artifact.json",
+			"sha256": "f8e7f92633cd6c32b77aa2570cbb0645d3e0802b6992810e24ec5c93fbe599ac"
+		}
+	],
+	"sources": [
+		{
+			"path": "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c4-c1-c2-c2-c3-c1.sp-identity-order.host.test.ts",
+			"sha256": "958ed407057d2b1d8bd6db531312dba23040ae086fcbe6efd7fef93986fc1e7e"
+		},
+		{
+			"path": "apps/vscode/src/sdk/__tests__/fixtures/aa01-c3-c3-c2-host-response-seam.ts",
+			"sha256": "fdff567922f1bebb660f3c83ac8c010aaa5fdca2c50951f87b4acf4f4bec941e"
+		},
+		{
+			"path": "apps/vscode/vitest.config.aa01-agents-source.ts",
+			"sha256": "a14ab52e48f4f63ed7e493c308787eb2a770649e1ba6047324b669db87cd1a64"
+		},
+		{
+			"path": "sdk/packages/shared/src/llms/tools.ts",
+			"sha256": "8976a8c727e7610eeafcb09ecd351c97248a74c1fc095474a5f3b858c8b16f0c"
+		},
+		{
+			"path": "apps/vscode/src/sdk/session-auto-approval.ts",
+			"sha256": "81e52f594b1fc95639e71bbed76e089bacd9ba8a0f01e3ba283545e253595756"
+		},
+		{
+			"path": "apps/vscode/src/sdk/SdkController.ts",
+			"sha256": "802d859517f481cdabb58f68dda3d5d35d370fae206d255bb9b23d2665c4acae"
+		},
+		{
+			"path": "apps/vscode/src/sdk/sdk-interaction-coordinator.ts",
+			"sha256": "40c2170714a8f22a62cac191f46c1699a4daf8edf5971f7f6b233fc8fffca845"
+		},
+		{
+			"path": "sdk/packages/agents/src/agent-runtime.ts",
+			"sha256": "d8597bd9a74e1de97a7346b2b4c9fa89b8d05feb269a8dc33f7a69a4fa17476f"
+		}
+	]
+}
