@@ -1,0 +1,19 @@
+reporter/violations ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  i Some lint rules or assist actions reported some violations.
+  
+  i The following files have violations:
+  
+  - src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4-c1.authentic-queue-consumption.host.test.ts (1 warning, 32 infos)
+  
+  i The following lint rules have violations:
+  
+  Rule Name                                        Diagnostics
+  
+  lint/correctness/noUnusedVariables               1 (1 warning)
+  lint/style/noNonNullAssertion                    32 (32 infos)
+
+Checked 1 file in 62ms. No fixes applied.
+Found 1 warning.
+Found 32 infos.
+EXIT=0

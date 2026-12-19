@@ -1,0 +1,1 @@
+EXIT=0 (tsc --noEmit; empty body = no diagnostics)

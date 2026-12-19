@@ -1,0 +1,127 @@
+{
+	"receiptKind": "AA01_LOCAL_ACTUAL_GUARD_RECEIPT",
+	"actId": "ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C2",
+	"scopeId": "RP-08-PENDING-CONSERVATION",
+	"proofFamily": "M08",
+	"modelLemma": "AA09_IndependentPendingSurvivesAutoDispatch",
+	"requirement": "an unrelated lawful pending is not cleared by another eligible occurrence or terminal wake",
+	"disposition": "VERIFIED_ACTUAL_GUARD",
+	"concreteMutantKill": false,
+	"qualificationSubject": {
+		"head": "36038deea02fa56e39b1253df515b289a3940336",
+		"tree": "b7b23b4dd8550bb7b97857b6f76931e2405e92c0",
+		"note": "test-side witness commit only; production source unchanged since ENTRY_HEAD ddd15ca725ba7bdb29746e1ae89e3daccaa978ba"
+	},
+	"runId": "rp08run1",
+	"witness": {
+		"file": "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4-c1.authentic-queue-consumption.host.test.ts",
+		"sha256": "c6704771fcf450eb7c92c9ff8d875f0c8f9cf465aa53abe98d4fdf5a052c74e4"
+	},
+	"config": {
+		"file": "apps/vscode/vitest.config.aa01c3c3c4c1.ts",
+		"sha256": "6d51d27f7d6fdc3a7873e1c610f14fb2d1ee11d87a2674da4d285a3c4a3fa378",
+		"note": "real-core aliases (@cline-internal/core/runtime/host/local-runtime-host, .../turn-queue/pending-prompt-service), exclusive include of the witness file"
+	},
+	"fixture": {
+		"file": "apps/vscode/src/sdk/__tests__/fixtures/aa01-c3-c3-c2-host-response-seam.ts",
+		"sha256": "fdff567922f1bebb660f3c83ac8c010aaa5fdca2c50951f87b4acf4f4bec941e"
+	},
+	"frozenModel": {
+		"file": "tools/formal-verification/verification/aa01.auto-approval-authority.dfy",
+		"sha256": "31a00ddc5a5f16e52c0cfe46e1e7b3bb39eed4dd111b9d0028bd25b6597d1ac3"
+	},
+	"governingSource": [
+		{
+			"role": "busy-input resolution (resolvedDelivery) + queue branch",
+			"file": "sdk/packages/core/src/runtime/host/local-runtime-host.ts",
+			"sha256": "6c8b64582c08b64a7be8b39ad0b4fc8df18ebf96acd4dc36c223639e6f15043a",
+			"lines": "L2556-2560, L2584-2599"
+		},
+		{
+			"role": "scheduleDrain/drain canStartRun guards",
+			"file": "sdk/packages/core/src/runtime/turn-queue/pending-prompt-service.ts",
+			"sha256": "dab15f6229d32d324874355c400b46d686598a5491a310c50c965999d885a420",
+			"lines": "L712-724, L726-734, L855-858"
+		},
+		{
+			"role": "runtime single-run refusal (Agent runtime is already running)",
+			"file": "sdk/packages/agents/src/agent-runtime.ts",
+			"sha256": "d8597bd9a74e1de97a7346b2b4c9fa89b8d05feb269a8dc33f7a69a4fa17476f",
+			"lines": "L6933-6935"
+		},
+		{
+			"role": "identity-bound pending slot settlement / refusal",
+			"file": "apps/vscode/src/sdk/sdk-interaction-coordinator.ts",
+			"sha256": "40c2170714a8f22a62cac191f46c1699a4daf8edf5971f7f6b233fc8fffca845",
+			"lines": "L883-884, L1185-1199"
+		},
+		{
+			"role": "deferred-continuation applicability (CB-1 branch)",
+			"file": "apps/vscode/src/sdk/sdk-session-event-coordinator.ts",
+			"sha256": "89a78d1b7f509b07e6eb01fa6e0a13962cc8093b7716ff7a8a5fbb8bc1651520",
+			"lines": "L2039-2041"
+		}
+	],
+	"rawReport": {
+		"file": ".factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C2/rp08-witness-report.json",
+		"sha256": "c29a963f09166b45b2b607c1ec65f13563f0937305db41755a9c4f51a829cd00",
+		"totals": { "total": 12, "passed": 12, "failed": 0, "pending": 0, "todo": 0 }
+	},
+	"eventArtifact": {
+		"file": ".factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C2/rp08-event-artifact.json",
+		"sha256": "24f937e3a60d8efd385dc096f7442acb7a821ab0970a83207876a22bbb02c7e2",
+		"cases": ["RP08-1", "RP08-2"]
+	},
+	"rawLog": {
+		"file": ".factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C2/rp08-witness-run.log",
+		"sha256": "a7e05eb9dd3e14d89cfe71bec071407ffe9d40d9c75ce105476ba8218a8cb07c"
+	},
+	"cases": ["RP08-1", "RP08-2"],
+	"namedAssertions": [
+		"RP08_OWNED_PENDING_IDENTITY_CONSERVED",
+		"RP08_NO_PRESETTLEMENT_COMPETING_ADMISSION",
+		"RP08_OWNED_M_SETTLEMENT_CARDINALITY",
+		"RP08_FRESH_POST_SETTLEMENT_ADMISSION"
+	],
+	"executedInterferingIngress": [
+		"J clean terminal wake through real CommandJobManager -> terminal receipt -> production-selected compiled-Elm consumption authority -> real buildSdkControllerEnqueueTerminalWake -> real LocalRuntimeHost.runTurn(delivery=queue, jobId) -> real PendingPromptsController.enqueue, while the ACTUAL SdkSessionEventCoordinator (enableRealSessionEvents) executed the CB-1 applicability branch",
+		"X competing ordinary occurrence through the legitimate same-owner ingress LocalRuntimeHost.runTurn({sessionId, prompt}) resolved to queue by resolvedDelivery (interactive && !canStartRun)"
+	],
+	"observedCounts": {
+		"RP08-1": {
+			"enqueued": 2,
+			"claimed": 2,
+			"dispatched": 2,
+			"runtimeTurnsStarted": 3,
+			"mAdmissions": 1,
+			"aAdmissions": 1,
+			"executorInvocations": 2,
+			"preSettlementClaimed": 0,
+			"preSettlementDispatched": 0,
+			"preSettlementRuntimeTurnsStarted": 1,
+			"preSettlementMAdmissions": 0
+		},
+		"RP08-2": {
+			"enqueued": 2,
+			"claimed": 2,
+			"dispatched": 2,
+			"runtimeTurnsStarted": 3,
+			"mAdmissions": 0,
+			"executorInvocations": 0
+		}
+	},
+	"limits": [
+		"VERIFIED_ACTUAL_GUARD, NOT a killed concrete mutant and NOT an abstract-only exclusion.",
+		"M08 applicability: no single concrete PM-M08 transformation can produce an actual reachable M08 violation; at least three mutually-masking guards (resolvedDelivery, scheduleDrain+drain canStartRun, AgentRuntime single-run refusal) separate any competing occurrence from a second pending slot, and no production branch clears/replaces a pending slot on a terminal wake.",
+		"The incumbent producer could not bind this dedicated-config suite without an unbounded harness change (the authentic-queue config has no load-trace plugin role and is not a registered source-bound suite config); the mutant/receipt join for M08 remains unresolved.",
+		"SP-QUEUE-PROJECTION-JOIN and the machine-joined guard-receipt integration at final AA scope remain outstanding; the full AA01 guard remains fail closed.",
+		"No OS/native live claim; controlled supervisor, scripted provider, counted executor and test transport/host fixture are declared substitutions.",
+		"Test-observer sequence numbers in the event artifact identify observation order only; they are never production occurrence identity.",
+		"LIVE_STATUS=NOT_LIVE; VSIX not built/installed."
+	],
+	"subjectEnvironment": {
+		"evidenceClass": "REAL_PRODUCTION_SEAM",
+		"liveStatus": "NOT_LIVE",
+		"worktree": "clean tracked tree at qualification subject"
+	}
+}

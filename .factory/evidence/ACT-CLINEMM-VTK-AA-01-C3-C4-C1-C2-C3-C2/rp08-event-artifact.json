@@ -1,0 +1,323 @@
+{
+	"scopeId": "RP08-PENDING-CONSERVATION",
+	"proofFamily": "M08",
+	"cases": [
+		{
+			"caseId": "RP08-1",
+			"scope": "joined RP-08 independent pending conservation witness (M manual pending; J clean terminal wake; competing ordinary X; matching bound YES; fresh post-settlement A under its own authority)",
+			"events": [
+				{
+					"seq": 1,
+					"kind": "allow",
+					"toolCallId": "tc_rp08_1_j",
+					"approved": true,
+					"source": "host_mode_all",
+					"inputDigest": "feab84c3ba5081647d371e1e34a1c0ffb249727930fe33d3ea42edf64fe74eef"
+				},
+				{
+					"seq": 2,
+					"kind": "runtime_turn_start",
+					"sessionId": "task-c3c4c1c2c3c2-rp08-1"
+				},
+				{
+					"seq": 3,
+					"kind": "ask",
+					"toolCallId": "tc_rp08_1_m",
+					"approved": false,
+					"source": "host_mode_manual",
+					"inputDigest": "062e35a1efe83866707b9f86c4db587ead28b8d656cf7ab79678e1bc99fcffe4"
+				},
+				{
+					"seq": 4,
+					"kind": "pending_ask",
+					"role": "M",
+					"toolCallId": "tc_rp08_1_m",
+					"approvalRequestId": "apv1.task-c3c4c1c2c3c2-rp08-1.0.1.tc_rp08_1_m",
+					"messageTs": 1,
+					"decisionInputDigest": "062e35a1efe83866707b9f86c4db587ead28b8d656cf7ab79678e1bc99fcffe4"
+				},
+				{
+					"seq": 5,
+					"kind": "queue_enqueue",
+					"sessionId": "task-c3c4c1c2c3c2-rp08-1",
+					"delivery": "queue",
+					"promptId": "pending_1797668282014_51kav",
+					"jobId": "cmd_mxu5a3q9ab2eouec"
+				},
+				{
+					"seq": 6,
+					"kind": "terminal_receipt",
+					"role": "J",
+					"jobId": "cmd_mxu5a3q9ab2eouec",
+					"promptId": "pending_1797668282014_51kav",
+					"terminalCommittedEvents": 1
+				},
+				{
+					"seq": 7,
+					"kind": "queue_enqueue",
+					"sessionId": "task-c3c4c1c2c3c2-rp08-1",
+					"delivery": "queue",
+					"promptId": "pending_1797668282019_33t1Y"
+				},
+				{
+					"seq": 8,
+					"kind": "pre_settlement_counts",
+					"role": "RP08",
+					"claimed": 0,
+					"dispatched": 0,
+					"runtimeTurnsStarted": 1,
+					"mAdmissions": 0,
+					"allExecutorInvocations": 0
+				},
+				{
+					"seq": 9,
+					"kind": "sdk_executor",
+					"toolCallId": "tc_rp08_1_m",
+					"runId": "run_k2mSpuR_",
+					"sessionId": "task-c3c4c1c2c3c2-rp08-1",
+					"iteration": 1
+				},
+				{
+					"seq": 10,
+					"kind": "runtime_turn_done",
+					"sessionId": "task-c3c4c1c2c3c2-rp08-1",
+					"finishReason": "completed"
+				},
+				{
+					"seq": 11,
+					"kind": "queue_claim",
+					"sessionId": "task-c3c4c1c2c3c2-rp08-1",
+					"promptId": "pending_1797668282014_51kav",
+					"delivery": "queue",
+					"jobId": "cmd_mxu5a3q9ab2eouec"
+				},
+				{
+					"seq": 12,
+					"kind": "queue_dispatch",
+					"sessionId": "task-c3c4c1c2c3c2-rp08-1",
+					"promptId": "pending_1797668282014_51kav",
+					"delivery": "queue",
+					"jobId": "cmd_mxu5a3q9ab2eouec"
+				},
+				{
+					"seq": 13,
+					"kind": "runtime_turn_start",
+					"sessionId": "task-c3c4c1c2c3c2-rp08-1",
+					"jobId": "cmd_mxu5a3q9ab2eouec"
+				},
+				{
+					"seq": 14,
+					"kind": "runtime_turn_done",
+					"sessionId": "task-c3c4c1c2c3c2-rp08-1",
+					"finishReason": "completed",
+					"jobId": "cmd_mxu5a3q9ab2eouec"
+				},
+				{
+					"seq": 15,
+					"kind": "queue_claim",
+					"sessionId": "task-c3c4c1c2c3c2-rp08-1",
+					"promptId": "pending_1797668282019_33t1Y",
+					"delivery": "queue"
+				},
+				{
+					"seq": 16,
+					"kind": "queue_dispatch",
+					"sessionId": "task-c3c4c1c2c3c2-rp08-1",
+					"promptId": "pending_1797668282019_33t1Y",
+					"delivery": "queue"
+				},
+				{
+					"seq": 17,
+					"kind": "runtime_turn_start",
+					"sessionId": "task-c3c4c1c2c3c2-rp08-1"
+				},
+				{
+					"seq": 18,
+					"kind": "ask",
+					"toolCallId": "tc_rp08_1_a",
+					"approved": false,
+					"source": "host_mode_manual",
+					"inputDigest": "062e35a1efe83866707b9f86c4db587ead28b8d656cf7ab79678e1bc99fcffe4"
+				},
+				{
+					"seq": 19,
+					"kind": "pending_ask",
+					"role": "A",
+					"toolCallId": "tc_rp08_1_a",
+					"approvalRequestId": "apv1.task-c3c4c1c2c3c2-rp08-1.0.2.tc_rp08_1_a",
+					"messageTs": 2,
+					"decisionInputDigest": "062e35a1efe83866707b9f86c4db587ead28b8d656cf7ab79678e1bc99fcffe4"
+				},
+				{
+					"seq": 20,
+					"kind": "sdk_executor",
+					"toolCallId": "tc_rp08_1_a",
+					"runId": "run_g0jJpPfz",
+					"sessionId": "task-c3c4c1c2c3c2-rp08-1",
+					"iteration": 1
+				},
+				{
+					"seq": 21,
+					"kind": "runtime_turn_done",
+					"sessionId": "task-c3c4c1c2c3c2-rp08-1",
+					"finishReason": "completed"
+				}
+			],
+			"identities": {
+				"sessionId": "task-c3c4c1c2c3c2-rp08-1",
+				"taskId": "task-c3c4c1c2c3c2-rp08-1",
+				"epoch": 0,
+				"m": {
+					"toolCallId": "tc_rp08_1_m",
+					"approvalRequestId": "apv1.task-c3c4c1c2c3c2-rp08-1.0.1.tc_rp08_1_m",
+					"messageTs": 1,
+					"decisionInputDigest": "062e35a1efe83866707b9f86c4db587ead28b8d656cf7ab79678e1bc99fcffe4"
+				},
+				"j": {
+					"jobId": "cmd_mxu5a3q9ab2eouec",
+					"promptId": "pending_1797668282014_51kav",
+					"delivery": "queue"
+				},
+				"x": {
+					"promptId": "pending_1797668282019_33t1Y",
+					"delivery": "queue",
+					"jobId": "UNOBSERVED_ABSENT_FOR_ORDINARY_FOLLOWUP"
+				},
+				"a": {
+					"toolCallId": "tc_rp08_1_a",
+					"approvalRequestId": "apv1.task-c3c4c1c2c3c2-rp08-1.0.2.tc_rp08_1_a",
+					"messageTs": 2,
+					"decisionInputDigest": "062e35a1efe83866707b9f86c4db587ead28b8d656cf7ab79678e1bc99fcffe4"
+				}
+			},
+			"counts": {
+				"enqueued": 2,
+				"claimed": 2,
+				"dispatched": 2,
+				"runtimeTurnsStarted": 3,
+				"mAdmissions": 1,
+				"aAdmissions": 1,
+				"executorInvocations": 2,
+				"preSettlementClaimed": 0,
+				"preSettlementRuntimeTurnsStarted": 1
+			},
+			"limits": [
+				"TEST-OBSERVER sequence numbers identify OBSERVATION ORDER only; they are never production occurrence identity.",
+				"No OS/native live claim: controlled supervisor, scripted provider, counted executor (declared substitutions).",
+				"SP-QUEUE-PROJECTION-JOIN is NOT established by this host-only witness; no projection machine join is claimed."
+			],
+			"verdict": "GREEN"
+		},
+		{
+			"caseId": "RP08-2",
+			"scope": "RP-08 NO control: matching bound NO settles M at zero admissions; queued J/X execute after M's lawful turn settlement",
+			"events": [
+				{
+					"seq": 1,
+					"kind": "runtime_turn_start",
+					"sessionId": "task-c3c4c1c2c3c2-rp08-2"
+				},
+				{
+					"seq": 2,
+					"kind": "queue_enqueue",
+					"sessionId": "task-c3c4c1c2c3c2-rp08-2",
+					"delivery": "queue",
+					"promptId": "pending_1797668282137_RShOr",
+					"jobId": "cmd_mxu5a3tmuddxpv1v"
+				},
+				{
+					"seq": 3,
+					"kind": "queue_enqueue",
+					"sessionId": "task-c3c4c1c2c3c2-rp08-2",
+					"delivery": "queue",
+					"promptId": "pending_1797668282142_6W4eN"
+				},
+				{
+					"seq": 4,
+					"kind": "runtime_turn_done",
+					"sessionId": "task-c3c4c1c2c3c2-rp08-2",
+					"finishReason": "completed"
+				},
+				{
+					"seq": 5,
+					"kind": "queue_claim",
+					"sessionId": "task-c3c4c1c2c3c2-rp08-2",
+					"promptId": "pending_1797668282137_RShOr",
+					"delivery": "queue",
+					"jobId": "cmd_mxu5a3tmuddxpv1v"
+				},
+				{
+					"seq": 6,
+					"kind": "queue_dispatch",
+					"sessionId": "task-c3c4c1c2c3c2-rp08-2",
+					"promptId": "pending_1797668282137_RShOr",
+					"delivery": "queue",
+					"jobId": "cmd_mxu5a3tmuddxpv1v"
+				},
+				{
+					"seq": 7,
+					"kind": "runtime_turn_start",
+					"sessionId": "task-c3c4c1c2c3c2-rp08-2",
+					"jobId": "cmd_mxu5a3tmuddxpv1v"
+				},
+				{
+					"seq": 8,
+					"kind": "runtime_turn_done",
+					"sessionId": "task-c3c4c1c2c3c2-rp08-2",
+					"finishReason": "completed",
+					"jobId": "cmd_mxu5a3tmuddxpv1v"
+				},
+				{
+					"seq": 9,
+					"kind": "queue_claim",
+					"sessionId": "task-c3c4c1c2c3c2-rp08-2",
+					"promptId": "pending_1797668282142_6W4eN",
+					"delivery": "queue"
+				},
+				{
+					"seq": 10,
+					"kind": "queue_dispatch",
+					"sessionId": "task-c3c4c1c2c3c2-rp08-2",
+					"promptId": "pending_1797668282142_6W4eN",
+					"delivery": "queue"
+				},
+				{
+					"seq": 11,
+					"kind": "runtime_turn_start",
+					"sessionId": "task-c3c4c1c2c3c2-rp08-2"
+				},
+				{
+					"seq": 12,
+					"kind": "runtime_turn_done",
+					"sessionId": "task-c3c4c1c2c3c2-rp08-2",
+					"finishReason": "completed"
+				}
+			],
+			"identities": {
+				"sessionId": "task-c3c4c1c2c3c2-rp08-2",
+				"m": {
+					"toolCallId": "tc_rp08_2_m",
+					"approvalRequestId": "apv1.task-c3c4c1c2c3c2-rp08-2.0.1.tc_rp08_2_m",
+					"messageTs": 1
+				},
+				"j": {
+					"jobId": "cmd_mxu5a3tmuddxpv1v"
+				}
+			},
+			"counts": {
+				"enqueued": 2,
+				"claimed": 2,
+				"dispatched": 2,
+				"runtimeTurnsStarted": 3,
+				"mAdmissions": 0,
+				"executorInvocations": 0
+			},
+			"limits": [
+				"TEST-OBSERVER sequence numbers identify OBSERVATION ORDER only; they are never production occurrence identity.",
+				"No OS/native live claim: controlled supervisor, scripted provider, counted executor (declared substitutions).",
+				"SP-QUEUE-PROJECTION-JOIN is NOT established by this host-only witness; no projection machine join is claimed."
+			],
+			"verdict": "GREEN"
+		}
+	]
+}
