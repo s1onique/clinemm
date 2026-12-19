@@ -722,3 +722,378 @@ lemma M07_EventProjectionDiscriminator()
 {
 }
 
+// ============================================================================
+// ACT-CLINEMM-VTK-CFP-04 — PREFIX-BOUNDED COMMIT, PREFIX REPLAY AND A
+// CONSTRUCTIVE CONCURRENCY/RECOVERY SCHEDULE WITNESS.
+//
+// K01..K06 and M01..M08 are UNCHANGED. The CFP-02 `Step` requires a candidate
+// whose cut-off EQUALS the canonical transcript length
+// (`CoversCanonicalTranscript`). The production seam legally commits a
+// PREFIX-bound candidate after an authorized transcript append (Q02a):
+// `projectSessionCompactionState` accepts
+//   source_message_count <= |canonical transcript|
+//   && source_prefix_hash == hash(prefix)
+// This refinement adds the smallest explicit source-supported transition for
+// exactly that legal path, its replay theorem, and a finite schedule witness
+// whose outcomes mirror the recorded production observations (Q01..Q05).
+// ============================================================================
+
+// ANCHOR DISCIPLINE: the CFP-02/CFP-03 M05/M06/M08 mutation anchors are the
+// multi-line guard blocks of `Step`, and M02/M03/M04 are the multi-line
+// `State(...)` field blocks there. This refinement writes its guard branches
+// on SINGLE lines and delegates the committed state to `Cfp04CommitState`, so
+// every incumbent mutation anchor stays UNIQUE and M01..M08 remain
+// reproducible on the refined kernel.
+function Cfp04CommitState(s: State, c: Candidate): State {
+  State(s.sessionId, s.authority, s.transcript, Installed(c.boundary), c.narrative, s.iteration, s.consumption)
+}
+
+// The guards are EXACTLY the production guards consulted at the durable
+// commit boundary: cancelled -> ScopeBound/Projectable -> FreshBoundary.
+function StepPrefix(s: State, c: Candidate, cancelled: bool): StepResult
+  requires ValidConcrete(s)
+{
+  if cancelled then StepResult(Refused(Cancelled), s)
+  else if !ScopeBound(s, c) || !Projectable(s, c) then StepResult(Refused(PersistenceFailed), s)
+  else if !FreshBoundary(s, c) then StepResult(Refused(StaleState), s)
+  else StepResult(Committed, Cfp04CommitState(s, c))
+}
+
+lemma Lemma_PrefixCommitConservesAuthority(s: State, c: Candidate, cancelled: bool)
+  requires ValidConcrete(s)
+  ensures StepPrefix(s, c, cancelled).state.authority == s.authority
+  ensures StepPrefix(s, c, cancelled).state.transcript == s.transcript
+{
+}
+
+lemma Lemma_PrefixRefusalPreservesState(s: State, c: Candidate, cancelled: bool)
+  requires ValidConcrete(s)
+  ensures StepPrefix(s, c, cancelled).outcome != Committed
+       ==> StepPrefix(s, c, cancelled).state == s
+{
+}
+
+lemma Lemma_PrefixCommitPreservesValid(s: State, c: Candidate)
+  requires ValidConcrete(s)
+  requires ScopeBound(s, c) && Projectable(s, c) && FreshBoundary(s, c)
+  ensures StepPrefix(s, c, false).outcome == Committed
+  ensures ValidConcrete(StepPrefix(s, c, false).state)
+{
+  var s' := StepPrefix(s, c, false).state;
+  assert s'.boundary == Installed(c.boundary);
+  assert s'.transcript == s.transcript;
+}
+
+lemma Lemma_PrefixStaleRefused(s: State, c: Candidate, cancelled: bool)
+  requires ValidConcrete(s) && !cancelled
+  requires ScopeBound(s, c) && Projectable(s, c)
+  requires !FreshBoundary(s, c)
+  ensures StepPrefix(s, c, cancelled).outcome == Refused(StaleState)
+  ensures StepPrefix(s, c, cancelled).state == s
+{
+}
+
+// The replay function for the PREFIX-bounded transition. Event projection is
+// the SAME `EventTrace`, so the K05 statement carries over verbatim.
+function ReplayPrefix(s: State, trace: seq<TraceEntry>): State {
+  if |trace| == 0 then s
+  else
+    var prev := ReplayPrefix(s, trace[..|trace| - 1]);
+    var last := trace[|trace| - 1];
+    match last
+    case CompactionStep(c, cancelled) =>
+      if ValidConcrete(prev) then StepPrefix(prev, c, cancelled).state else prev
+    case AuthorityEventEntry(e) => ApplyEventState(prev, e)
+}
+
+lemma Theorem_CFP04_PrefixReplayEquivalence(s: State, trace: seq<TraceEntry>)
+  ensures ReplayPrefix(s, trace).authority
+        == ApplyEventAuthorities(s.authority, EventTrace(trace))
+  decreases |trace|
+{
+  if |trace| == 0 {
+  } else {
+    var prefix := trace[..|trace| - 1];
+    var last := trace[|trace| - 1];
+    Theorem_CFP04_PrefixReplayEquivalence(s, prefix);
+    var prev := ReplayPrefix(s, prefix);
+    if last.CompactionStep? {
+      if ValidConcrete(prev) {
+        assert StepPrefix(prev, last.candidate, last.cancelled).state.authority
+              == prev.authority;
+      }
+      assert ReplayPrefix(s, trace).authority == prev.authority;
+      assert EventTrace(trace) == EventTrace(prefix);
+    } else {
+      assert ApplyEventState(prev, last.event).authority
+            == ApplyEventAuthority(prev.authority, last.event);
+      assert EventTrace(trace) == EventTrace(prefix) + [last.event];
+      Lemma_ApplyEventAuthoritiesSnoc(s.authority, EventTrace(prefix), last.event);
+    }
+  }
+}
+
+
+// ------------------------------------------- CFP-04 schedule witness fixture
+//
+// Mirrors the RECORDED production-bound observations of
+// `cfp04.local-concurrency-recovery.witness.test.ts`:
+//   Q02a  append (authorized event) then a PREFIX-bound candidate COMMITS
+//   Q01b  a successor over the longer cut-off COMMITS
+//   Q01a  a STALE candidate (same cut-off, older timestamp) is REFUSED
+//   Q03a  a CANCELLED candidate is REFUSED
+//   Q02b  an UNPROJECTABLE candidate (invalid prefix binding) is REFUSED
+//   Q05   a following legal successor compaction COMMITS
+// Every outcome is COMPUTED by the verified kernel, not asserted by a test.
+
+const Cfp04Session: string := "cfp04-session"
+const Cfp04KeyA: FactKey := FactKey(EvidenceAndVerification, "cfp04-session", "call_cfp04_a")
+const Cfp04KeyB: FactKey := FactKey(EvidenceAndVerification, "cfp04-session", "call_cfp04_b")
+const Cfp04KeyC: FactKey := FactKey(EvidenceAndVerification, "cfp04-session", "call_cfp04_c")
+const Cfp04KeyD: FactKey := FactKey(EvidenceAndVerification, "cfp04-session", "call_cfp04_d")
+
+function Cfp04Base(): seq<Message> {
+  [
+    Message(User, "correlate the cfp04 findings", NoRegistration),
+    Message(Tool, "verified outcome call_cfp04_a",
+      Register(Cfp04KeyA, Fact("succeeded:echo", Active, "tool-result:call_cfp04_a", 1))),
+    Message(Tool, "verified outcome call_cfp04_b",
+      Register(Cfp04KeyB, Fact("succeeded:ls", Active, "tool-result:call_cfp04_b", 1))),
+    Message(Assistant, "continuing", NoRegistration)
+  ]
+}
+
+function Cfp04MsgC(): Message {
+  Message(Tool, "verified outcome call_cfp04_c",
+    Register(Cfp04KeyC, Fact("succeeded:pwd", Active, "tool-result:call_cfp04_c", 2)))
+}
+
+function Cfp04MsgD(): Message {
+  Message(Tool, "verified outcome call_cfp04_d",
+    Register(Cfp04KeyD, Fact("succeeded:cat", Active, "tool-result:call_cfp04_d", 3)))
+}
+
+function Cfp04AfterC(): seq<Message> { Cfp04Base() + [Cfp04MsgC()] }
+function Cfp04AfterCD(): seq<Message> { Cfp04Base() + [Cfp04MsgC(), Cfp04MsgD()] }
+
+function Cfp04TamperedBase(): seq<Message> {
+  [
+    Message(User, "correlate the cfp04 findings", NoRegistration),
+    Message(Tool, "verified outcome call_cfp04_a MUTATED",
+      Register(Cfp04KeyA, Fact("succeeded:echo MUTATED", Active, "tool-result:call_cfp04_a", 1))),
+    Message(Tool, "verified outcome call_cfp04_b",
+      Register(Cfp04KeyB, Fact("succeeded:ls", Active, "tool-result:call_cfp04_b", 1))),
+    Message(Assistant, "continuing", NoRegistration)
+  ]
+}
+
+function Cfp04InitialState(): State {
+  State(
+    sessionId := Cfp04Session,
+    authority := map[
+      Cfp04KeyA := Fact("succeeded:echo", Active, "tool-result:call_cfp04_a", 1),
+      Cfp04KeyB := Fact("succeeded:ls", Active, "tool-result:call_cfp04_b", 1)],
+    transcript := Cfp04Base(),
+    boundary := NoBoundary,
+    narrative := [Message(Assistant, "initial narrative", NoRegistration)],
+    iteration := 1,
+    consumption := 0)
+}
+
+// Q02a candidate: cut-off 4 while the canonical transcript is 5 messages long.
+function Cfp04PrefixCandidate(): Candidate {
+  var t := Cfp04Base();
+  Candidate(
+    boundary := Boundary(1, 10, Cfp04Session, 4, t, t[3].content),
+    narrative := [Message(Assistant, "prefix-bound summary", NoRegistration)],
+    iteration := 1)
+}
+
+
+function Cfp04SuccessorCandidate(): Candidate {
+  var t := Cfp04AfterC();
+  Candidate(
+    boundary := Boundary(1, 11, Cfp04Session, 5, t, t[4].content),
+    narrative := [Message(Assistant, "successor summary", NoRegistration)],
+    iteration := 2)
+}
+
+// Q01a candidate: SAME cut-off as the installed boundary, strictly OLDER stamp.
+function Cfp04StaleCandidate(): Candidate {
+  var t := Cfp04AfterC();
+  Candidate(
+    boundary := Boundary(1, 10, Cfp04Session, 5, t, t[4].content),
+    narrative := [Message(Assistant, "stale summary", NoRegistration)],
+    iteration := 2)
+}
+
+// Q02b candidate: prefix identity binds a DIFFERENT prefix.
+function Cfp04UnprojectableCandidate(): Candidate {
+  var t := Cfp04TamperedBase();
+  Candidate(
+    boundary := Boundary(1, 12, Cfp04Session, 4, t, t[3].content),
+    narrative := [Message(Assistant, "unprojectable summary", NoRegistration)],
+    iteration := 3)
+}
+
+function Cfp04UnscopedCandidate(): Candidate {
+  var t := Cfp04AfterC();
+  Candidate(
+    boundary := Boundary(1, 13, "other-session", 5, t, t[4].content),
+    narrative := [Message(Assistant, "unscoped summary", NoRegistration)],
+    iteration := 4)
+}
+
+function Cfp04FinalCandidate(): Candidate {
+  var t := Cfp04AfterCD();
+  Candidate(
+    boundary := Boundary(1, 12, Cfp04Session, 6, t, t[5].content),
+    narrative := [Message(Assistant, "final summary", NoRegistration)],
+    iteration := 3)
+}
+
+function Cfp04Schedule(): seq<TraceEntry> {
+  [
+    AuthorityEventEntry(AppendTranscript(Cfp04MsgC())),
+    CompactionStep(Cfp04PrefixCandidate(), false),
+    AuthorityEventEntry(AppendTranscript(Cfp04MsgD())),
+    CompactionStep(Cfp04SuccessorCandidate(), false),
+    CompactionStep(Cfp04StaleCandidate(), false),
+    CompactionStep(Cfp04SuccessorCandidate(), true),
+    CompactionStep(Cfp04UnprojectableCandidate(), false),
+    CompactionStep(Cfp04UnscopedCandidate(), false),
+    CompactionStep(Cfp04FinalCandidate(), false)
+  ]
+}
+
+// The concrete state the recorded schedule reaches: step-composed (used only
+// to state the CONSTRUCTIVE obligations below without asking the solver to
+// unfold the whole replay at once).
+function Cfp04AfterPrefix(): State {
+  StepPrefix(ApplyEventState(Cfp04InitialState(), AppendTranscript(Cfp04MsgC())),
+    Cfp04PrefixCandidate(), false).state
+}
+
+function Cfp04AfterSuccessor(): State {
+  StepPrefix(ApplyEventState(Cfp04AfterPrefix(), AppendTranscript(Cfp04MsgD())),
+    Cfp04SuccessorCandidate(), false).state
+}
+
+// Two ONE-UNFOLD projection lemmas: they make the event projection over a
+// concrete schedule compositional (an authority event extends the projected
+// sequence; a compaction step is excluded as an authority stutter).
+lemma Lemma_EventTraceAppendEvent(trace: seq<TraceEntry>, e: AuthorityEvent)
+  ensures EventTrace(trace + [AuthorityEventEntry(e)]) == EventTrace(trace) + [e]
+{
+}
+
+lemma Lemma_EventTraceAppendCompaction(trace: seq<TraceEntry>, c: Candidate, cancelled: bool)
+  ensures EventTrace(trace + [CompactionStep(c, cancelled)]) == EventTrace(trace)
+{
+}
+
+// THE CFP-04 SCHEDULE WITNESS: every outcome the recorded production
+// observations show is COMPUTED by the verified kernel over the declared
+// ordered schedule (authorized appends + compaction steps), and the replayed
+// authority equals the independent authorized-event replay.
+lemma Cfp04ConcurrencyRecoveryScheduleWitness()
+  ensures ValidConcrete(Cfp04InitialState())
+  // Q02a: a PREFIX-bound candidate COMMITS after an authorized append, and the
+  // committed state stays concrete and keeps the same authority and transcript.
+  ensures StepPrefix(ApplyEventState(Cfp04InitialState(), AppendTranscript(Cfp04MsgC())),
+                     Cfp04PrefixCandidate(), false).outcome == Committed
+  ensures ValidConcrete(Cfp04AfterPrefix())
+  ensures Cfp04AfterPrefix().authority == Cfp04InitialState().authority
+  ensures Cfp04AfterPrefix().transcript
+        == ApplyEventState(Cfp04InitialState(), AppendTranscript(Cfp04MsgC())).transcript
+  // Q01b: the successor over the longer cut-off COMMITS.
+  ensures StepPrefix(ApplyEventState(Cfp04AfterPrefix(), AppendTranscript(Cfp04MsgD())),
+                     Cfp04SuccessorCandidate(), false).outcome == Committed
+  ensures ValidConcrete(Cfp04AfterSuccessor())
+  // Q01a: the STALE candidate (same cut-off, older stamp) is REFUSED and the
+  // state is unchanged.
+  ensures StepPrefix(Cfp04AfterSuccessor(), Cfp04StaleCandidate(), false).outcome
+        == Refused(StaleState)
+  ensures StepPrefix(Cfp04AfterSuccessor(), Cfp04StaleCandidate(), false).state
+        == Cfp04AfterSuccessor()
+  // Q03a: a CANCELLED candidate is REFUSED and the state is unchanged.
+  ensures StepPrefix(Cfp04AfterSuccessor(), Cfp04SuccessorCandidate(), true).outcome
+        == Refused(Cancelled)
+  ensures StepPrefix(Cfp04AfterSuccessor(), Cfp04SuccessorCandidate(), true).state
+        == Cfp04AfterSuccessor()
+  // Q02b: an UNPROJECTABLE candidate (invalid prefix binding) is REFUSED.
+  ensures StepPrefix(Cfp04AfterSuccessor(), Cfp04UnprojectableCandidate(), false).outcome
+        == Refused(PersistenceFailed)
+  // An UNSCOPED candidate is REFUSED.
+  ensures StepPrefix(Cfp04AfterSuccessor(), Cfp04UnscopedCandidate(), false).outcome
+        == Refused(PersistenceFailed)
+  // Q05 follow-up: a legal successor compaction over the extended transcript
+  // COMMITS; the authority is conserved verbatim.
+  ensures StepPrefix(Cfp04AfterSuccessor(), Cfp04FinalCandidate(), false).outcome
+        == Committed
+  ensures StepPrefix(Cfp04AfterSuccessor(), Cfp04FinalCandidate(), false).state.authority
+        == Cfp04InitialState().authority
+  // REPLAY CORRESPONDENCE: the replayed authority equals the independently
+  // computed ordered authorized-event replay over the SAME trace.
+  ensures ReplayPrefix(Cfp04InitialState(), Cfp04Schedule()).authority
+        == ApplyEventAuthorities(Cfp04InitialState().authority, EventTrace(Cfp04Schedule()))
+  // ...and that event sequence is exactly the two authorized appends, in order.
+  ensures EventTrace(Cfp04Schedule())
+        == [AppendTranscript(Cfp04MsgC()), AppendTranscript(Cfp04MsgD())]
+{
+  var s0 := Cfp04InitialState();
+  assert ValidConcrete(s0);
+  Theorem_CFP04_PrefixReplayEquivalence(s0, Cfp04Schedule());
+  var s1 := ApplyEventState(s0, AppendTranscript(Cfp04MsgC()));
+  assert ValidConcrete(s1);
+  assert ScopeBound(s1, Cfp04PrefixCandidate());
+  assert Projectable(s1, Cfp04PrefixCandidate());
+  assert FreshBoundary(s1, Cfp04PrefixCandidate());
+  Lemma_PrefixCommitPreservesValid(s1, Cfp04PrefixCandidate());
+  var s2 := StepPrefix(s1, Cfp04PrefixCandidate(), false).state;
+  assert s2 == Cfp04AfterPrefix();
+  assert ValidConcrete(s2);
+  var s3 := ApplyEventState(s2, AppendTranscript(Cfp04MsgD()));
+  assert ValidConcrete(s3);
+  assert ScopeBound(s3, Cfp04SuccessorCandidate());
+  assert Projectable(s3, Cfp04SuccessorCandidate());
+  assert FreshBoundary(s3, Cfp04SuccessorCandidate());
+  Lemma_PrefixCommitPreservesValid(s3, Cfp04SuccessorCandidate());
+  var s4 := StepPrefix(s3, Cfp04SuccessorCandidate(), false).state;
+  assert s4 == Cfp04AfterSuccessor();
+  assert ValidConcrete(s4);
+  assert !FreshBoundary(s4, Cfp04StaleCandidate());
+  Lemma_PrefixStaleRefused(s4, Cfp04StaleCandidate(), false);
+  assert Cfp04AfterSuccessor().authority == s0.authority;
+  // Event projection over the concrete schedule, composed with the two
+  // one-unfold lemmas: ONLY the two authority events survive; every
+  // compaction step is an authority stutter and is EXCLUDED.
+  var t0: seq<TraceEntry> := [];
+  assert EventTrace(t0) == [];
+  var t1 := t0 + [AuthorityEventEntry(AppendTranscript(Cfp04MsgC()))];
+  Lemma_EventTraceAppendEvent(t0, AppendTranscript(Cfp04MsgC()));
+  assert EventTrace(t1) == [AppendTranscript(Cfp04MsgC())];
+  var t2 := t1 + [CompactionStep(Cfp04PrefixCandidate(), false)];
+  Lemma_EventTraceAppendCompaction(t1, Cfp04PrefixCandidate(), false);
+  assert EventTrace(t2) == [AppendTranscript(Cfp04MsgC())];
+  var t3 := t2 + [AuthorityEventEntry(AppendTranscript(Cfp04MsgD()))];
+  Lemma_EventTraceAppendEvent(t2, AppendTranscript(Cfp04MsgD()));
+  assert EventTrace(t3)
+        == [AppendTranscript(Cfp04MsgC()), AppendTranscript(Cfp04MsgD())];
+  var t4 := t3 + [CompactionStep(Cfp04SuccessorCandidate(), false)];
+  Lemma_EventTraceAppendCompaction(t3, Cfp04SuccessorCandidate(), false);
+  var t5 := t4 + [CompactionStep(Cfp04StaleCandidate(), false)];
+  Lemma_EventTraceAppendCompaction(t4, Cfp04StaleCandidate(), false);
+  var t6 := t5 + [CompactionStep(Cfp04SuccessorCandidate(), true)];
+  Lemma_EventTraceAppendCompaction(t5, Cfp04SuccessorCandidate(), true);
+  var t7 := t6 + [CompactionStep(Cfp04UnprojectableCandidate(), false)];
+  Lemma_EventTraceAppendCompaction(t6, Cfp04UnprojectableCandidate(), false);
+  var t8 := t7 + [CompactionStep(Cfp04UnscopedCandidate(), false)];
+  Lemma_EventTraceAppendCompaction(t7, Cfp04UnscopedCandidate(), false);
+  var t9 := t8 + [CompactionStep(Cfp04FinalCandidate(), false)];
+  Lemma_EventTraceAppendCompaction(t8, Cfp04FinalCandidate(), false);
+  assert t9 == Cfp04Schedule();
+  assert EventTrace(t9)
+        == [AppendTranscript(Cfp04MsgC()), AppendTranscript(Cfp04MsgD())];
+}
+
