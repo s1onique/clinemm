@@ -1,0 +1,12 @@
+[aa01-c3c3c2-pair] source head=d7476e43d90aa0abf554213449a51cc157b2495f tree=1adc5026c0dfcca81adffd07f9c605312c8e9610 trackedClean=true
+[aa01-c3c3c2-pair] runDir=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/tmp/aa01c3c3c2-pair-zw59Ma runId=c7c3c1run1
+[aa01-c3c3c2-pair] producer status=0 passed=0
+[aa01-c3c3c2-pair] artifact validated against frozen source + run id: true
+[aa01-c3c3c2-pair] consumer status=0 passed=0 skipped=0
+[0m[31mBuilding webview for vscode
+JSON report written to /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/.factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C1/w2-correspondence-run1/pair-consumer-report.json
+[0m
+[0m[31m(node:50567) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[0m
+[0m[31m[aa01-c3c3c2-pair] FAIL: consumer qualification did not run/pass the required cases[0m

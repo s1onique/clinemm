@@ -1,0 +1,38 @@
+ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C1 — W0 ADMISSION / SOURCE-SUBJECT-RUN / TOOLCHAIN
+==========================================================================================
+
+ENTRY HEAD   (discovered) 4be5af4d0491169de8d5858eeb9923bfaef3ca38
+ENTRY TREE   (discovered) 7852907059efdd21136274a55159d1be5aaef93f
+EXPECTED HEAD/TREE from briefing (d14936fdbf5bfaabd907e1917274541acd1f6d83 / 53dc9615479e66056c0468b4513d0a2ea83a3c58)
+  was ABSENT from this repository's object store; the actual C7-C3 evidence-only
+  commit is 4be5af4d0 ("ACT-...-C7-C3: W0 partial evidence (baseline 133/133,
+  admission, honest D6 terminal report)"). Predecessor fb4dbf5cd4... is likewise
+  absent; the C7-C1/C7-C2 evidence commits (1d4f07d6d, efb87d51d) are present.
+RECONCILIATION: the C7-C3 evidence root
+  .factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3/
+  holds TERMINAL-REPORT.txt, w0-baseline-gate-regression.log (133/133),
+  w0-invocation.txt and SHA-256SUMS — preserved unchanged by this ACT.
+
+TRACKED/STAGED STATE AT ENTRY: clean (`git status --short` empty).
+ACTIVE GIT OPERATION: none.
+PROTECTED STASH: stash@{0} "daf01-wip", stash@{1} "WIP on main: b2bf0c6c1 ..." — untouched.
+FOREIGN WORKTREES: all pre-existing (prunable /tmp/* and the dogfood worktree) — untouched.
+FOREIGN UNTRACKED FILES: none at entry; the only untracked path after W1 is this
+ACT's own evidence root.
+
+ACCEPTED BASELINE (not repeated): C7-C3 gate regression 133/133, host
+hygiene/check-types PASS, no source changes. Frozen model SHA-256
+31a00ddc5a5f16e52c0cfe46e1e7b3bb39eed4dd111b9d0028bd25b6597d1ac3 is unchanged
+(asserted by the producer on every run: AA01C3C4_MODEL_SHA256).
+
+CONFIRMED DEFECT (RED, reproduced): tools/formal-verification/gate/vtk-qualify.ts
+  aa01VerifyCorrespondenceDetail accepted `correspondence-detail.txt` carrying
+  only `ROW <id> KIND=… DISPOSITION=… VERDICT=PASS` TEXT lines; the producer
+  aa01c3c4.correspondence.ts indexed reports by suite BASENAME and matched cases
+  by title PREFIX. No raw report was parsed, no run envelope bound, and P15 was
+  a bare `QUALIFIED` line.
+
+TOOLCHAIN: bun 1.4.4 (~/.bun/bin), node v26.3.0 (vitest 4.1.10), git 2.54.0.
+  No Dafny execution required or performed by this ACT.
+  PATH assembled as $HOME/.bun/bin:$PATH; git hooks (gitleaks + lint-staged
+  biome) require bunx on PATH, so every commit exports it.

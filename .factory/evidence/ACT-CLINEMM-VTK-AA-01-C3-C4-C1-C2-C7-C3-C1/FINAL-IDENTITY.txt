@@ -1,0 +1,24 @@
+ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C1 — FINAL SOURCE IDENTITY
+================================================================
+
+QUALIFICATION_SUBJECT_HEAD=d8ce31451870449fe53fa74d6f299b61acc1d75b
+QUALIFICATION_SUBJECT_TREE=294ce0804492a9eaf4b959cf6e3d8a7300885c2b
+  (the committed source subject at which the real correspondence producer run
+   c7c3c1run4 and the scoped canonical replay were executed; the gate,
+   roster, producer and paired runner source are exactly this commit)
+
+SOURCE_COMMITS (this ACT, oldest first):
+  32ecc7206d6a8add103d0e3e091b6800376b4b9e  W1 canonical gate raw correspondence validation + tests
+  d7476e43d90aa0abf554213449a51cc157b2495f  W1 scoped 24-row correspondence replay entry point
+  f29e9e16bb0ad3fe908a08f9b5789c9376793009  W2 exact lifecycle case token + paired runner raw JSON reports
+  4a835373952e04ea3668bce6718bcbe6f1a6e1ca  W2 paired-projection ROW line only with paired evidence
+  d8ce31451870449fe53fa74d6f299b61acc1d75b  W1 missing raw asset named boundary  <-- QUALIFICATION SUBJECT
+
+EVIDENCE_ONLY_SUCCESSOR=this evidence root's commit (a descendant of the
+  qualification subject; it changes ONLY files under
+  .factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C1/)
+
+COMMITTED_SOURCE_CONSERVATION=the tracked tree at the evidence-only successor
+  differs from the qualification subject only by this ACT's own evidence files;
+  no source, model, roster or accepted predecessor artefact changed after the
+  qualification run.
