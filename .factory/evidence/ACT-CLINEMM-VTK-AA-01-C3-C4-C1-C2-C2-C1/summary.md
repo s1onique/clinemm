@@ -1,0 +1,49 @@
+# ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C1 — Isolated Agents Binding and RP-09 Kill
+
+## W0 — accepted and conserved
+- ENTRY_HEAD/TREE: `d5d25f0dc5d534d56080252be34e82bd7070f3e2` / `8f48401e5f1703082fe475fb734eff8948d37690`; tracked tree clean; no in-progress Git operation.
+- Predecessor evidence `.factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2/SHA-256SUMS` verified 3/3 OK (`4ee85771…`, `a8c17a7b…`, `70827d7d…`), preserved untouched; prior C2-C1 evidence preserved.
+- Protected stash `stash@{0}: On main: SEP01-baseline-vscode` preserved; two pre-existing unrelated PRUNABLE worktrees (`/private/tmp/acos-base-0f9`, `/private/tmp/wt-bjcc04c1`) preserved; no global pruning.
+- Frozen model `tools/formal-verification/verification/aa01.auto-approval-authority.dfy` SHA-256 `31a00ddc5a5f16e52c0cfe46e1e7b3bb39eed4dd111b9d0028bd25b6597d1ac3` unchanged; no proof rerun.
+- A09-9 accepted as-is (unchanged witness bytes: `apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts` SHA-256 `a6ec3baa793d4d2d589a170ddb0b9ea9574127b6ccfb3f915c3df9d342899ded`).
+
+## W1 — minimal source binding in the EXISTING isolated runner
+Committed source `6cb719d755530a1f71550781006cf35fe0379bda` / tree `3beb3bc630cd5984b22e0699633228eb6d85271e`.
+
+- `apps/vscode/vitest.config.aa01-agents-source.ts` (new, opt-in exact-run config; NOT a global alias): `mergeConfig(base, …)` preserves every base alias, setup file, environment, projects and test include; adds ONE exact alias `{ find: /^@cline\/agents$/, replacement: path.resolve(__dirname, "../../sdk/packages/agents/src/index.ts") }`, derived from the config's OWN location (owned worktree when run there; never an env-supplied path or another checkout); adds a Vite plugin (`enforce: "pre"`) that observes the real module graph (exact `@cline/agents` resolveId result + transform path/sha256 of every `sdk/packages/agents/**` module) into `AA01C3C4_PM_LOAD_TRACE`. No production diagnostic, no mock AgentRuntime, no package-exports change, no edits to authoritative node_modules/dist.
+- Roster `aa01c3c4.production-mutants.roster.ts`: cross-package binding constants (`AA01C3C4_AGENTS_SOURCE_CONFIG/ENTRY/RUNTIME`, forbidden dist identities, single declared pre-existing deep dist import `dist/internal-w-trace.js`), optional `vitestConfig` spec field, and `PM-M09` (families `M09`, file `sdk/packages/agents/src/agent-runtime.ts`, unique anchor `const key = event.toolCallId ?? tool_${event.index ?? nextToolIndex}` → input-text coalescing with the undefined-input fallback preserved, designated `A09-9`, token `RP09_SAME_STREAM_DISTINCT_OCCURRENCE_COUNT`).
+- Producer `aa01c3c4.production-mutants.ts`: roster-wide fail-closed (`CROSS_PACKAGE_VARIANT_UNBOUND`, `UNREGISTERED_VITEST_CONFIG`), per-suite config conflict guard (`SUITE_CONFIG_CONFLICT`), worktree preflight containment (config + entry + runtime must be real regular files inside the OWNED worktree, byte-identical to frozen ROOT copies), per-phase `SuiteBinding` with the SAME config/entry/expected source digest across baseline/variant/restoration, `bindPhase` loader-trace validation (exactly one runtime + one entry record resolving inside `wtReal` with the phase's expected digest, forbids `dist/index.js` and `dist/agent-runtime.js`, allows only the declared deep dist escape, all `source` records inside the worktree), BINDING detail rows (phase, config path + SHA, entry path + SHA, cwd, argv digest) and `TRACE:` artifacts.
+- Gate `vtk-qualify.ts` (`validateAa01GateReceipt` → `aa01VerifyProductionDetail`): strict BINDING row parsing; bound phases derived from the registered roster; **fail-closed** (`AA01_SOURCE_BINDING`) when a cross-package variant lacks a registered binding, when the config path/SHA is not the registered binding config, when a bound phase lacks its BINDING row or raw loader trace, when the loaded runtime/entry path is not the OWNED worktree or its digest is not the phase's expected digest (frozen original for baseline/restore/other-source variants; recomputed mutant for a runtime mutant), or when any forbidden dist identity loads. Synthetic positive control extended; 6 new gate tests (1 GREEN + 5 RED).
+- Probes (before the official run): P09 suite 10/10 PASS under the bound config in the authoritative checkout, and 10/10 PASS in a detached probe worktree with the trace proving the WORKTREE `agent-runtime.ts` was transformed (sha256 `42469c19…`). Probe worktree removed.
+
+## W2 — the actual isolated RP-09 mutant (run `m09run1`)
+Evidence dir `w2-pm-m09-run1/`; subject `6cb719d755530a1f71550781006cf35fe0379bda` / `3beb3bc630cd5984b22e0699633228eb6d85271e`; gate sha `a72309c09ae944f88a7df22359602846b3f5df4964d33751bfcef54a5e074f6f`, roster sha `cb1fd99e9d1b5a111562d12930e5a7aeb95980e32d5acbe5cd210b9d8c818b99`.
+
+- **Baseline** (bound config, owned worktree): P09 suite `exit=0 failed=0 skipped=0 PASS` — 10/10 (A09-9 GREEN).
+- **Variant PM-M09** (isolated source only: original sha `42469c19ae468c5fdd10c6f6814106861082673906e15944bc7e31be4d158de5` → mutant sha `5e8dada23b48211111511bb2ac41acfce8e89a9bc49779410c84a0e6a7627b17`, readback verified): P09 suite `EXIT=1`, 9 passed / 1 failed — designated **A09-9 FAILED** with raw failure message `AssertionError: RP09_SAME_STREAM_DISTINCT_OCCURRENCE_COUNT: expected 1 to be 2 // Object.is equality` → **observedly exactly ONE counted invocation where TWO distinct identities are required**; same-key duplicate positive control A09-8 passed. VERDICT `KILLED` (named token, never a generic error).
+- **Restoration** (isolated bytes restored, sha `42469c19…` re-verified): P09 suite `exit=0 failed=0 skipped=0 PASS` — 10/10.
+- Authoritative `sdk/packages/agents/src/agent-runtime.ts` sha `42469c19…`, authoritative `dist/index.js` sha `fde0ab8c0e6662901ce079d6104626acbd1e234bddfcad8328921c071f8e2888`, `dist/internal-w-trace.js` sha `329907ef…` — unchanged throughout; `SOURCE_CONSERVED` recorded; owned worktree `.worktrees/aa01c3c4-pm-m09run1` removed (`WORKTREE_LEAK` absent); no worktree broad cleanup.
+
+### Config and loaded-source identity per phase (identical config/alias/entry in all three phases)
+- Config: `apps/vscode/vitest.config.aa01-agents-source.ts`, SHA-256 `d14e7b0e91ce1b9e6f7cdc47c739e1f9134e980598cac14daee6485df63d25ba`; cwd `apps/vscode`; argv digest baseline `8a5c932ae50b9b41674074e3e4cf89c14c8d06d623d2ccd51817260e43c96ae4`, variant `db57d4a4910adda6c9a363078cb4ee7a99c7807103165198fd4ddb56c8ebe2b7`, restore `d779f919e5442654d7802c6b8be76638489f75fedf91e4fd27c51ba2a121caaa`.
+- Baseline: loaded `runtime` `sdk/packages/agents/src/agent-runtime.ts` sha `42469c19…` (OWNED worktree path in the raw trace), `entry` `sdk/packages/agents/src/index.ts` sha `4e96b3a1d509d2a69e6d12eb28aff917f96b07933e00dcc283b09a0d86f919cd`.
+- Variant: loaded `runtime` sha `5e8dada2…` (the mutated source), `entry` sha `4e96b3a1…`.
+- Restore: loaded `runtime` sha `42469c19…`, `entry` sha `4e96b3a1…`.
+- Escape (all phases, declared): `sdk/packages/agents/dist/internal-w-trace.js` sha `329907ef…` — the pre-existing deep relative import from `apps/vscode/src/sdk/w-carrier-runtime-trace-bridge.ts`; it is NOT the AgentRuntime identity. No `dist/index.js` / `dist/agent-runtime.js` loaded in any phase.
+
+## W3 — scoped receipt, gates, closure
+- **Scoped canonical replay** (`w2-pm-m09-run1/replay-scoped-subset.ts` → `replay.out`): expected subject HEAD/TREE, run id `m09run1` and variant set `PM-M09` supplied by the INVOCATION (git-derived, never read from the receipt); `validateAa01GateReceipt` **ACCEPTED** `3d0648bcef1e2298d5589420cb83d07ab25f0edba5ce32b8e593652acc4b3186` on the genuine receipt/detail/raw-report/loader-trace bytes (actual imported target/config identity and the raw A09-9 named failure checked).
+- **Full-AA independent coverage guard remains FAIL-CLOSED**: `AA01_REQUIRED_COVERAGE_MISSING_PROOF_FAMILY`.
+- **Disposition update** (validated kill only): `aa01c3c4c1.required-coverage.ts` RP-09 → `KILLED_CONCRETE_MUTANT` (`PM-M09`); historic RP-05 prose corrected (A09-8 PASSED under PM-M05 — same-key duplicate positive control, not an RP-05 kill); historic C2-C1 b1run1 scope recorded (subset {PM-M04, PM-M04-NO, PM-M05}, replay accepted `0d25cbfd…`; not re-executed here). Committed `760d32c28d1e90be7d01770c3823406036f3eddc` / `02e2c04319d02f496da3ac065256fb5d5189bb4e`.
+- Source gates (`w2-pm-m09-run1/gates/`): gate suite `vtk-qualify.test.ts` 123 pass / 0 fail (EXIT 0); `apps/vscode bun run lint` clean 2957 files + proto-lint (EXIT 0); `apps/vscode bun x tsc --noEmit` (EXIT 0); root `verify:repository-hygiene` PASS (20118 tracked paths, 0 ephemeral root fixtures, EXIT 0).
+
+## Custody and disposition
+- QUALIFICATION_SUBJECT_HEAD/TREE: `6cb719d755530a1f71550781006cf35fe0379bda` / `3beb3bc630cd5984b22e0699633228eb6d85271e` (source subject the isolated run and replay are bound to).
+- Evidence-only commit (the final HEAD/TREE after the manifest commit) carries this directory; `SHA-256SUMS` lists every evidence file and was verified with `shasum -a 256 -c` before the evidence commit.
+- WORKTREE_STASH_CUSTODY: `stash@{0}: SEP01-baseline-vscode` preserved; both unrelated prunable worktrees preserved; owned worktree removed; `.worktrees` absent.
+- LOCAL_TERMINAL_DISPOSITION: **C1-D1 AA_RP09_RUNTIME_KEYING_QUALIFIED** (bounded: RP-09 only).
+- AA01_PARENT_DISPOSITION=D6 AUTO_APPROVAL_QUALIFICATION_INCOMPLETE.
+- REMAINING_IDENTITY_BATCH=RP-06 residual / RP-11 / RP-12 / RP-14; SP-AUTO-IDENTITY-ORDER.
+- HISTORICAL_INCIDENT_ATTRIBUTION=CAPTURE_INSUFFICIENT; ACTUAL_OS_COMMAND_EXECUTION=NOT_CLAIMED; NATIVE_SEATBELT_ENFORCEMENT=NOT_CLAIMED; LIVE_STATUS=NOT_LIVE; VSIX_BUILT_OR_INSTALLED_BY_ACT=NO.
+- REOPEN_CONDITION: continue in the original C2 ledger for RP-06 residual, RP-11/12/14 and SP-AUTO-IDENTITY-ORDER; do not attest original C2-D1 from RP-09 alone. No full canonical gate run and no new proof rerun in this checkpoint.
+

@@ -1,0 +1,4 @@
+$ biome lint --config-path ./biome.jsonc --no-errors-on-unmatched --files-ignore-unknown=true --diagnostic-level=error && bun run lint:proto
+Checked 2957 files in 4s. No fixes applied.
+$ bash ./scripts/proto-lint.sh
+EXIT=0

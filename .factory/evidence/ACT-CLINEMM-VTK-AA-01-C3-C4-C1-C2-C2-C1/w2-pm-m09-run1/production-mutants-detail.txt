@@ -1,0 +1,39 @@
+RUN=m09run1
+SUBJECT_HEAD=6cb719d755530a1f71550781006cf35fe0379bda
+SUBJECT_TREE=3beb3bc630cd5984b22e0699633228eb6d85271e
+GATE=tools/formal-verification/verification/aa01c3c4.production-mutants.ts
+BINDING phase=baseline-act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts config=apps/vscode/vitest.config.aa01-agents-source.ts config_sha256=d14e7b0e91ce1b9e6f7cdc47c739e1f9134e980598cac14daee6485df63d25ba entry=sdk/packages/agents/src/index.ts entry_sha256=4e96b3a1d509d2a69e6d12eb28aff917f96b07933e00dcc283b09a0d86f919cd cwd=apps/vscode argv_sha256=8a5c932ae50b9b41674074e3e4cf89c14c8d06d623d2ccd51817260e43c96ae4
+BINDING phase=baseline-act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts loaded role=runtime file=sdk/packages/agents/src/agent-runtime.ts sha256=42469c19ae468c5fdd10c6f6814106861082673906e15944bc7e31be4d158de5
+BINDING phase=baseline-act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts loaded role=entry file=sdk/packages/agents/src/index.ts sha256=4e96b3a1d509d2a69e6d12eb28aff917f96b07933e00dcc283b09a0d86f919cd
+BINDING phase=baseline-act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts escape file=sdk/packages/agents/dist/internal-w-trace.js sha256=329907ef154647336df5809b8e8c0b8f4f2b5fd3d77ee069ee300b09c8fc3d21
+BASELINE suite=act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts exit=0 failed=0 skipped=0 PASS
+BINDING phase=variant-PM-M09-mutant config=apps/vscode/vitest.config.aa01-agents-source.ts config_sha256=d14e7b0e91ce1b9e6f7cdc47c739e1f9134e980598cac14daee6485df63d25ba entry=sdk/packages/agents/src/index.ts entry_sha256=4e96b3a1d509d2a69e6d12eb28aff917f96b07933e00dcc283b09a0d86f919cd cwd=apps/vscode argv_sha256=db57d4a4910adda6c9a363078cb4ee7a99c7807103165198fd4ddb56c8ebe2b7
+BINDING phase=variant-PM-M09-mutant loaded role=runtime file=sdk/packages/agents/src/agent-runtime.ts sha256=5e8dada23b48211111511bb2ac41acfce8e89a9bc49779410c84a0e6a7627b17
+BINDING phase=variant-PM-M09-mutant loaded role=entry file=sdk/packages/agents/src/index.ts sha256=4e96b3a1d509d2a69e6d12eb28aff917f96b07933e00dcc283b09a0d86f919cd
+BINDING phase=variant-PM-M09-mutant escape file=sdk/packages/agents/dist/internal-w-trace.js sha256=329907ef154647336df5809b8e8c0b8f4f2b5fd3d77ee069ee300b09c8fc3d21
+VARIANT PM-M09 FAMILIES=M09
+VARIANT PM-M09 FILE=sdk/packages/agents/src/agent-runtime.ts
+VARIANT PM-M09 DEFECT=complete tool-call occurrence identity collapsed to input text (same-stream distinct toolCallIds with identical input coalesce into one occurrence)
+VARIANT PM-M09 ORIGINAL_SHA256=42469c19ae468c5fdd10c6f6814106861082673906e15944bc7e31be4d158de5
+VARIANT PM-M09 MUTANT_SHA256=5e8dada23b48211111511bb2ac41acfce8e89a9bc49779410c84a0e6a7627b17
+VARIANT PM-M09 WITNESS_SHA256=a6ec3baa793d4d2d589a170ddb0b9ea9574127b6ccfb3f915c3df9d342899ded
+VARIANT PM-M09 SUITE=apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts
+VARIANT PM-M09 DESIGNATED=A09-9
+VARIANT PM-M09 EXIT=1
+VARIANT PM-M09 VERDICT=KILLED
+VARIANT PM-M09 REASON=AssertionError: RP09_SAME_STREAM_DISTINCT_OCCURRENCE_COUNT: expected 1 to be 2 // Object.is equality at native at /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-m09run1/apps/vscode/src/sdk/__tests__
+BINDING phase=restore-act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts config=apps/vscode/vitest.config.aa01-agents-source.ts config_sha256=d14e7b0e91ce1b9e6f7cdc47c739e1f9134e980598cac14daee6485df63d25ba entry=sdk/packages/agents/src/index.ts entry_sha256=4e96b3a1d509d2a69e6d12eb28aff917f96b07933e00dcc283b09a0d86f919cd cwd=apps/vscode argv_sha256=d779f919e5442654d7802c6b8be76638489f75fedf91e4fd27c51ba2a121caaa
+BINDING phase=restore-act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts loaded role=runtime file=sdk/packages/agents/src/agent-runtime.ts sha256=42469c19ae468c5fdd10c6f6814106861082673906e15944bc7e31be4d158de5
+BINDING phase=restore-act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts loaded role=entry file=sdk/packages/agents/src/index.ts sha256=4e96b3a1d509d2a69e6d12eb28aff917f96b07933e00dcc283b09a0d86f919cd
+BINDING phase=restore-act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts escape file=sdk/packages/agents/dist/internal-w-trace.js sha256=329907ef154647336df5809b8e8c0b8f4f2b5fd3d77ee069ee300b09c8fc3d21
+RESTORED suite=act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts exit=0 failed=0 skipped=0 PASS
+SOURCE_CONSERVED file=sdk/packages/agents/src/agent-runtime.ts sha256=42469c19ae468c5fdd10c6f6814106861082673906e15944bc7e31be4d158de5
+ARTIFACT LOG:baseline-act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts file=pm-m09run1-baseline-act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts.log sha256=e2b6e4148330d4d6d2c38f2239146197ada84031073f3d0a86d1174525c04e2e
+ARTIFACT REPORT:baseline-act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts file=pm-m09run1-baseline-act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts-report.json sha256=7e7cfae9dcc963da33492c1a5e2d32f8ce04f34cc92b21cc563606b50fb38de8
+ARTIFACT TRACE:baseline-act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts file=pm-m09run1-baseline-act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts-load-trace.json sha256=6d94d42db4c42ac777313ceab432f81d61a23b24493d4802dd389337ac6f8ad5
+ARTIFACT LOG:variant-PM-M09-mutant file=pm-m09run1-variant-PM-M09-mutant.log sha256=412b896a63c8b2d58df81500e35a83671bff023d7f8a9d7a4da59409bf22d6ea
+ARTIFACT REPORT:variant-PM-M09-mutant file=pm-m09run1-variant-PM-M09-mutant-report.json sha256=d9fd8e52afce6da51cb9a2c18da11389416ea960626adb68c733de27b560a91c
+ARTIFACT TRACE:variant-PM-M09-mutant file=pm-m09run1-variant-PM-M09-mutant-load-trace.json sha256=926c03947ab9415cf73e4999724de033ad9229681c0f7ad83c01027f8410d31c
+ARTIFACT LOG:restore-act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts file=pm-m09run1-restore-act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts.log sha256=69d6a031320172dbe0dd8ecffad264d4a187aacfc727880bca14badcdeda83bb
+ARTIFACT REPORT:restore-act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts file=pm-m09run1-restore-act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts-report.json sha256=910675ad6b300baac61db7295ac95f14d3474290ea45fad2e7b739f385391330
+ARTIFACT TRACE:restore-act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts file=pm-m09run1-restore-act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts-load-trace.json sha256=6d94d42db4c42ac777313ceab432f81d61a23b24493d4802dd389337ac6f8ad5
