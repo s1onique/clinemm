@@ -1,0 +1,14 @@
+== JSON validation ==
+JSON_OK subjects.json
+JSON_OK source-index.json
+JSON_OK qualification.json
+== source blob/line bounds ==
+sdk/packages/core/src/extensions/tools/executors/editor.ts:273 => 	const occurrences = countOccurrences(content, normalizedOldStr);
+sdk/packages/core/src/extensions/tools/executors/editor.ts:295 => 	await fs.writeFile(filePath, updated, { encoding });
+sdk/packages/core/src/extensions/tools/executors/editor.ts:385 => export function createEditorExecutor(
+sdk/packages/core/src/extensions/tools/schemas.ts:240 => export const EditFileInputSchema = z
+sdk/packages/core/src/extensions/tools/definitions.ts:1219 => export function createEditorTool(
+apps/vscode/src/sdk/sdk-diff-edit-coordinator.ts:118 => 	async executeEditorTool(input: EditFileInput, cwd: string, context: AgentToolContext): Pr
+apps/vscode/src/sdk/SdkController.ts:2937 => 				editorExecutor: (input, cwd, context) => this.diffEdits.executeEditorTool(input, cwd,
+apps/vscode/src/sdk/vscode-file-read-executor.ts:15 => export function createWorkspaceFileReadExecutor(getWorkspaceRoot: () => Promise<string>):
+sdk/packages/core/src/extensions/tools/executors/file-read.ts:213 => export function createFileReadExecutor(

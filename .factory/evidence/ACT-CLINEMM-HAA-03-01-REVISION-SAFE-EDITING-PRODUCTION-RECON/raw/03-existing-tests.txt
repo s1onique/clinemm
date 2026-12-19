@@ -1,0 +1,35 @@
+== sdk core: editor.test.ts, file-read.test.ts, editor.realpath-authority.test.ts ==
+(node:82571) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/core
+
+ ✓ src/extensions/tools/executors/file-read.test.ts (19 tests) 62ms
+ ✓ src/extensions/tools/executors/editor.realpath-authority.test.ts (7 tests) 16ms
+ ✓ src/extensions/tools/executors/editor.test.ts (13 tests) 17ms
+
+ Test Files  3 passed (3)
+      Tests  39 passed (39)
+   Start at  00:43:11
+   Duration  781ms (transform 1.13s, setup 0ms, import 1.51s, tests 95ms, environment 0ms)
+
+SDK_CORE_TESTS_EXIT=0
+
+== apps/vscode: sdk-diff-edit-coordinator.test.ts ==
+(node:82656) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+ ✓ src/sdk/sdk-diff-edit-coordinator.test.ts (43 tests) 1044ms
+     ✓ renders immediately when many small hunks would exceed the global animation budget  684ms
+
+ Test Files  1 passed (1)
+      Tests  43 passed (43)
+   Start at  00:43:13
+   Duration  3.31s (transform 1.50s, setup 2.19s, import 18ms, tests 1.04s, environment 0ms)
+
+VSCODE_DIFF_COORD_TESTS_EXIT=0

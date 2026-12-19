@@ -1,0 +1,19 @@
+== identity ==
+2026-12-19T21:42:46Z
+toplevel=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth
+origin=git@github.com:s1onique/clinemm.git
+branch=main
+entry_head=c0035a53b451f21a93b6664c82be95e6ef416ce7
+entry_tree=2052f38aab5df71449fe3fb6c86dc194fd717e9e
+head_subject=ACT-CLINEMM-VTK-CFP-02: bind terminal report to qualified SUBJECT identity (evidence-only)
+== status (porcelain) ==
+?? .factory/evidence/ACT-CLINEMM-HAA-03-01-REVISION-SAFE-EDITING-PRODUCTION-RECON/
+(end status)
+== stash ==
+2419b000f533af247bce3457bbfa29118e96eb35 stash@{0} On main: SEP01-baseline-vscode
+== git operation markers ==
+AUTO_MERGE
+== worktrees ==
+/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth c0035a53b [main]
+/private/tmp/acos-base-0f9                                        0f9ef44c7 (detached HEAD) prunable
+/private/tmp/wt-bjcc04c1                                          1381f4118 (detached HEAD) prunable

@@ -1,0 +1,234 @@
+{
+  "act_id": "ACT-CLINEMM-HAA-03-01",
+  "entry_head": "c0035a53b451f21a93b6664c82be95e6ef416ce7",
+  "evidence_class_legend": {
+    "REAL_SOURCE": "read at ENTRY_HEAD from the tracked working tree; symbol/line bounds verified by grep on the committed blob",
+    "STRUCTURAL": "derived from the real source shape (caller/import/flow), not executed",
+    "INFERRED": "concluded from source without a direct decisive observation",
+    "NOT_ESTABLISHED": "no source or executed basis"
+  },
+  "refs": [
+    {
+      "id": "SRC-01",
+      "path": "sdk/packages/core/src/extensions/tools/executors/editor.ts",
+      "blob": "6b0e9040b68e6f157105a2e54c04114a0ab15199",
+      "lines": 561,
+      "symbols": [
+        {"name": "createEditorExecutor", "line": 385},
+        {"name": "runEditorOperation", "line": 509},
+        {"name": "replaceInFile", "line": 260},
+        {"name": "insertInFile", "line": 332},
+        {"name": "createFile", "line": 208},
+        {"name": "countOccurrences", "line": 134},
+        {"name": "resolveFilePath", "line": 109},
+        {"name": "digestContent", "line": 48}
+      ],
+      "evidence_class": "REAL_SOURCE",
+      "establishes": "Selected native editor writer. replaceInFile (260-330) reads the file (fs.readFile at 269), detects EOL, normalizes old/new text to the file EOL (271-272), counts occurrences of old_text (273), rejects 0 (text_not_found, 275-280) and >1 (multiple_matches, 282-287), then content.replace (291) and await fs.writeFile (:295). insertInFile (332-380) inserts at a caller-supplied insert_line with NO preimage check. createFile (208) writes unconditionally after mkdir. No revision/hash/etag precondition exists in this file.",
+      "limits": "Static source reading only. No new RED executed. The uniqueness test at 273 covers only the old_text substring on the freshly-read content, not the model's observed revision."
+    },
+    {
+      "id": "SRC-02",
+      "path": "sdk/packages/core/src/extensions/tools/definitions.ts",
+      "blob": "d4237795ae44b87e928ddaeeb3c59b057ca5b5e1",
+      "lines": 1576,
+      "symbols": [
+        {"name": "createEditorTool", "line": 1219},
+        {"name": "createReadFilesTool", "line": 584}
+      ],
+      "evidence_class": "REAL_SOURCE",
+      "establishes": "The 'editor' tool definition (name 'editor' at 1227) validates EditFileInputSchema then calls the injected editor executor with (validatedInput, cwd, context) inside withTimeout(editorTimeoutMs default 30000). retryable:false / maxRetries:0. The read tool is 'read_files' (createReadFilesTool:584).",
+      "limits": "Model-facing tool schema only; approval occurs upstream in AgentRuntime/host."
+    },
+    {
+      "id": "SRC-03",
+      "path": "sdk/packages/core/src/extensions/tools/schemas.ts",
+      "blob": "62abb0da34c7da0395df5611df508ea2fa259993",
+      "lines": 402,
+      "symbols": [
+        {"name": "EditFileInputSchema", "line": 240},
+        {"name": "ReadFileRequestSchema", "line": 44}
+      ],
+      "evidence_class": "REAL_SOURCE",
+      "establishes": "Raw edit input shape is {path (string, min 1), old_text? (null preprocessed to undefined), new_text (string), insert_line? (coerced int, nullable)}. The read request is {path, start_line?, end_line?}. Neither schema carries a revision, digest or anchor field.",
+      "limits": "Schema definition only; runtime normalization happens in the executor."
+    },
+    {
+      "id": "SRC-04",
+      "path": "sdk/packages/core/src/extensions/tools/executors/file-read.ts",
+      "blob": "7b7bcf4dc316df1b7f59f80f92e447690dc85a54",
+      "lines": 302,
+      "symbols": [
+        {"name": "createFileReadExecutor", "line": 213},
+        {"name": "readTextWindow", "line": 87}
+      ],
+      "evidence_class": "REAL_SOURCE",
+      "establishes": "R1/R2 selected read executor. Returns ONLY the text window: captured lines with optional one-based line-number prefixes (175-178), a MAX_LINE_CHARS truncation marker '[line truncated]' (150), MAX_READ_LINES/MAX_READ_OUTPUT_CHARS caps (143,154) and a '[Showing lines X-Y of Z...]' notice (193-197). cline:// URIs are served from ToolResultCache (223-235) else read from disk via createReadStream(encoding). reportObservation at 297 emits an OPAQUE digest on an ADDITIVE non-model channel only.",
+      "limits": "No revision, content digest or file identity accompanies the model-visible read text. Retention of a read across compaction is out of this bounded scope."
+    },
+    {
+      "id": "SRC-05",
+      "path": "apps/vscode/src/sdk/vscode-file-read-executor.ts",
+      "blob": "ac7cf04c0dda0d7dde80595f56cbde911ff9979e",
+      "lines": 27,
+      "symbols": [{"name": "createWorkspaceFileReadExecutor", "line": 15}],
+      "evidence_class": "REAL_SOURCE",
+      "establishes": "The selected VS Code read override resolves a relative read path against the workspace root before delegating to the SDK createDefaultExecutors().readFile; absolute paths and cline://cache/ URIs pass through unchanged.",
+      "limits": "Path resolution only; no revision binding."
+    },
+    {
+      "id": "SRC-06",
+      "path": "apps/vscode/src/sdk/sdk-diff-edit-coordinator.ts",
+      "blob": "7f7e1f7ed51ccf0ced13dc9a70ccad165d675093",
+      "lines": 466,
+      "symbols": [
+        {"name": "SdkDiffEditCoordinator", "line": 78},
+        {"name": "openForApproval", "line": 97},
+        {"name": "executeEditorTool", "line": 118},
+        {"name": "executeApplyPatchTool", "line": 151},
+        {"name": "computeNewEditorContent", "line": 391}
+      ],
+      "evidence_class": "REAL_SOURCE",
+      "establishes": "Selected VS Code editor-tool call path. executeEditorTool delegates the actual write to fallbackEditorExecutor (options.fallbackEditorExecutor ?? createEditorExecutor(), :86). openForApproval/openEditorPreview is a virtual-document diff preview (read-only; reads the file at 252 and computes proposed content via computeNewEditorContent) and is cosmetic. No revision precondition is added to the write.",
+      "limits": "The preview's read at approval time is NOT carried into the write as a precondition."
+    },
+    {
+      "id": "SRC-07",
+      "path": "apps/vscode/src/sdk/SdkController.ts",
+      "blob": "2ad389887040fdec5b498224e36b6a36d686bbbf",
+      "lines": 10013,
+      "symbols": [
+        {"name": "editorExecutor override (session options)", "line": 2937},
+        {"name": "editorExecutor override (second wiring)", "line": 3072},
+        {"name": "SdkDiffEditCoordinator construction", "line": 2782},
+        {"name": "onToolApprovalAsk -> openForApproval", "line": 2795}
+      ],
+      "evidence_class": "REAL_SOURCE",
+      "establishes": "The selected VS Code runtime injects editorExecutor: (input, cwd, context) => this.diffEdits.executeEditorTool(...) and applyPatchExecutor: ...executeApplyPatchTool(...) at both session-config wiring points; readFileExecutor: createWorkspaceFileReadExecutor(() => this.getWorkspaceRoot()). requestToolApproval -> this.interactions.handleRequestToolApproval.",
+      "limits": "Wiring only; the approval authority is the incumbent HAA-01/VTK-AA seam (read-only reference here)."
+    },
+    {
+      "id": "SRC-08",
+      "path": "sdk/packages/core/src/runtime/orchestration/runtime-builder.ts",
+      "blob": "8249120909a592620481814bef3bc67ef5203719",
+      "lines": 985,
+      "symbols": [{"name": "CONFIGURED_AGENT_TOOL_NAME_ALIASES", "line": 101}],
+      "evidence_class": "REAL_SOURCE",
+      "establishes": "Legacy/alternate tool names normalize onto the selected editor executor: apply_diff -> editor, replace_in_file -> editor, write_to_file -> editor; read_file -> read_files. Confirms no second native text-edit writer exists on this path.",
+      "limits": "Alias normalization only."
+    },
+    {
+      "id": "SRC-09",
+      "path": "sdk/packages/core/src/extensions/tools/executors/apply-patch.ts",
+      "blob": "feacaae4ec3bcfbdce90519b9c2413d202373fbc",
+      "lines": 724,
+      "symbols": [
+        {"name": "createApplyPatchExecutor", "line": 626},
+        {"name": "computePatchChanges", "line": 601},
+        {"name": "fs.writeFile (ADD)", "line": 464},
+        {"name": "fs.writeFile (MOVE)", "line": 501},
+        {"name": "fs.writeFile (UPDATE)", "line": 533}
+      ],
+      "evidence_class": "REAL_SOURCE",
+      "establishes": "ALTERNATE writer. apply_patch computes changes (computePatchChanges reads current files at 286/302) then writes with fs.writeFile at 464/501/533 with no revision/hash precondition at the effect boundary.",
+      "limits": "Enumerated as alternate scope only; not the primary witnessed shape here."
+    },
+    {
+      "id": "SRC-10",
+      "path": "sdk/packages/core/src/extensions/tools/executors/edit-observation.ts",
+      "blob": "7467b3e9315d6b17756872b3058662237ef9ad68",
+      "lines": 1218,
+      "symbols": [
+        {"name": "lastIntendedContent", "line": 458},
+        {"name": "setRequestedFileCount", "line": 528},
+        {"name": "measurePreWrite", "line": 535},
+        {"name": "measurePostWrite", "line": 545},
+        {"name": "recordMutation", "line": 555},
+        {"name": "reportWriteVerification", "line": 696},
+        {"name": "reportApplication", "line": 838}
+      ],
+      "evidence_class": "REAL_SOURCE",
+      "establishes": "The observation/trace channel is diagnostic only and guarded by an attached sink; it performs an extra pre-write measure and a post-write read-back, but never gates the write.",
+      "limits": "Trace channel; absence of a sink means no observation, never a precondition."
+    },
+    {
+      "id": "SRC-11",
+      "path": "sdk/packages/core/src/extensions/tools/executors/edit-target-resolution.ts",
+      "blob": "c5e5cb667c7b74ae3d27fea6abf0ad074dc36d37",
+      "lines": 238,
+      "symbols": [
+        {"name": "classifyEditInputPathKind", "line": 101},
+        {"name": "canonicalizeDestination", "line": 115},
+        {"name": "resolveEditDestination", "line": 190}
+      ],
+      "evidence_class": "REAL_SOURCE",
+      "establishes": "Destination/scope canonicalization exists as a diagnostic (realpath based), reached only when an observation sink is attached; it neither binds a revision nor gates the write.",
+      "limits": "Diagnostic path classification only."
+    },
+    {
+      "id": "SRC-12",
+      "path": "apps/vscode/src/sdk/code-intelligence-tool.ts",
+      "blob": "4c5b2ea074ad899507567c13ebcb7e4b4bc93033",
+      "lines": 1320,
+      "symbols": [
+        {"name": "CodeIntelligenceRange", "line": 75},
+        {"name": "CodeIntelligenceLocation", "line": 82},
+        {"name": "CodeIntelligenceResult", "line": 89},
+        {"name": "CodeIntelligenceDocumentSnapshot", "line": 104}
+      ],
+      "evidence_class": "REAL_SOURCE",
+      "establishes": "ALS bridge: a code_intelligence location is {path (workspace-relative), range {startLine,startColumn,endLine,endColumn}}; the result may carry documentVersion (a number) and a document snapshot identity/version. No affected-source bytes/preimage and no content digest accompany the location.",
+      "limits": "Optional bridge check only. No producer/consumer contract for edits is established here; semantic location is discovery, never mutation authority."
+    },
+    {
+      "id": "SRC-13",
+      "path": "apps/vscode/src/sdk/editor-auto-approval-policy.ts",
+      "blob": "fe8b9a58dcd72ef3bafdc36fd7aa982faac74313",
+      "lines": 193,
+      "symbols": [{"name": "extractEditTargets", "line": 66}],
+      "evidence_class": "REAL_SOURCE",
+      "establishes": "Editor/apply_patch auto-approval is a pure lattice over (editFiles, editFilesExternally, target classification). extractEditTargets returns input.path for 'editor'. This decides APPROVAL (authority), not source revision.",
+      "limits": "Cross-reference only; approval authority belongs to HAA-01/VTK-AA."
+    },
+    {
+      "id": "SRC-14",
+      "path": "apps/vscode/src/sdk/sdk-tool-policies.ts",
+      "blob": "9f7da73b04d5ceee886548f6c33f0eacd6027998",
+      "lines": 1131,
+      "symbols": [{"name": "isEditTool", "line": 100}, {"name": "isToolAutoApproved", "line": 1086}],
+      "evidence_class": "REAL_SOURCE",
+      "establishes": "The edit-tool set is {editor, replace_in_file, write_to_file, apply_patch, delete_file}; isEditTool gates auto-approval against settings.actions.editFiles.",
+      "limits": "Policy membership only."
+    },
+    {
+      "id": "SRC-15",
+      "path": "sdk/packages/agents/src/agent-runtime.ts",
+      "blob": "634872152c588a79d0102ec1bce587827b069327",
+      "lines": 15081,
+      "symbols": [{"name": "requestToolApproval", "line": 13484}],
+      "evidence_class": "REAL_SOURCE",
+      "establishes": "The runtime awaits the host requestToolApproval callback before dispatch (invoked at 13378); the awaited approval is the incumbent HAA-01/VTK-AA authority, and an await boundary exists between approval and execution.",
+      "limits": "Incumbent approval authority; not re-derived or re-qualified by this ACT."
+    },
+    {
+      "id": "SRC-16",
+      "path": ".factory/evidence/ACT-CLINEMM-HAA-01-C1-APPROVAL-REVISION-AND-DISPATCH-CORRESPONDENCE/seam-map.md",
+      "blob": null,
+      "lines": null,
+      "symbols": [],
+      "evidence_class": "STRUCTURAL",
+      "establishes": "Incumbent record: occurrence-bound approval identity (mintApprovalRequestId / approvalRequestIdentityMatches / isBoundApprovalDecisionResponse) and argument-revision correspondence R06/I3 (decision digest == SHA256(JSON(canonical B)) != SHA256(JSON(raw M))).",
+      "limits": "Reference to incumbent evidence; not re-executed in this ACT. Evidence root path verified present."
+    },
+    {
+      "id": "SRC-17",
+      "path": ".factory/evidence/ACT-CLINEMM-HAR-06-DIRAC-STATIC-ARCHITECTURAL-RECON-01/adoption-queue.md",
+      "blob": null,
+      "lines": null,
+      "symbols": [],
+      "evidence_class": "STRUCTURAL",
+      "establishes": "Inherited candidate CAND-01 REFINES_C11, the explicit bounded recon gap (ClineMM edit-tool seam NOT re-derived there) and the SLICE-1 condition.",
+      "limits": "Historical dossier; upstream not re-verified."
+    }
+  ]
+}

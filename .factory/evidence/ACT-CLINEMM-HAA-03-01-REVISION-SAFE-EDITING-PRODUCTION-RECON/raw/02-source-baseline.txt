@@ -1,0 +1,28 @@
+== source blob identity at ENTRY_HEAD ==
+sdk/packages/core/src/extensions/tools/executors/editor.ts 6b0e9040b68e6f157105a2e54c04114a0ab15199 lines=561
+sdk/packages/core/src/extensions/tools/executors/file-read.ts 7b7bcf4dc316df1b7f59f80f92e447690dc85a54 lines=302
+sdk/packages/core/src/extensions/tools/executors/edit-target-resolution.ts c5e5cb667c7b74ae3d27fea6abf0ad074dc36d37 lines=238
+sdk/packages/core/src/extensions/tools/executors/edit-observation.ts 7467b3e9315d6b17756872b3058662237ef9ad68 lines=1218
+sdk/packages/core/src/extensions/tools/executors/edit-write-verification.ts 0818c74e686f1ca08fd4e22c9614348cc23ae3e4 lines=147
+sdk/packages/core/src/extensions/tools/executors/apply-patch.ts feacaae4ec3bcfbdce90519b9c2413d202373fbc lines=724
+sdk/packages/core/src/extensions/tools/executors/index.ts e1aa0ad7b6f1e20dc03dff6494676d83b4044101 lines=112
+sdk/packages/core/src/extensions/tools/definitions.ts d4237795ae44b87e928ddaeeb3c59b057ca5b5e1 lines=1576
+sdk/packages/core/src/extensions/tools/schemas.ts 62abb0da34c7da0395df5611df508ea2fa259993 lines=402
+sdk/packages/core/src/extensions/tools/runtime.ts 81a56bc47c99fc02d70349d42e75bb5a46fbc3a1 lines=332
+sdk/packages/core/src/runtime/orchestration/runtime-builder.ts 8249120909a592620481814bef3bc67ef5203719 lines=985
+apps/vscode/src/sdk/sdk-diff-edit-coordinator.ts 7f7e1f7ed51ccf0ced13dc9a70ccad165d675093 lines=466
+apps/vscode/src/sdk/SdkController.ts 2ad389887040fdec5b498224e36b6a36d686bbbf lines=10013
+apps/vscode/src/sdk/vscode-file-read-executor.ts ac7cf04c0dda0d7dde80595f56cbde911ff9979e lines=27
+apps/vscode/src/sdk/code-intelligence-tool.ts 4c5b2ea074ad899507567c13ebcb7e4b4bc93033 lines=1320
+apps/vscode/src/sdk/editor-auto-approval-policy.ts fe8b9a58dcd72ef3bafdc36fd7aa982faac74313 lines=193
+apps/vscode/src/sdk/editor-path-authority.ts c4655719aa27427850a194b3122c7789100cf1c0 lines=351
+apps/vscode/src/sdk/sdk-tool-policies.ts 9f7da73b04d5ceee886548f6c33f0eacd6027998 lines=1131
+apps/vscode/src/sdk/sdk-interaction-coordinator.ts ca70a1d9a15f76abe2f712f1b110dd0aaf95dc4a lines=1464
+sdk/packages/agents/src/agent-runtime.ts 634872152c588a79d0102ec1bce587827b069327 lines=15081
+== predecessor evidence roots ==
+.factory/evidence/ACT-CLINEMM-ALS-04
+.factory/evidence/ACT-CLINEMM-ALS-05
+.factory/evidence/ACT-CLINEMM-HAA-01-C1-APPROVAL-REVISION-AND-DISPATCH-CORRESPONDENCE
+.factory/evidence/ACT-CLINEMM-HAA-01-TOOL-CALL-AUTHORITY-PRODUCTION-SEAM-WITNESS
+.factory/evidence/ACT-CLINEMM-HAR-04-PI-OHMYPI-STATIC-ARCHITECTURAL-RECON-01
+.factory/evidence/ACT-CLINEMM-HAR-06-DIRAC-STATIC-ARCHITECTURAL-RECON-01

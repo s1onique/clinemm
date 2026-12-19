@@ -1,0 +1,54 @@
+{
+  "act_id": "ACT-CLINEMM-HAA-03-01",
+  "act_slug": "REVISION-SAFE-EDITING-PRODUCTION-RECON",
+  "campaign": "HAA-03",
+  "disposition": "D1 HAA03_01_PRODUCTION_EDIT_REVISION_CONTRACT_FROZEN",
+  "evidence_class": "REAL_SOURCE",
+  "live_status": "NOT_LIVE",
+  "entry": {
+    "workspace_root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+    "origin": "git@github.com:s1onique/clinemm.git",
+    "branch": "main",
+    "entry_head": "c0035a53b451f21a93b6664c82be95e6ef416ce7",
+    "entry_tree": "2052f38aab5df71449fe3fb6c86dc194fd717e9e",
+    "tracked_clean": true,
+    "staged_clean": true,
+    "git_operation": "none (AUTO_MERGE ref only)",
+    "protected_stash": "2419b000f533af247bce3457bbfa29118e96eb35 stash@{0} On main: SEP01-baseline-vscode",
+    "stash_actions": "NONE",
+    "predecessor_evidence_mutation": "NONE"
+  },
+  "selected_edit_tool_and_writer": "editor (createEditorTool) -> SdkController editorExecutor override -> SdkDiffEditCoordinator.executeEditorTool -> createEditorExecutor -> replaceInFile (editor.ts:260-330); last precondition = countOccurrences at editor.ts:273; effect = await fs.writeFile at editor.ts:295",
+  "model_visible_read_preimage_status": "read_files returns text window only (line numbers, truncation notices, optional cline://cache URI); NO revision, digest or file identity in the model-visible text; opaque digest only on an additive non-model channel (file-read.ts:297)",
+  "source_revision_authority_status": "ABSENT on the selected route: no revision/hash/etag field in EditFileInputSchema (schemas.ts:240) and none in editor.ts / apply-patch.ts / edit-target-resolution.ts / sdk-diff-edit-coordinator.ts",
+  "approval_revision_correspondence": "incumbent occurrence-bound approval identity + canonical argument digest (HAA-01-C1 R05/R06/I3); approved object = raw edit argument; SOURCE revision is not part of the approved object",
+  "last_precondition_and_writer_enforcement": "exact old_text uniqueness on the writer's own fresh read (editor.ts:269-287), before content.replace (:291) and await fs.writeFile (:295); no re-check across the pre-write await (diagnostic measurePreWrite :293); plain non-CAS write; insertInFile (:332-380) and createFile (:208-249) have no preimage check",
+  "rows": {
+    "A1_coordinate_identity": "SOURCE_GAP_CANDIDATE",
+    "A2_affected_preimage": "SOURCE_SUPPORTED_AT_BOUNDARY (multi-line old_text bound in full) + SOURCE_GAP_CANDIDATE (insertion; observed-but-not-submitted region)",
+    "A3_approval_to_mutation_revision": "SOURCE_GAP_CANDIDATE",
+    "ALS_handoff": "DEFERRED (code_intelligence exposes path+range(+documentVersion); no edit consumer; no preimage bytes)"
+  },
+  "c11_adoption_decision": "ADOPT_FOR_WITNESS (strict source revision / exact preimage binding) — stable anchors DEFER; ALS-bound span/revision DEFER",
+  "successor_witness": {
+    "slice": "HAA-03-02",
+    "case": "A3 — createEditorExecutor() over a disposable mkdtemp fixture with a trace sink attached; pause at observation.measurePreWrite (editor.ts:293 / edit-observation.ts:535); mutate the fixture; resume",
+    "positive_control": "no fixture mutation during the pause -> exactly one fs.writeFile with the intended content and the Edited result",
+    "potential_red": "the mutated fixture is silently overwritten by the pre-mutation computed content",
+    "not_proven": "external-writer atomicity; durable partial-effect/retry; apply_patch/terminal alternate writers; live behaviour",
+    "authorization": "NOT_AUTHORIZED by this ACT"
+  },
+  "gates": {
+    "repository_hygiene": "PASS exit 0 (21010 tracked paths, 0 ephemeral root fixtures) — raw/04-repository-hygiene.txt",
+    "extension_typecheck": "PASS exit 0 (cd apps/vscode && bun run check-types) — raw/05-extension-typecheck.txt",
+    "existing_tests_sdk_core": "PASS 39/39 (3 files) exit 0 — raw/03-existing-tests.txt",
+    "existing_tests_vscode": "PASS 43/43 exit 0 — raw/03-existing-tests.txt",
+    "new_red_reproduction": "NOT_EXECUTED",
+    "formal_verification_execution": "NOT_EXECUTED",
+    "live_qualification": "NOT_EXECUTED"
+  },
+  "production_delta": "NONE",
+  "proof_of_delta": "evidence-only commit under .factory/evidence/ACT-CLINEMM-HAA-03-01-REVISION-SAFE-EDITING-PRODUCTION-RECON/; no tracked production path modified",
+  "manifest": "SHA256SUMS (sorted, relative ./ paths, all regular files except itself)",
+  "final_identity": "recorded externally after the evidence-only commit (no self-referential hash embedded)"
+}

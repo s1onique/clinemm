@@ -1,0 +1,47 @@
+{
+  "act_id": "ACT-CLINEMM-HAA-03-01",
+  "act_slug": "REVISION-SAFE-EDITING-PRODUCTION-RECON",
+  "campaign": "HAA-03",
+  "entry": {
+    "workspace_root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+    "remote_origin": "git@github.com:s1onique/clinemm.git",
+    "branch": "main",
+    "entry_head": "c0035a53b451f21a93b6664c82be95e6ef416ce7",
+    "entry_tree": "2052f38aab5df71449fe3fb6c86dc194fd717e9e",
+    "head_subject": "ACT-CLINEMM-VTK-CFP-02: bind terminal report to qualified SUBJECT identity (evidence-only)",
+    "tracked_clean": true,
+    "staged_clean": true,
+    "tracked_porcelain": "clean at entry; the only untracked path was the fresh ACT evidence root created by this ACT",
+    "git_operation_markers": "AUTO_MERGE ref present (no MERGE_HEAD, no CHERRY_PICK_HEAD, no REVERT_HEAD, no BISECT_LOG, no rebase-merge, no rebase-apply); no active Git operation",
+    "worktrees": [
+      "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth c0035a53b [main]",
+      "/private/tmp/acos-base-0f9 0f9ef44c7 (detached HEAD) prunable",
+      "/private/tmp/wt-bjcc04c1 1381f4118 (detached HEAD) prunable"
+    ],
+    "protected_stashes": [
+      {
+        "oid": "2419b000f533af247bce3457bbfa29118e96eb35",
+        "selector": "stash@{0}",
+        "message": "On main: SEP01-baseline-vscode"
+      }
+    ],
+    "stash_actions": "NONE (no pop/apply/drop; preserved untouched)"
+  },
+  "predecessor_custody": {
+    "har_04_pi_ohmy_pi": ".factory/evidence/ACT-CLINEMM-HAR-04-PI-OHMYPI-STATIC-ARCHITECTURAL-RECON-01 (present; inherited C11 dossier, not re-derived)",
+    "har_06_dirac": ".factory/evidence/ACT-CLINEMM-HAR-06-DIRAC-STATIC-ARCHITECTURAL-RECON-01 (present; CAND-01 REFINES_C11, SLICE-1 conditional on re-deriving the ClineMM edit-tool seam)",
+    "haa_01_c1": ".factory/evidence/ACT-CLINEMM-HAA-01-C1-APPROVAL-REVISION-AND-DISPATCH-CORRESPONDENCE (present; incumbent approval/dispatch revision correspondence authority, read-only reference)",
+    "haa_01_parent": ".factory/evidence/ACT-CLINEMM-HAA-01-TOOL-CALL-AUTHORITY-PRODUCTION-SEAM-WITNESS (present)",
+    "als": ".factory/evidence/ACT-CLINEMM-ALS-04 and .factory/evidence/ACT-CLINEMM-ALS-05 (present; ALS code_intelligence consumer/semantic retrieval owner)",
+    "historical_commit_note": "HAR-04/HAR-06 upstream subject commits were not fetched or re-created; this ACT establishes correspondence only against current ENTRY_HEAD source by exact source symbol/path/blob.",
+    "evidence_mutation": "NONE against any predecessor evidence root"
+  },
+  "fresh_evidence_root": ".factory/evidence/ACT-CLINEMM-HAA-03-01-REVISION-SAFE-EDITING-PRODUCTION-RECON/",
+  "authority": {
+    "granted": "SOURCE_RECON + EVIDENCE_ONLY; incumbent required checks and bounded existing relevant tests permitted",
+    "production_implementation": "NONE",
+    "live_qualification": "NOT_AUTHORIZED",
+    "push": "NOT_PERFORMED",
+    "vsix": "NOT_PERFORMED"
+  }
+}

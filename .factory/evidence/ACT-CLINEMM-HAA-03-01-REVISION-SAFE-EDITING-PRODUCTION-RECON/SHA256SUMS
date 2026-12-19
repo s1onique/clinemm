@@ -1,0 +1,13 @@
+8b4f302a18aa640148cf4b985531b7272ee10d54f61f528ccde3954aafe278fd  ./README.md
+02c9c0c12ebe28a397b73756cbfad4f23e435d7c3e59ba399ddab6e494b28e84  ./authority-map.md
+4b05cf70e40152e0f285b1f76f2cd22cc1a524aedfed03feb0c2701c08aa4c13  ./contract.md
+e7f9bba6d8990307f3dbfc90ecce32cf03b4cc22f95b38e088f33ba4450a8fa5  ./discriminator-register.md
+1d6d5b4e3ec47917c3c9d3a288a85cb81c7c6e59a51df8e3b3780b36cda34f48  ./qualification.json
+f7d9b78b932382dfc92aa3f43e02de58be0ec93757ade3dab7f0fbfb2f37b12f  ./raw/01-identity.txt
+1509e437bb13af36fd5aadaa18ee531a051420a5d034af90dfd5cea23a6171e5  ./raw/02-source-baseline.txt
+377ed436edb2d7454dbe549fcea96078b9e126acf50db9ecc4bac39ea880855e  ./raw/03-existing-tests.txt
+6443355a05dc5036b5e35181e3959bfab4af5ef888fec967356b6fd06a3312eb  ./raw/04-repository-hygiene.txt
+40c4735d217f9056ec173b30c1779e538c8938bc9bb94bfb3bbfca98dea6c157  ./raw/05-extension-typecheck.txt
+6965fd67a5c5af5f3573424f19f88480d91e61ddaf98a974d4489c84b262c1ec  ./raw/06-validation.txt
+8b5c939c886fa37a5bfcb39d811c491bb2aa92fa9b73e2dc1c396f5525ffeba0  ./source-index.json
+16f207c3015cd6bdc3d1b5f57d94d92a22138092ba07c9b65c95de09ac541d2e  ./subjects.json
