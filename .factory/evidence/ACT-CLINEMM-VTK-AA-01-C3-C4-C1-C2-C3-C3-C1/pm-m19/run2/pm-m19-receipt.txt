@@ -1,0 +1,15 @@
+RUN=rp13-1797672490486-78112
+SUBJECT_HEAD=aba01b3a7af860278e4f8430748b5993d32e44e8
+SUBJECT_TREE=7ca0ee440e6dba666debb36f2c122c902b1a71b4
+ARTIFACT_SHA256=9db89a24a4cb93dcab817749d99da414f7f03d033a191d17f625cff720b14642
+VARIANT=PM-M19 VERDICT=NOT_KILLED
+SOURCE=apps/vscode/webview-ui/src/components/chat/chat-view/messageReducer.ts
+ORIGINAL_SHA256=15d860abed1e99bd152eb134685a659ff1dce02183e71b20721a7edc9eef8e73 MUTANT_SHA256=dc08baa8334255c7f69071024115a51a24ae2a38a657f425b68ea740e7271fff
+SUITE=src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4-c1-c2-c3-c3-c1.rp13-publication.consumer.test.tsx CWD=apps/vscode/webview-ui
+DESIGNATED_CASE=QP-3 DESIGNATED_STATUS=failed
+EXPECTED_TOKENS=stale F1_M_pending: settled revision conserved
+BASELINE exit=0 total=5 passed=5 skipped=0
+MUTANT exit=1 total=5 passed=2 failed=3 skipped=0
+RESTORE exit=0 total=5 passed=5 skipped=0
+VALIDATOR_REPLAY baseline=0 mutant=1 restore=0
+FAILURES=MUTANT_NON_DESIGNATED_FAILURES: failed=3

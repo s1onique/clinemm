@@ -1,0 +1,14 @@
+[aa01-rp13-pair] source head=aba01b3a7af860278e4f8430748b5993d32e44e8 tree=7ca0ee440e6dba666debb36f2c122c902b1a71b4 trackedClean=true
+[aa01-rp13-pair] runDir=/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-lbj59l/aa01-rp13-pair-S5uRm8 runId=rp13-1797672490486-78112
+[aa01-rp13-pair] producer status=0 total=12 passed=12 failed=0
+[aa01-rp13-pair] artifact validated: runId=rp13-1797672490486-78112 cases=RP08-1,RP08-2 frames=6+2
+[aa01-rp13-pair] consumer status=0 total=5 passed=5 failed=0
+[aa01-rp13-pair] byte join verified for 5 response records
+[aa01-rp13-pair] negative[missing] status=1 passed=0
+[aa01-rp13-pair] negative[wrong-subject-head] status=1 passed=0
+[aa01-rp13-pair] negative[wrong-subject-tree] status=1 passed=0
+[aa01-rp13-pair] negative[altered-bytes] status=1 passed=0
+[aa01-rp13-pair] negative[wrong-run-id] status=1 passed=0
+[aa01-rp13-pair] validator status=0: SP_QUEUE_PROJECTION_JOIN_LOCAL_RECEIPT_VALID head=aba01b3a7af860278e4f8430748b5993d32e44e8 tree=7ca0ee440e6dba666debb36f2c122c902b1a71b4 run=rp13-1797672490486-78112 scope=LOCAL_SCOPE_HOST_AND_COMMITTED_WEBVIEW_JOIN not_global_machine_join=true
+[aa01-rp13-pair] evidence copies written to /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C3-C1
+[aa01-rp13-pair] QUALIFIED: fresh pair PASS runId=rp13-1797672490486-78112 subject=aba01b3a7af860278e4f8430748b5993d32e44e8/7ca0ee440e6dba666debb36f2c122c902b1a71b4 negativesRejected=5 byteJoin=5

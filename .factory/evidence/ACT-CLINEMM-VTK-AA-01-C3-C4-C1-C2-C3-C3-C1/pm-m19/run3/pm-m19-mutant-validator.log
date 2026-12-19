@@ -1,0 +1,7 @@
+PHASE=mutant
+EXIT=1
+--- STDOUT ---
+
+--- STDERR ---
+SP_QUEUE_PROJECTION_JOIN_INVALID (17): MISSING_QP_OBSERVATION QP-2 | MISSING_QP_OBSERVATION QP-3 | MISSING_QP_OBSERVATION QP-4 | QP_2_MISSING_PRESSURE F1_M_pending | QP_2_MISSING_PRESSURE F2_J_terminal_held | QP_3_MISSING_STALE F1_M_pending | QP_3_MISSING_STALE F2_J_terminal_held | QP_3_MISSING_STALE F3_X_ordinary_queued | QP_4_MISSING_STALE F1_M_pending | QP_4_MISSING_STALE F2_J_terminal_held | QP_4_MISSING_STALE F3_X_ordinary_queued | QP_4_MISSING_STALE F4_M_settled | CONSUMER_REPORT_FAILED | CONSUMER_REPORT_NOT_5_PASSED | CONSUMER_REPORT_NON_PASSED QP-2 RP13_STALE_HELD_PUBLICATION: replaying actual F1/F2 while F3 is committed cannot roll back the committed revision/identity or M actionability; a real separately generated foreign task frame is held off by the version gate and originates no grant | CONSUMER_REPORT_NON_PASSED QP-3 RP13_STALE_PUBLICATION_ACTIONABILITY: after F4 settles M, replaying F1/F2/F3 yields no stale M actionable controls; the RP08-2 NO occurrence is driven from its own actionable frame when a fresh source-bound artifact supplies it | CONSUMER_REPORT_NON_PASSED QP-4 RP13_FRESH_PENDING_IDENTITY: F5 fresh A is actionable under its own identity; stale M frames cannot replace A's actionability or roll the approval identity back; F6 settles A with no phantom actionable approval
+

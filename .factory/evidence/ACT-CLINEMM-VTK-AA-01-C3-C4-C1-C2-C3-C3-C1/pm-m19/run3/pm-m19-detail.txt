@@ -1,0 +1,23 @@
+RUN=rp13-1797672490486-78112
+SUBJECT_HEAD=aba01b3a7af860278e4f8430748b5993d32e44e8
+SUBJECT_TREE=7ca0ee440e6dba666debb36f2c122c902b1a71b4
+ARTIFACT=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C3-C1/rp13-fresh-pair-artifact.json ARTIFACT_SHA256=9db89a24a4cb93dcab817749d99da414f7f03d033a191d17f625cff720b14642
+HOST_REPORT=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C3-C1/rp13-fresh-pair-host-report.json HOST_REPORT_SHA256=51bfc62a5163544628ac8b180cbb81cd835b787e04f6e9dce0d743d131191398
+VALIDATOR=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C3-C1/validate-sp-queue-projection-join.ts VALIDATOR_SHA256=4feeccffa35daff3e0196fd2643fc2a79775fda1e1b0fc6219fdab7165b7b495
+WORKTREE=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01-rp13-pm-m19-1797672657405-91287
+WORKTREE_HEAD=aba01b3a7af860278e4f8430748b5993d32e44e8
+WORKTREE_TREE=7ca0ee440e6dba666debb36f2c122c902b1a71b4
+MUTANT_SOURCE=apps/vscode/webview-ui/src/components/chat/chat-view/messageReducer.ts
+MUTANT_SOURCE_ORIGINAL_SHA256=15d860abed1e99bd152eb134685a659ff1dce02183e71b20721a7edc9eef8e73
+WEBVIEW_CONFIG=apps/vscode/webview-ui/vite.config.ts WEBVIEW_CONFIG_SHA256=eb0e1eff50ba2a1e3239ef01d88a0bb9bc179427b29e0b764bdfd1d0cfed5315
+PHASE=baseline EXIT=0 TOTAL=5 PASSED=5 FAILED=0 SKIPPED=0 SOURCE_SHA256=15d860abed1e99bd152eb134685a659ff1dce02183e71b20721a7edc9eef8e73
+MUTANT_SOURCE_MUTANT_SHA256=dc08baa8334255c7f69071024115a51a24ae2a38a657f425b68ea740e7271fff
+PHASE=mutant EXIT=1 TOTAL=5 PASSED=2 FAILED=3 SKIPPED=0 SOURCE_SHA256=dc08baa8334255c7f69071024115a51a24ae2a38a657f425b68ea740e7271fff
+MUTANT_FAILED_CASES=QP-2 RP13_STALE_HELD_PUBLICATION: replaying actu ; QP-3 RP13_STALE_PUBLICATION_ACTIONABILITY: after ; QP-4 RP13_FRESH_PENDING_IDENTITY: F5 fresh A is 
+DESIGNATED_CASE=QP-3 STATUS=failed
+DESIGNATED_REASON=AssertionError: stale F1_M_pending: settled revision conserved: expected 8 to be 13 // Object.is equality
+PHASE=restore EXIT=0 TOTAL=5 PASSED=5 FAILED=0 SKIPPED=0 SOURCE_SHA256=15d860abed1e99bd152eb134685a659ff1dce02183e71b20721a7edc9eef8e73
+VALIDATOR_REPLAY phase=baseline exit=0 stdout=SP_QUEUE_PROJECTION_JOIN_LOCAL_RECEIPT_VALID head=aba01b3a7af860278e4f8430748b5993d32e44e8 tree=7ca0ee440e6dba666debb36f2c122c902b1a71b4 run=rp13-1797672490486-78112 scope=LOCAL_SCOPE_HOST_AND_COMMITTED_WEBVIEW_JOIN not_global_machine_join=true stderr=
+VALIDATOR_REPLAY phase=mutant exit=1 stdout= stderr=SP_QUEUE_PROJECTION_JOIN_INVALID (17): MISSING_QP_OBSERVATION QP-2 | MISSING_QP_OBSERVATION QP-3 | MISSING_QP_OBSERVATION QP-4 | QP_2_MISSING_PRESSURE F1_M_pending | QP_2_MISSING_PRESSURE F2_J_terminal_held | QP_3_MISSING_STALE F1_M_pending | QP_3_MISSING_STALE F2_J_terminal_held | QP_3_MISSING_STALE F3_X_ordinary_queued | QP_4_MISSING_STALE F1_M_pending | QP_4_MISSING_STALE F2_J_terminal_held | QP_4_MISSING_STALE F3_X_ordinary_queued | QP_4_MISSING_STALE F4_M_settled | CONSUMER_REPORT_FAILED | CONSUMER_REPORT_NOT_5_PASSED | CONSUMER_REPORT_NON_PASSED QP-2 RP13_STALE_HELD_PUBLICATION: replaying actual F1/F2 while F3 is committed cannot roll back the committed revision/identity or M actionability; a real separately generated foreign task frame is held off by the version gate and originates no grant | CONSUMER_REPORT_NON_PASSED QP-3 RP13_STALE_PUBLICATION_ACTIONABILITY: after F4 settles M, replaying F1/F2/F3 yields no stale M actionable controls; the RP08-2 NO occurrence is driven from its own actionable frame when a fresh source-bound artifact supplies it | CONSUMER_REPORT_NON_PASSED QP-4 RP13_FRESH_PENDING_IDENTITY: F5 fresh A is actionable under its own identity; stale M frames cannot replace A's actionability or roll the approval identity back; F6 settles A with no phantom actionable approval
+VALIDATOR_REPLAY phase=restore exit=0 stdout=SP_QUEUE_PROJECTION_JOIN_LOCAL_RECEIPT_VALID head=aba01b3a7af860278e4f8430748b5993d32e44e8 tree=7ca0ee440e6dba666debb36f2c122c902b1a71b4 run=rp13-1797672490486-78112 scope=LOCAL_SCOPE_HOST_AND_COMMITTED_WEBVIEW_JOIN not_global_machine_join=true stderr=
+WORKTREE_REMOVED=true

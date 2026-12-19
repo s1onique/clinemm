@@ -1,0 +1,101 @@
+{
+  "variant": "PM-M19",
+  "activationId": "ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C3-C1",
+  "proofFamily": "M19",
+  "protection": "RP-13-PUBLICATION-IDENTITY",
+  "defect": "stale publication ignores the publication revision guard and overwrites the committed state (applyStateSnapshot resets to the snapshot instead of only advancing the seq-gated turnState)",
+  "source": {
+    "path": "apps/vscode/webview-ui/src/components/chat/chat-view/messageReducer.ts",
+    "originalSha256": "15d860abed1e99bd152eb134685a659ff1dce02183e71b20721a7edc9eef8e73",
+    "mutantSha256": "dc08baa8334255c7f69071024115a51a24ae2a38a657f425b68ea740e7271fff"
+  },
+  "edit": {
+    "oldText": "\tif (snapshotVersion !== 0 && snapshotVersion <= state.stateVersion) {\n\t\t// A newer (or equal) snapshot already applied for the transcript — but a turnState with a\n\t\t// higher seq may still need to move the UI forward, so don't bail before the seq gate.\n\t\treturn applyTurnState(state, snapshotTurnState)\n\t}",
+    "newText": "\tif (snapshotVersion !== 0 && snapshotVersion <= state.stateVersion) {\n\t\t// MUTATION PM-M19: stale publication ignores the revision guard and overwrites committed state\n\t\treturn resetTo(snapshotEpoch, snapshotMessages, snapshotVersion, snapshotTurnState)\n\t}"
+  },
+  "suite": {
+    "path": "src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4-c1-c2-c3-c3-c1.rp13-publication.consumer.test.tsx",
+    "cwd": "apps/vscode/webview-ui",
+    "config": "apps/vscode/webview-ui/vite.config.ts",
+    "configSha256": "eb0e1eff50ba2a1e3239ef01d88a0bb9bc179427b29e0b764bdfd1d0cfed5315",
+    "argv": [
+      "bun",
+      "x",
+      "vitest",
+      "run",
+      "src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4-c1-c2-c3-c3-c1.rp13-publication.consumer.test.tsx",
+      "--reporter=json",
+      "--outputFile=<report>"
+    ]
+  },
+  "designatedCase": {
+    "prefix": "QP-3 ",
+    "assertion": "stale F1_M_pending: settled revision conserved",
+    "expectedTokens": [
+      "stale F1_M_pending: settled revision conserved"
+    ]
+  },
+  "hostArtifact": {
+    "path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C3-C1/rp13-fresh-pair-artifact.json",
+    "sha256": "9db89a24a4cb93dcab817749d99da414f7f03d033a191d17f625cff720b14642",
+    "hostReportPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C3-C1/rp13-fresh-pair-host-report.json",
+    "hostReportSha256": "51bfc62a5163544628ac8b180cbb81cd835b787e04f6e9dce0d743d131191398"
+  },
+  "subject": {
+    "head": "aba01b3a7af860278e4f8430748b5993d32e44e8",
+    "tree": "7ca0ee440e6dba666debb36f2c122c902b1a71b4",
+    "runId": "rp13-1797672490486-78112"
+  },
+  "phases": {
+    "baseline": {
+      "exit": 1,
+      "total": 0,
+      "passed": 0,
+      "skipped": 0,
+      "sourceSha256": "15d860abed1e99bd152eb134685a659ff1dce02183e71b20721a7edc9eef8e73"
+    },
+    "mutant": {
+      "exit": 1,
+      "total": 0,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "sourceSha256": "dc08baa8334255c7f69071024115a51a24ae2a38a657f425b68ea740e7271fff",
+      "designatedStatus": null,
+      "designatedReason": ""
+    },
+    "restore": {
+      "exit": 1,
+      "total": 0,
+      "passed": 0,
+      "skipped": 0,
+      "sourceSha256": "15d860abed1e99bd152eb134685a659ff1dce02183e71b20721a7edc9eef8e73"
+    }
+  },
+  "validatorReplay": {
+    "baseline": {
+      "exit": 1,
+      "verdict": "REJECTED"
+    },
+    "mutant": {
+      "exit": 1,
+      "verdict": "REJECTED"
+    },
+    "restore": {
+      "exit": 1,
+      "verdict": "REJECTED"
+    }
+  },
+  "verdict": "NOT_KILLED",
+  "failures": [
+    "BASELINE_NOT_GREEN: exit=1 total=0 passed=0",
+    "DESIGNATED_CASE_COUNT: 0",
+    "DESIGNATED_CASE_NOT_FAILED: undefined",
+    "EXPECTED_TOKEN_MISSING: stale F1_M_pending: settled revision conserved",
+    "MUTANT_NON_DESIGNATED_FAILURES: failed=0",
+    "FAILURE_NOT_FROM_OWNED_WORKTREE",
+    "RESTORE_NOT_GREEN: exit=1 total=0 passed=0",
+    "VALIDATOR_BASELINE_NOT_VALID: SP_QUEUE_PROJECTION_JOIN_INVALID (31): CONSUMER_MODE_NOT_FRESH_PAIR | CONSUMER_RUN_ID_MISMATCH | CONSUMER_ARTIFACT_DIGEST_MISMATCH | CONSUMER_SUBJECT_MISMATCH | MISSING_QP_EMISSION M_YES | MISSING_QP_EMISSION M_REJECT | MISSING_QP_EMISSION M_YES_AFTER_UNRELATED_F2 | MISSING_QP_EMISSION A_YES | MISSING_QP_EMISSION M_delayed_after_F5 | MISSING_QP_EMISSION M_NO | MISSING_QP_OBSERVATION QP-1 | MISSING_QP_OBSERVATION QP-2 | MISSING_QP_OBSERVATION QP-3 | MISSING_QP_OBSERVATION QP-4 | MISSING_QP_OBSERVATION QP-5 | QP_2_MISSING_PRESSURE F1_M_pending | QP_2_MISSING_PRESSURE F2_J_terminal_held | QP_3_MISSING_STALE F1_M_pending | QP_3_MISSING_STALE F2_J_terminal_held | QP_3_MISSING_STALE F3_X_ordinary_queued",
+    "VALIDATOR_RESTORE_NOT_VALID: SP_QUEUE_PROJECTION_JOIN_INVALID (31): CONSUMER_MODE_NOT_FRESH_PAIR | CONSUMER_RUN_ID_MISMATCH | CONSUMER_ARTIFACT_DIGEST_MISMATCH | CONSUMER_SUBJECT_MISMATCH | MISSING_QP_EMISSION M_YES | MISSING_QP_EMISSION M_REJECT | MISSING_QP_EMISSION M_YES_AFTER_UNRELATED_F2 | MISSING_QP_EMISSION A_YES | MISSING_QP_EMISSION M_delayed_after_F5 | MISSING_QP_EMISSION M_NO | MISSING_QP_OBSERVATION QP-1 | MISSING_QP_OBSERVATION QP-2 | MISSING_QP_OBSERVATION QP-3 | MISSING_QP_OBSERVATION QP-4 | MISSING_QP_OBSERVATION QP-5 | QP_2_MISSING_PRESSURE F1_M_pending | QP_2_MISSING_PRESSURE F2_J_terminal_held | QP_3_MISSING_STALE F1_M_pending | QP_3_MISSING_STALE F2_J_terminal_held | QP_3_MISSING_STALE F3_X_ordinary_queued"
+  ]
+}

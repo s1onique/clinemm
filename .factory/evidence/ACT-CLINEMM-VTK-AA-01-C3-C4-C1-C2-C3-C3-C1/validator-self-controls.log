@@ -1,0 +1,10 @@
+CONTROL rehashed-semantic-frame-mismatch: rejected=true tokenMatched=true expect=PAYLOAD_SIDECAR_MISMATCH
+CONTROL mismatched-response-target-despite-rehash: rejected=true tokenMatched=true expect=RESPONSE_DECODE_TARGET_MISMATCH
+CONTROL mismatched-response-type-despite-rehash: rejected=true tokenMatched=true expect=RESPONSE_DECODE_TYPE_MISMATCH
+CONTROL omitted-required-qp-emission: rejected=true tokenMatched=true expect=MISSING_QP_EMISSION
+CONTROL omitted-required-consumer-case: rejected=true tokenMatched=true expect=CONSUMER_REPORT_MISSING
+CONTROL wrong-run-id: rejected=true tokenMatched=true expect=RUN_ID_MISMATCH
+CONTROL wrong-source-head: rejected=true tokenMatched=true expect=SUBJECT_HEAD_MISMATCH
+CONTROL duplicate-or-incorrect-admission: rejected=true tokenMatched=true expect=ADMISSION_COUNT
+CONTROL stale-donor-admission-nonzero: rejected=true tokenMatched=true expect=STALE_M: ADMISSION_NONZERO
+SELF_CONTROLS PASS: 9/9 controls rejected with the expected boundary token

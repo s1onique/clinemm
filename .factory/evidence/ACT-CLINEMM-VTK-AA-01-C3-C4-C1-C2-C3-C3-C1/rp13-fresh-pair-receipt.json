@@ -1,0 +1,132 @@
+{
+	"actId": "ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C3-C1",
+	"runId": "rp13-1797672490486-78112",
+	"subject": {
+		"head": "aba01b3a7af860278e4f8430748b5993d32e44e8",
+		"tree": "7ca0ee440e6dba666debb36f2c122c902b1a71b4",
+		"trackedClean": true
+	},
+	"artifactSha256": "9db89a24a4cb93dcab817749d99da414f7f03d033a191d17f625cff720b14642",
+	"hostReport": {
+		"total": 12,
+		"passed": 12,
+		"failed": 0,
+		"pending": 0,
+		"todo": 0
+	},
+	"consumerReport": {
+		"total": 5,
+		"passed": 5,
+		"failed": 0,
+		"pending": 0,
+		"todo": 0
+	},
+	"identities": {
+		"m": "apv1.task-c3c4c1c2c3c2-rp08-1.0.1.tc_rp08_1_m",
+		"a": "apv1.task-c3c4c1c2c3c2-rp08-1.0.2.tc_rp08_1_a",
+		"noM": "apv1.task-c3c4c1c2c3c2-rp08-2.0.1.tc_rp08_2_m"
+	},
+	"byteJoin": [
+		{
+			"consumerRole": "M_YES",
+			"consumerCase": "RP08-1",
+			"consumerPhase": "F3_X_ordinary_queued",
+			"hostCase": "RP08-1",
+			"hostRole": "M",
+			"sha256": "6bf2b5c2b9a882326c8d28a37be000b8a02768893bb463fc8adf468aecb9d3b8",
+			"byteLength": 65,
+			"equal": true
+		},
+		{
+			"consumerRole": "M_YES_AFTER_UNRELATED_F2",
+			"consumerCase": "RP08-1",
+			"consumerPhase": "F2_J_terminal_held",
+			"hostCase": "RP08-1",
+			"hostRole": "M",
+			"sha256": "6bf2b5c2b9a882326c8d28a37be000b8a02768893bb463fc8adf468aecb9d3b8",
+			"byteLength": 65,
+			"equal": true
+		},
+		{
+			"consumerRole": "A_YES",
+			"consumerCase": "RP08-1",
+			"consumerPhase": "F5_A_awaits",
+			"hostCase": "RP08-1",
+			"hostRole": "A",
+			"sha256": "b6e79bc42f2e8d3c9519d4f91efe1301bc9f501d86e9e3fa412db60919404aba",
+			"byteLength": 65,
+			"equal": true
+		},
+		{
+			"consumerRole": "M_delayed_after_F5",
+			"consumerCase": "RP08-1",
+			"consumerPhase": "F5_A_awaits",
+			"hostCase": "RP08-1",
+			"hostRole": "M_stale_after_settle",
+			"sha256": "6bf2b5c2b9a882326c8d28a37be000b8a02768893bb463fc8adf468aecb9d3b8",
+			"byteLength": 65,
+			"equal": true
+		},
+		{
+			"consumerRole": "M_NO",
+			"consumerCase": "RP08-2",
+			"consumerPhase": "F1_M_pending",
+			"hostCase": "RP08-2",
+			"hostRole": "M",
+			"sha256": "0ea82570ec5f4c375c31c48f55a677d46515aebd87b26661bc719d6927823086",
+			"byteLength": 64,
+			"equal": true
+		}
+	],
+	"negatives": [
+		{
+			"name": "missing",
+			"status": 1,
+			"passed": 0,
+			"rejected": true,
+			"expectedBoundary": "artifact file absent",
+			"stderrTail": "\u001b[0m      \u001b[2mat \u001b[0m\u001b[0m\u001b[1m\u001b[3minternal:assert/assertion_error\u001b[0m\u001b[2m (\u001b[0m\u001b[0m\u001b[36minternal:assert/assertion_error\u001b[0m\u001b[2m:\u001b[0m\u001b[33m2\u001b[0m\u001b[2m:\u001b[33m187\u001b[0m\u001b[2m)\u001b[0m\n\u001b[0m      \u001b[2mat \u001b[0m\u001b[0m\u001b[1m\u001b[3mloadAssertionError\u001b[0m\u001b[2m (\u001b[0m\u001b[0m\u001b[36mnode:assert\u001b[0m\u001b[2m:\u001b[0m\u001b[33m28\u001b[0m\u001b[2m:\u001b[33m96\u001b[0m\u001b[2m)\u001b[0m\n\n"
+		},
+		{
+			"name": "wrong-subject-head",
+			"status": 1,
+			"passed": 0,
+			"rejected": true,
+			"expectedBoundary": "subject head mismatch",
+			"stderrTail": "\u001b[0m      \u001b[2mat \u001b[0m\u001b[0m\u001b[1m\u001b[3minternal:assert/assertion_error\u001b[0m\u001b[2m (\u001b[0m\u001b[0m\u001b[36minternal:assert/assertion_error\u001b[0m\u001b[2m:\u001b[0m\u001b[33m2\u001b[0m\u001b[2m:\u001b[33m187\u001b[0m\u001b[2m)\u001b[0m\n\u001b[0m      \u001b[2mat \u001b[0m\u001b[0m\u001b[1m\u001b[3mloadAssertionError\u001b[0m\u001b[2m (\u001b[0m\u001b[0m\u001b[36mnode:assert\u001b[0m\u001b[2m:\u001b[0m\u001b[33m28\u001b[0m\u001b[2m:\u001b[33m96\u001b[0m\u001b[2m)\u001b[0m\n\n"
+		},
+		{
+			"name": "wrong-subject-tree",
+			"status": 1,
+			"passed": 0,
+			"rejected": true,
+			"expectedBoundary": "subject tree mismatch",
+			"stderrTail": "\u001b[0m      \u001b[2mat \u001b[0m\u001b[0m\u001b[1m\u001b[3minternal:assert/assertion_error\u001b[0m\u001b[2m (\u001b[0m\u001b[0m\u001b[36minternal:assert/assertion_error\u001b[0m\u001b[2m:\u001b[0m\u001b[33m2\u001b[0m\u001b[2m:\u001b[33m187\u001b[0m\u001b[2m)\u001b[0m\n\u001b[0m      \u001b[2mat \u001b[0m\u001b[0m\u001b[1m\u001b[3mloadAssertionError\u001b[0m\u001b[2m (\u001b[0m\u001b[0m\u001b[36mnode:assert\u001b[0m\u001b[2m:\u001b[0m\u001b[33m28\u001b[0m\u001b[2m:\u001b[33m96\u001b[0m\u001b[2m)\u001b[0m\n\n"
+		},
+		{
+			"name": "altered-bytes",
+			"status": 1,
+			"passed": 0,
+			"rejected": true,
+			"expectedBoundary": "frame bytes do not match sha256",
+			"stderrTail": "\u001b[0m      \u001b[2mat \u001b[0m\u001b[0m\u001b[1m\u001b[3minternal:assert/assertion_error\u001b[0m\u001b[2m (\u001b[0m\u001b[0m\u001b[36minternal:assert/assertion_error\u001b[0m\u001b[2m:\u001b[0m\u001b[33m2\u001b[0m\u001b[2m:\u001b[33m187\u001b[0m\u001b[2m)\u001b[0m\n\u001b[0m      \u001b[2mat \u001b[0m\u001b[0m\u001b[1m\u001b[3mloadAssertionError\u001b[0m\u001b[2m (\u001b[0m\u001b[0m\u001b[36mnode:assert\u001b[0m\u001b[2m:\u001b[0m\u001b[33m28\u001b[0m\u001b[2m:\u001b[33m96\u001b[0m\u001b[2m)\u001b[0m\n\n"
+		},
+		{
+			"name": "wrong-run-id",
+			"status": 1,
+			"passed": 0,
+			"rejected": true,
+			"expectedBoundary": "run id mismatch",
+			"stderrTail": "\u001b[0m      \u001b[2mat \u001b[0m\u001b[0m\u001b[1m\u001b[3minternal:assert/assertion_error\u001b[0m\u001b[2m (\u001b[0m\u001b[0m\u001b[36minternal:assert/assertion_error\u001b[0m\u001b[2m:\u001b[0m\u001b[33m2\u001b[0m\u001b[2m:\u001b[33m187\u001b[0m\u001b[2m)\u001b[0m\n\u001b[0m      \u001b[2mat \u001b[0m\u001b[0m\u001b[1m\u001b[3mloadAssertionError\u001b[0m\u001b[2m (\u001b[0m\u001b[0m\u001b[36mnode:assert\u001b[0m\u001b[2m:\u001b[0m\u001b[33m28\u001b[0m\u001b[2m:\u001b[33m96\u001b[0m\u001b[2m)\u001b[0m\n\n"
+		}
+	],
+	"validator": {
+		"status": 0,
+		"stdout": "SP_QUEUE_PROJECTION_JOIN_LOCAL_RECEIPT_VALID head=aba01b3a7af860278e4f8430748b5993d32e44e8 tree=7ca0ee440e6dba666debb36f2c122c902b1a71b4 run=rp13-1797672490486-78112 scope=LOCAL_SCOPE_HOST_AND_COMMITTED_WEBVIEW_JOIN not_global_machine_join=true"
+	},
+	"limits": [
+		"TWO EXECUTED SPLIT PHASES (host producer then committed webview consumer); not observation of bytes crossing live IPC.",
+		"Consumer input is the exact producer artifact bytes verbatim.",
+		"Frame capture is via an explicit controlled flush of the real serializer (not automatic publication timing)."
+	]
+}

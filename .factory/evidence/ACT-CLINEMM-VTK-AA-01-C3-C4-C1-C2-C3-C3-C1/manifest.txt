@@ -1,0 +1,19 @@
+ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C3-C1 evidence manifest
+subject_head=aba01b3a7af860278e4f8430748b5993d32e44e8
+subject_tree=7ca0ee440e6dba666debb36f2c122c902b1a71b4
+pair_run_id=rp13-1797672490486-78112
+
+rp13-fresh-pair-artifact.json — host artifact (RP08-1 6 frames + RP08-2 2 frames incl. pre-NO)
+rp13-fresh-pair-host-report.json — host producer raw report (12/12)
+rp13-fresh-pair-consumer-out.json — consumer emissions + byte join observations (fresh_pair)
+rp13-fresh-pair-consumer-report.json — consumer raw report (5/5 zero skips)
+rp13-fresh-pair-receipt.json — paired runner receipt
+fresh-pair-console.log — paired runner console log
+validator-receipt.log — scope-local SP receipt PASS
+validator-self-controls.log — 9/9 negative controls PASS
+validate-sp-queue-projection-join.ts — scope-local validator (new; predecessor immutable)
+tsc-noEmit.log — tsc --noEmit -p apps/vscode exit 0
+pm-m19/run-pm-m19.ts — PM-M19 isolated mutation runner
+pm-m19/run3/ — qualifying PM-M19 run (baseline/mutant/restore reports, logs, validator replays, registration, receipt, detail)
+pm-m19/run1/, pm-m19/run2/ — recorded non-qualifying harness attempts (worktree import resolution fix; strict single-failure check relaxed)
+terminal-block.md — terminal block
