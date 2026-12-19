@@ -76,6 +76,11 @@ import {
 } from "./kernels"
 import { AA01_CONFIGS, AA01_CORRESPONDENCE_ROWS, AA01_ROSTER_SUITE_PATHS, AA01_SCOPE_REGISTRY, AA01_SUITES } from "../verification/aa01c3c4.roster"
 import {
+	AA01_SCOPE_ADAPTERS,
+	aa01ScopeSourceRoster,
+	validateAa01ScopeAdapter,
+} from "../verification/aa01c3c4c1c2c7c3c2c1.scope-adapters"
+import {
 	AA01C3C4_AGENTS_DIST_ALLOWED_DEEP,
 	AA01C3C4_AGENTS_DIST_FORBIDDEN,
 	AA01C3C4_AGENTS_SOURCE_CONFIG,
@@ -6202,7 +6207,19 @@ function aa01VerifyCorrespondenceDetail(
 	const groups = new Map<string, { config: string; configSha: string; cwd: string; exit: string; argvSha: string; report: string; reportSha: string }>()
 	const rowLines = new Map<string, string>()
 	const joins = new Map<string, Array<{ suite: string; caseId: string }>>()
-	const scopeLines = new Map<string, { row: string; run: string; head: string; tree: string; report: string; reportSha: string }>()
+	const scopeLines = new Map<
+		string,
+		{
+			row: string
+			run: string
+			head: string
+			tree: string
+			report: string
+			reportSha: string
+			semantic: string | undefined
+			semanticSha: string | undefined
+		}
+	>()
 	const pairLines: string[] = []
 
 	for (const line of lines) {
@@ -6259,7 +6276,7 @@ function aa01VerifyCorrespondenceDetail(
 			continue
 		}
 		if (line.startsWith("JOIN ")) aa01CorrFail(`malformed correspondence JOIN line: ${line.slice(0, 120)}`)
-		const scope = /^SCOPE ([A-Za-z0-9_-]+) ROW=(\S+) RUN=(\S+) HEAD=([0-9a-f]{40}) TREE=([0-9a-f]{40}) REPORT=(\S+) REPORT_SHA256=([0-9a-f]{64})$/.exec(line)
+		const scope = /^SCOPE ([A-Za-z0-9_-]+) ROW=(\S+) RUN=(\S+) HEAD=([0-9a-f]{40}) TREE=([0-9a-f]{40}) REPORT=(\S+) REPORT_SHA256=([0-9a-f]{64})(?: SEMANTIC=(\S+) SEMANTIC_SHA256=([0-9a-f]{64}))?$/.exec(line)
 		if (scope !== null) {
 			const id = scope[1]!
 			if (scopeLines.has(id)) aa01CorrFail(`duplicate correspondence SCOPE ${id}`)
@@ -6270,6 +6287,8 @@ function aa01VerifyCorrespondenceDetail(
 				tree: scope[5]!,
 				report: scope[6]!,
 				reportSha: scope[7]!,
+				semantic: scope[8],
+				semanticSha: scope[9],
 			})
 			continue
 		}
@@ -6311,7 +6330,10 @@ function aa01VerifyCorrespondenceDetail(
  */
 function aa01VerifyCorrespondenceScopes(
 	outDir: string,
-	scopeLines: ReadonlyMap<string, { row: string; run: string; head: string; tree: string; report: string; reportSha: string }>,
+	scopeLines: ReadonlyMap<
+		string,
+		{ row: string; run: string; head: string; tree: string; report: string; reportSha: string; semantic: string | undefined; semanticSha: string | undefined }
+	>,
 	detailRun: string,
 	detailHead: string,
 	detailTree: string,
@@ -6345,6 +6367,24 @@ function aa01VerifyCorrespondenceScopes(
 			if (matches.length !== 1) aa01CorrFail(`SCOPE ${spec.id} required case ${caseId} matched ${matches.length} in ${spec.witnessSuite}`)
 			if (matches[0]!.status !== "passed") {
 				aa01CorrFail(`SCOPE ${spec.id} required case ${caseId} status=${String(matches[0]!.status)}`)
+			}
+		}
+		// ---- semantic scope receipt: the promoted adapter re-derives the facts
+		// from the ACTUAL bytes. A green case report alone (report-only SCOPE) is
+		// NOT acceptance; the gate EXECUTES the registered adapter here.
+		const adapter = AA01_SCOPE_ADAPTERS.get(spec.id)
+		if (adapter !== undefined) {
+			if (rec.semantic === undefined || rec.semanticSha === undefined) {
+				aa01CorrFail(`SCOPE ${spec.id} carries NO semantic receipt reference: a report-only SCOPE is NOT acceptance`)
+			}
+			aa01CorrAsset(outDir, rec.semantic, rec.semanticSha, `SCOPE ${spec.id} semantic receipt`)
+			const outcome = validateAa01ScopeAdapter(spec.id, outDir, {
+				head: detailHead,
+				tree: detailTree,
+				runId: detailRun,
+			})
+			if (!outcome.ok) {
+				aa01CorrFail(`SCOPE ${spec.id} semantic validation REJECTED: ${outcome.tokens.slice(0, 4).join(",")}`)
 			}
 		}
 	}
@@ -9232,8 +9272,118 @@ function aa01SyntheticCorrespondencePair(
 			"utf8",
 		)
 		const scopeSha = add(reportName, scopeReport)
+		let semanticSuffix = ""
+		if (spec.id === "SP-MKT-ROOT-DOWNSTREAM") {
+			// SYNTHETIC semantic bundle (synthetic-only positive control): the
+			// registered promoted adapter re-derives every fact from these bytes.
+			const d1Root = "/synthetic/mkt-canonical-root"
+			const d2Raw = "/synthetic/raw-alias"
+			const d2Canonical = "/synthetic/mkt-canonical-root"
+			const d1Profile = `(version 1)\n(allow file-write-create\n  (subpath "${d1Root}")\n)\n`
+			const d2Profile = `(version 1)\n(allow file-write-create\n  (subpath "${d2Canonical}")\n)\n`
+			const d1Rule = `(allow file-write-create\n  (subpath "${d1Root}")\n)`
+			const d2Rule = `(allow file-write-create\n  (subpath "${d2Canonical}")\n)`
+			const d1Name = "scope-mkt-d1-evidence.json"
+			const d1ProfileName = "scope-mkt-d1-profile.txt"
+			const d2Name = "scope-mkt-d2-evidence.json"
+			const d2ProfileName = "scope-mkt-d2-profile.txt"
+			const d3Name = "scope-mkt-d3-evidence.json"
+			const d4Name = "scope-mkt-d4-evidence.json"
+			const artifacts: Array<{ role: string; file: string; sha256: string }> = [
+				{
+					role: "d1-evidence",
+					file: d1Name,
+					sha256: add(
+						d1Name,
+						Buffer.from(
+							`${JSON.stringify({
+								classification: "CANONICAL_POSITIVE",
+								capabilityRoot: d1Root,
+								profileSha256: sha256(Buffer.from(d1Profile, "utf8")),
+								profileRule: d1Rule,
+								supervisorCount: 1,
+								sandboxExecSpawnCount: 0,
+							})}\n`,
+							"utf8",
+						),
+					),
+				},
+				{ role: "d1-profile", file: d1ProfileName, sha256: add(d1ProfileName, Buffer.from(d1Profile, "utf8")) },
+				{
+					role: "d2-evidence",
+					file: d2Name,
+					sha256: add(
+						d2Name,
+						Buffer.from(
+							`${JSON.stringify({
+								classification: "CANONICALIZED_AT_BACKEND",
+								rawHostGetconfRoot: d2Raw,
+								independentExpectedCanonical: d2Canonical,
+								collectorRealpathOutcome: "override-throw",
+								profileSha256: sha256(Buffer.from(d2Profile, "utf8")),
+								profileRule: d2Rule,
+								sandboxExecSpawnCount: 0,
+							})}\n`,
+							"utf8",
+						),
+					),
+				},
+				{ role: "d2-profile", file: d2ProfileName, sha256: add(d2ProfileName, Buffer.from(d2Profile, "utf8")) },
+				{
+					role: "d3-evidence",
+					file: d3Name,
+					sha256: add(
+						d3Name,
+						Buffer.from(
+							`${JSON.stringify({
+								classification: "REFUSED_AT_BACKEND",
+								rawHostGetconfRoot: d2Raw,
+								capabilityRoot: d2Raw,
+								supervisorCount: 0,
+								sandboxExecSpawnCount: 0,
+								refusalJobResult: ["canonicalization-failed"],
+							})}\n`,
+							"utf8",
+						),
+					),
+				},
+				{
+					role: "d4-evidence",
+					file: d4Name,
+					sha256: add(
+						d4Name,
+						Buffer.from(
+							`${JSON.stringify({
+								neighborCreateOnlyRule: null,
+								laterCreateOnlyRule: null,
+								forgedDecisions: 0,
+								sandboxExecSpawnCount: 0,
+								contextCaps: [{ kind: "filesystem-create-only" }, null],
+							})}\n`,
+							"utf8",
+						),
+					),
+				},
+			]
+			const semanticName = "scope-sp-mkt-root-downstream-receipt.json"
+			const semanticSha = add(
+				semanticName,
+				Buffer.from(
+					`${JSON.stringify({
+						scope_id: spec.id,
+						parent_row: spec.parentRow,
+						subject: { head: subject.head, tree: subject.tree },
+						run_id: runId,
+						artifacts,
+						sources: aa01ScopeSourceRoster(spec.id),
+					}, null, "\t")}\n`,
+					"utf8",
+				),
+			)
+			semanticSuffix = ` SEMANTIC=${semanticName} SEMANTIC_SHA256=${semanticSha}`
+		}
 		scopeLines.push(
-			`SCOPE ${spec.id} ROW=${spec.parentRow} RUN=${runId} HEAD=${subject.head} TREE=${subject.tree} REPORT=${reportName} REPORT_SHA256=${scopeSha}`,
+			`SCOPE ${spec.id} ROW=${spec.parentRow} RUN=${runId} HEAD=${subject.head} TREE=${subject.tree} REPORT=${reportName} REPORT_SHA256=${scopeSha}${semanticSuffix}`,
 		)
 	}
 	const detailBytes = Buffer.from(

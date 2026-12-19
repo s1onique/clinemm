@@ -3515,5 +3515,54 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C1 W1 — canonical raw corres
 			"SP-X14-3D-REAL-PARSER:P14|SP-S02-BARRIER:C-SEATBELT|SP-MKT-ROOT-DOWNSTREAM:C-MKTEMP-EVIDENCE-SCOPE|SP-AUTO-IDENTITY-ORDER:P09|SP-QUEUE-PROJECTION-JOIN:P15|SP-P06-A2-A7-SCOPE:P06",
 		)
 	})
+
+	it("W2.1 RED→GREEN: a report-only SCOPE (schema-valid green report, no semantic receipt) and a fully rehashed semantic contradiction are refused by the EXECUTED registered adapter", () => {
+		const digest = (b: Buffer): string => sha256Bytes(b)
+		// (1) report-only SCOPE: the SEMANTIC suffix is stripped while the raw case
+		// report stays schema-valid and green. The gate must refuse it because it
+		// EXECUTES the registered adapter rather than accepting the green report.
+		const a = build()
+		const stripped = a.detail
+			.split("\n")
+			.map((l) => l.replace(/ SEMANTIC=\S+ SEMANTIC_SHA256=[0-9a-f]{64}$/, ""))
+			.join("\n")
+		expect(stripped.includes("SEMANTIC=")).toBe(false)
+		expect(accept(a.dir, redetail(a.dir, a.text, stripped))).toBe("AA01_DETAIL_INTEGRITY")
+
+		// (2) semantic contradiction, FULLY rehashed: the D1 raw profile is rewritten
+		// so it no longer binds the canonical root; the evidence profileSha256, the
+		// receipt artifact digests and the SCOPE SEMANTIC_SHA256 are all recomputed,
+		// and the sidecar classification strings are left UNCHANGED.
+		const b = build()
+		const receiptName = "scope-sp-mkt-root-downstream-receipt.json"
+		const profileName = "scope-mkt-d1-profile.txt"
+		const d1Name = "scope-mkt-d1-evidence.json"
+		const profilePath = join(b.dir, profileName)
+		const mutatedProfile = readFileSync(profilePath, "utf8").replace(
+			'(subpath "/synthetic/mkt-canonical-root")',
+			'(subpath "/tmp/not-the-canonical-root")',
+		)
+		writeFileSync(profilePath, mutatedProfile, "utf8")
+		const d1Path = join(b.dir, d1Name)
+		const d1 = JSON.parse(readFileSync(d1Path, "utf8")) as Record<string, unknown>
+		d1.profileSha256 = digest(Buffer.from(mutatedProfile, "utf8"))
+		const d1Bytes = Buffer.from(`${JSON.stringify(d1)}\n`, "utf8")
+		writeFileSync(d1Path, d1Bytes)
+		const receiptPath = join(b.dir, receiptName)
+		const receipt = JSON.parse(readFileSync(receiptPath, "utf8")) as {
+			artifacts: Array<{ role: string; file: string; sha256: string }>
+		}
+		for (const art of receipt.artifacts) {
+			if (art.role === "d1-evidence") art.sha256 = digest(d1Bytes)
+			if (art.role === "d1-profile") art.sha256 = digest(Buffer.from(mutatedProfile, "utf8"))
+		}
+		const receiptBytes = Buffer.from(`${JSON.stringify(receipt, null, "\t")}\n`, "utf8")
+		writeFileSync(receiptPath, receiptBytes)
+		const rehashed = b.detail.replace(
+			/(SEMANTIC=scope-sp-mkt-root-downstream-receipt\.json SEMANTIC_SHA256=)[0-9a-f]{64}/,
+			`$1${digest(receiptBytes)}`,
+		)
+		expect(accept(b.dir, redetail(b.dir, b.text, rehashed))).toBe("AA01_DETAIL_INTEGRITY")
+	})
 })
 
