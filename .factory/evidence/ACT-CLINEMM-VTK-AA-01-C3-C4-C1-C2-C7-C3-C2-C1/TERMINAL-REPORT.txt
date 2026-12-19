@@ -1,0 +1,34 @@
+ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C1 — TERMINAL REPORT
+
+ENTRY_HEAD=69cb74195d5f934ea63453bfb0d3c89e5468d1a8 ENTRY_TREE=a363b8306ad56116669d49257d8cb4369f9a2f08 (exact match, clean tracked/staged, no active git op, protected stashes intact, foreign prunable worktrees preserved)
+PREDECESSOR_W1_AND_ROW_CUSTODY=CONSERVED (C7-C3-C2 W1 manifest and C7-C3-C1 73-entry manifest untouched; gate 142 incumbent tests still pass)
+
+WORK DELIVERED (three commits):
+  8a0a74e7  promoted six-scope semantic adapter module + parameterized CLI; SP-MKT-ROOT-DOWNSTREAM is the first REAL registered adapter
+  36a242c8  real MKT witness run at committed subject 8a0a74e7/21032efb; semantic receipt produced + validated ACCEPTED; 5 rehashed/semantic negatives rejected
+  c0739d49  gate now EXECUTES the registered adapter on the SCOPE record semantic receipt (SEMANTIC= / SEMANTIC_SHA256=); report-only SCOPE + fully rehashed semantic contradiction refused; 143/143 gate tests
+
+FIRST_REAL_ADAPTER_EXECUTED_AND_COMMITTED=YES (SP-MKT-ROOT-DOWNSTREAM)
+REPORT_ONLY_SCOPE_REJECTION=YES (W2.1 RED->GREEN: schema-valid green report with SEMANTIC suffix stripped is refused at AA01_DETAIL_INTEGRITY)
+SP_MKT_ROOT_DOWNSTREAM=VERIFIED (real 4-case MKT suite D1..D4 at committed subject; raw profile bytes re-derive the create-only rule; D2 canonicalized; D3 backend refusal zero supervisor; D4 isolation; 5 negatives)
+SP_X14_3D_REAL_PARSER=NOT_EARNED_THIS_RUN (no promoted adapter; legacy report-only SCOPE still accepted for unregistered scopes)
+SP_S02_BARRIER=NOT_EARNED_THIS_RUN
+SP_AUTO_IDENTITY_ORDER=NOT_EARNED_THIS_RUN
+SP_QUEUE_PROJECTION_JOIN=NOT_EARNED_THIS_RUN
+SP_P06_A2_A7_SCOPE=NOT_EARNED_THIS_RUN
+FRESH_CANONICAL_24_ROWS_AND_SIX_SEMANTIC_SCOPE_JOINS=NOT_ACHIEVED (producer emits no SCOPE records; canonical external gate not invoked end-to-end)
+CANONICAL_REPLAY_AND_NEGATIVES=NOT_ACHIEVED
+W1_NON_MUTANT_RUN_BINDING_CONSERVED=YES (W1.5 regression still passes in the 143)
+SOURCE_GATES=repository-hygiene PASS (exit 0); extension check-types PASS (exit 0); gate bun test 143 pass / 0 fail
+QUALIFICATION_SUBJECT_HEAD=c0739d490520108b5b04fe9bb979d0aa5ce8c174
+
+LOCAL_TERMINAL_DISPOSITION=D6
+AA01_PARENT_DISPOSITION=D6 AUTO_APPROVAL_QUALIFICATION_INCOMPLETE
+FULL_FOUR_LAYER_CANONICAL_QUALIFICATION=OUTSTANDING
+FROZEN_MODEL_AND_ACCEPTED_PROTECTIONS_CONSERVED=YES (model SHA-256 31a00ddc...d1ac3 unchanged, not edited)
+FIRST_UNESTABLISHED_BOUNDARY_IF_D6=the remaining five registered scope adapters (X14-3D-REAL-PARSER, S02-BARRIER, AUTO-IDENTITY-ORDER, QUEUE-PROJECTION-JOIN, P06-A2-A7-SCOPE) have no promoted semantic validator registered, so a report-only SCOPE is still accepted for those five scopes; and the canonical producer does not yet emit SCOPE records, so the end-to-end 24-row + 6-scope canonical receipt was not produced.
+HISTORICAL_INCIDENT_ATTRIBUTION=CAPTURE_INSUFFICIENT
+LIVE_STATUS=NOT_LIVE
+ANALYZED_OS_COMMAND_EXECUTION=NOT_CLAIMED
+NATIVE_SEATBELT_ENFORCEMENT=NOT_CLAIMED
+VSIX_BUILT_OR_INSTALLED_BY_ACT=NO

@@ -1,0 +1,17 @@
+5e76c8599e3a55ca262573ecc93ffd647b4a65b22340cd221e7e187823c66945  ./ADMISSION.txt
+6d01a931b59de24fab8b63e014f28056bc1a347fa4a8d54974346039b7fec5a4  ./SP-MKT-ROOT-DOWNSTREAM/D1-canonical-positive.evidence.json
+5ee745f271a7d86f641fe397554c86682ed0614edd7eefa9c9b70918a30d904d  ./SP-MKT-ROOT-DOWNSTREAM/D1-canonical-positive.profile.txt
+7dadbe330cea1ca81f5b017d1db47d608921e2d8b71d810104e231a25a365510  ./SP-MKT-ROOT-DOWNSTREAM/D2-raw-fallback-alias.evidence.json
+307412533f8a5ea572fad8fbf33bf72fa296bca859d93fd408718bf3f1eb5d1f  ./SP-MKT-ROOT-DOWNSTREAM/D2-raw-fallback-alias.profile.txt
+4c89452442cf8d2da0d11392de0cf4ff580557b24eb5602fa9a4f08b2f965395  ./SP-MKT-ROOT-DOWNSTREAM/D3-unresolvable-raw-root.evidence.json
+da0e3178dc4d3c369338f27ba7c78fb4b4054527788f249d9392f604ec9b14b0  ./SP-MKT-ROOT-DOWNSTREAM/D4-isolation.evidence.json
+ef4f1ab6e1ab16aa266fd0751e1b7b65ddeb967c56341631d769fc5d223108e1  ./SP-MKT-ROOT-DOWNSTREAM/mkt-report.json
+3480ad651e8802adead2b1e470747a7bc3f8722d497f7dff4f7fd233e685b090  ./SP-MKT-ROOT-DOWNSTREAM/mkt-run.log
+99b5f7584cd9df679135ee9edfccf1507dcccb6da6b8b7b1ced41a01cb272a35  ./SP-MKT-ROOT-DOWNSTREAM/scope-negatives.log
+b54d408a39e4a2dcc02d01ac17266bca5991970b7ceef5d42663da6891e3228c  ./SP-MKT-ROOT-DOWNSTREAM/scope-sp-mkt-root-downstream-receipt.json
+57463aa966cc5d24ff4e86847e8936e5151d22980bd7b9b2f120736abce2a4ba  ./TERMINAL-REPORT.txt
+dbf8855379a34e4cd48060a10d0c9861f1532b2ba090ce7a1df334ce66e7891c  ./gate-regression-w2.log
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  ./repository-hygiene.exit
+0ef63f82247a6da8013f34f74df2c52515f1d1ed4d02fcedec8ac10679fc7812  ./repository-hygiene.log
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  ./vscode-check-types.exit
+e8270fb60d802c711777be1e7cc188ef8630b790da9f17b633998465c183ee70  ./vscode-check-types.log
