@@ -78,6 +78,12 @@ export function extractValidatedSourceShort(sourceHead: string | undefined): str
 	return sourceHead.slice(0, 9)
 }
 
+/** Avoid re-appending the verified source suffix to an already stamped package version. */
+export function formatVerifiedBuildLabel(version: string, sourceShort: string): string {
+	const suffix = `-${sourceShort}`
+	return version.endsWith(suffix) ? version : `${version}${suffix}`
+}
+
 /**
  * Compute the build display identity from the packaged provenance and manifest
  * at `extensionPath`. Performs the (bounded) file reads; call via the cached
@@ -104,7 +110,7 @@ export async function computeBuildDisplayIdentity(extensionPath: string | undefi
 	if (verification === "VERIFIED") {
 		const sourceShort = extractValidatedSourceShort(provenance?.sourceHead)
 		if (sourceShort) {
-			return { label: `${version}-${sourceShort}` }
+			return { label: formatVerifiedBuildLabel(version, sourceShort) }
 		}
 		return { label: version, tooltip: "Build commit unavailable" }
 	}

@@ -6,12 +6,13 @@ import { createHash } from "node:crypto"
 import { mkdir, mkdtemp, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { ExtensionRegistryInfo } from "@/registry"
 import { afterEach, describe, expect, it } from "vitest"
+import { ExtensionRegistryInfo } from "@/registry"
 import { version as manifestVersion } from "../../package.json"
 import {
 	computeBuildDisplayIdentity,
 	extractValidatedSourceShort,
+	formatVerifiedBuildLabel,
 	getBuildDisplayIdentity,
 	initializeBuildDisplayIdentity,
 	resetBuildDisplayIdentityCacheForTests,
@@ -51,7 +52,7 @@ async function writeFixture(opts: {
 	return dir
 }
 
- describe("extractValidatedSourceShort", () => {
+describe("extractValidatedSourceShort", () => {
 	it("accepts a full lowercase 40/64-hex hash and takes the first nine chars", () => {
 		expect(extractValidatedSourceShort(HEAD_A)).toBe("5c056ea5f")
 		const head64 = `${"5c056ea5f"}${"0".repeat(55)}`
@@ -63,6 +64,16 @@ async function writeFixture(opts: {
 		expect(extractValidatedSourceShort(HEAD_A.toUpperCase())).toBeUndefined()
 		expect(extractValidatedSourceShort(`zz${HEAD_A.slice(2)}`)).toBeUndefined()
 		expect(extractValidatedSourceShort(undefined)).toBeUndefined()
+	})
+})
+
+describe("formatVerifiedBuildLabel", () => {
+	it("appends the verified source suffix to an unstamped version", () => {
+		expect(formatVerifiedBuildLabel("4.1.26", "27812282e")).toBe("4.1.26-27812282e")
+	})
+
+	it("does not repeat the suffix of an already stamped installed version", () => {
+		expect(formatVerifiedBuildLabel("4.1.26-27812282e", "27812282e")).toBe("4.1.26-27812282e")
 	})
 })
 
@@ -118,7 +129,12 @@ describe("build display identity", () => {
 		// identity must keep returning the originally-resolved value.
 		await writeFile(
 			join(dir, "build-provenance.json"),
-			JSON.stringify({ schemaVersion: 1, sourceHead: HEAD_B, extensionVersion: VERSION, bundledExtensionSha256: BUNDLE_SHA }),
+			JSON.stringify({
+				schemaVersion: 1,
+				sourceHead: HEAD_B,
+				extensionVersion: VERSION,
+				bundledExtensionSha256: BUNDLE_SHA,
+			}),
 		)
 		const second = await getBuildDisplayIdentity()
 		const third = await getBuildDisplayIdentity()
