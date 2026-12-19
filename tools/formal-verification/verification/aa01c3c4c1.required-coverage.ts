@@ -366,15 +366,17 @@ export const AA01C3C4C1_PRODUCTION_DISPOSITIONS: readonly Aa01ProductionDisposit
 	},
 	{
 		protection: "RP-11-NO-SETTLEMENT-REVIVAL",
-		disposition: "NOT_ESTABLISHED",
-		variants: [],
-		evidence: "PM-M11 proves only NO-converted-to-YES; later revival after settlement not yet discriminated",
+		disposition: "KILLED_CONCRETE_MUTANT",
+		variants: ["PM-M11", "PM-M12"],
+		evidence:
+			"ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C2 run c2run1 (subject 6bfd41fcd9507bb0da97fdfc6f17873e385b7844 / c25e452f748309df6738f31104d6acba0f8023cc). FIRST-REJECTION part: incumbent PM-M11 (coordinator matching-NO treated as approval) killed at designated E01-A-NEG in the unbound E01A suite (executor called once instead of zero). LATER-REVIVAL part: isolated mutant PM-M12 of apps/vscode/src/sdk/sdk-followup-coordinator.ts (sha256 7c67e423dc8953ec09a87b7609af5be7d9f4bfa31ecd2107865d2b0403382156) disables the consumed no-op route guard for a bound approval decision that settled nothing (no live pending slot), so a delayed bound YES(A)/NO(A) falls through into generic follow-up queueing; killed at designated A09-10 with named assertion RP11_STALE_BOUND_RESPONSE_ROUTE: expected 3 to be +0 (queuedFollowUps grew from 0 to 3 while rejected A stayed at zero admissions and zero executor invocations). P09 suite source-bound to the owned-worktree @cline/agents source (baseline and restore 13/13 PASS zero skips); scoped canonical replay accepted a49b1db64865ee7b5a6fa5420a857918287dbf5f904f36fb7b1b420202b66e8d. PM-M05 (settlement slot not cleared) and PM-M09 (stream occurrence key) were run in the same cohort as RP-09/RP-05 conservation controls only; PM-M05 is NOT claimed as a kill of A09-10.",
 	},
 	{
 		protection: "RP-12-STABLE-KEY-SUBSTITUTION",
-		disposition: "NOT_ESTABLISHED",
-		variants: [],
-		evidence: "no concrete variant yet exercises substitution under a stable occurrence key",
+		disposition: "KILLED_CONCRETE_MUTANT",
+		variants: ["PM-M16"],
+		evidence:
+			"ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C2 run c2run1 (subject 6bfd41fcd9507bb0da97fdfc6f17873e385b7844 / c25e452f748309df6738f31104d6acba0f8023cc). Isolated mutant PM-M16 of apps/vscode/src/sdk/approval-request-identity.ts (sha256 cca213f9e9e0f313907837610320b105d85dc276f2fc67d048a25ad24b693137) drops the fresh host-minted messageTs from the minted occurrence identity, so the identity becomes a REUSE of the stable session+epoch+toolCallId key and a second lawful fresh occurrence with the same toolCallId mints the SAME approvalRequestId; killed at designated A09-11 with named assertion RP12_FRESH_HOST_IDENTITY: expected 'apv1.task-c3c3c3c1-a09-11.0.tc_a09_11' not to be 'apv1.task-c3c3c3c1-a09-11.0.tc_a09_11'. Witness A09-11 also binds owner/session/epoch/messageTs at the pending row and executor boundary and shows the old A token cannot touch B and admits zero B input; killed only via the first identity-reuse assertion. Source-bound P09 baseline and restore 13/13 PASS zero skips; scoped canonical replay accepted a49b1db64865ee7b5a6fa5420a857918287dbf5f904f36fb7b1b420202b66e8d.",
 	},
 	{
 		protection: "RP-13-PUBLICATION-IDENTITY",
@@ -384,9 +386,10 @@ export const AA01C3C4C1_PRODUCTION_DISPOSITIONS: readonly Aa01ProductionDisposit
 	},
 	{
 		protection: "RP-14-FRESH-OCCURRENCE-ADMISSIBLE",
-		disposition: "NOT_ESTABLISHED",
+		disposition: "VERIFIED_ACTUAL_GUARD",
 		variants: [],
-		evidence: "no concrete variant yet exercises fresh occurrence admissibility after prior rejection",
+		evidence:
+			"ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C2 run c2run1 (subject 6bfd41fcd9507bb0da97fdfc6f17873e385b7844 / c25e452f748309df6738f31104d6acba0f8023cc). No concrete mutation suppresses a fresh lawful occurrence after an earlier matching rejection, and no speculative global rejection-poison flag was created. GOVERNING ACTUAL GUARD (exact committed source apps/vscode/src/sdk/sdk-interaction-coordinator.ts, sha256 015d6d76b80c81c77ba0dc3c689629dbcb74d70bca5e66ca13281962002bf99a): the matching-NO settlement path clears the pending slot (pendingToolApprovalResolve/pendingToolApprovalMessage = undefined, lines 1167-1168), records the denial keyed to the REJECTED OCCURRENCE's own toolCallId (recordDeniedToolApproval(pendingMessage.toolCallId, ...), line 1198), and resolves {approved:false, reason: denialReason} (lines 1201-1204) — it writes NO cross-occurrence state. The fresh-occurrence path publishes a NEW pending slot bound to its own owner and its own host-minted approvalRequestId (lines 848-857) and its own authority is evaluated BEFORE any pending is opened (auto-ALLOW short-circuit); a fresh occurrence reads neither a prior rejection record, nor a denial flag, nor a prior pending owner (pure observation guard hasMatchingPendingToolApproval returns false when nothing is pending, lines 1341-1346). Negative and positive cases executed in the same source-bound P09 suite: NEGATIVE A09-10 (rejected A stays terminal: zero A admission, pending settled, stale bound tokens dispatch nothing), NEGATIVE A09-11 (A's token cannot admit B); POSITIVE A09-12 (fresh manual B evaluated on its own authority, admitted exactly once with its exact current input, plus a valid scoped ALL control admitting fresh C once; A never revived). Raw zero-skip report: pm-c2run1-baseline-act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts-report.json (13 total, 13 passed, 0 failed, 0 pending, 0 todo). LIMIT: RP-14 is a VERIFIED_ACTUAL_GUARD disposition with an executed adjacent positive, NOT a killed concrete mutant; proof family M20b therefore has no killed variant and the canonical gate does not machine-verify a guard record — machine-joined guard-receipt integration at final AA scope remains an outstanding integration obligation (the full AA guard still fails closed on AA01_REQUIRED_COVERAGE_MISSING_PROOF_FAMILY).",
 	},
 	{
 		protection: "RP-15-SEATBELT-OBLIGATION",
