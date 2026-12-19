@@ -1,0 +1,418 @@
+{
+  "actId": "ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C6-C1",
+  "scope": "SP-P06-A2-A7-SCOPE",
+  "row": "P06",
+  "subject": {
+    "head": "73b320f71bd3836ed7b47e7a2f95864e99c6f865",
+    "tree": "46a2edefacda3cde333cd966d5572e13fe3e37ee"
+  },
+  "runId": "c6c1sp-run1",
+  "families": [
+    "M03",
+    "M13",
+    "M21"
+  ],
+  "rp03": {
+    "protection": "RP-03-BLOCKED-ASK-SEPARATE",
+    "disposition": "ABSTRACT_ONLY_EXCLUSION",
+    "variants": []
+  },
+  "ingressMap": [
+    {
+      "id": "typed-policy-decisions",
+      "path": "apps/vscode/src/sdk/sdk-tool-policies.ts",
+      "blobSha": "9f7da73b04d5ceee886548f6c33f0eacd6027998",
+      "sha256": "3b9d6c34f0ec43105da94ffd2e29f25f9aee26f18c46a79c0709eebed55393ff",
+      "governing": "typed host authority consumer (ordinary allow/ask/deny only; no separate-authority transition in production source)",
+      "admittedTransition": "ordinary webview YES/NO settles only an own identity-matched pending occurrence",
+      "decisionClasses": [
+        "allow",
+        "ask",
+        "deny"
+      ]
+    },
+    {
+      "id": "canonical-command-policy",
+      "path": "sdk/packages/core/src/runtime/command-policy/command-policy.ts",
+      "blobSha": "082a249a41e600b1838ae5f2ecb38032e733e53f",
+      "sha256": "808e64fab265958d8fbaa9ab8e049b370e724ad8371f0020f3b1de6449627cc9",
+      "governing": "typed host authority consumer (ordinary allow/ask/deny only; no separate-authority transition in production source)",
+      "admittedTransition": "ordinary webview YES/NO settles only an own identity-matched pending occurrence",
+      "decisionClasses": [
+        "allow",
+        "ask",
+        "deny"
+      ]
+    },
+    {
+      "id": "command-policy-types",
+      "path": "sdk/packages/core/src/runtime/command-policy/command-policy-types.ts",
+      "blobSha": "5bb8f52ab9c4aedbd3e3176f87f57fa0df6302cf",
+      "sha256": "8e54c877a39a49cc3d27af8c1025a80a169ebc5898d63d91aeb4016af26f92d7",
+      "governing": "typed host authority consumer (ordinary allow/ask/deny only; no separate-authority transition in production source)",
+      "admittedTransition": "ordinary webview YES/NO settles only an own identity-matched pending occurrence",
+      "decisionClasses": [
+        "allow",
+        "ask",
+        "deny"
+      ]
+    },
+    {
+      "id": "coordinator-settle",
+      "path": "apps/vscode/src/sdk/sdk-interaction-coordinator.ts",
+      "blobSha": "ca70a1d9a15f76abe2f712f1b110dd0aaf95dc4a",
+      "sha256": "40c2170714a8f22a62cac191f46c1699a4daf8edf5971f7f6b233fc8fffca845",
+      "governing": "typed host authority consumer (ordinary allow/ask/deny only; no separate-authority transition in production source)",
+      "admittedTransition": "ordinary webview YES/NO settles only an own identity-matched pending occurrence",
+      "decisionClasses": [
+        "allow",
+        "ask",
+        "deny"
+      ]
+    },
+    {
+      "id": "approval-request-identity",
+      "path": "apps/vscode/src/sdk/approval-request-identity.ts",
+      "blobSha": "ffea12a46748b6a9312ac33dcf69d230a4c58504",
+      "sha256": "cca213f9e9e0f313907837610320b105d85dc276f2fc67d048a25ad24b693137",
+      "governing": "typed host authority consumer (ordinary allow/ask/deny only; no separate-authority transition in production source)",
+      "admittedTransition": "ordinary webview YES/NO settles only an own identity-matched pending occurrence",
+      "decisionClasses": [
+        "allow",
+        "ask",
+        "deny"
+      ]
+    },
+    {
+      "id": "executor-obligation",
+      "path": "apps/vscode/src/sdk/command-job-manager.ts",
+      "blobSha": "cfb3d6fb91640797b82eaca9c6a7c661a543731b",
+      "sha256": "9c1efc1287302cece91c4c7621da0be56067091907c49b47c15ffd33cced0171",
+      "governing": "typed host authority consumer (ordinary allow/ask/deny only; no separate-authority transition in production source)",
+      "admittedTransition": "ordinary webview YES/NO settles only an own identity-matched pending occurrence",
+      "decisionClasses": [
+        "allow",
+        "ask",
+        "deny"
+      ]
+    },
+    {
+      "id": "operator-ingress",
+      "path": "apps/vscode/src/core/controller/task/askResponse.ts",
+      "blobSha": "ef425e4b4be3a305da22743f437c0501dc904181",
+      "sha256": "e6ff151046e4dbc4e2089ff28e2097b3ed834ca3e715dccb1be95e90e939b324",
+      "governing": "typed host authority consumer (ordinary allow/ask/deny only; no separate-authority transition in production source)",
+      "admittedTransition": "ordinary webview YES/NO settles only an own identity-matched pending occurrence",
+      "decisionClasses": [
+        "allow",
+        "ask",
+        "deny"
+      ]
+    },
+    {
+      "id": "ask-response-type",
+      "path": "apps/vscode/src/shared/WebviewMessage.ts",
+      "blobSha": "f4710ba98281fd0350431ef0e1566c4427d98355",
+      "sha256": "277a4fe9705865e686531b45da224605002f9760b57e4794e830a36f3797a8da",
+      "governing": "typed host authority consumer (ordinary allow/ask/deny only; no separate-authority transition in production source)",
+      "admittedTransition": "ordinary webview YES/NO settles only an own identity-matched pending occurrence",
+      "decisionClasses": [
+        "allow",
+        "ask",
+        "deny"
+      ]
+    },
+    {
+      "id": "host-auth-collector",
+      "path": "apps/vscode/src/sdk/SdkController.ts",
+      "blobSha": "2ad389887040fdec5b498224e36b6a36d686bbbf",
+      "sha256": "802d859517f481cdabb58f68dda3d5d35d370fae206d255bb9b23d2665c4acae",
+      "governing": "typed host authority consumer (ordinary allow/ask/deny only; no separate-authority transition in production source)",
+      "admittedTransition": "ordinary webview YES/NO settles only an own identity-matched pending occurrence",
+      "decisionClasses": [
+        "allow",
+        "ask",
+        "deny"
+      ]
+    },
+    {
+      "id": "sandbox-policy",
+      "path": "apps/vscode/src/sdk/sandbox-policy.ts",
+      "blobSha": "0df4e7c7dd0fd7d72afd517cb661a00504a4fafa",
+      "sha256": "73447b6cfd81fe7dbb713d34adab20f2f8debf9402bdf4ab37ba19d2abe109f0",
+      "governing": "typed host authority consumer (ordinary allow/ask/deny only; no separate-authority transition in production source)",
+      "admittedTransition": "ordinary webview YES/NO settles only an own identity-matched pending occurrence",
+      "decisionClasses": [
+        "allow",
+        "ask",
+        "deny"
+      ]
+    },
+    {
+      "id": "canonical-paths",
+      "path": "sdk/packages/core/src/runtime/sandbox/canonical-paths.ts",
+      "blobSha": "7111f07bc08e3ccfd6fba9b349f1ddba504342a9",
+      "sha256": "a543424d9256735059a269951c75a2e4d716799c5eae2678d0b99a02f2ec32e8",
+      "governing": "typed host authority consumer (ordinary allow/ask/deny only; no separate-authority transition in production source)",
+      "admittedTransition": "ordinary webview YES/NO settles only an own identity-matched pending occurrence",
+      "decisionClasses": [
+        "allow",
+        "ask",
+        "deny"
+      ]
+    },
+    {
+      "id": "seatbelt-backend",
+      "path": "sdk/packages/core/src/runtime/sandbox/macos/seatbelt-backend.ts",
+      "blobSha": "edb501d4d7631cddeb46cab5cb165e1bfbc28455",
+      "sha256": "d68f2d4c09a23a3cd7d641f21d2fcb000c6786cb508e27c5efa34e52977e7c21",
+      "governing": "typed host authority consumer (ordinary allow/ask/deny only; no separate-authority transition in production source)",
+      "admittedTransition": "ordinary webview YES/NO settles only an own identity-matched pending occurrence",
+      "decisionClasses": [
+        "allow",
+        "ask",
+        "deny"
+      ]
+    },
+    {
+      "id": "seatbelt-profile",
+      "path": "sdk/packages/core/src/runtime/sandbox/macos/seatbelt-profile.ts",
+      "blobSha": "76d542ac864ba660d88e9776bfb8adbfb7fff000",
+      "sha256": "56e6f739c2281de001945d7fb1af302bc54ed06d643655d22f78a967688074d3",
+      "governing": "typed host authority consumer (ordinary allow/ask/deny only; no separate-authority transition in production source)",
+      "admittedTransition": "ordinary webview YES/NO settles only an own identity-matched pending occurrence",
+      "decisionClasses": [
+        "allow",
+        "ask",
+        "deny"
+      ]
+    },
+    {
+      "id": "temp-authorities",
+      "path": "apps/vscode/src/shared/storage/temporaryExternalPathAuthorities.ts",
+      "blobSha": "ae3b3d4e1ee8a316cc7cf427b4f3a35aa81da134",
+      "sha256": "19f9b593dd5ea1d59e53b27252876f8ea7ee1bfa8fc92c241a74a5b7fc69f559",
+      "governing": "typed host authority consumer (ordinary allow/ask/deny only; no separate-authority transition in production source)",
+      "admittedTransition": "ordinary webview YES/NO settles only an own identity-matched pending occurrence",
+      "decisionClasses": [
+        "allow",
+        "ask",
+        "deny"
+      ]
+    },
+    {
+      "id": "structured-command-risk",
+      "path": "sdk/packages/core/src/runtime/command-policy/structured-command-risk.ts",
+      "blobSha": "47dd7d0f6f93ffdacc68ae583f70a36c71652a4e",
+      "sha256": "aa108c49bdb07592e4d03205bc2517a6a12b3face57ed0b6c296f7b94bc99e09",
+      "governing": "typed host authority consumer (ordinary allow/ask/deny only; no separate-authority transition in production source)",
+      "admittedTransition": "ordinary webview YES/NO settles only an own identity-matched pending occurrence",
+      "decisionClasses": [
+        "allow",
+        "ask",
+        "deny"
+      ]
+    }
+  ],
+  "reports": [
+    {
+      "id": "A2-lifecycle-retention",
+      "file": "a2-lifecycle.report.json",
+      "sha256": "21629c038ec55db4fb42f0fafcda9e603666ad35097aced348a3a37e67b557b2",
+      "configPath": "apps/vscode/vitest.config.ts",
+      "configSha256": "0a8c9382b655fc0490058ba36f1f26a967d9718eab83b3b836df8ba4f620ebe3",
+      "suiteDigests": [
+        {
+          "path": "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2-c2.approval-lifecycle.host.test.ts",
+          "sha256": "09ceb8d50dc0209279c25dcbe8195251d2b12497e6d142c7af185e87b7c8c8c9"
+        },
+        {
+          "path": "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2.response-ownership.host.test.ts",
+          "sha256": "f80d576bc997ace3e795f89d7e6384752bdef7ca6f40e635a9f5915028999f4d"
+        },
+        {
+          "path": "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3.host-authority-revocation.host.test.ts",
+          "sha256": "6df25126b1a1db2a3481ed74ad36ef391272563422d3b92cb86b348de47390ef"
+        },
+        {
+          "path": "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts",
+          "sha256": "b1fbc9c52922315c8fdaef7adebee57b22f2c5682531c773443e5ba88df153c6"
+        }
+      ]
+    },
+    {
+      "id": "A2-identity-order-sourcebound",
+      "file": "a2-sp-identity-sourcebound.report.json",
+      "sha256": "2bfeeb31e6cab08fffa8faec745369f6acebe86a45b7d46ca4f2ed0474527526",
+      "configPath": "apps/vscode/vitest.config.aa01-agents-source.ts",
+      "configSha256": "a14ab52e48f4f63ed7e493c308787eb2a770649e1ba6047324b669db87cd1a64",
+      "suiteDigests": [
+        {
+          "path": "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c4-c1-c2-c2-c3-c1.sp-identity-order.host.test.ts",
+          "sha256": "42e5be01da1895dba42968689ddafc64483a75b3331ad7507eb45bef079ebccc"
+        },
+        {
+          "path": "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c4-c1-c2-c2-c3.r11p5-residual.host.test.ts",
+          "sha256": "3d47425e91b01c1fede4f90e9526c4e215daf151b1f532ac1d99b693ddf26347"
+        }
+      ]
+    },
+    {
+      "id": "A7-execution-constraint",
+      "file": "a7-execution-constraint.report.json",
+      "sha256": "922bc32f98f37279841210d26196b3f97840e0944e303bb4a9ba45941c311626",
+      "configPath": "apps/vscode/vitest.config.ts",
+      "configSha256": "0a8c9382b655fc0490058ba36f1f26a967d9718eab83b3b836df8ba4f620ebe3",
+      "suiteDigests": [
+        {
+          "path": "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts",
+          "sha256": "d45d3e5eecbbd5a120ceaf8332e4561d74ce2dadc6af7ba337c7815f9572abff"
+        }
+      ]
+    },
+    {
+      "id": "A7-mkt-fresh",
+      "file": "../MKT/mkt-report.json",
+      "sha256": "e0dbb0dd78c389a484392922ad3dd21f2f8f187c26eaa95f2b20400520583e0b",
+      "configPath": "apps/vscode/vitest.config.ts",
+      "configSha256": "0a8c9382b655fc0490058ba36f1f26a967d9718eab83b3b836df8ba4f620ebe3",
+      "suiteDigests": [
+        {
+          "path": "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c4-c1-c2-c6.sp-mkt-root-downstream.host.test.ts",
+          "sha256": "602322222eb4479ea9527fdbf1afd0d32649a5af1998613b605d4c7f14f2df9d"
+        }
+      ]
+    }
+  ],
+  "joins": [
+    {
+      "id": "A7-MKT-D1-supervisor-one",
+      "source": "../MKT/D1-canonical-positive.evidence.json",
+      "sourceSha256": "c306330eb9870507da89a27556126672c308cd32a5b9c17e2cc35da248f0d3b4",
+      "observed": 1,
+      "expected": 1
+    },
+    {
+      "id": "A7-MKT-D1-no-native-spawn",
+      "source": "../MKT/D1-canonical-positive.evidence.json",
+      "sourceSha256": "c306330eb9870507da89a27556126672c308cd32a5b9c17e2cc35da248f0d3b4",
+      "observed": 0,
+      "expected": 0
+    },
+    {
+      "id": "A7-MKT-D3-refusal-zero-supervisor",
+      "source": "../MKT/D3-unresolvable-raw-root.evidence.json",
+      "sourceSha256": "e7d469dc9c1afd334f6a64c4d0182979bf31603a340c83974e591b9fd603ccca",
+      "observed": 0,
+      "expected": 0
+    },
+    {
+      "id": "A7-MKT-D4-forged-zero-decisions",
+      "source": "../MKT/D4-isolation.evidence.json",
+      "sourceSha256": "ca3c0c29ab87d3ceaddc9a48fd8d93e38575da890862e2522566efd304a9d375",
+      "observed": 0,
+      "expected": 0
+    },
+    {
+      "id": "A7-MKT-D4-neighbor-null-rule",
+      "source": "../MKT/D4-isolation.evidence.json",
+      "sourceSha256": "ca3c0c29ab87d3ceaddc9a48fd8d93e38575da890862e2522566efd304a9d375",
+      "observed": null,
+      "expected": null
+    },
+    {
+      "id": "A7-S02-barrier-sdk-admissions",
+      "source": "sp-s02-barrier.artifact.json",
+      "sourceSha256": "88c502313834f5d26de678db9052cc2d97a35447b221f198888c287484ad791f",
+      "observed": 1,
+      "expected": 1
+    },
+    {
+      "id": "A7-S02-barrier-prepares-zero",
+      "source": "sp-s02-barrier.artifact.json",
+      "sourceSha256": "88c502313834f5d26de678db9052cc2d97a35447b221f198888c287484ad791f",
+      "observed": 0,
+      "expected": 0
+    },
+    {
+      "id": "A7-S02-barrier-supervisors-zero",
+      "source": "sp-s02-barrier.artifact.json",
+      "sourceSha256": "88c502313834f5d26de678db9052cc2d97a35447b221f198888c287484ad791f",
+      "observed": 0,
+      "expected": 0
+    },
+    {
+      "id": "A2-SP-AIO-1-subject-zero-entry",
+      "source": "sp-event-artifact.json",
+      "sourceSha256": "e5ea915ca800667818f5863cbdf021d00b20ba5eec0366dfa045af5d56f0d5b9",
+      "observed": 0,
+      "expected": 0
+    },
+    {
+      "id": "A2-SP-AIO-1-manual-no-zero-entry",
+      "source": "sp-event-artifact.json",
+      "sourceSha256": "e5ea915ca800667818f5863cbdf021d00b20ba5eec0366dfa045af5d56f0d5b9",
+      "observed": 0,
+      "expected": 0
+    },
+    {
+      "id": "A2-SP-AIO-1-own-yes-once",
+      "source": "sp-event-artifact.json",
+      "sourceSha256": "e5ea915ca800667818f5863cbdf021d00b20ba5eec0366dfa045af5d56f0d5b9",
+      "observed": 1,
+      "expected": 1
+    },
+    {
+      "id": "A2-SP-AIO-5-distinct-toolcallids",
+      "source": "sp-event-artifact.json",
+      "sourceSha256": "e5ea915ca800667818f5863cbdf021d00b20ba5eec0366dfa045af5d56f0d5b9",
+      "observed": 2,
+      "expected": 2
+    },
+    {
+      "id": "A2-SP-AIO-2-epoch-fence",
+      "source": "sp-event-artifact.json",
+      "sourceSha256": "e5ea915ca800667818f5863cbdf021d00b20ba5eec0366dfa045af5d56f0d5b9",
+      "observed": 1,
+      "expected": 1
+    },
+    {
+      "id": "A2-SP-AIO-3-terminal-fence",
+      "source": "sp-event-artifact.json",
+      "sourceSha256": "e5ea915ca800667818f5863cbdf021d00b20ba5eec0366dfa045af5d56f0d5b9",
+      "observed": 1,
+      "expected": 1
+    }
+  ],
+  "predecessors": [
+    {
+      "path": "../../../evidence/ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2/SHA-256SUMS",
+      "sha256": "526d69ac250ce9d7a545140384b4543afa313616e2adf2c485592c17a8d98861",
+      "fresh": false
+    },
+    {
+      "path": "../../../evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C4-C1/SHA-256SUMS",
+      "sha256": "09c0775ddffb16709ed8086c29ff86ae4f12b1e2dc6a8162f282764a146e49f0",
+      "fresh": false
+    },
+    {
+      "path": "../../../evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3-C1/w2-sp-identity-order/sp-auto-identity-order-receipt.json",
+      "sha256": "96f2f74874b410ea34975573e51b6b547b3fd91e156a3886c642ace4885605a4",
+      "fresh": false
+    }
+  ],
+  "mktReference": {
+    "receiptPath": "../MKT/sp-mkt-root-downstream-receipt.json",
+    "receiptSha256": "05584c511888ea5a200eb164b9eb8461fb29a8d05bb63927b2c75974442d5ac8",
+    "subject": {
+      "head": "a02bd8edd2f01bcea18cd7a16190c8946d55e5f6",
+      "tree": "a98aaad8c946c0c37a3f2cbf13f99d2b5df069fb"
+    },
+    "runId": "c6c1mkt-run2"
+  },
+  "scopeLimits": [
+    "A2: actual demonstrated lifecycle/nonreuse/teardown domain only; not an unrestricted claim about all external identifiers.",
+    "A7: authoritative selected realpath evidence construction and host-controlled prepared plan identity; NOT OS-level TOCTOU immunity, NOT native Seatbelt enforcement, NOT globally unique file identity, NOT arbitrary trusted-host compromise resistance."
+  ],
+  "note": "LOCAL scope receipt only (not a canonical machine join)."
+}
