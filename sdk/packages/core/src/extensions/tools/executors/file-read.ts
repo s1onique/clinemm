@@ -4,11 +4,12 @@
  * Built-in implementation for reading files using Node.js fs module.
  */
 
+import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import { createInterface } from "node:readline";
-import { Readable } from "node:stream";
+import { Readable, Transform } from "node:stream";
 import type { AgentToolContext } from "@cline/shared";
 import { resolveExistingFilePath } from "@cline/shared/storage";
 import {
@@ -27,6 +28,12 @@ import {
 	MAX_READ_LINES,
 	MAX_READ_OUTPUT_CHARS,
 } from "./output-limits";
+import {
+	formatSourceRevision,
+	readSourceRevisionReporter,
+	reportSourceRevision,
+	sourceSubjectDigest,
+} from "./source-revision";
 
 const IMAGE_MEDIA_TYPES = new Map<string, string>([
 	[".gif", "image/gif"],
@@ -73,6 +80,52 @@ interface CapturedLine {
 	text: string;
 }
 
+/**
+ * ACT-CLINEMM-HAA-03-03.
+ *
+ * The result of one text-window read.
+ *
+ * `complete` is true ONLY when this read observed the WHOLE file: no requested
+ * line range, no line cap, no character cap, no truncated line and no bounded
+ * scan. A source-revision assertion may be minted ONLY from a complete
+ * observation; a partial/truncated/capped read is DISTINGUISHED by
+ * `complete === false` and manufactures no assertion.
+ */
+interface TextWindowRead {
+	readonly text: string;
+	readonly complete: boolean;
+}
+
+/**
+ * ACT-CLINEMM-HAA-03-03.
+ *
+ * A pass-through transform that hashes the RAW BYTES it forwards.
+ *
+ * The assertion binds the raw bytes, never the decoded / line-numbered /
+ * normalized text. Hashing on the fly adds no second read and buffers nothing:
+ * the memory profile of a read is unchanged.
+ */
+function createRawByteDigestTransform(): {
+	stream: Transform;
+	digestHex: () => string;
+} {
+	const hash = createHash("sha256");
+	let digest: string | undefined;
+	const stream = new Transform({
+		transform(chunk, _encoding, callback) {
+			hash.update(chunk as Buffer);
+			callback(null, chunk);
+		},
+	});
+	return {
+		stream,
+		digestHex: () => {
+			digest ??= hash.digest("hex");
+			return digest;
+		},
+	};
+}
+
 function getAbortError(signal: AbortSignal): Error {
 	const { reason } = signal;
 	if (reason instanceof Error) {
@@ -90,7 +143,7 @@ async function readTextWindow(
 	startLine: number | null | undefined,
 	endLine: number | null | undefined,
 	signal?: AbortSignal,
-): Promise<string> {
+): Promise<TextWindowRead> {
 	if (signal?.aborted) {
 		stream.destroy();
 		throw getAbortError(signal);
@@ -107,6 +160,10 @@ async function readTextWindow(
 	let totalLines = 0;
 	let capped = false;
 	let approximateTotalLines = false;
+	// ACT-CLINEMM-HAA-03-03: a truncated line makes the DISPLAYED text a lossy
+	// view of the source, so the observation is not qualified to mint an
+	// assertion even though the raw bytes were hashed exactly.
+	let lineTruncated = false;
 	const maxCapturedLineNumber = Number.isFinite(requestedEndLine)
 		? Math.min(requestedEndLine, requestedStartLine + MAX_READ_LINES - 1)
 		: requestedStartLine + MAX_READ_LINES - 1;
@@ -148,6 +205,7 @@ async function readTextWindow(
 			let line = rawLine;
 			if (line.length > MAX_LINE_CHARS) {
 				line = `${line.slice(0, MAX_LINE_CHARS)} [line truncated]`;
+				lineTruncated = true;
 			}
 
 			const nextChars = chars + line.length + lineNumberPrefixChars + 1;
@@ -177,24 +235,36 @@ async function readTextWindow(
 				: text,
 		)
 		.join("\n");
+	// ACT-CLINEMM-HAA-03-03: the observation is COMPLETE only when this read
+	// observed the whole file. Anything else — a requested range, a line cap, a
+	// character cap, a truncated line, a bounded scan — is PARTIAL and
+	// manufactures no source-revision assertion.
+	const complete =
+		!capped &&
+		!approximateTotalLines &&
+		!lineTruncated &&
+		!hasFiniteEndLine &&
+		requestedStartLine === 1;
 	const lastCapturedLine = captured[captured.length - 1]?.lineNumber;
 	if (lastCapturedLine === undefined) {
-		return body;
+		return { text: body, complete };
 	}
 
 	const effectiveEndLine = Math.min(requestedEndLine, totalLines);
 	if (lastCapturedLine >= effectiveEndLine) {
-		return body;
+		return { text: body, complete };
 	}
 	const totalLineText = approximateTotalLines
 		? `${totalLines}+ lines`
 		: effectiveEndLine;
 
-	return (
-		`${body}\n\n` +
-		`[Showing lines ${requestedStartLine}-${lastCapturedLine} of ${totalLineText}. ` +
-		"Use start_line/end_line to read other sections.]"
-	);
+	return {
+		text:
+			`${body}\n\n` +
+			`[Showing lines ${requestedStartLine}-${lastCapturedLine} of ${totalLineText}. ` +
+			"Use start_line/end_line to read other sections.]",
+		complete,
+	};
 }
 
 /**
@@ -225,13 +295,16 @@ export function createFileReadExecutor(
 			const cache = context.metadata?.toolResultCache;
 			if (!(cache instanceof ToolResultCache))
 				throw new Error(TOOL_RESULT_CACHE_MISS);
-			return readTextWindow(
+			// ACT-CLINEMM-HAA-03-03: a cache URI is NOT an observation of a
+			// source file, so no source-revision assertion is ever minted for it.
+			const cached = await readTextWindow(
 				Readable.from([cache.read(filePath)]),
 				includeLineNumbers,
 				start_line,
 				end_line,
 				context.signal,
 			);
+			return cached.text;
 		}
 		const initialPath = path.isAbsolute(filePath)
 			? path.normalize(filePath)
@@ -279,13 +352,30 @@ export function createFileReadExecutor(
 			);
 		}
 
-		const content = await readTextWindow(
-			createReadStream(resolvedPath, { encoding }),
-			includeLineNumbers,
-			start_line,
-			end_line,
-			context.signal,
-		);
+		// ACT-CLINEMM-HAA-03-03: the raw bytes are hashed WHILE they are
+		// streamed, so a complete observation can mint its source-revision
+		// assertion without a second read and without buffering the file.
+		const rawStream = createReadStream(resolvedPath);
+		const digesting = createRawByteDigestTransform();
+		// Preserve the read-stream error semantics: a source error must fail
+		// the read exactly as it did when the decoded stream was passed
+		// directly, never hang the line reader.
+		rawStream.on("error", (error) => digesting.stream.destroy(error));
+		rawStream.pipe(digesting.stream);
+		digesting.stream.setEncoding(encoding);
+		let read: TextWindowRead;
+		try {
+			read = await readTextWindow(
+				digesting.stream,
+				includeLineNumbers,
+				start_line,
+				end_line,
+				context.signal,
+			);
+		} finally {
+			rawStream.destroy();
+		}
+		const content = read.text;
 		// ACT-CLINEMM-EXECUTION-STAGNATION-EPISTEMIC-PROGRESS-01 (SEP-01):
 		// the VERIFIED observation fact. The executor owns the observation it
 		// actually produced, so it reports that observation's OPAQUE identity.
@@ -297,6 +387,22 @@ export function createFileReadExecutor(
 		reportObservation(readObservationFactReporter(context.metadata), {
 			observationId: digestObservation(content),
 		});
+		// ACT-CLINEMM-HAA-03-03: the SOURCE-REVISION ASSERTION is minted ONLY
+		// from a COMPLETE observation, binding the resolved source subject and
+		// the raw bytes the returned text was decoded from. A partial,
+		// truncated, capped, cached or image read reports NOTHING: absence
+		// means "not established", never "unchanged".
+		const sourceRevisionReporter = readSourceRevisionReporter(
+			context.metadata,
+		);
+		if (read.complete && sourceRevisionReporter) {
+			reportSourceRevision(sourceRevisionReporter, {
+				sourceRevision: formatSourceRevision(
+					sourceSubjectDigest(resolvedPath),
+					digesting.digestHex(),
+				),
+			});
+		}
 		return content;
 	};
 }

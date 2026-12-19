@@ -30,6 +30,13 @@ import {
 	normalizeLineEndings,
 	normalizeNewFileLineEndings,
 } from "./line-endings";
+import {
+	parseSourceRevision,
+	type SourceRevisionAssertion,
+	SourceRevisionPreconditionError,
+	sourceContentDigest,
+	sourceSubjectDigest,
+} from "./source-revision";
 
 /**
  * ACT-CLINEMM-EXECUTION-STAGNATION-FALSE-POSITIVE-02.
@@ -134,6 +141,88 @@ function resolveFilePath(
 function countOccurrences(content: string, needle: string): number {
 	if (needle.length === 0) return 0;
 	return content.split(needle).length - 1;
+}
+
+/**
+ * ACT-CLINEMM-HAA-03-03.
+ *
+ * Resolve an EXPLICITLY REQUESTED source revision from the edit input.
+ *
+ *   - `undefined` → NO revision was requested. The caller keeps the incumbent
+ *     legacy route and receives NO revision-qualified claim.
+ *   - anything else (including `null`, a number, an empty string) → a revision
+ *     WAS requested. It must parse as an assertion, or the operation is
+ *     REFUSED. A malformed value is never treated as absent.
+ */
+function resolveRequestedSourceRevision(
+	input: EditFileInput,
+): SourceRevisionAssertion | undefined {
+	if (input.expected_revision === undefined) {
+		return undefined;
+	}
+	const parsed = parseSourceRevision(input.expected_revision);
+	if (!parsed.ok) {
+		throw new SourceRevisionPreconditionError(
+			`No edit performed: ${parsed.detail}. Re-read the file and pass the \`expected_revision\` it returned, or omit \`expected_revision\` for an ordinary edit.`,
+			"revision_invalid_assertion",
+		);
+	}
+	return parsed.assertion;
+}
+
+/**
+ * ACT-CLINEMM-HAA-03-03.
+ *
+ * Refuse an explicitly requested revision on an operation the declaration does
+ * NOT cover. The revision is never silently ignored: an operation that cannot
+ * honour the obligation is refused instead of running unguarded.
+ */
+function refuseUnsupportedRevisionScope(
+	requested: SourceRevisionAssertion | undefined,
+	operation: "insert" | "create",
+): void {
+	if (requested === undefined) {
+		return;
+	}
+	throw new SourceRevisionPreconditionError(
+		`No edit performed: \`expected_revision\` is only supported for an ordinary replacement edit (\`old_text\` → \`new_text\`) on an existing regular file, and cannot be honoured for a${
+			operation === "insert" ? "n insertion" : " file creation"
+		}. Re-issue the call without \`expected_revision\` if an ordinary (non-revision-guarded) edit is intended.`,
+		"revision_unsupported_scope",
+	);
+}
+
+/**
+ * ACT-CLINEMM-HAA-03-03.
+ *
+ * Verify the requested source revision against the ACTUAL source subject and
+ * the EXACT RAW BYTES the edit's own decoded content came from.
+ *
+ * The check runs against the SAME buffer that produced the `content` used for
+ * occurrence counting and replacement, so the validated source IS the source of
+ * the planned edit. A mismatch refuses BEFORE any write: no fallback, no
+ * automatic rebase, no silent downgrade.
+ *
+ * This is a bounded source check by the selected writer. It is NOT an atomic
+ * compare-and-swap against independent writers.
+ */
+function verifyRequestedSourceRevision(
+	filePath: string,
+	rawBytes: Uint8Array,
+	assertion: SourceRevisionAssertion,
+): void {
+	if (sourceSubjectDigest(filePath) !== assertion.subjectDigest) {
+		throw new SourceRevisionPreconditionError(
+			`No edit performed: the requested source revision was not observed for the resolved file ${filePath}. A source revision qualifies only the file it was minted for; re-read this file and use the revision it returned.`,
+			"revision_mismatch",
+		);
+	}
+	if (sourceContentDigest(rawBytes) !== assertion.contentDigest) {
+		throw new SourceRevisionPreconditionError(
+			`No edit performed: the content of ${filePath} does not match the requested source revision — the file is not in the state that revision describes. Re-read the file and re-issue the edit against the current content.`,
+			"revision_mismatch",
+		);
+	}
 }
 
 // Reads produced via readline strip "\r", so models emit LF-only text even
@@ -257,6 +346,24 @@ async function fileExists(filePath: string): Promise<boolean> {
 	}
 }
 
+/**
+ * ACT-CLINEMM-HAA-03-03.
+ *
+ * Whether the destination is a REGULAR FILE.
+ *
+ * The guarded replacement is declared for an existing regular file only; a
+ * directory, device, FIFO or other non-regular destination has no bounded
+ * complete source whose revision could be established.
+ */
+async function isRegularFile(filePath: string): Promise<boolean> {
+	try {
+		const stats = await fs.stat(filePath);
+		return stats.isFile();
+	} catch {
+		return false;
+	}
+}
+
 async function replaceInFile(
 	filePath: string,
 	oldStr: string,
@@ -265,8 +372,31 @@ async function replaceInFile(
 	maxDiffLines: number,
 	observation?: EditObservation,
 	reporter?: MutationFactReporter,
+	/** ACT-CLINEMM-HAA-03-03: the explicitly requested source revision, if any. */
+	expectedRevision?: SourceRevisionAssertion,
 ): Promise<string> {
-	const content = await fs.readFile(filePath, encoding);
+	// ACT-CLINEMM-HAA-03-03: ONE read produces BOTH the decoded content the
+	// replacement plan is built on AND the raw bytes the source-revision
+	// assertion is verified against. `Buffer#toString(encoding)` is the same
+	// decoding `fs.readFile(path, encoding)` performed, so the legacy path is
+	// byte-for-byte unchanged.
+	let content: string;
+	if (expectedRevision) {
+		if (!(await isRegularFile(filePath))) {
+			// The source condition cannot be established for a destination that
+			// is not a regular file: the guarded edit refuses rather than
+			// reading an unbounded or non-source subject.
+			throw new SourceRevisionPreconditionError(
+				`No edit performed: \`expected_revision\` requires an existing regular file, and ${filePath} is not one. Re-issue the call without \`expected_revision\` if an ordinary (non-revision-guarded) edit is intended.`,
+				"revision_unavailable",
+			);
+		}
+		const rawBytes = await fs.readFile(filePath);
+		verifyRequestedSourceRevision(filePath, rawBytes, expectedRevision);
+		content = rawBytes.toString(encoding);
+	} else {
+		content = await fs.readFile(filePath, encoding);
+	}
 	const eol = detectLineEnding(content);
 	const normalizedOldStr = normalizeLineEndings(oldStr, eol);
 	const normalizedNewStr = normalizeLineEndings(newStr ?? "", eol);
@@ -514,7 +644,16 @@ async function runEditorOperation(
 	observation?: EditObservation,
 	reporter?: MutationFactReporter,
 ): Promise<string> {
+	// ACT-CLINEMM-HAA-03-03: an explicitly requested source revision is an
+	// OBLIGATION, resolved BEFORE any operation is chosen. A malformed value is
+	// refused here — never treated as absent, never downgraded to a legacy
+	// edit. `undefined` means no revision was requested: the incumbent legacy
+	// route below is untouched.
+	const requestedRevision = resolveRequestedSourceRevision(input);
+
 	if (input.insert_line != null) {
+		// An insertion has no supported source-revision scope.
+		refuseUnsupportedRevisionScope(requestedRevision, "insert");
 		return insertInFile(
 			filePath,
 			input.insert_line, // One-based index
@@ -526,6 +665,8 @@ async function runEditorOperation(
 	}
 
 	if (!(await fileExists(filePath))) {
+		// A creation has no source to assert a revision against.
+		refuseUnsupportedRevisionScope(requestedRevision, "create");
 		return createFile(
 			filePath,
 			input.new_text,
@@ -557,5 +698,6 @@ async function runEditorOperation(
 		maxDiffLines,
 		observation,
 		reporter,
+		requestedRevision,
 	);
 }

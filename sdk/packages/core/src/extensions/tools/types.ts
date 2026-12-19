@@ -126,6 +126,37 @@ export interface ToolOperationResult {
 	 * established" - never "unchanged".
 	 */
 	observation?: ToolObservationFact;
+	/**
+	 * ACT-CLINEMM-HAA-03-03.
+	 *
+	 * The SOURCE-REVISION ASSERTION the read tool established from a COMPLETE,
+	 * ordinary observation of one regular text file.
+	 *
+	 * It is an opaque, versioned assertion that binds the resolved source
+	 * subject and the exact raw bytes the returned text was decoded from. It is
+	 * NOT a credential, NOT an approval, NOT proof of model attention, and NOT
+	 * a concurrency guarantee.
+	 *
+	 * It is ATTACHED only when the observation was qualified: a partial,
+	 * truncated, capped, cached (`cline://`), image or otherwise unqualified
+	 * observation produces NO assertion. Its absence means "not established" —
+	 * never "unchanged".
+	 */
+	sourceRevision?: string;
+}
+
+/**
+ * ACT-CLINEMM-HAA-03-03.
+ *
+ * THE SOURCE-REVISION FACT.
+ *
+ * The assertion a read executor established from the observation it actually
+ * produced. It travels on an ADDITIVE tool-context channel so the read
+ * executor owns the assertion and the tool envelope owns the result.
+ */
+export interface ToolSourceRevisionFact {
+	/** The opaque, versioned source-revision assertion. */
+	readonly sourceRevision: string;
 }
 
 /**

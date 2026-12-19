@@ -269,6 +269,22 @@ export const EditFileInputSchema = z
 			.describe(
 				"Optional positive one-based boundary line. When provided, the tool inserts new_text before that line instead of performing a replacement edit; use line_count + 1 to append at EOF.",
 			),
+		// ACT-CLINEMM-HAA-03-03: the OPTIONAL source-revision precondition.
+		//
+		// ABSENT means the ordinary (legacy) edit and carries NO revision-qualified
+		// claim. PRESENT expresses an obligation: the edit is performed only when
+		// the resolved source still corresponds to that exact revision, and any
+		// invalid, unsupported, unavailable or mismatching value is REFUSED —
+		// never treated as absent and never silently downgraded to a legacy edit.
+		//
+		// Deliberately NOT null-coerced (unlike `old_text`): a null is malformed
+		// input for a field that has no legacy compatibility burden.
+		expected_revision: z
+			.string()
+			.optional()
+			.describe(
+				"Optional opaque source revision returned by read_files for this exact file. When provided, the edit is applied only if the file's current raw content still corresponds to that exact revision; otherwise the edit is refused with no change, and the file must be re-read. Omit for an ordinary edit with no revision-qualified guarantee.",
+			),
 	})
 	.describe(
 		"Edit a text file by replacing old_text with new_text, create the file with new_text if it does not exist, or insert new_text at insert_line when insert_line is provided. Prefer using this tool for file edits over shell commands. IMPORTANT: large edits can time out, so use small chunks and multiple calls when possible.",

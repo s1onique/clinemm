@@ -9,23 +9,20 @@
  * NEW ordinary controls authored here:
  *   Q01  ordinary replacement, uniquely matching preimage, content conserved
  *   Q05  EOL/encoding conservation assessed on the actual BYTES (not string eq)
- *   Q06  abstract revision-invariant contract double — SYNTHETIC ONLY
+ *
+ * Q06 (SYNTHETIC abstract double) was RETIRED by ACT-CLINEMM-HAA-03-03 once the
+ * real capability existed: its test-local predicate and its two tests are
+ * removed, because the production route NOW carries an explicitly requested
+ * source-revision precondition. The replacement witnesses are production-bound
+ * and live in `editor.revision-precondition.haa0303.test.ts` (RP01–RP10).
  *
  * Incumbent ordinary witnesses REUSED (not duplicated here; see the evidence
  * witness-matrix for exact test names and executions):
  *   Q02  edit-efficiency-trace01.test.ts  E02 (text_not_found, conserved)
  *   Q03  edit-efficiency-trace01.test.ts  E03 (multiple_matches, conserved)
  *   Q04  editor.test.ts  "only emits the changed region ..."
- *
- * NO production revision precondition exists on this route: EditFileInputSchema
- * carries {path, old_text, new_text, insert_line} and createEditorExecutor /
- * replaceInFile accept no revision (they re-read the file themselves). The Q06
- * double is an isolated classification of the DESIRED contract — not a
- * reproduction of a production defect and not evidence that the editor binds a
- * source revision.
  */
 
-import { createHash } from "node:crypto";
 import * as fs from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
@@ -103,79 +100,17 @@ describe("ACT-CLINEMM-HAA-03-02 Q05 — EOL/encoding conservation under the decl
 });
 
 // =============================================================================
-// Q06 — abstract revision-invariant contract control (SYNTHETIC TEST DOUBLE)
+// Q06 — RETIRED (replaced by the ACTUAL production-bound guard)
 // =============================================================================
 //
-// Recorded as NOT_SUPPORTED_BY_SELECTED_ROUTE: the production route exposes no
-// first-class revision precondition. The control below CLASSIFIES the desired
-// contract using explicitly supplied revision states.
+// HAA-03-02 recorded Q06 as NOT_SUPPORTED_BY_SELECTED_ROUTE and carried a
+// SYNTHETIC two-state predicate used only by this file. ACT-CLINEMM-HAA-03-03
+// delivered the real capability, so the test-local predicate and its two
+// tests are REMOVED here and replaced by production-bound witnesses in
+// `editor.revision-precondition.haa0303.test.ts` (RP01–RP10), which drive the
+// REAL `createFileReadExecutor` / `createEditorExecutor` /
+// `EditFileInputSchema` / `createEditorTool` and assert the ACTUAL guarded
+// outcome against disposable fixtures.
 //
-// SYNTHETIC ONLY: a pure two-state predicate used ONLY by this test. It is NOT
-// wired into production, NOT a reproduction of a current editor defect, and NOT
-// evidence that the editor implements revision binding.
-
-type RevisionAdmission =
-	| { readonly admitted: true }
-	| { readonly admitted: false; readonly disposition: "refuse_or_readmit" };
-
-/**
- * The desired revision-invariant contract as an isolated predicate: a matching
- * observed/current revision is eligible (incumbent authorization unchanged); a
- * mismatching revision is refused / marked for fresh resolution (re-admission)
- * and is never admitted as a success.
- */
-function evaluateRevisionPrecondition(input: {
-	observedRevision: string;
-	currentRevision: string;
-}): RevisionAdmission {
-	return input.observedRevision === input.currentRevision
-		? { admitted: true }
-		: { admitted: false, disposition: "refuse_or_readmit" };
-}
-
-/**
- * An opaque content revision (SHA-256), the same digest shape the production
- * mutation-fact channel reports for `contentVersionPre` / `contentVersionPost`.
- * Derived from the actual fixture content, never a manufactured constant.
- */
-function revisionOf(content: string): string {
-	return createHash("sha256").update(content, "utf-8").digest("hex");
-}
-
-describe("ACT-CLINEMM-HAA-03-02 Q06 — abstract revision-invariant contract (SYNTHETIC)", () => {
-	it("admits a matching observed/current revision state", async () => {
-		const observedContent = "alpha\nbeta\ngamma\n";
-		await withTempFile(observedContent, async (filePath) => {
-			const currentContent = await fs.readFile(filePath, "utf-8");
-			const decision = evaluateRevisionPrecondition({
-				observedRevision: revisionOf(observedContent),
-				currentRevision: revisionOf(currentContent),
-			});
-			expect(decision).toEqual({ admitted: true });
-		});
-	});
-
-	it("refuses a mismatching (stale) revision state and claims no success", async () => {
-		const observedContent = "alpha\nbeta\ngamma\n";
-		await withTempFile(observedContent, async (filePath) => {
-			// Simulate a source change after the observation: the file now holds
-			// different content than what was observed.
-			await fs.writeFile(filePath, "alpha\nBETA\ngamma\n", "utf-8");
-			const currentContent = await fs.readFile(filePath, "utf-8");
-
-			const observedRevision = revisionOf(observedContent);
-			const currentRevision = revisionOf(currentContent);
-			expect(observedRevision).not.toBe(currentRevision);
-
-			const decision = evaluateRevisionPrecondition({
-				observedRevision,
-				currentRevision,
-			});
-			expect(decision).toEqual({
-				admitted: false,
-				disposition: "refuse_or_readmit",
-			});
-			expect(decision.admitted).toBe(false);
-		});
-	});
-});
+// The historical HAA-03-02 dossier is preserved unchanged in its Git history;
+// this file keeps its still-meaningful ordinary witnesses Q01 and Q05.

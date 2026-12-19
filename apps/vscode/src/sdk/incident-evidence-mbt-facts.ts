@@ -349,6 +349,12 @@ export const MBT_STRING_FACT_VOCABULARIES: Readonly<Record<string, ReadonlySet<s
 		"approval_rejected",
 		"timeout",
 		"runtime_abort",
+		// ACT-CLINEMM-HAA-03-03: the scoped source-revision precondition's typed
+		// refusals (closed vocabulary — a value outside it is dropped).
+		"revision_invalid_assertion",
+		"revision_mismatch",
+		"revision_unsupported_scope",
+		"revision_unavailable",
 		"unknown",
 	]),
 	// ModelBehaviorTraceEditApplicationOutcome + the tool outcome vocabulary

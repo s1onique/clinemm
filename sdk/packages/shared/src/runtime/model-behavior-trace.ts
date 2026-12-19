@@ -750,6 +750,14 @@ export type ModelBehaviorTraceEditFailureCategory =
 	| "approval_rejected"
 	| "timeout"
 	| "runtime_abort"
+	// ACT-CLINEMM-HAA-03-03: the scoped source-revision precondition's typed
+	// refusals. A refusal means the guarded edit returned BEFORE any write, so
+	// the file is unchanged; it is never a success and never a silent downgrade
+	// to the legacy route.
+	| "revision_invalid_assertion"
+	| "revision_mismatch"
+	| "revision_unsupported_scope"
+	| "revision_unavailable"
 	| "unknown";
 
 /**

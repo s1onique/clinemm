@@ -43,6 +43,7 @@ import {
 	TimeoutError,
 	withTimeout,
 } from "./helpers";
+import { withSourceRevisionReporter } from "./executors/source-revision";
 import {
 	type ApplyPatchInput,
 	ApplyPatchInputSchema,
@@ -81,6 +82,7 @@ import type {
 	ToolMutationFact,
 	ToolObservationFact,
 	ToolOperationResult,
+	ToolSourceRevisionFact,
 	VerifySubmitExecutor,
 	WebFetchExecutor,
 } from "./types";
@@ -636,6 +638,10 @@ export function createReadFilesTool(
 
 			return Promise.all(
 				requests.map(async (request): Promise<ToolOperationResult> => {
+					// ACT-CLINEMM-HAA-03-03: the source-revision assertion the read
+					// executor establishes from a complete observation, carried on an
+					// ADDITIVE channel exactly like the incumbent observation fact.
+					let sourceRevision: string | undefined;
 					// SEP-01: the VERIFIED observation fact the executor
 					// established, if any. It is published on the SEPARATE
 					// additive field, so the envelope's incumbent model-facing
@@ -663,9 +669,14 @@ export function createReadFilesTool(
 						const content = await withTimeout(
 							executor(
 								request,
-								withObservationReporter(context, (fact) => {
-									observation = fact;
-								}),
+								withSourceRevisionReporter(
+									withObservationReporter(context, (fact) => {
+										observation = fact;
+									}),
+									(fact: ToolSourceRevisionFact) => {
+										sourceRevision = fact.sourceRevision;
+									},
+								),
 							),
 							timeoutMs,
 							`File read timed out after ${timeoutMs}ms`,
@@ -677,6 +688,12 @@ export function createReadFilesTool(
 							// SEP-01: the fact is PRESENT only when the executor
 							// established it. Its absence means "not established".
 							...(observation === undefined ? {} : { observation }),
+							// ACT-CLINEMM-HAA-03-03: the source revision is PRESENT
+							// only when the executor established it from a COMPLETE
+							// observation. Its absence means "not established" —
+							// never "unchanged" and never a quiet claim that the
+							// observation was revision-qualified.
+							...(sourceRevision === undefined ? {} : { sourceRevision }),
 						};
 					} catch (error) {
 						const msg = formatError(error);
