@@ -1,0 +1,4 @@
+
+Dafny program verifier finished with 11 verified, 0 errors
+DAFNY_EXIT:0
+4.11.0

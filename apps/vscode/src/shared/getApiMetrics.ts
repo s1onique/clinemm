@@ -169,6 +169,18 @@ export function getLastApiReqContextInputTokens(messages: ClineMessage[]): numbe
  * preserving the distinction between an observed numeric zero and no
  * observation at all.
  */
+/**
+ * ACT-CLINEMM-VTK-CA-01 (VTK-CA-01) — the LOGICAL PROMPT OCCUPANCY selector.
+ *
+ * A provider-reported token count is trusted only when it is a finite,
+ * non-negative, safe integer. Anything else is MALFORMED and is never
+ * promoted to an exact occupancy fact (that would authorize optimistic
+ * context headroom from a fabricated number).
+ */
+function isValidContextTokenCount(value: unknown): value is number {
+	return typeof value === "number" && Number.isFinite(value) && Number.isSafeInteger(value) && value >= 0
+}
+
 export function getLastApiReqContextInputObservation(messages: ClineMessage[]): { value: number } | undefined {
 	for (let i = messages.length - 1; i >= 0; i--) {
 		const msg = messages[i]
@@ -177,14 +189,36 @@ export function getLastApiReqContextInputObservation(messages: ClineMessage[]): 
 		}
 		if (msg.say === "api_req_started") {
 			try {
-				const { tokensIn, cacheReads, cacheWrites } = JSON.parse(msg.text)
+				const { tokensIn, cacheReads, cacheWrites, totalInputTokens } = JSON.parse(msg.text)
+				// ACT-CLINEMM-VTK-CA-01 (VTK-CA-01): THE PROVIDER'S INCLUSIVE TOTAL IS
+				// THE LOGICAL PROMPT OCCUPANCY WHEN IT WAS CARRIED.
+				//
+				// The producer (`message-translator.ts::normalizeUsageEvent`, CE-01-C02)
+				// carries the provider's `inputTokens.total` as `totalInputTokens`. The
+				// disjoint legacy buckets are NOT equivalent: `tokensIn` is a FABRICATED
+				// zero whenever the cache-write counter is unreported, so summing them
+				// collapses the occupancy onto the cache-read count alone — the live
+				// defect: `0 + 6965 + 0 = 6965` => "7.0k Prv" instead of `46,769` =>
+				// "46.8k". The inclusive total is therefore AUTHORITATIVE and the cache
+				// read is NEVER added to it (it is already a component of it).
+				if (totalInputTokens !== undefined) {
+					if (isValidContextTokenCount(totalInputTokens)) {
+						return { value: totalInputTokens }
+					}
+					// A malformed or contradictory total is NOT trusted and is NOT
+					// replaced by the derived bucket sum: that would manufacture an
+					// optimistic cached-only occupancy. Skip to an earlier observation.
+					continue
+				}
+				// Legacy path (no inclusive total carried): reconstruct the provider-
+				// normalized context input from the disjoint buckets, exactly as before.
 				if (typeof tokensIn !== "number") {
 					continue
 				}
 				const reads = typeof cacheReads === "number" ? cacheReads : 0
 				const writes = typeof cacheWrites === "number" ? cacheWrites : 0
 				const total = tokensIn + reads + writes
-				if (total >= 0) {
+				if (Number.isFinite(total) && total >= 0) {
 					return { value: total }
 				}
 			} catch {

@@ -1,0 +1,42 @@
+.factory/evidence/ACT-CLINEMM-VTK-CA-01/mutants/m4_wrong_profile.dfy(67,0): Error: a postcondition could not be proved on this return path
+   |
+67 | {}
+   | ^
+
+.factory/evidence/ACT-CLINEMM-VTK-CA-01/mutants/m4_wrong_profile.dfy(66,47): Related location: this is the postcondition that could not be proved
+   |
+66 |   ensures NormalizeInclusive(Present(t), r, w) == Exact(t)
+   |                                                ^^
+
+.factory/evidence/ACT-CLINEMM-VTK-CA-01/mutants/m4_wrong_profile.dfy(75,0): Error: a postcondition could not be proved on this return path
+   |
+75 | {}
+   | ^
+
+.factory/evidence/ACT-CLINEMM-VTK-CA-01/mutants/m4_wrong_profile.dfy(73,49): Related location: this is the postcondition that could not be proved
+   |
+73 |   ensures NormalizeInclusive(Present(t), r1, w1) == NormalizeInclusive(Present(t), r2, w2)
+   |                                                  ^^
+
+.factory/evidence/ACT-CLINEMM-VTK-CA-01/mutants/m4_wrong_profile.dfy(75,0): Error: a postcondition could not be proved on this return path
+   |
+75 | {}
+   | ^
+
+.factory/evidence/ACT-CLINEMM-VTK-CA-01/mutants/m4_wrong_profile.dfy(74,49): Related location: this is the postcondition that could not be proved
+   |
+74 |   ensures NormalizeInclusive(Present(t), r1, w1) == Exact(t)
+   |                                                  ^^
+
+.factory/evidence/ACT-CLINEMM-VTK-CA-01/mutants/m4_wrong_profile.dfy(128,0): Error: a postcondition could not be proved on this return path
+    |
+128 | {}
+    | ^
+
+.factory/evidence/ACT-CLINEMM-VTK-CA-01/mutants/m4_wrong_profile.dfy(126,8): Related location: this is the postcondition that could not be proved
+    |
+126 |         == NormalizeInclusive(Present(u + r + w), Present(r), Present(w))
+    |         ^^
+
+
+Dafny program verifier finished with 8 verified, 4 errors

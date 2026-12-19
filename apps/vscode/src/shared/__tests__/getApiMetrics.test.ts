@@ -713,3 +713,135 @@ describe("getLastApiReqContextInputTokens", () => {
 		assert.equal(getLastApiReqContextInputTokens([request]), 100_000)
 	})
 })
+
+// ============================================================================
+// ACT-CLINEMM-VTK-CA-01 — VTK-CA-01 canonical token-accounting witnesses
+// ============================================================================
+//
+// The live defect: for the OpenAI-compatible inclusive profile the producer
+// (`message-translator.ts::normalizeUsageEvent`, CE-01-C02) publishes
+// `{ tokensIn: 0 (fabricated, because cacheWrites is unreported),
+//    cacheReads: 6965, totalInputTokens: 46769 }`.
+// The old consumer ignored `totalInputTokens` and summed the disjoint buckets
+// `0 + 6965 + 0 = 6965` => "7.0k Prv". The provider's inclusive total is the
+// logical prompt occupancy; the cached subset is NEVER added to it.
+//
+// The tuple (46,769 total / 6,965 read / 39,804 non-read) is a SYNTHETIC_REAL
+// fixture: it reproduces the shape the real producer emits, traversing the real
+// production selector. It is not a captured provider receipt.
+describe("VTK-CA-01 context-occupancy token accounting", () => {
+	const apiReq = (payload: Record<string, unknown>): ClineMessage => ({
+		ts: 1,
+		type: "say",
+		say: "api_req_started",
+		text: JSON.stringify(payload),
+	})
+
+	it("T01: valid inclusive total + read => logical input is the inclusive total", () => {
+		const messages = [apiReq({ tokensIn: 0, cacheReads: 6_965, totalInputTokens: 46_769 })]
+		assert.equal(getLastApiReqContextInputTokens(messages), 46_769)
+		assert.deepEqual(getLastApiReqContextInputObservation(messages), { value: 46_769 })
+	})
+
+	it("T02: cache-read variations leave the logical input unchanged (cache independence)", () => {
+		for (const cacheReads of [0, 6_965, 23_384, 46_769]) {
+			const messages = [apiReq({ tokensIn: 0, cacheReads, totalInputTokens: 46_769 })]
+			assert.equal(getLastApiReqContextInputTokens(messages), 46_769)
+		}
+	})
+
+	it("T03: occupancy follows the designated invocation's total (read fixed)", () => {
+		for (const totalInputTokens of [40_266, 43_921, 46_769]) {
+			const messages = [apiReq({ tokensIn: 0, cacheReads: 6_965, totalInputTokens })]
+			assert.equal(getLastApiReqContextInputTokens(messages), totalInputTokens)
+		}
+	})
+
+	it("T06: absent optional cache detail preserves a known total", () => {
+		const messages = [apiReq({ totalInputTokens: 46_769 })]
+		assert.equal(getLastApiReqContextInputTokens(messages), 46_769)
+	})
+
+	it("T07: malformed total is not promoted to an exact occupancy (no optimistic headroom)", () => {
+		// Negative, non-finite, non-integral and unsafe-integer totals are all
+		// rejected; the derived bucket sum is NOT substituted.
+		for (const bad of [-1, Number.NaN, Number.POSITIVE_INFINITY, 46_769.5, Number.MAX_SAFE_INTEGER + 1]) {
+			const messages = [apiReq({ tokensIn: 100, cacheReads: 6_965, totalInputTokens: bad })]
+			assert.equal(getLastApiReqContextInputObservation(messages), undefined)
+		}
+	})
+
+	it("T09: the last (designated) invocation supersedes an earlier one", () => {
+		const messages: ClineMessage[] = [
+			{
+				ts: 1,
+				type: "say",
+				say: "api_req_started",
+				text: JSON.stringify({ tokensIn: 0, cacheReads: 6_965, totalInputTokens: 43_921 }),
+			},
+			{
+				ts: 2,
+				type: "say",
+				say: "api_req_started",
+				text: JSON.stringify({ tokensIn: 0, cacheReads: 6_965, totalInputTokens: 46_769 }),
+			},
+		]
+		assert.equal(getLastApiReqContextInputTokens(messages), 46_769)
+	})
+
+	it("T12: cumulative cache read across requests does not become the occupancy", () => {
+		const messages: ClineMessage[] = [
+			{
+				ts: 1,
+				type: "say",
+				say: "api_req_started",
+				text: JSON.stringify({ tokensIn: 0, cacheReads: 6_965, totalInputTokens: 40_266 }),
+			},
+			{
+				ts: 2,
+				type: "say",
+				say: "api_req_started",
+				text: JSON.stringify({ tokensIn: 0, cacheReads: 6_965, totalInputTokens: 43_921 }),
+			},
+			{
+				ts: 3,
+				type: "say",
+				say: "api_req_started",
+				text: JSON.stringify({ tokensIn: 0, cacheReads: 6_965, totalInputTokens: 46_769 }),
+			},
+		]
+		// Occupancy is invocation-scoped: 46,769, never 3 * 6,965 = 20,895.
+		assert.equal(getLastApiReqContextInputTokens(messages), 46_769)
+	})
+
+	it("T13: a compaction divider does not force monotonic occupancy (prior observation retained)", () => {
+		const messages: ClineMessage[] = [
+			{
+				ts: 1,
+				type: "say",
+				say: "api_req_started",
+				text: JSON.stringify({ tokensIn: 0, cacheReads: 6_965, totalInputTokens: 46_769 }),
+			},
+			{
+				ts: 2,
+				type: "say",
+				say: "compaction",
+				text: JSON.stringify({ status: "completed", mode: "manual", tokensBefore: 95_000, tokensAfter: 30_000 }),
+			},
+		]
+		assert.equal(getLastApiReqContextInputTokens(messages), 46_769)
+	})
+
+	it("legacy disjoint path (no inclusive total) is preserved unchanged", () => {
+		// No totalInputTokens carried: the disjoint-bucket reconstruction is
+		// retained for back-compatibility.
+		const messages = [apiReq({ tokensIn: 39_804, cacheReads: 6_965, cacheWrites: 0 })]
+		assert.equal(getLastApiReqContextInputTokens(messages), 46_769)
+	})
+
+	it("inclusive total is never double-added with the cache read", () => {
+		const messages = [apiReq({ tokensIn: 39_804, cacheReads: 6_965, totalInputTokens: 46_769 })]
+		// NOT 46_769 + 6_965 = 53_734.
+		assert.equal(getLastApiReqContextInputTokens(messages), 46_769)
+	})
+})
