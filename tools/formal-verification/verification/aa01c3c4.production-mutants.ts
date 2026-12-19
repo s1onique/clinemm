@@ -38,6 +38,8 @@ import {
 	AA01C3C4_AGENTS_SOURCE_ENTRY,
 	AA01C3C4_AGENTS_SOURCE_RUNTIME,
 	AA01C3C4_PRODUCTION_VARIANTS,
+	AA01C3C4_SOURCE_BOUND_SUITES,
+	aa01c3c4SuiteSourceBindingConfig,
 	type Aa01ProductionMutantSpec,
 } from "./aa01c3c4.production-mutants.roster"
 import {
@@ -152,18 +154,33 @@ if (requestedIds !== null) {
 // to the OWNED worktree's source. Fail closed on any registered cross-package
 // variant without the registered binding config, and on any config other than
 // the one registered binding config.
+//
+// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C2: the binding is a SUITE property.
+// The single shared authority is `AA01C3C4_SOURCE_BOUND_SUITES`; every variant
+// in a source-bound suite runs under the registered binding config in EVERY
+// phase (baseline / variant / restoration), and a variant that declares a
+// different (or unregistered) config is refused.
+for (const suite of AA01C3C4_SOURCE_BOUND_SUITES) {
+	if (aa01c3c4SuiteSourceBindingConfig(suite) !== AA01C3C4_AGENTS_SOURCE_CONFIG) {
+		failures.push(`UNREGISTERED_SUITE_BINDING_CONFIG: ${suite}`)
+	}
+}
 for (const v of AA01C3C4_PRODUCTION_VARIANTS) {
 	if (v.vitestConfig !== undefined && v.vitestConfig !== AA01C3C4_AGENTS_SOURCE_CONFIG) {
 		failures.push(`UNREGISTERED_VITEST_CONFIG: ${v.id} ${v.vitestConfig}`)
 	}
-	if (v.vitestConfig === undefined && !v.file.startsWith("apps/vscode/")) {
+	const suiteCfg = aa01c3c4SuiteSourceBindingConfig(v.suite)
+	if (v.vitestConfig !== undefined && v.vitestConfig !== suiteCfg) {
+		failures.push(`VARIANT_SUITE_BINDING_CONFLICT: ${v.id} ${String(v.vitestConfig)} != ${String(suiteCfg)}`)
+	}
+	if (suiteCfg === null && !v.file.startsWith("apps/vscode/")) {
 		failures.push(`CROSS_PACKAGE_VARIANT_UNBOUND: ${v.id} ${v.file}`)
 	}
 }
 /** One Vitest config per suite: baseline, variant and restoration MUST share it. */
 const suiteConfigs = new Map<string, string | null>()
 for (const v of VARIANTS) {
-	const cfg = v.vitestConfig ?? null
+	const cfg = aa01c3c4SuiteSourceBindingConfig(v.suite)
 	const seen = suiteConfigs.get(v.suite)
 	if (seen !== undefined && seen !== cfg) failures.push(`SUITE_CONFIG_CONFLICT: ${v.suite}`)
 	suiteConfigs.set(v.suite, cfg)

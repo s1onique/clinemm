@@ -2450,6 +2450,53 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C1 W1 — canonical production-repor
 		expect(accept(dir, withDetailSha(text, sha256Bytes(bytes)))).toBe("AA01_SOURCE_BINDING")
 	})
 
+	// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C2: SUITE-LEVEL SOURCE BINDING.
+	// A mixed P09 roster (host-source coordinator mutation PM-M05 + agents
+	// runtime mutation PM-M09) is bound by the REGISTERED SUITE. Both variants
+	// run under the same registered binding config; the host-source variant
+	// must still load the FROZEN runtime digest while only the runtime mutant
+	// loads its recomputed mutant digest. These controls are synthetic only.
+	const subsetIds = ["PM-M05", "PM-M09"] as const
+	const combined = { ...target, productionMutantIds: [...subsetIds] }
+	const combinedGate = {
+		...productionGate,
+		markers: productionGate.markers.map((m) => {
+			if (m.startsWith("AA01C3C4_PRODUCTION_MUTANT_IDS=")) return `AA01C3C4_PRODUCTION_MUTANT_IDS=${subsetIds.join(",")}`
+			if (m.startsWith("AA01C3C4_PRODUCTION_MUTANTS_KILLED=")) return `AA01C3C4_PRODUCTION_MUTANTS_KILLED=${subsetIds.length}/${subsetIds.length}`
+			return m
+		}),
+	}
+	const buildFor = (): { dir: string; text: string; detail: string } => {
+		const dir = mkdtempSync(join(tmpdir(), "aa01-w1-suite-"))
+		const fixture = aa01SyntheticReceipt(combinedGate, combined, subject)
+		writeFileSync(join(dir, fixture.detail!.name), fixture.detail!.bytes)
+		for (const art of fixture.artifacts ?? []) writeFileSync(join(dir, art.name), art.bytes)
+		return { dir, text: fixture.text, detail: fixture.detail!.bytes.toString("utf8") }
+	}
+	const acceptCombined = (dir: string, text: string): string | null =>
+		boundaryOf(() => validateAa01GateReceipt(combinedGate, combined, text, subject, dir))
+
+	it("GREEN: combined PM-M05/PM-M09 under ONE suite-level source binding is accepted", () => {
+		const { dir, text, detail } = buildFor()
+		// both variants share the P09 suite and every bound phase binds the same config
+		expect(detail).toMatch(/^BINDING phase=variant-PM-M05-mutant config=apps\/vscode\/vitest\.config\.aa01-agents-source\.ts config_sha256=[0-9a-f]{64}/m)
+		expect(detail).toMatch(/^BINDING phase=variant-PM-M09-mutant config=apps\/vscode\/vitest\.config\.aa01-agents-source\.ts config_sha256=[0-9a-f]{64}/m)
+		// host-source PM-M05 loads the FROZEN runtime digest; PM-M09 the mutant digest
+		expect(detail).toMatch(/^BINDING phase=variant-PM-M05-mutant loaded role=runtime file=sdk\/packages\/agents\/src\/agent-runtime\.ts sha256=[0-9a-f]{64}$/m)
+		expect(detail).toMatch(/^ARTIFACT TRACE:variant-PM-M05-mutant file=pm-synthetic-variant-PM-M05-mutant-load-trace\.json sha256=[0-9a-f]{64}$/m)
+		expect(acceptCombined(dir, text)).toBeNull()
+	})
+
+	it("RED: a host-mutant phase (PM-M05) importing a WRONG runtime digest is still refused", () => {
+		const { dir, text, detail } = buildFor()
+		const detailSha = rewriteTrace(dir, detail, "TRACE:variant-PM-M05-mutant", (records) => {
+			for (const r of records) {
+				if (r.role === "runtime") r.sha256 = "5".repeat(64)
+			}
+		})
+		expect(acceptCombined(dir, withDetailSha(text, detailSha))).toBe("AA01_SOURCE_BINDING")
+	})
+
 	it("GREEN: the real producer row format (BASELINE/RESTORED ... skipped=0 ...) is parsed", () => {
 		const { detail } = build()
 		expect(detail).toMatch(/^BASELINE suite=\S+ exit=0 failed=0 skipped=0 PASS$/m)

@@ -47,6 +47,33 @@ export const AA01C3C4_AGENTS_DIST_FORBIDDEN = [
 /** The single declared pre-existing deep dist import (trace-observer bridge). */
 export const AA01C3C4_AGENTS_DIST_ALLOWED_DEEP = "sdk/packages/agents/dist/internal-w-trace.js"
 
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C2 — SUITE-LEVEL SOURCE BINDING.
+ *
+ * The cross-package import binding is a property of the SUITE, not of one
+ * variant. Two variants in the same suite (e.g. a host-source coordinator
+ * mutation and an `@cline/agents` runtime mutation) run the SAME witness file
+ * and therefore MUST execute under the SAME config / alias / entry / setup
+ * across baseline, variant and restoration. Declaring the config per-variant
+ * produced a `SUITE_CONFIG_CONFLICT` for a mixed roster and could not express
+ * "this suite is source-bound" for a host-source variant in it.
+ *
+ * `AA01C3C4_SOURCE_BOUND_SUITES` is the SINGLE shared authority: the producer
+ * derives the per-suite config from it and the canonical gate derives its
+ * bound phases from it. A suite named here runs under
+ * `AA01C3C4_AGENTS_SOURCE_CONFIG` for EVERY phase, and every variant in it is
+ * bound to the owned worktree's source. A variant that mutates the AgentRuntime
+ * runtime source has its independently recomputed mutant digest as the
+ * expected runtime digest; any other variant in the suite must still load the
+ * FROZEN runtime source digest.
+ */
+export const AA01C3C4_SOURCE_BOUND_SUITES: readonly string[] = [AA01C3C4_P09_SUITE]
+
+/** The registered binding config for a suite, or null when the suite is unbound. */
+export function aa01c3c4SuiteSourceBindingConfig(suite: string): string | null {
+	return AA01C3C4_SOURCE_BOUND_SUITES.includes(suite) ? AA01C3C4_AGENTS_SOURCE_CONFIG : null
+}
+
 export interface Aa01ProductionMutantSpec {
 	readonly id: string
 	readonly families: readonly string[]
@@ -161,6 +188,42 @@ export const AA01C3C4_PRODUCTION_VARIANTS: readonly Aa01ProductionMutantSpec[] =
 		suite: AA01C3C4_E01A_SUITE,
 		designatedCase: "E01-A:",
 		expectedTokens: ["UNEXPECTED_MANUAL_PENDING"],
+	},
+	{
+		// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C2 — RP-11 LATER-REVIVAL effect.
+		// The governing production guard is the consumed no-op for a BOUND
+		// approval decision that did NOT settle a live pending occurrence
+		// (no slot / stale after settlement) in the follow-up coordinator: it
+		// must NOT fall through into ask-question settlement, follow-up
+		// queueing or resume. Disabling it lets a delayed bound YES(A) with no
+		// live slot be promoted into the generic follow-up queue.
+		id: "PM-M12",
+		families: ["M12"],
+		defect: "stale bound approval decision with no live pending slot falls through into generic follow-up queueing (consumed no-op route guard disabled)",
+		file: "apps/vscode/src/sdk/sdk-followup-coordinator.ts",
+		from: "\t\tif (isBoundApprovalDecisionResponse(askResponse, approvalRequestId)) {",
+		to: "\t\t// MUTATION PM-M12: stale bound decision is no longer a consumed no-op\n\t\tif (false) {",
+		suite: AA01C3C4_P09_SUITE,
+		designatedCase: "A09-10",
+		expectedTokens: ["RP11_STALE_BOUND_RESPONSE_ROUTE"],
+	},
+	{
+		// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C2 — RP-12 IMMUTABLE OCCURRENCE
+		// IDENTITY. The host mints the occurrence identity from
+		// session + epoch + monotonic messageTs + toolCallId. Dropping the
+		// fresh per-occurrence messageTs turns the identity into a REUSE of the
+		// stable key, so a second lawful occurrence with the SAME toolCallId
+		// mints the SAME approvalRequestId and the old token is no longer
+		// refused.
+		id: "PM-M16",
+		families: ["M16"],
+		defect: "occurrence identity drops the fresh host-minted messageTs (identity reuse of the stable toolCallId key)",
+		file: AA01C3C4_IDENTITY_SOURCE,
+		from: "\tconst parts = [input.sessionId, String(input.epoch), String(input.messageTs), input.toolCallId]",
+		to: "\t// MUTATION PM-M16: identity reuses the stable key (messageTs dropped)\n\tconst parts = [input.sessionId, String(input.epoch), input.toolCallId]",
+		suite: AA01C3C4_P09_SUITE,
+		designatedCase: "A09-11",
+		expectedTokens: ["RP12_FRESH_HOST_IDENTITY"],
 	},
 	{
 		// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C1 — RP-09 same-stream

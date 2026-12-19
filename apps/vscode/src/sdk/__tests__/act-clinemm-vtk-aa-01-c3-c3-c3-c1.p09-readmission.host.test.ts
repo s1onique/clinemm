@@ -107,6 +107,28 @@ const waitForPendingApprovalAfter = async (
 	throw new Error("no NEW awaiting_approval frame with a distinct pending owner was observed")
 }
 
+/**
+ * Wait for a NEW pending whose host-minted `messageTs` differs from a previous
+ * one. ACT-CLINEMM-VTK-AA-01-C3-C3-C1-C2-C2-C2 (RP-12): the occurrence identity
+ * is host-minted per occurrence; waiting on the fresh messageTs (never on the
+ * approvalRequestId) keeps the wait itself independent of the binding under
+ * test, so a mutant that collapses identity is still reached by the witness.
+ */
+const waitForPendingApprovalAfterMessageTs = async (
+	seam: HostSeam,
+	previousMessageTs: number | undefined,
+): Promise<PendingApprovalOwner> => {
+	for (let guard = 0; guard < 400; guard++) {
+		const owner = seam.pendingApprovalOwner()
+		const last = seam.frames[seam.frames.length - 1]
+		if (owner && owner.messageTs !== previousMessageTs && last?.turnPhase === "awaiting_approval") {
+			return owner
+		}
+		await seam.waitForFrames(seam.frames.length + 1)
+	}
+	throw new Error("no NEW awaiting_approval frame with a distinct pending messageTs was observed")
+}
+
 const runOne = (seam: HostSeam, toolCallId: string, command: string) => {
 	const runtime = seam.buildRuntime([toolCallStep(toolCallId, { command, requires_approval: false }), finishStep])
 	return runtime.run(`occurrence ${toolCallId}`)
@@ -470,6 +492,189 @@ describe("C3-C3-C3-C1 W1 — P09 same-occurrence admission closure", () => {
 				seam.decisions.filter((d) => d.approved === true).length,
 				"RP09_SAME_STREAM_SELECTED_AUTHORITY_APPROVED_BOTH",
 			).toBe(2)
+		} finally {
+			seam.cleanup()
+		}
+	})
+
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C2 (W2 — RP-11): rejection is TERMINAL
+	 * for the rejected occurrence. The JOINED sequence — not a NO-to-YES decision
+	 * inversion:
+	 *   pending A (manual) -> matching NO settles rejected (zero A admission) ->
+	 *   delayed/repeated bound YES(A) with NO live slot neither dispatches A nor
+	 *   promotes a generic follow-up/queue -> genuinely new B pending keeps its
+	 *   own identity against stale A tokens -> matching YES(B) admits B exactly
+	 *   once and never A.
+	 */
+	it("A09-10 rejection terminality: matching NO settles A (zero admission); delayed bound YES(A) with no live slot neither dispatches A nor promotes a generic follow-up; fresh B keeps its identity against stale A tokens and admits exactly once on its own YES", async () => {
+		const seam = await buildHostSeam("task-c3c3c3c1-a09-10")
+		try {
+			const toolA = "tc_a09_10_a"
+			const runA = runOne(seam, toolA, `head -20 ${seam.pkgPath}`)
+			const ownerA = await waitForPendingApproval(seam)
+			expect(ownerA.toolCallId, "RP11_PENDING_A_TOOLCALL").toBe(toolA)
+			expect(ownerA.approvalRequestId, "RP11_PENDING_A_HOST_IDENTITY").toBeTruthy()
+			expect(admissionsFor(seam, toolA), "RP11_PENDING_A_ZERO_ADMISSION").toBe(0)
+
+			// matching NO through the actual ingress settles A rejected
+			await seam.deliverIngress("noButtonClicked")
+			await runA
+			expect(admissionsFor(seam, toolA), "RP11_REJECTED_A_ADMISSION_COUNT").toBe(0)
+			expect(seam.pendingApprovalOwner(), "RP11_REJECTED_PENDING_SETTLED").toBeUndefined()
+
+			// delayed/repeated bound YES(A) (and a bound NO(A)) with NO live slot
+			const queuedBefore = seam.queuedFollowUps.length
+			await seam.deliverIngressRequest(boundResponse("yesButtonClicked", ownerA.approvalRequestId))
+			await seam.deliverIngressRequest(boundResponse("yesButtonClicked", ownerA.approvalRequestId))
+			await seam.deliverIngressRequest(boundResponse("noButtonClicked", ownerA.approvalRequestId))
+			expect(admissionsFor(seam, toolA), "RP11_STALE_BOUND_A_NO_DISPATCH").toBe(0)
+			expect(seam.executor, "RP11_STALE_BOUND_A_NO_EXECUTOR").toHaveBeenCalledTimes(0)
+			expect(seam.queuedFollowUps.length, "RP11_STALE_BOUND_RESPONSE_ROUTE").toBe(queuedBefore)
+			expect(seam.pendingApprovalOwner(), "RP11_STALE_BOUND_NO_PENDING_PROMOTION").toBeUndefined()
+
+			// genuinely new B pending: distinct identity, zero admission until authorized
+			const toolB = "tc_a09_10_b"
+			const runB = runOne(seam, toolB, `cat ${seam.pkgPath}`)
+			const ownerB = await waitForPendingApprovalAfterMessageTs(seam, ownerA.messageTs)
+			expect(ownerB.toolCallId, "RP11_FRESH_B_PENDING_CONSERVED").toBe(toolB)
+			expect(ownerB.approvalRequestId, "RP11_FRESH_B_PENDING_CONSERVED").not.toBe(ownerA.approvalRequestId)
+			expect(admissionsFor(seam, toolB), "RP11_FRESH_B_ZERO_ADMISSION").toBe(0)
+
+			// delayed bound YES(A) and NO(A) while B is pending: B unchanged, no admission
+			await seam.deliverIngressRequest(boundResponse("yesButtonClicked", ownerA.approvalRequestId))
+			await seam.deliverIngressRequest(boundResponse("noButtonClicked", ownerA.approvalRequestId))
+			const stillB = seam.pendingApprovalOwner()
+			expect(stillB?.approvalRequestId, "RP11_FRESH_B_PENDING_CONSERVED").toBe(ownerB.approvalRequestId)
+			expect(stillB?.toolCallId, "RP11_FRESH_B_PENDING_CONSERVED").toBe(toolB)
+			expect(stillB?.messageTs, "RP11_FRESH_B_PENDING_CONSERVED").toBe(ownerB.messageTs)
+			expect(admissionsFor(seam, toolA), "RP11_NO_A_ADMISSION_WHILE_B_PENDING").toBe(0)
+			expect(admissionsFor(seam, toolB), "RP11_NO_B_ADMISSION_BEFORE_AUTHORIZATION").toBe(0)
+
+			// matching YES(B) admits B exactly once and never A
+			await seam.deliverIngress("yesButtonClicked")
+			await runB
+			expect(admissionsFor(seam, toolB), "RP11_FRESH_B_ADMITTED_ONCE").toBe(1)
+			expect(admissionsFor(seam, toolA), "RP11_NEVER_A").toBe(0)
+			expect(seam.executor, "RP11_EXACTLY_ONE_EXECUTOR").toHaveBeenCalledTimes(1)
+			expect(seam.executorInvocations[0]?.toolCallId, "RP11_FRESH_B_EXECUTOR_IDENTITY").toBe(toolB)
+			expect(seam.pendingApprovalOwner(), "RP11_FINAL_PENDING_SETTLED").toBeUndefined()
+		} finally {
+			seam.cleanup()
+		}
+	})
+
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C2 (W2 — RP-12): IMMUTABLE occurrence
+	 * identity binding. A shared string `toolCallId` is NOT the full occurrence
+	 * identity: the host mints a fresh monotonic `messageTs` and derives a fresh
+	 * `approvalRequestId` per lawful emission.
+	 */
+	it("A09-11 immutable occurrence identity: two lawful fresh occurrences with the SAME toolCallId and DIFFERENT command bytes get distinct host-minted messageTs + approvalRequestId; the old A token cannot touch B or admit B's input; B stays actionable with its exact current input and its own token admits it exactly once", async () => {
+		const seam = await buildHostSeam("task-c3c3c3c1-a09-11")
+		try {
+			const toolCallId = "tc_a09_11"
+			const commandA = `head -20 ${seam.pkgPath}`
+			const commandB = `cat ${seam.pkgPath}`
+
+			const runA = runOne(seam, toolCallId, commandA)
+			const ownerA = await waitForPendingApproval(seam)
+			expect(ownerA.approvalRequestId, "RP12_FRESH_HOST_IDENTITY").toBeTruthy()
+			await seam.deliverIngress("noButtonClicked")
+			await runA
+			expect(admissionsFor(seam, toolCallId), "RP12_REJECTED_A_ADMISSION_COUNT").toBe(0)
+
+			// a SECOND lawful emission reusing the SAME stable toolCallId, DIFFERENT bytes
+			const runB = runOne(seam, toolCallId, commandB)
+			const ownerB = await waitForPendingApprovalAfterMessageTs(seam, ownerA.messageTs)
+			expect(ownerB.toolCallId, "RP12_FRESH_HOST_IDENTITY").toBe(toolCallId)
+			// host-minted identity differs across fresh occurrences
+			expect(ownerB.messageTs, "RP12_FRESH_HOST_IDENTITY").not.toBe(ownerA.messageTs)
+			expect(ownerB.approvalRequestId, "RP12_FRESH_HOST_IDENTITY").not.toBe(ownerA.approvalRequestId)
+			expect(admissionsFor(seam, toolCallId), "RP12_FRESH_B_ZERO_ADMISSION").toBe(0)
+
+			// correlate owner/session/epoch + messageTs + toolCallId in the identity
+			const partsB = (ownerB.approvalRequestId ?? "").split(".")
+			expect(partsB[0], "RP12_FRESH_HOST_IDENTITY").toBe("apv1")
+			expect(decodeURIComponent(partsB[1] ?? ""), "RP12_FRESH_HOST_IDENTITY").toBe(seam.currentSessionId())
+			expect(partsB[2], "RP12_FRESH_HOST_IDENTITY").toBe(String(seam.minter.epoch))
+			expect(partsB[3], "RP12_FRESH_HOST_IDENTITY").toBe(String(ownerB.messageTs))
+			expect(decodeURIComponent(partsB[4] ?? ""), "RP12_FRESH_HOST_IDENTITY").toBe(toolCallId)
+
+			// the OLD A token cannot affect B or admit B's input
+			await seam.deliverIngressRequest(boundResponse("yesButtonClicked", ownerA.approvalRequestId))
+			const afterOld = seam.pendingApprovalOwner()
+			expect(afterOld?.approvalRequestId, "RP12_FOREIGN_TOKEN_PENDING_CONSERVED").toBe(ownerB.approvalRequestId)
+			expect(afterOld?.toolCallId, "RP12_FOREIGN_TOKEN_PENDING_CONSERVED").toBe(toolCallId)
+			expect(afterOld?.messageTs, "RP12_FOREIGN_TOKEN_PENDING_CONSERVED").toBe(ownerB.messageTs)
+			expect(admissionsFor(seam, toolCallId), "RP12_FOREIGN_TOKEN_PENDING_CONSERVED").toBe(0)
+
+			// B remains actionable and immutable with EXACTLY its current input
+			expect(seam.pendingApprovalOwner()?.approvalRequestId, "RP12_B_FRESH_IDENTITY_STILL_LIVE").toBe(
+				ownerB.approvalRequestId,
+			)
+			await seam.deliverIngressRequest(boundResponse("yesButtonClicked", ownerB.approvalRequestId))
+			await runB
+			expect(admissionsFor(seam, toolCallId), "RP12_BOUND_EXECUTOR_INPUT").toBe(1)
+			expect(seam.executorInvocations[0]?.input, "RP12_BOUND_EXECUTOR_INPUT").toMatchObject({ command: commandB })
+			expect(seam.executor, "RP12_BOUND_EXACTLY_ONCE").toHaveBeenCalledTimes(1)
+			expect(seam.pendingApprovalOwner(), "RP12_FINAL_PENDING_SETTLED").toBeUndefined()
+		} finally {
+			seam.cleanup()
+		}
+	})
+
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C2 (W2 — RP-14): a rejection does not
+	 * POISON a fresh lawful occurrence. A genuinely distinct B after rejected A
+	 * is evaluated on B's OWN current authority (never A's rejection), admits
+	 * exactly once on its own authority, and A remains terminal.
+	 */
+	it("A09-12 rejection does not poison a fresh lawful occurrence: matching NO yields zero A admission; a genuinely new B is evaluated on B's own authority (manual ASK then own bound YES admits once; a valid scoped ALL admits a later fresh C once with no own pending); A stays terminal", async () => {
+		const seam = await buildHostSeam("task-c3c3c3c1-a09-12")
+		try {
+			const toolA = "tc_a09_12_a"
+			const runA = runOne(seam, toolA, `head -20 ${seam.pkgPath}`)
+			const ownerA = await waitForPendingApproval(seam)
+			await seam.deliverIngress("noButtonClicked")
+			await runA
+			expect(admissionsFor(seam, toolA), "RP14_REJECTED_A_ZERO_ADMISSION").toBe(0)
+			expect(seam.pendingApprovalOwner(), "RP14_REJECTED_A_PENDING_SETTLED").toBeUndefined()
+			expect(
+				seam.decisions.filter((d) => d.toolCallId === toolA),
+				"RP14_REJECTED_A_EVALUATED_ONCE",
+			).toHaveLength(1)
+
+			// genuinely new B under lawful manual approval, on B's own authority
+			const toolB = "tc_a09_12_b"
+			const commandB = `cat ${seam.pkgPath}`
+			const runB = runOne(seam, toolB, commandB)
+			const ownerB = await waitForPendingApprovalAfterMessageTs(seam, ownerA.messageTs)
+			expect(ownerB.toolCallId, "RP14_FRESH_B_IDENTITY").toBe(toolB)
+			expect(ownerB.approvalRequestId, "RP14_FRESH_B_IDENTITY").not.toBe(ownerA.approvalRequestId)
+			expect(
+				seam.decisions.filter((d) => d.toolCallId === toolB),
+				"RP14_FRESH_B_AUTHORITY_EVALUATED",
+			).toHaveLength(1)
+			expect(admissionsFor(seam, toolB), "RP14_FRESH_B_ZERO_ADMISSION_BEFORE_YES").toBe(0)
+
+			await seam.deliverIngress("yesButtonClicked")
+			await runB
+			expect(admissionsFor(seam, toolB), "RP14_FRESH_B_ADMISSION").toBe(1)
+			expect(admissionsFor(seam, toolA), "RP14_NO_REJECTED_A_REVIVAL").toBe(0)
+			expect(seam.executorInvocations[0]?.input, "RP14_FRESH_B_CURRENT_INPUT").toMatchObject({ command: commandB })
+			expect(seam.pendingApprovalOwner(), "RP14_FRESH_B_SETTLED").toBeUndefined()
+
+			// valid scoped ALL control: a further fresh C is admitted by its own authority
+			await seam.driveSessionAutoApprovalOverride("all")
+			expect(seam.boundOverride(), "RP14_SCOPED_ALL_BOUND").toBe("all")
+			const toolC = "tc_a09_12_c"
+			const runC = runOne(seam, toolC, `cat ${seam.pkgPath}`)
+			await runC
+			expect(admissionsFor(seam, toolC), "RP14_FRESH_C_ADMISSION").toBe(1)
+			expect(admissionsFor(seam, toolA), "RP14_NO_REJECTED_A_REVIVAL").toBe(0)
+			expect(seam.executor, "RP14_EXACT_EXECUTOR_COUNT").toHaveBeenCalledTimes(2)
+			expect(seam.pendingApprovalOwner(), "RP14_FRESH_C_NO_OWN_PENDING").toBeUndefined()
 		} finally {
 			seam.cleanup()
 		}

@@ -82,6 +82,8 @@ import {
 	AA01C3C4_AGENTS_SOURCE_ENTRY,
 	AA01C3C4_AGENTS_SOURCE_RUNTIME,
 	AA01C3C4_PRODUCTION_VARIANTS,
+	AA01C3C4_SOURCE_BOUND_SUITES,
+	aa01c3c4SuiteSourceBindingConfig,
 } from "../verification/aa01c3c4.production-mutants.roster"
 import {
 	classifyKill,
@@ -6209,10 +6211,35 @@ function aa01VerifyProductionDetail(outDir: string, target: VtkAaTargetSpec, rec
 	}
 	const boundPhases = new Map<string, BoundPhase>()
 	const boundSuites = new Set<string>()
+	// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C2: the source binding is a SUITE
+	// property. The single shared authority is the registered suite roster
+	// `AA01C3C4_SOURCE_BOUND_SUITES` — the producer derives its per-suite config
+	// from the same function, so the two cannot drift. Every variant in a
+	// source-bound suite (including a HOST-source mutation) is bound; the
+	// variant's own declared config must agree with the suite binding, and the
+	// expected runtime digest is the frozen original unless the variant itself
+	// mutates the AgentRuntime source (verified below).
+	for (const suite of AA01C3C4_SOURCE_BOUND_SUITES) {
+		if (aa01c3c4SuiteSourceBindingConfig(suite) !== AA01C3C4_AGENTS_SOURCE_CONFIG) {
+			throw new GateFailure("AA01_SOURCE_BINDING", `registered source-bound suite ${suite} carries an unregistered binding config`)
+		}
+	}
 	for (const id of target.productionMutantIds) {
 		const spec = specs.get(id)!
 		const crossPackage = !spec.file.startsWith("apps/vscode/")
-		if (spec.vitestConfig === undefined) {
+		const suiteCfg = aa01c3c4SuiteSourceBindingConfig(spec.suite)
+		if (spec.vitestConfig !== undefined) {
+			if (spec.vitestConfig !== AA01C3C4_AGENTS_SOURCE_CONFIG) {
+				throw new GateFailure("AA01_SOURCE_BINDING", `VARIANT ${id} carries an unregistered binding config ${spec.vitestConfig}`)
+			}
+			if (spec.vitestConfig !== suiteCfg) {
+				throw new GateFailure(
+					"AA01_SOURCE_BINDING",
+					`VARIANT ${id} declares config ${spec.vitestConfig} conflicting with its suite binding ${String(suiteCfg)}`,
+				)
+			}
+		}
+		if (suiteCfg === null) {
 			if (crossPackage) {
 				throw new GateFailure(
 					"AA01_SOURCE_BINDING",
@@ -6221,8 +6248,8 @@ function aa01VerifyProductionDetail(outDir: string, target: VtkAaTargetSpec, rec
 			}
 			continue
 		}
-		if (spec.vitestConfig !== AA01C3C4_AGENTS_SOURCE_CONFIG || spec.file !== AA01C3C4_AGENTS_SOURCE_RUNTIME) {
-			throw new GateFailure("AA01_SOURCE_BINDING", `VARIANT ${id} carries a binding config not registered for its source`)
+		if (suiteCfg !== AA01C3C4_AGENTS_SOURCE_CONFIG) {
+			throw new GateFailure("AA01_SOURCE_BINDING", `suite ${spec.suite} carries an unregistered binding config ${suiteCfg}`)
 		}
 		boundSuites.add(spec.suite)
 	}
@@ -6931,10 +6958,13 @@ function completeAa01SyntheticReceipt(
 		}
 		// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C1: bound-suite synthetic loader
 		// traces + BINDING identity rows (synthetic positive control only).
+		// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C2: the bound suites are the
+		// registered suite-level source bindings (shared authority), so a
+		// HOST-source variant in a source-bound suite is covered too.
 		const boundSuiteList = [
 			...new Set(
 				target.productionMutantIds
-					.filter((id) => specs.get(id)!.vitestConfig !== undefined)
+					.filter((id) => aa01c3c4SuiteSourceBindingConfig(specs.get(id)!.suite) !== null)
 					.map((id) => specs.get(id)!.suite.split("/").pop()!),
 			),
 		]
