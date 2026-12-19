@@ -126,6 +126,30 @@ const duplicateToolCallStep = (toolCallId: string, input: unknown, toolName = "r
 	]
 }
 
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2 (W1 cohort 2a — RP-09): ONE genuine
+ * model response that emits TWO complete `tool-call-delta` events with
+ * DISTINCT `toolCallId`s and IDENTICAL valid command text, followed by
+ * `finish: tool-calls`.
+ *
+ * `ScriptedModel.stream()` yields exactly the events of ONE `step()` — so both
+ * deltas are by construction part of ONE model response/stream. The runtime
+ * assembles tool calls keyed by `toolCallId` (`AgentRuntime` stream assembly),
+ * so two distinct ids must remain TWO occurrences even though their input text
+ * is byte-identical.
+ */
+const sameStreamDistinctStep = (
+	toolCallIds: readonly [string, string],
+	input: unknown,
+	toolName = "run_commands",
+): (() => AgentModelEvent[]) => {
+	return () => [
+		{ type: "tool-call-delta", toolCallId: toolCallIds[0], toolName, input },
+		{ type: "tool-call-delta", toolCallId: toolCallIds[1], toolName, input },
+		{ type: "finish", reason: "tool-calls" },
+	]
+}
+
 const boundResponse = (responseType: "yesButtonClicked" | "noButtonClicked", approvalRequestId: string | undefined) =>
 	AskResponseRequest.create({
 		responseType,
@@ -391,6 +415,61 @@ describe("C3-C3-C3-C1 W1 — P09 same-occurrence admission closure", () => {
 			expect(admissionsFor(seam, toolB)).toBe(1)
 			expect(admissionsFor(seam, toolCallId)).toBe(1)
 			expect(seam.pendingApprovalOwner()).toBeUndefined()
+		} finally {
+			seam.cleanup()
+		}
+	})
+
+	it("A09-9 same-stream distinct identity: ONE model response with two complete tool-call deltas of distinct toolCallIds and IDENTICAL command text admits two distinct occurrences exactly once each under bound scoped ALL", async () => {
+		const seam = await buildHostSeam("task-c3c3c3c1-a09-9")
+		try {
+			await seam.driveSessionAutoApprovalOverride("all")
+			expect(seam.boundOverride(), "RP09_SAME_STREAM_SCOPED_ALL_BOUND").toBe("all")
+
+			const command = `head -20 ${seam.pkgPath}`
+			const toolA = "tc_a09_9_a"
+			const toolB = "tc_a09_9_b"
+			// ONE model response: both deltas come from the same ScriptedModel
+			// step, so they are emitted in ONE stream (never two requests).
+			let modelResponses = 0
+			const step = sameStreamDistinctStep([toolA, toolB], { command, requires_approval: false })
+			const runtime = seam.buildRuntime([
+				() => {
+					modelResponses += 1
+					return step()
+				},
+				finishStep,
+			])
+			await runtime.run("one response, two distinct tool calls, identical text")
+			expect(modelResponses, "RP09_SAME_STREAM_ONE_GENUINE_MODEL_RESPONSE").toBe(1)
+
+			// both distinct occurrences were admitted, each exactly once
+			expect(seam.executorInvocations.length, "RP09_SAME_STREAM_DISTINCT_OCCURRENCE_COUNT").toBe(2)
+			expect(
+				new Set(seam.executorInvocations.map((i) => i.toolCallId)),
+				"RP09_SAME_STREAM_DISTINCT_OCCURRENCE_IDENTITY",
+			).toEqual(new Set([toolA, toolB]))
+			expect(admissionsFor(seam, toolA), "RP09_SAME_STREAM_OCCURRENCE_A_ADMITTED_ONCE").toBe(1)
+			expect(admissionsFor(seam, toolB), "RP09_SAME_STREAM_OCCURRENCE_B_ADMITTED_ONCE").toBe(1)
+			// each occurrence carries the SAME command bytes (identity is not text)
+			for (const invocation of seam.executorInvocations) {
+				expect(invocation.input, "RP09_SAME_STREAM_IDENTICAL_COMMAND_TEXT").toMatchObject({ command })
+			}
+			// no own pending: the selected scoped ALL authority admitted both directly
+			expect(seam.pendingApprovalOwner(), "RP09_SAME_STREAM_NO_OWN_PENDING").toBeUndefined()
+			// the ACTUAL selected authority evaluated each distinct occurrence once
+			expect(
+				seam.decisions.filter((d) => d.toolCallId === toolA),
+				"RP09_SAME_STREAM_OCCURRENCE_A_SINGLE_AUTHORITY_EVALUATION",
+			).toHaveLength(1)
+			expect(
+				seam.decisions.filter((d) => d.toolCallId === toolB),
+				"RP09_SAME_STREAM_OCCURRENCE_B_SINGLE_AUTHORITY_EVALUATION",
+			).toHaveLength(1)
+			expect(
+				seam.decisions.filter((d) => d.approved === true).length,
+				"RP09_SAME_STREAM_SELECTED_AUTHORITY_APPROVED_BOTH",
+			).toBe(2)
 		} finally {
 			seam.cleanup()
 		}
