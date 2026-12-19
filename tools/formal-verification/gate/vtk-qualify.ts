@@ -10032,16 +10032,25 @@ export function runAa01AdversarialControls(
 	const registryComplete = AA01_SCOPE_IDS.every((id) => AA01_SCOPE_ADAPTERS.has(id))
 	for (const gate of target.externalGates) {
 		const tag = gate.gateId.replace(/-/g, "_").toUpperCase()
-		if (gate.gateId === "correspondence" && !registryComplete) {
-			// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C2 — the correspondence layer
-			// is FAIL-CLOSED while the scope adapter registry is incomplete: a
-			// synthetic positive is EXPECTED to be refused at the detail boundary
-			// rather than silently accepted as a report-only scope.
-			mustReject(`POSITIVE_${tag}_INCOMPLETE_SCOPE_REGISTRY`, "AA01_DETAIL_INTEGRITY", () => {
-				const dir = dirFor(`pos-${gate.gateId}`)
-				const f = writeFixture(dir, gate)
-				validateAa01GateReceipt(gate, target, f.text, subject, dir)
-			})
+		if (gate.gateId === "correspondence") {
+			// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C4 — the six-scope registry is
+			// COMPLETE, so the correspondence layer executes ALL SIX registered semantic
+			// adapters against actual invocation-bound bytes. A synthetic receipt is NOT
+			// a production receipt: it carries no real semantic bundle for the five
+			// non-synthetic scopes, so the synthetic fixture is EXPECTED to be refused at
+			// the detail boundary in both regimes (incomplete registry: no adapter;
+			// complete registry: no real semantic bundle). The correct all-six positive
+			// is demonstrated by the actual composed correspondence invocation under its
+			// independent subject/run — never by this synthetic fixture.
+			mustReject(
+				`POSITIVE_${tag}_SYNTHETIC_SCOPE_ASSETS_${registryComplete ? "COMPLETE_REGISTRY" : "INCOMPLETE_REGISTRY"}`,
+				"AA01_DETAIL_INTEGRITY",
+				() => {
+					const dir = dirFor(`pos-${gate.gateId}`)
+					const f = writeFixture(dir, gate)
+					validateAa01GateReceipt(gate, target, f.text, subject, dir)
+				},
+			)
 			continue
 		}
 		mustAccept(`POSITIVE_${tag}`, () => {

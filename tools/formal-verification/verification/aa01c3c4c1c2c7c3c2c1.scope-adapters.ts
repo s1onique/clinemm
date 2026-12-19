@@ -24,6 +24,12 @@ import { dirname, join, resolve, sep } from "node:path"
 import { fileURLToPath } from "node:url"
 import { designatedMatches } from "./aa01c3c4.production-mutants.report"
 import {
+	AA01_CONFIGS,
+	AA01_CORRESPONDENCE_ROWS,
+	AA01_SUITES,
+	type AaSuiteKey,
+} from "./aa01c3c4.roster"
+import {
 	AA01_QUEUE_CONSUMER_SUITE,
 	AA01_QUEUE_HOST_REQUIRED_CASES,
 	AA01_QUEUE_HOST_SUITE,
@@ -1176,9 +1182,497 @@ const queueAdapter: Aa01ScopeAdapter = {
 	},
 }
 
+// ---------------------------------------------------------------------------
+// SP-P06-A2-A7-SCOPE — P06 abstract-only exclusion scope (canonical parent P06).
+//
+// Promotes the independently executed C6-C1 P06/A2/A7 local producer+validator
+// into the canonical correspondence path. P06 retains ABSTRACT_ONLY_EXCLUSION:
+// NO concrete mutant kill is claimed for the abstract-only behaviour.
+//
+// Every acceptance fact is re-derived from the ACTUAL bytes:
+//   * the frozen required-coverage contract (committed blob) owns M03/M13/M21
+//     for RP-03-BLOCKED-ASK-SEPARATE and permits the abstract-only exclusion;
+//   * the reviewed typed production ingress roster is bound to exact committed
+//     blobs at the invocation subject (committed source roster);
+//   * the raw group reports are joined with the incumbent EXACT suite/case
+//     identity helpers (AA01_SUITES config grouping, designatedMatches);
+//   * the A2 effect joins are re-read from the actual AIO observation artifact
+//     and the A7 joins from the actual S02 observation / MKT evidence bytes;
+//   * the reused dependency scopes (C5 X14/S02, AIO, MKT) are validated by
+//     their OWN registered adapters under the SAME invocation identity, and
+//     their semantic-receipt-bound report bytes must be the EXACT bytes bound
+//     here (no duplicate test group per scope, no unrelated green report).
+// ---------------------------------------------------------------------------
+const P06_CONTRACT_PATH = "tools/formal-verification/verification/aa01c3c4c1.required-coverage.ts"
+const P06_RP03_PROTECTION = "RP-03-BLOCKED-ASK-SEPARATE"
+const P06_REQUIRED_FAMILIES = ["M03", "M13", "M21"] as const
+const P06_DISPOSITION = "ABSTRACT_ONLY_EXCLUSION"
+const P06_ALLOWED_DECISION_CLASSES = ["allow", "ask", "deny"]
+/** Tokens that would indicate a FABRICATED separate-authority production ingress. */
+const P06_FORBIDDEN_INGRESS_TOKENS = ["blockedask", "esatisfy", "separategranted", "separateauthority"]
+
+/**
+ * Independent literal typed-production-ingress roster. The reviewed ordinary
+ * allow/ask/deny decision path + its operator ingress and downstream constraints.
+ * Digest binding comes from the committed source roster (never from the receipt
+ * claim), so this is a source INVENTORY supporting the declared production
+ * scope — not a universal proof of source semantics from a string search.
+ */
+const P06_INGRESS_ROSTER: readonly { readonly id: string; readonly path: string }[] = [
+	{ id: "typed-policy-decisions", path: "apps/vscode/src/sdk/sdk-tool-policies.ts" },
+	{ id: "canonical-command-policy", path: "sdk/packages/core/src/runtime/command-policy/command-policy.ts" },
+	{ id: "command-policy-types", path: "sdk/packages/core/src/runtime/command-policy/command-policy-types.ts" },
+	{ id: "coordinator-settle", path: "apps/vscode/src/sdk/sdk-interaction-coordinator.ts" },
+	{ id: "approval-request-identity", path: "apps/vscode/src/sdk/approval-request-identity.ts" },
+	{ id: "executor-obligation", path: "apps/vscode/src/sdk/command-job-manager.ts" },
+	{ id: "operator-ingress", path: "apps/vscode/src/core/controller/task/askResponse.ts" },
+	{ id: "ask-response-type", path: "apps/vscode/src/shared/WebviewMessage.ts" },
+	{ id: "host-auth-collector", path: "apps/vscode/src/sdk/SdkController.ts" },
+	{ id: "sandbox-policy", path: "apps/vscode/src/sdk/sandbox-policy.ts" },
+	{ id: "canonical-paths", path: "sdk/packages/core/src/runtime/sandbox/canonical-paths.ts" },
+	{ id: "seatbelt-backend", path: "sdk/packages/core/src/runtime/sandbox/macos/seatbelt-backend.ts" },
+	{ id: "seatbelt-profile", path: "sdk/packages/core/src/runtime/sandbox/macos/seatbelt-profile.ts" },
+	{ id: "temp-authorities", path: "apps/vscode/src/shared/storage/temporaryExternalPathAuthorities.ts" },
+	{ id: "structured-command-risk", path: "sdk/packages/core/src/runtime/command-policy/structured-command-risk.ts" },
+]
+
+/** Reviewed typed transition mapping conserved for the ingress roster. */
+const P06_INGRESS_GOVERNING =
+	"typed host authority consumer (ordinary allow/ask/deny only; no separate-authority transition in production source)"
+const P06_INGRESS_TRANSITION = "ordinary webview YES/NO settles only an own identity-matched pending occurrence"
+
+const P06_P09_SUITE = AA01_SUITES.p09.path
+const P06_R11P_SUITE = AA01_SUITES.r11p.path
+const P06_LIFECYCLE_SUITE = AA01_SUITES.lifecycle.path
+const P06_RESPONSE_SUITE = AA01_SUITES.response.path
+const P06_REVOCATION_SUITE = AA01_SUITES.revocation.path
+
+/**
+ * The exact suites each registered config group executes (from the frozen
+ * AA01_SUITES config grouping). A report is accepted ONLY when its file entries
+ * are exactly the suites registered for that config, so a report produced under
+ * the wrong configuration (the old plain-config defect) can never ride along.
+ */
+const P06_DEFAULT_GROUP_SUITES: readonly string[] = (Object.keys(AA01_SUITES) as AaSuiteKey[])
+	.filter((k) => AA01_SUITES[k].config === "default")
+	.map((k) => AA01_SUITES[k].path)
+	.sort()
+const P06_AGENTS_SOURCE_GROUP_SUITES: readonly string[] = (Object.keys(AA01_SUITES) as AaSuiteKey[])
+	.filter((k) => AA01_SUITES[k].config === "agents-source")
+	.map((k) => AA01_SUITES[k].path)
+	.sort()
+
+/** Independent literal A7 execution-constraint required case roster (c5 suite). */
+const P06_A7_C5_REQUIRED_CASES = [
+	"X04-4",
+	"S04a",
+	"S04c",
+	"X04-3a",
+	"X04-3b",
+	"S04b",
+	"X14-4a",
+	"X14-4b",
+	"X14-4c",
+	"X14-4d",
+	"T02",
+	"T03",
+	"T04",
+	"S02",
+	"S03a",
+	"S03b",
+	"SP-S02-BARRIER",
+] as const
+/** Independent literal A2 readmission required case roster (source-bound p09). */
+const P06_A2_P09_REQUIRED_CASES = ["A09-2", "A09-2b", "A09-3", "A09-5", "A09-6", "A09-11", "A09-12"] as const
+/** Independent literal A2 linearization/authority-revalidation roster (source-bound r11p). */
+const P06_A2_R11P_REQUIRED_CASES = ["R11-P1", "R11-P2", "R11-P3", "R11-P4", "R11-P4b", "R11-P5"] as const
+/** Independent literal adjacent lifecycle/response/revocation required case rosters. */
+const P06_A2_RESPONSE_REQUIRED_CASES = ["R16-1", "R16-2", "R16-3", "R16-4"] as const
+const P06_A2_REVOCATION_REQUIRED_CASES = ["R11-1", "R11-2", "R11-3", "R11-4", "R11-5"] as const
+
+const P06_SOURCE_ROSTER: readonly string[] = [
+	...P06_INGRESS_ROSTER.map((r) => r.path),
+	P06_CONTRACT_PATH,
+	AA01_CONFIGS.default.configPath,
+	AA01_CONFIGS["agents-source"].configPath,
+	C5_WITNESS_SUITE,
+	P06_P09_SUITE,
+	P06_R11P_SUITE,
+	P06_LIFECYCLE_SUITE,
+	P06_RESPONSE_SUITE,
+	P06_REVOCATION_SUITE,
+	AIO_WITNESS_SUITE,
+	MKT_WITNESS_SUITE,
+]
+
+/** Assertions of the EXACT committed suite in a raw report (no tail/basename rule). */
+function exactSuiteAssertions(
+	report: Record<string, unknown>,
+	suiteRel: string,
+	label: string,
+	tokens: string[],
+): Array<{ title: string; status: string }> {
+	const files = Array.isArray(report.testResults) ? (report.testResults as unknown[]) : []
+	const expected = join(ROOT, suiteRel)
+	const hits = files.filter((f) => isRecord(f) && typeof f.name === "string" && resolve(f.name) === expected)
+	if (hits.length !== 1) tokens.push(`${label}_SUITE_ENTRY_COUNT:${hits.length}`)
+	const out: Array<{ title: string; status: string }> = []
+	for (const f of hits) {
+		if (!isRecord(f)) continue
+		for (const a of (Array.isArray(f.assertionResults) ? f.assertionResults : []) as unknown[]) {
+			if (isRecord(a)) out.push({ title: String(a.title ?? ""), status: String(a.status ?? "") })
+		}
+	}
+	for (const a of out) {
+		if (a.status !== "passed") tokens.push(`${label}_CASE_NOT_PASSED:${a.title.slice(0, 48)}`)
+	}
+	return out
+}
+
+/** Required case identities re-derived from the EXACT suite assertions. */
+function requireCaseIdentities(
+	assertions: readonly { title: string; status: string }[],
+	requiredCases: readonly string[],
+	label: string,
+	tokens: string[],
+): void {
+	for (const caseId of requiredCases) {
+		const hits = assertions.filter((a) => designatedMatches(a.title, caseId))
+		if (hits.length !== 1) tokens.push(`${label}_REQUIRED_CASE_IDENTITY:${caseId}:${hits.length}`)
+		else if (hits[0]!.status !== "passed") tokens.push(`${label}_REQUIRED_CASE_STATUS:${caseId}:${hits[0]!.status}`)
+	}
+}
+
+/** Report-level counters: zero failed/skipped/todo, all passed and exact totals. */
+function requireReportCounters(report: Record<string, unknown>, label: string, tokens: string[]): void {
+	if (report.numFailedTests !== 0) tokens.push(`${label}_REPORT_FAILED:${String(report.numFailedTests)}`)
+	if (report.numPendingTests !== 0) tokens.push(`${label}_REPORT_SKIPPED:${String(report.numPendingTests)}`)
+	if ((report.numTodoTests ?? 0) !== 0) tokens.push(`${label}_REPORT_TODO:${String(report.numTodoTests)}`)
+	if (report.numTotalTests !== report.numPassedTests) {
+		tokens.push(`${label}_REPORT_NOT_ALL_PASSED:${String(report.numPassedTests)}/${String(report.numTotalTests)}`)
+	}
+	const files = Array.isArray(report.testResults) ? (report.testResults as unknown[]) : []
+	let counted = 0
+	for (const f of files) {
+		if (!isRecord(f)) continue
+		for (const a of (Array.isArray(f.assertionResults) ? f.assertionResults : []) as unknown[]) {
+			if (isRecord(a)) counted += 1
+		}
+	}
+	if (counted !== report.numTotalTests) {
+		tokens.push(`${label}_REPORT_TOTAL_MISMATCH:${counted}/${String(report.numTotalTests)}`)
+	}
+}
+
+/** Exact suite-file set of a raw report (independent of ordering). */
+function requireExactSuiteSet(
+	report: Record<string, unknown>,
+	expected: readonly string[],
+	label: string,
+	tokens: string[],
+): void {
+	const files = Array.isArray(report.testResults) ? (report.testResults as unknown[]) : []
+	const names = files
+		.filter(isRecord)
+		.filter((f) => typeof f.name === "string")
+		.map((f) => resolve(String(f.name)))
+	const want = expected.map((s) => join(ROOT, s)).sort()
+	const got = [...names].sort()
+	if (JSON.stringify(got) !== JSON.stringify(want)) {
+		tokens.push(`${label}_SUITE_SET_MISMATCH:${got.length}/${want.length}`)
+	}
+}
+
+/** Re-derive a contract fact block from the ACTUAL frozen contract source text. */
+export function aa01P06ContractFacts(text: string): {
+	families: string[]
+	abstractPermitted: boolean | null
+	disposition: string | null
+	variants: string[]
+} {
+	const fam = new RegExp(
+		`id:\\s*"${P06_RP03_PROTECTION}"[\\s\\S]*?proofFamilies:\\s*\\[([^\\]]*)\\][\\s\\S]*?abstractExclusionPermitted:\\s*(true|false)`,
+	).exec(text)
+	const families = fam ? fam[1]!.split(",").map((s) => s.trim().replaceAll('"', "")).filter(Boolean) : []
+	const abstractPermitted = fam ? fam[2] === "true" : null
+	const disp = new RegExp(
+		`protection:\\s*"${P06_RP03_PROTECTION}"[\\s\\S]*?disposition:\\s*"([A-Z_]+)"[\\s\\S]*?variants:\\s*\\[([^\\]]*)\\]`,
+	).exec(text)
+	return {
+		families,
+		abstractPermitted,
+		disposition: disp ? disp[1]! : null,
+		variants: disp ? disp[2]!.split(",").map((s) => s.trim().replaceAll('"', "")).filter(Boolean) : [],
+	}
+}
+
+interface P06SemanticInput {
+	readonly inv: Aa01ScopeInvocation
+	readonly evidenceDir: string
+	readonly receipt: Record<string, unknown>
+	readonly rawReport: Record<string, unknown>
+	readonly lifeReport: Record<string, unknown>
+	readonly aioReport: Record<string, unknown>
+	readonly aioObs: Record<string, unknown>
+	readonly s02Obs: Record<string, unknown>
+	readonly mktReport: Record<string, unknown>
+	readonly d1: Record<string, unknown>
+	readonly d3: Record<string, unknown>
+	readonly d4: Record<string, unknown>
+}
+
+/**
+ * The actual P06 semantic joins: ACTUAL raw-report counters/config-group joins,
+ * dependency cross-references validated by the dependency adapters, and the A2 /
+ * A7 observation + effect joins re-read from the raw artifact bytes.
+ */
+function runP06Semantic(tokens: string[], x: P06SemanticInput): Aa01ScopeOutcome {
+	const { inv, evidenceDir } = x
+
+	// ---- 3. ACTUAL raw reports: exact suite set (config binding) + exact
+	//         counters + required case identities ----------------------------
+	requireReportCounters(x.rawReport, "P06_C5", tokens)
+	requireExactSuiteSet(x.rawReport, P06_AGENTS_SOURCE_GROUP_SUITES, "P06_C5", tokens)
+	const c5Assertions = exactSuiteAssertions(x.rawReport, C5_WITNESS_SUITE, "P06_C5", tokens)
+	requireCaseIdentities(c5Assertions, P06_A7_C5_REQUIRED_CASES, "P06_A7", tokens)
+	const p09Assertions = exactSuiteAssertions(x.rawReport, P06_P09_SUITE, "P06_P09", tokens)
+	requireCaseIdentities(p09Assertions, P06_A2_P09_REQUIRED_CASES, "P06_A2_P09", tokens)
+	const r11pAssertions = exactSuiteAssertions(x.rawReport, P06_R11P_SUITE, "P06_R11P", tokens)
+	requireCaseIdentities(r11pAssertions, P06_A2_R11P_REQUIRED_CASES, "P06_A2_R11P", tokens)
+
+	requireReportCounters(x.lifeReport, "P06_LIFECYCLE", tokens)
+	requireExactSuiteSet(x.lifeReport, P06_DEFAULT_GROUP_SUITES, "P06_LIFECYCLE", tokens)
+	const lifeAssertions = exactSuiteAssertions(x.lifeReport, P06_LIFECYCLE_SUITE, "P06_LIFECYCLE", tokens)
+	if (lifeAssertions.length === 0) tokens.push("P06_LIFECYCLE_EMPTY")
+	const respAssertions = exactSuiteAssertions(x.lifeReport, P06_RESPONSE_SUITE, "P06_RESPONSE", tokens)
+	requireCaseIdentities(respAssertions, P06_A2_RESPONSE_REQUIRED_CASES, "P06_A2_RESPONSE", tokens)
+	const revAssertions = exactSuiteAssertions(x.lifeReport, P06_REVOCATION_SUITE, "P06_REVOCATION", tokens)
+	requireCaseIdentities(revAssertions, P06_A2_REVOCATION_REQUIRED_CASES, "P06_A2_REVOCATION", tokens)
+
+	requireReportCounters(x.aioReport, "P06_AIO", tokens)
+	requireExactSuiteSet(x.aioReport, [AIO_WITNESS_SUITE], "P06_AIO", tokens)
+	const aioAssertions = exactSuiteAssertions(x.aioReport, AIO_WITNESS_SUITE, "P06_AIO", tokens)
+	requireCaseIdentities(aioAssertions, AIO_REQUIRED_CASES, "P06_AIO", tokens)
+
+	requireReportCounters(x.mktReport, "P06_MKT", tokens)
+	requireExactSuiteSet(x.mktReport, [MKT_WITNESS_SUITE], "P06_MKT", tokens)
+	const mktAssertions = exactSuiteAssertions(x.mktReport, MKT_WITNESS_SUITE, "P06_MKT", tokens)
+	requireCaseIdentities(mktAssertions, MKT_REQUIRED_CASES, "P06_MKT", tokens)
+
+	// ---- 4. cross-scope reuse: the EXACT bytes of this invocation's C5 /
+	//         AIO / MKT / S02 dependencies validated by their OWN adapters --
+	const reportRefOf = (role: string): { file: string; sha256: string } | undefined =>
+		artifactRefs(x.receipt).find((r) => r.role === role)
+	const sameRef = (bound: { file: string; sha256: string } | { token: string }, role: string, label: string): void => {
+		if ("token" in bound) {
+			tokens.push(`${label}_SEMANTIC_REPORT_REF:${bound.token}`)
+			return
+		}
+		const mine = reportRefOf(role)
+		if (mine === undefined) {
+			tokens.push(`${label}_OWN_ROLE_MISSING:${role}`)
+			return
+		}
+		if (bound.file !== mine.file || bound.sha256 !== mine.sha256) {
+			tokens.push(`${label}_REPORT_NOT_THE_SEMANTIC_BOUND_BYTES`)
+		}
+	}
+	sameRef(aa01ScopeSemanticReportRef("SP-X14-3D-REAL-PARSER", evidenceDir), "raw-report", "P06_X14")
+	sameRef(aa01ScopeSemanticReportRef("SP-S02-BARRIER", evidenceDir), "raw-report", "P06_S02")
+	sameRef(aa01ScopeSemanticReportRef("SP-AUTO-IDENTITY-ORDER", evidenceDir), "a2-identity-report", "P06_AIO")
+	sameRef(aa01ScopeSemanticReportRef("SP-MKT-ROOT-DOWNSTREAM", evidenceDir), "mkt-report", "P06_MKT")
+	for (const dep of [
+		"SP-X14-3D-REAL-PARSER",
+		"SP-S02-BARRIER",
+		"SP-AUTO-IDENTITY-ORDER",
+		"SP-MKT-ROOT-DOWNSTREAM",
+	] as const) {
+		const outcome = validateAa01ScopeAdapter(dep, evidenceDir, inv)
+		if (!outcome.ok) tokens.push(`P06_DEPENDENCY_SCOPE_REJECTED:${dep}:${outcome.tokens[0] ?? ""}`)
+	}
+	if (tokens.length > 0) return { ok: false, tokens }
+
+	return runP06ObservationJoins(tokens, x)
+}
+
+/**
+ * A2 / A7 observation + effect joins, re-read from the ACTUAL artifact bytes of
+ * THIS invocation (never from a receipt-authored summary value).
+ */
+function runP06ObservationJoins(tokens: string[], x: P06SemanticInput): Aa01ScopeOutcome {
+	const { inv } = x
+
+	// ---- 5. A2 joins from the ACTUAL AIO observation bytes ------------------
+	const obsEnvelope = isRecord(x.aioObs.envelope) ? x.aioObs.envelope : {}
+	if (x.aioObs.scopeId !== "SP-AUTO-IDENTITY-ORDER") tokens.push("P06_AIO_OBSERVATION_SCOPE")
+	if (obsEnvelope.subjectHead !== inv.head) tokens.push("P06_AIO_OBSERVATION_HEAD")
+	if (obsEnvelope.subjectTree !== inv.tree) tokens.push("P06_AIO_OBSERVATION_TREE")
+	if (obsEnvelope.runId !== inv.runId) tokens.push("P06_AIO_OBSERVATION_RUN")
+	const aioCases = Array.isArray(x.aioObs.cases) ? (x.aioObs.cases as unknown[]).filter(isRecord) : []
+	const aioCaseIds = [...new Set(aioCases.map((c) => String(c.caseId ?? "")))].sort()
+	if (JSON.stringify(aioCaseIds) !== JSON.stringify([...AIO_REQUIRED_CASES].sort())) {
+		tokens.push(`P06_AIO_CASE_SET:${JSON.stringify(aioCaseIds)}`)
+	}
+	const eventsOf = (caseId: string): Array<Record<string, unknown>> =>
+		aioCases
+			.filter((c) => String(c.caseId ?? "") === caseId)
+			.flatMap((c) => (Array.isArray(c.events) ? (c.events as unknown[]).filter(isRecord) : []))
+	const countEvents = (caseId: string, kind: string, role?: string): number =>
+		eventsOf(caseId).filter((e) => e.kind === kind && (role === undefined || e.role === role)).length
+	if (countEvents("SP-AIO-1", "executor", "subject") !== 0) tokens.push("P06_A2_AIO1_SUBJECT_ADMISSION")
+	if (countEvents("SP-AIO-1", "executor", "control_no") !== 0) tokens.push("P06_A2_AIO1_MANUAL_NO_ADMISSION")
+	if (countEvents("SP-AIO-1", "executor", "control_yes") !== 1) tokens.push("P06_A2_AIO1_OWN_YES_ADMISSION")
+	const aio5Ids = new Set(
+		eventsOf("SP-AIO-5")
+			.filter((e) => e.kind === "executor")
+			.map((e) => String(e.toolCallId ?? ""))
+			.filter((v) => v.length > 0),
+	)
+	if (aio5Ids.size !== 2) tokens.push(`P06_A2_AIO5_DISTINCT_OCCURRENCES:${aio5Ids.size}`)
+	if (countEvents("SP-AIO-2", "epoch_fence", "subject") !== 1) tokens.push("P06_A2_AIO2_EPOCH_FENCE")
+	if (countEvents("SP-AIO-3", "epoch_fence", "subject") !== 1) tokens.push("P06_A2_AIO3_TERMINAL_FENCE")
+
+	// ---- 6. A7 joins from the ACTUAL S02 observation bytes ------------------
+	const s02Counts = isRecord(x.s02Obs.counts) ? x.s02Obs.counts : {}
+	if (x.s02Obs.scope_id !== "SP-S02-BARRIER") tokens.push("P06_A7_S02_OBSERVATION_SCOPE")
+	if (x.s02Obs.run_id !== inv.runId) tokens.push("P06_A7_S02_OBSERVATION_RUN")
+	const s02Subject = isRecord(x.s02Obs.subject) ? x.s02Obs.subject : {}
+	if (s02Subject.head !== inv.head) tokens.push("P06_A7_S02_OBSERVATION_HEAD")
+	if (s02Subject.tree !== inv.tree) tokens.push("P06_A7_S02_OBSERVATION_TREE")
+	if (s02Counts.sdkAdmissions !== 1) tokens.push(`P06_A7_S02_SDK_ADMISSIONS:${String(s02Counts.sdkAdmissions)}`)
+	if (s02Counts.prepares !== 0) tokens.push(`P06_A7_S02_PREPARES:${String(s02Counts.prepares)}`)
+	if (s02Counts.supervisors !== 0) tokens.push(`P06_A7_S02_SUPERVISORS:${String(s02Counts.supervisors)}`)
+
+	// ---- 7. A7 joins from the ACTUAL MKT evidence bytes ---------------------
+	if (x.d1.supervisorCount !== 1) tokens.push(`P06_A7_MKT_D1_SUPERVISOR:${String(x.d1.supervisorCount)}`)
+	if (x.d1.sandboxExecSpawnCount !== 0) tokens.push(`P06_A7_MKT_D1_NATIVE_SPAWN:${String(x.d1.sandboxExecSpawnCount)}`)
+	if (x.d3.supervisorCount !== 0) tokens.push(`P06_A7_MKT_D3_SUPERVISOR:${String(x.d3.supervisorCount)}`)
+	if (x.d4.forgedDecisions !== 0) tokens.push(`P06_A7_MKT_D4_FORGED_DECISIONS:${String(x.d4.forgedDecisions)}`)
+	if (x.d4.neighborCreateOnlyRule !== null) tokens.push("P06_A7_MKT_D4_NEIGHBOR_RULE")
+
+	return { ok: tokens.length === 0, tokens }
+}
+
+const p06Adapter: Aa01ScopeAdapter = {
+	id: "SP-P06-A2-A7-SCOPE",
+	parentRow: "P06",
+	semanticReceipt: "scope-sp-p06-a2-a7-scope-receipt.json",
+	reportRole: "raw-report",
+	artifactRoles: [
+		"raw-report",
+		"a2-lifecycle-report",
+		"a2-identity-report",
+		"a2-identity-observation",
+		"a7-s02-observation",
+		"mkt-report",
+		"mkt-d1-evidence",
+		"mkt-d3-evidence",
+		"mkt-d4-evidence",
+	],
+	sourceRoster: P06_SOURCE_ROSTER,
+	validate(evidenceDir, inv) {
+		const tokens: string[] = []
+		const r = readJsonAsset(evidenceDir, p06Adapter.semanticReceipt)
+		if ("token" in r) return { ok: false, tokens: [r.token] }
+		const receipt = r.value
+		validateEnvelope(p06Adapter, evidenceDir, inv, receipt, tokens)
+		if (tokens.length > 0) return { ok: false, tokens }
+
+		const rawJ = artifactJson(evidenceDir, receipt, "raw-report")
+		const lifeJ = artifactJson(evidenceDir, receipt, "a2-lifecycle-report")
+		const aioRepJ = artifactJson(evidenceDir, receipt, "a2-identity-report")
+		const aioObsJ = artifactJson(evidenceDir, receipt, "a2-identity-observation")
+		const s02ObsJ = artifactJson(evidenceDir, receipt, "a7-s02-observation")
+		const mktRepJ = artifactJson(evidenceDir, receipt, "mkt-report")
+		const d1J = artifactJson(evidenceDir, receipt, "mkt-d1-evidence")
+		const d3J = artifactJson(evidenceDir, receipt, "mkt-d3-evidence")
+		const d4J = artifactJson(evidenceDir, receipt, "mkt-d4-evidence")
+		for (const [label, x] of [
+			["raw-report", rawJ],
+			["a2-lifecycle-report", lifeJ],
+			["a2-identity-report", aioRepJ],
+			["a2-identity-observation", aioObsJ],
+			["a7-s02-observation", s02ObsJ],
+			["mkt-report", mktRepJ],
+			["mkt-d1-evidence", d1J],
+			["mkt-d3-evidence", d3J],
+			["mkt-d4-evidence", d4J],
+		] as const) {
+			if ("token" in x) tokens.push(`${label}:${x.token}`)
+		}
+		if (tokens.length > 0) return { ok: false, tokens }
+		const rawReport = (rawJ as { value: Record<string, unknown> }).value
+		const lifeReport = (lifeJ as { value: Record<string, unknown> }).value
+		const aioReport = (aioRepJ as { value: Record<string, unknown> }).value
+		const aioObs = (aioObsJ as { value: Record<string, unknown> }).value
+		const s02Obs = (s02ObsJ as { value: Record<string, unknown> }).value
+		const mktReport = (mktRepJ as { value: Record<string, unknown> }).value
+		const d1 = (d1J as { value: Record<string, unknown> }).value
+		const d3 = (d3J as { value: Record<string, unknown> }).value
+		const d4 = (d4J as { value: Record<string, unknown> }).value
+
+		// ---- 1. frozen contract owns M03/M13/M21 + permits the abstract-only
+		//         exclusion; P06 keeps ABSTRACT_ONLY_EXCLUSION (no concrete kill) --
+		const contractText = readFileSync(join(ROOT, P06_CONTRACT_PATH), "utf8")
+		const cf = aa01P06ContractFacts(contractText)
+		if (JSON.stringify([...cf.families].sort()) !== JSON.stringify([...P06_REQUIRED_FAMILIES].sort())) {
+			tokens.push("P06_CONTRACT_FAMILY_MISMATCH")
+		}
+		if (cf.abstractPermitted !== true) tokens.push("P06_CONTRACT_ABSTRACT_EXCLUSION_NOT_PERMITTED")
+		if (cf.disposition !== P06_DISPOSITION) tokens.push("P06_CONTRACT_DISPOSITION_NOT_ABSTRACT_EXCLUSION")
+		if (cf.variants.length !== 0) tokens.push("P06_CONTRACT_FAUX_MUTANT_VARIANTS")
+		const p06Row = AA01_CORRESPONDENCE_ROWS.find((row) => row.id === "P06")
+		if (p06Row === undefined) tokens.push("P06_ROSTER_ROW_MISSING")
+		else {
+			if (p06Row.disposition !== P06_DISPOSITION) tokens.push("P06_ROSTER_DISPOSITION_MISMATCH")
+			if (p06Row.kind !== "required") tokens.push("P06_ROSTER_KIND_MISMATCH")
+		}
+
+		// ---- 2. reviewed typed production ingress + transition mapping -
+		//         conserved and bound to the committed source roster -----------
+		for (const spec of P06_INGRESS_ROSTER) {
+			if (!p06Adapter.sourceRoster.includes(spec.path)) tokens.push(`P06_INGRESS_NOT_IN_ROSTER:${spec.id}`)
+		}
+		if (JSON.stringify(P06_ALLOWED_DECISION_CLASSES) !== JSON.stringify(["allow", "ask", "deny"])) {
+			tokens.push("P06_DECISION_CLASS_DOMAIN_CHANGED")
+		}
+		for (const tok of P06_FORBIDDEN_INGRESS_TOKENS) {
+			if (P06_INGRESS_GOVERNING.toLowerCase().includes(tok)) {
+				tokens.push(`P06_FABRICATED_SEPARATE_AUTHORITY_TOKEN:${tok}`)
+			}
+			if (P06_INGRESS_TRANSITION.toLowerCase().includes(tok)) {
+				tokens.push(`P06_FABRICATED_SEPARATE_AUTHORITY_TOKEN:${tok}`)
+			}
+		}
+		if (P06_INGRESS_GOVERNING.trim().length === 0) tokens.push("P06_INGRESS_GOVERNING_EMPTY")
+		if (P06_INGRESS_TRANSITION.trim().length === 0) tokens.push("P06_INGRESS_TRANSITION_EMPTY")
+		// The actual operator ingress source must remain an ordinary YES/NO
+		// webview response ingress (no fabricated separate satisfaction route).
+		const operatorIngress = readFileSync(join(ROOT, "apps/vscode/src/core/controller/task/askResponse.ts"), "utf8")
+		if (!/yesButtonClicked/.test(operatorIngress) || !/noButtonClicked/.test(operatorIngress)) {
+			tokens.push("P06_OPERATOR_INGRESS_SHAPE_CHANGED")
+		}
+
+		return runP06Semantic(tokens, {
+			inv,
+			evidenceDir,
+			receipt,
+			rawReport,
+			lifeReport,
+			aioReport,
+			aioObs,
+			s02Obs,
+			mktReport,
+			d1,
+			d3,
+			d4,
+		})
+	},
+}
+
 /** Registered adapter map, keyed by the frozen scope id. */
 export const AA01_SCOPE_ADAPTERS: ReadonlyMap<string, Aa01ScopeAdapter> = new Map(
-	[mktAdapter, x14Adapter, s02Adapter, aioAdapter, queueAdapter].map((a) => [a.id, a] as const),
+	[mktAdapter, x14Adapter, s02Adapter, aioAdapter, queueAdapter, p06Adapter].map((a) => [a.id, a] as const),
 )
 
 /**

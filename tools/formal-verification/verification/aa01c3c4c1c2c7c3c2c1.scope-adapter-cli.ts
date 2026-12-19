@@ -57,6 +57,17 @@ const ROLE_FILES: Readonly<Record<string, ReadonlyArray<{ role: string; file: st
 		{ role: "publication-artifact", file: "sp-queue-publication-artifact.json" },
 		{ role: "consumer-out", file: "sp-queue-consumer-out.json" },
 	],
+	"SP-P06-A2-A7-SCOPE": [
+		{ role: "raw-report", file: "vitest-agents-source.json" },
+		{ role: "a2-lifecycle-report", file: "vitest-default.json" },
+		{ role: "a2-identity-report", file: "sp-aio-source-bound-report.json" },
+		{ role: "a2-identity-observation", file: "sp-aio-identity-order-artifact.json" },
+		{ role: "a7-s02-observation", file: "sp-s02-barrier-observation.json" },
+		{ role: "mkt-report", file: "mkt-report.json" },
+		{ role: "mkt-d1-evidence", file: "D1-canonical-positive.evidence.json" },
+		{ role: "mkt-d3-evidence", file: "D3-unresolvable-raw-root.evidence.json" },
+		{ role: "mkt-d4-evidence", file: "D4-isolation.evidence.json" },
+	],
 }
 
 function flags(): Map<string, string> {
@@ -138,6 +149,7 @@ function scopeNegatives(): Negative[] {
 	if (scopeId === "SP-S02-BARRIER") return s02Negatives()
 	if (scopeId === "SP-AUTO-IDENTITY-ORDER") return aioNegatives()
 	if (scopeId === "SP-QUEUE-PROJECTION-JOIN") return queueNegatives()
+	if (scopeId === "SP-P06-A2-A7-SCOPE") return p06Negatives()
 	if (scopeId !== "SP-MKT-ROOT-DOWNSTREAM") return []
 	return [
 		{
@@ -555,6 +567,120 @@ function queueNegatives(): Negative[] {
 			rebind: false,
 			mutate: (dir) => {
 				rmSync(join(dir, QUEUE_HOST_REPORT), { force: true })
+			},
+		},
+	]
+}
+
+/**
+ * SP-P06-A2-A7-SCOPE negatives: bounded semantic controls on owned COPIES.
+ * Every rehashed control REBINDS the mutated artifact digest into the receipt
+ * first, so rejection at the NAMED semantic boundary is never a checksum
+ * mismatch. The controls cover the P06 obligations: scope/family/contract
+ * contradiction, source/ingress contradiction and observed effect binding.
+ */
+const P06_RAW_REPORT = "vitest-agents-source.json"
+const P06_LIFECYCLE_REPORT = "vitest-default.json"
+const P06_AIO_REPORT = "sp-aio-source-bound-report.json"
+const P06_AIO_OBSERVATION = "sp-aio-identity-order-artifact.json"
+const P06_S02_OBSERVATION = "sp-s02-barrier-observation.json"
+const P06_MKT_REPORT = "mkt-report.json"
+const P06_MKT_D4 = "D4-isolation.evidence.json"
+
+function p06Negatives(): Negative[] {
+	return [
+		{
+			// The semantic receipt claims a different P06 parent row: rejected at
+			// the envelope, not by a digest mismatch.
+			name: "p06_wrong_parent_row",
+			semanticBoundary: "WRONG_PARENT_ROW",
+			rebind: false,
+			mutate: (dir) => {
+				rewriteJsonAsset(dir, adapter.semanticReceipt, (receipt) => {
+					receipt.parent_row = "P15"
+				})
+			},
+		},
+		{
+			// Observed A2 effect binding contradiction: the AIO observation says a
+			// stale subject executor did run (rehashed, self-consistent bytes).
+			name: "p06_a2_observed_effect_subject_admission",
+			semanticBoundary: "P06_A2_AIO1_SUBJECT_ADMISSION",
+			rebind: true,
+			mutate: (dir) => {
+				rewriteJsonAsset(dir, P06_AIO_OBSERVATION, (obs) => {
+					const cases = obs.cases as Array<Record<string, unknown>>
+					const one = cases.find((c) => c.caseId === "SP-AIO-1")!
+					const events = one.events as Array<Record<string, unknown>>
+					events.push({ seq: 99, kind: "executor", role: "subject", toolCallId: "tc_sp_aio1_a" })
+				})
+			},
+		},
+		{
+			// Observed A7 effect binding contradiction: the S02 observation says a
+			// supervisor was started on the unavailable-seatbelt refusal.
+			name: "p06_a7_observed_s02_supervisor",
+			semanticBoundary: "P06_A7_S02_SUPERVISORS",
+			rebind: true,
+			mutate: (dir) => {
+				rewriteJsonAsset(dir, P06_S02_OBSERVATION, (obs) => {
+					const counts = obs.counts as Record<string, unknown>
+					counts.supervisors = 1
+				})
+			},
+		},
+		{
+			// Source/config contradiction: the C5 "raw-report" artifact is swapped
+			// for the default-config report (the old plain-config defect shape).
+			name: "p06_wrong_config_suite_set",
+			semanticBoundary: "P06_C5_SUITE_SET_MISMATCH",
+			rebind: true,
+			mutate: (dir) => {
+				copyFileSync(join(dir, P06_LIFECYCLE_REPORT), join(dir, P06_RAW_REPORT))
+			},
+		},
+		{
+			// Report/reference substitution: the AIO report bound as the P06
+			// a2-identity-report role is substituted by a different green report
+			// that the AIO semantic receipt does NOT bind.
+			name: "p06_a2_identity_report_substitution",
+			semanticBoundary: "P06_AIO_REPORT_NOT_THE_SEMANTIC_BOUND_BYTES",
+			rebind: true,
+			mutate: (dir) => {
+				copyFileSync(join(dir, P06_MKT_REPORT), join(dir, P06_AIO_REPORT))
+			},
+		},
+		{
+			// Observed A7 MKT effect contradiction (rehashed evidence bytes).
+			name: "p06_a7_mkt_forged_decisions",
+			semanticBoundary: "P06_A7_MKT_D4_FORGED_DECISIONS",
+			rebind: true,
+			mutate: (dir) => {
+				rewriteJsonAsset(dir, P06_MKT_D4, (d4) => {
+					d4.forgedDecisions = 1
+				})
+			},
+		},
+		{
+			// Foreign invocation subject in the semantic receipt envelope.
+			name: "p06_foreign_subject_in_receipt",
+			semanticBoundary: "RECEIPT_SUBJECT_HEAD_MISMATCH",
+			rebind: false,
+			mutate: (dir) => {
+				rewriteJsonAsset(dir, adapter.semanticReceipt, (receipt) => {
+					const subject = receipt.subject as Record<string, unknown>
+					subject.head = "0".repeat(40)
+				})
+			},
+		},
+		{
+			// Absent dependency semantic receipt: the dependency scope cannot be
+			// validated, so P06 stays fail-closed.
+			name: "p06_missing_dependency_scope_receipt",
+			semanticBoundary: "P06_X14_SEMANTIC_REPORT_REF",
+			rebind: false,
+			mutate: (dir) => {
+				rmSync(join(dir, "scope-sp-x14-3d-real-parser-receipt.json"), { force: true })
 			},
 		},
 	]

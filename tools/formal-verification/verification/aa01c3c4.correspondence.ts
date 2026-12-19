@@ -30,9 +30,15 @@ import {
 	validateReportSchema,
 } from "./aa01c3c4.production-mutants.report"
 import {
+	AA01C5_PROBE_REQUEST,
+	AA01C5_PROBE_RESPONSE,
+	AA01C5_PROBE_STDERR,
 	AA01C5_REPORT_NAME,
+	AA01C5_S02_OBSERVATION,
+	AA01C5_X14_OBSERVATION,
 	runAa01C5Producer,
 } from "./aa01c3c4c1c2c7c3c2c2.c5-producer"
+import { AA01_MKT_REPORT_NAME, runAa01MktProducer } from "./aa01c3c4c1c2c7c3c2c4.mkt-producer"
 import {
 	AA01_AIO_OBSERVATION,
 	AA01_AIO_REPORT_NAME,
@@ -229,6 +235,16 @@ lines.push(`AA01C3C4_AIO_REPORT_SHA256=${aioResult.reportSha256}`)
 lines.push(`AA01C3C4_AIO_OBSERVATION=${aioResult.observationName}`)
 lines.push(`AA01C3C4_AIO_OBSERVATION_SHA256=${aioResult.observationSha256}`)
 
+// ---- 3c. SP-MKT-ROOT-DOWNSTREAM dedicated scope run (own bound suite) ----
+// The mktemp downstream witness suite is NOT part of AA01_SUITES, so it runs as
+// a dedicated scope run through the SAME promoted producer family. It emits its
+// own raw report + the actual observed D1/D2/D3/D4 evidence artifacts.
+const mktResult = runAa01MktProducer({ outDir, head: subjectHead, tree: subjectTree, runId })
+if (!mktResult.ok) failures.push(`MKT_PRODUCER: ${mktResult.tokens.join(",")}`)
+lines.push(`AA01C3C4_MKT_PRODUCER=${mktResult.ok ? "OK" : "FAILED"}`)
+lines.push(`AA01C3C4_MKT_REPORT=${mktResult.reportName}`)
+lines.push(`AA01C3C4_MKT_REPORT_SHA256=${mktResult.reportSha256}`)
+
 /**
  * Produce the registered scope semantic receipt from the actual evidence-dir
  * bytes (the SAME shape as the scope-adapter CLI `produce`), then validate the
@@ -270,8 +286,21 @@ function produceAndValidateScope(
 	if (!outcome.ok) failures.push(`SCOPE_ADAPTER_REJECTED: ${scopeId}: ${outcome.tokens.slice(0, 4).join(",")}`)
 	lines.push(`AA01C3C4_SCOPE_${scopeId.replace(/[^A-Za-z0-9]/g, "_")}_ADAPTER=${outcome.ok ? "ACCEPTED" : "REJECTED"}`)
 }
-// Both newly promoted scopes (P09 AIO, P15 queue join) go through the shared
-// adapter registry under this invocation envelope.
+// All six registered scopes go through the SAME shared adapter registry under
+// THIS invocation envelope. The shared C5 producer served the agents-source
+// group ONCE; its accepted report + observation bytes are reused here for both
+// C5 scopes, and (with the AIO / MKT / S02 bytes) for the composed P06 scope.
+produceAndValidateScope("SP-X14-3D-REAL-PARSER", [
+	{ role: "raw-report", file: AA01C5_REPORT_NAME },
+	{ role: "observation", file: AA01C5_X14_OBSERVATION },
+	{ role: "probe-request", file: AA01C5_PROBE_REQUEST },
+	{ role: "probe-response", file: AA01C5_PROBE_RESPONSE },
+	{ role: "probe-stderr", file: AA01C5_PROBE_STDERR },
+])
+produceAndValidateScope("SP-S02-BARRIER", [
+	{ role: "raw-report", file: AA01C5_REPORT_NAME },
+	{ role: "observation", file: AA01C5_S02_OBSERVATION },
+])
 produceAndValidateScope("SP-AUTO-IDENTITY-ORDER", [
 	{ role: "raw-report", file: AA01_AIO_REPORT_NAME },
 	{ role: "observation", file: AA01_AIO_OBSERVATION },
@@ -281,6 +310,28 @@ produceAndValidateScope("SP-QUEUE-PROJECTION-JOIN", [
 	{ role: "host-report", file: AA01_QUEUE_HOST_REPORT },
 	{ role: "publication-artifact", file: AA01_QUEUE_ARTIFACT },
 	{ role: "consumer-out", file: AA01_QUEUE_CONSUMER_OUT },
+])
+produceAndValidateScope("SP-MKT-ROOT-DOWNSTREAM", [
+	{ role: "raw-report", file: AA01_MKT_REPORT_NAME },
+	{ role: "d1-evidence", file: "D1-canonical-positive.evidence.json" },
+	{ role: "d1-profile", file: "D1-canonical-positive.profile.txt" },
+	{ role: "d2-evidence", file: "D2-raw-fallback-alias.evidence.json" },
+	{ role: "d2-profile", file: "D2-raw-fallback-alias.profile.txt" },
+	{ role: "d3-evidence", file: "D3-unresolvable-raw-root.evidence.json" },
+	{ role: "d4-evidence", file: "D4-isolation.evidence.json" },
+])
+// P06 depends on the already-validated C5 (X14/S02), AIO and MKT scopes from
+// THIS SAME invocation: produce it only after its dependencies are available.
+produceAndValidateScope("SP-P06-A2-A7-SCOPE", [
+	{ role: "raw-report", file: AA01C5_REPORT_NAME },
+	{ role: "a2-lifecycle-report", file: "vitest-default.json" },
+	{ role: "a2-identity-report", file: AA01_AIO_REPORT_NAME },
+	{ role: "a2-identity-observation", file: AA01_AIO_OBSERVATION },
+	{ role: "a7-s02-observation", file: AA01C5_S02_OBSERVATION },
+	{ role: "mkt-report", file: AA01_MKT_REPORT_NAME },
+	{ role: "mkt-d1-evidence", file: "D1-canonical-positive.evidence.json" },
+	{ role: "mkt-d3-evidence", file: "D3-unresolvable-raw-root.evidence.json" },
+	{ role: "mkt-d4-evidence", file: "D4-isolation.evidence.json" },
 ])
 
 /** Resolve one EXACT registered case identity against its raw report. */
@@ -449,8 +500,8 @@ const c5ScopeDetailLines: string[] = []
 	}
 }
 
-// ---- 7. PROMOTED scope records (SP-AUTO-IDENTITY-ORDER + SP-QUEUE-PROJECTION-JOIN)
-// Both semantic receipts were produced above from the ACTUAL evidence-dir bytes
+// ---- 7. PROMOTED scope records (AIO, queue join, MKT, composed P06) ----
+// Every semantic receipt was produced above from the ACTUAL evidence-dir bytes
 // and validated through the ONE shared adapter registry under this invocation.
 // The SCOPE record references the EXACT report the registered semantic receipt
 // binds (`aa01ScopeSemanticReportRef`), never an unrelated green report.
@@ -459,6 +510,8 @@ const promotedScopeDetailLines: string[] = []
 	for (const spec of [
 		{ id: "SP-AUTO-IDENTITY-ORDER", parentRow: "P09", fallbackReport: AA01_AIO_REPORT_NAME },
 		{ id: "SP-QUEUE-PROJECTION-JOIN", parentRow: "P15", fallbackReport: AA01_QUEUE_CONSUMER_REPORT },
+		{ id: "SP-MKT-ROOT-DOWNSTREAM", parentRow: "C-MKTEMP-EVIDENCE-SCOPE", fallbackReport: AA01_MKT_REPORT_NAME },
+		{ id: "SP-P06-A2-A7-SCOPE", parentRow: "P06", fallbackReport: AA01C5_REPORT_NAME },
 	] as const) {
 		const bound = aa01ScopeSemanticReportRef(spec.id, outDir)
 		const reportFileName = "token" in bound ? spec.fallbackReport : bound.file
