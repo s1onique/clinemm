@@ -1,0 +1,19 @@
+$ cd apps/vscode && ./node_modules/.bin/vitest run --config vitest.config.ts src/sdk/code-intelligence-tool.test.ts
+(node:94548) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:94584) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/code-intelligence-tool.test.ts (21 tests) 41ms
+
+ Test Files  1 passed (1)
+      Tests  21 passed (21)
+   Start at  02:47:35
+   Duration  3.95s (transform 2.64s, setup 3.70s, import 42ms, tests 41ms, environment 0ms)
+
+EXIT=0

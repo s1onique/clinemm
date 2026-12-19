@@ -1,0 +1,56 @@
+{
+  "act_id": "ACT-CLINEMM-HAA-03-05",
+  "terminal_disposition": "D4 HAA03_05_READINESS_OR_EVIDENCE_BLOCKED",
+  "classification": "NEW_CORRECTNESS_CAPABILITY",
+  "entry_head": "e1a2bb1e9e4713dd0c42df490eb87b8cd3c7c39a",
+  "entry_tree": "5f86e31d1f7d0ccb42e658415043cac35f1b2803",
+  "subject_head": "e1a2bb1e9e4713dd0c42df490eb87b8cd3c7c39a",
+  "subject_tree": "5f86e31d1f7d0ccb42e658415043cac35f1b2803",
+  "production_delta": "NONE",
+  "checkpoint_a_decision": "BLOCKED — real built-in TS/JS provider cannot be executed on the authorized local route in this sandbox; D4 with exact reopen condition.",
+  "blocker_evidence": {
+    "vscode_test_harness": "Exit code: SIGSEGV (raw/vscode-test-real-provider-probe.log)",
+    "direct_electron_version": "rc=139 (SIGSEGV)",
+    "open_na_app": "error -54",
+    "osascript_gui_launch": "File permission error (-54)",
+    "installed_vscode_electron": "rc=139 (SIGSEGV)",
+    "crash": "EXC_BAD_ACCESS / SIGSEGV in Electron Framework (ElectronMain startup, IOKit IONotificationPortGetRunLoopSource)",
+    "prior_record": [
+      ".factory/evidence/ACT-CLINEMM-BACKGROUND-NOTIFY-COMPLETION-AUTHORITY-LIVE-QUALIFICATION01/01-electron-sandbox-blocker.md",
+      ".factory/evidence/ACT-CLINEMM-ELM-SEAM12-DCB-LIVE-QUALIFICATION01/live-captures/01-harness-launch-result.txt"
+    ]
+  },
+  "s08_disposition": "NOT_EXECUTED (ALS-05 s08-not-executed.md); no later real-provider witness found",
+  "selected_real_provider_and_operation": "NOT_EXECUTED (would be built-in TS/JS provider via vscode.executeDefinitionProvider, definition)",
+  "selected_production_seams": [
+    "apps/vscode/src/sdk/code-intelligence-tool.ts",
+    "apps/vscode/src/sdk/code-intelligence-vscode-host.ts",
+    "apps/vscode/src/hosts/vscode/code-intelligence-editor-host.ts",
+    "sdk/packages/core/src/extensions/tools/executors/source-revision.ts",
+    "sdk/packages/core/src/extensions/tools/executors/file-read.ts",
+    "sdk/packages/core/src/extensions/tools/executors/editor.ts",
+    "sdk/packages/core/src/extensions/tools/definitions.ts",
+    "sdk/packages/core/src/extensions/tools/schemas.ts",
+    "sdk/packages/core/src/session/services/message-builder.ts"
+  ],
+  "semantic_observation_source_correspondence": "NOT_ESTABLISHED (incumbent ALS result carries only locations + documentVersion; no source excerpt / raw-byte digest / revision assertion)",
+  "gates": {
+    "repository_hygiene": "PASS EXIT=0 (21698 tracked paths, 0 ephemeral root fixtures) — raw/repository-hygiene.log",
+    "extension_typecheck": "PASS EXIT=0 (cd apps/vscode && bun x tsc --noEmit) — raw/extension-typecheck.log",
+    "als_tool_incumbent_tests": "21/21 PASS EXIT=0 — raw/als-code-intelligence-tool-tests.log",
+    "haa030304_incumbent_core": "38/38 PASS EXIT=0 — raw/haah030304-incumbent-core-conservation.log",
+    "sdk_artifact_freshness": "NOT_EXECUTED (no production delta, source-only; no rebuild claimed)",
+    "formal_verification": "NOT_EXECUTED",
+    "live_qualification": "NOT_EXECUTED",
+    "push": "NOT_PERFORMED"
+  },
+  "limitations": [
+    "Real provider unavailable on the authorized local route (Electron SIGSEGV) — SB01..SB07 NOT_EXECUTED.",
+    "No production change; W1 adaptation not attempted while W0 blocked.",
+    "External-writer atomicity NOT_ESTABLISHED.",
+    "Semantic correctness / rename completeness NOT_ESTABLISHED.",
+    "Model attention / live adoption NOT_ESTABLISHED.",
+    "No VSIX installation, release or push."
+  ],
+  "successor_or_reopen_condition": "An operator session on this source subject with kernel permission to spawn Chromium/Electron (or an operator-launched isolated Extension Development Host) that can invoke code_intelligence definition on a disposable TS/JS fixture; then re-run W0/SB01."
+}

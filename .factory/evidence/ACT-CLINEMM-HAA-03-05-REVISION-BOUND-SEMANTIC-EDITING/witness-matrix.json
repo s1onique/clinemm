@@ -1,0 +1,79 @@
+{
+  "act_id": "ACT-CLINEMM-HAA-03-05",
+  "disposition": "D4 HAA03_05_READINESS_OR_EVIDENCE_BLOCKED",
+  "checkpoint_a": "BLOCKED — real built-in TS/JS provider cannot be executed on the authorized local route (Electron SIGSEGV). No provider substitution; no synthetic success.",
+  "rows": [
+    {
+      "id": "SB01",
+      "name": "Real provider",
+      "status": "NOT_EXECUTED",
+      "evidence_classification": "ENVIRONMENT_BLOCKED",
+      "seam": "vscode-test harness / direct Electron launch of .vscode-test/vscode-darwin-arm64-1.103.0 to reach vscode.executeDefinitionProvider",
+      "substitutions": "NONE",
+      "evidence_ref": "raw/vscode-test-real-provider-probe.log (Exit code: SIGSEGV); README section 1 probe table"
+    },
+    {
+      "id": "SB02",
+      "name": "Source correspondence",
+      "status": "NOT_EXECUTED",
+      "evidence_classification": "SOURCE_MAPPED_ONLY",
+      "seam": "signal: incumbent ALS result carries only locations + documentVersion, no source excerpt / content digest / revision assertion (source map README section 3)",
+      "substitutions": "NONE",
+      "evidence_ref": "README section 3; admission.json source_blob_identities"
+    },
+    {
+      "id": "SB03",
+      "name": "Coordinate and encoding conservation",
+      "status": "NOT_EXECUTED",
+      "evidence_classification": "SOURCE_MAPPED_ONLY",
+      "seam": "readProviderRange 0-based -> 1-based; UTF-16 column via lineAt().text.length — mapped, not executed against a real provider",
+      "substitutions": "NONE",
+      "evidence_ref": "README section 3"
+    },
+    {
+      "id": "SB04",
+      "name": "Unqualified observation",
+      "status": "NOT_EXECUTED",
+      "evidence_classification": "BLOCKED",
+      "seam": "depends on a running real provider",
+      "substitutions": "NONE",
+      "evidence_ref": "README section 1"
+    },
+    {
+      "id": "SB05",
+      "name": "Real consumer delivery",
+      "status": "NOT_EXECUTED",
+      "evidence_classification": "BLOCKED",
+      "seam": "depends on SB01/SB02 qualified semantic/source evidence",
+      "substitutions": "NONE",
+      "evidence_ref": "README section 3"
+    },
+    {
+      "id": "SB06",
+      "name": "Composed authorized edit",
+      "status": "NOT_EXECUTED",
+      "evidence_classification": "BLOCKED",
+      "seam": "depends on SB05 delivered semantic/source observation",
+      "substitutions": "NONE",
+      "evidence_ref": "README section 1"
+    },
+    {
+      "id": "SB07",
+      "name": "Refusal/authority conservation",
+      "status": "NOT_EXECUTED",
+      "evidence_classification": "BLOCKED",
+      "seam": "parent refusal controls not re-executed on a selected composition (no composition exists)",
+      "substitutions": "NONE",
+      "evidence_ref": "README section 1"
+    },
+    {
+      "id": "SB08",
+      "name": "Legacy conservation",
+      "status": "PARTIAL",
+      "evidence_classification": "INCUMBENT_SOURCE_TESTS_WITH_HOST_DOUBLES",
+      "seam": "code-intelligence-tool.test.ts 21/21 PASS; HAA-03-03/04 core 38/38 PASS at ENTRY_HEAD",
+      "substitutions": "host doubles inside incumbent tests (not real provider) — not counted as SB01",
+      "evidence_ref": "raw/als-code-intelligence-tool-tests.log; raw/haah030304-incumbent-core-conservation.log"
+    }
+  ]
+}

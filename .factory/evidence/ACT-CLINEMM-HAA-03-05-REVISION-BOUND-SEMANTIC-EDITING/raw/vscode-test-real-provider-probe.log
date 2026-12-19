@@ -1,0 +1,6 @@
+(node:73097) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+- Resolving version...
+[32m✔[39m Validated version: 1.103.0
+[32m✔[39m Found existing install in /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode/.vscode-test/vscode-darwin-arm64-1.103.0
+Exit code:   SIGSEGV

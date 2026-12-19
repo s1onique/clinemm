@@ -1,0 +1,47 @@
+{
+  "act_id": "ACT-CLINEMM-HAA-03-05",
+  "classification": "NEW_CORRECTNESS_CAPABILITY",
+  "disposition": "D4 HAA03_05_READINESS_OR_EVIDENCE_BLOCKED",
+  "repository": {
+    "root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm",
+    "origin": "git@github.com:s1onique/clinemm.git",
+    "branch": "main",
+    "entry_head": "e1a2bb1e9e4713dd0c42df490eb87b8cd3c7c39a",
+    "entry_tree": "5f86e31d1f7d0ccb42e658415043cac35f1b2803",
+    "tracked_staged_status": "CLEAN (git status --short empty at entry)",
+    "active_git_operation": "NONE (no MERGE_HEAD/REBASE_HEAD/CHERRY_PICK_HEAD; pre-existing stale .git/AUTO_MERGE present)",
+    "protected_stashes": [
+      { "ref": "stash@{0}", "oid": "cb839fdfc7e47df720c924c98b9ec6a744b0226d", "subject": "On main: daf01-wip" },
+      { "ref": "stash@{1}", "oid": "7e501263a5a52a1793458e4d273ab29f9622461d", "subject": "WIP on main: b2bf0c6c1 ..." }
+    ],
+    "foreign_worktrees": "13 prunable /private/tmp entries (not touched, not removed)"
+  },
+  "predecessor": {
+    "evidence_root": ".factory/evidence/ACT-CLINEMM-HAA-03-04-COMPOSED-REVISION-AUTHORITY-CORRESPONDENCE/",
+    "manifest_check": "shasum -a 256 -c SHA256SUMS -> 13/13 OK",
+    "disposition": "D1 HAA03_04_COMPOSED_REVISION_AUTHORITY_SOURCE_QUALIFIED",
+    "preserved_unchanged": true
+  },
+  "als_readiness": {
+    "s08_disposition": "NOT_EXECUTED (ACT-CLINEMM-ALS-05/s08-not-executed.md); no later accepted real-provider witness in .factory/evidence/",
+    "real_provider_launchable_locally": false,
+    "blocker": "Electron/Chromium spawn SIGSEGV (EXC_BAD_ACCESS) in this sandbox; GUI launch -54; see README section 1"
+  },
+  "source_blob_identities": {
+    "apps/vscode/src/sdk/code-intelligence-tool.ts": "4c5b2ea074ad899507567c13ebcb7e4b4bc93033",
+    "apps/vscode/src/sdk/code-intelligence-vscode-host.ts": "0f3e96daa9715076c12f7a3c026b8dfc081c02f0",
+    "apps/vscode/src/hosts/vscode/code-intelligence-editor-host.ts": "a43a087f5fd0ae24c8d0d5d780233574618f979d",
+    "apps/vscode/src/sdk/code-intelligence-session-authority.ts": "a982b2276034ad2b73926851ddd5b26aaf4210ff",
+    "apps/vscode/src/sdk/vscode-runtime-builder.ts": "43381b55bc2a82b6bef277e17577d3ef50de0c21",
+    "apps/vscode/src/sdk/dogfood-feature-profile.ts": "fb952694d3ad50faf2346d5d06cf4b9cdfba8a33",
+    "sdk/packages/core/src/extensions/tools/executors/source-revision.ts": "98019985d29d07f2cbfb82bedbea30335149c391",
+    "sdk/packages/core/src/extensions/tools/executors/file-read.ts": "1808ae712f924babc740531c54006db6812d7577",
+    "sdk/packages/core/src/extensions/tools/executors/editor.ts": "53f60ff57342f8458a85a824d3bdf603b0df50c1",
+    "sdk/packages/core/src/extensions/tools/definitions.ts": "12317d03606cc4b1afdf9886462d8b04d95663e3",
+    "sdk/packages/core/src/extensions/tools/schemas.ts": "6b6f4270eb185cd5e1bcc07cce457734c8691d99",
+    "sdk/packages/core/src/session/services/message-builder.ts": "2b572b8bf066a603e9193a91ee1b6761e9800e6d"
+  },
+  "production_delta": "NONE",
+  "subject_head": "e1a2bb1e9e4713dd0c42df490eb87b8cd3c7c39a",
+  "subject_tree": "5f86e31d1f7d0ccb42e658415043cac35f1b2803"
+}

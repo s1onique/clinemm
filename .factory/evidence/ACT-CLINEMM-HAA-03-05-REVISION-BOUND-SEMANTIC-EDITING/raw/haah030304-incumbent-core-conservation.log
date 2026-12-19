@@ -1,0 +1,22 @@
+$ cd sdk/packages/core && ../../../node_modules/.bin/vitest run --config vitest.config.ts <haa0303/haa0304 shared>
+(node:94892) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/core
+
+(node:94914) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:94915) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:94913) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/extensions/tools/executors/editor.revision-lossless-scope.haa0304.test.ts (12 tests) 30ms
+ ✓ src/extensions/tools/executors/editor.revision-precondition.haa0303.test.ts (20 tests) 58ms
+ ✓ src/session/services/read-result-source-revision-carrier.haa0304.test.ts (6 tests) 28ms
+
+ Test Files  3 passed (3)
+      Tests  38 passed (38)
+   Start at  02:47:39
+   Duration  1.22s (transform 2.16s, setup 0ms, import 3.06s, tests 117ms, environment 0ms)
+
+EXIT=0
