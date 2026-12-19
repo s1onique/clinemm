@@ -1,0 +1,14 @@
+$ dafny --version
+4.11.0
+$ dafny verify vtk10.elm-obligation-eligibility.model.dfy
+
+Dafny program verifier finished with 3 verified, 0 errors
+verify_exit=0
+$ dafny verify vtk10.elm-obligation-eligibility.spec.dfy
+
+Dafny program verifier finished with 53 verified, 0 errors
+verify_exit=0
+$ dafny verify vtk10.elm-obligation-eligibility.census.dfy
+
+Dafny program verifier finished with 5 verified, 0 errors
+verify_exit=0

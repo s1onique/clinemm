@@ -1,0 +1,39 @@
+# MANIFEST — ACT-CLINEMM-VTK-10-02 evidence package
+# Evidence file hashes (this directory, excluding MANIFEST.txt):
+80defcdbbacd6d4eb12e3c53f048e0b9deae7ee8308d701958f27df0c236f878  ./w0/admission-and-custody.txt
+0ea703f420208def246b59d1a39dda57e875f54ca8bdb063bc1b1d4dc68d2bb0  ./w1/closure-and-spec-freeze.md
+13593e908447dbef02c942f4419cdb166dd96eeba9aad83c8002d615cc234b74  ./w2/formal-qualification.md
+e53ad9ee3324f6d29993f6eaf93cd177a9c5684b82c7d3aa1d4fe213a1a3c96b  ./w2/verification.log
+402573b3c1c5612c6dcc5f68e7be8b9fd50b2dbe4e579ebca4cb902e10a3170f  ./w3/correspondence.md
+ca95c68d6dad37cd18f9504255f5ecd85734f72651dfb3f00ffa0fa0f2f927a6  ./w3/l1-census-check.log
+339eec4869911d833c8164a1d44656d57139eb88fc9c019e85bb519f039ffda6  ./w3/l1-census-observed.log
+ca95c68d6dad37cd18f9504255f5ecd85734f72651dfb3f00ffa0fa0f2f927a6  ./w3/l2-elm-check.log
+0d9af072a4e9e2ca06e0fd5ce9e091353ff116da00cc68a548e691ddc99d8d27  ./w3/l2-elm-observed.log
+fb4b1b96739e11cdbe0995d063205eb0f8476ce370e76db4811d3984084af7c0  ./w3/l2-runner.log
+78519fbc6fe7aca481559366b562b6b81946a11d16552a83e16fc4dd83deac10  ./w3/l3-production-seam.log
+1d65d2a89d33833eaa5ae5c470a0daa833fc89d054a4300e18e6ac6a80a8d5a8  ./w4/adverse-roster.md
+c4987bb560aea49ae8a84c3b87771569057e57b64b3e79c5a3a707e0a7efe783  ./w4/adverse.log
+5f6acd60c0320bae15d7342c5db9553e137071ab405c55722e660bed187c33ed  ./w5/gate-extension-typecheck.log
+dfdf090a54466f6d2e2549d7acc35b33198787839e4411957b9f381a28b20484  ./w5/gate-repository-hygiene.log
+7203c88141fd81dcbeeef366eb24574bf1e491e326f7d31977b892072a6d849f  ./w5/terminal-report.md
+
+# Production subject blob hashes (Elm closure + compiled kernel):
+bf7685a6a3310973ef3e0bd2ab5b0a913df7f5ed2bb924bfc98b219ddfabd0e1  src/Transition.elm
+d567d748caf8d76dfc8bac9aa8ae8424927a48d7e6e82cbada6d40d13fd69b6c  src/Domain.elm
+c2da29dbd910eff51d35d94be300f4f03424bc59c0ce025205ed2ba50e405ed5  src/Codec.elm
+4f1954dc35baf25ebf61c8c851fa88dcb03a65ef29041dae258104d278e1461e  src/Main.elm
+3df8edf81ea4003cd4f9eb6c621a635c6a803904e47304f21280ebd00eb3f15c  vendor/task-work-ledger.js
+
+# ACT-local development-only artifacts:
+0ee86b7aaebcad6fee220a98700ce480cd47a994fde8f4e3e3598f7fc257be4b  tools/formal-verification/verification/vtk10.elm-eligibility.adapter.ts
+35269f642749170ce1c737d9a9348f788344372aff03112d15db2f5acb4f8089  tools/formal-verification/verification/vtk10.elm-eligibility.adverse.ts
+3aff3100bfa9e5e3b0f970fed0811b63bfd49a05d2262dd78fa94882d2a50e76  tools/formal-verification/verification/vtk10.elm-eligibility.l2-witness.ts
+47859f535fac4b64138bb642c5180d340865050072b14c7b3bbfc00f80e20076  tools/formal-verification/verification/vtk10.elm-obligation-eligibility.census-check.ts
+37719cd296c34d87dfbd8fb432d2b681dc64f4f1de5a403330757924832138eb  tools/formal-verification/verification/vtk10.elm-obligation-eligibility.census.dfy
+57ae2c24b6cca80d30f2f40b77a543dec260d0e0a67c4cb91c1505eb7e6ecb97  tools/formal-verification/verification/vtk10.elm-obligation-eligibility.census.expected.tsv
+ca213b9d21f80963caab1f8baf4f6577bd4b6c5d700fa307aa028b5adab8a693  tools/formal-verification/verification/vtk10.elm-obligation-eligibility.model.dfy
+21c8b8dfbf7f39dd8ee6c869dbd84592f53762736791719dda093607171edfd5  tools/formal-verification/verification/vtk10.elm-obligation-eligibility.spec.dfy
+18aeb98b13bf3d7ed880f3414ccad7e941a08bb1c82c0f6d7f0e79d7782fb57c  tools/formal-verification/verification/vtk10.elm-witness.L2Witness.elm
+
+# ACT-local production-seam test:
+de2047a2a69fcdb611ddf8ca8e5d4aa03e1098dca7242969c1af138cb6fb90f6  apps/vscode/src/sdk/__tests__/act-clinemm-vtk-10-02.elm-eligibility-correspondence.production-seam.test.ts

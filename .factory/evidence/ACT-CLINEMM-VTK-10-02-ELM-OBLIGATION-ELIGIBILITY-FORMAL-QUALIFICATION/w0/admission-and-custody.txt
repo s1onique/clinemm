@@ -1,0 +1,44 @@
+ACT-CLINEMM-VTK-10-02 — W0 ADMISSION AND CUSTODY
+=================================================
+
+ENTRY_HEAD  = d187174d4a0748acb611f7fca5b1a79ec887cbd2
+ENTRY_TREE  = cdecf5018ae14c2438714c6077a2e0ba40396bee
+BRANCH      = main
+ORIGIN      = s1onique/clinemm
+WORKTREE    = tracked worktree clean; no active git operation; no stashes; single worktree.
+
+PREDECESSOR EVIDENCE
+  .factory/evidence/ACT-CLINEMM-VTK-10-01-OBLIGATION-AUTHORITY-PRODUCTION-RECON
+    w1/authority-map.md, w2/domain-case-census.md, w3/witness-receipts.md,
+    w4/QUALIFICATION-CONTRACT.md, w5/MANIFEST.txt, w5/terminal-report.md
+  MANIFEST verification: 10/10 evidence file hashes OK.
+  Frozen source pins (apps/vscode/elm/task-work-ledger/):
+    src/Transition.elm       bf7685a6a3310973ef3e0bd2ab5b0a913df7f5ed2bb924bfc98b219ddfabd0e1  MATCH
+    src/Domain.elm           d567d748caf8d76dfc8bac9aa8ae8424927a48d7e6e82cbada6d40d13fd69b6c  MATCH
+    src/Codec.elm            c2da29dbd910eff51d35d94be300f4f03424bc59c0ce025205ed2ba50e405ed5  MATCH
+    src/Main.elm             4f1954dc35baf25ebf61c8c851fa88dcb03a65ef29041dae258104d278e1461e  MATCH
+    vendor/task-work-ledger.js 3df8edf81ea4003cd4f9eb6c621a635c6a803904e47304f21280ebd00eb3f15c  MATCH
+  The closure contract is therefore NOT stale: no closure source changed, so
+  the predecessor W1–W3 recon was not repeated.
+
+P2 (documentary, NONBLOCKING)
+  The prompt's historical VTK10_01_FINAL_HEAD=3c004c332df148e7a92805ab7356e6a67f793674
+  is absent from this object store. The predecessor ACT commit observable here
+  is eee2aaa0c33688e09ce40703d1d46c2716b2c853 (tree c968cbc9dc8d72e699542c62608c135dad17027e),
+  whose evidence/source scope is byte-identical to ENTRY_HEAD (empty diff).
+  Recorded only; not a blocker.
+
+TOOLCHAIN (unchanged, pinned; no opportunistic upgrade)
+  Dafny        4.11.0   (/run/current-system/sw/bin/dafny, on PATH)
+  Node         22.22.3  (/nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin, not on default PATH)
+  Bun          1.4.4    (/Volumes/UserData/Users/chistyakov/.bun/bin/bun)
+  Elm          0.19.2   (apps/vscode/elm/completion-authority/vendor/elm, the repo-pinned compiler)
+  ELM_HOME     /tmp/elm-home (the shared writable package cache; ~/.elm is absent/read-only)
+  Incumbent VTK gate tools/formal-verification/gate/vtk-qualify.ts is TypeScript-only:
+  no Elm kernel is registered there and no supported Elm qualification mechanism
+  existed to reuse. No gate implementation delta was made (DEFAULT_GATE_IMPLEMENTATION_DELTA=0).
+
+INSPECTED DOCTRINE
+  tools/formal-verification/{qualify.sh,package.json,flake.nix,README.md},
+  tools/formal-verification/gate/{vtk-qualify,kernels}.ts, evidence conventions
+  of the predecessor ACT, effective Nix/npm pins (Dafny 4.11.0, Z3 4.16.0).
