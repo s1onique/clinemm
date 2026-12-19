@@ -1,0 +1,4 @@
+
+Dafny program verifier finished with 76 verified, 0 errors
+
+EXIT=0

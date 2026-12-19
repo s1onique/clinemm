@@ -1,0 +1,83 @@
+{
+  "act": "ACT-CLINEMM-VTK-CFP-04",
+  "fp": [
+    {
+      "id": "FP-01",
+      "statement": "Verified tool outcomes in the bounded domain are conserved across compaction within scope/capacity",
+      "abstract": "VERIFIED",
+      "production": "ESTABLISHED_BOUNDED",
+      "evidence": "CFP-02 K01-K06; W1-C02F both episodes exact; Q01-Q05 exact carried records"
+    },
+    {
+      "id": "FP-02",
+      "statement": "Canonical source identity/provenance is preserved",
+      "abstract": "NOT_EXECUTED (carried text does not carry canonical toolUseId)",
+      "production": "PARTIAL",
+      "evidence": "W1-C03F: canonical identity verified independently over posso perso canonical transcript (host.readSessionMessages); carried line does NOT contain canonical ids"
+    },
+    {
+      "id": "FP-03",
+      "statement": "Carried facts are exact (alias order, tool label, status, subject classes, command count)",
+      "abstract": "VERIFIED",
+      "production": "ESTABLISHED_BOUNDED",
+      "evidence": "CFP-03 exact comparator over W1-C02F/Q01-Q05; adverse controls re-verified"
+    },
+    {
+      "id": "FP-04",
+      "statement": "Authority conservation across unrelated stores",
+      "abstract": "NOT_EXECUTED",
+      "production": "OUT_OF_SCOPE",
+      "evidence": "bounded to compaction sidecar + canonical transcript"
+    },
+    {
+      "id": "FP-05",
+      "statement": "Stale/cancelled/failed candidates cannot silently overwrite the committed projection",
+      "abstract": "VERIFIED (for declared predicate only)",
+      "production": "ESTABLISHED_BOUNDED",
+      "evidence": "Q01a stale_state refusal; Q03a queued cancellation; Q04a pre-write failure; Q04b acknowledgment-failed window characterized (state DID change, not claimed otherwise). NOTE correspondence gap G1 (timestamp fallback)."
+    },
+    {
+      "id": "FP-06",
+      "statement": "All TWL/terminal obligation lifecycle correctness",
+      "abstract": "NOT_EXECUTED",
+      "production": "NOT_ESTABLISHED",
+      "evidence": "transcript tool outcomes do not establish TWL lifecycle"
+    },
+    {
+      "id": "FP-07",
+      "statement": "Ordered authorized-event replay correspondence",
+      "abstract": "VERIFIED (Theorem_CFP04_PrefixReplayEquivalence over declared model)",
+      "production": "ESTABLISHED_BOUNDED",
+      "evidence": "Q02a authorized append admitted as valid prefix + canonical tail; 9-entry schedule witness; harness rows == frozen expected"
+    },
+    {
+      "id": "FP-08",
+      "statement": "Recovery correspondence (fresh host recovers the accepted winner)",
+      "abstract": "VERIFIED under explicit reopen-last-committed assumption",
+      "production": "ESTABLISHED_BOUNDED",
+      "evidence": "Q05a fresh host over same files; Q05b invalid sidecar not authoritative. Graceful in-process recreation only; power-loss NOT_CLAIMED"
+    },
+    {
+      "id": "FP-09",
+      "statement": "Consumer availability under the abstract carried map",
+      "abstract": "PARTIAL",
+      "production": "ESTABLISHED_BOUNDED (bounded projector result separate)",
+      "evidence": "kernel C(s) monotonicity alone is abstract PARTIAL; production projector result W1-C03F/Q01-Q05 kept separate; no model-cognition or provider-visible claim"
+    },
+    {
+      "id": "FP-10",
+      "statement": "Capacity/overflow and adversarial selection",
+      "abstract": "NOT_EXECUTED",
+      "production": "OPEN",
+      "evidence": "CFP-05 scope; fixture stays below MAX_CARRIED_OUTCOMES=12"
+    }
+  ],
+  "cfp03_residuals": {
+    "C02": "CLOSED by W1-C02F (both episodes exact from durable storage + production projector)",
+    "C03": "CLOSED by W1-C03F (exact consumer over persisted sidecar; canonical transcript read via real store; carried line lacks canonical ids)",
+    "M01-M08": "PRESERVED: all 8 adverse controls EXPECTED_PROPERTY_REJECTED after anchor fix (receipt cfp04-cfp02-m01-m08-regression-receipt.json)",
+    "FP-09": "kept as abstract PARTIAL; production bounded projector result separate",
+    "artifact_route": "CLOSED: dafny translate js --include-runtime with verification enabled -> translate_exit 0, artifact sha256 e106f200..., bun run_exit 0"
+  },
+  "successor_recommendation": "CFP-05 (capacity/overflow + adversarial selection) if D1; otherwise one minimal gap/repair closure"
+}

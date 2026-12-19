@@ -1,0 +1,26 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+[0m
+tools/formal-verification/verification/cfp02.result-classifier.test.ts:
+[0m[32m✓[0m [0mCFP-03 W1a — corrected classifier: no false success for timeout/invalid/infra[2m >[0m[1m the declaration map binds the historical M07 timeout line to the expected theorem[0m [0m[2m[0.11ms[0m[2m][0m
+[0m[32m✓[0m [0mCFP-03 W1a — corrected classifier: no false success for timeout/invalid/infra[2m >[0m[1m HISTORICAL M07 TIMEOUT (required negative control) is TIMEOUT_OR_RESOURCE_INCONCLUSIVE, NOT a rejection[0m [0m[2m[1.14ms[0m[2m][0m
+[0m[32m✓[0m [0mCFP-03 W1a — corrected classifier: no false success for timeout/invalid/infra[2m >[0m[1m a GENUINE expected postcondition failure is EXPECTED_PROPERTY_REJECTED[0m [0m[2m[0.31ms[0m[2m][0m
+[0m[32m✓[0m [0mCFP-03 W1a — corrected classifier: no false success for timeout/invalid/infra[2m >[0m[1m a MIXED run credits ONLY the intended semantic failure, never the timeout[0m [0m[2m[0.09ms[0m[2m][0m
+[0m[32m✓[0m [0mCFP-03 W1a — corrected classifier: no false success for timeout/invalid/infra[2m >[0m[1m LEGITIMATE duplicate identical primaries (Dafny multi-obligation, M06 shape) still EXPECTED_PROPERTY_REJECTED[0m [0m[2m[0.11ms[0m[2m][0m
+[0m[32m✓[0m [0mCFP-03 W1a — corrected classifier: no false success for timeout/invalid/infra[2m >[0m[1m an INCONSISTENT summary (reported errors exceed parsed obligations) is UNRELATED_FAILURE[0m [0m[2m[0.05ms[0m[2m][0m
+[0m[32m✓[0m [0mCFP-03 W1a — corrected classifier: no false success for timeout/invalid/infra[2m >[0m[1m an UNRELATED semantic failure at a different declaration is UNRELATED_FAILURE[0m [0m[2m[0.10ms[0m[2m][0m
+[0m[32m✓[0m [0mCFP-03 W1a — corrected classifier: no false success for timeout/invalid/infra[2m >[0m[1m a parse error (exit 2) is INVALID_INPUT, never a rejection[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[32m✓[0m [0mCFP-03 W1a — corrected classifier: no false success for timeout/invalid/infra[2m >[0m[1m a resolution/type error (exit 2) is INVALID_INPUT[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mCFP-03 W1a — corrected classifier: no false success for timeout/invalid/infra[2m >[0m[1m a tool spawn failure is INFRASTRUCTURE_ERROR[0m [0m[2m[0.03ms[0m[2m][0m
+[0m[32m✓[0m [0mCFP-03 W1a — corrected classifier: no false success for timeout/invalid/infra[2m >[0m[1m a process-level timeout is INFRASTRUCTURE_ERROR, not a rejection[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mCFP-03 W1a — corrected classifier: no false success for timeout/invalid/infra[2m >[0m[1m a signalled verifier is INFRASTRUCTURE_ERROR[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mCFP-03 W1a — corrected classifier: no false success for timeout/invalid/infra[2m >[0m[1m a mutant that SURVIVES (exit 0, 0 errors) is SURVIVED[0m [0m[2m[0.02ms[0m[2m][0m
+[0m[32m✓[0m [0mCFP-03 W1a — corrected classifier: no false success for timeout/invalid/infra[2m >[0m[1m an INVALID mutation (anchor not found / ambiguous / no-op) throws before verification[0m [0m[2m[0.19ms[0m[2m][0m
+[0m[32m✓[0m [0mCFP-03 W1a — baseline classifier never reports false BASELINE_VERIFIED[2m >[0m[1m a clean baseline verify is BASELINE_VERIFIED[0m [0m[2m[0.31ms[0m[2m][0m
+[0m[32m✓[0m [0mCFP-03 W1a — baseline classifier never reports false BASELINE_VERIFIED[2m >[0m[1m a baseline timeout is TIMEOUT_OR_RESOURCE_INCONCLUSIVE[0m [0m[2m[0.06ms[0m[2m][0m
+[0m[32m✓[0m [0mCFP-03 W1a — baseline classifier never reports false BASELINE_VERIFIED[2m >[0m[1m exit 0 with a non-zero error count is NOT BASELINE_VERIFIED[0m [0m[2m[0.03ms[0m[2m][0m
+
+[0m[32m 17 pass[0m
+[0m[2m 0 fail[0m
+ 33 expect() calls
+Ran 17 tests across 1 file. [0m[2m[[1m144.00ms[0m[2m][0m
+BUNTEST_EXIT=0

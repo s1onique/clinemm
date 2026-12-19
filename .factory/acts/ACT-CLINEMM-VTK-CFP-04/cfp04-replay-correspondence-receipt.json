@@ -1,0 +1,122 @@
+{
+  "act": "ACT-CLINEMM-VTK-CFP-04",
+  "model": "tools/formal-verification/verification/cfp02.compaction-fact-conservation.dfy",
+  "model_sha256": "ab073ef362a76fa95b68bcb7761c933cb2381246a91e780e21ea23df985a5a5f",
+  "harness": "tools/formal-verification/verification/cfp04.replay-harness.dfy",
+  "harness_sha256": "7e807c8626d0d7a4201b11574f3d5983a4e1c688414db7ded4de71559624e211",
+  "runner_sha256": "14bad01658da2fadfc828854791b2b4b173637bb45bc2d05b0b20ab1b0f40db0",
+  "dafny_version": "4.11.0",
+  "effective_options": {
+    "baseline_verification_time_limit_seconds": 120,
+    "mutant_verification_time_limit_seconds": 60,
+    "harness_translation": "dafny translate js --include-runtime (verification ENABLED; no --no-verify)",
+    "harness_execution": "bun <emitted artifact> in a clean disposable directory"
+  },
+  "expected_proof_declarations": [
+    "Theorem_K01_K02_Conservation",
+    "Theorem_K03_NarrativeIndependent",
+    "Lemma_AdmissibleCommits",
+    "Lemma_CommittedImpliesAdmissible",
+    "Lemma_StaleRefused",
+    "Lemma_RevokedNotRevived",
+    "Lemma_RegisterNoOverwrite",
+    "Lemma_CompactionDoesNotReactivate",
+    "Lemma_CommittedPreservesValid",
+    "Lemma_CollectKeyRegistered",
+    "Lemma_CollectStep",
+    "Lemma_CollectExtends",
+    "Theorem_K06_CarryForwardAndRepresentation",
+    "Lemma_ApplyEventAuthorityMatches",
+    "Theorem_K05_ReplayEquivalence",
+    "Lemma_ApplyEventAuthoritiesSnoc",
+    "NonVacuityWitness",
+    "StaleCandidateRefusedWitness",
+    "M07_EventProjectionDiscriminator",
+    "Lemma_PrefixCommitConservesAuthority",
+    "Lemma_PrefixRefusalPreservesState",
+    "Lemma_PrefixCommitPreservesValid",
+    "Lemma_PrefixStaleRefused",
+    "Lemma_EventTraceAppendEvent",
+    "Lemma_EventTraceAppendCompaction",
+    "Theorem_CFP04_PrefixReplayEquivalence",
+    "Cfp04ConcurrencyRecoveryScheduleWitness"
+  ],
+  "verified_floor": 49,
+  "baseline": {
+    "verdict": "BASELINE_VERIFIED",
+    "verify_exit": 0,
+    "verified": 76,
+    "errors": 0,
+    "audit_exit": 0,
+    "no_bypass_failures": []
+  },
+  "harness_execution": {
+    "verdict": "PASS",
+    "translate_exit": 0,
+    "artifact_sha256": "e106f200e8b5c081a5875d238138e16cc09134fc5ce380b5297b563e4dea9974",
+    "artifact_bytes": 98716,
+    "run_exit": 0,
+    "rows": [
+      "Q02A_PREFIX|outcome=Committed|authority_same=true|transcript_len=5",
+      "Q01B_SUCCESSOR|outcome=Committed|transcript_len=6",
+      "Q01A_STALE|outcome=Refused(StaleState)|state_unchanged=true",
+      "Q03A_CANCELLED|outcome=Refused(Cancelled)|state_unchanged=true",
+      "Q02B_INVALID_PREFIX|outcome=Refused(PersistenceFailed)|state_unchanged=true",
+      "UNSCOPED|outcome=Refused(PersistenceFailed)|state_unchanged=true",
+      "Q05_FINAL|outcome=Committed|authority_same=true|transcript_len=6",
+      "REPLAY|authority_equals_event_replay=true|event_count=2|transcript_len=6"
+    ],
+    "expected_rows": [
+      "Q02A_PREFIX|outcome=Committed|authority_same=true|transcript_len=5",
+      "Q01B_SUCCESSOR|outcome=Committed|transcript_len=6",
+      "Q01A_STALE|outcome=Refused(StaleState)|state_unchanged=true",
+      "Q03A_CANCELLED|outcome=Refused(Cancelled)|state_unchanged=true",
+      "Q02B_INVALID_PREFIX|outcome=Refused(PersistenceFailed)|state_unchanged=true",
+      "UNSCOPED|outcome=Refused(PersistenceFailed)|state_unchanged=true",
+      "Q05_FINAL|outcome=Committed|authority_same=true|transcript_len=6",
+      "REPLAY|authority_equals_event_replay=true|event_count=2|transcript_len=6"
+    ],
+    "failures": []
+  },
+  "adverse_controls": [
+    {
+      "id": "M09",
+      "property": "stale guard removed from the prefix-bounded commit transition (a stale candidate would be admitted)",
+      "expected_declaration": "Lemma_PrefixStaleRefused",
+      "applied": true,
+      "exit": 4,
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "reason": "semantic failure at expected 'Lemma_PrefixStaleRefused'",
+      "semantic_declarations": [
+        "Lemma_PrefixStaleRefused"
+      ],
+      "verified": 75,
+      "errors": 1,
+      "timeouts": 0,
+      "mixed_with_timeout": false,
+      "only_timeout_at_expected": false,
+      "diagnostic": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-Ol88GP/cfp04-M09-3zLnxT/cfp04.M09.dfy(792,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-Ol88GP/cfp04-M09-3zLnxT/cfp04.M09.dfy(790,46): Related location: this is the postcondition that could not be proved\nDafny program verifier finished with 75 verified, 1 error"
+    },
+    {
+      "id": "M10",
+      "property": "prefix-bounded commit drops one required authority fact from the committed state",
+      "expected_declaration": "Lemma_PrefixCommitConservesAuthority",
+      "applied": true,
+      "exit": 4,
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "reason": "semantic failure at expected 'Lemma_PrefixCommitConservesAuthority' (with 1 collateral timeout/resource/inconclusive diagnostic(s); not credited)",
+      "semantic_declarations": [
+        "Lemma_PrefixCommitConservesAuthority",
+        "Cfp04ConcurrencyRecoveryScheduleWitness"
+      ],
+      "verified": 73,
+      "errors": 2,
+      "timeouts": 1,
+      "mixed_with_timeout": true,
+      "only_timeout_at_expected": false,
+      "diagnostic": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-Ol88GP/cfp04-M10-M3ebKH/cfp04.M10.dfy(766,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-Ol88GP/cfp04-M10-M3ebKH/cfp04.M10.dfy(764,54): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-Ol88GP/cfp04-M10-M3ebKH/cfp04.M10.dfy(809,6): Error: Verification of 'Theorem_CFP04_PrefixReplayEquivalence' timed out after 60 seconds. (the limit can be increased using --verification-time-limit)\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-Ol88GP/cfp04-M10-M3ebKH/cfp04.M10.dfy(1067,2): Error: assertion might not hold\nDafny program verifier finished with 73 verified, 2 errors, 1 time out"
+    }
+  ],
+  "failures": [],
+  "overall": "PASS"
+}

@@ -1,0 +1,130 @@
+{
+  "act": "ACT-CLINEMM-VTK-CFP-04",
+  "evidence_class": "SYNTHETIC_REAL_PRODUCTION_SEAM",
+  "live": false,
+  "fixture": "sdk/packages/core/src/runtime/host/cfp04.local-concurrency-recovery.witness.test.ts",
+  "command": "cd sdk/packages/core && bunx vitest run src/runtime/host/cfp04.local-concurrency-recovery.witness.test.ts",
+  "result": {
+    "tests_passed": 13,
+    "tests_failed": 0
+  },
+  "real_dependencies": [
+    "LocalRuntimeHost",
+    "FileSessionService (real FS over mkdtemp dir)",
+    "SessionManifestStore",
+    "writeFileAtomic",
+    "createSessionCompactionState",
+    "projectSessionCompactionState",
+    "parseSessionCompactionState",
+    "isIncomingCompactionStateStale",
+    "persistActiveSessionCompactionState",
+    "enqueueCompactionStateWrite"
+  ],
+  "injected_dependencies": [
+    "deterministic summarizer double (stub summarizer returning a narrative and carried text)",
+    "test-only held-write gate around persistSessionCompactionState (delegates to the real implementation)",
+    "rejectBeforeWrite (throws before real write)",
+    "failAfterWrite (real write then throw)",
+    "vi.useFakeTimers({toFake:['Date']}) deterministic candidate updated_at stamp"
+  ],
+  "scenarios": [
+    {
+      "id": "Q01a",
+      "name": "stale refusal: same cut-off, earlier updated_at candidate refused by the seam",
+      "seam": "persistActiveSessionCompactionState -> isIncomingCompactionStateStale (timestamp fallback)",
+      "expected": "refused stale_state; durable sidecar unchanged; no compacted notice; consumer projection = installed winner",
+      "observed": "PASS: durable sidecar readback identical to winner; installed:false reason stale_state; no replacement transcript"
+    },
+    {
+      "id": "Q01b",
+      "name": "positive valid successor after a refusal",
+      "seam": "real queue commit of a later candidate",
+      "expected": "admitted; durable sidecar replaced; readback equals successor; projection exact",
+      "observed": "PASS: durable readback = successor identity; projection facts exact"
+    },
+    {
+      "id": "Q01c",
+      "name": "equal cut-off + equal timestamp admitted (strict <), older at equal cut-off refused",
+      "seam": "updateSessionCompactionState (public installation API)",
+      "expected": "equal stamp admitted (last-writer-wins); strictly older refused stale_state",
+      "observed": "PASS: classified explicitly per actual source comparator; no invented policy"
+    },
+    {
+      "id": "Q02a",
+      "name": "authorized canonical append during held compaction leaves prefix valid",
+      "seam": "held gate at persistSessionCompactionState; real persistSessionMessages append; then release",
+      "expected": "append persisted; candidate ADMITTED (prefix valid); projection = carried facts + canonical tail; new fact recoverable",
+      "observed": "PASS: host.readSessionMessages readback contains the appended record; projection carries carried records plus canonical tail call_cfp04_c; new fact present through the real consumer"
+    },
+    {
+      "id": "Q02b",
+      "name": "invalid prefix case",
+      "seam": "n/a",
+      "expected": "n/a",
+      "observed": "NOT_EXECUTED: the real core exposes no safe source-authorized prefix-mutation transition; recorded as a source limitation"
+    },
+    {
+      "id": "Q03a",
+      "name": "cancellation while queued behind an in-flight writer",
+      "seam": "enqueueCompactionStateWrite + abortSignal check at L3465",
+      "expected": "cancelled; no durable replacement; prior committed sidecar + consumer values intact",
+      "observed": "PASS: installed:false reason cancelled; durable readback unchanged; consumer exact"
+    },
+    {
+      "id": "Q03b",
+      "name": "cancellation after the observable durable boundary",
+      "seam": "real write completed, abort set afterwards",
+      "expected": "committed work is NOT rolled back; semantics distinguished from pre-commit refusal",
+      "observed": "PASS: durable state remains the written candidate; classified as already-committed, no rollback claim"
+    },
+    {
+      "id": "Q04a",
+      "name": "persistence failure BEFORE replacement (rejectBeforeWrite)",
+      "seam": "persistSessionCompactionState throws before writeFileAtomic",
+      "expected": "error surfaced; sidecar bytes unchanged; previous valid projection retained; later legal compaction succeeds",
+      "observed": "PASS: failure proven pre-write by readback equality; installed:false persistence_failed; subsequent compaction admitted"
+    },
+    {
+      "id": "Q04b",
+      "name": "write succeeded / acknowledgment failed (failAfterWrite)",
+      "seam": "real write then throw",
+      "expected": "characterized separately: state DID change on disk; not claimed as no-change",
+      "observed": "PASS: readback shows the written candidate; reported as an acknowledgment-failed window; no no-change claim"
+    },
+    {
+      "id": "Q05a",
+      "name": "fresh LocalRuntimeHost + fresh FileSessionService over the SAME files recovers the accepted winner",
+      "seam": "read-only resume from DISK transcript + persisted sidecar; no in-memory transfer",
+      "expected": "recovered messages == persisted canonical transcript; parsed sidecar identity == winner; prefix binding valid; projection exact at consumer",
+      "observed": "PASS: fresh host over mkdtemp dir recovered the winner (not a stale/refused candidate); canonical transcript loaded from disk; facts exact; a subsequent legal compaction also admitted"
+    },
+    {
+      "id": "Q05b",
+      "name": "obsolete/invalid sidecar is not silently treated as authoritative",
+      "seam": "real restore path validator + fallback",
+      "expected": "invalid sidecar not adopted; canonical source still recoverable; consumer availability checked separately",
+      "observed": "PASS: sidecar rejected by the real validator; canonical transcript still readable; consumer falls back to canonical source"
+    },
+    {
+      "id": "W1-C02F",
+      "name": "CFP-03 residual C02 closure: BOTH compaction episodes compared exactly",
+      "seam": "durable sidecar + production projector for episode 1 and episode 2 against independent facts",
+      "expected": "first AND second episode carried records equal independently expected facts; first episode not substituted by C01",
+      "observed": "PASS: both episodes parsed from durable storage and projected; exact equality; narrative genuinely differs"
+    },
+    {
+      "id": "W1-C03F",
+      "name": "CFP-03 residual C03 closure: exact consumer under contradictory/omitting narrative; canonical identity not carried",
+      "seam": "named deterministic consumer projectSessionCompactionState over the persisted sidecar; persisted canonical transcript read via the real store",
+      "expected": "carried records exact despite adversarial narrative; canonical toolUseId absent from carried text; canonical identity verified independently over persisted transcript",
+      "observed": "PASS: exact records; carried line does NOT contain canonical ids; canonical identity verified from host.readSessionMessages"
+    }
+  ],
+  "failure_model": {
+    "graceful_in_process_host_recreation": "WITNESSED (Q05)",
+    "independent_process_restart": "NOT_EXECUTED",
+    "power_loss_crash_durability": "NOT_CLAIMED",
+    "cross_file_atomicity": "NOT_CLAIMED"
+  },
+  "model_correspondence_distinction": "In the queued action the stale guard compares against current state only when current state projects over the candidate's own sourceMessages; otherwise it falls back to Date.parse(incoming.updated_at) < Date.parse(current.updated_at). A shorter-cutoff candidate with a LATER updated_at would be admitted over a longer-cutoff installed state, whereas the CFP-02 kernel FreshBoundary/IsStale is count-dominant. This ACT does not claim that fallback as a stale refusal."
+}

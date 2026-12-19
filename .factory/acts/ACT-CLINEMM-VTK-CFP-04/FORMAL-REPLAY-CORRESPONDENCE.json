@@ -1,0 +1,119 @@
+{
+  "act": "ACT-CLINEMM-VTK-CFP-04",
+  "kernel": "tools/formal-verification/verification/cfp02.compaction-fact-conservation.dfy",
+  "runner": "tools/formal-verification/verification/cfp04.replay-correspondence.ts",
+  "harness": "tools/formal-verification/verification/cfp04.replay-harness.dfy",
+  "tool": "dafny 4.11.0",
+  "baseline": {
+    "verdict": "BASELINE_VERIFIED",
+    "verified": 76,
+    "errors": 0,
+    "floor": 49,
+    "audit_exit": 0,
+    "no_bypass_failures": []
+  },
+  "layers": {
+    "1_universally_verified_theorem": {
+      "status": "VERIFIED",
+      "content": "Theorem_CFP04_PrefixReplayEquivalence over ReplayPrefix/StepPrefix/Cfp04CommitState with Lemma_PrefixCommitConservesAuthority, Lemma_PrefixRefusalPreservesState, Lemma_PrefixCommitPreservesValid, Lemma_PrefixStaleRefused, Lemma_EventTraceAppendEvent, Lemma_EventTraceAppendCompaction; positive schedule witness Cfp04ConcurrencyRecoveryScheduleWitness (9 entries: 2 authorized canonical appends + 7 compaction steps).",
+      "scope": "the declared abstract model only (K01-K06 preserved unchanged; no assume/axiom/verify false added)"
+    },
+    "2_model_trace_replay": {
+      "status": "PASS",
+      "content": "cfp04.replay-harness.dfy compiled via `dafny translate js --include-runtime` (verification ENABLED, translate_exit 0) and executed with bun (run_exit 0); 8 emitted rows equal the frozen expected rows; a wrong-expectation comparator control is distinguished. Artifact sha256 e106f200e8b5c081a5875d238138e16cc09134fc5ce380b5297b563e4dea9974 (98,618 bytes).",
+      "note": "obtains its ordered events/outcomes from the recorded production-bound schedule semantics (authorized appends and compaction steps); not asserted equal by construction"
+    },
+    "3_production_correspondence": {
+      "status": "ESTABLISHED_BOUNDED",
+      "content": "Q01a/b/c, Q02a, Q03a/b, Q04a/b, Q05a/b, W1-C02F, W1-C03F over real LocalRuntimeHost/FileSessionService; exact bounded facts compared with the CFP-03 comparator (adverse controls re-verified)",
+      "scope": "the witnessed local schedules only"
+    },
+    "4_still_unproved": [
+      "universal concurrency/atomicity over arbitrary interleavings",
+      "all-host / non-local host linearization",
+      "power-loss / crash durability and cross-file atomicity",
+      "arbitrary narrative semantic preservation"
+    ]
+  },
+  "adverse_controls": [
+    {
+      "id": "M02",
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "errors": 5,
+      "timeouts": 1,
+      "mixed_with_timeout": true
+    },
+    {
+      "id": "M03",
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "errors": 5,
+      "timeouts": 1,
+      "mixed_with_timeout": true
+    },
+    {
+      "id": "M04",
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "errors": 6,
+      "timeouts": 1,
+      "mixed_with_timeout": true
+    },
+    {
+      "id": "M05",
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "errors": 3,
+      "timeouts": 0,
+      "mixed_with_timeout": false
+    },
+    {
+      "id": "M06",
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "errors": 6,
+      "timeouts": 0,
+      "mixed_with_timeout": false
+    },
+    {
+      "id": "M07",
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "errors": 2,
+      "timeouts": 2,
+      "mixed_with_timeout": true
+    },
+    {
+      "id": "M08",
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "errors": 1,
+      "timeouts": 0,
+      "mixed_with_timeout": false
+    },
+    {
+      "id": "M09",
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "errors": 1,
+      "timeouts": 0,
+      "mixed_with_timeout": false,
+      "target": "Lemma_PrefixStaleRefused"
+    },
+    {
+      "id": "M10",
+      "verdict": "EXPECTED_PROPERTY_REJECTED",
+      "errors": 2,
+      "timeouts": 1,
+      "mixed_with_timeout": true,
+      "target": "Lemma_PrefixCommitConservesAuthority",
+      "note": "1 collateral timeout on Theorem_CFP04_PrefixReplayEquivalence; not credited as the kill"
+    }
+  ],
+  "assumptions": [
+    "the abstract FreshBoundary/IsStale predicate is count-dominant; the observed production stale guard falls back to updated_at comparison when the installed state does not project over the candidate's own sourceMessages \u2014 a recorded correspondence distinction, not a proven equivalence",
+    "CoversCanonicalTranscript is a construction-time condition in the bounded model; the production runtime legally accepts a prefix plus canonical tail at commit time (Q02a)",
+    "recovery models reopening the last committed durable state only (graceful in-process host recreation over the same files)",
+    "timestamps are ordinal in the model; equal-timestamp ties are classified explicitly at the production seam (Q01c) and are outside the modelled strict ordering"
+  ],
+  "correspondence_gaps": [
+    {
+      "id": "G1",
+      "description": "stale-guard timestamp fallback vs count-dominant FreshBoundary",
+      "impact": "a shorter-cutoff later-timestamped candidate could be admitted over a longer-cutoff installed state in production; not claimed as stale refusal here"
+    }
+  ]
+}

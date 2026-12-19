@@ -1,0 +1,16 @@
+TRANSLATE_EXIT=0
+
+Dafny program verifier finished with 1 verified, 0 errors
+
+ARTIFACT_SHA256=e106f200e8b5c081a5875d238138e16cc09134fc5ce380b5297b563e4dea9974
+ARTIFACT_BYTES=98716
+RUN_EXIT=0
+Q02A_PREFIX|outcome=Committed|authority_same=true|transcript_len=5
+Q01B_SUCCESSOR|outcome=Committed|transcript_len=6
+Q01A_STALE|outcome=Refused(StaleState)|state_unchanged=true
+Q03A_CANCELLED|outcome=Refused(Cancelled)|state_unchanged=true
+Q02B_INVALID_PREFIX|outcome=Refused(PersistenceFailed)|state_unchanged=true
+UNSCOPED|outcome=Refused(PersistenceFailed)|state_unchanged=true
+Q05_FINAL|outcome=Committed|authority_same=true|transcript_len=6
+REPLAY|authority_equals_event_replay=true|event_count=2|transcript_len=6
+
