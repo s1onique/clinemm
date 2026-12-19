@@ -1,0 +1,71 @@
+{
+  "act_id": "ACT-CLINEMM-VTK-CFP-02",
+  "entry_head": "78a2e579d813305acf477dc297dad1acf2e281d3",
+  "entry_tree": "0f34db67e82d4a7f35415acb0625779d91cf9154",
+  "dafny_version": "4.11.0",
+  "command": "dafny verify --verification-time-limit:120 tools/formal-verification/verification/cfp02.compaction-fact-conservation.dfy",
+  "exit": 0,
+  "verified": 47,
+  "errors": 0,
+  "dafny_audit_exit": 0,
+  "no_bypass_failures": [],
+  "proof_ids": {
+    "K01/FP-01": [
+      "Theorem_K01_K02_Conservation"
+    ],
+    "K02/FP-02": [
+      "Theorem_K01_K02_Conservation",
+      "Lemma_CollectKeyRegistered",
+      "Lemma_CollectExtends"
+    ],
+    "K03/FP-04": [
+      "Theorem_K03_NarrativeIndependent"
+    ],
+    "K04/FP-05": [
+      "Lemma_AdmissibleCommits",
+      "Lemma_CommittedImpliesAdmissible",
+      "Lemma_StaleRefused",
+      "Lemma_RevokedNotRevived",
+      "Lemma_RegisterNoOverwrite",
+      "Lemma_CompactionDoesNotReactivate"
+    ],
+    "K05/FP-07": [
+      "Theorem_K05_ReplayEquivalence",
+      "Lemma_ApplyEventAuthoritiesSnoc",
+      "Lemma_ApplyEventAuthorityMatches"
+    ],
+    "K06": [
+      "Lemma_CommittedPreservesValid",
+      "Theorem_K06_CarryForwardAndRepresentation",
+      "NonVacuityWitness",
+      "StaleCandidateRefusedWitness"
+    ]
+  },
+  "kernel_sha256": "e17f0f39cfda7baf84ec9df316437f5ab9d857dc1ac27666442471ef1197067d",
+  "runner_sha256": "aad4a96fdeb48ab2a20ea89f7ae7db393be2185ec3fdec1a4fced05489edc2e2",
+  "harness_sha256": "68936d31de423a48996459df29084a261d5ce3b649a9efbb80625e61a81dcf5b",
+  "receipts": [
+    "cfp02-formal-verify-receipt.json",
+    "dafny-verify.txt",
+    "dafny-audit.txt",
+    "harness-witness.txt",
+    "gate-w4-witness-test.txt"
+  ],
+  "assumptions_tcb": [
+    "source_prefix_hash modelled as canonical prefix content (sha256 collision/canonicalisation assumed; never used to derive facts)",
+    "canonical transcript models canonical messages only (display-only excluded)",
+    "updated_at modelled as monotone ordinal",
+    "durable storage atomicity not modelled as verified implementation",
+    "authority frame: kernel shows the modelled transition body does not write authority; real call-graph frame is a W4 source correspondence (open assumption)"
+  ],
+  "non_vacuity": {
+    "positive_witness": "NonVacuityWitness (Authoritative map with 2 facts; boundary changed; narrative changed; Committed)",
+    "executed_rows": [
+      "WITNESS|outcome=Committed|authority_count=2|authority_same=true|transcript_same=true|narrative_changed=true|boundary_changed=true|carry_forward_before=1|carry_forward_after=1",
+      "STALE|outcome=Refused(StaleState)|state_unchanged=true|authority_same=true",
+      "CANCELLED|outcome=Refused(Cancelled)|state_unchanged=true"
+    ],
+    "harness_build_exit": 3,
+    "harness_build_note": "host has bun and no node on PATH; the Dafny JS backend emits the artifact then reports a node spawn diagnostic; the criterion is the produced artifact plus its observed execution"
+  }
+}

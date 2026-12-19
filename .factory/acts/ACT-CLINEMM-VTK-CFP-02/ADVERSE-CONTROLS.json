@@ -1,0 +1,101 @@
+{
+  "act_id": "ACT-CLINEMM-VTK-CFP-02",
+  "kernel_sha256": "e17f0f39cfda7baf84ec9df316437f5ab9d857dc1ac27666442471ef1197067d",
+  "overall": "PASS",
+  "m01_positive_control": {
+    "verdict": "PASS",
+    "harness_rows": [
+      "WITNESS|outcome=Committed|authority_count=2|authority_same=true|transcript_same=true|narrative_changed=true|boundary_changed=true|carry_forward_before=1|carry_forward_after=1",
+      "STALE|outcome=Refused(StaleState)|state_unchanged=true|authority_same=true",
+      "CANCELLED|outcome=Refused(Cancelled)|state_unchanged=true"
+    ],
+    "expected_rows": [
+      "WITNESS|outcome=Committed|authority_count=2|authority_same=true|transcript_same=true|narrative_changed=true|boundary_changed=true|carry_forward_before=1|carry_forward_after=1",
+      "STALE|outcome=Refused(StaleState)|state_unchanged=true|authority_same=true",
+      "CANCELLED|outcome=Refused(Cancelled)|state_unchanged=true"
+    ],
+    "comparator_negative_control": "wrong expectation (authority_count=3) detected by comparator"
+  },
+  "mutants": [
+    {
+      "id": "M02",
+      "property": "conservation \u2014 drop one required fact from the committed projection",
+      "applied": true,
+      "exit": 4,
+      "parseError": false,
+      "errorDiagnostics": 6,
+      "verdict": "REJECTED_BY_VERIFIER",
+      "diagnostic": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M02-s9nS1x/cfp02.M02.dfy(362,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M02-s9nS1x/cfp02.M02.dfy(354,48): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M02-s9nS1x/cfp02.M02.dfy(379,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M02-s9nS1x/cfp02.M02.dfy(374,49): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M02-s9nS1x/cfp02.M02.dfy(438,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M02-s9nS1x/cfp02.M02.dfy(435,12): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M02-s9nS1x/cfp02.M02.dfy(546,4): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M02-s9nS1x/cfp02.M02.dfy(537,31): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M02-s9nS1x/cfp02.M02.dfy(574,6): Error: Verification of 'Theorem_K05_ReplayEquivalence' timed out after 120 seconds. (the limit can be increased using --verification-time-limit)\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M02-s9nS1x/cfp02.M02.dfy(681,2): Error: assertion might not hold\nDafny program verifier finished with 41 verified, 5 errors, 1 time out"
+    },
+    {
+      "id": "M03",
+      "property": "integrity \u2014 replace a preserved fact value while retaining key, scope and count",
+      "applied": true,
+      "exit": 4,
+      "parseError": false,
+      "errorDiagnostics": 6,
+      "verdict": "REJECTED_BY_VERIFIER",
+      "diagnostic": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M03-eCuOxW/cfp02.M03.dfy(362,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M03-eCuOxW/cfp02.M03.dfy(354,48): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M03-eCuOxW/cfp02.M03.dfy(379,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M03-eCuOxW/cfp02.M03.dfy(374,49): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M03-eCuOxW/cfp02.M03.dfy(438,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M03-eCuOxW/cfp02.M03.dfy(436,51): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M03-eCuOxW/cfp02.M03.dfy(546,4): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M03-eCuOxW/cfp02.M03.dfy(537,31): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M03-eCuOxW/cfp02.M03.dfy(574,6): Error: Verification of 'Theorem_K05_ReplayEquivalence' timed out after 120 seconds. (the limit can be increased using --verification-time-limit)\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M03-eCuOxW/cfp02.M03.dfy(681,2): Error: assertion might not hold\nDafny program verifier finished with 42 verified, 5 errors, 1 time out"
+    },
+    {
+      "id": "M04",
+      "property": "non-fabrication \u2014 promote a narrative-derived claim into registered authority",
+      "applied": true,
+      "exit": 4,
+      "parseError": false,
+      "errorDiagnostics": 7,
+      "verdict": "REJECTED_BY_VERIFIER",
+      "diagnostic": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M04-hc1MzN/cfp02.M04.dfy(362,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M04-hc1MzN/cfp02.M04.dfy(354,48): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M04-hc1MzN/cfp02.M04.dfy(379,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M04-hc1MzN/cfp02.M04.dfy(374,49): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M04-hc1MzN/cfp02.M04.dfy(379,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M04-hc1MzN/cfp02.M04.dfy(375,49): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M04-hc1MzN/cfp02.M04.dfy(438,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M04-hc1MzN/cfp02.M04.dfy(436,51): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M04-hc1MzN/cfp02.M04.dfy(546,4): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M04-hc1MzN/cfp02.M04.dfy(537,31): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M04-hc1MzN/cfp02.M04.dfy(574,6): Error: Verification of 'Theorem_K05_ReplayEquivalence' timed out after 120 seconds. (the limit can be increased using --verification-time-limit)\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M04-hc1MzN/cfp02.M04.dfy(681,2): Error: assertion might not hold"
+    },
+    {
+      "id": "M05",
+      "property": "stale candidate admitted \u2014 the stale guard is removed",
+      "applied": true,
+      "exit": 4,
+      "parseError": false,
+      "errorDiagnostics": 3,
+      "verdict": "REJECTED_BY_VERIFIER",
+      "diagnostic": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M05-KaqZbq/cfp02.M05.dfy(388,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M05-KaqZbq/cfp02.M05.dfy(387,8): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M05-KaqZbq/cfp02.M05.dfy(396,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M05-KaqZbq/cfp02.M05.dfy(395,45): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M05-KaqZbq/cfp02.M05.dfy(208,15): Related location: this proposition could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M05-KaqZbq/cfp02.M05.dfy(192,25): Related location: this proposition could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M05-KaqZbq/cfp02.M05.dfy(409,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M05-KaqZbq/cfp02.M05.dfy(407,40): Related location: this is the postcondition that could not be proved\nDafny program verifier finished with 44 verified, 3 errors"
+    },
+    {
+      "id": "M06",
+      "property": "scope/projection guard removed \u2014 mismatched scope or wrong cutoff/prefix admitted",
+      "applied": true,
+      "exit": 4,
+      "parseError": false,
+      "errorDiagnostics": 6,
+      "verdict": "REJECTED_BY_VERIFIER",
+      "diagnostic": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(388,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(387,8): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(396,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(395,45): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(206,12): Related location: this proposition could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(177,28): Related location: this proposition could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(396,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(395,45): Related location: this is the postcondition that could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(206,12): Related location: this proposition could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(178,28): Related location: this proposition could not be proved\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(396,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(395,45): Related location: this is the postcondition that could not be proved"
+    },
+    {
+      "id": "M07",
+      "property": "event trace replay \u2014 omit authorized events from the modeled trace projection",
+      "applied": true,
+      "exit": 4,
+      "parseError": false,
+      "errorDiagnostics": 1,
+      "verdict": "REJECTED_BY_VERIFIER",
+      "diagnostic": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M07-cwokhD/cfp02.M07.dfy(574,6): Error: Verification of 'Theorem_K05_ReplayEquivalence' timed out after 120 seconds. (the limit can be increased using --verification-time-limit)\nDafny program verifier finished with 46 verified, 0 errors, 1 time out"
+    },
+    {
+      "id": "M08",
+      "property": "refusal atomicity \u2014 a refused stale compaction installs the unauthorized candidate",
+      "applied": true,
+      "exit": 4,
+      "parseError": false,
+      "errorDiagnostics": 1,
+      "verdict": "REJECTED_BY_VERIFIER",
+      "diagnostic": "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M08-9mRw9c/cfp02.M08.dfy(411,0): Error: a postcondition could not be proved on this return path\n/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M08-9mRw9c/cfp02.M08.dfy(410,38): Related location: this is the postcondition that could not be proved\nDafny program verifier finished with 46 verified, 1 error"
+    }
+  ],
+  "mutant_receipts": [
+    "mutant-M02.txt",
+    "mutant-M03.txt",
+    "mutant-M04.txt",
+    "mutant-M05.txt",
+    "mutant-M06.txt",
+    "mutant-M07.txt",
+    "mutant-M08.txt"
+  ],
+  "classification_note": "REJECTED_BY_VERIFIER = dafny verify exited non-zero with real Error diagnostics and no parse/build error; INVALID_INPUT = recipe drifted or parse error; SURVIVED = a necessary control survived (would be NOT QUALIFIED)"
+}

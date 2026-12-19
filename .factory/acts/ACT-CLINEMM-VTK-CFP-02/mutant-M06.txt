@@ -1,0 +1,114 @@
+EXIT=4
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(388,0): Error: a postcondition could not be proved on this return path
+    |
+388 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(387,8): Related location: this is the postcondition that could not be proved
+    |
+387 |         <==> Step(s, c, false).outcome == Committed
+    |         ^^^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(396,0): Error: a postcondition could not be proved on this return path
+    |
+396 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(395,45): Related location: this is the postcondition that could not be proved
+    |
+395 |         ==> !cancelled && AdmissibleCandidate(s, c)
+    |                                              ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(206,12): Related location: this proposition could not be proved
+    |
+206 |   ScopeBound(s, c) &&
+    |             ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(177,28): Related location: this proposition could not be proved
+    |
+177 |   c.boundary.conversationId != "" &&
+    |                             ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(396,0): Error: a postcondition could not be proved on this return path
+    |
+396 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(395,45): Related location: this is the postcondition that could not be proved
+    |
+395 |         ==> !cancelled && AdmissibleCandidate(s, c)
+    |                                              ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(206,12): Related location: this proposition could not be proved
+    |
+206 |   ScopeBound(s, c) &&
+    |             ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(178,28): Related location: this proposition could not be proved
+    |
+178 |   c.boundary.conversationId == s.sessionId &&
+    |                             ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(396,0): Error: a postcondition could not be proved on this return path
+    |
+396 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(395,45): Related location: this is the postcondition that could not be proved
+    |
+395 |         ==> !cancelled && AdmissibleCandidate(s, c)
+    |                                              ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(206,12): Related location: this proposition could not be proved
+    |
+206 |   ScopeBound(s, c) &&
+    |             ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(179,21): Related location: this proposition could not be proved
+    |
+179 |   c.boundary.version == 1
+    |                      ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(396,0): Error: a postcondition could not be proved on this return path
+    |
+396 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(395,45): Related location: this is the postcondition that could not be proved
+    |
+395 |         ==> !cancelled && AdmissibleCandidate(s, c)
+    |                                              ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(207,13): Related location: this proposition could not be proved
+    |
+207 |   Projectable(s, c) &&
+    |              ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(169,34): Related location: this proposition could not be proved
+    |
+169 |   c.boundary.sourcePrefixIdentity == s.transcript[..c.boundary.sourceMessageCount] &&
+    |                                   ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(396,0): Error: a postcondition could not be proved on this return path
+    |
+396 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(395,45): Related location: this is the postcondition that could not be proved
+    |
+395 |         ==> !cancelled && AdmissibleCandidate(s, c)
+    |                                              ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(207,13): Related location: this proposition could not be proved
+    |
+207 |   Projectable(s, c) &&
+    |              ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M06-SYfZBG/cfp02.M06.dfy(171,37): Related location: this proposition could not be proved
+    |
+171 |      c.boundary.sourceLastMessageKey == LastKey(s.transcript[..c.boundary.sourceMessageCount]))
+    |                                      ^^
+
+
+Dafny program verifier finished with 45 verified, 6 errors
+

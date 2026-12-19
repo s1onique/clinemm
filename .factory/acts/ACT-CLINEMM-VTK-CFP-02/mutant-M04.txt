@@ -1,0 +1,64 @@
+EXIT=4
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M04-hc1MzN/cfp02.M04.dfy(362,0): Error: a postcondition could not be proved on this return path
+    |
+362 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M04-hc1MzN/cfp02.M04.dfy(354,48): Related location: this is the postcondition that could not be proved
+    |
+354 |   ensures Step(s, c, cancelled).state.authority == s.authority
+    |                                                 ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M04-hc1MzN/cfp02.M04.dfy(379,0): Error: a postcondition could not be proved on this return path
+    |
+379 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M04-hc1MzN/cfp02.M04.dfy(374,49): Related location: this is the postcondition that could not be proved
+    |
+374 |   ensures Step(s, c1, cancelled).state.authority == s.authority
+    |                                                  ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M04-hc1MzN/cfp02.M04.dfy(379,0): Error: a postcondition could not be proved on this return path
+    |
+379 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M04-hc1MzN/cfp02.M04.dfy(375,49): Related location: this is the postcondition that could not be proved
+    |
+375 |   ensures Step(s, c1, cancelled).state.authority == Step(s, c2, cancelled).state.authority
+    |                                                  ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M04-hc1MzN/cfp02.M04.dfy(438,0): Error: a postcondition could not be proved on this return path
+    |
+438 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M04-hc1MzN/cfp02.M04.dfy(436,51): Related location: this is the postcondition that could not be proved
+    |
+436 |   ensures Step(s, c, cancelled).state.authority[k] == s.authority[k]
+    |                                                    ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M04-hc1MzN/cfp02.M04.dfy(546,4): Error: a postcondition could not be proved on this return path
+    |
+546 |     case NoBoundary =>
+    |     ^^^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M04-hc1MzN/cfp02.M04.dfy(537,31): Related location: this is the postcondition that could not be proved
+    |
+537 |           && r.state.authority == s.authority
+    |                                ^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M04-hc1MzN/cfp02.M04.dfy(574,6): Error: Verification of 'Theorem_K05_ReplayEquivalence' timed out after 120 seconds. (the limit can be increased using --verification-time-limit)
+    |
+574 | lemma Theorem_K05_ReplayEquivalence(s: State, trace: seq<TraceEntry>)
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M04-hc1MzN/cfp02.M04.dfy(681,2): Error: assertion might not hold
+    |
+681 |   assert Step(s, c, false).state.authority == s.authority;
+    |   ^^^^^^
+
+
+Dafny program verifier finished with 43 verified, 6 errors, 1 time out
+

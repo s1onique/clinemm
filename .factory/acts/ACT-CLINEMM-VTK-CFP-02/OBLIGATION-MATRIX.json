@@ -1,0 +1,133 @@
+{
+  "act_id": "ACT-CLINEMM-VTK-CFP-02",
+  "disposition": "D1 CFP02_FACT_CONSERVATION_KERNEL_SOURCE_QUALIFIED",
+  "status_vocabulary": {
+    "abstract_proof": [
+      "VERIFIED",
+      "PARTIAL",
+      "NOT_EXECUTED",
+      "NOT_APPLICABLE"
+    ],
+    "production_correspondence": [
+      "ESTABLISHED",
+      "PARTIAL",
+      "NOT_ESTABLISHED",
+      "OUT_OF_SCOPE"
+    ]
+  },
+  "note": "VERIFIED refers ONLY to the theorem in the stated Dafny model. D1 here is kernel/source qualification, not proof of all existing runtime behavior.",
+  "rows": [
+    {
+      "fp": "FP-01",
+      "obligation": "Conservation: every required active fact preserved; no silent drop",
+      "abstract_proof": "VERIFIED",
+      "production_correspondence": "PARTIAL",
+      "scope": "modelled kernel Step (both outcomes) \u2014 Theorem_K01_K02_Conservation; production local seam observed via R02; real call-graph frame is an open assumption (non-local hosts excluded)",
+      "refs": [
+        "PROOF-RESULTS.json#proof_ids.K01/FP-01",
+        "gate-w4-witness-test.txt"
+      ]
+    },
+    {
+      "fp": "FP-02",
+      "obligation": "Integrity: canonical value, scope, identity, typed status (not cardinality)",
+      "abstract_proof": "VERIFIED",
+      "production_correspondence": "PARTIAL",
+      "scope": "kernel map equality over (class,scope,identity) + full Fact; two facts in one class/scope distinct; M03 mutant rejected; production value equality witnessed only for carried verified outcome",
+      "refs": [
+        "PROOF-RESULTS.json",
+        "mutant-M03.txt"
+      ]
+    },
+    {
+      "fp": "FP-03",
+      "obligation": "Provenance: preserved evidence identity + recoverable reference",
+      "abstract_proof": "PARTIAL",
+      "production_correspondence": "PARTIAL",
+      "scope": "typed provenance link conserved in kernel; storage authenticity NOT proved; only registered identities are modelled as authority (prose-only refs excluded)",
+      "refs": [
+        "CFP02-FACT-DOMAIN.json#classes[evidence_and_verification]"
+      ]
+    },
+    {
+      "fp": "FP-04",
+      "obligation": "Non-fabrication: compaction alone cannot register/settle/supersede/elevate a narrative claim",
+      "abstract_proof": "VERIFIED",
+      "production_correspondence": "PARTIAL",
+      "scope": "Theorem_K03_NarrativeIndependent; M04 rejected by verifier; W4 R06 adverse narrative accepted but typed authority NOT corrupted",
+      "refs": [
+        "PROOF-RESULTS.json#proof_ids.K03/FP-04",
+        "mutant-M04.txt"
+      ]
+    },
+    {
+      "fp": "FP-05",
+      "obligation": "Supersession: legitimate order/status preserved; stale values not resurrected",
+      "abstract_proof": "VERIFIED",
+      "production_correspondence": "PARTIAL",
+      "scope": "K04 lemmas (revoked not revived, register no-overwrite, compaction does not reactivate, stale refused); M05/M06 rejected; production order witnessed via source guards only",
+      "refs": [
+        "PROOF-RESULTS.json#proof_ids.K04/FP-05",
+        "mutant-M05.txt"
+      ]
+    },
+    {
+      "fp": "FP-06",
+      "obligation": "Obligation conservation: typed pending/settled, observed/consumed preserved",
+      "abstract_proof": "PARTIAL",
+      "production_correspondence": "PARTIAL",
+      "scope": "model status lattice Pending|Active|Settled|Superseded|Revoked + SettleFact; production TWL/terminal lattice NOT fully formalised (bounded subdomain)",
+      "refs": [
+        "CFP02-ABSTRACTION.md#4"
+      ]
+    },
+    {
+      "fp": "FP-07",
+      "obligation": "Compositionality: induction over finite compactions + interleaved event replay",
+      "abstract_proof": "VERIFIED",
+      "production_correspondence": "NOT_ESTABLISHED",
+      "scope": "Theorem_K05_ReplayEquivalence over arbitrary traces (stutters included); admission re-evaluated on concrete state; production multi-compaction witnessed twice (R02) but replay across real interleavings not measured",
+      "refs": [
+        "PROOF-RESULTS.json#proof_ids.K05/FP-07",
+        "mutant-M07.txt"
+      ]
+    },
+    {
+      "fp": "FP-08",
+      "obligation": "Atomicity: reject/stale/cancel/failure preserves committed authority; linearization identified",
+      "abstract_proof": "VERIFIED",
+      "production_correspondence": "PARTIAL",
+      "scope": "kernel refusal leaves state unchanged (Lemma_StaleRefused, M08 rejected); local host linearization bounded to source anchors + parent cmp06 witness; NON_LOCAL OUT_OF_SCOPE",
+      "refs": [
+        "PROOF-RESULTS.json#proof_ids.K04/FP-05",
+        "mutant-M08.txt"
+      ]
+    },
+    {
+      "fp": "FP-09",
+      "obligation": "Availability: required fact available in canonical form at named deterministic consumer boundary",
+      "abstract_proof": "VERIFIED",
+      "production_correspondence": "PARTIAL",
+      "scope": "C(s)=Collect(T(s),count) preserved and monotone (Theorem_K06); consumer availability witnessed for carried verified outcome in R02/R06; model comprehension NOT claimed",
+      "refs": [
+        "PROOF-RESULTS.json#proof_ids.K06",
+        "gate-w4-witness-test.txt"
+      ]
+    },
+    {
+      "fp": "FP-10",
+      "obligation": "Boundedness/totality: fixed capacity cannot force dropping required authority; overflow represented",
+      "abstract_proof": "NOT_APPLICABLE",
+      "production_correspondence": "OUT_OF_SCOPE",
+      "scope": "No source-supported overflow path modelled; explicit overflow representation remains an open design obligation (incumbent safe path = decline/no-op fallback)",
+      "refs": [
+        "CFP02-ABSTRACTION.md#4"
+      ]
+    }
+  ],
+  "production_enforcement": "UNCHANGED",
+  "non_local_host_linearization": "UNPROVEN / OUT_OF_SCOPE",
+  "arbitrary_narrative_semantic_preservation": "NOT_CLAIMED",
+  "live_qualification": "PENDING_OPERATOR",
+  "vsix_packaging": "NOT_AUTHORIZED / NOT_EXECUTED"
+}

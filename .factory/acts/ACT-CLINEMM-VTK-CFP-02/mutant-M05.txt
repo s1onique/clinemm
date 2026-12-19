@@ -1,0 +1,44 @@
+EXIT=4
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M05-KaqZbq/cfp02.M05.dfy(388,0): Error: a postcondition could not be proved on this return path
+    |
+388 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M05-KaqZbq/cfp02.M05.dfy(387,8): Related location: this is the postcondition that could not be proved
+    |
+387 |         <==> Step(s, c, false).outcome == Committed
+    |         ^^^^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M05-KaqZbq/cfp02.M05.dfy(396,0): Error: a postcondition could not be proved on this return path
+    |
+396 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M05-KaqZbq/cfp02.M05.dfy(395,45): Related location: this is the postcondition that could not be proved
+    |
+395 |         ==> !cancelled && AdmissibleCandidate(s, c)
+    |                                              ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M05-KaqZbq/cfp02.M05.dfy(208,15): Related location: this proposition could not be proved
+    |
+208 |   FreshBoundary(s, c) &&
+    |                ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M05-KaqZbq/cfp02.M05.dfy(192,25): Related location: this proposition could not be proved
+    |
+192 |   case Installed(cur) => !IsStale(c.boundary, cur)
+    |                          ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M05-KaqZbq/cfp02.M05.dfy(409,0): Error: a postcondition could not be proved on this return path
+    |
+409 | {
+    | ^
+
+/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-fZoN7R/cfp02-M05-KaqZbq/cfp02.M05.dfy(407,40): Related location: this is the postcondition that could not be proved
+    |
+407 |   ensures Step(s, c, cancelled).outcome == Refused(StaleState)
+    |                                         ^^
+
+
+Dafny program verifier finished with 44 verified, 3 errors
+

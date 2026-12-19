@@ -1,0 +1,84 @@
+{
+  "act_id": "ACT-CLINEMM-VTK-CFP-02",
+  "source_head": "78a2e579d813305acf477dc297dad1acf2e281d3",
+  "source_tree": "0f34db67e82d4a7f35415acb0625779d91cf9154",
+  "scope": "local runtime host compaction seam only; non-local hosts OUT_OF_SCOPE",
+  "evidence_kinds": {
+    "kernel_theorem": "Dafny 4.11.0 proof (PROOF-RESULTS.json)",
+    "executed_model_witness": "harness-witness.txt rows (declared assumption: host has bun, no node)",
+    "source_seam_test": "gate-w4-witness-test.txt (2/2 PASS, deterministic summarizer double, synthetic local only)",
+    "source_reading": "CFP02-ABSTRACTION.md anchors"
+  },
+  "rows": [
+    {
+      "kernel_op": "Step committed branch",
+      "source_anchor": "sdk/packages/core/src/extensions/context/compaction.ts:3154,3644 (createSessionCompactionState + saveState) -> createCompactionStateAwarePrepareTurn (compaction.ts:2670)",
+      "observed": "W4 R02: two successive saveState sidecars with advancing source_message_count (4->6), differing source_prefix_hash and narrative, conversation_id conv-1 preserved",
+      "unproved": "real summarizer semantics; whole call graph frame"
+    },
+    {
+      "kernel_op": "Cancelled refusal",
+      "source_anchor": "sdk/packages/core/src/runtime/host/local-runtime-host.ts:3462 (aborted durable commit boundary) + compaction.ts installation cancellation check",
+      "observed": "executed model witness CANCELLED refused, state unchanged; incumbent tests cmp05/cmp06 reused (parent)",
+      "unproved": "async queue interleavings beyond the traced seam"
+    },
+    {
+      "kernel_op": "StaleState refusal",
+      "source_anchor": "sdk/packages/core/src/runtime/host/local-runtime-host.ts:300 isIncomingCompactionStateStale; :3484 stale check",
+      "observed": "executed model witness STALE refused state unchanged; source guard matches kernel IsStale",
+      "unproved": "clock behaviour beyond updated_at ordinal"
+    },
+    {
+      "kernel_op": "PersistenceFailed refusal",
+      "source_anchor": "sdk/packages/core/src/runtime/host/local-runtime-host.ts:3407 canPersistCompactionState (conversation_id + projectSessionCompactionState valid)",
+      "observed": "source reading + kernel AdmissibleCandidate/Projectable; no new production-seam rejection fixture added",
+      "unproved": "PersistenceFailed fixture NOT_EXECUTED in this ACT"
+    },
+    {
+      "kernel_op": "B(s) boundary validity",
+      "source_anchor": "sdk/packages/core/src/session/models/session-compaction.ts:25 schema, :201 createSessionCompactionState, :229 projectSessionCompactionState, :261 parseSessionCompactionState",
+      "observed": "W4 R02: real createSessionCompactionState sidecars projectable over their canonical transcript; epoch/mtime not compared",
+      "unproved": "sha256 collision-freedom (TCB)"
+    },
+    {
+      "kernel_op": "C(s) carry-forward",
+      "source_anchor": "applyTaskContractToCompactedMessages (task-contract.ts:486), applyVerifiedEvidenceToCompactedMessages (evidence-continuity.ts:2751), applySourceBoundEvidenceToCompactedMessages (source-bound-evidence.ts:826), applyAdjudicationCarryForward",
+      "observed": "W4 R02/R06: deterministic EVIDENCE_SECTION_HEADING present in both sidecars; carried outcome lines >=1 and non-decreasing; adversarial narrative NOT_EXECUTED accepted but canonical success payload and carried section preserved",
+      "unproved": "other carry-forward sections not individually witnessed; keyed map abstraction C(s) is a model"
+    },
+    {
+      "kernel_op": "N(s) narrative",
+      "source_anchor": "SessionCompactionState.messages[] (session-compaction.ts:32); untrusted summarizer output",
+      "observed": "W4 R06: narrative prose differs from canonical fact; canonical transcript JSON unchanged",
+      "unproved": "arbitrary natural-language semantic preservation NOT CLAIMED"
+    },
+    {
+      "kernel_op": "A(s) independent authority",
+      "source_anchor": "TWL contracts/coordinator/snapshot-store; terminal-telemetry-projection; activation-policy; source-bound evidence; session record",
+      "observed": "SOURCE READING + parent CFP-01 inventory; no production write from the compaction seam observed; kernel proves modelled transition copies authority",
+      "unproved": "frame cross-check is an open assumption; non-local hosts and HEP shadow excluded"
+    }
+  ],
+  "r02_successor": {
+    "status": "ESTABLISHED (bounded, local seam, synthetic deterministic double; NOT LIVE)",
+    "test": "sdk/packages/core/src/extensions/context/cfp02.compaction-fact-conservation.witness.test.ts",
+    "test_sha256": "d019bdb011c114318d5ee6d3d0447a8109d422826760b097a0b4c11757555ac2",
+    "result": "2/2 PASS",
+    "model_sha256": "e17f0f39cfda7baf84ec9df316437f5ab9d857dc1ac27666442471ef1197067d",
+    "harness_sha256": "68936d31de423a48996459df29084a261d5ce3b649a9efbb80625e61a81dcf5b"
+  },
+  "r06_successor": {
+    "status": "ESTABLISHED (bounded): incumbent accepted adverse narrative; canonical transcript unchanged; deterministic carried fact preserved; typed authority corruption NOT observed (no RED)",
+    "test_sha256": "d019bdb011c114318d5ee6d3d0447a8109d422826760b097a0b4c11757555ac2"
+  },
+  "reused_parent_witnesses": [
+    "cmp06-durable-commit-authority01.test.ts (6/6 per CFP-01)",
+    "compaction.summary-acceptance.durable-persistence.repair01.test.ts (2/2 per CFP-01)",
+    "knowledge-loss-discriminator/factual-preservation.test.ts (17/17 per CFP-01, scoring layer only)"
+  ],
+  "exclusions": [
+    "NON_LOCAL_HOST_LINEARIZATION = UNPROVEN / OUT_OF_SCOPE",
+    "HEP compaction shadow observational only",
+    "manual sdk-compaction seam not exercised"
+  ]
+}
