@@ -1,0 +1,25 @@
+{
+  "case": "MKT-D1",
+  "classification": "CANONICAL_POSITIVE",
+  "rawHostGetconfRoot": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/.factory/tmp/c6mkt-root-qE6Axa",
+  "canonicalDarwinUserTempRoot": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/.factory/tmp/c6mkt-root-qE6Axa",
+  "capabilityRoot": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/.factory/tmp/c6mkt-root-qE6Axa",
+  "backendCreateOnlyRoots": [
+    "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/.factory/tmp/c6mkt-root-qE6Axa"
+  ],
+  "profileSha256": "68838cde5f256fba732e47ce9dbbc24ae1b736160838c16a5d81d06f06541110",
+  "profileRule": "(allow file-write-create\n  (subpath \"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode/.factory/tmp/c6mkt-root-qE6Axa\"))\n(allow file-read-metadata (subpath \"/\"))\n(deny network*)\n",
+  "supervisorExecutable": "/usr/bin/sandbox-exec",
+  "supervisorArgs": [
+    "-f",
+    "/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-F3pcSC/clinemm-sandbox-profile-iTJfrr/profile-83118295a003.sb",
+    "/bin/zsh",
+    "-c",
+    "/usr/bin/mktemp -d"
+  ],
+  "supervisorCount": 1,
+  "sandboxExecSpawnCount": 0,
+  "getconfCalls": [
+    "DARWIN_USER_TEMP_DIR"
+  ]
+}
