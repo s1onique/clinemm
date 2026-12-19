@@ -1,0 +1,38 @@
+== SUBJECT_HEAD ==
+HEAD=f9f889e9e51936e7f337467e6280f6f8afa2c465
+TREE=deae313eceeba7865d2ee1117cb31d39285c3604
+TRACKED_STATUS=0 dirty
+== A: ACT-owned production-bound witnesses ==
+(node:36810) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/sdk/packages/core
+
+ ✓ src/extensions/tools/executors/editor.revision-precondition.haa0303.test.ts (20 tests) 33ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  01:33:50
+   Duration  600ms (transform 388ms, setup 0ms, import 522ms, tests 33ms, environment 0ms)
+
+RP_TESTS_EXIT=0
+== B: incumbent editor/read/schema/tool witnesses ==
+(node:36872) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/sdk/packages/core
+
+ ✓ src/extensions/tools/executors/editor.revision-integrity.haa0302.test.ts (2 tests) 8ms
+ ✓ src/extensions/tools/executors/file-read.test.ts (19 tests) 70ms
+ ✓ src/extensions/tools/executors/editor.realpath-authority.test.ts (7 tests) 20ms
+ ✓ src/extensions/tools/executors/apply-patch.test.ts (11 tests) 23ms
+ ✓ src/extensions/tools/executors/editor.test.ts (13 tests) 23ms
+ ✓ src/extensions/tools/executors/edit-efficiency-trace01.test.ts (19 tests) 38ms
+ ✓ src/extensions/tools/definitions.test.ts (87 tests) 45ms
+
+ Test Files  7 passed (7)
+      Tests  158 passed (158)
+   Start at  01:33:51
+   Duration  1.88s (transform 4.64s, setup 0ms, import 6.51s, tests 225ms, environment 1ms)
+
+INCUMBENT_TESTS_EXIT=0

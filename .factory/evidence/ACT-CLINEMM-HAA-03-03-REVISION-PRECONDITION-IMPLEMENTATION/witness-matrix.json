@@ -1,0 +1,158 @@
+{
+  "act_id": "ACT-CLINEMM-HAA-03-03",
+  "subject_head": "f9f889e9e51936e7f337467e6280f6f8afa2c465",
+  "subject_tree": "deae313eceeba7865d2ee1117cb31d39285c3604",
+  "test_file": "sdk/packages/core/src/extensions/tools/executors/editor.revision-precondition.haa0303.test.ts",
+  "test_file_blob": "a28d237d55378b65ff31c1c77d70fe7d25aeb263",
+  "runner": "cd sdk/packages/core && bun x vitest run --config vitest.config.ts <file> (source-direct: @cline/* aliased to ../*/src)",
+  "evidence_class_legend": {
+    "REAL_ORDINARY_PRODUCTION_BOUND": "executed through the REAL production modules (createFileReadExecutor / createEditorExecutor / EditFileInputSchema / createEditorTool) against a disposable mkdtemp fixture; assertions read the fixture back from disk",
+    "INCUMBENT_REUSED": "existing strong witness reused; actually executed in this ACT"
+  },
+  "rows": [
+    {
+      "id": "RP01",
+      "required_witness": "Supported ordinary source read produces an attributable revision assertion; repeated unchanged observation is semantically stable",
+      "route": "REAL createFileReadExecutor (via withSourceRevisionReporter) on a disposable fixture",
+      "evidence_class": "REAL_ORDINARY_PRODUCTION_BOUND",
+      "test_refs": [
+        "RP01 > 'binds the observed subject and the exact raw bytes, and is stable across repeated unchanged observations'",
+        "RP01 > 'changes the assertion when the raw bytes change even if the decoded text is line-ending-normalized'"
+      ],
+      "observation": "sourceRevision equals formatSourceRevision(sourceSubjectDigest(resolvedPath), sourceContentDigest(actual fixture bytes)); repeated read returns the identical token; model-visible text is the unchanged incumbent '1 | alpha\\n2 | beta\\n3 | gamma'; LF vs CRLF raw-byte change yields different tokens",
+      "status": "PASS",
+      "exit": 0
+    },
+    {
+      "id": "RP02",
+      "required_witness": "Real selected replacement with a valid matching assertion succeeds; observed fixture matches intended edit and conserves unaffected content",
+      "route": "REAL createEditorExecutor -> runEditorOperation -> replaceInFile",
+      "evidence_class": "REAL_ORDINARY_PRODUCTION_BOUND",
+      "test_refs": [
+        "RP02 > 'applies the intended edit through the real guarded executor and conserves unaffected content'"
+      ],
+      "observation": "result is 'Edited <path>\\n```diff\\n-2: beta\\n+2: BETA\\n```'; read-back fixture content is 'alpha\\nBETA\\ngamma\\n'; leading/trailing lines conserved",
+      "status": "PASS",
+      "exit": 0
+    },
+    {
+      "id": "RP03",
+      "required_witness": "Outdated / mismatching assertion produces the declared refusal; fixture unchanged; no active concurrency exercise",
+      "route": "REAL createEditorExecutor with a stale assertion (fixture changed by an ordinary separate write, preimage 'beta' still unique)",
+      "evidence_class": "REAL_ORDINARY_PRODUCTION_BOUND",
+      "test_refs": [
+        "RP03 > 'refuses an assertion whose content no longer matches, without falling back to an unguarded edit'",
+        "RP03 > 'permits the same edit once the file is re-observed and the fresh assertion is supplied'"
+      ],
+      "observation": "refusal is SourceRevisionPreconditionError reason/category 'revision_mismatch'; fixture remains 'alpha\\nbeta\\ngamma\\ndelta\\n'; the same preimage was still unique, so the refusal came from the revision guard; after a fresh read the same edit applies",
+      "status": "PASS",
+      "exit": 0
+    },
+    {
+      "id": "RP04",
+      "required_witness": "Invalid revision input and unsupported scope cannot become an unguarded edit",
+      "route": "REAL createEditorExecutor (malformed / null / insert / create) + REAL EditFileInputSchema (null)",
+      "evidence_class": "REAL_ORDINARY_PRODUCTION_BOUND",
+      "test_refs": [
+        "RP04 > 'refuses a malformed assertion and never treats it as absent'",
+        "RP04 > 'refuses a present-but-null value instead of downgrading to the legacy edit'",
+        "RP04 > 'refuses an explicitly requested revision on an insertion and on a file creation'",
+        "RP07 > 'refuses a null expected_revision at the schema boundary before approval/execution'"
+      ],
+      "observation": "5 malformed tokens + null refuse with reason/category 'revision_invalid_assertion'; insert and create refuse with 'revision_unsupported_scope'; fixture content conserved; the create target does not exist afterwards",
+      "status": "PASS",
+      "exit": 0
+    },
+    {
+      "id": "RP05",
+      "required_witness": "Revision-aware replacement remains subject to incumbent preimage/uniqueness constraints",
+      "route": "REAL createEditorExecutor with distinct fixtures (absent preimage, ambiguous preimage, multi-line replacement)",
+      "evidence_class": "REAL_ORDINARY_PRODUCTION_BOUND",
+      "test_refs": [
+        "RP05 > 'rejects an absent preimage and an ambiguous preimage even with a matching assertion'",
+        "RP05 > 'performs a controlled multi-line guarded replacement and conserves unrelated content'",
+        "INCUMBENT_REUSED: editor.test.ts 'only emits the changed region when the edit changes the line count'; edit-efficiency-trace01.test.ts E02/E03"
+      ],
+      "observation": "categories 'text_not_found' and 'multiple_matches' with the fixture conserved; multi-line old_text 'b\\nc\\nd' -> 'B' yields 'a\\nB\\ne\\nf\\n'",
+      "status": "PASS",
+      "exit": 0
+    },
+    {
+      "id": "RP06",
+      "required_witness": "Unqualified observation is distinguished and does not manufacture a revision assertion; supported control produces one",
+      "route": "REAL createFileReadExecutor with ranged read, over-cap line, over-cap line count, cline:// cache URI, and a complete control",
+      "evidence_class": "REAL_ORDINARY_PRODUCTION_BOUND",
+      "test_refs": [
+        "RP06 > 'produces no assertion for a ranged, truncated or capped read, and still produces one for the supported control'",
+        "RP06 > 'produces no assertion for a cache URI read'"
+      ],
+      "observation": "range 1-2 returns '1 | alpha\\n2 | beta' with no assertion; start_line 2 no assertion; a 2100-char line shows '[line truncated]' with no assertion; 2100 lines report '[Showing lines 1-2000 of 2100.' with no assertion; a cache URI returns text and reports no fact; a complete read of the same fixture DOES report one",
+      "status": "PASS",
+      "exit": 0
+    },
+
+    {
+      "id": "RP07",
+      "required_witness": "Schema/normalization/tool-argument path conserves a supplied assertion exactly, or refuses it; omitted-field compatibility demonstrated",
+      "route": "REAL EditFileInputSchema (validateWithZod) + REAL createEditorTool wrapping the REAL createEditorExecutor",
+      "evidence_class": "REAL_ORDINARY_PRODUCTION_BOUND",
+      "test_refs": [
+        "RP07 > 'validates and preserves expected_revision through EditFileInputSchema and createEditorTool'",
+        "RP07 > 'keeps omitted-field compatibility: no expected_revision means the ordinary legacy edit'",
+        "RP07 > 'refuses a null expected_revision at the schema boundary before approval/execution'"
+      ],
+      "observation": "validated.expected_revision === supplied; tool.inputSchema advertises the field; the executor receives the identical string and the edit applies; with the field omitted the executor receives NO expected_revision property and the legacy edit applies; null is rejected by the schema before execution",
+      "status": "PASS",
+      "exit": 0
+    },
+    {
+      "id": "RP08",
+      "required_witness": "Byte identity and declared encoding/EOL semantics on a real supported UTF-8 fixture; no general arbitrary-encoding claim",
+      "route": "REAL createFileReadExecutor + createEditorExecutor on a CRLF UTF-8 fixture and an LF-vs-CRLF byte discriminator fixture",
+      "evidence_class": "REAL_ORDINARY_PRODUCTION_BOUND",
+      "test_refs": [
+        "RP08 > 'qualifies the raw UTF-8 bytes of a CRLF fixture and preserves the declared EOL normalization'",
+        "RP08 > 'refuses an assertion minted for the LF bytes when the file holds the same text as CRLF'"
+      ],
+      "observation": "the CRLF assertion equals sha256 of Buffer.from('a\\r\\nb\\r\\nc\\r\\nd\\r\\n'); the guarded LF-only edit yields bytes equal to Buffer.from('a\\r\\nB\\r\\nC\\r\\nX\\r\\nd\\r\\n'); an LF-minted assertion refuses on the CRLF file with 'revision_mismatch' and leaves the CRLF bytes",
+      "status": "PASS",
+      "exit": 0
+    },
+    {
+      "id": "RP09",
+      "required_witness": "Cross-subject correspondence: an assertion qualifies only its declared source scope; explicit mismatching subject refuses in benign fixtures",
+      "route": "REAL createFileReadExecutor on file A + REAL createEditorExecutor on two same-content fixtures in one mkdtemp directory",
+      "evidence_class": "REAL_ORDINARY_PRODUCTION_BOUND",
+      "test_refs": [
+        "RP09 > 'refuses an assertion minted for another file with identical content'"
+      ],
+      "observation": "assertion minted for a.txt refuses on byte-identical b.txt with 'revision_mismatch' ('not observed for'); b.txt unchanged; the same assertion still applies on its own subject a.txt",
+      "status": "PASS",
+      "exit": 0
+    },
+    {
+      "id": "RP10",
+      "required_witness": "Conservation of the non-revision legacy route and honest result semantics; parent Q06 synthetic helper/tests replaced by actual production tests",
+      "route": "REAL createEditorExecutor without expected_revision + explicit refusal with it; parent Q06 removed",
+      "evidence_class": "REAL_ORDINARY_PRODUCTION_BOUND",
+      "test_refs": [
+        "RP10 > 'keeps the ordinary omitted-field edit unchanged, with no revision-qualified claim'",
+        "RP10 > 'keeps the legacy route working when the source changes underneath it, while the guarded route refuses the same stale assertion'",
+        "INCUMBENT_REUSED: editor.revision-integrity.haa0302.test.ts Q01 and Q05 (now 2 tests)"
+      ],
+      "observation": "legacy result is exactly 'Edited <path>\\n```diff\\n-2: beta\\n+2: BETA\\n```' and contains no 'cline-source-revision' / 'expected_revision' / 'source revision'; the legacy route still applies on changed content while the stale assertion refuses on that content; the parent Q06 synthetic predicate and its two tests no longer exist",
+      "status": "PASS",
+      "exit": 0
+    }
+  ],
+  "not_established_by_design": {
+    "external_writer_atomicity": "NOT_ESTABLISHED",
+    "model_attention_or_seen_source_attestation": "NOT_ESTABLISHED",
+    "compaction_or_resume_provenance": "NOT_ESTABLISHED",
+    "durable_effect": "NOT_ESTABLISHED",
+    "end_to_end_occurrence_bound_approval_dispatch": "NOT_EXECUTED_IN_THIS_ACT (source-mapped only)",
+    "live_qualification": "NOT_EXECUTED",
+    "formal_verification": "NOT_EXECUTED"
+  }
+}
+

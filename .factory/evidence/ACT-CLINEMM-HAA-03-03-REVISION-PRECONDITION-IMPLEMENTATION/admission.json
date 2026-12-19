@@ -1,0 +1,106 @@
+{
+  "act_id": "ACT-CLINEMM-HAA-03-03",
+  "title": "Revision-Precondition Implementation",
+  "classification": "NEW_CORRECTNESS_CAPABILITY",
+  "entry": {
+    "repository_root": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review",
+    "origin": "git@github.com:s1onique/clinemm.git",
+    "branch": "main",
+    "ENTRY_HEAD": "26e4e4be06d77b2afd797b95c4e4127eb74ccb8f",
+    "ENTRY_TREE": "1ecf41fed97b0640d3377722bc8f2793273c75c3",
+    "tracked_status": "clean",
+    "staged_status": "clean",
+    "active_git_operation": "none (no MERGE_HEAD / REBASE_HEAD / CHERRY_PICK_HEAD / BISECT_LOG / rebase-merge / rebase-apply / sequencer; .git/AUTO_MERGE is the merged-tree cache of the previous commit, not an operation)",
+    "protected_stashes": [],
+    "foreign_worktrees": "none (single worktree: the assigned checkout)",
+    "stash_mutation": "NONE",
+    "worktree_mutation": "NONE"
+  },
+  "parent_custody": {
+    "predecessors": [
+      {
+        "act": "ACT-CLINEMM-HAA-03-01",
+        "disposition": "D1 HAA03_01_PRODUCTION_EDIT_REVISION_CONTRACT_FROZEN",
+        "manifest_root": ".factory/evidence/ACT-CLINEMM-HAA-03-01-REVISION-SAFE-EDITING-PRODUCTION-RECON/",
+        "manifest_files_present": [
+          "README.md",
+          "SHA256SUMS",
+          "authority-map.md",
+          "contract.md",
+          "discriminator-register.md",
+          "qualification.json",
+          "raw",
+          "source-index.json",
+          "subjects.json"
+        ],
+        "evidence_commit_reported": "0900df229b96f7914d833b9fb3ac081a377f9080",
+        "local_ancestry": "NOT_PRESENT_IN_LOCAL_OBJECT_STORE (reported historical identity; not fetched, not switched to)"
+      },
+      {
+        "act": "ACT-CLINEMM-HAA-03-02",
+        "disposition": "D2 HAA03_02_EDITOR_BASELINE_QUALIFIED_REVISION_OBLIGATION_OPEN",
+        "manifest_root": ".factory/evidence/ACT-CLINEMM-HAA-03-02-EDITOR-REVISION-INTEGRITY-QUALIFICATION/",
+        "manifest_files_present": [
+          "README.md",
+          "SHA256SUMS",
+          "admission.json",
+          "artifact-freshness.md",
+          "contract-correspondence.md",
+          "qualification.json",
+          "raw",
+          "witness-matrix.json"
+        ],
+        "subject_commit_reported": "2869b2a1e691a64d0c305ad0ddf6cc1e02057dc5",
+        "subject_tree_reported": "048067437fba49f4c57300080f12b68564a26f7c",
+        "local_ancestry": "NOT_PRESENT_IN_LOCAL_OBJECT_STORE (reported historical identity; not fetched, not switched to)",
+        "historical_dossier_modified_by_this_act": false
+      }
+    ],
+    "correspondence_method": "git rev-parse HEAD:<path> at ENTRY_HEAD compared against the parent admission's recorded blobs; plus the parent test blob",
+    "correspondence_result": "EXACT_BLOB_MATCH for all 9 selected source blobs and the HAA-03-02 test blob",
+    "selected_blobs_at_entry_head": {
+      "sdk/packages/core/src/extensions/tools/executors/editor.ts": "6b0e9040b68e6f157105a2e54c04114a0ab15199",
+      "sdk/packages/core/src/extensions/tools/definitions.ts": "d4237795ae44b87e928ddaeeb3c59b057ca5b5e1",
+      "sdk/packages/core/src/extensions/tools/schemas.ts": "62abb0da34c7da0395df5611df508ea2fa259993",
+      "sdk/packages/core/src/extensions/tools/executors/file-read.ts": "7b7bcf4dc316df1b7f59f80f92e447690dc85a54",
+      "sdk/packages/core/src/extensions/tools/executors/edit-observation.ts": "7467b3e9315d6b17756872b3058662237ef9ad68",
+      "sdk/packages/core/src/extensions/tools/executors/edit-target-resolution.ts": "c5e5cb667c7b74ae3d27fea6abf0ad074dc36d37",
+      "apps/vscode/src/sdk/vscode-file-read-executor.ts": "ac7cf04c0dda0d7dde80595f56cbde911ff9979e",
+      "apps/vscode/src/sdk/sdk-diff-edit-coordinator.ts": "7f7e1f7ed51ccf0ced13dc9a70ccad165d675093",
+      "apps/vscode/src/sdk/SdkController.ts": "2ad389887040fdec5b498224e36b6a36d686bbbf",
+      "sdk/packages/core/src/extensions/tools/executors/editor.revision-integrity.haa0302.test.ts": "f01b08043f090bf1912a057f6c0b48477824f8b3"
+    }
+  },
+
+  "selected_current_paths": {
+    "read_executor": "sdk/packages/core/src/extensions/tools/executors/file-read.ts :: createFileReadExecutor / readTextWindow",
+    "read_tool_envelope": "sdk/packages/core/src/extensions/tools/definitions.ts :: createReadFilesTool",
+    "edit_schema": "sdk/packages/core/src/extensions/tools/schemas.ts :: EditFileInputSchema",
+    "edit_tool": "sdk/packages/core/src/extensions/tools/definitions.ts :: createEditorTool",
+    "edit_executor": "sdk/packages/core/src/extensions/tools/executors/editor.ts :: createEditorExecutor -> runEditorOperation -> replaceInFile",
+    "new_contract_module": "sdk/packages/core/src/extensions/tools/executors/source-revision.ts",
+    "tool_result_types": "sdk/packages/core/src/extensions/tools/types.ts :: ToolOperationResult.sourceRevision / ToolSourceRevisionFact",
+    "shared_failure_vocabulary": "sdk/packages/shared/src/runtime/model-behavior-trace.ts :: ModelBehaviorTraceEditFailureCategory",
+    "vscode_closed_vocabulary": "apps/vscode/src/sdk/incident-evidence-mbt-facts.ts :: MBT_STRING_FACT_VOCABULARIES.failureCategory",
+    "vscode_read_override": "apps/vscode/src/sdk/vscode-file-read-executor.ts (passes the context through unchanged; no edit needed)",
+    "vscode_edit_coordinator": "apps/vscode/src/sdk/sdk-diff-edit-coordinator.ts (forwards input unchanged to createEditorExecutor; no edit needed)",
+    "vscode_controller": "apps/vscode/src/sdk/SdkController.ts (unchanged; no edit needed)"
+  },
+  "subject_commit": {
+    "SUBJECT_HEAD": "f9f889e9e51936e7f337467e6280f6f8afa2c465",
+    "SUBJECT_TREE": "deae313eceeba7865d2ee1117cb31d39285c3604",
+    "message": "ACT-CLINEMM-HAA-03-03: implement scoped editor revision precondition",
+    "committed_paths": [
+      "apps/vscode/src/sdk/incident-evidence-mbt-facts.ts",
+      "sdk/packages/core/src/extensions/tools/definitions.ts",
+      "sdk/packages/core/src/extensions/tools/executors/editor.revision-integrity.haa0302.test.ts",
+      "sdk/packages/core/src/extensions/tools/executors/editor.revision-precondition.haa0303.test.ts",
+      "sdk/packages/core/src/extensions/tools/executors/editor.ts",
+      "sdk/packages/core/src/extensions/tools/executors/file-read.ts",
+      "sdk/packages/core/src/extensions/tools/executors/source-revision.ts",
+      "sdk/packages/core/src/extensions/tools/schemas.ts",
+      "sdk/packages/core/src/extensions/tools/types.ts",
+      "sdk/packages/shared/src/runtime/model-behavior-trace.ts"
+    ]
+  }
+}

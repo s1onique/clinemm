@@ -1,0 +1,81 @@
+== runner resolution ==
+bun=/Volumes/UserData/Users/chistyakov/.bun/bin/bun 1.4.4
+zsh:1: command not found: node
+node= 
+vitest=vitest/4.1.10 darwin-arm64 node-v26.3.0
+== core vitest config: source-direct aliases (@cline/* -> ../*/src) ==
+37:				replacement: resolve(rootDir, "../agents/src/$1"),
+41:				replacement: resolve(rootDir, "../agents/src/index.ts"),
+45:				replacement: resolve(rootDir, "../llms/src/$1"),
+49:				replacement: resolve(rootDir, "../llms/src/index.ts"),
+53:				replacement: resolve(rootDir, "../shared/src/$1"),
+57:				replacement: resolve(rootDir, "../shared/src/index.ts"),
+== selected production modules import only node:* / local / aliased @cline/shared ==
+sdk/packages/core/src/extensions/tools/executors/source-revision.ts:38:import { createHash } from "node:crypto";
+sdk/packages/core/src/extensions/tools/executors/source-revision.ts:39:import type { AgentToolContext } from "@cline/shared";
+sdk/packages/core/src/extensions/tools/executors/source-revision.ts:40:import type { ToolSourceRevisionFact } from "../types";
+sdk/packages/core/src/extensions/tools/executors/source-revision.ts:41:import { EditOperationError } from "./edit-observation";
+sdk/packages/core/src/extensions/tools/executors/editor.ts:7:import * as fs from "node:fs/promises";
+sdk/packages/core/src/extensions/tools/executors/editor.ts:8:import { createHash } from "node:crypto";
+sdk/packages/core/src/extensions/tools/executors/editor.ts:9:import * as path from "node:path";
+sdk/packages/core/src/extensions/tools/executors/editor.ts:10:import type { AgentToolContext } from "@cline/shared";
+sdk/packages/core/src/extensions/tools/executors/editor.ts:11:import type { EditFileInput } from "../schemas";
+sdk/packages/core/src/extensions/tools/executors/editor.ts:12:import type {
+sdk/packages/core/src/extensions/tools/executors/editor.ts:16:} from "../types";
+sdk/packages/core/src/extensions/tools/executors/editor.ts:17:import {
+sdk/packages/core/src/extensions/tools/executors/editor.ts:23:} from "./edit-observation";
+sdk/packages/core/src/extensions/tools/executors/editor.ts:24:import {
+sdk/packages/core/src/extensions/tools/executors/editor.ts:27:} from "./edit-target-resolution";
+sdk/packages/core/src/extensions/tools/executors/editor.ts:28:import {
+sdk/packages/core/src/extensions/tools/executors/editor.ts:32:} from "./line-endings";
+sdk/packages/core/src/extensions/tools/executors/editor.ts:33:import {
+sdk/packages/core/src/extensions/tools/executors/editor.ts:39:} from "./source-revision";
+sdk/packages/core/src/extensions/tools/executors/file-read.ts:7:import { createHash } from "node:crypto";
+sdk/packages/core/src/extensions/tools/executors/file-read.ts:8:import { createReadStream } from "node:fs";
+sdk/packages/core/src/extensions/tools/executors/file-read.ts:9:import * as fs from "node:fs/promises";
+sdk/packages/core/src/extensions/tools/executors/file-read.ts:10:import * as path from "node:path";
+sdk/packages/core/src/extensions/tools/executors/file-read.ts:11:import { createInterface } from "node:readline";
+sdk/packages/core/src/extensions/tools/executors/file-read.ts:12:import { Readable, Transform } from "node:stream";
+sdk/packages/core/src/extensions/tools/executors/file-read.ts:13:import type { AgentToolContext } from "@cline/shared";
+sdk/packages/core/src/extensions/tools/executors/file-read.ts:14:import { resolveExistingFilePath } from "@cline/shared/storage";
+sdk/packages/core/src/extensions/tools/executors/file-read.ts:15:import {
+sdk/packages/core/src/extensions/tools/executors/file-read.ts:18:} from "../../../session/services/tool-result-cache";
+sdk/packages/core/src/extensions/tools/executors/file-read.ts:19:import type { ReadFileRequest } from "../schemas";
+sdk/packages/core/src/extensions/tools/executors/file-read.ts:20:import type { FileReadExecutor } from "../types";
+sdk/packages/core/src/extensions/tools/executors/file-read.ts:21:import {
+sdk/packages/core/src/extensions/tools/executors/file-read.ts:25:} from "./observation-fact";
+sdk/packages/core/src/extensions/tools/executors/file-read.ts:26:import {
+sdk/packages/core/src/extensions/tools/executors/file-read.ts:30:} from "./output-limits";
+sdk/packages/core/src/extensions/tools/executors/file-read.ts:31:import {
+sdk/packages/core/src/extensions/tools/executors/file-read.ts:36:} from "./source-revision";
+== apps/vscode base vitest config: @cline/core alias target ==
+96:			// `createShellTool` from `@cline/core`, which this base config aliases to
+195:			// deep-relative alias to bypass the @cline/core bundle
+204:			// deep-relative alias to bypass the @cline/core bundle
+213:			// Excluded here to keep the base config's `@cline/core`
+286:			// run under the base config because `@cline/core` is
+328:			// which the base `@cline/core` stub alias cannot resolve, so it is
+334:			// @cline/core stub alias and exercise the real
+365:			// Excluded here to keep the base config's @cline/core stub
+372:			// config's @cline/core stub alias in scope (mirror entry in
+388:			// which this base config does not provide (the base `@cline/core`
+391:			// config's @cline/core stub alias in scope (mirror entry in
+402:			// Excluded here to keep the base config's @cline/core stub
+== freshness gate (at SUBJECT_HEAD) ==
+  "outcome": "FRESH_AFTER_REBUILD",
+    "outcome": "FRESH_AFTER_REBUILD",
+    "subjectHead": "f9f889e9e51936e7f337467e6280f6f8afa2c465",
+    "subjectTree": "deae313eceeba7865d2ee1117cb31d39285c3604",
+    "bunVersion": "1.4.4",
+    "runnerIdentity": {
+      "vitest": "4.1.10",
+      "vite": "8.2.1"
+    "config": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/vitest.config.ts",
+            "path": "vitest.config.ts",
+            "path": "vitest.config.ts",
+            "path": "src/agent-runtime.outcome-integration.test.ts",
+            "path": "src/runtime/recovery/runtime-outcome-adapter.test.ts",
+            "path": "src/runtime/recovery/runtime-outcome-adapter.ts",
+            "path": "vitest.config.ts",
+            "path": "dist/runtime/recovery/runtime-outcome-adapter.d.ts",
+            "path": "dist/runtime/recovery/runtime-outcome-adapter.d.ts.map",

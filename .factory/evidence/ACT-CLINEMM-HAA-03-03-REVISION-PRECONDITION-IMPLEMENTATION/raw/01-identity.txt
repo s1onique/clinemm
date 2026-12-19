@@ -1,0 +1,21 @@
+== identity ==
+REPO_ROOT=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review
+ORIGIN=git@github.com:s1onique/clinemm.git
+BRANCH=main
+ENTRY_HEAD=26e4e4be06d77b2afd797b95c4e4127eb74ccb8f
+ENTRY_TREE=1ecf41fed97b0640d3377722bc8f2793273c75c3
+== selected source blobs at ENTRY_HEAD ==
+6b0e9040b68e6f157105a2e54c04114a0ab15199 sdk/packages/core/src/extensions/tools/executors/editor.ts
+7b7bcf4dc316df1b7f59f80f92e447690dc85a54 sdk/packages/core/src/extensions/tools/executors/file-read.ts
+62abb0da34c7da0395df5611df508ea2fa259993 sdk/packages/core/src/extensions/tools/schemas.ts
+d4237795ae44b87e928ddaeeb3c59b057ca5b5e1 sdk/packages/core/src/extensions/tools/definitions.ts
+f9b49aa9e5668e43c3d9b3ef66d9b516006cf805 sdk/packages/core/src/extensions/tools/types.ts
+HEAD:sdk/packages/core/src/extensions/tools/executors/source-revision.ts
+WORKTREE-NEW sdk/packages/core/src/extensions/tools/executors/source-revision.ts
+5ffcd8c8c63312e0e775274bf02de7da7d5b1d14 sdk/packages/shared/src/runtime/model-behavior-trace.ts
+a8eeaed717934e38e943f3762a688967359129c8 apps/vscode/src/sdk/incident-evidence-mbt-facts.ts
+7f7e1f7ed51ccf0ced13dc9a70ccad165d675093 apps/vscode/src/sdk/sdk-diff-edit-coordinator.ts
+ac7cf04c0dda0d7dde80595f56cbde911ff9979e apps/vscode/src/sdk/vscode-file-read-executor.ts
+== protected stashes ==
+== worktrees ==
+/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review 26e4e4be0 [main]

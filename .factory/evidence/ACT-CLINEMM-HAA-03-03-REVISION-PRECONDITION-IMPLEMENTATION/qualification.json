@@ -1,0 +1,71 @@
+{
+  "act_id": "ACT-CLINEMM-HAA-03-03",
+  "classification": "NEW_CORRECTNESS_CAPABILITY",
+  "terminal_disposition": "D1 HAA03_03_REVISION_PRECONDITION_SOURCE_QUALIFIED",
+  "entry_head": "26e4e4be06d77b2afd797b95c4e4127eb74ccb8f",
+  "entry_tree": "1ecf41fed97b0640d3377722bc8f2793273c75c3",
+  "subject_head": "f9f889e9e51936e7f337467e6280f6f8afa2c465",
+  "subject_tree": "deae313eceeba7865d2ee1117cb31d39285c3604",
+  "selected_projections": {
+    "read_and_edit_boundaries": "createFileReadExecutor / readTextWindow + createReadFilesTool (read_files) ; EditFileInputSchema + createEditorTool (editor) ; createEditorExecutor -> runEditorOperation -> replaceInFile ; new source-revision.ts contract module",
+    "supported_source_scope": "single existing regular text file; complete ordinary text-window observation (no range/cap/truncation); default utf-8 decoding over raw-byte identity; selected SDK replacement (old_text -> new_text) on an existing file",
+    "revision_assertion_semantics": "opaque versioned string cline-source-revision:1:<sha256(domain+resolvedPath)>:<sha256(rawBytes)>; binds the resolved source subject and the exact raw bytes; not a credential, approval, proof of model attention, persistent anchor, or concurrency guarantee",
+    "guard_enforced_at": "replaceInFile verifies subject+content digest against the SAME raw buffer that produced the decoded content used for occurrence counting/replacement, before any write; refusal raises SourceRevisionPreconditionError (typed category) with no fallback",
+    "legacy_behavior": "omitted expected_revision keeps the incumbent route byte-for-byte (fs.readFile(path, encoding), same preimage checks, same results) and receives no revision-qualified claim",
+    "unsupported_or_invalid_revision_behavior": "refused, never treated as absent: revision_invalid_assertion (malformed/null/non-string), revision_unsupported_scope (insert, create), revision_unavailable (non-regular destination), revision_mismatch (subject or content digest differs)"
+  },
+  "scopes_reported_independently": {
+    "read_side_assertion_provenance": "QUALIFIED — RP01, RP06 (REAL createFileReadExecutor + withSourceRevisionReporter on disposable fixtures)",
+    "model_facing_schema_validated_input_correspondence": "QUALIFIED — RP07 (REAL EditFileInputSchema + createEditorTool wrapping the REAL executor; field advertised and conserved verbatim; omitted-field compatibility)",
+    "incumbent_admission_identity_compatibility": "SOURCE_MAPPED_ONLY — the approval argument identity (mintApprovalRequestId / approvalRequestIdentityMatches in apps/vscode/src/sdk/approval-request-identity.ts) is computed over the incumbent raw argument object, so a supplied expected_revision is part of the approved argument; the composed HAA-01 occurrence-bound approval -> dispatch route was NOT re-executed in this ACT",
+    "guarded_editor_precondition_and_result_conservation": "QUALIFIED — RP02, RP03, RP04, RP05, RP08, RP09, RP10 (REAL createEditorExecutor on disposable fixtures, effects read back from disk)",
+    "external_writer_atomicity": "NOT_ESTABLISHED",
+    "model_attention_or_seen_source_attestation": "NOT_ESTABLISHED",
+    "compaction_or_resume_provenance": "NOT_ESTABLISHED",
+    "durable_effects": "NOT_ESTABLISHED",
+    "live_dogfood_qualification": "NOT_EXECUTED",
+    "alternate_writers": "NOT_ESTABLISHED (apply_patch/insert/create/ALS/terminal untouched; explicitly refused when a revision is supplied where scope does not cover)"
+  },
+  "witness_results": {
+    "RP01": "PASS (REAL_ORDINARY_PRODUCTION_BOUND)",
+    "RP02": "PASS (REAL_ORDINARY_PRODUCTION_BOUND)",
+    "RP03": "PASS (REAL_ORDINARY_PRODUCTION_BOUND)",
+    "RP04": "PASS (REAL_ORDINARY_PRODUCTION_BOUND)",
+    "RP05": "PASS (REAL_ORDINARY_PRODUCTION_BOUND + INCUMBENT_REUSED)",
+    "RP06": "PASS (REAL_ORDINARY_PRODUCTION_BOUND)",
+    "RP07": "PASS (REAL_ORDINARY_PRODUCTION_BOUND)",
+    "RP08": "PASS (REAL_ORDINARY_PRODUCTION_BOUND)",
+    "RP09": "PASS (REAL_ORDINARY_PRODUCTION_BOUND)",
+    "RP10": "PASS (REAL_ORDINARY_PRODUCTION_BOUND + INCUMBENT_REUSED)"
+  },
+  "parent_q06_synthetic_disposition": "REPLACED — the test-local predicate (evaluateRevisionPrecondition/revisionOf, RevisionAdmission) and its two Q06 tests were removed from editor.revision-integrity.haa0302.test.ts and replaced by the production-bound RP01–RP10 witnesses in editor.revision-precondition.haa0303.test.ts; Q01 and Q05 retained; the historical HAA-03-02 dossier is unchanged",
+  "gates": {
+    "repository_hygiene": "PASS exit 0 at SUBJECT_HEAD (raw/04-repository-hygiene-and-freshness.txt)",
+    "extension_typecheck": "PASS exit 0 at SUBJECT_HEAD (raw/05-extension-typecheck.txt)",
+    "sdk_artifact_freshness": "FRESH_AFTER_REBUILD exit 0 at SUBJECT_HEAD (raw/04-repository-hygiene-and-freshness.txt)",
+    "core_act_owned_tests": "20 passed / 20 (exit 0) at SUBJECT_HEAD",
+    "core_incumbent_affected_tests": "158 passed / 158 (exit 0) at SUBJECT_HEAD across 7 files",
+    "vscode_coordinator_tests": "43 passed / 43 (exit 0) at SUBJECT_HEAD",
+    "formal_verification": "NOT_EXECUTED",
+    "live_qualification": "NOT_EXECUTED",
+    "push": "NOT_PERFORMED"
+  },
+  "changed_paths": [
+    "sdk/packages/core/src/extensions/tools/executors/source-revision.ts (new)",
+    "sdk/packages/core/src/extensions/tools/executors/editor.ts",
+    "sdk/packages/core/src/extensions/tools/executors/file-read.ts",
+    "sdk/packages/core/src/extensions/tools/executors/editor.revision-precondition.haa0303.test.ts (new)",
+    "sdk/packages/core/src/extensions/tools/executors/editor.revision-integrity.haa0302.test.ts",
+    "sdk/packages/core/src/extensions/tools/schemas.ts",
+    "sdk/packages/core/src/extensions/tools/types.ts",
+    "sdk/packages/core/src/extensions/tools/definitions.ts",
+    "sdk/packages/shared/src/runtime/model-behavior-trace.ts",
+    "apps/vscode/src/sdk/incident-evidence-mbt-facts.ts"
+  ],
+  "corrections_applied": [
+    "P1 (self-inflicted, pre-commit): the RP10 legacy-claim assertion matched the mkdtemp prefix ('haa0303-revision-'); retargeted to cline-source-revision / expected_revision / 'source revision'.",
+    "P1 (caught by the extension typecheck): ToolSourceRevisionFact was imported from the wrong module; moved to ../types. Typecheck re-run exit 0 and the affected tests re-run 107/107."
+  ],
+  "next_slice": "HAA-03-04 — composed read-observation -> real occurrence-bound admission -> validated editor dispatch -> observed result correspondence (HAA-03-03 supports it; the remaining prerequisite is the composed route execution, not a missing production seam)"
+}
+

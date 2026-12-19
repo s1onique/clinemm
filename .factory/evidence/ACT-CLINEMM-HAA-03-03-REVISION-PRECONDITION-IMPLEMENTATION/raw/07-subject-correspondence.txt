@@ -1,0 +1,23 @@
+== subject identity (after source/test commit) ==
+SUBJECT_HEAD=f9f889e9e51936e7f337467e6280f6f8afa2c465
+SUBJECT_TREE=deae313eceeba7865d2ee1117cb31d39285c3604
+== committed blob identity ==
+69fc41ff0f832d1048aa71f6472a8de18816a311 sdk/packages/core/src/extensions/tools/executors/source-revision.ts
+b6ec4f42df3626181a7096473970d01a7ca094df sdk/packages/core/src/extensions/tools/executors/editor.ts
+16bb57e758af988f95e1b53c5e06c975f34062f5 sdk/packages/core/src/extensions/tools/executors/file-read.ts
+a28d237d55378b65ff31c1c77d70fe7d25aeb263 sdk/packages/core/src/extensions/tools/executors/editor.revision-precondition.haa0303.test.ts
+acf20a4273a15ccf712a61b5918e9f66ca9555d2 sdk/packages/core/src/extensions/tools/executors/editor.revision-integrity.haa0302.test.ts
+6b6f4270eb185cd5e1bcc07cce457734c8691d99 sdk/packages/core/src/extensions/tools/schemas.ts
+5947c844db848908fcd80cf8ca37a4a65af8b091 sdk/packages/core/src/extensions/tools/types.ts
+12317d03606cc4b1afdf9886462d8b04d95663e3 sdk/packages/core/src/extensions/tools/definitions.ts
+3a48131908f3332ed992178aca7752d308585ee1 sdk/packages/shared/src/runtime/model-behavior-trace.ts
+c37bb531ac2f57b7a2033197c284a0d77c317363 apps/vscode/src/sdk/incident-evidence-mbt-facts.ts
+== tracked status at SUBJECT_HEAD ==
+?? .factory/evidence/ACT-CLINEMM-HAA-03-03-REVISION-PRECONDITION-IMPLEMENTATION/
+== protected stashes (unchanged) ==
+== worktrees ==
+/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review f9f889e9e [main]
+== parent HAA-03-02 test blob at SUBJECT_HEAD (Q06 removed) ==
+acf20a4273a15ccf712a61b5918e9f66ca9555d2
+== historical HAA-03-02 dossier untouched (tracked status shows no modification) ==
+0
