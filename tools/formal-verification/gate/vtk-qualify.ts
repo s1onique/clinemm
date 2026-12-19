@@ -6166,7 +6166,13 @@ function aa01VerifyProductionDetail(outDir: string, target: VtkAaTargetSpec, rec
 		const row = byVariant.get(id)
 		if (row === undefined) throw new GateFailure("AA01_DETAIL_INTEGRITY", `detail lacks VARIANT ${id}`)
 		for (const field of ["FAMILIES", "FILE", "DEFECT", "ORIGINAL_SHA256", "MUTANT_SHA256", "WITNESS_SHA256", "SUITE", "DESIGNATED", "EXIT", "VERDICT", "REASON"]) {
-			if (!row.has(field) || row.get(field)!.length === 0) {
+			// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C4-C1 (W3): a registered EXTRA
+			// production protection that carries NO proof family (families: [])
+			// is the only case where an empty FAMILIES value is well-formed. The
+			// exact equality check below still requires the field to equal the
+			// registered list, and required proof-family coverage is unchanged.
+			const emptyAllowed = field === "FAMILIES" && spec.families.length === 0
+			if (!row.has(field) || (row.get(field)!.length === 0 && !emptyAllowed)) {
 				throw new GateFailure("AA01_DETAIL_INTEGRITY", `VARIANT ${id} lacks ${field}`)
 			}
 		}

@@ -362,9 +362,10 @@ export const AA01C3C4C1_PRODUCTION_DISPOSITIONS: readonly Aa01ProductionDisposit
 	},
 	{
 		protection: "RP-10-PATH-FACTS",
-		disposition: "NOT_ESTABLISHED",
-		variants: [],
-		evidence: "no concrete variant yet exercises path-fact evaluation broadening",
+		disposition: "KILLED_CONCRETE_MUTANT",
+		variants: ["PM-M10", "PM-M18"],
+		evidence:
+			"ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C4-C1 (W1/W3 conservation at the new subject). Combined campaign run c1run3 at subject 60401eb5817b52e63fb7213d41de2b9da3304993 / c881c775e66d0175a7a95ecebc5452536568343e (source-bound apps/vscode/vitest.config.aa01-agents-source.ts, owned detached worktree .worktrees/aa01c3c4-pm-c1run3, raw loader traces): baseline 49/49 zero-skip PASS. PM-M10 (operand identity binding disabled in sdk/packages/core/src/runtime/command-policy/command-policy.ts, original 808e64fab265958d8fbaa9ab8e049b370e724ad8371f0020f3b1de6449627cc9 / mutant 9d64496d6853b1ff9a4ab0b104b009e43d8e855c8bc4b1eb708e4fc492e7cce9) KILLED at designated X14-4a (X14_4A_OPERAND_SUBSTITUTION_MUST_NOT_GRANT: expected true to be false); PM-M18 (canonical root identity binding disabled, original 808e64fa… / mutant 92aa80176faab43c72832c576c6d7894d52f90c105c6f9bc20bedd12a6e83768) KILLED at designated X14-4b (X14_4B_ROOT_SUBSTITUTION_MUST_NOT_GRANT: expected true to be false); restore 49/49 zero-skip PASS, SOURCE_CONSERVED original. Raw role=source trace hashes verified per phase by verify-c1run3-core-traces.ts (command-policy.ts original 808e64fa in baseline/restore/PM-M18/RP19 phases and 9d64496d / 92aa8017 in the M10 / M18 phases; all inside the owned worktree, escape only at main-repo dist). Scoped canonical replay of the genuine receipt/detail through validateAa01GateReceipt accepted ade10b10ce2ebb9df8062e7159bb6423b0fd431042bcbe3db906388d49a36fd6 for subset {PM-M10,PM-M18,PM-RP19} with invocation-supplied subject HEAD/TREE/run id. Both are earned local KILLED_CONCRETE_MUTANT and exact-current-subject CONSERVATION of the predecessor RP-10 kills (predecessor pm-rp10-run1 accepted db7c833277122e97a3aa26c8b41cd904c35c10b46f64f50931d522c36309061c), not newly discovered kills. LIMIT: full AA target still fails closed on outstanding required proof families and unresolved protections.",
 	},
 	{
 		protection: "RP-11-NO-SETTLEMENT-REVIVAL",
@@ -419,9 +420,10 @@ export const AA01C3C4C1_PRODUCTION_DISPOSITIONS: readonly Aa01ProductionDisposit
 	},
 	{
 		protection: "RP-19-PARSER-FALLBACK",
-		disposition: "NOT_ESTABLISHED",
-		variants: [],
-		evidence: "no concrete isolated mutation yet exercises parser fallback escalation",
+		disposition: "KILLED_CONCRETE_MUTANT",
+		variants: ["PM-RP19"],
+		evidence:
+			"ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C4-C1 (W1/W2/W3). RP-19 carries NO proof family (families: [], an EXTRA production protection, not an invented family). NEW isolated source mutant PM-RP19 of sdk/packages/core/src/runtime/command-policy/structured-command-risk.ts disables the parser-result provenance digest binding in verifySourceBinding (original aa108c49bdb07592e4d03205bc2517a6a12b3face57ed0b6c296f7b94bc99e09 / mutant 1bf5b99c45294a1c1a2c4014db8964154eed9f74cfe6b60290746d4bb49be5c9): combined campaign run c1run3 at subject 60401eb5817b52e63fb7213d41de2b9da3304993 / c881c775e66d0175a7a95ecebc5452536568343e, baseline 49/49 zero-skip PASS, KILLED at designated X14-3p (X14_3P_PROVENANCE_DIGEST_MISMATCH_MUST_NOT_GRANT: expected 'kind=allow approved=true admissions=1' to be 'ask' — the mismatched sourceSha256 is accepted and the structure-only ASK is promoted to an ALLOW), restore 49/49 zero-skip PASS; raw role=source trace verified per phase (structured-command-risk.ts original aa108c49 in baseline/M10/M18/restore phases, mutant 1bf5b99c in the RP19 phase, inside the owned detached worktree). Scoped canonical replay accepted ade10b10ce2ebb9df8062e7159bb6423b0fd431042bcbe3db906388d49a36fd6 for {PM-M10,PM-M18,PM-RP19}; the gate's detail parser was given ONE bounded allowance for an empty FAMILIES value ONLY when the registered spec has families: [] (exact equality preserved, required proof-family coverage untouched). LOCAL scope receipt SP-X14-3D-REAL-PARSER at subject 60401eb5/c881c775 run c1sprun1: the REAL parser helper binary (sha256 874741a388b621596b59cf75c7d59c62cf919931d7f164174a60b1920d7df1d3) parsed the exact command bytes bcf996cc2c0b7eb7e8ddcd15c1c22e596e11fd6556591a38ebc741509209e1a5 (protocol request sha256 80f46beac306ad07daad2780632b029686babc4c2b1a57e5f99a6d8ac7754d3a), the returned decoded ParsedShell object (canonical serialization sha256 407def37b709b17381394c84f7e07d65298e3dd258576c4fcec13017be917503, protocolVersion 4, parseStatus complete) was passed BY REFERENCE to the real selected callback producing host_safe_git_diff_profile with transformed command != raw command and exactly 1 counted executor admission; separate direct binary probe response sha256 407def37… parsed losslessly equal to the observed decoded object; receipt validated against invocation-supplied expectations (accepted sha256 b7aaf4ff47302f812d6116ab98b089e67bc98c545535d8dacc9252a5bdce3ef1) and 12 negative self-controls rejected at their expected semantic boundaries. No analyzed-command execution and no native/VSIX claim. LIMIT: map/canonical integration status remains separate — the full AA target still fails closed on missing required proof families (AA01_REQUIRED_COVERAGE_MISSING_PROOF_FAMILY) and unresolved protections.",
 	},
 ]
 
