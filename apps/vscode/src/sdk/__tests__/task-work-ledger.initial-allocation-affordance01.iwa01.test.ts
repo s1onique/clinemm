@@ -409,6 +409,12 @@ describe("W1 — IWA-01 the initial model-facing context is inspected", () => {
 		// It does NOT name any item to select: the eligible item is the
 		// model's to discover through the incumbent `inspect` operation.
 		expect(context).not.toMatch(/select the root|select "root"|itemId:\s*"?root"?/)
+		// ACT-CLINEMM-TDP-00 (W1/Q05): the ownerless boundary is UNCHANGED by the
+		// outcome-oriented treatment — no decomposition statement is added here.
+		expect(context).not.toContain("Prefer verifiable outcomes over phases")
+		expect(context).not.toContain("Further breakdown permitted")
+		expect(context).not.toContain("propose a breakdown")
+		expect(context).not.toContain("[TWL ACTIVE OBJECTIVE]")
 	})
 
 	it("CHARACTERIZATION — the incumbent ALLOCATED context names select only as a handover", async () => {

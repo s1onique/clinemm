@@ -493,9 +493,17 @@ describe("W1 - effective hook ownership at the ordinary fresh-task seam", () => 
 
 		// The defect the ACT eliminates: the instruction used to carry only
 		// leaf-oriented focus guidance and never named `propose_breakdown`.
+		// ACT-CLINEMM-TDP-00 (W1/W2 Q08): the EFFECTIVE production request carries
+		// the amended OUTCOME-ORIENTED treatment, in place of the incumbent
+		// wording, exactly once. The old baseline clause is ABSENT.
 		expect(instruction).toContain(
-			"If this objective contains multiple independently actionable or verifiable obligations, propose a breakdown before continuing broad execution.",
+			"If multiple independently actionable or verifiable obligations exist, propose a breakdown before broad execution.",
 		)
+		expect(instruction).toContain("Prefer verifiable outcomes over phases; settle each when qualified.")
+		expect(instruction).toContain("Preserve objective, constraints and evidence.")
+		expect(instruction).toContain("Execute atomic tasks directly.")
+		expect(instruction).not.toContain("continuing broad execution")
+		expect(instruction.split("[TWL ACTIVE OBJECTIVE]").length - 1).toBe(1)
 		expect(instruction).toContain("propose_breakdown {operation, parentItemId, items, expectedRevision}")
 		expect(instruction).toContain("machine-verifiable artifact conditions must cite authorized evidence locations")
 		expect(instruction).not.toContain("finish it before starting anything else")

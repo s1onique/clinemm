@@ -121,11 +121,21 @@ const FIELD_FLOOR = {
  * WHAT IT IS NOT: a decomposition gate, an obligation to decompose, a planner, a
  * heuristic estimate of task size, or an extra model invocation. The MODEL
  * decides; the host only states the opportunity and the schema-valid intent.
+ *
+ * ACT-CLINEMM-TDP-00 (W1 experimental treatment): the wording is amended IN
+ * PLACE to prefer independently verifiable OUTCOMES over horizontal phase
+ * separation and to encourage timely LAWFUL settlement once an obligation is
+ * qualified. This is a low-cost experimental guidance treatment — NOT a causal
+ * claim about any incident and NOT a claim that wording improves work quality;
+ * live efficacy remains PENDING_OPERATOR. No flag, channel, authority or budget
+ * change is added: the clause is SHORTER than the incumbent and keeps the
+ * breakdown-before-broad-execution, preservation and direct-atomic-execution
+ * semantics.
  */
 const DECOMPOSITION_OPPORTUNITY =
-	"If this objective contains multiple independently actionable or verifiable obligations, propose a breakdown before " +
-	"continuing broad execution. Preserve the original objective, constraints and acquired evidence. For an atomic task, " +
-	"direct execution is appropriate."
+	"If multiple independently actionable or verifiable obligations exist, propose a breakdown before broad " +
+	"execution. Prefer verifiable outcomes over phases; settle each when qualified. Preserve objective, constraints " +
+	"and evidence. Execute atomic tasks directly."
 
 /**
  * The schema-valid intent, and the evidence-location rule that applies to the
@@ -149,9 +159,13 @@ const DECOMPOSITION_INTENT =
  * decomposition stays permitted when the child genuinely turns out to contain
  * independent obligations. It is appended to the focus sentence so the child
  * path keeps exactly one focus statement.
+ *
+ * ACT-CLINEMM-TDP-00 (W1 experimental treatment): amended IN PLACE to permit
+ * genuine further decomposition while preferring outcomes over phases. Same
+ * byte length as the incumbent, same focused scope and no sibling invitation.
  */
 const SCOPED_CHILD_DECOMPOSITION =
-	" A breakdown of this item is still permitted if it genuinely contains independent obligations."
+	" Further breakdown permitted for genuine independent obligations; prefer outcomes over phases."
 
 /**
  * ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01 (W4) — the DECOMPOSED

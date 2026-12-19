@@ -290,3 +290,110 @@ describe("ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01 — decomposed-paren
 		expect(text).toMatch(/NOT your current assignment/i)
 	})
 })
+
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-TDP-00 (W2) — Q03/Q04/Q06
+//
+// The TDP-00 treatment edits ONLY the undecomposed-root opportunity and the
+// scoped-child suffix. A DECOMPOSED PARENT (host-verified OR semantic) must be
+// BYTE-IDENTICAL to the pre-treatment incumbent: its assurance-specific
+// settlement and scope statements are conserved and it receives no outcome
+// hint, no leaf-style instruction and no new decomposition advice.
+// ---------------------------------------------------------------------------
+
+const TDP00_HOST_VERIFIED_INCUMBENT = [
+	"[TWL ACTIVE OBJECTIVE]",
+	"Active item: mutation-accounting - mutation accounting",
+	"Task goal (complete text: inspect complete:true): incident-shaped dependency settlement",
+	"Done when: exists:evidence/mutation-accounting.md",
+	"Decomposed parent: this item is a decomposed container that is still OUTSTANDING — its own completion condition still governs it, and its children do not satisfy it. Once its children are settled, settle THIS item with request_verification against its own condition; creating a replacement obligation does NOT discharge it.",
+	"Scope: root, cross-subnet-isolation are different items and are NOT your current assignment; do not work them until this decomposed parent is settled by request_verification.",
+	"Intents (ONE task_work_ledger call each; itemId = the active item; every mutation also sends expectedRevision = the token below): checkpoint {operation, checkpointId, summary}; request_verification {operation}; attest_completion {operation, account, evidenceRefs}; report_blocker {operation, blockers}; select {operation, itemId:<other>}; inspect {operation, complete:true} -> untruncated goal and condition.",
+	"Mutation token: expectedRevision = 240 (the only revision to send).",
+].join("\n")
+
+const TDP00_SEMANTIC_INCUMBENT = [
+	"[TWL ACTIVE OBJECTIVE]",
+	"Active item: mutation-accounting",
+	"Done when: exists:evidence/mutation-accounting.md",
+	"Decomposed parent: this item is a decomposed container that is still OUTSTANDING — its own completion condition still governs it, and its children do not satisfy it. Its condition is SEMANTIC: once its children are settled, settle THIS item with attest_completion (the host composes the request it needs; no separate call is required); request_verification alone does NOT settle it. A replacement obligation does NOT discharge it.",
+	"Scope: 2 other items are NOT your current assignment; do not work them until this decomposed parent is settled by attest_completion.",
+	"Intents (ONE task_work_ledger call each; itemId = the active item; every mutation also sends expectedRevision = the token below): checkpoint {operation, checkpointId, summary}; request_verification {operation}; attest_completion {operation, account, evidenceRefs}; report_blocker {operation, blockers}; select {operation, itemId:<other>}; inspect {operation, complete:true} -> untruncated goal and condition.",
+	"Mutation token: expectedRevision = 240 (the only revision to send).",
+].join("\n")
+
+function semanticDecomposedParentSnapshot(): TWLSnapshotJson {
+	const snapshot = decomposedParentSnapshot()
+	return {
+		...snapshot,
+		items: snapshot.items.map((item) =>
+			item.itemId === "mutation-accounting" ? { ...item, assuranceRequirement: "semantic_attestation" } : item,
+		),
+	} as unknown as TWLSnapshotJson
+}
+
+describe("ACT-CLINEMM-TDP-00 — treatment conservation at the real renderer", () => {
+	it("Q03: a HOST-VERIFIED decomposed parent is BYTE-IDENTICAL to the incumbent instruction", () => {
+		const text = renderActiveObjectiveInstruction({
+			snapshot: decomposedParentSnapshot(),
+			engineeringRevision: 240,
+		})
+		expect(text).toBe(TDP00_HOST_VERIFIED_INCUMBENT)
+		// The treatment wording is ABSENT; the lawful route is INTACT.
+		expect(text).not.toContain("Prefer verifiable outcomes over phases")
+		expect(text).not.toContain("Execute atomic tasks directly")
+		expect(text).not.toContain("Further breakdown permitted")
+		expect(text).toContain("request_verification against its own condition")
+	})
+
+	it("Q04: a SEMANTIC decomposed parent is BYTE-IDENTICAL to the incumbent instruction", () => {
+		const text = renderActiveObjectiveInstruction({
+			snapshot: semanticDecomposedParentSnapshot(),
+			engineeringRevision: 240,
+		})
+		expect(text).toBe(TDP00_SEMANTIC_INCUMBENT)
+		// Authorized attestation route intact; no generic host-verification-only
+		// recommendation and no treatment hint.
+		expect(text).toContain("settle THIS item with attest_completion")
+		expect(text).toContain("request_verification alone does NOT settle it")
+		expect(text).not.toContain("Prefer verifiable outcomes over phases")
+		expect(text).not.toContain("Further breakdown permitted")
+	})
+
+	it("Q06: terminal, suspended, missing and dispositioned active items render no bytes (fail-closed)", () => {
+		// Terminal disposition.
+		const terminal = {
+			...decomposedParentSnapshot(),
+			status: { kind: "terminal" },
+		} as unknown as TWLSnapshotJson
+		expect(renderActiveObjectiveInstruction({ snapshot: terminal, engineeringRevision: 240 })).toBeNull()
+
+		// Suspended.
+		const suspended = {
+			...decomposedParentSnapshot(),
+			suspended: true,
+		} as unknown as TWLSnapshotJson
+		expect(renderActiveObjectiveInstruction({ snapshot: suspended, engineeringRevision: 240 })).toBeNull()
+
+		// Active item identity that matches no committed item.
+		const missing = {
+			...decomposedParentSnapshot(),
+			activeItemId: "does-not-exist",
+		} as unknown as TWLSnapshotJson
+		expect(renderActiveObjectiveInstruction({ snapshot: missing, engineeringRevision: 240 })).toBeNull()
+
+		// Dispositioned active item.
+		const dispositioned = {
+			...decomposedParentSnapshot(),
+			items: decomposedParentSnapshot().items.map((item) =>
+				item.itemId === "mutation-accounting" ? { ...item, state: "verified" } : item,
+			),
+		} as unknown as TWLSnapshotJson
+		expect(renderActiveObjectiveInstruction({ snapshot: dispositioned, engineeringRevision: 240 })).toBeNull()
+
+		// Malformed snapshot: fail-closed, never throws.
+		expect(
+			renderActiveObjectiveInstruction({ snapshot: null as unknown as TWLSnapshotJson, engineeringRevision: 240 }),
+		).toBeNull()
+	})
+})

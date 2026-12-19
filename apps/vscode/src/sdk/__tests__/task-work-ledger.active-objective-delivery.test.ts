@@ -574,15 +574,22 @@ describe("W1 CORRECTION-01 — field-aware instruction budget", () => {
 // live subject was operator-ASSISTED.
 // ---------------------------------------------------------------------------
 
-/** The opportunity sentence the ACT requires, asserted VERBATIM. */
+/**
+ * ACT-CLINEMM-TDP-00 (W1) — the opportunity sentence asserted VERBATIM.
+ *
+ * The wording is amended IN PLACE from the DECOMPOSITION-GUIDANCE-01 baseline to
+ * prefer independently verifiable OUTCOMES over horizontal phases and to
+ * encourage timely lawful settlement. This is an EXPERIMENTAL TREATMENT, not a
+ * causal claim; live efficacy is PENDING_OPERATOR.
+ */
 const DECOMPOSITION_OPPORTUNITY_VERBATIM =
-	"If this objective contains multiple independently actionable or verifiable obligations, propose a breakdown before continuing broad execution. Preserve the original objective, constraints and acquired evidence. For an atomic task, direct execution is appropriate."
+	"If multiple independently actionable or verifiable obligations exist, propose a breakdown before broad execution. Prefer verifiable outcomes over phases; settle each when qualified. Preserve objective, constraints and evidence. Execute atomic tasks directly."
 
 /** The schema-valid intent the ACT requires, asserted VERBATIM. */
 const DECOMPOSITION_INTENT_VERBATIM = "propose_breakdown {operation, parentItemId, items, expectedRevision}"
 
 /** The clause a SCOPED CHILD receives on top of its existing focus instruction. */
-const SCOPED_CHILD_CLAUSE = "A breakdown of this item is still permitted if it genuinely contains independent obligations."
+const SCOPED_CHILD_CLAUSE = "Further breakdown permitted for genuine independent obligations; prefer outcomes over phases."
 
 /** Parse the intents an instruction ADVERTISES out of its rendered bytes. */
 function parseAdvertisedIntents(text: string): Map<string, string[]> {
@@ -625,6 +632,15 @@ describe("W1/W2 — an UNDECOMPOSED ROOT is told the decomposition opportunity",
 		//     discoverable through `inspect` (the existing authority, restated).
 		expect(text).toMatch(/machine-verifiable artifact conditions must cite authorized evidence locations/)
 		expect(text).toContain("inspect")
+		// ACT-CLINEMM-TDP-00 (W1/Q01): the treatment semantics are present on the
+		// rendered bytes, EXACTLY ONCE, and it never forces a breakdown.
+		expect(text).toContain("propose a breakdown before broad execution")
+		expect(text).toContain("Prefer verifiable outcomes over phases")
+		expect(text).toContain("settle each when qualified")
+		expect(text).toContain("Preserve objective, constraints and evidence")
+		expect(text).toContain("Execute atomic tasks directly")
+		expect(text.split("Decomposition:").length - 1).toBe(1)
+		expect(text.split("Prefer verifiable outcomes over phases").length - 1).toBe(1)
 		// (4) The leaf-oriented instruction is NOT what an undecomposed root is told.
 		expect(text).not.toContain("finish it before starting anything else")
 		// (5) ACT-CLINEMM-AUTOMATIC-CONDITIONAL-OBLIGATION-SETTLEMENT-01-C1: the
@@ -746,7 +762,9 @@ describe("W1/W2 — an UNDECOMPOSED ROOT is told the decomposition opportunity",
 		await selectRoot(attached)
 		const text = taskWorkLedgerActiveObjectiveInstruction(SESSION) ?? ""
 		// The guidance is CONDITIONAL and says so.
-		expect(text).toContain("For an atomic task, direct execution is appropriate.")
+		// ACT-CLINEMM-TDP-00 (W1): the treatment keeps genuinely atomic work
+		// directly executable — a preference, never a breakdown mandate.
+		expect(text).toContain("Execute atomic tasks directly")
 		expect(text).not.toMatch(/must (?:first )?(?:decompose|propose a breakdown)/i)
 
 		// And the ledger really does allow direct progress and disposal of the
@@ -783,8 +801,15 @@ describe("W1/W2 — an UNDECOMPOSED ROOT is told the decomposition opportunity",
 		expect(text).toContain("r1-image-pin")
 		// Further decomposition stays permitted, and is not pushed.
 		expect(text).toContain(SCOPED_CHILD_CLAUSE)
+		// ACT-CLINEMM-TDP-00 (W1/Q02): the updated suffix is present EXACTLY ONCE,
+		// permits genuine further decomposition, prefers outcomes over phases and
+		// invites no sibling work (the focus sentence still forbids it).
+		expect(text.split("Further breakdown permitted").length - 1).toBe(1)
+		expect(text).toContain("prefer outcomes over phases")
+		expect(text).toContain("do not work")
 		// A scoped child is NOT given the root-level opportunity block.
-		expect(text).not.toContain("Decomposition: If this objective")
+		expect(text).not.toContain("Decomposition:")
+		expect(text).not.toContain("Prefer verifiable outcomes over phases")
 		expect(text.length).toBeLessThanOrEqual(1200)
 	})
 
@@ -795,8 +820,13 @@ describe("W1/W2 — an UNDECOMPOSED ROOT is told the decomposition opportunity",
 		await selectRoot(attached)
 		const text = taskWorkLedgerActiveObjectiveInstruction(SESSION) ?? ""
 
-		expect(text).not.toContain("Decomposition: If this objective")
+		expect(text).not.toContain("Decomposition:")
 		expect(text).not.toContain(SCOPED_CHILD_CLAUSE)
+		// ACT-CLINEMM-TDP-00 (W1/Q03): a decomposed parent is UNCHANGED by the
+		// treatment — no outcome hint and no leaf-style instruction.
+		expect(text).not.toContain("Prefer verifiable outcomes over phases")
+		expect(text).not.toContain("Execute atomic tasks directly")
+		expect(text).not.toContain("Further breakdown permitted")
 		expect(text).toContain("checkpoint {operation, checkpointId, summary}")
 
 		// ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01-CORRECTION-01 (C2).
