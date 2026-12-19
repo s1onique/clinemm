@@ -1,0 +1,22 @@
+# MANIFEST — ACT-CLINEMM-VTK-10-01 evidence package
+# Evidence file hashes (this directory):
+fc93a4c932c59a3941b7642804c7696363d6baa1e0bfb69311be9d1fc95d75f9  ./w0/admission-and-custody.txt
+d34b9eab4c3d1dbbdb8f4766d25b0c1f16edc5d74e3df61ef7e9b0f6429efb80  ./w1/authority-map.md
+6b4b5ddf78bfb68bb61a180aebd2495e4cd5c9d32dc54d0438adf97f71e83680  ./w2/domain-case-census.md
+e40caf512ae03d10e9f470d5ad1c106a8ed602791086e9a11571ec10ea47a754  ./w3/witness-incumbent-dsr01.log
+8f50c9d807dc1e0b694dd366f1245060e9f654cc5acef8dfc5510045abbc3c22  ./w3/witness-receipts.md
+1f2afbb849851923845e137e4cff472e099e67ef22a38afff9846f0b30ca8890  ./w3/witness-vtk10-local.log
+f38a21b08b77960a83758620561d732bc76605dc418a66f4c33af07b82d1a8a3  ./w4/QUALIFICATION-CONTRACT.md
+d401f450ebc15e79b6ea8cae7e4eaa5d2fc1bfd88b5421a4197d2ab103c97d24  ./w5/gate-extension-typecheck.log
+ce6f0fe8e06cfabdcad913a47656d5f4f926f5c0a486182cd4f6ad23866358f6  ./w5/gate-repository-hygiene.log
+fb254cd454aed2212b258918d069e3379773cddf63e4a3a9a916aba7cfcbfad7  ./w5/terminal-report.md
+
+# Production subject blob hashes (Elm closure + compiled kernel):
+bf7685a6a3310973ef3e0bd2ab5b0a913df7f5ed2bb924bfc98b219ddfabd0e1  src/Transition.elm
+d567d748caf8d76dfc8bac9aa8ae8424927a48d7e6e82cbada6d40d13fd69b6c  src/Domain.elm
+c2da29dbd910eff51d35d94be300f4f03424bc59c0ce025205ed2ba50e405ed5  src/Codec.elm
+4f1954dc35baf25ebf61c8c851fa88dcb03a65ef29041dae258104d278e1461e  src/Main.elm
+3df8edf81ea4003cd4f9eb6c621a635c6a803904e47304f21280ebd00eb3f15c  vendor/task-work-ledger.js
+
+# ACT-local witness test:
+8fa769d65010c655e7fffaca3e3e549cd47809a052f6dce1b787e506ea912bfe  apps/vscode/src/sdk/__tests__/act-clinemm-vtk-10-01.obligation-eligibility.production-seam.test.ts

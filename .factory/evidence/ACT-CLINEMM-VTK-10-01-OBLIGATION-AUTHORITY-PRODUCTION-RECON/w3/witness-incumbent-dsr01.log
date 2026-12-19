@@ -1,0 +1,39 @@
+(node:64368) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:64394) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.dependency-settlement-recovery01.production-seam.test.ts > ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01 — incident-shaped production-seam witnesses > R1 a decomposed parent reaches its OWN verification once its children settle
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.dependency-settlement-recovery01.production-seam.test.ts > ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01 — incident-shaped production-seam witnesses > R3 verifying the decomposed parent restores its dependents' eligibility
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.dependency-settlement-recovery01.production-seam.test.ts > ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01 — incident-shaped production-seam witnesses > R2 a decomposed parent keeps its dependents ineligible
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.dependency-settlement-recovery01.production-seam.test.ts > ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01 — incident-shaped production-seam witnesses > R1-artifact an artifact created AFTER declaration satisfies an exists: condition
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.dependency-settlement-recovery01.production-seam.test.ts > ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01 — incident-shaped production-seam witnesses > R1-artifact an artifact ABSENT at verification time yields no positive verification
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.dependency-settlement-recovery01.production-seam.test.ts > ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01 — incident-shaped production-seam witnesses > R4 removing a recorded blocker does NOT satisfy an unsatisfied dependency
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.dependency-settlement-recovery01.production-seam.test.ts > ACT-CLINEMM-TWL-DEPENDENCY-SETTLEMENT-RECOVERY-01 — incident-shaped production-seam witnesses > R6 a verified replacement does NOT settle the original obligation
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.dependency-settlement-recovery01.production-seam.test.ts (7 tests) 388ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  02:19:09
+   Duration  3.12s (transform 1.88s, setup 2.52s, import 133ms, tests 388ms, environment 0ms)
+
+incumbent_dsr01_exit=0

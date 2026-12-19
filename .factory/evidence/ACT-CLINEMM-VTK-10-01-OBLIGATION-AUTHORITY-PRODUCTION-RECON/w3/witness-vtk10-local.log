@@ -1,0 +1,24 @@
+(node:64369) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:64393) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/act-clinemm-vtk-10-01.obligation-eligibility.production-seam.test.ts > ACT-CLINEMM-VTK-10-01 — obligation eligibility at the real production seam > V1/V2/V3/V4 — one dependency fact governs eligibility; identity is required
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-vtk-10-01.obligation-eligibility.production-seam.test.ts > ACT-CLINEMM-VTK-10-01 — obligation eligibility at the real production seam > V5 — DECOMPOSED dependency: the proxy answers eligible_work_exists while the kernel REFUSES the only candidate
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/act-clinemm-vtk-10-01.obligation-eligibility.production-seam.test.ts (2 tests) 136ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  02:19:09
+   Duration  3.12s (transform 2.10s, setup 2.54s, import 372ms, tests 136ms, environment 0ms)
+
+vtk10_local_exit=0

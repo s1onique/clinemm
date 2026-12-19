@@ -1,0 +1,58 @@
+ACT-CLINEMM-VTK-10-01-OBLIGATION-AUTHORITY-PRODUCTION-RECON — W0 ENTRY CUSTODY
+================================================================================
+
+Repository identity
+  path        /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm
+  origin      git@github.com:s1onique/clinemm.git
+  upstream    https://github.com/cline/cline.git
+  branch      main
+  ENTRY_HEAD  5d26a3b32ef27c3ca49391f7a93bcb55d325876e
+  ENTRY_TREE  e95263e8261de5dc085ead45667a9f1fd9df83bc
+
+Custody checks (all PASS)
+  tracked worktree   clean  (`git status --porcelain=v1` empty; no stage, no unstaged)
+  active git op      NONE   (no MERGE_HEAD / REBASE_HEAD / CHERRY_PICK_HEAD / BISECT_LOG / REVERT_HEAD)
+  protected stashes  2, untouched
+      stash@{0}  On main: daf01-wip
+      stash@{1}  WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02 ...
+  foreign worktrees  13, all marked `prunable` by git, all under /private/tmp —
+                     inventoried, never touched:
+      /private/tmp/c2-baseline (5ad8d0a23), /private/tmp/c3-green-wt (ca05e08b5),
+      /private/tmp/c3-red-wt (dc835a4d3), /private/tmp/c3c5-hist (9135d8cc2),
+      /private/tmp/c4-repro-Za6tYu/worktree (dc27c0632),
+      /private/tmp/eac07cont05-entry (9156bf424), /private/tmp/psc04-base (b0d55fec8),
+      /private/tmp/psc04-red (b0d55fec8), /private/tmp/psc04c2-subj (a52dc40c5),
+      /private/tmp/toca-green-1797540144/worktree (79270c654),
+      /private/tmp/toca-repro-1797539738/worktree (4e8ce1009),
+      /private/tmp/vtk06-c3-baseline (2f20eb334), /private/tmp/vtk06-c3-head (696b6c129)
+
+.leeamas ledger / .factory/evidence
+  `.leamas/ledger/` present (EPIC/ACT/evidence records). No record matches
+  `VTK-10` / `Obligation Eligibility` (grep over .leamas/ledger: no match) —
+  this recon ACT's ledger record does not yet exist there.
+  `.factory/evidence/` present with 696 entries; `.factory/acts/` 349 entries.
+
+Toolchain identities (observed)
+  bun                     1.4.4   (/Volumes/UserData/Users/chistyakov/.bun/bin/bun)
+  node                    22.22.3 (/nix/store/kxh0486km1qyc5xs63y0ps8d30psp7pg-nodejs-slim-22.22.3/bin/node)
+  elm                     0.19.2  (/run/current-system/sw/bin/elm) — compiled kernel present
+  dafny                   4.11.0  (/run/current-system/sw/bin/Dafny)
+  z3                      NOT ON PATH in this shell (nix flake pins pkgs.z3; tools/formal-verification/flake.nix:26-28)
+  elm-test                NOT AVAILABLE (`command -v elm-test` empty) — Elm-native suite NOT EXECUTED
+  lemmascript (pinned)    0.6.21  (tools/formal-verification/package.json, dev-only toolchain)
+  qualification gate      tools/formal-verification/qualify.sh -> gate/vtk-qualify.ts (bun)
+  VTK gate kernel roster  tools/formal-verification/gate/kernels.ts (TS overlays; no Elm kernel registered)
+
+Unavailable facts (explicit)
+  - z3 version in this shell: NOT ON PATH (not upgraded, not installed)
+  - elm-test: NOT AVAILABLE -> Elm-native tests cannot be claimed as executed
+  - nix develop path:./tools/formal-verification: NOT INVOKED in this ACT
+
+VTK prior evidence consumed (not reopened)
+  .factory/evidence/ACT-CLINEMM-VTK-01-TYPESCRIPT-FORMAL-VERIFICATION-FEASIBILITY/
+    terminal-report.md (D2; candidate obligation selection/eligibility rejected by
+    pinned translator; renewalBudget selected; next experiment named
+    probeTwlEligibleWork)
+    kernel-selection.json (selection_rationale quoted in w1 authority map)
+  .factory/evidence/ACT-CLINEMM-VTK-09-C2-C1-QUALIFICATION-INTEGRITY-CLOSURE-01/
+    terminal-report.md: "NEXT_ACTION=continue VTK-10 separately"
