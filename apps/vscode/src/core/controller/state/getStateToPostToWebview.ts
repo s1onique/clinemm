@@ -5,6 +5,8 @@
 // without inheriting the entire classic Controller implementation.
 
 import { isModelToolEnabledGlobally, readCompactionStrategyGlobally } from "@cline/core"
+import { resolveVscodeEffectiveMode } from "@shared/act-only-mode"
+import { getBuildDisplayIdentity } from "@/sdk/build-display-identity"
 import { getHooksEnabledSafe } from "@core/hooks/hooks-utils"
 import type { ExtensionState, Platform } from "@shared/ExtensionMessage"
 import { ClineEnv } from "@/config"
@@ -118,7 +120,9 @@ export async function getStateToPostToWebview(controller: {
 	const autoApprovalSettings = stateManager.getGlobalSettingsKey("autoApprovalSettings")
 	const browserSettings = stateManager.getGlobalSettingsKey("browserSettings")
 	const preferredLanguage = stateManager.getGlobalSettingsKey("preferredLanguage")
-	const mode = stateManager.getGlobalSettingsKey("mode")
+	// ACT-CLINEMM-ACT-ONLY-COMPOSER-BUILD-IDENTITY-01: the webview state is
+	// Act-only. Publish the host effective mode, not a legacy persisted value.
+	const mode = resolveVscodeEffectiveMode()
 	const useAutoCondense = stateManager.getGlobalSettingsKey("useAutoCondense")
 	const compactionStrategy = readCompactionStrategyGlobally()
 	const userContextCeiling = stateManager.getGlobalSettingsKey("userContextCeiling")
@@ -184,6 +188,11 @@ export async function getStateToPostToWebview(controller: {
 	const platform = process.platform as Platform
 	const distinctId = getDistinctId()
 	const version = ExtensionRegistryInfo.version
+
+	// ACT-CLINEMM-ACT-ONLY-COMPOSER-BUILD-IDENTITY-01: activation-cached build
+	// display identity for the composer footer. Awaits the SAME cached promise
+	// resolved at `activate()` — no per-publication file reads or hashing.
+	const buildDisplayIdentity = await getBuildDisplayIdentity()
 	const clineConfig = ClineEnv.config()
 	const environment = clineConfig.environment
 	const hostPlatform = HostRegistryInfo.get()?.platform
@@ -278,6 +287,9 @@ export async function getStateToPostToWebview(controller: {
 	}
 	return {
 		version,
+		// ACT-CLINEMM-ACT-ONLY-COMPOSER-BUILD-IDENTITY-01: narrow optional
+		// host-owned build display identity (absent on older snapshots).
+		buildDisplayIdentity,
 		extensionVariant: getExtensionVariant(),
 		apiConfiguration,
 		currentTaskItem,

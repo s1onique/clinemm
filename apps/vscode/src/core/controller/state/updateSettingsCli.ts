@@ -1,3 +1,4 @@
+import { normalizeVscodeMode } from "@shared/act-only-mode"
 import { Empty } from "@shared/proto/cline/common"
 import { PlanActMode, UpdateSettingsRequestCli } from "@shared/proto/cline/state"
 import { convertProtoToApiProvider } from "@shared/proto-conversions/models/api-configuration-conversion"
@@ -136,7 +137,10 @@ export async function updateSettingsCli(controller: Controller, request: UpdateS
 
 		if (mode !== undefined) {
 			const converted = convertPlanActMode(mode)
-			controller.stateManager.setGlobalState("mode", converted)
+			// ACT-CLINEMM-ACT-ONLY-COMPOSER-BUILD-IDENTITY-01: the VS Code
+			// extension is Act-only. A legacy Plan request is normalized to
+			// the host effective mode; the serialized shape stays compatible.
+			controller.stateManager.setGlobalState("mode", normalizeVscodeMode(converted))
 		}
 
 		if (planModeApiProvider !== undefined) {

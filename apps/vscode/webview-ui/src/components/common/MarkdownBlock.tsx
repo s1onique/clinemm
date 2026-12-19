@@ -1,5 +1,4 @@
 import { StringRequest } from "@shared/proto/cline/common"
-import { PlanActMode, TogglePlanActModeRequest } from "@shared/proto/cline/state"
 import { SquareArrowOutUpRightIcon } from "lucide-react"
 import { marked } from "marked"
 import type { ComponentProps } from "react"
@@ -11,9 +10,8 @@ import type { Node } from "unist"
 import { visit } from "unist-util-visit"
 import MermaidBlock from "@/components/common/MermaidBlock"
 import { Button } from "@/components/ui/button"
-import { useExtensionState } from "@/context/ExtensionStateContext"
 import { cn } from "@/lib/utils"
-import { FileServiceClient, StateServiceClient } from "@/services/grpc-client"
+import { FileServiceClient } from "@/services/grpc-client"
 import { WithCopyButton } from "./CopyButton"
 import UnsafeImage from "./UnsafeImage"
 
@@ -115,32 +113,19 @@ const MemoizedMarkdown = memo(({ content, id }: { content: string; id: string })
 MemoizedMarkdown.displayName = "MemoizedMarkdown"
 
 /**
- * A component for Act Mode text that contains a clickable toggle and keyboard shortcut hint.
+ * A static Act Mode marker for legacy transcripts.
+ *
+ * ACT-CLINEMM-ACT-ONLY-COMPOSER-BUILD-IDENTITY-01: the VS Code extension is
+ * Act-only, so this is a NON-INTERACTIVE projection. It is no longer a toggle
+ * and no longer advertises a keyboard shortcut; it cannot re-enter Plan.
  */
 const ActModeHighlight: React.FC = () => {
-	const { mode } = useExtensionState()
-
 	return (
-		<span
-			className={cn("text-link inline-flex items-center gap-1", {
-				"hover:opacity-90 cursor-pointer": mode === "plan",
-				"cursor-not-allowed opacity-60": mode !== "plan",
-			})}
-			onClick={() => {
-				// Only toggle to Act mode if we're currently in Plan mode
-				if (mode === "plan") {
-					StateServiceClient.togglePlanActModeProto(
-						TogglePlanActModeRequest.create({
-							mode: PlanActMode.ACT,
-						}),
-					)
-				}
-			}}
-			title={mode === "plan" ? "Click to toggle to Act Mode" : "Already in Act Mode"}>
+		<span className="text-link inline-flex items-center gap-1 opacity-60 cursor-default" title="Act mode">
 			<div className="p-1 rounded-md bg-code flex items-center justify-end w-7 border border-input-border">
 				<div className="rounded-full bg-link w-2 h-2" />
 			</div>
-			Act Mode (⌘⇧A)
+			Act Mode
 		</span>
 	)
 }

@@ -1,4 +1,5 @@
 import { setCompactionStrategyGlobally, setModelToolEnabledGlobally } from "@cline/core"
+import { normalizeVscodeMode } from "@shared/act-only-mode"
 import { Empty } from "@shared/proto/cline/common"
 import { PlanActMode, McpDisplayMode as ProtoMcpDisplayMode, UpdateSettingsRequest } from "@shared/proto/cline/state"
 import { convertProtoToApiProvider } from "@shared/proto-conversions/models/api-configuration-conversion"
@@ -115,7 +116,10 @@ export async function updateSettings(controller: Controller, request: UpdateSett
 
 		if (request.mode !== undefined) {
 			const mode = request.mode === PlanActMode.PLAN ? "plan" : "act"
-			controller.stateManager.setGlobalState("mode", mode)
+			// ACT-CLINEMM-ACT-ONLY-COMPOSER-BUILD-IDENTITY-01: the VS Code
+			// extension is Act-only. A legacy Plan request is normalized to
+			// the host effective mode; the serialized shape stays compatible.
+			controller.stateManager.setGlobalState("mode", normalizeVscodeMode(mode))
 		}
 
 		if (request.preferredLanguage !== undefined) {

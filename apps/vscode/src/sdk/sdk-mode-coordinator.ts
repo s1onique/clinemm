@@ -1,5 +1,6 @@
 import { getProviderAuthStorageId } from "@cline/core"
 import { createModeSwitchNoticeTracker, type ModeSwitchNotice, type ModeSwitchNoticeTracker } from "@cline/shared"
+import { normalizeVscodeMode } from "@shared/act-only-mode"
 import type { ChatContent } from "@shared/ChatContent"
 import type { ClineMessage, TurnPhase } from "@shared/ExtensionMessage"
 import type { Mode } from "@shared/storage/types"
@@ -120,71 +121,23 @@ export class SdkModeCoordinator {
 		this.modeSwitchNoticeTracker.record(from, to)
 	}
 
-	async togglePlanActMode(modeToSwitchTo: Mode, chatContent?: ChatContent): Promise<boolean> {
-		// Decide under the rebuild lock, after any session start in flight has
-		// settled. Starts and rebuilds detach the outgoing session before the
-		// replacement is active, so a toggle that looked during that window
-		// would see no session, flip only the setting, and leave the session
-		// that finishes starting on the other mode's tools.
+	async togglePlanActMode(modeToSwitchTo: Mode, _chatContent?: ChatContent): Promise<boolean> {
+		// ACT-CLINEMM-ACT-ONLY-COMPOSER-BUILD-IDENTITY-01:
+		// The VS Code extension is Act-only. A legacy Plan/Act toggle request
+		// still serializes under the EXISTING rebuild authority lock (and after
+		// any in-flight session start settles) so it can never race a
+		// start/rebuild, but it is then a deterministic no-op:
+		//   - no mode change, no session rebuild,
+		//   - no draft/attachment consumption,
+		//   - no submitted turn, synthetic "user approved the plan" message,
+		//     provider request, or tool execution.
+		// A compatible legacy Act request is idempotent, not implicit
+		// authorization, and is likewise a no-op.
 		return this.options.rebuilds.runExclusive(async () => {
 			await this.options.sessions.waitForSessionStarts()
-			return this.performTogglePlanActMode(modeToSwitchTo, chatContent)
+			Logger.log(`[SdkController] Ignoring legacy Plan/Act toggle request '${modeToSwitchTo}' (VS Code is Act-only)`)
+			return false
 		})
-	}
-
-	private async performTogglePlanActMode(modeToSwitchTo: Mode, chatContent?: ChatContent): Promise<boolean> {
-		const currentMode = this.options.stateManager.getGlobalSettingsKey("mode")
-		const activeSession = this.options.sessions.getActiveSession()
-		// Cloud sessions are Act-only; the webview disables the toggle, this
-		// guards the keyboard shortcut and any other caller.
-		if (activeSession?.sdkHost && "isCloud" in activeSession.sdkHost) {
-			return false
-		}
-		if (currentMode === modeToSwitchTo && (activeSession?.mode ?? modeToSwitchTo) === modeToSwitchTo) {
-			return false
-		}
-
-		if (activeSession) {
-			// awaiting_followup is also used for non-plan turns, so it is not
-			// sufficient evidence that the user has a plan to approve. Require the
-			// latest completed assistant result to be the explicit plan completion
-			// row emitted at the end of a successful plan-mode turn. Request usage
-			// bookkeeping can trail that row, so the raw array tail is not reliable.
-			// Comparing both plan and act results prevents an accidental
-			// act -> plan -> act round trip from starting work on a stale plan.
-			const task = this.options.getTask()
-			const clineMessages = task?.messageStateHandler.getClineMessages() ?? []
-			const latestAssistantResult = [...clineMessages]
-				.reverse()
-				.find(
-					(message) =>
-						message.type === "say" &&
-						(message.say === "plan_completion_result" || message.say === "completion_result"),
-				)
-			const turnPhase = this.options.getTurnPhase()
-			const planPresented =
-				!activeSession.isRunning &&
-				(turnPhase === "awaiting_followup" || turnPhase === "completed") &&
-				latestAssistantResult?.say === "plan_completion_result" &&
-				!latestAssistantResult.partial
-			const autoContinue = modeToSwitchTo === "act" && planPresented
-			const userPrompt = chatContent?.message?.trim() || undefined
-			const userImages = chatContent?.images?.length ? chatContent.images : undefined
-			const userFiles = chatContent?.files?.length ? chatContent.files : undefined
-			const hasUserContent = !!(userPrompt || userImages || userFiles)
-			const continuationSent = await this.performRebuildSessionForMode(modeToSwitchTo, {
-				autoContinue,
-				userContinuationPrompt: autoContinue ? userPrompt : undefined,
-				userImages: autoContinue ? userImages : undefined,
-				userFiles: autoContinue ? userFiles : undefined,
-			})
-			// True tells the webview the composer content was consumed, so it clears it.
-			return continuationSent && hasUserContent
-		}
-
-		this.options.stateManager.setGlobalState("mode", modeToSwitchTo)
-		await this.options.postStateToWebview()
-		return false
 	}
 
 	/**
@@ -213,6 +166,9 @@ export class SdkModeCoordinator {
 			userFiles?: string[]
 		},
 	): Promise<boolean> {
+		// ACT-CLINEMM-ACT-ONLY-COMPOSER-BUILD-IDENTITY-01: a rebuild always
+		// targets the VS Code Act mode; a legacy "plan" target is normalized.
+		newMode = normalizeVscodeMode(newMode)
 		const activeSession = this.options.sessions.getActiveSession()
 		// The mode the model is actually running under. Rolling back to it keeps
 		// the toggle coherent with the session's tools, and it is the "from" side
@@ -262,8 +218,6 @@ export class SdkModeCoordinator {
 			return false
 		}
 
-		let autoContinueStarted = false
-		let continuationSent = false
 		let sessionReplaced = false
 		try {
 			const initialMessages = await this.options.loadInitialMessages(oldManager, oldSessionId)
@@ -327,7 +281,7 @@ export class SdkModeCoordinator {
 			}
 
 			sessionReplaced = true
-			const { sdkHost, startResult } = rebuildResult
+			const { startResult } = rebuildResult
 			const task = this.options.getTask()
 			if (task && task.taskId !== startResult.sessionId) {
 				Logger.warn(
@@ -339,43 +293,14 @@ export class SdkModeCoordinator {
 			this.options.resetMessageTranslator()
 			// Record only after the session is actually replaced: a rebuild that
 			// fails earlier rolls the mode setting back, and a notice for a switch
-			// that never took effect would lie to the model. Recording before the
-			// auto-continue send lets that send carry the notice.
+			// that never took effect would lie to the model.
 			this.recordModeSwitchNotice(startResult.sessionId, previousMode, newMode)
-			if (options.autoContinue) {
-				const userPrompt = options.userContinuationPrompt
-				const userImages = options.userImages
-				const userFiles = options.userFiles
-				// Mirror initTask/askResponse ordering: flip the phase and running flag
-				// before anything is emitted or sent, so no listener ever sees a
-				// user_feedback message while the phase still reads awaiting_followup.
-				autoContinueStarted = true
-				this.options.sessions.setRunning(true)
-				this.options.onAutoContinueStarting()
-				// Resolve mentions before echoing so a resolution failure cannot
-				// leave an echoed-but-never-sent user message in the transcript.
-				const prompt = userPrompt ? await this.options.resolveContextMentions(userPrompt) : ACT_MODE_CONTINUATION_PROMPT
-				if (userPrompt || userImages?.length || userFiles?.length) {
-					const userMessage: ClineMessage = {
-						ts: Date.now(),
-						type: "say",
-						say: "user_feedback",
-						text: userPrompt ?? "",
-						images: userImages,
-						files: userFiles,
-						partial: false,
-					}
-					this.options.messages.appendAndEmit([userMessage], {
-						type: "status",
-						payload: { sessionId: startResult.sessionId, status: "running" },
-					})
-				}
-				// Without a typed message the canned prompt drives the continuation; it
-				// is intentionally not echoed as user_feedback, so no synthetic bubble
-				// shows in chat. Attachments still ride along with the canned prompt.
-				this.options.sessions.fireAndForgetSend(sdkHost, startResult.sessionId, prompt, userImages, userFiles)
-				continuationSent = true
-			}
+			// ACT-CLINEMM-ACT-ONLY-COMPOSER-BUILD-IDENTITY-01:
+			// The legacy Plan->Act AUTO-CONTINUE path is REMOVED. Migration must
+			// never launch a send, emit a synthetic "user approved the plan"
+			// message, consume a draft/attachment, or make a provider request as
+			// a side effect. `continuationSent` therefore stays false.
+			void options
 			// The early pre-rebuild post already showed the new mode, but state can
 			// change during the rebuild: aborting a running turn appends finalized
 			// messages (clineMessages ride on the state post), and auto-continue
@@ -392,21 +317,6 @@ export class SdkModeCoordinator {
 				// that disagrees with what the agent can actually do.
 				this.options.stateManager.setGlobalState("mode", previousMode)
 			}
-			if (continuationSent) {
-				// The continuation is already running on the rebuilt session; the
-				// only thing that can throw past the send is the post-rebuild state
-				// post. Marking the live run as failed (or emitting a mode-switch
-				// error) would lie about a turn that is actually in flight.
-				return continuationSent
-			}
-			if (autoContinueStarted) {
-				// The continuation send never happened (resolveContextMentions can
-				// throw after the optimistic flip), so undo the running state and
-				// move the phase to "error", otherwise the footer shows a phantom
-				// run that nothing will ever finish.
-				this.options.sessions.setRunning(false)
-				this.options.onAutoContinueFailed()
-			}
 			const errorMessage: ClineMessage = {
 				ts: Date.now(),
 				type: "say",
@@ -420,7 +330,7 @@ export class SdkModeCoordinator {
 			})
 			await this.options.postStateToWebview()
 		}
-		return continuationSent
+		return false
 	}
 
 	private async cancelRunningTurnForModeChange(oldManager: SdkSessionHost, oldSessionId: string): Promise<void> {

@@ -23,6 +23,7 @@ import {
 	readInstalledPackageVersion,
 	readOnDiskBundleSha256,
 } from "@/sdk/automatic-incident-build-identity"
+import { initializeBuildDisplayIdentity } from "@/sdk/build-display-identity"
 // ACT-CLINEMM-AUTOMATIC-INCIDENT-CAPTURE-AND-EXPORT01 (AICE01): the
 // automatic incident capture, its durable persistence, its exact
 // build/runtime identity, and the one-click local export.
@@ -347,6 +348,12 @@ function persistRetainedAutomaticIncidents(context: { globalStorageUri: { fsPath
 
 export async function activate(context: vscode.ExtensionContext) {
 	const activationStartTime = performance.now()
+
+	// ACT-CLINEMM-ACT-ONLY-COMPOSER-BUILD-IDENTITY-01: resolve the installed
+	// build identity ONCE per activation from the packaged build-provenance
+	// artifact. The promise is cached so repeated state publications await ONE
+	// resolution (no per-render file reads, Git processes or bundle hashing).
+	void initializeBuildDisplayIdentity(context.extensionPath)
 
 	// ACT-CLINEMM-FLIGHT-RECORDER-CONSOLIDATION-01 (TEL-02) (W5.2):
 	// publish the arming probes of the OPTIONAL collectors.

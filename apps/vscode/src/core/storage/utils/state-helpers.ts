@@ -12,6 +12,7 @@ import {
 	SecretKeys,
 	Secrets,
 } from "@shared/storage/state-keys"
+import { normalizeVscodeMode } from "@shared/act-only-mode"
 import { Logger } from "@/shared/services/Logger"
 import { ClineMemento } from "@/shared/storage"
 import { StateManager } from "../StateManager"
@@ -75,6 +76,15 @@ export async function readGlobalStateFromStorage(store: ClineMemento): Promise<G
 		}
 
 		await handleComputedProperties(result, stateValues)
+
+		// ACT-CLINEMM-ACT-ONLY-COMPOSER-BUILD-IDENTITY-01:
+		// The VS Code extension is Act-only. A legacy persisted "plan"
+		// selection normalizes to "act" here, at the file-backed load
+		// boundary, BEFORE any model configuration / tools are selected or
+		// a turn is admitted. The shared `Mode` union and the serialized
+		// shape stay compatible (the setting still round-trips), but the
+		// host's effective mode is Act.
+		result.mode = normalizeVscodeMode(result.mode)
 
 		return result as GlobalStateAndSettings
 	} catch (error) {

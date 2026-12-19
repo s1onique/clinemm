@@ -1,5 +1,6 @@
 import type { CoreSessionConfig } from "@cline/core"
 import type { AgentRuntimeHooks } from "@cline/shared"
+import { normalizeVscodeMode } from "@shared/act-only-mode"
 import type { ApiConfiguration } from "@shared/api"
 import type { StateManager } from "@/core/storage/StateManager"
 import type { BackgroundNotifyCoordinator } from "./background-notify-coordinator"
@@ -66,7 +67,12 @@ export class SdkSessionConfigBuilder {
 	constructor(private readonly options: SdkSessionConfigBuilderOptions) {}
 
 	async build(input: SessionConfigInput): Promise<Awaited<ReturnType<typeof buildSessionConfig>>> {
-		const config = await buildSessionConfig(input)
+		// ACT-CLINEMM-ACT-ONLY-COMPOSER-BUILD-IDENTITY-01: every VS Code session
+		// is built with the Act configuration. A legacy "plan" request is
+		// normalized to act at this single tool/model-config selection seam, so
+		// new/resumed/regenerated/restored sessions all use Act tools + model.
+		const normalizedMode = normalizeVscodeMode(input.mode)
+		const config = await buildSessionConfig({ ...input, mode: normalizedMode })
 		// HCE-02 CORRECTION-01 (W0), amended by PRAA-01 DEFAULT RESOURCE
 		// POLICY AMENDMENT: task-scoped inference resource limits at the
 		// VSCode host policy boundary. Read ONLY from the operator's process
@@ -277,7 +283,7 @@ export class SdkSessionConfigBuilder {
 		// active session's in-memory ActiveSession.config -- see
 		// `provider-instance-identity-r2-strategy-b.piif01.test.ts`.
 		if (input.providerConfigurationInstance) {
-			applyProviderConfigurationInstanceToConfig(config, input.providerConfigurationInstance, input.mode)
+			applyProviderConfigurationInstanceToConfig(config, input.providerConfigurationInstance, normalizedMode)
 		}
 
 		return config

@@ -1,20 +1,14 @@
 import { EmptyRequest, StringRequest } from "@shared/proto/cline/common"
-import { UpdateSettingsRequest } from "@shared/proto/cline/state"
-import { Mode } from "@shared/storage/types"
-import { VSCodeCheckbox } from "@vscode/webview-ui-toolkit/react"
 import { CloudIcon, MonitorIcon, Sparkles } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useClineAuth } from "@/context/ClineAuthContext"
 import { useExtensionState } from "@/context/ExtensionStateContext"
 import { useClinePassPromo } from "@/hooks/useClinePassPromo"
-import { CloudServiceClient, StateServiceClient } from "@/services/grpc-client"
+import { CloudServiceClient } from "@/services/grpc-client"
 import { TargetButton } from "../../cloud/TaskTargetPanel"
-import { TabButton } from "../../mcp/configuration/McpConfigurationView"
 import ApiOptions from "../ApiOptions"
 import ClineModelPicker from "../ClineModelPicker"
 import Section from "../Section"
-import { syncModeConfigurations } from "../utils/providerUtils"
-import { useApiConfigurationHandlers } from "../utils/useApiConfigurationHandlers"
 
 interface ApiConfigurationSectionProps {
 	renderSectionHeader?: (tabId: string) => JSX.Element | null
@@ -22,7 +16,7 @@ interface ApiConfigurationSectionProps {
 }
 
 const ApiConfigurationSection = ({ renderSectionHeader, initialModelTab }: ApiConfigurationSectionProps) => {
-	const { cloudSessionsEnabled, cloudTaskTarget, currentCloudTask, clineMessages, mode } = useExtensionState()
+	const { cloudSessionsEnabled, cloudTaskTarget, currentCloudTask, clineMessages } = useExtensionState()
 	const showCloud = !!cloudSessionsEnabled || !!currentCloudTask
 	// Open on the settings for where the chat view is about to run (or is running) a task.
 	const [target, setTarget] = useState<"local" | "cloud">(() =>
@@ -31,8 +25,6 @@ const ApiConfigurationSection = ({ renderSectionHeader, initialModelTab }: ApiCo
 			: "local",
 	)
 	const isCloud = showCloud && target === "cloud"
-	// Held here so the Local pane's Plan/Act tab survives a visit to the Cloud pane.
-	const [currentTab, setCurrentTab] = useState<Mode>(mode)
 
 	return (
 		<div>
@@ -57,87 +49,24 @@ const ApiConfigurationSection = ({ renderSectionHeader, initialModelTab }: ApiCo
 						/>
 					</div>
 				)}
-				{isCloud ? (
-					<CloudModelSettings />
-				) : (
-					<LocalModelSettings currentTab={currentTab} initialModelTab={initialModelTab} setCurrentTab={setCurrentTab} />
-				)}
+				{isCloud ? <CloudModelSettings /> : <LocalModelSettings initialModelTab={initialModelTab} />}
 			</Section>
 		</div>
 	)
 }
 
-const LocalModelSettings = ({
-	initialModelTab,
-	currentTab,
-	setCurrentTab,
-}: Pick<ApiConfigurationSectionProps, "initialModelTab"> & { currentTab: Mode; setCurrentTab: (tab: Mode) => void }) => {
-	const { planActSeparateModelsSetting, mode, apiConfiguration } = useExtensionState()
-	const { handleFieldsChange } = useApiConfigurationHandlers()
+const LocalModelSettings = ({ initialModelTab }: Pick<ApiConfigurationSectionProps, "initialModelTab">) => {
 	return (
 		<>
-			{/* Tabs container */}
-			{planActSeparateModelsSetting ? (
-				<div className="rounded-md mb-5">
-					<div className="flex gap-px mb-[10px] -mt-2 border-0 border-b border-solid border-(--vscode-panel-border)">
-						<TabButton
-							disabled={currentTab === "plan"}
-							isActive={currentTab === "plan"}
-							onClick={() => setCurrentTab("plan")}
-							style={{
-								opacity: 1,
-								cursor: "pointer",
-							}}>
-							Plan Mode
-						</TabButton>
-						<TabButton
-							disabled={currentTab === "act"}
-							isActive={currentTab === "act"}
-							onClick={() => setCurrentTab("act")}
-							style={{
-								opacity: 1,
-								cursor: "pointer",
-							}}>
-							Act Mode
-						</TabButton>
-					</div>
-
-					{/* Content container */}
-					<div className="-mb-3">
-						<ApiOptions currentMode={currentTab} initialModelTab={initialModelTab} showModelOptions={true} />
-					</div>
-				</div>
-			) : (
-				<ApiOptions currentMode={mode} initialModelTab={initialModelTab} showModelOptions={true} />
-			)}
-
-			<div className="mb-[5px]">
-				<VSCodeCheckbox
-					checked={planActSeparateModelsSetting}
-					className="mb-[5px]"
-					onChange={async (e: any) => {
-						const checked = e.target.checked === true
-						try {
-							// If unchecking the toggle, wait a bit for state to update, then sync configurations
-							if (!checked) {
-								await syncModeConfigurations(apiConfiguration, currentTab, handleFieldsChange)
-							}
-							await StateServiceClient.updateSettings(
-								UpdateSettingsRequest.create({
-									planActSeparateModelsSetting: checked,
-								}),
-							)
-						} catch (error) {
-							console.error("Failed to update separate models setting:", error)
-						}
-					}}>
-					Use different models for Plan and Act modes
-				</VSCodeCheckbox>
-				<p className="text-xs mt-[5px] text-(--vscode-descriptionForeground)">
-					Switching between Plan and Act mode will persist the API and model used in the previous mode. This may be
-					helpful e.g. when using a strong reasoning model to architect a plan for a cheaper coding model to act on.
-				</p>
-			</div>
+			{/*
+			 * ACT-CLINEMM-ACT-ONLY-COMPOSER-BUILD-IDENTITY-01: the VS Code
+			 * extension is Act-only. Present ONLY the active Act-side model
+			 * configuration; the legacy Plan selector and the "use different
+			 * models for Plan and Act" toggle are hidden. The inactive legacy
+			 * Plan configuration stays in storage untouched (never copied over
+			 * Act settings) for backward compatibility.
+			 */}
+			<ApiOptions currentMode="act" initialModelTab={initialModelTab} showModelOptions={true} />
 		</>
 	)
 }

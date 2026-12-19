@@ -624,6 +624,17 @@ export interface ExtensionState {
 	userInfo?: UserInfo
 	version: string
 	/**
+	 * ACT-CLINEMM-ACT-ONLY-COMPOSER-BUILD-IDENTITY-01: narrow, OPTIONAL
+	 * host-owned build display identity for the composer footer
+	 * (`4.1.26-5c056ea5f`, or just `4.1.26` with a tooltip when the packaged
+	 * commit cannot be verified). Absent on older hosts/snapshots — the
+	 * webview defers rendering instead of fabricating a hash.
+	 */
+	buildDisplayIdentity?: {
+		readonly label?: string
+		readonly tooltip?: string
+	}
+	/**
 	 * Which rollout bundle this build is ("legacy" or "next"). Only present for
 	 * bundles built by the combined rollout workflow; undefined for ordinary builds.
 	 */

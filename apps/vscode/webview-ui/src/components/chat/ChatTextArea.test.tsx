@@ -130,7 +130,94 @@ describe("ChatTextArea image attachments vs. model capability", () => {
 		renderTextArea()
 
 		expect(screen.getByPlaceholderText("Type a message")).toBeInTheDocument()
-		expect(screen.getByTestId("mode-switch")).toBeInTheDocument()
+		// ACT-CLINEMM-ACT-ONLY-COMPOSER-BUILD-IDENTITY-01: the Plan/Act switch
+		// is retired and the build label is deferred until hydrated.
+		expect(screen.queryByTestId("mode-switch")).not.toBeInTheDocument()
+	})
+
+	describe("Act-only composer + build identity", () => {
+		beforeEach(() => {
+			mocks.cloudState = {}
+		})
+
+		it("V01: displays the exact build label from the host projection", () => {
+			mocks.cloudState = { buildDisplayIdentity: { label: "4.1.26-5c056ea5f" } }
+			renderTextArea()
+			const label = screen.getByTestId("build-identity-label")
+			expect(label).toHaveTextContent("4.1.26-5c056ea5f")
+			expect(label).toHaveAttribute("title", "4.1.26-5c056ea5f")
+			expect(label).toHaveClass("text-xs")
+		})
+
+		it("V02: version-only with honest tooltip when the commit is unverified", () => {
+			mocks.cloudState = {
+				buildDisplayIdentity: { label: "4.1.26", tooltip: "Build provenance mismatch" },
+			}
+			renderTextArea()
+			const label = screen.getByTestId("build-identity-label")
+			expect(label).toHaveTextContent("4.1.26")
+			expect(label).toHaveAttribute("title", "Build provenance mismatch")
+			expect(label.textContent).not.toMatch(/[0-9a-f]{9}/i)
+		})
+
+		it("V02: an absent build identity projection defers rendering (no fabricated hash)", () => {
+			renderTextArea()
+			expect(screen.queryByTestId("build-identity-label")).not.toBeInTheDocument()
+			expect(screen.queryByTestId("mode-switch")).not.toBeInTheDocument()
+		})
+
+		it("V03: no Plan/Act switch, tooltip or keyboard shortcut can transition mode or clear the draft", () => {
+			mocks.cloudState = { buildDisplayIdentity: { label: "4.1.26-5c056ea5f" } }
+			const setInputValue = vi.fn()
+			const onSend = vi.fn()
+			render(
+				<ChatTextArea
+					activeQuote={null}
+					inputValue="keep my draft"
+					onSelectFilesAndImages={vi.fn()}
+					onSend={onSend}
+					placeholderText="Type a message"
+					selectedFiles={[]}
+					selectedImages={[]}
+					sendingDisabled={false}
+					setInputValue={setInputValue}
+					setSelectedFiles={vi.fn()}
+					setSelectedImages={vi.fn()}
+					shouldDisableFilesAndImages={false}
+				/>,
+			)
+			const textarea = screen.getByTestId("chat-input")
+			expect(screen.queryByTestId("mode-switch")).not.toBeInTheDocument()
+			expect(screen.queryByRole("switch")).not.toBeInTheDocument()
+			expect(screen.queryByText(/Toggle w\//)).not.toBeInTheDocument()
+			// The retired Plan/Act shortcut must not submit or clear the draft.
+			fireEvent.keyDown(document, { key: "a", metaKey: true, shiftKey: true })
+			fireEvent.keyDown(textarea, { key: "a", metaKey: true, shiftKey: true })
+			expect(setInputValue).not.toHaveBeenCalled()
+			expect(onSend).not.toHaveBeenCalled()
+		})
+
+		it("V03: composer send control remains intact", () => {
+			const onSend = vi.fn()
+			render(
+				<ChatTextArea
+					activeQuote={null}
+					inputValue="hello"
+					onSelectFilesAndImages={vi.fn()}
+					onSend={onSend}
+					placeholderText="Type a message"
+					selectedFiles={[]}
+					selectedImages={[]}
+					sendingDisabled={false}
+					setInputValue={vi.fn()}
+					setSelectedFiles={vi.fn()}
+					setSelectedImages={vi.fn()}
+					shouldDisableFilesAndImages={false}
+				/>,
+			)
+			fireEvent.click(screen.getByTestId("send-button"))
+			expect(onSend).toHaveBeenCalledTimes(1)
+		})
 	})
 
 	it("still takes the image attach path on paste for a text-only model, without a refusal message", () => {

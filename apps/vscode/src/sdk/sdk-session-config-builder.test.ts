@@ -76,3 +76,16 @@ describe("SdkSessionConfigBuilder", () => {
 		expect(config.onConsecutiveMistakeLimitReached).toBe(onConsecutiveMistakeLimitReached)
 	})
 })
+
+describe("SdkSessionConfigBuilder (Act-only)", () => {
+	it("V04: normalizes a legacy plan request to the Act mode at the config seam", async () => {
+		const buildSessionConfig = vi.fn().mockResolvedValue({ hooks: {} })
+		vi.resetModules()
+		vi.doMock("./cline-session-factory", () => ({ buildSessionConfig }))
+		vi.doMock("./hooks-adapter", () => ({ buildAgentHooks: vi.fn(() => ({})) }))
+		const mod = await import("./sdk-session-config-builder")
+		const builder = new mod.SdkSessionConfigBuilder({ stateManager: {} as never, emitHookMessage: vi.fn() })
+		await builder.build({ cwd: "/workspace", mode: "plan" })
+		expect(buildSessionConfig).toHaveBeenCalledWith(expect.objectContaining({ mode: "act" }))
+	})
+})
