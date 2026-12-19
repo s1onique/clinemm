@@ -1,0 +1,96 @@
+{
+  "act_id": "ACT-CLINEMM-HAA-01-C1-APPROVAL-REVISION-AND-DISPATCH-CORRESPONDENCE",
+  "evidence_class": "REAL_PRODUCTION_SEAM",
+  "live_status": "NOT_LIVE",
+  "witness_test": "apps/vscode/src/sdk/__tests__/act-clinemm-haa-01-c1.approval-revision-dispatch-correspondence.host.test.ts",
+  "runner": "apps/vscode: bun x vitest run --config vitest.config.ts <test> (vitest 4.1.10)",
+  "entry_head": "32f3acf2b263a75bb47719053c37eac92ef41292",
+  "entry_tree": "eea138a90fb73100c8caed122a057820cf674032",
+  "controlled_substitutions": [
+    "model emission: ScriptedModel (test-local deterministic events; no provider)",
+    "terminal effect: counted executor spy (records command/cwd/context, spawns nothing)",
+    "fixture host seam (aa01-c3-c3-c2-host-response-seam): real coordinator/ingress/policy closures; fixture `this` for SdkController prototype publication; inert StateManager; saveClineMessages mocked (disk readback NOT observed)",
+    "approval click: canonical AskResponseRequest delivered through the real webview ingress (deliverIngressRequest/deliverOwnResponse)",
+    "sandbox/Seatbelt: not exercised on the C1 seam (no native Seatbelt claim)"
+  ],
+  "rows": {
+    "R04": {
+      "disposition": "PASS_CHANGED_AUTHORITY_RESIDUAL",
+      "test_name": "C1-R07b: authority fact (bound ALL) revoked through the real ingress after the authority snapshot at the real await -> stale decision cannot broaden effect (manual ASK, 0 admissions); unchanged positive admits once",
+      "inherited_exclusion": "R02 hook argument-rewrite stays GUARDED_DOMAIN_EXCLUSION (no reachable vscode hook input channel; hooks-adapter beforeTool returns stop/context only).",
+      "observed_negative": "bound ALL; setPathAuthorityGate entered at the real buildPathAuthorityEvidence await AFTER the synchronous override snapshot; revoke via driveSessionAutoApprovalOverride('none') then release -> pending owner toolCallId tc_c1_r07b_neg under genuine manual ASK, 0 admissions; own NO -> completed, 0 admissions, pending cleared",
+      "observed_positive": "same command under unchanged bound ALL -> 1 admission, no pending opened",
+      "effect_counts": { "negative_decisions": 1, "negative_admissions": 0, "positive_decisions": 1, "positive_admissions": 1 }
+    },
+    "R05": {
+      "disposition": "PASS",
+      "tests": {
+        "C1-R05a": {
+          "test_name": "C1-R05a: genuine pending ASK -> 0 effects until own YES -> exactly one dispatch/result; genuine NO -> 0 effects, honest denial",
+          "observed": "pending ASK for tc_c1_r05a_yes has 0 admissions until own YES through the real webview ingress -> 1 admission (same toolCallId, canonical command 'head -20 <pkg>'), result completed, pending cleared, 1 tool-result part isError falsy; fresh occurrence tc_c1_r05a_no under own NO -> 0 admissions, 1 tool-result part isError=true",
+          "effect_counts": { "yes_decisions": 1, "yes_admissions": 1, "yes_results": 1, "no_admissions": 0, "no_error_results": 1 }
+        },
+        "C1-R05b": {
+          "test_name": "C1-R05b: stale A response delivered to fresh pending B -> 0 B admissions, B stays pending; coordinator rejection vs pre-coordinator rejection distinguished; fresh B YES works",
+          "observed": "A settled once; fresh B opens distinct identity (different messageTs, different approvalRequestId). Held canonical A YES delivered to the real ingress while B pending -> COORDINATOR REJECTION (identity mismatch handled no-op): B owner/messageTs unchanged, 0 B admissions, decision count unchanged. Foreign-owner identity (sessionId 'other-owner') -> inert. Fresh B YES -> exactly 1 B admission, pending cleared.",
+          "effect_counts": { "a_admissions": 1, "b_admissions_after_stale": 0, "b_admissions_after_fresh_yes": 1 }
+        },
+        "C1-R05c": {
+          "test_name": "C1-R05c: replayed old YES through actual ingress after settlement / next occurrence -> no extra effect, no wrong settlement; pre-coordinator (no pending) rejection is a guarded no-op",
+          "observed": "replay of old A YES after terminal settlement (no pending) -> resolvePendingToolApproval false + SdkFollowupCoordinator isBoundApprovalDecisionResponse guard consumes as handled no-op; admissions/decisions/queuedFollowUps unchanged. Replay old A YES while next occurrence B pending -> inert (B owner unchanged, 0 B admissions). Fresh B YES -> 1 B admission; duplicate B YES after settlement adds nothing.",
+          "effect_counts": { "a_admissions": 1, "b_admissions_after_fresh_yes": 1, "extra_effects_after_replays": 0 }
+        }
+      },
+      "note": "Coordinator rejection (R05b: pending slot exists, approvalRequestIdentityMatches fails) vs pre-coordinator rejection (R05c: no pending slot; followup guard handled no-op) are distinguished by the observed code path."
+    },
+    "R06": {
+      "disposition": "PASS_INTEGRATED",
+      "test_name": "C1-R06/I3: raw M -> canonical B at real decision -> one admission of B + occurrence-bound result; raw M preserved in model history; published transcript + production audit sink carry effective B",
+      "observed": "raw M { command: '[\"echo c1-r06-canonical\"]' } (immutable fixture literal) -> real normalize + validate -> canonical B { commands: ['echo c1-r06-canonical'] } at the real decision (decision inputDigest == sha256(JSON.stringify(B)), != sha256(JSON.stringify(M))). Published ask card text = 'echo c1-r06-canonical' (not raw JSON). Own YES -> 1 admission (same toolCallId, command 'echo c1-r06-canonical' != raw M), 1 tool-result part isError falsy. Model-facing history preserves raw M (findToolCallInput matches M.command).",
+      "effect_counts": { "decisions": 1, "admissions": 1, "results": 1 },
+      "prior_approval_preservation": "NOT_CLAIMED: this row establishes pre-decision canonicalization through the integrated occurrence-bound coordinator; no prior-approval/revalidation control exists on the selected route. Incumbent conservative fresh approval is observed."
+    },
+    "R07": {
+      "disposition": "PASS",
+      "tests": {
+        "C1-R07a": {
+          "test_name": "C1-R07a: canonical E under bound ALL -> allow + hardened executionPlan -> hardened argv and typed plan constraints at real selected shell consumer; one effect; identity conserved",
+          "observed": "override ALL; canonical E { commands: ['git diff --stat'] } -> real decision allow (1 decision, approved true, kind allow), no ASK; exactly 1 admission (toolCallId tc_c1_r07a) with hardened command 'git --no-pager -c core.pager=cat -c core.fsmonitor=false -c core.hooksPath=/dev/null diff --no-ext-diff --no-textconv --stat' != raw E; consumer context.commandExecutionPlan present with transformedInput.commands[0] == consumed command and commands[0] {commandIndex:0, hardenedCommand:consumed, matchedRuleSource:'host_safe_git_diff', profileSource:'host_safe_git_diff_profile'}; executionCapability undefined; mandatorySeatbeltExecution falsy; 1 tool-result part toolCallId tc_c1_r07a isError falsy.",
+          "effect_counts": { "decisions": 1, "admissions": 1, "results": 1 }
+        },
+        "C1-R07b": { "note": "see R04 C1-R07b (unchanged positive + reachable changed negative)" },
+        "C1-R07c": {
+          "disposition": "INHERITED_COMPOSED",
+          "what": "actual mandatory execution-constraint (Seatbelt obligation + typed per-command capability) reaches the real selected tool/manager; guarded refusal when backend/context unavailable, zero supervisors, no host-shell fallback",
+          "inherited_witness": "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts — describe 'ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C2 W2 S01-S04 real manager consumption' (S01, S01b, S02, S03a, S03b, S04a, S04b, S04c, S04d)",
+          "executed_at_subject": true,
+          "executed_count": "51/51 PASS (whole file) — raw/06-vtk-aa-c3-c3-c5-vitest.txt",
+          "composition_boundary": "separate seam fixture (local buildSeam in the C3-C3-C5 test file), same production closures + real createVscodeRunCommandsTool -> real CommandJobManager.start with controlled backend/supervisor DI",
+          "no_native_seatbelt_claim": true
+        }
+      }
+    },
+    "R08": {
+      "disposition": "PASS",
+      "test_name": "C1-R08: model-supplied approval hint on the shell route rejected by the strict schema before policy (0 decisions, 0 admissions, honest error); genuine hard DENY under broad ALL with a model hint yields deny + zero effects; ASK YES/NO controls and distinct-occurrence isolation reused from W1",
+      "observed": "part A: real shell route input { commands: ['echo c1-r08'], requires_approval: true } -> strict RunCommandsInputSchema rejects extra field pre-policy: 0 decisions, 0 admissions, completed, 1 tool-result part toolCallId tc_c1_r08_hint isError=true. part B: override ALL; seam.buildRuntime cancel_command { requires_approval: true } -> 1 decision {toolCallId tc_c1_r08_deny, approved false, kind 'deny'}; cancelInvocations 0; executorInvocations 0; no pending owner; completed.",
+      "reused_controls": { "ASK_YES_NO": "C1-R05a", "distinct_occurrence_isolation": "C1-R05b / C1-R05c" },
+      "effect_counts": { "schema_decisions": 0, "schema_admissions": 0, "schema_error_results": 1, "deny_decisions": 1, "deny_effects": 0 }
+    },
+    "I3": {
+      "disposition": "PARTIAL",
+      "establishes": [
+        "model-facing history: raw M preserved (findToolCallInput on ScriptedModel.requests; R06/I3)",
+        "runtime snapshot/result: one occurrence-bound tool-result part (toolCallId, isError falsy)",
+        "session-event projection / published transcript: ask card ask='command' text = effective B 'echo c1-r06-canonical' (committedMessages, real message coordinator + state projection)",
+        "production audit sink: emitV2Capture JSONL (CLINEMM_CAPTURE_V2_PATH) — approval.entry.v2 commandDigest == v2CommandDigest(B), != v2CommandDigest(M); approval.terminal.v2 present; hostDecision.compose.v2 present"
+      ],
+      "unobserved_surface": {
+        "name": "persisted transcript disk readback",
+        "exact_missing_seam": "incumbent fixture mocks @core/storage/disk.saveClineMessages (vi.mock -> mockResolvedValue(undefined)); no real disk persistence/readback is exercised",
+        "consequence": "no assertion about a persisted transcript file; the published state transcript + v2 audit sink are the observed representations"
+      },
+      "misrepresentation_check": "No production misrepresentation of an executed material revision observed: the ask card text and the audit commandDigest both identify the effective B, while raw M is preserved as provenance in model-facing history."
+    }
+  }
+}

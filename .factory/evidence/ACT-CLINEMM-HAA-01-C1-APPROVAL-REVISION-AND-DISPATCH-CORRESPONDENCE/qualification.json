@@ -1,0 +1,44 @@
+{
+  "act_id": "ACT-CLINEMM-HAA-01-C1-APPROVAL-REVISION-AND-DISPATCH-CORRESPONDENCE",
+  "evidence_class": "REAL_PRODUCTION_SEAM",
+  "live_status": "NOT_LIVE",
+  "entry": {
+    "head": "32f3acf2b263a75bb47719053c37eac92ef41292",
+    "tree": "eea138a90fb73100c8caed122a057820cf674032",
+    "origin": "git@github.com:s1onique/clinemm.git",
+    "branch": "main",
+    "upstream": "origin/main",
+    "tracked_clean": true,
+    "stashes": "none (git stash list empty)",
+    "worktrees": "single (main)",
+    "parent_ancestor": "3a06619ae38ebebb63687d7370ace9a538cf1163 ancestor=YES",
+    "parent_evidence_sha256sums": "12/12 OK (rc=0)",
+    "vtk_aa_c3_c3_c5_manifest": "ABSENT (documented, not derived)"
+  },
+  "changed_paths": [
+    "apps/vscode/src/sdk/__tests__/act-clinemm-haa-01-c1.approval-revision-dispatch-correspondence.host.test.ts"
+  ],
+  "production_delta": "NONE_REQUIRED",
+  "gates": {
+    "parent_haa01_vitest": "PASS 3/3 exit 0 — raw/01-parent-haa01-vitest.txt",
+    "c1_witness_vitest": "PASS 7/7 exit 0 — raw/02-c1-witness-vitest.txt",
+    "vtk_aa_c3_c3_c3": "PASS 12/12 exit 0 — raw/03-vtk-aa-c3-c3-c3-vitest.txt",
+    "vtk_aa_c3_c3_c2_response_ownership": "PASS 10/10 exit 0 — raw/04-vtk-aa-c3-c3-c2-response-ownership-vitest.txt",
+    "vtk_aa_c3_c3_c2_c2_approval_lifecycle": "PASS 12/12 exit 0 — raw/05-vtk-aa-c3-c3-c2-c2-approval-lifecycle-vitest.txt",
+    "vtk_aa_c3_c3_c5_execution_constraint": "PASS 51/51 exit 0 — raw/06-vtk-aa-c3-c3-c5-vitest.txt",
+    "identity_policy_fixtures": "PASS 137/137 (5 files) exit 0 — raw/07-identity-policy-fixtures-vitest.txt",
+    "repository_hygiene": "PASS 20909 tracked paths, 0 ephemeral root fixtures, exit 0 — raw/08-repository-hygiene.txt",
+    "vscode_tsc_noEmit": "PASS TSC_EXIT=0 — raw/09-vscode-tsc.txt",
+    "vscode_lint": "PASS exit 0 — raw/10-vscode-lint.txt",
+    "vscode_check_types": "PASS exit 0 — raw/11-vscode-check-types.txt"
+  },
+  "row_coverage": {
+    "PASS": ["R04(residual)", "R05a", "R05b", "R05c", "R06", "R07a", "R07b", "R08"],
+    "INHERITED_COMPOSED": ["R07c"],
+    "GUARDED_DOMAIN_EXCLUSION": ["R02"],
+    "PARTIAL": ["I3 (persisted transcript disk readback not observed)"],
+    "DEFERRED": ["R09", "R10", "R11 (HAA-01-C2)", "durable recovery (HAA-02)"]
+  },
+  "disposition": "C1-D1 APPROVAL_REVISION_DISPATCH_CORRESPONDENCE_SOURCE_QUALIFIED",
+  "manifest": "SHA256SUMS (deterministic over this root's regular files except itself)"
+}

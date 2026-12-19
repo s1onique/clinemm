@@ -1,0 +1,17 @@
+e6edc3905168742c2076b2aba8b0d49e474610c3d4ef2e56abd662691acd3558  ./admission.md
+1b6328612b0063983424fe11d58094cc226436a68bc65dced64222d34a5fd58c  ./conclusion.md
+f92cc4d84d70a9d48723ea47071e043979df8a712a67f92917f0a8f861e58cbb  ./qualification.json
+c6e70b5ca325c1bc14aaef4937037cef3faf197da21dc941805550bcbc36298e  ./raw/01-parent-haa01-vitest.txt
+6b14df29c51958da1ba0973513bc38ee5637c78b88defcd3300899dee4e19b8d  ./raw/02-c1-witness-vitest.txt
+9ab892bc8c4f9b39320aece64a04624874465a0cf5dfbfc1e0435b8268abc3b7  ./raw/03-vtk-aa-c3-c3-c3-vitest.txt
+a895f5c6b88177b38d67fb92a80d5cfbdb0ead97c14dcda91a727d06f1fd526e  ./raw/04-vtk-aa-c3-c3-c2-response-ownership-vitest.txt
+9e4d2e7b3b74fd98cff6c053487a84c99314a8fc54a29dd2688bcfb3a40fa2d9  ./raw/05-vtk-aa-c3-c3-c2-c2-approval-lifecycle-vitest.txt
+b8640b2fd14896d27c193a5bdbf897c9e56b675659fb049d0ab84468210010cd  ./raw/06-vtk-aa-c3-c3-c5-vitest.txt
+8d1a32c8e615596ed4dae74a22c1243eb6f9a26c07f93cdc1eb4cc8ae4ab92eb  ./raw/07-identity-policy-fixtures-vitest.txt
+37e79e92dfaac8bc74a957420e3271e324dc2e259c1df7c26d65036a304c34ee  ./raw/08-repository-hygiene.txt
+bcb1a61798abda8d8a3a775a1373725c955f1de0a18ef7e131bc06475bdc0f16  ./raw/09-vscode-tsc.txt
+ec8845f2707120ec62743d9df0ad362143d49bc3ed1617da10e7b1abdc4e9c5c  ./raw/10-vscode-lint.txt
+5af3e47e34004c93d05b3b7766a771a07ea1d0f87995caaa4c2590e9b2b1c653  ./raw/11-vscode-check-types.txt
+61e416d1a7a0823cba3c8a239b10032d56c74fcffb87c60477100ab9c4bbbb8d  ./raw/12-source-baseline.txt
+320f4710a9e5247e15d73b76be36779641844d1e7b3872984c9dc48106eef2e3  ./seam-map.md
+23e400bc8c37065b72a634fd27ccbd16e937165fd0c1237033de87069a522bb9  ./witness-matrix.json

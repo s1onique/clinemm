@@ -1,0 +1,22 @@
+(node:17641) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+ ✓ src/sdk/__tests__/invalid-tool-input-preapproval01.iti.test.ts (18 tests) 45ms
+ ✓ src/sdk/session-auto-approval.test.ts (52 tests) 16ms
+ ✓ src/sdk/sdk-tool-policies.command-policy.test.ts (54 tests) 31ms
+(node:17684) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/c1-identity-discrimination01.c1id01.test.ts (7 tests) 81ms
+ ✓ src/sdk/__tests__/approval-rejection-correlation-fail-closed-recon01.test.ts (6 tests) 575ms
+
+ Test Files  5 passed (5)
+      Tests  137 passed (137)
+   Start at  00:09:02
+   Duration  8.91s (transform 16.58s, setup 21.00s, import 5.36s, tests 748ms, environment 1ms)
+
+EXIT=0

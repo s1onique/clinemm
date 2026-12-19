@@ -1,0 +1,12 @@
+# source baseline
+HEAD=32f3acf2b263a75bb47719053c37eac92ef41292
+TREE=eea138a90fb73100c8caed122a057820cf674032
+BRANCH=main
+UPSTREAM=origin/main
+--- git status --short ---
+?? .factory/evidence/ACT-CLINEMM-HAA-01-C1-APPROVAL-REVISION-AND-DISPATCH-CORRESPONDENCE/
+?? apps/vscode/src/sdk/__tests__/act-clinemm-haa-01-c1.approval-revision-dispatch-correspondence.host.test.ts
+--- git stash list ---
+--- git worktree list ---
+/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review 32f3acf2b [main]
+--- changed paths vs HEAD (tracked) ---
