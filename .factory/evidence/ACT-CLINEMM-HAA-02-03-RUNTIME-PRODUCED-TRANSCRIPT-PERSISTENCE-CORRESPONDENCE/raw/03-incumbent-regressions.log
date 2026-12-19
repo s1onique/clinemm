@@ -1,0 +1,18 @@
+(node:28769) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/sdk/packages/core
+
+(node:28785) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28787) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/runtime/host/model-behavior-live-event-coverage01.chain.test.ts (4 tests) 90ms
+ ✓ src/runtime/host/local-runtime-host.test.ts (103 tests) 2016ms
+     ✓ stores git under metadata and refreshes it after an active turn  403ms
+
+ Test Files  2 passed (2)
+      Tests  107 passed (107)
+   Start at  01:52:27
+   Duration  6.08s (transform 5.79s, setup 0ms, import 7.90s, tests 2.11s, environment 0ms)
+

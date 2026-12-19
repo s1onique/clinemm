@@ -1,0 +1,75 @@
+{
+	"act": "ACT-CLINEMM-HAA-02-03",
+	"title": "Runtime-produced transcript persistence correspondence",
+	"disposition": "D1_HAA02_03_RUNTIME_TRANSCRIPT_PERSISTENCE_CORRESPONDENCE_SOURCE_QUALIFIED",
+	"evidenceRoot": ".factory/evidence/ACT-CLINEMM-HAA-02-03-RUNTIME-PRODUCED-TRANSCRIPT-PERSISTENCE-CORRESPONDENCE/",
+	"repository": {
+		"origin": "s1onique/clinemm",
+		"branch": "main",
+		"entryHead": "93142c7998e8a8ab670dc93cbc27f047d58855fc",
+		"entryTree": "f05c39b91aa2008699c4e477b8d2103040cd5775",
+		"subjectHead": "74b28793c35dceb7da2fbe781fe3c63d7f5cf89f",
+		"subjectTree": "70c4732c17b78e5a16e32e9b27ab5c29508827b7",
+		"finalHead": "RECORDED_EXTERNALLY_NOT_SELF_REFERENTIAL",
+		"productionDelta": "NONE"
+	},
+	"predecessorCustody": "HAA-02-02 evidence root verified intact via SHA256SUMS (all OK); read-only; no stashes; single worktree; no historical fetch/recreation.",
+	"artifactFreshness": {
+		"route": "sdk/packages/core unit suite; @cline/{agents,llms,shared} resolved source-direct via vitest aliases",
+		"compiledDependenciesConsumed": [],
+		"sdkAfvReceipt": "NOT_APPLICABLE_SOURCE_DIRECT (no compiled dist consumed; no freshness receipt produced or required)",
+		"appsVscodeRoute": "NOT_EXECUTED (compiled-artifact provenance not established)"
+	},
+	"testScope": {
+		"witnessFile": "sdk/packages/core/src/runtime/host/act-clinemm-haa-02-03.runtime-transcript-persistence-correspondence.test.ts",
+		"witnessCommand": "cd sdk/packages/core && bun x vitest run src/runtime/host/act-clinemm-haa-02-03.runtime-transcript-persistence-correspondence.test.ts --reporter=verbose",
+		"witnessExit": 0,
+		"witnessTests": "4 passed (4)",
+		"incumbentRegressionsCommand": "cd sdk/packages/core && bun x vitest run src/runtime/host/local-runtime-host.test.ts src/runtime/host/model-behavior-live-event-coverage01.chain.test.ts",
+		"incumbentRegressionsExit": 0,
+		"incumbentRegressionsTests": "107 passed (107): local-runtime-host 103 + chain 4",
+		"excludedSuites": [
+			"local-runtime-host.e2e.test.ts (excluded by core vitest config src/**/*.e2e.test.ts)"
+		],
+		"parentHaa0202Focused": "NOT_EXECUTED (compiled-artifact freshness not established)"
+	},
+	"gates": {
+		"repositoryHygiene": {
+			"command": "bun run verify:repository-hygiene",
+			"workingDirectory": "repo root",
+			"exit": 0,
+			"result": "PASS 21606 tracked paths, 0 ephemeral root fixtures",
+			"verificationStatus": "executable_verification; host verification requested (agent is not the oracle)"
+		},
+		"extensionTypecheck": {
+			"command": "cd apps/vscode && bun run check-types",
+			"workingDirectory": "apps/vscode",
+			"exit": 0,
+			"result": "PASS (protos + tsc --noEmit + compat + webview)",
+			"verificationStatus": "executable_verification; host verification requested (agent is not the oracle)"
+		}
+	},
+	"evidenceClasses": {
+		"P1": "REAL_PRODUCTION_SEAM + SYNTHETIC_REAL",
+		"P2": "REAL_PRODUCTION_SEAM + SYNTHETIC_REAL",
+		"P2-error": "REAL_PRODUCTION_SEAM + SYNTHETIC_REAL (seeded)",
+		"P3": "REAL_PRODUCTION_SEAM + SYNTHETIC_REAL (seeded)",
+		"sourceFacts": "REAL_SOURCE",
+		"live": "NONE"
+	},
+	"scopeLabel": "PRODUCER_WRITER_READBACK_CORRESPONDENCE",
+	"haa01I3ClosureClaim": "route-local correspondence for the selected source-direct route (dedicated witness); projection half composed from HAA-02-02",
+	"fixtureSubstitutions": [
+		"AgentModel transport = scripted inert model (no provider, no tools)",
+		"@cline/llms createGateway construction stubbed (module-scope import); witness supplies its own scripted model"
+	],
+	"nonClaims": {
+		"durableAdmission": "NOT_ESTABLISHED",
+		"externalEffectStatus": "NOT_ESTABLISHED",
+		"retryAuthority": "NOT_ESTABLISHED_OR_OUT_OF_SCOPE",
+		"restartOrCrashDurability": "NOT_QUALIFIED",
+		"liveQualification": "NOT_EXECUTED",
+		"formalVerification": "NOT_EXECUTED"
+	},
+	"push": "NOT_PERFORMED"
+}

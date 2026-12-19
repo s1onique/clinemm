@@ -1,0 +1,15 @@
+$ cd .factory/evidence/ACT-CLINEMM-HAA-02-02-PERSISTED-TRANSCRIPT-READBACK-CORRESPONDENCE && shasum -a 256 -c SHA256SUMS
+./admission.md: OK
+./conclusion.md: OK
+./qualification.json: OK
+./raw/00-custody.txt: OK
+./raw/00-entry-custody.txt: OK
+./raw/01-sdk-artifact-freshness.json: OK
+./raw/01-sdk-artifact-freshness.txt: OK
+./raw/03-incumbent-regression.json: OK
+./raw/03-incumbent-regression.txt: OK
+./raw/04-repository-hygiene.txt: OK
+./raw/05-extension-typecheck.txt: OK
+./seam-map.md: OK
+./witness-matrix.json: OK
+PREDECESSOR_VERIFY_EXIT=0

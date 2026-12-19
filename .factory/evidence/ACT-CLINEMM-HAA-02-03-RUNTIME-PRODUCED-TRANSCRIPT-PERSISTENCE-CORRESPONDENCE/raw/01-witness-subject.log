@@ -1,0 +1,17 @@
+(node:42253) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/sdk/packages/core
+
+(node:42269) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/runtime/host/act-clinemm-haa-02-03.runtime-transcript-persistence-correspondence.test.ts > ACT-CLINEMM-HAA-02-03 runtime transcript persistence correspondence > P1: a runtime-produced assistant observation reaches the ordinary host trigger, real writer, disk and storage-backed reader 60ms
+ ✓ src/runtime/host/act-clinemm-haa-02-03.runtime-transcript-persistence-correspondence.test.ts > ACT-CLINEMM-HAA-02-03 runtime transcript persistence correspondence > P2: two distinguishable runtime-produced observations conserve distinct identity, payload and session association 54ms
+ ✓ src/runtime/host/act-clinemm-haa-02-03.runtime-transcript-persistence-correspondence.test.ts > ACT-CLINEMM-HAA-02-03 runtime transcript persistence correspondence > P2 (preexisting error observation): a seeded is_error tool_result survives the ordinary trigger and readback in structured form 14ms
+ ✓ src/runtime/host/act-clinemm-haa-02-03.runtime-transcript-persistence-correspondence.test.ts > ACT-CLINEMM-HAA-02-03 runtime transcript persistence correspondence > P3: an incomplete seeded tool_use observation persists with NO invented matching result 14ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  01:53:35
+   Duration  3.74s (transform 2.70s, setup 0ms, import 3.48s, tests 142ms, environment 0ms)
+

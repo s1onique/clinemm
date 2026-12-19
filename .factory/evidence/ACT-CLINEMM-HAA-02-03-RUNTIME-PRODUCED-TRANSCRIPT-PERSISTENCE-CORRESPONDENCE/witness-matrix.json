@@ -1,0 +1,108 @@
+{
+	"act": "ACT-CLINEMM-HAA-02-03",
+	"subjectCommit": "74b28793c35dceb7da2fbe781fe3c63d7f5cf89f",
+	"subjectTree": "70c4732c17b78e5a16e32e9b27ab5c29508827b7",
+	"entryCommit": "93142c7998e8a8ab670dc93cbc27f047d58855fc",
+	"witnessTestFile": "sdk/packages/core/src/runtime/host/act-clinemm-haa-02-03.runtime-transcript-persistence-correspondence.test.ts",
+	"pointer": {
+		"selectedProducer": "SessionRuntime orchestrator + real AgentRuntime (scripted inert AgentModel transport; stubbed @cline/llms createGateway construction)",
+		"ordinaryTrigger": "LocalRuntimeHost agentConfig.hooks.onEvent assistant-message -> invoke(persistSessionMessages, sessionId, agent.getMessages()); companion turn-completion invoke",
+		"writer": "FileSessionService -> UnifiedSessionPersistenceService -> SessionManifestStore.persistSessionMessages (writeFileSync)",
+		"reader": "LocalRuntimeHost.readSessionMessages -> readPersistedMessagesFile",
+		"writerObservation": "call-through spy records invocation then performs genuine write; not replaced, does not supply payload",
+		"settlementSignal": "await host.startSession(...) (host awaits persistence writes); no sleeps, no fake clock"
+	},
+	"gates": [
+		{
+			"id": "P1",
+			"title": "Runtime-produced observation to persisted readback",
+			"evidenceClass": "REAL_PRODUCTION_SEAM + SYNTHETIC_REAL",
+			"fixture": {
+				"sessionId": "haa0203-p1",
+				"modelText": "P1-RUNTIME-OBSERVED-ALPHA",
+				"interaction": "prompt 'inert synthetic prompt', interactive false; single text-delta + finish stop; no tools"
+			},
+			"expected": "Runtime assistant message id and text equal across producer conversation, on-disk persisted bytes, and storage-backed readback.",
+			"observed": "Produced assistant message found in SessionRuntime.getMessages(); on-disk assistant id === producer id and text === modelText; host.readSessionMessages returns same id and text; writer invoked >=1 time for sessionId.",
+			"assertedCorrelations": [
+				"producerAssistant.id === diskAssistant.id",
+				"producerAssistant.id === readAssistant.id",
+				"textOf(diskAssistant) === modelText",
+				"textOf(readAssistant) === modelText",
+				"persistInvocations for sessionId >= 1"
+			],
+			"result": "PASS"
+		},
+		{
+			"id": "P2",
+			"title": "Distinguishable occurrence conservation (runtime-produced)",
+			"evidenceClass": "REAL_PRODUCTION_SEAM + SYNTHETIC_REAL",
+			"fixture": {
+				"sessions": [
+					{ "sessionId": "haa0203-p2-alpha", "modelText": "P2-RUNTIME-OBSERVED-ALPHA" },
+					{ "sessionId": "haa0203-p2-beta", "modelText": "P2-RUNTIME-OBSERVED-BETA" }
+				]
+			},
+			"expected": "Two independently identified runtime-produced observations conserve distinct ids/payloads and per-session association; no cross-session leakage.",
+			"observed": "producerAlpha.id !== producerBeta.id; per-session disk and readback map each runtime id to its own session; alpha payload absent from beta storage and vice versa.",
+			"assertedCorrelations": [
+				"producerAlpha.id !== producerBeta.id",
+				"findAssistant(diskAlpha, alphaText).id === producerAlpha.id",
+				"findAssistant(diskBeta, betaText).id === producerBeta.id",
+				"JSON.stringify(diskAlpha) not contains betaText; JSON.stringify(diskBeta) not contains alphaText",
+				"readback associations equal producer ids"
+			],
+			"orderingLimit": "ORDERED_INPUT_ONLY: ordinary ordering preserved; no reordering/permutation exercised (chronological position not claimed as occurrence identity).",
+			"result": "PASS"
+		},
+		{
+			"id": "P2-error",
+			"title": "Preexisting error observation through ordinary trigger (seed contract)",
+			"evidenceClass": "REAL_PRODUCTION_SEAM + SYNTHETIC_REAL (seeded; NOT runtime-produced)",
+			"fixture": {
+				"sessionId": "haa0203-p2-error",
+				"seed": "initialMessages = [assistant tool_use id call-haa0203-error; user tool_result tool_use_id call-haa0203-error is_error true text SYNTHETIC-ERROR-OBSERVATION]",
+				"execution": "startSession interactive true, no prompt (startsWithoutTurn); host persists seeded messages via ordinary trigger"
+			},
+			"expected": "Structured tool_use.id, tool_result.tool_use_id and is_error survive on disk and storage-backed readback.",
+			"observed": "Persisted JSON and readback JSON both contain \"id\":\"call-haa0203-error\", \"tool_use_id\":\"call-haa0203-error\", \"is_error\":true.",
+			"projectionNote": "Display projection (SdkTaskHistory.getClineMessages) is known from HAA-02-02 to drop structured occurrence ids / error flags; not re-executed here.",
+			"result": "PASS"
+		},
+		{
+			"id": "P3",
+			"title": "Incomplete observation is not an invented result",
+			"evidenceClass": "REAL_PRODUCTION_SEAM + SYNTHETIC_REAL (seeded; runtime producer cannot represent without tool dispatch)",
+			"fixture": {
+				"sessionId": "haa0203-p3-incomplete",
+				"seed": "initialMessages = [assistant tool_use id call-haa0203-incomplete] only"
+			},
+			"expected": "Persisted unmatched tool_use with no invented matching tool_result.",
+			"observed": "Disk and readback contain \"id\":\"call-haa0203-incomplete\" and do NOT contain \"tool_use_id\":\"call-haa0203-incomplete\".",
+			"producerLimit": "The runtime producer cannot represent a tool_use-without-result without dispatching a tool or fabricating a result protocol (forbidden); P3 is therefore qualified via the incumbent initialMessages input contract, not the runtime producer.",
+			"result": "PASS"
+		}
+	],
+	"exclusions": [
+		"Tool execution / provider contact: none (scripted inert model, tools: []).",
+		"Runtime-produced tool_use/tool_result through the runtime producer: NOT_EXECUTED (would require tool dispatch).",
+		"Reordering / permutation / concurrency / redelivery: NOT_EXECUTED.",
+		"Restart / crash / power-loss durability: NOT_EXECUTED.",
+		"External effect cardinality, durable admission, retry authority: NOT_ESTABLISHED.",
+		"SdkTaskHistory projection re-run in apps/vscode: NOT_EXECUTED (composed from HAA-02-02).",
+		"Parent HAA-02-02 focused test re-run: NOT_EXECUTED (compiled-artifact freshness not established for apps/vscode route)."
+	],
+	"commands": {
+		"witness": "cd sdk/packages/core && bun x vitest run src/runtime/host/act-clinemm-haa-02-03.runtime-transcript-persistence-correspondence.test.ts --reporter=verbose",
+		"witnessExit": 0,
+		"witnessCounts": "4 passed (4)",
+		"regressions": "cd sdk/packages/core && bun x vitest run src/runtime/host/local-runtime-host.test.ts src/runtime/host/model-behavior-live-event-coverage01.chain.test.ts",
+		"regressionsExit": 0,
+		"regressionsCounts": "107 passed (107): local-runtime-host 103 + chain 4",
+		"excludedSuite": "local-runtime-host.e2e.test.ts excluded by core vitest config (src/**/*.e2e.test.ts)",
+		"repositoryHygiene": "bun run verify:repository-hygiene (repo root)",
+		"repositoryHygieneExit": 0,
+		"extensionTypecheck": "cd apps/vscode && bun run check-types",
+		"extensionTypecheckExit": 0
+	}
+}
