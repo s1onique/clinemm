@@ -1,0 +1,237 @@
+{
+	"scope_id": "SP-AUTO-IDENTITY-ORDER",
+	"parent_row": "P09",
+	"subject": {
+		"head": "a79237825a9a636580e60af5d1f601365625f64c",
+		"tree": "15c570eae5be93f21717ff9fc9c9adca8f39f93b"
+	},
+	"run_id": "c3c4c1run1",
+	"case_ids": [
+		"SP-AIO-1",
+		"SP-AIO-2",
+		"SP-AIO-3",
+		"SP-AIO-4",
+		"SP-AIO-5",
+		"SP-AIO-6"
+	],
+	"source_hashes_sha256": {
+		"apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c4-c1-c2-c2-c3-c1.sp-identity-order.host.test.ts": "42e5be01da1895dba42968689ddafc64483a75b3331ad7507eb45bef079ebccc",
+		"apps/vscode/src/sdk/__tests__/fixtures/aa01-c3-c3-c2-host-response-seam.ts": "33b55aa45623201dc736c8079169e7333503dafbf9fbb766abac37d517cff660",
+		"apps/vscode/vitest.config.aa01-agents-source.ts": "d14e7b0e91ce1b9e6f7cdc47c739e1f9134e980598cac14daee6485df63d25ba",
+		"sdk/packages/shared/src/llms/tools.ts": "8976a8c727e7610eeafcb09ecd351c97248a74c1fc095474a5f3b858c8b16f0c",
+		"apps/vscode/src/sdk/session-auto-approval.ts": "81e52f594b1fc95639e71bbed76e089bacd9ba8a0f01e3ba283545e253595756",
+		"apps/vscode/src/sdk/SdkController.ts": "802d859517f481cdabb58f68dda3d5d35d370fae206d255bb9b23d2665c4acae",
+		"apps/vscode/src/sdk/sdk-interaction-coordinator.ts": "40c2170714a8f22a62cac191f46c1699a4daf8edf5971f7f6b233fc8fffca845",
+		"sdk/packages/agents/src/agent-runtime.ts": "d8597bd9a74e1de97a7346b2b4c9fa89b8d05feb269a8dc33f7a69a4fa17476f"
+	},
+	"raw_report": {
+		"path": ".factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3-C1/w2-sp-identity-order/sp-source-bound-report.json",
+		"sha256": "998f5e840a3072a8d6a258f883be37fd8f18d60bd21e2d369779f0580f02c403",
+		"tests": 6
+	},
+	"event_artifact": {
+		"path": ".factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3-C1/w2-sp-identity-order/sp-event-artifact.json",
+		"sha256": "0de4193515c9eedc6331ed63ee579341bbf550ab7905046bac4438e24d1807c3",
+		"case_records": 7
+	},
+	"observed": [
+		{
+			"caseId": "SP-AIO-1",
+			"scope": "R11-P5a loss-before-entry + manual NO/YES controls",
+			"runs": [
+				{
+					"label": "subject-A",
+					"runId": "run_bdUi0CKr"
+				},
+				{
+					"label": "control-no",
+					"runId": "run_V7WABxK6"
+				},
+				{
+					"label": "control-yes",
+					"runId": "run_DSvwdSID"
+				}
+			],
+			"counts": {
+				"subjectAdmissions": 0,
+				"controlNoAdmissions": 0,
+				"controlYesAdmissions": 1
+			},
+			"ordered_event_kinds": [
+				"1:authority_write:subject",
+				"2:decision:subject",
+				"3:authority_write:subject",
+				"4:authority_write:subject",
+				"5:decision:control_no",
+				"6:pending_ask:control_no",
+				"7:decision:control_yes",
+				"8:pending_ask:control_yes",
+				"9:executor:control_yes"
+			]
+		},
+		{
+			"caseId": "SP-AIO-2",
+			"scope": "R11-P5b owner/epoch invalidation + fresh B control",
+			"runs": [
+				{
+					"label": "subject-A",
+					"runId": "run_oncFXj25"
+				},
+				{
+					"label": "fresh-B",
+					"runId": "run_vwrQZl9-"
+				}
+			],
+			"counts": {
+				"subjectAdmissions": 0,
+				"freshBAdmissions": 1
+			},
+			"ordered_event_kinds": [
+				"1:authority_write:subject",
+				"2:decision:subject",
+				"3:authority_write:subject",
+				"4:epoch_fence:subject",
+				"5:authority_write:fresh_b",
+				"6:decision:fresh_b",
+				"7:executor:fresh_b"
+			]
+		},
+		{
+			"caseId": "SP-AIO-3",
+			"scope": "R11-P5d nonterminal ABA (unchanged epoch) + fresh B control",
+			"runs": [
+				{
+					"label": "aba-A",
+					"runId": "run_gKXcLAi_"
+				},
+				{
+					"label": "aba-fresh-B",
+					"runId": "run_34qmFfqz"
+				}
+			],
+			"counts": {
+				"abaAdmissions": 0,
+				"abaFreshBAdmissions": 1,
+				"abaEpochDelta": 0
+			},
+			"ordered_event_kinds": [
+				"1:authority_write:subject",
+				"2:decision:subject",
+				"3:authority_write:subject",
+				"4:authority_write:subject",
+				"5:authority_write:subject",
+				"6:decision:fresh_b",
+				"7:executor:fresh_b"
+			]
+		},
+		{
+			"caseId": "SP-AIO-3",
+			"scope": "R11-P5d terminal invalidation + fresh B control",
+			"runs": [
+				{
+					"label": "terminal-A",
+					"runId": "run_U2lG7pnK"
+				},
+				{
+					"label": "terminal-fresh-B",
+					"runId": "run_jRF_AXuV"
+				}
+			],
+			"counts": {
+				"terminalAdmissions": 0,
+				"terminalFreshBAdmissions": 1
+			},
+			"ordered_event_kinds": [
+				"1:authority_write:subject",
+				"2:decision:subject",
+				"3:authority_write:subject",
+				"4:epoch_fence:subject",
+				"5:authority_write:subject",
+				"6:decision:fresh_b",
+				"7:executor:fresh_b"
+			]
+		},
+		{
+			"caseId": "SP-AIO-4",
+			"scope": "R11-P5c entry-before-loss inverse + next current manual ASK",
+			"runs": [
+				{
+					"label": "subject-A",
+					"runId": "run_jvjZEvVA"
+				},
+				{
+					"label": "manual-next",
+					"runId": "run_91inJebM"
+				}
+			],
+			"counts": {
+				"historicalAdmissions": 1,
+				"manualNextAdmissions": 0
+			},
+			"ordered_event_kinds": [
+				"1:authority_write:subject",
+				"2:decision:subject",
+				"3:executor:subject",
+				"4:authority_write:subject",
+				"5:authority_write:subject",
+				"6:decision:manual_next",
+				"7:pending_ask:manual_next"
+			]
+		},
+		{
+			"caseId": "SP-AIO-5",
+			"scope": "R11-P5e same-stream distinct occurrences (equal bytes) + no own pending",
+			"runs": [
+				{
+					"label": "same-stream",
+					"runId": "run_oVPH_RMz"
+				}
+			],
+			"counts": {
+				"modelResponses": 1,
+				"totalAdmissions": 2,
+				"admissionsA": 1,
+				"admissionsB": 1
+			},
+			"ordered_event_kinds": [
+				"1:authority_write:subject",
+				"2:decision:subject",
+				"3:decision:subject",
+				"4:executor:subject",
+				"5:executor:subject"
+			]
+		},
+		{
+			"caseId": "SP-AIO-6",
+			"scope": "W1a safe-only/base-authority late owner invalidation + lawful control",
+			"runs": [
+				{
+					"label": "subject-A",
+					"runId": "run_6TN03kcJ"
+				},
+				{
+					"label": "control",
+					"runId": "run_5cXK0FIW"
+				}
+			],
+			"counts": {
+				"subjectAdmissions": 0,
+				"controlAdmissions": 1
+			},
+			"ordered_event_kinds": [
+				"1:decision:subject",
+				"2:authority_write:subject",
+				"3:epoch_fence:subject",
+				"4:decision:control",
+				"5:executor:control"
+			]
+		}
+	],
+	"verdict": "SP_AUTO_IDENTITY_ORDER_SOURCE_BOUND_GREEN",
+	"scope_exclusions": [
+		"LOCAL scope only: does NOT claim all six AA01 scope receipts or a joined canonical gate",
+		"Automatic grants carry no approvalRequestId (none minted or required); pending_ask rows are recorded only for real manual ASK controls",
+		"Observer seq numbers identify observation ORDER only, never production occurrence identity; the join uses production-owned runId/toolCallId/session/epoch/generation values",
+		"Post-coordinator-return window for base-authority ALLOW (after the incumbent post-evaluation owner/epoch fence) is not observable with the existing test seams; no macrotask-timer inference is made"
+	]
+}

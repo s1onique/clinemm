@@ -1,0 +1,111 @@
+{
+	"agentsSourceRoot": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-c3c4run2/sdk/packages/agents/src",
+	"agentsSourceEntry": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-c3c4run2/sdk/packages/agents/src/index.ts",
+	"records": [
+		{
+			"role": "entry",
+			"path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-c3c4run2/sdk/packages/agents/src/index.ts",
+			"sha256": "4e96b3a1d509d2a69e6d12eb28aff917f96b07933e00dcc283b09a0d86f919cd"
+		},
+		{
+			"role": "source",
+			"path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-c3c4run2/sdk/packages/agents/src/resource-admission.ts",
+			"sha256": "5dbe86411aa1f957f18a8eec53e31bbddb03839e9de74f69a5faa406c7a9af28"
+		},
+		{
+			"role": "runtime",
+			"path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-c3c4run2/sdk/packages/agents/src/agent-runtime.ts",
+			"sha256": "8dde0c304779fad7aeee3c39d77b303c9d4923a6fd99a0f16ba386b7b6d17bd5"
+		},
+		{
+			"role": "source",
+			"path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-c3c4run2/sdk/packages/agents/src/runtime/recovery/index.ts",
+			"sha256": "c1d5cfb764765eb142c8981beca64b6249f861b72d321254c5a6aed03cec3a53"
+		},
+		{
+			"role": "source",
+			"path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-c3c4run2/sdk/packages/agents/src/runtime/recovery/failure-classifier.ts",
+			"sha256": "4b41e69608506f9cac04bfa052420291be75db880d765db55a5ac05772a0a3e0"
+		},
+		{
+			"role": "source",
+			"path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-c3c4run2/sdk/packages/agents/src/runtime/recovery/failure-code.ts",
+			"sha256": "8439efbfbf26adcb5528f899ea84aca26ac28cc03511c4a5db0b35bd9ec6fbe8"
+		},
+		{
+			"role": "source",
+			"path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-c3c4run2/sdk/packages/agents/src/runtime/recovery/fingerprint.ts",
+			"sha256": "1d7a5e028f42283f886d6a43182ae8a6a12abad56d569851d0a44cefc34c40ff"
+		},
+		{
+			"role": "source",
+			"path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-c3c4run2/sdk/packages/agents/src/runtime/recovery/policy.ts",
+			"sha256": "2a098b0b0ccb4e446da9cd7edaab7063c968153060d4284d800446b3f2cf45ae"
+		},
+		{
+			"role": "source",
+			"path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-c3c4run2/sdk/packages/agents/src/runtime/recovery/runtime-outcome-adapter.ts",
+			"sha256": "ffc4fc3e454362036c4300b24497b44856cbcbc9ea1b6d5a1fdc81f5c8fed5fc"
+		},
+		{
+			"role": "source",
+			"path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-c3c4run2/sdk/packages/agents/src/runtime/recovery/runtime-recovery-projection.ts",
+			"sha256": "871a6107e62c81071e7d474301b9b97d54f4770202a1a176f039e05d2085b0ff"
+		},
+		{
+			"role": "source",
+			"path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-c3c4run2/sdk/packages/agents/src/runtime/recovery/tracker.ts",
+			"sha256": "7c41b55af8fc4118a364c9ae831fe3346928012b6700ba1934bb5fee4ea8019c"
+		},
+		{
+			"role": "source",
+			"path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-c3c4run2/sdk/packages/agents/src/runtime/state/index.ts",
+			"sha256": "550b625cd6bb74fe8b07020e840cd75a32e38bc6f2bb3ee6b018ff832940d689"
+		},
+		{
+			"role": "source",
+			"path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-c3c4run2/sdk/packages/agents/src/runtime/state/execution-state.ts",
+			"sha256": "5999c4f37c51fda56f55a9a553a3f2dbaeff3ad1f22394d5c7996bb6281dcc4d"
+		},
+		{
+			"role": "source",
+			"path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-c3c4run2/sdk/packages/agents/src/runtime/state/task-state/index.ts",
+			"sha256": "b21f6882f2470df41949370fc86d97d76fc0445e1e2b9394a152e6815b905670"
+		},
+		{
+			"role": "source",
+			"path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-c3c4run2/sdk/packages/agents/src/runtime/state/task-state/invariants.ts",
+			"sha256": "23789249d53785aa517a580994fcfb72c70ece8cede98d7ed293022a6ecaf5fc"
+		},
+		{
+			"role": "source",
+			"path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-c3c4run2/sdk/packages/agents/src/runtime/state/task-state/model.ts",
+			"sha256": "8b387088eff06d1ea4b100c9b93c40b4549a7878ce82a740884c6eb53f8cffb7"
+		},
+		{
+			"role": "source",
+			"path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-c3c4run2/sdk/packages/agents/src/runtime/state/task-state/msg.ts",
+			"sha256": "070343979a297f97ef1ca55ae76f4643014fab1ad1b9981da5649941e857d224"
+		},
+		{
+			"role": "source",
+			"path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-c3c4run2/sdk/packages/agents/src/runtime/state/task-state/selectors.ts",
+			"sha256": "ac19e61d0c7f3f330087e9d8fe2a3a32ce8d4a2096f0e4a0d427a65180a0526c"
+		},
+		{
+			"role": "source",
+			"path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-c3c4run2/sdk/packages/agents/src/runtime/state/task-state/shadow-adapter.ts",
+			"sha256": "cd77b0298f02ff46465d0c4234f99f36bc8073b1797e54f5a9f90d2a5656ee98"
+		},
+		{
+			"role": "source",
+			"path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.worktrees/aa01c3c4-pm-c3c4run2/sdk/packages/agents/src/runtime/state/task-state/update.ts",
+			"sha256": "9b9f55b0d70a998867ff264c13f329a8fec8de669d1df4f4126e76c0937ae433"
+		},
+		{
+			"role": "escape",
+			"path": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/sdk/packages/agents/dist/internal-w-trace.js",
+			"sha256": "329907ef154647336df5809b8e8c0b8f4f2b5fd3d77ee069ee300b09c8fc3d21"
+		}
+	]
+}

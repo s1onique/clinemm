@@ -1,0 +1,39 @@
+(node:99529) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.aa01-agents-source.ts:31:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+(node:99563) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:99561) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:99559) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:99562) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c4-c1-c2-c2-c3.r11p5-residual.host.test.ts > C3-C4-C1-C2-C2-C3 W1 — R11-P5 residual decision-to-executor ordering > R11-P5a late ALL-removal microtask at the decision boundary: no stale auto admission before executor entry; NO control admits zero and a fresh lawful YES admits once
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c4-c1-c2-c2-c3-c1.sp-identity-order.host.test.ts > C3-C4-C1-C2-C2-C3-C1 W2 — SP-AUTO-IDENTITY-ORDER source-owned ordered witness > SP-AIO-1 loss-before-entry — bound-ALL decision allow, committed override loss before executor entry, zero A admission; manual NO control 0 and fresh lawful YES control 1
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3-c1.r11p-parser-boundary.host.test.ts > C3-C3-C3-C1 W2 — R11-P parser-helper-boundary authority revalidation > R11-P1 parser await revoke wins: revocation through the real host ingress while paused in the parser-helper await reverts to the base manual authority (zero auto admission, lawful ASK owned by A)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts > C3-C3-C3-C1 W1 — P09 same-occurrence admission closure > A09-1 manual positive: single occurrence A becomes owned pending with zero invocations; matching bound YES admits exactly one
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c4-c1-c2-c2-c3-c1.sp-identity-order.host.test.ts (6 tests) 82ms
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c4-c1-c2-c2-c3.r11p5-residual.host.test.ts (6 tests) 85ms
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3-c1.r11p-parser-boundary.host.test.ts (8 tests) 101ms
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts (13 tests) 110ms
+
+ Test Files  4 passed (4)
+      Tests  33 passed (33)
+   Start at  10:22:11
+   Duration  8.26s (transform 19.90s, setup 15.56s, import 16.71s, tests 378ms, environment 1ms)
+

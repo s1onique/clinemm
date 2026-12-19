@@ -1,0 +1,17 @@
+Toolchain used for ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3-C1 gates (recorded 2026-12-19):
+- platform: darwin-arm64
+- bun: 1.4.4 (path ~/.bun/bin/bun, not on default PATH)
+- node runtime (via vitest): v26.3.0
+- vitest: 4.1.10
+- biome: via apps/vscode `bun run lint` (biome lint + bash ./scripts/proto-lint.sh), EXIT 0
+- gate regression suite: `bun test tools/formal-verification/gate/vtk-qualify.test.ts` (bun:test runner, 125 pass / 0 fail)
+
+Gate commands and raw logs (this directory):
+- verify:repository-hygiene -> repository-hygiene.log (EXIT 0), repository-hygiene-after-map.log (EXIT 0)
+- apps/vscode bun run lint -> vscode-lint.log (EXIT 0)
+- apps/vscode bun x tsc --noEmit -> vscode-tsc-noemit.log (EXIT 0), vscode-tsc-after-map.log (EXIT 0)
+- apps/vscode bun run check-types -> vscode-check-types.log (EXIT 0)
+- bun test vtk-qualify.test.ts -> gate-suite.log (125 pass), gate-suite-after-map.log (125 pass)
+- source-bound suites (apps/vscode/vitest.config.aa01-agents-source.ts) -> source-bound-suites.log (4 files, 33 pass: R11-P 8, R11-P5 6, P09 13, SP 6)
+- approval-lifecycle (same config) -> approval-lifecycle.log (12 pass)
+- isolated producer console -> producer-console-run2.log (3/3 KILLED)
