@@ -1,0 +1,88 @@
+ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C3 — TERMINAL REPORT
+
+ACT_ID=ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C3
+ENTRY_HEAD/TREE=32f3acf2b263a75bb47719053c37eac92ef41292 / eeea138a90fb73100c8caed122a057820cf674032 (exact match; clean tracked/staged; no active git op)
+PREDECESSOR_RECEIPTS_AND_CUSTODY=ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C2 SHA-256SUMS 34 entries verified against actual bytes at W0 and re-verified OK at close; historical evidence untouched; protected stashes stash@{0} daf01-wip + stash@{1} DURABLE-JOB-OBSERVATION-01-CORRECTION-02 conserved; 13 foreign worktrees preserved; no push/reset/stash pop/prune
+
+QUALIFICATION_SUBJECTS_HEAD/TREE_AND_RUNS:
+  W1 SP-AUTO-IDENTITY-ORDER: HEAD 505ae2f8d17b8e490d93e09b633c70147128bf1c TREE d47489ec12e8cdba857869df7bc5e985fd5f453b RUN c7c3c2c3w1run1
+  W2 SP-QUEUE-PROJECTION-JOIN: HEAD 9c37b5bf07fd1451c34ec56f4f43bfad3886e60d TREE d8b4e7075a781f4ba52b96c968c877f7d4ec7288 RUN c7c3c2c3w2run2 (evidence commit f9113dd04983e760da367d9a27c178d8d91ae143)
+  W3 source (producer integration + gate regressions): HEAD 19001fec405e6aafbaca4e60bb6816a180760275 TREE 5a5a9bcf62260084bfea956f867374e629132def
+  The two checkpoints have DIFFERING subjects; old receipts are NOT relabelled as final-subject execution.
+
+SP_AIO_ACTUAL_SOURCE_BOUND_REPORT_AND_ORDERED_ARTIFACT=PASS
+  w1-sp-auto-identity-order/sp-aio-source-bound-report.json sha256 15386a6a50d50d05256823ae2e6598a7b40ce53ad15c71b2428bd1c7648f8afc
+    exact registered suite path, SP-AIO-1..SP-AIO-6 each exactly one passing assertion, 6/6, zero failed/skipped/pending/todo
+  w1-sp-auto-identity-order/sp-aio-identity-order-artifact.json sha256 e09ddac923f8e259b3db4a6c57ed17b8e3f2ba894b0991bb19c144e417fbea06
+    7 case records (both SP-AIO-3 arms retained), invocation envelope head 505ae2f8 / tree d47489ec / run c7c3c2c3w1run1
+
+SP_AIO_SEMANTIC_RECEIPT_AND_NEGATIVE_RESULTS=PASS
+  w1-sp-auto-identity-order/scope-sp-auto-identity-order-receipt.json sha256 2f62178ffe3a2ae852efcdb7eb404172850e5393cf296a8c04c406f7af818c86
+  SCOPE_SEMANTIC_VALIDATION=ACCEPTED (logs/sp-aio-receipt-validate.log)
+  8 semantic negatives REJECTED_AS_EXPECTED with artifact digests rebound: missing required arm, missing observation,
+  contradictory identity/order/effect, wrong invocation envelope, unrelated raw assertion, skipped raw assertion (logs/sp-aio-negatives.log)
+
+SP_AIO_ACTUAL_CANONICAL_SCOPE_REPLAY=PASS
+  w1-sp-auto-identity-order/logs/sp-aio-scoped-replay.log:
+  SCOPED_REPLAY SP-AUTO-IDENTITY-ORDER=ACCEPTED via actual exported aa01VerifyCorrespondenceScopeRecord; 6 fail-closed
+  REPLAY_NEG (alternate_semantic_filename, report_not_bound_by_semantic_receipt, mismatched_run, mismatched_subject_head,
+  report_only_scope_registered_adapter, missing_adapter_incomplete_registry) all REJECTED boundary=AA01_DETAIL_INTEGRITY; SCOPED_REPLAY_ALL_OK=true
+
+SP_QUEUE_AUTHENTIC_HOST_AND_COMMITTED_CONSUMER=PASS
+  w2-sp-queue-projection-join/sp-queue-host-report.json sha256 727efabc73385cdc5c2177e79a5f62a1e92e02236ad6f5f63914e71e874015bd — authentic queue host 12/12, zero skips, RP08-1/RP08-2 present
+  w2-sp-queue-projection-join/sp-queue-consumer-report.json sha256 a8f5b46aabd7ef4a5a0a73c3b155dfd37e42855344a13629085480e745ad8b21 — committed webview RP13 consumer 5/5 QP-1..QP-5, zero skips
+  sp-queue-publication-artifact.json sha256 65b00c4498a5c0773d607005bdf8e804ae1b8705b2aa8b44dcf1ae50593e15ec
+  sp-queue-consumer-out.json sha256 c8ab5d87dd7385adaa11a958970dfcd102e4a7e047b02733db1c7ef4938f999a
+  REAL_PRODUCTION_SEAM (host and UI phases explicitly split), NOT_LIVE
+
+SP_QUEUE_RESPONSE_BYTE_AND_IDENTITY_JOIN=PASS
+  re-derives occurrence/anchor/actionability, host admission cardinalities, event order and all five response-byte joins against generated AskResponseRequest encoding from actual bytes
+  5/5 paired-artifact rejection controls rejected; 8 semantic rehash negatives REJECTED_AS_EXPECTED (identity, omitted/contradictory observation, altered response correspondence, report substitution, artifact run identity, host counter contradiction, missing host report)
+
+SP_QUEUE_SEMANTIC_RECEIPT_AND_NEGATIVE_RESULTS=PASS
+  w2-sp-queue-projection-join/scope-sp-queue-projection-join-receipt.json sha256 c9b4aa34a8912c86e120ffd32811a24c6e3a60362c937477b267a334e33f8e18
+  SCOPE_SEMANTIC_VALIDATION=ACCEPTED (validate-receipt.log); SCOPE_NEGATIVES_ALL_REJECTED=true (negatives.log)
+
+SP_QUEUE_ACTUAL_CANONICAL_SCOPE_REPLAY=PASS
+  w2-sp-queue-projection-join/scoped-gate-replay.log: SCOPED_REPLAY SP-QUEUE-PROJECTION-JOIN=ACCEPTED; 6 REPLAY_NEG REJECTED boundary=AA01_DETAIL_INTEGRITY; SCOPED_REPLAY_ALL_OK=true
+
+TWO_PRODUCERS_AND_REQUIRED_ADAPTER_REGISTRY=DONE_AT_19001fec4
+  tools/formal-verification/verification/aa01c3c4c1c2c7c3c2c3.aio-producer.ts (new) + ...queue-producer.ts wired into aa01c3c4.correspondence.ts:
+  queue group served ONCE by runAa01QueueProducer (no duplicate authentic-suite run); AIO dedicated scope run; both scopes
+  produce semantic receipts and validate through validateAa01ScopeAdapter; promoted SCOPE records reference the semantic-receipt-bound report
+  AA01_SCOPE_ADAPTERS registry: SP-MKT-ROOT-DOWNSTREAM, SP-X14-3D-REAL-PARSER, SP-S02-BARRIER, SP-AUTO-IDENTITY-ORDER, SP-QUEUE-PROJECTION-JOIN (5 of 6)
+
+MKT_C5_CONSERVED_SCOPE_AND_EMISSION_STATUS=CONSERVED; MKT canonical SCOPE emission DEFERRED to the final composition ACT (no placeholder fabricated)
+FULL_AA_GUARD_FAIL_CLOSED=YES (missing SP-P06-A2-A7-SCOPE adapter and absent MKT SCOPE record refused at the six-scope guard; rows-only diagnostic is not full correspondence; no P06 placeholder created)
+
+SOURCE_GATES_AND_BASELINES (committed clean code at 19001fec4 / 5a5a9bcf6):
+  gate regression suite (bun test tools/formal-verification/gate/vtk-qualify.test.ts): 145 pass / 0 fail, exit 0 (143 incumbent preserved + 2 new bounded regressions)
+  apps/vscode lint incl. proto (biome lint + proto-lint): exit 0
+  apps/vscode check-types (protos + tsc + compat + webview): exit 0
+  root verify:repository-hygiene: PASS (20951 tracked paths, 0 ephemeral root fixtures), exit 0
+  logs under logs/*.log and logs/source-gates-summary.log
+
+EVIDENCE_MANIFEST_VERIFIED_AND_COMMITTED=SHA-256SUMS verified against actual bytes (shasum -a 256 -c all OK); committed in this evidence commit
+OWNED_UNTRACKED_OR_STAGED_FILES_REMAINING=NONE (after the evidence commit)
+
+LEDGER_CHILD_RECEIPTS_AND_ROOT_DISPOSITION:
+  repository-hygiene: host verification verdict=verified cause=executed_check receiptId=executable-evidence:cmd_mxux1bzk9i2v8849
+  extension-typecheck: host verification verdict=verified cause=executed_check receiptId=executable-evidence:cmd_mxux1fsocs3vr8ga
+  root: settled via semantic attestation (this report)
+
+LOCAL_TERMINAL_DISPOSITION=C3-D1 AA_IDENTITY_AND_QUEUE_SCOPE_ADAPTERS_QUALIFIED
+LOCAL_EARNED_SCOPE_COUNT=5/6 (MKT, X14, S02, SP-AUTO-IDENTITY-ORDER, SP-QUEUE-PROJECTION-JOIN)
+SP_P06_A2_A7_SCOPE=OUTSTANDING
+FRESH_COMPOSED_24_ROWS_AND_SIX_SCOPES=OUTSTANDING
+FULL_FOUR_LAYER_CANONICAL_QUALIFICATION=OUTSTANDING
+AA01_PARENT_DISPOSITION=D6 AUTO_APPROVAL_QUALIFICATION_INCOMPLETE
+FROZEN_MODEL_AND_ACCEPTED_PROTECTIONS_CONSERVED=YES (model sha256 31a00ddc5a5f16e52c0cfe46e1e7b3bb39eed4dd111b9d0028bd25b6597d1ac3 unchanged; 19 RP dispositions, 23 family IDs, 22 proof mutants conserved; no product behaviour change)
+HISTORICAL_INCIDENT_ATTRIBUTION=CAPTURE_INSUFFICIENT
+LIVE_STATUS=NOT_LIVE
+ANALYZED_OS_COMMAND_EXECUTION=NOT_CLAIMED
+NATIVE_SEATBELT_ENFORCEMENT=NOT_CLAIMED
+VSIX_BUILT_OR_INSTALLED_BY_ACT=NO
+WORKTREE_AND_PROTECTED_STASH_CUSTODY=PRESERVED (stash@{0} daf01-wip; stash@{1} DURABLE-JOB-OBSERVATION-01-CORRECTION-02; 13 foreign worktrees untouched)
+REOPEN_CONDITION=any change to the promoted adapters, producers, gate scope acceptance, witness suites/configs, committed source rosters, or committed subject; or when SP-P06-A2-A7-SCOPE lands and the composed six-scope canonical correspondence is attempted.
+
+STOP at source delivery. Next: SP-P06-A2-A7-SCOPE, compose all six scope records plus 24 correspondence rows, then fresh canonical four-layer qualification. Operator exclusively owns VSIX build/install and live LQ01–LQ06.

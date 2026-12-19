@@ -1,0 +1,49 @@
+ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C3 — ADMISSION
+
+ACT_ID=ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C3
+SCOPE=SP-AUTO-IDENTITY-ORDER (P09) + SP-QUEUE-PROJECTION-JOIN (P15) canonical semantic adapters; bounded source qualification batch
+
+EXPECTED_ENTRY_HEAD=32f3acf2b263a75bb47719053c37eac92ef41292
+EXPECTED_ENTRY_TREE=eeea138a90fb73100c8caed122a057820cf674032
+ACTUAL_ENTRY_HEAD=32f3acf2b263a75bb47719053c37eac92ef41292 (exact match)
+ACTUAL_ENTRY_TREE=eeea138a90fb73100c8caed122a057820cf674032 (exact match)
+TRACKED_AND_STAGED_STATE=CLEAN at entry (no unexpected tracked dirt; no owned uncommitted evidence at entry)
+ACTIVE_GIT_OPERATION=NONE
+PROTECTED_STASHES=CONSERVED (stash@{0} daf01-wip; stash@{1} DURABLE-JOB-OBSERVATION-01-CORRECTION-02)
+FOREIGN_WORKTREES=PRESERVED (14 worktrees total incl. main; 13 foreign worktrees untouched)
+GIT_OPERATIONS_NOT_PERFORMED=no push / no reset / no stash pop / no global prune / no historical-evidence deletion
+
+PREDECESSOR=ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C2
+PREDECESSOR_EVIDENCE_MANIFEST=.factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2-C2/SHA-256SUMS
+PREDECESSOR_MANIFEST_ENTRIES=34 (verified; re-verified OK against actual bytes at W0 and again at close)
+PREDECESSOR_HISTORICAL_EVIDENCE=PRESERVED (untouched)
+
+ACCEPTED_BASELINE (not repeated as an umbrella):
+  C5 shared run 72/72 zero-skip; MKT 4/4; gate regression 143/143; lint/check-types/hygiene passed at predecessor.
+  Frozen model SHA-256 31a00ddc5a5f16e52c0cfe46e1e7b3bb39eed4dd111b9d0028bd25b6597d1ac3;
+  19 RP dispositions, 23 family IDs, 22 proof mutants conserved.
+  Three semantic adapters already locally qualified before this ACT: MKT, X14, S02 (preserved).
+
+HISTORICAL_BUNDLES_VERIFIED_BEFORE_REUSE=YES
+  .factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3-C1/w2-sp-identity-order/ (AIO witness + local validator)
+  .factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C3-C1/validate-sp-queue-projection-join.ts + pair evidence
+  Historical receipts used as contract input ONLY; every receipt in this evidence root is freshly produced.
+
+TOOLCHAIN=direct Bun ($HOME/.bun/bin/bun 1.4.4) + Node (/opt/homebrew/bin/node); no Nix cache repair
+
+DELIVERED_SCOPE:
+  W1: SP-AUTO-IDENTITY-ORDER adapter registered; source-bound AIO suite 6/6 zero-skip; ordered
+      observation artifact with both SP-AIO-3 arms; semantic receipt + 8 rehash negatives rejected;
+      actual canonical scoped gate replay ACCEPTED + 6 fail-closed negatives.
+  W2: SP-QUEUE-PROJECTION-JOIN adapter registered + reusable queue producer; authentic host 12/12
+      and real committed webview consumer 5/5 under one invocation envelope; 5/5 paired-artifact
+      rejection controls rejected; 8 rehash negatives rejected; scoped gate replay ACCEPTED + 6 negatives.
+  W3: both producers wired into tools/formal-verification/verification/aa01c3c4.correspondence.ts
+      (queue group reuses the authentic host suite ONCE through the producer; AIO dedicated scope run;
+      semantic receipts + shared adapter validation in the canonical path); bounded gate regressions
+      added for both scopes (145 pass = 143 incumbent + 2 new).
+
+OUT_OF_SCOPE_FOR_THIS_BATCH (deliberately NOT claimed):
+  SP-P06-A2-A7-SCOPE adapter; MKT canonical SCOPE emission (deferred to composition ACT);
+  fresh composed 24-row + 6-scope canonical correspondence; full four-layer canonical qualification;
+  VSIX packaging/install; live LQ01–LQ06; analyzed OS command execution; native enforcement.
