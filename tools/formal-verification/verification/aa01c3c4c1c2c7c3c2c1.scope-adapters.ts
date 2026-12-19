@@ -743,9 +743,332 @@ const s02Adapter: Aa01ScopeAdapter = {
 	},
 }
 
+// ---------------------------------------------------------------------------
+// SP-AUTO-IDENTITY-ORDER — automatic identity + order (canonical parent P09).
+//
+// Promotes the independently executed, source-bound witness into the canonical
+// correspondence adapter path. Every acceptance fact is re-derived from the
+// ACTUAL raw report bytes and the ORDERED observation artifact: recorded
+// owner/occurrence identity, authority generation advance, temporal order and
+// counted admission effects. Observer `seq` is OBSERVATION ORDER only; the
+// production-owned runtime run identity joins the executor events.
+// ---------------------------------------------------------------------------
+const AIO_WITNESS_SUITE =
+	"apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c4-c1-c2-c2-c3-c1.sp-identity-order.host.test.ts"
+const AIO_REQUIRED_CASES = ["SP-AIO-1", "SP-AIO-2", "SP-AIO-3", "SP-AIO-4", "SP-AIO-5", "SP-AIO-6"] as const
+const AIO_ARTIFACT_CASE_RECORDS = 7
+
+const AIO_SOURCE_ROSTER: readonly string[] = [
+	AIO_WITNESS_SUITE,
+	"apps/vscode/src/sdk/__tests__/fixtures/aa01-c3-c3-c2-host-response-seam.ts",
+	"apps/vscode/vitest.config.aa01-agents-source.ts",
+	"sdk/packages/shared/src/llms/tools.ts",
+	"apps/vscode/src/sdk/session-auto-approval.ts",
+	"apps/vscode/src/sdk/SdkController.ts",
+	"apps/vscode/src/sdk/sdk-interaction-coordinator.ts",
+	"sdk/packages/agents/src/agent-runtime.ts",
+]
+const aioAdapter: Aa01ScopeAdapter = {
+	id: "SP-AUTO-IDENTITY-ORDER",
+	parentRow: "P09",
+	semanticReceipt: "scope-sp-auto-identity-order-receipt.json",
+	reportRole: "raw-report",
+	artifactRoles: ["raw-report", "observation"],
+	sourceRoster: AIO_SOURCE_ROSTER,
+	validate(evidenceDir, inv) {
+		const tokens: string[] = []
+		const r = readJsonAsset(evidenceDir, aioAdapter.semanticReceipt)
+		if ("token" in r) return { ok: false, tokens: [r.token] }
+		const receipt = r.value
+		validateEnvelope(aioAdapter, evidenceDir, inv, receipt, tokens)
+		if (tokens.length > 0) return { ok: false, tokens }
+
+		const repJ = artifactJson(evidenceDir, receipt, "raw-report")
+		const obsJ = artifactJson(evidenceDir, receipt, "observation")
+		for (const [label, x] of [
+			["raw-report", repJ],
+			["observation", obsJ],
+		] as const) {
+			if ("token" in x) tokens.push(`${label}:${x.token}`)
+		}
+		if (tokens.length > 0) return { ok: false, tokens }
+		const report = (repJ as { value: Record<string, unknown> }).value
+		const obs = (obsJ as { value: Record<string, unknown> }).value
+
+		// ---- required case identities + zero skips on the ACTUAL report bytes --
+		validateRawReportJoin(report, AIO_WITNESS_SUITE, AIO_REQUIRED_CASES, "AIO", tokens)
+
+		// ---- report carries ONLY the registered case identities (no unrelated) --
+		const reportFiles = Array.isArray(report.testResults) ? (report.testResults as unknown[]) : []
+		const suiteFile = reportFiles
+			.filter(isRecord)
+			.find((f) => typeof f.name === "string" && resolve(f.name) === join(ROOT, AIO_WITNESS_SUITE))
+		const reportAssertions =
+			suiteFile !== undefined && Array.isArray(suiteFile.assertionResults)
+				? (suiteFile.assertionResults as unknown[]).filter(isRecord)
+				: []
+		if (reportAssertions.length !== AIO_REQUIRED_CASES.length) {
+			tokens.push(`AIO_REPORT_ASSERTION_TOTAL:${reportAssertions.length}`)
+		}
+		for (const a of reportAssertions) {
+			const lead = (String(a.title ?? "").trim().split(/\s+/)[0] ?? "").trim()
+			if (!(AIO_REQUIRED_CASES as readonly string[]).includes(lead)) {
+				tokens.push(`AIO_REPORT_UNEXPECTED_CASE:${String(a.title)}`)
+			}
+		}
+
+		// ---- observation identity + invocation-supplied envelope --------------
+		if (obs.scopeId !== "SP-AUTO-IDENTITY-ORDER") tokens.push("AIO_OBSERVATION_SCOPE")
+		if (obs.parentRow !== "P09") tokens.push("AIO_OBSERVATION_PARENT_ROW")
+		const envelope = isRecord(obs.envelope) ? obs.envelope : {}
+		if (envelope.subjectHead !== inv.head) tokens.push("AIO_OBSERVATION_ENVELOPE_HEAD")
+		if (envelope.subjectTree !== inv.tree) tokens.push("AIO_OBSERVATION_ENVELOPE_TREE")
+		if (envelope.runId !== inv.runId) tokens.push("AIO_OBSERVATION_ENVELOPE_RUN")
+
+		// ---- ordered case records: BOTH SP-AIO-3 arms retained ---------------
+		const cases = Array.isArray(obs.cases) ? (obs.cases as unknown[]).filter(isRecord) : []
+		if (cases.length !== AIO_ARTIFACT_CASE_RECORDS) {
+			tokens.push(`AIO_ARTIFACT_CASE_RECORDS:${cases.length}`)
+		}
+		const caseIdSet = [...new Set(cases.map((c) => String(c.caseId ?? "")))].sort()
+		if (JSON.stringify(caseIdSet) !== JSON.stringify([...AIO_REQUIRED_CASES].sort())) {
+			tokens.push(`AIO_ARTIFACT_CASE_SET:${JSON.stringify(caseIdSet)}`)
+		}
+		const aio3 = cases.filter((c) => c.caseId === "SP-AIO-3")
+		const aio3Aba = aio3.filter((c) => String(c.scope ?? "").includes("ABA"))
+		if (aio3.length !== 2 || aio3Aba.length !== 1) {
+			tokens.push(`AIO_ARTIFACT_SP_AIO_3_ARMS:${aio3.length}:${aio3Aba.length}`)
+		}
+
+		const numOr = (v: unknown, token: string): number => {
+			if (typeof v !== "number") {
+				tokens.push(token)
+				return Number.NaN
+			}
+			return v
+		}
+		const seqOr = (e: Record<string, unknown> | undefined, token: string): number => {
+			if (e === undefined) return numOr(undefined, token)
+			return numOr(e.seq, token)
+		}
+		const runOf = (c: Record<string, unknown>, label: string): string => {
+			const runs = Array.isArray(c.runs) ? (c.runs as unknown[]).filter(isRecord) : []
+			const hit = runs.find((x) => x.label === label)
+			const id = hit !== undefined && typeof hit.runId === "string" ? hit.runId : ""
+			if (id.length === 0) tokens.push(`AIO_ARTIFACT_RUN_ID:${String(c.caseId)}:${label}`)
+			return id
+		}
+
+		for (const c of cases) {
+			if (c.verdict !== "GREEN") tokens.push(`AIO_ARTIFACT_VERDICT:${String(c.caseId)}:${String(c.verdict)}`)
+			const events = Array.isArray(c.events) ? (c.events as unknown[]).filter(isRecord) : []
+			let prev = 0
+			for (const e of events) {
+				if (typeof e.seq !== "number" || e.seq <= prev) {
+					tokens.push(`AIO_ARTIFACT_SEQ_ORDER:${String(c.caseId)}:${String(e.seq)}`)
+				}
+				if (typeof e.seq === "number") prev = e.seq
+			}
+			const executors = events.filter((e) => e.kind === "executor")
+			const decisions = events.filter((e) => e.kind === "decision")
+			const asks = events.filter((e) => e.kind === "pending_ask")
+			const counts = isRecord(c.counts) ? c.counts : {}
+			const expectCount = (key: string, expected: number, token: string): void => {
+				if (counts[key] !== expected) tokens.push(`${token}:${String(counts[key])}`)
+			}
+			const caseId = String(c.caseId ?? "")
+			const aba = caseId === "SP-AIO-3" && String(c.scope ?? "").includes("ABA")
+			const terminal = caseId === "SP-AIO-3" && !aba
+			if (caseId === "SP-AIO-1") {
+				const subjectId = "tc_sp_aio1_a"
+				const d = decisions.find((e) => e.role === "subject" && e.toolCallId === subjectId)
+				if (d?.decisionKind !== "allow" || d?.approved !== true) tokens.push("AIO1_DECISION")
+				const loss = events.find(
+					(e) =>
+						e.kind === "authority_write" &&
+						e.role === "subject" &&
+						e.op === "set" &&
+						e.requested === "none" &&
+						e.bound === "none",
+				)
+				if (loss === undefined) tokens.push("AIO1_LOSS_WRITE")
+				if (d !== undefined && loss !== undefined) {
+					if (!(numOr(loss.committedGeneration, "AIO1_LOSS_GEN") > numOr(d.authorityGeneration, "AIO1_DECISION_GEN"))) {
+						tokens.push("AIO1_LOSS_GENERATION")
+					}
+					if (!(seqOr(d, "AIO1_DECISION_SEQ") < seqOr(loss, "AIO1_LOSS_SEQ"))) tokens.push("AIO1_ORDER")
+				}
+				if (executors.some((e) => e.toolCallId === subjectId)) tokens.push("AIO1_STALE_ADMISSION")
+				if (asks.some((e) => e.role === "subject")) tokens.push("AIO1_OWN_ASK")
+				expectCount("subjectAdmissions", 0, "AIO1_SUBJECT_COUNT")
+				expectCount("controlNoAdmissions", 0, "AIO1_NO_COUNT")
+				expectCount("controlYesAdmissions", 1, "AIO1_YES_COUNT")
+				const yesExec = executors.filter((e) => e.toolCallId === "tc_sp_aio1_yes")
+				if (yesExec.length !== 1) tokens.push(`AIO1_YES_EXECUTOR:${yesExec.length}`)
+				if (yesExec[0]?.runtimeRunId !== runOf(c, "control-yes")) tokens.push("AIO1_YES_RUN_JOIN")
+				continue
+			}
+			if (caseId === "SP-AIO-2") {
+				const subjectId = "tc_sp_aio2_a"
+				const d = decisions.find((e) => e.role === "subject" && e.toolCallId === subjectId)
+				if (d?.decisionKind !== "allow") tokens.push("AIO2_DECISION")
+				const fence = events.find((e) => e.kind === "epoch_fence" && e.fenceSource === "cancel_fence")
+				if (fence === undefined) tokens.push("AIO2_FENCE")
+				if (d !== undefined && fence !== undefined) {
+					if (!(numOr(fence.committedEpoch, "AIO2_FENCE_EPOCH") > numOr(d.epoch, "AIO2_DECISION_EPOCH"))) {
+						tokens.push("AIO2_EPOCH_ADVANCE")
+					}
+					if (!(seqOr(d, "AIO2_DECISION_SEQ") < seqOr(fence, "AIO2_FENCE_SEQ"))) tokens.push("AIO2_ORDER")
+				}
+				if (executors.some((e) => e.toolCallId === subjectId)) tokens.push("AIO2_STALE_ADMISSION")
+				expectCount("subjectAdmissions", 0, "AIO2_SUBJECT_COUNT")
+				expectCount("freshBAdmissions", 1, "AIO2_FRESH_B_COUNT")
+				const freshExec = executors.filter((e) => e.toolCallId === "tc_sp_aio2_b")
+				if (freshExec.length !== 1 || freshExec[0]?.runtimeRunId !== runOf(c, "fresh-B")) {
+					tokens.push("AIO2_FRESH_B_JOIN")
+				}
+				continue
+			}
+			if (terminal) {
+				const subjectId = "tc_sp_aio3_terminal_a"
+				const fence = events.find((e) => e.kind === "epoch_fence" && e.fenceSource === "cancel_fence")
+				const clear = events.find((e) => e.kind === "authority_write" && e.op === "clear")
+				if (fence === undefined || clear === undefined) tokens.push("AIO3_TERMINAL_EVENTS")
+				const fenceSeq = fence !== undefined && typeof fence.seq === "number" ? fence.seq : Number.NaN
+				const reEnable = events.find(
+					(e) =>
+						e.kind === "authority_write" &&
+						e.role === "subject" &&
+						e.op === "set" &&
+						e.bound === "all" &&
+						typeof e.seq === "number" &&
+						e.seq > fenceSeq,
+				)
+				if (reEnable === undefined) tokens.push("AIO3_TERMINAL_EVENTS")
+				if (fence !== undefined && clear !== undefined) {
+					if (!(seqOr(clear, "AIO3T_CLEAR_SEQ") < seqOr(fence, "AIO3T_FENCE_SEQ"))) {
+						tokens.push("AIO3_TERMINAL_ORDER")
+					}
+				}
+				if (executors.some((e) => e.toolCallId === subjectId)) tokens.push("AIO3_TERMINAL_ADMISSION")
+				expectCount("terminalAdmissions", 0, "AIO3_TERMINAL_COUNT")
+				expectCount("terminalFreshBAdmissions", 1, "AIO3_TERMINAL_B_COUNT")
+				const freshExec = executors.filter((e) => e.toolCallId === "tc_sp_aio3_terminal_b")
+				if (freshExec.length !== 1 || freshExec[0]?.runtimeRunId !== runOf(c, "terminal-fresh-B")) {
+					tokens.push("AIO3_TERMINAL_B_JOIN")
+				}
+				continue
+			}
+			if (aba) {
+				const subjectId = "tc_sp_aio3_aba_a"
+				const d = decisions.find((e) => e.role === "subject" && e.toolCallId === subjectId)
+				if (d?.decisionKind !== "allow") tokens.push("AIO3_ABA_DECISION")
+				const baseGen = d !== undefined ? numOr(d.authorityGeneration, "AIO3_ABA_GEN") : Number.NaN
+				const loss = events.find(
+					(e) =>
+						e.kind === "authority_write" &&
+						e.role === "subject" &&
+						e.op === "set" &&
+						e.requested === "none" &&
+						e.bound === "none",
+				)
+				const lossSeq = loss !== undefined && typeof loss.seq === "number" ? loss.seq : Number.NaN
+				const reEnable = events.find(
+					(e) =>
+						e.kind === "authority_write" &&
+						e.role === "subject" &&
+						e.op === "set" &&
+						e.requested === "all" &&
+						e.bound === "all" &&
+						typeof e.seq === "number" &&
+						e.seq > lossSeq,
+				)
+				if (loss === undefined || reEnable === undefined) tokens.push("AIO3_ABA_EVENTS")
+				if (loss !== undefined && numOr(loss.committedGeneration, "AIO3A_LOSS_GEN") !== baseGen + 1) {
+					tokens.push("AIO3_ABA_LOSS_GEN")
+				}
+				if (
+					reEnable !== undefined &&
+					numOr(reEnable.committedGeneration, "AIO3A_REENABLE_GEN") !== baseGen + 2
+				) {
+					tokens.push("AIO3_ABA_REENABLE_GEN")
+				}
+				if (events.some((e) => e.kind === "epoch_fence")) tokens.push("AIO3_ABA_EPOCH")
+				expectCount("abaEpochDelta", 0, "AIO3_ABA_EPOCH_DELTA")
+				if (executors.some((e) => e.toolCallId === subjectId)) tokens.push("AIO3_ABA_ADMISSION")
+				expectCount("abaAdmissions", 0, "AIO3_ABA_COUNT")
+				expectCount("abaFreshBAdmissions", 1, "AIO3_ABA_B_COUNT")
+				const freshExec = executors.filter((e) => e.toolCallId === "tc_sp_aio3_aba_b")
+				if (freshExec.length !== 1 || freshExec[0]?.runtimeRunId !== runOf(c, "aba-fresh-B")) {
+					tokens.push("AIO3_ABA_B_JOIN")
+				}
+				continue
+			}
+			if (caseId === "SP-AIO-4") {
+				const subjectId = "tc_sp_aio4_a"
+				const exec = executors.filter((e) => e.toolCallId === subjectId)
+				if (exec.length !== 1) tokens.push(`AIO4_SUBJECT_EXECUTOR:${exec.length}`)
+				if (exec[0]?.runtimeRunId !== runOf(c, "subject-A")) tokens.push("AIO4_SUBJECT_RUN_JOIN")
+				const loss = events.find(
+					(e) =>
+						e.kind === "authority_write" && e.op === "set" && e.requested === "none" && e.bound === "none",
+				)
+				if (loss === undefined) tokens.push("AIO4_LOSS_WRITE")
+				if (exec[0] !== undefined && loss !== undefined) {
+					if (!(seqOr(exec[0], "AIO4_EXEC_SEQ") < seqOr(loss, "AIO4_LOSS_SEQ"))) {
+						tokens.push("AIO4_ENTRY_BEFORE_LOSS")
+					}
+				}
+				expectCount("historicalAdmissions", 1, "AIO4_HISTORICAL_COUNT")
+				expectCount("manualNextAdmissions", 0, "AIO4_MANUAL_COUNT")
+				const next = decisions.find((e) => e.role === "manual_next" && e.toolCallId === "tc_sp_aio4_next")
+				if (next?.decisionKind !== "ask") tokens.push("AIO4_NEXT_ASK")
+				if (executors.some((e) => e.toolCallId === "tc_sp_aio4_next")) tokens.push("AIO4_MANUAL_ADMISSION")
+				continue
+			}
+			if (caseId === "SP-AIO-5") {
+				expectCount("modelResponses", 1, "AIO5_MODEL_RESPONSES")
+				expectCount("totalAdmissions", 2, "AIO5_TOTAL_ADMISSIONS")
+				for (const id of ["tc_sp_aio5_a", "tc_sp_aio5_b"]) {
+					const exec = executors.filter((e) => e.toolCallId === id)
+					if (exec.length !== 1) tokens.push(`AIO5_OCCURRENCE_CARDINALITY:${id}:${exec.length}`)
+					if (exec[0]?.runtimeRunId !== runOf(c, "same-stream")) tokens.push("AIO5_RUN_JOIN")
+				}
+				if (asks.length !== 0) tokens.push("AIO5_OWN_ASK")
+				continue
+			}
+			if (caseId === "SP-AIO-6") {
+				const subjectId = "tc_sp_aio6_a"
+				const d = decisions.find((e) => e.role === "subject" && e.toolCallId === subjectId)
+				if (d?.decisionKind !== "allow" || d?.approved !== true) tokens.push("AIO6_DECISION")
+				if (d?.boundOverride !== "none") tokens.push("AIO6_BOUND_OVERRIDE")
+				const fence = events.find((e) => e.kind === "epoch_fence" && e.fenceSource === "cancel_fence")
+				if (fence === undefined) tokens.push("AIO6_FENCE")
+				if (d !== undefined && fence !== undefined) {
+					if (!(numOr(fence.committedEpoch, "AIO6_FENCE_EPOCH") > numOr(d.epoch, "AIO6_DECISION_EPOCH"))) {
+						tokens.push("AIO6_EPOCH_ADVANCE")
+					}
+					if (!(seqOr(d, "AIO6_DECISION_SEQ") < seqOr(fence, "AIO6_FENCE_SEQ"))) tokens.push("AIO6_ORDER")
+				}
+				if (executors.some((e) => e.toolCallId === subjectId)) tokens.push("AIO6_STALE_ADMISSION")
+				expectCount("subjectAdmissions", 0, "AIO6_SUBJECT_COUNT")
+				expectCount("controlAdmissions", 1, "AIO6_CONTROL_COUNT")
+				const ctlExec = executors.filter((e) => e.toolCallId === "tc_sp_aio6_control")
+				if (ctlExec.length !== 1 || ctlExec[0]?.runtimeRunId !== runOf(c, "control")) {
+					tokens.push("AIO6_CONTROL_JOIN")
+				}
+				continue
+			}
+			tokens.push(`AIO_ARTIFACT_UNCLASSIFIED_CASE:${caseId}`)
+		}
+
+		return { ok: tokens.length === 0, tokens }
+	},
+}
+
 /** Registered adapter map, keyed by the frozen scope id. */
 export const AA01_SCOPE_ADAPTERS: ReadonlyMap<string, Aa01ScopeAdapter> = new Map(
-	[mktAdapter, x14Adapter, s02Adapter].map((a) => [a.id, a] as const),
+	[mktAdapter, x14Adapter, s02Adapter, aioAdapter].map((a) => [a.id, a] as const),
 )
 
 /**

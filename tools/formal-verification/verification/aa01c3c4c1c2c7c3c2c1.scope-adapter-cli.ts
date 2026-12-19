@@ -47,6 +47,10 @@ const ROLE_FILES: Readonly<Record<string, ReadonlyArray<{ role: string; file: st
 		{ role: "raw-report", file: "vitest-agents-source.json" },
 		{ role: "observation", file: "sp-s02-barrier-observation.json" },
 	],
+	"SP-AUTO-IDENTITY-ORDER": [
+		{ role: "raw-report", file: "sp-aio-source-bound-report.json" },
+		{ role: "observation", file: "sp-aio-identity-order-artifact.json" },
+	],
 }
 
 function flags(): Map<string, string> {
@@ -126,6 +130,7 @@ function produce(): void {
 function scopeNegatives(): Negative[] {
 	if (scopeId === "SP-X14-3D-REAL-PARSER") return x14Negatives()
 	if (scopeId === "SP-S02-BARRIER") return s02Negatives()
+	if (scopeId === "SP-AUTO-IDENTITY-ORDER") return aioNegatives()
 	if (scopeId !== "SP-MKT-ROOT-DOWNSTREAM") return []
 	return [
 		{
@@ -312,6 +317,128 @@ function s02Negatives(): Negative[] {
 			mutate: (dir) => {
 				rewriteJsonAsset(dir, S02_OBSERVATION, (obs) => {
 					obs.parent_row = "C-SEATBELT"
+				})
+			},
+		},
+	]
+}
+
+/**
+ * SP-AUTO-IDENTITY-ORDER negatives: bounded semantic controls on owned COPIES.
+ * Every control REHASHES the mutated artifact digest into the receipt first, so
+ * rejection at the NAMED semantic boundary is never a checksum mismatch.
+ */
+const AIO_OBSERVATION = "sp-aio-identity-order-artifact.json"
+const AIO_RAW_REPORT = "sp-aio-source-bound-report.json"
+
+function aioNegatives(): Negative[] {
+	return [
+		{
+			name: "aio_missing_required_arm",
+			semanticBoundary: "AIO_ARTIFACT_SP_AIO_3_ARMS",
+			rebind: true,
+			mutate: (dir) => {
+				rewriteJsonAsset(dir, AIO_OBSERVATION, (obs) => {
+					const cases = obs.cases as Array<Record<string, unknown>>
+					obs.cases = cases.filter(
+						(c) => !(c.caseId === "SP-AIO-3" && String(c.scope ?? "").includes("ABA")),
+					)
+				})
+			},
+		},
+		{
+			name: "aio_missing_observation",
+			semanticBoundary: "ARTIFACT_BYTES",
+			rebind: false,
+			mutate: (dir) => {
+				rmSync(join(dir, AIO_OBSERVATION), { force: true })
+			},
+		},
+		{
+			name: "aio_contradictory_identity",
+			semanticBoundary: "AIO1_DECISION",
+			rebind: true,
+			mutate: (dir) => {
+				rewriteJsonAsset(dir, AIO_OBSERVATION, (obs) => {
+					const cases = obs.cases as Array<Record<string, unknown>>
+					const one = cases.find((c) => c.caseId === "SP-AIO-1")!
+					const events = one.events as Array<Record<string, unknown>>
+					const d = events.find((e) => e.kind === "decision" && e.role === "subject")!
+					d.decisionKind = "ask"
+					d.approved = false
+				})
+			},
+		},
+		{
+			name: "aio_contradictory_order",
+			semanticBoundary: "AIO1_ORDER",
+			rebind: true,
+			mutate: (dir) => {
+				rewriteJsonAsset(dir, AIO_OBSERVATION, (obs) => {
+					const cases = obs.cases as Array<Record<string, unknown>>
+					const one = cases.find((c) => c.caseId === "SP-AIO-1")!
+					const events = one.events as Array<Record<string, unknown>>
+					const d = events.find((e) => e.kind === "decision" && e.role === "subject")!
+					const loss = events.find(
+						(e) => e.kind === "authority_write" && e.requested === "none" && e.bound === "none",
+					)!
+					const tmp = d.seq
+					d.seq = loss.seq
+					loss.seq = tmp
+				})
+			},
+		},
+		{
+			name: "aio_contradictory_effect",
+			semanticBoundary: "AIO1_SUBJECT_COUNT",
+			rebind: true,
+			mutate: (dir) => {
+				rewriteJsonAsset(dir, AIO_OBSERVATION, (obs) => {
+					const cases = obs.cases as Array<Record<string, unknown>>
+					const one = cases.find((c) => c.caseId === "SP-AIO-1")!
+					const counts = one.counts as Record<string, unknown>
+					counts.subjectAdmissions = 1
+				})
+			},
+		},
+		{
+			name: "aio_wrong_invocation_envelope",
+			semanticBoundary: "AIO_OBSERVATION_ENVELOPE_RUN",
+			rebind: true,
+			mutate: (dir) => {
+				rewriteJsonAsset(dir, AIO_OBSERVATION, (obs) => {
+					const env = obs.envelope as Record<string, unknown>
+					env.runId = "foreign-qualification-run"
+				})
+			},
+		},
+		{
+			name: "aio_unrelated_raw_assertion",
+			semanticBoundary: "AIO_REPORT_UNEXPECTED_CASE",
+			rebind: true,
+			mutate: (dir) => {
+				rewriteJsonAsset(dir, AIO_RAW_REPORT, (report) => {
+					const files = report.testResults as Array<Record<string, unknown>>
+					const suite = files[0]!
+					const assertions = suite.assertionResults as Array<Record<string, unknown>>
+					assertions.push({ title: "UNRELATED-EXTRA unrelated extra case", status: "passed" })
+					report.numTotalTests = Number(report.numTotalTests) + 1
+					report.numPassedTests = Number(report.numPassedTests) + 1
+				})
+			},
+		},
+		{
+			name: "aio_skipped_raw_assertion",
+			semanticBoundary: "AIO_REPORT_SKIPPED_CASE_PRESENT",
+			rebind: true,
+			mutate: (dir) => {
+				rewriteJsonAsset(dir, AIO_RAW_REPORT, (report) => {
+					const files = report.testResults as Array<Record<string, unknown>>
+					const suite = files[0]!
+					const assertions = suite.assertionResults as Array<Record<string, unknown>>
+					assertions[0]!.status = "skipped"
+					report.numPendingTests = Number(report.numPendingTests) + 1
+					report.numPassedTests = Number(report.numPassedTests) - 1
 				})
 			},
 		},

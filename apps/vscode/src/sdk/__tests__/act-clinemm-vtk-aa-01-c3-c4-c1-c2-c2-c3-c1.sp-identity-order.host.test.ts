@@ -89,12 +89,30 @@ interface SpCaseRecord {
 }
 
 const SP_EVENT_ARTIFACT = (process.env.AA01C3C4C1_SP_EVENT_OUT ?? "").trim()
+/**
+ * Invocation-supplied qualification identity for the emitted artifact envelope.
+ * These are the QUALIFICATION invocation's values; the runtime run identities
+ * recorded per case (`runs[].runId`) remain the production-owned values and are
+ * never replaced by the qualification identity. Inert when unset.
+ */
+const SP_ENVELOPE_RUN = (process.env.AA01C3C4C1_SP_RUN_ID ?? "").trim()
+const SP_ENVELOPE_HEAD = (process.env.AA01C3C4C1_SP_SUBJECT_HEAD ?? "").trim()
+const SP_ENVELOPE_TREE = (process.env.AA01C3C4C1_SP_SUBJECT_TREE ?? "").trim()
 const artifactCases: SpCaseRecord[] = []
 const flushArtifact = (): void => {
 	if (SP_EVENT_ARTIFACT.length === 0) return
 	writeFileSync(
 		SP_EVENT_ARTIFACT,
-		`${JSON.stringify({ scopeId: "SP-AUTO-IDENTITY-ORDER", parentRow: "P09", cases: artifactCases }, null, "\t")}\n`,
+		`${JSON.stringify(
+			{
+				scopeId: "SP-AUTO-IDENTITY-ORDER",
+				parentRow: "P09",
+				envelope: { subjectHead: SP_ENVELOPE_HEAD, subjectTree: SP_ENVELOPE_TREE, runId: SP_ENVELOPE_RUN },
+				cases: artifactCases,
+			},
+			null,
+			"\t",
+		)}\n`,
 		"utf8",
 	)
 }
