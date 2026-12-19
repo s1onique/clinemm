@@ -1,0 +1,23 @@
+ACT_ID=ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C1
+ENTRY_HEAD/TREE=0cf0c6af9bb004963d080a9f7e3c4af0dd898bb4 / 00d22516239001556ec977a2af35ceb8fc335b81
+PM_M19_CANONICAL_REGISTRATION_AND_WEBVIEW_ADAPTER=ESTABLISHED (W1 39eae7fe7a3649fdabeacd4378c907c680ac568d / 940f68d36c12604390eaa6ce26147734004d8078: PM-M19 families ["M19"], designated QP-3, token "stale F1_M_pending: settled revision conserved"; registered webview-paired adapter; validator block in aa01VerifyProductionDetail)
+FRESH_HOST_ARTIFACT_AND_BYTE_JOIN=ESTABLISHED (run 18fb202a8325de3f; fresh host artifact fb1f270b485e3dccc41d6f669269021ee2f0bf50a8a4debb80a7d66bdb2677f0 identical across baseline/mutant/restore; host report 12/12 zero-skip; 5 RP13_JOIN rows byte-equal per phase)
+M19_BASELINE_KILL_RESTORATION_AND_SOURCE_BINDING=ESTABLISHED (baseline and restore 5/5 zero-skip PASS; mutant exit 1, designated QP-3 failed with "stale F1_M_pending: settled revision conserved: expected 8 to be 13"; QP-2/QP-3/QP-4 collateral; SOURCE_CONSERVED 15d860abed1e99bd152eb134685a659ff1dce02183e71b20721a7edc9eef8e73; owned worktree .worktrees/aa01c3c4-pm-18fb202a8325de3f removed; loader trace zero escapes)
+CANONICAL_RAW_RECEIPT_VALIDATOR_ACCEPTANCE_AND_NEGATIVES=SCOPED ACCEPTANCE d2484a021580ce884283bcf34d30ea9afc885fc91735d7d07faa828a482f343d via validateAa01GateReceipt with invocation {PM-M19} at subject 6b1a89129e09c78beda6edc6756509f8dbad6205 / 259a532b86d318bb26fb5aee99de11c4222873d6; negatives REJECTED (designated-pass rehashed -> AA01_DETAIL_INTEGRITY; tampered host bytes rehashed -> AA01_RP13_ADAPTER)
+RP13_MAP_AND_19_PROTECTION_LOCAL_DISPOSITION_COUNT=19/19 static map established; RP-13-PUBLICATION-IDENTITY=KILLED_CONCRETE_MUTANT variants ["PM-M19"] (aa01c3c4c1.required-coverage.ts, text-only map change; relevant source/tests/config unchanged from qualifying subject)
+FULL_AA_GUARD_FAIL_CLOSED=YES (AA01_REQUIRED_COVERAGE_MISSING_PROOF_FAMILY on the unscoped target; scoped acceptance authorizes no D2)
+SOURCE_GATES=gate regression 128 pass / 0 fail (w3-gate-regression.log); repository hygiene PASS 20657 tracked paths 0 ephemeral fixtures (w3-repository-hygiene.log); apps/vscode lint exit 0 incl. proto (w3-extension-lint.log); apps/vscode check-types exit 0 incl. protos/tsc/webview tsc (w3-extension-typecheck.log)
+QUALIFICATION_SUBJECT_HEAD/TREE=6b1a89129e09c78beda6edc6756509f8dbad6205 / 259a532b86d318bb26fb5aee99de11c4222873d6
+EVIDENCE_MANIFEST_VERIFIED_AND_COMMITTED=this evidence directory committed after SHA-256SUMS verification
+FINAL_HEAD/TREE=see git rev-parse after the evidence commit
+OWNED_UNTRACKED_OR_STAGED_FILES_REMAINING=NONE
+LEDGER_CHILD_RECEIPTS_AND_ROOT_DISPOSITION=host child receipts repository-hygiene and extension-typecheck; root semantic attestation recorded
+LOCAL_TERMINAL_DISPOSITION=C1-D1 AA_RP13_CANONICAL_MUTATION_ADMISSION_ESTABLISHED
+AA01_PARENT_DISPOSITION=D6 AUTO_APPROVAL_QUALIFICATION_INCOMPLETE
+REMAINING_CANONICAL_GUARD_EXCLUSION_SP_JOIN=RP08/RP14 guards, RP03 exclusion, independent executed coverage, all six SP plus P/C correspondence, fresh full four-layer gate
+LIVE_STATUS=NOT_LIVE
+ANALYZED_OS_COMMAND_EXECUTION=NOT_CLAIMED
+NATIVE_SEATBELT_ENFORCEMENT=NOT_CLAIMED
+VSIX_BUILT_OR_INSTALLED_BY_ACT=NO
+WORKTREE_AND_PROTECTED_STASH_CUSTODY=protected stash@{0} SEP01-baseline-vscode and two foreign prunable worktrees preserved; owned worktrees removed; tracked tree clean
+REOPEN_CONDITION=operator or host review finding a P0/P1 defect in the scoped PM-M19 acceptance, or a change to the qualifying subject source/config/suite/reducer

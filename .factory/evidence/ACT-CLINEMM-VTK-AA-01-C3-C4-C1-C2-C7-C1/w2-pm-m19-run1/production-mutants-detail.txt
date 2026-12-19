@@ -1,0 +1,21 @@
+RUN=52031b005f7a8059
+SUBJECT_HEAD=39eae7fe7a3649fdabeacd4378c907c680ac568d
+SUBJECT_TREE=940f68d36c12604390eaa6ce26147734004d8078
+GATE=tools/formal-verification/verification/aa01c3c4.production-mutants.ts
+WEBVIEW_GENERATED_MIRROR file=apps/vscode/webview-ui/src/services/grpc-client.ts sha256=cf51a689b00d40813eab1f2331cf73d907938b1ee3902473144ec44cbde31c4c
+BASELINE suite=act-clinemm-vtk-aa-01-c3-c3-c4-c1-c2-c3-c3-c1.rp13-publication.consumer.test.tsx exit=-1 failed=0 skipped=0 FAIL
+VARIANT PM-M19 FAMILIES=M19
+VARIANT PM-M19 FILE=apps/vscode/webview-ui/src/components/chat/chat-view/messageReducer.ts
+VARIANT PM-M19 DEFECT=stale publication ignores the publication revision guard and overwrites the committed state (applyStateSnapshot resets to the snapshot instead of only advancing the seq-gated turnState)
+VARIANT PM-M19 ORIGINAL_SHA256=15d860abed1e99bd152eb134685a659ff1dce02183e71b20721a7edc9eef8e73
+VARIANT PM-M19 MUTANT_SHA256=dc08baa8334255c7f69071024115a51a24ae2a38a657f425b68ea740e7271fff
+VARIANT PM-M19 WITNESS_SHA256=295d0ee9006a6bf9954814289243160fb87e063e1c1bc66897dc59b9f2710474
+VARIANT PM-M19 SUITE=apps/vscode/webview-ui/src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4-c1-c2-c3-c3-c1.rp13-publication.consumer.test.tsx
+VARIANT PM-M19 DESIGNATED=QP-3
+VARIANT PM-M19 EXIT=-1
+VARIANT PM-M19 VERDICT=NOT_KILLED
+VARIANT PM-M19 REASON=UNREADABLE_REPORT(exit=-1)
+RESTORED suite=act-clinemm-vtk-aa-01-c3-c3-c4-c1-c2-c3-c3-c1.rp13-publication.consumer.test.tsx exit=-1 failed=0 skipped=0 FAIL
+SOURCE_CONSERVED file=apps/vscode/webview-ui/src/components/chat/chat-view/messageReducer.ts sha256=15d860abed1e99bd152eb134685a659ff1dce02183e71b20721a7edc9eef8e73
+ARTIFACT RP13_HOST_LOG file=pm-52031b005f7a8059-rp13-host.log sha256=a1a4ff9ef37142f7a0a1041e67c49de764f95212eefff6b066bef132cafa2cc5
+ARTIFACT RP13_HOST_REPORT file=pm-52031b005f7a8059-rp13-host-report.json sha256=349ccbada2d0ad5f04bdf83b936e42977bcbdf1490680994b10a897a4da2e802

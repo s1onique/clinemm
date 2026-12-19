@@ -384,9 +384,10 @@ export const AA01C3C4C1_PRODUCTION_DISPOSITIONS: readonly Aa01ProductionDisposit
 	},
 	{
 		protection: "RP-13-PUBLICATION-IDENTITY",
-		disposition: "NOT_ESTABLISHED",
-		variants: [],
-		evidence: "no concrete variant yet exercises stale/foreign publication identity",
+		disposition: "KILLED_CONCRETE_MUTANT",
+		variants: ["PM-M19"],
+		evidence:
+			"ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C1 run 18fb202a8325de3f at subject 6b1a89129e09c78beda6edc6756509f8dbad6205 / 259a532b86d318bb26fb5aee99de11c4222873d6 (SCOPED selection {PM-M19}, not the full AA target; owned detached worktree .worktrees/aa01c3c4-pm-18fb202a8325de3f). Isolated source mutant PM-M19 of apps/vscode/webview-ui/src/components/chat/chat-view/messageReducer.ts (original 15d860abed1e99bd152eb134685a659ff1dce02183e71b20721a7edc9eef8e73 / mutant dc08baa8334255c7f69071024115a51a24ae2a38a657f425b68ea740e7271fff) replaces the stale/equal publication revision guard's applyTurnState with resetTo, so a stale publication overwrites the committed state. Registered webview-paired adapter: the incumbent authentic-queue host phase produced a FRESH publication artifact for the same run/subject (RP08-1/RP08-2; host report 12/12 zero-skip), and the consumer phases ran the committed webview suite (QP-1..QP-5) in the owned worktree against the SAME immutable host artifact bytes. Baseline and restore 5/5 zero-skip PASS; mutant exit 1 with designated QP-3 failed on the named assertion \"stale F1_M_pending: settled revision conserved\" (expected 8 to be 13); QP-2/QP-3/QP-4 failures classified as collateral (all real baseline cases). Host/consumer protobuf byte join verified for every phase; loader trace shows the owned-worktree reducer (15d860ab baseline/restore, dc08baa8 mutant) and the committed consumer suite with zero escapes; SOURCE_CONSERVED 15d860ab. Scoped canonical replay of the genuine receipt/detail/raw artifacts through validateAa01GateReceipt accepted d2484a021580ce884283bcf34d30ea9afc885fc91735d7d07faa828a482f343d; rehashed semantic negatives rejected (designated-pass -> AA01_DETAIL_INTEGRITY; tampered host bytes -> AA01_RP13_ADAPTER). Full AA guard remains fail-closed (AA01_REQUIRED_COVERAGE_MISSING_PROOF_FAMILY).",
 	},
 	{
 		protection: "RP-14-FRESH-OCCURRENCE-ADMISSIBLE",

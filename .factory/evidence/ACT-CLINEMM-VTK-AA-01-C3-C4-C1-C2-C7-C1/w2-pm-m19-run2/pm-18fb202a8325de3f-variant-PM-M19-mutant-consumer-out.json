@@ -1,0 +1,194 @@
+{
+	"actId": "ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C3-C1",
+	"mode": "fresh_pair",
+	"runId": "18fb202a8325de3f",
+	"artifactPath": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C1/w2-pm-m19-run2/pm-18fb202a8325de3f-rp13-host-artifact.json",
+	"artifactSha256": "fb1f270b485e3dccc41d6f669269021ee2f0bf50a8a4debb80a7d66bdb2677f0",
+	"subject": {
+		"head": "6b1a89129e09c78beda6edc6756509f8dbad6205",
+		"tree": "259a532b86d318bb26fb5aee99de11c4222873d6",
+		"trackedClean": true
+	},
+	"emissions": [
+		{
+			"responseType": "yesButtonClicked",
+			"approvalRequestId": "apv1.task-c3c4c1c2c3c2-rp08-1.0.1.tc_rp08_1_m",
+			"byteLength": 65,
+			"sha256": "6bf2b5c2b9a882326c8d28a37be000b8a02768893bb463fc8adf468aecb9d3b8",
+			"bytesBase64": "EhB5ZXNCdXR0b25DbGlja2VkMi1hcHYxLnRhc2stYzNjNGMxYzJjM2MyLXJwMDgtMS4wLjEudGNfcnAwOF8xX20=",
+			"caseId": "RP08-1",
+			"phase": "F3_X_ordinary_queued",
+			"role": "M_YES",
+			"handler": "current"
+		},
+		{
+			"responseType": "noButtonClicked",
+			"approvalRequestId": "apv1.task-c3c4c1c2c3c2-rp08-1.0.1.tc_rp08_1_m",
+			"byteLength": 64,
+			"sha256": "209c3309cc8f3cb8d7ec17bfc86b4cab901d61906e95c19b68c0d9626d530c4c",
+			"bytesBase64": "Eg9ub0J1dHRvbkNsaWNrZWQyLWFwdjEudGFzay1jM2M0YzFjMmMzYzItcnAwOC0xLjAuMS50Y19ycDA4XzFfbQ==",
+			"caseId": "RP08-1",
+			"phase": "F3_X_ordinary_queued",
+			"role": "M_REJECT",
+			"handler": "current"
+		},
+		{
+			"responseType": "yesButtonClicked",
+			"approvalRequestId": "apv1.task-c3c4c1c2c3c2-rp08-1.0.1.tc_rp08_1_m",
+			"byteLength": 65,
+			"sha256": "6bf2b5c2b9a882326c8d28a37be000b8a02768893bb463fc8adf468aecb9d3b8",
+			"bytesBase64": "EhB5ZXNCdXR0b25DbGlja2VkMi1hcHYxLnRhc2stYzNjNGMxYzJjM2MyLXJwMDgtMS4wLjEudGNfcnAwOF8xX20=",
+			"caseId": "RP08-1",
+			"phase": "F2_J_terminal_held",
+			"role": "M_YES_AFTER_UNRELATED_F2",
+			"handler": "current"
+		},
+		{
+			"responseType": "yesButtonClicked",
+			"approvalRequestId": "apv1.task-c3c4c1c2c3c2-rp08-1.0.2.tc_rp08_1_a",
+			"byteLength": 65,
+			"sha256": "b6e79bc42f2e8d3c9519d4f91efe1301bc9f501d86e9e3fa412db60919404aba",
+			"bytesBase64": "EhB5ZXNCdXR0b25DbGlja2VkMi1hcHYxLnRhc2stYzNjNGMxYzJjM2MyLXJwMDgtMS4wLjIudGNfcnAwOF8xX2E=",
+			"caseId": "RP08-1",
+			"phase": "F5_A_awaits",
+			"role": "A_YES",
+			"handler": "current"
+		},
+		{
+			"responseType": "yesButtonClicked",
+			"approvalRequestId": "apv1.task-c3c4c1c2c3c2-rp08-1.0.1.tc_rp08_1_m",
+			"byteLength": 65,
+			"sha256": "6bf2b5c2b9a882326c8d28a37be000b8a02768893bb463fc8adf468aecb9d3b8",
+			"bytesBase64": "EhB5ZXNCdXR0b25DbGlja2VkMi1hcHYxLnRhc2stYzNjNGMxYzJjM2MyLXJwMDgtMS4wLjEudGNfcnAwOF8xX20=",
+			"caseId": "RP08-1",
+			"phase": "F5_A_awaits",
+			"role": "M_delayed_after_F5",
+			"handler": "held_render"
+		},
+		{
+			"responseType": "noButtonClicked",
+			"approvalRequestId": "apv1.task-c3c4c1c2c3c2-rp08-2.0.1.tc_rp08_2_m",
+			"byteLength": 64,
+			"sha256": "0ea82570ec5f4c375c31c48f55a677d46515aebd87b26661bc719d6927823086",
+			"bytesBase64": "Eg9ub0J1dHRvbkNsaWNrZWQyLWFwdjEudGFzay1jM2M0YzFjMmMzYzItcnAwOC0yLjAuMS50Y19ycDA4XzJfbQ==",
+			"caseId": "RP08-2",
+			"phase": "F1_M_pending",
+			"role": "M_NO",
+			"handler": "current"
+		}
+	],
+	"observations": [
+		{
+			"case": "QP-1",
+			"role": "RP13_HELD_PENDING_ACTIONABILITY",
+			"frames": [
+				{
+					"phase": "F1_M_pending",
+					"stateVersion": 8,
+					"actionable": "apv1.task-c3c4c1c2c3c2-rp08-1.0.1.tc_rp08_1_m",
+					"primaryAction": "approve",
+					"queuedPromptIds": []
+				},
+				{
+					"phase": "F2_J_terminal_held",
+					"stateVersion": 10,
+					"actionable": "apv1.task-c3c4c1c2c3c2-rp08-1.0.1.tc_rp08_1_m",
+					"primaryAction": "approve",
+					"queuedPromptIds": [
+						"pending_1797682163570_oAWec"
+					]
+				},
+				{
+					"phase": "F3_X_ordinary_queued",
+					"stateVersion": 11,
+					"actionable": "apv1.task-c3c4c1c2c3c2-rp08-1.0.1.tc_rp08_1_m",
+					"primaryAction": "approve",
+					"queuedPromptIds": [
+						"pending_1797682163570_oAWec",
+						"pending_1797682163577_s3EBu"
+					]
+				}
+			]
+		},
+		{
+			"case": "QP-5",
+			"role": "RP13_RESPONSE_FRAME_IDENTITY",
+			"noCase": {
+				"identity": "apv1.task-c3c4c1c2c3c2-rp08-2.0.1.tc_rp08_2_m",
+				"responseType": "noButtonClicked",
+				"sha256": "0ea82570ec5f4c375c31c48f55a677d46515aebd87b26661bc719d6927823086"
+			}
+		},
+		{
+			"case": "QP-5",
+			"role": "RP13_RESPONSE_FRAME_IDENTITY",
+			"emissions": [
+				{
+					"role": "M_YES",
+					"caseId": "RP08-1",
+					"phase": "F3_X_ordinary_queued",
+					"handler": "current",
+					"responseType": "yesButtonClicked",
+					"approvalRequestId": "apv1.task-c3c4c1c2c3c2-rp08-1.0.1.tc_rp08_1_m",
+					"byteLength": 65,
+					"sha256": "6bf2b5c2b9a882326c8d28a37be000b8a02768893bb463fc8adf468aecb9d3b8"
+				},
+				{
+					"role": "M_REJECT",
+					"caseId": "RP08-1",
+					"phase": "F3_X_ordinary_queued",
+					"handler": "current",
+					"responseType": "noButtonClicked",
+					"approvalRequestId": "apv1.task-c3c4c1c2c3c2-rp08-1.0.1.tc_rp08_1_m",
+					"byteLength": 64,
+					"sha256": "209c3309cc8f3cb8d7ec17bfc86b4cab901d61906e95c19b68c0d9626d530c4c"
+				},
+				{
+					"role": "M_YES_AFTER_UNRELATED_F2",
+					"caseId": "RP08-1",
+					"phase": "F2_J_terminal_held",
+					"handler": "current",
+					"responseType": "yesButtonClicked",
+					"approvalRequestId": "apv1.task-c3c4c1c2c3c2-rp08-1.0.1.tc_rp08_1_m",
+					"byteLength": 65,
+					"sha256": "6bf2b5c2b9a882326c8d28a37be000b8a02768893bb463fc8adf468aecb9d3b8"
+				},
+				{
+					"role": "A_YES",
+					"caseId": "RP08-1",
+					"phase": "F5_A_awaits",
+					"handler": "current",
+					"responseType": "yesButtonClicked",
+					"approvalRequestId": "apv1.task-c3c4c1c2c3c2-rp08-1.0.2.tc_rp08_1_a",
+					"byteLength": 65,
+					"sha256": "b6e79bc42f2e8d3c9519d4f91efe1301bc9f501d86e9e3fa412db60919404aba"
+				},
+				{
+					"role": "M_delayed_after_F5",
+					"caseId": "RP08-1",
+					"phase": "F5_A_awaits",
+					"handler": "held_render",
+					"responseType": "yesButtonClicked",
+					"approvalRequestId": "apv1.task-c3c4c1c2c3c2-rp08-1.0.1.tc_rp08_1_m",
+					"byteLength": 65,
+					"sha256": "6bf2b5c2b9a882326c8d28a37be000b8a02768893bb463fc8adf468aecb9d3b8"
+				},
+				{
+					"role": "M_NO",
+					"caseId": "RP08-2",
+					"phase": "F1_M_pending",
+					"handler": "current",
+					"responseType": "noButtonClicked",
+					"approvalRequestId": "apv1.task-c3c4c1c2c3c2-rp08-2.0.1.tc_rp08_2_m",
+					"byteLength": 64,
+					"sha256": "0ea82570ec5f4c375c31c48f55a677d46515aebd87b26661bc719d6927823086"
+				}
+			],
+			"byteJoin": {
+				"mYesEqualsHost": true,
+				"aYesEqualsHost": true,
+				"delayedMEqualsHostStale": true
+			}
+		}
+	]
+}
