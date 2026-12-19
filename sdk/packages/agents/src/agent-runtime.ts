@@ -836,6 +836,18 @@ interface PreparedToolExecution {
 	 * host-shell fallback.
 	 */
 	mandatorySeatbeltExecution?: boolean;
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3 (W1 RP-06 residual):
+	 *
+	 * Closed runtime-owned synchronous admission guard, captured from the
+	 * host approval callback (`ToolApprovalResult.admissionRevalidation`)
+	 * on the automatic ALLOW path. The runtime is the ONLY consumer and MUST
+	 * invoke it SYNCHRONOUSLY immediately before the irreversible
+	 * `tool.execute(...)` call (with no awaited boundary in between). When
+	 * it returns `false`, the runtime fails closed: the executor is not
+	 * invoked and the attempt is classified `host_policy_denied`.
+	 */
+	admissionRevalidation?: () => boolean;
 }
 
 interface HookBag {
@@ -13141,6 +13153,11 @@ export class AgentRuntime {
 		 * NEVER read from `toolCall.metadata` (partially untrusted).
 		 */
 		let mandatorySeatbeltExecution: boolean | undefined;
+		// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3 (W1 RP-06 residual): the
+		// synchronous admission guard stamped by the host's approval callback
+		// on the automatic ALLOW path. Threaded to `PreparedToolExecution` and
+		// invoked at the last synchronous point before `tool.execute(...)`.
+		let admissionRevalidation: (() => boolean) | undefined;
 		// ACT-CLINEMM-MODEL-BEHAVIOR-EDIT-EFFICIENCY-TRACE01: the
 		// authorization state is tracked STRUCTURALLY so the edit trace can
 		// distinguish "authorized then executed" from "denied" from
@@ -13429,6 +13446,13 @@ export class AgentRuntime {
 				if (approval.approved && approval.mandatorySeatbeltExecution === true) {
 					mandatorySeatbeltExecution = true;
 				}
+				// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3 (W1 RP-06 residual):
+				// capture the host's synchronous admission guard ONLY on the
+				// approved path (a denied/ask decision never crosses the seam).
+				// Invoked synchronously immediately before the executor.
+				if (approval.approved && typeof approval.admissionRevalidation === "function") {
+					admissionRevalidation = approval.admissionRevalidation;
+				}
 			} else {
 				// ACT-CLINEMM-MODEL-BEHAVIOR-EDIT-EFFICIENCY-TRACE01: an
 				// auto-approved tool needs no explicit approval round-trip,
@@ -13453,6 +13477,7 @@ export class AgentRuntime {
 			executionCapability,
 			commandExecutionPlan,
 			mandatorySeatbeltExecution,
+			admissionRevalidation,
 		};
 	}
 
@@ -13698,6 +13723,28 @@ export class AgentRuntime {
 		} else if (!prepared.tool) {
 			result = {
 				output: { error: `Unknown tool: ${prepared.toolCall.toolName}` },
+				isError: true,
+			};
+		} else if (prepared.admissionRevalidation && !prepared.admissionRevalidation()) {
+			// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3 (W1 RP-06 residual):
+			// LAST-SYNCHRONOUS-POINT revalidation. The bound authority that
+			// justified the automatic ALLOW was invalidated (scoped ALL
+			// removal, owner/epoch terminal invalidation, or a loss-then-
+			// re-enable ABA) between the decision and this admission. Fail
+			// CLOSED: never invoke the executor under a lost grant; classify
+			// structurally as a host policy denial (toolExecutionInvoked
+			// stays false). Frozen model: AA08_PreDispatchRevokeBlocks /
+			// AA08_RevokedCannotBeReAdmitted / AA08_SwitchIdentityBlocksStale.
+			runtimeControlPlaneOutcome = selectControlPlaneOutcome({
+				hostDenied: true,
+			});
+			result = {
+				output: {
+					code: "admission_authority_invalidated",
+					tool: prepared.toolCall.toolName,
+					message:
+						"The authority that approved this tool was invalidated before execution admission; the operation did not run.",
+				},
 				isError: true,
 			};
 		} else {

@@ -586,6 +586,17 @@ export interface HostAuthorizationRevalidation {
 	 * owner (revoked, re-bound to another session, or the active owner moved).
 	 */
 	isStillValid: () => boolean
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3 (W1 RP-06 residual):
+	 * capture a synchronous admission guard bound to the CURRENT bound ALL
+	 * authority at the moment the decision is composed. The returned
+	 * predicate is true only while the SAME authority remains live (same
+	 * owner session, override still "all", and the bound-authority write
+	 * generation unchanged). A plain removal AND a loss-then-re-enable
+	 * (ABA) both advance the generation and reject the stale decision, so
+	 * only a genuinely fresh current-authority decision may admit.
+	 */
+	captureAdmissionGuard: () => () => boolean
 }
 
 /** Result of the production host-authorization resolution closure. */
@@ -603,6 +614,13 @@ export function buildSdkControllerResolveHostAuthorization(options: {
 	getSessionId: () => string | undefined
 	/** Bound task-scoped override lookup (pure read). */
 	getOverride: (sessionId: string | undefined) => SessionAutoApprovalOverride
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3 (W1): monotonic write
+	 * generation of the bound task-scoped authority. Optional so older
+	 * test seams keep working; when present it lets the admission guard
+	 * reject a stale pre-loss decision after a loss-then-re-enable (ABA).
+	 */
+	getAuthorityGeneration?: () => number
 	/** Fresh-read snapshot of temporary external canonical roots. */
 	resolveActiveTemporaryExternalCanonicalRoots: () => ReadonlyArray<string>
 	/** Host-produced canonical path authority evidence builder. */
@@ -667,6 +685,20 @@ export function buildSdkControllerResolveHostAuthorization(options: {
 					baseHostAuthorization,
 					baseToolInput: requestInput,
 					isStillValid: () => options.getSessionId() === sessionId && options.getOverride(sessionId) === "all",
+					// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3 (W1 RP-06 residual):
+					// capture the live bound-ALL authority NOW (at decision
+					// composition) and return a synchronous guard the runtime
+					// invokes immediately before the executor. A removal or a
+					// loss-then-re-enable (ABA) advances the store write
+					// generation and the guard reads false.
+					captureAdmissionGuard: () => {
+						const guardSessionId = options.getSessionId()
+						const guardGeneration = options.getAuthorityGeneration?.()
+						return () =>
+							options.getSessionId() === guardSessionId &&
+							options.getOverride(guardSessionId) === "all" &&
+							(options.getAuthorityGeneration?.() ?? guardGeneration) === guardGeneration
+					},
 				},
 			}
 		}
@@ -826,6 +858,14 @@ export function buildSdkControllerEvaluateCommandToolApproval(options: {
 				 * host-shell fallback when `true`.
 				 */
 				mandatorySeatbeltExecution?: boolean
+				/**
+				 * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3 (W1 RP-06 residual):
+				 * synchronous admission guard for a decision composed under a
+				 * live bound task-scoped ALL override. Absent for base-authority
+				 * decisions (no ALL override composed). The coordinator composes
+				 * its owner session+epoch liveness with this scope guard.
+				 */
+				admissionRevalidation?: () => boolean
 		  }
 		| undefined
 	> => {
@@ -1070,6 +1110,16 @@ export function buildSdkControllerEvaluateCommandToolApproval(options: {
 			// this into `AgentToolContext.mandatorySeatbeltExecution`
 			// before invoking the tool executor.
 			mandatorySeatbeltExecution: result.mandatorySeatbeltExecution,
+			// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3 (W1 RP-06 residual):
+			// Only an ALLOW that relied on a bound task-scoped ALL override
+			// carries a synchronous admission guard. A base-authority
+			// decision (or a decision composed after the override was lost
+			// during THIS await) carries none, so manual / hard-deny / ask
+			// paths are untouched.
+			admissionRevalidation:
+				authorityRevalidation !== undefined && !authorityLost && result.approved
+					? authorityRevalidation.captureAdmissionGuard()
+					: undefined,
 		}
 	}
 }
@@ -2813,6 +2863,7 @@ export class Controller {
 					getPersistedAutoApprovalSettings: () => this.stateManager.getGlobalSettingsKey("autoApprovalSettings"),
 					getSessionId: () => this.sessions.getActiveSession()?.sessionId,
 					getOverride: (sessionId) => this.sessionAutoApproval.getOverride(sessionId),
+					getAuthorityGeneration: () => this.sessionAutoApproval.getAuthorityGeneration(),
 					resolveActiveTemporaryExternalCanonicalRoots: () => this.resolveActiveTemporaryExternalCanonicalRoots(),
 					buildPathAuthorityEvidence: (toolInput, temporaryExternalCanonicalRoots) =>
 						this.buildPathAuthorityEvidence(toolInput, temporaryExternalCanonicalRoots),

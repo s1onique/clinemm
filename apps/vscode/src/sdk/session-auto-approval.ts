@@ -378,6 +378,25 @@ export class SessionAutoApprovalStore {
 	 * reads see the regular bound state.
 	 */
 	private armedOverride: SessionAutoApprovalOverride = "none"
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3 (W1 RP-06 residual):
+	 * monotonic counter incremented on every effective write to the BOUND
+	 * authority (`current`/`currentSessionId`). A decision composed under a
+	 * given generation is only admissible while the generation is unchanged:
+	 * a loss-then-re-enable (ABA) advances the generation, so the stale
+	 * pre-loss decision is rejected and only a genuinely fresh
+	 * current-authority decision may admit.
+	 */
+	private boundAuthorityGeneration = 0
+
+	/** Current bound-authority write generation (monotonic, starts at 0). */
+	getAuthorityGeneration(): number {
+		return this.boundAuthorityGeneration
+	}
+
+	private bumpAuthorityGeneration(): void {
+		this.boundAuthorityGeneration += 1
+	}
 
 	/**
 	 * Returns the override currently active for `sessionId`, or "none" if the
@@ -433,6 +452,7 @@ export class SessionAutoApprovalStore {
 		this.current = this.armedOverride
 		this.currentSessionId = sessionId
 		this.armedOverride = "none"
+		this.bumpAuthorityGeneration()
 		Logger.log(`[SessionAutoApproval] pre-arm intent consumed → bound to sessionId=${sessionId}`)
 		return true
 	}
@@ -472,6 +492,7 @@ export class SessionAutoApprovalStore {
 		}
 		this.current = override
 		this.currentSessionId = sessionId
+		this.bumpAuthorityGeneration()
 		Logger.log(`[SessionAutoApproval] override=${override} bound to sessionId=${sessionId}`)
 	}
 
@@ -488,6 +509,7 @@ export class SessionAutoApprovalStore {
 	clearActiveOverride(): void {
 		const hadBind = this.current !== "none" || this.currentSessionId !== undefined
 		if (hadBind) {
+			this.bumpAuthorityGeneration()
 			Logger.log(
 				`[SessionAutoApproval] active override cleared (was=${this.current}, sessionId=${this.currentSessionId ?? "<none>"})`,
 			)

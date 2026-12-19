@@ -139,6 +139,7 @@ export interface SdkInteractionCoordinatorOptions {
 						executionPlan?: CommandExecutionPlan
 						hostAuthorization?: CommandHostAuthorization
 						mandatorySeatbeltExecution?: boolean
+						admissionRevalidation?: () => boolean
 				  }
 				| undefined
 		  >
@@ -148,6 +149,7 @@ export interface SdkInteractionCoordinatorOptions {
 				executionPlan?: CommandExecutionPlan
 				hostAuthorization?: CommandHostAuthorization
 				mandatorySeatbeltExecution?: boolean
+				admissionRevalidation?: () => boolean
 		  }
 		| undefined
 	/** @deprecated Use `evaluateCommandToolApproval`. Ignored when that is set for command tools. */
@@ -421,6 +423,14 @@ export class SdkInteractionCoordinator {
 		 * before invoking the tool executor.
 		 */
 		mandatorySeatbeltExecution?: boolean
+		/**
+		 * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3 (W1 RP-06 residual):
+		 * synchronous admission guard (owner session+epoch liveness composed
+		 * with the bound-ALL scope guard) for the automatic ALLOW path. The
+		 * runtime invokes it immediately before the executor; false ⇒ fail
+		 * closed (`host_policy_denied`), never invoke the executor.
+		 */
+		admissionRevalidation?: () => boolean
 	}> {
 		// ACT-CLINEMM-COMMAND-RISK-CLASSIFICATION02-PARSER-HELPER-LIVE-CAPTURE01
 		// CORRECTION01 — request-scoped capture context. AsyncLocalStorage
@@ -468,6 +478,14 @@ export class SdkInteractionCoordinator {
 		 * Executor-side Seatbelt obligation (see handleRequestToolApproval).
 		 */
 		mandatorySeatbeltExecution?: boolean
+		/**
+		 * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3 (W1 RP-06 residual):
+		 * synchronous admission guard (owner session+epoch liveness composed
+		 * with the bound-ALL scope guard) for the automatic ALLOW path. The
+		 * runtime invokes it immediately before the executor; false ⇒ fail
+		 * closed (`host_policy_denied`), never invoke the executor.
+		 */
+		admissionRevalidation?: () => boolean
 	}> {
 		// ACT-CLINEMM-VTK-AA-01-C3-C3-C2-C2 (L4): capture the approval OWNER at
 		// entry (before any await below, e.g. the async `onToolApprovalAsk`
@@ -604,11 +622,24 @@ export class SdkInteractionCoordinator {
 						decisionSource: commandEval.decision?.source,
 					})
 				}
+				// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3 (W1 RP-06 residual):
+				// compose the owner session+epoch liveness (terminal owner/epoch
+				// fence — frozen model SwitchIdentity) with the bound-ALL scope
+				// guard (loss / ABA detection). Only the automatic ALLOW path
+				// carries this guard; hard DENY / manual admission / independent
+				// user pending / ASK are unchanged.
+				const admissionRevalidation = commandEval.admissionRevalidation
+					? () =>
+							this.options.getSessionId() === approvalOwnerSessionId &&
+							this.getMinter().epoch === approvalOwnerEpoch &&
+							commandEval.admissionRevalidation!()
+					: undefined
 				return {
 					approved: true,
 					decision: commandEval.decision,
 					executionPlan: commandEval.executionPlan,
 					mandatorySeatbeltExecution: commandEval.mandatorySeatbeltExecution,
+					admissionRevalidation,
 				}
 			}
 			// ASK: fall through to open approval UI.

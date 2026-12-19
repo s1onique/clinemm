@@ -258,6 +258,32 @@ export interface ToolApprovalResult {
 	 * leave this undefined; the runtime will use the original input.
 	 */
 	executionPlan?: CommandExecutionPlan;
+	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3 (W1 RP-06 residual):
+	 *
+	 * Optional synchronous pre-admission authority revalidation. When set,
+	 * the runtime MUST invoke it synchronously IMMEDIATELY before the
+	 * irreversible `tool.execute(...)` call — with NO awaited boundary in
+	 * between. When it returns `false`, the runtime MUST fail closed: the
+	 * executor is not invoked and the attempt is classified as a host
+	 * policy denial (`host_policy_denied`).
+	 *
+	 * Why this exists: the decision→executor window is crossed by awaited
+	 * continuations (`requestToolApproval` finally-state emission, the
+	 * runtime `tool-started` emit, edit-attempt observation). A Promise
+	 * job scheduled from the decision boundary can commit a real authority
+	 * write (task-scoped ALL removal, owner/epoch invalidation, ABA) before
+	 * the executor runs. Re-reading the CURRENT bound authority at the last
+	 * synchronous point before admission closes that window without
+	 * weakening the frozen Dafny contract (a lost automatic grant never
+	 * dispatches; a terminal owner/epoch invalidation never revives).
+	 *
+	 * Provenance (same trusted host→runtime channel as
+	 * `executionCapability` / `executionPlan`): stamped ONLY by the host's
+	 * authorization callback. Untrusted sources (model-stream metadata,
+	 * MCP, webview, gRPC) cannot populate it.
+	 */
+	admissionRevalidation?: () => boolean;
 }
 
 /**

@@ -200,6 +200,17 @@ export interface HostSeam {
 	/** Inputs passed to the real parser helper (in invocation order). */
 	parserHelperInputs: () => unknown[]
 	/**
+	 * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3 (W1/W2): transparent synchronous
+	 * observers for ordered-event probes. Each is invoked SYNCHRONOUSLY at the
+	 * corresponding real boundary and MUST NOT await, replace a return value,
+	 * synthesize a decision, or otherwise reorder the boundary under test.
+	 */
+	setDecisionObserver: (fn: ((record: DecisionRecord) => void) | undefined) => void
+	setExecutorObserver: (fn: ((admission: ExecutorAdmission) => void) | undefined) => void
+	setAuthorityWriteObserver: (
+		fn: ((info: { sessionId: string | undefined; requested: "none" | "all"; bound: "none" | "all" }) => void) | undefined,
+	) => void
+	/**
 	 * ACT-CLINEMM-VTK-AA-01-C3-C3-C3: switch the LIVE active owner — the active
 	 * session id moves to `nextSessionId` and the epoch fence bumps (the frozen
 	 * model `SwitchIdentity`). Old-owner grants/pending do not transfer.
@@ -299,6 +310,18 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 	writeFileSync(pkgPath, '{ "name": "aa01c3c3c2-witness", "private": true }\n', "utf8")
 
 	const store = new SessionAutoApprovalStore()
+	// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3: transparent synchronous observer
+	// of the REAL authority write commit. Wrap the store's own `setOverride`
+	// (no await, no return change) so a witness can record the ACTUAL commit
+	// instant — not a callback entry. `bound` is read back AFTER the real write.
+	let authorityWriteObserver:
+		| ((info: { sessionId: string | undefined; requested: "none" | "all"; bound: "none" | "all" }) => void)
+		| undefined
+	const originalSetOverride = store.setOverride.bind(store)
+	store.setOverride = (sid: string | undefined, override: "none" | "all"): void => {
+		originalSetOverride(sid, override)
+		authorityWriteObserver?.({ sessionId: sid, requested: override, bound: store.getOverride(sid) })
+	}
 	const settings = {
 		// ACT-CLINEMM-VTK-AA-01-C3-C3-C3-C1 (W2): per-seam CLONE of the default
 		// settings. The seam exposes `persistedSettings()` so a witness can
@@ -549,6 +572,10 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 	)
 
 	const decisions: DecisionRecord[] = []
+	// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C2-C3: transparent synchronous observer
+	// fired at the REAL decision-return boundary (right after the production
+	// evaluate callback resolves, before the coordinator continuation).
+	let decisionObserver: ((record: DecisionRecord) => void) | undefined
 	// ACT-CLINEMM-VTK-AA-01-C3-C3-C3: deterministic barrier at the REAL authority-
 	// evaluation await. `buildSdkControllerResolveHostAuthorization` reads the
 	// override snapshot synchronously at entry, then `await`s
@@ -571,6 +598,7 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 		getPersistedAutoApprovalSettings: () => settings.persisted,
 		getSessionId: () => liveSessionId,
 		getOverride: (sid) => store.getOverride(sid),
+		getAuthorityGeneration: () => store.getAuthorityGeneration(),
 		resolveActiveTemporaryExternalCanonicalRoots: () =>
 			resolveActiveTemporaryExternalCanonicalRootsFromBackingFile({ backingFilePath }),
 		buildPathAuthorityEvidence: async (toolInput, temporaryExternalCanonicalRoots) => {
@@ -604,13 +632,15 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 			input: request.input,
 		})
 		if (result !== undefined) {
-			decisions.push({
+			const record = {
 				toolCallId: request.toolCallId,
 				approved: result.approved,
 				kind: result.decision?.kind,
 				source: result.decision?.source,
 				reason: result.decision?.reason,
-			})
+			}
+			decisions.push(record)
+			decisionObserver?.(record)
 		}
 		return result ?? undefined
 	}
@@ -635,11 +665,14 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 	})
 
 	const executorInvocations: ExecutorAdmission[] = []
+	let executorObserver: ((admission: ExecutorAdmission) => void) | undefined
 	const executor = vi.fn(async (input: unknown, context: AgentToolContext) => {
-		executorInvocations.push({
+		const admission = {
 			toolCallId: String((context as { toolCallId?: string }).toolCallId ?? ""),
 			input,
-		})
+		}
+		executorInvocations.push(admission)
+		executorObserver?.(admission)
 		return { output: `fixture read: ${pkgPath}` }
 	})
 	const tool = {
@@ -1050,6 +1083,15 @@ export async function buildHostSeam(sessionId: string): Promise<HostSeam> {
 		setParserHelperGate,
 		parserHelperInvocations: () => parserHelperInvokeLog.length,
 		parserHelperInputs: () => [...parserHelperInvokeLog],
+		setDecisionObserver: (fn) => {
+			decisionObserver = fn
+		},
+		setExecutorObserver: (fn) => {
+			executorObserver = fn
+		},
+		setAuthorityWriteObserver: (fn) => {
+			authorityWriteObserver = fn
+		},
 		switchActiveOwner: (nextSessionId: string) => {
 			liveSessionId = nextSessionId
 			minter.bumpEpoch()
