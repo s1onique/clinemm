@@ -5,8 +5,10 @@ Terminal disposition: **D1 CFP02_FACT_CONSERVATION_KERNEL_SOURCE_QUALIFIED**
 
 ENTRY_HEAD: 78a2e579d813305acf477dc297dad1acf2e281d3
 ENTRY_TREE: 0f34db67e82d4a7f35415acb0625779d91cf9154
-SUBJECT_HEAD/TREE: recorded in the delivery commit below (source-only; kernel sources, runner, harness, focused test and ACT artifacts only; no production semantic change)
-FINAL_HEAD/TREE: recorded in the delivery commit / manifest verification below.
+SUBJECT_HEAD: 86195a5624f1531ce76ac12c1a7d44d0deec106f
+SUBJECT_TREE: 3de9817242be10cd4232d55dc8e7967d24c4e94b
+SUBJECT scope: source-only; kernel sources, runner, harness, focused test and ACT artifacts only; no production semantic change.
+FINAL_HEAD/TREE: evidence-only terminal commit that updates this report and SHA256SUMS (its own identity is the git HEAD at delivery; it adds no source change beyond this report).
 
 ## Custody and parent correspondence
 - Checkout root matches; origin git@github.com:s1onique/clinemm.git; branch main; no active git operation; pre-existing protected stash@{0} (On main: SEP01-baseline-vscode) preserved; no unrelated tracked dirt.
