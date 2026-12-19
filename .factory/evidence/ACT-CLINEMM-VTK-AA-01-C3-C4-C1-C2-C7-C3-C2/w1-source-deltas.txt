@@ -1,0 +1,7 @@
+ tools/formal-verification/gate/vtk-qualify.test.ts |  92 +++++++++
+ tools/formal-verification/gate/vtk-qualify.ts      | 207 ++++++++++++++++++++-
+ .../verification/aa01c3c4.roster.ts                |  68 +++++++
+ 3 files changed, 358 insertions(+), 9 deletions(-)
+tools/formal-verification/gate/vtk-qualify.test.ts
+tools/formal-verification/gate/vtk-qualify.ts
+tools/formal-verification/verification/aa01c3c4.roster.ts

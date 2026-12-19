@@ -22,7 +22,7 @@
  * actor who can rewrite the whole trusted baseline at once.
  */
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync, copyFileSync } from "node:fs"
-import { createHash } from "node:crypto"
+import { createHash, randomBytes } from "node:crypto"
 import { tmpdir } from "node:os"
 import { dirname, join, resolve, sep } from "node:path"
 import {
@@ -74,7 +74,7 @@ import {
 	type VtkAaExternalGateSpec,
 	type VtkAaTargetSpec,
 } from "./kernels"
-import { AA01_CONFIGS, AA01_CORRESPONDENCE_ROWS, AA01_ROSTER_SUITE_PATHS, AA01_SUITES } from "../verification/aa01c3c4.roster"
+import { AA01_CONFIGS, AA01_CORRESPONDENCE_ROWS, AA01_ROSTER_SUITE_PATHS, AA01_SCOPE_REGISTRY, AA01_SUITES } from "../verification/aa01c3c4.roster"
 import {
 	AA01C3C4_AGENTS_DIST_ALLOWED_DEEP,
 	AA01C3C4_AGENTS_DIST_FORBIDDEN,
@@ -5921,6 +5921,7 @@ export function validateAa01GateReceipt(
 	text: string,
 	expectedSubject?: Vtk08SubjectIdentity,
 	outDir?: string,
+	options?: { requireScopes?: boolean; expectedRun?: string },
 ): string {
 	let map: Map<string, string>
 	try {
@@ -5975,7 +5976,14 @@ export function validateAa01GateReceipt(
 			throw new GateFailure("AA01_SUBJECT_MISMATCH", `receipt for '${gate.gateId}' TREE ${observedTree} != qualification subject ${expectedSubject.tree}`)
 		}
 	}
-	validateAa01GateSemantics(gate, target, map, outDir)
+	// C7-C3-C2 W1.2: an independently supplied expected invocation run MUST equal
+	// the receipt run id for the correspondence gate. It is never derived from the
+	// receipt, a report startTime or a mutable artifact; the detail RUN and every
+	// scope RUN are separately bound to this same receipt run id.
+	if (gate.gateId === "correspondence" && options?.expectedRun !== undefined) {
+		aa01RequireExact(map, gate.gateId, "AA01C3C4_RUN_ID", options.expectedRun)
+	}
+	validateAa01GateSemantics(gate, target, map, outDir, options)
 	return sha256(text)
 }
 
@@ -6025,7 +6033,12 @@ export function validateAa01CorrespondenceScope(
 	if (runId !== expected.runId) {
 		throw new GateFailure("AA01_SUBJECT_MISMATCH", `correspondence receipt run id '${runId}' != independently supplied run '${expected.runId}'`)
 	}
-	const receiptSha256 = validateAa01GateReceipt(gate, VTK_AA_01_TARGET, text, expected.subject, outDir)
+	// The explicitly limited rows-only diagnostic replay NEVER satisfies the
+	// full correspondence acceptance: the mandatory six-scope guard is skipped
+	// ONLY in this dedicated diagnostic entry (never in the canonical target).
+	const receiptSha256 = validateAa01GateReceipt(gate, VTK_AA_01_TARGET, text, expected.subject, outDir, {
+		requireScopes: false,
+	})
 	const detailSha256 = map.get("AA01C3C4_DETAIL_SHA256") ?? ""
 	if (!/^[0-9a-f]{64}$/.test(detailSha256)) {
 		throw new GateFailure("AA01_EXTERNAL_GATE_RECEIPT", "correspondence receipt carries no valid detail digest")
@@ -6167,7 +6180,13 @@ function aa01CorrCasePassed(
 	return { ok: true, why: "PASS" }
 }
 
-function aa01VerifyCorrespondenceDetail(outDir: string, target: VtkAaTargetSpec, receipt: Map<string, string>): void {
+function aa01VerifyCorrespondenceDetail(
+	outDir: string,
+	target: VtkAaTargetSpec,
+	receipt: Map<string, string>,
+	options?: { requireScopes?: boolean },
+): void {
+	const requireScopes = options?.requireScopes !== false
 	const detailPath = join(outDir, "correspondence-detail.txt")
 	const text = readFileSync(detailPath, "utf8")
 	if (text.trim().length === 0) aa01CorrFail("correspondence detail is empty")
@@ -6183,6 +6202,7 @@ function aa01VerifyCorrespondenceDetail(outDir: string, target: VtkAaTargetSpec,
 	const groups = new Map<string, { config: string; configSha: string; cwd: string; exit: string; argvSha: string; report: string; reportSha: string }>()
 	const rowLines = new Map<string, string>()
 	const joins = new Map<string, Array<{ suite: string; caseId: string }>>()
+	const scopeLines = new Map<string, { row: string; run: string; head: string; tree: string; report: string; reportSha: string }>()
 	const pairLines: string[] = []
 
 	for (const line of lines) {
@@ -6239,6 +6259,21 @@ function aa01VerifyCorrespondenceDetail(outDir: string, target: VtkAaTargetSpec,
 			continue
 		}
 		if (line.startsWith("JOIN ")) aa01CorrFail(`malformed correspondence JOIN line: ${line.slice(0, 120)}`)
+		const scope = /^SCOPE ([A-Za-z0-9_-]+) ROW=(\S+) RUN=(\S+) HEAD=([0-9a-f]{40}) TREE=([0-9a-f]{40}) REPORT=(\S+) REPORT_SHA256=([0-9a-f]{64})$/.exec(line)
+		if (scope !== null) {
+			const id = scope[1]!
+			if (scopeLines.has(id)) aa01CorrFail(`duplicate correspondence SCOPE ${id}`)
+			scopeLines.set(id, {
+				row: scope[2]!,
+				run: scope[3]!,
+				head: scope[4]!,
+				tree: scope[5]!,
+				report: scope[6]!,
+				reportSha: scope[7]!,
+			})
+			continue
+		}
+		if (line.startsWith("SCOPE ")) aa01CorrFail(`malformed correspondence SCOPE line: ${line.slice(0, 120)}`)
 		if (line.startsWith("PAIR ")) {
 			pairLines.push(line)
 			continue
@@ -6256,6 +6291,63 @@ function aa01VerifyCorrespondenceDetail(outDir: string, target: VtkAaTargetSpec,
 		aa01CorrFail("correspondence detail subject identity != receipt subject identity")
 	}
 	aa01VerifyCorrespondenceGroups(outDir, groups, joins, rowLines, target, detailRun, detailHead, detailTree, pairLines)
+	if (requireScopes) {
+		aa01VerifyCorrespondenceScopes(outDir, scopeLines, detailRun, detailHead, detailTree)
+	}
+}
+
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2 — MANDATORY SIX-SCOPE GUARD
+ * (W1.1).
+ *
+ * The FULL correspondence layer accepts ONLY when the exact six registered SP
+ * scope subproperties are carried as independent, invocation-bound SCOPE
+ * records whose required case joins are re-derived from the ACTUAL raw report
+ * bytes. This is NOT the `validateAa01CorrespondenceScope` rows-only
+ * diagnostic (which explicitly remains `SCOPED_ROW_VALIDATION_NOT_FULL_CORRESPONDENCE`
+ * and never satisfies this path). A `SCOPE …` PASS token alone is not
+ * acceptance: every required case of every scope must be re-parsed from its raw
+ * report bytes at the registered exact witness suite path.
+ */
+function aa01VerifyCorrespondenceScopes(
+	outDir: string,
+	scopeLines: ReadonlyMap<string, { row: string; run: string; head: string; tree: string; report: string; reportSha: string }>,
+	detailRun: string,
+	detailHead: string,
+	detailTree: string,
+): void {
+	const registered = new Map(AA01_SCOPE_REGISTRY.map((s) => [s.id, s] as const))
+	for (const id of scopeLines.keys()) {
+		if (!registered.has(id)) aa01CorrFail(`correspondence detail carries an UNREGISTERED SCOPE ${id}`)
+	}
+	for (const spec of AA01_SCOPE_REGISTRY) {
+		const rec = scopeLines.get(spec.id)
+		if (rec === undefined) aa01CorrFail(`correspondence detail lacks the mandatory SCOPE ${spec.id} (parent ${spec.parentRow})`)
+		if (rec.row !== spec.parentRow) {
+			aa01CorrFail(`SCOPE ${spec.id} ROW='${rec.row}' != registered parent row '${spec.parentRow}'`)
+		}
+		if (rec.run !== detailRun) aa01CorrFail(`SCOPE ${spec.id} run '${rec.run}' != invocation run '${detailRun}'`)
+		if (rec.head !== detailHead || rec.tree !== detailTree) {
+			aa01CorrFail(`SCOPE ${spec.id} subject identity != invocation subject identity`)
+		}
+		const bytes = aa01CorrAsset(outDir, rec.report, rec.reportSha, `SCOPE ${spec.id} raw report`)
+		const report = parseVitestReport(bytes)
+		const schema = validateReportSchema(report)
+		if (!schema.ok) aa01CorrFail(`SCOPE ${spec.id} raw report is not schema-valid: ${schema.why}`)
+		if (countFailed(report) !== 0) aa01CorrFail(`SCOPE ${spec.id} raw report carries failing assertions`)
+		if (countSkipped(report) !== 0) aa01CorrFail(`SCOPE ${spec.id} raw report carries skipped/pending/todo assertions`)
+		const files = (report?.testResults ?? []).filter((f) => aa01CorrSuiteIsExact(f.name, spec.witnessSuite))
+		if (files.length !== 1) {
+			aa01CorrFail(`SCOPE ${spec.id} raw report carries ${files.length} entrie(s) for registered witness ${spec.witnessSuite}`)
+		}
+		for (const caseId of spec.requiredCases) {
+			const matches = aa01CorrAssertions(report, spec.witnessSuite).filter((a) => designatedMatches(a.title, caseId))
+			if (matches.length !== 1) aa01CorrFail(`SCOPE ${spec.id} required case ${caseId} matched ${matches.length} in ${spec.witnessSuite}`)
+			if (matches[0]!.status !== "passed") {
+				aa01CorrFail(`SCOPE ${spec.id} required case ${caseId} status=${String(matches[0]!.status)}`)
+			}
+		}
+	}
 }
 
 interface Aa01CorrGroupLine {
@@ -7466,6 +7558,7 @@ export function validateAa01GateSemantics(
 	target: VtkAaTargetSpec,
 	map: Map<string, string>,
 	outDir?: string,
+	options?: { requireScopes?: boolean; expectedRun?: string },
 ): void {
 	if (gate.gateId === "formal-verify") {
 		aa01RequireExact(map, gate.gateId, "AA01_FORMAL_VERIFY", "PASS")
@@ -7529,7 +7622,7 @@ export function validateAa01GateSemantics(
 		}
 		if (outDir !== undefined) {
 			aa01VerifyDetailIntegrity(outDir, "correspondence-detail.txt", detailSha)
-			aa01VerifyCorrespondenceDetail(outDir, target, map)
+			aa01VerifyCorrespondenceDetail(outDir, target, map, options)
 		}
 	}
 	if (gate.gateId === "production-mutation") {
@@ -8029,6 +8122,7 @@ const AA01_NON_MUTANT_HISTORIC_RUN_IDS: ReadonlySet<string> = new Set([
 export function validateAa01NonMutantRecords(
 	outDir: string,
 	expectedSubject?: { readonly head: string; readonly tree: string },
+	expectedRun?: string,
 ): Aa01NonMutantValidationResult {
 	const receiptPath = join(outDir, "non-mutant-receipt.txt")
 	const detailPath = join(outDir, "non-mutant-detail.txt")
@@ -8080,6 +8174,16 @@ export function validateAa01NonMutantRecords(
 	}
 	if (AA01_NON_MUTANT_HISTORIC_RUN_IDS.has(runId)) {
 		throw new GateFailure("AA01_NON_MUTANT_RECEIPT", `predecessor run id ${runId} may not be relabelled as a fresh run`)
+	}
+	// C7-C3-C2 W1.5: the non-mutant RUN may NOT be trusted solely from the
+	// record's OWN receipt. At canonical final adjudication the parent
+	// production-mutation invocation supplies an INDEPENDENT expected run; a
+	// same-subject FOREIGN-run record (even after rehashing) is refused.
+	if (expectedRun !== undefined && runId !== expectedRun) {
+		throw new GateFailure(
+			"AA01_NON_MUTANT_RUN_MISMATCH",
+			`non-mutant RUN_ID ${runId} != independent production invocation run ${expectedRun}`,
+		)
 	}
 	const subjectHead = vtk08ValidateSubjectIdentity(map.get("AA01C3C4C1_NON_MUTANT_SUBJECT_HEAD") ?? "", "non-mutant HEAD")
 	const subjectTree = vtk08ValidateSubjectIdentity(map.get("AA01C3C4C1_NON_MUTANT_SUBJECT_TREE") ?? "", "non-mutant TREE")
@@ -8764,6 +8868,7 @@ export function executeAa01ExternalGate(
 	outDir: string,
 	runner?: Aa01GateRunner,
 	expectedSubject?: Vtk08SubjectIdentity,
+	expectedRun?: string,
 ): { gateId: string; status: number | null; receiptSha256: string; outDir: string } {
 	if (!existsSync(join(ROOT, gate.gate))) {
 		throw new GateFailure("AA01_REQUIRED_GATE_MISSING", `required AA layer '${gate.gateId}' has no producer at ${gate.gate}`)
@@ -8786,6 +8891,7 @@ export function executeAa01ExternalGate(
 								AA01_EXPECTED_SUBJECT_HEAD: expectedSubject.head,
 								AA01_EXPECTED_SUBJECT_TREE: expectedSubject.tree,
 							}),
+					...(g.gateId === "correspondence" && expectedRun !== undefined ? { AA01C3C4_RUN_ID: expectedRun } : {}),
 				},
 				1_800_000,
 			))
@@ -8807,7 +8913,14 @@ export function executeAa01ExternalGate(
 	if (!existsSync(receiptPath)) {
 		throw new GateFailure("AA01_EXTERNAL_GATE_RECEIPT", `gate '${gate.gateId}' exited 0 but wrote no fresh receipt at ${receiptPath}`)
 	}
-	const receiptSha256 = validateAa01GateReceipt(gate, target, read(receiptPath), expectedSubject, outDir)
+	const receiptSha256 = validateAa01GateReceipt(
+		gate,
+		target,
+		read(receiptPath),
+		expectedSubject,
+		outDir,
+		expectedRun !== undefined ? { expectedRun } : undefined,
+	)
 	return { gateId: gate.gateId, status: outcome.status, receiptSha256, outDir }
 }
 
@@ -9079,6 +9192,50 @@ function aa01SyntheticCorrespondencePair(
 			for (const c of spec.cases) joinLines.push(`JOIN ${id} suite=${c.suite} case=${c.caseId}`)
 		}
 	}
+	// C7-C3-C2 W1.1 — SYNTHETIC six scope records (synthetic-only positive
+	// control). The MANDATORY six-scope guard re-parses each scope's raw report
+	// bytes; here the report is synthetic but SCHEMA-VALID with the registered
+	// required case titles at the exact registered witness suite path. This is
+	// never actual qualification (the real producer emits real reports).
+	const scopeLines: string[] = []
+	for (const spec of AA01_SCOPE_REGISTRY) {
+		const slug = spec.id.toLowerCase().replace(/[^a-z0-9]/g, "_")
+		const reportName = `scope-${slug}-report.json`
+		const passed = spec.requiredCases.length
+		const scopeReport = Buffer.from(
+			`${JSON.stringify({
+				numTotalTestSuites: 1,
+				numPassedTestSuites: 1,
+				numFailedTestSuites: 0,
+				numPendingTestSuites: 0,
+				numTotalTests: passed,
+				numPassedTests: passed,
+				numFailedTests: 0,
+				numPendingTests: 0,
+				numTodoTests: 0,
+				success: true,
+				testResults: [
+					{
+						name: join(ROOT, spec.witnessSuite),
+						status: "passed",
+						message: "",
+						assertionResults: spec.requiredCases.map((title) => ({
+							ancestorTitles: ["synthetic"],
+							fullName: `synthetic ${title}`,
+							status: "passed",
+							title: `${title}: synthetic case`,
+							failureMessages: [],
+						})),
+					},
+				],
+			})}\n`,
+			"utf8",
+		)
+		const scopeSha = add(reportName, scopeReport)
+		scopeLines.push(
+			`SCOPE ${spec.id} ROW=${spec.parentRow} RUN=${runId} HEAD=${subject.head} TREE=${subject.tree} REPORT=${reportName} REPORT_SHA256=${scopeSha}`,
+		)
+	}
 	const detailBytes = Buffer.from(
 		[
 			`RUN=${runId}`,
@@ -9087,6 +9244,7 @@ function aa01SyntheticCorrespondencePair(
 			...groupLines,
 			...rowLines,
 			...joinLines,
+			...scopeLines,
 			pairLine,
 		].join("\n") + "\n",
 		"utf8",
@@ -9972,11 +10130,16 @@ function qualifyAa01Target(runDir: string, work: string, adversarial: boolean): 
 	const identityLines = Object.entries(beforeIdentity).map(([p, s]) => `AA01_BIND ${p}=${s}`)
 	const gateLines: string[] = []
 	const gateIds: string[] = []
+	// C7-C3-C2 W1.2: allocate ONE fresh invocation identity OUTSIDE the producers
+	// and pass it explicitly to the correspondence producer + full gate validation.
+	const aa01InvocationRun = `aa01gate-${randomBytes(8).toString("hex")}`
+	gateLines.push(`AA01_INVOCATION_RUN=${aa01InvocationRun}`)
 	let productionOutDir: string | undefined
 	for (const gate of target.externalGates) {
 		const gateOut = join(runDir, gate.gateId)
 		mkdirSync(gateOut, { recursive: true })
-		const executed = executeAa01ExternalGate(target, gate, gateOut, undefined, subject)
+		const expectedRun = gate.gateId === "correspondence" ? aa01InvocationRun : undefined
+		const executed = executeAa01ExternalGate(target, gate, gateOut, undefined, subject, expectedRun)
 		const tag = gate.gateId.replace(/-/g, "_").toUpperCase()
 		gateIds.push(gate.gateId)
 		gateLines.push(
@@ -9998,7 +10161,30 @@ function qualifyAa01Target(runDir: string, work: string, adversarial: boolean): 
 		throw new GateFailure("AA01_REQUIRED_COVERAGE_MISSING_PROTECTION", "production-mutation layer produced no accepted evidence")
 	}
 	const nonMutantDir = join(productionOutDir, "non-mutant")
-	const nonMutant = validateAa01NonMutantRecords(existsSync(nonMutantDir) ? nonMutantDir : productionOutDir, subject)
+	// C7-C3-C2 W1.5: the parent production invocation run is read from the
+	// ACCEPTED production-mutation receipt (itself subject+semantics validated
+	// by executeAa01ExternalGate) and supplied INDEPENDENTLY to the non-mutant
+	// validator, so a same-subject foreign-run record cannot ride the parent.
+	const pmReceiptPath = join(productionOutDir, "production-mutants-receipt.txt")
+	let productionInvocationRun: string | undefined
+	if (existsSync(pmReceiptPath)) {
+		try {
+			productionInvocationRun = parseRidReceiptStrict(readFileSync(pmReceiptPath, "utf8")).get("AA01C3C4_PM_RUN_ID")
+		} catch {
+			productionInvocationRun = undefined
+		}
+	}
+	if (productionInvocationRun === undefined || productionInvocationRun.length === 0) {
+		throw new GateFailure(
+			"AA01_NON_MUTANT_RUN_MISMATCH",
+			"accepted production-mutation receipt carries no AA01C3C4_PM_RUN_ID to bind the non-mutant subphase",
+		)
+	}
+	const nonMutant = validateAa01NonMutantRecords(
+		existsSync(nonMutantDir) ? nonMutantDir : productionOutDir,
+		subject,
+		productionInvocationRun,
+	)
 	const concreteKills = aa01AcceptedConcreteKills(productionOutDir, target)
 	const coverage = deriveAa01ExecutedCoverage({ target, concreteKills, nonMutantRecords: nonMutant.records })
 	assertAa01ExecutedCoverage(coverage)
@@ -10013,6 +10199,9 @@ function qualifyAa01Target(runDir: string, work: string, adversarial: boolean): 
 		`AA01_EXECUTED_COVERAGE_EXCLUSIONS=${coverage.creditedExclusions.join(",")}`,
 		`AA01_EXECUTED_COVERAGE_RECORD_DIGEST=${coverage.recordDigest}`,
 		`AA01_NON_MUTANT_RECORD_DIGESTS=${nonMutant.records.map((r) => `${r.protection}:${r.recordDigest}`).join(",")}`,
+		`AA01_NON_MUTANT_RECEIPT_SHA256=${nonMutant.receiptSha256}`,
+		`AA01_NON_MUTANT_DETAIL_SHA256=${nonMutant.detailSha256}`,
+		`AA01_NON_MUTANT_PARENT_RUN=${productionInvocationRun}`,
 	)
 	const controlLines = adversarial ? runAa01AdversarialControls(target, work, subject) : []
 	for (const c of controlLines) fmt(`  PASS  [AA01_ADVERSARIAL] ${c}`)

@@ -140,6 +140,74 @@ const queue = (caseId: string): AaCaseRef => ({ suite: "queue", caseId: caseToke
 export const AA01_MODEL_SHA256 = "31a00ddc5a5f16e52c0cfe46e1e7b3bb39eed4dd111b9d0028bd25b6597d1ac3"
 export const AA01_MODEL_PATH = "tools/formal-verification/verification/aa01.auto-approval-authority.dfy"
 
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2 — FROZEN SIX-SCOPE SUBPROPERTY REGISTRY.
+ *
+ * The ONE authority for the six scope subproperties the FULL canonical
+ * correspondence layer must carry as independent invocation-bound raw scope
+ * records. Each entry binds:
+ *   * the exact registered SP id (from AA01C3C4C1_REQUIRED_SUBPROPERTIES);
+ *   * its frozen PARENT correspondence row;
+ *   * the exact committed witness suite that produces its raw report bytes;
+ *   * the exact frozen case-identity tokens the raw report must carry.
+ *
+ * The canonical correspondence producer emits one `SCOPE` record per SP id in
+ * the SAME fresh invocation; the canonical gate re-parses the raw report bytes
+ * and re-derives every required case join itself (a scope PASS string, a row
+ * PASS or a rehashed sidecar is never acceptance). The explicitly limited
+ * `validateAa01CorrespondenceScope` rows-only diagnostic is NOT promoted.
+ */
+export interface AaScopeSpec {
+	readonly id: string
+	readonly parentRow: string
+	readonly witnessSuite: string
+	readonly requiredCases: readonly string[]
+}
+
+export const AA01_SCOPE_REGISTRY: readonly AaScopeSpec[] = [
+	{
+		id: "SP-X14-3D-REAL-PARSER",
+		parentRow: "P14",
+		witnessSuite: "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts",
+		requiredCases: ["X14-3d-real", "X14-3p"],
+	},
+	{
+		id: "SP-S02-BARRIER",
+		parentRow: "C-SEATBELT",
+		witnessSuite: "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts",
+		requiredCases: ["SP-S02-BARRIER", "RP-17"],
+	},
+	{
+		id: "SP-MKT-ROOT-DOWNSTREAM",
+		parentRow: "C-MKTEMP-EVIDENCE-SCOPE",
+		witnessSuite: "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c4-c1-c2-c6.sp-mkt-root-downstream.host.test.ts",
+		requiredCases: ["MKT-D1", "MKT-D2", "MKT-D3", "MKT-D4"],
+	},
+	{
+		id: "SP-AUTO-IDENTITY-ORDER",
+		parentRow: "P09",
+		witnessSuite:
+			"apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c4-c1-c2-c2-c3-c1.sp-identity-order.host.test.ts",
+		requiredCases: ["SP-AIO-1", "SP-AIO-2", "SP-AIO-3", "SP-AIO-4", "SP-AIO-5", "SP-AIO-6"],
+	},
+	{
+		id: "SP-QUEUE-PROJECTION-JOIN",
+		parentRow: "P15",
+		witnessSuite:
+			"apps/vscode/webview-ui/src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4-c1-c2-c3-c3-c1.rp13-publication.consumer.test.tsx",
+		requiredCases: ["QP-1", "QP-2", "QP-3", "QP-4", "QP-5"],
+	},
+	{
+		id: "SP-P06-A2-A7-SCOPE",
+		parentRow: "P06",
+		witnessSuite: "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts",
+		requiredCases: ["S04a", "S04c", "X04-4"],
+	},
+]
+
+/** Exact set of registered SP scope ids, in registry order. */
+export const AA01_SCOPE_IDS: readonly string[] = AA01_SCOPE_REGISTRY.map((s) => s.id)
+
 /** The registered suite key set the producer must execute. */
 export const AA01_ROSTER_SUITE_KEYS: readonly AaSuiteKey[] = Object.keys(AA01_SUITES) as AaSuiteKey[]
 

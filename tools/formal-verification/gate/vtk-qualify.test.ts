@@ -78,6 +78,7 @@ import {
 	type RidGateRunner,
 	type TocaGateRunner,
 } from "./vtk-qualify"
+import { AA01_SCOPE_IDS, AA01_SCOPE_REGISTRY } from "../verification/aa01c3c4.roster"
 import {
 	budgetCaseKeys,
 	classifierCaseKeys,
@@ -3191,6 +3192,28 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C2 — non-mutant protection admi
 		})
 		expect(boundaryOf(() => validateAa01NonMutantRecords(extraProtection.dir, subject))).toBe("AA01_NON_MUTANT_DETAIL")
 	})
+	it("W1.5 RED→GREEN: an independent production invocation run must match the non-mutant RUN (foreign-run record refused even after rehash)", () => {
+		const f = build({ runId: "c7c3c2run1" })
+		const accepted = validateAa01NonMutantRecords(f.dir, subject, "c7c3c2run1")
+		expect(accepted.runId).toBe("c7c3c2run1")
+		expect(accepted.receiptSha256).toHaveLength(64)
+		expect(accepted.detailSha256).toHaveLength(64)
+		expect(boundaryOf(() => validateAa01NonMutantRecords(f.dir, subject, "foreignrun"))).toBe(
+			"AA01_NON_MUTANT_RUN_MISMATCH",
+		)
+		// a fully self-consistent REHASHED foreign-run record (detail RUN == receipt RUN
+		// == foreignrun, detail digest re-derived) is still refused by the INDEPENDENT
+		// expected production invocation run — the record's own receipt cannot self-approve.
+		const g = build({
+			runId: "c7c3c2run1",
+			mutateDetail: (lines) => lines.map((l) => (l === "RUN=c7c3c2run1" ? "RUN=foreignrun" : l)),
+			mutateReceipt: (l) =>
+				l.map((x) => (x.startsWith("AA01C3C4C1_NON_MUTANT_RUN_ID=") ? "AA01C3C4C1_NON_MUTANT_RUN_ID=foreignrun" : x)),
+		})
+		expect(boundaryOf(() => validateAa01NonMutantRecords(g.dir, subject, "c7c3c2run1"))).toBe(
+			"AA01_NON_MUTANT_RUN_MISMATCH",
+		)
+	})
 	it("RED: illegal generic guard/exclusion, foreign ownership and missing RP-15..19 variants are refused", () => {
 		const guardRp01 = AA01C3C4C1_PRODUCTION_DISPOSITIONS.map((d) =>
 			d.protection === "RP-01-CONTEXT-LOSS" ? { ...d, disposition: "VERIFIED_ACTUAL_GUARD" as const, variants: [] } : d,
@@ -3422,6 +3445,75 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C1 W1 — canonical raw corres
 		const b = build()
 		const foreign = b.detail.replace(/artifact=pair-host-state\.json/, "artifact=foreign-host-state.json")
 		expect(accept(b.dir, redetail(b.dir, b.text, foreign))).not.toBeNull()
+	})
+
+	it("W1.1 RED: 24/24 rows present but a MISSING or invalid SP scope record is refused at the mandatory six-scope boundary", () => {
+		expect(AA01_SCOPE_IDS).toEqual([
+			"SP-X14-3D-REAL-PARSER",
+			"SP-S02-BARRIER",
+			"SP-MKT-ROOT-DOWNSTREAM",
+			"SP-AUTO-IDENTITY-ORDER",
+			"SP-QUEUE-PROJECTION-JOIN",
+			"SP-P06-A2-A7-SCOPE",
+		])
+		// exact missing-one-SP control for every registered SP: rows stay 24/24
+		for (const id of AA01_SCOPE_IDS) {
+			const b = build()
+			const dropped = b.detail.split("\n").filter((l) => !l.startsWith(`SCOPE ${id} `)).join("\n")
+			expect(accept(b.dir, redetail(b.dir, b.text, dropped))).toBe("AA01_DETAIL_INTEGRITY")
+		}
+		// duplicate SCOPE
+		const c = build()
+		const firstScope = c.detail.split("\n").find((l) => l.startsWith("SCOPE "))!
+		expect(accept(c.dir, redetail(c.dir, c.text, `${c.detail.trimEnd()}\n${firstScope}\n`))).not.toBeNull()
+		// unregistered SCOPE
+		const d = build()
+		const bogus = firstScope.replace(/^SCOPE \S+/, "SCOPE SP-UNKNOWN")
+		expect(accept(d.dir, redetail(d.dir, d.text, `${d.detail.trimEnd()}\n${bogus}\n`))).not.toBeNull()
+		// wrong parent row
+		const e = build()
+		const wrongParent = e.detail.replace(/^SCOPE SP-S02-BARRIER ROW=\S+/m, "SCOPE SP-S02-BARRIER ROW=P01")
+		expect(accept(e.dir, redetail(e.dir, e.text, wrongParent))).not.toBeNull()
+		// wrong run (rehashed detail)
+		const f = build()
+		const wrongRun = f.detail.replace(/(SCOPE SP-S02-BARRIER ROW=\S+ RUN=)\S+/, "$1foreignrun")
+		expect(accept(f.dir, redetail(f.dir, f.text, wrongRun))).not.toBeNull()
+		// wrong subject (rehashed detail)
+		const g = build()
+		const wrongHead = g.detail.replace(/(SCOPE SP-S02-BARRIER ROW=\S+ RUN=\S+ HEAD=)[0-9a-f]{40}/, `$1${"c".repeat(40)}`)
+		expect(accept(g.dir, redetail(g.dir, g.text, wrongHead))).not.toBeNull()
+	})
+
+	it("W1.1 RED: a rehashed semantic contradiction in a raw scope report or an absent scope asset is refused", () => {
+		type Rep = {
+			testResults: Array<{ assertionResults: Array<{ title: string; status: string }> }>
+			numPendingTests: number
+			numPassedTests: number
+		}
+		const a = build()
+		const reportName = "scope-sp_mkt_root_downstream-report.json"
+		const path = join(a.dir, reportName)
+		const rep = JSON.parse(readFileSync(path, "utf8")) as Rep
+		for (const tr of rep.testResults) {
+			for (const as of tr.assertionResults) if (as.title.startsWith("MKT-D1")) as.status = "skipped"
+		}
+		rep.numPendingTests = 1
+		rep.numPassedTests -= 1
+		const bytes = Buffer.from(`${JSON.stringify(rep)}\n`, "utf8")
+		writeFileSync(path, bytes)
+		const rehashedReport = a.detail.replace(
+			new RegExp(`(SCOPE SP-MKT-ROOT-DOWNSTREAM .*REPORT=${reportName.replace(/[.]/g, "\\.")} REPORT_SHA256=)[0-9a-f]{64}`),
+			`$1${sha256Bytes(bytes)}`,
+		)
+		expect(accept(a.dir, redetail(a.dir, a.text, rehashedReport))).not.toBeNull()
+		// absent scope report asset
+		const b = build()
+		const missingAsset = b.detail.replace(/^SCOPE SP-S02-BARRIER .*$/m, (l) => l.replace(/REPORT=\S+/, "REPORT=absent-scope-report.json"))
+		expect(accept(b.dir, redetail(b.dir, b.text, missingAsset))).not.toBeNull()
+		// the six-scope registry stays frozen to the required-subproperty parent rows
+		expect(AA01_SCOPE_REGISTRY.map((s) => `${s.id}:${s.parentRow}`).join("|")).toBe(
+			"SP-X14-3D-REAL-PARSER:P14|SP-S02-BARRIER:C-SEATBELT|SP-MKT-ROOT-DOWNSTREAM:C-MKTEMP-EVIDENCE-SCOPE|SP-AUTO-IDENTITY-ORDER:P09|SP-QUEUE-PROJECTION-JOIN:P15|SP-P06-A2-A7-SCOPE:P06",
+		)
 	})
 })
 

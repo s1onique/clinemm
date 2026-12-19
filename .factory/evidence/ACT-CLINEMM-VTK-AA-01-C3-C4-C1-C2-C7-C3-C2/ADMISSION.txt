@@ -1,0 +1,30 @@
+ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2 — ADMISSION (W0)
+=============================================================
+
+ENTRY_HEAD  = 932c93b93bfa59c38e68c90c21f6b4f8c956715c
+ENTRY_TREE  = 168c64ced8412e412539b1ff34cf586e7197cc45
+TRACKED_WORKTREE_AT_ADMISSION = clean (0 porcelain entries)
+ACTIVE_GIT_OPERATION = none
+
+PREDECESSOR_ROW_QUALIFICATION (evidence-only successor lineage)
+  subject = d8ce31451870449fe53fa74d6f299b61acc1d75b / 294ce0804492a9eaf4b959cf6e3d8a7300885c2b
+  run     = c7c3c1run4, 24/24 rows, 145 case joins, 3 raw reports, four P15 paired
+            reports, 10 paired negatives, 9 replay negatives, gate 139/139,
+            manifest 73/73 (evidence root ACT-...C7-C3-C1). Conserved.
+
+FROZEN_MODEL_SHA256 = 31a00ddc5a5f16e52c0cfe46e1e7b3bb39eed4dd111b9d0028bd25b6597d1ac3
+  (verified unchanged at admission by sha256 of
+   tools/formal-verification/verification/aa01.auto-approval-authority.dfy)
+
+PROTECTED_STASH_CUSTODY (preserved, not touched)
+  stash@{0}: On main: daf01-wip
+  stash@{1}: WIP on main: b2bf0c6c1 ACT-CLINEMM-DURABLE-JOB-OBSERVATION-01-CORRECTION-02
+FOREIGN_WORKTREES: /private/tmp/* prunable worktrees preserved unchanged.
+
+SCOPE OF THIS SESSION
+  W1 first checkpoint only (mandatory six-scope guard + independent run envelope +
+  non-mutant parent-run join + focused RED/GREEN regression). W2 (promotion of the
+  six real SP producers/validators into tracked code) and W3 (fresh composed
+  24-row + six-scope correspondence execution) are NOT executed in this session;
+  disposition is C2-D6 with the exact first unestablished boundary recorded in
+  TERMINAL-REPORT.txt.

@@ -1,0 +1,100 @@
+ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2 — TERMINAL REPORT (W1 checkpoint, C2-D6)
+====================================================================================
+
+ACT_ID = ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C2
+ENTRY_HEAD/TREE = 932c93b93bfa59c38e68c90c21f6b4f8c956715c / 168c64ced8412e412539b1ff34cf586e7197cc45
+PREDECESSOR_ROW_RECEIPT_AND_CUSTODY = conserved; evidence root ACT-...C7-C3-C1 manifest 73/73
+  (subject d8ce3145.../294ce080..., run c7c3c1run4, 24/24 rows). No re-admission campaign.
+
+WHAT THIS CHECKPOINT ESTABLISHED (source + focused regression, committed)
+--------------------------------------------------------------------------
+1. MANDATORY_SIX_SCOPE_GUARD (W1.1) — implemented in the FULL canonical
+   correspondence path (vtk-qualify.ts):
+   * AA01_SCOPE_REGISTRY frozen in aa01c3c4.roster.ts: six exact SP ids, frozen
+     parent correspondence row, committed witness suite path, exact required case
+     tokens:
+       SP-X14-3D-REAL-PARSER     : P14                      [X14-3d-real, X14-3p]
+       SP-S02-BARRIER            : C-SEATBELT               [SP-S02-BARRIER, RP-17]
+       SP-MKT-ROOT-DOWNSTREAM    : C-MKTEMP-EVIDENCE-SCOPE  [MKT-D1..D4]
+       SP-AUTO-IDENTITY-ORDER    : P09                      [SP-AIO-1..6]
+       SP-QUEUE-PROJECTION-JOIN  : P15                      [QP-1..5]
+       SP-P06-A2-A7-SCOPE        : P06                      [S04a, S04c, X04-4]
+   * aa01VerifyCorrespondenceDetail accepts SCOPE detail lines and, when
+     requireScopes (default true on the canonical target),
+     aa01VerifyCorrespondenceScopes requires the EXACT six registered SP ids with
+     matching parent row, matching invocation run + subject, and re-derives every
+     required case join from the ACTUAL raw report bytes at the exact committed
+     witness suite path (schema-valid, zero fail/skip). A SCOPE PASS token alone
+     or rehashed sidecar is never acceptance.
+   * validateAa01CorrespondenceScope passes requireScopes:false and stays the
+     explicitly-limited rows-only diagnostic (SCOPED_ROW_VALIDATION_NOT_FULL_CORRESPONDENCE);
+     it is NOT promoted to full acceptance.
+   * Synthetic positive fixture extended to emit six SYNTHETIC SCOPE records +
+     schema-valid raw reports (synthetic-only; distinct from actual receipts).
+   RED/GREEN (in w1-gate-regression.log): 24/24 rows present but a missing SP
+   fails at named boundary AA01_DETAIL_INTEGRITY for each of the six ids;
+   duplicate/unregistered/wrong-parent/wrong-run/wrong-subject/rehashed-skip/
+   absent-asset controls all refuse. Registry parent rows pinned.
+
+2. NON_MUTANT_PARENT_RUN_JOIN (W1.5) — validateAa01NonMutantRecords now accepts
+   an INDEPENDENT expected production invocation run and refuses a same-subject
+   foreign-run record (boundary AA01_NON_MUTANT_RUN_MISMATCH) even after a fully
+   self-consistent rehash. qualifyAa01Target reads AA01C3C4_PM_RUN_ID from the
+   ACCEPTED production-mutation receipt and supplies it independently, and binds
+   non-mutant receipt/detail digests + parent run into the accepted result
+   gateLines. RP08/RP14/RP03 semantics and existing scoped records preserved.
+
+3. INDEPENDENT RUN ENVELOPE (W1.2) — qualifyAa01Target allocates ONE fresh
+   invocation identity outside the producers (aa01gate-<random>), passes
+   AA01C3C4_RUN_ID to the correspondence producer via executeAa01ExternalGate,
+   and validateAa01GateReceipt requires receipt AA01C3C4_RUN_ID == the
+   independently supplied expected run (never derived from receipt/report/
+   mutable artifact). Detail RUN and every SCOPE RUN bind to that receipt run.
+
+4. SOURCE GATES — gate regression 142 pass / 0 fail (139 incumbent baseline
+   preserved + 3 new RED/GREEN); verify:repository-hygiene PASS (20847 tracked
+   paths, 0 ephemeral root fixtures).
+
+FIRST_UNESTABLISHED_BOUNDARY_IF_D6
+-----------------------------------
+W2/W3 NOT EXECUTED IN THIS SESSION:
+  (a) The six REAL SP producers/validators under the predecessor evidence roots
+      have NOT been promoted into tracked qualification code
+      (tools/formal-verification/verification) parameterized on an invocation
+      work dir / subject / run; the promoted per-scope validators that derive
+      semantic acceptance from the real raw artifacts (probe/observation/profile/
+      event/queue-host-frame) are outstanding.
+  (b) The canonical correspondence producer aa01c3c4.correspondence.ts does NOT
+      yet emit the six real SCOPE records; therefore the now-mandatory guard
+      correctly FAILS CLOSED on the incumbent producer until W2/W3 lands.
+  (c) No fresh composed 24-row + six-scope correspondence execution was run
+      through the canonical external-gate invocation boundary at the current
+      subject; no fresh scoped correspondence receipt/detail + six raw joined
+      outputs + verified SHA-256SUMS evidence for the six SP scopes in one
+      invocation. Historical receipts are conserved only.
+
+CONSEQUENCE / HONEST LIMITS
+  * This checkpoint is a genuine fail-closed guard + parent-run binding + run
+    envelope with focused regression. It is NOT the full six-scope source
+    qualification and NOT C2-D1.
+  * LOCAL_TERMINAL_DISPOSITION = C2-D6 (NOT C2-D1).
+  * AA01_PARENT_DISPOSITION = D6 AUTO_APPROVAL_QUALIFICATION_INCOMPLETE
+  * FULL_FOUR_LAYER_CANONICAL_QUALIFICATION = OUTSTANDING
+  * FROZEN_MODEL_AND_ACCEPTED_PROTECTIONS_CONSERVED = YES
+    (model sha256 31a00ddc... ; 19 RP dispositions, 23 family ids, 22 proof
+     mutants untouched)
+  * LIVE_STATUS = NOT_LIVE
+  * ANALYZED_OS_COMMAND_EXECUTION = NOT_CLAIMED
+  * NATIVE_SEATBELT_ENFORCEMENT = NOT_CLAIMED
+  * VSIX_BUILT_OR_INSTALLED_BY_ACT = NO
+  * HISTORICAL_INCIDENT_ATTRIBUTION = CAPTURE_INSUFFICIENT
+  * WORKTREE_AND_PROTECTED_STASH_CUSTODY = preserved (stash 2 entries unchanged,
+    foreign worktrees untouched; no push/reset/stash pop/prune performed)
+
+REOPEN_CONDITION
+  Next ACT: W2 promotion of the six real SP producers/validators into tracked
+  code + the canonical correspondence producer emitting six real SCOPE records,
+  then W3 ONE fresh composed 24-row + six-scope correspondence execution via the
+  canonical external-gate boundary at a clean committed subject with a fresh
+  independent run, then the four-layer canonical adversarial gate.
+
