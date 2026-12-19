@@ -6087,6 +6087,7 @@ function aa01CorrAssetName(name: string, label: string): string {
 /** Read a raw evidence asset: exact regular, non-symlink, contained file. */
 function aa01CorrAsset(outDir: string, name: string, expectedSha: string, label: string): Buffer {
 	const path = join(outDir, aa01CorrAssetName(name, label))
+	if (!existsSync(path)) aa01CorrFail(`correspondence ${label} asset '${name}' is absent from the evidence dir`)
 	const stat = lstatSync(path)
 	if (!stat.isFile()) aa01CorrFail(`correspondence ${label} asset '${name}' is not a regular file`)
 	const real = realpathSync(path)
