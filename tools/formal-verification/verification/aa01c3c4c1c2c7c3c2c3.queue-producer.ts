@@ -125,7 +125,13 @@ function runConsumer(
 ): { status: number; report: ReportSummary; text: string } {
 	const r = runVitest(
 		resolve(ROOT, "apps/vscode/webview-ui"),
-		["--config", AA01_QUEUE_CONSUMER_CONFIG, "--reporter=json", `--outputFile=${reportPath}`],
+		[
+			"--config",
+			AA01_QUEUE_CONSUMER_CONFIG,
+			"--reporter=json",
+			`--outputFile=${reportPath}`,
+			AA01_QUEUE_CONSUMER_SUITE_REL,
+		],
 		env,
 	)
 	return { status: r.status, report: readVitestReport(reportPath), text: r.text }
