@@ -23,6 +23,14 @@ import { existsSync, lstatSync, readFileSync, realpathSync, statSync } from "nod
 import { dirname, join, resolve, sep } from "node:path"
 import { fileURLToPath } from "node:url"
 import { designatedMatches } from "./aa01c3c4.production-mutants.report"
+import {
+	AA01_QUEUE_CONSUMER_SUITE,
+	AA01_QUEUE_HOST_REQUIRED_CASES,
+	AA01_QUEUE_HOST_SUITE,
+	AA01_QUEUE_HOST_TOTAL,
+	AA01_QUEUE_REQUIRED_CASES,
+	validateAa01QueueProjectionJoin,
+} from "./aa01c3c4c1c2c7c3c2c3.queue-projection-join"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(HERE, "../../..")
@@ -1066,9 +1074,111 @@ const aioAdapter: Aa01ScopeAdapter = {
 	},
 }
 
+// ---------------------------------------------------------------------------
+// SP-QUEUE-PROJECTION-JOIN — promoted host/consumer publication join (P15).
+// The SCOPE REPORT role binds the canonical registered consumer report; the
+// host report is an additional exact role validated for source path/cases/
+// counters, and the host artifact + consumer output are byte-linked.
+// ---------------------------------------------------------------------------
+const QUEUE_SOURCE_ROSTER: readonly string[] = [
+	AA01_QUEUE_HOST_SUITE,
+	AA01_QUEUE_CONSUMER_SUITE,
+	"apps/vscode/vitest.config.aa01c3c3c4c1.ts",
+	"apps/vscode/webview-ui/vite.config.aa01-rp13-source.ts",
+	"apps/vscode/webview-ui/vite.config.ts",
+	"apps/vscode/src/shared/aa01-rp13-publication-artifact.ts",
+	"apps/vscode/src/shared/proto/cline/task.ts",
+	"apps/vscode/src/shared/approval-response-emission.ts",
+	"apps/vscode/src/sdk/__tests__/fixtures/aa01-c3-c3-c2-host-response-seam.ts",
+	"apps/vscode/src/sdk/background-notify-coordinator.ts",
+	"apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx",
+	"apps/vscode/webview-ui/src/components/chat/chat-view/hooks/useChatState.ts",
+	"apps/vscode/webview-ui/src/components/chat/chat-view/hooks/useMessageHandlers.ts",
+	"apps/vscode/webview-ui/src/components/chat/chat-view/shared/buttonConfig.ts",
+]
+
+const queueAdapter: Aa01ScopeAdapter = {
+	id: "SP-QUEUE-PROJECTION-JOIN",
+	parentRow: "P15",
+	semanticReceipt: "scope-sp-queue-projection-join-receipt.json",
+	reportRole: "raw-report",
+	artifactRoles: ["raw-report", "host-report", "publication-artifact", "consumer-out"],
+	sourceRoster: QUEUE_SOURCE_ROSTER,
+	validate(evidenceDir, inv) {
+		const tokens: string[] = []
+		const r = readJsonAsset(evidenceDir, queueAdapter.semanticReceipt)
+		if ("token" in r) return { ok: false, tokens: [r.token] }
+		const receipt = r.value
+		validateEnvelope(queueAdapter, evidenceDir, inv, receipt, tokens)
+		if (tokens.length > 0) return { ok: false, tokens }
+
+		const repJ = artifactJson(evidenceDir, receipt, "raw-report")
+		const hostJ = artifactJson(evidenceDir, receipt, "host-report")
+		const artJ = artifactJson(evidenceDir, receipt, "publication-artifact")
+		const outJ = artifactJson(evidenceDir, receipt, "consumer-out")
+		const artB = artifactBytes(evidenceDir, receipt, "publication-artifact")
+		for (const [label, x] of [
+			["raw-report", repJ],
+			["host-report", hostJ],
+			["publication-artifact", artJ],
+			["consumer-out", outJ],
+			["publication-artifact-bytes", artB],
+		] as const) {
+			if ("token" in x) tokens.push(`${label}:${x.token}`)
+		}
+		if (tokens.length > 0) return { ok: false, tokens }
+
+		const consumerReport = (repJ as { value: Record<string, unknown> }).value
+		const hostReport = (hostJ as { value: Record<string, unknown> }).value
+		const artifact = (artJ as { value: Record<string, unknown> }).value
+		const consumerOut = (outJ as { value: Record<string, unknown> }).value
+		const artifactTextSha256 = sha256((artB as { bytes: Buffer }).bytes)
+
+		// ---- canonical registered consumer report (SCOPE REPORT) -------------
+		validateRawReportJoin(consumerReport, AA01_QUEUE_CONSUMER_SUITE, AA01_QUEUE_REQUIRED_CASES, "QUEUE", tokens)
+		const consumerTitles: string[] = []
+		for (const f of Array.isArray(consumerReport.testResults) ? (consumerReport.testResults as unknown[]) : []) {
+			if (!isRecord(f)) continue
+			for (const a of Array.isArray(f.assertionResults) ? (f.assertionResults as unknown[]) : []) {
+				if (isRecord(a)) consumerTitles.push(String(a.title ?? ""))
+			}
+		}
+		if (consumerTitles.length !== AA01_QUEUE_REQUIRED_CASES.length) {
+			tokens.push(`QUEUE_REPORT_ASSERTION_TOTAL:${consumerTitles.length}`)
+		}
+		for (const a of consumerTitles) {
+			const lead = (a.trim().split(/\s+/)[0] ?? "").trim()
+			if (!(AA01_QUEUE_REQUIRED_CASES as readonly string[]).includes(lead)) {
+				tokens.push(`QUEUE_REPORT_UNEXPECTED_CASE:${a}`)
+			}
+		}
+
+		// ---- authentic host report (exact suite path, cases, counters) -------
+		validateRawReportJoin(hostReport, AA01_QUEUE_HOST_SUITE, AA01_QUEUE_HOST_REQUIRED_CASES, "QUEUE_HOST", tokens)
+		if (Number(hostReport.numTotalTests ?? 0) !== AA01_QUEUE_HOST_TOTAL) {
+			tokens.push(`QUEUE_HOST_REPORT_TOTAL:${String(hostReport.numTotalTests)}`)
+		}
+		if (tokens.length > 0) return { ok: false, tokens }
+
+		// ---- full semantic join on the ACTUAL bytes ---------------------------
+		const joinErrors = validateAa01QueueProjectionJoin({
+			expectedHead: inv.head,
+			expectedTree: inv.tree,
+			expectedRunId: inv.runId,
+			artifact,
+			artifactTextSha256,
+			hostReport,
+			consumerOut,
+			consumerReport,
+		})
+		for (const e of joinErrors) tokens.push(`QUEUE_JOIN:${e}`)
+		return { ok: tokens.length === 0, tokens }
+	},
+}
+
 /** Registered adapter map, keyed by the frozen scope id. */
 export const AA01_SCOPE_ADAPTERS: ReadonlyMap<string, Aa01ScopeAdapter> = new Map(
-	[mktAdapter, x14Adapter, s02Adapter, aioAdapter].map((a) => [a.id, a] as const),
+	[mktAdapter, x14Adapter, s02Adapter, aioAdapter, queueAdapter].map((a) => [a.id, a] as const),
 )
 
 /**

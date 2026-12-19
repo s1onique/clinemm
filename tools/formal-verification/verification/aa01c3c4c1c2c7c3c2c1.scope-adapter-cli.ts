@@ -51,6 +51,12 @@ const ROLE_FILES: Readonly<Record<string, ReadonlyArray<{ role: string; file: st
 		{ role: "raw-report", file: "sp-aio-source-bound-report.json" },
 		{ role: "observation", file: "sp-aio-identity-order-artifact.json" },
 	],
+	"SP-QUEUE-PROJECTION-JOIN": [
+		{ role: "raw-report", file: "sp-queue-consumer-report.json" },
+		{ role: "host-report", file: "sp-queue-host-report.json" },
+		{ role: "publication-artifact", file: "sp-queue-publication-artifact.json" },
+		{ role: "consumer-out", file: "sp-queue-consumer-out.json" },
+	],
 }
 
 function flags(): Map<string, string> {
@@ -131,6 +137,7 @@ function scopeNegatives(): Negative[] {
 	if (scopeId === "SP-X14-3D-REAL-PARSER") return x14Negatives()
 	if (scopeId === "SP-S02-BARRIER") return s02Negatives()
 	if (scopeId === "SP-AUTO-IDENTITY-ORDER") return aioNegatives()
+	if (scopeId === "SP-QUEUE-PROJECTION-JOIN") return queueNegatives()
 	if (scopeId !== "SP-MKT-ROOT-DOWNSTREAM") return []
 	return [
 		{
@@ -440,6 +447,114 @@ function aioNegatives(): Negative[] {
 					report.numPendingTests = Number(report.numPendingTests) + 1
 					report.numPassedTests = Number(report.numPassedTests) - 1
 				})
+			},
+		},
+	]
+}
+
+/**
+ * SP-QUEUE-PROJECTION-JOIN negatives: bounded semantic controls on owned COPIES
+ * of the ACTUAL joined bundle. Every rehashed control REBINDS the mutated
+ * artifact digest into the receipt first, so rejection at the NAMED semantic
+ * boundary is never a checksum mismatch.
+ */
+const QUEUE_CONSUMER_REPORT = "sp-queue-consumer-report.json"
+const QUEUE_HOST_REPORT = "sp-queue-host-report.json"
+const QUEUE_ARTIFACT = "sp-queue-publication-artifact.json"
+const QUEUE_CONSUMER_OUT = "sp-queue-consumer-out.json"
+
+function queueNegatives(): Negative[] {
+	return [
+		{
+			name: "queue_rehashed_emission_identity",
+			semanticBoundary: "CONSUMER_EMISSION_IDENTITY_MISMATCH",
+			rebind: true,
+			mutate: (dir) => {
+				rewriteJsonAsset(dir, QUEUE_CONSUMER_OUT, (out) => {
+					const emissions = out.emissions as Array<Record<string, unknown>>
+					const aYes = emissions.find((e) => e.role === "A_YES")!
+					aYes.approvalRequestId = "foreign-approval-identity-000"
+				})
+			},
+		},
+		{
+			name: "queue_rehashed_omitted_observation",
+			semanticBoundary: "MISSING_QP_OBSERVATION",
+			rebind: true,
+			mutate: (dir) => {
+				rewriteJsonAsset(dir, QUEUE_CONSUMER_OUT, (out) => {
+					const obs = out.observations as Array<Record<string, unknown>>
+					out.observations = obs.filter((o) => o.case !== "QP-4")
+				})
+			},
+		},
+		{
+			name: "queue_rehashed_contradictory_observation",
+			semanticBoundary: "QP_2_REVISION_ROLLBACK",
+			rebind: true,
+			mutate: (dir) => {
+				rewriteJsonAsset(dir, QUEUE_CONSUMER_OUT, (out) => {
+					const obs = out.observations as Array<Record<string, unknown>>
+					const qp2 = obs.find((o) => o.case === "QP-2")!
+					const pressure = qp2.replayPressure as Array<Record<string, unknown>>
+					pressure[0]!.committedStateVersion = 1
+				})
+			},
+		},
+		{
+			name: "queue_altered_response_correspondence",
+			semanticBoundary: "CONSUMER_EMISSION_DECODE_MISMATCH",
+			rebind: true,
+			mutate: (dir) => {
+				rewriteJsonAsset(dir, QUEUE_CONSUMER_OUT, (out) => {
+					const emissions = out.emissions as Array<Record<string, unknown>>
+					const yes = emissions.find((e) => e.role === "M_YES")!
+					const no = emissions.find((e) => e.role === "M_NO")!
+					// Copy the NO occurrence's ACTUAL bytes into the YES emission and
+					// keep the byte digest/length self-consistent: the bytes no longer
+					// correspond to the expected committed response identity.
+					yes.bytesBase64 = no.bytesBase64
+					yes.sha256 = no.sha256
+					yes.byteLength = no.byteLength
+				})
+			},
+		},
+		{
+			name: "queue_report_substitution",
+			semanticBoundary: "QUEUE_REPORT_WITNESS_FILE_COUNT",
+			rebind: true,
+			mutate: (dir) => {
+				// Substitute another green report (the host report) for the
+				// canonical registered consumer SCOPE report.
+				copyFileSync(join(dir, QUEUE_HOST_REPORT), join(dir, QUEUE_CONSUMER_REPORT))
+			},
+		},
+		{
+			name: "queue_rehashed_contradictory_artifact_run_identity",
+			semanticBoundary: "RUN_ID_MISMATCH",
+			rebind: true,
+			mutate: (dir) => {
+				rewriteJsonAsset(dir, QUEUE_ARTIFACT, (artifact) => {
+					artifact.runId = "foreign-artifact-run-000"
+				})
+			},
+		},
+		{
+			name: "queue_host_report_counter_contradiction",
+			semanticBoundary: "QUEUE_HOST_REPORT_TOTAL",
+			rebind: true,
+			mutate: (dir) => {
+				rewriteJsonAsset(dir, QUEUE_HOST_REPORT, (report) => {
+					report.numTotalTests = 11
+				})
+			},
+		},
+		{
+			name: "queue_missing_host_report",
+			semanticBoundary: "ARTIFACT_BYTES",
+			rebind: false,
+			mutate: (dir) => {
+				rmSync(join(dir, QUEUE_HOST_REPORT), { force: true })
 			},
 		},
 	]
