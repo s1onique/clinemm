@@ -3253,3 +3253,175 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C2 — non-mutant protection admi
 	})
 })
 
+// ---------------------------------------------------------------------------
+// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C1 — CANONICAL RAW CORRESPONDENCE.
+//
+// RED: the canonical correspondence acceptance historically accepted a
+// `correspondence-detail.txt` that merely carried `ROW <id> … VERDICT=PASS`
+// TEXT for every row. No raw Vitest report was parsed, no run envelope was
+// bound, and P15 was carried by a bare QUALIFIED line. A hand-written detail
+// therefore qualified the correspondence layer.
+// ---------------------------------------------------------------------------
+describe("ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C1 W1 — canonical raw correspondence evidence (RED/GREEN)", () => {
+	const target = VTK_AA_01_TARGET
+	const gate = target.externalGates.find((g) => g.gateId === "correspondence")!
+	const subject = { head: "a".repeat(40), tree: "b".repeat(40) }
+
+	it("RED: legacy ROW-PASS text-only correspondence detail is NOT accepted as correspondence evidence", () => {
+		const dir = mkdtempSync(join(tmpdir(), "aa01-c7c3c1-red-"))
+		const fixture = aa01SyntheticReceipt(gate, target, subject)
+		writeFileSync(join(dir, fixture.detail!.name), fixture.detail!.bytes)
+		const boundary = boundaryOf(() => validateAa01GateReceipt(gate, target, fixture.text, subject, dir))
+		expect(boundary).not.toBeNull()
+	})
+
+	/** Build the synthetic SCHEMA-VALID raw-evidence fixture into a fresh dir. */
+	const build = (): { dir: string; text: string; detail: string } => {
+		const dir = mkdtempSync(join(tmpdir(), "aa01-c7c3c1-"))
+		const fixture = aa01SyntheticReceipt(gate, target, subject)
+		writeFileSync(join(dir, fixture.detail!.name), fixture.detail!.bytes)
+		for (const art of fixture.artifacts ?? []) writeFileSync(join(dir, art.name), art.bytes)
+		return { dir, text: fixture.text, detail: fixture.detail!.bytes.toString("utf8") }
+	}
+	const sha256Bytes = (b: Buffer): string => createHash("sha256").update(b).digest("hex")
+	/** Rewrite the detail and re-derive the receipt's detail digest. */
+	const redetail = (dir: string, text: string, detail: string): string => {
+		const bytes = Buffer.from(detail, "utf8")
+		writeFileSync(join(dir, "correspondence-detail.txt"), bytes)
+		return text.replace(/^AA01C3C4_DETAIL_SHA256=.*$/m, `AA01C3C4_DETAIL_SHA256=${sha256Bytes(bytes)}`)
+	}
+	const accept = (dir: string, text: string): string | null =>
+		boundaryOf(() => validateAa01GateReceipt(gate, target, text, subject, dir))
+
+	it("GREEN: the exact-format synthetic raw-evidence fixture is accepted", () => {
+		const { dir, text } = build()
+		expect(accept(dir, text)).toBeNull()
+	})
+
+	it("RED: a missing or duplicate ROW / raw case JOIN is refused", () => {
+		const a = build()
+		const missingRow = a.detail.split("\n").filter((l) => !l.startsWith("ROW P01 ")).join("\n")
+		expect(accept(a.dir, redetail(a.dir, a.text, missingRow))).not.toBeNull()
+		const b = build()
+		const dupRow = `${b.detail.trimEnd()}\nROW P01 KIND=required DISPOSITION=ESTABLISHED_REAL_PRODUCTION_SEAM VERDICT=PASS PROPERTY=x\n`
+		expect(accept(b.dir, redetail(b.dir, b.text, dupRow))).not.toBeNull()
+		const c = build()
+		const firstJoin = c.detail.split("\n").find((l) => l.startsWith("JOIN P01 "))!
+		expect(accept(c.dir, redetail(c.dir, c.text, c.detail.replace(`${firstJoin}\n`, "")))).not.toBeNull()
+		const d = build()
+		expect(accept(d.dir, redetail(d.dir, d.text, `${d.detail.trimEnd()}\n${firstJoin}\n`))).not.toBeNull()
+	})
+
+	it("RED: a wrong full suite path, a same-prefix different case and a failed/skipped designated case are refused", () => {
+		type Assertion = { title: string; status: string }
+		type Rep = {
+			testResults: Array<{ name: string; assertionResults: Assertion[] }>
+			numFailedTests: number
+			numPendingTests: number
+			numPassedTests: number
+			success: boolean
+		}
+		const rewriteReport = (
+			dir: string,
+			detail: string,
+			name: string,
+			mutate: (rep: Rep) => void,
+		): string => {
+			const path = join(dir, name)
+			const rep = JSON.parse(readFileSync(path, "utf8")) as Rep
+			mutate(rep)
+			const bytes = Buffer.from(`${JSON.stringify(rep)}\n`, "utf8")
+			writeFileSync(path, bytes)
+			const escaped = name.replace(/[.]/g, "\\.")
+			return detail.replace(new RegExp(`report=${escaped} report_sha256=[0-9a-f]{64}`), `report=${name} report_sha256=${sha256Bytes(bytes)}`)
+		}
+		// wrong full suite path (same basename, different directory)
+		const a = build()
+		const detailA = rewriteReport(a.dir, a.detail, "vitest-default.json", (rep) => {
+			rep.testResults[0]!.name = "/wrong/checkout/apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c2.e01a-executor-witness.test.ts"
+		})
+		expect(accept(a.dir, redetail(a.dir, a.text, detailA))).not.toBeNull()
+		// same-prefix different case (X14-2 -> X14-2b)
+		const b = build()
+		const detailB = rewriteReport(b.dir, b.detail, "vitest-agents-source.json", (rep) => {
+			for (const tr of rep.testResults) {
+				for (const assert of tr.assertionResults) if (assert.title.startsWith("X14-2:")) assert.title = "X14-2b: synthetic case"
+			}
+		})
+		expect(accept(b.dir, redetail(b.dir, b.text, detailB))).not.toBeNull()
+		// designated case failed / skipped
+		for (const status of ["failed", "skipped"] as const) {
+			const c = build()
+			const detailC = rewriteReport(c.dir, c.detail, "vitest-default.json", (rep) => {
+				let done = false
+				for (const tr of rep.testResults) {
+					for (const assert of tr.assertionResults) {
+						if (!done && assert.title.startsWith("E01-A:")) {
+							assert.status = status
+							done = true
+						}
+					}
+				}
+				if (status === "failed") {
+					rep.numFailedTests += 1
+					rep.numPassedTests -= 1
+					rep.success = false
+				} else {
+					rep.numPendingTests += 1
+					rep.numPassedTests -= 1
+				}
+			})
+			expect(accept(c.dir, redetail(c.dir, c.text, detailC))).not.toBeNull()
+		}
+	})
+
+	it("RED: wrong run/subject, tampered raw bytes, wrong config/source binding and a log-only P15 are refused", () => {
+		const a = build()
+		expect(accept(a.dir, a.text.replace(/^AA01C3C4_RUN_ID=.*$/m, "AA01C3C4_RUN_ID=otherrun"))).not.toBeNull()
+		const b = build()
+		const wrongHead = b.detail.replace(/^SUBJECT_HEAD=.*$/m, `SUBJECT_HEAD=${"c".repeat(40)}`)
+		expect(accept(b.dir, redetail(b.dir, b.text, wrongHead))).not.toBeNull()
+		const c = build()
+		const bytes = readFileSync(join(c.dir, "vitest-queue.json"))
+		writeFileSync(join(c.dir, "vitest-queue.json"), Buffer.concat([bytes, Buffer.from(" ")]))
+		expect(accept(c.dir, c.text)).not.toBeNull()
+		const d = build()
+		const wrongConfig = d.detail.replace(
+			"GROUP queue config=apps/vscode/vitest.config.aa01c3c3c4c1.ts",
+			"GROUP queue config=apps/vscode/vitest.config.ts",
+		)
+		expect(accept(d.dir, redetail(d.dir, d.text, wrongConfig))).not.toBeNull()
+		const e = build()
+		const badConfigSha = e.detail.replace(/config_sha256=[0-9a-f]{64}/, `config_sha256=${"0".repeat(64)}`)
+		expect(accept(e.dir, redetail(e.dir, e.text, badConfigSha))).not.toBeNull()
+		const f = build()
+		expect(accept(f.dir, redetail(f.dir, f.text, f.detail.replace(/^PAIR .*$/m, "PAIR QUALIFIED")))).not.toBeNull()
+		const g = build()
+		const noPair = g.detail
+			.split("\n")
+			.filter((l) => !l.startsWith("PAIR "))
+			.join("\n")
+		expect(accept(g.dir, redetail(g.dir, g.text, noPair))).not.toBeNull()
+		const h = build()
+		const pairRun = h.detail.replace(/^PAIR run=\S+/m, "PAIR run=different-run")
+		expect(accept(h.dir, redetail(h.dir, h.text, pairRun))).not.toBeNull()
+	})
+
+	it("RED: a rehashed contradictory paired report and a missing/foreign paired artifact are refused", () => {
+		type Rep = { testResults: Array<{ assertionResults: Array<{ title: string; status: string }> }> }
+		const a = build()
+		const consumerPath = join(a.dir, "pair-consumer-report.json")
+		const consumer = JSON.parse(readFileSync(consumerPath, "utf8")) as Rep
+		for (const tr of consumer.testResults) {
+			for (const assert of tr.assertionResults) if (assert.title.startsWith("Q15-1:")) assert.status = "skipped"
+		}
+		const bytes = Buffer.from(`${JSON.stringify(consumer)}\n`, "utf8")
+		writeFileSync(consumerPath, bytes)
+		const rehashed = a.detail.replace(/consumer_report_sha256=[0-9a-f]{64}/, `consumer_report_sha256=${sha256Bytes(bytes)}`)
+		expect(accept(a.dir, redetail(a.dir, a.text, rehashed))).not.toBeNull()
+		const b = build()
+		const foreign = b.detail.replace(/artifact=pair-host-state\.json/, "artifact=foreign-host-state.json")
+		expect(accept(b.dir, redetail(b.dir, b.text, foreign))).not.toBeNull()
+	})
+})
+

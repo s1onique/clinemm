@@ -76,8 +76,24 @@ function fail(message: string): never {
 	process.exit(1)
 }
 
-function runConsumer(artifactPath: string, runId: string): RunResult {
-	return runVitest(WEBVIEW_ROOT, [CONSUMER_TEST], {
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C1: optional RAW evidence capture.
+ *
+ * `AA01_C3C3C2_PAIR_RUN_ID` binds THIS invocation's run id (the caller's run
+ * envelope) instead of a locally minted one; `AA01_C3C3C2_PAIR_REPORT_DIR`
+ * asks the four positive phases to write their raw Vitest JSON reports into
+ * that directory. Absent either variable the behaviour is unchanged.
+ */
+const PAIR_RUN_ID_OVERRIDE = (process.env.AA01_C3C3C2_PAIR_RUN_ID ?? "").trim()
+const PAIR_REPORT_DIR = (process.env.AA01_C3C3C2_PAIR_REPORT_DIR ?? "").trim()
+
+function reportArgs(reportName: string): string[] {
+	if (PAIR_REPORT_DIR.length === 0) return []
+	return ["--reporter=json", `--outputFile=${join(PAIR_REPORT_DIR, reportName)}`]
+}
+
+function runConsumer(artifactPath: string, runId: string, reportName?: string): RunResult {
+	return runVitest(WEBVIEW_ROOT, [CONSUMER_TEST, ...(reportName === undefined ? [] : reportArgs(reportName))], {
 		AA01_PROJECTION_ARTIFACT_PATH: artifactPath,
 		AA01_PROJECTION_RUN_ID: runId,
 	})
@@ -92,15 +108,19 @@ function main(): void {
 
 	// 1. fresh isolated run directory
 	const runDir = mkdtempSync(join(REPO_ROOT, "tmp", "aa01c3c3c2-pair-"))
-	const runId = `aa01c3c3c2-${Date.now()}-${process.pid}`
+	const runId = PAIR_RUN_ID_OVERRIDE.length > 0 ? PAIR_RUN_ID_OVERRIDE : `aa01c3c3c2-${Date.now()}-${process.pid}`
 	const artifactPath = join(runDir, "artifact.json")
 	log(`runDir=${runDir} runId=${runId}`)
 
 	// 2. producer
-	const producer = runVitest(PROJECT_ROOT, ["--config", "vitest.config.ts", PRODUCER_TEST], {
-		AA01_PROJECTION_RUN_DIR: runDir,
-		AA01_PROJECTION_RUN_ID: runId,
-	})
+	const producer = runVitest(
+		PROJECT_ROOT,
+		["--config", "vitest.config.ts", PRODUCER_TEST, ...reportArgs("pair-host-report.json")],
+		{
+			AA01_PROJECTION_RUN_DIR: runDir,
+			AA01_PROJECTION_RUN_ID: runId,
+		},
+	)
 	log(`producer status=${producer.status} passed=${producer.passed}`)
 	if (producer.status !== 0) {
 		console.error(producer.stdout)
@@ -123,7 +143,7 @@ function main(): void {
 	log(`artifact validated against frozen source + run id: ${artifactValidated}`)
 
 	// 4. consumer (positive)
-	const consumer = runConsumer(artifactPath, runId)
+	const consumer = runConsumer(artifactPath, runId, "pair-consumer-report.json")
 	log(`consumer status=${consumer.status} passed=${consumer.passed} skipped=${consumer.skipped}`)
 	if (consumer.status !== 0 || consumer.passed < 4 || consumer.skipped !== 0) {
 		console.error(consumer.stdout)
@@ -176,13 +196,18 @@ function main(): void {
 
 	// 6. real webview emitter pair (E1-E6) against the SAME frozen source
 	const emitterDir = mkdtempSync(join(REPO_ROOT, "tmp", "aa01c3c3c2-emitter-"))
-	const emitterRunId = `aa01c3c3c2-emitter-${Date.now()}-${process.pid}`
+	const emitterRunId =
+		PAIR_RUN_ID_OVERRIDE.length > 0 ? `${PAIR_RUN_ID_OVERRIDE}-emitter` : `aa01c3c3c2-emitter-${Date.now()}-${process.pid}`
 	const emitterArtifactPath = join(emitterDir, "c2-w1-frames.json")
 	log(`emitter runDir=${emitterDir} runId=${emitterRunId}`)
-	const emitterProducer = runVitest(PROJECT_ROOT, ["--config", "vitest.config.ts", EMITTER_PRODUCER_TEST], {
-		AA01_C2_FRAMES_DIR: emitterDir,
-		AA01_C2_RUN_ID: emitterRunId,
-	})
+	const emitterProducer = runVitest(
+		PROJECT_ROOT,
+		["--config", "vitest.config.ts", EMITTER_PRODUCER_TEST, ...reportArgs("pair-emitter-host-report.json")],
+		{
+			AA01_C2_FRAMES_DIR: emitterDir,
+			AA01_C2_RUN_ID: emitterRunId,
+		},
+	)
 	log(`emitter producer status=${emitterProducer.status} passed=${emitterProducer.passed}`)
 	if (emitterProducer.status !== 0) {
 		console.error(emitterProducer.stdout)
@@ -201,7 +226,7 @@ function main(): void {
 		fail(`emitter artifact validation rejected producer output: ${(error as Error).message}`)
 	}
 	log(`emitter artifact validated against frozen source + run id: ${emitterValidated}`)
-	const emitterConsumer = runVitest(WEBVIEW_ROOT, [EMITTER_CONSUMER_TEST], {
+	const emitterConsumer = runVitest(WEBVIEW_ROOT, [EMITTER_CONSUMER_TEST, ...reportArgs("pair-emitter-consumer-report.json")], {
 		AA01_C2_FRAMES_PATH: emitterArtifactPath,
 		AA01_C2_RUN_ID: emitterRunId,
 	})

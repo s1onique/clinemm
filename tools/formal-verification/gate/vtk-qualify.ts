@@ -74,7 +74,7 @@ import {
 	type VtkAaExternalGateSpec,
 	type VtkAaTargetSpec,
 } from "./kernels"
-import { AA01_CORRESPONDENCE_ROWS, AA01_ROSTER_SUITE_PATHS } from "../verification/aa01c3c4.roster"
+import { AA01_CONFIGS, AA01_CORRESPONDENCE_ROWS, AA01_ROSTER_SUITE_PATHS, AA01_SUITES } from "../verification/aa01c3c4.roster"
 import {
 	AA01C3C4_AGENTS_DIST_ALLOWED_DEEP,
 	AA01C3C4_AGENTS_DIST_FORBIDDEN,
@@ -93,11 +93,18 @@ import {
 	classifyKill,
 	countFailed,
 	countSkipped,
+	designatedMatches,
+	assertionsForSuite,
 	parseVitestReport,
+	suiteFileResolvesUnder,
 	suiteGreen,
 	validateReportSchema,
 	type VitestReport,
 } from "../verification/aa01c3c4.production-mutants.report"
+import {
+	validateEmitterFramesArtifact,
+	validateProjectionArtifact,
+} from "../../../apps/vscode/src/shared/aa01-c3c3c2-projection-artifact"
 import {
 	AA01C3C4C1_PRODUCTION_DISPOSITIONS,
 	AA01C3C4C1_REQUIRED_CONTROL_IDS,
@@ -5894,9 +5901,11 @@ const AA01_RECEIPT_KEYS: Record<string, ReadonlySet<string>> = {
 	correspondence: new Set([
 		"AA01C3C4_MODEL_SHA256", "AA01C3C4_GATE_SHA256", "AA01C3C4_ROSTER_SHA256", "AA01C3C4_GATE",
 		"AA01C3C4_ROSTER_SUITE_DIGEST", "AA01C3C4_VITEST_DEFAULT_EXIT", "AA01C3C4_VITEST_QUEUE_EXIT",
+		"AA01C3C4_VITEST_AGENTS_SOURCE_EXIT",
 		"AA01C3C4_TESTS_FAILED", "AA01C3C4_TESTS_SKIPPED", "AA01C3C4_PAIRED_PROJECTION_EXIT", "AA01C3C4_PAIRED_PROJECTION",
 		"AA01C3C4_SUBJECT_HEAD", "AA01C3C4_SUBJECT_TREE", "AA01C3C4_REQUIRED_ROW_IDS", "AA01C3C4_REQUIRED_PASSED",
 		"AA01C3C4_ROW_TOTAL", "AA01C3C4_CORRESPONDENCE", "AA01C3C4_DETAIL", "AA01C3C4_DETAIL_SHA256",
+		"AA01C3C4_RUN_ID", "AA01C3C4_RAW_REPORT_SHA256",
 	]),
 	"production-mutation": new Set([
 		"AA01C3C4_PM_GATE", "AA01C3C4_PM_GATE_SHA256", "AA01C3C4_PM_MODEL_SHA256", "AA01C3C4_PM_ROSTER_SHA256",
@@ -5992,38 +6001,429 @@ function aa01VerifyDetailIntegrity(outDir: string, filename: string, expectedSha
 	return actual
 }
 
-function aa01VerifyCorrespondenceDetail(outDir: string, target: VtkAaTargetSpec): void {
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C1 — RAW CORRESPONDENCE EVIDENCE.
+ *
+ * The correspondence layer is accepted ONLY from the ACTUAL raw Vitest JSON
+ * reports of THIS run. A `ROW <id> … VERDICT=PASS` text line is no longer
+ * evidence on its own: the gate re-parses every raw report, re-derives every
+ * required case join at the EXACT registered suite path with the shared
+ * interpreter's complete-token rule, re-checks the run/subject/config/source
+ * bindings and re-validates the P15 paired artifact through the incumbent
+ * paired validators.
+ */
+const AA01_CORRESS_GROUPS: readonly string[] = ["default", "agents-source", "queue"]
+const AA01_P15_NEGATIVES: readonly string[] = ["missing", "wrong-run-id", "altered-bytes", "wrong-subject-head", "wrong-subject-tree"]
+
+function aa01CorrFail(detail: string): never {
+	throw new GateFailure("AA01_DETAIL_INTEGRITY", detail)
+}
+
+/** A single safe path segment (no separator, no traversal, no absolute path). */
+function aa01CorrAssetName(name: string, label: string): string {
+	if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name) || name.includes("..")) {
+		aa01CorrFail(`correspondence ${label} asset name '${name}' is not a safe out-dir relative file name`)
+	}
+	return name
+}
+
+/** Read a raw evidence asset: exact regular, non-symlink, contained file. */
+function aa01CorrAsset(outDir: string, name: string, expectedSha: string, label: string): Buffer {
+	const path = join(outDir, aa01CorrAssetName(name, label))
+	const stat = lstatSync(path)
+	if (!stat.isFile()) aa01CorrFail(`correspondence ${label} asset '${name}' is not a regular file`)
+	const real = realpathSync(path)
+	if (!real.startsWith(`${realpathSync(outDir)}${sep}`)) aa01CorrFail(`correspondence ${label} asset '${name}' escapes the evidence dir`)
+	const bytes = readFileSync(path)
+	const actual = createHash("sha256").update(bytes).digest("hex")
+	if (actual !== expectedSha) aa01CorrFail(`correspondence ${label} asset '${name}' digest ${expectedSha} != actual ${actual}`)
+	return bytes
+}
+
+/** The exact registered Vitest argv (report file name in place of the run path). */
+function aa01CorrArgv(group: string, reportName: string): string[] {
+	const config = AA01_CONFIGS[group as keyof typeof AA01_CONFIGS]
+	if (config === undefined) aa01CorrFail(`correspondence group '${group}' has no registered config`)
+	const suites = (Object.keys(AA01_SUITES) as Array<keyof typeof AA01_SUITES>)
+		.filter((k) => AA01_SUITES[k].config === group)
+		.map((k) => AA01_SUITES[k].path.replace(/^apps\/vscode\//, ""))
+	return ["x", "vitest", "run", "--config", config.configPath.split("/").pop()!, "--reporter=json", `--outputFile=${reportName}`, ...suites]
+}
+
+/**
+ * True ONLY when a raw report file entry names the EXACT committed suite file.
+ * A report entry from another checkout (same repo-relative tail, different
+ * root) or a different directory is never accepted — the basename/tail rule
+ * alone would let `…/wrong/checkout/apps/vscode/src/…/x.test.ts` pass.
+ */
+function aa01CorrSuiteIsExact(name: string | undefined, suiteRel: string): boolean {
+	if (typeof name !== "string" || name.length === 0) return false
+	const expected = join(ROOT, suiteRel)
+	if (resolve(name) !== expected) return false
+	try {
+		return realpathSync(resolve(name)) === realpathSync(expected)
+	} catch {
+		return false
+	}
+}
+
+/** All assertions of the EXACT committed suite file in a raw report. */
+function aa01CorrAssertions(report: VitestReport | null, suiteRel: string): ReadonlyArray<{ title?: string; status?: string }> {
+	const out: Array<{ title?: string; status?: string }> = []
+	for (const f of report?.testResults ?? []) {
+		if (!aa01CorrSuiteIsExact(f.name, suiteRel)) continue
+		for (const a of f.assertionResults ?? []) out.push(a)
+	}
+	return out
+}
+
+function aa01CorrRequireSuites(report: VitestReport | null, group: string, label: string): void {
+	const expected = (Object.keys(AA01_SUITES) as Array<keyof typeof AA01_SUITES>)
+		.filter((k) => AA01_SUITES[k].config === group)
+		.map((k) => AA01_SUITES[k].path)
+	const files = report?.testResults ?? []
+	if (files.length !== expected.length) {
+		aa01CorrFail(`correspondence ${label} report carries ${files.length} suite(s), registered ${group} group has ${expected.length}`)
+	}
+	for (const suitePath of expected) {
+		const matches = files.filter((f) => aa01CorrSuiteIsExact(f.name, suitePath))
+		if (matches.length !== 1) {
+			aa01CorrFail(`correspondence ${label} report carries ${matches.length} entrie(s) for registered suite ${suitePath}`)
+		}
+	}
+}
+
+/** Re-derive one registered row case join from the exact raw report bytes. */
+function aa01CorrCasePassed(
+	reports: ReadonlyMap<string, VitestReport | null>,
+	suiteKey: keyof typeof AA01_SUITES,
+	caseId: string,
+): { ok: boolean; why: string } {
+	const spec = AA01_SUITES[suiteKey]
+	if (spec === undefined) return { ok: false, why: `unregistered suite '${suiteKey}'` }
+	const report = reports.get(spec.config) ?? null
+	if (report === null) return { ok: false, why: `no raw report for group '${spec.config}'` }
+	const matches = aa01CorrAssertions(report, spec.path).filter((a) => designatedMatches(a.title, caseId))
+	if (matches.length !== 1) return { ok: false, why: `case ${caseId} matched ${matches.length} in ${spec.path}` }
+	if (matches[0]!.status !== "passed") return { ok: false, why: `case ${caseId} status=${String(matches[0]!.status)}` }
+	return { ok: true, why: "PASS" }
+}
+
+function aa01VerifyCorrespondenceDetail(outDir: string, target: VtkAaTargetSpec, receipt: Map<string, string>): void {
 	const detailPath = join(outDir, "correspondence-detail.txt")
 	const text = readFileSync(detailPath, "utf8")
-	const rowLines = text.split("\n").filter((l) => l.startsWith("ROW "))
-	const seen = new Map<string, string>()
-	for (const line of rowLines) {
-		const m = /^ROW ([A-Za-z0-9_-]+) /.exec(line)
-		if (m === null) throw new GateFailure("AA01_DETAIL_INTEGRITY", `malformed correspondence row line: ${line.slice(0, 80)}`)
-		const id = m[1]!
-		if (seen.has(id)) throw new GateFailure("AA01_DETAIL_INTEGRITY", `duplicate correspondence ROW ${id}`)
-		if (!/\bVERDICT=PASS\b/.test(line)) {
-			throw new GateFailure("AA01_DETAIL_INTEGRITY", `correspondence row ${id} is not a PASS: ${line.slice(0, 120)}`)
+	if (text.trim().length === 0) aa01CorrFail("correspondence detail is empty")
+	const lines = text.split("\n").filter((l) => l.length > 0)
+
+	// ---- run envelope ----
+	let runLines = 0
+	let detailRun = ""
+	let headLines = 0
+	let detailHead = ""
+	let treeLines = 0
+	let detailTree = ""
+	const groups = new Map<string, { config: string; configSha: string; cwd: string; exit: string; argvSha: string; report: string; reportSha: string }>()
+	const rowLines = new Map<string, string>()
+	const joins = new Map<string, Array<{ suite: string; caseId: string }>>()
+	const pairLines: string[] = []
+
+	for (const line of lines) {
+		if (line.startsWith("RUN=")) {
+			runLines += 1
+			detailRun = line.slice(4)
+			continue
 		}
-		seen.set(id, line)
-	}
-	for (const id of target.rosterRowIds) {
-		if (!seen.has(id)) throw new GateFailure("AA01_DETAIL_INTEGRITY", `correspondence detail lacks ROW ${id}`)
-	}
-	for (const id of seen.keys()) {
-		if (!target.rosterRowIds.includes(id)) {
-			throw new GateFailure("AA01_DETAIL_INTEGRITY", `correspondence detail carries an unexpected ROW ${id}`)
+		if (line.startsWith("SUBJECT_HEAD=")) {
+			headLines += 1
+			detailHead = line.slice("SUBJECT_HEAD=".length)
+			continue
 		}
+		if (line.startsWith("SUBJECT_TREE=")) {
+			treeLines += 1
+			detailTree = line.slice("SUBJECT_TREE=".length)
+			continue
+		}
+		const group = /^GROUP (\S+) config=(\S+) config_sha256=([0-9a-f]{64}) cwd=(\S+) exit=(-?\d+) argv_sha256=([0-9a-f]{64}) report=(\S+) report_sha256=([0-9a-f]{64})$/.exec(line)
+		if (group !== null) {
+			const key = group[1]!
+			if (groups.has(key)) aa01CorrFail(`duplicate correspondence GROUP ${key}`)
+			groups.set(key, {
+				config: group[2]!,
+				configSha: group[3]!,
+				cwd: group[4]!,
+				exit: group[5]!,
+				argvSha: group[6]!,
+				report: group[7]!,
+				reportSha: group[8]!,
+			})
+			continue
+		}
+		if (line.startsWith("GROUP ")) aa01CorrFail(`malformed correspondence GROUP line: ${line.slice(0, 120)}`)
+		const row = /^ROW ([A-Za-z0-9_-]+) KIND=(\S+) DISPOSITION=(\S+) VERDICT=(\S+)(?: PROPERTY=.*)?$/.exec(line)
+		if (row !== null) {
+			const id = row[1]!
+			if (rowLines.has(id)) aa01CorrFail(`duplicate correspondence ROW ${id}`)
+			if (row[4] !== "PASS") aa01CorrFail(`correspondence ROW ${id} VERDICT=${row[4]} is not PASS`)
+			rowLines.set(id, line)
+			continue
+		}
+		if (line.startsWith("ROW ")) aa01CorrFail(`malformed correspondence ROW line: ${line.slice(0, 120)}`)
+		const join = /^JOIN ([A-Za-z0-9_-]+) suite=([A-Za-z0-9_-]+) case=(.+)$/.exec(line)
+		if (join !== null) {
+			const rowId = join[1]!
+			const entry = { suite: join[2]!, caseId: join[3]! }
+			const prev = joins.get(rowId) ?? []
+			if (prev.some((p) => p.suite === entry.suite && p.caseId === entry.caseId)) {
+				aa01CorrFail(`duplicate correspondence JOIN ${rowId} ${entry.suite}|${entry.caseId}`)
+			}
+			prev.push(entry)
+			joins.set(rowId, prev)
+			continue
+		}
+		if (line.startsWith("JOIN ")) aa01CorrFail(`malformed correspondence JOIN line: ${line.slice(0, 120)}`)
+		if (line.startsWith("PAIR ")) {
+			pairLines.push(line)
+			continue
+		}
+		aa01CorrFail(`correspondence detail carries an unexpected line: ${line.slice(0, 120)}`)
 	}
+
+	// The detail envelope must equal the independently validated receipt envelope.
+	if (runLines !== 1) aa01CorrFail(`correspondence detail carries ${runLines} RUN line(s)`)
+	if (headLines !== 1 || treeLines !== 1) aa01CorrFail("correspondence detail must carry exactly one SUBJECT_HEAD/SUBJECT_TREE line")
+	if (receipt.get("AA01C3C4_RUN_ID") !== detailRun) {
+		aa01CorrFail(`correspondence detail RUN '${detailRun}' != receipt run id '${String(receipt.get("AA01C3C4_RUN_ID"))}'`)
+	}
+	if (receipt.get("AA01C3C4_SUBJECT_HEAD") !== detailHead || receipt.get("AA01C3C4_SUBJECT_TREE") !== detailTree) {
+		aa01CorrFail("correspondence detail subject identity != receipt subject identity")
+	}
+	aa01VerifyCorrespondenceGroups(outDir, groups, joins, rowLines, target, detailRun, detailHead, detailTree, pairLines)
+}
+
+interface Aa01CorrGroupLine {
+	readonly config: string
+	readonly configSha: string
+	readonly cwd: string
+	readonly exit: string
+	readonly argvSha: string
+	readonly report: string
+	readonly reportSha: string
+}
+
+function aa01VerifyCorrespondenceGroups(
+	outDir: string,
+	groups: ReadonlyMap<string, Aa01CorrGroupLine>,
+	joins: ReadonlyMap<string, ReadonlyArray<{ suite: string; caseId: string }>>,
+	rowLines: ReadonlyMap<string, string>,
+	target: VtkAaTargetSpec,
+	detailRun: string,
+	detailHead: string,
+	detailTree: string,
+	pairLines: readonly string[],
+): void {
+	// ---- registered execution groups + raw reports ----
+	for (const key of AA01_CORRESS_GROUPS) {
+		if (!groups.has(key)) aa01CorrFail(`correspondence detail lacks the registered GROUP ${key}`)
+	}
+	for (const key of groups.keys()) {
+		if (!AA01_CORRESS_GROUPS.includes(key)) aa01CorrFail(`correspondence detail carries an unregistered GROUP ${key}`)
+	}
+	const reports = new Map<string, VitestReport | null>()
+	for (const [key, g] of groups) {
+		const registered = AA01_CONFIGS[key as keyof typeof AA01_CONFIGS]!
+		if (g.config !== registered.configPath) {
+			aa01CorrFail(`correspondence GROUP ${key} config '${g.config}' != registered '${registered.configPath}'`)
+		}
+		if (g.cwd !== registered.cwd) aa01CorrFail(`correspondence GROUP ${key} cwd '${g.cwd}' != registered '${registered.cwd}'`)
+		const committedConfigSha = sha256(read(join(ROOT, registered.configPath)))
+		if (g.configSha !== committedConfigSha) {
+			aa01CorrFail(`correspondence GROUP ${key} config_sha256 ${g.configSha} != committed ${registered.configPath} ${committedConfigSha}`)
+		}
+		if (g.exit !== "0") aa01CorrFail(`correspondence GROUP ${key} exit=${g.exit}`)
+		const expectedArgvSha = createHash("sha256")
+			.update(aa01CorrArgv(key, aa01CorrAssetName(g.report, "report")).join("\u0000"), "utf8")
+			.digest("hex")
+		if (g.argvSha !== expectedArgvSha) {
+			aa01CorrFail(`correspondence GROUP ${key} argv_sha256 ${g.argvSha} != registered run argv ${expectedArgvSha}`)
+		}
+		const bytes = aa01CorrAsset(outDir, g.report, g.reportSha, `GROUP ${key} report`)
+		const report = parseVitestReport(bytes)
+		const schema = validateReportSchema(report)
+		if (!schema.ok) aa01CorrFail(`correspondence GROUP ${key} raw report is not schema-valid: ${schema.why}`)
+		if (countFailed(report) !== 0) aa01CorrFail(`correspondence GROUP ${key} raw report carries failing assertions`)
+		if (countSkipped(report) !== 0) aa01CorrFail(`correspondence GROUP ${key} raw report carries skipped/pending/todo assertions`)
+		aa01CorrRequireSuites(report, key, `GROUP ${key}`)
+		reports.set(key, report)
+	}
+
+	// ---- rows: exact registered roster, kind, disposition, property ----
 	const registered = new Map(AA01_CORRESPONDENCE_ROWS.map((r) => [r.id, r]))
 	for (const id of target.rosterRowIds) {
-		const line = seen.get(id)!
+		const line = rowLines.get(id)
+		if (line === undefined) aa01CorrFail(`correspondence detail lacks ROW ${id}`)
 		const spec = registered.get(id)!
-		if (!line.includes(`KIND=${spec.kind}`)) {
-			throw new GateFailure("AA01_DETAIL_INTEGRITY", `ROW ${id} KIND does not equal registered ${spec.kind}`)
-		}
+		if (!line.includes(`KIND=${spec.kind}`)) aa01CorrFail(`ROW ${id} KIND does not equal registered ${spec.kind}`)
 		if (!line.includes(`DISPOSITION=${spec.disposition}`)) {
-			throw new GateFailure("AA01_DETAIL_INTEGRITY", `ROW ${id} DISPOSITION does not equal registered ${spec.disposition}`)
+			aa01CorrFail(`ROW ${id} DISPOSITION does not equal registered ${spec.disposition}`)
+		}
+		if (!line.includes(`PROPERTY=${spec.property}`)) aa01CorrFail(`ROW ${id} PROPERTY does not equal the registered property`)
+	}
+	for (const id of rowLines.keys()) {
+		if (!target.rosterRowIds.includes(id)) aa01CorrFail(`correspondence detail carries an unexpected ROW ${id}`)
+	}
+
+	// ---- per-row exact case joins re-derived from the raw reports ----
+	let joinedCases = 0
+	for (const id of target.rosterRowIds) {
+		const spec = registered.get(id)!
+		const declared = joins.get(id) ?? []
+		if (spec.pairedProjection === true) {
+			if (declared.length > 0) aa01CorrFail(`ROW ${id} is the paired-projection row; it must not declare raw case JOINs`)
+			continue
+		}
+		if (declared.length === 0) aa01CorrFail(`ROW ${id} declares no raw case JOIN`)
+		const wanted = spec.cases.map((c) => `${c.suite}|${c.caseId}`).sort()
+		const got = declared.map((j) => `${j.suite}|${j.caseId}`).sort()
+		if (wanted.length !== got.length || wanted.some((w, i) => w !== got[i])) {
+			aa01CorrFail(`ROW ${id} raw case JOIN set does not equal the registered case roster`)
+		}
+		for (const j of declared) {
+			const suiteKey = j.suite as keyof typeof AA01_SUITES
+			if (AA01_SUITES[suiteKey] === undefined) aa01CorrFail(`ROW ${id} JOIN names unregistered suite '${j.suite}'`)
+			const reg = spec.cases.find((c) => c.suite === suiteKey && c.caseId === j.caseId)
+			if (reg === undefined) aa01CorrFail(`ROW ${id} JOIN ${j.suite}|${j.caseId} is not a registered case of that row`)
+			const result = aa01CorrCasePassed(reports, suiteKey, j.caseId)
+			if (!result.ok) aa01CorrFail(`ROW ${id} raw case join failed: ${result.why}`)
+			joinedCases += 1
+		}
+	}
+	if (joinedCases === 0) aa01CorrFail("correspondence detail carries no raw case join at all")
+
+	// ---- P15: independently checked paired projection evidence ----
+	aa01VerifyCorrespondencePair(outDir, pairLines, detailRun, detailHead, detailTree)
+}
+
+/** Exact registered P15 paired suites: host/consumer/emitter producer/emitter consumer. */
+const AA01_P15_REGISTERED: ReadonlyArray<{ role: string; suite: string; cases: readonly string[] }> = [
+	{
+		role: "host",
+		suite: "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c1.committed-projection.host.test.ts",
+		cases: ["Q15-1/Q15-2/Q15-3/Q13-1/Q13-2"],
+	},
+	{
+		role: "consumer",
+		suite: "apps/vscode/webview-ui/src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c1.committed-projection.consumer.test.tsx",
+		cases: ["binds the artifact to the frozen source and its recorded wire bytes", "Q15-1", "Q15-2", "Q15-3 + Q13-1"],
+	},
+	{
+		role: "emitter-host",
+		suite: "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2-c2.webview-emitter.frames.host.test.ts",
+		cases: ["produces exact host frames for E1 and E3 with occurrence identity joins"],
+	},
+	{
+		role: "emitter-consumer",
+		suite:
+			"apps/vscode/webview-ui/src/components/chat/chat-view/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2-c2.webview-emitter.test.tsx",
+		cases: ["E1", "E2", "E3", "E4", "E5", "E6", "B12-1", "B13-4", "B13-1/B13-2", "B13-3"],
+	},
+]
+
+function aa01VerifyCorrespondencePair(
+	outDir: string,
+	pairLines: readonly string[],
+	detailRun: string,
+	detailHead: string,
+	detailTree: string,
+): void {
+	if (pairLines.length !== 1) aa01CorrFail(`P15 requires exactly one PAIR evidence line, found ${pairLines.length}`)
+	const line = pairLines[0]!
+	const tokens = new Map<string, string>()
+	for (const part of line.slice("PAIR ".length).split(" ")) {
+		const eq = part.indexOf("=")
+		if (eq <= 0) aa01CorrFail(`malformed PAIR evidence token: ${part.slice(0, 60)}`)
+		const key = part.slice(0, eq)
+		if (tokens.has(key)) aa01CorrFail(`duplicate PAIR evidence token ${key}`)
+		tokens.set(key, part.slice(eq + 1))
+	}
+	const need = (key: string): string => {
+		const value = tokens.get(key)
+		if (value === undefined || value.length === 0) aa01CorrFail(`PAIR evidence lacks required token '${key}'`)
+		return value
+	}
+	if (need("run") !== detailRun) aa01CorrFail(`PAIR run '${need("run")}' != invocation run '${detailRun}'`)
+	if (need("head") !== detailHead || need("tree") !== detailTree) {
+		aa01CorrFail("PAIR subject identity != invocation subject identity")
+	}
+	if (need("negatives") !== "10/10") aa01CorrFail(`PAIR negatives=${need("negatives")} != 10/10 rejected controls`)
+
+	// ---- paired artifacts re-validated through the incumbent paired validators ----
+	const source = { head: detailHead, tree: detailTree, trackedClean: true }
+	const hostArtifactBytes = aa01CorrAsset(outDir, need("artifact"), need("artifact_sha256"), "P15 host artifact")
+	try {
+		validateProjectionArtifact(JSON.parse(hostArtifactBytes.toString("utf8")) as unknown, { runId: detailRun, source })
+	} catch (error) {
+		aa01CorrFail(`P15 host artifact rejected by the incumbent paired validator: ${(error as Error).message}`)
+	}
+	const emitterArtifactBytes = aa01CorrAsset(
+		outDir,
+		need("emitter_artifact"),
+		need("emitter_artifact_sha256"),
+		"P15 emitter artifact",
+	)
+	try {
+		validateEmitterFramesArtifact(JSON.parse(emitterArtifactBytes.toString("utf8")) as unknown, {
+			runId: `${detailRun}-emitter`,
+			source,
+		})
+	} catch (error) {
+		aa01CorrFail(`P15 emitter artifact rejected by the incumbent paired validator: ${(error as Error).message}`)
+	}
+
+	// ---- raw paired reports: exact registered suites + designated cases passed ----
+	for (const spec of AA01_P15_REGISTERED) {
+		const field = spec.role.replace(/-/g, "_")
+		const reportKey = `${field}_report`
+		const bytes = aa01CorrAsset(outDir, need(reportKey), need(`${reportKey}_sha256`), `P15 ${spec.role} report`)
+		const report = parseVitestReport(bytes)
+		const schema = validateReportSchema(report)
+		if (!schema.ok) aa01CorrFail(`P15 ${spec.role} raw report is not schema-valid: ${schema.why}`)
+		if (countFailed(report) !== 0) aa01CorrFail(`P15 ${spec.role} raw report carries failing assertions`)
+		if (countSkipped(report) !== 0) aa01CorrFail(`P15 ${spec.role} raw report carries skipped/pending/todo assertions`)
+		const files = (report?.testResults ?? []).filter((f) => aa01CorrSuiteIsExact(f.name, spec.suite))
+		if (files.length !== 1) aa01CorrFail(`P15 ${spec.role} raw report carries ${files.length} entrie(s) for ${spec.suite}`)
+		for (const caseId of spec.cases) {
+			const matches = aa01CorrAssertions(report, spec.suite).filter((a) => designatedMatches(a.title, caseId))
+			if (matches.length !== 1) aa01CorrFail(`P15 ${spec.role} case ${caseId} matched ${matches.length}`)
+			if (matches[0]!.status !== "passed") {
+				aa01CorrFail(`P15 ${spec.role} case ${caseId} status=${String(matches[0]!.status)}`)
+			}
+		}
+	}
+
+	// ---- paired process log: this run's identity, qualification and 10 rejected controls ----
+	const logText = aa01CorrAsset(outDir, need("log"), need("log_sha256"), "P15 paired log").toString("utf8")
+	const logLines = logText.split("\n")
+	if (!logLines.some((l) => l.includes(`runId=${detailRun}`))) {
+		aa01CorrFail(`P15 paired log carries no invocation run identity runId=${detailRun}`)
+	}
+	if (!logLines.some((l) => l.includes("QUALIFIED: producer+consumer PASS") && l.includes("negativesRejected=5"))) {
+		aa01CorrFail("P15 paired log carries no host producer+consumer QUALIFIED line with 5 rejected controls")
+	}
+	if (!logLines.some((l) => l.includes("EMITTER QUALIFIED: producer+consumer PASS") && l.includes("negativesRejected=5"))) {
+		aa01CorrFail("P15 paired log carries no emitter QUALIFIED line with 5 rejected controls")
+	}
+	for (const negative of AA01_P15_NEGATIVES) {
+		const host = logLines.find((l) => l.includes(`] negative[${negative}] status=`))
+		if (host === undefined) aa01CorrFail(`P15 paired log carries no host negative-control result for '${negative}'`)
+		const hostStatus = Number(/status=(-?\d+)/.exec(host)?.[1] ?? "0")
+		if (!Number.isFinite(hostStatus) || hostStatus === 0 || !/passed=0\b/.test(host)) {
+			aa01CorrFail(`P15 host negative control '${negative}' was not rejected: ${host.slice(0, 120)}`)
+		}
+		const emitter = logLines.find((l) => l.includes(`] emitter negative[${negative}] status=`))
+		if (emitter === undefined) aa01CorrFail(`P15 paired log carries no emitter negative-control result for '${negative}'`)
+		const emitterStatus = Number(/status=(-?\d+)/.exec(emitter)?.[1] ?? "0")
+		if (!Number.isFinite(emitterStatus) || emitterStatus === 0 || !/passed=0\b/.test(emitter)) {
+			aa01CorrFail(`P15 emitter negative control '${negative}' was not rejected: ${emitter.slice(0, 120)}`)
 		}
 	}
 }
@@ -7071,7 +7471,7 @@ export function validateAa01GateSemantics(
 		}
 		if (outDir !== undefined) {
 			aa01VerifyDetailIntegrity(outDir, "correspondence-detail.txt", detailSha)
-			aa01VerifyCorrespondenceDetail(outDir, target)
+			aa01VerifyCorrespondenceDetail(outDir, target, map)
 		}
 	}
 	if (gate.gateId === "production-mutation") {
@@ -8353,6 +8753,314 @@ export function executeAa01ExternalGate(
 	return { gateId: gate.gateId, status: outcome.status, receiptSha256, outDir }
 }
 
+/**
+ * ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C1 — synthetic correspondence fixture
+ * (SCHEMA-VALID raw evidence, synthetic only — never actual qualification).
+ *
+ * The synthetic positive control for the correspondence layer now emits the
+ * SAME raw shape the real producer emits: a schema-valid raw Vitest JSON
+ * report per registered config group with the registered exact case titles,
+ * per-row JOINs, and a P15 PAIR envelope whose artifacts pass the incumbent
+ * paired validators. A hand-written ROW summary alone is no longer accepted.
+ */
+function aa01SyntheticCorrespondence(
+	gate: VtkAaExternalGateSpec,
+	target: VtkAaTargetSpec,
+	subject: Vtk08SubjectIdentity,
+): { lines: string[]; detail: { name: string; bytes: Buffer }; artifacts: { name: string; bytes: Buffer }[] } {
+	const shaOf = (p: string): string => sha256(read(join(ROOT, p)))
+	const runId = "synthetic-correspondence-run"
+	const artifacts: { name: string; bytes: Buffer }[] = []
+	const add = (name: string, bytes: Buffer): string => {
+		artifacts.push({ name, bytes })
+		return sha256(bytes)
+	}
+	const report = (suitePath: string, titles: readonly string[]): Buffer => {
+		const passed = titles.length
+		return Buffer.from(
+			`${JSON.stringify({
+				numTotalTestSuites: 1,
+				numPassedTestSuites: 1,
+				numFailedTestSuites: 0,
+				numPendingTestSuites: 0,
+				numTotalTests: passed,
+				numPassedTests: passed,
+				numFailedTests: 0,
+				numPendingTests: 0,
+				numTodoTests: 0,
+				success: true,
+				testResults: [
+					{
+						name: join(ROOT, suitePath),
+						status: "passed",
+						message: "",
+						assertionResults: titles.map((title) => ({
+							ancestorTitles: ["synthetic"],
+							fullName: `synthetic ${title}`,
+							status: "passed",
+							title,
+							failureMessages: [],
+						})),
+					},
+				],
+			})}\n`,
+			"utf8",
+		)
+	}
+	const casesForSuite = (suiteKey: keyof typeof AA01_SUITES): string[] => {
+		const out = new Set<string>()
+		for (const id of target.rosterRowIds) {
+			const spec = AA01_CORRESPONDENCE_ROWS.find((r) => r.id === id)!
+			for (const c of spec.cases) if (c.suite === suiteKey) out.add(`${c.caseId}: synthetic case`)
+		}
+		return [...out]
+	}
+	const groupLines: string[] = []
+	for (const key of AA01_CORRESS_GROUPS) {
+		const config = AA01_CONFIGS[key as keyof typeof AA01_CONFIGS]!
+		const suites = (Object.keys(AA01_SUITES) as Array<keyof typeof AA01_SUITES>).filter(
+			(k) => AA01_SUITES[k].config === key,
+		)
+		const perSuite = suites.map((k) => report(AA01_SUITES[k].path, casesForSuite(k)))
+		const parsed = perSuite.map((b) => JSON.parse(b.toString("utf8")) as { testResults: unknown[]; numTotalTests: number })
+		const total = parsed.reduce((n, r) => n + r.numTotalTests, 0)
+		const merged = {
+			numTotalTestSuites: parsed.length,
+			numPassedTestSuites: parsed.length,
+			numFailedTestSuites: 0,
+			numPendingTestSuites: 0,
+			numTotalTests: total,
+			numPassedTests: total,
+			numFailedTests: 0,
+			numPendingTests: 0,
+			numTodoTests: 0,
+			success: true,
+			testResults: parsed.flatMap((r) => r.testResults),
+		}
+		const reportName = `vitest-${key}.json`
+		const reportSha = add(reportName, Buffer.from(`${JSON.stringify(merged)}\n`, "utf8"))
+		const argvSha = createHash("sha256")
+			.update(aa01CorrArgv(key, reportName).join("\u0000"), "utf8")
+			.digest("hex")
+		groupLines.push(
+			`GROUP ${key} config=${config.configPath} config_sha256=${shaOf(config.configPath)} cwd=${config.cwd} exit=0 argv_sha256=${argvSha} report=${reportName} report_sha256=${reportSha}`,
+		)
+	}
+	return aa01SyntheticCorrespondencePair(gate, target, subject, runId, groupLines, add, artifacts)
+}
+
+/** Synthetic P15 paired envelope (synthetic only — never actual qualification). */
+function aa01SyntheticCorrespondencePair(
+	gate: VtkAaExternalGateSpec,
+	target: VtkAaTargetSpec,
+	subject: Vtk08SubjectIdentity,
+	runId: string,
+	groupLines: readonly string[],
+	add: (name: string, bytes: Buffer) => string,
+	artifacts: { name: string; bytes: Buffer }[],
+): { lines: string[]; detail: { name: string; bytes: Buffer }; artifacts: { name: string; bytes: Buffer }[] } {
+	const stateA = JSON.stringify({ clineMessages: [{ type: "ask", ts: 1001, ask: "command", text: "echo synthetic A" }] })
+	const stateB = JSON.stringify({ clineMessages: [{ type: "ask", ts: 2002, ask: "command", text: "echo synthetic B" }] })
+	const stateEmpty = JSON.stringify({ clineMessages: [] })
+	const hostFrames = [
+		["Q15-1_A_pending", stateA],
+		["Q15-2_A_settled", stateEmpty],
+		["Q15-3_B_pending", stateB],
+		["Q13-1_B_pending_after_unrelated_publication", stateEmpty],
+		["Q13-1_B_pending_after_unrelated_response", stateEmpty],
+		["Q15-3_B_settled", stateEmpty],
+	].map(([label, stateJson], index) => ({
+		label,
+		stateJson,
+		sha256: sha256(stateJson!),
+		stateVersion: index + 1,
+	}))
+	const hostArtifact = {
+		runId,
+		source: { head: subject.head, tree: subject.tree, trackedClean: true },
+		identities: {
+			sessionId: "synthetic-session",
+			occurrenceA: { toolCallId: "syn-A", messageTs: 1001, command: "echo synthetic A" },
+			occurrenceB: { toolCallId: "syn-B", messageTs: 2002, command: "echo synthetic B" },
+		},
+		frames: hostFrames,
+		observations: {},
+	}
+	const hostArtifactName = "pair-host-state.json"
+	const hostArtifactSha = add(hostArtifactName, Buffer.from(`${JSON.stringify(hostArtifact)}\n`, "utf8"))
+	const occA = { toolCallId: "synE-A", messageTs: 3001, command: "echo synthetic E A", approvalRequestId: "apr-syn-A" }
+	const occB = { toolCallId: "synE-B", messageTs: 4002, command: "echo synthetic E B", approvalRequestId: "apr-syn-B" }
+	const occM = { toolCallId: "synE-M", messageTs: 5003, command: "echo synthetic E M", approvalRequestId: "apr-syn-M" }
+	const askRow = (o: typeof occA) => ({
+		type: "ask",
+		ts: o.messageTs,
+		ask: "command",
+		text: o.command,
+		approvalRequestId: o.approvalRequestId,
+	})
+	const emitterStates: Array<[string, string]> = [
+		["E1_A_pending", JSON.stringify({ clineMessages: [askRow(occA)] })],
+		["E3_A_pending_trailing", JSON.stringify({ clineMessages: [askRow(occA), { type: "say", ts: 3002, text: "trailing" }] })],
+		["E4_B_pending", JSON.stringify({ clineMessages: [askRow(occB)] })],
+		["B12_A_auto_after_J_terminal", JSON.stringify({ clineMessages: [], turnState: { phase: "idle" } })],
+		[
+			"B12_A_auto_while_M_pending",
+			JSON.stringify({ clineMessages: [askRow(occM)], turnState: { phase: "awaiting_approval", anchorTs: occM.messageTs } }),
+		],
+		[
+			"B13_M_pending_after_J_terminal",
+			JSON.stringify({ clineMessages: [askRow(occM)], turnState: { phase: "awaiting_approval", anchorTs: occM.messageTs } }),
+		],
+		["B13_M_settled", JSON.stringify({ clineMessages: [askRow(occM)], turnState: { phase: "idle" } })],
+		["B13_M_settled_stale_replay", JSON.stringify({ clineMessages: [askRow(occM)], turnState: { phase: "idle" } })],
+	]
+	const emitterArtifact = {
+		runId: `${runId}-emitter`,
+		source: { head: subject.head, tree: subject.tree, trackedClean: true },
+		identities: { sessionId: "synthetic-session", occurrenceA: occA, occurrenceB: occB, occurrenceM: occM },
+		frames: emitterStates.map(([label, stateJson], index) => ({
+			label,
+			stateJson,
+			sha256: sha256(stateJson!),
+			stateVersion: index + 1,
+		})),
+	}
+	const emitterArtifactName = "pair-emitter-state.json"
+	const emitterArtifactSha = add(emitterArtifactName, Buffer.from(`${JSON.stringify(emitterArtifact)}\n`, "utf8"))
+	const pairReport = (name: string, suitePath: string, titles: readonly string[]): string => {
+		const passed = titles.length
+		return add(
+			name,
+			Buffer.from(
+				`${JSON.stringify({
+					numTotalTestSuites: 1,
+					numPassedTestSuites: 1,
+					numFailedTestSuites: 0,
+					numPendingTestSuites: 0,
+					numTotalTests: passed,
+					numPassedTests: passed,
+					numFailedTests: 0,
+					numPendingTests: 0,
+					numTodoTests: 0,
+					success: true,
+					testResults: [
+						{
+							name: join(ROOT, suitePath),
+							status: "passed",
+							message: "",
+							assertionResults: titles.map((title) => ({
+								ancestorTitles: ["synthetic"],
+								fullName: `synthetic ${title}`,
+								status: "passed",
+								title,
+								failureMessages: [],
+							})),
+						},
+					],
+				})}\n`,
+				"utf8",
+			),
+		)
+	}
+	const register = AA01_P15_REGISTERED
+	const reportShas = new Map<string, string>()
+	for (const spec of register) {
+		const field = spec.role.replace(/-/g, "_")
+		const name = `pair-${spec.role}-report.json`
+		reportShas.set(
+			field,
+			pairReport(
+				name,
+				spec.suite,
+				spec.cases.map((c) => `${c}: synthetic case`),
+			),
+		)
+	}
+	const logLines = [
+		`[aa01-c3c3c2-pair] source head=${subject.head} tree=${subject.tree} trackedClean=true`,
+		`[aa01-c3c3c2-pair] runDir=/synthetic/pair runId=${runId}`,
+		"[aa01-c3c3c2-pair] producer status=0 passed=1",
+		"[aa01-c3c3c2-pair] consumer status=0 passed=4 skipped=0",
+		...AA01_P15_NEGATIVES.map((n) => `[aa01-c3c3c2-pair] negative[${n}] status=1 passed=0`),
+		"[aa01-c3c3c2-pair] QUALIFIED: producer+consumer PASS (passed=4), artifactValidated=true, negativesRejected=5",
+		"[aa01-c3c3c2-pair] artifact=/synthetic/artifact.json",
+		`[aa01-c3c3c2-pair] emitter runDir=/synthetic/emitter runId=${runId}-emitter`,
+		...AA01_P15_NEGATIVES.map((n) => `[aa01-c3c3c2-pair] emitter negative[${n}] status=1 passed=0`),
+		"[aa01-c3c3c2-pair] EMITTER QUALIFIED: producer+consumer PASS (passed=10 skipped=0), emitterValidated=true, negativesRejected=5",
+		"[aa01-c3c3c2-pair] emitter artifact=/synthetic/emitter/artifact.json",
+	]
+	const logText = `${logLines.join("\n")}\n`
+	const logSha = add("pair-log.txt", Buffer.from(logText, "utf8"))
+	const pairLine = [
+		"PAIR",
+		`run=${runId}`,
+		`head=${subject.head}`,
+		`tree=${subject.tree}`,
+		`artifact=${hostArtifactName}`,
+		`artifact_sha256=${hostArtifactSha}`,
+		`emitter_artifact=${emitterArtifactName}`,
+		`emitter_artifact_sha256=${emitterArtifactSha}`,
+		`host_report=pair-host-report.json`,
+		`host_report_sha256=${reportShas.get("host")}`,
+		`consumer_report=pair-consumer-report.json`,
+		`consumer_report_sha256=${reportShas.get("consumer")}`,
+		`emitter_host_report=pair-emitter-host-report.json`,
+		`emitter_host_report_sha256=${reportShas.get("emitter_host")}`,
+		`emitter_consumer_report=pair-emitter-consumer-report.json`,
+		`emitter_consumer_report_sha256=${reportShas.get("emitter_consumer")}`,
+		`log=pair-log.txt`,
+		`log_sha256=${logSha}`,
+		`negatives=10/10`,
+	].join(" ")
+	const rowLines: string[] = []
+	const joinLines: string[] = []
+	for (const id of target.rosterRowIds) {
+		const spec = AA01_CORRESPONDENCE_ROWS.find((r) => r.id === id)!
+		rowLines.push(`ROW ${id} KIND=${spec.kind} DISPOSITION=${spec.disposition} VERDICT=PASS PROPERTY=${spec.property}`)
+		if (spec.pairedProjection !== true) {
+			for (const c of spec.cases) joinLines.push(`JOIN ${id} suite=${c.suite} case=${c.caseId}`)
+		}
+	}
+	const detailBytes = Buffer.from(
+		[
+			`RUN=${runId}`,
+			`SUBJECT_HEAD=${subject.head}`,
+			`SUBJECT_TREE=${subject.tree}`,
+			...groupLines,
+			...rowLines,
+			...joinLines,
+			pairLine,
+		].join("\n") + "\n",
+		"utf8",
+	)
+	const sha = (p: string): string => sha256(read(join(ROOT, p)))
+	const lines = [
+		`AA01C3C4_MODEL_SHA256=${target.modelSha256}`,
+		`AA01C3C4_GATE_SHA256=${sha(gate.gate)}`,
+		`AA01C3C4_ROSTER_SHA256=${sha("tools/formal-verification/verification/aa01c3c4.roster.ts")}`,
+		`AA01C3C4_GATE=${gate.gate}`,
+		`AA01C3C4_RUN_ID=${runId}`,
+		`AA01C3C4_ROSTER_SUITE_DIGEST=${aa01SuiteDigest()}`,
+		"AA01C3C4_VITEST_DEFAULT_EXIT=0",
+		"AA01C3C4_VITEST_QUEUE_EXIT=0",
+		"AA01C3C4_VITEST_AGENTS_SOURCE_EXIT=0",
+		"AA01C3C4_TESTS_FAILED=0",
+		"AA01C3C4_TESTS_SKIPPED=0",
+		"AA01C3C4_PAIRED_PROJECTION_EXIT=0",
+		"AA01C3C4_PAIRED_PROJECTION=QUALIFIED",
+		`AA01C3C4_SUBJECT_HEAD=${subject.head}`,
+		`AA01C3C4_SUBJECT_TREE=${subject.tree}`,
+		`AA01C3C4_REQUIRED_ROW_IDS=${[...target.requiredRowIds].sort().join(",")}`,
+		...target.rosterRowIds.map((id) => `${aa01RowKey(id)}=PASS`),
+		`AA01C3C4_REQUIRED_PASSED=${target.requiredRowIds.length}/${target.requiredRowIds.length}`,
+		`AA01C3C4_ROW_TOTAL=${target.rosterRowIds.length}`,
+		"AA01C3C4_CORRESPONDENCE=PASS",
+		"AA01C3C4_DETAIL=correspondence-detail.txt",
+		`AA01C3C4_DETAIL_SHA256=${sha256(detailBytes)}`,
+	]
+	return { lines, detail: { name: "correspondence-detail.txt", bytes: detailBytes }, artifacts }
+}
+
 function completeAa01SyntheticReceipt(
 	gate: VtkAaExternalGateSpec,
 	target: VtkAaTargetSpec,
@@ -8364,38 +9072,15 @@ function completeAa01SyntheticReceipt(
 	const sha = (p: string): string => sha256(read(join(ROOT, p)))
 	let artifacts: { name: string; bytes: Buffer }[] | undefined
 	if (gate.gateId === "correspondence") {
-		const bytes = Buffer.from(
-			`${target.rosterRowIds
-				.map((id) => {
-					const spec = AA01_CORRESPONDENCE_ROWS.find((r) => r.id === id)!
-					return `ROW ${id} KIND=${spec.kind} DISPOSITION=${spec.disposition} VERDICT=PASS CASES=fixture PROPERTY=${spec.property}`
-				})
-				.join("\n")}\n`,
-			"utf8",
-		)
-		detail = { name: "correspondence-detail.txt", bytes }
-		lines = [
-			`AA01C3C4_MODEL_SHA256=${target.modelSha256}`,
-			`AA01C3C4_GATE_SHA256=${sha(gate.gate)}`,
-			`AA01C3C4_ROSTER_SHA256=${sha("tools/formal-verification/verification/aa01c3c4.roster.ts")}`,
-			`AA01C3C4_GATE=${gate.gate}`,
-			`AA01C3C4_ROSTER_SUITE_DIGEST=${aa01SuiteDigest()}`,
-			"AA01C3C4_VITEST_DEFAULT_EXIT=0",
-			"AA01C3C4_VITEST_QUEUE_EXIT=0",
-			"AA01C3C4_TESTS_FAILED=0",
-			"AA01C3C4_TESTS_SKIPPED=0",
-			"AA01C3C4_PAIRED_PROJECTION_EXIT=0",
-			"AA01C3C4_PAIRED_PROJECTION=QUALIFIED",
-			`AA01C3C4_SUBJECT_HEAD=${subject.head}`,
-			`AA01C3C4_SUBJECT_TREE=${subject.tree}`,
-			`AA01C3C4_REQUIRED_ROW_IDS=${[...target.requiredRowIds].sort().join(",")}`,
-			...target.rosterRowIds.map((id) => `${aa01RowKey(id)}=PASS`),
-			`AA01C3C4_REQUIRED_PASSED=${target.requiredRowIds.length}/${target.requiredRowIds.length}`,
-			`AA01C3C4_ROW_TOTAL=${target.rosterRowIds.length}`,
-			"AA01C3C4_CORRESPONDENCE=PASS",
-			"AA01C3C4_DETAIL=correspondence-detail.txt",
-			`AA01C3C4_DETAIL_SHA256=${createHash("sha256").update(bytes).digest("hex")}`,
-		]
+		// ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C7-C3-C1: the synthetic positive
+		// control now emits SCHEMA-VALID raw correspondence evidence (raw
+		// Vitest reports per registered config group, exact registered case
+		// titles, P15 paired artifacts passing the incumbent paired validators).
+		// Synthetic only — never actual qualification.
+		const synthetic = aa01SyntheticCorrespondence(gate, target, subject)
+		detail = synthetic.detail
+		lines = synthetic.lines
+		artifacts = synthetic.artifacts
 	} else if (gate.gateId === "production-mutation") {
 		const specs = new Map(AA01C3C4_PRODUCTION_VARIANTS.map((v) => [v.id, v]))
 		const suites = [...new Set(target.productionMutantIds.map((id) => specs.get(id)!.suite.split("/").pop()!))]

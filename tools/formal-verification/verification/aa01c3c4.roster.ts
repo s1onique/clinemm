@@ -22,8 +22,14 @@ export type AaDisposition =
 export interface AaCaseRef {
 	/** Key into AA01_SUITES. */
 	readonly suite: AaSuiteKey
-	/** Exact leading title prefix; must match EXACTLY ONE assertion. */
-	readonly prefix: string
+	/**
+	 * Exact frozen case identity token of the checked-in witness (e.g. `E01-A`,
+	 * `P04-A/C-DENY-A`). Matched with the shared interpreter's COMPLETE-TOKEN
+	 * rule against the exact registered suite path: the title must equal the
+	 * token or continue with an explicit delimiter (`:`, whitespace, dash), so
+	 * `P04-A` never matches `P04-A/C-DENY-A` and `X14-2` never matches `X14-2b`.
+	 */
+	readonly caseId: string
 }
 
 export interface AaRowSpec {
@@ -48,9 +54,11 @@ export type AaSuiteKey =
 	| "lifecycle"
 	| "queue"
 
+export type AaConfigKey = "default" | "agents-source" | "queue"
+
 export interface AaSuiteSpec {
 	readonly path: string
-	readonly config: "default" | "queue"
+	readonly config: AaConfigKey
 }
 
 export const AA01_SUITES: Record<AaSuiteKey, AaSuiteSpec> = {
@@ -68,11 +76,11 @@ export const AA01_SUITES: Record<AaSuiteKey, AaSuiteSpec> = {
 	},
 	p09: {
 		path: "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3-c1.p09-readmission.host.test.ts",
-		config: "default",
+		config: "agents-source",
 	},
 	r11p: {
 		path: "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c3-c1.r11p-parser-boundary.host.test.ts",
-		config: "default",
+		config: "agents-source",
 	},
 	background: {
 		path: "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4.background-terminal-ingress.host.test.ts",
@@ -80,7 +88,7 @@ export const AA01_SUITES: Record<AaSuiteKey, AaSuiteSpec> = {
 	},
 	c5: {
 		path: "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts",
-		config: "default",
+		config: "agents-source",
 	},
 	lifecycle: {
 		path: "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c2-c2.approval-lifecycle.host.test.ts",
@@ -92,15 +100,41 @@ export const AA01_SUITES: Record<AaSuiteKey, AaSuiteSpec> = {
 	},
 }
 
-const e01a = (prefix: string): AaCaseRef => ({ suite: "e01a", prefix })
-const response = (prefix: string): AaCaseRef => ({ suite: "response", prefix })
-const revocation = (prefix: string): AaCaseRef => ({ suite: "revocation", prefix })
-const p09 = (prefix: string): AaCaseRef => ({ suite: "p09", prefix })
-const r11p = (prefix: string): AaCaseRef => ({ suite: "r11p", prefix })
-const background = (prefix: string): AaCaseRef => ({ suite: "background", prefix })
-const c5 = (prefix: string): AaCaseRef => ({ suite: "c5", prefix })
-const lifecycle = (prefix: string): AaCaseRef => ({ suite: "lifecycle", prefix })
-const queue = (prefix: string): AaCaseRef => ({ suite: "queue", prefix })
+/**
+ * Registered execution configurations. A raw report is accepted ONLY for the
+ * exact config path and cwd registered for its group:
+ *
+ *   - `default`       — the ordinary `apps/vscode` config, for suites that truly use it;
+ *   - `agents-source` — the incumbent cross-package source-binding config for the
+ *     source-bound runtime/authority witnesses (`AA01C3C4_SOURCE_BOUND_SUITES`:
+ *     p09, r11p, c5), so the selected `@cline/agents` SOURCE executes and never the
+ *     authoritative prebuilt dist;
+ *   - `queue`         — the incumbent real-core authentic-queue config, which
+ *     selects the real `@cline-internal/core` host/queue/Elm authority.
+ */
+export interface AaConfigSpec {
+	readonly configPath: string
+	readonly cwd: string
+}
+
+export const AA01_CONFIGS: Record<AaConfigKey, AaConfigSpec> = {
+	default: { configPath: "apps/vscode/vitest.config.ts", cwd: "apps/vscode" },
+	"agents-source": { configPath: "apps/vscode/vitest.config.aa01-agents-source.ts", cwd: "apps/vscode" },
+	queue: { configPath: "apps/vscode/vitest.config.aa01c3c3c4c1.ts", cwd: "apps/vscode" },
+}
+
+/** Case identity normalizer: frozen tokens carry no delimiter suffix. */
+const caseToken = (raw: string): string => raw.trim().replace(/:+$/, "").trim()
+
+const e01a = (caseId: string): AaCaseRef => ({ suite: "e01a", caseId: caseToken(caseId) })
+const response = (caseId: string): AaCaseRef => ({ suite: "response", caseId: caseToken(caseId) })
+const revocation = (caseId: string): AaCaseRef => ({ suite: "revocation", caseId: caseToken(caseId) })
+const p09 = (caseId: string): AaCaseRef => ({ suite: "p09", caseId: caseToken(caseId) })
+const r11p = (caseId: string): AaCaseRef => ({ suite: "r11p", caseId: caseToken(caseId) })
+const background = (caseId: string): AaCaseRef => ({ suite: "background", caseId: caseToken(caseId) })
+const c5 = (caseId: string): AaCaseRef => ({ suite: "c5", caseId: caseToken(caseId) })
+const lifecycle = (caseId: string): AaCaseRef => ({ suite: "lifecycle", caseId: caseToken(caseId) })
+const queue = (caseId: string): AaCaseRef => ({ suite: "queue", caseId: caseToken(caseId) })
 
 /** Exact frozen model identity (unchanged; never edited by this ACT). */
 export const AA01_MODEL_SHA256 = "31a00ddc5a5f16e52c0cfe46e1e7b3bb39eed4dd111b9d0028bd25b6597d1ac3"
