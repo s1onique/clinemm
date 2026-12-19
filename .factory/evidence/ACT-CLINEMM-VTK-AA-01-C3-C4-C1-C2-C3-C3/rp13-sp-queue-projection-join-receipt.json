@@ -1,0 +1,28 @@
+{
+  "receiptKind": "AA01_LOCAL_SCOPE_SP_QUEUE_PROJECTION_JOIN_HOST_CHECKPOINT",
+  "actId": "ACT-CLINEMM-VTK-AA-01-C3-C4-C1-C2-C3-C3",
+  "scopeId": "SP-QUEUE-PROJECTION-JOIN",
+  "disposition": "HOST_CHECKPOINT_ONLY_COMMITTED_WEBVIEW_QP_NOT_ESTABLISHED",
+  "qualificationSubject": {
+    "head": "23994f209cd7c6ff995059d4972b610d29d20f04",
+    "tree": "b851fd6c63bf28155e1d62cd3b734808b2bd21f5"
+  },
+  "runId": "rp13run1",
+  "witness": "apps/vscode/src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4-c1.authentic-queue-consumption.host.test.ts",
+  "config": "apps/vscode/vitest.config.aa01c3c3c4c1.ts",
+  "cases": ["RP08-1", "RP08-2"],
+  "hostFramesObserved": { "RP08-1": ["F1_M_pending", "F2_J_terminal_held", "F3_X_ordinary_queued", "F4_M_settled", "F5_A_awaits", "F6_A_settled"], "RP08-2": ["F4_M_settled_no"] },
+  "hostResponsesObserved": { "RP08-1": ["M yesButtonClicked", "M_stale_after_settle yesButtonClicked", "A yesButtonClicked"], "RP08-2": ["M noButtonClicked"] },
+  "capabilityStatus": {
+    "queue_to_host_frame_to_response_admission": "ESTABLISHED (host-side, scope rp13run1, subject 23994f20/b851fd6c)",
+    "committedWebviewQP1toQP5": "NOT_ESTABLISHED",
+    "freshPairedPositivesAndFiveNegativesEach": "NOT_RUN",
+    "M19ConcreteMutantKill": "NOT_PERFORMED",
+    "canonicalGuardReceiptMachineJoin": "OUTSTANDING"
+  },
+  "limits": [
+    "Scope-local host checkpoint; NOT a canonical machine join and NOT committed-webview correspondence.",
+    "Frames captured via explicit controlled flush of the real production serializer (identified as such).",
+    "Response host receipt is an in-process admission count, not live IPC."
+  ]
+}

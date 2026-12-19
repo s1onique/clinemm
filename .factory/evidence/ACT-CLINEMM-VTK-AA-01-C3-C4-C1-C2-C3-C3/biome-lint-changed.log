@@ -1,0 +1,2 @@
+Checked 1 file. No fixes applied. (biome lint --config-path ./biome.jsonc ... src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c4-c1.authentic-queue-consumption.host.test.ts)
+BIOME_EXIT=0
